@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="en" data-ds-lang="en">
+<head><meta name="robots" content="noindex,nofollow"><script>try{localStorage.setItem("ds-lang","en")}catch(e){}</script><link rel="alternate" hreflang="ko" href="https://datasmith.co.kr/kr/login.html"><link rel="alternate" hreflang="en" href="https://datasmith.co.kr/en/login.html">
+<script src="/en/datasmith-theme.js?v=298b5276d7"></script><script src="/en/datasmith-mecolor.js?v=01b2d31af6"></script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://ocxnznvfunoorxyrfjnl.supabase.co wss://ocxnznvfunoorxyrfjnl.supabase.co https://cdn.jsdelivr.net https://api.emailjs.com https://api.mymemory.translated.net; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DATASMITH</title>
+<meta name="description" content="Budget, pets, résumé, workouts, life events and sales: bring the records of your everyday life into one account and manage them with more enjoyment. Calculations and analysis are automatic.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DATASMITH">
+<meta property="og:title" content="DATASMITH — your everyday records, made more enjoyable">
+<meta property="og:description" content="Budget, pets, résumé, workouts, life events and sales: bring the records of your everyday life into one account and manage them with more enjoyment. Calculations and analysis are automatic.">
+<meta property="og:image" content="https://datasmith.co.kr/brand/og.png?v=20261112">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--bg:#0A0A0B;--coal:#121214;--white:#F4F3EF;--mid:#8E8D8A;--hair:rgba(244,243,239,.16);--hair2:rgba(244,243,239,.42)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;background:var(--bg);color:var(--white);-webkit-font-smoothing:antialiased}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.rise{opacity:0;animation:rise .8s cubic-bezier(.2,.6,.2,1) forwards}
+.d1{animation-delay:.08s}.d2{animation-delay:.18s}.d3{animation-delay:.3s}.d4{animation-delay:.42s}
+@media (prefers-reduced-motion:reduce){.rise{animation:none;opacity:1}}
+.wrap{min-height:100vh;display:grid;grid-template-columns:1.1fr .9fr}
+.brandside{display:flex;flex-direction:column;justify-content:space-between;padding:52px 56px;border-right:1px solid var(--hair);position:relative;overflow:hidden}
+.brandmark{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-weight:800;font-size:clamp(40px,6vw,64px);letter-spacing:.14em;line-height:1;white-space:nowrap}
+.brandside .rule{width:64px;height:1px;background:var(--hair2);margin:34px 0 18px}
+.tag{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif,monospace;font-size:11px;letter-spacing:.34em;color:var(--mid);text-transform:uppercase}
+.lede{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-weight:500;font-size:clamp(17px,1.6vw,20px);line-height:1.62;letter-spacing:-.01em;margin-top:22px;max-width:30ch;word-break:keep-all}
+.lede b{font-weight:700}
+.watermark{position:absolute;right:-.06em;bottom:-.22em;font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-weight:800;font-size:clamp(160px,22vw,300px);letter-spacing:.1em;color:transparent;-webkit-text-stroke:1px rgba(244,243,239,.07);pointer-events:none;user-select:none;line-height:1}
+.brandside .meta{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif,monospace;font-size:10px;letter-spacing:.26em;color:var(--mid);text-transform:uppercase}
+.formside{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:52px 40px;gap:0}
+.formcol{width:100%;max-width:420px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--hair)}
+.tabs button{font-family:inherit;font-size:12.5px;font-weight:600;letter-spacing:.22em;text-indent:.22em;padding:13px 0;border:0;background:transparent;cursor:pointer;color:var(--mid);transition:background .2s,color .2s}
+.tabs button[aria-pressed="true"]{background:var(--white);color:#0A0A0B}
+.card{background:var(--coal);border:1px solid var(--hair);border-top:0;padding:30px 28px}
+label{display:block;font-size:11.5px;font-weight:600;color:var(--mid);letter-spacing:.08em;margin:16px 0 7px}
+label:first-child{margin-top:0}
+input{width:100%;font:inherit;font-size:14.5px;padding:12px 13px;border:1px solid var(--hair);border-radius:0;background:transparent;color:var(--white);outline:none;transition:border-color .2s}
+input:focus{border-color:var(--white)}
+input::placeholder{color:rgba(244,243,239,.32)}
+button.primary{width:100%;font:inherit;font-size:13px;font-weight:700;letter-spacing:.3em;text-indent:.3em;padding:14px 0;margin-top:22px;border:1px solid var(--white);background:var(--white);color:#0A0A0B;cursor:pointer;transition:background .2s,color .2s}
+button.primary:hover{background:transparent;color:var(--white)}
+button.primary:disabled{opacity:.45;cursor:default}
+.note{font-size:11px;color:var(--mid);line-height:1.9;margin-top:16px}
+.cs{margin:18px 0 4px;border:1px solid var(--hair);padding:6px 14px}
+.cs .ci{display:flex;align-items:center;gap:12px;padding:11px 0;font-size:14px;color:var(--white);cursor:pointer;margin:0;letter-spacing:0;font-weight:500}
+.cs .ci+.ci{border-top:1px solid var(--hair)}
+.cs .ci.all{font-weight:700}
+.cs input[type=checkbox]{width:20px;height:20px;flex:none;margin:0;padding:0;accent-color:#C3B4F2;cursor:pointer}
+.cs .ci span{flex:1}
+.cs .ci a{color:var(--white);text-decoration:underline;text-underline-offset:3px}
+.cs .ci em{font-style:normal;color:var(--mid);font-size:12.5px;margin-left:2px}
+.cs .mk{font-size:11px;color:var(--mid);line-height:1.7;padding:0 0 10px 32px;margin-top:-6px}
+
+.note a{color:var(--white);text-underline-offset:3px}
+.msg{border:1px solid var(--hair);background:#1B1B1D;color:var(--white);padding:11px 13px;font-size:11.5px;line-height:1.7;margin-top:16px;display:none}
+.msg.ok{display:block;background:var(--white);border-color:var(--white);color:#0A0A0B}
+.msg.bad{display:block}
+.hidden{display:none}
+.foot{margin-top:26px;font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif,monospace;font-size:10px;color:var(--mid);letter-spacing:.24em;text-transform:uppercase;text-align:center}
+@media (max-width:860px){
+  .wrap{grid-template-columns:1fr}
+  .brandside{border-right:0;border-bottom:1px solid var(--hair);padding:38px 24px 30px;justify-content:center;align-items:center;text-align:center;min-height:30vh}
+  .brandmark{font-size:clamp(40px,10vw,60px)}
+  .brandside .rule{margin:16px auto 12px}
+  .brandside .meta{display:none}
+  .watermark{display:none}
+  .formside{padding:26px 24px 56px}
+}
+</style>
+<link rel="stylesheet" href="/en/brand/brand.css?v=0446cc79aa">
+
+<style id="ds-svc-list">
+.svc-list{display:grid;gap:14px;max-width:420px;margin:22px auto 0;position:relative;z-index:1;text-align:left}
+.svc-k{font-size:10px;letter-spacing:.28em;opacity:.55;margin-bottom:2px;text-align:center}
+.svc-i{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 20px 18px 24px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:#1b1b1d;cursor:default}
+.svc-i::before{content:"";position:absolute;left:-1px;top:14px;bottom:14px;width:4px;border-radius:0 3px 3px 0;background:var(--svc-c,#5B7BD5)}
+.svc-i .svc-t{display:flex;flex-direction:column;gap:5px;min-width:0}
+.svc-i b{font-size:16px;font-weight:700;letter-spacing:-.01em;color:#F4F3EF}
+.svc-i span.d{font-size:13px;color:rgba(244,243,239,.55)}
+.svc-i i{font-style:normal;font-size:18px;line-height:1;color:rgba(244,243,239,.4);flex:none}
+.svc-i.asset{--svc-c:#5B7BD5}.svc-i.pet{--svc-c:#4CAF8C}.svc-i.cv{--svc-c:#7B6BD0}
+@media (max-width:480px){.svc-list{margin-top:16px;padding:0 4px;gap:8px}.svc-i{padding:14px 16px 14px 20px}.svc-i b{font-size:15px}.svc-i span.d{font-size:12px}}
+/**/
+.svc-i{animation:svcFloat 6s ease-in-out infinite;will-change:transform}
+.svc-i.pet{animation-duration:7s;animation-delay:-2s}.svc-i.cv{animation-duration:6.5s;animation-delay:-4s}
+.svc-i::before{animation:svcGlow 4.5s ease-in-out infinite}
+.svc-i.pet::before{animation-delay:-1.5s}.svc-i.cv::before{animation-delay:-3s}
+@keyframes svcFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes svcGlow{0%,100%{opacity:.55;box-shadow:0 0 0 rgba(255,255,255,0)}50%{opacity:1;box-shadow:0 0 14px var(--svc-c,#5B7BD5)}}
+.brandside>.rise{position:relative;z-index:1}
+.svc-bg{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;user-select:none}
+.svc-bg{display:flex;flex-direction:column;justify-content:space-around;padding:2% 0}
+.svc-bg .row{display:flex;width:max-content;white-space:nowrap;font-weight:800;letter-spacing:.06em;line-height:1;font-size:clamp(26px,7.4vw,58px);color:rgba(244,243,239,.07);will-change:transform;animation:tkR 60s linear infinite}
+.svc-bg .row.l{animation-name:tkL}
+.svc-bg .row:nth-child(2){animation-duration:48s}.svc-bg .row:nth-child(3){animation-duration:68s}.svc-bg .row:nth-child(4){animation-duration:54s}.svc-bg .row:nth-child(5){animation-duration:62s}.svc-bg .row:nth-child(6){animation-duration:50s}
+.svc-bg .row i{font-style:normal;padding:0 .55em;display:inline-block}
+.svc-bg .row b{font-weight:800;padding:0 .9em;opacity:.55}
+@keyframes tkL{from{transform:translateX(0)}to{transform:translateX(-50%)}}   /**/
+@keyframes tkR{from{transform:translateX(-50%)}to{transform:translateX(0)}}   /**/
+/**/
+</style>
+<style id="ds-catbtn">.catbtn{margin-top:18px;min-height:44px;padding:0 20px;border:1px solid rgba(244,243,239,.4);border-radius:999px;background:rgba(244,243,239,.06);color:#F4F3EF;font:inherit;font-size:13.5px;cursor:pointer;position:relative;z-index:2}.catbtn:hover{background:rgba(244,243,239,.14)}.catbtn:focus-visible{outline:2px solid #F4F3EF;outline-offset:2px}</style>
+<style id="ds-brand2">
+/**/
+.brandside{justify-content:space-between;gap:36px;padding:48px 64px 40px;background:
+  radial-gradient(520px 340px at 12% 8%,rgba(143,191,227,.14),transparent 70%),
+  radial-gradient(460px 320px at 92% 46%,rgba(195,180,242,.13),transparent 70%),
+  radial-gradient(420px 300px at 30% 100%,rgba(127,209,185,.09),transparent 70%)}
+.brandside::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;background-image:radial-gradient(var(--hair) 1px,transparent 1.2px);background-size:26px 26px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 85%);mask-image:linear-gradient(180deg,#000,transparent 85%)}
+.bs-art{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.bs-slash{position:absolute;right:-70px;top:-8%;width:210px;height:116%;transform:skewX(-16deg);background:linear-gradient(180deg,rgba(123,107,208,.30),rgba(123,107,208,.04) 70%,transparent);border-radius:2px}
+.bs-top,.bs-mid,.bs-foot{position:relative;z-index:1}
+.bs-logo{display:inline-block;text-decoration:none}
+.bs-mid{max-width:540px}
+.bs-eyebrow{font-size:11px;letter-spacing:.36em;color:var(--mid);font-weight:600;text-transform:uppercase}
+.bs-h{font-size:clamp(32px,3.7vw,50px);font-weight:800;line-height:1.24;letter-spacing:-.035em;margin:16px 0 0;color:var(--white)}
+.bs-sub{font-size:16px;line-height:1.75;color:var(--mid);margin-top:18px}
+.bs-list{list-style:none;padding:0;margin:34px 0 0;border-top:1px solid var(--hair)}
+.bs-list li{position:relative;display:grid;grid-template-columns:34px 112px 1fr;align-items:baseline;gap:0 6px;padding:14px 0 14px 14px;border-bottom:1px solid var(--hair)}
+.bs-list li::before{content:"";position:absolute;left:0;top:50%;width:3px;height:22px;margin-top:-11px;border-radius:2px;background:var(--c)}
+.bs-list .n{font-size:11px;letter-spacing:.14em;color:var(--mid)}
+.bs-list b{font-size:14px;font-weight:800;letter-spacing:.16em;color:var(--white)}
+.bs-list .d{font-size:13.5px;color:var(--mid)}
+.bs-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:11px;letter-spacing:.2em;color:var(--mid)}
+.bs-foot a{color:inherit;text-underline-offset:4px}.bs-foot a:hover{color:var(--white)}
+html[data-ds-theme=light] .lg-dk,html[data-theme=light] .lg-dk{display:none}
+html[data-ds-theme=light] .lg-lt,html[data-theme=light] .lg-lt{display:inline-block}
+@media (max-width:860px){
+  .brandside{padding:26px 20px 22px;gap:16px;align-items:stretch;text-align:left;min-height:0;justify-content:flex-start}
+  .bs-slash{right:-90px;width:160px}
+  .bs-top{display:flex;justify-content:center}
+  .bs-mid{max-width:none}
+  .bs-eyebrow,.bs-sub br,.bs-foot{display:none}
+  .bs-h{font-size:24px;margin-top:6px;text-align:center}
+  .bs-sub{font-size:13.5px;margin-top:8px;text-align:center}
+  .bs-list{margin-top:16px;border:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+  .bs-list li{display:block;padding:7px 14px 7px 12px;border:1px solid var(--hair);border-radius:999px}
+  .bs-list li::before{left:auto;top:auto;margin:0;position:static;display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:8px;vertical-align:1px}
+  .bs-list .n,.bs-list .d{display:none}
+  .bs-list b{font-size:11.5px;letter-spacing:.12em}
+}
+</style>
+<style id="ds-loginfix">
+@media (max-width:480px){.formside{padding:22px 16px 48px}.formcol{max-width:100%}.brandside{padding:28px 16px 22px}}
+
+/**/
+.brandside{display:none!important}
+.wrap{grid-template-columns:1fr!important;min-height:100vh;min-height:100dvh;background:radial-gradient(620px 420px at 50% 8%,rgba(195,180,242,.16),transparent 70%),radial-gradient(520px 380px at 85% 100%,rgba(125,249,255,.07),transparent 70%)}
+.formside{padding:40px 20px 64px!important;justify-content:center}
+.formcol{max-width:400px!important}
+.lg-top{display:flex;flex-direction:column;align-items:center;gap:14px;margin:0 0 26px;text-decoration:none;color:inherit}
+.lg-top i{display:block;width:26px;height:52px;clip-path:polygon(62% 0,100% 0,38% 100%,0 100%);background:linear-gradient(115deg,#C3B4F2 0%,#C3B4F2 52%,#7DF9FF 62%,#FF8AD8 72%,#FFE27A 82%,#7DFFB2 91%,#C3B4F2 100%);background-size:420% 100%;animation:lgHolo 6s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(195,180,242,.45))}
+.lg-top b{font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.4;text-align:center}
+.lg-top span{font-size:13px;color:var(--mid);margin-top:-8px}
+.lg-try{display:flex;flex-direction:column;align-items:center;gap:2px;margin:-12px 0 22px;padding:12px 14px;border-radius:16px;border:1px dashed var(--hair2);text-decoration:none;color:inherit}.lg-try b{font-size:14.5px}.lg-try span{font-size:12.5px;color:var(--mid)}.lg-try:hover,.lg-try:focus-visible{border-style:solid}
+@keyframes lgHolo{0%,55%{background-position:0% 50%}100%{background-position:100% 50%}}
+.tabs{border:1px solid var(--hair)!important;border-radius:999px;padding:4px;gap:4px;background:rgba(244,243,239,.04)}
+.tabs button{border-radius:999px;letter-spacing:0!important;text-indent:0!important;font-size:13.5px!important;padding:11px 0!important;transition:background .22s,color .22s,transform .15s}
+.tabs button:active{transform:scale(.97)}
+.card{margin-top:14px;border:1px solid var(--hair)!important;border-radius:24px;padding:24px 20px!important;background:rgba(26,26,34,.72)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 30px 60px -30px rgba(0,0,0,.7)}
+.card input{border-radius:14px!important}
+button.primary{border-radius:999px!important;letter-spacing:0!important;text-indent:0!important;font-size:14.5px!important;padding:15px 0!important}
+.sso button,.sso a{border-radius:999px!important}
+@media (prefers-reduced-motion:reduce){.lg-top i{animation:none}}
+</style>
+<!-- ds-fav -->
+<link rel="icon" href="/en/favicon.svg?v=b93e3387cd" type="image/svg+xml"><link rel="icon" href="/en/favicon-light.svg?v=c1bba22b19" type="image/svg+xml" media="(prefers-color-scheme: light)">
+<link rel="icon" href="/en/favicon.ico?v=d77c4c86d2" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/en/favicon-32.png?v=3794415567">
+<link rel="icon" type="image/png" sizes="192x192" href="/en/icon-192.png?v=e07ab400ad">
+<link rel="apple-touch-icon" href="/en/apple-touch-icon.png?v=81ddf517c5">
+<link rel="manifest" href="/en/manifest.webmanifest?v=5bf5de408f">
+<meta name="theme-color" content="#0A0A0B">
+<meta name="application-name" content="DATASMITH">
+<meta name="apple-mobile-web-app-title" content="DATASMITH">
+<link rel="stylesheet" href="/en/datasmith-lightpage.css?v=eee69b196d">
+</head>
+<body>
+<main class="wrap">
+  <section class="brandside">
+    <div class="bs-art" aria-hidden="true"><i class="bs-slash"></i></div>
+    <div class="bs-top rise"><a class="bs-logo" href="/en/welcome.html" aria-label="About DATASMITH"><span class="ds-logo lg-dk k-mark" style="--h:clamp(30px,4.4vw,46px)"><img src="/en/brand/mark.svg?v=c8fee8e25b" alt=""></span><span class="ds-logo lg-lt k-mark" style="--h:clamp(30px,4.4vw,46px)"><img src="/en/brand/mark.svg?v=c8fee8e25b" alt=""></span></a></div>
+    <div class="bs-mid">
+      <p class="bs-eyebrow rise d1">Craft Your Life with Data.</p>
+      <h2 class="bs-h rise d1">Your everyday records,<br>in one account.</h2>
+      <p class="bs-sub rise d2">Assets, pets, résumés, portfolios, workouts, life events, business and more. <br>Just record, and the calculations and reports are organized for you. <br><b>Nothing to install. Use it right in your browser.</b></p>
+      <ul class="bs-list rise d3" aria-label="DATASMITH services">
+        <li style="--c:#8FBFE3"><span class="n">01</span><b>ASSET</b><span class="d">Shared household budget</span></li>
+        <li style="--c:#7FD1B9"><span class="n">02</span><b>PET</b><span class="d">Pet life &amp; care</span></li>
+        <li style="--c:#C0CE7A"><span class="n">03</span><b>CV</b><span class="d">Résumé &amp; portfolio</span></li>
+        <li style="--c:#F0A58F"><span class="n">04</span><b>WORKOUT</b><span class="d">Workout tracking, analysis &amp; community</span></li>
+        <li style="--c:#D79AAE"><span class="n">05</span><b>ENVELOPE</b><span class="d">Gift ledger for life events</span></li>
+        <li style="--c:#E8B04B"><span class="n">06</span><b>BUSINESS</b><span class="d">Sales, profit &amp; loss by business type</span></li>
+      </ul>
+    </div>
+    <div class="bs-foot rise d4"><span>© 2026 DATASMITH. All rights reserved. Unauthorized copying or distribution is prohibited.</span><a href="/en/welcome.html">About DATASMITH</a></div>
+  </section>
+  <section class="formside">
+    <div class="formcol">
+      <h1 id="h-title" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Log in to DATASMITH</h1>
+      <p id="h-sub" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">One DATASMITH account gives you access to every service. No need to sign up for each one.</p>
+      <a class="lg-top rise" href="/en/welcome.html" aria-label="About DATASMITH"><i aria-hidden="true"></i><b>Your everyday records, in one account</b><span>New here? Select “Sign up.”</span></a>
+      <a class="lg-try rise d1" href="/en/try.html" data-ds-new="2026-11-16"><b>Explore before you sign up</b><span>Try writing a one-line record yourself</span></a>
+      <div class="tabs rise d1" id="tabs">
+        <button type="button" id="tab-in" aria-pressed="true">Log in</button>
+        <button type="button" id="tab-up" aria-pressed="false">Sign up</button>
+      </div>
+      <div class="card rise d2">
+        <div id="form-in" class="hidden">
+          <form id="f-in">
+            <div class="sso" id="sso-in"></div>
+            <div id="in-email-box" style="display:none">
+            <label>Email</label>
+            <input type="email" id="in-email" autocomplete="email" required>
+            <label>Password</label>
+            <input type="password" id="in-pw" autocomplete="current-password" required>
+            <button class="primary" type="submit" id="in-btn">Log in</button>
+            <p class="note">Enter the email you signed up with and select <a href="#" id="to-reset">Reset password</a>. We'll send you a reset link.</p>
+            </div>
+          </form>
+        </div>
+        <div id="form-up" class="hidden">
+          <div id="up-closed" class="hidden" role="alert" style="border:1px solid var(--hair2);padding:16px;margin-bottom:14px;line-height:1.85;font-size:13px"></div>
+          <form id="f-up">
+            <div id="su-steps" style="font-size:11px;letter-spacing:.14em;color:var(--mid);font-weight:700;margin-bottom:4px">STEP 1 / 3 · Choose a plan</div>
+            <div id="su-s1">
+              <label>Choose a plan</label>
+              <div id="up-plans"></div>
+              <button class="primary" type="button" id="su-next1">Next</button>
+            </div>
+            <div id="su-s2" style="display:none">
+              <button type="button" class="su-back" data-back="1">← Choose a different plan</button>
+              <div id="up-paid-note" class="note" style="border:1px solid var(--hair);padding:10px 12px;margin-top:6px"></div>
+              <div id="up-svc-wrap" style="display:none"><label id="su-svc-label">Choose your services</label><div id="up-svcs"></div></div>
+              <div id="su-code-wrap" style="display:none">
+                <label>Redeem code</label>
+                <input type="text" id="su-code" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" autocapitalize="characters">
+                <p class="note" style="margin-top:8px">Need a redeem code? Contact the <a href="mailto:admin@datasmith.co.kr?subject=%5BRedeem%20code%20inquiry%5D&amp;body=I%20have%20a%20question%20about%20a%20redeem%20code.%0A%0A%E2%80%94%20Account%20email%3A%20%0A%E2%80%94%20Service%20and%20plan%20I%20want%3A%20%0A%E2%80%94%20Details%3A%20">DATASMITH team</a>.</p>
+              </div>
+              <button class="primary" type="button" id="su-next2">Next</button>
+            </div>
+            <div id="su-s3" style="display:none">
+              <button type="button" class="su-back" data-back="2">← Back</button>
+              <div id="su-summary" class="note" style="border:1px solid var(--hair);padding:10px 12px;margin-top:6px"></div>
+              <div class="cs" id="up-consent" role="group" aria-label="Agree to terms">
+                <label class="ci all"><input type="checkbox" id="cs-all"><span>Agree to all</span></label>
+                <label class="ci"><input type="checkbox" class="cs-i" id="cs-age"><span>I am 14 years of age or older <em>(required)</em></span></label>
+                <label class="ci"><input type="checkbox" class="cs-i" id="cs-terms"><span>I agree to the <a href="/en/policies/terms.html" target="_blank" rel="noopener">Terms of service</a> <em>(required)</em></span></label>
+                <label class="ci"><input type="checkbox" class="cs-i" id="cs-privacy"><span>I agree to the <a href="/en/policies/privacy.html" target="_blank" rel="noopener">Privacy policy</a> <em>(required)</em></span></label>
+                <label class="ci"><input type="checkbox" class="cs-i" id="cs-mkt"><span>I agree to receive marketing emails <em>(optional)</em></span></label>
+                <p class="mk">Get news about new features and events by email. You can use every feature without agreeing, and you can change this anytime in your account.</p>
+                <p class="mk">You may decline the required items. However, you won't be able to sign up or use the service if you do.</p>
+              </div>
+              <label for="up-ref" data-ds-new="2026-11-15">Referral code (optional)</label>
+              <input type="text" id="up-ref" autocomplete="off" maxlength="20" placeholder="DS-XXXX-XXXX" style="text-transform:uppercase">
+              <p class="note" style="margin-top:6px">Sign up with a referral code to receive 5,000 credits. Credits are points used in the Workshop and are not cash.</p>
+              <label id="up-method-lbl">Choose how to sign up</label>
+              <div class="sso" id="sso-up"></div>
+              <p class="note" id="up-sso-tip" data-ds-new="2026-11-15" style="margin-top:8px">Sign up with Google to start right away, without email verification.</p>
+              <div id="up-email-box" style="display:none">
+                <div id="up-extra">
+                  <label>Name (optional)</label>
+                  <input type="text" id="up-name" autocomplete="nickname" placeholder="Display name">
+                  <label>Your color (optional)</label>
+                  <div id="up-color"></div>
+                  <label>Email</label>
+                  <input type="email" id="up-email" autocomplete="email" required>
+                  <label>Password (8+ characters)</label>
+                  <input type="password" id="up-pw" autocomplete="new-password" minlength="8" required>
+                  <label>Confirm password</label>
+                  <input type="password" id="up-pw2" autocomplete="new-password" minlength="8" required>
+                </div>
+                <button class="primary" type="submit" id="up-btn">Create account</button>
+              </div>
+              <p class="note" id="up-note">After you sign up, we'll send a verification email to the address you entered. Once you verify your email, you can use the plan you chose.</p>
+            </div>
+            <div id="su-done" style="display:none"></div>
+          </form>
+        </div>
+        <div id="msg" class="msg" role="status"></div>
+      </div>
+      <div class="ds-biz" style="margin-top:12px;font-size:10.5px;line-height:1.8;color:var(--mid);word-break:keep-all">Email: <a href="mailto:admin@datasmith.co.kr?subject=%5BDATASMITH%20Inquiry%5D&amp;body=Please%20describe%20your%20question.%0A%0A%E2%80%94%20Account%20email%3A%20%0A%E2%80%94%20Services%20you%20use%3A%20" style="color:inherit!important;text-decoration:underline;font:inherit!important;display:inline!important;padding:0!important;margin:0!important;min-height:0!important;width:auto!important;border:0!important;letter-spacing:inherit!important">admin@datasmith.co.kr</a><br>Representative: Gibum Hyun<b style="display:block;margin-top:.8em;font-weight:700;color:var(--white,var(--ink,#F4F3EF))">DATASMITH is currently offered free of charge as a beta service. Business registration details will be listed here once registration is complete.</b></div>
+    </div>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
+<script>
+var SUPABASE_URL='https://ocxnznvfunoorxyrfjnl.supabase.co';
+var SUPABASE_KEY='sb_publishable_OEBxeOKQNSVPp-UZSnmEXQ_xT19C1-9';
+var sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+var $=function(id){return document.getElementById(id)};
+var msg=$('msg');
+function say(t,ok){msg.textContent=t;msg.className='msg '+(ok?'ok':'bad')}
+/**/
+var FAMILY=new URLSearchParams(location.search).get('family')==='1';
+function nextPath(){
+  var raw=new URLSearchParams(location.search).get('next')||(FAMILY?'/business/':'/');
+  if(raw.startsWith('/')&&!raw.startsWith('//')&&!raw.includes('\\'))return raw;
+  return '/';
+}
+$('tab-in').onclick=function(){setMode('in')};
+$('tab-up').onclick=function(){setMode('up');try{window.dispatchEvent(new CustomEvent('ds:evt',{detail:{name:'signup_start'}}))}catch(e){}};   /**/
+function setMode(m){
+  if(m==='up')setTimeout(upQuick,0);
+  $('tab-in').setAttribute('aria-pressed',m==='in');
+  $('tab-up').setAttribute('aria-pressed',m==='up');
+  $('form-in').classList.toggle('hidden',m!=='in');
+  $('form-up').classList.toggle('hidden',m!=='up');
+  msg.className='msg';
+}
+var SIGNUP_CLOSED=false;
+function closedHtml(reason){
+  var extra=(reason&&reason!=='Sign-ups are currently closed.')?('<div style="margin-top:8px;color:var(--mid);white-space:pre-wrap"></div>'):'';
+  var h='<b>Sign-ups are currently closed.</b><br>For details, contact the <a href="mailto:admin@datasmith.co.kr?subject=%5BSign-up%20inquiry%5D&amp;body=I%20have%20a%20question%20about%20signing%20up.%0A%0A%E2%80%94%20Email%20I%20want%20to%20use%3A%20%0A%E2%80%94%20Details%3A%20" style="color:var(--white);text-decoration:underline;text-underline-offset:3px">DATASMITH team</a>.'+extra;
+  return h;
+}
+function applySignupClosed(reason){
+  SIGNUP_CLOSED=true;
+  var box=$('up-closed');box.innerHTML=closedHtml(reason);
+  if(reason&&reason!=='Sign-ups are currently closed.'){var d=box.lastChild;if(d&&d.tagName==='DIV')d.textContent=reason}
+  box.classList.remove('hidden');
+  ['su-steps','su-s1','su-s2','su-s3','su-done','up-email-box'].forEach(function(id){var e=$(id);if(e)e.style.display='none'});
+  ['up-email','up-name','up-pw','up-pw2'].forEach(function(id){var e=$(id);if(e){e.disabled=true;var l=e.previousElementSibling;if(l&&l.tagName==='LABEL')l.style.display='none';e.style.display='none'}});
+}
+/**/
+(async function(){try{var r=await sb.rpc('site_controls_get');var l=(r&&!r.error&&Array.isArray(r.data))?r.data:[];for(var i=0;i<l.length;i++){if(l[i]&&l[i].key==='signup'&&l[i].blocked){applySignupClosed(l[i].reason);break}}}catch(e){}})();
+var PL=null,upStep=1,upPrepPlan=null;
+var NEEDSVC={get free(){return 0},get plus(){return PL&&PL.PLANS.plus.svc||1},get premium(){return PL&&PL.PLANS.premium.svc||2},get elite(){return PL&&PL.PLANS.elite.svc||3},master:0,business:0,super:0};
+window.__upSvcSel=[];window.__upCode=null;
+function suShow(n){
+  ['su-s1','su-s2','su-s3'].forEach(function(id,k){$(id).style.display=(k+1===n)?'block':'none'});
+  var t=['Choose a plan',(window.__upPlan==='free'?'Confirm free plan':'Confirm services and code'),'Choose how to sign up'][n-1];
+  $('su-steps').textContent='STEP '+n+' / 3 · '+t;
+  upStep=n;msg.className='msg';
+  try{window.scrollTo({top:$('su-steps').getBoundingClientRect().top+window.pageYOffset-90,behavior:'smooth'})}catch(e){}
+}
+function upRender(){
+  if(!window.DS_MEMBERSHIP)return;
+  PL=window.DS_MEMBERSHIP;
+  PL.renderPlanCards(document.getElementById('up-plans'),{style:'tier',currentTier:null,onPick:function(k){window.__upPlan=k}});
+}
+if(window.DS_MEMBERSHIP)upRender();else window.addEventListener('load',upRender);
+/**/
+(function(){try{var rf=new URLSearchParams(location.search).get('ref');if(rf){$('up-ref').value=rf.toUpperCase().slice(0,20);localStorage.setItem('ds.ref',rf.toUpperCase().slice(0,20));}}catch(e){}
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#sso-up [data-sso],#f-up [type=submit]');if(!b)return;var v=($('up-ref').value||'').trim().toUpperCase();try{if(v)localStorage.setItem('ds.ref',v);else localStorage.removeItem('ds.ref')}catch(x){}},true);})();
+async function claimRef(){var v=null;try{v=localStorage.getItem('ds.ref')}catch(e){}if(!v)return;
+  try{var r=await Promise.race([sb.rpc('ds_referral_claim',{p_code:v}),new Promise(function(res){setTimeout(function(){res(null)},3000)})]);var d=r&&r.data;
+    if(d&&(d.ok||/done|self|late|nocode/.test(d.why||''))){localStorage.removeItem('ds.ref');if(d.ok)sessionStorage.setItem('ds.ref.ok','1');}}catch(e){}}
+function suPrep(){
+  var k=window.__upPlan,p=PL.PLANS[k],need=NEEDSVC[k];
+  if(upPrepPlan===k)return;upPrepPlan=k;
+  $('up-paid-note').innerHTML='Selected plan: <b>'+p.name+'</b> — '+p.desc;
+  $('up-svc-wrap').style.display=need?'block':'none';
+  window.__upSvcGet=need?PL.renderServicePicker($('up-svcs'),{max:need,selected:[]}).get:null;
+  $('su-code-wrap').style.display=k==='free'?'none':'block';
+  $('su-code').value='';window.__upCode=null;
+}
+/**/
+var upQuickDone=false;
+function upQuick(){
+  if(upQuickDone||FAMILY||SIGNUP_CLOSED||window.__upPlan||upStep!==1)return;
+  if(!PL){if(window.DS_MEMBERSHIP)upRender();if(!PL){setTimeout(upQuick,150);return}}
+  upQuickDone=true;window.__upPlan='free';suPrep();window.__upSvcSel=[];window.__upCode=null;
+  $('su-summary').innerHTML='Start with a <b>7-day free trial</b>. Once you sign up, you can use every service except Business right away.<br><button type="button" id="su-havecode" data-ds-new="2026-11-15" style="font:inherit;font-size:12px;color:var(--white);background:none;border:0;padding:6px 0 0;text-decoration:underline;text-underline-offset:3px;cursor:pointer">Have a redeem code? Choose a plan</button>';
+  $('su-havecode').onclick=function(){window.__upPlan=null;upPrepPlan=null;var bk=document.querySelector('#su-s3 .su-back');if(bk)bk.style.display='';suShow(1)};
+  suShow(3);$('su-steps').textContent='Start free trial';
+  var bk=document.querySelector('#su-s3 .su-back');if(bk)bk.style.display='none';
+}
+$('su-next1').onclick=function(){
+  if(SIGNUP_CLOSED){say('Sign-ups are currently closed. For details, contact the DATASMITH team.',false);return}
+  if(!window.__upPlan){say('Choose a plan.',false);return}
+  if(!PL){say('Loading plan details. Try again in a moment.',false);return}
+  suPrep();suShow(2);
+};
+document.querySelectorAll('.su-back').forEach(function(b){
+  b.style.cssText='font:inherit;font-size:12px;color:var(--mid);background:none;border:0;padding:6px 0;cursor:pointer;text-align:left';
+  b.onclick=function(){suShow(parseInt(b.getAttribute('data-back'),10))};
+});
+$('su-next2').onclick=async function(){
+  var k=window.__upPlan,need=NEEDSVC[k];
+  var svc=window.__upSvcGet?window.__upSvcGet():[];
+  if(need&&svc.length!==need){say(need===1?'Choose 1 service.':'Choose '+need+' services.',false);return}
+  window.__upCode=null;var unchecked=false;
+  if(k!=='free'){
+    var code=$('su-code').value.trim();
+    if(!code){say('Enter your redeem code.',false);return}
+    var bt=$('su-next2');bt.disabled=true;say('Checking your code…',true);
+    var r;try{r=await sb.rpc('redeem_code_check',{p_code:code,p_tier:k})}catch(e){r={error:{message:String(e)}}}
+    bt.disabled=false;
+    if(r.error){
+      /**/
+      if(/could not find|does not exist|schema cache|PGRST202/i.test(r.error.message||''))say('Code verification isn\'t available yet, so paid plans can\'t be selected. Contact the DATASMITH team.',false);
+      else say('Couldn\'t verify the code. Try again in a moment.',false);
+      return;
+    }else{
+      var d=r.data||{};
+      if(!d.ok){say(d.reason==='TIER_MISMATCH'?'This code doesn\'t match the plan you chose. Choose a different plan or enter another code.':(PL.ERR[d.reason]||'This code can\'t be used. Check the code you entered.'),false);return}
+    }
+    window.__upCode=code.toUpperCase();
+  }
+  window.__upSvcSel=svc;
+  var names=svc.map(function(s){return (PL.LABEL&&PL.LABEL[s])||s}).join(', ');
+  $('su-summary').innerHTML='Selected plan: <b>'+PL.PLANS[k].name+'</b>'+(names?' · '+names:(k==='master'?' · All services (except Business)':(k==='business'?' · Business':'')))+(k!=='free'?'<br>Redeem code: verified.':'<br>After signing up, you can use <b>every service except Business</b> for 7 days.');
+  suShow(3);
+};
+/**/
+var CONSENT_VER='2026-11-21'; /**/
+function consentOk(){return $('cs-age').checked&&$('cs-terms').checked&&$('cs-privacy').checked}
+function consentData(){var t=new Date().toISOString(),m=$('cs-mkt').checked;return {ver:CONSENT_VER,age14:true,age14_at:t,terms_at:t,privacy_at:t,marketing:m,marketing_at:t}}
+function consentNeed(){say('Please confirm you\'re 14 or older and agree to the Terms of service and Privacy policy.',false);try{$('up-consent').scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}}
+(function(){
+  var all=$('cs-all'),items=[].slice.call(document.querySelectorAll('.cs-i'));
+  if(!all)return;
+  all.onchange=function(){items.forEach(function(i){i.checked=all.checked})};
+  items.forEach(function(i){i.onchange=function(){all.checked=items.every(function(x){return x.checked})}});
+})();
+function pendSave(sso){
+  try{localStorage.setItem('datasmith.pending',JSON.stringify({plan:window.__upPlan,services:window.__upSvcSel||[],code:window.__upCode||null,sso:!!sso,consent:consentData()}))}catch(e){}
+}
+function showDone(email){
+  var k=window.__upPlan;
+  ['su-s1','su-s2','su-s3'].forEach(function(id){$(id).style.display='none'});
+  $('su-steps').style.display='none';
+  msg.className='msg';var d=$('su-done');d.style.display='block';
+  d.innerHTML='<div style="text-align:center;padding:10px 0 6px"><div style="font-size:20px;font-weight:700;margin-bottom:12px">You\'re signed up</div>'
+    +'<p class="note" style="font-size:13px;color:var(--white);margin:0 0 10px">'+(email?'<b>'+email.replace(/[&<>"]/g,function(ch){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]})+'</b> — we sent a verification email to this address.<br>':'')+'Select the <b>verification link in the email to log in and get started</b>. You can close this screen.</p>'
+    +'<p class="note" style="margin:0">'+(k==='family'?'Log in to open the workspace you were invited to.':k==='free'?'Log in to start your 7-day free trial.':'Log in to start your plan with the redeem code you entered.')+' If you don\'t see the email, check your spam folder.</p>'
+    +'<button class="primary" type="button" id="su-resend" data-ds-new="2026-11-15">Resend verification email</button><button type="button" id="su-golog" style="margin-top:8px;font:inherit;font-size:13px;color:var(--mid);background:none;border:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px">Already verified? Log in</button></div>';
+  /**/
+  $('su-resend').onclick=async function(){var b=this;if(!email)return;b.disabled=true;var r;try{r=await sb.auth.resend({type:'signup',email:email,options:{emailRedirectTo:location.origin+'/login.html?next='+encodeURIComponent(nextPath())}})}catch(e){r={error:e}}
+    say(r&&r.error?'Couldn\'t resend. Try again in a moment.':'We\'ve resent the verification email. Please check your spam folder too.',!(r&&r.error));setTimeout(function(){b.disabled=false},60000)};
+  $('su-golog').onclick=function(){setMode('in');var bt=document.querySelector('[data-sso=email][data-m=in]');if(bt)bt.click();if(email)$('in-email').value=email;try{window.scrollTo(0,0)}catch(e){}};
+}
+$('to-reset').onclick=function(e){
+  e.preventDefault();
+  var em=$('in-email').value.trim();
+  if(!em.includes('@')){say('Enter your email address first.',false);return}
+  sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+'/login.html?next='+encodeURIComponent(nextPath())})
+    .then(function(r){say(r.error?('Couldn\'t send the email — '+r.error.message):'We sent a password reset link. Check your inbox.',!r.error)});
+};
+$('f-in').onsubmit=async function(e){
+  e.preventDefault();say('Logging in…',true);
+  var r=await sb.auth.signInWithPassword({email:$('in-email').value.trim(),password:$('in-pw').value});
+  if(r && r.data && r.data.session){
+    try{
+      var st=await sb.rpc('account_reentry_state',{p_email:$('in-email').value.trim().toLowerCase()});
+      var d=(st&&st.data)||{};
+      if(d && d.locked){
+        await sb.auth.signOut();
+        var du=d.until?new Date(d.until):null;
+        var df=du&&!isNaN(du)?(du.getFullYear()+'.'+String(du.getMonth()+1).padStart(2,'0')+'.'+String(du.getDate()).padStart(2,'0')):'in 7 days';
+        say('This account was deleted. You can sign up again starting '+df+'.',false);return;
+      }
+    }catch(e){}
+  }
+  if(r.error){say('Couldn\'t log in — '+(r.error.message||'Unknown error'),false);return}
+  try{sessionStorage.setItem('datasmith.welcome','1')}catch(e){}
+  await claimRef();
+  location.replace(nextPath());
+};
+window.__upPlan=null;window.__upSvcGet=null;
+$('f-up').onsubmit=async function(e){
+  e.preventDefault();
+  if(SIGNUP_CLOSED){say('Sign-ups are currently closed. For details, contact the DATASMITH team.',false);return}
+  var plan=window.__upPlan;
+  if(!plan||upStep!==3){say('Choose a plan first.',false);return}
+  if(!consentOk()){consentNeed();return}
+  if($('up-pw').value!==$('up-pw2').value){say('Passwords don\'t match.',false);return}
+  try{
+    var _st=await sb.rpc('account_reentry_state',{p_email:$('up-email').value.trim().toLowerCase()});
+    var _d=(_st&&_st.data)||{};
+    if(_d && _d.locked){
+      var _du=_d.until?new Date(_d.until):null;
+      var _df=_du&&!isNaN(_du)?(_du.getFullYear()+'.'+String(_du.getMonth()+1).padStart(2,'0')+'.'+String(_du.getDate()).padStart(2,'0')):'in 7 days';
+      say('This email belonged to a deleted account and can\'t be used to sign up until '+_df+'.',false);return;
+    }
+  }catch(e){}
+  say('Signing up…',true);
+  var r=await sb.auth.signUp({
+    email:$('up-email').value.trim(),password:$('up-pw').value,
+    options:{data:{app:'datasmith',display_name:$('up-name').value.trim()||$('up-email').value.split('@')[0],name_color:(window.DS_ME&&DS_ME.picked($('up-color')))||undefined,consent:consentData()},
+             emailRedirectTo:location.origin+'/login.html?next='+encodeURIComponent(nextPath())}
+  });
+  if(r.error){if(/SIGNUP_CLOSED|Database error saving new user/i.test(r.error.message||'')){applySignupClosed('');say('Sign-ups are currently closed. For details, contact the DATASMITH team.',false);return}say('Couldn\'t sign up — '+(r.error.message||'Unknown error'),false);return}
+  if(r.data&&r.data.user&&r.data.user.identities&&!r.data.user.identities.length){say('This email is already registered. Log in from the Log in tab.',false);return}
+  pendSave(false);
+  if(!r.data.session){
+    showDone($('up-email').value.trim());return;
+    say(plan==='free'
+      ?'We sent a verification email. Select the link in it to start your 7-day free trial automatically. If you don\'t see the email, check your spam folder.'
+      :'We sent a verification email. Select the link to verify, then log in to open the redeem code screen. If you don\'t see the email, check your spam folder.',true);
+    setMode('in');
+  }
+  else location.replace(nextPath());
+};
+/**/
+var MAIL_ICO='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><path fill="#fff" d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm9 7.2L4.6 7 4 8l8 5.2L20 8l-.6-1L12 12.2z"/></svg>';
+var SSO=[
+  {k:'google',label:'Continue with Google',prov:'google',scopes:'',icon:'<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true" style="flex:none"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>',st:'background:#F2F3F5;border-color:#F2F3F5;color:#1F1F1F;border-radius:14px'},
+  {k:'email',label:'Continue with email',icon:MAIL_ICO,st:'background:#404040;border-color:#404040;color:#fff;border-radius:14px'}
+];
+function buildSso(){
+  ['in','up'].forEach(function(m){
+    var box=$('sso-'+m);if(!box)return;
+    box.style.cssText='margin-top:14px;display:flex;flex-direction:column;gap:12px';
+    box.innerHTML=SSO.map(function(s){
+      return '<button type="button" data-sso="'+s.k+'" data-m="'+m+'" style="font:inherit;font-size:15px;font-weight:600;min-height:52px;padding:12px 0;width:100%;border:1px solid;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:12px;'+s.st+'">'+(s.icon||'')+'<span>'+s.label+'</span></button>';
+    }).join('');
+  });
+  document.querySelectorAll('[data-sso]').forEach(function(b){
+    b.onclick=async function(){
+      var s=SSO.filter(function(x){return x.k===b.getAttribute('data-sso')})[0];if(!s)return;
+      var m=b.getAttribute('data-m');
+      if(s.k==='email'){
+        /**/
+        if(m==='up'&&SIGNUP_CLOSED){say('Sign-ups are currently closed. For details, contact the DATASMITH team.',false);return}
+        var bx=$(m==='in'?'in-email-box':'up-email-box');bx.style.display='block';
+        /**/
+        var sb2=$('sso-'+m);if(sb2)sb2.style.display='none';
+        var lb=$('up-method-lbl');if(m==='up'&&lb)lb.style.display='none';
+        if(!bx.querySelector('.m-back')){
+          var bk=document.createElement('button');bk.type='button';bk.className='m-back';bk.textContent='← Other ways to '+(m==='up'?'sign up':'Log in');
+          bk.style.cssText='font:inherit;font-size:12px;color:var(--mid);background:none;border:0;padding:6px 0 14px;cursor:pointer;text-align:left;display:block';
+          bk.onclick=function(){bx.style.display='none';if(sb2)sb2.style.display='flex';if(m==='up'&&lb)lb.style.display='block'};
+          bx.insertBefore(bk,bx.firstChild);
+        }
+        var fi=$(m==='in'?'in-email':'up-email');try{fi.focus({preventScroll:false})}catch(e){}
+        return;
+      }
+      if(m==='up'&&SIGNUP_CLOSED){say('Sign-ups are currently closed. For details, contact the DATASMITH team.',false);return}
+      if(m==='up'){
+        /**/
+        if(!window.__upPlan||upStep!==3){say('Choose a plan first.',false);return}
+        if(!consentOk()){consentNeed();return}
+        pendSave(true);
+      }
+      try{if(m!=='up')sessionStorage.setItem('datasmith.welcome','1');sessionStorage.setItem('datasmith.oauth',m==='up'?'up':'login')}catch(e){}  /**/
+      var opt={redirectTo:m==='up'?location.origin+'/account.html':location.origin+'/login.html?next='+encodeURIComponent(nextPath())};
+      if(s.scopes)opt.scopes=s.scopes;
+      say('Connecting…',true);
+      var r=await sb.auth.signInWithOAuth({provider:s.prov,options:opt});
+      if(r&&r.error){
+        var em=(r.error.message||'');
+        say(/not enabled|unsupported provider|provider is not|validation_failed|custom_provider_not_found|not found/i.test(em)?('Google login isn\'t available yet. Please use email.'):('Couldn\'t connect — '+em),false);
+      }
+    };
+  });
+}
+buildSso();
+(async function boot(){
+  var q=new URLSearchParams(location.search);
+  if(q.get('reset')==='1')say('Set a new password using the link in the email, then log in.',true);
+  /**/
+  try{if(sessionStorage.getItem('datasmith.oauth')==='login')sessionStorage.removeItem('datasmith.welcome')}catch(e){}
+  /**/
+  var errHtml='';
+  try{
+    var hp=new URLSearchParams((location.hash||'').replace(/^#/,'')),ed=q.get('error_description')||hp.get('error_description')||'';
+    if(ed||q.get('error')||hp.get('error')){
+      try{sessionStorage.removeItem('datasmith.welcome');sessionStorage.removeItem('datasmith.oauth')}catch(e){}
+      var isNew=/saving new user/i.test(ed);
+      errHtml=isNew
+        ?'<b>Couldn\'t complete sign-up (login) with your Google account.</b><br>The server declined to create a new account. This may be because:<br>· This Google account (email) <b>was deleted within the last 7 days</b>. You can sign up again 7 days after deletion.<br>· New sign-ups are currently closed<br>· A temporary server issue<br>If this keeps happening, contact the <a href="mailto:admin@datasmith.co.kr?subject=%5BLogin%20or%20sign-up%20issue%5D&amp;body=I%20had%20a%20problem%20logging%20in%20or%20signing%20up.%0A%0A%E2%80%94%20Account%20email%3A%20%0A%E2%80%94%20Screen%20and%20time%20of%20the%20problem%3A%20%0A%E2%80%94%20Message%20shown%20on%20screen%3A%20%0A%E2%80%94%20Device%20and%20browser%3A%20" style="color:var(--white);text-decoration:underline;text-underline-offset:3px">DATASMITH team</a> with your Google account email.'
+        :'<b>Couldn\'t complete login.</b><br>Please try again. If this keeps happening, contact the <a href="mailto:admin@datasmith.co.kr?subject=%5BLogin%20or%20sign-up%20issue%5D&amp;body=I%20had%20a%20problem%20logging%20in%20or%20signing%20up.%0A%0A%E2%80%94%20Account%20email%3A%20%0A%E2%80%94%20Screen%20and%20time%20of%20the%20problem%3A%20%0A%E2%80%94%20Message%20shown%20on%20screen%3A%20%0A%E2%80%94%20Device%20and%20browser%3A%20" style="color:var(--white);text-decoration:underline;text-underline-offset:3px">DATASMITH team</a>.';
+      msg.innerHTML=errHtml;msg.className='msg bad';
+      try{history.replaceState(null,'',location.pathname)}catch(e){}
+    }
+  }catch(e){}
+  var s=await sb.auth.getSession();
+  if(s&&s.data&&s.data.session){
+    /**/
+    var om=null;try{om=sessionStorage.getItem('datasmith.oauth');sessionStorage.removeItem('datasmith.oauth')}catch(e){}
+    if(om==='login'){
+      /**/
+      try{sessionStorage.removeItem('datasmith.welcome')}catch(e){}
+      try{
+        var u=s.data.session.user,ids=u.identities||[];
+        var onlyOauth=ids.length>0&&ids.every(function(x){return x.provider!=='email'});
+        /**/
+        try{localStorage.removeItem('datasmith.pending')}catch(e){}
+        if(onlyOauth){
+          var mm=null,ia=null;
+          for(var tr=0;tr<3;tr++){   /**/
+            mm=await sb.rpc('my_membership');ia=await sb.rpc('datasmith_is_admin');
+            if((mm&&mm.data&&mm.data.tier)||(ia&&ia.data===true))break;
+            if(mm&&mm.error||ia&&ia.error){await new Promise(function(r){setTimeout(r,500)});continue}
+            if(tr<2)await new Promise(function(r){setTimeout(r,400)});
+          }
+          var lookupFailed=!!((mm&&mm.error)||(ia&&ia.error));   /**/
+          /**/
+          var famOk=false;
+          if(!lookupFailed&&!(mm&&mm.data&&mm.data.tier)&&!(ia&&ia.data===true)){try{await sb.rpc('biz_family_claim');var bmq=await sb.rpc('biz_is_member');famOk=!!(bmq&&bmq.data===true)}catch(e){}}
+          if(!famOk&&!lookupFailed&&!(mm&&mm.data&&mm.data.tier)&&!(ia&&ia.data===true)){
+            try{sessionStorage.removeItem('datasmith.welcome')}catch(e){}
+            await sb.auth.signOut();setMode('up');
+            say('This account isn\'t registered, or sign-up wasn\'t completed. Please sign up below.',false);return;
+          }
+        }
+      }catch(e){}
+      try{sessionStorage.setItem('datasmith.welcome','1')}catch(e){}
+    }
+    await claimRef();
+    location.replace(nextPath());return}   
+  if(q.get('mode')==='up'){setMode('up');setTimeout(function(){try{window.dispatchEvent(new CustomEvent('ds:evt',{detail:{name:'signup_start'}}))}catch(e){}},1800)}else setMode('in');
+  if(FAMILY){
+    var fem=(q.get('email')||'').trim();
+    if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fem)){$('in-email').value=fem;$('up-email').value=fem}
+    window.__upPlan='family';
+    $('su-summary').innerHTML='<b>Business workspace invitation</b><br>If you sign up with the invited email address, you\'ll use only Business for that workspace. You can start other services from your account after signing up.';
+    suShow(3);$('su-steps').textContent='Sign up with the invited email';
+    var fn=document.createElement('p');fn.className='note';fn.style.cssText='margin:0 0 12px;font-size:13px;color:var(--white)';
+    fn.textContent='You\'ve been invited to a workspace. Log in with the invited email address, or select “Sign up” if you\'re new.';
+    var card=$('form-in').parentNode;card.insertBefore(fn,card.firstChild);
+  }
+  if(errHtml){msg.innerHTML=errHtml;msg.className='msg bad'}
+})();
+</script>
+<script src="/en/membership-ui.js?v=d0a1af0455" defer></script>
+<script src="/en/datasmith-version.js?v=cf3682b86a" defer></script>
+<script src="/en/datasmith-saveguard.js?v=be048073e4"></script><script src="/en/global-nav.js?v=2.74.8" defer></script>
+<script src="/en/service-catalog.js?v=a1e95b5074" defer></script>
+<script src="/en/install-prompt.js?v=3f371c0a85" defer></script>
+<script>
+/**/
+(function(){function sw(){var l=document.documentElement.getAttribute('data-ds-theme')==='light';document.querySelectorAll('img[src*="datasmith-on-"]').forEach(function(i){var n=i.getAttribute('src').replace(/datasmith-on-(dark|light)/,'datasmith-on-'+(l?'light':'dark'));if(i.getAttribute('src')!==n)i.setAttribute('src',n)})}
+sw();document.addEventListener('ds:theme',sw);try{new MutationObserver(sw).observe(document.documentElement,{attributes:true,attributeFilter:['data-ds-theme']})}catch(e){}})();
+</script>
+<script>try{if(window.DS_ME)DS_ME.picker(document.getElementById("up-color"),"",null)}catch(e){}</script>
+<script src="/datasmith-envbanner.js"></script></body>
+</html>

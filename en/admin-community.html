@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en" data-ds-lang="en">
+<head><script>try{localStorage.setItem("ds-lang","en")}catch(e){}</script><link rel="alternate" hreflang="ko" href="https://datasmith.co.kr/kr/admin-community.html"><link rel="alternate" hreflang="en" href="https://datasmith.co.kr/en/admin-community.html">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://ocxnznvfunoorxyrfjnl.supabase.co wss://ocxnznvfunoorxyrfjnl.supabase.co https://cdn.jsdelivr.net https://api.emailjs.com https://api.mymemory.translated.net; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>DATASMITH — 커뮤니티 관리</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--bg:#0A0A0B;--coal:#121214;--white:#F4F3EF;--mid:#8E8D8A;--hair:rgba(244,243,239,.16);--hair2:rgba(244,243,239,.42);--ok:#8FE3B0;--bad:#FF9B8F}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--white);font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:14px;line-height:1.8;-webkit-font-smoothing:antialiased;min-height:100vh;padding:40px 24px 80px}
+.wrap{max-width:980px;margin:0 auto}
+.tag{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:10px;letter-spacing:.3em;color:var(--mid);text-transform:uppercase}
+h1{font-family:inherit;font-size:21px;font-weight:700;letter-spacing:-.01em;margin:10px 0 4px}
+.sub{font-size:12px;color:var(--mid);line-height:1.8}
+.card{background:var(--coal);border:1px solid var(--hair);padding:22px 20px;margin-top:16px}
+h2{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:15px;font-weight:600;margin-bottom:12px;letter-spacing:-.01em}
+label{display:block;font-size:11.5px;font-weight:600;color:var(--mid);letter-spacing:.06em;margin:12px 0 6px}
+input,select,textarea{width:100%;font:inherit;font-size:13.5px;padding:10px 12px;border:1px solid var(--hair);border-radius:0;background:transparent;color:var(--white);outline:none}
+input:focus,select:focus{border-color:var(--white)}
+select{appearance:none;-webkit-appearance:none}
+select option{background:var(--coal);color:var(--white)}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+button{font:inherit;font-size:12px;font-weight:600;letter-spacing:.08em;padding:10px 16px;border:1px solid var(--hair);background:transparent;color:var(--white);cursor:pointer;transition:border-color .2s,background .2s,color .2s;display:inline-flex;align-items:center;justify-content:center;min-height:41px;white-space:normal;word-break:keep-all}
+button:hover{border-color:var(--white)}
+button.primary{background:var(--white);border-color:var(--white);color:#0A0A0B}
+button.primary:hover{background:transparent;color:var(--white)}
+button:disabled{opacity:.45;cursor:default}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.msg{font-size:12px;line-height:1.7;margin-top:10px;min-height:1em}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:8px}
+.stat{border:1px solid var(--hair);padding:10px 12px}
+.stat b{display:block;font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:18px}
+.stat span{font-size:10.5px;color:var(--mid);letter-spacing:.08em}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:12px}
+th,td{border:1px solid var(--hair);padding:8px 10px;text-align:left;vertical-align:top;word-break:keep-all;overflow-wrap:anywhere}
+th{background:#1B1B1D;font-size:11px;letter-spacing:.06em;color:var(--mid);font-weight:600}
+code.cd{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:11.5px;letter-spacing:.04em;word-break:break-all}
+.badge{display:inline-block;font-size:10px;letter-spacing:.08em;padding:2px 8px;border:1px solid var(--hair2);white-space:nowrap;word-break:keep-all}
+.badge.active{color:var(--ok);border-color:var(--ok)}
+.badge.used{color:#E3C98F;border-color:#E3C98F}
+.badge.expired,.badge.revoked{color:var(--bad);border-color:var(--bad)}
+.uses{font-size:11px;color:var(--mid);line-height:1.7}
+.linkbtn{border:0;padding:4px 6px;text-decoration:underline;text-underline-offset:3px;letter-spacing:0}
+.m-cards{display:none}
+.mcard{border:1px solid var(--hair);padding:14px;margin-top:10px}
+.mcard .mrow{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.mcard .mlabel{font-size:10px;color:var(--mid);letter-spacing:.08em}
+.mcard .mbtn2{flex:1 1 auto;min-height:41px;font-size:11.5px;padding:10px 10px}
+#blocked{display:none;text-align:center;padding:60px 20px}
+.toolbar{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.toolbar input,.toolbar select{width:auto;flex:1 1 160px}
+.created{margin-top:10px}
+.created .cd{display:inline-block;margin:2px 6px 2px 0}
+@media (max-width:720px){.grid2{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.lvp-hide-m{display:none}.m-tbl{display:none}.m-cards{display:block}}
+</style>
+<style>.req{border:1px solid var(--hair);padding:14px;margin-top:10px}.req .meta{font-size:12px;color:var(--mid)}.req textarea{margin-top:8px;min-height:60px}.tabs2{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.tabs2 button[aria-pressed=true]{background:var(--white);color:#0A0A0B;border-color:var(--white)}.snap{white-space:pre-wrap;border-left:2px solid var(--hair2);padding:2px 10px;margin-top:6px;color:var(--mid);font-size:12.5px}.days{width:90px!important;flex:0 0 90px!important;display:inline-block}</style>
+<style>.hubtabs{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.hubtabs button[aria-pressed=true]{background:var(--white);color:#0A0A0B;border-color:var(--white)}.hubrow{display:grid;grid-template-columns:minmax(120px,2fr) 90px auto;gap:8px;align-items:center;margin-top:8px}.hubrow input{margin:0}.hubrow .row{margin:0}.hubsec{margin-top:28px}@media (max-width:720px){.hubrow{grid-template-columns:1fr 90px}.hubrow .row{grid-column:1 / -1}}</style>
+<link rel="stylesheet" href="/en/admin-ui.css?v=29e5e2cf79">
+</head>
+<body>
+<div class="wrap" id="app" style="display:none;padding:28px 16px 60px">
+  <div class="tag">DATASMITH ADMIN</div>
+  <h1>커뮤니티 관리</h1>
+  <p class="sub">Pet 산책 파티·쪽지 신고를 확인하고 조치합니다. 조치는 「커뮤니티 정책」 제6~8조 절차를 따르며 모든 처리는 이력(감사 로그)에 남습니다. 제재를 줄 때는 이용자에게 보이는 사유를 꼭 적어 주시길 바랍니다. 최고관리자만 볼 수 있습니다.</p>
+  <div class="tabs2" role="group"><button data-t="rep" aria-pressed="true">신고</button><button data-t="san" aria-pressed="false">제재·이의 제기</button><button data-t="log" aria-pressed="false">처리 이력</button></div>
+  <div class="card"><div id="box">불러오는 중입니다</div><p class="msg" id="msg" role="status"></p></div>
+  <div class="hubsec">
+    <div class="tag">COMMUNITY HUB</div>
+    <h1>공용 커뮤니티</h1>
+    <p class="sub">공용 커뮤니티의 글 분류를 관리하고 신고를 처리합니다. 이메일과 계정 ID는 보이지 않고 닉네임만 보입니다. 처리한 내용은 위의 「처리 이력」에 남습니다. 최고관리자만 볼 수 있습니다.</p>
+    <div class="hubtabs" role="group"><button data-ht="cat" aria-pressed="true">분류</button><button data-ht="rep" aria-pressed="false">신고</button></div>
+    <div class="card"><div id="hubBox">불러오는 중입니다</div><p class="msg" id="hubMsg" role="status"></p></div>
+  </div>
+</div>
+<div id="blocked"><h1>접근 권한이 없습니다</h1><p class="sub">최고관리자만 볼 수 있는 화면입니다.</p></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
+<script src="/en/ds-mfa.js?v=f9b187121a"></script>
+<script>
+"use strict";
+var sb = supabase.createClient('https://ocxnznvfunoorxyrfjnl.supabase.co','sb_publishable_OEBxeOKQNSVPp-UZSnmEXQ_xT19C1-9');
+var $ = function(id){return document.getElementById(id)};
+var tab='rep', REP=[], SAN=[], LOG=[], filt='open';
+var CODE={abuse:'욕설·비방',privacy:'개인정보 노출',spam:'광고·스팸',scam:'사기·사칭',danger:'위험·학대',illegal:'불법·유해',other:'기타'};
+var KIND={party_post:'파티 글',party:'파티',chat:'쪽지·친구'};
+var LV={warn:'경고',restrict:'글쓰기 제한',suspend:'이용 정지'};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function fd(x){return x?new Date(x).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})+' (KST)':'—'}
+function msg(t,bad){var m=$('msg');m.textContent=t||'';m.className='msg '+(bad?'bad':'ok')}
+async function boot(){
+  var s=await sb.auth.getSession();
+  if(!(s&&s.data&&s.data.session)){location.replace('/login.html?next='+encodeURIComponent('/admin-community.html'));return}
+  if(window.DSMFA){try{await DSMFA.ensure(sb)}catch(e){}} var ia=await sb.rpc('datasmith_is_super_admin');
+  if(!(ia&&ia.data===true)){$('blocked').style.display='block';return}
+  $('app').style.display='block';
+  document.querySelectorAll('.tabs2 button').forEach(function(b){b.onclick=function(){tab=b.dataset.t;document.querySelectorAll('.tabs2 button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});draw()}});
+  $('box').addEventListener('click',onClick);
+  load();
+}
+async function load(){
+  var a=await sb.rpc('community_admin_list',{p_status:filt}), b=await sb.rpc('community_admin_sanctions'), c=await sb.rpc('community_admin_audit',{p_limit:100});
+  var er=a.error||b.error||c.error;
+  if(er){ $('box').textContent='불러오지 못했습니다 — '+er.message+' (SQL 1034 적용 여부를 확인하시길 바랍니다)'; return }
+  REP=a.data||[]; SAN=b.data||[]; LOG=c.data||[]; draw();
+}
+function draw(){
+  var h='';
+  if(tab==='rep'){
+    h='<div class="toolbar"><select id="f" aria-label="상태"><option value="open"'+(filt==='open'?' selected':'')+'>미처리</option><option value="all"'+(filt==='all'?' selected':'')+'>전체</option></select></div>';
+    h+=REP.length?REP.map(function(r){
+      var open=r.status==='open';
+      return '<div class="req" data-id="'+esc(r.id)+'"><span class="badge '+(open?'used':'active')+'">'+(open?'미처리':r.status==='actioned'?'조치함':'문제 없음')+'</span> '+esc(KIND[r.kind]||r.kind)+' · '+esc(CODE[r.code]||r.code)
+        +' · 대상 '+esc(r.target_email||'(알 수 없음)')+(r.prior>0?' <span class="badge revoked">이전 조치 '+r.prior+'건</span>':'')
+        +'<div class="meta">신고자 '+esc(r.reporter_email||'')+' · '+fd(r.created_at)+(r.handled_at?' · 처리 '+fd(r.handled_at):'')+(r.action?' · '+esc(r.action):'')+'</div>'
+        +(r.reason?'<p style="margin-top:6px"><b>신고 내용</b> '+esc(r.reason)+'</p>':'')+(r.snapshot?'<div class="snap">'+esc(r.snapshot)+'</div>':'')
+        +(open?'<textarea data-f="note" rows="2" maxlength="300" placeholder="이용자에게 보이는 사유 (경고·제한·정지 때 필수)"></textarea>'
+          +'<div class="row"><input class="days" data-f="days" type="number" min="1" max="365" placeholder="일수" aria-label="제한 일수">'
+          +'<button data-a="dismiss">문제 없음</button>'+(r.kind!=='chat'?'<button data-a="hide">내용 숨김(삭제)</button>':'')+'<button data-a="warn">경고</button><button data-a="restrict">글쓰기 제한</button><button data-a="suspend">이용 정지</button></div>':'')+'</div>';
+    }).join(''):'<p class="sub" style="margin-top:12px">신고가 없습니다.</p>';
+  } else if(tab==='san'){
+    h=SAN.length?SAN.map(function(s){
+      var pend=s.appeal_status==='pending';
+      return '<div class="req" data-id="'+esc(s.id)+'"><span class="badge '+(s.active?'used':'active')+'">'+(s.active?'적용 중':'종료')+'</span> '+esc(LV[s.level]||s.level)+' · '+esc(s.email||'')
+        +'<div class="meta">'+fd(s.starts_at)+' ~ '+(s.ends_at?fd(s.ends_at):'해제 시까지')+(s.lifted_at?' · 해제 '+fd(s.lifted_at):'')+'</div><p style="margin-top:6px"><b>사유</b> '+esc(s.reason)+'</p>'
+        +(s.appeal_status?'<p style="margin-top:6px"><b>이의 제기</b> <span class="badge '+(pend?'used':s.appeal_status==='accepted'?'active':'revoked')+'">'+(pend?'검토 대기':s.appeal_status==='accepted'?'수락':'거절')+'</span></p><div class="snap">'+esc(s.appeal_text||'')+'</div>'+(s.appeal_note?'<p class="meta">답변: '+esc(s.appeal_note)+'</p>':''):'')
+        +(pend?'<textarea data-f="note" rows="2" maxlength="300" placeholder="이용자에게 보이는 답변"></textarea><div class="row"><button class="primary" data-a="acc-appeal">수락(제재 해제)</button><button data-a="rej-appeal">거절</button></div>'
+          :(s.active?'<div class="row"><button data-a="lift">제재 해제</button></div>':''))+'</div>';
+    }).join(''):'<p class="sub" style="margin-top:12px">제재 내역이 없습니다.</p>';
+  } else {
+    h=LOG.length?'<table><tr><th>시각</th><th>처리</th><th>관리자</th><th>대상</th><th>내용</th></tr>'+LOG.map(function(l){return '<tr><td>'+fd(l.at)+'</td><td>'+esc(l.action)+'</td><td>'+esc(l.actor||'')+'</td><td>'+esc(l.target||'')+'</td><td>'+esc(l.detail||'')+'</td></tr>'}).join('')+'</table>':'<p class="sub" style="margin-top:12px">이력이 없습니다.</p>';
+  }
+  $('box').innerHTML=h; var f=$('f'); if(f) f.onchange=function(){filt=f.value;load()};
+}
+async function onClick(e){
+  var b=e.target.closest('[data-a]'); if(!b) return; var a=b.dataset.a, card=b.closest('.req'), id=card.dataset.id;
+  var note=(card.querySelector('[data-f=note]')||{}).value||'', dEl=card.querySelector('[data-f=days]'), days=dEl&&dEl.value?Number(dEl.value):null;
+  var r;
+  if(a==='dismiss'||a==='hide'||a==='warn'||a==='restrict'||a==='suspend'){
+    if((a==='warn'||a==='restrict'||a==='suspend')&&note.trim().length<2) return msg('이용자에게 보일 사유를 적어 주시길 바랍니다.',true);
+    var txt={dismiss:'문제 없음으로 처리',hide:'내용을 삭제(숨김)',warn:'경고 조치',restrict:'글쓰기 제한 조치',suspend:'이용 정지 조치'}[a];
+    if(!confirm(txt+'하시겠습니까? 처리 이력이 남습니다.')) return;
+    b.disabled=true; r=await sb.rpc('community_admin_act',{p_id:id,p_action:a,p_days:days,p_note:note.trim()||null});
+  } else if(a==='lift'){
+    if(!confirm('제재를 해제하시겠습니까?')) return; b.disabled=true; r=await sb.rpc('community_admin_lift',{p_id:id,p_note:note.trim()||null});
+  } else if(a==='acc-appeal'||a==='rej-appeal'){
+    if(!confirm((a==='acc-appeal'?'이의 제기를 수락하고 제재를 해제':'이의 제기를 거절')+'하시겠습니까?')) return; b.disabled=true;
+    r=await sb.rpc('community_admin_appeal',{p_id:id,p_accept:a==='acc-appeal',p_note:note.trim()||null});
+  } else return;
+  if(r.error){b.disabled=false;return msg('처리하지 못했습니다 — '+r.error.message,true)}
+  msg('처리했습니다.'); load();
+}
+boot();
+</script>
+<script>
+"use strict";
+/**/
+(function(){
+var htab='cat', CATS=[], HREP=[], hfilt='open', ready=false;
+var HK={thread:'글',comment:'댓글',profile:'프로필'};
+var HST={ok:'보임',hidden:'Hide',deleted:'삭제됨'};
+var ERR={NO_PERMISSION:'권한이 없습니다.',BAD_BODY:'입력한 내용을 확인해 주시길 바랍니다. 이름이 겹치거나 비어 있으면 저장할 수 없습니다.',NOT_FOUND:'대상을 찾지 못했습니다. 이미 처리됐는지 확인해 주시길 바랍니다.',NEED_LOGIN:'로그인한 뒤 다시 눌러 주시길 바랍니다.',RATE_LIMITED:'잠시 뒤에 다시 눌러 주시길 바랍니다.'};
+function hmsg(t,bad){var m=$('hubMsg');m.textContent=t||'';m.className='msg '+(bad?'bad':'ok')}
+function herr(e){var m=(e&&e.message)||''; if(/function .*community_(admin_categories|hub_admin)|does not exist|schema cache/i.test(m)) return 'SQL 1054 를 먼저 실행해 주시길 바랍니다.'; return ERR[m]||('처리하지 못했습니다 — '+m)}
+async function hubBoot(){
+  var s=await sb.auth.getSession(); if(!(s&&s.data&&s.data.session)) return;
+  var ia=await sb.rpc('datasmith_is_super_admin'); if(!(ia&&ia.data===true)) return;
+  document.querySelectorAll('.hubtabs button').forEach(function(b){b.onclick=function(){htab=b.dataset.ht;document.querySelectorAll('.hubtabs button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});hdraw()}});
+  $('hubBox').addEventListener('click',hclick); ready=true; hload();
+}
+async function hload(){
+  var a=await sb.rpc('community_admin_categories'), b=await sb.rpc('community_hub_admin_reports',{p_status:hfilt});
+  var er=a.error||b.error; if(er){ $('hubBox').textContent='불러오지 못했습니다 — '+herr(er); return }
+  CATS=a.data||[]; HREP=b.data||[]; hdraw();
+}
+function hdraw(){
+  var h='';
+  if(htab==='cat'){
+    h='<h2>분류</h2><p class="sub">순서는 숫자가 작을수록 앞에 보입니다. 숨긴 분류는 새 글을 쓸 때 고를 수 없습니다. 글이 있는 분류는 삭제하지 않고 숨김으로 바꿉니다.</p>';
+    h+=CATS.length?CATS.map(function(c){
+      return '<div class="req" data-cid="'+esc(c.id)+'"><span class="badge '+(c.active?'active':'revoked')+'">'+(c.active?'보임':'Hide')+'</span> <span class="meta">글 '+Number(c.threads||0)+'개</span>'
+        +'<div class="hubrow"><input data-f="name" maxlength="20" value="'+esc(c.name)+'" aria-label="분류 이름"><input data-f="sort" type="number" value="'+Number(c.sort||0)+'" aria-label="순서">'
+        +'<div class="row"><button data-ha="save">저장</button><button data-ha="toggle">'+(c.active?'Hide':'보이기')+'</button><button data-ha="del">삭제</button></div></div></div>';
+    }).join(''):'<p class="sub" style="margin-top:12px">분류가 없습니다. 아래에서 첫 분류를 추가해 주시길 바랍니다.</p>';
+    h+='<div class="req" data-cid=""><b>새 분류</b><div class="hubrow"><input data-f="name" maxlength="20" placeholder="이름 (1~20자)" aria-label="새 분류 이름"><input data-f="sort" type="number" value="'+(CATS.length?Number(CATS[CATS.length-1].sort||0)+1:1)+'" aria-label="순서"><div class="row"><button class="primary" data-ha="add">추가</button></div></div></div>';
+  } else {
+    h='<h2>신고</h2><div class="toolbar"><select id="hf" aria-label="상태"><option value="open"'+(hfilt==='open'?' selected':'')+'>미처리</option><option value="all"'+(hfilt==='all'?' selected':'')+'>전체</option></select></div>';
+    h+=HREP.length?HREP.map(function(r){
+      var open=r.status==='open';
+      return '<div class="req" data-rid="'+esc(r.id)+'" data-kind="'+esc(r.kind)+'"><span class="badge '+(open?'used':'active')+'">'+(open?'미처리':r.status==='actioned'?'조치함':'기각')+'</span> '+esc(HK[r.kind]||r.kind)+' · '+esc(hcode(r.code))
+        +' · 대상 '+esc(r.target_nick||'(알 수 없음)')+(r.target_status?' · 현재 '+esc(HST[r.target_status]||r.target_status):'')+(r.prior>0?' <span class="badge revoked">이전 조치 '+Number(r.prior)+'건</span>':'')
+        +'<div class="meta">신고자 '+esc(r.reporter_nick||'(알 수 없음)')+' · '+fd(r.created_at)+(r.handled_at?' · 처리 '+fd(r.handled_at):'')+(r.action?' · '+esc(r.action):'')+'</div>'
+        +(r.reason?'<p style="margin-top:6px"><b>신고 내용</b> '+esc(r.reason)+'</p>':'')+(r.snapshot?'<div class="snap">'+esc(r.snapshot)+'</div>':'')
+        +(r.note?'<p class="meta">메모: '+esc(r.note)+'</p>':'')
+        +(open?'<textarea data-f="note" rows="2" maxlength="300" placeholder="처리 메모 (선택)"></textarea><div class="row"><button data-ha="hide">숨기기</button>'+(r.kind!=='profile'?'<button data-ha="delete">삭제</button>':'')+'<button data-ha="dismiss">기각</button></div>':'')+'</div>';
+    }).join(''):'<p class="sub" style="margin-top:12px">신고가 없습니다.</p>';
+  }
+  $('hubBox').innerHTML=h; var f=$('hf'); if(f) f.onchange=function(){hfilt=f.value;hload()};
+}
+function hcode(c){return ({abuse:'욕설·비방',privacy:'개인정보 노출',spam:'광고·스팸',scam:'사기·사칭',danger:'위험·학대',illegal:'불법·유해',other:'기타'})[c]||c}
+async function hclick(e){
+  var b=e.target.closest('[data-ha]'); if(!b) return; var a=b.dataset.ha, card=b.closest('.req'), r, ok='저장했습니다.';
+  var val=function(f){var x=card.querySelector('[data-f='+f+']');return x?x.value:''};
+  if(a==='save'||a==='add'){
+    var nm=val('name').trim(); if(!nm) return hmsg('분류 이름을 적어 주시길 바랍니다.',true);
+    var cur=CATS.find(function(c){return c.id===card.dataset.cid});
+    b.disabled=true; r=await sb.rpc('community_admin_category_save',{p_id:a==='add'?null:card.dataset.cid,p_name:nm,p_sort:parseInt(val('sort'),10)||0,p_active:a==='add'?true:(cur?cur.active:true)});
+    if(a==='add') ok='분류를 추가했습니다.';
+  } else if(a==='toggle'){
+    var c2=CATS.find(function(c){return c.id===card.dataset.cid}); if(!c2) return;
+    if(c2.active&&!confirm('「'+c2.name+'」을 숨기시겠습니까? 숨겨도 기존 글은 그대로 두고, 「보이기」로 되돌릴 수 있습니다.')) return;
+    b.disabled=true; r=await sb.rpc('community_admin_category_save',{p_id:c2.id,p_name:c2.name,p_sort:c2.sort,p_active:!c2.active}); ok=c2.active?'숨겼습니다.':'다시 보이게 했습니다.';
+  } else if(a==='del'){
+    var c3=CATS.find(function(c){return c.id===card.dataset.cid}); if(!c3) return;
+    if(!confirm('「'+c3.name+'」을 삭제하시겠습니까? 삭제하면 되돌릴 수 없습니다. 글이 있으면 삭제하지 않고 숨김으로 바꿉니다.')) return;
+    b.disabled=true; r=await sb.rpc('community_admin_category_delete',{p_id:c3.id});
+    ok=(r.data&&r.data.result==='deactivated')?'글이 있어 삭제하지 않고 숨김으로 바꿨습니다.':'삭제했습니다.';
+  } else if(a==='hide'||a==='delete'||a==='dismiss'){
+    var q={hide:'숨김 처리하면 이용자에게 보이지 않습니다. 이 화면에서는 되돌릴 수 없습니다. 숨기시겠습니까?',delete:'삭제하면 이용자에게 보이지 않고 되돌릴 수 없습니다. 삭제하시겠습니까?',dismiss:'문제 없음으로 기각하시겠습니까? 처리 이력이 남습니다.'}[a];
+    if(card.dataset.kind==='profile'&&a==='hide') q='프로필의 소개와 사진을 비웁니다. 이 화면에서는 되돌릴 수 없습니다. 진행하시겠습니까?';
+    if(!confirm(q)) return;
+    b.disabled=true; r=await sb.rpc('community_hub_admin_act',{p_id:card.dataset.rid,p_action:a,p_note:val('note').trim()||null}); ok='처리했습니다.';
+  } else return;
+  if(r.error){b.disabled=false;return hmsg(herr(r.error),true)}
+  hmsg(ok); hload();
+}
+window.addEventListener('load',function(){hubBoot()});
+})();
+</script>
+<script>(function(){var e=location.hash==="#embed"&&window.top!==window.self;if(e){document.documentElement.classList.add("embed");document.write("<style>.embed .tag{display:none}.embed .wrap{padding-top:6px!important}.embed body{background:transparent}</style>")}else{document.write('<script src="/en/global-nav.js?v=2.74.8" defer><\/script>')}})();</script>
+<script src="/datasmith-envbanner.js"></script></body>
+</html>

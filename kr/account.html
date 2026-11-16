@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="ko" data-ds-lang="kr">
+<head><meta name="robots" content="noindex,nofollow"><script>try{localStorage.setItem("ds-lang","kr")}catch(e){}</script><link rel="alternate" hreflang="ko" href="https://datasmith.co.kr/kr/account.html"><link rel="alternate" hreflang="en" href="https://datasmith.co.kr/en/account.html">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://ocxnznvfunoorxyrfjnl.supabase.co wss://ocxnznvfunoorxyrfjnl.supabase.co https://cdn.jsdelivr.net https://api.emailjs.com https://api.mymemory.translated.net; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DATASMITH</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/kr/datasmith.css?v=ca17d1c37f">
+<style>
+:root{--bg:#0A0A0B;--coal:#121214;--white:#F4F3EF;--mid:#8E8D8A;--hair:rgba(244,243,239,.16);--hair2:rgba(244,243,239,.42)}
+*{box-sizing:border-box;margin:0}
+body{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;background:var(--bg);color:var(--white);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:48px 20px;-webkit-font-smoothing:antialiased}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.rise{opacity:0;animation:rise .7s cubic-bezier(.2,.6,.2,1) forwards}
+.d1{animation-delay:.08s}.d2{animation-delay:.16s}
+@media (prefers-reduced-motion:reduce){.rise{animation:none;opacity:1}}
+.brand{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-weight:800;font-size:20px;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;color:var(--white)}
+.brand em{color:var(--white);font-style:normal}
+.tag{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif,monospace;font-size:10px;letter-spacing:.34em;color:var(--mid);margin-top:10px;text-transform:uppercase}
+h1{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:22px;font-weight:600;margin:38px 0 6px;letter-spacing:-.01em}
+p.sub{font-size:12px;color:var(--mid);line-height:1.8}
+.card{background:var(--coal);border:1px solid var(--hair);border-radius:0;padding:26px 24px;width:100%;max-width:480px;margin-top:18px}
+.idbox{display:flex;flex-direction:column;gap:5px}
+.idbox .email{font-size:15px;font-weight:600;word-break:break-all}
+.idbox .meta{font-size:11px;color:var(--mid)}
+h2{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:15px;font-weight:600;margin-bottom:5px;letter-spacing:-.01em}
+label{display:block;font-size:11.5px;font-weight:600;color:var(--mid);letter-spacing:.06em;margin:13px 0 6px}
+input{width:100%;font:inherit;font-size:14px;padding:11px 12px;border:1px solid var(--hair);border-radius:0;background:transparent;color:var(--white);outline:none;transition:border-color .2s}
+input:focus{border-color:var(--white)}
+input::placeholder{color:rgba(244,243,239,.32)}
+.row{display:flex;gap:8px;margin-top:14px}
+button{font:inherit;font-size:12px;font-weight:600;letter-spacing:.14em;text-indent:.14em;padding:11px 16px;border-radius:0;cursor:pointer;border:1px solid var(--hair);background:transparent;color:var(--white);transition:border-color .2s,background .2s,color .2s}
+button:hover{border-color:var(--white)}
+button.primary{background:var(--white);border:1px solid var(--white);color:#0A0A0B}
+button.primary:hover{background:transparent;color:var(--white)}
+button.danger{width:100%;background:var(--white);border:1px solid var(--white);color:#0A0A0B;font-weight:700}
+button.danger:hover{background:transparent;color:var(--white)}
+button:disabled{opacity:.45;cursor:default}
+.msg{border:1px solid var(--hair);background:#1B1B1D;color:var(--white);padding:10px 12px;font-size:11.5px;line-height:1.7;margin-top:12px;display:none}
+.msg.ok{display:block;background:var(--white);border-color:var(--white);color:#0A0A0B}
+.msg.bad{display:block}
+.svcs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.svcs a{display:block;text-align:center;font-size:12px;font-weight:600;padding:12px 4px;border:1px solid var(--hair);border-radius:0;text-decoration:none;color:var(--white);background:transparent;transition:border-color .2s}
+.svcs a span{display:block;font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif,monospace;font-size:9px;font-weight:400;color:var(--mid);margin-top:4px;letter-spacing:.18em;text-transform:uppercase}
+.svcs a:hover{border-color:var(--white)}
+.warn{font-size:11px;color:var(--mid);line-height:1.8;margin-top:8px}
+.bk-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:10px;margin-top:14px}
+.bk-btn{font:inherit;font-size:12px;font-weight:600;letter-spacing:.14em;text-indent:.14em;margin:0;padding:11px 10px;border-radius:0;cursor:pointer;border:1px solid var(--hair);background:transparent;color:var(--white);transition:border-color .2s,background .2s,color .2s;display:flex;align-items:center;justify-content:center;text-align:center;flex:1 1 0;max-width:380px;min-height:43px;line-height:1.5;white-space:normal;word-break:keep-all;box-sizing:border-box}
+.bk-btn:hover{border-color:var(--white)}
+@media (max-width:419px){.bk-btn{flex:1 1 100%}}
+.row>button,.row>#lbl-allimp{flex:1 1 0 !important;min-width:0;width:auto;height:41px;line-height:1;display:inline-flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
+.row{flex-wrap:nowrap;align-items:center;justify-content:center}
+@media (max-width:560px){.row{flex-wrap:wrap}.row>button,.row>#lbl-allimp{flex:1 1 100%;height:auto;min-height:43px;white-space:normal;word-break:keep-all;text-overflow:clip}}
+
+.sh-me{display:flex;align-items:center;gap:10px;justify-content:space-between;border:1px solid var(--hair);padding:10px 12px;margin-top:12px}.sh-me b{font-size:15px;letter-spacing:.08em}.sh-me small{display:block;font-size:10.5px;color:var(--mid);letter-spacing:0;margin-bottom:2px}.sh-me button{flex:0 0 auto;padding:8px 12px;font-size:11px}
+.sh-u{border:1px solid var(--hair);margin-top:12px;padding:12px}.sh-u .h{display:flex;justify-content:space-between;align-items:center;gap:8px}.sh-u .h b{font-size:14px;word-break:break-all}.sh-u .h button{flex:0 0 auto;padding:7px 10px;font-size:10.5px}
+.sh-s{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--hair);margin-top:10px;font-size:13px}.sh-s:first-of-type{margin-top:10px}.sh-s .t{font-size:10.5px;color:var(--mid);margin-top:2px;display:block}.sh-s .t.on{color:var(--white)}
+.sh-sw{position:relative;flex:0 0 46px;width:46px;height:26px;border:1px solid var(--hair);border-radius:13px;background:transparent;padding:0;cursor:pointer}.sh-sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--mid);transition:all .18s}.sh-sw[aria-checked=true]{background:var(--white);border-color:var(--white)}.sh-sw[aria-checked=true]::after{left:23px;background:var(--coal,#fff)}
+/* 함께 쓰기 스위치 안정화: 다른 버튼 규칙(높이·모서리·글자 간격)이 섞여 커지거나 각져 보이던 문제 → 크기·모양 고정, 터치 영역만 넓힘 */
+.sh-sw{box-sizing:border-box!important;flex:0 0 52px!important;width:52px!important;height:30px!important;min-height:0!important;min-width:0!important;padding:0!important;margin:0!important;border-radius:999px!important;border:1.5px solid var(--hair2,rgba(128,128,128,.5))!important;background:rgba(128,128,128,.16)!important;text-indent:0!important;letter-spacing:0!important;line-height:0!important;font-size:0!important;position:relative;transition:background .18s,border-color .18s}
+.sh-sw::before{content:"";position:absolute;inset:-9px -6px}
+.sh-sw::after{top:50%!important;left:3px!important;width:22px!important;height:22px!important;transform:translateY(-50%);background:#fff!important;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:left .18s!important}
+.sh-sw[aria-checked=true]{background:var(--white)!important;border-color:var(--white)!important}
+.sh-sw[aria-checked=true]::after{left:calc(100% - 25px)!important;background:var(--bg,#0A0A0B)!important;box-shadow:none}
+.sh-sw:focus-visible{outline:2px solid var(--white);outline-offset:3px}
+.sh-s{min-height:56px}
+.sh-u .h button{min-height:36px;white-space:nowrap}
+.sh-p{border:1px solid var(--hair);padding:10px 12px;margin:2px 0 6px}.sh-p .r{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0;font-size:13px}.sh-p select{min-height:40px;min-width:96px;background:transparent;color:inherit;border:1px solid var(--hair);padding:0 8px;font:inherit}.sh-p .pr{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.sh-p .pr button,.sh-p .sv{min-height:40px;padding:0 12px;border:1px solid var(--hair);background:transparent;color:inherit;font:inherit;font-size:12.5px;cursor:pointer}.sh-lb{font-size:11px;color:var(--mid);margin:16px 0 0;letter-spacing:.04em}
+.wd-ch{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}
+.wd-ch label{display:inline-flex;align-items:center;margin:0;letter-spacing:0;font-weight:500;font-size:12.5px;color:var(--white);cursor:pointer}
+.wd-ch input{position:absolute;opacity:0;width:1px;height:1px}
+.wd-ch span{display:inline-block;padding:8px 12px;border:1px solid var(--hair);border-radius:999px;line-height:1.3;word-break:keep-all}
+.wd-ch input:checked+span{border-color:var(--white);background:var(--white);color:var(--bg)}
+.wd-ch input:focus-visible+span{outline:2px solid var(--hair2);outline-offset:2px}
+</style>
+<link rel="stylesheet" href="/kr/brand/brand.css?v=0446cc79aa">
+<!-- ds-fav -->
+<link rel="icon" href="/kr/favicon.svg?v=b93e3387cd" type="image/svg+xml"><link rel="icon" href="/kr/favicon-light.svg?v=c1bba22b19" type="image/svg+xml" media="(prefers-color-scheme: light)">
+<link rel="icon" href="/kr/favicon.ico?v=d77c4c86d2" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/kr/favicon-32.png?v=3794415567">
+<link rel="icon" type="image/png" sizes="192x192" href="/kr/icon-192.png?v=e07ab400ad">
+<link rel="apple-touch-icon" href="/kr/apple-touch-icon.png?v=81ddf517c5">
+<link rel="manifest" href="/kr/manifest.webmanifest?v=5bf5de408f">
+<meta name="theme-color" content="#0A0A0B">
+<meta name="application-name" content="DATASMITH">
+<meta name="apple-mobile-web-app-title" content="DATASMITH">
+<style id="acct-ui">
+/* v2.34.11: 내 계정 UI 정리 — 둥근 카드 · 서비스 목록 · 균형 잡힌 버튼 · 자간 정돈 */
+body{padding:36px 16px 48px}
+.brand{font-size:18px;letter-spacing:.14em}
+.tag{font-size:9.5px;letter-spacing:.18em;text-align:center;line-height:1.6}
+h1{font-size:24px;margin:28px 0 6px;font-weight:700}
+p.sub{text-align:center;font-size:12.5px;word-break:keep-all}
+.card{max-width:560px;border-radius:16px;padding:22px 20px;margin-top:14px;background:linear-gradient(180deg,#141417,#101012);border-color:rgba(244,243,239,.12)}
+.card h2{font-size:16px;font-weight:700;margin-bottom:6px}
+.card .sub{text-align:left}
+.idbox{gap:6px;padding-bottom:14px;border-bottom:1px solid rgba(244,243,239,.1)}
+.idbox .email{font-size:16px}
+.idbox .meta{font-size:12px}
+.svcs{grid-template-columns:1fr;gap:8px;margin-top:14px}
+.svcs a{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;font-size:14px;font-weight:700;padding:13px 40px 13px 18px;border-radius:12px;border:1px solid rgba(244,243,239,.14);background:rgba(244,243,239,.02)}
+.svcs a::before{content:'';position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--c,#8E8D8A)}
+.svcs a::after{content:'›';position:absolute;right:16px;top:50%;transform:translateY(-52%);font-size:22px;color:var(--mid);font-weight:400}
+.svcs a:nth-child(1){--c:#5B7FC7}.svcs a:nth-child(2){--c:#3F9B7B}.svcs a:nth-child(3){--c:#8B78D6}
+.svcs a span{font-size:12px;letter-spacing:0;text-transform:none;margin-top:3px;font-weight:400;word-break:keep-all}
+.svcs a:hover,.svcs a:active{background:rgba(244,243,239,.06);border-color:rgba(244,243,239,.4)}
+button,.bk-btn{border-radius:10px;letter-spacing:.02em;text-indent:0;font-size:13px}
+.row>button,.row>#lbl-allimp{height:44px;border-radius:10px;letter-spacing:.02em;font-size:13px}
+#mship .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#mship .row>button{width:100%;white-space:normal;word-break:keep-all;line-height:1.3;padding:0 10px}
+#mship #btn-plans{grid-column:1/-1}
+#mship #ms-sub{font-size:13.5px;color:var(--white);opacity:.85;margin-top:2px}
+#mship .warn{font-size:12px;margin-top:4px}
+input{border-radius:10px;padding:12px 14px}
+label{letter-spacing:.02em;font-size:12px}
+.msg{border-radius:10px}
+.bk-row{gap:8px}
+footer{flex-wrap:wrap;justify-content:center}
+@media (min-width:720px){.svcs{grid-template-columns:repeat(3,minmax(0,1fr))}.svcs a{padding:16px 36px 16px 18px}}
+@media (min-width:720px){.card{max-width:640px}#mship .row{grid-template-columns:repeat(4,minmax(0,1fr))}#mship #btn-plans{grid-column:auto}}
+
+/* 플랜 카드: 가운데 정렬 상속·좁은 칸 문제 정리 — 항상 칸을 꽉 채우고 글은 왼쪽 정렬 */
+#ms-cards .lvp-grid{max-width:none;width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}
+#ms-cards .lvp-card{border:1px solid rgba(20,20,20,.16);width:100%;min-width:0;align-items:flex-start;justify-content:flex-start;text-align:left;border-radius:12px;padding:14px 14px 16px}
+#ms-cards .lvp-card>span{display:block;width:100%;text-align:left}
+#ms-cards .lvp-card.lvp-on{border-color:var(--gold,#E3C98F);background:rgba(227,201,143,.06)}
+#ms-ent{line-height:1.8}
+#mship #ms-plans{display:block!important;grid-template-columns:none!important}
+#mship #ms-plans[style*="none"]{display:none!important}
+@media (min-width:720px){#ms-cards .lvp-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#st-plans{margin-top:12px;font-size:12px}#st-plans summary{cursor:pointer;color:var(--mid)}
+#st-plans table{width:100%;border-collapse:collapse;margin-top:8px}#st-plans th,#st-plans td{border-bottom:1px solid var(--hair);padding:6px 4px;text-align:left;font-weight:400}#st-plans tr.me td{color:var(--white);font-weight:700}
+#st-req{margin-top:14px;padding-top:14px;border-top:1px solid rgba(244,243,239,.1)}
+#st-req .sz{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+#st-req .sz button{height:44px;padding:0}#st-req .sz button[aria-pressed=true]{background:#1A1A1C;color:#fff;border-color:#1A1A1C}#st-req input::placeholder{color:#8a8a8a;opacity:1}
+#st-req input{width:100%;margin-top:8px}#st-req .row{margin-top:10px}
+
+/* 플랜 카드 정리: 등급은 크게, 이용 서비스는 칸(칩)으로, 버튼은 한 줄을 꽉 채움 */
+#mship #ms-sub{font-size:22px;font-weight:800;letter-spacing:-.01em;opacity:1;margin:4px 0 2px}
+#mship #ms-ent{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:14px 0 4px}
+#mship #ms-ent:empty{display:none}
+.ms-chip{position:relative;display:flex;flex-direction:column;gap:2px;padding:11px 12px 11px 16px;border:1px solid var(--hair);border-radius:12px;background:rgba(244,243,239,.04);min-width:0}
+.ms-chip::before{content:'';position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--gold,#C9A24E)}
+.ms-chip b{font-size:14px;font-weight:700;color:var(--white)}.ms-chip span{font-size:12px;opacity:.65;word-break:keep-all}
+.ms-chip.ms-all{grid-column:1/-1}
+#btn-console{letter-spacing:.06em;text-indent:0;white-space:nowrap;font-size:11.5px;padding:11px 10px}
+#btn-plans,#btn-console{flex:1 1 auto;min-width:0}
+#mship>.row{margin-top:14px}
+#mship>.row{display:flex!important;gap:8px;max-width:none}
+#mship>.row>button{flex:1 1 0;width:auto;min-width:0}
+#mship #btn-plans{grid-column:auto}
+</style>
+<link rel="stylesheet" href="/kr/datasmith-lightpage.css?v=eee69b196d">
+<style id="acct-home-layout">
+/* 스테이징 시안: 홈과 같은 배치 — 가운데 로고·표어를 없애고, 공통 둥근 띠 아래에 왼쪽 정렬 */
+body>.brand,body>.tag{display:none!important}
+body{align-items:stretch!important;padding:18px 20px 60px!important}
+body>h1,body>p.sub,body>.card,body>.ds-biz,body>footer{margin-left:max(0px,calc(50% - 540px))!important;margin-right:auto!important;text-align:left!important}
+body>h1{font-size:clamp(24px,6.2vw,30px)!important;font-weight:800!important;letter-spacing:-.025em!important;margin-top:14px!important;margin-bottom:4px!important;max-width:1080px}
+body>p.sub{font-size:15px!important;max-width:1080px;margin-bottom:8px!important}
+body>.card{max-width:720px!important;width:100%;border-radius:22px!important;box-sizing:border-box}
+</style>
+<script src="/kr/datasmith-mecolor.js?v=01b2d31af6"></script>
+</head>
+<body>
+<a class="brand rise" href="/kr/" aria-label="DATASMITH 홈"><span class="ds-logo lg-dk k-mark" style="--h:20px"><img src="/kr/brand/mark.svg?v=c8fee8e25b" alt="DATASMITH"></span><span class="ds-logo lg-lt k-mark" style="--h:20px"><img src="/kr/brand/mark.svg?v=c8fee8e25b" alt="DATASMITH"></span></a>
+<div class="tag rise">DATASMITH — Craft Your Life with Data.</div>
+<h1 class="rise d1">내 계정</h1>
+<p class="sub rise d1">계정 하나로 DATASMITH의 모든 서비스를 따로 가입하지 않고 쓸 수 있습니다.</p>
+
+<div class="card rise d1" id="who">
+  <div class="idbox">
+    <span class="email" id="email">불러오고 있습니다</span>
+    <span class="meta" id="meta"></span>
+  </div>
+  <div class="msg" id="msg" role="status"></div>
+</div>
+
+<div class="card rise d1" id="me-color-card">
+  <h2>나의 색</h2>
+  <p class="sub">옛 장인은 다루는 재료의 색으로 불렸습니다. 내 데이터의 장인은 나 자신입니다. 이름에 입힐 색을 고르시길 바랍니다.</p>
+  <div id="me-color"></div>
+  <p id="me-color-msg" role="status" style="font-size:12px;color:var(--mid);min-height:1em;margin:6px 0 0"></p>
+</div>
+
+<div class="card rise d1" id="fs-card" data-ds-new="2026-11-16">
+  <h2>글자 크기</h2>
+  <p class="sub">글자가 작아 보이면 키우시길 바랍니다. 모든 서비스에 함께 적용되고, 이 기기에만 저장됩니다.</p>
+  <div id="fs-box"></div>
+</div>
+<script>(function(){function m(){var b=document.getElementById('fs-box');if(!b)return;if(!window.DS_THEME||!window.DS_THEME.mountFs)return setTimeout(m,150);window.DS_THEME.mountFs(b);var t=b.querySelector('.ds-th-t');if(t)t.remove();}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',m);else m();})();</script>
+
+<div class="card rise d2" id="mfa-card" style="display:none"></div>
+
+<div class="card rise d2" id="mship">
+  <h2>플랜</h2>
+  <p class="sub" id="ms-sub">불러오고 있습니다</p>
+  <div id="ms-ent" class="warn"></div>
+  <div class="row"><button class="primary" id="btn-plans">플랜 변경</button><button id="btn-console" style="display:none">DATASMITH ADMIN CONSOLE</button></div>
+  <div id="ms-plans" style="display:none;margin-top:14px">
+    <div id="ms-cards"></div>
+    <div id="ms-svc-wrap" style="display:none"><p class="warn" style="margin-top:12px">7일 무료 이용 안내</p><div id="ms-svcs"></div></div>
+    <div class="row"><button class="primary" id="btn-free-start" style="display:none">7일 무료로 시작</button></div>
+  </div>
+  <div id="ms-redeem" style="display:none;margin-top:14px"></div>
+  <div class="msg" id="ms-msg" role="status" style="display:none"></div>
+</div>
+
+
+<div class="card rise d2" id="storage" style="display:none">
+  <h2>저장 용량</h2>
+  <p class="sub" id="st-sub">불러오고 있습니다</p>
+  <div style="height:6px;border:1px solid var(--hair);margin-top:12px" aria-hidden="true"><div id="st-bar" style="height:100%;width:0;background:var(--white);transition:width .4s"></div></div>
+  <div id="st-list" style="margin-top:12px;font-size:12px;line-height:1.9;color:var(--mid)"></div>
+  <p class="sub" id="st-note" style="margin-top:10px"></p>
+  <details id="st-plans"><summary>등급별 기본 용량 보기</summary><div id="st-plans-t"></div></details>
+  <div id="st-req" style="display:none">
+    <h2 style="font-size:14px">추가 용량 신청</h2>
+    <p class="sub">기본 용량이 부족하면 사진·파일 용량을 더 신청할 수 있습니다. 결제는 아직 연결돼 있지 않아서, 신청하면 관리자가 확인한 뒤 반영해 드립니다.</p>
+    <div class="sz" id="st-sz"><button type="button" data-gb="1" aria-pressed="false">+1GB</button><button type="button" data-gb="5" aria-pressed="true">+5GB</button><button type="button" data-gb="20" aria-pressed="false">+20GB</button><button type="button" data-gb="50" aria-pressed="false">+50GB</button></div>
+    <input id="st-rn" type="text" maxlength="200" placeholder="사용 목적 (선택)" autocomplete="off">
+    <div class="row"><button class="primary" id="st-go" type="button">추가 용량 신청</button></div>
+    <div class="msg" id="st-rmsg" role="status"></div>
+    <div id="st-rl" style="font-size:12px;color:var(--mid);line-height:1.8"></div>
+  </div>
+</div>
+
+<div class="card rise d2" id="share">
+  <h2>함께 쓰기 (통합 관리)</h2>
+  <p class="sub">다른 DATASMITH 계정과 연결하고, 서비스별로 내 기록을 함께 쓸지 정합니다. 함께 쓰기 설정은 여기서만 할 수 있습니다. 상대가 수락해야 연결되고, 내가 켠 서비스의 기록만 공유됩니다.</p>
+  <div id="sh-me" class="sh-me"></div>
+  <label for="sh-t">연결 요청 보내기 (상대의 가입 이메일 또는 고유 ID)</label>
+  <input id="sh-t" type="text" autocomplete="off" placeholder="me@example.com 또는 DS-XXXX-XXXX" maxlength="120">
+  <div class="row"><button class="primary" id="sh-send" type="button">요청 보내기</button></div>
+  <div class="msg" id="sh-msg" role="status"></div>
+  <div id="sh-in"></div>
+  <div id="sh-list"></div>
+  <p class="warn">상대가 수락하기 전에는 아무것도 공유되지 않습니다. 서비스를 끄거나 연결을 끊으면 상대는 바로 내 기록을 볼 수 없게 되고, 각자의 기록은 지워지지 않습니다. 가족·지인처럼 믿을 수 있는 사람과만 연결하시길 바랍니다. 서비스별 공유 범위(자산·반려동물·Business 메뉴 권한 등)는 차례로 이 화면에서 설정할 수 있게 열립니다.</p>
+</div>
+
+<div class="card rise d2" id="mkt-card">
+  <h2>마케팅 정보 수신</h2>
+  <p class="sub">새 기능·이벤트 소식을 이메일로 받을지 정합니다. 받지 않아도 모든 기능을 쓸 수 있습니다.</p>
+  <label style="display:flex;align-items:center;gap:12px;margin-top:14px;cursor:pointer;font-size:14px"><input type="checkbox" id="mkt-on" style="width:20px;height:20px;margin:0;accent-color:#C3B4F2;cursor:pointer"><span>마케팅 정보 수신에 동의합니다</span></label>
+  <p class="sub" id="mkt-at" style="margin-top:8px"></p>
+  <script>
+  (function(){
+    var box=document.getElementById('mkt-on'),at=document.getElementById('mkt-at');if(!box)return;
+    function fmt(t){var d=new Date(t);return isNaN(d)?'':(d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0'))}
+    function cl(){return window.__dsSb||window.sb}
+    function show(c){box.checked=!!(c&&c.marketing);at.textContent=c&&c.marketing_at?((c.marketing?'동의':'미동의')+' · '+fmt(c.marketing_at)+' 기준'):''}
+    var tries=0;(function init(){var s=cl();if(!s){if(tries++<40)setTimeout(init,250);return}
+      s.auth.getUser().then(function(r){var u=r&&r.data&&r.data.user;show(u&&u.user_metadata&&u.user_metadata.consent)});
+      box.onchange=function(){s.auth.getUser().then(function(r){var u=r&&r.data&&r.data.user;var c=Object.assign({},(u&&u.user_metadata&&u.user_metadata.consent)||{});c.marketing=box.checked;c.marketing_at=new Date().toISOString();
+        s.auth.updateUser({data:{consent:c}}).then(function(x){if(x.error){box.checked=!box.checked;at.textContent='저장하지 못했습니다. 다시 시도해 주시길 바랍니다.'}else show(c)})})};
+    })();
+  })();
+  </script>
+</div>
+
+<div class="card rise d2" id="tut-card">
+  <h2>튜토리얼</h2>
+  <p class="sub">DATASMITH 사용법을 1분 만에 둘러보시길 바랍니다. 언제든 건너뛸 수 있습니다.</p>
+  <div class="row"><button class="primary" id="btn-tour" type="button" onclick="location.href='/?tour=1'">튜토리얼 보기</button></div>
+  <p class="sub" style="margin-top:14px">서비스별 튜토리얼 (핵심 기능 알아보기)</p>
+  <div class="row" id="svc-tours" style="flex-wrap:wrap;gap:8px;margin-top:8px"></div>
+  <p class="sub" style="margin-top:12px">사용법이 어렵거나 잘 모르겠다면 <a href="/kr/consulting.html" style="color:inherit;font-weight:700;text-decoration:underline">컨설팅 문의</a>를 이용해 보시길 바랍니다. 전문 컨설턴트가 1:1로 도와드립니다. 현재는 Business 서비스에서 받을 수 있습니다.</p>
+</div>
+
+<div class="card rise d2" id="sample-card" hidden>
+  <h2>샘플로 둘러보기</h2>
+  <p class="sub">서비스를 처음 써 보는데 빈 화면이 낯설다면, 체험용 샘플을 넣어 보시길 바랍니다. 가짜 데이터 약 2,500건이 한 번에 들어갑니다. 마음에 안 들면 「샘플 지우기」 한 번으로 모두 사라집니다.</p>
+  <p class="sub" style="margin-top:8px">샘플에는 Asset · Pet · CV · Workout · Business · Envelope가 들어 있습니다. 이름과 연락처, 금액은 모두 지어낸 것입니다.</p>
+  <div class="row"><button class="primary" id="btn-sample-seed" type="button">샘플 넣기</button><button id="btn-sample-clear" type="button">샘플 지우기</button></div>
+  <div class="msg" id="sample-msg" role="status" style="white-space:pre-line"></div>
+  <p class="sub" style="margin-top:12px">· 내 실제 기록은 건드리지 않습니다. 샘플로 들어간 것만 지웁니다.<br>· 통합 백업에는 샘플도 함께 담깁니다. 지우고 백업하면 깨끗합니다.<br>· Pet은 앱을 새로고침해야 보입니다.</p>
+</div>
+<script>
+(function(){
+  /* 운영(datasmith.co.kr)에서는 sql/1052 를 실행한 뒤 SAMPLE_ON_PROD 를 true 로 바꿔야 카드가 보입니다. 스테이징·로컬은 항상 보입니다. */
+  var SAMPLE_ON_PROD=false;
+  var isProd=/(^|\.)datasmith\.co\.kr$/i.test(location.hostname);
+  if(!isProd||SAMPLE_ON_PROD){var c=document.getElementById('sample-card');if(c)c.hidden=false}
+  var NAMES={asset:'가계부 (Asset)',pet:'반려동물 (Pet)',cv:'이력서 (CV)',workout:'운동 (Workout)',business:'매출·손익 (Business)',envelope:'경조사 (Envelope)'};
+  var $e=function(i){return document.getElementById(i)};
+  function msg(t,ok){var m=$e('sample-msg');m.textContent=t;m.className='msg '+(ok?'ok':'bad')}
+  function num(n){return (+n||0).toLocaleString('ko-KR')}
+  function names(a){return (a||[]).map(function(k){return NAMES[k]||k}).join(', ')}
+  function errText(e){
+    var m=String(e&&e.message||e||'');
+    if(/not_authenticated|JWT/i.test(m))return '로그인이 풀렸습니다. 다시 로그인한 뒤 해 주시길 바랍니다.';
+    if(/function|does not exist|schema cache|not find/i.test(m))return '샘플 기능이 아직 준비되지 않았습니다. 잠시 뒤에 다시 해 주시길 바랍니다.';
+    if(/timeout|network|fetch/i.test(m))return '인터넷 연결이 불안정합니다. 연결을 확인하고 다시 해 주시길 바랍니다.';
+    return '처리하지 못했습니다. 잠시 뒤에 다시 해 주시길 바랍니다. 계속 안 되면 문의해 주시길 바랍니다.';
+  }
+  function lines(d,key){
+    var out=[],sv=d.services||{};
+    Object.keys(NAMES).forEach(function(k){var x=sv[k];if(x&&x.installed!==false&&(+x.count>0||+x[key]>0))out.push(NAMES[k]+' '+num(key==='removed'?x.removed:x.count)+'건')});
+    return out.join(' · ');
+  }
+  function show(d,key){
+    var head=key==='removed'
+      ?(+d.total>0?'샘플 '+num(d.total)+'건을 지웠습니다.':'지울 샘플이 없습니다.')
+      :(+d.total>0?(+d.added>0?'샘플이 들어갔습니다. 지금 샘플 '+num(d.total)+'건이 있습니다. (새로 '+num(d.added)+'건)':'이미 샘플이 들어 있습니다. 지금 샘플 '+num(d.total)+'건이 있습니다.'):'샘플을 넣지 못했습니다.');
+    var t=[head],ln=lines(d,key==='removed'?'removed':'count');
+    if(ln)t.push(ln);
+    if(d.skipped&&d.skipped.length)t.push('아직 준비되지 않은 서비스는 건너뛰었어요: '+names(d.skipped));
+    var ek=Object.keys(d.errors||{});
+    if(ek.length)t.push('일부는 처리하지 못했어요: '+names(ek)+'. 잠시 뒤에 다시 해 주시길 바랍니다.');
+    if(+d.remaining>0)t.push('아직 남은 샘플이 '+num(d.remaining)+'건 있습니다. 한 번 더 눌러 주시길 바랍니다.');
+    (d.notes||[]).forEach(function(n){t.push(n)});
+    msg(t.join('\n'),!ek.length&&!(+d.remaining>0)&&(key==='removed'||+d.total>0));
+  }
+  async function run(fn,ask,key,busyText){
+    if(!confirm(ask))return;
+    var b1=$e('btn-sample-seed'),b2=$e('btn-sample-clear');
+    b1.disabled=b2.disabled=true;msg(busyText,true);
+    try{
+      var r=await sb.rpc(fn);
+      if(r.error){msg(errText(r.error),false)}
+      else if(!r.data||r.data.ok===false){msg('처리하지 못했습니다. 잠시 뒤에 다시 해 주시길 바랍니다.',false)}
+      else show(r.data,key);
+    }catch(e){msg(errText(e),false)}
+    b1.disabled=b2.disabled=false;
+  }
+  $e('btn-sample-seed').onclick=function(){run('ds_sample_seed','내 계정에 체험용 샘플을 넣으시겠습니까?\n\n· 가짜 데이터 약 2,500건이 들어갑니다.\n· 내 실제 기록은 건드리지 않습니다.\n· 「샘플 지우기」로 언제든 한 번에 지울 수 있습니다.\n· 샘플이 있는 동안 통합 백업을 받으면 샘플도 함께 담깁니다.\n\n(몇 초 걸릴 수 있습니다.)','count','샘플을 넣고 있습니다. 잠시만 기다려 주시길 바랍니다.')};
+  $e('btn-sample-clear').onclick=function(){run('ds_sample_clear','샘플로 들어간 데이터를 모두 지우시겠습니까?\n\n· 내 실제 기록은 그대로 남습니다.\n· 샘플에 직접 덧붙인 기록이 있다면 함께 지워질 수 있습니다.','removed','샘플을 지우고 있습니다. 잠시만 기다려 주시길 바랍니다.')};
+})();
+</script>
+
+<div class="card rise d2">
+  <h2>이메일 변경</h2>
+  <p class="sub">새 이메일 주소로 확인 메일을 보냅니다. 메일의 링크를 눌러야 변경이 끝납니다.</p>
+  <label>새 이메일 주소</label>
+  <input type="email" id="new-email" placeholder="me@example.com">
+  <div class="row"><button class="primary" id="btn-email">확인 메일 보내기</button></div>
+</div>
+
+<div class="card rise d2">
+  <h2>비밀번호 변경</h2>
+  <label>새 비밀번호 (8자 이상)</label>
+  <input type="password" id="pw1" autocomplete="new-password" minlength="8">
+  <label>비밀번호 확인</label>
+  <input type="password" id="pw2" autocomplete="new-password" minlength="8">
+  <div class="row"><button class="primary" id="btn-pw">비밀번호 변경</button><button id="btn-out">로그아웃</button></div>
+  <div class="row" style="margin-top:10px"><button id="btn-out-others">다른 모든 기기에서 로그아웃</button></div>
+  <div class="tiny" style="margin-top:6px;color:var(--ink-3,#777);line-height:1.6">모르는 기기에서 로그인된 것 같을 때 눌러 주시길 바랍니다. 지금 보고 있는 이 기기는 그대로 로그인되어 있고, 저장된 기록은 지워지지 않습니다. 다른 기기는 다음에 열 때 다시 로그인해야 합니다. 계정이 걱정되면 비밀번호도 함께 바꿔 주시길 바랍니다.</div>
+</div>
+
+<div class="card rise d2" id="idn-card">
+  <h2>연동된 로그인</h2>
+  <p class="sub">구글 계정을 이 DATASMITH 계정에 연동하면, 어느 쪽으로 로그인해도 같은 계정으로 들어옵니다. 기존 데이터는 그대로입니다.</p>
+  <div id="idn-list" style="margin-top:10px"></div>
+  <div class="row" id="idn-add" style="margin-top:10px"></div>
+  <div class="msg" id="idn-msg" role="status"></div>
+</div>
+
+<div class="card rise d2" id="ref-card" data-ds-new="2026-11-15" hidden>
+  <h2>친구 초대</h2>
+  <p class="warn">내 추천 코드로 친구가 가입하고 첫 기록을 남기면, 친구와 나 모두 크레딧을 받습니다. 크레딧은 공방에서 쓰는 포인트이며 현금이 아닙니다. 보상 기준은 <a href="/kr/policies/terms.html#a7-2" style="color:inherit;text-decoration:underline">이용약관</a>을 따르며 바뀔 수 있습니다.</p>
+  <label>내 추천 코드</label>
+  <div style="font-size:22px;font-weight:800;letter-spacing:.08em;margin:2px 0 6px" id="ref-code">-</div>
+  <p class="warn" id="ref-stat"></p>
+  <div class="row"><button type="button" id="ref-share">초대 링크 보내기</button><button type="button" id="ref-copy">코드 복사</button></div>
+  <div class="msg" id="ref-msg" role="status"></div>
+</div>
+
+<div class="card rise d2" id="wd-card">
+  <h2>회원 탈퇴</h2>
+  <details id="wd-box"><summary style="cursor:pointer;min-height:40px;display:flex;align-items:center;font-size:14px;color:var(--mid)">탈퇴 절차 보기</summary>
+  <p class="warn">연결된 모든 서비스의 기록과 계정이 삭제됩니다. 삭제하면 되돌릴 수 없으니, 먼저 각 서비스에서 백업 파일을 내려받아 두는 걸 권합니다.</p>
+  <div id="wd-why" data-ds-new="2026-11-16">
+    <label>탈퇴하시는 이유를 하나 이상 골라 주시길 바랍니다 (여러 개 고를 수 있음)</label>
+    <div class="wd-ch" role="group" aria-label="탈퇴 이유">
+      <label><input type="checkbox" value="feature"><span>필요한 기능이 없습니다</span></label>
+      <label><input type="checkbox" value="hard"><span>쓰는 방법이 어렵습니다</span></label>
+      <label><input type="checkbox" value="idle"><span>자주 쓰지 않게 됐습니다</span></label>
+      <label><input type="checkbox" value="other_app"><span>다른 방법으로 기록하기로 했습니다</span></label>
+      <label><input type="checkbox" value="bug"><span>오류가 있거나 느립니다</span></label>
+      <label><input type="checkbox" value="price"><span>요금·플랜이 부담됩니다</span></label>
+      <label><input type="checkbox" value="privacy"><span>개인정보가 걱정됩니다</span></label>
+      <label><input type="checkbox" value="noti"><span>알림이 너무 많습니다</span></label>
+      <label><input type="checkbox" value="rejoin"><span>새 계정으로 다시 가입하려고 합니다</span></label>
+      <label><input type="checkbox" value="etc"><span>기타 (아래에 직접 적기)</span></label>
+    </div>
+    <input type="text" id="wd-note" maxlength="200" autocomplete="off" placeholder="어떤 점이 불편하셨는지 한 줄만 적어 주시면 서비스를 고치는 데 큰 도움이 됩니다 (200자까지)">
+    <p class="warn">이름·연락처는 적지 말아 주시길 바랍니다. 고르신 이유는 누구인지 알 수 없는 탈퇴 통계로만 남기고, 서비스를 고치는 데만 씁니다. 맞는 이유가 없으면 「기타」를 고르고 직접 적어 주시길 바랍니다.</p>
+  </div>
+  <label>진행하려면 <b>계정 영구 삭제</b>라고 입력하시길 바랍니다</label>
+  <input type="text" id="confirm" autocomplete="off" placeholder="계정 영구 삭제">
+  <div class="row"><button class="danger" id="btn-del">탈퇴 진행</button></div>
+  </details>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
+<script>
+var SUPABASE_URL='https://ocxnznvfunoorxyrfjnl.supabase.co';
+var SUPABASE_KEY='sb_publishable_OEBxeOKQNSVPp-UZSnmEXQ_xT19C1-9';
+var sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+var $=function(id){return document.getElementById(id)};
+var msg=$('msg');
+function say(t,ok){msg.textContent=t;msg.className='msg '+(ok?'ok':'bad')}
+(async function boot(){
+  var s=await sb.auth.getSession();
+  var sess=s&&s.data&&s.data.session;
+  if(!sess){location.replace('/login.html?next='+encodeURIComponent('/account.html'));return}
+  var u=sess.user;
+  $('email').textContent=u.email||'(이메일 없음)';
+  var md=u.user_metadata||{};
+  var apps=(u.email_confirmed_at?'이메일 확인 완료':'이메일 미확인');
+  $('meta').textContent=apps+(md.display_name?' · 이름: ':'');
+  if(md.display_name){var nmS=document.createElement('span');nmS.className='ds-me-name';nmS.style.fontWeight='700';nmS.textContent=md.display_name;$('meta').appendChild(nmS)}
+  try{if(window.DS_ME){DS_ME.fromUser(u);DS_ME.picker($('me-color'),md.name_color||'',function(k){DS_ME.apply(k);DS_ME.cache(k);
+    sb.auth.updateUser({data:{name_color:k}}).then(function(x){if(!x.error){try{sb.rpc('community_color_set',{p_color:k||null}).then(function(){},function(){})}catch(e){}}$('me-color-msg').textContent=x.error?'저장하지 못했습니다. 다시 시도해 주시길 바랍니다.':'저장했습니다.'})})}}catch(e){}
+  if(!u.email_confirmed_at)say('이메일 인증이 아직 끝나지 않았습니다. 확인 메일의 링크를 눌러 주시길 바랍니다.',false);
+})();
+$('btn-email').onclick=async function(){
+  var v=$('new-email').value.trim();
+  if(!v.includes('@')){say('이메일 주소 형식이 맞지 않습니다.',false);return}
+  say('확인 메일을 보내고 있습니다',true);
+  var r=await sb.auth.updateUser({email:v});
+  say(r.error?('변경하지 못했습니다 — '+r.error.message+'. 잠시 뒤 다시 눌러 주시길 바랍니다.'):'새 이메일 주소로 확인 메일을 보냈습니다. 메일의 링크를 누르면 변경이 끝납니다. 메일이 안 오면 스팸 메일함을 확인해 보시길 바랍니다.',!r.error);
+};
+$('btn-pw').onclick=async function(){
+  if($('pw1').value.length<8){say('비밀번호는 8자 이상으로 입력해 주시길 바랍니다.',false);return}
+  if($('pw1').value!==$('pw2').value){say('비밀번호가 서로 다릅니다.',false);return}
+  say('변경하고 있습니다',true);
+  var r=await sb.auth.updateUser({password:$('pw1').value});
+  if(r.error){say('변경하지 못했습니다 — '+r.error.message+'. 잠시 뒤 다시 눌러 주시길 바랍니다.',false);return}
+  $('pw1').value='';$('pw2').value='';say('비밀번호를 바꿨습니다.',true);
+};
+$('btn-out').onclick=async function(){await sb.auth.signOut();location.replace('/login.html')};
+$('btn-out-others').onclick=async function(){
+  if(!confirm('다른 모든 기기에서 로그아웃하시겠습니까?\n지금 이 기기는 그대로 쓸 수 있습니다.'))return;
+  var r=await sb.auth.signOut({scope:'others'});
+  if(r&&r.error){say('로그아웃하지 못했습니다 — '+r.error.message+'. 잠시 뒤 다시 눌러 주시길 바랍니다.',false);return}
+  say('다른 모든 기기에서 로그아웃했습니다.',true);
+};
+/* 친구 초대(2026-11-15 대표 지시, SQL 1163) — 함수가 없으면 카드를 숨겨 둡니다 */
+(async function(){try{var r=await sb.rpc('ds_referral_me');var d=r&&!r.error&&r.data;if(!d||!d.code)return;var c=$('ref-card');c.hidden=false;$('ref-code').textContent=d.code;
+  $('ref-stat').textContent='지금까지 '+(d.invited||0)+'명이 내 코드로 가입했고, 받은 추천 크레딧은 '+Number(d.earned||0).toLocaleString('ko-KR')+'입니다.';
+  var link=location.origin+'/login.html?mode=up&ref='+encodeURIComponent(d.code);
+  function rm(t,ok){var m=$('ref-msg');m.textContent=t;m.className='msg '+(ok?'ok':'bad')}
+  $('ref-copy').onclick=function(){try{navigator.clipboard.writeText(d.code).then(function(){rm('추천 코드를 복사했습니다.',true)},function(){rm('복사하지 못했습니다. 코드를 길게 눌러 복사해 주시길 바랍니다.',false)})}catch(e){rm('복사하지 못했습니다.',false)}};
+  $('ref-share').onclick=function(){var tx='DATASMITH — 흩어진 일상의 기록을, 더욱 즐겁게. 내 추천 코드 '+d.code+' 로 가입하면 크레딧을 받습니다.';
+    if(navigator.share)navigator.share({title:'DATASMITH 초대',text:tx,url:link}).catch(function(){});else{try{navigator.clipboard.writeText(tx+' '+link).then(function(){rm('초대 링크를 복사했습니다. 메신저에 붙여 넣어 보내시길 바랍니다.',true)})}catch(e){}}};
+}catch(e){}})();
+document.addEventListener('change',function(e){var t=e.target;if(!t||!t.closest||!t.closest('.wd-ch'))return;if(t.value==='etc'&&t.checked){var n=document.getElementById('wd-note');if(n)try{n.focus()}catch(x){}}});
+function finishCard(sb2){
+  if(document.getElementById('fin-card'))return;
+  var c=document.createElement('div');c.className='card rise d1';c.id='fin-card';c.setAttribute('data-ds-new','2026-11-16');c.style.borderColor='var(--gold,var(--os-accent))';
+  c.innerHTML='<h2>가입을 마무리해 주시길 바랍니다</h2><p class="warn" style="color:var(--mid)">아직 이용을 시작하지 않았습니다. 아래 단추를 누르면 7일 동안 무료로 써 볼 수 있고, 바로 홈으로 이동합니다. 기준은 이용약관을 따릅니다.</p><div class="row"><button type="button" id="fin-go">7일 무료로 시작하기</button><a href="/kr/try.html" style="align-self:center;font-size:13px;color:var(--mid)">먼저 둘러보기</a></div><div class="msg" id="fin-msg" role="status"></div>';
+  var w=document.getElementById('who');(w&&w.parentNode?w.parentNode:document.body).insertBefore(c,w||null);
+  document.getElementById('fin-go').onclick=async function(){var b=this;b.disabled=true;var m=document.getElementById('fin-msg');m.className='msg';m.textContent='시작하고 있습니다';
+    try{var r=await sb2.rpc('start_free_trial',{p_service:null});if(!r.error||/FREE_ALREADY_USED|MEMBERSHIP_EXISTS/.test(r.error.message||'')){m.textContent='시작했습니다. 홈으로 이동합니다';setTimeout(function(){location.replace('/?tour=1')},500);return}
+      m.className='msg bad';m.textContent='시작하지 못했습니다. 아래 「플랜」에서 다시 시도해 주시길 바랍니다.';b.disabled=false}catch(e){m.className='msg bad';m.textContent='시작하지 못했습니다. 잠시 뒤 다시 눌러 주시길 바랍니다.';b.disabled=false}};
+}
+$('btn-del').onclick=async function(){
+  /* 탈퇴 이유는 하나 이상(대표 지시 2026-11-16) — 고르기 또는 직접 적기. 「기타」는 한 번 누르기로 충분하므로 탈퇴를 어렵게 하지 않음 */
+  if(!document.querySelector('.wd-ch input:checked')&&!$('wd-note').value.trim()){say('탈퇴하시는 이유를 하나 이상 고르거나 직접 적어 주시길 바랍니다.',false);try{$('wd-why').scrollIntoView({block:'center',behavior:'smooth'});var f0=document.querySelector('.wd-ch input');if(f0)f0.focus()}catch(e){}return}
+  if($('confirm').value.trim()!=='계정 영구 삭제'){say('확인 문구를 똑같이 입력해 주시길 바랍니다.',false);return}
+  if(!window.confirm('탈퇴하면 연결된 모든 서비스의 기록이 삭제되고, 되돌릴 수 없습니다. 계속하시겠습니까?'))return;
+  say('탈퇴 처리 중입니다',true);
+  var s=await sb.auth.getSession();var u=s&&s.data&&s.data.session&&s.data.session.user;
+  if(!u){location.replace('/login.html');return}
+  /* 탈퇴 이유(선택) — 저장에 실패해도 탈퇴는 그대로 진행합니다 */
+  try{var why=[].map.call(document.querySelectorAll('.wd-ch input:checked'),function(x){return x.value});var note=$('wd-note').value.trim();
+    if(why.length||note)await sb.rpc('ds_withdrawal_reason',{p_reasons:why,p_note:note||null});}catch(e){}
+  var rec=await sb.rpc('record_my_deletion');
+  if(rec.error){say('탈퇴를 처리하지 못했습니다 — '+rec.error.message,false);return}
+  var r=await sb.rpc('purge_account_services',{p_uid:u.id});
+  if(r.error){say('탈퇴를 처리하지 못했습니다 — '+r.error.message+' (다만 이 이메일은 7일간 재가입·로그인이 막힙니다)',false);return}
+  var hd=await sb.rpc('hard_delete_auth_user',{p_uid:u.id});
+  if(hd.error){say('계정을 삭제하지 못했습니다 — '+hd.error.message+' (기록은 남아 있고, 이 이메일의 로그인·재가입은 7일간 막힙니다)',false);return}
+  await sb.auth.signOut();localStorage.removeItem('pet.session.v2');alert('탈퇴가 끝났습니다.');location.replace('/');
+};
+</script>
+
+<div class="card rise d2">
+  <h2>통합 백업 · 복원</h2>
+  <p class="sub">연결된 모든 서비스의 데이터를 백업 파일 하나로 내려받고, 한 번에 복원할 수 있습니다. 이 기기에 있는 Asset 사진과 Pet 산책 코스·Workout 코스도 함께 담깁니다. 복원하면 현재 데이터가 백업했을 때의 내용으로 바뀝니다. 백업 파일에는 서비스별 전체 데이터와 함께 일괄 등록·수정 처리 이력, 이전 데이터 변환 정보(출처·변환 방식·스키마 버전)도 들어 있고, 복원할 때 같이 돌아옵니다.<br><span style="color:#E45B5B">*단, CV의 데이터 복원은 <a href="mailto:admin@datasmith.co.kr?subject=%5BCV%20%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EB%B3%B5%EC%9B%90%20%EC%9A%94%EC%B2%AD%5D&amp;body=CV%20%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EB%B3%B5%EC%9B%90%EC%9D%84%20%EC%9A%94%EC%B2%AD%ED%95%A9%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EB%B3%B5%EC%9B%90%EC%9D%B4%20%ED%95%84%EC%9A%94%ED%95%9C%20%EB%82%B4%EC%9A%A9%3A%20%0A%E2%80%94%20%EB%B0%B1%EC%97%85%20%ED%8C%8C%EC%9D%BC%20%EB%B3%B4%EC%9C%A0%20%EC%97%AC%EB%B6%80%3A%20" style="color:#E45B5B;font-weight:700;text-decoration:underline">관리팀</a>에 문의해 주시길 바랍니다.</span></p>
+  <div class="bk-row"><button id="btn-allexp" class="bk-btn">통합 백업 파일 내려받기</button><label for="file-allimp" id="lbl-allimp" class="bk-btn">통합 백업 파일 올리기 (복원)</label><input type="file" id="file-allimp" accept="application/json,.json" style="display:none"></div>
+  <p id="allio-msg" style="font-size:12px;line-height:1.8;margin-top:10px;color:#8FE3B0;white-space:pre-wrap"></p>
+</div>
+<script>
+(function(){
+  var m=function(t,ok){var e=document.getElementById('allio-msg');if(e){e.innerHTML=t;e.style.color=ok?'#8FE3B0':'#FF9B8F';}};
+  /* Asset 사진(증빙)은 서버가 아니라 이 기기(IndexedDB)에 있습니다. 통합 백업에 함께 담고, 복원할 때 이 기기로 되돌립니다.
+     저장소 모양은 Asset(lib/photos.ts)과 같습니다: DB assetly_demo_media_v1_<계정>, 표 evidence(id), 색인 by_disposal(disposalId). */
+  function phDb(uid){return new Promise(function(ok,no){if(!window.indexedDB||!uid){no(new Error('no idb'));return}var q=indexedDB.open('assetly_demo_media_v1_'+uid,1);q.onupgradeneeded=function(){var d=q.result;if(!d.objectStoreNames.contains('evidence')){var st=d.createObjectStore('evidence',{keyPath:'id'});st.createIndex('by_disposal','disposalId',{unique:false})}};q.onsuccess=function(){ok(q.result)};q.onerror=function(){no(q.error||new Error('idb'))}})}
+  function b2u(blob){return new Promise(function(ok,no){var fr=new FileReader();fr.onload=function(){ok(fr.result)};fr.onerror=function(){no(fr.error)};fr.readAsDataURL(blob)})}
+  function u2b(u){var m=/^data:([^;,]*)(;base64)?,(.*)$/.exec(u||'');if(!m)return null;var bin=m[2]?atob(m[3]):decodeURIComponent(m[3]),a=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:m[1]||'image/jpeg'})}
+  async function phExport(uid){
+    var db=await phDb(uid),rows=await new Promise(function(ok,no){var q=db.transaction('evidence','readonly').objectStore('evidence').getAll();q.onsuccess=function(){ok(q.result||[])};q.onerror=function(){no(q.error)}});db.close();
+    var out=[],total=0,skipped=0,LIMIT=120*1024*1024;
+    for(var i=0;i<rows.length;i++){var x=rows[i];if(!x||!x.blob){continue}if(total+x.blob.size>LIMIT){skipped++;continue}total+=x.blob.size;var meta={};for(var k in x){if(k!=='blob')meta[k]=x[k]}meta.data=await b2u(x.blob);out.push(meta)}
+    return {photos:out,skipped:skipped};
+  }
+  async function phImport(uid,list){
+    var n=0,fail=0,db=await phDb(uid);
+    for(var i=0;i<list.length;i++){try{var x=list[i],blob=u2b(x&&x.data);if(!x||!x.id||!blob){fail++;continue}var row={};for(var k in x){if(k!=='data')row[k]=x[k]}row.blob=blob;await new Promise(function(ok,no){var tx=db.transaction('evidence','readwrite');tx.objectStore('evidence').put(row);tx.oncomplete=function(){ok()};tx.onerror=tx.onabort=function(){no(tx.error)}});n++}catch(e){fail++}}
+    db.close();return {n:n,fail:fail};
+  }
+  var b=document.getElementById('btn-allexp');
+  if(b) b.onclick=async function(){
+    m('백업 파일을 만들고 있습니다',true);
+    try{
+      var r=await sb.rpc('export_all_my_data');
+      if(r.error){m('백업 파일을 만들지 못했습니다 — '+r.error.message,false);return}
+      try{var rb=await sb.rpc('biz_export');if(!rb.error&&rb.data){r.data.business=rb.data}else{r.data.meta=r.data.meta||{};(r.data.meta.warnings=r.data.meta.warnings||[]).push({table:'Business',note:'백업에서 제외(저장소 미준비)'})}}catch(eB){}
+      try{var rw=await sb.rpc('wk_export');if(!rw.error&&rw.data){r.data.workout=rw.data;var ex={};for(var tn of ['wk_flows','wk_laps','wk_session_metrics','wk_profile','wk_body_logs','wk_meals']){try{var rq=await sb.from(tn).select('*');if(!rq.error)ex[tn]=rq.data}catch(eT){}}if(Object.keys(ex).length)r.data.workout_ext=ex}}catch(eW){}
+      try{var rc=await sb.rpc('envelope_export');if(!rc.error&&rc.data)r.data.envelope=rc.data}catch(eC){}
+      /* 빠짐없이 보강(1040): 계정에 연결된 모든 테이블을 자동으로 찾아 담음 + 파일 목록. 아직 SQL 미실행이면 안내만 남기고 기존 백업은 그대로 */
+      try{var rx=await sb.rpc('ds_export_complete');if(!rx.error&&rx.data){r.data.complete=rx.data}else{r.data.meta=r.data.meta||{};(r.data.meta.warnings=r.data.meta.warnings||[]).push({table:'전체 보강 백업',note:'아직 준비되지 않아 기본 백업만 담김'})}}catch(eX){}
+      var phNote='';
+      try{var pu=(await sb.auth.getUser()).data.user.id,pe=await phExport(pu);if(pe.photos.length){r.data.asset_photos=pe.photos;phNote=' Asset 사진 '+pe.photos.length+'장을 함께 담았습니다.'+(pe.skipped?' (용량이 커서 '+pe.skipped+'장은 담지 못했습니다)':'')}}catch(eP){}
+      /* Pet 산책 코스(선·이미지)와 Workout 코스는 이 기기에만 있습니다(localStorage). 함께 담아 둡니다. Pet 접종 사진은 계정 기록 안에 들어 있어 이미 담깁니다. */
+      try{var dl={},dn=0,dsz=0;for(var di=0;di<localStorage.length;di++){var dk=localStorage.key(di);if(/^(ds\.walkroute\.|ds\.walkimg\.|wk-route\.|wk-route-idx$)/.test(dk)&&dk!=='ds.walkimg.up'){var dv=localStorage.getItem(dk)||'';if(dsz+dv.length>40*1024*1024)continue;dl[dk]=dv;dsz+=dv.length;dn++}}if(dn){r.data.device_local={note:'이 기기에만 있던 Pet 산책 코스·Workout 코스',items:dl};phNote+=' 산책·운동 코스 '+dn+'건을 함께 담았습니다.'}}catch(eD){}
+      var blob=new Blob([JSON.stringify(r.data,null,2)],{type:'application/json'});
+      var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+      var d=new Date(),p2=function(n){return (n<10?'0':'')+n};
+      a.download='datasmith-backup-'+d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+'-'+p2(d.getHours())+p2(d.getMinutes())+'.json';a.click();
+      setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+      var wx=(r.data&&r.data.meta&&r.data.meta.warnings)||[];
+      if(wx.length){m('백업 파일을 내려받았습니다. (일부 항목 제외: '+wx.map(function(w){return (w.table||'')+' — '+(w.note||w.error||'')}).join(', ')+')',true)}
+      else{m('백업 파일을 내려받았습니다.'+phNote,true)}
+    }catch(e){m('백업 파일을 만들지 못했습니다 — '+e.message,false);}
+  };
+  var f=document.getElementById('file-allimp');
+  if(f) f.onchange=async function(){
+    var file=this.files&&this.files[0];if(!file)return;
+    var obj=null;try{obj=JSON.parse(await file.text())}catch(e){m('백업 파일 형식이 맞지 않습니다.',false);return}
+    if(!obj||obj.app!=='datasmith-integrated'){m('DATASMITH 통합 백업 파일이 아닙니다.',false);this.value='';return}
+    var cnt=function(x){return Array.isArray(x)?x.length:0};
+    var ra=obj.cv||{};
+    var summary='백업 파일 내용 — Asset 자산 '+cnt((obj.asset||{}).assets)+'개 · Pet 반려동물 '+cnt((obj.pet||{}).pets)+'마리 · CV 섹션 '+cnt(ra.sections)+'개 · 항목 '+cnt(ra.items)+'개'+(obj.business?' · Business 사업장 '+cnt(obj.business.profiles)+'개 · 기록 '+cnt(obj.business.entries)+'건':'');
+    if(!cnt(ra.sections)&&!cnt(ra.items)){m(summary+'\n이 백업 파일에는 CV 데이터가 없습니다. CV 데이터가 들어 있는 백업 파일로 다시 해 주시길 바랍니다.',false);this.value='';return}
+    m(summary,false);
+    if(!confirm('현재 데이터가 백업 파일의 내용으로 바뀝니다. 계속하시겠습니까?')){this.value='';return}
+    m('복원하고 있습니다 — 서비스별로 차례대로 합니다.',true);
+    try{
+      var r=await sb.rpc('import_all_my_data',{p_json:obj});
+      try { if (obj && obj.os) { await sb.rpc('import_os_data', { p_os: obj.os }); } } catch (eOs) {}
+      var bizNote='';if(obj&&obj.business){try{var rbz=await sb.rpc('biz_import',{p_json:obj.business});if(rbz.error){bizNote=' (Business 데이터는 복원되지 않았습니다 — '+(/NO_ACCESS/.test(rbz.error.message)?'Business 이용 권한이 필요합니다':rbz.error.message)+'. 기존 Business 데이터는 그대로입니다.)';}}catch(eBz){bizNote=' (Business 데이터는 복원되지 않았습니다.)';}}
+      var wkNote='';if(obj&&obj.workout){try{var rwk=await sb.rpc('wk_import',{p_json:obj.workout});if(rwk.error){wkNote=' (Workout 데이터는 복원되지 않았습니다 — '+rwk.error.message+'. 기존 Workout 데이터는 그대로입니다.)';}else if(obj.workout_ext){var wx=obj.workout_ext,wu=(await sb.auth.getUser()).data.user.id;var wmap={wk_flows:['id',function(f){return{id:f.id,user_id:wu,name:f.name,sport:f.sport,steps:f.steps}}],wk_laps:['id',function(l){return{id:l.id,session_id:l.session_id,user_id:wu,lap_no:l.lap_no,label:l.label,duration_sec:l.duration_sec,vals:l.vals,note:l.note}}],wk_session_metrics:['session_id,mkey',function(m){return{session_id:m.session_id,user_id:wu,sport:m.sport,mkey:m.mkey,label:m.label,unit:m.unit,value:m.value,started_at:m.started_at}}],wk_profile:['user_id',function(q){return{user_id:wu,sex:q.sex,height_cm:q.height_cm,weight_kg:q.weight_kg,birth_year:q.birth_year,consent_at:q.consent_at}}],wk_body_logs:['user_id,measured_at',function(q){return{user_id:wu,measured_at:q.measured_at,data:q.data}}],wk_meals:['id',function(m){return{id:m.id,user_id:wu,eaten_on:m.eaten_on,meal_type:m.meal_type,name:m.name,kcal:m.kcal,carb_g:m.carb_g,protein_g:m.protein_g,fat_g:m.fat_g,sugar_g:m.sugar_g,sodium_mg:m.sodium_mg,source:m.source,estimated:m.estimated,memo:m.memo}}]};for(var wt in wmap){var wrows=wx[wt];if(wt==='wk_profile'&&wrows&&!Array.isArray(wrows))wrows=[wrows];if(!Array.isArray(wrows)||!wrows.length)continue;try{for(var wi=0;wi<wrows.length;wi+=400)await sb.from(wt).upsert(wrows.slice(wi,wi+400).map(wmap[wt][1]),{onConflict:wmap[wt][0]})}catch(eX){}}}}catch(eWk){wkNote=' (Workout 데이터는 복원되지 않았습니다.)';}}
+      var envNote='';if(obj&&obj.envelope){try{var renv=await sb.rpc('envelope_import',{p_json:obj.envelope});if(renv.error){envNote=' (Envelope 데이터는 복원되지 않았습니다 — '+renv.error.message+'. 기존 Envelope 데이터는 그대로입니다.)';}}catch(eEnv){envNote=' (Envelope 데이터는 복원되지 않았습니다.)';}}
+      if(r.error){m('복원하지 못했습니다 — '+r.error.message,false);return}
+      var LINK=' <a href="mailto:admin@datasmith.co.kr?subject=%5B%EA%B3%84%EC%A0%95%20%EB%AC%B8%EC%9D%98%5D&amp;body=%EA%B3%84%EC%A0%95%20%EA%B4%80%EB%A0%A8%20%EB%AC%B8%EC%9D%98%EC%9E%85%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%3A%20" style="color:#8FBFE3;font-weight:700;text-decoration:underline">관리팀</a>';
+      var hadRes=cnt(ra.sections)>0||cnt(ra.items)>0||(ra.profile&&ra.profile.length>0);
+      var phR='';if(obj&&Array.isArray(obj.asset_photos)&&obj.asset_photos.length){try{var pu2=(await sb.auth.getUser()).data.user.id,pi=await phImport(pu2,obj.asset_photos);phR=' Asset 사진 '+pi.n+'장을 이 기기에 되돌렸습니다.'+(pi.fail?' ('+pi.fail+'장은 되돌리지 못했습니다)':'')}catch(ePi){phR=' Asset 사진은 되돌리지 못했습니다.'}}
+      try{var dlo=obj&&obj.device_local&&obj.device_local.items,dr=0;if(dlo&&typeof dlo==='object'){Object.keys(dlo).forEach(function(k){if(/^(ds\.walkroute\.|ds\.walkimg\.|wk-route\.|wk-route-idx$)/.test(k)&&typeof dlo[k]==='string'&&localStorage.getItem(k)===null){try{localStorage.setItem(k,dlo[k]);dr++}catch(eQ){}}});if(dr)phR+=' 산책·운동 코스 '+dr+'건을 이 기기에 되돌렸습니다.'}}catch(eDl){}
+      var msg,okFlag;
+      if(hadRes){msg='Asset와 Pet 데이터는 복원했지만, CV 데이터는 복원하지 못했습니다. 백업 파일은 잘 보관해 두시고'+LINK+'에 문의해 주시길 바랍니다.';okFlag=false;}
+      else{msg='복원이 끝났습니다.'+bizNote+wkNote+envNote+phR;okFlag=!(bizNote||wkNote||envNote);}
+      m(msg,okFlag);
+    }catch(e){m('복원하지 못했습니다 — '+e.message,false);}
+  };
+})();
+</script>
+<style>/* 위 카드들(body>.card: 최대 720px, 모서리 22px)과 같은 크기로 맞춥니다 */#notif-prefs-root{width:100%;max-width:720px;box-sizing:border-box;margin-left:max(0px,calc(50% - 540px));margin-right:auto}#notif-prefs-root section{margin:14px 0 0!important;border-radius:22px!important;width:100%;box-sizing:border-box}</style>
+<div id="notif-prefs-root"></div>
+<footer style="margin-top:36px;font-size:11px;color:var(--mid);display:flex;gap:18px;align-items:center;flex-wrap:wrap" data-ds-links><a href="/kr/brand.html" style="color:inherit">BI/CI 소개</a><a href="/kr/policies/privacy.html" style="color:inherit">개인정보 처리방침</a><a href="/kr/policies/terms.html" style="color:inherit">이용약관</a><a href="/kr/policies/community.html" style="color:inherit">커뮤니티 정책</a><a href="/kr/version.html" style="color:inherit">버전 관리</a><span style="letter-spacing:.1em">© DATASMITH</span></footer>
+<div class="ds-biz" style="margin-top:10px;font-size:11px;line-height:1.8;color:var(--mid);word-break:keep-all">이메일 : <a href="mailto:admin@datasmith.co.kr?subject=%5BDATASMITH%20%EB%AC%B8%EC%9D%98%5D&amp;body=%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%EC%9D%84%20%EC%A0%81%EC%96%B4%20%EC%A3%BC%EC%84%B8%EC%9A%94.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EC%9D%B4%EC%9A%A9%20%EC%A4%91%EC%9D%B8%20%EC%84%9C%EB%B9%84%EC%8A%A4%3A%20" style="color:inherit!important;text-decoration:underline;font:inherit!important;display:inline!important;padding:0!important;margin:0!important;min-height:0!important;width:auto!important;border:0!important;letter-spacing:inherit!important">admin@datasmith.co.kr</a><br>대표자 : 현기범<b style="display:block;margin-top:.8em;font-weight:700;color:var(--white,var(--ink,#F4F3EF))">DATASMITH는 현재 베타 서비스로 무료 제공 중이며, 사업자등록·통신판매업 신고를 마치면 사업자 정보를 이곳에 기재합니다.</b></div>
+<script src="/kr/ds-mfa.js?v=f9b187121a"></script>
+<script src="/kr/membership-ui.js?v=d0a1af0455"></script>
+<script>
+(function(){
+  
+  var M=window.DS_MEMBERSHIP;var $=function(id){return document.getElementById(id)};
+  var curTier=null;
+  var sb2=(function(){try{return window.__dsSb||(window.__dsSb=window.supabase.createClient('https://ocxnznvfunoorxyrfjnl.supabase.co','sb_publishable_OEBxeOKQNSVPp-UZSnmEXQ_xT19C1-9'))}catch(e){return null}})();
+  function mmsg(t,ok){var e=$('ms-msg');if(e){e.textContent=t;e.className='msg '+(ok?'ok':'bad');e.style.display='block'}}
+  var TIER_LABEL={free:'입문',plus:'견습',premium:'숙련',elite:'달인',master:'명장',business:'Business',super:'장인'};
+  var SVC_LABEL={asset:'가계부 (Asset)',pet:'반려동물 (Pet)',cv:'이력서 (CV)',workout:'운동 (Workout)',envelope:'경조사 (Envelope)',business:'매출·손익 (Business)'};
+  async function loadMembership(){
+    try{
+      var r=await sb2.rpc('my_membership');
+      if(r&&r.error){$('ms-sub').textContent='플랜 정보를 불러오지 못했습니다. 새로고침해 주시길 바랍니다. ('+r.error.message+')';return null}
+      var m=(r&&r.data)||null;
+      var ent=await sb2.rpc('my_entitlements');
+      if(ent&&ent.error){$('ms-sub').textContent='이용 권한을 불러오지 못했습니다. 새로고침해 주시길 바랍니다. ('+ent.error.message+')';return m}
+      var es=Array.isArray(ent&&ent.data)?ent.data:[];
+      var lines=es.map(function(e2){
+        var t2=(e2.source==='free7'?'7일 무료 체험':'플랜 이용');
+        if(e2.expires_at){var d=Math.ceil((new Date(e2.expires_at)-Date.now())/864e5);t2+=' · 남은 '+d+'일'}
+        return '<div class="ms-chip"><b>'+(SVC_LABEL[e2.service_key]||String(e2.service_key).replace(/[<>&]/g,''))+'</b><span>'+t2+'</span></div>';
+      });
+      $('ms-sub').textContent = m
+        ? (TIER_LABEL[m.tier]||m.tier)
+          + (m.status==='grandfathered'?' · 기존 이용자':m.status==='canceled'?' · 해지됨':'')
+        : '이용 중인 플랜이 없습니다';
+      /* Business 패밀리(메일 초대로 시작한 계정): 공식 플랜이 아니라 표시만 다릅니다. 서버 규칙이 없으면 건너뜁니다. */
+      try{
+        var fq=await sb2.rpc('biz_family_state'),fs=(fq&&!fq.error&&fq.data)||null;
+        if(fs){
+          var bp=$('btn-plans');
+          if(!m&&fs.member){
+            $('ms-sub').textContent='Business Family';
+            lines.unshift('<div class="ms-chip"><b>Business</b><span>초대받은 사업장만 이용</span></div>');
+            if(bp)bp.textContent='통합 계정으로 전환';
+            if(!$('ms-fam')){var fn=document.createElement('p');fn.id='ms-fam';fn.className='warn';fn.style.marginTop='8px';fn.textContent='다른 서비스도 쓰려면 「통합 계정으로 전환」에서 플랜을 골라 주시길 바랍니다. 초대받은 사업장은 그대로 이용합니다.';$('ms-ent').parentNode.insertBefore(fn,$('ms-ent').nextSibling)}
+          }else if(m&&fs.origin){
+            $('ms-sub').textContent=$('ms-sub').textContent.replace(/^(\S+)/,'$1 (/Business Family)');
+            var of=$('ms-fam');if(of)of.remove();
+          }
+        }
+      }catch(e){}
+      $('ms-ent').innerHTML=((m&&m.status==='grandfathered')?'<div class="ms-chip ms-all"><b>모든 서비스 이용</b><span>기존 이용자 혜택</span></div>':'')+lines.join('');
+      return m;
+    }catch(e){
+      $('ms-sub').textContent='플랜 정보를 불러오지 못했습니다. 네트워크 상태를 확인하고 새로고침해 주시길 바랍니다.';
+      return null;
+    }
+  }
+  function openRedeem(tier){
+    if(!window.DS_MEMBERSHIP)return;
+    $('ms-plans').style.display='none';
+    var w=$('ms-redeem');w.style.display='block';
+    M.renderRedeemPanel(w,tier,{onSuccess:function(){loadMembership();}});
+  }
+  function renderPlans(){
+    M.renderPlanCards($('ms-cards'),{currentTier:curTier,onPick:function(k){
+      if(k==='free'){
+        window.__msPlan='free';
+        $('ms-svc-wrap').style.display='block';
+        window.__msSvcGet=null;
+        $('ms-svcs').innerHTML='<div style="margin-top:8px;padding:12px 14px;border:1px solid var(--hair2);border-radius:12px;font-size:13px;line-height:1.7">Asset · Pet · CV · Workout 등 <b>Business를 제외한 모든 서비스</b>를 <b>7일 동안</b> 이용할 수 있습니다. (계정당 1회)</div>';
+        $('btn-free-start').style.display='';
+      } else openRedeem(k);
+    }});
+  }
+  $('btn-console').onclick=function(){location.href='/admin-console.html'};
+  $('btn-plans').onclick=function(){
+    if(!M){mmsg('플랜 화면을 불러오지 못했습니다. 새로고침해 주시길 바랍니다.',false);return}
+    var w=$('ms-plans');var open=w.style.display==='none';
+    w.style.display=open?'block':'none';
+    if(open){$('ms-redeem').style.display='none';renderPlans();}
+  };
+  $('btn-free-start').onclick=async function(){
+    try{
+      var r=await sb2.rpc('start_free_trial',{p_service:null});
+      if(r.error){mmsg(r.error.message==='FREE_ALREADY_USED'?'무료 이용은 계정당 1번만 쓸 수 있습니다. 유료 플랜은 이용 코드로 시작할 수 있습니다.':((M&&M.ERR&&M.ERR[r.error.message])||('무료 이용을 시작하지 못했습니다 — '+r.error.message)),false);return}
+      mmsg('7일 무료 이용이 시작됐습니다. 만료일: '+new Date(r.data.expires_at).toLocaleDateString('ko-KR').replace(/\. /g, '.').replace(/\.$/, ''),true);
+      loadMembership();
+    }catch(e){mmsg('요청을 처리하지 못했습니다. 잠시 뒤 다시 시도해 주시길 바랍니다.',false)}
+  };
+  (function(){
+    function fmt(b){b=+b||0;if(b>=1073741824)return (b/1073741824).toFixed(2).replace(/\.?0+$/,'')+'GB';if(b>=1048576)return (b/1048576).toFixed(1).replace(/\.0$/,'')+'MB';return Math.max(0,Math.round(b/1024))+'KB'}
+    window.DS_loadStorage=function(){
+      sb.rpc('my_storage_status').then(function(r){
+        if(!r||r.error||!r.data)return;   // 용량 SQL(1035) 적용 전에는 카드를 숨겨 둡니다
+        var d=r.data,c=document.getElementById('storage');if(!c||!d.file||!d.db)return;c.style.display='';
+        function pool(x){return fmt(x.used)+' / '+fmt(x.quota)+' ('+Math.min(100,x.pct)+'%)'}
+        document.getElementById('st-sub').textContent=d.tier_label+' 등급 · 사진·파일 '+pool(d.file)+' · 기록 데이터 '+pool(d.db);
+        document.getElementById('st-bar').style.width=Math.min(100,Math.max(d.file.pct,d.db.pct))+'%';
+        document.getElementById('st-list').innerHTML=(d.items||[]).filter(function(x){return x.bytes>0}).map(function(x){return '<div style="display:flex;justify-content:space-between;gap:12px"><span>'+String(x.label).replace(/[<>&]/g,'')+'</span><span>'+fmt(x.bytes)+'</span></div>'}).join('')||'아직 저장된 사진·파일이 없습니다.';
+        if(window.DS_storageExtras)window.DS_storageExtras(d);
+        document.getElementById('st-note').textContent=d.state==='full'?'기본 용량을 모두 썼습니다. 새 사진·파일은 올릴 수 없지만, 기존 기록은 그대로 보고 수정하고 삭제할 수 있습니다. 사진을 정리하거나 플랜을 바꾸거나 아래에서 추가 용량을 신청하면 다시 올릴 수 있습니다.':d.state==='warn'?'기본 용량의 80%를 넘었습니다. 오래된 사진을 정리하거나 플랜을 바꿔 보시길 바랍니다.':'용량 안에서는 자유롭게 기록하시길 바랍니다. 쓰지 않는 사진을 지우면 그만큼 다시 쓸 수 있습니다.';
+      });
+    };
+  })();
+
+  (function(){
+    var gb=5;function $$(i){return document.getElementById(i)}
+    function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+    function fm(b){b=+b||0;return b>=1073741824?(b/1073741824).toFixed(1).replace(/\.0$/,'')+'GB':Math.round(b/1048576)+'MB'}
+    var ST={pending:'승인 대기',approved:'승인됨',rejected:'거절됨'};
+    function loadReqs(){sb.rpc('my_storage_requests').then(function(r){
+      if(!r||r.error){$$('st-req').style.display='none';return}   // SQL 1042 적용 전에는 신청 칸을 숨깁니다
+      $$('st-req').style.display='';var a=r.data||[];
+      $$('st-rl').innerHTML=a.map(function(x){return '+'+x.gb+'GB · '+esc(ST[x.status]||x.status)+' · '+esc(String(x.created_at).slice(0,10))+(x.admin_note&&x.status==='rejected'?' · '+esc(x.admin_note):'')}).join('<br>');
+      $$('st-go').disabled=a.some(function(x){return x.status==='pending'});
+      if($$('st-go').disabled)$$('st-go').textContent='승인 대기 중';else $$('st-go').textContent='추가 용량 신청';
+    })}
+    window.DS_storageExtras=function(d){
+      sb.from('datasmith_storage_plans').select('tier,label,quota_bytes,db_quota_bytes,sort').order('sort').then(function(r){
+        if(!r||r.error||!r.data)return;
+        $$('st-plans-t').innerHTML='<table><tr><th>등급</th><th>사진·파일</th><th>기록 데이터</th></tr>'+r.data.map(function(p){return '<tr'+(p.tier===d.tier?' class="me"':'')+'><td>'+esc(p.label)+'</td><td>'+fm(p.quota_bytes)+'</td><td>'+fm(p.db_quota_bytes)+'</td></tr>'}).join('')+'</table>';
+      });
+      loadReqs();
+    };
+    document.addEventListener('click',function(e){
+      var b=e.target.closest&&e.target.closest('#st-sz button');
+      if(b){gb=+b.getAttribute('data-gb');document.querySelectorAll('#st-sz button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});return}
+      if(e.target&&e.target.id==='st-go'){
+        var m=$$('st-rmsg');m.className='msg';m.textContent='';
+        sb.rpc('request_storage_extra',{p_gb:gb,p_note:$$('st-rn').value.trim()}).then(function(r){
+          if(r.error){m.className='msg bad';m.textContent=r.error.message==='already_pending'?'이미 승인을 기다리는 신청이 있습니다.':'신청하지 못했습니다. 잠시 뒤 다시 시도해 주시길 바랍니다.';return}
+          m.className='msg ok';m.textContent='신청했습니다. 관리자가 확인하면 반영됩니다.';$$('st-rn').value='';loadReqs();
+        });
+      }
+    });
+  })();
+  (async function boot(){
+    try{
+      var s=await sb2.auth.getSession();if(!(s&&s.data&&s.data.session))return;
+      var u=s.data.session.user;
+      if(window.DS_loadStorage)window.DS_loadStorage();
+      sb.rpc('datasmith_my_role').then(function(iaR){ if(iaR && iaR.data === 'super_admin'){ var bc = document.getElementById('btn-console'); if(bc) bc.style.display=''; } });
+      if(window.DSMFA) DSMFA.mount(sb, document.getElementById('mfa-card'));   /* 2단계 인증은 모든 회원이 켤 수 있습니다(2026-11-13 대표 지시) */
+      var pend=null;try{pend=JSON.parse(localStorage.getItem('datasmith.pending')||'null')}catch(e){}
+      if(pend){
+        localStorage.removeItem('datasmith.pending');
+        /* 구글로 가입한 경우: 가입 화면에서 받은 약관 동의를 계정 정보에 저장(이메일 가입은 가입할 때 이미 저장됨) */
+        if(pend.consent&&!(u.user_metadata&&u.user_metadata.consent)){try{await sb2.auth.updateUser({data:{consent:pend.consent}})}catch(e){}}
+        var wel=pend.sso?'가입이 끝났습니다. ':'';
+        var hasM=false,goHome=false;
+        if(pend.sso){try{var mq=await sb2.rpc('my_membership');hasM=!!(mq&&mq.data&&mq.data.tier)}catch(e){}}
+        if(hasM){ mmsg('이미 가입된 계정입니다. 로그인했습니다.',true); }
+        else if(pend.plan==='free'){
+          try{
+            var r=await sb2.rpc('start_free_trial',{p_service:null});
+            if(!r.error||/FREE_ALREADY_USED|MEMBERSHIP_EXISTS/.test(r.error.message||'')){mmsg(wel+'7일 무료 이용이 시작됐습니다.',true);goHome=true}
+            else mmsg(wel+((M&&M.ERR&&M.ERR[r.error.message])||'무료 이용을 시작하지 못했습니다.'),false);
+          }catch(e){}
+        } else if(pend.code){
+          /* 가입 때 입력한 이용 코드를 지금 적용(코드는 사용 후 기기에서 삭제됨) */
+          try{
+            var r2=await sb2.rpc('redeem_code',{p_code:pend.code,p_services:(pend.services&&pend.services.length)?pend.services:null});
+            if(!r2.error){mmsg(wel+'플랜이 시작됐습니다.',true);goHome=true}
+            else{mmsg(wel+((M&&M.ERR&&M.ERR[r2.error.message])||'코드를 적용하지 못했습니다. 아래에서 다시 입력해 주시길 바랍니다.'),false);openRedeem(pend.plan)}
+          }catch(e){openRedeem(pend.plan)}
+        } else openRedeem(pend.plan);
+      }
+      /* v3.52.1 가입 마무리 안내(대표 제보 — 오늘 탈퇴한 분은 간편 가입 뒤 이 화면에 도착해 홈을 보지 못하고 나감):
+         가입 준비 정보(datasmith.pending)가 없는 새 계정(다른 브라우저로 가입이 이어진 경우 등)에 플랜이 없으면, 맨 위에 「7일 무료로 시작하기」 한 번 누르기 */
+      if(!pend){try{var age=Date.now()-new Date(u.created_at).getTime();if(age<3*864e5){var mq3=await sb2.rpc('my_membership');if(!(mq3&&mq3.data&&mq3.data.tier))finishCard(sb2)}}catch(e){}}
+      /* 가입이 끝나면 곧장 홈으로 이동해 튜토리얼 시작(클릭 수 줄이기) — 실패한 경우는 이 화면에 남아 안내 */
+      if(pend&&goHome){setTimeout(function(){location.replace('/?tour=1')},700);return}
+      if(window.DS_MEMBERSHIP)loadMembership().then(function(m){curTier=m?m.tier:null;if(location.hash==='#plans'&&M){$('btn-plans').click();try{$('ms-plans').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}});
+      else $('ms-sub').textContent='플랜 화면을 불러오지 못했습니다. 새로고침해 주시길 바랍니다.';
+    }catch(e){mmsg('문제가 생겼습니다. 새로고침해 주시길 바랍니다. ('+e.message+')',false)}
+  })();
+})();
+</script>
+<!-- 공통 위쪽 띠를 써요(홈과 같은 둥근 띠) -->
+<script src="/kr/global-nav.js?v=2.74.8" defer></script>
+<script src="/kr/install-prompt.js?v=3f371c0a85" defer></script>
+<script src="/kr/datasmith-version.js?v=cf3682b86a" defer></script>
+<script src="/kr/os-notify-prefs.js?v=ecb6d5d81b" defer></script>
+<script>
+/* 연동된 로그인: 소셜 계정을 기존 계정에 연결/해제 (Supabase Manual Linking 설정 필요) */
+(function(){
+  var PR={email:'이메일·비밀번호',google:'구글'};
+  var LINKS=[{p:'google',n:'구글'}];
+  var $i=function(id){return document.getElementById(id)};
+  var sbx=window.__dsSb||sb;
+  function say(t,ok){var m=$i('idn-msg');if(!m)return;m.textContent=t;m.className='msg '+(ok?'ok':'bad')}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(ch){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]})}
+  function nm(p){return PR[p]||p}
+  async function load(){
+    var s=await sbx.auth.getSession();if(!(s&&s.data&&s.data.session))return;
+    var r=await sbx.auth.getUserIdentities();
+    var ids=(r&&r.data&&r.data.identities)||[];
+    $i('idn-list').innerHTML=ids.length?ids.map(function(x){
+      var d=x.created_at?new Date(x.created_at).toLocaleDateString('ko-KR').replace(/\. /g, '.').replace(/\.$/, ''):'';
+      return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--hair)"><div><div style="font-weight:700">'+esc(nm(x.provider))+'</div><div class="sub" style="margin:0">'+(d?d+' 연동':'')+'</div></div>'
+        +(ids.length>1?'<button data-un="'+esc(x.identity_id)+'" data-pn="'+esc(nm(x.provider))+'">연동 해제</button>':'<span class="sub" style="margin:0">유일한 로그인 방법</span>')+'</div>';
+    }).join(''):'<p class="sub">연동 정보를 불러오지 못했습니다.</p>';
+    var have={};ids.forEach(function(x){have[x.provider]=1});
+    $i('idn-add').innerHTML=LINKS.filter(function(l){return !have[l.p]}).map(function(l){return '<button data-ln="'+l.p+'">'+l.n+' 연동</button>'}).join('')||'<span class="sub">연동할 수 있는 계정을 모두 연동했습니다.</span>';
+    document.querySelectorAll('[data-ln]').forEach(function(b){b.onclick=async function(){
+      var l=LINKS.filter(function(x){return x.p===b.getAttribute('data-ln')})[0];
+      say('연동 화면으로 이동합니다',true);
+      var o={redirectTo:location.origin+'/account.html'};if(l.scopes)o.scopes=l.scopes;
+      var rr=await sbx.auth.linkIdentity({provider:l.p,options:o});
+      if(rr&&rr.error){var em=rr.error.message||'';
+        say(/manual linking/i.test(em)?'계정 연동 기능이 아직 켜져 있지 않습니다. 관리팀에서 설정하면 쓸 수 있습니다.':/not enabled|unsupported provider|validation_failed|not found/i.test(em)?l.n+' 연동은 아직 준비 중입니다.':(/already|identity_already_exists/i.test(em)?'이미 다른 DATASMITH 계정에 연결된 '+l.n+' 계정입니다. 그 계정으로 로그인해 연동을 해제하거나 관리팀에 문의해 주시길 바랍니다.':'연동하지 못했습니다 — '+em),false);}
+    }});
+    document.querySelectorAll('[data-un]').forEach(function(b){b.onclick=async function(){
+      if(!confirm(b.getAttribute('data-pn')+' 연동을 해제하시겠습니까?\n해제하면 이 방법으로는 로그인할 수 없습니다. 데이터는 지워지지 않고, 언제든 다시 연동할 수 있습니다.'))return;
+      var ids2=(await sbx.auth.getUserIdentities()).data;ids2=(ids2&&ids2.identities)||[];
+      var t=ids2.filter(function(x){return x.identity_id===b.getAttribute('data-un')})[0];
+      if(!t||ids2.length<2){say('마지막 로그인 방법은 해제할 수 없습니다.',false);return}
+      var rr=await sbx.auth.unlinkIdentity(t);
+      if(rr&&rr.error){say('해제하지 못했습니다 — '+(rr.error.message||''),false);return}
+      say(b.getAttribute('data-pn')+' 연동을 해제했습니다.',true);load();
+    }});
+  }
+  load().catch(function(){});
+})();
+</script>
+<script>
+(function(){
+  var sbx=window.__dsSb||sb;
+  var SV=[['asset','가계부 (Asset)',1],['pet','반려동물 (Pet)',1],['workout','운동 (Workout)',1],['business','매출·손익 (Business)',1]];
+  var EWSV=['everwalk','무지개 산책 (Pet Everwalk)',1],ewOk=false;
+  var CALSV=['calendar','홈 캘린더 (내가 넣은 일정)',1],calOk=false;   /* 캘린더 공유(SQL 1123): 서버가 준비된 경우에만 스위치를 보입니다 */   /* 항목 이름은 한글 먼저(영어를 몰라도 알 수 있게), 순서는 A·P·W·B */
+  var BM=[['report','대시보드·보고서'],['entry','매출·비용 입력'],['inv','재고'],['fix','고정비'],['asset','자산·감가상각'],['tax','세금 계산'],['ar','거래처·미수/미지급'],['goal','월 목표'],['cats','항목 관리']],BL={none:'없음',view:'보기',edit:'편집'};
+  var BP={all:['전체 편집',{report:'edit',entry:'edit',inv:'edit',fix:'edit',asset:'edit',tax:'edit',ar:'edit',goal:'edit',cats:'edit'}],work:['입력 담당',{entry:'edit',inv:'edit'}],read:['보기 전용',{report:'view',entry:'view',inv:'view',fix:'view',asset:'view',ar:'view',goal:'view'}]};
+  function bizPanel(x){var sc=((x.my_scope||{}).business||{}).perms||{};return '<div class="sh-p" data-pp="'+x.id+'"><p class="sub" style="margin:0 0 4px">메뉴별 권한 · 내 모든 사업장에 적용됩니다 (새 사업장도 자동)</p><div class="pr">'+Object.keys(BP).map(function(k){return '<button type="button" data-bp="'+k+'">'+BP[k][0]+'</button>'}).join('')+'</div>'+BM.map(function(m){var v=sc[m[0]]||'none';return '<div class="r"><span>'+m[1]+'</span><select data-pm="'+m[0]+'" aria-label="'+m[1]+' 권한">'+['none','view','edit'].map(function(l){return '<option value="'+l+'"'+(v===l?' selected':'')+'>'+BL[l]+'</option>'}).join('')+'</select></div>'}).join('')+'<button type="button" class="sv" data-ps="'+x.id+'" style="margin-top:8px;width:100%">권한 저장</button><p class="sub" style="margin:6px 0 0">비워 두면 「보기 전용」으로 시작합니다. 저장하면 상대에게 바로 적용됩니다.</p></div>'}
+  function $s(i){return document.getElementById(i)}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(ch){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]})}
+  function say(t,ok){var m=$s('sh-msg');m.textContent=t;m.className='msg '+(ok?'ok':'bad')}
+  function err(e){var m=String(e&&e.message||e||'');if(/TOO_MANY_REQUESTS/.test(m))return'오늘 보낼 수 있는 요청 수를 넘었습니다. 내일 다시 해 주시길 바랍니다.';if(/TOO_MANY_PENDING/.test(m))return'기다리는 요청이 너무 많습니다. 일부를 취소한 뒤 다시 해 주시길 바랍니다.';if(/INVALID_TARGET/.test(m))return'이메일 또는 고유 ID를 확인해 주시길 바랍니다.';if(/not_authenticated/.test(m))return'로그인이 필요합니다.';if(/function|does not exist|schema cache/i.test(m))return'함께 쓰기 기능이 아직 준비되지 않았습니다. 잠시 뒤 다시 해 주시길 바랍니다.';return m||'처리하지 못했습니다.'}
+  async function load(){
+    var s=await sbx.auth.getSession();if(!(s&&s.data&&s.data.session))return;
+    var c=await sbx.rpc('ds_my_code');
+    if(c.error){$s('sh-me').innerHTML='';$s('sh-list').innerHTML='<p class="sub" style="margin-top:12px">'+esc(err(c.error))+'</p>';return}
+    $s('sh-me').innerHTML='<div><small>내 고유 ID</small><b>'+esc(c.data)+'</b></div><button type="button" id="sh-copy">복사</button>';
+    $s('sh-copy').onclick=function(){try{navigator.clipboard.writeText(c.data).then(function(){say('고유 ID를 복사했습니다.',true)},function(){say(c.data,true)})}catch(e){say(c.data,true)}};
+    if(!calOk){try{var td=new Date().toISOString().slice(0,10),cq=await sbx.rpc('ds_calendar_shared',{p_from:td,p_to:td});if(!cq.error){calOk=true;SV.push(CALSV)}}catch(eC){}}
+    /* Everwalk 공동 보호자(SQL 1145): 서버가 준비된 경우에만 Pet 바로 아래에 스위치를 보입니다 */
+    if(!ewOk){try{var eq=await sbx.rpc('everwalk_coguard_pets');if(!eq.error){ewOk=true;SV.splice(2,0,EWSV)}}catch(eE){}}
+    var r=await sbx.rpc('ds_link_list');if(r.error){$s('sh-list').innerHTML='<p class="sub">'+esc(err(r.error))+'</p>';return}
+    /* 공유 요청(상대에게 「공유해 주세요」를 보내고, 상대가 수락하면 상대의 공유가 켜짐). 서버 준비 전(SQL 1133)에는 단추를 보이지 않습니다 */
+    var RQ=null;try{var rq=await sbx.rpc('ds_share_requests_list');if(!rq.error)RQ=rq.data||{incoming:[],outgoing:[]}}catch(eRq){}
+    var SVL={};SV.forEach(function(v){SVL[v[0]]=v[1]});
+    function reqBtn(x,v,th){if(!RQ||th)return '';var pend=(RQ.outgoing||[]).some(function(q){return q.link_id===x.id&&q.service_key===v[0]});return pend?'<span class="t" style="margin-top:6px">공유를 요청했습니다 · 상대의 수락을 기다리는 중</span>':'<button type="button" data-rq="'+x.id+'" data-rqs="'+v[0]+'" data-ds-new="2026-11-13" style="margin-top:8px;padding:7px 12px;font-size:11.5px;border-radius:999px">상대에게 공유 요청하기</button>'}
+    var L=r.data||[],inc=L.filter(function(x){return x.status==='pending'&&!x.mine}),out=L.filter(function(x){return x.status==='pending'&&x.mine}),ok=L.filter(function(x){return x.status==='accepted'});
+    $s('sh-in').innerHTML=(inc.length?'<p class="sh-lb">받은 요청</p>'+inc.map(function(x){return '<div class="sh-u"><div class="h"><b>'+esc(x.name)+'</b></div><div class="row"><button class="primary" data-ac="'+x.id+'" type="button">수락</button><button data-rj="'+x.id+'" type="button">거절</button></div></div>'}).join(''):'')
+      +((RQ&&(RQ.incoming||[]).length)?'<p class="sh-lb">받은 공유 요청</p>'+RQ.incoming.map(function(q){var nm=SVL[q.service_key]||q.service_key;return '<div class="sh-u"><div class="h"><b>'+esc(q.name)+' 님이 '+esc(nm)+' 공유를 요청했습니다</b></div><p class="sub" style="margin-top:6px">수락하면 내 '+esc(nm)+' 기록이 이분에게 공유됩니다. 나중에 아래 스위치로 언제든 끌 수 있습니다.</p><div class="row"><button class="primary" data-qa="'+q.id+'" type="button">수락</button><button data-qr="'+q.id+'" type="button">거절</button></div></div>'}).join(''):'');
+    var h='';
+    if(out.length)h+='<p class="sh-lb">보낸 요청 (상대 수락 대기)</p>'+out.map(function(x){return '<div class="sh-u"><div class="h"><b>'+esc(x.name)+'</b><button data-rm="'+x.id+'" type="button">요청 취소</button></div></div>'}).join('');
+    h+='<p class="sh-lb">함께 쓰는 사용자 · '+ok.length+'명</p>';
+    h+=ok.length?ok.map(function(x){return '<div class="sh-u"><div class="h"><b>'+esc(x.name)+'</b><button data-rm="'+x.id+'" data-end="1" type="button">연결 끊기</button></div>'+SV.map(function(v){var on=!!(x.my||{})[v[0]],th=!!(x.their||{})[v[0]];if(!v[2])return '<div class="sh-s"><div>'+v[1]+'<span class="t">다음 업데이트에서 연결됩니다 (지금은 서비스 안 설정 그대로입니다)</span></div></div>';var mu=v[0]==='pet'||v[0]==='workout'||v[0]==='everwalk';var tt=mu?(on&&th?'서로 켜져 있어 함께 하는 중':on?'내가 켬 · 상대도 켜야 함께 보입니다':th?'상대는 켬 · 내가 켜야 함께 보입니다':'둘 다 꺼져 있음'):(th?'상대가 나에게 공유 중':'상대는 공유하지 않음');return '<div class="sh-s"'+(v[0]==='everwalk'?' data-ds-new="2026-11-14"':'')+'><div>'+v[1]+'<span class="t'+((mu?(on&&th):th)?' on':'')+'">'+tt+'</span>'+reqBtn(x,v,th)+'</div><button type="button" class="sh-sw" role="switch" aria-checked="'+on+'" aria-label="'+v[1]+' 내 기록 공유" data-sw="'+x.id+'" data-sv="'+v[0]+'"></button></div>'+(v[0]==='business'&&on?bizPanel(x):'')}).join('')+'<p class="sub" style="margin-top:6px">스위치를 켜면 「내 기록을 이 사용자에게 공유」합니다. 반려동물·운동은 두 사람이 모두 켜야 함께 쓰고, 가계부(Asset)는 내가 켠 사람에게만 내가 고른 항목이 보입니다.'+(ewOk?' 무지개 산책(Everwalk)은 두 사람이 모두 켜면 서로의 아이들을 각자의 들판에서 함께 걷게 할 수 있습니다(아이 정보는 각자만 고칠 수 있습니다).':'')+(calOk?' 홈 캘린더는 내가 직접 넣은 일정만 상대가 볼 수 있고(보기 전용), 메모와 각 서비스의 내역은 보이지 않습니다.':'')+' 함께 보는 반려동물 가운데 일부만 보고 싶으면, 반려동물 화면의 「프로필 선택」에서 프로필마다 켜고 끌 수 있습니다.</p></div>'}).join(''):'<p class="sub" style="margin-top:8px">아직 연결된 사용자가 없습니다. 위에서 이메일이나 고유 ID로 요청을 보내 보시길 바랍니다.</p>';
+    $s('sh-list').innerHTML=h;
+    document.querySelectorAll('[data-ac],[data-rj]').forEach(function(b){b.onclick=async function(){var a=b.hasAttribute('data-ac');b.disabled=true;var q=await sbx.rpc('ds_link_respond',{p_link:b.getAttribute(a?'data-ac':'data-rj'),p_accept:a});if(q.error)say(err(q.error),false);else say(a?'연결됐습니다. 함께 쓸 서비스를 켜 보시길 바랍니다.':'요청을 거절했습니다.',true);load()}});
+    document.querySelectorAll('[data-rm]').forEach(function(b){b.onclick=async function(){if(b.hasAttribute('data-end')&&!confirm('연결을 끊으시겠습니까?\n서로의 공유 설정이 사라지고, 각자의 기록은 지워지지 않습니다.'))return;b.disabled=true;var q=await sbx.rpc('ds_link_remove',{p_link:b.getAttribute('data-rm')});if(q.error)say(err(q.error),false);else say('처리했습니다.',true);load()}});
+    document.querySelectorAll('[data-bp]').forEach(function(b){b.onclick=function(){var pn=b.closest('.sh-p'),pr=BP[b.getAttribute('data-bp')][1];pn.querySelectorAll('[data-pm]').forEach(function(sl){sl.value=pr[sl.getAttribute('data-pm')]||'none'})}});
+    document.querySelectorAll('[data-ps]').forEach(function(b){b.onclick=async function(){var pn=b.closest('.sh-p'),pm={};pn.querySelectorAll('[data-pm]').forEach(function(sl){if(sl.value==='view'||sl.value==='edit')pm[sl.getAttribute('data-pm')]=sl.value});if(!Object.keys(pm).length){say('권한을 하나 이상 골라 주시길 바랍니다. (모두 끄려면 Business 공유 스위치를 끄시길 바랍니다)',false);return}b.disabled=true;var q=await sbx.rpc('ds_link_set_share',{p_link:b.getAttribute('data-ps'),p_service:'business',p_enabled:true,p_scope:{perms:pm}});if(q.error)say(err(q.error),false);else say('권한을 저장했습니다. 상대에게 바로 적용됩니다.',true);load()}});
+    document.querySelectorAll('[data-rq]').forEach(function(b){b.onclick=async function(){b.disabled=true;var q=await sbx.rpc('ds_share_request',{p_link:b.getAttribute('data-rq'),p_service:b.getAttribute('data-rqs')});
+      if(q.error){b.disabled=false;say(err(q.error),false);return}var d=q.data||{};say(d.ok?'공유를 요청했습니다. 상대의 알림 센터에 표시되고, 수락하면 바로 켜집니다.':d.why==='already'?'상대가 이미 공유하고 있습니다.':d.why==='pending'?'이미 요청했습니다. 상대의 수락을 기다리는 중입니다.':d.why==='soon'?'상대가 거절한 요청입니다. 하루 뒤에 다시 요청할 수 있습니다.':'요청하지 못했습니다.',!!d.ok||d.why==='already'||d.why==='pending');load()}});
+    document.querySelectorAll('[data-qa],[data-qr]').forEach(function(b){b.onclick=async function(){var a=b.hasAttribute('data-qa');if(a&&!confirm('공유 요청을 수락하시겠습니까?\n내 기록이 이 사용자에게 공유됩니다. 나중에 스위치로 끌 수 있습니다.'))return;b.disabled=true;var q=await sbx.rpc('ds_share_respond',{p_request:b.getAttribute(a?'data-qa':'data-qr'),p_accept:a});
+      if(q.error){b.disabled=false;say(err(q.error),false);return}say(a?'수락했습니다. 공유가 켜졌습니다.':'거절했습니다.',true);load()}});
+    document.querySelectorAll('[data-sw]').forEach(function(b){b.onclick=async function(){var on=b.getAttribute('aria-checked')!=='true';b.disabled=true;var q=await sbx.rpc('ds_link_set_share',{p_link:b.getAttribute('data-sw'),p_service:b.getAttribute('data-sv'),p_enabled:on});if(q.error){say(err(q.error),false)}else say(on?'공유를 켰습니다. 상대가 이 서비스의 내 기록을 볼 수 있습니다.':'공유를 껐습니다. 상대는 이제 이 서비스의 내 기록을 볼 수 없습니다.',true);load()}});
+  }
+  $s('sh-send').onclick=async function(){var v=($s('sh-t').value||'').trim();if(v.length<4){say('상대의 가입 이메일 또는 고유 ID를 입력해 주시길 바랍니다.',false);return}var b=this;b.disabled=true;var q=await sbx.rpc('ds_link_request',{p_target:v});b.disabled=false;if(q.error){say(err(q.error),false);return}if(q.data&&q.data.ok===false){say(q.data.error==='NOT_REGISTERED'?'가입된 계정이 아닙니다. 상대가 DATASMITH에 가입한 이메일(또는 고유 ID)이 맞는지 확인해 주시길 바랍니다.':q.data.error==='SELF'?'내 계정입니다. 상대의 이메일 또는 고유 ID를 입력해 주시길 바랍니다.':'요청을 보내지 못했습니다.',false);return}$s('sh-t').value='';if(q.data&&q.data.incoming){say('상대가 이미 나에게 요청을 보냈습니다. 위의 「받은 요청」에서 수락해 주시길 바랍니다.',true);load();return}say(q.data&&q.data.state==='accepted'?'이미 연결된 사용자입니다.':q.data&&q.data.state==='pending'?'요청을 보냈습니다. 상대가 알림에서 수락하면 연결됩니다. (이미 요청이 있었다면 그대로 유지됩니다.)':'요청을 처리했습니다. 상대가 가입된 계정이면 알림이 갑니다.',true);load()};
+  load().catch(function(){});
+  if(location.hash==='#share')setTimeout(function(){var e=$s('share');if(e)e.scrollIntoView({behavior:'smooth'})},600);
+})();
+</script>
+<script src="/kr/datasmith-saveguard.js?v=be048073e4"></script><script src="/kr/datasmith-theme.js?v=298b5276d7"></script><script>window.addEventListener("load",function(){setTimeout(function(){try{var b=document.getElementById("svc-tours");if(!b||!window.DS_SVCTOUR)return;b.innerHTML=DS_SVCTOUR.list().map(function(x){return '<button type="button" class="secondary" data-k="'+x.key+'">'+x.name.replace("DATASMITH ","")+"</button>"}).join("");b.onclick=function(e){var t=e.target.closest("button[data-k]");if(t)DS_SVCTOUR.start(t.getAttribute("data-k"))}}catch(e){}},700)})</script>
+<script src="/datasmith-envbanner.js"></script></body>
+</html>

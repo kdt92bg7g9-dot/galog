@@ -1,0 +1,14 @@
+/**/
+.fm-p{padding:16px;border-radius:18px;background:var(--surf);border:1px solid var(--hair);margin-top:10px}
+.fm-p h2{margin:0;font-size:16px}
+.fm-p h3{margin:12px 0 6px;font-size:12.5px;font-weight:600;color:var(--mid)}
+.fm-chips{display:flex;flex-wrap:wrap;gap:6px}
+.fm-chips a,.fm-chips span{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--hair2);color:var(--ink);text-decoration:none;font-size:13px}
+.fm-chips span{color:var(--mid);border-style:dashed}
+.fm-chips i{width:9px;height:9px;border-radius:50%}
+.fm-ev{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.fm-ev li{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--hair);font-size:14px}
+.fm-ev li b{min-width:78px;font-size:12.5px;color:var(--mid);font-weight:600}
+.fm-ev li span{flex:1}
+.fm-ev li small{color:var(--mid);font-size:12px}
+.fm-go{display:inline-flex;align-items:center;min-height:46px;margin-top:14px;padding:0 18px;border-radius:12px;background:var(--gold);color:var(--goldink);font-weight:800;text-decoration:none}

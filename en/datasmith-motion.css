@@ -1,0 +1,36 @@
+/**/
+:root{--ds-ease:cubic-bezier(.22,.8,.24,1);--ds-dur:.4s}
+@keyframes ds-rise{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
+@keyframes ds-fade{from{opacity:0}to{opacity:1}}
+@keyframes ds-sheet{from{opacity:0;translate:0 26px;scale:.985}to{opacity:1;translate:0 0;scale:1}}
+@keyframes ds-pop{from{opacity:0;scale:.9}to{opacity:1;scale:1}}
+@keyframes ds-grow{from{scale:1 0}to{scale:1 1}}
+
+/**/
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.22s;animation-timing-function:var(--ds-ease)}
+
+/**/
+html.ds-m-enter :is(.card,.sec-head,.sf-tile,.mi-bowl,.stat-card,.kpi,.tile){animation:ds-rise var(--ds-dur) var(--ds-ease) backwards;animation-delay:calc(var(--i,0) * 48ms)}
+html.ds-m-enter[data-ds-brand="asset"] main>*{animation:ds-rise var(--ds-dur) var(--ds-ease) backwards;animation-delay:calc(var(--i,0) * 48ms)}
+html.ds-m-enter .mi-bars .mb i{transform-origin:bottom;animation:ds-grow .65s var(--ds-ease) backwards}
+/**/
+.ds-m-in{animation:ds-rise .34s var(--ds-ease) backwards;animation-delay:calc(var(--i,0) * 36ms)}
+
+/**/
+.ov{animation:ds-fade .2s ease backwards}
+.ov>.sheet,.sheet,[role=dialog]:not(.overlay){animation:ds-sheet .32s var(--ds-ease) backwards}
+.overlay.on :is(.modal,.sheet){animation:ds-sheet .3s var(--ds-ease) backwards}
+.toast.on{animation:ds-pop .24s var(--ds-ease) backwards}
+
+/**/
+:is(button,.btn,[role=button],[role=tab],a.card,.card[data-act],.sf-tile,.chip,.pill[data-act]){transition:scale .14s var(--ds-ease),translate .18s var(--ds-ease),transform .14s var(--ds-ease),background-color .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease,opacity .18s ease}
+:is(button,.btn,[role=button],[role=tab],a.card,.card[data-act],.sf-tile,.chip,.pill[data-act]):active:not(:disabled){scale:.97}
+@media (hover:hover){.card[data-act]:hover,a.card:hover,.sf-tile:hover{translate:0 -2px}}
+:is(input,select,textarea){transition:border-color .16s ease,box-shadow .16s ease,background-color .16s ease}
+
+/**/
+@media (prefers-reduced-motion:reduce){
+  *,::before,::after{animation-duration:.001ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+}

@@ -1,0 +1,739 @@
+/**/
+(function () {
+  'use strict';
+  if (window.__DS_CAL__) return; window.__DS_CAL__ = true;
+
+  var ORDER = ['asset', 'pet', 'cv', 'workout', 'envelope', 'business', 'mine', 'shared'];
+  var SVC = {
+    asset: { l: 'A', n: 'Asset', k: 'Budget', d: '#8FBFE3', c: '#2E6E99' },
+    pet: { l: 'P', n: 'Pet', k: 'Pets', d: '#7FD1B9', c: '#0F4A3F' },
+    cv: { l: 'C', n: 'CV', k: 'Résumé', d: '#C0CE7A', c: '#5F6E1E' },
+    workout: { l: 'W', n: 'Workout', k: 'Workouts', d: '#F0A58F', c: '#9A3D2B' },
+    envelope: { l: 'E', n: 'Envelope', k: 'Life events', d: '#D79AAE', c: '#94506A' },
+    business: { l: 'B', n: 'Business', k: 'Sales & P&L', d: '#E8B04B', c: '#8A5F10' },
+    mine: { l: '', n: '내 일정', d: '#C3B4F2', c: '#6E58B8' },
+    shared: { l: '', n: '공유받은 일정', d: '#9AD0E0', c: '#2C6C80' }   /**/
+  };
+  var WD = ['일', '월', '화', '수', '목', '금', '토'];
+  var DAYS = 14;
+  var H = null, root = null;
+  var hidden = {}, prefsTable = true, mineTable = true, sharedFn = true, sharedSeen = false, mentionNames = [];   /**/
+  var start = null, sel = null, mode = 'event', busy = false;
+  /**/
+  var view = 'week'; try { if (localStorage.getItem('ds.cal.view') === 'month') view = 'month'; } catch (e) {}
+  function monthGrid(d) { var f = new Date(d.getFullYear(), d.getMonth(), 1), l = new Date(d.getFullYear(), d.getMonth() + 1, 0), a = monday(f), b = addD(monday(l), 6); return { first: f, from: a, to: b }; }
+  var base = [];                 
+  var ranged = {};               
+  var mine = {};                 
+  var loadedWin = {};
+  var rem = { on: true, rh: 20, dh: 8 }, remCols = true;   
+
+  /**/
+  function z(n) { return (n < 10 ? '0' : '') + n; }
+  function ymd(d) { return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); }
+  function parse(s) { var a = String(s || '').slice(0, 10).split('-'); if (a.length < 3) return null; var d = new Date(+a[0], +a[1] - 1, +a[2]); return isNaN(d.getTime()) ? null : d; }
+  function addD(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+  function today() { var t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate()); }
+  function monday(d) { var w = (d.getDay() + 6) % 7; return addD(d, -w); }
+  function diff(a, b) { return Math.round((a - b) / 864e5); }
+  function dLabel(d) { return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + WD[d.getDay()] + ')'; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function lastDay(y, m) { return new Date(y, m + 1, 0).getDate(); }
+  function onDay(y, m, day) { return new Date(y, m, Math.min(day, lastDay(y, m))); }
+
+  /**/
+  function ok(k) { return H.access[k] === true; }
+  function push(arr, svc, date, title, meta, href) { if (date) arr.push({ svc: svc, day: ymd(date), title: title, meta: meta || '', href: href || appUrl(svc) }); }
+  function appUrl(k) { return (H.urls && H.urls[k]) || '/'; }
+  function safe(p, tag) { return Promise.resolve(p).catch(function (e) { try { console.warn('[cal:' + tag + ']', e && e.message || e); } catch (x) {} }); }
+
+  function loadBase() {
+    var out = [], jobs = [];
+    if (ok('asset')) jobs.push(safe(H.sb.schema('datasmith_asset').from('account_sync_state').select('entries').eq('user_id', H.uid).maybeSingle().then(function (r) {
+      if (r.error) throw r.error;
+      var en = (r.data && r.data.entries) || {}, gone = { sold: 1, gifted: 1, traded_in: 1, returned: 1, donated: 1, disposed: 1, closed: 1, used_up: 1 };
+      Object.keys(en).forEach(function (k) {
+        if (k.indexOf('assets/') !== 0) return;
+        var e = en[k]; if (!e || e.deleted) return;
+        var a = e.value; if (!a || gone[a.status]) return;
+        if (a.billingDay) out.push({ svc: 'asset', rule: 'bill', a: a });
+        if (a.warrantyEndDate) push(out, 'asset', parse(a.warrantyEndDate), (a.name || '물품') + ' 보증 만료', '보증');
+        if (a.contractMonths && a.useStartDate) { var s = parse(a.useStartDate); if (s) push(out, 'asset', new Date(s.getFullYear(), s.getMonth() + (+a.contractMonths), s.getDate()), (a.name || '고정비') + ' 약정 끝', '약정'); }
+      });
+    }), 'asset'));
+    if (ok('pet')) jobs.push(safe(H.sb.schema('datasmith_pet').from('user_state').select('payload').eq('user_id', H.uid).maybeSingle().then(function (r) {
+      if (r.error) throw r.error;
+      var pl = r.data && r.data.payload; if (!pl) return;
+      var pets = Array.isArray(pl.pets) ? pl.pets : [], st = pl.store || {}, tomb = pl.tomb || {};
+      pets.forEach(function (p) {
+        if (!p || !p.id || tomb['pets:' + p.id]) return;
+        var b = st[p.id] || (p.id === pl.activePetId ? pl : null) || {}, nm = p.name || 'Pets';
+        (Array.isArray(b.vax) ? b.vax : []).forEach(function (v) {
+          if (!v || !v.date) return;
+          var nx = v.nextDue ? parse(v.nextDue) : null;
+          if (!nx && v.months) { var d0 = parse(v.date); if (d0) nx = new Date(d0.getFullYear(), d0.getMonth() + (+v.months), d0.getDate()); }
+          push(out, 'pet', nx, nm + ' ' + (v.name || '예방접종'), '접종 예정');
+        });
+        (Array.isArray(b.visits) ? b.visits : []).forEach(function (v) { if (v && v.date) push(out, 'pet', parse(v.date), nm + ' 병원' + (v.reason ? ' · ' + v.reason : ''), v.hospital || '병원'); });
+        /**/
+        (Array.isArray(b.grooms) ? b.grooms : []).forEach(function (g) {
+          if (!g || !g.ts) return; var gd = new Date(g.ts); if (isNaN(+gd) || (Date.now() - gd) > 400 * 864e5) return;
+          push(out, 'pet', gd, nm + (g.kind === 'bath' ? ' 목욕' : ' 양치'), g.kind === 'bath' ? (g.how || '목욕') : (g.tartar ? '치석 ' + g.tartar : '양치'));
+        });
+      });
+    }), 'pet'));
+    if (ok('cv')) jobs.push(safe(H.sb.schema('datasmith_cv').from('access_codes').select('label,expires_at,revoked').eq('owner_id', H.uid).eq('revoked', false).limit(200).then(function (r) {
+      if (r.error) throw r.error;
+      (r.data || []).forEach(function (c) { if (c.expires_at) push(out, 'cv', new Date(c.expires_at), '보기 코드 만료' + (c.label ? ' · ' + c.label : ''), '공유'); });
+    }), 'cv'));
+    if (ok('workout')) jobs.push(safe(H.sb.from('wk_plans').select('split').maybeSingle().then(function (r) {
+      if (r.error) throw r.error;
+      ((r.data && r.data.split) || []).forEach(function (x) { if (x && x.day && x.parts && x.parts.length) out.push({ svc: 'workout', rule: 'plan', wd: ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].indexOf(x.day), parts: x.parts }); });
+    }), 'workout'));
+    if (ok('business')) jobs.push(safe(H.sb.from('biz_fixed_costs').select('name,day_of_month,start_date,end_date,active').eq('active', true).limit(300).then(function (r) {
+      if (r.error) throw r.error;
+      (r.data || []).forEach(function (f) { if (f.day_of_month) out.push({ svc: 'business', rule: 'fixed', f: f }); });
+    }), 'business'));
+    return Promise.all(jobs).then(function () { base = out; });
+  }
+
+  function loadRange(from, to) {
+    var key = ymd(from) + '_' + ymd(to); if (loadedWin[key]) return Promise.resolve();
+    loadedWin[key] = 1;
+    var out = [], jobs = [], a = ymd(from), b = ymd(to);
+    if (ok('envelope')) jobs.push(safe(H.sb.from('envelope_entries').select('person,kind,kind_label,event_date,direction').gte('event_date', a).lte('event_date', b).limit(300).then(function (r) {
+      if (r.error) throw r.error;
+      var K = { wedding: '결혼', funeral: '장례', baby: '돌잔치·출산', birthday: '생신·환갑', housewarm: '집들이·개업', etc: '기타' };
+      (r.data || []).forEach(function (e) { push(out, 'envelope', parse(e.event_date), String(e.person || '') + ' ' + (e.kind === 'etc' && e.kind_label ? e.kind_label : (K[e.kind] || 'Life events')), e.direction === 'out' ? '보낼 경조사' : 'Life events'); });
+    }), 'envelope'));
+    if (ok('business')) jobs.push(safe(H.sb.from('biz_bills').select('direction,title,amount,paid_amount,due_date').gte('due_date', a).lte('due_date', b).limit(300).then(function (r) {
+      if (r.error) throw r.error;
+      (r.data || []).forEach(function (x) { var rest = (+x.amount || 0) - (+x.paid_amount || 0); if (rest > 0) push(out, 'business', parse(x.due_date), (x.direction === 'receivable' ? '받을 돈' : '줄 돈') + (x.title ? ' · ' + x.title : ''), Math.round(rest).toLocaleString('ko-KR') + '원'); });
+    }), 'business'));
+    if (ok('workout')) jobs.push(safe(H.sb.from('wk_sessions').select('title,sport,parts,started_at,duration_sec').gte('started_at', from.toISOString()).lt('started_at', addD(to, 1).toISOString()).limit(300).then(function (r) {
+      if (r.error) throw r.error;
+      (r.data || []).forEach(function (s) { push(out, 'workout', new Date(s.started_at), s.title || (s.parts && s.parts.length ? s.parts.join('·') + ' 운동' : 'Workouts'), s.duration_sec ? Math.round(s.duration_sec / 60) + '분 기록' : '기록'); });
+    }), 'workout'));
+    if (mineTable) jobs.push(H.sb.from('ds_calendar_items').select(SEL()).gte('day', a).lte('day', b).order('day').limit(1000).then(function (r) {
+      if (r.error && shareCol && shareMissing(r.error)) { shareCol = false; return H.sb.from('ds_calendar_items').select(SEL()).gte('day', a).lte('day', b).order('day').limit(1000).then(function (r2) { if (!r2.error) (r2.data || []).forEach(function (x) { mine[x.id] = x; }); }); }
+      if (r.error && extCols && extMissing(r.error)) { extCols = false; return H.sb.from('ds_calendar_items').select(SEL()).gte('day', a).lte('day', b).order('day').limit(1000).then(function (r2) { if (!r2.error) (r2.data || []).forEach(function (x) { mine[x.id] = x; }); }); }
+      if (r.error) { if (/ds_calendar_items|schema cache|PGRST20[25]|does not exist/i.test(r.error.message + ' ' + r.error.code)) { mineTable = false; return; } throw r.error; }
+      (r.data || []).forEach(function (x) { mine[x.id] = x; });
+    }).catch(function () {}));
+    /**/
+    if (sharedFn) jobs.push(H.sb.rpc('ds_calendar_shared', { p_from: a, p_to: b }).then(function (r) {
+      if (r.error) { if (/ds_calendar_shared|schema cache|PGRST20[25]|does not exist/i.test(r.error.message + ' ' + r.error.code)) sharedFn = false; return; }
+      (Array.isArray(r.data) ? r.data : []).forEach(function (x) { if (!x || !x.day || !parse(x.day)) return; sharedSeen = true; out.push({ svc: 'shared', day: ymd(parse(x.day)), title: x.title || 'Schedule', owner: x.owner || '연결된 계정', sh: !!x.shared, meta: (x.at_time ? String(x.at_time).slice(0, 5) : '하루 종일') + (x.place ? ' · ' + x.place : ''), href: '/account.html#share' }); });
+    }).catch(function () {}));
+    return Promise.all(jobs).then(function () { ranged[key] = out; });
+  }
+
+  /**/
+  function itemsFor(dayStr) {
+    var d = parse(dayStr), y = d.getFullYear(), m = d.getMonth(), list = [];
+    base.forEach(function (x) {
+      if (x.rule === 'bill') {
+        var a = x.a, cyc = a.billingCycle || 'monthly', bd = +a.billingDay;
+        if (cyc === 'weekly' || !bd) return;
+        if (onDay(y, m, bd).getDate() !== d.getDate()) return;
+        if (cyc !== 'monthly') {
+          var an = parse(a.useStartDate || a.purchaseDate); if (!an) return;
+          var mm = (y - an.getFullYear()) * 12 + (m - an.getMonth()); if (mm < 0) return;
+          if (cyc === 'yearly' && mm % 12) return; if (cyc === 'quarterly' && mm % 3) return;
+        }
+        list.push({ svc: 'asset', title: (a.name || '고정비') + ' 결제일', meta: cyc === 'yearly' ? '매년' : cyc === 'quarterly' ? '3개월마다' : '매달', href: appUrl('asset') });
+      } else if (x.rule === 'plan') {
+        if (x.wd === d.getDay() && d >= today()) list.push({ svc: 'workout', title: x.parts.join('·') + ' 운동', meta: '운동 계획', href: appUrl('workout') });
+      } else if (x.rule === 'fixed') {
+        var f = x.f, s = parse(f.start_date), e = parse(f.end_date);
+        if ((s && d < s) || (e && d > e)) return;
+        if (onDay(y, m, +f.day_of_month).getDate() === d.getDate()) list.push({ svc: 'business', title: (f.name || '고정비') + ' 결제일', meta: '고정비', href: appUrl('business') });
+      } else if (x.day === dayStr) list.push(x);
+    });
+    Object.keys(ranged).forEach(function (k) { ranged[k].forEach(function (x) { if (x.day === dayStr) list.push(x); }); });
+    var seen = {};
+    list = list.filter(function (x) { var k = x.svc + '|' + x.title + '|' + x.meta; if (seen[k]) return false; seen[k] = 1; return true; });
+    Object.keys(mine).forEach(function (id) { var r = mine[id]; if (r && r.day === dayStr) list.push({ svc: 'mine', mine: r, title: r.kind === 'memo' ? r.body : r.title, meta: r.kind === 'memo' ? '메모' : ((r.at_time ? r.at_time + (r.end_time ? '–' + r.end_time : '') : '하루 종일') + (r.place ? ' · ' + r.place : '')) }); });
+    return list.filter(function (x) { return !hidden[x.svc]; }).sort(function (a, b) { return ORDER.indexOf(a.svc) - ORDER.indexOf(b.svc) || String(a.meta).localeCompare(String(b.meta)); });
+  }
+
+  /**/
+  var ICON = {
+    prev: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>',
+    next: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>',
+    filter: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>',
+    x: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+    check: '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+    people: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"/><path d="M16 5.5a3 3 0 0 1 0 5.5M18 14.5c1.8.7 3 2.300 3 4.500"/></svg>',
+    memo: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v11l-5 5H5z"/><path d="M14 20v-5h5"/></svg>'
+  };
+  function badge(k) {
+    if (k === 'mine') return '<span class="cb mine" aria-hidden="true">' + ICON.memo + '</span>';
+    if (k === 'shared') return '<span class="cb" style="color:var(--cal-shared)" aria-hidden="true">' + ICON.people + '</span>';
+    /**/
+    var lg = (window.DS_LOGO && window.DS_LOGO.bare) ? window.DS_LOGO.bare(k, 14) : '';
+    return '<span class="cb" style="--sc:var(--cal-' + k + ')" aria-hidden="true">' + (lg || (SVC[k].l + '<i>/</i>')) + '</span>';
+  }
+  function css() {
+    if (document.getElementById('ds-cal-css')) return;
+    var s = document.createElement('style'); s.id = 'ds-cal-css';
+    var vars = ORDER.map(function (k) { return '--cal-' + k + ':' + SVC[k].d; }).join(';'), lv = ORDER.map(function (k) { return '--cal-' + k + ':' + SVC[k].c; }).join(';');
+    s.textContent = [
+      '#ds-cal{' + vars + ';--cal-ac:#C3B4F2;--cal-ac-ink:#0A0A0B;margin-top:22px;background:var(--coal);border:1px solid var(--hair);border-radius:22px;padding:16px 16px 14px;box-sizing:border-box;min-width:0;color:var(--white)}',
+      'html[data-theme="light"] #ds-cal{' + lv + ';--cal-ac:#6E58B8;--cal-ac-ink:#fff}',
+      '#ds-cal .ch{display:flex;align-items:center;gap:8px;flex-wrap:wrap}',
+      '#ds-cal .ch b{font-size:14px;font-weight:600;letter-spacing:-.01em;margin-right:auto}',
+      '#ds-cal .ch b span{color:var(--mid);font-weight:500;margin-left:6px;font-size:12.5px}',
+      '#ds-cal .ib{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:36px;height:36px;padding:0 10px;border-radius:12px;border:1px solid var(--hair);background:none;color:var(--white);font:inherit;font-size:12px;cursor:pointer}',
+      '#ds-cal .ib:hover{border-color:var(--cal-ac)}',
+      '#ds-cal .ib[aria-pressed="true"]{border-color:var(--cal-ac);color:var(--cal-ac)}',
+      '#ds-cal .strip{display:grid;grid-template-columns:repeat(' + DAYS + ',minmax(42px,1fr));gap:4px;margin-top:12px;overflow-x:auto;scrollbar-width:none;padding:2px 1px 4px;scroll-snap-type:x mandatory}',
+      '#ds-cal .strip::-webkit-scrollbar{display:none}',
+      '#ds-cal .dc{scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 0 9px;border-radius:14px;border:1px solid transparent;background:none;color:var(--white);font:inherit;cursor:pointer;min-height:76px;position:relative}',
+      '#ds-cal .dc:hover{border-color:var(--hair)}',
+      '#ds-cal .dc .w{font-size:10.5px;color:var(--mid);letter-spacing:.04em}',
+      '#ds-cal .dc .n{font-size:15px;font-weight:600;line-height:1;width:28px;height:28px;display:grid;place-items:center;border-radius:50%}',
+      '#ds-cal .dc.sun .w,#ds-cal .dc.sun .n{color:#E58C8C}',
+      'html[data-theme="light"] #ds-cal .dc.sun .w,html[data-theme="light"] #ds-cal .dc.sun .n{color:#B23B3B}',
+      '#ds-cal .dc.past .n{opacity:.55}',
+      '#ds-cal .dc.today .n{box-shadow:inset 0 0 0 1.5px var(--cal-ac);color:var(--cal-ac)}',
+      '#ds-cal .dc.sel{background:color-mix(in srgb,var(--cal-ac) 14%,transparent);border-color:color-mix(in srgb,var(--cal-ac) 40%,transparent)}',
+      '#ds-cal .dc.sel .n{background:var(--cal-ac);color:var(--cal-ac-ink);box-shadow:none}',
+      '#ds-cal .dc.mon1::before{content:attr(data-m);position:absolute;top:-1px;left:4px;font-size:9.5px;color:var(--cal-ac);font-weight:600}',
+      '#ds-cal .dots{display:flex;gap:3px;height:6px;align-items:center}',
+      '#ds-cal .dots i{width:6px;height:6px;border-radius:50%;background:var(--sc)}',
+      '#ds-cal .dots em{font-style:normal;font-size:9px;color:var(--mid);line-height:6px}',
+      '#ds-cal .ag{margin-top:10px;border-top:1px solid var(--hair);padding-top:12px}',
+      '#ds-cal .ag h3{margin:0 0 8px;font-size:12.5px;font-weight:600;color:var(--mid);letter-spacing:.02em}',
+      '#ds-cal .it{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 4px;border-radius:12px;text-decoration:none;color:var(--white)}',
+      '#ds-cal a.it:hover{background:color-mix(in srgb,var(--white) 5%,transparent)}',
+      '#ds-cal .cb{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:34px;height:28px;border-radius:9px;border:1px solid var(--hair);font-size:12px;font-weight:700;letter-spacing:-.02em;color:var(--white)}',
+      '#ds-cal .cb i{font-style:normal;color:var(--sc);margin-left:1px}',
+      '#ds-cal .cb.mine{color:var(--cal-ac)}',
+      '#ds-cal .it .tx{flex:1;min-width:0;font-size:13px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}',
+      '#ds-cal .it .tx small{display:block;font-size:11px;color:var(--mid)}',
+      '#ds-cal .it.done .tx{opacity:.5;text-decoration:line-through}',
+      '#ds-cal .ck{flex:0 0 22px;align-self:center;width:22px;height:22px;min-height:0!important;min-width:0;box-sizing:border-box;margin:0 6px;border-radius:7px;border:1.5px solid var(--hair2,var(--mid));background:none;color:var(--cal-ac-ink);display:grid;place-items:center;cursor:pointer;padding:0}',
+      '#ds-cal .ck.on{background:var(--cal-ac);border-color:var(--cal-ac)}',
+      '#ds-cal .act{flex:0 0 auto;display:flex;gap:6px}',
+      '#ds-cal .act .ib{min-height:40px;padding:0 12px;font-size:13px}',
+      '#ds-cal .act .del{color:#E58C8C;border-color:color-mix(in srgb,#E58C8C 45%,transparent)}',
+      'html[data-theme="light"] #ds-cal .act .del{color:#B23B3B;border-color:color-mix(in srgb,#B23B3B 40%,transparent)}',
+      '#ds-cal .who{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:700;background:color-mix(in srgb,var(--cal-shared) 20%,transparent);color:var(--cal-shared)}',
+      '#ds-cal .who.me{background:color-mix(in srgb,var(--cal-ac) 20%,transparent);color:var(--cal-ac)}',
+      '#ds-cal .it.sh{border-left:3px solid var(--cal-shared);padding-left:8px}',
+      '#ds-cal .it small.ro{opacity:.75;margin-top:2px}',
+      '#ds-cal .vw{display:inline-flex;border:1px solid var(--hair);border-radius:12px;padding:3px;gap:2px}',
+      '#ds-cal .vw button{min-height:30px;padding:0 12px;border-radius:9px;border:0;background:none;color:var(--mid);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}',
+      '#ds-cal .vw button[aria-pressed="true"]{background:var(--cal-ac);color:var(--cal-ac-ink)}',
+      '#ds-cal .mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:12px}',
+      '#ds-cal .mg .mw{text-align:center;font-size:11px;color:var(--mid);padding:2px 0 4px}',
+      '#ds-cal .mg .mw.sun{color:#E58C8C}html[data-theme="light"] #ds-cal .mg .mw.sun{color:#B23B3B}',
+      '#ds-cal .md{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:54px;padding:6px 0 5px;border-radius:12px;border:1px solid transparent;background:none;color:var(--white);font:inherit;cursor:pointer}',
+      '#ds-cal .md .n{font-size:14px;font-weight:600;width:26px;height:26px;display:grid;place-items:center;border-radius:50%}',
+      '#ds-cal .md.out{opacity:.35}',
+      '#ds-cal .md.sun .n{color:#E58C8C}html[data-theme="light"] #ds-cal .md.sun .n{color:#B23B3B}',
+      '#ds-cal .md.today .n{box-shadow:inset 0 0 0 1.5px var(--cal-ac);color:var(--cal-ac)}',
+      '#ds-cal .md.sel{background:color-mix(in srgb,var(--cal-ac) 14%,transparent);border-color:color-mix(in srgb,var(--cal-ac) 40%,transparent)}',
+      '#ds-cal .md.sel .n{background:var(--cal-ac);color:var(--cal-ac-ink);box-shadow:none}',
+      '#ds-cal .empty{font-size:12.5px;color:var(--mid);padding:6px 4px 2px}',
+      '#ds-cal .qa{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}',
+      '#ds-cal .seg{display:inline-flex;border:1px solid var(--hair);border-radius:12px;padding:3px;gap:2px;flex:0 0 auto}',
+      '#ds-cal .seg button{min-height:36px;padding:0 12px;border-radius:9px;border:0;background:none;color:var(--mid);font:inherit;font-size:12px;cursor:pointer}',
+      '#ds-cal .seg button[aria-pressed="true"]{background:var(--cal-ac);color:var(--cal-ac-ink);font-weight:600}',
+      '#ds-cal .qa input{flex:1 1 160px;min-width:0;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--hair);background:var(--bg);color:var(--white);font:inherit;font-size:13px;box-sizing:border-box}',
+      '#ds-cal .qa input[type=time]{flex:0 0 112px}',
+      '#ds-cal .qa input:focus{outline:none;border-color:var(--cal-ac)}',
+      '#ds-cal .qa input::placeholder{color:var(--mid);opacity:1}',
+      '#ds-cal{color-scheme:dark}html[data-theme="light"] #ds-cal{color-scheme:light}',
+      '#ds-cal .qa .go{flex:0 0 auto;min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--cal-ac);color:var(--cal-ac-ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}',
+      '#ds-cal .qa .go:disabled{opacity:.5;cursor:default}',
+      '#ds-cal .flt{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding:10px;border:1px dashed var(--hair);border-radius:14px}',
+      '#ds-cal .flt p{width:100%;margin:0 0 2px;font-size:11.5px;color:var(--mid)}',
+      '#ds-cal .fc{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--hair);background:none;color:var(--white);font:inherit;font-size:12px;cursor:pointer}',
+      '#ds-cal .fc i{width:8px;height:8px;border-radius:50%;background:var(--sc)}','#ds-cal .fc .fl{display:inline-flex;align-items:center}','#ds-cal .rmg{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mid);margin-left:6px}','#ds-cal .fc[data-rmh][aria-pressed="true"],#ds-cal .fc[data-rmd][aria-pressed="true"],#ds-cal .fc[data-rm][aria-pressed="true"]{background:var(--cal-ac);border-color:var(--cal-ac);color:var(--cal-ac-ink);font-weight:600}','#ds-cal .fc[data-rmh][aria-pressed="false"],#ds-cal .fc[data-rmd][aria-pressed="false"],#ds-cal .fc[data-rm][aria-pressed="false"]{opacity:1;text-decoration:none}','#ds-cal .flt+.flt{margin-top:8px}','#ds-cal .cb svg{display:block}',
+      '#ds-cal .fc[aria-pressed="false"]{opacity:.45;text-decoration:line-through}',
+      '#ds-cal .note{font-size:11px;color:var(--mid);margin-top:8px}',
+      '.os-hero{display:block}',
+      '@media (min-width:960px){.os-hero{display:grid;grid-template-columns:minmax(240px,300px) minmax(0,1fr);gap:28px;align-items:start}.os-hero #ds-cal{margin-top:6px}}',
+      '@media (max-width:560px){#ds-cal .ch b{flex:1 1 100%;margin-bottom:2px}#ds-cal .ch .vw{margin-right:auto}}',
+      /**/
+      '#ds-cal .qa input[type=time]{min-width:0;-webkit-appearance:none;appearance:none}',
+      '@media (max-width:560px){#ds-cal .qa [data-more]{flex:1 1 100%;min-height:44px}}',
+      '@media (max-width:560px){#ds-cal{padding:14px 12px 12px;border-radius:18px}#ds-cal .strip{grid-template-columns:repeat(' + DAYS + ',46px)}#ds-cal .qa input[type=time]{flex:1 1 100px}#ds-cal .qa .go{flex:0 0 auto}}'
+    ].join('\n');
+    document.head.appendChild(s);
+  }
+
+  function visibleSvcs() { return ORDER.filter(function (k) { return k === 'mine' ? mineTable : k === 'shared' ? (sharedFn && sharedSeen) : ok(k); }); }
+
+  function render() {
+    if (!root) return;
+    var t = today(), days = [], i;
+    for (i = 0; i < DAYS; i++) days.push(addD(start, i));
+    var first = days[0], last = days[DAYS - 1];
+    var mLab = first.getMonth() === last.getMonth() ? first.getFullYear() + '년 ' + (first.getMonth() + 1) + '월' : (first.getMonth() + 1) + '월 – ' + (last.getMonth() + 1) + '월';
+    var sd0 = parse(sel), mg = monthGrid(sd0);
+    if (view === 'month') mLab = sd0.getFullYear() + '년 ' + (sd0.getMonth() + 1) + '월';
+    /**/
+    var monthH = '';
+    if (view === 'month') {
+      var cells = ['월', '화', '수', '목', '금', '토', '일'].map(function (w) { return '<span class="mw' + (w === '일' ? ' sun' : '') + '" aria-hidden="true">' + w + '</span>'; }).join('');
+      for (var md = mg.from; md <= mg.to; md = addD(md, 1)) {
+        var mk = ymd(md), mit = itemsFor(mk), msv = [];
+        mit.forEach(function (x) { if (msv.indexOf(x.svc) < 0) msv.push(x.svc); });
+        var mcls = 'md' + (md.getMonth() !== mg.first.getMonth() ? ' out' : '') + (md.getDay() === 0 ? ' sun' : '') + (+md === +t ? ' today' : '') + (mk === sel ? ' sel' : '');
+        var mdots = msv.slice(0, 3).map(function (sv) { return '<i style="--sc:var(--cal-' + sv + ')"></i>'; }).join('') + (msv.length > 3 ? '<em>+</em>' : '');
+        cells += '<button type="button" class="' + mcls + '" data-day="' + mk + '" aria-label="' + esc(dLabel(md) + (mit.length ? ' · 일정 ' + mit.length + '개' : ' · 일정 없음')) + '" aria-pressed="' + (mk === sel) + '"><span class="n">' + md.getDate() + '</span><span class="dots">' + mdots + '</span></button>';
+      }
+      monthH = '<div class="mg" role="group" aria-label="날짜 선택">' + cells + '</div>';
+    }
+    var strip = days.map(function (d) {
+      var k = ymd(d), it = itemsFor(k), svcs = [];
+      it.forEach(function (x) { if (svcs.indexOf(x.svc) < 0) svcs.push(x.svc); });
+      var cls = 'dc' + (d.getDay() === 0 ? ' sun' : '') + (d < t ? ' past' : '') + (+d === +t ? ' today' : '') + (k === sel ? ' sel' : '') + (d.getDate() === 1 ? ' mon1' : '');
+      var dots = svcs.slice(0, 4).map(function (s) { return '<i style="--sc:var(--cal-' + s + ')"></i>'; }).join('') + (svcs.length > 4 ? '<em>+</em>' : '');
+      var aria = dLabel(d) + (it.length ? ' · 일정 ' + it.length + '개' : ' · 일정 없음');
+      return '<button type="button" class="' + cls + '" data-day="' + k + '" data-m="' + (d.getMonth() + 1) + '월" aria-label="' + esc(aria) + '" aria-pressed="' + (k === sel) + '"><span class="w">' + WD[d.getDay()] + '</span><span class="n">' + d.getDate() + '</span><span class="dots">' + dots + '</span></button>';
+    }).join('');
+    var sd = parse(sel), items = itemsFor(sel);
+    var rows = items.map(function (x) {
+      if (x.svc === 'mine') {
+        var r = x.mine, done = !!r.done;
+        return '<div class="it' + (done ? ' done' : '') + '">' + (r.kind === 'event' ? '<button type="button" class="ck' + (done ? ' on' : '') + '" data-done="' + r.id + '" aria-pressed="' + done + '" aria-label="' + (done ? '완료 취소' : '완료로 표시') + '">' + (done ? ICON.check : '') + '</button>' : badge('mine'))
+          + '<span class="tx">' + esc(x.title) + '<small><span class="who me">' + (r.kind === 'memo' ? '내 메모' : r.share === 'shared' ? '공동 일정' : '내 일정') + '</span>' + esc(r.kind === 'memo' ? '' : x.meta) + '</small>'
+          + (x.mine && x.mine.kind !== 'memo' && (x.mine.body || x.mine.url) ? '<small style="display:block;margin-top:3px;white-space:pre-wrap;opacity:.85">' + (x.mine.body ? esc(String(x.mine.body).slice(0, 200)) : '') + (x.mine.url && /^https?:\/\//i.test(x.mine.url) ? (x.mine.body ? '<br>' : '') + '<a href="' + esc(x.mine.url) + '" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:3px">링크 열기</a>' : '') + '</small>' : '') + '</span>'
+          + '<span class="act"><button type="button" class="ib" data-edit="' + r.id + '">수정</button>'
+          + '<button type="button" class="ib del" data-del="' + r.id + '">삭제</button></span></div>';
+      }
+      if (x.svc === 'shared') return '<div class="it sh">' + badge('shared') + '<span class="tx">' + esc(x.title) + '<small><span class="who">' + esc(x.owner) + (x.sh ? '님의 공동 일정' : '님의 일정') + '</span>' + esc(x.meta) + '</small><small class="ro">' + esc(x.owner) + '님이 넣은 일정이라 여기서는 보기만 할 수 있습니다.</small></span></div>';
+      return '<a class="it" href="' + esc(x.href) + '">' + badge(x.svc) + '<span class="tx">' + esc(x.title) + '<small>' + esc((SVC[x.svc].k || SVC[x.svc].n) + ' · ' + x.meta) + '</small></span></a>';
+    }).join('');
+    var flt = '';
+    if (root.dataset.flt === '1') {
+      flt = '<div class="flt" role="group" aria-label="캘린더에 보일 서비스"><p>누르면 캘린더에서 숨기거나 다시 보입니다. 기록은 그대로입니다.</p>' + visibleSvcs().map(function (k) {
+        return '<button type="button" class="fc" data-tog="' + k + '" aria-pressed="' + !hidden[k] + '" style="--sc:var(--cal-' + k + ')">' + ((k !== 'mine' && k !== 'shared' && window.DS_LOGO && window.DS_LOGO.bare) ? '<span class="fl">' + window.DS_LOGO.bare(k, 13) + '</span>' : '<i></i>') + esc(SVC[k].k || SVC[k].n) + '</button>';
+      }).join('') + '</div>'
+        + (mineTable ? '<div class="flt" role="group" aria-label="내 일정 알림"><p>내 일정을 전날 한 번, 당일 한 번 알려 드립니다. 브라우저 알림이 켜져 있어야 받을 수 있고, 조금 늦게 올 수 있습니다.</p>'
+          + '<button type="button" class="fc" data-rm="on" aria-pressed="' + rem.on + '">' + (rem.on ? '알림 켬' : '알림 끔') + '</button>'
+          + (rem.on && remCols ? '<span class="rmg">전날 ' + [18, 20, 22].map(function (h) { return '<button type="button" class="fc" data-rmh="' + h + '" aria-pressed="' + (rem.rh === h) + '">' + (h - 12) + '시</button>'; }).join('') + '</span>'
+            + '<span class="rmg">당일 ' + [7, 8, 9].map(function (h) { return '<button type="button" class="fc" data-rmd="' + h + '" aria-pressed="' + (rem.dh === h) + '">' + h + '시</button>'; }).join('') + '</span>' : '')
+          + '</div>'
+          + '<div class="flt" role="group" aria-label="캘린더 파일"><p>다른 캘린더(구글·애플·네이버 등)에서 내보낸 .ics 파일을 불러오거나, 내 일정을 .ics 파일로 내보냅니다. 반복 일정은 첫 번째 날만 들어옵니다.</p>'
+          + '<button type="button" class="fc" data-ics="in">캘린더 파일 불러오기</button><button type="button" class="fc" data-ics="out">캘린더 내보내기</button></div>' : '');
+    }
+    /**/
+    var nowHM = function () { var n = new Date(); return ('0' + n.getHours()).slice(-2) + ':' + ('0' + n.getMinutes()).slice(-2); };
+    /**/
+    var jmpH = '';
+    if (root.dataset.jmp === '1') {
+      var jy = sd.getFullYear(), jm = sd.getMonth() + 1, yo = '', mo = '', ty = today().getFullYear();
+      for (var yy = Math.max(2000, Math.min(jy, ty) - 10); yy <= Math.min(2100, Math.max(jy, ty) + 10); yy++) yo += '<option value="' + yy + '"' + (yy === jy ? ' selected' : '') + '>' + yy + '년</option>';
+      for (var m2 = 1; m2 <= 12; m2++) mo += '<option value="' + m2 + '"' + (m2 === jm ? ' selected' : '') + '>' + m2 + '월</option>';
+      var ss = 'height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--hair);background:var(--ink,#0A0A0B);color:inherit;font:inherit;font-size:16px';
+      jmpH = '<div class="flt" role="group" aria-label="연도와 월 고르기" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><select id="ds-cal-jy" aria-label="연도" style="' + ss + '">' + yo + '</select><select id="ds-cal-jm" aria-label="월" style="' + ss + '">' + mo + '</select>'
+        + '<input id="ds-cal-jd" type="number" inputmode="numeric" min="1" max="31" value="' + sd.getDate() + '" aria-label="일" style="' + ss + ';width:72px"><span style="font-size:13px;opacity:.8">일</span>'
+        + '<button type="button" class="go" data-jgo="1" style="height:40px">이동</button><button type="button" class="ib" data-jmp="1">닫기</button></div>';
+    }
+    var qa = mineTable ? '<form class="qa" autocomplete="off"><span class="seg" role="group" aria-label="입력 종류"><button type="button" data-mode="event" aria-pressed="' + (mode === 'event') + '">일정</button><button type="button" data-mode="memo" aria-pressed="' + (mode === 'memo') + '">메모</button></span>'
+      + ((mode === 'event' && shareCol) ? '<span class="seg" role="group" aria-label="누구의 일정"><button type="button" data-scope="mine" aria-pressed="' + (scope === 'mine') + '">내 일정</button><button type="button" data-scope="shared" aria-pressed="' + (scope === 'shared') + '">공동 일정</button></span>' : '')
+      + '<input id="ds-cal-in" maxlength="' + (mode === 'memo' ? 1000 : 80) + '" placeholder="' + esc((sd.getMonth() + 1) + '월 ' + sd.getDate() + '일 ' + (mode === 'memo' ? '메모를 적어 주시길 바랍니다' : '일정을 적어 주시길 바랍니다')) + '" aria-label="' + (mode === 'memo' ? '빠른 메모' : '빠른 일정 입력') + '">'
+      + (mode === 'event' ? '<input id="ds-cal-tm" type="time" aria-label="시간 (선택)" value="' + nowHM() + '">' : '')
+      + '<button type="submit" class="go"' + (busy ? ' disabled' : '') + '>' + (busy ? '저장 중입니다' : editId ? '고친 내용 저장' : '저장') + '</button>'
+      + (editId ? '<button type="button" class="ib" data-editx="1" style="flex:0 0 auto">수정 취소</button>' : '')
+      + ((mode === 'event' && extCols) ? '<button type="button" class="ib" data-more="1" aria-expanded="' + (root.dataset.more === '1') + '" data-ds-new="2026-11-13" style="flex:0 0 auto">' + (root.dataset.more === '1' ? '접기 ▴' : '펼치기 ▾') + '</button>'
+        + (root.dataset.more === '1' ? '<div class="qx" style="flex:1 1 100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px;margin-top:4px">'
+          + '<label style="display:grid;gap:4px;font-size:12px;opacity:.9">끝나는 시각 (선택)<input id="ds-cal-et" type="time" aria-label="끝나는 시각"></label>'
+          + '<label style="display:grid;gap:4px;font-size:12px;opacity:.9">장소 (선택)<input id="ds-cal-pl" maxlength="120" placeholder="예: 동네 동물병원" aria-label="장소"></label>'
+          + '<label style="display:grid;gap:4px;font-size:12px;opacity:.9">링크 (선택)<input id="ds-cal-ur" type="url" inputmode="url" maxlength="500" placeholder="https://" aria-label="링크"></label>'
+          + (editId ? '' : '<label style="display:grid;gap:4px;font-size:12px;opacity:.9">반복 (선택)<span style="display:flex;gap:6px"><select id="ds-cal-rp" aria-label="반복" style="flex:1;min-height:44px;padding:0 10px;border-radius:12px;border:1px solid var(--hair);background:var(--bg);color:var(--white);font:inherit;font-size:13px"><option value="">반복 안 함</option><option value="d">매일</option><option value="w">매주</option><option value="m">매달</option><option value="y">매년</option></select><input id="ds-cal-rn" type="number" inputmode="numeric" min="2" max="24" value="4" aria-label="반복 횟수" style="flex:0 0 72px"><span style="align-self:center;font-size:12px">번</span></span></label>')
+          + '<label style="display:grid;gap:4px;font-size:12px;opacity:.9;grid-column:1/-1">설명 (선택)<textarea id="ds-cal-nt" maxlength="500" rows="2" placeholder="준비물, 참석자, 메모" aria-label="설명" style="min-height:64px;padding:10px 12px;border-radius:12px;border:1px solid var(--hair);background:var(--bg);color:var(--white);font:inherit;font-size:13px;resize:vertical;box-sizing:border-box;width:100%"></textarea></label></div>' : '') : '')
+      + '</form>'
+      + ((mode === 'event' && shareCol && scope === 'shared') ? '<p style="margin:8px 2px 0;font-size:12px;line-height:1.7;opacity:.85">' + (mentionNames.length ? '공동 일정은 ' + mentionNames.map(esc).join(', ') + '님께도 보이고, 저장하면 알림이 갑니다.' : '공동 일정은 「내 계정 → 함께 쓰기」에서 캘린더를 켠 분께 보이고 알림이 갑니다. 아직 켠 분이 없습니다. <a href="/account.html" style="color:inherit;text-decoration:underline">함께 쓰기 열기</a>') + '</p>' : '')
+      + ((mode === 'event' && mentionNames.length) ? '<p style="margin:8px 2px 0;font-size:12px;line-height:1.7;opacity:.8">「@이름」을 적으면 그분께 알림이 갑니다 ' + mentionNames.map(function (n) { return '<button type="button" data-men="' + esc(n) + '" style="margin:2px 4px 0 0;padding:3px 9px;border-radius:999px;border:1px solid var(--hair);background:none;color:inherit;font:inherit;font-size:12px;cursor:pointer">@' + esc(n) + '</button>'; }).join('') + '</p>' : '') : '';
+    root.innerHTML = '<div class="ch"><b>일정<button type="button" class="jmp" data-jmp="1" aria-expanded="' + (root.dataset.jmp === '1') + '" aria-label="연도와 월을 골라 이동" style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;background:none;border:0;padding:4px 2px;margin:0 0 0 8px;color:inherit;font:inherit;opacity:.85"><span style="text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(127,127,127,.5)">' + esc(mLab) + ' ▾</span></button></b>'
+      + '<span class="vw" role="group" aria-label="보기 방식" data-ds-new="2026-11-13"><button type="button" data-view="week" aria-pressed="' + (view === 'week') + '">주</button><button type="button" data-view="month" aria-pressed="' + (view === 'month') + '">월</button></span>'
+      + '<button type="button" class="ib" data-nav="-7" aria-label="' + (view === 'month' ? '이전 달' : '이전 주') + '">' + ICON.prev + '</button>'
+      + '<button type="button" class="ib" data-nav="0">오늘</button>'
+      + '<button type="button" class="ib" data-nav="7" aria-label="' + (view === 'month' ? '다음 달' : '다음 주') + '">' + ICON.next + '</button>'
+      + '<button type="button" class="ib" data-flt aria-pressed="' + (root.dataset.flt === '1') + '" aria-label="서비스별 표시 설정">' + ICON.filter + '</button></div>'
+      + jmpH + flt
+      + (view === 'month' ? monthH : '<div class="strip" role="group" aria-label="날짜 선택">' + strip + '</div>')
+      + '<div class="ag"><h3>' + esc(dLabel(sd)) + (+sd === +t ? ' · 오늘' : '') + '</h3>' + (rows || '<p class="empty">' + (root.dataset.ld ? '불러오는 중입니다.' : '이날은 일정이 없습니다.') + '</p>') + qa + '</div>';
+    var se = root.querySelector('.dc.sel'); if (se && se.scrollIntoView && root.dataset.scroll !== '0') { try { var st = root.querySelector('.strip'); st.scrollLeft = Math.max(0, se.offsetLeft - st.clientWidth / 2 + se.clientWidth / 2); } catch (e) {} }
+
+  }
+
+  /**/
+  var extCols = true, editId = null;   /**/
+  /**/
+  var shareCol = true, scope = 'mine'; try { scope = localStorage.getItem('ds.cal.scope') === 'shared' ? 'shared' : 'mine'; } catch (e) {}
+  function SEL() { return 'id,day,at_time,kind,title,body,done' + (extCols ? ',end_time,place,url' : '') + (shareCol ? ',share' : ''); }
+  function shareMissing(e) { var m = String((e && ((e.message || '') + ' ' + (e.code || ''))) || ''); return /share/i.test(m) && /column|schema cache|PGRST204|42703/i.test(m); }
+  function extMissing(e) { return /end_time|place|url/i.test(String((e && (e.message || '')) || '')) && /column|schema cache|PGRST204|42703/i.test(String((e && ((e.message || '') + ' ' + (e.code || ''))) || '')); }
+  function shareNotify(id) {   /**/
+    H.sb.rpc('ds_calendar_share_notify', { p_item: id }).then(function (m) {
+      if (!m || m.error) return;
+      if (m.data > 0) toast('공동 일정을 저장하고 ' + m.data + '명에게 알렸습니다.');
+      else if (m.data === -1) toast('공동 일정을 저장했습니다. 「내 계정 → 함께 쓰기」에서 캘린더를 켠 분께 보이고 알림이 갑니다.');
+    }).catch(function () {});
+  }
+  function toast(m) { try { if (window.DS_TOAST) return window.DS_TOAST(m); } catch (e) {} var t = document.createElement('div'); t.textContent = m; t.setAttribute('role', 'status'); t.style.cssText = 'position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9500;background:var(--white);color:var(--coal);padding:10px 16px;border-radius:12px;font-size:12.5px;max-width:86vw'; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2400); }
+  function errText(e) { var m = String((e && (e.message || e.code)) || ''); if (/CAL_LIMIT/.test(m)) return '내 일정은 3,000개까지 저장할 수 있습니다.'; if (/CAL_EMPTY/.test(m)) return '내용을 적어 주시길 바랍니다.'; if (/network|fetch|Load failed/i.test(m)) return '저장하지 못했습니다. 연결을 확인하고 다시 눌러 주시길 바랍니다.'; return '저장하지 못했습니다. 잠시 후 다시 눌러 주시길 바랍니다.'; }
+
+  /**/
+  function goDate(v) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v || '')) return; var d = parse(v); if (!d || isNaN(+d)) return;
+    start = monday(d); sel = ymd(d); if (!editId) root.dataset.more = ''; root.dataset.ld = '1'; render();
+    loadRange(addD(start, -1), addD(start, DAYS)).then(function () { delete root.dataset.ld; render(); });
+    if (view === 'month') { var g0 = monthGrid(d); loadRange(addD(g0.from, -1), addD(g0.to, 1)).then(function () { render(); }); }
+  }
+  function go(n) {
+    if (!editId) root.dataset.more = '';   /**/
+    if (view === 'month' && n !== 0) {
+      var c = parse(sel), nm = new Date(c.getFullYear(), c.getMonth() + (n > 0 ? 1 : -1), 1), tdy = today();
+      sel = ymd(nm.getFullYear() === tdy.getFullYear() && nm.getMonth() === tdy.getMonth() ? tdy : nm); start = monday(parse(sel));
+      root.dataset.ld = '1'; render(); var g = monthGrid(parse(sel));
+      loadRange(addD(g.from, -1), addD(g.to, 1)).then(function () { delete root.dataset.ld; render(); });
+      return;
+    }
+    if (n === 0) { start = monday(today()); sel = ymd(today()); }
+    else { start = addD(start, n); var s = parse(sel); if (s < start || s > addD(start, DAYS - 1)) sel = ymd(n > 0 ? start : addD(start, DAYS - 1)); }
+    root.dataset.ld = '1'; render();
+    loadRange(addD(start, -1), addD(start, DAYS)).then(function () { delete root.dataset.ld; render(); });
+    if (view === 'month') { var g1 = monthGrid(parse(sel)); loadRange(addD(g1.from, -1), addD(g1.to, 1)).then(function () { render(); }); }
+  }
+  function setView(v) {
+    view = v === 'month' ? 'month' : 'week'; try { localStorage.setItem('ds.cal.view', view); } catch (e) {}
+    start = monday(parse(sel)); render();
+    var g = view === 'month' ? monthGrid(parse(sel)) : { from: start, to: addD(start, DAYS - 1) };
+    loadRange(addD(g.from, -1), addD(g.to, 1)).then(function () { render(); });
+  }
+
+  function savePrefs() {
+    var h = ORDER.filter(function (k) { return hidden[k]; });
+    try { localStorage.setItem('ds.cal.hidden.' + H.uid, JSON.stringify(h)); } catch (e) {}
+    if (!prefsTable) return;
+    var row = { user_id: H.uid, hidden: h, updated_at: new Date().toISOString() };
+    if (remCols) { row.remind = rem.on; row.remind_hour = rem.rh; row.day_hour = rem.dh; }
+    H.sb.from('ds_calendar_prefs').upsert(row, { onConflict: 'user_id' }).then(function (r) {
+      if (r && r.error) { if (remCols && /remind|day_hour|column/i.test(r.error.message || '')) { remCols = false; savePrefs(); return; } console.warn('[cal:prefs]', r.error.message); }
+    });
+  }
+
+  /**/
+  function icsEsc(v) { return String(v == null ? '' : v).replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/([,;])/g, '\\$1'); }
+  function icsUnesc(v) { return String(v == null ? '' : v).replace(/\\n/gi, '\n').replace(/\\([,;\\])/g, '$1'); }
+  function icsFold(l) { var out = []; while (l.length > 70) { out.push(l.slice(0, 70)); l = ' ' + l.slice(70); } out.push(l); return out.join('\r\n'); }
+  function icsBuild(rows) {
+    var st = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z'), L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//DATASMITH//Home Calendar//KO', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:DATASMITH 내 일정'];
+    rows.forEach(function (r) {
+      var d = String(r.day || '').replace(/-/g, ''); if (d.length !== 8) return;
+      var nx = ymd(addD(parse(r.day), 1)).replace(/-/g, ''), memo = r.kind === 'memo', t = !memo && /^\d\d:\d\d$/.test(r.at_time || '') ? r.at_time.replace(':', '') + '00' : '';
+      L.push('BEGIN:VEVENT', 'UID:' + r.id + '@datasmith.co.kr', 'DTSTAMP:' + st);
+      if (t && /^\d\d:\d\d$/.test(r.end_time || '') && r.end_time > r.at_time) L.push('DTSTART:' + d + 'T' + t, 'DTEND:' + d + 'T' + r.end_time.replace(':', '') + '00');
+      else if (t) { var eh = Math.min(23, +t.slice(0, 2) + 1); L.push('DTSTART:' + d + 'T' + t, 'DTEND:' + d + 'T' + (eh === +t.slice(0, 2) ? '235900' : z(eh) + t.slice(2))); }
+      else L.push('DTSTART;VALUE=DATE:' + d, 'DTEND;VALUE=DATE:' + nx);
+      L.push(icsFold('SUMMARY:' + icsEsc(memo ? '메모: ' + String(r.body || '').split('\n')[0].slice(0, 60) : r.title)));
+      if (memo || r.body) L.push(icsFold('DESCRIPTION:' + icsEsc(r.body)));
+      if (!memo && r.place) L.push(icsFold('LOCATION:' + icsEsc(r.place)));
+      if (!memo && r.url && /^https?:\/\//i.test(r.url)) L.push(icsFold('URL:' + r.url));
+      if (r.done) L.push('STATUS:CONFIRMED', 'X-DATASMITH-DONE:1');
+      L.push('END:VEVENT');
+    });
+    L.push('END:VCALENDAR'); return L.join('\r\n') + '\r\n';
+  }
+  function icsAll() { return H.sb.from('ds_calendar_items').select(SEL()).order('day').limit(3000).then(function (r) { if (r.error) throw r.error; return r.data || []; }); }
+  function icsSave(rows, n, label) {
+    var blob = new Blob([icsBuild(rows)], { type: 'text/calendar;charset=utf-8' }), u = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = u; a.download = 'DATASMITH_내일정_' + ymd(today()) + '.ics'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 30000);
+    toast(label + ' ' + n + '개를 파일로 내보냈습니다.');
+  }
+  /**/
+  function icsExportAsk() {
+    return new Promise(function (res) {
+      var ov = document.createElement('div'); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', '캘린더 내보내기 범위');
+      ov.style.cssText = 'position:fixed;inset:0;z-index:9600;background:rgba(10,10,11,.72);display:flex;align-items:center;justify-content:center;padding:16px';
+      var bs = 'display:block;width:100%;text-align:left;padding:14px 16px;margin-top:10px;border-radius:14px;border:1px solid rgba(127,127,127,.35);background:none;color:inherit;font:inherit;cursor:pointer';
+      ov.innerHTML = '<div style="width:min(440px,100%);background:var(--surface,#17171a);color:var(--white,#F4F3EF);border:1px solid rgba(127,127,127,.3);border-radius:18px;padding:20px 18px;font-size:14px;line-height:1.6;word-break:keep-all">'
+        + '<b style="font-size:17px">무엇을 내보내시겠습니까?</b>'
+        + '<button type="button" data-v="mine" style="' + bs + '"><b>직접 넣은 것만</b><br><span style="opacity:.75;font-size:13px">내가 캘린더에 직접 적은 일정과 메모 전부를 내보냅니다.</span></button>'
+        + '<button type="button" data-v="all" style="' + bs + '"><b>각 서비스 내역도 함께</b><br><span style="opacity:.75;font-size:13px">직접 넣은 일정·메모에 더해, 지금 캘린더에 보이게 해 둔 서비스의 내역(접종 예정일·결제일·경조사·운동 등)을 지난 1개월부터 앞으로 12개월까지 함께 내보냅니다. 공유받은 일정은 넣지 않습니다.</span></button>'
+        + '<button type="button" data-v="" style="' + bs + ';text-align:center;border-color:transparent;opacity:.8">취소</button></div>';
+      ov.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b && e.target !== ov) return; ov.remove(); res(b ? b.getAttribute('data-v') : ''); });
+      document.body.appendChild(ov);
+    });
+  }
+  function icsExport() {
+    icsExportAsk().then(function (v) {
+      if (!v) return;
+      icsAll().then(function (rows) {
+        if (v === 'mine') { if (!rows.length) { toast('내보낼 내 일정이 없습니다.'); return; } icsSave(rows, rows.length, '내 일정'); return; }
+        var from = addD(today(), -31), to = addD(today(), 366), before = Object.keys(ranged);
+        toast('서비스 내역을 모으고 있습니다.');
+        loadRange(from, to).then(function () {
+          var added = Object.keys(ranged).filter(function (k) { return before.indexOf(k) < 0; }), seen = {}, svcRows = [], n = 0;
+          for (var d = new Date(from); d <= to; d = addD(d, 1)) {
+            itemsFor(ymd(d)).forEach(function (x) {
+              if (x.svc === 'mine' || x.svc === 'shared') return;
+              var k = x.svc + '|' + ymd(d) + '|' + x.title + '|' + x.meta; if (seen[k]) return; seen[k] = 1;
+              svcRows.push({ id: 'svc-' + x.svc + '-' + ymd(d).replace(/-/g, '') + '-' + (n++), day: ymd(d), at_time: null, kind: 'event', title: '[' + (SVC[x.svc].k || SVC[x.svc].n) + '] ' + x.title + (x.meta ? ' · ' + x.meta : ''), body: '', done: false });
+            });
+          }
+          added.forEach(function (k) { delete ranged[k]; delete loadedWin[k]; });   /**/
+          render();
+          var all = rows.concat(svcRows.slice(0, 3000));
+          if (!all.length) { toast('내보낼 일정이 없습니다.'); return; }
+          icsSave(all, all.length, '내 일정 ' + rows.length + '개와 서비스 내역 ' + Math.min(svcRows.length, 3000) + '개, 모두');
+        }).catch(function (e) { toast(errText(e)); });
+      }).catch(function (e) { toast(errText(e)); });
+    });
+  }
+  function icsParse(text) {
+    var lines = String(text || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').replace(/\n[ \t]/g, '').split('\n'), ev = null, out = [], rec = 0;
+    lines.forEach(function (ln) {
+      if (/^BEGIN:VEVENT/i.test(ln)) { ev = {}; return; }
+      if (/^END:VEVENT/i.test(ln)) {
+        if (ev && ev.day && (ev.title || ev.desc)) { if (ev.rr) rec++; out.push({ day: ev.day, at_time: ev.tm || null, title: (ev.title || ev.desc.split('\n')[0]).slice(0, 80), place: (ev.loc || '').slice(0, 120), note: ev.title ? (ev.desc || '').slice(0, 500) : '', url: /^https?:\/\//i.test(ev.url || '') ? ev.url.slice(0, 500) : '', end_time: (ev.tm && ev.etm && ev.eday === ev.day && ev.etm > ev.tm) ? ev.etm : null }); }
+        ev = null; return;
+      }
+      if (!ev) return;
+      var m = /^([A-Za-z-]+)((?:;[^:]*)?):(.*)$/.exec(ln); if (!m) return;
+      var k = m[1].toUpperCase(), par = m[2] || '', v = m[3];
+      if (k === 'SUMMARY') ev.title = icsUnesc(v).trim();
+      else if (k === 'DESCRIPTION') ev.desc = icsUnesc(v).trim();
+      else if (k === 'RRULE') ev.rr = 1;
+      else if (k === 'LOCATION') ev.loc = icsUnesc(v).trim();
+      else if (k === 'URL') ev.url = v.trim();
+      else if (k === 'DTEND') { var de = /^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)?(Z)?/.exec(v.trim()); if (de) { if (de[7]) { var ue = new Date(Date.UTC(+de[1], +de[2] - 1, +de[3], +de[4], +de[5])); ev.eday = ymd(ue); ev.etm = z(ue.getHours()) + ':' + z(ue.getMinutes()); } else { ev.eday = de[1] + '-' + de[2] + '-' + de[3]; ev.etm = de[4] + ':' + de[5]; } } }
+      else if (k === 'DTSTART') {
+        var d = /^(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d)(\d\d)?(Z)?)?/.exec(v.trim()); if (!d) return;
+        if (!d[4] || /VALUE=DATE(?!-)/i.test(par)) { ev.day = d[1] + '-' + d[2] + '-' + d[3]; }
+        else if (d[7]) { var u = new Date(Date.UTC(+d[1], +d[2] - 1, +d[3], +d[4], +d[5])); ev.day = ymd(u); ev.tm = z(u.getHours()) + ':' + z(u.getMinutes()); }
+        else { ev.day = d[1] + '-' + d[2] + '-' + d[3]; ev.tm = d[4] + ':' + d[5]; }
+        if (!parse(ev.day) || ev.day < '2000-01-01' || ev.day > '2100-12-31') ev.day = null;
+      }
+    });
+    return { items: out, recurring: rec };
+  }
+  /**/
+  function icsAsk(nFile, nCur) {
+    return new Promise(function (res) {
+      var ov = document.createElement('div'); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', '캘린더 파일 불러오기 방식');
+      ov.style.cssText = 'position:fixed;inset:0;z-index:9600;background:rgba(10,10,11,.72);display:flex;align-items:center;justify-content:center;padding:16px';
+      var bs = 'display:block;width:100%;text-align:left;padding:14px 16px;margin-top:10px;border-radius:14px;border:1px solid rgba(127,127,127,.35);background:none;color:inherit;font:inherit;cursor:pointer';
+      ov.innerHTML = '<div style="width:min(440px,100%);background:var(--surface,#17171a);color:var(--white,#F4F3EF);border:1px solid rgba(127,127,127,.3);border-radius:18px;padding:20px 18px;font-size:14px;line-height:1.6;word-break:keep-all">'
+        + '<b style="font-size:17px">어떻게 불러오시겠습니까?</b><p style="margin:6px 0 4px;opacity:.75;font-size:13px">파일의 일정 ' + nFile + '개 · 내가 직접 넣은 일정 ' + nCur + '개</p>'
+        + '<button type="button" data-v="add" style="' + bs + '"><b>더하기</b><br><span style="opacity:.75;font-size:13px">지금 일정은 그대로 두고, 파일에만 있는 일정을 더합니다. 이미 있는 일정은 건너뜁니다.</span></button>'
+        + '<button type="button" data-v="replace" style="' + bs + '"><b>대체하기</b><br><span style="opacity:.75;font-size:13px">내가 직접 넣은 일정만 지우고, 파일의 일정으로 바꿉니다. 각 서비스에서 온 내역(운동·투약·경조사 등)과 메모는 그대로 둡니다. 되돌릴 수 없어 한 번 더 확인합니다.</span></button>'
+        + '<button type="button" data-v="" style="' + bs + ';text-align:center;border-color:transparent;opacity:.8">취소</button></div>';
+      ov.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b && e.target !== ov) return; ov.remove(); res(b ? b.getAttribute('data-v') : ''); });
+      document.body.appendChild(ov);
+    });
+  }
+  function icsPick() {
+    var inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.ics,text/calendar'; inp.style.display = 'none';
+    inp.onchange = function () {
+      var f = inp.files && inp.files[0]; inp.remove(); if (!f) return;
+      if (f.size > 5 * 1048576) { toast('파일이 너무 큽니다(5MB까지).'); return; }
+      var fr = new FileReader();
+      fr.onload = function () {
+        var p; try { p = icsParse(fr.result); } catch (e) { p = { items: [] }; }
+        if (!p.items.length) { toast('불러올 일정을 찾지 못했습니다. .ics 파일인지 확인해 주시길 바랍니다.'); return; }
+        icsAll().then(function (cur) {
+          var curEv = cur.filter(function (r) { return r.kind === 'event'; }), curMemo = cur.length - curEv.length;
+          function ins(rows, msg) {   /**/
+            var done = 0;
+            (function next() {
+              var part = rows.splice(0, 100); if (!part.length) { toast(msg.replace('#', done)); render(); return; }
+              H.sb.from('ds_calendar_items').insert(part).select(SEL()).then(function (r) {
+                if (r.error) { toast((done ? done + '개까지 불러온 뒤 멈췄습니다. ' : '') + errText(r.error)); render(); return; }
+                (r.data || []).forEach(function (x) { mine[x.id] = x; }); done += (r.data || []).length; next();
+              }).catch(function (e) { toast(errText(e)); render(); });
+            })();
+          }
+          function row(x) { var o = { user_id: H.uid, day: x.day, kind: 'event', title: x.title, body: extCols ? (x.note || '') : '', at_time: x.at_time }; if (extCols) { o.place = x.place || null; o.url = x.url || null; o.end_time = x.end_time || null; } return o; }
+          function doAdd() {   /**/
+            var seen = {}; cur.forEach(function (r) { seen[r.day + '|' + (r.at_time || '') + '|' + (r.title || '')] = 1; });
+            var add = [], dup = 0;
+            p.items.forEach(function (x) { var k = x.day + '|' + (x.at_time || '') + '|' + x.title; if (seen[k]) { dup++; return; } seen[k] = 1; add.push(x); });
+            var over = Math.max(0, add.length - 500); add = add.slice(0, 500);
+            if (cur.length + add.length > 3000) { toast('내 일정은 3,000개까지 저장할 수 있습니다. 지금 ' + cur.length + '개가 있습니다.'); return; }
+            if (!add.length) { toast('새로 더할 일정이 없습니다(' + dup + '개는 이미 있습니다).'); return; }
+            if (!window.confirm('일정 ' + add.length + '개를 내 일정에 더합니다.' + (dup ? '\n이미 있는 ' + dup + '개는 건너뜁니다.' : '') + (p.recurring ? '\n반복 일정 ' + p.recurring + '개는 첫 번째 날만 들어옵니다.' : '') + (over ? '\n한 번에 500개까지라 ' + over + '개는 다음에 다시 불러와 주시길 바랍니다.' : '') + '\n\n더하시겠습니까?')) return;
+            ins(add.map(row), '일정 #개를 불러왔습니다.');
+          }
+          function doReplace() {   /**/
+            var uq = {}, list = [];
+            p.items.forEach(function (x) { var k = x.day + '|' + (x.at_time || '') + '|' + x.title; if (uq[k]) return; uq[k] = 1; list.push(x); });
+            if (list.length + curMemo > 3000) { toast('내 일정은 3,000개까지 저장할 수 있습니다. 파일의 일정이 ' + list.length + '개입니다.'); return; }
+            if (!window.confirm('내가 직접 넣은 일정 ' + curEv.length + '개를 지우고, 파일의 일정 ' + list.length + '개로 바꿉니다.\n각 서비스에서 온 내역과 메모는 그대로 둡니다.' + (p.recurring ? '\n반복 일정 ' + p.recurring + '개는 첫 번째 날만 들어옵니다.' : '') + '\n\n지운 일정은 되돌릴 수 없습니다. 지우기 전에 지금 일정을 파일(.ics)로 내려받아 둡니다.\n\n바꾸시겠습니까?')) return;
+            try {   /**/
+              if (cur.length) { var bb = new Blob([icsBuild(cur)], { type: 'text/calendar;charset=utf-8' }), bu = URL.createObjectURL(bb), ba = document.createElement('a'); ba.href = bu; ba.download = 'DATASMITH_내일정_대체전_' + ymd(today()) + '.ics'; document.body.appendChild(ba); ba.click(); ba.remove(); setTimeout(function () { URL.revokeObjectURL(bu); }, 30000); }
+            } catch (e) { if (!window.confirm('지금 일정을 파일로 내려받지 못했습니다. 그래도 바꾸시겠습니까?')) return; }
+            var ids = curEv.map(function (r) { return r.id; });
+            (function del() {
+              var part = ids.splice(0, 100); if (!part.length) { ins(list.map(row), '내 일정을 파일의 일정 #개로 바꿨습니다.'); return; }
+              H.sb.from('ds_calendar_items').delete().in('id', part).then(function (r) {
+                if (r && r.error) { toast('지우는 중에 멈췄습니다. ' + errText(r.error)); render(); return; }
+                part.forEach(function (id) { delete mine[id]; }); del();
+              }).catch(function (e) { toast(errText(e)); render(); });
+            })();
+          }
+          if (!curEv.length) return doAdd();
+          icsAsk(p.items.length, curEv.length).then(function (v) { if (v === 'add') doAdd(); else if (v === 'replace') doReplace(); });
+        }).catch(function (e) { toast(errText(e)); });
+      };
+      fr.readAsText(f);
+    };
+    document.body.appendChild(inp); inp.click();
+  }
+  window.DS_CAL_ICS = { build: icsBuild, parse: icsParse };   /**/
+
+  function bind() {
+    root.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b || !root.contains(b)) return;
+      if (b.dataset.day) {
+        var pm = parse(sel).getMonth(); if (sel !== b.dataset.day && !editId) root.dataset.more = '';   /**/
+        sel = b.dataset.day; root.dataset.scroll = '0'; render(); delete root.dataset.scroll;
+        if (view === 'month' && parse(sel).getMonth() !== pm) { var gx = monthGrid(parse(sel)); loadRange(addD(gx.from, -1), addD(gx.to, 1)).then(function () { render(); }); }
+        return;
+      }
+      if (b.dataset.nav != null) { go(+b.dataset.nav); return; }
+      if (b.dataset.view) { setView(b.dataset.view); return; }
+      if (b.dataset.scope) { var kv = (document.getElementById('ds-cal-in') || {}).value || '', kt2 = (document.getElementById('ds-cal-tm') || {}).value; scope = b.dataset.scope === 'shared' ? 'shared' : 'mine'; try { localStorage.setItem('ds.cal.scope', scope); } catch (eS) {} render(); var ki2 = document.getElementById('ds-cal-in'), kt3 = document.getElementById('ds-cal-tm'); if (ki2) ki2.value = kv; if (kt3 && kt2) kt3.value = kt2; return; }
+      if (b.hasAttribute('data-flt')) { root.dataset.flt = root.dataset.flt === '1' ? '' : '1'; render(); return; }
+      if (b.dataset.jmp) { root.dataset.jmp = root.dataset.jmp === '1' ? '' : '1'; render(); return; }
+      if (b.dataset.more) { var keepV = (document.getElementById('ds-cal-in') || {}).value || '', keepT = (document.getElementById('ds-cal-tm') || {}).value; root.dataset.more = root.dataset.more === '1' ? '' : '1'; render(); var ki = document.getElementById('ds-cal-in'), kt = document.getElementById('ds-cal-tm'); if (ki) ki.value = keepV; if (kt && keepT != null) kt.value = keepT; return; }
+      if (b.dataset.jgo) {
+        var gy = +(document.getElementById('ds-cal-jy') || {}).value, gm = +(document.getElementById('ds-cal-jm') || {}).value, gd = +(document.getElementById('ds-cal-jd') || {}).value || 1;
+        if (!gy || !gm) return; gd = Math.max(1, Math.min(gd, new Date(gy, gm, 0).getDate()));
+        root.dataset.jmp = ''; goDate(gy + '-' + ('0' + gm).slice(-2) + '-' + ('0' + gd).slice(-2)); return;
+      }
+      if (b.dataset.men) { var mi = document.getElementById('ds-cal-in'); if (mi) { mi.value = (mi.value ? mi.value.replace(/\s+$/, '') + ' ' : '') + '@' + b.dataset.men + ' '; mi.focus(); } return; }
+      if (b.dataset.tog) { hidden[b.dataset.tog] = !hidden[b.dataset.tog]; savePrefs(); render(); return; }
+      if (b.dataset.rm) { rem.on = !rem.on; savePrefs(); render(); toast(rem.on ? '내 일정 알림을 켰습니다.' : '내 일정 알림을 껐습니다.'); return; }
+      if (b.dataset.rmh) { rem.rh = +b.dataset.rmh; savePrefs(); render(); return; }
+      if (b.dataset.rmd) { rem.dh = +b.dataset.rmd; savePrefs(); render(); return; }
+      if (b.dataset.ics === 'out') { icsExport(); return; }
+      if (b.dataset.ics === 'in') { icsPick(); return; }
+      if (b.dataset.mode) { mode = b.dataset.mode; render(); var i = document.getElementById('ds-cal-in'); if (i) i.focus(); return; }
+      if (b.dataset.done) {
+        var r = mine[b.dataset.done]; if (!r) return; var nv = !r.done; r.done = nv; render();
+        H.sb.from('ds_calendar_items').update({ done: nv }).eq('id', r.id).then(function (x) { if (x && x.error) { r.done = !nv; render(); toast(errText(x.error)); } });
+        return;
+      }
+      if (b.dataset.editx) { editId = null; root.dataset.more = ''; render(); return; }
+      if (b.dataset.edit) {
+        var er = mine[b.dataset.edit]; if (!er) return;
+        editId = er.id; mode = er.kind === 'memo' ? 'memo' : 'event'; if (shareCol) scope = er.share === 'shared' ? 'shared' : 'mine'; root.dataset.more = (mode === 'event' && extCols && (er.end_time || er.place || er.url || er.body)) ? '1' : (mode === 'event' && extCols ? '1' : '');
+        render();
+        var sv = function (id, v) { var el = document.getElementById(id); if (el) el.value = v == null ? '' : v; };
+        sv('ds-cal-in', mode === 'memo' ? er.body : er.title); if (mode === 'event') { sv('ds-cal-tm', er.at_time || ''); sv('ds-cal-et', er.end_time || ''); sv('ds-cal-pl', er.place || ''); sv('ds-cal-ur', er.url || ''); sv('ds-cal-nt', er.body || ''); }
+        var fi = document.getElementById('ds-cal-in'); if (fi) { try { fi.focus(); fi.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (eF) {} }
+        toast('고칠 내용을 바꾼 뒤 「고친 내용 저장」을 눌러 주시길 바랍니다.');
+        return;
+      }
+      if (b.dataset.del) {
+        var d = mine[b.dataset.del]; if (!d) return;
+        if (!window.confirm('「' + String(d.kind === 'memo' ? d.body : d.title).slice(0, 30) + '」을(를) 삭제하시겠습니까?\n삭제하면 되돌릴 수 없습니다.')) return;
+        H.sb.from('ds_calendar_items').delete().eq('id', d.id).then(function (x) { if (x && x.error) { toast(errText(x.error)); return; } delete mine[d.id]; render(); toast('삭제했습니다.'); });
+      }
+    });
+    root.addEventListener('submit', function (e) {
+      e.preventDefault(); if (busy) return;
+      var inp = document.getElementById('ds-cal-in'), tm = document.getElementById('ds-cal-tm'), v = (inp && inp.value || '').trim();
+      if (!v) { if (inp) inp.focus(); return; }
+      var row = { user_id: H.uid, day: sel, kind: mode, title: mode === 'event' ? v.slice(0, 80) : '', body: mode === 'memo' ? v.slice(0, 1000) : '', at_time: mode === 'event' && tm && tm.value ? tm.value.slice(0, 5) : null };
+      if (shareCol && mode === 'event') row.share = scope;
+      if (mode === 'event' && extCols && root.dataset.more === '1') {
+        var gv = function (id) { var el = document.getElementById(id); return el ? String(el.value || '').trim() : ''; }, et = gv('ds-cal-et'), ur = gv('ds-cal-ur');
+        if (ur && !/^https?:\/\//i.test(ur)) { toast('링크는 https:// 로 시작하는 주소로 적어 주시길 바랍니다.'); return; }
+        if (et && row.at_time && et <= row.at_time) { toast('끝나는 시각은 시작 시각보다 뒤여야 합니다.'); return; }
+        if (et && !row.at_time) { toast('끝나는 시각을 쓰려면 시작 시각도 적어 주시길 바랍니다.'); return; }
+        row.end_time = et ? et.slice(0, 5) : null; row.place = gv('ds-cal-pl').slice(0, 120) || null; row.url = ur.slice(0, 500) || null; row.body = gv('ds-cal-nt').slice(0, 500);
+      }
+      if (editId && mine[editId]) {   /**/
+        var eid = editId, wasSh = mine[eid].share === 'shared', up = { title: row.title, body: row.body, at_time: row.at_time };
+        if (shareCol && mode === 'event') up.share = scope;
+        if (mode === 'event' && extCols) { up.end_time = row.end_time === undefined ? mine[eid].end_time : row.end_time; up.place = row.place === undefined ? mine[eid].place : row.place; up.url = row.url === undefined ? mine[eid].url : row.url; if (root.dataset.more !== '1') up.body = mine[eid].body || ''; }
+        busy = true; render();
+        H.sb.from('ds_calendar_items').update(up).eq('id', eid).select(SEL()).single().then(function (x) {
+          busy = false;
+          if (x && x.error) { render(); toast(errText(x.error)); return; }
+          mine[eid] = x.data; editId = null; root.dataset.more = ''; render(); toast('고친 내용을 저장했습니다.');
+          if (x.data.share === 'shared' && !wasSh) shareNotify(x.data.id);
+        }).catch(function (er2) { busy = false; render(); toast(errText(er2)); });
+        return;
+      }
+      /**/
+      var rpS = document.getElementById('ds-cal-rp'), rpN = document.getElementById('ds-cal-rn'), rp = mode === 'event' && rpS ? rpS.value : '', rn = Math.max(2, Math.min(24, parseInt(rpN && rpN.value, 10) || 0));
+      if (rp) {
+        var base = parse(sel), many = [];
+        for (var ri = 0; ri < rn; ri++) {
+          var dd;
+          if (rp === 'd') dd = addD(base, ri); else if (rp === 'w') dd = addD(base, ri * 7);
+          else { var ty = base.getFullYear() + (rp === 'y' ? ri : 0), tm0 = base.getMonth() + (rp === 'm' ? ri : 0); ty += Math.floor(tm0 / 12); tm0 = ((tm0 % 12) + 12) % 12; dd = new Date(ty, tm0, Math.min(base.getDate(), new Date(ty, tm0 + 1, 0).getDate())); }
+          var cp = {}; Object.keys(row).forEach(function (k) { cp[k] = row[k]; }); cp.day = ymd(dd); many.push(cp);
+        }
+        busy = true; render();
+        H.sb.from('ds_calendar_items').insert(many).select(SEL()).then(function (x) {
+          busy = false;
+          if (x && x.error) { render(); toast(errText(x.error)); var i4 = document.getElementById('ds-cal-in'); if (i4) i4.value = v; return; }
+          (x.data || []).forEach(function (r0) { mine[r0.id] = r0; }); root.dataset.more = ''; render(); toast('반복 일정 ' + (x.data || []).length + '건을 저장했습니다.'); if (x.data && x.data[0] && x.data[0].share === 'shared') shareNotify(x.data[0].id);
+        }).catch(function (er3) { busy = false; render(); toast(errText(er3)); });
+        return;
+      }
+      busy = true; render();
+      H.sb.from('ds_calendar_items').insert(row).select(SEL()).single().then(function (x) {
+        busy = false;
+        if (x && x.error) { render(); toast(errText(x.error)); var i2 = document.getElementById('ds-cal-in'); if (i2) i2.value = v; return; }
+        mine[x.data.id] = x.data; root.dataset.more = ''; render(); toast(mode === 'memo' ? '메모를 저장했습니다.' : '일정을 저장했습니다.');
+        if (x.data.share === 'shared') shareNotify(x.data.id);
+        /**/
+        if (x.data.kind === 'event' && mentionNames.length && String(x.data.title || '').indexOf('@') >= 0) {
+          H.sb.rpc('ds_calendar_mention', { p_item: x.data.id }).then(function (m) { if (m && !m.error && m.data > 0) toast('일정을 저장하고 ' + m.data + '명에게 알렸습니다.'); }).catch(function () {});
+        }
+        var i3 = document.getElementById('ds-cal-in'); if (i3) i3.focus();
+      }).catch(function (er) { busy = false; render(); toast(errText(er)); });
+    });
+  }
+
+  function start0(ctx) {
+    H = ctx; if (!H || !H.sb || !H.uid) return;
+    var mount = document.getElementById('ds-cal'); if (!mount) return;
+    root = mount; root.hidden = false; css();
+    try { (JSON.parse(localStorage.getItem('ds.cal.hidden.' + H.uid) || '[]') || []).forEach(function (k) { hidden[k] = true; }); } catch (e) {}
+    start = monday(today()); sel = ymd(today()); root.dataset.ld = '1';
+    bind(); render();
+    var applyPrefs = function (d) {
+      if (d && Array.isArray(d.hidden)) { hidden = {}; d.hidden.forEach(function (k) { hidden[k] = true; }); }
+      if (d && typeof d.remind === 'boolean') { rem.on = d.remind; rem.rh = +d.remind_hour || 20; rem.dh = +d.day_hour || 8; }
+    };
+    var pp = H.sb.from('ds_calendar_prefs').select('hidden,remind,remind_hour,day_hour').eq('user_id', H.uid).maybeSingle().then(function (r) {
+      if (r.error) {   /**/
+        remCols = false;
+        return H.sb.from('ds_calendar_prefs').select('hidden').eq('user_id', H.uid).maybeSingle().then(function (r2) { if (r2.error) { prefsTable = false; return; } applyPrefs(r2.data); });
+      }
+      applyPrefs(r.data);
+    }).catch(function () { prefsTable = false; });
+    H.sb.rpc('ds_calendar_mention_names').then(function (r) { if (r && !r.error && Array.isArray(r.data) && r.data.length) { mentionNames = r.data.filter(function (n) { return typeof n === 'string' && n; }).slice(0, 8); if (!root.dataset.ld) render(); } }).catch(function () {});
+    var g0 = monthGrid(today()), wins = [loadRange(addD(start, -1), addD(start, DAYS))];
+    if (view === 'month') wins.push(loadRange(addD(g0.from, -1), addD(g0.to, 1)));
+    Promise.all([pp, loadBase()].concat(wins)).then(function () { delete root.dataset.ld; render(); });
+  }
+
+  /**/
+  function reloadVisible() {
+    if (!root || !H || busy || editId) return;
+    Object.keys(loadedWin).forEach(function (k) { delete loadedWin[k]; }); ranged = {}; mine = {};
+    var g = view === 'month' ? monthGrid(parse(sel)) : { from: start, to: addD(start, DAYS - 1) };
+    var wins = [loadRange(addD(start, -1), addD(start, DAYS))]; if (view === 'month') wins.push(loadRange(addD(g.from, -1), addD(g.to, 1)));
+    Promise.all(wins).then(function () { if (!editId) render(); });
+  }
+  var hiddenAt = 0;
+  window.addEventListener('ds:shared-changed', function (e) { if (e && e.detail && e.detail.svc === 'calendar') reloadVisible(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) hiddenAt = Date.now(); else if (hiddenAt && Date.now() - hiddenAt > 30000) reloadVisible(); });
+  window.addEventListener('ds:home-ready', function (e) { if (!root) start0(e.detail); });
+  if (window.DS_HOME && !root) start0(window.DS_HOME);
+})();

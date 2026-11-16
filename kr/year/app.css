@@ -1,0 +1,38 @@
+/* 올해의 기록 — Business 와 같은 틀(app.css) 위에. 강조색은 DATASMITH 보라(틀의 --gold 를 이 화면에서만 보라로) */
+#app{max-width:640px;padding-bottom:calc(112px + env(safe-area-inset-bottom));--gold:#C3B4F2;--goldink:#141416}
+:root[data-ds-theme="light"] #app{--gold:#6E58B8;--goldink:#FFFFFF}
+@media (prefers-color-scheme:light){:root:not([data-ds-theme]) #app{--gold:#6E58B8;--goldink:#FFFFFF}}
+.yr-top{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.yr-top h1{flex:1;font-size:20px;margin:0}
+.yr-top a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--hair2);color:var(--ink);text-decoration:none;font-size:13px}
+.yr-sub{margin:0 0 18px;font-size:13px;color:var(--mid)}
+.yr-hero{position:relative;overflow:hidden;padding:26px 20px 22px;border-radius:22px;background:var(--surf);border:1px solid var(--hair)}
+.yr-hero .y{font-size:13px;font-weight:700;color:var(--gold)}
+.yr-hero .big{display:flex;align-items:baseline;gap:6px;margin:6px 0 2px}
+.yr-hero .big b{font-size:64px;line-height:1;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.yr-hero .big span{font-size:16px;color:var(--mid)}
+.yr-hero p{margin:0;font-size:14px;color:var(--mid)}
+.yr-hero .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.yr-hero .row div{padding:12px;border-radius:14px;border:1px solid var(--hair)}
+.yr-hero .row small{display:block;font-size:12px;color:var(--mid)}
+.yr-hero .row strong{font-size:22px;font-weight:800}
+.yr-hero .sl{position:absolute;right:-18px;top:-24px;width:120px;height:240px;background:var(--gold);opacity:.12;clip-path:polygon(62% 0,100% 0,38% 100%,0 100%);pointer-events:none}
+.yr-cards{display:grid;gap:10px;margin-top:14px}
+.yr-c{display:grid;grid-template-columns:10px 1fr;gap:12px;padding:16px;border-radius:18px;background:var(--surf);border:1px solid var(--hair)}
+.yr-c>i{border-radius:5px}
+.yr-c h2{margin:0 0 6px;font-size:14px}
+.yr-c ul{list-style:none;margin:0;padding:0;display:grid;gap:3px;font-size:14px}
+.yr-c li b{font-variant-numeric:tabular-nums}
+.yr-empty{padding:18px;border-radius:18px;border:1px dashed var(--hair2);color:var(--mid);font-size:14px;text-align:center}
+.yr-share{margin-top:18px;padding:18px;border-radius:18px;border:1.5px solid var(--gold)}
+.yr-share h2{margin:0 0 4px;font-size:15px}
+.yr-share p{margin:0 0 12px;font-size:13px;color:var(--mid)}
+.yr-share .r{display:flex;gap:8px;flex-wrap:wrap}
+.yr-share button,.yr-share a.dl{min-height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--hair2);background:none;color:var(--ink);font:inherit;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.yr-share .pri{background:var(--gold);border-color:transparent;color:var(--goldink)}
+.yr-share img{display:block;width:100%;max-width:360px;margin:14px auto 0;border-radius:14px;border:1px solid var(--hair)}
+.yr-note{margin:16px 2px 0;font-size:12px;color:var(--mid);line-height:1.7}
+.yr-yrs{display:flex;gap:6px;margin:0 0 14px}
+.yr-yrs button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--hair2);background:none;color:var(--mid);font:inherit;font-size:13px;cursor:pointer}
+.yr-yrs button[aria-pressed=true]{color:var(--ink);border-color:var(--gold)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}

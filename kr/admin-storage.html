@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ko" data-ds-lang="kr">
+<head><script>try{localStorage.setItem("ds-lang","kr")}catch(e){}</script><link rel="alternate" hreflang="ko" href="https://datasmith.co.kr/kr/admin-storage.html"><link rel="alternate" hreflang="en" href="https://datasmith.co.kr/en/admin-storage.html">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://ocxnznvfunoorxyrfjnl.supabase.co wss://ocxnznvfunoorxyrfjnl.supabase.co https://cdn.jsdelivr.net https://api.emailjs.com https://api.mymemory.translated.net; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>DATASMITH 용량 관리</title>
+<style>
+:root{--bg:#0A0A0B;--coal:#121214;--white:#F4F3EF;--mid:#8E8D8A;--hair:rgba(244,243,239,.16);--hair2:rgba(244,243,239,.42);--ok:#8FE3B0;--bad:#FF9B8F;--gold:#E3C98F}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--white);font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:14px;line-height:1.7}
+.wrap{max-width:980px;margin:0 auto;padding:28px 16px 60px}
+.tag{font-size:10px;letter-spacing:.3em;color:var(--mid);text-transform:uppercase}
+h1{font-size:21px;font-weight:700;margin:10px 0 4px}h2{font-size:15px;font-weight:600;margin-bottom:12px}
+.sub{font-size:12px;color:var(--mid)}
+.card{background:var(--coal);border:1px solid var(--hair);padding:20px;margin-top:16px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.kpi{background:var(--coal);border:1px solid var(--hair);padding:14px}.kpi small{display:block;font-size:11px;color:var(--mid)}.kpi b{font-size:22px;font-weight:700}
+.bar{display:grid;grid-template-columns:44px 1fr 44px;gap:10px;align-items:center;font-size:12px;margin:6px 0}
+.bar i{display:block;height:10px;background:var(--gold);min-width:2px}.bar span:last-child{text-align:right;color:var(--mid)}
+button,select{font:inherit;font-size:12px;font-weight:600;padding:10px 16px;border:1px solid var(--hair);background:transparent;color:var(--white);cursor:pointer;border-radius:0}
+select option{background:var(--coal)}button:hover{border-color:var(--white)}button.primary{background:var(--white);color:#0A0A0B;border-color:var(--white)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}th,td{border:1px solid var(--hair);padding:8px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#1B1B1D;font-size:11px;color:var(--mid)}
+.tw{overflow-x:auto}.msg{font-size:12px;margin-top:10px;min-height:1em}.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
+#blocked{display:none;text-align:center;padding:60px 20px}
+@media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpis{grid-template-columns:repeat(5,1fr)}@media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.pb{height:6px;background:rgba(244,243,239,.1);margin-top:4px}.pb i{display:block;height:100%;background:var(--gold)}.pb.hi i{background:var(--bad)}
+input{font:inherit;font-size:12px;background:transparent;color:var(--white);border:1px solid var(--hair);padding:8px 10px;border-radius:0;min-width:0}
+.ed{display:none;margin-top:8px;padding:10px;border:1px dashed var(--hair)}.ed.on{display:block}.ed label{font-size:11px;color:var(--mid);display:inline-flex;flex-direction:column;gap:3px;margin-right:8px}
+.ed input{width:92px}.ed input.nt{width:180px}small.m{color:var(--mid)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:90vw;padding:12px 18px;border:1px solid var(--hair2);background:#1b1b1e;color:var(--white);font-size:13px;z-index:50;display:none}#toast.ok{border-color:var(--ok)}#toast.bad{border-color:var(--bad);color:var(--bad)}
+.pl input{width:100px}.pl td{vertical-align:middle}
+</style>
+<script src="/kr/ds-mfa.js?v=f9b187121a"></script>
+<script>if(location.hash==="#embed"&&window.top!==window.self){document.documentElement.classList.add("embed");document.write("<style>.embed .tag{display:none}.embed .wrap{padding-top:6px}</style>")}</script>
+<link rel="stylesheet" href="/kr/admin-ui.css?v=29e5e2cf79">
+</head>
+<body>
+<div class="wrap" id="app" style="display:none">
+  <div class="tag">DATASMITH ADMIN</div>
+  <h1>용량 관리</h1>
+  <p class="sub">이용자별 사용량을 집계하고, 추가 용량 신청을 승인하거나 직접 용량을 더해 줍니다. 결제는 연결돼 있지 않아 승인 시 바로 추가됩니다. 집계는 최근 접속한 500명 기준입니다.</p>
+  <p class="msg" id="msg" role="status"></p>
+  <div id="sum">불러오는 중입니다</div>
+  <div class="card"><h2>등급별 기본 용량 <small class="m">· 숫자를 고치고 저장하면 그 등급 모두에게 바로 적용됩니다</small></h2><div id="plans">불러오는 중입니다</div></div>
+  <div class="card"><h2>추가 용량 신청 <small class="m" id="pcount"></small></h2><div id="req">불러오는 중입니다</div></div>
+  <div class="card"><h2>이용자별 사용량</h2>
+    <div class="row" style="margin-top:0"><input id="q" type="search" placeholder="이메일 일부로 검색" autocomplete="off" style="flex:1;min-width:180px"><button id="go" class="primary">검색</button><button id="rv" type="button" aria-pressed="false" title="이메일을 가리지 않고 보여 줍니다. 이 조회는 감사 로그에 기록됩니다.">이메일 원본 보기</button></div>
+    <div id="list" style="margin-top:10px">불러오는 중입니다</div></div>
+</div>
+<div id="blocked"><h1>접근 권한이 없습니다</h1><p class="sub">최고관리자만 볼 수 있는 화면입니다.</p></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
+<script>
+"use strict";
+var sb=supabase.createClient('https://ocxnznvfunoorxyrfjnl.supabase.co','sb_publishable_OEBxeOKQNSVPp-UZSnmEXQ_xT19C1-9');
+var $=function(i){return document.getElementById(i)};
+var TIER={free:'무료',plus:'견습',premium:'숙련',elite:'달인',business:'Business',master:'명장',super:'장인'};
+var SHOW=false;function mk(e){e=String(e==null?'':e);if(SHOW)return e;var i=e.indexOf('@');return i<2?'****':e.slice(0,2)+'****'+e.slice(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function msg(t,bad){var m=$('msg');m.textContent=t||'';m.className='msg '+(bad?'bad':'ok');
+  var o=document.getElementById('toast');if(!o){o=document.createElement('div');o.id='toast';o.setAttribute('role','status');document.body.appendChild(o)}
+  o.textContent=t||'';o.className=bad?'bad':'ok';o.style.display=t?'block':'none';clearTimeout(msg.t);msg.t=setTimeout(function(){o.style.display='none'},bad?9000:3500)}
+function fmt(b){b=+b||0;if(b>=1073741824)return (b/1073741824).toFixed(2).replace(/\.?0+$/,'')+'GB';if(b>=1048576)return (b/1048576).toFixed(1).replace(/\.0$/,'')+'MB';return Math.max(0,Math.round(b/1024))+'KB'}
+function bar(u,q){var p=q>0?Math.min(100,Math.round(u*100/q)):100;return '<div class="pb'+(p>=90?' hi':'')+'"><i style="width:'+p+'%"></i></div><small class="m">'+fmt(u)+' / '+fmt(q)+' ('+p+'%)</small>'}
+function nice(e){return String(e||'').indexOf('does not exist')>-1||String(e||'').indexOf('Could not find')>-1?'SQL 1042 를 먼저 실행하시길 바랍니다.':e}
+async function boot(){
+  var s=await sb.auth.getSession();
+  if(!(s&&s.data&&s.data.session)){location.replace('/login.html?next='+encodeURIComponent('/admin-storage.html'));return}
+  if(window.DSMFA){try{await DSMFA.ensure(sb)}catch(e){}} var ia=await sb.rpc('datasmith_is_super_admin');
+  if(!(ia&&ia.data===true)){$('blocked').style.display='block';return}
+  $('app').style.display='block';
+  $('rv').onclick=async function(){SHOW=!SHOW;this.setAttribute('aria-pressed',SHOW);this.textContent=SHOW?'이메일 가리기':'이메일 원본 보기';if(SHOW){try{await sb.rpc('admin_audit_reveal',{p_page:'storage'})}catch(e){}}loadReq();loadList()};$('go').onclick=loadList;$('q').onkeydown=function(e){if(e.key==='Enter')loadList()};
+  loadAll();
+}
+var PLAN={};
+async function loadPlans(){
+  var r=await sb.from('datasmith_storage_plans').select('tier,label,quota_bytes,db_quota_bytes,sort').order('sort');
+  if(r.error||!r.data){$('plans').innerHTML=esc(r.error?r.error.message:'없음');return}
+  r.data.forEach(function(p){PLAN[p.tier]=p});
+  $('plans').innerHTML='<div class="tw"><table class="pl"><tr><th>등급</th><th>사진·파일 (GB)</th><th>기록 데이터 (MB)</th><th></th></tr>'+r.data.map(function(p){return '<tr><td>'+esc(p.label)+'</td><td><input type="number" min="0" step="0.5" data-pf="'+p.tier+'" value="'+(+(p.quota_bytes/1073741824).toFixed(2))+'"></td><td><input type="number" min="0" step="10" data-pd="'+p.tier+'" value="'+Math.round(p.db_quota_bytes/1048576)+'"></td><td><button class="primary" data-ps="'+p.tier+'">저장</button></td></tr>'}).join('')+'</table></div>';
+  $('plans').querySelectorAll('[data-ps]').forEach(function(b){b.onclick=function(){savePlan(b.dataset.ps)}});
+}
+async function savePlan(t){
+  var f=parseFloat(document.querySelector('[data-pf="'+t+'"]').value),d=parseFloat(document.querySelector('[data-pd="'+t+'"]').value);
+  if(!(f>=0&&d>=0))return msg('숫자를 확인해 주시길 바랍니다.',true);
+  if(!confirm((PLAN[t]?PLAN[t].label:t)+' 등급의 기본 용량을 사진·파일 '+f+'GB, 기록 데이터 '+d+'MB 로 바꾸시겠습니까? 해당 등급 모든 이용자에게 적용됩니다.'))return;
+  var r=await sb.rpc('admin_storage_plan_set',{p_tier:t,p_file_bytes:Math.round(f*1073741824),p_db_bytes:Math.round(d*1048576)});
+  if(r.error)return msg('저장하지 못했습니다 — '+(/does not exist|Could not find/.test(r.error.message)?'SQL 1043 을 먼저 실행하시길 바랍니다.':r.error.message),true);
+  msg('기본 용량을 저장했습니다.');loadAll();
+}
+function loadAll(){loadPlans().then(function(){loadList()});loadSum();loadReq()}
+async function loadSum(){
+  var r=await sb.rpc('admin_storage_summary');
+  if(r.error){$('sum').innerHTML='<div class="card">불러오지 못했습니다 — '+esc(nice(r.error.message))+'</div>';return}
+  var d=r.data;
+  var h='<div class="kpis"><div class="kpi"><small>전체 이용자</small><b>'+d.users_total+'명</b></div><div class="kpi"><small>사진·파일 사용</small><b>'+fmt(d.file_used)+'</b></div><div class="kpi"><small>기록 데이터 사용</small><b>'+fmt(d.db_used)+'</b></div><div class="kpi"><small>승인 대기 신청</small><b>'+d.pending+'건</b></div><div class="kpi"><small>집계 대상</small><b>'+d.sampled+'명</b></div></div>';
+  h+='<div class="card"><h2>등급별</h2><div class="tw"><table><tr><th>등급</th><th>인원</th><th>사진·파일</th><th>기록 데이터</th></tr>'+(d.by_tier||[]).map(function(t){return '<tr><td>'+esc(TIER[t.tier]||t.tier)+'</td><td>'+t.users+'</td><td>'+fmt(t.file_used)+'</td><td>'+fmt(t.db_used)+'</td></tr>'}).join('')+'</table></div></div>';
+  $('sum').innerHTML=h;
+}
+async function loadReq(){
+  var r=await sb.rpc('admin_storage_requests');
+  if(r.error){$('req').innerHTML=esc(nice(r.error.message));return}
+  var a=r.data||[];$('pcount').textContent=a.length?'· 대기 '+a.length+'건':'';
+  if(!a.length){$('req').innerHTML='<p class="sub">대기 중인 신청이 없습니다.</p>';return}
+  $('req').innerHTML='<div class="tw"><table><tr><th>이메일</th><th>신청</th><th>메모</th><th>신청일</th><th>처리</th></tr>'+a.map(function(x){return '<tr><td>'+esc(mk(x.r_email))+'</td><td>+'+x.r_gb+'GB</td><td>'+esc(x.r_note)+'</td><td>'+esc(String(x.r_created).slice(0,10))+'</td><td><select data-d="'+x.r_id+'" aria-label="기간"><option value="">계속</option><option value="30">30일</option><option value="90">90일</option><option value="365">1년</option></select> <button class="primary" data-ok="'+x.r_id+'">승인</button> <button data-no="'+x.r_id+'">거절</button></td></tr>'}).join('')+'</table></div>';
+  $('req').querySelectorAll('[data-ok]').forEach(function(b){b.onclick=function(){resolve(+b.dataset.ok,true)}});
+  $('req').querySelectorAll('[data-no]').forEach(function(b){b.onclick=function(){resolve(+b.dataset.no,false)}});
+}
+async function resolve(id,ok){
+  var d=document.querySelector('[data-d="'+id+'"]'),days=d&&d.value?+d.value:null;
+  if(!confirm(ok?'승인하면 바로 추가 용량이 반영됩니다. 승인하시겠습니까?':'이 신청을 거절하시겠습니까?'))return;
+  var r=await sb.rpc('admin_storage_resolve',{p_id:id,p_approve:ok,p_days:days,p_note:ok?'':'거절'});
+  if(r.error)return msg('처리하지 못했습니다 — '+r.error.message,true);
+  msg(ok?'승인했습니다.':'거절했습니다.');loadAll();
+}
+var ROWS={};
+async function loadList(){
+  var r=await sb.rpc('admin_storage_list',{p_q:$('q').value.trim(),p_limit:50});
+  if(r.error){$('list').innerHTML=esc(nice(r.error.message));return}
+  var a=r.data||[];ROWS={};a.forEach(function(x){ROWS[x.r_user]=x});
+  if(!a.length){$('list').innerHTML='<p class="sub">이용자가 없습니다.</p>';return}
+  $('list').innerHTML='<div class="tw"><table><tr><th>이메일 · 등급</th><th>사진·파일</th><th>기록 데이터</th><th>추가 용량</th></tr>'+a.map(function(x){
+    var ex=(x.r_extra>0||x.r_extra_db>0)?'+'+fmt(x.r_extra)+' / +'+fmt(x.r_extra_db)+(x.r_expires?'<br><small class="m">~'+esc(String(x.r_expires).slice(0,10))+'</small>':''):'<small class="m">없음</small>';
+    return '<tr><td>'+esc(mk(x.r_email))+'<br><small class="m">'+esc(TIER[x.r_tier]||x.r_tier)+'</small></td><td>'+bar(x.r_file_used,x.r_file_quota)+'</td><td>'+bar(x.r_db_used,x.r_db_quota)+'</td><td>'+ex+'<br><button data-ed="'+x.r_user+'">설정</button><div class="ed" id="ed-'+x.r_user+'"><label>사진·파일 총 용량(GB)<input type="number" min="0" step="0.5" data-f="gb" value="'+(+(x.r_file_quota/1073741824).toFixed(2))+'"></label><label>기록 데이터 총 용량(MB)<input type="number" min="0" step="10" data-f="mb" value="'+Math.round(x.r_db_quota/1048576)+'"></label><label>기간(일, 빈칸=계속)<input type="number" min="1" max="3650" data-f="days"></label><label>메모<input class="nt" data-f="note" maxlength="200"></label><button class="primary" data-sv="'+x.r_user+'">저장</button><div class="sub" style="margin-top:6px">등급 기본('+(PLAN[x.r_tier]?fmt(PLAN[x.r_tier].quota_bytes)+' / '+fmt(PLAN[x.r_tier].db_quota_bytes):'?')+')보다 큰 만큼이 「추가 용량」으로 저장됩니다. 기본보다 작게는 못 하고, 그때는 위 「등급별 기본 용량」을 고치시길 바랍니다.</div></div></td></tr>'}).join('')+'</table></div>';
+  $('list').querySelectorAll('[data-ed]').forEach(function(b){b.onclick=function(){$('ed-'+b.dataset.ed).classList.toggle('on')}});
+  $('list').querySelectorAll('[data-sv]').forEach(function(b){b.onclick=function(){save(b.dataset.sv)}});
+}
+async function save(uid){
+  var box=$('ed-'+uid),g=function(f){return box.querySelector('[data-f="'+f+'"]').value},x=ROWS[uid]||{},pl=PLAN[x.r_tier];
+  var gb=parseFloat(g('gb')),mb=parseFloat(g('mb')),days=g('days')?parseInt(g('days'),10):null;
+  if(!(gb>=0&&mb>=0)||(days!=null&&!(days>0)))return msg('숫자를 확인해 주시길 바랍니다.',true);
+  if(!pl)return msg('등급 기본 용량을 불러오지 못했습니다. 새로고침해 주시길 바랍니다.',true);
+  var ef=Math.round(gb*1073741824)-pl.quota_bytes,ed=Math.round(mb*1048576)-pl.db_quota_bytes;
+  if(ef<0||ed<0)return msg('등급 기본 용량('+fmt(pl.quota_bytes)+' / '+fmt(pl.db_quota_bytes)+')보다 작게는 설정할 수 없습니다. 위 「등급별 기본 용량」을 고쳐 주시길 바랍니다.',true);
+  if(!confirm(mk(x.r_email)+' 의 총 용량을 사진·파일 '+gb+'GB, 기록 데이터 '+mb+'MB 로 설정하시겠습니까? (추가분: 파일 '+fmt(ef)+', 데이터 '+fmt(ed)+')'))return;
+  var r=await sb.rpc('admin_storage_set_extra',{p_user:uid,p_extra_bytes:ef,p_days:days,p_note:g('note'),p_extra_db_bytes:ed});
+  if(r.error)return msg('저장하지 못했습니다 — '+r.error.message+' (SQL 1035 를 최신으로 다시 실행해 보시길 바랍니다)',true);
+  msg('저장했습니다. 총 용량이 바뀌었습니다.');loadAll();
+}
+boot();
+</script>
+<script src="/datasmith-envbanner.js"></script></body>
+</html>

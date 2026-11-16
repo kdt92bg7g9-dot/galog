@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en" data-ds-lang="en">
+<head><script>try{localStorage.setItem("ds-lang","en")}catch(e){}</script><link rel="alternate" hreflang="ko" href="https://datasmith.co.kr/kr/admin-console.html"><link rel="alternate" hreflang="en" href="https://datasmith.co.kr/en/admin-console.html">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://ocxnznvfunoorxyrfjnl.supabase.co wss://ocxnznvfunoorxyrfjnl.supabase.co https://cdn.jsdelivr.net https://api.emailjs.com https://api.mymemory.translated.net; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>DATASMITH ADMIN CONSOLE</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--bg:#0A0A0B;--side:#0F0F11;--coal:#121214;--white:#F4F3EF;--mid:#8E8D8A;--hair:rgba(244,243,239,.14);--hair2:rgba(244,243,239,.4);--gold:#E3C98F;--hd:56px}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--white);font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
+header{position:fixed;top:0;left:0;right:0;height:var(--hd);display:flex;align-items:center;gap:14px;padding:0 18px;background:var(--bg);border-bottom:1px solid var(--hair);z-index:5}
+header .logo{font-weight:800;letter-spacing:.22em;font-size:13px}header .logo i{font-style:normal;color:var(--gold)}
+header .con{font-size:10px;letter-spacing:.3em;color:var(--mid);border-left:1px solid var(--hair);padding-left:14px;white-space:nowrap}
+header .sp{flex:1}
+header a.logo{border:0;padding:0}header #navtog{display:flex;align-items:center;justify-content:center;width:38px;height:36px;padding:0;color:var(--white)}
+body.nc #nav{display:none}body.nc main{left:0}
+header a,header button{font:inherit;font-size:12px;color:var(--mid);text-decoration:none;background:none;border:1px solid var(--hair);padding:7px 12px;cursor:pointer}
+header a:hover,header button:hover{color:var(--white);border-color:var(--hair2)}
+.who{font-size:11px;letter-spacing:.12em;padding:3px 9px;border:1px solid var(--gold);color:var(--gold);white-space:nowrap}
+nav{position:fixed;top:var(--hd);left:0;bottom:0;width:236px;background:var(--side);border-right:1px solid var(--hair);overflow-y:auto;padding:18px 12px 30px}
+nav h3{font-size:10px;letter-spacing:.26em;color:var(--mid);font-weight:600;margin:20px 8px 8px}nav h3:first-child{margin-top:0}
+nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;font-size:13px;color:rgba(244,243,239,.82);background:none;border:0;border-left:2px solid transparent;padding:10px 10px;cursor:pointer}
+nav button svg{width:17px;height:17px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+nav button:hover{background:rgba(244,243,239,.05)}
+nav button.kid{padding:8px 10px 8px 36px;font-size:12.5px;opacity:.92}nav button.kid svg{width:15px;height:15px}
+nav button[aria-current=page]{background:rgba(227,201,143,.1);border-left-color:var(--gold);color:var(--white);font-weight:600}
+nav button[aria-current=page] svg{stroke:var(--gold);opacity:1}
+main{position:fixed;top:var(--hd);left:236px;right:0;bottom:0}
+main iframe{width:100%;height:100%;border:0;background:var(--bg);display:block}
+#home{position:absolute;inset:0;overflow:auto;padding:30px 28px 60px}
+#home h1{font-size:22px;font-weight:700;margin-bottom:4px}#home .sub{color:var(--mid);font-size:12.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:22px}
+.tile{display:block;text-align:left;font:inherit;color:var(--white);background:var(--coal);border:1px solid var(--hair);padding:18px;cursor:pointer}
+.tile:hover{border-color:var(--gold)}.tile svg{width:22px;height:22px;stroke:var(--gold);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tile b{display:block;margin-top:10px;font-size:14px}.tile span{display:block;font-size:11.5px;color:var(--mid);margin-top:3px;line-height:1.55}
+.grp{font-size:10px;letter-spacing:.26em;color:var(--mid);margin:26px 0 -10px}
+body.chk header,body.chk #nav,body.chk #main{visibility:hidden}
+#blocked a,#blocked button{display:inline-block;margin:6px 4px 0;padding:11px 18px;border:1px solid var(--hair2);background:none;color:var(--white);font:inherit;font-size:13px;text-decoration:none;cursor:pointer}#blocked a.pri{background:var(--white);color:#0A0A0B}
+#blocked{display:none;text-align:center;padding:120px 20px}#blocked h1{font-size:20px}
+nav .qw{position:sticky;top:-18px;background:var(--side);padding:0 0 10px;margin:-2px 0 4px;z-index:2}
+nav #q{width:100%;font:inherit;font-size:13px;color:var(--white);background:rgba(244,243,239,.06);border:1px solid var(--hair);border-radius:8px;padding:9px 12px}
+nav #q:focus{outline:2px solid var(--gold);outline-offset:1px}
+.tile{border-radius:10px}
+#home .tile b{font-size:14.5px}
+@media(max-width:820px){
+  nav .qw{position:static;flex:0 0 150px;padding:0;margin:0}
+  :root{--hd:52px;--nav:48px}
+  header .con{display:none}header{padding:0 12px}
+  nav{top:var(--hd);width:auto;right:0;bottom:auto;height:var(--nav);display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid var(--hair);padding:6px 10px;-webkit-overflow-scrolling:touch}
+  nav h3{display:none}nav button{width:auto;flex:0 0 auto;white-space:nowrap;border-left:0;border:1px solid var(--hair);padding:8px 12px;border-radius:999px}
+  nav button[aria-current=page]{border-color:var(--gold)}
+  main{top:calc(var(--hd) + var(--nav));left:0}
+  body.nc main{top:var(--hd)}
+  #home{padding:22px 16px 50px}
+}
+</style>
+<link rel="stylesheet" href="/en/admin-ui.css?v=29e5e2cf79">
+</head>
+<body class="chk">
+<header><button type="button" id="navtog" aria-label="메뉴 접기·펼치기" aria-expanded="true" title="메뉴 접기·펼치기"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><a class="logo" href="/en/" aria-label="서비스 화면으로 돌아가기" title="서비스 화면으로"><img src="/en/brand/datasmith-on-dark.svg?v=31e8f82b17" alt="DATASMITH" style="height:18px;width:auto;display:block"></a><span class="con">ADMIN CONSOLE</span><span class="sp"></span><span class="who" id="who"></span><a href="/en/account.html">Account</a></header>
+<nav id="nav" aria-label="관리 메뉴"></nav>
+<main id="main"><div id="home"></div></main>
+<div id="blocked"><h1>접근 권한이 없습니다</h1><p style="color:var(--mid);margin-top:8px;font-size:13px">이 화면은 최고관리자만 열 수 있습니다.<br>아래 버튼으로 돌아가 주시길 바랍니다.</p><div style="margin-top:18px"><a class="pri" href="/en/account.html">내 계정으로 돌아가기</a><a href="/en/">홈으로</a></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
+<script src="/en/ds-mfa.js?v=f9b187121a"></script>
+<script>
+"use strict";
+var sb=supabase.createClient('https://ocxnznvfunoorxyrfjnl.supabase.co','sb_publishable_OEBxeOKQNSVPp-UZSnmEXQ_xT19C1-9');
+var $=function(i){return document.getElementById(i)};
+var IC={
+ disk:'<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
+ key:'<path d="M14 10a4 4 0 1 0-3.5 4M11 13l9 9M16 18l3-3"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20v-1a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v1M16 4.6a3.5 3.5 0 0 1 0 6.8M21 20v-1a4 4 0 0 0-3-3.9"/>',
+ moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
+ bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',
+ sliders:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+ chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/>',
+ dumbbell:'<path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/>',
+ shield:'<path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+ card:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/>',
+ pulse:'<path d="M3 12h4l2-6 4 12 2-6h6"/>',
+ star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'
+};
+/**/
+var GROUPS=[
+ {t:'회원',items:[
+  {id:'members',n:'Permissions',i:'users',u:'/admin-members.html',d:'회원 등급·이용 서비스·만료일을 바꾸고, 같은 화면 위쪽에서 Redeem Code 관리(체험 종료 승인/철회 포함)와 Credit 관리로 넘어갑니다.',super:1,
+   kids:[{id:'payments',n:'결제 관리',i:'card',u:'/admin-payments.html',d:'결제 스위치(기본 꺼짐)·가격표·주문 현황.',super:1}]},
+  {id:'storage',n:'용량 관리',i:'disk',u:'/admin-storage.html',d:'이용자별 사용량 집계, 추가 용량 신청 승인·직접 부여.',super:1},
+  /**/
+  ...(/staging|localhost|127\.0\.0\.1/.test(location.hostname) ? [{id:'lifeties',n:'Lifeties 접속 관리',i:'key',u:'/admin-lifeties.html',d:'별개 프로젝트 Lifeties에 들어갈 수 있는 계정을 정합니다.',super:1}] : []),
+  {id:'dormant',n:'휴면 관리',i:'moon',u:'/admin-dormant.html',d:'휴면 예정·휴면 계정을 확인합니다.',super:1},
+  {id:'everwalk',n:'Everwalk 관리',i:'pulse',u:'/admin-everwalk.html',d:'Pet 산책 공간 Everwalk 의 저장된 프로필(숨김)과 서비스 설정(열기·함께 걷기·안내 문구)을 따로 관리합니다.',super:1},
+  {id:'profiles',n:'프로필 관리',i:'pulse',u:'/admin-pets.html',d:'서비스별 프로필(Pet·CV·Business·Workout·커뮤니티 등)을 서비스별로 걸러서 조회합니다. 기록 내용은 볼 수 없고 조회는 감사 기록에 남습니다.',super:1}]},
+ {t:'문의·소통',items:[
+  {id:'chat',n:'실시간 문의',i:'chat',u:'/admin-chat.html',d:'회원 1:1 문의에 바로 답하고, 문의 유형·응답 시간·키워드를 분석합니다.',super:1},
+  {id:'community',n:'커뮤니티 관리',i:'chat',u:'/admin-community.html',d:'신고 처리, 제재, 이의 제기를 다룹니다.',super:1},
+  {id:'notice',n:'공지',i:'bell',u:'/admin-notice.html',d:'홈에 보이는 공지를 올리고 내립니다.',super:1},
+  {id:'workout',n:'파트너 관리',i:'dumbbell',u:'/admin-experts.html',d:'서비스별 파트너(전문가) 인증 심사와 신고를 처리합니다. 지금은 Workout 만 있습니다.',super:1}]},
+ {t:'분석',items:[
+  {id:'growth',n:'성장 분석',i:'pulse',u:'/admin-growth.html',d:'가입 후 단계·체험→Redeem Code→유료 여정·화면별 체류 시간·유입 경로·재방문·오류·알림 효과를 숫자로 봅니다.',super:1},
+  {id:'traffic',n:'트래픽 분석',i:'pulse',u:'/admin-traffic.html',d:'어느 서비스·화면·시간대에 방문이 몰리는지 분석합니다.',super:1},
+  {id:'feedback',n:'평가 관리',i:'star',u:'/admin-feedback.html',d:'별점·희망 구독료·의견 집계, 체험 종료 설문·코드 발급 현황과 CSV 내려받기.',super:1}]},
+ {t:'보안·시스템',items:[
+  {id:'health',n:'오류·상태',i:'pulse',u:'/admin-health.html',d:'이용자 화면 오류 모음, 공격 의심 내역(공격용 코드 입력·이용 제한·IP 차단) 집계, 알림 실패, 사이트 상태 점검.',super:1},
+  {id:'audit',n:'관리자 활동 기록',i:'shield',u:'/admin-audit.html',d:'관리자가 한 조회·변경 기록(수정·삭제 불가). 2단계 인증 상태는 내 계정에서.',super:1},
+  {id:'site',n:'조건 설정',i:'sliders',u:'/admin-site.html',d:'서비스별 공개·점검 등 홈페이지 조건을 설정합니다.',super:1}]}
+];
+/**/
+var HIDDEN=[
+  {id:'codes',n:'Redeem Code 관리',i:'key',u:'/admin-codes.html',d:'코드 생성·발급 현황·체험 종료 승인/철회.',super:1},
+  {id:'credits',n:'Credits',i:'star',u:'/admin-credits.html',d:'크레딧 발행·수정·회수, 7일 연속 보상·유효기간 설정, 이용자별 내역.',super:1}];
+var ROLE='admin',ITEMS=[];
+function svg(n){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(IC[n]||'')+'</svg>'}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function build(){
+  var nav='',home='<h1>ADMIN CONSOLE</h1><p class="sub">운영에 필요한 모든 관리 화면을 한곳에 모았습니다. 왼쪽(모바일은 위) 메뉴에서 골라 주시길 바랍니다.</p>';
+  GROUPS.forEach(function(g){
+    var its=g.items.filter(function(x){return !x.super||ROLE==='super_admin'});if(!its.length)return;
+    nav+='<h3>'+esc(g.t)+'</h3>';home+='<div class="grp">'+esc(g.t)+'</div><div class="grid">';
+    function put(x,kid){ITEMS.push(x);
+      nav+='<button data-id="'+x.id+'"'+(kid?' class="kid"':'')+'>'+svg(x.i)+esc(x.n)+'</button>';
+      home+='<button class="tile" data-id="'+x.id+'">'+svg(x.i)+'<b>'+esc(x.n)+'</b><span>'+esc(x.d)+'</span></button>'}
+    its.forEach(function(x){put(x,false);(x.kids||[]).forEach(function(c){if(!c.super||ROLE==='super_admin')put(c,true)})});
+    home+='</div>';
+  });
+  if(ROLE==='super_admin')HIDDEN.forEach(function(x){ITEMS.push(x)});
+  var rec=recentList().map(function(id){return ITEMS.filter(function(x){return x.id===id})[0]}).filter(Boolean);
+  if(rec.length){home=home.replace('<div class="grp">','<div class="grp">최근 연 화면</div><div class="grid">'+rec.map(function(x){return '<button class="tile" data-id="'+x.id+'">'+svg(x.i)+'<b>'+esc(x.n)+'</b><span>'+esc(x.d)+'</span></button>'}).join('')+'</div><div class="grp">')}
+  $('nav').innerHTML='<div class="qw"><input id="q" type="search" placeholder="메뉴 검색 ( / )" aria-label="메뉴 검색" autocomplete="off"></div>'+nav;$('home').innerHTML=home;
+  $('q').addEventListener('input',function(){filter(this.value)});
+  document.addEventListener('keydown',function(e){if(e.key==='/'&&!/^(input|textarea|select)$/i.test((e.target.tagName||''))){e.preventDefault();var q=$('q');if(q){if(document.body.classList.contains('nc'))document.body.classList.remove('nc');q.focus()}}});
+  document.body.addEventListener('click',function(e){var b=e.target.closest('[data-id]');if(b)open(b.dataset.id,true)});
+  window.addEventListener('hashchange',route);
+}
+function open(id,push){
+  var it=ITEMS.filter(function(x){return x.id===id})[0];
+  if(!it){$('main').innerHTML='<div id="home"></div>';build2Home();mark(null);return}
+  if(push&&location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+  $('main').innerHTML='<iframe title="'+esc(it.n)+'" src="'+it.u+'#embed"></iframe>';
+  mark(id);recent(id);document.title=it.n+' · DATASMITH ADMIN CONSOLE';
+}
+var HOME='';function build2Home(){$('home').innerHTML=HOME;var q=$('q');if(q)filter(q.value)}
+function filter(v){v=String(v||'').trim().toLowerCase();
+  document.querySelectorAll('#nav button[data-id]').forEach(function(b){var it=ITEMS.filter(function(x){return x.id===b.dataset.id})[0];var ok=!v||(it&&(it.n+' '+it.d).toLowerCase().indexOf(v)>-1);b.style.display=ok?'':'none'});
+  document.querySelectorAll('#nav h3').forEach(function(h){var n=h.nextElementSibling,any=false;while(n&&n.tagName!=='H3'){if(n.style.display!=='none'&&n.dataset&&n.dataset.id)any=true;n=n.nextElementSibling}h.style.display=any||!v?'':'none'});
+  document.querySelectorAll('#home .tile').forEach(function(b){var it=ITEMS.filter(function(x){return x.id===b.dataset.id})[0];b.style.display=(!v||(it&&(it.n+' '+it.d).toLowerCase().indexOf(v)>-1))?'':'none'});
+  document.querySelectorAll('#home .grid').forEach(function(g){var any=Array.prototype.some.call(g.children,function(c){return c.style.display!=='none'});g.style.display=any?'':'none';if(g.previousElementSibling&&g.previousElementSibling.classList.contains('grp'))g.previousElementSibling.style.display=any?'':'none'});
+}
+function recent(id){try{var r=JSON.parse(localStorage.getItem('ds-adm-recent')||'[]').filter(function(x){return x!==id});r.unshift(id);localStorage.setItem('ds-adm-recent',JSON.stringify(r.slice(0,4)))}catch(e){}}
+function recentList(){try{return JSON.parse(localStorage.getItem('ds-adm-recent')||'[]')}catch(e){return []}}
+function mark(id){if(id==='codes'||id==='credits')id='members';document.querySelectorAll('#nav button').forEach(function(b){if(b.dataset.id===id)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
+function route(){var id=location.hash.slice(1);if(id&&ITEMS.some(function(x){return x.id===id}))open(id,false);else if(!id){$('main').innerHTML='<div id="home"></div>';build2Home();mark(null);document.title='DATASMITH ADMIN CONSOLE'}}
+async function boot(){
+  var s=await sb.auth.getSession();
+  if(!(s&&s.data&&s.data.session)){location.replace('/login.html?next='+encodeURIComponent('/admin-console.html'+location.hash));return}
+  if(window.DSMFA){try{await DSMFA.ensure(sb)}catch(e){}} var a=await sb.rpc('datasmith_is_super_admin');
+  if(!(a&&a.data===true)){document.body.classList.remove('chk');document.querySelector('header').style.display='none';$('nav').style.display='none';$('main').style.display='none';$('blocked').style.display='block';return}
+  document.body.classList.remove('chk');
+  var r=await sb.rpc('datasmith_my_role');ROLE='super_admin';
+  $('who').textContent=ROLE==='super_admin'?'SUPER ADMIN':'ADMIN';
+  build();HOME=$('home').innerHTML;route();
+}
+boot();
+</script>
+<script>
+(function(){var K='ds.admin.nav',b=document.getElementById('navtog');if(!b)return;
+function set(c){document.body.classList.toggle('nc',c);b.setAttribute('aria-expanded',c?'false':'true');try{localStorage.setItem(K,c?'1':'0')}catch(e){}}
+try{if(localStorage.getItem(K)==='1')set(true)}catch(e){}
+b.addEventListener('click',function(){set(!document.body.classList.contains('nc'))});})();
+</script>
+<script src="/datasmith-envbanner.js"></script></body>
+</html>

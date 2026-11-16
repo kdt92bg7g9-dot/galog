@@ -1,0 +1,28 @@
+{
+  "name": "DATASMITH Pet",
+  "short_name": "Pet",
+  "id": "/en/pet/",
+  "start_url": "/en/pet/",
+  "scope": "/pet/",
+  "display": "standalone",
+  "background_color": "#0F4A3F",
+  "theme_color": "#0F4A3F",
+  "icons": [
+    {
+      "src": "/en/pet/assets/img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/en/pet/assets/img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/en/pet/assets/img/icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

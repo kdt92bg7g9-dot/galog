@@ -1,0 +1,65 @@
+{
+  "_안내": "BI/CI 소개 페이지(/brand.html)의 「Smith의 작품들」 목록입니다. 새 서비스를 만들면 여기에 한 항목을 추가하세요(docs/ADDING-A-SERVICE.md). key 는 /brand/<key>-on-dark.svg · -on-light.svg 로고 파일 이름과 같아야 합니다. scripts/check-brand-services.js 가 global-nav.js 의 서비스 목록과 이 파일을 비교합니다.",
+  "services": [
+    {
+      "key": "asset",
+      "name": "Asset",
+      "initial": "A/",
+      "color": "#8FBFE3",
+      "raw": "흩어진 자산 기록",
+      "made": "한눈에 보이는 자산의 가치",
+      "open": "새 자산이 더해질 때마다 가치를 다시 계산합니다.",
+      "what": "구매가가 아니라 지금의 가치를 봅니다."
+    },
+    {
+      "key": "pet",
+      "name": "Pet",
+      "initial": "P/",
+      "color": "#7FD1B9",
+      "raw": "반려동물의 하루",
+      "made": "돌봄의 기준이 되는 기록",
+      "open": "새 기록이 쌓일수록 더 정확한 돌봄을 찾아갑니다.",
+      "what": "돌봄 기록을 보호자 모두가 함께 봅니다."
+    },
+    {
+      "key": "cv",
+      "name": "CV",
+      "initial": "C/",
+      "color": "#C0CE7A",
+      "raw": "경력의 조각들",
+      "made": "나를 설명하는 한 장의 문서",
+      "open": "경험이 늘 때마다 다시 다듬어 완성도를 높입니다.",
+      "what": "경력은 한 번 정리하고 지원할 때마다 씁니다."
+    },
+    {
+      "key": "workout",
+      "name": "Workout",
+      "initial": "W/",
+      "color": "#F0A58F",
+      "raw": "땀으로 남긴 운동 기록",
+      "made": "다음 운동의 근거가 되는 데이터",
+      "open": "기록이 쌓일수록 나에게 맞는 방식을 찾아갑니다.",
+      "what": "종목이 달라도 기록은 한곳에 쌓입니다."
+    },
+    {
+      "key": "envelope",
+      "name": "Envelope",
+      "initial": "E/",
+      "color": "#D79AAE",
+      "raw": "주고받은 마음의 기록",
+      "made": "잊지 않고 마음을 전하는 장부",
+      "open": "새 경조사가 더해질 때마다 사람과의 인연이 또렷해집니다.",
+      "what": "주고받은 경조사비를 근거 있는 숫자로."
+    },
+    {
+      "key": "business",
+      "name": "Business",
+      "initial": "B/",
+      "color": "#E8B04B",
+      "raw": "매출·비용의 숫자",
+      "made": "경영 판단을 돕는 손익의 윤곽",
+      "open": "새 거래가 기록될 때마다 윤곽이 또렷해집니다.",
+      "what": "매출을 입력하면 손익이 산출됩니다."
+    }
+  ]
+}

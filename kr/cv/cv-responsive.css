@@ -1,0 +1,134 @@
+/* CV 반응형 개선 레이어 (v2.28.2) — 기존 디자인 시스템(내비·서클·페이퍼 톤)을 유지하며 얹는 보정 레이어
+   · v2.28.1: 관리(편집) 화면의 좌측 내비(.admin .side)도 동일한 드로어로 통일 — 상단바 아래 펼치기
+     토글(.side__toggle) 스트립은 767px 이하에서 제거. CV 전 화면(열람·관리)에서 Asset·Pet과 같은 단일 메뉴.
+   · v2.28.0: 모바일 메뉴를 Asset 방식(공통 상단바 햄버거 + 왼쪽 슬라이드 드로어, 767px 경계)으로 통일.
+     v2.27.0의 자체 햄버거(.cv-burger)는 제거 — 기본 CSS의 .rail{display:none}을 이기지 못해
+     드로어가 작동하지 않던 결함을 display Override로 근본 수정.
+   · 모바일(≤640px): 모든 입력 폼 세로형 강제 + 터치 입력 UX(16px 입력 폰트로 iOS 확대 방지 등). */
+html,body{max-width:100%;overflow-x:hidden}
+.docwrap,.main,.doc{max-width:100%}
+.doc,.main,.rail,.mobilebar,.rail__name,.rail__role,.mobilebar__name{min-width:0;overflow-wrap:anywhere;word-break:break-word}
+.doc svg,.main svg{max-width:100%;height:auto}
+.rail__nav a{min-height:44px;display:flex;align-items:center}
+/* CV 자체 서비스 로고(심볼+레일 브랜드 블록) 제거 — 공통 상단바의 DATASMITH 브랜드는 그대로 */
+.brand__mark{display:none!important}
+.rail .brand{display:none!important}
+.rail__nav{margin-top:14px}
+/* v2.34.0: 레일·관리 사이드 드로어는 모든 화면 폭 공통 → /kr/datasmith-shell.css 로 이관.
+   여기에는 좁은 화면의 본문 폭 보정만 남깁니다. */
+@media (max-width:767px){
+  .doc,.main{width:100%!important;max-width:860px!important;margin:64px auto 0!important;padding-left:12px!important;padding-right:12px!important;float:none!important}
+  /* 2026-11-13: 미리보기 틀이 왼쪽으로 치우쳐 오른쪽 테두리만 보이던 것 — 좁은 화면에서는 양쪽 여백·테두리를 같게 */
+  html body .docwrap{padding-left:16px!important;padding-right:16px!important}
+  .docwrap>.doc{border-left:1px solid var(--line,rgba(127,127,127,.3))!important;border-right:1px solid var(--line,rgba(127,127,127,.3))!important}
+  .doc table,.main table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .doc td,.doc th,.main td,.main th{white-space:normal}
+}
+@media (max-width:640px){
+  /* ── 모든 입력 폼 세로형 강제 (가로 나열 금지) ── */
+  .row--2,.row--3{grid-template-columns:1fr}
+  .tl__item{grid-template-columns:1fr;gap:6px}
+  .grid2{grid-template-columns:1fr}
+  .kv{grid-template-columns:1fr;gap:6px 0}
+  .modal{padding:12px}
+  .modal__card{max-height:94svh}
+  .modal__foot{flex-wrap:wrap}
+  .modal__foot .btn{flex:1 1 auto;min-height:46px}
+  /* ── 터치 입력 UX: 16px 폰트(iOS 포커스 확대 방지)·충분한 높이·넉넉한 패딩 ── */
+  .input,textarea,select.input{font-size:16px;min-height:46px;padding:12px 14px;max-width:100%;width:100%;box-sizing:border-box}
+  .input--sel{height:46px;min-height:46px}
+  .field{min-width:0;width:100%;scroll-margin-bottom:110px}
+  .field .input,.field input,.field select,.field textarea{max-width:100%;min-width:0;width:100%;box-sizing:border-box}
+  textarea{min-height:120px}
+  .hint{overflow-wrap:anywhere}
+  .imgpick{flex-direction:column;align-items:stretch}
+  .imgpick__side{width:100%}
+  .imgpick__side .btn{min-height:46px}
+  .relpick__n{white-space:normal;overflow-wrap:anywhere}
+  .btn{height:46px;min-width:0}
+  .btn--sm{height:42px}
+  .doc,.main{padding-left:10px!important;padding-right:10px!important}
+  /* ── v2.28.2: 목록 행 세로 쌓임 — 항목명(위)→부가정보(아래) 순, 말줄임 없이 전체 표시 ── */
+  .itemrow{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:12px 0}
+  .itemrow__t{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;font-size:14px;line-height:1.6;flex:1 1 100%}
+  .itemrow__s{white-space:normal;overflow-wrap:anywhere;flex:1 1 auto;margin-right:auto}
+  .itemrow .btn,.itemrow .iconbtn{flex:none}
+  .pill{white-space:normal;overflow-wrap:anywhere}
+  .admin .panel td,.admin .panel th{white-space:normal}
+  .seccard__title{overflow-wrap:anywhere}
+}
+/* PC: 콘텐츠 최대 폭 + 중앙 정렬 (기존 유지) */
+@media (min-width:1024px){
+  .doc{max-width:860px;margin-left:auto;margin-right:auto}
+  .main{max-width:1080px;margin-left:auto;margin-right:auto}
+}
+
+/* 버튼·배지 글자 세로 쪼개짐 방지 — 줄 꽉 차면 다음 줄로 내려가고, 버튼은 글자 폭 유지 (v2.33.0) */
+.btn,.btn--sm,.btn--ghost,.btn--block,.chip,.badge,.tab{word-break:keep-all;white-space:nowrap;min-width:fit-content;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.actions,.modal__foot,[class*="btn-row"]{flex-wrap:wrap}
+/* v2.34.2: 관리 화면 표(.codetable) → 카드 목록. 모든 폭에서 같은 구조(모바일 1열 · 태블릿 2열 · PC 3열),
+   가로 스크롤·열 숨김 없음. 열 이름은 cv-ui.js 가 머리글에서 읽어 data-label 로 붙입니다. */
+.codetable{display:block;width:100%;border:0}
+.codetable thead{display:none}
+.codetable tbody{display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:768px){.codetable tbody{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1200px){.codetable tbody{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.codetable tr{display:block;border:1px solid var(--line);border-radius:12px;padding:6px 14px;background:var(--surface,#fff);min-width:0}
+.codetable td,.codetable th:nth-child(n),.codetable td:nth-child(n){display:flex!important;justify-content:space-between;align-items:flex-start;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);text-align:right;min-width:0;overflow-wrap:anywhere;word-break:break-word}
+.codetable tr td:last-child{border-bottom:0}
+.codetable td::before{content:attr(data-label);flex:0 0 auto;max-width:42%;font-size:11px;color:var(--muted);text-align:left;letter-spacing:.02em;word-break:keep-all}
+.codetable td[data-label=""]::before,.codetable td:not([data-label])::before{content:none}
+.codetable td .btn,.codetable td .iconbtn{flex:none}
+.panel{overflow-x:visible}
+
+/* v2.34.7: 페이지 헤더 액션 버튼은 같은 크기(높이·폭 균등) */
+.page-head .actions .btn,.pagehead .actions .btn{height:40px;flex:1 1 0;min-width:0;white-space:nowrap}
+@media (min-width:641px){.page-head .actions .btn,.pagehead .actions .btn{flex:0 0 auto;padding:0 18px}}
+
+/* v2.34.21: 정보 요청 카드 — 라벨/값 정렬 통일, 내용은 줄바꿈, 버튼은 하단 가로 균등 */
+.irtable td{align-items:flex-start!important}
+.irtable td.ir-v{display:flex!important;text-align:right;flex:1;min-width:0;max-width:none!important;color:var(--ink,#1a1a1a);font-size:13px;line-height:1.5;text-decoration:none}
+.irtable td.ir-v::before{flex:0 0 64px;max-width:64px}
+.irtable td.ir-msg{white-space:pre-wrap;overflow-wrap:anywhere}
+.irtable td.ir-actions{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;padding:12px 0 8px;text-align:center;white-space:normal!important}
+.irtable td.ir-actions::before{content:none!important}
+.irtable td.ir-actions .btn{width:100%;height:38px;white-space:normal;line-height:1.2;padding:0 8px;font-size:12px;margin:0}
+.irtable td.ir-actions .btn:only-child{grid-column:1/-1}
+
+/* v2.34.24: 페이지 헤더 안 버튼 묶음 위의 가로선·여백 제거 */
+.pagehead .actions--end,.pagehead__acts .actions--end{border-top:0!important;padding-top:0!important;margin-top:0!important}
+
+/* v2.34.25: 이력서 PDF 저장(인쇄) 시 공통 상단바 제외 */
+@media print{#ds-cbar,#os-bar,.cb-menu,[class*="cbar"]{display:none!important}}
+
+/* v2.34.28: 관리자 미리보기 — 어디서든 보이는 「관리자로 돌아가기」 바 */
+.pv-bar{position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 24px);padding:8px 8px 8px 16px;border-radius:999px;background:#101917;color:#fff;box-shadow:0 10px 30px -8px rgba(0,0,0,.45)}
+.pv-bar__t{font-size:12px;opacity:.75;white-space:nowrap}
+.pv-bar__b{height:38px;padding:0 16px;border:0;border-radius:999px;background:#fff;color:#101917;font:600 13px/1 inherit;cursor:pointer;white-space:nowrap}
+@media (max-width:420px){.pv-bar__t{display:none}.pv-bar{padding:6px}}
+@media print{.pv-bar{display:none!important}}
+
+/* v3.02.10: 열람 코드 화면 — 날짜 칸이 카드 밖으로 나오지 않게, 발급 이력 버튼은 2×2 균등, 떠 있는 버튼 아래 여백 */
+.field{min-width:0}
+.input[type="date"]{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;min-height:44px;text-align:left}
+.codetable td.code-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px 0 8px;text-align:center;white-space:normal!important}
+.codetable td.code-actions::before{content:none!important}
+.codetable td.code-actions .btn{width:100%;height:40px;margin:0;padding:0 8px;min-width:0}
+#code-form .btn{width:100%;height:44px}
+@media (max-width:640px){.main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}}
+/* 확인·입력 창이 열려 있는 동안에는 떠 있는 뒤로·도움말·빠른추가 버튼이 창의 버튼을 가리지 않게 숨김(창 안에 닫기·취소가 있음) */
+body:has(#modal-root .modal) #ds-back,body:has(#modal-root .modal) #ds-help,body:has(#modal-root .modal) #ds-fab{display:none!important}
+.modal__foot{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+
+/* 이력서 처음 시작 카드(2026-11-13): 가진 이력서로 한 번에 만들기를 먼저 — 색은 공통 토큰만 */
+.cvstart{margin:14px 0 18px;padding:18px 16px;border-radius:18px;border:1.5px solid var(--u-acc,var(--navy));background:var(--u-soft,transparent);color:var(--u-ink,inherit)}
+.cvstart__t{display:block;font-size:19px;font-weight:800;line-height:1.35}
+.cvstart__s{margin:6px 0 12px;font-size:14px;line-height:1.65;color:var(--u-ink2,inherit)}
+.cvstart__steps{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.cvstart__steps li{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border-radius:12px;background:var(--u-surf,transparent);border:1px solid var(--u-hair,rgba(127,127,127,.2));text-align:center;font-size:12.5px;line-height:1.4;word-break:keep-all;animation:cvsStep 4.5s infinite}
+.cvstart__steps li:nth-child(2){animation-delay:1.5s}.cvstart__steps li:nth-child(3){animation-delay:3s}
+.cvstart__steps i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font-style:normal;font-weight:800;background:var(--u-acc,var(--navy));color:var(--u-on,#fff)}
+@keyframes cvsStep{0%,30%{border-color:var(--u-acc,var(--navy));transform:translateY(-2px)}34%,100%{border-color:var(--u-hair,rgba(127,127,127,.2));transform:none}}
+@media (prefers-reduced-motion:reduce){.cvstart__steps li{animation:none}}
+.cvstart__go{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px!important;font-size:16px!important;font-weight:700!important;background:var(--u-acc,var(--navy))!important;color:var(--u-on,#fff)!important;border-color:var(--u-acc,var(--navy))!important}
+.cvstart__alt{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:8px}

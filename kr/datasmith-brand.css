@@ -1,0 +1,285 @@
+/* ============================================================================
+   DATASMITH BRAND v1 — 서비스별 포인트 색 + 공통 글자 크기 (v2.74.0)
+   · 배경·카드·버튼 모양은 Workout/Business 규격 그대로, 포인트(강조) 색만 서비스별로 다릅니다.
+   · 다크: 서비스 지정 색 / 라이트: 같은 색 계열의 진한 변형(흰 글씨 대비 4.5:1 이상)
+     Asset #8FBFE3 · Pet #7FD1B9 · CV #C0CE7A · Workout #F0A58F · Business #E8B04B · Envelope #D79AAE
+   · 겉모습 전용. 기능·데이터·권한·주소는 건드리지 않습니다. 되돌리기: global-nav.js 의 BRAND 주입 한 블록 삭제.
+   · html[data-ds-brand] 는 global-nav.js 가 지정합니다.
+   ============================================================================ */
+
+/* ── 1. Asset · Pet · CV : 기존 통일 레이어(--u-acc)의 색만 교체 ── */
+html[data-ds-brand="asset"]:root{--u-acc:#2F6F9F;--u-acc2:#3C80B3;--u-on:#FFFFFF;--u-soft:rgba(47,111,159,.11);--u-soft2:rgba(47,111,159,.05)}
+html[data-ds-service="pet"]  {--u-acc:#1F7A64;--u-acc2:#298E75;--u-on:#FFFFFF;--u-soft:rgba(31,122,100,.11);--u-soft2:rgba(31,122,100,.05)}
+html[data-ds-service="cv"]   {--u-acc:#5F6E1E;--u-acc2:#6F7F2A;--u-on:#FFFFFF;--u-soft:rgba(95,110,30,.12);--u-soft2:rgba(95,110,30,.06)}
+html[data-ds-brand="asset"][data-ds-theme="dark"]{--u-acc:#8FBFE3;--u-acc2:#A8CEEA;--u-on:#0C1E2C;--u-soft:rgba(143,191,227,.16);--u-soft2:rgba(143,191,227,.08)}
+html[data-ds-service="pet"][data-ds-theme="dark"]  {--u-acc:#7FD1B9;--u-acc2:#9BDECB;--u-on:#04211B;--u-soft:rgba(127,209,185,.16);--u-soft2:rgba(127,209,185,.08)}
+html[data-ds-service="cv"][data-ds-theme="dark"]   {--u-acc:#C0CE7A;--u-acc2:#CFDB93;--u-on:#1C2208;--u-soft:rgba(192,206,122,.16);--u-soft2:rgba(192,206,122,.08)}
+
+/* 기본 글자 크기 통일 (Asset 16 · Pet 15 → 14.5) */
+html[data-ds-service] body,html[data-ds-brand] body{font-size:14.5px;line-height:1.7;word-break:keep-all}
+
+/* ── 2. Workout · Business : 포인트 색(--gold/--goldink) 을 서비스 색으로 ── */
+/* 다크 */
+html[data-ds-brand="workout"]{--gold:#F0A58F;--goldink:#2A0F07}
+html[data-ds-brand="business"]{--gold:#E8B04B;--goldink:#1A1306}
+html[data-ds-brand="envelope"]{--gold:#D79AAE;--goldink:#2A1019}
+/* 라이트(기기 설정 따름) */
+@media (prefers-color-scheme:light){
+  html[data-ds-brand="workout"]:not([data-ds-theme]){--gold:#B4492B;--goldink:#FFFFFF}
+  html[data-ds-brand="business"]:not([data-ds-theme]){--gold:#8A5F10;--goldink:#FFFFFF}
+  html[data-ds-brand="envelope"]:not([data-ds-theme]){--gold:#94506A;--goldink:#FFFFFF}
+}
+/* 라이트(사용자 선택) / 다크(사용자 선택) */
+html[data-ds-brand="workout"][data-ds-theme="light"]{--gold:#B4492B;--goldink:#FFFFFF}
+html[data-ds-brand="business"][data-ds-theme="light"]{--gold:#8A5F10;--goldink:#FFFFFF}
+html[data-ds-brand="envelope"][data-ds-theme="light"]{--gold:#94506A;--goldink:#FFFFFF}
+html[data-ds-brand="workout"][data-ds-theme="dark"]{--gold:#F0A58F;--goldink:#2A0F07}
+html[data-ds-brand="business"][data-ds-theme="dark"]{--gold:#E8B04B;--goldink:#1A1306}
+html[data-ds-brand="envelope"][data-ds-theme="dark"]{--gold:#D79AAE;--goldink:#2A1019}
+/* 포인트 색 위의 글자색은 항상 --goldink (진한 색 위에 어두운 글씨가 되는 일 방지) */
+html[data-ds-brand] .chips button[aria-pressed=true]{color:var(--goldink)}
+
+/* ── 3. CV 관리 화면: 옛 고정 상단바용 위쪽 여백(64px) 제거 — 공통 상단바는 고정이 아니라 탭 위에 큰 빈칸이 생겼음 ── */
+@media (max-width:767px){
+  html[data-ds-service="cv"] main.main{margin-top:0!important;padding-top:4px!important}
+}
+
+/* ============================================================================
+   4·5. 모든 서비스 같은 모양 (v3.10.0) — 서비스를 옮겨 다녀도 이질감이 없도록 탭·카드·버튼·입력칸·숫자 카드의
+        모양(모서리·두께·크기)은 Business 기준 하나로 통일하고, 서비스마다 다른 것은 「포인트 색」 하나뿐.
+        (예전 v2.74.4·v2.74.6 의 서비스별 모서리·알약 탭·밑줄 탭 차이는 없앴어요 — OPERATING_RULES 12·16)
+   ============================================================================ */
+/* Asset 등록 ＋ 단추(자체 구현, 고정 남색)도 서비스 색으로 */
+html[data-ds-brand="asset"] button[aria-label="자산 등록 메뉴"]{background:var(--u-acc)!important;color:var(--u-on)!important}
+
+/* 위쪽 은은한 포인트 색 번짐 — 모든 서비스 같은 모양(선형), 색만 서비스 색 */
+html[data-ds-brand] body{background:linear-gradient(180deg,color-mix(in srgb,var(--u-acc,var(--gold)) 13%,var(--u-bg,var(--bg))) 0,var(--u-bg,var(--bg)) 300px) no-repeat,var(--u-bg,var(--bg))}
+html[data-ds-service] body{background:linear-gradient(180deg,color-mix(in srgb,var(--u-acc,var(--gold)) 13%,var(--u-bg,var(--bg))) 0,var(--u-bg,var(--bg)) 300px) no-repeat,var(--u-bg,var(--bg))}
+
+/* ============================================================================
+   6. 메뉴 아이콘 (v2.74.9) — 본체: /kr/datasmith-menuicons.js · 같은 크기(22px 아이콘·44px 타일)·같은 선 굵기·서비스 색
+   ============================================================================ */
+html{--mi-c:var(--u-acc,var(--gold,#E8B04B))}
+html .ds-mi{display:inline-block;flex:0 0 auto;width:22px;height:22px;font-style:normal;background:currentColor;-webkit-mask:var(--mi) center/contain no-repeat;mask:var(--mi) center/contain no-repeat;color:var(--mi-c)}
+html .ds-mit{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;font-style:normal;background:color-mix(in srgb,var(--mi-c) 14%,transparent)}
+/* 메뉴 카드: [아이콘 타일] [제목/설명] [›] */
+html .ds-hubc.hasmi,html .hubc.hasmi{grid-template-columns:44px 1fr 14px!important;column-gap:12px!important;align-items:center}
+html .ds-hubc.hasmi>.ds-mit,html .hubc.hasmi>.ds-mit{grid-column:1!important;grid-row:1/3!important}
+html .ds-hubc.hasmi>b,html .hubc.hasmi>b{grid-column:2!important;grid-row:1!important}
+html .ds-hubc.hasmi>span,html .hubc.hasmi>span{grid-column:2!important;grid-row:2!important}
+html .ds-hubc.hasmi>i,html .hubc.hasmi>i{grid-column:3!important;grid-row:1/3!important}
+/* 탭: 아이콘이 글자 위에 (선택된 탭은 글자색을 따라감) */
+html .tabs button.hasmi,html .ds-tabs button.hasmi{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;line-height:1.2}
+html .tabs button.hasmi .ds-mi.tab,html .ds-tabs button.hasmi .ds-mi.tab{width:19px;height:19px}
+html .ds-mi.hd{width:20px;height:20px;margin:0 9px 0 0;vertical-align:-4px;color:var(--mi-c)}
+html h2.ds-fold-h>.ds-mi.hd,html h3.ds-fold-h>.ds-mi.hd{margin-right:10px;vertical-align:baseline;align-self:center}
+html .tabs button[aria-selected=true] .ds-mi.tab,html .ds-tabs button[aria-selected=true] .ds-mi.tab{color:inherit}
+
+/* ── Pet 「함께 산책한 반려동물」 체크 칩: 체크 상자가 글자 위로 뜨던 정렬 문제 → 알약 칩 + 같은 크기 체크 상자 ── */
+html[data-ds-service="pet"] .wm-chk{display:inline-flex!important;align-items:center;gap:10px;min-height:48px;margin:0!important;padding:0 18px!important;border-radius:999px;border:1px solid var(--u-hair2);background:var(--u-surf)}
+html[data-ds-service="pet"] .wm-chk input{-webkit-appearance:none;appearance:none;display:grid;place-content:center;flex:0 0 22px;width:22px!important;height:22px!important;min-height:0!important;margin:0!important;padding:0!important;position:static;transform:none;border:2px solid var(--u-hair2);border-radius:7px;background:transparent}
+html[data-ds-service="pet"] .wm-chk input:checked{background:var(--u-acc);border-color:var(--u-acc)}
+html[data-ds-service="pet"] .wm-chk input:checked::after{content:"";width:6px;height:11px;border:solid var(--u-on);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+html[data-ds-service="pet"] .wm-chk span{display:inline!important;margin:0!important;font-weight:700;line-height:1}
+html[data-ds-service="pet"] .wm-chk:has(input:checked){border-color:var(--u-acc);background:var(--u-soft)}
+
+/* ============================================================================
+   7. 프리미엄 마감 (v2.75.0) — 5개 서비스 공통. 모양(모서리·색)은 건드리지 않고 "질감"만 다듬습니다.
+      · 글자 선명도·자간, 얇고 부드러운 테두리 + 아주 옅은 깊이감, 버튼 눌림/호버 반응, 포커스 링, 부드러운 전환
+      · 되돌리기: 이 §7 전체 삭제
+   ============================================================================ */
+html[data-ds-brand]{--ac:var(--u-acc,var(--gold,#E8B04B));--sh1:0 1px 2px rgba(15,18,24,.05),0 10px 28px -14px rgba(15,18,24,.16);--ease:cubic-bezier(.2,.7,.2,1)}
+html[data-ds-brand][data-ds-theme="dark"]{--sh1:0 1px 0 rgba(255,255,255,.05) inset,0 12px 30px -16px rgba(0,0,0,.7)}
+@media (prefers-color-scheme:dark){html[data-ds-brand]:not([data-ds-theme]){--sh1:0 1px 0 rgba(255,255,255,.05) inset,0 12px 30px -16px rgba(0,0,0,.7)}}
+html[data-ds-brand] body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-feature-settings:"tnum" 0}
+html[data-ds-brand] h1{letter-spacing:-.02em;line-height:1.3}
+html[data-ds-brand] h2{letter-spacing:-.012em}
+html[data-ds-brand] h3{letter-spacing:-.01em}
+html[data-ds-brand] ::selection{background:color-mix(in srgb,var(--ac) 28%,transparent)}
+/* 카드: 옅은 깊이감 */
+html[data-ds-brand] .card,html[data-ds-brand] .panel,html[data-ds-brand] .tile,html[data-ds-brand] .seccard,html[data-ds-brand] .kpi,html[data-ds-brand] .ds-hubc,html[data-ds-brand] .hubc,html[data-ds-brand] .ds-tabs,html[data-ds-brand] .tabs{box-shadow:var(--sh1)}
+html[data-ds-brand="pet"] .card,html[data-ds-brand="pet"] .ds-hubc{box-shadow:0 6px 22px rgba(20,40,34,.07)}
+html[data-ds-brand] .ds-hubc,html[data-ds-brand] .hubc{transition:transform .18s var(--ease),box-shadow .18s var(--ease),border-color .18s var(--ease)}
+@media (hover:hover){html[data-ds-brand] .ds-hubc:hover,html[data-ds-brand] .hubc:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--ac) 45%,var(--u-hair,var(--hair,#ccc)))}}
+html[data-ds-brand] .ds-hubc:active,html[data-ds-brand] .hubc:active{transform:scale(.99)}
+/* 버튼: 눌림·전환, 대표 버튼은 옅은 윗면 빛 */
+html[data-ds-brand] .btn,html[data-ds-brand] .btn-primary,html[data-ds-brand] .btn-ghost,html[data-ds-brand] .btn-line,html[data-ds-brand] .ds-btn,html[data-ds-brand] .iconb{transition:transform .12s var(--ease),background-color .18s var(--ease),border-color .18s var(--ease),box-shadow .18s var(--ease),opacity .18s}
+html[data-ds-brand] .btn:active,html[data-ds-brand] .btn-primary:active,html[data-ds-brand] .btn-ghost:active,html[data-ds-brand] .btn-line:active,html[data-ds-brand] .iconb:active{transform:scale(.985)}
+html[data-ds-brand] .btn.pri,html[data-ds-brand] .btn-primary,html[data-ds-brand="cv"] .btn:not(.btn--ghost):not(.btn--danger){box-shadow:0 1px 0 rgba(255,255,255,.22) inset,0 8px 18px -10px var(--ac)}
+/* 입력: 부드러운 포커스 */
+html[data-ds-brand] input,html[data-ds-brand] select,html[data-ds-brand] textarea{transition:border-color .18s var(--ease),box-shadow .18s var(--ease),background-color .18s}
+html[data-ds-brand] input:focus-visible,html[data-ds-brand] select:focus-visible,html[data-ds-brand] textarea:focus-visible{outline:none!important;border-color:var(--ac)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 18%,transparent)!important}
+html[data-ds-brand] a:focus-visible,html[data-ds-brand] button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+/* 탭·칩 전환 */
+html[data-ds-brand] .tabs button,html[data-ds-brand] .ds-tabs button,html[data-ds-brand] .chips button,html[data-ds-brand] .chip{transition:background-color .2s var(--ease),color .2s var(--ease),border-color .2s var(--ease),box-shadow .2s var(--ease)}
+/* 표·구분선: 더 가늘고 정돈 */
+html[data-ds-brand] table th{text-transform:none;letter-spacing:.01em}
+html[data-ds-brand] .tbl tbody tr{transition:background-color .15s}
+@media (hover:hover){html[data-ds-brand] .tbl tbody tr:hover{background:color-mix(in srgb,var(--ac) 5%,transparent)}}
+/* 숫자는 항상 가지런히 */
+html[data-ds-brand] .kpi .v,html[data-ds-brand] .num,html[data-ds-brand] .tbl td{font-variant-numeric:tabular-nums}
+/* 스크롤바(데스크톱) 얇게 */
+@media (hover:hover){html[data-ds-brand]{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ac) 35%,transparent) transparent}}
+/* 모션 줄이기 설정 존중 */
+@media (prefers-reduced-motion:reduce){html[data-ds-brand] *{transition:none!important;animation-duration:.01ms!important}}
+
+/* ============================================================================
+   SOFT v1 (스테이징 시안) — Business · Workout · Envelope 공통 화면을 밝고 단순한 카드형으로.
+   · 넉넉한 둥근 카드, 큰 숫자, 둥근 아이콘 방울, 알약 탭. 포인트 색은 서비스 색(--gold) 그대로.
+   · 겉모습 전용(기능·데이터·순서 변경 없음). 되돌리기: 이 블록 삭제.
+   · Lifeties 는 global-nav 를 쓰지 않아 data-ds-brand 가 없으므로 영향 없음.
+   ============================================================================ */
+html[data-ds-brand="business"],html[data-ds-brand="workout"],html[data-ds-brand="envelope"]{--r:14px;--soft:color-mix(in srgb,var(--gold) 13%,transparent)}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"])[data-ds-theme="light"]{--bg:#FAFAFA;--surf:#FFFFFF;--coal:#FFFFFF;--hair:rgba(10,10,11,.09);--hair2:rgba(10,10,11,.16);--ink:#111113;--mid:#6E6E73}
+@media (prefers-color-scheme:light){html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]):not([data-ds-theme]){--bg:#FAFAFA;--surf:#FFFFFF;--coal:#FFFFFF;--hair:rgba(10,10,11,.09);--hair2:rgba(10,10,11,.16);--ink:#111113;--mid:#6E6E73}}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) #app{max-width:880px;padding-top:24px}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) h1{font-size:20px;font-weight:800;letter-spacing:-.02em;line-height:1.35}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .head{margin-bottom:20px}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .head .sub{font-size:14.5px;margin-top:4px}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) h2{font-size:14.5px;font-weight:800;letter-spacing:-.01em}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .sub{font-size:12px;line-height:1.6}
+/* 카드 */
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .card{border-radius:22px;padding:17px;margin-bottom:12px;border-color:var(--hair);box-shadow:0 1px 2px rgba(10,10,11,.03)}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .card.tint{border-color:var(--hair);background:linear-gradient(180deg,var(--soft),transparent 70%),var(--surf)}
+/* 지표: 둥근 아이콘 방울 + 큰 숫자 */
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpis{gap:10px;margin-bottom:12px}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpi{position:relative;border-radius:20px;padding:14px 12px 13px 66px;min-height:70px;border-color:var(--hair);box-shadow:0 1px 2px rgba(10,10,11,.03);transition:transform .18s cubic-bezier(.2,.8,.2,1),border-color .2s ease}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpi::before{content:'';position:absolute;left:14px;top:14px;width:40px;height:40px;border-radius:13px;background:var(--soft)}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpi::after{content:'';position:absolute;left:24px;top:24px;width:20px;height:20px;background:var(--gold);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 17l6-6 4 4 8-8'/%3E%3Cpath d='M15 7h6v6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 17l6-6 4 4 8-8'/%3E%3Cpath d='M15 7h6v6'/%3E%3C/svg%3E") center/contain no-repeat}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpi:nth-child(4n+2)::after{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E")}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpi:nth-child(4n+3)::after{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20V10M10 20V4M16 20v-8M22 20H2'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20V10M10 20V4M16 20v-8M22 20H2'/%3E%3C/svg%3E")}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpi:nth-child(4n+4)::after{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3C/svg%3E")}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpi .l{font-size:12.5px;font-weight:500}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpi .v{font-size:clamp(16px,4.5vw,22px);font-weight:800;letter-spacing:-.02em;margin-top:3px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpi .s{font-size:11.5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:420px){html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpi{padding-left:52px;padding-right:8px}html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpi .v{font-size:clamp(13.5px,3.9vw,16px);letter-spacing:-.035em}html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpi.hi .v{font-size:20px}html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpi::before{left:10px;width:34px;height:34px;border-radius:11px}html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpi::after{left:18px;top:22px;width:18px;height:18px}}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpi.hi{border-color:var(--gold)}
+/* 탭: 알약 */
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .tabs{border-radius:999px;padding:5px;margin-bottom:18px;background:var(--surf);border-color:var(--hair)}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .tabs button{border-radius:999px;min-height:42px;font-size:13.5px;font-weight:600;transition:background-color .22s ease,color .22s ease,transform .15s ease}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .tabs button:active{transform:scale(.96)}
+/* 버튼·입력 */
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .btn{border-radius:14px;font-weight:600;transition:transform .15s ease,background-color .2s ease,border-color .2s ease}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .btn:active{transform:scale(.97)}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .btn.sm{border-radius:999px}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .in,html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .sel{border-radius:14px;border-color:var(--hair2)}
+@media (hover:hover){html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpi:hover{transform:translateY(-2px);border-color:var(--gold)}}
+@media (prefers-reduced-motion:reduce){html[data-ds-brand] .kpi,html[data-ds-brand] .btn,html[data-ds-brand] .tabs button{transition:none}}
+/* SOFT v1 보정: 좁은 3칸 지표는 아이콘 없이, 머리말 위 영문 표어는 숨김 */
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .head .tag{display:none}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) :is(#kp .kpis,.kpis.k3) .kpi{padding:14px 12px 12px;min-height:0}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) :is(#kp .kpis,.kpis.k3) .kpi::before,html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) :is(#kp .kpis,.kpis.k3) .kpi::after{display:none}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) :is(#kp .kpis,.kpis.k3) .kpi .v{font-size:clamp(14px,4vw,17px)}
+
+/* ============================================================================
+   SOFT v1 · 규격 맞춤 — Asset · Pet · CV 를 Business 기준과 같은 폭·좌우 간격·글자 크기·탭 모양으로.
+   (스테이징 시안, 겉모습 전용. 되돌리기: 이 블록 삭제)
+   기준: 본문 폭 880px · 좌우 16px · 본문 14.5px · 큰 제목 24~30px/800 · 소제목 17px/800 · 카드 모서리 22px · 알약 탭
+   ============================================================================ */
+html[data-ds-service],html[data-ds-brand="asset"]{--u-rc:22px}
+/* 폭·좌우 간격: Asset 의 안쪽 상자가 한 번 더 좁히던 것을 없애요 */
+html[data-ds-brand="asset"] main{max-width:880px!important;padding-left:16px!important;padding-right:16px!important;box-sizing:border-box}
+html[data-ds-brand="asset"] main :is(.mx-auto.w-full,.mx-auto.max-w-xl){max-width:none!important;padding-left:0!important;padding-right:0!important}
+html[data-ds-service="pet"] .wrap,html[data-ds-service="cv"] main.main{box-sizing:border-box}
+/* 탭: Business 와 같은 알약 */
+html:is([data-ds-service],[data-ds-brand="asset"]) .ds-tabs{max-width:848px;border-radius:999px;padding:5px;margin-bottom:18px}
+html:is([data-ds-service],[data-ds-brand="asset"]) .ds-tabs button{border-radius:999px;min-height:42px;font-size:13.5px;font-weight:600;transition:background-color .22s ease,color .22s ease,transform .15s ease}
+html:is([data-ds-service],[data-ds-brand="asset"]) .ds-tabs button:active{transform:scale(.96)}
+/* 글자 크기 */
+html:is([data-ds-service],[data-ds-brand="asset"]) body{font-size:14.5px;line-height:1.7}
+html:is([data-ds-service="pet"],[data-ds-service="cv"],[data-ds-brand="asset"]) main h1,html[data-ds-service="pet"] .wrap h1{font-size:20px!important;font-weight:800!important;letter-spacing:-.02em!important;line-height:1.35!important}
+html:is([data-ds-service="pet"],[data-ds-service="cv"],[data-ds-brand="asset"]) main h2,html[data-ds-service="pet"] .wrap h2{font-size:14.5px!important;font-weight:800!important;letter-spacing:-.01em!important;line-height:1.4!important}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) #app>.tag,html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) #app .tag:first-child{display:none}
+
+/* 서비스 메뉴 탭: 아이콘만(글자는 화면에서 숨기고, 화면 읽기·도움말용으로는 남겨요) */
+html[data-ds-brand] :is(.tabs,.ds-tabs) button.hasmi{font-size:0!important;line-height:0;gap:0;min-height:48px;flex-direction:row}
+html[data-ds-brand] :is(.tabs,.ds-tabs) button.hasmi .ds-mi.tab{width:22px;height:22px}
+html[data-ds-brand] :is(.tabs,.ds-tabs) button.hasmi:not([aria-selected=true]){opacity:.78}
+@media (hover:hover){html[data-ds-brand] :is(.tabs,.ds-tabs) button.hasmi:hover{opacity:1}html[data-ds-brand] :is(.tabs,.ds-tabs) button.hasmi:hover .ds-mi.tab{transform:scale(1.15)}}
+html[data-ds-brand] :is(.tabs,.ds-tabs) button.hasmi .ds-mi.tab{transition:transform .25s cubic-bezier(.2,1.4,.4,1)}
+
+/* 지표 이름 옆 ⓘ 정렬 */
+html[data-ds-brand] .kpi .l{display:flex;align-items:center;flex-wrap:wrap}
+html[data-ds-brand] :is(h2,h3):has(>.dsi){display:flex;align-items:center;flex-wrap:wrap}
+/* 규격 v2(2026-11-12): Business·Workout·Envelope 를 Asset 과 같은 글자 크기·상자 구성으로.
+   제목 14.5 · 본문 12~13 · 이름표 12.5 · 지표 숫자 22(좁으면 자동 축소·한 줄) · 지표 왼쪽에 둥근 네모 아이콘 · 카드 안쪽 17 · 카드 사이 12 */
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .dsgl{border:1px solid var(--hair)!important;background:var(--surf)!important;border-radius:22px!important;padding:16px 17px!important;font-size:14px!important;font-weight:600;line-height:1.6;margin-bottom:12px}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .card.tint{background:var(--surf)}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .card p{font-size:12.5px}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .row,html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) td,html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) th{font-size:12.5px}
+.dsh-chips span{min-height:24px;font-size:11.5px}
+.dsi{width:16px;height:16px;font-size:10px;margin-left:5px}
+/* 메뉴 허브 v2(2026-11-12): 줄 목록 → 홈과 같은 큰 네모 아이콘 타일 + 한 단어 + 색 밑줄. 설명은 툴팁(title)으로. */
+html :is(.ds-hubgrid,.hub):has(.hasmi){display:grid!important;grid-template-columns:repeat(auto-fill,minmax(104px,1fr))!important;gap:22px 8px!important;justify-items:center;padding:14px 0 6px}
+html :is(.ds-hubc,.hubc).hasmi{display:flex!important;flex-direction:column;align-items:center;gap:0;width:100%;min-height:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;text-align:center!important;border-radius:0!important}
+html :is(.ds-hubc,.hubc).hasmi>.ds-mit{width:84px!important;height:84px!important;border-radius:24px!important;background:#0E0E11!important;border:1.5px solid rgba(244,243,239,.2);transition:transform .22s cubic-bezier(.2,1.3,.4,1),border-color .2s ease}
+html[data-ds-theme="light"] :is(.ds-hubc,.hubc).hasmi>.ds-mit{background:#fff!important;border-color:rgba(10,10,11,.14)}
+html :is(.ds-hubc,.hubc).hasmi>.ds-mit .ds-mi{width:34px!important;height:34px!important}
+html :is(.ds-hubc,.hubc).hasmi>b{margin-top:12px;font-size:13px!important;font-weight:600;color:var(--u-ink,var(--ink,inherit));opacity:.85;line-height:1.3;word-break:keep-all}
+html :is(.ds-hubc,.hubc).hasmi>b::after{content:"";display:block;width:16px;height:3px;border-radius:2px;margin:7px auto 0;background:var(--u-acc,var(--gold,#C3B4F2))}
+html :is(.ds-hubc,.hubc).hasmi>span,html :is(.ds-hubc,.hubc).hasmi>i{display:none!important}
+html :is(.ds-hubc,.hubc).hasmi:active{background:none!important;transform:none!important}
+@media (hover:hover){html :is(.ds-hubc,.hubc).hasmi:hover{transform:none!important}html :is(.ds-hubc,.hubc).hasmi:hover>.ds-mit{transform:translateY(-4px) scale(1.05);border-color:var(--u-acc,var(--gold,#C3B4F2))}}
+html :is(.ds-hubc,.hubc).hasmi:active>.ds-mit{transform:scale(.94)}
+html :is(.ds-hubc,.hubc).hasmi:focus-visible{outline:none}html :is(.ds-hubc,.hubc).hasmi:focus-visible>.ds-mit{outline:2px solid var(--u-acc,var(--gold,#C3B4F2));outline-offset:3px}
+@media (max-width:420px){html :is(.ds-hubgrid,.hub):has(.hasmi){grid-template-columns:repeat(3,minmax(0,1fr))!important}html :is(.ds-hubc,.hubc).hasmi>.ds-mit{width:76px!important;height:76px!important;border-radius:22px!important}}
+@media (prefers-reduced-motion:reduce){html :is(.ds-hubc,.hubc).hasmi>.ds-mit{transition:none}}
+
+/* v3.14.6(대표 지시): 「입력」 화면은 떠 있는 ＋ 단추로만 들어가요 → 탭 줄에서는 「입력」을 숨겨요(화면·기능은 그대로, 들어가는 길만 하나로). */
+html[data-ds-brand] :is(.tabs,.ds-tabs) button:is(.tab-input,[aria-label="입력"],[title="입력"]){display:none!important}
+
+/* 한 줄 요약 속 값 강조(v3.14.15): 서비스 색 상자 — 누르면 그 값의 보고서·상세로 */
+.glv{display:inline;font:inherit;font-weight:800;line-height:inherit;padding:1px 7px;margin:0 1px;border:0;border-radius:8px;background:color-mix(in srgb,var(--u-acc,var(--accent,var(--gold,#C3B4F2))) 20%,transparent);color:var(--u-acc,var(--accent,var(--gold,#C3B4F2)))!important;text-decoration:none!important;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:background-color .15s,transform .12s;min-height:0!important;height:auto!important;width:auto!important;box-shadow:none!important}
+.glv:hover{background:color-mix(in srgb,var(--u-acc,var(--accent,var(--gold,#C3B4F2))) 32%,transparent)}
+.glv:active{transform:scale(.95)}
+.glv:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+
+/* 아이폰에서 날짜·시간 입력칸이 카드 밖으로 넘치던 문제(모든 서비스 공통) */
+input[type="date"],input[type="time"],input[type="datetime-local"],input[type="month"]{-webkit-appearance:none;appearance:none;box-sizing:border-box;min-width:0;max-width:100%;width:100%;display:flex;align-items:center}
+input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date-and-time-value,input[type="datetime-local"]::-webkit-date-and-time-value,input[type="month"]::-webkit-date-and-time-value{text-align:left;margin:0;min-height:1.3em;display:flex;align-items:center}
+
+/* Pet 알러지 체크리스트: 고른 칩의 글자가 바탕에 묻히던 문제 — 옅은 서비스 색 바탕 + 밝은 글자 */
+html[data-ds-service="pet"] .chip.sig.on{background:color-mix(in srgb,var(--u-acc,#8FD0B4) 16%,transparent)!important;border-color:var(--u-acc,#8FD0B4)!important;color:var(--u-ink,#F4F3EF)!important;box-shadow:none!important;font-weight:600}
+html[data-ds-service="pet"] .chip.sig.on .pct{background:rgba(128,128,128,.22)!important;color:var(--u-mid,#A3A29E)!important}
+html[data-ds-service="pet"] .chip.sig.on .pct.md{color:#E8B04B!important}
+html[data-ds-service="pet"] .chip.sig.on .pct.hi{color:#E0625C!important}
+
+/* CV 항목 수정 창: 「연결할 내역」 고르기와 사진 고르기 정돈(2026-11-12) */
+.relpick{border:0!important;padding:0!important;max-height:248px;display:flex;flex-direction:column;gap:6px}
+.relpick .relpick__i{display:flex!important;flex-direction:row!important;align-items:center!important;gap:10px;margin:0!important;padding:11px 12px!important;border:1px solid var(--u-hair,rgba(128,128,128,.25));border-radius:14px!important;font-size:13px!important;line-height:1.3;cursor:pointer;transition:border-color .15s,background-color .15s}
+.relpick .relpick__i input{flex:none;width:18px!important;height:18px!important;min-height:0!important;margin:0!important;accent-color:var(--u-acc,#C0CE7A)}
+.relpick .relpick__i:has(input:checked){border-color:var(--u-acc,#C0CE7A);background:color-mix(in srgb,var(--u-acc,#C0CE7A) 12%,transparent)}
+.relpick .relpick__i:has(input:disabled){opacity:.5;cursor:not-allowed}
+.relpick .relpick__n{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.relpick .relpick__s{flex:none;font-size:10.5px!important;letter-spacing:0!important;padding:3px 8px;border-radius:999px;border:1px solid var(--u-hair,rgba(128,128,128,.25));color:var(--u-mid,#A3A29E)}
+.imgpick{align-items:center!important;gap:14px}
+.imgpick .imgpick__box{border-radius:16px!important;width:88px;height:88px}
+.imgpick .imgpick__side{flex-direction:row!important;flex-wrap:wrap;align-items:center!important;gap:8px;min-width:0}
+.imgpick .imgpick__side .hint{flex:1 1 100%}
+label.btn{display:inline-flex!important;align-items:center;justify-content:center;line-height:1!important;margin:0!important;cursor:pointer}
+
+/* CV 입력 양식: 이름표와 입력칸, 칸과 칸 사이 간격을 한 가지 규칙으로(이름표–칸 6px, 칸–칸 16px) (2026-11-12) */
+html[data-ds-service="cv"] .field{gap:6px!important;margin:0!important}
+html[data-ds-service="cv"] .field>label,html[data-ds-service="cv"] .flabel{margin:0!important;font-size:12px!important;letter-spacing:0!important;text-transform:none!important;font-weight:600!important;line-height:1.3}
+html[data-ds-service="cv"] .field .hint{margin:0!important;line-height:1.5}
+html[data-ds-service="cv"] .row{gap:16px!important}
+html[data-ds-service="cv"] :is(.stack,.modal__body,.sheet__body,form)>.field+.field,html[data-ds-service="cv"] :is(.stack,.modal__body,.sheet__body,form)>.field+.row,html[data-ds-service="cv"] :is(.stack,.modal__body,.sheet__body,form)>.row+.field{margin-top:0!important}
+html[data-ds-service="cv"] .enbox{border-radius:16px!important;padding:0 14px 16px!important;margin-top:16px!important}
+html[data-ds-service="cv"] .enbox>summary{display:flex;align-items:center;gap:8px;padding:14px 0!important;font-size:13px!important;font-weight:700!important;color:var(--u-ink,inherit)!important}
+html[data-ds-service="cv"] .enbox>summary::before{content:""!important;order:2;margin-left:auto;width:7px;height:7px;border-right:1.8px solid currentColor;border-bottom:1.8px solid currentColor;transform:rotate(45deg);opacity:.7;transition:transform .2s}
+html[data-ds-service="cv"] .enbox[open]>summary::before{transform:rotate(-135deg)}
+html[data-ds-service="cv"] .enbox>:is(.field,.row,.hint,p)+:is(.field,.row,.hint,p){margin-top:16px!important}
+html[data-ds-service="cv"] .enbox>.field:first-of-type{margin-top:0!important}
+
+/* 한 문장 요약 카드 — 모든 서비스 같은 모양(탭 바로 아래, Asset 과 같은 카드) (2026-11-12) */
+.dsgl[data-glance]{display:block;margin:0 0 12px!important;padding:16px 17px!important;border:1px solid var(--u-hair,var(--hair,rgba(128,128,128,.25)))!important;border-radius:22px!important;background:var(--u-surf,var(--surf,var(--surface,#17171B)))!important;color:var(--u-ink,var(--ink,inherit));font-size:14px!important;font-weight:600!important;line-height:1.7!important;word-break:keep-all;animation:none}
+
+/* Pet 고르기 줄(사료·간식·…): 고른 칸의 글자가 바탕에 묻히던 문제 — 다른 선택 칩과 같은 서비스 색으로 */
+html[data-ds-service="pet"] .seg button.on{background:var(--u-acc,#8FD0B4)!important;color:var(--u-on,#0A0A0B)!important;box-shadow:none!important;font-weight:700}
+
+.glv-flash{outline:2px solid var(--u-acc,var(--accent,var(--gold,#C3B4F2)));outline-offset:3px;border-radius:14px;transition:outline-color .3s}
+button.glv{font-family:inherit;font-size:inherit;vertical-align:baseline}
+
+/* 모든 서비스: 탭에 그림과 글자를 함께(2026-11-13 대표 지시 — 그림만으로는 무엇인지 몰라 기능을 찾아 헤맴) */
+html[data-ds-brand] :is(.tabs,.ds-tabs) button.hasmi{font-size:12px!important;font-weight:700;line-height:1.2;flex-direction:column;gap:4px;min-height:58px;padding:6px 2px}
+html[data-ds-brand] :is(.tabs,.ds-tabs) button.hasmi:not([aria-selected=true]){opacity:.85}

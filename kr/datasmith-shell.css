@@ -1,0 +1,100 @@
+/* DATASMITH 통합 셸 (v2.34.0) — 모바일 UI = 기본 UI
+   · Asset / Pet / CV 공통: 어느 화면 폭에서도 좌측 메뉴는 "상단 ☰ → 왼쪽 슬라이드 Drawer + 오버레이" 하나뿐입니다.
+   · PC 전용 상시 사이드바·가로 내비(mobilebar)는 사용하지 않습니다. 기능·메뉴 항목·데이터는 그대로입니다.
+   · Asset은 BottomNav.tsx(Tailwind)에서 동일 규격을 직접 적용합니다 (폭 min(82vw,300px) · z-index 40 · 오버레이 z-30).
+   · 이 파일은 Pet·CV 페이지의 모든 CSS 뒤에 로드되어 기존 폭별 규칙을 !important 로 통일합니다. */
+:root{
+  --ds-drawer-w:min(82vw,300px);
+  --ds-drawer-z:80;
+  --ds-overlay-z:70;
+  --ds-overlay:rgba(15,23,42,.45);
+  --ds-drawer-shadow:0 0 40px rgba(15,23,42,.25);
+  --ds-drawer-top:calc(var(--ds-cbar-h,44px) + env(safe-area-inset-top,0px));
+}
+
+/* ── 공통 Drawer 형태 (모든 폭) ── */
+.rail,
+.admin .side{
+  display:flex!important;flex-direction:column!important;
+  position:fixed!important;left:0!important;top:0!important;bottom:0!important;
+  width:var(--ds-drawer-w)!important;max-width:var(--ds-drawer-w)!important;height:auto!important;margin:0!important;
+  transform:translateX(-105%);transition:transform .2s ease;
+  z-index:var(--ds-drawer-z)!important;
+  overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+  box-shadow:none;
+  padding:calc(var(--ds-drawer-top) + 14px) 18px calc(18px + env(safe-area-inset-bottom,0px))!important;
+  border-right:1px solid var(--line,rgba(15,23,42,.12));
+  visibility:hidden;
+  background:#fff;
+}
+.admin .side{background:var(--paper,#F6F5F1)}
+body.pet-drawer-open .rail,
+body.cv-drawer-open .rail,
+body.cv-drawer-open .admin .side{transform:none;visibility:visible;box-shadow:var(--ds-drawer-shadow)}
+/* 닫힘 애니메이션 동안만 보이고, 닫힌 뒤에는 포커스·스크린리더에서도 빠지게 */
+.rail,.admin .side{transition:transform .2s ease,visibility 0s linear .2s}
+body.pet-drawer-open .rail,body.cv-drawer-open .rail,body.cv-drawer-open .admin .side{transition:transform .2s ease,visibility 0s}
+
+/* ── 오버레이 (공통 상단바 z-999 아래 · Drawer 위) ── */
+body.pet-drawer-open::after,
+body.cv-drawer-open::after{content:'';position:fixed;inset:0;z-index:var(--ds-overlay-z);background:var(--ds-overlay)}
+
+/* ── 메뉴 항목 터치 영역 ── */
+.nav-item,.rail__nav a,.admin .side__nav button{min-height:48px}
+.admin .side__nav{flex-direction:column!important;overflow:visible!important;margin-top:14px}
+.admin .side__nav button{white-space:normal;word-break:keep-all;width:100%;flex:0 0 auto}
+.admin .side__toggle,.admin .side__meta+.side__toggle{display:none!important}
+
+/* ── 본문은 Drawer 자리를 비우지 않음 — 항상 전체 폭 사용 (Pet: .app flex · CV: .docwrap/.admin) ── */
+.app{display:block!important}
+.docwrap{display:block!important;padding-left:0!important;grid-template-columns:none!important}
+.admin{display:block!important;grid-template-columns:none!important}
+
+/* ── 하단바·가로 스크롤 내비 은퇴 (모바일에서 이미 쓰지 않는 구조를 PC에서도 쓰지 않음) ── */
+.mobile-bar,.mobilebar{display:none!important}
+.fab{bottom:24px!important}
+
+/* v2.34.3: Drawer 맨 위에 서비스 전환(#ds-svc)이 들어가므로 요소를 위에서부터 쌓고, 하단 정보는 아래로 */
+.rail,.admin .side{justify-content:flex-start!important;gap:0!important}
+.rail__foot,.rail-foot,.admin .side__meta{margin-top:auto!important}
+.rail .brand{display:none!important}
+
+/* ═══ v2.34.5: Drawer 메뉴 디자인 통일 (Asset 규격 기준) ═══
+   · 바탕 흰색 · 항목 높이 44px+ · 둥근 10px · 좌우 12px · 활성 = 서비스 색 연한 배경 + 굵은 글씨
+   · 섹션 라벨 10px 대문자 · 구분선 1px · CV 의 왼쪽 보라 막대·종이색 바탕·번호 줄바꿈 제거 */
+.rail,.admin .side{--ds-acc-tint:rgba(15,23,42,.07);background:#fff!important;padding-left:12px!important;padding-right:12px!important}
+.rail{--ds-acc-tint:rgba(15,74,63,.09)}
+.admin .side,.docwrap .rail{--ds-acc-tint:rgba(107,91,181,.11)}
+.nav,.rail__nav,.admin .side__nav{display:flex!important;flex-direction:column!important;gap:2px!important;margin:0!important;border:0!important;padding:0!important}
+.nav-label,.rail__nav::before,.admin .side__nav::before{
+  display:block;font-family:inherit!important;font-size:10px!important;font-weight:700;letter-spacing:.08em!important;text-transform:uppercase;
+  color:#98A1B0!important;padding:14px 12px 4px!important;margin:0}
+.rail__nav::before{content:'MENU'}.admin .side__nav::before{content:none!important;display:none!important}
+.side__grp{display:block;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#98A1B0;padding:14px 12px 4px}
+.side__nav .side__grp:first-child{padding-top:4px}
+@media (max-width:900px){.admin .side__nav .side__grp{flex:0 0 auto}}
+.nav-item,.rail__nav a,.admin .side__nav button{
+  display:flex!important;align-items:center!important;gap:12px!important;width:100%;box-sizing:border-box;min-height:44px;
+  padding:0 12px!important;border:0!important;border-radius:10px!important;background:none;box-shadow:none!important;
+  font:inherit;font-size:14px!important;font-weight:500!important;color:#475569!important;text-align:left;text-decoration:none;cursor:pointer;
+  transition:background .15s,color .15s}
+.nav-item:hover,.rail__nav a:hover,.admin .side__nav button:hover{background:rgba(15,23,42,.05)!important;padding-left:12px!important;color:#0f172a!important}
+.nav-item.on,.rail__nav a.is-on,.admin .side__nav button.is-on{background:var(--ds-acc-tint)!important;color:#0f172a!important;font-weight:700!important;box-shadow:none!important}
+.nav-item .dot{width:6px;height:6px;flex:0 0 20px;background:transparent!important;opacity:1!important;position:relative}
+.nav-item .dot::before{content:'';position:absolute;left:7px;top:0;width:6px;height:6px;border-radius:50%;background:#94A3B8}
+.nav-item.on .dot::before{background:#0F4A3F}
+.nav-item .cnt{margin-left:auto;font-family:inherit!important;font-size:12px!important;color:#94A3B8!important}
+.rail__nav a i,.admin .side__nav button i{flex:0 0 20px;width:20px;padding:0!important;font-size:10.5px!important;color:#94A3B8!important;text-align:left}
+.rail__nav a.is-on i,.admin .side__nav button.is-on i{color:#6B5BB5!important}
+/* 서비스 전환 블록도 동일 규격 */
+#ds-svc{border-bottom:1px solid #E5E8EE!important;margin-bottom:6px!important}
+#ds-svc .t{padding:2px 12px 4px!important}
+#ds-svc a,#ds-svc button{padding:0 12px!important;border-radius:10px!important;gap:12px!important;min-height:48px!important}
+#ds-svc .on{background:rgba(15,23,42,.07)!important}
+
+/* v2.34.31: 메뉴 아이콘 — Asset과 동일 규격(19px · 선 1.5), 평소 #94A0AE, 선택 시 서비스 색 */
+.nav-ic{width:19px;height:19px;flex:0 0 19px;color:#94A0AE;display:block}
+.nav-item.on .nav-ic{color:#0F4A3F}
+.admin .side__nav button.is-on .nav-ic{color:#6B5BB5}
+.nav-item:hover .nav-ic,.admin .side__nav button:hover .nav-ic{color:#64748B}
+.nav-item.on:hover .nav-ic{color:#0F4A3F}.admin .side__nav button.is-on:hover .nav-ic{color:#6B5BB5}

@@ -1,0 +1,44 @@
+/**/
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
+:root{
+  /* Color tokens — Background / Surface / Text / Muted / Border / Primary / Status */
+  --bg:#0A0A0B; --coal:#121214; --white:#F4F3EF; --mid:#8E8D8A;
+  --hair:rgba(244,243,239,.14); --hair2:rgba(244,243,239,.42);
+  --primary:#E3C98F; --danger:#E45B5B; --ok:#8FE3B0; --warn:#E3C98F; --link:#8FBFE3;
+  /**/
+  --font:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+  --fs-h1:21px; --fs-h2:15.5px; --fs-body:13.5px; --fs-sub:12px;
+  /**/
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px; --s6:24px; --s8:32px; --s10:40px; --s12:48px; --s16:64px;
+  --btn-h:40px; --input-h:40px; --radius:0px; --focus:1px solid var(--hair2);
+  --bar-h:52px;
+}
+/**/
+body{background:var(--bg);color:var(--white);font-family:var(--font);font-size:var(--fs-body);line-height:1.7;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;letter-spacing:-.005em}
+h1,h2,h3{font-family:var(--font);font-weight:600;letter-spacing:-.01em}
+.mono{font-family:var(--font);font-weight:600;letter-spacing:.22em;text-transform:uppercase}
+/**/
+button,.lv-btn{font:inherit;font-size:12.5px;font-weight:600;letter-spacing:.04em;min-height:var(--btn-h);padding:0 16px;border-radius:var(--radius);cursor:pointer;border:1px solid var(--hair);background:transparent;color:var(--white);transition:border-color .2s,background .2s,color .2s;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+button:hover{border-color:var(--white)}
+button.primary{background:var(--white);border-color:var(--white);color:#0A0A0B;font-weight:600}
+button.primary:hover{background:transparent;color:var(--white)}
+button.danger{background:var(--white);border-color:var(--white);color:#0A0A0B;font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+/**/
+input,select,textarea{font:inherit;font-size:13.5px;min-height:var(--input-h);padding:0 13px;border:1px solid var(--hair);border-radius:var(--radius);background:transparent;color:var(--white);outline:none;transition:border-color .2s}
+textarea{padding:12px 13px;min-height:88px}
+input:focus,select:focus,textarea:focus{border-color:var(--white)}
+input::placeholder,textarea::placeholder{color:rgba(244,243,239,.6);opacity:1}
+/**/
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--white);outline-offset:2px}
+/* Card / Row */
+.card{background:var(--coal);border:1px solid var(--hair);border-radius:var(--radius);padding:24px 22px}
+.row{display:flex;gap:8px;align-items:center}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/**/
+img,svg,video,canvas{max-width:100%;height:auto}
+
+/**/
+#ms-plans{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))!important;gap:12px!important}
+#ms-plans>*{min-width:0;box-sizing:border-box}
+#ms-plans div{overflow-wrap:break-word}

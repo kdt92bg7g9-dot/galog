@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ko" data-ds-lang="kr">
+<head><script>try{localStorage.setItem("ds-lang","kr")}catch(e){}</script><link rel="alternate" hreflang="ko" href="https://datasmith.co.kr/kr/admin-pets.html"><link rel="alternate" hreflang="en" href="https://datasmith.co.kr/en/admin-pets.html">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.gstatic.com; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>DATASMITH 프로필 관리</title>
+<style>
+:root{--bg:#0A0A0B;--coal:#121214;--white:#F4F3EF;--mid:#8E8D8A;--hair:rgba(244,243,239,.16);--ok:#8FE3B0;--bad:#FF9B8F;--gold:#E3C98F}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--white);font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:14px;line-height:1.7}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 16px 60px}
+.tag{font-size:10px;letter-spacing:.3em;color:var(--mid);text-transform:uppercase}
+h1{font-size:21px;font-weight:700;margin:10px 0 4px}h2{font-size:14px;font-weight:700;margin-bottom:4px}.sub{font-size:12px;color:var(--mid)}
+.card{background:var(--coal);border:1px solid var(--hair);padding:18px;margin-top:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select,button{font:inherit;font-size:12.5px;padding:10px 14px;border:1px solid var(--hair);background:transparent;color:var(--white);border-radius:0}
+select{background:var(--coal)}button{font-weight:600;cursor:pointer}button:hover{border-color:var(--white)}button.primary{background:var(--white);color:#0A0A0B;border-color:var(--white)}
+.tw{overflow-x:auto;margin-top:12px}table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{border:1px solid var(--hair);padding:8px 10px;text-align:left;vertical-align:middle;overflow-wrap:anywhere}th{background:#1A1A1D;font-weight:600;white-space:nowrap}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.msg{font-size:12px;min-height:1em}.msg.bad{color:var(--bad)}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:14px}
+.k{border:1px solid var(--hair);padding:12px 14px}.k b{display:block;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}.k span{font-size:11.5px;color:var(--mid)}
+.bar{height:10px;background:rgba(244,243,239,.08);min-width:60px}.bar i{display:block;height:100%;background:var(--c,var(--white))}
+.up{color:var(--ok)}.dn{color:var(--bad)}
+.chart{margin-top:12px;overflow-x:auto}
+.heat{display:grid;grid-template-columns:34px repeat(24,minmax(14px,1fr));gap:2px;margin-top:12px;min-width:520px;font-size:10.5px;color:var(--mid)}
+.heat div{height:20px;display:flex;align-items:center;justify-content:center;background:rgba(244,243,239,.05)}.heat div:first-child,.heat div:nth-child(-n+25){background:none}.heat div.c{background:var(--white)}
+.lg{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--mid);margin-top:8px}.lg i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
+.pc{border:1px solid var(--hair);background:var(--coal);padding:14px 16px;margin-top:10px}
+.pc h3{font-size:16px;font-weight:700}.pc h3 small{font-size:12px;font-weight:400;color:var(--mid);margin-left:6px}
+.pc dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 14px;margin-top:10px}
+.pc dt{font-size:11px;color:var(--mid)}.pc dd{font-size:13.5px;margin-top:1px;overflow-wrap:anywhere}
+.gd{margin-top:12px;padding-top:10px;border-top:1px solid var(--hair);font-size:12.5px}.gd b{font-size:11px;color:var(--mid);font-weight:600;display:block;margin-bottom:4px}
+.gd div{padding:3px 0}.gd span{display:inline-block;font-size:10.5px;border:1px solid var(--hair2);padding:0 7px;margin-right:6px;color:var(--mid)}
+#blocked{display:none;text-align:center;padding:60px 20px}
+body.embed .tag{display:none}
+</style>
+<script src="/kr/ds-mfa.js?v=f9b187121a"></script>
+<link rel="stylesheet" href="/kr/admin-ui.css?v=29e5e2cf79">
+</head>
+<body>
+<div class="wrap">
+  <div id="blocked"><h1>접근 권한이 없습니다</h1><p class="sub" style="margin-top:8px">최고관리자만 볼 수 있습니다.</p></div>
+  <div id="app" style="display:none">
+    <div class="tag">DATASMITH ADMIN</div>
+    <h1>프로필 관리</h1>
+    <p class="sub">이용자 문의 대응·오류 확인을 위한 화면입니다. 서비스별 프로필(Pet·CV·Business·Workout·Asset·커뮤니티)의 겉 정보만 보이고, 기록 내용·연락처·사진·위치·키와 몸무게 같은 건강 정보는 보이지 않습니다. 조회할 때마다 관리자 활동 기록에 남습니다.</p>
+    <div class="card"><div class="row" id="svrow"></div><div class="kp" id="svkp" style="margin-top:12px"></div></div>
+    <div class="card" id="lkcard"><h2>가족 연결 점검</h2><p class="sub">「함께 쓰기」로 서로 연결하고 Pet 공유를 켰는데, 공동 보호자 연결이 비어 있는 가족을 찾습니다. 비어 있으면 한 카드로 묶이지 않고 공동 보호자 알림도 가지 않습니다. 「다시 맞추기」는 기존 연결 함수를 다시 돌릴 뿐 기록은 지우지 않습니다.</p>
+      <div class="row"><button id="lk" type="button">점검하기</button><button class="primary" id="lkfix" type="button" style="display:none">다시 맞추기</button><span class="msg" id="lkmsg" role="status"></span></div>
+      <div id="lkout" class="sub" style="margin-top:10px"></div>
+      <h2 style="margin-top:18px">연결 · 해제 기록</h2><p class="sub">「함께 쓰기」에서 연결을 맺거나 끊은 때, 서비스 공유를 켜거나 끈 때를 남깁니다(기록을 넣은 뒤부터). 1년이 지나면 자동으로 지워지고, 탈퇴한 사람의 줄은 함께 지워집니다.</p>
+      <div class="row" style="margin-top:8px"><button id="lg" type="button">기록 보기</button><label class="sub"><input type="checkbox" id="lgpet" checked> Pet 관련만</label><span class="msg" id="lgmsg" role="status"></span></div>
+      <div id="lgout" style="margin-top:8px"></div></div>
+    <div class="card">
+      <div class="row">
+        <input id="q" type="search" placeholder="이름 · 품종 · 별명 · 이메일 검색" style="flex:1;min-width:200px;font:inherit;font-size:13px;padding:10px 12px;border:1px solid var(--hair);background:var(--coal);color:var(--white);border-radius:0" autocomplete="off">
+        <button class="primary" id="go" type="button">검색</button>
+        <span class="msg" id="msg" role="status"></span>
+      </div>
+      <p class="sub" id="cnt" style="margin-top:10px"></p>
+      <div id="list"></div>
+      <div class="row" style="margin-top:12px"><button id="prev" type="button">이전</button><button id="next" type="button">다음</button><span class="sub" id="pg"></span></div>
+    </div>
+      </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
+<script>
+var sb=supabase.createClient('https://ocxnznvfunoorxyrfjnl.supabase.co','sb_publishable_OEBxeOKQNSVPp-UZSnmEXQ_xT19C1-9');
+var $=function(i){return document.getElementById(i)};
+if(location.hash==='#embed')document.body.classList.add('embed');
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var PAGE=30,off=0,total=0;
+var SP={dog:'강아지',cat:'고양이'};
+var ST={active:'활성',deleted:'삭제됨',nostate:'앱 저장 없음',orphan:'계정 없음'};
+function stBadge(st,at){var t=ST[st]||'-';return '<b'+(st==='active'?'':' class="dn"')+'>'+t+'</b>'+(at?' · 마지막 저장 '+esc(kst(at)):'')}
+function daysAgo(t){return t?Math.floor((Date.now()-new Date(t).getTime())/86400000):null}
+function staleNote(st,at){if(st==='deleted')return '<p class="sub" style="margin-top:6px">이용자가 앱에서 지운 프로필이에요(서버 표에만 남아 있습니다).</p>';if(st==='nostate')return '<p class="sub" style="margin-top:6px">이 계정의 앱 저장값이 없습니다. 지웠는지 확인할 수 없습니다.</p>';var d=daysAgo(at);return d!=null&&d>=3?'<p class="sub" style="margin-top:6px">마지막 저장이 '+d+'일 전입니다. 그 뒤에 이용자가 지웠다면 서버에는 아직 반영되지 않았을 수 있습니다.</p>':''}
+function age(b){if(!b)return '-';var d=new Date(b);if(isNaN(d))return '-';var m=(new Date().getFullYear()-d.getFullYear())*12+new Date().getMonth()-d.getMonth();return m<12?m+'개월':Math.floor(m/12)+'살 '+(m%12)+'개월'}
+function kst(t){return t?new Date(t).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'}):'-'}
+function tags(a){return a&&a.length?a.map(esc).join(', '):'-'}
+async function guard(){
+  var s=await sb.auth.getSession();
+  if(!(s&&s.data&&s.data.session)){location.replace('/login.html?next='+encodeURIComponent('/admin-console.html'));return false}
+  if(window.DSMFA){try{await DSMFA.ensure(sb)}catch(e){}}
+  var a=await sb.rpc('datasmith_is_super_admin');
+  if(!(a&&a.data===true)){$('blocked').style.display='block';return false}
+  $('app').style.display='block';return true;
+}
+var SV='pet',SVN={pet:'Pet',cv:'CV',business:'Business',workout:'Workout',asset:'Asset',community:'커뮤니티',walk:'Pet 산책',everwalk:'Pet Everwalk'},SVO=[['all','전체'],['pet','Pet'],['walk','Pet 산책'],['everwalk','Pet Everwalk'],['cv','CV'],['business','Business'],['workout','Workout'],['asset','Asset'],['community','커뮤니티']],CNT={};
+function renderFilter(){
+  $('svrow').innerHTML=SVO.map(function(o){return '<button type="button" data-sv="'+o[0]+'"'+(SV===o[0]?' class="primary"':'')+'>'+esc(o[1])+(CNT[o[0]]!=null?' '+CNT[o[0]]:'')+'</button>'}).join('');
+  $('lkcard').style.display=SV==='pet'||SV==='all'?'':'none';
+}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-sv]');if(b){SV=b.getAttribute('data-sv');off=0;renderFilter();load()}});
+function extraLine(x){var o=x||{},k=Object.keys(o).filter(function(a){return o[a]!==null&&o[a]!==''&&o[a]!==undefined});return k.map(function(a){var v=o[a];return a+' '+(v===true?'있음':v===false?'없음':v)}).join(' · ')}
+async function loadOther(){
+  var r=await sb.rpc('admin_profile_list',{p_service:SV,p_q:$('q').value.trim()||null,p_limit:PAGE,p_offset:off});
+  if(r.error){$('msg').className='msg bad';$('msg').textContent='불러오지 못했습니다 — '+r.error.message+' (SQL 1097 실행 여부를 확인해 주시길 바랍니다)';return}
+  $('msg').textContent='';var d=r.data||{};total=d.total||0;var rows=d.rows||[];
+  var c=d.counts||{};Object.keys(c).forEach(function(k){CNT[k]=c[k]});renderFilter();
+  $('cnt').textContent='전체 '+total.toLocaleString('ko-KR')+'개'+(SV==='all'?' (Pet 반려동물 프로필은 「Pet」 탭에서 가족 단위로 봅니다)':'');
+  $('list').innerHTML=rows.length?rows.map(function(p){
+    return '<div class="pc"><h3>'+esc(p.name)+'<small>'+esc(SVN[p.service]||p.service)+' · '+stBadge(p.status)+'</small></h3>'
+      +(p.sub?'<p class="sub" style="margin-top:6px">'+esc(p.sub)+'</p>':'')
+      +'<p class="sub" style="margin-top:6px">'+esc(extraLine(p.extra))+'</p>'
+      +'<div class="gd"><b>계정 (일부 가림)</b><div>'+esc(p.email||'-')+' · 고친 날 '+esc(kst(p.updated_at))+(p.created_at?' · 만든 날 '+esc(kst(p.created_at)):'')+'</div></div></div>';
+  }).join(''):'<p class="sub" style="margin-top:14px">조회된 프로필이 없습니다.</p>';
+  $('pg').textContent=total?((off+1)+'–'+Math.min(off+PAGE,total)+' / '+total):'';
+  $('prev').disabled=off<=0;$('next').disabled=off+PAGE>=total;
+}
+async function loadPet(){
+  $('msg').className='msg';$('msg').textContent='불러오는 중입니다';
+  var r=await sb.rpc('admin_pet_list',{p_q:$('q').value.trim()||null,p_limit:PAGE,p_offset:off});
+  if(r.error){$('msg').className='msg bad';$('msg').textContent='불러오지 못했습니다 — '+r.error.message+' (SQL 1066 실행 여부를 확인해 주시길 바랍니다)';return}
+  $('msg').textContent='';var d=r.data||{};total=d.total||0;var rows=d.rows||[];
+  CNT.pet=total;renderFilter();
+  /* 앱 안 번호가 같은 아이가 다른 가족에도 있으면 「사본」으로 표시합니다(SQL 1130 전에는 표시 없음) */
+  var COPY=[];try{var cp=await sb.rpc('admin_pet_copies');if(!cp.error)COPY=cp.data||[]}catch(e){}
+  function copyOf(p){var g=(p.guardians||[]).map(function(u){return u.email}).sort().join(','),nm=String(p.name||'').toLowerCase();
+    var mine=COPY.filter(function(c){return c.name===nm&&(c.emails||[]).slice().sort().join(',')===g})[0];if(!mine)return '';
+    var oth=COPY.filter(function(c){return c.pid===mine.pid&&c!==mine}).map(function(c){return (c.emails||[]).join(', ')});
+    return oth.length?'<p class="sub" style="margin:6px 0 0;padding:6px 10px;border:1px solid #E3A08F;border-radius:8px;color:#E3A08F">같은 아이의 사본(연결 끊김) — 같은 아이가 '+esc(oth.join(' / '))+' 쪽에도 있습니다. 예전에 함께 쓰다가 연결이나 Pet 공유가 끊기면 이렇게 따로 보입니다. 아래 「연결 · 해제 기록」에서 때를 확인할 수 있습니다.</p>':''}
+  $('cnt').textContent='전체 '+total.toLocaleString('ko-KR')+'마리 (같은 가족이 함께 돌보는 아이는 한 줄로 묶었습니다)';
+  $('list').innerHTML=rows.length?rows.map(function(p){
+    var g=p.guardians||[];
+    return '<div class="pc"><h3>'+esc(p.name)+'<small>'+esc(SP[p.species]||p.species||'-')+' · 보호자 '+g.length+'명 · '+stBadge(p.status,p.last_saved)+'</small></h3>'+staleNote(p.status,p.last_saved)+copyOf(p)+'<dl>'
+     +[['품종',p.breed||'-'],['나이',age(p.birth)+(p.birth?' ('+p.birth+')':'')],['성별',(p.sex||'-')+(p.neutered===true?' · 중성화':'')],['체중 / 목표',(p.weight!=null?p.weight+'kg':'-')+' / '+(p.target_weight!=null?p.target_weight+'kg':'-')],['알러지',tags(p.allergies)],['건강 상태',tags(p.conditions)]]
+      .map(function(x){return '<div><dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd></div>'}).join('')+'</dl>'
+     +'<div class="gd"><b>보호자 (일부 가림)</b>'+g.map(function(u){return '<div><span>'+esc(u.role)+'</span>'+esc(u.name)+' · '+esc(u.email)+'</div>'}).join('')+'</div></div>';
+  }).join(''):'<p class="sub" style="margin-top:14px">조회된 반려동물이 없습니다.</p>';
+  $('pg').textContent=total?((off+1)+'–'+Math.min(off+PAGE,total)+' / '+total):'';
+  $('prev').disabled=off<=0;$('next').disabled=off+PAGE>=total;
+}
+async function load(){if(SV==='pet')return loadPet();return loadOther()}
+async function lkAudit(){
+  $('lkmsg').className='msg';$('lkmsg').textContent='점검 중입니다';
+  var r=await sb.rpc('admin_pet_link_audit');
+  if(r.error){$('lkmsg').className='msg bad';$('lkmsg').textContent='불러오지 못했습니다 — '+r.error.message+' (SQL 1073 실행 여부를 확인해 주시길 바랍니다)';return}
+  var d=r.data||{};$('lkmsg').textContent='';
+  $('lkout').innerHTML='연결된 계정 '+(d.links||0)+'쌍 · 양쪽 Pet 공유 켬 '+(d.pet_on||0)+'쌍 · <b'+(d.missing>0?' class="dn"':'')+'>공동 보호자 연결 비어 있음 '+(d.missing||0)+'쌍</b>'
+    +((d.sample||[]).length?'<br>'+d.sample.map(function(x){return esc(x.a)+' ↔ '+esc(x.b)}).join('<br>'):'');
+  $('lkfix').style.display=d.missing>0?'inline-block':'none';
+}
+async function lkFix(){
+  if(!window.confirm('비어 있는 가족 연결을 다시 맞추시겠습니까? 기록은 지워지지 않습니다.'))return;
+  $('lkmsg').textContent='맞추는 중입니다';
+  var r=await sb.rpc('admin_pet_link_repair');
+  if(r.error){$('lkmsg').className='msg bad';$('lkmsg').textContent='실패했습니다 — '+r.error.message;return}
+  var d=r.data||{};$('lkmsg').textContent='맞춘 쌍 '+(d.fixed||0)+' · 남은 쌍 '+(d.remaining||0);lkAudit();
+}
+var LGK={'link.request':'연결 요청','link.accept':'연결 수락','link.remove':'연결 끊음','share.on':'공유 켬','share.off':'공유 끔'},LGS={pet:'Pet',asset:'Asset',cv:'CV',workout:'Workout',envelope:'Envelope',business:'Business',calendar:'홈 캘린더'};
+async function lgLoad(){
+  $('lgmsg').className='msg';$('lgmsg').textContent='불러오는 중입니다';
+  var r=await sb.rpc('admin_link_log',{p_service:$('lgpet').checked?'pet':null,p_limit:100});
+  if(r.error){$('lgmsg').className='msg bad';$('lgmsg').textContent='불러오지 못했습니다 — SQL 1130 실행 전이면 실행 뒤에 보입니다';return}
+  var d=r.data||[];$('lgmsg').textContent='';
+  $('lgout').innerHTML=d.length?'<div class="tw"><table><thead><tr><th>때</th><th>무엇을</th><th>누가</th><th>상대</th><th>누른 쪽</th></tr></thead><tbody>'+d.map(function(x){
+    var t='';try{t=new Date(x.at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',year:'2-digit',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){}
+    return '<tr><td>'+esc(t)+'</td><td>'+esc((x.service_key?(LGS[x.service_key]||x.service_key)+' ':'')+(LGK[x.kind]||x.kind))+'</td><td>'+esc(x.who)+'</td><td>'+esc(x.other||'-')+'</td><td>'+esc(x.by_who)+'</td></tr>'}).join('')+'</tbody></table></div>':'<p class="sub">아직 기록이 없습니다. 기록을 넣은 뒤의 연결·해제부터 남습니다.</p>';
+}
+$('lg').onclick=lgLoad;
+$('lk').onclick=lkAudit;$('lkfix').onclick=lkFix;
+$('go').onclick=function(){off=0;load()};$('q').addEventListener('keydown',function(e){if(e.key==='Enter'){off=0;load()}});
+$('prev').onclick=function(){off=Math.max(0,off-PAGE);load()};$('next').onclick=function(){off+=PAGE;load()};
+guard().then(function(ok){if(ok){renderFilter();load();sb.rpc('admin_profile_list',{p_service:'all',p_limit:1}).then(function(r){var c=(r.data&&r.data.counts)||{};Object.keys(c).forEach(function(k){CNT[k]=c[k]});renderFilter()})}});
+</script>
+<script src="/datasmith-envbanner.js"></script></body>
+</html>

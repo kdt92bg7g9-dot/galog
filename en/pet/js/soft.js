@@ -1,0 +1,185 @@
+/**/
+window.PetSoft = (function () {
+  const I = {
+    bowl: '<path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M8 7c0-1.2 1-1.6 1-2.8M12 7c0-1.2 1-1.6 1-2.8M16 7c0-1.2 1-1.6 1-2.8"/>',
+    drop: '<path d="M12 3.5c3 3.8 5.5 6.6 5.5 9.6a5.5 5.5 0 0 1-11 0c0-3 2.5-5.8 5.5-9.6z"/>',
+    paw: '<circle cx="6.5" cy="11" r="1.8"/><circle cx="10" cy="6.8" r="1.8"/><circle cx="14" cy="6.8" r="1.8"/><circle cx="17.5" cy="11" r="1.8"/><path d="M12 12.5c-2.8 0-5 2.2-5 4.2 0 1.6 1.3 2.3 2.8 2.3.9 0 1.5-.4 2.2-.4s1.3.4 2.2.4c1.5 0 2.8-.7 2.8-2.3 0-2-2.2-4.2-5-4.2z"/>',
+    walk: '<path d="M9 20c-.8-2.4-.6-4.2.5-6.2L8 9.5c-.4-1.6.3-3 1.7-3.4 1.4-.4 2.6.4 3 1.8l1.6 5.6c.4 1.4-.1 2.6-1.3 3.4l-1.2 3"/><path d="M14.5 20l-1-2.8"/>',
+    leaf: '<path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14"/><path d="M5 19c3-4 6-7 10-9"/>',
+    shield: '<path d="M12 3l7 3v5.5c0 4.2-2.8 7.4-7 9-4.2-1.6-7-4.8-7-9V6z"/><path d="M9 12l2.2 2.2L15.5 10"/>',
+    eye: '<path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/>',
+    alert: '<path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.3v.1"/>',
+    pee: '<path d="M12 3.5c2.4 3 4.2 5 4.2 7.3a4.2 4.2 0 0 1-8.4 0c0-2.3 1.8-4.3 4.2-7.3z"/><path d="M5 20h14"/>',
+    pill: '<path d="M5.5 14.5l9-9a3.5 3.5 0 0 1 5 5l-9 9a3.5 3.5 0 0 1-5-5zM10 10l4 4"/>',
+    comb: '<path d="M4 6h16v4H4zM6 10v8M9 10v8M12 10v8M15 10v8M18 10v8"/>',
+    hosp: '<path d="M4 20V8l8-4 8 4v12zM12 10v6M9 13h6"/>',
+    needle: '<path d="M15 4l5 5M13 6l5 5-8.5 8.5-3 .5.5-3zM8 14l2 2"/>',
+    doc: '<path d="M12 3v12M7 10l5 5 5-5M5 20h14"/>'
+  };
+  const ic = (k) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
+  const day = (d) => dkey(d || new Date());
+  function last7(fn) { const out = []; for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); out.push(fn(day(d))); } return out; }
+  function spark(vals, cls) {
+    const mx = Math.max(1, ...vals);
+    return `<div class="sf-spark ${cls || ''}" aria-hidden="true">${vals.map((v, i) => `<i class="${i === 6 ? 'now' : ''}" style="height:${Math.max(12, Math.round(v / mx * 100))}%"></i>`).join('')}</div>`;
+  }
+  function ring(pct, tone) {
+    const r = 21, c = 2 * Math.PI * r, p = Math.max(0, Math.min(100, pct));
+    return `<svg class="sf-ring ${tone}" viewBox="0 0 52 52" width="52" height="52" aria-hidden="true"><circle cx="26" cy="26" r="${r}" fill="none" stroke-width="6" class="bg"/><circle cx="26" cy="26" r="${r}" fill="none" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(c * p / 100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 26 26)" class="fg"/></svg>`;
+  }
+  function status() {
+    let level = 0, why = '';
+    try {
+      const today = logsOfDay(dkey());
+      const risky = today.filter(l => l.risk >= 40);
+      const ex = exposedList(today);
+      const al = careAlerts();
+      const over = (Array.isArray(al) ? al : []).some(a => a.t === 'r');
+      if (risky.length || over) { level = 2; why = risky.length ? '오늘 알러지 성분이 든 기록이 있습니다' : '지난 일정을 확인해 주시길 바랍니다'; }
+      else if (ex.length || (Array.isArray(al) && al.length)) { level = 1; why = ex.length ? '오늘 기록에 알러지 성분이 조금 있습니다' : '챙길 일정이 있습니다'; }
+      else why = '오늘 기록은 알러지와 겹치지 않았습니다';
+    } catch (e) { why = ''; }
+    return { level, why, label: ['오늘도 든든합니다', '살짝 살펴봐 주시길 바랍니다', '지금 확인해 주시길 바랍니다'][level], icon: ['shield', 'eye', 'alert'][level], tone: ['ok', 'warn', 'bad'][level] };
+  }
+  /**/
+  /**/
+  function glance(st, ts) {
+    const g = (t, attr) => `<button type="button" class="glv" ${attr}>${esc(t)}</button>`;
+    const a = st.level === 1 ? `오늘은 살펴볼 점이 ${g('하나', 'data-go=".sf-al,.sf-state"')} 있고`
+      : st.level === 2 ? `지금 ${g('확인할 점', 'data-go=".sf-al,.sf-state"')}이 있고` : '알러지와 겹치는 기록이 없고';
+    const w = ts && ts.goal ? `물은 목표의 ${g(Math.round((ts.ml || 0) / ts.goal * 100) + '%', 'data-act="route" data-v="water"')}를 마셨습니다.` : '물 목표를 정하면 마신 양도 같이 알려 드립니다.';
+    return `${a} ${w}`.trim();
+  }
+  function hero() {
+    try {
+      if (!window.S || !S.pet) return '';
+      const k = dkey();
+      const logs = S.logs || [], poops = S.poops || [], pees = S.pees || [], walks = S.walks || [];
+      const feedN = logs.filter(l => l.type !== '약' && l.type !== '영양제' && day(new Date(l.ts)) === k).length;
+      const feed7 = last7(d => logs.filter(l => l.type !== '약' && l.type !== '영양제' && day(new Date(l.ts)) === d).length);
+      const wk = walks.filter(w => day(new Date(w.start)) === k).reduce((s, w) => s + (w.distanceKm || 0), 0);
+      const wk7 = last7(d => walks.filter(w => day(new Date(w.start)) === d).reduce((s, w) => s + (w.distanceKm || 0), 0));
+      const pN = poops.filter(x => day(new Date(x.ts)) === k).length + pees.filter(x => day(new Date(x.ts)) === k).length;
+      const p7 = last7(d => poops.filter(x => day(new Date(x.ts)) === d).length + pees.filter(x => day(new Date(x.ts)) === d).length);
+      const ts = (window.DS_PET_INTAKE && DS_PET_INTAKE.todaySummary && DS_PET_INTAKE.todaySummary()) || {};
+      const wMl = ts.ml || 0, wPct = ts.goal ? Math.round(wMl / ts.goal * 100) : 0;
+      const w7 = last7(d => (S.waters || []).filter(w => day(new Date(w.ts)) === d).reduce((s, w) => s + (Number(w.ml) || 0), 0));
+      const st = status();
+      const nx = (typeof vaxNext === 'function') ? vaxNext() : null;
+      const sub = [sp().label, S.pet.breed].filter(Boolean).map(esc).join(' · ');
+      const vax = nx ? (nx.st.state === 'overdue'
+        ? `<button class="sf-chip bad" data-act="route" data-v="health"><span class="sf-ico">${ic('needle')}</span>${esc(nx.v.name)} 접종 ${-nx.st.days}일 지났습니다</button>`
+        : `<button class="sf-chip" data-act="route" data-v="health"><span class="sf-ico">${ic('needle')}</span>${esc(nx.v.name)} 접종까지 ${nx.st.days}일</button>`) : '';
+      const alList = (typeof petAllergens === 'function' ? petAllergens() : []);
+      let alOpen = false; try { alOpen = localStorage.getItem('pet.fold.al') === '1'; } catch (e) {}
+      /**/
+      const alLv = alList.map(a => { const v = (typeof allergyPct === 'function') ? Number(allergyPct(a)) : 100; return { a, v: isFinite(v) ? v : 100 }; }).sort((x, y) => y.v - x.v);
+      const alG = [['hi', '높음', alLv.filter(x => x.v >= 60)], ['mid', '주의', alLv.filter(x => x.v >= 30 && x.v < 60)], ['lo', '낮음', alLv.filter(x => x.v < 30)]];
+      const alChip = x => `<button class="sf-alc ${x.v >= 60 ? 'hi' : x.v >= 30 ? 'mid' : 'lo'}" data-act="scan-focus" data-v="${esc(x.a)}">${esc(x.a)}<small>${x.v}%</small></button>`;
+      const al = !alList.length ? '' : `<details class="sf-al" data-fold="al"${alOpen ? ' open' : ''}><summary class="sf-chip sf-al-s"><span class="sf-ico">${ic('alert')}</span>알러지 주의 ${alList.length}개 <span class="sf-alm" aria-hidden="true">${alG.map(g => g[2].length ? `<i class="${g[0]}" style="flex:${g[2].length}"></i>` : '').join('')}</span><i class="sf-al-c" aria-hidden="true"></i></summary>
+        <div class="sf-alv"><div class="sf-all">${alG.map(g => `<span><i class="${g[0]}"></i>민감도 ${g[1]} <b>${g[2].length}</b></span>`).join('')}</div>
+        <div class="sf-alw">${alLv.slice(0, 12).map(alChip).join('')}</div>
+        ${alLv.length > 12 ? `<details class="sf-alx"><summary>나머지 ${alLv.length - 12}개 보기</summary><div class="sf-alw">${alLv.slice(12).map(alChip).join('')}</div></details>` : ''}
+        <p class="sf-aln">이름을 누르면 그 성분이 든 급여 기록을 찾아 줍니다. 숫자는 설정에 적어 둔 민감도입니다.</p></div></details>`;
+      return `
+  <p class="dsgl sf-gl" data-glance="pet">${glance(st, ts)}</p>
+  <section class="sf-hero" aria-label="오늘 한눈에">
+    <div class="sf-top">
+      <div class="sf-av">${ic('paw')}</div>
+      <div class="sf-who"><b>${esc(S.pet.name)}</b><span>${sub}</span></div>
+      <button type="button" class="sf-sw" data-act="pet-picker" aria-label="프로필 전환" title="프로필 전환"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/></svg></button>
+      <div class="sf-state ${st.tone}">${ic(st.icon)}<div><b>${st.label}</b><span>${esc(st.why)}</span></div></div>
+    </div>
+    <div class="sf-tiles">
+      <button class="sf-tile" data-act="route" data-v="food"><span class="sf-ico">${ic('bowl')}</span><span class="sf-k">밥·간식</span><span class="sf-v">${feedN}<small>번</small></span><span class="sf-d">${ts.kcal != null ? ts.kcal + 'kcal' : '오늘 기록 ' + (feedN ? '있습니다' : '없습니다')}</span>${spark(feed7)}</button>
+      <button class="sf-tile" data-act="route" data-v="water"><span class="sf-ico">${ic('drop')}</span><span class="sf-k">물</span>${ts.goal ? `<span class="sf-vr">${ring(wPct, wPct >= 70 ? 'ok' : wPct >= 40 ? 'warn' : 'low')}<span class="sf-v">${ts.has ? wMl : '—'}<small>ml</small></span></span>` : `<span class="sf-v">${ts.has ? wMl : '—'}<small>ml</small></span>`}<span class="sf-d">${ts.goal ? '하루 목표 ' + ts.goal + 'ml' : '오늘 기록 ' + (ts.has ? '있습니다' : '없습니다')}</span>${ts.goal ? '' : spark(w7)}</button>
+      <button class="sf-tile" data-act="route" data-v="activity"><span class="sf-ico">${ic('walk')}</span><span class="sf-k">산책</span><span class="sf-v">${wk.toFixed(1)}<small>km</small></span><span class="sf-d">최근 7일 ${wk7.reduce((a, b) => a + b, 0).toFixed(1)}km</span>${spark(wk7)}</button>
+      <button class="sf-tile" data-act="route" data-v="report" data-anchor="h-poop"><span class="sf-ico">${ic('leaf')}</span><span class="sf-k">배변</span><span class="sf-v">${pN}<small>번</small></span><span class="sf-d">${pN ? '오늘 기록 있습니다' : '오늘 기록 없습니다'}</span>${spark(p7)}</button>
+    </div>
+    ${quick()}
+    ${(window.DS_PET_MEDS && window.DS_PET_MEDS.heroHtml) ? window.DS_PET_MEDS.heroHtml() : ''}
+    ${(window.DS_PET_GROOM && window.DS_PET_GROOM.heroHtml) ? window.DS_PET_GROOM.heroHtml() : ''}
+    ${(vax || al) ? `<div class="sf-chips">${vax}${al}</div>` : ''}
+  </section>`;
+    } catch (e) { return ''; }
+  }
+  /**/
+  function fold(key, title, hint, html) {
+    if (!html) return '';
+    let open = false; try { open = localStorage.getItem('pet.fold.' + key) === '1'; } catch (e) {}
+    return `<details class="sf-fold" data-fold="${key}"${open ? ' open' : ''}><summary><span class="sf-ft"><b>${esc(title)}</b><small>${esc(hint)}</small></span><i class="sf-chev" aria-hidden="true"></i></summary>${html}</details>`;
+  }
+  document.addEventListener('toggle', function (e) {
+    const d = e.target; if (!d || !d.matches || !d.matches('details.sf-fold,details.sf-al')) return;
+    try { localStorage.setItem('pet.fold.' + d.dataset.fold, d.open ? '1' : '0'); } catch (x) {}
+  }, true);
+  /**/
+  const BK = 'pet.bk.last', BKS = 'pet.bk.snooze';
+  function lsg(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  /**/
+  function quick() {
+    const B = (attr, icon, t, d) => `<button class="sf-big" ${attr} data-rsic="${icon}"><span class="sf-ico">${ic(icon)}</span><span class="sf-bt"><b>${t}</b><small>${d}</small></span></button>`;
+    /**/
+    let rs = '';
+    try {
+      const r = JSON.parse(localStorage.getItem('ds.resume.pet') || 'null');
+      if (r && r.a && r.l) {
+        const days = Math.floor((Date.now() - (+r.t || 0)) / 864e5), when = days <= 0 ? '오늘' : days === 1 ? '어제' : days + '일 전';
+        rs = `<button class="sf-big sf-resume" ${r.a}><span class="sf-ico">${ic(r.i || 'paw')}</span><span class="sf-bt"><b>${esc(/ 적기$/.test(r.l) ? r.l.replace(/ 적기$/, ' 이어서 적기') : r.l + ' 이어서 하기')}</b><small>${when} 마지막으로 쓰셨습니다</small></span></button>`;
+      }
+    } catch (e) {}
+    return `<div class="sf-do" data-ds-new="2026-11-13">${rs}<h3 class="sf-do-t">무엇을 기록하시겠습니까?</h3>
+      <button class="sf-big sf-big-main" data-act="walk-start" data-rsic="walk"><span class="sf-ico">${ic('walk')}</span><span class="sf-bt"><b>산책 시작</b><small>누르면 시간과 거리를 잽니다</small></span></button>
+      <div class="sf-do-g">
+        ${B('data-act="quick-add"', 'bowl', '밥·간식 적기', '먹은 것')}
+        ${B('data-iact="w-quick"', 'drop', '물 적기', '누르면 바로 기록')}
+        ${B('data-act="h-poop-add"', 'leaf', '대변 적기', '모양·색')}
+        ${B('data-act="h-pee-add"', 'pee', '소변 적기', '양·색')}
+        ${B('data-bh="open" data-ds-new="2026-11-15"', 'paw', '행동 적기', '긁기·핥기·문지르기')}
+        ${B('data-act="route" data-v="meds"', 'pill', '약 적기', '먹인 약 확인')}
+        ${B('data-act="route" data-v="groom"', 'comb', '그루밍 적기', '목욕·양치·빗질·발톱')}
+        ${B('data-act="route" data-v="health"', 'needle', '접종·몸무게 적기', '일정과 기록')}
+        ${B('data-act="route" data-v="visits"', 'hosp', '병원 적기', '다녀온 병원')}
+      </div></div>`;
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('.sf-do .sf-big:not(.sf-resume)'); if (!b) return;
+    const attr = ['data-act', 'data-iact', 'data-bh', 'data-v'].filter(k => b.hasAttribute(k)).map(k => `${k}="${b.getAttribute(k).replace(/"/g, '')}"`).join(' ');
+    const l = (b.querySelector('.sf-bt b') || {}).textContent || '';
+    const icon = I[b.getAttribute('data-rsic')] ? b.getAttribute('data-rsic') : 'paw';
+    try { localStorage.setItem('ds.resume.pet', JSON.stringify({ a: attr, l: l.trim(), i: icon, t: Date.now() })); } catch (x) {}
+  }, true);
+  function guide() {
+    try {
+      if (!window.S || !S.pet) return '';
+      const p = S.pet;
+      const steps = [
+        { t: '아이 프로필 채우기', d: !!(p.breed || (Number(p.weight) > 0)), a: 'route', v: 'profile', hint: '품종·체중을 넣으면 알러지·물·칼로리가 자동으로 맞춰집니다' },
+        { t: '첫 급여 기록', d: (S.logs || []).length > 0, a: 'quick-add', v: '', hint: '먹은 밥이나 간식을 한 번 남겨 보시길 바랍니다' },
+        { t: '첫 산책 기록', d: (S.walks || []).length > 0, a: 'walk-start', v: '', hint: '산책 시작을 누르고 다녀오면 시간·거리가 자동으로 남습니다' }
+      ];
+      const n = steps.filter(x => x.d).length;
+      let out = '';
+      if (n < 3) {
+        const nx = steps.find(x => !x.d);
+        out += `<section class="sf-guide" aria-label="시작 안내"><div class="sf-gh"><b>${esc(petI(p.name))}와 시작하기</b><span>${n}/3 완료</span></div>
+          <ul>${steps.map(x => `<li class="${x.d ? 'd' : ''}">${esc(x.t)}</li>`).join('')}</ul>
+          <p>${n === 0 ? '세 가지만 해 두면 오늘 화면이 채워집니다.' : n === 1 ? '좋습니다. 하나 했습니다. 다음은 ' + esc(nx.t) + '입니다.' : '거의 다 왔습니다. 마지막은 ' + esc(nx.t) + '입니다.'} ${esc(nx.hint)}.</p>
+          <button class="btn btn-primary btn-sm" data-act="${nx.a}"${nx.v ? ` data-v="${nx.v}"` : ''}>${esc(nx.t)}</button></section>`;
+      }
+      const recs = (S.logs || []).length + (S.walks || []).length + (S.poops || []).length + (S.waters || []).length;
+      const last = Number(lsg(BK)) || 0, snz = Number(lsg(BKS)) || 0, now = Date.now();
+      if (recs >= 10 && now - last > 7 * 864e5 && now > snz && (!window.DS_NUDGE || window.DS_NUDGE.take('backup'))) {
+        const d = last ? Math.floor((now - last) / 864e5) + '일 전' : '아직 없습니다';
+        out += `<section class="sf-guide sf-bk" aria-label="백업 안내" title="기록이 ${recs}건 쌓였습니다. 파일로 받아 두면 기기를 바꿔도 안전합니다. 일주일에 한 번 정도를 권합니다."><span class="sf-ico">${ic('doc')}</span><div class="sf-bkt"><b>백업 받기</b><span>기록 ${recs}건 · 마지막 ${d}</span></div><button class="btn btn-primary btn-sm" data-act="export">받기</button><button class="sf-bkx" data-sf="bk-later" aria-label="일주일 뒤에 다시 알림">✕</button></section>`;
+      }
+      return out;
+    } catch (e) { return ''; }
+  }
+  document.addEventListener('click', function (e) {
+    const b = e.target.closest('[data-sf="bk-later"]'); if (!b) return;
+    try { localStorage.setItem(BKS, String(Date.now() + 7 * 864e5)); } catch (x) {}
+    if (typeof render === 'function') render();
+  });
+  return { hero, fold, quick, guide };
+})();

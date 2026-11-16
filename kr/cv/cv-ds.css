@@ -1,0 +1,158 @@
+/* ============================================================================
+   CV — Design System v3 레이어 (v3.0.0)
+   ----------------------------------------------------------------------------
+   · 구조는 DATASMITH 공통(Asset·Pet)과 동일, Accent 만 네이비.
+   · CV 의 실제 문제(가로로 긴 폼 / 모바일에서 입력창이 화면 밖으로 밀림 /
+     PC 폼을 그대로 축소 / 목록·상세·편집 흐름 부재)를 구조적으로 해결한다.
+   · 데이터 계약(폼 name/id, 제출 핸들러, RPC)은 그대로 둔다 — 표현 계층만 교체.
+   ============================================================================ */
+
+/* ---------------------------------------------------- 1. 토큰 브리지 */
+:root{
+  --paper:var(--ds-bg);
+  --paper-2:var(--ds-bg-sunken);
+  --surface:var(--ds-surface);
+  --ink:var(--ds-ink);
+  --ink2:var(--ds-ink-2);
+  --muted:var(--ds-ink-3);
+  --line:var(--ds-line);
+  --line-2:var(--ds-line-strong);
+  --navy:var(--ds-accent-ink);
+  --navy-soft:var(--ds-accent-soft);
+  --danger:var(--ds-err);
+  --danger-soft:var(--ds-err-soft);
+  --shadow:var(--ds-shadow-sm);
+  --ds-cbar-h:var(--ds-topbar-h);
+}
+
+/* ---------------------------------------------------- 2. 타이포 · 리듬 */
+body{font-size:var(--ds-fs-body);line-height:var(--ds-lh-body);letter-spacing:-.005em}
+h1,.h-page{font-size:var(--ds-fs-page);line-height:var(--ds-lh-title);letter-spacing:var(--ds-ls-title);font-weight:var(--ds-fw-semibold)}
+h2,.h-sec{font-size:var(--ds-fs-section);line-height:var(--ds-lh-title);letter-spacing:var(--ds-ls-title);font-weight:var(--ds-fw-semibold)}
+h3{font-size:var(--ds-fs-card);font-weight:var(--ds-fw-semibold);line-height:1.45}
+.eyebrow,.flabel,.field>label{font-size:var(--ds-fs-label);letter-spacing:.1em;font-weight:var(--ds-fw-semibold);color:var(--ds-ink-3);text-transform:uppercase}
+.sub,.panel__note,.hint,.seccard__body,.itemrow__s{color:var(--ds-ink-3)}
+.panel__note,.hint{font-size:var(--ds-fs-caption);line-height:1.6}
+
+/* 레이아웃 여백 — 페이지 상단/섹션 간/카드 내부 통일 */
+.main{padding:var(--ds-s-5) var(--ds-gutter) calc(var(--ds-s-16) + env(safe-area-inset-bottom))}
+.panel{padding:var(--ds-s-5);border-radius:var(--ds-r-lg);border-color:var(--ds-line);background:var(--ds-surface);box-shadow:var(--ds-shadow-xs)}
+.panel+.panel,.sec+.sec,.seccard+.seccard{margin-top:var(--ds-s-4)}
+.panel__head{display:flex;align-items:center;justify-content:space-between;gap:var(--ds-s-3);flex-wrap:wrap;margin-bottom:var(--ds-s-4)}
+.panel__title{font-size:var(--ds-fs-card);font-weight:var(--ds-fw-semibold);margin:0}
+.sec__head{margin-bottom:var(--ds-s-3)}
+.sec__title{font-size:var(--ds-fs-section);font-weight:var(--ds-fw-semibold);letter-spacing:var(--ds-ls-title)}
+.doc{max-width:var(--ds-max-reading);padding:clamp(56px,8vw,96px) var(--ds-gutter) var(--ds-s-16)}
+
+/* ---------------------------------------------------- 3. 컨트롤 규격 통일 */
+.btn{min-height:var(--ds-btn-h);border-radius:var(--ds-r-sm);font-size:var(--ds-fs-button);font-weight:var(--ds-fw-semibold);letter-spacing:.01em;padding:0 var(--ds-s-5)}
+.btn--sm{min-height:var(--ds-btn-h-sm);font-size:var(--ds-fs-secondary);padding:0 var(--ds-s-3);border-radius:var(--ds-r-xs)}
+.btn--ghost:hover{background:var(--ds-accent-soft);border-color:var(--ds-accent-line);color:var(--ds-accent-ink)}
+.btn:not(.btn--ghost):not(.btn--danger){background:var(--ds-accent-ink);border-color:var(--ds-accent-ink);color:var(--ds-accent-on)}
+.btn:not(.btn--ghost):not(.btn--danger):hover{background:var(--ds-accent);border-color:var(--ds-accent)}
+.input,textarea,select.input{min-height:var(--ds-input-h);border-radius:var(--ds-r-sm);font-size:var(--ds-input-fs);padding:var(--ds-s-3) var(--ds-s-4);border-color:var(--ds-line-strong);background:var(--ds-surface)}
+.input:focus,textarea:focus,select.input:focus{border-color:var(--ds-accent);box-shadow:0 0 0 3px var(--ds-accent-soft)}
+.field{gap:var(--ds-s-2)}
+.row{gap:var(--ds-s-4)}
+
+/* ------------------------------------------- 4. 목록 → 상세 → 편집 (모바일) */
+@media (max-width:767px){
+  /* 목록 항목을 카드로 — 표/한 줄 압축 해제 */
+  .seccard{
+    border:1px solid var(--ds-line);border-radius:var(--ds-r-md);background:var(--ds-surface);
+    display:block;padding:0;overflow:hidden;
+  }
+  .seccard__head{padding:var(--ds-s-3) var(--ds-s-4);gap:var(--ds-s-2);border-bottom:1px solid var(--ds-line-soft)}
+  .seccard__title{font-size:var(--ds-fs-body);line-height:1.45;white-space:normal;overflow-wrap:anywhere}
+  .seccard__acts{margin-left:auto;flex:0 0 auto}
+  .seccard__body{padding:var(--ds-s-2) var(--ds-s-4) var(--ds-s-3)}
+  /* 각 항목: 회사명 / 직책 / 기간 / 상태 / 액션 이 세로로 */
+  .itemrow{
+    display:grid;grid-template-columns:1fr auto;grid-auto-rows:min-content;
+    gap:2px var(--ds-s-3);padding:var(--ds-s-3) 0;border-bottom:1px solid var(--ds-line-soft);
+  }
+  .itemrow__t{grid-column:1;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;font-size:var(--ds-fs-body);line-height:1.5;font-weight:var(--ds-fw-medium)}
+  .itemrow__s{grid-column:1;white-space:normal;overflow-wrap:anywhere;font-size:var(--ds-fs-caption);line-height:1.5;color:var(--ds-ink-4)}
+  .itemrow .btn,.itemrow .iconbtn{grid-row:1 / span 2;align-self:center;justify-self:end;min-height:44px;min-width:44px}
+  .itemrow:last-of-type{border-bottom:0}
+  /* kv (key-value) 세로 스택 */
+  .kv{grid-template-columns:1fr;gap:2px;padding:var(--ds-s-2) 0}
+  .kv .k{font-size:var(--ds-fs-caption);color:var(--ds-ink-4)}
+  .kv .v{text-align:left;font-size:var(--ds-fs-secondary)}
+  /* 타임라인 */
+  .tl__item{grid-template-columns:1fr!important;gap:var(--ds-s-1)}
+  /* 폼은 언제나 1열 */
+  .row--2,.row--3,.row--4,.grid2,.grid3{grid-template-columns:1fr!important}
+  /* 관리 화면 상단 여백 — 공통 상단바 아래로 */
+  .admin{display:block!important;padding-top:0}
+  .admin .main{padding:var(--ds-s-4) var(--ds-gutter) calc(var(--ds-s-16) + env(safe-area-inset-bottom))}
+  .doc{padding-top:calc(var(--ds-topbar-h) + var(--ds-s-5))}
+}
+
+/* --------------------------------------- 5. 전체화면 편집 화면 (모달 대체) */
+@media (max-width:767px){
+  #modal-root .modal{padding:0;align-items:stretch}
+  #modal-root .modal__card{
+    max-width:none;width:100%;height:100svh;max-height:100svh;border-radius:0;border:0;
+    display:flex;flex-direction:column;overflow:hidden;
+  }
+  #modal-root .modal__head{
+    flex:0 0 auto;position:sticky;top:0;z-index:3;
+    padding:calc(var(--ds-s-3) + env(safe-area-inset-top)) var(--ds-s-4) var(--ds-s-3);
+    min-height:58px;background:var(--ds-surface);border-bottom:1px solid var(--ds-line);
+    gap:var(--ds-s-2);
+  }
+  #modal-root .modal__head h2{font-size:var(--ds-fs-card);font-weight:var(--ds-fw-semibold);line-height:1.35;flex:1;min-width:0}
+  #modal-root .modal__head .xbtn{
+    order:-1;width:44px;height:44px;min-height:44px;margin-left:-8px;
+    display:inline-flex;align-items:center;justify-content:center;font-size:22px;line-height:1;
+    border:0;background:transparent;color:var(--ds-ink);
+  }
+  #modal-root .modal__body{
+    flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+    padding:var(--ds-s-4) var(--ds-s-4) var(--ds-s-8);min-height:0;
+  }
+  #modal-root .modal__foot{
+    flex:0 0 auto;position:sticky;bottom:0;z-index:3;
+    padding:var(--ds-s-3) var(--ds-s-4) calc(var(--ds-s-3) + env(safe-area-inset-bottom));
+    background:var(--ds-surface);border-top:1px solid var(--ds-line);
+    display:flex;gap:var(--ds-s-2);flex-wrap:nowrap;
+  }
+  #modal-root .modal__foot .btn{flex:1 1 0;min-width:0;min-height:50px}
+  /* 긴 폼의 필드 간격을 넉넉히 */
+  #modal-root .modal__body .field+.field,
+  #modal-root .modal__body .row+.row{margin-top:var(--ds-s-4)}
+  #modal-root .modal__body textarea{min-height:132px}
+}
+
+/* 모달 내부 폼: PC 2열, 모바일 1열 (이미 위에서 강제) */
+.modal__body .row--2{gap:var(--ds-s-4)}
+
+/* ---------------------------------------------------- 6. 탭/필 네비게이션 */
+.pill{min-height:36px;padding:0 var(--ds-s-4);border-radius:var(--ds-r-pill);font-size:var(--ds-fs-caption);font-weight:var(--ds-fw-medium);border-color:var(--ds-line-strong)}
+.pill--on{border-color:var(--ds-accent-ink);background:var(--ds-accent-soft);color:var(--ds-accent-ink);font-weight:var(--ds-fw-semibold)}
+
+/* ---------------------------------------------------- 7. 공지 · 알림 톤 */
+.codetable,.wbox{border-radius:var(--ds-r-md);border-color:var(--ds-line)}
+.codetable td,.codetable th{padding:var(--ds-s-2) var(--ds-s-3);font-size:var(--ds-fs-caption)}
+
+/* ---------------------------------------------------- 8. PC 정보 밀도 */
+@media (min-width:1024px){
+  .main{max-width:var(--ds-max-content);padding:var(--ds-s-6) var(--ds-s-6) var(--ds-s-16)}
+  .panel{padding:var(--ds-s-6)}
+  .row--2{gap:var(--ds-s-4)}
+}
+@media (min-width:1440px){
+  .main{max-width:1120px}
+}
+
+/* ---------------------------------------------------- 9. 안전망 */
+html,body{max-width:100%;overflow-x:clip}
+.docwrap,.main,.doc,.panel,.seccard,.itemrow,.field{min-width:0}
+.doc,.main,.panel,.seccard,.itemrow{overflow-wrap:anywhere}
+.btn,.pill,.badge{white-space:nowrap;max-width:100%}
+.actions,.modal__foot{flex-wrap:wrap}
+@media (max-width:767px){
+  .actions{gap:var(--ds-s-2)}
+  .actions .btn{flex:1 1 auto;min-height:46px}
+}

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en" data-ds-lang="en">
+<head><meta name="robots" content="noindex,nofollow"><script>try{localStorage.setItem("ds-lang","en")}catch(e){}</script><link rel="alternate" hreflang="ko" href="https://datasmith.co.kr/kr/try.html"><link rel="alternate" hreflang="en" href="https://datasmith.co.kr/en/try.html">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'self' https://ocxnznvfunoorxyrfjnl.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self'">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DATASMITH 둘러보기 — 가입 전에 한 줄 기록 써 보기</title>
+<meta name="description" content="가입하지 않고 DATASMITH 한 줄 기록을 직접 써 봅니다. 적은 한 줄이 가계부·반려동물·이력서·운동·경조사·매출 가운데 어디로 들어가는지 바로 보여 드립니다.">
+<meta name="theme-color" content="#0A0A0B">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="icon" href="/en/favicon.svg?v=b93e3387cd" type="image/svg+xml">
+<script src="/en/datasmith-theme.js?v=298b5276d7"></script>
+<style>
+/**/
+:root{--bg:#0A0A0B;--surf:#141416;--ink:#F4F3EF;--mid:#8E8D8A;--hair:rgba(244,243,239,.14);--hair2:rgba(244,243,239,.32);--acc:#C3B4F2;--on:#141416;--soft:rgba(195,180,242,.14);
+  --c-asset:#8FBFE3;--c-pet:#7FD1B9;--c-cv:#C0CE7A;--c-workout:#F0A58F;--c-envelope:#D79AAE;--c-business:#E8B04B;--c-memo:#E9D98A;--c-cal:#C3B4F2;--c-diary:#E9D98A}
+@media (prefers-color-scheme:light){:root:not([data-ds-theme="dark"]){--bg:#F7F6F2;--surf:#FFFFFF;--ink:#16161A;--mid:#66656A;--hair:rgba(22,22,26,.10);--hair2:rgba(22,22,26,.26);--acc:#5B47B8;--on:#FFFFFF;--soft:rgba(91,71,184,.08);
+  --c-asset:#2F6E9E;--c-pet:#23806A;--c-cv:#66731F;--c-workout:#B4553A;--c-envelope:#94506A;--c-business:#8A6413;--c-memo:#8A7A1E;--c-cal:#5B47B8;--c-diary:#8A7A1E}}
+:root[data-ds-theme="light"]{--bg:#F7F6F2;--surf:#FFFFFF;--ink:#16161A;--mid:#66656A;--hair:rgba(22,22,26,.10);--hair2:rgba(22,22,26,.26);--acc:#5B47B8;--on:#FFFFFF;--soft:rgba(91,71,184,.08);
+  --c-asset:#2F6E9E;--c-pet:#23806A;--c-cv:#66731F;--c-workout:#B4553A;--c-envelope:#94506A;--c-business:#8A6413;--c-memo:#8A7A1E;--c-cal:#5B47B8;--c-diary:#8A7A1E}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Pretendard Variable',Pretendard,system-ui,sans-serif;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:720px;margin:0 auto;padding:18px 16px 60px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:26px}
+.logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;letter-spacing:.06em;font-size:14px}
+.logo i{display:block;width:12px;height:24px;clip-path:polygon(62% 0,100% 0,38% 100%,0 100%);background:var(--acc)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--hair2);background:transparent;color:var(--ink);font:inherit;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.btn:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+h1{font-size:clamp(26px,6.4vw,36px);line-height:1.3;letter-spacing:-.025em;margin:0 0 10px}
+.lead{color:var(--mid);font-size:15px;line-height:1.7;margin:0 0 22px}
+form{display:flex;gap:8px}
+input{flex:1;min-width:0;min-height:52px;padding:0 16px;border-radius:16px;border:1.5px solid var(--hair2);background:var(--surf);color:var(--ink);font:inherit;font-size:16px}
+form .btn{min-height:52px;border-radius:16px}
+.ex{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.ex button{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--hair2);background:transparent;color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+.res{min-height:92px;margin:18px 0 8px;padding:18px 18px 16px;border-radius:18px;border:1.5px solid var(--hair);background:var(--surf);transition:border-color .25s}
+.res .k{font-size:12px;color:var(--mid);margin:0 0 10px}.res b{display:block;font-size:17px;line-height:1.45}.res p{margin:6px 0 0;color:var(--mid);font-size:13.5px;line-height:1.6}
+.res .who{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;margin:0 0 12px}.res .who i{width:10px;height:10px;border-radius:50%;background:var(--c,var(--acc))}
+.res dl{display:grid;grid-template-columns:minmax(72px,auto) 1fr;gap:0;margin:0;border-top:1px solid var(--hair)}
+.res dt,.res dd{margin:0;padding:9px 0;border-bottom:1px solid var(--hair);font-size:14px;line-height:1.5}
+.res dt{color:var(--mid);padding-right:18px;white-space:nowrap}.res dd{font-weight:600}.res dd.later{font-weight:400;color:var(--mid)}
+.res .link{display:flex;gap:10px;align-items:flex-start;margin:14px 0 0;padding:11px 12px;border-radius:12px;background:var(--soft);font-size:13px;line-height:1.55}
+.res .link b{display:inline;font-size:inherit;line-height:inherit}.res .link i{flex:none;width:8px;height:8px;margin-top:6px;border-radius:50%;background:var(--c2,var(--acc))}
+.res .or{margin:12px 0 0;font-size:13px;color:var(--mid);line-height:1.6}.res .or span{color:var(--ink);font-weight:600}
+@media (prefers-reduced-motion:no-preference){.res.pop dl,.res.pop .link{animation:rin .35s ease both}.res.pop .link{animation-delay:.12s}}
+@keyframes rin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+h2{font-size:18px;margin:34px 0 6px}.sub{color:var(--mid);font-size:13.5px;line-height:1.6;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media (max-width:520px){.grid{grid-template-columns:repeat(2,1fr)}}
+.svc{position:relative;padding:14px;border-radius:16px;border:1.5px solid var(--hair);background:var(--surf);transition:border-color .25s,transform .25s}
+.svc::before{content:'';display:block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-bottom:10px}
+.svc b{display:block;font-size:14.5px}.svc small{display:block;margin-top:4px;color:var(--mid);font-size:12px;line-height:1.5}
+.svc.on{border-color:var(--c);transform:translateY(-2px)}
+.flow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 0;font-size:13px;color:var(--mid);line-height:1.6}
+.cta{margin:36px 0 0;padding:22px 20px;border-radius:20px;background:var(--soft);border:1px solid var(--hair)}
+.cta b{display:block;font-size:17px;margin-bottom:6px}.cta p{margin:0 0 14px;color:var(--mid);font-size:13.5px;line-height:1.6}.cta .row{display:flex;gap:8px;flex-wrap:wrap}
+.note{margin:22px 0 0;color:var(--mid);font-size:12px;line-height:1.6}
+@media (prefers-reduced-motion:reduce){.svc,.res{transition:none}.svc.on{transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="logo" href="/en/welcome.html" aria-label="DATASMITH 소개로"><i aria-hidden="true"></i>DATASMITH</a><a class="btn pri" href="/en/login.html?mode=up">가입하기</a></div>
+
+  <h1>한 줄만 적으면,<br>흩어진 하루가 하나로 이어집니다</h1>
+  <p class="lead">가입하기 전에 직접 적어 보시길 바랍니다. 적은 한 줄이 어디에 어떻게 기록되는지 바로 보여 드립니다. 여기서는 아무것도 저장하지 않습니다.</p>
+
+  <form id="f" autocomplete="off"><input id="q" maxlength="200" placeholder="예: 점심 9000원" aria-label="한 줄 기록 써 보기" aria-describedby="res"><button class="btn pri" type="submit">적기</button></form>
+  <div class="ex" aria-label="예시"><button type="button" data-ex="점심 9000원">점심 9000원</button><button type="button" data-ex="강아지 산책 30분">강아지 산책 30분</button><button type="button" data-ex="러닝 5km">러닝 5km</button><button type="button" data-ex="축의금 10만원">축의금 10만원</button><button type="button" data-ex="오늘 매출 30만원">오늘 매출 30만원</button><button type="button" data-ex="내일 3시 치과">내일 3시 치과</button></div>
+
+  <div class="res" id="res" role="status" aria-live="polite"><p class="k">미리 보기</p><b>한 줄을 적거나 위 예시를 눌러 보시길 바랍니다</b><p>가입하면 그 한 줄이 맞는 서비스에 바로 기록됩니다.</p></div>
+
+  <h2>여섯 가지 기록, 하나의 하루</h2>
+  <p class="sub">분야는 달라 보여도 한 사람의 하루입니다. 같은 날의 기록을 이어서, 서비스를 넘나들며 함께 나타난 것을 찾아 드립니다.</p>
+  <div class="grid" id="g">
+    <div class="svc" data-svc="asset" style="--c:var(--c-asset)"><b>가계부</b><small>지출·수입·자산</small></div>
+    <div class="svc" data-svc="pet" style="--c:var(--c-pet)"><b>반려동물</b><small>산책·급여·건강 기록</small></div>
+    <div class="svc" data-svc="cv" style="--c:var(--c-cv)"><b>이력서</b><small>경력·자격증·포트폴리오</small></div>
+    <div class="svc" data-svc="workout" style="--c:var(--c-workout)"><b>운동</b><small>운동·식단·체성분</small></div>
+    <div class="svc" data-svc="envelope" style="--c:var(--c-envelope)"><b>경조사</b><small>주고받은 경조사비</small></div>
+    <div class="svc" data-svc="business" style="--c:var(--c-business)"><b>매출·손익</b><small>매출·비용·손익</small></div>
+  </div>
+  <p class="flow">예를 들어 「강아지 산책 30분」은 반려동물에 기록하고, 원하면 운동 기록에도 함께 남깁니다. 진료비는 가계부 지출로도 이어집니다.</p>
+
+  <div class="cta"><b>계정 하나로 여섯 가지를 모두</b><p>서비스마다 따로 가입하지 않아도 됩니다. 쓸 수 있는 서비스와 기능은 플랜에 따라 다르며, 기준은 이용약관을 따릅니다.</p>
+    <div class="row"><a class="btn pri" href="/en/login.html?mode=up">가입하고 시작하기</a><a class="btn" href="/en/welcome.html">서비스 소개 보기</a></div></div>
+  <p class="note">이 화면에서 적은 글은 이 기기 안에서만 읽고, 서버로 보내거나 저장하지 않습니다. 방문 수와 「써 봤는지」만 숫자로 셉니다.</p>
+</div>
+<script src="/en/ds-traffic.js?v=21b449cb0a" defer></script>
+<script src="/en/datasmith-qa.js?v=e9241ddec8" defer></script>
+<script>
+(function(){
+  var NM={asset:'Budget',pet:'Pets',cv:'Résumé',workout:'Workouts',envelope:'Life events',business:'Sales & P&L',memo:'메모지',cal:'캘린더',diary:'다이어리',project:'큰 계획',nav:'바로 가기'};
+  var res=document.getElementById('res'),q=document.getElementById('q'),sent=false;
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function evt(n){try{window.dispatchEvent(new CustomEvent('ds:evt',{detail:{name:n}}))}catch(e){}}
+  var CAT={pet:'Pets',cafe:'카페·간식',food:'식비',transport:'교통',health:'의료·건강',leisure:'여가',beauty:'미용',housing:'주거',living:'생활',education:'교육',event:'Life events'};
+  function won(n){return Number(n||0).toLocaleString('ko-KR')+'원'}
+  function grab(t,re){var m=String(t).match(re);return m?m[1]:''}
+  function dayWord(d){if(!d)return '오늘';var t=new Date(),y=new Date(t.getTime()+864e5),f=function(x){return x.getFullYear()+'-'+('0'+(x.getMonth()+1)).slice(-2)+'-'+('0'+x.getDate()).slice(-2)};if(d===f(t))return '오늘';if(d===f(y))return '내일';return Number(d.slice(5,7))+'월 '+Number(d.slice(8))+'일'}
+  function timeWord(h){if(!h)return '';var H=Number(h.slice(0,2)),M=Number(h.slice(3));return (H<12?'오전 ':'오후 ')+((H%12)||12)+'시'+(M?' '+M+'분':'')}
+  function rows(t){
+    var r=[],T=t.t||'';
+    if(t.svc==='asset'){r.push(['종류',t.act==='item'?'자산 품목':'지출']);if(t.amt)r.push(['금액',won(t.amt)]);if(t.cat&&CAT[t.cat])r.push(['분류',CAT[t.cat]]);if(t.memo)r.push(['내용',t.memo]);r.push(['날짜','오늘'])}
+    else if(t.svc==='pet'){var w=String(t.label||'기록').replace(/^.*· /,'').replace(/( \uae30\ub85d)? \ud654\uba74$/,'').replace(/ \uae30\ub85d$/,'')||'기록';r.push(['종류',w]);var mn=grab(T,/(\d+)\s*\ubd84/),hr=grab(T,/(\d+)\s*\uc2dc\uac04/);if(mn||hr)r.push(['시간',(hr?hr+'시간 ':'')+(mn?mn+'분':'')]);r.push(['아이','가입 후 프로필에서 고릅니다','later']);r.push(['날짜','오늘'])}
+    else if(t.svc==='workout'){var sp=String(t.label||'Workouts').replace(/ (\uae30\ub85d|\ubc14\ub85c \uc2dc\uc791)$/,'');r.push([t.act==='diet'?'종류':t.act==='body'?'종류':'Workouts',sp]);var km=grab(T,/(\d+(?:\.\d+)?)\s*(?:km|\ud0ac\ub85c)/i),m2=grab(T,/(\d+)\s*\ubd84/);if(km)r.push(['거리',km+'km']);if(m2)r.push(['시간',m2+'분']);r.push(['날짜','오늘'])}
+    else if(t.svc==='envelope'||t.svc==='cnc'){r.push(['종류',t.act==='recin'?'받은 경조사비':'보낸 경조사비']);if(t.amt)r.push(['금액',won(t.amt)]);r.push(['누구에게',t.who||'가입 후 이름을 적습니다',t.who?'':'later']);r.push(['날짜','오늘'])}
+    else if(t.svc==='business'){r.push(['종류',{revenue:'Sales',cogs:'원가',expense:'비용',inv:'재고',ar:'받을 돈·줄 돈'}[t.act]||'사업 기록']);if(t.amt)r.push(['금액',won(t.amt)]);r.push(['날짜','오늘'])}
+    else if(t.svc==='cal'){r.push(['Schedule',t.title||T]);r.push(['날짜',dayWord(t.day)]);if(t.at_time)r.push(['시각',timeWord(t.at_time)])}
+    else if(t.svc==='diary'){r.push(['오늘의 한 줄',t.line||T]);if(t.mood)r.push(['기분',t.mood>=4?'좋음':t.mood<=2?'가라앉음':'보통'])}
+    else if(t.svc==='cv'){r.push(['항목',String(t.label||'이력').replace(/ — .*$/,'')])}
+    else {r.push(['내용',t.body||T]);r.push(['날짜','오늘'])}
+    return r;
+  }
+  function link(t){
+    if(t.svc==='pet'&&t.act==='walk')return ['workout','원하면 같은 산책을 <b>운동</b> 기록에도 함께 남깁니다.'];
+    if(t.svc==='asset'&&t.cat==='pet')return ['pet','반려동물에게 쓴 돈은 <b>반려동물</b> 기록과 같은 날로 이어서 봅니다.'];
+    if(t.svc==='asset'&&t.cat==='health')return ['workout','병원·약값은 <b>운동</b>·건강 기록과 같은 날로 이어서 봅니다.'];
+    if(t.svc==='workout')return ['asset','기록이 쌓이면 <b>식단·지출</b> 같은 다른 기록과 함께 나타난 일을 알려 드립니다.'];
+    if(t.svc==='envelope'||t.svc==='cnc')return ['cal','경조사 날짜는 <b>캘린더</b>에서 다른 기록과 함께 봅니다.'];
+    if(t.svc==='business')return ['asset','가게 매출은 <b>가계부</b>와 섞이지 않게 따로 모아, 한 계정에서 함께 봅니다.'];
+    if(t.svc==='cal')return ['memo','시각이 있으면 그때 알림을 받을 수 있습니다.'];
+    if(t.svc==='memo')return ['memo','애매한 한 줄은 메모지에 붙여 두고, 나중에 맞는 곳으로 옮길 수 있습니다.'];
+    return ['acc','기록이 쌓이면 다른 서비스의 기록과 함께 나타난 일을 알려 드립니다.'];
+  }
+  function show(v){
+    v=String(v||'').trim(); var cards=document.querySelectorAll('.svc'); [].forEach.call(cards,function(c){c.classList.remove('on')}); res.style.borderColor='';
+    if(!v||!window.DS_QA){res.innerHTML='<p class="k">미리 보기</p><b>한 줄을 적거나 위 예시를 눌러 보시길 바랍니다</b><p>가입하면 그 한 줄이 맞는 서비스에 바로 기록됩니다.</p>';return}
+    var r; try{r=window.DS_QA.classify(v,{fresh:true})}catch(e){r=null}
+    var t=r&&r.top?r.top:{svc:'memo',body:v,t:v};
+    var svc=t.svc==='cnc'?'envelope':t.svc, col='var(--c-'+(NM[svc]?svc:'memo')+')';
+    var c=document.querySelector('.svc[data-svc="'+svc+'"]'); if(c)c.classList.add('on'); res.style.borderColor=col;
+    var dl=rows(t).map(function(x){return '<dt>'+esc(x[0])+'</dt><dd'+(x[2]?' class="later"':'')+'>'+esc(x[1])+'</dd>'}).join('');
+    var L=link(t), other=(r&&r.ambiguous)?(r.list||[]).filter(function(o){return o!==t&&o.svc!==t.svc})[0]:null;
+    res.classList.remove('pop'); void res.offsetWidth;
+    res.innerHTML='<p class="k">가입하면 이렇게 기록됩니다</p>'
+      +'<div class="who" style="--c:'+col+'"><i aria-hidden="true"></i>'+esc(NM[svc]||'메모지')+'</div>'
+      +'<dl>'+dl+'</dl>'
+      +(other?'<p class="or">또는 <span>'+esc(NM[other.svc]||'')+'</span>에 둘 수도 있습니다. 처음 한 번만 묻고, 고른 곳은 기억합니다.</p>':'')
+      +'<div class="link" style="--c2:var(--c-'+L[0]+',var(--acc))"><i aria-hidden="true"></i><span>'+L[1]+'</span></div>';
+    res.classList.add('pop');
+  }
+  document.getElementById('f').addEventListener('submit',function(e){e.preventDefault();show(q.value);if(!sent){sent=true;evt('try_line')}});
+  q.addEventListener('input',function(){show(q.value)});
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ex]');if(!b)return;q.value=b.getAttribute('data-ex');show(q.value);if(!sent){sent=true;evt('try_line')}});
+  window.addEventListener('load',function(){evt('try_open')});
+})();
+</script>
+<script src="/datasmith-envbanner.js"></script></body>
+</html>

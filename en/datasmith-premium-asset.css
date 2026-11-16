@@ -1,0 +1,33 @@
+/**/
+:root{--ds-lav:#C3B4F2;--ds-lav-ink:#6E58B8}
+
+/**/
+button:not([disabled]){touch-action:manipulation}
+input,select,textarea{font-size:16px;min-height:44px}
+textarea{min-height:104px;line-height:1.7}
+a[role="button"],label[role="button"]{min-height:44px}
+
+/**/
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--ds-lav);outline-offset:2px}
+input:focus:not(:focus-visible),select:focus:not(:focus-visible){outline:none}
+button{transition:filter .22s cubic-bezier(.25,.6,.25,1),transform .22s cubic-bezier(.25,.6,.25,1)}
+button:active:not(:disabled){filter:brightness(.94)}
+
+/**/
+h1,h2,h3{letter-spacing:-.015em}
+p,li{word-break:keep-all}
+
+/**/
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+/**/
+html,body{overflow-x:clip}
+
+/**/
+#ds-cbar + * nav a,#ds-cbar ~ * nav button,nav a,nav button{transition:background-color .22s cubic-bezier(.25,.6,.25,1),color .22s cubic-bezier(.25,.6,.25,1),box-shadow .22s cubic-bezier(.25,.6,.25,1);border-radius:10px}
+nav a[aria-current="page"],nav a.is-on,nav button.is-on,nav a.on,nav button.on,nav a[data-active="true"],nav button[data-active="true"]{box-shadow:inset 3px 0 0 #9F8BE0;color:#C3B4F2;background:rgba(195,180,242,.10)}
+
+/**/
+nav a:hover,nav button:hover{background:rgba(195,180,242,.08);color:#C3B4F2}
+nav a:active,nav button:active{transform:scale(.97)}

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" data-ds-lang="en">
+<head><script>try{localStorage.setItem("ds-lang","en")}catch(e){}</script><link rel="alternate" hreflang="ko" href="https://datasmith.co.kr/kr/dormant.html"><link rel="alternate" hreflang="en" href="https://datasmith.co.kr/en/dormant.html">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://ocxnznvfunoorxyrfjnl.supabase.co wss://ocxnznvfunoorxyrfjnl.supabase.co https://cdn.jsdelivr.net https://api.emailjs.com https://api.mymemory.translated.net; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>휴면 계정 해제 · DATASMITH</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--bg:#0A0A0B;--coal:#121214;--white:#F4F3EF;--mid:#8E8D8A;--hair:rgba(244,243,239,.16);--hair2:rgba(244,243,239,.42);--ok:#8FE3B0;--bad:#FF9B8F}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--white);font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:14px;line-height:1.7;min-height:100vh;padding:calc(24px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center}
+.box{max-width:430px;width:100%;text-align:center}
+.tag{font-size:13px;font-weight:800;letter-spacing:.3em;color:var(--mid)}
+h1{font-size:22px;font-weight:700;margin:18px 0 10px;letter-spacing:-.01em;word-break:keep-all}
+p{font-size:13px;color:#B9B8B4;line-height:1.9;margin-bottom:6px;word-break:keep-all}
+.note{font-size:12.5px;color:var(--mid)}
+.card{background:var(--coal);border:1px solid var(--hair);padding:16px;margin:18px 0 0;text-align:left}
+.card b{display:block;font-size:13px;margin-bottom:4px}
+button,a.btn{font:inherit;font-size:13px;font-weight:700;letter-spacing:.06em;min-height:48px;width:100%;padding:12px 16px;border:1px solid var(--white);background:transparent;color:var(--white);display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer;margin-top:10px}
+button.primary{background:var(--white);color:#0A0A0B}
+button.ghost,a.ghost{border-color:var(--hair2);font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+input{width:100%;font:inherit;font-size:20px;letter-spacing:.4em;text-align:center;min-height:52px;padding:8px;border:1px solid var(--hair2);background:transparent;color:var(--white);border-radius:0;margin-top:8px}
+input:focus{outline:2px solid var(--white);outline-offset:1px}
+.msg{font-size:12.5px;min-height:1.4em;margin-top:10px}.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+#code-box,#done,#main{display:none}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="tag">DATASMITH</div>
+  <div id="load"><p>계정 상태를 확인하고 있습니다…</p></div>
+
+  <div id="main">
+    <h1 id="h1">휴면 계정입니다</h1>
+    <p id="why">오랫동안 이용하지 않아 안전하게 지키려고 휴면 상태로 바뀌었습니다. 기록과 사진은 지워지지 않고 그대로 있습니다.</p>
+    <p class="note" id="del-note"></p>
+    <div class="card"><b>이메일로 본인 확인하면 바로 풀립니다</b>
+      <span class="note" style="display:block;line-height:1.8">가입한 이메일(<span id="em"></span>)로 로그인 링크와 인증 코드를 보내 드립니다. 링크를 누르거나 코드를 입력하면 모든 서비스를 다시 쓸 수 있습니다.</span>
+    </div>
+    <button class="primary" id="send">인증 메일 보내기</button>
+    <div id="code-box" class="card">
+      <b>메일을 보냈습니다</b>
+      <span class="note" style="display:block;line-height:1.8">메일의 <u>로그인 링크</u>를 누르면 자동으로 풀립니다. 메일에 6자리 코드가 있다면 아래에 입력해 주시길 바랍니다. 메일이 안 보이면 스팸함을 확인해 보시길 바랍니다.</span>
+      <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="인증 코드" aria-label="인증 코드">
+      <button class="primary" id="verify">코드로 해제하기</button>
+    </div>
+    <p class="msg" id="msg" role="status"></p>
+    <button class="ghost" id="out">Log out</button>
+    <p class="note" style="margin-top:14px">문의: <a href="mailto:admin@datasmith.co.kr?subject=%5B%ED%9C%B4%EB%A9%B4%20%EA%B3%84%EC%A0%95%20%EB%AC%B8%EC%9D%98%5D&amp;body=%ED%9C%B4%EB%A9%B4%20%EA%B3%84%EC%A0%95%20%EA%B4%80%EB%A0%A8%20%EB%AC%B8%EC%9D%98%EC%9E%85%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%3A%20" style="color:var(--white)">admin@datasmith.co.kr</a></p>
+  </div>
+
+  <div id="done">
+    <h1>휴면이 해제됐습니다</h1>
+    <p>본인 확인이 끝나서 모든 서비스를 다시 쓸 수 있습니다.</p>
+    <a class="btn primary" id="go" href="/en/" style="background:var(--white);color:#0A0A0B">DATASMITH로 가기</a>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
+<script>
+"use strict";
+var sb = supabase.createClient('https://ocxnznvfunoorxyrfjnl.supabase.co','sb_publishable_OEBxeOKQNSVPp-UZSnmEXQ_xT19C1-9');
+var $ = function(id){ return document.getElementById(id) };
+function nextPath(){ var n = new URLSearchParams(location.search).get('next') || '/'; return (n.charAt(0)==='/' && n.charAt(1)!=='/' && n.indexOf('\\')<0) ? n : '/'; }
+function say(t, ok){ var m=$('msg'); m.className='msg '+(ok?'ok':'bad'); m.textContent=t; }
+function show(id){ ['load','main','done'].forEach(function(x){ $(x).style.display = x===id ? 'block' : 'none'; }); }
+var EMAIL = '', cool = 0;
+function maskE(e){ var p=String(e).split('@'); return (p[0].slice(0,2)||'')+'***@'+(p[1]||''); }
+function recentOtp(session){
+  try{ var pl = JSON.parse(atob(session.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))); var now = Math.floor(Date.now()/1000);
+    return (pl.amr||[]).some(function(a){ return ['otp','magiclink','email','email/signup'].indexOf(a.method)>=0 && a.timestamp > now-900; }); }catch(e){ return false; }
+}
+async function release(){
+  var r = await sb.rpc('ds_dormant_release');
+  if(r.error){ say(/EMAIL_VERIFY_REQUIRED/.test(r.error.message) ? '이메일 인증이 아직 확인되지 않았습니다. 인증 메일의 링크나 코드를 사용해 주시길 바랍니다.' : '해제하지 못했습니다. 잠시 뒤 다시 시도해 주시길 바랍니다.', false); return false; }
+  $('go').href = nextPath(); show('done'); return true;
+}
+async function boot(){
+  var s = await sb.auth.getSession(); var session = s && s.data && s.data.session;
+  if(!session){ location.replace('/login.html?next='+encodeURIComponent('/dormant.html?next='+encodeURIComponent(nextPath()))); return; }
+  EMAIL = session.user.email || ''; $('em').textContent = maskE(EMAIL);
+  var t = await sb.rpc('ds_touch');
+  var st = t && t.data && t.data.status;
+  if(t.error || !st || st==='active'){ location.replace(nextPath()); return; }   
+  if(recentOtp(session)){ if(await release()) return; }
+  if(st==='delete_notice'){
+    $('h1').textContent='삭제 예정 계정입니다';
+    var d = t.data.delete_after ? new Date(t.data.delete_after) : null;
+    $('del-note').textContent = '장기간 이용하지 않아 ' + (d ? d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일 이후' : '곧') + ' 계정과 모든 기록이 삭제될 예정입니다. 삭제되면 되돌릴 수 없습니다. 지금 이메일 인증으로 해제하면 삭제가 취소됩니다.';
+  }
+  show('main');
+}
+$('send').onclick = async function(){
+  if(cool>0) return; $('send').disabled=true; say('', true);
+  var r = await sb.auth.signInWithOtp({ email: EMAIL, options: { shouldCreateUser:false, emailRedirectTo: location.origin+'/dormant.html?next='+encodeURIComponent(nextPath()) } });
+  if(r.error){ say(/rate|seconds|too many/i.test(r.error.message) ? '잠시 뒤 다시 요청해 주시길 바랍니다. 메일은 60초에 한 번만 보낼 수 있습니다.' : '메일을 보내지 못했습니다. 잠시 뒤 다시 시도해 주시길 바랍니다.', false); $('send').disabled=false; return; }
+  $('code-box').style.display='block'; say('인증 메일을 보냈습니다.', true);
+  cool = 60; var tm = setInterval(function(){ cool--; $('send').textContent = cool>0 ? '다시 보내기 ('+cool+'초)' : '다시 보내기'; if(cool<=0){ clearInterval(tm); $('send').disabled=false; } }, 1000);
+};
+$('verify').onclick = async function(){
+  var c = $('code').value.replace(/\s/g,''); if(c.length<6){ say('메일의 인증 코드를 입력해 주시길 바랍니다.', false); return; }
+  $('verify').disabled=true;
+  var r = await sb.auth.verifyOtp({ email: EMAIL, token: c, type: 'email' });
+  if(r.error){ $('verify').disabled=false; say('코드가 맞지 않거나 만료됐습니다.', false); return; }
+  await release(); $('verify').disabled=false;
+};
+$('out').onclick = async function(){ await sb.auth.signOut(); location.replace('/login.html'); };
+boot();
+</script>
+<script src="/datasmith-envbanner.js"></script></body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" data-ds-lang="en">
+<head><script>try{localStorage.setItem("ds-lang","en")}catch(e){}</script><link rel="alternate" hreflang="ko" href="https://datasmith.co.kr/kr/admin-audit.html"><link rel="alternate" hreflang="en" href="https://datasmith.co.kr/en/admin-audit.html">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.gstatic.com; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>DATASMITH 관리자 활동 기록</title>
+<style>
+:root{--bg:#0A0A0B;--coal:#121214;--white:#F4F3EF;--mid:#8E8D8A;--hair:rgba(244,243,239,.16);--ok:#8FE3B0;--bad:#FF9B8F;--gold:#E3C98F}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--white);font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:14px;line-height:1.7}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 16px 60px}
+.tag{font-size:10px;letter-spacing:.3em;color:var(--mid);text-transform:uppercase}
+h1{font-size:21px;font-weight:700;margin:10px 0 4px}.sub{font-size:12px;color:var(--mid)}
+.card{background:var(--coal);border:1px solid var(--hair);padding:18px;margin-top:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+input,button{font:inherit;font-size:12.5px;padding:10px 14px;border:1px solid var(--hair);background:transparent;color:var(--white);border-radius:0}
+input{flex:1;min-width:180px}button{font-weight:600;cursor:pointer}button:hover{border-color:var(--white)}button.primary{background:var(--white);color:#0A0A0B;border-color:var(--white)}
+.tw{overflow-x:auto;margin-top:12px}table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{border:1px solid var(--hair);padding:8px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#1A1A1D;font-weight:600;white-space:nowrap}
+td small{display:block;color:var(--mid);font-size:11px}.act{color:var(--gold);font-weight:600}.rv{color:var(--bad)}
+.msg{font-size:12px;margin-top:10px;min-height:1em}.msg.bad{color:var(--bad)}
+#blocked{display:none;text-align:center;padding:60px 20px}
+body.embed .tag{display:none}
+</style>
+<script src="/en/ds-mfa.js?v=f9b187121a"></script>
+<link rel="stylesheet" href="/en/admin-ui.css?v=29e5e2cf79">
+</head>
+<body>
+<div class="wrap">
+  <div id="blocked"><h1>접근 권한이 없습니다</h1><p class="sub" style="margin-top:8px">최고관리자만 볼 수 있습니다.</p></div>
+  <div id="app" style="display:none">
+    <div class="tag">DATASMITH ADMIN</div>
+    <h1>관리자 활동 기록</h1>
+    <p class="sub">관리자가 회원 정보를 조회·변경하거나 권한·코드·용량·사이트 설정·공지·제재를 바꾼 기록입니다. 기록은 추가만 가능하며 수정·삭제할 수 없고, 최고관리자만 볼 수 있습니다.</p>
+    <div class="card">
+      <div class="row"><input id="q" type="search" placeholder="작업·관리자 이메일·대상 일부로 검색 (예: member, storage, 관리자 이메일)" autocomplete="off"><button class="primary" id="go" type="button">검색</button></div>
+      <div class="msg" id="msg" role="status"></div>
+      <div class="tw"><table><thead><tr><th>시각</th><th>Admin</th><th>작업</th><th>대상 · 내용</th></tr></thead><tbody id="tb"></tbody></table></div>
+      <div class="row" style="margin-top:12px"><button id="more" type="button" style="display:none">이전 기록 더 보기</button></div>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
+<script>
+var sb=supabase.createClient('https://ocxnznvfunoorxyrfjnl.supabase.co','sb_publishable_OEBxeOKQNSVPp-UZSnmEXQ_xT19C1-9');
+var $=function(i){return document.getElementById(i)};
+if(location.hash==='#embed')document.body.classList.add('embed');
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var LABEL={'member.view':'회원 상세 조회','member.search':'회원 검색','member.search.reveal_email':'회원 검색(이메일 원본 보기)','reveal_email':'이메일 원본 보기'};
+var TBL={user_roles:'관리자 권한',datasmith_memberships:'회원 등급',datasmith_entitlements:'이용 서비스',datasmith_redeem_codes:'코드',datasmith_storage_extra:'추가 용량',datasmith_storage_plans:'기본 용량',datasmith_storage_requests:'용량 신청',site_controls:'사이트 조건',announcements:'공지',community_sanctions:'커뮤니티 제재',community_reports:'커뮤니티 신고',ds_dormancy_config:'휴면 설정',ds_feedback_config:'평가 설정'};
+var OP={insert:'추가',update:'변경',delete:'삭제'};
+function label(a){if(LABEL[a])return LABEL[a];var m=/^(insert|update|delete) (.+)$/.exec(a||'');return m?((TBL[m[2]]||m[2])+' '+OP[m[1]]):a}
+function kst(t){var d=new Date(t);if(isNaN(d))return '';var k=new Date(d.getTime()+9*3600e3).toISOString();return k.slice(0,10)+' '+k.slice(11,16)}
+function det(d){if(!d)return '';var s;try{s=JSON.stringify(d)}catch(e){s=''}return s.length>280?s.slice(0,280)+'…':s}
+var last=null;
+async function load(reset){
+  if(reset){last=null;$('tb').innerHTML=''}
+  $('msg').className='msg';$('msg').textContent='불러오는 중입니다';
+  var r=await sb.rpc('admin_audit_list',{p_limit:100,p_before:last,p_q:$('q').value.trim()});
+  if(r.error){$('msg').className='msg bad';$('msg').textContent='불러오지 못했습니다 — '+r.error.message+' (SQL 1045 를 실행했는지 확인해 주시길 바랍니다)';return}
+  var a=r.data||[];
+  $('tb').insertAdjacentHTML('beforeend',a.map(function(x){
+    return '<tr><td>'+esc(kst(x.at))+'</td><td>'+esc(x.actor_email||'—')+'</td><td class="act'+(/reveal/.test(x.action)?' rv':'')+'">'+esc(label(x.action))+'<small>'+esc(x.action)+'</small></td><td>'+esc(x.target||'')+'<small>'+esc(det(x.detail))+'</small></td></tr>'}).join(''));
+  if(a.length)last=a[a.length-1].id;
+  $('more').style.display=a.length===100?'':'none';
+  $('msg').textContent=$('tb').children.length?'':'기록이 없습니다.';
+}
+async function boot(){
+  var s=await sb.auth.getSession();
+  if(!(s&&s.data&&s.data.session)){location.replace('/login.html?next='+encodeURIComponent('/admin-console.html#audit'));return}
+  if(window.DSMFA){try{await DSMFA.ensure(sb)}catch(e){}}
+  var a=await sb.rpc('datasmith_is_super_admin');
+  if(!(a&&a.data===true)){$('blocked').style.display='block';return}
+  $('app').style.display='block';load(true);
+}
+$('go').onclick=function(){load(true)};$('q').onkeydown=function(e){if(e.key==='Enter')load(true)};$('more').onclick=function(){load(false)};
+boot();
+</script>
+<script src="/datasmith-envbanner.js"></script></body>
+</html>

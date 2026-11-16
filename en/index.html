@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en" data-ds-lang="en">
+<head><meta name="robots" content="noindex,nofollow"><script>try{localStorage.setItem("ds-lang","en")}catch(e){}</script><link rel="alternate" hreflang="ko" href="https://datasmith.co.kr/kr/"><link rel="alternate" hreflang="en" href="https://datasmith.co.kr/en/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://ocxnznvfunoorxyrfjnl.supabase.co wss://ocxnznvfunoorxyrfjnl.supabase.co https://cdn.jsdelivr.net https://api.emailjs.com https://api.mymemory.translated.net; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DATASMITH</title>
+<meta name="description" content="Budget, pets, résumé, workouts, life events and sales: bring the records of your everyday life into one account and manage them with more enjoyment. Calculations and analysis are automatic.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DATASMITH">
+<meta property="og:title" content="DATASMITH — your everyday records, made more enjoyable">
+<meta property="og:description" content="Budget, pets, résumé, workouts, life events and sales: bring the records of your everyday life into one account and manage them with more enjoyment. Calculations and analysis are automatic.">
+<meta property="og:image" content="https://datasmith.co.kr/brand/og.png?v=20261112">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://datasmith.co.kr/">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/en/datasmith.css?v=ca17d1c37f">
+<link rel="stylesheet" href="/en/datasmith-os.css?v=fdfde12af9">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{min-height:100vh;background:var(--bg);color:var(--white);font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.rise{opacity:0;animation:rise .7s cubic-bezier(.2,.6,.2,1) forwards}
+.d1{animation-delay:.08s}.d2{animation-delay:.18s}
+@media (prefers-reduced-motion:reduce){.rise{animation:none;opacity:1}}
+.eyebrow{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:10.5px;letter-spacing:.3em;color:var(--mid);text-transform:uppercase;word-break:keep-all}
+.foot{margin-top:38px;padding:20px 0 6px;border-top:1px solid var(--hair);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:10px;color:var(--mid);letter-spacing:.2em;text-transform:uppercase}
+.foot a{color:inherit;text-decoration:none}
+.foot a:hover{color:var(--white)}
+#ov{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;z-index:50}
+#ov.hide{display:none}
+#os-main #os-dock.ds-ws-off{display:none!important}
+#ov .spin{width:32px;height:32px;border:2px solid var(--hair2);border-top-color:var(--white);border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#ov .msg{font-family:var(--font);font-size:13px;font-weight:600;color:var(--white)}
+#ov .err p{font-size:11.5px;color:var(--mid);line-height:1.7;margin:0;word-break:keep-all}
+#ov .err button{font:inherit;font-size:12px;font-weight:600;min-height:36px;padding:0 18px;border:1px solid var(--hair2);background:none;color:var(--white);cursor:pointer}
+#ov .err button:hover{border-color:var(--white)}
+</style>
+<!-- ds-fav -->
+<link rel="icon" href="/en/favicon.svg?v=b93e3387cd" type="image/svg+xml"><link rel="icon" href="/en/favicon-light.svg?v=c1bba22b19" type="image/svg+xml" media="(prefers-color-scheme: light)">
+<link rel="icon" href="/en/favicon.ico?v=d77c4c86d2" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/en/favicon-32.png?v=3794415567">
+<link rel="icon" type="image/png" sizes="192x192" href="/en/icon-192.png?v=e07ab400ad">
+<link rel="apple-touch-icon" href="/en/apple-touch-icon.png?v=81ddf517c5">
+<link rel="manifest" href="/en/manifest.webmanifest?v=5bf5de408f">
+<meta name="theme-color" content="#0A0A0B">
+<meta name="application-name" content="DATASMITH">
+<meta name="apple-mobile-web-app-title" content="DATASMITH">
+<link rel="stylesheet" href="/en/brand/brand.css?v=0446cc79aa"><link rel="stylesheet" href="/en/datasmith-tokens.css?v=414f719888"><link rel="stylesheet" href="/en/datasmith-premium.css?v=42afb2c650"></head>
+<body>
+<header id="os-bar" class="rise">
+  <button type="button" class="os-ic" id="os-menu" aria-label="Open menu" aria-expanded="false" aria-controls="os-drawer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button>
+  <button type="button" class="os-brand" id="os-slash" aria-label="DATASMITH home"><i aria-hidden="true"></i></button>
+  <span class="os-mail" id="os-bmail"></span>
+  <div class="os-right">
+  <span class="os-tier" id="os-tierbadge">-</span>
+  <button type="button" class="os-ic" id="os-searchbtn" aria-label="Search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4-4"/></svg></button>
+  <button type="button" class="os-ic" id="os-bell" aria-label="Notifications"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="dot" id="os-unread">0</span></button>
+  <button type="button" class="os-ic" id="os-gear" aria-label="Settings"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+  <button type="button" class="os-ic" id="os-acct" aria-label="Account"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button>
+  <button type="button" class="os-ic" id="os-logout" aria-label="Log out"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></button>
+  </div>
+</header>
+
+<div id="os-drawer-ov" hidden></div>
+<aside id="os-drawer" aria-label="Main menu" aria-hidden="true">
+  <div class="dr-acct"><span class="dr-k">Signed in as</span><span class="dr-mail" id="os-drawer-mail">—</span><span class="dr-tier" id="os-drawer-tier" hidden></span></div>
+  <nav id="os-drawer-nav"></nav>
+</aside>
+
+
+<script src="/en/datasmith-homefold.js?v=c0a89ebe76"></script>
+<main id="os-main">
+  <div class="os-hero">
+  <div class="os-hero-l">
+  <p class="eyebrow rise">DATASMITH — Craft Your Life with Data.</p>
+  <h1 id="os-greet" class="rise d1"></h1>
+  <p id="os-mail" class="rise d1"></p>
+  <p id="os-lede" class="rise d2">What would you like to record today?</p>
+  </div>
+  <section id="ds-cal" class="rise d2" aria-label="Schedule" hidden></section>
+  </div>
+  <nav id="os-dock" class="ds-ws-off" aria-label="App shortcuts"></nav>
+  <script>/**/setTimeout(function(){var d=document.getElementById('os-dock');if(d&&!document.getElementById('ds-ws-home')&&!document.getElementById('ds-ws-pick')&&!window.__dsWsHome)d.classList.remove('ds-ws-off')},8000)</script>
+  <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+    <button type="button" id="os-wadd" style="font-size:11px;min-height:34px;padding:0 14px;border:1px solid var(--hair2);background:none;color:var(--white);cursor:pointer">+ Add widget</button>
+    <button type="button" id="os-wedit" aria-pressed="false" style="font-size:11px;min-height:34px;padding:0 14px;border:1px solid var(--hair);background:none;color:var(--white);cursor:pointer">Customize widgets</button>
+  </div>
+  <div id="os-err" role="alert" hidden><span id="os-errtxt"></span><button type="button" id="os-errretry">Try again</button></div>
+<div id="os-widgets" class="rise d2" aria-live="polite"></div>
+  <div class="foot">
+    <span style="display:flex;gap:16px;flex-wrap:wrap" data-ds-links><a href="/en/welcome.html" data-ds-extra>About</a><a href="/en/brand.html">Brand identity</a><a href="/en/policies/privacy.html">Privacy policy</a><a href="/en/policies/terms.html">Terms of service</a><a href="/en/policies/community.html">Community policy</a><a href="/en/version.html">Release notes</a></span>
+  </div>
+  <details class="os-info">
+    <summary>Operator information<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+    <div class="oi">
+      <span>Email: <a href="mailto:admin@datasmith.co.kr?subject=%5BDATASMITH%20Inquiry%5D">admin@datasmith.co.kr</a></span>
+      <span>Representative: Gibum Hyun</span>
+      <span>Copyright © 2026 DATASMITH. All rights reserved.</span>
+      <img class="oi-logo lg-dk" src="/en/brand/datasmith-on-dark.svg?v=31e8f82b17" alt="DATASMITH" height="16"><img class="oi-logo lg-lt" src="/en/brand/datasmith-on-light.svg?v=cba83bb4a0" alt="DATASMITH" height="16">
+    </div>
+  </details>
+  <div class="ds-biz" style="margin-top:10px;font-size:11px;line-height:1.8;color:var(--mid,#8E8D8A);word-break:keep-all">Email: <a href="mailto:admin@datasmith.co.kr?subject=%5BDATASMITH%20Inquiry%5D&amp;body=Please%20describe%20your%20question.%0A%0A%E2%80%94%20Account%20email%3A%20%0A%E2%80%94%20Services%20you%20use%3A%20" style="color:inherit!important;text-decoration:underline;font:inherit!important;display:inline!important;padding:0!important;margin:0!important;min-height:0!important;width:auto!important;border:0!important;letter-spacing:inherit!important">admin@datasmith.co.kr</a><br>Representative: Gibum Hyun<b style="display:block;margin-top:.8em;font-weight:700;color:var(--white,var(--ink,#F4F3EF))">DATASMITH is currently offered free of charge as a beta service. Business registration details will be listed here once registration is complete.</b></div>
+</main>
+
+
+<div class="os-panel" id="os-launcher" role="dialog" aria-label="All apps">
+  <div class="os-sheet">
+    <div class="sh-head"><h2>All apps</h2><button type="button" class="x">✕</button></div>
+    <input class="search" id="os-q" type="search" placeholder="Search apps by name or description" style="min-height:44px;padding:0 14px;background:var(--bg);border:1px solid var(--hair);color:var(--white);font:inherit">
+    <div class="apps" id="os-apps"></div>
+  </div>
+</div>
+
+<div class="os-panel" id="os-notif" role="dialog" aria-label="Notifications">
+  <div class="os-sheet">
+    <div class="sh-head"><h2>Notifications</h2><div class="acts"><a href="/en/account.html#notif" id="os-nset" style="display:inline-flex;align-items:center;text-decoration:none;color:var(--white);font-size:11px;min-height:34px;padding:0 12px;border:1px solid var(--hair);box-sizing:border-box">Notification settings</a><button type="button" id="os-nall">Mark all as read</button><button type="button" class="x">✕</button></div></div>
+    <div class="nfilter" id="os-nfilter"></div>
+    <div id="os-nlist"></div>
+  </div>
+</div>
+
+<div class="os-panel" id="os-settings" role="dialog" aria-label="Settings">
+  <div class="os-sheet">
+    <div class="sh-head"><h2>Settings</h2><button type="button" class="x">✕</button></div>
+    <div class="grp"><h3>Display mode (applies to all services)</h3><div class="opts" id="os-themes">
+      <button type="button" class="opt" data-theme="dark">Dark</button>
+      <button type="button" class="opt" data-theme="light">Light</button>
+      <button type="button" class="opt" data-theme="system">System default</button>
+    </div></div>
+    <div class="grp"><h3>App shortcuts</h3><div class="opts" id="os-dockopt">
+      <button type="button" class="opt" data-dock="true">Show</button>
+      <button type="button" class="opt" data-dock="false">Hide</button>
+    </div></div>
+    <div class="grp"><h3>Time zone</h3><div class="opts"><select id="os-tz" aria-label="Time zone" style="width:100%;min-height:44px;padding:0 12px;background:var(--bg,#0b0b0c);color:var(--white,#F4F3EF);border:1px solid var(--hair,rgba(244,243,239,.16));border-radius:10px;font:inherit;font-size:13px"></select><div style="font-size:11.5px;color:var(--mid);line-height:1.7;margin-top:6px">Used for the clock on Home and for notification times. Your last setting stays saved to your account until you change it. (Default: KST)</div></div></div>
+    <div class="grp"><h3>Tutorial</h3><div class="opts"><button type="button" class="opt" id="os-tour-replay">Replay tutorial</button></div></div>
+    <div class="grp" hidden><h3>Widgets</h3><div class="opts" style="font-size:11.5px;color:var(--mid);line-height:1.7">Show, hide and reorder widgets from “Customize widgets” on Home. Settings are saved to your account.</div></div>
+  </div>
+</div>
+
+<div class="os-panel" id="os-wpick" role="dialog" aria-label="Add widget">
+  <div class="os-sheet">
+    <div class="sh-head"><h2>Add widget</h2><button type="button" class="x">✕</button></div>
+    <p style="font-size:11.5px;color:var(--mid);line-height:1.7;margin:0">Choose the widgets to show on your dashboard. You can reorder or hide them from “Customize widgets.” Settings are saved to your account.</p>
+    <div id="os-wopts" style="display:flex;flex-direction:column;gap:8px"></div>
+  </div>
+</div>
+
+<div class="os-panel" id="os-search" role="dialog" aria-label="Search">
+  <div class="os-sheet">
+    <div class="sh-head"><h2>Search</h2><button type="button" class="x">✕</button></div>
+    <input id="os-sq" type="search" placeholder="Search apps, notifications and settings" style="min-height:44px;padding:0 14px;background:var(--bg);border:1px solid var(--hair);color:var(--white);font:inherit;width:100%;box-sizing:border-box">
+    <div class="sr" id="os-slist"></div>
+  </div>
+</div>
+
+<div id="os-toast" role="status" hidden></div>
+
+<div id="ov"><div class="spin" id="ov-spin"></div><div class="msg" id="ov-msg">Opening DATASMITH…</div><div class="err" id="ov-err" hidden><p id="ov-errdetail"></p><button type="button" id="ov-retry">Try again</button></div></div>
+
+<script>
+
+</script>
+<script>window.__DS_NAV_NOBAR=1</script>
+<script src="/en/datasmith-saveguard.js?v=be048073e4"></script><script src="/en/global-nav.js?v=2.74.8" defer></script>
+<script src="/en/install-prompt.js?v=3f371c0a85" defer></script>
+<script src="/en/datasmith-theme.js?v=298b5276d7"></script><script src="/en/datasmith-mecolor.js?v=01b2d31af6"></script>
+<script src="/en/datasmith-webpush.js?v=a699e10408" defer></script>
+<script src="/en/datasmith-os.js?v=16d46dfc50" defer></script>
+<script src="/en/datasmith-ws-home.js?v=21f9d0433e" defer></script>
+<script src="/en/datasmith-chal.js?v=b2749681b0" defer></script>
+<script src="/en/datasmith-cross.js?v=e96a9eb590" defer></script>
+<script src="/en/datasmith-fax.js?v=b02682696f" defer></script>
+<script src="/en/datasmith-calendar.js?v=f04b757e0f" defer></script>
+<script src="/en/datasmith-version.js?v=cf3682b86a" defer></script>
+<script src="/en/md-lite.js?v=11a369a359" defer></script>
+<script src="/en/os-notice.js?v=6cc6927212" defer></script>
+<script src="/en/os-drawer.js?v=9b61501236" defer></script>
+<script src="/en/tutorial.js?v=9bdb5df072" defer></script>
+<script src="/datasmith-envbanner.js"></script></body>
+</html>

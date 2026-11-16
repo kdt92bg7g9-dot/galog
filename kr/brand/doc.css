@@ -1,0 +1,25 @@
+/* 문서 페이지(개인정보 처리방침·이용약관·커뮤니티 정책·버전 관리)를 BI/CI 소개와 같은 모양으로 — 2026-11-12 대표 지시.
+   · 화면 모드(기본 다크)를 따르고, 머리 로고·메뉴·조 제목(작은 번호 줄 + 제목)·표·상자를 brand.html 과 같은 규칙으로 맞춥니다.
+   · 각 문서의 인라인 모양 뒤에 불러와 덮어씁니다. */
+body{word-break:keep-all}
+.top .links a[aria-current]{color:var(--dark)}
+.doc h2{margin:56px 0 14px;line-height:1.5}
+.doc h2 .no{display:block;font-size:11px;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:var(--mid);margin:0 0 10px;transform:none}
+.doc .scope{border-left-color:var(--ink);font-size:15px;color:var(--ink);line-height:1.85;margin:28px 0 8px}
+.doc .notice,.doc .ver-now{border:1px solid var(--hair);background:#EFEEE9}
+.doc th{background:rgba(127,127,127,.08);font-size:12px;letter-spacing:.06em;color:var(--mid)}
+.doc td:first-child{font-weight:600}
+.doc a{color:#6E58B8;text-underline-offset:3px}
+html[data-ds-theme="dark"]{--paper:#0E0E10;--ink:#F4F3EF;--ink2:#C9C8C4;--mid:#A3A29E;--hair:#2B2B2F;color-scheme:dark}
+html[data-ds-theme="dark"] body{background:var(--paper);color:var(--ink)}
+html[data-ds-theme="dark"] .top .bm,html[data-ds-theme="dark"] .top .links a:hover,html[data-ds-theme="dark"] .top .links a[aria-current]{color:#F4F3EF!important}
+html[data-ds-theme="dark"] .top .bm .ds-logo.lg-lt{display:none}html[data-ds-theme="dark"] .top .bm .ds-logo.lg-dk{display:inline-block}
+html:not([data-ds-theme="dark"]) .top .bm .ds-logo.lg-dk{display:none}html:not([data-ds-theme="dark"]) .top .bm .ds-logo.lg-lt{display:inline-block}
+html[data-ds-theme="dark"] .doc .notice,html[data-ds-theme="dark"] .doc .ver-now{background:#050506;border-color:var(--hair);color:var(--ink)}
+html[data-ds-theme="dark"] .doc td,html[data-ds-theme="dark"] .doc li,html[data-ds-theme="dark"] .doc p{color:#C9C8C4}
+html[data-ds-theme="dark"] .doc .scope,html[data-ds-theme="dark"] .doc strong,html[data-ds-theme="dark"] .doc b,html[data-ds-theme="dark"] .doc h1,html[data-ds-theme="dark"] .doc h2,html[data-ds-theme="dark"] .doc h3,html[data-ds-theme="dark"] .doc td:first-child{color:#F4F3EF}
+html[data-ds-theme="dark"] .doc .meta-line,html[data-ds-theme="dark"] .doc .small,html[data-ds-theme="dark"] .doc .kicker,html[data-ds-theme="dark"] .doc h2 .no{color:var(--mid)}
+html[data-ds-theme="dark"] .doc a{color:#C3B4F2}
+html[data-ds-theme="dark"] .doc .rel,html[data-ds-theme="dark"] .doc [class*="rel"]{border-color:var(--hair)}
+html[data-ds-theme="dark"] .foot,html[data-ds-theme="dark"] .foot a{color:var(--mid)}
+@media (max-width:560px){.top{padding:18px 20px}.top .links a{margin-left:0;margin-right:16px}}

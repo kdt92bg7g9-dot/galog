@@ -1,0 +1,61 @@
+/**/
+(function () {
+  if (window.DS_RATELIMIT) return;
+  var HOST = 'ocxnznvfunoorxyrfjnl.supabase.co', K = 'ds-rl.v1', DAY_N = 200, DAY_B = 300 * 1048576, BURST_N = 20, BURST_MS = 60000, PAUSE_MS = 600000;
+  var origFetch = window.fetch ? window.fetch.bind(window) : null; if (!origFetch) return;
+  function kst() { return new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10); }
+  function load() { try { var o = JSON.parse(localStorage.getItem(K) || 'null'); if (o && o.d === kst()) return o; } catch (e) {} return { d: kst(), n: 0, b: 0, until: 0, hits: {} }; }
+  function save(o) { try { localStorage.setItem(K, JSON.stringify(o)); } catch (e) {} }
+  function heavyRead(u, method) {   
+    if (String(method || 'GET').toUpperCase() !== 'GET') return false;
+    var p = u.pathname;
+    if (p.indexOf('/storage/v1/object/') === 0) return true;
+    return p.indexOf('/rest/v1/') === 0 && /(user_state|pet_state|account_sync_state)/.test(p);
+  }
+  /**/
+  var OBT_OFF = true;
+  var shownAt = 0;
+  function notice(kind) {
+    if (OBT_OFF) return;
+    if (Date.now() - shownAt < 120000 || document.getElementById('ds-rl')) return; shownAt = Date.now();
+    var dark = document.documentElement.getAttribute('data-ds-theme') !== 'light';
+    var ov = document.createElement('div'); ov.id = 'ds-rl'; ov.setAttribute('role', 'alertdialog'); ov.setAttribute('aria-modal', 'true');
+    ov.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px;font-family:inherit';
+    var msg = kind === 'burst' ? '같은 내용을 짧은 시간에 너무 많이 불러와 10분 동안 잠시 멈췄습니다. 화면을 닫았다가 10분 뒤에 다시 열어 주시길 바랍니다. 저장된 기록은 안전합니다.'
+      : '오늘 불러올 수 있는 사진·기록 양을 모두 썼습니다. 서버를 안정적으로 지키기 위한 하루 한도입니다. 자정(한국 시간)에 다시 열립니다. 기록 입력·저장은 계속 할 수 있습니다.';
+    ov.innerHTML = '<div style="width:100%;max-width:400px;box-sizing:border-box;padding:22px 20px 18px;border-radius:16px;background:' + (dark ? '#1A1A1E' : '#FFFFFF') + ';color:' + (dark ? '#F4F3EF' : '#0A0A0B') + '"><h2 style="margin:0 0 10px;font-size:17px;line-height:1.5">잠시 쉬어가겠습니다</h2><p style="margin:0;font-size:13.5px;line-height:1.75;word-break:keep-all">' + msg + '</p><button type="button" id="ds-rl-x" style="margin-top:14px;width:100%;min-height:46px;border-radius:10px;border:1px solid currentColor;background:none;color:inherit;font:inherit;font-size:14px;cursor:pointer">확인</button></div>';
+    (document.body || document.documentElement).appendChild(ov); ov.querySelector('#ds-rl-x').onclick = function () { ov.remove(); };
+  }
+  function blocked(kind, input, init) {
+    if (OBT_OFF) return origFetch(input, init);
+    notice(kind);
+    return Promise.resolve(new Response(JSON.stringify({ message: 'download_limit', kind: kind }), { status: 429, headers: { 'Content-Type': 'application/json' } }));
+  }
+  /**/
+  var SAK = 'ds-rl.sa', SA_TTL = 600000;
+  function saRead() { try { var v = String(localStorage.getItem(SAK) || '').split('|'); return { sa: v[0] === '1', t: +v[1] || 0 }; } catch (e) { return { sa: false, t: 0 }; } }
+  function setSuper(isSa) { try { localStorage.setItem(SAK, (isSa ? '1' : '0') + '|' + Date.now()); } catch (e) {} }
+  function checkRole(client) {
+    var c = saRead(); if (c.t && Date.now() - c.t < SA_TTL) return;
+    try { Promise.resolve(client.rpc('datasmith_my_role')).then(function (r) { if (r && !r.error) setSuper(r.data === 'super_admin'); }, function () {}); } catch (e) {}
+  }
+  (function pollGate() { var n = 0; (function t() { if (window.__dsGateSb) return checkRole(window.__dsGateSb); if (++n < 40) setTimeout(t, 500); })(); })();
+  window.fetch = function (input, init) {
+    var url = typeof input === 'string' ? input : (input && input.url) || '', method = (init && init.method) || (input && input.method) || 'GET', u;
+    try { u = new URL(url, location.href); } catch (e) { return origFetch(input, init); }
+    if (u.hostname !== HOST || !heavyRead(u, method)) return origFetch(input, init);
+    if (saRead().sa) return origFetch(input, init);   
+    var o = load(), now = Date.now();
+    if (o.until > now) return blocked('burst', input, init);
+    if (o.n >= DAY_N || o.b >= DAY_B) return blocked('day', input, init);
+    var key = u.pathname + u.search, h = (o.hits[key] || []).filter(function (t) { return now - t < BURST_MS; }); h.push(now); o.hits[key] = h;
+    Object.keys(o.hits).forEach(function (k) { if (!o.hits[k].length || now - o.hits[k][o.hits[k].length - 1] > BURST_MS) delete o.hits[k]; });
+    if (h.length > BURST_N) { o.until = now + PAUSE_MS; o.hits = {}; save(o); return blocked('burst', input, init); }
+    o.n++; save(o);
+    return origFetch(input, init).then(function (res) {
+      try { var len = +res.headers.get('content-length') || 0; if (len) { var q = load(); q.b += len; save(q); } } catch (e) {}
+      return res;
+    });
+  };
+  window.DS_RATELIMIT = { checkRole: checkRole, setSuper: setSuper, state: function () { var o = load(); return { count: o.n, bytes: o.b, paused: o.until > Date.now() }; } };
+})();

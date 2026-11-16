@@ -1,0 +1,31 @@
+{
+  "name": "Everwalk 무지개 산책",
+  "short_name": "Everwalk",
+  "description": "무지개 다리 건넌 아이와 다시 함께 걷는 곳",
+  "id": "/en/pet/everwalk/",
+  "start_url": "/en/pet/everwalk/",
+  "scope": "/pet/everwalk/",
+  "display": "standalone",
+  "orientation": "any",
+  "lang": "ko",
+  "background_color": "#6c7ecf",
+  "theme_color": "#4a60b4",
+  "icons": [
+    {
+      "src": "/en/pet/everwalk/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/en/pet/everwalk/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/en/pet/everwalk/icons/icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

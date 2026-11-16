@@ -1,0 +1,1 @@
+(function(){/* 화면 표시(띠)는 없음 — 브라우저 탭 제목 앞에만 [TEST] 를 붙여 운영과 구분 */function t(){try{if(document.title.indexOf('[TEST]')!==0)document.title='[TEST] '+document.title}catch(e){}}t();try{new MutationObserver(t).observe(document.querySelector('title')||document.head,{childList:true,subtree:true,characterData:true})}catch(e){}})();

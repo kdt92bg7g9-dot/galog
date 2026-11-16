@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" data-ds-lang="en"><head><script>try{localStorage.setItem("ds-lang","en")}catch(e){}</script><link rel="alternate" hreflang="ko" href="https://datasmith.co.kr/kr/404.html"><link rel="alternate" hreflang="en" href="https://datasmith.co.kr/en/404.html"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DATASMITH</title>
+<meta name="robots" content="noindex">
+<script>
+/**/
+(function () {
+  var p = location.pathname, q = location.search || '', h = location.hash || '', m;
+  function go(u) { location.replace(u + q + h); }
+  /**/
+  m = p.match(/^\/datasmith-(asset|pet|cv|workout|envelope|business)(\/.*)?$/);
+  if (m) return location.replace('/' + m[1] + (m[2] || '/') + q + h);
+  if (/^\/asset\/auth-login\/?$/.test(p)) return go('/asset/auth-login.html');
+  m = p.match(/^\/cv\/([^\/.]+)\/?$/);          
+  if (m) {
+    try { sessionStorage.setItem('ds-spa-path', p + q + h); } catch (e) {}
+    return location.replace('/cv/');
+  }
+})();
+</script>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#F7F8FA;color:#0F172A;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,'Malgun Gothic',sans-serif}
+main{text-align:center;padding:24px}h1{font-size:20px;margin:0 0 8px}p{margin:0 0 18px;color:#64748B;font-size:14px}
+a{display:inline-block;padding:11px 18px;border-radius:10px;background:#0F172A;color:#fff;text-decoration:none;font-weight:600;font-size:14px}
+</style></head>
+<body><main><h1>페이지를 찾을 수 없습니다</h1><p>주소가 바뀌었거나 삭제된 페이지일 수 있습니다.</p><a href="/en/">DATASMITH 홈으로 가기</a></main><script src="/en/datasmith-back.js?v=fa86fe4b43" defer></script>
+<script src="/datasmith-envbanner.js"></script></body></html>

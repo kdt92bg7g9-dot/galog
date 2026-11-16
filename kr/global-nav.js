@@ -1,0 +1,1085 @@
+/* 저장 키 이름 정리: 옛 이름(moapet.* · cnc.*)으로 저장된 내 기기 설정·로그인 유지값을 새 이름(pet.* · envelope.*)으로 옮깁니다(값은 그대로, 이미 새 이름이 있으면 건드리지 않음). */
+(function () { try { [localStorage, sessionStorage].forEach(function (st) { var ks = [], i, k; for (i = 0; i < st.length; i++) { k = st.key(i); if (/^(moapet|cnc)\./.test(k)) ks.push(k); } ks.forEach(function (o) { var n = o.replace(/^moapet\./, 'pet.').replace(/^cnc\./, 'envelope.'); if (st.getItem(n) === null) st.setItem(n, st.getItem(o)); st.removeItem(o); }); }); } catch (e) {} })();
+/* 안내 창은 한 번에 하나만(2026-11-13 대표 지시): 플랜 안내·홈 화면 추가·백업 안내·목표 정하기가 한 화면에 겹쳐 내용을 가리던 것을,
+   화면을 열 때마다 먼저 나온 안내 하나만 보이게 합니다. 나머지는 다음에 열 때 차례가 옵니다. 되돌리기: 이 블록 삭제(없으면 모두 보임) */
+window.DS_NUDGE = window.DS_NUDGE || (function () { var who = null; return { take: function (n) { if (!who) who = n; return who === n; }, who: function () { return who; } }; })();
+/* v2.34.36 클릭재킹 방지: GitHub Pages 는 X-Frame-Options 헤더를 지정할 수 없어, 다른 사이트의 프레임 안에서 열리면 숨기고 최상위로 이동합니다.
+   같은 사이트(DATASMITH 런처)의 프레임 안에서는 정상 동작합니다. */
+(function () { try { if (window.top !== window.self) { void window.top.location.href; } } catch (e) { try { document.documentElement.style.display = 'none'; window.top.location = window.self.location; } catch (_) {} } })();
+/* v2.74.0 BRAND: 서비스별 포인트 색 — <html data-ds-brand> 지정 + datasmith-brand.css 를 head 맨 끝에 연결(되돌리기: 이 블록 삭제) */
+(function () { try {
+  var m = /^\/(asset|pet|cv|workout|business|envelope)(\/|$)/.exec(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')); if (!m) return;
+  var r = document.documentElement; r.setAttribute('data-ds-brand', m[1]);
+  /* Asset(Next)은 화면을 다시 그릴 때 <html> 속성을 지워서 공통 모양이 풀립니다 → 지워지면 바로 다시 붙입니다 */
+  try { new MutationObserver(function () { if (r.getAttribute('data-ds-brand') !== m[1]) r.setAttribute('data-ds-brand', m[1]); }).observe(r, { attributes: true, attributeFilter: ['data-ds-brand'] }); } catch (e) {}
+  if (document.querySelector('link[data-ds-brand-css]')) return;
+  var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/kr/datasmith-brand.css?v=e93487eb7e'; l.setAttribute('data-ds-brand-css', '1');
+  (document.head || r).appendChild(l);
+} catch (e) {} })();
+/* v3.7.0 MOTION: 서비스 전반 부드러운 움직임 (본체 /kr/datasmith-motion.css · /kr/datasmith-motion.js · 되돌리기: 이 블록 삭제) */
+(function () { try { if (document.getElementById('ds-motion-js')) return;
+  var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/kr/datasmith-motion.css?v=6b9428fbf0'; l.id = 'ds-motion-css'; (document.head || document.documentElement).appendChild(l);
+  var t = document.createElement('script'); t.id = 'ds-motion-js'; t.src = '/kr/datasmith-motion.js?v=6f2bfb2fe5'; t.defer = true; (document.head || document.documentElement).appendChild(t);
+} catch (e) {} })();
+/* 펜으로 쓰는 「/」(v3.36.0, 2026-11-15 대표 지시): 홈 로고의 「/」를 펜처럼 기울여 「~」를 쓰고 돌아옵니다(예전 홀로그램 대신).
+   위쪽 띠·BI 소개에서 함께 씁니다. 움직임 줄이기 설정이면 움직이지 않습니다. */
+window.DS_PEN = window.DS_PEN || function (h) {
+  h = h || 34;
+  return '<svg class="ds-pen" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60" width="' + h + '" height="' + h + '" role="img" aria-label="DATASMITH" style="display:block;overflow:visible">'
+    + '<path class="ink" d="M20 54 q6 -6 12 0 t12 0" fill="none" stroke="#C3B4F2" stroke-width="2.8" stroke-linecap="round" pathLength="1"/>'
+    + '<g class="pn"><polygon points="34,5 44,5 25,55 15,55" fill="#C3B4F2"/></g></svg>';
+};
+(function () { try {
+  if (document.getElementById('ds-pen-css')) return;
+  var st = document.createElement('style'); st.id = 'ds-pen-css';
+  st.textContent = '.ds-pen .ink{stroke-dasharray:1;stroke-dashoffset:1;opacity:0}.ds-pen .pn{transform-box:fill-box;transform-origin:0% 100%}'
+    + '.ds-pen.w .pn{animation:dsPenG 2.6s cubic-bezier(.45,.05,.35,1) both}.ds-pen.w .ink{animation:dsPenI 2.6s linear both}'
+    + '@keyframes dsPenG{0%{transform:none}12%{transform:translate(0,-2px) rotate(-5deg)}22%{transform:translate(0,0) rotate(-5deg)}34%{transform:translate(6px,-3.5px) rotate(-3deg)}46%{transform:translate(12px,0) rotate(-5deg)}58%{transform:translate(18px,3.5px) rotate(-3deg)}70%{transform:translate(24px,0) rotate(-5deg)}80%{transform:translate(24px,-3px) rotate(0)}100%{transform:none}}'
+    + '@keyframes dsPenI{0%,21%{stroke-dashoffset:1;opacity:1}70%{stroke-dashoffset:0;opacity:1}86%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}'
+    + '@media (prefers-reduced-motion:reduce){.ds-pen.w .pn,.ds-pen.w .ink{animation:none}}';
+  (document.head || document.documentElement).appendChild(st);
+  window.DS_PEN_PLAY = function (el) { if (!el) return; el.classList.remove('w'); void el.getBoundingClientRect(); el.classList.add('w'); clearTimeout(el._pt); el._pt = setTimeout(function () { el.classList.remove('w'); }, 2700); };
+} catch (e) {} })();
+
+/* v2.74.1 FAB: Pet·CV·Workout·Business 기록 ＋ 버튼 (본체 /kr/datasmith-fab.js · 되돌리기: 이 블록 삭제) */
+(function () { try { if (document.getElementById('ds-fab-js') || !/^\/(pet|cv|workout|business|envelope|asset)(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''))) return; var t = document.createElement('script'); t.id = 'ds-fab-js'; t.src = '/kr/datasmith-fab.js?v=65283b49da'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+/* v2.74.9 MENUICONS: 메뉴 카드·탭 앞 아이콘 (본체 /kr/datasmith-menuicons.js · 되돌리기: 이 블록 삭제) */
+(function () { try { if (document.getElementById('ds-mi-js') || !/^\/(asset|pet|cv|workout|business|envelope)(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''))) return; var t = document.createElement('script'); t.id = 'ds-mi-js'; t.src = '/kr/datasmith-menuicons.js?v=f1e9f77eaf'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+/* ===== v2.34.3: 서비스 전환 — 홈·Asset·Pet·CV 공통 목록 + Pet·CV Drawer 상단 주입 =====
+   · window.DS_SERVICES 는 홈 Drawer(os-drawer.js)도 공유합니다. 현재 서비스는 강조되고, 누르면 Drawer 만 닫힙니다.
+   · Pet·CV 는 Drawer(.rail / .admin .side) 맨 위에 #ds-svc 블록을 넣습니다 (재렌더로 지워지면 MutationObserver 가 복원). */
+/* 서비스 레지스트리 — 서비스 추가·수정은 이 목록 한 곳에서 합니다. (docs/ADDING-A-SERVICE.md 참고)
+   key: 화면용 별칭 · svc: DB 내부 키(권한·코드·차단 설정에 쓰임) · prefix: 주소 접두 · light/dark: 서비스 색(밝은/어두운 배경)
+   overview·purpose: 서비스 설명(검색·안내에 씀. v3.33.0부터 진입 소개 박스는 없음) · logo: /brand/ 로고 파일 접두 · tierOnly: 전용 등급(있으면 해당 등급만 이용)
+   features: 로그인 화면 「서비스 둘러보기」에 나오는 주요 기능 목록 — 기능이 추가·변경되면 여기도 함께 고칩니다(운영 원칙 10) · access/accessNote: 필요 플랜 안내 */
+window.DS_SERVICES = [
+  { key: 'home',  name: 'DATASMITH',       desc: '통합 홈',                url: '/',                    prefix: '/__home__',        light: '#101822', dark: '#F4F3EF' },
+  { key: 'asset', svc: 'asset', cat: 'wealth', logo: 'asset', name: 'Asset', desc: '함께 사용하는 가계부', url: '/asset/',    prefix: '/asset', light: '#2B4C7E', dark: '#8FBFE3',
+    overview: '날마다 쓰는 수입·지출과 가진 물건·고정비를 한곳에 적고, 가족과 함께 보는 가계부 서비스입니다.',
+    purpose: '이번 달에 얼마가 들어오고 나갔는지, 가진 물건이 지금 얼마의 가치인지 근거와 함께 보여 줍니다.',
+    features: ['수입·지출 적기, 한 달 요약과 분류별 예산(고정비 함께 계산)', '가계부 함께 보기(내가 켠 사람만, 보기 전용)', '자산 등록·수정, 사진·영수증 첨부(글자 읽기 보조)', '감가상각·일일 사용 비용·처분 손익 자동 계산', '중고 시세 참고 링크, 구독·고정비 금액 변경 이력', '한꺼번에 등록·수정, 데이터 내보내기·복원', '가족·워크스페이스 함께 관리, 자산 공유, 토론장', '홈 위쪽 한 줄 요약, 카테고리 비중 그래프(올리면 수치·누르면 목록)'],
+    access: ['입문 · 7일 체험', '견습', '숙련', '달인', '명장'], accessNote: '입문은 7일 무료 체험(Business 를 뺀 모든 서비스·계정당 1회), 견습 · 숙련 · 달인은 등급에 따라 정해진 개수만큼 서비스를 고르고, 명장은 플랜 대상 서비스를 모두 쓸 수 있습니다.' },
+  { key: 'pet',   svc: 'pet', cat: 'health',   logo: 'pet',   name: 'Pet',   desc: '반려동물 라이프 · 케어', url: '/pet/',      prefix: '/pet',   light: '#0F4A3F', dark: '#7FD1B9',
+    overview: '반려동물의 프로필, 접종·건강·식사·산책 기록을 남기고 가족과 함께 관리하는 반려동물 케어 서비스입니다.',
+    purpose: '매일의 돌봄 기록을 쌓아 일정과 변화를 놓치지 않게 돕습니다. 진단이 아닌 참고 정보입니다. 건강 문제는 수의사와 상담해 주시길 바랍니다.',
+    features: ['반려동물 등록, 예방접종·체중·건강 기록, 투약 기록과 시각 알림', '그루밍 기록(목욕·양치·빗질·발톱 정리)', '산책(거리·경로)·배변·음수량 등 활동 기록', '급여 성분 알러지 의심도 분석, 사료 칼로리 기록', '함께 쓰기(공동 보호자), 산책 파티와 사진 게시판', '통계·보고서', '빠른 등록(밥·물·배변·산책)과 물 자동 추정, 알러지 민감도 비중 그래프', '산책 공간 Everwalk(먼저 떠난 아이를 그려 무지개 다리 너머 들판에서 다시 걷기)'],
+    access: ['입문 · 7일 체험', '견습', '숙련', '달인', '명장'], accessNote: '입문은 7일 무료 체험(Business 를 뺀 모든 서비스·계정당 1회), 견습 · 숙련 · 달인은 등급에 따라 정해진 개수만큼 서비스를 고르고, 명장은 플랜 대상 서비스를 모두 쓸 수 있습니다.' },
+  { key: 'cv',    svc: 'cv', cat: 'social',   logo: 'cv',    name: 'CV',    desc: '이력서 · 포트폴리오',  url: '/cv/#/admin', prefix: '/cv',    light: '#5F6E1E', dark: '#C0CE7A',
+    overview: '경력, 프로젝트, 기술을 섹션별로 기록하고 이력서·포트폴리오 문서로 만들어 내보내는 서비스입니다.',
+    purpose: '쌓아 둔 경력 기록을 한곳에서 관리하고, 필요할 때 목적에 맞는 문서로 바로 만들 수 있게 돕습니다.',
+    features: ['경력·경험·성과 문서 등록·수정', 'PDF 저장·인쇄·메일로 보내기, 영문 자동 번역(참고용)', '문서별 고유 ID 공유, 초대·보기 코드 발급·만료·회수', '보기 요청과 안내 메일', '조회 기록(누가 언제 봤는지)과 한 줄 요약'],
+    access: ['입문 · 7일 체험', '견습', '숙련', '달인', '명장'], accessNote: '입문은 7일 무료 체험(Business 를 뺀 모든 서비스·계정당 1회), 견습 · 숙련 · 달인은 등급에 따라 정해진 개수만큼 서비스를 고르고, 명장은 플랜 대상 서비스를 모두 쓸 수 있습니다.' },
+  { key: 'workout', svc: 'workout', cat: 'health', name: 'Workout', desc: '종합 운동 기록 · 분석 · 커뮤니티', url: '/workout/', prefix: '/workout', light: '#9A3D2B', dark: '#F0A58F',
+    overview: '헬스·골프·러닝 등 여러 운동을 스톱워치로 기록하고, 종목마다 기록 방식을 직접 만들어 보고서로 확인합니다. 원하면 다른 이용자와 방식과 운동을 나눌 수도 있는 종합 운동 기록 서비스입니다.',
+    purpose: '헬스·골프·러닝 등 어떤 운동이든 나만의 방식으로 기록하고, 쌓인 기록을 보고서와 통계로 돌아보며 꾸준히 운동하는 습관을 만들도록 돕습니다. 의학·건강 상담이 아닌 기록 도구이며, 칼로리·분석은 참고용 추정값입니다.',
+    features: ['운동별 ▶ 버튼으로 YouTube 동작 영상 찾아보기', '세트마다 큰 「완료」 버튼만 누르면 기록(횟수 세기 없음, 휴식 알려 줌)', '몸 그림으로 부위 선택, 종목 목록·직접 추가', '요일별 분할 루틴, 내 기록으로 목표 횟수·쉬는 시간 추천과 부위별 회복률(참고용)', '종목 직접 추가와 종목별 기록 방식 만들기·미리보기(예: 골프 18홀 홀별 타수·시간·거리) — 헬스가 기본 예시, 튜토리얼 제공', '월별 보고서와 내가 정하는 보고서 항목(평균·최소·최대·합계·수식)', '예상 소모 칼로리와 체성분 기록 쌓기·참고용 분석(선택, 별도 동의)', '내가 만든 기록 방식 나누기·불러오기', '커뮤니티(선택): 운동 공개·좋습니다, 인증 전문가 조언', '실시간 랭킹과 타이틀(오늘은 내가 1등 등), 대표 타이틀 선택', '백업 내보내기·복원', '대시보드 위쪽 한 줄 요약, 최근 8주·부위 비중 그래프'],
+    access: ['입문 · 7일 체험', '견습', '숙련', '달인', '명장'], accessNote: '플랜 등급에 따라 쓸 서비스를 고릅니다. 명장은 모든 서비스를 쓸 수 있습니다.' },
+  { key: 'envelope', svc: 'envelope', cat: 'social', logo: 'envelope', name: 'Envelope', desc: '경조사 장부 · 주고받은 경조사비', url: '/envelope/', prefix: '/envelope', light: '#94506A', dark: '#D79AAE',
+    overview: '결혼·장례·돌 등 경조사에서 내가 보낸 경조사비와 받은 경조사비를 한 장부에 기록하고, 사람별로 주고받은 내역을 보고, 다음 경조사비도 내 기록을 보고 참고할 수 있는 경조사 장부 서비스입니다.',
+    purpose: '수기 장부·엑셀에 흩어진 경조사 기록을 한곳에 모아, 누구와 언제 어떤 마음을 주고받았는지 잊지 않고 다음 경조사를 부담 없이 준비하도록 돕습니다. 일반 범위는 많이 쓰이는 관행을 정리한 참고값이며 공식 기준이 아닙니다. 경조사에 필요한 지인의 연락처·계좌번호는 원하면 주소록에 보관할 수 있고, 내 계정에만 저장됩니다.',
+    features: ['주소록: 연락처·계좌번호 보관, 휴대폰 연락처(.vcf)·CSV 일괄 추가·수정, 체크박스 일괄 삭제', '목록·양면 두 가지 장부 보기(월별 총 인원·참석·불참 요약)와 받은 경조사비에 바로 답하는 「답례」 버튼', '경조사(결혼·장례·돌·생신·집들이 등) 기록: 날짜·이름·관계·금액·형태·참석 여부·메모', '사람별 주고받음 요약과 이름 합치기, 분석 탭(월별·종류별·관계별 그래프, 참석률, 아직 돌려드리지 못한 경조사비)', '경조사비 참고: 내 기록·받은 경조사비·일반적으로 많이 쓰는 범위를 함께 보여 줍니다', '엑셀 복사·붙여넣기, CSV 파일, AI 변환(직접 붙여넣는 방식)으로 한 번에 불러오기', '한꺼번에 수정·삭제(삭제 직후 되돌리기, 삭제 전 CSV 백업)', '엑셀용 CSV 내려받기, JSON 백업·복원', '분석 위쪽 한 줄 요약, 아직 돌려드리지 못한 경조사비 안내'],
+    access: ['입문 · 7일 체험', '견습', '숙련', '달인', '명장'], accessNote: '플랜 등급에 따라 쓸 서비스를 고릅니다. 명장은 모든 서비스를 쓸 수 있습니다.' },
+  { key: 'business', svc: 'business', cat: 'wealth', logo: 'business', name: 'Business', desc: '매출 · 손익 · 업종별 관리', url: '/business/', prefix: '/business', light: '#8A5F10', dark: '#E8B04B', tierOnly: 'business',
+    overview: '매출과 비용을 기록하면 원가와 손익을 자동으로 계산해 대시보드로 보여 주는 사업자용 관리 서비스입니다. 업종별 템플릿에 항목을 직접 추가·수정할 수 있습니다.',
+    purpose: '자영업자·프리랜서·기업이 매출과 손익을 한눈에 보고 다음 운영을 정하도록 돕습니다. 세무·회계 자문이 아닌 참고 자료입니다. Business 등급 전용 서비스입니다.',
+    features: ['업종별 템플릿(카페·식당·프리랜서·1인 사업자)과 항목 직접 추가·수정', '매출·원가·운영비 입력, 영업이익(손실)·원가율 자동 계산', '손익분기점·월별 추이·손익 계산서 대시보드', '지출이 많은 항목 순위, 고정비 비중, 지난달보다 늘어난 항목 안내', '재고 관리: 재고 회전율, 유통기한 임박·안전재고 알림', '고정비 등록·입력 탭에서 불러오기·매달 한 번에 기록, 항목별 고정비·변동비 구분', '항목 이름이나 메모의 단어를 눌러 해당 내역만 모아보기(CSV 내보내기)', '자산 감가상각 자동 계산(내용연수 기준)', '세금 계산기(3.3% 원천징수·부가세·종합소득세·법인세) + 출처 링크·결과 저장', '월간·연간 보고서(PDF·엑셀·요약 복사)', '거래처·미수금/미지급금 관리(기한 알림), 월 매출·이익 목표와 지출 한도 달성률', '멤버 공유·권한: 초대 코드로 멤버를 초대하고 메뉴별 보기·편집 권한 설정', 'JSON 백업·복원', '대시보드 위쪽 한 줄 요약, 지출 순위 비중 그래프'],
+    access: ['Business 등급 전용'], accessNote: '7일 무료 체험에는 포함되지 않습니다. 이용 코드로 Business 등급을 시작하면 쓸 수 있습니다.' }
+];
+/* 서비스 묶음: Wealth · Health · Social — 메뉴·둘러보기에서 같은 순서와 말로 보여 줍니다. 묶음을 바꾸려면 여기와 각 서비스의 cat 만 고칩니다. */
+window.DS_CATS = [
+  { key: 'wealth', name: 'Wealth', ko: '자산', desc: '자산과 매출·손익 기록' },
+  { key: 'health', name: 'Health', ko: '건강', desc: '내 몸과 반려동물 돌봄 기록' },
+  { key: 'social', name: 'Social', ko: '사회생활', desc: '경조사와 이력 기록' }
+];
+window.DS_GROUPS = function (list) {
+  list = (list || window.DS_SERVICES).filter(function (x) { return x.key !== 'home'; });
+  var out = window.DS_CATS.map(function (c) { return { cat: c, items: list.filter(function (x) { return x.cat === c.key; }) }; }).filter(function (g) { return g.items.length; });
+  var rest = list.filter(function (x) { return !x.cat; }); if (rest.length) out.push({ cat: null, items: rest });
+  return out;
+};
+/* 공식 로고 표시 — SVG 로고는 파일 안의 여백(60)만 CSS로 잘라 보여주고, PNG 로고(Business 임시본)는 여백 없이 그대로 보여줍니다. */
+window.DS_LOGO = (function () {
+  var R = { home: 8.92, asset: 14.88, pet: 12.8, cv: 11.8, business: 17.44, workout: 17.28, envelope: 18.16 };      // SVG 가로 로고의 글자 영역 가로/세로 비
+  var PNG = {};                                                    // PNG 로고 없음 — 모든 서비스가 SVG 키트 사용
+  // 로고 파일은 브라우저에 30일 캐시됩니다. 로고 색·모양을 바꾸면 LOGO_REV 를 올려 새 파일을 받게 합니다.
+  var LOGO_REV = '20261112a';
+  function file(k, theme) { return '/brand/' + (k === 'home' ? 'datasmith' : k) + '-' + theme + (PNG[k] ? '.png' : '.svg') + '?v=' + LOGO_REV; }
+  /* 서비스 로고: 「DATASMITH Pet」 가로 로고 대신 정사각형 마크(P/ 등) + 서비스 이름. 홈(home)만 DATASMITH 가로 로고를 씁니다 */
+  /* 서비스 마크: 「/」(서비스 색) + 그림 기호(금고·발바닥·이력서·아령·봉투·가게). 2026-11-12 대표 결정 — 글자(A/ P/ …)는 알아보기 어렵다는 의견.
+     그림은 scripts/marks-data.js 가 원본이고, `node scripts/build-marks.js` 가 아래 PIC 를 다시 써넣습니다. 각 층: 앞 글자 f = 칠하기, c = 파내기. */
+  /*PIC-START*/var PIC = {"asset":["fM10 2 H90 Q98 2 98 10 V80 Q98 88 90 88 H10 Q2 88 2 80 V10 Q2 2 10 2 Z","fM14 88 H32 V100 H14 Z","fM68 88 H86 V100 H68 Z","cM15 15 H85 V75 H15 Z","fM22 22 H78 V68 H22 Z","cM41 45 a15 15 0 1 0 30 0 a15 15 0 1 0 -30 0 Z","fM50 45 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z","cM30 36 H37 V54 H30 Z"],"pet":["fM50 46 C67 46 82 61 82 76 C82 91 67 93 50 87 C33 93 18 91 18 76 C18 61 33 46 50 46 Z","fM9 36 a11 12 0 1 0 22 0 a11 12 0 1 0 -22 0 Z","fM27 15 a11.5 13 0 1 0 23 0 a11.5 13 0 1 0 -23 0 Z","fM50 15 a11.5 13 0 1 0 23 0 a11.5 13 0 1 0 -23 0 Z","fM69 36 a11 12 0 1 0 22 0 a11 12 0 1 0 -22 0 Z"],"cv":["fM8 0 H60 L90 30 V100 H8 Z","cM62 9 L81 28 H62 Z","cM25 40 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0 Z","cM20 68 C20 53 48 53 48 68 V70 H20 Z","cM56 46 H78 V54 H56 Z","cM56 62 H78 V70 H56 Z","cM20 80 H78 V88 H20 Z"],"workout":["fM0 30 H13 V70 H0 Z","fM17 12 H36 V88 H17 Z","fM36 41 H64 V59 H36 Z","fM64 12 H83 V88 H64 Z","fM87 30 H100 V70 H87 Z"],"envelope":["fM0 36 L50 64 L100 36 V100 H0 Z","fM20 0 H80 V40 L50 57 L20 40 Z","cM40 22 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0 Z"],"business":["fM12 0 H88 L100 30 A16.7 12 0 0 1 66.7 30 A16.7 12 0 0 1 33.3 30 A16.7 12 0 0 1 0 30 Z","fM10 47 H90 V100 H10 Z","cM20 57 H48 V80 H20 Z","cM58 57 H80 V100 H58 Z"]};/*PIC-END*/
+  var GL = PIC, SLASH = 'M28 0 H44 L16 100 H0 Z', mid = 0;
+  function pic(k, fill) {   /* 100×100 상자에 그림 기호를 그립니다(파낸 곳은 비쳐 보임) */
+    var id = 'dsm' + (++mid) + k;
+    return '<defs><mask id="' + id + '" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#000"/>'
+      + PIC[k].map(function (l) { return '<path d="' + l.slice(1) + '" fill="' + (l.charAt(0) === 'f' ? '#fff' : '#000') + '"/>'; }).join('')
+      + '</mask></defs><rect width="100" height="100" fill="' + fill + '" mask="url(#' + id + ')"/>';
+  }
+  function mark(k, size) {
+    if (!PIC[k]) return '';
+    var sv = (window.DS_SERVICES || []).filter(function (x) { return (x.logo || x.key) === k || x.key === k; })[0] || {}, col = sv.dark || '#C3B4F2';
+    var tw = 154, sc = 172 / tw, ox = (256 - tw * sc) / 2, oy = (256 - 100 * sc) / 2;
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="' + size + '" height="' + size + '" aria-hidden="true" style="display:block;flex:none"><rect width="256" height="256" rx="58" fill="#0A0A0B"/><rect x="3" y="3" width="250" height="250" rx="55" fill="none" stroke="rgba(244,243,239,.22)" stroke-width="6"/>'
+      + '<path fill="' + col + '" transform="translate(' + ox.toFixed(1) + ' ' + oy.toFixed(1) + ') scale(' + sc.toFixed(3) + ')" d="' + SLASH + '"/>'
+      + '<g transform="translate(' + (ox + 54 * sc).toFixed(1) + ' ' + oy.toFixed(1) + ') scale(' + sc.toFixed(3) + ')">' + pic(k, '#F4F3EF') + '</g></svg>';
+  }
+  function html(k, theme, h) {
+    var nm = k.charAt(0).toUpperCase() + k.slice(1); if (k === 'cv') nm = 'CV';
+    if (k !== 'home' && PIC[k]) return '<span role="img" aria-label="' + nm + '" style="display:inline-flex;align-items:center;gap:' + Math.round(h * 0.6) + 'px;vertical-align:middle;line-height:1">' + mark(k, Math.round(h * 1.75)) + '<b style="font-size:' + Math.round(h * 1.15) + 'px;font-weight:700;letter-spacing:-.01em">' + nm + '</b></span>';
+    if (k === 'home') return '<img src="/kr/brand/mark.svg?v=' + LOGO_REV + '" alt="DATASMITH" style="display:block;height:' + Math.round(h * 1.75) + 'px;width:' + Math.round(h * 1.75) + 'px">';
+    if (!R[k] && !PNG[k]) return '<b style="font-size:' + Math.round(h * 0.8) + 'px;letter-spacing:.02em">' + nm + '</b>';
+    var alt = k === 'home' ? 'DATASMITH' : nm;
+    if (PNG[k]) return '<img src="' + file(k, theme) + '" alt="' + alt + '" style="display:block;height:' + h + 'px;width:auto">';
+    return '<span style="display:inline-block;position:relative;overflow:hidden;vertical-align:middle;height:' + h + 'px;width:' + (h * R[k]).toFixed(1) + 'px">'
+      + '<img src="' + file(k, theme) + '" alt="' + alt + '" style="position:absolute;max-width:none;display:block;height:' + (h * 2.2).toFixed(1) + 'px;width:auto;left:' + (-h * 0.6).toFixed(1) + 'px;top:' + (-h * 0.6).toFixed(1) + 'px"></span>';
+  }
+  /* 위쪽 띠용 「바탕 없는」 로고: 홈은 「/」 하나, 서비스는 서비스 색 사선 + 그림 기호. 네모 상자는 쓰지 않습니다 */
+  function bare(k, h) {
+    if (k === 'home' || !PIC[k]) return '<i class="ds-slash" aria-hidden="true" style="height:' + h + 'px;width:' + (h / 2).toFixed(1) + 'px"></i>';
+    var sv = (window.DS_SERVICES || []).filter(function (x) { return x.key === k; })[0] || {}, w = 154;
+    return '<svg class="ds-bare" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + ' 100" height="' + h + '" width="' + (h * w / 100).toFixed(1) + '" role="img" aria-label="' + (sv.name || k) + '" style="display:block;overflow:visible"><path class="sl" fill="' + (sv.dark || '#C3B4F2') + '" d="' + SLASH + '"/><g transform="translate(54 0)">' + pic(k, 'currentColor') + '</g></svg>';
+  }
+  return { html: html, file: file, mark: mark, bare: bare };
+})();
+/* 서비스 입장 확인(구독 중이 아니면 안내 창) 로더 */
+(function () { /* 알림·안내 문구에 남은 과거 서비스 명칭을 현재 명칭으로 표시 — 저장된 데이터는 바꾸지 않고 화면 표시만 교정 */
+  window.DS_NAME_FIX = function (t) {
+    if (t == null) return t;
+    return String(t)
+      .replace(/R[ÉE]SUM[ÉE]\s*ARCHIVE/gi, 'CV').replace(/LIVFOLIO/gi, 'Asset').replace(/MOAPET/gi, 'Pet')
+      .replace(/LIVERA\s*OS/gi, 'DATASMITH').replace(/LIVERA/gi, 'DATASMITH')
+      .replace(/(^|[^A-Za-z])business(?=\s*이용)/g, '$1Business')
+      .replace(/(등급이?\s*)(free|plus|premium|elite|master|business|super)(?![A-Za-z])/gi, function (m, a, t) { return a + t.charAt(0).toUpperCase() + t.slice(1).toLowerCase(); })
+      .replace(/(^|[^A-Za-z0-9_\/.@-])(free|plus|premium|elite|master|super)(?![A-Za-z0-9_\/@-])/g, function (m, a, t) { return a + t.charAt(0).toUpperCase() + t.slice(1); })
+      .replace(/DATASMITH\s+DATASMITH/g, 'DATASMITH');
+  };
+})();
+(function () { try { if (!sessionStorage.getItem('ds.sv')) { sessionStorage.setItem('ds.sv', '1'); var l = localStorage.getItem('ds.last'); if (l) localStorage.setItem('ds.prev', l); localStorage.setItem('ds.last', String(Date.now())); } } catch (e) {} })();
+/* v3.03.0 CHAT: 실시간 채팅 문의 말풍선(SQL 1053 이 있을 때만 표시) — 되돌리기: 이 줄 삭제 */
+/* BETA-REMOVABLE: 베타 테스트 표시 (정식 오픈 때 이 줄과 /kr/datasmith-beta.js 삭제 — docs/BETA-REMOVAL.md) */
+(function () { try { if (!document.getElementById('ds-beta-js')) { var bt = document.createElement('script'); bt.id = 'ds-beta-js'; bt.src = '/kr/datasmith-beta.js?v=52a872afd0'; bt.defer = true; document.head.appendChild(bt); } } catch (e) {} })();
+(function () { try { if (!/^\/admin-/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-chat-js')) { var ch = document.createElement('script'); ch.id = 'ds-chat-js'; ch.src = '/kr/datasmith-chat.js?v=8cec527846'; ch.defer = true; document.head.appendChild(ch); } } catch (e) {} })();
+/* v3.12.17 CONSENT: 약관이 바뀌면 다음 로그인 때 다시 동의받기(2026-11-21 시행분) — 되돌리기: 아래 한 줄 삭제 */
+(function () { try { if (!/^\/(admin-|policies\/|login)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-cs-js')) { var cs = document.createElement('script'); cs.id = 'ds-cs-js'; cs.src = '/kr/datasmith-consent.js?v=eadaa29223'; cs.defer = true; document.head.appendChild(cs); } } catch (e) {} })();
+/* v3.11.0 SHIELD: 클릭재킹(다른 사이트의 틀 안) 차단 · 복제 사이트 안내 · 콘솔 저작권/붙여넣기 사기 경고 — 되돌리기: 아래 한 줄 삭제 */
+/* 움직이는 그림 모음(튜토리얼·안내에서 긴 글 대신 씀) */
+(function () { try { if (!window.DS_ANIM && !document.getElementById('ds-an-js')) { var an = document.createElement('script'); an.id = 'ds-an-js'; an.src = '/kr/datasmith-anim.js?v=d1957aa81d'; document.head.appendChild(an); } } catch (e) {} })();
+/* 앱 안 브라우저(카카오톡 등) 안내 — 기본 브라우저로 열기 */
+(function () { try { if (!document.getElementById('ds-ia-js')) { var ia = document.createElement('script'); ia.id = 'ds-ia-js'; ia.src = '/kr/datasmith-inapp.js?v=07f5b38c55'; document.head.appendChild(ia); } } catch (e) {} })();
+/* 이탈 줄이기(v3.16.13): 홈 「이어서 하기」 · 로그인 도움 · 플랜 화면 도움 — 되돌리기: 이 한 줄 삭제 */
+/* v3.33.0 홈 「한 줄로 바로 적기」(본체 /kr/datasmith-qa.js · 되돌리기: 이 줄 삭제) */
+(function () { try { if (/^\/(index\.html)?$/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-qa-js')) { var qj = document.createElement('script'); qj.id = 'ds-qa-js'; qj.src = '/kr/datasmith-qa.js?v=83d085ae4f'; qj.defer = true; document.head.appendChild(qj); } } catch (e) {} })();
+(function () { try { if (!document.getElementById('ds-nudge-js')) { var nd = document.createElement('script'); nd.id = 'ds-nudge-js'; nd.src = '/kr/datasmith-nudge.js?v=b6895158b6'; nd.defer = true; document.head.appendChild(nd); } } catch (e) {} })();
+/* 공유 기록 실시간 반영(v3.16.12): 연결된 사람이 공유 기록을 바꾸면 새로고침 없이 반영 — 되돌리기: 이 한 줄 삭제 */
+(function () { try { if (!document.getElementById('ds-sync-js')) { var sy = document.createElement('script'); sy.id = 'ds-sync-js'; sy.src = '/kr/datasmith-sync.js?v=e481975169'; sy.defer = true; document.head.appendChild(sy); } } catch (e) {} })();
+(function () { try { if (!document.getElementById('ds-live-js')) { var lv = document.createElement('script'); lv.id = 'ds-live-js'; lv.src = '/kr/datasmith-live.js?v=1137acf16d'; lv.defer = true; document.head.appendChild(lv); } } catch (e) {} })();
+/* v3.14.93 HUBFREQ: 「입력」·「관리」 목록 맨 위에 자주 찾는 항목(이 기기에만 기억) — 되돌리기: 아래 한 줄 삭제 */
+(function () { try { if (!document.getElementById('ds-datefmt-js') && !/^\/asset(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''))) { var df = document.createElement('script'); df.id = 'ds-datefmt-js'; df.src = '/kr/datasmith-datefmt.js?v=3aa79eacac'; df.defer = true; document.head.appendChild(df); } } catch (e) {} })();   /* 날짜 칸 글자를 2026.11.13 으로 맞춤(v3.16.9) */
+(function () { try { if (!document.getElementById('ds-new-js')) { var nw = document.createElement('script'); nw.id = 'ds-new-js'; nw.src = '/kr/datasmith-new.js?v=f5f94d1547'; nw.defer = true; document.head.appendChild(nw); } } catch (e) {} })();   /* 새 기능 「New」 표시(7일 뒤 자동으로 사라짐) */
+(function () { try { if (!document.getElementById('ds-hubfreq-js')) { var hf = document.createElement('script'); hf.id = 'ds-hubfreq-js'; hf.src = '/kr/datasmith-hubfreq.js?v=289b7d2a49'; hf.defer = true; document.head.appendChild(hf); } } catch (e) {} })();
+(function () { try { if (!document.getElementById('ds-sh-js')) { var sh = document.createElement('script'); sh.id = 'ds-sh-js'; sh.src = '/kr/datasmith-shield.js?v=3faef03d23'; document.head.appendChild(sh); } } catch (e) {} })();
+/* v3.11.0 GUARD: 모든 서비스에서 공격용 코드(스크립트·SQL 공격·시스템 명령·자동화 요청)가 든 글은 저장 전에 막고 사유 안내, 경고 3번이면 자동 이용 제한(SQL 1087) — 되돌리기: 아래 한 줄 삭제 */
+(function () { try { if (!/^\/(admin-|policies\/|login)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !window.DS_GUARD && !document.getElementById('ds-gd-js')) { var gd = document.createElement('script'); gd.id = 'ds-gd-js'; gd.src = '/kr/datasmith-guard.js?v=3dad968d4d'; gd.defer = true; document.head.appendChild(gd); } } catch (e) {} })();
+/* v3.10.0 HELP: 긴 설명은 첫 문장 + 「자세히」(같은 창 안에서 펼침), ①②③ 순서는 단계 그림, A→B→C 는 흐름도 (OPERATING_RULES 16) — 되돌리기: 아래 한 줄 삭제 */
+(function () { try { if (/^\/(datasmith-(asset|pet|cv|workout|business|envelope)(\/|$)|account\.html|welcome\.html|support\.html|index\.html$|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-hp-js')) { var hp = document.createElement('script'); hp.id = 'ds-hp-js'; hp.src = '/kr/datasmith-help.js?v=97232db3f1'; hp.defer = true; document.head.appendChild(hp); } } catch (e) {} })();
+/* v3.12.3 TOPNOTE: 맨 위 안내 띠(베타 안내·ADMIN CONSOLE 줄)에 상단 메뉴바가 가려지지 않게, 띠 아래 끝 위치(--ds-note-vis)를 재서 고정 상단 바가 그 밑에 놓이게 함 — 되돌리기: 아래 한 블록 삭제 */
+(function () { try {
+  var raf = 0;
+  function calc() { raf = 0; var b = 0; var els = document.querySelectorAll('.ds-beta-note,#ds-adminlink'); for (var i = 0; i < els.length; i++) { var r = els[i].getBoundingClientRect(); if (r.height > 0 && r.bottom > b) b = r.bottom; } document.documentElement.style.setProperty('--ds-note-vis', Math.max(0, Math.round(b)) + 'px'); }
+  function sched() { if (!raf) raf = requestAnimationFrame(calc); }
+  window.addEventListener('scroll', sched, { passive: true }); window.addEventListener('resize', sched);
+  function start() { try { new MutationObserver(sched).observe(document.body, { childList: true }); } catch (e) {} sched(); setTimeout(sched, 800); setTimeout(sched, 2500); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+} catch (e) {} })();
+/* v3.12.1 ADMINLINK: 최고관리자에게만 맨 위 왼쪽에 「ADMIN CONSOLE」 바로가기 — 되돌리기: 아래 한 줄 삭제 */
+(function () { try { if (!/^\/(admin-|login|signup|policies\/|reset|auth|dormant)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-al-js')) { var al = document.createElement('script'); al.id = 'ds-al-js'; al.src = '/kr/datasmith-adminlink.js?v=6d5261c068'; al.defer = true; document.head.appendChild(al); } } catch (e) {} })();
+/* v3.9.1 RESTRICT: 부정 이용 감시로 제한된 계정은 관리자가 풀기 전까지 화면 이용 불가(SQL 1086 이 있을 때만 동작) — 되돌리기: 아래 한 줄 삭제 */
+(function () { try { if (!/^\/admin-/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-rs-js')) { var rs = document.createElement('script'); rs.id = 'ds-rs-js'; rs.src = '/kr/datasmith-restrict.js?v=5b75938704'; rs.defer = true; document.head.appendChild(rs); } } catch (e) {} })();
+/* v3.9.0 TRIAL-END: 7일 무료 체험 종료 → 설문 → 플랜 추천 → 이용 코드 자동 발급(SQL 1085 가 있을 때만 동작) — 되돌리기: 아래 한 줄 삭제 */
+(function () { try { if (!/^\/admin-/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-te-js')) { var te = document.createElement('script'); te.id = 'ds-te-js'; te.src = '/kr/datasmith-trial-end.js?v=bd65c26928'; te.defer = true; document.head.appendChild(te); } } catch (e) {} })();
+/* v2.82.0 FEEDBACK: 서비스 평가 카드(SQL 1037 이 있을 때만 동작) — 되돌리기: 이 줄 삭제 */
+(function () { try { if (/^\/(asset|pet|cv|workout|business|envelope)(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-fb-js')) { var fb = document.createElement('script'); fb.id = 'ds-fb-js'; fb.src = '/kr/datasmith-feedback.js?v=e4c008ff3c'; fb.defer = true; document.head.appendChild(fb); } } catch (e) {} })();
+(function () { try { if (!window.DS_RATELIMIT && !document.getElementById('ds-rl-js')) { var rl = document.createElement('script'); rl.id = 'ds-rl-js'; rl.src = '/kr/datasmith-ratelimit.js?v=8882971905'; document.head.appendChild(rl); } } catch (e) {} })();
+(function () { try { if (!window.DS_SAVEGUARD && !document.getElementById('ds-sg-js')) { var sg = document.createElement('script'); sg.id = 'ds-sg-js'; sg.src = '/kr/datasmith-saveguard.js?v=470b257442'; document.head.appendChild(sg); } } catch (e) {} })();
+(function () { try { if (!window.DS_LEGAL_LINKS && !document.getElementById('ds-links-js')) { var lk = document.createElement('script'); lk.id = 'ds-links-js'; lk.src = '/kr/datasmith-links.js?v=2b2e6ff091'; document.head.appendChild(lk); } } catch (e) {} })();
+(function () { try { if (!window.DS_LANG_READY && !document.getElementById('ds-lang-js')) { var lg = document.createElement('script'); lg.id = 'ds-lang-js'; lg.src = '/kr/datasmith-lang.js?v=3d0419a71e'; document.head.appendChild(lg); } } catch (e) {} })();   /* KR / EN 전환 (2026-11-16) */
+(function () { try { if (!window.DS_THEME && !document.getElementById('ds-theme-js')) { var th = document.createElement('script'); th.id = 'ds-theme-js'; th.src = '/kr/datasmith-theme.js?v=2e6dedc672'; document.head.appendChild(th); } } catch (e) {} })();
+(function () { try { if (document.getElementById('ds-st-js') || window.DS_SVCTOUR) return; var t = document.createElement('script'); t.id = 'ds-st-js'; t.src = '/kr/service-tour.js?v=30b0decadf'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+(function () { try { if (document.getElementById('ds-eng-js') || window.DS_ENGAGE) return; var t = document.createElement('script'); t.id = 'ds-eng-js'; t.src = '/kr/datasmith-engage.js?v=8c6690ab34'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+(function () { try { if (document.getElementById('ds-intro-js')) return; var s = document.createElement('script'); s.id = 'ds-intro-js'; s.src = '/kr/service-intro.js?v=db5c3a86ef'; s.defer = true; document.head.appendChild(s); } catch (e) {} })();
+function __dsMountSvc() {
+  var path = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '');
+  if (path.indexOf('/pet') !== 0 && path.indexOf('/cv') !== 0) return;
+  if (!document.getElementById('ds-svc-style')) {
+    var st = document.createElement('style'); st.id = 'ds-svc-style';
+    st.textContent = [
+      '#ds-svc{flex:0 0 auto;margin:0 0 14px;padding:0 0 12px;border-bottom:1px solid rgba(15,23,42,.12)}',
+      '#ds-svc .t{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#98A1B0;padding:0 6px 6px}',
+      '#ds-svc a,#ds-svc button{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;min-height:48px;padding:0 10px;border:0;border-radius:8px;background:none;font:inherit;font-size:13.5px;color:#334155;text-align:left;text-decoration:none;cursor:pointer;transition:background .2s,color .2s}',
+      '#ds-svc a:hover,#ds-svc button:hover{background:rgba(15,23,42,.05)}',
+      '#ds-svc .on{background:rgba(15,23,42,.07);color:#0f172a;font-weight:700}',
+      '#ds-svc i{width:8px;height:8px;border-radius:50%;flex:0 0 8px}',
+      '#ds-svc .g{display:flex;align-items:baseline;gap:6px;font-size:11px;font-weight:700;letter-spacing:.04em;color:#475569;padding:10px 10px 4px}','#ds-svc .g em{font-style:normal;font-weight:500;letter-spacing:0;color:#98A1B0}',
+      '#ds-svc small{display:none;font-size:11px;font-weight:400;color:#69737F;margin-top:1px}'
+    ].join('');
+    document.head.appendChild(st);
+  }
+  var targets = document.querySelectorAll('.rail, .admin .side');
+  for (var i = 0; i < targets.length; i++) {
+    var t = targets[i];
+    if (t.querySelector(':scope > #ds-svc')) continue;
+    var cur = path.indexOf('/pet') === 0 ? 'pet' : 'cv';
+    var one = function (x) {
+      var on = x.key === cur;
+      var inner = '<i style="background:' + x.light + '"></i><span>' + x.name + '<small>' + x.desc + '</small></span>';
+      return on ? '<button type="button" class="on" aria-current="page" data-ds-close="1">' + inner + '</button>'
+                : '<a href="' + x.url + '">' + inner + '</a>';
+    };
+    var h = '<div class="t">Services</div>' + window.DS_SERVICES.filter(function (x) { return x.key === 'home'; }).map(one).join('')
+      + window.DS_GROUPS().map(function (g) { return (g.cat ? '<div class="g">' + g.cat.name + '</div>' : '') + g.items.map(one).join(''); }).join('');
+    var box = document.createElement('div'); box.id = 'ds-svc'; box.innerHTML = h;
+    box.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('[data-ds-close]')) document.dispatchEvent(new CustomEvent('datasmith:drawer-toggle'));
+    });
+    t.insertBefore(box, t.firstChild);
+  }
+}
+/* DATASMITH 공통 레이아웃 레이어 (v2.14.0)
+   · v2.13.0: 알림 벨 클릭 시 통합 알림 팝오버(모든 서비스 공용, my_notifications 단일 소스) —
+     항목 클릭 시 읽음 처리 후 해당 서비스로 이동. 모바일 터치 영역 확대.
+   · v2.7.0: 모바일(767px 이하)에서 공통 상단 바를 compact 하게 — 높이 40px, 여백·간격 축소.
+     로그인 환영 알림의 「이용 중인 서비스」 개수를 my_service_access(실제 접근 권한) 기준으로 계산해
+     만료·회수된 권한은 개수에서 제외하고, 조회 전에는 잘못된 문구를 보여주지 않습니다.
+   · v2.5.0: 공통 상단 바가 화면 전체 폭을 차지하도록 body 왼쪽 여백(--ds-body-pad)을 상쇄해 full-bleed 로 렌더하고,
+     좌측 메뉴 드로어가 있는 서비스(window.DS_NAV_DRAWER=1)에는 모바일용 햄버거(#cb-menu)를 제공하며,
+     알림 배지에 서비스 자체 알림 수 병합(window.__dsCbBadgeOverride)을 지원합니다.
+   · 이 파일이 모든 페이지(계정·관리·로그인·정책·Asset·Pet·CV·향후 신규 포함)에
+     공통 상단 바(#ds-cbar)를 자동 주입합니다. DATASMITH 홈만 자체 #os-bar 가 공통 바 역할을 하며
+     이중 주입하지 않습니다(window.__DS_NAV_NOBAR=1). 규격은 파일 말단 공통 상단 바 섹션 참고.
+   · 이 파일이 모든 페이지에서 수행하는 공통 역할:
+     1) 단일 폰트(Pretendard)·디자인 토큰 주입  2) 입문 등급 상시 안내 배너
+     3) 로그인 직후 플랜 환영 알림  4) Asset 사이드바의 「DATASMITH로 돌아가기」 유지
+   · 기존 인증 시스템·로그아웃 로직은 변경하지 않습니다. */
+(function () {
+  var SB_URL = 'https://ocxnznvfunoorxyrfjnl.supabase.co';
+  var SB_KEY = 'sb_publishable_OEBxeOKQNSVPp-UZSnmEXQ_xT19C1-9';
+  var FONT = "'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif";
+
+  /* 공통 디자인 토큰 — 폰트 통일 (테마 색상은 각 서비스가 자체 유지) */
+  if (!document.getElementById('ds-tokens')) {
+    var css = document.createElement('style');
+    css.id = 'ds-tokens';
+    css.textContent = [
+      "@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');",
+      "html{--ds-nav-font:" + FONT + ";--ds-gnav-h:0px}",
+      "html,body,button,input,select,textarea{font-family:" + FONT + " !important}"
+    ].join('\n');
+    document.head.appendChild(css);
+  }
+
+  /* v2.3.0: 사이드바 「DATASMITH로 돌아가기」 주입을 제거했습니다 — DATASMITH 이동은 공통 상단 바의 로고가 담당합니다.
+     Asset(Next.js)는 하이드레이션 때 body 를 다시 그리며 주입 노드를 지울 수 있어,
+     공통 상단 바·배너가 사라지면 즉시 복원하는 감시를 돌립니다(구조적 복원 — z-index 회피책이 아님). */
+  function ensureCommon() {
+    try { __dsMountSvc(); } catch (e) {}
+    if (window.__DS_NAV_NOBAR) return;
+    if (document.body && !document.getElementById('ds-cbar') && typeof __dsMountCbar === 'function') __dsMountCbar();
+    if (bnWanted && !document.getElementById('ds-freebn')) ensureBn();
+  }
+  var t0 = Date.now();
+  (function chk() {
+    ensureCommon();
+    if (Date.now() - t0 < 30000) setTimeout(chk, 300);
+  })();
+  if (typeof MutationObserver !== 'undefined' && document.documentElement) {
+    new MutationObserver(function () { ensureCommon(); })
+      .observe(document.documentElement, { childList: true, subtree: true });
+  }
+
+  /* ===== 입문 등급 상시 안내 배너 (로그인 중 계속 표시 · 실제 플랜 데이터 기준) ===== */
+  var bn = null, bnWanted = false, lastBnKey = undefined, bnRetry = 0;
+  /* 모바일에서 배너가 화면을 많이 가려서: 그날 처음 열 때만 펼치고, 이후에는 작은 「입문」 칩으로 접어 둠(누르면 펼침 · 배너의 「접기」로 다시 접음) */
+  var bnCollapsed, bnChip = null;
+  function todayKey() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function decideBn() {
+    if (bnCollapsed !== undefined) return;
+    var first = true;
+    try { first = localStorage.getItem('ds.freebn.d') !== todayKey() && window.DS_NUDGE.take('plan'); if (first) localStorage.setItem('ds.freebn.d', todayKey()); } catch (e) {}
+    bnCollapsed = !first;
+  }
+  /* 접힌 상태: 따로 떠 있는 칩 대신, 상단 바에 원래 있던 「입문」 등급 표시를 눌러 다시 펼침(바에 표시가 없는 서비스 화면에는 같은 모양의 작은 표시를 바 안에 넣음) */
+  function expandFromBadge(e) {
+    var t = e.target.closest && e.target.closest('.ds-fb-fold,#ds-cb-tier'); if (!t) return;
+    if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault(); bnCollapsed = false; ensureBn();
+  }
+  var foldBound = false;
+  function attachFold() {
+    if (!foldBound) { foldBound = true; document.addEventListener('click', expandFromBadge); document.addEventListener('keydown', expandFromBadge); }
+    var t = document.getElementById('os-tierbadge');
+    if (t) {
+      if (!t.classList.contains('ds-fb-fold')) { t.classList.add('ds-fb-fold'); t.setAttribute('role', 'button'); t.tabIndex = 0; t.setAttribute('aria-label', '입문 플랜 안내 펼치기'); }
+      return true;
+    }
+    var bar = document.getElementById('ds-cbar');
+    if (bar) {
+      if (!document.getElementById('ds-cb-tier')) {
+        var b = document.createElement('button'); b.type = 'button'; b.id = 'ds-cb-tier'; b.setAttribute('aria-label', '입문 플랜 안내 펼치기'); b.textContent = '입문';
+        var bell = document.getElementById('cb-bell'); if (bell) bar.insertBefore(b, bell); else bar.appendChild(b);
+      }
+      return true;
+    }
+    return false;
+  }
+  function detachFold() {
+    var t = document.getElementById('os-tierbadge');
+    if (t && t.classList.contains('ds-fb-fold')) { t.classList.remove('ds-fb-fold'); t.removeAttribute('role'); t.removeAttribute('tabindex'); t.removeAttribute('aria-label'); }
+    var b = document.getElementById('ds-cb-tier'); if (b && b.parentNode) b.parentNode.removeChild(b);
+  }
+  function ensureBn() {
+    decideBn();
+    bnWanted = true;
+    if (bnCollapsed) {
+      if (bn && bn.parentNode) bn.parentNode.removeChild(bn);
+      document.body.classList.remove('ds-has-banner');
+      document.documentElement.style.setProperty('--ds-banner-h', '0px');
+      if (attachFold()) { if (bnChip && bnChip.parentNode) bnChip.parentNode.removeChild(bnChip); return; }
+      if (!bnChip) {   // 상단 바가 없는 화면(예: 내 계정)에서만 쓰는 대체 표시
+        bnChip = document.createElement('button');
+        bnChip.id = 'ds-freebn-chip'; bnChip.type = 'button';
+        bnChip.setAttribute('aria-label', '입문 플랜 안내 펼치기');
+        bnChip.innerHTML = '입문<span aria-hidden="true"> ▾</span>';
+        bnChip.addEventListener('click', function () { bnCollapsed = false; if (bnChip && bnChip.parentNode) bnChip.parentNode.removeChild(bnChip); ensureBn(); });
+      }
+      if (!bnChip.parentNode) document.body.appendChild(bnChip);
+      layoutBn();
+      return;
+    }
+    detachFold();
+    if (bnChip && bnChip.parentNode) bnChip.parentNode.removeChild(bnChip);
+    if (!bn) {
+      bn = document.createElement('div');
+      bn.id = 'ds-freebn';
+      bn.innerHTML = '<span class="fb-badge">입문</span>'
+        + '<div class="fb-txt"><b>지금 입문 플랜을 쓰고 있습니다.</b>'
+        + '<span class="fb-sub">일부 서비스와 기능은 쓸 수 없습니다. 모든 기능을 쓰려면 플랜을 업그레이드해 보시길 바랍니다.</span></div>'
+        + '<a class="fb-btn" href="/account.html#plans">플랜 업그레이드</a>'
+        + '<button type="button" class="fb-x" aria-label="안내 접기">접기 ▴</button>';
+      bn.querySelector('.fb-x').addEventListener('click', function () { bnCollapsed = true; ensureBn(); });
+    }
+    if (!bn.parentNode) document.body.appendChild(bn);
+    document.body.classList.add('ds-has-banner');
+    layoutBn();
+    setTimeout(layoutBn, 800); setTimeout(layoutBn, 2000);   // 웹폰트 적용 후 높이 재측정
+  }
+  function layoutBn() {
+    if (bn && bn.parentNode) {
+      document.documentElement.style.setProperty('--ds-banner-h', bn.offsetHeight + 'px');
+    }
+    if (bnChip && bnChip.parentNode) {
+      var bar = document.getElementById('ds-cbar') || document.getElementById('os-bar');
+      document.documentElement.style.setProperty('--ds-chip-top', (bar ? bar.getBoundingClientRect().bottom : 44) + 'px');
+    }
+  }
+  function hideBn() {
+    bnWanted = false;
+    if (bn && bn.parentNode) bn.parentNode.removeChild(bn);
+    if (bnChip && bnChip.parentNode) bnChip.parentNode.removeChild(bnChip);
+    detachFold();
+    document.body.classList.remove('ds-has-banner');
+    document.documentElement.style.setProperty('--ds-banner-h', '0px');
+  }
+  function evalBanner(session) {
+    var st = session && session.user ? 'u' : 'out';
+    if (st === 'out') { hideBn(); return; }
+    if (st === lastBnKey) return;
+    lastBnKey = st;
+    if (!sb) return;
+    Promise.all([sb.rpc('my_membership'), sb.rpc('my_entitlements')]).then(function (rs) {
+      /* 다른 앱에 다녀온 직후엔 로그인 토큰 갱신 전이라 조회가 오류로 돌아올 수 있음 —
+         오류를 「입문」으로 오해해 배너를 띄우지 않고, 현재 화면을 유지한 채 잠시 뒤 다시 확인합니다 */
+      if (!rs[0] || rs[0].error) { if (++bnRetry <= 3) { lastBnKey = undefined; setTimeout(function () { evalBanner(curSess); }, 2500); } return; }
+      bnRetry = 0;
+      var m = rs[0].data;
+      var paid = !!(m && m.tier && m.tier !== 'free' && (m.status === 'active' || m.status === 'grandfathered'));
+      if (paid) { hideBn(); return; }
+      /* Business 패밀리(메일 초대로 시작, 일반 플랜 없음)에게는 입문 안내 띠를 띄우지 않습니다 */
+      if (!m || !m.tier) {
+        Promise.resolve(sb.rpc('biz_family_state')).then(function (f) { if (f && !f.error && f.data && f.data.member) hideBn(); else ensureBn(); }).catch(function () { ensureBn(); });
+        return;
+      }
+      ensureBn();
+    }).catch(function () { /* 판정 실패 시 기존 화면 유지 */ });
+  }
+  (function () {
+    var css = document.createElement('style');
+    css.textContent = [
+      "#ds-freebn{position:fixed;left:0;right:0;width:100%;top:0;z-index:84;box-sizing:border-box;background:#0A0A0B;color:#F4F3EF;border-bottom:1px solid rgba(227,201,143,.45);font-family:" + FONT + ";display:flex;align-items:center;gap:14px;padding:9px 18px;flex-wrap:wrap}",
+      "html[data-ds-themed=\"1\"][data-ds-theme=\"light\"] #ds-freebn{background:#FFFFFF;color:#1A1A1D;border-bottom-color:rgba(10,10,11,.14)}",
+      "html[data-ds-themed=\"1\"][data-ds-theme=\"light\"] #ds-freebn .fb-txt,html[data-ds-themed=\"1\"][data-ds-theme=\"light\"] #ds-freebn .fb-txt b{color:#1A1A1D}",
+      "html[data-ds-themed=\"1\"][data-ds-theme=\"light\"] #ds-freebn .fb-sub{color:#6B6B6E}",
+      "html[data-ds-themed=\"1\"][data-ds-theme=\"light\"] #ds-freebn .fb-badge,html[data-ds-themed=\"1\"][data-ds-theme=\"light\"] #ds-freebn .fb-btn{background:#8A5F10;border-color:#8A5F10;color:#fff}",
+      "body.ds-has-banner{padding-top:var(--ds-banner-h,0px)!important}",
+      "#ds-freebn .fb-badge{flex:0 0 auto;background:#E3C98F;color:#0A0A0B;font-size:10px;font-weight:700;letter-spacing:.18em;padding:4px 10px;white-space:nowrap}",
+      "#ds-freebn .fb-txt{flex:1 1 auto;min-width:0;font-size:12px;line-height:1.65;color:rgba(244,243,239,.92);word-break:keep-all}",
+      "#ds-freebn .fb-txt b{font-weight:600;color:#F4F3EF}",
+      "#ds-freebn .fb-sub{display:block;font-size:11px;color:rgba(244,243,239,.68);line-height:1.6}",
+      "#ds-freebn .fb-btn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;font:inherit;font-size:11.5px;font-weight:600;letter-spacing:.06em;min-height:36px;padding:8px 18px;background:#E3C98F;color:#0A0A0B;border:1px solid #E3C98F;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background .2s,color .2s}",
+      "#ds-freebn .fb-btn:hover{background:transparent;color:#E3C98F}",
+      "#os-tierbadge.ds-fb-fold{cursor:pointer}#os-tierbadge.ds-fb-fold:after{content:' ▾';font-size:9px}",
+      "#ds-cb-tier{flex:0 0 auto;font:600 10px/1 " + FONT + ";letter-spacing:.1em;padding:3px 8px;background:none;border:1px solid #E3C98F;color:#E3C98F;cursor:pointer;white-space:nowrap}#ds-cb-tier:after{content:' ▾';font-size:9px}",
+      "html[data-ds-themed=\"1\"][data-ds-theme=\"light\"] #ds-cb-tier{color:#8A5F10;border-color:#8A5F10}",
+      "#ds-freebn .fb-x{flex:0 0 auto;font:inherit;font-size:11px;min-height:36px;min-width:44px;padding:0 8px;background:none;border:0;color:inherit;opacity:.7;cursor:pointer;white-space:nowrap}",
+      "#ds-freebn-chip{position:fixed;right:10px;top:calc(var(--ds-chip-top,44px) + 6px);z-index:84;min-height:30px;padding:0 12px;border-radius:15px;border:1px solid rgba(227,201,143,.6);background:rgba(10,10,11,.88);color:#E3C98F;font:700 10.5px/1 " + FONT + ";letter-spacing:.14em;cursor:pointer}",
+      "html[data-ds-themed=\"1\"][data-ds-theme=\"light\"] #ds-freebn-chip{background:rgba(255,255,255,.92);color:#8A5F10;border-color:rgba(138,95,16,.5)}",
+      "@media (max-width:560px){#ds-freebn .fb-x{align-self:flex-end;min-height:32px}}",
+      "@media (max-width:560px){#ds-freebn{flex-direction:column;align-items:stretch;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}#ds-freebn .fb-btn{width:100%;min-height:42px}}"
+    ].join('\n');
+    document.head.appendChild(css);
+  })();
+
+  /* ===== 세션 동기화 — 배너 판정 및 로그인 직후 환영 알림 ===== */
+  var sb = null, last = undefined, curSess = null;
+  function start() {
+    try { sb = window.supabase.createClient(SB_URL, SB_KEY); } catch (e) { return; }
+    sb.auth.getSession().then(function (r) { sync(r && r.data && r.data.session); welcome(); }).catch(function () {});
+    try { sb.auth.onAuthStateChange(function (_e, session) { sync(session); }); } catch (e) {}
+    setInterval(function () {                       // 서비스 내부 로그아웃 반영 (최대 8초 내)
+      sb.auth.getSession().then(function (r) { sync(r && r.data && r.data.session); }).catch(function () {});
+    }, 8000);
+    setInterval(function () {                       // 플랜 상태 재확인 — 관리자 변경 반영 (45초)
+      lastBnKey = undefined; evalBanner(curSess);
+    }, 45000);
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') {
+        sb.auth.getSession().then(function (r) { sync(r && r.data && r.data.session); }).catch(function () {});
+        lastBnKey = undefined; evalBanner(curSess);
+      }
+    });
+  }
+  /* ===== 2단계 인증을 켠 계정: 로그인할 때마다 코드를 입력해야 화면을 쓸 수 있습니다 (2026-11-13 대표 지시) =====
+     · 인증 앱을 등록한 계정인데 이번 로그인이 아직 코드 입력 전(aal1)이면, 화면을 가리고 6자리 코드를 받습니다. 맞으면 새로 고쳐 이어서 씁니다.
+     · 닫기는 없고 「로그아웃」만 있습니다. 등록하지 않은 계정에는 아무것도 뜨지 않습니다. 최고관리자 기능은 서버에서도 따로 막고 있습니다. */
+  var mfaSeen = '', mfaOpen = false;
+  function mfaGate(session) {
+    try {
+      if (!session || !session.user || !sb || !sb.auth || !sb.auth.mfa || mfaOpen) return;
+      if (/^\/login(\.html)?$/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''))) return;
+      var who = session.user.id + '|' + String(session.access_token || '').slice(-12);
+      if (mfaSeen === who) return; mfaSeen = who;
+      sb.auth.mfa.getAuthenticatorAssuranceLevel().then(function (r) {
+        var d = r && r.data; if (!d || d.currentLevel === 'aal2' || d.nextLevel !== 'aal2') return;
+        mfaOpen = true;
+        var ov = document.createElement('div'); ov.id = 'ds-mfa-gate'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', '2단계 인증');
+        ov.style.cssText = 'position:fixed;inset:0;z-index:2147483600;background:#0A0A0B;color:#F4F3EF;display:flex;align-items:center;justify-content:center;padding:20px;font-family:inherit';
+        ov.innerHTML = '<div style="width:100%;max-width:380px;border:1px solid rgba(244,243,239,.28);border-radius:18px;padding:26px 22px;background:#141417">'
+          + '<h2 style="margin:0 0 6px;font-size:17px;font-weight:700">2단계 인증</h2>'
+          + '<p style="margin:0 0 14px;font-size:13px;line-height:1.7;color:#A9A8A3">이 계정은 2단계 인증이 켜져 있습니다. 인증 앱에 표시된 6자리 숫자를 입력해 주시길 바랍니다.</p>'
+          + '<input id="ds-mfa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="인증 코드 6자리" style="width:100%;box-sizing:border-box;font:inherit;font-size:22px;letter-spacing:.4em;text-align:center;padding:12px;border-radius:12px;background:transparent;color:#F4F3EF;border:1px solid rgba(244,243,239,.3)">'
+          + '<p id="ds-mfa-msg" role="alert" style="min-height:1.5em;margin:10px 0 0;font-size:12.5px;color:#FF9B8F"></p>'
+          + '<div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="ds-mfa-out" style="flex:1;font:inherit;font-size:13px;font-weight:600;min-height:46px;border-radius:12px;border:1px solid rgba(244,243,239,.3);background:transparent;color:#F4F3EF;cursor:pointer">로그아웃</button>'
+          + '<button type="button" id="ds-mfa-ok" style="flex:1;font:inherit;font-size:13px;font-weight:700;min-height:46px;border-radius:12px;border:0;background:#F4F3EF;color:#0A0A0B;cursor:pointer">확인</button></div></div>';
+        (document.body || document.documentElement).appendChild(ov);
+        var inp = ov.querySelector('#ds-mfa-code'), msg = ov.querySelector('#ds-mfa-msg'), busy = false;
+        try { inp.focus(); } catch (e) {}
+        function go() {
+          var c = String(inp.value || '').replace(/\D/g, ''); if (busy) return;
+          if (c.length !== 6) { msg.textContent = '6자리 숫자를 입력해 주시길 바랍니다.'; return; }
+          busy = true; msg.style.color = '#A9A8A3'; msg.textContent = '확인하는 중입니다';
+          sb.auth.mfa.listFactors().then(function (f) {
+            var l = ((f && f.data && f.data.totp) || []).filter(function (x) { return x.status === 'verified'; });
+            if (!l.length) throw new Error('nofactor');
+            return sb.auth.mfa.challenge({ factorId: l[0].id }).then(function (ch) {
+              if (ch.error) throw ch.error;
+              return sb.auth.mfa.verify({ factorId: l[0].id, challengeId: ch.data.id, code: c });
+            });
+          }).then(function (v) {
+            if (v && v.error) throw v.error;
+            msg.style.color = '#8FE3B0'; msg.textContent = '확인했습니다'; setTimeout(function () { location.reload(); }, 300);
+          }).catch(function (e) {
+            busy = false; msg.style.color = '#FF9B8F'; inp.value = ''; try { inp.focus(); } catch (e2) {}
+            msg.textContent = e && e.message === 'nofactor' ? '등록된 인증 앱을 찾지 못했습니다. 로그아웃한 뒤 다시 로그인해 주시길 바랍니다.' : '코드가 맞지 않습니다. 다시 입력해 주시길 바랍니다.';
+          });
+        }
+        ov.querySelector('#ds-mfa-ok').onclick = go;
+        inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
+        ov.querySelector('#ds-mfa-out').onclick = function () { sb.auth.signOut().catch(function () {}).then(function () { location.replace('/login.html'); }); };
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function sync(session) {
+    mfaGate(session);
+    var st = session && session.user ? { email: session.user.email || '' } : null;
+    var key = st ? (st.email || 'in') : 'out';
+    curSess = session || null;
+    if (key === last) return;
+    last = key;
+    lastBnKey = undefined; evalBanner(session);
+  }
+  document.addEventListener('datasmith:signedout', function () { last = undefined; lastBnKey = undefined; evalBanner(null); });
+
+  if (window.supabase && window.supabase.createClient) start();
+  else {
+    var s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js';
+    s.onload = start;
+    /* Asset 은 보안 설정(CSP)상 바깥 주소의 스크립트를 못 불러옵니다 → 같은 주소에 둔 같은 버전(2.119.0)으로 대신 부릅니다. 이게 없으면 권한 확인이 끝나지 않아 화면이 계속 가려집니다. */
+    s.onerror = function () { var l = document.createElement('script'); l.src = '/kr/vendor/supabase-js-2.119.0.js'; l.onload = start; document.head.appendChild(l); };
+    document.head.appendChild(s);
+  }
+
+  /* ===== 로그인 직후 플랜 상태 알림 (실제 DB 기준 · 5초 후 자동 소멸) ===== */
+  var TIER_KO = { free:'입문', plus:'견습', premium:'숙련', elite:'달인', master:'명장', business:'Business', super:'장인' };
+  var TIER_COL = { super:'#F2D98A', master:'#F2D98A', elite:'#E3C98F', premium:'#C9B8E8', plus:'#8FBFE3', free:'#8E8D8A', business:'#E8B04B' };
+  var SVC_KO = { asset:'가계부 (Asset)', pet:'반려동물 (Pet)', cv:'이력서 (CV)', workout:'운동 (Workout)', business:'매출·손익 (Business)', envelope:'경조사 (Envelope)' };
+  function showToast(html, ms) {
+    try {
+      var prev = document.getElementById('ds-navtoast');
+      if (prev && prev.parentNode) prev.parentNode.removeChild(prev);
+      var t = document.createElement('div');
+      t.id = 'ds-navtoast';
+      t.setAttribute('style', 'position:fixed;top:calc(var(--ds-banner-h,0px) + var(--ds-cbar-h,44px) + env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%) translateY(-8px);z-index:1000;width:max-content;max-width:min(400px,calc(100vw - 32px));background:rgba(22,22,24,.97);color:#F4F3EF;border:1px solid rgba(244,243,239,.16);border-radius:14px;padding:12px 18px 12px 14px;font-family:' + FONT + ';font-size:13.5px;line-height:1.55;box-shadow:0 12px 32px rgba(0,0,0,.32);opacity:0;transition:opacity .3s ease,transform .3s ease;pointer-events:none;display:flex;align-items:center;gap:12px;text-align:left;white-space:normal;word-break:keep-all');
+      t.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7FD1B9" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/></svg><div>' + html + '</div>';
+      document.body.appendChild(t);
+      requestAnimationFrame(function () { t.style.opacity = '1'; t.style.transform = 'translateX(-50%) translateY(0)'; });
+      setTimeout(function () { t.style.opacity = '0'; t.style.transform = 'translateX(-50%) translateY(-8px)'; }, ms - 400);
+      setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, ms);
+    } catch (e) {}
+  }
+  function welcome() {
+    var flag = null;
+    try { flag = sessionStorage.getItem('datasmith.welcome'); sessionStorage.removeItem('datasmith.welcome'); } catch (e) {}
+    if (flag !== '1' || !sb) return;
+    function basic() { showToast('<b style="font-weight:600">로그인했습니다</b>', 4000); }
+    try {
+      // v2.7.0: 개수는 my_service_access(실제 접근 권한) 기준 — 만료·회수된 권한은 allowed=false 라서 제외됩니다.
+      Promise.all([sb.rpc('my_membership'), sb.rpc('my_service_access'), sb.rpc('my_entitlements')]).then(function (rs) {
+        var m = (rs[0] && rs[0].data) || null;
+        var acc = Array.isArray(rs[1] && rs[1].data) ? rs[1].data : [];
+        var es = Array.isArray(rs[2] && rs[2].data) ? rs[2].data : [];
+        /* 조회 실패·지연(로그인 직후 일시적 빈 응답)은 「플랜 없음」으로 단정하지 않고 기본 알림만 표시 */
+        if ((rs[0] && rs[0].error) || (rs[1] && rs[1].error)) { basic(); return; }
+        if (!m || !m.tier) {
+          Promise.resolve(sb.rpc('biz_family_state')).then(function (f) {
+            var fam = !!(f && !f.error && f.data && f.data.member);
+            showToast('<b style="font-weight:600">로그인했습니다</b><br><span style="color:rgba(244,243,239,.62);font-size:12px">' + (fam ? 'Business Family · 초대받은 사업장 이용' : '현재 이용 중인 플랜이 없습니다') + '</span>', 4500);
+          }).catch(basic);
+          return;
+        }
+        var col = TIER_COL[m.tier] || '#F4F3EF';
+        // v2.34.35: 한 줄 + 보조 한 줄로 간결하게. 서비스 이름 나열·'기존 이용자' 같은 부연은 생략합니다.
+        var stTxt = m.status === 'revoked' ? ' · 권한 회수됨' : m.status === 'canceled' ? ' · 해지됨' : '';
+        var svc = acc.filter(function (r) { return r && r.allowed === true; });
+        var expTxt = '';
+        es.forEach(function (en) {
+          if (!en || !en.expires_at) return;
+          var on = acc.some(function (r) { return r && r.allowed === true && r.service_key === en.service_key; });
+          if (on) { var d = Math.ceil((new Date(en.expires_at) - Date.now()) / 864e5); expTxt = '만료까지 약 ' + d + '일'; }
+        });
+        var sub = [svc.length ? ('이용 중인 서비스 ' + svc.length + '개') : '이용 중인 서비스 없음'];
+        if (expTxt) sub.push(expTxt);
+        var html = '<span style="display:inline-block;border:1px solid ' + col + ';color:' + col + ';font-size:10px;font-weight:600;letter-spacing:.14em;padding:2px 8px;margin-right:8px;vertical-align:1px">' + (TIER_KO[m.tier] || m.tier) + '</span>'
+          + '<b style="font-weight:600">플랜 이용 중' + stTxt + '</b>'
+          + '<br><span style="color:rgba(244,243,239,.6);font-size:11.5px">' + sub.join(' · ') + '</span>';
+        showToast(html, 5000);
+      }).catch(basic);
+    } catch (e) { basic(); }
+  }
+})();
+
+
+/* ============================================================
+   DATASMITH 공통 상단 바 (v2.0.0) — OS 전체 페이지 공통 레이아웃 정책
+   · DATASMITH 홈(window.__DS_NAV_NOBAR=1)은 자체 #os-bar 가 공통 바 역할을 하므로 이중 주입하지 않습니다.
+   · 그 외 모든 페이지(계정 · 관리 · 로그인 · 정책 · Asset · Pet · CV · 향후 신규 포함)에
+     sticky 공통 바를 자동 주입합니다 — 페이지가 global-nav.js 만 넣으면 됩니다.
+   · 로고=홈 이동 · 현재 위치 표시 · 알림(읽지 않은 수) · 계정 · 로그아웃.
+     인증 확인 전에도 바는 즉시 렌더되고, 세션 확인 후 알림 수만 채웁니다(전체가 숨어지지 않음).
+   · 현재 위치는 window.DS_NAV.setLoc('표시명') 으로 페이지가 직접 갱신할 수도 있습니다.
+   ============================================================ */
+/* 화면 전환 연출(v3.13.2 시안): 지금 있던 곳의 로고가 작아지며 사라지고(줌아웃), 가려는 곳의 로고가 커지며 나타나요(줌인).
+   홈은 「/」, 서비스는 그 서비스 로고. 홈 ↔ 서비스, 서비스 ↔ 서비스로 옮길 때만(새로고침·같은 곳 안 이동은 생략), 약 1.7초.
+   홈의 「/」는 전환 동안 펜처럼 물결을 씁니다(v3.42.0, 예전 홀로그램 대신). 움직임 줄이기 설정이면 생략. */
+(function () { try {
+  var m = /^\/(asset|pet|cv|workout|business|envelope)(\/|$)/.exec(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')), home = /^\/(index\.html)?$/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''));
+  if ((!m && !home) || !window.DS_LOGO || !window.DS_LOGO.bare || window.top !== window.self) return;
+  var k = m ? m[1] : 'home';
+  /* 어디서 왔는지는 직전 주소(referrer)로 판단합니다. 예전엔 탭에 적어 둔 값으로 판단해서, 「뒤로」로 돌아온 뒤에는 연출이 빠지곤 했어요(v3.14.10 수정). */
+  function from() {
+    try { var r = document.referrer ? new URL(document.referrer) : null; if (!r || r.origin !== location.origin) return '';
+      var mm = /^\/(asset|pet|cv|workout|business|envelope)(\/|$)/.exec(r.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')); return mm ? mm[1] : (/^\/(index\.html)?$/.test(r.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) ? 'home' : 'other'); } catch (e) { return ''; }
+  }
+  var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {}, last = from();
+  window.addEventListener('pageshow', function (e) { if (e.persisted) play(''); });      /* 「뒤로」로 되살아난 화면에서도 한 번 보여 줍니다 */
+  if (nav.type === 'reload' || last === k || (home && (last === '' || last === 'other'))) return;
+  if (last === 'other') last = '';
+  play(last);
+  function play(last) {
+  if (document.getElementById('ds-splash')) return;
+  var calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches);   /* 「동작 줄이기」를 켠 기기: 크게 움직이지 않고 부드럽게 바뀌기만 합니다 */
+  function logo(x) { return x === 'home' ? (window.DS_PEN ? window.DS_PEN(64) : '<i class="hs"></i>') : window.DS_LOGO.bare(x, 64); }   /* v3.42.0: 홀로그램 대신 홈 로고의 펜 움직임 */
+  var t0 = last ? .55 : 0;      /* 떠나는 로고가 있으면 그만큼 뒤에 도착 로고가 나옵니다 */
+  var st = document.createElement('style');
+  st.textContent = '#ds-splash{position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;background:#0A0A0B;color:#F4F3EF;visibility:visible!important;animation:dsSpOut .4s ease ' + (t0 + .95) + 's forwards}'
+    + '#ds-splash>*{grid-area:1/1;line-height:0}'
+    + '#ds-splash .hs{display:block;width:32px;height:64px;clip-path:polygon(62% 0,100% 0,38% 100%,0 100%);background:#C3B4F2}#ds-splash .ds-pen.w .pn,#ds-splash .ds-pen.w .ink{animation-duration:1.15s}'
+    + '#ds-splash .g{width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,rgba(195,180,242,.32),rgba(195,180,242,.08) 45%,transparent 70%);filter:blur(6px);opacity:0;animation:dsSpGlow ' + (t0 + .9) + 's ease forwards}'
+    + '#ds-splash .a{animation:dsSpZoomOut .6s cubic-bezier(.5,0,.8,.5) forwards}'
+    + '#ds-splash .b{opacity:0;animation:dsSpZoomIn .75s cubic-bezier(.2,1.15,.3,1) ' + t0 + 's forwards}'
+    + '@keyframes dsSpHolo{0%{background-position:0% 50%}100%{background-position:100% 50%}}'
+    + '@keyframes dsSpHue{0%{filter:hue-rotate(0deg) saturate(1.8) brightness(1.15)}100%{filter:hue-rotate(360deg) saturate(1.8) brightness(1.15)}}'
+    + '@keyframes dsSpZoomOut{0%{opacity:1;transform:scale(1.4)}100%{opacity:0;transform:scale(.2)}}'
+    + '@keyframes dsSpZoomIn{0%{opacity:0;transform:scale(.2)}45%{opacity:1}100%{opacity:1;transform:scale(1.4)}}'
+    + '@keyframes dsSpGlow{0%{opacity:0;transform:scale(.5)}55%{opacity:1;transform:scale(1.9)}100%{opacity:0;transform:scale(2.4)}}'
+    + '@keyframes dsSpOut{to{opacity:0;visibility:hidden}}'
+    + (calm ? '#ds-splash .hs,#ds-splash .ds-bare .sl,#ds-splash .g{animation:none}#ds-splash .g{display:none}@keyframes dsSpZoomOut{0%{opacity:1;transform:scale(1.2)}100%{opacity:0;transform:scale(1.1)}}@keyframes dsSpZoomIn{0%{opacity:0;transform:scale(1.1)}100%{opacity:1;transform:scale(1.2)}}' : '');
+  document.head.appendChild(st);
+  var d = document.createElement('div'); d.id = 'ds-splash'; d.setAttribute('aria-hidden', 'true');
+  d.innerHTML = '<i class="g"></i>' + (last ? '<span class="a">' + logo(last) + '</span>' : '') + '<span class="b">' + logo(k) + '</span>';
+  document.documentElement.appendChild(d);
+  if (!calm && window.DS_PEN_PLAY) setTimeout(function () { window.DS_PEN_PLAY(d.querySelector('.b .ds-pen')); }, t0 * 1000 + 250);
+  var end = (t0 + .95) * 1000;
+  setTimeout(function () { d.style.pointerEvents = 'none'; }, end);
+  setTimeout(function () { d.remove(); st.remove(); }, end + 500);
+  }
+} catch (e) {} })();
+
+function __dsMountCbar() {
+  if (window.__DS_NAV_NOBAR) return;
+  if (document.getElementById('ds-cbar')) return;
+  var FONT = "'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif";
+  var path = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '');
+  var LOCS = [
+    ['/pet', 'Pet'], ['/cv', 'CV'], ['/asset', 'Asset'], ['/workout', 'Workout'], ['/envelope', 'Envelope'],
+    ['/community', '커뮤니티'], ['/account.html', '내 계정 · 플랜'], ['/admin-codes.html', '이용 코드 관리'], ['/admin-credits.html', 'Credit 관리'],
+    ['/admin-members.html', '권한 관리'], ['/login.html', '로그인'], ['/policies/', '정책·약관']
+  ];
+  var base = 'DATASMITH';
+  for (var i = 0; i < LOCS.length; i++) { if (path.indexOf(LOCS[i][0]) === 0) { base = LOCS[i][1]; break; } }
+  var isLogin = path.indexOf('/login.html') === 0;
+  /* v2.37.4: 공식 로고 — 서비스 안에서는 해당 서비스 로고(DATASM/TH | 서비스명), 그 외는 DATASMITH 대표 로고 */
+  /* v2.37.4: 공식 로고 — 서비스 안에서는 해당 서비스 로고(DATASM/TH | 서비스명), 그 외는 DATASMITH 대표 로고 */
+  var svcKey = 'home';
+  for (var __i = 0; __i < window.DS_SERVICES.length; __i++) { var __x = window.DS_SERVICES[__i]; if (__x.key !== 'home' && path.indexOf(__x.prefix) === 0) svcKey = __x.key; }
+  function __dsLogo(k, theme, h) { var b = window.DS_LOGO.bare ? window.DS_LOGO.bare(k, 28) : window.DS_LOGO.html(k, theme, h); return /class="ds-slash"/.test(b) && window.DS_PEN ? window.DS_PEN(34) : b; }
+  var bar = document.createElement('div');
+  bar.id = 'ds-cbar';
+  bar.setAttribute('role', 'navigation');
+  bar.innerHTML =
+    (window.DS_NAV_DRAWER
+      ? '<button type="button" class="cb-ic cb-menu" id="cb-menu" aria-label="메뉴 열기"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button>'
+      : '')
+    + '<a class="cb-brand" href="/" aria-label="DATASMITH 홈">' + __dsLogo(svcKey, 'on-dark', 14) + '</a>'
+    + '<span class="cb-loc" id="cb-loc"></span>'
+    + '<span class="cb-sp"></span>'
+    + '<span class="cb-lang" role="group" aria-label="Language"><a href="#" data-ds-lang-to="kr" lang="ko"><span>KR</span></a><a href="#" data-ds-lang-to="en" lang="en"><span>EN</span></a></span>'
+    + (isLogin ? '' : '<a class="cb-ic" href="/?panel=search" id="cb-search" aria-label="통합 검색"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4-4"/></svg></a>')
+    + '<a class="cb-ic" href="/?panel=notif" id="cb-bell" aria-label="알림 센터로 이동"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="cb-unread" id="cb-unread" hidden></span></a>'
+    + '<a class="cb-ic" href="/account.html" aria-label="내 계정"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></a>'
+    + (isLogin ? '' : '<button type="button" class="cb-ic" id="cb-out" aria-label="로그아웃"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></button>');
+  var css = document.createElement('style');
+  css.textContent = [
+    'html{--ds-cbar-h:44px}',
+    '#ds-cbar{position:fixed;top:max(var(--ds-note-vis,0px),0px);left:0;right:0;z-index:999;display:flex;align-items:center;gap:12px;height:calc(var(--ds-cbar-h,44px) + env(safe-area-inset-top));padding:env(safe-area-inset-top) 16px 0 16px;box-sizing:border-box;margin-left:0;width:auto;background:#0A0A0B;border-bottom:1px solid rgba(244,243,239,.14);color:#F4F3EF;font-family:' + FONT + '}',
+    'html[data-ds-themed="1"][data-ds-theme="light"] #ds-cbar{background:#FFFFFF;border-bottom-color:rgba(10,10,11,.12);color:#1A1A1D}',
+    'html[data-ds-themed="1"][data-ds-theme="light"] #ds-cbar .cb-brand,html[data-ds-themed="1"][data-ds-theme="light"] #ds-cbar .cb-loc{color:#1A1A1D}',
+    'html[data-ds-themed="1"][data-ds-theme="light"] #ds-cbar .cb-ic{color:rgba(26,26,29,.78)}',
+    'html[data-ds-themed="1"][data-ds-theme="light"] #ds-cbar .cb-ic:hover{color:#000}',
+    'html[data-ds-themed="1"][data-ds-theme="light"] #ds-cbar .cb-unread{background:#8A5F10;color:#fff}',
+    'body.ds-has-banner #ds-cbar{top:max(var(--ds-banner-h,0px),var(--ds-note-vis,0px))}',
+    '#ds-cbar-sp{height:calc(var(--ds-cbar-h,44px) + env(safe-area-inset-top))}',
+    '#ds-cbar .cb-brand{font-weight:700;font-size:12.5px;letter-spacing:.14em;color:#F4F3EF;text-decoration:none;white-space:nowrap}',
+    '#ds-cbar .cb-brand b{color:#E3C98F}',
+    '#ds-cbar .cb-loc{flex:0 1 auto;min-width:0;font-size:11px;color:rgba(244,243,239,.72);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;word-break:keep-all}',
+    '#ds-cbar .cb-sp{flex:1 1 auto}',
+    /* KR / EN 전환 (2026-11-16) — 같은 화면의 다른 언어판으로 */
+    '#ds-cbar .cb-lang{display:inline-flex;align-items:center;height:24px;border:1px solid currentColor;border-radius:6px;overflow:hidden;opacity:.85;flex:0 0 auto}',
+    '#ds-cbar .cb-lang a{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:100%;padding:0 5px;font-size:10.5px;font-weight:700;letter-spacing:.06em;color:inherit;text-decoration:none}',
+    '#ds-cbar .cb-lang a.on{background:currentColor}',
+    '#ds-cbar .cb-lang a.on span{color:#0A0A0B}',
+    'html[data-ds-themed="1"][data-ds-theme="light"] #ds-cbar .cb-lang a.on span{color:#fff}',
+    '@media (max-width:767px){#ds-cbar .cb-lang a{min-width:30px;height:100%}}',
+    '#ds-cbar .cb-ic{position:relative;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:none;background:none;color:rgba(244,243,239,.85);cursor:pointer;text-decoration:none}',
+    '#ds-cbar .cb-ic:hover{color:#fff}',
+    '#ds-cbar .cb-unread{position:absolute;top:1px;right:0;min-width:14px;height:14px;padding:0 3px;box-sizing:border-box;border-radius:7px;background:#E3C98F;color:#0A0A0B;font-size:9px;font-weight:700;line-height:14px;text-align:center}',
+    '#ds-cbar .cb-menu{display:none}',
+    'html[data-ds-drawer="1"] #ds-cbar .cb-menu{display:inline-flex;margin-left:-6px}',
+    '@media (max-width:767px){html{--ds-cbar-h:40px}#ds-cbar{gap:6px;padding-left:10px;padding-right:10px;width:auto;max-width:100vw}#ds-cbar .cb-brand{font-size:11.5px;letter-spacing:.1em}#ds-cbar .cb-ic{width:38px;height:38px}}',
+    '@media (max-width:620px){#ds-cbar .cb-loc{display:none}}',
+    /* 스테이징 시안: 홈과 같은 둥근 띠 — 글자 없이 마크와 아이콘만. 띠 자리(높이)는 그대로 두고 안쪽에 둥근 판을 그립니다 */
+    'html{--ds-cbar-h:76px}',
+    '#ds-cbar{background:none!important;border-bottom:0!important;padding-left:max(30px,calc(50% - 522px))!important;padding-right:max(24px,calc(50% - 528px))!important;gap:4px;color:#F4F3EF!important}',
+    '#ds-cbar::before{content:"";position:absolute;z-index:-1;left:max(12px,calc(50% - 540px));right:max(12px,calc(50% - 540px));top:calc(env(safe-area-inset-top) + 10px);bottom:6px;border-radius:18px;background:#1A1A22;box-shadow:0 14px 30px -18px rgba(0,0,0,.9),inset 0 0 0 1px rgba(244,243,239,.08)}',
+    'html[data-ds-themed="1"][data-ds-theme="light"] #ds-cbar::before{background:#12121A;box-shadow:0 14px 30px -18px rgba(10,10,20,.55)}',
+    '#ds-cbar .cb-brand,html[data-ds-themed="1"][data-ds-theme="light"] #ds-cbar .cb-brand{color:#F4F3EF;display:flex;align-items:center;justify-content:center;min-width:46px;height:46px;padding:0 4px;border-radius:14px;margin-top:4px;transition:transform .2s cubic-bezier(.2,.8,.2,1),filter .25s ease}',
+    '#ds-cbar .cb-brand .ds-slash{display:block;clip-path:polygon(62% 0,100% 0,38% 100%,0 100%);background:#C3B4F2;transition:transform .3s cubic-bezier(.2,1.3,.4,1)}',
+    '#ds-cbar .cb-brand:hover,#ds-cbar .cb-brand:focus-visible{filter:drop-shadow(0 0 7px rgba(125,249,255,.55)) drop-shadow(0 0 14px rgba(255,138,216,.35))}',
+    '#ds-cbar .cb-brand:hover .ds-bare{transform:scale(1.08)}#ds-cbar .cb-brand .ds-bare{transition:transform .3s cubic-bezier(.2,1.3,.4,1)}',
+    '#ds-cbar .cb-brand .ds-bare .sl{transform-box:fill-box;transform-origin:0% 100%}#ds-cbar .cb-brand:hover .ds-bare .sl{animation:dsPenTilt 1.4s ease-in-out 1}@keyframes dsPenTilt{0%,100%{transform:none}30%{transform:rotate(-9deg)}55%{transform:translate(2px,0) rotate(-4deg)}75%{transform:translate(1px,0) rotate(-7deg)}}',
+    '@keyframes dsHue{0%{filter:hue-rotate(0deg) saturate(1.6)}100%{filter:hue-rotate(360deg) saturate(1.6)}}',
+    '#ds-cbar .cb-loc{display:none!important}',
+    '#ds-cbar>*{margin-top:4px}',
+    '#ds-cbar .cb-ic,html[data-ds-themed="1"][data-ds-theme="light"] #ds-cbar .cb-ic{width:42px;height:42px;border-radius:13px;color:rgba(244,243,239,.82);transition:background-color .2s ease,color .2s ease,transform .15s ease}',
+    '#ds-cbar .cb-ic svg{width:19px!important;height:19px!important;min-width:19px;flex:none}',
+    '#ds-cbar .cb-ic:hover,html[data-ds-themed="1"][data-ds-theme="light"] #ds-cbar .cb-ic:hover{background:rgba(244,243,239,.12);color:#fff}',
+    '#ds-cbar .cb-ic:active{transform:scale(.92)}',
+    '#ds-cbar .cb-unread,html[data-ds-themed="1"][data-ds-theme="light"] #ds-cbar .cb-unread{top:3px;right:3px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#C3B4F2;color:#0A0A0B;font-size:9px;font-weight:700;line-height:16px;box-shadow:0 0 0 2px #12121A}',
+    '#ds-cbar .cb-brand{min-width:46px!important;padding:0!important;margin-left:-2px}',
+    '@media (max-width:560px){html{--ds-cbar-h:70px}#ds-cbar{padding-left:24px!important;padding-right:20px!important;gap:0}#ds-cbar .cb-ic{width:38px;height:38px}#ds-cbar::before{border-radius:16px;bottom:4px}}',
+    /* 손가락으로 쓰는 기기: 펜 「/」는 12초마다 한 번 「~」를 씁니다(아래 스크립트) */
+    '@media (hover:none){#ds-cbar .cb-brand .ds-bare .sl{animation:none}}',
+    '@media (prefers-reduced-motion:reduce){#ds-cbar .cb-brand:hover .ds-slash,#ds-cbar .cb-brand:hover .ds-bare .sl{animation:none}}'
+  ].join('\n');
+  document.head.appendChild(css);
+  document.body.insertBefore(bar, document.body.firstChild);
+  /* fixed 전환 — 스크롤해도 상단바가 항상 화면 맨 위에 있습니다. 뒤 콘텐츠는 같은 높이의 스페이서가 밀어냅니다. */
+  var spacer = document.createElement('div');
+  spacer.id = 'ds-cbar-sp';
+  document.body.insertBefore(spacer, bar.nextSibling);
+  /* 화면 모드에 맞춰 로고(밝은 배경용/어두운 배경용) 교체 */
+  function __logoTheme() { return document.documentElement.getAttribute('data-ds-themed') === '1' && document.documentElement.getAttribute('data-ds-theme') === 'light' ? 'on-light' : 'on-dark'; }
+  var __brand = bar.querySelector('.cb-brand');
+  function __paintLogo() { if (__brand) __brand.innerHTML = __dsLogo(svcKey, __logoTheme(), 14); }
+  __paintLogo(); document.addEventListener('ds:theme', __paintLogo);
+  /* 펜 「/」: 처음 한 번, 마우스를 올리거나 선택할 때, 손가락 기기는 12초마다 「~」를 씁니다 */
+  (function () {
+    if (!__brand) return;
+    function play() { var p = __brand.querySelector('.ds-pen'); if (p && window.DS_PEN_PLAY) window.DS_PEN_PLAY(p); }
+    setTimeout(play, 700);
+    __brand.addEventListener('mouseenter', play); __brand.addEventListener('focus', play);
+    try { if (matchMedia('(hover:none)').matches) setInterval(function () { if (!document.hidden) play(); }, 12000); } catch (e) {}
+  })();
+  var menuBtn = bar.querySelector('#cb-menu');
+  if (menuBtn) menuBtn.addEventListener('click', function () { document.dispatchEvent(new CustomEvent('datasmith:drawer-toggle')); });
+
+  var locEl = bar.querySelector('#cb-loc');
+  function setLoc(t) {
+    if (!locEl || !t) return;
+    /* 서비스 안에서는 로고가 서비스명을 이미 보여 주므로 위치 표시는 「— 하위 메뉴」 부분만 씁니다. */
+    if (svcKey !== 'home' && t.indexOf(base) === 0) t = t.slice(base.length).replace(/^\s*—\s*/, '');
+    locEl.textContent = t;
+  }
+  setLoc(base);
+  window.DS_NAV = {
+    setLoc: function (t) { setLoc(base + (t ? ' — ' + t : '')); },
+    /* 드로어 햄버거 — 플래그가 뒤늦게 설정된 경우를 위한 재주입 API */
+    enableDrawer: function () {
+      if (bar.querySelector('#cb-menu') || !window.DS_NAV_DRAWER) return;
+      var b = document.createElement('button');
+      b.type = 'button'; b.id = 'cb-menu'; b.className = 'cb-ic cb-menu'; b.setAttribute('aria-label', '메뉴 열기');
+      b.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>';
+      b.addEventListener('click', function () { document.dispatchEvent(new CustomEvent('datasmith:drawer-toggle')); });
+      bar.insertBefore(b, bar.firstChild);
+    },
+    refresh: null
+  };
+  window.DS_NAV.enableDrawer();
+  // 현재 메뉴 추적 — Pet 좌측 메뉴 · 리쥬메 해시 · 그 외 페이지는 서비스명 유지
+  if (path.indexOf('/pet') === 0) {
+    setInterval(function () {
+      try {
+        var on = document.querySelector('.nav-item.on');
+        setLoc(base + (on ? ' — ' + (on.textContent || '').trim() : ''));
+      } catch (e) {}
+    }, 1200);
+  } else if (path.indexOf('/cv') === 0) {
+    var RMAP = { '#/admin': '관리자', '#/share': '이력서 보기' };
+    function rsync() { var h = location.hash || ''; var hit = null; Object.keys(RMAP).forEach(function (k) { if (h.indexOf(k) === 0) hit = RMAP[k]; }); setLoc(base + (hit ? ' — ' + hit : '')); }
+    rsync(); window.addEventListener('hashchange', rsync);
+  }
+
+  // 알림 수 · 로그아웃 (기존 인증 로직을 바꾸지 않고 자체 클라이언트로만 조회)
+  function bootSb() {
+    if (!window.supabase || !window.supabase.createClient) return null;
+    try { return window.supabase.createClient('https://ocxnznvfunoorxyrfjnl.supabase.co', 'sb_publishable_OEBxeOKQNSVPp-UZSnmEXQ_xT19C1-9'); } catch (e) { return null; }
+  }
+  var sb2 = null;
+  function poll() {
+    if (!sb2) return;
+    sb2.auth.getSession().then(function (r) {
+      var s = r && r.data && r.data.session;
+      var out = bar.querySelector('#cb-out');
+      if (out) out.hidden = !s;
+      if (!s) { var u = bar.querySelector('#cb-unread'); if (u) u.hidden = true; window.__dsCommonUnread = 0; return; }
+      try { if (window.DS_ME) window.DS_ME.fromUser(s.user); } catch (e) {}
+      try { window.__dsA2hsUid = s.user && s.user.id; if (window.__dsA2hs) window.__dsA2hs(window.__dsA2hsUid); else if (!document.querySelector('script[src*="install-prompt"]')) { var ip = document.createElement('script'); ip.src = '/kr/install-prompt.js?v=74a178088d'; ip.defer = true; document.head.appendChild(ip); } } catch (e) {}
+      return sb2.rpc('my_unread_count').then(function (ru) {
+        var n = (ru && ru.data) || 0;
+        window.__dsCommonUnread = n;
+        var u = bar.querySelector('#cb-unread');
+        if (u && !window.__dsCbBadgeOverride) { u.hidden = !n; u.textContent = n > 99 ? '99+' : n; }
+      });
+    }).catch(function () {});
+  }
+  function startBar() {
+    sb2 = bootSb(); if (!sb2) { setTimeout(startBar, 600); return; }
+    if (window.DS_NAV && !window.DS_NAV.refresh) window.DS_NAV.refresh = poll;
+    poll(); setInterval(poll, 60000);
+  }
+  /* v2.13.0: 어떤 화면(홈·Asset 센터)에서 알림을 읽음 처리해도 상단바 배지가 즉시 다시 셉니다. */
+  document.addEventListener('datasmith:notif-changed', function () { setTimeout(poll, 400); });
+  startBar();
+  var outBtn = bar.querySelector('#cb-out');
+  if (outBtn) outBtn.addEventListener('click', function () {
+    if (!sb2) { location.replace('/login.html'); return; }
+    sb2.auth.signOut().then(function () {
+      try { window.dispatchEvent(new CustomEvent('datasmith:signedout')); } catch (e) {}
+      location.replace('/login.html');
+    });
+  });
+
+  /* ===== v2.13.0: 통합 알림 팝오버 — 벨 클릭이 어느 화면에서나 같은 알림 목록을 엽니다 =====
+     · 데이터는 my_notifications(RPC) 한 곳 — DATASMITH 홈·Asset 알림 센터와 같은 저장소(public.datasmith_notifications)입니다.
+     · 항목 클릭 → 읽음 처리 후 해당 서비스 화면(href)으로 이동. 「모두 읽음」 지원.
+     · 벨은 원래 <a href="/?panel=notif"> (JS 미동작 시 폴백 링크로 남깁니다). */
+  var pop = null, popOpen = false, popItems = null, popLoaded = false;
+  function popSvc(s) { return ({ asset: '가계부 (Asset)', pet: '반려동물 (Pet)', cv: '이력서 (CV)', workout: '운동 (Workout)', business: '매출·손익 (Business)', envelope: '경조사 (Envelope)', os: 'DATASMITH' })[s] || 'DATASMITH'; }
+  function popEsc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function popAgo(iso) {
+    try {
+      var d = new Date(iso), s = (Date.now() - d.getTime()) / 1000;
+      if (!(s >= 0)) return '';
+      if (s < 60) return '방금';
+      if (s < 3600) return Math.floor(s / 60) + '분 전';
+      if (s < 86400) return Math.floor(s / 3600) + '시간 전';
+      if (s < 86400 * 7) return Math.floor(s / 86400) + '일 전';
+      return d.toISOString().slice(0, 10);
+    } catch (e) { return ''; }
+  }
+  function closePop() { popOpen = false; if (pop && pop.parentNode) pop.parentNode.removeChild(pop); var b = bar.querySelector('#cb-bell'); if (b) b.setAttribute('aria-expanded', 'false'); }
+  /* 서비스 화면의 알림창 = 홈 「알림 센터」와 같은 모양(2026-11-12 대표 지시): 서비스 마크로 고르기 · 첫 문장 + 더 보기 · 마크+한글 이름 · 지우기 */
+  var popFilter = 'all', popOpenBody = {};
+  var POP_KO = { os: '공통', asset: '가계부', pet: '반려동물', cv: '이력서', workout: '운동', envelope: '경조사', business: '매출·손익' };
+  var POP_TRASH = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
+  function popMark(k, size) {
+    if (k !== 'os' && window.DS_LOGO && window.DS_LOGO.mark) { var m = window.DS_LOGO.mark(k, size); if (m) return m; }
+    return '<img src="/kr/brand/mark.svg" alt="" width="' + size + '" height="' + size + '" style="display:block;border-radius:' + Math.round(size / 3.5) + 'px">';
+  }
+  function popFirst(t) { t = String(t || '').replace(/\s+/g, ' ').trim(); var m = /^.{6,}?(?:[.!?。](?=\s|$))/.exec(t); var o = m ? m[0] : t; return o.length > 70 ? o.slice(0, 68).trim() + '…' : o; }
+  function popWhen(iso) { try { var d = new Date(iso), z = function (n) { return (n < 10 ? '0' : '') + n; }; return (d.getMonth() + 1) + '.' + d.getDate() + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()); } catch (e) { return ''; } }
+  function popMatch(n, k) { return k === 'all' || (n.svc || 'os') === k || (k === 'os' && !POP_KO[n.svc]); }
+  function renderPop() {
+    if (!pop) return;
+    var box = pop.querySelector('.cnp-box'), fl = pop.querySelector('.cnp-filter'); if (!box) return;
+    if (fl) fl.innerHTML = (popItems && popItems.length) ? ['all', 'os', 'asset', 'pet', 'cv', 'workout', 'envelope', 'business'].map(function (k) {
+      var cnt = popItems.filter(function (n) { return !n.read_at && popMatch(n, k); }).length;
+      return '<button type="button" class="cnp-f' + (popFilter === k ? ' on' : '') + '" data-pf="' + k + '"' + (k === 'all' ? '' : ' aria-label="' + POP_KO[k] + ' 알림" title="' + POP_KO[k] + '"') + '>' + (k === 'all' ? '전체' : popMark(k, 28)) + (cnt > 0 ? '<i>' + cnt + '</i>' : '') + '</button>';
+    }).join('') : '';
+    if (popItems === null) box.innerHTML = '<p class="cnp-empty">알림을 불러오는 중입니다…</p>';
+    else {
+      var list = popItems.filter(function (n) { return popMatch(n, popFilter); });
+      if (!list.length) { box.innerHTML = '<p class="cnp-empty">' + (popItems.length ? '이 서비스의 알림은 없습니다.' : '아직 알림이 없습니다.') + '</p>'; return; }
+      box.innerHTML = '<ul class="cnp-list">' + list.map(function (n) {
+        var unread = !n.read_at, k = POP_KO[n.svc] ? n.svc : 'os', full = String(window.DS_NAME_FIX(n.body || '')), one = popFirst(full), more = one.length < full.trim().length, op = !!popOpenBody[n.id];
+        return '<li class="cnp-li"><button type="button" class="cnp-item" data-nid="' + popEsc(n.id) + '" data-href="' + popEsc(n.href || '/') + '">'
+          + '<span class="cnp-title' + (unread ? ' unread' : '') + '">' + popEsc(window.DS_NAME_FIX(n.title)) + '</span>'
+          + (full ? '<span class="cnp-body">' + popEsc(op || !more ? full : one) + (more ? ' <span class="cnp-more" data-more="' + popEsc(n.id) + '">' + (op ? '접기' : '더 보기') + '</span>' : '') + '</span>' : '')
+          + '<span class="cnp-meta"><span class="cnp-mk">' + popMark(k, 16) + '</span>' + POP_KO[k] + '<span class="cnp-time">' + popWhen(n.created_at) + ' · ' + popAgo(n.created_at) + '</span></span></button>'
+          + '<button type="button" class="cnp-del" data-ndel="' + popEsc(n.id) + '" aria-label="이 알림 지우기" title="지우기">' + POP_TRASH + '</button></li>';
+      }).join('') + '</ul>';
+    }
+  }
+  function popLoad() {
+    if (!sb2) { popItems = []; renderPop(); return; }
+    sb2.auth.getSession().then(function (r) {
+      var sess = r && r.data && r.data.session;
+      if (!sess) { popItems = []; renderPop(); pop && (pop.querySelector('.cnp-box').innerHTML = '<p class="cnp-empty">로그인하면 볼 수 있습니다.</p>'); return; }
+      return sb2.rpc('my_notifications').then(function (rr) { popItems = (rr && rr.data) || []; renderPop(); });
+    }).catch(function () { popItems = []; renderPop(); });
+  }
+  function openPop() {
+    if (!pop) {
+      pop = document.createElement('div');
+      pop.id = 'ds-cnpop';
+      pop.innerHTML = '<div class="cnp-head"><b>알림 센터</b>'
+        + '<a class="cnp-all cnp-set" href="/account.html#notif" data-ds-new="2026-11-15" style="text-decoration:none">알림 설정</a>'
+        + '<button type="button" class="cnp-all">전체 읽음</button>'
+        + '<button type="button" class="cnp-x" aria-label="알림 닫기"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
+        + '<div class="cnp-filter" role="group" aria-label="서비스별로 보기"></div>'
+        + '<div class="cnp-box"><p class="cnp-empty">알림을 불러오는 중입니다…</p></div>'
+        + '<a class="cnp-foot" href="/?panel=notif">알림 전체 보기</a>';
+      document.body.appendChild(pop);
+      pop.querySelector('.cnp-x').addEventListener('click', closePop);
+      pop.querySelector('.cnp-all').addEventListener('click', function () {
+        if (!sb2) return;
+        sb2.rpc('mark_all_notifications_read').then(function (r) {
+          if (r && r.error) return sb2.from('datasmith_notifications').update({ read_at: new Date().toISOString() }).is('read_at', null).then(function () { popItems = null; popLoad(); poll(); });
+          popItems = null; popLoad(); poll();
+        });
+      });
+      pop.addEventListener('click', function (e) {
+        var pf = e.target.closest('[data-pf]'); if (pf) { e.stopPropagation(); popFilter = pf.getAttribute('data-pf'); renderPop(); return; }
+        var mo = e.target.closest('[data-more]'); if (mo) { e.preventDefault(); e.stopPropagation(); var mid = mo.getAttribute('data-more'); popOpenBody[mid] = !popOpenBody[mid]; renderPop(); return; }
+        var dl = e.target.closest('[data-ndel]');
+        if (dl) {
+          e.preventDefault(); e.stopPropagation(); var did = dl.getAttribute('data-ndel');
+          if (sb2) sb2.rpc('delete_notification', { p_id: did }).then(function (r) { if (r && r.error) return; popItems = (popItems || []).filter(function (n) { return String(n.id) !== String(did); }); renderPop(); poll(); });
+          return;
+        }
+        var it = e.target.closest('[data-nid]'); if (!it) return;
+        /* 알림 누르기(2026-11-13 고침): 한 번만 처리 · 읽음은 바로 표시 · 읽음 저장이 끝난 뒤(늦어도 0.7초) 이동.
+           연결 요청(ds-link:)은 수락·거절 단추가 있는 홈 알림 센터로, 지금 화면과 같은 주소면 이동하지 않고 내용을 펼칩니다. */
+        e.preventDefault(); e.stopPropagation();
+        if (it.getAttribute('data-busy')) return; it.setAttribute('data-busy', '1');
+        var nid = it.getAttribute('data-nid'), href = it.getAttribute('data-href') || '/';
+        if (href.indexOf('ds-link:') === 0) href = '/?panel=notif';
+        (popItems || []).forEach(function (n) { if (String(n.id) === String(nid) && !n.read_at) n.read_at = new Date().toISOString(); });
+        var here = false; try { var u = new URL(href, location.href); here = u.origin === location.origin && u.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '') === location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '') && u.search === location.search; } catch (x) {}
+        if (here) { popOpenBody[nid] = true; renderPop(); }
+        var rp = sb2 ? Promise.resolve(sb2.rpc('mark_notification_read', { p_id: nid })).catch(function () {}) : Promise.resolve();
+        rp.then(function () { poll(); });
+        if (here) return;
+        var left = false, leave = function () { if (left) return; left = true; closePop(); location.href = href; };
+        rp.then(leave); setTimeout(leave, 700);
+      });
+    }
+    popOpen = true;
+    var b = bar.querySelector('#cb-bell'); if (b) b.setAttribute('aria-expanded', 'true');
+    popItems = null; renderPop(); popLoad(); poll();
+    pop.style.display = 'block';
+  }
+  var bellBtn = bar.querySelector('#cb-bell');
+  if (bellBtn) bellBtn.addEventListener('click', function (e) {
+    e.preventDefault(); e.stopPropagation();
+    if (popOpen) closePop(); else openPop();
+  });
+  document.addEventListener('click', function (e) {
+    if (!popOpen) return;
+    var t = e.target;
+    if (t && typeof t.closest === 'function' && (t.closest('#ds-cnpop') || t.closest('#cb-bell'))) return;
+    closePop();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && popOpen) closePop(); });
+  window.addEventListener('datasmith:signedout', function () { closePop(); popLoaded = false; });
+  var popCss = document.createElement('style');
+  popCss.textContent = [
+    '#ds-cnpop{display:none;position:fixed;z-index:1001;right:8px;top:calc(var(--ds-cbar-h,44px) + var(--ds-banner-h,0px) + env(safe-area-inset-top) + 8px);width:min(420px,calc(100vw - 16px));max-height:min(74dvh,620px);display:flex;flex-direction:column;background:#141417;color:#F4F3EF;border:1px solid rgba(244,243,239,.16);border-radius:22px;box-shadow:0 24px 60px -16px rgba(0,0,0,.7);overflow:hidden}',
+    '#ds-cnpop .cnp-head{display:flex;align-items:center;gap:8px;padding:16px 16px 10px;flex:0 0 auto}',
+    '#ds-cnpop .cnp-head b{flex:1 1 auto;font-size:17px;font-weight:700}',
+    '#ds-cnpop .cnp-all{border:1px solid rgba(244,243,239,.22);background:none;color:#F4F3EF;font:inherit;font-size:12.5px;font-weight:600;min-height:36px;padding:0 14px;border-radius:999px;cursor:pointer}',
+    '#ds-cnpop .cnp-x{display:grid;place-items:center;border:1px solid rgba(244,243,239,.22);background:none;color:#F4F3EF;width:36px;height:36px;border-radius:50%;cursor:pointer}',
+    '#ds-cnpop .cnp-filter{display:flex;gap:6px;padding:4px 14px 10px;overflow-x:auto;flex:0 0 auto;scrollbar-width:none}#ds-cnpop .cnp-filter:empty{display:none}#ds-cnpop .cnp-filter::-webkit-scrollbar{display:none}',
+    '#ds-cnpop .cnp-f{position:relative;flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:5px;border-radius:12px;border:1px solid transparent;background:none;color:#F4F3EF;font:inherit;font-size:12.5px;cursor:pointer}',
+    '#ds-cnpop .cnp-f[data-pf="all"]{padding:0 14px;border-radius:999px;border-color:rgba(244,243,239,.22)}',
+    '#ds-cnpop .cnp-f.on{border-color:#C3B4F2}#ds-cnpop .cnp-f svg,#ds-cnpop .cnp-f img{display:block;width:28px;height:28px;border-radius:8px}',
+    '#ds-cnpop .cnp-f i{font-style:normal;font-size:10px;font-weight:700;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#C3B4F2;color:#111;display:grid;place-items:center}',
+    '#ds-cnpop .cnp-box{overflow-y:auto;flex:1 1 auto;-webkit-overflow-scrolling:touch;padding:0 14px}',
+    '#ds-cnpop .cnp-empty{padding:30px 16px;text-align:center;font-size:12.5px;color:rgba(244,243,239,.6)}',
+    '#ds-cnpop .cnp-list{list-style:none;margin:0;padding:0}',
+    '#ds-cnpop .cnp-li{display:flex;align-items:flex-start;gap:8px;border-bottom:1px solid rgba(244,243,239,.1)}#ds-cnpop .cnp-li:last-child{border-bottom:0}',
+    '#ds-cnpop .cnp-item{flex:1 1 auto;min-width:0;display:block;padding:13px 0;border:none;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}',
+    '#ds-cnpop .cnp-title{display:block;font-size:14px;line-height:1.5;color:rgba(244,243,239,.8);word-break:keep-all}',
+    '#ds-cnpop .cnp-title.unread{font-weight:700;color:#F4F3EF}#ds-cnpop .cnp-title.unread::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#C3B4F2;margin-right:7px;vertical-align:2px}',
+    '#ds-cnpop .cnp-body{display:block;margin-top:3px;font-size:12.5px;line-height:1.65;color:rgba(244,243,239,.62);word-break:keep-all}',
+    '#ds-cnpop .cnp-more{color:#C3B4F2;font-weight:700;white-space:nowrap}',
+    '#ds-cnpop .cnp-meta{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:11px;color:rgba(244,243,239,.6)}',
+    '#ds-cnpop .cnp-mk{display:flex}#ds-cnpop .cnp-mk svg,#ds-cnpop .cnp-mk img{width:16px;height:16px;border-radius:5px;display:block}',
+    '#ds-cnpop .cnp-time{margin-left:6px;color:rgba(244,243,239,.45)}',
+    '#ds-cnpop .cnp-del{flex:0 0 auto;display:grid;place-items:center;width:32px;height:32px;margin-top:11px;border-radius:50%;border:0;background:rgba(244,243,239,.06);color:rgba(244,243,239,.55);cursor:pointer}',
+    '#ds-cnpop .cnp-del:hover{background:rgba(229,138,123,.18);color:#E58A7B}',
+    '#ds-cnpop .cnp-foot{flex:0 0 auto;display:flex;align-items:center;justify-content:center;min-height:42px;border-top:1px solid rgba(244,243,239,.14);color:#E3C98F;font-size:11.5px;font-weight:600;letter-spacing:.05em;text-decoration:none}',
+    '@media (max-width:560px){#ds-cnpop{left:8px;right:8px;width:auto;top:calc(var(--ds-cbar-h,40px) + var(--ds-banner-h,0px) + env(safe-area-inset-top) + 6px);max-height:74dvh}}'
+  ].join('\n');
+  document.head.appendChild(popCss);
+}
+if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLoaded', __dsMountCbar);
+
+
+/* ============================================================
+   DATASMITH 공통 문장 줄바꿈 (v2.34.61) — Datasmith · Asset · Pet · CV 모두 적용
+   · 한글 단어 중간에서 끊기지 않게(word-break: keep-all), 마지막 줄에 한두 글자만 남지 않게(text-wrap: pretty/balance).
+   · 안내 문구(UI 설명)에 한해, 문장이 끝나는 자리(…다. …요. …!)에서 자연스럽게 줄을 바꿉니다(Shift+Enter 와 같은 효과).
+     이용자가 쓴 글(메모·게시물·입력창)에는 적용하지 않습니다.
+   ============================================================ */
+(function () {
+  if (window.__dsWrap) return; window.__dsWrap = 1;
+  try {
+    var st = document.createElement('style');
+    st.textContent = [
+      'html{word-break:keep-all;overflow-wrap:break-word;line-break:strict}',
+      'p,li,dd,small,label,.tiny,.hint,.ph-sub,.panel__note,.s,.d{text-wrap:pretty}',
+      'h1,h2,h3,h4,.eyebrow,.panel__title,.pagehead h1{text-wrap:balance}',
+      'input,textarea,code,pre,.mono,.codecell{word-break:normal;overflow-wrap:anywhere}'
+    ].join('\n');
+    document.head.appendChild(st);
+  } catch (e) {}
+  var SEL = '.ph-sub,.panel__note,.pagehead p,.auth-lead,.alert>div,.empty p,.hero__sub,.vc-meta,[data-wrap]';
+  var RE = /([가-힣][.!?])[ \t]+(?=[가-힣A-Z0-9「‘“(])/g;
+  function fix(el) {
+    if (el.getAttribute('data-dsw')) return; el.setAttribute('data-dsw', '1');
+    if (el.querySelector('textarea,input,[contenteditable]')) return;
+    var nodes = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), n;
+    while ((n = w.nextNode())) nodes.push(n);
+    nodes.forEach(function (t) {
+      var v = t.nodeValue; if (!v || v.length < 12 || !RE.test(v)) { RE.lastIndex = 0; return; } RE.lastIndex = 0;
+      if (t.parentNode && /^(CODE|PRE|TEXTAREA|SCRIPT|STYLE|BUTTON)$/.test(t.parentNode.nodeName)) return;
+      var parts = v.split(/(?<=[가-힣][.!?])[ \t]+(?=[가-힣A-Z0-9「‘“(])/), frag = document.createDocumentFragment();
+      parts.forEach(function (p, i) { if (i) frag.appendChild(document.createElement('br')); frag.appendChild(document.createTextNode(p)); });
+      t.parentNode.replaceChild(frag, t);
+    });
+  }
+  var q = 0;
+  function scan() { q = 0; try { document.querySelectorAll(SEL).forEach(fix); } catch (e) {} }
+  function queue() { if (!q) q = (window.requestAnimationFrame || setTimeout)(scan, 30); }
+  function start() { scan(); try { new MutationObserver(queue).observe(document.body, { childList: true, subtree: true }); } catch (e) {} }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+
+/* 서비스별 전문가 상담 안내 — 모든 서비스 하단에 표시합니다. 새 서비스는 아래 표에 한 줄만 추가하시길 바랍니다. (v3.13.0: 6개 서비스 모두 표시 — 광고 유입 대비 보수적 안내) */
+(function () {
+  try {
+    var NOTE = [
+      ['/asset', '가계부(Asset)는 수입·지출과 자산 정보를 기록하고 계산해 보여 주는 도구이며 투자·세무·법률 자문이 아닙니다. 중요한 결정이나 정확한 내용은 반드시 전문가와 상담하시길 바랍니다.'],
+      ['/pet', '반려동물(Pet)은 반려동물의 기록을 관리하는 도구이며 수의학적 진단·치료를 대신하지 않습니다. 이상 증상이 있거나 정확한 판단이 필요하면 수의사와 상담하시길 바랍니다.'],
+      ['/cv', '이력서(CV)는 이력과 경력을 정리하는 도구입니다. 내용의 정확성과 제출 여부의 판단은 이용자에게 있으며, 법률·노무 등 명확한 확인이 필요한 사항은 전문가와 상담하시길 바랍니다.'],
+      ['/envelope', '경조사(Envelope)의 금액 참고와 분석은 내 기록을 바탕으로 한 참고 정보이며 정해진 금액이 아닙니다. 주소록·경조사 기록에는 다른 사람의 정보가 들어가므로 본인 관리용으로만 쓰고, 상대가 원하지 않으면 지워 주시길 바랍니다.'],
+      ['/workout', '운동(Workout)의 칼로리·신체 분석은 공개된 일반 기준으로 계산한 참고용이며 의학적 진단이나 처방이 아닙니다. 통증이나 건강 문제가 있으면 의사·전문가와 상담하시길 바랍니다.'],
+      ['/business', '매출·손익(Business)의 계산 결과는 참고용이며 세무·회계·법률 자문이 아닙니다. 신고·납부·계약 등 중요한 사항은 세무사·회계사 등 전문가와 상담하시길 바랍니다.']
+    ];
+    var path = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''), hit = null;
+    NOTE.forEach(function (n) { if (path === n[0] || path.indexOf(n[0] + '/') === 0) hit = n; });
+    if (!hit) return;
+    function put() {
+      if (document.getElementById('ds-svc-note') || !document.body) return;
+      var p = document.createElement('p'); p.id = 'ds-svc-note'; p.textContent = hit[1];
+      p.style.cssText = 'max-width:880px;margin:0 auto;padding:16px 16px calc(28px + env(safe-area-inset-bottom));font-size:11px;line-height:1.7;color:#8E8D8A;word-break:keep-all;text-align:center';
+      document.body.appendChild(p);
+      /* v2.74.1: Asset(Next) 는 화면이 다시 그려질 때 내용이 문구 뒤에 끼어들어 문구가 맨 위로 올라갈 수 있어, 항상 맨 아래로 되돌려 둡니다 */
+      var raf = 0;
+      function keep() { raf = 0; try { var b = document.body, last = b.lastElementChild; while (last && (last === p ? false : /^(SCRIPT|STYLE|LINK|TEMPLATE|NOSCRIPT)$/.test(last.tagName) || getComputedStyle(last).position === 'fixed')) last = last.previousElementSibling; if (last !== p) b.appendChild(p); } catch (e) {} }
+      try { new MutationObserver(function () { if (!raf) raf = (window.requestAnimationFrame || setTimeout)(keep, 50); }).observe(document.body, { childList: true }); } catch (e) {}
+    }
+    if (document.readyState === 'complete') setTimeout(put, 600); else window.addEventListener('load', function () { setTimeout(put, 600); });
+  } catch (e) {}
+})();
+
+/* BETA-REMOVABLE: 베타 테스트 표시 (정식 오픈 때 이 줄과 /kr/datasmith-beta.js 삭제 — docs/BETA-REMOVAL.md) */
+(function () { try { if (!document.getElementById('ds-beta-js')) { var bt = document.createElement('script'); bt.id = 'ds-beta-js'; bt.src = '/kr/datasmith-beta.js?v=52a872afd0'; bt.defer = true; document.head.appendChild(bt); } } catch (e) {} })();
+/* 뒤로가기 버튼 — 모든 화면(홈 제외) 왼쪽 아래 고정. 본체는 /kr/datasmith-back.js (global-nav 가 없는 화면도 같은 파일을 직접 불러옵니다) */
+(function () { try { if (window.DS_ERRLOG) return; var t = document.createElement('script'); t.src = '/kr/ds-errlog.js?v=e5fe75b151'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+(function () { try { if (window.DS_TRAFFIC) return; var t = document.createElement('script'); t.src = '/kr/ds-traffic.js?v=4394668340'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+(function () { try { if (window.DS_COVER || /^\/admin-/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''))) return; var t = document.createElement('script'); t.src = '/kr/datasmith-cover.js?v=4f7813737c'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+(function () { try { if (window.DS_FOLD || !/^\/(pet|workout|business|envelope|cv|asset)(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''))) return; var t = document.createElement('script'); t.src = '/kr/datasmith-fold.js?v=9283fe3e87'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+/* v3.14.16 TOUCH: PC 의 마우스 올림 움직임을 손가락 기기에서도(되돌리기: 이 줄 삭제) */
+(function () { try { if (window.DS_TOUCH || document.querySelector('script[src*="datasmith-touch"]')) return; var t = document.createElement('script'); t.src = '/kr/datasmith-touch.js?v=7da3bdff25'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+/* v3.14.3 CHIPS: 고를 것이 적은 드롭다운을 버튼 줄로(되돌리기: 이 줄 삭제) */
+(function () { try { if (window.DS_ME || document.querySelector('script[src*="datasmith-mecolor"]')) return; var t = document.createElement('script'); t.src = '/kr/datasmith-mecolor.js?v=b9b178d6c7'; document.head.appendChild(t); } catch (e) {} })();
+(function () { try { if (window.DS_CHIPS || !/^\/(pet|workout|business|envelope|cv)(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''))) return; var t = document.createElement('script'); t.src = '/kr/datasmith-chips.js?v=9e0d409acd'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+(function () { try { if (window.DS_DOCK || !/^\/(pet|workout|business|envelope|cv|asset|community)(\/|$)|^\/(index\.html|account\.html|support\.html|login\.html|welcome\.html)?$/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''))) return; var t = document.createElement('script'); t.src = '/kr/datasmith-dock.js?v=ecabd078f4'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+(function () { try { if (document.getElementById('ds-back-js') || window.DS_BACK) return; var t = document.createElement('script'); t.id = 'ds-back-js'; t.src = '/kr/datasmith-back.js?v=3177d0b7f2'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+
+/* 한 줄 요약 속 강조 값(.glv[data-go]): 누르면 그 내용이 있는 곳으로 내려가 잠깐 표시합니다(전 서비스 공통). */
+(function () {
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('.glv[data-go]') : null; if (!b) return;
+    var el = null; try { el = document.querySelector(b.getAttribute('data-go')); } catch (er) {}
+    if (!el) return;
+    if (el.tagName === 'DETAILS') el.open = true;
+    try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (er) { el.scrollIntoView(); }
+    el.classList.add('glv-flash'); setTimeout(function () { el.classList.remove('glv-flash'); }, 1600);
+  });
+})();

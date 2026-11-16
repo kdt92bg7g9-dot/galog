@@ -1,0 +1,15 @@
+/**/
+.ds-logo{--h:16px;--r:8.92;display:inline-block;position:relative;overflow:hidden;vertical-align:middle;flex:none;height:var(--h);width:calc(var(--h)*var(--r))}
+.ds-logo img{position:absolute;max-width:none;height:calc(var(--h)*2.2);width:auto;left:calc(var(--h)*-.6);top:calc(var(--h)*-.6);display:block}
+.ds-logo.k-asset{--r:14.88}.ds-logo.k-pet{--r:12.8}.ds-logo.k-cv{--r:11.8}
+/**/
+.ds-logo.lg-lt{display:none}
+html[data-theme="light"] .ds-logo.lg-dk{display:none}
+html[data-theme="light"] .ds-logo.lg-lt{display:inline-block}
+
+/**/
+.ds-logo.k-mark{--r:1;height:calc(var(--h)*1.75);width:calc(var(--h)*1.75);overflow:visible}
+.ds-logo.k-mark img{position:static;height:100%;width:100%;left:auto;top:auto}
+
+/**/
+.ds-biz{display:none!important}

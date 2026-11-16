@@ -1,0 +1,37 @@
+/* DATASMITH 모션 레이어 — 모든 서비스 공통(전문 앱 같은 부드러운 움직임). 되돌리기: global-nav.js 의 「MOTION」 블록 삭제.
+   원칙: transform·opacity 만 움직임(가볍게) · 처음 열 때/탭 이동 때만 등장 효과(저장·다시 그리기 때는 안 움직임) · 「동작 줄이기」 설정이면 전부 끔 */
+:root{--ds-ease:cubic-bezier(.22,.8,.24,1);--ds-dur:.4s}
+@keyframes ds-rise{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
+@keyframes ds-fade{from{opacity:0}to{opacity:1}}
+@keyframes ds-sheet{from{opacity:0;translate:0 26px;scale:.985}to{opacity:1;translate:0 0;scale:1}}
+@keyframes ds-pop{from{opacity:0;scale:.9}to{opacity:1;scale:1}}
+@keyframes ds-grow{from{scale:1 0}to{scale:1 1}}
+
+/* 1) 쪽 이동: 같은 사이트 안에서 쪽을 옮길 때 부드럽게 겹쳐 바뀜(지원하는 브라우저만, 나머지는 그대로) */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.22s;animation-timing-function:var(--ds-ease)}
+
+/* 2) 처음 열 때 카드가 위로 차례로 떠오름(JS 가 열리고 1.6초 동안만 켜 둠) */
+html.ds-m-enter :is(.card,.sec-head,.sf-tile,.mi-bowl,.stat-card,.kpi,.tile){animation:ds-rise var(--ds-dur) var(--ds-ease) backwards;animation-delay:calc(var(--i,0) * 48ms)}
+html.ds-m-enter[data-ds-brand="asset"] main>*{animation:ds-rise var(--ds-dur) var(--ds-ease) backwards;animation-delay:calc(var(--i,0) * 48ms)}
+html.ds-m-enter .mi-bars .mb i{transform-origin:bottom;animation:ds-grow .65s var(--ds-ease) backwards}
+/* 3) 같은 쪽 안에서 탭·메뉴를 옮길 때(JS 가 새로 그려진 카드에만 붙임) */
+.ds-m-in{animation:ds-rise .34s var(--ds-ease) backwards;animation-delay:calc(var(--i,0) * 36ms)}
+
+/* 4) 창·아래에서 올라오는 시트·알림 (모든 움직임은 translate·scale 속성으로 — 요소가 원래 가진 transform(가운데 정렬 등)을 건드리지 않음) */
+.ov{animation:ds-fade .2s ease backwards}
+.ov>.sheet,.sheet,[role=dialog]:not(.overlay){animation:ds-sheet .32s var(--ds-ease) backwards}
+.overlay.on :is(.modal,.sheet){animation:ds-sheet .3s var(--ds-ease) backwards}
+.toast.on{animation:ds-pop .24s var(--ds-ease) backwards}
+
+/* 5) 누르는 느낌 · 마우스를 올렸을 때 살짝 뜸 · 입력칸 포커스 (scale·translate 속성을 써서 버튼이 원래 가진 transform 위치(가운데 고정 등)를 건드리지 않음) */
+:is(button,.btn,[role=button],[role=tab],a.card,.card[data-act],.sf-tile,.chip,.pill[data-act]){transition:scale .14s var(--ds-ease),translate .18s var(--ds-ease),transform .14s var(--ds-ease),background-color .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease,opacity .18s ease}
+:is(button,.btn,[role=button],[role=tab],a.card,.card[data-act],.sf-tile,.chip,.pill[data-act]):active:not(:disabled){scale:.97}
+@media (hover:hover){.card[data-act]:hover,a.card:hover,.sf-tile:hover{translate:0 -2px}}
+:is(input,select,textarea){transition:border-color .16s ease,box-shadow .16s ease,background-color .16s ease}
+
+/* 동작 줄이기(기기 설정)를 켠 사람에게는 모든 움직임을 끔 */
+@media (prefers-reduced-motion:reduce){
+  *,::before,::after{animation-duration:.001ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+}
