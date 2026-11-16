@@ -1,3 +1,8 @@
+## v3.53.70 — Workshop and calendar tidy-up (2026-11-17)
+
+- Removed the "My computer" spot from the workshop.
+- The date field is now full width when you edit a calendar event.
+
 ## v3.53.69 — Home screen fix (2026-11-17)
 
 - Fixed the service buttons under the one-line box not showing when you first open Home.

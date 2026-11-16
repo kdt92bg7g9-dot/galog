@@ -214,7 +214,7 @@
   }
   function go(s) {
     if (s === 'cal') return calSheet(true);
-    if (s === 'pc') { location.href = '/workshop/?pc=1'; return; }
+    if (s === 'pc') return;   /* 「내 컴퓨터」는 뺐습니다(2026-11-17) */
     if (s === 'community') { location.href = '/community/'; return; }
     if (s === 'memo') { location.href = '/diary/?tab=memo'; return; }
     var u = (H && H.urls && H.urls[s]) || ('/' + s + '/');

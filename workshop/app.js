@@ -219,7 +219,7 @@
       return Promise.resolve(S.sb.rpc('biz_is_member')).then(function (x) { if (x && x.data === true) lk.splice(lk.indexOf('business'), 1); return (LOCK = lk); }, function () { return (LOCK = lk); });
     }, function () { return (LOCK = []); });
   }
-  function openSvc(s) { if (s === 'pc') return S.visit ? toast('이웃 공방의 컴퓨터입니다') : myPC(); if (S.visit) return toast('이웃 공방의 ' + SVCN[s] + ' 물건입니다'); if (LOCK && LOCK.indexOf(s) >= 0) return toast(SVCN[s] + '은(는) 지금 플랜에서 쓸 수 없습니다'); location.href = URLS[s]; }
+  function openSvc(s) { if (s === 'pc') return; if (S.visit) return toast('이웃 공방의 ' + SVCN[s] + ' 물건입니다'); if (LOCK && LOCK.indexOf(s) >= 0) return toast(SVCN[s] + '은(는) 지금 플랜에서 쓸 수 없습니다'); location.href = URLS[s]; }
   /* 내 컴퓨터: 미니게임 모음(대표 지시 2026-11-14) */
   function myPC() {
     modal('<h3>내 컴퓨터</h3><p class="ws-note">공방에서 즐길 수 있는 작은 놀이를 모아 두었습니다.</p><div class="ws-pc">'
@@ -778,7 +778,7 @@
       var v = q('v'), t = q('tab'); if (t && TABS.some(function (x) { return x[0] === t; })) S.tab = t;
       if (v) return openVisit(v);
       render(); inbox(); titlesSync(false);
-      if (q('pc') && S.me && S.me.profile && S.me.profile.layout) { try { history.replaceState(null, '', '/workshop/'); } catch (e) {} myPC(); }
+      if (false && q('pc') && S.me && S.me.profile && S.me.profile.layout) { try { history.replaceState(null, '', '/workshop/'); } catch (e) {} myPC(); }
     }).catch(function (e) {
       var msg = String(e && (e.message || e.code) || '');
       $('app').innerHTML = '<div class="ws-top"><h1>공방</h1></div><p class="ws-note">' + (/ds_ws_me|function|PGRST202|404/i.test(msg) ? '공방을 준비하고 있습니다. 곧 열립니다.' : '불러오지 못했습니다. 잠시 뒤 다시 열어 주시길 바랍니다.') + '</p><p><a class="btn" href="/">홈으로</a></p>';

@@ -90,7 +90,7 @@
         var r = it[3] || 0, fw = r & 1 ? d.fd : d.fw, fd = r & 1 ? d.fw : d.fd;
         for (var yy = 0; yy < fd; yy++) for (var xx = 0; xx < fw; xx++) { var q = (it[2] + yy) * N + it[1] + xx; if (q >= 0 && q < N * N) occ[q] = idx; }
         itemBoxes(it).forEach(function (b) { box(b, it[1] * T, it[2] * T, 0, idx + 1); });
-        if (d.s) { var top = 0; d.m.forEach(function (b) { top = Math.max(top, b[2] + b[5]); }); var p = P(it[1] * T + fw * T / 2, it[2] * T + fd * T / 2, top + 3); anchors.push({ s: d.s, idx: idx, x: p[0], y: p[1], n: d.n }); }
+        if (d.s && d.s !== 'pc') { var top = 0;   /* 「내 컴퓨터」 점은 뺐습니다(2026-11-17 대표 지시) — 물건은 장식으로 남음 */ d.m.forEach(function (b) { top = Math.max(top, b[2] + b[5]); }); var p = P(it[1] * T + fw * T / 2, it[2] * T + fd * T / 2, top + 3); anchors.push({ s: d.s, idx: idx, x: p[0], y: p[1], n: d.n }); }
       });
       sCol.set(col); sDep.set(dep); sHit.set(hit); dirty = false;
     }
