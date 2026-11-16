@@ -1,4 +1,6 @@
-/* DATASMITH 다이어리 · 메모지 (v3.30.0, 2026-11-15 대표 지시)
+/* DATASMITH 메모지 (v3.30.0, 2026-11-15 대표 지시)
+   · v3.54.0(2026-11-16 대표 지시 「다이어리 관련 기능 전체 빼기」): 다이어리(기분·한 장) 화면은 열지 않고 메모지만 보여 줍니다.
+     이미 남긴 다이어리 기록(ds_diary)은 지우지 않습니다(내보내기·백업에는 그대로 있음).
    · 다이어리: 날짜별 기분(1~5)과 한 줄(300자) + 그날 기록한 서비스·일정·메모 수를 「오늘의 한 장」으로 모아 봅니다(sql/1162 ds_diary · ds_diary_range).
    · 메모지: 캘린더 메모(ds_calendar_items, kind 'memo')와 같은 자료입니다. 메모판에 붙이면 캘린더에 보이고, 캘린더 메모도 여기 붙습니다.
      알림 받을 때(remind_at)를 정하면 그때 알림함·휴대폰 알림으로 알려 드립니다(5분 간격 확인).
@@ -12,7 +14,7 @@
   var MOOD = [[1, '힘듦', '#7A8CA8'], [2, '지침', '#9FB4C9'], [3, '보통', '#C9C4B4'], [4, '좋음', '#E8C46A'], [5, '아주 좋음', '#E89A5A']];
   var COLS = [['y', '노랑'], ['p', '분홍'], ['b', '하늘'], ['g', '연두'], ['o', '주황']];
   var DOW = ['일', '월', '화', '수', '목', '금', '토'];
-  var S = { sb: null, uid: null, tab: /tab=memo/.test(location.search) ? 'memo' : 'diary', days: [], from: null, notes: [], today: null, busy: false, ready: true };
+  var S = { sb: null, uid: null, tab: 'memo', days: [], from: null, notes: [], today: null, busy: false, ready: true };
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -24,13 +26,12 @@
 
   function shell() {
     return '<div class="dy-top"><h1>' + (S.tab === 'memo' ? '메모지' : '다이어리') + '</h1><a class="dy-btn" href="/" style="display:inline-flex;align-items:center;text-decoration:none">홈</a></div>'
-      + '<div class="dy-tabs" role="tablist"><button type="button" role="tab" data-tab="diary" aria-selected="' + (S.tab === 'diary') + '">다이어리</button><button type="button" role="tab" data-tab="memo" aria-selected="' + (S.tab === 'memo') + '">메모지</button></div>'
       + '<p class="dy-note" id="dy-msg" role="status" aria-live="polite"></p><div id="dy-body"></div>';
   }
   /* 홈 「한 줄로 바로 적기」에서 넘어온 한 줄(2026-11-15): 오늘의 한 장 칸을 채우고, 기분 낱말이 있으면 기분도 골라 둡니다. 저장은 이용자가 누릅니다 */
   function qaFill() {
     var q = null; try { q = JSON.parse(localStorage.getItem('ds.qa') || 'null'); } catch (e) {}
-    if (!q || q.svc !== 'diary' || Date.now() - (+q.at || 0) > 120000) return;
+    if (!q || q.svc !== 'diary-off' || Date.now() - (+q.at || 0) > 120000) return;
     try { localStorage.removeItem('ds.qa'); } catch (e) {}
     var inp = $('dy-line'); if (!inp) return;
     inp.value = String(q.line || q.t || '').slice(0, 300);

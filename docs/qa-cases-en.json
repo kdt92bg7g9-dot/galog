@@ -32,7 +32,7 @@
   {"t": "open budget", "e": {"svc": "nav"}},
   {"t": "open pets", "e": {"svc": "nav"}},
   {"t": "undo", "e": {"svc": "undo"}},
-  {"t": "diary: long day but felt good", "e": {"svc": "diary"}},
+  {"t": "diary: long day but felt good", "e": {"svc": "memo"}},
   {"t": "add certification to resume", "e": {"svc": "cv"}},
   {"t": "buy milk", "e": {"svc": "memo"}},
   {"t": "start monday workout", "e": {"svc": "workout", "act": "gym", "day": "mon"}},

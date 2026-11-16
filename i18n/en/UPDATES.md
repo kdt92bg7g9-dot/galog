@@ -1,3 +1,7 @@
+## v3.53.46 — Sticky notes and workshop cleanup (2026-11-16)
+
+- Removed an unused diary item from the workshop and the one-line input. Sticky notes and the note board work as before.
+
 ## v3.53.45 — Upcoming changes to our Terms and Privacy Policy (2026-11-16)
 
 - From December 16, 2026, plan tier names are going away and you will choose only the services you need. You can preview the updated Terms and Privacy Policy now.

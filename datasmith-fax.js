@@ -70,7 +70,6 @@
   function sections(R) {
     var c = R.cur || {}, p = R.prev || {}, out = [], has = function (o) { return o && Object.keys(o).some(function (k) { var v = o[k]; return typeof v === 'number' ? v > 0 : Array.isArray(v) ? false : !!v; }); };
     out.push('<div class="fx-s"><h3>한눈에</h3><p>기록한 날 <b>' + n0(c.active_days) + '일</b>' + delta(c.active_days, p.active_days, '일') + '</p>'
-      + (n0(c.diary) ? '<p>일기 ' + n0(c.diary) + '번' + (c.mood != null ? ' · 기분 평균 ' + c.mood + '점' : '') + '</p>' : '')
       + (n0(c.cal_done) ? '<p>캘린더에서 끝낸 일 ' + n0(c.cal_done) + '개</p>' : '') + '</div>');
     SV.forEach(function (sv) {
       var k = sv[0], a = c[k], b = p[k] || {}; if (!has(a) && !has(b)) return;

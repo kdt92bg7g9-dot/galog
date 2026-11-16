@@ -131,5 +131,7 @@
   "<button type=\"button\" class=\"dy-btn\" data-x=\"1\">닫기</button>": "<button type=\"button\" class=\"dy-btn\" data-x=\"1\">Close</button>",
   "<span class=\"grow\"></span><button type=\"button\" class=\"dy-btn pri\" id=\"pi-ok\">붙이기</button></div>": "<span class=\"grow\"></span><button type=\"button\" class=\"dy-btn pri\" id=\"pi-ok\">Stick</button></div>"
  },
- "@cmp": {}
+ "@cmp": {},
+ "DATASMITH 메모지": "DATASMITH Sticky notes",
+ "DATASMITH 메모지 — 붙여 둔 메모와 알림을 한곳에서": "DATASMITH Sticky notes — your notes and reminders in one place"
 }

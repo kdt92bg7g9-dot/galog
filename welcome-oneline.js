@@ -13,7 +13,6 @@
     ['점심 9000원', '가계부', '지출 9,000원 칸을 채워 둡니다', 'var(--asset)'],
     ['내일 3시 치과', '고르기', '캘린더 일정으로 넣을지, 알림 메모지로 붙일지 묻습니다', 'var(--lav)'],
     ['축의금 10만원', '경조사', '보낸 경조사비 10만 원을 채워 둡니다', 'var(--envelope)'],
-    ['오늘 기분 좋음', '다이어리', '오늘의 한 장에 기분과 한 줄을 남깁니다', 'var(--lav)']
   ];
   var ty = box.querySelector('.ol-ty'), out = box.querySelector('.ol-out'), sv = box.querySelector('.ol-svc'), wh = box.querySelector('.ol-what'), ex = box.querySelector('.ol-ex');
   var still = false; try { still = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
