@@ -42,7 +42,7 @@ end $$;
 revoke all on function public.ds_set_lang(text) from public, anon;
 grant execute on function public.ds_set_lang(text) to authenticated;
 
--- 한국어 → 영어(규칙 순서대로). 다 바꾼 뒤에도 한글이 남으면 null.
+-- 한국어 → 영어(규칙 순서대로).
 create or replace function public.ds_t_en(p text)
 returns text language plpgsql stable security definer set search_path = public as $$
 declare r record; t text := p;
@@ -51,7 +51,8 @@ begin
   for r in select pat, en from public.ds_i18n_server order by ord loop
     t := regexp_replace(t, r.pat, r.en, 'g');
   end loop;
-  if t ~ '[가-힣]' then return null; end if;
+  -- 규칙이 하나도 맞지 않았으면 null(기본 영어 문구로). 규칙이 맞았는데 한글이 남은 것은 이용자가 직접 적은 이름·제목이므로 그대로 둠.
+  if t = p then return null; end if;
   return t;
 end $$;
 revoke all on function public.ds_t_en(text) from public, anon, authenticated;
