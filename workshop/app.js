@@ -187,7 +187,7 @@
     var nb = $('ws-nb'); if (nb) nb.onclick = function () { nb.disabled = true; rpc('ds_ws_neighbor', { p_pub: S.visit.pub }).then(function (r) { nb.disabled = false; if (!r || !r.ok) return toast(why(r), true); S.visit.neighbor = r.on; $('ws-soc').outerHTML = socialLine(S.visit, false); bindSocial(); toast(r.on ? '이웃이 되었습니다. 「둘러보기 → 내 이웃」에서 바로 찾아갈 수 있습니다' : '이웃을 끊었습니다'); }).catch(function () { nb.disabled = false; toast('바꾸지 못했습니다', true); }); };
   }
   /* 이름표는 한 번만 만들고 자리만 옮깁니다 — iPhone 은 손가락이 닿은 사이 단추가 새로 그려지면 그 누름을 무시합니다 */
-  var DOT = { asset: '#8FBFE3', pet: '#7FD1B9', cv: '#C0CE7A', workout: '#F0A58F', envelope: '#D79AAE', business: '#E8B04B', project: '#9AA6F2', cal: '#C3B4F2', community: '#C3B4F2', diary: '#C3B4F2', pc: '#C3B4F2', memo: '#F7E08A' };
+  var DOT = { asset: '#8FBFE3', pet: '#7FD1B9', cv: '#C0CE7A', workout: '#F0A58F', envelope: '#D79AAE', business: '#E8B04B', project: '#9AA6F2', cal: '#62D2E6', community: '#E68AD8', diary: '#F4F3EF', pc: '#A9A8A3', memo: '#F7E08A' };   /* 2026-11-16 대표 지시: 같은 색이던 캘린더·커뮤니티·다이어리·내 컴퓨터를 서로 다른 색으로 */
   function lpick(k) { if (S.tab === 'edit') return; if (S.lsel === k) { S.lsel = ''; labels(); return openSvc(k); } S.lsel = k; labels(); }
   function labels() {
     var box = $('ws-lbls'); if (!box || !S.stage) return;
