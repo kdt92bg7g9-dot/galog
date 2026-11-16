@@ -5,7 +5,7 @@
 --   · 부른 메일 주소에 계정이 있는지는 부른 사람에게 알려 주지 않습니다(항상 「보냈습니다」).
 --   · 한도: 계획마다 함께하는 사람 10명, 한 사람이 하루에 부르기 30번.
 --   · 새 표 1개·함수·정책 교체만 합니다. 이용자 데이터를 바꾸거나 지우지 않습니다. 재실행 안전.
---   · 되돌리기: 1179-project-members-rollback.sql
+--   · 되돌리기: 1181-project-members-rollback.sql
 -- ============================================================
 create table if not exists public.ds_proj_members (
   id uuid primary key default gen_random_uuid(),
