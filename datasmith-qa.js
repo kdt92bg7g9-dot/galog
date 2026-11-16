@@ -242,8 +242,8 @@
     }
     return out;
   }
-  function classify(raw) {
-    var names = petNames(), f = fix(normNum(String(raw || '').trim()), names), t = f.t, mm = moneyM(t), amt = mm.v, W = when(t), out = [];
+  function classify(raw, o) {
+    var names = (o && o.fresh) ? [] : petNames(),  /* fresh: 둘러보기처럼 이 기기에 저장된 개인 정보(반려동물 이름)를 쓰지 않음 */ f = fix(normNum(String(raw || '').trim()), names), t = f.t, mm = moneyM(t), amt = mm.v, W = when(t), out = [];
     /* 방금 기록 지우기·고치기 */
     if (UNDO.test(t) || EDIT.test(t)) {
       var L0 = lastRec(), ed = EDIT.test(t) && !UNDO.test(t);
