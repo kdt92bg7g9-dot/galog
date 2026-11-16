@@ -238,5 +238,25 @@
    "'」'",
    "'”'"
   ]
+ ],
+ "pet/js/health.js": [
+  [
+   "[' days', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']",
+   "['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']"
+  ]
+ ],
+ "pet/js/app.js": [
+  [
+   "원료명에 이런 이름으로 적혀 있을 수 있습니다",
+   "It may appear under these names in ingredient lists"
+  ],
+  [
+   "등록됨 ${okN}건",
+   "Added: ${okN}"
+  ],
+  [
+   "실패 ${failN}건",
+   "Failed: ${failN}"
+  ]
  ]
 }

@@ -53,4 +53,16 @@ function enMain(rel, src) {
   const body = fs.readFileSync(p, 'utf8').trim();
   return src.replace(/<main class="doc">[\s\S]*<\/main>/, () => body);
 }
-module.exports = { CODE_ONLY, listSiteFiles, groupOf, loadDicts, SKIP_TOP, enMain };
+// 사전에 있는 모든 원문(통째 번역 여부 확인용)
+function allKeys(dicts) {
+  const set = new Set();
+  for (const [g, d] of Object.entries(dicts)) {
+    if (!d || typeof d !== 'object' || g === '_replace') continue;
+    for (const [k, v] of Object.entries(d)) {
+      if (k[0] === '@' && v && typeof v === 'object') { for (const [k2, v2] of Object.entries(v)) if (typeof v2 === 'string' && (v2 || k[1] !== 'c')) set.add(k2); }
+      else if (typeof v === 'string' && v) set.add(k);
+    }
+  }
+  return set;
+}
+module.exports = { allKeys, CODE_ONLY, listSiteFiles, groupOf, loadDicts, SKIP_TOP, enMain };

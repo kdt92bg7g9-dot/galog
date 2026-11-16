@@ -44,15 +44,36 @@ function jsSegments(src, base) {
   }
   const taken = [];
   const inside = n => taken.some(t => n.start >= t[0] && n.end <= t[1]);
-  walk.full(ast, node => {
-    if (node.type === 'TemplateLiteral') {
-      if (inside(node)) return;
-      if (node.quasis.some(q => hasKo(q.value.raw))) {
-        taken.push([node.start, node.end]);
-        out.push({ kind: 'js-tpl', start: base + node.start + 1, end: base + node.end - 1, raw: src.slice(node.start + 1, node.end - 1) });
+  // 큰 템플릿(300자 넘거나, ${…} 안에 한글 글이 또 있는 것)은 통째로 번역하기 어려워 ${…} 사이의 글 조각(js-q)으로 나눔.
+  // 이미 통째 번역이 사전에 있으면(WHOLE) 예전처럼 통째로 씀.
+  const bigTpl = n => {
+    const raw = src.slice(n.start + 1, n.end - 1);
+    if (WHOLE && WHOLE(raw)) return false;
+    if (raw.length > 300) return true;
+    return n.expressions.some(e => hasKo(src.slice(e.start, e.end)));
+  };
+  const tpls = [];
+  walk.full(ast, node => { if (node.type === 'TemplateLiteral' && node.quasis.some(q => hasKo(q.value.raw))) tpls.push(node); });
+  tpls.sort((x, y) => x.start - y.start || y.end - x.end);
+  for (const node of tpls) {
+    if (inside(node)) continue;
+    if (bigTpl(node)) {
+      // 조각 안에서도 태그·따옴표 사이의 한글 글만 떼어 냄(마크업은 그대로)
+      for (const q of node.quasis) {
+        const r = q.value.raw; if (!hasKo(r)) continue;
+        const re = /[^<>"`]*[\uAC00-\uD7A3\u3131-\u318E][^<>"`]*/g; let m;
+        while ((m = re.exec(r))) {
+          let t = m[0], st = m.index;
+          const lead = t.length - t.replace(/^(\s|\\n)+/, '').length; t = t.slice(lead); st += lead;
+          const tail = t.length - t.replace(/(\s|\\n)+$/, '').length; if (tail) t = t.slice(0, t.length - tail);
+          if (t) out.push({ kind: 'js-q', start: base + q.start + st, end: base + q.start + st + t.length, raw: t });
+        }
       }
+    } else {
+      taken.push([node.start, node.end]);
+      out.push({ kind: 'js-tpl', start: base + node.start + 1, end: base + node.end - 1, raw: src.slice(node.start + 1, node.end - 1) });
     }
-  });
+  }
   // 한글 이름의 객체 키 { 오늘: 0 } — 화면 글이 아니라 코드가 쓰는 값: 배포 때 따옴표 키(\u)로 바꿈
   walk.full(ast, node => {
     if ((node.type === 'Property' || node.type === 'MethodDefinition') && !node.computed && node.key && node.key.type === 'Identifier' && hasKo(node.key.name) && !node.shorthand)
@@ -208,4 +229,6 @@ function segmentsFor(file, src) {
   return res;
 }
 
-module.exports = { segmentsFor, hasKo, HANGUL, parseJs };
+let WHOLE = null;
+function setWholeCheck(fn) { WHOLE = fn; }
+module.exports = { segmentsFor, hasKo, HANGUL, parseJs, setWholeCheck };

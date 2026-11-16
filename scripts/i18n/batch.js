@@ -18,6 +18,7 @@ const ROOT = path.resolve(__dirname, '../..');
 const DIR = path.join(ROOT, 'i18n/en');
 const [cmd, ...args] = process.argv.slice(2);
 const dicts = files.loadDicts(DIR);
+{ const _ks = files.allKeys(dicts); require('./segments').setWholeCheck(r => _ks.has(r)); }
 delete dicts._replace;
 
 function have(rel, raw) {

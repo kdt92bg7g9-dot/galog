@@ -19,6 +19,7 @@ const DIR = path.join(ROOT, 'i18n/en');
 const REPORT = process.argv.includes('--report');
 
 const dicts = files.loadDicts(DIR);
+{ const _ks = files.allKeys(dicts); require('./segments').setWholeCheck(r => _ks.has(r)); }
 delete dicts._replace;
 const seenByGroup = {};
 let total = 0, missing = 0, errors = [];

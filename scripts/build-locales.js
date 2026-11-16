@@ -114,6 +114,7 @@ for (const d of KR_ONLY) {
 }
 
 const dicts = files.loadDicts(path.join(ROOT, 'i18n/en'));
+{ const _ks = files.allKeys(dicts); require('./i18n/segments').setWholeCheck(r => _ks.has(r)); }
 const REPL = dicts._replace || {};
 delete dicts._replace;
 function lookup(rel, raw) {
@@ -169,11 +170,11 @@ for (const f of walk(EN)) {
     if (s.key && lookup(rel, s.raw) == null) { out += uEsc(s.raw); applied++; continue; }
     // 정규식(입력·서버 글 알아보기용, 화면에 보이지 않음)과 「=」(코드가 쓰는 값)은 뜻을 그대로 두고 한글만 \u 로 적음
     if ((v == null && s.kind === 'js-re') || v === '=') {
-      if (s.kind === 'js-re' || s.kind === 'js-str' || s.kind === 'js-tpl') { out += uEsc(s.raw); applied++; continue; }
+      if (s.kind === 'js-re' || s.kind === 'js-str' || s.kind === 'js-tpl' || s.kind === 'js-q') { out += uEsc(s.raw); applied++; continue; }
     }
     if (v == null) { (missing[rel] = missing[rel] || []).push(s.raw); out += s.raw; continue; }
     if (s.kind === 'js-str' || s.kind === 'css-str') v = fitQuote(v, s.quote);
-    else if (s.kind === 'js-tpl') v = fitQuote(v, '`');
+    else if (s.kind === 'js-tpl' || s.kind === 'js-q') v = fitQuote(v, '`');
     else if (s.kind === 'html-attr') v = v.replace(/"/g, '&quot;');
     out += v;
     applied++;
