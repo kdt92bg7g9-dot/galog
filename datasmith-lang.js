@@ -52,9 +52,6 @@
      ③ 영어판에서는 광고(마케팅) 메일 동의 칸을 숨기고 늘 「동의 안 함」. */
   if (cur === 'en') {
     var ALLOW = ['KR'];
-    var CODES = 'AF AL DZ AD AO AG AR AM AU AT AZ BS BH BD BB BY BE BZ BJ BT BO BA BW BR BN BG BF BI CV KH CM CA CF TD CL CN CO KM CG CD CR CI HR CU CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FJ FI FR GA GM GE DE GH GR GD GT GN GW GY HT HN HK HU IS IN ID IR IQ IE IL IT JM JP JO KZ KE KI KP KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MR MU MX FM MD MC MN ME MA MZ MM NA NR NP NL NZ NI NE NG MK NO OM PK PW PA PG PY PE PH PL PT PR QA RO RU RW KN LC VC WS SM ST SA SN RS SC SL SG SK SI SB SO ZA KR SS ES LK SD SR SE CH SY TW TJ TZ TH TL TG TO TT TN TR TM TV UG UA AE GB US UY UZ VU VA VE VN YE ZM ZW'.split(' ');
-    var dn = null; try { dn = new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) {}
-    function cname(c) { try { return dn ? dn.of(c) : c; } catch (e) { return c; } }
     function region() { var el = document.getElementById('ds-region'); return el ? el.value : ''; }
     function mountRegion() {
       var all = document.getElementById('cs-all');
@@ -62,9 +59,8 @@
       var lab = all.closest('label') || all;
       var w = document.createElement('div');
       w.style.cssText = 'margin:0 0 12px';
-      var opts = CODES.map(function (c) { return [c, cname(c)]; }).sort(function (a, b) { return a[1].localeCompare(b[1]); })
-        .map(function (x) { return '<option value="' + x[0] + '">' + x[1] + '</option>'; }).join('');
-      w.innerHTML = '<label for="ds-region" style="display:block;font-size:13px;font-weight:600;margin:0 0 6px">Country or region where you live <em style="font-style:normal;opacity:.7">(required)</em></label>'
+      var opts = '<option value="KR">South Korea</option><option value="OTHER">Another country</option>';   /* 한국만 받으므로 나라 목록 대신 두 가지(2026-11-16) */
+      w.innerHTML = '<label for="ds-region" style="display:block;font-size:13px;font-weight:600;margin:0 0 6px">Where do you live? <em style="font-style:normal;opacity:.7">(required)</em></label>'
         + '<select id="ds-region" required style="width:100%;min-height:46px;padding:0 12px;border-radius:12px;font:inherit;font-size:14px;box-sizing:border-box"><option value="">Choose…</option>' + opts + '</select>'
         + '<p id="ds-region-msg" role="status" style="margin:8px 0 0;font-size:12.5px;line-height:1.6;display:none"></p>';
       var yNow = new Date().getFullYear(), yo = '';
@@ -89,7 +85,7 @@
       var ag = ageOk();
       if (ageBlocked() || ag === false) { if (m) { m.textContent = 'Sorry, you must be at least 14 years old to use DATASMITH.'; m.style.display = 'block'; } return false; }
       if (r && ag === null && show) { if (m) { m.textContent = 'Choose your year of birth.'; m.style.display = 'block'; } return false; }
-      var bad = !r ? 'Choose the country or region where you live.' : ALLOW.indexOf(r) < 0 ? 'During the open beta, DATASMITH is available only to people who live in South Korea.' : '';
+      var bad = !r ? 'Choose where you live.' : ALLOW.indexOf(r) < 0 ? 'During the open beta, DATASMITH is available only to people who live in South Korea.' : '';
       if (m) { m.textContent = bad; m.style.display = bad && (show || r) ? 'block' : 'none'; }
       return !bad;
     }

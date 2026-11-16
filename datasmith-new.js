@@ -18,11 +18,18 @@
       document.querySelectorAll('[data-ds-new]').forEach(function (el) {
         var want = live(el.getAttribute('data-ds-new')) ? '1' : '0';
         if (el.getAttribute('data-ds-new-on') !== want) el.setAttribute('data-ds-new-on', want);
+        /* 글 사이에 든 링크·글자 단추(바탕·테두리 없는 inline)는 위에 띄우면 글자를 가려서 글 뒤에 붙임(2026-11-16) */
+        if (want === '1' && !el.hasAttribute('data-ds-new-inl')) {
+          var cs = getComputedStyle(el);
+          if (/^inline/.test(cs.display) && /rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor) && !parseFloat(cs.borderTopWidth)) el.setAttribute('data-ds-new-inl', '');
+        }
       });
     } catch (e) {}
   }
   var css = '[data-ds-new-on="1"]{position:relative}'
     + '[data-ds-new-on="1"]::before{content:"New";position:absolute;top:-8px;right:6px;z-index:2;padding:0 6px;border-radius:999px;background:' + ACC + ';color:' + ON + ';font:700 10px/1.5 inherit;letter-spacing:.02em;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.18)}'
+    + '[data-ds-new-on="1"][data-ds-new-inl]::before{content:none}'
+    + '[data-ds-new-on="1"][data-ds-new-inl]::after{content:"New";display:inline-block;margin-left:6px;vertical-align:1px;padding:0 6px;border-radius:999px;background:' + ACC + ';color:' + ON + ';font:700 10px/1.5 inherit;letter-spacing:.02em;text-decoration:none;pointer-events:none}'
     + '.ds-new-dot{position:absolute;top:-5px;right:calc(50% - 34px);padding:0 6px;border-radius:999px;background:' + ACC + ';color:' + ON + ';font-size:9.5px;font-weight:700;line-height:1.6;pointer-events:none}';
   try { var st = document.createElement('style'); st.id = 'ds-new-css'; st.textContent = css; document.head.appendChild(st); } catch (e) {}
   window.DS_NEW = { on: on, live: live, scan: scan };
