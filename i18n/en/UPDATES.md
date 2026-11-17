@@ -1,3 +1,8 @@
+## v3.53.81 — Corrected when Plans is available (2026-11-17)
+
+- Plans is available during your 7-day free trial and while you are on a plan. An earlier note wrongly said it stays available after the trial.
+- Your plans stay saved after the trial, and you can continue once you are on a plan.
+
 ## v3.53.80 — See tax set-aside and upcoming business cash in your budget (2026-11-17)
 
 - Tax results you save in the Sales & P&L tax calculator now appear in your budget as money to keep aside (reference).

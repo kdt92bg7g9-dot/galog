@@ -282,5 +282,6 @@
  "」 예산 칸을 채웠습니다. 「더하기」를 누르시길 바랍니다": "” budget line is filled in. Please tap “Add”",
  "」을 누르시길 바랍니다": "”",
  "계획 목록에서 바꿀 수 있습니다": "You can change it in All plans",
- "날짜를 채웠습니다. 저장을 누르시길 바랍니다": "Date is filled in. Please tap Save"
+ "날짜를 채웠습니다. 저장을 누르시길 바랍니다": "Date is filled in. Please tap Save",
+ "<div class=\"card\" style=\"margin:24px auto;max-width:520px;text-align:center\"><h2>계획서를 쓸 수 있는 기간이 끝났습니다</h2><p class=\"sub\" style=\"margin:10px 0 16px\">계획서는 7일 무료 체험 기간과 플랜을 이용하는 동안 쓸 수 있습니다. 적어 둔 계획은 그대로 보관되어 있으며, 플랜을 이용하면 이어서 쓸 수 있습니다.</p><a class=\"btn pri\" href=\"/account.html#plans\">플랜 보기</a></div>": "<div class=\"card\" style=\"margin:24px auto;max-width:520px;text-align:center\"><h2>Your access to Plans has ended</h2><p class=\"sub\" style=\"margin:10px 0 16px\">Plans is available during your 7-day free trial and while you are on a plan. Your plans are kept as they are, and you can pick up where you left off once you are on a plan.</p><a class=\"btn pri\" href=\"/account.html#plans\">See plans</a></div>"
 }

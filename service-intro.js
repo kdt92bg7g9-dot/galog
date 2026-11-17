@@ -110,7 +110,7 @@
   function open(key, opts) {
     var sv = byKey(key); opts = opts || {};
     function enter() { wait(false); close(); if (opts.onGo) opts.onGo(); else location.href = opts.href || (sv && sv.url) || '/'; }
-    if (!sv || sv.key === 'home' || sv.svc === 'project' || opts.access === true) return enter();   /* 계획서(Project)는 플랜과 관계없이 모든 회원(2026-11-16 핫픽스 — 서버 권한 판정에 project 가 없어 막히던 문제) */
+    if (!sv || sv.key === 'home' || opts.access === true) return enter();
     if (opts.access === false) return lock(sv, opts.tier || '');
     if (open._busy) return; open._busy = true; setTimeout(function () { open._busy = false; }, 1500);
     wait(true);
@@ -119,7 +119,9 @@
       sb.auth.getSession().then(function (r) {
         var ses = r && r.data && r.data.session;
         if (!ses) { wait(false); location.href = '/login.html?next=' + encodeURIComponent(opts.href || sv.url); return; }
-        return Promise.all([sb.rpc('has_service_access', { p_service: sv.svc }), sb.rpc('my_membership')]).then(function (rs) {
+        /* 계획서(Project): 서버 권한 표에 project 가 없어, 다른 서비스 가운데 하나라도 쓸 수 있으면(7일 무료 체험·플랜 이용 중) 엽니다(2026-11-17 대표 지시 — 체험이 끝나면 못 씀) */
+        var chk = sv.svc === 'project' ? Promise.resolve(sb.rpc('my_service_access')).then(function (x) { if (!x || x.error) return x; return { data: (x.data || []).some(function (r) { return r && r.allowed === true; }) }; }) : sb.rpc('has_service_access', { p_service: sv.svc });
+        return Promise.all([chk, sb.rpc('my_membership')]).then(function (rs) {
           var a = rs[0], m = rs[1], tier = m && m.data && m.data.tier ? (TIER_KO[m.data.tier] || m.data.tier) : null;
           if (!a || a.error || a.data === true) return enter();   /* 확인이 안 되면 들어가서 서비스 입구가 다시 확인합니다 */
           function noAccess() { wait(false); open._busy = false; lock(sv, tier); }

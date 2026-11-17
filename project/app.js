@@ -379,7 +379,15 @@
     S.sb = window.__dsGateSb || (window.__dsGateSb = window.supabase.createClient(SB_URL, SB_KEY));
     S.sb.auth.getSession().then(function (r) {
       var s = r && r.data && r.data.session; if (!s) { location.replace('/login.html?next=' + encodeURIComponent(location.pathname)); return; }
-      S.uid = s.user.id; return reload().then(handoff).then(inviteLink);
+      S.uid = s.user.id;
+      /* 7일 무료 체험·플랜 이용 중에만(2026-11-17 대표 지시): 다른 서비스 가운데 하나라도 쓸 수 있어야 엽니다. 기록은 지우지 않고 그대로 둡니다. 확인이 안 되면(통신 오류) 열어 둡니다 */
+      return Promise.resolve(S.sb.rpc('my_service_access')).then(function (x) {
+        if (x && !x.error && !(x.data || []).some(function (r) { return r && r.allowed === true; })) {
+          root().innerHTML = '<div class="card" style="margin:24px auto;max-width:520px;text-align:center"><h2>계획서를 쓸 수 있는 기간이 끝났습니다</h2><p class="sub" style="margin:10px 0 16px">계획서는 7일 무료 체험 기간과 플랜을 이용하는 동안 쓸 수 있습니다. 적어 둔 계획은 그대로 보관되어 있으며, 플랜을 이용하면 이어서 쓸 수 있습니다.</p><a class="btn pri" href="/account.html#plans">플랜 보기</a></div>';
+          return;
+        }
+        return reload().then(handoff).then(inviteLink);
+      }, function () { return reload().then(handoff).then(inviteLink); });
     }).catch(fail);
   }
   document.addEventListener('DOMContentLoaded', function () { bind(); init(); });
