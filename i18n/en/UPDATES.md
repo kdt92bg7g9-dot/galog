@@ -1,3 +1,7 @@
+## v3.53.86 — Logo tidy-up (2026-11-17)
+
+- Replaced a non-official logo lockup on the trial page with the official logo.
+
 ## v3.53.85 — Walk reminders that follow your routine (2026-11-17)
 
 - Walk reminders now appear around the time you usually head out, based on your recent walks.

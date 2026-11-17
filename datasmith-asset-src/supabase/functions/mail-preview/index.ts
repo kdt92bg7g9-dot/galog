@@ -11,7 +11,8 @@ const HOST = Deno.env.get('SMTP_HOST') || 'smtppro.zoho.com', PORT = Number(Deno
 const USER = Deno.env.get('SMTP_USER') || '', PASS = Deno.env.get('SMTP_PASS') || '';
 const EM = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const F = "max-width:480px;margin:0 auto;padding:32px 24px;font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#1C1B22;line-height:1.7";
-const LOGO = '<p style="margin:0 0 28px;font-size:20px;font-weight:800;letter-spacing:.04em">DATASM<span style="color:#8B73E0">/</span>TH</p>';
+// 공식 글자 로고 그림(brand/datasmith-on-light.png)을 그대로 씁니다 — 글자로 흉내 내지 않음(2026-11-17 대표 지시 「공식 로고로 통일」)
+const LOGO = '<p style="margin:0 0 28px"><img src="https://datasmith.co.kr/brand/datasmith-on-light.png" alt="DATASMITH" width="101" height="22" style="display:block;height:22px;width:auto;border:0"></p>';
 const BTN = (t: string) => '<p style="margin:0 0 28px"><a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:14px 28px;border-radius:999px;background:#8B73E0;color:#FFFFFF;font-weight:700;text-decoration:none">' + t + '</a></p>';
 const RAW = '<p style="margin:0 0 8px;font-size:13px;color:#6B6878">단추가 눌리지 않으면 아래 주소를 복사해 열어 주시길 바랍니다.</p><p style="margin:0 0 28px;font-size:12px;color:#6B6878;word-break:break-all">{{ .ConfirmationURL }}</p>';
 const FOOT = (t: string) => '<p style="margin:0;font-size:12px;color:#9A97A3">' + t + '</p>';

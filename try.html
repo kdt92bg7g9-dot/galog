@@ -23,7 +23,10 @@ a{color:inherit}
 .wrap{max-width:720px;margin:0 auto;padding:18px 16px 60px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:26px}
 .logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;letter-spacing:.06em;font-size:14px}
-.logo i{display:block;width:12px;height:24px;clip-path:polygon(62% 0,100% 0,38% 100%,0 100%);background:var(--acc)}
+/* official wordmark only (2026-11-17) */
+.logo img{display:block;height:16px;width:auto}.logo .lg-lt{display:none}
+@media (prefers-color-scheme:light){:root:not([data-ds-theme="dark"]) .logo .lg-lt{display:block}:root:not([data-ds-theme="dark"]) .logo .lg-dk{display:none}}
+:root[data-ds-theme="light"] .logo .lg-lt{display:block}:root[data-ds-theme="light"] .logo .lg-dk{display:none}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--hair2);background:transparent;color:var(--ink);font:inherit;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on)}
 .btn:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -61,7 +64,7 @@ h2{font-size:18px;margin:34px 0 6px}.sub{color:var(--mid);font-size:13.5px;line-
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><a class="logo" href="/welcome.html" aria-label="DATASMITH 소개로"><i aria-hidden="true"></i>DATASMITH</a><a class="btn pri" href="/login.html?mode=up">가입하기</a></div>
+  <div class="top"><a class="logo" href="/welcome.html" aria-label="DATASMITH 소개로"><img class="lg-dk" src="/brand/datasmith-on-dark.svg?v=31e8f82b17" alt="" height="16"><img class="lg-lt" src="/brand/datasmith-on-light.svg?v=cba83bb4a0" alt="" height="16"></a><a class="btn pri" href="/login.html?mode=up">가입하기</a></div>
 
   <h1>한 줄만 적으면,<br>흩어진 하루가 하나로 이어집니다</h1>
   <p class="lead">가입하기 전에 직접 적어 보시길 바랍니다. 적은 한 줄이 어디에 어떻게 기록되는지 바로 보여 드립니다. 여기서는 아무것도 저장하지 않습니다.</p>
