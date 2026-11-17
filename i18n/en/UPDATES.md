@@ -1,3 +1,7 @@
+## v3.53.107 — Stability (2026-11-17)
+
+- Made internal improvements for running the service.
+
 ## v3.53.106 — What the plan card bars mean (2026-11-17)
 
 - Added a one-line key under the plan cards on the introduction page.

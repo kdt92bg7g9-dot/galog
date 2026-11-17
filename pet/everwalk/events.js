@@ -183,6 +183,7 @@ export function makeEvents(api) {
 
   /* ── 오늘의 약속(하루 세 가지) · 모험 수첩(오래 쌓이는 기록) — 들판에 오래 머물 이유(2026-11-17 대표 지시: 평화롭지만 지루하지 않게) ── */
   const QK = 'everwalk-quests-v1';
+  const ewEvt = n => { try { window.dispatchEvent(new CustomEvent('ew:evt', { detail: { name: n } })); } catch (e) { } };   /* 횟수만 세는 신호(sql/1195) */
   const MISS = { walk: ['아이와 함께 걷기(걸음)', 300], ev: ['깜짝 일 함께하기', 3], ghost: ['악몽 귀신 쫓아내기', 1], star: ['별똥별 줍기', 5], warm: ['온기 나누기', 25], stay: ['들판에서 함께 있기(분)', 8] };
   const BOOK = [['ghost', '악몽 귀신을 쫓아낸 횟수', [3, 10, 30, 100]], ['star', '주운 별똥별', [20, 60, 200, 600]], ['race', '달리기 시합', [3, 10, 30, 100]], ['bone', '찾은 뼈다귀', [3, 10, 30, 100]], ['petals', '꽃잎 받기', [3, 10, 30, 100]], ['fly', '나비와 걷기', [3, 10, 30, 100]], ['walk', '함께 걸은 거리', [500, 2000, 8000, 30000]], ['days', '약속을 모두 지킨 날', [3, 7, 30, 100]]];
   const day = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
@@ -193,9 +194,10 @@ export function makeEvents(api) {
     Q.day = day(); Q.list = pick.map(k => ({ k, n: 0, done: false })); Q.all = false; Q.w0 = api.warmToday(); qSave(); }
   function count(kind, n) {
     qDay(); Q.tot[kind] = (Q.tot[kind] || 0) + n;
-    const hit = k => { const m = Q.list.find(x => x.k === k && !x.done); if (!m) return; m.n = k === 'warm' || k === 'stay' ? n : m.n + n; if (m.n >= MISS[k][1]) { m.n = MISS[k][1]; m.done = true; api.starEarn(10, '오늘의 약속을 지켰습니다 · ' + MISS[k][0]); } };
+    if (['ghost', 'race', 'bone', 'petals', 'fly'].indexOf(kind) >= 0) ewEvt('ev_' + kind);
+    const hit = k => { const m = Q.list.find(x => x.k === k && !x.done); if (!m) return; m.n = k === 'warm' || k === 'stay' ? n : m.n + n; if (m.n >= MISS[k][1]) { m.n = MISS[k][1]; m.done = true; ewEvt('promise_done'); api.starEarn(10, '오늘의 약속을 지켰습니다 · ' + MISS[k][0]); } };
     if (kind === 'warmNow') { Q.tot[kind] = 0; hit('warm'); } else if (kind === 'stayNow') { Q.tot[kind] = 0; hit('stay'); } else { hit(kind); if (['ghost', 'race', 'bone', 'petals', 'fly'].indexOf(kind) >= 0) hit('ev'); }
-    if (!Q.all && Q.list.every(x => x.done)) { Q.all = true; Q.tot.days = (Q.tot.days || 0) + 1; api.starEarn(20, '오늘의 약속을 모두 지켰습니다'); api.warmAdd(5); book('days'); }
+    if (!Q.all && Q.list.every(x => x.done)) { Q.all = true; ewEvt('promise_all'); Q.tot.days = (Q.tot.days || 0) + 1; api.starEarn(20, '오늘의 약속을 모두 지켰습니다'); api.warmAdd(5); book('days'); }
     book(kind); qSave(); qPill();
   }
   function book(kind) { const b = BOOK.find(x => x[0] === kind); if (!b) return; const v = Q.tot[kind] || 0, t = Q.tier[kind] || 0; if (t < b[2].length && v >= b[2][t]) { Q.tier[kind] = t + 1; api.starEarn(15, '모험 수첩에 새 기록이 생겼습니다 · ' + b[1]); } }

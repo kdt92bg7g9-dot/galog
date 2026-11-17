@@ -541,6 +541,8 @@ $('#saveBtn').addEventListener('click', async () => {
 
 /* ---------------- 상태 ---------------- */
 let state = 'intro', stT = 0, crossed = false, EVT = null;
+/* 어느 단계에 있는지 이름만 알림(everwalk.app 트래픽 집계용, sql/1195) — 계정·내용은 담지 않음 */
+function ewSt(s) { try { document.documentElement.setAttribute('data-ew-st', s); window.dispatchEvent(new CustomEvent('ew:evt', { detail: { name: 'st_' + s } })); } catch (e) { } }
 const npcs = [];
 const player = new Person(P.me); player.setVisible(false);
 let myPet = null, preview = null, myPets = [];
@@ -1377,7 +1379,7 @@ function skipIntro() { if (state !== 'intro') return; if (stT < 4) stT = 4; show
 function toSetup() {
   fade(true);
   setTimeout(() => {
-    state = 'setup'; stT = 0;
+    state = 'setup'; stT = 0; ewSt('setup');
     ['#intro', '#hud', '#chat'].forEach(s => $(s).classList.add('hidden')); $('#setup').classList.remove('hidden');
     npcs.forEach(d => { if (d.mode === 'intro' || Math.hypot(d.pos.x - PREV.x, d.pos.z - PREV.z) < 7) { const a = rand(-2.6, -.5); Object.assign(d, { mode: 'go', tx: Math.cos(a) * rand(15, 40), tz: Math.sin(a) * rand(15, 40), ts: rand(2, 4), timer: 12, sitting: false }); } });
     if (!preview) preview = new Pet({ ...P.pet }, true); else preview.build({ ...P.pet });
@@ -1411,7 +1413,7 @@ function toWalk() {
     joinTogether(); if (chanReady) trackMe(); fade(false);
   }, 800);
 }
-function enterWalkHUD() { state = 'walk'; updateSaveBar(); updStarPill(); applyEquip(); growSync(false); warmVisit(); updWarmPill(); loadSky(); loadLanterns(); $('#hud').classList.remove('hidden'); buildPetSwitch(); setBusy(false); setTimeout(flushGifts, 1500); spawnCg(); $('#hint').style.opacity = 1; setTimeout(() => $('#hint').style.opacity = 0, 6000); statDay(); statMap(curMap); howtoShow(); setTimeout(welcomeGift, 3000); setTimeout(a2Auto, (+wal.stat.days || 1) >= 2 ? 45000 : 180000); }
+function enterWalkHUD() { state = 'walk'; ewSt('walk'); updateSaveBar(); updStarPill(); applyEquip(); growSync(false); warmVisit(); updWarmPill(); loadSky(); loadLanterns(); $('#hud').classList.remove('hidden'); buildPetSwitch(); setBusy(false); setTimeout(flushGifts, 1500); spawnCg(); $('#hint').style.opacity = 1; setTimeout(() => $('#hint').style.opacity = 0, 6000); statDay(); statMap(curMap); howtoShow(); setTimeout(welcomeGift, 3000); setTimeout(a2Auto, (+wal.stat.days || 1) >= 2 ? 45000 : 180000); }
 $('#goSetup').addEventListener('click', e => { e.stopPropagation(); Snd.init(); toSetup(); });
 $('#goWalk').addEventListener('click', () => { Snd.init(); toWalk(); });
 $('#friendBtn').addEventListener('click', () => openFriends());

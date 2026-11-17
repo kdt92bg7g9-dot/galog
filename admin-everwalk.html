@@ -33,6 +33,7 @@ button:disabled{opacity:.45;cursor:default}
 .ewbs{display:flex;flex-direction:column;gap:6px;margin-top:8px}.ewb{display:grid;grid-template-columns:minmax(90px,34%) 1fr auto;gap:10px;align-items:center;font-size:12px}
 .ewb>i{display:block;height:8px;background:var(--hair);position:relative}.ewb>i>u{position:absolute;left:0;top:0;bottom:0;background:var(--white)}.ewb .v{color:var(--mid);font-variant-numeric:tabular-nums;white-space:nowrap}
 .days{display:flex;align-items:flex-end;gap:2px;height:64px;margin-top:10px}.days span{flex:1;background:var(--hair2);min-height:1px}.daysx{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mid);margin-top:4px}
+.ewt{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px;min-width:560px}.ewt th,.ewt td{padding:7px 8px;border-bottom:1px solid var(--hair);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.ewt th{color:var(--mid);font-weight:600}.ewt th:first-child,.ewt td:first-child{text-align:left;white-space:normal}
 .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:6px}.h3{font-size:11.5px;font-weight:600;color:var(--mid);letter-spacing:.06em;margin:14px 0 0}
 .msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
 .badge{display:inline-block;font-size:10px;letter-spacing:.08em;padding:2px 8px;border:1px solid var(--hair2);white-space:nowrap;word-break:keep-all}
@@ -91,6 +92,31 @@ a.mt{color:var(--white);text-decoration:underline;text-underline-offset:3px}
     <div class="card">
       <h2>한눈에</h2>
       <div class="st" id="stats"></div>
+    </div>
+    <div class="card" data-ds-new="2026-11-17">
+      <h2>everwalk.app 트래픽</h2>
+      <p class="sub">everwalk.app 의 화면 열림 · 방문 · 유입 경로 · 이탈 · 단계별 횟수입니다. 개인정보 처리방침의 「화면 열람 횟수 집계」 범위 그대로, 계정 · 이메일 · IP 없이 숫자만 합산하며 400일 뒤 자동 삭제됩니다. 최고관리자와 「분석에서 빼기」 계정, 브라우저의 「추적 안 함」 설정은 세지 않습니다. 시각은 한국 시간입니다.</p>
+      <div class="row" id="tDays" role="group" aria-label="기간"><button data-d="7">7일</button><button data-d="14" class="primary">14일</button><button data-d="30">30일</button><button data-d="90">90일</button></div>
+      <div class="st" id="tStats" style="margin-top:10px"></div>
+      <p class="h3">하루 열림 (막대) · 방문은 막대에 마우스를 올리면 보입니다</p>
+      <div class="days" id="tDaily" role="img" aria-label="하루 화면 열림 막대"></div><div class="daysx" id="tDailyX"></div>
+      <p class="h3">시간대별 열림 (0시 ~ 23시)</p>
+      <div class="days" id="tHours" role="img" aria-label="시간대별 화면 열림 막대"></div><div class="daysx"><span>0시</span><span>6시</span><span>12시</span><span>18시</span><span>23시</span></div>
+      <div class="g2">
+        <div><p class="h3">영역별 열림 (괄호는 방문)</p><div class="ewbs" id="tArea"></div><p class="h3">요일별 열림</p><div class="ewbs" id="tDow"></div></div>
+        <div><p class="h3">유입 경로 (새 방문)</p><div class="ewbs" id="tSrc"></div></div>
+        <div><p class="h3">브라우저</p><div class="ewbs" id="tBrowser"></div><p class="h3">기기</p><div class="ewbs" id="tDevice"></div></div>
+      </div>
+      <p class="h3">단계 흐름 (앞 단계 대비 비율)</p>
+      <div class="g2">
+        <div><div class="ewbs" id="tFun1"></div></div>
+        <div><div class="ewbs" id="tFun2"></div></div>
+      </div>
+      <p class="h3">단계 · 깜짝 일 횟수 (괄호는 오늘)</p>
+      <div class="ewbs" id="tEvents"></div>
+      <p class="h3">화면별 (열림 많은 순 · 이탈률 = 그 화면에서 나간 횟수 ÷ 열림)</p>
+      <div style="overflow-x:auto"><table class="ewt" id="tPaths"></table></div>
+      <p class="msg" id="tmsg" role="status"></p>
     </div>
     <div class="card" data-ds-new="2026-11-16">
       <h2>everwalk.app 가입</h2>
@@ -161,8 +187,47 @@ async function boot(){
   if(!(s && s.data && s.data.session)){ location.replace('/login.html?next='+encodeURIComponent('/admin-everwalk.html')); return; }
   if(window.DSMFA){try{await DSMFA.ensure(sb)}catch(e){}} var mr = await sb.rpc('datasmith_my_role');
   if(!(mr && mr.data === 'super_admin')){ $('blocked').style.display='block'; return; }
-  $('app').style.display='block'; loadSettings(); load(); loadStats(); loadExits();
+  $('app').style.display='block'; loadSettings(); load(); loadStats(); loadExits(); loadTraffic(14);
 }
+var AREA = {first:'첫 화면', meadow:'들판', care:'돌봄 기록', account:'로그인 · 가입 · 탈퇴'};
+var EVN = {pick_meadow:'첫 화면에서 「별이 된 아이와 걷기」 누름', pick_care:'첫 화면에서 「곁에 있는 아이 돌보기」 누름', st_setup:'프로필 만들기 시작', st_walk:'들판에 들어감', signup_start:'가입 화면 엶', signup_done:'가입 마침', login_ok:'로그인 마침', delete_done:'탈퇴 마침',
+  ev_ghost:'악몽 귀신 쫓아냄', ev_race:'달리기 시합', ev_bone:'뼈다귀 찾기', ev_petals:'꽃잎 받기', ev_fly:'나비 따라가기', promise_done:'오늘의 약속 하나 지킴', promise_all:'오늘의 약속 모두 지킴', save_ok:'저장 성공', save_fail:'저장 실패'};
+async function loadTraffic(days){
+  var bs = document.querySelectorAll('#tDays button'); for(var i=0;i<bs.length;i++) bs[i].className = +bs[i].getAttribute('data-d')===days ? 'primary' : '';
+  var r = await sb.rpc('everwalk_admin_traffic',{p_days:days});
+  if(r.error){ say('tmsg','트래픽을 불러오지 못했습니다 — SQL(1195)을 먼저 실행해 주시길 바랍니다. ('+r.error.message+')', false); return; }
+  $('tmsg').textContent = '';
+  var d = r.data || {}, t = d.total || {}, pv = d.prev || {}, td = d.today || {}, ex = d.exit || {};
+  function tile(n, x){ return '<div><b>'+n+'</b><span>'+x+'</span></div>' }
+  function pct(a, b){ return b > 0 ? Math.round(a/b*100)+'%' : '-' }
+  function chg(a, b){ return b > 0 ? (a>=b?'+':'')+Math.round((a-b)/b*100)+'%' : '-' }
+  function mmss(sec){ sec = Math.round(sec||0); return sec >= 60 ? Math.floor(sec/60)+'분 '+(sec%60)+'초' : sec+'초' }
+  function bars(id, rows, lab, val, num){ num = num || function(x){ return x.n||0 }; var mx = Math.max.apply(null, rows.map(num).concat([1]));
+    $(id).innerHTML = rows.length ? rows.map(function(x){ return '<div class="ewb"><span>'+esc(lab(x))+'</span><i><u style="width:'+Math.round(num(x)/mx*100)+'%"></u></i><span class="v">'+val(x)+'</span></div>' }).join('') : '<p class="sub">아직 없습니다.</p>' }
+  $('tStats').innerHTML = tile(nf(t.views),'화면 열림')+tile(nf(t.visits),'방문')+tile(chg(t.views,pv.views),'열림 · 직전 기간 대비')+tile(chg(t.visits,pv.visits),'방문 · 직전 기간 대비')+tile(nf(td.views)+' / '+nf(td.visits),'오늘 열림 / 방문')
+    +tile(t.visits>0?(t.views/t.visits).toFixed(1):'-','방문당 본 화면')+tile(pct(t.authed,t.views),'로그인한 채 본 비율')+tile(pct(t.mobile,t.views),'휴대폰 비율')+tile(pct(ex.bounces,ex.exits),'한 화면만 보고 나간 비율')+tile(ex.exits>0?mmss(ex.secs/ex.exits):'-','마지막 화면에 머문 시간(평균)');
+  var dl = d.daily || [], mx = Math.max.apply(null, dl.map(function(x){return x.views}).concat([1]));
+  $('tDaily').innerHTML = dl.map(function(x){ return '<span title="'+esc(x.d)+' · 열림 '+x.views+' · 방문 '+x.visits+'" style="height:'+Math.max(2,Math.round(x.views/mx*100))+'%"></span>' }).join('');
+  $('tDailyX').innerHTML = dl.length ? '<span>'+esc(dl[0].d)+'</span><span>가장 많은 날 '+nf(dl.some(function(x){return x.views})?mx:0)+'</span><span>'+esc(dl[dl.length-1].d)+'</span>' : '';
+  var hs = d.hours || [], hx = Math.max.apply(null, hs.map(function(x){return x.views}).concat([1]));
+  $('tHours').innerHTML = hs.map(function(x){ return '<span title="'+x.h+'시 · '+x.views+'" style="height:'+Math.max(2,Math.round(x.views/hx*100))+'%"></span>' }).join('');
+  bars('tArea', d.by_area||[], function(x){return AREA[x.k]||x.k}, function(x){return nf(x.views)+' ('+nf(x.visits)+')'}, function(x){return x.views||0});
+  var DW = ['일','월','화','수','목','금','토'];
+  bars('tDow', d.dow||[], function(x){return DW[x.k]+'요일'}, function(x){return nf(x.views)}, function(x){return x.views||0});
+  bars('tSrc', d.src||[], function(x){return x.k==='direct'?'직접 들어옴':x.k}, function(x){return nf(x.n)});
+  bars('tBrowser', d.browser||[], function(x){return x.k}, function(x){return nf(x.n)});
+  bars('tDevice', d.device||[], function(x){return x.k==='mobile'?'휴대폰':'컴퓨터'}, function(x){return nf(x.n)});
+  var evs = d.events || [], em = {}; evs.forEach(function(x){ em[x.k] = (em[x.k]||0) + (x.n||0) });
+  function funnel(id, steps){ var rows = steps.map(function(s, i){ var n = s[1], p = i ? steps[i-1][1] : 0; return {l:s[0], n:n, v:nf(n)+(i?' · '+pct(n,p):'')} });
+    bars(id, rows, function(x){return x.l}, function(x){return x.v}) }
+  funnel('tFun1', [['방문', t.visits||0], ['「별이 된 아이와 걷기」 누름', em.pick_meadow||0], ['프로필 만들기 시작', em.st_setup||0], ['들판에 들어감', em.st_walk||0], ['깜짝 일 함께함', (em.ev_ghost||0)+(em.ev_race||0)+(em.ev_bone||0)+(em.ev_petals||0)+(em.ev_fly||0)]]);
+  funnel('tFun2', [['방문', t.visits||0], ['가입 화면 엶', em.signup_start||0], ['가입 마침', em.signup_done||0]]]);
+  bars('tEvents', evs, function(x){return (EVN[x.k]||x.k)+' · '+(AREA[x.area]||x.area)}, function(x){return nf(x.n)+' ('+nf(x.today)+')'});
+  var ps = d.paths || [];
+  $('tPaths').innerHTML = '<tr><th>화면</th><th>열림</th><th>방문 시작</th><th>나감</th><th>이탈률</th><th>한 화면만</th><th>머문 시간</th></tr>' + (ps.length ? ps.map(function(x){
+    return '<tr><td>'+esc(AREA[x.area]||x.area)+' · '+esc(x.k)+'</td><td>'+nf(x.views)+'</td><td>'+nf(x.visits)+'</td><td>'+nf(x.exits)+'</td><td>'+pct(x.exits,x.views)+'</td><td>'+nf(x.bounces)+'</td><td>'+(x.exits>0?mmss(x.secs/x.exits):'-')+'</td></tr>' }).join('') : '<tr><td colspan="7">아직 없습니다. everwalk.app 에 방문이 생기면 채워집니다.</td></tr>');
+}
+document.addEventListener('click', function(e){ var b = e.target && e.target.closest ? e.target.closest('#tDays button') : null; if(b) loadTraffic(+b.getAttribute('data-d')); });
 async function loadExits(){
   var r = await sb.rpc('everwalk_admin_exits',{p_days:90});
   if(r.error){ say('xmsg','탈퇴 사유를 불러오지 못했습니다 — SQL(1190)을 먼저 실행해 주시길 바랍니다. ('+r.error.message+')', false); return; }
