@@ -25,3 +25,4 @@
 - 준비 끝(v3.53.108): sql/1196(서비스 목록에 project · 권한 표 점검 · 이용 중인 계정에 같은 기간 권한 · ds_proj_allowed) — 스테이징 적용·확인. 화면은 서버 목록에 project 가 있으면 새 방식, 없으면 예전 방식으로 스스로 바뀜(project/app.js · service-intro.js · datasmith-os.js · membership-ui.js PJ_SVC).
 - 12/16 당일 할 일: ① 운영 sql/1196(대표 「실행해」) ② welcome.html 플랜 카드 막대를 일곱 칸(고르는 여섯 + Business)으로, 「맨 끝 푸른 막대는 계획서」 범례와 계획서 안내 두 줄(628·738행 근처) 새 문구로 ③ global-nav.js 계획서 accessNote ④ 최고관리자 권한 설정에 계획서가 나오는지 확인(admin-members.html).
 - 12/16 판 약관(upcoming)에는 반영함: 정의·제6조·바뀐 점 요약.
+- (2026-11-17) welcome.html 의 플랜 카드 영역(#plans)은 대표 지시로 숨겨 둠(hidden). 12/16 에 다시 열지, 새 모양으로 바꿀지 대표에게 확인.

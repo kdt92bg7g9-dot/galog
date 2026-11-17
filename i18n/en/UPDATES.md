@@ -1,3 +1,7 @@
+## v3.53.111 — Introduction page tidy-up (2026-11-17)
+
+- The plan cards on the introduction page are hidden for now. Plan details remain in My account and the terms of service.
+
 ## v3.53.110 — Plan card bar color (2026-11-17)
 
 - The last bar on the plan cards is now gray, and the separate key line was removed.
