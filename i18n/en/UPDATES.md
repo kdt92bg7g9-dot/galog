@@ -1,3 +1,8 @@
+## v3.53.121 — Privacy Policy supplement (2026-11-17)
+
+- The Privacy Policy effective November 21 now describes two optional features (game progress saving and a leaderboard) and how screen counts are kept.
+- Your pet's name and record appear on the leaderboard only if you choose to post them, and you can take them down at any time.
+
 ## v3.53.120 — Fixed the pet walk screen (2026-11-17)
 
 - Fixed the walk screen failing to open when certain walk records were present.
