@@ -846,7 +846,8 @@ const INK_FRAG = `uniform vec3 uInk; void main(){ gl_FragColor = vec4(uInk, 1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
-const INK_U = () => ({ uInk: { value: INK_C }, uW: { value: .0042 } });
+/* uPush: 선을 조금 뒤로 물려, 몸 안쪽에서 부위끼리 맞닿는 곳의 잔선(입가·눈가·모자 띠 등)은 가려지고 바깥 윤곽과 큰 겹침(다리·머리)만 남게 함 */
+const INK_U = c => ({ uInk: { value: c || INK_C }, uW: { value: .0072 }, uPush: { value: .03 } });
 const FUR_INK_VERT = `#include <common>
 #include <skinning_pars_vertex>
 uniform float uW;
@@ -854,13 +855,17 @@ void main(){ vec3 objectNormal = normalize(normal); vec3 transformed = position;
   #include <skinbase_vertex>
   #include <skinnormal_vertex>
   #include <skinning_vertex>
-  vec4 mv = modelViewMatrix * vec4(transformed, 1.); vec3 n = normalize(normalMatrix * objectNormal); mv.xyz += n * uW * clamp(-mv.z, .6, 14.); gl_Position = projectionMatrix * mv; }`;
-const INK_VERT = `uniform float uW; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.); vec3 n = normalize(normalMatrix * normal); mv.xyz += n * uW * clamp(-mv.z, .6, 14.); gl_Position = projectionMatrix * mv; }`;
-const INK_M = new THREE.ShaderMaterial({ uniforms: INK_U(), vertexShader: INK_VERT, fragmentShader: INK_FRAG, side: THREE.BackSide });
+  vec4 mv = modelViewMatrix * vec4(transformed, 1.); vec3 n = normalize(normalMatrix * objectNormal); vec4 p = projectionMatrix * mv; p.xy += n.xy * vec2(projectionMatrix[0][0] / projectionMatrix[1][1], 1.) * uW * p.w; gl_Position = p; }`;
+/* 화면 기준 굵기: 멀리서 봐도 가까이서 봐도 선이 같은 굵기(화면 높이의 uW/2 — 약 1.3픽셀)로 보이게, 화면 위에서 바깥쪽으로만 밀어 냄 */
+const INK_VERT = `uniform float uW, uPush; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.); vec3 n = normalize(normalMatrix * normal); mv.z -= uPush; vec4 p = projectionMatrix * mv; p.xy += n.xy * vec2(projectionMatrix[0][0] / projectionMatrix[1][1], 1.) * uW * p.w; gl_Position = p; }`;
+/* 선 색: 갈색 한 가지가 아니라 그 부위 색을 어둡게 한 색과 섞어, 몸 색과 어울리게 */
+const inkCache = {};
+const inkMat = col => { const c = INK_C.clone().lerp(col.clone().multiplyScalar(.45), .38), k = c.getHexString(); return inkCache[k] || (inkCache[k] = new THREE.ShaderMaterial({ uniforms: INK_U(c), vertexShader: INK_VERT, fragmentShader: INK_FRAG, side: THREE.BackSide })); };
 /* 만들어진 캐릭터(아이·보호자)의 불투명한 부위마다 테두리를 붙임 */
-export function ink(root) { if (!STORY) return; const list = [];
-  root.traverse(o => { if (!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || o.userData.fz || o.userData.ink || o.userData.noInk) return; const m = o.material; if (!m || Array.isArray(m) || m.transparent || m.isMeshBasicMaterial || m.isShaderMaterial || m.isLineBasicMaterial || m.side === THREE.DoubleSide || m === pupilM) return; list.push(o); });
-  list.forEach(o => { const m = new THREE.Mesh(o.geometry, INK_M); m.userData.ink = 1; m.raycast = () => { }; o.add(m); }); }
+export function ink(root, base) { if (!STORY) return; const list = [], bc = new THREE.Color(base || '#c9a57a');
+  root.traverse(o => { if (!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || o.userData.fz || o.userData.ink || o.userData.noInk) return; const m = o.material; if (!m || Array.isArray(m) || m.transparent || m.isMeshBasicMaterial || m.isShaderMaterial || m.isLineBasicMaterial || m.side === THREE.DoubleSide || m === pupilM) return; if (Math.max(o.scale.x, o.scale.y, o.scale.z) < .04) return;   /* 눈·코·단추 같은 작은 부위는 테두리 없이(선이 뭉쳐 얼굴이 까맣게 보이지 않게) */
+    list.push(o); });
+  list.forEach(o => { const pm = o.material, m = new THREE.Mesh(o.geometry, inkMat(pm.userData && pm.userData.uRest ? bc : (pm.color || bc))); m.userData.ink = 1; m.raycast = () => { }; o.add(m); }); }
 const fdist = (p, x, y, z) => { const a = p.a, b = p.b, bx = b[0] - a[0], by = b[1] - a[1], bz = b[2] - a[2], ax = x - a[0], ay = y - a[1], az = z - a[2], bb = bx * bx + by * by + bz * bz, h = bb > 0 ? Math.min(1, Math.max(0, (ax * bx + ay * by + az * bz) / bb)) : 0, dx = ax - bx * h, dy = ay - by * h, dz = az - bz * h; return Math.sqrt(dx * dx + dy * dy + dz * dz) - (p.r + (p.r2 - p.r) * h); };
 const mcPool = {};
 function furSculpt(pr, res, lenOf) {
@@ -1043,7 +1048,7 @@ export function makePet(cfg, kind, opt) {
   const ctx = ctxFor(cfg), root = new THREE.Group(); ctx.opt = opt || {};
   const FB = { quad: buildFurQuad, rabbit: buildFurRabbit, rodent: buildFurRodent };
   const res = ((FUR.on && !STORY && FB[kind]) || BUILDERS[kind] || buildQuad)(cfg, ctx, root);   /* 그림책 그림체는 둥근 도형 몸(털 조각 몸 대신) */
-  ink(root);
+  ink(root, cfg.c1);
   root.updateMatrixWorld(true);
   root.traverse(o => { if (o.material && o.material.userData && o.material.userData.uRest) o.material.userData.uRest.value.copy(o.matrixWorld); });
   /* (v3.18.9) 실제 사람 모형 옆에서 자연스러운 크기로 조금 줄임 */

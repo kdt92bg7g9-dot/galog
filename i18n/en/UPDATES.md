@@ -1,3 +1,7 @@
+## v3.53.92 — Visual polish (2026-11-17)
+
+- Made the lines in some artwork thinner and softer.
+
 ## v3.53.92 — Clearer consent step (2026-11-17)
 
 - Refined the consent box shown at sign-up. Required and optional items are easier to tell apart, and the text is easier to read.
