@@ -240,7 +240,7 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
           if (qa.date) { var de = document.getElementById('dt-e-date'); if (de) { de.hidden = false; setV(de, qa.date); } }
           var sv = document.querySelector('#app [data-act="save"]'), cat = document.querySelector('.chips.c button[aria-pressed="true"]');
           if (qa.auto && amt && sv && !sv.disabled && cat) { busy(false); sv.click(); }
-          else note('홈에서 적은 내용을 채웠습니다. ' + (cat ? '' : '항목을 고르고 ') + '저장을 누르시길 바랍니다.');
+          else note(qa.note || ('홈에서 적은 내용을 채웠습니다. ' + (cat ? '' : '항목을 고르고 ') + '저장을 누르시길 바랍니다.'));
         })();
         return true;
       }
@@ -266,7 +266,7 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
         }, 500);
       } else if (SVC === 'business') {
         CFG.go('entry');
-        setTimeout(function () { if (amt) setV(document.getElementById('e-amt'), amt.toLocaleString('ko-KR')); setV(document.getElementById('e-memo'), (qa.memo || t).slice(0, 200)); note('홈에서 적은 내용을 채웠습니다. 매출인지 비용인지 확인하고 저장하시길 바랍니다.'); }, 500);
+        setTimeout(function () { if (amt) setV(document.getElementById('e-amt'), amt.toLocaleString('ko-KR')); setV(document.getElementById('e-memo'), (qa.memo || t).slice(0, 200)); note(qa.note || '홈에서 적은 내용을 채웠습니다. 매출인지 비용인지 확인하고 저장하시길 바랍니다.'); }, 500);
       } else if (SVC === 'workout') {
         /* 종목 낱말로 입력 화면의 종목까지 골라 둡니다(헬스는 부위 고르기에서 시작) */
         CFG.go('input');

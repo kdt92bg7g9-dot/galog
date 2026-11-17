@@ -4744,5 +4744,7 @@
  "<b>계획서</b><small>할 일·예산·일정</small>": "<b>Plans</b><small>To-dos · budget · dates</small>",
  "<em data-count=\"7\">7</em>개": "<em data-count=\"7\">7</em>",
  "가계부·반려동물·이력서·운동·경조사·매출·손익·계획서 · 무료 체험은 Business 제외": "Budget · Pets · Résumé · Workouts · Life events · Sales & P&L · Plans · The free trial excludes Business",
- "Business 는 전용 플랜으로 따로 이용합니다. 유료 플랜은 지금 결제 없이 이용 코드로 시작합니다.": "Business is offered as a separate plan. Paid plans currently start with a redeem code, with no payment required."
+ "Business 는 전용 플랜으로 따로 이용합니다. 유료 플랜은 지금 결제 없이 이용 코드로 시작합니다.": "Business is offered as a separate plan. Paid plans currently start with a redeem code, with no payment required.",
+ "<em style=\"--c:#9AA6F2\">계획서 예산</em><b aria-hidden=\"true\">→</b><em style=\"--c:#8FBFE3\">가계부</em><em style=\"--c:#E8B04B\">매출·손익</em>": "<em style=\"--c:#9AA6F2\">Plan budget</em><b aria-hidden=\"true\">→</b><em style=\"--c:#8FBFE3\">Budget</em><em style=\"--c:#E8B04B\">Sales &amp; P&amp;L</em>",
+ "계획에서 쓴 돈은 단추 하나로 가계부에 남기고, 사업 일로 쓴 돈은 매출·손익의 비용으로도 남깁니다.": "Money spent in a plan can be saved to the Budget with one button, and business spending can also go to Sales & P&L as an expense."
 }

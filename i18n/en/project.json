@@ -297,5 +297,7 @@
  "<small class=\"pj-late\"><em class=\"pj-dp late\">기한 지남 ": "<small class=\"pj-late\"><em class=\"pj-dp late\">Overdue ",
  "<p class=\"sub\">목표일을 정하면 할 일 날짜를 맞춰 드립니다</p>": "<p class=\"sub\">Set a target date and task dates will line up with it</p>",
  "<small>쓴 돈 ": "<small>Spent ",
- "<small><em class=\"pj-dp late\">기한 지남 ": "<small><em class=\"pj-dp late\">Overdue "
+ "<small><em class=\"pj-dp late\">기한 지남 ": "<small><em class=\"pj-dp late\">Overdue ",
+ "\" data-ds-new=\"2026-11-17\">매출·손익에도 남기기</button>": "\" data-ds-new=\"2026-11-17\">Save to Sales & P&L too</button>",
+ "계획서에서 넘어온 금액과 메모를 채웠습니다. 항목을 고르고 저장을 누르시길 바랍니다.": "The amount and note from your plan are filled in. Choose a category and select Save."
 }

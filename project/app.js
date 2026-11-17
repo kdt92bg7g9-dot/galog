@@ -186,7 +186,7 @@
         + '<ul class="pj-l">' + (C.length ? C.map(function (x) {
           return '<li class="' + (x.paid ? 'dn' : '') + '"><button type="button" class="pj-ck" data-act="paid" data-id="' + x.id + '" aria-pressed="' + x.paid + '" aria-label="' + esc(x.title) + (x.paid ? ' 아직 안 씀으로' : ' 쓴 것으로 표시') + '"></button>'
             + '<span><b>' + esc(x.title) + '</b><small><em class="pj-dp' + (x.paid ? ' dn' : '') + '">' + (x.paid ? '씀' : '계획') + '</em>' + (x.amount ? won(x.amount) : '금액 없음') + '</small><span class="pj-acts">'
-            + '<button type="button" class="btn sm" data-act="amt" data-id="' + x.id + '">금액 적기</button>' + (x.amount ? '<button type="button" class="btn sm" data-act="toasset" data-id="' + x.id + '">가계부에도 남기기</button>' : '') + '<button type="button" class="btn sm" data-act="idel" data-id="' + x.id + '" aria-label="' + esc(x.title) + ' 지우기">지우기</button></span></span></li>';
+            + '<button type="button" class="btn sm" data-act="amt" data-id="' + x.id + '">금액 적기</button>' + (x.amount ? '<button type="button" class="btn sm" data-act="toasset" data-id="' + x.id + '">가계부에도 남기기</button>' + (S.biz ? '<button type="button" class="btn sm" data-act="tobiz" data-id="' + x.id + '" data-ds-new="2026-11-17">매출·손익에도 남기기</button>' : '') : '') + '<button type="button" class="btn sm" data-act="idel" data-id="' + x.id + '" aria-label="' + esc(x.title) + ' 지우기">지우기</button></span></span></li>';
         }).join('') : '<li class="pj-empty">예산 항목이 없습니다.</li>') + '</ul>'
         + '<form class="pj-add" data-form="cost"><input class="in" name="t" maxlength="120" placeholder="항목(예: 숙소)" aria-label="예산 항목"><input class="in" name="a" inputmode="numeric" placeholder="금액" aria-label="금액" data-comma><button class="btn pri" type="submit">더하기</button></form></div>';
     } else if (S.sub === 'note') {
@@ -343,6 +343,13 @@
       var x = itemById(b.getAttribute('data-id')), p = x && byId(x.proj_id); if (!x || !x.amount) return;
       location.href = '/asset/book/?add=1&qa=1&amt=' + x.amount + '&kind=expense&cat=' + (CAT[p.kind] || 'etc') + '&memo=' + encodeURIComponent(('[' + p.title + '] ' + x.title).slice(0, 60)) + '&date=' + today();
     },
+    /* 사업 일로 쓴 돈(가게 꾸미기·행사 준비 등)은 매출·손익의 비용으로도(2026-11-17 대표 지시). 매출·손익을 쓰는 회원에게만 보이고, 금액·메모만 채워 두며 저장은 그 화면에서 이용자가 누릅니다 */
+    tobiz: function (b) {
+      var x = itemById(b.getAttribute('data-id')), p = x && byId(x.proj_id); if (!x || !x.amount) return;
+      var memo = ('[' + p.title + '] ' + x.title).slice(0, 200);
+      try { localStorage.setItem('ds.qa', JSON.stringify({ svc: 'business', act: 'expense', amt: +x.amount, memo: memo, t: memo, note: '계획서에서 넘어온 금액과 메모를 채웠습니다. 항목을 고르고 저장을 누르시길 바랍니다.', at: Date.now() })); } catch (e) {}
+      location.href = '/business/';
+    },
     export: exportAll,
     newadd: function () {
       var e = $('pj-me'), r = $('pj-mr'), v = String(e && e.value || '').trim().toLowerCase();
@@ -398,6 +405,7 @@
       S.uid = s.user.id;
       /* 7일 무료 체험·플랜 이용 중에만(2026-11-17 대표 지시): 다른 서비스 가운데 하나라도 쓸 수 있어야 엽니다. 기록은 지우지 않고 그대로 둡니다. 확인이 안 되면(통신 오류) 열어 둡니다 */
       return Promise.resolve(S.sb.rpc('my_service_access')).then(function (x) {
+        S.biz = !!(x && !x.error && (x.data || []).some(function (r) { return r && r.service_key === 'business' && r.allowed === true; }));
         if (x && !x.error && !(x.data || []).some(function (r) { return r && r.allowed === true; })) {
           root().innerHTML = '<div class="card" style="margin:24px auto;max-width:520px;text-align:center"><h2>계획서를 쓸 수 있는 기간이 끝났습니다</h2><p class="sub" style="margin:10px 0 16px">계획서는 7일 무료 체험 기간과 플랜을 이용하는 동안 쓸 수 있습니다. 적어 둔 계획은 그대로 보관되어 있으며, 플랜을 이용하면 이어서 쓸 수 있습니다.</p><a class="btn pri" href="/account.html#plans">플랜 보기</a></div>';
           return;
