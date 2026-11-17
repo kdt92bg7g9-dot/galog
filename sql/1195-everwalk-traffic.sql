@@ -36,7 +36,7 @@ create or replace function public.ew_track(p_kind text, p_area text default null
   p_new boolean default false, p_src text default null, p_browser text default null, p_screens int default 0, p_secs int default 0, p_undo boolean default false, p_event text default null)
 returns void language plpgsql volatile security definer set search_path = public, pg_temp as $fn$
 declare d date := (now() at time zone 'Asia/Seoul')::date; h timestamptz := date_trunc('hour', now());
-        ar text := case when p_area in ('first','meadow','care','account') then p_area else null end;
+        ar text := case when p_area in ('first','meadow','game','care','account') then p_area else null end;
         dv text := case when p_device = 'mobile' then 'mobile' else 'desktop' end; pg text; s text; b text; ev text;
         sg int := case when coalesce(p_undo, false) then -1 else 1 end; sc int := greatest(0, least(coalesce(p_secs, 0), 1800));
         bn int := case when coalesce(p_screens, 0) <= 1 then 1 else 0 end;
