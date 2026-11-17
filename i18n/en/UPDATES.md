@@ -1,3 +1,9 @@
+## v3.53.83 — Note anything unusual on a walk (2026-11-17)
+
+- When something looks different on a walk (limping, low energy, a change in gait and more), pick it, add a note and a photo, and keep it with that walk.
+- The Activity screen shows what was noted over the last 90 days. For reference only; not a diagnosis.
+- The shoes field was removed from walk records. Existing records are kept.
+
 ## v3.53.82 — Your business at a glance in your budget (2026-11-17)
 
 - If you run a business, your budget now shows “My net worth (reference)” and a planned take-home if you hit this month's goal.

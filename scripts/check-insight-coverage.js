@@ -8,7 +8,7 @@ const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
 const SERVICES = [
   { key: 'asset', insight: 'asset-insight.js', types: { Asset: 'lib/types.ts', DisposalCase: 'lib/types.ts', DisposalMoney: 'lib/types.ts', DisposalTransaction: 'lib/types.ts', BookEntry: 'lib/book.ts' }, mapTo: { DisposalMoney: 'DisposalCase' } },
-  { key: 'pet', dir: 'pet/js', insight: 'pet/js/insight.js', alias: { 'list()': 'behaviors', 'logs()': 'medLogs', 'meds()': 'meds' }, fileCol: { 'groom.js': 'grooms', 'behavior.js': 'behaviors' } },
+  { key: 'pet', dir: 'pet/js', insight: 'pet/js/insight.js', alias: { 'list()': 'behaviors', 'logs()': 'medLogs', 'meds()': 'meds' }, fileCol: { 'groom.js': 'grooms', 'behavior.js': 'behaviors', 'walksigns.js': 'signs' } },
   { key: 'cv', insight: 'cv/insight.js', db: 'cv' },
   { key: 'workout', insight: 'workout/insight.js', db: 'workout' },
   { key: 'envelope', insight: 'envelope/insight.js', db: 'envelope' },

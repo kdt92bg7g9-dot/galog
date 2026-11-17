@@ -36,6 +36,7 @@ window.DS_PET_TIMELINE = (function () {
   function feeds() { return arr('logs').filter(function (l) { return l && l.type !== '약' && isFinite(ms(l.ts)); }); }
   function symptoms() {
     var out = [];
+    arr('signs').forEach(function (g) { var t = ms(g && g.ts); if (isFinite(t)) out.push({ t: t, k: '산책 중 ' + (g.kind || '이상한 점') }); });
     arr('behaviors').forEach(function (b) { var t = ms(b && b.ts); if (isFinite(t)) out.push({ t: t, k: b.kind || '행동' }); });
     arr('poops').forEach(function (p) { var t = ms(p && p.ts); if (!isFinite(t)) return; var bad = Number(p.shape) >= 6 || p.diarrhea || p.blood || p.mucus; if (bad) out.push({ t: t, k: '이상 배변' }); });
     arr('logs').forEach(function (l) { var t = ms(l && l.ts), r = (l && l.reaction || []).filter(function (x) { return x && x !== '없음'; }); if (isFinite(t) && r.length) out.push({ t: t, k: '급여 반응 ' + r.join('·') }); });

@@ -126,7 +126,7 @@ function allergyBoard() {
 }
 
 /* ---------- 멀티 프로필 ---------- */
-const PET_KEYS = ['logs','walks','acts','poops','pees','utests','vax','weights','posts','members','checks','care','scans','visits','waters','behaviors','meds','medLogs','grooms'];
+const PET_KEYS = ['logs','walks','acts','poops','pees','utests','vax','weights','posts','members','checks','care','scans','visits','waters','behaviors','meds','medLogs','grooms','signs'];
 function ensurePets() {
   if (!Array.isArray(S.pets)) S.pets = [];
   if (!S.pets.length) {
@@ -1877,7 +1877,7 @@ function addVisitTombstones(items) {
 
 function mergeShared(mine, owner) {
   /* 함께 쓰기 — 주 보호자 스냅샷(owner)을 기준으로 내 기록(mine)을 id 기반 무손실 유니온 병합 */
-  const LISTS = ['logs', 'walks', 'acts', 'poops', 'pees', 'utests', 'vax', 'weights', 'waters', 'foods', 'scans', 'posts', 'behaviors', 'meds', 'medLogs', 'grooms'];
+  const LISTS = ['logs', 'walks', 'acts', 'poops', 'pees', 'utests', 'vax', 'weights', 'waters', 'foods', 'scans', 'posts', 'behaviors', 'meds', 'medLogs', 'grooms', 'signs'];
   const cp = (o) => JSON.parse(JSON.stringify(o || {}));
   const next = cp(owner);
   LISTS.forEach(k => {
@@ -1909,7 +1909,7 @@ function mergeShared(mine, owner) {
    - 기록마다 수정 시각(_u)을 남기고, 지운 기록은 삭제표시(S.tomb)로 남겨 되살아나지 않게 합니다.
    - 서버 함수(sql/990)가 없거나 연결된 보호자가 없으면 아무 일도 하지 않습니다.
    ========================================================= */
-const HH_LISTS = ['logs', 'walks', 'acts', 'poops', 'pees', 'utests', 'vax', 'weights', 'posts', 'scans', 'visits', 'waters', 'behaviors', 'meds', 'medLogs', 'grooms'];
+const HH_LISTS = ['logs', 'walks', 'acts', 'poops', 'pees', 'utests', 'vax', 'weights', 'posts', 'scans', 'visits', 'waters', 'behaviors', 'meds', 'medLogs', 'grooms', 'signs'];
 const HH_OBJS = ['care', 'checks'];
 let HH_SIG = null;
 const hhClone = (o) => JSON.parse(JSON.stringify(o));
@@ -3274,7 +3274,7 @@ function showDisplaced() {
   return true;
 }
 
-/* 산책하는 동안 바로 적기: 대변·소변·행동 (2026-11-13 대표 지시). 대변·소변은 이 산책에 묶여 「산책 중」으로 남습니다. */
+/* 산책하는 동안 바로 적기: 대변·소변·행동·이상한 점 (2026-11-13 대표 지시 · 2026-11-17 신발 칸을 빼고 「이상한 점」을 더함). 대변·소변은 이 산책에 묶여 「산책 중」으로 남습니다. */
 function walkLiveLogHtml() {
   try {
     const wa = S.walkActive; if (!wa) return '';
@@ -3282,7 +3282,7 @@ function walkLiveLogHtml() {
     const np = (S.poops || []).filter(x => x.walkId === wa.id).length, nu = (S.pees || []).filter(x => x.walkId === wa.id).length;
     const t0 = new Date(wa.start).getTime(), nb = (S.behaviors || []).filter(x => new Date(x.ts).getTime() >= t0).length;
     return `<div class="walk-live-log" style="margin-top:12px"><div class="tiny muted" style="margin-bottom:6px">산책하면서 바로 적기</div>
-      <div class="chip-wrap"><button type="button" class="chip" data-act="h-live-poop">대변${np ? ' ' + np : ''}</button><button type="button" class="chip" data-act="h-live-pee">소변${nu ? ' ' + nu : ''}</button><button type="button" class="chip${wa.shoes ? ' on' : ''}" data-act="h-live-shoes" aria-pressed="${!!wa.shoes}" data-ds-new="2026-11-13">신발 신음${wa.shoes ? ' ✓' : ''}</button><button type="button" class="chip" data-bh="open">행동${nb ? ' ' + nb : ''}</button></div></div>`;
+      <div class="chip-wrap"><button type="button" class="chip" data-act="h-live-poop">대변${np ? ' ' + np : ''}</button><button type="button" class="chip" data-act="h-live-pee">소변${nu ? ' ' + nu : ''}</button><button type="button" class="chip" data-bh="open">행동${nb ? ' ' + nb : ''}</button>${window.PetWalkSigns ? `<button type="button" class="chip" data-ws="open" data-ds-new="2026-11-17">이상한 점${PetWalkSigns.count(wa.id) ? ' ' + PetWalkSigns.count(wa.id) : ''}</button>` : ''}</div></div>`;
   } catch (e) { return ''; }
 }
 
@@ -3905,7 +3905,7 @@ function viewActivity() {
         return `<div class="act-row" data-wrow="${w.id}" style="padding:13px 18px;cursor:pointer">
           <div class="act-ic">${petIc(w.distanceKm >= 2.5 ? 'long' : 'walk')}</div>
           <div style="flex:1;min-width:0">
-            <div style="font-size:13.5px;font-weight:600;letter-spacing:-.02em">${esc(w.place || '산책')} ${w.met ? `<span class="tag n" style="margin-left:4px">${esc(w.met)}</span>` : ''}${window.WalkFriends ? window.WalkFriends.tags(w) : ''} ${w.distanceKm >= 2.5 ? '<span class="tag g" style="margin-left:4px">장거리</span>' : ''}</div>
+            <div style="font-size:13.5px;font-weight:600;letter-spacing:-.02em">${esc(w.place || '산책')} ${w.met ? `<span class="tag n" style="margin-left:4px">${esc(w.met)}</span>` : ''}${window.WalkFriends ? window.WalkFriends.tags(w) : ''}${window.PetWalkSigns ? window.PetWalkSigns.tags(w.id) : ''} ${w.distanceKm >= 2.5 ? '<span class="tag g" style="margin-left:4px">장거리</span>' : ''}</div>
             <div class="tiny" style="color:var(--ink-3);margin-top:2px">${fmtDate(d)} ${DOW[d.getDay()]} · ${hhmm(d)} · ${esc(w.by || '나')}${w.note ? ' · ' + esc(w.note) : ''}</div>
             ${w.photos && w.photos.length && window.WalkMulti ? `<div style="margin-top:6px">${window.WalkMulti.thumbs(w)}</div>` : ''}
             ${window.WalkGps && window.WalkGps.thumb ? window.WalkGps.thumb(w.id) : ''}
@@ -3922,6 +3922,7 @@ function viewActivity() {
         </div>`;
       }).join('') : `<div class="empty"><div class="ic">＋</div><p>아직 산책 기록이 없습니다.<br>타이머를 켜고 다녀오면 자동으로 남습니다.</p></div>`}
     </div>
+    ${window.PetWalkSigns ? window.PetWalkSigns.card() : ''}
     <div id="wpFeed"></div>
   ` : `
     <div class="stat4" style="margin-bottom:14px">
@@ -4079,16 +4080,7 @@ function viewShare() {
    대시보드 보조 카드
    ========================================================= */
 /* 신발 산책 + 발 핥기(2026-11-13 대표 지시): 최근 14일에 신발을 신고 산책한 날이 있고, 발을 핥거나 긁은 기록이 2번 이상이면 알려 줍니다(참고용) */
-function shoePawInsight() {
-  try {
-    const since = Date.now() - 14 * 864e5;
-    const sw = (S.walks || []).filter(w => w && w.shoes === true && new Date(w.end || w.start).getTime() >= since).length;
-    if (!sw) return null;
-    const paw = (S.behaviors || []).filter(b => b && /핥|긁|깨물/.test(b.kind || '') && (b.parts || []).some(p => p === '앞발' || p === '뒷발') && new Date(b.ts).getTime() >= since).length;
-    if (paw < 2) return null;
-    return { t: 'a', title: `신발을 신고 산책한 뒤 발을 핥거나 긁은 기록이 ${paw}번 있습니다`, body: `최근 14일에 신발 산책 ${sw}번. 신발 안에 땀·습기가 차면 발가락 사이 피부가 짓무르거나 가려워질 수 있습니다(습진). 산책 뒤에는 발을 미지근한 물로 씻기고, 발가락 사이까지 수건과 찬바람으로 완전히 말려 주시길 바랍니다. 붉어짐·냄새·진물이 보이거나 계속 핥으면 수의사와 상담해 주시길 바랍니다. 참고용이며 진단이 아닙니다.`, route: 'behavior' };
-  } catch (e) { return null; }
-}
+function shoePawInsight() { return null; }   /* 2026-11-17 대표 지시: 신발 칸을 화면에서 뺌 — 저장된 값은 그대로 두고 안내만 내림 */
 function careAlerts() {
   const out = [];
   { const sp = shoePawInsight(); if (sp) out.push(sp); }
@@ -4763,7 +4755,6 @@ document.addEventListener('click', (e) => {
       const distSrc = useG ? 'gps' : 'est';
       S.walks = S.walks || [];
       const rec = { id: S.walkActive.id || uid(), start: S.walkActive.start, end: new Date().toISOString(), durationMin: min, distanceKm: km, distSrc: distSrc, place: S.walkActive.party ? ('파티 산책 · ' + S.walkActive.party.title) : (useG ? ('위치 기록 산책 · ' + (() => { const h = new Date(S.walkActive.start).getHours(); return h < 6 ? '새벽' : h < 12 ? '아침' : h < 17 ? '낮' : h < 21 ? '저녁' : '밤'; })()) : '실시간 산책'), intensity: '보통', note: '', by: '나', gps: useG || undefined };
-      if (S.walkActive.shoes != null) rec.shoes = !!S.walkActive.shoes;   /* 신발 착용(2026-11-13) — 산책 중에 고른 값 */
       const pw = S.walkActive.party, ids = (S.walkActive.petIds && S.walkActive.petIds.length) ? S.walkActive.petIds : [S.activePetId];
       if (window.WalkMulti) window.WalkMulti.place(rec, ids); else S.walks.push(rec);
       if (g && g.pts && g.pts.length >= 2) { window.WalkGps.saveRoute(rec.id, g.pts); window.WalkGps.makeImage(rec.id, g.pts, ok => { if (ok) { toast('산책 코스 이미지를 저장했습니다'); if (typeof render === 'function' && S.route === 'activity') render(); } }); }

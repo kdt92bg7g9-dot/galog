@@ -325,6 +325,9 @@
 /pet/js/walkparty.js
   Cache-Control: public, max-age=31536000, immutable
 
+/pet/js/walksigns.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /project/app.css
   Cache-Control: public, max-age=31536000, immutable
 

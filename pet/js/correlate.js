@@ -199,7 +199,7 @@
     return { a: A, b: B, ok: A.n >= 3 && B.n >= 3 };
   }
   function shoeHtml() {
-    if (!(S.walks || []).some(function (w) { return w && w.shoes != null; })) return '';
+    return '';   /* 2026-11-17 대표 지시: 신발 칸을 화면에서 뺌 — 저장된 값은 그대로 두고 비교 카드만 내림 */
     var R = shoes(), h = '<div class="ar-sec" data-ds-new="2026-11-15">신발 산책 · 발 피부 비교</div>';
     if (!R.ok) return h + anote('신발을 신은 산책 ' + R.a.n + '/3 · 안 신은 산책 ' + R.b.n + '/3', '산책을 마칠 때 신발을 신었는지 골라 두면, 신은 산책과 안 신은 산책이 각각 3번 이상 쌓였을 때 산책 뒤 48시간 안에 발을 핥거나 긁은 기록을 비교해 드립니다.');
     var ra = Math.round(R.a.h / R.a.n * 100), rb = Math.round(R.b.h / R.b.n * 100), lift = (R.a.h / R.a.n) - (R.b.h / R.b.n);

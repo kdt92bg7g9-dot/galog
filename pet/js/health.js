@@ -179,13 +179,7 @@ window.DS_PET_HEALTH = (function () {
         </div>
         ${(() => { const np = (S.poops || []).filter(x => x.walkId === w.id).length, nu = (S.pees || []).filter(x => x.walkId === w.id).length; return (np || nu) ? `<div class="tiny" style="margin-top:8px;color:var(--green)">이번 산책에 기록했습니다: 대변 ${np}번 · 소변 ${nu}번. 더 있으면 이어서 기록하고, 다 했으면 아래 「저장」을 눌러 주시길 바랍니다.</div>` : '<div class="tiny muted" style="margin-top:8px">여러 번 기록할 수 있습니다. 기록한 뒤 이 창으로 돌아옵니다.</div>'; })()}
       </div>
-      <div class="field" style="margin-top:12px" data-ds-new="2026-11-13"><label>신발 — 선택</label>
-        <div class="chip-wrap">
-          <button class="chip${w.shoes === true ? ' on' : ''}" data-act="h-shoes" data-w="${w.id}" data-v="yes" aria-pressed="${w.shoes === true}">신었습니다</button>
-          <button class="chip${w.shoes === false ? ' on' : ''}" data-act="h-shoes" data-w="${w.id}" data-v="no" aria-pressed="${w.shoes === false}">안 신었습니다</button>
-        </div>
-        <div class="tiny muted" style="margin-top:6px">신발을 신은 날 발을 자주 핥으면, 발 습진 주의 안내를 보여 드립니다.</div>
-      </div>
+      ${window.PetWalkSigns ? window.PetWalkSigns.endField(w.id) : ''}
       <div class="field" style="margin-top:12px"><label>메모</label><input class="input" id="hwNote" value="${esc(w.note || '')}" placeholder="예: 공원에서 배변 1회"></div>
     </div>
     <div class="m-foot"><button class="btn btn-line" data-act="close-modal">건너뛰기</button>
@@ -490,6 +484,7 @@ window.DS_PET_HEALTH = (function () {
     const o = window.__wnDraft; window.__wnDraft = null; if (!o) return;
     Object.keys(o).forEach(i => { const e = ph(i); if (e) { e.value = o[i]; if (i === 'wnKm') e.dataset.t = '1'; } });
   };
+  window.PetHealthBack = function () { return backToWalk(); };   /* 「이상한 점」 기록 뒤 산책 종료 창으로 돌아오기(walksigns.js) */
   function backToWalk() {
     /* 산책 종료 창에서 배변·배뇨를 기록하러 갔다면, 저장하거나 취소한 뒤 다시 산책 종료 창으로 돌아옵니다(여러 번 기록할 수 있게 — 2026-11-12 대표 지시) */
     const eid = window.__hEndBack; if (eid) { window.__hEndBack = null; setTimeout(() => { walkEndModal(eid); window.__hEndKg = null; }, 0); return true; }
@@ -583,17 +578,6 @@ window.DS_PET_HEALTH = (function () {
         closeModal(); save(); render();
         if (window.WalkParty && window.WalkParty.syncWalk) window.WalkParty.syncWalk(w, w.start);
         toast(`몸무게 ${w.weightKg ? (w.weightKg + 'kg' + (src === 'carried' ? ' (이전 값 재사용)' : ' (직접 측정)')) : '없이'} 저장했습니다`);
-        break;
-      }
-      case 'h-live-shoes': {   /* 산책 중 신발 착용 표시(2026-11-13) — 누를 때마다 켜고 끕니다 */
-        const wa = S.walkActive; if (!wa) break;
-        wa.shoes = !wa.shoes; save(); render(); toast(wa.shoes ? '신발을 신고 산책 중으로 표시했습니다' : '신발 표시를 껐습니다');
-        break;
-      }
-      case 'h-shoes': {   /* 산책 종료 창: 신발을 신었는지 */
-        const w = (S.walks || []).find(x => x.id === el.dataset.w); if (!w) break;
-        w.shoes = v === 'yes' ? true : v === 'no' ? false : undefined; save();
-        document.querySelectorAll('[data-act="h-shoes"]').forEach(b => { const on = b.dataset.v === (w.shoes === true ? 'yes' : w.shoes === false ? 'no' : ''); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
         break;
       }
       case 'h-live-poop':

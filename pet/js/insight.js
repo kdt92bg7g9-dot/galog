@@ -6,9 +6,10 @@
    - 참고용 비교이며 진단이 아닙니다. 기기에서만 계산하고 기록을 바꾸지 않습니다. */
 (function () {
   var FIELDS = {
-    walks: { start: '산책 시각대', end: '산책 날짜', durationMin: '산책 시간', distanceKm: '산책 거리', shoes: '신발', place: '장소 낱말·파티 산책', note: '메모 낱말', intensity: '강도', gps: '위치 기록 산책', met: '운동량', alsoPets: '여럿이 함께 산책', photos: '-:사진', distSrc: '-:거리 계산 방법(내부 값)', id: '-', by: '-', pp: '-:파티 연결', route: '-:지도 경로' },
+    walks: { start: '산책 시각대', end: '산책 날짜', durationMin: '산책 시간', distanceKm: '산책 거리', shoes: '-:2026-11-17 화면에서 뺌(저장된 값은 그대로 둠)', place: '장소 낱말·파티 산책', note: '메모 낱말', intensity: '강도', gps: '위치 기록 산책', met: '운동량', alsoPets: '여럿이 함께 산책', photos: '-:사진', distSrc: '-:거리 계산 방법(내부 값)', id: '-', by: '-', pp: '-:파티 연결', route: '-:지도 경로' },
     logs: { ts: '날짜', type: '간식·수제', name: '처음 먹인 제품', brand: '-:제품 회사(이름은 분석에 쓰지 않음)', amount: '급여량', unit: '급여량 단위', ingredients: '성분', reaction: '급여 뒤 반응(결과)', note: '메모 낱말', risk: '주의 성분 높은 급여', id: '-' },
     waters: { ts: '날짜', ml: '음수량', id: '-', by: '-' },
+    signs: { ts: '날짜', kind: '산책 중 이상한 점(결과)', code: '이상한 점 종류(결과)', detail: '어느 다리·부위(결과)', note: '메모 낱말', walkId: '-:산책 연결', photo: '-:사진', id: '-', by: '-' },
     behaviors: { ts: '날짜', kind: '행동 종류(결과)', parts: '부위(결과)', level: '심하게(결과)', note: '메모 낱말(습진·짓무름)', id: '-', by: '-' },
     poops: { ts: '날짜', shape: '무른 변(결과)', color: '색 이상(결과)', mucus: '점액(결과)', blood: '혈변(결과)', straining: '힘줌(결과)', diarrhea: '설사(결과)', memo: '메모 낱말', photo: '-:사진', walkId: '산책 중 배변', id: '-', by: '-' },
     pees: { ts: '날짜', color: '붉은 소변(결과)', status: '배뇨 상태(결과)', amount: '소변량', discomfort: '불편(결과)', memo: '메모 낱말', walkId: '산책 중 배뇨', id: '-', by: '-' },
@@ -37,7 +38,6 @@
     function env(t, txt) { ENV.forEach(function (e) { if (e[1].test(txt || '')) flag(t, 'env:' + e[0]); }); }
     var meta = {
       walked: { label: '산책한 날', streak: true }, walkMin: { label: '산책 시간', kind: 'num', unit: '분', sum: true }, walkKm: { label: '산책 거리', kind: 'num', unit: 'km', sum: true },
-      shoes: { label: '신발을 신고 산책', streak: true }, shoesMin: { label: '신발 신은 시간', kind: 'num', unit: '분', sum: true }, bare: { label: '신발 없이 산책' },
       wMorning: { label: '아침 산책' }, wEvening: { label: '저녁·밤 산책' }, wParty: { label: '여럿이 함께 산책' }, wGps: { label: '위치 기록 산책' }, wHard: { label: '강도 높은 산책' },
       treat: { label: '간식·수제를 먹은 날', streak: true }, feedG: { label: '급여량', kind: 'num', unit: 'g' }, riskFood: { label: '주의 성분이 높은 급여' }, newFood: { label: '처음 먹인 제품이 있던 날' },
       water: { label: '음수량', kind: 'num', unit: 'ml' }, peeN: { label: '소변 횟수', kind: 'num', unit: '회' }, walkPotty: { label: '산책 중 배변·배뇨' },
@@ -49,7 +49,6 @@
     arr('walks').forEach(function (w) {
       var t = T(w.end || w.start), st = new Date(T(w.start)); if (!isFinite(t)) return;
       flag(t, 'walked'); add(t, 'walkMin', Number(w.durationMin) || 0); add(t, 'walkKm', Number(w.distanceKm) || 0);
-      if (w.shoes === true) { flag(t, 'shoes'); add(t, 'shoesMin', Number(w.durationMin) || 0); } else if (w.shoes === false) flag(t, 'bare');
       var h = st.getHours(); if (h >= 5 && h < 11) flag(t, 'wMorning'); else if (h >= 18 || h < 5) flag(t, 'wEvening');
       if (/파티|함께/.test(w.place || '') || w.pp || (w.alsoPets || []).length) flag(t, 'wParty'); if (w.gps) flag(t, 'wGps'); if (/높|힘들|강/.test(w.intensity || '') || (Number(w.met) || 0) >= 5) flag(t, 'wHard');
       env(t, (w.place || '') + ' ' + (w.note || ''));
@@ -69,6 +68,11 @@
     /* 성분 사전을 못 읽는 경우: 급여 기록의 성분 글(ingredients)에서 흔한 재료 낱말만 직접 찾습니다 */
     if (!window.PetBehavior) arr('logs').forEach(function (l) { var t = T(l.ts); [['닭', /닭|치킨/], ['소', /소고기|비프/], ['연어·생선', /연어|생선|참치/], ['오리', /오리/], ['양', /양고기/], ['밀·곡물', /밀|옥수수|보리/]].forEach(function (x) { if (x[1].test(l.ingredients || '')) { var key = 'ingw:' + x[0]; meta[key] = meta[key] || { label: x[0] + ' 성분을 먹은 날' }; flag(t, key); } }); });
     arr('waters').forEach(function (w) { add(T(w.ts), 'water', Number(w.ml) || 0); });
+    arr('signs').forEach(function (g) {   /* 산책 중 이상한 점(2026-11-17) */
+      var t = T(g.ts), c = g.code || 'other';   /* code 는 화면 말과 상관없는 종류 값 */
+      out(t, 'walkOdd'); if (c === 'limp' || c === 'gait' || c === 'unwilling' || c === 'stop') out(t, 'gait'); if (c === 'low' || c === 'breath') out(t, 'lowEnergy');
+      if (c === 'pee_pos' || c === 'pee_freq') out(t, 'urine'); if (c === 'poop_pos' || c === 'poop_odd') out(t, 'stool'); if (c === 'lick') out(t, 'itch');
+    });
     arr('behaviors').forEach(function (b) {
       var t = T(b.ts), k = b.kind || '', parts = b.parts || [], paw = parts.some(function (p) { return p === '앞발' || p === '뒷발'; });
       if (/핥|긁|깨물/.test(k) && paw) out(t, 'paw');
@@ -115,21 +119,16 @@
   }
 
   var OUT = {
+    walkOdd: { label: '산책 중 이상한 점', lag: 1 }, gait: { label: '절음·걷는 모습 변화', lag: 1 }, lowEnergy: { label: '처짐·호흡 변화', lag: 1 },
     paw: { label: '발 핥기·긁기', lag: 2 }, itch: { label: '가려움 행동(핥기·긁기·비비기)', lag: 1 }, vomit: { label: '구토', lag: 1 }, stool: { label: '이상 배변', lag: 1 },
     urine: { label: '소변 이상', lag: 1 }, skin: { label: '피부 이상', lag: 2 }, cough: { label: '기침·재채기', lag: 1 }, react: { label: '급여 뒤 반응', lag: 0 }, severe: { label: '심한 증상', lag: 1 }, teethIssue: { label: '치아·잇몸 이상', lag: 3 }, coat: { label: '털 빠짐', lag: 3 }, eye: { label: '눈곱·눈물', lag: 1 }, ear: { label: '귀 이상', lag: 2 }
   };
 
-  /* 이어 붙인 조건 규칙(대표 예시): 신발을 7일 연속, 하루 평균 50분 이상 + 같은 기간 발 핥기·긁기가 잦음 */
+  /* 이어 붙인 조건 규칙: 산책 중 같은 이상한 점이 최근 14일에 3번 이상 적혔으면 알려 줍니다(신발 규칙은 2026-11-17 대표 지시로 내림) */
   function rules(B) {
-    var I = window.DSInsight, res = [], today = I.dk(Date.now()), d = today, n = 0, tot = 0, paw = 0;
-    if (!(B.days[d] && B.days[d].f.shoes)) d = I.addDay(d, -1);
-    while (B.days[d] && B.days[d].f.shoes) { n++; tot += B.days[d].f.shoesMin || 0; d = I.addDay(d, -1); }
-    var startK = I.addDay(d, 1);
-    for (var k = startK; k <= today; k = I.addDay(k, 1)) if (B.days[k] && B.days[k].o.paw) paw++;
-    var avg = n ? Math.round(tot / n) : 0;
-    if (n >= 7 && avg >= 50 && paw >= 3) res.push({ t: 'r', title: '신발을 ' + n + '일 연속, 하루 평균 ' + avg + '분(총 ' + Math.round(tot) + '분) 신겼고, 같은 기간 발을 핥거나 긁은 기록이 ' + paw + '번 있습니다', body: '오래 신은 신발 안에 땀·습기가 차고 발을 자주 핥으면 발가락 사이가 짓무르기 쉬운 조건(지간 습진)이 겹친 것입니다. 하루 이틀 신발을 쉬고, 산책 뒤 발가락 사이까지 말려 주시길 바랍니다. 붉어지거나 진물이 나면 동물병원 상담을 권합니다.' });
-    else if (n >= 7 && avg >= 50) res.push({ t: 'a', title: '신발을 ' + n + '일 연속, 하루 평균 ' + avg + '분(총 ' + Math.round(tot) + '분) 신겼습니다', body: '오래 신으면 신발 안에 습기가 찰 수 있습니다. 산책 뒤 발가락 사이를 말려 주고, 발을 자주 핥는지 함께 기록해 주시길 바랍니다.' });
-    else if (n >= 3 && paw >= 2) res.push({ t: 'a', title: '신발을 ' + n + '일 연속 신긴 동안 발을 핥거나 긁은 기록이 ' + paw + '번 있습니다', body: '발가락 사이가 붉거나 축축한지 살펴보시길 바랍니다.' });
+    var res = [], from = Date.now() - 14 * 864e5, cnt = {};
+    arr('signs').forEach(function (g) { var t = T(g.ts); if (isFinite(t) && t >= from && g.kind) cnt[g.kind] = (cnt[g.kind] || 0) + 1; });
+    Object.keys(cnt).forEach(function (k) { if (cnt[k] >= 3) res.push({ t: 'a', title: '최근 14일 산책에서 「' + k + '」 기록이 ' + cnt[k] + '번 함께 나타났습니다', body: '같은 점이 이어지면 날짜와 기록을 동물병원에 보여 주시길 바랍니다. 참고용 기록이며 진단이 아닙니다.' }); });
     return res;
   }
 
