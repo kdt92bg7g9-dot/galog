@@ -1,4 +1,4 @@
-## v3.53.92 — Visual polish (2026-11-17)
+## v3.53.93 — Visual polish (2026-11-17)
 
 - Made the lines in some artwork thinner and softer.
 
