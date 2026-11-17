@@ -51,15 +51,26 @@ button.primary{width:100%;font:inherit;font-size:13px;font-weight:700;letter-spa
 button.primary:hover{background:transparent;color:var(--white)}
 button.primary:disabled{opacity:.45;cursor:default}
 .note{font-size:11px;color:var(--mid);line-height:1.9;margin-top:16px}
-.cs{margin:18px 0 4px;border:1px solid var(--hair);padding:6px 14px}
-.cs .ci{display:flex;align-items:center;gap:12px;padding:11px 0;font-size:14px;color:var(--white);cursor:pointer;margin:0;letter-spacing:0;font-weight:500}
-.cs .ci+.ci{border-top:1px solid var(--hair)}
-.cs .ci.all{font-weight:700}
-.cs input[type=checkbox]{width:20px;height:20px;flex:none;margin:0;padding:0;accent-color:#C3B4F2;cursor:pointer}
-.cs .ci span{flex:1}
+.cs{margin:18px 0 0;border:1px solid var(--hair);border-radius:14px;overflow:hidden;padding:0}
+.cs .ci{display:flex;align-items:flex-start;gap:12px;padding:13px 14px;min-height:48px;font-size:14px;line-height:1.55;color:var(--white);cursor:pointer;margin:0;letter-spacing:0;font-weight:500}
+.cs .ci.all{font-weight:700;font-size:15px;background:rgba(195,180,242,.1);border-bottom:1px solid var(--hair)}
+.cs .cl .ci+.ci{border-top:1px solid rgba(244,243,239,.08)}
+.cs input[type=checkbox]{-webkit-appearance:none;appearance:none;width:22px;height:22px;flex:none;margin:0;padding:0;border:1.5px solid var(--hair2);border-radius:7px;background:transparent;display:grid;place-content:center;cursor:pointer;transition:background .15s,border-color .15s}
+.cs input[type=checkbox]::after{content:"";width:6px;height:11px;border:solid #0A0A0B;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg) scale(0);transition:transform .12s}
+.cs input[type=checkbox]:checked{background:#C3B4F2;border-color:#C3B4F2}
+.cs input[type=checkbox]:checked::after{transform:translateY(-1px) rotate(45deg) scale(1)}
+.cs input[type=checkbox]:focus-visible{outline:2px solid #C3B4F2;outline-offset:2px}
+.cs .tx{flex:1;min-width:0;word-break:keep-all}
+.cs .tx small{display:block;font-size:12.5px;font-weight:400;color:#B4B3AF;line-height:1.6;margin-top:3px}
 .cs .ci a{color:var(--white);text-decoration:underline;text-underline-offset:3px}
-.cs .ci em{font-style:normal;color:var(--mid);font-size:12.5px;margin-left:2px}
-.cs .mk{font-size:11px;color:var(--mid);line-height:1.7;padding:0 0 10px 32px;margin-top:-6px}
+.cs .ci em{flex:none;font-style:normal;font-size:11.5px;font-weight:700;line-height:1;padding:5px 9px;border-radius:999px;margin-top:1px}
+.cs .ci em.rq{background:rgba(195,180,242,.2);color:#DCD1FB}
+.cs .ci em.op{background:rgba(244,243,239,.09);color:#B4B3AF}
+.cs-st{font-size:12.5px;line-height:1.6;color:#B4B3AF;margin:10px 2px 0}
+.cs-st.ok{color:#C3B4F2}
+.cs-no{font-size:12px;line-height:1.6;color:#A3A29E;margin:4px 2px 6px}
+#su-s3.cs-need .sso button,#su-s3.cs-need .sso a,#su-s3.cs-need #up-btn{opacity:.45}
+@media (prefers-reduced-motion:reduce){.cs input[type=checkbox],.cs input[type=checkbox]::after{transition:none}}
 
 .note a{color:var(--white);text-underline-offset:3px}
 .msg{border:1px solid var(--hair);background:#1B1B1D;color:var(--white);padding:11px 13px;font-size:11.5px;line-height:1.7;margin-top:16px;display:none}
@@ -255,14 +266,16 @@ button.primary{border-radius:999px!important;letter-spacing:0!important;text-ind
               <button type="button" class="su-back" data-back="2">← 이전 단계</button>
               <div id="su-summary" class="note" style="border:1px solid var(--hair);padding:10px 12px;margin-top:6px"></div>
               <div class="cs" id="up-consent" role="group" aria-label="약관 동의">
-                <label class="ci all"><input type="checkbox" id="cs-all"><span>전체 동의</span></label>
-                <label class="ci"><input type="checkbox" class="cs-i" id="cs-age"><span>만 14세 이상입니다 <em>(필수)</em></span></label>
-                <label class="ci"><input type="checkbox" class="cs-i" id="cs-terms"><span><a href="/policies/terms.html" target="_blank" rel="noopener">이용약관</a> 동의 <em>(필수)</em></span></label>
-                <label class="ci"><input type="checkbox" class="cs-i" id="cs-privacy"><span><a href="/policies/privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a> 동의 <em>(필수)</em></span></label>
-                <label class="ci"><input type="checkbox" class="cs-i" id="cs-mkt"><span>마케팅 정보 수신 동의 <em>(선택)</em></span></label>
-                <p class="mk">새 기능·이벤트 소식을 이메일로 받습니다. 동의하지 않아도 모든 기능을 쓸 수 있고, 내 계정에서 언제든 바꿀 수 있습니다.</p>
-                <p class="mk">필수 항목의 동의를 거부할 수 있습니다. 다만 거부하면 가입과 서비스 이용이 어렵습니다.</p>
+                <label class="ci all"><input type="checkbox" id="cs-all"><span class="tx">전체 동의<small>필수 3개와 선택 1개에 한 번에 동의합니다</small></span></label>
+                <div class="cl">
+                <label class="ci"><input type="checkbox" class="cs-i" id="cs-age"><span class="tx">만 14세 이상입니다</span><em class="rq">필수</em></label>
+                <label class="ci"><input type="checkbox" class="cs-i" id="cs-terms"><span class="tx"><a href="/policies/terms.html" target="_blank" rel="noopener">이용약관</a> 동의</span><em class="rq">필수</em></label>
+                <label class="ci"><input type="checkbox" class="cs-i" id="cs-privacy"><span class="tx"><a href="/policies/privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a> 동의</span><em class="rq">필수</em></label>
+                <label class="ci"><input type="checkbox" class="cs-i" id="cs-mkt"><span class="tx">마케팅 정보 수신 동의<small>새 기능·이벤트 소식을 이메일로 받습니다. 동의하지 않아도 모든 기능을 쓸 수 있고, 내 계정에서 언제든 바꿀 수 있습니다.</small></span><em class="op">선택</em></label>
+                </div>
               </div>
+              <p class="cs-st" id="cs-st" role="status">필수 항목 3개에 모두 동의하면 가입할 수 있습니다.</p>
+              <p class="cs-no">필수 항목의 동의를 거부할 수 있습니다. 다만 거부하면 가입과 서비스 이용이 어렵습니다.</p>
               <label for="up-ref" data-ds-new="2026-11-15">추천 코드 (선택)</label>
               <input type="text" id="up-ref" autocomplete="off" maxlength="20" placeholder="DS-XXXX-XXXX" style="text-transform:uppercase">
               <p class="note" style="margin-top:6px">추천 코드를 넣고 가입하면 크레딧 5,000을 드립니다. 크레딧은 공방에서 쓰는 포인트이며 현금이 아닙니다.</p>
@@ -425,8 +438,10 @@ function consentNeed(){say('만 14세 이상 확인과 이용약관·개인정�
 (function(){
   var all=$('cs-all'),items=[].slice.call(document.querySelectorAll('.cs-i'));
   if(!all)return;
-  all.onchange=function(){items.forEach(function(i){i.checked=all.checked})};
-  items.forEach(function(i){i.onchange=function(){all.checked=items.every(function(x){return x.checked})}});
+  var st=$('cs-st'),s3=$('su-s3');
+  function sync(){var ok=consentOk();all.checked=items.every(function(x){return x.checked});if(s3)s3.classList.toggle('cs-need',!ok);if(st){st.classList.toggle('ok',ok);st.textContent=ok?'필수 항목에 모두 동의했습니다.':'필수 항목 3개에 모두 동의하면 가입할 수 있습니다.'}}
+  all.onchange=function(){items.forEach(function(i){i.checked=all.checked});sync()};
+  items.forEach(function(i){i.onchange=sync});sync();
 })();
 function pendSave(sso){
   try{localStorage.setItem('datasmith.pending',JSON.stringify({plan:window.__upPlan,services:window.__upSvcSel||[],code:window.__upCode||null,sso:!!sso,consent:consentData()}))}catch(e){}

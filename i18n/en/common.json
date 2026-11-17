@@ -4680,5 +4680,19 @@
  "반갑습니다, ": "Welcome, ",
  "반갑습니다": "Welcome",
  "DATASMITH 소개로": "About DATASMITH",
- "가입하기": "Sign up"
+ "가입하기": "Sign up",
+ "<div class=\"cg\"><label class=\"all\"><input type=\"checkbox\" id=\"cs2-all\"><span>전체 동의</span></label>": "<div class=\"cg\"><label class=\"all\"><input type=\"checkbox\" id=\"cs2-all\"><span>Agree to all</span></label>",
+ "<label><input type=\"checkbox\" class=\"cs2-r\" id=\"cs2-age\"><span>만 14세 이상입니다</span><span class=\"tag\">필수</span></label>": "<label><input type=\"checkbox\" class=\"cs2-r\" id=\"cs2-age\"><span>I am 14 or older</span><span class=\"tag\">Required</span></label>",
+ "<label><input type=\"checkbox\" class=\"cs2-r\" id=\"cs2-terms\"><span>바뀐 이용약관에 동의합니다</span><span class=\"tag\">필수</span></label>": "<label><input type=\"checkbox\" class=\"cs2-r\" id=\"cs2-terms\"><span>I agree to the updated Terms of Service</span><span class=\"tag\">Required</span></label>",
+ "<label><input type=\"checkbox\" class=\"cs2-r\" id=\"cs2-priv\"><span>바뀐 개인정보 처리방침에 동의합니다</span><span class=\"tag\">필수</span></label>": "<label><input type=\"checkbox\" class=\"cs2-r\" id=\"cs2-priv\"><span>I agree to the updated Privacy Policy</span><span class=\"tag\">Required</span></label>",
+ "><span>새 기능·이벤트 소식을 이메일로 받겠습니다 (언제든 내 계정에서 끌 수 있습니다)</span><span class=\"tag op\">선택</span></label></div>": "><span>Email me about new features and events (you can turn this off in My account at any time)</span><span class=\"tag op\">Optional</span></label></div>",
+ "전체 동의<small>필수 3개와 선택 1개에 한 번에 동의합니다</small>": "Agree to all<small>Agrees to the 3 required items and the 1 optional item at once</small>",
+ "만 14세 이상입니다": "I am 14 or older",
+ "필수": "Required",
+ "<a href=\"/policies/terms.html\" target=\"_blank\" rel=\"noopener\">이용약관</a> 동의": "I agree to the <a href=\"/policies/terms.html\" target=\"_blank\" rel=\"noopener\">Terms of Service</a>",
+ "<a href=\"/policies/privacy.html\" target=\"_blank\" rel=\"noopener\">개인정보 처리방침</a> 동의": "I agree to the <a href=\"/policies/privacy.html\" target=\"_blank\" rel=\"noopener\">Privacy Policy</a>",
+ "마케팅 정보 수신 동의<small>새 기능·이벤트 소식을 이메일로 받습니다. 동의하지 않아도 모든 기능을 쓸 수 있고, 내 계정에서 언제든 바꿀 수 있습니다.</small>": "Marketing emails<small>Get news about new features and events by email. Every feature works without this, and you can change it in My account at any time.</small>",
+ "선택": "Optional",
+ "필수 항목 3개에 모두 동의하면 가입할 수 있습니다.": "Agree to all 3 required items to sign up.",
+ "필수 항목에 모두 동의했습니다.": "You have agreed to all required items."
 }

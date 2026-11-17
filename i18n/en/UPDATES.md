@@ -1,3 +1,7 @@
+## v3.53.92 — Clearer consent step (2026-11-17)
+
+- Refined the consent box shown at sign-up. Required and optional items are easier to tell apart, and the text is easier to read.
+- The sign-up buttons become fully visible once all required items are agreed to.
 ## v3.53.91 — Visual polish (2026-11-17)
 
 - Refined some on-screen artwork a little further.
