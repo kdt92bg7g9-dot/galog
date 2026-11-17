@@ -29,7 +29,8 @@
   var hidden = {}, prefsTable = true, mineTable = true, sharedFn = true, sharedSeen = false, mentionNames = [];   /* mentionNames: 내가 캘린더 공유를 켠 연결 계정 이름(SQL 1124). 비어 있으면 @이름 안내를 보이지 않음 */
   var start = null, sel = null, mode = 'event', busy = false;
   /* 주·월 보기(2026-11-13 대표 지시): 고른 보기는 이 기기에 기억해 다음에 들어와도 그대로 보입니다 */
-  var view = 'week'; try { if (localStorage.getItem('ds.cal.view') === 'month') view = 'month'; } catch (e) {}
+  var view = 'week'; try { var v0 = localStorage.getItem('ds.cal.view'); if (v0 === 'month' || v0 === 'list') view = v0; } catch (e) {}
+  function byMonth() { return view === 'month' || view === 'list'; }   /* 월·목록 보기는 한 달 단위로 움직입니다 */
   function monthGrid(d) { var f = new Date(d.getFullYear(), d.getMonth(), 1), l = new Date(d.getFullYear(), d.getMonth() + 1, 0), a = monday(f), b = addD(monday(l), 6); return { first: f, from: a, to: b }; }
   var base = [];                 // 날짜와 무관하게 한 번 읽는 것(반복·예정)
   var ranged = {};               // 기간별로 읽는 것: key → items
@@ -242,6 +243,17 @@
       '#ds-cal .vw{display:inline-flex;border:1px solid var(--hair);border-radius:12px;padding:3px;gap:2px}',
       '#ds-cal .vw button{min-height:30px;padding:0 12px;border-radius:9px;border:0;background:none;color:var(--mid);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}',
       '#ds-cal .vw button[aria-pressed="true"]{background:var(--cal-ac);color:var(--cal-ac-ink)}',
+      '#ds-cal .lv{margin-top:12px;max-height:min(60vh,520px);overflow:auto;border:1px solid var(--hair);border-radius:14px}',
+      '#ds-cal .lv table{width:100%;border-collapse:collapse;font-size:13.5px}',
+      '#ds-cal .lv caption{text-align:left;padding:10px 12px 6px;font-size:12px;color:var(--mid)}',
+      '#ds-cal .lv thead th{position:sticky;top:0;background:var(--coal,#121214);text-align:left;font-size:12px;font-weight:600;color:var(--mid);padding:8px 12px;border-bottom:1px solid var(--hair);z-index:1}',
+      '#ds-cal .lv tbody th{width:64px;padding:0;vertical-align:top;border-top:1px solid var(--hair);font-weight:700}',
+      '#ds-cal .lv tbody th button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;min-height:48px;padding:9px 6px 9px 12px;border:0;background:none;color:inherit;font:inherit;font-weight:700;cursor:pointer;text-align:left}',
+      '#ds-cal .lv tbody th small{font-size:11.5px;font-weight:500;color:var(--mid)}#ds-cal .lv tbody th small.sun{color:#E5697A}',
+      '#ds-cal .lv td{padding:9px 12px;border-top:1px solid var(--hair);border-left:3px solid var(--sc,var(--hair));word-break:keep-all;overflow-wrap:anywhere}',
+      '#ds-cal .lv td b{display:block;font-weight:600}#ds-cal .lv td b.done{text-decoration:line-through;opacity:.6}#ds-cal .lv td small{display:block;margin-top:2px;font-size:12px;color:var(--mid)}',
+      '#ds-cal .lv tr.past td,#ds-cal .lv tr.past th{opacity:.62}#ds-cal .lv tr.today th button{color:var(--cal-ac)}#ds-cal .lv tr.sel th button{text-decoration:underline;text-underline-offset:4px}',
+      '#ds-cal .lv .empty{padding:14px 12px;margin:0}',
       '#ds-cal .mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:12px}',
       '#ds-cal .mg .mw{text-align:center;font-size:11px;color:var(--mid);padding:2px 0 4px}',
       '#ds-cal .mg .mw.sun{color:#E58C8C}html[data-theme="light"] #ds-cal .mg .mw.sun{color:#B23B3B}',
@@ -290,7 +302,7 @@
     var first = days[0], last = days[DAYS - 1];
     var mLab = EN ? (first.getMonth() === last.getMonth() ? MN[first.getMonth()] + ' ' + first.getFullYear() : MN[first.getMonth()] + ' – ' + MN[last.getMonth()]) : first.getMonth() === last.getMonth() ? first.getFullYear() + '년 ' + (first.getMonth() + 1) + '월' : (first.getMonth() + 1) + '월 – ' + (last.getMonth() + 1) + '월';
     var sd0 = parse(sel), mg = monthGrid(sd0);
-    if (view === 'month') mLab = EN ? MN[sd0.getMonth()] + ' ' + sd0.getFullYear() : sd0.getFullYear() + '년 ' + (sd0.getMonth() + 1) + '월';
+    if (byMonth()) mLab = EN ? MN[sd0.getMonth()] + ' ' + sd0.getFullYear() : sd0.getFullYear() + '년 ' + (sd0.getMonth() + 1) + '월';
     /* 월 보기: 월요일부터 일요일까지 7칸, 그 달 앞뒤 날짜는 흐리게 */
     var monthH = '';
     if (view === 'month') {
@@ -303,6 +315,22 @@
         cells += '<button type="button" class="' + mcls + '" data-day="' + mk + '" aria-label="' + esc(dLabel(md) + (mit.length ? ' · 일정 ' + mit.length + '개' : ' · 일정 없음')) + '" aria-pressed="' + (mk === sel) + '"><span class="n">' + md.getDate() + '</span><span class="dots">' + mdots + '</span></button>';
       }
       monthH = '<div class="mg" role="group" aria-label="날짜 선택">' + cells + '</div>';
+    }
+    /* 목록 보기(2026-11-17 대표 지시 「일정만 목록표로」): 고른 달의 일정을 날짜순 표로. 메모는 빼고 일정만. 날짜를 누르면 아래에 그날 일정이 열립니다 */
+    var listH = '';
+    if (view === 'list') {
+      var lr = '', ln = 0;
+      for (var ld = new Date(mg.first.getFullYear(), mg.first.getMonth(), 1); ld.getMonth() === mg.first.getMonth(); ld = addD(ld, 1)) {
+        var lk = ymd(ld), lit = itemsFor(lk).filter(function (x) { return !(x.svc === 'mine' && x.mine && x.mine.kind === 'memo'); });
+        lit.forEach(function (x, xi) {
+          ln++;
+          var who = x.svc === 'mine' ? (x.mine && x.mine.share === 'shared' ? '공동 일정' : '내 일정') : x.svc === 'shared' ? esc(x.owner) + '님의 일정' : esc(SVC[x.svc].k || SVC[x.svc].n);
+          lr += '<tr class="' + (+ld === +t ? 'today' : '') + (lk === sel ? ' sel' : '') + (ld < t ? ' past' : '') + '">'
+            + (xi ? '' : '<th scope="row" rowspan="' + lit.length + '"><button type="button" data-day="' + lk + '" aria-pressed="' + (lk === sel) + '">' + (EN ? mdEn(ld) : (ld.getMonth() + 1) + '.' + ld.getDate()) + '<small' + (ld.getDay() === 0 ? ' class="sun"' : '') + '>' + WD[ld.getDay()] + '</small></button></th>')
+            + '<td style="--sc:var(--cal-' + x.svc + ')"><b' + (x.svc === 'mine' && x.mine && x.mine.done ? ' class="done"' : '') + '>' + esc(x.title) + '</b><small>' + who + (x.meta ? ' · ' + esc(x.meta) : '') + '</small></td></tr>';
+        });
+      }
+      listH = '<div class="lv" data-ds-new="2026-11-17">' + (ln ? '<table><caption>' + esc(mLab) + ' 일정 ' + ln + '개</caption><thead><tr><th scope="col">날짜</th><th scope="col">일정</th></tr></thead><tbody>' + lr + '</tbody></table>' : '<p class="empty">' + (root.dataset.ld ? '불러오는 중입니다.' : '이 달에는 일정이 없습니다.') + '</p>') + '</div>';
     }
     var strip = days.map(function (d) {
       var k = ymd(d), it = itemsFor(k), svcs = [];
@@ -369,13 +397,13 @@
       + ((mode === 'event' && shareCol && scope === 'shared') ? '<p style="margin:8px 2px 0;font-size:12px;line-height:1.7;opacity:.85">' + (mentionNames.length ? '공동 일정은 ' + mentionNames.map(esc).join(', ') + '님께도 보이고, 저장하면 알림이 갑니다.' : '공동 일정은 「내 계정 → 함께 쓰기」에서 캘린더를 켠 분께 보이고 알림이 갑니다. 아직 켠 분이 없습니다. <a href="/account.html" style="color:inherit;text-decoration:underline">함께 쓰기 열기</a>') + '</p>' : '')
       + ((mode === 'event' && mentionNames.length) ? '<p style="margin:8px 2px 0;font-size:12px;line-height:1.7;opacity:.8">「@이름」을 적으면 그분께 알림이 갑니다 ' + mentionNames.map(function (n) { return '<button type="button" data-men="' + esc(n) + '" style="margin:2px 4px 0 0;padding:3px 9px;border-radius:999px;border:1px solid var(--hair);background:none;color:inherit;font:inherit;font-size:12px;cursor:pointer">@' + esc(n) + '</button>'; }).join('') + '</p>' : '') : '';
     root.innerHTML = '<div class="ch"><b>일정<button type="button" class="jmp" data-jmp="1" aria-expanded="' + (root.dataset.jmp === '1') + '" aria-label="연도와 월을 골라 이동" style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;background:none;border:0;padding:4px 2px;margin:0 0 0 8px;color:inherit;font:inherit;opacity:.85"><span style="text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(127,127,127,.5)">' + esc(mLab) + ' ▾</span></button></b>'
-      + '<span class="vw" role="group" aria-label="보기 방식" data-ds-new="2026-11-13"><button type="button" data-view="week" aria-pressed="' + (view === 'week') + '">주</button><button type="button" data-view="month" aria-pressed="' + (view === 'month') + '">월</button></span>'
-      + '<button type="button" class="ib" data-nav="-7" aria-label="' + (view === 'month' ? '이전 달' : '이전 주') + '">' + ICON.prev + '</button>'
+      + '<span class="vw" role="group" aria-label="보기 방식" data-ds-new="2026-11-13"><button type="button" data-view="week" aria-pressed="' + (view === 'week') + '">주</button><button type="button" data-view="month" aria-pressed="' + (view === 'month') + '">월</button><button type="button" data-view="list" aria-pressed="' + (view === 'list') + '" aria-label="목록으로 보기">목록</button></span>'
+      + '<button type="button" class="ib" data-nav="-7" aria-label="' + (byMonth() ? '이전 달' : '이전 주') + '">' + ICON.prev + '</button>'
       + '<button type="button" class="ib" data-nav="0">오늘</button>'
-      + '<button type="button" class="ib" data-nav="7" aria-label="' + (view === 'month' ? '다음 달' : '다음 주') + '">' + ICON.next + '</button>'
+      + '<button type="button" class="ib" data-nav="7" aria-label="' + (byMonth() ? '다음 달' : '다음 주') + '">' + ICON.next + '</button>'
       + '<button type="button" class="ib" data-flt aria-pressed="' + (root.dataset.flt === '1') + '" aria-label="서비스별 표시 설정">' + ICON.filter + '</button></div>'
       + jmpH + flt
-      + (view === 'month' ? monthH : '<div class="strip" role="group" aria-label="날짜 선택">' + strip + '</div>')
+      + (view === 'list' ? listH : view === 'month' ? monthH : '<div class="strip" role="group" aria-label="날짜 선택">' + strip + '</div>')
       + '<div class="ag"><h3>' + esc(dLabel(sd)) + (+sd === +t ? ' · 오늘' : '') + '</h3>' + (rows || '<p class="empty">' + (root.dataset.ld ? '불러오는 중입니다.' : '이날은 일정이 없습니다.') + '</p>') + qa + '</div>';
     var se = root.querySelector('.dc.sel'); if (se && se.scrollIntoView && root.dataset.scroll !== '0') { try { var st = root.querySelector('.strip'); st.scrollLeft = Math.max(0, se.offsetLeft - st.clientWidth / 2 + se.clientWidth / 2); } catch (e) {} }
 
@@ -403,11 +431,11 @@
     if (!/^\d{4}-\d{2}-\d{2}$/.test(v || '')) return; var d = parse(v); if (!d || isNaN(+d)) return;
     start = monday(d); sel = ymd(d); if (!editId) root.dataset.more = ''; root.dataset.ld = '1'; render();
     loadRange(addD(start, -1), addD(start, DAYS)).then(function () { delete root.dataset.ld; render(); });
-    if (view === 'month') { var g0 = monthGrid(d); loadRange(addD(g0.from, -1), addD(g0.to, 1)).then(function () { render(); }); }
+    if (byMonth()) { var g0 = monthGrid(d); loadRange(addD(g0.from, -1), addD(g0.to, 1)).then(function () { render(); }); }
   }
   function go(n) {
     if (!editId) root.dataset.more = '';   /* 다른 주·달로 가면 접기 */
-    if (view === 'month' && n !== 0) {
+    if (byMonth() && n !== 0) {
       var c = parse(sel), nm = new Date(c.getFullYear(), c.getMonth() + (n > 0 ? 1 : -1), 1), tdy = today();
       sel = ymd(nm.getFullYear() === tdy.getFullYear() && nm.getMonth() === tdy.getMonth() ? tdy : nm); start = monday(parse(sel));
       root.dataset.ld = '1'; render(); var g = monthGrid(parse(sel));
@@ -418,12 +446,12 @@
     else { start = addD(start, n); var s = parse(sel); if (s < start || s > addD(start, DAYS - 1)) sel = ymd(n > 0 ? start : addD(start, DAYS - 1)); }
     root.dataset.ld = '1'; render();
     loadRange(addD(start, -1), addD(start, DAYS)).then(function () { delete root.dataset.ld; render(); });
-    if (view === 'month') { var g1 = monthGrid(parse(sel)); loadRange(addD(g1.from, -1), addD(g1.to, 1)).then(function () { render(); }); }
+    if (byMonth()) { var g1 = monthGrid(parse(sel)); loadRange(addD(g1.from, -1), addD(g1.to, 1)).then(function () { render(); }); }
   }
   function setView(v) {
-    view = v === 'month' ? 'month' : 'week'; try { localStorage.setItem('ds.cal.view', view); } catch (e) {}
+    view = v === 'month' ? 'month' : v === 'list' ? 'list' : 'week'; try { localStorage.setItem('ds.cal.view', view); } catch (e) {}
     start = monday(parse(sel)); render();
-    var g = view === 'month' ? monthGrid(parse(sel)) : { from: start, to: addD(start, DAYS - 1) };
+    var g = byMonth() ? monthGrid(parse(sel)) : { from: start, to: addD(start, DAYS - 1) };
     loadRange(addD(g.from, -1), addD(g.to, 1)).then(function () { render(); });
   }
 
@@ -616,7 +644,7 @@
       if (b.dataset.day) {
         var pm = parse(sel).getMonth(); if (sel !== b.dataset.day && !editId) root.dataset.more = '';   /* 다른 날로 가면 펼친 입력 칸을 접습니다(2026-11-13) */
         sel = b.dataset.day; root.dataset.scroll = '0'; render(); delete root.dataset.scroll;
-        if (view === 'month' && parse(sel).getMonth() !== pm) { var gx = monthGrid(parse(sel)); loadRange(addD(gx.from, -1), addD(gx.to, 1)).then(function () { render(); }); }
+        if (byMonth() && parse(sel).getMonth() !== pm) { var gx = monthGrid(parse(sel)); loadRange(addD(gx.from, -1), addD(gx.to, 1)).then(function () { render(); }); }
         return;
       }
       if (b.dataset.nav != null) { go(+b.dataset.nav); return; }
@@ -742,7 +770,7 @@
     }).catch(function () { prefsTable = false; });
     H.sb.rpc('ds_calendar_mention_names').then(function (r) { if (r && !r.error && Array.isArray(r.data) && r.data.length) { mentionNames = r.data.filter(function (n) { return typeof n === 'string' && n; }).slice(0, 8); if (!root.dataset.ld) render(); } }).catch(function () {});
     var g0 = monthGrid(today()), wins = [loadRange(addD(start, -1), addD(start, DAYS))];
-    if (view === 'month') wins.push(loadRange(addD(g0.from, -1), addD(g0.to, 1)));
+    if (byMonth()) wins.push(loadRange(addD(g0.from, -1), addD(g0.to, 1)));
     Promise.all([pp, loadBase()].concat(wins)).then(function () { delete root.dataset.ld; render(); deepLink(); });
   }
   /* 홈 한 줄 기록에서 넘어온 일정 고치기·옮기기·지우기(2026-11-17): /?cal=1&day=YYYY-MM-DD&edit=<id>[&to=YYYY-MM-DD][&del=1]
@@ -766,8 +794,8 @@
   function reloadVisible() {
     if (!root || !H || busy || editId) return;
     Object.keys(loadedWin).forEach(function (k) { delete loadedWin[k]; }); ranged = {}; mine = {};
-    var g = view === 'month' ? monthGrid(parse(sel)) : { from: start, to: addD(start, DAYS - 1) };
-    var wins = [loadRange(addD(start, -1), addD(start, DAYS))]; if (view === 'month') wins.push(loadRange(addD(g.from, -1), addD(g.to, 1)));
+    var g = byMonth() ? monthGrid(parse(sel)) : { from: start, to: addD(start, DAYS - 1) };
+    var wins = [loadRange(addD(start, -1), addD(start, DAYS))]; if (byMonth()) wins.push(loadRange(addD(g.from, -1), addD(g.to, 1)));
     Promise.all(wins).then(function () { if (!editId) render(); });
   }
   var hiddenAt = 0;

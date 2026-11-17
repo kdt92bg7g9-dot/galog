@@ -1059,7 +1059,7 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
     function put() {
       if (document.getElementById('ds-svc-note') || !document.body) return;
       var p = document.createElement('p'); p.id = 'ds-svc-note'; p.textContent = hit[1];
-      p.style.cssText = 'max-width:880px;margin:0 auto;padding:16px 16px calc(28px + env(safe-area-inset-bottom));font-size:11px;line-height:1.7;color:#8E8D8A;word-break:keep-all;text-align:center';
+      p.style.cssText = 'max-width:880px;margin:0 auto;padding:16px 16px calc(28px + env(safe-area-inset-bottom));font-size:12px;line-height:1.7;color:inherit;opacity:.7;word-break:keep-all;text-align:center';
       document.body.appendChild(p);
       /* v2.74.1: Asset(Next) 는 화면이 다시 그려질 때 내용이 문구 뒤에 끼어들어 문구가 맨 위로 올라갈 수 있어, 항상 맨 아래로 되돌려 둡니다 */
       var raf = 0;

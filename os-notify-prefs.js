@@ -87,15 +87,15 @@
       + '#notif-prefs-root .np-body{padding:0 14px 16px}'
       + '#notif-prefs-root .np-push{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin-bottom:10px;border:1px solid rgba(244,243,239,.12);border-radius:12px;background:rgba(244,243,239,.03)}'
       + '#notif-prefs-root .np-push b{font-size:13px}#notif-prefs-root .np-push small{display:block;margin-top:2px;font-size:11px;color:#8E8D8A;line-height:1.5}'
-      + '#notif-prefs-root #np-push{flex:0 0 auto;font:inherit;font-size:12px;padding:9px 14px;border-radius:8px;border:1px solid rgba(244,243,239,.24);background:transparent;color:#F4F3EF;cursor:pointer}'
+      + '#notif-prefs-root #np-push{flex:0 0 auto;font:inherit;font-size:12px;padding:9px 14px;border-radius:8px;border:1px solid rgba(127,127,127,.5);background:transparent;color:inherit;cursor:pointer}'
       + '#notif-prefs-root .np-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:start}@media(min-width:680px){#notif-prefs-root .np-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}'
-      + '#notif-prefs-root .np-svc{min-width:0;border:1px solid rgba(244,243,239,.14);border-radius:14px;background:rgba(244,243,239,.02)}#notif-prefs-root .np-svc[open]{border-color:rgba(195,180,242,.5)}'
+      + '#notif-prefs-root .np-svc{min-width:0;border:1px solid rgba(127,127,127,.3);border-radius:14px;background:rgba(244,243,239,.02)}#notif-prefs-root .np-svc[open]{border-color:rgba(195,180,242,.5)}'
       + '#notif-prefs-root .np-cs{gap:10px;padding:12px 12px 12px 14px;min-height:60px!important;cursor:pointer}'
       + '#notif-prefs-root .np-dot{flex:none;width:10px;height:10px;border-radius:50%}'
-      + '#notif-prefs-root .np-cn{flex:1;min-width:0}#notif-prefs-root .np-cn b{display:block;font-size:14px;letter-spacing:-.01em;word-break:keep-all}#notif-prefs-root .np-cn small{display:block;margin-top:2px;font-size:12px;color:#A3A29E}'
+      + '#notif-prefs-root .np-cn{flex:1;min-width:0}#notif-prefs-root .np-cn b{display:block;font-size:14px;letter-spacing:-.01em;word-break:keep-all}#notif-prefs-root .np-cn small{display:block;margin-top:2px;font-size:12px;color:inherit;opacity:.68}'
       + '#notif-prefs-root .np-all{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;min-height:44px;cursor:pointer}'
       + '#notif-prefs-root .np-ch{flex:none;font-style:normal;font-size:20px;color:#8E8D8A;transition:transform .2s}#notif-prefs-root .np-svc[open]>.np-cs .np-ch{transform:rotate(90deg)}'
-      + '#notif-prefs-root .np-in{padding:0 14px 12px;border-top:1px solid rgba(244,243,239,.08)}'
+      + '#notif-prefs-root .np-in{padding:0 14px 12px;border-top:1px solid rgba(127,127,127,.2)}'
       /* 켬·끔 색을 확실히 다르게(2026-11-15 대표 지시): 끔 = 빈 칸(회색 테두리) · 켬 = 보라 칸 + 검은 체크 · 쓸 수 없음 = 흐리게 */
       + '#notif-prefs-root input[type=checkbox]{-webkit-appearance:none;appearance:none;width:22px!important;height:22px!important;min-height:0!important;padding:0!important;margin:0!important;flex:0 0 auto;border-radius:6px;border:2px solid #6A6970;background:transparent;cursor:pointer;display:inline-grid;place-content:center;transition:background .15s,border-color .15s}'
       + '#notif-prefs-root input[type=checkbox]:checked{background:#C3B4F2;border-color:#C3B4F2}'
@@ -105,7 +105,7 @@
       + '#notif-prefs-root label{white-space:nowrap;word-break:keep-all;min-height:32px}'
       + '#notif-prefs-root details>summary{list-style:none;display:flex;align-items:center;min-height:36px}'
       + '#notif-prefs-root details>summary::-webkit-details-marker{display:none}'
-      + '#notif-prefs-root .np-evt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:8px 0;border-top:1px dashed rgba(244,243,239,.08)}'
+      + '#notif-prefs-root .np-evt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:8px 0;border-top:1px dashed rgba(127,127,127,.25)}'
       + '#notif-prefs-root .np-evt>span.np-lbl{flex:1 1 100%;min-width:0;word-break:keep-all;line-height:1.4}'
       + '#notif-prefs-root .np-evt>label{flex:0 0 auto;gap:6px!important;font-size:12px!important}'
       + '@media(min-width:640px){#notif-prefs-root .np-evt>span.np-lbl{flex:1 1 0}}'
@@ -139,14 +139,14 @@
         + '<i class="np-ch" aria-hidden="true">›</i></summary><div class="np-in">';
       cats.forEach(function (c) {
         var con = on && catOn(s, c);
-        h += '<details data-ok="' + s + '|' + c + '"' + (openC[s + '|' + c] ? ' open' : '') + ' style="margin:8px 0 0 0"><summary style="cursor:pointer;font-size:12.5px;font-weight:600;color:' + (on ? '#F4F3EF' : '#5f5e5c') + '">'
+        h += '<details data-ok="' + s + '|' + c + '"' + (openC[s + '|' + c] ? ' open' : '') + ' style="margin:8px 0 0 0"><summary style="cursor:pointer;font-size:12.5px;font-weight:600;color:' + (on ? 'inherit' : '#8E8D8A') + '">'
           + '<label style="display:inline-flex;align-items:center;gap:6px" onclick="event.stopPropagation()">'
           + '<input type="checkbox" data-svc="' + s + '" data-cat="' + c + '"' + (on && catOn(s, c) ? ' checked' : '') + (on ? '' : ' disabled') + '> ' + c + '</label></summary>'
           + '<div style="margin:6px 0 0 18px">';
         catalog.forEach(function (e) {
           if (e.service !== s || e.category !== c) return;
           var p = pref(s, c, e.event_key);
-          h += '<div class="np-evt" style="font-size:12px;color:' + (con ? '#F4F3EF' : '#5f5e5c') + '">'
+          h += '<div class="np-evt" style="font-size:12px;color:' + (con ? 'inherit' : '#8E8D8A') + '">'
             + '<span class="np-lbl">' + e.label + '</span>'
             + ['in_app_enabled', 'push_enabled', 'email_enabled'].map(function (ch) {
                 return '<label style="display:inline-flex;align-items:center;gap:3px;font-size:11px;color:#8E8D8A;cursor:' + (con ? 'pointer' : 'not-allowed') + '">'

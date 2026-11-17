@@ -1,3 +1,8 @@
+## v3.53.99 — Calendar list view (2026-11-17)
+
+- The Calendar has a new List view: one month of events in a table by date. Select a date to open that day's events below.
+- Fixed notification settings text that was hard to read in light mode.
+
 ## v3.53.98 — Polish (2026-11-17)
 
 - Refined motion and artwork on some screens.

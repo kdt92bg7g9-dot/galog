@@ -1508,5 +1508,6 @@
   "-:가입 요청(관리자 기능)": "-:Sign-up request (admin feature)",
   "명": " people"
  },
- "@cmp": {}
+ "@cmp": {},
+ "<b class=\"cvstart__t\">쓰던 이력서가 있으십니까?</b>": "<b class=\"cvstart__t\">Already have a résumé?</b>"
 }
