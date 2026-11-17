@@ -1,3 +1,7 @@
+## v3.53.114 — Stability (2026-11-17)
+
+- Made internal improvements for running the service.
+
 ## v3.53.113 — Sign-up screen tidy-up (2026-11-17)
 
 - The "Choose a plan" link on the sign-up screen is hidden for now, and business plan questions go to the messenger.
