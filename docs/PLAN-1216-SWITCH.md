@@ -22,6 +22,6 @@
 
 ## 계획서(Project)를 일곱 번째 서비스로 — 12/16 에 함께 켬 (2026-11-17 대표 지시)
 대표: 「계획서도 엄연한 서비스 — 무료 체험에는 다른 서비스처럼 포함, 나머지는 선택에 따라」. 지금 약관(11/21 판)은 「플랜을 이용하는 동안 함께」라서, 운영 전환은 12/16 판 시행과 같이 한다(그 전에 바꾸면 새로 가입하는 사람에게 약관보다 불리).
-- 준비 끝(v3.53.108): sql/1195(서비스 목록에 project · 권한 표 점검 · 이용 중인 계정에 같은 기간 권한 · ds_proj_allowed) — 스테이징 적용·확인. 화면은 서버 목록에 project 가 있으면 새 방식, 없으면 예전 방식으로 스스로 바뀜(project/app.js · service-intro.js · datasmith-os.js · membership-ui.js PJ_SVC).
-- 12/16 당일 할 일: ① 운영 sql/1195(대표 「실행해」) ② welcome.html 플랜 카드 막대를 일곱 칸(고르는 여섯 + Business)으로, 「맨 끝 푸른 막대는 계획서」 범례와 계획서 안내 두 줄(628·738행 근처) 새 문구로 ③ global-nav.js 계획서 accessNote ④ 최고관리자 권한 설정에 계획서가 나오는지 확인(admin-members.html).
+- 준비 끝(v3.53.108): sql/1196(서비스 목록에 project · 권한 표 점검 · 이용 중인 계정에 같은 기간 권한 · ds_proj_allowed) — 스테이징 적용·확인. 화면은 서버 목록에 project 가 있으면 새 방식, 없으면 예전 방식으로 스스로 바뀜(project/app.js · service-intro.js · datasmith-os.js · membership-ui.js PJ_SVC).
+- 12/16 당일 할 일: ① 운영 sql/1196(대표 「실행해」) ② welcome.html 플랜 카드 막대를 일곱 칸(고르는 여섯 + Business)으로, 「맨 끝 푸른 막대는 계획서」 범례와 계획서 안내 두 줄(628·738행 근처) 새 문구로 ③ global-nav.js 계획서 accessNote ④ 최고관리자 권한 설정에 계획서가 나오는지 확인(admin-members.html).
 - 12/16 판 약관(upcoming)에는 반영함: 정의·제6조·바뀐 점 요약.

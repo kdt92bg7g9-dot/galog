@@ -1,6 +1,6 @@
 ## v3.53.108 — 계획서를 일곱 번째 서비스로: 준비(운영 전환은 12/16) (2026-11-17)
 - 대표 지시 「계획서도 엄연한 서비스 — 무료 체험에는 포함, 나머지는 선택」. 지금까지는 「다른 서비스가 하나라도 있으면 열리는 덤」이라 서비스 목록·최고관리자 권한 설정에 없었음.
-- sql/1195-project-as-service.sql(+rollback): 서비스 목록에 project(counted), 권한 표 점검에 project, 이용 중인 계정에 같은 기간 계획서 권한(표식 note '1195…'), ds_proj_allowed = has_service_access('project'). 스테이징 적용·확인(목록 7개, 6명에게 권한). **운영은 12/16 판 시행과 함께**(지금 약관은 「플랜 이용 중 함께」라 먼저 바꾸면 새 가입자에게 약관보다 불리).
+- (번호 겹침으로 1196 으로 바꿈 — 다른 작업이 1195 를 씀) sql/1196-project-as-service.sql(+rollback): 서비스 목록에 project(counted), 권한 표 점검에 project, 이용 중인 계정에 같은 기간 계획서 권한(표식 note '1196…' — 스테이징에 이미 넣은 6줄은 '1195…'로 들어가 있어 맞춰 고침), ds_proj_allowed = has_service_access('project'). 스테이징 적용·확인(목록 7개, 6명에게 권한). **운영은 12/16 판 시행과 함께**(지금 약관은 「플랜 이용 중 함께」라 먼저 바꾸면 새 가입자에게 약관보다 불리).
 - 화면은 두 상태 모두에서 작동: project/app.js·service-intro.js·datasmith-os.js 는 서버 목록에 project 가 있으면 그 권한, 없으면 예전 규칙. membership-ui.js 는 PJ_SVC(서버 목록에 project) 일 때만 새 막대(일곱 칸, 개수만큼)·새 안내.
 - policies/upcoming/terms-2026-12-16.html: 정의·제6조·바뀐 점 요약을 새 방식으로(기존 이용자는 기간 끝까지 유지 문장 포함).
 - docs/PLAN-1216-SWITCH.md 에 12/16 당일 할 일 추가(welcome 플랜 카드 막대·범례·안내 문구, global-nav accessNote, 운영 SQL).

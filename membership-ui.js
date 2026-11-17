@@ -63,7 +63,7 @@
   /* 가입 화면용: welcome 의 등급 카드와 같은 모양. 눌러서 고릅니다. */
   var KO = true;   /* 2026-11-16: 계획서 안내는 영어판에도 */
   /* 계획서(Project, 2026-11-16 대표 지시): 무료 플랜을 포함한 모든 플랜에 기본 포함 — 일곱째 칸(남보라)은 늘 켜 둡니다. 한국어판만 */
-  /* 2026-11-17 대표 지시: 계획서도 서비스 하나(체험에는 포함, 유료 플랜에서는 골라야 씀). 서버 서비스 목록에 project 가 들어온 뒤(PJ_SVC — sql/1195 운영 적용)부터 새 안내·새 막대로 바뀌고, 그 전에는 지금 약관대로(플랜 이용 중 함께) 보입니다 */
+  /* 2026-11-17 대표 지시: 계획서도 서비스 하나(체험에는 포함, 유료 플랜에서는 골라야 씀). 서버 서비스 목록에 project 가 들어온 뒤(PJ_SVC — sql/1196 운영 적용)부터 새 안내·새 막대로 바뀌고, 그 전에는 지금 약관대로(플랜 이용 중 함께) 보입니다 */
   var PJ_SVC = false;
   function pjNote() { return '<p class="lvp-pj" data-ds-new="2026-11-16" style="margin:10px 0 0;font-size:12.5px;line-height:1.6;color:var(--u-mid,var(--mid))"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#9AA6F2;margin-right:6px;vertical-align:0"></i>' + (PJ_SVC ? '계획서(Project)도 서비스 하나입니다. 7일 무료 체험에는 함께 들어 있고, 유료 플랜에서는 고른 서비스에 계획서가 있어야 쓸 수 있습니다. 적어 둔 기록은 그대로 보관됩니다. 기준은 이용약관을 따르며 바뀔 수 있습니다.' : '계획서(Project)는 7일 무료 체험 기간과 플랜을 이용하는 동안 쓸 수 있습니다. 체험이 끝난 뒤에는 플랜을 이용해야 하며, 적어 둔 기록은 그대로 보관됩니다. 기준은 이용약관을 따르며 바뀔 수 있습니다.') + '</p>'; }
   var TIER_LV = { free: 0, plus: 1, premium: 2, elite: 3, master: 4, business: 3, super: 5 };
