@@ -1,3 +1,9 @@
+## v3.53.123 — Everwalk 홈 화면 아이콘 · 파비콘을 새 로고(선 — 틈 — 짧은 선 — 별)로 (2026-11-18)
+- 대표 지시(「홈화면 추가 시 로고 및 파비콘도 다 바꿔야 해」). 만드는 도구 `scripts/everwalk/icons.py` → `pet/everwalk/icons/` 7개(512 · 192 · 애플 180 · 둥글게 잘리는 용 · 48 · 32 · svg). 작은 크기(48 · 32)는 작은 별 · 점을 빼고 선을 굵게, 틈을 넓게.
+- Everwalk Care(everwalk.app/care)는 그동안 DATASMITH Pet 아이콘(검은 바탕 발바닥)이 나왔음 → 만들 때 Everwalk 아이콘으로 덮어씀(care_build.py). DATASMITH Pet 의 아이콘은 그대로.
+- everwalk.app 을 홈 화면에 추가했을 때 이름: 「Rainbow Meadow by Everwalk」 → 「Everwalk」(첫 화면이 열리므로), 설명도 두 갈래를 담게.
+- 확인은 시험 브라우저에서만(실제 휴대폰 홈 화면 추가는 대표 확인 필요 — 이미 추가한 아이콘은 지우고 다시 추가해야 바뀜).
+
 ## v3.53.122 — everwalk 만드는 도구를 비공개 저장소로, 공개 저장소에는 완성된 파일만 · Tailstar 여러 변경 기록 (2026-11-17)
 - 대표 결정(「최대한 다른 사람이 못 가져가게」): everwalk 저장소(공개 — GitHub Pages 가 무료 요금제에서는 공개 저장소만 받음)에서 만드는 도구와 원본(tools/)을 이 저장소 `scripts/everwalk/` 로 옮김(배포에서 빠지는 폴더). 쓰는 법이 바뀜: `python3 scripts/everwalk/build.py <everwalk 저장소 경로>`(처음 한 번 `scripts/everwalk` 에서 `npm install` — terser). 내보낼 때 주석(작업 메모)을 빼고 코드를 줄임(tidy · EW_NOMIN=1 이면 건너뜀 — 시험용). everwalk 저장소의 지난 기록 81개는 지우고 완성 파일 한 번의 기록으로 새로 시작(강제 올리기), 지난 기록 전체는 `scripts/everwalk/history-until-2026-11-17.bundle` 에 보관(되살리기: git clone <bundle>). 줄인 뒤 시험: Tailstar 달리기 · 오래 달리기 · 계정 합치기, 돌봄 화면 17개, 로그인 · 탈퇴 · 약관, 첫 화면, 들판 열기 — 오류 없음.
 - EVERWALK 로고의 선과 별 사이 틈: 움직임을 만들 때 별 둘레를 오려 생긴 자국이었으나, 대표 뜻에 따라 고치지 않고 그대로 둠(뜻을 담기로).

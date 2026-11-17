@@ -104,6 +104,10 @@ def build(site, HERE, sburl, sbkey, TOOLS):
         dst.write_text(s)
     kk = (lambda x: ko(x)) if LANG == 'kr' else (lambda x: x)
     (out / 'boot.js').write_text(((T / 'link.kr.js').read_text() + '\n' if LANG == 'kr' else '') + kk((T / 'boot.js').read_text().replace('__SBURL__', sburl).replace('__SBKEY__', sbkey).replace('__V__', V))); shutil.copy(T / 'care.css', out / 'care.css'); (out / 'units.js').write_text(kk((T / 'units.js').read_text())); shutil.copy(T / 'look.js', out / 'look.js')
+    # 아이콘 · 파비콘은 Everwalk 것으로(홈 화면에 추가했을 때 DATASMITH Pet 그림이 나오지 않게)
+    ic = HERE / 'icons'; img = out / 'assets' / 'img'
+    for a, b in [('icon-192.png', 'icon-192.png'), ('icon-512.png', 'icon-512.png'), ('icon-maskable.png', 'icon-maskable.png'), ('apple-touch-icon.png', 'apple-touch-icon.png'), ('favicon-32.png', 'favicon-32.png'), ('icon.svg', 'favicon.svg'), ('icon.svg', 'favicon-light.svg')]:
+        assert (ic / a).exists() and (img / b).exists(), ('아이콘 자리를 찾지 못했습니다', a, b); shutil.copy(ic / a, img / b)
     for x in srcs: assert (HERE / x.split('?')[0].lstrip('/')).exists(), ('care: 없는 파일', x)
     for f in out.rglob('*.js'):
         if 'vendor' not in f.parts: subprocess.run(['node', '--check', str(f)], check=True)

@@ -289,7 +289,9 @@ def main():
             (HERE / (n + '.html')).write_text('<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>Everwalk</title><meta http-equiv="refresh" content="0;url=' + to + '"><script>location.replace("' + to + '");</script></head><body><a href="' + to + '">' + ('이용약관' if n == 'terms' else '개인정보 처리방침') + '</a></body></html>')
             continue
         (HERE / (n + '.html')).write_text(md2html((TOOLS / (n + '.md')).read_text(), ttl))
-    if LANG == 'kr': (HERE / 'about.html').write_text(track_tag((TOOLS / 'about.kr.html').read_text()))   # Everwalk 소개(2026-11-17 대표 지시: 로고의 틈에 담은 뜻 · 브랜드 철학)
+    if LANG == 'kr': (HERE / 'about.html').write_text(track_tag((TOOLS / 'about.kr.html').read_text()))
+    mf = HERE / 'manifest.webmanifest'; mj = json.loads(mf.read_text()); assert mj.get('start_url') == '/', mj.get('start_url')
+    mj.update(name='Everwalk', short_name='Everwalk', description='곁에 있는 아이의 오늘을 기록하고, 별이 된 아이와 다시 걷는 곳'); mf.write_text(json.dumps(mj, ensure_ascii=False, indent=2) + '\n')   # 홈 화면에 추가하면 첫 화면이 열림 — 이름은 Everwalk   # Everwalk 소개(2026-11-17 대표 지시: 로고의 틈에 담은 뜻 · 브랜드 철학)
     care_build.LANG = LANG
     care_build.build(site, HERE, sburl, sbkey, TOOLS)   # 돌봄 기록(/care/)
     shutil.copy(site / 'sw.js', HERE / 'sw.js')

@@ -1,3 +1,8 @@
+## v3.53.123 — New Everwalk icon (2026-11-18)
+
+- The Everwalk home screen icon and browser tab icon now use the new shooting star mark.
+- Added an About Everwalk page.
+
 ## v3.53.122 — Housekeeping (2026-11-17)
 
 - Nothing changes on screen. We tidied up how the service is managed behind the scenes.
