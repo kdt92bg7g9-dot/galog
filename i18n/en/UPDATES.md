@@ -1,3 +1,8 @@
+## v3.53.126 — Tailstar feels more alive (2026-11-18)
+
+- Tailstar now opens with a short intro, and buttons and screens respond with motion.
+- If Reduce Motion is on for your device, these effects stay off.
+
 ## v3.53.125 — Everwalk meadow screen cleanup (2026-11-18)
 
 - Fixed the buttons at the top of the meadow overlapping on phones.
