@@ -25,7 +25,7 @@ import DateField from './DateField';
 import BookSummaryView from './BookSummaryView';
 import BookBulk from './BookBulk';
 
-type Form = { id: string | null; kind: BookKind; date: string; amount: string; category: string; memo: string; createdAt?: string; repeat: number };
+type Form = { id: string | null; kind: BookKind; date: string; amount: string; category: string; memo: string; createdAt?: string; repeat: number; link?: string };
 const blank = (kind: BookKind = 'expense'): Form => ({ id: null, kind, date: todayText(), amount: '', category: kind === 'expense' ? 'food' : 'salary', memo: '', repeat: 1 });
 const shortEmail = (e: string) => e.split('@')[0] || e;
 
@@ -97,7 +97,8 @@ export default function BookPage() {
       /* 날짜(어제·N일 전)와 매달 반복 횟수도 한 줄에서 넘어옵니다(2026-11-15) */
       const dt = /^\d{4}-\d{2}-\d{2}$/.test(q.get('date') || '') ? (q.get('date') as string) : todayText();
       const rep = Math.max(1, Math.min(MAX_REPEAT, Math.floor(Number(q.get('rep') || 1)) || 1));
-      setForm({ ...blank(kind), date: dt, repeat: rep, amount: amt, category: cat, memo: (q.get('memo') || '').slice(0, MAX_MEMO) });
+      const lk = /^biz:[0-9a-f-]{36}:\d{4}-\d{2}:(draw|salary)$/.test(q.get('link') || '') ? (q.get('link') as string) : undefined;   /* 매출·손익에서 옮겨 적는 달의 표식 */
+      setForm({ ...blank(kind), date: dt, repeat: rep, amount: amt, category: cat, memo: (q.get('memo') || '').slice(0, MAX_MEMO), link: lk });
       setMsg('홈에서 적은 내용을 채웠습니다. 맞으면 「저장」을 누르시길 바랍니다.');
       setTimeout(() => formRef.current?.scrollIntoView({ block: 'start' }), 80);
     }
@@ -126,7 +127,7 @@ export default function BookPage() {
   function save() {
     const amount = moneyToNumber(form.amount);
     if (!amount || amount <= 0) { setMsg('금액을 적어 주시길 바랍니다.'); return; }
-    const row = makeEntry({ kind: form.kind, date: form.date, amount, category: form.category, memo: form.memo }, form.id ?? newId('bk'));
+    const row = makeEntry({ kind: form.kind, date: form.date, amount, category: form.category, memo: form.memo, link: form.link }, form.id ?? newId('bk'));
     if (!row) { setMsg('날짜와 금액을 다시 확인해 주시길 바랍니다.'); return; }
     const next: BookEntry = form.id ? { ...row, createdAt: form.createdAt ?? row.createdAt, updatedAt: new Date().toISOString() } : row;
     const before = loadBook();
@@ -190,7 +191,7 @@ export default function BookPage() {
   }
 
   function edit(e: BookEntry) {
-    setForm({ id: e.id, kind: e.kind, date: e.date, amount: String(e.amount), category: e.category, memo: e.memo ?? '', createdAt: e.createdAt, repeat: 1 });
+    setForm({ id: e.id, kind: e.kind, date: e.date, amount: String(e.amount), category: e.category, memo: e.memo ?? '', createdAt: e.createdAt, repeat: 1, link: e.link });
     setMsg(''); setArmed(null);
     formRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
   }

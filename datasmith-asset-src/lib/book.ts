@@ -22,6 +22,8 @@ export type BookEntry = {
   amount: number;
   category: string;
   memo?: string;
+  /** 다른 서비스와 이은 표식(2026-11-17): 'biz:<사업장 번호>:<YYYY-MM>:<draw|salary>' — 매출·손익에서 옮겨 적은 달을 메모 글자 대신 이것으로 알아봄 */
+  link?: string;
   createdAt: string;
   updatedAt?: string;
 };
@@ -94,6 +96,7 @@ export function isBookRow(v: unknown): v is BookRow {
   if (r.kind !== 'income' && r.kind !== 'expense') return false;
   if (!isBookDate(r.date)) return false;
   if (r.memo != null && (typeof r.memo !== 'string' || r.memo.length > MAX_MEMO)) return false;
+  if (r.link != null && (typeof r.link !== 'string' || !/^biz:[0-9a-f-]{36}:\d{4}-\d{2}:(draw|salary)$/.test(r.link))) return false;
   return true;
 }
 
@@ -220,9 +223,9 @@ export function spentDiff(rows: BookRow[], ym: string): number | null {
   return cur.reduce((s, e) => s + e.amount, 0) - old.reduce((s, e) => s + e.amount, 0);
 }
 
-export function makeEntry(input: { kind: BookKind; date: string; amount: number; category: string; memo?: string }, id: string, now: Date = new Date()): BookEntry | null {
+export function makeEntry(input: { kind: BookKind; date: string; amount: number; category: string; memo?: string; link?: string }, id: string, now: Date = new Date()): BookEntry | null {
   const memo = (input.memo ?? '').trim().slice(0, MAX_MEMO);
-  const row: BookEntry = { id, type: 'entry', kind: input.kind, date: input.date, amount: Math.round(input.amount), category: input.category, createdAt: now.toISOString(), ...(memo ? { memo } : {}) };
+  const row: BookEntry = { id, type: 'entry', kind: input.kind, date: input.date, amount: Math.round(input.amount), category: input.category, createdAt: now.toISOString(), ...(memo ? { memo } : {}), ...(input.link ? { link: input.link } : {}) };
   return isBookRow(row) ? row : null;
 }
 export function makeBudget(category: string, amount: number, now: Date = new Date()): BookBudget | null {

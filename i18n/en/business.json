@@ -1889,5 +1889,14 @@
  "(세금 전)입니다. 실제로 내 통장에 옮긴 돈을 개인 가계부에 「사업소득」으로 적으시길 바랍니다(영업이익을 채워 두니 옮긴 금액으로 고쳐 저장).</p><div class=\"row\"><a class=\"btn pri\" href=\"/asset/book/?add=1&amp;qa=1&amp;kind=income&amp;cat=biz&amp;amt=": " (pre-tax). Add the money you actually moved to your own account as “Business income” in your personal budget (we fill in operating profit — change it to the amount you moved before saving).</p><div class=\"row\"><a class=\"btn pri\" href=\"/asset/book/?add=1&amp;qa=1&amp;kind=income&amp;cat=biz&amp;amt=",
  "월 사업에서 받은 돈": " owner's draw",
  "\">가계부에 사업에서 받은 돈 적기</a></div></div>": "\">Add owner's draw to budget</a></div></div>",
- "<div class=\"card\" data-ds-new=\"2026-11-17\"><h2>대표 급여 확인</h2><p class=\"sub\">개인사업자는 대표 본인에게 준 돈이 비용이 아니라 「가져간 돈」입니다. 비용으로 적으면 이익이 줄어 보이고, 가계부 수입과 두 번 잡힐 수 있습니다. 정확한 처리는 세무 전문가와 확인하시길 바랍니다.</p></div>": "<div class=\"card\" data-ds-new=\"2026-11-17\"><h2>Check owner's salary</h2><p class=\"sub\">For a sole proprietor, money paid to yourself is an owner's draw, not an expense. Recording it as an expense makes profit look lower and can be counted twice with your budget income. Please confirm the right treatment with a tax professional.</p></div>"
+ "<div class=\"card\" data-ds-new=\"2026-11-17\"><h2>대표 급여 확인</h2><p class=\"sub\">개인사업자는 대표 본인에게 준 돈이 비용이 아니라 「가져간 돈」입니다. 비용으로 적으면 이익이 줄어 보이고, 가계부 수입과 두 번 잡힐 수 있습니다. 정확한 처리는 세무 전문가와 확인하시길 바랍니다.</p></div>": "<div class=\"card\" data-ds-new=\"2026-11-17\"><h2>Check owner's salary</h2><p class=\"sub\">For a sole proprietor, money paid to yourself is an owner's draw, not an expense. Recording it as an expense makes profit look lower and can be counted twice with your budget income. Please confirm the right treatment with a tax professional.</p></div>",
+ ":salary\">가계부에 대표 급여 적기</a></div></div>": ":salary\">Add director's salary to budget</a></div></div>",
+ ":draw\">가계부에 사업에서 받은 돈 적기</a></div></div>": ":draw\">Add owner's draw to budget</a></div></div>",
+ "<div class=\"card\" data-ds-new=\"2026-11-17\"><h2 data-fold-label=\"대표·회사 돈\">대표와 회사 사이의 돈(참고)</h2>": "<div class=\"card\" data-ds-new=\"2026-11-17\"><h2 data-fold-label=\"Director & company\">Money between you and the company (reference)</h2>",
+ " 「가지급·대표 인출」 항목 ": " “advances / director withdrawals” categories ",
+ " — 대표가 급여 없이 가져간 돈은 회사가 대표에게 빌려준 돈(가지급금)으로 남아 세금 문제가 생길 수 있습니다.</p>": " — money a director takes without salary stays as a loan from the company to the director, which can cause tax issues.</p>",
+ "<p class=\"sub\">올해 대표 개인 돈으로 낸 사업 경비 ": "<p class=\"sub\">Business costs you paid personally this year ",
+ "(이 기기 가계부 기준) — 회사가 대표에게 돌려줄 돈(가수금)으로 정리될 수 있습니다.</p>": " (from the budget on this device) — may be settled as money the company owes you.</p>",
+ "<p class=\"note\">정확한 정리 방법은 세무 전문가와 확인하시길 바랍니다.</p></div>": "<p class=\"note\">Please confirm the right treatment with a tax professional.</p></div>",
+ " <span class=\"muted\" data-ds-new=\"2026-11-17\">(가계부 물건 목록에도 있음)</span>": " <span class=\"muted\" data-ds-new=\"2026-11-17\">(also in your budget items)</span>"
 }

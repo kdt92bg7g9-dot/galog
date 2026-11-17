@@ -176,8 +176,14 @@
       if (curP() && curP().user_id === S.uid && t.OP > 0 && S.month < ym(new Date())) {   /* 끝난 달만(이번 달은 아직 숫자가 바뀜 — 검토 지적) */
         var LS = curP().link_settings || {}, shr = LS.share ? LS.share / 100 : 1, myOP = Math.round(t.OP * shr), pnm = String(curP().name || '내 사업장').slice(0, 40);
         html += LS.entity === 'corp'
-          ? '<div class="card" data-ds-new="2026-11-17"><h2>개인 가계부와 연동</h2><p class="sub">법인의 영업이익은 회사 돈이라 개인 수입이 아닙니다. 대표 급여로 받은 돈(통장에 들어온 금액)을 가계부 「급여」로 적으시길 바랍니다.</p><div class="row"><a class="btn pri" href="/asset/book/?add=1&amp;qa=1&amp;kind=income&amp;cat=salary&amp;memo=' + encodeURIComponent((pnm + ' ' + (+S.month.slice(5, 7)) + '월 대표 급여').slice(0, 80)) + '">가계부에 대표 급여 적기</a></div></div>'
-          : '<div class="card" data-ds-new="2026-11-17"><h2>개인 가계부와 연동</h2><p class="sub">' + esc(mLabel(S.month)) + ' 영업이익' + (shr < 1 ? '의 내 몫(' + LS.share + '%) ' : ' ') + won(myOP) + '(세금 전)입니다. 실제로 내 통장에 옮긴 돈을 개인 가계부에 「사업소득」으로 적으시길 바랍니다(영업이익을 채워 두니 옮긴 금액으로 고쳐 저장).</p><div class="row"><a class="btn pri" href="/asset/book/?add=1&amp;qa=1&amp;kind=income&amp;cat=biz&amp;amt=' + myOP + '&amp;memo=' + encodeURIComponent((pnm + ' ' + (+S.month.slice(5, 7)) + '월 사업에서 받은 돈').slice(0, 80)) + '">가계부에 사업에서 받은 돈 적기</a></div></div>';
+          ? '<div class="card" data-ds-new="2026-11-17"><h2>개인 가계부와 연동</h2><p class="sub">법인의 영업이익은 회사 돈이라 개인 수입이 아닙니다. 대표 급여로 받은 돈(통장에 들어온 금액)을 가계부 「급여」로 적으시길 바랍니다.</p><div class="row"><a class="btn pri" href="/asset/book/?add=1&amp;qa=1&amp;kind=income&amp;cat=salary&amp;memo=' + encodeURIComponent((pnm + ' ' + (+S.month.slice(5, 7)) + '월 대표 급여').slice(0, 80)) + '&amp;link=biz:' + curP().id + ':' + S.month + ':salary">가계부에 대표 급여 적기</a></div></div>'
+          : '<div class="card" data-ds-new="2026-11-17"><h2>개인 가계부와 연동</h2><p class="sub">' + esc(mLabel(S.month)) + ' 영업이익' + (shr < 1 ? '의 내 몫(' + LS.share + '%) ' : ' ') + won(myOP) + '(세금 전)입니다. 실제로 내 통장에 옮긴 돈을 개인 가계부에 「사업소득」으로 적으시길 바랍니다(영업이익을 채워 두니 옮긴 금액으로 고쳐 저장).</p><div class="row"><a class="btn pri" href="/asset/book/?add=1&amp;qa=1&amp;kind=income&amp;cat=biz&amp;amt=' + myOP + '&amp;memo=' + encodeURIComponent((pnm + ' ' + (+S.month.slice(5, 7)) + '월 사업에서 받은 돈').slice(0, 80)) + '&amp;link=biz:' + curP().id + ':' + S.month + ':draw">가계부에 사업에서 받은 돈 적기</a></div></div>';
+      }
+      /* 법인: 대표와 회사 사이의 돈(2026-11-17 매핑 — 가지급금·가수금, 참고만). 가지급금은 「가지급·대표 인출·대표 개인」 같은 이름의 항목 금액, 가수금은 이 기기 가계부의 「사업 경비(가게 돈)」 올해 합계 */
+      if (curP() && curP().user_id === S.uid && (curP().link_settings || {}).entity === 'corp') {
+        var gj = 0; (S.cats || []).forEach(function (c) { if (c.kind !== 'revenue' && /가지급|대표\s*(?:인출|개인)|대표가\s*가져/.test(c.name || '')) gj += t.by[c.id] || 0; });
+        var gs = 0; try { var yy = String(new Date().getFullYear()); (JSON.parse(localStorage.getItem('assetly.u.' + S.uid + '.book') || '[]') || []).forEach(function (r) { if (r && r.type === 'entry' && r.kind === 'expense' && r.category === 'bizexp' && String(r.date || '').indexOf(yy) === 0) gs += +r.amount || 0; }); } catch (e) {}
+        if (gj > 0 || gs > 0) html += '<div class="card" data-ds-new="2026-11-17"><h2 data-fold-label="대표·회사 돈">대표와 회사 사이의 돈(참고)</h2>' + (gj > 0 ? '<p class="sub">' + esc(mLabel(S.month)) + ' 「가지급·대표 인출」 항목 ' + won(gj) + ' — 대표가 급여 없이 가져간 돈은 회사가 대표에게 빌려준 돈(가지급금)으로 남아 세금 문제가 생길 수 있습니다.</p>' : '') + (gs > 0 ? '<p class="sub">올해 대표 개인 돈으로 낸 사업 경비 ' + won(gs) + '(이 기기 가계부 기준) — 회사가 대표에게 돌려줄 돈(가수금)으로 정리될 수 있습니다.</p>' : '') + '<p class="note">정확한 정리 방법은 세무 전문가와 확인하시길 바랍니다.</p></div>';
       }
       /* 개인사업자가 본인 급여를 비용으로 적으면 이익이 줄고 가계부 수입과 두 번 잡힘(독립 검토 지적) — 알려 주기만 */
       if (curP() && (curP().link_settings || {}).entity === 'sole' && (S.cats || []).some(function (c) { return c.kind !== 'revenue' && /대표\s*급여|사장\s*급여|내\s*월급|본인\s*급여|대표\s*인건비/.test(c.name || '') && t.by[c.id]; }))
@@ -675,6 +681,13 @@
   function assetGroup(k) { return O.DEP_GROUPS.filter(function (g) { return g[0] === k; })[0] || O.DEP_GROUPS[5]; }
   var LIVES = [3, 4, 5, 6, 8, 10];
   function depSumYear(list, y) { var cur = ym(new Date()), t = 0, m; for (m = 1; m <= 12; m++) { var k = y + '-' + pad(m); if (k > cur) break; list.forEach(function (a) { t += O.depInMonth(a, k); }); } return t; }
+  /* 가계부 물건 목록에도 같은 물건이 있는지(2026-11-17 매핑 ⑥): 이 기기에 있는 가계부 물건 기록을 읽기만 합니다 — 이름이 같거나 구입가·구입일이 같으면 */
+  var MYI = null;
+  function inMyItems(a) {
+    if (MYI === null) { MYI = []; try { MYI = JSON.parse(localStorage.getItem('assetly.u.' + S.uid + '.assets') || '[]') || []; } catch (e) { MYI = []; } }
+    var n = String(a.name || '').toLowerCase().replace(/\s+/g, '');
+    return MYI.some(function (x) { if (!x || /^(sold|gifted|donated|traded_in|returned|disposed|lost)$/.test(x.status || '')) return false; var xn = String(x.name || '').toLowerCase().replace(/\s+/g, ''); return (n.length >= 2 && xn === n) || (x.purchasePrice != null && Math.round(+x.purchasePrice) === Math.round(+a.cost) && x.purchaseDate === a.purchase_date); });
+  }
   function viewAsset() {
     draw(head() + '<div class="skel">불러오는 중…</div>');
     loadAssets().then(function (list) {
@@ -688,7 +701,7 @@
         '<div class="kpi"><div class="l">이번 달 감가상각비</div><div class="v num">' + won(mth) + '</div><div class="s">&nbsp;</div></div><div class="kpi"><div class="l">올해 감가상각비</div><div class="v num">' + won(yr) + '</div><div class="s">' + cur.slice(0, 4) + '년 누계</div></div></div>';
       h += '<div class="card"><h2>자산 목록</h2><p class="sub">눌러서 상세·수정·처분</p><div class="list">' + (list.length ? list.map(function (a) {
         var d = O.dep(a, t0), pr = d.total ? Math.min(100, d.elapsed / d.total * 100) : 0, gp = assetGroup(a.group_key);
-        return '<div class="li tap" role="button" tabindex="0" data-act="assetopen" data-id="' + a.id + '" style="' + (a.disposed_date ? 'opacity:.6' : '') + '"><div><span class="pill">' + esc(gp[1]) + '</span>' + esc(a.name) + (a.disposed_date ? ' <span class="muted">(처분)</span>' : d.done ? ' <span class="muted">(상각 완료)</span>' : '') + '</div><div class="a num">' + won(d.book) + '</div>' +
+        return '<div class="li tap" role="button" tabindex="0" data-act="assetopen" data-id="' + a.id + '" style="' + (a.disposed_date ? 'opacity:.6' : '') + '"><div><span class="pill">' + esc(gp[1]) + '</span>' + esc(a.name) + (a.disposed_date ? ' <span class="muted">(처분)</span>' : d.done ? ' <span class="muted">(상각 완료)</span>' : '') + (!a.disposed_date && inMyItems(a) ? ' <span class="muted" data-ds-new="2026-11-17">(가계부 물건 목록에도 있음)</span>' : '') + '</div><div class="a num">' + won(d.book) + '</div>' +
           '<div class="d">취득 ' + a.purchase_date.replace(/-/g, '.') + ' · ' + a.life_years + '년 · 월 ' + kfmt(d.monthly) + '</div><div class="chev" aria-hidden="true">›</div><div class="bep" style="grid-column:1/-1;margin:6px 0 0;height:6px"><i style="width:' + pr.toFixed(0) + '%"></i></div></div>';
       }).join('') : '<div class="empty">등록한 자산이 없습니다.<br>기계·집기를 등록하면 내용연수대로 장부가액이 자동 계산됩니다.</div>') + '</div></div>';
       if (!canE('asset')) h += roBanner(); else h += '<div class="card"><h2>자산 추가</h2><div class="fld"><label for="a-name">이름</label><input class="in" id="a-name" maxlength="60" placeholder="예: 에스프레소 머신"></div>' +

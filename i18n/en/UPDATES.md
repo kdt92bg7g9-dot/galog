@@ -1,3 +1,8 @@
+## v3.53.82 — Your business at a glance in your budget (2026-11-17)
+
+- If you run a business, your budget now shows “My net worth (reference)” and a planned take-home if you hit this month's goal.
+- We flag items that appear in both your items and business assets, and give a one-line heads-up when a tax filing month is near. Figures are for reference only.
+
 ## v3.53.81 — Corrected when Plans is available (2026-11-17)
 
 - Plans is available during your 7-day free trial and while you are on a plan. An earlier note wrongly said it stays available after the trial.
