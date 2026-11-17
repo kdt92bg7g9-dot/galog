@@ -4,6 +4,10 @@ import * as THREE from 'three';
 import { MarchingCubes } from 'three/addons/objects/MarchingCubes.js';
 
 const TAU = Math.PI * 2;
+/* 그림책 그림체(2026-11-17 대표 지시): 털 겹 대신 매끈한 몸 + 두 단계 밝기 + 갈색 테두리 + 볼 홍조. false 로 두면 예전 실사 털 그림체. */
+export const STORY = true;
+const INK_C = new THREE.Color('#5b4636');
+const STORY_GLSL = `vec3 storyShade(vec3 base, vec3 N, vec3 sunDir, vec3 sunC, vec3 sky, vec3 gnd){ float band = smoothstep(.34, .40, dot(N, sunDir) * .6 + .4); vec3 env = mix(gnd, sky, .78) + sunC * .66; return mix(base, vec3(1., .96, .9), .16) * env * mix(.85, 1., band) * 1.04; }`;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 
@@ -97,12 +101,20 @@ function petMat(U, part, disp = 1) {
       .replace('#include <begin_vertex>', `#include <begin_vertex>
  vPP = (uRest * vec4(position,1.0)).xyz;
  if (uSm > .5 && uDisp > .5 && uPart < 11.5) { float nz = fract(sin(dot(floor(vPP * 110.), vec3(12.9898, 78.233, 37.719))) * 43758.5453); transformed += normalize(normal) * (nz - .5) * ((uSm < 1.5 ? .012 : 0.) + .03 * uFur); }`);
+    if (STORY) {
+      Object.assign(sh.uniforms, FUR_ENV);
+      sh.vertexShader = sh.vertexShader.replace('if (uSm > .5 && uDisp > .5 && uPart < 11.5)', 'if (false)');
+      sh.fragmentShader = FRAG_HEAD + '\nuniform vec3 fSun, fSunC, fSky, fGnd;\n' + STORY_GLSL + '\n' + sh.fragmentShader
+        .replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb = petColor();')
+        .replace('#include <opaque_fragment>', ' outgoingLight = storyShade(diffuseColor.rgb, normal, normalize((viewMatrix * vec4(fSun, 0.)).xyz), fSunC, fSky, fGnd);\n#include <opaque_fragment>');
+      return;
+    }
     sh.fragmentShader = FRAG_HEAD + '\n' + sh.fragmentShader
       .replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb = petColor();')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n if (uSm > .5 && uSm < 1.5 && uPart < 11.5) { vec3 fq = vPP * vec3(260., 260., 90.); normal = normalize(normal + (vec3(vn(fq), vn(fq + 31.7), vn(fq + 73.1)) - .5) * (.15 + .32 * uFur)); }')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n { float fr = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 2.4); totalEmissiveRadiance += diffuseColor.rgb * fr * (.22 + uFur*.2) + vec3(.03); }');
   };
-  m.customProgramCacheKey = () => 'ewpet6';
+  m.customProgramCacheKey = () => STORY ? 'ewpetS1' : 'ewpet6';
   return m;
 }
 
@@ -115,12 +127,18 @@ const BRIMG = new THREE.CylinderGeometry(1, 1, 1, 24, 1, false, -1.05, 2.1);
 const BEAN = (() => { const pts = []; for (let i = 0; i <= 24; i++) { const a = -Math.PI / 2 + Math.PI * i / 24, y = Math.sin(a), r = Math.pow(Math.cos(a), .72); pts.push(new THREE.Vector2(Math.max(r, 1e-4) * (1 + .06 * y), y)); } const g = new THREE.LatheGeometry(pts, 32); g.rotateX(Math.PI / 2); return g; })();
 const darkM = new THREE.MeshStandardMaterial({ color: 0x2a1c18, roughness: .5 });
 const stdCache = {};
-export const std = (c, rough = .7, extra) => { const k = c + rough + (extra ? JSON.stringify(extra) : ''); return stdCache[k] || (stdCache[k] = new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: rough, metalness: 0 }, extra || {}))); };
+const TOON_MAP = (() => { const t = new THREE.DataTexture(new Uint8Array([196, 196, 196, 255, 255, 255, 255, 255]), 2, 1, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })();
+const TOON_OK = ['emissive', 'emissiveIntensity', 'transparent', 'opacity', 'side', 'depthWrite', 'depthTest', 'visible', 'fog'];
+export const std = (c, rough = .7, extra) => { const k = c + rough + (extra ? JSON.stringify(extra) : ''); if (stdCache[k]) return stdCache[k];
+  if (!STORY) return (stdCache[k] = new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: rough, metalness: 0 }, extra || {})));
+  const o = { color: c, gradientMap: TOON_MAP }; if (extra) for (const n of TOON_OK) if (n in extra) o[n] = extra[n];
+  return (stdCache[k] = new THREE.MeshToonMaterial(o)); };
 const pupilM = new THREE.MeshStandardMaterial({ color: 0x0b0806, roughness: .08 });
+const dotM = new THREE.MeshBasicMaterial({ color: 0x4a372b });
 const whiteB = new THREE.MeshBasicMaterial({ color: 0xffffff });
 const tongueM = std('#e9828f', .45);
 const goldM = new THREE.MeshBasicMaterial({ color: 0xffe9a6, toneMapped: false });
-const blushM = new THREE.MeshBasicMaterial({ color: 0xff9fb0, transparent: true, opacity: .32, depthWrite: false }); blushM.visible = false;   /* (v3.18.9) 볼 홍조는 그리지 않음 — 실사 느낌 */
+const blushM = new THREE.MeshBasicMaterial({ color: 0xff9fb0, transparent: true, opacity: STORY ? .6 : .32, depthWrite: false }); blushM.visible = STORY;   /* (v3.18.9) 볼 홍조는 그리지 않음 — 실사 느낌 */
 const whiskerM = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .55 });
 const finCache = {};
 const finMat = c => finCache[c] || (finCache[c] = new THREE.MeshStandardMaterial({ color: c, roughness: .4, transparent: true, opacity: .72, side: THREE.DoubleSide, depthWrite: false }));
@@ -156,6 +174,16 @@ function innerEar(c1) { const c = new THREE.Color(c1).lerp(new THREE.Color('#e9a
 /* 눈: 홍채(색) + 동공 + 반사점 */
 function eyes(ctx, head, hr, dirs, er, cfg, cat) {
   const irisM = std(cfg.e || '#3b2416', .08), lidM = std('#1a1210', .3);
+  if (STORY) {   /* 점 눈 + 작은 반짝임 + 볼 홍조 */
+    const land = !['bird', 'turtle', 'lizard', 'fish'].includes(cfg.sp);
+    dirs.forEach(([x, y, z]) => {
+      const d = new THREE.Vector3(x, y, z).normalize(), pos = d.clone().multiplyScalar(hr), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), d);
+      const e = ctx.P(head, dotM, SPH, pos.toArray(), [er * .82, er * 1.02, er * .34]); e.quaternion.copy(q); e.userData.noInk = 1;
+      ctx.P(head, whiteB, SPH, pos.clone().addScaledVector(d, er * .3).add(new THREE.Vector3(-Math.sign(x) * er * .22, er * .34, 0)).toArray(), er * .2);
+      if (land) { const c = new THREE.Vector3(x * 1.55, y - .42, z * .86).normalize(), b = ctx.P(head, blushM, SPH, c.clone().multiplyScalar(hr * 1.01).toArray(), [er * 1.5, er * .95, er * .3]); b.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), c); }
+    });
+    return;
+  }
   dirs.forEach(([x, y, z]) => {
     const d = new THREE.Vector3(x, y, z).normalize(), pos = d.clone().multiplyScalar(hr);
     ctx.P(head, lidM, SPH, pos.toArray(), [er * 1.08, er * 1.12, er * .7]);
@@ -355,7 +383,9 @@ function accessories(ctx, cfg, A) {
 /* ---------- 네 발 동물 (강아지·고양이·페럿·미니피그) ---------- */
 function buildQuad(cfg0, ctx, root) {
   /* (v3.18.9) 실제 아이에 가까운 비율: 머리는 조금만 크게, 다리·주둥이는 품종 그대로, 눈은 작고 차분하게 (대표 지시: 부드럽고 입체적인 실사 느낌) */
-  const cfg = Object.assign({}, cfg0, { h: (cfg0.h || 1) * 1.12, l: (cfg0.l || .3) * .84, b: (cfg0.b || 1) * 1.0, m: (cfg0.m || 0) * .95, L: (cfg0.L || 1) * 1.0, y: (cfg0.y || 1) * .92, z: (cfg0.z || 1) * 1.0 });
+  /* 그림책 그림체(2026-11-17 대표 지시): 둥근 큰 머리 · 통통한 몸 · 짧은 다리 · 점 눈 — 품종 차이는 귀·꼬리·색·무늬·크기로 남김 */
+  const cfg = STORY ? Object.assign({}, cfg0, { h: 1.42 + .2 * Math.min(cfg0.h || 1, 1.4), l: .07 + .1 * Math.min(cfg0.l || .3, .5), b: .6 + .12 * Math.min(cfg0.b || 1, 1.4), w: (cfg0.w || 1) * 1.28, m: 0, x: (cfg0.x || []).filter(v => v !== 'snout'), pigNose: (cfg0.x || []).includes('snout'), L: (cfg0.L || 1) * 1.45, y: 1, z: 1 })
+    : Object.assign({}, cfg0, { h: (cfg0.h || 1) * 1.12, l: (cfg0.l || .3) * .84, b: (cfg0.b || 1) * 1.0, m: (cfg0.m || 0) * .95, L: (cfg0.L || 1) * 1.0, y: (cfg0.y || 1) * .92, z: (cfg0.z || 1) * 1.0 });
   const sp = cfg.sp, isCat = sp === 'cat', isPig = sp === 'pig', isFerret = sp === 'ferret';
   const L = cfg.l, BL = cfg.b, BW = cfg.w, H = cfg.h, F = 1 + (cfg.f || 0) * .3, Fh = 1 + (cfg.f || 0) * .12, MZ = cfg.m || 0, MW = cfg.k || 1, ES = cfg.z || 1, LT = cfg.L || 1;
   const x = cfg.x || [];
@@ -374,8 +404,9 @@ function buildQuad(cfg0, ctx, root) {
   const hr = .12 * H * (isCat ? 1.05 : 1);
   const hc = [0, bodyY + .22 + hr * .35 - (isPig ? .07 : 0) - (isFerret ? .06 : 0), .42 * BL + .03];
   const head = new THREE.Group(); head.position.set(hc[0], hc[1], hc[2]); body.add(head);
-  E(head, PART.HEAD, [0, 0, 0], [hr * Fh, hr * .92 * Fh, hr * 1.04 * Fh]);
-  E(head, PART.HEAD, [0, -hr * .3, hr * .32], [hr * .8 * Fh, hr * .6, hr * .62]);
+  if (STORY) E(head, PART.HEAD, [0, 0, 0], [hr * Fh * 1.04, hr * .95 * Fh, hr * Fh]);
+  else { E(head, PART.HEAD, [0, 0, 0], [hr * Fh, hr * .92 * Fh, hr * 1.04 * Fh]);
+  E(head, PART.HEAD, [0, -hr * .3, hr * .32], [hr * .8 * Fh, hr * .6, hr * .62]); }
   if (x.includes('bighead')) E(head, PART.HEAD, [0, hr * .12, -hr * .32], [hr * 1.3, hr * 1.2, hr * 1.1]);
   if (x.includes('topknot')) E(head, PART.HEAD, [0, hr * .82, -hr * .05], [hr * .72, hr * .58, hr * .72]);
 
@@ -403,10 +434,13 @@ function buildQuad(cfg0, ctx, root) {
     if (!isCat) { tongue = P(mg, tongueM, SPH, [0, -rt * .95, len * .8], [rt * .45, rt * .14, rt * .8], [.4, 0, 0]); tongue.visible = false; }
     mouth.position.set(0, -rt * .9, len + rt * .3); mg.add(mouth);
   } else {
-    for (const s of [-1, 1]) E(head, PART.MUZZLE, [s * hr * .2, -hr * .32, hr * .84], hr * .27);
-    E(head, PART.MUZZLE, [0, -hr * .52, hr * .72], [hr * .24, hr * .16, hr * .2]);
-    noseM.color && (noseMesh = P(head, noseM, SPH, [0, -hr * .14, hr * 1.0], [hr * .15, hr * .1, hr * .08]));
-    for (const s of [-1, 1]) P(head, darkM, ARC, [s * hr * .085, -hr * .3, hr * .99], hr * .08, [-.25, 0, Math.PI]);
+    const zf = STORY ? Fh : 1;   /* 그림책: 납작한 얼굴 위에 밝은 입가·코·입 */
+    if (STORY) E(head, PART.MUZZLE, [0, -hr * .3, hr * .72 * zf], [hr * .44, hr * .32, hr * .34]);
+    else { for (const s of [-1, 1]) E(head, PART.MUZZLE, [s * hr * .2, -hr * .32, hr * .84], hr * .27);
+    E(head, PART.MUZZLE, [0, -hr * .52, hr * .72], [hr * .24, hr * .16, hr * .2]); }
+    noseM.color && (noseMesh = P(head, noseM, SPH, [0, -hr * (STORY ? .2 : .14), hr * (STORY ? 1.03 : 1.0) * zf], [hr * .15, hr * .1, hr * .08]));
+    if (cfg.pigNose && noseMesh) { noseMesh.scale.set(hr * .3, hr * .22, hr * .1); for (const s of [-1, 1]) P(head, dotM, SPH, [s * hr * .1, -hr * .2, hr * 1.12 * zf], [hr * .04, hr * .07, hr * .03]); }
+    for (const s of [-1, 1]) P(head, darkM, ARC, [s * hr * .085, -hr * (STORY ? .36 : .3), hr * (STORY ? 1.03 : .99) * zf], hr * .08, [-.25, 0, Math.PI]);
     if (x.includes('beard')) E(head, PART.MUZZLE, [0, -hr * .6, hr * .75], [hr * .45, hr * .35, hr * .3]);
     if (!isCat) { tongue = P(head, tongueM, SPH, [0, -hr * .58, hr * .88], [hr * .14, hr * .04, hr * .2], [.4, 0, 0]); tongue.visible = false; }
     mouth.position.set(0, -hr * .55, hr * 1.05); head.add(mouth);
@@ -420,7 +454,7 @@ function buildQuad(cfg0, ctx, root) {
   if ((cfg.f || 0) > .5) for (const s of [-1, 1]) E(head, PART.HEAD, [s * hr * .72, -hr * .38, hr * .18], [hr * .34, hr * .36, hr * .4], [0, 0, s * .4]);
   // 눈
   const er = hr * .13 * (cfg.y || 1) * (isCat ? 1.15 : 1);
-  eyes(ctx, head, hr * Fh * .97, [[-.4, .08, .91], [.4, .08, .91]], er, cfg, isCat);
+  eyes(ctx, head, hr * Fh * (STORY ? 1.0 : .97), STORY ? [[-.36, -.02, .93], [.36, -.02, .93]] : [[-.4, .08, .91], [.4, .08, .91]], er, cfg, isCat);
   for (const s of [-1, 1]) {
     P(head, blushM, SPH, [s * hr * .62, -hr * .28, hr * .66], [hr * .2, hr * .12, hr * .06]);
     if (x.includes('brows')) E(head, PART.HEAD, [s * hr * .42, hr * .42, hr * .8], [hr * .24, hr * .13, hr * .16]);
@@ -793,17 +827,38 @@ void main(){ vPP = position; vPart = part; vec3 objectNormal = normalize(normal)
   #include <skinning_vertex>
   transformed.y -= flen * min(len, 1.4) * t * t * .42;
   vec4 w = modelMatrix * vec4(transformed, 1.); vW = w.xyz; vN = normalize(mat3(modelMatrix) * objectNormal); gl_Position = projectionMatrix * viewMatrix * w; }`;
-const FUR_FRAG = FRAG_HEAD.replace('uFur, uPart, uSp', 'uFur, uSp').replace('varying vec3 vPP;', 'varying vec3 vPP, vN, vW; varying float vPart; float uPart; uniform float t, dens, uBase; uniform vec3 fSun, fSunC, fSky, fGnd;') + `
+const FUR_FRAG = (STORY ? STORY_GLSL + '\n' : '') + FRAG_HEAD.replace('uFur, uPart, uSp', 'uFur, uSp').replace('varying vec3 vPP;', 'varying vec3 vPP, vN, vW; varying float vPart; float uPart; uniform float t, dens, uBase; uniform vec3 fSun, fSunC, fSky, fGnd;') + `
 void main(){ uPart = floor(vPart + .5);
   if (uBase < .5) { vec3 q = vPP * dens; vec3 c = floor(q), f = fract(q) - .5; float r = h3(c); float ln = .3 + .7 * r; if (t > ln) discard; float rad = .56 * (1. - t / ln * .85); vec3 n = abs(normalize(vN));
     float d = n.y > n.x && n.y > n.z ? length(f.xz) : (n.x > n.z ? length(f.yz) : length(f.xy)); if (d > rad) discard; }
   vec3 base = petColor(); vec3 N = normalize(vN), V = normalize(cameraPosition - vW); float ao = uBase > .5 ? .62 : mix(.4, 1., pow(t, .65));
+  ${STORY ? 'gl_FragColor = vec4(storyShade(base, N, fSun, fSunC, fSky, fGnd), 1.);' : ''}
   float dif = clamp(dot(N, fSun) * .6 + .4, 0., 1.); float rim = pow(1. - max(dot(N, V), 0.), 2.) * (.3 + .7 * max(dot(-V, fSun), 0.));
   vec3 col = base * ao * (mix(fGnd, fSky, N.y * .5 + .5) + fSunC * dif) + fSunC * rim * t * .45 * mix(base, vec3(1.), .35);
-  gl_FragColor = vec4(col, 1.);
+  ${STORY ? '' : 'gl_FragColor = vec4(col, 1.);'}
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
+/* 테두리(그림책 선): 면을 바깥으로 조금 부풀려 뒷면만 갈색으로 그림. 화면에서 굵기가 비슷하게 보이도록 거리에 맞춰 부풀림. */
+const INK_FRAG = `uniform vec3 uInk; void main(){ gl_FragColor = vec4(uInk, 1.);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`;
+const INK_U = () => ({ uInk: { value: INK_C }, uW: { value: .0042 } });
+const FUR_INK_VERT = `#include <common>
+#include <skinning_pars_vertex>
+uniform float uW;
+void main(){ vec3 objectNormal = normalize(normal); vec3 transformed = position;
+  #include <skinbase_vertex>
+  #include <skinnormal_vertex>
+  #include <skinning_vertex>
+  vec4 mv = modelViewMatrix * vec4(transformed, 1.); vec3 n = normalize(normalMatrix * objectNormal); mv.xyz += n * uW * clamp(-mv.z, .6, 14.); gl_Position = projectionMatrix * mv; }`;
+const INK_VERT = `uniform float uW; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.); vec3 n = normalize(normalMatrix * normal); mv.xyz += n * uW * clamp(-mv.z, .6, 14.); gl_Position = projectionMatrix * mv; }`;
+const INK_M = new THREE.ShaderMaterial({ uniforms: INK_U(), vertexShader: INK_VERT, fragmentShader: INK_FRAG, side: THREE.BackSide });
+/* 만들어진 캐릭터(아이·보호자)의 불투명한 부위마다 테두리를 붙임 */
+export function ink(root) { if (!STORY) return; const list = [];
+  root.traverse(o => { if (!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || o.userData.fz || o.userData.ink || o.userData.noInk) return; const m = o.material; if (!m || Array.isArray(m) || m.transparent || m.isMeshBasicMaterial || m.isShaderMaterial || m.isLineBasicMaterial || m.side === THREE.DoubleSide || m === pupilM) return; list.push(o); });
+  list.forEach(o => { const m = new THREE.Mesh(o.geometry, INK_M); m.userData.ink = 1; m.raycast = () => { }; o.add(m); }); }
 const fdist = (p, x, y, z) => { const a = p.a, b = p.b, bx = b[0] - a[0], by = b[1] - a[1], bz = b[2] - a[2], ax = x - a[0], ay = y - a[1], az = z - a[2], bb = bx * bx + by * by + bz * bz, h = bb > 0 ? Math.min(1, Math.max(0, (ax * bx + ay * by + az * bz) / bb)) : 0, dx = ax - bx * h, dy = ay - by * h, dz = az - bz * h; return Math.sqrt(dx * dx + dy * dy + dz * dz) - (p.r + (p.r2 - p.r) * h); };
 const mcPool = {};
 function furSculpt(pr, res, lenOf) {
@@ -836,7 +891,7 @@ void main(){ vec3 q = vB * dens; vec3 c = floor(q), f = fract(q) - .5; float r =
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
-export function fuzz(root, pred, len, layers, dens) { const list = []; root.traverse(o => { if (o.isMesh && !o.userData.fz && pred(o)) list.push(o); });
+export function fuzz(root, pred, len, layers, dens) { if (STORY) return; const list = []; root.traverse(o => { if (o.isMesh && !o.userData.fz && pred(o)) list.push(o); });
   list.forEach(o => { for (let i = 1; i <= layers; i++) { const m = new THREE.Mesh(o.geometry, new THREE.ShaderMaterial({ uniforms: Object.assign({ t: { value: i / layers }, flen: { value: len }, dens: { value: dens || 650 }, uS: { value: o.scale.clone() }, uCol: { value: o.material.color.clone() } }, FUR_ENV), vertexShader: FZ_V, fragmentShader: FZ_F })); m.userData.fz = 1; m.visible = fuzzOn; o.add(m); FUZZ.push(m); } }); }
 export function setFuzz(on) { fuzzOn = on; for (let i = FUZZ.length - 1; i >= 0; i--) { if (!FUZZ[i].parent) FUZZ.splice(i, 1); else FUZZ[i].visible = on; } }
 /* 캡슐 묶음 → 면 + 뼈대 + 털 겹. piv = 뼈마다 돌림 중심, par = 뼈의 부모. 돌려주는 B 의 뼈를 돌려 움직임을 냅니다. */
@@ -847,11 +902,16 @@ function furRig(ctx, root, pr, piv, par, flen, lenOf, densK) {
   root.add(B.root); B.root.updateMatrixWorld(true); const skel = new THREE.Skeleton(FBONES.map(n => B[n]));
   const mk = (t, base) => { const m = new THREE.ShaderMaterial({ uniforms: Object.assign({ t: { value: t }, flen: { value: flen }, dens: { value: (lay < 12 ? 400 : 560) * (densK || 1) }, uBase: { value: base ? 1 : 0 } }, ctx.U, FUR_ENV), vertexShader: FUR_VERT, fragmentShader: FUR_FRAG, side: base ? THREE.FrontSide : THREE.DoubleSide }); mats.push(m);
     const sk = new THREE.SkinnedMesh(geo, m); sk.bind(skel, new THREE.Matrix4()); sk.frustumCulled = false; root.add(sk); return sk; };
-  mk(0, true).castShadow = true; for (let i = 1; i <= lay; i++) mk(i / lay, false);
+  mk(0, true).castShadow = true;
+  if (STORY) { const im = new THREE.ShaderMaterial({ uniforms: INK_U(), vertexShader: FUR_INK_VERT, fragmentShader: INK_FRAG, side: THREE.BackSide }); mats.push(im); const sk = new THREE.SkinnedMesh(geo, im); sk.bind(skel, new THREE.Matrix4()); sk.frustumCulled = false; sk.userData.ink = 1; root.add(sk); }
+  else for (let i = 1; i <= lay; i++) mk(i / lay, false);
   return { B, mats };
 }
 function buildFurQuad(cfg0, ctx, root) {
-  const cfg = Object.assign({}, cfg0, { h: (cfg0.h || 1) * 1.12, l: (cfg0.l || .3) * .84, m: (cfg0.m || 0) * .95, y: (cfg0.y || 1) * .92 });
+  /* 그림책 그림체: 머리·눈은 크게, 다리는 짧게, 몸은 통통하게 */
+  const hk0 = (cfg0.sp === 'pig' || cfg0.sp === 'ferret') ? 1.12 : 1.5, zk0 = cfg0.sp === 'cat' ? 1.08 : 1.25;
+  const cfg = STORY ? Object.assign({}, cfg0, { h: (cfg0.h || 1) * hk0, l: (cfg0.l || .3) * .66, m: (cfg0.m || 0) * .8, y: (cfg0.y || 1) * .92, w: (cfg0.w || 1) * 1.2, b: (cfg0.b || 1) * .86, z: (cfg0.z || 1) * zk0 })
+    : Object.assign({}, cfg0, { h: (cfg0.h || 1) * 1.12, l: (cfg0.l || .3) * .84, m: (cfg0.m || 0) * .95, y: (cfg0.y || 1) * .92 });
   const sp = cfg.sp, isCat = sp === 'cat', isPig = sp === 'pig', isFerret = sp === 'ferret', x = cfg.x || [], fz = clamp(cfg.f || 0, 0, 1);
   const L = cfg.l, BL = cfg.b || 1, BW = cfg.w || 1, H = cfg.h, MZ = cfg.m || 0, MW = cfg.k || 1, ES = cfg.z || 1, LT = cfg.L || 1, Fh = 1 + fz * .12, G = 1 + fz * .06;
   const bodyY = L + .19, hr = .12 * H * (isCat ? 1.05 : 1), hc = [0, bodyY + .22 + hr * .35 - (isPig ? .07 : 0) - (isFerret ? .06 : 0), .42 * BL + .03];
@@ -900,6 +960,7 @@ function buildFurQuad(cfg0, ctx, root) {
   else { P(head, noseM, SPH, [0, -hr * .14, hr * 1.02], [hr * .15, hr * .1, hr * .08]); for (const s2 of [-1, 1]) P(head, darkM, ARC, [s2 * hr * .085, -hr * .3, hr * 1.02], hr * .08, [-.25, 0, Math.PI]); if (!isCat) { tongue = P(head, tongueM, SPH, [0, -hr * .6, hr * .9], [hr * .14, hr * .04, hr * .2], [.4, 0, 0]); tongue.visible = false; } mouth.position.set(0, -hr * .55, hr * 1.05); head.add(mouth); }
   if (isCat) { const pts = []; for (const s of [-1, 1]) for (let i = 0; i < 3; i++) pts.push(s * hr * .3, -hr * .38, hr * .95, s * hr * 1.3, -hr * (.25 + i * .12), hr * (1.05 - i * .06)); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); ctx.geos.push(g); head.add(new THREE.LineSegments(g, whiskerM)); }
   eyes(ctx, head, hr * (1.0 + flen * .12 / hr), [[-.4, .08, .91], [.4, .08, .91]], hr * .13 * (cfg.y || 1) * (isCat ? 1.15 : 1), cfg, isCat);
+  if (STORY) for (const sd of [-1, 1]) { const v = new THREE.Vector3(sd * .66, -.26, .7).normalize().multiplyScalar(hr * 1.0); P(head, blushM, SPH, [v.x, v.y, v.z], [hr * .2, hr * .12, hr * .05], [0, sd * .75, 0]); }
   const fo = 1 + flen * .6 / .12, A = { torso: { parent: body, parts: [[[0, bodyY + .01, .01 * BL], [.142 * BW * fo, .162 * fo, .4 * BL * fo], BEAN]] }, neck: { parent: body, p: [0, bodyY + .09, .36 * BL + .03], r: .086 * BW * (isCat ? .85 : 1) * fo, rx: -1.0 }, top: { parent: head, y: hr * .9 * Fh + flen * .5, r: hr * (x.includes('bighead') ? 1.25 : 1) } };
   const halo = accessories(ctx, cfg, A), st = { ph: Math.random() * 10 }, rest = B.root.position.clone(), LG = [[B.fr1, B.fr2, 0, 0], [B.fl1, B.fl2, 0, Math.PI], [B.hr1, B.hr2, 1, Math.PI], [B.hl1, B.hl2, 1, 0]];
   const update = (dt, spd, t, o, size) => {
@@ -979,7 +1040,8 @@ const BUILDERS = { quad: buildQuad, rabbit: buildRabbit, rodent: buildRodent, bi
 export function makePet(cfg, kind, opt) {
   const ctx = ctxFor(cfg), root = new THREE.Group(); ctx.opt = opt || {};
   const FB = { quad: buildFurQuad, rabbit: buildFurRabbit, rodent: buildFurRodent };
-  const res = ((FUR.on && FB[kind]) || BUILDERS[kind] || buildQuad)(cfg, ctx, root);
+  const res = ((FUR.on && !STORY && FB[kind]) || BUILDERS[kind] || buildQuad)(cfg, ctx, root);   /* 그림책 그림체는 둥근 도형 몸(털 조각 몸 대신) */
+  ink(root);
   root.updateMatrixWorld(true);
   root.traverse(o => { if (o.material && o.material.userData && o.material.userData.uRest) o.material.userData.uRest.value.copy(o.matrixWorld); });
   /* (v3.18.9) 실제 사람 모형 옆에서 자연스러운 크기로 조금 줄임 */

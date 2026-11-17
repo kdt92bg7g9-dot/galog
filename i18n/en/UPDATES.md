@@ -1,3 +1,7 @@
+## v3.53.90 — Visual polish (2026-11-17)
+
+- Refined some on-screen artwork to look softer and easier on the eyes.
+
 ## v3.53.89 — Link preview image fixed (2026-11-17)
 
 - Fixed the preview image not showing when a DATASMITH link is shared in messengers.
