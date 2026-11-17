@@ -60,6 +60,13 @@ for (const name of fs.readdirSync(SITE)) {
   moved.push(name);
 }
 fs.renameSync(tmp, KR);
+/* 바깥에서 주소 그대로 읽는 그림(공유 미리보기 og:image · 메일 속 로고)은 맨 위 주소에도 둡니다(2026-11-17).
+   /kr 로 옮긴 뒤 https://datasmith.co.kr/brand/og.png 같은 주소가 비어, 공유 그림과 메일 로고가 깨져 보였습니다. */
+for (const rel of ['brand/og.png', 'brand/datasmith-on-light.png', 'brand/datasmith-on-dark.png', 'brand/pen-slash-mark.png', 'intro-media/intro-poster.jpg', 'intro-media/intro-poster-v.jpg']) {
+  const from = path.join(KR, rel), to = path.join(SITE, rel);
+  if (!fs.existsSync(from)) continue;
+  fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(from, to);
+}
 // sw.js 는 맨 위 하나만 씁니다(이미 받은 알림 구독이 계속 오도록). 주소 바꾸기에서 제외.
 const NAMES = moved.concat([...ROOT_ALSO]).filter(n => n !== 'sw.js' && !n.startsWith('.'));
 

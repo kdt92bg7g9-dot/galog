@@ -1,3 +1,7 @@
+## v3.53.89 — Link preview image fixed (2026-11-17)
+
+- Fixed the preview image not showing when a DATASMITH link is shared in messengers.
+
 ## v3.53.88 — One-line box now offers Sales & P&L too (2026-11-17)
 
 - If you use Sales & P&L and type a business-type cost, you can choose whether it goes to your budget or to Sales & P&L.
