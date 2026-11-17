@@ -1,3 +1,7 @@
+## v3.53.105 — Polish (2026-11-17)
+
+- Tidied motion and notices on the Pet screen.
+
 ## v3.53.104 — Polish (2026-11-17)
 
 - Tidied a notice on the Pet screen.

@@ -2363,7 +2363,7 @@ function frame() {
     const r = Math.hypot(player.pos.x, player.pos.z); if (r > MEADOW_R) { player.pos.x *= MEADOW_R / r; player.pos.z *= MEADOW_R / r; }
     player.tick(dt); myPetThink(dt); myPets.forEach(x => x.tick(dt)); tickCg(dt); tickBall(dt); tickActs(dt);
     /* 깜짝 일(악몽 귀신 · 별똥별) — events.js */
-    if (!EVT) EVT = makeEvents({ scene, camera, hemi, sun, renderer, sky, player, terrain, R: MEADOW_R, furEnv, applyMap, toast, starEarn, petSay, pet: () => myPet, others: () => remotes.size, send: (ev, payload) => { if (chanReady && chan) chan.send({ type: 'broadcast', event: ev, payload }); }, calm: () => state === 'walk' && !document.getElementById('gameBox') && $('#chat').classList.contains('hidden') });
+    if (!EVT) EVT = makeEvents({ scene, camera, hemi, sun, renderer, sky, player, terrain, R: MEADOW_R, furEnv, applyMap, toast, starEarn, petSay, dialog, floatLine, warmAdd, warmToday: () => warm.today || 0, fx: k => { try { Snd.fx(k); } catch (e) { } }, allPets: () => { const all = [...myPets, ...cgPets, ...publicPets, ...npcs]; for (const r of remotes.values()) all.push(...r.pets); return all; }, pet: () => myPet, others: () => remotes.size, send: (ev, payload) => { if (chanReady && chan) chan.send({ type: 'broadcast', event: ev, payload }); }, calm: () => state === 'walk' && !document.getElementById('gameBox') && $('#chat').classList.contains('hidden') });
     EVT.tick(dt, now / 1000);
     if (player.spd > .5) { warmWalk += player.spd * dt; if (warmWalk >= 40) { warmWalk = 0; warmAdd(1); } }
     const gy = player.pos.y, chatOpen = !$('#chat').classList.contains('hidden'), dist = camDist;
