@@ -1,3 +1,8 @@
+## v3.53.85 — Walk reminders that follow your routine (2026-11-17)
+
+- Walk reminders now appear around the time you usually head out, based on your recent walks.
+- This starts once about 3 walks are logged.
+
 ## v3.53.84 — Home greeting and notification fix (2026-11-17)
 
 - The Home greeting is refreshed, and the one-line box now sits in the middle of the screen.

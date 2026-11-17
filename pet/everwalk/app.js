@@ -452,18 +452,40 @@ async function loadAccount() {
   } catch (e) { }
 }
 let mfaPending = false;
-async function saveToAccount(silentOk) {
+/* 자동 저장(2026-11-17 대표 지시): 로그인해 있는 동안 「저장하기」를 누르지 않아도 바뀐 내용을 계정에 저장합니다.
+   처음 한 번 무엇이 저장되는지 알리고 고르게 합니다(켜기 / 이 기기에만 두기). 고른 값은 이 기기에 기억합니다. */
+const AUTO_KEY = 'everwalk-autosave-v1';
+const autoMode = () => { try { return localStorage.getItem(AUTO_KEY) || ''; } catch (e) { return 'off'; } };
+let autoT = 0, autoAsking = false, autoBusy = false;
+async function autoSaveTick() {
+  if (!sb || !session || !hasLocal || savedKey === profKey() || autoBusy) return;
+  let stNow = 'intro'; try { stNow = state; } catch (e) { }
+  if (autoMode() === '') {
+    if (autoAsking || stNow === 'cross') return;
+    if (!$('#dialog').classList.contains('hidden')) { clearTimeout(autoT); autoT = setTimeout(autoSaveTick, 4000); return; }   /* 다른 안내 창이 떠 있으면 기다림 */
+    autoAsking = true;
+    const ok = await dialog('자동 저장', '<p style="margin:0">로그인해 있는 동안 프로필이 계정에 자동으로 저장됩니다. 아이 이름과 모습, 들판에서 보일 내 이름, 부르던 말, 좋아하던 간식·놀이가 저장되며 대화 내용은 저장하지 않습니다.</p><p style="margin:8px 0 0">원하지 않으면 이 기기에만 둘 수 있습니다. 그때는 「저장하기」를 눌렀을 때만 저장합니다.</p>', [['이 기기에만 두기', false], ['자동 저장 켜기', true, true]]);
+    try { localStorage.setItem(AUTO_KEY, ok ? 'on' : 'off'); } catch (e) { }
+    autoAsking = false; updateSaveBar(); if (!ok) return;
+  }
+  if (autoMode() !== 'on') return;
+  autoBusy = true; try { await saveToAccount(true, true); } finally { autoBusy = false; }
+  if (savedKey !== profKey()) { clearTimeout(autoT); autoT = setTimeout(autoSaveTick, 20000); }   /* 저장하지 못했으면 조금 뒤에 다시 */
+}
+async function saveToAccount(silentOk, quiet) {
   if (!sb || !session) return false;
-  if (!(await ensureMfa())) { toast('2단계 인증을 마쳐야 저장할 수 있습니다.', 3800); return false; }
+  if (!(await ensureMfa())) { if (!quiet) toast('2단계 인증을 마쳐야 저장할 수 있습니다.', 3800); return false; }
   mfaPending = false;
+  if (quiet && (bad(P.me.nick) || P.pets.some(x => bad(x.name) || (x.card && (bad(x.card.lk) || bad(x.card.in)))))) return false;   /* 자동 저장은 조용히 건너뜀 — 「저장하기」를 누르면 이유를 알려 줌 */
   if (bad(P.me.nick) || P.pets.some(x => bad(x.name))) { toast('이름에 쓸 수 없는 말이 있습니다. 고친 뒤 다시 눌러 주시길 바랍니다.', 4200); return false; }
   if (P.pets.some(x => x.card && (bad(x.card.lk) || bad(x.card.in)))) { toast('프로필의 「좋아하던 것」이나 「소개 한마디」에 쓸 수 없는 말이 있습니다. 고친 뒤 다시 눌러 주시길 바랍니다.', 4600); return false; }
   const row = { user_id: session.user.id, nickname: P.me.nick || '보호자', owner_call: P.talk.call || null, look: cleanLook(P.me), pet: Object.assign(stripPhoto(P.pets[0]), { more: P.pets.slice(1).map(stripPhoto), cur: P.cur }), memory: { snack: P.talk.snack, play: P.talk.play }, is_public: !!P.isPublic, photos: P.pets.map(x => x.photo || null) };
   let { error } = await sb.from('everwalk_profiles').upsert(row, { onConflict: 'user_id' });
   if (error && isMfaErr(error)) { if (await ensureMfa(true)) { ({ error } = await sb.from('everwalk_profiles').upsert(row, { onConflict: 'user_id' })); } }
   if (!error) { try { const r = await sb.from('everwalk_profiles').select('pub_id').eq('user_id', session.user.id).maybeSingle(); if (r.data) { P.pid = r.data.pub_id; try { localStorage.setItem(LS_KEY, JSON.stringify(packP())); } catch (e) { } } } catch (e) { } loadPublic(); }
+  if (error && quiet) { console.warn('everwalk autosave', error); return false; }
   if (error) { console.warn('everwalk save', error); if (error.code === 'PT403' || /MFA_REQUIRED/.test(error.message || '')) { toast('2단계 인증을 마쳐야 저장할 수 있습니다. 다시 눌러 주시길 바랍니다.', 4200); return false; } toast('저장하지 못했습니다. 연결을 확인하고 다시 눌러 주시길 바랍니다.', 4200); return false; }
-  savedKey = profKey(); justSaved = Date.now(); updateSaveBar(); toast('계정에 저장했습니다'); socialInit(); if (chanReady) trackMe(); return true;
+  savedKey = profKey(); justSaved = quiet ? 0 : Date.now(); updateSaveBar(); if (!quiet) toast('계정에 저장했습니다'); socialInit(); if (chanReady) trackMe(); return true;
 }
 $('#delBtn').addEventListener('click', async () => {
   const a = await dialog('저장한 프로필 지우기', '<p style="margin:0">계정에 저장한 Everwalk 프로필을 지웁니다. 지우면 되돌릴 수 없습니다. 이 기기에 있는 프로필은 그대로 남습니다.</p>', [['취소', false], ['다음', true, true]]);
@@ -494,7 +516,8 @@ function updateSaveBar() {
   const st = $('#saveState'), btn = $('#saveBtn');
   if (!session) { st.innerHTML = '<b>저장하지 않은 프로필</b> · 이 기기에만 있습니다'; btn.textContent = '저장하기'; btn.disabled = false; }
   else if (savedKey === profKey()) { st.innerHTML = '<b>계정에 저장됨</b>'; btn.textContent = '저장하기'; btn.disabled = true; }
-  else { st.innerHTML = '<b>바뀐 내용이 있습니다</b>'; btn.textContent = '저장하기'; btn.disabled = false; }
+  else if (autoMode() === 'on') { bar.classList.add('hidden'); clearTimeout(autoT); autoT = setTimeout(autoSaveTick, 1500); queueMicrotask(() => document.body.classList.toggle('sbOn', false)); return; }   /* 자동 저장: 안내 줄 없이 잠시 뒤 저장 */
+  else { st.innerHTML = '<b>바뀐 내용이 있습니다</b>'; btn.textContent = '저장하기'; btn.disabled = false; if (autoMode() === '') { clearTimeout(autoT); autoT = setTimeout(autoSaveTick, 1200); } }
 }
 const SAVE_NOTE = '<p style="margin:0">저장하면 아이 이름과 모습, 들판에서 보일 내 이름, 부르던 말, 좋아하던 간식·놀이가 DATASMITH 계정에 저장됩니다. 대화 내용은 저장하지 않습니다.</p><p style="margin:8px 0 0">함께 걷는 동안에는 내 이름과 아이의 이름·모습, 띄운 등불의 글이 같은 들판에 있는 다른 사람에게 보입니다. <a href="/pet/everwalk/privacy.html" target="_blank" rel="noopener">자세히</a></p>';
 $('#loadLink').addEventListener('click', async () => {

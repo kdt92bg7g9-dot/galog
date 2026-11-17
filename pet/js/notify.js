@@ -66,17 +66,38 @@
             body: msg + ' 예정일 ' + fmt(next) + (v.hospital ? ' · ' + v.hospital : ''),
             href: '/pet/', dedupe: key, important: days <= 1 });
       });
-      /* 산책 안내(강아지만, 낮 10시~밤 9시, 하루 한 번): 오늘 산책 기록이 없을 때 */
+      /* 산책 안내(강아지만, 하루 한 번): 오늘 산책 기록이 없을 때 — 평소 산책 시각에 맞춤 */
       try {
         if (pet.species === 'dog') {
           var now = new Date(), hr = now.getHours();
           var kd = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
           var walked = (S.walks || []).some(function (w) { var d = new Date(w.start); return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate(); });
-          if (hr >= 10 && hr < 21 && !walked) {
+          /* 평소 산책 시각(2026-11-17 대표 지시): 최근 14일 산책의 시작 시각으로 「평소 이 시간」을 구해 그 무렵에 알려 줍니다.
+             기록이 3번보다 적으면 예전처럼 낮 시간에 한 번 알려 줍니다. 하루 한 번, 오늘 산책 기록이 없을 때만. */
+          var since = now.getTime() - 14 * 864e5, mins = [], yst = null, yd = new Date(now.getTime() - 864e5);
+          (S.walks || []).forEach(function (w) {
+            var d = new Date(w.start), t = d.getTime(); if (!isFinite(t) || t < since || t > now.getTime()) return;
+            mins.push(d.getHours() * 60 + d.getMinutes());
+            if (d.getFullYear() === yd.getFullYear() && d.getMonth() === yd.getMonth() && d.getDate() === yd.getDate()) yst = d.getHours() * 60 + d.getMinutes();
+          });
+          var hm = function (m) { return pad(Math.floor(m / 60)) + ':' + pad(m % 60); }, nowM = hr * 60 + now.getMinutes(), usual = null;
+          if (mins.length >= 3) { mins.sort(function (a, b) { return a - b; }); usual = mins[Math.floor(mins.length / 2)]; }
+          if (!walked && usual != null && hr >= 5 && hr < 23) {
+            if (nowM >= usual - 20 && nowM <= usual + 90) {
+              var near = yst != null && Math.abs(yst - usual) <= 60;
+              push({ type: 'walk_nudge', title: '평소 이 시간에 산책을 시작하셨습니다',
+                body: (near ? '어제는 ' + hm(yst) + '에 나갔고, ' : '') + '최근 산책은 보통 ' + hm(usual) + '쯤 시작했습니다. ' + petI(pet.name) + '와 오늘도 나가 보시겠습니까?',
+                href: '/pet/', dedupe: 'pet:walk:' + pet.id + ':' + kd, important: false });
+            } else if (nowM > usual + 90 && hr < 21) {
+              push({ type: 'walk_nudge', title: '오늘은 평소 산책 시간이 지났습니다',
+                body: '보통 ' + hm(usual) + '쯤 나갔습니다. 짧게라도 동네 한 바퀴 다녀오시겠습니까?',
+                href: '/pet/', dedupe: 'pet:walk:' + pet.id + ':' + kd, important: false });
+            }
+          } else if (usual == null && hr >= 10 && hr < 21 && !walked) {
             var pick = [
               ['잠깐 콧바람 쐬러 나가보시겠습니까?', '오늘은 아직 산책 기록이 없습니다. ' + petI(pet.name) + '가 문 앞에서 꼬리를 흔들고 있을지도 모릅니다.'],
               [petI(pet.name) + '가 산책을 기다리고 있을지도 모릅니다', '10분만 걸어도 기분이 한결 좋아집니다. 오늘 콧바람 한 번 쐬어 주시겠습니까?'],
-              ['오늘 산책은 아직입니다', '날씨 좋을 때 동네 한 바퀴 어떻습니까? ' + petI(pet.name) + '가 킁킁 냄새 맡는 시간도 소중합니다.']
+              ['오늘 산책은 아직입니다', '산책 기록이 3번쯤 쌓이면 평소 나가던 시간에 맞춰 알려 드립니다. 오늘 동네 한 바퀴 어떻습니까?']
             ][now.getDate() % 3];
             push({ type: 'walk_nudge', title: pick[0], body: pick[1], href: '/pet/', dedupe: 'pet:walk:' + pet.id + ':' + kd, important: false });
           }

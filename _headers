@@ -286,6 +286,9 @@
 /pet/js/crossrec.js
   Cache-Control: public, max-age=31536000, immutable
 
+/pet/js/everwalk-move.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /pet/js/groom.js
   Cache-Control: public, max-age=31536000, immutable
 
