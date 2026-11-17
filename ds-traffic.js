@@ -5,6 +5,7 @@
    · 새 방문일 때만 「어디서 들어왔는지(이전 사이트 도메인 또는 주소의 utm_source 값)·브라우저 종류」도 숫자로 세요(SQL 1067). 전체 주소·계정 정보는 보내지 않습니다.
    · 방문 중 마지막으로 본 화면(서비스·화면 주소·탭 이름)과 그 화면만 보고 나갔는지·머문 시간(초)도 숫자로만 세요(이탈 구간, SQL 1069). 잠깐 다른 앱을 보다 돌아오면 이탈로 세지 않습니다.
    · 저장 성공·실패도 서비스별 횟수만 세요(SQL 1070).
+   · 홈 화면 추가 · 즐겨찾기 안내가 보인 횟수, 「추가 방법 보기」를 누른 횟수, 설치된 횟수, 홈 화면 아이콘으로 연 횟수, 즐겨찾기 단축키를 누른 횟수도 이름별 숫자로만 세요(SQL 1197). 「나중에 · 다시 보지 않기」 선택은 보내지 않습니다.
    · 최고관리자는 ADMIN CONSOLE ▸ 「트래픽 분석」「성장 분석」에서 확인합니다. */
 (function () {
   'use strict';
@@ -119,7 +120,7 @@
     window.addEventListener('ds:write', function () { evt('save_ok'); });
     window.addEventListener('ds:savefail', function () { evt('save_fail'); });
     /* 이탈 구간 단계(v3.51.0, SQL 1178): 둘러보기 열기·써 보기, 가입 시작, 첫 기록, 첫 7일 도전 — 이름만 숫자로 셉니다 */
-    window.addEventListener('ds:evt', function (e) { var n = e && e.detail && e.detail.name; if (/^(try_open|try_line|signup_start|first_record|chal7_start|nextday_tap)$/.test(n || '')) evt(n); });
+    window.addEventListener('ds:evt', function (e) { var n = e && e.detail && e.detail.name; if (/^(try_open|try_line|signup_start|first_record|chal7_start|nextday_tap|a2hs_show|a2hs_add|a2hs_installed|a2hs_open|bookmark)$/.test(n || '')) evt(n); });
     /* 이탈 구간: 화면이 숨겨지거나 닫힐 때 「마지막으로 본 화면」을 한 번 세고, 곧 다시 보이면 되돌립니다 */
     function exitSend(undo, c) {
       c = c || cur; if (!c) return;

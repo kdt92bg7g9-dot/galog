@@ -5,13 +5,15 @@
   'use strict';
   if (window.__DS_A2HS__) return; window.__DS_A2HS__ = true;   /* 같은 안내창이 두 번 겹쳐 뜨지 않게 */
   var KEY = 'ds-a2hs';
+  /* 횟수만 세는 신호(2026-11-17 대표 지시, SQL 1197): 안내가 보임 · 추가 누름 · 설치됨 · 홈 화면 아이콘으로 엶 · 즐겨찾기 단축키. 숨김 선택은 보내지 않음 */
+  function cnt(n) { try { window.dispatchEvent(new CustomEvent('ds:evt', { detail: { name: n } })); } catch (e) {} }
   try { localStorage.getItem(KEY); } catch (e) { return; }
   try { if (window.top !== window.self) return; } catch (e) { return; }
   /* 로그인·첫 화면에서는 띄우지 않습니다 — 로그인 단추를 가려 그대로 나가는 일이 많았음(2026-11-13 이탈 구간) */
   if (/^\/(login|welcome|signup|reset|dormant)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''))) return;
   var standalone = false;
   try { standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) {}
-  if (standalone) return;
+  if (standalone) { try { if (!sessionStorage.getItem('ds-a2hs-open')) { sessionStorage.setItem('ds-a2hs-open', '1'); setTimeout(function () { cnt('a2hs_open'); }, 3500); } } catch (e) {} return; }
 
   var ua = navigator.userAgent || '';
   if (/KAKAOTALK|Instagram|FBAN|FBAV|FB_IAB|\bLine\/|NAVER\(inapp|DaumApps|BAND\//i.test(ua)) return;   /* 앱 안 브라우저에서는 즐겨찾기 안내 대신 「기본 브라우저로 열기」(datasmith-inapp.js)를 보여 줍니다 */
@@ -92,7 +94,8 @@
       var b = ev.target.closest ? ev.target.closest('button') : null;
       if (!b) return;
       if (b.getAttribute('data-act') === 'never') { hideForever(); return; }
-      if (b.getAttribute('data-act') === 'hide') { close(); return; }   /* 나중에: 보여 줄 때 이미 14일 뒤로 잡아 두었습니다 */
+      if (b.getAttribute('data-act') === 'hide') { close(); return; }
+      cnt('a2hs_add');   /* 나중에: 보여 줄 때 이미 14일 뒤로 잡아 두었습니다 */
       if (isAndroid && state.deferred) {
         var p = state.deferred;
         state.deferred = null;
@@ -126,7 +129,7 @@
     if (SK && !UID) return;
     if (window.DS_NUDGE && !window.DS_NUDGE.take('a2hs')) return;   /* 다른 안내가 떠 있으면 이번에는 쉬고 다음에 엽니다 */
     snooze(14);
-    askView();
+    askView(); cnt('a2hs_show');
   }
   function boot() {
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
@@ -136,7 +139,9 @@
       e.preventDefault();
       state.deferred = e;
     });
-    window.addEventListener('appinstalled', function () { hideForever(); });
+    window.addEventListener('appinstalled', function () { cnt('a2hs_installed'); hideForever(); });
+    /* 즐겨찾기 단축키(Ctrl+D · ⌘+D) — 브라우저는 즐겨찾기에 실제로 들어갔는지 알려 주지 않아, 단축키를 누른 횟수만 셉니다 */
+    window.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === 'd' || e.key === 'D')) cnt('bookmark'); });
     /* 다른 안내(첫 기록 창 등)에서 바로 열 수 있게(2026-11-15) — 횟수 제한과 상관없이 이번 한 번 보여 줌 */
     window.DS_A2HS_OPEN = function () { if (state.wrap) return; try { askView(); } catch (e) {} };
     if (SK) { window.__dsA2hs = function (uid) { if (UID || !uid) return; UID = uid; setTimeout(show, 1800); }; if (window.__dsA2hsUid) window.__dsA2hs(window.__dsA2hsUid); }

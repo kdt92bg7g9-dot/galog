@@ -112,6 +112,8 @@ a.mt{color:var(--white);text-decoration:underline;text-underline-offset:3px}
         <div><div class="ewbs" id="tFun1"></div></div>
         <div><div class="ewbs" id="tFun2"></div></div>
       </div>
+      <p class="h3">홈 화면 추가 · 즐겨찾기 (안내 보임 → 추가 방법 누름 → 설치됨 · 홈 화면에서 엶 · 즐겨찾기 단축키)</p>
+      <div class="st" id="tInst"></div>
       <p class="h3">단계 · 깜짝 일 횟수 (괄호는 오늘)</p>
       <div class="ewbs" id="tEvents"></div>
       <p class="h3">화면별 (열림 많은 순 · 이탈률 = 그 화면에서 나간 횟수 ÷ 열림)</p>
@@ -139,6 +141,18 @@ a.mt{color:var(--white);text-decoration:underline;text-underline-offset:3px}
         <div><p class="h3">아이 종류 (저장된 프로필)</p><div class="ewbs" id="uSpecies"></div></div>
         <div><p class="h3">모두의 하늘 (최근 14일 · 온기 / 함께한 사람)</p><div class="ewbs" id="uSky"></div></div>
       </div>
+    </div>
+    <div class="card" id="ewfb" data-ds-new="2026-11-17">
+      <h2>Everwalk 서비스 평가</h2>
+      <p class="sub">everwalk.app 에서 로그인한 이용자가 남긴 별점과 한 줄 의견입니다. DATASMITH 서비스 평가와 섞지 않고 여기서만 봅니다. 이름 · 이메일 없이 보입니다.</p>
+      <div class="st" id="fStats"></div>
+      <div class="g2">
+        <div><p class="h3">별점 분포</p><div class="ewbs" id="fStars"></div></div>
+        <div><p class="h3">안내에 답한 방법</p><div class="ewbs" id="fAct"></div></div>
+      </div>
+      <p class="h3">남긴 의견 (최근 100건)</p>
+      <div id="fNotes"></div>
+      <p class="msg" id="fmsg" role="status"></p>
     </div>
     <div class="card" data-ds-new="2026-11-17">
       <h2>Everwalk 탈퇴 사유</h2>
@@ -187,11 +201,11 @@ async function boot(){
   if(!(s && s.data && s.data.session)){ location.replace('/login.html?next='+encodeURIComponent('/admin-everwalk.html')); return; }
   if(window.DSMFA){try{await DSMFA.ensure(sb)}catch(e){}} var mr = await sb.rpc('datasmith_my_role');
   if(!(mr && mr.data === 'super_admin')){ $('blocked').style.display='block'; return; }
-  $('app').style.display='block'; loadSettings(); load(); loadStats(); loadExits(); loadTraffic(14);
+  $('app').style.display='block'; loadSettings(); load(); loadStats(); loadExits(); loadTraffic(14); loadFb();
 }
 var AREA = {first:'첫 화면', meadow:'들판', game:'Tailstar', care:'돌봄 기록', account:'로그인 · 가입 · 탈퇴'};
 var EVN = {pick_meadow:'첫 화면에서 「별이 된 아이와 걷기」 누름', pick_care:'첫 화면에서 「곁에 있는 아이 돌보기」 누름', pick_game:'첫 화면에서 「Tailstar」 누름', ts_start:'Tailstar 스테이지 시작', ts_clear:'Tailstar 스테이지 끝까지 달림', st_setup:'프로필 만들기 시작', st_walk:'들판에 들어감', signup_start:'가입 화면 엶', signup_done:'가입 마침', login_ok:'로그인 마침', delete_done:'탈퇴 마침',
-  ev_ghost:'악몽 귀신 쫓아냄', ev_race:'달리기 시합', ev_bone:'뼈다귀 찾기', ev_petals:'꽃잎 받기', ev_fly:'나비 따라가기', promise_done:'오늘의 약속 하나 지킴', promise_all:'오늘의 약속 모두 지킴', save_ok:'저장 성공', save_fail:'저장 실패'};
+  ev_ghost:'악몽 귀신 쫓아냄', ev_race:'달리기 시합', ev_bone:'뼈다귀 찾기', ev_petals:'꽃잎 받기', ev_fly:'나비 따라가기', promise_done:'오늘의 약속 하나 지킴', promise_all:'오늘의 약속 모두 지킴', save_ok:'저장 성공', save_fail:'저장 실패', a2hs_show:'홈 화면 추가 안내 보임', a2hs_add:'추가 방법 누름', a2hs_installed:'설치됨', a2hs_open:'홈 화면 아이콘으로 엶', bookmark:'즐겨찾기 단축키', rate_show:'평가 안내 보임', rate_send:'평가 보냄'};
 async function loadTraffic(days){
   var bs = document.querySelectorAll('#tDays button'); for(var i=0;i<bs.length;i++) bs[i].className = +bs[i].getAttribute('data-d')===days ? 'primary' : '';
   var r = await sb.rpc('everwalk_admin_traffic',{p_days:days});
@@ -221,13 +235,27 @@ async function loadTraffic(days){
   function funnel(id, steps){ var rows = steps.map(function(s, i){ var n = s[1], p = i ? steps[i-1][1] : 0; return {l:s[0], n:n, v:nf(n)+(i?' · '+pct(n,p):'')} });
     bars(id, rows, function(x){return x.l}, function(x){return x.v}) }
   funnel('tFun1', [['방문', t.visits||0], ['「별이 된 아이와 걷기」 누름', em.pick_meadow||0], ['프로필 만들기 시작', em.st_setup||0], ['들판에 들어감', em.st_walk||0], ['깜짝 일 함께함', (em.ev_ghost||0)+(em.ev_race||0)+(em.ev_bone||0)+(em.ev_petals||0)+(em.ev_fly||0)]]);
-  funnel('tFun2', [['방문', t.visits||0], ['가입 화면 엶', em.signup_start||0], ['가입 마침', em.signup_done||0]]]);
+  funnel('tFun2', [['방문', t.visits||0], ['가입 화면 엶', em.signup_start||0], ['가입 마침', em.signup_done||0]]);
+  $('tInst').innerHTML = tile(nf(em.a2hs_show),'안내 보임')+tile(nf(em.a2hs_add)+' · '+pct(em.a2hs_add||0,em.a2hs_show||0),'추가 방법 누름')+tile(nf(em.a2hs_installed),'설치됨(브라우저가 알려 준 것만)')+tile(nf(em.a2hs_open),'홈 화면 아이콘으로 엶')+tile(nf(em.bookmark),'즐겨찾기 단축키')+tile(nf(em.rate_show)+' / '+nf(em.rate_send),'평가 안내 보임 / 보냄');
   bars('tEvents', evs, function(x){return (EVN[x.k]||x.k)+' · '+(AREA[x.area]||x.area)}, function(x){return nf(x.n)+' ('+nf(x.today)+')'});
   var ps = d.paths || [];
   $('tPaths').innerHTML = '<tr><th>화면</th><th>열림</th><th>방문 시작</th><th>나감</th><th>이탈률</th><th>한 화면만</th><th>머문 시간</th></tr>' + (ps.length ? ps.map(function(x){
     return '<tr><td>'+esc(AREA[x.area]||x.area)+' · '+esc(x.k)+'</td><td>'+nf(x.views)+'</td><td>'+nf(x.visits)+'</td><td>'+nf(x.exits)+'</td><td>'+pct(x.exits,x.views)+'</td><td>'+nf(x.bounces)+'</td><td>'+(x.exits>0?mmss(x.secs/x.exits):'-')+'</td></tr>' }).join('') : '<tr><td colspan="7">아직 없습니다. everwalk.app 에 방문이 생기면 채워집니다.</td></tr>');
 }
 document.addEventListener('click', function(e){ var b = e.target && e.target.closest ? e.target.closest('#tDays button') : null; if(b) loadTraffic(+b.getAttribute('data-d')); });
+async function loadFb(){
+  var r = await sb.rpc('everwalk_feedback_summary');
+  if(r.error){ say('fmsg','평가를 불러오지 못했습니다 — SQL(1197)을 먼저 실행해 주시길 바랍니다. ('+r.error.message+')', false); return; }
+  var d = r.data || {}, p = d.prompts || {}, st = d.stars || {};
+  function tile(n, t){ return '<div><b>'+n+'</b><span>'+t+'</span></div>' }
+  function bars(id, rows){ var mx = Math.max.apply(null, rows.map(function(x){return x.n||0}).concat([1]));
+    $(id).innerHTML = rows.map(function(x){ return '<div class="ewb"><span>'+esc(x.k)+'</span><i><u style="width:'+Math.round((x.n||0)/mx*100)+'%"></u></i><span class="v">'+nf(x.n)+'</span></div>' }).join('') }
+  $('fStats').innerHTML = tile(d.avg_stars==null?'-':d.avg_stars+' / 5','평균 별점')+tile(nf(d.raters),'평가한 이용자')+tile(nf(p.submit),'보낸 평가')+tile(nf(p.later),'나중에')+tile(nf(p.never),'다시 보지 않기');
+  bars('fStars', [5,4,3,2,1].map(function(k){ return {k:'★ '+k, n:st[k]||0} }));
+  bars('fAct', [{k:'평가 보냄', n:p.submit||0},{k:'나중에', n:p.later||0},{k:'다시 보지 않기', n:p.never||0}]);
+  var ns = (d.recent||[]).filter(function(x){ return x.comment });
+  $('fNotes').innerHTML = ns.length ? ns.map(function(x){ return '<p class="sub" style="margin:6px 0">'+esc(x.day)+' · ★ '+nf(x.stars)+' — <b>'+esc(x.comment)+'</b></p>' }).join('') : '<p class="sub">아직 없습니다.</p>';
+}
 async function loadExits(){
   var r = await sb.rpc('everwalk_admin_exits',{p_days:90});
   if(r.error){ say('xmsg','탈퇴 사유를 불러오지 못했습니다 — SQL(1190)을 먼저 실행해 주시길 바랍니다. ('+r.error.message+')', false); return; }

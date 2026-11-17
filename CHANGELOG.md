@@ -1,3 +1,14 @@
+## v3.53.112 — 홈 화면 추가 · 즐겨찾기 횟수(성장 분석) · Everwalk 평가 따로 보기 · everwalk.app 안내/평가 모듈 (2026-11-17)
+- 대표 지시(「everwalk 에 홈 화면 추가 · 즐겨찾기 추가 · 서비스 평가 모듈을 붙이고, 홈 화면 추가 · 즐겨찾기도 성장 분석에, Everwalk 평가는 따로 빼서」).
+  - sql/1197-install-counts-everwalk-feedback.sql(+되돌리기): ds_event_hit 가 a2hs_show · a2hs_add · a2hs_installed · a2hs_open · bookmark 를 세게 함(이름별 횟수만), admin_install_summary(성장 분석용 — everwalk.app 한 줄 포함), ds_feedback_summary 는 Everwalk 평가를 빼고, everwalk_feedback_summary 가 Everwalk 평가만 돌려줌. 저장된 평가 · 숫자는 바꾸지 않음. 스테이징 적용 · 확인. 운영은 대표 「실행해」 뒤(sql/1195 와 함께).
+  - install-prompt.js · ds-traffic.js: 안내가 보임 / 「추가 방법 보기」 누름 / 설치됨 / 홈 화면 아이콘으로 엶 / 즐겨찾기 단축키(Ctrl+D · ⌘+D)를 횟수로 셈. 「나중에 · 다시 보지 않기」 선택은 지금처럼 기기에만.
+  - admin-growth.html: 「홈 화면 추가 · 즐겨찾기」 표(서비스별 + everwalk.app). admin-feedback.html: Everwalk 평가는 따로 본다는 안내. admin-everwalk.html: 「Everwalk 서비스 평가」(평균 별점 · 분포 · 의견)와 홈 화면 추가 · 즐겨찾기 타일.
+  - everwalk 저장소 tools/ew-engage.js(새): everwalk.app 들판 · 돌봄 기록 · Tailstar 에 홈 화면 추가 · 즐겨찾기 안내와 서비스 평가(별점 + 한 줄 의견, 로그인한 이용자만, 간격은 DATASMITH 평가 설정 그대로, 서비스 이름 everwalk). 아이보리 · 남색 · 가는 금색 선의 카드.
+  - 알아 둘 한계: 즐겨찾기에 실제로 들어갔는지는 브라우저가 알려 주지 않아 단축키 누른 횟수만 셈. 아이폰은 설치됨을 알려 주지 않아 「홈 화면 아이콘으로 엶」으로 봄.
+  - 법적 확인: 처리방침 「설치 · 즐겨찾기 안내 운영」은 숨김 선택을 서버로 보내지 않는다고 적혀 있음 — 숨김 선택은 지금도 보내지 않고, 익명 횟수만 셈. 다음 처리방침 판의 「화면 열람 횟수 집계」에 이 횟수를 적어 넣어야 함.
+  - 고침: v3.53.109 에서 admin-everwalk.html 에 괄호가 하나 더 들어가 그 화면이 열리지 않던 것(약 30분).
+  - Everwalk 화면 전체를 고급스럽게: 시안 세 가지(A 새벽 남색과 금빛 · B 아이보리와 먹색 · C 노을과 유리)를 대표에게 보냄 — 고른 뒤 적용.
+
 ## v3.53.111 — welcome 플랜 카드 영역 숨김(대표 지시) (2026-11-17)
 - welcome.html #plans 에 hidden. 지우지 않고 숨기기만 함 — 12/16 플랜 개편 때 새 모양으로 다시 엶.
 
