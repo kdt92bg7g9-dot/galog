@@ -1,3 +1,7 @@
+## v3.53.102 — Intro copy tidy-up (2026-11-17)
+
+- Tidied one line on the intro page.
+
 ## v3.53.101 — Service count corrected (2026-11-17)
 
 - The introduction and try-it pages now include Plans, so the service count reads seven.
