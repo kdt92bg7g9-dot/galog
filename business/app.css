@@ -28,18 +28,18 @@ h2{font-size:15px;font-weight:700;line-height:1.5}
 .iconb:disabled{opacity:.35;cursor:default}
 
 /* 카드·버튼·입력 */
-.card{background:var(--surf);border:1px solid var(--hair);border-radius:14px;padding:16px;margin-bottom:12px}
+.card{background:var(--surf);border:1px solid var(--hair);border-radius:var(--ds-r-lg,16px);padding:16px;margin-bottom:12px}
 .card>h2{margin-bottom:4px}
 .card>.sub{margin-bottom:12px}
-.btn{min-height:44px;padding:0 18px;border:1px solid var(--hair2);background:none;border-radius:var(--r);cursor:pointer;font-size:13.5px}
+.btn{min-height:var(--ds-btn-h,46px);padding:0 18px;border:1px solid var(--hair2);background:none;border-radius:var(--ds-r-md,12px);cursor:pointer;font-size:var(--ds-btn-font,14px)}
 .btn.pri{background:var(--gold);border-color:var(--gold);color:var(--goldink);font-weight:700}
 .btn.dng{border-color:var(--err);color:var(--err)}
-.btn.sm{min-height:36px;padding:0 12px;font-size:12.5px}
+.btn.sm{min-height:var(--ds-btn-sm-h,40px);padding:0 12px;font-size:12.5px;border-radius:var(--ds-r-btn-sm,10px)}
 .btn:disabled{opacity:.5;cursor:default}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .fld{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;min-width:0}
 .fld>label{font-size:12px;color:var(--mid)}
-.in{height:46px;padding:0 14px;background:var(--bg);border:1px solid var(--hair2);border-radius:var(--r);width:100%;min-width:0;font-size:16px}
+.in{height:var(--ds-input-h,46px);padding:0 14px;background:var(--bg);border:1px solid var(--hair2);border-radius:var(--ds-r-md,12px);width:100%;min-width:0;font-size:16px}
 textarea.in{height:auto;padding:10px 14px;min-height:46px}
 .in:focus-visible,.sel:focus-visible,.btn:focus-visible,.tabs button:focus-visible,.iconb:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -263,3 +263,12 @@ button.ds-recent .rct,.ds-recent button.rct{cursor:pointer}
 .ds-recent .rca .btn{min-height:36px}
 .ds-recent .rca .rdel{color:var(--mid)}
 @media (max-width:340px){.ds-recent .rcl li{flex-wrap:wrap}.ds-recent .rca{width:100%;justify-content:flex-end}}
+
+/* 공통 체크(2026-11-17 화면 검수 2차): 브라우저 기본 네모 대신 모든 서비스 같은 모양 — 22px, 켜지면 서비스 색 + 체크 표시(docs/UI-STANDARDS.md) */
+label.chk input[type=checkbox],.chk input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:0 0 var(--ds-check,22px)!important;width:var(--ds-check,22px)!important;height:var(--ds-check,22px)!important;min-width:0;min-height:0;margin:0!important;padding:0!important;border:1.5px solid var(--hair2);border-radius:7px;background:transparent;display:inline-grid;place-content:center;cursor:pointer;transition:background .15s,border-color .15s}
+label.chk input[type=checkbox]::after,.chk input[type=checkbox]::after{content:"";width:6px;height:11px;border:solid var(--goldink);border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg) scale(0);transition:transform .12s}
+label.chk input[type=checkbox]:checked,.chk input[type=checkbox]:checked{background:var(--gold);border-color:var(--gold)}
+label.chk input[type=checkbox]:checked::after,.chk input[type=checkbox]:checked::after{transform:translateY(-1px) rotate(45deg) scale(1)}
+label.chk input[type=checkbox]:focus-visible,.chk input[type=checkbox]:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+label.chk input[type=checkbox]:disabled,.chk input[type=checkbox]:disabled{opacity:.45;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){label.chk input[type=checkbox],.chk input[type=checkbox],.chk input[type=checkbox]::after{transition:none}}

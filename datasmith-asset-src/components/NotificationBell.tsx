@@ -163,7 +163,7 @@ export default function NotificationBell({ uid }: { uid: string }) {
         {/* ── DATASMITH 통합 알림 (모든 서비스) ── */}
         {unified.length > 0 ? (
           <div className="mt-1">
-            <p className="mt-2 px-1 text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">DATASMITH 알림 · 모든 서비스</p>
+            <p className="mt-2 px-1 text-[11px] font-bold uppercase tracking-[0.08em] text-slate-400">DATASMITH 알림 · 모든 서비스</p>
             <ul>
               {unified.map((n) => {
                 const isUnread = !n.read_at;
@@ -195,7 +195,7 @@ export default function NotificationBell({ uid }: { uid: string }) {
         {/* ── 이 기기 알림 ── */}
         {items.length > 0 ? (
           <div className="mt-1">
-            <p className="mt-2 px-1 text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">이 기기 기록</p>
+            <p className="mt-2 px-1 text-[11px] font-bold uppercase tracking-[0.08em] text-slate-400">이 기기 기록</p>
             <ul>
               {items.map((n) => (
                 <li key={n.id} className="border-b border-slate-100 last:border-b-0">

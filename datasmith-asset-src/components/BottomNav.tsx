@@ -150,7 +150,7 @@ export default function BottomNav() {
 
         <div className="shrink-0 border-b border-slate-100 pb-2">
           <p aria-hidden className="px-6 pb-1 pt-[14px]">
-            <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">서비스</span>
+            <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-slate-400">서비스</span>
           </p>
           {SERVICES.map((svc) => {
             const current = svc.key === 'asset';
@@ -187,7 +187,7 @@ export default function BottomNav() {
           {GROUPS.map((group) => (
             <Fragment key={group.label}>
               <li aria-hidden className="px-6 pb-1 pt-[14px]">
-                <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">{group.label}</span>
+                <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-slate-400">{group.label}</span>
               </li>
               {group.items.map((tab) => {
                 const active = isActive(tab.href);
@@ -207,7 +207,7 @@ export default function BottomNav() {
         {/* 맨 아래 고정: System — 설정 (실제 존재하는 데이터 관리·백업 기능 화면) */}
         <div className="shrink-0 border-t border-slate-100">
           <p aria-hidden className="px-6 pb-1 pt-[14px]">
-            <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">System</span>
+            <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-slate-400">System</span>
           </p>
           <Link prefetch={false}
             href="/settings/"

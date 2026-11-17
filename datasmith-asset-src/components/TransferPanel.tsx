@@ -107,7 +107,7 @@ export default function TransferPanel({
       <div className="flex items-baseline justify-between gap-2">
         <h3 className="h-sec">DATASMITH Asset 사용자에게 양도</h3>
         {inbox.length > 0 ? (
-          <span className="num shrink-0 rounded-[5px] bg-[#0C1E36] px-1.5 py-[1px] text-[10px] font-bold text-white">
+          <span className="num shrink-0 rounded-[5px] bg-[#0C1E36] px-1.5 py-[1px] text-[11px] font-bold text-white">
             받을 것 {inbox.length}
           </span>
         ) : null}

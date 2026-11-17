@@ -136,7 +136,7 @@ export default function HomePage() {
     holdings: (
       <section key="holdings" className="rounded-[12px] bg-[#0C1E36] px-4 py-4 text-white">
         <div className="flex items-baseline justify-between">
-          <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-slate-300">보유 자산</span>
+          <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-slate-300">보유 자산</span>
           <span className="text-[11px] text-slate-300">Every Asset. One Place.</span>
         </div>
         <p className="num mt-1.5 text-[22px] font-extrabold leading-none tracking-[-0.03em]">
@@ -280,9 +280,9 @@ function Metric({ label, value, metricKey }: { label: string; value: string; met
   const inner = (
     <>
       <div className="flex items-center gap-1">
-        <span className="text-[10px] font-semibold text-slate-300">{label}</span>
+        <span className="text-[11px] font-semibold text-slate-300">{label}</span>
         {metricKey ? (
-          <span aria-hidden className="text-[10px] font-bold leading-none text-white/40">›</span>
+          <span aria-hidden className="text-[11px] font-bold leading-none text-white/40">›</span>
         ) : null}
       </div>
       <div className="num mt-0.5 text-[13px] font-bold">{value}</div>

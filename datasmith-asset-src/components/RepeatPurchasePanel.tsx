@@ -196,7 +196,7 @@ export default function RepeatPurchasePanel({
                     <span className="num block text-[12px] font-bold text-slate-800">
                       {formatKrw(a.purchasePrice)}
                     </span>
-                    <span className="block text-[10px] font-bold text-slate-500">
+                    <span className="block text-[11px] font-bold text-slate-500">
                       {STATUS_META[a.status]?.label ?? ''}
                     </span>
                   </span>

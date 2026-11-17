@@ -22,7 +22,7 @@ export default function ShareBadge({
     <span
       title={hint}
       aria-label={hint}
-      className={`inline-flex shrink-0 items-center rounded-[4px] px-1 py-[1px] text-[10px] font-bold uppercase tracking-[0.06em] ${className}`}
+      className={`inline-flex shrink-0 items-center rounded-[4px] px-1 py-[1px] text-[11px] font-bold uppercase tracking-[0.06em] ${className}`}
       style={shared ? { background: '#0C1E36', color: '#fff' } : { background: '#F1F3F6', color: '#69737F' }}
     >
       {label}

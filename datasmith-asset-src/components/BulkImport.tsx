@@ -529,7 +529,7 @@ export default function BulkImport() {
 
 function PreviewRow({ row }: { row: BulkRow }) {
   const cell = 'min-w-0';
-  const cap = 'text-[10px] font-bold uppercase tracking-[0.06em] text-slate-400';
+  const cap = 'text-[11px] font-bold uppercase tracking-[0.06em] text-slate-400';
   const val = 'fit text-[12px] tabular-nums text-slate-700';
   return (
     <li className="rounded-[10px] border border-slate-100 px-3 py-2.5">

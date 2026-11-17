@@ -100,7 +100,7 @@ export default function AmountHistoryEditor({
                       {diff > 0 ? '↑' : '↓'}{formatKrw(Math.abs(diff))}
                     </span>
                   ) : null}
-                  {i === 0 ? <span className="ml-1.5 rounded-[4px] bg-[#EDF1F7] px-1 py-[1px] text-[10px] font-bold text-[#17324F]">최근</span> : null}
+                  {i === 0 ? <span className="ml-1.5 rounded-[4px] bg-[#EDF1F7] px-1 py-[1px] text-[11px] font-bold text-[#17324F]">최근</span> : null}
                 </span>
                 <button
                   type="button"

@@ -262,7 +262,7 @@ export default function CommentPanel({
                       </span>
                     ) : null}
                   </span>
-                  <span className="num shrink-0 text-[10px] text-slate-400">
+                  <span className="num shrink-0 text-[11px] text-slate-400">
                     {c.createdAt.slice(0, 10).replace(/-/g, '.')}
                     {c.updatedAt !== c.createdAt ? ' · 수정됨' : ''}
                   </span>

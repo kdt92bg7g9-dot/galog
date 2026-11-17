@@ -60,7 +60,7 @@ export default function ModeProgressPanel({ progress }: { progress: ModeProgress
         <div className="shrink-0 text-right">
           <div className="h-cap">등급</div>
           <div className="mt-1 text-[12.5px] font-extrabold text-[#0C1E36]">
-            <span aria-hidden className="mr-1 text-[10px] text-slate-400">
+            <span aria-hidden className="mr-1 text-[11px] text-slate-400">
               {progress.rankEmoji}
             </span>
             {progress.rank}
@@ -86,7 +86,7 @@ export default function ModeProgressPanel({ progress }: { progress: ModeProgress
             {progress.xp.toLocaleString('ko-KR')}점
             {progress.nextRank ? ` · 다음 등급 «${progress.nextRank}»까지 ${progress.toNext}점` : ' · 최고 등급'}
           </span>
-          <span className="num text-[10px] font-semibold text-slate-400">{progress.percent}%</span>
+          <span className="num text-[11px] font-semibold text-slate-400">{progress.percent}%</span>
         </div>
       </div>
 
@@ -117,7 +117,7 @@ export default function ModeProgressPanel({ progress }: { progress: ModeProgress
             <div className="flex items-start justify-between gap-1">
               <div className="min-w-0 text-[11px] font-semibold text-slate-500">{s.label}</div>
               {s.metricKey ? (
-                <span aria-hidden className="shrink-0 text-[10px] font-bold text-slate-300">›</span>
+                <span aria-hidden className="shrink-0 text-[11px] font-bold text-slate-300">›</span>
               ) : null}
             </div>
             <div
@@ -127,7 +127,7 @@ export default function ModeProgressPanel({ progress }: { progress: ModeProgress
             >
               {s.value}
             </div>
-            <div className="mt-1 break-keep text-[10px] leading-3 text-slate-400">{s.sub}</div>
+            <div className="mt-1 break-keep text-[11px] leading-3 text-slate-400">{s.sub}</div>
           </MetricLink>
         ))}
       </div>
@@ -135,7 +135,7 @@ export default function ModeProgressPanel({ progress }: { progress: ModeProgress
       {/* 배지 */}
       <div className="mt-3 flex items-center justify-between">
         <span className="text-[11px] font-semibold text-slate-500">배지</span>
-        <span className="num text-[10px] font-medium text-slate-400">
+        <span className="num text-[11px] font-medium text-slate-400">
           {progress.badges.filter((b) => b.earned).length}/{progress.badges.length}
         </span>
       </div>
@@ -151,7 +151,7 @@ export default function ModeProgressPanel({ progress }: { progress: ModeProgress
             <span aria-hidden className="text-[11px] leading-none">
               {b.earned ? '★' : '☆'}
             </span>
-            <span className={`mt-0.5 text-[10px] font-bold leading-3 ${b.earned ? 'text-white' : 'text-slate-400'}`}>
+            <span className={`mt-0.5 text-[11px] font-bold leading-3 ${b.earned ? 'text-white' : 'text-slate-400'}`}>
               {b.label}
             </span>
           </li>
@@ -167,7 +167,7 @@ export default function ModeProgressPanel({ progress }: { progress: ModeProgress
               <span className="flex min-w-0 items-center gap-1.5">
                 <span
                   aria-hidden
-                  className={`flex h-[15px] w-[15px] shrink-0 items-center justify-center rounded-[4px] text-[10px] font-bold ${
+                  className={`flex h-[15px] w-[15px] shrink-0 items-center justify-center rounded-[4px] text-[11px] font-bold ${
                     q.done ? 'bg-[#0C1E36] text-white' : 'border border-slate-300 text-transparent'
                   }`}
                 >
@@ -181,7 +181,7 @@ export default function ModeProgressPanel({ progress }: { progress: ModeProgress
                   >
                     {q.label}
                   </span>
-                  <span className="block truncate text-[10px] leading-3 text-slate-400">{q.detail}</span>
+                  <span className="block truncate text-[11px] leading-3 text-slate-400">{q.detail}</span>
                 </span>
               </span>
               <span aria-hidden className="shrink-0 text-[12px] text-slate-300">

@@ -94,7 +94,7 @@ html[data-ds-service="pet"] .page-head h1{letter-spacing:-.01em}
 
 /* 변 모양 고르기: 그림 + 짧은 이름 7칸 */
 #hpShapes{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-#hpShapes .chip.shp{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:66px;height:auto;padding:8px 2px;border-radius:14px;font-size:10.5px;line-height:1.2;white-space:nowrap}
+#hpShapes .chip.shp{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:66px;height:auto;padding:8px 2px;border-radius:14px;font-size:11px;line-height:1.2;white-space:nowrap}
 #hpShapes .chip.shp svg{flex:none}
 @media (max-width:420px){#hpShapes{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
@@ -108,7 +108,7 @@ html[data-ds-service="pet"] .page-head h1{letter-spacing:-.01em}
 .sf-bkx{flex:none;width:30px;height:30px;border:0;border-radius:50%;background:rgba(127,127,127,.14);color:inherit;font-size:12px;cursor:pointer;opacity:.7}
 .page-head .ph-right{display:none!important}
 .page-head{margin-bottom:10px!important}
-.page-head .eyebrow{font-size:10.5px;letter-spacing:.06em}
+.page-head .eyebrow{font-size:11px;letter-spacing:.06em}
 
 /* 위쪽 「오늘 · 성분 분석 · 프로필」 줄은 뺐습니다(2026-11-12 대표 지시). 프로필 전환은 이름 오른쪽 단추, 성분 분석은 메뉴에서. */
 html[data-ds-service="pet"] .topbar{display:none!important}
@@ -141,7 +141,7 @@ html[data-ds-service="pet"] .topbar{display:none!important}
 .cr-r>div{position:absolute;left:12px;right:12px;z-index:3;background:var(--u-surf,#17171B)}
 .cr-pgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 .cr-pg{display:flex;flex-direction:column;gap:3px;min-width:0}
-.cr-pg span{font-size:10.5px;opacity:.7}.cr-pg b{font-size:14px;font-weight:800}.cr-pg small{font-size:10.5px;font-weight:500;opacity:.6}
+.cr-pg span{font-size:11px;opacity:.7}.cr-pg b{font-size:14px;font-weight:800}.cr-pg small{font-size:11px;font-weight:500;opacity:.6}
 .cr-pg i{display:block;height:4px;border-radius:4px;background:rgba(128,128,128,.22);overflow:hidden}.cr-pg u{display:block;height:100%;border-radius:4px;background:var(--u-acc,#0F4A3F)}
 
 /* 프로필 알러지 민감도 판(2026-11-12 대표 지시: 알러지가 많은 아이도 보기 쉽게) */
@@ -164,7 +164,7 @@ html[data-ds-service="pet"] .topbar{display:none!important}
 .alb-c{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;animation:sfIn .2s ease}
 .alb-c span{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;border:1px solid var(--u-hair,rgba(128,128,128,.22));font-size:11.5px}
 .alb-c span.zero{opacity:.55}
-.alb-c em{font-style:normal;font-weight:700;font-size:10.5px;opacity:.75}
+.alb-c em{font-style:normal;font-weight:700;font-size:11px;opacity:.75}
 .alb-c span.md em{color:#E8B04B;opacity:1}.alb-c span.hi em{color:#E0625C;opacity:1}
 @media (max-width:520px){.alb{padding:12px 14px 14px}.alb-g{grid-template-columns:1fr}}
 

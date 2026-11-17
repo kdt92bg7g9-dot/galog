@@ -1,3 +1,8 @@
+## v3.53.97 — One look for buttons and fields (2026-11-17)
+
+- Buttons, input fields and checkboxes now share the same size and shape across services.
+- Very small text in Pets and Budget is larger.
+- The upgrade notice screen now matches the rest of the product.
 ## v3.53.96 — Visual polish (2026-11-17)
 
 - Smoothed out a spot in some artwork that looked like it was sticking out.

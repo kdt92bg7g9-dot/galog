@@ -6,14 +6,14 @@
 :root{--ds-lav:#6E58B8;--ds-lav-soft:#C3B4F2}
 
 /* ---------- 버튼: 한 손 조작 터치 영역 48px ---------- */
-.btn{min-height:48px;border-radius:var(--ds-r-md,12px);transition:filter var(--ds-dur,.22s) var(--ds-ease,cubic-bezier(.25,.6,.25,1)),transform var(--ds-dur,.22s) var(--ds-ease,cubic-bezier(.25,.6,.25,1)),opacity var(--ds-dur,.22s) var(--ds-ease,cubic-bezier(.25,.6,.25,1))}
+.btn{min-height:var(--ds-btn-h,46px);border-radius:var(--ds-r-md,12px);transition:filter var(--ds-dur,.22s) var(--ds-ease,cubic-bezier(.25,.6,.25,1)),transform var(--ds-dur,.22s) var(--ds-ease,cubic-bezier(.25,.6,.25,1)),opacity var(--ds-dur,.22s) var(--ds-ease,cubic-bezier(.25,.6,.25,1))}
 .btn:active{transform:scale(.98);filter:brightness(.94)}
 .btn:disabled{opacity:.5;transform:none}
-.btn-sm{min-height:42px;border-radius:10px}
+.btn-sm{min-height:var(--ds-btn-sm-h,40px);border-radius:var(--ds-r-btn-sm,10px)}
 .btn-block{width:100%}
 
 /* ---------- 입력: 16px·46px (모바일 자동 확대 방지·터치 안정) ---------- */
-.input,.select{min-height:var(--ds-input-h,46px);font-size:var(--ds-input-font,16px);border-radius:10px;transition:border-color var(--ds-dur,.22s) var(--ds-ease,cubic-bezier(.25,.6,.25,1)),box-shadow var(--ds-dur,.22s) var(--ds-ease,cubic-bezier(.25,.6,.25,1))}
+.input,.select{min-height:var(--ds-input-h,46px);font-size:var(--ds-input-font,16px);border-radius:var(--ds-r-md,12px);transition:border-color var(--ds-dur,.22s) var(--ds-ease,cubic-bezier(.25,.6,.25,1)),box-shadow var(--ds-dur,.22s) var(--ds-ease,cubic-bezier(.25,.6,.25,1))}
 .input:focus,.select:focus{outline:none;box-shadow:0 0 0 3px rgba(110,88,184,.22);border-color:var(--ds-lav)}
 textarea.input{min-height:120px;line-height:1.7}
 .field label{letter-spacing:.02em}

@@ -58,7 +58,7 @@ export default function DisposalMethodsPage() {
                 <span className="num mr-1.5 text-slate-400">{i + 1}</span>
                 {m.label}
               </h3>
-              <span className="shrink-0 text-[10px] font-bold uppercase tracking-[0.07em] text-blue-600">
+              <span className="shrink-0 text-[11px] font-bold uppercase tracking-[0.07em] text-blue-600">
                 {FAMILY_LABEL[m.family]}
               </span>
             </div>

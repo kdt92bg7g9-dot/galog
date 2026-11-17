@@ -161,7 +161,7 @@ export default function DisposalsPage() {
                     </div>
                     <span className="shrink-0 text-right">
                       <span
-                        className={`num inline-block rounded-[5px] border px-1.5 py-0.5 text-[10px] font-bold ${
+                        className={`num inline-block rounded-[5px] border px-1.5 py-0.5 text-[11px] font-bold ${
                           done
                             ? 'border-green-100 bg-green-50 text-green-800'
                             : 'border-slate-200 bg-slate-50 text-slate-500'
@@ -170,7 +170,7 @@ export default function DisposalsPage() {
                         {done ? '완료' : `${bar.current}/${bar.total} 단계`}
                       </span>
                       {d.editCount ? (
-                        <span className="num mt-0.5 block text-[10px] font-bold text-amber-700">수정 {d.editCount}회</span>
+                        <span className="num mt-0.5 block text-[11px] font-bold text-amber-700">수정 {d.editCount}회</span>
                       ) : null}
                     </span>
                   </div>

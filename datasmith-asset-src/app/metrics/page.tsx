@@ -102,7 +102,7 @@ function MetricInner() {
         <div className="h-cap">이 숫자는</div>
         <p className="mt-1 text-[12.5px] leading-5 text-slate-700">{detail.definition}</p>
         <div className="mt-2.5 rounded-[9px] bg-slate-50 px-2.5 py-2">
-          <div className="text-[10px] font-bold uppercase tracking-[0.06em] text-slate-400">
+          <div className="text-[11px] font-bold uppercase tracking-[0.06em] text-slate-400">
             선택 조건
           </div>
           <p className="mt-0.5 text-[11.5px] leading-4 text-slate-600">{detail.rule}</p>

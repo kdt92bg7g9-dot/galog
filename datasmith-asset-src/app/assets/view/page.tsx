@@ -162,7 +162,7 @@ function AssetDetail() {
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
               <span aria-hidden className="h-[5px] w-[5px] rounded-full" style={{ background: status.tone }} />
-              <span className="text-[10px] font-bold uppercase tracking-[0.07em] text-slate-500">{status.label}</span>
+              <span className="text-[11px] font-bold uppercase tracking-[0.07em] text-slate-500">{status.label}</span>
             </div>
             <h2 className="mt-1 text-[16px] font-extrabold leading-6 tracking-[-0.02em] text-slate-900">{asset.name}</h2>
             <p className="mt-0.5 text-[11.5px] text-slate-500">
@@ -302,7 +302,7 @@ function AssetDetail() {
                       </span>
                     </span>
                     <span
-                      className={`shrink-0 rounded-[5px] border px-1.5 py-0.5 text-[10px] font-bold ${
+                      className={`shrink-0 rounded-[5px] border px-1.5 py-0.5 text-[11px] font-bold ${
                         done ? 'border-green-100 bg-green-50 text-green-800' : 'border-slate-200 bg-slate-50 text-slate-500'
                       }`}
                     >

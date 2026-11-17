@@ -30,6 +30,8 @@
   --ds-shadow-2:0 18px 48px rgba(0,0,0,.5);
   /* Touch / Input */
   --ds-tap-min:44px;
+  /* 공통 부품 크기(2026-11-17 화면 검수 2차): 서비스마다 달랐던 단추·입력칸·체크 크기를 한곳에서 정함 — docs/UI-STANDARDS.md */
+  --ds-btn-h:46px;--ds-btn-sm-h:40px;--ds-btn-font:14px;--ds-r-btn-sm:10px;--ds-check:22px;
   --ds-input-h:46px;
   --ds-input-font:16px; /* iOS 자동 확대 방지 */
   /* Motion */

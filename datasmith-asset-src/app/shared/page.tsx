@@ -147,7 +147,7 @@ export default function SharedPage() {
               >
                 <div className="flex items-baseline justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.07em] text-slate-500">
+                    <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.07em] text-slate-500">
                       <span aria-hidden className="h-[5px] w-[5px] rounded-full" style={{ background: cat.color }} />
                       {cat.label} · 공동
                     </p>

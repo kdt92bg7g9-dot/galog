@@ -113,7 +113,7 @@ export default function AssetCard({ asset, shareScope }: { asset: Asset; shareSc
               </svg>
             </button>
             <span aria-hidden className="h-[5px] w-[5px] rounded-full" style={{ background: tone.dot ?? status.tone }} />
-            <span className={`text-[10px] font-bold uppercase tracking-[0.07em] ${tone.status}`}>{status.label}</span>
+            <span className={`text-[11px] font-bold uppercase tracking-[0.07em] ${tone.status}`}>{status.label}</span>
           </span>
           <h3 className="mt-1 flex min-w-0 items-center gap-1.5">
             <ShareBadge scope={shareScope} field="asset" />
@@ -124,7 +124,7 @@ export default function AssetCard({ asset, shareScope }: { asset: Asset; shareSc
         <div className="shrink-0 text-right">
           <div className={`num text-[13.5px] font-bold ${tone.amountMain}`}>{rightTop}</div>
           <div className={`num mt-0.5 text-[11px] ${tone.amountSub}`}>{rightBottom}</div>
-          {depLine ? <div className={`num mt-0.5 text-[10px] ${tone.amountSub}`}>{depLine}</div> : null}
+          {depLine ? <div className={`num mt-0.5 text-[11px] ${tone.amountSub}`}>{depLine}</div> : null}
         </div>
       </div>
     </Link>

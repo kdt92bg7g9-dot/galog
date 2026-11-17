@@ -305,7 +305,7 @@ function Wizard() {
                   }`}
                 >
                   무상 양도
-                  <span className="mt-0.5 block text-[10px] font-normal">돈을 받지 않음</span>
+                  <span className="mt-0.5 block text-[11px] font-normal">돈을 받지 않음</span>
                 </button>
                 <button
                   type="button"
@@ -318,7 +318,7 @@ function Wizard() {
                   }`}
                 >
                   유상 양도
-                  <span className="mt-0.5 block text-[10px] font-normal">받은 금액 기록</span>
+                  <span className="mt-0.5 block text-[11px] font-normal">받은 금액 기록</span>
                 </button>
               </div>
             </div>
@@ -351,7 +351,7 @@ function Wizard() {
                           {f.direction === 'in' ? 'IN' : f.direction === 'out' ? 'OUT' : f.direction === 'held' ? 'HOLD' : 'BACK'}
                         </span>
                         {f.label}
-                        {f.required ? <span className="text-red-500">*</span> : <span className="text-[10px] text-slate-400">선택</span>}
+                        {f.required ? <span className="text-red-500">*</span> : <span className="text-[11px] text-slate-400">선택</span>}
                       </span>
                       <MoneyInput
                         ariaLabel={f.label}

@@ -251,9 +251,9 @@ export default function CommunityPage() {
               <div className="flex items-baseline justify-between gap-2">
                 <span className="text-[11.5px] font-extrabold text-slate-800">{r.nickname}</span>
                 <span className="flex items-center gap-2">
-                  <span className="text-[10px] text-slate-400">{timeText(r.createdAt)}</span>
+                  <span className="text-[11px] text-slate-400">{timeText(r.createdAt)}</span>
                   {r.userId === me ? (
-                    <button type="button" onClick={() => void removeReply(r)} className="text-[10px] font-bold text-red-600">
+                    <button type="button" onClick={() => void removeReply(r)} className="text-[11px] font-bold text-red-600">
                       삭제
                     </button>
                   ) : null}
@@ -305,26 +305,26 @@ function SnapshotCard({ s }: { s: CommunitySnapshot }) {
         </span>
         <span className="num text-[11px] font-bold text-slate-300">{s.xp.toLocaleString('ko-KR')}점</span>
       </div>
-      <p className="mt-0.5 text-[10px] text-slate-300">
+      <p className="mt-0.5 text-[11px] text-slate-300">
         {s.nextRank ? `다음 등급 «${s.nextRank}»까지 ${s.toNext}점` : '최고 등급 달성'}
       </p>
       <div className="mt-1.5 flex items-center gap-2">
         <div className="h-[5px] flex-1 overflow-hidden rounded-full bg-white/15">
           <div className="h-full rounded-full bg-white/80" style={{ width: `${Math.max(2, Math.min(100, s.overall))}%` }} />
         </div>
-        <span className="num shrink-0 text-[10px] font-bold text-slate-300">전체 목표 {s.overall}%</span>
+        <span className="num shrink-0 text-[11px] font-bold text-slate-300">전체 목표 {s.overall}%</span>
       </div>
 
       {/* 대표 지표 */}
       <div className="mt-3 border-t border-white/15 pt-2.5">
-        <p className="text-[10px] font-semibold text-slate-300">{s.hero.label}</p>
+        <p className="text-[11px] font-semibold text-slate-300">{s.hero.label}</p>
         <p className="num mt-0.5 text-[19px] font-extrabold leading-none tracking-[-0.03em]">{s.hero.value}</p>
-        <p className="mt-0.5 text-[10px] text-slate-300">{s.hero.sub}</p>
+        <p className="mt-0.5 text-[11px] text-slate-300">{s.hero.sub}</p>
       </div>
       <div className="mt-2 grid grid-cols-2 gap-x-2 gap-y-2">
         {s.subs.map((k) => (
           <div key={k.label}>
-            <p className="text-[10px] font-semibold text-slate-300">{k.label}</p>
+            <p className="text-[11px] font-semibold text-slate-300">{k.label}</p>
             <p className="num text-[13px] font-bold">{k.value}</p>
             <p className="text-[9.5px] text-slate-400">{k.sub}</p>
           </div>
@@ -346,7 +346,7 @@ function SnapshotCard({ s }: { s: CommunitySnapshot }) {
       </div>
 
       {/* 규모 */}
-      <p className="mt-2.5 text-[10px] text-slate-300">
+      <p className="mt-2.5 text-[11px] text-slate-300">
         보유 자산 {s.assetCount}개 · 월 고정비 {formatKrw(s.fixedTotal)} ({s.fixedCount}건)
       </p>
     </div>
@@ -369,9 +369,9 @@ function PostCard({
       <div className="flex items-baseline justify-between gap-2">
         <span className="text-[11.5px] font-extrabold text-slate-800">{post.nickname}</span>
         <span className="flex items-center gap-2">
-          <span className="text-[10px] text-slate-400">{timeText(post.createdAt)}</span>
+          <span className="text-[11px] text-slate-400">{timeText(post.createdAt)}</span>
           {post.userId === me ? (
-            <button type="button" onClick={onDelete} className="text-[10px] font-bold text-red-600">
+            <button type="button" onClick={onDelete} className="text-[11px] font-bold text-red-600">
               삭제
             </button>
           ) : null}
@@ -393,7 +393,7 @@ function PostCard({
 function AssetCardView({ c }: { c: CommunityAssetCard }) {
   return (
     <div className="mt-2 rounded-[10px] border border-[#0C1E36]/15 bg-[#F4F6F9] px-3 py-2.5">
-      <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">조언을 받고 싶은 자산</p>
+      <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-slate-400">조언을 받고 싶은 자산</p>
       <p className="mt-0.5 text-[13.5px] font-extrabold text-[#0C1E36]">{c.name}</p>
       <p className="text-[10.5px] leading-4 text-slate-500">
         {c.category}

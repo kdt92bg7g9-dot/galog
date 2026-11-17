@@ -76,7 +76,7 @@ export default function CommentNotifications({ uid }: { uid: string }) {
             <li key={n.id} className="py-2 first:pt-0 last:pb-0">
               <p className="flex items-baseline justify-between gap-2">
                 <span className="min-w-0 truncate text-[11.5px] font-bold text-slate-700">{n.authorLabel}</span>
-                <span className="num shrink-0 text-[10px] text-slate-400">{shortAgo(n.createdAt)}</span>
+                <span className="num shrink-0 text-[11px] text-slate-400">{shortAgo(n.createdAt)}</span>
               </p>
               <p className="mt-0.5 line-clamp-2 whitespace-pre-wrap text-[12px] leading-5 text-slate-800">
                 {n.fieldKey ? <b className="mr-1">「{n.fieldKey}」</b> : null}{n.mentioned ? <span className="fc-at fc-at-me mr-1">@나</span> : null}

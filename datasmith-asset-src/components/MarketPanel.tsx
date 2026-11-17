@@ -129,7 +129,7 @@ export default function MarketPanel({ asset }: { asset: Asset }) {
       {/* 1. 검색 링크 — 국내 */}
       <div className="mt-2 flex items-baseline justify-between">
         <span className="text-[11px] font-semibold text-slate-500">국내</span>
-        <span className="num text-[10px] font-medium text-slate-400">{domestic.length}곳</span>
+        <span className="num text-[11px] font-medium text-slate-400">{domestic.length}곳</span>
       </div>
       <div className="mt-1 grid grid-cols-3 gap-1.5">
         {domestic.map((m) => (
@@ -141,7 +141,7 @@ export default function MarketPanel({ asset }: { asset: Asset }) {
             className="flex min-h-[44px] flex-col items-center justify-center rounded-[9px] border border-slate-300 bg-white text-[12px] font-bold leading-4 text-slate-800"
           >
             {m.name}
-            <span className="text-[10px] font-medium text-slate-400">{m.note}</span>
+            <span className="text-[11px] font-medium text-slate-400">{m.note}</span>
           </a>
         ))}
       </div>
@@ -170,7 +170,7 @@ export default function MarketPanel({ asset }: { asset: Asset }) {
                 className="flex min-h-[44px] flex-col items-center justify-center rounded-[9px] border border-slate-300 bg-slate-50 px-1 text-center text-[11px] font-bold leading-4 text-slate-800"
               >
                 <span className="break-all">{m.name}</span>
-                <span className="text-[10px] font-medium text-slate-400">{m.note}</span>
+                <span className="text-[11px] font-medium text-slate-400">{m.note}</span>
               </a>
             ))}
           </div>
@@ -341,7 +341,7 @@ function PriceTile({ label, value, tone }: { label: string; value: number; tone:
     tone === 'base' ? 'border-blue-700 bg-blue-50' : tone === 'ask' ? 'border-slate-200 bg-white' : 'border-slate-200 bg-white';
   return (
     <div className={`rounded-[9px] border px-2 py-2 ${cls}`}>
-      <div className="text-[10px] font-semibold text-slate-500">{label}</div>
+      <div className="text-[11px] font-semibold text-slate-500">{label}</div>
       <div className="num mt-0.5 text-[13px] font-extrabold leading-tight text-slate-900">{formatKrw(value)}</div>
     </div>
   );

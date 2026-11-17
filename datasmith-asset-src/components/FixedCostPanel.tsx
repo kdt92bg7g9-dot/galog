@@ -122,12 +122,12 @@ export default function FixedCostPanel({
                       <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] text-slate-500">
                         <span>{it.kind === 'loan' ? '대출' : '고정비'}</span>
                         {it.variability === 'yearly' ? (
-                          <span className="rounded-[4px] bg-slate-100 px-1.5 py-[1px] text-[10px] font-bold text-[#0C1E36]">매년 변동</span>
+                          <span className="rounded-[4px] bg-slate-100 px-1.5 py-[1px] text-[11px] font-bold text-[#0C1E36]">매년 변동</span>
                         ) : null}
                         {it.variability === 'variable' ? (
                           <span
                             className={
-                              'rounded-[4px] px-1.5 py-[1px] text-[10px] font-bold ' +
+                              'rounded-[4px] px-1.5 py-[1px] text-[11px] font-bold ' +
                               (it.monthFilled ? 'bg-slate-100 text-[#0C1E36]' : 'bg-amber-50 text-amber-800')
                             }
                           >

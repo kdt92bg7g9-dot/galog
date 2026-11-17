@@ -34,7 +34,7 @@ export default function PinnedComment({ recordId }: { recordId: string }) {
     <section className="rounded-[10px] border border-[#0C1E36] bg-[#F7F9FC] px-3 py-2.5">
       <p className="flex items-center gap-1.5">
         <span className="rounded-[4px] bg-[#0C1E36] px-1.5 py-[1px] text-[9.5px] font-bold text-white">대표</span>
-        <span className="text-[10px] font-bold uppercase tracking-[0.07em] text-slate-500">대표 코멘트</span>
+        <span className="text-[11px] font-bold uppercase tracking-[0.07em] text-slate-500">대표 코멘트</span>
       </p>
       <p className="mt-1 whitespace-pre-wrap text-[13px] font-semibold leading-5 text-slate-900">{pinned.body}</p>
       <p className="mt-0.5 text-[10.5px] text-slate-500">

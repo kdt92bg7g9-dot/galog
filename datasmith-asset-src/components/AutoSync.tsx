@@ -95,7 +95,7 @@ export default function AutoSync({ uid }: { uid: string }) {
             <button
               type="button"
               onClick={() => setSheetOpen((v) => !v)}
-              className="ml-0.5 shrink-0 rounded-full border border-current px-1.5 py-0.5 text-[10px] font-bold"
+              className="ml-0.5 shrink-0 rounded-full border border-current px-1.5 py-0.5 text-[11px] font-bold"
             >
               {sheetOpen ? '닫기' : '자세히'}
             </button>
