@@ -1,3 +1,7 @@
+## v3.53.96 — Visual polish (2026-11-17)
+
+- Smoothed out a spot in some artwork that looked like it was sticking out.
+
 ## v3.53.95 — Plans go visual, notification settings in boxes (2026-11-17)
 
 - Plans: progress shows as a ring, due dates as colored tags, and time and budget as bars, so the current state is visible at a glance.

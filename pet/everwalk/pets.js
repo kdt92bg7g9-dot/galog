@@ -195,7 +195,7 @@ function eyes(ctx, head, hr, dirs, er, cfg, cat) {
       const fwd = new THREE.Vector3(-x * .3, .02, 1).normalize();
       ctx.P(head, pupilM, SPH, pos.clone().addScaledVector(d, er * .14).addScaledVector(fwd, er * .36).toArray(), [er * .66, er * .74, er * .42]);
       ctx.P(head, whiteB, SPH, pos.clone().addScaledVector(d, er * .2).addScaledVector(fwd, er * .72).add(new THREE.Vector3(er * .2, er * .3, 0)).toArray(), er * .2);
-      if (!['bird', 'turtle', 'lizard', 'fish'].includes(cfg.sp)) ctx.E(head, PART.HEAD, pos.clone().add(new THREE.Vector3(0, er * .86, -er * .22)).toArray(), [er * 1.22, er * .46, er * .78]);
+      /* 눈 위의 눈두덩 덩어리는 넣지 않음(2026-11-17 대표 지적: 털 겹이 없으니 옆에서 보면 이마에 혹처럼 튀어나와 보임) */
       return;
     }
     ctx.P(head, pupilM, SPH, pos.clone().addScaledVector(d, er * .5).toArray(), cat ? [er * .36, er * .8, er * .32] : [er * .68, er * .7, er * .36]);
@@ -434,7 +434,9 @@ function buildQuad(cfg0, ctx, root) {
     const rt = hr * .36 * MW, rb = hr * .5 * MW, len = MZ;
     Cy(mg, PART.MUZZLE, rt, rb, len, [0, 0, len / 2], [Math.PI / 2, 0, 0]);
     E(mg, PART.MUZZLE, [0, 0, len], [rt, rt * .9, rt * .8]);
-    E(mg, PART.HEAD, [0, rb * .55, -len * .1], [rb * .82, rb * .62, len * .75 + rb * .5], [-.42, 0, 0]);   /* 이마에서 주둥이로 이어지는 콧등 */
+    /* 이마에서 주둥이로 이어지는 콧등. 그림책 풍에서는 앞쪽이 내려가게 기울이고 조금 가늘게(2026-11-17 대표 지적: 주둥이가 길수록 눈 앞에 혹처럼 솟아 보임 — 앞쪽이 들려 있었음) */
+    if (STORY) E(mg, PART.HEAD, [0, rb * .5, -len * .12], [rb * .78, rb * .5, len * .62 + rb * .45], [.3, 0, 0]);
+    else E(mg, PART.HEAD, [0, rb * .55, -len * .1], [rb * .82, rb * .62, len * .75 + rb * .5], [-.42, 0, 0]);
     for (const s2 of [-1, 1]) E(mg, PART.MUZZLE, [s2 * rb * .5, -rb * .18, len * .25], [rb * .5, rb * .52, len * .6 + rb * .3]);   /* 볼살 */
     E(mg, PART.MUZZLE, [0, -rt * .75, len * .55], [rt * .85, rt * .42, len * .5 + rt * .2]);
     noseMesh = P(mg, noseM, SPH, [0, rt * .38, len + rt * .72], [rt * .62, rt * .45, rt * .4]);
