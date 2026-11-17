@@ -727,7 +727,7 @@ function openA2hs() {
   else if (a2.android) { how = step('<span>⋮ 메뉴</span>', '<span class="go">홈 화면에 추가</span>', done); txt = '브라우저 오른쪽 위의 메뉴를 누른 뒤 「홈 화면에 추가」를 고르시길 바랍니다.'; }
   else if (a2.ios) { how = step(`<span>${shareI} 공유</span>`, '<span class="go">홈 화면에 추가</span>', done); txt = '화면 아래(또는 위)의 공유 단추를 누른 뒤 「홈 화면에 추가」를 고르시길 바랍니다.'; }
   else { how = step(`<span class="k">${a2.mac ? '⌘' : 'Ctrl'}</span> + <span class="k k2">D</span>`, '<span>즐겨찾기</span>'); txt = '키보드에서 ' + (a2.mac ? '⌘(Cmd)' : 'Ctrl') + ' 과 D 를 함께 누르면 지금 화면이 즐겨찾기에 추가됩니다.'; if (a2Prompt) { txt += ' 「앱처럼 설치」를 누르면 바탕 화면에서 바로 열 수도 있습니다.'; btns = [['닫기', null], ['앱처럼 설치', 'add', true]]; } }
-  dialog(a2Word, `<div id="a2Box"><img class="a2I" src="${ico}" alt="Everwalk 아이콘"><p><b>Everwalk · 무지개 산책</b></p>${how}<p class="gnote">${txt}</p></div>`, btns).then(v => {
+  dialog(a2Word, `<div id="a2Box"><img class="a2I" src="${ico}" alt="Everwalk 아이콘"><p><b>Rainbow Meadow by Everwalk</b></p>${how}<p class="gnote">${txt}</p></div>`, btns).then(v => {
     if (v !== 'add' || !a2Prompt) return; const p = a2Prompt; a2Prompt = null; try { p.prompt(); } catch (e) { }
   });
   try { if (!localStorage.getItem(A2_KEY)) localStorage.setItem(A2_KEY, 'shown'); } catch (e) { }

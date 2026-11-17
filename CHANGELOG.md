@@ -1,3 +1,12 @@
+## v3.53.119 — Everwalk 공식 명칭: Everwalk Care · Rainbow Meadow by Everwalk · Tailstar by Everwalk (2026-11-17)
+- 대표 지시(「앞으로 이거가 공식명칭이야」「서비스명 다 고쳐놔」). 서비스 이름으로 쓰인 자리만 바꿈 — 기능을 가리키는 보통 말(돌봄 기록 · 들판)과 들판 속 장소 이름 「무지개 들판」은 그대로.
+  - pet/everwalk: 화면 제목 · 홈 화면 추가 안내 · manifest 이름 → Rainbow Meadow by Everwalk.
+  - 처리방침 12월 16일 판(시행 전): 「무지개다리」 → 「Tailstar by Everwalk」, everwalk.app 괄호 안 이름. 뜻은 그대로라 판 번호 · 다시 동의 버전은 올리지 않음.
+  - admin-everwalk.html: 영역 이름(Rainbow Meadow · Everwalk Care), 신호 이름.
+  - everwalk 저장소: 첫 화면 카드(Everwalk Care · Rainbow Meadow by Everwalk · Tailstar by Everwalk), 돌봄 기록 겉(제목 · 위쪽 띠 · 안내), 게임 제목 · 머리말. 작업 폴더에 남아 있던 한글 표기(테일스타 · 에버워크 케어)는 대표가 준 영어 표기로 맞춤.
+  - CLAUDE.md: 공식 명칭 규칙 추가(「무지개다리」 화면 이름 규칙보다 먼저).
+- 릴스 세 편 콘티(30초 · 커버 · 캡션)를 문서로 전달 — 영상은 최종 콘티를 받은 뒤.
+
 ## v3.53.118 — 화면 검수 4차: 반려동물·가계부 실제 화면, 가계부 공통 크기, 로그인 밝은 화면 (2026-11-17)
 - 기록: docs/UI-AUDIT-2026-11-17.md 4차.
 - pet/assets/css/premium.css: .onb top 을 띠+메뉴 줄 아래로(겹침 고침). datasmith-unify.css: --u-mid2 대비 올림(밝은 #737377 · 어두운 #8E8D88).

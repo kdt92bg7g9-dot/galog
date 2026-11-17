@@ -1,3 +1,8 @@
+## v3.53.119 — Naming cleanup (2026-11-17)
+
+- Screen titles and guide text now use one consistent set of names.
+- The Privacy Policy taking effect on December 16 uses the same names. Its content is unchanged.
+
 ## v3.53.118 — Pets and Budget screen polish (2026-11-17)
 
 - Fixed the menu bar covering the input on the first pet setup screen.
