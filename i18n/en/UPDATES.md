@@ -1,3 +1,7 @@
+## v3.53.125 — Everwalk meadow screen cleanup (2026-11-18)
+
+- Fixed the buttons at the top of the meadow overlapping on phones.
+
 ## v3.53.124 — Tailstar Rough Road tuning (2026-11-18)
 
 - Rough Road now starts with 3 health instead of 2.
