@@ -1,3 +1,8 @@
+## v3.53.87 — Before-walk weather is on the way (2026-11-17)
+
+- Pick your area on the walk screen to see the weather and what to bring. This is rolling out gradually.
+- We do not collect your location, and your chosen area is kept on your device only.
+
 ## v3.53.86 — Logo tidy-up (2026-11-17)
 
 - Replaced a non-official logo lockup on the trial page with the official logo.

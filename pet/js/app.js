@@ -3890,6 +3890,7 @@ function viewActivity() {
              <button class="btn btn-line" data-act="add-walk">지난 산책 직접 입력</button>${window.WalkGps && window.WalkGps.getPref() ? `<button class="walk-cancel" id="wgResetBtn" data-wg="reset" title="저장해 둔 위치 허용·거부 선택을 지우고 다음 산책부터 다시 물어봅니다">위치 허용 설정 해제</button>` : ''}`}
       </div>
     </div>
+    ${window.WalkWeather ? window.WalkWeather.cardHtml() : ''}
 
     <div class="stat4" style="margin-top:12px">
       <div class="s"><div class="k">이번 주 산책</div><div class="v">${week.length}<small>회</small></div></div>
