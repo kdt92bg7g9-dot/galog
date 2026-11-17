@@ -1,3 +1,7 @@
+## v3.53.100 — Polish (2026-11-17)
+
+- Refined the layout and artwork on some screens.
+
 ## v3.53.99 — Calendar list view (2026-11-17)
 
 - The Calendar has a new List view: one month of events in a table by date. Select a date to open that day's events below.

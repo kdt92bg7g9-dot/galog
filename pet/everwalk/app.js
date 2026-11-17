@@ -213,16 +213,20 @@ class Pet {
 const SPH = new THREE.SphereGeometry(1, 20, 14);
 function add(parent, geo, mat, p, s, r) { const m = new THREE.Mesh(geo, mat); if (p) m.position.set(...p); if (s !== undefined) (typeof s === 'number' ? m.scale.setScalar(s) : m.scale.set(...s)); if (r) m.rotation.set(...r); parent.add(m); return m; }
 /* 보호자 캐릭터: 둥근 머리·작은 몸(2등신 반) + 머리 모양·색·피부·옷·모자·안경 */
-const HAIR_STYLES = [['short', '짧은 머리'], ['bob', '단발'], ['long', '긴 머리'], ['pony', '묶은 머리'], ['bun', '올림 머리'], ['curly', '곱슬'], ['buzz', '아주 짧게']];
-const HAIR_COLS = ['#2e2622', '#4a3426', '#7a5236', '#b5834f', '#d9b27a', '#8a8a8a', '#e8e2d8', '#a8423a'];
-const SKINS = ['#f8dcc6', '#f3d3bb', '#e8bf9f', '#d6a47e', '#b47f5a', '#8a5a3c'];
+const HAIR_STYLES = [['short', '짧은 머리'], ['bob', '단발'], ['long', '긴 머리'], ['pony', '묶은 머리'], ['twin', '양갈래'], ['bun', '올림 머리'], ['curly', '곱슬'], ['buzz', '아주 짧게']];
+const HAIR_COLS = ['#2e2622', '#4a3426', '#7a5236', '#b5834f', '#d9b27a', '#8a8a8a', '#e8e2d8', '#a8423a', '#f2b6c6', '#9fc3e8'];
+const SKINS = ['#fbe8d8', '#f8dcc6', '#f3d3bb', '#e8bf9f', '#d6a47e', '#b47f5a', '#8a5a3c', '#6e4630'];
 const PANTS = ['#47526e', '#2e3442', '#6a5a4a', '#c8b89a', '#e8e2d8', '#7a8a6a', '#a85a5a'];
-const HAT_TYPES = [['beanie', '털모자'], ['cap', '야구 모자'], ['band', '머리띠'], ['ribbon', '리본'], ['none', '없음']];
-function defaultLook(o) { return Object.assign({ coat: pick(COATS), hat: pick(HATS), hair: pick(['short', 'bob', 'long', 'pony']), hairC: pick(HAIR_COLS.slice(0, 4)), skin: SKINS[1], pants: PANTS[0], hatT: 'beanie', glasses: false }, o || {}); }
+const HAT_TYPES = [['beanie', '털모자'], ['cap', '야구 모자'], ['straw', '밀짚모자'], ['beret', '베레모'], ['band', '머리띠'], ['ribbon', '리본'], ['none', '없음']];
+/* 보호자 꾸미기 더하기(2026-11-17 대표 지시): 윗옷 모양 · 목도리 · 가방 · 신발 색 · 키 · 선글라스 · 수염 */
+const TOPS = [['coat', '외투'], ['hoodie', '후드'], ['stripe', '줄무늬'], ['vest', '조끼']], SCARFS = [['none', '없음'], ['scarf', '목도리']], BAGS = [['none', '없음'], ['backpack', '배낭'], ['cross', '작은 가방']], BUILDS = [['s', '작게'], ['m', '보통'], ['l', '크게']];
+const SHOES = ['#f4efe6', '#2e3442', '#6a5a4a', '#e05a4a', '#f2c94c', '#9cc7f0', '#f4a6a0', '#7a8a6a'];
+function defaultLook(o) { return Object.assign({ coat: pick(COATS), hat: pick(HATS), hair: pick(['short', 'bob', 'long', 'pony']), hairC: pick(HAIR_COLS.slice(0, 4)), skin: SKINS[2], pants: PANTS[0], hatT: 'beanie', glasses: false }, o || {}); }
 function cleanLook(o) {
   o = o || {}; const d = defaultLook();
   return { coat: isHex(o.coat) ? o.coat : d.coat, hat: isHex(o.hat) ? o.hat : d.hat, hair: HAIR_STYLES.some(h => h[0] === o.hair) ? o.hair : 'short', hairC: isHex(o.hairC) ? o.hairC : HAIR_COLS[1],
-    skin: isHex(o.skin) ? o.skin : SKINS[1], pants: isHex(o.pants) ? o.pants : PANTS[0], hatT: HAT_TYPES.some(h => h[0] === o.hatT) ? o.hatT : 'beanie', glasses: !!o.glasses };
+    skin: isHex(o.skin) ? o.skin : SKINS[2], pants: isHex(o.pants) ? o.pants : PANTS[0], hatT: HAT_TYPES.some(h => h[0] === o.hatT) ? o.hatT : 'beanie', glasses: !!o.glasses, shade: !!o.shade && !!o.glasses, beard: !!o.beard,
+    top: TOPS.some(h => h[0] === o.top) ? o.top : 'coat', scarf: o.scarf === 'scarf' ? 'scarf' : 'none', bag: BAGS.some(h => h[0] === o.bag) ? o.bag : 'none', build: BUILDS.some(h => h[0] === o.build) ? o.build : 'm', shoes: isHex(o.shoes) ? o.shoes : null };
 }
 class Person {
   constructor(a, b) { this.pos = new THREE.Vector3(); this.head = Math.PI; this.spd = 0; this.t = 0; this.look = typeof a === 'object' ? cleanLook(a) : cleanLook({ coat: a, hat: b }); this.shadow = makeShadow(.85); this.build(); }
@@ -330,7 +334,7 @@ const FUR = ['#ffffff', '#fbf8f2', '#f3e3c3', '#efe4cf', '#e8c890', '#e2ad62', '
 const EYES = ['#3b2416', '#5a3a1e', '#8a5a2a', '#c9a83a', '#e0b030', '#7fbf6a', '#4a90e0', '#8fc0e8', '#d05050', '#111111'];
 const NOSES = ['#2b2220', '#5a3a2a', '#8a5a4a', '#e8a0a8', '#e89aa0', '#7a7f8a', '#d9b08a', '#e8a040', '#2a2a2a'];
 const COLLARS = ['#ff7b7b', '#ffb36b', '#ffd966', '#7fd68f', '#6fb7ff', '#a98bff', '#ff9ec9', '#ffffff', '#0F4A3F'];
-const COATS = ['#f4a6a0', '#ffd28a', '#a8d8b0', '#9cc7f0', '#c7b3f0', '#f6f2ea', '#56628a', '#e2b48c'];
+const COATS = ['#f4a6a0', '#ffd28a', '#a8d8b0', '#9cc7f0', '#c7b3f0', '#f6f2ea', '#56628a', '#e2b48c', '#e05a4a', '#2e3442', '#7a8a6a', '#f2c94c'];
 const HATS = ['#ffe9a8', '#ffffff', '#ffc9d6', '#cfe6ff', '#d8f0c8'];
 const ADJ = ['다정한', '포근한', '느긋한', '반짝이는', '따뜻한', '조용한', '산뜻한', '말랑한'], NOUN = ['산책러', '구름', '들꽃', '햇살', '바람', '보리', '솜사탕'];
 const NUM_KEYS = { s: [.1, 2], l: [.08, .7], b: [.6, 2], w: [.6, 1.6], h: [.7, 1.6], m: [0, .3], k: [.6, 1.7], z: [.4, 2], f: [0, 1], q: [.3, 2.4], y: [.6, 1.6], L: [.6, 1.4], size: [.7, 1.35], seed: [0, 100] };
@@ -638,6 +642,7 @@ function myPetThink(dt) {
   d.timer -= dt;
   const px = player.pos.x, pz = player.pos.z;
   switch (d.mode) {
+    case 'ev': d.steer(d.evx, d.evz, d.evs || 0, dt, .25); if (!(d.evs > 0)) d.face(px, pz, dt); break;   /* 깜짝 일(events.js)이 아이를 이끎: 시합 · 뼈다귀 찾기 */
     case 'wait': d.steer(d.pos.x, d.pos.z, 0, dt); d.sitting = true; d.face(px, pz, dt); break;
     case 'reunion': { const dd = d.steer(px, pz, d.maxS * 1.1, dt, 1.0); if (dd < 1.3) { d.mode = 'joy'; d.timer = 3.2; Snd.sparkle(); petSay(pickLine('re', EW.EVENTS.reunion), 4200); setTimeout(() => petSay(pickLine('af', EW.EVENTS.after), 5500), 4600); } break; }
     case 'joy': d.face(px, pz, dt); d.steer(d.pos.x, d.pos.z, 0, dt); d.happy = 1; if (d.jumpY <= 0) d.hop(3.2); if (Math.random() < dt * 6) heart(d.pos.x, d.pos.y + d.m.labelH, d.pos.z); if (d.timer < 0) d.mode = 'follow'; break;
@@ -1263,7 +1268,13 @@ function buildSetupUI() {
   swatches($('#pants'), PANTS, () => P.me.pants, v => meSet('pants', v));
   chips($('#hatT'), HAT_TYPES, v => P.me.hatT === v, v => meSet('hatT', v));
   swatches($('#hatC'), HATS.concat(['#f4a6a0', '#9cc7f0', '#56628a', '#e05a4a']), () => P.me.hat, v => meSet('hat', v));
-  chips($('#glasses'), [['n', '없음'], ['y', '안경']], v => (P.me.glasses ? 'y' : 'n') === v, v => meSet('glasses', v === 'y'));
+  chips($('#glasses'), [['n', '없음'], ['y', '안경'], ['s', '선글라스']], v => (P.me.glasses ? (P.me.shade ? 's' : 'y') : 'n') === v, v => { P.me.shade = v === 's'; meSet('glasses', v !== 'n'); });
+  chips($('#topT'), TOPS, v => (P.me.top || 'coat') === v, v => meSet('top', v));
+  chips($('#scarf'), SCARFS, v => (P.me.scarf || 'none') === v, v => meSet('scarf', v));
+  chips($('#bag'), BAGS, v => (P.me.bag || 'none') === v, v => meSet('bag', v));
+  chips($('#build'), BUILDS, v => (P.me.build || 'm') === v, v => meSet('build', v));
+  chips($('#beard'), [['n', '없음'], ['y', '수염']], v => (P.me.beard ? 'y' : 'n') === v, v => meSet('beard', v === 'y'));
+  swatches($('#shoes'), SHOES, () => P.me.shoes, v => meSet('shoes', v));
 }
 function buildPetPick() {
   const box = $('#petPick'); box.innerHTML = '';
@@ -1422,6 +1433,8 @@ function joinTogether() {
     chan.on('broadcast', { event: 'talk' }, ({ payload }) => { const r = remotes.get(String(payload && payload.id)); if (!r || !payload.t) return; const t = String(payload.t).slice(0, 80); if (bad(t)) return; r.say({ o: t }); logLine(t, 'other', r.nick || '함께 걷는 사람'); if ($('#chat').classList.contains('hidden')) toast((r.nick || '누군가') + ': ' + t.slice(0, 30)); });
     chan.on('broadcast', { event: 'say' }, ({ payload }) => { const r = remotes.get(String(payload && payload.id)); if (r) r.say(payload); });
     chan.on('broadcast', { event: 'friend' }, ({ payload }) => { if (!payload || !myFp() || payload.to !== myFp()) return; const who = String(payload.n || '누군가').slice(0, 14); if (bad(who)) return; toast(payload.w === 'accepted' ? who + '님과 친구가 되었습니다' : who + '님이 친구 요청을 보냈습니다. 위쪽 친구 단추에서 수락할 수 있습니다.', 4600); refreshFriends(); });
+    chan.on('broadcast', { event: 'boss' }, ({ payload }) => { if (EVT && state === 'walk') EVT.net('boss', payload); });
+    chan.on('broadcast', { event: 'bosshit' }, ({ payload }) => { if (EVT) EVT.net('bosshit', payload); });
     chan.on('broadcast', { event: 'game' }, ({ payload }) => gameInvite(payload));
     chan.on('broadcast', { event: 'gscore' }, ({ payload }) => gameScore(payload));
     chan.on('broadcast', { event: 'gift' }, ({ payload }) => { if (!payload || !myFp() || payload.to !== myFp()) return; checkGifts(); });
@@ -1748,9 +1761,12 @@ function warmMilestone(ms) {
     petSay(pick(EW.WARM_LINES || ['고마워.']), 6000); Snd.sparkle();
   }, 700);
 }
+/* 유대 단계(2026-11-17 대표 지시: 온기 숫자만으로는 뜻을 알기 어려움 — 단계와 다음 목표를 보여 줌). 순위는 없고, 아이마다 따로 오름 */
+const BOND = [[0, '첫 인사'], [20, '눈맞춤'], [60, '산책 친구'], [120, '단짝'], [200, '마음 친구'], [350, '한마음'], [500, '별빛 단짝'], [800, '늘 곁에'], [1200, '영원한 단짝']];
+function bondOf(v) { let i = 0; while (i + 1 < BOND.length && v >= BOND[i + 1][0]) i++; const nx = BOND[i + 1] || null; return { lv: i + 1, name: BOND[i][1], next: nx, pct: nx ? Math.round((v - BOND[i][0]) / (nx[0] - BOND[i][0]) * 100) : 100 }; }
 function updWarmPill(bump) {
   const el = $('#warmN'); if (!el) return;
-  el.textContent = petWarm(clamp(P.cur || 0, 0, 4)).toLocaleString('ko-KR');
+  { const wv = petWarm(clamp(P.cur || 0, 0, 4)); el.textContent = 'Lv.' + bondOf(wv).lv + ' · ' + wv.toLocaleString('ko-KR'); }
   if (bump) { const p = $('#warmPill'); p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump'); }
 }
 async function warmFlush() {
@@ -1946,7 +1962,8 @@ async function skyLantern(text, fromPanel) {
 async function openSky() {
   await Promise.all([loadSky(), loadLanterns()]);
   const fmtN = v => Math.round(v).toLocaleString('ko-KR');
-  const rows = P.pets.map((c, i) => `<div class="frow"><div class="fi"><b>${esc(c.name || '아이 ' + (i + 1))}</b><span>함께 나눈 온기</span></div><div class="fb"><b class="wv">${fmtN(petWarm(i))}</b></div></div>`).join('');
+  const rows = P.pets.map((c, i) => { const v = petWarm(i), b = bondOf(v);
+    return '<div class="bond"><div class="bh"><b>' + esc(c.name || '아이 ' + (i + 1)) + '</b><span class="blv">Lv.' + b.lv + ' · ' + esc(b.name) + '</span></div><div class="bbar" role="img" aria-label="' + b.pct + '%"><i style="width:' + b.pct + '%"></i></div><div class="bn">' + '온기 ' + fmtN(v) + (b.next ? ' · 다음 단계까지 ' + fmtN(b.next[0] - v) : ' · 가장 높은 단계입니다') + '</div></div>'; }).join('');
   const pct = skyS.goal ? Math.min(100, Math.round(skyS.total / skyS.goal * 100)) : 0;
   const sky = skyS.ok ? `<div class="glab">오늘 모두의 하늘</div><div class="skybar" role="img" aria-label="오늘 모은 온기 ${pct}퍼센트"><i style="width:${pct}%"></i></div>`
     + `<p class="gnote">보호자 ${fmtN(skyS.people)}명이 함께 모은 온기 ${fmtN(skyS.total)} / ${fmtN(skyS.goal)}<br>${skyS.lit ? '오늘은 모두의 온기로 하늘에 별빛 무지개가 떴습니다.' : '다 채우면 오늘 하루 들판 하늘에 별빛 무지개가 뜹니다.'}</p>`
@@ -1954,9 +1971,11 @@ async function openSky() {
   const lanHead = !lanOff ? `<div class="glab">마음 등불 · 하늘에 7일 동안 떠 있습니다</div>`
     + (myFp() ? `<div class="lanrow"><input id="lanIn" type="text" maxlength="40" placeholder="${esc((P.pet.name || '우리 아이') + '에게 한마디')}" autocomplete="off" aria-label="등불에 적을 한마디"><button class="btn mini primary" id="lanSend" type="button">띄우기</button></div>` : '')
     + (skyLanList.length ? skyLanList.slice(0, 20).map(l => `<div class="frow"><div class="fi"><b>${l.pet ? esc(l.pet) + '에게' : '마음 등불'}</b><span style="white-space:normal">${esc(l.msg)}</span></div><div class="fb"><button class="btn mini${l.hearted ? ' primary' : ''}" type="button" data-heart="${l.id}" aria-pressed="${l.hearted}" aria-label="마음 보태기 ${l.hearts}">${heartSvg} ${l.hearts}</button></div></div>`).join('') : '<p class="gnote">아직 띄운 등불이 없습니다. 처음으로 띄워 보시길 바랍니다.</p>') : '';
-  const html = '<div id="skyBox"><p class="gnote" style="margin:0 0 6px">순위는 없습니다. 아이와 나눈 온기는 모두 한 하늘에 모입니다.</p>'
-    + `<div class="glab">우리 아이와 나눈 온기</div>${rows}`
-    + (() => { const got = growStage(warm.total), nx = nextGrow(); return `<div class="glab">내 들판</div><p class="gnote">${got.length ? '들판에 생긴 것 · ' + got.map(g => g[3]).join(', ') : '온기가 쌓이면 들판에 새 모습이 하나씩 생깁니다.'}${nx ? `<br>온기 ${fmtN(nx[0])}이 되면 들판에 새 모습이 생깁니다.` : ''}</p>`; })()
+  const html = '<div id="skyBox"><p class="gnote" style="margin:0 0 6px">온기는 아이와 함께 걷고, 놀고, 쓰다듬고, 이야기할 때 쌓입니다. 온기가 쌓이면 유대 단계가 오르고 들판에 새 모습이 생깁니다. 순위는 없습니다.</p>'
+    + '<div class="glab">아이와의 유대</div>' + rows
+    + (() => { const got = growStage(warm.total), nx = nextGrow(), prev = got.length ? got[got.length - 1][0] : 0, pct = nx ? Math.round((warm.total - prev) / (nx[0] - prev) * 100) : 100;
+      return '<div class="glab">내 들판 · Lv.' + (got.length + 1) + '</div><div class="bond"><div class="bbar g" role="img" aria-label="' + pct + '%"><i style="width:' + pct + '%"></i></div><div class="bn">' + (nx ? '온기 ' + fmtN(warm.total) + ' / ' + fmtN(nx[0]) + ' · 다음에 생기는 것: ' + esc(nx[3]) : '들판의 모든 모습이 생겼습니다') + '</div>'
+        + '<div class="gchips">' + GROW.map(g => '<span class="' + (warm.total >= g[0] ? 'on' : nx && g === nx ? 'nx' : '') + '">' + esc(g[3]) + '</span>').join('') + '</div></div>'; })()
     + sky + lanHead + '</div>';
   dialog('온기와 모두의 하늘', html, [['닫기', null]]);
   const B = $('#skyBox');
@@ -2344,7 +2363,7 @@ function frame() {
     const r = Math.hypot(player.pos.x, player.pos.z); if (r > MEADOW_R) { player.pos.x *= MEADOW_R / r; player.pos.z *= MEADOW_R / r; }
     player.tick(dt); myPetThink(dt); myPets.forEach(x => x.tick(dt)); tickCg(dt); tickBall(dt); tickActs(dt);
     /* 깜짝 일(악몽 귀신 · 별똥별) — events.js */
-    if (!EVT) EVT = makeEvents({ scene, camera, hemi, sun, renderer, sky, player, terrain, R: MEADOW_R, furEnv, applyMap, toast, starEarn, petSay, pet: () => myPet, calm: () => state === 'walk' && !document.getElementById('gameBox') && $('#chat').classList.contains('hidden') });
+    if (!EVT) EVT = makeEvents({ scene, camera, hemi, sun, renderer, sky, player, terrain, R: MEADOW_R, furEnv, applyMap, toast, starEarn, petSay, pet: () => myPet, others: () => remotes.size, send: (ev, payload) => { if (chanReady && chan) chan.send({ type: 'broadcast', event: ev, payload }); }, calm: () => state === 'walk' && !document.getElementById('gameBox') && $('#chat').classList.contains('hidden') });
     EVT.tick(dt, now / 1000);
     if (player.spd > .5) { warmWalk += player.spd * dt; if (warmWalk >= 40) { warmWalk = 0; warmAdd(1); } }
     const gy = player.pos.y, chatOpen = !$('#chat').classList.contains('hidden'), dist = camDist;

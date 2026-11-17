@@ -47,7 +47,7 @@ export function makeAvatar(L) {
   const coat = std(L.coat, .82), coatD = std(shade(L.coat, .82), .85), coatL = std(tint(L.coat, '#ffffff', .55), .8);
   const sk = std(L.skin, .6, { emissive: '#' + new THREE.Color(L.skin).multiplyScalar(.16).getHexString() }), skD = std(shade(L.skin, .88), .65, { emissive: '#' + new THREE.Color(L.skin).multiplyScalar(.1).getHexString() }), hr = std(L.hairC, .5), hrD = std(shade(L.hairC, .78), .55);
   const pm = std(L.pants, .86), pmD = std(shade(L.pants, .8), .86), hm = std(L.hat, .85), hmD = std(shade(L.hat, .86), .9);
-  const shoeM = std(shade(L.pants, .7), .55);
+  const shoeM = std(L.shoes || shade(L.pants, .7), .55);
   const legs = [], arms = [];
 
   /* 다리·신발 */
@@ -63,8 +63,15 @@ export function makeAvatar(L) {
   add(body, HIPS, pm, [0, .33, 0], [.86, 1, .74]);
   const torso = add(body, TORSO, coat, [0, .36, 0], [.86, 1, .72]);
   add(body, TOR, coatL, [0, .672, 0], [.06, .052, .06], [Math.PI / 2 - .12, 0, 0]);
-  add(body, SPH, coatL, [0, .55, .118], [.016, .016, .008]);
-  add(body, SPH, coatL, [0, .47, .121], [.016, .016, .008]);
+  /* 윗옷 모양(2026-11-17 대표 지시: 보호자 꾸미기 늘리기) — 외투(단추) · 후드 · 줄무늬 · 조끼 */
+  const top = L.top || 'coat';
+  if (top === 'hoodie') { add(body, SPH, coat, [0, .69, -.085], [.125, .1, .1]); add(body, SPH, coatD, [0, .45, .118], [.07, .04, .012]); }
+  else if (top === 'stripe') { for (const y of [.44, .52]) add(body, BAND, coatL, [0, y, 0], [.152, .128, .34], [Math.PI / 2, 0, 0]); }
+  else { if (top === 'vest') add(body, TORSO, hm, [0, .366, 0], [.9, .82, .77]);
+    add(body, SPH, coatL, [0, .55, top === 'vest' ? .128 : .118], [.016, .016, .008]); add(body, SPH, coatL, [0, .47, top === 'vest' ? .131 : .121], [.016, .016, .008]); }
+  if (L.scarf === 'scarf') { add(body, TOR, hm, [0, .688, 0], [.076, .068, .1], [Math.PI / 2 - .1, 0, 0]); add(body, CAP, hm, [.058, .6, .112], [.022, .05, .014], [.1, 0, -.15]); }
+  if (L.bag === 'backpack') { add(body, SPH, hmD, [0, .52, -.135], [.1, .13, .062]); add(body, SPH, hm, [0, .47, -.19], [.06, .05, .02]); }
+  else if (L.bag === 'cross') { add(body, CAP, hmD, [0, .55, .1], [.008, .2, .008], [0, 0, .72]); add(body, SPH, hmD, [.15, .4, .05], [.05, .045, .032]); }
   add(body, CAP, sk, [0, .7, 0], [.045, .03, .045]);
   torso.userData.keep = 1;
   /* 팔: 소매 + 손(두 번째 자식) */
@@ -117,7 +124,7 @@ export function makeAvatar(L) {
   if (!hat) {
     if (L.hair === 'short') { for (let i = 0; i < 4; i++) lock(1.2 + i * .04, -.5 + i * .3, .075, .055, -.7); }
     else if (L.hair === 'bob' || L.hair === 'long') { for (let i = -2; i <= 2; i++) lock(1.26, i * .26, .06, .07, i * .08); }
-    else if (L.hair === 'pony' || L.hair === 'bun') { lock(1.2, -.35, .12, .06, -.5); lock(1.22, .3, .1, .055, .45); }
+    else if (L.hair === 'pony' || L.hair === 'bun' || L.hair === 'twin') { lock(1.2, -.35, .12, .06, -.5); lock(1.22, .3, .1, .055, .45); }
     else if (L.hair === 'curly') { for (let i = -2; i <= 2; i++) lock(1.22, i * .3, .055, .055, 0, 1.03); }
   }
   /* 옆·뒤 머리 */
@@ -129,7 +136,7 @@ export function makeAvatar(L) {
     }
     add(head, SPH, hr, [0, -R * (long ? .55 : .35), -R * .62], [R * .98, long ? R * 1.0 : R * .6, R * .48]);
     if (long) add(head, CAP, hr, [0, -R * 1.25, -R * .55], [R * .7, .14, .07], [.1, 0, 0]);
-  } else if (L.hair === 'short' || L.hair === 'curly' || L.hair === 'pony' || L.hair === 'bun') {
+  } else if (L.hair === 'short' || L.hair === 'curly' || L.hair === 'pony' || L.hair === 'bun' || L.hair === 'twin') {
     for (const s of [-1, 1]) add(head, SPH, hr, [s * R * .97, -R * .02, -R * .2], [.05, .1, .14]);
     add(head, SPH, hr, [0, -R * .32, -R * .66], [R * .82, R * .42, R * .38]);
   }
@@ -139,6 +146,7 @@ export function makeAvatar(L) {
     add(g, CAP, hr, [0, -.12, -.045], [.055, .12, .055], [.35, 0, 0]);
     add(g, SPH, hr, [0, -.26, -.07], [.045, .06, .045]);
   }
+  if (L.hair === 'twin') { for (const s of [-1, 1]) { add(head, CAP, hr, [s * R * 1.06, -R * .55, -R * .1], [.05, .11, .05], [0, 0, s * .25]); add(head, SPH, hr, [s * R * 1.14, -R * 1.02, -R * .1], [.046, .06, .046]); add(head, SPH, std(L.hat, .6), [s * R * 1.0, -R * .2, -R * .1], .03); } }
   if (L.hair === 'bun' && !hat) {
     add(head, SPH, hr, [0, R * 1.02, -R * .32], .105);
     add(head, TOR, std(L.hat, .6), [0, R * .9, -R * .26], [.07, .07, .06], [Math.PI / 2 - .4, 0, 0]);
@@ -159,6 +167,15 @@ export function makeAvatar(L) {
     add(g, CAPDOME, hm, [0, 0, 0], [R * SX * 1.13, R * 1.04, R * 1.13]);
     add(g, SPH, hmD, [0, R * 1.0, 0], .022);
     add(g, BRIM, hmD, [0, R * 1.0 * Math.cos(1.5) + .004, R * .2], [R * 1.32, .014, R * 1.32], [.14, 0, 0]);
+  } else if (L.hatT === 'straw') {
+    const g = new THREE.Group(); g.rotation.x = -.2; g.position.y = R * .02; head.add(g);
+    add(g, CAPDOME, hm, [0, 0, 0], [R * SX * 1.1, R * 1.02, R * 1.1]);
+    add(g, SPH, hm, [0, R * .3, 0], [R * 1.75, .018, R * 1.75]);
+    add(g, BAND, hmD, [0, R * .36, 0], [R * SX * 1.05, R * 1.05, R * 1.4], [Math.PI / 2, 0, 0]);
+  } else if (L.hatT === 'beret') {
+    const g = new THREE.Group(); g.rotation.set(-.25, 0, -.18); head.add(g);
+    add(g, SPH, hm, [R * .06, R * .93, 0], [R * .98, R * .3, R * .98]);
+    add(g, SPH, hmD, [R * .06, R * 1.22, 0], .018);
   } else if (L.hatT === 'band') {
     const g = new THREE.Group(); g.rotation.x = -.55; head.add(g);
     add(g, BAND, hm, [0, R * .42, 0], [R * SX * .99, R * .97, R * 1.8], [Math.PI / 2, 0, 0]);
@@ -176,11 +193,12 @@ export function makeAvatar(L) {
     const gm = std('#3a302c', .35);
     for (const s of [-1, 1]) {
       const e = new THREE.Group(); e.position.set(...surf(s * EX, EY, .016)); e.rotation.set(...face(s * EX, EY)); head.add(e);
-      add(e, TOR, gm, [0, 0, 0], [.056, .052, .05]);
+      if (L.shade) add(e, SPH, gm, [0, 0, .004], [.052, .042, .012]); else add(e, TOR, gm, [0, 0, 0], [.056, .052, .05]);
     }
     add(head, ARC, gm, [0, EY + .018, surf(0, EY)[2] + .016], [.024, .016, .02]);
   }
 
+  if (L.beard) { add(head, SPH, hr, surf(0, -.2, -.02), [.105, .07, .05]); for (const s of [-1, 1]) add(head, SPH, hr, surf(s * .1, -.165, -.02), [.06, .06, .04]); }
   /* 비율 다듬기: 몸·다리는 위아래로 길게, 머리는 작게 (만든 뒤 한 번에 적용) */
   /* 그림책 그림체: 머리는 크게, 몸은 짧게(귀여운 비율) */
   const BODY_K = ROUND ? .94 : (STORY ? 1.08 : 1.16), HEAD_K = ROUND ? .98 : (STORY ? .82 : .72);
@@ -188,6 +206,7 @@ export function makeAvatar(L) {
   head.scale.setScalar(HEAD_K); head.position.y = ROUND ? .955 : (STORY ? 1.02 : 1.05);
   /* 옷·모자·머리카락에 얇은 보송한 겉을 입혀 털 있는 아이들과 어울리게(2026-11-17) */
   fuzz(root, m => [coat, coatD, coatL, hm, hmD].includes(m.material), .012, 4, 720); fuzz(root, m => m.material === hr, .016, 4, 620);
+  root.scale.setScalar(L.build === 's' ? .92 : L.build === 'l' ? 1.08 : 1);
   ink(root);
   let ph = 0;
   return {

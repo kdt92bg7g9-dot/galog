@@ -221,6 +221,18 @@ html.rec #joy,html.rec #actions{opacity:0!important}
 #friendBtn{position:relative}
 #friendDot{position:absolute;top:3px;right:3px;width:9px;height:9px;border-radius:50%;background:#ffd97a;box-shadow:0 0 0 2px rgba(30,40,60,.5)}
 #dialog .glab{font-size:12.5px;font-weight:700;color:var(--ink2);margin:6px 0 2px}
+#dialog .bond{padding:9px 0 10px;border-top:1px solid rgba(38,48,58,.1)}
+#dialog .bond .bh{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+#dialog .bond .bh b{font-size:15px}
+#dialog .bond .blv{font-size:12.5px;font-weight:700;color:var(--acc2)}
+#dialog .bbar{height:10px;border-radius:999px;background:rgba(38,48,58,.1);overflow:hidden;margin:6px 0 4px}
+#dialog .bbar i{display:block;height:100%;border-radius:999px;background:var(--acc2)}
+#dialog .bbar.g i{background:linear-gradient(90deg,#a4e6a0,#ffd48a)}
+#dialog .bond .bn{font-size:12px;color:var(--ink2)}
+#dialog .gchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+#dialog .gchips span{font-size:11.5px;border-radius:999px;padding:3px 9px;background:rgba(38,48,58,.07);color:var(--ink2)}
+#dialog .gchips span.on{background:var(--acc2);color:#fff}
+#dialog .gchips span.nx{background:transparent;box-shadow:inset 0 0 0 1.5px var(--acc2);color:var(--acc2);font-weight:700}
 #dialog .gnote{margin:4px 0 0;font-size:12.5px;color:var(--ink2)}
 #dialog .frow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid rgba(38,48,58,.1)}
 #dialog .frow .fi{display:flex;flex-direction:column;min-width:0}
@@ -411,6 +423,12 @@ html.rec #howto{display:none!important}
         <div class="field"><span class="lab">모자</span><div class="chips" id="hatT"></div></div>
         <div class="field"><span class="lab">모자 색</span><div class="sw" id="hatC"></div></div>
         <div class="field"><span class="lab">안경</span><div class="chips" id="glasses"></div></div>
+        <div class="field"><span class="lab">윗옷 모양</span><div class="chips" id="topT"></div></div>
+        <div class="field"><span class="lab">목도리</span><div class="chips" id="scarf"></div></div>
+        <div class="field"><span class="lab">가방</span><div class="chips" id="bag"></div></div>
+        <div class="field"><span class="lab">신발 색</span><div class="sw" id="shoes"></div></div>
+        <div class="field"><span class="lab">수염</span><div class="chips" id="beard"></div></div>
+        <div class="field"><span class="lab">키</span><div class="chips" id="build"></div></div>
       </section>
       <section data-p="story" class="field hidden" style="gap:14px">
         <div class="row2">
@@ -474,6 +492,6 @@ html.rec #howto{display:none!important}
 <script src="/datasmith-guard.js?v=c1678c5c50"></script>
 <script src="/datasmith-webpush.js?v=a699e10408" defer></script>
 <script src="/pet/everwalk/data.js?v=34f31e7eab"></script>
-<script type="module" src="/pet/everwalk/app.js?v=3e7c232f66"></script>
+<script type="module" src="/pet/everwalk/app.js?v=f25fce3e37"></script>
 </body>
 </html>
