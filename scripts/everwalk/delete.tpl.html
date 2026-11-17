@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://datasmith.co.kr; font-src 'self' data: https://datasmith.co.kr; img-src 'self' data:; connect-src 'self' __SBURL__; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Delete account · Everwalk</title>
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://datasmith.co.kr/fonts/pretendard/pretendardvariable-dynamic-subset.min.css">
+<style>
+*{box-sizing:border-box}html,body{min-height:100%;margin:0}
+body{font-family:"Pretendard Variable",Pretendard,system-ui,-apple-system,sans-serif;color:#26303a;background:radial-gradient(60% 34% at 50% 62%,rgba(255,236,210,.7),rgba(255,236,210,0) 70%),linear-gradient(#34407e 0%,#6b6fb8 38%,#c79fc4 66%,#f3c9b6 100%) fixed;display:grid;place-items:center;padding:24px 16px calc(24px + env(safe-area-inset-bottom))}
+main{width:min(400px,100%);background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.9);border-radius:24px;padding:28px 22px 24px;box-shadow:0 22px 60px rgba(40,30,80,.28);color:#2a2f66;display:flex;flex-direction:column;gap:14px}
+.brand{display:flex;align-items:center;gap:10px}.brand img{width:44px;height:44px;border-radius:12px}.brand b{font-size:13px;letter-spacing:.42em;font-weight:700;color:#6b6fb8}
+h1{font-size:21px;margin:0;font-weight:600;letter-spacing:-.02em}p{margin:0;font-size:13.5px;line-height:1.7;color:#555a8a}
+label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
+input{min-height:48px;border-radius:14px;border:1px solid #d9d3ea;padding:0 14px;font:inherit;font-size:16px;background:#fff;color:inherit}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid #8a6fb8;outline-offset:2px}
+button{min-height:50px;border-radius:999px;border:0;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.pri{background:linear-gradient(135deg,#4a4f93,#8a6fb8);color:#fff;box-shadow:0 8px 20px rgba(74,79,147,.3)}.sec{background:#fff;color:#26303a;border:1px solid rgba(38,48,58,.2);display:flex;align-items:center;justify-content:center;gap:10px}
+button:disabled{opacity:.6}
+.or{display:flex;align-items:center;gap:10px;font-size:12px;color:#7a8490}.or::before,.or::after{content:"";flex:1;height:1px;background:rgba(38,48,58,.14)}
+#msg{min-height:20px;font-size:13.5px;color:#b3403a;font-weight:600}#msg.ok{color:#3f6a52}
+.links{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px}a{color:#4a60b4}
+select{min-height:48px;border-radius:12px;border:1px solid rgba(38,48,58,.2);padding:0 12px;font:inherit;font-size:16px;background:#fff;color:inherit;width:100%}
+.ck{flex-direction:row;align-items:flex-start;gap:10px;font-weight:500;line-height:1.6}.ck input{min-height:0;width:20px;height:20px;margin-top:2px;flex:none}
+.col{display:flex;flex-direction:column;gap:12px}[hidden]{display:none!important}.lk{background:none;border:0;min-height:0;padding:0;color:#4a60b4;font-size:13px;font-weight:500;text-decoration:underline;cursor:pointer}
+.del{background:#b3403a;color:#fff}.btnlink{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:999px;font-size:15px;font-weight:700;text-decoration:none}
+.why{border:1px solid rgba(38,48,58,.16);border-radius:16px;padding:12px 14px;margin:0;display:flex;flex-direction:column;gap:8px}.why legend{font-size:13px;font-weight:700;padding:0 4px}.why legend span{font-weight:500;color:#7a8490}.why .ck{font-size:13.5px}.tiny{font-size:12px;color:#7a8490}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><img src="/icons/icon-192.png" alt=""><b>EVERWALK</b></div>
+  <h1 id="h1">Delete your account</h1>
+  <p id="lead">Checking your sign-in</p>
+  <div id="v-out" class="col" hidden>
+    <a class="btnlink pri" id="go-in" href="/login.html?next=%2Fdelete.html">Sign in to continue</a>
+  </div>
+  <form id="v-del" class="col" novalidate hidden>
+    <p><b>What gets deleted:</b> your account, your companion and meadow items, friends and gifts, and all care records. This is permanent and can't be undone.</p>
+    <p>To prevent abuse, the same email address can't sign up again for 7 days.</p>
+    <fieldset class="why"><legend>Why are you leaving? <span>Optional — choose any that apply</span></legend>
+      <label class="ck"><input type="checkbox" name="why" value="feature"> A feature I need is missing</label>
+      <label class="ck"><input type="checkbox" name="why" value="hard"> It's hard to use</label>
+      <label class="ck"><input type="checkbox" name="why" value="idle"> I don't use it much anymore</label>
+      <label class="ck"><input type="checkbox" name="why" value="other_app"> I keep my records another way</label>
+      <label class="ck"><input type="checkbox" name="why" value="bug"> Errors or slowness</label>
+      <label class="ck"><input type="checkbox" name="why" value="privacy"> Privacy concerns</label>
+      <label class="ck"><input type="checkbox" name="why" value="noti"> Too many notifications</label>
+      <label class="ck"><input type="checkbox" name="why" value="etc"> Something else</label>
+      <label>Anything you'd like us to know? <input id="d-note" type="text" maxlength="180" autocomplete="off" placeholder="Optional"></label>
+      <p class="tiny">Your answer is kept without your name or email, and is only used to improve Everwalk.</p>
+    </fieldset>
+    <label>Type DELETE to confirm<input id="d-word" type="text" autocomplete="off" autocapitalize="characters" placeholder="DELETE" required></label>
+    <button class="del" id="d-go" type="submit">Delete my account</button>
+  </form>
+  <div id="v-other" class="col" hidden>
+    <p>This account wasn't created on Everwalk, so it can't be deleted from this page. Email <a href="mailto:admin@datasmith.co.kr?subject=%5BEverwalk%5D%20Delete%20my%20account">admin@datasmith.co.kr</a> from the account's email address and we'll delete it for you.</p>
+  </div>
+  <div id="msg" role="status" aria-live="polite"></div>
+  <div class="links"><a href="/">Back to Everwalk</a><a href="/privacy-policy.html">Privacy</a></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
+<script>
+(function () {
+  function $(i) { return document.getElementById(i); }
+  function say(t, ok) { var m = $('msg'); m.textContent = t || ''; m.className = ok ? 'ok' : ''; }
+  var FAIL = "We couldn't connect. Please try again in a moment.";
+  var sb; try { sb = window.supabase.createClient('__SBURL__', '__SBKEY__'); } catch (e) { $('lead').hidden = true; say(FAIL); return; }
+  var CONFIRM = '\uacc4\uc815 \uc601\uad6c \uc0ad\uc81c';   /* fixed confirmation value the server expects */
+  function toLogin() { location.replace('/login.html?next=' + encodeURIComponent('/delete.html')); }
+  sb.auth.getSession().then(function (r) {
+    var ses = r && r.data && r.data.session; $('lead').hidden = true;
+    if (!ses) { $('lead').hidden = false; $('lead').textContent = 'Sign in first, then you can delete your account here.'; $('v-out').hidden = false; return; }
+    var md = (ses.user && ses.user.user_metadata) || {};
+    if (md.app !== 'everwalk') { $('v-other').hidden = false; return; }
+    $('lead').hidden = false; $('lead').textContent = 'Signed in as ' + (ses.user.email || 'your account') + '.'; $('v-del').hidden = false;
+  }).catch(function () { $('lead').hidden = true; say(FAIL); });
+  $('v-del').addEventListener('submit', async function (e) {
+    e.preventDefault(); var b = $('d-go');
+    if ($('d-word').value.trim().toUpperCase() !== 'DELETE') { say('Type DELETE to confirm.'); return; }
+    b.disabled = true; say('Deleting', true);
+    try {
+      try {   /* optional reasons — kept without name or email; a failure here never blocks deletion */
+        var why = [].map.call(document.querySelectorAll('input[name=why]:checked'), function (x) { return x.value; }), note = ($('d-note').value || '').trim().slice(0, 180);
+        var w = await sb.rpc('ds_withdrawal_reason', { p_reasons: why, p_note: '[Everwalk] ' + note });
+        if (w.error && /MFA_REQUIRED/.test(w.error.message || '')) { toLogin(); return; }
+      } catch (x) { }
+      var a = await sb.rpc('record_my_deletion');
+      if (a.error && /MFA_REQUIRED/.test(a.error.message || '')) { toLogin(); return; }
+      var d = await sb.rpc('delete_my_account', { p_confirm: CONFIRM });
+      if (d.error) { if (/MFA_REQUIRED/.test(d.error.message || '')) { toLogin(); return; } say("We couldn't delete the account. Please try again, or email admin@datasmith.co.kr."); b.disabled = false; return; }
+      try { window.dispatchEvent(new CustomEvent('ew:evt', { detail: { name: 'delete_done' } })); } catch (x) { }
+      try { await sb.auth.signOut({ scope: 'local' }); } catch (x) { }
+      try { var ks = []; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^(everwalk-|pet\.|sb-|ew-)/.test(k) && k !== 'ew-age-block') ks.push(k); } ks.forEach(function (k) { localStorage.removeItem(k); }); } catch (x) { }
+      $('v-del').hidden = true; $('lead').textContent = 'Your account and records have been deleted. Thank you for walking with us.'; $('h1').textContent = 'Account deleted'; say('');
+    } catch (err) { say(FAIL); b.disabled = false; }
+  });
+})();
+</script>
+</body>
+</html>

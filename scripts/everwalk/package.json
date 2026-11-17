@@ -1,0 +1,6 @@
+{
+  "name": "everwalk-build",
+  "private": true,
+  "description": "everwalk.app 을 만드는 도구(비공개). python3 scripts/everwalk/build.py <everwalk 저장소 경로>",
+  "devDependencies": { "terser": "^5.36.0" }
+}

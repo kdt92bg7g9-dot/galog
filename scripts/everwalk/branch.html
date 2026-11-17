@@ -1,0 +1,55 @@
+<style>
+/* 시안 C · 노을과 유리(2026-11-17 대표 선택): 노을빛 바탕, 반투명 유리 카드, 가는 선 */
+#ew-branch{position:fixed;inset:0;z-index:2147483000;display:none;padding:calc(64px + env(safe-area-inset-top)) 22px calc(26px + env(safe-area-inset-bottom));background:radial-gradient(60% 34% at 50% 58%,rgba(255,236,210,.75),rgba(255,236,210,0) 70%),linear-gradient(#34407e 0%,#6b6fb8 38%,#c79fc4 66%,#f3c9b6 100%);font-family:inherit;overflow:auto}
+#ew-branch.on{display:flex;justify-content:center}
+#ew-branch .in{width:min(440px,100%);min-height:100%;display:flex;flex-direction:column;text-align:left;color:#fff}
+#ew-branch .k{font-size:11px;font-weight:700;letter-spacing:.42em;color:rgba(255,255,255,.86)}
+#ew-branch h1{font-size:26px;line-height:1.42;margin:16px 0 0;font-weight:600;letter-spacing:-.02em;max-width:9.5em;word-break:keep-all}
+#ew-branch #ew-b1,#ew-branch #ew-b2{margin:auto 0;padding:28px 0}   /* 고르는 단추는 화면 가운데(2026-11-17 대표 지시) */
+#ew-branch .c{position:relative;display:block;width:100%;text-align:left;background:rgba(255,255,255,.17);color:#fff;border:1px solid rgba(255,255,255,.52);border-radius:20px;padding:19px 20px 19px 86px;margin:0 0 12px;min-height:88px;font:inherit;cursor:pointer;text-decoration:none;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(40,30,80,.18);transition:transform .15s,background .15s}
+#ew-branch .c .v{position:absolute;left:18px;top:50%;width:54px;height:54px;margin-top:-27px;padding:4px;box-sizing:border-box;border-radius:16px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.45)}
+#ew-branch .c:active{transform:scale(.985);background:rgba(255,255,255,.26)}
+#ew-branch .c b{display:block;font-size:17px;line-height:1.35;font-weight:600;letter-spacing:-.01em;padding-right:64px}
+#ew-branch .c span{display:block;font-size:13px;line-height:1.55;word-break:keep-all;color:rgba(255,255,255,.86);margin-top:6px}
+#ew-branch .c i{position:absolute;right:18px;top:19px;font-style:normal;font-size:10px;font-weight:700;letter-spacing:.18em;color:#4a4f93;background:rgba(255,255,255,.92);border-radius:999px;padding:4px 9px}
+#ew-branch .c:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#ew-branch .f{font-size:11.5px;line-height:1.6;word-break:keep-all;color:rgba(255,255,255,.8);margin-top:0;text-align:center}
+#ew-branch .f a{color:inherit}
+@keyframes ewbr{0%{opacity:0;transform:translateY(12px)}100%{opacity:1;transform:none}}
+#ew-branch.on .k,#ew-branch.on h1,#ew-branch.on .c,#ew-branch.on .f{animation:ewbr .5s both}#ew-branch.on h1{animation-delay:.06s}#ew-branch.on .c:nth-child(1){animation-delay:.16s}#ew-branch.on .c:nth-child(2){animation-delay:.24s}#ew-branch.on .c:nth-child(3){animation-delay:.32s}#ew-branch.on .f{animation-delay:.4s}
+@media (prefers-reduced-motion:reduce){#ew-branch.on .k,#ew-branch.on h1,#ew-branch.on .c,#ew-branch.on .f{animation:none}}
+</style>
+<div id="ew-branch" role="dialog" aria-modal="true" aria-label="Choose where to go">
+  <div class="in">
+    <div class="k">EVERWALK</div>
+    <h1>Where would you like to go today?</h1>
+    <div id="ew-b1">
+    <button type="button" class="c" id="ew-branch-star"><svg class="v" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M30 7l2.6 5.6 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6-4.4-4.2 6-.8z" fill="rgba(255,255,255,.9)" stroke="none"/><ellipse cx="17" cy="36" rx="5.4" ry="4.4"/><circle cx="9.5" cy="29" r="2"/><circle cx="14" cy="25.5" r="2"/><circle cx="20" cy="25.5" r="2"/><circle cx="24.5" cy="29" r="2"/></svg><b>Walk with a pet who became a star</b><span>A quiet meadow to walk side by side again, and a run across Tailstar.</span></button>
+    <a class="c" href="/care/"><svg class="v" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="11" y="9" width="26" height="32" rx="5"/><path d="M19 9v-1.5a2 2 0 012-2h6a2 2 0 012 2V9"/><path d="M24 31.5c-5-3.6-7-6.200-7-8.800a3.700 3.700 0 017-1.6 3.700 3.700 0 017 1.6c0 2.6-2 5.200-7 8.800z" fill="rgba(255,255,255,.9)" stroke="none"/></svg><b>Care for the pet beside you</b><span>Walks, meals, vaccines, weight and medication in one place.</span><i>OPEN BETA</i></a>
+    </div>
+    <div id="ew-b2" hidden>
+    <button type="button" class="c" id="ew-branch-walk"><svg class="v" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 30a17 17 0 0134 0"/><path d="M12.5 30a11.5 11.5 0 0123 0" opacity=".75"/><path d="M18 30a6 6 0 0112 0" opacity=".5"/><path d="M4 38c6-4.5 12-4.5 20-1.5s14 2 20-1.5"/><circle cx="24" cy="41" r="1.6" fill="#fff" stroke="none"/></svg><b>The Meadow</b><span>Walk side by side with your pet in a quiet 3D meadow, and meet others there.</span></button>
+    <a class="c" href="/tailstar/"><svg class="v" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M31 12l3 6.3 6.800.9-5 4.800 1.3 6.800-6.100-3.3-6.100 3.3 1.3-6.800-5-4.800 6.800-.9z" fill="rgba(255,255,255,.9)" stroke="none"/><path d="M6 20h10M4 27h13M8 34h11"/></svg><b>Tailstar</b><span>Run through the First Meeting Forest and gather memory stars to open the Reunion Gate.</span><i>NEW</i></a>
+    <button type="button" class="c" id="ew-branch-back" style="background:rgba(255,255,255,.55);padding:13px 20px;min-height:0"><b style="font-size:15px">Back</b></button>
+    </div>
+    <div class="f">Care records are free during the open beta, and this may change. <a href="/about.html">About Everwalk</a> · <a href="/terms.html">Terms</a> · <a href="/privacy-policy.html">Privacy</a></div>
+  </div>
+</div>
+<script>
+(function () {
+  var el = document.getElementById('ew-branch');
+  try {
+    var q = new URLSearchParams(location.search), direct = q.has('rec') || q.has('load') || q.has('save') || /^#(move=|access_token=|error)/.test(location.hash);
+    /* only our own return links go straight in; tracking tags added by other apps (for example from a social profile link) still see the choice */
+    if (!direct && sessionStorage.getItem('ew-branch') !== 'walk') el.classList.add('on');
+  } catch (e) { }
+  document.addEventListener('click', function (e) {   /* "Back to Everwalk" link under the meadow intro reopens the choice */
+    var t = e.target && e.target.closest ? e.target.closest('[data-ew-branch]') : null; if (!t) return;
+    e.preventDefault(); try { sessionStorage.removeItem('ew-branch'); } catch (x) { } el.classList.add('on');
+  });
+  var b1 = document.getElementById('ew-b1'), b2 = document.getElementById('ew-b2'), ttl = el.querySelector('h1'), t0 = ttl.textContent;
+  document.getElementById('ew-branch-star').onclick = function () { b1.hidden = true; b2.hidden = false; ttl.textContent = 'How would you like to spend time together?'; };
+  document.getElementById('ew-branch-back').onclick = function () { b2.hidden = true; b1.hidden = false; ttl.textContent = t0; };
+  document.getElementById('ew-branch-walk').onclick = function () { try { sessionStorage.setItem('ew-branch', 'walk'); } catch (e) { } el.classList.remove('on'); };
+})();
+</script>

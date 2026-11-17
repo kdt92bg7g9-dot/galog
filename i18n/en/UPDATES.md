@@ -1,3 +1,7 @@
+## v3.53.122 — Housekeeping (2026-11-17)
+
+- Nothing changes on screen. We tidied up how the service is managed behind the scenes.
+
 ## v3.53.121 — Privacy Policy supplement (2026-11-17)
 
 - The Privacy Policy effective November 21 now describes two optional features (game progress saving and a leaderboard) and how screen counts are kept.

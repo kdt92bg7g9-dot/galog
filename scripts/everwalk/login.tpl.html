@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://datasmith.co.kr; font-src 'self' data: https://datasmith.co.kr; img-src 'self' data:; connect-src 'self' __SBURL__; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Sign in · Everwalk</title>
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://datasmith.co.kr/fonts/pretendard/pretendardvariable-dynamic-subset.min.css">
+<style>
+*{box-sizing:border-box}html,body{min-height:100%;margin:0}
+body{font-family:"Pretendard Variable",Pretendard,system-ui,-apple-system,sans-serif;color:#26303a;background:radial-gradient(60% 34% at 50% 62%,rgba(255,236,210,.7),rgba(255,236,210,0) 70%),linear-gradient(#34407e 0%,#6b6fb8 38%,#c79fc4 66%,#f3c9b6 100%) fixed;display:grid;place-items:center;padding:24px 16px calc(24px + env(safe-area-inset-bottom))}
+main{width:min(400px,100%);background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.9);border-radius:24px;padding:28px 22px 24px;box-shadow:0 22px 60px rgba(40,30,80,.28);color:#2a2f66;display:flex;flex-direction:column;gap:14px}
+.brand{display:flex;align-items:center;gap:10px}.brand img{width:44px;height:44px;border-radius:12px}.brand b{font-size:13px;letter-spacing:.42em;font-weight:700;color:#6b6fb8}
+h1{font-size:21px;margin:0;font-weight:600;letter-spacing:-.02em}p{margin:0;font-size:13.5px;line-height:1.7;color:#555a8a}
+label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
+input{min-height:48px;border-radius:14px;border:1px solid #d9d3ea;padding:0 14px;font:inherit;font-size:16px;background:#fff;color:inherit}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid #8a6fb8;outline-offset:2px}
+button{min-height:50px;border-radius:999px;border:0;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.pri{background:linear-gradient(135deg,#4a4f93,#8a6fb8);color:#fff;box-shadow:0 8px 20px rgba(74,79,147,.3)}.sec{background:#fff;color:#26303a;border:1px solid rgba(38,48,58,.2);display:flex;align-items:center;justify-content:center;gap:10px}
+button:disabled{opacity:.6}
+.or{display:flex;align-items:center;gap:10px;font-size:12px;color:#7a8490}.or::before,.or::after{content:"";flex:1;height:1px;background:rgba(38,48,58,.14)}
+#msg{min-height:20px;font-size:13.5px;color:#b3403a;font-weight:600}#msg.ok{color:#3f6a52}
+.links{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px}a{color:#4a60b4}
+select{min-height:48px;border-radius:12px;border:1px solid rgba(38,48,58,.2);padding:0 12px;font:inherit;font-size:16px;background:#fff;color:inherit;width:100%}
+.ck{flex-direction:row;align-items:flex-start;gap:10px;font-weight:500;line-height:1.6}.ck input{min-height:0;width:20px;height:20px;margin-top:2px;flex:none}
+.col{display:flex;flex-direction:column;gap:12px}[hidden]{display:none!important}.lk{background:none;border:0;min-height:0;padding:0;color:#4a60b4;font-size:13px;font-weight:500;text-decoration:underline;cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><img src="/icons/icon-192.png" alt=""><b>EVERWALK</b></div>
+  <h1 id="h1">Sign in</h1>
+  <p id="lead">Sign in to bring back your saved companion, star pieces, and items.</p>
+  <div id="v-in" class="col">
+    <button type="button" class="sec" id="google"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continue with Google</button>
+    <div class="or">or</div>
+    <form id="f" novalidate class="col">
+      <label>Email<input id="email" type="email" autocomplete="email" inputmode="email" required></label>
+      <label>Password<input id="pw" type="password" autocomplete="current-password" required></label>
+      <button class="pri" id="go" type="submit">Sign in</button>
+    </form>
+  </div>
+  <form id="v-up" class="col" novalidate hidden>
+    <label>Email<input id="u-email" type="email" autocomplete="email" inputmode="email" required></label>
+    <label>Password (8 or more characters)<input id="u-pw" type="password" autocomplete="new-password" minlength="8" required></label>
+    <div id="v-who" class="col">
+      <label>Where do you live?<select id="u-region" required><option value="">Choose…</option></select></label>
+      <label>Year of birth<select id="u-year" required><option value="">Choose…</option></select></label>
+      <label class="ck"><input id="u-agree" type="checkbox"><span>I agree to the <a href="/terms.html" target="_blank" rel="noopener">Terms of Service</a> and <a href="/privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
+    </div>
+    <button class="pri" id="u-go" type="submit">Create account</button>
+  </form>
+  <form id="v-fg" class="col" novalidate hidden>
+    <label>Email<input id="g-email" type="email" autocomplete="email" inputmode="email" required></label>
+    <button class="pri" id="g-go" type="submit">Email me a reset link</button>
+  </form>
+  <form id="v-np" class="col" novalidate hidden>
+    <label>New password (8 or more characters)<input id="n-pw" type="password" autocomplete="new-password" minlength="8" required></label>
+    <button class="pri" id="n-go" type="submit">Save new password</button>
+  </form>
+  <form id="v-mfa" class="col" novalidate hidden>
+    <label>6-digit code<input id="m-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" required></label>
+    <button class="pri" id="m-go" type="submit">Continue</button>
+  </form>
+  <div id="msg" role="status" aria-live="polite"></div>
+  <div class="links"><button type="button" class="lk" id="l-in" hidden>Sign in</button><button type="button" class="lk" id="l-up" hidden>Create an account</button><button type="button" class="lk" id="l-fg">Forgot your password?</button><a href="/">Walk without signing in</a></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
+<script>
+(function () {
+  var OPEN = __SIGNUP_OPEN__, VER = '__TERMS_VER__';
+  /* 가입을 받지 않는 곳: 유럽연합·유럽경제지역·영국·스위스(대리인 지정 전), 포괄 제재 지역. 이용자가 직접 고른 거주지로만 판단합니다(위치 조회 없음). */
+  var BLOCK = 'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH CU IR KP SY'.split(' ');
+  var CODES = 'AF AL DZ AD AO AG AR AM AU AT AZ BS BH BD BB BY BE BZ BJ BT BO BA BW BR BN BG BF BI KH CM CA CV CF TD CL CN CO KM CG CD CR CI HR CU CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FJ FI FR GA GM GE DE GH GR GD GT GN GW GY HT HN HK HU IS IN ID IR IQ IE IL IT JM JP JO KZ KE KI KP KR KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MR MU MX FM MD MC MN ME MA MZ MM NA NR NP NL NZ NI NE NG MK NO OM PK PW PA PG PY PE PH PL PT PR QA RO RU RW KN LC VC WS SM ST SA SN RS SC SL SG SK SI SB SO ZA SS ES LK SD SR SE CH SY TW TJ TZ TH TL TG TO TT TN TR TM TV UG UA AE GB US UY UZ VU VE VN YE ZM ZW'.split(' ');
+  var $ = function (id) { return document.getElementById(id); };
+  var msg = $('msg'), go = $('go'), gg = $('google');
+  function say(t, ok) { msg.textContent = t || ''; msg.className = ok ? 'ok' : ''; }
+  var FAIL = "We couldn't connect. Please try again in a moment.";
+  /* 로그인 뒤에 갈 곳: 이 사이트 안의 주소만 받습니다(바깥 주소로 보내는 것을 막음). */
+  function nextPath() { var n = null; try { n = new URLSearchParams(location.search).get('next'); } catch (e) { } return (n && /^\/(?!\/)[^\\]*$/.test(n)) ? n : '/'; }
+  var sb; try { sb = window.supabase.createClient('__SBURL__', '__SBKEY__'); } catch (e) { say(FAIL); return; }
+  var V = { 'in': ['Sign in', 'Sign in to bring back your saved companion, star pieces, and items.'], up: ['Create your account', 'Save your companion and pick up where you left off on any device.'],
+    fg: ['Reset your password', "Enter your email and we'll send you a link to choose a new password."], np: ['Choose a new password', ''], mfa: ['Two-step verification', 'Enter the 6-digit code from your authenticator app.'], who: ['One more step', 'Tell us a little about you to finish setting up your account.'] };
+  var mode = 'in', pendingUser = null;
+  function ewEvt(n) { try { window.dispatchEvent(new CustomEvent('ew:evt', { detail: { name: n } })); } catch (e) { } }
+  function show(m) {
+    mode = m; say(''); if (m === 'up' || m === 'who') ewEvt('signup_start');
+    $('h1').textContent = V[m][0]; $('lead').textContent = V[m][1]; $('lead').hidden = !V[m][1];
+    $('v-in').hidden = m !== 'in'; $('v-up').hidden = !(m === 'up' || m === 'who'); $('v-fg').hidden = m !== 'fg'; $('v-np').hidden = m !== 'np'; $('v-mfa').hidden = m !== 'mfa';
+    $('u-email').parentNode.hidden = $('u-pw').parentNode.hidden = m === 'who'; $('u-go').textContent = m === 'who' ? 'Finish' : 'Create account';
+    $('l-in').hidden = m === 'in' || m === 'who' || m === 'np' || m === 'mfa'; $('l-up').hidden = !OPEN || m !== 'in'; $('l-fg').hidden = m !== 'in';
+  }
+  $('l-in').onclick = function () { show('in'); }; $('l-up').onclick = function () { show('up'); }; $('l-fg').onclick = function () { show('fg'); };
+  (function fill() {
+    var dn; try { dn = new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) { }
+    var rows = CODES.map(function (c) { var n = c; try { if (dn) n = dn.of(c) || c; } catch (e) { } return [c, n]; }).sort(function (a, b) { return a[1].localeCompare(b[1]); });
+    $('u-region').insertAdjacentHTML('beforeend', rows.map(function (r) { return '<option value="' + r[0] + '">' + r[1].replace(/[<&"]/g, '') + '</option>'; }).join(''));
+    var y = new Date().getFullYear(), o = ''; for (var i = y; i >= y - 100; i--) o += '<option>' + i + '</option>'; $('u-year').insertAdjacentHTML('beforeend', o);
+  })();
+  function ageBlocked() { try { return +(localStorage.getItem('ew-age-block') || 0) > Date.now(); } catch (e) { return false; } }
+  /* 가입 조건 확인: 거주지(받지 않는 곳이면 안내), 나이(태어난 해로 중립적으로 묻고 18세 미만일 수 있으면 이 기기에서 30일 동안 막음), 약관 동의 */
+  function whoOk() {
+    var r = $('u-region').value, y = +$('u-year').value;
+    if (ageBlocked()) { say("Sorry, you can't create an Everwalk account right now."); return null; }
+    if (!r) { say('Choose where you live.'); return null; }
+    if (BLOCK.indexOf(r) >= 0) { say("Everwalk accounts aren't available where you live yet. You can still walk without signing in."); return null; }
+    if (!y) { say('Choose your year of birth.'); return null; }
+    if (new Date().getFullYear() - y <= 18) { try { localStorage.setItem('ew-age-block', String(Date.now() + 30 * 864e5)); } catch (e) { } say("Sorry, you can't create an Everwalk account right now."); return null; }
+    if (!$('u-agree').checked) { say('Please agree to the Terms of Service and Privacy Policy.'); return null; }
+    var t = new Date().toISOString(), tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { }
+    return { app: 'everwalk', region: r, tz: tz, consent_everwalk: { ver: VER, age18: true, terms_at: t, privacy_at: t } };
+  }
+  var leaving = false, keepApp = false;
+  function leave() { leaving = true; say('Taking you to the meadow', true); location.replace(nextPath()); }
+  async function enter(user) {
+    if (leaving || !user || mode === 'np' || mode === 'who' || mode === 'mfa') return;
+    /* accounts with two-step verification turned on need the code before saved data can be read */
+    try { var aal = await sb.auth.mfa.getAuthenticatorAssuranceLevel(); if (aal && aal.data && aal.data.nextLevel === 'aal2' && aal.data.currentLevel !== 'aal2') { pendingUser = user; show('mfa'); return; } } catch (e) { }
+    if (leaving || mode !== 'in' && mode !== 'up' && mode !== 'fg') return;
+    /* 방금 만들어졌고 동의 기록이 없는 계정(구글로 처음 들어온 경우) = 가입을 마치지 않은 계정 */
+    var md = user.user_metadata || {}, fresh = Date.now() - new Date(user.created_at || 0).getTime() < 5 * 60 * 1000;
+    var needCare = /^\/care(\/|$)/.test(nextPath());   /* care records need the Everwalk terms on record, also for older accounts */
+    if (!md.consent_everwalk && ((fresh && !md.consent) || needCare)) {
+      keepApp = !(fresh && !md.consent);
+      if (OPEN) { pendingUser = user; show('who'); return; }
+      try { await sb.auth.signOut({ scope: 'local' }); } catch (e) { } say("New accounts aren't open yet. You can still walk without signing in."); return;
+    }
+    ewEvt('login_ok'); leave();
+  }
+  sb.auth.onAuthStateChange(function (ev, session) {
+    if (ev === 'PASSWORD_RECOVERY') { show('np'); return; }
+    if (session && (ev === 'SIGNED_IN' || ev === 'INITIAL_SESSION')) setTimeout(function () { enter(session.user); }, 0);
+  });
+  $('v-mfa').addEventListener('submit', async function (e) {
+    e.preventDefault(); var code = $('m-code').value.replace(/\D/g, ''), b = $('m-go');
+    if (code.length !== 6) { say('Enter the 6-digit code.'); return; }
+    b.disabled = true; say('Checking', true);
+    try {
+      var fs = await sb.auth.mfa.listFactors(), f = fs && fs.data && ((fs.data.totp || [])[0] || (fs.data.all || []).filter(function (x) { return x.status === 'verified'; })[0]);
+      if (!f) { say(FAIL); b.disabled = false; return; }
+      var r = await sb.auth.mfa.challengeAndVerify({ factorId: f.id, code: code });
+      if (r.error) { say("That code didn't match. Try the newest code."); b.disabled = false; return; }
+      var u = pendingUser; mode = 'in'; say(''); b.disabled = false; enter(u);
+    } catch (err) { say(FAIL); b.disabled = false; }
+  });
+  $('f').addEventListener('submit', async function (e) {
+    e.preventDefault(); var em = $('email').value.trim(), pw = $('pw').value;
+    if (!em || !pw) { say('Enter your email and password.'); return; }
+    go.disabled = true; say('Checking', true);
+    try { var r = await sb.auth.signInWithPassword({ email: em, password: pw }); if (r.error) { say(/confirm/i.test(r.error.message || '') ? 'Please confirm your email first.' : "That email or password doesn't match."); } }
+    catch (err) { say(FAIL); }
+    go.disabled = false;
+  });
+  gg.addEventListener('click', async function () {
+    gg.disabled = true; say('Connecting', true);
+    try { var r = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/login.html?next=' + encodeURIComponent(nextPath()) } }); if (r && r.error) { say(FAIL); gg.disabled = false; } }
+    catch (err) { say(FAIL); gg.disabled = false; }
+  });
+  $('v-up').addEventListener('submit', async function (e) {
+    e.preventDefault(); if (!OPEN) return;
+    var b = $('u-go');
+    if (mode === 'who') {
+      var d = whoOk(); if (!d) return; if (keepApp) delete d.app; b.disabled = true;
+      try { var r = await sb.auth.updateUser({ data: d }); if (r.error) say(FAIL); else { try { await sb.rpc('everwalk_trial_hold'); } catch (x) { } leave(); } } catch (err) { say(FAIL); }
+      b.disabled = false; return;
+    }
+    var em = $('u-email').value.trim(), pw = $('u-pw').value;
+    if (!em || pw.length < 8) { say('Enter your email and a password of 8 or more characters.'); return; }
+    var d2 = whoOk(); if (!d2) return;
+    b.disabled = true; say('Creating your account', true);
+    try {
+      var r2 = await sb.auth.signUp({ email: em, password: pw, options: { data: d2, emailRedirectTo: location.origin + '/login.html?next=' + encodeURIComponent(nextPath()) } });
+      if (r2.error) say(/registered|exists/i.test(r2.error.message || '') ? 'An account with this email already exists. Try signing in.' : "We couldn't create your account. Please try again in a moment.");
+      else { ewEvt('signup_done'); if (!r2.data.session) say('Check your email and open the link we sent to finish signing up.', true); }
+    } catch (err) { say(FAIL); }
+    b.disabled = false;
+  });
+  $('v-fg').addEventListener('submit', async function (e) {
+    e.preventDefault(); var em = $('g-email').value.trim(); if (!em) { say('Enter your email.'); return; }
+    $('g-go').disabled = true;
+    try { await sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + '/login.html' }); say("If an account exists for that email, we've sent a reset link.", true); } catch (err) { say(FAIL); }
+    $('g-go').disabled = false;
+  });
+  $('v-np').addEventListener('submit', async function (e) {
+    e.preventDefault(); var pw = $('n-pw').value; if (pw.length < 8) { say('Use 8 or more characters.'); return; }
+    $('n-go').disabled = true;
+    try { var r = await sb.auth.updateUser({ password: pw }); if (r.error) say("We couldn't save that password. Try a different one."); else { mode = 'in'; leave(); } } catch (err) { say(FAIL); }
+    $('n-go').disabled = false;
+  });
+  show('in');
+})();
+</script>
+</body>
+</html>
