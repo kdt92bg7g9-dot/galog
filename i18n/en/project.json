@@ -299,5 +299,9 @@
  "<small>쓴 돈 ": "<small>Spent ",
  "<small><em class=\"pj-dp late\">기한 지남 ": "<small><em class=\"pj-dp late\">Overdue ",
  "\" data-ds-new=\"2026-11-17\">매출·손익에도 남기기</button>": "\" data-ds-new=\"2026-11-17\">Save to Sales & P&L too</button>",
- "계획서에서 넘어온 금액과 메모를 채웠습니다. 항목을 고르고 저장을 누르시길 바랍니다.": "The amount and note from your plan are filled in. Choose a category and select Save."
+ "계획서에서 넘어온 금액과 메모를 채웠습니다. 항목을 고르고 저장을 누르시길 바랍니다.": "The amount and note from your plan are filled in. Choose a category and select Save.",
+ "<div class=\"card\" style=\"margin:24px auto;max-width:520px;text-align:center\"><h2>계획서를 쓸 수 있는 기간이 끝났습니다</h2><p class=\"sub\" style=\"margin:10px 0 16px\">": "<div class=\"card\" style=\"margin:24px auto;max-width:520px;text-align:center\"><h2>Your access to Plans has ended</h2><p class=\"sub\" style=\"margin:10px 0 16px\">",
+ "계획서는 7일 무료 체험 기간이나, 이용 중인 플랜에서 계획서를 고른 동안 쓸 수 있습니다. 적어 둔 계획은 그대로 보관되어 있으며, 플랜에서 계획서를 고르면 이어서 쓸 수 있습니다.": "Plans is available during the 7-day free trial, or while Plans is one of the services on your plan. Your plans are kept as they are, and you can continue once you choose Plans on your plan.",
+ "계획서는 7일 무료 체험 기간과 플랜을 이용하는 동안 쓸 수 있습니다. 적어 둔 계획은 그대로 보관되어 있으며, 플랜을 이용하면 이어서 쓸 수 있습니다.": "Plans is available during the 7-day free trial and while you are on a plan. Your plans are kept as they are, and you can continue once you are on a plan.",
+ "</p><a class=\"btn pri\" href=\"/account.html#plans\">플랜 보기</a></div>": "</p><a class=\"btn pri\" href=\"/account.html#plans\">View plans</a></div>"
 }

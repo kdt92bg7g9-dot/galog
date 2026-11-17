@@ -406,8 +406,9 @@
       /* 7일 무료 체험·플랜 이용 중에만(2026-11-17 대표 지시): 다른 서비스 가운데 하나라도 쓸 수 있어야 엽니다. 기록은 지우지 않고 그대로 둡니다. 확인이 안 되면(통신 오류) 열어 둡니다 */
       return Promise.resolve(S.sb.rpc('my_service_access')).then(function (x) {
         S.biz = !!(x && !x.error && (x.data || []).some(function (r) { return r && r.service_key === 'business' && r.allowed === true; }));
-        if (x && !x.error && !(x.data || []).some(function (r) { return r && r.allowed === true; })) {
-          root().innerHTML = '<div class="card" style="margin:24px auto;max-width:520px;text-align:center"><h2>계획서를 쓸 수 있는 기간이 끝났습니다</h2><p class="sub" style="margin:10px 0 16px">계획서는 7일 무료 체험 기간과 플랜을 이용하는 동안 쓸 수 있습니다. 적어 둔 계획은 그대로 보관되어 있으며, 플랜을 이용하면 이어서 쓸 수 있습니다.</p><a class="btn pri" href="/account.html#plans">플랜 보기</a></div>';
+        var pjRow = (x && !x.error && (x.data || []).filter(function (r) { return r && r.service_key === 'project'; })[0]) || null;   /* 2026-11-17 대표 지시: 계획서도 서비스 하나 — 서버 목록에 있으면 그 권한으로, 아직 없으면 예전처럼(다른 서비스 가운데 하나라도) */
+        if (x && !x.error && !(pjRow ? pjRow.allowed === true : (x.data || []).some(function (r) { return r && r.allowed === true; }))) {
+          root().innerHTML = '<div class="card" style="margin:24px auto;max-width:520px;text-align:center"><h2>계획서를 쓸 수 있는 기간이 끝났습니다</h2><p class="sub" style="margin:10px 0 16px">' + (pjRow ? '계획서는 7일 무료 체험 기간이나, 이용 중인 플랜에서 계획서를 고른 동안 쓸 수 있습니다. 적어 둔 계획은 그대로 보관되어 있으며, 플랜에서 계획서를 고르면 이어서 쓸 수 있습니다.' : '계획서는 7일 무료 체험 기간과 플랜을 이용하는 동안 쓸 수 있습니다. 적어 둔 계획은 그대로 보관되어 있으며, 플랜을 이용하면 이어서 쓸 수 있습니다.') + '</p><a class="btn pri" href="/account.html#plans">플랜 보기</a></div>';
           return;
         }
         return reload().then(handoff).then(inviteLink);

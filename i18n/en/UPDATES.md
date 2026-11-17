@@ -1,3 +1,7 @@
+## v3.53.108 — Preview of the December 16 terms corrected (2026-11-17)
+
+- Corrected the Plans section in the preview of the terms effective December 16. Plans becomes one of the services you choose, and members already using a service can keep using it until that period ends.
+
 ## v3.53.107 — Stability (2026-11-17)
 
 - Made internal improvements for running the service.

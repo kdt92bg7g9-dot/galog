@@ -120,7 +120,7 @@
         var ses = r && r.data && r.data.session;
         if (!ses) { wait(false); location.href = '/login.html?next=' + encodeURIComponent(opts.href || sv.url); return; }
         /* 계획서(Project): 서버 권한 표에 project 가 없어, 다른 서비스 가운데 하나라도 쓸 수 있으면(7일 무료 체험·플랜 이용 중) 엽니다(2026-11-17 대표 지시 — 체험이 끝나면 못 씀) */
-        var chk = sv.svc === 'project' ? Promise.resolve(sb.rpc('my_service_access')).then(function (x) { if (!x || x.error) return x; return { data: (x.data || []).some(function (r) { return r && r.allowed === true; }) }; }) : sb.rpc('has_service_access', { p_service: sv.svc });
+        var chk = sv.svc === 'project' ? Promise.resolve(sb.rpc('my_service_access')).then(function (x) { if (!x || x.error) return x; var pj = (x.data || []).filter(function (r) { return r && r.service_key === 'project'; })[0]; return { data: pj ? pj.allowed === true : (x.data || []).some(function (r) { return r && r.allowed === true; }) }; })   /* 2026-11-17: 서버 목록에 project 가 있으면 그 권한을, 아직 없으면 예전처럼 */ : sb.rpc('has_service_access', { p_service: sv.svc });
         return Promise.all([chk, sb.rpc('my_membership')]).then(function (rs) {
           var a = rs[0], m = rs[1], tier = m && m.data && m.data.tier ? (TIER_KO[m.data.tier] || m.data.tier) : null;
           if (!a || a.error || a.data === true) return enter();   /* 확인이 안 되면 들어가서 서비스 입구가 다시 확인합니다 */

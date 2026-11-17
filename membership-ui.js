@@ -2,7 +2,7 @@
    현재는 결제 없음: 유료 플랜(견습/숙련/달인)은 이용 코드로만 활성화됩니다. */
 (function () {
   var ALL = ['asset', 'pet', 'cv', 'workout'];   /* 서버(tier_info)에서 받은 목록으로 자동 갱신됩니다 */
-  var LABEL = { asset: '가계부 (Asset)', pet: '반려동물 (Pet)', cv: '이력서 (CV)', workout: '운동 (Workout)', envelope: '경조사 (Envelope)', business: '매출·손익 (Business)', project: '계획서 (Project)' };   /* project 는 플랜과 무관하게 모든 회원(고르는 목록에는 서버 목록만 나옴) */
+  var LABEL = { asset: '가계부 (Asset)', pet: '반려동물 (Pet)', cv: '이력서 (CV)', workout: '운동 (Workout)', envelope: '경조사 (Envelope)', business: '매출·손익 (Business)', project: '계획서 (Project)' };   /* 2026-11-17 대표 지시: 계획서도 서비스 하나 — 체험에는 포함, 유료 플랜에서는 골라야 씀(서버 목록에 project 가 들어온 뒤부터 고르는 목록에 나옴) */
   var CAT = {
     asset: '함께 사용하는 가계부',
     pet: '반려동물 라이프 · 케어 기록',
@@ -10,6 +10,7 @@
     workout: '종합 운동 기록 · 분석 · 커뮤니티',
     envelope: '경조사 장부 · 주고받은 경조사비',
     business: '매출 · 손익 · 업종별 관리',
+    project: '계획서 · 큰 일 준비',
   };
   var PLANS = {
     free:    { name: '입문',    svc: 0, desc: 'Business 제외 모든 서비스 · 7일 · 계정당 1회', price: '무료 · 7일' },
@@ -34,7 +35,8 @@
 
   function applyInfo(i) {
     if (!i || !i.services) return;
-    ALL.length = 0; i.services.forEach(function (x) { ALL.push(x.key); LABEL[x.key] = ({ asset: '가계부 (Asset)', pet: '반려동물 (Pet)', cv: '이력서 (CV)', workout: '운동 (Workout)', envelope: '경조사 (Envelope)', business: '매출·손익 (Business)' })[x.key] || x.label; });
+    PJ_SVC = i.services.some(function (x) { return x.key === 'project'; });
+    ALL.length = 0; i.services.forEach(function (x) { ALL.push(x.key); LABEL[x.key] = ({ asset: '가계부 (Asset)', pet: '반려동물 (Pet)', cv: '이력서 (CV)', workout: '운동 (Workout)', envelope: '경조사 (Envelope)', business: '매출·손익 (Business)', project: '계획서 (Project)' })[x.key] || x.label; });
     var n = i.n;
     PLANS.plus.svc = i.plus; PLANS.plus.desc = '서비스 ' + i.plus + '개 선택';
     PLANS.premium.svc = i.premium; PLANS.premium.desc = '서비스 ' + i.premium + '개 선택';
@@ -61,9 +63,13 @@
   /* 가입 화면용: welcome 의 등급 카드와 같은 모양. 눌러서 고릅니다. */
   var KO = true;   /* 2026-11-16: 계획서 안내는 영어판에도 */
   /* 계획서(Project, 2026-11-16 대표 지시): 무료 플랜을 포함한 모든 플랜에 기본 포함 — 일곱째 칸(남보라)은 늘 켜 둡니다. 한국어판만 */
-  var PJ_NOTE = '<p class="lvp-pj" data-ds-new="2026-11-16" style="margin:10px 0 0;font-size:12.5px;line-height:1.6;color:var(--u-mid,var(--mid))"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#9AA6F2;margin-right:6px;vertical-align:0"></i>' + '계획서(Project)는 7일 무료 체험 기간과 플랜을 이용하는 동안 쓸 수 있습니다. 체험이 끝난 뒤에는 플랜을 이용해야 하며, 적어 둔 기록은 그대로 보관됩니다. 기준은 이용약관을 따르며 바뀔 수 있습니다.' + '</p>';
+  /* 2026-11-17 대표 지시: 계획서도 서비스 하나(체험에는 포함, 유료 플랜에서는 골라야 씀). 서버 서비스 목록에 project 가 들어온 뒤(PJ_SVC — sql/1195 운영 적용)부터 새 안내·새 막대로 바뀌고, 그 전에는 지금 약관대로(플랜 이용 중 함께) 보입니다 */
+  var PJ_SVC = false;
+  function pjNote() { return '<p class="lvp-pj" data-ds-new="2026-11-16" style="margin:10px 0 0;font-size:12.5px;line-height:1.6;color:var(--u-mid,var(--mid))"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#9AA6F2;margin-right:6px;vertical-align:0"></i>' + (PJ_SVC ? '계획서(Project)도 서비스 하나입니다. 7일 무료 체험에는 함께 들어 있고, 유료 플랜에서는 고른 서비스에 계획서가 있어야 쓸 수 있습니다. 적어 둔 기록은 그대로 보관됩니다. 기준은 이용약관을 따르며 바뀔 수 있습니다.' : '계획서(Project)는 7일 무료 체험 기간과 플랜을 이용하는 동안 쓸 수 있습니다. 체험이 끝난 뒤에는 플랜을 이용해야 하며, 적어 둔 기록은 그대로 보관됩니다. 기준은 이용약관을 따르며 바뀔 수 있습니다.') + '</p>'; }
   var TIER_LV = { free: 0, plus: 1, premium: 2, elite: 3, master: 4, business: 3, super: 5 };
-  var TIER_ON = { free: [1,1,1,1,1,0], plus: [1,0,0,0,0,0], premium: [1,1,0,0,0,0], elite: [1,1,1,0,0,0], master: [1,1,1,1,1,0], business: [0,0,0,0,0,1], super: [1,1,1,1,1,1] };
+  var TIER_ON6 = { free: [1,1,1,1,1,0], plus: [1,0,0,0,0,0], premium: [1,1,0,0,0,0], elite: [1,1,1,0,0,0], master: [1,1,1,1,1,0], business: [0,0,0,0,0,1], super: [1,1,1,1,1,1] };   /* 전환 전: 여섯 칸 + 늘 켜진 계획서 칸 */
+  /* 전환 뒤 막대 일곱: 고를 수 있는 서비스 여섯(가계부·반려동물·이력서·운동·경조사·계획서) + Business. 개수만큼 켭니다 */
+  var TIER_ON7 = { free: [1,1,1,1,1,1,0], plus: [1,0,0,0,0,0,0], premium: [1,1,0,0,0,0,0], elite: [1,1,1,0,0,0,0], master: [1,1,1,1,1,1,0], business: [0,0,0,0,0,0,1], super: [1,1,1,1,1,1,1] };
   function tierShort(k) {
     var p = PLANS[k];
     if (k === 'free') return 'Business 제외 · 7일 체험';
@@ -81,11 +87,11 @@
         + '<span class="lvt-in">' + (lv >= 4 ? '<span class="lvt-sp" aria-hidden="true"><b></b><b></b><b></b></span>' : '')
         + '<span class="lvt-ck" aria-hidden="true"></span>'
         + '<span class="lvt-n">' + p.name + '</span>'
-        + '<span class="lvt-m" aria-hidden="true">' + TIER_ON[k].map(function (o) { return '<i' + (o ? ' class="on"' : '') + '></i>'; }).join('') + (KO ? '<i class="on" style="background:#9AA6F2;border-color:#9AA6F2"></i>' : '') + '</span>'
+        + '<span class="lvt-m" aria-hidden="true">' + (PJ_SVC ? TIER_ON7 : TIER_ON6)[k].map(function (o) { return '<i' + (o ? ' class="on"' : '') + '></i>'; }).join('') + (KO && !PJ_SVC ? '<i class="on" style="background:#9AA6F2;border-color:#9AA6F2"></i>' : '') + '</span>'
         + '<span class="lvt-d">' + tierShort(k) + '</span>'
         + '<span class="lvt-h">' + tierChip(k) + '</span></span></button>';
     });
-    el.innerHTML = html + '</div>' + (KO ? PJ_NOTE : '');
+    el.innerHTML = html + '</div>' + (KO ? pjNote() : '');
     var grid = el.firstChild;
     el.querySelectorAll('.lvt').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -110,7 +116,7 @@
         + '<span class="lvp-price">' + price + '</span>'
         + '<span class="lvp-desc">' + p.desc + '</span></button>';
     });
-    html += '</div>' + (KO ? PJ_NOTE : '');
+    html += '</div>' + (KO ? pjNote() : '');
     el.innerHTML = html;
     el.querySelectorAll('.lvp-card').forEach(function (b) {
       b.addEventListener('click', function () {

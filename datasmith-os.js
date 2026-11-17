@@ -550,7 +550,7 @@
       access = {};
       (rs[1].d || []).forEach(function (r) { if (r && r.service_key) access[r.service_key] = r.allowed; });
       if (access.workout === undefined) access.workout = true;
-      if (KO_ONLY) access.project = ['asset', 'pet', 'cv', 'workout', 'envelope', 'business'].some(function (k) { return access[k] === true; }) || !!rs[1].err;   /* 계획서: 7일 무료 체험·플랜 이용 중에만(2026-11-17 대표 지시 — 체험이 끝나면 못 씀). 확인이 안 되면 열어 두고 계획서 입구가 다시 확인 */   /* 플랜 개편(SQL 1020) 적용 전에는 Workout을 기존처럼 모든 회원에게 엽니다 */
+      if (KO_ONLY && access.project === undefined) access.project = ['asset', 'pet', 'cv', 'workout', 'envelope', 'business'].some(function (k) { return access[k] === true; }) || !!rs[1].err;   /* 계획서: 7일 무료 체험·플랜 이용 중에만(2026-11-17 대표 지시 — 체험이 끝나면 못 씀). 확인이 안 되면 열어 두고 계획서 입구가 다시 확인 */   /* 플랜 개편(SQL 1020) 적용 전에는 Workout을 기존처럼 모든 회원에게 엽니다 */
       var fb = APPS.filter(function (a) { return access[a.key] === undefined && !OPEN_APPS[a.key]; });
       /* Business 패밀리: 마스터가 초대한 멤버는 Business 플랜이 없어도 초대받은 사업장에 들어갑니다(메일 초대는 여기서 멤버로 바뀜) */
       if (!rs[1].err && !fb.length && access.business === false) {

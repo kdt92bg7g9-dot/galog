@@ -1,3 +1,10 @@
+## v3.53.108 — 계획서를 일곱 번째 서비스로: 준비(운영 전환은 12/16) (2026-11-17)
+- 대표 지시 「계획서도 엄연한 서비스 — 무료 체험에는 포함, 나머지는 선택」. 지금까지는 「다른 서비스가 하나라도 있으면 열리는 덤」이라 서비스 목록·최고관리자 권한 설정에 없었음.
+- sql/1195-project-as-service.sql(+rollback): 서비스 목록에 project(counted), 권한 표 점검에 project, 이용 중인 계정에 같은 기간 계획서 권한(표식 note '1195…'), ds_proj_allowed = has_service_access('project'). 스테이징 적용·확인(목록 7개, 6명에게 권한). **운영은 12/16 판 시행과 함께**(지금 약관은 「플랜 이용 중 함께」라 먼저 바꾸면 새 가입자에게 약관보다 불리).
+- 화면은 두 상태 모두에서 작동: project/app.js·service-intro.js·datasmith-os.js 는 서버 목록에 project 가 있으면 그 권한, 없으면 예전 규칙. membership-ui.js 는 PJ_SVC(서버 목록에 project) 일 때만 새 막대(일곱 칸, 개수만큼)·새 안내.
+- policies/upcoming/terms-2026-12-16.html: 정의·제6조·바뀐 점 요약을 새 방식으로(기존 이용자는 기간 끝까지 유지 문장 포함).
+- docs/PLAN-1216-SWITCH.md 에 12/16 당일 할 일 추가(welcome 플랜 카드 막대·범례·안내 문구, global-nav accessNote, 운영 SQL).
+
 ## v3.53.107 — everwalk.app 트래픽 집계 + 관리 화면 「everwalk.app 트래픽」 (2026-11-17)
 - 대표 지시(「DATASMITH 약관에 의거해 superadmin 에 모으던 지표를 everwalk.app 관리 탭에도 최대한 상세하게 — 트래킹부터」).
   - sql/1195-everwalk-traffic.sql(+되돌리기): 표 ew_traffic_hourly · ew_traffic_visit · ew_traffic_exit · ew_event_daily, 세는 함수 ew_track(익명 허용, 최고관리자·분석 제외 계정은 안 셈, 줄 수 한도, 400일 뒤 삭제), 최고관리자 집계 everwalk_admin_traffic(조회는 관리자 활동 기록에 남음). DATASMITH 숫자와 섞이지 않게 표를 따로 둠. 새 표·새 함수만 — 이용자 데이터 변경 없음.
