@@ -1,5 +1,5 @@
 ## v3.53.89 — 공유 미리보기 그림·메일 로고가 깨지던 문제 (2026-11-17)
-- (배포 없음) 대표 지시: 인증 메일 6종을 한국어·영어 함께 보이게. 대표가 다듬은 디자인을 바탕으로 scripts/build-mail-templates.js 가 docs/mail-templates/*.html(Supabase 양식 화면에 붙여 넣는 글)과 mail-preview/templates.ts 를 만든다. 말투는 합니다체·느낌표 없음으로 맞춤. mail-preview 함수 재배포는 아직(시험 발송 전에 배포).
+- (배포 없음) 대표 지시: 인증 메일 6종을 상황별로(처음엔 한 통에 두 언어를 넣었다가 대표 지적 「상황별로 나눠줘야지」로 고침). 한 양식 안에서 계정 값으로 고른다 — app=everwalk 면 Everwalk 영어(DATASMITH 이름 없음), lang=en 이면 DATASMITH 영어, 그 밖은 한국어. scripts/build-mail-templates.js → docs/mail-templates/(양식 6개·subjects.txt·all.json)와 mail-preview/templates.ts. 말투는 합니다체·느낌표 없음. mail-preview 함수 재배포와 Supabase 양식 붙여 넣기는 아직.
 - 대표가 받은 시험 메일에서 로고 그림이 깨져 보임 → 원인: 사이트를 /kr 로 옮긴 뒤 맨 위 주소(https://datasmith.co.kr/brand/…)에 그림이 없었음. 같은 이유로 공유 미리보기 그림(og:image — brand/og.png, intro-media/intro-poster.jpg)도 비어 있었음.
 - scripts/build-locales.js: 바깥에서 주소 그대로 읽는 그림 6개(brand/og.png · datasmith-on-light.png · datasmith-on-dark.png · pen-slash-mark.png · intro-media/intro-poster(.jpg, -v.jpg))를 맨 위 주소에도 복사.
 
