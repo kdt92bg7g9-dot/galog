@@ -372,7 +372,7 @@ button:active{transform:scale(.96)}.btn,.chip,.tile,#map .nav button{transition:
     cur = st; WD = WORLDS[st.w]; var r = rng(9001 + st.i * 77), w = st.w % 5, hard = Math.min(1, .2 + (1 - Math.exp(-st.i / 150)) * .7 + (st.k / (PER - 1)) * .1), x = 700;   /* 500개에 걸쳐 천천히, 그러나 처음 100개 안에서도 분명히 어려워지게 */
     LEN = Math.round(5000 + Math.min(st.i, 130) * 38 + (st.finale ? 900 : 0)); SPEED = 190 + hard * 150 + Math.min(40, st.i / 12);
     var SP0 = SPEED;
-    if (st.hm) { hard = 1; SPEED = Math.round((190 + 150 + Math.min(40, st.i / 12)) * 1.22); }   /* 험한 길(2026-11-17 대표 지시): 가장 어려운 구성 · 더 빠르게 · 더 촘촘하게 · 체력 2 · 악몽 귀신 세 번 — 대신 받는 별 1.5배 */
+    if (st.hm) { hard = 1; SPEED = Math.round((190 + 150 + Math.min(40, st.i / 12)) * 1.22); }   /* 험한 길(2026-11-17 대표 지시): 가장 어려운 구성 · 더 빠르게 · 더 촘촘하게 · 체력 3(2026-11-18 대표: 2 → 3) · 악몽 귀신 세 번 — 대신 받는 별 1.5배 */
     var L0 = LEN; LEN = Math.round(SPEED * 1.07 * 60) + (st.finale ? 2400 : 0); var LN = Math.round(SP0 * 1.07 * 60) + (st.finale ? 2400 : 0); st.pay = Math.sqrt(L0 / LN);   /* 스테이지 하나는 약 1분(2026-11-17 대표 지시). 길어진 만큼 별이 많아지므로 받는 별은 덜 늘게(pay) — 상점 값이 무너지지 않게 */
     if (st.endless) { LEN = 300000; SPEED = 210; hard = .5; st.pay = 1; }   /* 오래 달리기(2026-11-17 대표 지시): 끝없이 이어지고 갈수록 빨라짐 · 체력 3 · 소모품 없음 · 달린 거리가 기록 */ stars = []; obs = []; plats = []; mems = []; pads = []; nights = []; night = null;
     var A = WD.ob[0], B = WD.ob[1];
@@ -425,7 +425,7 @@ button:active{transform:scale(.96)}.btn,.chip,.tile,#map .nav button{transition:
     if (st.endless) { nights = []; for (var nx = 7000; nx < LEN; nx += 9000) nights.push(nx); }
     total = stars.length + mems.length;
   }
-  function hpMax() { if (cur && cur.endless) return 3; if (cur && cur.hm) return 2; return (cur.w === 0 ? 6 : cur.w < 5 ? 5 : 4) + bon('hp') + trait('hp'); }   /* 스테이지마다 체력: 첫 길 6 · 다섯째 길까지 5 · 그 뒤 4 (+ 착용한 것) — 스테이지가 1분으로 길어져 하나씩 늘림 */
+  function hpMax() { if (cur && cur.endless) return 3; if (cur && cur.hm) return 3; return (cur.w === 0 ? 6 : cur.w < 5 ? 5 : 4) + bon('hp') + trait('hp'); }   /* 스테이지마다 체력: 첫 길 6 · 다섯째 길까지 5 · 그 뒤 4 (+ 착용한 것) — 스테이지가 1분으로 길어져 하나씩 늘림 */
   function hpUI(hit) { var el = $('hpP'), h = '', m = hpMax(); for (var i = 0; i < m; i++) h += '<i class="' + (i < hp ? '' : 'off') + '"></i>'; el.innerHTML = h; if (hit) { el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); } }
   function hurt() { if (teach) return; if (trait('tough') && Math.random() * 100 < trait('tough')) { say('등껍질', PX(), py + 70); sfx('guard'); return; } hp--; hpUI(1); if (hp <= 0) fail(); }
   function fail() { if (cur.endless) return endEnd(); $('fK').textContent = '체력이 다했습니다'; $('fH').textContent = '여기까지 달렸습니다'; $('fP').textContent = '장애물에 여러 번 부딪혔습니다. 다시 달려 보시겠습니까?'; $('fRank').hidden = true; state = 'fail'; S.runs++; stat('fails'); store(); $('hud').hidden = true; $('gauge').hidden = true; $('items').hidden = true; $('pad').hidden = true; $('hpP').hidden = true; $('cap').classList.remove('on'); show('failO', 1); }
@@ -545,7 +545,7 @@ button:active{transform:scale(.96)}.btn,.chip,.tile,#map .nav button{transition:
   }
   $('retry').onclick = function () { show('paused', 0); if (cur.endless) startEnd(); else start(cur.i); }; $('fRetry').onclick = function () { if (cur.endless) startEnd(); else start(cur.i); }; $('fRank').onclick = function () { toMap(); rank(); }; $('nEnd').onclick = function () { startEnd(); }; $('pLoad').onclick = accLoad;
   $('nHard').onclick = function () { if (S.hm) { S.hm = 0; store(); drawMap(); return; }
-    popup('험한 길', '험한 길로 달리시겠습니까?', '<p class="tiny">받는 별이 1.5배가 됩니다. 대신 길이 훨씬 빠르고 촘촘해지고, 체력은 2, 악몽 귀신이 세 번 쫓아옵니다. 지도에서 언제든 다시 끌 수 있습니다.</p><button class="btn s" id="hmNo" type="button">그만두기</button>', function () { S.hm = 1; store(); drawMap(); });
+    popup('험한 길', '험한 길로 달리시겠습니까?', '<p class="tiny">받는 별이 1.5배가 됩니다. 대신 길이 훨씬 빠르고 촘촘해지고, 체력은 3, 악몽 귀신이 세 번 쫓아옵니다. 지도에서 언제든 다시 끌 수 있습니다.</p><button class="btn s" id="hmNo" type="button">그만두기</button>', function () { S.hm = 1; store(); drawMap(); });
     $('poOk').textContent = '험한 길 켜기'; $('hmNo').onclick = function () { show('pop', 0); $('poOk').textContent = '확인'; }; var ok0 = $('poOk').onclick; $('poOk').onclick = function () { $('poOk').textContent = '확인'; ok0(); }; };
   /* 로그아웃(2026-11-17 대표 지시): 먼저 지금 진행을 계정에 올린 뒤 로그인만 지움 — 이 기기의 진행은 그대로 남음 */
   $('mOut').onclick = function () { var r0 = raw(); if (!r0) return; clearTimeout(syncT); syncT = null; withSess(function (a) { if (a) { syncPush(); try { fetch(SBU + '/auth/v1/logout?scope=local', { method: 'POST', keepalive: true, headers: { apikey: SBK, Authorization: 'Bearer ' + a.t } }).catch(function () { }); } catch (e) { } }

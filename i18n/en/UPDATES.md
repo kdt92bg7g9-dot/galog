@@ -1,3 +1,7 @@
+## v3.53.124 — Tailstar Rough Road tuning (2026-11-18)
+
+- Rough Road now starts with 3 health instead of 2.
+
 ## v3.53.123 — New Everwalk icon (2026-11-18)
 
 - The Everwalk home screen icon and browser tab icon now use the new shooting star mark.
