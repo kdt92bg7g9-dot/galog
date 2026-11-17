@@ -627,7 +627,10 @@
     /* 매출·손익을 쓰는 회원(Business 플랜·초대받은 멤버, 2026-11-16 대표 지적 「광고비 50000원 집행」이 가계부로만 감):
        가게에서 주로 쓰는 비용 낱말이면 매출·손익 비용도 함께 보여 고르게 합니다(가계부 지출과 같이 확신이면 고르는 창이 뜸) */
     var bizOn = false; try { var HH = window.DS_HOME || {}; bizOn = !!(HH.access && HH.access.business === true); } catch (e) {}
-    if (bizOn && !BIZ.test(t) && /광고|마케팅|홍보비|임대료|인건비|알바비|수수료|포장재|소모품|비품|세금계산서|부가세|외주|납품|발주|배달\s*대행|가게|매장/.test(t)) {
+    /* 매출·손익 회원: 사업에서도 쓰는 낱말(운영비·관리비·월세·공과금 등)이나 내 사업장의 항목·고정비 이름이 있으면 가계부와 함께 매출·손익도 고르게(2026-11-17 대표 지적 「가계부만 될 게 아니라」) */
+    var bizWord = /광고|마케팅|홍보비|임대료|인건비|알바비|수수료|포장재|소모품|비품|세금계산서|부가세|외주|납품|발주|배달\s*대행|가게|매장|운영비|관리비|사무실|월세|공과금|전기\s*(?:세|요금)|수도\s*(?:세|요금)|가스\s*(?:비|요금)|통신비|인터넷\s*요금|보험료|직원|급여|회식|접대|출장|택배비|운송비|배송비|유지비|수리비|세무|회계|법무|도메인|서버|호스팅|장비|사업자|법인/.test(t);
+    if (bizOn && !bizWord && amt) { try { bizWord = recItems().some(function (x) { return x.s === 'business' && (x.t === 'cat' || x.t === 'fixed') && String(x.n).length >= 2 && t.indexOf(x.n) >= 0; }); } catch (e) {} }
+    if (bizOn && !BIZ.test(t) && bizWord) {
       add({ svc: 'business', act: 'expense', bizOpt: 1, amt: amt, memo: strip(t, mm.raw).replace(/비용|지출|집행|결제|냈음|냈다|씀/g, '').trim().slice(0, 200), auto: !!amt, conf: 2,
         label: '사업 비용' + (amt ? ' ' + amt.toLocaleString('ko-KR') + '원' : '') + (amt ? ' — 바로 저장합니다' : '') });
     }

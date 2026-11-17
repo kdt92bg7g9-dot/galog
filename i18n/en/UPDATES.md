@@ -1,3 +1,7 @@
+## v3.53.88 — One-line box now offers Sales & P&L too (2026-11-17)
+
+- If you use Sales & P&L and type a business-type cost, you can choose whether it goes to your budget or to Sales & P&L.
+
 ## v3.53.87 — Before-walk weather is on the way (2026-11-17)
 
 - Pick your area on the walk screen to see the weather and what to bring. This is rolling out gradually.
