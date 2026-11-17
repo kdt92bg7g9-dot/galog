@@ -6,6 +6,8 @@ import { MarchingCubes } from 'three/addons/objects/MarchingCubes.js';
 const TAU = Math.PI * 2;
 /* 그림책 그림체(2026-11-17 대표 지시): 털 겹 대신 매끈한 몸 + 두 단계 밝기 + 갈색 테두리 + 볼 홍조. false 로 두면 예전 실사 털 그림체. */
 export const STORY = true;
+/* ROUND: 인형처럼 둥근 몸·점 눈(2026-11-17 첫 안). 대표 결정으로 끔 — 「너무 사실적이지도, 너무 귀엽기만 하지도 않은 중간」: 체형·눈은 실제 아이에 가깝게, 색·테두리만 그림책 풍. */
+export const ROUND = false;
 const INK_C = new THREE.Color('#5b4636');
 const STORY_GLSL = `vec3 storyShade(vec3 base, vec3 N, vec3 sunDir, vec3 sunC, vec3 sky, vec3 gnd){ float band = smoothstep(.34, .40, dot(N, sunDir) * .6 + .4); vec3 env = mix(gnd, sky, .78) + sunC * .66; return mix(base, vec3(1., .96, .9), .16) * env * mix(.85, 1., band) * 1.04; }`;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -138,7 +140,7 @@ const dotM = new THREE.MeshBasicMaterial({ color: 0x4a372b });
 const whiteB = new THREE.MeshBasicMaterial({ color: 0xffffff });
 const tongueM = std('#e9828f', .45);
 const goldM = new THREE.MeshBasicMaterial({ color: 0xffe9a6, toneMapped: false });
-const blushM = new THREE.MeshBasicMaterial({ color: 0xff9fb0, transparent: true, opacity: STORY ? .6 : .32, depthWrite: false }); blushM.visible = STORY;   /* (v3.18.9) 볼 홍조는 그리지 않음 — 실사 느낌 */
+const blushM = new THREE.MeshBasicMaterial({ color: 0xff9fb0, transparent: true, opacity: ROUND ? .6 : .32, depthWrite: false }); blushM.visible = STORY;   /* (v3.18.9) 볼 홍조는 그리지 않음 — 실사 느낌 */
 const whiskerM = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .55 });
 const finCache = {};
 const finMat = c => finCache[c] || (finCache[c] = new THREE.MeshStandardMaterial({ color: c, roughness: .4, transparent: true, opacity: .72, side: THREE.DoubleSide, depthWrite: false }));
@@ -174,7 +176,7 @@ function innerEar(c1) { const c = new THREE.Color(c1).lerp(new THREE.Color('#e9a
 /* 눈: 홍채(색) + 동공 + 반사점 */
 function eyes(ctx, head, hr, dirs, er, cfg, cat) {
   const irisM = std(cfg.e || '#3b2416', .08), lidM = std('#1a1210', .3);
-  if (STORY) {   /* 점 눈 + 작은 반짝임 + 볼 홍조 */
+  if (ROUND) {   /* 점 눈 + 작은 반짝임 + 볼 홍조 */
     const land = !['bird', 'turtle', 'lizard', 'fish'].includes(cfg.sp);
     dirs.forEach(([x, y, z]) => {
       const d = new THREE.Vector3(x, y, z).normalize(), pos = d.clone().multiplyScalar(hr), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), d);
@@ -384,7 +386,7 @@ function accessories(ctx, cfg, A) {
 function buildQuad(cfg0, ctx, root) {
   /* (v3.18.9) 실제 아이에 가까운 비율: 머리는 조금만 크게, 다리·주둥이는 품종 그대로, 눈은 작고 차분하게 (대표 지시: 부드럽고 입체적인 실사 느낌) */
   /* 그림책 그림체(2026-11-17 대표 지시): 둥근 큰 머리 · 통통한 몸 · 짧은 다리 · 점 눈 — 품종 차이는 귀·꼬리·색·무늬·크기로 남김 */
-  const cfg = STORY ? Object.assign({}, cfg0, { h: 1.42 + .2 * Math.min(cfg0.h || 1, 1.4), l: .07 + .1 * Math.min(cfg0.l || .3, .5), b: .6 + .12 * Math.min(cfg0.b || 1, 1.4), w: (cfg0.w || 1) * 1.28, m: 0, x: (cfg0.x || []).filter(v => v !== 'snout'), pigNose: (cfg0.x || []).includes('snout'), L: (cfg0.L || 1) * 1.45, y: 1, z: 1 })
+  const cfg = ROUND ? Object.assign({}, cfg0, { h: 1.42 + .2 * Math.min(cfg0.h || 1, 1.4), l: .07 + .1 * Math.min(cfg0.l || .3, .5), b: .6 + .12 * Math.min(cfg0.b || 1, 1.4), w: (cfg0.w || 1) * 1.28, m: 0, x: (cfg0.x || []).filter(v => v !== 'snout'), pigNose: (cfg0.x || []).includes('snout'), L: (cfg0.L || 1) * 1.45, y: 1, z: 1 })
     : Object.assign({}, cfg0, { h: (cfg0.h || 1) * 1.12, l: (cfg0.l || .3) * .84, b: (cfg0.b || 1) * 1.0, m: (cfg0.m || 0) * .95, L: (cfg0.L || 1) * 1.0, y: (cfg0.y || 1) * .92, z: (cfg0.z || 1) * 1.0 });
   const sp = cfg.sp, isCat = sp === 'cat', isPig = sp === 'pig', isFerret = sp === 'ferret';
   const L = cfg.l, BL = cfg.b, BW = cfg.w, H = cfg.h, F = 1 + (cfg.f || 0) * .3, Fh = 1 + (cfg.f || 0) * .12, MZ = cfg.m || 0, MW = cfg.k || 1, ES = cfg.z || 1, LT = cfg.L || 1;
@@ -404,7 +406,7 @@ function buildQuad(cfg0, ctx, root) {
   const hr = .12 * H * (isCat ? 1.05 : 1);
   const hc = [0, bodyY + .22 + hr * .35 - (isPig ? .07 : 0) - (isFerret ? .06 : 0), .42 * BL + .03];
   const head = new THREE.Group(); head.position.set(hc[0], hc[1], hc[2]); body.add(head);
-  if (STORY) E(head, PART.HEAD, [0, 0, 0], [hr * Fh * 1.04, hr * .95 * Fh, hr * Fh]);
+  if (ROUND) E(head, PART.HEAD, [0, 0, 0], [hr * Fh * 1.04, hr * .95 * Fh, hr * Fh]);
   else { E(head, PART.HEAD, [0, 0, 0], [hr * Fh, hr * .92 * Fh, hr * 1.04 * Fh]);
   E(head, PART.HEAD, [0, -hr * .3, hr * .32], [hr * .8 * Fh, hr * .6, hr * .62]); }
   if (x.includes('bighead')) E(head, PART.HEAD, [0, hr * .12, -hr * .32], [hr * 1.3, hr * 1.2, hr * 1.1]);
@@ -434,13 +436,13 @@ function buildQuad(cfg0, ctx, root) {
     if (!isCat) { tongue = P(mg, tongueM, SPH, [0, -rt * .95, len * .8], [rt * .45, rt * .14, rt * .8], [.4, 0, 0]); tongue.visible = false; }
     mouth.position.set(0, -rt * .9, len + rt * .3); mg.add(mouth);
   } else {
-    const zf = STORY ? Fh : 1;   /* 그림책: 납작한 얼굴 위에 밝은 입가·코·입 */
-    if (STORY) E(head, PART.MUZZLE, [0, -hr * .3, hr * .72 * zf], [hr * .44, hr * .32, hr * .34]);
+    const zf = ROUND ? Fh : 1;   /* 그림책: 납작한 얼굴 위에 밝은 입가·코·입 */
+    if (ROUND) E(head, PART.MUZZLE, [0, -hr * .3, hr * .72 * zf], [hr * .44, hr * .32, hr * .34]);
     else { for (const s of [-1, 1]) E(head, PART.MUZZLE, [s * hr * .2, -hr * .32, hr * .84], hr * .27);
     E(head, PART.MUZZLE, [0, -hr * .52, hr * .72], [hr * .24, hr * .16, hr * .2]); }
-    noseM.color && (noseMesh = P(head, noseM, SPH, [0, -hr * (STORY ? .2 : .14), hr * (STORY ? 1.03 : 1.0) * zf], [hr * .15, hr * .1, hr * .08]));
+    noseM.color && (noseMesh = P(head, noseM, SPH, [0, -hr * (ROUND ? .2 : .14), hr * (ROUND ? 1.03 : 1.0) * zf], [hr * .15, hr * .1, hr * .08]));
     if (cfg.pigNose && noseMesh) { noseMesh.scale.set(hr * .3, hr * .22, hr * .1); for (const s of [-1, 1]) P(head, dotM, SPH, [s * hr * .1, -hr * .2, hr * 1.12 * zf], [hr * .04, hr * .07, hr * .03]); }
-    for (const s of [-1, 1]) P(head, darkM, ARC, [s * hr * .085, -hr * (STORY ? .36 : .3), hr * (STORY ? 1.03 : .99) * zf], hr * .08, [-.25, 0, Math.PI]);
+    for (const s of [-1, 1]) P(head, darkM, ARC, [s * hr * .085, -hr * (ROUND ? .36 : .3), hr * (ROUND ? 1.03 : .99) * zf], hr * .08, [-.25, 0, Math.PI]);
     if (x.includes('beard')) E(head, PART.MUZZLE, [0, -hr * .6, hr * .75], [hr * .45, hr * .35, hr * .3]);
     if (!isCat) { tongue = P(head, tongueM, SPH, [0, -hr * .58, hr * .88], [hr * .14, hr * .04, hr * .2], [.4, 0, 0]); tongue.visible = false; }
     mouth.position.set(0, -hr * .55, hr * 1.05); head.add(mouth);
@@ -454,7 +456,7 @@ function buildQuad(cfg0, ctx, root) {
   if ((cfg.f || 0) > .5) for (const s of [-1, 1]) E(head, PART.HEAD, [s * hr * .72, -hr * .38, hr * .18], [hr * .34, hr * .36, hr * .4], [0, 0, s * .4]);
   // 눈
   const er = hr * .13 * (cfg.y || 1) * (isCat ? 1.15 : 1);
-  eyes(ctx, head, hr * Fh * (STORY ? 1.0 : .97), STORY ? [[-.36, -.02, .93], [.36, -.02, .93]] : [[-.4, .08, .91], [.4, .08, .91]], er, cfg, isCat);
+  eyes(ctx, head, hr * Fh * (ROUND ? 1.0 : .97), ROUND ? [[-.36, -.02, .93], [.36, -.02, .93]] : [[-.4, .08, .91], [.4, .08, .91]], er, cfg, isCat);
   for (const s of [-1, 1]) {
     P(head, blushM, SPH, [s * hr * .62, -hr * .28, hr * .66], [hr * .2, hr * .12, hr * .06]);
     if (x.includes('brows')) E(head, PART.HEAD, [s * hr * .42, hr * .42, hr * .8], [hr * .24, hr * .13, hr * .16]);

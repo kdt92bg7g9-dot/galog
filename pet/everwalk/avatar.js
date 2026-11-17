@@ -2,7 +2,7 @@
    (v3.18.16) 팔다리·몸을 가늘게, 소매·바짓단 고리 없앰(부풀어 보이지 않게). (v3.18.11) 아이들의 실사에 가까운 그림체와 어울리게: 머리는 작게(0.8배), 몸·다리는 길게(1.16배), 눈은 작고 차분하게, 볼 홍조는 옅게.
    arms[i] 는 어깨 축(Group)이고 arms[i].children[1] 이 손입니다(놀이에서 손 위치를 씁니다). */
 import * as THREE from 'three';
-import { std, fuzz, ink, STORY } from './pets.js';
+import { std, fuzz, ink, STORY, ROUND } from './pets.js';
 
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -28,7 +28,7 @@ const HIPS = (() => {
 
 const eyeM = new THREE.MeshStandardMaterial({ color: 0x1d1512, roughness: .12 });
 const shineM = new THREE.MeshBasicMaterial({ color: 0xffffff });
-const blushM = new THREE.MeshBasicMaterial({ color: 0xff8fa6, transparent: true, opacity: STORY ? .5 : .16, depthWrite: false });
+const blushM = new THREE.MeshBasicMaterial({ color: 0xff8fa6, transparent: true, opacity: ROUND ? .5 : (STORY ? .3 : .16), depthWrite: false });
 const mouthM = std('#8a4a44', .6);
 const soleM = std('#f4efe6', .8);
 
@@ -91,14 +91,14 @@ export function makeAvatar(L) {
   const EX = .098, EY = -.04;
   for (const s of [-1, 1]) {
     const e = new THREE.Group(); e.position.set(...surf(s * EX, EY, -.006)); e.rotation.set(...face(s * EX, EY)); head.add(e);
-    add(e, SPH, eyeM, [0, 0, 0], STORY ? [.03, .034, .016] : [.027, .036, .016]);
+    add(e, SPH, eyeM, [0, 0, 0], ROUND ? [.03, .034, .016] : [.027, .036, .016]);
     add(e, SPH, shineM, [s * -.008 + .005, .012, .014], .008);
     /* 속눈썹 한 줄 */
-    if (!STORY) add(e, ARC, hrD, [0, .006, .004], [.037, .045, .02], [0, 0, 0]);
+    if (!ROUND) add(e, ARC, hrD, [0, .006, .004], [.037, .045, .02], [0, 0, 0]);
     const b = new THREE.Group(); b.position.set(...surf(s * (EX + .006), EY + .085, -.003)); b.rotation.set(...face(s * EX, EY + .085)); head.add(b);
     add(b, CAP, hrD, [0, 0, 0], [.009, .022, .008], [0, 0, Math.PI / 2 + s * .18]);
     const c = new THREE.Group(); c.position.set(...surf(s * .165, -.1, .002)); c.rotation.set(...face(s * .165, -.1)); head.add(c);
-    add(c, SPH, blushM, [0, 0, 0], STORY ? [.05, .032, .006] : [.042, .026, .006]);
+    add(c, SPH, blushM, [0, 0, 0], ROUND ? [.05, .032, .006] : [.042, .026, .006]);
   }
   /* 코·입 */
   add(head, SPH, skD, surf(0, -.085, -.004), [.02, .015, .016]);
@@ -183,9 +183,9 @@ export function makeAvatar(L) {
 
   /* 비율 다듬기: 몸·다리는 위아래로 길게, 머리는 작게 (만든 뒤 한 번에 적용) */
   /* 그림책 그림체: 머리는 크게, 몸은 짧게(귀여운 비율) */
-  const BODY_K = STORY ? .94 : 1.16, HEAD_K = STORY ? .98 : .72;
+  const BODY_K = ROUND ? .94 : (STORY ? 1.08 : 1.16), HEAD_K = ROUND ? .98 : (STORY ? .82 : .72);
   body.children.forEach(c => { if (c === head) return; c.position.y *= BODY_K; c.scale.y *= BODY_K; });
-  head.scale.setScalar(HEAD_K); head.position.y = STORY ? .955 : 1.05;
+  head.scale.setScalar(HEAD_K); head.position.y = ROUND ? .955 : (STORY ? 1.02 : 1.05);
   /* 옷·모자·머리카락에 얇은 보송한 겉을 입혀 털 있는 아이들과 어울리게(2026-11-17) */
   fuzz(root, m => [coat, coatD, coatL, hm, hmD].includes(m.material), .012, 4, 720); fuzz(root, m => m.material === hr, .016, 4, 620);
   ink(root);

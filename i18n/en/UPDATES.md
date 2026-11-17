@@ -1,3 +1,7 @@
+## v3.53.91 — Visual polish (2026-11-17)
+
+- Refined some on-screen artwork a little further.
+
 ## v3.53.90 — Visual polish (2026-11-17)
 
 - Refined some on-screen artwork to look softer and easier on the eyes.
