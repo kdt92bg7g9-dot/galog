@@ -166,7 +166,7 @@ window.DS_LOGO = (function () {
 (function () { try { if (!sessionStorage.getItem('ds.sv')) { sessionStorage.setItem('ds.sv', '1'); var l = localStorage.getItem('ds.last'); if (l) localStorage.setItem('ds.prev', l); localStorage.setItem('ds.last', String(Date.now())); } } catch (e) {} })();
 /* v3.03.0 CHAT: 실시간 채팅 문의 말풍선(SQL 1053 이 있을 때만 표시) — 되돌리기: 이 줄 삭제 */
 /* BETA-REMOVABLE: 베타 테스트 표시 (정식 오픈 때 이 줄과 /datasmith-beta.js 삭제 — docs/BETA-REMOVAL.md) */
-(function () { try { if (!document.getElementById('ds-beta-js')) { var bt = document.createElement('script'); bt.id = 'ds-beta-js'; bt.src = '/datasmith-beta.js?v=aa8c718ee1'; bt.defer = true; document.head.appendChild(bt); } } catch (e) {} })();
+(function () { try { if (!document.getElementById('ds-beta-js')) { var bt = document.createElement('script'); bt.id = 'ds-beta-js'; bt.src = '/datasmith-beta.js?v=e15df7ca58'; bt.defer = true; document.head.appendChild(bt); } } catch (e) {} })();
 (function () { try { if (!/^\/admin-/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-chat-js')) { var ch = document.createElement('script'); ch.id = 'ds-chat-js'; ch.src = '/datasmith-chat.js?v=8cec527846'; ch.defer = true; document.head.appendChild(ch); } } catch (e) {} })();
 /* v3.12.17 CONSENT: 약관이 바뀌면 다음 로그인 때 다시 동의받기(2026-11-21 시행분) — 되돌리기: 아래 한 줄 삭제 */
 (function () { try { if (!/^\/(admin-|policies\/|login)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-cs-js')) { var cs = document.createElement('script'); cs.id = 'ds-cs-js'; cs.src = '/datasmith-consent.js?v=2cb1964206'; cs.defer = true; document.head.appendChild(cs); } } catch (e) {} })();
@@ -436,7 +436,7 @@ function __dsMountSvc() {
       "#ds-freebn .fb-btn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;font:inherit;font-size:11.5px;font-weight:600;letter-spacing:.06em;min-height:36px;padding:8px 18px;background:#E3C98F;color:#0A0A0B;border:1px solid #E3C98F;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background .2s,color .2s}",
       "#ds-freebn .fb-btn:hover{background:transparent;color:#E3C98F}",
       "#os-tierbadge.ds-fb-fold{cursor:pointer}#os-tierbadge.ds-fb-fold:after{content:' ▾';font-size:9px}",
-      "#ds-cb-tier{flex:0 0 auto;font:600 10px/1 " + FONT + ";letter-spacing:.1em;padding:3px 8px;background:none;border:1px solid #E3C98F;color:#E3C98F;cursor:pointer;white-space:nowrap}#ds-cb-tier:after{content:' ▾';font-size:9px}",
+      "#ds-cb-tier{position:relative;flex:0 0 auto;font:600 11px/1 " + FONT + ";letter-spacing:.08em;padding:5px 9px;background:none;border:1px solid #E3C98F;color:#E3C98F;cursor:pointer;white-space:nowrap}#ds-cb-tier::after{content:\"\";position:absolute;inset:-11px -4px}#ds-cb-tier:after{content:' ▾';font-size:9px}",
       "html[data-ds-themed=\"1\"][data-ds-theme=\"light\"] #ds-cb-tier{color:#8A5F10;border-color:#8A5F10}",
       "#ds-freebn .fb-x{flex:0 0 auto;font:inherit;font-size:11px;min-height:36px;min-width:44px;padding:0 8px;background:none;border:0;color:inherit;opacity:.7;cursor:pointer;white-space:nowrap}",
       "#ds-freebn-chip{position:fixed;right:10px;top:calc(var(--ds-chip-top,44px) + 6px);z-index:84;min-height:30px;padding:0 12px;border-radius:15px;border:1px solid rgba(227,201,143,.6);background:rgba(10,10,11,.88);color:#E3C98F;font:700 10.5px/1 " + FONT + ";letter-spacing:.14em;cursor:pointer}",
@@ -1071,7 +1071,7 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
 })();
 
 /* BETA-REMOVABLE: 베타 테스트 표시 (정식 오픈 때 이 줄과 /datasmith-beta.js 삭제 — docs/BETA-REMOVAL.md) */
-(function () { try { if (!document.getElementById('ds-beta-js')) { var bt = document.createElement('script'); bt.id = 'ds-beta-js'; bt.src = '/datasmith-beta.js?v=aa8c718ee1'; bt.defer = true; document.head.appendChild(bt); } } catch (e) {} })();
+(function () { try { if (!document.getElementById('ds-beta-js')) { var bt = document.createElement('script'); bt.id = 'ds-beta-js'; bt.src = '/datasmith-beta.js?v=e15df7ca58'; bt.defer = true; document.head.appendChild(bt); } } catch (e) {} })();
 /* 뒤로가기 버튼 — 모든 화면(홈 제외) 왼쪽 아래 고정. 본체는 /datasmith-back.js (global-nav 가 없는 화면도 같은 파일을 직접 불러옵니다) */
 (function () { try { if (window.DS_ERRLOG) return; var t = document.createElement('script'); t.src = '/ds-errlog.js?v=e5fe75b151'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 (function () { try { if (window.DS_TRAFFIC) return; var t = document.createElement('script'); t.src = '/ds-traffic.js?v=2260c18300'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();

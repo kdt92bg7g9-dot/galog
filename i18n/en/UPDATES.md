@@ -1,3 +1,9 @@
+## v3.53.95 — Plans go visual, notification settings in boxes (2026-11-17)
+
+- Plans: progress shows as a ring, due dates as colored tags, and time and budget as bars, so the current state is visible at a glance.
+- Notification settings: each service is now a box that expands when selected.
+- Home has a new "Try next" card. It looks at the records you have and suggests where to continue, with the reason. We do not ask your age or gender.
+- Menu: Calendar and Sticky notes are grouped as Tools, and Community sits under My workshop. The service introduction now includes a diagram of how everything connects.
 ## v3.53.94 — Before-walk weather is now open (2026-11-17)
 
 - Pick your area on the Pet walk screen to see the weather and what to bring.

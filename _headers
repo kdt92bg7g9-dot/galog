@@ -37,6 +37,9 @@
 /brand/cv-on-light.svg
   Cache-Control: public, max-age=2592000
 
+/brand/datasmith-on-dark.png
+  Cache-Control: public, max-age=2592000
+
 /brand/datasmith-on-light.svg
   Cache-Control: public, max-age=2592000
 
@@ -137,6 +140,9 @@
   Cache-Control: public, max-age=31536000, immutable
 
 /datasmith-qa.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/datasmith-reco.js
   Cache-Control: public, max-age=31536000, immutable
 
 /datasmith-shell.css

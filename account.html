@@ -55,8 +55,8 @@ button:disabled{opacity:.45;cursor:default}
 .row{flex-wrap:nowrap;align-items:center;justify-content:center}
 @media (max-width:560px){.row{flex-wrap:wrap}.row>button,.row>#lbl-allimp{flex:1 1 100%;height:auto;min-height:43px;white-space:normal;word-break:keep-all;text-overflow:clip}}
 
-.sh-me{display:flex;align-items:center;gap:10px;justify-content:space-between;border:1px solid var(--hair);padding:10px 12px;margin-top:12px}.sh-me b{font-size:15px;letter-spacing:.08em}.sh-me small{display:block;font-size:10.5px;color:var(--mid);letter-spacing:0;margin-bottom:2px}.sh-me button{flex:0 0 auto;padding:8px 12px;font-size:11px}
-.sh-u{border:1px solid var(--hair);margin-top:12px;padding:12px}.sh-u .h{display:flex;justify-content:space-between;align-items:center;gap:8px}.sh-u .h b{font-size:14px;word-break:break-all}.sh-u .h button{flex:0 0 auto;padding:7px 10px;font-size:10.5px}
+.sh-me{display:flex;align-items:center;gap:10px;justify-content:space-between;border:1px solid var(--hair);padding:10px 12px;margin-top:12px}.sh-me b{font-size:15px;letter-spacing:.08em}.sh-me small{display:block;font-size:10.5px;color:var(--mid);letter-spacing:0;margin-bottom:2px}.sh-me button{flex:0 0 auto;min-height:36px;padding:8px 12px;font-size:12px}
+.sh-u{border:1px solid var(--hair);margin-top:12px;padding:12px}.sh-u .h{display:flex;justify-content:space-between;align-items:center;gap:8px}.sh-u .h b{font-size:14px;word-break:break-all}.sh-u .h button{flex:0 0 auto;min-height:36px;padding:7px 12px;font-size:12px}
 .sh-s{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--hair);margin-top:10px;font-size:13px}.sh-s:first-of-type{margin-top:10px}.sh-s .t{font-size:10.5px;color:var(--mid);margin-top:2px;display:block}.sh-s .t.on{color:var(--white)}
 .sh-sw{position:relative;flex:0 0 46px;width:46px;height:26px;border:1px solid var(--hair);border-radius:13px;background:transparent;padding:0;cursor:pointer}.sh-sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--mid);transition:all .18s}.sh-sw[aria-checked=true]{background:var(--white);border-color:var(--white)}.sh-sw[aria-checked=true]::after{left:23px;background:var(--coal,#fff)}
 /* 함께 쓰기 스위치 안정화: 다른 버튼 규칙(높이·모서리·글자 간격)이 섞여 커지거나 각져 보이던 문제 → 크기·모양 고정, 터치 영역만 넓힘 */
@@ -740,7 +740,7 @@ $('btn-del').onclick=async function(){
 <script src="/global-nav.js?v=2.74.8" defer></script>
 <script src="/install-prompt.js?v=3f371c0a85" defer></script>
 <script src="/datasmith-version.js?v=6d6aa4db2e" defer></script>
-<script src="/os-notify-prefs.js?v=ecb6d5d81b" defer></script>
+<script src="/os-notify-prefs.js?v=d5d5c48b10" defer></script>
 <script>
 /* 연동된 로그인: 소셜 계정을 기존 계정에 연결/해제 (Supabase Manual Linking 설정 필요) */
 (function(){

@@ -9,7 +9,11 @@
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
   var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
   var VAPID_PUBLIC = 'BHB0raJJKss_mwywRSTJrTFRQUX_LY1vbKGlwRgOoPavLgAm6JIw__MIF3Ttb-YVkwAEBJIfNkis9u8xOxWY5J4';
-  var SVC_NAME = { asset: '가계부 (Asset)', pet: '반려동물 (Pet)', cv: '이력서 (CV)', envelope: '경조사 (Envelope)', os: 'DATASMITH 공통' };
+  var SVC_NAME = { asset: '가계부 (Asset)', pet: '반려동물 (Pet)', cv: '이력서 (CV)', workout: '운동 (Workout)', envelope: '경조사 (Envelope)', business: '매출·손익 (Business)', project: '계획서 (Project)', os: 'DATASMITH 공통' };
+  /* 2026-11-17 대표 지시: 알림 종류가 늘어도 화면이 길어지지 않게 — 서비스마다 상자 하나, 누르면 펼침. 순서는 A·P·C·W·E·B → 계획서 → 공통 */
+  var SVC_ORDER = ['asset', 'pet', 'cv', 'workout', 'envelope', 'business', 'project', 'os'];
+  var SVC_DOT = { asset: '#8FBFE3', pet: '#7FD1B9', cv: '#C0CE7A', workout: '#F0A58F', envelope: '#D79AAE', business: '#E8B04B', project: '#9AA6F2', os: '#C3B4F2' };
+  var openS = {};
   var CH_NAME = { in_app_enabled: '앱 내', push_enabled: '푸시', email_enabled: '이메일' };
   var secOpen = false, openC = {}, sb = null, uid = null, catalog = [], prefs = {}, root = null, statusEl = null;
 
@@ -84,7 +88,14 @@
       + '#notif-prefs-root .np-push{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin-bottom:10px;border:1px solid rgba(244,243,239,.12);border-radius:12px;background:rgba(244,243,239,.03)}'
       + '#notif-prefs-root .np-push b{font-size:13px}#notif-prefs-root .np-push small{display:block;margin-top:2px;font-size:11px;color:#8E8D8A;line-height:1.5}'
       + '#notif-prefs-root #np-push{flex:0 0 auto;font:inherit;font-size:12px;padding:9px 14px;border-radius:8px;border:1px solid rgba(244,243,239,.24);background:transparent;color:#F4F3EF;cursor:pointer}'
-      + '#notif-prefs-root .np-svc{margin-top:10px;padding:12px 14px;border:1px solid rgba(244,243,239,.12);border-radius:12px;background:rgba(244,243,239,.02)}'
+      + '#notif-prefs-root .np-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:start}@media(min-width:680px){#notif-prefs-root .np-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}'
+      + '#notif-prefs-root .np-svc{min-width:0;border:1px solid rgba(244,243,239,.14);border-radius:14px;background:rgba(244,243,239,.02)}#notif-prefs-root .np-svc[open]{border-color:rgba(195,180,242,.5)}'
+      + '#notif-prefs-root .np-cs{gap:10px;padding:12px 12px 12px 14px;min-height:60px!important;cursor:pointer}'
+      + '#notif-prefs-root .np-dot{flex:none;width:10px;height:10px;border-radius:50%}'
+      + '#notif-prefs-root .np-cn{flex:1;min-width:0}#notif-prefs-root .np-cn b{display:block;font-size:14px;letter-spacing:-.01em;word-break:keep-all}#notif-prefs-root .np-cn small{display:block;margin-top:2px;font-size:12px;color:#A3A29E}'
+      + '#notif-prefs-root .np-all{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;min-height:44px;cursor:pointer}'
+      + '#notif-prefs-root .np-ch{flex:none;font-style:normal;font-size:20px;color:#8E8D8A;transition:transform .2s}#notif-prefs-root .np-svc[open]>.np-cs .np-ch{transform:rotate(90deg)}'
+      + '#notif-prefs-root .np-in{padding:0 14px 12px;border-top:1px solid rgba(244,243,239,.08)}'
       /* 켬·끔 색을 확실히 다르게(2026-11-15 대표 지시): 끔 = 빈 칸(회색 테두리) · 켬 = 보라 칸 + 검은 체크 · 쓸 수 없음 = 흐리게 */
       + '#notif-prefs-root input[type=checkbox]{-webkit-appearance:none;appearance:none;width:22px!important;height:22px!important;min-height:0!important;padding:0!important;margin:0!important;flex:0 0 auto;border-radius:6px;border:2px solid #6A6970;background:transparent;cursor:pointer;display:inline-grid;place-content:center;transition:background .15s,border-color .15s}'
       + '#notif-prefs-root input[type=checkbox]:checked{background:#C3B4F2;border-color:#C3B4F2}'
@@ -109,20 +120,23 @@
   function render() {
     var svcs = [], seen = {};
     catalog.forEach(function (e) { if (!seen[e.service]) { seen[e.service] = 1; svcs.push(e.service); } });
+    svcs.sort(function (a, b) { var x = SVC_ORDER.indexOf(a), y = SVC_ORDER.indexOf(b); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
     injectCss();
     var h = '<section style="border:1px solid rgba(244,243,239,.16);border-radius:14px;background:#121214;color:#F4F3EF;padding:0;margin:18px 0;font-family:\'Pretendard Variable\',Pretendard,system-ui,sans-serif">'
       + '<details id="np-sec"' + (secOpen ? ' open' : '') + '><summary class="np-sum"><span><b>알림 받기 설정</b><small>받고 싶은 알림만 고릅니다 · 바꾸면 바로 저장됩니다 <span id="np-status" style="margin-left:4px"></span></small></span><i aria-hidden="true">›</i></summary>'
       + '<div class="np-body">'
       + '<div class="np-push"><div><b>브라우저 푸시</b><small>푸시·이메일은 아래에서 알림별로 켠 경우에만 보냅니다.</small></div>'
-      + '<button id="np-push" type="button">푸시 켜기</button></div>';
+      + '<button id="np-push" type="button">푸시 켜기</button></div><div class="np-grid">';
     svcs.forEach(function (s) {
       var on = svcOn(s);
-      h += '<div class="np-svc">'
-        + '<label style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;cursor:pointer">'
-        + '<input type="checkbox" data-svc="' + s + '" data-all="1"' + (on ? ' checked' : '') + '> ' + (SVC_NAME[s] || s)
-        + '<span style="font-weight:400;font-size:11px;color:#8E8D8A">전체 알림</span></label>';
       var cats = [], seenC = {};
       catalog.forEach(function (e) { if (e.service === s && !seenC[e.category]) { seenC[e.category] = 1; cats.push(e.category); } });
+      var nOn = on ? cats.filter(function (c) { return catOn(s, c); }).length : 0;
+      h += '<details class="np-svc" data-os="' + s + '"' + (openS[s] ? ' open' : '') + '><summary class="np-cs">'
+        + '<i class="np-dot" style="background:' + (SVC_DOT[s] || '#8E8D8A') + '" aria-hidden="true"></i>'
+        + '<span class="np-cn"><b>' + (SVC_NAME[s] || s) + '</b><small>' + (nOn ? '켜짐 ' + nOn + '/' + cats.length : '모두 끔') + '</small></span>'
+        + '<label class="np-all" onclick="event.stopPropagation()"><input type="checkbox" data-svc="' + s + '" data-all="1" aria-label="' + (SVC_NAME[s] || s) + ' 전체 알림"' + (on ? ' checked' : '') + '></label>'
+        + '<i class="np-ch" aria-hidden="true">›</i></summary><div class="np-in">';
       cats.forEach(function (c) {
         var con = on && catOn(s, c);
         h += '<details data-ok="' + s + '|' + c + '"' + (openC[s + '|' + c] ? ' open' : '') + ' style="margin:8px 0 0 0"><summary style="cursor:pointer;font-size:12.5px;font-weight:600;color:' + (on ? '#F4F3EF' : '#5f5e5c') + '">'
@@ -142,11 +156,12 @@
         });
         h += '</div></details>';
       });
-      h += '</div>';
+      h += '</div></details>';
     });
-    h += '</div></details></section>';
+    h += '</div></div></details></section>';
     root.innerHTML = h;
     var sec = document.getElementById('np-sec'); if (sec) sec.addEventListener('toggle', function () { secOpen = sec.open; });
+    root.querySelectorAll('details[data-os]').forEach(function (d) { d.addEventListener('toggle', function () { openS[d.getAttribute('data-os')] = d.open; }); });
     root.querySelectorAll('details[data-ok]').forEach(function (d) { d.addEventListener('toggle', function () { openC[d.getAttribute('data-ok')] = d.open; }); });
     statusEl = document.getElementById('np-status');
     root.querySelectorAll('input[type=checkbox]').forEach(function (el) {

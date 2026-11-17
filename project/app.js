@@ -79,17 +79,33 @@
       + '<div class="tabs" role="tablist">' + TABS.map(function (t) { return '<button role="tab" aria-selected="' + (S.tab === t[0]) + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
   }
   function bar(p, lab) { return '<span class="pj-bar" role="progressbar" aria-label="' + esc(lab) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + p + '"><u style="width:' + Math.max(2, Math.min(100, p)) + '%"></u></span>'; }
-  function foot() { return '<p class="note">' + (SHARE ? '계획 기록은 내 계정과, 내가 「함께 계획하기」로 부르고 상대가 「함께하기」를 누른 사람에게만 보입니다.' : '계획 기록은 내 계정에만 저장되고 다른 이용자에게 공개되지 않습니다.') + ' 다른 서비스로 이어 주는 단추는 누를 때만 그 서비스의 입력 칸을 채우거나 화면을 엽니다. 할 일 목록은 많이 쓰는 준비 순서를 모은 참고용이며, 필요한 서류·기한은 해당 기관 안내를 따르시길 바랍니다.</p>'; }
+  /* 글 대신 그림(2026-11-17 대표 지시 「읽지 않고 보는 순간 알게」): 동그라미 진행률 · 기한 알약 · 기간 줄 · 예산 줄 */
+  function ring(p, lab, sz) { sz = sz || 56; var c = Math.max(0, Math.min(100, p)); return '<span class="pj-ring" role="img" aria-label="' + esc(lab) + ' ' + c + '%" style="width:' + sz + 'px;height:' + sz + 'px"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="t" cx="18" cy="18" r="15.9155"/>' + (c ? '<circle class="f" cx="18" cy="18" r="15.9155" stroke-dasharray="' + c + ' ' + (100 - c) + '"/>' : '') + '</svg><b>' + c + '<i>%</i></b></span>'; }
+  function dpill(d, done) { if (!d) return '<em class="pj-dp none">날짜 없음</em>'; var n = diff(d); return '<em class="pj-dp' + (done ? ' dn' : n < 0 ? ' late' : n <= 3 ? ' soon' : '') + '">' + dd(d) + '</em>'; }
+  function tl(p) {
+    if (!p.due_on) return '';
+    var st = p.start_on || String(p.created_at || '').slice(0, 10) || today(); if (st > p.due_on) st = p.due_on;
+    var tot = Math.max(1, Math.round((new Date(p.due_on + 'T00:00:00') - new Date(st + 'T00:00:00')) / 864e5));
+    var pc = Math.round(Math.max(0, Math.min(tot, tot - Math.max(0, diff(p.due_on)))) * 100 / tot); if (st > today()) pc = 0;
+    return '<span class="pj-tl" role="img" aria-label="' + esc('기간 진행') + ' ' + pc + '%"><span class="pj-tl-b"><u style="width:' + pc + '%"></u><i style="left:' + pc + '%"></i></span>'
+      + '<span class="pj-tl-x"><small>' + md(st) + '</small>' + (pc > 16 && pc < 84 ? '<small class="now" style="left:' + pc + '%">오늘</small>' : '') + '<small>' + md(p.due_on) + '</small></span></span>';
+  }
+  function bud(s, b) {
+    if (!b) return '';
+    var sp = Math.min(100, Math.round(s.spent * 100 / b)), pl = Math.max(0, Math.min(100 - sp, Math.round((s.planned - s.spent) * 100 / b))), over = s.spent > b;
+    return '<span class="pj-bud' + (over ? ' over' : '') + '" role="img" aria-label="' + esc('예산 사용') + ' ' + Math.round(s.spent * 100 / b) + '%"><u style="width:' + sp + '%"></u><s style="width:' + pl + '%"></s></span>'
+      + '<span class="pj-lg"><span><i class="a"></i>쓴 돈 <b>' + won(s.spent) + '</b></span><span><i class="b"></i>쓸 예정 <b>' + won(Math.max(0, s.planned - s.spent)) + '</b></span><span><i class="c"></i>' + (over ? '넘은 돈 <b>' + won(s.spent - b) : '남은 예산 <b>' + won(b - s.spent)) + '</b></span></span>';
+  }
+  function foot() { return '<details class="pj-note"><summary>안내 자세히</summary><p class="note">' + (SHARE ? '계획 기록은 내 계정과, 내가 「함께 계획하기」로 부르고 상대가 「함께하기」를 누른 사람에게만 보입니다.' : '계획 기록은 내 계정에만 저장되고 다른 이용자에게 공개되지 않습니다.') + ' 다른 서비스로 이어 주는 단추는 누를 때만 그 서비스의 입력 칸을 채우거나 화면을 엽니다. 할 일 목록은 많이 쓰는 준비 순서를 모은 참고용이며, 필요한 서류·기한은 해당 기관 안내를 따르시길 바랍니다.</p></details>'; }
 
   function card(p) {
     var s = stat(p), b = +p.budget || 0, n = s.next[0];
     return '<button type="button" class="card pj-c" data-act="open" data-id="' + p.id + '">'
       + '<span class="pj-top"><b>' + esc(p.title) + '</b>' + (p.due_on ? '<em class="pj-dd">' + dd(p.due_on) + '</em>' : '') + '</span>'
-      + '<small class="pj-k">' + esc(KIND[p.kind] || '') + (p.due_on ? ' · ' + md(p.due_on) : '') + (p.status === 'done' ? ' · 끝남' : '') + (role(p) !== 'owner' ? ' · 함께하는 계획' : '') + '</small>'
-      + '<span class="pj-row"><span>할 일 ' + s.td + '/' + s.tn + '</span>' + bar(s.pct, '할 일 진행') + '</span>'
-      + (b ? '<span class="pj-row"><span>예산 ' + Math.round(s.spent * 100 / b) + '%</span>' + bar(Math.round(s.spent * 100 / b), '예산 사용') + '</span>' : '')
-      + (n ? '<small class="pj-next">다음 할 일 · ' + esc(n.title) + (n.due_on ? ' (' + dd(n.due_on) + ')' : '') + '</small>' : (s.tn ? '<small class="pj-next">할 일을 모두 마쳤습니다</small>' : ''))
-      + (s.late ? '<small class="pj-late">기한이 지난 할 일 ' + s.late + '개</small>' : '')
+      + '<span class="pj-vis">' + ring(s.pct, '할 일 진행') + '<span class="pj-vis-r"><small class="pj-k">' + esc(KIND[p.kind] || '') + ' · 할 일 ' + s.td + '/' + s.tn + (p.status === 'done' ? ' · 끝남' : '') + (role(p) !== 'owner' ? ' · 함께하는 계획' : '') + '</small>' + tl(p)
+      + (b ? '<span class="pj-row"><span>예산 ' + Math.round(s.spent * 100 / b) + '%</span>' + bar(Math.round(s.spent * 100 / b), '예산 사용') + '</span>' : '') + '</span></span>'
+      + (n ? '<small class="pj-next">' + dpill(n.due_on) + esc(n.title) + '</small>' : (s.tn ? '<small class="pj-next">할 일을 모두 마쳤습니다</small>' : ''))
+      + (s.late ? '<small class="pj-late"><em class="pj-dp late">기한 지남 ' + s.late + '</em></small>' : '')
       + '</button>';
   }
   function tplGrid() {
@@ -103,7 +119,7 @@
     else {
       var up = []; on.forEach(function (p) { stat(p).next.slice(0, 3).forEach(function (x) { if (x.due_on && diff(x.due_on) <= 14) up.push([p, x]); }); });
       up.sort(function (a, b) { return a[1].due_on.localeCompare(b[1].due_on); });
-      h += '<div class="card"><h2 data-fold-label="2주 할 일">앞으로 2주 할 일</h2>' + (up.length ? '<ul class="pj-l">' + up.slice(0, 8).map(function (x) { return '<li><button type="button" class="pj-ck" data-act="done" data-id="' + x[1].id + '" aria-pressed="false" aria-label="' + esc(x[1].title) + ' 마침"></button><span><b>' + esc(x[1].title) + '</b><small>' + esc(x[0].title) + ' · ' + md(x[1].due_on) + ' (' + dd(x[1].due_on) + ')</small></span></li>'; }).join('') + '</ul>' : '<p class="sub">2주 안에 기한이 있는 할 일이 없습니다.</p>') + '</div>';
+      h += '<div class="card"><h2 data-fold-label="2주 할 일">앞으로 2주 할 일</h2>' + (up.length ? '<ul class="pj-l">' + up.slice(0, 8).map(function (x) { return '<li><button type="button" class="pj-ck" data-act="done" data-id="' + x[1].id + '" aria-pressed="false" aria-label="' + esc(x[1].title) + ' 마침"></button><span><b>' + esc(x[1].title) + '</b><small>' + dpill(x[1].due_on) + esc(x[0].title) + ' · ' + md(x[1].due_on) + '</small></span></li>'; }).join('') + '</ul>' : '<p class="sub">2주 안에 기한이 있는 할 일이 없습니다.</p>') + '</div>';
       h += '<h2 class="pj-h" data-fold-label="진행 중">진행 중인 계획</h2>' + on.map(card).join('');
     }
     h += '<div class="card" data-ds-ins="project"></div>';
@@ -150,7 +166,7 @@
     var s = stat(p), b = +p.budget || 0;
     var h = '<div class="crumb"><button class="btn sm" data-act="back">‹ 계획 목록</button><b>' + esc(KIND[p.kind] || '') + '</b></div>'
       + '<div class="card pj-d"><div class="pj-top"><h2>' + esc(p.title) + '</h2>' + (p.due_on ? '<em class="pj-dd">' + dd(p.due_on) + '</em>' : '') + '</div>'
-      + '<p class="sub">' + (p.start_on ? md(p.start_on) + ' 시작 · ' : '') + (p.due_on ? md(p.due_on) + ' 목표' : '목표일을 정하면 할 일 날짜를 맞춰 드립니다') + '</p>'
+      + '<div class="pj-vis">' + ring(s.pct, '할 일 진행', 68) + '<div class="pj-vis-r">' + (p.due_on ? tl(p) : '<p class="sub">목표일을 정하면 할 일 날짜를 맞춰 드립니다</p>') + '</div></div>'
       + '<div class="kpis k3"><div class="kpi"><div class="l">할 일</div><div class="v num">' + s.td + '/' + s.tn + '</div></div><div class="kpi"><div class="l">쓴 돈</div><div class="v num">' + won(s.spent) + '</div></div><div class="kpi' + (b && s.spent > b ? ' hi' : '') + '"><div class="l">예산</div><div class="v num">' + (b ? won(b) : '—') + '</div></div></div>'
       + (role(p) === 'owner' ? '<div class="row"><button class="btn sm" data-act="edit" data-id="' + p.id + '">계획 고치기</button>' + (SHARE ? '<button class="btn sm pj-share" data-act="sub" data-v="mem" data-ds-new="2026-11-16">함께 계획하기</button>' : '') + (p.status === 'on' ? '<button class="btn sm" data-act="status" data-id="' + p.id + '" data-v="done">끝냄으로 표시</button>' : '<button class="btn sm" data-act="status" data-id="' + p.id + '" data-v="on">다시 진행</button>') + '</div>' : '<p class="sub">' + (role(p) === 'edit' ? '함께 고치는 계획입니다.' : '보기만 하는 계획입니다.') + '</p>') + '</div>';
     var ed = canEdit(p);
@@ -160,16 +176,16 @@
       h += '<div class="card"><ul class="pj-l">' + (T.length ? T.map(function (x) {
         var lk = x.link_svc && LINK[x.link_svc];
         return '<li class="' + (x.done ? 'dn' : '') + '"><button type="button" class="pj-ck" data-act="done" data-id="' + x.id + '" aria-pressed="' + x.done + '" aria-label="' + esc(x.title) + (x.done ? ' 마치지 않음으로' : ' 마침') + '"></button>'
-          + '<span><b>' + esc(x.title) + '</b><small>' + (x.due_on ? md(x.due_on) + ' (' + dd(x.due_on) + ')' : '날짜 없음') + (!x.done && x.due_on && x.due_on < today() ? ' · <i class="pj-late">기한 지남</i>' : '') + '</small>'
+          + '<span><b>' + esc(x.title) + '</b><small>' + dpill(x.due_on, x.done) + (x.due_on ? md(x.due_on) : '') + '</small>'
           + '<span class="pj-acts">' + (lk ? '<a class="btn sm" href="' + lk[1] + '">' + lk[0] + '</a>' : '') + (x.due_on && !x.done ? '<button type="button" class="btn sm" data-act="tocal" data-id="' + x.id + '">캘린더에 넣기</button>' : '') + '<button type="button" class="btn sm" data-act="idel" data-id="' + x.id + '" aria-label="' + esc(x.title) + ' 지우기">지우기</button></span></span></li>';
       }).join('') : '<li class="pj-empty">할 일이 없습니다. 아래에서 더하시길 바랍니다.</li>') + '</ul>'
         + '<form class="pj-add" data-form="task"><input class="in" name="t" maxlength="120" placeholder="할 일 더하기" aria-label="할 일"><label class="pj-due"><span>기한</span><input class="in" type="date" name="d" aria-label="기한"></label><button class="btn pri" type="submit">더하기</button></form></div>';
     } else if (S.sub === 'cost') {
       var C = items(p.id, 'cost');
-      h += '<div class="card">' + (b ? '<p class="sub">예산 ' + won(b) + ' 가운데 ' + won(s.spent) + '를 썼습니다(쓴 것으로 표시한 항목 합계). 계획한 금액 합계는 ' + won(s.planned) + '입니다.</p>' + bar(Math.round(s.spent * 100 / b), '예산 사용') : '<p class="sub">「계획 고치기」에서 전체 예산을 정하면 쓴 돈과 비교해 보여 드립니다.</p>')
+      h += '<div class="card">' + (b ? bud(s, b) : '<p class="sub">「계획 고치기」에서 전체 예산을 정하면 쓴 돈과 비교해 보여 드립니다.</p>')
         + '<ul class="pj-l">' + (C.length ? C.map(function (x) {
           return '<li class="' + (x.paid ? 'dn' : '') + '"><button type="button" class="pj-ck" data-act="paid" data-id="' + x.id + '" aria-pressed="' + x.paid + '" aria-label="' + esc(x.title) + (x.paid ? ' 아직 안 씀으로' : ' 쓴 것으로 표시') + '"></button>'
-            + '<span><b>' + esc(x.title) + '</b><small>' + (x.amount ? won(x.amount) : '금액 없음') + (x.paid ? ' · 씀' : ' · 계획') + '</small><span class="pj-acts">'
+            + '<span><b>' + esc(x.title) + '</b><small><em class="pj-dp' + (x.paid ? ' dn' : '') + '">' + (x.paid ? '씀' : '계획') + '</em>' + (x.amount ? won(x.amount) : '금액 없음') + '</small><span class="pj-acts">'
             + '<button type="button" class="btn sm" data-act="amt" data-id="' + x.id + '">금액 적기</button>' + (x.amount ? '<button type="button" class="btn sm" data-act="toasset" data-id="' + x.id + '">가계부에도 남기기</button>' : '') + '<button type="button" class="btn sm" data-act="idel" data-id="' + x.id + '" aria-label="' + esc(x.title) + ' 지우기">지우기</button></span></span></li>';
         }).join('') : '<li class="pj-empty">예산 항목이 없습니다.</li>') + '</ul>'
         + '<form class="pj-add" data-form="cost"><input class="in" name="t" maxlength="120" placeholder="항목(예: 숙소)" aria-label="예산 항목"><input class="in" name="a" inputmode="numeric" placeholder="금액" aria-label="금액" data-comma><button class="btn pri" type="submit">더하기</button></form></div>';
@@ -220,7 +236,7 @@
       + '<div class="kpi"><div class="l">쓴 돈</div><div class="v num">' + won(spent) + '</div><div class="s">' + (budget ? '예산 ' + won(budget) : '예산 없음') + '</div></div></div>';
     h += '<div class="card"><h2>계획마다</h2><ul class="pj-l">' + S.P.map(function (p) {
       var s = stat(p), b = +p.budget || 0;
-      return '<li><span><b>' + esc(p.title) + '</b><small>할 일 ' + s.pct + '% · 쓴 돈 ' + won(s.spent) + (b ? ' / 예산 ' + won(b) + (s.spent > b ? ' · 예산보다 ' + won(s.spent - b) + ' 더 씀' : '') : '') + (s.late ? ' · 기한 지난 할 일 ' + s.late + '개' : '') + '</small></span></li>';
+      return '<li>' + ring(s.pct, '할 일 진행', 44) + '<span><b>' + esc(p.title) + '</b>' + (b ? bud(s, b) : '<small>쓴 돈 ' + won(s.spent) + '</small>') + (s.late ? '<small><em class="pj-dp late">기한 지남 ' + s.late + '</em></small>' : '') + '</span></li>';
     }).join('') + '</ul></div>';
     return h;
   }
