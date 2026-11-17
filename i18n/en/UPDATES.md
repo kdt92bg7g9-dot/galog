@@ -1,3 +1,7 @@
+## v3.53.101 — Service count corrected (2026-11-17)
+
+- The introduction and try-it pages now include Plans, so the service count reads seven.
+
 ## v3.53.100 — Polish (2026-11-17)
 
 - Refined the layout and artwork on some screens.

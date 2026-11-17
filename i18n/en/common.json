@@ -4739,5 +4739,10 @@
  "개</caption><thead><tr><th scope=\"col\">날짜</th><th scope=\"col\">일정</th></tr></thead><tbody>": "</caption><thead><tr><th scope=\"col\">Date</th><th scope=\"col\">Event</th></tr></thead><tbody>",
  "이 달에는 일정이 없습니다.": "No events this month.",
  "\">월</button><button type=\"button\" data-view=\"list\" aria-pressed=\"": "\">Month</button><button type=\"button\" data-view=\"list\" aria-pressed=\"",
- "\" aria-label=\"목록으로 보기\">목록</button></span>": "\" aria-label=\"View as a list\">List</button></span>"
+ "\" aria-label=\"목록으로 보기\">목록</button></span>": "\" aria-label=\"View as a list\">List</button></span>",
+ "일곱 가지 기록, 하나의 하루": "Seven kinds of records, one day",
+ "<b>계획서</b><small>할 일·예산·일정</small>": "<b>Plans</b><small>To-dos · budget · dates</small>",
+ "<em data-count=\"7\">7</em>개": "<em data-count=\"7\">7</em>",
+ "가계부·반려동물·이력서·운동·경조사·매출·손익·계획서 · 무료 체험은 Business 제외": "Budget · Pets · Résumé · Workouts · Life events · Sales & P&L · Plans · The free trial excludes Business",
+ "Business 는 전용 플랜으로 따로 이용합니다. 유료 플랜은 지금 결제 없이 이용 코드로 시작합니다.": "Business is offered as a separate plan. Paid plans currently start with a redeem code, with no payment required."
 }
