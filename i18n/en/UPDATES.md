@@ -1,3 +1,7 @@
+## v3.53.104 — Polish (2026-11-17)
+
+- Tidied a notice on the Pet screen.
+
 ## v3.53.103 — Send plan spending to Sales & P&L (2026-11-17)
 
 - Members who use Sales & P&L can select "Save to Sales & P&L too" on a plan budget item. The expense form opens with the amount and note filled in; you select Save yourself.

@@ -6652,5 +6652,15 @@
   "나비와 함께 걸었습니다": "You walked with the butterfly",
   "나비가 멀리 날아갔습니다.": "The butterfly flew far away.",
   "나비와 잠시 걸었습니다": "You walked with the butterfly for a while"
+ },
+ "@pet/js/everwalk-move.js": {
+  "Everwalk 돌봄 기록과 실시간으로 이어져 있습니다": "Linked live with your Everwalk care records",
+  "<h1 style=\"font-size:19px;margin:0 0 8px;line-height:1.35\">Everwalk 정보를 불러오시겠습니까?</h1>": "<h1 style=\"font-size:19px;margin:0 0 8px;line-height:1.35\">Bring in your Everwalk info?</h1>",
+  "<p style=\"font-size:14px;line-height:1.65;margin:0 0 18px;color:#4a5568\">Everwalk 돌봄 기록에서 쓰던 아이 정보와 기록을 DATASMITH Pet 에서도 이어서 쓸 수 있습니다. 처음 한 번만 묻습니다.</p>": "<p style=\"font-size:14px;line-height:1.65;margin:0 0 18px;color:#4a5568\">You can keep using the pet details and records from Everwalk care records in DATASMITH Pet as well. We only ask this once.</p>",
+  "<button type=\"button\" id=\"ewlk-yes\" style=\"display:block;width:100%;min-height:48px;border:0;border-radius:999px;background:#17604f;color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer\">불러오기</button>": "<button type=\"button\" id=\"ewlk-yes\" style=\"display:block;width:100%;min-height:48px;border:0;border-radius:999px;background:#17604f;color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer\">Bring it in</button>",
+  "<button type=\"button\" id=\"ewlk-no\" style=\"display:block;width:100%;min-height:44px;border:0;background:none;color:#4a5568;font:inherit;font-size:14px;margin-top:6px;cursor:pointer\">나중에 · Everwalk 로 돌아가기</button></div>": "<button type=\"button\" id=\"ewlk-no\" style=\"display:block;width:100%;min-height:44px;border:0;background:none;color:#4a5568;font:inherit;font-size:14px;margin-top:6px;cursor:pointer\">Later · Back to Everwalk</button></div>",
+  "불러왔습니다": "All set",
+  "지금부터 Everwalk 돌봄 기록과 DATASMITH Pet 은 실시간으로 이어져 있습니다. 어느 쪽에서 적어도 같은 기록으로 남습니다.": "From now on, Everwalk care records and DATASMITH Pet are linked live. Whatever you log in one shows up in the other.",
+  "확인": "OK"
  }
 }

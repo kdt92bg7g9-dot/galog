@@ -1,3 +1,12 @@
+## v3.53.104 — Everwalk 를 국내용(한국어 · 반려동물 전용)으로: 1단계 (2026-11-17)
+- 대표 결정(2026-11-17 「아직 해외로 나가기 이르다 — everwalk.app 전체를 한국어만 남긴다」). 확인받은 것: 가입 나이는 DATASMITH 와 같게(만 14세 이상), 약관·처리방침은 DATASMITH 것을 그대로, 영어 화면은 지우지 않고 숨겨 둠.
+  - everwalk 저장소 tools/build.py `LANG = 'kr'`: 들판과 돌봄 기록을 한국어 원본으로 내보냄. 이 저장소에만 있던 영어 화면(첫 화면 · 로그인 · 탈퇴 · 돌봄 기록 겉)은 tools/ko.py 로 한국어로 바꿈. 'en' 으로 돌리면 예전 영어판이 다시 만들어짐.
+  - 가입 화면: 사는 곳 묻기 없앰(국내), 태어난 해로 만 14세 미만일 수 있으면 막음, 동의 문구는 DATASMITH 이용약관 · 처리방침 링크, DATASMITH 동의 기록(consent)도 함께 남김. everwalk.app/terms.html · privacy-policy.html 은 DATASMITH 약관으로 보냄.
+  - 2D 게임(Tailstar)은 한국어로 다시 만들 때까지 한국어판에서 내보내지 않음(첫 화면에서 들판으로 바로 감).
+  - pet/js/everwalk-move.js: Everwalk 계정이 DATASMITH Pet 에 오면 Everwalk 로 보내던 것을 없애고, 처음 한 번 「Everwalk 정보를 불러오시겠습니까?」를 묻고 그 뒤로는 「실시간으로 이어져 있습니다」라고 알려 줌. 반대쪽(DATASMITH 계정이 Everwalk 돌봄 기록에 올 때)은 everwalk 저장소 tools/care/link.kr.js. 두 곳은 원래 같은 계정의 같은 기록을 씀 — 데이터는 옮기거나 바꾸지 않음.
+  - welcome.html 문구에 이어, 홈 공방의 「내 컴퓨터」는 이미 열리지 않게 되어 있어 더 지울 것이 없음을 확인.
+- 아직(다음 단계): 서버 알림 문구가 Everwalk 계정에는 영어로 나감(sql/1189 ds_user_lang) → 한국어로 바꾸는 SQL 필요 · Everwalk 계정의 7일 체험/플랜 규칙 정리 · DATASMITH 약관 다음 판에 Everwalk(들판 · 돌봄 기록) 내용 넣기 · Tailstar 한국어판(튜토리얼 · 그림 위주 · 종 늘리기) · CLAUDE.md 의 해외 전용 규칙 정리.
+
 ## v3.53.103 — 계획서 예산 → 매출·손익 비용(대표 지시) (2026-11-17)
 - project/app.js: 예산 항목에 「매출·손익에도 남기기」(tobiz) — my_service_access 에서 business 를 쓸 수 있는 회원에게만(S.biz). ds.qa 로 넘겨 매출·손익 입력 화면에서 「비용」을 고르고 금액·메모(「[계획 이름] 항목」)를 채움. 저장은 이용자가 누름(자동 저장 안 함). 계획서 쪽 기록은 바꾸지 않음.
 - datasmith-fab.js: 넘어온 안내 문구를 qa.note 로 바꿀 수 있게. welcome 생태계 그림 옆 설명에 매출·손익 추가.
