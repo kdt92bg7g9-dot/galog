@@ -1,3 +1,6 @@
+## v3.53.110 — Plan card bar color (2026-11-17)
+
+- The last bar on the plan cards is now gray, and the separate key line was removed.
 ## v3.53.109 — Stability (2026-11-17)
 
 - Made internal improvements for running the service.

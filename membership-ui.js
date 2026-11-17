@@ -87,7 +87,7 @@
         + '<span class="lvt-in">' + (lv >= 4 ? '<span class="lvt-sp" aria-hidden="true"><b></b><b></b><b></b></span>' : '')
         + '<span class="lvt-ck" aria-hidden="true"></span>'
         + '<span class="lvt-n">' + p.name + '</span>'
-        + '<span class="lvt-m" aria-hidden="true">' + (PJ_SVC ? TIER_ON7 : TIER_ON6)[k].map(function (o) { return '<i' + (o ? ' class="on"' : '') + '></i>'; }).join('') + (KO && !PJ_SVC ? '<i class="on" style="background:#9AA6F2;border-color:#9AA6F2"></i>' : '') + '</span>'
+        + '<span class="lvt-m" aria-hidden="true">' + (PJ_SVC ? TIER_ON7 : TIER_ON6)[k].map(function (o) { return '<i' + (o ? ' class="on"' : '') + '></i>'; }).join('') + (KO && !PJ_SVC ? '<i class="on" style="background:#8E8E96;border-color:#8E8E96;box-shadow:none"></i>' : '') + '</span>'
         + '<span class="lvt-d">' + tierShort(k) + '</span>'
         + '<span class="lvt-h">' + tierChip(k) + '</span></span></button>';
     });
