@@ -811,7 +811,7 @@ function __dsMountCbar() {
       if (out) out.hidden = !s;
       if (!s) { var u = bar.querySelector('#cb-unread'); if (u) u.hidden = true; window.__dsCommonUnread = 0; return; }
       try { if (window.DS_ME) window.DS_ME.fromUser(s.user); } catch (e) {}
-      try { window.__dsA2hsUid = s.user && s.user.id; if (window.__dsA2hs) window.__dsA2hs(window.__dsA2hsUid); else if (!document.querySelector('script[src*="install-prompt"]')) { var ip = document.createElement('script'); ip.src = '/install-prompt.js?v=74a178088d'; ip.defer = true; document.head.appendChild(ip); } } catch (e) {}
+      try { window.__dsA2hsUid = s.user && s.user.id; if (window.__dsA2hs) window.__dsA2hs(window.__dsA2hsUid); else if (!document.querySelector('script[src*="install-prompt"]')) { var ip = document.createElement('script'); ip.src = '/install-prompt.js?v=886bfadc8b'; ip.defer = true; document.head.appendChild(ip); } } catch (e) {}
       return sb2.rpc('my_unread_count').then(function (ru) {
         var n = (ru && ru.data) || 0;
         window.__dsCommonUnread = n;
@@ -1074,7 +1074,7 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
 (function () { try { if (!document.getElementById('ds-beta-js')) { var bt = document.createElement('script'); bt.id = 'ds-beta-js'; bt.src = '/datasmith-beta.js?v=e15df7ca58'; bt.defer = true; document.head.appendChild(bt); } } catch (e) {} })();
 /* 뒤로가기 버튼 — 모든 화면(홈 제외) 왼쪽 아래 고정. 본체는 /datasmith-back.js (global-nav 가 없는 화면도 같은 파일을 직접 불러옵니다) */
 (function () { try { if (window.DS_ERRLOG) return; var t = document.createElement('script'); t.src = '/ds-errlog.js?v=e5fe75b151'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
-(function () { try { if (window.DS_TRAFFIC) return; var t = document.createElement('script'); t.src = '/ds-traffic.js?v=2260c18300'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+(function () { try { if (window.DS_TRAFFIC) return; var t = document.createElement('script'); t.src = '/ds-traffic.js?v=66e70e1955'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 (function () { try { if (window.DS_COVER || /^\/admin-/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''))) return; var t = document.createElement('script'); t.src = '/datasmith-cover.js?v=4f7813737c'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 (function () { try { if (window.DS_FOLD || !/^\/(pet|workout|business|envelope|cv|asset)(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''))) return; var t = document.createElement('script'); t.src = '/datasmith-fold.js?v=9283fe3e87'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 /* v3.14.16 TOUCH: PC 의 마우스 올림 움직임을 손가락 기기에서도(되돌리기: 이 줄 삭제) */

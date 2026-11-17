@@ -1,3 +1,8 @@
+## v3.53.113 — 가입 화면 「이용 코드가 있으신가요? 플랜 고르기」 숨김 → 사업자 전용 플랜 메신저 문의 (2026-11-17)
+- 대표 지시. login.html 가입 요약 칸: su-havecode 단추를 내리고 su-bizask(「사업자 전용 플랜은 메신저로 문의하기」) — DS_CHAT.open(결제·플랜 주제), 메신저를 쓸 수 없으면 /support.html. 플랜 고르기 단계(su-s1·s2) 코드는 지우지 않음.
+- **다시 넣을 때**: 쓰는 만큼 내는 방식(Pay-As-You-Go) 안내가 홈페이지에 올라오면 그 기준으로 가입 화면의 플랜 고르기와 welcome 의 플랜 카드(#plans, hidden)를 다시 만든다(docs/PLAN-1216-SWITCH.md).
+- 이용 코드 입력은 내 계정 화면에서 그대로 됨.
+
 ## v3.53.112 — 홈 화면 추가 · 즐겨찾기 횟수(성장 분석) · Everwalk 평가 따로 보기 · everwalk.app 안내/평가 모듈 (2026-11-17)
 - 대표 지시(「everwalk 에 홈 화면 추가 · 즐겨찾기 추가 · 서비스 평가 모듈을 붙이고, 홈 화면 추가 · 즐겨찾기도 성장 분석에, Everwalk 평가는 따로 빼서」).
   - sql/1197-install-counts-everwalk-feedback.sql(+되돌리기): ds_event_hit 가 a2hs_show · a2hs_add · a2hs_installed · a2hs_open · bookmark 를 세게 함(이름별 횟수만), admin_install_summary(성장 분석용 — everwalk.app 한 줄 포함), ds_feedback_summary 는 Everwalk 평가를 빼고, everwalk_feedback_summary 가 Everwalk 평가만 돌려줌. 저장된 평가 · 숫자는 바꾸지 않음. 스테이징 적용 · 확인. 운영은 대표 「실행해」 뒤(sql/1195 와 함께).
