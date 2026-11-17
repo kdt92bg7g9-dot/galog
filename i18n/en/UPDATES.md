@@ -1,3 +1,8 @@
+## v3.53.94 — Before-walk weather is now open (2026-11-17)
+
+- Pick your area on the Pet walk screen to see the weather and what to bring.
+- We do not collect your location, and your chosen area is kept on your device only.
+
 ## v3.53.93 — Visual polish (2026-11-17)
 
 - Made the lines in some artwork thinner and softer.

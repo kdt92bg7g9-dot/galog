@@ -190,6 +190,14 @@ function eyes(ctx, head, hr, dirs, er, cfg, cat) {
     const d = new THREE.Vector3(x, y, z).normalize(), pos = d.clone().multiplyScalar(hr);
     ctx.P(head, lidM, SPH, pos.toArray(), [er * 1.08, er * 1.12, er * .7]);
     ctx.P(head, irisM, SPH, pos.clone().addScaledVector(d, er * .12).toArray(), [er, er * 1.04, er * .72]);
+    /* 그림책 풍(2026-11-17 대표 지적: 밝은 눈 색에서 사시처럼 보이고 고양이는 동공이 안 보임) — 동공을 크고 둥글게, 두 눈 모두 정면을 보게(바깥이 아니라 앞쪽으로 놓음), 반짝임은 두 눈 같은 쪽에 */
+    if (STORY) {
+      const fwd = new THREE.Vector3(-x * .3, .02, 1).normalize();
+      ctx.P(head, pupilM, SPH, pos.clone().addScaledVector(d, er * .14).addScaledVector(fwd, er * .36).toArray(), [er * .66, er * .74, er * .42]);
+      ctx.P(head, whiteB, SPH, pos.clone().addScaledVector(d, er * .2).addScaledVector(fwd, er * .72).add(new THREE.Vector3(er * .2, er * .3, 0)).toArray(), er * .2);
+      if (!['bird', 'turtle', 'lizard', 'fish'].includes(cfg.sp)) ctx.E(head, PART.HEAD, pos.clone().add(new THREE.Vector3(0, er * .86, -er * .22)).toArray(), [er * 1.22, er * .46, er * .78]);
+      return;
+    }
     ctx.P(head, pupilM, SPH, pos.clone().addScaledVector(d, er * .5).toArray(), cat ? [er * .36, er * .8, er * .32] : [er * .68, er * .7, er * .36]);
     const side = -Math.sign(x);
     if (!['bird', 'turtle', 'lizard', 'fish'].includes(cfg.sp)) ctx.E(head, PART.HEAD, pos.clone().add(new THREE.Vector3(0, er * .78, -er * .18)).toArray(), [er * 1.22, er * .52, er * .78]);
