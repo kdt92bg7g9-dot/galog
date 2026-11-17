@@ -54,21 +54,21 @@ button.primary:disabled{opacity:.45;cursor:default}
 .cs{margin:18px 0 0;border:1px solid var(--hair);border-radius:14px;overflow:hidden;padding:0}
 .cs .ci{display:flex;align-items:flex-start;gap:12px;padding:13px 14px;min-height:48px;font-size:14px;line-height:1.55;color:var(--white);cursor:pointer;margin:0;letter-spacing:0;font-weight:500}
 .cs .ci.all{font-weight:700;font-size:15px;background:rgba(195,180,242,.1);border-bottom:1px solid var(--hair)}
-.cs .cl .ci+.ci{border-top:1px solid rgba(244,243,239,.08)}
+.cs .cl .ci+.ci{border-top:1px solid var(--hair)}
 .cs input[type=checkbox]{-webkit-appearance:none;appearance:none;width:22px;height:22px;flex:none;margin:0;padding:0;border:1.5px solid var(--hair2);border-radius:7px;background:transparent;display:grid;place-content:center;cursor:pointer;transition:background .15s,border-color .15s}
 .cs input[type=checkbox]::after{content:"";width:6px;height:11px;border:solid #0A0A0B;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg) scale(0);transition:transform .12s}
 .cs input[type=checkbox]:checked{background:#C3B4F2;border-color:#C3B4F2}
 .cs input[type=checkbox]:checked::after{transform:translateY(-1px) rotate(45deg) scale(1)}
 .cs input[type=checkbox]:focus-visible{outline:2px solid #C3B4F2;outline-offset:2px}
 .cs .tx{flex:1;min-width:0;word-break:keep-all}
-.cs .tx small{display:block;font-size:12.5px;font-weight:400;color:#B4B3AF;line-height:1.6;margin-top:3px}
+.cs .tx small{display:block;font-size:12.5px;font-weight:400;color:var(--mid);line-height:1.6;margin-top:3px}
 .cs .ci a{color:var(--white);text-decoration:underline;text-underline-offset:3px}
 .cs .ci em{flex:none;font-style:normal;font-size:11.5px;font-weight:700;line-height:1;padding:5px 9px;border-radius:999px;margin-top:1px}
-.cs .ci em.rq{background:rgba(195,180,242,.2);color:#DCD1FB}
-.cs .ci em.op{background:rgba(244,243,239,.09);color:#B4B3AF}
-.cs-st{font-size:12.5px;line-height:1.6;color:#B4B3AF;margin:10px 2px 0}
-.cs-st.ok{color:#C3B4F2}
-.cs-no{font-size:12px;line-height:1.6;color:#A3A29E;margin:4px 2px 6px}
+.cs .ci em.rq{background:rgba(195,180,242,.28);color:var(--white)}
+.cs .ci em.op{background:rgba(127,127,127,.16);color:var(--mid)}
+.cs-st{font-size:12.5px;line-height:1.6;color:var(--mid);margin:10px 2px 0}
+.cs-st.ok{color:var(--white);font-weight:600}
+.cs-no{font-size:12px;line-height:1.6;color:var(--mid);margin:4px 2px 6px}
 #su-s3.cs-need .sso button,#su-s3.cs-need .sso a,#su-s3.cs-need #up-btn{opacity:.45}
 @media (prefers-reduced-motion:reduce){.cs input[type=checkbox],.cs input[type=checkbox]::after{transition:none}}
 

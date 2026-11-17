@@ -8,12 +8,12 @@
 
 /* ── 1. 공통 토큰 (Business 와 동일 값) ── */
 html[data-ds-service]{
-  --u-bg:#F4F3EF; --u-surf:#FFFFFF; --u-ink:#1A1A1D; --u-ink2:#3B3B3F; --u-mid:#6B6B6E; --u-mid2:#8E8E92;
+  --u-bg:#F4F3EF; --u-surf:#FFFFFF; --u-ink:#1A1A1D; --u-ink2:#3B3B3F; --u-mid:#6B6B6E; --u-mid2:#737377;
   --u-hair:rgba(10,10,11,.12); --u-hair2:rgba(10,10,11,.28);
   --u-ok:#1F8A5B; --u-err:#C2384B; --u-warn:#8A5F10; --u-r:12px; --u-rc:14px;
 }
 html[data-ds-service="pet"][data-ds-theme="dark"],html[data-ds-service="cv"][data-ds-theme="dark"],html[data-ds-service="asset"][data-ds-theme="dark"]{
-    --u-bg:#0A0A0B; --u-surf:#1A1A1E; --u-ink:#F4F3EF; --u-ink2:#CFCEC9; --u-mid:#9A9994; --u-mid2:#77766F;
+    --u-bg:#0A0A0B; --u-surf:#1A1A1E; --u-ink:#F4F3EF; --u-ink2:#CFCEC9; --u-mid:#9A9994; --u-mid2:#8E8D88;
     --u-hair:rgba(244,243,239,.14); --u-hair2:rgba(244,243,239,.26); --u-ok:#4CC38A; --u-err:#E5697A; --u-warn:#E8B04B;
     color-scheme:dark;
 }

@@ -91,7 +91,7 @@ textarea {
     min-width: 0;
     background: #fff;
     border: 1px solid var(--line);
-    border-radius: 12px;
+    border-radius: var(--ds-r-lg, 16px);
   }
 
   .card-pad {
@@ -106,7 +106,7 @@ textarea {
   }
 
   .h-cap {
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.09em;
     text-transform: uppercase;
@@ -120,9 +120,9 @@ textarea {
   }
 
   .sub-2 {
-    font-size: 10.5px;
+    font-size: 11.5px;
     line-height: 1.4;
-    color: var(--ink-4);
+    color: var(--ink-3);
   }
 
   /* 장부 한 줄: 라벨(+설명) — 금액 */
@@ -167,9 +167,9 @@ textarea {
     justify-content: center;
     width: 100%;
     max-width: 100%;
-    min-height: 48px;
+    min-height: var(--ds-btn-h, 46px);
     padding: 10px 14px;
-    border-radius: 10px;
+    border-radius: var(--ds-r-md, 12px);
     background: var(--brand);
     color: #fff;
     font-size: 14px;
@@ -191,9 +191,9 @@ textarea {
     align-items: center;
     justify-content: center;
     min-width: 0;
-    min-height: 38px;
+    min-height: var(--ds-btn-sm-h, 40px);
     padding: 7px 12px;
-    border-radius: 9px;
+    border-radius: var(--ds-r-btn-sm, 10px);
     border: 1px solid var(--line-strong);
     background: #fff;
     font-size: 12.5px;
@@ -319,7 +319,7 @@ textarea { max-width: 100%; min-width: 0; }
   width: 100%;
   max-width: 100%;
   height: auto;
-  min-height: 48px;
+  min-height: var(--ds-btn-h, 46px);
   padding: 12px 16px;
   line-height: 1.25;
   white-space: normal;
@@ -399,7 +399,7 @@ h4 {
   justify-content: center;
   width: auto;
   max-width: 100%;
-  min-height: 34px;
+  min-height: 36px;
   padding: 6px 12px;
   border-radius: 8px;
   background: var(--brand);
@@ -673,7 +673,7 @@ input:not(.input-compact), select:not(.input-compact) { text-align: left; }
 .bk-sum { margin-top: 10px; }
 .bk-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .bk-tile { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 11px 12px; border: 1px solid var(--u-hair, rgba(128,128,128,.22)); border-radius: 14px; background: var(--u-soft2, rgba(43,76,126,.05)); }
-.bk-k { font-size: 11px; color: var(--u-mid, var(--ink-4)); }
+.bk-k { font-size: 12px; color: var(--u-mid, var(--ink-4)); }
 .bk-v { font-size: 19px; font-weight: 800; letter-spacing: -.03em; line-height: 1.25; color: var(--u-ink, inherit); overflow-wrap: anywhere; }
 .bk-s { font-size: 10.5px; line-height: 1.45; color: var(--u-mid, var(--ink-4)); }
 .bk-left { background: var(--u-soft, rgba(43,76,126,.1)); border-color: var(--u-acc, var(--brand)); }
@@ -696,7 +696,7 @@ input:not(.input-compact), select:not(.input-compact) { text-align: left; }
 .bk-alert { margin-top: 10px; padding: 11px 13px; border: 1px solid var(--u-warn, #b7791f); border-radius: 10px; background: var(--u-soft2, rgba(183,121,31,.08)); font-size: 13px; font-weight: 700; line-height: 1.6; color: var(--u-ink, inherit); }
 .bk-alert.bk-alert-over { border-color: var(--u-err, #c0392b); }
 .bk-alert span { display: block; font-weight: 400; font-size: 12px; color: var(--u-mid, var(--ink-4)); }
-.bk-more, .bk-note { margin-top: 10px; font-size: 11px; line-height: 1.6; color: var(--u-mid, var(--ink-4)); }
+.bk-more, .bk-note { margin-top: 10px; font-size: 12px; line-height: 1.6; color: var(--u-mid, var(--ink-4)); }
 .bk-note { text-align: center; padding: 0 12px; }
 .bk-link { font-size: 12px; font-weight: 700; color: var(--u-acc, var(--brand)); text-decoration: underline; text-underline-offset: 3px; }
 .bk-add { display: flex; min-height: 44px; margin-top: 12px; align-items: center; justify-content: center; border-radius: 10px; background: var(--u-acc, var(--brand)); color: var(--u-on, #fff); font-size: 13.5px; font-weight: 800; }

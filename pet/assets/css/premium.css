@@ -162,3 +162,6 @@ html .modal,html .modal.wide{max-height:calc(100dvh - 48px)!important;height:aut
 #modalIn .m-body>.field:first-child,#modalIn .m-body>.grid2:first-child{margin-top:0 !important}
 
 .wm-hint{margin:8px 0 0;font-size:11.5px;line-height:1.5;color:var(--ink-3,#8a8f8a)}
+
+/* 2026-11-17 화면 검수: 처음 등록 화면(.onb)이 화면 맨 위부터 덮어, 위쪽 띠(플랜 안내)가 펼쳐져 있으면 메뉴 줄이 「아이 이름」 칸 위에 겹쳤음 → 띠와 메뉴 줄 아래에서 시작 */
+.onb{top:calc(max(var(--ds-banner-h,0px),var(--ds-note-vis,0px)) + var(--ds-cbar-h,0px) + env(safe-area-inset-top,0px))}

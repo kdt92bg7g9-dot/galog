@@ -1,3 +1,9 @@
+## v3.53.118 — Pets and Budget screen polish (2026-11-17)
+
+- Fixed the menu bar covering the input on the first pet setup screen.
+- Budget buttons and cards now match the other services, and faint text is easier to read.
+- Fixed faint text in the sign-up consent box in light mode.
+
 ## v3.53.117 — Supplement to the December Privacy Policy (2026-11-17)
 
 - The preview of the Privacy Policy taking effect December 16, 2026 now describes anonymous usage counts and saving Everwalk game progress.
