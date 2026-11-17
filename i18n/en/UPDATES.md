@@ -1,3 +1,8 @@
+## v3.53.120 — Fixed the pet walk screen (2026-11-17)
+
+- Fixed the walk screen failing to open when certain walk records were present.
+- Added one optional item to the Privacy Policy taking effect on December 16.
+
 ## v3.53.119 — Naming cleanup (2026-11-17)
 
 - Screen titles and guide text now use one consistent set of names.

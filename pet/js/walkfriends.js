@@ -231,7 +231,7 @@
     applyOwn: applyOwn,
     tags: function (w) {
       return (w && w.alsoPets || []).map(function (n) { return '<span class="tag n" style="margin-left:4px">' + esc(n) + '와 함께</span>'; }).join('') +
-        (w && w.with || []).map(function (x) { return '<span class="tag g" style="margin-left:4px">' + esc(x.p || x.h) + '와 함께</span>'; }).join('');
+        (w && Array.isArray(w.with) ? w.with : []).map(function (x) { return '<span class="tag g" style="margin-left:4px">' + esc(x.p || x.h) + '와 함께</span>'; }).join('');
     }
   };
 })();
