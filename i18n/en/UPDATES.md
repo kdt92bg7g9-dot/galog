@@ -1,3 +1,7 @@
+## v3.53.117 — Supplement to the December Privacy Policy (2026-11-17)
+
+- The preview of the Privacy Policy taking effect December 16, 2026 now describes anonymous usage counts and saving Everwalk game progress.
+
 ## v3.53.116 — Stability (2026-11-17)
 
 - Made internal improvements for running the service.

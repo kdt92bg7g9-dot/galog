@@ -67,8 +67,10 @@ export function makeAvatar(L) {
   const top = L.top || 'coat';
   if (top === 'hoodie') { add(body, SPH, coat, [0, .69, -.085], [.125, .1, .1]); add(body, SPH, coatD, [0, .45, .118], [.07, .04, .012]); }
   else if (top === 'stripe') { for (const y of [.44, .52]) add(body, BAND, coatL, [0, y, 0], [.152, .128, .34], [Math.PI / 2, 0, 0]); }
-  else { if (top === 'vest') add(body, TORSO, hm, [0, .366, 0], [.9, .82, .77]);
-    add(body, SPH, coatL, [0, .55, top === 'vest' ? .128 : .118], [.016, .016, .008]); add(body, SPH, coatL, [0, .47, top === 'vest' ? .131 : .121], [.016, .016, .008]); }
+  else { if (top === 'vest') {   /* 조끼: 앞이 열린 두 자락 + 등판(예전에는 몸통을 통째로 덮어 앞치마처럼 보였음 — 2026-11-17 고침) */
+      for (const sx of [-1, 1]) add(body, SPH, hm, [sx * .088, .5, .052], [.082, .165, .092], [0, 0, sx * -.06]);
+      add(body, SPH, hm, [0, .5, -.05], [.148, .165, .09]); }
+    add(body, SPH, coatL, [0, .55, .118], [.016, .016, .008]); add(body, SPH, coatL, [0, .47, .121], [.016, .016, .008]); }
   if (L.scarf === 'scarf') { add(body, TOR, hm, [0, .688, 0], [.076, .068, .1], [Math.PI / 2 - .1, 0, 0]); add(body, CAP, hm, [.058, .6, .112], [.022, .05, .014], [.1, 0, -.15]); }
   if (L.bag === 'backpack') { add(body, SPH, hmD, [0, .52, -.135], [.1, .13, .062]); add(body, SPH, hm, [0, .47, -.19], [.06, .05, .02]); }
   else if (L.bag === 'cross') { add(body, CAP, hmD, [0, .55, .1], [.008, .2, .008], [0, 0, .72]); add(body, SPH, hmD, [.15, .4, .05], [.05, .045, .032]); }

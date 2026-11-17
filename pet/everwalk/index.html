@@ -20,7 +20,7 @@
 /* Everwalk: 새벽 하늘 + 들판. 버튼 강조는 Pet 대표색. 한 화면(3D)이라 밝은 화면 하나로 고정합니다. */
 :root{
   --sky:#eaf3fb; --ink:#26303a; --ink2:#55606b; --glass:rgba(255,255,255,.82); --line:rgba(255,255,255,.95);
-  --acc:#0F4A3F; --acc2:#17604F; --on:#ffffff; --soft:rgba(15,74,63,.10);
+  --acc:#4a4f93; --acc2:#3c4180; --on:#ffffff; --soft:rgba(74,79,147,.12);   /* 시안 C 「노을과 유리」(2026-11-17 대표 선택): 초록 → 노을 남보라 */
   --font:'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
   color-scheme:light;
 }
@@ -171,7 +171,7 @@ input[type=date]{height:46px;border-radius:12px;border:1px solid rgba(38,48,58,.
 .tag{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 11px 0 4px;border-radius:999px;background:rgba(30,40,60,.48);border:1px solid rgba(255,255,255,.5);color:#fff;font-size:12.5px;font-weight:500;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .tag.plain{padding-left:11px}
 .tag .me{width:19px;height:19px;border-radius:50%;background:#ffd97a;color:#4a3a14;display:grid;place-items:center;font-size:10.5px;font-weight:700}
-.ptag{font-size:11.5px;font-weight:600;color:#fff;background:rgba(15,74,63,.78);padding:3px 9px;border-radius:999px}
+.ptag{font-size:11.5px;font-weight:600;color:#fff;background:rgba(74,79,147,.8);padding:3px 9px;border-radius:999px}
 .bubble{max-width:230px;white-space:normal;background:#fff;color:var(--ink);padding:9px 13px;border-radius:14px;font-size:14px;line-height:1.5;box-shadow:0 6px 18px rgba(40,50,90,.18);text-align:center;word-break:keep-all;overflow-wrap:anywhere}
 .bubble.pet{background:#fffaf0;border:1px solid #f3e2c0}
 .heart{position:absolute;left:0;top:0;width:20px;height:20px;animation:floatUp 1.6s ease-out forwards}
@@ -183,8 +183,8 @@ input[type=date]{height:46px;border-radius:12px;border:1px solid rgba(38,48,58,.
 #toast.on{opacity:1;transform:translateX(-50%)}
 #fade{position:fixed;inset:0;background:#fbfdff;opacity:0;pointer-events:none;transition:opacity .9s ease;z-index:45}
 #fade.on{opacity:1}
-#dialog{position:fixed;inset:0;background:rgba(20,30,40,.35);display:grid;place-items:center;z-index:70;padding:20px}
-#dialog .box{background:#fff;border-radius:16px;max-width:400px;width:100%;max-height:88vh;overflow-y:auto;touch-action:pan-y;padding:20px;display:flex;flex-direction:column;gap:12px;font-size:14px;line-height:1.7}
+#dialog{position:fixed;inset:0;background:rgba(40,36,84,.38);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:grid;place-items:center;z-index:70;padding:20px}
+#dialog .box{background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.9);box-shadow:0 22px 60px rgba(40,30,80,.28);border-radius:22px;max-width:400px;width:100%;max-height:88vh;overflow-y:auto;touch-action:pan-y;padding:20px;display:flex;flex-direction:column;gap:12px;font-size:14px;line-height:1.7}
 #dialog .box h3{margin:0;font-size:17px}
 #dialog .box .r{display:flex;gap:8px;justify-content:flex-end}
 #dialog a{color:var(--acc)}
@@ -289,8 +289,8 @@ html.rec #joy,html.rec #actions{opacity:0!important}
 #a2Box .a2How span.go{animation:a2pulse 2.4s infinite}
 #a2Box .a2How em{font-style:normal;color:var(--ink2)}
 #a2Box .a2How img{width:26px;height:26px;border-radius:7px}
-@keyframes a2key{0%,18%{background:#0F4A3F;color:#fff;transform:translateY(2px);box-shadow:none}24%,100%{background:#fff;color:inherit;transform:none}}
-@keyframes a2pulse{0%,40%{box-shadow:0 0 0 0 rgba(15,74,63,.45)}80%,100%{box-shadow:0 0 0 9px rgba(15,74,63,0)}}
+@keyframes a2key{0%,18%{background:#4a4f93;color:#fff;transform:translateY(2px);box-shadow:none}24%,100%{background:#fff;color:inherit;transform:none}}
+@keyframes a2pulse{0%,40%{box-shadow:0 0 0 0 rgba(74,79,147,.45)}80%,100%{box-shadow:0 0 0 9px rgba(74,79,147,0)}}
 @media (prefers-reduced-motion:reduce){#a2Box .a2How span{animation:none!important}}
 /* 걷는 방법 안내 (v3.21.1) */
 #howto{position:absolute;left:50%;bottom:calc(176px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(360px,calc(100vw - 32px));background:rgba(255,255,255,.96);color:#26303a;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 30px rgba(20,30,40,.25);z-index:30;animation:hwin .5s ease;transition:opacity .45s,transform .45s}
@@ -305,12 +305,12 @@ html.rec #joy,html.rec #actions{opacity:0!important}
 #howto .hwKeys .k2{grid-column:1;grid-row:2;animation-delay:.8s}
 #howto .hwKeys .k3{grid-column:2;grid-row:2;animation-delay:1.6s}
 #howto .hwKeys .k4{grid-column:3;grid-row:2;animation-delay:2.4s}
-@keyframes hwkey{0%,22%{background:#0F4A3F;color:#fff;transform:translateY(1.5px);box-shadow:none}25%,100%{background:#fff;color:inherit;transform:none}}
+@keyframes hwkey{0%,22%{background:#4a4f93;color:#fff;transform:translateY(1.5px);box-shadow:none}25%,100%{background:#fff;color:inherit;transform:none}}
 #howto .hwJoy{width:40px;height:40px;border-radius:50%;background:rgba(38,48,58,.14);border:1.5px solid rgba(38,48,58,.25);position:relative}
-#howto .hwJoy i{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border-radius:50%;background:#0F4A3F;animation:hwjoy 3s ease-in-out infinite}
+#howto .hwJoy i{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border-radius:50%;background:#4a4f93;animation:hwjoy 3s ease-in-out infinite}
 @keyframes hwjoy{0%,100%{transform:translate(0,0)}20%{transform:translate(0,-10px)}45%{transform:translate(10px,-4px)}70%{transform:translate(-9px,5px)}}
 #howto .hwDrag{width:60px;height:36px;border-radius:10px;border:1.5px dashed rgba(38,48,58,.3);position:relative}
-#howto .hwDrag i{position:absolute;top:50%;left:6px;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:#0F4A3F;animation:hwdrag 2.6s ease-in-out infinite}
+#howto .hwDrag i{position:absolute;top:50%;left:6px;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:#4a4f93;animation:hwdrag 2.6s ease-in-out infinite}
 @keyframes hwdrag{0%,100%{transform:translateX(0)}50%{transform:translateX(32px)}}
 @keyframes hwin{0%{opacity:0;transform:translate(-50%,14px)}100%{opacity:1;transform:translate(-50%,0)}}
 #howto .btn{min-height:42px;border-radius:999px;background:var(--acc);color:var(--on);border:0;font:inherit;font-weight:700;cursor:pointer}
@@ -327,7 +327,7 @@ html.rec #howto{display:none!important}
 #giftBox .gfHow{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:#f2f6fa}
 #giftBox .gfPill{position:relative;display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:0 12px;border-radius:999px;background:#3a4a5c;color:#ffd24a;font-size:15px}
 #giftBox .gfPill b{color:#fff}
-#giftBox .gfTap{position:absolute;right:-4px;bottom:-8px;width:18px;height:18px;border-radius:50%;background:rgba(15,74,63,.85);border:2px solid #fff;animation:gftap 1.6s ease-in-out infinite}
+#giftBox .gfTap{position:absolute;right:-4px;bottom:-8px;width:18px;height:18px;border-radius:50%;background:rgba(74,79,147,.85);border:2px solid #fff;animation:gftap 1.6s ease-in-out infinite}
 @keyframes gftap{0%,100%{transform:translate(8px,8px) scale(1);opacity:.4}45%{transform:translate(0,0) scale(1)}55%{transform:translate(0,0) scale(.72);opacity:1}70%{transform:translate(0,0) scale(1)}}
 #giftBox .gfArrow{font-size:22px;color:var(--ink2)}
 #giftBox .gfShop{display:inline-flex;align-items:center;min-height:34px;padding:0 12px;border-radius:12px;background:linear-gradient(135deg,#fff7df,#ffeef4 55%,#eaf4ff);font-weight:700;font-size:13.5px;border:1px solid rgba(38,48,58,.12)}
