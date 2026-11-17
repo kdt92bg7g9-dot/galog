@@ -27,10 +27,15 @@
       + '#ds-me-menu b{font-size:14px;font-weight:700}#ds-me-menu small{font-size:12px;color:var(--u-mid,var(--mid,#8E8D8A))}'
       /* PC 에서도 꽉 차게(2026-11-16 대표 지시): 인사말·한 줄 기록·오늘 기록 칩이 화면 너비를 다 씀 */
       + 'html[data-ds-hfold="1"] .os-hero-l{flex:1 1 100%!important;width:100%!important;max-width:none!important}html[data-ds-hfold="1"] :is(#ds-qa,#ds-qa-map,.ds-qa-fc,#ds-qa-msg){max-width:none!important}'
+      /* 홈 가운데 배치(2026-11-17 대표 지시): 머리 줄은 그대로 두고, 그 아래 Main 을 세로 flex 로 만들어 인사말·한 줄 기록 묶음만 화면 가운데로. 아래 링크 줄은 맨 아래에 그대로. 좁은 화면·낮은 화면에서는 지금처럼 위에서부터 흐릅니다. 다른 칸을 펼쳤을 때(shown)는 적용하지 않습니다 */
+      + (shown ? '' : '@media (min-width:720px) and (min-height:620px){html[data-ds-hfold="1"] #os-main{display:flex;flex-direction:column;min-height:calc(100svh - var(--ds-main-top,96px))}html[data-ds-hfold="1"] #os-main > .os-hero{margin-top:auto;margin-bottom:auto;width:100%}html[data-ds-hfold="1"] #os-main > .foot{margin-top:18px}}')
       + '#ds-hshow-x{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin:12px 0 4px;border-radius:14px;border:1px dashed var(--u-hair2,var(--hair2,rgba(127,127,127,.35)));background:none;color:var(--u-mid,var(--mid,#8E8D8A));font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}';
   }
   css();
   root.setAttribute('data-ds-hfold', '1');
+  function mainTop() { try { var m = document.getElementById('os-main'); if (m) root.style.setProperty('--ds-main-top', Math.max(0, Math.round(m.getBoundingClientRect().top + (window.scrollY || 0))) + 'px'); } catch (e) {} }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mainTop); else mainTop();
+  window.addEventListener('load', mainTop); window.addEventListener('resize', mainTop);
   var menu = null, name = null, closeT = 0, xbtn = null, byClick = false;
   function show(id) {
     shown = id || ''; css();

@@ -166,7 +166,7 @@ window.DS_LOGO = (function () {
 (function () { try { if (!sessionStorage.getItem('ds.sv')) { sessionStorage.setItem('ds.sv', '1'); var l = localStorage.getItem('ds.last'); if (l) localStorage.setItem('ds.prev', l); localStorage.setItem('ds.last', String(Date.now())); } } catch (e) {} })();
 /* v3.03.0 CHAT: 실시간 채팅 문의 말풍선(SQL 1053 이 있을 때만 표시) — 되돌리기: 이 줄 삭제 */
 /* BETA-REMOVABLE: 베타 테스트 표시 (정식 오픈 때 이 줄과 /datasmith-beta.js 삭제 — docs/BETA-REMOVAL.md) */
-(function () { try { if (!document.getElementById('ds-beta-js')) { var bt = document.createElement('script'); bt.id = 'ds-beta-js'; bt.src = '/datasmith-beta.js?v=52a872afd0'; bt.defer = true; document.head.appendChild(bt); } } catch (e) {} })();
+(function () { try { if (!document.getElementById('ds-beta-js')) { var bt = document.createElement('script'); bt.id = 'ds-beta-js'; bt.src = '/datasmith-beta.js?v=aa8c718ee1'; bt.defer = true; document.head.appendChild(bt); } } catch (e) {} })();
 (function () { try { if (!/^\/admin-/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-chat-js')) { var ch = document.createElement('script'); ch.id = 'ds-chat-js'; ch.src = '/datasmith-chat.js?v=8cec527846'; ch.defer = true; document.head.appendChild(ch); } } catch (e) {} })();
 /* v3.12.17 CONSENT: 약관이 바뀌면 다음 로그인 때 다시 동의받기(2026-11-21 시행분) — 되돌리기: 아래 한 줄 삭제 */
 (function () { try { if (!/^\/(admin-|policies\/|login)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-cs-js')) { var cs = document.createElement('script'); cs.id = 'ds-cs-js'; cs.src = '/datasmith-consent.js?v=377073fb4e'; cs.defer = true; document.head.appendChild(cs); } } catch (e) {} })();
@@ -913,9 +913,13 @@ function __dsMountCbar() {
         + '<a class="cnp-foot" href="/?panel=notif">알림 전체 보기</a>';
       document.body.appendChild(pop);
       pop.querySelector('.cnp-x').addEventListener('click', closePop);
-      pop.querySelector('.cnp-all').addEventListener('click', function () {
+      /* 「전체 읽음」이 서비스 안에서 안 듣던 문제(2026-11-17 고침): 11-15 에 같은 모양의 「알림 설정」 링크가 앞에 생기면서, 누르기 처리가 그 링크에 붙어 있었습니다 → 단추만 고릅니다. 누르면 화면에서 먼저 읽음으로 바꾸고 서버에 반영 */
+      pop.querySelector('button.cnp-all').addEventListener('click', function (e) {
+        e.stopPropagation();
         if (!sb2) return;
+        var nowIso = new Date().toISOString(); (popItems || []).forEach(function (n) { if (!n.read_at) n.read_at = nowIso; }); try { renderPop(); } catch (x) {}
         sb2.rpc('mark_all_notifications_read').then(function (r) {
+          try { document.dispatchEvent(new CustomEvent('datasmith:notif-changed')); } catch (x) {}
           if (r && r.error) return sb2.from('datasmith_notifications').update({ read_at: new Date().toISOString() }).is('read_at', null).then(function () { popItems = null; popLoad(); poll(); });
           popItems = null; popLoad(); poll();
         });
@@ -1067,7 +1071,7 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
 })();
 
 /* BETA-REMOVABLE: 베타 테스트 표시 (정식 오픈 때 이 줄과 /datasmith-beta.js 삭제 — docs/BETA-REMOVAL.md) */
-(function () { try { if (!document.getElementById('ds-beta-js')) { var bt = document.createElement('script'); bt.id = 'ds-beta-js'; bt.src = '/datasmith-beta.js?v=52a872afd0'; bt.defer = true; document.head.appendChild(bt); } } catch (e) {} })();
+(function () { try { if (!document.getElementById('ds-beta-js')) { var bt = document.createElement('script'); bt.id = 'ds-beta-js'; bt.src = '/datasmith-beta.js?v=aa8c718ee1'; bt.defer = true; document.head.appendChild(bt); } } catch (e) {} })();
 /* 뒤로가기 버튼 — 모든 화면(홈 제외) 왼쪽 아래 고정. 본체는 /datasmith-back.js (global-nav 가 없는 화면도 같은 파일을 직접 불러옵니다) */
 (function () { try { if (window.DS_ERRLOG) return; var t = document.createElement('script'); t.src = '/ds-errlog.js?v=e5fe75b151'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 (function () { try { if (window.DS_TRAFFIC) return; var t = document.createElement('script'); t.src = '/ds-traffic.js?v=2260c18300'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();

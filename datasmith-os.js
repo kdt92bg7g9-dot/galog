@@ -813,8 +813,10 @@
     (function () {   // 「안녕하십니까, 이름님!」 — 가입 때 적은 이름(display_name), 소셜 로그인은 name, 없으면 이메일 앞부분
       var md = session.user.user_metadata || {}, nm = String(md.display_name || md.full_name || md.name || '').trim() || String(email).split('@')[0];
       nm = nm.replace(/[<>]/g, '').slice(0, 30);
-      var g = $('os-greet'); g.textContent = nm ? '안녕하십니까, ' : '안녕하십니까';
-      if (nm) { var sp = document.createElement('span'); sp.className = 'ds-me-name'; sp.textContent = nm; g.appendChild(sp); g.appendChild(document.createTextNode('님')); }
+      /* 「반갑습니다, 홍길동 장인.」(2026-11-17 대표 지시): 「장인」은 플랜 등급이 아니라 DATASMITH 회원을 부르는 호칭 — window.DS_HONOR 한 곳에서 관리해 다른 인사말도 같은 말을 씁니다 */
+      var HON = (window.DS_HONOR = window.DS_HONOR || { title: '장인', call: function (n) { return n ? n + ' 장인' : '장인'; } });
+      var g = $('os-greet'); g.textContent = nm ? '반갑습니다, ' : '반갑습니다';
+      if (nm) { var sp = document.createElement('span'); sp.className = 'ds-me-name'; sp.textContent = nm; g.appendChild(sp); g.appendChild(document.createTextNode(' ' + HON.title + '.')); }
       try { if (window.DS_ME) window.DS_ME.fromUser(session.user); } catch (e) {}
     })();
     bind();

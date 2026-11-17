@@ -1,3 +1,8 @@
+## v3.53.84 — Home greeting and notification fix (2026-11-17)
+
+- The Home greeting is refreshed, and the one-line box now sits in the middle of the screen.
+- Fixed “Mark all read” not working inside a service.
+
 ## v3.53.83 — Note anything unusual on a walk (2026-11-17)
 
 - When something looks different on a walk (limping, low energy, a change in gait and more), pick it, add a note and a photo, and keep it with that walk.
