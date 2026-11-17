@@ -6580,5 +6580,15 @@
   "<p class=\"tiny muted\" style=\"margin:0 0 10px;line-height:1.6\">가까운 곳을 골라 주시길 바랍니다. 고른 동네는 이 기기에만 저장하며, 위치 정보는 모으지 않습니다.</p>": "<p class=\"tiny muted\" style=\"margin:0 0 10px;line-height:1.6\">Pick the place closest to you. Your choice is kept on this device only, and we do not collect location data.</p>",
   "<div style=\"margin-top:16px\"><button type=\"button\" class=\"btn btn-line btn-sm\" data-ww=\"clear\">고른 동네 지우기</button></div>": "<div style=\"margin-top:16px\"><button type=\"button\" class=\"btn btn-line btn-sm\" data-ww=\"clear\">Clear my area</button></div>",
   "<div class=\"m-head\"><div><h3>동네 고르기</h3></div><button class=\"icon-btn x\" data-ww=\"close\" aria-label=\"닫기\">✕</button></div><div class=\"m-body\">": "<div class=\"m-head\"><div><h3>Pick your area</h3></div><button class=\"icon-btn x\" data-ww=\"close\" aria-label=\"Close\">✕</button></div><div class=\"m-body\">"
+ },
+ "@pet/everwalk/events.js": {
+  "<b><span>악몽 귀신</span><span id=\"evHp\"></span></b><div class=\"bar\"><i id=\"evBar\"></i></div>": "<b><span>Nightmare Ghost</span><span id=\"evHp\"></span></b><div class=\"bar\"><i id=\"evBar\"></i></div>",
+  "쫓아내기<small>여러 번 누르시길 바랍니다</small>": "Chase it away<small>Tap as many times as you need</small>",
+  "악몽 귀신이 나타났습니다. 아이 곁에서 쫓아내 주시길 바랍니다.": "A Nightmare Ghost has appeared. Stay close to your pet and chase it away.",
+  "악몽 귀신을 쫓아냈습니다": "You chased the Nightmare Ghost away",
+  "악몽 귀신이 스스로 물러났습니다.": "The Nightmare Ghost drifted away on its own.",
+  "별똥별이 떨어졌습니다. 사라지기 전에 걸어가서 주워 보시길 바랍니다.": "Shooting stars have landed. Walk over and pick them up before they fade.",
+  "별똥별을 주웠습니다": "You picked up a shooting star",
+  "이제 안 무서워. 고마워.": "I'm not scared anymore. Thank you."
  }
 }

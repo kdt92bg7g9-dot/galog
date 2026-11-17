@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { makePet, std, FUR as FURCFG, FUR_ENV, setFuzz } from './pets.js';
 import { makeAvatar } from './avatar.js';
+import { makeEvents } from './events.js';
 import { GAMES, playGame, playing } from './games.js';
 
 const EW = window.EW, GUARD = window.DS_GUARD;
@@ -535,7 +536,7 @@ $('#saveBtn').addEventListener('click', async () => {
 });
 
 /* ---------------- 상태 ---------------- */
-let state = 'intro', stT = 0, crossed = false;
+let state = 'intro', stT = 0, crossed = false, EVT = null;
 const npcs = [];
 const player = new Person(P.me); player.setVisible(false);
 let myPet = null, preview = null, myPets = [];
@@ -2342,6 +2343,9 @@ function frame() {
     } else player.spd = lerp(player.spd, 0, Math.min(1, dt * 10));
     const r = Math.hypot(player.pos.x, player.pos.z); if (r > MEADOW_R) { player.pos.x *= MEADOW_R / r; player.pos.z *= MEADOW_R / r; }
     player.tick(dt); myPetThink(dt); myPets.forEach(x => x.tick(dt)); tickCg(dt); tickBall(dt); tickActs(dt);
+    /* 깜짝 일(악몽 귀신 · 별똥별) — events.js */
+    if (!EVT) EVT = makeEvents({ scene, camera, hemi, sun, renderer, sky, player, terrain, R: MEADOW_R, furEnv, applyMap, toast, starEarn, petSay, pet: () => myPet, calm: () => state === 'walk' && !document.getElementById('gameBox') && $('#chat').classList.contains('hidden') });
+    EVT.tick(dt, now / 1000);
     if (player.spd > .5) { warmWalk += player.spd * dt; if (warmWalk >= 40) { warmWalk = 0; warmAdd(1); } }
     const gy = player.pos.y, chatOpen = !$('#chat').classList.contains('hidden'), dist = camDist;
     if (chatOpen && myPet) {

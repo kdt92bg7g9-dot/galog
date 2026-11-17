@@ -1,3 +1,7 @@
+## v3.53.98 — Polish (2026-11-17)
+
+- Refined motion and artwork on some screens.
+
 ## v3.53.97 — One look for buttons and fields (2026-11-17)
 
 - Buttons, input fields and checkboxes now share the same size and shape across services.
