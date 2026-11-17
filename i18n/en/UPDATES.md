@@ -1,3 +1,8 @@
+## v3.53.106 — What the plan card bars mean (2026-11-17)
+
+- Added a one-line key under the plan cards on the introduction page.
+- Pet walk nudges, food and water changes, and vaccination reminders can now be turned off separately in notification settings.
+
 ## v3.53.105 — Polish (2026-11-17)
 
 - Tidied motion and notices on the Pet screen.
