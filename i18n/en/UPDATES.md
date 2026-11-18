@@ -1,3 +1,6 @@
+## v3.53.188 — Updated notice for the December 16 terms (2026-11-19)
+
+- The plan changes announced earlier will not go ahead. Plans and access codes stay as they are.
 ## v3.53.187 — An easier-to-read beta notice (2026-11-19)
 
 - The beta notice no longer runs off the screen and now uses the same light look as the rest of the app.
