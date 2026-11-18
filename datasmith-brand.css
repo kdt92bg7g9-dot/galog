@@ -213,21 +213,24 @@ html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="env
 html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) .row,html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) td,html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) th{font-size:12.5px}
 .dsh-chips span{min-height:24px;font-size:11.5px}
 .dsi{width:16px;height:16px;font-size:10px;margin-left:5px}
-/* 메뉴 허브 v2(2026-11-12): 줄 목록 → 홈과 같은 큰 네모 아이콘 타일 + 한 단어 + 색 밑줄. 설명은 툴팁(title)으로. */
-html :is(.ds-hubgrid,.hub):has(.hasmi){display:grid!important;grid-template-columns:repeat(auto-fill,minmax(104px,1fr))!important;gap:22px 8px!important;justify-items:center;padding:14px 0 6px}
-html :is(.ds-hubc,.hubc).hasmi{display:flex!important;flex-direction:column;align-items:center;gap:0;width:100%;min-height:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;text-align:center!important;border-radius:0!important}
-html :is(.ds-hubc,.hubc).hasmi>.ds-mit{width:84px!important;height:84px!important;border-radius:24px!important;background:#0E0E11!important;border:1.5px solid rgba(244,243,239,.2);transition:transform .22s cubic-bezier(.2,1.3,.4,1),border-color .2s ease}
-html[data-ds-theme="light"] :is(.ds-hubc,.hubc).hasmi>.ds-mit{background:#fff!important;border-color:rgba(10,10,11,.14)}
-html :is(.ds-hubc,.hubc).hasmi>.ds-mit .ds-mi{width:34px!important;height:34px!important}
-html :is(.ds-hubc,.hubc).hasmi>b{margin-top:12px;font-size:13px!important;font-weight:600;color:var(--u-ink,var(--ink,inherit));opacity:.85;line-height:1.3;word-break:keep-all}
-html :is(.ds-hubc,.hubc).hasmi>b::after{content:"";display:block;width:16px;height:3px;border-radius:2px;margin:7px auto 0;background:var(--u-acc,var(--gold,#C3B4F2))}
-html :is(.ds-hubc,.hubc).hasmi>span,html :is(.ds-hubc,.hubc).hasmi>i{display:none!important}
-html :is(.ds-hubc,.hubc).hasmi:active{background:none!important;transform:none!important}
-@media (hover:hover){html :is(.ds-hubc,.hubc).hasmi:hover{transform:none!important}html :is(.ds-hubc,.hubc).hasmi:hover>.ds-mit{transform:translateY(-4px) scale(1.05);border-color:var(--u-acc,var(--gold,#C3B4F2))}}
-html :is(.ds-hubc,.hubc).hasmi:active>.ds-mit{transform:scale(.94)}
-html :is(.ds-hubc,.hubc).hasmi:focus-visible{outline:none}html :is(.ds-hubc,.hubc).hasmi:focus-visible>.ds-mit{outline:2px solid var(--u-acc,var(--gold,#C3B4F2));outline-offset:3px}
-@media (max-width:420px){html :is(.ds-hubgrid,.hub):has(.hasmi){grid-template-columns:repeat(3,minmax(0,1fr))!important}html :is(.ds-hubc,.hubc).hasmi>.ds-mit{width:76px!important;height:76px!important;border-radius:22px!important}}
-@media (prefers-reduced-motion:reduce){html :is(.ds-hubc,.hubc).hasmi>.ds-mit{transition:none}}
+/* 메뉴 허브 v3(2026-11-18 대표: 「＋ 안의 것들이 한눈에 안 들어온다」): 똑같이 생긴 큰 네모 타일(v2) → 색 입힌 작은 아이콘 + 이름 + 한 줄 설명이 붙은 카드.
+   휴대폰 2칸 · 넓은 화면 3칸으로 줄이 가지런하고, 무엇을 하는 곳인지 글로 바로 읽힙니다. 색은 서비스 색 토큰만. */
+html :is(.ds-hubgrid,.hub):has(.hasmi){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;justify-items:stretch;padding:6px 0 4px}
+@media (min-width:720px){html :is(.ds-hubgrid,.hub):has(.hasmi){grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important}}
+html :is(.ds-hubc,.hubc).hasmi{position:relative;display:grid!important;grid-template-columns:46px minmax(0,1fr)!important;grid-template-rows:auto auto;column-gap:12px!important;row-gap:1px;align-items:center;width:100%;min-height:70px!important;padding:11px 12px!important;border:1px solid var(--u-hair,var(--hair2,rgba(128,128,128,.25)))!important;border-radius:18px!important;background:var(--u-surf,var(--surf,transparent))!important;box-shadow:none!important;text-align:left!important;transition:transform .16s cubic-bezier(.2,1.3,.4,1),border-color .16s ease}
+html :is(.ds-hubc,.hubc).hasmi>.ds-mit{grid-column:1!important;grid-row:1/3!important;width:46px!important;height:46px!important;border-radius:14px!important;border:0!important;background:var(--u-soft,color-mix(in srgb,var(--u-acc,var(--gold,#C3B4F2)) 16%,transparent))!important}
+html :is(.ds-hubc,.hubc).hasmi>.ds-mit .ds-mi{width:24px!important;height:24px!important}
+html :is(.ds-hubc,.hubc).hasmi>b{grid-column:2!important;grid-row:1!important;align-self:end;margin:0;font-size:14.5px!important;font-weight:700;line-height:1.3;color:var(--u-ink,var(--ink,inherit));opacity:1;word-break:keep-all}
+html :is(.ds-hubc,.hubc).hasmi>b::after{display:none}
+html :is(.ds-hubc,.hubc).hasmi>span{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;grid-column:2!important;grid-row:2!important;align-self:start;font-size:12px!important;line-height:1.35!important;color:var(--u-mid,var(--mid,inherit));overflow:hidden;word-break:keep-all}
+html :is(.ds-hubc,.hubc).hasmi>span:empty{display:none!important}
+html :is(.ds-hubc,.hubc).hasmi:has(>span:empty)>b,html :is(.ds-hubc,.hubc).hasmi:not(:has(>span))>b{grid-row:1/3!important;align-self:center}
+html :is(.ds-hubc,.hubc).hasmi>i{display:none!important}
+html :is(.ds-hubc,.hubc).hasmi:active{transform:scale(.97)!important;background:var(--u-surf,var(--surf,transparent))!important}
+@media (hover:hover){html :is(.ds-hubc,.hubc).hasmi:hover{transform:translateY(-2px)!important;border-color:var(--u-acc,var(--gold,#C3B4F2))!important}}
+html :is(.ds-hubc,.hubc).hasmi:focus-visible{outline:2px solid var(--u-acc,var(--gold,#C3B4F2));outline-offset:2px}
+@media (max-width:340px){html :is(.ds-hubgrid,.hub):has(.hasmi){grid-template-columns:1fr!important}}
+@media (prefers-reduced-motion:reduce){html :is(.ds-hubc,.hubc).hasmi{transition:none}}
 
 /* v3.14.6(대표 지시): 「입력」 화면은 떠 있는 ＋ 단추로만 들어가요 → 탭 줄에서는 「입력」을 숨겨요(화면·기능은 그대로, 들어가는 길만 하나로). */
 html[data-ds-brand] :is(.tabs,.ds-tabs) button:is(.tab-input,[aria-label="입력"],[title="입력"]){display:none!important}

@@ -1,3 +1,7 @@
+## v3.53.159 — Menu at a glance · adjust the next dose after a late one (2026-11-18)
+
+- The menu behind the + button now shows each item as a card with its name and a one-line description.
+- If you give a pet's medication more than an hour late or early, you are asked how many hours from now the next dose should be. If you adjust, dose times and reminders follow. Keep to the gap your vet prescribed.
 ## v3.53.158 — Notification center display fix (2026-11-18)
 
 - Fixed the notification center being cut off on the left on phones, and matched the "Notification settings" button to the others.

@@ -14,6 +14,7 @@ window.DS_PET_MEDS = (function () {
   function who() { try { var u = S.user || {}; if (u.name && u.name !== '보호자') return u.name; if (u.email) return String(u.email).split('@')[0]; } catch (e) {} return '나'; }
   function activeOn(m, day) { return !m.off && (!m.start || m.start <= day) && (!m.end || m.end >= day); }
   function timesOn(m, day) {   /* 그날 기준의 먹이는 시각: 바뀌기 전 날짜는 바뀌기 전 시각으로 셉니다 */
+    if (m.dayTimes && m.dayTimes[day]) return m.dayTimes[day];   /* 그날만의 시각(늦게 먹여 다음 시각을 맞춘 날) */
     var hs = (m.hist || []).filter(function (h) { return h.d > day; }).sort(function (x, y) { return x.d < y.d ? -1 : 1; });
     return (hs.length ? hs[0].times : m.times) || [];
   }
@@ -126,7 +127,7 @@ window.DS_PET_MEDS = (function () {
     var memo = ((g('mdMemo') || {}).value || '').trim();
     if (id) {
       var m = meds().filter(function (x) { return x.id === id; })[0]; if (!m) return;
-      if ((m.dose || '') !== dose || (m.times || []).join() !== ts.join()) { m.hist = m.hist || []; m.hist.push({ d: dayKey(), dose: m.dose || '', times: (m.times || []).slice() }); if (m.hist.length > 30) m.hist = m.hist.slice(-30); }
+      if ((m.dose || '') !== dose || (m.times || []).join() !== ts.join()) { m.hist = m.hist || []; m.hist.push({ d: dayKey(), dose: m.dose || '', times: (m.times || []).slice() }); if (m.hist.length > 30) m.hist = m.hist.slice(-30); if (m.dayTimes) delete m.dayTimes[dayKey()]; m.follow = null; }
       m.name = name; m.dose = dose; m.times = ts; m.start = start; m.end = end; m.memo = memo;
     } else {
       if (meds().length >= 30) { toast('약은 30개까지 적을 수 있습니다'); return; }
@@ -144,13 +145,67 @@ window.DS_PET_MEDS = (function () {
       + '<div class="m-body">' + (rows || '<p class="md-empty">아직 적어 둔 약이 없습니다.</p>') + '</div>'
       + '<div class="m-foot"><button class="btn btn-line" data-act="close-modal">닫기</button><button class="btn btn-primary" style="flex:1" data-act="med-add">＋ 약 추가</button></div>', true);
   }
+  /* ---------- 정한 시각과 다르게 먹였을 때: 다음 시각 맞추기 (2026-11-18 대표 지시) ----------
+     예) 오전 10시 · 오후 10시 약인데 오전 약을 오후 3시에 먹임 → 「다음 투약 시각을 맞추시겠습니까?」 → 「12시간 뒤」라고 적으면
+         이 약의 시각이 오후 3시 · 오전 3시로 바뀜(그날은 그날만의 시각 dayTimes, 다음 날부터는 times). 바뀌기 전 시각은 「바뀐 내역」(hist)에 남음.
+         다음 약을 먹이고 「먹였습니다」를 누르면 그때 시각으로 한 번 더 맞춤(follow). 먹인 기록(medLogs)은 지우거나 바꾸지 않고, 방금 누른 기록의 칸 이름만 새 시각으로 옮김. */
+  function mn(t) { return +t.slice(0, 2) * 60 + +t.slice(3); }
+  function hmOf(x) { x = ((Math.round(x) % 1440) + 1440) % 1440; return p2(Math.floor(x / 60)) + ':' + p2(x % 60); }
+  function uniq(a) { return a.filter(function (v, i) { return a.indexOf(v) === i; }).sort(); }
+  function ro(label) { var c = label.charAt(label.length - 1); return label + (/[0136]/.test(c) ? '으로' : '로'); }   /* 오후 3시로 · 오후 3:30으로 */
+  function restOf(cur, idx) {   /* 이 칸 다음에 먹일 칸들(오늘 남은 칸 → 내일 첫 칸부터), 오늘 0시부터의 분 */
+    var out = []; cur.forEach(function (t, i) { if (i > idx) out.push({ a: mn(t), today: true }); }); cur.forEach(function (t, i) { if (i < idx) out.push({ a: mn(t) + 1440, today: false }); }); return out;
+  }
+  function retime(m, day, oldT, nowMin, gapMin) {
+    var cur = timesOn(m, day).slice(), idx = cur.indexOf(oldT); if (idx < 0) return null;
+    var nowT = hmOf(nowMin), rest = restOf(cur, idx), delta = (gapMin != null && rest.length) ? nowMin + gapMin - rest[0].a : 0;
+    var moved = rest.map(function (r) { return { a: r.a + delta, today: r.today }; });
+    var todayList = uniq(cur.slice(0, idx).concat([nowT], moved.filter(function (r) { return r.today && r.a < 1440; }).map(function (r) { return hmOf(r.a); })));
+    var base = uniq([nowT].concat(moved.map(function (r) { return hmOf(r.a); })));
+    var tm = addDays(day, 1); m.hist = m.hist || [];
+    if (!m.hist.some(function (h) { return h.d === tm; })) { m.hist.push({ d: tm, dose: m.dose || '', times: (m.times || []).slice() }); if (m.hist.length > 30) m.hist = m.hist.slice(-30); }
+    m.times = base; m.dayTimes = m.dayTimes || {}; m.dayTimes[day] = todayList;
+    var old = addDays(day, -400); Object.keys(m.dayTimes).forEach(function (k) { if (k < old) delete m.dayTimes[k]; });
+    var l = logOf(m.id, day, oldT); if (l) l.slot = nowT;
+    m.follow = (gapMin != null && moved.length) ? { t: hmOf(moved[0].a), day: moved[0].a >= 1440 ? tm : day } : null;
+    return { now: nowT, next: moved.length ? hmOf(moved[0].a) : '', nextTomorrow: moved.length ? moved[0].a >= 1440 : false };
+  }
+  var PEND = null;
+  function gapText(min) { var h = Math.floor(min / 60), mm = Math.round(min % 60); return (h ? h + '시간' : '') + (mm ? (h ? ' ' : '') + mm + '분' : (h ? '' : '0분')); }
+  function gapPreview() {
+    var el = document.getElementById('mdGap'), pv = document.getElementById('mdGapPv'); if (!el || !pv || !PEND) return;
+    var h = parseFloat(el.value); if (!(h >= 0.5 && h <= 48)) { pv.textContent = '30분(0.5)에서 48시간 사이로 적어 주시길 바랍니다.'; return; }
+    var a = PEND.nowMin + Math.round(h * 60); pv.textContent = '다음 알림: ' + (a >= 2880 ? '모레 ' : a >= 1440 ? '내일 ' : '오늘 ') + tLabel(hmOf(a));
+  }
+  function gapModal(m, day, t, nowMin) {
+    var cur = timesOn(m, day), idx = cur.indexOf(t), rest = restOf(cur, idx); if (!rest.length) return;
+    var plan = rest[0].a - mn(t), left = rest[0].a - nowMin, nextT = hmOf(rest[0].a), def = Math.round(plan / 30) / 2;
+    PEND = { id: m.id, day: day, t: t, nowMin: nowMin };
+    openModal('<div class="m-head"><div><h3>다음 투약 시각을 맞추시겠습니까?</h3><div class="s">' + esc(m.name) + ' · ' + tLabel(t) + ' 약을 ' + tLabel(hmOf(nowMin)) + '에 먹였습니다</div></div><button class="icon-btn x" data-act="close-modal">✕</button></div>'
+      + '<div class="m-body"><p style="margin:0 0 12px;font-size:13.5px;line-height:1.6">다음 투약은 ' + (rest[0].today ? '' : '내일 ') + ro(tLabel(nextT)) + ' 되어 있어, 지금부터 ' + (left > 0 ? gapText(left) + ' 뒤' : '바로') + '입니다. 간격을 두려면 지금부터 몇 시간 뒤에 먹일지 적어 주시길 바랍니다.</p>'
+      + '<div class="field"><label for="mdGap">지금부터 몇 시간 뒤에 먹일까요</label><input class="input" id="mdGap" type="number" inputmode="decimal" min="0.5" max="48" step="0.5" value="' + def + '" style="font-family:var(--mono)"><div class="tiny" id="mdGapPv" style="margin-top:6px"></div></div>'
+      + '<div class="alert a" style="margin-top:12px"><span class="ai">i</span><div>맞추면 이 약의 먹이는 시각이 지금 먹인 시각과 적어 주신 간격으로 바뀌고, 바뀌기 전 시각은 「바뀐 내역」에 남습니다. 다음 약을 먹이고 「먹였습니다」를 누르면 그때 시각으로 한 번 더 맞춥니다. 간격은 수의사 처방을 따르시길 바랍니다.</div></div>'
+      + '</div><div class="m-foot"><button class="btn btn-line" data-act="close-modal">그대로 두기</button><button class="btn btn-primary" style="flex:1" data-act="med-gap-ok">맞추기</button></div>', true);
+    var el = document.getElementById('mdGap'); if (el) el.addEventListener('input', gapPreview); gapPreview();
+  }
+  function gapOk() {
+    var el = document.getElementById('mdGap'), h = el ? parseFloat(el.value) : NaN, pd = PEND; if (!pd) return;
+    if (!(h >= 0.5 && h <= 48)) { toast('30분(0.5)에서 48시간 사이로 적어 주시길 바랍니다'); return; }
+    var m = meds().filter(function (x) { return x.id === pd.id; })[0]; if (!m) { PEND = null; try { closeModal(); } catch (e) {} return; }
+    var r = retime(m, pd.day, pd.t, pd.nowMin, Math.round(h * 60)); PEND = null; save(); try { closeModal(); } catch (e) {} render();
+    if (r) toast('먹이는 시각을 맞췄습니다 · 다음은 ' + (r.nextTomorrow ? '내일 ' : '') + tLabel(r.next));
+  }
   function give(medId, t) {
     var day = dayKey(); if (logOf(medId, day, t)) { toast('이미 기록했습니다'); render(); return; }
-    logs().push({ id: uid(), medId: medId, day: day, slot: t, ts: new Date().toISOString(), by: who(), st: 'given' });
+    var now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes(), diff = nowMin - mn(t), m = meds().filter(function (x) { return x.id === medId; })[0];
+    logs().push({ id: uid(), medId: medId, day: day, slot: t, ts: now.toISOString(), by: who(), st: 'given' });
     if (S.medLogs.length > 6000) S.medLogs = S.medLogs.slice(-6000);
-    save(); render(); toast('먹였다고 기록했습니다');
+    var fol = m && m.follow && m.follow.day === day && m.follow.t === t, many = m && timesOn(m, day).length > 1, done = '먹였다고 기록했습니다';
+    if (m && m.follow && (fol || m.follow.day < day)) m.follow = null;
+    if (m && many && Math.abs(diff) >= 60) { save(); render(); toast(done); gapModal(m, day, t, nowMin); return; }   /* 한 시간 넘게 어긋났으면 다음 시각을 맞출지 묻습니다 */
+    if (fol && Math.abs(diff) >= 5) { var r = retime(m, day, t, nowMin, null); if (r) done = '먹였다고 기록했습니다 · 먹이는 시각을 ' + ro(tLabel(r.now)) + ' 맞췄습니다'; }
+    save(); render(); toast(done);
   }
-
   document.addEventListener('click', function (e) {
     var el = e.target.closest('[data-act]'); if (!el) return;
     var a = el.dataset.act, v = el.dataset.v;
@@ -160,6 +215,7 @@ window.DS_PET_MEDS = (function () {
     else if (a === 'med-edit') { try { closeModal(); } catch (er) {} medModal(v); }
     else if (a === 'med-list') listModal();
     else if (a === 'med-save') saveMed(v);
+    else if (a === 'med-gap-ok') gapOk();
     else if (a === 'med-cnt') { var box = document.getElementById('mdTimes'), cur = [].slice.call(box.querySelectorAll('.md-time')).map(function (x) { return x.value; }), n = +v, base = PRESET[n], next = []; for (var i = 0; i < n; i++) next.push(cur[i] || base[i]); box.innerHTML = timesHtml(next); [].forEach.call(document.querySelectorAll('#mdCnt .chip'), function (c) { c.classList.toggle('on', c === el); }); }
     else if (a === 'med-give') give(v, el.dataset.t);
     else if (a === 'med-undo') { if (!window.confirm('먹였다는 기록을 취소하시겠습니까?')) return; S.medLogs = logs().filter(function (l) { return l.id !== v; }); save(); render(); toast('기록을 취소했습니다'); }
