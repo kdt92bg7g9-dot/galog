@@ -1,3 +1,7 @@
+## v3.53.171 — Terms and Privacy Policy tidied up (2026-11-19)
+
+- The Terms and Privacy Policy now reflect the features that ended (workshop, credits, titles, record challenges, referrals, community screens and the sticky-note screen).
+- The next time you visit, we will show you what changed and ask for your consent again.
 ## v3.53.170 — A simpler set of screens (2026-11-19)
 
 - The workshop, credits and shop, titles, record challenges, referrals and the community screens have been taken down. What you built up so far is kept, not deleted.

@@ -4795,5 +4795,8 @@
  "<a href=\"/?cal=1\">캘린더에서 보기</a>": "<a href=\"/?cal=1\">View in calendar</a>",
  "<div class=\"cs\"><b>사용하다 궁금한 점이 있습니까?</b><br>언제든 편하게 문의해 주시길 바랍니다. 메신저로 바로 문의하실 수 있습니다.<button type=\"button\" class=\"pri\" data-a=\"messenger\" style=\"margin-top:8px\">메신저로 문의하기</button></div>": "<div class=\"cs\"><b>Have a question while using the service?</b><br>Reach out any time. You can message us directly.<button type=\"button\" class=\"pri\" data-a=\"messenger\" style=\"margin-top:8px\">Message us</button></div>",
  "홈에는 한 줄 기록만 둡니다. 내 이름을 누르면(마우스는 올려 두기만 해도) 분석 보고서를 볼 수 있습니다.": "The home screen keeps just the one-line entry. Select your name (or hover over it with a mouse) to open your analysis reports.",
- "메신저 문의": "Message us"
+ "메신저 문의": "Message us",
+ "공방, 크레딧·상점, 칭호, 기록 챌린지, 친구 추천, 커뮤니티 화면, 메모지 화면을 2026년 11월 19일에 종료했습니다. 쌓인 기록은 탈퇴할 때까지 보관하며 요청하면 삭제합니다. 메모는 캘린더에서 봅니다": "The workshop, credits and shop, titles, record challenges, referrals, the community screens and the sticky-note screen ended on November 19, 2026. What you built up is kept until you delete your account and is deleted on request. Notes are now in the calendar",
+ "베타 기간에는 기능을 추가·변경·종료할 수 있고 화면이나 알림으로 안내합니다. 요금과 개인정보에 관한 변경은 30일 전에 알리고 다시 동의를 받습니다": "During the beta, features may be added, changed or ended, with notice on screen or by notification. Changes to pricing or personal information are announced 30 days ahead and require your consent again",
+ "베타 서비스 조항 신설: 동의 없이 유료로 전환하지 않음, 베타 종료 시 30일 전 안내와 종료 후 30일 백업 기간": "New beta service clause: no switch to paid without your consent, 30 days' notice before the beta ends, and a 30-day backup period afterward"
 }
