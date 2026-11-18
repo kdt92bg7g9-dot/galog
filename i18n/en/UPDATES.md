@@ -1,3 +1,7 @@
+## v3.53.151 — Résumé durations read more date formats (2026-11-18)
+
+- The duration next to a résumé period (for example, 1 yr 11 mos) now appears for more date formats, such as "2024.01 – 2025.11", "2024-01 to 2025-11" or "Jan 2024 – Nov 2025".
+
 ## v3.53.150 — Wording cleanup (2026-11-18)
 
 - The asset transfer screen title now reads "Transfer to a DATASMITH user".
