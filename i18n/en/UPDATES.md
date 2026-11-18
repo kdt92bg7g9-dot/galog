@@ -1,3 +1,9 @@
+## v3.53.127 — A Memory Garden in Rainbow Meadow (2026-11-18)
+
+- You can now grow flowers in the meadow. Water on three different days and they bloom; they won't wilt if you miss a day.
+- One note from your companion appears somewhere in the meadow each day. The garden grows as your days together add up.
+- Add special days and lanterns light up on them, and the sky now follows real time and seasons.
+
 ## v3.53.126 — Tailstar feels more alive (2026-11-18)
 
 - Tailstar now opens with a short intro, and buttons and screens respond with motion.

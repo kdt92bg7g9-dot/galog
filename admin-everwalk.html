@@ -204,7 +204,7 @@ async function boot(){
   $('app').style.display='block'; loadSettings(); load(); loadStats(); loadExits(); loadTraffic(14); loadFb();
 }
 var AREA = {first:'첫 화면', meadow:'Rainbow Meadow', game:'Tailstar', care:'Everwalk Care', account:'로그인 · 가입 · 탈퇴'};
-var EVN = {pick_meadow:'첫 화면에서 「별이 된 아이와 걷기」 누름', pick_care:'첫 화면에서 「곁에 있는 아이 돌보기」 누름', pick_game:'첫 화면에서 「Tailstar」 누름', ts_start:'Tailstar 스테이지 시작', ts_clear:'Tailstar 스테이지 끝까지 달림', ts_endless:'Tailstar 오래 달리기 한 판 끝남', ts_hard:'Tailstar 험한 길로 시작', st_setup:'프로필 만들기 시작', st_walk:'들판에 들어감', signup_start:'가입 화면 엶', signup_done:'가입 마침', login_ok:'로그인 마침', delete_done:'탈퇴 마침',
+var EVN = {pick_meadow:'첫 화면에서 「별이 된 아이와 걷기」 누름', pick_care:'첫 화면에서 「곁에 있는 아이 돌보기」 누름', pick_game:'첫 화면에서 「Tailstar」 누름', ts_start:'Tailstar 스테이지 시작', ts_clear:'Tailstar 스테이지 끝까지 달림', ts_endless:'Tailstar 오래 달리기 한 판 끝남', ts_hard:'Tailstar 험한 길로 시작', gd_plant:'들판 꽃밭에 씨앗 심음', gd_water:'들판 꽃밭에 물 줌', gd_bloom:'들판 꽃밭에서 꽃 땀', note_read:'들판에서 아이의 쪽지 읽음', stamp_day:'함께 걸은 날 하루 쌓임', stamp_ms:'함께 걸은 날 7 · 30 · 100 · 365일 도달', anniv:'기념일에 들판에 들어옴', st_setup:'프로필 만들기 시작', st_walk:'들판에 들어감', signup_start:'가입 화면 엶', signup_done:'가입 마침', login_ok:'로그인 마침', delete_done:'탈퇴 마침',
   ev_ghost:'악몽 귀신 쫓아냄', ev_race:'달리기 시합', ev_bone:'뼈다귀 찾기', ev_petals:'꽃잎 받기', ev_fly:'나비 따라가기', promise_done:'오늘의 약속 하나 지킴', promise_all:'오늘의 약속 모두 지킴', save_ok:'저장 성공', save_fail:'저장 실패', a2hs_show:'홈 화면 추가 안내 보임', a2hs_add:'추가 방법 누름', a2hs_installed:'설치됨', a2hs_open:'홈 화면 아이콘으로 엶', bookmark:'즐겨찾기 단축키', rate_show:'평가 안내 보임', rate_send:'평가 보냄'};
 async function loadTraffic(days){
   var bs = document.querySelectorAll('#tDays button'); for(var i=0;i<bs.length;i++) bs[i].className = +bs[i].getAttribute('data-d')===days ? 'primary' : '';

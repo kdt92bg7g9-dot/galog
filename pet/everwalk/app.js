@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { makePet, std, FUR as FURCFG, FUR_ENV, setFuzz } from './pets.js';
 import { makeAvatar } from './avatar.js';
 import { makeEvents } from './events.js';
+import { makeGarden } from './garden.js';
 import { GAMES, playGame, playing } from './games.js';
 
 const EW = window.EW, GUARD = window.DS_GUARD;
@@ -540,7 +541,7 @@ $('#saveBtn').addEventListener('click', async () => {
 });
 
 /* ---------------- 상태 ---------------- */
-let state = 'intro', stT = 0, crossed = false, EVT = null;
+let state = 'intro', stT = 0, crossed = false, EVT = null, GDN = null;
 /* 어느 단계에 있는지 이름만 알림(everwalk.app 트래픽 집계용, sql/1195) — 계정·내용은 담지 않음 */
 function ewSt(s) { try { document.documentElement.setAttribute('data-ew-st', s); window.dispatchEvent(new CustomEvent('ew:evt', { detail: { name: 'st_' + s } })); } catch (e) { } }
 const npcs = [];
@@ -2266,6 +2267,7 @@ function applyMap() {
   mapFx.fall.visible = !!m.fall; if (m.fall) { mapFx.fall.material.color.set(m.fall[0]); mapFx.fall.material.size = m.fall[1]; mapFx.speed = m.fall[2]; }
   sunGlow.visible = !night;
   const pp = $('#placePill'); if (pp) pp.innerHTML = '<i class="dot"></i>' + esc(m.n);
+  if (GDN) GDN.sky();   /* 실제 시각 · 계절 덧칠(garden.js) */
 }
 function tickMap(dt, t) {
   if (mapFx.fall.visible) { const a = mapFx.fall.geometry.attributes.position, p = a.array; for (let i = 0; i < p.length; i += 3) { p[i + 1] -= dt * mapFx.speed * (1 + (i % 7) * .08); p[i] += Math.sin(t * .7 + i) * dt * .35; if (p[i + 1] < 0) { p[i + 1] = 13; p[i] = rand(-48, 48); } } a.needsUpdate = true; }
@@ -2367,6 +2369,9 @@ function frame() {
     /* 깜짝 일(악몽 귀신 · 별똥별) — events.js */
     if (!EVT) EVT = makeEvents({ scene, camera, hemi, sun, renderer, sky, player, terrain, R: MEADOW_R, furEnv, applyMap, toast, starEarn, petSay, dialog, floatLine, warmAdd, warmToday: () => warm.today || 0, fx: k => { try { Snd.fx(k); } catch (e) { } }, allPets: () => { const all = [...myPets, ...cgPets, ...publicPets, ...npcs]; for (const r of remotes.values()) all.push(...r.pets); return all; }, pet: () => myPet, others: () => remotes.size, send: (ev, payload) => { if (chanReady && chan) chan.send({ type: 'broadcast', event: ev, payload }); }, calm: () => state === 'walk' && !document.getElementById('gameBox') && $('#chat').classList.contains('hidden') });
     EVT.tick(dt, now / 1000);
+    /* 추억 꽃밭 · 함께 걸은 날 · 쪽지 · 기념일 · 하늘(실제 시각 · 계절) — garden.js */
+    if (!GDN) GDN = makeGarden({ scene, hemi, sun, renderer, sky, player, terrain, R: MEADOW_R, furEnv, applyMap, toast, starEarn, petSay, dialog, closeDlg, warmAdd, mapFx, sunGlow, map: () => mapOf(curMap), petName: () => (P.pet && P.pet.name) || '', fx: k => { try { Snd.fx(k); } catch (e) { } }, calm: () => state === 'walk' && !document.getElementById('gameBox') && $('#chat').classList.contains('hidden') && $('#dialog').classList.contains('hidden') });
+    GDN.tick(dt, now / 1000);
     if (player.spd > .5) { warmWalk += player.spd * dt; if (warmWalk >= 40) { warmWalk = 0; warmAdd(1); } }
     const gy = player.pos.y, chatOpen = !$('#chat').classList.contains('hidden'), dist = camDist;
     if (chatOpen && myPet) {
