@@ -1,3 +1,6 @@
+## v3.53.187 — An easier-to-read beta notice (2026-11-19)
+
+- The beta notice no longer runs off the screen and now uses the same light look as the rest of the app.
 ## v3.53.186 — Service descriptions in one voice (2026-11-19)
 
 - Service descriptions on the home screen now follow the same wording.
