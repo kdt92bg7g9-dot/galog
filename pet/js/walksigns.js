@@ -1,4 +1,4 @@
-/* Pet · 산책 중 이상한 점 기록 (2026-11-17 대표 지시)
+/* Pet · 산책 중 특이 사항 기록 (2026-11-17 대표 지시)
    - 산책하다가 평소와 다른 점을 봤을 때: 고르기 → 자세히(어느 다리·부위) → 메모 → 사진 → 그 산책에 묶어 저장.
    - 기록은 반려동물 프로필의 S.signs 에 저장합니다(기존 스냅샷 동기화·함께 쓰기에 그대로 포함, 서버 구조 변경 없음).
    - 설사·무른 변·혈뇨처럼 이미 있는 대변·소변 기록 칸으로 적을 수 있는 것은 새로 만들지 않고 그 기록 화면으로 바로 보냅니다.
@@ -11,7 +11,7 @@
     ]],
     ['몸·행동', [
       { c: 'limp', k: '다리를 절음', d: 'leg' }, { c: 'unwilling', k: '평소보다 걷기 싫어함' }, { c: 'lick', k: '특정 부위를 계속 핥음', d: 'part' }, { c: 'touch', k: '특정 부위를 만지면 피함', d: 'part' },
-      { c: 'low', k: '평소보다 처짐' }, { c: 'breath', k: '호흡이 평소와 다름' }, { c: 'gait', k: '걷는 자세가 달라짐' }, { c: 'stop', k: '갑자기 멈추거나 주저함' }, { c: 'ate', k: '길에서 무언가를 주워 먹음', ph: '예: 풀숲에서 무언가를 삼킴 · 무엇인지 못 봄' }, { c: 'odd', k: '평소와 다른 행동' }, { c: 'other', k: '기타 특이사항' }
+      { c: 'low', k: '평소보다 처짐' }, { c: 'breath', k: '호흡이 평소와 다름' }, { c: 'gait', k: '걷는 자세가 달라짐' }, { c: 'stop', k: '갑자기 멈추거나 주저함' }, { c: 'ate', k: '길에서 무언가를 주워 먹음', ph: '예: 풀숲에서 무언가를 삼킴 · 무엇인지 못 봄' }, { c: 'odd', k: '평소와 다른 행동' }, { c: 'other', k: '그 밖의 특이 사항' }
     ]]
   ];
   var LEGS = ['왼쪽 앞다리', '오른쪽 앞다리', '왼쪽 뒷다리', '오른쪽 뒷다리', '잘 모르겠음'];
@@ -31,7 +31,7 @@
     if (!walkId && wa) { if (!wa.id) { wa.id = uid(); save(); } walkId = wa.id; }
     ctx = { walkId: walkId || '', end: !!fromEnd, kind: '', d: '', detail: '', photo: '' };
     var live = !!(wa && wa.id === ctx.walkId);
-    var h = '<div class="sheet-grab"></div><div class="sheet-head"><div class="t">산책 중 이상한 점</div><button class="icon-btn" style="width:44px;height:44px" data-ws="cancel" aria-label="닫기">✕</button></div><div style="padding:0 18px 20px">' +
+    var h = '<div class="sheet-grab"></div><div class="sheet-head"><div class="t">산책 중 특이 사항</div><button class="icon-btn" style="width:44px;height:44px" data-ws="cancel" aria-label="닫기">✕</button></div><div style="padding:0 18px 20px">' +
       '<p class="tiny muted" style="margin:0 0 10px;line-height:1.6">평소와 달랐던 점을 골라 주시길 바랍니다. 다음 화면에서 메모와 사진을 더할 수 있습니다.</p>';
     GROUPS.forEach(function (g) {
       h += '<div class="tiny" style="margin:12px 0 6px;color:var(--ink-3);font-weight:600">' + esc(g[0]) + '</div><div class="chip-wrap">' + g[1].map(function (x) {
@@ -77,7 +77,7 @@
   function saveRec() {
     var n = document.getElementById('wsNote');
     var rec = { id: uid(), ts: new Date().toISOString(), walkId: ctx.walkId || '', kind: ctx.kind, code: kindOf(ctx.kind).c || 'other', detail: ctx.detail || '', note: n ? n.value.trim().slice(0, 120) : '', photo: ctx.photo || '', by: '나' };
-    list().push(rec); closeSheet(); save(); render(); toast('산책 중 이상한 점을 기록했습니다');
+    list().push(rec); closeSheet(); save(); render(); toast('산책 중 특이 사항을 기록했습니다');
     backToEnd();
   }
   function del(id) {
@@ -89,20 +89,20 @@
   /* 산책 기록 줄에 붙는 표시 */
   function tags(walkId) {
     var a = forWalk(walkId); if (!a.length) return '';
-    return '<span class="tag a" style="margin-left:4px" title="' + esc(a.map(function (x) { return x.kind; }).join(', ')) + '">이상한 점 ' + a.length + '</span>';
+    return '<span class="tag a" style="margin-left:4px" title="' + esc(a.map(function (x) { return x.kind; }).join(', ')) + '">특이 사항 ' + a.length + '</span>';
   }
   /* 산책 종료 창에 들어가는 칸 */
   function endField(walkId) {
     var a = forWalk(walkId);
-    return '<div class="field" style="margin-top:12px" data-ds-new="2026-11-17"><label>산책 중 이상한 점 — 선택</label><div class="chip-wrap"><button class="chip" data-ws="open-end" data-w="' + esc(walkId) + '">이상한 점 기록하기</button></div>' +
+    return '<div class="field" style="margin-top:12px" data-ds-new="2026-11-17"><label>산책 중 특이 사항 — 선택</label><div class="chip-wrap"><button class="chip" data-ws="open-end" data-w="' + esc(walkId) + '">특이 사항 기록하기</button></div>' +
       (a.length ? '<div class="tiny" style="margin-top:8px;color:var(--green)">이번 산책에 기록했습니다: ' + esc(a.map(function (x) { return x.kind + (x.detail ? '(' + x.detail + ')' : ''); }).join(' · ')) + '</div>'
         : '<div class="tiny muted" style="margin-top:6px">다리를 절거나, 평소보다 처지거나, 걷는 모습이 달랐다면 남겨 두시길 바랍니다. 쌓이면 변화를 볼 수 있습니다.</div>') + '</div>';
   }
   /* 활동 화면의 히스토리 카드: 최근 90일 */
   function card() {
     var from = Date.now() - 90 * 864e5, a = list().filter(function (x) { return new Date(x.ts).getTime() >= from; }).sort(function (p, q) { return new Date(q.ts) - new Date(p.ts); });
-    var h = '<div class="sec-head" data-ds-new="2026-11-17"><h2 data-fold-label="이상한 점">산책 중 이상한 점</h2><span class="rule"></span><span class="side">최근 90일 <b>' + a.length + '</b></span></div><div class="card card-pad">';
-    if (!a.length) return h + '<p class="tiny muted" style="margin:0 0 10px;line-height:1.6">산책하다가 평소와 다른 점을 보면 남겨 두시길 바랍니다. 기록이 쌓이면 어떤 점이 얼마나 자주 보였는지 여기에서 볼 수 있습니다.</p><button class="btn btn-line btn-sm" data-ws="open">이상한 점 기록하기</button></div>';
+    var h = '<div class="sec-head" data-ds-new="2026-11-17"><h2 data-fold-label="특이 사항">산책 중 특이 사항</h2><span class="rule"></span><span class="side">최근 90일 <b>' + a.length + '</b></span></div><div class="card card-pad">';
+    if (!a.length) return h + '<p class="tiny muted" style="margin:0 0 10px;line-height:1.6">산책하다가 평소와 다른 점을 보면 남겨 두시길 바랍니다. 기록이 쌓이면 어떤 점이 얼마나 자주 보였는지 여기에서 볼 수 있습니다.</p><button class="btn btn-line btn-sm" data-ws="open">특이 사항 기록하기</button></div>';
     var cnt = {}, order = []; a.forEach(function (x) { if (!cnt[x.kind]) { cnt[x.kind] = 0; order.push(x.kind); } cnt[x.kind]++; });
     order.sort(function (p, q) { return cnt[q] - cnt[p]; }); var mx = cnt[order[0]] || 1;
     h += order.slice(0, 6).map(function (k) {
@@ -115,7 +115,7 @@
         '<button class="wk-btn del" data-ws="del" data-id="' + esc(x.id) + '" title="삭제">✕</button></div>';
     }).join('') + '</div>';
     h += '<p class="tiny muted" style="margin:10px 0 0;line-height:1.6">참고용 기록입니다. 같은 점이 여러 번 보이면 날짜와 함께 동물병원에 보여 주시길 바랍니다.</p>' +
-      '<button class="btn btn-line btn-sm" style="margin-top:10px" data-ws="open">이상한 점 기록하기</button></div>';
+      '<button class="btn btn-line btn-sm" style="margin-top:10px" data-ws="open">특이 사항 기록하기</button></div>';
     return h;
   }
 

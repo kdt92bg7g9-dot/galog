@@ -1,3 +1,7 @@
+## v3.53.135 — Pet walk notes renamed (2026-11-18)
+
+- Renamed the walk notes section in Korean. How you record and what you've saved stay the same.
+
 ## v3.53.134 — Fairer daily gift and wheel in Tailstar (2026-11-18)
 
 - The “day” for the daily gift and star wheel now follows server time rather than your device clock.

@@ -484,7 +484,7 @@ window.DS_PET_HEALTH = (function () {
     const o = window.__wnDraft; window.__wnDraft = null; if (!o) return;
     Object.keys(o).forEach(i => { const e = ph(i); if (e) { e.value = o[i]; if (i === 'wnKm') e.dataset.t = '1'; } });
   };
-  window.PetHealthBack = function () { return backToWalk(); };   /* 「이상한 점」 기록 뒤 산책 종료 창으로 돌아오기(walksigns.js) */
+  window.PetHealthBack = function () { return backToWalk(); };   /* 「특이 사항」 기록 뒤 산책 종료 창으로 돌아오기(walksigns.js) */
   function backToWalk() {
     /* 산책 종료 창에서 배변·배뇨를 기록하러 갔다면, 저장하거나 취소한 뒤 다시 산책 종료 창으로 돌아옵니다(여러 번 기록할 수 있게 — 2026-11-12 대표 지시) */
     const eid = window.__hEndBack; if (eid) { window.__hEndBack = null; setTimeout(() => { walkEndModal(eid); window.__hEndKg = null; }, 0); return true; }
