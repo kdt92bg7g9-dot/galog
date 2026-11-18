@@ -1144,7 +1144,6 @@
     var seg = [['light', '밝게'], ['dark', '어둡게'], ['system', '기기대로']].map(function (m) { return '<button type="button" data-theme="' + m[0] + '"' + (mode === m[0] ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + m[1] + '</button>'; }).join('');
     openSheet('<div class="sh-h" style="align-items:flex-start"><span style="display:flex;gap:14px;align-items:center;min-width:0"><span class="ac-av big">' + esc(initial()) + '</span><span style="display:flex;flex-direction:column;gap:3px;min-width:0"><b style="font-size:18px">' + esc(ME.name || '이름 없음') + '</b><span class="sub" style="overflow-wrap:anywhere">' + esc(ME.email) + '</span><span class="tag" style="align-self:flex-start;color:var(--u-acc);background:var(--u-soft)">최고관리자</span></span></span>' + XB + '</div>'
       + '<div class="ac-list">' + row('/account.html', I.user, '내 계정', '이름 · 이메일 · 비밀번호 · 탈퇴') + row('/account.html#notif', I.bell, '알림 설정', '받을 알림 고르기')
-      + '<div class="ac-row" style="cursor:default">' + ic(I.sun) + '<b style="flex:1">화면</b><span class="ac-seg">' + seg + '</span></div>'
       + row('/support.html', I.help, '도움말 · 문의') + row('/policies/terms.html', I.doc, '이용약관') + row('/policies/privacy.html', I.doc, '개인정보 처리방침')
       + '</div><button type="button" class="btn" id="logoutBtn" style="background:var(--u-surf);color:var(--u-ink);border:1.5px solid var(--u-hair2);gap:8px">' + ic(I.out) + '로그아웃</button>', true);
   }
@@ -1253,6 +1252,7 @@
       var u = s.data.session.user || {}, md = u.user_metadata || {};
       UID = u.id; ME.email = u.email || ''; ME.name = String(md.display_name || md.full_name || md.name || ME.email.split('@')[0] || '');
       $('acBtn').textContent = initial();
+      try { sb.rpc('my_unread_count').then(function (r) { if (r && !r.error && +r.data > 0) $('bellDot').hidden = false; }, function () {}); } catch (e2) {}
       applyColors();
       S.mym = YM; $('gate').hidden = true; $('app').hidden = false; setSpace('all');
       await load(); render();

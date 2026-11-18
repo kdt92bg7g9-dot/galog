@@ -10,7 +10,8 @@
   /* 기본은 다크(대표 지시 2026-11-11). 「시스템」을 고른 사람만 기기 설정을 따라갑니다. 이미 라이트·다크를 고른 기기는 그대로 둡니다 */
   /* v3.14.2(2026-11-12 대표 지시): 예전에 라이트로 골라 둔 기기도 한 번 기본(다크)으로 되돌립니다. 화면 모양 설정만 바뀌고 기록은 건드리지 않습니다. */
   try { if (localStorage.getItem(KEY + '-rev') !== '2') { localStorage.removeItem(KEY); localStorage.setItem(KEY + '-rev', '2'); } } catch (e) {}
-  function mode() { var m = null; try { m = localStorage.getItem(KEY); } catch (e) {} return m === 'dark' || m === 'light' || m === 'system' ? m : 'dark'; }
+  /* 2026-11-19 대표 지시: 밝은 화면 하나만 — 어두운 화면 · 기기대로는 없앰. 예전에 고른 값은 지우지 않고 쓰지만 않습니다 */
+  function mode() { return 'light'; }
   function eff(m) { return m === 'dark' ? 'dark' : m === 'light' ? 'light' : (mq && !mq.matches ? 'light' : 'dark'); }
   function apply() {
     var m = mode(), t = eff(m);
@@ -28,7 +29,7 @@
   window.DS_THEME = {
     get: mode,
     effective: function () { return eff(mode()); },
-    set: function (m) { try { localStorage.setItem(KEY, m === 'light' || m === 'system' ? m : 'dark'); } catch (e) {} apply(); }
+    set: function () { apply(); }
   };
   apply();
 
@@ -73,6 +74,7 @@
   window.addEventListener('storage', function (e) { if (e.key === KEY) apply(); });
   /* 화면 모드 선택 상자 — 어디서든 DS_THEME.mount(요소) 로 같은 모양을 그립니다 */
   window.DS_THEME.mount = function (el) {
+    if (el) { el.hidden = true; el.style.display = 'none'; } return;   /* 화면 모드 고르기를 없앰(2026-11-19) */
     if (!el) return;
     var L = [['system', '시스템'], ['light', '라이트'], ['dark', '다크']];
     function draw() {
@@ -91,6 +93,7 @@
      자리는 data-ds-thbar 가 붙은 요소(공통 위쪽 줄 #cb-theme · 홈 #os-theme). 설정은 지금처럼 이 기기에만 저장합니다. */
   var TB = [['system', '시스템', '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'], ['dark', '다크', '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'], ['light', '라이트', '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>']];
   window.DS_THEME.mountBar = function (el) {
+    if (el) { el.hidden = true; el.style.display = 'none'; } return;   /* 화면 모드 단추를 없앰(2026-11-19) */
     if (!el || el.getAttribute('data-ds-thbar') === 'on') return;
     el.setAttribute('data-ds-thbar', 'on'); el.className = (el.className ? el.className + ' ' : '') + 'ds-thb'; el.setAttribute('role', 'radiogroup'); el.setAttribute('aria-label', '화면 모드');
     function draw() {

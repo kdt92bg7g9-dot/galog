@@ -31,7 +31,11 @@
       /* 홈 = 서비스 고르기만(2026-11-19 대표 지시 「결과적으로 이 화면은 없어야」): 인사말 · 한 줄 기록 · 오늘 기록 칩 · 일정을 숨기고, 가계부 · 반려동물 · 이력서 · 운동 넷만 묶은 가계부 화면과 같은 카드 모양으로. 일정은 주소에 ?cal=1 이 있을 때만(한 줄 기록의 「캘린더에서 보기」) */
       + 'html[data-ds-hfold="1"] .os-hero-l > *:not(#ds-pick){display:none!important}html[data-ds-hfold="1"] :is(#ds-reco,#ds-cross,#ds-resume,#os-widgets,#os-wadd,#os-wedit){display:none!important}html[data-ds-hfold="1"]:not([data-ds-calonly]) #ds-cal{display:none!important}html[data-ds-calonly] #ds-pick{display:none!important}'
       + '#ds-pick{display:flex;flex-direction:column;gap:12px;width:100%;max-width:560px;margin:8px auto 0}'
-      + '#ds-pick h1{margin:0 0 6px;font-size:24px;font-weight:800;letter-spacing:-.03em;line-height:1.3;color:var(--u-ink,var(--white,#F3F1EC))}'
+      /* 위쪽 어두운 띠를 없애고(2026-11-19 대표 지시) 알림 · 내 계정 단추만 제목 줄 오른쪽에 */
+      + 'html[data-ds-hfold="1"] #os-bar{display:none!important}html[data-ds-hfold="1"] #os-main{padding-top:calc(env(safe-area-inset-top) + 18px)!important}'
+      + '#ds-pick .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 6px}#ds-pick .rt{display:inline-flex;gap:8px;flex:none}'
+      + '#ds-pick .rb{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--u-hair2,var(--hair2,rgba(127,127,127,.35)));background:var(--u-surf,var(--coal,#fff));color:var(--u-ink,var(--white,#1A1A1D));cursor:pointer;text-decoration:none;padding:0}#ds-pick .rb.me{background:var(--u-ink,var(--white,#1A1A1D));color:var(--u-bg,var(--bg,#F4F3EF));border-color:transparent}'
+      + '#ds-pick h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.03em;line-height:1.3;color:var(--u-ink,var(--white,#F3F1EC))}'
       + '#ds-pick button.pk{display:flex;align-items:center;gap:14px;width:100%;min-height:78px;padding:16px 18px;border-radius:22px;border:1px solid var(--u-hair,var(--hair,rgba(127,127,127,.28)));background:var(--u-surf,var(--coal,#141416));color:var(--u-ink,var(--white,#F3F1EC));font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s ease,border-color .15s ease}'
       + '#ds-pick button.pk:active{transform:scale(.98)}#ds-pick button.pk:hover,#ds-pick button.pk:focus-visible{border-color:var(--c);outline:none}'
       + '#ds-pick .ic{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:color-mix(in srgb,var(--c) 20%,transparent);color:var(--c)}#ds-pick .ic svg{width:24px;height:24px}'
@@ -101,12 +105,13 @@
     var host = document.querySelector('.os-hero-l'); if (!host) return false;
     var lt = root.getAttribute('data-ds-theme') === 'light', SV = window.DS_SERVICES || [];
     var box = document.createElement('nav'); box.id = 'ds-pick'; box.setAttribute('aria-label', '서비스 고르기');
-    box.innerHTML = '<h1>어디로 가시겠습니까?</h1>' + PICK.map(function (x) {
+    box.innerHTML = '<div class="hd"><h1>어디로 가시겠습니까?</h1><span class="rt"><button type="button" class="rb" data-bell="1" aria-label="알림"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></button><a class="rb me" href="/account.html" aria-label="내 계정"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></a></span></div>' + PICK.map(function (x) {
       var sv = SV.filter(function (v) { return v.key === x[0]; })[0] || {};
       return '<button type="button" class="pk" data-pick="' + x[0] + '" style="--c:' + ((lt ? sv.light : sv.dark) || '#C3B4F2') + '"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + PIC[x[0]] + '</svg></span><span class="tx"><b>' + x[1] + '<i aria-hidden="true"></i></b><small>' + x[2] + '</small></span><svg class="ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>';
     }).join('');   /* 2026-11-19 대표 지시: 「분석 보고서 보기」 · 「이어서 써 보기」도 홈에서 뺌 — 홈은 서비스 넷만 */
     box.addEventListener('click', function (e) {
       if (e.target.closest && e.target.closest('[data-rp]')) { try { window.DS_FAX && window.DS_FAX.open(); } catch (x) {} return; }
+      if (e.target.closest && e.target.closest('[data-bell]')) { var bl = document.getElementById('os-bell'); if (bl) bl.click(); return; }
       var b = e.target.closest && e.target.closest('[data-pick]'); if (!b) return;
       var k = b.getAttribute('data-pick'), tile = document.querySelector('#os-dock [data-app="' + k + '"]');
       if (tile) { tile.click(); return; }   /* 홈의 여는 길(이용 범위 확인 포함)을 그대로 씁니다 */

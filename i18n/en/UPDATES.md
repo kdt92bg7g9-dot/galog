@@ -1,3 +1,6 @@
+## v3.53.177 — Light appearance everywhere (2026-11-19)
+
+- Every screen now uses the light appearance, and a notifications button sits at the top of the screen.
 ## v3.53.176 — One header across services (2026-11-19)
 
 - Pet care, resume and sports now share the same header as the ledger. Select the name to switch services.
