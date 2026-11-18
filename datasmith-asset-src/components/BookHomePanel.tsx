@@ -7,7 +7,7 @@ import type { Asset } from '@/lib/types';
 import { loadAssets, loadBook, removeBookRow } from '@/lib/storage';
 import { formatKrw } from '@/lib/format';
 import { useRemoteRefresh } from '@/lib/useRemoteRefresh';
-import { categoryLabel, fixedForMonth, monthLabel, monthOf, monthSummary, spentDiff, todayText, type BookEntry, type BookRow } from '@/lib/book';
+import { assetNewHref, assetSource, categoryLabel, fixedForMonth, isAssetable, monthLabel, monthOf, monthSummary, spentDiff, todayText, type BookEntry, type BookRow } from '@/lib/book';
 import BookSummaryView from './BookSummaryView';
 
 export default function BookHomePanel() {
@@ -62,6 +62,13 @@ export default function BookHomePanel() {
                 <div className="bk-it"><b>{categoryLabel(e.category)}</b><span>{e.date.slice(5).replace('-', '/')}{e.memo ? ' · ' + e.memo : ''}</span></div>
                 <b className={'num bk-amt ' + (e.kind === 'income' ? 'bk-in' : '')}>{e.kind === 'income' ? '+' : '-'}{formatKrw(e.amount)}</b>
                 <div className="bk-ops">
+                  {/* 지출 → 물건(2026-11-18 대표 지적: 여기에는 「물건으로」가 없었음) — 가계부 목록과 같은 기준 */}
+                  {isAssetable(e, rows) ? (() => {
+                    const x = assetSource(e, rows), has = assets.find((v) => v.name === x.name && v.purchasePrice === x.price && v.purchaseDate === x.date);
+                    return has
+                      ? <Link prefetch={false} href={'/assets/view/?id=' + encodeURIComponent(has.id)} className="btn-mini-ghost">물건 보기</Link>
+                      : <Link prefetch={false} href={assetNewHref(x)} className="btn-mini-ghost">물건으로</Link>;
+                  })() : null}
                   <Link prefetch={false} href={'/book/?edit=' + encodeURIComponent(e.id)} className="btn-mini-ghost">고치기</Link>
                   <button type="button" className={'btn-mini-ghost' + (armed === e.id ? ' bk-danger' : '')} onClick={() => del(e.id)}>{armed === e.id ? '한 번 더 누르면 지웁니다' : '지우기'}</button>
                 </div>

@@ -518,7 +518,8 @@
    "link_svc",
    "sort",
    "created_at",
-   "updated_at"
+   "updated_at",
+   "note"
   ],
   "ds_proj_members": [
    "id",

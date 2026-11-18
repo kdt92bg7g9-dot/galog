@@ -307,3 +307,35 @@ export function installMemo(memo: string | undefined, i: number, n: number): str
   const head = (memo ?? '').trim().slice(0, Math.max(0, MAX_MEMO - tag.length - 1));
   return head ? `${head} ${tag}` : tag;
 }
+
+// ---------------------------------------------------------------------
+// 지출 → 물건(자산)으로 등록할 때 쓰는 이름 · 구입가 · 구입일 (가계부 목록과 대시보드 「최근에 적은 기록」이 같이 씀, 2026-11-18)
+//   · 할부로 나눠 적은 줄(메모 끝 「(할부 2/3)」)은 한 줄 값이 아니라 그 묶음 전체: 이름은 표시를 뗀 메모, 구입가는 묶음 합계, 구입일은 첫 달 날짜.
+//   · 묶음은 같은 분류 · 같은 메모 · 같은 개월 수이고 달이 차례로 이어지는 줄로 찾습니다. 일부를 지웠으면 남은 줄의 합계로 봅니다.
+// ---------------------------------------------------------------------
+const INST_TAG = /\s*\(할부 (\d+)\/(\d+)\)$/;
+export type AssetSource = { name: string; price: number; date: string };
+export function assetSource(e: BookEntry, rows: BookRow[]): AssetSource {
+  const m = INST_TAG.exec(e.memo ?? '');
+  const plain = (memo: string | undefined) => (memo ?? '').replace(INST_TAG, '').trim();
+  if (!m) return { name: (e.memo || categoryLabel(e.category)).slice(0, 60), price: e.amount, date: e.date };
+  const i = Number(m[1]), n = Number(m[2]), base = plain(e.memo), first = shiftMonth(monthOf(e.date), -(i - 1));
+  const set = entriesOf(rows).filter((r) => {
+    if (r.kind !== 'expense' || r.category !== e.category || plain(r.memo) !== base) return false;
+    const t = INST_TAG.exec(r.memo ?? '');
+    return !!t && Number(t[2]) === n && monthOf(r.date) === shiftMonth(first, Number(t[1]) - 1);
+  });
+  const list = set.length ? set : [e];
+  return {
+    name: (base || categoryLabel(e.category)).slice(0, 60),
+    price: list.reduce((a, r) => a + r.amount, 0),
+    date: list.reduce((a, r) => (r.date < a ? r.date : a), list[0].date),
+  };
+}
+/** 오래 쓰는 물건일 수 있는 지출만(먹거리 · 교통 · 주거 · 병원 · 경조사 빼고, 3만 원 이상 — 할부는 묶음 합계로 봄) */
+export function isAssetable(e: BookEntry, rows: BookRow[]): boolean {
+  return e.kind === 'expense' && !/^(food|cafe|transport|housing|health|event|fixed|bizexp)$/.test(e.category) && assetSource(e, rows).price >= 30000;
+}
+export function assetNewHref(src: AssetSource): string {
+  return '/assets/new/?qa=1&name=' + encodeURIComponent(src.name) + '&price=' + src.price + '&date=' + src.date;
+}

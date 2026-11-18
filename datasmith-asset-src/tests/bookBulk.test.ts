@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { checkDrafts, parsePasted, readAmount, readDate, readKind, parseXlsx } from '../lib/bookBulk';
 import { buildBookXlsx } from '../lib/bookXlsx';
-import { makeEntry, repeatDates, MAX_REPEAT, splitInstallment, installMemo, MAX_MEMO } from '../lib/book';
+import { makeEntry, repeatDates, MAX_REPEAT, splitInstallment, installMemo, MAX_MEMO, assetSource, isAssetable, type BookRow } from '../lib/book';
 
 const T = '2026-11-13';
 describe('가계부 여러 건 읽기', () => {
@@ -66,5 +66,23 @@ describe('무이자 할부 나누기', () => {
     expect(installMemo('', 1, 3)).toBe('(할부 1/3)');
     const m = installMemo('가'.repeat(200), 12, 12);
     expect(m.length).toBeLessThanOrEqual(MAX_MEMO); expect(m.endsWith('(할부 12/12)')).toBe(true);
+  });
+});
+
+describe('지출 → 물건: 할부 묶음은 합계로', () => {
+  const mk = (id: string, date: string, amount: number, memo: string, category = 'etc') => makeEntry({ kind: 'expense', date, amount, category, memo }, id)!;
+  const rows: BookRow[] = [mk('a', '2026-11-18', 81898, '시계 (할부 1/3)'), mk('b', '2026-12-18', 81896, '시계 (할부 2/3)'), mk('c', '2027-01-18', 81896, '시계 (할부 3/3)'), mk('d', '2026-11-18', 50000, '의자')];
+  it('어느 줄에서 눌러도 이름 · 총액 · 첫 달 날짜', () => {
+    for (const r of rows.slice(0, 3)) expect(assetSource(r as never, rows)).toEqual({ name: '시계', price: 245690, date: '2026-11-18' });
+    expect(assetSource(rows[3] as never, rows)).toEqual({ name: '의자', price: 50000, date: '2026-11-18' });
+  });
+  it('한 줄은 3만 원이 안 돼도 묶음 합계로 물건이 될 수 있음', () => {
+    const small: BookRow[] = [mk('x', '2026-11-18', 20000, '이어폰 (할부 1/3)'), mk('y', '2026-12-18', 20000, '이어폰 (할부 2/3)'), mk('z', '2027-01-18', 20000, '이어폰 (할부 3/3)')];
+    expect(isAssetable(small[0] as never, small)).toBe(true);
+    expect(isAssetable(mk('q', '2026-11-18', 20000, '이어폰') as never, small)).toBe(false);
+  });
+  it('같은 물건을 다른 달에 또 할부로 사도 섞이지 않음', () => {
+    const two: BookRow[] = [...rows, mk('e', '2027-03-18', 81898, '시계 (할부 1/3)'), mk('f', '2027-04-18', 81896, '시계 (할부 2/3)'), mk('g', '2027-05-18', 81896, '시계 (할부 3/3)')];
+    expect(assetSource(two[5] as never, two)).toEqual({ name: '시계', price: 245690, date: '2027-03-18' });
   });
 });

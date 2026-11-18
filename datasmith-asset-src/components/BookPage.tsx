@@ -14,7 +14,7 @@ import { moneyToNumber } from '@/lib/moneyText';
 import { koreanDate } from '@/lib/dateText';
 import {
   BUDGET_ALL, EXPENSE_CATEGORIES, INCOME_CATEGORIES, MAX_MEMO, budgetAlerts, budgetsOf, type BudgetAlert, categoryLabel, fixedForMonth, groupByDate, makeBudget, makeEntry,
-  installMemo, MAX_INSTALL, MAX_REPEAT, monthLabel, monthOf, monthSummary, repeatDates, shiftMonth, spentDiff, splitInstallment, todayText, type BookEntry, type BookKind, type BookRow,
+  assetNewHref, assetSource, installMemo, isAssetable, MAX_INSTALL, MAX_REPEAT, monthLabel, monthOf, monthSummary, repeatDates, shiftMonth, spentDiff, splitInstallment, todayText, type BookEntry, type BookKind, type BookRow,
 } from '@/lib/book';
 import { loadHousehold, type HouseholdMember } from '@/lib/household';
 import { pushNotice } from '@/lib/notifications';
@@ -50,6 +50,14 @@ export default function BookPage() {
   const [budgetOpen, setBudgetOpen] = useState(false);
   const [budgetDraft, setBudgetDraft] = useState<Record<string, string>>({});
   const formRef = useRef<HTMLElement>(null);
+  const listRef = useRef<HTMLElement>(null);
+  /* 저장한 뒤 뜨는 창(2026-11-18 대표 지시 「등록됐는지 모르겠음 — 계속 등록하기 · 대시보드로 이동하기 선택권을」) */
+  const [done, setDone] = useState<{ title: string; detail: string } | null>(null);
+  useEffect(() => {
+    if (!done) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setDone(null); };
+    window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey);
+  }, [done]);
   // 함께 보기
   const [shareReady, setShareReady] = useState(false);
   const [members, setMembers] = useState<HouseholdMember[]>([]);
@@ -165,17 +173,25 @@ export default function BookPage() {
       try { if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(al.step >= 100 ? [120, 80, 120] : 120); } catch { /* 진동을 지원하지 않는 기기 */ }
     }
     setMsg(form.id ? '고친 내용을 저장했습니다.' : inst > 1 ? `${formatKrw(amount)}을 ${inst}개월로 나눠 적었습니다. 이번 달 ${formatKrw(parts[0])}, 다음 달부터 ${formatKrw(parts[1])}씩 같은 날짜로 적어 두었습니다(각각 고치거나 지울 수 있습니다).` : `${form.kind === 'expense' ? '지출' : '수입'} ${formatKrw(amount)}을 적었습니다.` + (more ? ` 다음 ${more}달에도 같은 날짜로 적어 두었습니다(각각 고치거나 지울 수 있습니다).` : ''));
-    setToAsset(!form.id && assetable(next) && !assetOf(next) ? next : null);
+    /* 할부로 나눠 적은 것은 물건으로 등록할 때 총액 · 원래 이름으로(첫 달 몫 · 「(할부 1/3)」이 아니라) */
+    const asSrc: BookEntry = inst > 1 ? { ...next, amount, memo: form.memo.trim() || undefined } : next;
+    setToAsset(!form.id && assetable(asSrc) && !assetOf(asSrc) ? asSrc : null);
+    setDone({
+      title: form.id ? '고친 내용을 저장했습니다' : inst > 1 ? `${inst}개월로 나눠 기록했습니다` : '기록했습니다',
+      detail: form.id ? `${categoryLabel(next.category)} · ${formatKrw(next.amount)}`
+        : inst > 1 ? `${categoryLabel(next.category)} · 총 ${formatKrw(amount)} — 이번 달 ${formatKrw(parts[0])}, 다음 달부터 ${formatKrw(parts[1])}씩`
+        : `${next.kind === 'expense' ? '지출' : '수입'} · ${categoryLabel(next.category)} · ${formatKrw(amount)}` + (more ? ` · 다음 ${more}달에도 같은 날짜로` : ''),
+    });
     setToBiz(!form.id && next.kind === 'expense' && next.category === 'bizexp' ? next : null);
     setForm({ ...blank(form.kind), date: form.date, category: form.category }); setRepCustom(false); setInstCustom(false);
   }
 
-  /* 오래 쓰는 물건일 수 있는 지출만(먹거리·교통·주거·병원·경조사 빼고, 3만 원 이상) */
-  function assetable(e: BookEntry): boolean { return e.kind === 'expense' && e.amount >= 30000 && !/^(food|cafe|transport|housing|health|event|fixed|bizexp)$/.test(e.category); }
-  function assetName(e: BookEntry): string { return (e.memo || categoryLabel(e.category)).slice(0, 60); }
+  /* 지출 → 물건: 이름 · 구입가 · 구입일은 lib/book.ts assetSource 가 정합니다(할부 묶음은 합계 · 첫 달 날짜 · 표시 뗀 이름) */
+  function assetable(e: BookEntry): boolean { return isAssetable(e, rows); }
+  function assetName(e: BookEntry): string { return assetSource(e, rows).name; }
   /* 이미 물건으로 등록했는지: 같은 이름·구입가·구입일인 물건이 있으면 그 물건 */
-  function assetOf(e: BookEntry): Asset | undefined { const n = assetName(e); return assets.find((a) => a.name === n && a.purchasePrice === e.amount && a.purchaseDate === e.date); }
-  function assetHref(e: BookEntry): string { return '/assets/new/?qa=1&name=' + encodeURIComponent(assetName(e)) + '&price=' + e.amount + '&date=' + e.date; }
+  function assetOf(e: BookEntry): Asset | undefined { const x = assetSource(e, rows); return assets.find((a) => a.name === x.name && a.purchasePrice === x.price && a.purchaseDate === x.date); }
+  function assetHref(e: BookEntry): string { return assetNewHref(assetSource(e, rows)); }
 
   /* 자주 적는 기록(2026-11-15 대표 지시): 최근 90일에 같은 종류·분류·금액·메모로 2번 넘게 적은 것 4개 — 누르면 오늘 날짜로 바로 적고 되돌릴 수 있습니다 */
   const quick = useMemo(() => {
@@ -358,6 +374,31 @@ export default function BookPage() {
         ))}
       </section>
 
+      {done && (
+        <div className="bk-done-back" role="dialog" aria-modal="true" aria-labelledby="bk-done-t">
+          <button type="button" aria-label="닫기" className="bk-done-x" onClick={() => setDone(null)} />
+          <div className="bk-done">
+            <span className="bk-done-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
+            <h3 id="bk-done-t" className="bk-done-t">{done.title}</h3>
+            <p className="bk-done-d num">{done.detail}</p>
+            {alerts.map((al) => (
+              <p key={'d' + al.category + al.step} className={'bk-alert' + (al.step >= 100 ? ' bk-alert-over' : '')} role="alert">{al.title}<span className="num">{al.detail}</span></p>
+            ))}
+            {toAsset ? (
+              <Link prefetch={false} href={assetHref(toAsset)} className="bk-done-more">「{assetName(toAsset)}」을 물건으로도 등록 <span aria-hidden="true">›</span></Link>
+            ) : null}
+            {toBiz ? (
+              <button type="button" className="bk-done-more" onClick={() => { setDone(null); sendToBiz(toBiz); }}>매출·손익에 비용으로 적기 <span aria-hidden="true">›</span></button>
+            ) : null}
+            <div className="bk-done-acts">
+              <button type="button" className="btn-primary" autoFocus onClick={() => { setDone(null); setTimeout(() => { formRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }); (formRef.current?.querySelector('.bk-grid input') as HTMLInputElement | null)?.focus(); }, 60); }}>계속 적기</button>
+              <button type="button" className="btn-ghost" onClick={() => { setDone(null); setTimeout(() => listRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 60); }}>이번 달 내역 보기</button>
+              <Link prefetch={false} href="/" className="btn-ghost">대시보드로 가기</Link>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* 여러 건 한꺼번에(2026-11-13) */}
       <BookBulk onSaved={(nr, n) => { setRows(nr); setMsg(''); const first = nr.find((r) => r.type === 'entry'); if (first && 'date' in first) setYm(monthOf(first.date)); void n; }} />
 
@@ -397,7 +438,7 @@ export default function BookPage() {
       <BizLinkPanel compact />
 
       {/* 날짜별 목록 */}
-      <section className="card card-pad" aria-label="기록 목록">
+      <section ref={listRef} className="card card-pad" aria-label="기록 목록">
         <div className="flex items-baseline justify-between"><h3 className="h-sec">기록</h3><span className="chip">{summary.count}건</span></div>
         {groups.length === 0 ? (
           <p className="sub-2 mt-1.5">{monthLabel(ym)}에 적은 기록이 없습니다.</p>

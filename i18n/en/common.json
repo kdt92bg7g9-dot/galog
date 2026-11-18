@@ -4775,5 +4775,6 @@
  "운동화 30만원 3개월 할부": "sneakers $300 over 3 months",
  "무이자 할부 — 총액을 달마다 나눠 적습니다": "Interest-free installments — the total is split across the months",
  "수입·지출 적기(품목 이름으로 분류 짐작 · 무이자 할부 나눠 적기), 한 달 요약과 분류별 예산(고정비 함께 계산)": "Log income and expenses (categories guessed from item names · split interest-free installments), monthly summary and category budgets (fixed costs included)",
- "의류·미용 지출을 석 달로 나눠 채워 둡니다": "Fills in a clothing expense split over three months"
+ "의류·미용 지출을 석 달로 나눠 채워 둡니다": "Fills in a clothing expense split over three months",
+ "할 일 기한·진행 막대, 기한 지난 할 일 표시, 할 일마다 예산 적기": "Due dates, progress bars and overdue flags, with a budget on each to-do"
 }

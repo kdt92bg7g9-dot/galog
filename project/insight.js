@@ -6,7 +6,7 @@
   var FIELDS = {
     ds_proj: { id: '-', user_id: '-', kind: '계획 종류', title: '-:직접 적은 이름(분석에 쓰지 않음)', start_on: '-:시작일(할 일 기간으로 대신 봄)', due_on: '-:목표일(할 일 기한으로 대신 봄)', budget: '예산을 정한 계획', status: '-:진행 상태', note: '-:메모', created_at: '-', updated_at: '-', done_at: '-' },
     ds_proj_members: { id: '-', proj_id: '함께 관리하는 계획인지(함께하는 사람이 있으면)', user_id: '-', email: '-:연락용 메일(분석에 쓰지 않음)', role: '-:권한(분석에 쓰지 않음)', status: '-:함께하기를 누른 사람만 서버에서 셈(ds_proj_shared_ids)', invited_by: '-', created_at: '-', accepted_at: '-' },
-    ds_proj_items: { id: '-', proj_id: '-', user_id: '-', type: '할 일·예산·메모 구분', title: '-:직접 적은 글', due_on: '기한(결과 기준)', done: '마침(결과)', done_at: '마친 날(결과)', amount: '-:금액(예산 화면에서 씀)', paid: '-:쓴 것 표시(예산 화면에서 씀)', link_svc: '다른 서비스로 이어 준 할 일', sort: '-', created_at: '미리 적어 둔 기간', updated_at: '-' }
+    ds_proj_items: { id: '-', proj_id: '-', user_id: '-', type: '할 일·예산·메모 구분', title: '-:직접 적은 글', due_on: '기한(결과 기준)', done: '마침(결과)', done_at: '마친 날(결과)', amount: '-:금액(예산 화면에서 씀)', paid: '-:쓴 것 표시(예산 화면에서 씀)', note: '-:직접 적은 글(할 일 메모)', link_svc: '다른 서비스로 이어 준 할 일', sort: '-', created_at: '미리 적어 둔 기간', updated_at: '-' }
   };
   var KIND = { trip: '여행', move: '이사', baby: '출산 준비', job: '이직 준비', wedding: '결혼 준비', etc: '직접 만든' }, WD = '일월화수목금토';
   function all(q) { return Promise.resolve(q).then(function (r) { return (r && r.data) || []; }).catch(function () { return []; }); }

@@ -758,6 +758,21 @@ input:not(.input-compact), select:not(.input-compact) { text-align: left; }
 .bk-rep input { width: 88px; min-height: 44px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--u-hair2, var(--line)); background: var(--u-bg, transparent); color: inherit; font: inherit; font-size: 16px; text-align: center; }
 .bk-rep span { font-size: 13px; color: var(--u-mid, var(--ink-4)); }
 /* 무이자 할부 미리보기: 매달 얼마인지 크게, 풀이는 작게 (2026-11-18) */
+/* 저장한 뒤 뜨는 창: 기록됐다는 것을 분명히, 다음에 할 일을 고르게 (2026-11-18 대표 지시) */
+.bk-done-back { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; padding: 0; background: color-mix(in srgb, var(--u-ink, #000) 38%, transparent); }
+.bk-done-x { position: absolute; inset: 0; border: 0; background: transparent; cursor: default; }
+.bk-done { position: relative; width: 100%; max-width: 440px; padding: 26px 20px calc(env(safe-area-inset-bottom) + 20px); border-radius: 22px 22px 0 0; background: var(--u-surf, var(--surface, #fff)); color: var(--u-ink, inherit); border: 1px solid var(--u-hair2, var(--line)); text-align: center; box-shadow: 0 -12px 40px color-mix(in srgb, var(--u-ink, #000) 18%, transparent); animation: bkDoneUp .28s cubic-bezier(.2, .8, .2, 1) both; }
+.bk-done-ic { display: inline-grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--u-acc, var(--brand)); color: var(--u-on, #fff); animation: bkDonePop .42s cubic-bezier(.2, 1.4, .4, 1) .08s both; }
+.bk-done-t { margin: 14px 0 0; font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
+.bk-done-d { white-space: normal; overflow-wrap: anywhere; margin: 6px 0 0; font-size: 14.5px; line-height: 1.55; color: var(--u-ink2, var(--u-mid, inherit)); }
+.bk-done .bk-alert { text-align: left; margin-top: 12px; }
+.bk-done-more { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 48px; margin-top: 12px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--u-hair2, var(--line)); background: var(--u-soft, transparent); color: var(--u-ink, inherit); font-size: 14px; font-weight: 600; text-align: left; text-decoration: none; }
+.bk-done-acts { display: grid; gap: 8px; margin-top: 18px; }
+.bk-done-acts > * { width: 100%; min-height: 50px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+@media (min-width: 640px) { .bk-done-back { align-items: center; padding: 16px; } .bk-done { border-radius: 22px; padding-bottom: 22px; } }
+@keyframes bkDoneUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes bkDonePop { from { opacity: 0; transform: scale(.5); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .bk-done, .bk-done-ic { animation: none; } }
 .bk-inst { display: flex; flex-direction: column; gap: 3px; margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--u-hair2, var(--line)); background: var(--u-soft, transparent); }
 .bk-inst b { font-size: 17px; font-weight: 800; color: var(--u-ink, inherit); }
 .bk-inst span { font-size: 12.5px; line-height: 1.5; color: var(--u-mid, var(--ink-4)); }

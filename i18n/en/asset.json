@@ -807,7 +807,7 @@
  "알림을 보냈습니다.": "notified.",
  "이 코멘트": "This comment",
  "이 줄에 코멘트": "Comment on this line",
- "닫기": "",
+ "닫기": "Close",
  "지정한 사람만": "Selected people only",
  "누구에게 남길까요": "Who is this for?",
  "받는 사람": "Recipients",
@@ -4395,5 +4395,18 @@
  "씩 같은 날짜로 적어 두었습니다(각각 고치거나 지울 수 있습니다).": " on the same date each month (you can edit or delete each one).",
  "받는 사람의 DATASMITH 가입 이메일을 입력해 주시길 바랍니다.": "Enter the email the recipient uses for DATASMITH.",
  "DATASMITH 사용자에게 양도": "Transfer to a DATASMITH user",
- "스맛": "="
+ "스맛": "=",
+ "고친 내용을 저장했습니다": "Changes saved",
+ "개월로 나눠 기록했습니다": "-month split recorded",
+ "기록했습니다": "Recorded",
+ " \\xb7 총 ": " \\xb7 total ",
+ " — 이번 달 ": " — this month ",
+ "씩": " each",
+ " \\xb7 다음 ": " \\xb7 next ",
+ "달에도 같은 날짜로": " months on the same date too",
+ "」을 물건으로도 등록 ": "” — add as an item too ",
+ "매출\\xb7손익에 비용으로 적기 ": "Add to Sales & Profit as an expense ",
+ "계속 적기": "Keep adding",
+ "이번 달 내역 보기": "See this month's records",
+ "대시보드로 가기": "Go to dashboard"
 }

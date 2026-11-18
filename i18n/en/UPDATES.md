@@ -1,3 +1,10 @@
+## v3.53.153 — Save confirmation in the budget book · Budgets on project tasks (2026-11-18)
+
+- After you log an entry in the budget book, a "Recorded" sheet lets you keep adding, see this month's records or go to the dashboard.
+- Expenses split into installments can be added as an item with the full price and the original name, from the dashboard's recent records too.
+- Each task in a project can now have a budget. When you finish the task, the amount counts as spent.
+- Tapping "Add to calendar" on a project task more than once no longer creates duplicate events.
+
 ## v3.53.152 — See the duration as you type a résumé period (2026-11-18)
 
 - Under the period field of a résumé item, the duration (for example, 1 yr 11 mos) now appears as you type. If the format can't be read, a short tip shows how to write it.
