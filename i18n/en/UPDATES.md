@@ -1,3 +1,6 @@
+## v3.53.158 — Notification center display fix (2026-11-18)
+
+- Fixed the notification center being cut off on the left on phones, and matched the "Notification settings" button to the others.
 ## v3.53.157 — Gift records now connect to your budget book and projects (2026-11-18)
 
 - Open a gift record to find "Also add to budget": money you gave is prefilled as an expense, money you received as income.

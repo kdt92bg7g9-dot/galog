@@ -506,11 +506,13 @@ body:has(#ds-tour) #os-help{display:none}
 /* 알림 센터 = 종 아이콘 아래 말풍선(뒤 화면을 가리지 않아요) */
 #os-notif.os-panel{background:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;z-index:95}
 #os-notif.os-panel.show{display:block}
-#os-notif .os-sheet{position:fixed;top:var(--nb-top,84px);right:var(--nb-right,12px);left:auto;width:var(--nb-w,400px);max-width:none;max-height:min(68vh,calc(100vh - var(--nb-top,84px) - 20px));overflow-y:auto;overflow-x:hidden;padding:16px 16px 14px;gap:10px;border-radius:20px;border:1px solid var(--hair,rgba(244,243,239,.14));border-bottom:1px solid var(--hair,rgba(244,243,239,.14));box-shadow:0 26px 60px -22px rgba(0,0,0,.75);transform-origin:calc(100% - var(--nb-tail,40px)) -10px;animation:nbIn .32s cubic-bezier(.2,1.25,.3,1)}
+#os-notif .os-sheet{position:fixed;top:var(--nb-top,84px);right:var(--nb-right,12px);left:auto;width:min(var(--nb-w,400px),calc(100vw - 24px));max-width:none;max-height:min(68vh,calc(100vh - var(--nb-top,84px) - 20px));overflow-y:auto;overflow-x:hidden;padding:16px 16px 14px;gap:10px;border-radius:20px;border:1px solid var(--hair,rgba(244,243,239,.14));border-bottom:1px solid var(--hair,rgba(244,243,239,.14));box-shadow:0 26px 60px -22px rgba(0,0,0,.75);transform-origin:calc(100% - var(--nb-tail,40px)) -10px;animation:nbIn .32s cubic-bezier(.2,1.25,.3,1)}
 #os-notif .os-sheet::before{content:"";position:fixed;top:calc(var(--nb-top,84px) - 8px);right:calc(var(--nb-right,12px) + var(--nb-tail,40px));width:16px;height:16px;background:var(--coal,#141416);border-left:1px solid var(--hair,rgba(244,243,239,.14));border-top:1px solid var(--hair,rgba(244,243,239,.14));transform:rotate(45deg);border-radius:4px 0 0 0}
 html[data-theme="light"] #os-notif .os-sheet::before{background:#fff}
 #os-notif .sh-head h2{font-size:16px;font-weight:800}
-#os-notif .sh-head .x,#os-notif .sh-head .acts button{border-radius:999px;border-color:var(--hair)}
+#os-notif .sh-head .x,#os-notif .sh-head .acts button,#os-notif .sh-head .acts a{border-radius:999px;border-color:var(--hair)}
+#os-notif .sh-head{flex-wrap:nowrap}#os-notif .sh-head .acts{flex-wrap:nowrap;flex:0 0 auto}#os-notif .sh-head .acts a,#os-notif .sh-head .acts button{white-space:nowrap}
+@media (max-width:640px){#os-notif .sh-head .acts a{min-height:40px!important}}
 #os-notif .os-pushrow{border-radius:12px;font-size:12px}
 @keyframes nbIn{from{opacity:0;transform:scale(.6) translateY(-10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#os-notif .os-sheet{animation:none}}

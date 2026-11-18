@@ -533,7 +533,13 @@
   function renderAll() { renderBar(); renderWidgets(); renderDock(); renderLauncher($('os-q') ? $('os-q').value : ''); renderNotifs(); renderSettings(); }
 
   /* ---------- 패널 열기/닫기 ---------- */
-  function openPanel(id) { closePanels(); var p = $(id); if (p) p.classList.add('show'); }
+  /* 알림 말풍선의 자리·너비 — 종을 눌러 열 때뿐 아니라 다른 길(알림 전체 보기 · 화면 돌리기)로 열려도 화면 안에 들어오게 */
+  function placeNotif() {
+    var np = $('os-notif'), bell = $('os-bell'); if (!np || !bell) return;
+    try { var r = bell.getBoundingClientRect(), W = Math.min(420, window.innerWidth - 24), right = Math.max(12, window.innerWidth - r.right - 60); if (window.innerWidth - right - W < 12) right = window.innerWidth - W - 12; np.style.setProperty('--nb-top', (r.bottom + 14) + 'px'); np.style.setProperty('--nb-right', right + 'px'); np.style.setProperty('--nb-w', W + 'px'); np.style.setProperty('--nb-tail', Math.max(18, Math.min(W - 30, window.innerWidth - right - (r.left + r.width / 2) - 9)) + 'px'); } catch (e) {}
+  }
+  function openPanel(id) { closePanels(); var p = $(id); if (p) { if (id === 'os-notif') placeNotif(); p.classList.add('show'); } }
+  try { window.addEventListener('resize', function () { var n = $('os-notif'); if (n && n.classList.contains('show')) placeNotif(); }); } catch (e) {}
   function closePanels() { ['os-launcher', 'os-notif', 'os-settings', 'os-search', 'os-wpick'].forEach(function (id) { var p = $(id); if (p) p.classList.remove('show'); }); }
 
   /* ---------- 데이터 로드 ---------- */
@@ -676,7 +682,6 @@
     $('os-bell').onclick = function () {   /* 알림은 종 아이콘 아래 말풍선으로 — 다시 누르거나 바깥을 누르면 접힙니다 */
       var np = $('os-notif'), bell = $('os-bell');
       if (np.classList.contains('show')) { np.classList.remove('show'); bell.setAttribute('aria-expanded', 'false'); return; }
-      try { var r = bell.getBoundingClientRect(), W = Math.min(420, window.innerWidth - 24), right = Math.max(12, window.innerWidth - r.right - 60); if (window.innerWidth - right - W < 12) right = window.innerWidth - W - 12; np.style.setProperty('--nb-top', (r.bottom + 14) + 'px'); np.style.setProperty('--nb-right', right + 'px'); np.style.setProperty('--nb-w', W + 'px'); np.style.setProperty('--nb-tail', Math.max(18, Math.min(W - 30, window.innerWidth - right - (r.left + r.width / 2) - 9)) + 'px'); } catch (e) {}
       openPanel('os-notif'); bell.setAttribute('aria-expanded', 'true');
     };
     if ($('os-gear')) $('os-gear').onclick = function () {};
