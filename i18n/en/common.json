@@ -4753,5 +4753,14 @@
  "사업자 전용 플랜은 메신저로 문의하기": "Ask about the business plan in the messenger",
  "숙박": "=",
  "화면 모드": "Display mode",
- "\" title=\"화면 모드: ": "\" title=\"Display mode: "
+ "\" title=\"화면 모드: ": "\" title=\"Display mode: ",
+ "가계부는 지금 플랜에 들어 있지 않습니다.": "Budget isn't in your current plan.",
+ "반려동물은 지금 플랜에 들어 있지 않습니다.": "Pets isn't in your current plan.",
+ "이력서는 지금 플랜에 들어 있지 않습니다.": "Résumé isn't in your current plan.",
+ "운동은 지금 플랜에 들어 있지 않습니다.": "Workouts isn't in your current plan.",
+ "경조사는 지금 플랜에 들어 있지 않습니다.": "Life events isn't in your current plan.",
+ "매출·손익은 지금 플랜에 들어 있지 않습니다.": "Sales & P&L isn't in your current plan.",
+ "계획서는 지금 플랜에 들어 있지 않습니다.": "Plan isn't in your current plan.",
+ " 적으신 내용은 메모지에 남겨 둘 수 있습니다. <span class=\"ds-qa-lkb\"><button type=\"button\" class=\"ds-qa-how\" data-lk=\"memo\">오늘 메모지에 남기기</button><button type=\"button\" class=\"ds-qa-how\" data-lk=\"plan\">플랜 보기</button></span>": " You can keep what you wrote as a sticky note. <span class=\"ds-qa-lkb\"><button type=\"button\" class=\"ds-qa-how\" data-lk=\"memo\">Save to today's notes</button><button type=\"button\" class=\"ds-qa-how\" data-lk=\"plan\">View plans</button></span>",
+ " <span class=\"lk\">지금 플랜에 없음</span>": " <span class=\"lk\">Not in your plan</span>"
 }

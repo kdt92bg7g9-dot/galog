@@ -936,8 +936,21 @@
     });
   }
   var HINP = null;   /* 한 줄 입력칸(사용법 창의 예를 넣는 곳) */
+  /* 플랜에 들어 있지 않은 서비스(2026-11-18 대표 지시): 예전에는 그 서비스 화면으로 넘어간 뒤에야 「플랜 업그레이드가 필요합니다」가 떠서, 적은 한 줄이 사라졌습니다.
+     이제 화면을 넘기지 않고 그 자리에서 알려 주고, 적은 내용은 오늘 메모지에 남길 수 있게 합니다. 이용 권한을 아직 못 읽었으면(값이 없으면) 막지 않습니다 — 서비스 화면의 확인은 그대로 있습니다. */
+  var LOCK_MSG = { asset: '가계부는 지금 플랜에 들어 있지 않습니다.', pet: '반려동물은 지금 플랜에 들어 있지 않습니다.', cv: '이력서는 지금 플랜에 들어 있지 않습니다.', workout: '운동은 지금 플랜에 들어 있지 않습니다.', envelope: '경조사는 지금 플랜에 들어 있지 않습니다.', business: '매출·손익은 지금 플랜에 들어 있지 않습니다.', project: '계획서는 지금 플랜에 들어 있지 않습니다.' };
+  function locked(o) { if (!o || !LOCK_MSG[o.svc]) return false; var ac = H().access; return !!ac && ac[o.svc] === false; }
+  function lockAsk(o) {
+    setBusy(false);
+    say(esc(LOCK_MSG[o.svc]) + ' 적으신 내용은 메모지에 남겨 둘 수 있습니다. <span class="ds-qa-lkb"><button type="button" class="ds-qa-how" data-lk="memo">오늘 메모지에 남기기</button><button type="button" class="ds-qa-how" data-lk="plan">플랜 보기</button></span>');
+    var m = document.getElementById('ds-qa-msg'); if (!m) return;
+    var bm = m.querySelector('[data-lk="memo"]'), bp = m.querySelector('[data-lk="plan"]');
+    if (bm) bm.addEventListener('click', function () { var body = String(o.t || '').trim(); if (!body) { say(base()); return; } insertMemo({ svc: 'memo', act: 'memo', body: body, t: body }); });
+    if (bp) bp.addEventListener('click', function () { try { navigator.clipboard && navigator.clipboard.writeText(o.t); } catch (e) {} location.href = '/account.html#plans'; });
+  }
   function run(o) {
     if (busy) return;
+    if (locked(o)) return lockAsk(o);
     if ((o.svc === 'pet' || o.svc === 'business' || o.svc === 'workout') && o.act !== 'rec' && o.act !== 'view' && o.act !== 'screen') {
       if (!o._chk) { setBusy(true); return needOf(o).then(function (n) { setBusy(false); if (n) return ask(o, n); run(Object.assign({}, o, { _chk: 1 })); }); }
     }
@@ -974,8 +987,9 @@
     var h = '<div class="c"><button type="button" class="x" aria-label="닫기">×</button><h3 id="ds-qa-pt">' + head + '</h3><p class="q">' + esc(res.q || top.t) + '</p>';
     if (res.fixed.length) h += '<p class="fx">' + esc(res.fixed.join(', ')) + '(으)로 읽었습니다.</p>';
     h += '<div class="r">';
-    if (top.conf) h += '<button type="button" class="pri" data-i="-1"><b>' + esc(bt(top)) + '</b><small>' + esc(top.label) + '</small></button>';
-    others.forEach(function (o, i) { h += '<button type="button" data-i="' + i + '"' + (!top.conf && o.svc === 'memo' ? ' class="pri"' : '') + '><b>' + esc(bt(o)) + '</b><small>' + esc(o.label) + '</small></button>'; });
+    var lkTag = function (o) { return locked(o) ? ' <span class="lk">지금 플랜에 없음</span>' : ''; };
+    if (top.conf) h += '<button type="button" class="pri" data-i="-1"><b>' + esc(bt(top)) + lkTag(top) + '</b><small>' + esc(top.label) + '</small></button>';
+    others.forEach(function (o, i) { h += '<button type="button" data-i="' + i + '"' + (!top.conf && o.svc === 'memo' ? ' class="pri"' : '') + '><b>' + esc(bt(o)) + lkTag(o) + '</b><small>' + esc(o.label) + '</small></button>'; });
     h += '</div><details class="more"><summary>다른 서비스에서 직접 적기</summary><div class="g">' + ['asset', 'pet', 'cv', 'workout', 'envelope', 'business'].concat(['project']).map(function (s) { return '<button type="button" data-s="' + s + '">' + SVC_KO[s] + '</button>'; }).join('') + '</div></details>'
       /* 서비스 제안하기(v3.48.4, 대표 지시): 「이런 것도 기록하고 싶다」를 바로 보냅니다 — 상담 창(ds_chat_start, 주제 「제안」)으로 접수, 답변은 오른쪽 아래 상담 창에서 */
       + '<div class="sg" data-ds-new="2026-11-16"><button type="button" class="sgb" data-sg="1" aria-expanded="false"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/></svg>서비스 제안하기</button>'
@@ -1015,7 +1029,7 @@
   function preview(v) {
     v = String(v || '').trim(); if (!v) return say(base());
     var r = memApply(v, classify(v)), t = r.top;
-    say((r.fixed.length ? '<span class="fx">' + esc(r.fixed.join(', ')) + '</span> ' : '') + (r.ambiguous ? '적기를 누르면 어디에 기록할지 고릅니다' : '→ <b>' + esc(t.svc === 'memo' ? '메모지' : SVC_KO[t.svc]) + '</b> · ' + esc(t.label)));
+    say((r.fixed.length ? '<span class="fx">' + esc(r.fixed.join(', ')) + '</span> ' : '') + (r.ambiguous ? '적기를 누르면 어디에 기록할지 고릅니다' : '→ <b>' + esc(t.svc === 'memo' ? '메모지' : SVC_KO[t.svc]) + '</b> · ' + esc(t.label) + (locked(t) ? ' <span class="lk">지금 플랜에 없음</span>' : '')));
   }
   function base() { return '한 줄로 적으면 알맞은 곳에 바로 기록합니다. <button type="button" class="ds-qa-how">사용법 보기</button>'; }
   var demoT = 0, pt = 0;
@@ -1311,7 +1325,7 @@
         + ':root{--ds-c-asset:#8FBFE3;--ds-c-pet:#7FD1B9;--ds-c-cv:#C0CE7A;--ds-c-workout:#F0A58F;--ds-c-envelope:#D79AAE;--ds-c-business:#E8B04B;--ds-c-project:#9AA6F2;--ds-c-cal:#62D2E6;--ds-c-memo:#E9D98A;--ds-c-community:#E68AD8}html[data-ds-theme="light"]{--ds-c-asset:#2F6E9E;--ds-c-pet:#23806A;--ds-c-cv:#66731F;--ds-c-workout:#B4553A;--ds-c-envelope:#94506A;--ds-c-business:#8A6413;--ds-c-project:#3B4699;--ds-c-cal:#1E7F8F;--ds-c-memo:#8A7A1E;--ds-c-community:#9C3D8C}'
         + '#ds-qa-map{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:min(520px,calc(100vw - 32px));margin:2px 0 10px}#ds-qa-map .t{font-size:12px;color:var(--u-mid,var(--mid,#8E8D8A));margin-right:4px}#ds-qa-map .c{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:0 10px;border-radius:999px;border:1px solid var(--u-hair2,var(--hair2,rgba(127,127,127,.35)));font-size:12px;color:var(--u-mid,var(--mid,#8E8D8A));text-decoration:none}#ds-qa-map .c i{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--c)}#ds-qa-map .c.on{color:var(--u-ink,var(--white,#F3F1EC));border-color:var(--c)}#ds-qa-map .c.on i{background:var(--c)}'
         + '#ds-qa [data-ds-new-on="1"]::before{right:50%;transform:translateX(50%);top:-12px}#ds-qa-map[data-ds-new-on="1"]::before{position:static;order:9;transform:none;box-shadow:none}@media (max-width:380px){#ds-qa{gap:2px;padding:5px}#ds-qa input{font-size:16px;padding:0 6px 0 8px}#ds-qa button[type=submit]{min-width:60px;padding:0 12px}#ds-qa button.ic{min-width:40px;width:40px}}'
-        + '#ds-qa-msg{font-size:13px;line-height:1.5;color:var(--u-mid,var(--mid,#8E8D8A));margin:6px 2px 0;min-height:1.5em;max-width:520px}#ds-qa-msg a{color:inherit}#ds-qa-msg b{color:var(--u-ink,var(--white,#F3F1EC))}#ds-qa-msg .fx,#ds-qa-pick .fx{color:var(--u-acc,var(--gold,#C3B4F2))}'
+        + '#ds-qa-msg{font-size:13px;line-height:1.5;color:var(--u-mid,var(--mid,#8E8D8A));margin:6px 2px 0;min-height:1.5em;max-width:520px}#ds-qa-msg a{color:inherit}#ds-qa-msg b{color:var(--u-ink,var(--white,#F3F1EC))}#ds-qa-msg .fx,#ds-qa-pick .fx{color:var(--u-acc,var(--gold,#C3B4F2))}#ds-qa-msg .lk,#ds-qa-pick .lk{display:inline-block;font-size:11px;font-weight:600;line-height:1;padding:4px 7px;border-radius:999px;border:1px solid currentColor;opacity:.85;vertical-align:1px;margin-left:4px;white-space:nowrap}#ds-qa-msg .ds-qa-lkb{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:4px}#ds-qa-msg .ds-qa-lkb .ds-qa-how{min-height:40px;padding:8px 2px;margin:0}'
         + '.ds-qa-how,.ds-qa-undo{border:0;background:none;padding:6px 2px;margin:-6px 0;font:inherit;font-weight:700;color:var(--u-ink,var(--white,#F3F1EC));text-decoration:underline;text-underline-offset:3px;cursor:pointer}'
         + '.ds-qa-spin{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;border-radius:50%;border:2px solid var(--u-hair2,var(--hair2,rgba(127,127,127,.3)));border-top-color:var(--u-acc,var(--gold,#C3B4F2));animation:dsQaSpin .8s linear infinite}@keyframes dsQaSpin{to{transform:rotate(360deg)}}'
         + '#ds-qa-demo{max-width:520px;margin:8px 0 2px;padding:14px;border-radius:16px;border:1.5px solid var(--u-hair2,var(--hair2,rgba(127,127,127,.3)));background:var(--u-surf,var(--coal,#141416))}#ds-qa-demo[hidden]{display:none}'
@@ -1349,6 +1363,7 @@
     });
     msg.addEventListener('click', function (e) {
       if (e.target.closest('[data-mic-ok]')) { ls('ds.qa.mic', '1'); var mb2 = f.querySelector('[data-qa-mic]'); if (mb2) mic(mb2, inp); return; }
+      if (e.target.closest('[data-lk],[data-need-go]')) return;   /* 안내 속 단추(메모지에 남기기 · 플랜 보기 · 만들러 가기)는 각자 처리 */
       if (e.target.closest('.ds-qa-how')) { helpSheet(inp); return; }
       var u = e.target.closest('.ds-qa-undo'); if (u && H().sb) { u.disabled = true; var ids = String(u.getAttribute('data-ids') || '').split(',').filter(Boolean); H().sb.from('ds_calendar_items').delete().in('id', ids).then(function (r) { say(r.error ? '되돌리지 못했습니다. 메모판이나 캘린더에서 지워 주시길 바랍니다.' : '방금 넣은 것을 지웠습니다.'); if (!r.error) ls('ds.qa.last', null); }); }
     });

@@ -1,3 +1,8 @@
+## v3.53.136 — One-line entry now tells you about your plan first (2026-11-18)
+
+- If you write a one-line entry for a service that isn't in your current plan, you'll be told right there instead of being sent to another screen.
+- You can keep what you wrote as a sticky note for today so nothing is lost.
+
 ## v3.53.135 — Pet walk notes renamed (2026-11-18)
 
 - Renamed the walk notes section in Korean. How you record and what you've saved stay the same.
