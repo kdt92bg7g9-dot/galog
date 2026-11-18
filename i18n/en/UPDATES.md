@@ -1,3 +1,8 @@
+## v3.53.138 — Fixed workout rep targets creeping up (2026-11-18)
+
+- Fixed rep targets rising by one every workout. The target you set is now remembered and used as the starting point.
+- With Auto targets on, the higher target is suggested for that workout only.
+
 ## v3.53.137 — Voice entry fixes (2026-11-18)
 
 - Fixed voice entry repeating the same words or appearing to hang while listening.

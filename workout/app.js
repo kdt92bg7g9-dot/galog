@@ -36,6 +36,12 @@
   var UNITS_KEY = 'wk-units-v1';
   function unitMap() { try { var o = JSON.parse(lsGet(UNITS_KEY) || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
   function unitOf(key) { return unitMap()[key] === 'sec' ? 'sec' : 'rep'; }
+  /* 내가 정한 목표 횟수(2026-11-18 대표 「20회로 저장해 뒀는데 자꾸 +1이 됨」 — 고침): 예전에는 다음 운동의 목표를 「지난번에 실제로 한 횟수」에서 가져와서,
+     자동 목표가 한 번 +1 한 값이 다음 운동의 기준이 되고 거기에 또 +1 이 붙어 20 → 21 → 22 로 계속 올라갔습니다.
+     이제 운동 고르기 화면에서 직접 정한 횟수를 이 기기에 기억해 두고(wk-goal), 다음 운동은 그 값에서 시작합니다. 자동 목표는 그 운동 한 번에만 +1 하고 기억한 값은 건드리지 않습니다. 기록은 바꾸지 않습니다. */
+  function goalMap() { try { return JSON.parse(lsGet('wk-goal') || '{}') || {}; } catch (e) { return {}; } }
+  function goalGet(key) { var v = +goalMap()[key]; return v > 0 ? v : null; }
+  function goalSet(key, v) { if (!key) return; var m = goalMap(); if (+v > 0) m[key] = +v; else delete m[key]; lsSet('wk-goal', JSON.stringify(m)); }
   function setUnit(key, u) { var m = unitMap(); if (u === 'sec') m[key] = 'sec'; else delete m[key]; lsSet(UNITS_KEY, JSON.stringify(m)); }
   function secL(n) { n = Math.round(+n || 0); var m = Math.floor(n / 60), r = n % 60; return m ? m + '분' + (r ? ' ' + r + '초' : '') : r + '초'; }
   function uLbl(key) { return unitOf(key) === 'sec' ? '초' : '회'; }
@@ -763,7 +769,7 @@
   function mkQItem(key, fb) {
     var e = exByKey(key) || fb; if (!e || !e.key) return null;
     var cardio = e.part === '유산소', lp = lastPerf(e.key), u = unitOf(e.key), lim = repLim(e.key);
-    return { key: e.key, name: e.name, part: e.part, unit: u, sets: lp ? clampN(lp.sets, 1, 20, 3) : 3, reps: lp ? clampN(lp.reps, lim[0], lim[1], u === 'sec' ? 30 : 10) : (cardio ? 1 : (u === 'sec' ? 30 : 10)),
+    return { key: e.key, name: e.name, part: e.part, unit: u, sets: lp ? clampN(lp.sets, 1, 20, 3) : 3, reps: goalGet(e.key) ? clampN(goalGet(e.key), lim[0], lim[1], u === 'sec' ? 30 : 10) : lp ? clampN(lp.reps, lim[0], lim[1], u === 'sec' ? 30 : 10) : (cardio ? 1 : (u === 'sec' ? 30 : 10)),
       rest: cardio ? 0 : (lp && lp.rest != null ? clampN(lp.rest, 0, 600, 60) : 60), w: cardio ? 0 : ((lp && lp.w) || lastWeight(e.key) || 0) };
   }
   function queueFor(x) { return ((x && x.ex) || []).map(function (o) { return mkQItem(o.key, o); }).filter(Boolean); }
@@ -1242,9 +1248,9 @@
     qdel: function (b) { S.queue.splice(+b.getAttribute('data-v'), 1); render(); },
     qunit: function (b) {   /* 종목별 횟수 ↔ 시간(초) */
       var x = S.queue[+b.getAttribute('data-i')], u = b.getAttribute('data-v') === 'sec' ? 'sec' : 'rep'; if (!x || (x.unit || 'rep') === u) return;
-      x.unit = u; setUnit(x.key, u); x.reps = u === 'sec' ? 30 : 10; var y = window.scrollY; render(); window.scrollTo(0, y);
+      x.unit = u; setUnit(x.key, u); x.reps = u === 'sec' ? 30 : 10; goalSet(x.key, 0); var y = window.scrollY; render(); window.scrollTo(0, y);
     },
-    stp: function (b) { var x = S.queue[+b.getAttribute('data-i')], f = b.getAttribute('data-f'), lim = { sets: [1, 20], reps: x.unit === 'sec' ? [5, 600] : [1, 100], rest: [0, 600], w: [0, 500] }[f]; x[f] = Math.round(Math.min(lim[1], Math.max(lim[0], (x[f] || 0) + (+b.getAttribute('data-d')))) * 10) / 10; var y = window.scrollY; render(); window.scrollTo(0, y); },
+    stp: function (b) { var x = S.queue[+b.getAttribute('data-i')], f = b.getAttribute('data-f'), lim = { sets: [1, 20], reps: x.unit === 'sec' ? [5, 600] : [1, 100], rest: [0, 600], w: [0, 500] }[f]; x[f] = Math.round(Math.min(lim[1], Math.max(lim[0], (x[f] || 0) + (+b.getAttribute('data-d')))) * 10) / 10; if (f === 'reps') goalSet(x.key, x.reps); var y = window.scrollY; render(); window.scrollTo(0, y); },
     customAdd: function () {
       sheet('<h2>운동 직접 추가</h2><p>목록에 없는 운동을 내 목록에 추가합니다.</p><div class="fld"><label>운동 이름</label><input class="in" data-f="name" maxlength="40" placeholder="예: 케이블 크런치"></div><div class="fld"><label>부위</label><select class="sel" data-f="part">' + PARTS.map(function (p) { return '<option' + (S.sel[0] === p ? ' selected' : '') + '>' + p + '</option>'; }).join('') + '</select></div><div class="row"><button class="btn" data-m="cancel">취소</button><button class="btn pri" data-m="ok">추가</button></div>', function (v) { if (!v.name.trim()) { toast('운동 이름을 적어 주시길 바랍니다', true); return false; } return true; }).then(function (v) {
         if (!v || v._m !== 'ok') return;
@@ -1300,7 +1306,7 @@
         if (!o) { var e = exByKey(t.exercise_key) || { key: t.exercise_key, name: t.exercise_name || String(t.exercise_key).split(':').slice(1).join(':'), part: t.part }; o = seen[t.exercise_key] = { key: e.key, name: e.name, part: e.part, unit: unitOf(e.key), sets: 0, reps: 10, rest: 60, w: 0 }; q.push(o); }
         o.sets++; o.reps = clampN(t.reps, repLim(o.key)[0], repLim(o.key)[1], o.unit === 'sec' ? 30 : 10); o.w = clampN(t.weight_kg, 0, 500, 0); o.rest = clampN(t.rest_sec, 0, 600, 60);
       });
-      q.forEach(function (o) { o.sets = clampN(o.sets, 1, 20, 3); });
+      q.forEach(function (o) { o.sets = clampN(o.sets, 1, 20, 3); var g = goalGet(o.key); if (g) o.reps = clampN(g, repLim(o.key)[0], repLim(o.key)[1], o.reps); });   /* 직접 정한 목표 횟수가 있으면 그 값으로 */
       if (!q.length) return toast('불러올 운동이 없습니다', true);
       var go = function () { S.sport = 'gym'; S.sel = (s.parts && s.parts.length ? s.parts.slice() : q.map(function (o) { return o.part; }).filter(function (p, i, a) { return a.indexOf(p) === i; })); S.queue = q; S.tab = 'input'; S.pick = true; S.q = ''; render(); window.scrollTo(0, 0); toast('최근 루틴을 불러왔습니다'); };
       if (S.queue.length) return confirmDlg('지금 고른 운동을 바꾸시겠습니까?', '지금 담아 둔 운동 ' + S.queue.length + '개는 불러온 루틴으로 바뀝니다.', '바꾸기').then(function (ok) { if (ok) go(); });
@@ -1442,7 +1448,7 @@
       if (e.target.id === 'ex-file') { var ff = e.target.files && e.target.files[0]; S.com.file = ff || null; var fn = $('ex-fn'); if (fn) fn.textContent = ff ? ff.name + ' (' + Math.round(ff.size / 1024) + 'KB)' : '선택한 파일 없음'; }
       if (e.target.classList && e.target.classList.contains('stn')) {
         var xi = S.queue[+e.target.getAttribute('data-i')], ff = e.target.getAttribute('data-f'), lm = { sets: [1, 20], reps: xi && xi.unit === 'sec' ? [5, 600] : [1, 100], rest: [0, 600], w: [0, 500] }[ff], nv = parseFloat(String(e.target.value).replace(',', '.'));
-        if (xi && lm && isFinite(nv)) { nv = Math.min(lm[1], Math.max(lm[0], nv)); xi[ff] = ff === 'w' ? Math.round(nv * 10) / 10 : Math.round(nv); }
+        if (xi && lm && isFinite(nv)) { nv = Math.min(lm[1], Math.max(lm[0], nv)); xi[ff] = ff === 'w' ? Math.round(nv * 10) / 10 : Math.round(nv); if (ff === 'reps') goalSet(xi.key, xi.reps); }
         var yy = window.scrollY; render(); window.scrollTo(0, yy); return;
       }
       if (e.target.id === 'pub-next') S.pubNext = e.target.checked;
