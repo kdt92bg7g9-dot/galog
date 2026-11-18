@@ -85,3 +85,14 @@
 .pj-tbh{margin:14px 0 0}
 .pj-tbl li{padding:8px 0}
 .pj-in{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;font-size:12.5px;font-weight:600;color:var(--mid);border:1px dashed var(--hair2);border-radius:999px}
+
+/* 예산 · 메모 탭을 없애고 할 일 화면 아래로 (2026-11-18 대표 지시) */
+.pj-h3{margin:0 0 8px;font-size:15px;font-weight:800}
+.pj-sec{padding-top:0;padding-bottom:0}
+.pj-sec>summary{display:flex;align-items:center;gap:8px;min-height:52px;cursor:pointer;list-style:none;font-size:14.5px}
+.pj-sec>summary::-webkit-details-marker{display:none}
+.pj-sec>summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid var(--mid);border-bottom:2px solid var(--mid);transform:rotate(45deg);transition:transform .2s}
+.pj-sec[open]>summary::after{transform:rotate(-135deg)}
+.pj-sec>summary em{font-style:normal;font-size:12px;font-weight:700;color:var(--mid);border:1px solid var(--hair2);border-radius:999px;padding:1px 9px}
+.pj-sec[open]{padding-bottom:16px}
+@media (prefers-reduced-motion:reduce){.pj-sec>summary::after{transition:none}}

@@ -1,3 +1,8 @@
+## v3.53.155 — Projects on one screen (2026-11-18)
+
+- The Budget and Notes tabs in a project are gone; everything is on the to-do screen. Budget items and notes you wrote before are still there, below your to-dos.
+- When you finish a to-do that has a budget, you're asked whether to log it in the budget book too. The entry is prefilled and you save it yourself.
+
 ## v3.53.154 — Notes on project tasks (2026-11-18)
 
 - Each task in a project can now have a note, so details such as a booking number or things to bring stay with the task.
