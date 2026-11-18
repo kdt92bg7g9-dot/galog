@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<script src="/datasmith-theme.js?v=35a9b7db93"></script><script src="/datasmith-mecolor.js?v=01b2d31af6"></script>
+<script src="/datasmith-theme.js?v=ec4f26b150"></script><script src="/datasmith-mecolor.js?v=01b2d31af6"></script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://rnyfvhttbqkuaixotloc.supabase.co wss://rnyfvhttbqkuaixotloc.supabase.co https://cdn.jsdelivr.net https://api.emailjs.com https://api.mymemory.translated.net; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -276,9 +276,9 @@ button.primary{border-radius:999px!important;letter-spacing:0!important;text-ind
               </div>
               <p class="cs-st" id="cs-st" role="status">필수 항목 3개에 모두 동의하면 가입할 수 있습니다.</p>
               <p class="cs-no">필수 항목의 동의를 거부할 수 있습니다. 다만 거부하면 가입과 서비스 이용이 어렵습니다.</p>
-              <label for="up-ref" data-ds-new="2026-11-15">추천 코드 (선택)</label>
+              <div hidden><!-- 닫음(2026-11-19): 친구 추천 보상을 걷어냄 --><label for="up-ref">추천 코드 (선택)</label>
               <input type="text" id="up-ref" autocomplete="off" maxlength="20" placeholder="DS-XXXX-XXXX" style="text-transform:uppercase">
-              <p class="note" style="margin-top:6px">추천 코드를 넣고 가입하면 크레딧 5,000을 드립니다. 크레딧은 공방에서 쓰는 포인트이며 현금이 아닙니다.</p>
+              <p class="note" style="margin-top:6px">추천 코드를 넣고 가입하면 크레딧 5,000을 드립니다. 크레딧은 공방에서 쓰는 포인트이며 현금이 아닙니다.</p></div>
               <label id="up-method-lbl">가입 방법 선택</label>
               <div class="sso" id="sso-up"></div>
               <p class="note" id="up-sso-tip" data-ds-new="2026-11-15" style="margin-top:8px">구글로 가입하면 메일 인증 없이 바로 시작합니다.</p>
@@ -366,9 +366,9 @@ function upRender(){
 }
 if(window.DS_MEMBERSHIP)upRender();else window.addEventListener('load',upRender);
 /* 추천 코드(2026-11-15 대표 지시, SQL 1163): ?ref= 로 들어오면 미리 채우고, 가입 방법을 누르는 순간 이 기기에 잠깐 기억해 두었다가 로그인되면 한 번 적용합니다 */
-(function(){try{var rf=new URLSearchParams(location.search).get('ref');if(rf){$('up-ref').value=rf.toUpperCase().slice(0,20);localStorage.setItem('ds.ref',rf.toUpperCase().slice(0,20));}}catch(e){}
+(function(){return;/* 닫음(2026-11-19): 친구 추천 보상을 걷어냄 */try{var rf=new URLSearchParams(location.search).get('ref');if(rf){$('up-ref').value=rf.toUpperCase().slice(0,20);localStorage.setItem('ds.ref',rf.toUpperCase().slice(0,20));}}catch(e){}
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#sso-up [data-sso],#f-up [type=submit]');if(!b)return;var v=($('up-ref').value||'').trim().toUpperCase();try{if(v)localStorage.setItem('ds.ref',v);else localStorage.removeItem('ds.ref')}catch(x){}},true);})();
-async function claimRef(){var v=null;try{v=localStorage.getItem('ds.ref')}catch(e){}if(!v)return;
+async function claimRef(){return;/* 닫음(2026-11-19) */var v=null;try{v=localStorage.getItem('ds.ref')}catch(e){}if(!v)return;
   try{var r=await Promise.race([sb.rpc('ds_referral_claim',{p_code:v}),new Promise(function(res){setTimeout(function(){res(null)},3000)})]);var d=r&&r.data;
     if(d&&(d.ok||/done|self|late|nocode/.test(d.why||''))){localStorage.removeItem('ds.ref');if(d.ok)sessionStorage.setItem('ds.ref.ok','1');}}catch(e){}}
 function suPrep(){

@@ -495,7 +495,7 @@
       if ((a.name + ' ' + a.ko + ' ' + a.desc).toLowerCase().indexOf(q) >= 0)
         out += '<button type="button" class="srow" data-app="' + a.key + '"><em>APP</em><b>' + esc(a.name) + ' — ' + esc(a.desc) + '</b><small style="color:var(--mid)">' + esc(appState(a.key).label) + '</small></button>';
     });
-    [['플랜 관리', '/account.html'], ['커뮤니티', '/community/'], ['BI/CI 소개', '/brand.html'], ['개인정보 처리방침', '/policies/privacy.html'], ['이용약관', '/policies/terms.html'], ['커뮤니티 정책', '/policies/community.html'], ['버전 관리', '/version.html']].forEach(function (p) {
+    [['플랜 관리', '/account.html'], ['커뮤니티', '/community/'], ['BI/CI 소개', '/brand.html'], ['개인정보 처리방침', '/policies/privacy.html'], ['이용약관', '/policies/terms.html'], ['커뮤니티 정책', '/policies/community.html'], ['버전 관리', '/version.html']].filter(function (p) { return !(window.DS_CLOSED && window.DS_CLOSED[p[1]]); }).forEach(function (p) {
       if (p[0].toLowerCase().indexOf(q) >= 0) out += '<button type="button" class="srow" data-href="' + p[1] + '"><em>PAGE</em><b>' + esc(p[0]) + '</b></button>';
     });
     notifs.forEach(function (n) {
@@ -692,7 +692,7 @@
       openPanel('os-search'); var q = $('os-sq'); q.value = ''; renderSearch(''); try { q.focus(); } catch (e) {}
     };
     $('os-acct').onclick = function () { location.href = '/account.html'; };
-    $('os-logout').onclick = async function () { await sb.auth.signOut(); location.replace('/welcome.html'); };
+    $('os-logout').onclick = async function () { await sb.auth.signOut(); location.replace('/login.html'); };   /* 닫음(2026-11-19): 소개 화면을 닫아 둔 동안 로그인 화면으로 — 다시 열 때 /welcome.html */
     document.querySelectorAll('.os-panel').forEach(function (p) {
       p.addEventListener('click', function (e) { if (e.target === p) closePanels(); });
       p.querySelectorAll('.x').forEach(function (x) { x.onclick = closePanels; });
@@ -809,7 +809,7 @@
       try { for (var i = 0; i < localStorage.length; i++) { if (/^sb-.*-auth-token$/.test(localStorage.key(i))) { stored = true; break; } } bounce = +sessionStorage.getItem('ds_home_bounce') || 0; } catch (e) {}
       if (stored && bounce < 2) { try { sessionStorage.setItem('ds_home_bounce', String(bounce + 1)); } catch (e) {} location.replace('/login.html?next=' + encodeURIComponent('/')); return; }
       try { sessionStorage.removeItem('ds_home_bounce'); } catch (e) {}
-      location.replace('/welcome.html'); return;   /* 로그인 전 첫 화면 = 서비스 소개(메인) */
+      location.replace('/login.html'); return;   /* 닫음(2026-11-19): 소개 화면을 닫아 둔 동안 로그인 화면으로 — 다시 열 때 /welcome.html (로그인 전 첫 화면 = 서비스 소개) */
     }
     try { sessionStorage.removeItem('ds_home_bounce'); } catch (e) {}
     email = session.user.email || ''; uid = session.user.id || '';
@@ -818,10 +818,10 @@
     (function () {   // 「안녕하십니까, 이름님!」 — 가입 때 적은 이름(display_name), 소셜 로그인은 name, 없으면 이메일 앞부분
       var md = session.user.user_metadata || {}, nm = String(md.display_name || md.full_name || md.name || '').trim() || String(email).split('@')[0];
       nm = nm.replace(/[<>]/g, '').slice(0, 30);
-      /* 「반갑습니다, 홍길동 장인.」(2026-11-17 대표 지시): 「장인」은 플랜 등급이 아니라 DATASMITH 회원을 부르는 호칭 — window.DS_HONOR 한 곳에서 관리해 다른 인사말도 같은 말을 씁니다 */
-      var HON = (window.DS_HONOR = window.DS_HONOR || { title: '장인', call: function (n) { return n ? n + ' 장인' : '장인'; } });
+      /* 「반갑습니다, 홍길동님.」(2026-11-19 대표 지시: 호칭 「장인」을 없앰) — window.DS_HONOR 한 곳에서 관리해 다른 인사말도 같은 말을 씁니다 */
+      var HON = (window.DS_HONOR = window.DS_HONOR || { title: '님', call: function (n) { return n ? n + '님' : ''; } });
       var g = $('os-greet'); g.textContent = nm ? '반갑습니다, ' : '반갑습니다';
-      if (nm) { var sp = document.createElement('span'); sp.className = 'ds-me-name'; sp.textContent = nm; g.appendChild(sp); g.appendChild(document.createTextNode(' ' + HON.title + '.')); }
+      if (nm) { var sp = document.createElement('span'); sp.className = 'ds-me-name'; sp.textContent = nm; g.appendChild(sp); g.appendChild(document.createTextNode(HON.title + '.')); }
       try { if (window.DS_ME) window.DS_ME.fromUser(session.user); } catch (e) {}
     })();
     bind();

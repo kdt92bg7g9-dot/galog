@@ -8,7 +8,7 @@
   var STEPS = [
     { t: 'DATASMITH에 오신 걸 환영합니다', d: '흩어진 기록을 한곳에 모아 정리하는 홈입니다. 1분이면 끝나는 짧은 안내를 드리겠습니다. 원치 않으면 언제든 건너뛸 수 있습니다.' },
     { s: '#ds-qa', t: '한 줄로 바로 적기', d: '「산책 30분」 「점심 9,000원」처럼 한 줄만 적으면 알맞은 서비스에 바로 기록합니다. 마이크 단추로 말해도 됩니다. 「?」 단추를 누르면 서비스별로 쓸 수 있는 한 줄을 모두 볼 수 있습니다.' },
-    { s: '#os-greet .ds-me-name', t: '이름을 누르면 바로 가기', d: '홈에는 한 줄 기록만 둡니다. 내 이름을 누르면(마우스는 올려 두기만 해도) 내 공방, 기록 챌린지, 크레딧·상점으로 갈 수 있습니다.' },
+    { s: '#os-greet .ds-me-name', t: '이름을 누르면 바로 가기', d: '홈에는 한 줄 기록만 둡니다. 내 이름을 누르면(마우스는 올려 두기만 해도) 분석 보고서를 볼 수 있습니다.' },
     { s: '#os-bell', t: '알림', d: '서비스 소식과 중요한 안내가 모입니다. 안 읽은 알림은 숫자로 보입니다.' },
     { s: '#os-acct', t: '내 계정 · 플랜', d: '플랜, 이용 코드, 함께 쓰기 설정은 여기서 합니다. 이 안내는 왼쪽 아래 「?」를 누르면 언제든 다시 볼 수 있습니다. 이제 시작해 보시겠습니까?' }
   ];
@@ -91,7 +91,7 @@
     var el = x.s ? document.querySelector(x.use || x.s) : null;
     if (el && vis(el)) { try { el.scrollIntoView({ block: 'center', behavior: 'instant' }); } catch (e) { el.scrollIntoView(); } }
     var dots = ''; for (var k = 0; k < n; k++) dots += '<i' + (k === st.i ? ' class="on"' : '') + '></i>';
-    st.card.innerHTML = '<div class="k">TUTORIAL ' + (st.i + 1) + ' / ' + n + '</div><h3></h3><p></p>' + (last ? '<div class="ask"><button type="button" data-a="community"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>커뮤니티</button><button type="button" data-a="messenger"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.7A8.4 8.4 0 1 1 21 11.5z"/></svg>메신저 문의</button></div>' : '') +
+    st.card.innerHTML = '<div class="k">TUTORIAL ' + (st.i + 1) + ' / ' + n + '</div><h3></h3><p></p>' + (last ? '<div class="ask"><button type="button" data-a="messenger"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.7A8.4 8.4 0 1 1 21 11.5z"/></svg>메신저 문의</button></div>' : '') +
       '<div class="bar"><div class="dots">' + dots + '</div>' +
       (last ? '' : '<button type="button" class="skip" data-a="skip">건너뛰기</button>') +
       (st.i > 0 ? '<button type="button" data-a="prev">이전</button>' : '') +
@@ -174,7 +174,7 @@
   function ready() {
     var ov = document.getElementById('ov');
     if (ov && !ov.classList.contains('hide')) return false;
-    if (!document.querySelector('#os-widgets .os-w') && !document.getElementById('ds-ws-home')) return false;   /* v3.48.2: 홈이 공방이 된 뒤에는 위젯 대신 공방이 뜨면 시작 */
+    if (!document.querySelector('#os-widgets .os-w') && !document.getElementById('ds-qa')) return false;   /* v3.48.2: 홈이 공방이 된 뒤에는 위젯 대신 공방이 뜨면 시작 */
     if (window.__dsNotice === 'pending' || window.__dsNotice === 'shown') return false;
     if (window.__dsCs === 'checking' || document.getElementById('ds-cs')) return false;   /* 약관 동의 창이 먼저(v3.50.2 대표 지시) */
     if (window.__dsOnb === 'pending' || window.__dsOnb === 'shown' || document.getElementById('os-onb')) return false;   // 관심 분야 고르기를 마친 뒤에 안내 시작   // 공지 팝업을 먼저 보고(닫고) 나서 안내 시작

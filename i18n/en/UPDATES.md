@@ -1,3 +1,7 @@
+## v3.53.170 — A simpler set of screens (2026-11-19)
+
+- The workshop, credits and shop, titles, record challenges, referrals and the community screens have been taken down. What you built up so far is kept, not deleted.
+- Notes now live in the calendar. Analysis reports open from your name on the home screen.
 ## v3.53.169 — Admin tools upkeep (2026-11-19)
 
 - We refined tools used by our operators. Nothing changes in the screens or records you use.

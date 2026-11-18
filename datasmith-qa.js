@@ -267,8 +267,8 @@
     [/이용\s*약관/, '/policies/terms.html', '이용약관'], [/개인\s*정보\s*처리\s*방침|처리\s*방침/, '/policies/privacy.html', '개인정보 처리방침'],
     [/커뮤니티\s*정책|커뮤니티\s*규칙/, '/policies/community.html', '커뮤니티 정책'], [/업데이트\s*소식|버전\s*(?:관리|기록)|새\s*기능/, '/version.html', '업데이트 소식'],
     [/문의|고객\s*센터|건의|불편\s*신고/, '/support.html', '문의하기'], [/둘러보기|체험해\s*보기/, '/try.html', '둘러보기'],
-    [/캘린더|달력/, '/?cal=1', '캘린더'], [/메모지|메모판/, '/diary/?tab=memo', '메모지'], [/상점|크레딧/, '/workshop/?tab=shop', '크레딧·상점'],
-    [/메모(?:지|판|장)?\s*(?:지우|삭제|보기|보여|확인|정리|목록)/, '/diary/?tab=memo', '메모지'], [/공방\s*(?:꾸미|열|가|보|이웃|방문|구경)|내\s*공방|이웃\s*공방/, '/workshop/', '내 공방'], [/커뮤니티/, '/community/', '커뮤니티'], [/가족\s*공간/, '/family/', '가족 공간'], [/올해의\s*기록|한\s*해\s*돌아/, '/year/', '올해의 기록'],
+    [/캘린더|달력/, '/?cal=1', '캘린더'], [/메모지|메모판/, '/?cal=1', '캘린더 메모'], [/상점|크레딧/, '/workshop/?tab=shop', '크레딧·상점'],
+    [/메모(?:지|판|장)?\s*(?:지우|삭제|보기|보여|확인|정리|목록)/, '/?cal=1', '캘린더 메모'], [/공방\s*(?:꾸미|열|가|보|이웃|방문|구경)|내\s*공방|이웃\s*공방/, '/workshop/', '내 공방'], [/커뮤니티/, '/community/', '커뮤니티'], [/가족\s*공간/, '/family/', '가족 공간'], [/올해의\s*기록|한\s*해\s*돌아/, '/year/', '올해의 기록'],
     /* 가계부(Asset) */
     [/예산\s*(?:얼마|남|현황|확인)|얼마\s*(?:남았|썼)|이번\s*달\s*(?:지출|쓴\s*돈)/, '/asset/book/', '이번 달 가계부'], [/(?:가계부\s*)?예산\s*(?:정|설정|바꾸|수정|보|짜)|(?:한\s*달|월)\s*예산/, '/asset/book/?budget=1', '가계부 예산 정하기'], [/가계부\s*(?:엑셀|내보내|다운)/, '/asset/book/', '가계부 엑셀 받기'],
     [/(?:물건|자산)\s*(?:여러\s*개?|한꺼번에?|일괄)\s*(?:등록|적)|여러\s*(?:개의\s*)?물건/, '/asset/assets/bulk/', '물건 여러 개 등록'], [/(?:물건|자산)\s*일괄\s*(?:수정|고치)/, '/asset/assets/bulk-edit/', '물건 한꺼번에 고치기'],
@@ -302,6 +302,9 @@
     /* 계획서(Project) */
     [/(?:모든|전체)\s*계획|계획\s*목록|끝난\s*계획|보관한\s*계획/, 'project:hub', '계획 목록'], [/계획\s*(?:보고서|리포트)/, 'project:report', '계획 보고서'], [/계획서?\s*설정/, 'project:set', '계획서 설정']
   ];
+  /* 닫아 둔 화면(2026-11-19 대표 지시: 공방 · 커뮤니티 · 버전 관리 · 서비스 소개 · BI 소개)으로는 보내지 않습니다 — 다시 열 때 이 정규식에서 뺍니다 */
+  var QA_CLOSED = /^\/(workshop|community)\/|^\/version\.html|^\/policies\/community\.html|^\/brand\.html|^\/welcome\.html/;
+  SCREENS = SCREENS.filter(function (r) { return !QA_CLOSED.test(String(r[1])); });
   var NAV_VERB = /누가|꺼|그만|얼마|열기|열어|보기|보여|가기|가\s*줘|이동|설정|관리|화면|페이지|어디|어떻게|하는\s*법|방법|하려면|하고\s*싶|켜기|끄기|켜\s*줘|꺼\s*줘|확인|정하기|정할|바꾸고|변경|짜기|짜\s*줘|만들|추가|등록|초대|신청|계산|불러|내려|받기|보고서|목록/;
   var BCAT = [['food', /식비|밥값|외식|식사/], ['cafe', /카페|간식|커피/], ['transport', /교통|차비|기름|주유|대중\s*교통/], ['housing', /주거|관리비|월세|공과금/], ['living', /생활\s*용품|생필품|생활비/],
     ['health', /의료|병원|건강|약값/], ['education', /교육|학원|공부/], ['leisure', /문화|여가|취미|여행|영화|구독/], ['beauty', /의류|옷|미용|화장품/], ['event', /경조사/], ['pet', /반려\s*동물|펫|강아지|고양이/], ['etc', /기타/]];
@@ -659,14 +662,14 @@
     }
     /* 화면 열기: 「가계부 열기」「운동 보기」「알림 설정」 같은 이동 명령 */
     var NAV = [[/가계부|자산/, '/asset/', '가계부'], [/반려동물|펫/, '/pet/', '반려동물'], [/이력서/, '/cv/', '이력서'], [/운동/, '/workout/', '운동'], [/경조사/, '/envelope/', '경조사'], [/사업|매출\s*장부|손익/, '/business/', '사업'],
-      [/메모지|메모판|포스트잇/, '/diary/?tab=memo', '메모판'], [/프로젝트|큰\s*계획/, '/project/', '계획서'], [/공방/, '/workshop/', '내 공방'], [/커뮤니티/, '/community/', '커뮤니티'], [/알림\s*설정/, '/account.html#notif', '알림 설정'], [/플랜|구독|요금/, '/account.html#plans', '플랜'], [/내\s*계정|설정/, '/account.html', '내 계정']];
+      [/메모지|메모판|포스트잇/, '/?cal=1', '캘린더 메모'], [/프로젝트|큰\s*계획/, '/project/', '계획서'], [/공방/, '/workshop/', '내 공방'], [/커뮤니티/, '/community/', '커뮤니티'], [/알림\s*설정/, '/account.html#notif', '알림 설정'], [/플랜|구독|요금/, '/account.html#plans', '플랜'], [/내\s*계정|설정/, '/account.html', '내 계정']].filter(function (r) { return !QA_CLOSED.test(String(r[1])); });
     /* 서비스 이름만 적으면(「계획서」「가계부」「반려동물 바로 가기」) 그 서비스 바로 가기 — 메모지보다 먼저(2026-11-16 대표 지시) */
     var nm0 = t.trim(), nmV = /\s*(내역\s*보기|내역|목록|기록\s*보기|바로\s*가기|새로\s*쓰기|쓰기|만들기|작성하기|작성|시작하기|열어\s*줘|보여\s*줘|들어가기|들어가|열기|열어|가기|가자|보기|켜\s*줘|이동|화면)\s*$/;
     for (var nk = 0; nk < 3 && nmV.test(nm0); nk++) nm0 = nm0.replace(nmV, '');
     nm0 = nm0.replace(/\s+/g, '');
     var NAME1 = [[/^(가계부|자산|asset)$/i, '/asset/', '가계부'], [/^(반려동물|펫|pet)$/i, '/pet/', '반려동물'], [/^(이력서|cv)$/i, '/cv/', '이력서'], [/^(운동|workout)$/i, '/workout/', '운동'],
-      [/^(경조사|envelope)$/i, '/envelope/', '경조사'], [/^(매출[·.]?손익|매출|손익|사업|business)$/i, '/business/', '매출·손익'], [/^(메모판|메모지|메모장|포스트잇)$/, '/diary/?tab=memo', '메모판'],
-      [/^(공방|내공방)$/, '/workshop/', '내 공방'], [/^커뮤니티$/, '/community/', '커뮤니티'], [/^(플랜|요금제)$/, '/account.html#plans', '플랜'], [/^(내계정|설정)$/, '/account.html', '내 계정']];
+      [/^(경조사|envelope)$/i, '/envelope/', '경조사'], [/^(매출[·.]?손익|매출|손익|사업|business)$/i, '/business/', '매출·손익'], [/^(메모판|메모지|메모장|포스트잇)$/, '/?cal=1', '캘린더 메모'],
+      [/^(공방|내공방)$/, '/workshop/', '내 공방'], [/^커뮤니티$/, '/community/', '커뮤니티'], [/^(플랜|요금제)$/, '/account.html#plans', '플랜'], [/^(내계정|설정)$/, '/account.html', '내 계정']].filter(function (r) { return !QA_CLOSED.test(String(r[1])); });
     NAME1.push([/^(계획서|계획|프로젝트|project)$/i, '/project/', '계획서']);
     var nm1 = nm0 && NAME1.filter(function (x) { return x[0].test(nm0) || x[0].test(nm0.replace(/(으로|로)$/, '')); })[0];
     if (nm1) return { top: { svc: 'nav', href: nm1[1], conf: 2, t: raw, label: nm1[2] + ' 바로 가기', fixed: f.notes }, list: [], ambiguous: false, fixed: f.notes };
@@ -884,18 +887,18 @@
     if (on) say('<span class="ds-qa-spin" aria-hidden="true"></span>처리 중입니다');
   }
   function insertMemo(o) {
-    var h = H(); if (!h.sb || !h.uid) { location.href = '/diary/?tab=memo'; return; }
+    var h = H(); if (!h.sb || !h.uid) { location.href = '/?cal=1'; return; }
     setBusy(true);
     var row = { user_id: h.uid, day: o.day || ymd(new Date()), kind: 'memo', title: '', body: String(o.body || o.t || '').slice(0, 1000), color: o.at ? 'p' : 'y' };
     if (o.at) row.remind_at = o.at;
     var slow = setTimeout(function () { say('<span class="ds-qa-spin" aria-hidden="true"></span>처리 중입니다. 인터넷이 느리면 조금 더 걸립니다.'); }, 2500);
     h.sb.from('ds_calendar_items').insert(row).select('id').single().then(function (r) {
       clearTimeout(slow); setBusy(false);
-      if (r.error && o.at && /remind_at|42703|schema/i.test(String(r.error.message || ''))) { delete row.remind_at; return h.sb.from('ds_calendar_items').insert(row).then(function (r2) { say(r2.error ? '붙이지 못했습니다. 다시 해 주시길 바랍니다.' : '메모지로 붙였습니다(알림 시각은 메모판에서 정해 주시길 바랍니다). <a href="/diary/?tab=memo">메모판 보기</a>'); }); }
+      if (r.error && o.at && /remind_at|42703|schema/i.test(String(r.error.message || ''))) { delete row.remind_at; return h.sb.from('ds_calendar_items').insert(row).then(function (r2) { say(r2.error ? '붙이지 못했습니다. 다시 해 주시길 바랍니다.' : '메모지로 붙였습니다(알림 시각은 메모판에서 정해 주시길 바랍니다). <a href="/?cal=1">메모판 보기</a>'); }); }
       if (r.error) { say('붙이지 못했습니다. 다시 해 주시길 바랍니다.'); return; }
       var id = r.data && r.data.id, q = document.getElementById('ds-qa-in'); if (q) q.value = '';
       if (id) remember({ kind: 'memo', ids: [id], label: '메모지 「' + String(row.body).slice(0, 20) + '」' });
-      say((o.at ? esc(whenLabel({ at: new Date(o.at), clock: true })) + '에 알림이 오는 메모지를 붙였습니다. ' : '메모지로 붙였습니다. ') + '<a href="/diary/?tab=memo">메모판 보기</a>' + (id ? ' · <button type="button" class="ds-qa-undo" data-id="' + esc(id) + '">되돌리기</button>' : ''));
+      say((o.at ? esc(whenLabel({ at: new Date(o.at), clock: true })) + '에 알림이 오는 메모지를 붙였습니다. ' : '메모지로 붙였습니다. ') + '<a href="/?cal=1">캘린더에서 보기</a>' + (id ? ' · <button type="button" class="ds-qa-undo" data-id="' + esc(id) + '">되돌리기</button>' : ''));
     }, function () { clearTimeout(slow); setBusy(false); say('붙이지 못했습니다. 인터넷 연결을 확인해 주시길 바랍니다.'); });
   }
   function insertEvent(o) {
@@ -918,7 +921,7 @@
     var L = o.last;
     if (!L) { say('최근 하루 안에 이 화면에서 남긴 기록이 없습니다. 각 서비스의 기록 목록에서 고치거나 지울 수 있습니다.'); return; }
     if (L.kind === 'memo' || L.kind === 'event') {
-      if (o.act === 'edit') { location.href = L.kind === 'memo' ? '/diary/?tab=memo' : '/?cal=1'; return; }
+      if (o.act === 'edit') { location.href = L.kind === 'memo' ? '/?cal=1' : '/?cal=1'; return; }
       if (!window.confirm(L.label + '을(를) 지우시겠습니까?\n지우면 되돌릴 수 없습니다.')) return;
       var h = H(); if (!h.sb) return; setBusy(true);
       h.sb.from('ds_calendar_items').delete().in('id', L.ids || []).then(function (r) { setBusy(false); say(r.error ? '지우지 못했습니다. 다시 해 주시길 바랍니다.' : L.label + '을(를) 지웠습니다.'); if (!r.error) { ls('ds.qa.last', null); var q = document.getElementById('ds-qa-in'); if (q) q.value = ''; } });
@@ -1361,13 +1364,14 @@
       if (!a[0] || a[0].error) return;   /* 아직 기록이 한 번도 없어도 서비스 단추는 보여 줍니다 */
       var on = {}; (a[0].data || []).forEach(function (x) { on[x.service] = 1; });
       if (a[2] && a[2].some(function (r) { return r && !r.error && r.count > 0; })) on.project = 1;
-      if (a[3]) on.cal = 1; if (a[4]) on.memo = 1; if (ls('ds.cm.day') === td) on.community = 1;   /* 커뮤니티: 오늘 이 기기에서 글·댓글을 올렸으면 */
-      var acc = h.access || {}, L = MAPK.filter(function (k) { return (k[0] === 'project' || k[0] === 'cal' || k[0] === 'memo' || k[0] === 'community') ? ko : acc[k[0]] === true; }); if (L.length < 2) return;
+      if (a[3]) on.cal = 1; if (a[4]) on.memo = 1; if (0 && ls('ds.cm.day') === td) on.community = 1;   /* 커뮤니티: 오늘 이 기기에서 글·댓글을 올렸으면 */
+      var acc = h.access || {}, L = MAPK.filter(function (k) { if (k[0] === 'memo' || k[0] === 'community') return false;   /* 2026-11-19: 메모지 화면 · 커뮤니티를 걷어냄 */
+        return (k[0] === 'project' || k[0] === 'cal' || k[0] === 'memo') ? ko : acc[k[0]] === true; }); if (L.length < 2) return;
       var n = L.filter(function (k) { return on[k[2]]; }).length, urls = h.urls || {};
       var el = document.getElementById('ds-qa-map');
       if (!el) { var m = document.getElementById('ds-qa-first') || document.getElementById('ds-qa-msg'); if (!m) return; el = document.createElement('nav'); el.id = 'ds-qa-map'; el.setAttribute('aria-label', '오늘의 기록 지도'); el.setAttribute('data-ds-new', '2026-11-16'); m.parentNode.insertBefore(el, m.nextSibling); }
       el.innerHTML = '<span class="t">오늘 ' + (n ? n + '곳에 기록했습니다' : '아직 기록이 없습니다') + '</span>' + L.map(function (k) {
-        var u = k[0] === 'cal' ? '/?cal=1' : k[0] === 'memo' ? '/diary/?tab=memo' : (urls[k[0]] || ('/' + k[0] + '/'));
+        var u = k[0] === 'cal' ? '/?cal=1' : k[0] === 'memo' ? '/?cal=1' : (urls[k[0]] || ('/' + k[0] + '/'));
         return on[k[2]] ? '<a class="c on" href="' + u + '" style="--c:var(--ds-c-' + k[0] + ')" aria-label="' + k[1] + ' 열기 — 오늘 기록함"><i aria-hidden="true"></i>' + k[1] + '</a>'
           : '<a class="c" href="' + u + '" style="--c:var(--ds-c-' + k[0] + ')" aria-label="' + k[1] + ' 열기 — 오늘 아직 기록 안 함"><i aria-hidden="true"></i>' + k[1] + '</a>';
       }).join('');

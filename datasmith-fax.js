@@ -1,7 +1,7 @@
 /* DATASMITH 공방 팩스 · 분석 보고서(v3.38.0, 2026-11-15 대표 지시)
    · 공방 그림 오른쪽 위에 팩스가 놓입니다(내 배치에 저장하지 않는 고정 물건). 새 보고서가 오면 종이가 나오고 숫자가 붙습니다.
-   · 누르면 「팩스함」: 수신 {이름} · 발신 DATASMITH 로 일간·주간·월간·분기·연간 보고서를 봅니다(가입한 날 기준, 서버가 매일 아침 보냄).
-   · 받을 보고서와 알림은 팩스함 아래에서 고릅니다. 「지금 받아 보기」로 가장 최근에 끝난 기간을 바로 받을 수 있습니다.
+   · 누르면 「보고서함」: 수신 {이름} · 발신 DATASMITH 로 일간·주간·월간·분기·연간 보고서를 봅니다(가입한 날 기준, 서버가 매일 아침 보냄).
+   · 받을 보고서와 알림은 보고서함 아래에서 고릅니다. 「지금 받아 보기」로 가장 최근에 끝난 기간을 바로 받을 수 있습니다.
    · 숫자는 이용자 본인 기록을 모은 것이고 참고용입니다. 기록을 바꾸지 않습니다. */
 (function () {
   if (window.DS_FAX) return;
@@ -96,7 +96,7 @@
 
   function sheet(html) {
     var w = document.getElementById('ds-fax-w');
-    if (!w) { w = document.createElement('div'); w.id = 'ds-fax-w'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', '팩스함');
+    if (!w) { w = document.createElement('div'); w.id = 'ds-fax-w'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', '보고서함');
       w.addEventListener('click', function (e) { if (e.target === w || e.target.closest('.fx-x')) close(); });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.getElementById('ds-fax-w')) close(); });
       document.body.appendChild(w); }
@@ -106,9 +106,9 @@
 
   function list() {
     var items = (D && D.items) || [], pf = (D && D.prefs) || {};
-    var h = '<div class="fx-hd"><h2 data-ds-new="2026-11-15">팩스함</h2><button type="button" class="fx-x" aria-label="닫기">✕</button></div>';
+    var h = '<div class="fx-hd"><h2 data-ds-new="2026-11-15">보고서함</h2><button type="button" class="fx-x" aria-label="닫기">✕</button></div>';
     h += items.length ? '<ul class="fx-li">' + items.map(function (it) { return '<li><button type="button" data-fx="' + it.id + '">' + (it.read ? '' : '<i aria-label="새 보고서"></i>') + '<em>' + P[it.period] + ' 보고서</em><span>' + range(it.s, it.e) + '</span><small>' + md(String(it.at).slice(0, 10)) + '</small></button></li>'; }).join('') + '</ul>'
-      : '<p style="margin:0 0 12px;line-height:1.65">아직 받은 보고서가 없습니다. 가입한 날을 기준으로 정해진 날 아침에 팩스로 보내 드립니다. 아래에서 바로 받아 볼 수도 있습니다.</p>';
+      : '<p style="margin:0 0 12px;line-height:1.65">아직 받은 보고서가 없습니다. 가입한 날을 기준으로 정해진 날 아침에 보내 드립니다. 아래에서 바로 받아 볼 수도 있습니다.</p>';
     h += '<a href="/year/" data-ds-new="2026-11-16" style="display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;margin:0 0 14px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--u-acc,var(--os-accent,#C3B4F2));color:inherit;text-decoration:none"><span><b style="display:block">' + new Date().getFullYear() + ' 올해의 기록</b><small style="color:var(--u-mid,var(--mid,#999))">한 해를 한 장으로 · 공유 이미지</small></span><span aria-hidden="true">›</span></a>';
     h += '<h4>지금 받아 보기 — 가장 최근에 끝난 기간</h4><div class="fx-now">' + ORDER.map(function (k) { return '<button type="button" data-now="' + k + '">' + P[k] + '</button>'; }).join('') + '</div>';
     h += '<h4>받을 보고서</h4><div class="fx-set">' + ORDER.map(function (k) { return '<label><input type="checkbox" data-pf="' + k + '"' + (pf[k] ? ' checked' : '') + '> ' + P[k] + ' 보고서' + (k === 'daily' ? ' (매일 아침)' : k === 'weekly' ? ' (가입한 요일마다)' : k === 'monthly' ? ' (가입한 날마다)' : k === 'quarterly' ? ' (3개월마다)' : ' (가입 기념일)') + '</label>'; }).join('')
@@ -126,7 +126,7 @@
   }
   function show(id) {
     var it = ((D && D.items) || []).filter(function (x) { return x.id === id; })[0]; if (!it) return list();
-    var w = sheet('<div class="fx-hd"><button type="button" class="fx-back">← 팩스함</button><h2></h2><button type="button" class="fx-x" aria-label="닫기">✕</button></div>' + paper(it));
+    var w = sheet('<div class="fx-hd"><button type="button" class="fx-back">← 보고서함</button><h2></h2><button type="button" class="fx-x" aria-label="닫기">✕</button></div>' + paper(it));
     w.querySelector('.fx-back').addEventListener('click', list);
     if (!it.read) { it.read = true; D.unread = Math.max(0, n0(D.unread) - 1); paintDev(); Promise.resolve(sb().rpc('ds_fax_read', { p_id: id })).catch(function () {}); }
   }

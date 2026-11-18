@@ -440,7 +440,7 @@ $('btn-out-others').onclick=async function(){
   say('다른 모든 기기에서 로그아웃했습니다.',true);
 };
 /* 친구 초대(2026-11-15 대표 지시, SQL 1163) — 함수가 없으면 카드를 숨겨 둡니다 */
-(async function(){try{var r=await sb.rpc('ds_referral_me');var d=r&&!r.error&&r.data;if(!d||!d.code)return;var c=$('ref-card');c.hidden=false;$('ref-code').textContent=d.code;
+(async function(){return;/* 닫음(2026-11-19): 친구 추천 보상을 걷어냄 — 카드는 숨긴 채로 */try{var r=await sb.rpc('ds_referral_me');var d=r&&!r.error&&r.data;if(!d||!d.code)return;var c=$('ref-card');c.hidden=false;$('ref-code').textContent=d.code;
   $('ref-stat').textContent='지금까지 '+(d.invited||0)+'명이 내 코드로 가입했고, 받은 추천 크레딧은 '+Number(d.earned||0).toLocaleString('ko-KR')+'입니다.';
   var link=location.origin+'/login.html?mode=up&ref='+encodeURIComponent(d.code);
   function rm(t,ok){var m=$('ref-msg');m.textContent=t;m.className='msg '+(ok?'ok':'bad')}
@@ -834,6 +834,6 @@ $('btn-del').onclick=async function(){
   if(/^#[a-z][a-z0-9-]*$/.test(location.hash))setTimeout(function(){var e=$s(location.hash.slice(1));if(e&&!e.hidden){e.scrollIntoView({behavior:'smooth',block:'start'})}},700);
 })();
 </script>
-<script src="/datasmith-saveguard.js?v=8260ea91e0"></script><script src="/datasmith-theme.js?v=35a9b7db93"></script><script>window.addEventListener("load",function(){setTimeout(function(){try{var b=document.getElementById("svc-tours");if(!b||!window.DS_SVCTOUR)return;b.innerHTML=DS_SVCTOUR.list().map(function(x){return '<button type="button" class="secondary" data-k="'+x.key+'">'+x.name.replace("DATASMITH ","")+"</button>"}).join("");b.onclick=function(e){var t=e.target.closest("button[data-k]");if(t)DS_SVCTOUR.start(t.getAttribute("data-k"))}}catch(e){}},700)})</script>
+<script src="/datasmith-saveguard.js?v=8260ea91e0"></script><script src="/datasmith-theme.js?v=ec4f26b150"></script><script>window.addEventListener("load",function(){setTimeout(function(){try{var b=document.getElementById("svc-tours");if(!b||!window.DS_SVCTOUR)return;b.innerHTML=DS_SVCTOUR.list().map(function(x){return '<button type="button" class="secondary" data-k="'+x.key+'">'+x.name.replace("DATASMITH ","")+"</button>"}).join("");b.onclick=function(e){var t=e.target.closest("button[data-k]");if(t)DS_SVCTOUR.start(t.getAttribute("data-k"))}}catch(e){}},700)})</script>
 </body>
 </html>

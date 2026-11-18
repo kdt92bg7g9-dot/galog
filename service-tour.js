@@ -472,7 +472,7 @@
       c.innerHTML = '<div class="k"><span>' + (TKO[st.k] || t.name) + '</span><span>' + n + ' / ' + n + '</span></div><h3>이제 시작해 보시길 바랍니다</h3><p>핵심 기능을 둘러봤습니다. 언제든 왼쪽 아래 「?」 버튼이나 내 계정 &gt; 튜토리얼에서 다시 볼 수 있습니다.</p>'
         + (st.k === 'business'
           ? '<div class="cs"><b>어렵거나 잘 모르겠습니까?</b><br>전문 컨설턴트가 1:1로 도와드리는 컨설팅(맞춤형 시작·데이터 옮기기)이 있습니다. 현재는 Business 서비스에서 받을 수 있습니다. 편하게 문의해 주시길 바랍니다.<button type="button" class="pri" data-a="consult" style="margin-top:8px">컨설팅 문의하기</button></div>'
-          : '<div class="cs"><b>사용하다 궁금한 점이 있습니까?</b><br>언제든 편하게 문의해 주시길 바랍니다. 커뮤니티에 질문을 남기거나, 메신저로 바로 문의하실 수 있습니다.<button type="button" class="pri" data-a="community" style="margin-top:8px">커뮤니티에 질문하기</button><button type="button" data-a="messenger">메신저로 문의하기</button></div>')
+          : '<div class="cs"><b>사용하다 궁금한 점이 있습니까?</b><br>언제든 편하게 문의해 주시길 바랍니다. 메신저로 바로 문의하실 수 있습니다.<button type="button" class="pri" data-a="messenger" style="margin-top:8px">메신저로 문의하기</button></div>')
         + '<div class="bar"><div class="dots">' + dots + '</div><button type="button" data-a="prev">이전</button><button type="button" data-a="done">시작하기</button></div>';
     }
     var f = c.querySelector('[data-a=next],[data-a=done]'); if (f) f.focus({ preventScroll: true });

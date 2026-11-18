@@ -94,10 +94,10 @@
 /datasmith-calendar.js
   Cache-Control: public, max-age=31536000, immutable
 
-/datasmith-chal.js
+/datasmith-chat.js
   Cache-Control: public, max-age=31536000, immutable
 
-/datasmith-chat.js
+/datasmith-closed.js
   Cache-Control: public, max-age=31536000, immutable
 
 /datasmith-community-consent.js
@@ -161,9 +161,6 @@
   Cache-Control: public, max-age=31536000, immutable
 
 /datasmith-webpush.js
-  Cache-Control: public, max-age=31536000, immutable
-
-/datasmith-ws-home.js
   Cache-Control: public, max-age=31536000, immutable
 
 /datasmith.css

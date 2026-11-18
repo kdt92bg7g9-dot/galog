@@ -73,9 +73,9 @@
         location.href = '/asset/book/?add=1&qa=1&amt=' + amt + '&kind=' + (inc ? 'income' : 'expense') + '&cat=' + cat + '&memo=' + encodeURIComponent(strip(t).slice(0, 60)); return;
       }
       if (svc) { try { navigator.clipboard.writeText(t); } catch (e) {} ls('ds.qa', JSON.stringify({ svc: svc, t: t, amt: amt, memo: strip(t).slice(0, 200), at: Date.now() })); location.href = (H.urls && H.urls[svc]) || ('/' + svc + '/'); return; }
-      if (!H.sb || !H.uid) { location.href = '/diary/?tab=memo'; return; }
+      if (!H.sb || !H.uid) { location.href = '/?cal=1'; return; }
       var d = new Date(), day = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-      H.sb.from('ds_calendar_items').insert({ user_id: H.uid, day: day, kind: 'memo', title: '', body: t.slice(0, 1000), color: 'y' }).then(function (r) { var m = document.getElementById('ds-qa-msg'); if (m) m.innerHTML = r.error ? '붙이지 못했습니다. 다시 해 주시길 바랍니다.' : '오늘 메모지로 붙였습니다. <a href="/diary/?tab=memo">메모판 보기</a>'; var q = document.getElementById('ds-qa-in'); if (q && !r.error) q.value = ''; });
+      H.sb.from('ds_calendar_items').insert({ user_id: H.uid, day: day, kind: 'memo', title: '', body: t.slice(0, 1000), color: 'y' }).then(function (r) { var m = document.getElementById('ds-qa-msg'); if (m) m.innerHTML = r.error ? '붙이지 못했습니다. 다시 해 주시길 바랍니다.' : '오늘 메모지로 붙였습니다. <a href="/?cal=1">메모판 보기</a>'; var q = document.getElementById('ds-qa-in'); if (q && !r.error) q.value = ''; });
     }
     var putQA = function () {
       if (window.DS_QA) return;   /* v3.33.0: 새 한 줄 적기(datasmith-qa.js)가 맡습니다 */

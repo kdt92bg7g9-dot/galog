@@ -1136,7 +1136,7 @@
     if (b.id === 'spBtn') return sheetSpaces();
     if (b.id === 'acBtn') return sheetAccount();
     if (b.id === 'fab') return sheetAdd();
-    if (b.id === 'logoutBtn') { b.disabled = true; b.textContent = '로그아웃하는 중입니다'; var out = function () { location.replace('/welcome.html'); }; try { sb.auth.signOut().then(out, out); } catch (x) { out(); } return; }
+    if (b.id === 'logoutBtn') { b.disabled = true; b.textContent = '로그아웃하는 중입니다'; var out = function () { location.replace('/login.html'); };   /* 닫음(2026-11-19): 다시 열 때 /welcome.html */ try { sb.auth.signOut().then(out, out); } catch (x) { out(); } return; }
     if (b.hasAttribute('data-theme')) { if (window.DS_THEME) DS_THEME.set(b.getAttribute('data-theme')); [].forEach.call(b.parentNode.children, function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); return; }
     if (b.hasAttribute('data-close')) return closeSheet();
     if (b.hasAttribute('data-sp')) { closeSheet(); return setSpace(b.getAttribute('data-sp')); }

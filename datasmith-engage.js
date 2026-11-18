@@ -113,8 +113,8 @@
   async function load() {
     var r = await sb.rpc('ds_engage_state', { p_service: SVC }); if (r.error || !r.data) return false; S = r.data;
     try { ls(0, 'ds.eng.wk.' + SVC, JSON.stringify({ n: S.week_n || 0, st: S.streak || 0, t: Date.now() })); } catch (e) {}   /* 홈 「이어서 하기」에 이번 주 기록을 보여 주려고 이 기기에만 남김(숫자만) */
-    try { var c = await sb.rpc('ds_credit_state'); CR = c.error ? null : c.data; } catch (e) { CR = null; }
-    try { var rs = await sb.rpc('ds_rec_state'); RS = rs.error ? null : rs.data; } catch (e) { RS = null; }   // sql/1151 전이면 기록 보상 안내만 안 보입니다   // sql/1084 를 아직 안 돌렸으면 크레딧 안내만 안 보입니다
+    CR = null; RS = null;   /* 2026-11-19 대표 지시: 크레딧 · 기록 보상을 걷어냄 — 서버에 묻지 않습니다(쌓인 기록은 그대로 보관) */
+    if (0) try { var rs = null; } catch (e) {}   // sql/1151 전이면 기록 보상 안내만 안 보입니다   // sql/1084 를 아직 안 돌렸으면 크레딧 안내만 안 보입니다
     if (CR && CR.just_earned) setTimeout(function () { if (S) { drawChip(); open(); } }, 400);
     return true;
   }
@@ -236,8 +236,8 @@
       var ps = pushState();
       sheet = document.createElement('div'); sheet.id = 'ds-engs'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true');
       sheet.innerHTML = '<div class="c" id="ds-first"><button class="x" type="button" aria-label="닫기">×</button><h3>첫 기록을 남기셨습니다</h3>'
-        + '<p>기록이 쌓이면 크레딧과 칭호를 받고, 크레딧으로 나만의 공방을 꾸밀 수 있습니다. 공방에서는 물건을 눌러 각 기록으로 바로 들어갑니다.</p>'
-        + '<div class="r"><a class="btn pri" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="/workshop/">내 공방 열어 보기</a>'
+        + '<p>기록이 쌓이면 대시보드와 분석 보고서에서 한눈에 볼 수 있습니다.</p>'
+        + '<div class="r">'
         + (ps === 'off' ? '<button class="btn" type="button" id="egp">챙길 일 알림 켜기</button>' : '')
         + (/^(asset|pet|envelope|business)$/.test(SVC) ? '<a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="/account.html#share">가족과 함께 쓰기</a>' : '')
         + (!standalone() && window.DS_A2HS_OPEN ? '<button class="btn" type="button" id="eg-a2hs">휴대폰 홈 화면에 앱처럼 추가</button>' : '')
@@ -256,6 +256,7 @@
     t.innerHTML = html; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove('on'); }, 3200);
   }
   function rec() {
+    return;   /* 2026-11-19 대표 지시: 기록 보상(크레딧 · 칭호)을 걷어냄 — 더 세지 않습니다 */
     if (recDead || !sb || Date.now() - recAt < 20000) return; recAt = Date.now();
     Promise.resolve(sb.rpc('ds_rec_add', { p_service: SVC })).then(function (r) {
       if (!r || r.error) { if (r && r.error && /does not exist|not find|PGRST202|42883/i.test(String(r.error.message || r.error.code || ''))) recDead = true; return; }

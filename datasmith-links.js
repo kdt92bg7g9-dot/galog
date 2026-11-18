@@ -27,13 +27,13 @@
     lead.forEach(function (a) { out.push(a); });
     LIST.forEach(function (x) {
       var a = by[x[0]];
-      if (!a && tmpl) { a = tmpl.cloneNode(false); a.setAttribute('href', x[0]); a.removeAttribute('aria-current'); a.textContent = x[1]; }
+      if (!a && tmpl && !(window.DS_CLOSED && window.DS_CLOSED[x[0]])) { a = tmpl.cloneNode(false); a.setAttribute('href', x[0]); a.removeAttribute('aria-current'); a.textContent = x[1]; }
       if (a) out.push(a);
     });
     tail.forEach(function (a) { out.push(a); });
     var cur = [].slice.call(box.querySelectorAll(':scope > a'));
     if (cur.length === out.length && cur.every(function (a, i) { return a === out[i]; })) return;
-    out.forEach(function (a, i) { if (i && seps) frag.appendChild(document.createTextNode(' · ')); frag.appendChild(a); });
+    var vis = 0; out.forEach(function (a) { if (a.hidden) { frag.appendChild(a); return; } if (vis++ && seps) frag.appendChild(document.createTextNode(' · ')); frag.appendChild(a); });   /* 닫아 둔 화면의 링크(hidden)는 점 없이 */
     box.__dsl = 1; box.textContent = ''; box.appendChild(frag); box.__dsl = 0;
   }
   function run() { [].forEach.call(document.querySelectorAll('[data-ds-links]'), fix); }

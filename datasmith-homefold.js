@@ -9,15 +9,14 @@
   'use strict';
   if (!/^\/(index\.html)?$/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) || window.DS_HFOLD) return;
   var root = document.documentElement, KO = !/^\/en(\/|$)/.test(location.pathname);
-  var HIDE = ['ds-resume', 'ds-ws-cred', 'ds-ws-home', 'ds-chal', 'ds-cross', 'os-widgets'], shown = '';
+  var HIDE = ['ds-resume', 'ds-cross', 'os-widgets'], shown = '';   /* 2026-11-19: 공방·챌린지를 걷어냄 — 서비스 줄(os-dock)은 지금처럼 숨긴 채로 */
   var ITEMS = [
-    ['go', '/workshop/', '내 공방', '공방 꾸미기 · 아바타 · 이웃'],
-    ['show', 'ds-chal', '기록 챌린지', '도전 중인 챌린지 보기'],
-    ['go', '/workshop/?tab=shop', '크레딧 · 상점', '기록으로 모은 크레딧 쓰기']   /* 2026-11-16 대표 지시: 이어서 하기·가족 공간·올해의 기록·서비스를 넘나드는 발견은 뺌 */
+    ['fax', '', '분석 보고서', '일간 · 주간 · 월간 보고서 보기']   /* 2026-11-19 대표 지시: 공방 · 기록 챌린지 · 크레딧·상점을 걷어냄. 보고서는 공방 안에 있던 것을 여기로 옮김 */
   ];
   var st = document.createElement('style'); st.id = 'ds-hfold-css'; document.head.appendChild(st);
   function css() {
     st.textContent = HIDE.filter(function (id) { return id !== shown; }).map(function (id) { return '#' + id; }).join(',') + '{display:none!important}'
+      + '#os-main #os-dock#os-dock{display:none!important}'
       + '.ds-me-name{cursor:pointer;border-radius:8px;outline:none;-webkit-tap-highlight-color:transparent;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent)}'
       + '.ds-me-name:focus-visible{outline:2px solid var(--u-acc,var(--os-accent,#C3B4F2));outline-offset:3px}'
       + '.ds-me-name::after{content:"";display:inline-block;width:.36em;height:.36em;margin:0 0 .16em .22em;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg);opacity:.7}'
@@ -48,10 +47,11 @@
     if (menu) return menu;
     menu = document.createElement('div'); menu.id = 'ds-me-menu'; menu.setAttribute('role', 'menu'); menu.hidden = true; menu.setAttribute('data-ds-new', '2026-11-16');
     menu.innerHTML = ITEMS.filter(function (x) { return x[4] !== 'ko' || KO; }).map(function (x) {
-      return x[0] === 'go' ? '<a role="menuitem" href="' + x[1] + '"><b>' + x[2] + '</b><small>' + x[3] + '</small></a>'
+      return x[0] === 'fax' ? '<button type="button" role="menuitem" data-fax="1"><b>' + x[2] + '</b><small>' + x[3] + '</small></button>'
+        : x[0] === 'go' ? '<a role="menuitem" href="' + x[1] + '"><b>' + x[2] + '</b><small>' + x[3] + '</small></a>'
         : '<button type="button" role="menuitem" data-show="' + x[1] + '"><b>' + x[2] + '</b><small>' + x[3] + '</small></button>';
     }).join('');
-    menu.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-show]'); if (b) { e.preventDefault(); close(); show(b.getAttribute('data-show')); } });
+    menu.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-fax]')) { e.preventDefault(); close(); try { window.DS_FAX && window.DS_FAX.open(); } catch (x) {} return; } var b = e.target.closest && e.target.closest('[data-show]'); if (b) { e.preventDefault(); close(); show(b.getAttribute('data-show')); } });
     menu.addEventListener('mouseenter', function () { clearTimeout(closeT); });
     menu.addEventListener('mouseleave', function () { if (!byClick) closeT = setTimeout(close, 350); });
     document.body.appendChild(menu);
@@ -69,7 +69,7 @@
   function bindName() {
     var n = document.querySelector('#os-greet .ds-me-name'); if (!n || n === name) return !!n;
     name = n; name.setAttribute('role', 'button'); name.setAttribute('tabindex', '0'); name.setAttribute('aria-haspopup', 'menu'); name.setAttribute('aria-expanded', 'false');
-    name.setAttribute('title', '내 공방 · 기록 챌린지 · 크레딧·상점 바로 가기');
+    name.setAttribute('title', '분석 보고서 바로 가기');
     name.addEventListener('click', function (e) { e.stopPropagation(); if (menu && !menu.hidden && byClick) { byClick = false; close(); } else { open(); byClick = true; } });
     name.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); var f = menu.querySelector('a,button'); if (f) f.focus(); } });
     if (window.matchMedia && matchMedia('(hover:hover)').matches) {
