@@ -4,6 +4,7 @@
          「산책 시작」 → 산책 타이머 시작 / 「등 운동 시작」 → 저장해 둔 등 루틴으로 운동 시작
          「매출 100만원」 → 사업 매출로 바로 저장(되돌리기 있음) / 「내일 3시 치과」 → 알림 메모지
    · 비슷한 오타(「굵음」 → 「긁음」)는 한글 자모를 비교해 한 글자 차이까지 바로잡습니다.
+   · 내 기록에 있는 이름과 자모 하나만 다른 낱말(「리주」 → 「리즈」)도 그 이름으로 고쳐 읽습니다(2026-11-18).
    · 확실하지 않으면 창을 띄워 「어디에 기록할지」 고르게 합니다(메모지 포함).
    · 처음 한 번은 움직이는 예시(사용법)를 보여 주고, 적는 동안 「어디로 가는지」를 미리 알려 줍니다.
    · 서비스로 넘길 때는 이 기기에 2분 동안만 한 줄과 읽은 결과를 남깁니다(ds.qa) — 받는 쪽은 datasmith-fab.js.
@@ -50,7 +51,7 @@
   }
   /* 이미 아는 낱말(분류에 쓰는 모든 낱말)은 오타로 고치지 않습니다 — 「주유」를 「우유」로 바꾸는 식의 잘못 고침 방지(v3.50.0) */
   /* 그대로 두는 낱말(고칠 대상도 아니고, 다른 낱말로 고치지도 않음) — 「배달」→「매달」, 「사기」→「사과」, 「보리」→「보기」 같은 잘못 고침 방지 */
-  var KEEP = ['해지', '의자', '해약', '취소', '공유', '초대', '입고', '출고', '폐기', '사용', '소진', '알러지', '알레르기', '검사', '고정비', '엑셀', '주소록', '번역', '영어', '영문', '청첩장', '공동', '이전', '주사', '백일해', '출산', '출생', '육아', '아기', '예방', '신고', '준비', '계획', '계획서', '배달', '배송', '택배', '발달', '매장', '매일', '피곤', '배당', '계단', '개발', '대출', '매출', '택시', '배터리', '배추', '배우', '배구', '개업', '계약', '세탁', '미팅', '회의', '회식', '일정', '이번', '내일', '모레', '주말', '청소', '장보기', '편의점', '관리비', '보험료', '수리', '안경', '우유', '라면', '김밥', '사기', '사러', '사옴', '샀음', '가기', '하기', '보기', '먹기', '찾기', '넣기', '빼기', '쓰기', '읽기', '두부'];
+  var KEEP = ['숙박', '해지', '의자', '해약', '취소', '공유', '초대', '입고', '출고', '폐기', '사용', '소진', '알러지', '알레르기', '검사', '고정비', '엑셀', '주소록', '번역', '영어', '영문', '청첩장', '공동', '이전', '주사', '백일해', '출산', '출생', '육아', '아기', '예방', '신고', '준비', '계획', '계획서', '배달', '배송', '택배', '발달', '매장', '매일', '피곤', '배당', '계단', '개발', '대출', '매출', '택시', '배터리', '배추', '배우', '배구', '개업', '계약', '세탁', '미팅', '회의', '회식', '일정', '이번', '내일', '모레', '주말', '청소', '장보기', '편의점', '관리비', '보험료', '수리', '안경', '우유', '라면', '김밥', '사기', '사러', '사옴', '샀음', '가기', '하기', '보기', '먹기', '찾기', '넣기', '빼기', '쓰기', '읽기', '두부'];
   var KNOWN = null;
   function known() {
     if (KNOWN) return KNOWN; KNOWN = {};
@@ -62,8 +63,39 @@
   var KL = null, KJ = null;
   function knownList() { if (!KL) KL = Object.keys(known()).filter(function (w) { return w.length >= 2 && DICT.indexOf(w) < 0; }); return KL; }
   function knownJ() { if (!KJ) KJ = knownList().map(jamo); return KJ; }
-  function fix(t, keep) {
-    var notes = [];
+  /* 내 기록 낱말(2026-11-18 대표 지시 「리주 점심」→「리즈 점심」): 이 기기에 있는 내 기록의 이름(반려동물 이름 · 가계부 메모 · 물건 · 약 · 계획 · 거래처 등)과
+     글자 수가 같고 자모 하나만 다른 낱말은 그 이름으로 고쳐 읽습니다. 다른 사람·다른 가게일 수 있으므로(「민주」와 「민수」) 조심스럽게:
+     · 바뀐 자모가 자판에서 붙어 있는 자리일 때(ㅜ↔ㅡ), 또는 받침 하나가 빠지거나 더 들어갔을 때만
+     · 맞는 이름이 하나뿐일 때만 · 이미 아는 낱말은 건드리지 않음 · 고친 것은 화면에 「○○ → ○○(으)로 읽었습니다」로 보여 줌(저장은 이용자가 누름) */
+  var UW_STOP = /^(오늘|어제|내일|점심|저녁|아침|기타|메모|일정|계획|예시)$/;
+  function userWords(keep) {
+    var m = {};
+    function put(n) { String(n || '').replace(/[가-힣]{2,6}/g, function (w) { if (!UW_STOP.test(w)) m[w] = 1; return w; }); }
+    (keep || []).forEach(put);
+    try { recItems().forEach(function (x) { put(x.n); }); } catch (e) {}
+    return Object.keys(m);
+  }
+  function userNear(tok, UW) {
+    var j = jamo(tok), hit = null, n = 0;
+    for (var i = 0; i < UW.length; i++) { var w = UW[i]; if (w.length !== tok.length || w === tok) continue; var k = jamo(w), ok = false;
+      if (k.length === j.length) { var df = []; for (var x = 0; x < k.length; x++) if (k[x] !== j[x]) df.push(x); ok = df.length === 1 && near(j[df[0]], k[df[0]]); }
+      else if (Math.abs(k.length - j.length) === 1) ok = lev(j, k) === 1;   /* 글자 수는 같은데 자모가 하나 많거나 적음 = 받침 하나 차이 */
+      if (ok) { hit = w; n++; } }
+    return n === 1 ? hit : null;
+  }
+  var JOSA = /^(.{2,6}?)(이랑|랑|하고|한테|에게|에서|으로|을|를|이|가|은|는|도|만|와|과|의|에|로)$/;
+  function fix(t, keep, UW) {
+    var notes = [], keep2 = null;
+    if (UW && UW.length) {
+      var um = {}; UW.forEach(function (w) { um[w] = 1; });
+      t = t.split(/(\s+)/).map(function (tok) {
+        if (!/^[가-힣]{2,8}$/.test(tok) || um[tok] || DICT.indexOf(tok) >= 0 || KEEP.indexOf(tok) >= 0 || known()[tok]) return tok;
+        var w = tok.length <= 6 ? userNear(tok, UW) : null; if (w) { notes.push(tok + ' → ' + w); return w; }
+        var jm = JOSA.exec(tok); if (jm && !um[jm[1]] && DICT.indexOf(jm[1]) < 0 && KEEP.indexOf(jm[1]) < 0 && !known()[jm[1]]) { w = userNear(jm[1], UW); if (w) { notes.push(jm[1] + ' → ' + w); return w + jm[2]; } }
+        return tok;
+      }).join('');
+      keep2 = (keep || []).concat(UW);   /* 내 기록에 있는 낱말은 아래 사전 고치기에서 다른 말로 바꾸지 않습니다 */
+    }
     if ((keep || []).some(function (n) { return n && t.indexOf(n) >= 0; })) {
       t = t.split(/(\s+)/).map(function (tok) {
         var m = /^([가-힣])(을|이|가|도|만|은|는|좀)?$/.exec(tok); if (!m) return tok;
@@ -71,7 +103,7 @@
       }).join('');
     }
     var out = t.split(/(\s+)/).map(function (tok) {
-      if (!/^[가-힣]{2,4}$/.test(tok) || DICT.indexOf(tok) >= 0 || KEEP.indexOf(tok) >= 0 || known()[tok] || (keep || []).some(function (n) { return tok.indexOf(n) === 0; })) return tok;
+      if (!/^[가-힣]{2,4}$/.test(tok) || DICT.indexOf(tok) >= 0 || KEEP.indexOf(tok) >= 0 || known()[tok] || (keep2 || keep || []).some(function (n) { return tok.indexOf(n) === 0; })) return tok;
       var j = jamo(tok), best = null, bn = 0;
       var WL = DICT.concat(knownList()), WJ = DJ.concat(knownJ());
       for (var i = 0; i < WJ.length; i++) { if (WL[i].length !== tok.length) continue; if (WJ[i][0] !== j[0]) continue;   /* 첫소리가 같을 때만 고칩니다(「보리」→「꼬리」, 「주유」→「우유」 같은 잘못 고침 방지, v3.50.0) */ var d = lev(j, WJ[i]); if (d <= 1) { if (!best || d < best.d) { best = { w: WL[i], d: d }; bn = 1; } else if (d === best.d && best.w !== WL[i]) bn++; } }
@@ -538,7 +570,7 @@
     return out;
   }
   function classify(raw, o) {
-    var names = (o && o.fresh) ? [] : petNames(),  /* fresh: 둘러보기처럼 이 기기에 저장된 개인 정보(반려동물 이름)를 쓰지 않음 */ f = fix(normNum(String(raw || '').trim()), names), t = f.t, mm = moneyM(t), amt = mm.v, W = when(t), out = [];
+    var names = (o && o.fresh) ? [] : petNames(),  /* fresh: 둘러보기처럼 이 기기에 저장된 개인 정보(반려동물 이름)를 쓰지 않음 */ f = fix(normNum(String(raw || '').trim()), names, (o && o.fresh) ? null : userWords(names)), t = f.t, mm = moneyM(t), amt = mm.v, W = when(t), out = [];
     /* 방금 기록 지우기·고치기 */
     if (UNDO.test(t) || EDIT.test(t)) {
       var L0 = lastRec(), ed = EDIT.test(t) && !UNDO.test(t);

@@ -71,7 +71,7 @@
     arr('signs').forEach(function (g) {   /* 산책 중 이상한 점(2026-11-17) */
       var t = T(g.ts), c = g.code || 'other';   /* code 는 화면 말과 상관없는 종류 값 */
       out(t, 'walkOdd'); if (c === 'limp' || c === 'gait' || c === 'unwilling' || c === 'stop') out(t, 'gait'); if (c === 'low' || c === 'breath') out(t, 'lowEnergy');
-      if (c === 'pee_pos' || c === 'pee_freq') out(t, 'urine'); if (c === 'poop_pos' || c === 'poop_odd') out(t, 'stool'); if (c === 'lick') out(t, 'itch');
+      if (c === 'pee_pos' || c === 'pee_freq') out(t, 'urine'); if (c === 'poop_pos' || c === 'poop_odd') out(t, 'stool'); if (c === 'lick') out(t, 'itch'); if (c === 'ate') { meta.walkAte = meta.walkAte || { label: '산책 중 무언가를 주워 먹은 날' }; flag(t, 'walkAte'); }
     });
     arr('behaviors').forEach(function (b) {
       var t = T(b.ts), k = b.kind || '', parts = b.parts || [], paw = parts.some(function (p) { return p === '앞발' || p === '뒷발'; });

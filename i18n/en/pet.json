@@ -6802,5 +6802,13 @@
   "오늘은 ": "Today: ",
   "이": "",
   "가": ""
- }
+ },
+ "<div class=\"tiny\" style=\"color:var(--ink-3);margin:12px 0 6px\">원료명에 이런 이름으로 적혀 있을 수 있습니다</div><div class=\"chip-wrap\">${keys.map(x => `<span class=\"tag n\">${esc(x)}</span>`).join('')}</div>": "<div class=\"tiny\" style=\"color:var(--ink-3);margin:12px 0 6px\">It may be listed under these names in the ingredients</div><div class=\"chip-wrap\">${keys.map(x => `<span class=\"tag n\">${esc(x)}</span>`).join('')}</div>",
+ "<div class=\"vb-sec\"><div class=\"vb-h ok\">등록됨 ${okN}건</div>\n        <div class=\"bulk-list\">${res.ok.map(r => `<div class=\"bulk-row\"><span>${esc((r.date || '').replace(/-/g, '.'))} · ${esc(r.hospital)}</span><span class=\"vb-sub\">${esc(r.reason)}</span></div>`).join('')}</div></div>": "<div class=\"vb-sec\"><div class=\"vb-h ok\">Added: ${okN}</div>\n        <div class=\"bulk-list\">${res.ok.map(r => `<div class=\"bulk-row\"><span>${esc((r.date || '').replace(/-/g, '.'))} · ${esc(r.hospital)}</span><span class=\"vb-sub\">${esc(r.reason)}</span></div>`).join('')}</div></div>",
+ "<div class=\"vb-sec\"><div class=\"vb-h bad\">실패 ${failN}건</div>\n        <div class=\"bulk-list\">${res.fail.map(f => `<div class=\"bulk-row\"><span class=\"vb-line\">${esc(f.line.slice(0, 44))}</span><span class=\"vb-why\">${esc(f.reason)}</span></div>`).join('')}</div></div>": "<div class=\"vb-sec\"><div class=\"vb-h bad\">Failed: ${failN}</div>\n        <div class=\"bulk-list\">${res.fail.map(f => `<div class=\"bulk-row\"><span class=\"vb-line\">${esc(f.line.slice(0, 44))}</span><span class=\"vb-why\">${esc(f.reason)}</span></div>`).join('')}</div></div>",
+ "산책 중 무언가를 주워 먹은 날": "Days they picked something up and ate it on a walk",
+ "길에서 무언가를 주워 먹음": "Picked something up and ate it",
+ "예: 풀숲에서 무언가를 삼킴 · 무엇인지 못 봄": "e.g., Swallowed something in the bushes · couldn't see what",
+ "<div class=\"field\" style=\"margin-top:12px\"><label for=\"wsNote\">메모 — 선택</label><input class=\"input\" id=\"wsNote\" maxlength=\"120\" placeholder=\"": "<div class=\"field\" style=\"margin-top:12px\"><label for=\"wsNote\">Note — optional</label><input class=\"input\" id=\"wsNote\" maxlength=\"120\" placeholder=\"",
+ "예: 집에 돌아오는 길에 두 번 멈춤": "e.g., Stopped twice on the way home"
 }

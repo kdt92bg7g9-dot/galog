@@ -11,7 +11,7 @@
     ]],
     ['몸·행동', [
       { c: 'limp', k: '다리를 절음', d: 'leg' }, { c: 'unwilling', k: '평소보다 걷기 싫어함' }, { c: 'lick', k: '특정 부위를 계속 핥음', d: 'part' }, { c: 'touch', k: '특정 부위를 만지면 피함', d: 'part' },
-      { c: 'low', k: '평소보다 처짐' }, { c: 'breath', k: '호흡이 평소와 다름' }, { c: 'gait', k: '걷는 자세가 달라짐' }, { c: 'stop', k: '갑자기 멈추거나 주저함' }, { c: 'odd', k: '평소와 다른 행동' }, { c: 'other', k: '기타 특이사항' }
+      { c: 'low', k: '평소보다 처짐' }, { c: 'breath', k: '호흡이 평소와 다름' }, { c: 'gait', k: '걷는 자세가 달라짐' }, { c: 'stop', k: '갑자기 멈추거나 주저함' }, { c: 'ate', k: '길에서 무언가를 주워 먹음', ph: '예: 풀숲에서 무언가를 삼킴 · 무엇인지 못 봄' }, { c: 'odd', k: '평소와 다른 행동' }, { c: 'other', k: '기타 특이사항' }
     ]]
   ];
   var LEGS = ['왼쪽 앞다리', '오른쪽 앞다리', '왼쪽 뒷다리', '오른쪽 뒷다리', '잘 모르겠음'];
@@ -53,7 +53,7 @@
     var h = '<div class="sheet-grab"></div><div class="sheet-head"><div class="t">' + esc(k) + '</div><button class="icon-btn" style="width:44px;height:44px" data-ws="cancel" aria-label="닫기">✕</button></div><div style="padding:0 18px 20px">';
     if (opts) h += '<div class="tiny" style="margin:4px 0 6px;color:var(--ink-3)">' + (x.d === 'leg' ? '어느 다리입니까' : '어느 부위입니까') + ' — 선택</div><div class="chip-wrap" id="wsOpts">' +
       opts.map(function (o) { return '<button type="button" class="chip" data-ws="opt" data-o="' + esc(o) + '" aria-pressed="false">' + esc(o) + '</button>'; }).join('') + '</div>';
-    h += '<div class="field" style="margin-top:12px"><label for="wsNote">메모 — 선택</label><input class="input" id="wsNote" maxlength="120" placeholder="예: 집에 돌아오는 길에 두 번 멈춤"></div>' +
+    h += '<div class="field" style="margin-top:12px"><label for="wsNote">메모 — 선택</label><input class="input" id="wsNote" maxlength="120" placeholder="' + esc(x.ph || '예: 집에 돌아오는 길에 두 번 멈춤') + '"></div>' +
       '<div class="field" style="margin-top:12px"><label>사진 — 선택</label><input type="file" accept="image/*" id="wsPhoto" style="display:none">' +
       '<div class="row" style="gap:8px;align-items:center"><button type="button" class="btn btn-line btn-sm" data-ws="pick">사진 고르기</button><span class="tiny muted" id="wsPhotoMsg">사진은 줄여서 이 기록에만 붙입니다.</span></div><div id="wsPrev" style="margin-top:8px"></div></div>' +
       '<p class="tiny muted" style="margin:12px 0 0;line-height:1.6">참고용 기록입니다. 증상이 이어지거나 걱정되면 동물병원에 문의하시길 바랍니다.</p>' +

@@ -1,3 +1,9 @@
+## v3.53.128 — One-line entry recognizes your own names better (2026-11-18)
+
+- When you mistype a pet's name or the name of something you've already recorded by one letter, the one-line entry now reads it as the closest match.
+- The corrected word is shown on screen, and nothing is saved until you confirm.
+- Pet walk notes now include "Picked something up and ate it."
+
 ## v3.53.127 — A Memory Garden in Rainbow Meadow (2026-11-18)
 
 - You can now grow flowers in the meadow. Water on three different days and they bloom; they won't wilt if you miss a day.
