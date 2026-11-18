@@ -112,9 +112,6 @@
 /datasmith-homefold.js
   Cache-Control: public, max-age=31536000, immutable
 
-/datasmith-inapp.js
-  Cache-Control: public, max-age=31536000, immutable
-
 /datasmith-lang.js
   Cache-Control: public, max-age=31536000, immutable
 
@@ -140,9 +137,6 @@
   Cache-Control: public, max-age=31536000, immutable
 
 /datasmith-tokens.css
-  Cache-Control: public, max-age=31536000, immutable
-
-/datasmith-touch.js
   Cache-Control: public, max-age=31536000, immutable
 
 /datasmith-unify.css
@@ -335,15 +329,6 @@
   Cache-Control: public, max-age=31536000, immutable
 
 /service-catalog.js
-  Cache-Control: public, max-age=31536000, immutable
-
-/welcome-intro.js
-  Cache-Control: public, max-age=31536000, immutable
-
-/welcome-oneline.js
-  Cache-Control: public, max-age=31536000, immutable
-
-/welcome-workshop.js
   Cache-Control: public, max-age=31536000, immutable
 
 /workout/app.css

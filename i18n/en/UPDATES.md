@@ -1,3 +1,6 @@
+## v3.53.183 — Service descriptions in the Terms tidied (2026-11-19)
+
+- Descriptions of discontinued features were removed from the Terms of Service.
 ## v3.53.182 — One look across every service (2026-11-19)
 
 - Buttons and fields in pet care, resume and sports now match the ledger, and service names read the same on every screen.
