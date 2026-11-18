@@ -1894,7 +1894,7 @@
  "짧은 시간에 여러 번 보냈습니다. 잠시 뒤에 다시 눌러 주시길 바랍니다.": "You sent several times in a short period. Please tap again in a moment.",
  "접수하지 못했습니다. 메일 앱으로 대신 보낼 수 있습니다.": "Couldn't submit. You can send it with your mail app instead.",
  "보고했습니다. 확인하고 고치겠습니다.": "Reported. We'll check and fix it.",
- "닫기": "",
+ "닫기": "Close",
  "<span>문제가 계속됩니까?</span><button type=\"button\" class=\"go\">DATASMITH팀에 보고하기</button><button type=\"button\" class=\"x\" aria-label=\"닫기\">×</button>": "",
  "<div class=\"b\"><div class=\"k\">ACCOUNT RESTRICTED</div><h2 id=\"ds-guard-h\">계정 이용이 잠시 제한됐습니다</h2>": "",
  "관리자 확인이 필요합니다": "An administrator needs to review this",
@@ -4808,5 +4808,9 @@
  "운동 기록 · 분석": "Workout tracking · analysis",
  "서비스 고르기": "Choose a service",
  "<h1>어디로 가시겠습니까?</h1>": "<h1>Where would you like to go?</h1>",
- "<button type=\"button\" class=\"rp\" data-rp=\"1\">분석 보고서 보기</button>": "<button type=\"button\" class=\"rp\" data-rp=\"1\">View analysis reports</button>"
+ "<button type=\"button\" class=\"rp\" data-rp=\"1\">분석 보고서 보기</button>": "<button type=\"button\" class=\"rp\" data-rp=\"1\">View analysis reports</button>",
+ "서비스 바꾸기": "Switch service",
+ "어디로 가시겠습니까?": "Where would you like to go?",
+ "지금 보고 있는 화면": "You are here",
+ " — 다른 서비스로 바꾸기": " — switch to another service"
 }

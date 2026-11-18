@@ -1,3 +1,6 @@
+## v3.53.176 — One header across services (2026-11-19)
+
+- Pet care, resume and sports now share the same header as the ledger. Select the name to switch services.
 ## v3.53.175 — The first screen is now a service picker (2026-11-19)
 
 - Choose between the ledger, pet care, resume and sports on the first screen. Select the name at the top of the ledger to switch services.

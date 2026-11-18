@@ -173,7 +173,7 @@ html[data-semteo][data-ds-theme="dark"] .fab{color:#141019}
 .spchips button{flex:none;display:inline-flex;align-items:center;gap:9px;min-height:48px;padding:6px 16px 6px 8px;border-radius:999px;border:1px solid var(--u-hair2);background:var(--u-surf);color:var(--u-ink2);font:inherit;font-size:15.5px;font-weight:700;cursor:pointer;transition:transform .15s ease}
 .spchips button:active{transform:scale(.96)}
 .spchips button.on{border-color:var(--u-ink);box-shadow:inset 0 0 0 1px var(--u-ink);color:var(--u-ink)}
-.spchips .mk{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;font-size:12px;font-weight:800;flex:none}
+.spchips .spm{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;font-size:12px;font-weight:800;flex:none}
 .quick{display:grid;gap:10px}
 .quick button{display:flex;flex-direction:column;align-items:center;gap:9px;padding:14px 4px 12px;border-radius:20px;border:1px solid var(--u-hair);background:var(--u-surf);color:var(--u-ink);font:inherit;cursor:pointer;min-width:0;transition:transform .15s ease}
 .quick button:active{transform:scale(.96)}

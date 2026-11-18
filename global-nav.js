@@ -1103,3 +1103,61 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
     el.classList.add('glv-flash'); setTimeout(function () { el.classList.remove('glv-flash'); }, 1600);
   });
 })();
+
+/* ---------- 서비스 화면 머리줄을 가계부 화면과 같은 모양으로 (2026-11-19 대표 지시 「가계부의 모든 디자인을 다른 서비스에도」) ----------
+   · 펫케어 · 이력서 · 스포츠(와 예전 가계부 앱) 화면: 위쪽 띠를 「이름●」 로고 + 내 계정 동그라미만 남긴 머리줄로 바꿉니다.
+   · 로고를 누르면 서비스 바꾸기 창(가계부 · 펫케어 · 이력서 · 스포츠). 색은 공통 토큰(--u-*)과 서비스 색만 씁니다.
+   · 되돌리기: 이 묶음을 지우면 예전 띠가 그대로 나옵니다. */
+(function () {
+  try {
+    var P = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''), m = /^\/(pet|cv|workout|asset)(\/|$)/.exec(P); if (!m || window.__dsSkin) return; window.__dsSkin = 1;
+    var KEY = m[1], root = document.documentElement;
+    var SV = [['asset', '가계부', '수입 · 지출 · 계획 · 일정', '/semteo/'], ['pet', '펫케어', '건강 · 산책 · 돌봄 기록', '/pet/'], ['cv', '이력서', '이력서 · 포트폴리오', '/cv/#/admin'], ['workout', '스포츠', '운동 기록 · 분석', '/workout/']];
+    var ME = SV.filter(function (x) { return x[0] === KEY; })[0];
+    function col(k) { var s = (window.DS_SERVICES || []).filter(function (x) { return x.key === k; })[0] || {}; return (root.getAttribute('data-ds-theme') === 'light' ? s.light : s.dark) || '#C3B4F2'; }
+    var st = document.createElement('style'); st.id = 'ds-skin-css';
+    st.textContent = [
+      'html[data-ds-skin]{--sk-bg:var(--u-bg,#0A0A0B);--sk-ink:var(--u-ink,#F4F3EF);--sk-surf:var(--u-surf,#1A1A1E);--sk-hair:var(--u-hair,rgba(244,243,239,.14));--sk-mid:var(--u-mid,#9A9994)}',
+      'html[data-ds-skin][data-ds-theme="light"]{--sk-bg:var(--u-bg,#F4F3EF);--sk-ink:var(--u-ink,#1A1A1D);--sk-surf:var(--u-surf,#FFFFFF);--sk-hair:var(--u-hair,rgba(10,10,11,.12));--sk-mid:var(--u-mid,#6B6B6E)}',
+      'html[data-ds-skin]{--ds-cbar-h:58px!important}',
+      'html[data-ds-skin] #ds-cbar{left:0!important;right:0!important;width:auto!important;max-width:none!important;margin:0!important;transform:none!important;height:calc(58px + env(safe-area-inset-top))!important;padding:env(safe-area-inset-top) 12px 0 14px!important;gap:8px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:var(--sk-bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:var(--sk-ink)!important}',
+      'html[data-ds-skin] #ds-cbar::before,html[data-ds-skin] #ds-cbar::after{display:none!important;content:none!important}',
+      'html[data-ds-skin] #ds-cbar :is(.cb-brand,.cb-loc,.cb-lang,#cb-theme,#cb-search,#cb-bell,#cb-out,#cb-menu,.cb-sep){display:none!important}',
+      'html[data-ds-skin] #ds-cbar .cb-logo{display:inline-flex;align-items:baseline;gap:3px;border:0;background:none;padding:6px 2px;margin:0;font:inherit;font-size:30px;font-weight:900;letter-spacing:-.05em;line-height:1.1;color:var(--sk-ink);cursor:pointer;-webkit-tap-highlight-color:transparent}',
+      'html[data-ds-skin] #ds-cbar .cb-logo i{display:inline-block;width:.3em;height:.3em;border-radius:50%;background:var(--sk-c)}html[data-ds-skin] #ds-cbar .cb-logo:active{opacity:.7}',
+      'html[data-ds-skin] #ds-cbar a.cb-ic[href$="/account.html"]{display:grid!important;place-items:center;width:44px!important;height:44px!important;min-width:44px;border-radius:50%!important;background:var(--sk-ink)!important;color:var(--sk-bg)!important;opacity:1!important;border:0!important}',
+      'html[data-ds-skin] #ds-cbar a.cb-ic[href$="/account.html"] svg{width:20px;height:20px}',
+      '#ds-skin-sh{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,10,11,.45)}',
+      '#ds-skin-sh .sh{width:100%;max-width:480px;max-height:90vh;max-height:90dvh;overflow:auto;background:var(--sk-surf);color:var(--sk-ink);border-radius:24px 24px 0 0;padding:0 20px calc(26px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;animation:dsSkUp .25s ease-out both}',
+      '@keyframes dsSkUp{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}@media (prefers-reduced-motion:reduce){#ds-skin-sh .sh{animation:none}}',
+      '#ds-skin-sh .hd{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:16px 0 6px;background:var(--sk-surf)}#ds-skin-sh .hd b{font-size:20px;font-weight:800;letter-spacing:-.02em}',
+      '#ds-skin-sh .x{width:44px;height:44px;border:0;background:none;color:inherit;display:grid;place-items:center;cursor:pointer}',
+      '#ds-skin-sh .opt{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:14px;border:1px solid var(--sk-hair);border-radius:16px;background:var(--sk-surf);color:inherit;font:inherit;text-align:left;text-decoration:none;cursor:pointer;box-sizing:border-box}',
+      '#ds-skin-sh .opt i{flex:none;width:12px;height:12px;border-radius:4px;background:var(--c)}#ds-skin-sh .opt span{flex:1;display:flex;flex-direction:column}#ds-skin-sh .opt b{font-size:16.5px;font-weight:800}#ds-skin-sh .opt small{font-size:13px;color:var(--sk-mid)}'
+    ].join('');
+    (document.head || root).appendChild(st);
+    root.setAttribute('data-ds-skin', KEY);
+    function sheet() {
+      if (document.getElementById('ds-skin-sh')) return;
+      var w = document.createElement('div'); w.id = 'ds-skin-sh'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', '서비스 바꾸기');
+      w.innerHTML = '<div class="sh"><div class="hd"><b>어디로 가시겠습니까?</b><button type="button" class="x" data-x="1" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
+        + SV.map(function (x) { var inner = '<i style="--c:' + col(x[0]) + '"></i><span><b>' + x[1] + '</b><small>' + (x[0] === KEY ? '지금 보고 있는 화면' : x[2]) + '</small></span>';
+          return x[0] === KEY ? '<button type="button" class="opt" data-x="1" aria-current="page">' + inner + '</button>' : '<a class="opt" href="' + x[3] + '">' + inner + '</a>'; }).join('') + '</div>';
+      w.addEventListener('click', function (e) { if (e.target === w || (e.target.closest && e.target.closest('[data-x]'))) w.remove(); });
+      document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { w.remove(); document.removeEventListener('keydown', esc); } });
+      document.body.appendChild(w);
+      var f = w.querySelector('.x'); if (f) f.focus();
+    }
+    var n = 0;
+    (function mount() {
+      var bar = document.getElementById('ds-cbar');
+      if (!bar) { if (++n < 120) setTimeout(mount, 100); return; }
+      if (bar.querySelector('.cb-logo')) return;
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'cb-logo'; b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-label', ME[1] + ' — 다른 서비스로 바꾸기');
+      b.style.setProperty('--sk-c', col(KEY)); b.innerHTML = ME[1] + '<i aria-hidden="true"></i>';
+      b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); sheet(); });
+      bar.insertBefore(b, bar.firstChild);
+      try { new MutationObserver(function () { b.style.setProperty('--sk-c', col(KEY)); }).observe(root, { attributes: true, attributeFilter: ['data-ds-theme'] }); } catch (e) {}
+    })();
+  } catch (e) {}
+})();

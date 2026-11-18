@@ -29,7 +29,7 @@
       /* 홈 가운데 배치(2026-11-17 대표 지시): 머리 줄은 그대로 두고, 그 아래 Main 을 세로 flex 로 만들어 인사말·한 줄 기록 묶음만 화면 가운데로. 아래 링크 줄은 맨 아래에 그대로. 좁은 화면·낮은 화면에서는 지금처럼 위에서부터 흐릅니다. 다른 칸을 펼쳤을 때(shown)는 적용하지 않습니다 */
       + (shown ? '' : '@media (min-width:720px) and (min-height:620px){html[data-ds-hfold="1"] #os-main{display:flex;flex-direction:column;min-height:calc(100svh - var(--ds-main-top,96px))}html[data-ds-hfold="1"] #os-main > .os-hero{margin-top:auto;margin-bottom:auto;width:100%}html[data-ds-hfold="1"] #os-main > .foot{margin-top:18px}}')
       /* 홈 = 서비스 고르기만(2026-11-19 대표 지시 「결과적으로 이 화면은 없어야」): 인사말 · 한 줄 기록 · 오늘 기록 칩 · 일정을 숨기고, 가계부 · 반려동물 · 이력서 · 운동 넷만 묶은 가계부 화면과 같은 카드 모양으로. 일정은 주소에 ?cal=1 이 있을 때만(한 줄 기록의 「캘린더에서 보기」) */
-      + 'html[data-ds-hfold="1"] .os-hero-l > *:not(#ds-pick){display:none!important}html[data-ds-hfold="1"]:not([data-ds-calonly]) #ds-cal{display:none!important}html[data-ds-calonly] #ds-pick{display:none!important}'
+      + 'html[data-ds-hfold="1"] .os-hero-l > *:not(#ds-pick){display:none!important}html[data-ds-hfold="1"] :is(#ds-reco,#ds-cross,#ds-resume,#os-widgets,#os-wadd,#os-wedit){display:none!important}html[data-ds-hfold="1"]:not([data-ds-calonly]) #ds-cal{display:none!important}html[data-ds-calonly] #ds-pick{display:none!important}'
       + '#ds-pick{display:flex;flex-direction:column;gap:12px;width:100%;max-width:560px;margin:8px auto 0}'
       + '#ds-pick h1{margin:0 0 6px;font-size:24px;font-weight:800;letter-spacing:-.03em;line-height:1.3;color:var(--u-ink,var(--white,#F3F1EC))}'
       + '#ds-pick button.pk{display:flex;align-items:center;gap:14px;width:100%;min-height:78px;padding:16px 18px;border-radius:22px;border:1px solid var(--u-hair,var(--hair,rgba(127,127,127,.28)));background:var(--u-surf,var(--coal,#141416));color:var(--u-ink,var(--white,#F3F1EC));font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s ease,border-color .15s ease}'
@@ -104,7 +104,7 @@
     box.innerHTML = '<h1>어디로 가시겠습니까?</h1>' + PICK.map(function (x) {
       var sv = SV.filter(function (v) { return v.key === x[0]; })[0] || {};
       return '<button type="button" class="pk" data-pick="' + x[0] + '" style="--c:' + ((lt ? sv.light : sv.dark) || '#C3B4F2') + '"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + PIC[x[0]] + '</svg></span><span class="tx"><b>' + x[1] + '<i aria-hidden="true"></i></b><small>' + x[2] + '</small></span><svg class="ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>';
-    }).join('') + '<button type="button" class="rp" data-rp="1">분석 보고서 보기</button>';
+    }).join('');   /* 2026-11-19 대표 지시: 「분석 보고서 보기」 · 「이어서 써 보기」도 홈에서 뺌 — 홈은 서비스 넷만 */
     box.addEventListener('click', function (e) {
       if (e.target.closest && e.target.closest('[data-rp]')) { try { window.DS_FAX && window.DS_FAX.open(); } catch (x) {} return; }
       var b = e.target.closest && e.target.closest('[data-pick]'); if (!b) return;
