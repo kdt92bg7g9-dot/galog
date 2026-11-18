@@ -1,3 +1,6 @@
+## v3.53.186 — Service descriptions in one voice (2026-11-19)
+
+- Service descriptions on the home screen now follow the same wording.
 ## v3.53.185 — Tidier top of the account screen (2026-11-19)
 
 - The account screen no longer shows the same title twice.

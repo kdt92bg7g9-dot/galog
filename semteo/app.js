@@ -1004,7 +1004,7 @@
   }
   /* 서비스 바꾸기(2026-11-19 대표 지시: 위쪽 「가계부 by DATASMITH」를 누르면 다른 서비스로) */
   function sheetSvc() {
-    var o = [['', '가계부', '지금 보고 있는 화면', 'var(--s-me)', 'ㄱㄱㅂ'], ['/pet/', '펫케어', '건강 · 산책 · 돌봄 기록', '#0F4A3F', 'ㅍㅋㅇ'], ['/cv/#/admin', '이력서', '이력서 · 포트폴리오', '#5F6E1E', 'ㅇㄹㅅ'], ['/workout/', '스포츠', '운동 기록 · 분석', '#9A3D2B', 'ㅅㅍㅊ']];
+    var o = [['', '가계부', '지금 보고 있는 화면', 'var(--s-me)', 'ㄱㄱㅂ'], ['/pet/', '펫케어', '건강 · 산책 · 돌봄 기록', '#0F4A3F', 'ㅍㅋㅇ'], ['/cv/#/admin', '이력서', '경력 · 포트폴리오 기록', '#5F6E1E', 'ㅇㄹㅅ'], ['/workout/', '스포츠', '운동 · 식사 · 몸 상태 기록', '#9A3D2B', 'ㅅㅍㅊ']];
     openSheet('<span class="grip"></span><div class="sh-h"><b>어디로 가시겠습니까?</b>' + XB + '</div>' + o.map(function (x) {
       var inner = '<span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16.5px">' + x[1] + '</b><span class="sub">' + x[2] + '</span></span><span class="logo" aria-hidden="true" style="font-size:24px;padding:0;pointer-events:none">' + x[4] + '<i style="background:' + x[3] + '"></i></span>';
       return x[0] ? '<a class="opt" href="' + x[0] + '" style="text-decoration:none;color:inherit">' + inner + '</a>' : '<button type="button" class="opt" data-close="1" aria-current="page">' + inner + '</button>'; }).join(''));

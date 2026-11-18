@@ -4828,5 +4828,8 @@
  "받을 알림 고르기": "Choose which notifications you get",
  "절차를 확인한 뒤 계정과 기록을 지웁니다": "Review the steps, then delete your account and records",
  "로그아웃</button></div>": "Sign out</button></div>",
- "ㄴ ㄱㅈ": "My account"
+ "ㄴ ㄱㅈ": "My account",
+ "수입 · 지출 · 일정 기록": "Income · spending · schedule records",
+ "경력 · 포트폴리오 기록": "Career · portfolio records",
+ "운동 · 식사 · 몸 상태 기록": "Workout · meal · body records"
 }
