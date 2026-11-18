@@ -1,3 +1,8 @@
+## v3.53.130 — From Everwalk Care to DATASMITH (2026-11-18)
+
+- Everwalk Care now has a "View in DATASMITH" link at the top, so the same records can be seen alongside your budget and calendar.
+- The link back to the Everwalk start screen is now labeled "Home."
+
 ## v3.53.129 — Home screen tidy-up (2026-11-18)
 
 - Removed a small external link from the bottom of Home.

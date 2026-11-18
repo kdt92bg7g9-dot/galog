@@ -43,7 +43,7 @@ KO = {
  'We are getting care records ready. Please check back soon.': 'Everwalk Care 를 준비하고 있습니다. 조금 뒤에 다시 와 주시길 바랍니다.', 'We could not reach the server': '서버에 닿지 못했습니다',
  'Your connection may be unstable, or the server is not answering right now. Please try again in a moment.': '연결이 불안정하거나 서버가 지금 답하지 않습니다. 잠시 뒤에 다시 해 보시길 바랍니다.', 'Your connection may be unstable. Please try again in a moment.': '연결이 불안정할 수 있습니다. 잠시 뒤에 다시 해 보시길 바랍니다.',
  'Units: metric + lb · mi (tap for metric only)': '단위: 미터법 + lb · mi (누르면 미터법만)', 'Units: metric only (tap to also show lb · mi)': '단위: 미터법만 (누르면 lb · mi 도 함께)',
- 'Care records · Everwalk': 'Everwalk Care', 'Delete account': '탈퇴', 'Meadow': '별이 된 아이와 걷기', 'Sign out': '로그아웃', 'Menu': '메뉴',
+ 'Care records · Everwalk': 'Everwalk Care', 'Delete account': '탈퇴', 'Meadow': '홈으로', 'Sign out': '로그아웃', 'Menu': '메뉴',
  'Walks, meals, vaccines, weight and medication for the pet beside you, in one place.': '곁에 있는 아이의 산책 · 식사 · 접종 · 체중 · 투약을 한곳에서 기록합니다.',
 }
 def ko(s):

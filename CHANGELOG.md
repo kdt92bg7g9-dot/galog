@@ -1,3 +1,12 @@
+## v3.53.130 — Everwalk Care 위쪽 줄: 「DATASMITH에서 함께 보기」 · 「홈으로」 (2026-11-18)
+- 대표 결정: DATASMITH Pet 을 Everwalk Care 로 대체하지 않고 둘 다 둔다. 대신 Everwalk Care 위쪽 줄에 DATASMITH 로 가는 길 하나를 둔다(대체하면 다시 로그인 · 가계부 연결/한 줄 기록/캘린더 끊김 · 약관 개정이 필요해서).
+- scripts/everwalk/care_build.py(한국어판만 `#ew-ds`) · care/link.kr.js · care/care.css: 넓은 화면 「DATASMITH에서 함께 보기」, 좁은 화면 「DATASMITH」. 누르면 바로 넘기지 않고 안내 창 — 「아이의 기록이 하루의 기록과 이어집니다」(병원비 · 사료비를 가계부로, 접종 일정을 캘린더에서, 다른 기록도 한 계정에) + 기록은 그대로 이어짐 · 한 번 더 로그인 · 반려동물 밖의 서비스는 DATASMITH 플랜과 이용약관을 따름. 대표가 준 말 「DATASMITH로 통합 관리하기」는 다듬어 넣음.
+- 넘어온 뒤 반려동물 화면은 따로 열어 줄 필요 없음: Everwalk Care 에 들어올 때마다 everwalk_care_join(sql/1188)이 pet 이용 권한을 30일씩 이어 줌. SQL 변경 없음.
+- 위쪽 줄 「별이 된 아이와 걷기」 → 「홈으로」(대표 지시 「홈으로 돌아가기」를 줄 폭에 맞게 다듬음, scripts/everwalk/ko.py). 주소는 그대로 everwalk.app 첫 화면.
+- 이번 everwalk 만들기에 v3.53.128 의 산책 항목 「길에서 무언가를 주워 먹음」도 함께 들어감.
+- CLAUDE.md: Everwalk Care → DATASMITH 한 방향만 허용, 돌봄 화면 링크 이름 「홈으로」.
+- 확인: 만든 화면을 320 · 360 · 375 · 390 · 1100 폭 그림으로 확인(320 은 로그아웃만 보임 — 예전부터 350 아래는 링크를 숨김). 실제 로그인한 화면 · 넘어간 뒤 흐름은 확인하지 못함.
+
 ## v3.53.129 — 홈 맨 아래 「EVERWALK · Global Service」 링크 삭제 (2026-11-18)
 - 대표 지시: 홈(index.html) 맨 아래의 작은 Everwalk 링크를 지움. CLAUDE.md 의 「예외 하나」 문장도 고침 — 이제 DATASMITH 홈에 Everwalk 로 가는 길은 없음.
 

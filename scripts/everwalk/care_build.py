@@ -69,7 +69,7 @@ def index(s, srcs_out):
     assert len(srcs) > 20 and any('/care/js/app.js' in x for x in srcs), srcs[:5]
     srcs_out.extend(srcs)
     head = head.replace('</head>', '<link rel="stylesheet" href="/care/care.css?v=' + V + '"></head>')
-    bar = '\n<div id="ew-bar"><button type="button" id="cb-menu" aria-label="Menu">&#9776;</button><a class="ew-brand" href="/care/">Everwalk<span>Care</span></a><span class="ew-sp"></span><a href="/">Meadow</a><button type="button" id="ew-out">Sign out</button></div>\n'
+    bar = '\n<div id="ew-bar"><button type="button" id="cb-menu" aria-label="Menu">&#9776;</button><a class="ew-brand" href="/care/">Everwalk<span>Care</span></a><span class="ew-sp"></span><a href="/">Meadow</a>' + ('<a id="ew-ds" href="https://datasmith.co.kr/pet/">DATASMITH</a>' if LANG == 'kr' else '') + '<button type="button" id="ew-out">Sign out</button></div>\n'
     body = bar + body.replace('</body>', '<script>window.EW_CARE = 1; ' + ('' if LANG == 'kr' else 'window.EW_CARE_LITE = 1; ') + 'window.EW_CARE_SCRIPTS = ' + json.dumps(srcs) + ';</script>\n<script src="/care/boot.js?v=' + V + '"></script>\n</body>')
     s = head + '<body>' + body
     if LANG == 'en': assert not re.search('[가-힣]', re.sub(r'<!--.*?-->|/\*.*?\*/', '', s, flags=re.S)), re.findall('[가-힣]+', s)[:8]
