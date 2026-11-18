@@ -1511,5 +1511,10 @@
  "@cmp": {},
  "<b class=\"cvstart__t\">쓰던 이력서가 있으십니까?</b>": "<b class=\"cvstart__t\">Already have a résumé?</b>",
  "년": " yr",
- "개월": " mo"
+ "개월": " mo",
+ "기간 길이 <b>": "Duration <b>",
+ "</b> — 이력서의 기간 옆에 함께 보입니다.": "</b> — shown next to the period on your résumé.",
+ "기간 길이를 읽지 못했습니다. ": "Couldn't read a duration. ",
+ "연도와 달을 함께 적으면 기간 길이가 옆에 보입니다. 예: 2024.01 ~ 2025.11 · 2024년 1월 ~ 현재": "Include both year and month to show the duration next to it. Examples: Jan 2024 – Nov 2025 · 2024.01 – Present",
+ "\" placeholder=\"2021.03 — 현재\" /><span class=\"hint\" id=\"it-period-hint\">": "\" placeholder=\"03/2021 — Present\" /><span class=\"hint\" id=\"it-period-hint\">"
 }
