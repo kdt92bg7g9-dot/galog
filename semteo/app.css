@@ -153,3 +153,9 @@ html[data-semteo][data-ds-theme="dark"] .fab{color:#141019}
 .ck input{width:20px;height:20px;accent-color:var(--s-dark)}
 .btn:disabled{opacity:.6;cursor:default}
 .note a{color:inherit;font-weight:700}
+/* 아이폰에서 날짜 칸이 옆 칸으로 넘치던 문제 */
+.grid2>*{min-width:0}
+.fld{min-width:0}
+.fld input,.fld select{min-width:0;max-width:100%;box-sizing:border-box}
+.fld input[type=date],.fld input[type=time]{-webkit-appearance:none;appearance:none;display:block;width:100%;text-align:left;line-height:46px}
+.fld input[type=date]::-webkit-date-and-time-value{text-align:left}
