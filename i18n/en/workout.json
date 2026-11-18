@@ -2717,5 +2717,10 @@
  "<div class=\"card ds-recent\" data-ds-new=\"2026-11-16\"><h2 data-fold-label=\"최근 기록\">최근에 적은 기록</h2><ul class=\"rcl\">": "<div class=\"card ds-recent\" data-ds-new=\"2026-11-16\"><h2 data-fold-label=\"Recent\">Recent records</h2><ul class=\"rcl\">",
  "\">고치기</button><button type=\"button\" class=\"btn sm rdel\" data-act=\"rdel\" data-v=\"": "\">Edit</button><button type=\"button\" class=\"btn sm rdel\" data-act=\"rdel\" data-v=\"",
  "\">지우기</button></span></li>": "\">Delete</button></span></li>",
- "에 적은 운동 기록이 없습니다": " — no workout recorded that day"
+ "에 적은 운동 기록이 없습니다": " — no workout recorded that day",
+ "자동 목표를 적용했습니다 — ": "Auto target applied — ",
+ "<p class=\"coach-auto\" role=\"status\"><b>자동 목표</b><span>지난번 목표를 모두 채워 이번 운동만 바꿨습니다. ": "<p class=\"coach-auto\" role=\"status\"><b>Auto target</b><span>You hit every target last time, so this workout only: ",
+ "</span><button type=\"button\" class=\"btn sm\" data-act=\"coachKeep\">원래대로</button></p>": "</span><button type=\"button\" class=\"btn sm\" data-act=\"coachKeep\">Undo</button></p>",
+ " 동작 영상 검색(YouTube, 새 탭)\">▶ 영상 보기</button></span><span class=\"exst\"><span>종목 <b class=\"num\">": " form video search (YouTube, new tab)\">▶ Watch video</button></span><span class=\"exst\"><span>Exercise <b class=\"num\">",
+ "이번 운동은 원래 목표로 진행합니다": "This workout will use your original target"
 }

@@ -157,8 +157,21 @@
   }
   function coachStat(p) { var t = []; if (p.work != null) t.push('세트당 평균 ' + secTxt(p.work) + ' 운동'); if (p.rest != null) t.push('평균 ' + secTxt(p.rest) + ' 휴식'); return t.join(' · '); }
   function coachApply(e, r) {   /* 자동 목표: 추천을 이번 운동에만 적용(한 종목에 한 번) */
-    if (!coachAuto() || e.cz || !r) return; e.cz = 1; e.r0 = e.reps; e.s0 = e.rest;
+    if (!coachAuto() || e.cz || e.cno || !r) return; e.cz = 1; e.r0 = e.reps; e.s0 = e.rest;
     if (r.reps) e.reps = r.reps; if (r.rest) e.rest = r.rest;
+    var ct = coachChg(e); if (ct) setTimeout(function () { try { toast('자동 목표를 적용했습니다 — ' + ct); } catch (x) {} }, 0);   /* 바뀐 것을 그 자리에서 알림(2026-11-18 대표 지시) */
+  }
+  /* 자동 목표가 바꾼 것을 글로: 「목표 20회 → 21회 · 쉬는 시간 1분 → 1분 30초」. 바뀐 것이 없으면 빈 글 */
+  function coachChg(e) {
+    if (!e || !e.cz) return ''; var u = e.unit === 'sec' ? '초' : '회', t = [];
+    if (e.reps !== e.r0) t.push('목표 ' + e.r0 + u + ' → ' + e.reps + u);
+    if (e.rest !== e.s0) t.push('쉬는 시간 ' + secTxt(e.s0) + ' → ' + secTxt(e.rest));
+    return t.join(' · ');
+  }
+  /* 운동하는 동안 내내 보이는 한 줄: 자동 목표가 목표를 바꿨다는 것과 되돌리는 단추 */
+  function coachLine(e) {
+    var t = coachChg(e); if (!t) return '';
+    return '<p class="coach-auto" role="status"><b>자동 목표</b><span>지난번 목표를 모두 채워 이번 운동만 바꿨습니다. ' + esc(t) + '</span><button type="button" class="btn sm" data-act="coachKeep">원래대로</button></p>';
   }
   function coachUndo(e) { if (e && e.cz) { e.reps = e.r0; e.rest = e.s0; e.cz = 0; } }
   function coachCard(D, e) {   /* 종목을 시작할 때 한 번: 지난 기록 요약 + 추천 + 자동 목표 켜고 끄기 */
@@ -591,9 +604,10 @@
     var e = curEx(), tot = D.queue.reduce(function (a, x) { return a + x.sets; }, 0), doneN = D.queue.reduce(function (a, x, i) { return a + (i < D.qi ? x.sets : i === D.qi ? D.setNo - 1 : (x.dn || 0)); }, 0);
     h += '<div class="prog"><i style="width:' + Math.min(100, doneN / Math.max(1, tot) * 100) + '%"></i></div><p class="sub" style="text-align:center">전체 ' + doneN + ' / ' + tot + ' 세트 · ' + esc(D.queue.map(function (x, i) { return (i === D.qi ? '▶ ' : '') + x.name; }).join(' · ')) + '</p>';
     if (D.phase === 'weight') { try { coachApply(e, coachEval(e, S.sets.some(function (x) { return x.session_id === D.sid && x.exercise_key === e.key; }) ? null : coachPrev(e.key), '지난번')); } catch (er) {} }
-    h += '<div class="card ph"><div class="exn"><b>' + esc(e.name) + '</b><span class="exst"><span>종목 <b class="num">' + (D.qi + 1) + '</b>/' + D.queue.length + '</span><span class="on">세트 <b class="num">' + D.setNo + '</b>/' + e.sets + '</span><span>목표 <b class="num">' + e.reps + '</b>' + (e.unit === 'sec' ? '초' : '회') + '</span></span></div>';
+    var cc = D.phase === 'weight' ? coachCard(D, e) : '';   /* 자동 목표가 목표를 바꾸면 아래 「목표 ○회」에 바로 보이도록 먼저 계산 */
+    h += '<div class="card ph"><div class="exn"><span class="exh"><b>' + esc(e.name) + '</b><button type="button" class="exi" data-act="exdemo" data-v="' + esc(e.key) + '" aria-label="' + esc(e.name) + ' 동작 영상 검색(YouTube, 새 탭)">▶ 영상 보기</button></span><span class="exst"><span>종목 <b class="num">' + (D.qi + 1) + '</b>/' + D.queue.length + '</span><span class="on">세트 <b class="num">' + D.setNo + '</b>/' + e.sets + '</span><span>목표 <b class="num">' + e.reps + '</b>' + (e.unit === 'sec' ? '초' : '회') + '</span></span></div>' + coachLine(e);
     if (D.phase === 'weight') {
-      h += coachCard(D, e) + (D.tip && D.tipFor === e.key ? '<p class="coach-tip">' + esc(D.tip) + ' <span>참고용</span></p>' : '');
+      h += cc + (D.tip && D.tipFor === e.key ? '<p class="coach-tip">' + esc(D.tip) + ' <span>참고용</span></p>' : '');
       h += '<div class="fld" style="margin-top:14px"><label for="w-in">이번 ' + D.setNo + '세트는 몇 kg으로 하시겠습니까? (맨몸이면 0)</label><input class="in big" id="w-in" inputmode="decimal" value="' + (D.weight || '') + '" placeholder="0"></div>' + (function () {
         /* 지난번 무게 넣기: 이 종목을 마지막으로 했을 때의 같은 세트 무게를 넣습니다. 한 번 누르면 남은 세트도 지난번 세트별 무게로 채워집니다 */
         var ps = prevSets(e.key); if (!ps || !ps.w.some(function (v) { return v > 0; })) return '';
@@ -1236,6 +1250,7 @@
     },
     exdemo: function (b) {   /* ▶ 버튼: 동작 그림 창 대신 YouTube 검색 결과를 새 탭으로 바로 엽니다 */
       var k = b.getAttribute('data-v'), e = allEx().filter(function (x) { return x.key === k; })[0];
+      if (!e && S.draft) { var ce0 = curEx(); if (ce0 && ce0.key === k) e = ce0; }   /* 운동하는 화면에서 누른 경우: 목록에 없는 종목도 이름으로 찾음 */
       if (!e) return;
       /* 직접 누른 링크(a 태그)로 열면 휴대폰이 YouTube 앱을 설치했을 때 앱으로 바로 열어 줍니다. 가벼운 모바일 주소를 사용합니다. */
       var a = document.createElement('a');
@@ -1319,6 +1334,7 @@
     wchg: function (b) { var D = S.draft; D.weight = String(Math.round(Math.min(1000, Math.max(0, (+D.weight || 0) + (+b.getAttribute('data-d')))) * 10) / 10); var el = $('wv'); if (el) el.textContent = D.weight; persist(); },
     /* 운동 중 화면의 횟수·시간 조절 — 횟수 종목: 이번 세트에 기록할 횟수만 바꿉니다(다음 세트는 다시 목표 횟수). 타이머 종목: 이번 운동의 목표 시간을 바꿉니다. 종목 관리에 저장한 값은 그대로 */
     rchg: function (b) { var D = S.draft, e = curEx(), d = +b.getAttribute('data-d'); if (!D || !e || D.phase !== 'count') return; if (e.unit === 'sec') { e.reps = Math.min(600, Math.max(5, (+e.reps || 0) + d)); persist(); viewActive(); return; } D.planReps = Math.min(1000, Math.max(0, setReps(D, e) + d)); D.planFor = e.key + ':' + D.qi + ':' + D.setNo; var el = $('rv'); if (el) el.textContent = D.planReps; persist(); },
+    coachKeep: function () { var e = S.draft ? curEx() : null; if (!e) return; coachUndo(e); e.cno = 1; persist(); viewActive(); toast('이번 운동은 원래 목표로 진행합니다'); },   /* 이 종목만 자동 목표를 되돌림(설정은 그대로) */
     coachAuto: function () { var on = !coachAuto(); lsSet('wk-coach-auto', on ? '1' : '0'); var e = S.draft && S.draft.sport === 'gym' && !S.draft.flow ? curEx() : null; if (e && !on) coachUndo(e); if (S.draft) { persist(); viewActive(); } else render(); toast(on ? '자동 목표를 켰습니다' : '자동 목표를 껐습니다'); },
     setDone: function () { setDoneNow(); },
     lreps: function (b) { var D = S.draft; if (!D.lastId) return; D.doneReps = Math.min(1000, Math.max(0, D.doneReps + (+b.getAttribute('data-d')))); var el = $('dr'); if (el) el.textContent = D.doneReps; persist(); var id = D.lastId, v = D.doneReps; clearTimeout(CT.u); CT.u = setTimeout(function () { S.sb.from('wk_sets').update({ reps: v }).eq('id', id).then(function (r) { if (r.error) return toast('횟수를 고치지 못했습니다. 인터넷 연결을 확인해 주시길 바랍니다', true); var x = S.sets.filter(function (z) { return z.id === id; })[0]; if (x) x.reps = v; }); }, 400); },

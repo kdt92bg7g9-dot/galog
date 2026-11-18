@@ -395,3 +395,12 @@ button.ds-recent .rct,.ds-recent button.rct{cursor:pointer}
 .ds-recent .rca .btn{min-height:36px}
 .ds-recent .rca .rdel{color:var(--mid)}
 @media (max-width:340px){.ds-recent .rcl li{flex-wrap:wrap}.ds-recent .rca{width:100%;justify-content:flex-end}}
+
+/* 운동하는 화면: 종목 이름 옆 「영상 보기」 · 자동 목표가 목표를 바꿨다는 한 줄 (2026-11-18 대표 지시) */
+.exh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.exh b{min-width:0;overflow-wrap:anywhere}
+.exh .exi{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--hair2);background:var(--surf);color:var(--gold);font:inherit;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
+.coach-auto{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:12px 0 0;padding:10px 12px;border:1px solid var(--gold);border-radius:12px;background:var(--surf);font-size:14px;line-height:1.5;color:var(--ink)}
+.coach-auto b{flex:none;font-size:12px;padding:3px 9px;border-radius:999px;background:var(--gold);color:var(--goldink,#fff)}
+.coach-auto span{flex:1 1 200px;min-width:0}
+.coach-auto .btn{flex:none}

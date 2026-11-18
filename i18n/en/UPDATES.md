@@ -1,3 +1,8 @@
+## v3.53.139 — Watch a video mid-workout · Auto target notice (2026-11-18)
+
+- A "Watch video" button now sits next to the exercise name during a workout, so you can check the movement right away.
+- When Auto targets changes a target, you'll see what changed for the whole exercise and can undo it.
+
 ## v3.53.138 — Fixed workout rep targets creeping up (2026-11-18)
 
 - Fixed rep targets rising by one every workout. The target you set is now remembered and used as the starting point.
