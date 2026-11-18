@@ -4831,5 +4831,9 @@
  "ㄴ ㄱㅈ": "My account",
  "수입 · 지출 · 일정 기록": "Income · spending · schedule records",
  "경력 · 포트폴리오 기록": "Career · portfolio records",
- "운동 · 식사 · 몸 상태 기록": "Workout · meal · body records"
+ "운동 · 식사 · 몸 상태 기록": "Workout · meal · body records",
+ "가입하면 입력한 이메일로 확인 메일을 보냅니다. 이메일 인증을 마치면 바로 쓸 수 있습니다.": "When you sign up, we send a confirmation email to the address you enter. Once you verify your email, you can start right away.",
+ "가입하면 제공 중인 서비스를 바로 쓸 수 있습니다.": "Sign up and you can use the services currently offered right away.",
+ "로그인하면 바로 쓸 수 있습니다.": "Log in and you can start right away.",
+ "확인 메일을 보냈습니다. 메일함에서 링크를 누르면 바로 쓸 수 있습니다. 메일이 안 오면 스팸 메일함을 확인해 보시길 바랍니다.": "We sent a confirmation email. Open the link in your inbox and you can start right away. If it does not arrive, check your spam folder."
 }

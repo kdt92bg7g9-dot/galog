@@ -206,7 +206,7 @@ window.DS_LOGO = (function () {
 /* v3.9.1 RESTRICT: 부정 이용 감시로 제한된 계정은 관리자가 풀기 전까지 화면 이용 불가(SQL 1086 이 있을 때만 동작) — 되돌리기: 아래 한 줄 삭제 */
 (function () { try { if (!/^\/admin-/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-rs-js')) { var rs = document.createElement('script'); rs.id = 'ds-rs-js'; rs.src = '/datasmith-restrict.js?v=5b75938704'; rs.defer = true; document.head.appendChild(rs); } } catch (e) {} })();
 /* v3.9.0 TRIAL-END: 7일 무료 체험 종료 → 설문 → 플랜 추천 → 이용 코드 자동 발급(SQL 1085 가 있을 때만 동작) — 되돌리기: 아래 한 줄 삭제 */
-(function () { try { if (!/^\/admin-/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-te-js')) { var te = document.createElement('script'); te.id = 'ds-te-js'; te.src = '/datasmith-trial-end.js?v=bd65c26928'; te.defer = true; document.head.appendChild(te); } } catch (e) {} })();
+(function () { return; /* 닫음(2026-11-19 대표 결정: 플랜 · 7일 체험 · 이용 코드 종료 — 체험 종료 안내를 띄우지 않음) */ try { if (!/^\/admin-/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-te-js')) { var te = document.createElement('script'); te.id = 'ds-te-js'; te.src = '/datasmith-trial-end.js?v=bd65c26928'; te.defer = true; document.head.appendChild(te); } } catch (e) {} })();
 /* v2.82.0 FEEDBACK: 서비스 평가 카드(SQL 1037 이 있을 때만 동작) — 되돌리기: 이 줄 삭제 */
 (function () { try { if (/^\/(asset|pet|cv|workout|business|envelope)(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-fb-js')) { var fb = document.createElement('script'); fb.id = 'ds-fb-js'; fb.src = '/datasmith-feedback.js?v=1452aa2d03'; fb.defer = true; document.head.appendChild(fb); } } catch (e) {} })();
 (function () { try { if (!window.DS_RATELIMIT && !document.getElementById('ds-rl-js')) { var rl = document.createElement('script'); rl.id = 'ds-rl-js'; rl.src = '/datasmith-ratelimit.js?v=8882971905'; document.head.appendChild(rl); } } catch (e) {} })();
@@ -1231,7 +1231,6 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
     w.innerHTML = '<div class="sh"><div class="hd"><span class="who"><span class="av" aria-hidden="true">' + esc(ini) + '</span><span class="nm"><b>' + esc(u.name || '이름 없음') + '</b><span>' + esc(u.email) + '</span>' + (isSuper() ? '<span class="tag">최고관리자</span>' : '') + '</span></span>'
       + '<button type="button" class="x" data-x="1" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
       + row('/account.html#pw-card', 'user', '비밀번호 바꾸기', 'DATASMITH 로그인 비밀번호')
-      + row('/account.html#plans', 'card', '플랜', '지금 플랜 · 이용 코드')
       + row('/account.html#notif', 'bell', '알림 설정', '받을 알림 고르기')
       + row('/support.html', 'help', '문의하기', 'admin@datasmith.co.kr')
       + row('/policies/terms.html', 'doc', '이용약관')

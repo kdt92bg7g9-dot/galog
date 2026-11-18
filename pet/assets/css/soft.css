@@ -239,7 +239,7 @@ details[open]>summary .ar-i{opacity:1;color:var(--u-acc,#0F4A3F)}
 @media (max-width:340px){.sf-rc{flex-wrap:wrap}.sf-ra{width:100%;justify-content:flex-end}}
 
 /* 2026-11-19 대표 지시: 기록 단추를 가계부처럼 그림 단추 한 줄로 — 이 줄만 좌우로 밀어서 찾습니다 */
-.sf-do{display:flex;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;scrollbar-width:none;margin-top:14px;padding:2px 0 6px}
+.sf-do{display:flex;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;scrollbar-width:none;margin:4px 0 12px;padding:2px 0 6px}
 .sf-do::-webkit-scrollbar{display:none}
 .sf-do>.sf-do-t,.sf-do>.sf-resume{display:none!important}
 .sf-do .sf-do-g{display:contents}

@@ -83,7 +83,9 @@ window.PetSoft = (function () {
         <div class="sf-alw">${alLv.slice(0, 12).map(alChip).join('')}</div>
         ${alLv.length > 12 ? `<details class="sf-alx"><summary>나머지 ${alLv.length - 12}개 보기</summary><div class="sf-alw">${alLv.slice(12).map(alChip).join('')}</div></details>` : ''}
         <p class="sf-aln">이름을 누르면 그 성분이 든 급여 기록을 찾아 줍니다. 숫자는 설정에 적어 둔 민감도입니다.</p></div></details>`;
+      /* 2026-11-19 대표 지적 「이거 왜 밑에 있어?」: 기록 단추 한 줄을 다른 서비스처럼 맨 위(탭 바로 아래)로 */
       return `
+  ${quick()}
   <p class="dsgl sf-gl" data-glance="pet">${glance(st, ts)}</p>
   <section class="sf-hero" aria-label="오늘 한눈에">
     <div class="sf-top">
@@ -98,7 +100,6 @@ window.PetSoft = (function () {
       <button class="sf-tile" data-act="route" data-v="activity"><span class="sf-ico">${ic('walk')}</span><span class="sf-k">산책</span><span class="sf-v">${wk.toFixed(1)}<small>km</small></span><span class="sf-d">최근 7일 ${wk7.reduce((a, b) => a + b, 0).toFixed(1)}km</span>${spark(wk7)}</button>
       <button class="sf-tile" data-act="route" data-v="report" data-anchor="h-poop"><span class="sf-ico">${ic('leaf')}</span><span class="sf-k">배변</span><span class="sf-v">${pN}<small>번</small></span><span class="sf-d">${pN ? '오늘 기록 있습니다' : '오늘 기록 없습니다'}</span>${spark(p7)}</button>
     </div>
-    ${quick()}
     ${recent()}
     ${(window.DS_PET_MEDS && window.DS_PET_MEDS.heroHtml) ? window.DS_PET_MEDS.heroHtml() : ''}
     ${(window.DS_PET_GROOM && window.DS_PET_GROOM.heroHtml) ? window.DS_PET_GROOM.heroHtml() : ''}

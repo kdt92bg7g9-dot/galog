@@ -1,3 +1,7 @@
+## v3.53.189 — Plans have ended (2026-11-19)
+
+- Plan tiers, the 7-day free trial and access codes have ended. For now, members can use the services currently offered.
+- If we set new terms for plans in the future, we will let you know in advance.
 ## v3.53.188 — Updated notice for the December 16 terms (2026-11-19)
 
 - The plan changes announced earlier will not go ahead. Plans and access codes stay as they are.

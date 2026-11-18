@@ -8,7 +8,8 @@ update public.announcements
 set message = replace(replace(message, $t$12월 19일 이후, 로그인 전 공개 화면에 광고가 표시될 수 있습니다.
 
 - 기록 화면에는 광고를 넣지 않으며, 입력하신 기록은 광고에 쓰지 않습니다.
-- 앞서 알려 드린 플랜 개편은 하지 않기로 했습니다. 플랜과 이용 코드는 지금 그대로입니다(11월 19일 추가 안내).
+- 플랜 등급 · 7일 무료 체험 · 이용 코드는 11월 19일에 종료했습니다. 지금은 가입하신 회원이 제공 중인 서비스를 이용할 수 있습니다.
+- 앞으로 플랜에 관한 사항을 새로 정하게 되면 미리 알려 드리겠습니다(11월 19일 추가 안내).
 
 $t$, $t$플랜 등급 이름을 없애고, 필요한 서비스만 골라 쓰는 방식으로 바뀝니다.
 
@@ -21,7 +22,8 @@ $t$, $t$플랜 등급 이름을 없애고, 필요한 서비스만 골라 쓰는 
 $t$), $t$From December 19, ads may be shown on public pages viewed before logging in.
 
 - No ads are placed on your record screens, and the records you enter are not used for advertising.
-- The plan changes announced earlier will not go ahead. Plans and access codes stay as they are (added November 19).
+- Plan tiers, the 7-day free trial and access codes ended on November 19. For now, members can use the services currently offered.
+- If we set new terms for plans in the future, we will let you know in advance (added November 19).
 
 $t$, $t$Plan tier names are going away, and you will choose only the services you need.
 
@@ -34,4 +36,4 @@ $t$, $t$Plan tier names are going away, and you will choose only the services yo
 $t$),
     updated_at = now()
 where title like '이용약관·개인정보 처리방침이 12월 16일에 바뀝니다%'
-  and message like '%앞서 알려 드린 플랜 개편은 하지 않기로%';
+  and message like '%플랜 등급 · 7일 무료 체험 · 이용 코드는 11월 19일에 종료했습니다%';
