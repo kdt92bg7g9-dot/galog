@@ -1,3 +1,7 @@
+## v3.53.147 — Categories from item names (2026-11-18)
+
+- In the budget book, typing just an item, like "onions $3", "shampoo $12" or "sneakers $89", now picks a category such as Food, Household or Clothing & beauty for you. You can change it before saving.
+
 ## v3.53.146 — Split interest-free installments in your budget book (2026-11-18)
 
 - When you log an expense, choose the number of installment months and the total is split across those months in the category you picked, so monthly spending and budgets add up correctly.
