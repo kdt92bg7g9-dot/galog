@@ -61,7 +61,7 @@ export function handoffBlockedReason(method: DisposalMethodKey): string {
 /** 이메일 형식 검사 (초대 검사와 같은 규칙) */
 export function checkEmail(value: string): TransferResult<string> {
   const email = value.trim().toLowerCase();
-  if (!email) return { ok: false, message: '받는 사람의 DATASMITH Asset 가입 이메일을 입력해 주시길 바랍니다.' };
+  if (!email) return { ok: false, message: '받는 사람의 DATASMITH 가입 이메일을 입력해 주시길 바랍니다.' };
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, message: '이메일 주소 형식을 확인해 주시길 바랍니다.' };
   if (email.length > 200) return { ok: false, message: '이메일이 너무 깁니다.' };
   return { ok: true, data: email };

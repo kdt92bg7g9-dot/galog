@@ -1,3 +1,7 @@
+## v3.53.150 — Wording cleanup (2026-11-18)
+
+- The asset transfer screen title now reads "Transfer to a DATASMITH user".
+
 ## v3.53.149 — New examples in the one-line guide (2026-11-18)
 
 - The one-line guide and the home examples now include item-only entries like "onions $3" and installments like "sneakers $300 over 3 months".
