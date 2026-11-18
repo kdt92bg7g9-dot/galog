@@ -1,3 +1,7 @@
+## v3.53.163 — Added an advertising notice to the December 16 policy preview (2026-11-19)
+
+- From December 19, ads may be shown on public pages viewed before logging in. No ads are placed on your record screens, and the records you enter are not used for advertising.
+- See the previews of the Terms and Privacy Policy for details.
 ## v3.53.162 — Admin tools upkeep (2026-11-18)
 
 - We refined tools used by our operators. Nothing changes in the screens or records you use.
