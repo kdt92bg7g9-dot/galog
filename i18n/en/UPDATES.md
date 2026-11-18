@@ -1,3 +1,8 @@
+## v3.53.133 — Tailstar wheel fix (2026-11-18)
+
+- Fixed the star wheel reopening on every visit. It can be spun once a day.
+- Also fixed the endless-run best record not showing after you came back.
+
 ## v3.53.132 — Notification panel fix · Display mode in the top bar (2026-11-18)
 
 - Fixed the notification panel not reopening when you tapped the bell on service screens.
