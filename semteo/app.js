@@ -35,7 +35,7 @@
   /* 가계부 분류(가계부 앱 lib/book.ts 와 같은 값 — 저장 값이라 바꾸지 않음) */
   var EXP = [['food', '식비'], ['cafe', '카페·간식'], ['transport', '교통'], ['housing', '주거·관리'], ['living', '생활용품'], ['health', '의료·건강'], ['education', '교육'], ['leisure', '문화·여가'], ['beauty', '의류·미용'], ['event', '경조사'], ['pet', '반려동물'], ['bizexp', '사업 경비(가게 돈)'], ['etc', '기타']];
   var INC = [['salary', '급여'], ['side', '부수입'], ['biz', '사업소득'], ['allowance', '용돈'], ['finance', '이자·배당'], ['etc_in', '기타 수입']];
-  var CATN = {}; EXP.concat(INC).forEach(function (c) { CATN[c[0]] = c[1]; });
+  var CATN = { fixed: '고정비' }; EXP.concat(INC).forEach(function (c) { CATN[c[0]] = c[1]; });
   var CATC = ['var(--s-me)', 'var(--s-plan-2)', 'var(--s-plan)', 'var(--s-give)', 'var(--u-mid2)'];
   /* 경조사 종류(경조사 장부와 같은 값) */
   var EKIND = [['wedding', '결혼'], ['funeral', '장례'], ['baby', '돌잔치·출산'], ['birthday', '생신·환갑'], ['housewarm', '집들이·개업'], ['etc', '기타']];
@@ -49,7 +49,7 @@
   /* ---------- 상태 ---------- */
   var sb = null, UID = null, ME = { name: '', email: '' };
   var S = { sp: 'all', view: 'dash', giveType: '전체', plan: null, busy: false };
-  var X = { book: [], shared: [], house: { members: [], joined: [] }, env: [], proj: [], items: [], profiles: [], pid: null, cats: [], biz: [], bizMem: [], cal: [], err: {}, loaded: false };
+  var X = { assets: [], book: [], shared: [], house: { members: [], joined: [] }, env: [], proj: [], items: [], profiles: [], pid: null, cats: [], biz: [], bizMem: [], cal: [], err: {}, loaded: false };
   var C = { y: NOW.getFullYear(), m: NOW.getMonth(), sel: TODAY, on: { me: true, fam: true, store: true } };
   var LOOK = lsGet('semteo.look.v1', {}); ['me', 'fam', 'store'].forEach(function (k) { LOOK[k] = LOOK[k] || { icon: '', photo: '', color: '' }; });
   var PSPACE = lsGet('semteo.planSpace.v1', {});
@@ -59,9 +59,9 @@
   async function loadBook() {
     var r = await AS().from('account_sync_state').select('entries').eq('user_id', UID).maybeSingle();
     if (r.error) throw r.error;
-    var e = (r.data && r.data.entries) || {}, out = [];
-    Object.keys(e).forEach(function (k) { var v = e[k]; if (k.indexOf('book/') === 0 && v && !v.deleted && v.value && v.value.type === 'entry') out.push(v.value); });
-    X.book = out;
+    var e = (r.data && r.data.entries) || {}, out = [], as = [];
+    Object.keys(e).forEach(function (k) { var v = e[k]; if (!v || v.deleted || !v.value) return; if (k.indexOf('book/') === 0 && v.value.type === 'entry') out.push(v.value); else if (k.indexOf('assets/') === 0 && v.value.id) as.push(v.value); });
+    X.book = out; X.assets = as;
   }
   async function loadShared() {
     var r = await AS().rpc('book_shared_snapshot'); if (r.error) throw r.error;
@@ -103,9 +103,54 @@
     X.loaded = true;
   }
 
+  /* ---------- 자산 · 고정비 (가계부 앱 lib/fixedCost.ts · lib/book.ts 와 같은 계산) ---------- */
+  var NOT_HELD = ['sold', 'gifted', 'traded_in', 'returned', 'donated', 'disposed', 'closed', 'used_up', 'lost'];
+  var PER_YEAR = { monthly: 12, quarterly: 4, yearly: 1, weekly: 52 };
+  var isFixed = function (a) { return a.category === 'fixedcost' || a.category === 'subscription' || a.category === 'loan'; };
+  var held = function (a) { return NOT_HELD.indexOf(a.status) < 0; };
+  function histList(a) { var h = a.amountHistory || {}; return Object.keys(h).filter(function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(d) && +h[d] > 0; }).sort().reverse().map(function (d) { return { date: d, amount: Math.round(+h[d]) }; }); }
+  function loanMonthly(a) {
+    var P = +a.purchasePrice || 0, rate = +a.annualRate || 0, n = Math.round(+a.loanTermMonths || 0), i = rate / 1200, m = a.loanRepayment || 'equal_payment';
+    if (P <= 0 || rate < 0 || n < 1) return 0;
+    if (m === 'equal_principal') return Math.round(P / n + P * i);
+    if (m === 'interest_only') return Math.round(P * i);
+    return Math.round(i === 0 ? P / n : P * i / (1 - Math.pow(1 + i, -n)));
+  }
+  function fixedMonth(a, y, m) {
+    if (a.category === 'loan') return loanMonthly(a);
+    if (a.amountVariability === 'yearly') { var yv = a.yearlyAmounts && +a.yearlyAmounts[String(y)]; return yv > 0 ? Math.round(yv / 12) : 0; }
+    if (a.amountVariability === 'variable') {
+      var pre = y + '-' + pad(m) + '-', hit = histList(a).filter(function (e) { return e.date.indexOf(pre) === 0; })[0];
+      if (hit) return hit.amount;
+      var mv = a.monthlyAmounts && +a.monthlyAmounts[pad(m)]; return mv > 0 ? Math.round(mv) : 0;
+    }
+    var amt0 = +a.purchasePrice || 0; return amt0 > 0 ? Math.round(amt0 * (PER_YEAR[a.billingCycle] || 12) / 12) : 0;
+  }
+  /* 그 달 지출에 함께 넣는 고정비 — 올해의 달만, 시작일이 그 달보다 뒤인 항목과 끝난 항목은 빼고 */
+  function fixedLines(ym) {
+    ym = ym || YM; var y = +ym.slice(0, 4), m = +ym.slice(5, 7); if (y !== NOW.getFullYear()) return [];
+    return X.assets.filter(function (a) { return isFixed(a) && held(a) && !(typeof a.purchaseDate === 'string' && a.purchaseDate.slice(0, 7) > ym); })
+      .map(function (a) { return { a: a, name: a.name || '고정비', amount: fixedMonth(a, y, m), loan: a.category === 'loan' }; })
+      .filter(function (l) { return l.amount > 0; }).sort(function (p, q) { return q.amount - p.amount; });
+  }
+  function fixedSum(ym) { return fixedLines(ym).reduce(function (s, l) { return s + l.amount; }, 0); }
+  function holdings() {
+    var r = { cash: 0, invest: 0, loans: 0, things: 0, thingsCost: 0, fixed: 0 };
+    X.assets.forEach(function (a) {
+      if (!held(a)) return;
+      if (a.category === 'loan') { r.loans += Math.max(0, +(a.remainingPrincipal != null ? a.remainingPrincipal : a.purchasePrice) || 0); return; }
+      if (a.category === 'fixedcost' || a.category === 'subscription') { r.fixed++; return; }
+      if (a.category === 'cash') { r.cash += +a.purchasePrice || 0; return; }
+      if (a.category === 'investment') { r.invest += +(a.marketValue != null ? a.marketValue : a.purchasePrice) || 0; return; }
+      r.things++; r.thingsCost += (+a.purchasePrice || 0) * Math.max(1, +a.quantity || 1);
+    });
+    return r;
+  }
+
   /* ---------- 계산 ---------- */
   var inYM = function (d, ym) { return d && d.slice(0, 7) === (ym || YM); };
-  function mySpend(ym) { return X.book.reduce(function (s, r) { return s + (r.kind === 'expense' && r.category !== 'bizexp' && inYM(r.date, ym) ? +r.amount : 0); }, 0); }
+  function myEntrySpend(ym) { return X.book.reduce(function (s, r) { return s + (r.kind === 'expense' && r.category !== 'bizexp' && inYM(r.date, ym) ? +r.amount : 0); }, 0); }
+  function mySpend(ym) { return myEntrySpend(ym) + fixedSum(ym); }
   function myIncome(ym) { return X.book.reduce(function (s, r) { return s + (r.kind === 'income' && inYM(r.date, ym) ? +r.amount : 0); }, 0); }
   function sharedSpend(rows, ym) { return rows.reduce(function (s, r) { return s + (r.kind === 'expense' && r.category !== 'bizexp' && inYM(r.date, ym) ? +r.amount : 0); }, 0); }
   function othersSpend(ym) { return X.shared.reduce(function (s, o) { return s + sharedSpend(o.rows, ym); }, 0); }
@@ -126,6 +171,8 @@
   /* 캘린더 · 다가오는 일에 쓰는 일정(실제 기록에서 만듦) */
   function events() {
     var ev = [];
+    var ym0 = monthStart(YM, 1); for (var mi = 0; mi < 8; mi++) { var dd0 = new Date(+ym0.slice(0, 4), +ym0.slice(5, 7) - 1 + mi, 1), last = new Date(dd0.getFullYear(), dd0.getMonth() + 1, 0).getDate(), ymx = dk(dd0).slice(0, 7);
+      X.assets.forEach(function (a) { var bd = Math.round(+a.billingDay || 0); if (!isFixed(a) || !held(a) || bd < 1 || bd > 31) return; if (typeof a.purchaseDate === 'string' && a.purchaseDate.slice(0, 7) > ymx) return; var amt1 = fixedMonth(a, dd0.getFullYear(), dd0.getMonth() + 1); ev.push({ d: ymx + '-' + pad(Math.min(bd, last)), sp: 'me', t: (a.name || '고정비') + ' 결제', when: amt1 ? W(amt1) : '금액 미입력', k: a.category === 'loan' ? '대출' : '고정비' }); }); }
     X.cal.forEach(function (c) { if (c.kind === 'event' || c.kind === 'memo') ev.push({ d: c.day, sp: 'me', t: c.title || '(제목 없음)', when: c.at_time || '종일', k: '캘린더' }); });
     X.env.forEach(function (r) { if (!r.event_date || r.event_date < monthStart(YM, 2)) return; var g = gType(r); ev.push({ d: r.event_date, sp: envSpace(), t: r.person + ' · ' + eKindName(r), when: (DIRN[g] || DIRN['경조사'])[r.direction === 'in' ? 0 : 1] + ' ' + W(r.amount), k: '주고받은 돈', give: 1 }); });
     X.proj.forEach(function (p) { if (p.due_on && p.status === 'on') ev.push({ d: p.due_on, sp: planSpace(p), t: p.title, when: '목표일', k: '계획', plan: p.id }); });
@@ -254,7 +301,7 @@
   /* ---------- 화면 ---------- */
   function vAll() {
     var me = mySpend(), fo = othersSpend(), st = bizCost(), tot = me + fo + st;
-    var rows = [['me', me, '내 가계부 · ' + X.book.filter(function (r) { return inYM(r.date); }).length + '줄'], ['fam', fo, hasFam() ? '가족이 보여 준 가계부 · ' + X.shared.length + '명 (내 지출은 「나」에)' : '함께 쓰는 가족이 아직 없습니다'], ['store', st, X.pid ? '매출 ' + W(bizRev()) + ' · 가게 비용' : '연결된 사업장이 없습니다']];
+    var rows = [['me', me, '내 가계부 ' + X.book.filter(function (r) { return inYM(r.date); }).length + '줄' + (fixedSum() ? ' · 고정비 ' + W(fixedSum()) + ' 포함' : '')], ['fam', fo, hasFam() ? '가족이 보여 준 가계부 · ' + X.shared.length + '명 (내 지출은 「나」에)' : '함께 쓰는 가족이 아직 없습니다'], ['store', st, X.pid ? '매출 ' + W(bizRev()) + ' · 가게 비용' : '연결된 사업장이 없습니다']];
     var mx = Math.max(me, fo, st, 1);
     return '<div class="card" style="flex-direction:row;align-items:center;gap:16px">' + donut([['나', me, 'var(--s-me)'], ['우리 가족', fo, 'var(--s-fam)'], ['내 가게', st, 'var(--s-store)']])
       + '<div style="display:flex;flex-direction:column;gap:4px;min-width:0"><span class="k">' + mLabel(YM) + ' 전체 지출</span><b class="big" style="font-size:27px">' + W(tot) + '</b><span class="sub">세 공간을 겹치지 않게 합쳤습니다</span></div></div>'
@@ -266,14 +313,32 @@
   function vMe() {
     var sp = mySpend(), inc = myIncome(), by = {};
     X.book.forEach(function (r) { if (r.kind === 'expense' && r.category !== 'bizexp' && inYM(r.date)) by[r.category] = (by[r.category] || 0) + +r.amount; });
+    var fx = fixedLines(), fxs = fx.reduce(function (s, l) { return s + l.amount; }, 0); if (fxs) by.fixed = fxs;
     var ks = Object.keys(by).sort(function (a, b) { return by[b] - by[a]; }), parts = ks.slice(0, 4).map(function (k, i) { return [CATN[k] || k, by[k], CATC[i]]; });
     var rest = ks.slice(4).reduce(function (s, k) { return s + by[k]; }, 0); if (rest) parts.push(['그 밖', rest, CATC[4]]);
     var recent = X.book.slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (a.createdAt < b.createdAt ? 1 : -1); }).slice(0, 5);
     return '<div class="card"><div class="row"><span class="k">' + mLabel(YM) + ' 내 지출</span><span class="chip" style="background:var(--u-hair);color:var(--u-ink2)">나만 봅니다</span></div><b class="big">' + W(sp) + '</b>'
       + (sp ? stack(parts, sp) + legend(parts) : '<span class="sub">이번 달 적은 지출이 없습니다. 아래 ＋ 적기로 적을 수 있습니다.</span>')
       + '<div class="row" style="font-size:14px"><span>수입 <b class="pos">' + W(inc) + '</b></span><a class="lnk" href="/asset/book/" style="text-decoration:none">가계부 열기 ›</a></div></div>'
+      + fixedCard(fx, fxs) + assetCard()
       + (recent.length ? '<div class="card" style="gap:4px"><b style="font-size:15px">최근 기록</b>' + recent.map(function (r) { return entryRow(r); }).join('') + '</div>' : '')
       + plansBlock('me') + '<div class="grid2">' + giveTile() + '</div>' + upcoming('me') + errNote(['book', 'proj']);
+  }
+  function fixedCard(fx, total) {
+    var cnt = X.assets.filter(function (a) { return isFixed(a) && held(a); }).length;
+    if (!cnt) return '<div class="card"><div class="row"><b style="font-size:15px">고정비</b><a class="lnk" href="/asset/assets/" style="text-decoration:none">적으러 가기 ›</a></div><span class="sub">통신비 · 관리비 · 구독 · 대출처럼 매달 나가는 돈을 자산 화면에 적으면, 이번 달 지출에 함께 들어갑니다.</span></div>';
+    return '<div class="card" style="gap:6px"><div class="row"><b style="font-size:15px">' + mLabel(YM) + ' 고정비</b><b>' + W(total) + '</b></div>'
+      + (fx.length ? fx.slice(0, 6).map(function (l) { return '<div class="row" style="border-top:1px solid var(--u-hair);padding-top:8px"><span style="display:flex;flex-direction:column;min-width:0;flex:1"><b style="font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(l.name) + '</b><span class="sub">' + (l.loan ? '대출 · 매달 갚는 돈' : (l.a.billingDay ? '매달 ' + l.a.billingDay + '일' : '고정비')) + '</span></span><b style="font-size:14.5px;flex:none">' + W(l.amount) + '</b></div>'; }).join('') + (fx.length > 6 ? '<span class="sub">외 ' + (fx.length - 6) + '개</span>' : '') : '<span class="sub">이번 달에 금액이 적힌 고정비가 없습니다.</span>')
+      + '<div class="row"><span class="sub">위 지출 합계에 들어 있습니다</span><a class="lnk" href="/asset/assets/" style="text-decoration:none">자산 화면 ›</a></div></div>';
+  }
+  function assetCard() {
+    var h = holdings(), rows = [['현금 · 예금', h.cash, 'var(--u-ok)'], ['투자', h.invest, 'var(--s-plan)'], ['물건 ' + h.things + '개 · 산 값', h.thingsCost, 'var(--s-me)']].filter(function (r) { return r[1] > 0; });
+    if (!X.assets.length) return '<div class="card"><div class="row"><b style="font-size:15px">내 자산</b><a class="lnk" href="/asset/" style="text-decoration:none">적으러 가기 ›</a></div><span class="sub">가진 물건 · 통장 · 투자 · 대출을 자산 화면에 적으면 여기에 모입니다.</span></div>';
+    var tot = rows.reduce(function (s, r) { return s + r[1]; }, 0);
+    return '<div class="card" style="gap:8px"><div class="row"><b style="font-size:15px">내 자산</b><a class="lnk" href="/asset/" style="text-decoration:none">자산 화면 ›</a></div>'
+      + (rows.length ? stack(rows, tot) + legend(rows) : '<span class="sub">금액이 적힌 자산이 없습니다.</span>')
+      + (h.loans ? '<div class="row" style="font-size:14px"><span>갚을 대출</span><b class="neg">' + W(h.loans) + '</b></div>' : '')
+      + '<span class="sub">물건은 산 값 기준입니다. 지금 값(감가)과 순자산은 자산 화면에서 봅니다.</span></div>';
   }
   function vFam() {
     if (!hasFam()) return empty('함께 쓰는 가족이 아직 없습니다', '가계부의 「함께 쓰기」로 가족을 초대하고, 가족이 「가계부 함께 보기」를 켜면 여기에 가족 지출이 모입니다.', '<a class="btn" href="/asset/settings/" style="text-decoration:none;margin-top:6px">가족 초대하러 가기</a>')
