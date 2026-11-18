@@ -1,3 +1,7 @@
+## v3.53.129 — Home screen tidy-up (2026-11-18)
+
+- Removed a small external link from the bottom of Home.
+
 ## v3.53.128 — One-line entry recognizes your own names better (2026-11-18)
 
 - When you mistype a pet's name or the name of something you've already recorded by one letter, the one-line entry now reads it as the closest match.
