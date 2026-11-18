@@ -1,3 +1,6 @@
+## v3.53.164 — Admin tools upkeep (2026-11-19)
+
+- We refined tools used by our operators. Nothing changes in the screens or records you use.
 ## v3.53.163 — Added an advertising notice to the December 16 policy preview (2026-11-19)
 
 - From December 19, ads may be shown on public pages viewed before logging in. No ads are placed on your record screens, and the records you enter are not used for advertising.

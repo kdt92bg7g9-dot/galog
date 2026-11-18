@@ -130,3 +130,13 @@ html[data-semteo][data-ds-theme="dark"] .fab{color:#141019}
 .role.r-0{border-color:var(--sp);color:var(--sp)} .role.r-1{border-color:var(--u-ok);color:var(--u-ok)}
 #spDot .av{box-shadow:0 0 0 1px var(--u-hair)}
 .cchips{display:flex;gap:8px;flex-wrap:wrap}
+/* 내 계정 */
+.tr{display:flex;align-items:center;gap:10px}
+.ac-btn,.ac-av{width:40px;height:40px;border-radius:50%;border:0;background:var(--s-dark);color:var(--s-on-dark);font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.ac-av.big{width:56px;height:56px;font-size:22px}
+.ac-list{display:flex;flex-direction:column}
+.ac-row{display:flex;align-items:center;gap:12px;padding:13px 4px;min-height:52px;border-top:1px solid var(--u-hair);color:var(--u-ink);text-decoration:none;font-size:15.5px}
+.ac-row b{font-weight:700}
+.ac-seg{display:flex;background:var(--u-hair);border-radius:999px;padding:3px}
+.ac-seg button{border:0;background:none;color:var(--u-ink2);font:inherit;font-size:13px;font-weight:700;padding:7px 11px;border-radius:999px;cursor:pointer;min-height:34px}
+.ac-seg button.on{background:var(--u-surf);color:var(--u-ink);box-shadow:0 1px 2px rgba(0,0,0,.15)}

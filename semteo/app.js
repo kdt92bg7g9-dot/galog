@@ -313,7 +313,7 @@
 
   /* ---------- 시트 ---------- */
   function openSheet(html, top) { $('sheet').innerHTML = html; var w = $('sheetWrap'); w.classList.toggle('top', !!top); w.hidden = false; var f = $('sheet').querySelector('button,input'); if (f) f.focus(); }
-  function closeSheet() { $('sheetWrap').hidden = true; $('spBtn').focus(); }
+  function closeSheet() { $('sheetWrap').hidden = true; }
   var X = '<button type="button" class="x" data-close="1" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
   function sheetSpaces() {
     var rows = [['all', TOTAL, '세 공간을 합쳐서'], ['me', D.me.spend, '나만 봅니다'], ['fam', D.fam.spend, MEM.fam.length + '명이 함께 씁니다'], ['store', D.store.cst, MEM.store.length + '명이 함께 씁니다']];
@@ -339,10 +339,40 @@
       + '<button type="button" class="btn" data-nosave="1">계획 만들기</button>');
   }
 
+  /* ---------- 내 계정 · 로그아웃 (실제로 작동) ---------- */
+  var ME = { name: '', email: '' }, SB = null;
+  function initial() { var n = ME.name || ME.email || '·'; return n.charAt(0).toUpperCase(); }
+  function sheetAccount() {
+    var mode = (window.DS_THEME && DS_THEME.get()) || 'dark';
+    var I = {
+      user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
+      bell: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0',
+      sun: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5',
+      help: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01',
+      doc: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6',
+      out: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10'
+    };
+    var ic = function (d) { return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; };
+    var row = function (href, d, t, sub) { return '<a class="ac-row" href="' + href + '">' + ic(d) + '<span style="flex:1;display:flex;flex-direction:column"><b>' + t + '</b>' + (sub ? '<span class="sub">' + sub + '</span>' : '') + '</span><span aria-hidden="true">›</span></a>'; };
+    var seg = [['light', '밝게'], ['dark', '어둡게'], ['system', '기기대로']].map(function (m) { return '<button type="button" data-theme="' + m[0] + '"' + (mode === m[0] ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + m[1] + '</button>'; }).join('');
+    openSheet('<div class="sh-h" style="align-items:flex-start"><span style="display:flex;gap:14px;align-items:center;min-width:0"><span class="ac-av big">' + esc(initial()) + '</span><span style="display:flex;flex-direction:column;gap:3px;min-width:0"><b style="font-size:18px">' + esc(ME.name || '이름 없음') + '</b><span class="sub" style="overflow-wrap:anywhere">' + esc(ME.email) + '</span><span class="tag" style="align-self:flex-start;color:var(--u-acc);background:var(--u-soft)">최고관리자</span></span></span>' + X + '</div>'
+      + '<div class="ac-list">'
+      + row('/account.html', I.user, '내 계정', '이름 · 이메일 · 비밀번호 · 탈퇴')
+      + row('/account.html#notif', I.bell, '알림 설정', '받을 알림 고르기')
+      + '<div class="ac-row" style="cursor:default">' + ic(I.sun) + '<b style="flex:1">화면</b><span class="ac-seg">' + seg + '</span></div>'
+      + row('/support.html', I.help, '도움말 · 문의')
+      + row('/policies/terms.html', I.doc, '이용약관')
+      + row('/policies/privacy.html', I.doc, '개인정보 처리방침')
+      + '</div><button type="button" class="btn" id="logoutBtn" style="background:var(--u-surf);color:var(--u-ink);border:1.5px solid var(--u-hair2);gap:8px">' + ic(I.out) + '로그아웃</button>', true);
+  }
+
   /* ---------- 누르기 ---------- */
   document.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) { if (e.target === $('sheetWrap')) closeSheet(); return; }
     if (b.id === 'spBtn') return sheetSpaces();
+    if (b.id === 'acBtn') return sheetAccount();
+    if (b.hasAttribute('data-theme')) { if (window.DS_THEME) DS_THEME.set(b.getAttribute('data-theme')); [].forEach.call(b.parentNode.children, function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); return; }
+    if (b.id === 'logoutBtn') { b.disabled = true; b.textContent = '로그아웃하는 중입니다'; var go = function () { location.replace('/welcome.html'); }; try { SB.auth.signOut().then(go, go); } catch (x) { go(); } return; }
     if (b.id === 'fab') return sheetAdd();
     if (b.hasAttribute('data-close')) return closeSheet();
     if (b.hasAttribute('data-sp')) { closeSheet(); return setSpace(b.getAttribute('data-sp')); }
@@ -387,10 +417,14 @@
     try {
       if (!window.supabase) return deny();
       var sb = window.supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co', 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-');
+      SB = sb;
       var s = await sb.auth.getSession();
       if (!(s && s.data && s.data.session)) return location.replace('/login.html?next=' + encodeURIComponent(location.pathname));
       var a = await sb.rpc('datasmith_is_super_admin');
       if (!(a && a.data === true)) return deny();
+      var u = s.data.session.user || {}, md = u.user_metadata || {};
+      ME.email = u.email || ''; ME.name = String(md.display_name || md.full_name || md.name || (ME.email.split('@')[0]) || '');
+      $('acBtn').textContent = initial();
       show();
     } catch (err) { deny(); }
   })();
