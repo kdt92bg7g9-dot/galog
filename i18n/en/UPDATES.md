@@ -1,3 +1,6 @@
+## v3.53.174 — A simpler sign-in screen (2026-11-19)
+
+- Removed the "Look around before signing up" box from the sign-in screen.
 ## v3.53.173 — Your ledger, now on one screen (2026-11-19)
 
 - Your ledger, plans, money given and received, and upcoming dates are now on one ledger screen, and the menu is down to a single ledger entry.
