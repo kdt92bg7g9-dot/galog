@@ -1,3 +1,7 @@
+## v3.53.154 — Notes on project tasks (2026-11-18)
+
+- Each task in a project can now have a note, so details such as a booking number or things to bring stay with the task.
+
 ## v3.53.153 — Save confirmation in the budget book · Budgets on project tasks (2026-11-18)
 
 - After you log an entry in the budget book, a "Recorded" sheet lets you keep adding, see this month's records or go to the dashboard.
