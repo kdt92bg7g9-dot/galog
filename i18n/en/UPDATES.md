@@ -1,3 +1,8 @@
+## v3.53.137 — Voice entry fixes (2026-11-18)
+
+- Fixed voice entry repeating the same words or appearing to hang while listening.
+- When the microphone can't be used, the reason is now explained more clearly.
+
 ## v3.53.136 — One-line entry now tells you about your plan first (2026-11-18)
 
 - If you write a one-line entry for a service that isn't in your current plan, you'll be told right there instead of being sent to another screen.

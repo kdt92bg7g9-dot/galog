@@ -1214,16 +1214,43 @@
     }, function () { say('사진 읽기를 준비하지 못했습니다. 인터넷 연결을 확인해 주시길 바랍니다.'); });
   }
   function micStop() { try { if (rec) rec.stop(); } catch (e) {} }
+  /* 말로 적기(2026-11-18 대표 「음성이 제대로 작동을 안 함」 — 고침):
+     · 안드로이드 크롬은 말하는 동안 「지금까지 들은 말 전체」를 조각마다 다시 보내 줘서, 조각을 이어 붙이면 같은 말이 여러 번 겹쳤습니다 → 그 경우 가장 긴 조각 하나만 씁니다.
+     · 아무 말도 못 듣고 조용히 끝나면 「듣고 있습니다」가 그대로 남았습니다 → 끝난 까닭을 알려 줍니다.
+     · 말이 끝났는데도 계속 듣고 있는 기기가 있어, 말이 멈추고 2초가 지나거나 10초 동안 아무 말이 없으면 스스로 멈춥니다.
+     · 안 되는 까닭(마이크 권한 · 마이크 없음 · 인터넷 · 이 화면에서 못 씀)을 나눠서 알려 줍니다. 말소리는 지금처럼 DATASMITH 가 받거나 저장하지 않습니다. */
+  function micText(e) {
+    var parts = [], i;
+    for (i = 0; i < e.results.length; i++) parts.push(String(e.results[i][0].transcript || '').trim());
+    parts = parts.filter(Boolean); if (!parts.length) return '';
+    var longest = parts.reduce(function (a, b) { return b.length >= a.length ? b : a; }, '');
+    var cumulative = parts.length > 1 && parts.every(function (x) { return longest.indexOf(x) === 0 || x === longest; });
+    return (cumulative ? longest : parts.join(' ')).replace(/\s+/g, ' ').replace(/[.。!?]+$/, '').trim();   /* 음성 인식이 끝에 붙이는 마침표는 뺍니다 */
+  }
   function mic(btn, inp) {
     if (rec) return micStop();
     if (!ls('ds.qa.mic')) { say('말로 적기는 이 브라우저의 음성 인식 기능으로 말을 글자로 바꿉니다. DATASMITH는 말소리를 받거나 저장하지 않으며, 음성 인식은 브라우저 제공자의 방식에 따라 처리됩니다. <button type="button" class="ds-qa-how" data-mic-ok="1">알겠습니다, 시작하기</button>'); return; }
     try { rec = new SR(); } catch (e) { rec = null; say('이 브라우저에서는 말로 적기를 쓸 수 없습니다.'); return; }
     rec.lang = 'ko-KR'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
-    var got = '';
-    rec.onresult = function (e) { var t = ''; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; got = t.trim(); inp.value = got.slice(0, 400); };
-    rec.onerror = function (e) { var c = e && e.error; say(c === 'not-allowed' || c === 'service-not-allowed' ? '마이크를 쓸 수 없습니다. 브라우저 설정에서 이 사이트의 마이크를 허용해 주시길 바랍니다.' : c === 'no-speech' ? '말소리가 들리지 않았습니다. 다시 눌러 말씀해 주시길 바랍니다.' : '말을 알아듣지 못했습니다. 다시 해 주시길 바랍니다.'); };
-    rec.onend = function () { rec = null; btn.setAttribute('aria-pressed', 'false'); btn.classList.remove('on'); if (got) { preview(inp.value); try { inp.focus(); } catch (x) {} } };
-    try { rec.start(); btn.setAttribute('aria-pressed', 'true'); btn.classList.add('on'); say('듣고 있습니다. 말을 마치면 저절로 멈추고, 입력칸을 확인한 뒤 「적기」를 누르시길 바랍니다.'); }
+    var got = '', failed = false, tQuiet = null, tIdle = null, me = rec;
+    function stopSoon(ms) { clearTimeout(tQuiet); tQuiet = setTimeout(function () { try { me.stop(); } catch (x) {} }, ms); }
+    rec.onresult = function (e) { var t = micText(e); if (t) { got = t; inp.value = got.slice(0, 400); } clearTimeout(tIdle); stopSoon(2000); };
+    rec.onerror = function (e) {
+      var c = e && e.error; if (c === 'aborted') return; failed = true;
+      say(c === 'not-allowed' ? '마이크를 쓸 수 없습니다. 브라우저 설정에서 이 사이트의 마이크를 허용해 주시길 바랍니다.'
+        : c === 'service-not-allowed' ? '이 화면에서는 말로 적기를 쓸 수 없습니다. 기기의 음성 인식(받아쓰기) 설정을 켜거나, 브라우저에서 직접 열어 다시 해 보시길 바랍니다.'
+        : c === 'audio-capture' ? '마이크를 찾지 못했습니다. 마이크가 연결되어 있는지 확인해 주시길 바랍니다.'
+        : c === 'network' ? '음성 인식에 연결하지 못했습니다. 인터넷 연결을 확인한 뒤 다시 눌러 주시길 바랍니다.'
+        : c === 'no-speech' ? '말소리가 들리지 않았습니다. 다시 눌러 말씀해 주시길 바랍니다.'
+        : '말을 알아듣지 못했습니다. 다시 해 주시길 바랍니다.');
+    };
+    rec.onend = function () {
+      clearTimeout(tQuiet); clearTimeout(tIdle); if (rec === me) rec = null;
+      btn.setAttribute('aria-pressed', 'false'); btn.classList.remove('on');
+      if (got) { preview(inp.value); try { inp.focus(); } catch (x) {} }
+      else if (!failed) say('말소리가 들리지 않았습니다. 다시 눌러 말씀해 주시길 바랍니다.');
+    };
+    try { rec.start(); btn.setAttribute('aria-pressed', 'true'); btn.classList.add('on'); say('듣고 있습니다. 말을 마치면 저절로 멈추고, 입력칸을 확인한 뒤 「적기」를 누르시길 바랍니다.'); tIdle = setTimeout(function () { try { me.stop(); } catch (x) {} }, 10000); }
     catch (e) { rec = null; say('말로 적기를 시작하지 못했습니다. 다시 눌러 주시길 바랍니다.'); }
   }
   var IC_MIC = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
@@ -1383,7 +1410,7 @@
     if (window.DS_QA_EN) useEn();
     else { try { var qe = document.createElement('script'); qe.src = '/datasmith-qa-en.js'; qe.onload = useEn; document.head.appendChild(qe); } catch (e) {} }
   }
-  window.DS_QA = { _cmds: CMDS, classify: classify, _core: function (r, o) { return CORE(r, o); }, _useEn: useEn, go: go, mount: mount, _fix: fix, _when: when, _norm: normNum, _mem: { put: memPut, apply: memApply }, _photo: fromPhoto };
+  window.DS_QA = { _cmds: CMDS, classify: classify, _core: function (r, o) { return CORE(r, o); }, _useEn: useEn, go: go, mount: mount, _fix: fix, _micText: micText, _when: when, _norm: normNum, _mem: { put: memPut, apply: memApply }, _photo: fromPhoto };
   function boot() { var n = 0; (function t() { if (!mount() && ++n < 60) setTimeout(t, 250); })(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
   window.addEventListener('ds:home-ready', function () { setTimeout(mount, 50); });

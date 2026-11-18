@@ -4762,5 +4762,8 @@
  "매출·손익은 지금 플랜에 들어 있지 않습니다.": "Sales & P&L isn't in your current plan.",
  "계획서는 지금 플랜에 들어 있지 않습니다.": "Plan isn't in your current plan.",
  " 적으신 내용은 메모지에 남겨 둘 수 있습니다. <span class=\"ds-qa-lkb\"><button type=\"button\" class=\"ds-qa-how\" data-lk=\"memo\">오늘 메모지에 남기기</button><button type=\"button\" class=\"ds-qa-how\" data-lk=\"plan\">플랜 보기</button></span>": " You can keep what you wrote as a sticky note. <span class=\"ds-qa-lkb\"><button type=\"button\" class=\"ds-qa-how\" data-lk=\"memo\">Save to today's notes</button><button type=\"button\" class=\"ds-qa-how\" data-lk=\"plan\">View plans</button></span>",
- " <span class=\"lk\">지금 플랜에 없음</span>": " <span class=\"lk\">Not in your plan</span>"
+ " <span class=\"lk\">지금 플랜에 없음</span>": " <span class=\"lk\">Not in your plan</span>",
+ "이 화면에서는 말로 적기를 쓸 수 없습니다. 기기의 음성 인식(받아쓰기) 설정을 켜거나, 브라우저에서 직접 열어 다시 해 보시길 바랍니다.": "Voice entry isn't available on this screen. Turn on your device's speech recognition (dictation) setting, or open the site directly in your browser and try again.",
+ "마이크를 찾지 못했습니다. 마이크가 연결되어 있는지 확인해 주시길 바랍니다.": "No microphone was found. Check that a microphone is connected.",
+ "음성 인식에 연결하지 못했습니다. 인터넷 연결을 확인한 뒤 다시 눌러 주시길 바랍니다.": "Couldn't connect to speech recognition. Check your internet connection and tap again."
 }
