@@ -96,6 +96,14 @@
     [/\b(household|toilet\s+paper|detergent|laundry|repair|cleaning)\b/i, K(' 생필품 ')],
     [/\b(tuition|course|class|lessons?|books?|textbook)\b/i, K(' 강의 ')],
     [/\b(gift|present)\b/i, K(' 선물 ')],
+    // 품목 이름으로 분류 짐작 · 무이자 할부(2026-11-18 — 한국어 CAT 과 같은 뜻으로)
+    [/\b(onions?|eggs?|milk|tofu|potato(es)?|carrots?|tomato(es)?|chicken|pork|beef|fish|shrimp|cheese|butter|rice|flour|sugar|salt|apples?|bananas?|strawberr(y|ies)|grapes?|vegetables?|veggies|fruit|meat)\b/i, K(' 식재료 ')],
+    [/\b(medicine|vitamins?|supplements?|painkillers?|bandages?|prescription)\b/i, K(' 영양제 ')],
+    [/\b(sneakers|boots|sandals|t-?shirts?|shirts?|pants|jeans|dress|jacket|coat|socks|hat|wallet|perfume|lotion|sunscreen)\b/i, K(' 신발 ')],
+    [/\b(shampoo|conditioner|soap|toothpaste|toothbrush|tissues?|towels?|batteries|furniture|desk|chair|bed|sofa|laptop|computer|monitor|keyboard|earbuds|headphones|tablet|charger|phone\s+case|vacuum)\b/i, K(' 생필품 ')],
+    [/\b(flight|plane\s+ticket|car\s+wash|tires?|oil\s+change)\b/i, K(' 교통 ')],
+    [/\b(tickets?|museum|gym|yoga|pilates|golf)\b/i, K(' 여행 ')],
+    [/\bover\s+(\d{1,2})\s+months?\b/i, K(' $1개월 할부 ')], [/\b(?:in\s+)?(\d{1,2})[\s-]*(?:months?\s+)?(?:interest-free\s+)?installments?\b/i, K(' $1개월 할부 ')],
     // 물건(자산) 등록
     [/\b(bought|purchased)\s+(a|an|new)\b/i, K(' 구매 ')],
     // 하지 않음
@@ -248,7 +256,7 @@
       case 'memo': return (o.act === 'remind' || o.at ? 'Sticky note with reminder' : 'Add as sticky note') + (o.day ? ' · ' + dayEn(o.day, o.at ? new Date(o.at).toTimeString().slice(0, 5) : null) : '');
       case 'asset':
         if (o.act === 'item') return 'Budget · add an item (asset)';
-        return (o.act === 'income' ? 'Income ' : 'Expense ') + amt + ' — ' + (CAT_EN[o.cat] || 'Other') + (o.rep ? ' · repeats monthly' : '');
+        return (o.act === 'income' ? 'Income ' : 'Expense ') + amt + ' — ' + (CAT_EN[o.cat] || 'Other') + (o.rep ? ' · repeats monthly' : '') + (o.inst ? ' · split over ' + o.inst + ' months' : '');
       case 'envelope': return (o.act === 'recin' ? 'Gift received' : 'Gift given') + (o.who ? ' · ' + o.who : '') + (amt ? ' ' + amt : '');
       case 'business': return o.act === 'fix' ? 'Business fixed cost' : 'Business · ' + (amt ? amt + ' ' : '') + (/^(cost|cogs|expense)$/.test(o.act) ? (o.act === 'cogs' ? 'cost of goods' : 'expense') : 'sales');
       case 'cv': return 'Add to résumé';

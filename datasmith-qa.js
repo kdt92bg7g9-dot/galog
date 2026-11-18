@@ -1087,6 +1087,8 @@
     ["asset", "가계부", [
       ["점심 9000원", "lunch $12", "지출로 적습니다", "asset", "expense"],
       ["택시비 1만2천원", "taxi $23.40", "「만·천」 같은 한글 금액도 읽습니다", "asset", ""],
+      ["양파 3000원", "onions $3", "품목 이름만 적어도 분류(식비)를 골라 둡니다", "asset", "expense"],
+      ["운동화 30만원 3개월 할부", "sneakers $300 over 3 months", "무이자 할부 — 총액을 달마다 나눠 적습니다", "asset", "expense"],
       ["월급 300만원 들어옴", "salary $4,200", "「들어옴·받음」은 수입으로 적습니다", "asset", "income"],
       ["용돈 5만원 받음", "got paid $300 freelance", "수입으로 적습니다", "asset", "income"],
       ["노트북 자산 등록", "add laptop to assets", "가진 물건(자산)으로 등록합니다", "asset", "item"],

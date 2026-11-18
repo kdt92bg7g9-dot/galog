@@ -4769,5 +4769,11 @@
  "개월로 나눠 적기": "-month split",
  "케이스": "=",
  "동물병원|애견|반려|사료|펫|용품|강아지|간식|미용|고양이|모래|커피|카페|라떼|아메리카노|디저트|음료|케이크|아이스크림|점심|저녁|아침|식사|배달|마트|장보기|외식|치킨|피자|편의점|분식|김밥|라면|도시락|식당|회식|맥주|반찬|과일|고기|식비|택시|버스|지하철|기차|주유|주차|교통|톨게이트|기름|고속도로|대리|운전|킥보드|병원|약국|약값|치과|한의원|진료|검진|안과|피부과|영양제|영화|공연|여행|게임|숙소|호텔|노래방|전시|캠핑|구독|헬스장|운동|등록|화장품|헤어|네일|신발|가방|관리비|월세|전기|가스|수도|통신|휴대폰|핸드폰|인터넷|요금|보험료|생활|휴지|세제|생필품|세탁|수리|청소|학원|강의|교재|수강|축의|부의|조의|선물": "=",
- "스맛": "="
+ "스맛": "=",
+ "양파 3000원": "onions $3",
+ "품목 이름만 적어도 분류(식비)를 골라 둡니다": "Just the item name is enough to pick a category (Food)",
+ "운동화 30만원 3개월 할부": "sneakers $300 over 3 months",
+ "무이자 할부 — 총액을 달마다 나눠 적습니다": "Interest-free installments — the total is split across the months",
+ "수입·지출 적기(품목 이름으로 분류 짐작 · 무이자 할부 나눠 적기), 한 달 요약과 분류별 예산(고정비 함께 계산)": "Log income and expenses (categories guessed from item names · split interest-free installments), monthly summary and category budgets (fixed costs included)",
+ "의류·미용 지출을 석 달로 나눠 채워 둡니다": "Fills in a clothing expense split over three months"
 }

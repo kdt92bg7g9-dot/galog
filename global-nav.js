@@ -57,7 +57,7 @@ window.DS_SERVICES = [
   { key: 'asset', svc: 'asset', cat: 'wealth', logo: 'asset', name: 'Asset', desc: '함께 사용하는 가계부', url: '/asset/',    prefix: '/asset', light: '#2B4C7E', dark: '#8FBFE3',
     overview: '날마다 쓰는 수입·지출과 가진 물건·고정비를 한곳에 적고, 가족과 함께 보는 가계부 서비스입니다.',
     purpose: '이번 달에 얼마가 들어오고 나갔는지, 가진 물건이 지금 얼마의 가치인지 근거와 함께 보여 줍니다.',
-    features: ['수입·지출 적기, 한 달 요약과 분류별 예산(고정비 함께 계산)', '가계부 함께 보기(내가 켠 사람만, 보기 전용)', '자산 등록·수정, 사진·영수증 첨부(글자 읽기 보조)', '감가상각·일일 사용 비용·처분 손익 자동 계산', '중고 시세 참고 링크, 구독·고정비 금액 변경 이력', '한꺼번에 등록·수정, 데이터 내보내기·복원', '가족·워크스페이스 함께 관리, 자산 공유, 토론장', '홈 위쪽 한 줄 요약, 카테고리 비중 그래프(올리면 수치·누르면 목록)'],
+    features: ['수입·지출 적기(품목 이름으로 분류 짐작 · 무이자 할부 나눠 적기), 한 달 요약과 분류별 예산(고정비 함께 계산)', '가계부 함께 보기(내가 켠 사람만, 보기 전용)', '자산 등록·수정, 사진·영수증 첨부(글자 읽기 보조)', '감가상각·일일 사용 비용·처분 손익 자동 계산', '중고 시세 참고 링크, 구독·고정비 금액 변경 이력', '한꺼번에 등록·수정, 데이터 내보내기·복원', '가족·워크스페이스 함께 관리, 자산 공유, 토론장', '홈 위쪽 한 줄 요약, 카테고리 비중 그래프(올리면 수치·누르면 목록)'],
     access: ['입문 · 7일 체험', '견습', '숙련', '달인', '명장'], accessNote: '입문은 7일 무료 체험(Business 를 뺀 모든 서비스·계정당 1회), 견습 · 숙련 · 달인은 등급에 따라 정해진 개수만큼 서비스를 고르고, 명장은 플랜 대상 서비스를 모두 쓸 수 있습니다.' },
   { key: 'pet',   svc: 'pet', cat: 'health',   logo: 'pet',   name: 'Pet',   desc: '반려동물 라이프 · 케어', url: '/pet/',      prefix: '/pet',   light: '#0F4A3F', dark: '#7FD1B9',
     overview: '반려동물의 프로필, 접종·건강·식사·산책 기록을 남기고 가족과 함께 관리하는 반려동물 케어 서비스입니다.',
@@ -177,7 +177,7 @@ window.DS_LOGO = (function () {
 (function () { try { if (!document.getElementById('ds-ia-js')) { var ia = document.createElement('script'); ia.id = 'ds-ia-js'; ia.src = '/datasmith-inapp.js?v=07f5b38c55'; document.head.appendChild(ia); } } catch (e) {} })();
 /* 이탈 줄이기(v3.16.13): 홈 「이어서 하기」 · 로그인 도움 · 플랜 화면 도움 — 되돌리기: 이 한 줄 삭제 */
 /* v3.33.0 홈 「한 줄로 바로 적기」(본체 /datasmith-qa.js · 되돌리기: 이 줄 삭제) */
-(function () { try { if (/^\/(index\.html)?$/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-qa-js')) { var qj = document.createElement('script'); qj.id = 'ds-qa-js'; qj.src = '/datasmith-qa.js?v=5fb18c84b0'; qj.defer = true; document.head.appendChild(qj); } } catch (e) {} })();
+(function () { try { if (/^\/(index\.html)?$/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-qa-js')) { var qj = document.createElement('script'); qj.id = 'ds-qa-js'; qj.src = '/datasmith-qa.js?v=c5653e7c0d'; qj.defer = true; document.head.appendChild(qj); } } catch (e) {} })();
 (function () { try { if (!document.getElementById('ds-nudge-js')) { var nd = document.createElement('script'); nd.id = 'ds-nudge-js'; nd.src = '/datasmith-nudge.js?v=b6895158b6'; nd.defer = true; document.head.appendChild(nd); } } catch (e) {} })();
 /* 공유 기록 실시간 반영(v3.16.12): 연결된 사람이 공유 기록을 바꾸면 새로고침 없이 반영 — 되돌리기: 이 한 줄 삭제 */
 (function () { try { if (!document.getElementById('ds-sync-js')) { var sy = document.createElement('script'); sy.id = 'ds-sync-js'; sy.src = '/datasmith-sync.js?v=e481975169'; sy.defer = true; document.head.appendChild(sy); } } catch (e) {} })();

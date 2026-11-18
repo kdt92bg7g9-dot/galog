@@ -1,3 +1,7 @@
+## v3.53.149 — New examples in the one-line guide (2026-11-18)
+
+- The one-line guide and the home examples now include item-only entries like "onions $3" and installments like "sneakers $300 over 3 months".
+
 ## v3.53.147 — Categories from item names (2026-11-18)
 
 - In the budget book, typing just an item, like "onions $3", "shampoo $12" or "sneakers $89", now picks a category such as Food, Household or Clothing & beauty for you. You can change it before saving.

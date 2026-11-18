@@ -64,6 +64,13 @@
 - `node scripts/check-*.js` 와 `node scripts/security-scan.js` 실행.
 - 답변마다: 미뤄 둔 일과 서버·GitHub 에서 발견한 불안정 요소를 쉬운 말로 다시 알려 준다.
 - **대표가 준 문구는 그대로 쓰지 않는다 — 서비스에 자연스럽게 녹아들게 다듬어 넣는다**(2026-11-18 대표 지시 「기억해」): 대표가 말로 던진 항목·문구(예: 「이상한거 먹음」)는 뜻만 받고, 그 화면의 다른 항목과 같은 말투·길이·어휘로 고쳐 넣는다(→ 「길에서 무언가를 주워 먹음」). 넣은 뒤 답변에서 어떻게 다듬었는지 한 줄로 알린다. 한 줄 기록은 이 기기에 있는 내 기록의 이름(반려동물 이름·메모 등)과 자모 하나 다른 오타도 고쳐 읽는다(datasmith-qa.js `userWords`).
+- **기능을 바꾸면 그 기능을 설명하는 곳을 같은 판에서 한꺼번에 고친다**(2026-11-18 대표 지시 「일괄로 안 하면 나중에 일일이 다 찾아야 한다 — 한 번에 일하자」): 기능 하나를 더하거나 바꿀 때 아래를 훑어 해당하는 곳을 모두 같은 커밋에서 고치고, 답변에 「함께 고친 곳」을 적는다. 해당 없는 칸은 건너뛴다.
+  1. 한 줄 기록으로 쓸 수 있는 기능이면: 읽는 규칙(datasmith-qa.js) · 사용법 예시(같은 파일 「사용법」 목록) · 영어 읽기(datasmith-qa-en.js) · 시험 문장(docs/qa-cases.json) · 상황 문서(docs/ONELINE-SCENARIOS.md) · 첫 화면 예시(welcome-oneline.js) · 써 보기(try.html) · 처음 안내(tutorial.js).
+  2. 같은 규칙을 두 곳에서 쓰면 둘 다(예: 가계부 분류 낱말 — datasmith-qa.js `CAT` 과 datasmith-asset-src/lib/bookBulk.ts `GUESS`).
+  3. 서비스 소개: DS_SERVICES(global-nav.js) · service-tour.js · brand.html · 이용약관 제9조 표(+ 이력 한 줄, 12월 16일 예정본) · 개인정보를 새로 쓰면 처리방침 · 화면의 「자세히」(datasmith-help.js).
+  4. 조합 분석 FIELDS · docs/insight-schema.json, 「New」 표시, 영어 번역, CHANGELOG · UPDATES(한국어 · 영어).
+  5. 영상 · 릴스에 보이는 내용이면 「영상도 업데이트할까요?」 목록에 더한다.
+- **올리기 전 점검은 끝까지 보고, 올리기는 따로 실행한다**(2026-11-18 내 실수 두 번 — 점검 실패인 채로 올라가 배포가 멈춤): `scripts/check-*.js` 전부 · security-scan · mksite(「한글 남은 파일 0개」) 결과를 눈으로 확인한 뒤에만 `git push` 를 별도 명령으로. VERSION 을 올리면 UPDATES.md · i18n/en/UPDATES.md 맨 위도 같은 판으로.
 - **대표가 이미 해 달라고 한 일은 「대표가 정할 일」로 되돌려 묻지 않는다**(2026-11-13 대표 지적 — 두 번 일하게 하지 않는다): 할 수 있으면 바로 하고, 막히면 무엇 때문에 막혔는지만 적는다. 「미뤄 둔 일」에는 대표가 아직 답하지 않은 질문과 내가 아직 못 한 일만 쓴다.
 - SQL 안내: 파일 링크 + Supabase SQL 편집기 링크 + 순서·필수/선택·되돌리기.
 - **대표가 직접 해야 하는 일에는 항상 바로 가는 링크를 건다**(2026-11-12 대표 지시): 어느 화면에서 무엇을 누르는지 순서대로 적고, 그 화면의 주소를 링크로. 자주 쓰는 곳 — GitHub 비밀값 https://github.com/kdt92bg7g9-dot/datasmith/settings/secrets/actions · GitHub 사용량 https://github.com/settings/billing/usage · GitHub 예산 https://github.com/settings/billing/budgets · 배포 기록 https://github.com/kdt92bg7g9-dot/datasmith/actions · Supabase 운영 비밀값 https://supabase.com/dashboard/project/rnyfvhttbqkuaixotloc/functions/secrets · Supabase 스테이징 비밀값 https://supabase.com/dashboard/project/ocxnznvfunoorxyrfjnl/functions/secrets
