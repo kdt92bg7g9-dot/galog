@@ -1,3 +1,6 @@
+## v3.53.185 — Tidier top of the account screen (2026-11-19)
+
+- The account screen no longer shows the same title twice.
 ## v3.53.184 — A quicker way to your account (2026-11-19)
 
 - Tap the circle at the top right to open a sheet with password, plan, notification settings and support.
