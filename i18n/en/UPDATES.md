@@ -1,3 +1,9 @@
+## v3.53.131 — A daily star wheel in Tailstar (2026-11-18)
+
+- You can spin the star wheel once a day. On a new day, the daily gift and the wheel open one after the other.
+- Stars are earned the first time you run a stage. Running a cleared stage again no longer adds stars.
+- Level-up pace is now even across the whole game. Levels you already earned are unchanged.
+
 ## v3.53.130 — From Everwalk Care to DATASMITH (2026-11-18)
 
 - Everwalk Care now has a "View in DATASMITH" link at the top, so the same records can be seen alongside your budget and calendar.
