@@ -1,3 +1,7 @@
+## v3.53.173 — Your ledger, now on one screen (2026-11-19)
+
+- Your ledger, plans, money given and received, and upcoming dates are now on one ledger screen, and the menu is down to a single ledger entry.
+- Everything you recorded so far is unchanged.
 ## v3.53.172 — Community features taken down (2026-11-19)
 
 - The Workout community, rankings and titles, and the Pet community and walk parties have been taken down. Posts and records you left are kept, not deleted.

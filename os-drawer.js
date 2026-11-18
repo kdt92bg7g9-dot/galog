@@ -29,8 +29,7 @@
           + g.items.map(function (x) { return '<a href="' + esc(x.url) + '"><i class="dot" style="background:' + esc(x.dark) + '"></i><span>' + esc(x.name) + '<span class="dr-sub">' + esc(x.desc) + '</span></span></a>'; }).join("");
       }).join("")
       /* 2026-11-17 대표 지시: 커뮤니티는 혼자 선 메뉴가 아니라 「함께」 묶음의 내 공방 아래로. 캘린더·메모지는 서비스가 아니라 「기본 도구」. */
-      + '<div class="dr-t" style="margin-top:8px">기본 도구</div>'
-      + '<a href="/?cal=1"><i class="dot" style="background:#62D2E6"></i><span>캘린더<span class="dr-sub">모든 서비스의 일정을 한곳에서</span></span></a>'
+      /* 2026-11-19 대표 지시: 캘린더도 가계부에 묶어 메뉴에서 뺌(홈의 캘린더 화면은 그대로 — 한 줄 기록의 「캘린더에서 보기」가 엽니다) */
       + '<a href="/diary/"><i class="dot" style="background:#F7E08A"></i><span>메모지<span class="dr-sub">붙여 둔 메모와 알림을 한곳에서</span></span></a>'
       + '<div class="dr-t" style="margin-top:8px">함께</div>'
       + '<a href="/workshop/"><i class="dot" style="background:#C3B4F2"></i><span>내 공방<span class="dr-sub">기록으로 꾸미는 나의 방</span></span></a>'

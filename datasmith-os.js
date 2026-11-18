@@ -8,7 +8,7 @@
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
   var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
   var APPS = [
-    { key: 'asset', ti: '가계부', kw: ['가계부', '자산관리', '감가상각'], kwx: ['수입·지출', '한 달 예산', '처분 손익', '구독·고정비', '중고 시세', '영수증 보관'], name: 'Asset', ko: 'Asset', lbl: '가계부 · 자산관리', cd: '#8FBFE3', cl: '#2B4C7E', desc: '함께 사용하는 가계부', url: '/asset/' },
+    { key: 'asset', ti: '가계부', kw: ['가계부', '자산관리', '감가상각'], kwx: ['수입·지출', '한 달 예산', '처분 손익', '구독·고정비', '중고 시세', '영수증 보관'], name: 'Asset', ko: 'Asset', lbl: '가계부 · 자산관리', cd: '#8FBFE3', cl: '#2B4C7E', desc: '함께 사용하는 가계부', url: '/semteo/' },
     { key: 'pet', ti: '반려동물', kw: ['건강기록', '예방접종', '산책'], kwx: ['체중', '사료·급여', '함께 쓰기', '통계'], name: 'Pet', ko: 'Pet', lbl: '반려동물 · 건강기록', cd: '#7FD1B9', cl: '#0F4A3F', desc: '반려동물 라이프 · 케어 기록', url: '/pet/' },
     { key: 'cv', ti: '이력서', kw: ['이력서', '포트폴리오', 'PDF 저장'], kwx: ['영문 번역', '공유 코드', '조회 기록'], name: 'CV', ko: '이력서·포트폴리오', lbl: '이력서 · 포트폴리오', cd: '#C0CE7A', cl: '#5F6E1E', desc: '이력서 · 포트폴리오', url: '/cv/#/admin' },
     { key: 'workout', ti: '운동', kw: ['운동기록', '루틴', '분석'], kwx: ['동작 영상', '체성분'], name: 'Workout', ko: 'Workout', lbl: '운동기록 · 분석', cd: '#F0A58F', cl: '#9A3D2B', desc: '종합 운동 기록 · 분석', url: '/workout/' },
@@ -17,6 +17,7 @@
     /* 계획서(2026-11-16): 플랜과 관계없이 모든 회원 · 한국어판만(아래에서 영어판이면 뺍니다) */
     { key: 'project', ti: '계획서', kw: ['계획서', '여행 준비', '이사 준비'], kwx: ['출산 준비', '결혼 준비', '이직 준비', '함께 계획하기'], name: 'Project', ko: '계획서', lbl: '계획서 · 큰 일 준비', cd: '#9AA6F2', cl: '#3B4699', desc: '여행 · 이사 · 결혼 준비 같은 큰 일의 할 일 · 예산', url: '/project/' }
   ];
+  var MERGED = { business: 1, project: 1 };   /* 2026-11-19 대표 지시: 가계부 · 계획서 · 매출·손익 · 캘린더를 하나로 묶음 — 홈과 메뉴에는 가계부 하나만(묶은 화면 /semteo/). 계획서 · 매출·손익 화면은 지우지 않고 메뉴에서만 뺌 */
   var WIDGETS_ON = false;
   var OPEN_APPS = {};
   var TIER_KO = { free: '입문', plus: '견습', premium: '숙련', elite: '달인', master: '명장', business: 'Business', super: '장인' };
@@ -359,7 +360,7 @@
       var ran = P.recent && P.recent[a.key] && (Date.now() - new Date(P.recent[a.key]).getTime() < 30 * 60000);
       return '<button type="button" class="dk mc' + (st.ok ? '' : ' lk') + (pinned ? ' pinned' : '') + (ran ? ' running' : '') + '" data-app="' + a.key + '" aria-label="' + ti + ' — ' + esc((a.kw || []).join(', ')) + '" style="--scd:' + a.cd + ';--scl:' + a.cl + '">' + mk + '<span class="run"></span></button>';
     };
-    var shown = APPS.filter(function (a) { return dockEdit || hid.indexOf(a.key) < 0; }), catOf = {};
+    var shown = APPS.filter(function (a) { return !MERGED[a.key] && (dockEdit || hid.indexOf(a.key) < 0); }), catOf = {};
     (window.DS_SERVICES || []).forEach(function (x) { if (x.cat) catOf[x.key] = x.cat; });
     var groups = (window.DS_CATS || []).map(function (c) { return shown.filter(function (a) { return catOf[a.key] === c.key; }); }).filter(function (g) { return g.length; });
     var rest = shown.filter(function (a) { return !catOf[a.key]; }); if (rest.length) groups.push(rest);
@@ -381,7 +382,7 @@
   };
   function renderLauncher(q) {
     q = (q || '').toLowerCase();
-    var rows = APPS.filter(function (a) { return !q || (a.name + ' ' + a.ko + ' ' + a.desc).toLowerCase().indexOf(q) >= 0; }).map(function (a) {
+    var rows = APPS.filter(function (a) { return !MERGED[a.key]; }).filter(function (a) { return !q || (a.name + ' ' + a.ko + ' ' + a.desc).toLowerCase().indexOf(q) >= 0; }).map(function (a) {
       var st = appState(a.key);
       return '<button type="button" class="app ' + st.cls + '" data-app="' + a.key + '">'
         + '<span class="an">' + esc(a.name) + '</span><span class="ad">' + esc(a.desc) + '</span>'
@@ -492,6 +493,7 @@
     var out = '';
     if (!q) { $('os-slist').innerHTML = '<div class="empty" style="color:var(--mid);font-size:12.5px;padding:8px 0">하고 싶은 일(예: 접종, 축의금), 일정·메모지, 앱·알림·설정을 찾을 수 있습니다.</div>'; return; }
     APPS.forEach(function (a) {
+      if (MERGED[a.key]) return;
       if ((a.name + ' ' + a.ko + ' ' + a.desc).toLowerCase().indexOf(q) >= 0)
         out += '<button type="button" class="srow" data-app="' + a.key + '"><em>APP</em><b>' + esc(a.name) + ' — ' + esc(a.desc) + '</b><small style="color:var(--mid)">' + esc(appState(a.key).label) + '</small></button>';
     });
@@ -504,6 +506,7 @@
     });
     /* 기능 찾기(2026-11-15 대표 지시): 「접종」「축의금」처럼 하고 싶은 일로 찾으면 그 서비스로 */
     APPS.forEach(function (a) {
+      if (MERGED[a.key]) return;
       var hit = (a.kw || []).concat(a.kwx || []).filter(function (w) { return w.toLowerCase().indexOf(q) >= 0; })[0];
       if (hit && out.indexOf('data-app="' + a.key + '"') < 0) out += '<button type="button" class="srow" data-app="' + a.key + '"><em>기능</em><b>' + esc(hit) + ' — ' + esc(a.ti || a.name) + '</b></button>';
     });

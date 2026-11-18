@@ -54,7 +54,7 @@ window.DS_PEN = window.DS_PEN || function (h) {
    features: 로그인 화면 「서비스 둘러보기」에 나오는 주요 기능 목록 — 기능이 추가·변경되면 여기도 함께 고칩니다(운영 원칙 10) · access/accessNote: 필요 플랜 안내 */
 window.DS_SERVICES = [
   { key: 'home',  name: 'DATASMITH',       desc: '통합 홈',                url: '/',                    prefix: '/__home__',        light: '#101822', dark: '#F4F3EF' },
-  { key: 'asset', svc: 'asset', cat: 'wealth', logo: 'asset', name: 'Asset', desc: '함께 사용하는 가계부', url: '/asset/',    prefix: '/asset', light: '#2B4C7E', dark: '#8FBFE3',
+  { key: 'asset', svc: 'asset', cat: 'wealth', logo: 'asset', name: 'Asset', desc: '함께 사용하는 가계부', url: '/semteo/',    prefix: '/asset', light: '#2B4C7E', dark: '#8FBFE3',
     overview: '날마다 쓰는 수입·지출과 가진 물건·고정비를 한곳에 적고, 가족과 함께 보는 가계부 서비스입니다.',
     purpose: '이번 달에 얼마가 들어오고 나갔는지, 가진 물건이 지금 얼마의 가치인지 근거와 함께 보여 줍니다.',
     features: ['수입·지출 적기(품목 이름으로 분류 짐작 · 무이자 할부 나눠 적기), 한 달 요약과 분류별 예산(고정비 함께 계산)', '가계부 함께 보기(내가 켠 사람만, 보기 전용)', '자산 등록·수정, 사진·영수증 첨부(글자 읽기 보조)', '감가상각·일일 사용 비용·처분 손익 자동 계산', '중고 시세 참고 링크, 구독·고정비 금액 변경 이력', '한꺼번에 등록·수정, 데이터 내보내기·복원', '가족·워크스페이스 함께 관리, 자산 공유, 토론장', '홈 위쪽 한 줄 요약, 카테고리 비중 그래프(올리면 수치·누르면 목록)'],
@@ -100,8 +100,9 @@ window.DS_CATS = [
 ];
 /* 영어판(/en)에서는 아직 한국어판에만 있는 서비스(koOnly)를 목록에서 뺍니다 */
 if (/^\/en(\/|$)/.test(location.pathname)) window.DS_SERVICES = window.DS_SERVICES.filter(function (x) { return !x.koOnly; });
+window.DS_MERGED = { business: 1, project: 1 };   /* 2026-11-19 대표 지시: 가계부 · 계획서 · 매출·손익 · 캘린더를 하나로 묶음 — 홈과 메뉴에는 가계부 하나만(묶은 화면 /semteo/). 계획서 · 매출·손익 화면은 지우지 않고 메뉴에서만 뺌 */
 window.DS_GROUPS = function (list) {
-  list = (list || window.DS_SERVICES).filter(function (x) { return x.key !== 'home'; });
+  list = (list || window.DS_SERVICES).filter(function (x) { return x.key !== 'home' && !window.DS_MERGED[x.key]; });
   var out = window.DS_CATS.map(function (c) { return { cat: c, items: list.filter(function (x) { return x.cat === c.key; }) }; }).filter(function (g) { return g.items.length; });
   var rest = list.filter(function (x) { return !x.cat; }); if (rest.length) out.push({ cat: null, items: rest });
   return out;
@@ -177,7 +178,7 @@ window.DS_LOGO = (function () {
 (function () { try { if (!document.getElementById('ds-ia-js')) { var ia = document.createElement('script'); ia.id = 'ds-ia-js'; ia.src = '/datasmith-inapp.js?v=07f5b38c55'; document.head.appendChild(ia); } } catch (e) {} })();
 /* 이탈 줄이기(v3.16.13): 홈 「이어서 하기」 · 로그인 도움 · 플랜 화면 도움 — 되돌리기: 이 한 줄 삭제 */
 /* v3.33.0 홈 「한 줄로 바로 적기」(본체 /datasmith-qa.js · 되돌리기: 이 줄 삭제) */
-(function () { try { if (/^\/(index\.html)?$/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-qa-js')) { var qj = document.createElement('script'); qj.id = 'ds-qa-js'; qj.src = '/datasmith-qa.js?v=fdb2b04d12'; qj.defer = true; document.head.appendChild(qj); } } catch (e) {} })();
+(function () { try { if (/^\/(index\.html)?$/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-qa-js')) { var qj = document.createElement('script'); qj.id = 'ds-qa-js'; qj.src = '/datasmith-qa.js?v=ca0b71d182'; qj.defer = true; document.head.appendChild(qj); } } catch (e) {} })();
 (function () { try { if (!document.getElementById('ds-nudge-js')) { var nd = document.createElement('script'); nd.id = 'ds-nudge-js'; nd.src = '/datasmith-nudge.js?v=c6fc15dc3d'; nd.defer = true; document.head.appendChild(nd); } } catch (e) {} })();
 /* 공유 기록 실시간 반영(v3.16.12): 연결된 사람이 공유 기록을 바꾸면 새로고침 없이 반영 — 되돌리기: 이 한 줄 삭제 */
 (function () { try { if (!document.getElementById('ds-sync-js')) { var sy = document.createElement('script'); sy.id = 'ds-sync-js'; sy.src = '/datasmith-sync.js?v=e481975169'; sy.defer = true; document.head.appendChild(sy); } } catch (e) {} })();

@@ -1,4 +1,4 @@
-/* 셈터 — 최고관리자 전용 운영 화면(2026-11-19 대표 지시: 실제로 작동하게).
+/* 묶은 가계부(만들 때 이름 「셈터」) — 가계부 · 경조사 · 계획서 · 매출·손익 · 캘린더를 한 화면에서(2026-11-19 대표 지시: DATASMITH 안에서 하나로, 회원에게 엶).
    새 서버 표를 만들지 않고, 지금 있는 기록을 그대로 읽고 씁니다.
    · 나: 가계부(datasmith_asset.account_sync_state 의 book) — 새 줄은 가계부 앱과 같은 자동 저장 함수로 더함
    · 우리 가족: 가계부 「함께 보기」로 가족이 보여 준 가계부(보기만) · 함께 쓰기로 연결된 사람
@@ -569,7 +569,8 @@
     }
     return t + body + errNote(['book', 'env', 'biz', 'house']);
   }
-  function noBiz() { return empty('사업장이 없습니다', '사업장을 만들면 매출과 비용을 적을 수 있습니다.', '<button type="button" class="btn" data-newbiz="1" style="margin-top:6px">사업장 만들기</button>'); }
+  function noBiz() { if (!ACC.business) return empty('매출 · 손익은 전용 코드가 있는 계정에서 쓸 수 있습니다', '사업을 하고 계시면 문의해 주시길 바랍니다.', '<a class="btn" href="/consulting.html" style="margin-top:6px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center">문의하기</a>');
+    return empty('사업장이 없습니다', '사업장을 만들면 매출과 비용을 적을 수 있습니다.', '<button type="button" class="btn" data-newbiz="1" style="margin-top:6px">사업장 만들기</button>'); }
 
   /* ---------- 고치기 창 ---------- */
   var DEL = function (kind) { return '<button type="button" class="lnk" data-del="' + kind + '" style="align-self:center;color:var(--u-err)">' + (kind === 'plan' ? '계획 지우기 (할 일 · 쓴 돈도 함께)' : '지우기') + '</button>'; };
@@ -989,7 +990,7 @@
       + '<p class="sub" style="text-align:center;margin:0">공간마다 기록은 섞이지 않고, 「전체」에서만 합쳐 봅니다.</p><button type="button" class="lnk" data-look="1" style="align-self:center;color:var(--u-ink);text-decoration:underline">공간 그림 · 색 · 함께 쓰는 사람 ›</button>', true);
   }
   function sheetAdd() {
-    var o = [['book:expense', '지출', '내 가계부에 남습니다', 'var(--s-me)'], ['book:income', '수입', '월급 · 용돈 · 환급', 'var(--u-ok)'], ['give', '주고받은 돈', '경조사 · 빌린 돈 · 대신 낸 돈 · 용돈 · 선물', 'var(--s-give)'], ['plancost', '계획에 쓴 돈', '고른 계획의 쓴 돈으로', 'var(--s-plan)'], ['biz', '가게 매출 · 비용', X.pid ? '매출·손익 장부에 남습니다' : '사업장이 있어야 합니다', 'var(--s-store)']];
+    var o = [['book:expense', '지출', '내 가계부에 남습니다', 'var(--s-me)'], ['book:income', '수입', '월급 · 용돈 · 환급', 'var(--u-ok)'], ['give', '주고받은 돈', '경조사 · 빌린 돈 · 대신 낸 돈 · 용돈 · 선물', 'var(--s-give)'], ['plancost', '계획에 쓴 돈', '고른 계획의 쓴 돈으로', 'var(--s-plan)'], ['biz', '가게 매출 · 비용', X.pid ? '매출·손익 장부에 남습니다' : '사업장이 있어야 합니다', 'var(--s-store)']].filter(function (x) { return x[0] === 'give' ? ACC.envelope : x[0] === 'plancost' ? ACC.project : x[0] === 'biz' ? ACC.business : true; });
     openSheet('<span class="grip"></span><div class="sh-h"><b>무엇을 적으시겠습니까?</b>' + XB + '</div>' + o.map(function (x) {
       return '<button type="button" class="opt" data-form="' + x[0] + '"><i class="dot" style="background:' + x[3] + '"></i><span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16.5px">' + x[1] + '</b><span class="sub">' + x[2] + '</span></span></button>'; }).join(''));
   }
@@ -1211,22 +1212,29 @@
   /* 다른 화면(가계부 등)에서 적고 돌아오면 다시 불러옵니다 */
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && X.loaded && !S.busy && $('sheetWrap').hidden) load().then(render); });
 
-  /* ---------- 최고관리자만 ---------- */
-  function deny() { location.replace('/'); }
+  /* ---------- 들어오기 (2026-11-19 대표 지시: 가계부 · 계획서 · 매출·손익 · 캘린더를 DATASMITH 안에서 하나로 — 회원에게 엶) ----------
+     · 가계부를 쓸 수 있는 계정만 들어옵니다(다른 서비스 화면과 같은 기준 my_service_access). 기록 자체는 서버가 계정별로 한 번 더 지킵니다.
+     · 매출·손익 · 경조사 · 계획서는 그 서비스를 쓸 수 있는 계정에만 적는 길을 보여 줍니다(ACC). */
+  var ACC = { asset: true, business: true, envelope: true, project: true };
+  function deny() { location.replace('/account.html#plans'); }
   (async function () {
     try {
       if (!window.supabase) return deny();
       sb = window.supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co', 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-');
       var s = await sb.auth.getSession();
       if (!(s && s.data && s.data.session)) return location.replace('/login.html?next=' + encodeURIComponent(location.pathname));
-      var a = await sb.rpc('datasmith_is_super_admin');
-      if (!(a && a.data === true)) return deny();
+      var a = await sb.rpc('my_service_access');
+      if (a && !a.error && Array.isArray(a.data)) {
+        var m = {}; a.data.forEach(function (r) { if (r && r.service_key) m[r.service_key] = r.allowed === true; });
+        ACC = { asset: m.asset === true, business: m.business === true, envelope: m.envelope === true, project: m.project === undefined ? (m.asset === true) : m.project === true };
+        if (!ACC.asset) return deny();
+      }
       var u = s.data.session.user || {}, md = u.user_metadata || {};
       UID = u.id; ME.email = u.email || ''; ME.name = String(md.display_name || md.full_name || md.name || ME.email.split('@')[0] || '');
       $('acBtn').textContent = initial();
       applyColors();
       S.mym = YM; $('gate').hidden = true; $('app').hidden = false; setSpace('all');
       await load(); render();
-    } catch (err) { deny(); }
+    } catch (err) { location.replace('/'); }
   })();
 })();
