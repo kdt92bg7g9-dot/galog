@@ -559,12 +559,16 @@ button:active,.btn:active{transform:scale(.9)!important;transition-duration:.06s
     else build(inf); reset(); state = 'count'; cnt3 = 3.6; cntSaid = 9; conf = false;  try { window.dispatchEvent(new CustomEvent('ew:evt', { detail: { name: 'ts_start' } })); } catch (e) { } hideAll(); $('hud').hidden = false; $('hpP').hidden = !!teach; $('gauge').hidden = !has('Charge Dash'); $('items').hidden = !!cur.endless; $('dmP').hidden = !cur.endless; $('pg').parentNode.style.visibility = cur.endless ? 'hidden' : ''; $('pad').hidden = false; itemBar(); last = 0; caption(cur.name + (cur.bonus ? ' · 별 소나기' : '')); }
   /* ── 오래 달리기와 순위표(2026-11-17 대표 지시) — 하루마다 모두 같은 길. 순위표에는 물어본 뒤 「올리기」를 고른 계정의 아이 이름 · 종류 · 가장 멀리 달린 거리만 올라갑니다 ── */
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
-  function startEnd() { if (!S.tut) { start(0); return; } var d = Math.floor(Date.now() / 864e5); start(0, { i: 60 + d % 400, w: d % 25, k: 3, bonus: false, finale: false, endless: true, name: '오래 달리기' }); }
-  function endEnd() { var m = Math.floor(cam / 20), best = S.end || 0, nb = m > best, earn = S.endDay === today() ? 0 : Math.min(150, got); if (nb) S.end = m; S.stars += earn; if (earn) S.endDay = today();   /* 오래 달리기 별은 하루 한 번만(2026-11-18) */ S.runs++; stat('ends'); state = 'fail'; store();
+  function startEnd() { if (!S.tut) { start(0); return; } if (signed()) withSess(function (a) { if (a) rpc('everwalk_run_start', {}, a).catch(function () { }); });   /* 순위표 기록 검사용: 시작한 시각을 서버가 적어 둠(sql/1200) */
+    var d = Math.floor((Date.now() + T_OFF) / 864e5); start(0, { i: 60 + d % 400, w: d % 25, k: 3, bonus: false, finale: false, endless: true, name: '오래 달리기' }); }
+  function endEnd() { var m = Math.floor(cam / 20), best = S.end || 0, nb = m > best, want = S.endDay === today() ? 0 : Math.min(150, got), srv = signed() && want > 0, earn = srv ? 0 : want; if (nb) S.end = m; S.stars += earn; if (earn) S.endDay = today();   /* 오래 달리기 별은 하루 한 번만(2026-11-18) — 로그인한 계정은 서버 확인 뒤에 줌 */ S.runs++; stat('ends'); state = 'fail'; store();
     $('hud').hidden = true; $('gauge').hidden = true; $('items').hidden = true; $('pad').hidden = true; $('hpP').hidden = true; $('cap').classList.remove('on');
-    $('fK').textContent = '오래 달리기'; $('fH').textContent = m + ' m 달렸습니다'; $('fP').textContent = (nb ? '새 최고 기록입니다' : '내 최고 기록 ' + best + ' m') + (earn ? ' · 별 +' + earn : ' · 오늘 오래 달리기 별은 이미 받았습니다'); $('fRank').hidden = false; show('failO', 1);
-    try { window.dispatchEvent(new CustomEvent('ew:evt', { detail: { name: 'ts_endless' } })); } catch (e) { } if (nb) withSess(function () { rankSend(); }); }
-  function rpc(n, body, a) { return fetch(SBU + '/rest/v1/rpc/' + n, { method: 'POST', headers: { apikey: SBK, Authorization: 'Bearer ' + (a ? a.t : SBK), 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }).then(function (x) { if (!x.ok) throw new Error('rank'); return x.json(); }); }
+    var head = nb ? '새 최고 기록입니다' : '내 최고 기록 ' + best + ' m', tail = function (n) { return n ? ' · 별 +' + n : ' · 오늘 오래 달리기 별은 이미 받았습니다'; };
+    $('fK').textContent = '오래 달리기'; $('fH').textContent = m + ' m 달렸습니다'; $('fP').textContent = head + (srv ? ' · 별을 확인하고 있습니다' : tail(earn)); $('fRank').hidden = false; show('failO', 1);
+    if (srv) claim('endless', want, function (md, sr) { var n = md === 'srv' ? (sr.already ? 0 : Math.min(150, +sr.stars || 0)) : md === 'local' ? want : -1; if (n < 0) { $('fP').textContent = head + ' · 연결이 원활하지 않아 별을 받지 못했습니다'; return; } if (n > 0) S.stars += n; S.endDay = today(); store(); $('fP').textContent = head + tail(n); });
+    try { window.dispatchEvent(new CustomEvent('ew:evt', { detail: { name: 'ts_endless' } })); } catch (e) { }
+    withSess(function (a) { if (!a) return; rpc('everwalk_run_end', { p_score: m }, a).then(function () { if (nb) rankSend(); }, function (e) { if (nb && e && e.st === 404) rankSend(); }); }); }
+  function rpc(n, body, a) { return fetch(SBU + '/rest/v1/rpc/' + n, { method: 'POST', headers: { apikey: SBK, Authorization: 'Bearer ' + (a ? a.t : SBK), 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }).then(function (x) { if (!x.ok) { var e = new Error('rpc'); e.st = x.status; throw e; } return x.json(); }); }
   function rankPush() { var a = sess(); if (!a || !(S.end > 0)) return Promise.resolve(); return rpc('everwalk_rank_submit', { p_score: S.end, p_name: NAME(), p_kind: (S.pet && S.pet.kind) || '' }, a).catch(function () { }); }
   function rankSend(after) { var a = sess(); if (!a || !(S.end > 0) || S.rankOk === 0) return; if (S.rankOk === 1) { rankPush().then(function () { if (after) after(); }); return; }
     $('cfT').textContent = '순위표에 올리시겠습니까?'; $('cfP').innerHTML = '올리면 아이 이름 <b>' + esc(NAME()) + '</b> 과 가장 멀리 달린 거리가 다른 분들에게 보입니다. 순위표 화면에서 언제든 내릴 수 있습니다.'; $('cfY').textContent = '올리기'; $('cfN').textContent = '올리지 않기'; show('cf', 1);
@@ -584,7 +588,7 @@ button:active,.btn:active{transform:scale(.9)!important;transition-duration:.06s
   function ring(x, y) { parts.push({ ring: 1, x: x, y: y, vx: 0, vy: 0, t: .5, c: '#ffffff' }); }
   function loginAsk() { var n = 0; for (var k in S.best) n++; if (signed() || n < 3 || (S.lask || 0) >= (n >= 10 ? 2 : 1)) return; S.lask = n >= 10 ? 2 : 1; store();   /* 세 스테이지를 깨면 로그인 권함(대표 지시) — 열 스테이지에서 한 번 더 */
     popup('진행 저장', '여기까지의 진행을 계정에 저장하시겠습니까?', '<p class="tiny">지금은 이 기기에만 저장되어 있습니다. 로그인하면 지금까지의 진행이 계정에 저장되어 다른 기기에서도 이어서 달릴 수 있습니다.</p><a class="btn p" style="display:block;text-align:center;text-decoration:none" href="/login.html?next=%2Ftailstar%2F">로그인하고 저장</a>'); }
-  function toMap() { state = 'menu'; hideAll(); $('hud').hidden = true; $('gauge').hidden = true; $('items').hidden = true; $('pad').hidden = true; $('cap').classList.remove('on'); drawMap(); show('map', 1); if (!dailyFlow()) loginAsk(); }
+  function toMap() { state = 'menu'; hideAll(); $('hud').hidden = true; $('gauge').hidden = true; $('items').hidden = true; $('pad').hidden = true; $('cap').classList.remove('on'); drawMap(); show('map', 1); whenTime(function () { if (state !== 'menu') return; drawMap(); if (!dailyFlow()) loginAsk(); }); }
   function popup(k, t, html, cb) { $('poK').textContent = k; $('poT').textContent = t; $('poB').innerHTML = html; $('poOk').hidden = false; $('poOk').textContent = '확인'; show('pop', 1); $('poOk').onclick = function () { show('pop', 0); if (cb) cb(); }; }
   function finish() {
     state = 'done'; S.runs++; sfx('clear'); if (teach) { S.tut = 1; teach = null; } $('hpP').hidden = true; try { window.dispatchEvent(new CustomEvent('ew:evt', { detail: { name: 'ts_clear' } })); } catch (e) { }
@@ -613,7 +617,14 @@ button:active,.btn:active{transform:scale(.9)!important;transition-duration:.06s
   document.addEventListener('visibilitychange', function () { bgm(!document.hidden && !!AC); if (document.hidden) { if (state === 'count') { state = 'run'; cnt3 = 0; } pause(); } });
 
   /* ── map, shop, abilities, daily gift ── */
-  function today() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  /* 「오늘」은 기기 시계가 아니라 서버 시각(한국 시각)으로 셈 — 기기 날짜를 바꿔 하루 선물 · 돌림판을 되풀이해 받지 못하게(2026-11-18 대표 지시, sql/1200 everwalk_now). 서버 시각을 받지 못하면 기기 시계를 씀 */
+  var T_OFF = 0, T_WAIT = [], T_OK = false;
+  function today() { var d = new Date(Date.now() + T_OFF + 324e5); return d.getUTCFullYear() + '-' + (d.getUTCMonth() + 1) + '-' + d.getUTCDate(); }
+  function whenTime(f) { if (T_OK) f(); else T_WAIT.push(f); }
+  function timeDone() { if (T_OK) return; T_OK = true; var w = T_WAIT; T_WAIT = []; w.forEach(function (f) { try { f(); } catch (e) { } }); }
+  /* 로그인한 계정은 서버가 「오늘 받았는지」 확인하고 얼마를 줄지도 정함(sql/1200 everwalk_ts_claim). 로그인하지 않았거나 서버에 그 함수가 아직 없으면 기기에서 계산 */
+  function claim(kind, n, done) { if (!signed()) { done('local'); return; }
+    withSess(function (a) { if (!a) { done('local'); return; } rpc('everwalk_ts_claim', { p_kind: kind, p_n: n || 0 }, a).then(function (r) { done(r && r.ok ? 'srv' : 'local', r || {}); }, function (e) { done(e && e.st === 404 ? 'local' : 'err'); }); }); }
   function drawMap() {
     setTimeout(function () { var more = WORLDS.length - $('worlds').children.length; if (more > 0) { var p = document.createElement('p'); p.className = 'tiny'; p.style.cssText = 'color:rgba(255,255,255,.85);text-align:center'; p.textContent = '이 뒤로 길 ' + more + '+개가 더 있습니다.'; $('worlds').appendChild(p); }
     }, 0);
@@ -654,8 +665,15 @@ button:active,.btn:active{transform:scale(.9)!important;transition-duration:.06s
       else return;
       ask(nm, pr, go, function () { drawMap(); shop(); }); }; }
   function abil() { var h = '<p class="tiny">Lv.' + S.lv + ' · 별 보너스 +' + (S.lv * 2) + '%</p><div class="list">'; ABIL.forEach(function (a) { var on = S.lv >= a[0]; h += '<div class="it"' + (on ? '' : ' style="opacity:.55"') + '><span class="ic">' + IC[a[4]] + '</span><div class="n">' + a[2] + '<small>' + a[3] + '</small></div><span class="tag' + (on ? '' : ' off') + '">' + (on ? '배움' : 'Lv.' + a[0]) + '</span></div>'; }); popup('능력', NAME() + '의 능력', h + '</div>'); }
-  function gift(cb) { if (S.daily === today()) { popup('하루 선물', '내일 다시 열립니다', '<p>오늘 선물은 이미 받았습니다.</p>', cb); return; } var r = Math.random(), k = r < .4 ? 'magnet' : r < .75 ? 'shield' : 'dash', st = 30 + Math.floor(Math.random() * 31), bag = Math.random() < .25 ? 100 : 0, nm = ITEMS.filter(function (x) { return x[0] === k; })[0][1];
-    S.daily = today(); stat('gifts'); S.stars += st + bag; S.items[k] = (S.items[k] || 0) + 1; store(); drawMap(); sfx('level'); popup('하루 선물', '오늘의 선물이 도착했습니다', '<div class="list"><div class="it"><span class="ic">' + IC.star + '</span><div class="n">별 ' + st + '개</div></div>' + (bag ? '<div class="it"><span class="ic">' + IC.gift + '</span><div class="n">별 주머니 · 별 ' + bag + '개<small>가끔 들어 있는 덤입니다.</small></div></div>' : '') + '<div class="it"><span class="ic">' + IC[k] + '</span><div class="n">' + nm + ' 1개</div></div></div>', cb); }
+  var giftBusy = false;
+  function gift(cb) { if (S.daily === today()) { popup('하루 선물', '내일 다시 열립니다', '<p>오늘 선물은 이미 받았습니다.</p>', cb); return; } if (giftBusy) return; giftBusy = true;
+    claim('gift', 0, function (m, sr) { giftBusy = false;
+      if (m === 'err') { popup('하루 선물', '연결이 원활하지 않습니다', '<p>잠시 뒤 다시 받아 보시길 바랍니다.</p>', cb); return; }
+      if (m === 'srv' && sr.already) { S.daily = today(); store(); drawMap(); popup('하루 선물', '내일 다시 열립니다', '<p>오늘 선물은 이미 받았습니다.</p>', cb); return; }
+      var r = Math.random(), k = r < .4 ? 'magnet' : r < .75 ? 'shield' : 'dash', st = 30 + Math.floor(Math.random() * 31), bag = Math.random() < .25 ? 100 : 0;
+      if (m === 'srv') { st = +sr.stars || 0; bag = +sr.bag || 0; if (ITEMS.some(function (x) { return x[0] === sr.item; })) k = sr.item; }
+      var nm = ITEMS.filter(function (x) { return x[0] === k; })[0][1];
+      S.daily = today(); stat('gifts'); S.stars += st + bag; S.items[k] = (S.items[k] || 0) + 1; store(); drawMap(); sfx('level'); popup('하루 선물', '오늘의 선물이 도착했습니다', '<div class="list"><div class="it"><span class="ic">' + IC.star + '</span><div class="n">별 ' + st + '개</div></div>' + (bag ? '<div class="it"><span class="ic">' + IC.gift + '</span><div class="n">별 주머니 · 별 ' + bag + '개<small>가끔 들어 있는 덤입니다.</small></div></div>' : '') + '<div class="it"><span class="ic">' + IC[k] + '</span><div class="n">' + nm + ' 1개</div></div></div>', cb); }); }
   /* 별 돌림판: 하루 한 번(2026-11-18 대표 지시 — 같은 길을 다시 달려도 별이 안 모이는 대신, 매일 들어오면 별을 뽑게) */
   var WHEEL = [[50, 30, '#8fc3f0'], [100, 30, '#b6dc86'], [150, 20, '#f7a8b8'], [200, 13, '#c9a0e8'], [250, 7, '#ffd35a']];
   function wheel(cb) {
@@ -664,11 +682,17 @@ button:active,.btn:active{transform:scale(.9)!important;transition-duration:.06s
     popup('별 돌림판', done ? '내일 다시 열립니다' : '오늘의 별을 뽑아 보시길 바랍니다', h, cb);
     var go = $('whGo'); if (!go) return; if (S.spinAsk !== today()) { S.spinAsk = today(); store(); }   /* 돌리지 않고 닫아도 그날은 다시 저절로 띄우지 않음(단추로는 돌릴 수 있음) */
     $('poOk').hidden = false; $('poOk').textContent = '나중에'; go.addEventListener('click', function () { $('poOk').hidden = true; });
-    go.onclick = function () { if (S.spin === today()) return; var r = Math.random() * 100, i = 0, acc = 0; for (; i < WHEEL.length; i++) { acc += WHEEL[i][1]; if (r < acc) break; } if (i >= WHEEL.length) i = 0; var n = WHEEL[i][0];
-      S.spin = today(); S.stars += n; stat('spins'); store(); go.disabled = true; go.textContent = '도는 중'; try { window.dispatchEvent(new CustomEvent('ew:evt', { detail: { name: 'ts_spin' } })); } catch (e) { }
-      var rm = false; try { rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { }
-      $('whD').style.transform = 'rotate(' + (360 * 6 - (i * seg + seg / 2) + (Math.random() - .5) * seg * .6) + 'deg)';
-      setTimeout(function () { sfx('level'); $('poT').textContent = '별 ' + n + '개를 받았습니다'; $('whM').textContent = '내일 다시 돌릴 수 있습니다.'; if (go.parentNode) go.parentNode.removeChild(go); $('poOk').textContent = '확인'; $('poOk').hidden = false; drawMap(); }, rm ? 60 : 3700); }; }
+    go.onclick = function () { if (S.spin === today() || go.disabled) return; go.disabled = true; go.textContent = '도는 중';
+      claim('wheel', 0, function (m, sr) {
+        if (m === 'err') { go.disabled = false; go.textContent = '돌리기'; $('whM').textContent = '연결이 원활하지 않습니다. 잠시 뒤 다시 돌려 보시길 바랍니다.'; $('poOk').hidden = false; return; }
+        if (m === 'srv' && sr.already) { S.spin = today(); store(); drawMap(); $('poT').textContent = '내일 다시 열립니다'; $('whM').textContent = '오늘은 이미 돌렸습니다. 내일 다시 돌릴 수 있습니다.'; if (go.parentNode) go.parentNode.removeChild(go); $('poOk').textContent = '확인'; $('poOk').hidden = false; return; }
+        var r = Math.random() * 100, i = 0, acc = 0; for (; i < WHEEL.length; i++) { acc += WHEEL[i][1]; if (r < acc) break; } if (i >= WHEEL.length) i = 0;
+        if (m === 'srv') { for (var q = 0; q < WHEEL.length; q++) if (WHEEL[q][0] === +sr.stars) i = q; }
+        var n = m === 'srv' ? (+sr.stars || WHEEL[i][0]) : WHEEL[i][0];
+        S.spin = today(); S.stars += n; stat('spins'); store(); try { window.dispatchEvent(new CustomEvent('ew:evt', { detail: { name: 'ts_spin' } })); } catch (e) { }
+        var rm = false; try { rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { }
+        if ($('whD')) $('whD').style.transform = 'rotate(' + (360 * 6 - (i * seg + seg / 2) + (Math.random() - .5) * seg * .6) + 'deg)';
+        setTimeout(function () { sfx('level'); if (!$('whM')) { drawMap(); return; } $('poT').textContent = '별 ' + n + '개를 받았습니다'; $('whM').textContent = '내일 다시 돌릴 수 있습니다.'; if (go.parentNode) go.parentNode.removeChild(go); $('poOk').textContent = '확인'; $('poOk').hidden = false; drawMap(); }, rm ? 60 : 3700); }); }; }
   /* 날이 바뀌고 처음 지도에 오면: 하루 선물 → 돌림판 순서로 저절로 띄움(첫 스테이지를 달린 뒤부터) */
   function dailyFlow() { var n = 0; for (var k in S.best) { n++; break; } if (!n || $('pop').classList.contains('on')) return false; var t = today(); if (S.daily !== t) { gift(function () { if (S.spin !== today()) wheel(loginAsk); else loginAsk(); }); return true; } if (S.spin !== t && S.spinAsk !== t) { S.spinAsk = t; wheel(loginAsk); return true; } return false; }
   $('nShop').onclick = shop; $('nAb').onclick = abil; $('nGift').onclick = function () { gift(); }; $('nSpin').onclick = function () { wheel(); }; $('nProf').onclick = function () { openProf(); }; $('nTi').onclick = titles; $('hSnd').onclick = sndAll; $('mSnd').onclick = sndAll; $('oSfx').onclick = function () { S.snd = sndOn() ? 0 : 1; store(); sndUI(); }; $('oBgm').onclick = function () { S.bgm = bgmOn() ? 0 : 1; store(); bgm(!!AC || bgmOn()); sndUI(); }; sndUI(); $('nHelp').onclick = function () { tutorial(function () { toMap(); }); }; icons();
@@ -969,6 +993,7 @@ button:active,.btn:active{transform:scale(.9)!important;transition-duration:.06s
   })();
   window.__ts = { start: start, jump: jump, use: useItem, state: function () { return state; }, save: S, tick: function (dt) { if (state === 'run') step(dt); draw(performance.now() / 1000); }, map: toMap, shop: shop, abil: abil, dash: startDash, tut: tutorial, kinds: KINDS, pet: function (p) { pet = p; S.pet = p; } };
   build(stageInfo(nextOpen()));
+  rpc('everwalk_now', {}).then(function (t) { t = +t; if (t > 0 && Math.abs(t - Date.now()) > 9e4) T_OFF = t - Date.now(); timeDone(); }, function () { timeDone(); }); setTimeout(timeDone, 2500);
   if (S.pet) toMap(); else openProf();
   withSess(function (a) { if (a) syncPull(function () { if (state === 'menu') { if (S.pet) { pet = S.pet; if ($('pop').classList.contains('on')) drawMap(); else toMap(); } sndUI(); } }); });
   requestAnimationFrame(frame);

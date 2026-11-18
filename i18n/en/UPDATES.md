@@ -1,3 +1,8 @@
+## v3.53.134 — Fairer daily gift and wheel in Tailstar (2026-11-18)
+
+- The “day” for the daily gift and star wheel now follows server time rather than your device clock.
+- Added a check so that only distances actually run appear on the endless-run leaderboard.
+
 ## v3.53.133 — Tailstar wheel fix (2026-11-18)
 
 - Fixed the star wheel reopening on every visit. It can be spun once a day.
