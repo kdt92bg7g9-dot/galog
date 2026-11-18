@@ -1436,7 +1436,7 @@
  "성분표": "",
  "사진(추정)": "Photo (estimate)",
  "구매내역(예상)": "Order history (estimate)",
- "유지": "",
+ "유지": "Hold",
  "천천히 감량": "Lose slowly",
  "천천히 증량": "Gain slowly",
  "\" role=\"img\" aria-label=\"오늘 섭취 ": "",
@@ -2815,5 +2815,8 @@
  "성별·키·몸무게·출생연도는": "Sex, height, weight and year of birth are",
  "목적: 예상 소모 칼로리 계산, 참고용 분석, 직접 켠 경우의 운동 추천 속도 조절.": "Purpose: estimating calories burned, a reference analysis, and pacing workout suggestions when you turn that on.",
  "보관: 삭제할 때까지. 「설정」의 「신체 정보 모두 삭제」로 언제든 철회할 수 있습니다.": "Kept until you delete it. You can withdraw at any time with “Delete all body details” in Settings.",
- "위 내용을 확인했고 건강 관련 정보 수집·이용에 동의합니다": "I've read the above and consent to the collection and use of my health information"
+ "위 내용을 확인했고 건강 관련 정보 수집·이용에 동의합니다": "I've read the above and consent to the collection and use of my health information",
+ " 한 번 더": " once more",
+ "세트 +1 또는 더 어려운 동작": "+1 set or a harder variation",
+ " · 정해 둔 ": " · planned "
 }

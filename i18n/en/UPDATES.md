@@ -1,3 +1,7 @@
+## v3.53.144 — Workout suggestions at a glance (2026-11-18)
+
+- Workout suggestions now show what changes first (for example, 12 → 13 reps) in large type, with the explanation in smaller text below.
+
 ## v3.53.143 — Smarter workout suggestions (2026-11-18)
 
 - "Auto targets" is now "Auto suggestions". Instead of adding one rep to last time, it looks at the trend in your recent workouts to suggest reps, rest and weight.
