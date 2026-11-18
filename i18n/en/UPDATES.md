@@ -1,3 +1,9 @@
+## v3.53.142 — Livelier screens · Fix sets mid-workout (2026-11-18)
+
+- Added motion across every service: bars and numbers fill in, buttons respond to taps, and saving gives a small sparkle. None of this plays if your device has Reduce Motion on.
+- You can now fix a wrong rep count or weight in the middle of a workout ("Fix recorded sets").
+- Tap "Exercise" or "Set" on the workout screen to see today's whole workout at a glance.
+
 ## v3.53.141 — Breathing cue during rest (2026-11-18)
 
 - The rest screen in Workouts now shows a moving cue for breathing in and out. Nothing to tap — just follow along.

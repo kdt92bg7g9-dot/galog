@@ -18,8 +18,8 @@ window.DS_NUDGE = window.DS_NUDGE || (function () { var who = null; return { tak
 } catch (e) {} })();
 /* v3.7.0 MOTION: 서비스 전반 부드러운 움직임 (본체 /datasmith-motion.css · /datasmith-motion.js · 되돌리기: 이 블록 삭제) */
 (function () { try { if (document.getElementById('ds-motion-js')) return;
-  var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/datasmith-motion.css?v=6b9428fbf0'; l.id = 'ds-motion-css'; (document.head || document.documentElement).appendChild(l);
-  var t = document.createElement('script'); t.id = 'ds-motion-js'; t.src = '/datasmith-motion.js?v=6f2bfb2fe5'; t.defer = true; (document.head || document.documentElement).appendChild(t);
+  var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/datasmith-motion.css?v=ce3012c389'; l.id = 'ds-motion-css'; (document.head || document.documentElement).appendChild(l);
+  var t = document.createElement('script'); t.id = 'ds-motion-js'; t.src = '/datasmith-motion.js?v=f3bc733388'; t.defer = true; (document.head || document.documentElement).appendChild(t);
 } catch (e) {} })();
 /* 펜으로 쓰는 「/」(v3.36.0, 2026-11-15 대표 지시): 홈 로고의 「/」를 펜처럼 기울여 「~」를 쓰고 돌아옵니다(예전 홀로그램 대신).
    위쪽 띠·BI 소개에서 함께 씁니다. 움직임 줄이기 설정이면 움직이지 않습니다. */

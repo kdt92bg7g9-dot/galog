@@ -605,7 +605,7 @@
     h += '<div class="prog"><i style="width:' + Math.min(100, doneN / Math.max(1, tot) * 100) + '%"></i></div><p class="sub" style="text-align:center">전체 ' + doneN + ' / ' + tot + ' 세트 · ' + esc(D.queue.map(function (x, i) { return (i === D.qi ? '▶ ' : '') + x.name; }).join(' · ')) + '</p>';
     if (D.phase === 'weight') { try { coachApply(e, coachEval(e, S.sets.some(function (x) { return x.session_id === D.sid && x.exercise_key === e.key; }) ? null : coachPrev(e.key), '지난번')); } catch (er) {} }
     var cc = D.phase === 'weight' ? coachCard(D, e) : '';   /* 자동 목표가 목표를 바꾸면 아래 「목표 ○회」에 바로 보이도록 먼저 계산 */
-    h += '<div class="card ph"><div class="exn"><span class="exh"><b>' + esc(e.name) + '</b><button type="button" class="exi" data-act="exdemo" data-v="' + esc(e.key) + '" aria-label="' + esc(e.name) + ' 동작 영상 검색(YouTube, 새 탭)">▶ 영상 보기</button></span><span class="exst"><span>종목 <b class="num">' + (D.qi + 1) + '</b>/' + D.queue.length + '</span><span class="on">세트 <b class="num">' + D.setNo + '</b>/' + e.sets + '</span><span>목표 <b class="num">' + e.reps + '</b>' + (e.unit === 'sec' ? '초' : '회') + '</span></span></div>' + coachLine(e);
+    h += '<div class="card ph"><div class="exn"><span class="exh"><b>' + esc(e.name) + '</b><button type="button" class="exi" data-act="exdemo" data-v="' + esc(e.key) + '" aria-label="' + esc(e.name) + ' 동작 영상 검색(YouTube, 새 탭)">▶ 영상 보기</button></span><span class="exst"><button type="button" data-act="overview" aria-label="오늘 운동 한눈에 보기 — 종목 ' + (D.qi + 1) + '/' + D.queue.length + '">종목 <b class="num">' + (D.qi + 1) + '</b>/' + D.queue.length + '</button><button type="button" class="on" data-act="overview" aria-label="오늘 운동 한눈에 보기 — 세트 ' + D.setNo + '/' + e.sets + '">세트 <b class="num">' + D.setNo + '</b>/' + e.sets + '</button><span>목표 <b class="num">' + e.reps + '</b>' + (e.unit === 'sec' ? '초' : '회') + '</span></span></div>' + coachLine(e);
     if (D.phase === 'weight') {
       h += cc + (D.tip && D.tipFor === e.key ? '<p class="coach-tip">' + esc(D.tip) + ' <span>참고용</span></p>' : '');
       h += '<div class="fld" style="margin-top:14px"><label for="w-in">이번 ' + D.setNo + '세트는 몇 kg으로 하시겠습니까? (맨몸이면 0)</label><input class="in big" id="w-in" inputmode="decimal" value="' + (D.weight || '') + '" placeholder="0"></div>' + (function () {
@@ -629,6 +629,8 @@
       h += '<p class="tmk tmk-rest">휴식 타이머</p><div class="cnt"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" class="rt"/><circle cx="60" cy="60" r="54" class="rp rs" id="rp"/></svg><div class="cn" id="cn">' + clock(Math.max(0, D.restEnd - Date.now()) / 1000) + '</div></div><p class="sub" style="text-align:center">쉬는 시간 — 다음은 ' + esc(nextLabel()) + '</p><div class="breath-w" data-ds-new="2026-11-18" role="img" aria-label="쉬는 동안 코로 천천히 들이쉬고 입으로 길게 내쉬어 보시길 바랍니다"><div class="breath" aria-hidden="true"><span></span></div><p class="breath-t" aria-hidden="true"><span class="bi">코로 천천히 들이쉽니다</span><span class="bx">입으로 길게 내쉽니다</span><span class="bs">천천히 들이쉬고, 길게 내쉽니다</span></p></div><p class="rest-focus" style="margin:6px auto 0;max-width:340px;color:var(--mid);font-size:12px;line-height:1.6;text-align:center">숨이 차거나 어지러우면 편한 대로 숨 쉬시길 바랍니다.' + (window.DS_WAKE && DS_WAKE.active ? '<span style="display:block;font-weight:400;font-size:12px;color:var(--mid);margin-top:2px">운동하는 동안에는 화면이 저절로 꺼지지 않게 해 두었습니다.</span>' : '') + '</p>' + (D.tip && D.tipFor === e.key ? '<p class="coach-tip">' + esc(D.tip) + ' <span>참고용</span></p>' : '') + '<div class="row" style="justify-content:center"><button class="btn" data-act="restPlus">+10초</button><button class="btn pri" data-act="restSkip">바로 시작</button></div>';
     }
     h += '</div><div class="runact"><button class="btn sm" data-act="skipEx">건너뛰기</button><button class="btn sm" data-act="cancelRun">취소</button><button class="btn sm dng" data-act="finish">운동 끝내기</button></div></div>';
+    /* 운동 도중에 잘못 넣은 세트 고치기(2026-11-18 대표 「돌아가기 단추가 없어 운동이 끝난 뒤에 고쳐야 함」) */
+    if (setsOf(D.sid).length) h += '<div class="runfix"><button type="button" class="btn sm" data-act="fixSets">기록한 세트 고치기</button><span class="sub">횟수나 무게를 잘못 넣었으면 운동을 끝내지 않고 지금 고칠 수 있습니다.</span></div>';
     h += otherExHtml(D);
     draw(h); startTick();
     try { if (window.DS_WAKE) DS_WAKE.keep(function () { return !!S.draft; }); } catch (eW) {}   /* 운동을 기록하는 동안 화면을 켜 둡니다(끝나면 스스로 풉니다) */
@@ -1370,6 +1372,47 @@
     wchg: function (b) { var D = S.draft; D.weight = String(Math.round(Math.min(1000, Math.max(0, (+D.weight || 0) + (+b.getAttribute('data-d')))) * 10) / 10); var el = $('wv'); if (el) el.textContent = D.weight; persist(); },
     /* 운동 중 화면의 횟수·시간 조절 — 횟수 종목: 이번 세트에 기록할 횟수만 바꿉니다(다음 세트는 다시 목표 횟수). 타이머 종목: 이번 운동의 목표 시간을 바꿉니다. 종목 관리에 저장한 값은 그대로 */
     rchg: function (b) { var D = S.draft, e = curEx(), d = +b.getAttribute('data-d'); if (!D || !e || D.phase !== 'count') return; if (e.unit === 'sec') { e.reps = Math.min(600, Math.max(5, (+e.reps || 0) + d)); persist(); viewActive(); return; } D.planReps = Math.min(1000, Math.max(0, setReps(D, e) + d)); D.planFor = e.key + ':' + D.qi + ':' + D.setNo; var el = $('rv'); if (el) el.textContent = D.planReps; persist(); },
+    overview: function () {   /* 종목 · 세트 알약을 누르면: 오늘 운동 전체를 한눈에(2026-11-18 대표 지시). 보기만 — 고치기는 「기록한 세트 고치기」 */
+      var D = S.draft; if (!D) return; var all = setsOf(D.sid);
+      var h = '<h2>오늘 운동 한눈에 보기</h2><div class="ovl">' + D.queue.map(function (q, i) {
+        var ss = all.filter(function (x) { return x.exercise_key === q.key; }).sort(function (a, b) { return a.set_no - b.set_no; }), sec = q.unit === 'sec', cur = i === D.qi;
+        var st = ss.length >= q.sets ? 'dn' : cur ? 'cur' : ss.length ? 'part' : '';
+        var chips = ''; for (var n = 1; n <= Math.max(q.sets, ss.length); n++) { var x = ss.filter(function (y) { return y.set_no === n; })[0]; chips += x ? '<span class="dn">' + (sec ? x.reps + '초' : (+x.weight_kg ? kg(x.weight_kg) + '×' : '') + x.reps + '회') + '</span>' : '<span' + (cur && n === D.setNo ? ' class="now"' : '') + '>' + n + '세트</span>'; }
+        return '<div class="ovr ' + st + '"' + (cur ? ' aria-current="true"' : '') + '><div class="ovh"><span class="ovn">' + (i + 1) + '</span><b>' + esc(q.name) + '</b><span class="ovc">' + (st === 'dn' ? '끝냄' : cur ? '지금' : ss.length ? '하는 중' : '남음') + ' · ' + Math.min(ss.length, Math.max(q.sets, ss.length)) + '/' + q.sets + '세트</span></div><div class="ovs">' + chips + '</div></div>';
+      }).join('') + '</div><p class="sub">기록한 세트는 무게×횟수로, 남은 세트는 점선으로 보입니다.</p><div class="row"><button class="btn pri" data-m="cancel">닫기</button></div>';
+      sheet(h); setTimeout(function () { var c = document.querySelector('.ovl [aria-current]'); if (c && c.scrollIntoView) try { c.scrollIntoView({ block: 'center' }); } catch (e) {} }, 60);
+    },
+    fixSets: function () {   /* 이번 운동에서 기록한 세트를 그 자리에서 고침(최근 것부터). 「저장」을 눌렀을 때만 바뀜 */
+      var D = S.draft; if (!D) return;
+      var ss = setsOf(D.sid).slice().sort(function (a, b) { return Date.parse(b.done_at || 0) - Date.parse(a.done_at || 0); }).slice(0, 12); if (!ss.length) return toast('아직 기록한 세트가 없습니다', true);
+      var h = '<h2>기록한 세트 고치기</h2><p>이번 운동에서 기록한 세트입니다(최근 것부터). 고친 뒤 「저장」을 누르시면 됩니다.</p><div class="fixl">' + ss.map(function (x) {
+        var sec = unitOf(x.exercise_key) === 'sec';
+        return '<div class="fixr"><b>' + esc(x.exercise_name) + ' <span class="sub">' + x.set_no + '세트</span></b><span class="fixi"><label class="sub" for="fx-r-' + x.id + '">' + (sec ? '시간(초)' : '횟수') + '</label><input class="in" id="fx-r-' + x.id + '" inputmode="numeric" data-f="r-' + x.id + '" value="' + x.reps + '"><label class="sub" for="fx-w-' + x.id + '">무게(kg)</label><input class="in" id="fx-w-' + x.id + '" inputmode="decimal" data-f="w-' + x.id + '" value="' + (+x.weight_kg || 0) + '"></span></div>';
+      }).join('') + '</div><div class="row"><button class="btn" data-m="cancel">취소</button><button class="btn pri" data-m="ok">저장</button></div>';
+      sheet(h).then(function (v) {
+        if (!v || v._m !== 'ok') return;
+        var jobs = [];
+        ss.forEach(function (x) {
+          var nr = Math.round(parseFloat(String(v['r-' + x.id]).replace(',', '.'))), nw = Math.round(parseFloat(String(v['w-' + x.id]).replace(',', '.')) * 10) / 10;
+          if (!isFinite(nr) || nr < 0) nr = x.reps; if (!isFinite(nw) || nw < 0) nw = +x.weight_kg || 0;
+          nr = Math.min(1000, nr); nw = Math.min(1000, nw);
+          if (nr === x.reps && nw === (+x.weight_kg || 0)) return;
+          var ow = +x.weight_kg || 0;
+          jobs.push(S.sb.from('wk_sets').update({ reps: nr, weight_kg: nw }).eq('id', x.id).then(function (r) {
+            if (r.error) return r;
+            x.reps = nr; x.weight_kg = nw;
+            if (S.draft && S.draft.lastId === x.id) { S.draft.doneReps = nr; if (+S.draft.weight === ow) S.draft.weight = nw; }
+            return r;
+          }));
+        });
+        if (!jobs.length) return toast('바뀐 것이 없습니다');
+        Promise.all(jobs).then(function (rs) {
+          var bad = rs.filter(function (r) { return r && r.error; });
+          if (S.draft) { persist(); viewActive(); }
+          toast(bad.length ? '일부를 저장하지 못했습니다. 다시 해 주시길 바랍니다' : '세트 기록을 고쳤습니다', !!bad.length);
+        }).catch(function () { toast('저장하지 못했습니다. 인터넷 연결을 확인해 주시길 바랍니다', true); });
+      });
+    },
     coachKeep: function () { var e = S.draft ? curEx() : null; if (!e) return; coachUndo(e); e.cno = 1; persist(); viewActive(); toast('이번 운동은 원래 목표로 진행합니다'); },   /* 이 종목만 자동 목표를 되돌림(설정은 그대로) */
     coachAuto: function () { var on = !coachAuto(); lsSet('wk-coach-auto', on ? '1' : '0'); var e = S.draft && S.draft.sport === 'gym' && !S.draft.flow ? curEx() : null; if (e && !on) coachUndo(e); if (S.draft) { persist(); viewActive(); } else render(); toast(on ? '자동 목표를 켰습니다' : '자동 목표를 껐습니다'); },
     setDone: function () { setDoneNow(); },

@@ -418,3 +418,30 @@ button.ds-recent .rct,.ds-recent button.rct{cursor:pointer}
 @keyframes wkBreathIn{0%,36%{opacity:1}42%,96%{opacity:0}100%{opacity:1}}
 @keyframes wkBreathOut{0%,36%{opacity:0}42%,96%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.breath span{animation:none;transform:scale(.8);opacity:.35}.breath-t .bi,.breath-t .bx{display:none}.breath-t .bs{display:block}}
+
+/* 운동 도중 세트 고치기 (2026-11-18) */
+.runfix{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:12px 0 0;padding:0 2px}
+.runfix .sub{flex:1 1 200px;min-width:0}
+.fixl{display:flex;flex-direction:column;gap:10px;max-height:52vh;overflow:auto;margin:10px 0 14px;-webkit-overflow-scrolling:touch}
+.fixr{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border:1px solid var(--hair2);border-radius:12px}
+.fixr b{font-size:15px}
+.fixi{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.fixi .in{width:76px;min-height:44px;text-align:center}
+
+/* 운동 중 「종목 · 세트」 알약을 누르면 뜨는 한눈에 보기 (2026-11-18) */
+.exst button{display:inline-flex;align-items:baseline;gap:4px;padding:6px 12px;border-radius:999px;border:1px solid var(--hair2);background:none;font:inherit;font-size:14px;color:var(--mid);cursor:pointer;min-height:36px}
+.exst button.on{border-color:var(--gold);color:var(--ink)}.exst button.on b{color:var(--gold)}
+.ovl{display:flex;flex-direction:column;gap:8px;max-height:56vh;overflow:auto;margin:10px 0 10px;-webkit-overflow-scrolling:touch}
+.ovr{padding:10px 12px;border:1px solid var(--hair2);border-radius:12px}
+.ovr.cur{border-color:var(--gold)}
+.ovr.dn{opacity:.72}
+.ovh{display:flex;align-items:center;gap:8px}
+.ovh b{flex:1 1 auto;min-width:0;font-size:15px;overflow-wrap:anywhere}
+.ovn{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;border:1px solid var(--hair2);color:var(--mid)}
+.ovr.cur .ovn{background:var(--gold);border-color:var(--gold);color:var(--goldink)}
+.ovr.dn .ovn{background:var(--ok);border-color:var(--ok);color:#fff}
+.ovc{flex:none;font-size:12px;color:var(--mid);white-space:nowrap}
+.ovs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ovs span{font-size:12px;padding:4px 9px;border-radius:999px;border:1px dashed var(--hair2);color:var(--mid)}
+.ovs span.dn{border-style:solid;color:var(--ink);background:var(--surf)}
+.ovs span.now{border-style:solid;border-color:var(--gold);color:var(--gold);font-weight:700}

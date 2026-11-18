@@ -30,8 +30,38 @@ html.ds-m-enter .mi-bars .mb i{transform-origin:bottom;animation:ds-grow .65s va
 @media (hover:hover){.card[data-act]:hover,a.card:hover,.sf-tile:hover{translate:0 -2px}}
 :is(input,select,textarea){transition:border-color .16s ease,box-shadow .16s ease,background-color .16s ease}
 
+/* ===== 6) 더 생동감 있게(2026-11-18 대표 지시 「서비스 전체에 애니메이션을 골고루」) — 모든 서비스가 이 한 곳을 같이 씀 =====
+   원칙은 그대로: translate·scale·opacity 만 · 끝나면 원래 모양 그대로 · 「동작 줄이기」면 전부 끔. JS 쪽은 /datasmith-motion.js 의 「놀이」 묶음. */
+@keyframes ds-growx{from{scale:0 1}}
+@keyframes ds-growy{from{scale:1 0}}
+@keyframes ds-ring{from{stroke-dasharray:0 100}}
+@keyframes ds-bounce{0%{scale:1}35%{scale:.93}70%{scale:1.06}100%{scale:1}}
+@keyframes ds-nudge{0%,100%{scale:1}20%{scale:1.14}40%{scale:.96}60%{scale:1.08}80%{scale:1}}
+@keyframes ds-ripple{from{opacity:.38;scale:.2}to{opacity:0;scale:1}}
+@keyframes ds-spark{from{opacity:1;translate:0 0;scale:1}to{opacity:0;translate:var(--dx) var(--dy);scale:.3}}
+@keyframes ds-shim{from{background-position:-160% 0}to{background-position:160% 0}}
+/* 막대 · 동그라미는 0에서 차오름 — 처음 열 때와 탭을 옮겼을 때만 */
+:is(html.ds-m-enter,.ds-m-in) :is(.bar,.pj-bar,.rbar,.sbar,.prog,.wbar,.mbar,.sportbar,.pj-tl,.tl,.meter,.gauge,.np-bar,[role=progressbar])>:is(i,u,s,b,span,div)[style*="width"]{transform-origin:left center;animation:ds-growx .75s var(--ds-ease) backwards;animation-delay:calc(var(--i,0) * 48ms + 120ms)}
+:is(html.ds-m-enter,.ds-m-in) :is(.mbars,.kv-bars,.bars,.chart-bars) :is(i,b,span)[style*="height"]{transform-origin:center bottom;animation:ds-growy .7s var(--ds-ease) backwards;animation-delay:calc(var(--i,0) * 48ms + 120ms)}
+:is(html.ds-m-enter,.ds-m-in) .pj-ring .f{animation:ds-ring .9s var(--ds-ease) backwards;animation-delay:.15s}
+/* 화면 아래쪽 카드는 스크롤해서 보일 때 떠오름(JS 가 붙임 — 6초 안에 못 보면 그냥 보이게 함) */
+.ds-m-wait{opacity:0}
+/* 누른 것이 통 튀고, 누른 자리에서 고리가 번짐 */
+.ds-m-tap{animation:ds-bounce .34s var(--ds-ease)}
+.ds-m-rip{position:fixed;z-index:2147483600;left:0;top:0;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:2px solid var(--u-acc,var(--gold,#C3B4F2));pointer-events:none;animation:ds-ripple .5s ease-out forwards}
+/* 저장 · 기록에 성공하면 알림 글 옆에서 작은 빛이 튐 */
+.ds-m-spk{position:fixed;z-index:2147483600;left:0;top:0;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--u-acc,var(--gold,#C3B4F2));pointer-events:none;animation:ds-spark .75s var(--ds-ease) forwards}
+.ds-m-spk:nth-child(odd){background:#F4F3EF;width:6px;height:6px}
+/* 떠 있는 ＋ 는 처음 열 때 한 번 통통 */
+html.ds-m-enter #ds-fab{animation:ds-nudge 1.1s var(--ds-ease) .7s backwards}
+/* 불러오는 중 자리 표시는 빛이 지나감 */
+.skel{background-image:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.14) 50%,transparent 70%);background-size:220% 100%;background-repeat:no-repeat;animation:ds-shim 1.3s linear infinite}
+/* 읽지 않은 알림 수 · New 딱지는 나타날 때 통 */
+:is(#cb-unread,.os-ic .dot,.badge.live):not([hidden]){animation:ds-pop .3s var(--ds-ease) backwards}
+
 /* 동작 줄이기(기기 설정)를 켠 사람에게는 모든 움직임을 끔 */
 @media (prefers-reduced-motion:reduce){
   *,::before,::after{animation-duration:.001ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
   ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+  .ds-m-wait{opacity:1!important}.ds-m-rip,.ds-m-spk{display:none!important}
 }
