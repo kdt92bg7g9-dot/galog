@@ -4766,5 +4766,8 @@
  "이 화면에서는 말로 적기를 쓸 수 없습니다. 기기의 음성 인식(받아쓰기) 설정을 켜거나, 브라우저에서 직접 열어 다시 해 보시길 바랍니다.": "Voice entry isn't available on this screen. Turn on your device's speech recognition (dictation) setting, or open the site directly in your browser and try again.",
  "마이크를 찾지 못했습니다. 마이크가 연결되어 있는지 확인해 주시길 바랍니다.": "No microphone was found. Check that a microphone is connected.",
  "음성 인식에 연결하지 못했습니다. 인터넷 연결을 확인한 뒤 다시 눌러 주시길 바랍니다.": "Couldn't connect to speech recognition. Check your internet connection and tap again.",
- "개월로 나눠 적기": "-month split"
+ "개월로 나눠 적기": "-month split",
+ "케이스": "=",
+ "동물병원|애견|반려|사료|펫|용품|강아지|간식|미용|고양이|모래|커피|카페|라떼|아메리카노|디저트|음료|케이크|아이스크림|점심|저녁|아침|식사|배달|마트|장보기|외식|치킨|피자|편의점|분식|김밥|라면|도시락|식당|회식|맥주|반찬|과일|고기|식비|택시|버스|지하철|기차|주유|주차|교통|톨게이트|기름|고속도로|대리|운전|킥보드|병원|약국|약값|치과|한의원|진료|검진|안과|피부과|영양제|영화|공연|여행|게임|숙소|호텔|노래방|전시|캠핑|구독|헬스장|운동|등록|화장품|헤어|네일|신발|가방|관리비|월세|전기|가스|수도|통신|휴대폰|핸드폰|인터넷|요금|보험료|생활|휴지|세제|생필품|세탁|수리|청소|학원|강의|교재|수강|축의|부의|조의|선물": "=",
+ "스맛": "="
 }
