@@ -42,7 +42,7 @@ window.DS_PEN = window.DS_PEN || function (h) {
 } catch (e) {} })();
 
 /* v2.74.1 FAB: Pet·CV·Workout·Business 기록 ＋ 버튼 (본체 /datasmith-fab.js · 되돌리기: 이 블록 삭제) */
-(function () { try { if (document.getElementById('ds-fab-js') || !/^\/(pet|cv|workout|business|envelope|asset|project)(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''))) return; var t = document.createElement('script'); t.id = 'ds-fab-js'; t.src = '/datasmith-fab.js?v=f80da64611'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+(function () { try { if (document.getElementById('ds-fab-js') || !/^\/(pet|cv|workout|business|envelope|asset|project)(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''))) return; var t = document.createElement('script'); t.id = 'ds-fab-js'; t.src = '/datasmith-fab.js?v=aaf2d3b75e'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 /* v2.74.9 MENUICONS: 메뉴 카드·탭 앞 아이콘 (본체 /datasmith-menuicons.js · 되돌리기: 이 블록 삭제) */
 (function () { try { if (document.getElementById('ds-mi-js') || !/^\/(asset|pet|cv|workout|business|envelope)(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''))) return; var t = document.createElement('script'); t.id = 'ds-mi-js'; t.src = '/datasmith-menuicons.js?v=058de90fd5'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 /* ===== v2.34.3: 서비스 전환 — 홈·Asset·Pet·CV 공통 목록 + Pet·CV Drawer 상단 주입 =====
@@ -1114,6 +1114,7 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
     var KEY = m[1], root = document.documentElement;
     var SV = [['asset', '가계부', '수입 · 지출 · 계획 · 일정', '/semteo/'], ['pet', '펫케어', '건강 · 산책 · 돌봄 기록', '/pet/'], ['cv', '이력서', '이력서 · 포트폴리오', '/cv/#/admin'], ['workout', '스포츠', '운동 기록 · 분석', '/workout/']];
     var ME = SV.filter(function (x) { return x[0] === KEY; })[0] || ['account', '내 계정', '', '/account.html'];
+    var JM = { asset: 'ㄱㄱㅂ', pet: 'ㅍㅋㅇ', cv: 'ㅇㄹㅅ', workout: 'ㅅㅍㅊ' };   /* 2026-11-19 대표 지시: 서비스 로고는 첫소리 글자 + 색 점 */
     function col(k) { var s = (window.DS_SERVICES || []).filter(function (x) { return x.key === k; })[0] || {}; return (root.getAttribute('data-ds-theme') === 'light' ? s.light : s.dark) || (root.getAttribute('data-ds-theme') === 'light' ? '#6E58B8' : '#C3B4F2'); }
     var st = document.createElement('style'); st.id = 'ds-skin-css';
     st.textContent = [
@@ -1139,7 +1140,7 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
       '#ds-skin-sh .hd{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:16px 0 6px;background:var(--sk-surf)}#ds-skin-sh .hd b{font-size:20px;font-weight:800;letter-spacing:-.02em}',
       '#ds-skin-sh .x{width:44px;height:44px;border:0;background:none;color:inherit;display:grid;place-items:center;cursor:pointer}',
       '#ds-skin-sh .opt{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:14px;border:1px solid var(--sk-hair);border-radius:16px;background:var(--sk-surf);color:inherit;font:inherit;text-align:left;text-decoration:none;cursor:pointer;box-sizing:border-box}',
-      '#ds-skin-sh .opt i{flex:none;width:12px;height:12px;border-radius:4px;background:var(--c)}#ds-skin-sh .opt span{flex:1;display:flex;flex-direction:column}#ds-skin-sh .opt b{font-size:16.5px;font-weight:800}#ds-skin-sh .opt small{font-size:13px;color:var(--sk-mid)}'
+      '#ds-skin-sh .opt .lg{flex:none;display:inline-flex;align-items:baseline;gap:2px;font-style:normal;font-size:24px;font-weight:900;letter-spacing:-.05em;line-height:1}#ds-skin-sh .opt .lg i{display:inline-block;width:.3em;height:.3em;border-radius:50%;background:var(--c)}#ds-skin-sh .opt span{flex:1;display:flex;flex-direction:column}#ds-skin-sh .opt b{font-size:16.5px;font-weight:800}#ds-skin-sh .opt small{font-size:13px;color:var(--sk-mid)}'
     ].join('');
     (document.head || root).appendChild(st);
     root.setAttribute('data-ds-skin', KEY);
@@ -1147,7 +1148,7 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
       if (document.getElementById('ds-skin-sh')) return;
       var w = document.createElement('div'); w.id = 'ds-skin-sh'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', '서비스 바꾸기');
       w.innerHTML = '<div class="sh"><div class="hd"><b>어디로 가시겠습니까?</b><button type="button" class="x" data-x="1" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
-        + SV.map(function (x) { var inner = '<i style="--c:' + col(x[0]) + '"></i><span><b>' + x[1] + '</b><small>' + (x[0] === KEY ? '지금 보고 있는 화면' : x[2]) + '</small></span>';
+        + SV.map(function (x) { var inner = '<span><b>' + x[1] + '</b><small>' + (x[0] === KEY ? '지금 보고 있는 화면' : x[2]) + '</small></span><em class="lg" aria-hidden="true" style="--c:' + col(x[0]) + '">' + JM[x[0]] + '<i></i></em>';
           return x[0] === KEY ? '<button type="button" class="opt" data-x="1" aria-current="page">' + inner + '</button>' : '<a class="opt" href="' + x[3] + '">' + inner + '</a>'; }).join('') + '</div>';
       w.addEventListener('click', function (e) { if (e.target === w || (e.target.closest && e.target.closest('[data-x]'))) w.remove(); });
       document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { w.remove(); document.removeEventListener('keydown', esc); } });
@@ -1160,7 +1161,7 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
       if (!bar) { if (++n < 120) setTimeout(mount, 100); return; }
       if (bar.querySelector('.cb-logo')) return;
       var b = document.createElement('button'); b.type = 'button'; b.className = 'cb-logo'; b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-label', ME[1] + ' — 다른 서비스로 바꾸기');
-      b.style.setProperty('--sk-c', col(KEY)); b.innerHTML = '<span aria-hidden="true">' + (({ asset: 'ㄱㄱㅂ', pet: 'ㅍㅋㅇ', cv: 'ㅇㄹㅅ', workout: 'ㅅㅍㅊ' })[KEY] || ME[1]) + '</span><i aria-hidden="true"></i>';   /* 2026-11-19 대표 지시: 머리줄 로고만 첫소리 글자로(ㄱㄱㅂ. ㅇㄹㅅ.) — 읽어 주는 이름(aria-label)과 다른 곳의 서비스 이름은 그대로 */
+      b.style.setProperty('--sk-c', col(KEY)); b.innerHTML = '<span aria-hidden="true">' + (JM[KEY] || ME[1]) + '</span><i aria-hidden="true"></i>';   /* 2026-11-19 대표 지시: 머리줄 로고만 첫소리 글자로(ㄱㄱㅂ. ㅇㄹㅅ.) — 읽어 주는 이름(aria-label)과 다른 곳의 서비스 이름은 그대로 */
       b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); sheet(); });
       bar.insertBefore(b, bar.firstChild);
       try { new MutationObserver(function () { b.style.setProperty('--sk-c', col(KEY)); }).observe(root, { attributes: true, attributeFilter: ['data-ds-theme'] }); } catch (e) {}

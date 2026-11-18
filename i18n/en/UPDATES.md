@@ -1,3 +1,6 @@
+## v3.53.180 — Record buttons in one row (2026-11-19)
+
+- The record buttons you use most now sit in one row near the top. Swipe sideways to find the one you need.
 ## v3.53.179 — Matching tabs and notification center (2026-11-19)
 
 - Tabs in pet care, resume and sports now match the ledger, and the notification center uses the light appearance.

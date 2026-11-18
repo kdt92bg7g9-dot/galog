@@ -7,19 +7,21 @@
 window.DS_QADD = function (svc, items, go, isDash, anchor) {
   if (document.getElementById('ds-qadd-css') === null) {
     var st = document.createElement('style'); st.id = 'ds-qadd-css';
-    st.textContent = '#ds-qadd{margin:12px 0 16px}#ds-qadd h3{margin:0 0 10px;font-size:17px;font-weight:800;color:var(--u-ink,var(--ink,inherit))}'
-      + '#ds-qadd .g{display:grid;grid-template-columns:1fr 1fr;gap:10px}'
-      + '#ds-qadd button{display:flex;align-items:center;gap:10px;min-height:60px;padding:10px 14px;border-radius:16px;border:1.5px solid var(--u-hair2,var(--hair2,rgba(127,127,127,.3)));background:var(--u-surf,var(--surf,transparent));color:var(--u-ink,var(--ink,inherit));font:inherit;font-size:15.5px;font-weight:700;line-height:1.3;text-align:left;word-break:keep-all;cursor:pointer;-webkit-tap-highlight-color:transparent}'
-      + '#ds-qadd button i{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:10px;font-style:normal;font-size:20px;font-weight:600;line-height:1;background:var(--u-acc,var(--gold,#C3B4F2));color:var(--u-on,var(--goldink,#1A1306))}'
-      + '#ds-qadd .rs{width:100%;min-height:64px;margin-bottom:14px;padding:12px 16px;border-color:var(--u-acc,var(--gold,#C3B4F2));background:var(--u-soft,transparent)}#ds-qadd .rs .rt{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}#ds-qadd .rs b{font-size:16px}#ds-qadd .rs small{font-size:12.5px;font-weight:500;color:var(--u-mid,var(--mid,inherit))}#ds-qadd .rs .go{font-size:20px;opacity:.7}'
-      + '#ds-qadd .qt{display:flex;flex-direction:column;gap:2px;min-width:0}#ds-qadd .qt b{font-weight:700}#ds-qadd .qt small{font-size:12px;font-weight:500;line-height:1.35;color:var(--u-mid,var(--mid,inherit))}'
-      + '#ds-qadd button:active{transform:scale(.98)}#ds-qadd button:focus-visible{outline:2px solid var(--u-acc,var(--gold));outline-offset:2px}'
+    /* 2026-11-19 대표 지시: 가계부처럼 그림 단추 한 줄로 — 이 줄만 좌우로 밀어서 찾습니다(제목 · 「이어서 하기」 단추는 뺌) */
+    st.textContent = '#ds-qadd{margin:14px 0 16px}#ds-qadd h3,#ds-qadd .rsw{display:none}'
+      + '#ds-qadd .g{display:flex;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;scrollbar-width:none;padding:2px 0 6px}#ds-qadd .g::-webkit-scrollbar{display:none}'
+      + '#ds-qadd .g button{flex:0 0 88px;width:88px;display:flex;flex-direction:column;align-items:center;gap:9px;padding:14px 4px 12px;border-radius:20px;border:1px solid var(--u-hair,var(--hair2,rgba(127,127,127,.28)));background:var(--u-surf,var(--surf,transparent));color:var(--u-ink,var(--ink,inherit));font:inherit;text-align:center;cursor:pointer;scroll-snap-align:start;-webkit-tap-highlight-color:transparent;transition:transform .15s ease}'
+      + '#ds-qadd .g button i{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:16px;font-style:normal;background:var(--u-soft,color-mix(in srgb,var(--gold,#C3B4F2) 16%,transparent));color:var(--u-acc,var(--gold,#6E58B8))}'
+      + '#ds-qadd .qt{display:block;min-width:0;max-width:100%}#ds-qadd .qt b{display:block;font-size:13px;font-weight:700;letter-spacing:-.02em;line-height:1.3;word-break:keep-all}#ds-qadd .qt small{display:none}'
+      + '#ds-qadd button:active{transform:scale(.96)}#ds-qadd button:focus-visible{outline:2px solid var(--u-acc,var(--gold));outline-offset:2px}'
       + 'html[data-ds-brand=asset] #ds-qadd{max-width:848px;margin:12px auto 16px;padding:0 16px;box-sizing:border-box}'
-      + '@media (max-width:340px){#ds-qadd .g{grid-template-columns:1fr}}@media (prefers-reduced-motion:reduce){#ds-qadd button:active{transform:none}}';
+      + '@media (prefers-reduced-motion:reduce){#ds-qadd .g button{transition:none}#ds-qadd button:active{transform:none}}';
     document.head.appendChild(st);
   }
   /* 「이어서 하기」(2026-11-13 대표 지시 — 홈의 「이어서 기록하기」와 같은 방식): 이 서비스에서 마지막으로 누른 등록 기능을 이 기기에 기억해
      대시보드 맨 위에 큰 단추로 보여 줍니다. 기억하는 것은 기능 이름과 시각뿐(기록 내용 없음). */
+  var QI = [[/운동/, '<path d="M6.5 8v8M3.5 10v4M17.5 8v8M20.500 10v4M6.500 12h11"/>'], [/식사|밥/, '<path d="M4 11h16a8 8 0 0 1-16 0Z"/><path d="M9 4v3M12 3v4M15 4v3"/>'], [/몸|체중/, '<path d="M5 4h14v16H5z"/><path d="M9 8a3 3 0 0 1 6 0M12 8l1.500-1.500"/>'], [/한 번에|한꺼번에|파일/, '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>'], [/직접|적기/, '<path d="M14.500 4.500 19.500 9.500 9 20H4v-5Z"/><path d="m13 6 5 5"/>']];
+  function qicon(label) { var d = '<path d="M12 5v14M5 12h14"/>'; for (var i = 0; i < QI.length; i++) if (QI[i][0].test(label)) { d = QI[i][1]; break; } return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; }
   var RK = 'ds.resume.' + svc;
   function remember(v) { try { var it = items().filter(function (x) { return x[1] === v; })[0]; if (it) localStorage.setItem(RK, JSON.stringify({ v: v, l: it[0], t: Date.now() })); } catch (e) {} }
   window.DS_QADD_REMEMBER = window.DS_QADD_REMEMBER || {}; window.DS_QADD_REMEMBER[svc] = remember;
@@ -35,7 +37,7 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
     if (!on || !a || !a.parentNode) { if (box) box.remove(); return; }
     if (!box) {
       box = document.createElement('section'); box.id = 'ds-qadd'; box.setAttribute('aria-label', '빠른 등록'); box.setAttribute('data-ds-new', '2026-11-13');
-      box.innerHTML = '<div class="rsw"></div><h3>무엇을 기록하시겠습니까?</h3><div class="g">' + items().map(function (it) { return '<button type="button" data-qv="' + it[1] + '"><i aria-hidden="true">+</i><span class="qt"><b>' + it[0] + '</b>' + (it[2] ? '<small>' + it[2] + '</small>' : '') + '</span></button>'; }).join('') + '</div>';
+      box.innerHTML = '<div class="rsw"></div><h3>무엇을 기록하시겠습니까?</h3><div class="g">' + items().map(function (it) { return '<button type="button" data-qv="' + it[1] + '"><i aria-hidden="true">' + qicon(it[0]) + '</i><span class="qt"><b>' + it[0] + '</b>' + (it[2] ? '<small>' + it[2] + '</small>' : '') + '</span></button>'; }).join('') + '</div>';
       box.addEventListener('click', function (e) { var b = e.target.closest('[data-qv]'); if (b) { var v = b.getAttribute('data-qv'); remember(v); go(v); } });
     }
     var rw = box.querySelector('.rsw'), rh = resumeHtml(); if (rw && rw.__h !== rh) { rw.__h = rh; rw.innerHTML = rh; }

@@ -174,8 +174,8 @@ html[data-semteo][data-ds-theme="dark"] .fab{color:#141019}
 .spchips button:active{transform:scale(.96)}
 .spchips button.on{border-color:var(--u-ink);box-shadow:inset 0 0 0 1px var(--u-ink);color:var(--u-ink)}
 .spchips .spm{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;font-size:12px;font-weight:800;flex:none}
-.quick{display:grid;gap:10px}
-.quick button{display:flex;flex-direction:column;align-items:center;gap:9px;padding:14px 4px 12px;border-radius:20px;border:1px solid var(--u-hair);background:var(--u-surf);color:var(--u-ink);font:inherit;cursor:pointer;min-width:0;transition:transform .15s ease}
+.quick{display:flex;gap:10px;overflow-x:auto;scroll-padding:0 16px;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;scrollbar-width:none;margin:0 -16px;padding:2px 16px 6px}.quick::-webkit-scrollbar{display:none}
+.quick button{flex:0 0 calc((100% - 30px)/4);scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:9px;padding:14px 4px 12px;border-radius:20px;border:1px solid var(--u-hair);background:var(--u-surf);color:var(--u-ink);font:inherit;cursor:pointer;min-width:0;transition:transform .15s ease}
 .quick button:active{transform:scale(.96)}
 .quick .qi{display:grid;place-items:center;width:52px;height:52px;border-radius:16px}
 .quick b{font-size:13.5px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
