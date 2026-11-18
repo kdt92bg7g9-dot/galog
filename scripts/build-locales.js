@@ -300,6 +300,8 @@ fs.writeFileSync(path.join(SITE, '404.html'), tpl('root-404.html').replace('/*__
 // 옛 홈 화면 아이콘(설치형 앱)이 쓰는 맨 위 manifest — 시작 주소 "/" 는 첫 페이지가 언어에 맞게 보냄
 fs.copyFileSync(path.join(ROOT, 'manifest.webmanifest'), path.join(SITE, 'manifest.webmanifest'));
 fs.writeFileSync(path.join(SITE, 'robots.txt'), 'User-agent: *\nAllow: /\n');
+// 광고 계정 확인용(사이트 주인 확인) — 쿠키 · 바깥 코드 없음. 광고 코드는 처리방침 개정 시행 뒤에만 넣는다
+fs.writeFileSync(path.join(SITE, 'ads.txt'), 'google.com, pub-5981177792420710, DIRECT, f08c47fec0942fa0\n');
 
 /* ---------- 4) /en 에 한글이 남았는지 ---------- */
 const left = [];
