@@ -4777,5 +4777,8 @@
  "수입·지출 적기(품목 이름으로 분류 짐작 · 무이자 할부 나눠 적기), 한 달 요약과 분류별 예산(고정비 함께 계산)": "Log income and expenses (categories guessed from item names · split interest-free installments), monthly summary and category budgets (fixed costs included)",
  "의류·미용 지출을 석 달로 나눠 채워 둡니다": "Fills in a clothing expense split over three months",
  "할 일 기한·진행 막대, 기한 지난 할 일 표시, 할 일마다 예산 적기": "Due dates, progress bars and overdue flags, with a budget on each to-do",
- "할 일 기한·진행 막대, 기한 지난 할 일 표시, 할 일마다 예산·메모 적기": "Due dates, progress bars and overdue flags, with a budget and note on each to-do"
+ "할 일 기한·진행 막대, 기한 지난 할 일 표시, 할 일마다 예산·메모 적기": "Due dates, progress bars and overdue flags, with a budget and note on each to-do",
+ "주고받은 경조사비를 「가계부에도 남기기」로 가계부 지출·수입 칸에 채우기": "Send gifts given or received to your budget book with “Also add to budget”",
+ "예산과 쓴 돈 비교, 「가계부에도 남기기」": "Budget vs. spending, and “Also add to budget”",
+ "결혼 준비 계획에서 경조사 장부의 받은 축의금 합계 보기": "See the total of wedding gifts received inside a wedding project"
 }

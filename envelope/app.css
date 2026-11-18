@@ -264,3 +264,7 @@ b.nm .nab{flex:none;white-space:nowrap}
 .fi-t{margin:8px 0 0;padding:8px 10px;border-radius:10px;border:1px solid var(--hair2,rgba(127,127,127,.3));font-size:12px;line-height:1.5;color:var(--mid)}
 label.chk{align-items:center!important;padding:11px 14px!important}
 label.chk em:not([hidden]){margin-top:6px}
+
+/* 기록 창: 가계부에도 남기기 (2026-11-18) */
+.xl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:12px 0 14px;padding:12px 14px;border:1px solid var(--hair2);border-radius:14px;background:var(--surf)}
+.xl .btn{flex:none}.xl .sub{flex:1 1 180px;min-width:0;margin:0}

@@ -1,3 +1,7 @@
+## v3.53.157 — Gift records now connect to your budget book and projects (2026-11-18)
+
+- Open a gift record to find "Also add to budget": money you gave is prefilled as an expense, money you received as income.
+- A wedding project now shows the count and total of gifts received on the wedding day.
 ## v3.53.156 — Stronger site protection (2026-11-18)
 
 - Added safeguards so DATASMITH and Everwalk screens cannot simply be copied and run from another address.

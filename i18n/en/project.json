@@ -340,5 +340,11 @@
  "」을 마쳤습니다. 적어 둔 예산 <b>": "” is done. The budget you set, <b>",
  "</b>을 가계부 지출 칸에 채워 드립니다. 실제로 쓴 금액으로 고친 뒤 저장하시면 됩니다.</p>": "</b>, will be filled into a budget book expense. Change it to what you actually spent, then save.</p>",
  "<div class=\"row\"><button type=\"button\" class=\"btn\" data-m=\"cancel\">나중에</button><button type=\"button\" class=\"btn pri\" data-m=\"go\">가계부에 남기기</button></div></div>": "<div class=\"row\"><button type=\"button\" class=\"btn\" data-m=\"cancel\">Later</button><button type=\"button\" class=\"btn pri\" data-m=\"go\">Add to budget</button></div></div>",
- "이 항목은 가계부로 한 번 보낸 적이 있습니다.\\n가계부에 같은 지출이 두 번 남을 수 있습니다. 다시 보내시겠습니까?": "This item was already sent to the budget book once.\\nThe same expense could be recorded twice. Send it again?"
+ "이 항목은 가계부로 한 번 보낸 적이 있습니다.\\n가계부에 같은 지출이 두 번 남을 수 있습니다. 다시 보내시겠습니까?": "This item was already sent to the budget book once.\\nThe same expense could be recorded twice. Send it again?",
+ "<div class=\"card pj-env\" data-ds-new=\"2026-11-18\"><h3 class=\"pj-h3\">경조사 장부</h3>": "<div class=\"card pj-env\" data-ds-new=\"2026-11-18\"><h3 class=\"pj-h3\">Gift ledger</h3>",
+ "<p class=\"sub\">결혼식 날(": "<p class=\"sub\">On the wedding day (",
+ ") 받은 축의금 <b>": "), gifts received: <b>",
+ "건 · ": " · ",
+ ") 받은 축의금을 경조사에 적으면 여기에 합계가 보입니다. 답례할 분도 경조사에서 챙길 수 있습니다.</p>": "), gifts you record in Envelope will be totaled here. You can also keep track of thank-yous there.</p>",
+ "<div class=\"row\"><a class=\"btn sm\" href=\"/envelope/\">경조사 열기</a></div></div>": "<div class=\"row\"><a class=\"btn sm\" href=\"/envelope/\">Open Envelope</a></div></div>"
 }

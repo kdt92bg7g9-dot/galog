@@ -307,8 +307,26 @@
       + '<label class="chk"><input type="checkbox" data-f="attended"' + (r.attended ? ' checked' : '') + '><span>직접 참석했습니다<button type="button" class="fi-b" aria-label="설명 보기">i</button><em hidden>체크를 풀면 불참(부조만 전함)으로 기록됩니다. 형태가 화환·선물이면 「대체」 표시도 붙습니다</em></span></label>'
       + '<label class="chk"><input type="checkbox" data-f="invited"' + (r.invited === false ? '' : ' checked') + '><span>초대한(받은) 경조사입니다<button type="button" class="fi-b" aria-label="설명 보기">i</button><em hidden>체크를 풀면 「미초대」로 기록됩니다. 내가 초대하지 않았는데 보내 준 분이나, 초대받지 않고 부조만 한 경우입니다</em></span></label>'
       + '<div class="fld"><label>메모 (선택)</label><textarea class="in" data-f="memo" maxlength="200" rows="2" style="height:auto;padding:10px 14px" placeholder="예: 대학 동기 (연락처·계좌는 「관리 → 주소록」에)">' + esc(r.memo || '') + '</textarea></div>'
+      + xlRow(r)
       + '<div class="row spread">' + (r.id ? '<button class="btn dng" data-m="del">삭제</button>' : '') + '<span class="grow"></span><button class="btn" data-m="cancel">취소</button><button class="btn pri" data-m="ok">저장</button></div>';
   }
+  /* 경조사 → 가계부(2026-11-18 대표 지시 「경조사-가계부」): 저장해 둔 기록의 금액을 가계부 칸에 채워 넘깁니다 — 보낸 것은 지출(경조사), 받은 것은 수입(기타 수입).
+     저장은 가계부에서 이용자가 누르고, 앞날 날짜의 예정 기록(아직 주고받지 않음)과 금액이 없는 기록에는 보이지 않습니다. 한 번 보낸 기록은 이 기기에 적어 두고 다시 누르면 묻습니다 */
+  function xlSent() { try { return JSON.parse(localStorage.getItem('ds.env.sent') || '{}') || {}; } catch (e) { return {}; } }
+  function xlRow(r) {
+    if (!r.id || !(+r.amount > 0) || r.event_date === D.UNK || isPlanned(r)) return '';
+    var was = !!xlSent()[r.id];
+    return '<div class="xl" data-ds-new="2026-11-18"><button type="button" class="btn sm" data-xl="asset" data-id="' + r.id + '">' + (was ? '가계부에 다시 남기기' : '가계부에도 남기기') + '</button><span class="sub">' + (r.direction === 'out' ? '가계부 지출(경조사)' : '가계부 수입') + ' 칸을 채워 드립니다. 저장은 가계부에서 누르시면 됩니다.</span></div>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest && e.target.closest('[data-xl="asset"]'); if (!b) return;
+    var r = byId(b.getAttribute('data-id')); if (!r) return; e.preventDefault();
+    var m = xlSent();
+    if (m[r.id] && !window.confirm('이 기록은 가계부로 한 번 보낸 적이 있습니다.\n가계부에 같은 내용이 두 번 남을 수 있습니다. 다시 보내시겠습니까?')) return;
+    m[r.id] = Date.now(); try { localStorage.setItem('ds.env.sent', JSON.stringify(m)); } catch (er) {}
+    var out = r.direction === 'out', memo = ('[경조사] ' + r.person + ' · ' + KO.kindOf(r)).slice(0, 60);
+    location.href = '/asset/book/?add=1&qa=1&amt=' + (+r.amount) + '&kind=' + (out ? 'expense' : 'income') + '&cat=' + (out ? 'event' : 'etc_in') + '&memo=' + encodeURIComponent(memo) + '&date=' + r.event_date;
+  });
   function check(v) {
     var b = D.build({ date: v.dunk ? '' : v.date, direction: v.direction, kind: v.kind, kind_label: v.kind === 'etc' ? v.kind_label : '', person: v.person, relation: v.relation, amount: v.amount, gift: v.gift, gift_label: v.gift === 'etc' ? v.gift_label : '', attended: v.attended, invited: v.invited, memo: v.memo });
     if (b.errors.length) return { msg: b.errors[0] };

@@ -8,7 +8,7 @@
   var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
   /* 함께 관리하기(sql/1179 스테이징 → 운영 번호 1181): 약관·처리방침 판을 올리기 전까지 운영에서는 끕니다(2026-11-16). 켤 때 true */
   var SHARE = true;   /* 2026-11-16 대표 지시로 운영에도 켬. 서버에 함께 계획하기(sql/1181)가 아직 없으면 아래 loadAll 에서 스스로 끕니다 */
-  var S = { sb: null, uid: null, tab: 'dash', P: [], I: {}, cur: null, sub: 'task', missing: false, tpl: null, busy: false, ROLE: {}, INV: [], NEW: [], MEM: {}, LINK: null, NEWL: {}, CAL: {} };
+  var S = { sb: null, uid: null, tab: 'dash', P: [], I: {}, cur: null, sub: 'task', missing: false, tpl: null, busy: false, ROLE: {}, INV: [], NEW: [], MEM: {}, LINK: null, NEWL: {}, CAL: {}, ENV: {}, env: false };
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function z(n) { return (n < 10 ? '0' : '') + n; }
@@ -191,6 +191,7 @@
       }).join('') : '<li class="pj-empty">할 일이 없습니다. 아래에서 더하시길 바랍니다.</li>') + '</ul>'
         + '<form class="pj-add" data-form="task"><input class="in" name="t" maxlength="120" placeholder="할 일 더하기" aria-label="할 일"><label class="pj-due"><span>기한</span><input class="in" type="date" name="d" aria-label="기한"></label><button class="btn pri" type="submit">더하기</button>'
         + '<details class="pj-more" data-ds-new="2026-11-18"><summary>' + (S.NOTE ? '예산 · 메모도 함께 적기' : '예산도 함께 적기') + '</summary><div class="pj-more-b"><input class="in" name="a" inputmode="numeric" data-comma placeholder="예산(원)" aria-label="할 일 예산">' + (S.NOTE ? '<input class="in" name="n" maxlength="500" placeholder="메모(예: 예약 번호, 준비물)" aria-label="할 일 메모">' : '') + '</div></details></form></div>';
+      h += envCard(p);
       /* 예산 한눈에(막대) + 따로 적은 예산 항목 · 메모 — 예전 「예산」「메모」 탭에 있던 것(기록은 그대로) */
       if (b || s.planned) h += '<div class="card pj-budc"><h3 class="pj-h3">예산</h3>' + (b ? bud(s, b) : '<p class="sub">적어 둔 예산 합계 <b>' + won(s.planned) + '</b> · 쓴 돈 <b>' + won(s.spent) + '</b>. 「계획 고치기」에서 전체 예산을 정하면 막대로 비교해 보여 드립니다.</p>') + '</div>';
       var C = items(p.id, 'cost');
@@ -307,6 +308,26 @@
       + '<div class="row"><button type="button" class="btn" data-m="cancel">나중에</button><button type="button" class="btn pri" data-m="go">가계부에 남기기</button></div></div>';
     document.body.appendChild(ov);
     ov.addEventListener('click', function (e) { var t = e.target; if (t === ov || (t.closest && t.closest('[data-m=cancel]'))) return ov.remove(); if (t.closest && t.closest('[data-m=go]')) { ov.remove(); goAsset(x, p); } });
+  }
+  /* 계획서 ↔ 경조사(2026-11-18 대표 지시 「경조사-계획서」): 결혼 준비 계획의 목표일(결혼식 날)에 경조사 장부에 적힌 「받은 결혼 축의금」을 읽어 합계를 보여 줍니다.
+     경조사를 쓸 수 있는 회원에게만, 내 기록만 읽고(바꾸지 않음), 못 읽으면 조용히 건너뜁니다 */
+  function envLoad(p) {
+    if (!S.env || p.kind !== 'wedding' || !p.due_on || S.ENV[p.id + '|' + p.due_on]) return;
+    S.ENV[p.id + '|' + p.due_on] = { n: -1 };
+    Promise.resolve(S.sb.from('envelope_entries').select('amount').eq('direction', 'in').eq('kind', 'wedding').eq('event_date', p.due_on).limit(5000)).then(function (r) {
+      if (!r || r.error) return; var L = r.data || [];
+      S.ENV[p.id + '|' + p.due_on] = { n: L.length, sum: L.reduce(function (a, x) { return a + (+x.amount || 0); }, 0) };
+      if (S.cur === p.id) render();
+    }, function () {});
+  }
+  function envCard(p) {
+    if (!S.env || p.kind !== 'wedding') return '';
+    if (!p.due_on) return '';
+    envLoad(p); var e = S.ENV[p.id + '|' + p.due_on]; if (!e || e.n < 0) return '';
+    return '<div class="card pj-env" data-ds-new="2026-11-18"><h3 class="pj-h3">경조사 장부</h3>' + (e.n
+      ? '<p class="sub">결혼식 날(' + md(p.due_on) + ') 받은 축의금 <b>' + e.n + '건 · ' + won(e.sum) + '</b></p>'
+      : '<p class="sub">결혼식 날(' + md(p.due_on) + ') 받은 축의금을 경조사에 적으면 여기에 합계가 보입니다. 답례할 분도 경조사에서 챙길 수 있습니다.</p>')
+      + '<div class="row"><a class="btn sm" href="/envelope/">경조사 열기</a></div></div>';
   }
   function calKey(p, x) { return x.due_on + '|' + ('[' + p.title + '] ' + x.title).slice(0, 80); }
   function itemById(id) { for (var k in S.I) for (var i = 0; i < S.I[k].length; i++) if (S.I[k][i].id === id) return S.I[k][i]; return null; }
@@ -464,6 +485,7 @@
       S.uid = s.user.id;
       /* 7일 무료 체험·플랜 이용 중에만(2026-11-17 대표 지시): 다른 서비스 가운데 하나라도 쓸 수 있어야 엽니다. 기록은 지우지 않고 그대로 둡니다. 확인이 안 되면(통신 오류) 열어 둡니다 */
       return Promise.resolve(S.sb.rpc('my_service_access')).then(function (x) {
+        S.env = !!(x && !x.error && (x.data || []).some(function (r) { return r && r.service_key === 'envelope' && r.allowed === true; }));
         S.biz = !!(x && !x.error && (x.data || []).some(function (r) { return r && r.service_key === 'business' && r.allowed === true; }));
         var pjRow = (x && !x.error && (x.data || []).filter(function (r) { return r && r.service_key === 'project'; })[0]) || null;   /* 2026-11-17 대표 지시: 계획서도 서비스 하나 — 서버 목록에 있으면 그 권한으로, 아직 없으면 예전처럼(다른 서비스 가운데 하나라도) */
         if (x && !x.error && !(pjRow ? pjRow.allowed === true : (x.data || []).some(function (r) { return r && r.allowed === true; }))) {
