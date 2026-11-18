@@ -1,3 +1,9 @@
+## v3.53.143 — Smarter workout suggestions (2026-11-18)
+
+- "Auto targets" is now "Auto suggestions". Instead of adding one rep to last time, it looks at the trend in your recent workouts to suggest reps, rest and weight.
+- Reps go up only within a set range; after that, it suggests moving up one step in weight. Weight changes only when you tap "Use suggested weight".
+- Turn on "Use my age and body composition" in Settings to pace increases for you. Suggestions are for reference.
+
 ## v3.53.142 — Livelier screens · Fix sets mid-workout (2026-11-18)
 
 - Added motion across every service: bars and numbers fill in, buttons respond to taps, and saving gives a small sparkle. None of this plays if your device has Reduce Motion on.

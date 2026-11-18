@@ -445,3 +445,11 @@ button.ds-recent .rct,.ds-recent button.rct{cursor:pointer}
 .ovs span{font-size:12px;padding:4px 9px;border-radius:999px;border:1px dashed var(--hair2);color:var(--mid)}
 .ovs span.dn{border-style:solid;color:var(--ink);background:var(--surf)}
 .ovs span.now{border-style:solid;border-color:var(--gold);color:var(--gold);font-weight:700}
+
+/* 자동 추천: 추천 무게 넣기 · 올리는 폭 고르기 (2026-11-18 대표 지시) */
+.coach-w{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--hair2)}
+.coach-w .btn{flex:none;border-color:var(--gold);color:var(--gold);font-weight:700}
+.coach-w .btn[disabled]{opacity:.7}
+.coach-w .sub{flex:1 1 180px;min-width:0}
+.coach-f{flex-wrap:wrap}.coach-f .sub{flex:1 1 180px;min-width:0}
+.coach-bd{display:inline-flex;gap:6px;flex-wrap:wrap}

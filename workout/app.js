@@ -124,66 +124,106 @@
 
   /* ---------- 코치: 내 기록으로 만든 참고용 추천 (2026-11-12 대표 지시) ----------
      · 세트 시간(active_sec)과 세트 사이 실제로 쉰 시간(기록 시각의 차이)을 내 기록에서만 계산합니다. 새로 모으는 정보는 없습니다.
-     · 추천은 참고용입니다. 무게는 자동으로 올리지 않습니다(다칠 수 있어 목표 횟수·쉬는 시간만 제안).
-     · 「자동 목표」는 이 기기에만 저장되는 설정입니다(wk-coach-auto). 켜면 추천을 이번 운동에만 적용하고, 종목 관리에 저장한 값은 그대로 둡니다. */
+     · 추천은 참고용입니다. 무게는 저절로 바꾸지 않습니다(다칠 수 있어 권하기만 하고, 「추천 무게 넣기」를 눌렀을 때만 넣음).
+     · 「자동 추천」(예전 이름 자동 목표, 2026-11-18 대표 지시로 바꿈)은 이 기기에만 저장되는 설정입니다(wk-coach-auto). 켜면 추천을 이번 운동에만 적용하고, 종목 관리에 저장한 값은 그대로 둡니다. */
   function coachAuto() { return lsGet('wk-coach-auto') === '1'; }
   function secTxt(v) { v = Math.round(v); return v >= 60 ? Math.floor(v / 60) + '분' + (v % 60 ? ' ' + (v % 60) + '초' : '') : v + '초'; }
   function avgOf(a) { return a.reduce(function (x, y) { return x + y; }, 0) / a.length; }
   function coachOf(a) {   /* 한 번의 운동에서 한 종목의 세트들 → 평균 세트 시간·평균 쉰 시간 */
     a = a.slice().sort(function (x, y) { return Date.parse(x.done_at) - Date.parse(y.done_at); });
-    var o = { n: a.length, reps: a.map(function (x) { return +x.reps || 0; }), work: null, rest: null, ws: [], rs: [] }, i;
+    var o = { n: a.length, reps: a.map(function (x) { return +x.reps || 0; }), work: null, rest: null, ws: [], rs: [], wt: Math.max.apply(null, a.map(function (x) { return +x.weight_kg || 0; })) }, i;
     a.forEach(function (x) { if (x.active_sec != null && x.active_sec > 0) o.ws.push(+x.active_sec); });
     for (i = 1; i < a.length; i++) { if (a[i].active_sec == null) continue; var g = (Date.parse(a[i].done_at) - a[i].active_sec * 1000 - Date.parse(a[i - 1].done_at)) / 1000; if (g >= 5 && g <= 1800) o.rs.push(g); }
     if (o.ws.length) o.work = avgOf(o.ws); if (o.rs.length) o.rest = avgOf(o.rs);
     return o;
   }
-  function coachPrev(key) {   /* 이 종목을 가장 최근에 한 운동(지금 하는 운동은 빼고) */
-    var cur = S.draft && S.draft.sid, last = null, i;
-    for (i = S.sets.length - 1; i >= 0; i--) { var x = S.sets[i]; if (x.exercise_key === key && x.session_id !== cur) { last = x.session_id; break; } }
-    if (!last) return null;
-    var a = S.sets.filter(function (y) { return y.session_id === last && y.exercise_key === key; }); if (!a.length) return null;
-    var ss = S.sessions.filter(function (z) { return z.id === last; })[0], o = coachOf(a); o.day = (ss && ss.started_at) || a[0].done_at; return o;
+  function coachHist(key, n) {   /* 이 종목을 한 최근 운동들(지금 하는 운동은 빼고, 가까운 것부터 n개) */
+    var cur = S.draft && S.draft.sid, ids = [], out = [], i;
+    for (i = S.sets.length - 1; i >= 0 && ids.length < (n || 3); i--) { var x = S.sets[i]; if (x.exercise_key === key && x.session_id !== cur && ids.indexOf(x.session_id) < 0) ids.push(x.session_id); }
+    ids.forEach(function (id) {
+      var a = S.sets.filter(function (y) { return y.session_id === id && y.exercise_key === key; }); if (!a.length) return;
+      var ss = S.sessions.filter(function (z) { return z.id === id; })[0], o = coachOf(a); o.day = (ss && ss.started_at) || a[0].done_at; out.push(o);
+    });
+    return out;
   }
-  function coachEval(e, p, when) {   /* e: 종목(목표 횟수·쉬는 시간), p: 비교할 기록, when: '지난번' | '이번' */
+  function coachPrev(key) { return coachHist(key, 1)[0] || null; }
+  /* ---------- 자동 추천의 계산 방식 (2026-11-18 대표 지시: 「지난 기록 +1」이 아니라 흐름을 보고) ----------
+     · 횟수(시간)는 「내가 정한 목표 ~ 목표 + 폭」 범위 안에서만 올립니다. 범위 끝을 채우면 더 늘리지 않고,
+       무게가 있는 종목은 「무게 한 단계 위 + 횟수는 목표부터 다시」를 권합니다. 맨몸·시간 종목은 세트를 늘리거나 더 어려운 동작을 권합니다.
+     · 지난번 한 번이 아니라 최근 기록을 함께 봅니다. 두 번 이어서 목표에 크게 못 미치면 무게를 한 단계 낮추는 것을 권합니다.
+     · 무게는 권하기만 합니다(다칠 수 있어 저절로 바꾸지 않음). 「추천 무게 넣기」를 눌렀을 때만 들어갑니다.
+     · 「내 나이 · 체성분 반영」(wk-coach-body, 이 기기 설정, 기본 꺼짐)을 켠 경우에만 나이·체성분으로 올리는 속도를 늦춥니다(WK_BODY.pace).
+       「○○대는 ○kg」 같은 표준 수치는 쓰지 않습니다 — 확인된 통계가 없고, 따르다 다칠 수 있습니다. */
+  function coachBodyOn() { return lsGet('wk-coach-body') === '1'; }
+  function coachPace() { try { return coachBodyOn() && window.WK_BODY && WK_BODY.pace ? WK_BODY.pace() : null; } catch (e) { return null; } }
+  function coachBand(tg, sec) {   /* 올리는 폭: 설정(wk-coach-band)이 없으면 목표 크기에 맞춰 */
+    var v = +lsGet('wk-coach-band') || 0;
+    if (sec) return v ? v * 5 : tg <= 30 ? 15 : tg <= 60 ? 20 : 30;
+    return v || (tg <= 5 ? 2 : tg <= 12 ? 4 : 5);
+  }
+  function coachStep(wt, cap) { var st = wt < 50 ? 2.5 : 5; return cap ? Math.min(st, cap) : st; }
+  function coachEval(e, p, when, q) {   /* e: 종목(목표 횟수·쉬는 시간), p: 비교할 기록, when: '지난번' | '이번', q: p 바로 앞의 기록(없으면 찾아봄) */
     if (!p || p.n < 2) return null;
-    var sec = e.unit === 'sec', u = sec ? '초' : '회', tg = +e.reps || 0, rest = +e.rest || 0, first = p.reps[0], last = p.reps[p.n - 1], mn = Math.min.apply(null, p.reps);
-    var r = { p: p, msgs: [], reps: null, rest: null }, nx = when === '이번' ? '다음에는 ' : '이번에는 ';
+    if (q === undefined) { var hs = coachHist(e.key, 2); q = when === '이번' ? hs[0] : hs[1]; }
+    var sec = e.unit === 'sec', u = sec ? '초' : '회', tg = +e.reps || 0, rest = +e.rest || 0, first = p.reps[0], last = p.reps[p.n - 1], mn = Math.min.apply(null, p.reps), up = sec ? 5 : 1;
+    var r = { p: p, msgs: [], reps: null, rest: null, wu: null, lo: tg, hi: tg }, nx = when === '이번' ? '다음에는 ' : '이번에는 ';
+    var B = coachPace(), need = B ? B.need : 1, wt = +p.wt || 0, qm = q && q.n ? Math.min.apply(null, q.reps) : -1, qw = q ? +q.wt || 0 : 0;
+    var hi = Math.min(repLim(e.key)[1], tg + coachBand(tg, sec)); r.hi = hi;
+    var slow = B && B.why ? ' 내 ' + B.why + '에 맞춰 천천히 올립니다.' : '';
     var hit = tg > 0 && mn >= tg, drop = !hit && first > 0 && (last <= first * 0.7 || (tg > 0 && mn < tg * 0.7));
-    if (hit) { var up = sec ? 5 : 1; if (tg + up <= repLim(e.key)[1]) { r.reps = tg + up; r.msgs.push(when + ' ' + p.n + '세트 모두 목표 ' + tg + u + '를 채웠습니다. ' + nx + r.reps + u + '를 권합니다.'); } }
-    else if (drop) { var ak = 1; try { if (window.WK_BODY && WK_BODY.ageMul) ak = WK_BODY.ageMul() || 1; } catch (eA) {}   /* 50세 이상은 쉬는 시간을 조금 더 길게 권합니다(추정) */
-      var nr = Math.min(300, Math.round((Math.max(rest, 30) + 30 * ak) / 5) * 5); if (nr > rest) { r.rest = nr; r.msgs.push(when + ' ' + (sec ? '버틴 시간이 ' : '횟수가 ') + first + u + '에서 ' + last + u + '로 줄었습니다. 쉬는 시간을 ' + secTxt(nr) + '로 늘려 보시길 바랍니다.'); } }
+    if (hit && mn >= hi) {   /* 범위 끝까지 채움 → 횟수는 그대로, 무게·세트로 */
+      if (hi > tg) r.reps = hi;
+      var twice = need < 2 || (qm >= hi && qw >= wt);
+      if (!sec && wt > 0 && !(B && B.noW)) {
+        if (twice) { var nw = wt + coachStep(wt, B && B.cap); r.wu = { w: nw, reps: tg }; r.msgs.push(when + ' ' + p.n + '세트 모두 ' + hi + u + '를 채웠습니다. 횟수를 더 늘리기보다 무게를 ' + nw + 'kg으로 올리고 ' + tg + u + '부터 다시 쌓아 보시길 권합니다.'); }
+        else r.msgs.push(when + ' ' + p.n + '세트 모두 ' + hi + u + '를 채웠습니다. 한 번 더 같은 목표로 채운 뒤 무게를 올려 보시길 권합니다.' + slow);
+      } else r.msgs.push(when + ' ' + p.n + '세트 모두 ' + hi + u + '를 채웠습니다. ' + (sec ? '시간을' : '횟수를') + ' 더 늘리기보다 세트를 하나 늘리거나 조금 더 어려운 동작으로 바꿔 보시길 권합니다.');
+    } else if (hit) {   /* 범위 안 → 한 단계씩 */
+      var cur = Math.min(hi, sec ? Math.floor(mn / 5) * 5 : mn), ok = need < 2 || (qm >= cur && qw >= wt), nxt = ok ? Math.min(hi, cur + up) : cur;
+      if (nxt > tg) r.reps = nxt;
+      if (ok) r.msgs.push(when + ' ' + p.n + '세트 모두 ' + cur + u + ' 이상 채웠습니다. ' + nx + nxt + u + '를 권합니다(' + tg + '~' + hi + u + ' 안에서 올립니다).');
+      else r.msgs.push(when + ' ' + p.n + '세트 모두 ' + cur + u + ' 이상 채웠습니다. ' + nx + '한 번 더 ' + cur + u + '로 진행하시길 권합니다.' + slow);
+    } else if (drop) { var ak = 1; try { if (window.WK_BODY && WK_BODY.ageMul) ak = WK_BODY.ageMul() || 1; } catch (eA) {}   /* 50세 이상은 쉬는 시간을 조금 더 길게 권합니다(추정) */
+      var nr = Math.min(300, Math.round((Math.max(rest, 30) + 30 * ak) / 5) * 5); if (nr > rest) { r.rest = nr; r.msgs.push(when + ' ' + (sec ? '버틴 시간이 ' : '횟수가 ') + first + u + '에서 ' + last + u + '로 줄었습니다. 쉬는 시간을 ' + secTxt(nr) + '로 늘려 보시길 바랍니다.'); }
+      if (!sec && wt > 2.5 && tg > 0 && mn < tg * 0.7 && qm >= 0 && qm < tg * 0.7 && qw >= wt) { var dw = wt - coachStep(wt, 0); r.wu = { w: dw, reps: tg, down: 1 }; r.msgs.push('두 번 이어서 목표 ' + tg + u + '에 못 미쳤습니다. 무게를 ' + dw + 'kg으로 한 단계 낮춰 목표를 채우는 것부터 권합니다.'); }
+    }
     if (p.rest != null && rest && !drop && p.rest > rest + 45) r.msgs.push(when + ' 실제로 쉰 시간은 평균 ' + secTxt(p.rest) + '로, 정해 둔 ' + secTxt(rest) + '보다 깁니다. 운동이 길어진다면 ' + secTxt(rest) + '에 맞춰 줄여 보시길 바랍니다.');
     return r;
   }
   function coachStat(p) { var t = []; if (p.work != null) t.push('세트당 평균 ' + secTxt(p.work) + ' 운동'); if (p.rest != null) t.push('평균 ' + secTxt(p.rest) + ' 휴식'); return t.join(' · '); }
-  function coachApply(e, r) {   /* 자동 목표: 추천을 이번 운동에만 적용(한 종목에 한 번) */
+  function coachApply(e, r) {   /* 자동 추천: 추천을 이번 운동에만 적용(한 종목에 한 번) */
     if (!coachAuto() || e.cz || e.cno || !r) return; e.cz = 1; e.r0 = e.reps; e.s0 = e.rest;
     if (r.reps) e.reps = r.reps; if (r.rest) e.rest = r.rest;
-    var ct = coachChg(e); if (ct) setTimeout(function () { try { toast('자동 목표를 적용했습니다 — ' + ct); } catch (x) {} }, 0);   /* 바뀐 것을 그 자리에서 알림(2026-11-18 대표 지시) */
+    var ct = coachChg(e); if (ct) setTimeout(function () { try { toast('자동 추천을 적용했습니다 — ' + ct); } catch (x) {} }, 0);   /* 바뀐 것을 그 자리에서 알림(2026-11-18 대표 지시) */
   }
-  /* 자동 목표가 바꾼 것을 글로: 「목표 20회 → 21회 · 쉬는 시간 1분 → 1분 30초」. 바뀐 것이 없으면 빈 글 */
+  /* 자동 추천이 바꾼 것을 글로: 「목표 20회 → 21회 · 쉬는 시간 1분 → 1분 30초」. 바뀐 것이 없으면 빈 글 */
   function coachChg(e) {
     if (!e || !e.cz) return ''; var u = e.unit === 'sec' ? '초' : '회', t = [];
     if (e.reps !== e.r0) t.push('목표 ' + e.r0 + u + ' → ' + e.reps + u);
     if (e.rest !== e.s0) t.push('쉬는 시간 ' + secTxt(e.s0) + ' → ' + secTxt(e.rest));
     return t.join(' · ');
   }
-  /* 운동하는 동안 내내 보이는 한 줄: 자동 목표가 목표를 바꿨다는 것과 되돌리는 단추 */
+  /* 운동하는 동안 내내 보이는 한 줄: 자동 추천이 목표를 바꿨다는 것과 되돌리는 단추 */
   function coachLine(e) {
     var t = coachChg(e); if (!t) return '';
-    return '<p class="coach-auto" role="status"><b>자동 목표</b><span>지난번 목표를 모두 채워 이번 운동만 바꿨습니다. ' + esc(t) + '</span><button type="button" class="btn sm" data-act="coachKeep">원래대로</button></p>';
+    return '<p class="coach-auto" role="status"><b>자동 추천</b><span>지난 기록을 보고 이번 운동만 바꿨습니다. ' + esc(t) + '</span><button type="button" class="btn sm" data-act="coachKeep">원래대로</button></p>';
   }
   function coachUndo(e) { if (e && e.cz) { e.reps = e.r0; e.rest = e.s0; e.cz = 0; } }
-  function coachCard(D, e) {   /* 종목을 시작할 때 한 번: 지난 기록 요약 + 추천 + 자동 목표 켜고 끄기 */
+  function coachCard(D, e) {   /* 종목을 시작할 때 한 번: 지난 기록 요약 + 추천 + 자동 추천 켜고 끄기 */
     if (S.sets.some(function (x) { return x.session_id === D.sid && x.exercise_key === e.key; })) return '';
     var base = e.cz ? { key: e.key, unit: e.unit, reps: e.r0, rest: e.s0 } : e, p = coachPrev(e.key), r = coachEval(base, p, '지난번'); if (!r) return '';
     coachApply(e, r);
     var d = new Date(p.day), st = coachStat(p), on = coachAuto(), ap = [];
     if (e.cz && r.reps) ap.push('목표 ' + e.reps + (e.unit === 'sec' ? '초' : '회')); if (e.cz && r.rest) ap.push('쉬는 시간 ' + secTxt(e.rest));
+    e.wu = r.wu || null;   /* 추천 무게(권하기만 함 — 「넣기」를 눌렀을 때만 들어감) */
+    var wb = r.wu ? '<div class="coach-w"><button type="button" class="btn sm' + (e.cw ? ' on' : '') + '" data-act="coachW"' + (e.cw ? ' disabled' : '') + '>' + (e.cw ? '추천 무게를 넣었습니다' : '추천 무게 ' + r.wu.w + 'kg 넣기') + '</button><span class="sub">' + (r.wu.down ? '무게를 낮추고 목표 ' : '무게를 올리고 목표 ') + r.wu.reps + (e.unit === 'sec' ? '초' : '회') + '로 진행합니다. 무겁게 느껴지면 원래 무게로 하시길 바랍니다.</span></div>' : '';
+    var hasB = false; try { hasB = !!(window.WK_BODY && WK_BODY.pace && WK_BODY.pace()); } catch (eB) {}
+    var bo = coachBodyOn(), bb = hasB ? '<div class="coach-f"><button type="button" class="btn sm' + (bo ? ' on' : '') + '" data-act="coachBody" aria-pressed="' + bo + '">내 나이 · 체성분 반영 ' + (bo ? '켜짐' : '꺼짐') + '</button><span class="sub">' + (bo ? '설정에 적은 나이와 체성분에 맞춰 올리는 속도를 조절합니다.' : '켜면 설정에 적은 나이와 체성분에 맞춰 올리는 속도를 조절합니다.') + '</span></div>' : '';
     return '<div class="coach"><div class="coach-h"><b>지난 기록으로 본 추천</b><span>참고용</span></div>'
       + (st ? '<p class="sub">지난번(' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일) ' + st + '</p>' : '')
       + (r.msgs.length ? '<ul>' + r.msgs.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul>' : '<p class="sub">지난번과 같은 목표로 진행합니다.</p>')
-      + '<div class="coach-f"><button type="button" class="btn sm' + (on ? ' on' : '') + '" data-act="coachAuto" aria-pressed="' + on + '">자동 목표 ' + (on ? '켜짐' : '꺼짐') + '</button><span class="sub">' + (ap.length ? '이번 운동에 적용했습니다: ' + ap.join(' · ') : on ? '추천이 있으면 이번 운동에 바로 적용합니다.' : '켜면 추천한 목표 횟수와 쉬는 시간을 이번 운동에 바로 적용합니다.') + '</span></div></div>';
+      + wb
+      + '<div class="coach-f"><button type="button" class="btn sm' + (on ? ' on' : '') + '" data-act="coachAuto" aria-pressed="' + on + '">자동 추천 ' + (on ? '켜짐' : '꺼짐') + '</button><span class="sub">' + (ap.length ? '이번 운동에 적용했습니다: ' + ap.join(' · ') : on ? '추천이 있으면 이번 운동에 바로 적용합니다.' : '켜면 추천한 목표 횟수와 쉬는 시간을 이번 운동에 바로 적용합니다.') + '</span></div>' + bb + '</div>';
   }
   function coachDone(D) {   /* 운동을 끝낼 때: 이번 운동의 세트 시간·쉰 시간 요약과 다음 운동을 위한 추천 */
     try {
@@ -604,7 +644,7 @@
     var e = curEx(), tot = D.queue.reduce(function (a, x) { return a + x.sets; }, 0), doneN = D.queue.reduce(function (a, x, i) { return a + (i < D.qi ? x.sets : i === D.qi ? D.setNo - 1 : (x.dn || 0)); }, 0);
     h += '<div class="prog"><i style="width:' + Math.min(100, doneN / Math.max(1, tot) * 100) + '%"></i></div><p class="sub" style="text-align:center">전체 ' + doneN + ' / ' + tot + ' 세트 · ' + esc(D.queue.map(function (x, i) { return (i === D.qi ? '▶ ' : '') + x.name; }).join(' · ')) + '</p>';
     if (D.phase === 'weight') { try { coachApply(e, coachEval(e, S.sets.some(function (x) { return x.session_id === D.sid && x.exercise_key === e.key; }) ? null : coachPrev(e.key), '지난번')); } catch (er) {} }
-    var cc = D.phase === 'weight' ? coachCard(D, e) : '';   /* 자동 목표가 목표를 바꾸면 아래 「목표 ○회」에 바로 보이도록 먼저 계산 */
+    var cc = D.phase === 'weight' ? coachCard(D, e) : '';   /* 자동 추천이 목표를 바꾸면 아래 「목표 ○회」에 바로 보이도록 먼저 계산 */
     h += '<div class="card ph"><div class="exn"><span class="exh"><b>' + esc(e.name) + '</b><button type="button" class="exi" data-act="exdemo" data-v="' + esc(e.key) + '" aria-label="' + esc(e.name) + ' 동작 영상 검색(YouTube, 새 탭)">▶ 영상 보기</button></span><span class="exst"><button type="button" data-act="overview" aria-label="오늘 운동 한눈에 보기 — 종목 ' + (D.qi + 1) + '/' + D.queue.length + '">종목 <b class="num">' + (D.qi + 1) + '</b>/' + D.queue.length + '</button><button type="button" class="on" data-act="overview" aria-label="오늘 운동 한눈에 보기 — 세트 ' + D.setNo + '/' + e.sets + '">세트 <b class="num">' + D.setNo + '</b>/' + e.sets + '</button><span>목표 <b class="num">' + e.reps + '</b>' + (e.unit === 'sec' ? '초' : '회') + '</span></span></div>' + coachLine(e);
     if (D.phase === 'weight') {
       h += cc + (D.tip && D.tipFor === e.key ? '<p class="coach-tip">' + esc(D.tip) + ' <span>참고용</span></p>' : '');
@@ -1234,7 +1274,10 @@
   function viewSet() {
     /* 「백업 · 복원」 카드는 뺐습니다(내 계정의 통합 백업에 같은 내용이 들어갑니다). 전체 삭제는 맨 아래로(2026-11-12 대표 지시). */
     var con = coachAuto();
-    return '<div class="card"><h2>추천과 자동 목표</h2><p class="sub">내 운동 기록(세트 시간·쉰 시간·채운 횟수)을 보고 목표 횟수와 쉬는 시간을 추천합니다. 추천은 참고용이며, 무게는 자동으로 올리지 않습니다. 통증이 있으면 운동을 멈추고 전문가와 상담하시길 바랍니다.</p><div class="coach-f"><button type="button" class="btn sm' + (con ? ' on' : '') + '" data-act="coachAuto" aria-pressed="' + con + '">자동 목표 ' + (con ? '켜짐' : '꺼짐') + '</button><span class="sub">켜면 추천한 목표 횟수와 쉬는 시간을 그 운동에만 바로 적용합니다. 종목 관리에 저장한 값은 바뀌지 않습니다. 이 설정은 이 기기에 저장됩니다.</span></div></div>'
+    var bo = coachBodyOn(), bd = +lsGet('wk-coach-band') || 0;
+    return '<div class="card"><h2>추천과 자동 추천</h2><p class="sub">내 운동 기록(세트 시간·쉰 시간·채운 횟수·무게)의 흐름을 보고 목표 횟수와 쉬는 시간, 무게를 추천합니다. 횟수는 정해 둔 목표에서 일정한 폭까지만 올리고, 그 폭을 채우면 무게를 한 단계 올리는 쪽을 권합니다. 추천은 참고용이며, 무게는 저절로 바꾸지 않습니다. 통증이 있으면 운동을 멈추고 전문가와 상담하시길 바랍니다.</p><div class="coach-f"><button type="button" class="btn sm' + (con ? ' on' : '') + '" data-act="coachAuto" aria-pressed="' + con + '">자동 추천 ' + (con ? '켜짐' : '꺼짐') + '</button><span class="sub">켜면 추천한 목표 횟수와 쉬는 시간을 그 운동에만 바로 적용합니다. 종목 관리에 저장한 값은 바뀌지 않습니다. 이 설정은 이 기기에 저장됩니다.</span></div>'
+      + '<div class="coach-f"><button type="button" class="btn sm' + (bo ? ' on' : '') + '" data-act="coachBody" aria-pressed="' + bo + '">내 나이 · 체성분 반영 ' + (bo ? '켜짐' : '꺼짐') + '</button><span class="sub">켜면 아래 「내 신체 정보」에 적은 나이와 체성분에 맞춰 올리는 속도를 조절합니다(예: 50세 이상은 두 번 이어서 채운 뒤에 올림). 이 기기에서만 계산하며, 꺼 두면 쓰지 않습니다.</span></div>'
+      + '<div class="coach-f"><span class="sub" style="flex:none">횟수를 올리는 폭</span><span class="coach-bd" role="group" aria-label="횟수를 올리는 폭">' + [[0, '자동'], [2, '+2회'], [4, '+4회'], [6, '+6회']].map(function (o) { return '<button type="button" class="btn sm' + (bd === o[0] ? ' on' : '') + '" data-act="coachBand" data-v="' + o[0] + '" aria-pressed="' + (bd === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</span></div><p class="sub" style="margin-top:6px">시간으로 하는 종목은 1회를 5초로 봅니다.</p></div>'
       + (X('WK_BODY') ? WK_BODY.settings() : '')
       + '<div class="card dzc"><div class="dz"><div><b>운동 기록 전체 삭제</b><span>세트 기록 포함 · 종목·루틴은 남습니다 · 되돌릴 수 없습니다</span></div><button class="btn sm dng" data-act="wipe">삭제</button></div></div>' + foot();
   }
@@ -1413,8 +1456,15 @@
         }).catch(function () { toast('저장하지 못했습니다. 인터넷 연결을 확인해 주시길 바랍니다', true); });
       });
     },
-    coachKeep: function () { var e = S.draft ? curEx() : null; if (!e) return; coachUndo(e); e.cno = 1; persist(); viewActive(); toast('이번 운동은 원래 목표로 진행합니다'); },   /* 이 종목만 자동 목표를 되돌림(설정은 그대로) */
-    coachAuto: function () { var on = !coachAuto(); lsSet('wk-coach-auto', on ? '1' : '0'); var e = S.draft && S.draft.sport === 'gym' && !S.draft.flow ? curEx() : null; if (e && !on) coachUndo(e); if (S.draft) { persist(); viewActive(); } else render(); toast(on ? '자동 목표를 켰습니다' : '자동 목표를 껐습니다'); },
+    coachKeep: function () { var e = S.draft ? curEx() : null; if (!e) return; coachUndo(e); e.cno = 1; persist(); viewActive(); toast('이번 운동은 원래 목표로 진행합니다'); },   /* 이 종목만 자동 추천을 되돌림(설정은 그대로) */
+    coachAuto: function () { var on = !coachAuto(); lsSet('wk-coach-auto', on ? '1' : '0'); var e = S.draft && S.draft.sport === 'gym' && !S.draft.flow ? curEx() : null; if (e && !on) coachUndo(e); if (S.draft) { persist(); viewActive(); } else render(); toast(on ? '자동 추천을 켰습니다' : '자동 추천을 껐습니다'); },
+    coachBody: function () { var on = !coachBodyOn(); lsSet('wk-coach-body', on ? '1' : '0'); var e = S.draft && S.draft.sport === 'gym' && !S.draft.flow ? curEx() : null; if (e) { coachUndo(e); e.cno = 0; } if (S.draft) { persist(); viewActive(); } else render(); toast(on ? '추천에 내 나이와 체성분을 반영합니다' : '추천에 내 나이와 체성분을 쓰지 않습니다'); },
+    coachBand: function (b) { lsSet('wk-coach-band', String(+b.getAttribute('data-v') || 0)); render(); toast('횟수를 올리는 폭을 바꿨습니다'); },
+    coachW: function () {   /* 추천 무게 넣기: 눌렀을 때만 무게를 바꾸고, 횟수는 목표부터 다시 */
+      var D = S.draft, e = D ? curEx() : null; if (!e || !e.wu) return;
+      if (!e.cz) { e.cz = 1; e.r0 = e.reps; e.s0 = e.rest; }
+      e.reps = e.wu.reps; e.cw = 1; D.weight = e.wu.w; D.prevOn = null; persist(); viewActive(); toast('추천 무게 ' + e.wu.w + 'kg을 넣었습니다');
+    },
     setDone: function () { setDoneNow(); },
     lreps: function (b) { var D = S.draft; if (!D.lastId) return; D.doneReps = Math.min(1000, Math.max(0, D.doneReps + (+b.getAttribute('data-d')))); var el = $('dr'); if (el) el.textContent = D.doneReps; persist(); var id = D.lastId, v = D.doneReps; clearTimeout(CT.u); CT.u = setTimeout(function () { S.sb.from('wk_sets').update({ reps: v }).eq('id', id).then(function (r) { if (r.error) return toast('횟수를 고치지 못했습니다. 인터넷 연결을 확인해 주시길 바랍니다', true); var x = S.sets.filter(function (z) { return z.id === id; })[0]; if (x) x.reps = v; }); }, 400); },
     skipCount: function () { clearTimeout(CT.t); S.draft.doneReps = curEx().reps; S.draft.t1 = Date.now(); S.draft.phase = 'confirm'; persist(); viewActive(); },

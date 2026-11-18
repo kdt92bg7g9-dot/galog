@@ -102,6 +102,24 @@
      · 회복 시간 보정(ageMul): 나이가 들수록 회복이 느려지는 경향을 반영한 추정값(50세 이상 1.15배, 65세 이상 1.3배). 개인차가 큽니다.
      · 좌우 근육량 차이는 10% 이상일 때만 알립니다(측정 오차를 고려한 보수적 기준). 의학적 판단이 아닙니다. */
   function ageMul() { var a = age(); return a >= 65 ? 1.3 : a >= 50 ? 1.15 : 1; }
+  /* 자동 추천이 올리는 속도를 조절할 때 쓰는 값(2026-11-18 대표 지시). 이용자가 「내 나이 · 체성분 반영」을 켠 경우에만 불립니다.
+     need: 몇 번 이어서 채워야 올리는지 · cap: 무게를 한 번에 올리는 최대 폭(kg) · noW: 무게 올리기를 권하지 않음 · why: 화면에 보일 이유.
+     표준 중량 같은 수치는 만들지 않습니다 — 속도만 늦춥니다(추정, 개인차 큼). */
+  function pace() {
+    var p = S.profile; if (!p) return null;
+    var a = age(), w = weightKg(), L = S.body[0] && S.body[0].data, P = S.body[1] && S.body[1].data, h = +p.height_cm, o = { need: 1, cap: 0, noW: false, why: '' }, why = [];
+    var bmi = L && L.bmi ? +L.bmi : (h && w ? w / Math.pow(h / 100, 2) : 0);
+    if (a && a < 18) { o.noW = true; o.need = 2; why.push('나이'); }
+    else if (a >= 50) { o.need = 2; o.cap = 2.5; why.push('나이'); }
+    else if (a >= 40) o.cap = 2.5;
+    var slow = false;
+    if (L && P && L.skeletal_muscle_kg != null && P.skeletal_muscle_kg != null && +L.skeletal_muscle_kg < +P.skeletal_muscle_kg - 0.3) slow = true;   /* 골격근량이 직전보다 줄었음 → 회복 먼저 */
+    if (bmi && bmi < 18.5) slow = true;
+    if (L && L.body_fat_pct != null && (p.sex === 'male' || p.sex === 'female') && +L.body_fat_pct < (p.sex === 'male' ? 10 : 18)) slow = true;
+    if (slow) { o.need = 2; o.cap = 2.5; why.push('체성분'); }
+    o.why = why.join(' · ');
+    return o;
+  }
   function tips() {
     var out = [], a = age(), p = S.profile, w = weightKg(), L = S.body[0] && S.body[0].data, P = S.body[1] && S.body[1].data, h = p && +p.height_cm;
     if (!p) return out;
@@ -267,7 +285,7 @@
     var sx = p && p.sex || '';
     h += '<div class="fld"><label for="bd-sex">성별</label><select class="sel" id="bd-sex"><option value="">선택 안 함</option>' + [['male', '남성'], ['female', '여성'], ['other', '기타·답하고 싶지 않음']].map(function (o) { return '<option value="' + o[0] + '"' + (sx === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>';
     h += '<div class="bd3"><div class="fld"><label for="bd-h">키 (cm)</label><input class="in" id="bd-h" inputmode="decimal" value="' + (p && p.height_cm || '') + '"></div><div class="fld"><label for="bd-w">몸무게 (kg)</label><input class="in" id="bd-w" inputmode="decimal" value="' + (p && p.weight_kg || '') + '"></div><div class="fld"><label for="bd-y">출생연도</label><input class="in" id="bd-y" inputmode="numeric" maxlength="4" placeholder="1990" value="' + (p && p.birth_year || '') + '"></div></div>';
-    if (!p) h += '<div class="warn"><b>건강 관련 정보 수집·이용 동의</b><ul><li>성별·키·몸무게·출생연도·체성분 수치는 <b>건강 관련 정보</b>입니다.</li><li>목적: 예상 소모 칼로리 계산, 참고용 분석 표시. <b>본인 계정에서만</b> 보이며 커뮤니티·다른 이용자·관리팀에 공개되지 않습니다.</li><li>저장 위치: 데이터 저장 업체 Supabase의 아일랜드(유럽연합) 서버(개인정보 처리방침 제10조).</li><li>보관: 삭제할 때까지. 언제든 아래 「신체 정보 모두 삭제」로 철회하면 즉시 삭제됩니다. 동의를 거부할 권리가 있으며, 동의하지 않아도 다른 기능은 그대로 쓸 수 있습니다.</li></ul><label class="chk"><input type="checkbox" id="bd-consent"><span>위 내용을 확인했고 건강 관련 정보 수집·이용에 동의합니다.</span></label></div>';
+    if (!p) h += '<div class="warn"><b>건강 관련 정보 수집·이용 동의</b><ul><li>성별·키·몸무게·출생연도·체성분 수치는 <b>건강 관련 정보</b>입니다.</li><li>목적: 예상 소모 칼로리 계산, 참고용 분석 표시, 직접 켠 경우의 운동 추천 속도 조절. <b>본인 계정에서만</b> 보이며 커뮤니티·다른 이용자·관리팀에 공개되지 않습니다.</li><li>저장 위치: 데이터 저장 업체 Supabase의 아일랜드(유럽연합) 서버(개인정보 처리방침 제10조).</li><li>보관: 삭제할 때까지. 언제든 아래 「신체 정보 모두 삭제」로 철회하면 즉시 삭제됩니다. 동의를 거부할 권리가 있으며, 동의하지 않아도 다른 기능은 그대로 쓸 수 있습니다.</li></ul><label class="chk"><input type="checkbox" id="bd-consent"><span>위 내용을 확인했고 건강 관련 정보 수집·이용에 동의합니다.</span></label></div>';
     h += '<button class="btn pri" data-act="bdSave" style="width:100%;margin-top:4px">' + (p ? '저장' : '동의하고 저장') + '</button></div>';
     if (!p) return h;
     h += '<div class="card"><div class="wkh"><h2>체성분 기록</h2><details class="wki"><summary aria-label="자세히">i</summary><p class="sub">체성분 검사 결과지 <b>사진은 DATASMITH 로 보내지 않습니다.</b> 명령어를 복사해 내가 쓰는 ChatGPT·Claude 등의 AI 도구에 사진과 함께 붙여 넣으면 JSON 이 나옵니다. 그 JSON 을 붙여 넣거나 파일(.json)로 올려 주시길 바랍니다. 사진 속 이름·ID 같은 개인정보가 AI 도구에 전달되지 않도록 주의하고, 그 도구의 약관과 개인정보 정책은 직접 확인해 주시길 바랍니다. 올린 사진은 그 AI 서비스의 정책(학습 활용·해외 저장 등)을 따릅니다. 같은 날짜로 올리면 그 날 기록을 덮어씁니다. AI 가 읽은 값은 틀릴 수 있으니 결과지와 맞는지 확인해 주시길 바랍니다.</p></details></div>';
@@ -382,7 +400,7 @@
       + '<div class="fld"><label for="bw-sex">성별</label><select class="sel" id="bw-sex" data-f="sex"><option value="">선택 안 함</option><option value="male">남성</option><option value="female">여성</option><option value="other">기타·답하고 싶지 않음</option></select></div>'
       + '<div class="row" style="gap:8px"><div class="fld" style="flex:1"><label for="bw-h">키 (cm)</label><input class="in" id="bw-h" data-f="h" inputmode="decimal"></div><div class="fld" style="flex:1"><label for="bw-w">몸무게 (kg)</label><input class="in" id="bw-w" data-f="w" inputmode="decimal"></div></div>'
       + '<div class="fld"><label for="bw-y">출생연도 (선택)</label><input class="in" id="bw-y" data-f="y" inputmode="numeric" maxlength="4" placeholder="예: 1990"></div>'
-      + '<div class="warn"><b>건강 관련 정보 수집·이용 동의</b><ul><li>성별·키·몸무게·출생연도는 <b>건강 관련 정보</b>입니다.</li><li>목적: 예상 소모 칼로리 계산, 참고용 분석. <b>본인 계정에서만</b> 보이며 커뮤니티·다른 이용자·관리팀에 공개되지 않습니다.</li><li>저장 위치: 데이터 저장 업체 Supabase의 아일랜드(유럽연합) 서버(개인정보 처리방침 제10조).</li><li>보관: 삭제할 때까지. 「설정」의 「신체 정보 모두 삭제」로 언제든 철회할 수 있습니다.</li></ul><label class="chk"><input type="checkbox" id="bw-consent"><span>위 내용을 확인했고 건강 관련 정보 수집·이용에 동의합니다</span></label></div>'
+      + '<div class="warn"><b>건강 관련 정보 수집·이용 동의</b><ul><li>성별·키·몸무게·출생연도는 <b>건강 관련 정보</b>입니다.</li><li>목적: 예상 소모 칼로리 계산, 참고용 분석, 직접 켠 경우의 운동 추천 속도 조절. <b>본인 계정에서만</b> 보이며 커뮤니티·다른 이용자·관리팀에 공개되지 않습니다.</li><li>저장 위치: 데이터 저장 업체 Supabase의 아일랜드(유럽연합) 서버(개인정보 처리방침 제10조).</li><li>보관: 삭제할 때까지. 「설정」의 「신체 정보 모두 삭제」로 언제든 철회할 수 있습니다.</li></ul><label class="chk"><input type="checkbox" id="bw-consent"><span>위 내용을 확인했고 건강 관련 정보 수집·이용에 동의합니다</span></label></div>'
       + '<div class="err" id="bw-err" role="alert" hidden style="color:var(--err);font-size:13px;margin:8px 0"></div>'
       + '<div class="row"><button class="btn" data-m="cancel">건너뛰기</button><button class="btn pri" data-m="ok">동의하고 저장</button></div>';
     function rng(t, lo, hi) { t = String(t || '').trim().replace(',', '.'); if (!t) return { v: null }; var v = parseFloat(t); return (!isFinite(v) || v < lo || v > hi) ? { err: 1 } : { v: Math.round(v * 10) / 10 }; }
@@ -404,5 +422,5 @@
       });
     });
   }
-  window.WK_BODY = { tips: tips, ageMul: ageMul, _goal: goalCalc, welcome: welcome, _bmr: bmrEst, _w: weightKg, _age: age, _sess: sessKcal, load: load, dash: dash, settings: settings, doneKpi: doneKpi, sessLine: sessLine, repKpi: repKpi, exportExt: exportExt, importExt: importExt, _kcal: kcalOf, _parse: parseInbody, _analysis: analysis };
+  window.WK_BODY = { tips: tips, pace: pace, ageMul: ageMul, _goal: goalCalc, welcome: welcome, _bmr: bmrEst, _w: weightKg, _age: age, _sess: sessKcal, load: load, dash: dash, settings: settings, doneKpi: doneKpi, sessLine: sessLine, repKpi: repKpi, exportExt: exportExt, importExt: importExt, _kcal: kcalOf, _parse: parseInbody, _analysis: analysis };
 })();
