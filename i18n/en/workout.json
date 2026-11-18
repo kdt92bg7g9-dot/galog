@@ -2722,5 +2722,11 @@
  "<p class=\"coach-auto\" role=\"status\"><b>자동 목표</b><span>지난번 목표를 모두 채워 이번 운동만 바꿨습니다. ": "<p class=\"coach-auto\" role=\"status\"><b>Auto target</b><span>You hit every target last time, so this workout only: ",
  "</span><button type=\"button\" class=\"btn sm\" data-act=\"coachKeep\">원래대로</button></p>": "</span><button type=\"button\" class=\"btn sm\" data-act=\"coachKeep\">Undo</button></p>",
  " 동작 영상 검색(YouTube, 새 탭)\">▶ 영상 보기</button></span><span class=\"exst\"><span>종목 <b class=\"num\">": " form video search (YouTube, new tab)\">▶ Watch video</button></span><span class=\"exst\"><span>Exercise <b class=\"num\">",
- "이번 운동은 원래 목표로 진행합니다": "This workout will use your original target"
+ "이번 운동은 원래 목표로 진행합니다": "This workout will use your original target",
+ "운동 순서가 바뀌었습니다": "Your exercise order changed",
+ "오늘은 <b>": "Today you went <b>",
+ "</b> 순서로 하셨습니다. ": "</b>. ",
+ "요일 루틴을 이 순서로 저장하시겠습니까? 저장하지 않으면 루틴은 그대로 둡니다.": " routine — save it in this order? Otherwise the routine stays as it is.",
+ "이 순서로 저장": "Save this order",
+ "요일 루틴의 순서를 바꿨습니다": " routine order updated"
 }

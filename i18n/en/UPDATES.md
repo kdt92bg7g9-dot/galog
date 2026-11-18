@@ -1,3 +1,8 @@
+## v3.53.140 — Changed your exercise order? Keep it in your routine (2026-11-18)
+
+- If you change the exercise order during a workout, you'll be asked at the end whether to save that order to the day's routine.
+- The routine changes only when you choose "Save this order."
+
 ## v3.53.139 — Watch a video mid-workout · Auto target notice (2026-11-18)
 
 - A "Watch video" button now sits next to the exercise name during a workout, so you can check the movement right away.

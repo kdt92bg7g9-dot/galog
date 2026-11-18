@@ -693,6 +693,35 @@
   }
 
   /* ---------- 저장 ---------- */
+  /* 운동 중에 순서를 바꿨으면 끝날 때 「이 순서로 저장하시겠습니까?」(2026-11-18 대표 지시)
+     · 시작할 때: 고른 종목들이 저장해 둔 요일 루틴과 같은 종목 묶음이면 그 요일을 기억합니다(오늘 요일 먼저).
+     · 끝날 때: 「다른 종목 먼저 하기」로 순서를 바꿨고, 실제로 한 순서가 루틴과 다르면 한 번 묻습니다. 「이 순서로 저장」을 눌렀을 때만 루틴의 순서를 바꿉니다.
+     · 순서만 바꿉니다 — 루틴에 없는 종목을 더하거나, 안 한 종목을 빼지 않습니다(안 한 종목은 원래 순서대로 뒤에). 운동 기록은 바꾸지 않습니다. */
+  var DOW = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+  function planDayFor(queue) {
+    var ks = (queue || []).map(function (x) { return x.key; }); if (ks.length < 2) return null;
+    var same = planSplit().filter(function (x) { var e = (x.ex || []).map(function (o) { return o.key; }); return e.length === ks.length && e.every(function (k) { return ks.indexOf(k) >= 0; }); });
+    if (!same.length) return null; var td = DOW[new Date().getDay()];
+    return (same.filter(function (x) { return x.day === td; })[0] || same[0]).day;
+  }
+  function reorderAsk(D) {   /* 물어볼 것이 있으면 { day, order, names } */
+    if (!D || D.sport !== 'gym' || !D.reord || !D.planDay) return null;
+    var x = dayEntry(D.planDay); if (!x || !(x.ex || []).length) return null;
+    var ss = setsOf(D.sid).slice().sort(function (a, b) { return String(a.done_at || a.created_at || '') < String(b.done_at || b.created_at || '') ? -1 : String(a.done_at || a.created_at || '') > String(b.done_at || b.created_at || '') ? 1 : 0; });
+    var did = []; ss.forEach(function (t) { if (did.indexOf(t.exercise_key) < 0) did.push(t.exercise_key); });
+    (D.queue || []).forEach(function (q) { if (did.indexOf(q.key) < 0) did.push(q.key); });
+    var old = x.ex.map(function (o) { return o.key; }), nw = did.filter(function (k) { return old.indexOf(k) >= 0; });
+    old.forEach(function (k) { if (nw.indexOf(k) < 0) nw.push(k); });
+    if (nw.join('\u0001') === old.join('\u0001')) return null;
+    var nm = {}; x.ex.forEach(function (o) { nm[o.key] = o.name || String(o.key).split(':').slice(1).join(':'); });
+    return { day: D.planDay, order: nw, names: nw.map(function (k) { return nm[k]; }) };
+  }
+  function reorderSave(ro) {
+    var x = dayEntry(ro.day); if (!x) return Promise.resolve(false);
+    var by = {}; (x.ex || []).forEach(function (o) { by[o.key] = o; });
+    var keep = x.ex.slice(); x.ex = ro.order.map(function (k) { return by[k]; }).filter(Boolean);
+    return planSave().then(function (ok) { if (!ok) x.ex = keep; return ok; });
+  }
   function startSession(sport, parts, title, queue, extra) {
     var pub = !!(S.com.cm && S.com.cm.enabled && S.pubNext);
     if (S.busy) return; S.busy = true;
@@ -700,6 +729,7 @@
       S.busy = false; if (r.error) { if (isMissing(r.error)) { S.missing = true; return render(); } return toast('시작하지 못했습니다 — ' + r.error.message, true); }
       S.draft = { sid: r.data.id, sport: sport, parts: parts, title: title || '', started: Date.now(), queue: queue, qi: 0, setNo: 1, phase: 'weight', weight: queue[0] ? (queue[0].w || lastWeight(queue[0].key) || '') : '', pace: lsGet('wk-pace') || 'normal', doneReps: 0, pub: !!r.data.is_public };
       if (extra) Object.assign(S.draft, extra);
+      if (sport === 'gym' && !S.draft.flow) { try { S.draft.planDay = planDayFor(queue); } catch (eP) {} }
       S.sessions.unshift(r.data); persist(); viewActive();
     }).catch(function (e) { S.busy = false; toast('시작하지 못했습니다. 인터넷 연결을 확인해 주시길 바랍니다', true); });
   }
@@ -738,7 +768,13 @@
       if (!r) return;
       if (r.error) return toast('저장하지 못했습니다 — ' + r.error.message, true);
       var i = S.sessions.findIndex(function (s) { return s.id === D.sid; }); if (i >= 0) S.sessions[i] = r.data;
+      var ro = null; try { ro = reorderAsk(D); } catch (eR) {}
       S.last = { s: r.data, sets: setsOf(D.sid), laps: D.flow ? (D.laps || []) : null, flow: D.flow ? D.flow.name : null, coach: coachDone(D) }; titleSync(false); S.draft = null; lsDel(DRAFT_KEY); S.queue = []; S.sel = []; S.pick = false; render();
+      if (ro) setTimeout(function () {
+        var dl = (KEYS.filter(function (k) { return k[0] === ro.day; })[0] || ['', ''])[1];
+        confirmDlg('운동 순서가 바뀌었습니다', '오늘은 <b>' + ro.names.map(esc).join(' → ') + '</b> 순서로 하셨습니다. ' + esc(dl) + '요일 루틴을 이 순서로 저장하시겠습니까? 저장하지 않으면 루틴은 그대로 둡니다.', '이 순서로 저장')
+          .then(function (ok) { if (!ok) return; reorderSave(ro).then(function (sv) { if (sv) toast(dl + '요일 루틴의 순서를 바꿨습니다'); }); });
+      }, 400);
     }).catch(function () { toast('저장하지 못했습니다. 인터넷 연결을 확인해 주시길 바랍니다', true); });
   }
   function viewDone() {
@@ -1358,7 +1394,7 @@
       var it = null;
       for (var i = D.qi + 1; i < D.queue.length; i++) if (D.queue[i].key === k) { it = D.queue.splice(i, 1)[0]; break; }
       if (!it) it = mkQItem(k); if (!it) return toast('종목을 찾지 못했습니다', true);
-      D.queue.splice(pos, 0, it); D.qi = pos; D.setNo = (it.dn || 0) + 1; D.phase = 'weight'; D.weight = (it.w || lastWeight(it.key)) || '';
+      D.queue.splice(pos, 0, it); D.reord = 1; D.qi = pos; D.setNo = (it.dn || 0) + 1; D.phase = 'weight'; D.weight = (it.w || lastWeight(it.key)) || '';
       persist(); viewActive(); window.scrollTo(0, 0); toast(it.name + '부터 합니다');
     },
     skipEx: function () { var D = S.draft; D.qi++; D.setNo = ((curEx() || {}).dn || 0) + 1; if (!curEx()) return confirmFinish(true); D.weight = (curEx().w || lastWeight(curEx().key)) || ''; D.phase = 'weight'; persist(); viewActive(); },
