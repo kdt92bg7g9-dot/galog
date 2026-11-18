@@ -404,3 +404,17 @@ button.ds-recent .rct,.ds-recent button.rct{cursor:pointer}
 .coach-auto b{flex:none;font-size:12px;padding:3px 9px;border-radius:999px;background:var(--gold);color:var(--goldink,#fff)}
 .coach-auto span{flex:1 1 200px;min-width:0}
 .coach-auto .btn{flex:none}
+
+/* 쉬는 시간 숨 고르기 안내(2026-11-18 대표 지시 — 누르는 것 없이 보기만): 4초 들이쉬고 6초 내쉬는 움직임. 움직임 줄이기 설정이면 글만 */
+.breath-w{display:flex;flex-direction:column;align-items:center;gap:8px;margin:12px auto 0;max-width:340px;padding:14px 12px 12px;border-radius:14px;background:var(--surf);border:1px solid var(--hair2)}
+.breath{width:64px;height:64px;display:grid;place-items:center}
+.breath span{display:block;width:60px;height:60px;border-radius:50%;background:var(--ok);opacity:.28;transform:scale(.5);animation:wkBreath 10s ease-in-out infinite}
+.breath-t{position:relative;display:grid;margin:0;min-height:1.6em;font-size:15px;font-weight:700;line-height:1.6;text-align:center;color:var(--ink)}
+.breath-t span{grid-area:1/1}
+.breath-t .bi{animation:wkBreathIn 10s linear infinite}
+.breath-t .bx{opacity:0;animation:wkBreathOut 10s linear infinite}
+.breath-t .bs{display:none}
+@keyframes wkBreath{0%{transform:scale(.5);opacity:.22}40%{transform:scale(1);opacity:.5}100%{transform:scale(.5);opacity:.22}}
+@keyframes wkBreathIn{0%,36%{opacity:1}42%,96%{opacity:0}100%{opacity:1}}
+@keyframes wkBreathOut{0%,36%{opacity:0}42%,96%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.breath span{animation:none;transform:scale(.8);opacity:.35}.breath-t .bi,.breath-t .bx{display:none}.breath-t .bs{display:block}}

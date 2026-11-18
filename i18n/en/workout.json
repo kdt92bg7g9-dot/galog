@@ -2728,5 +2728,10 @@
  "</b> 순서로 하셨습니다. ": "</b>. ",
  "요일 루틴을 이 순서로 저장하시겠습니까? 저장하지 않으면 루틴은 그대로 둡니다.": " routine — save it in this order? Otherwise the routine stays as it is.",
  "이 순서로 저장": "Save this order",
- "요일 루틴의 순서를 바꿨습니다": " routine order updated"
+ "요일 루틴의 순서를 바꿨습니다": " routine order updated",
+ "쉬는 동안 코로 천천히 들이쉬고 입으로 길게 내쉬어 보시길 바랍니다": "While you rest, breathe in slowly through your nose and out slowly through your mouth",
+ "코로 천천히 들이쉽니다": "Breathe in slowly through your nose",
+ "입으로 길게 내쉽니다": "Breathe out slowly through your mouth",
+ "천천히 들이쉬고, 길게 내쉽니다": "Slow breath in, long breath out",
+ "숨이 차거나 어지러우면 편한 대로 숨 쉬시길 바랍니다.": "If you feel short of breath or dizzy, just breathe however feels comfortable."
 }

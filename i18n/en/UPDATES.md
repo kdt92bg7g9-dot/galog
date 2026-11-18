@@ -1,3 +1,7 @@
+## v3.53.141 — Breathing cue during rest (2026-11-18)
+
+- The rest screen in Workouts now shows a moving cue for breathing in and out. Nothing to tap — just follow along.
+
 ## v3.53.140 — Changed your exercise order? Keep it in your routine (2026-11-18)
 
 - If you change the exercise order during a workout, you'll be asked at the end whether to save that order to the day's routine.
