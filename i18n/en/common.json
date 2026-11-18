@@ -4818,5 +4818,14 @@
  "ㅇㄹㅅ": "Resume",
  "ㅅㅍㅊ": "Sports",
  "<a href=\"/admin-console.html\" aria-label=\"ADMIN CONSOLE 열기 (최고관리자 전용)\">관리자 화면 <span aria-hidden=\"true\">›</span></a>": "<a href=\"/admin-console.html\" aria-label=\"Open ADMIN CONSOLE (super admin only)\">Admin <span aria-hidden=\"true\">›</span></a>",
- "<a href=\"login.html\">DATASMITH 로그인</a>": "<a href=\"login.html\">Sign in to DATASMITH</a>"
+ "<a href=\"login.html\">DATASMITH 로그인</a>": "<a href=\"login.html\">Sign in to DATASMITH</a>",
+ "이름 없음": "No name",
+ "<span class=\"tag\">최고관리자</span>": "<span class=\"tag\">Super admin</span>",
+ "<button type=\"button\" class=\"x\" data-x=\"1\" aria-label=\"닫기\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg></button></div>": "<button type=\"button\" class=\"x\" data-x=\"1\" aria-label=\"Close\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg></button></div>",
+ "비밀번호 바꾸기": "Change password",
+ "DATASMITH 로그인 비밀번호": "Your DATASMITH sign-in password",
+ "지금 플랜 · 이용 코드": "Current plan · access code",
+ "받을 알림 고르기": "Choose which notifications you get",
+ "절차를 확인한 뒤 계정과 기록을 지웁니다": "Review the steps, then delete your account and records",
+ "로그아웃</button></div>": "Sign out</button></div>"
 }

@@ -1,3 +1,6 @@
+## v3.53.184 — A quicker way to your account (2026-11-19)
+
+- Tap the circle at the top right to open a sheet with password, plan, notification settings and support.
 ## v3.53.183 — Service descriptions in the Terms tidied (2026-11-19)
 
 - Descriptions of discontinued features were removed from the Terms of Service.

@@ -1182,3 +1182,85 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
     })();
   } catch (e) {}
 })();
+
+/* 내 계정 창(2026-11-19 대표 지시 「이런 식으로 하고 싶어」 — 가계부의 내 계정 창과 같은 모양을 모든 화면에):
+   오른쪽 위 내 계정 동그라미를 누르면 이름 · 이메일 아래로 비밀번호 바꾸기 · 플랜 · 알림 설정 · 문의하기 · 약관 · 탈퇴가 한 줄씩 나옵니다.
+   새 기능 · 저장 없음 — 각 줄은 내 계정 화면의 그 자리로 갑니다. 되돌리기: 이 묶음 삭제 */
+(function () {
+  'use strict';
+  if (window.DS_ACCOUNT_SHEET) return;
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function me() {
+    var o = { name: '', email: '' };
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i); if (!/^sb-.*-auth-token$/.test(k)) continue;
+        var v = JSON.parse(localStorage.getItem(k) || 'null'), u = v && (v.user || (v.currentSession && v.currentSession.user));
+        if (u) { o.email = u.email || ''; var m = u.user_metadata || {}; o.name = m.display_name || m.name || m.full_name || ''; break; }
+      }
+    } catch (e) {}
+    return o;
+  }
+  function isSuper() { try { var v = JSON.parse(sessionStorage.getItem('ds-is-super') || 'null'); return !!(v && v.ok); } catch (e) { return false; } }
+  function css() {
+    if (document.getElementById('ds-acsh-css')) return;
+    var st = document.createElement('style'); st.id = 'ds-acsh-css';
+    st.textContent = '#ds-acsh{position:fixed;inset:0;z-index:2147483200;background:rgba(10,10,11,.45);display:flex;align-items:flex-end;justify-content:center}'
+      + '#ds-acsh .sh{width:100%;max-width:480px;max-height:90vh;max-height:90dvh;overflow:auto;background:#fff;color:#1A1A1D;border-radius:24px 24px 0 0;padding:0 20px calc(22px + env(safe-area-inset-bottom));box-sizing:border-box;font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;animation:dsAcUp .25s ease-out both}'
+      + '@keyframes dsAcUp{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}@media (prefers-reduced-motion:reduce){#ds-acsh .sh{animation:none}}'
+      + '#ds-acsh .hd{position:sticky;top:0;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:22px 0 16px;background:#fff}'
+      + '#ds-acsh .who{display:flex;gap:14px;align-items:center;min-width:0}#ds-acsh .av{flex:none;width:56px;height:56px;border-radius:50%;background:#1A1A1D;color:#fff;display:grid;place-items:center;font-size:22px;font-weight:800}'
+      + '#ds-acsh .nm{display:flex;flex-direction:column;gap:3px;min-width:0}#ds-acsh .nm b{font-size:18px;font-weight:800}#ds-acsh .nm span{font-size:14px;color:#6B6B6E;overflow-wrap:anywhere}'
+      + '#ds-acsh .tag{align-self:flex-start;font-size:12.5px;font-weight:700;border-radius:8px;padding:3px 9px;color:#5B46A8!important;background:#ECE8F8}'
+      + '#ds-acsh .x svg{width:20px!important;height:20px!important}#ds-acsh .x{flex:none;width:44px;height:44px;border:0;background:none;color:inherit;display:grid;place-items:center;cursor:pointer}'
+      + '#ds-acsh .row{display:flex;align-items:center;gap:12px;min-height:56px;padding:12px 4px;border-top:1px solid rgba(10,10,11,.1);color:#1A1A1D;text-decoration:none;font-size:15.5px}'
+      + '#ds-acsh .row .t{flex:1;display:flex;flex-direction:column;min-width:0}#ds-acsh .row b{font-weight:700}#ds-acsh .row small{font-size:13px;color:#6B6B6E}'
+      + '#ds-acsh .out{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin-top:14px;border-radius:12px;border:1.5px solid rgba(10,10,11,.22);background:#fff;color:#1A1A1D;font:inherit;font-size:16px;font-weight:700;cursor:pointer}'
+      + '#ds-acsh :is(a,button):focus-visible{outline:2px solid #1A1A1D;outline-offset:2px}';
+    document.head.appendChild(st);
+  }
+  var IC = { user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0', card: 'M3 6h18v12H3zM3 10h18', bell: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0', help: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01', doc: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6', out: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10' };
+  function ic(k) { return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + IC[k] + '"/></svg>'; }
+  function row(href, k, t, sub) { return '<a class="row" href="' + href + '">' + ic(k) + '<span class="t"><b>' + t + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span><span aria-hidden="true">›</span></a>'; }
+  function close() { var w = document.getElementById('ds-acsh'); if (w) w.remove(); }
+  function open() {
+    if (document.getElementById('ds-acsh')) return;
+    css();
+    var u = me(), ini = (u.name || u.email || '나').trim().charAt(0).toUpperCase();
+    var w = document.createElement('div'); w.id = 'ds-acsh'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', '내 계정');
+    w.innerHTML = '<div class="sh"><div class="hd"><span class="who"><span class="av" aria-hidden="true">' + esc(ini) + '</span><span class="nm"><b>' + esc(u.name || '이름 없음') + '</b><span>' + esc(u.email) + '</span>' + (isSuper() ? '<span class="tag">최고관리자</span>' : '') + '</span></span>'
+      + '<button type="button" class="x" data-x="1" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
+      + row('/account.html#pw-card', 'user', '비밀번호 바꾸기', 'DATASMITH 로그인 비밀번호')
+      + row('/account.html#plans', 'card', '플랜', '지금 플랜 · 이용 코드')
+      + row('/account.html#notif', 'bell', '알림 설정', '받을 알림 고르기')
+      + row('/support.html', 'help', '문의하기', 'admin@datasmith.co.kr')
+      + row('/policies/terms.html', 'doc', '이용약관')
+      + row('/policies/privacy.html', 'doc', '개인정보 처리방침')
+      + row('/account.html#wd-box', 'doc', '회원 탈퇴', '절차를 확인한 뒤 계정과 기록을 지웁니다')
+      + '<button type="button" class="out" data-out="1">' + ic('out') + '로그아웃</button></div>';
+    w.addEventListener('click', function (e) {
+      var t = e.target;
+      if (t === w || (t.closest && t.closest('[data-x]'))) return close();
+      var a = t.closest && t.closest('a.row');
+      if (a) {
+        /* 지금 화면이 내 계정이면: 주소 뒤 자리 이름만 바꾸고 다시 읽어, 그 화면이 원래 하던 대로 그 자리를 엽니다 */
+        var h = a.getAttribute('href'), hp = h.split('#');
+        if (hp[1] && /\/account\.html$/.test(location.pathname) && /\/account\.html$/.test(hp[0])) { e.preventDefault(); close(); location.hash = '#' + hp[1]; location.reload(); return; }
+        setTimeout(close, 0); return;
+      }
+      if (t.closest && t.closest('[data-out]')) {
+        var b = document.getElementById('cb-out') || document.getElementById('os-logout');
+        close(); if (b) b.click(); else location.href = '/account.html';
+      }
+    });
+    document.addEventListener('keydown', function k(e) { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', k); } });
+    document.body.appendChild(w);
+    var x = w.querySelector('.x'); if (x) try { x.focus(); } catch (e) {}
+  }
+  window.DS_ACCOUNT_SHEET = open;
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('#ds-cbar a.cb-ic[href$="/account.html"], #ds-pick a.me[href$="/account.html"]') : null;
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault(); e.stopPropagation(); open();
+  }, true);
+})();
