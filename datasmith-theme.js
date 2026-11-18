@@ -87,6 +87,40 @@
     var on = function () { if (!el.isConnected) { document.removeEventListener('ds:theme', on); return; } draw(); };
     document.addEventListener('ds:theme', on);
   };
+  /* 위쪽 줄의 화면 모드 단추(2026-11-18 대표 지시 「시스템 | 다크 | 라이트 버튼 상단에 삽입」): 넓은 화면은 세 칸을 나란히, 좁은 화면은 지금 모드 한 칸만 보이고 누를 때마다 다음 모드로.
+     자리는 data-ds-thbar 가 붙은 요소(공통 위쪽 줄 #cb-theme · 홈 #os-theme). 설정은 지금처럼 이 기기에만 저장합니다. */
+  var TB = [['system', '시스템', '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'], ['dark', '다크', '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'], ['light', '라이트', '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>']];
+  window.DS_THEME.mountBar = function (el) {
+    if (!el || el.getAttribute('data-ds-thbar') === 'on') return;
+    el.setAttribute('data-ds-thbar', 'on'); el.className = (el.className ? el.className + ' ' : '') + 'ds-thb'; el.setAttribute('role', 'radiogroup'); el.setAttribute('aria-label', '화면 모드');
+    function draw() {
+      var m = mode();
+      el.innerHTML = TB.map(function (x) { return '<button type="button" role="radio" aria-checked="' + (m === x[0]) + '" data-m="' + x[0] + '" title="화면 모드: ' + x[1] + '"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + x[2] + '</svg><span>' + x[1] + '</span></button>'; }).join('');
+    }
+    draw();
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-m]'); if (!b) return;
+      var narrow = false; try { narrow = window.matchMedia('(max-width:859px)').matches; } catch (er) {}
+      var to = b.getAttribute('data-m');
+      if (narrow) { var i = 0; TB.forEach(function (x, k) { if (x[0] === mode()) i = k; }); to = TB[(i + 1) % TB.length][0]; }
+      window.DS_THEME.set(to); draw();
+      if (narrow) { var nb = el.querySelector('button[aria-checked=true]'); if (nb) try { nb.focus(); } catch (er) {} }
+    });
+    var on = function () { if (!el.isConnected) { document.removeEventListener('ds:theme', on); return; } draw(); };
+    document.addEventListener('ds:theme', on);
+  };
+  window.DS_THEME.bars = function () { try { [].forEach.call(document.querySelectorAll('[data-ds-thbar]'), function (el) { window.DS_THEME.mountBar(el); }); } catch (e) {} };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', window.DS_THEME.bars); else window.DS_THEME.bars();
+  if (!document.getElementById('ds-thb-style')) {
+    var sb = document.createElement('style'); sb.id = 'ds-thb-style';
+    sb.textContent = '.ds-thb{display:inline-flex;align-items:center;gap:2px;flex:none;padding:3px;border:1px solid rgba(244,243,239,.22);border-radius:999px;margin:0 4px}'
+      + '.ds-thb button{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:0 10px;border:0;border-radius:999px;background:none;color:rgba(244,243,239,.72);font:inherit;font-size:12px;font-weight:600;line-height:1;cursor:pointer;white-space:nowrap}'
+      + '.ds-thb button:hover{color:#fff}.ds-thb button[aria-checked=true]{background:rgba(244,243,239,.16);color:#fff}'
+      + '.ds-thb button:focus-visible{outline:2px solid #C3B4F2;outline-offset:1px}'
+      + '@media (max-width:859px){.ds-thb{padding:0;border:0;margin:0}.ds-thb button{display:none;width:42px;height:42px;min-height:0;padding:0;justify-content:center;border-radius:13px;color:rgba(244,243,239,.82)}.ds-thb button[aria-checked=true]{display:inline-flex;background:none}.ds-thb button span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.ds-thb button svg{width:19px;height:19px}}'
+      + '@media (max-width:767px){.ds-thb button{width:38px;height:38px}}@media (max-width:359px){.ds-thb{display:none}}';
+    (document.head || root).appendChild(sb);
+  }
   /* 공통 모양 (서비스 색 변수가 있으면 따르고 없으면 기본값) */
   if (!document.getElementById('ds-th-style')) {
     var st = document.createElement('style'); st.id = 'ds-th-style';

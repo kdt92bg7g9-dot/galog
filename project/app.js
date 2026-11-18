@@ -80,7 +80,7 @@
   }
   function bar(p, lab) { return '<span class="pj-bar" role="progressbar" aria-label="' + esc(lab) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + p + '"><u style="width:' + Math.max(2, Math.min(100, p)) + '%"></u></span>'; }
   /* 글 대신 그림(2026-11-17 대표 지시 「읽지 않고 보는 순간 알게」): 동그라미 진행률 · 기한 알약 · 기간 줄 · 예산 줄 */
-  function ring(p, lab, sz) { sz = sz || 56; var c = Math.max(0, Math.min(100, p)); return '<span class="pj-ring" role="img" aria-label="' + esc(lab) + ' ' + c + '%" style="width:' + sz + 'px;height:' + sz + 'px"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="t" cx="18" cy="18" r="15.9155"/>' + (c ? '<circle class="f" cx="18" cy="18" r="15.9155" stroke-dasharray="' + c + ' ' + (100 - c) + '"/>' : '') + '</svg><b>' + c + '<i>%</i></b></span>'; }
+  function ring(p, lab, sz) { sz = sz || 56; var c = Math.max(0, Math.min(100, p)); return '<span class="pj-ring" role="img" aria-label="' + esc(lab) + ' ' + c + '%" style="--rs:' + sz + 'px;width:' + sz + 'px;height:' + sz + 'px"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="t" cx="18" cy="18" r="15.9155"/>' + (c ? '<circle class="f" cx="18" cy="18" r="15.9155" stroke-dasharray="' + c + ' ' + (100 - c) + '"/>' : '') + '</svg><b>' + c + '<i>%</i></b></span>'; }
   function dpill(d, done) { if (!d) return '<em class="pj-dp none">날짜 없음</em>'; var n = diff(d); return '<em class="pj-dp' + (done ? ' dn' : n < 0 ? ' late' : n <= 3 ? ' soon' : '') + '">' + dd(d) + '</em>'; }
   function tl(p) {
     if (!p.due_on) return '';

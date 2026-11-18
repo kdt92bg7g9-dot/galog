@@ -212,7 +212,7 @@ window.DS_LOGO = (function () {
 (function () { try { if (!window.DS_SAVEGUARD && !document.getElementById('ds-sg-js')) { var sg = document.createElement('script'); sg.id = 'ds-sg-js'; sg.src = '/datasmith-saveguard.js?v=01efec2a26'; document.head.appendChild(sg); } } catch (e) {} })();
 (function () { try { if (!window.DS_LEGAL_LINKS && !document.getElementById('ds-links-js')) { var lk = document.createElement('script'); lk.id = 'ds-links-js'; lk.src = '/datasmith-links.js?v=2b2e6ff091'; document.head.appendChild(lk); } } catch (e) {} })();
 (function () { try { if (!window.DS_LANG_READY && !document.getElementById('ds-lang-js')) { var lg = document.createElement('script'); lg.id = 'ds-lang-js'; lg.src = '/datasmith-lang.js?v=c06a1482b7'; document.head.appendChild(lg); } } catch (e) {} })();   /* KR / EN 전환 (2026-11-16) */
-(function () { try { if (!window.DS_THEME && !document.getElementById('ds-theme-js')) { var th = document.createElement('script'); th.id = 'ds-theme-js'; th.src = '/datasmith-theme.js?v=92370d62bb'; document.head.appendChild(th); } } catch (e) {} })();
+(function () { try { if (!window.DS_THEME && !document.getElementById('ds-theme-js')) { var th = document.createElement('script'); th.id = 'ds-theme-js'; th.src = '/datasmith-theme.js?v=397ef938b5'; document.head.appendChild(th); } } catch (e) {} })();
 (function () { try { if (document.getElementById('ds-st-js') || window.DS_SVCTOUR) return; var t = document.createElement('script'); t.id = 'ds-st-js'; t.src = '/service-tour.js?v=f163f48237'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 (function () { try { if (document.getElementById('ds-eng-js') || window.DS_ENGAGE) return; var t = document.createElement('script'); t.id = 'ds-eng-js'; t.src = '/datasmith-engage.js?v=f475e623a9'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 (function () { try { if (document.getElementById('ds-intro-js')) return; var s = document.createElement('script'); s.id = 'ds-intro-js'; s.src = '/service-intro.js?v=cdcc43a6ad'; s.defer = true; document.head.appendChild(s); } catch (e) {} })();
@@ -682,6 +682,7 @@ function __dsMountCbar() {
     + '<span class="cb-loc" id="cb-loc"></span>'
     + '<span class="cb-sp"></span>'
     + '<span class="cb-lang" role="group" aria-label="Language"><a href="#" data-ds-lang-to="kr" lang="ko"><span>KR</span></a><a href="#" data-ds-lang-to="en" lang="en"><span>EN</span></a></span>'
+    + '<span id="cb-theme" data-ds-thbar></span>'
     + (isLogin ? '' : '<a class="cb-ic" href="/?panel=search" id="cb-search" aria-label="통합 검색"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4-4"/></svg></a>')
     + '<a class="cb-ic" href="/?panel=notif" id="cb-bell" aria-label="알림 센터로 이동"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="cb-unread" id="cb-unread" hidden></span></a>'
     + '<a class="cb-ic" href="/account.html" aria-label="내 계정"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></a>'
@@ -741,6 +742,7 @@ function __dsMountCbar() {
   ].join('\n');
   document.head.appendChild(css);
   document.body.insertBefore(bar, document.body.firstChild);
+  try { if (window.DS_THEME && window.DS_THEME.bars) window.DS_THEME.bars(); } catch (e) {}   /* 화면 모드 단추(datasmith-theme.js) */
   /* fixed 전환 — 스크롤해도 상단바가 항상 화면 맨 위에 있습니다. 뒤 콘텐츠는 같은 높이의 스페이서가 밀어냅니다. */
   var spacer = document.createElement('div');
   spacer.id = 'ds-cbar-sp';
@@ -950,6 +952,8 @@ function __dsMountCbar() {
         rp.then(leave); setTimeout(leave, 700);
       });
     }
+    /* 2026-11-18 고침(대표: 「알림 버튼을 눌러도 안 켜짐」): 닫을 때 창을 화면에서 떼어 내는데 다시 열 때 붙이지 않아, 한 번 닫은 뒤로는 눌러도 보이지 않았습니다 → 열 때마다 화면에 붙어 있는지 확인 */
+    if (!pop.isConnected) document.body.appendChild(pop);
     popOpen = true;
     var b = bar.querySelector('#cb-bell'); if (b) b.setAttribute('aria-expanded', 'true');
     popItems = null; renderPop(); popLoad(); poll();
@@ -962,6 +966,7 @@ function __dsMountCbar() {
   });
   document.addEventListener('click', function (e) {
     if (!popOpen) return;
+    if (e.isTrusted === false) return;   /* 화면 안내 등이 대신 누른 누름으로는 알림 창을 닫지 않습니다(사람이 바깥을 눌렀을 때만) */
     var t = e.target;
     if (t && typeof t.closest === 'function' && (t.closest('#ds-cnpop') || t.closest('#cb-bell'))) return;
     closePop();

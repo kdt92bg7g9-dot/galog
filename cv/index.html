@@ -534,6 +534,7 @@ code{font-family:var(--mono);font-size:11px;background:var(--paper-2);padding:1p
 .sum__t{font-weight:600;color:var(--ink);flex:0 1 auto}
 .sum__o{color:var(--ink2);font-size:12.5px;flex:1 1 auto;min-width:0}
 .sum__p{color:var(--muted);font-family:var(--mono);font-size:10.5px;letter-spacing:.02em;white-space:nowrap;flex:0 0 auto}
+.sum__d{font-style:normal;color:var(--ink2);margin-left:4px}
 @media (max-width:640px){.sum__grp{grid-template-columns:1fr;gap:4px}.sum__row{flex-wrap:wrap}}
 @media print{
   #sec-summary{border-top:0!important;margin-top:16px!important;padding-top:0!important;break-after:page;page-break-after:always}
@@ -1421,7 +1422,7 @@ html[data-cv-acc],html[data-cv-acc] body,html[data-cv-acc] .docwrap{background:#
     .gate-foot,.foot,.footer,doc__foot,gate__foot,modal__foot,rail__foot{flex-wrap:wrap;row-gap:6px;column-gap:10px}
   }
 </style>
-<script src="/datasmith-saveguard.js?v=8260ea91e0"></script><script src="/datasmith-theme.js?v=7d229a4c85"></script><link rel="stylesheet" href="/datasmith-unify.css?v=cba6c33536"><script src="/datasmith-unify.js?v=fe28466b5a" defer></script></head>
+<script src="/datasmith-saveguard.js?v=8260ea91e0"></script><script src="/datasmith-theme.js?v=35a9b7db93"></script><link rel="stylesheet" href="/datasmith-unify.css?v=cba6c33536"><script src="/datasmith-unify.js?v=fe28466b5a" defer></script></head>
 <body>
 <div id="app"></div>
 <div id="modal-root"></div>
@@ -2593,6 +2594,32 @@ function hlList(arr) {
   return '<ul class="hl">' + list.map((t) => "<li>" + esc(t) + "</li>").join("") + "</ul>";
 }
 
+/* 기간 길이(2026-11-18 대표 지시 — 「2024년 1월 - 2025년 11월」 옆에 「1년 11개월」): 달까지 적힌 기간만 셉니다(시작 달과 끝 달을 모두 넣어 셈).
+   「현재」는 오늘까지, 「/」로 나눈 여러 기간은 더합니다. 해만 적힌 기간이나 읽을 수 없는 기간은 표시하지 않습니다. 적어 둔 기간 글은 바꾸지 않습니다. */
+const DUR_MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+function durPoint(t) {
+  t = String(t || "").trim();
+  if (/^(현재|재직\s*중|진행\s*중|present|now|current)/i.test(t)) { const d = new Date(); return d.getFullYear() * 12 + d.getMonth(); }
+  let m = /^(\d{4})\s*(?:년|[.\/])\s*(\d{1,2})\s*월?\.?$/.exec(t);
+  if (m && +m[2] >= 1 && +m[2] <= 12) return +m[1] * 12 + (+m[2] - 1);
+  m = /^([A-Za-z]{3})[a-z]*\.?\s+(\d{4})$/.exec(t);
+  if (m && DUR_MON[m[1].toLowerCase()]) return +m[2] * 12 + DUR_MON[m[1].toLowerCase()] - 1;
+  return null;
+}
+function periodDur(v) {
+  let tot = 0, n = 0;
+  String(v == null ? "" : v).split(/\s*[\/|·]\s*/).forEach((seg) => {
+    const pr = seg.split(/\s+[-–—~]\s+|\s*[–—~]\s*/);
+    if (pr.length !== 2) return;
+    const a = durPoint(pr[0]), b = durPoint(pr[1]);
+    if (a == null || b == null || b < a) return;
+    tot += b - a + 1; n++;
+  });
+  if (!n || tot <= 0) return "";
+  const y = Math.floor(tot / 12), mo = tot % 12;
+  if (LANG === "en") return [y ? y + (y === 1 ? " yr" : " yrs") : "", mo ? mo + (mo === 1 ? " mo" : " mos") : ""].filter(Boolean).join(" ");
+  return [y ? y + "년" : "", mo ? mo + "개월" : ""].filter(Boolean).join(" ");
+}
 function fmtPeriod(v) {
   return String(v == null ? "" : v).split(/\s*[|·]\s*/).filter(Boolean).join("<br />");
 }
@@ -2626,7 +2653,7 @@ function summaryHTML(secs){
       const org=plainText([it.org,eduShow(it.role,LANG)].filter(Boolean).join(' · '));
       const period=it.period?plainText(fmtPeriod(it.period)):'';
       if(!title&&!org&&!period) return '';
-      return '<div class="sum__row"><span class="sum__t">'+esc(title)+'</span><span class="sum__o">'+esc(org)+'</span><span class="sum__p">'+esc(period)+'</span></div>';
+      return '<div class="sum__row"><span class="sum__t">'+esc(title)+'</span><span class="sum__o">'+esc(org)+'</span><span class="sum__p">'+esc(period)+(periodDur(it.period)?' <i class="sum__d">('+esc(periodDur(it.period))+')</i>':'')+'</span></div>';
     }).filter(Boolean).join('');
     if(!rows) return '';
     return '<div class="sum__grp"><h3 class="sum__k">'+esc(s.title)+'</h3><div class="sum__rows">'+rows+'</div></div>';
@@ -2657,7 +2684,7 @@ function renderSection(sec, i) {
     body = '<div class="tl">' + items.map((it) =>
       '<div class="tl__item' + (it.image_url ? " has-img" : "") + '" id="item-' + esc(it.id) + '">' +
         (it.image_url ? '<div class="tl__media"><img src="' + esc(it.image_url) + '" alt="" loading="lazy" /></div>' : "") +
-        '<div class="tl__period">' + esc(fmtPeriod(it.period)) + "</div>" +
+        '<div class="tl__period">' + esc(fmtPeriod(it.period)) + (periodDur(it.period) ? '<b class="tl__dur">' + esc(periodDur(it.period)) + "</b>" : "") + "</div>" +
         '<div class="tl__body">' +
           (it.title ? "<h3>" + esc(it.title) + "</h3>" : "") +
           (it.org ? '<p class="tl__org">' + esc(it.org) + (it.role ? '<span class="role">' + esc(eduShow(it.role, LANG)) + "</span>" : "") + "</p>" : "") +
@@ -5658,7 +5685,7 @@ document.addEventListener('click', function (e) {
   }
 }, true);
 </script>
-<link rel="stylesheet" href="cv-responsive.css?v=4b8630420a" /><link rel="stylesheet" href="/datasmith-tokens.css?v=9db58e048e"><link rel="stylesheet" href="/cv/premium.css?v=0f6486d6a3"><link rel="stylesheet" href="/datasmith-shell.css?v=d381da1256">
+<link rel="stylesheet" href="cv-responsive.css?v=c51b2729a5" /><link rel="stylesheet" href="/datasmith-tokens.css?v=9db58e048e"><link rel="stylesheet" href="/cv/premium.css?v=0f6486d6a3"><link rel="stylesheet" href="/datasmith-shell.css?v=d381da1256">
 <script src="cv-ui.js?v=fd5b4b76bb" defer></script>
 <script src="cv-wording.js?v=9784c34d99" defer></script>
 <script src="/datasmith-insight.js?v=0ce8d935cb" defer></script>

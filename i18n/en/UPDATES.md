@@ -1,3 +1,9 @@
+## v3.53.132 — Notification panel fix · Display mode in the top bar (2026-11-18)
+
+- Fixed the notification panel not reopening when you tapped the bell on service screens.
+- You can now switch display mode (System · Dark · Light) right from the top bar.
+- Résumé periods now show their length alongside, such as "1 yr 11 mos."
+
 ## v3.53.131 — A daily star wheel in Tailstar (2026-11-18)
 
 - You can spin the star wheel once a day. On a new day, the daily gift and the wheel open one after the other.

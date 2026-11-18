@@ -4751,5 +4751,7 @@
  "계획서(Project)도 서비스 하나입니다. 7일 무료 체험에는 함께 들어 있고, 유료 플랜에서는 고른 서비스에 계획서가 있어야 쓸 수 있습니다. 적어 둔 기록은 그대로 보관됩니다. 기준은 이용약관을 따르며 바뀔 수 있습니다.": "Plans (Project) is a service like the others. It is included in the 7-day free trial, and on a paid plan it is available when Plans is one of the services you choose. Your records are kept as they are. The terms of service apply and may change.",
  "으로 시작합니다. 가입하면 Business를 제외한 모든 서비스를 바로 쓸 수 있습니다.": " to start. Once you sign up, every service except Business is available right away.",
  "사업자 전용 플랜은 메신저로 문의하기": "Ask about the business plan in the messenger",
- "숙박": "="
+ "숙박": "=",
+ "화면 모드": "Display mode",
+ "\" title=\"화면 모드: ": "\" title=\"Display mode: "
 }

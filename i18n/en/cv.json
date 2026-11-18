@@ -1509,5 +1509,7 @@
   "명": " people"
  },
  "@cmp": {},
- "<b class=\"cvstart__t\">쓰던 이력서가 있으십니까?</b>": "<b class=\"cvstart__t\">Already have a résumé?</b>"
+ "<b class=\"cvstart__t\">쓰던 이력서가 있으십니까?</b>": "<b class=\"cvstart__t\">Already have a résumé?</b>",
+ "년": " yr",
+ "개월": " mo"
 }
