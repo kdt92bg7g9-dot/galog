@@ -10,9 +10,9 @@
   var ORDER = ['asset', 'pet', 'cv', 'workout', 'envelope', 'business', 'project', 'mine', 'shared'];
   var SVC = {
     asset: { l: 'A', n: 'Asset', k: '가계부', d: '#8FBFE3', c: '#2E6E99' },
-    pet: { l: 'P', n: 'Pet', k: '반려동물', d: '#7FD1B9', c: '#0F4A3F' },
+    pet: { l: 'P', n: 'Pet', k: '펫케어', d: '#7FD1B9', c: '#0F4A3F' },
     cv: { l: 'C', n: 'CV', k: '이력서', d: '#C0CE7A', c: '#5F6E1E' },
-    workout: { l: 'W', n: 'Workout', k: '운동', d: '#F0A58F', c: '#9A3D2B' },
+    workout: { l: 'W', n: 'Workout', k: '스포츠', d: '#F0A58F', c: '#9A3D2B' },
     envelope: { l: 'E', n: 'Envelope', k: '경조사', d: '#D79AAE', c: '#94506A' },
     business: { l: 'B', n: 'Business', k: '매출·손익', d: '#E8B04B', c: '#8A5F10' },
     project: { l: '/', n: 'Project', k: '계획서', d: '#9AA6F2', c: '#3B4699' },

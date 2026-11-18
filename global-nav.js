@@ -178,8 +178,8 @@ window.DS_LOGO = (function () {
 (function () { try { if (!document.getElementById('ds-ia-js')) { var ia = document.createElement('script'); ia.id = 'ds-ia-js'; ia.src = '/datasmith-inapp.js?v=07f5b38c55'; document.head.appendChild(ia); } } catch (e) {} })();
 /* 이탈 줄이기(v3.16.13): 홈 「이어서 하기」 · 로그인 도움 · 플랜 화면 도움 — 되돌리기: 이 한 줄 삭제 */
 /* v3.33.0 홈 「한 줄로 바로 적기」(본체 /datasmith-qa.js · 되돌리기: 이 줄 삭제) */
-(function () { try { if (/^\/(index\.html)?$/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-qa-js')) { var qj = document.createElement('script'); qj.id = 'ds-qa-js'; qj.src = '/datasmith-qa.js?v=6990fb58e0'; qj.defer = true; document.head.appendChild(qj); } } catch (e) {} })();
-(function () { try { if (!document.getElementById('ds-nudge-js')) { var nd = document.createElement('script'); nd.id = 'ds-nudge-js'; nd.src = '/datasmith-nudge.js?v=c6fc15dc3d'; nd.defer = true; document.head.appendChild(nd); } } catch (e) {} })();
+(function () { try { if (/^\/(index\.html)?$/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-qa-js')) { var qj = document.createElement('script'); qj.id = 'ds-qa-js'; qj.src = '/datasmith-qa.js?v=1863c4adce'; qj.defer = true; document.head.appendChild(qj); } } catch (e) {} })();
+(function () { try { if (!document.getElementById('ds-nudge-js')) { var nd = document.createElement('script'); nd.id = 'ds-nudge-js'; nd.src = '/datasmith-nudge.js?v=5de1343e14'; nd.defer = true; document.head.appendChild(nd); } } catch (e) {} })();
 /* 공유 기록 실시간 반영(v3.16.12): 연결된 사람이 공유 기록을 바꾸면 새로고침 없이 반영 — 되돌리기: 이 한 줄 삭제 */
 (function () { try { if (!document.getElementById('ds-sync-js')) { var sy = document.createElement('script'); sy.id = 'ds-sync-js'; sy.src = '/datasmith-sync.js?v=e481975169'; sy.defer = true; document.head.appendChild(sy); } } catch (e) {} })();
 (function () { try { if (!document.getElementById('ds-live-js')) { var lv = document.createElement('script'); lv.id = 'ds-live-js'; lv.src = '/datasmith-live.js?v=1137acf16d'; lv.defer = true; document.head.appendChild(lv); } } catch (e) {} })();
@@ -208,15 +208,15 @@ window.DS_LOGO = (function () {
 /* v3.9.0 TRIAL-END: 7일 무료 체험 종료 → 설문 → 플랜 추천 → 이용 코드 자동 발급(SQL 1085 가 있을 때만 동작) — 되돌리기: 아래 한 줄 삭제 */
 (function () { try { if (!/^\/admin-/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-te-js')) { var te = document.createElement('script'); te.id = 'ds-te-js'; te.src = '/datasmith-trial-end.js?v=bd65c26928'; te.defer = true; document.head.appendChild(te); } } catch (e) {} })();
 /* v2.82.0 FEEDBACK: 서비스 평가 카드(SQL 1037 이 있을 때만 동작) — 되돌리기: 이 줄 삭제 */
-(function () { try { if (/^\/(asset|pet|cv|workout|business|envelope)(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-fb-js')) { var fb = document.createElement('script'); fb.id = 'ds-fb-js'; fb.src = '/datasmith-feedback.js?v=d1a0640dbc'; fb.defer = true; document.head.appendChild(fb); } } catch (e) {} })();
+(function () { try { if (/^\/(asset|pet|cv|workout|business|envelope)(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-fb-js')) { var fb = document.createElement('script'); fb.id = 'ds-fb-js'; fb.src = '/datasmith-feedback.js?v=1452aa2d03'; fb.defer = true; document.head.appendChild(fb); } } catch (e) {} })();
 (function () { try { if (!window.DS_RATELIMIT && !document.getElementById('ds-rl-js')) { var rl = document.createElement('script'); rl.id = 'ds-rl-js'; rl.src = '/datasmith-ratelimit.js?v=8882971905'; document.head.appendChild(rl); } } catch (e) {} })();
 (function () { try { if (!window.DS_SAVEGUARD && !document.getElementById('ds-sg-js')) { var sg = document.createElement('script'); sg.id = 'ds-sg-js'; sg.src = '/datasmith-saveguard.js?v=01efec2a26'; document.head.appendChild(sg); } } catch (e) {} })();
 (function () { try { if (!window.DS_LEGAL_LINKS && !document.getElementById('ds-links-js')) { var lk = document.createElement('script'); lk.id = 'ds-links-js'; lk.src = '/datasmith-links.js?v=259d2d132b'; document.head.appendChild(lk); } } catch (e) {} })();
 (function () { try { if (!window.DS_LANG_READY && !document.getElementById('ds-lang-js')) { var lg = document.createElement('script'); lg.id = 'ds-lang-js'; lg.src = '/datasmith-lang.js?v=c06a1482b7'; document.head.appendChild(lg); } } catch (e) {} })();   /* KR / EN 전환 (2026-11-16) */
 (function () { try { if (!window.DS_THEME && !document.getElementById('ds-theme-js')) { var th = document.createElement('script'); th.id = 'ds-theme-js'; th.src = '/datasmith-theme.js?v=0985697558'; document.head.appendChild(th); } } catch (e) {} })();
 (function () { try { return;   /* 2026-11-19 대표 지시: 튜토리얼을 없앰 — 서비스 안내(service-tour.js)를 불러오지 않습니다 */
-  if (document.getElementById('ds-st-js') || window.DS_SVCTOUR) return; var t = document.createElement('script'); t.id = 'ds-st-js'; t.src = '/service-tour.js?v=0f3edab042'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
-(function () { try { if (document.getElementById('ds-eng-js') || window.DS_ENGAGE) return; var t = document.createElement('script'); t.id = 'ds-eng-js'; t.src = '/datasmith-engage.js?v=a13b12deb9'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+  if (document.getElementById('ds-st-js') || window.DS_SVCTOUR) return; var t = document.createElement('script'); t.id = 'ds-st-js'; t.src = '/service-tour.js?v=f340f35a88'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+(function () { try { if (document.getElementById('ds-eng-js') || window.DS_ENGAGE) return; var t = document.createElement('script'); t.id = 'ds-eng-js'; t.src = '/datasmith-engage.js?v=38b62c9318'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 (function () { try { if (document.getElementById('ds-intro-js')) return; var s = document.createElement('script'); s.id = 'ds-intro-js'; s.src = '/service-intro.js?v=cdcc43a6ad'; s.defer = true; document.head.appendChild(s); } catch (e) {} })();
 function __dsMountSvc() {
   var path = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '');
@@ -544,7 +544,7 @@ function __dsMountSvc() {
   /* ===== 로그인 직후 플랜 상태 알림 (실제 DB 기준 · 5초 후 자동 소멸) ===== */
   var TIER_KO = { free:'입문', plus:'견습', premium:'숙련', elite:'달인', master:'명장', business:'Business', super:'장인' };
   var TIER_COL = { super:'#F2D98A', master:'#F2D98A', elite:'#E3C98F', premium:'#C9B8E8', plus:'#8FBFE3', free:'#8E8D8A', business:'#E8B04B' };
-  var SVC_KO = { asset:'가계부 (Asset)', pet:'반려동물 (Pet)', cv:'이력서 (CV)', workout:'운동 (Workout)', business:'매출·손익 (Business)', envelope:'경조사 (Envelope)' };
+  var SVC_KO = { asset:'가계부', pet:'펫케어', cv:'이력서', workout:'스포츠', business:'매출·손익 (Business)', envelope:'경조사 (Envelope)' };
   function showToast(html, ms) {
     try {
       var prev = document.getElementById('ds-navtoast');
@@ -817,7 +817,7 @@ function __dsMountCbar() {
       if (out) out.hidden = !s;
       if (!s) { var u = bar.querySelector('#cb-unread'); if (u) u.hidden = true; window.__dsCommonUnread = 0; return; }
       try { if (window.DS_ME) window.DS_ME.fromUser(s.user); } catch (e) {}
-      try { window.__dsA2hsUid = s.user && s.user.id; if (window.__dsA2hs) window.__dsA2hs(window.__dsA2hsUid); else if (!document.querySelector('script[src*="install-prompt"]')) { var ip = document.createElement('script'); ip.src = '/install-prompt.js?v=886bfadc8b'; ip.defer = true; document.head.appendChild(ip); } } catch (e) {}
+      try { window.__dsA2hsUid = s.user && s.user.id; if (window.__dsA2hs) window.__dsA2hs(window.__dsA2hsUid); else if (!document.querySelector('script[src*="install-prompt"]')) { var ip = document.createElement('script'); ip.src = '/install-prompt.js?v=d51c6bde0f'; ip.defer = true; document.head.appendChild(ip); } } catch (e) {}
       return sb2.rpc('my_unread_count').then(function (ru) {
         var n = (ru && ru.data) || 0;
         window.__dsCommonUnread = n;
@@ -848,7 +848,7 @@ function __dsMountCbar() {
      · 항목 클릭 → 읽음 처리 후 해당 서비스 화면(href)으로 이동. 「모두 읽음」 지원.
      · 벨은 원래 <a href="/?panel=notif"> (JS 미동작 시 폴백 링크로 남깁니다). */
   var pop = null, popOpen = false, popItems = null, popLoaded = false;
-  function popSvc(s) { return ({ asset: '가계부 (Asset)', pet: '반려동물 (Pet)', cv: '이력서 (CV)', workout: '운동 (Workout)', business: '매출·손익 (Business)', envelope: '경조사 (Envelope)', os: 'DATASMITH' })[s] || 'DATASMITH'; }
+  function popSvc(s) { return ({ asset: '가계부', pet: '펫케어', cv: '이력서', workout: '스포츠', business: '매출·손익 (Business)', envelope: '경조사 (Envelope)', os: 'DATASMITH' })[s] || 'DATASMITH'; }
   function popEsc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -1126,6 +1126,14 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
       'html[data-ds-skin]{--ds-cbar-h:58px!important}',
       /* 2026-11-19 대표 지시(본문도 가계부 모양으로): 서비스마다 다르던 바탕 물감을 걷고 가계부와 같은 바탕 하나로 */
       'html[data-ds-skin][data-ds-theme="light"]{--sk-bg:#F4F3EF}html[data-ds-skin][data-ds-theme="light"] body{background:#F4F3EF!important;background-image:none!important}',
+      /* 2026-11-19 대표 지시(본문도 가계부 모양으로): 단추 · 입력칸 · 카드 · 아래쪽 떠 있는 단추를 가계부와 같은 모양으로 — 둥근 모서리 12 · 그림자 없음 · 가는 테두리 */
+      'html[data-ds-skin] :is(#app,#view,main,.main,.app) :is(.btn,.btn-primary,.btn-line,.btn-ghost){border-radius:12px!important;box-shadow:none!important;background-image:none!important;letter-spacing:-.01em!important;text-transform:none!important}',
+      'html[data-ds-skin] :is(#app,#view,main,.main,.app) :is(.btn-sm,.btn--sm,.btn.sm){border-radius:10px!important}',
+      'html[data-ds-skin] :is(#app,#view,main,.main,.app) :is(input[type=text],input[type=number],input[type=email],input[type=date],input[type=time],input[type=tel],input[type=search],input[type=url],input:not([type]),select,textarea){border-radius:12px!important;border:1.5px solid var(--u-hair2,rgba(10,10,11,.22))!important;background-color:var(--u-surf,#fff)!important;box-shadow:none!important}',
+      'html[data-ds-skin] :is(#app,#view,main,.main,.app) :is(input[type=text],input[type=number],input[type=email],input[type=date],input[type=time],input[type=tel],input[type=search],input[type=url],input:not([type]),select,textarea):focus{outline:2px solid var(--u-acc,var(--gold,#6E58B8))!important;outline-offset:1px!important}',
+      'html[data-ds-skin] :is(#app,#view,main,.main,.app) :is(.card,.panel,.seccard){border-radius:18px!important;box-shadow:none!important;border:1px solid var(--u-hair,rgba(10,10,11,.12))!important}',
+      'html[data-ds-skin] :is(#ds-back,#ds-reload){background:#fff!important;color:var(--u-ink,#1A1A1D)!important;border:1px solid var(--u-hair,rgba(10,10,11,.14))!important;box-shadow:0 6px 16px -10px rgba(10,10,11,.35)!important}',
+      'html[data-ds-skin] #ds-beta-pill{--ds-beta-bg:#fff;--ds-beta-ink:#6B6B6E;--ds-beta-line:rgba(10,10,11,.14);box-shadow:none!important}',
       'html[data-ds-skin] .lvi-card{background:#fff!important;color:#1A1A1D!important;border-color:rgba(10,10,11,.12)!important;box-shadow:0 18px 40px -22px rgba(10,10,11,.35)!important}html[data-ds-skin] .lvi-card *{color:inherit}html[data-ds-skin] .lvi-card .lvi-btn{color:#6B6B6E!important}html[data-ds-skin] .lvi-card .lvi-btn.pri{background:#1A1A1D!important;color:#fff!important}',
       'html[data-ds-skin] #ds-cbar{left:0!important;right:0!important;width:auto!important;max-width:none!important;margin:0!important;transform:none!important;height:calc(58px + env(safe-area-inset-top))!important;padding:env(safe-area-inset-top) 12px 0 14px!important;gap:8px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:var(--sk-bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:var(--sk-ink)!important}',
       'html[data-ds-skin] #ds-cbar::before,html[data-ds-skin] #ds-cbar::after{display:none!important;content:none!important}',

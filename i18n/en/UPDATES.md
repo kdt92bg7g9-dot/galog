@@ -1,3 +1,6 @@
+## v3.53.182 — One look across every service (2026-11-19)
+
+- Buttons and fields in pet care, resume and sports now match the ledger, and service names read the same on every screen.
 ## v3.53.181 — A simpler screen (2026-11-19)
 
 - Start a record from the row near the top of the screen. Every service now shares the same background.
