@@ -1,3 +1,6 @@
+## v3.53.190 — Terms and Privacy Policy tidied to match the current app (2026-11-19)
+
+- Descriptions of discontinued features were tidied. No new information is collected.
 ## v3.53.189 — Plans have ended (2026-11-19)
 
 - Plan tiers, the 7-day free trial and access codes have ended. For now, members can use the services currently offered.
