@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko" data-semteo="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co">
+<meta name="robots" content="noindex,nofollow">
+<title>셈터 미리 보기 · DATASMITH</title>
+<script src="/datasmith-theme.js?v=35a9b7db93"></script>
+<link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.min.css?v=80e2dfd22f">
+<link rel="stylesheet" href="/semteo/app.css?v=10ee37a7a3">
+<link rel="icon" href="/favicon.svg?v=b93e3387cd" type="image/svg+xml">
+</head>
+<body>
+<div id="gate" class="gate"><p>확인하는 중입니다</p></div>
+<div id="app" hidden>
+  <div class="pv">미리 보기 · 예시 데이터이며 저장되지 않습니다</div>
+  <header class="top">
+    <button type="button" id="spBtn" class="sp-btn" aria-haspopup="dialog"><i class="dot" id="spDot"></i><span id="spName">전체</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+    <span class="brand">셈터 <small>by DATASMITH</small></span>
+  </header>
+  <nav class="tabs" id="tabs" aria-label="공간 메뉴" hidden>
+    <button type="button" data-tab="dash" class="on">대시보드</button>
+    <button type="button" data-tab="manage">관리</button>
+    <button type="button" data-tab="report">보고서</button>
+    <button type="button" data-tab="settings">설정</button>
+  </nav>
+  <main id="view" class="view"></main>
+  <button type="button" id="fab" class="fab"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>적기</button>
+</div>
+<div id="sheetWrap" class="sheet-wrap" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
+<script src="/semteo/app.js?v=dfec668948" defer></script>
+</body>
+</html>
