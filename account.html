@@ -179,7 +179,7 @@ body>.card{max-width:720px!important;width:100%;border-radius:22px!important;box
   <div class="msg" id="msg" role="status"></div>
 </div>
 
-<div class="card rise d1" id="me-color-card">
+<div class="card rise d1" id="me-color-card" hidden style="display:none" data-closed="2026-11-19">
   <h2>나의 색</h2>
   <p class="sub">옛 장인은 다루는 재료의 색으로 불렸습니다. 내 데이터의 장인은 나 자신입니다. 이름에 입힐 색을 고르시길 바랍니다.</p>
   <div id="me-color"></div>
@@ -198,7 +198,7 @@ body>.card{max-width:720px!important;width:100%;border-radius:22px!important;box
 <div class="card rise d2" id="mship">
   <h2>플랜</h2>
   <p class="sub" id="ms-sub">불러오고 있습니다</p>
-  <div id="ms-ent" class="warn"></div>
+  <div id="ms-ent" class="warn" hidden style="display:none!important" data-closed="2026-11-19"></div>
   <div class="row"><button class="primary" id="btn-plans">플랜 변경</button><button id="btn-console" style="display:none">DATASMITH ADMIN CONSOLE</button></div>
   <div id="ms-plans" style="display:none;margin-top:14px">
     <div id="ms-cards"></div>
@@ -210,7 +210,7 @@ body>.card{max-width:720px!important;width:100%;border-radius:22px!important;box
 </div>
 
 
-<div class="card rise d2" id="storage" style="display:none">
+<div class="card rise d2" id="storage" hidden data-closed="2026-11-19" style="display:none!important">
   <h2>저장 용량</h2>
   <p class="sub" id="st-sub">불러오고 있습니다</p>
   <div style="height:6px;border:1px solid var(--hair);margin-top:12px" aria-hidden="true"><div id="st-bar" style="height:100%;width:0;background:var(--white);transition:width .4s"></div></div>
@@ -740,7 +740,7 @@ $('btn-del').onclick=async function(){
 <script src="/global-nav.js?v=2.74.8" defer></script>
 <script src="/install-prompt.js?v=ddc56064b4" defer></script>
 <script src="/datasmith-version.js?v=6d6aa4db2e" defer></script>
-<script src="/os-notify-prefs.js?v=501149b014" defer></script>
+<script src="/os-notify-prefs.js?v=d48ac78c1e" defer></script>
 <script>
 /* 연동된 로그인: 소셜 계정을 기존 계정에 연결/해제 (Supabase Manual Linking 설정 필요) */
 (function(){
@@ -786,9 +786,9 @@ $('btn-del').onclick=async function(){
 <script>
 (function(){
   var sbx=window.__dsSb||sb;
-  var SV=[['asset','가계부 (Asset)',1],['pet','반려동물 (Pet)',1],['workout','운동 (Workout)',1],['business','매출·손익 (Business)',1]];
+  var SV=[['asset','가계부',1],['pet','펫케어',1],['workout','스포츠',1]];   /* 2026-11-19 대표 지시(화면 캡처에 표시) — 함께 쓰기는 가계부 · 펫케어 · 스포츠만(매출·손익 · 홈 캘린더 줄은 뺌, 켜 둔 공유는 그대로) */
   var EWSV=['everwalk','무지개 산책 (Pet Everwalk)',1],ewOk=false;
-  var CALSV=['calendar','홈 캘린더 (내가 넣은 일정)',1],calOk=false;   /* 캘린더 공유(SQL 1123): 서버가 준비된 경우에만 스위치를 보입니다 */   /* 항목 이름은 한글 먼저(영어를 몰라도 알 수 있게), 순서는 A·P·W·B */
+  var CALSV=['calendar','홈 캘린더 (내가 넣은 일정)',1],calOk=false,CAL_HIDE=true;   /* 캘린더 공유(SQL 1123): 서버가 준비된 경우에만 스위치를 보입니다 */   /* 항목 이름은 한글 먼저(영어를 몰라도 알 수 있게), 순서는 A·P·W·B */
   var BM=[['report','대시보드·보고서'],['entry','매출·비용 입력'],['inv','재고'],['fix','고정비'],['asset','자산·감가상각'],['tax','세금 계산'],['ar','거래처·미수/미지급'],['goal','월 목표'],['cats','항목 관리']],BL={none:'없음',view:'보기',edit:'편집'};
   var BP={all:['전체 편집',{report:'edit',entry:'edit',inv:'edit',fix:'edit',asset:'edit',tax:'edit',ar:'edit',goal:'edit',cats:'edit'}],work:['입력 담당',{entry:'edit',inv:'edit'}],read:['보기 전용',{report:'view',entry:'view',inv:'view',fix:'view',asset:'view',ar:'view',goal:'view'}]};
   function bizPanel(x){var sc=((x.my_scope||{}).business||{}).perms||{};return '<div class="sh-p" data-pp="'+x.id+'"><p class="sub" style="margin:0 0 4px">메뉴별 권한 · 내 모든 사업장에 적용됩니다 (새 사업장도 자동)</p><div class="pr">'+Object.keys(BP).map(function(k){return '<button type="button" data-bp="'+k+'">'+BP[k][0]+'</button>'}).join('')+'</div>'+BM.map(function(m){var v=sc[m[0]]||'none';return '<div class="r"><span>'+m[1]+'</span><select data-pm="'+m[0]+'" aria-label="'+m[1]+' 권한">'+['none','view','edit'].map(function(l){return '<option value="'+l+'"'+(v===l?' selected':'')+'>'+BL[l]+'</option>'}).join('')+'</select></div>'}).join('')+'<button type="button" class="sv" data-ps="'+x.id+'" style="margin-top:8px;width:100%">권한 저장</button><p class="sub" style="margin:6px 0 0">비워 두면 「보기 전용」으로 시작합니다. 저장하면 상대에게 바로 적용됩니다.</p></div>'}
@@ -802,7 +802,7 @@ $('btn-del').onclick=async function(){
     if(c.error){$s('sh-me').innerHTML='';$s('sh-list').innerHTML='<p class="sub" style="margin-top:12px">'+esc(err(c.error))+'</p>';return}
     $s('sh-me').innerHTML='<div><small>내 고유 ID</small><b>'+esc(c.data)+'</b></div><button type="button" id="sh-copy">복사</button>';
     $s('sh-copy').onclick=function(){try{navigator.clipboard.writeText(c.data).then(function(){say('고유 ID를 복사했습니다.',true)},function(){say(c.data,true)})}catch(e){say(c.data,true)}};
-    if(!calOk){try{var td=new Date().toISOString().slice(0,10),cq=await sbx.rpc('ds_calendar_shared',{p_from:td,p_to:td});if(!cq.error){calOk=true;SV.push(CALSV)}}catch(eC){}}
+    if(!calOk&&!CAL_HIDE){try{var td=new Date().toISOString().slice(0,10),cq=await sbx.rpc('ds_calendar_shared',{p_from:td,p_to:td});if(!cq.error){calOk=true;SV.push(CALSV)}}catch(eC){}}
     /* Everwalk 공동 보호자(SQL 1145): 서버가 준비된 경우에만 Pet 바로 아래에 스위치를 보입니다 */
     if(0&&!ewOk){/* Everwalk 는 everwalk.app 으로 옮겨(2026-11-16) 함께 쓰기의 「무지개 산책」 항목을 보이지 않게 함. 저장된 설정은 그대로 둠 */try{var eq=await sbx.rpc('everwalk_coguard_pets');if(!eq.error){ewOk=true;SV.splice(2,0,EWSV)}}catch(eE){}}
     var r=await sbx.rpc('ds_link_list');if(r.error){$s('sh-list').innerHTML='<p class="sub">'+esc(err(r.error))+'</p>';return}

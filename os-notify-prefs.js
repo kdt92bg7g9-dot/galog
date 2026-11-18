@@ -9,7 +9,7 @@
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
   var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
   var VAPID_PUBLIC = 'BHB0raJJKss_mwywRSTJrTFRQUX_LY1vbKGlwRgOoPavLgAm6JIw__MIF3Ttb-YVkwAEBJIfNkis9u8xOxWY5J4';
-  var SVC_NAME = { asset: '가계부 (Asset)', pet: '반려동물 (Pet)', cv: '이력서 (CV)', workout: '운동 (Workout)', envelope: '경조사 (Envelope)', business: '매출·손익 (Business)', project: '계획서 (Project)', os: 'DATASMITH 공통' };
+  var SVC_NAME = { asset: '가계부', pet: '펫케어', cv: '이력서', workout: '스포츠', envelope: '경조사 (Envelope)', business: '매출·손익 (Business)', project: '계획서 (Project)', os: 'DATASMITH 공통' };
   /* 2026-11-17 대표 지시: 알림 종류가 늘어도 화면이 길어지지 않게 — 서비스마다 상자 하나, 누르면 펼침. 순서는 A·P·C·W·E·B → 계획서 → 공통 */
   var SVC_ORDER = ['asset', 'pet', 'cv', 'workout', 'envelope', 'business', 'project', 'os'];
   var SVC_DOT = { asset: '#8FBFE3', pet: '#7FD1B9', cv: '#C0CE7A', workout: '#F0A58F', envelope: '#D79AAE', business: '#E8B04B', project: '#9AA6F2', os: '#C3B4F2' };
@@ -120,6 +120,7 @@
   function render() {
     var svcs = [], seen = {};
     catalog.forEach(function (e) { if (!seen[e.service]) { seen[e.service] = 1; svcs.push(e.service); } });
+    svcs = svcs.filter(function (k) { return k !== 'envelope' && k !== 'business' && k !== 'project'; });   /* 2026-11-19 대표 지시(화면 캡처에 X 표시) — 메뉴에서 뺀 서비스의 알림 묶음은 보이지 않게(저장된 설정은 그대로) */
     svcs.sort(function (a, b) { var x = SVC_ORDER.indexOf(a), y = SVC_ORDER.indexOf(b); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
     injectCss();
     var h = '<section style="border:1px solid rgba(244,243,239,.16);border-radius:14px;background:#121214;color:#F4F3EF;padding:0;margin:18px 0;font-family:\'Pretendard Variable\',Pretendard,system-ui,sans-serif">'

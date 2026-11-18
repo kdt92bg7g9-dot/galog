@@ -1110,11 +1110,11 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
    · 되돌리기: 이 묶음을 지우면 예전 띠가 그대로 나옵니다. */
 (function () {
   try {
-    var P = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''), m = /^\/(pet|cv|workout|asset)(\/|$)/.exec(P); if (!m || window.__dsSkin) return; window.__dsSkin = 1;
+    var P = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''), m = /^\/(pet|cv|workout|asset)(\/|$)/.exec(P) || (/^\/account\.html$/.test(P) ? [0, 'account'] : null); if (!m || window.__dsSkin) return; window.__dsSkin = 1;
     var KEY = m[1], root = document.documentElement;
     var SV = [['asset', '가계부', '수입 · 지출 · 계획 · 일정', '/semteo/'], ['pet', '펫케어', '건강 · 산책 · 돌봄 기록', '/pet/'], ['cv', '이력서', '이력서 · 포트폴리오', '/cv/#/admin'], ['workout', '스포츠', '운동 기록 · 분석', '/workout/']];
-    var ME = SV.filter(function (x) { return x[0] === KEY; })[0];
-    function col(k) { var s = (window.DS_SERVICES || []).filter(function (x) { return x.key === k; })[0] || {}; return (root.getAttribute('data-ds-theme') === 'light' ? s.light : s.dark) || '#C3B4F2'; }
+    var ME = SV.filter(function (x) { return x[0] === KEY; })[0] || ['account', '내 계정', '', '/account.html'];
+    function col(k) { var s = (window.DS_SERVICES || []).filter(function (x) { return x.key === k; })[0] || {}; return (root.getAttribute('data-ds-theme') === 'light' ? s.light : s.dark) || (root.getAttribute('data-ds-theme') === 'light' ? '#6E58B8' : '#C3B4F2'); }
     var st = document.createElement('style'); st.id = 'ds-skin-css';
     st.textContent = [
       'html[data-ds-skin]{--sk-bg:var(--u-bg,#0A0A0B);--sk-ink:var(--u-ink,#F4F3EF);--sk-surf:var(--u-surf,#1A1A1E);--sk-hair:var(--u-hair,rgba(244,243,239,.14));--sk-mid:var(--u-mid,#9A9994)}',

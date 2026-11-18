@@ -1,3 +1,6 @@
+## v3.53.178 — A simpler account screen (2026-11-19)
+
+- Rarely used sections were taken off the account screen, and service names now read ledger, pet care, resume and sports.
 ## v3.53.177 — Light appearance everywhere (2026-11-19)
 
 - Every screen now uses the light appearance, and a notifications button sits at the top of the screen.
