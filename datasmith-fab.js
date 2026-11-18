@@ -311,8 +311,9 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
       var sb = q('#app .tabs button[aria-selected="true"]'); return !!sb && sb.getAttribute('data-v') === (SVC === 'envelope' ? 'book' : 'dash');
     },
     function () { return SVC === 'cv' ? q('#ds-tabs') : q('#app .tabs'); });
-  var css = '#ds-fab{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:60;display:none}' +
-    '#ds-fab.on{display:block}' +
+  /* 닫음(2026-11-19 대표 지시 「없애」): 기록 단추를 위쪽 한 줄로 뺐으므로 떠 있는 ＋ 단추는 보이지 않습니다. 다시 열 때 !important 두 곳만 지움 */
+  var css = '#ds-fab{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:60;display:none!important}' +
+    '#ds-fab.on{display:none!important}' +
         '#ds-fab .fb{width:56px;height:56px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;cursor:pointer;background:var(--u-acc,var(--gold,#E8B04B));color:var(--u-on,var(--goldink,#1A1306));box-shadow:0 6px 20px rgba(0,0,0,.28);-webkit-tap-highlight-color:transparent}' +
     '@media (max-width:760px){#ds-fab{right:10px}#ds-fab .fb{width:48px;height:48px}}' +
     '#ds-fab .fb:active{opacity:.85}#ds-fab .fb svg{transition:transform .2s}#ds-fab.open .fb svg{transform:rotate(45deg)}' +

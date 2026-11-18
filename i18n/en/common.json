@@ -4816,5 +4816,6 @@
  "ㄱㄱㅂ": "Ledger",
  "ㅍㅋㅇ": "Pet care",
  "ㅇㄹㅅ": "Resume",
- "ㅅㅍㅊ": "Sports"
+ "ㅅㅍㅊ": "Sports",
+ "<a href=\"/admin-console.html\" aria-label=\"ADMIN CONSOLE 열기 (최고관리자 전용)\">관리자 화면 <span aria-hidden=\"true\">›</span></a>": "<a href=\"/admin-console.html\" aria-label=\"Open ADMIN CONSOLE (super admin only)\">Admin <span aria-hidden=\"true\">›</span></a>"
 }

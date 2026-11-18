@@ -12,13 +12,14 @@
   function add() {
     if (document.getElementById('ds-adminlink') || !document.body) return;
     var st = document.createElement('style');
-    st.textContent = '#ds-adminlink{display:flex;align-items:center;min-height:26px;padding:0 12px;background:#0A0A0B;border-bottom:1px solid rgba(244,243,239,.14);position:relative;z-index:5}'
-      + '#ds-adminlink a{display:inline-flex;align-items:center;gap:6px;font:600 11px/26px system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:.14em;color:#E3C98F;text-decoration:none}'
-      + '#ds-adminlink a:hover{text-decoration:underline}#ds-adminlink a:focus-visible{outline:2px solid #E3C98F;outline-offset:2px}'
+    /* 2026-11-19 대표 지시: 검은 띠 대신 밝은 바탕의 작은 글자 줄(가계부 화면과 같은 느낌) */
+    st.textContent = '#ds-adminlink{display:flex;align-items:center;justify-content:flex-end;min-height:28px;padding:0 14px;background:var(--u-bg,#F4F3EF);position:relative;z-index:5}'
+      + '#ds-adminlink a{display:inline-flex;align-items:center;gap:4px;font:600 12px/28px inherit;font-family:inherit;color:var(--u-mid,#6B6B6E);text-decoration:none}'
+      + '#ds-adminlink a:hover{text-decoration:underline}#ds-adminlink a:focus-visible{outline:2px solid var(--u-ink,#1A1A1D);outline-offset:2px}'
       + '@media print{#ds-adminlink{display:none!important}}';
     document.head.appendChild(st);
     var d = document.createElement('div'); d.id = 'ds-adminlink';
-    d.innerHTML = '<a href="/admin-console.html" aria-label="ADMIN CONSOLE 열기 (최고관리자 전용)">ADMIN CONSOLE <span aria-hidden="true">›</span></a>';
+    d.innerHTML = '<a href="/admin-console.html" aria-label="ADMIN CONSOLE 열기 (최고관리자 전용)">관리자 화면 <span aria-hidden="true">›</span></a>';
     document.body.insertBefore(d, document.body.firstChild);
   }
   /* 판정 결과는 「계정(user id)별」로만 기억합니다. 같은 탭에서 다른 계정으로 바꿔 로그인해도 이전 계정의 결과를 쓰지 않습니다. */

@@ -35,6 +35,8 @@
     widgetOrder: ['clock', 'today', 'fav', 'member', 'notif', 'recent'],
     favs: [], dockHide: [], recent: {}
   };
+  var N_OLD = /칭호|크레딧|공방|챌린지/;   /* 2026-11-19 대표 지시: 걷어낸 기능의 옛 알림은 화면에서만 감춤(저장된 알림은 그대로) */
+  function hideOld(a) { return (a || []).filter(function (n) { return !N_OLD.test(String(n.title || '')) && !/^\/(workshop|community)(\/|$)/.test(String(n.href || '')); }); }
   function fixN(a) { var f = window.DS_NAME_FIX; return f ? a.map(function (n) { n.title = f(n.title); n.body = f(n.body); return n; }) : a; }
   var uid = '', TODAY = { done: false, items: [] };
   var sb = null, P = null, mem = null, access = {}, notifs = [], unread = 0, email = '';
@@ -631,7 +633,7 @@
     var saved = rs[2].d || {};
     P = merge(merge(DEFAULTS, saved), { widgets: merge(DEFAULTS.widgets, saved.widgets || {}) });
     delete P.widgets.apps; P.widgetOrder = (P.widgetOrder || []).filter(function (k) { return k !== 'apps'; });  /* 「설치된 앱」 위젯 제거 */
-    notifs = fixN(rs[3].d || []); unread = rs[4].d || 0;
+    notifs = hideOld(fixN(rs[3].d || [])); unread = rs[4].d || 0;
     if ((P.widgetOrder || []).indexOf('today') < 0) { var wo = (P.widgetOrder || []).slice(); wo.splice(Math.min(1, wo.length), 0, 'today'); P.widgetOrder = wo; }   /* 기존 회원의 저장된 순서에도 새 위젯을 시계 다음에 넣습니다 */
     applyTheme(); renderAll();
     /* 홈 캘린더(datasmith-calendar.js)에 이용 권한·연결을 넘겨 줍니다 — 서비스 기록은 캘린더가 읽기만 합니다 */
@@ -676,7 +678,7 @@
 
   function refreshNotifs() {
     Promise.all([sb.rpc('my_notifications'), sb.rpc('my_unread_count')]).then(function (rs) {
-      notifs = fixN(rs[0] && rs[0].data ? rs[0].data : []);
+      notifs = hideOld(fixN(rs[0] && rs[0].data ? rs[0].data : []));
       unread = rs[1] && rs[1].data || 0;
       renderBar(); renderWidgets(); renderNotifs();
     }).catch(function () {});

@@ -1,3 +1,6 @@
+## v3.53.181 — A simpler screen (2026-11-19)
+
+- Start a record from the row near the top of the screen. Every service now shares the same background.
 ## v3.53.180 — Record buttons in one row (2026-11-19)
 
 - The record buttons you use most now sit in one row near the top. Swipe sideways to find the one you need.

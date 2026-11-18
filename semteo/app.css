@@ -197,3 +197,6 @@ html[data-semteo][data-ds-theme="dark"] .fab{color:#141019}
 .bell-btn{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--u-hair2);background:var(--u-surf);color:var(--u-ink);text-decoration:none}
 .bell-btn i{position:absolute;top:9px;right:10px;width:9px;height:9px;border-radius:50%;background:var(--u-err);box-shadow:0 0 0 2px var(--u-surf)}
 .bell-btn i[hidden]{display:none}
+
+/* 닫음(2026-11-19 대표 지시): 기록은 위쪽 그림 단추 줄에서 — 떠 있는 「적기」 단추는 보이지 않습니다 */
+.fab{display:none!important}
