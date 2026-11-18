@@ -282,14 +282,14 @@
     }
     h += sportHero(sport) + '<div class="card"><h2>내 기록 방식 (' + fl.length + ')</h2>';
     h += fl.length ? '<div class="flcs">' + fl.map(function (f) {
-      return flowCard(defOf(f), (f.is_public ? ' <span class="badge">공유 중</span>' : '') + (f.source_id ? ' <span class="badge">불러온 방식</span>' : ''),
-        '<button class="btn sm" data-act="flPv" data-v="' + f.id + '">미리보기</button><button class="btn sm" data-act="flEdit" data-v="' + f.id + '">수정</button><button class="btn sm" data-act="flPub" data-v="' + f.id + '">' + (f.is_public ? '공유 끄기' : '공유') + '</button><button class="btn sm dng" data-act="flDel" data-v="' + f.id + '">삭제</button>');
+      return flowCard(defOf(f), '' + (f.source_id ? ' <span class="badge">불러온 방식</span>' : ''),
+        '<button class="btn sm" data-act="flPv" data-v="' + f.id + '">미리보기</button><button class="btn sm" data-act="flEdit" data-v="' + f.id + '">수정</button><button class="btn sm dng" data-act="flDel" data-v="' + f.id + '">삭제</button>');
     }).join('') + '</div>' : '<p class="sub">아직 만든 방식이 없습니다. 아래 예시로 시작하거나 직접 만들어 보시길 바랍니다.</p>';
     h += '<button class="btn pri" data-act="flNew" style="margin-top:10px;width:100%">+ 방식 직접 만들기</button></div>';
     h += '<div class="card"><div class="wkh"><h2>예시로 시작하기</h2><details class="wki"><summary aria-label="자세히">i</summary><p class="sub">' + esc(nm) + '에 맞는 예시입니다. 「미리보기」로 먼저 체험하고, 마음에 들면 「추가」를 눌러 주시길 바랍니다. 추가한 뒤 자유롭게 고칠 수 있습니다.</p></details></div><div class="flcs">' + ps.map(function (p, i) {
       return flowCard(p, '', '<button class="btn sm" data-act="flPrePv" data-v="' + i + '">미리보기</button><button class="btn sm pri" data-act="flPreset" data-v="' + i + '">추가</button>');
     }).join('') + '</div><button class="btn sm" data-act="flTour" style="margin-top:12px">튜토리얼 보기 (헬스 예시)</button></div>';
-    h += '<div class="card"><h2>다른 사람이 만든 방식 불러오기</h2><p class="sub">관리 → 커뮤니티 → 「기록 방식」에서 다른 이용자가 공유한 방식을 내 방식으로 불러올 수 있습니다.</p><button class="btn" data-act="flGoCom">기록 방식 둘러보기</button></div>';
+    /* 2026-11-19 대표 지시: 커뮤니티 기능을 모두 내림(기록은 그대로 보관) */
     return h;
   }
   ACT.flGoCom = function () { S.com.sub = 'flows'; C.enterCom(); setTimeout(function () { comLoad(); }, 50); };

@@ -1,3 +1,6 @@
+## v3.53.172 — Community features taken down (2026-11-19)
+
+- The Workout community, rankings and titles, and the Pet community and walk parties have been taken down. Posts and records you left are kept, not deleted.
 ## v3.53.171 — Terms and Privacy Policy tidied up (2026-11-19)
 
 - The Terms and Privacy Policy now reflect the features that ended (workshop, credits, titles, record challenges, referrals, community screens and the sticky-note screen).

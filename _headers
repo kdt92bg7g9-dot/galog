@@ -316,16 +316,10 @@
 /pet/js/vendor/exceljs.min.js
   Cache-Control: public, max-age=31536000, immutable
 
-/pet/js/walkfriends.js
-  Cache-Control: public, max-age=31536000, immutable
-
 /pet/js/walkgps.js
   Cache-Control: public, max-age=31536000, immutable
 
 /pet/js/walkmulti.js
-  Cache-Control: public, max-age=31536000, immutable
-
-/pet/js/walkparty.js
   Cache-Control: public, max-age=31536000, immutable
 
 /pet/js/walksigns.js

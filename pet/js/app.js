@@ -394,9 +394,9 @@ function renderRail() {
     ['Overview', ['today']],
     ['Records', ['health', 'visits', 'activity', 'log', 'behavior', 'water', 'meds', 'groom']],
     ['Insight', ['report', 'scan', 'food']],
-    ['Community', ['community', 'party', 'share']],
+    ['Sharing', ['share']],   /* 2026-11-19 대표 지시: 커뮤니티 기능을 모두 내림(기록은 그대로 보관) — 커뮤니티 · 산책 파티 메뉴를 뺌, 함께 관리는 그대로 */
     ['System', ['profile', 'bulk']]
-  ].filter(g => !(window.EW_CARE_LITE && g[0] === 'Community'));   /* 영어판 everwalk.app/care 에만 해당(EW_CARE_LITE) — 한국어판은 2026-11-17 대표 지시로 Pet 과 같은 항목을 모두 넣음. 예전: everwalk.app/care 에는 커뮤니티·산책 파티·함께 관리를 넣지 않음(2026-11-16 대표 지시) */
+  ].filter(g => !(window.EW_CARE_LITE && g[0] === 'Sharing'));   /* 영어판 everwalk.app/care 에만 해당(EW_CARE_LITE) — 한국어판은 2026-11-17 대표 지시로 Pet 과 같은 항목을 모두 넣음. 예전: everwalk.app/care 에는 커뮤니티·산책 파티·함께 관리를 넣지 않음(2026-11-16 대표 지시) */
   const navBtn = n => `
     <button class="nav-item ${S.route === n.k ? 'on' : ''}" data-act="route" data-v="${n.k}">
       ${navIcon(n.k)}${n.label}
@@ -412,7 +412,7 @@ function renderRail() {
       <span class="pm-txt"><span class="nm">${esc(p.name)}</span><span class="mt">${esc(sp().label)} · ${visPets().length}마리</span></span>
       <span class="pm-sw">⇄</span>
     </button>`;
-  $('#mobileNav').innerHTML = ['today', 'health', 'activity', 'log', window.EW_CARE_LITE ? 'meds' : 'community'].map(k => {
+  $('#mobileNav').innerHTML = ['today', 'health', 'activity', 'log', 'meds'].map(k => {
     const n = NAV.find(x => x.k === k);
     return `<button class="${S.route === k ? 'on' : ''}" data-act="route" data-v="${k}">
       <span style="font-size:11px;letter-spacing:-.02em">${n.label}</span><span class="dot"></span></button>`;
@@ -434,7 +434,7 @@ function render() {
   try { ensurePets(); } catch (e) {}
   const keepY = window.scrollY || 0, sameRoute = lastRenderRoute === S.route; lastRenderRoute = S.route;   // 저장·불러오기 뒤 다시 그려도 보던 자리를 지켜요(화면을 옮길 때만 맨 위로)
   try {
-  if (window.EW_CARE_LITE && ['community', 'party', 'share'].indexOf(S.route) >= 0) S.route = 'today';
+  if (['community', 'party'].indexOf(S.route) >= 0 || (window.EW_CARE_LITE && S.route === 'share')) S.route = 'today';   /* 2026-11-19 대표 지시: 커뮤니티 기능을 모두 내림(기록은 그대로 보관) */
   renderRail(); renderTopbar();
   const v = $('#view');
   if (S.route === 'today') v.innerHTML = viewToday();
@@ -1229,7 +1229,6 @@ function scanResultHTML(res, text) {
 
     <div style="padding:14px 22px;border-top:1px solid var(--line);background:#FAFBF7;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
       <button class="btn btn-primary btn-sm" data-act="use-scan">이 성분표로 급여 기록</button>
-      <button class="btn btn-line btn-sm" data-act="scan-advice">커뮤니티에 물어보기</button>
       <span class="tiny muted" style="margin-left:auto">${new Date().toLocaleDateString('ko-KR').replace(/\. /g, '.').replace(/\.$/, '')} 분석</span>
     </div>
   </div>`;
@@ -2481,7 +2480,7 @@ function renderOnb() {
     </div>
     <div class="eyebrow">Step ${onbStep + 1} / 3</div>
     <h1>${onbStep === 0 ? '한 끼를 남기면,<br>알러지가 보입니다.' : onbStep === 1 ? '조금만 더 알려 주시길 바랍니다.' : '피해야 할 성분을<br>미리 알려 주시길 바랍니다.'}</h1>
-    <div class="sub">${onbStep === 0 ? '반려동물의 기록·알러지·커뮤니티를 한 곳에서 관리합니다.' : onbStep === 1 ? '나이와 체중은 급여량과 케어 주기를 계산하는 기준이 됩니다.' : '체크한 알러지로 성분표를 분석해 드립니다.'}</div>
+    <div class="sub">${onbStep === 0 ? '반려동물의 기록·알러지를 한 곳에서 관리합니다.' : onbStep === 1 ? '나이와 체중은 급여량과 케어 주기를 계산하는 기준이 됩니다.' : '체크한 알러지로 성분표를 분석해 드립니다.'}</div>
     ${body}
     <div class="onb-foot">
       ${onbStep > 0
