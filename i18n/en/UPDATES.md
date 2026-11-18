@@ -1,3 +1,7 @@
+## v3.53.156 — Stronger site protection (2026-11-18)
+
+- Added safeguards so DATASMITH and Everwalk screens cannot simply be copied and run from another address.
+
 ## v3.53.155 — Projects on one screen (2026-11-18)
 
 - The Budget and Notes tabs in a project are gone; everything is on the to-do screen. Budget items and notes you wrote before are still there, below your to-dos.

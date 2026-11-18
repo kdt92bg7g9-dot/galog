@@ -200,6 +200,16 @@ def engage_tag(html):   # 홈 화면 추가 · 즐겨찾기 안내와 서비스 
     return html.replace('</body>', '<script src="/ew-engage.js?v=' + ENGAGE_V + '" defer></script>\n</body>')
 TRACK_V = ''; ENGAGE_V = ''
 
+NOTICE = '© 2026 DATASMITH · everwalk.app · All rights reserved. Unauthorized copying, redistribution or hosting of these files is prohibited.'
+def lock(rel):
+    """주소 잠금(2026-11-18 대표 지시): everwalk.app 이 아닌 곳에 그대로 올리면 진짜 주소로 보냄. 파일마다 한 줄씩 들어가 한 군데만 지워서는 풀리지 않음.
+    시험용 주소(.test · localhost)는 남에게 보일 수 없는 주소라 그대로 둠. 파일 이름으로 변수 이름을 정해 만들 때마다 같은 결과가 나오게 함."""
+    import hashlib
+    h = hashlib.sha1(str(rel).encode()).hexdigest(); a, b, c = '_' + h[:5], '_' + h[5:10], '_' + h[10:15]
+    codes = ','.join(str(ord(ch)) for ch in 'everwalk.app')
+    return ('(function(){try{var %s=location.hostname,%s=String.fromCharCode(%s),%s=/(\\.test|^localhost|^127\\.0\\.0\\.1)$/;'
+            'if(%s!==%s&&%s!=="www."+%s&&!%s.test(%s)){location.replace("https://"+%s+location.pathname+location.search)}}catch(e){}})();\n') % (a, b, codes, c, a, b, a, b, c, a, b)
+
 def tidy(root):
     """내보낸 파일에서 작업 메모(주석)를 빼고 코드를 줄임 — 공개 저장소에 내부 메모가 남지 않게(2026-11-17 대표 결정). EW_NOMIN=1 이면 건너뜀(시험용)."""
     if os.environ.get('EW_NOMIN') == '1': print('  [줄이기] 건너뜀(EW_NOMIN=1)'); return
@@ -212,19 +222,23 @@ def tidy(root):
         rel = f.relative_to(root); top = rel.parts[0]
         if not f.is_file() or top in ('.git', 'lab') or 'vendor' in rel.parts or f.name.endswith('.min.js'): continue
         if f.suffix == '.js':
-            src = f.read_text(); src = re.sub(r'<!--(?!\[if).*?-->', '', src, flags=re.S); f.write_text(js(src, module=bool(re.search(r'^\s*(import\s|export\s)', src, re.M)))); n += 1   # 글 틀 안에 남은 HTML 주석도 뺌
+            src = f.read_text(); src = re.sub(r'<!--(?!\[if).*?-->', '', src, flags=re.S); mod = bool(re.search(r'^\s*(import\s|export\s)', src, re.M))   # 글 틀 안에 남은 HTML 주석도 뺌
+            out = js(src, module=mod); guard = '' if f.name == 'sw.js' else js(lock(rel)).strip() + '\n'   # 서비스 워커에는 넣지 않음(화면이 아님)
+            f.write_text('/*! ' + NOTICE + ' */\n' + guard + out); n += 1
         elif f.suffix == '.css':
-            f.write_text(re.sub(r'/\*.*?\*/', '', f.read_text(), flags=re.S)); n += 1
+            f.write_text('/*! ' + NOTICE + ' */\n' + re.sub(r'/\*.*?\*/', '', f.read_text(), flags=re.S)); n += 1
         elif f.suffix == '.html':
-            s = f.read_text()
+            s = f.read_text(); first = [True]
             def sc(m):
                 attrs, body = m.group(1), m.group(2)
                 if 'src=' in attrs or not body.strip() or re.search(r'type="(?!module|text/javascript)', attrs): return m.group(0)
-                return '<script' + attrs + '>' + js(body, module='type="module"' in attrs).strip() + '</script>'
+                g = js(lock(rel)).strip() if first[0] else ''; first[0] = False   # 화면마다 첫 스크립트 앞에 주소 잠금
+                return '<script' + attrs + '>' + g + js(body, module='type="module"' in attrs).strip() + '</script>'
             s = re.sub(r'<script([^>]*)>(.*?)</script>', sc, s, flags=re.S)
             s = re.sub(r'<style([^>]*)>(.*?)</style>', lambda m: '<style' + m.group(1) + '>' + re.sub(r'/\*.*?\*/', '', m.group(2), flags=re.S) + '</style>', s, flags=re.S)
-            s = re.sub(r'<!--(?!\[if).*?-->', '', s, flags=re.S); f.write_text(s); n += 1
-    print('  [줄이기] 파일', n, '개에서 주석을 빼고 코드를 줄였습니다')
+            s = re.sub(r'<!--(?!\[if).*?-->', '', s, flags=re.S); s = re.sub(r'(?i)(<!doctype html>)', lambda m: m.group(1) + '\n<!-- ' + NOTICE + ' -->', s, count=1); f.write_text(s); n += 1
+    (root / 'LICENSE.txt').write_text(NOTICE + '\n\nThis repository contains the built files of https://everwalk.app. No license is granted to copy, modify, redistribute or host them elsewhere.\n이 저장소는 https://everwalk.app 의 완성된 파일입니다. 복사 · 수정 · 다시 배포하거나 다른 곳에 올리는 것을 허락하지 않습니다.\n')
+    print('  [줄이기] 파일', n, '개에서 주석을 빼고 코드를 줄였습니다 · 주소 잠금과 저작권 표시를 넣었습니다')
 
 def main():
     site = build_locales()

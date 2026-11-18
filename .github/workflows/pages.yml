@@ -83,6 +83,10 @@ jobs:
             if "$ESB" "$f" --minify --log-level=error --outfile="$f.tmp" >/dev/null; then mv "$f.tmp" "$f"
             else rm -f "$f.tmp"; echo "::warning::압축 건너뜀(원본 유지): $f"; fi
           done
+      # 사이트 지키기(2026-11-18): 다른 주소에 그대로 올리면 진짜 주소로 보내는 잠금 + 화면에 남은 작업 메모(주석) 지우기 + 저작권 표시.
+      # 올릴 폴더(_site)에만 적용하고 저장소 원본은 바꾸지 않습니다. 한 파일이라도 실패하면 그 파일은 원본 그대로 올립니다. 끄려면 이 단계만 지우면 됩니다.
+      - name: 사이트 지키기 (주소 잠금 · 주석 지우기 · 저작권 표시)
+        run: node scripts/protect-site.js _site
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
