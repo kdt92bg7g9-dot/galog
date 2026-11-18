@@ -508,7 +508,7 @@
   /* 요일 루틴(2026-11-16 대표 지시): 「월요일 운동 시작」「월 운동 시작」「화 루틴 ㄱㄱ」 → 그 요일에 저장해 둔 루틴. 「3월」「월세」처럼 붙은 말은 요일로 보지 않음 */
   var W_DAY = /(?:^|\s)([월화수목금토일])(?:요일)?(?=\s|$)/, W_DKEY = { 일: 'sun', 월: 'mon', 화: 'tue', 수: 'wed', 목: 'thu', 금: 'fri', 토: 'sat' };
   var W_SPORT = [[/골프|라운딩|스크린\s*골프/, 'golf', '골프'], [/야구|배팅/, 'baseball', '야구'], [/축구|풋살/, 'soccer', '축구'], [/테니스/, 'tennis', '테니스'], [/러닝|달리기|조깅|마라톤|\d+\s*km/i, 'running', '러닝'], [/요가|필라테스|수영|등산|자전거|배드민턴|탁구|클라이밍|줄넘기|걷기/, 'etc', '운동']];
-  var W_GYM = /운동|헬스|웨이트|스쿼트|벤치|데드|런지|풀업|턱걸이|푸시업|팔굽혀|PT|루틴/i;
+  var W_GYM = /운동(?!화|복|용품|기구|장갑|매트)|헬스|웨이트|스쿼트|벤치|데드|런지|풀업|턱걸이|푸시업|팔굽혀|PT|루틴/i;
   var W_DIET = /식단|단백질|칼로리|kcal|닭가슴살|프로틴|탄수화물/i;
   var W_BODY = /체지방|골격근|근육량|허리\s*둘레|체성분/;
   var ENV = /축의금|부의금|조의금|결혼식|장례|조문|돌잔치|경조사|청첩장|부조/;
@@ -569,7 +569,27 @@
     }
     return out;
   }
-  function classify(raw, o) {
+  /* 무이자 할부(2026-11-18 대표 지시): 「운동화 30만원 3개월 할부」 · 카드 문자의 「3개월」 → 가계부 칸에 개월 수를 함께 채웁니다(총액을 달마다 나눠 적음). */
+  var INST_RE = /(?:무이자\s*)?(\d{1,2})\s*개월\s*(?:무이자\s*)?할부(?:로|으로)?|(?:무이자\s*)?할부\s*(\d{1,2})\s*개월(?:로|으로)?/;
+  function instOf(s) { var m = INST_RE.exec(String(s || '')); var n = m ? +(m[1] || m[2]) : 0; return n >= 2 && n <= 60 ? n : 0; }
+  function instPost(r, raw) {
+    try {
+      if (!r || !r.list) return r;
+      var ex = r.list.filter(function (x) { return x && x.svc === 'asset' && x.act === 'expense'; }), rawN = +raw || 0;
+      ex.forEach(function (x) {
+        var n = instOf(x.memo) || rawN; if (!n || x.rep) return;
+        x.inst = n; x.memo = String(x.memo || '').replace(INST_RE, ' ').replace(/\s*·\s*(?=·|$)/g, ' ').replace(/\s+/g, ' ').replace(/^[·\s]+|[·\s]+$/g, '');
+        if (x.label && x.label.indexOf('개월로 나눠') < 0) x.label += ' · ' + n + '개월로 나눠 적기';
+      });
+    } catch (e) {}
+    return r;
+  }
+  function classify(raw, o) {   /* 할부 말은 먼저 떼고 읽습니다 — 「3개월」이 횟수로, 「무이자」가 이자 수입으로 읽히지 않게 */
+    var n = instOf(raw), r = classify0(n ? String(raw).replace(INST_RE, ' ').replace(/무이자/g, ' ').replace(/\s+/g, ' ').trim() : raw, o);
+    if (n && r && r.list) r.list.forEach(function (x) { if (x) x.t = raw; });
+    return instPost(r, n);
+  }
+  function classify0(raw, o) {
     var names = (o && o.fresh) ? [] : petNames(),  /* fresh: 둘러보기처럼 이 기기에 저장된 개인 정보(반려동물 이름)를 쓰지 않음 */ f = fix(normNum(String(raw || '').trim()), names, (o && o.fresh) ? null : userWords(names)), t = f.t, mm = moneyM(t), amt = mm.v, W = when(t), out = [];
     /* 방금 기록 지우기·고치기 */
     if (UNDO.test(t) || EDIT.test(t)) {
@@ -970,7 +990,7 @@
     if (o.svc === 'nav') { location.href = o.href; return; }
     if (o.svc === 'asset' && o.act === 'item') { location.href = '/asset/assets/new/'; return; }
     if (o.svc === 'asset' && !o.amt) { location.href = '/asset/book/?add=1'; return; }
-    if (o.svc === 'asset') { location.href = '/asset/book/?add=1&qa=1&amt=' + o.amt + '&kind=' + o.act + '&cat=' + o.cat + '&memo=' + encodeURIComponent(o.memo || '') + (o.date ? '&date=' + o.date : '') + (o.rep ? '&rep=' + o.rep : ''); return; }
+    if (o.svc === 'asset') { location.href = '/asset/book/?add=1&qa=1&amt=' + o.amt + '&kind=' + o.act + '&cat=' + o.cat + '&memo=' + encodeURIComponent(o.memo || '') + (o.date ? '&date=' + o.date : '') + (o.rep ? '&rep=' + o.rep : '') + (o.inst ? '&inst=' + o.inst : ''); return; }
     ls('ds.qa', JSON.stringify(Object.assign({}, o, { at: Date.now(), memo: o.memo || strip(o.t, moneyM(o.t).raw).slice(0, 200), amt: o.amt || moneyM(o.t).v, v: 2 })));
     var u = o.svc === 'diary' ? '/diary/' : ((H().urls && H().urls[o.svc]) || ('/' + o.svc + '/'));
     setTimeout(function () { location.href = u; }, 60);

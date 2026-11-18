@@ -285,3 +285,25 @@ export function repeatDates(date: string, times: number): string[] {
   }
   return out;
 }
+
+// ---------------------------------------------------------------------
+// 무이자 할부 — 결제한 총액을 개월 수로 나눠 달마다 한 줄씩 적습니다(2026-11-18 대표 지시).
+//   · 고정비에 넣지 않습니다: 고정비는 계속 나가는 돈(통신비 · 구독)이고, 할부는 한 번 산 것을 나눠 내는 돈이라
+//     원래 분류(의류 · 생활용품 등)에 그대로 두어야 분류별 합계 · 예산이 맞습니다.
+//   · 똑같이 나누고, 나누어떨어지지 않는 원은 첫 달에 얹습니다(합계는 항상 총액과 같음). 카드사 청구와 몇 원 다를 수 있습니다.
+//   · 이자 · 수수료는 계산하지 않습니다(무이자만). 각 줄은 따로 고치고 지울 수 있습니다.
+// ---------------------------------------------------------------------
+export const MAX_INSTALL = 60;
+export function splitInstallment(total: number, months: number): number[] {
+  const n = Math.max(1, Math.min(MAX_INSTALL, Math.round(months)));
+  const t = Math.round(total);
+  if (!(t > 0) || n < 2 || t < n) return t > 0 ? [t] : [];
+  const each = Math.floor(t / n);
+  return Array.from({ length: n }, (_, i) => (i === 0 ? t - each * (n - 1) : each));
+}
+/** 「운동화 (할부 2/3)」 — 메모 길이 한도 안에서 표시가 잘리지 않게 앞 글을 줄입니다. */
+export function installMemo(memo: string | undefined, i: number, n: number): string {
+  const tag = `(할부 ${i}/${n})`;
+  const head = (memo ?? '').trim().slice(0, Math.max(0, MAX_MEMO - tag.length - 1));
+  return head ? `${head} ${tag}` : tag;
+}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { checkDrafts, parsePasted, readAmount, readDate, readKind, parseXlsx } from '../lib/bookBulk';
 import { buildBookXlsx } from '../lib/bookXlsx';
-import { makeEntry, repeatDates, MAX_REPEAT } from '../lib/book';
+import { makeEntry, repeatDates, MAX_REPEAT, splitInstallment, installMemo, MAX_MEMO } from '../lib/book';
 
 const T = '2026-11-13';
 describe('가계부 여러 건 읽기', () => {
@@ -47,5 +47,24 @@ describe('가계부 여러 건 읽기', () => {
   it('매달 반복 직접 정하기(최대 120달)', () => {
     expect(repeatDates(T, 18)).toHaveLength(18);
     expect(repeatDates(T, 500)).toHaveLength(MAX_REPEAT);
+  });
+});
+
+describe('무이자 할부 나누기', () => {
+  it('합계는 항상 총액과 같고 나머지는 첫 달에', () => {
+    expect(splitInstallment(300000, 3)).toEqual([100000, 100000, 100000]);
+    expect(splitInstallment(100000, 3)).toEqual([33334, 33333, 33333]);
+    for (const [t, n] of [[1234567, 7], [999, 12], [50000, 24]] as const) expect(splitInstallment(t, n).reduce((a, b) => a + b, 0)).toBe(t);
+  });
+  it('나눌 수 없으면 한 줄', () => {
+    expect(splitInstallment(100000, 1)).toEqual([100000]);
+    expect(splitInstallment(2, 3)).toEqual([2]);
+    expect(splitInstallment(0, 3)).toEqual([]);
+  });
+  it('메모 표시는 길이 한도 안에서 잘리지 않음', () => {
+    expect(installMemo('운동화', 2, 3)).toBe('운동화 (할부 2/3)');
+    expect(installMemo('', 1, 3)).toBe('(할부 1/3)');
+    const m = installMemo('가'.repeat(200), 12, 12);
+    expect(m.length).toBeLessThanOrEqual(MAX_MEMO); expect(m.endsWith('(할부 12/12)')).toBe(true);
   });
 });

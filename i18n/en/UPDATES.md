@@ -1,3 +1,8 @@
+## v3.53.146 — Split interest-free installments in your budget book (2026-11-18)
+
+- When you log an expense, choose the number of installment months and the total is split across those months in the category you picked, so monthly spending and budgets add up correctly.
+- You can also type it in the one-line box on Home, like "sneakers $300 over 3 months".
+
 ## v3.53.145 — Clearer period label in workout load analysis (2026-11-18)
 
 - Workout load analysis counts the last 7 days. The label that said "this week" now says "last 7 days".

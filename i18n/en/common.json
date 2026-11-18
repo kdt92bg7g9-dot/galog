@@ -4765,5 +4765,6 @@
  " <span class=\"lk\">지금 플랜에 없음</span>": " <span class=\"lk\">Not in your plan</span>",
  "이 화면에서는 말로 적기를 쓸 수 없습니다. 기기의 음성 인식(받아쓰기) 설정을 켜거나, 브라우저에서 직접 열어 다시 해 보시길 바랍니다.": "Voice entry isn't available on this screen. Turn on your device's speech recognition (dictation) setting, or open the site directly in your browser and try again.",
  "마이크를 찾지 못했습니다. 마이크가 연결되어 있는지 확인해 주시길 바랍니다.": "No microphone was found. Check that a microphone is connected.",
- "음성 인식에 연결하지 못했습니다. 인터넷 연결을 확인한 뒤 다시 눌러 주시길 바랍니다.": "Couldn't connect to speech recognition. Check your internet connection and tap again."
+ "음성 인식에 연결하지 못했습니다. 인터넷 연결을 확인한 뒤 다시 눌러 주시길 바랍니다.": "Couldn't connect to speech recognition. Check your internet connection and tap again.",
+ "개월로 나눠 적기": "-month split"
 }

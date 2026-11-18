@@ -757,6 +757,10 @@ input:not(.input-compact), select:not(.input-compact) { text-align: left; }
 .bk-rep { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
 .bk-rep input { width: 88px; min-height: 44px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--u-hair2, var(--line)); background: var(--u-bg, transparent); color: inherit; font: inherit; font-size: 16px; text-align: center; }
 .bk-rep span { font-size: 13px; color: var(--u-mid, var(--ink-4)); }
+/* 무이자 할부 미리보기: 매달 얼마인지 크게, 풀이는 작게 (2026-11-18) */
+.bk-inst { display: flex; flex-direction: column; gap: 3px; margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--u-hair2, var(--line)); background: var(--u-soft, transparent); }
+.bk-inst b { font-size: 17px; font-weight: 800; color: var(--u-ink, inherit); }
+.bk-inst span { font-size: 12.5px; line-height: 1.5; color: var(--u-mid, var(--ink-4)); }
 /* 가계부 AI 도구로 정리하기 (v3.19.1) — 색은 서비스 토큰만 */
 .bk-ai { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 12px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--u-hair2, var(--line)); background: var(--u-soft, transparent); }
 .bk-ai b { font-size: 14.5px; }

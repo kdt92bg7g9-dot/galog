@@ -14,7 +14,7 @@ import { moneyToNumber } from '@/lib/moneyText';
 import { koreanDate } from '@/lib/dateText';
 import {
   BUDGET_ALL, EXPENSE_CATEGORIES, INCOME_CATEGORIES, MAX_MEMO, budgetAlerts, budgetsOf, type BudgetAlert, categoryLabel, fixedForMonth, groupByDate, makeBudget, makeEntry,
-  MAX_REPEAT, monthLabel, monthOf, monthSummary, repeatDates, shiftMonth, spentDiff, todayText, type BookEntry, type BookKind, type BookRow,
+  installMemo, MAX_INSTALL, MAX_REPEAT, monthLabel, monthOf, monthSummary, repeatDates, shiftMonth, spentDiff, splitInstallment, todayText, type BookEntry, type BookKind, type BookRow,
 } from '@/lib/book';
 import { loadHousehold, type HouseholdMember } from '@/lib/household';
 import { pushNotice } from '@/lib/notifications';
@@ -25,8 +25,8 @@ import DateField from './DateField';
 import BookSummaryView from './BookSummaryView';
 import BookBulk from './BookBulk';
 
-type Form = { id: string | null; kind: BookKind; date: string; amount: string; category: string; memo: string; createdAt?: string; repeat: number; link?: string };
-const blank = (kind: BookKind = 'expense'): Form => ({ id: null, kind, date: todayText(), amount: '', category: kind === 'expense' ? 'food' : 'salary', memo: '', repeat: 1 });
+type Form = { id: string | null; kind: BookKind; date: string; amount: string; category: string; memo: string; createdAt?: string; repeat: number; inst: number; link?: string };
+const blank = (kind: BookKind = 'expense'): Form => ({ id: null, kind, date: todayText(), amount: '', category: kind === 'expense' ? 'food' : 'salary', memo: '', repeat: 1, inst: 1 });
 const shortEmail = (e: string) => e.split('@')[0] || e;
 
 export default function BookPage() {
@@ -42,7 +42,8 @@ export default function BookPage() {
   }
   const [ym, setYm] = useState(monthOf(todayText()));
   const [form, setForm] = useState<Form>(blank());
-  const [repCustom, setRepCustom] = useState(false);   // 매달 반복 「직접 정하기」(2026-11-13)
+  const [repCustom, setRepCustom] = useState(false);
+  const [instCustom, setInstCustom] = useState(false);   // 무이자 할부 「직접 정하기」(2026-11-18)   // 매달 반복 「직접 정하기」(2026-11-13)
   const [msg, setMsg] = useState('');
   const [armed, setArmed] = useState<string | null>(null);
   const [alerts, setAlerts] = useState<BudgetAlert[]>([]);
@@ -96,9 +97,11 @@ export default function BookPage() {
       const amt = String(Math.max(0, Math.floor(Number(q.get('amt') || 0))) || '');
       /* 날짜(어제·N일 전)와 매달 반복 횟수도 한 줄에서 넘어옵니다(2026-11-15) */
       const dt = /^\d{4}-\d{2}-\d{2}$/.test(q.get('date') || '') ? (q.get('date') as string) : todayText();
-      const rep = Math.max(1, Math.min(MAX_REPEAT, Math.floor(Number(q.get('rep') || 1)) || 1));
+      const ins = kind === 'expense' ? Math.max(1, Math.min(MAX_INSTALL, Math.floor(Number(q.get('inst') || 1)) || 1)) : 1;   /* 한 줄 기록의 「3개월 할부」 */
+      const rep = ins > 1 ? 1 : Math.max(1, Math.min(MAX_REPEAT, Math.floor(Number(q.get('rep') || 1)) || 1));
+      if (ins > 1 && ![2, 3, 6, 12].includes(ins)) setInstCustom(true);
       const lk = /^biz:[0-9a-f-]{36}:\d{4}-\d{2}:(draw|salary)$/.test(q.get('link') || '') ? (q.get('link') as string) : undefined;   /* 매출·손익에서 옮겨 적는 달의 표식 */
-      setForm({ ...blank(kind), date: dt, repeat: rep, amount: amt, category: cat, memo: (q.get('memo') || '').slice(0, MAX_MEMO), link: lk });
+      setForm({ ...blank(kind), date: dt, repeat: rep, inst: ins, amount: amt, category: cat, memo: (q.get('memo') || '').slice(0, MAX_MEMO), link: lk });
       setMsg('홈에서 적은 내용을 채웠습니다. 맞으면 「저장」을 누르시길 바랍니다.');
       setTimeout(() => formRef.current?.scrollIntoView({ block: 'start' }), 80);
     }
@@ -122,12 +125,16 @@ export default function BookPage() {
   const groups = useMemo(() => groupByDate(rows, ym), [rows, ym]);
   const cats = form.kind === 'expense' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
 
-  function setKind(kind: BookKind) { setForm((f) => ({ ...f, kind, category: kind === 'expense' ? 'food' : 'salary' })); }
+  function setKind(kind: BookKind) { setForm((f) => ({ ...f, kind, inst: 1, category: kind === 'expense' ? 'food' : 'salary' })); setInstCustom(false); }
 
   function save() {
     const amount = moneyToNumber(form.amount);
     if (!amount || amount <= 0) { setMsg('금액을 적어 주시길 바랍니다.'); return; }
-    const row = makeEntry({ kind: form.kind, date: form.date, amount, category: form.category, memo: form.memo, link: form.link }, form.id ?? newId('bk'));
+    // 무이자 할부(새 지출일 때만): 총액을 개월 수로 나눠 달마다 한 줄씩. 첫 줄이 이번 달 몫입니다.
+    const parts = !form.id && form.kind === 'expense' && form.inst > 1 ? splitInstallment(amount, form.inst) : [];
+    const inst = parts.length > 1 ? parts.length : 1;
+    if (form.inst > 1 && inst === 1 && !form.id && form.kind === 'expense') { setMsg('금액이 너무 작아 나눌 수 없습니다. 금액과 개월 수를 확인해 주시길 바랍니다.'); return; }
+    const row = makeEntry({ kind: form.kind, date: form.date, amount: inst > 1 ? parts[0] : amount, category: form.category, memo: inst > 1 ? installMemo(form.memo, 1, inst) : form.memo, link: form.link }, form.id ?? newId('bk'));
     if (!row) { setMsg('날짜와 금액을 다시 확인해 주시길 바랍니다.'); return; }
     const next: BookEntry = form.id ? { ...row, createdAt: form.createdAt ?? row.createdAt, updatedAt: new Date().toISOString() } : row;
     const before = loadBook();
@@ -135,7 +142,13 @@ export default function BookPage() {
     if (!res.saved) { setMsg('저장하지 못했습니다. 기기의 저장 공간을 확인해 주시길 바랍니다.'); return; }
     // 매달 반복: 다음 달부터 같은 날짜로 따로따로 더 적어 둡니다(새 기록일 때만).
     let more = 0;
-    if (!form.id && form.repeat > 1) {
+    if (inst > 1) {
+      repeatDates(next.date, inst).slice(1).forEach((d, i) => {
+        const r = makeEntry({ kind: 'expense', date: d, amount: parts[i + 1], category: form.category, memo: installMemo(form.memo, i + 2, inst) }, newId('bk'));
+        if (!r) return;
+        const rr = upsertBookRow(r); if (rr.saved) { res = rr; more += 1; }
+      });
+    } else if (!form.id && form.repeat > 1) {
       for (const d of repeatDates(next.date, form.repeat).slice(1)) {
         const r = makeEntry({ kind: form.kind, date: d, amount, category: form.category, memo: form.memo }, newId('bk'));
         if (!r) continue;
@@ -151,10 +164,10 @@ export default function BookPage() {
       pushNotice({ type: 'budget', title: al.title, detail: al.detail, href: '/book/' }, { dedupeKey: `budget-${nym}-${al.category}-${al.step}` });
       try { if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(al.step >= 100 ? [120, 80, 120] : 120); } catch { /* 진동을 지원하지 않는 기기 */ }
     }
-    setMsg(form.id ? '고친 내용을 저장했습니다.' : `${form.kind === 'expense' ? '지출' : '수입'} ${formatKrw(amount)}을 적었습니다.` + (more ? ` 다음 ${more}달에도 같은 날짜로 적어 두었습니다(각각 고치거나 지울 수 있습니다).` : ''));
+    setMsg(form.id ? '고친 내용을 저장했습니다.' : inst > 1 ? `${formatKrw(amount)}을 ${inst}개월로 나눠 적었습니다. 이번 달 ${formatKrw(parts[0])}, 다음 달부터 ${formatKrw(parts[1])}씩 같은 날짜로 적어 두었습니다(각각 고치거나 지울 수 있습니다).` : `${form.kind === 'expense' ? '지출' : '수입'} ${formatKrw(amount)}을 적었습니다.` + (more ? ` 다음 ${more}달에도 같은 날짜로 적어 두었습니다(각각 고치거나 지울 수 있습니다).` : ''));
     setToAsset(!form.id && assetable(next) && !assetOf(next) ? next : null);
     setToBiz(!form.id && next.kind === 'expense' && next.category === 'bizexp' ? next : null);
-    setForm({ ...blank(form.kind), date: form.date, category: form.category }); setRepCustom(false);
+    setForm({ ...blank(form.kind), date: form.date, category: form.category }); setRepCustom(false); setInstCustom(false);
   }
 
   /* 오래 쓰는 물건일 수 있는 지출만(먹거리·교통·주거·병원·경조사 빼고, 3만 원 이상) */
@@ -191,7 +204,7 @@ export default function BookPage() {
   }
 
   function edit(e: BookEntry) {
-    setForm({ id: e.id, kind: e.kind, date: e.date, amount: String(e.amount), category: e.category, memo: e.memo ?? '', createdAt: e.createdAt, repeat: 1, link: e.link });
+    setForm({ id: e.id, kind: e.kind, date: e.date, amount: String(e.amount), category: e.category, memo: e.memo ?? '', createdAt: e.createdAt, repeat: 1, inst: 1, link: e.link });
     setMsg(''); setArmed(null);
     formRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
   }
@@ -279,7 +292,34 @@ export default function BookPage() {
         <label className="bk-f"><span>메모 (선택)</span>
           <input type="text" value={form.memo} maxLength={MAX_MEMO} onChange={(e) => setForm((f) => ({ ...f, memo: e.target.value }))} placeholder="예: 점심, 마트 장보기" />
         </label>
-        {!form.id && (
+        {!form.id && form.kind === 'expense' && (
+          <div className="bk-f" data-ds-new="2026-11-18"><span>무이자 할부 (선택)</span>
+            <div className="gm-chips" role="radiogroup" aria-label="무이자 할부">
+              {[1, 2, 3, 6, 12].map((n) => (
+                <button key={n} type="button" role="radio" aria-checked={!instCustom && form.inst === n} className={'gm-chip' + (!instCustom && form.inst === n ? ' on' : '')} onClick={() => { setInstCustom(false); setForm((f) => ({ ...f, inst: n, repeat: n > 1 ? 1 : f.repeat })); if (n > 1) setRepCustom(false); }}>{n === 1 ? '일시불' : `${n}개월`}</button>
+              ))}
+              <button type="button" role="radio" aria-checked={instCustom} className={'gm-chip' + (instCustom ? ' on' : '')} onClick={() => { setInstCustom(true); setRepCustom(false); setForm((f) => ({ ...f, repeat: 1, inst: f.inst > 1 ? f.inst : 4 })); }}>직접 정하기</button>
+            </div>
+            {instCustom && (
+              <span className="bk-rep">
+                <input type="number" inputMode="numeric" min={2} max={MAX_INSTALL} value={form.inst} aria-label="몇 개월로 나눌지"
+                  onChange={(e) => { const v = Math.round(Number(e.target.value)); setForm((f) => ({ ...f, inst: Number.isFinite(v) ? Math.max(1, Math.min(MAX_INSTALL, v)) : 2 })); }} />
+                <span>개월 (최대 {MAX_INSTALL}개월)</span>
+              </span>
+            )}
+            {form.inst > 1 && (() => {
+              const ps = splitInstallment(moneyToNumber(form.amount) || 0, form.inst);
+              return (
+                <p className="bk-inst" role="status">
+                  {ps.length > 1
+                    ? <><b>매달 {formatKrw(ps[1])}</b><span>금액 칸에는 결제한 총액을 적습니다. 이번 달부터 {ps.length}개월 동안 나눠 적고{ps[0] !== ps[1] ? `, 나머지 ${formatKrw(ps[0] - ps[1])}은 첫 달에 더합니다` : ''}. 고른 분류에 그대로 들어갑니다.</span></>
+                    : <span>금액 칸에 결제한 총액을 적으면 매달 얼마씩인지 보여 드립니다.</span>}
+                </p>
+              );
+            })()}
+          </div>
+        )}
+        {!form.id && form.inst <= 1 && (
           <div className="bk-f" data-ds-new="2026-11-13"><span>매달 반복 (선택)</span>
             <div className="gm-chips" role="radiogroup" aria-label="매달 반복">
               {[1, 3, 6, 12].map((n) => (
