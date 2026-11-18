@@ -492,7 +492,7 @@
     return '<div class="card"><h2 data-fold-label="부위 비중">최근 30일 부위 비중</h2><p class="sub">세트 수 기준입니다. 적은 부위는 다음 운동에 넣어 보시길 바랍니다.</p><div class="rcv">' + ks.map(function (p) { var pc = Math.round(m[p] / tot * 100); return '<div class="rc"><b>' + esc(p) + '</b><div class="bar"><i style="width:' + Math.max(pc, 4) + '%"></i></div><span class="num">' + pc + '%</span></div>'; }).join('') + '</div></div>';
   }
   /* 운동량 분석(참고) — v3.15.6, 2026-11-13 대표 지시
-     · 이번 주(최근 7일) 부위별 세트 수를 일반적으로 알려진 범위(부위마다 주 10~20세트)와 견줍니다. 운동 시간은 주 150분(일반 성인 권장 활동량)과 견줍니다.
+     · 최근 7일(달력의 이번 주가 아님 — 화면 글도 「최근 7일」로, 2026-11-18 대표 질문) 부위별 세트 수를 일반적으로 알려진 범위(부위마다 주 10~20세트)와 견줍니다. 운동 시간은 주 150분(일반 성인 권장 활동량)과 견줍니다.
      · 부위마다 가장 최근 운동의 볼륨(횟수×무게, 무게가 없으면 세트 수)을 그 전 최대 5번의 평균과 견줘 「평소보다 n% 많음/적음」을 보여 줍니다.
      · 「근육이 n% 성장」 같은 예측은 근거가 없어 넣지 않습니다(재어 본 값만 보여 줍니다). 의학적 판단이 아닙니다. */
   var LOAD_LO = 10, LOAD_HI = 20, LOAD_MIN = 150;
@@ -518,7 +518,7 @@
     var L = loadStats(now); if (!L.min && !L.parts.some(function (p) { return p.n; })) return '';
     var mx = 26, lo = LOAD_LO / mx * 100, hi = LOAD_HI / mx * 100;
     var rows = L.parts.map(function (p) {
-      var st = !p.n ? '이번 주 기록 없음' : p.n < LOAD_LO ? '범위보다 ' + (LOAD_LO - p.n) + '세트 적음' : p.n <= LOAD_HI ? '범위 안' : '범위보다 ' + (p.n - LOAD_HI) + '세트 많음';
+      var st = !p.n ? '최근 7일 기록 없음' : p.n < LOAD_LO ? '범위보다 ' + (LOAD_LO - p.n) + '세트 적음' : p.n <= LOAD_HI ? '범위 안' : '범위보다 ' + (p.n - LOAD_HI) + '세트 많음';
       return '<div class="ldr"><b>' + esc(p.part) + '</b><div class="ldb"><span class="ldz" style="left:' + lo + '%;width:' + (hi - lo) + '%"></span><i class="' + (!p.n ? 'l0' : p.n < LOAD_LO ? 'l1' : p.n <= LOAD_HI ? 'l2' : 'l3') + '" style="width:' + Math.min(100, Math.max(p.n ? 3 : 0, p.n / mx * 100)) + '%"></i></div><span class="num">' + p.n + '세트</span><small>' + st + '</small></div>';
     }).join('');
     var mp = Math.min(100, Math.round(L.min / LOAD_MIN * 100));
@@ -528,15 +528,15 @@
       return '<li>' + (S.uname ? esc(S.uname) + '님의 ' : '') + '<b>' + esc(x.part) + '</b> — ' + when + ' 한 ' + (x.vol ? '운동량(횟수 × 무게)' : '세트 수') + '이 ' + tail + ' <span class="ldn">지난 ' + x.n + '번 평균과 비교</span></li>';
     }).join('');
     return '<div class="card" data-ds-new="2026-11-13"><div class="wkh"><h2 data-fold-label="운동량">운동량 분석 <span class="rvtag">참고용</span></h2><details class="wki"><summary aria-label="자세히">i</summary><p class="sub">최근 7일의 부위별 세트 수를 일반적으로 알려진 범위(부위마다 주 ' + LOAD_LO + '~' + LOAD_HI + '세트)와 견주고, 운동 시간을 일반 성인 권장 활동량(주 ' + LOAD_MIN + '분)과 견줍니다. 「평소」는 같은 부위의 지난 운동(최대 5번) 평균입니다. 알맞은 양은 경력·나이·컨디션에 따라 다르며, 근육이 얼마나 자랄지는 예측하지 않습니다. 의학적 판단이 아닙니다.</p></details></div>'
-      + '<div class="ldm"><div><b class="num">' + L.min + '분</b><small> / 주 ' + LOAD_MIN + '분</small></div><div class="ldb"><i class="' + (mp >= 100 ? 'l2' : 'l1') + '" style="width:' + Math.max(L.min ? 3 : 0, mp) + '%"></i></div><small>' + (mp >= 100 ? '이번 주 권장 활동량을 채웠습니다.' : '권장 활동량의 ' + mp + '% — ' + (LOAD_MIN - L.min) + '분 남았습니다.') + '</small></div>'
-      + '<p class="sub" style="margin:14px 0 4px">부위별 이번 주 세트 수 (옅은 띠가 ' + LOAD_LO + '~' + LOAD_HI + '세트)</p>' + rows
+      + '<div class="ldm"><div><b class="num">' + L.min + '분</b><small> / 주 ' + LOAD_MIN + '분</small></div><div class="ldb"><i class="' + (mp >= 100 ? 'l2' : 'l1') + '" style="width:' + Math.max(L.min ? 3 : 0, mp) + '%"></i></div><small>' + (mp >= 100 ? '최근 7일 동안 권장 활동량을 채웠습니다.' : '권장 활동량의 ' + mp + '% — ' + (LOAD_MIN - L.min) + '분 남았습니다.') + '</small></div>'
+      + '<p class="sub" style="margin:14px 0 4px">최근 7일 부위별 세트 수 (옅은 띠가 ' + LOAD_LO + '~' + LOAD_HI + '세트)</p>' + rows
       + (tr ? '<ul class="ldt">' + tr + '</ul>' : '')
       + (function () {   /* 설정의 나이·키·몸무게와 체성분에 맞춘 참고 — 이번 주 세트가 부족한 부위와 엮어 줍니다 */
         var tp = []; try { if (window.WK_BODY && WK_BODY.tips) tp = WK_BODY.tips(); } catch (eT) {}
         if (!tp.length) return '';
         var low = {}; L.parts.forEach(function (p) { if (p.n < LOAD_LO) low[p.part] = p.n; });
         return '<p class="sub" style="margin:14px 0 0;font-weight:700">내 나이·체성분에 맞춘 참고</p><ul class="ldt" style="margin-top:6px;border-top:0;padding-top:0">' + tp.map(function (x) {
-          var add = x.part && low[x.part] != null ? ' 이번 주 ' + esc(x.part) + ' 운동은 ' + low[x.part] + '세트로, 범위(' + LOAD_LO + '세트)보다 적습니다.' : '';
+          var add = x.part && low[x.part] != null ? ' 최근 7일 ' + esc(x.part) + ' 운동은 ' + low[x.part] + '세트로, 범위(' + LOAD_LO + '세트)보다 적습니다.' : '';
           return '<li><b>' + esc(x.k) + '</b> — ' + esc(x.t) + add + '</li>'; }).join('') + '</ul>';
       })() + '</div>';
   }

@@ -1,3 +1,7 @@
+## v3.53.145 — Clearer period label in workout load analysis (2026-11-18)
+
+- Workout load analysis counts the last 7 days. The label that said "this week" now says "last 7 days".
+
 ## v3.53.144 — Workout suggestions at a glance (2026-11-18)
 
 - Workout suggestions now show what changes first (for example, 12 → 13 reps) in large type, with the explanation in smaller text below.
