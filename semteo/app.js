@@ -421,10 +421,10 @@
       + '<div style="display:flex;flex-direction:column;gap:6px;min-width:0">' + (dd != null ? '<span class="chip" style="align-self:flex-start;color:var(--s-plan);background:var(--s-plan-soft)">' + (dd >= 0 ? 'D-' + dd : '목표일 지남') + ' · ' + esc(p.due_on) + '</span>' : '') + '<span class="sub">어느 공간의 계획입니까?</span><span class="seg3">' + ['me', 'fam', 'store'].map(function (k) { return '<button type="button" data-pspace="' + k + '"' + (sp === k ? ' class="on"' : '') + ' style="--c:' + SP[k].c + ';--cs:' + SP[k].s + '">' + SP[k].name + '</button>'; }).join('') + '</span></div></div>'
       + '<div class="card"><div class="row"><b style="font-size:15px">' + (p.budget ? '예산' : '쓴 돈') + '</b><span style="font-size:14px"><b>' + W(spent) + '</b>' + (p.budget ? ' / ' + W(p.budget) : '') + '</span></div>' + (parts.length ? stack(parts, Math.max(+p.budget || 0, spent)) + legend(parts) : '<span class="sub">아직 쓴 돈이 없습니다.</span>') + '</div>'
       + (tasks.length ? '<div class="list">' + tasks.map(function (x) {
-        return '<button type="button" class="li" data-task="' + x.id + '" aria-pressed="' + !!x.done + '" style="border:0;background:none;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit"><span style="width:22px;height:22px;border-radius:50%;flex:none;' + (x.done ? 'background:var(--s-plan);display:flex;align-items:center;justify-content:center' : 'border:2px solid var(--u-hair2)') + '">' + (x.done ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>' : '') + '</span>'
-          + '<span class="t"><span style="font-size:15.5px' + (x.done ? ';text-decoration:line-through;color:var(--u-mid)' : '') + '">' + esc(x.title) + '</span>' + (x.amount ? '<span class="sub" style="font-weight:700">' + W(x.amount) + '</span>' : '') + '</span>' + (x.due_on ? '<span class="chip" style="background:var(--u-hair);color:var(--u-ink2)">' + dLabel(x.due_on) + '</span>' : '') + '</button>';
-      }).join('') + '</div>'
-      + (costs.length ? '<div class="list">' + costs.map(function (c) { return editBtn('data-eitem', c.id, esc(c.title), (c.due_on ? dLabel(c.due_on) + ' · ' : '') + '쓴 돈', '<b style="flex:none">' + W(c.amount) + '</b>'); }).join('') + '</div>' : '') : '<span class="sub">할 일이 없습니다. 아래 「+ 할 일」로 더할 수 있습니다.</span>')
+        return '<div class="li"><button type="button" class="ckb" data-task="' + x.id + '" aria-pressed="' + !!x.done + '" aria-label="' + esc(x.title) + (x.done ? ' 끝냄 취소' : ' 끝냄') + '"><span style="width:22px;height:22px;border-radius:50%;flex:none;' + (x.done ? 'background:var(--s-plan);display:flex;align-items:center;justify-content:center' : 'border:2px solid var(--u-hair2)') + '">' + (x.done ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>' : '') + '</span></button>'
+          + '<button type="button" class="tb" data-eitem="' + x.id + '" aria-label="' + esc(x.title) + ' 고치기 · 지우기"><span class="t"><span style="font-size:15.5px' + (x.done ? ';text-decoration:line-through;color:var(--u-mid)' : '') + '">' + esc(x.title) + '</span>' + (x.amount ? '<span class="sub" style="font-weight:700">' + W(x.amount) + '</span>' : '') + '</span>' + (x.due_on ? '<span class="chip" style="background:var(--u-hair);color:var(--u-ink2)">' + dLabel(x.due_on) + '</span>' : '') + '<span class="more" aria-hidden="true">⋯</span></button></div>';
+      }).join('') + '</div><span class="sub">동그라미를 누르면 끝냄, 글자를 누르면 고치기 · 지우기입니다.</span>'
+      + (costs.length ? '<div class="list">' + costs.map(function (c) { return editBtn('data-eitem', c.id, esc(c.title), (c.due_on ? dLabel(c.due_on) + ' · ' : '') + (c.paid ? '쓴 돈' : '낼 돈 (아직 안 냄)'), '<b style="flex:none">' + W(c.amount) + '</b>'); }).join('') + '</div>' : '') : '<span class="sub">할 일이 없습니다. 아래 「+ 할 일」로 더할 수 있습니다.</span>')
       + '<button type="button" class="btn" style="background:var(--s-plan);color:var(--u-on)" data-plancost="' + p.id + '">쓴 돈 적기</button>'
       + '<div class="row" style="justify-content:center;gap:16px"><button type="button" class="lnk" data-newtask="' + p.id + '">+ 할 일</button><button type="button" class="lnk" data-eplan="' + p.id + '">계획 고치기</button></div>'
       + (p.user_id === UID ? '' : '<span class="sub" style="text-align:center">함께 쓰는 계획입니다. 할 일 체크는 계획서의 권한을 따릅니다.</span>');
@@ -571,7 +571,7 @@
   function noBiz() { return empty('사업장이 없습니다', '사업장을 만들면 매출과 비용을 적을 수 있습니다.', '<button type="button" class="btn" data-newbiz="1" style="margin-top:6px">사업장 만들기</button>'); }
 
   /* ---------- 고치기 창 ---------- */
-  var DEL = function (kind) { return '<button type="button" class="lnk" data-del="' + kind + '" style="align-self:center;color:var(--u-err)">지우기</button>'; };
+  var DEL = function (kind) { return '<button type="button" class="lnk" data-del="' + kind + '" style="align-self:center;color:var(--u-err)">' + (kind === 'plan' ? '계획 지우기 (할 일 · 쓴 돈도 함께)' : '지우기') + '</button>'; };
   var sel = function (id, arr, cur) { return '<select id="' + id + '" class="sel">' + arr.map(function (c) { return '<option value="' + c[0] + '"' + (c[0] === cur ? ' selected' : '') + '>' + c[1] + '</option>'; }).join('') + '</select>'; };
   var numIn = function (id, v, ph) { return '<input id="' + id + '" type="text" inputmode="numeric" autocomplete="off" placeholder="' + (ph || '') + '" value="' + (v != null && v !== '' ? Math.round(v) : '') + '">'; };
   function editBook(id) {
@@ -635,6 +635,7 @@
     openSheet('<span class="grip"></span><div class="sh-h"><b>' + (it.type === 'cost' ? '쓴 돈' : '할 일') + ' 고치기</b>' + XB + '</div>'
       + F('fTitle', '이름', '<input id="fTitle" type="text" maxlength="120" value="' + esc(it.title) + '">')
       + '<div class="grid2">' + F('fAmt', '금액 (선택)', numIn('fAmt', it.amount)) + F('fDue', it.type === 'cost' ? '날짜' : '기한 (선택)', '<input id="fDue" type="date" value="' + esc(it.due_on || '') + '">') + '</div>'
+      + (it.type === 'cost' ? '<label class="ck"><input type="checkbox" id="fPaid"' + (it.paid ? ' checked' : '') + '> 이미 냈음 (쓴 돈에 넣기)</label>' : '<label class="ck"><input type="checkbox" id="fDone"' + (it.done ? ' checked' : '') + '> 끝냄</label>')
       + '<button type="button" class="btn" data-upd="item">저장</button>' + DEL('item'));
   }
   function newTask(pid) {
@@ -649,7 +650,7 @@
     openSheet('<span class="grip"></span><div class="sh-h"><b>계획 고치기</b>' + XB + '</div>'
       + F('fTitle', '계획 이름', '<input id="fTitle" type="text" maxlength="60" value="' + esc(p.title) + '">')
       + '<div class="grid2">' + F('fDue', '목표일', '<input id="fDue" type="date" value="' + esc(p.due_on || '') + '">') + F('fAmt', '예산', numIn('fAmt', p.budget)) + '</div>'
-      + '<button type="button" class="btn" data-upd="plan">저장</button><button type="button" class="lnk" data-planstatus="done" style="align-self:center">계획 마침 (목록에서 내리기)</button>');
+      + '<button type="button" class="btn" data-upd="plan">저장</button><button type="button" class="lnk" data-planstatus="done" style="align-self:center">계획 마침 (목록에서 내리기)</button>' + (p.user_id === UID ? DEL('plan') : ''));
   }
   function newCal() {
     openSheet('<span class="grip"></span><div class="sh-h"><b>일정 더하기</b>' + XB + '</div>'
@@ -748,7 +749,9 @@
       } else if (kind === 'item') {
         var it = X.items.filter(function (x) { return x.id === S.edit; })[0], t1 = val('fTitle'), du = val('fDue');
         if (!t1) throw new Error('이름을 적어 주시길 바랍니다'); if (du && !okDate(du)) throw new Error('날짜를 다시 골라 주시길 바랍니다');
-        var ri = await sb.from('ds_proj_items').update({ title: t1.slice(0, 120), amount: numv('fAmt') != null ? Math.round(numv('fAmt')) : null, due_on: du || null }).eq('id', it.id).select().single(); if (ri.error) throw ri.error; Object.assign(it, ri.data);
+        var ch1 = { title: t1.slice(0, 120), amount: numv('fAmt') != null ? Math.round(numv('fAmt')) : null, due_on: du || null };
+        if ($('fPaid')) ch1.paid = $('fPaid').checked; if ($('fDone') && $('fDone').checked !== !!it.done) { ch1.done = $('fDone').checked; ch1.done_at = ch1.done ? now : null; }
+        var ri = await sb.from('ds_proj_items').update(ch1).eq('id', it.id).select().single(); if (ri.error) throw ri.error; Object.assign(it, ri.data);
       } else if (kind === 'task') {
         var t2 = val('fTitle'), du2 = val('fDue'); if (!t2) throw new Error('할 일을 적어 주시길 바랍니다'); if (du2 && !okDate(du2)) throw new Error('기한을 다시 골라 주시길 바랍니다');
         var rt2 = await sb.from('ds_proj_items').insert({ proj_id: S.edit, type: 'task', title: t2.slice(0, 120), due_on: du2 || null, amount: numv('fAmt') != null ? Math.round(numv('fAmt')) : null, sort: planItems(S.edit).length }).select().single(); if (rt2.error) throw rt2.error; X.items.push(rt2.data);
@@ -796,6 +799,7 @@
       else if (kind === 'give') { var r1 = await sb.from('envelope_entries').delete().eq('id', S.edit).select('id'); if (r1.error) throw r1.error; if (!r1.data || !r1.data.length) throw new Error('지우지 못했습니다'); X.env = X.env.filter(function (x) { return x.id !== S.edit; }); }
       else if (kind === 'biz') { var r2 = await sb.from('biz_entries').delete().eq('id', S.edit).select('id'); if (r2.error) throw r2.error; if (!r2.data || !r2.data.length) throw new Error('지우지 못했습니다. 권한을 확인해 주시길 바랍니다'); X.biz = X.biz.filter(function (x) { return x.id !== S.edit; }); }
       else if (kind === 'item') { var r3 = await sb.from('ds_proj_items').delete().eq('id', S.edit).select('id'); if (r3.error) throw r3.error; if (!r3.data || !r3.data.length) throw new Error('지우지 못했습니다. 권한을 확인해 주시길 바랍니다'); X.items = X.items.filter(function (x) { return x.id !== S.edit; }); }
+      else if (kind === 'plan') { var r5 = await sb.from('ds_proj').delete().eq('id', S.edit).select('id'); if (r5.error) throw r5.error; if (!r5.data || !r5.data.length) throw new Error('지우지 못했습니다. 내가 만든 계획만 지울 수 있습니다'); X.proj = X.proj.filter(function (x) { return x.id !== S.edit; }); X.items = X.items.filter(function (x) { return x.proj_id !== S.edit; }); S.busy = false; closeSheet(); tabOn('dash'); go('dash'); toast('계획을 지웠습니다'); return; }
       else if (kind === 'cal') { var r4 = await sb.from('ds_calendar_items').delete().eq('id', S.edit).select('id'); if (r4.error) throw r4.error; X.cal = X.cal.filter(function (x) { return x.id !== S.edit; }); }
       S.busy = false; closeSheet(); render(); toast('지웠습니다');
     } catch (er) { S.busy = false; btn.disabled = false; toast((er && er.message && /[가-힣]/.test(er.message)) ? er.message : '지우지 못했습니다'); }
