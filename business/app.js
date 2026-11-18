@@ -960,7 +960,7 @@
     if (!isMaster()) return viewSetMember();
     var p = curP();
     draw(head() + '<div class="card"><h2>사업장 이름</h2><div class="fld" style="margin-top:10px"><input class="in" id="sn" maxlength="60" value="' + esc(p.name) + '" aria-label="사업장 이름"></div><button class="btn" data-act="rename">이름 저장</button></div>' + linkCard(p) +
-      '<div class="card" id="mig"><h2>기존 자료 옮기기 (AI 도움)</h2><p class="sub">엑셀·장부 같은 기존(레거시) 자료(매출·비용 기록, 재고·입출고, 고정비, 거래처·미수미지급)를 AI에게 정리시켜 한 번에 옮겨 오시길 바랍니다. ① 아래 명령어를 복사해 ChatGPT·Claude 등의 AI 도구에 내 자료와 함께 붙여 넣기 → ② AI가 준 JSON을 아래 칸에 붙여 넣기 → ③ 검사 결과를 확인하고 옮기기. DATASMITH는 내 자료를 AI로 보내지 않으며, AI에 넣는 자료는 내가 직접 고릅니다.</p>' +
+      '<div class="card" id="mig"><h2>기존 자료 옮기기 (AI 도움)</h2><p class="sub">엑셀·장부 같은 기존(레거시) 자료(매출·비용 기록, 재고·입출고, 고정비, 거래처·미수미지급)를 AI에게 정리시켜 한 번에 옮겨 오시길 바랍니다. ① 아래 명령어를 복사해 AI 도구에 내 자료와 함께 붙여 넣기 → ② AI가 준 JSON을 아래 칸에 붙여 넣기 → ③ 검사 결과를 확인하고 옮기기. DATASMITH는 내 자료를 AI로 보내지 않으며, AI에 넣는 자료는 내가 직접 고릅니다.</p>' +
       '<p class="note" style="margin-top:10px">⚠ 복사한 내용은 DATASMITH가 아니라 내가 고른 AI 서비스로 직접 보내지며, 그 서비스의 정책(학습 활용·해외 저장 등)을 따릅니다. 거래처가 개인이면 이름·연락처·계좌·주민번호(사업자 번호 제외)는 지우고 붙여 넣으시길 바랍니다.</p>' +
       '<div class="row" style="margin-top:12px"><button class="btn" data-act="migcopy">1. AI 명령어 복사</button></div>' +
       '<div class="fld" style="margin-top:12px"><label for="mig-in">2. AI가 준 JSON 붙여 넣기</label><textarea class="in" id="mig-in" rows="6" placeholder="{&quot;schema&quot;:&quot;datasmith-business-migrate-v1&quot;, ...}" spellcheck="false" style="font-size:13px"></textarea></div>' +

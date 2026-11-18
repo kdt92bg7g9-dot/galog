@@ -4046,7 +4046,7 @@ async function handleAction(act, el) {
       return openModal('<div class="modal__head"><h2>다른 언어 번역</h2><button class="xbtn" data-act="modal-close">×</button></div>' +
         '<div class="modal__body">' + trTargetHtml(ui.trTarget) +
           '<div class="trbox"><p class="trbox__t">AI로 번역 <span class="panel__opt">모든 언어 · 권장</span></p>' +
-            '<ol class="trbox__s"><li>「AI 명령어 복사」를 누릅니다. 현재 이력서 내용이 명령어 안에 들어 있습니다.</li><li>ChatGPT·Claude 등의 AI 도구에 그대로 붙여넣고 보냅니다.</li><li>AI가 준 결과를 복사해 「결과 붙여넣기」에 넣고 적용합니다.</li></ol>' +
+            '<ol class="trbox__s"><li>「AI 명령어 복사」를 누릅니다. 현재 이력서 내용이 명령어 안에 들어 있습니다.</li><li>AI 도구에 그대로 붙여넣고 보냅니다.</li><li>AI가 준 결과를 복사해 「결과 붙여넣기」에 넣고 적용합니다.</li></ol>' +
             '<label style="display:flex;gap:8px;align-items:center;font-size:13px;margin:0 0 8px;cursor:pointer"><input type="checkbox" id="tr-noname"' + (ui.trNoName === false ? "" : " checked") + '> 이름은 빼고 복사(권장) — 번역 결과를 넣어도 기존 이름은 그대로입니다</label>' +
             '<p class="hint" style="margin:0 0 10px">복사한 내용은 DATASMITH가 아니라 내가 고른 AI 서비스로 직접 보내지며, 그 서비스의 정책(학습 활용·해외 저장 등)을 따릅니다. 이름·연락처·계좌·주민번호는 지우고 붙여 넣으시길 바랍니다.</p>' +
             '<div class="actions" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="en-export">AI 명령어 복사</button><button class="btn btn--ghost" data-act="en-import">결과 붙여넣기</button></div></div>' +
@@ -4134,7 +4134,7 @@ async function handleAction(act, el) {
       copyText(prompt);
       return openModal('<div class="modal__head"><h2>AI 명령어가 복사됐습니다</h2><button class="xbtn" data-act="modal-close">×</button></div>' +
         '<div class="modal__body"><p class="hint" style="margin:0 0 10px">복사된 내용에는 번역 명령어와 현재 이력서(' + esc(nm) + ' 번역 대상)가 함께 들어 있습니다. 아래 순서로 진행해 주시길 바랍니다.</p>' +
-        '<ol class="trbox__s"><li>ChatGPT·Claude 등의 AI 도구 대화창에 <b>그대로 붙여넣기</b>하고 보냅니다.</li><li>AI가 만들어 준 <b>JSON 파일 또는 JSON 내용</b>을 열어 전체를 복사합니다.</li><li>이 화면으로 돌아와 <b>「결과 붙여넣기」</b>에 넣고 「적용」을 누릅니다.</li></ol>' +
+        '<ol class="trbox__s"><li>AI 도구 대화창에 <b>그대로 붙여넣기</b>하고 보냅니다.</li><li>AI가 만들어 준 <b>JSON 파일 또는 JSON 내용</b>을 열어 전체를 복사합니다.</li><li>이 화면으로 돌아와 <b>「결과 붙여넣기」</b>에 넣고 「적용」을 누릅니다.</li></ol>' +
         '<p class="hint" style="margin:0">번역 결과는 적용하기 전에 직접 한 번 읽어 확인해 보시길 바랍니다.</p></div>' +
         '<div class="modal__foot"><button class="btn btn--ghost" data-act="en-recopy">명령어 다시 복사</button><button class="btn" data-act="en-import">결과 붙여넣기</button></div>');
     }

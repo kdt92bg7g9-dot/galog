@@ -1,3 +1,7 @@
+## v3.53.160 — Wording cleanup (2026-11-18)
+
+- Guides for bringing in data with AI now say "AI tool" instead of naming specific services.
+- The Privacy Policy now states that Tailstar's once-a-day check records apply from November 18.
 ## v3.53.159 — Menu at a glance · adjust the next dose after a late one (2026-11-18)
 
 - The menu behind the + button now shows each item as a card with its name and a one-line description.
