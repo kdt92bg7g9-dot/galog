@@ -28,6 +28,17 @@
       + 'html[data-ds-hfold="1"] .os-hero-l{flex:1 1 100%!important;width:100%!important;max-width:none!important}html[data-ds-hfold="1"] :is(#ds-qa,#ds-qa-map,.ds-qa-fc,#ds-qa-msg){max-width:none!important}'
       /* 홈 가운데 배치(2026-11-17 대표 지시): 머리 줄은 그대로 두고, 그 아래 Main 을 세로 flex 로 만들어 인사말·한 줄 기록 묶음만 화면 가운데로. 아래 링크 줄은 맨 아래에 그대로. 좁은 화면·낮은 화면에서는 지금처럼 위에서부터 흐릅니다. 다른 칸을 펼쳤을 때(shown)는 적용하지 않습니다 */
       + (shown ? '' : '@media (min-width:720px) and (min-height:620px){html[data-ds-hfold="1"] #os-main{display:flex;flex-direction:column;min-height:calc(100svh - var(--ds-main-top,96px))}html[data-ds-hfold="1"] #os-main > .os-hero{margin-top:auto;margin-bottom:auto;width:100%}html[data-ds-hfold="1"] #os-main > .foot{margin-top:18px}}')
+      /* 홈 = 서비스 고르기만(2026-11-19 대표 지시 「결과적으로 이 화면은 없어야」): 인사말 · 한 줄 기록 · 오늘 기록 칩 · 일정을 숨기고, 가계부 · 반려동물 · 이력서 · 운동 넷만 묶은 가계부 화면과 같은 카드 모양으로. 일정은 주소에 ?cal=1 이 있을 때만(한 줄 기록의 「캘린더에서 보기」) */
+      + 'html[data-ds-hfold="1"] .os-hero-l > *:not(#ds-pick){display:none!important}html[data-ds-hfold="1"]:not([data-ds-calonly]) #ds-cal{display:none!important}html[data-ds-calonly] #ds-pick{display:none!important}'
+      + '#ds-pick{display:flex;flex-direction:column;gap:12px;width:100%;max-width:560px;margin:8px auto 0}'
+      + '#ds-pick h1{margin:0 0 6px;font-size:24px;font-weight:800;letter-spacing:-.03em;line-height:1.3;color:var(--u-ink,var(--white,#F3F1EC))}'
+      + '#ds-pick button.pk{display:flex;align-items:center;gap:14px;width:100%;min-height:78px;padding:16px 18px;border-radius:22px;border:1px solid var(--u-hair,var(--hair,rgba(127,127,127,.28)));background:var(--u-surf,var(--coal,#141416));color:var(--u-ink,var(--white,#F3F1EC));font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s ease,border-color .15s ease}'
+      + '#ds-pick button.pk:active{transform:scale(.98)}#ds-pick button.pk:hover,#ds-pick button.pk:focus-visible{border-color:var(--c);outline:none}'
+      + '#ds-pick .ic{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:color-mix(in srgb,var(--c) 20%,transparent);color:var(--c)}#ds-pick .ic svg{width:24px;height:24px}'
+      + '#ds-pick .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}#ds-pick b{display:inline-flex;align-items:baseline;gap:3px;font-size:22px;font-weight:900;letter-spacing:-.05em;line-height:1.2}#ds-pick b i{display:inline-block;width:.3em;height:.3em;border-radius:50%;background:var(--c)}#ds-pick small{font-size:13.5px;color:var(--u-mid,var(--mid,#8E8D8A))}'
+      + '#ds-pick .ch{flex:none;width:18px;height:18px;color:var(--u-mid,var(--mid,#8E8D8A))}'
+      + '#ds-pick .rp{align-self:center;margin-top:6px;min-height:44px;padding:0 14px;border:0;background:none;color:var(--u-mid,var(--mid,#8E8D8A));font:inherit;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer}'
+      + '@media (prefers-reduced-motion:reduce){#ds-pick button.pk{transition:none}}'
       + '#ds-hshow-x{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin:12px 0 4px;border-radius:14px;border:1px dashed var(--u-hair2,var(--hair2,rgba(127,127,127,.35)));background:none;color:var(--u-mid,var(--mid,#8E8D8A));font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}';
   }
   css();
@@ -81,7 +92,31 @@
   document.addEventListener('click', function (e) { if (menu && !menu.hidden && !menu.contains(e.target) && e.target !== name) close(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && menu && !menu.hidden) { close(); if (name) name.focus(); } });
   window.addEventListener('resize', function () { if (menu && !menu.hidden) open(); });
+  var PICK = [['asset', '가계부', '수입 · 지출 · 계획 · 일정'], ['pet', '펫케어', '건강 · 산책 · 돌봄 기록'], ['cv', '이력서', '이력서 · 포트폴리오'], ['workout', '스포츠', '운동 기록 · 분석']];   /* 서비스 이름(2026-11-19 대표 지시): 가계부 · 펫케어 · 이력서 · 스포츠 — 굵은 이름 + 서비스 색 점 */
+  var PIC = {"asset": "<path d=\"M4 7h16v12H4z\"/><path d=\"M4 11h16\"/><path d=\"M15 15h2\"/>", "pet": "<circle cx=\"7\" cy=\"9\" r=\"1.8\"/><circle cx=\"12\" cy=\"6.5\" r=\"1.8\"/><circle cx=\"17\" cy=\"9\" r=\"1.8\"/><path d=\"M12 12c-3 0-5 2.400-5 4.600 0 1.500 1.200 2.400 2.600 2.400.900 0 1.600-.500 2.400-.500s1.500.500 2.400.500c1.400 0 2.600-.900 2.600-2.400 0-2.200-2-4.600-5-4.600Z\"/>", "cv": "<path d=\"M7 3h7l4 4v14H7z\"/><path d=\"M14 3v4h4\"/><path d=\"M10 12h5M10 16h5\"/>", "workout": "<path d=\"M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10\"/>"};
+  function calOnly() { if (/[?&]cal=1/.test(location.search)) root.setAttribute('data-ds-calonly', '1'); else root.removeAttribute('data-ds-calonly'); }
+  calOnly(); window.addEventListener('popstate', calOnly);
+  function pick() {
+    if (document.getElementById('ds-pick')) return true;
+    var host = document.querySelector('.os-hero-l'); if (!host) return false;
+    var lt = root.getAttribute('data-ds-theme') === 'light', SV = window.DS_SERVICES || [];
+    var box = document.createElement('nav'); box.id = 'ds-pick'; box.setAttribute('aria-label', '서비스 고르기');
+    box.innerHTML = '<h1>어디로 가시겠습니까?</h1>' + PICK.map(function (x) {
+      var sv = SV.filter(function (v) { return v.key === x[0]; })[0] || {};
+      return '<button type="button" class="pk" data-pick="' + x[0] + '" style="--c:' + ((lt ? sv.light : sv.dark) || '#C3B4F2') + '"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + PIC[x[0]] + '</svg></span><span class="tx"><b>' + x[1] + '<i aria-hidden="true"></i></b><small>' + x[2] + '</small></span><svg class="ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>';
+    }).join('') + '<button type="button" class="rp" data-rp="1">분석 보고서 보기</button>';
+    box.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('[data-rp]')) { try { window.DS_FAX && window.DS_FAX.open(); } catch (x) {} return; }
+      var b = e.target.closest && e.target.closest('[data-pick]'); if (!b) return;
+      var k = b.getAttribute('data-pick'), tile = document.querySelector('#os-dock [data-app="' + k + '"]');
+      if (tile) { tile.click(); return; }   /* 홈의 여는 길(이용 범위 확인 포함)을 그대로 씁니다 */
+      var u = (window.DS_HOME && window.DS_HOME.urls && window.DS_HOME.urls[k]) || ((SV.filter(function (v) { return v.key === k; })[0] || {}).url) || '/'; location.href = u;
+    });
+    host.appendChild(box);
+    return true;
+  }
   function boot() {
+    var pn = 0; (function pt() { if (!pick() && ++pn < 80) setTimeout(pt, 250); })();
     var n = 0; (function t() { if (!bindName() && ++n < 80) setTimeout(t, 250); })();
     var old = document.getElementById('ds-hfold'); if (old) old.remove();
   }

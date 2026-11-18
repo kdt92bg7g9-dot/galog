@@ -1,3 +1,7 @@
+## v3.53.175 — The first screen is now a service picker (2026-11-19)
+
+- Choose between the ledger, pet care, resume and sports on the first screen. Select the name at the top of the ledger to switch services.
+- The ledger screen now has space chips and shortcut buttons.
 ## v3.53.174 — A simpler sign-in screen (2026-11-19)
 
 - Removed the "Look around before signing up" box from the sign-in screen.

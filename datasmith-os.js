@@ -17,7 +17,7 @@
     /* 계획서(2026-11-16): 플랜과 관계없이 모든 회원 · 한국어판만(아래에서 영어판이면 뺍니다) */
     { key: 'project', ti: '계획서', kw: ['계획서', '여행 준비', '이사 준비'], kwx: ['출산 준비', '결혼 준비', '이직 준비', '함께 계획하기'], name: 'Project', ko: '계획서', lbl: '계획서 · 큰 일 준비', cd: '#9AA6F2', cl: '#3B4699', desc: '여행 · 이사 · 결혼 준비 같은 큰 일의 할 일 · 예산', url: '/project/' }
   ];
-  var MERGED = { business: 1, project: 1 };   /* 2026-11-19 대표 지시: 가계부 · 계획서 · 매출·손익 · 캘린더를 하나로 묶음 — 홈과 메뉴에는 가계부 하나만(묶은 화면 /semteo/). 계획서 · 매출·손익 화면은 지우지 않고 메뉴에서만 뺌 */
+  var MERGED = { business: 1, project: 1, envelope: 1 };   /* 2026-11-19 대표 지시: 가계부 · 계획서 · 매출·손익 · 캘린더를 하나로 묶음 — 홈과 메뉴에는 가계부 하나만(묶은 화면 /semteo/). 계획서 · 매출·손익 화면은 지우지 않고 메뉴에서만 뺌 */
   var WIDGETS_ON = false;
   var OPEN_APPS = {};
   var TIER_KO = { free: '입문', plus: '견습', premium: '숙련', elite: '달인', master: '명장', business: 'Business', super: '장인' };
