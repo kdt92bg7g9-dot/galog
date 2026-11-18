@@ -140,3 +140,16 @@ html[data-semteo][data-ds-theme="dark"] .fab{color:#141019}
 .ac-seg{display:flex;background:var(--u-hair);border-radius:999px;padding:3px}
 .ac-seg button{border:0;background:none;color:var(--u-ink2);font:inherit;font-size:13px;font-weight:700;padding:7px 11px;border-radius:999px;cursor:pointer;min-height:34px}
 .ac-seg button.on{background:var(--u-surf);color:var(--u-ink);box-shadow:0 1px 2px rgba(0,0,0,.15)}
+/* 입력 */
+.sel{height:50px;border:1.5px solid var(--u-hair2);border-radius:12px;padding:0 12px;font:inherit;font-size:16px;background:var(--u-surf);color:var(--u-ink);width:100%}
+.fld input[type=date]{width:100%;box-sizing:border-box}
+.seg2,.seg3{display:flex;gap:6px}
+.seg2 button,.seg3 button{flex:1;min-height:44px;border-radius:12px;border:1.5px solid var(--u-hair2);background:var(--u-surf);color:var(--u-ink2);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.seg3{flex-wrap:wrap}
+.seg3 button{flex:none;min-height:36px;font-size:13px;padding:0 10px;white-space:nowrap}
+.seg2 button.on{border-color:var(--s-dark);background:var(--s-dark);color:var(--s-on-dark)}
+.seg3 button.on{border:2px solid var(--c);background:var(--cs);color:var(--u-ink)}
+.ck{display:flex;align-items:center;gap:10px;font-size:15px;min-height:44px;cursor:pointer}
+.ck input{width:20px;height:20px;accent-color:var(--s-dark)}
+.btn:disabled{opacity:.6;cursor:default}
+.note a{color:inherit;font-weight:700}
