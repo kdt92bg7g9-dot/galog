@@ -38,8 +38,9 @@ for (const h of htmls) {
     const abs = p.startsWith('/') ? path.join(ROOT, p) : path.resolve(path.dirname(h), p);
     if (!abs.startsWith(ROOT) || !fs.existsSync(abs) || !fs.statSync(abs).isFile()) return m;
     const rel = '/' + path.relative(ROOT, abs).split(path.sep).join('/');
-    if (NO_LONG_CACHE.has(path.basename(abs)) || rel.startsWith('/asset/')) return m;
-    stamped.add(rel);
+    if (rel.startsWith('/asset/')) return m;
+    /* 2026-11-19: global-nav.js · service-gate.js 도 내용이 바뀌면 주소가 바뀌게 꼬리표를 붙입니다(옛 파일이 남아 화면이 예전 모양으로 보이던 문제). 장기 캐시 목록에는 지금처럼 넣지 않습니다 */
+    if (!NO_LONG_CACHE.has(path.basename(abs))) stamped.add(rel);
     return `${attr}=${q}${p}?v=${hash(abs)}${q}`;
   });
   if (out !== src) fs.writeFileSync(h, out);

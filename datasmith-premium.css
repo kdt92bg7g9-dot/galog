@@ -620,3 +620,9 @@ html[data-theme="light"] #os-dock .dkx{border-color:rgba(10,10,11,.16)}
 /* 알림 지우기 단추(v3.14.61): 글자 「삭제」 대신 작은 동그란 휴지통 — 홈 알림 센터와 서비스 알림창이 같은 모양 */
 #os-notif .nrow .ndel{flex:0 0 auto;display:grid;place-items:center;width:32px;height:32px;min-height:0;padding:0;border:0;border-radius:50%;background:rgba(127,127,127,.12);color:var(--mid);font-size:0}
 #os-notif .nrow .ndel:hover{background:rgba(229,138,123,.18);color:#E58A7B}
+
+/* 2026-11-19 알림 센터 고르기 단추: 옛 서비스 그림 대신 「색 점 + 이름」(가계부 화면의 칩과 같은 모양) */
+#os-notif .nf,#os-notif .nf:not([data-nf="all"]){display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px!important;border-radius:999px!important;border:1px solid var(--hair)!important;font-size:13.5px;font-weight:600;white-space:nowrap}
+#os-notif .nf.on{border-color:var(--white)!important;font-weight:800}
+#os-notif .nf:not([data-nf="all"]) .nfl{display:inline!important}
+#os-notif .nmk-dot{display:inline-block!important;width:8px;height:8px;border-radius:50%;flex:0 0 auto}

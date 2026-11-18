@@ -1,3 +1,6 @@
+## v3.53.179 — Matching tabs and notification center (2026-11-19)
+
+- Tabs in pet care, resume and sports now match the ledger, and the notification center uses the light appearance.
 ## v3.53.178 — A simpler account screen (2026-11-19)
 
 - Rarely used sections were taken off the account screen, and service names now read ledger, pet care, resume and sports.

@@ -14,7 +14,7 @@
     pet: {
       dash: 'today', rep: 'report', set: 'profile',
       input: [['health', '건강 기록', '체중·접종·질병을 기록합니다'], ['visits', '내원 기록', '병원 방문·처방·비용'], ['activity', '산책·활동', '산책과 활동 기록'], ['log', '급여', '사료·간식·영양제를 먹인 기록'], ['behavior', '행동', '긁기·핥기 같은 행동 기록'], ['water', '음수량', '물 마신 양 기록'], ['meds', '투약', '약 먹이는 시각과 먹였는지 기록'], ['groom', '그루밍', '목욕·양치·빗질·발톱 정리 기록']],
-      manage: [['bulk', '일괄 관리', '여러 기록을 한 번에 입력·수정'], ['share', '함께 관리', '가족과 기록 공유'], ['community', '커뮤니티', '다른 보호자와 소통'], ['party', '산책 파티', '함께 산책할 친구 모으기'], ['scan', '성분 분석', '사료·간식 성분 분석'], ['food', '급여·칼로리', '급여량과 칼로리 계산']]
+      manage: [['bulk', '일괄 관리', '여러 기록을 한 번에 입력·수정'], ['share', '함께 관리', '가족과 기록 공유'], ['scan', '성분 분석', '사료·간식 성분 분석'], ['food', '급여·칼로리', '급여량과 칼로리 계산']]
     },
     cv: {
       dash: 'profile', rep: 'logs', set: 'settings',
@@ -24,7 +24,7 @@
     asset: {
       dash: A, rep: A + 'reports/', set: A + 'settings/',
       input: [[A + 'assets/new/', '자산 등록', '이름만 입력해도 저장됩니다'], [A + 'assets/bulk/', '일괄 등록', '여러 자산을 한 번에 등록'], [A + 'assets/', '자산 목록', '등록한 자산 보기·수정']],
-      manage: [[A + 'metrics/', '가치·비용 분석', '현재 가치·감가상각 분석'], [A + 'disposals/', '처분 관리', '매각·폐기 처리와 기록'], [A + 'community/', '커뮤니티', '다른 사용자와 소통'], [A + 'shared/', '함께 관리', '가족과 자산 공유']]
+      manage: [[A + 'metrics/', '가치·비용 분석', '현재 가치·감가상각 분석'], [A + 'disposals/', '처분 관리', '매각·폐기 처리와 기록'], [A + 'shared/', '함께 관리', '가족과 자산 공유']]
     }
   }[SVC];
   if (window.EW_CARE && REG && REG.manage) REG.manage = REG.manage.filter(function (m) { return ['share', 'community', 'party'].indexOf(m[0]) < 0; });   /* everwalk.app/care: 커뮤니티·산책 파티·함께 관리 없음 */

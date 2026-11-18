@@ -43,7 +43,9 @@
   var SVC6 = ['asset', 'pet', 'cv', 'workout', 'business', 'envelope', 'project'];
   var KO_ONLY = true;   /* 2026-11-16: 계획서도 영어판에 엽니다 */
   if (!KO_ONLY) APPS = APPS.filter(function (a) { return a.key !== 'project'; });
-  function nmatch(n, k) { return k === 'all' || (k === 'os' ? SVC6.indexOf(n.svc) < 0 : n.svc === k); }   /* DATASMITH = 공통 알림(가입 알림·공지 등, 서비스 구분이 없는 것 포함) */
+  var NF_IN = { envelope: 'asset', business: 'asset', project: 'asset' }, NF_KO = { asset: '가계부', pet: '펫케어', cv: '이력서', workout: '스포츠' };   /* 2026-11-19: 주고받은 돈 · 매출 · 계획 알림은 가계부로 묶어 보여 줍니다(저장된 알림은 그대로) */
+  function nkey(n) { var k = NF_IN[n.svc] || n.svc; return NF_KO[k] ? k : 'os'; }
+  function nmatch(n, k) { return k === 'all' || nkey(n) === k; }   /* DATASMITH = 공통 알림(가입 알림·공지 등, 서비스 구분이 없는 것 포함) */
   function toast(msg) {
     var t = document.getElementById('os-toast'); if (!t) return;
     t.textContent = msg; t.hidden = false;
@@ -456,15 +458,15 @@
   /* 알림 본문은 첫 문장만 — 「더 보기」를 누르면 전체가 펼쳐집니다 */
   /* 알림의 서비스 표시: 홈 바로가기와 같은 한글 이름 + 마크(A/·B/…), 공통 알림은 「/」 */
   function nfApp(k) { for (var i = 0; i < APPS.length; i++) if (APPS[i].key === k) return APPS[i]; return null; }
-  function nfName(k) { var a = nfApp(k); return a ? (a.ti || a.name) : (k === 'os' || !k ? '공통' : (SVC_KO[k] || k)); }
-  function nfMark(k, size) { size = size || 20; if (k === 'all') return ''; var a = nfApp(k); if (a && window.DS_LOGO && window.DS_LOGO.mark) return '<span class="nmk">' + window.DS_LOGO.mark(k, size) + '</span>'; return '<span class="nmk"><img src="/brand/mark.svg" alt="" width="' + size + '" height="' + size + '"></span>'; }
+  function nfName(k) { k = NF_IN[k] || k; return NF_KO[k] || '공통'; }
+  function nfMark(k) { if (k === 'all') return ''; k = NF_IN[k] || k; var a = NF_KO[k] ? nfApp(k) : null; return '<span class="nmk nmk-dot" style="background:' + ((a && a.cl) || '#1A1A1D') + '" aria-hidden="true"></span>'; }
   var nOpen = {};
   function firstSentence(t) { t = String(t || '').replace(/\s+/g, ' ').trim(); var m = /^.{6,}?(?:[.!?。](?=\s|$)|(?:요|다|죠)\.(?=\s|$))/.exec(t); var o = m ? m[0] : t; return o.length > 70 ? o.slice(0, 68).trim() + '…' : o; }
   function renderNotifs() {
     pushRow();
     var fbox = $('os-nfilter');
     if (fbox) {
-      fbox.innerHTML = ['all', 'os', 'asset', 'pet', 'cv', 'workout', 'envelope', 'business'].concat(KO_ONLY ? ['project'] : []).map(function (k) {
+      fbox.innerHTML = ['all', 'os', 'asset', 'pet', 'cv', 'workout'].filter(function (k) { return k === 'all' || notifs.some(function (n) { return nmatch(n, k); }); }).map(function (k) {
         var cnt = notifs.filter(function (n) { return !n.read_at && nmatch(n, k); }).length;  /* 읽지 않은 알림 수 */
         return '<button type="button" class="nf' + (nfilter === k ? ' on' : '') + (cnt > 0 ? ' has' : '') + '" data-nf="' + k + '"' + (k === 'all' ? '' : ' aria-label="' + esc(nfName(k)) + ' 알림" title="' + esc(nfName(k)) + '"') + '>' + nfMark(k, 28) + '<span class="nfl">' + (k === 'all' ? '전체' : nfName(k)) + '</span>' + (cnt > 0 ? '<i>' + cnt + '</i>' : '') + '</button>';
       }).join('');
