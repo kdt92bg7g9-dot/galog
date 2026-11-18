@@ -4835,5 +4835,13 @@
  "가입하면 입력한 이메일로 확인 메일을 보냅니다. 이메일 인증을 마치면 바로 쓸 수 있습니다.": "When you sign up, we send a confirmation email to the address you enter. Once you verify your email, you can start right away.",
  "가입하면 제공 중인 서비스를 바로 쓸 수 있습니다.": "Sign up and you can use the services currently offered right away.",
  "로그인하면 바로 쓸 수 있습니다.": "Log in and you can start right away.",
- "확인 메일을 보냈습니다. 메일함에서 링크를 누르면 바로 쓸 수 있습니다. 메일이 안 오면 스팸 메일함을 확인해 보시길 바랍니다.": "We sent a confirmation email. Open the link in your inbox and you can start right away. If it does not arrive, check your spam folder."
+ "확인 메일을 보냈습니다. 메일함에서 링크를 누르면 바로 쓸 수 있습니다. 메일이 안 오면 스팸 메일함을 확인해 보시길 바랍니다.": "We sent a confirmation email. Open the link in your inbox and you can start right away. If it does not arrive, check your spam folder.",
+ "장부": "Ledger",
+ "돌봄": "Care",
+ "건강 · 산책 · 투약 기록": "Health · walk · medication records",
+ "<details class=\"pk-end\"><summary>종료 예정 서비스</summary><p>이력서와 스포츠는 2026년 12월 19일에 종료합니다. 그때까지 지금처럼 쓸 수 있고, 내 계정의 통합 백업으로 기록을 내려받을 수 있습니다.</p>": "<details class=\"pk-end\"><summary>Services ending soon</summary><p>Resume and Sports end on December 19, 2026. Until then you can use them as usual and download your records with the full backup in My Account.</p>",
+ "ㅈㅂ": "Ledger",
+ "ㄷㅂ": "Care",
+ "는 2026년 12월 19일에 종료합니다</b>그때까지 지금처럼 쓸 수 있습니다. 남기고 싶은 기록은 <a href=\"/account.html#backup-card\">내 계정의 통합 백업</a>으로 내려받으시길 바랍니다. 종료한 뒤에도 30일 동안은 요청하시면 기록을 내려받을 수 있습니다.": " ends on December 19, 2026</b>You can use it as usual until then. Download any records you want to keep with <a href=\"/account.html#backup-card\">the full backup in My Account</a>. For 30 days after it ends, you can still request a download of your records.",
+ "<p class=\"endl\">종료 예정 서비스 · 2026년 12월 19일</p>": "<p class=\"endl\">Services ending soon · December 19, 2026</p>"
 }

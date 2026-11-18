@@ -8,8 +8,8 @@
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
   var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
   var APPS = [
-    { key: 'asset', ti: '가계부', kw: ['가계부', '자산관리', '감가상각'], kwx: ['수입·지출', '한 달 예산', '처분 손익', '구독·고정비', '중고 시세', '영수증 보관'], name: 'Asset', ko: 'Asset', lbl: '가계부 · 자산관리', cd: '#8FBFE3', cl: '#2B4C7E', desc: '함께 사용하는 가계부', url: '/semteo/' },
-    { key: 'pet', ti: '펫케어', kw: ['건강기록', '예방접종', '산책'], kwx: ['체중', '사료·급여', '함께 쓰기', '통계'], name: 'Pet', ko: 'Pet', lbl: '반려동물 · 건강기록', cd: '#7FD1B9', cl: '#0F4A3F', desc: '반려동물 라이프 · 케어 기록', url: '/pet/' },
+    { key: 'asset', ti: '장부', kw: ['가계부', '자산관리', '감가상각'], kwx: ['수입·지출', '한 달 예산', '처분 손익', '구독·고정비', '중고 시세', '영수증 보관'], name: 'Asset', ko: 'Asset', lbl: '가계부 · 자산관리', cd: '#8FBFE3', cl: '#2B4C7E', desc: '함께 사용하는 가계부', url: '/semteo/' },
+    { key: 'pet', ti: '돌봄', kw: ['건강기록', '예방접종', '산책'], kwx: ['체중', '사료·급여', '함께 쓰기', '통계'], name: 'Pet', ko: 'Pet', lbl: '반려동물 · 건강기록', cd: '#7FD1B9', cl: '#0F4A3F', desc: '반려동물 라이프 · 케어 기록', url: '/pet/' },
     { key: 'cv', ti: '이력서', kw: ['이력서', '포트폴리오', 'PDF 저장'], kwx: ['영문 번역', '공유 코드', '조회 기록'], name: 'CV', ko: '이력서·포트폴리오', lbl: '이력서 · 포트폴리오', cd: '#C0CE7A', cl: '#5F6E1E', desc: '이력서 · 포트폴리오', url: '/cv/#/admin' },
     { key: 'workout', ti: '스포츠', kw: ['운동기록', '루틴', '분석'], kwx: ['동작 영상', '체성분'], name: 'Workout', ko: 'Workout', lbl: '운동기록 · 분석', cd: '#F0A58F', cl: '#9A3D2B', desc: '종합 운동 기록 · 분석', url: '/workout/' },
     { key: 'envelope', ti: '경조사', kw: ['경조사', '축의금', '부의금'], kwx: ['주소록', '답례', '분석', '한 번에 불러오기'], name: 'Envelope', ko: 'Envelope', lbl: '경조사 · 축의·부의', cd: '#D79AAE', cl: '#94506A', desc: '경조사 장부 · 주고받은 경조사비', url: '/envelope/' },
@@ -40,12 +40,12 @@
   function fixN(a) { var f = window.DS_NAME_FIX; return f ? a.map(function (n) { n.title = f(n.title); n.body = f(n.body); return n; }) : a; }
   var uid = '', TODAY = { done: false, items: [] };
   var sb = null, P = null, mem = null, access = {}, notifs = [], unread = 0, email = '';
-  var SVC_KO = { asset: '가계부', pet: '펫케어', cv: '이력서', business: '매출·손익 (Business)', workout: '스포츠', envelope: '경조사 (Envelope)', project: '계획서 (Project)', os: 'DATASMITH' };
+  var SVC_KO = { asset: '장부', pet: '돌봄', cv: '이력서', business: '매출·손익 (Business)', workout: '스포츠', envelope: '경조사 (Envelope)', project: '계획서 (Project)', os: 'DATASMITH' };
   var nfilter = 'all';
   var SVC6 = ['asset', 'pet', 'cv', 'workout', 'business', 'envelope', 'project'];
   var KO_ONLY = true;   /* 2026-11-16: 계획서도 영어판에 엽니다 */
   if (!KO_ONLY) APPS = APPS.filter(function (a) { return a.key !== 'project'; });
-  var NF_IN = { envelope: 'asset', business: 'asset', project: 'asset' }, NF_KO = { asset: '가계부', pet: '펫케어', cv: '이력서', workout: '스포츠' };   /* 2026-11-19: 주고받은 돈 · 매출 · 계획 알림은 가계부로 묶어 보여 줍니다(저장된 알림은 그대로) */
+  var NF_IN = { envelope: 'asset', business: 'asset', project: 'asset' }, NF_KO = { asset: '장부', pet: '돌봄', cv: '이력서', workout: '스포츠' };   /* 2026-11-19: 주고받은 돈 · 매출 · 계획 알림은 가계부로 묶어 보여 줍니다(저장된 알림은 그대로) */
   function nkey(n) { var k = NF_IN[n.svc] || n.svc; return NF_KO[k] ? k : 'os'; }
   function nmatch(n, k) { return k === 'all' || nkey(n) === k; }   /* DATASMITH = 공통 알림(가입 알림·공지 등, 서비스 구분이 없는 것 포함) */
   function toast(msg) {

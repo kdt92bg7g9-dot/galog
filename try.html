@@ -93,14 +93,14 @@ h2{font-size:18px;margin:34px 0 6px}.sub{color:var(--mid);font-size:13.5px;line-
   <p class="note">이 화면에서 적은 글은 이 기기 안에서만 읽고, 서버로 보내거나 저장하지 않습니다. 방문 수와 「써 봤는지」만 숫자로 셉니다.</p>
 </div>
 <script src="/ds-traffic.js?v=13c3a31740" defer></script>
-<script src="/datasmith-qa.js?v=e1b01113e1" defer></script>
+<script src="/datasmith-qa.js?v=9455943c9e" defer></script>
 <script>
 (function(){
-  var NM={asset:'가계부',pet:'펫케어',cv:'이력서',workout:'스포츠',envelope:'경조사',business:'매출·손익',memo:'메모지',cal:'캘린더',diary:'다이어리',project:'계획서',nav:'바로 가기'};
+  var NM={asset:'장부',pet:'돌봄',cv:'이력서',workout:'스포츠',envelope:'경조사',business:'매출·손익',memo:'메모지',cal:'캘린더',diary:'다이어리',project:'계획서',nav:'바로 가기'};
   var res=document.getElementById('res'),q=document.getElementById('q'),sent=false;
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function evt(n){try{window.dispatchEvent(new CustomEvent('ds:evt',{detail:{name:n}}))}catch(e){}}
-  var CAT={pet:'펫케어',cafe:'카페·간식',food:'식비',transport:'교통',health:'의료·건강',leisure:'여가',beauty:'미용',housing:'주거',living:'생활',education:'교육',event:'경조사'};
+  var CAT={pet:'반려동물',cafe:'카페·간식',food:'식비',transport:'교통',health:'의료·건강',leisure:'여가',beauty:'미용',housing:'주거',living:'생활',education:'교육',event:'경조사'};
   function won(n){return Number(n||0).toLocaleString('ko-KR')+'원'}
   function grab(t,re){var m=String(t).match(re);return m?m[1]:''}
   function dayWord(d){if(!d)return '오늘';var t=new Date(),y=new Date(t.getTime()+864e5),f=function(x){return x.getFullYear()+'-'+('0'+(x.getMonth()+1)).slice(-2)+'-'+('0'+x.getDate()).slice(-2)};if(d===f(t))return '오늘';if(d===f(y))return '내일';return Number(d.slice(5,7))+'월 '+Number(d.slice(8))+'일'}

@@ -284,7 +284,7 @@ body>.card{max-width:720px!important;width:100%;border-radius:22px!important;box
   var SAMPLE_ON_PROD=false;
   var isProd=/(^|\.)datasmith\.co\.kr$/i.test(location.hostname);
   if(!isProd||SAMPLE_ON_PROD){var c=document.getElementById('sample-card');if(c)c.hidden=false}
-  var NAMES={asset:'가계부',pet:'펫케어',cv:'이력서',workout:'스포츠',business:'매출·손익 (Business)',envelope:'경조사 (Envelope)',project:'계획서 (Project)'};
+  var NAMES={asset:'장부',pet:'돌봄',cv:'이력서',workout:'스포츠',business:'매출·손익 (Business)',envelope:'경조사 (Envelope)',project:'계획서 (Project)'};
   var $e=function(i){return document.getElementById(i)};
   function msg(t,ok){var m=$e('sample-msg');m.textContent=t;m.className='msg '+(ok?'ok':'bad')}
   function num(n){return (+n||0).toLocaleString('ko-KR')}
@@ -565,7 +565,7 @@ $('btn-del').onclick=async function(){
 <footer style="margin-top:36px;font-size:11px;color:var(--mid);display:flex;gap:18px;align-items:center;flex-wrap:wrap" data-ds-links><a href="/brand.html" style="color:inherit">BI/CI 소개</a><a href="/policies/privacy.html" style="color:inherit">개인정보 처리방침</a><a href="/policies/terms.html" style="color:inherit">이용약관</a><a href="/policies/community.html" style="color:inherit">커뮤니티 정책</a><a href="/version.html" style="color:inherit">버전 관리</a><span style="letter-spacing:.1em">© DATASMITH</span></footer>
 <div class="ds-biz" style="margin-top:10px;font-size:11px;line-height:1.8;color:var(--mid);word-break:keep-all">이메일 : <a href="mailto:admin@datasmith.co.kr?subject=%5BDATASMITH%20%EB%AC%B8%EC%9D%98%5D&amp;body=%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%EC%9D%84%20%EC%A0%81%EC%96%B4%20%EC%A3%BC%EC%84%B8%EC%9A%94.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EC%9D%B4%EC%9A%A9%20%EC%A4%91%EC%9D%B8%20%EC%84%9C%EB%B9%84%EC%8A%A4%3A%20" style="color:inherit!important;text-decoration:underline;font:inherit!important;display:inline!important;padding:0!important;margin:0!important;min-height:0!important;width:auto!important;border:0!important;letter-spacing:inherit!important">admin@datasmith.co.kr</a><br>대표자 : 현기범<b style="display:block;margin-top:.8em;font-weight:700;color:var(--white,var(--ink,#F4F3EF))">DATASMITH는 현재 베타 서비스로 무료 제공 중이며, 사업자등록·통신판매업 신고를 마치면 사업자 정보를 이곳에 기재합니다.</b></div>
 <script src="/ds-mfa.js?v=f9b187121a"></script>
-<script src="/membership-ui.js?v=3e7f969c47"></script>
+<script src="/membership-ui.js?v=29a3d173a6"></script>
 <script>
 (function(){
   
@@ -574,7 +574,7 @@ $('btn-del').onclick=async function(){
   var sb2=(function(){try{return window.__dsSb||(window.__dsSb=window.supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-'))}catch(e){return null}})();
   function mmsg(t,ok){var e=$('ms-msg');if(e){e.textContent=t;e.className='msg '+(ok?'ok':'bad');e.style.display='block'}}
   var TIER_LABEL={free:'입문',plus:'견습',premium:'숙련',elite:'달인',master:'명장',business:'Business',super:'장인'};
-  var SVC_LABEL={asset:'가계부',pet:'펫케어',cv:'이력서',workout:'스포츠',envelope:'경조사 (Envelope)',business:'매출·손익 (Business)',project:'계획서 (Project)'};
+  var SVC_LABEL={asset:'장부',pet:'돌봄',cv:'이력서',workout:'스포츠',envelope:'경조사 (Envelope)',business:'매출·손익 (Business)',project:'계획서 (Project)'};
   async function loadMembership(){
     try{
       var r=await sb2.rpc('my_membership');
@@ -737,10 +737,10 @@ $('btn-del').onclick=async function(){
 })();
 </script>
 <!-- 공통 위쪽 띠를 써요(홈과 같은 둥근 띠) -->
-<script src="/global-nav.js?v=11021b24f6" defer></script>
-<script src="/install-prompt.js?v=81b62e29e9" defer></script>
+<script src="/global-nav.js?v=4514e86c5b" defer></script>
+<script src="/install-prompt.js?v=735c323065" defer></script>
 <script src="/datasmith-version.js?v=6d6aa4db2e" defer></script>
-<script src="/os-notify-prefs.js?v=d48ac78c1e" defer></script>
+<script src="/os-notify-prefs.js?v=3fdbc21608" defer></script>
 <script>
 /* 연동된 로그인: 소셜 계정을 기존 계정에 연결/해제 (Supabase Manual Linking 설정 필요) */
 (function(){
@@ -786,7 +786,7 @@ $('btn-del').onclick=async function(){
 <script>
 (function(){
   var sbx=window.__dsSb||sb;
-  var SV=[['asset','가계부',1],['pet','펫케어',1],['workout','스포츠',1]];   /* 2026-11-19 대표 지시(화면 캡처에 표시) — 함께 쓰기는 가계부 · 펫케어 · 스포츠만(매출·손익 · 홈 캘린더 줄은 뺌, 켜 둔 공유는 그대로) */
+  var SV=[['asset', '장부',1],['pet', '돌봄',1],['workout','스포츠',1]];   /* 2026-11-19 대표 지시(화면 캡처에 표시) — 함께 쓰기는 가계부 · 펫케어 · 스포츠만(매출·손익 · 홈 캘린더 줄은 뺌, 켜 둔 공유는 그대로) */
   var EWSV=['everwalk','무지개 산책 (Pet Everwalk)',1],ewOk=false;
   var CALSV=['calendar','홈 캘린더 (내가 넣은 일정)',1],calOk=false,CAL_HIDE=true;   /* 캘린더 공유(SQL 1123): 서버가 준비된 경우에만 스위치를 보입니다 */   /* 항목 이름은 한글 먼저(영어를 몰라도 알 수 있게), 순서는 A·P·W·B */
   var BM=[['report','대시보드·보고서'],['entry','매출·비용 입력'],['inv','재고'],['fix','고정비'],['asset','자산·감가상각'],['tax','세금 계산'],['ar','거래처·미수/미지급'],['goal','월 목표'],['cats','항목 관리']],BL={none:'없음',view:'보기',edit:'편집'};

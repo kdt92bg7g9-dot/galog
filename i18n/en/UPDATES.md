@@ -1,3 +1,7 @@
+## v3.53.191 — Resume and Sports are ending (2026-11-19)
+
+- Resume and Sports end on December 19, 2026. Until then you can use them as usual and download your records with the full backup in My Account.
+- The ledger and pet care services have new names.
 ## v3.53.190 — Terms and Privacy Policy tidied to match the current app (2026-11-19)
 
 - Descriptions of discontinued features were tidied. No new information is collected.

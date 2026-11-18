@@ -52,5 +52,7 @@
   "<a class=\"fm-go\" href=\"/account.html#share\">함께 쓰기 설정</a>": "<a class=\"fm-go\" href=\"/account.html#share\">Sharing settings</a>",
   "<p class=\"yr-note\">켜고 끄기와 연결 끊기는 「함께 쓰기 설정」에서만 할 수 있습니다. 서비스를 끄거나 연결을 끊으면 상대는 바로 내 기록을 볼 수 없게 되고, 각자의 기록은 지워지지 않습니다.</p>": "<p class=\"yr-note\">Turning services on or off and unlinking can only be done in “Sharing settings”. When you turn off a service or unlink, the other person immediately loses access to your records, and neither person's records are deleted.</p>"
  },
- "@cmp": {}
+ "@cmp": {},
+ "장부": "Ledger",
+ "돌봄": "Care"
 }
