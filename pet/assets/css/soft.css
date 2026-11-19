@@ -70,7 +70,7 @@ html[data-ds-service="pet"] .page-head h1{letter-spacing:-.01em}
   .act-row[data-wrow]>div:nth-child(2)>*:not(:first-child){margin-top:10px}
   .act-row[data-wrow]>div:nth-child(2)>.tiny{margin-top:5px}
   .act-row[data-wrow]>div:nth-child(3){flex:0 0 auto;min-width:48px;padding-top:2px;line-height:1.5}
-  .act-row[data-wrow] .walk-acts{flex:0 0 100%;margin:0 0 0 46px;gap:8px;opacity:1;justify-content:flex-start}
+  .act-row[data-wrow] .walk-acts{flex:0 0 100%;margin:0 0 0 46px;gap:8px;opacity:1;justify-content:flex-start;flex-wrap:wrap}
   .act-row[data-wrow] .wk-btn{padding:9px 16px;font-size:12px;min-height:36px}
 }
 
@@ -283,3 +283,7 @@ details[open]>summary .ar-i{opacity:1;color:var(--u-acc,#A8432F)}
 .sf-rs{font-size:13px;color:var(--u-ink2,var(--u-mid,inherit));line-height:1.5;word-break:keep-all}
 @media (max-width:380px){.sf-sum{gap:12px;padding:16px 14px}.sf-donut{width:92px;height:92px}}
 @media (prefers-reduced-motion:reduce){.sf-bar i{animation:none}}
+
+/* 산책 줄의 단추가 넷이 되어도 잘리지 않게 줄을 바꿉니다 */
+.act-row[data-wrow] .walk-acts{flex-wrap:wrap!important;row-gap:8px;max-width:calc(100% - 46px);min-width:0;box-sizing:border-box}
+.act-row[data-wrow] .walk-acts .wk-btn{flex:0 0 auto}

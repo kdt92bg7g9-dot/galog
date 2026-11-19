@@ -1,3 +1,6 @@
+## v3.53.221 — Easier to share walk courses (2026-11-19)
+
+- In Care, you can turn sharing on or off for each walk course right from the walk list. Shared courses also appear in the walk list of co-owners who care for the same pet.
 ## v3.53.220 — New contact address (2026-11-19)
 
 - The contact email address is now hello@galog.kr. Inquiries sent to the previous address are still received for now.

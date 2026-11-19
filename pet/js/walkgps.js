@@ -274,7 +274,11 @@
 
   /* 산책 목록·수정 창에서 코스를 쉽게 찾도록: 작은 이미지(눌러서 크게) / 없을 때 안내 */
   function thumb(id) {
-    var im = imgGet(id); if (!im) return '';
+    var im = imgGet(id);
+    if (!im) {   /* 다른 보호자가 함께 보기로 켜 둔 코스 그림(이 기기에 저장하지 않음) — 줄을 누르면 크게 봅니다 */
+      var sm = sharedMem[id]; if (!sm) return '';
+      return '<div style="margin-top:8px;width:132px"><img src="' + sm + '" alt="함께 보는 산책 코스" style="display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px"><div class="tiny muted" style="margin-top:4px">함께 보는 코스</div></div>';
+    }
     return '<button type="button" data-wg="route" data-id="' + id + '" aria-label="산책 코스 이미지 보기" style="display:block;margin-top:8px;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:none;cursor:pointer;width:132px"><img src="' + im + '" alt="산책 코스" style="display:block;width:100%;height:auto"></button>';
   }
   function courseHtml(id) {
@@ -355,9 +359,60 @@
     shareSet(id, on).then(function (ok) {
       if (!ok) { b.disabled = false; toast('바꾸지 못했습니다. 잠시 뒤 다시 시도해 주시길 바랍니다'); return; }
       box.innerHTML = shareBtn(on) + '<div class="tiny muted" style="margin-top:6px">' + (on ? '이 아이를 함께 돌보는 보호자가 이 산책의 코스 그림을 볼 수 있습니다. 언제든 끌 수 있습니다.' : '이제 나만 볼 수 있습니다.') + '</div>';
+      shareMap[id] = on; paintRows();
       toast(on ? '이 코스를 공동 보호자와 함께 봅니다' : '함께 보기를 껐습니다');
     });
   });
+
+  /* 목록에서 바로 켜고 끄기(2026-11-19 대표 지시): 내가 기록한 산책의 코스 그림마다 「함께 보기」 단추. 켠 그림은 같은 아이를 함께 돌보는 보호자의 목록에도 보입니다. */
+  var shareMap = {}, syncing = false, syncAt = 0;
+  function rowLabel(on) { return on ? '함께 보는 중 · 끄기' : '함께 보기 켜기'; }
+  function rowShare(id) {
+    if (shareDead || cloudDead || !hasImg(id) || upList().indexOf(id) < 0) return '';
+    var on = !!shareMap[id];
+    return '<button type="button" class="wk-btn share' + (on ? ' on' : '') + '" data-wshare-row="' + String(id).replace(/[^\w.-]/g, '') + '" aria-pressed="' + on + '" title="같은 아이를 함께 돌보는 보호자에게 이 코스 그림을 보여 줍니다" data-ds-new="2026-11-19">' + rowLabel(on) + '</button>';
+  }
+  function paintRows() {
+    [].forEach.call(document.querySelectorAll('[data-wshare-row]'), function (b) { var on = !!shareMap[b.getAttribute('data-wshare-row')]; b.textContent = rowLabel(on); b.setAttribute('aria-pressed', String(on)); b.classList.toggle('on', on); });
+  }
+  async function shareSync(force) {
+    if (syncing || shareDead || cloudDead || !sbc() || !window.S) return;
+    if (!force && Date.now() - syncAt < 20000) return;
+    syncing = true; syncAt = Date.now();
+    try {
+      var u = await uid(); if (!u) return;
+      var ids = allWalkIds().slice(-60), mine = ids.filter(hasImg), others = ids.filter(function (x) { return !hasImg(x); }), got = 0;
+      if (mine.length) {
+        var r = await sbc().from('ds_walk_images').select('walk_id,shared').eq('user_id', u).in('walk_id', mine);
+        if (r.error) { shareDead = true; return; }
+        (r.data || []).forEach(function (row) { shareMap[row.walk_id] = !!row.shared; });
+        paintRows();
+      }
+      if (others.length) {
+        var sr = await sbc().rpc('ds_walk_images_shared', { p_walk_ids: others.map(String) });
+        if (sr.error) { shareDead = true; return; }
+        var seen = {};
+        (sr.data || []).forEach(function (row) {
+          if (row && typeof row.img === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(row.img)) { seen[row.walk_id] = 1; if (sharedMem[row.walk_id] !== row.img) { sharedMem[row.walk_id] = row.img; got++; } }
+        });
+        others.forEach(function (x) { if (sharedMem[x] && !seen[x]) { delete sharedMem[x]; got++; } });   /* 상대가 끄면 다시 보이지 않게 */
+      }
+      if (got && typeof render === 'function' && (S.route === 'activity' || S.route === 'today')) render();
+    } catch (e) {} finally { syncing = false; }
+  }
+  setTimeout(function () { shareSync(true); }, 2500); setTimeout(function () { shareSync(true); }, 9000);
+  window.addEventListener('focus', function () { setTimeout(shareSync, 1200); });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-wshare-row]'); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    var id = b.getAttribute('data-wshare-row'), on = !shareMap[id]; b.disabled = true;
+    shareSet(id, on).then(function (ok) {
+      b.disabled = false;
+      if (!ok) { toast('바꾸지 못했습니다. 잠시 뒤 다시 시도해 주시길 바랍니다'); return; }
+      shareMap[id] = on; paintRows();
+      toast(on ? '이 코스를 공동 보호자와 함께 봅니다' : '함께 보기를 껐습니다');
+    });
+  }, true);
 
   function courseSheet(id) {
     var w = (S.walks || []).filter(function (x) { return x.id === id; })[0] || {};
@@ -404,5 +459,5 @@
     courseSheet(row.getAttribute('data-wrow'));
   });
 
-  window.WalkGps = { ask: ask, start: start, finish: finish, saveRoute: saveRoute, hasRoute: hasRoute, dropRoute: dropRoute, makeImage: makeImage, pull: pull, thumb: thumb, courseHtml: courseHtml, exportImages: exportImages, importImages: importImages, getPref: getPref, setPref: setPref, exportRoutes: exportRoutes, importRoutes: importRoutes, tick: tick, liveHtml: liveHtml, supported: supported, pref: pref };
+  window.WalkGps = { rowShare: rowShare, shareSync: shareSync, ask: ask, start: start, finish: finish, saveRoute: saveRoute, hasRoute: hasRoute, dropRoute: dropRoute, makeImage: makeImage, pull: pull, thumb: thumb, courseHtml: courseHtml, exportImages: exportImages, importImages: importImages, getPref: getPref, setPref: setPref, exportRoutes: exportRoutes, importRoutes: importRoutes, tick: tick, liveHtml: liveHtml, supported: supported, pref: pref };
 })();

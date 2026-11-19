@@ -3917,6 +3917,7 @@ function viewActivity() {
           </div>
           <div class="walk-acts">
             ${window.WalkGps && window.WalkGps.hasRoute(w.id) ? `<button class="wk-btn route" data-wg="route" data-id="${w.id}" title="이 산책의 코스 보기">코스 보기</button>` : ''}
+            ${window.WalkGps && window.WalkGps.rowShare ? window.WalkGps.rowShare(w.id) : ''}
             <button class="wk-btn" data-act="walk-note" data-v="${w.id}" title="수정">수정</button>
             <button class="wk-btn del" data-act="walk-del" data-v="${w.id}" title="삭제">✕</button>
           </div>

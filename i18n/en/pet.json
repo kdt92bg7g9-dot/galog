@@ -6987,5 +6987,9 @@
  "프로필 고르기 창 열기": "Open the profile picker",
  "밥·간식 입력 창 열기": "Open the food · treat form",
  "장부로 가기": "Go to Ledger",
- "한곳에 모읍니다.": "all in one place."
+ "한곳에 모읍니다.": "all in one place.",
+ "\" alt=\"함께 보는 산책 코스\" style=\"display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px\"><div class=\"tiny muted\" style=\"margin-top:4px\">함께 보는 코스</div></div>": "\" alt=\"Shared walk course\" style=\"display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px\"><div class=\"tiny muted\" style=\"margin-top:4px\">Shared course</div></div>",
+ "함께 보는 중 · 끄기": "Sharing · Turn off",
+ "함께 보기 켜기": "Share with co-owners",
+ "\" title=\"같은 아이를 함께 돌보는 보호자에게 이 코스 그림을 보여 줍니다\" data-ds-new=\"2026-11-19\">": "\" title=\"Shows this course image to co-owners who care for the same pet\" data-ds-new=\"2026-11-19\">"
 }

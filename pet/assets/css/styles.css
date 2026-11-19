@@ -862,6 +862,7 @@ body.preview .rail,body.preview .main{top:0}
 .wk-btn{font-size:11px;font-weight:600;letter-spacing:-.01em;color:var(--ink-3);background:#fff;border:1px solid var(--line,#E2E2DA);border-radius:99px;padding:7px 11px;cursor:pointer;transition:.15s;white-space:nowrap}
 .wk-btn:hover{color:var(--ink);border-color:var(--ink-3)}
 .wk-btn.del:hover{color:#C0453B;border-color:#C0453B}
+.wk-btn.share.on{color:var(--u-on,#FFFDF8);background:var(--u-ink,#1F1B16);border-color:var(--u-ink,#1F1B16)}
 @media (hover:none){.walk-acts{opacity:1}}
 
 /* =========================================================
