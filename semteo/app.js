@@ -78,7 +78,10 @@
     /* 주고받은 돈 함께 보기(2026-11-19 대표 지시, sql/1217): 연결된 계정 · 받은 요청 · 승인해 함께 보는 기록 · 내 기록을 함께 보는 사람. 함수가 없으면 조용히 건너뜀 */
     var gq = await Promise.all(['ds_give_people', 'ds_give_requests', 'ds_give_shared', 'ds_give_my_links'].map(function (fn) { return sb.rpc(fn).then(function (x) { return x && !x.error && Array.isArray(x.data) ? x.data : []; }, function () { return []; }); }));
     X.gpeople = gq[0]; X.greq = gq[1]; X.glinks = gq[3];
-    gq[2].forEach(function (x) { X.env.push({ id: 'sh:' + x.entry_id, _sh: x.owner_name || '연결된 계정', direction: x.direction, kind: x.kind, kind_label: x.kind_label, amount: x.amount, event_date: x.event_date, person: x.owner_name || '연결된 계정', memo: x.memo }); });
+    /* 함께 보는 기록은 「내 쪽」으로 바꿔 담습니다(2026-11-20 수식 점검): 상대가 「빌려준 돈 · 빌려줌」이면 나는 「빌린 돈 · 빌림」.
+       예전에는 상대 쪽 그대로 담아, 내가 갚을 돈이 「받을 돈」에 더해졌습니다. 요청 카드의 「내 쪽 기록」과 같은 규칙입니다 */
+    var MIR = { '빌린 돈': '빌려준 돈', '빌려준 돈': '빌린 돈', '대신 낸 돈': '빌린 돈' };
+    gq[2].forEach(function (x) { var g0 = gType(x), g1 = MIR[g0] || g0; X.env.push({ id: 'sh:' + x.entry_id, _sh: x.owner_name || '연결된 계정', direction: x.direction === 'in' ? 'out' : 'in', kind: g1 === '경조사' ? x.kind : 'etc', kind_label: g1 === '경조사' ? x.kind_label : g1, amount: x.amount, event_date: x.event_date, person: x.owner_name || '연결된 계정', memo: x.memo }); });
     X.env.sort(function (a, b) { return a.event_date < b.event_date ? 1 : a.event_date > b.event_date ? -1 : 0; });
   }
   async function loadProj() {
@@ -273,7 +276,7 @@
       if (a.category === 'fixedcost' || a.category === 'subscription') { r.fixed++; return; }
       if (a.category === 'cash') { r.cash += +a.purchasePrice || 0; return; }
       if (a.category === 'investment') { r.invest += +(a.marketValue != null ? a.marketValue : a.purchasePrice) || 0; return; }
-      r.things++; r.thingsCost += (+a.purchasePrice || 0) * Math.max(1, +a.quantity || 1);
+      r.things++; r.thingsCost += +a.purchasePrice || 0;   /* 구매 가격은 수량을 합친 총액(가계부 앱 lib/netWorth.ts 와 같게 — 2026-11-20 수식 점검: 예전에는 수량을 한 번 더 곱함) */
     });
     return r;
   }

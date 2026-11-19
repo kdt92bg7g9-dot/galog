@@ -1,3 +1,7 @@
+## v3.53.252 — Two Ledger calculation fixes (2026-11-20)
+
+- Loans shared with a linked account are now counted from your side.
+- Fixed item totals that showed too high when an item had a quantity of 2 or more.
 ## v3.53.251 — Filter your spending (2026-11-20)
 
 - Tap this month’s spending card in Ledger to filter by category or person, search, and sort by amount.
