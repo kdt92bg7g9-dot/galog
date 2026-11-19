@@ -112,6 +112,9 @@
 /datasmith-homefold.js
   Cache-Control: public, max-age=31536000, immutable
 
+/datasmith-inapp.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /datasmith-lang.js
   Cache-Control: public, max-age=31536000, immutable
 
@@ -183,6 +186,9 @@
 
 /favicon.ico
   Cache-Control: public, max-age=2592000
+
+/garok-colors.css
+  Cache-Control: public, max-age=31536000, immutable
 
 /install-prompt.js
   Cache-Control: public, max-age=31536000, immutable

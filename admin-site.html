@@ -5,12 +5,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>DATASMITH</title>
+<title>가록 관리자</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.min.css?v=80e2dfd22f">
 <style>
-:root{--bg:#0A0A0B;--coal:#121214;--white:#F4F3EF;--mid:#8E8D8A;--hair:rgba(244,243,239,.16);--hair2:rgba(244,243,239,.42);--ok:#8FE3B0;--bad:#FF9B8F}
+:root{--bg:#F3EEE3;--coal:#FBF8F2;--white:#1F1B16;--mid:#685F56;--hair:rgba(31,27,22,.12);--hair2:rgba(31,27,22,.28);--ok:#1F6B45;--bad:#B3261E}
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:var(--bg);color:var(--white);font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:14px;line-height:1.8;-webkit-font-smoothing:antialiased;min-height:100vh;padding:40px 24px 80px}
 .wrap{max-width:980px;margin:0 auto}
@@ -26,7 +26,7 @@ textarea{resize:vertical;min-height:120px}
 .row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 button{font:inherit;font-size:12px;font-weight:600;letter-spacing:.08em;padding:10px 16px;border:1px solid var(--hair);background:transparent;color:var(--white);cursor:pointer;transition:border-color .2s,background .2s,color .2s;display:inline-flex;align-items:center;justify-content:center;min-height:44px;white-space:normal;word-break:keep-all}
 button:hover{border-color:var(--white)}
-button.primary{background:var(--white);border-color:var(--white);color:#0A0A0B}
+button.primary{background:var(--white);border-color:var(--white);color:#FFFDF8}
 button.primary:hover{background:transparent;color:var(--white)}
 button:disabled{opacity:.45;cursor:default}
 .msg{font-size:12px;line-height:1.7;margin-top:10px;min-height:1em}
@@ -37,21 +37,21 @@ button:disabled{opacity:.45;cursor:default}
 .mcard{border:1px solid var(--hair);padding:14px;margin-top:10px}
 .mcard .mrow{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
 .mcard .ntt{font-size:13.5px;font-weight:700;word-break:keep-all}
-.mcard .nbody{font-size:12.5px;line-height:1.75;margin-top:6px;word-break:keep-all;overflow-wrap:anywhere;color:rgba(244,243,239,.86)}
+.mcard .nbody{font-size:12.5px;line-height:1.75;margin-top:6px;word-break:keep-all;overflow-wrap:anywhere;color:#3A332B}
 .mcard .mbtn2{flex:1 1 auto;min-height:44px;font-size:11.5px;padding:10px}
 #blocked{display:none;text-align:center;padding:60px 20px}
 .mcard .nbody p,.mdprev p{margin:0 0 8px}
 .mcard .nbody p:last-child,.mdprev p:last-child{margin-bottom:0}
 .mcard .nbody .md-h,.mdprev .md-h{font-weight:700;font-size:13px;margin:8px 0 4px;word-break:keep-all}
 .mcard .nbody a,.mdprev a{color:var(--white);text-decoration:underline;text-underline-offset:3px}
-.mcard .nbody code,.mdprev code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;background:rgba(244,243,239,.1);padding:1px 5px;border:1px solid var(--hair)}
-.mcard .nbody pre,.mdprev pre{background:rgba(244,243,239,.07);border:1px solid var(--hair);padding:10px 12px;overflow-x:auto;margin:8px 0}
+.mcard .nbody code,.mdprev code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;background:rgba(31,27,22,.1);padding:1px 5px;border:1px solid var(--hair)}
+.mcard .nbody pre,.mdprev pre{background:rgba(31,27,22,.07);border:1px solid var(--hair);padding:10px 12px;overflow-x:auto;margin:8px 0}
 .mcard .nbody pre code,.mdprev pre code{background:none;border:0;padding:0}
 .mcard .nbody ul,.mcard .nbody ol,.mdprev ul,.mdprev ol{margin:8px 0;padding-left:20px}
 .mcard .nbody li,.mdprev li{margin:2px 0}
 .mcard .nbody blockquote,.mdprev blockquote{margin:8px 0;padding:4px 12px;border-left:2px solid var(--hair2);color:var(--mid)}
 .mcard .nbody hr,.mdprev hr{border:0;border-top:1px solid var(--hair);margin:10px 0}
-.mdprev{border:1px dashed var(--hair2);padding:10px 12px;font-size:12.5px;min-height:44px;color:rgba(244,243,239,.86)}
+.mdprev{border:1px dashed var(--hair2);padding:10px 12px;font-size:12.5px;min-height:44px;color:#3A332B}
 @media (max-width:720px){.mcard .mbtn2{flex:1 1 100%}}
 
 .ctl{border:1px solid var(--hair);padding:16px;margin-top:12px}
@@ -65,13 +65,13 @@ button:disabled{opacity:.45;cursor:default}
 .sw input{width:22px;height:22px;flex:none;padding:0;margin:0}
 a.mt{color:var(--white);text-decoration:underline;text-underline-offset:3px}
 </style>
-<script src="/ds-mfa.js?v=f9b187121a"></script>
+<script src="/ds-mfa.js?v=4a8fc0bc6d"></script>
 <script>if(location.hash==="#embed"&&window.top!==window.self){document.documentElement.classList.add("embed");document.write("<style>.embed .tag{display:none}.embed .wrap{padding-top:6px!important}</style>")}</script>
-<link rel="stylesheet" href="/admin-ui.css?v=29e5e2cf79">
+<link rel="stylesheet" href="/admin-ui.css?v=7ba11fc21f">
 </head>
 <body>
 <div class="wrap">
-  <p class="tag">DATASMITH ADMIN</p>
+  <p class="tag">가록 관리자</p>
   <h1>홈페이지 조건 설정</h1>
   <p class="sub">서비스 이용과 신규 회원가입을 막거나 풀 수 있습니다. 막을 때는 이용자에게 보여줄 사유를 꼭 적어 주시길 바랍니다. 최고관리자는 차단 중에도 정상 이용할 수 있어 화면을 확인할 수 있습니다.</p>
 
@@ -172,6 +172,6 @@ function render(){
   });
 }
 </script>
-<script src="/datasmith-back.js?v=fa86fe4b43" defer></script>
+<script src="/datasmith-back.js?v=d0e107984f" defer></script>
 </body>
 </html>

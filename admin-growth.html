@@ -5,9 +5,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>DATASMITH 성장 분석</title>
+<title>가록 성장 분석</title>
 <style>
-:root{--bg:#0A0A0B;--coal:#121214;--white:#F4F3EF;--mid:#8E8D8A;--hair:rgba(244,243,239,.16);--ok:#8FE3B0;--bad:#FF9B8F;--gold:#E3C98F}
+:root{--bg:#F3EEE3;--coal:#FBF8F2;--white:#1F1B16;--mid:#685F56;--hair:rgba(31,27,22,.12);--ok:#1F6B45;--bad:#B3261E;--gold:#A8432F}
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:var(--bg);color:var(--white);font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:14px;line-height:1.7}
 .wrap{max-width:1040px;margin:0 auto;padding:28px 16px 60px}
@@ -16,28 +16,28 @@ h1{font-size:21px;font-weight:700;margin:10px 0 4px}h2{font-size:14px;font-weigh
 .card{background:var(--coal);border:1px solid var(--hair);padding:18px;margin-top:16px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 select,button{font:inherit;font-size:12.5px;padding:10px 14px;border:1px solid var(--hair);background:transparent;color:var(--white);border-radius:0}
-select{background:var(--coal)}button{font-weight:600;cursor:pointer}button:hover{border-color:var(--white)}button.primary{background:var(--white);color:#0A0A0B;border-color:var(--white)}
-.tw{overflow-x:auto;margin-top:12px}table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{border:1px solid var(--hair);padding:8px 10px;text-align:left;vertical-align:middle;overflow-wrap:anywhere}th{background:#1A1A1D;font-weight:600;white-space:nowrap}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+select{background:var(--coal)}button{font-weight:600;cursor:pointer}button:hover{border-color:var(--white)}button.primary{background:var(--white);color:#FFFDF8;border-color:var(--white)}
+.tw{overflow-x:auto;margin-top:12px}table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{border:1px solid var(--hair);padding:8px 10px;text-align:left;vertical-align:middle;overflow-wrap:anywhere}th{background:rgba(31,27,22,.05);font-weight:600;white-space:nowrap}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .msg{font-size:12px;min-height:1em}.msg.bad{color:var(--bad)}
 .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:14px}
 .k{border:1px solid var(--hair);padding:12px 14px}.k b{display:block;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}.k span{font-size:11.5px;color:var(--mid)}
-.bar{height:10px;background:rgba(244,243,239,.08);min-width:60px}.bar i{display:block;height:100%;background:var(--c,var(--white))}
+.bar{height:10px;background:rgba(31,27,22,.08);min-width:60px}.bar i{display:block;height:100%;background:var(--c,var(--white))}
 .up{color:var(--ok)}.dn{color:var(--bad)}
 .chart{margin-top:12px;overflow-x:auto}
 .heat{display:grid;grid-template-columns:34px repeat(24,minmax(14px,1fr));gap:2px;margin-top:12px;min-width:520px;font-size:10.5px;color:var(--mid)}
-.heat div{height:20px;display:flex;align-items:center;justify-content:center;background:rgba(244,243,239,.05)}.heat div:first-child,.heat div:nth-child(-n+25){background:none}.heat div.c{background:var(--white)}
+.heat div{height:20px;display:flex;align-items:center;justify-content:center;background:rgba(31,27,22,.05)}.heat div:first-child,.heat div:nth-child(-n+25){background:none}.heat div.c{background:var(--white)}
 .lg{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--mid);margin-top:8px}.lg i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
 #blocked{display:none;text-align:center;padding:60px 20px}
 body.embed .tag{display:none}
 </style>
-<script src="/ds-mfa.js?v=f9b187121a"></script>
-<link rel="stylesheet" href="/admin-ui.css?v=29e5e2cf79">
+<script src="/ds-mfa.js?v=4a8fc0bc6d"></script>
+<link rel="stylesheet" href="/admin-ui.css?v=7ba11fc21f">
 </head>
 <body>
 <div class="wrap">
   <div id="blocked"><h1>접근 권한이 없습니다</h1><p class="sub" style="margin-top:8px">최고관리자만 볼 수 있습니다.</p></div>
   <div id="app" style="display:none">
-    <div class="tag">DATASMITH ADMIN</div>
+    <div class="tag">가록 관리자</div>
     <h1>성장 분석</h1>
     <p class="sub">가입한 분들이 얼마나 이어서 쓰는지, 어디서 들어오는지 숫자로 보여 줍니다. 모두 개인을 알 수 없는 합계입니다. 시간은 한국 시간입니다.</p>
     <div class="card"><div class="row">
@@ -57,7 +57,7 @@ body.embed .tag{display:none}
       <p class="sub" id="xsub"></p><div class="kp" id="xkp"></div>
       <div class="tw"><table><thead><tr><th>서비스</th><th>화면 · 탭</th><th class="n">열림</th><th class="n">나감</th><th class="n">이탈률</th><th class="n">한 화면만</th><th class="n">머문 시간</th></tr></thead><tbody id="xrows"></tbody></table></div></div>
     <div class="card" id="dwell"><h2>화면별 체류 시간 (최소 · 평균 · 최대)</h2><p class="sub">그 화면에서 나갈 때까지 머문 시간이에요(나간 횟수가 있는 화면만). 익명 숫자로만 모으고 계정과 연결하지 않습니다. 최소·최대는 <span id="dwsince">집계가 쌓이는 중입니다</span>.</p>
-      <div class="row" style="margin-top:10px"><select id="dw-svc" aria-label="서비스"><option value="">전체 서비스</option><option value="asset">Asset</option><option value="pet">Pet</option><option value="cv">CV</option><option value="business">Business</option><option value="workout">Workout</option><option value="envelope">Envelope</option><option value="project">Project</option><option value="community">커뮤니티</option><option value="platform">로그인·계정 등</option><option value="home">DATASMITH 공통</option></select>
+      <div class="row" style="margin-top:10px"><select id="dw-svc" aria-label="서비스"><option value="">전체 서비스</option><option value="asset">장부</option><option value="pet">돌봄</option><option value="cv">이력서</option><option value="business">Business</option><option value="workout">스포츠</option><option value="envelope">Envelope</option><option value="project">Project</option><option value="platform">로그인·계정 등</option><option value="home">공통</option></select>
         <select id="dw-dev" aria-label="기기"><option value="">전체 기기</option><option value="mobile">휴대폰</option><option value="desktop">컴퓨터</option></select>
         <select id="dw-sort" aria-label="정렬"><option value="avg">평균 긴 순</option><option value="max">최대 긴 순</option><option value="min">최소 긴 순</option><option value="exits">나간 횟수 많은 순</option></select>
         <select id="dw-min" aria-label="최소 나간 횟수"><option value="1">나간 횟수 1회 이상</option><option value="5">5회 이상</option><option value="20">20회 이상</option></select></div>
@@ -72,11 +72,11 @@ body.embed .tag{display:none}
       <h2 style="margin-top:18px">월별 가입 · 탈퇴</h2><div class="tw"><table><thead><tr><th>달</th><th class="n">가입</th><th class="n">탈퇴</th></tr></thead><tbody id="ch-mon"></tbody></table></div>
       <h2 style="margin-top:18px" data-ds-new="2026-11-15">탈퇴 이유</h2><div id="ch-why"></div><h2 style="margin-top:18px" data-ds-new="2026-11-15">관심 서비스별 탈퇴</h2><p class="sub">가입 직후 「가장 관심 있는 분야」에서 고른 서비스 기준입니다. 한 사람이 여러 서비스를 고를 수 있어 합계가 사람 수보다 큽니다.</p><div class="tw"><table><thead><tr><th>관심 서비스</th><th class="n">고른 회원(지금)</th><th class="n">고른 사람 중 탈퇴(기간)</th><th>그 탈퇴의 이유</th></tr></thead><tbody id="ch-int"></tbody></table></div><p class="sub" id="ch-int-msg"></p><div class="tw" style="margin-top:8px"><table><thead><tr><th>남긴 말</th><th>고른 이유</th><th>때</th></tr></thead><tbody id="ch-note"></tbody></table></div>
       <h2 style="margin-top:18px">가입한 지 얼마 만에 나갔나요</h2><div id="ch-used"></div>
-      <h2 style="margin-top:18px">탈퇴 당시 플랜 · 써 본 서비스</h2><div class="kp" id="ch-tier"></div><div class="kp" id="ch-svc" style="margin-top:8px"></div>
+      <h2 style="margin-top:18px">탈퇴한 분이 써 본 서비스</h2><div class="kp" id="ch-tier" hidden style="display:none" data-closed="2026-11-19"></div><div class="kp" id="ch-svc" style="margin-top:8px"></div>
       <h2 style="margin-top:18px">최근 탈퇴 (7일 보관분)</h2><div class="tw"><table><thead><tr><th>이메일(일부 가림)</th><th>탈퇴한 때</th><th>완전 삭제 예정</th></tr></thead><tbody id="ch-recent"></tbody></table></div>
       <p class="sub" id="ch-msg" style="margin-top:10px"></p></div>
-    <div class="card"><h2>무료 7일 이용 현황</h2><div class="kp" id="trial"></div><p class="sub" style="margin-top:10px">「유료 전환」은 무료 7일을 썼던 계정 중 지금 유료 플랜인 계정입니다.</p></div>
-    <div class="card" id="journey"><h2>체험 → Redeem Code → 유료 전환 여정</h2><p class="sub">선택한 기간에 무료 체험을 시작한 계정이 어느 단계까지 갔는지 봅니다. 집계 숫자만 보여 주고 개인별 목록은 없습니다. 「유료 전환」은 관리자 부여·코드가 아닌 결제로 시작한 유료 플랜이라, 결제 연동 전에는 0으로 보입니다.</p>
+    <div class="card" hidden style="display:none" data-closed="2026-11-19"><h2>무료 7일 이용 현황</h2><div class="kp" id="trial"></div><p class="sub" style="margin-top:10px">「유료 전환」은 무료 7일을 썼던 계정 중 지금 유료 플랜인 계정입니다.</p></div>
+    <div class="card" id="journey" hidden style="display:none" data-closed="2026-11-19"><h2>체험 → Redeem Code → 유료 전환 여정</h2><p class="sub">선택한 기간에 무료 체험을 시작한 계정이 어느 단계까지 갔는지 봅니다. 집계 숫자만 보여 주고 개인별 목록은 없습니다. 「유료 전환」은 관리자 부여·코드가 아닌 결제로 시작한 유료 플랜이라, 결제 연동 전에는 0으로 보입니다.</p>
       <div class="row" style="margin-top:10px"><select id="jd" aria-label="여정 기간"><option value="30">체험 시작 최근 30일</option><option value="90" selected>체험 시작 최근 90일</option><option value="180">체험 시작 최근 180일</option><option value="365">체험 시작 최근 1년</option></select></div>
       <div id="jfun"></div><div class="kp" id="jkp"></div>
       <h2 style="margin-top:18px">단계 사이 걸린 시간(가운데 값)</h2><div class="kp" id="jtime"></div>
@@ -105,7 +105,7 @@ if(location.hash==='#embed')document.body.classList.add('embed');
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function num(n){return (+n||0).toLocaleString('ko-KR')}
 function pct(a,b){return b>0?Math.round(a/b*100)+'%':'-'}
-var SVN={pet:'Pet',cv:'CV',asset:'Asset',workout:'Workout',business:'Business',envelope:'Envelope',project:'Project',platform:'로그인·계정 등',os:'DATASMITH 공통'};
+var SVN={pet:'돌봄',cv:'이력서',asset:'장부',workout:'스포츠',business:'Business',envelope:'Envelope',project:'Project',platform:'로그인·계정 등',os:'공통'};
 function k(l,v,sub){return '<div class="k"><span>'+esc(l)+'</span><b>'+v+'</b>'+(sub?'<span>'+esc(sub)+'</span>':'')+'</div>'}
 function bar(label,v,max,c){return '<div style="display:grid;grid-template-columns:120px 1fr 70px;gap:10px;align-items:center;margin-top:10px"><span>'+esc(label)+'</span><div class="bar" style="--c:'+c+';height:14px"><i style="width:'+(max?Math.round(v/max*100):0)+'%"></i></div><b style="text-align:right">'+num(v)+'</b></div>'}
 async function guard(){
@@ -116,13 +116,13 @@ async function guard(){
   if(!(a&&a.data===true)){$('blocked').style.display='block';return false}
   $('app').style.display='block';return true;
 }
-function tbl(rows,key,tot){return rows.length?rows.map(function(r){return '<tr><td>'+esc(r[key])+'</td><td class="n">'+num(r.visits)+'</td><td><div class="bar" style="--c:#E3C98F"><i style="width:'+(tot?Math.round(r.visits/tot*100):0)+'%"></i></div></td></tr>'}).join(''):'<tr><td colspan="3" class="sub">아직 자료가 없습니다</td></tr>'}
+function tbl(rows,key,tot){return rows.length?rows.map(function(r){return '<tr><td>'+esc(r[key])+'</td><td class="n">'+num(r.visits)+'</td><td><div class="bar" style="--c:#A8432F"><i style="width:'+(tot?Math.round(r.visits/tot*100):0)+'%"></i></div></td></tr>'}).join(''):'<tr><td colspan="3" class="sub">아직 자료가 없습니다</td></tr>'}
 function render(d){
   var f=d.funnel||{},rt=d.retention||{},tr=d.trial||{},pe=d.pet||{};
   $('kp').innerHTML=k('가입(기간)',num(f.signed))+k('이용 권한 시작',num(f.with_access),pct(f.with_access,f.signed))+k('첫 기록 저장',num(f.recorded),pct(f.recorded,f.signed))+k('Pet 기록 시작',num(f.recorded_pet),pct(f.recorded_pet,f.signed));
-  var mx=f.signed||1;$('funnel').innerHTML=bar('가입',f.signed,mx,'#F4F3EF')+bar('이용 권한 시작',f.with_access,mx,'#8FE3B0')+bar('첫 기록 저장',f.recorded,mx,'#E3C98F')+bar('Pet 기록 시작',f.recorded_pet,mx,'#7FD1B9');
+  var mx=f.signed||1;$('funnel').innerHTML=bar('가입',f.signed,mx,'#1F1B16')+bar('이용 권한 시작',f.with_access,mx,'#1F6B45')+bar('첫 기록 저장',f.recorded,mx,'#A8432F')+bar('Pet 기록 시작',f.recorded_pet,mx,'#2E7D6B');
   var sg=d.signups||[],sm=1;sg.forEach(function(r){if(r.n>sm)sm=r.n});
-  $('signups').innerHTML=sg.length?sg.map(function(r){return bar(r.day.slice(5),r.n,sm,'#B9A6F0')}).join(''):'<p class="sub">가입 기록이 없습니다</p>';
+  $('signups').innerHTML=sg.length?sg.map(function(r){return bar(r.day.slice(5),r.n,sm,'#6B55B5')}).join(''):'<p class="sub">가입 기록이 없습니다</p>';
   $('ret').innerHTML=k('다음 날 다시 기록',pct(rt.d1_back,rt.d1_base),num(rt.d1_back)+' / '+num(rt.d1_base)+'명')+k('7일 안에 다시 기록',pct(rt.d7_back,rt.d7_base),num(rt.d7_back)+' / '+num(rt.d7_base)+'명');
   $('trial').innerHTML=k('무료 시작',num(tr.started))+k('이용 중',num(tr.active))+k('48시간 안에 만료',num(tr.expiring_48h))+k('만료',num(tr.expired))+k('유료 전환',num(tr.converted),pct(tr.converted,tr.started));
   var sr=d.sources||[],tv=0;sr.forEach(function(r){tv+=r.visits});$('src').innerHTML=tbl(sr,'src',tv);
@@ -162,7 +162,7 @@ async function loadChurn(){
   $('ch-kp').innerHTML=k('지금 회원',num(d.members))+k('기간 중 탈퇴',num(d.withdrawn),'탈퇴율 '+pct(d.withdrawn,d.base))+k('기간 중 가입',num(d.signed))+k('탈퇴까지 평균',d.avg_days==null?'-':num(d.avg_days)+'일')+k('지금까지 탈퇴',num(d.all_time));
   $('ch-mon').innerHTML=(d.months||[]).slice().reverse().map(function(m){return '<tr><td>'+esc(m.m)+'</td><td class="n">'+num(m.signed)+'</td><td class="n">'+num(m.withdrawn)+'</td></tr>'}).join('');
   var mx=1;(d.by_used||[]).forEach(function(x){if(x.n>mx)mx=x.n});
-  $('ch-used').innerHTML=(d.by_used||[]).map(function(x){return bar(x.label,x.n,mx,'#E3A08F')}).join('')+'<p class="sub" style="margin-top:8px">이 기능을 넣기 전의 탈퇴는 이용 기간 기록이 없어 여기에는 빠져 있습니다.</p>';
+  $('ch-used').innerHTML=(d.by_used||[]).map(function(x){return bar(x.label,x.n,mx,'#B5562F')}).join('')+'<p class="sub" style="margin-top:8px">이 기능을 넣기 전의 탈퇴는 이용 기간 기록이 없어 여기에는 빠져 있습니다.</p>';
   $('ch-tier').innerHTML=(d.by_tier||[]).map(function(x){return k(TIERN[x.tier]||x.tier,num(x.n))}).join('')+(d.by_kind||[]).map(function(x){return k(KINDN[x.kind]||x.kind,num(x.n))}).join('');
   $('ch-svc').innerHTML=(d.by_service||[]).length?(d.by_service||[]).map(function(x){return k((SVN[x.service]||x.service)+' 사용',num(x.n))}).join(''):'';
   $('ch-recent').innerHTML=(d.recent||[]).length?(d.recent||[]).map(function(x){return '<tr><td>'+esc(x.email)+'</td><td>'+esc(kst(x.deleted_at))+'</td><td>'+esc(kst(x.purge_at))+' 이후 새벽</td></tr>'}).join(''):'<tr><td colspan="3" class="sub">최근 7일 안에 탈퇴한 계정이 없습니다</td></tr>';
@@ -180,7 +180,7 @@ async function loadWhy(){
   var r=await sb.rpc('admin_withdrawal_reasons',{p_days:+$('d').value});
   if(r.error){$('ch-why').innerHTML='<p class="sub">탈퇴 이유를 불러오지 못했습니다 — SQL 1159 실행 전이면 실행 뒤에 보입니다.</p>';$('ch-note').innerHTML='';return}
   var d=r.data||{},mx=1;(d.by_reason||[]).forEach(function(x){if(x.n>mx)mx=x.n});
-  $('ch-why').innerHTML=(d.by_reason||[]).length?(d.by_reason||[]).map(function(x){return bar(WHYN[x.k]||x.k,x.n,mx,'#E3A08F')}).join(''):'<p class="sub">아직 이유를 남긴 탈퇴가 없습니다.</p>';
+  $('ch-why').innerHTML=(d.by_reason||[]).length?(d.by_reason||[]).map(function(x){return bar(WHYN[x.k]||x.k,x.n,mx,'#B5562F')}).join(''):'<p class="sub">아직 이유를 남긴 탈퇴가 없습니다.</p>';
   $('ch-why').innerHTML+='<p class="sub" style="margin-top:8px">직접 탈퇴 '+num(d.total)+'명 중 '+num(d.answered)+'명이 이유를 골랐습니다(선택 사항이라 고르지 않은 분도 있습니다). 이 기능을 넣기 전(2026-11-15)의 탈퇴에는 이유가 없습니다.</p>';
   var SV6={asset:'가계부',pet:'반려동물',cv:'이력서',workout:'운동',envelope:'경조사',business:'매출·손익',project:'계획서'};
   $('ch-int').innerHTML=(d.interest||[]).map(function(x){var rs=Object.keys(x.reasons||{}).sort(function(a,b){return x.reasons[b]-x.reasons[a]}).map(function(r2){return (WHYN[r2]||r2)+' '+x.reasons[r2]}).join(', ');return '<tr><td>'+esc(SV6[x.k]||x.k)+'</td><td class="n">'+num(x.members)+'</td><td class="n">'+num(x.withdrawn)+(x.members+x.withdrawn?' <span class="sub">('+pct(x.withdrawn,x.members+x.withdrawn)+')</span>':'')+'</td><td>'+(rs?esc(rs):'<span class="sub">-</span>')+'</td></tr>'}).join('');
@@ -201,7 +201,7 @@ async function loadOps(){
   $('xerr').innerHTML=x.error?'<tr><td colspan="6" class="sub">불러오지 못했습니다 — SQL 1070을 실행해 주시길 바랍니다</td></tr>':((x.data||[]).length?(x.data||[]).map(function(r){return '<tr><td>'+esc(r.page)+'</td><td class="n"><b class="dn">'+num(r.errors)+'</b></td><td class="n">'+num(r.devices)+'</td><td class="n">'+num(r.views)+'</td><td class="n">'+num(r.exits)+'</td><td>'+esc(r.last_msg||'')+'</td></tr>'}).join(''):'<tr><td colspan="6" class="sub">기록된 오류가 없습니다</td></tr>');
   var h=await sb.rpc('admin_notif_hours',{p_days:30});
   if(h.error){$('nh').innerHTML='<p class="sub">불러오지 못했습니다 — SQL 1070을 실행해 주시길 바랍니다</p>'}
-  else{var hs=h.data||[],mx=1;hs.forEach(function(r){if(r.sent>mx)mx=r.sent});$('nh').innerHTML=hs.length?hs.map(function(r){return bar(r.h+'시 · 읽음 '+pct(r.read,r.sent),r.sent,mx,'#B9A6F0')}).join(''):'<p class="sub">아직 발송 기록이 없습니다</p>'}
+  else{var hs=h.data||[],mx=1;hs.forEach(function(r){if(r.sent>mx)mx=r.sent});$('nh').innerHTML=hs.length?hs.map(function(r){return bar(r.h+'시 · 읽음 '+pct(r.read,r.sent),r.sent,mx,'#6B55B5')}).join(''):'<p class="sub">아직 발송 기록이 없습니다</p>'}
 }
 async function loadActive(){
   var u=await sb.rpc('admin_active_users');
@@ -233,7 +233,7 @@ async function loadJourney(){
   var u=await sb.rpc('admin_journey_summary',{p_days:+$('jd').value});
   if(u.error){$('jfun').innerHTML='<p class="sub">불러오지 못했습니다 — SQL 1094를 실행해 주시길 바랍니다</p>';return}
   var d=u.data||{},s=d.steps||{},mx=s.started||1;
-  $('jfun').innerHTML=bar('체험 시작',s.started,mx,'#F4F3EF')+bar('체험 중 기록 저장',s.recorded,mx,'#E3C98F')+bar('체험 종료',s.ended,mx,'#8E8D8A')+bar('설문 제출',s.surveyed,mx,'#B9A6F0')+bar('코드 발급',s.issued,mx,'#7FD1B9')+bar('코드 적용',s.applied,mx,'#8FE3B0')+bar('유료 전환',s.paid,mx,'#FF9B8F');
+  $('jfun').innerHTML=bar('체험 시작',s.started,mx,'#1F1B16')+bar('체험 중 기록 저장',s.recorded,mx,'#A8432F')+bar('체험 종료',s.ended,mx,'#685F56')+bar('설문 제출',s.surveyed,mx,'#6B55B5')+bar('코드 발급',s.issued,mx,'#2E7D6B')+bar('코드 적용',s.applied,mx,'#1F6B45')+bar('유료 전환',s.paid,mx,'#B3261E');
   $('jkp').innerHTML=k('자동 발급',num(s.issued_auto))+k('팀 승인 발급',num(s.issued_team))+k('팀 확인 대기',num(s.team_wait))+k('철회',num(s.team_rejected))+k('설문 → 코드 적용',pct(s.applied,s.surveyed),num(s.applied)+' / '+num(s.surveyed)+'명');
   var t=d.days_to||{};function dd(o){return o&&o.n?(o.median+'일'):'-'}function nn(o){return o&&o.n?num(o.n)+'명 기준':'자료 없음'}
   $('jtime').innerHTML=k('체험 종료 → 설문',dd(t.end_to_survey),nn(t.end_to_survey))+k('설문 → 코드 발급',dd(t.survey_to_code),nn(t.survey_to_code))+k('코드 발급 → 적용',dd(t.code_to_apply),nn(t.code_to_apply));
@@ -251,7 +251,7 @@ async function loadUsage(){
   $('usage').innerHTML=sv.length?sv.map(function(r){var m=r.t_days?Math.round(r.t_secs/60/r.t_days*10)/10+'분':'-';
     return '<tr><td>'+(r.service==='all'?'<b>전체</b>':esc(SVN[r.service]||r.service))+'</td><td class="n">'+num(r.accounts)+'</td><td class="n">'+pct(r.back2,r.accounts)+'</td><td class="n">'+pct(r.back4,r.accounts)+'</td><td class="n">'+r.avg_days+'일</td><td class="n">'+m+'</td><td class="n">'+num(r.b0)+'</td><td class="n">'+num(r.b1)+'</td><td class="n">'+num(r.b2)+'</td><td class="n">'+num(r.b3)+'</td></tr>'}).join(''):'<tr><td colspan="10" class="sub">아직 자료가 없습니다</td></tr>';
   var dl=d.daily||[],mx=1;dl.forEach(function(r){if(r.avg_min>mx)mx=r.avg_min});
-  $('dwd').innerHTML=dl.length?'<p class="sub" style="margin-top:12px">일별 계정당 평균 체류(분)</p>'+dl.map(function(r){return bar(r.day.slice(5),r.avg_min,mx,'#8FE3B0')}).join(''):'';
+  $('dwd').innerHTML=dl.length?'<p class="sub" style="margin-top:12px">일별 계정당 평균 체류(분)</p>'+dl.map(function(r){return bar(r.day.slice(5),r.avg_min,mx,'#1F6B45')}).join(''):'';
 }
 $('go').onclick=load;$('d').onchange=load;['dw-svc','dw-dev','dw-sort','dw-min'].forEach(function(i){$(i).onchange=loadDwell});$('jd').onchange=loadJourney;
 guard().then(function(ok){if(ok)load()});

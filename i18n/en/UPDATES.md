@@ -1,3 +1,6 @@
+## v3.53.212 — Resume and Sports are ready to wind down (2026-11-19)
+
+- As announced, Resume and Sports end on December 19, 2026. You can download your records until January 18, 2027 with the full backup in My Account.
 ## v3.53.211 — The login introduction is now centered (2026-11-19)
 
 - The introduction at the top of the login screen is centered and split into easier-to-read lines.

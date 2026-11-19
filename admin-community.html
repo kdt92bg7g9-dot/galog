@@ -1,16 +1,17 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<script>/* 닫음(2026-11-19 대표 지시 「걷어낸 것들은 관리자 화면에서 다 지워 줘」) — 다시 열 때 이 줄만 지웁니다. 쌓인 기록은 그대로 보관합니다 */location.replace("/admin-console.html")</script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://rnyfvhttbqkuaixotloc.supabase.co wss://rnyfvhttbqkuaixotloc.supabase.co https://cdn.jsdelivr.net https://api.emailjs.com https://api.mymemory.translated.net; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>DATASMITH — 커뮤니티 관리</title>
+<title>가록 — 커뮤니티 관리</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.min.css?v=80e2dfd22f">
 <style>
-:root{--bg:#0A0A0B;--coal:#121214;--white:#F4F3EF;--mid:#8E8D8A;--hair:rgba(244,243,239,.16);--hair2:rgba(244,243,239,.42);--ok:#8FE3B0;--bad:#FF9B8F}
+:root{--bg:#F3EEE3;--coal:#FBF8F2;--white:#1F1B16;--mid:#685F56;--hair:rgba(31,27,22,.12);--hair2:rgba(31,27,22,.28);--ok:#1F6B45;--bad:#B3261E}
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:var(--bg);color:var(--white);font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:14px;line-height:1.8;-webkit-font-smoothing:antialiased;min-height:100vh;padding:40px 24px 80px}
 .wrap{max-width:980px;margin:0 auto}
@@ -27,7 +28,7 @@ select option{background:var(--coal);color:var(--white)}
 .row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 button{font:inherit;font-size:12px;font-weight:600;letter-spacing:.08em;padding:10px 16px;border:1px solid var(--hair);background:transparent;color:var(--white);cursor:pointer;transition:border-color .2s,background .2s,color .2s;display:inline-flex;align-items:center;justify-content:center;min-height:41px;white-space:normal;word-break:keep-all}
 button:hover{border-color:var(--white)}
-button.primary{background:var(--white);border-color:var(--white);color:#0A0A0B}
+button.primary{background:var(--white);border-color:var(--white);color:#FFFDF8}
 button.primary:hover{background:transparent;color:var(--white)}
 button:disabled{opacity:.45;cursor:default}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -39,11 +40,11 @@ button:disabled{opacity:.45;cursor:default}
 .stat span{font-size:10.5px;color:var(--mid);letter-spacing:.08em}
 table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:12px}
 th,td{border:1px solid var(--hair);padding:8px 10px;text-align:left;vertical-align:top;word-break:keep-all;overflow-wrap:anywhere}
-th{background:#1B1B1D;font-size:11px;letter-spacing:.06em;color:var(--mid);font-weight:600}
+th{background:#FBF8F2;font-size:11px;letter-spacing:.06em;color:var(--mid);font-weight:600}
 code.cd{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:11.5px;letter-spacing:.04em;word-break:break-all}
 .badge{display:inline-block;font-size:10px;letter-spacing:.08em;padding:2px 8px;border:1px solid var(--hair2);white-space:nowrap;word-break:keep-all}
 .badge.active{color:var(--ok);border-color:var(--ok)}
-.badge.used{color:#E3C98F;border-color:#E3C98F}
+.badge.used{color:#A8432F;border-color:#A8432F}
 .badge.expired,.badge.revoked{color:var(--bad);border-color:var(--bad)}
 .uses{font-size:11px;color:var(--mid);line-height:1.7}
 .linkbtn{border:0;padding:4px 6px;text-decoration:underline;text-underline-offset:3px;letter-spacing:0}
@@ -59,13 +60,13 @@ code.cd{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malg
 .created .cd{display:inline-block;margin:2px 6px 2px 0}
 @media (max-width:720px){.grid2{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.lvp-hide-m{display:none}.m-tbl{display:none}.m-cards{display:block}}
 </style>
-<style>.req{border:1px solid var(--hair);padding:14px;margin-top:10px}.req .meta{font-size:12px;color:var(--mid)}.req textarea{margin-top:8px;min-height:60px}.tabs2{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.tabs2 button[aria-pressed=true]{background:var(--white);color:#0A0A0B;border-color:var(--white)}.snap{white-space:pre-wrap;border-left:2px solid var(--hair2);padding:2px 10px;margin-top:6px;color:var(--mid);font-size:12.5px}.days{width:90px!important;flex:0 0 90px!important;display:inline-block}</style>
-<style>.hubtabs{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.hubtabs button[aria-pressed=true]{background:var(--white);color:#0A0A0B;border-color:var(--white)}.hubrow{display:grid;grid-template-columns:minmax(120px,2fr) 90px auto;gap:8px;align-items:center;margin-top:8px}.hubrow input{margin:0}.hubrow .row{margin:0}.hubsec{margin-top:28px}@media (max-width:720px){.hubrow{grid-template-columns:1fr 90px}.hubrow .row{grid-column:1 / -1}}</style>
-<link rel="stylesheet" href="/admin-ui.css?v=29e5e2cf79">
+<style>.req{border:1px solid var(--hair);padding:14px;margin-top:10px}.req .meta{font-size:12px;color:var(--mid)}.req textarea{margin-top:8px;min-height:60px}.tabs2{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.tabs2 button[aria-pressed=true]{background:var(--white);color:#FFFDF8;border-color:var(--white)}.snap{white-space:pre-wrap;border-left:2px solid var(--hair2);padding:2px 10px;margin-top:6px;color:var(--mid);font-size:12.5px}.days{width:90px!important;flex:0 0 90px!important;display:inline-block}</style>
+<style>.hubtabs{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.hubtabs button[aria-pressed=true]{background:var(--white);color:#FFFDF8;border-color:var(--white)}.hubrow{display:grid;grid-template-columns:minmax(120px,2fr) 90px auto;gap:8px;align-items:center;margin-top:8px}.hubrow input{margin:0}.hubrow .row{margin:0}.hubsec{margin-top:28px}@media (max-width:720px){.hubrow{grid-template-columns:1fr 90px}.hubrow .row{grid-column:1 / -1}}</style>
+<link rel="stylesheet" href="/admin-ui.css?v=7ba11fc21f">
 </head>
 <body>
 <div class="wrap" id="app" style="display:none;padding:28px 16px 60px">
-  <div class="tag">DATASMITH ADMIN</div>
+  <div class="tag">가록 관리자</div>
   <h1>커뮤니티 관리</h1>
   <p class="sub">Pet 산책 파티·쪽지 신고를 확인하고 조치합니다. 조치는 「커뮤니티 정책」 제6~8조 절차를 따르며 모든 처리는 이력(감사 로그)에 남습니다. 제재를 줄 때는 이용자에게 보이는 사유를 꼭 적어 주시길 바랍니다. 최고관리자만 볼 수 있습니다.</p>
   <div class="tabs2" role="group"><button data-t="rep" aria-pressed="true">신고</button><button data-t="san" aria-pressed="false">제재·이의 제기</button><button data-t="log" aria-pressed="false">처리 이력</button></div>
@@ -80,7 +81,7 @@ code.cd{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malg
 </div>
 <div id="blocked"><h1>접근 권한이 없습니다</h1><p class="sub">최고관리자만 볼 수 있는 화면입니다.</p></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
-<script src="/ds-mfa.js?v=f9b187121a"></script>
+<script src="/ds-mfa.js?v=4a8fc0bc6d"></script>
 <script>
 "use strict";
 var sb = supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-');
@@ -231,6 +232,6 @@ async function hclick(e){
 window.addEventListener('load',function(){hubBoot()});
 })();
 </script>
-<script>(function(){var e=location.hash==="#embed"&&window.top!==window.self;if(e){document.documentElement.classList.add("embed");document.write("<style>.embed .tag{display:none}.embed .wrap{padding-top:6px!important}.embed body{background:transparent}</style>")}else{document.write('<script src="/global-nav.js?v=417d696ca1" defer><\/script>')}})();</script>
+<script>(function(){var e=location.hash==="#embed"&&window.top!==window.self;if(e){document.documentElement.classList.add("embed");document.write("<style>.embed .tag{display:none}.embed .wrap{padding-top:6px!important}.embed body{background:transparent}</style>")}else{document.write('<script src="/global-nav.js?v=3040d15001" defer><\/script>')}})();</script>
 </body>
 </html>

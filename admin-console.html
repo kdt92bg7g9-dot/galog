@@ -5,10 +5,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>DATASMITH ADMIN CONSOLE</title>
+<title>가록 관리자</title>
 <link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.min.css?v=80e2dfd22f">
 <style>
-:root{--bg:#0A0A0B;--side:#0F0F11;--coal:#121214;--white:#F4F3EF;--mid:#8E8D8A;--hair:rgba(244,243,239,.14);--hair2:rgba(244,243,239,.4);--gold:#E3C98F;--hd:56px}
+:root{--bg:#F3EEE3;--side:#EFE9DC;--coal:#FBF8F2;--white:#1F1B16;--mid:#685F56;--hair:rgba(31,27,22,.12);--hair2:rgba(31,27,22,.28);--gold:#A8432F;--hd:56px}
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{height:100%}
 body{background:var(--bg);color:var(--white);font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
@@ -23,11 +23,11 @@ header a:hover,header button:hover{color:var(--white);border-color:var(--hair2)}
 .who{font-size:11px;letter-spacing:.12em;padding:3px 9px;border:1px solid var(--gold);color:var(--gold);white-space:nowrap}
 nav{position:fixed;top:var(--hd);left:0;bottom:0;width:236px;background:var(--side);border-right:1px solid var(--hair);overflow-y:auto;padding:18px 12px 30px}
 nav h3{font-size:10px;letter-spacing:.26em;color:var(--mid);font-weight:600;margin:20px 8px 8px}nav h3:first-child{margin-top:0}
-nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;font-size:13px;color:rgba(244,243,239,.82);background:none;border:0;border-left:2px solid transparent;padding:10px 10px;cursor:pointer}
+nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;font-size:13px;color:#3A332B;background:none;border:0;border-left:2px solid transparent;padding:10px 10px;cursor:pointer}
 nav button svg{width:17px;height:17px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
-nav button:hover{background:rgba(244,243,239,.05)}
+nav button:hover{background:rgba(31,27,22,.05)}
 nav button.kid{padding:8px 10px 8px 36px;font-size:12.5px;opacity:.92}nav button.kid svg{width:15px;height:15px}
-nav button[aria-current=page]{background:rgba(227,201,143,.1);border-left-color:var(--gold);color:var(--white);font-weight:600}
+nav button[aria-current=page]{background:rgba(168,67,47,.10);border-left-color:var(--gold);color:var(--white);font-weight:600}
 nav button[aria-current=page] svg{stroke:var(--gold);opacity:1}
 main{position:fixed;top:var(--hd);left:236px;right:0;bottom:0}
 main iframe{width:100%;height:100%;border:0;background:var(--bg);display:block}
@@ -39,10 +39,10 @@ main iframe{width:100%;height:100%;border:0;background:var(--bg);display:block}
 .tile b{display:block;margin-top:10px;font-size:14px}.tile span{display:block;font-size:11.5px;color:var(--mid);margin-top:3px;line-height:1.55}
 .grp{font-size:10px;letter-spacing:.26em;color:var(--mid);margin:26px 0 -10px}
 body.chk header,body.chk #nav,body.chk #main{visibility:hidden}
-#blocked a,#blocked button{display:inline-block;margin:6px 4px 0;padding:11px 18px;border:1px solid var(--hair2);background:none;color:var(--white);font:inherit;font-size:13px;text-decoration:none;cursor:pointer}#blocked a.pri{background:var(--white);color:#0A0A0B}
+#blocked a,#blocked button{display:inline-block;margin:6px 4px 0;padding:11px 18px;border:1px solid var(--hair2);background:none;color:var(--white);font:inherit;font-size:13px;text-decoration:none;cursor:pointer}#blocked a.pri{background:var(--white);color:#FFFDF8}
 #blocked{display:none;text-align:center;padding:120px 20px}#blocked h1{font-size:20px}
 nav .qw{position:sticky;top:-18px;background:var(--side);padding:0 0 10px;margin:-2px 0 4px;z-index:2}
-nav #q{width:100%;font:inherit;font-size:13px;color:var(--white);background:rgba(244,243,239,.06);border:1px solid var(--hair);border-radius:8px;padding:9px 12px}
+nav #q{width:100%;font:inherit;font-size:13px;color:var(--white);background:rgba(31,27,22,.06);border:1px solid var(--hair);border-radius:8px;padding:9px 12px}
 nav #q:focus{outline:2px solid var(--gold);outline-offset:1px}
 .tile{border-radius:10px}
 #home .tile b{font-size:14.5px}
@@ -57,16 +57,31 @@ nav #q:focus{outline:2px solid var(--gold);outline-offset:1px}
   body.nc main{top:var(--hd)}
   #home{padding:22px 16px 50px}
 }
+header{background:var(--coal);height:var(--hd)}header .con{font-size:14px;letter-spacing:0;font-weight:800;color:var(--white);border-left:0;padding-left:0}
+header a,header button{border-radius:999px;border-color:var(--hair2);color:var(--white)}header a.logo{border:0;border-radius:0}
+.who{border-radius:999px;border-color:var(--hair2);color:var(--mid);letter-spacing:0;font-size:12px}
+nav h3{font-size:12px;letter-spacing:0;font-weight:700}
+nav button{border-left:0;border-radius:12px;color:var(--white);font-size:14px;padding:11px 12px}
+nav button:hover{background:rgba(31,27,22,.05)}
+nav button[aria-current=page]{background:rgba(168,67,47,.10);color:var(--gold);font-weight:700}
+nav #q{border-radius:12px;background:#FFFDF8;border:1.5px solid var(--hair2)}
+#home h1{font-size:24px;font-weight:800;letter-spacing:-.02em}#home .sub{font-size:14px}
+.grid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.tile{border-radius:18px;padding:20px;display:grid;grid-template-columns:48px 1fr;column-gap:14px;align-items:start}
+.tile svg{width:48px;height:48px;padding:13px;border-radius:14px;background:rgba(168,67,47,.10);grid-row:1/3}
+.tile b{margin-top:2px;font-size:16px}#home .tile b{font-size:16px}.tile span{font-size:13px;line-height:1.5}
+.grp{font-size:13px;letter-spacing:0;font-weight:700;margin:28px 0 -8px}
+#blocked a,#blocked button{border-radius:12px}#blocked a.pri{background:var(--white);color:#FFFDF8}
 </style>
-<link rel="stylesheet" href="/admin-ui.css?v=29e5e2cf79">
+<link rel="stylesheet" href="/admin-ui.css?v=7ba11fc21f">
 </head>
 <body class="chk">
-<header><button type="button" id="navtog" aria-label="메뉴 접기·펼치기" aria-expanded="true" title="메뉴 접기·펼치기"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><a class="logo" href="/" aria-label="서비스 화면으로 돌아가기" title="서비스 화면으로"><img src="/brand/datasmith-on-dark.svg?v=31e8f82b17" alt="DATASMITH" style="height:18px;width:auto;display:block"></a><span class="con">ADMIN CONSOLE</span><span class="sp"></span><span class="who" id="who"></span><a href="/account.html">내 계정</a></header>
+<header><button type="button" id="navtog" aria-label="메뉴 접기·펼치기" aria-expanded="true" title="메뉴 접기·펼치기"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><a class="logo" href="/" aria-label="서비스 화면으로 돌아가기" title="서비스 화면으로"><img src="/brand/mark.svg?v=e29b7a0b7f" alt="가록" width="30" height="30" style="display:block;border-radius:8px"></a><span class="con">관리자</span><span class="sp"></span><span class="who" id="who"></span><a href="/account.html">내 계정</a></header>
 <nav id="nav" aria-label="관리 메뉴"></nav>
 <main id="main"><div id="home"></div></main>
 <div id="blocked"><h1>접근 권한이 없습니다</h1><p style="color:var(--mid);margin-top:8px;font-size:13px">이 화면은 최고관리자만 열 수 있습니다.<br>아래 버튼으로 돌아가 주시길 바랍니다.</p><div style="margin-top:18px"><a class="pri" href="/account.html">내 계정으로 돌아가기</a><a href="/">홈으로</a></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
-<script src="/ds-mfa.js?v=f9b187121a"></script>
+<script src="/ds-mfa.js?v=4a8fc0bc6d"></script>
 <script>
 "use strict";
 var sb=supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-');
@@ -88,22 +103,19 @@ var IC={
 /* 메뉴: 이름 · 아이콘 · 페이지 · 설명 · super(최고관리자 전용 여부). 새 관리 화면은 여기에 한 줄만 추가하시길 바랍니다. */
 var GROUPS=[
  {t:'회원',items:[
-  {id:'members',n:'권한 관리',i:'users',u:'/admin-members.html',d:'회원 등급·이용 서비스·만료일을 바꾸고, 같은 화면 위쪽에서 Redeem Code 관리(체험 종료 승인/철회 포함)와 Credit 관리로 넘어갑니다.',super:1,
-   kids:[{id:'payments',n:'결제 관리',i:'card',u:'/admin-payments.html',d:'결제 스위치(기본 꺼짐)·가격표·주문 현황.',super:1}]},
-  {id:'storage',n:'용량 관리',i:'disk',u:'/admin-storage.html',d:'이용자별 사용량 집계, 추가 용량 신청 승인·직접 부여.',super:1},
+  {id:'members',n:'회원 관리',i:'users',u:'/admin-members.html',d:'회원을 찾아 보고, 관리자 권한을 정하고, 시험 · 지인 계정을 분석에서 뺍니다.',super:1},
+  {id:'storage',n:'용량 관리',i:'disk',u:'/admin-storage.html',d:'이용자별 사용량 집계, 추가 용량 신청 승인 · 직접 부여.',super:1},
   /* Lifeties 는 스테이징 전용(운영 사이트에는 화면이 없습니다) */
   ...(/staging|localhost|127\.0\.0\.1/.test(location.hostname) ? [{id:'lifeties',n:'Lifeties 접속 관리',i:'key',u:'/admin-lifeties.html',d:'별개 프로젝트 Lifeties에 들어갈 수 있는 계정을 정합니다.',super:1}] : []),
   {id:'dormant',n:'휴면 관리',i:'moon',u:'/admin-dormant.html',d:'휴면 예정·휴면 계정을 확인합니다.',super:1},
-  {id:'profiles',n:'프로필 관리',i:'pulse',u:'/admin-pets.html',d:'서비스별 프로필(Pet·CV·Business·Workout·커뮤니티 등)을 서비스별로 걸러서 조회합니다. 기록 내용은 볼 수 없고 조회는 감사 기록에 남습니다.',super:1}]},
+  {id:'profiles',n:'프로필 관리',i:'pulse',u:'/admin-pets.html',d:'서비스별 프로필(돌봄 · 장부 등)의 겉 정보를 걸러서 봅니다. 기록 내용은 볼 수 없고 조회는 감사 기록에 남습니다.',super:1}]},
  {t:'문의·소통',items:[
   {id:'chat',n:'실시간 문의',i:'chat',u:'/admin-chat.html',d:'회원 1:1 문의에 바로 답하고, 문의 유형·응답 시간·키워드를 분석합니다.',super:1},
-  {id:'community',n:'커뮤니티 관리',i:'chat',u:'/admin-community.html',d:'신고 처리, 제재, 이의 제기를 다룹니다.',super:1},
-  {id:'notice',n:'공지',i:'bell',u:'/admin-notice.html',d:'홈에 보이는 공지를 올리고 내립니다.',super:1},
-  {id:'workout',n:'파트너 관리',i:'dumbbell',u:'/admin-experts.html',d:'서비스별 파트너(전문가) 인증 심사와 신고를 처리합니다. 지금은 Workout 만 있습니다.',super:1}]},
+  {id:'notice',n:'공지',i:'bell',u:'/admin-notice.html',d:'홈에 보이는 공지를 올리고 내립니다.',super:1}]},
  {t:'분석',items:[
-  {id:'growth',n:'성장 분석',i:'pulse',u:'/admin-growth.html',d:'가입 후 단계·체험→Redeem Code→유료 여정·화면별 체류 시간·유입 경로·재방문·오류·알림 효과를 숫자로 봅니다.',super:1},
+  {id:'growth',n:'성장 분석',i:'pulse',u:'/admin-growth.html',d:'가입 후 단계 · 화면별 체류 시간 · 유입 경로 · 재방문 · 오류 · 알림 효과 · 탈퇴를 숫자로 봅니다.',super:1},
   {id:'traffic',n:'트래픽 분석',i:'pulse',u:'/admin-traffic.html',d:'어느 서비스·화면·시간대에 방문이 몰리는지 분석합니다.',super:1},
-  {id:'feedback',n:'평가 관리',i:'star',u:'/admin-feedback.html',d:'별점·희망 구독료·의견 집계, 체험 종료 설문·코드 발급 현황과 CSV 내려받기.',super:1}]},
+  {id:'feedback',n:'평가 관리',i:'star',u:'/admin-feedback.html',d:'별점과 의견 집계, 부정 이용 감시, 설문 노출 설정.',super:1}]},
  {t:'보안·시스템',items:[
   {id:'health',n:'오류·상태',i:'pulse',u:'/admin-health.html',d:'이용자 화면 오류 모음, 공격 의심 내역(공격용 코드 입력·이용 제한·IP 차단) 집계, 알림 실패, 사이트 상태 점검.',super:1},
   {id:'audit',n:'관리자 활동 기록',i:'shield',u:'/admin-audit.html',d:'관리자가 한 조회·변경 기록(수정·삭제 불가). 2단계 인증 상태는 내 계정에서.',super:1},
@@ -113,14 +125,12 @@ var GROUPS=[
   {id:'everwalk',n:'everwalk.app 관리',i:'pulse',u:'/admin-everwalk.html',d:'everwalk.app 트래픽(열림·방문·유입 경로·이탈·단계 흐름), 가입 통계(나라·날짜·가입 방법)와 이용 숫자, 저장된 프로필(숨김), 서비스 설정(들판 열기·함께 걷기·안내 문구)을 관리합니다.',super:1}]}
 ];
 /* 메뉴에는 없지만 주소(#codes · #credits)로는 열리는 화면: 권한 관리 화면 위쪽 탭에서 넘어갑니다 */
-var HIDDEN=[
-  {id:'codes',n:'Redeem Code 관리',i:'key',u:'/admin-codes.html',d:'코드 생성·발급 현황·체험 종료 승인/철회.',super:1},
-  {id:'credits',n:'Credit 관리',i:'star',u:'/admin-credits.html',d:'크레딧 발행·수정·회수, 7일 연속 보상·유효기간 설정, 이용자별 내역.',super:1}];
+var HIDDEN=[];   /* 이용 코드 · 크레딧 · 커뮤니티 · 파트너 · 결제 관리는 2026-11-19 에 닫았습니다(화면 파일 맨 위 「닫음」 한 줄) */
 var ROLE='admin',ITEMS=[];
 function svg(n){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(IC[n]||'')+'</svg>'}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function build(){
-  var nav='',home='<h1>ADMIN CONSOLE</h1><p class="sub">운영에 필요한 모든 관리 화면을 한곳에 모았습니다. 왼쪽(모바일은 위) 메뉴에서 골라 주시길 바랍니다.</p>';
+  var nav='',home='<h1>관리자 화면</h1><p class="sub">운영에 필요한 모든 관리 화면을 한곳에 모았습니다. 왼쪽(모바일은 위) 메뉴에서 골라 주시길 바랍니다.</p>';
   GROUPS.forEach(function(g){
     var its=g.items.filter(function(x){return !x.super||ROLE==='super_admin'});if(!its.length)return;
     nav+='<h3>'+esc(g.t)+'</h3>';home+='<div class="grp">'+esc(g.t)+'</div><div class="grid">';
@@ -144,7 +154,7 @@ function open(id,push){
   if(!it){$('main').innerHTML='<div id="home"></div>';build2Home();mark(null);return}
   if(push&&location.hash!=='#'+id)history.replaceState(null,'','#'+id);
   $('main').innerHTML='<iframe title="'+esc(it.n)+'" src="'+it.u+'#embed"></iframe>';
-  mark(id);recent(id);document.title=it.n+' · DATASMITH ADMIN CONSOLE';
+  mark(id);recent(id);document.title=it.n+' · 가록 관리자';
 }
 var HOME='';function build2Home(){$('home').innerHTML=HOME;var q=$('q');if(q)filter(q.value)}
 function filter(v){v=String(v||'').trim().toLowerCase();
@@ -156,7 +166,7 @@ function filter(v){v=String(v||'').trim().toLowerCase();
 function recent(id){try{var r=JSON.parse(localStorage.getItem('ds-adm-recent')||'[]').filter(function(x){return x!==id});r.unshift(id);localStorage.setItem('ds-adm-recent',JSON.stringify(r.slice(0,4)))}catch(e){}}
 function recentList(){try{return JSON.parse(localStorage.getItem('ds-adm-recent')||'[]')}catch(e){return []}}
 function mark(id){if(id==='codes'||id==='credits')id='members';document.querySelectorAll('#nav button').forEach(function(b){if(b.dataset.id===id)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
-function route(){var id=location.hash.slice(1);if(id&&ITEMS.some(function(x){return x.id===id}))open(id,false);else if(!id){$('main').innerHTML='<div id="home"></div>';build2Home();mark(null);document.title='DATASMITH ADMIN CONSOLE'}}
+function route(){var id=location.hash.slice(1);if(id&&ITEMS.some(function(x){return x.id===id}))open(id,false);else if(!id){$('main').innerHTML='<div id="home"></div>';build2Home();mark(null);document.title='가록 관리자'}}
 async function boot(){
   var s=await sb.auth.getSession();
   if(!(s&&s.data&&s.data.session)){location.replace('/login.html?next='+encodeURIComponent('/admin-console.html'+location.hash));return}
@@ -164,7 +174,7 @@ async function boot(){
   if(!(a&&a.data===true)){document.body.classList.remove('chk');document.querySelector('header').style.display='none';$('nav').style.display='none';$('main').style.display='none';$('blocked').style.display='block';return}
   document.body.classList.remove('chk');
   var r=await sb.rpc('datasmith_my_role');ROLE='super_admin';
-  $('who').textContent=ROLE==='super_admin'?'SUPER ADMIN':'ADMIN';
+  $('who').textContent=ROLE==='super_admin'?'최고관리자':'관리자';
   build();HOME=$('home').innerHTML;route();
 }
 boot();
