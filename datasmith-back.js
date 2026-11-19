@@ -42,6 +42,9 @@
     function put() {
       if (!document.body) return;
       putReload();
+      /* 왼쪽 아래 「<」 뒤로가기 단추는 없앰(2026-11-20 대표 「예전에 만든 뒤로가기 버튼 다 없애」). 휴대폰 뒤로가기 · 화면 안 이동 기록(아래)은 그대로 */
+      var b0 = document.getElementById('ds-back'); if (b0) b0.remove();
+      if (!window.DS_BACK_BTN) return;
       var b = document.getElementById('ds-back');
       if (b) { if (b.parentNode !== document.body) document.body.appendChild(b); return; }
       b = document.createElement('button'); b.type = 'button'; b.id = 'ds-back'; b.setAttribute('aria-label', '뒤로가기');
@@ -140,7 +143,7 @@
     })();
     if (document.body) put(); else document.addEventListener('DOMContentLoaded', put);
     /* 화면이 다시 그려져 사라져도 복구(Asset 같은 앱이 body 를 바꾸는 경우) */
-    setInterval(function () { if (!document.getElementById('ds-back') || !document.getElementById('ds-reload')) put(); else putReload(); }, 2000);
+    setInterval(function () { if (window.DS_BACK_BTN && !document.getElementById('ds-back') || !document.getElementById('ds-reload')) put(); else putReload(); }, 2000);
     /* DS-REPORT: 실패 문구 옆 「가록팀에 보고하기」 (끄려면 이 줄과 datasmith-report.js 삭제) */
     if (!/^\/admin-/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-report-js')) { var rp = document.createElement('script'); rp.id = 'ds-report-js'; rp.src = '/datasmith-report.js?v=1'; rp.defer = true; document.head.appendChild(rp); }
   } catch (e) {}

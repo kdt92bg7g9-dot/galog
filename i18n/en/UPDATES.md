@@ -1,3 +1,8 @@
+## v3.53.267 — Removed the back button, and ledger sharing now happens through space invites (2026-11-20)
+
+- Removed the “<” back button in the lower left. Your phone’s back gesture still works.
+- The Ledger switch in Account › Share now appears only for people you already turned it on for. To share a ledger, invite people from a family or business space in the Ledger.
+- Events and items you move to a family or business space are now visible to the people who share that space.
 ## v3.53.266 — Deletion date for records kept from discontinued features (2026-11-20)
 
 - The privacy policy taking effect on December 16 now states that records kept from features discontinued on November 19, 2026 (plans, the workshop, community, walk parties, the notepad, and more) will be deleted on January 19, 2027.
