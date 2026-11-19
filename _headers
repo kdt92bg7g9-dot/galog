@@ -298,6 +298,9 @@
 /pet/js/notify.js
   Cache-Control: public, max-age=31536000, immutable
 
+/pet/js/onecmd.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /pet/js/ref.js
   Cache-Control: public, max-age=31536000, immutable
 

@@ -1257,6 +1257,134 @@
       if (o.svc === 'memo' || o.svc === 'cal') { C.sel = (o.date && okDate(o.date)) ? o.date : (o.day && okDate(o.day) ? o.day : TODAY); newCal(); fillV('fTitle', String(o.title || o.memo || o.t || '').slice(0, 80)); if (o.time) fillV('fTime', o.time); return; }
     } catch (e) { toast('입력 창을 열지 못했습니다. 아래 단추로 직접 적으시길 바랍니다'); }
   };
+  /* ---------- 한 줄 명령(2026-11-19 대표 지시 「장부에서 일어날 수 있는 일은 전부 한 줄로 — 열기 · 만들기 · 고치기 · 지우기」) ----------
+     한 줄 기록 칸(datasmith-qa.js)이 먼저 여기에 묻습니다. 장부가 알아들으면 그 화면 · 창을 열고 true(또는 안내 글)를 돌려줍니다.
+     · 지우기 · 처분은 그 기록의 창까지만 엽니다. 실제로 지우는 것은 이용자가 창에서 「지우기」를 눌렀을 때만입니다.
+     · 이름은 이 계정에 실제로 있는 기록(물건 · 고정비 · 사람 · 계획 · 할 일 · 일정 · 가게 기록 · 가계부 메모)에서 찾습니다.
+     · peek 가 true 면 무엇을 할지 글로만 돌려줍니다(미리 보기). */
+  var LC_NAV = [
+    [/^(?:전체|모두|전체\s*공간|장부)$/, '전체 보기', function () { setSpace('all'); tabOn('dash'); go('dash'); }],
+    [/^(?:나|내\s*공간|내\s*장부|나\s*공간)$/, '「나」 공간', function () { setSpace('me'); }],
+    [/^(?:우리\s*가족|가족|가족\s*공간)$/, '「우리 가족」 공간', function () { setSpace('fam'); }],
+    [/^(?:내\s*가게|가게|가게\s*공간|사업장?)$/, '「내 가게」 공간', function () { setSpace('store'); }],
+    [/대시\s*보드|첫\s*화면|요약/, '대시보드', function () { tabOn('dash'); go('dash'); }],
+    [/보고서|리포트|통계|분석/, '보고서', function () { tabOn('report'); go('report'); }],
+    [/공간\s*(?:꾸미|그림|색|사진|아이콘)|꾸미기/, '공간 꾸미기', function () { if (S.sp === 'all') setSpace('fam'); tabOn('settings'); go('settings'); }],
+    [/설정|환경\s*설정/, '설정', function () { if (S.sp === 'all') setSpace('me'); tabOn('settings'); go('settings'); }],
+    [/가계부\s*(?:기록|내역|목록)?|지출\s*(?:내역|목록|기록)|수입\s*(?:내역|목록|기록)|쓴\s*돈\s*(?:내역|목록)/, '가계부 기록', function () { lcManage('book'); }],
+    [/고정비|구독|정기\s*결제|매달\s*나가는\s*돈|대출/, '고정비', function () { lcManage('fixed'); }],
+    [/자산|물건|내\s*물건|가진\s*것/, '자산 · 물건 목록', function () { lcManage('asset'); }],
+    [/함께\s*쓰는\s*사람|가족\s*(?:목록|구성원|관리)|구성원/, '함께 쓰는 사람', function () { lcManage('people'); }],
+    [/직원|동료|가게\s*사람/, '가게를 함께 쓰는 사람', function () { lcManage('staff'); }],
+    [/분류|카테고리|항목\s*관리/, '가게 분류', function () { lcManage('cats'); }],
+    [/매출|손익|가게\s*(?:기록|장부|비용)|영업이익/, '매출 · 비용', function () { lcManage('biz'); }],
+    [/빌린\s*돈/, '주고받은 돈 · 빌린 돈', function () { S.giveType = '빌린 돈'; go('give'); }],
+    [/빌려\s*준\s*돈/, '주고받은 돈 · 빌려준 돈', function () { S.giveType = '빌려준 돈'; go('give'); }],
+    [/대신\s*낸\s*돈/, '주고받은 돈 · 대신 낸 돈', function () { S.giveType = '대신 낸 돈'; go('give'); }],
+    [/용돈/, '주고받은 돈 · 용돈', function () { S.giveType = '용돈'; go('give'); }],
+    [/선물/, '주고받은 돈 · 선물', function () { S.giveType = '선물'; go('give'); }],
+    [/경조사|축의금|부의금|조의금/, '주고받은 돈 · 경조사', function () { S.giveType = '경조사'; go('give'); }],
+    [/주고\s*받은\s*돈|받을\s*돈|갚을\s*돈/, '주고받은 돈', function () { S.giveType = '전체'; go('give'); }],
+    [/캘린더|달력|일정/, '캘린더', function () { C.on = { me: true, fam: true, store: true }; go('cal'); }],
+    [/계획|계획서|프로젝트/, '계획', function () { var ps = plansOf('all'); if (ps.length === 1) { S.plan = ps[0].id; go('plan'); } else { if (S.sp === 'all') setSpace('me'); tabOn('dash'); go('dash'); toast(ps.length ? '아래 「계획」에서 고르시길 바랍니다' : '아직 계획이 없습니다. 「새 계획」으로 만들 수 있습니다'); } }],
+    [/내\s*계정|계정|로그아웃|비밀번호/, '내 계정 창', function () { sheetAccount(); }],
+    [/서비스\s*바꾸|돌봄|다른\s*서비스/, '서비스 바꾸기', function () { sheetSvc(); }],
+    [/한꺼번에|일괄|AI/i, 'AI로 한꺼번에 넣기', function () { sheetBulk(); }]
+  ];
+  function lcManage(mg) { var spx = { book: 'me', fixed: 'me', asset: 'me', people: 'fam', give: 'fam', biz: 'store', cats: 'store', staff: 'store' }[mg]; closeSheet(); if (S.sp !== spx) setSpace(spx); S.mtab = mg; tabOn('manage'); go('manage'); }
+  function lcAmt(t) { var m = /(\d[\d,]*(?:\.\d+)?)\s*(억|천만|백만|만|천)?\s*원?/.exec(t); if (!m) return 0; var n = parseFloat(m[1].replace(/,/g, '')); var u = { '억': 1e8, '천만': 1e7, '백만': 1e6, '만': 1e4, '천': 1e3 }[m[2]] || 1; n = Math.round(n * u); return (m[2] || /원/.test(m[0]) || n >= 100) ? n : 0; }
+  function lcNorm(x) { return String(x || '').toLowerCase().replace(/\s+/g, ''); }
+  /* 글 안에 들어 있는 내 기록 이름 찾기 — 가장 긴 이름을 고릅니다 */
+  function lcFind(t) {
+    var n = lcNorm(t), best = null;
+    function tryOne(kind, id, name, label) { var k = lcNorm(name); if (k.length < 2 || n.indexOf(k) < 0) return; if (!best || k.length > best.len) best = { kind: kind, id: id, name: String(name), label: label, len: k.length }; }
+    X.assets.forEach(function (a) { tryOne(isFixed(a) ? 'fixed' : 'asset', a.id, a.name, isFixed(a) ? '고정비' : '물건'); });
+    X.proj.forEach(function (p) { tryOne('plan', p.id, p.title, '계획'); });
+    X.items.forEach(function (i) { tryOne('item', i.id, i.title, i.type === 'cost' ? '계획에 쓴 돈' : '할 일'); });
+    X.cal.forEach(function (c) { tryOne('cal', c.id, c.title, '일정'); });
+    X.env.forEach(function (r) { tryOne('give', r.id, r.person, '주고받은 돈'); });
+    X.biz.forEach(function (b) { if (b.memo) tryOne('biz', b.id, b.memo, '가게 기록'); });
+    X.book.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 400).forEach(function (b) { if (b.memo) tryOne('book', b.id, b.memo, '가계부 기록'); });
+    return best;
+  }
+  function lcOpenRec(f, how) {
+    var tail = how === 'del' ? ' 창 아래 「지우기」를 누르면 지워집니다' : '';
+    if (f.kind === 'asset') { if (how === 'view') { S.asset = f.id; go('asset'); return; } editAsset(f.id); }
+    else if (f.kind === 'fixed') editFixed(f.id);
+    else if (f.kind === 'plan') { if (how === 'view') { S.plan = f.id; go('plan'); return; } S.plan = f.id; go('plan'); editPlan(f.id); }
+    else if (f.kind === 'item') { var it = X.items.filter(function (i) { return i.id === f.id; })[0]; if (it) { S.plan = it.proj_id; go('plan'); } editItem(f.id); }
+    else if (f.kind === 'give') { if (how === 'view') { S.giveType = '전체'; go('give'); return; } editGive(f.id); }
+    else if (f.kind === 'biz') { lcManage('biz'); editBiz(f.id); }
+    else if (f.kind === 'book') { lcManage('book'); editBook(f.id); }
+    else if (f.kind === 'cal') { var c = X.cal.filter(function (x) { return x.id === f.id; })[0]; if (c) { var d = new Date(c.day + 'T12:00:00'); C.y = d.getFullYear(); C.m = d.getMonth(); C.sel = c.day; } C.on = { me: true, fam: true, store: true }; go('cal'); if (how === 'del') tail = ' 그 일정 오른쪽의 「지우기」를 누르면 지워집니다'; else if (how === 'edit') tail = ' 일정은 지우고 다시 적는 방식입니다'; }
+    if (tail) toast('「' + f.name + '」' + tail);
+  }
+  var LC_DMETH = [[/중고|팔|판매|매각/, 'sell'], [/양도|물려|줬/, 'private_transfer'], [/기부|기증/, 'donation'], [/보상/, 'trade_in'], [/대여|빌려\s*줬|임대/, 'lend'], [/재활용/, 'recycle'], [/버리|버렸|폐기/, 'discard'], [/반품|환불/, 'return_refund']];
+  window.DS_LOCAL_CMD = function (raw, peek) {
+    if (!X.loaded) return false;
+    var t = String(raw || '').trim(); if (!t || t.length > 60) return false;
+    var hasAmt = lcAmt(t) > 0;
+    var vDel = /지우|지워|삭제|없애|취소\s*해|빼\s*줘|빼기/.test(t), vEdit = /고치|고쳐|수정|바꾸|바꿔|변경|편집/.test(t), vNew = /추가|등록|새\s|새로|만들|적기|적어|넣기|넣어|기록\s*하|초대|\+/.test(t), vOpen = /열기|열어|보기|보여|가기|이동|확인|목록|내역|화면|어디/.test(t), vDisp = /처분|중고로?\s*(?:팔|판매)|팔았|팔기|판매|매각|양도|기부|기증|버리|버렸|폐기|잃어버|분실|반품/.test(t), vEnd = /해지|끊|종료|그만/.test(t);
+    function ok(label, fn) { if (peek) return label; try { fn(); } catch (e) { toast('열지 못했습니다. 아래 단추로 직접 해 주시길 바랍니다'); } return label; }
+    var f = lcFind(t);
+    /* 1) 물건 처분 */
+    if (vDisp && !(f && f.kind !== 'asset' && f.kind !== 'fixed')) {
+      var as = X.assets.filter(function (a) { return !isFixed(a) && held(a); });
+      var tg = f && f.kind === 'asset' ? f : (as.length === 1 ? { id: as[0].id, name: as[0].name } : null);
+      if (tg) { var dm = 'sell'; LC_DMETH.forEach(function (m) { if (m[0].test(t) && DMETH.some(function (x) { return x[0] === m[1]; })) dm = m[1]; }); return ok('「' + tg.name + '」 처분 창 열기', function () { S.asset = tg.id; go('asset'); sheetDispose(dm); var a1 = lcAmt(t); if (a1) fillV('dIn', String(a1)); }); }
+      return ok('자산 목록 열기 — 처분할 물건을 누르시길 바랍니다', function () { lcManage('asset'); toast(as.length ? '처분할 물건을 누른 뒤 「처분하기」를 누르시길 바랍니다' : '등록한 물건이 아직 없습니다'); });
+    }
+    /* 1-2) 물건을 샀을 때: 「노트북 구매」「이어폰 15만원 샀음」 → 물건 등록 창(이름 · 산 값 채움) */
+    if (/구매|구입|샀|장만/.test(t)) {
+      var nm0 = t.replace(/(\d[\d,]*(?:\.\d+)?)\s*(억|천만|백만|만|천)?\s*원?/, ' ').replace(/구매(?:함|했음|했다|했어)?|구입(?:함|했음|했다)?|샀음|샀다|샀어|샀|장만(?:함|했음)?|(?:을|를)(?=\s|$)|새로/g, ' ').replace(/\s+/g, ' ').trim();
+      return ok((nm0 ? '「' + nm0 + '」 ' : '') + '물건 등록 창 열기', function () { editAsset(null); if (nm0) fillV('fName', nm0.slice(0, 60)); var a2 = lcAmt(t); if (a2) fillV('fAmt', String(a2)); fillV('fCatA', /노트북|컴퓨터|이어폰|헤드폰|휴대폰|핸드폰|폰|태블릿|모니터|카메라|TV|텔레비전|시계|스피커|키보드|마우스/i.test(t) ? 'electronics' : /소파|책상|의자|침대|식탁|옷장|서랍|가구/.test(t) ? 'furniture' : /냉장고|세탁기|건조기|청소기|에어컨|전자레인지|밥솥/.test(t) ? 'appliance' : 'other'); });
+    }
+    /* 2) 고정비 끝내기 */
+    if (vEnd && f && f.kind === 'fixed') return ok('「' + f.name + '」 고정비 창 열기 — 「그만 내기」로 끝낼 수 있습니다', function () { editFixed(f.id); });
+    /* 3) 이름이 있는 기록: 지우기 · 고치기 · 열기 */
+    if (f && (vDel || vEdit || vOpen || (!vNew && !hasAmt))) {
+      var how = vDel ? 'del' : vEdit ? 'edit' : (vOpen || f.kind === 'asset' || f.kind === 'plan') ? 'view' : 'edit';
+      return ok('「' + f.name + '」 ' + f.label + (how === 'del' ? ' 지우기 창 열기' : how === 'edit' ? ' 고치기' : ' 열기'), function () { lcOpenRec(f, how); });
+    }
+    /* 4) 이름 없이 「○○ 지우기 · 고치기」 → 그 목록으로 */
+    if ((vDel || vEdit) && !hasAmt) {
+      var L = [[/물건|자산/, 'asset', '자산 목록'], [/고정비|구독|대출/, 'fixed', '고정비 목록'], [/매출|비용|가게/, 'biz', '매출 · 비용 목록'], [/분류/, 'cats', '분류 목록'], [/지출|수입|가계부|기록/, 'book', '가계부 기록']];
+      for (var i = 0; i < L.length; i++) if (L[i][0].test(t)) { var li = L[i]; return ok(li[2] + ' 열기 — ' + (vDel ? '지울' : '고칠') + ' 줄을 누르시길 바랍니다', function () { lcManage(li[1]); toast((vDel ? '지울' : '고칠') + ' 줄을 누르시길 바랍니다'); }); }
+      if (/일정|캘린더/.test(t)) return ok('캘린더 열기 — 날짜를 눌러 일정을 고르시길 바랍니다', function () { C.on = { me: true, fam: true, store: true }; go('cal'); });
+      if (/계획|할\s*일/.test(t)) return ok('계획 열기', function () { LC_NAV.filter(function (n) { return n[1] === '계획'; })[0][2](); });
+      if (/주고\s*받|빌린|빌려|경조사|용돈|선물|대신/.test(t)) return ok('주고받은 돈 열기 — 줄을 눌러 ' + (vDel ? '지우시길' : '고치시길') + ' 바랍니다', function () { S.giveType = '전체'; go('give'); });
+    }
+    /* 5) 만들기 */
+    var who = (/([가-힣]{2,4})\s*(?:에게|한테|께|님|씨)/.exec(t) || [])[1] || '', am = lcAmt(t);
+    var GT = [[/빌린|꿨|꾸었|빌렸/, '빌린 돈', 'in'], [/빌려\s*(?:준|줬|줌)|꿔\s*줬/, '빌려준 돈', 'out'], [/대신\s*(?:낸|냈|내)/, '대신 낸 돈', 'out'], [/용돈/, '용돈', /받/.test(t) ? 'in' : 'out'], [/선물/, '선물', /받/.test(t) ? 'in' : 'out']];
+    for (var g = 0; g < GT.length; g++) if (GT[g][0].test(t) && (vNew || am || who)) { var gt = GT[g]; return ok('주고받은 돈 · ' + gt[1] + ' 적기 창 열기', function () { formGive(gt[1], who, gt[2]); if (am) fillV('fAmt', String(am)); }); }
+    if (vNew && !am) {
+      if (/고정비|구독|정기\s*결제|통신비|관리비|월세|보험/.test(t)) return ok('고정비 더하기 창 열기', function () { lcManage('fixed'); editFixed(null, 'fixedcost'); });
+      if (/대출|할부|이자/.test(t)) return ok('대출 더하기 창 열기', function () { lcManage('fixed'); editFixed(null, 'loan'); });
+      if (/물건|자산/.test(t)) return ok('물건 · 자산 등록 창 열기', function () { editAsset(null); });
+      if (/할\s*일/.test(t)) { var pl = (f && f.kind === 'plan') ? f : (plansOf('all').length === 1 ? { id: plansOf('all')[0].id } : null); if (pl) return ok('할 일 더하기 창 열기', function () { S.plan = pl.id; go('plan'); newTask(pl.id); }); return ok('계획 열기 — 계획을 고른 뒤 할 일을 더하시길 바랍니다', function () { LC_NAV.filter(function (n) { return n[1] === '계획'; })[0][2](); }); }
+      if (/계획에\s*쓴|계획\s*(?:비용|지출)/.test(t)) return ok('계획에 쓴 돈 적기 창 열기', function () { formPlanCost(f && f.kind === 'plan' ? f.id : null); });
+      if (/계획|프로젝트/.test(t)) return ok('새 계획 만들기 창 열기', function () { sheetNewPlan(S.sp === 'all' ? 'me' : S.sp); });
+      if (/일정|약속|캘린더/.test(t)) return ok('일정 더하기 창 열기', function () { C.on = { me: true, fam: true, store: true }; go('cal'); newCal(); });
+      if (/가족|식구/.test(t) && /초대/.test(t)) return ok('가족 초대 창 열기', function () { lcManage('people'); sheetInvite(); });
+      if (/직원|동료/.test(t)) return ok('가게를 함께 쓰는 사람 화면 열기', function () { lcManage('staff'); });
+      if (/분류|카테고리/.test(t)) return ok(X.pid ? '분류 더하기 창 열기' : '사업장 만들기 창 열기', function () { lcManage('cats'); X.pid ? sheetNewCat() : sheetNewBiz(); });
+      if (/사업장|가게\s*(?:만들|등록|추가)/.test(t)) return ok('사업장 만들기 창 열기', function () { setSpace('store'); sheetNewBiz(); });
+      if (/매출|가게\s*(?:수입|비용|지출)|원가|재료비/.test(t)) return ok(X.pid ? '가게 매출 · 비용 적기 창 열기' : '사업장 만들기 창 열기', function () { if (!X.pid) { setSpace('store'); return sheetNewBiz(); } formBiz(); });
+      if (/가져간\s*돈|생활비로/.test(t)) return ok('가게에서 가져간 돈 적기 창 열기', function () { setSpace('store'); sheetDraw(); });
+      if (/경조사|축의|부의|조의/.test(t)) return ok('경조사 적기 창 열기', function () { formGive('경조사', who); });
+      if (/주고\s*받/.test(t)) return ok('주고받은 돈 적기 창 열기', function () { formGive('경조사', who); });
+      if (/수입|월급|용돈\s*받/.test(t)) return ok('수입 적기 창 열기', function () { formBook('income'); });
+      if (/지출|쓴\s*돈|가계부/.test(t)) return ok('지출 적기 창 열기', function () { formBook('expense'); });
+    }
+    if (/가져간\s*돈|생활비로\s*가져/.test(t)) return ok('가게에서 가져간 돈 적기 창 열기', function () { setSpace('store'); sheetDraw(); if (am) fillV('fAmt', String(am)); });
+    /* 6) 열기: 금액이 없고, 화면 이름만 있거나 「열기 · 보기」가 붙은 글 */
+    if (!am && (vOpen || t.replace(/\s+/g, '').length <= 9)) {
+      var core = t.replace(/(?:을|를|으로|로|에|좀|화면|창)?\s*(?:열기|열어\s*줘?|보기|보여\s*줘?|가기|가\s*줘|이동|확인|목록|내역)\s*$/, '').trim() || t;
+      for (var k = 0; k < LC_NAV.length; k++) if (LC_NAV[k][0].test(core)) { var nv = LC_NAV[k]; return ok(nv[1] + ' 열기', nv[2]); }
+    }
+    return false;
+  };
   function qaHandoff() {
     var q = null; try { q = JSON.parse(localStorage.getItem('ds.qa') || 'null'); } catch (e) {}
     if (!q || Date.now() - (+q.at || 0) > 120000 || ['asset', 'envelope', 'business', 'project', 'memo', 'cal'].indexOf(q.svc) < 0) return;

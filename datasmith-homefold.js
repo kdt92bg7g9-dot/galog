@@ -27,7 +27,7 @@
       /* PC 에서도 꽉 차게(2026-11-16 대표 지시): 인사말·한 줄 기록·오늘 기록 칩이 화면 너비를 다 씀 */
       + 'html[data-ds-hfold="1"] .os-hero-l{flex:1 1 100%!important;width:100%!important;max-width:none!important}html[data-ds-hfold="1"] :is(#ds-qa,#ds-qa-map,.ds-qa-fc,#ds-qa-msg){max-width:none!important}'
       /* 홈 가운데 배치(2026-11-17 대표 지시): 머리 줄은 그대로 두고, 그 아래 Main 을 세로 flex 로 만들어 인사말·한 줄 기록 묶음만 화면 가운데로. 아래 링크 줄은 맨 아래에 그대로. 좁은 화면·낮은 화면에서는 지금처럼 위에서부터 흐릅니다. 다른 칸을 펼쳤을 때(shown)는 적용하지 않습니다 */
-      + (shown ? '' : '@media (min-width:720px) and (min-height:620px){html[data-ds-hfold="1"] #os-main{display:flex;flex-direction:column;min-height:calc(100svh - var(--ds-main-top,96px))}html[data-ds-hfold="1"] #os-main > .os-hero{margin-top:auto;margin-bottom:auto;width:100%}html[data-ds-hfold="1"] #os-main > .foot{margin-top:18px}}')
+      + (shown ? '' : '@media (min-height:520px){html[data-ds-hfold="1"] #os-main{display:flex;flex-direction:column;min-height:calc(100svh - var(--ds-main-top,96px))}html[data-ds-hfold="1"] #os-main > .os-hero{margin-top:auto;margin-bottom:auto;width:100%}html[data-ds-hfold="1"] #os-main > .foot{margin-top:18px}}')
       /* 홈 = 서비스 고르기만(2026-11-19 대표 지시 「결과적으로 이 화면은 없어야」): 인사말 · 한 줄 기록 · 오늘 기록 칩 · 일정을 숨기고, 가계부 · 반려동물 · 이력서 · 운동 넷만 묶은 가계부 화면과 같은 카드 모양으로. 일정은 주소에 ?cal=1 이 있을 때만(한 줄 기록의 「캘린더에서 보기」) */
       + 'html[data-ds-hfold="1"] .os-hero-l > *:not(#ds-pick){display:none!important}html[data-ds-hfold="1"] :is(#ds-reco,#ds-cross,#ds-resume,#os-widgets,#os-wadd,#os-wedit){display:none!important}html[data-ds-hfold="1"]:not([data-ds-calonly]) #ds-cal{display:none!important}html[data-ds-calonly] #ds-pick{display:none!important}'
       + '#ds-pick{display:flex;flex-direction:column;gap:12px;width:100%;max-width:560px;margin:8px auto 0}'
@@ -116,8 +116,7 @@
     };
     /* 2026-11-19 대표 결정: 장부 · 돌봄만 남기고 이력서 · 스포츠는 30일 뒤(12월 19일) 종료 — 홈에는 둘만 놓고, 종료 예정 서비스는 아래에 접어 둠 */
     var END = { cv: 1, workout: 1 };
-    box.innerHTML = head + PICK.filter(function (x) { return !END[x[0]]; }).map(card).join('')
-      + ((Date.now() >= Date.parse('2026-12-19T00:00:00+09:00')) ? '<p class="pk-endp" style="margin:14px 2px 0;font-size:13.5px;line-height:1.6;color:var(--u-mid,#685F56)">이력서와 스포츠는 2026년 12월 19일에 종료했습니다. 기록은 2027년 1월 18일까지 <a href="/account.html#backup-card" style="color:inherit;font-weight:700">내 계정의 통합 백업</a>으로 내려받을 수 있습니다.</p>' : '<details class="pk-end"><summary>종료 예정 서비스</summary><p>이력서와 스포츠는 2026년 12월 19일에 종료합니다. 그때까지 지금처럼 쓸 수 있고, 내 계정의 통합 백업으로 기록을 내려받을 수 있습니다.</p>' + PICK.filter(function (x) { return END[x[0]]; }).map(card).join('') + '</details>');
+    box.innerHTML = head + PICK.filter(function (x) { return !END[x[0]]; }).map(card).join('');   /* 「종료 예정 서비스」 묶음은 홈에서 뺐습니다(2026-11-19 대표 지시 「저거 없애고 가운데로」) — 이력서 · 스포츠는 12월 19일 전까지 서비스 바꾸기 창과 주소로 열리고, 종료 안내는 공지와 두 화면 위쪽에 있습니다 */
     box.addEventListener('click', function (e) {
       if (e.target.closest && e.target.closest('[data-rp]')) { try { window.DS_FAX && window.DS_FAX.open(); } catch (x) {} return; }
       if (e.target.closest && e.target.closest('[data-bell]')) { var bl = document.getElementById('os-bell'); if (bl) bl.click(); return; }

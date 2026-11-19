@@ -1,3 +1,7 @@
+## v3.53.214 — Do more with one line (2026-11-19)
+
+- In Ledger and Care, one line can now open screens, start new records, and find the record you want to edit or delete.
+- The Ledger and Care cards on the home screen now sit in the middle.
 ## v3.53.213 — The help messenger is back (2026-11-19)
 
 - You can ask us again right from the messenger button at the bottom right. It now works in Ledger too.
