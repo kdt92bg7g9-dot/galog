@@ -20,7 +20,9 @@ const LANG_RE = new RegExp('/(kr|en)/(' + OLD + ')(?![\\w\\-.])', 'g');
 const SHIM = '<script>(function(){var M=' + JSON.stringify(Object.fromEntries(Object.entries(MAP).map(([a, b]) => [b, a]))) + ',R=' + JSON.stringify(MAP) + ';'
   + 'self.__dsp=function(){return location.pathname.replace(/^(\\/(?:kr|en))?\\/(' + NEW + ')(?=\\/|$)/,function(m,l,n){return(l||"")+"/"+M[n]})};'
   + 'function f(u){return typeof u==="string"?u.replace(/^(\\/(?:kr|en))?\\/(' + OLD + ')(?=[\\/?#]|$)/,function(m,l,n){return(l||"")+"/"+R[n]}):u}'
-  + '["pushState","replaceState"].forEach(function(k){var o=history[k];if(!o)return;history[k]=function(a,b,u){return arguments.length>2?o.call(history,a,b,f(u)):o.call(history,a,b)}})})();</script>';
+  + '["pushState","replaceState"].forEach(function(k){var o=history[k];if(!o)return;history[k]=function(a,b,u){return arguments.length>2?o.call(history,a,b,f(u)):o.call(history,a,b)}});'
+  /* 화면 코드가 만든 링크(/semteo/ · /pet/)를 누르면 옛 주소 · 404 를 거치지 않고 새 주소(/kr/ledger/ …)로 곧바로 갑니다 */
+  + 'document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;if(!a)return;var h=a.getAttribute("href");if(!/^\\/(?:(?:kr|en)\\/)?(' + OLD + ')(?=[\\/?#]|$)/.test(h))return;var g=(location.pathname.match(/^\\/(kr|en)(?=\\/)/)||[0,"kr"])[1],n=f(/^\\/(kr|en)\\//.test(h)?h:"/"+g+h);a.setAttribute("href",n)},true)})();</script>';
 const READ = '(self.__dsp?__dsp():location.pathname)';
 function walk(d, out) { out = out || []; for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) walk(f, out); else out.push(f); } return out; }
 if (!fs.existsSync(SITE)) { console.error('[rename] 폴더가 없습니다: ' + SITE); process.exit(1); }

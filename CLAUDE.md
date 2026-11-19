@@ -89,7 +89,7 @@
 - 답변마다: 미뤄 둔 일과 서버·GitHub 에서 발견한 불안정 요소를 쉬운 말로 다시 알려 준다.
 - **대표가 준 문구는 그대로 쓰지 않는다 — 서비스에 자연스럽게 녹아들게 다듬어 넣는다**(2026-11-18 대표 지시 「기억해」): 대표가 말로 던진 항목·문구(예: 「이상한거 먹음」)는 뜻만 받고, 그 화면의 다른 항목과 같은 말투·길이·어휘로 고쳐 넣는다(→ 「길에서 무언가를 주워 먹음」). 넣은 뒤 답변에서 어떻게 다듬었는지 한 줄로 알린다. 한 줄 기록은 이 기기에 있는 내 기록의 이름(반려동물 이름·메모 등)과 자모 하나 다른 오타도 고쳐 읽는다(datasmith-qa.js `userWords`).
 - **기능을 바꾸면 그 기능을 설명하는 곳을 같은 판에서 한꺼번에 고친다**(2026-11-18 대표 지시 「일괄로 안 하면 나중에 일일이 다 찾아야 한다 — 한 번에 일하자」): 기능 하나를 더하거나 바꿀 때 아래를 훑어 해당하는 곳을 모두 같은 커밋에서 고치고, 답변에 「함께 고친 곳」을 적는다. 해당 없는 칸은 건너뛴다.
-  1. 한 줄 기록으로 쓸 수 있는 기능이면: 읽는 규칙(datasmith-qa.js) · 사용법 예시(같은 파일 「사용법」 목록) · 영어 읽기(datasmith-qa-en.js) · 시험 문장(docs/qa-cases.json) · 상황 문서(docs/ONELINE-SCENARIOS.md) · 첫 화면 예시(welcome-oneline.js) · 써 보기(try.html) · 처음 안내(tutorial.js).
+  1. 한 줄 기록으로 쓸 수 있는 기능이면: 읽는 규칙(datasmith-qa.js) · 사용법 예시(같은 파일 「사용법」 목록) · 영어 읽기(datasmith-qa-en.js) · 시험 문장(docs/qa-cases.json) · 상황 문서(docs/ONELINE-SCENARIOS.md) · 첫 화면 예시(welcome-oneline.js) · 써 보기(try.html) · 사용법 안내(datasmith-guide.js — 안내가 가리키는 단추는 `node scripts/check-guide.js` 로 점검).
   2. 같은 규칙을 두 곳에서 쓰면 둘 다(예: 가계부 분류 낱말 — datasmith-qa.js `CAT` 과 datasmith-asset-src/lib/bookBulk.ts `GUESS`).
   3. 서비스 소개: DS_SERVICES(global-nav.js) · service-tour.js · brand.html · 이용약관 제9조 표(+ 이력 한 줄, 12월 16일 예정본) · 개인정보를 새로 쓰면 처리방침 · 화면의 「자세히」(datasmith-help.js).
   4. 조합 분석 FIELDS · docs/insight-schema.json, 「New」 표시, 영어 번역, CHANGELOG · UPDATES(한국어 · 영어).

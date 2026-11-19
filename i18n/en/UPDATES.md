@@ -1,3 +1,7 @@
+## v3.53.249 — New how-to guides for Ledger and Care (2026-11-19)
+
+- The first time you open Ledger or Care, a short guide walks you through recording, editing, deleting, and the menu. Find step-by-step guides any time under “How to use” in your account.
+- The browser tab icon now shows the Galog icon on every page.
 ## v3.53.248 — Ingredient analysis wording polished (2026-11-19)
 
 - The ingredient analysis result now shows the Galog name under the ingredient list.

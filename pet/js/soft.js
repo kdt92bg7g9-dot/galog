@@ -222,6 +222,13 @@ window.PetSoft = (function () {
   return { hero, fold, quick, guide };
 })();
 
+/* 처음 열 때 app.js 가 이 파일보다 먼저 첫 화면을 그리면 「오늘 한눈에」 카드가 빠진 대시보드가 보였습니다(2026-11-19 점검) — 이 파일이 준비된 뒤 한 번만 다시 그립니다 */
+(function () {
+  function again() { try { if (typeof S !== 'undefined' && S.route === 'today' && !document.querySelector('.sf-big') && typeof render === 'function') render(); } catch (e) {} }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', again); else setTimeout(again, 0);
+  setTimeout(again, 1500);
+})();
+
 /* 큰 숫자 입력 칸의 천 단위 쉼표(2026-11-19 대표 지시 「쉼표는 서비스 내 숫자에 모두」) — data-comma 가 붙은 칸.
    화면에 보이는 글자만 꾸밉니다. 저장할 때는 숫자만 남겨 읽습니다. */
 (function () {

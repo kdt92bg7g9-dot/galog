@@ -5,12 +5,13 @@
   var KEY = 'ds.tour.v1';
   /* v3.48.2(대표 지시 「튜토리얼 다시 손봐 줘」): 지금 홈 모습(공방 · 한 줄 적기 · 팩스 · 올해의 기록 · 가족 공간 · 챌린지)에 맞춤. 화면에 없는 단계는 건너뜁니다 */
   /* v3.53.28(대표 지시): 홈은 한 줄 기록만. 공방·챌린지·가족 공간 등은 이름을 눌러 여는 바로 가기로 — 그 단계로 바꿈 */
+  /* 2026-11-19 역할 문서 45~60조: 지금 홈(서비스 고르기 — 장부 · 돌봄)에 맞춰 새로 씀. 서비스 안의 사용법은 datasmith-guide.js */
   var STEPS = [
-    { t: '가록에 오신 걸 환영합니다', d: '흩어진 기록을 한곳에 모아 정리하는 홈입니다. 1분이면 끝나는 짧은 안내를 드리겠습니다. 원치 않으면 언제든 건너뛸 수 있습니다.' },
-    { s: '#ds-qa', t: '한 줄로 바로 적기', d: '「산책 30분」 「점심 9,000원」처럼 한 줄만 적으면 알맞은 서비스에 바로 기록합니다. 마이크 단추로 말해도 됩니다. 「?」 단추를 누르면 서비스별로 쓸 수 있는 한 줄을 모두 볼 수 있습니다.' },
-    { s: '#os-greet .ds-me-name', t: '이름을 누르면 바로 가기', d: '홈에는 한 줄 기록만 둡니다. 내 이름을 누르면(마우스는 올려 두기만 해도) 분석 보고서를 볼 수 있습니다.' },
-    { s: '#os-bell', t: '알림', d: '서비스 소식과 중요한 안내가 모입니다. 안 읽은 알림은 숫자로 보입니다.' },
-    { s: '#os-acct', t: '내 계정 · 플랜', d: '플랜, 이용 코드, 함께 쓰기 설정은 여기서 합니다. 이 안내는 왼쪽 아래 「?」를 누르면 언제든 다시 볼 수 있습니다. 이제 시작해 보시겠습니까?' }
+    { t: '가록에 오신 것을 환영합니다', d: '가계와 반려동물처럼 흩어진 생활 기록을 한곳에 모아 두는 곳입니다. 짧은 안내 몇 단계만 따라 해 보시길 바랍니다.' },
+    { s: '[data-pick=asset]', t: '돈과 물건은 장부', d: '점심값 · 월급 · 산 물건 · 빌려준 돈을 기록합니다. 가족이나 가게 기록도 공간을 나눠 함께 관리합니다.' },
+    { s: '[data-pick=pet]', t: '반려동물은 돌봄', d: '밥 · 산책 · 약 · 병원 기록을 남깁니다. 가족과 함께 보면 서로 물어보지 않아도 됩니다.' },
+    { s: '[data-bell]', t: '알림', d: '가족 초대 · 말풍선 · 함께 보기 요청 같은 소식이 모입니다. 안 읽은 알림은 숫자로 보입니다.' },
+    { s: '.rb.me', t: '내 계정', d: '계정 설정 · 알림 설정 · 문의는 여기서 합니다. 서비스 안에서는 「사용법」으로 단계별 안내를 다시 볼 수 있습니다. 이제 쓰실 곳을 선택하시길 바랍니다.' }
   ];
   var st = null;
 
@@ -91,7 +92,7 @@
     var el = x.s ? document.querySelector(x.use || x.s) : null;
     if (el && vis(el)) { try { el.scrollIntoView({ block: 'center', behavior: 'instant' }); } catch (e) { el.scrollIntoView(); } }
     var dots = ''; for (var k = 0; k < n; k++) dots += '<i' + (k === st.i ? ' class="on"' : '') + '></i>';
-    st.card.innerHTML = '<div class="k">TUTORIAL ' + (st.i + 1) + ' / ' + n + '</div><h3></h3><p></p>' + (last ? '<div class="ask"><button type="button" data-a="messenger"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.7A8.4 8.4 0 1 1 21 11.5z"/></svg>메신저 문의</button></div>' : '') +
+    st.card.innerHTML = '<div class="k">' + (st.i + 1) + ' / ' + n + '</div><h3></h3><p></p>' + (last ? '<div class="ask"><button type="button" data-a="messenger"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.7A8.4 8.4 0 1 1 21 11.5z"/></svg>메신저 문의</button></div>' : '') +
       '<div class="bar"><div class="dots">' + dots + '</div>' +
       (last ? '' : '<button type="button" class="skip" data-a="skip">건너뛰기</button>') +
       (st.i > 0 ? '<button type="button" data-a="prev">이전</button>' : '') +
@@ -104,7 +105,7 @@
   function confirmSkip() {
     if (!st || st.confirm) return;
     st.confirm = true;
-    st.card.innerHTML = '<div class="k">TUTORIAL</div><h3>튜토리얼을 건너뛰시겠습니까?</h3><p>나중에 필요하면 오른쪽 아래 <b>「?」</b>를 누르면 언제든 다시 볼 수 있습니다.</p>' +
+    st.card.innerHTML = '<div class="k">안내</div><h3>안내를 건너뛰시겠습니까?</h3><p>장부 · 돌봄 안에서는 내 계정의 <b>「사용법」</b>에서 언제든 다시 볼 수 있습니다.</p>' +
       '<div class="bar"><div class="dots"></div><button type="button" data-a="stay">계속 보기</button><button type="button" class="pri" data-a="yes">건너뛰기</button></div>';
     var b = st.card.querySelector('[data-a=stay]'); if (b) b.focus({ preventScroll: true });
     place();
@@ -118,7 +119,7 @@
     set(why === 'done' ? 'done' : 'skipped');
     if (why === 'skip') {
       var t = document.getElementById('os-toast');
-      if (t) { t.textContent = '튜토리얼을 건너뛰었습니다. 왼쪽 아래 「?」를 누르면 다시 볼 수 있습니다.'; t.hidden = false; setTimeout(function () { t.hidden = true; }, 3500); }
+      if (t) { t.textContent = '안내를 건너뛰었습니다. 장부 · 돌봄의 내 계정 「사용법」에서 다시 볼 수 있습니다.'; t.hidden = false; setTimeout(function () { t.hidden = true; }, 3500); }
     }
   }
   function start() {
@@ -174,7 +175,7 @@
   function ready() {
     var ov = document.getElementById('ov');
     if (ov && !ov.classList.contains('hide')) return false;
-    if (!document.querySelector('#os-widgets .os-w') && !document.getElementById('ds-qa')) return false;   /* v3.48.2: 홈이 공방이 된 뒤에는 위젯 대신 공방이 뜨면 시작 */
+    if (!document.querySelector('#os-widgets .os-w') && !document.getElementById('ds-qa') && !document.querySelector('[data-pick]')) return false;   /* v3.48.2: 홈이 공방이 된 뒤에는 위젯 대신 공방이 뜨면 시작 */
     if (window.__dsNotice === 'pending' || window.__dsNotice === 'shown') return false;
     if (window.__dsCs === 'checking' || document.getElementById('ds-cs')) return false;   /* 약관 동의 창이 먼저(v3.50.2 대표 지시) */
     if (window.__dsOnb === 'pending' || window.__dsOnb === 'shown' || document.getElementById('os-onb')) return false;   // 관심 분야 고르기를 마친 뒤에 안내 시작   // 공지 팝업을 먼저 보고(닫고) 나서 안내 시작

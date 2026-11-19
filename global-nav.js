@@ -1259,6 +1259,7 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
     w.innerHTML = '<div class="sh"><div class="hd"><span class="who"><span class="av" aria-hidden="true">' + esc(ini) + '</span><span class="nm"><b>' + esc(u.name || '이름 없음') + '</b><span>' + esc(u.email) + '</span>' + (isSuper() ? '<span class="tag">최고관리자</span>' : '') + '</span></span>'
       + '<button type="button" class="x" data-x="1" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
       + row('/account.html', 'gear', '계정 설정', '이메일 · 글자 크기 · 백업 · 함께 쓰기')
+      + (window.DS_GUIDE ? row('#ds-guide', 'help', '사용법', '처음 쓰는 법부터 단계별 안내') : '')
       + row('/account.html#pw-card', 'user', '비밀번호 바꾸기', '가록 로그인 비밀번호')
       + row('/account.html#notif', 'bell', '알림 설정', '받을 알림 선택')
       + row('/support.html', 'help', '문의하기', 'hello@galog.kr')
