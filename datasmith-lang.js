@@ -1,4 +1,4 @@
-/* DATASMITH 언어 전환 KR / EN (2026-11-16)
+/* 가록 언어 전환 KR / EN (2026-11-16)
  *  - 지금 화면이 어느 언어판인지(window.DS_LANG = 'kr' | 'en') 알려 줍니다. 원본(주소에 /kr·/en 없음)은 'kr'.
  *  - [data-ds-lang-to="kr|en"] 를 누르면 같은 화면의 다른 언어판으로 갑니다(주소 뒤 ?…·#… 유지).
  *  - KR/EN 을 직접 누른 경우만 기기에 기억(ds-lang-pick). 그 전에는 브라우저 언어를 따릅니다(2026-11-16 대표 지시).
@@ -92,9 +92,9 @@
     function check(show) {
       var m = document.getElementById('ds-region-msg'), r = region();
       var ag = ageOk();
-      if (ageBlocked() || ag === false) { if (m) { m.textContent = 'Sorry, you must be at least 14 years old to use DATASMITH.'; m.style.display = 'block'; } return false; }
+      if (ageBlocked() || ag === false) { if (m) { m.textContent = 'Sorry, you must be at least 14 years old to use Galog.'; m.style.display = 'block'; } return false; }
       if (r && ag === null && show) { if (m) { m.textContent = 'Choose your year of birth.'; m.style.display = 'block'; } return false; }
-      var bad = !r ? 'Choose where you live.' : ALLOW.indexOf(r) < 0 ? 'During the open beta, DATASMITH is available only to people who live in South Korea.' : '';
+      var bad = !r ? 'Choose where you live.' : ALLOW.indexOf(r) < 0 ? 'During the open beta, Galog is available only to people who live in South Korea.' : '';
       if (m) { m.textContent = bad; m.style.display = bad && (show || r) ? 'block' : 'none'; }
       return !bad;
     }

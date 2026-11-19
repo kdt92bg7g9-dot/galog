@@ -242,9 +242,9 @@
  "먼저 ": "First, ",
  "계획을 만드시길 바랍니다. 만든 뒤 할 일을 더할 수 있습니다.": "please create a plan. You can add to-dos after that.",
  "」 할 일 칸을 채웠습니다. 「더하기」를 누르시길 바랍니다.": "” to-do is filled in. Please tap “Add.”",
- "DATASMITH Project — 계획서": "DATASMITH Project — Plans",
+ "DATASMITH Project — 계획서": "Galog Project — Plans",
  "여행·이사·결혼 준비처럼 오래 걸리는 계획의 할 일과 예산을 한곳에서 챙깁니다.": "Keep the to-dos and budget for long-running plans like trips, moves and weddings in one place.",
- "DATASMITH Project — 계획서: 할 일·예산·메모를 한곳에서": "DATASMITH Project — Plans: to-dos, budget and notes in one place",
+ "DATASMITH Project — 계획서: 할 일·예산·메모를 한곳에서": "Galog Project — Plans: to-dos, budget and notes in one place",
  "불러오는 중…": "Loading…",
  "계획 종류": "Plan type",
  "-:직접 적은 이름(분석에 쓰지 않음)": "-:Name you typed (not used in analysis)",
@@ -346,5 +346,9 @@
  ") 받은 축의금 <b>": "), gifts received: <b>",
  "건 · ": " · ",
  ") 받은 축의금을 경조사에 적으면 여기에 합계가 보입니다. 답례할 분도 경조사에서 챙길 수 있습니다.</p>": "), gifts you record in Envelope will be totaled here. You can also keep track of thank-yous there.</p>",
- "<div class=\"row\"><a class=\"btn sm\" href=\"/envelope/\">경조사 열기</a></div></div>": "<div class=\"row\"><a class=\"btn sm\" href=\"/envelope/\">Open Envelope</a></div></div>"
+ "<div class=\"row\"><a class=\"btn sm\" href=\"/envelope/\">경조사 열기</a></div></div>": "<div class=\"row\"><a class=\"btn sm\" href=\"/envelope/\">Open Envelope</a></div></div>",
+ "가록 Project — 계획서": "Galog Project — Plans",
+ "가록 Project — 계획서: 할 일·예산·메모를 한곳에서": "Galog Project — Plans: to-dos, budget and notes in one place",
+ "가록 Project": "Galog Project",
+ "가록": "Galog"
 }

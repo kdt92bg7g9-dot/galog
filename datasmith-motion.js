@@ -1,4 +1,4 @@
-/* DATASMITH 모션 — 등장 순서(--i)와 탭 이동 효과. 본체 CSS: /datasmith-motion.css. 「동작 줄이기」 설정이면 아무것도 하지 않음. */
+/* 가록 모션 — 등장 순서(--i)와 탭 이동 효과. 본체 CSS: /datasmith-motion.css. 「동작 줄이기」 설정이면 아무것도 하지 않음. */
 (function () {
   try {
     if (window.__dsMotion) return; window.__dsMotion = 1;

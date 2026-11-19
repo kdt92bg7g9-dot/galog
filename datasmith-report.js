@@ -1,4 +1,4 @@
-/* DATASMITH 오류 보고 — 화면에 「못했습니다·실패」 같은 문구가 뜨면 그 옆에 「DATASMITH팀에 보고하기」 버튼을 보여 줍니다.
+/* 가록 오류 보고 — 화면에 「못했습니다·실패」 같은 문구가 뜨면 그 옆에 「가록팀에 보고하기」 버튼을 보여 줍니다.
  *  - 이용자가 버튼을 누르고, 보낼 내용을 확인한 뒤 「보내기」를 눌러야만 전송됩니다. (자동 전송 없음)
  *  - 보내는 내용: 화면 문구, 서비스·화면 주소(경로만), 앱 버전, 오류 메시지·코드 위치, 실패한 요청(주소 경로·상태·오류 문구), 브라우저 종류, 계정 ID.
  *    이메일 주소·비밀번호·입력한 내용·주소 뒤 인자(쿼리)·토큰은 보내지 않고, 보일 법한 값은 가려서 보냅니다.
@@ -88,8 +88,8 @@
     var r = build(msg);
     version(function (ver) {
       r.version = ver;
-      var ov = document.createElement('div'); ov.id = 'ds-rp-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'DATASMITH팀에 보고하기');
-      ov.innerHTML = '<div class="bx"><h2>DATASMITH팀에 보고하기</h2><p>아래 내용이 DATASMITH팀에 메일로 전달됩니다. 이메일 주소와 입력하신 내용은 포함되지 않습니다.</p><pre></pre><div class="st" style="font-size:12.5px;min-height:18px;margin-bottom:8px" role="status"></div><div class="act"><button type="button" class="no">닫기</button><button type="button" class="go">보내기</button></div></div>';
+      var ov = document.createElement('div'); ov.id = 'ds-rp-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', '가록팀에 보고하기');
+      ov.innerHTML = '<div class="bx"><h2>가록팀에 보고하기</h2><p>아래 내용이 가록팀에 메일로 전달됩니다. 이메일 주소와 입력하신 내용은 포함되지 않습니다.</p><pre></pre><div class="st" style="font-size:12.5px;min-height:18px;margin-bottom:8px" role="status"></div><div class="act"><button type="button" class="no">닫기</button><button type="button" class="go">보내기</button></div></div>';
       ov.querySelector('pre').textContent = fmt(r, ver);
       document.body.appendChild(ov);
       var st = ov.querySelector('.st'), go = ov.querySelector('.go'), no = ov.querySelector('.no');
@@ -131,7 +131,7 @@
   function chip(msg) {
     css(); var old = document.getElementById('ds-rp-chip'); if (old) old.remove();
     var c = document.createElement('div'); c.id = 'ds-rp-chip';
-    c.innerHTML = '<span>문제가 계속됩니까?</span><button type="button" class="go">DATASMITH팀에 보고하기</button><button type="button" class="x" aria-label="닫기">×</button>';
+    c.innerHTML = '<span>문제가 계속됩니까?</span><button type="button" class="go">가록팀에 보고하기</button><button type="button" class="x" aria-label="닫기">×</button>';
     c.querySelector('.go').onclick = function () { c.remove(); open(msg); };
     c.querySelector('.x').onclick = function () { c.remove(); };
     document.body.appendChild(c); setTimeout(function () { if (c.parentNode) c.remove(); }, 15000);
@@ -144,7 +144,7 @@
     if (transient(n)) { chip(t); return; }
     css();
     if (has) { nx.onclick = function () { open(t); }; return; }
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'ds-rp-btn'; b.setAttribute(MARK, '1'); b.textContent = 'DATASMITH팀에 보고하기';
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'ds-rp-btn'; b.setAttribute(MARK, '1'); b.textContent = '가록팀에 보고하기';
     b.onclick = function () { open(t); };
     if (n.parentNode) n.parentNode.insertBefore(b, n.nextSibling);
   }

@@ -1,4 +1,4 @@
-/* DATASMITH 「나의 색」 — 이름에 입히는 프로필 대표 색.
+/* 가록 「나의 색」 — 이름에 입히는 프로필 대표 색.
    · 옛 장인은 다루는 재료의 색으로 불렸습니다(blacksmith·whitesmith·goldsmith). 내 데이터의 장인은 나 자신이므로, 나를 나타낼 색을 고릅니다.
    · 저장: 계정 정보(user_metadata.name_color)에 색 이름(예: gold)만 적습니다. 이용자가 직접 골랐을 때만 저장합니다. 기록 데이터는 건드리지 않습니다.
    · 이 기기에는 마지막으로 고른 색 이름을 적어 두어(ds-me-color) 화면이 열릴 때 바로 입힙니다. */
@@ -6,7 +6,7 @@
   'use strict';
   if (window.DS_ME) return;
   /* [키, 이름, 어두운 바탕용, 밝은 바탕용, 장인 이름, 이야기]
-     · 영어 이름: blacksmith·whitesmith·goldsmith·silversmith·coppersmith 는 실제로 쓰이던 말이고, rosesmith·coralsmith·jadesmith·bamboosmith·glassmith·cobaltsmith 는 같은 방식으로 DATASMITH 가 지은 이름입니다(2026-11-12 대표 지시로 모든 색에 영어 이름).
+     · 영어 이름: blacksmith·whitesmith·goldsmith·silversmith·coppersmith 는 실제로 쓰이던 말이고, rosesmith·coralsmith·jadesmith·bamboosmith·glassmith·cobaltsmith 는 같은 방식으로 가록 가 지은 이름입니다(2026-11-12 대표 지시로 모든 색에 영어 이름).
      · 키는 저장되는 값이라 바꾸지 않습니다(ivory 는 「주석」으로 이름만 바뀜). */
   var PAL = [
     ['violet', '템퍼 바이올렛', '#C3B4F2', '#6E58B8', 'datasmith', '달군 쇠가 가장 알맞게 다듬어졌을 때 떠오르는 색입니다. 단단함과 유연함의 균형을 아는 사람.'],

@@ -1,5 +1,5 @@
 /* ============================================================
-   DATASMITH 엔진 — 홈 위젯 · Dock · 앱 런처 · 통합 알림 · 통합 검색 · 개인화 설정
+   가록 엔진 — 홈 위젯 · Dock · 앱 런처 · 통합 알림 · 통합 검색 · 개인화 설정
    · 모든 데이터는 로그인한 회원 본인 것만 조회합니다 (RLS + security invoker RPC).
    · 앱 실행 권한은 서버 함수(my_service_access)로 판정하고, 없는 앱은 잠금 상태로 표시합니다.
    · 개인 설정/실행 기록은 datasmith_user_prefs 에 회원별로 저장되어 기기와 관계없이 유지됩니다.
@@ -40,14 +40,14 @@
   function fixN(a) { var f = window.DS_NAME_FIX; return f ? a.map(function (n) { n.title = f(n.title); n.body = f(n.body); return n; }) : a; }
   var uid = '', TODAY = { done: false, items: [] };
   var sb = null, P = null, mem = null, access = {}, notifs = [], unread = 0, email = '';
-  var SVC_KO = { asset: '장부', pet: '돌봄', cv: '이력서', business: '매출·손익 (Business)', workout: '스포츠', envelope: '경조사 (Envelope)', project: '계획서 (Project)', os: 'DATASMITH' };
+  var SVC_KO = { asset: '장부', pet: '돌봄', cv: '이력서', business: '매출·손익 (Business)', workout: '스포츠', envelope: '경조사 (Envelope)', project: '계획서 (Project)', os: '가록' };
   var nfilter = 'all';
   var SVC6 = ['asset', 'pet', 'cv', 'workout', 'business', 'envelope', 'project'];
   var KO_ONLY = true;   /* 2026-11-16: 계획서도 영어판에 엽니다 */
   if (!KO_ONLY) APPS = APPS.filter(function (a) { return a.key !== 'project'; });
   var NF_IN = { envelope: 'asset', business: 'asset', project: 'asset' }, NF_KO = { asset: '장부', pet: '돌봄', cv: '이력서', workout: '스포츠' };   /* 2026-11-19: 주고받은 돈 · 매출 · 계획 알림은 가계부로 묶어 보여 줍니다(저장된 알림은 그대로) */
   function nkey(n) { var k = NF_IN[n.svc] || n.svc; return NF_KO[k] ? k : 'os'; }
-  function nmatch(n, k) { return k === 'all' || nkey(n) === k; }   /* DATASMITH = 공통 알림(가입 알림·공지 등, 서비스 구분이 없는 것 포함) */
+  function nmatch(n, k) { return k === 'all' || nkey(n) === k; }   /* 가록 = 공통 알림(가입 알림·공지 등, 서비스 구분이 없는 것 포함) */
   function toast(msg) {
     var t = document.getElementById('os-toast'); if (!t) return;
     t.textContent = msg; t.hidden = false;
@@ -74,7 +74,7 @@
   function ovError(kind, detail) {        // 무한 로딩 금지 — 원인별 안내 + 재시도
     var ov = $('ov'); if (!ov) return;
     var sp = $('ov-spin'); if (sp) sp.style.display = 'none';
-    $('ov-msg').textContent = kind === 'auth' ? '로그인 상태를 확인하지 못했습니다' : 'DATASMITH를 열지 못했습니다';
+    $('ov-msg').textContent = kind === 'auth' ? '로그인 상태를 확인하지 못했습니다' : '가록을 열지 못했습니다';
     var e = $('ov-err'); if (e) e.hidden = false;
     var d = $('ov-errdetail');
     if (d) d.textContent = detail || (kind === 'auth' ? '다시 로그인해 주시길 바랍니다.' : '인터넷 연결을 확인해 주시길 바랍니다.');
@@ -420,7 +420,7 @@
       if (st === 'off') {
         sb.from('datasmith_push_subs').select('endpoint', { count: 'exact', head: true }).eq('user_id', uid).then(function (q) {
           if (q && !q.error && q.count > 0 && row.querySelector('[data-pushon]')) {
-            row.innerHTML = '<span>이미 다른 곳(이 휴대폰의 다른 DATASMITH 앱이나 다른 기기)에서 알림을 받고 있습니다. 모든 서비스의 알림이 그곳으로 가므로 여기서는 켜지 않아도 됩니다. 같은 휴대폰에서 또 켜면 알림이 두 번 올 수 있습니다</span><button type="button" data-pushon>이 앱에서도 켜기</button>';
+            row.innerHTML = '<span>이미 다른 곳(이 휴대폰의 다른 가록 앱이나 다른 기기)에서 알림을 받고 있습니다. 모든 서비스의 알림이 그곳으로 가므로 여기서는 켜지 않아도 됩니다. 같은 휴대폰에서 또 켜면 알림이 두 번 올 수 있습니다</span><button type="button" data-pushon>이 앱에서도 켜기</button>';
           }
         }, function () {});
       }
@@ -598,7 +598,7 @@
     for (var r = 0; r < mx; r++) APPS.forEach(function (a) { if (a.kw && a.kw[r]) chips.push({ t: a.kw[r], k: a.key }); });   /* 서비스가 섞이도록 한 줄씩 번갈아 */
     var pick = {};
     var ov = document.createElement('div'); ov.id = 'os-onb'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'os-onb-h');
-    ov.innerHTML = '<div class="bx"><div class="ot"><img src="/brand/mark.svg" alt="DATASMITH" width="32" height="32"><span>시작하기</span></div>'
+    ov.innerHTML = '<div class="bx"><div class="ot"><img src="/brand/mark.svg" alt="가록" width="32" height="32"><span>시작하기</span></div>'
       + '<h2 id="os-onb-h">가장 관심 있는 분야는?</h2><p class="sub">끌리는 키워드를 모두 골라 주시길 바랍니다. 고른 내용에 맞춰 홈을 준비해 드립니다.</p>'
       + '<div class="kc" role="group" aria-label="관심 키워드">' + chips.map(function (c, n) { return '<button type="button" class="kq" aria-pressed="false" data-q="' + n + '" style="--i:' + n + '">' + esc(c.t) + '</button>'; }).join('') + '</div></div>'
       + '<div class="ob2"><div class="tray" id="os-onb-tray" hidden><p class="tc" id="os-onb-tc" aria-live="polite"></p><div class="tm" id="os-onb-tm"></div></div>'

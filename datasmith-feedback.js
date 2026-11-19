@@ -1,4 +1,4 @@
-/* DATASMITH 서비스 평가 카드 (v2.82.0)
+/* 가록 서비스 평가 카드 (v2.82.0)
    · 서비스를 몇 분 이용했고 몇 번 방문한 이용자에게, 불쾌하지 않은 간격으로 별점·희망 월 구독료·한 줄 의견을 묻습니다.
    · 표시 여부·간격·단계(초창기=여러 번 / 유료화 후=1번)는 서버(SQL 1037, ds_feedback_my_state)가 정합니다. SQL 이 없으면 아무것도 표시하지 않습니다.
    · 입력 중이거나 창이 열려 있으면 띄우지 않고, "나중에"·"다시 보지 않기"를 언제든 고를 수 있습니다. 외부 호출 없음(자사 Supabase 만).
@@ -82,7 +82,7 @@
     shown = true; css();
     var d = document.createElement('div'); d.id = 'ds-fb'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', '서비스 평가');
     var paid = state && state.phase === 'paid';
-    d.innerHTML = '<b class="t">DATASMITH ' + esc(NAME) + ', 어떠셨습니까?</b><span class="s">1분이면 됩니다. 남겨 주신 의견은 서비스를 더 좋게 만드는 데 씁니다.</span>'
+    d.innerHTML = '<b class="t">가록 ' + esc(NAME) + ', 어떠셨습니까?</b><span class="s">1분이면 됩니다. 남겨 주신 의견은 서비스를 더 좋게 만드는 데 씁니다.</span>'
       + '<div class="stars" role="radiogroup" aria-label="별점">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" role="radio" aria-checked="false" aria-label="' + n + '점" data-n="' + n + '">★</button>'; }).join('') + '</div>'
       + '<div id="ds-fb-more" style="display:none">'
       + '<div class="q">나중에 유료가 되어도 계속 쓰실 것 같습니까?</div>' + chips('intent', INTENT)

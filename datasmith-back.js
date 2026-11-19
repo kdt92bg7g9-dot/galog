@@ -1,4 +1,4 @@
-/* DATASMITH 뒤로가기 버튼 — 홈을 뺀 모든 화면의 왼쪽 아래에 고정(스크롤해도 같은 자리). 테마(다크/라이트)와 서비스 포인트 색을 따릅니다.
+/* 가록 뒤로가기 버튼 — 홈을 뺀 모든 화면의 왼쪽 아래에 고정(스크롤해도 같은 자리). 테마(다크/라이트)와 서비스 포인트 색을 따릅니다.
    · 팝업·시트·튜토리얼 바로 아래 단계까지 항상 위에 보이도록 z-index 를 높게 둡니다(튜토리얼 안내창만 그 위).
    · 서비스 안에서 탭·메뉴를 옮기거나 팝업을 열면 이전 기록을 한 칸 남겨, 뒤로가기가 직전 화면으로 갑니다(아래 「화면 이동 기록」).
    · 이전 화면이 없으면(새 창으로 열린 경우) 홈으로 이동합니다. */
@@ -141,7 +141,7 @@
     if (document.body) put(); else document.addEventListener('DOMContentLoaded', put);
     /* 화면이 다시 그려져 사라져도 복구(Asset 같은 앱이 body 를 바꾸는 경우) */
     setInterval(function () { if (!document.getElementById('ds-back') || !document.getElementById('ds-reload')) put(); else putReload(); }, 2000);
-    /* DS-REPORT: 실패 문구 옆 「DATASMITH팀에 보고하기」 (끄려면 이 줄과 datasmith-report.js 삭제) */
+    /* DS-REPORT: 실패 문구 옆 「가록팀에 보고하기」 (끄려면 이 줄과 datasmith-report.js 삭제) */
     if (!/^\/admin-/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-report-js')) { var rp = document.createElement('script'); rp.id = 'ds-report-js'; rp.src = '/datasmith-report.js?v=1'; rp.defer = true; document.head.appendChild(rp); }
   } catch (e) {}
 })();

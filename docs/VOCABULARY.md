@@ -57,7 +57,7 @@
 
 - Asset · Pet · CV · Workout · Envelope · Business (영문 첫 글자 대문자, 한글 이름 붙이지 않음).
 - 로고 표기: A/ · P/ · C/ · W/ · E/ · B/  (CV 도 C/, Envelope 는 E/ — 예전 C/C·C&C 쓰지 않음).
-- DATASMITH (전부 대문자). ® 는 상표 등록 완료 전까지 쓰지 않음.
+- 가록 (서비스 이름, 영어 Galog, 로고 家.log — 2026-11-19 DATASMITH 에서 바꿈). ® 는 상표 등록 완료 전까지 쓰지 않음.
 
 ## 4. 설명 글
 

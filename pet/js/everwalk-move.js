@@ -1,5 +1,5 @@
-/* Everwalk 계정으로 DATASMITH Pet 에 처음 들어올 때 한 번 묻습니다(2026-11-17 대표 지시 — 국내용으로 바꾸며 예전의 「Everwalk 로 보내기」를 대신함).
-   - Everwalk 돌봄 기록과 DATASMITH Pet 은 같은 계정의 같은 기록을 씁니다. 처음 한 번 「불러오기」를 누르면 그 뒤로는 묻지 않고, 들어올 때 「실시간으로 이어져 있습니다」라고 짧게 알려 줍니다.
+/* Everwalk 계정으로 가록 Pet 에 처음 들어올 때 한 번 묻습니다(2026-11-17 대표 지시 — 국내용으로 바꾸며 예전의 「Everwalk 로 보내기」를 대신함).
+   - Everwalk 돌봄 기록과 가록 Pet 은 같은 계정의 같은 기록을 씁니다. 처음 한 번 「불러오기」를 누르면 그 뒤로는 묻지 않고, 들어올 때 「실시간으로 이어져 있습니다」라고 짧게 알려 줍니다.
    - 「나중에」를 누르면 Everwalk 돌봄 기록으로 돌아갑니다(이 화면에서는 기록을 열지 않음).
    everwalk.app/care 를 만들 때는 이 파일을 넣지 않습니다(everwalk 저장소 tools/care_build.py DROP) — 그쪽은 tools/care/boot.js 가 같은 일을 합니다. */
 (function () {
@@ -19,13 +19,13 @@
       d.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:24px 16px;background:rgba(38,48,58,.5);font-family:inherit';
       d.innerHTML = '<div style="width:min(420px,100%);background:#fff;border-radius:22px;padding:26px 22px 20px;text-align:center;color:#26303a;box-shadow:0 18px 48px rgba(35,42,77,.28)">' +
         '<h1 style="font-size:19px;margin:0 0 8px;line-height:1.35">Everwalk 정보를 불러오시겠습니까?</h1>' +
-        '<p style="font-size:14px;line-height:1.65;margin:0 0 18px;color:#4a5568">Everwalk 돌봄 기록에서 쓰던 아이 정보와 기록을 DATASMITH Pet 에서도 이어서 쓸 수 있습니다. 처음 한 번만 묻습니다.</p>' +
+        '<p style="font-size:14px;line-height:1.65;margin:0 0 18px;color:#4a5568">Everwalk 돌봄 기록에서 쓰던 아이 정보와 기록을 가록 Pet 에서도 이어서 쓸 수 있습니다. 처음 한 번만 묻습니다.</p>' +
         '<button type="button" id="ewlk-yes" style="display:block;width:100%;min-height:48px;border:0;border-radius:999px;background:#17604f;color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer">불러오기</button>' +
         '<button type="button" id="ewlk-no" style="display:block;width:100%;min-height:44px;border:0;background:none;color:#4a5568;font:inherit;font-size:14px;margin-top:6px;cursor:pointer">나중에 · Everwalk 로 돌아가기</button></div>';
       document.body.appendChild(d);
       document.getElementById('ewlk-yes').onclick = function () {
         try { localStorage.setItem(KEY, '1'); } catch (e) { }
-        d.querySelector('div').innerHTML = '<h1 style="font-size:19px;margin:0 0 8px;line-height:1.35">불러왔습니다</h1><p style="font-size:14px;line-height:1.65;margin:0 0 18px;color:#4a5568">지금부터 Everwalk 돌봄 기록과 DATASMITH Pet 은 실시간으로 이어져 있습니다. 어느 쪽에서 적어도 같은 기록으로 남습니다.</p><button type="button" id="ewlk-ok" style="display:block;width:100%;min-height:48px;border:0;border-radius:999px;background:#17604f;color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer">확인</button>';
+        d.querySelector('div').innerHTML = '<h1 style="font-size:19px;margin:0 0 8px;line-height:1.35">불러왔습니다</h1><p style="font-size:14px;line-height:1.65;margin:0 0 18px;color:#4a5568">지금부터 Everwalk 돌봄 기록과 가록 Pet 은 실시간으로 이어져 있습니다. 어느 쪽에서 적어도 같은 기록으로 남습니다.</p><button type="button" id="ewlk-ok" style="display:block;width:100%;min-height:48px;border:0;border-radius:999px;background:#17604f;color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer">확인</button>';
         document.getElementById('ewlk-ok').onclick = function () { d.remove(); };
       };
       document.getElementById('ewlk-no').onclick = function () { location.replace(TO); };

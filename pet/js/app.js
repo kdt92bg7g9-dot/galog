@@ -2473,8 +2473,8 @@ function renderOnb() {
   $('#onbIn').innerHTML = `
     <div class="onb-top">
       <div class="brand" style="padding:0">
-        <div class="ko">DATASMITH<span>PET</span></div>
-        <div class="en">DATASMITH PET</div>
+        <div class="ko">가록<span>PET</span></div>
+        <div class="en">가록 PET</div>
       </div>
       <div class="onb-steps">${[0, 1, 2].map(i => `<i class="${i <= onbStep ? 'on' : ''}"></i>`).join('')}</div>
     </div>
@@ -3485,7 +3485,7 @@ function vaxToCalendar() {
   const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//DATASMITH//Pet//KO', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
     'UID:pet-vax-' + ymd(d0) + '-' + Math.random().toString(36).slice(2, 10) + '@datasmith.co.kr', 'DTSTAMP:' + stamp,
     'DTSTART;VALUE=DATE:' + ymd(d0), 'DTEND;VALUE=DATE:' + ymd(d1), 'SUMMARY:' + escI(title),
-    'DESCRIPTION:' + escI('DATASMITH Pet 에 기록한 권장 주기 기준 예정일입니다. 정확한 일정은 병원에 확인하시길 바랍니다.'),
+    'DESCRIPTION:' + escI('가록 Pet 에 기록한 권장 주기 기준 예정일입니다. 정확한 일정은 병원에 확인하시길 바랍니다.'),
     'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + escI(title), 'TRIGGER:-P1D', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
   try {
     const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' }), url = URL.createObjectURL(blob), a = document.createElement('a');
@@ -4009,7 +4009,7 @@ function viewShare() {
   <div class="page-head">
     <div><div class="eyebrow">Shared care · ${members.length + 1} guardians</div>
       <h1>한 아이를, 둘이서<br>같이 기록합니다.</h1>
-      <p class="ph-sub">연결은 DATASMITH 내 계정에서 관리합니다. 연결되면 누가 기록하든 양쪽에 자동으로 반영됩니다.</p></div>
+      <p class="ph-sub">연결은 가록 내 계정에서 관리합니다. 연결되면 누가 기록하든 양쪽에 자동으로 반영됩니다.</p></div>
   </div>
 
   <div class="card" style="margin-bottom:14px">
@@ -4032,7 +4032,7 @@ function viewShare() {
       <div class="sec-head"><h2>함께 쓰기 설정</h2><span class="rule"></span><span class="side">내 계정에서 관리</span></div>
       <div class="card card-pad">
         <div style="font-size:14px;font-weight:600;line-height:1.5">함께 쓸 사람과 서비스 공유는 한곳에서 관리합니다</div>
-        <div class="tiny" style="color:var(--ink-3);margin-top:8px;line-height:1.7">DATASMITH 내 계정 &gt; 함께 쓰기에서 상대를 추가하고, Pet 공유를 켜고 끌 수 있습니다. 두 사람이 모두 Pet 공유를 켜면 서로의 반려동물 기록이 자동으로 함께 반영됩니다.</div>
+        <div class="tiny" style="color:var(--ink-3);margin-top:8px;line-height:1.7">가록 내 계정 &gt; 함께 쓰기에서 상대를 추가하고, Pet 공유를 켜고 끌 수 있습니다. 두 사람이 모두 Pet 공유를 켜면 서로의 반려동물 기록이 자동으로 함께 반영됩니다.</div>
         <a class="btn btn-primary btn-block" href="/account.html#share" style="margin-top:12px;text-decoration:none;text-align:center">내 계정에서 설정하기</a>
       </div>
 

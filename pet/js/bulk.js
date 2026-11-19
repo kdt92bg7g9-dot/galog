@@ -565,7 +565,7 @@ window.DS_PET_BULK = (function () {
       + '<div class="card bp-card"><div class="chip-wrap"><button class="chip" data-act="b-copy-prompt">AI 데이터 변환 지시문 복사</button></div>'
       + '<div class="field" style="margin-top:10px"><label>AI가 정리한 데이터 붙여넣기 (JSON · CSV · 탭 표)</label><textarea class="input" id="bPaste" rows="7" style="font-family:var(--mono);font-size:12px" placeholder=\'[{"강아지":"몽치","산책시작":"2026-11-01 07:30","시간(분)":35,"거리km":2.4,"몸무게kg":5.2}]\'></textarea></div>'
       + '<div style="margin-top:8px"><button class="btn btn-primary btn-sm" data-act="b-parse">데이터 검증 · 미리보기</button></div>'
-      + '<div class="tiny muted" style="margin-top:8px">기존 엑셀·CSV·문서를 위 지시문과 함께 AI에 넣어 정리하면, 그 결과를 붙여넣고 미리보기를 거쳐 한 번에 등록할 수 있습니다. 붙여넣기만으로는 저장되지 않습니다. 복사한 내용은 DATASMITH가 아니라 내가 고른 AI 서비스로 직접 보내지며, 그 서비스의 정책(학습 활용·해외 저장 등)을 따릅니다. 이름·연락처·계좌·주민번호는 지우고 붙여 넣으시길 바랍니다.</div></div>'
+      + '<div class="tiny muted" style="margin-top:8px">기존 엑셀·CSV·문서를 위 지시문과 함께 AI에 넣어 정리하면, 그 결과를 붙여넣고 미리보기를 거쳐 한 번에 등록할 수 있습니다. 붙여넣기만으로는 저장되지 않습니다. 복사한 내용은 가록이 아니라 내가 고른 AI 서비스로 직접 보내지며, 그 서비스의 정책(학습 활용·해외 저장 등)을 따릅니다. 이름·연락처·계좌·주민번호는 지우고 붙여 넣으시길 바랍니다.</div></div>'
       + '<div class="sec-head"><h2>처리 기록</h2><span class="rule"></span></div>'
       + '<div class="card bp-card">' + (hist || '<div class="h-empty">아직 일괄 처리 기록이 없습니다.</div>') + '</div>';
   }

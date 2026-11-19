@@ -1,4 +1,4 @@
-/* DATASMITH Service Gate — 서비스별 접근 권한 검사
+/* 가록 Service Gate — 서비스별 접근 권한 검사
    · 모든 접근 경로(메뉴 클릭, URL 직접 입력, 새로고침, 복사한 URL)에서 페이지 진입 시 검증합니다.
    · 검증이 끝날 때까지 서비스 화면을 숨기고, 권한이 없으면 전용 안내 화면만 표시합니다.
    · 입문 등급 회원에게는 플랜 업그레이드 안내 화면을, 그 외(만료·미부여 등)에는 권한 없음 화면을 표시합니다.
@@ -67,7 +67,7 @@
     document.body.innerHTML =
       '<div id="ds-gate-block" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;padding-top:calc(24px + env(safe-area-inset-top));margin:0;background:#0A0A0B;color:#F4F3EF;font-family:\'Pretendard Variable\',Pretendard,\'Apple SD Gothic Neo\',\'Malgun Gothic\',system-ui,sans-serif;box-sizing:border-box">'
       + '<div style="max-width:430px;width:100%;text-align:center">'
-      + '<img src="/brand/datasmith-on-dark.png" alt="DATASMITH" width="101" height="22" style="display:block;margin:0 auto;height:22px;width:auto">'   /* 글자로 흉내 내지 않고 공식 로고(2026-11-17 화면 검수 2차) */
+      + '<img src="/brand/datasmith-on-dark.png" alt="가록" width="48" height="22" style="display:block;margin:0 auto;height:22px;width:auto">'   /* 글자로 흉내 내지 않고 공식 로고(2026-11-17 화면 검수 2차) */
       + '<h1 style="font-size:22px;font-weight:800;margin:18px 0 10px;letter-spacing:-.01em;color:#F4F3EF;word-break:keep-all">' + h1 + '</h1>'
       + '<p style="font-size:13px;color:#B9B8B4;line-height:1.9;margin:0 0 6px;word-break:keep-all">' + p1 + '</p>'
       + '<p style="font-size:12.5px;color:#8E8D8A;line-height:1.9;margin:0 0 26px;word-break:keep-all">' + p2 + '</p>'

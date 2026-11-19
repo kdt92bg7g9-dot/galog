@@ -1,4 +1,4 @@
-/* DATASMITH 최고관리자 2단계 인증(TOTP) 도우미 — admin-*.html, account.html 에서 사용.
+/* 가록 최고관리자 2단계 인증(TOTP) 도우미 — admin-*.html, account.html 에서 사용.
    · DSMFA.ensure(sb): 최고관리자가 인증 앱을 등록했는데 이번 로그인이 2단계 인증 전이면 코드 입력창을 띄웁니다. 통과/불필요면 true.
    · DSMFA.mount(sb, el): 내 계정에서 인증 앱 등록·해제 화면을 그립니다. */
 (function(){
@@ -71,7 +71,7 @@
         el.querySelector('#dsmfa-on').onclick=async function(){
           var w=el.querySelector('#dsmfa-w');w.innerHTML='<p class="sub">준비하는 중입니다</p>';
           try{var old=await sb.auth.mfa.listFactors();((old&&old.data&&old.data.all)||[]).filter(function(x){return x.factor_type==='totp'&&x.status!=='verified'}).forEach(function(x){sb.auth.mfa.unenroll({factorId:x.id})})}catch(e0){}   /* 끝내지 못한 예전 등록은 정리합니다 */
-          var r=await sb.auth.mfa.enroll({factorType:'totp',friendlyName:'DATASMITH '+Date.now()});
+          var r=await sb.auth.mfa.enroll({factorType:'totp',friendlyName:'가록 '+Date.now()});
           if(r.error){w.innerHTML='<p class="sub" style="color:#FF9B8F">시작하지 못했습니다 — '+esc(r.error.message)+'</p>';return}
           var t=r.data.totp||{};
           w.innerHTML='<p class="sub" style="margin-top:12px">1) 인증 앱에서 QR 을 찍습니다(안 되면 아래 키를 직접 입력).</p>'

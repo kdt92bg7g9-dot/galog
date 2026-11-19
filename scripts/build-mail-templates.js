@@ -6,7 +6,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const URL = '{{ .ConfirmationURL }}';
 const WRAP = "max-width:480px;margin:0 auto;padding:32px 24px;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Segoe UI',sans-serif;color:#25232B;line-height:1.7;background:#FFFFFF";
-const LOGO = '<p style="margin:0 0 28px"><img src="https://datasmith.co.kr/brand/datasmith-on-light.png" alt="DATASMITH" width="101" height="22" style="display:block;height:22px;width:auto;border:0"></p>';
+const LOGO = '<p style="margin:0 0 28px"><img src="https://datasmith.co.kr/brand/datasmith-on-light.png" alt="가록" width="48" height="22" style="display:block;height:22px;width:auto;border:0"></p>';
 const br = (s) => s.replace(/\n/g, '<br>');
 const btn = (t) => '<a href="' + URL + '" style="display:block;padding:15px 20px;border-radius:9px;background:#8B73E0;color:#FFFFFF;text-decoration:none;font-size:15px;font-weight:700;">' + t + '</a>';
 function part(x, lang) {
@@ -38,26 +38,26 @@ function build(t) {
   h += '<p style="margin:0 0 5px;font-size:13px;font-weight:700;color:#494550;">내 일상의 기록을 만드는 장인, 바로 나.</p>';
   h += '<p style="margin:0 0 12px;font-size:12px;color:#96919F;">흩어진 일상의 기록을, 더욱 즐겁게. 단 한 줄로.</p>';
   h += '<p lang="en" style="margin:0;font-size:12px;color:#96919F;">Your everyday records, more enjoyable, in a single line.</p>';
-  h += '<p style="margin:18px 0 0;font-size:13px;font-weight:800;letter-spacing:.08em;color:#25232B;">DATASMITH</p>';
+  h += '<p style="margin:18px 0 0;font-size:13px;font-weight:800;letter-spacing:.08em;color:#25232B;">가록</p>';
   return h + '</div></div>\n';
 }
 const T = [
-  { file: '1-confirm-signup', name: 'Confirm sign up', subject: '[DATASMITH] 이메일 주소 확인 · Confirm your email', eyebrow: 'WELCOME TO DATASMITH',
-    ko: { h: '반갑습니다.\n이제 기록을 시작해 보시길 바랍니다.', p: 'DATASMITH에 오신 것을 환영합니다.\n일상을 기록하고 하나씩 채워 나갈 공간이 준비되었습니다.', box: '시작하기 전에 이메일 주소를 확인해 주시길 바랍니다.', btn: '이메일 인증하고 시작하기', after: '버튼을 누르면 이메일 인증이 끝납니다.', ignore: '직접 가입을 요청하신 것이 아니라면 이 메일은 무시하셔도 됩니다.' },
-    en: { h: 'Welcome.\nYour records start here.', p: 'Thanks for joining DATASMITH.\nYour space for everyday records is ready.', box: 'Please confirm your email address before you start.', btn: 'Confirm email and start', after: 'Selecting the button confirms your email.', ignore: 'If you did not sign up, you can ignore this email.' } },
-  { file: '2-invite-user', name: 'Invite user', subject: '[DATASMITH] 초대받으셨습니다 · You are invited', eyebrow: "YOU'RE INVITED",
-    ko: { h: '반갑습니다.\nDATASMITH에 초대받으셨습니다.', p: '일상을 기록하고 하나씩 채워 나갈 공간으로 초대합니다.\n아래 버튼을 눌러 계정을 만들고 시작해 보시길 바랍니다.', box: '흩어진 일상의 기록을 한 줄로 시작할 수 있습니다.', btn: '초대받고 시작하기', ignore: '초대를 요청하거나 기대하신 적이 없다면 이 메일은 무시하셔도 됩니다.' },
-    en: { h: 'Welcome.\nYou are invited to DATASMITH.', p: 'You have been invited to a space for your everyday records.\nSelect the button below to create your account and start.', box: 'Start your everyday records in a single line.', btn: 'Accept invitation and start', ignore: 'If you were not expecting this invitation, you can ignore this email.' } },
-  { file: '3-magic-link', name: 'Magic link or OTP', subject: '[DATASMITH] 로그인 링크 · Your sign-in link', eyebrow: 'MAGIC LINK',
-    ko: { h: '다시 만나 반갑습니다.\n로그인을 진행해 주시길 바랍니다.', p: 'DATASMITH 로그인 요청을 받았습니다.\n아래 버튼을 누르면 계정에 로그인할 수 있습니다.', btn: 'DATASMITH 로그인하기', ignore: '직접 로그인을 요청하지 않으셨다면 이 메일은 무시하셔도 됩니다.' },
-    en: { h: 'Welcome back.\nSign in to continue.', p: 'We received a request to sign in to DATASMITH.\nSelect the button below to sign in to your account.', btn: 'Sign in to DATASMITH', ignore: 'If you did not request this, you can ignore this email.' } },
-  { file: '4-change-email', name: 'Change email address', subject: '[DATASMITH] 이메일 주소 변경 확인 · Confirm your new email', eyebrow: 'EMAIL ADDRESS CHANGE',
+  { file: '1-confirm-signup', name: 'Confirm sign up', subject: '[가록] 이메일 주소 확인 · Confirm your email', eyebrow: 'WELCOME TO GALOG',
+    ko: { h: '반갑습니다.\n이제 기록을 시작해 보시길 바랍니다.', p: '가록에 오신 것을 환영합니다.\n일상을 기록하고 하나씩 채워 나갈 공간이 준비되었습니다.', box: '시작하기 전에 이메일 주소를 확인해 주시길 바랍니다.', btn: '이메일 인증하고 시작하기', after: '버튼을 누르면 이메일 인증이 끝납니다.', ignore: '직접 가입을 요청하신 것이 아니라면 이 메일은 무시하셔도 됩니다.' },
+    en: { h: 'Welcome.\nYour records start here.', p: 'Thanks for joining Galog.\nYour space for everyday records is ready.', box: 'Please confirm your email address before you start.', btn: 'Confirm email and start', after: 'Selecting the button confirms your email.', ignore: 'If you did not sign up, you can ignore this email.' } },
+  { file: '2-invite-user', name: 'Invite user', subject: '[가록] 초대받으셨습니다 · You are invited', eyebrow: "YOU'RE INVITED",
+    ko: { h: '반갑습니다.\n가록에 초대받으셨습니다.', p: '일상을 기록하고 하나씩 채워 나갈 공간으로 초대합니다.\n아래 버튼을 눌러 계정을 만들고 시작해 보시길 바랍니다.', box: '흩어진 일상의 기록을 한 줄로 시작할 수 있습니다.', btn: '초대받고 시작하기', ignore: '초대를 요청하거나 기대하신 적이 없다면 이 메일은 무시하셔도 됩니다.' },
+    en: { h: 'Welcome.\nYou are invited to Galog.', p: 'You have been invited to a space for your everyday records.\nSelect the button below to create your account and start.', box: 'Start your everyday records in a single line.', btn: 'Accept invitation and start', ignore: 'If you were not expecting this invitation, you can ignore this email.' } },
+  { file: '3-magic-link', name: 'Magic link or OTP', subject: '[가록] 로그인 링크 · Your sign-in link', eyebrow: 'MAGIC LINK',
+    ko: { h: '다시 만나 반갑습니다.\n로그인을 진행해 주시길 바랍니다.', p: '가록 로그인 요청을 받았습니다.\n아래 버튼을 누르면 계정에 로그인할 수 있습니다.', btn: '가록 로그인하기', ignore: '직접 로그인을 요청하지 않으셨다면 이 메일은 무시하셔도 됩니다.' },
+    en: { h: 'Welcome back.\nSign in to continue.', p: 'We received a request to sign in to Galog.\nSelect the button below to sign in to your account.', btn: 'Sign in to Galog', ignore: 'If you did not request this, you can ignore this email.' } },
+  { file: '4-change-email', name: 'Change email address', subject: '[가록] 이메일 주소 변경 확인 · Confirm your new email', eyebrow: 'EMAIL ADDRESS CHANGE',
     ko: { h: '이메일 주소 변경을\n확인해 주시길 바랍니다.', p: '{{ .Email }} 계정의 로그인 이메일 주소를 변경하려는 요청을 받았습니다.\n아래 버튼을 눌러 변경을 확인해 주시길 바랍니다.', box: '이메일 주소 변경을 마치려면 확인이 필요합니다.', btn: '이메일 변경 확인하기', ignore: '직접 요청하지 않으셨다면 이 메일은 무시하시고, 계정 보안을 위해 비밀번호를 변경해 주시길 바랍니다.' },
     en: { h: 'Confirm your new\nemail address.', p: 'We received a request to change the sign-in email for {{ .Email }}.\nSelect the button below to confirm the change.', box: 'The change is complete once you confirm.', btn: 'Confirm email change', ignore: 'If you did not request this, ignore this email and change your password to keep your account secure.' } },
-  { file: '5-reset-password', name: 'Reset password', subject: '[DATASMITH] 비밀번호 재설정 · Reset your password', eyebrow: 'PASSWORD RESET',
+  { file: '5-reset-password', name: 'Reset password', subject: '[가록] 비밀번호 재설정 · Reset your password', eyebrow: 'PASSWORD RESET',
     ko: { h: '비밀번호를\n새로 정해 주시길 바랍니다.', p: '비밀번호 재설정 요청을 받았습니다.\n아래 버튼을 눌러 새 비밀번호를 정할 수 있습니다.', box: '안전한 계정 이용을 위해 새 비밀번호를 정해 주시길 바랍니다.', btn: '새 비밀번호 정하기', ignore: '직접 요청하지 않으셨다면 이 메일은 무시하셔도 됩니다. 비밀번호는 변경되지 않습니다.' },
     en: { h: 'Set a new password.', p: 'We received a request to reset your password.\nSelect the button below to choose a new one.', box: 'Choose a new password to keep your account secure.', btn: 'Set new password', ignore: 'If you did not request this, you can ignore this email. Your password will not change.' } },
-  { file: '6-reauthentication', name: 'Reauthentication', subject: '[DATASMITH] 본인 확인 번호 · Your verification code', eyebrow: 'IDENTITY VERIFICATION',
+  { file: '6-reauthentication', name: 'Reauthentication', subject: '[가록] 본인 확인 번호 · Your verification code', eyebrow: 'IDENTITY VERIFICATION',
     ko: { h: '본인 확인이 필요합니다.', p: '요청하신 작업을 계속하려면\n아래 본인 확인 번호를 입력해 주시길 바랍니다.', code: '본인 확인 번호', ignore: '직접 요청하지 않으셨다면 이 메일은 무시하시고, 계정 보안을 위해 비밀번호를 변경해 주시길 바랍니다.' },
     en: { h: 'Verify that it is you.', p: 'To continue, enter the verification code below.', code: 'VERIFICATION CODE', ignore: 'If you did not request this, ignore this email and change your password to keep your account secure.' } },
 ];

@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     title: 'DATASMITH Asset — 함께 사용하는 가계부',
     description: '수입·지출을 적고, 가진 물건의 지금 가치와 하루 사용 비용을 한곳에서 봅니다(참고용).',
     siteName: 'DATASMITH',
-    images: [{ url: 'https://datasmith.co.kr/brand/og.png?v=20261112', width: 1200, height: 630 }],
+    images: [{ url: 'https://datasmith.co.kr/brand/og.png?v=20261119', width: 1200, height: 630 }],
     type: 'website',
     locale: 'ko_KR',
   },

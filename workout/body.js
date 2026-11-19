@@ -1,6 +1,6 @@
 /* Workout — 내 신체 정보 · 체성분 누적 · 예상 소모 칼로리 · 참고용 분석
    · 신체 정보는 건강 관련 정보이므로 별도 동의를 받고, 본인에게만 보이며(RLS) 커뮤니티·다른 이용자에게 절대 공개되지 않습니다. 동의 철회 시 삭제됩니다.
-   · 체성분 사진은 DATASMITH 로 보내지 않습니다. 이용자가 쓰는 외부 AI 도구로 JSON 으로 바꾼 값만 올립니다. DATASMITH 는 AI·외부 API 를 호출하지 않습니다.
+   · 체성분 사진은 가록 으로 보내지 않습니다. 이용자가 쓰는 외부 AI 도구로 JSON 으로 바꾼 값만 올립니다. 가록 은 AI·외부 API 를 호출하지 않습니다.
    · 칼로리와 분석은 일반적인 공개 기준으로 계산한 "추정·참고" 값이며 의학적 진단·처방이 아닙니다. */
 (function () {
   'use strict';
@@ -288,7 +288,7 @@
     if (!p) h += '<div class="warn"><b>건강 관련 정보 수집·이용 동의</b><ul><li>성별·키·몸무게·출생연도·체성분 수치는 <b>건강 관련 정보</b>입니다.</li><li>목적: 예상 소모 칼로리 계산, 참고용 분석 표시, 직접 켠 경우의 운동 추천 속도 조절. <b>본인 계정에서만</b> 보이며 커뮤니티·다른 이용자·관리팀에 공개되지 않습니다.</li><li>저장 위치: 데이터 저장 업체 Supabase의 아일랜드(유럽연합) 서버(개인정보 처리방침 제10조).</li><li>보관: 삭제할 때까지. 언제든 아래 「신체 정보 모두 삭제」로 철회하면 즉시 삭제됩니다. 동의를 거부할 권리가 있으며, 동의하지 않아도 다른 기능은 그대로 쓸 수 있습니다.</li></ul><label class="chk"><input type="checkbox" id="bd-consent"><span>위 내용을 확인했고 건강 관련 정보 수집·이용에 동의합니다.</span></label></div>';
     h += '<button class="btn pri" data-act="bdSave" style="width:100%;margin-top:4px">' + (p ? '저장' : '동의하고 저장') + '</button></div>';
     if (!p) return h;
-    h += '<div class="card"><div class="wkh"><h2>체성분 기록</h2><details class="wki"><summary aria-label="자세히">i</summary><p class="sub">체성분 검사 결과지 <b>사진은 DATASMITH 로 보내지 않습니다.</b> 명령어를 복사해 내가 쓰는 AI 도구에 사진과 함께 붙여 넣으면 JSON 이 나옵니다. 그 JSON 을 붙여 넣거나 파일(.json)로 올려 주시길 바랍니다. 사진 속 이름·ID 같은 개인정보가 AI 도구에 전달되지 않도록 주의하고, 그 도구의 약관과 개인정보 정책은 직접 확인해 주시길 바랍니다. 올린 사진은 그 AI 서비스의 정책(학습 활용·해외 저장 등)을 따릅니다. 같은 날짜로 올리면 그 날 기록을 덮어씁니다. AI 가 읽은 값은 틀릴 수 있으니 결과지와 맞는지 확인해 주시길 바랍니다.</p></details></div>';
+    h += '<div class="card"><div class="wkh"><h2>체성분 기록</h2><details class="wki"><summary aria-label="자세히">i</summary><p class="sub">체성분 검사 결과지 <b>사진은 가록 으로 보내지 않습니다.</b> 명령어를 복사해 내가 쓰는 AI 도구에 사진과 함께 붙여 넣으면 JSON 이 나옵니다. 그 JSON 을 붙여 넣거나 파일(.json)로 올려 주시길 바랍니다. 사진 속 이름·ID 같은 개인정보가 AI 도구에 전달되지 않도록 주의하고, 그 도구의 약관과 개인정보 정책은 직접 확인해 주시길 바랍니다. 올린 사진은 그 AI 서비스의 정책(학습 활용·해외 저장 등)을 따릅니다. 같은 날짜로 올리면 그 날 기록을 덮어씁니다. AI 가 읽은 값은 틀릴 수 있으니 결과지와 맞는지 확인해 주시길 바랍니다.</p></details></div>';
     h += '<ol class="bdst"><li><span>AI 도구에 사진과 함께 붙여 넣을 명령어</span><button class="btn sm" data-act="bdCopy">명령어 복사</button></li><li><span>AI 가 알려 준 결과(JSON)</span><label class="btn sm" for="bd-file">파일 올리기</label><input type="file" id="bd-file" accept="application/json,.json" hidden></li></ol>';
     h += '<details class="bdmore"><summary>명령어 보기</summary><textarea class="in" id="bd-pr" rows="7" readonly aria-label="AI 명령어" style="font-size:12px;line-height:1.5;margin-top:8px">' + esc(PROMPT) + '</textarea></details>';
     h += '<div class="fld" style="margin-top:10px"><label for="bd-paste">또는 결과 붙여넣기</label><textarea class="in" id="bd-paste" rows="3" maxlength="60000" placeholder="AI 도구가 알려 준 JSON" style="font-size:12px;line-height:1.5"></textarea></div><button class="btn pri" data-act="bdPaste" style="width:100%">붙여넣은 값 저장</button>';

@@ -1,4 +1,4 @@
-/* DATASMITH 홈 「한 줄로 바로 적기」 (v3.33.0, 2026-11-15 대표 지시)
+/* 가록 홈 「한 줄로 바로 적기」 (v3.33.0, 2026-11-15 대표 지시)
    · 적은 한 줄을 읽어 어느 서비스의 어떤 기능인지 고르고, 그 기능으로 바로 연결합니다.
      예) 「리즈 얼굴 긁음」 → 반려동물 리즈 · 행동 기록(긁기 · 얼굴·눈)
          「산책 시작」 → 산책 타이머 시작 / 「등 운동 시작」 → 저장해 둔 등 루틴으로 운동 시작
@@ -360,7 +360,7 @@
     if (/가계부.{0,8}(?:가족|함께|같이|공유|보여\s*주)/.test(t) && !amt) return nav('/asset/book/?share=1', '가계부 함께 보기');
     if (/(?:공동|가족|함께|같이)\s*(?:보는\s*)?(?:일정|캘린더|달력)/.test(t) && !amt) return nav('/family/', '가족 공간 · 함께 보는 일정');
     /* 구독·정기 결제 해지 → 고정 지출 */
-    if (/구독|정기\s*결제|자동\s*결제/.test(t) && /해지|취소|그만|끊|끝|해약|정리/.test(t) && !/플랜|DATASMITH|데이터\s*스미스|이용권/i.test(t)) return nav('/asset/', '가계부 · 고정 지출(구독) — 해지한 것은 그 물건에서 고정비를 끄시길 바랍니다');
+    if (/구독|정기\s*결제|자동\s*결제/.test(t) && /해지|취소|그만|끊|끝|해약|정리/.test(t) && !/플랜|가록|DATASMITH|데이터\s*스미스|이용권/i.test(t)) return nav('/asset/', '가계부 · 고정 지출(구독) — 해지한 것은 그 물건에서 고정비를 끄시길 바랍니다');
     /* 운동 끝 */
     if (/(?:운동|헬스|러닝|달리기|세트|루틴).{0,4}(?:끝|종료|마침|마쳤|완료|다\s*했|그만)/.test(t) && !/\d/.test(t)) return { svc: 'workout', act: 'finish', conf: 2, label: '지금 하는 운동 마치기' };
     /* 사람 몸무게(반려동물 이름·반려동물 낱말이 없을 때) */
@@ -1255,7 +1255,7 @@
      · 안드로이드 크롬은 말하는 동안 「지금까지 들은 말 전체」를 조각마다 다시 보내 줘서, 조각을 이어 붙이면 같은 말이 여러 번 겹쳤습니다 → 그 경우 가장 긴 조각 하나만 씁니다.
      · 아무 말도 못 듣고 조용히 끝나면 「듣고 있습니다」가 그대로 남았습니다 → 끝난 까닭을 알려 줍니다.
      · 말이 끝났는데도 계속 듣고 있는 기기가 있어, 말이 멈추고 2초가 지나거나 10초 동안 아무 말이 없으면 스스로 멈춥니다.
-     · 안 되는 까닭(마이크 권한 · 마이크 없음 · 인터넷 · 이 화면에서 못 씀)을 나눠서 알려 줍니다. 말소리는 지금처럼 DATASMITH 가 받거나 저장하지 않습니다. */
+     · 안 되는 까닭(마이크 권한 · 마이크 없음 · 인터넷 · 이 화면에서 못 씀)을 나눠서 알려 줍니다. 말소리는 지금처럼 가록 가 받거나 저장하지 않습니다. */
   function micText(e) {
     var parts = [], i;
     for (i = 0; i < e.results.length; i++) parts.push(String(e.results[i][0].transcript || '').trim());
@@ -1266,7 +1266,7 @@
   }
   function mic(btn, inp) {
     if (rec) return micStop();
-    if (!ls('ds.qa.mic')) { say('말로 적기는 이 브라우저의 음성 인식 기능으로 말을 글자로 바꿉니다. DATASMITH는 말소리를 받거나 저장하지 않으며, 음성 인식은 브라우저 제공자의 방식에 따라 처리됩니다. <button type="button" class="ds-qa-how" data-mic-ok="1">알겠습니다, 시작하기</button>'); return; }
+    if (!ls('ds.qa.mic')) { say('말로 적기는 이 브라우저의 음성 인식 기능으로 말을 글자로 바꿉니다. 가록은 말소리를 받거나 저장하지 않으며, 음성 인식은 브라우저 제공자의 방식에 따라 처리됩니다. <button type="button" class="ds-qa-how" data-mic-ok="1">알겠습니다, 시작하기</button>'); return; }
     try { rec = new SR(); } catch (e) { rec = null; say('이 브라우저에서는 말로 적기를 쓸 수 없습니다.'); return; }
     rec.lang = 'ko-KR'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
     var got = '', failed = false, tQuiet = null, tIdle = null, me = rec;

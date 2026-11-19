@@ -1,4 +1,4 @@
-/* 올해의 기록 — Business 와 같은 틀(app.css) 위에. 강조색은 DATASMITH 보라(틀의 --gold 를 이 화면에서만 보라로) */
+/* 올해의 기록 — Business 와 같은 틀(app.css) 위에. 강조색은 가록 보라(틀의 --gold 를 이 화면에서만 보라로) */
 #app{max-width:640px;padding-bottom:calc(112px + env(safe-area-inset-bottom));--gold:#C3B4F2;--goldink:#141416}
 :root[data-ds-theme="light"] #app{--gold:#6E58B8;--goldink:#FFFFFF}
 @media (prefers-color-scheme:light){:root:not([data-ds-theme]) #app{--gold:#6E58B8;--goldink:#FFFFFF}}

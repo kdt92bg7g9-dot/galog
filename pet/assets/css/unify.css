@@ -1,4 +1,4 @@
-/* DATASMITH 공통 규격 오버레이 (v2.1.0) — 폰트 통일 + 공통 상단 바 + Pet 정렬 토큰 */
+/* 가록 공통 규격 오버레이 (v2.1.0) — 폰트 통일 + 공통 상단 바 + Pet 정렬 토큰 */
 :root{--font:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif}
 body,button,input,select,textarea,.topbar,.rail,.mobile-bar,.fab,.modal,.sheet,.toast{font-family:var(--font)}
 .topbar-in{height:52px}

@@ -13,7 +13,7 @@ const ROOT = process.argv[2], HOST = process.argv[3] || 'datasmith.co.kr';
 if (!ROOT || !fs.existsSync(ROOT)) { console.error('사용법: node scripts/protect-site.js <폴더>'); process.exit(1); }
 let esb = null;
 for (const p of ['/tmp/minify/node_modules/esbuild', path.join(__dirname, 'node_modules', 'esbuild'), 'esbuild']) { try { esb = require(p); break; } catch (e) { } }
-const NOTICE = '© 2026 DATASMITH · ' + HOST + ' · All rights reserved. Unauthorized copying, redistribution or hosting of these files is prohibited.';
+const NOTICE = '© 2026 가록 · ' + HOST + ' · All rights reserved. Unauthorized copying, redistribution or hosting of these files is prohibited.';
 const codes = Array.from(HOST).map(c => c.charCodeAt(0)).join(',');
 const LOCK = '!function(){try{var t=location.hostname,o=String.fromCharCode(' + codes + ');t===o||t==="www."+o||/(\\.test|^localhost|^127\\.0\\.0\\.1)$/.test(t)||location.replace("https://"+o+location.pathname+location.search+location.hash)}catch(t){}}();';
 const skipDir = rel => /(^|\/)(_next|vendor|tesseract|node_modules)(\/|$)/.test(rel);

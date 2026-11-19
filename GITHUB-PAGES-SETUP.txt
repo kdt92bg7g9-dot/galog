@@ -1,4 +1,4 @@
-DATASMITH — GitHub Pages 설정 안내 (v2.34.34)
+가록 — GitHub Pages 설정 안내 (v2.34.34)
 ※ 이 파일은 사이트 배포물에서 제외됩니다. 비밀값(비밀번호·키)은 이 파일에 적지 마세요.
 
 [1] 사이트 배포
@@ -13,7 +13,7 @@ DATASMITH — GitHub Pages 설정 안내 (v2.34.34)
      SMTP_HOST = smtppro.zoho.com     SMTP_PORT = 465
      SMTP_USER = admin@datasmith.co.kr
      SMTP_PASS = (Zoho 앱 비밀번호)
-     MAIL_FROM_NAME = DATASMITH CV    ADMIN_NOTIFY_TO = admin@datasmith.co.kr
+     MAIL_FROM_NAME = 가록 CV    ADMIN_NOTIFY_TO = admin@datasmith.co.kr
      ALLOWED_ORIGINS = https://datasmith.co.kr,https://www.datasmith.co.kr   (계정 삭제 함수 허용 주소)
  · 메일 함수 배포(둘 중 하나)
      a) CLI:  cd datasmith-asset-src && supabase functions deploy send-mail --no-verify-jwt --project-ref rnyfvhttbqkuaixotloc
@@ -22,7 +22,7 @@ DATASMITH — GitHub Pages 설정 안내 (v2.34.34)
 
 [2-1] Supabase 인증 메일(가입 확인·비밀번호 재설정)도 같은 주소로 보내기
  · Supabase ▸ Authentication ▸ SMTP Settings ▸ Enable custom SMTP
-     Sender email = admin@datasmith.co.kr, Sender name = DATASMITH
+     Sender email = admin@datasmith.co.kr, Sender name = 가록
      Host = smtppro.zoho.com, Port = 465, Username = admin@datasmith.co.kr, Password = Zoho 앱 비밀번호
    (기본 메일러는 보낸 사람이 supabase 주소이고 시간당 발송 수가 매우 적습니다)
 
@@ -32,7 +32,7 @@ DATASMITH — GitHub Pages 설정 안내 (v2.34.34)
      SUPABASE_SERVICE_KEY   = Supabase ▸ Settings ▸ API ▸ service_role 키 (절대 공개 금지)
      VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY / VAPID_SUBJECT(mailto:admin@datasmith.co.kr)
      SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_PASS   (위 [2] 와 같은 값)
-     MAIL_FROM_NAME = DATASMITH   (Asset·Pet 알림 메일의 보낸 사람 이름)
+     MAIL_FROM_NAME = 가록   (Asset·Pet 알림 메일의 보낸 사람 이름)
  · Actions 탭 ▸ "Scheduled notifications" ▸ Run workflow 로 한 번 수동 실행해 초록색(성공)인지 확인
  · GitHub 예약 실행은 몇 분 늦어질 수 있고, 60일간 저장소 활동이 없으면 자동 중지됩니다.
 

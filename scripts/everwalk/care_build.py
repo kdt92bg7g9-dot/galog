@@ -17,7 +17,7 @@ LANG = 'en'   # build.py 가 정해 줌('kr' = 한국어판)
 KR_BACK = ['datasmith-community-consent.js', 'walkfriends.js', 'walkparty.js']
 def drop(): return [n for n in DROP if not (LANG == 'kr' and n in KR_BACK)]
 DS = 'https://datasmith.co.kr'
-WORDS_KR = [('DATASMITH<span>PET</span>', 'EVERWALK<span> CARE</span>'), ('DATASMITH PET', 'EVERWALK CARE'), ("app: 'Pet'", "app: 'Everwalk Care'")]   # 글 속의 「DATASMITH Pet」은 그대로 둠(같은 기록)
+WORDS_KR = [('DATASMITH<span>PET</span>', 'EVERWALK<span> CARE</span>'), ('DATASMITH PET', 'EVERWALK CARE'), ('가록<span>PET</span>', 'EVERWALK<span> CARE</span>'), ('가록 PET', 'EVERWALK CARE'), ("app: 'Pet'", "app: 'Everwalk Care'")]   # 글 속의 「DATASMITH Pet」은 그대로 둠(같은 기록)
 Q = r'''(["'`(=])'''
 
 def text(s, name):

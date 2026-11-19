@@ -1,4 +1,4 @@
-/* DATASMITH 통합 셸 (v2.34.0) — 모바일 UI = 기본 UI
+/* 가록 통합 셸 (v2.34.0) — 모바일 UI = 기본 UI
    · Asset / Pet / CV 공통: 어느 화면 폭에서도 좌측 메뉴는 "상단 ☰ → 왼쪽 슬라이드 Drawer + 오버레이" 하나뿐입니다.
    · PC 전용 상시 사이드바·가로 내비(mobilebar)는 사용하지 않습니다. 기능·메뉴 항목·데이터는 그대로입니다.
    · Asset은 BottomNav.tsx(Tailwind)에서 동일 규격을 직접 적용합니다 (폭 min(82vw,300px) · z-index 40 · 오버레이 z-30).

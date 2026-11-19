@@ -1,4 +1,4 @@
-/* DATASMITH 커뮤니티 동의 블록 — 커뮤니티 허브(/community/)와 Workout·Pet 의 닉네임 화면이 같은 블록을 씁니다.
+/* 가록 커뮤니티 동의 블록 — 커뮤니티 허브(/community/)와 Workout·Pet 의 닉네임 화면이 같은 블록을 씁니다.
    · 필수 체크 1개. 동의 전에는 호출한 화면이 저장 버튼을 막습니다(checked() 로 확인).
    · 사용: DSCommunityConsent.mount(요소, function (checked) { ... }) → 체크를 해제한 채로 그리고, 그린 직후 한 번 호출합니다.
    · VER 는 서버에 동의 버전으로 저장합니다(community_profile_save 의 p_consent_ver).

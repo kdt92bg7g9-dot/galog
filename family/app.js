@@ -1,4 +1,4 @@
-/* DATASMITH 가족 공간 (v3.47.0, 2026-11-16 대표 지시)
+/* 가록 가족 공간 (v3.47.0, 2026-11-16 대표 지시)
    · 흩어져 있던 함께 쓰기(가계부 함께 보기 · 반려동물 · 운동 · 매출·손익)와 캘린더 공유를 한 화면에 모아 봅니다.
    · 읽기만 합니다: 연결 목록(ds_link_list)과 공유받은 일정(ds_calendar_shared). 켜고 끄기는 지금처럼 「내 계정 → 함께 쓰기」 한 곳에서만 합니다.
    · 사용자·상대가 쓴 글자는 esc() 로 거릅니다. */
@@ -21,7 +21,7 @@
     var ok = S.L.filter(function (x) { return x.status === 'accepted'; }), wait = S.L.filter(function (x) { return x.status === 'pending' && !x.mine; });
     if (wait.length) h += '<div class="fm-p" style="border-color:var(--gold)"><h2>받은 연결 요청 ' + wait.length + '개</h2><p class="yr-sub" style="margin:6px 0 0">수락하거나 거절하려면 「함께 쓰기 설정」에서 해 주시길 바랍니다.</p></div>';
     if (!ok.length) {
-      h += '<div class="yr-empty" style="margin-top:12px;text-align:left;line-height:1.7">아직 함께 쓰는 사람이 없습니다. 가족이나 믿을 수 있는 사람의 DATASMITH 계정과 연결하면, 서로 켠 서비스의 기록과 공유한 일정을 여기에서 함께 볼 수 있습니다. 상대가 수락하기 전에는 아무것도 공유되지 않습니다.</div>';
+      h += '<div class="yr-empty" style="margin-top:12px;text-align:left;line-height:1.7">아직 함께 쓰는 사람이 없습니다. 가족이나 믿을 수 있는 사람의 가록 계정과 연결하면, 서로 켠 서비스의 기록과 공유한 일정을 여기에서 함께 볼 수 있습니다. 상대가 수락하기 전에는 아무것도 공유되지 않습니다.</div>';
     }
     ok.forEach(function (x) {
       var their = x.their || {}, my = x.my || {};

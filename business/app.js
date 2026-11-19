@@ -144,7 +144,7 @@
   function viewOnboard(first) {
     var tp = window.BIZ_TEMPLATES, k, cards = '';
     for (k in tp) cards += '<button type="button" class="tpl" data-act="pick" data-v="' + k + '" aria-pressed="' + (S.tpl === k) + '"><b>' + esc(tp[k].name) + '</b><span>' + esc(tp[k].desc) + '</span></button>';
-    draw((first ? '<p class="tag">DATASMITH BUSINESS</p><h1 style="margin-top:8px">사업장을 만들면 시작할 수 있습니다</h1><p class="sub" style="margin:6px 0 4px">업종을 고르면 그 업종에 맞는 매출·원가·운영비 항목이 자동으로 채워집니다. 만든 뒤에는 항목을 자유롭게 추가·수정할 수 있습니다.</p>' :
+    draw((first ? '<p class="tag">가록 BUSINESS</p><h1 style="margin-top:8px">사업장을 만들면 시작할 수 있습니다</h1><p class="sub" style="margin:6px 0 4px">업종을 고르면 그 업종에 맞는 매출·원가·운영비 항목이 자동으로 채워집니다. 만든 뒤에는 항목을 자유롭게 추가·수정할 수 있습니다.</p>' :
       '<h1>새 사업장 만들기</h1><p class="sub" style="margin:6px 0 4px">업종을 고르면 항목이 자동으로 채워집니다.</p>') +
       '<div class="tpls">' + cards + '</div>' +
       '<div class="fld"><label for="pname">사업장 이름</label><input class="in" id="pname" maxlength="60" placeholder="예: ○○ 커피 로스터리" value=""></div>' +
@@ -542,7 +542,7 @@
   function paperHtml(d, rows, iv) {
     var t = d.t, rg = d.rg, name = curP().name, m = rg.mode === 'm', cmpL = m ? '전월' : '전년 동기';
     var kpi = function (l, v, s, cls) { return '<div class="kpi"><div class="l">' + l + '</div><div class="v num ' + (cls || '') + '">' + v + '</div><div class="s">' + (s || '&nbsp;') + '</div></div>'; };
-    var h = '<div class="paper" id="paper"><div class="rp-head"><div><p class="rp-tag">DATASMITH BUSINESS</p><h1>' + (m ? '월간' : '연간') + ' 경영 보고서</h1><p class="rp-sub">' + esc(name) + ' · ' + rg.label + '</p></div><div class="rp-date">작성일 ' + today() + '</div></div>';
+    var h = '<div class="paper" id="paper"><div class="rp-head"><div><p class="rp-tag">가록 BUSINESS</p><h1>' + (m ? '월간' : '연간') + ' 경영 보고서</h1><p class="rp-sub">' + esc(name) + ' · ' + rg.label + '</p></div><div class="rp-date">작성일 ' + today() + '</div></div>';
     // 한 줄 요약
     var head = t.R > 0 ? rg.label + ' 매출은 ' + won(t.R) + '이고 영업이익(손실)은 ' + sgn(t.OP) + '(이익률 ' + pct(t.OP, t.R) + ')입니다.' + (d.hasPv && d.pv.R > 0 ? ' ' + cmpL + ' 대비 매출 ' + chg(t.R, d.pv.R) + '.' : '') : rg.label + '에는 매출 기록이 없습니다.';
     h += '<p class="rp-lead">' + esc(head) + '</p>';
@@ -919,7 +919,7 @@
       }
       S._invLoaded = false;
       var inv = S.inv || [];
-      draw(head() + '<div class="card"><h2>멤버 · ' + mem.length + '명</h2><p class="sub">이 사업장(' + esc(curP().name) + ')에 참여 중인 사람입니다. 멤버 추가·권한 변경·제거는 모두 <b>DATASMITH 내 계정 &gt; 함께 쓰기</b>에서 합니다.</p><div class="list">' + (mem.length ? mem.map(function (m) {
+      draw(head() + '<div class="card"><h2>멤버 · ' + mem.length + '명</h2><p class="sub">이 사업장(' + esc(curP().name) + ')에 참여 중인 사람입니다. 멤버 추가·권한 변경·제거는 모두 <b>가록 내 계정 &gt; 함께 쓰기</b>에서 합니다.</p><div class="list">' + (mem.length ? mem.map(function (m) {
         return '<div class="li"><div>' + esc(m.display_name) + '</div><div class="d">' + esc(permSummary(m.perms)) + '</div></div>';
       }).join('') : '<div class="empty">아직 멤버가 없습니다.<br>내 계정에서 연결 요청을 보내고 Business 공유를 켜면 여기에 나타납니다.</div>') + '</div><a class="btn pri" href="/account.html#share" style="width:100%;min-height:50px;margin-top:12px;font-size:15px;display:flex;align-items:center;justify-content:center;text-decoration:none">내 계정에서 설정하기</a></div>' +
         (S.famOk ? '<div class="card"><h2>메일로 초대</h2><p class="sub">메일 주소만 넣으면 초대 메일이 갑니다. 그 메일로 가입하거나 로그인하면 바로 이 사업장 멤버가 됩니다.</p><div class="list">' + (inv.length ? inv.map(function (i) {
@@ -936,12 +936,12 @@
     }).catch(function () { toast('초대는 만들었지만 메일을 보내지 못했습니다. 잠시 뒤 「다시 보내기」를 눌러 주시길 바랍니다', true); });
   }
   function joinCard() {
-    return '<p class="note">다른 사람의 사업장에 함께 쓰려면 DATASMITH <a href="/account.html#share">내 계정 &gt; 함께 쓰기</a>에서 연결해 주시길 바랍니다. 상대가 Business 공유를 켜면 이 화면에 나타납니다.</p>';
+    return '<p class="note">다른 사람의 사업장에 함께 쓰려면 가록 <a href="/account.html#share">내 계정 &gt; 함께 쓰기</a>에서 연결해 주시길 바랍니다. 상대가 Business 공유를 켜면 이 화면에 나타납니다.</p>';
   }
   function viewSetMember() {
     var p = curP(), m = (S.mine || {})[S.pid] || {};
     draw(head() + '<div class="card"><h2>' + esc(p.name) + '</h2><p class="sub">멤버로 참여 중입니다 · 내 표시 이름 「' + esc(m.display_name || '멤버') + '」</p><p class="sub" style="margin-top:6px">내 권한: ' + esc(permSummary(m.perms)) + '</p></div>' +
-      '<div class="card"><h2>이 사업장에서 나가기</h2><p class="sub">연결을 끊거나 공유를 끄는 것은 DATASMITH 내 계정 &gt; 함께 쓰기에서 할 수 있습니다. 나가도 내가 입력한 기록은 마스터에게 그대로 남습니다.</p></div>' +
+      '<div class="card"><h2>이 사업장에서 나가기</h2><p class="sub">연결을 끊거나 공유를 끄는 것은 가록 내 계정 &gt; 함께 쓰기에서 할 수 있습니다. 나가도 내가 입력한 기록은 마스터에게 그대로 남습니다.</p></div>' +
       '<p class="note">Business는 입력하신 금액·내역을 기록하고 계산해 보여 주는 도구이며, 세무·회계·법률 자문이 아닙니다. 문의: ' + MAIL + '</p>');
   }
   /* 가계부 연동 설정(2026-11-17 대표 지시): 사업 형태·과세 종류·부가세 포함 여부·내 몫 — 가계부의 「매출·손익 연동」 칸이 이 값으로 숫자를 바르게 보여 줍니다 */
@@ -960,8 +960,8 @@
     if (!isMaster()) return viewSetMember();
     var p = curP();
     draw(head() + '<div class="card"><h2>사업장 이름</h2><div class="fld" style="margin-top:10px"><input class="in" id="sn" maxlength="60" value="' + esc(p.name) + '" aria-label="사업장 이름"></div><button class="btn" data-act="rename">이름 저장</button></div>' + linkCard(p) +
-      '<div class="card" id="mig"><h2>기존 자료 옮기기 (AI 도움)</h2><p class="sub">엑셀·장부 같은 기존(레거시) 자료(매출·비용 기록, 재고·입출고, 고정비, 거래처·미수미지급)를 AI에게 정리시켜 한 번에 옮겨 오시길 바랍니다. ① 아래 명령어를 복사해 AI 도구에 내 자료와 함께 붙여 넣기 → ② AI가 준 JSON을 아래 칸에 붙여 넣기 → ③ 검사 결과를 확인하고 옮기기. DATASMITH는 내 자료를 AI로 보내지 않으며, AI에 넣는 자료는 내가 직접 고릅니다.</p>' +
-      '<p class="note" style="margin-top:10px">⚠ 복사한 내용은 DATASMITH가 아니라 내가 고른 AI 서비스로 직접 보내지며, 그 서비스의 정책(학습 활용·해외 저장 등)을 따릅니다. 거래처가 개인이면 이름·연락처·계좌·주민번호(사업자 번호 제외)는 지우고 붙여 넣으시길 바랍니다.</p>' +
+      '<div class="card" id="mig"><h2>기존 자료 옮기기 (AI 도움)</h2><p class="sub">엑셀·장부 같은 기존(레거시) 자료(매출·비용 기록, 재고·입출고, 고정비, 거래처·미수미지급)를 AI에게 정리시켜 한 번에 옮겨 오시길 바랍니다. ① 아래 명령어를 복사해 AI 도구에 내 자료와 함께 붙여 넣기 → ② AI가 준 JSON을 아래 칸에 붙여 넣기 → ③ 검사 결과를 확인하고 옮기기. 가록은 내 자료를 AI로 보내지 않으며, AI에 넣는 자료는 내가 직접 고릅니다.</p>' +
+      '<p class="note" style="margin-top:10px">⚠ 복사한 내용은 가록이 아니라 내가 고른 AI 서비스로 직접 보내지며, 그 서비스의 정책(학습 활용·해외 저장 등)을 따릅니다. 거래처가 개인이면 이름·연락처·계좌·주민번호(사업자 번호 제외)는 지우고 붙여 넣으시길 바랍니다.</p>' +
       '<div class="row" style="margin-top:12px"><button class="btn" data-act="migcopy">1. AI 명령어 복사</button></div>' +
       '<div class="fld" style="margin-top:12px"><label for="mig-in">2. AI가 준 JSON 붙여 넣기</label><textarea class="in" id="mig-in" rows="6" placeholder="{&quot;schema&quot;:&quot;datasmith-business-migrate-v1&quot;, ...}" spellcheck="false" style="font-size:13px"></textarea></div>' +
       '<div class="row"><button class="btn" data-act="migcheck">3. 검사하기</button></div><div id="mig-out"></div>' +
@@ -989,8 +989,8 @@
     return viewSet();
   }
   function fail(e) {
-    if (isMissing(e)) draw('<p class="tag">DATASMITH BUSINESS</p><h1 style="margin-top:8px">데이터 저장소를 준비하고 있습니다</h1><p class="sub" style="margin-top:8px">Business 데이터 저장 기능이 아직 켜지지 않았습니다. 잠시 후 다시 시도하시거나 ' + MAIL + '에 문의해 주시길 바랍니다.</p>');
-    else draw('<p class="tag">DATASMITH BUSINESS</p><h1 style="margin-top:8px">불러오지 못했습니다</h1><p class="sub" style="margin:8px 0 14px">' + esc(errMsg(e)) + '</p><button class="btn pri" data-act="retry">다시 시도</button>');
+    if (isMissing(e)) draw('<p class="tag">가록 BUSINESS</p><h1 style="margin-top:8px">데이터 저장소를 준비하고 있습니다</h1><p class="sub" style="margin-top:8px">Business 데이터 저장 기능이 아직 켜지지 않았습니다. 잠시 후 다시 시도하시거나 ' + MAIL + '에 문의해 주시길 바랍니다.</p>');
+    else draw('<p class="tag">가록 BUSINESS</p><h1 style="margin-top:8px">불러오지 못했습니다</h1><p class="sub" style="margin:8px 0 14px">' + esc(errMsg(e)) + '</p><button class="btn pri" data-act="retry">다시 시도</button>');
   }
 
   /* ---------- 동작 ---------- */

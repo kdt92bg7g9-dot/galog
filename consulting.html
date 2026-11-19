@@ -4,8 +4,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob:; connect-src 'self' https://rnyfvhttbqkuaixotloc.supabase.co wss://rnyfvhttbqkuaixotloc.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; base-uri 'self'; form-action 'self' mailto:">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>컨설팅 문의 · DATASMITH</title>
-<meta name="description" content="DATASMITH 서비스 최초 도입 맞춤형 컨설팅, 레거시 데이터 마이그레이션 컨설팅 문의">
+<title>컨설팅 문의 · 가록</title>
+<meta name="description" content="가록 서비스 최초 도입 맞춤형 컨설팅, 레거시 데이터 마이그레이션 컨설팅 문의">
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.svg?v=b93e3387cd" type="image/svg+xml">
 <link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.min.css?v=80e2dfd22f">
@@ -106,7 +106,7 @@ a{color:inherit}
   <section class="hero">
     <div class="kicker">CONSULTING</div>
     <h1>처음 시작부터 데이터 옮기기까지,<br><em>전문 컨설턴트</em>가 함께합니다</h1>
-    <p class="lead">DATASMITH를 처음 쓸 때의 <b>맞춤형 컨설팅</b>, 쓰던 자료를 옮기는 <b>기존 데이터 이전 컨설팅</b>을 안내해 드립니다. 관리팀에 문의하시면 전문 컨설턴트를 연결해 드리고, 이후에도 쉽게 쓰실 수 있게 도와드립니다.</p>
+    <p class="lead">가록을 처음 쓸 때의 <b>맞춤형 컨설팅</b>, 쓰던 자료를 옮기는 <b>기존 데이터 이전 컨설팅</b>을 안내해 드립니다. 관리팀에 문의하시면 전문 컨설턴트를 연결해 드리고, 이후에도 쉽게 쓰실 수 있게 도와드립니다.</p>
     <div class="badges"><span class="bdg"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>전문 인력 1:1 진행</span><span class="bdg"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>문의는 무료</span><span class="bdg"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg>Business 서비스 대상</span></div>
   </section>
 
@@ -136,7 +136,7 @@ a{color:inherit}
     <div class="fld"><label for="ttl">제목 <small id="tc">0 / 80</small></label><input class="in" id="ttl" maxlength="80" placeholder="예: 기존 엑셀 자료 이전 컨설팅 문의" autocomplete="off"></div>
     <div class="fld"><label for="bdy">내용 <small id="bc">0 / 1500</small></label><textarea class="in" id="bdy" maxlength="1500" placeholder="현재 사용 중인 방식, 옮기고 싶은 자료, 희망 일정 등을 자유롭게 적어 주세요."></textarea></div>
     <div class="fld"><label for="em">답장받을 이메일 <small>답변을 보내 드릴 주소</small></label><input class="in" id="em" type="email" maxlength="254" placeholder="example@email.com" autocomplete="email" inputmode="email"></div>
-    <label class="agree"><input type="checkbox" id="ag"><span>문의 답변을 위해 위 이메일과 적은 내용을 <b>관리팀(admin@datasmith.co.kr)에 전달</b>하는 데 동의합니다. 답변·상담 목적으로만 쓰고, DATASMITH 서비스 데이터베이스에는 저장하지 않습니다.</span></label>
+    <label class="agree"><input type="checkbox" id="ag"><span>문의 답변을 위해 위 이메일과 적은 내용을 <b>관리팀(admin@datasmith.co.kr)에 전달</b>하는 데 동의합니다. 답변·상담 목적으로만 쓰고, 가록 서비스 데이터베이스에는 저장하지 않습니다.</span></label>
     <div class="row"><button type="submit" class="btn pri" id="sb">문의 보내기</button></div>
     <div class="msg" id="msg" role="status" aria-live="polite"></div>
     <div class="row" id="fb" style="margin-top:6px;display:none"><button type="button" class="btn" id="cp"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>내용 복사</button><a class="btn" id="ml" href="mailto:admin@datasmith.co.kr"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>메일 앱으로 보내기</a></div>
@@ -159,7 +159,7 @@ a{color:inherit}
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var EMO = { Asset: 'asset', Pet: 'pet', CV: 'cv', Business: 'biz', Workout: 'gym', 'Envelope': 'asset', Project: 'asset' };
   function cnt() { var n = document.querySelectorAll('#svc input:checked').length; document.getElementById('cnt').innerHTML = '선택한 서비스 <b>' + n + '</b>개'; }
-  function draw() { document.getElementById('svc').innerHTML = names().map(function (n, i) { return '<label><input type="checkbox" name="s" value="' + esc(n) + '"><span class="em"><svg class="ic" aria-hidden="true"><use href="#i-' + (EMO[n.replace('DATASMITH ', '')] || 'grid') + '"/></svg></span><span>' + esc(n.replace('DATASMITH ', '')) + '</span><span class="ck"></span></label>'; }).join(''); cnt(); }
+  function draw() { document.getElementById('svc').innerHTML = names().map(function (n, i) { return '<label><input type="checkbox" name="s" value="' + esc(n) + '"><span class="em"><svg class="ic" aria-hidden="true"><use href="#i-' + (EMO[n.replace('가록 ', '')] || 'grid') + '"/></svg></span><span>' + esc(n.replace('가록 ', '')) + '</span><span class="ck"></span></label>'; }).join(''); cnt(); }
   function pre() { var c = document.querySelector('#svc input'); if (c && names().length === 1) { c.checked = true; cnt(); } }
   draw(); pre(); window.addEventListener('load', function () { setTimeout(function () { if (!document.querySelector('#svc input:checked')) { draw(); pre(); } }, 400); });
   var $ = function (id) { return document.getElementById(id); };
@@ -177,7 +177,7 @@ a{color:inherit}
     if (!$('ag').checked) { say('전달 동의에 체크해 주세요.', 1); return null; }
     return { services: s.join(', '), title: t, body: b, email: e };
   }
-  function plain(d) { return '■ 컨설팅 받을 서비스\n' + d.services + '\n\n■ 회신 이메일\n' + d.email + '\n\n■ 문의 내용\n' + d.body + '\n\n— DATASMITH 컨설팅 문의 화면에서 작성됨'; }
+  function plain(d) { return '■ 컨설팅 받을 서비스\n' + d.services + '\n\n■ 회신 이메일\n' + d.email + '\n\n■ 문의 내용\n' + d.body + '\n\n— 가록 컨설팅 문의 화면에서 작성됨'; }
   function fallback(d) {
     last = d; $('fb').style.display = 'flex';
     $('ml').href = 'mailto:admin@datasmith.co.kr?subject=' + encodeURIComponent('[컨설팅 문의] ' + d.title) + '&body=' + encodeURIComponent(plain(d));

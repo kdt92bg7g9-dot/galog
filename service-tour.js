@@ -1,4 +1,4 @@
-/* DATASMITH 서비스 튜토리얼 — Asset · Pet · CV · Business · Workout 공통. 핵심 기능 위주의 짧은 안내.
+/* 가록 서비스 튜토리얼 — Asset · Pet · CV · Business · Workout 공통. 핵심 기능 위주의 짧은 안내.
    · 처음 들어왔을 때 1회 자동 표시(건너뛰기 가능), 이후에는 왼쪽 아래 「?」 버튼과 내 계정 > 튜토리얼에서 다시 볼 수 있습니다.
    · 마지막 장: Business 는 컨설팅 문의(/consulting.html), 그 외 서비스는 커뮤니티·메신저 문의로 안내합니다.
    · 봤는지 여부는 이 기기 브라우저(localStorage 'ds.tour.<서비스>.v1')에만 저장하며 서버로 보내지 않습니다. */

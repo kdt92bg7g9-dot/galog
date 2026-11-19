@@ -1,4 +1,4 @@
-/* DATASMITH 7일 무료 체험 종료 안내 → 설문 → 플랜 추천 → 이용 코드 자동 발급 (v3.9.1, SQL 1085)
+/* 가록 7일 무료 체험 종료 안내 → 설문 → 플랜 추천 → 이용 코드 자동 발급 (v3.9.1, SQL 1085)
    · 체험이 끝났고 다른 이용 권한이 없는 입문 이용자에게만, 페이지를 열 때마다(새로고침 포함) 안내를 띄웁니다.
      「닫기」는 지금 보고 있는 화면에서만 닫히고, 며칠씩 숨기는 기능은 없습니다.
    · 표시 여부·추천·발급은 모두 서버(ds_trial_state · ds_trial_survey_submit · ds_trial_issue_code)가 정합니다. SQL 이 없으면 아무것도 표시하지 않습니다.
@@ -30,7 +30,7 @@
   };
   function errText(e) { var m = String((e && (e.message || e.details)) || e || ''); for (var k in ERR) if (m.indexOf(k) >= 0) return ERR[k]; if (/SERVICE_COUNT/.test(m)) return '이 등급에서 고를 수 있는 서비스 개수에 맞게 골라 주시길 바랍니다.'; return '잠시 후 다시 시도해 주시길 바랍니다. 계속 안 되면 문의로 알려 주시길 바랍니다.'; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function label(k) { var x = (rec && rec.services || []).filter(function (s) { return s.key === k; })[0]; return x ? String(x.label).replace(/^DATASMITH\s+/, '') : (FAV.filter(function (f) { return f[0] === k; })[0] || [k, k])[1]; }
+  function label(k) { var x = (rec && rec.services || []).filter(function (s) { return s.key === k; })[0]; return x ? String(x.label).replace(/^가록\s+/, '') : (FAV.filter(function (f) { return f[0] === k; })[0] || [k, k])[1]; }
   function day(t) { try { var d = new Date(t); return d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0'); } catch (e) { return ''; } }
 
   function css() {

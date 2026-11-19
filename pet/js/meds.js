@@ -2,7 +2,7 @@
    · 약마다 이름·1회 양·하루 먹이는 시각을 적어 두고, 시각마다 「먹였습니다」를 눌러 남깁니다(누가·몇 시에 눌렀는지 함께 보여 중복 투약을 막습니다).
    · 양이나 시각을 바꾸면 이전 값을 「바뀐 내역」으로 남깁니다(좋아지거나 나빠져 약이 달라지는 흐름을 보기 위해).
    · 기록은 반려동물 프로필의 S.meds / S.medLogs 에 저장합니다(기존 스냅샷 동기화·함께 쓰기·백업에 그대로 포함, 서버 구조 변경 없음).
-   · 약의 종류와 양은 수의사 처방대로 보호자가 직접 적습니다. DATASMITH 는 약이나 양을 권하지 않습니다(분석은 「먹인 비율」과 「바뀐 내역」을 보여 주는 참고용). */
+   · 약의 종류와 양은 수의사 처방대로 보호자가 직접 적습니다. 가록 은 약이나 양을 권하지 않습니다(분석은 「먹인 비율」과 「바뀐 내역」을 보여 주는 참고용). */
 window.DS_PET_MEDS = (function () {
   'use strict';
   var M = {};
@@ -236,7 +236,7 @@ window.DS_PET_MEDS = (function () {
         TOLD[k] = 1;
         var msg = tLabel(s.t) + ' 투약할 시각입니다: ' + s.m.name + (s.m.dose ? ' ' + s.m.dose : '');
         toast(msg);
-        try { if (window.Notification && Notification.permission === 'granted' && document.hidden) new Notification('DATASMITH Pet', { body: msg, tag: 'pet-med-' + k }); } catch (e) {}
+        try { if (window.Notification && Notification.permission === 'granted' && document.hidden) new Notification('가록 Pet', { body: msg, tag: 'pet-med-' + k }); } catch (e) {}
         try { render(); } catch (e) {}
       });
     } catch (e) {}

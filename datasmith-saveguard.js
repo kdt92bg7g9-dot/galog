@@ -1,4 +1,4 @@
-/* DATASMITH 저장 실패 안내 — 모든 서비스 공통
+/* 가록 저장 실패 안내 — 모든 서비스 공통
    · 평소에는 아무 안내도 띄우지 않습니다(저장됨 표시 없음). 저장이 정말 실패했을 때만 창을 하나 띄웁니다.
    · 실패 원인(종류·상태 번호·오류 메시지·화면 위치)을 관리팀(admin@datasmith.co.kr)에 자동 전송합니다.
    · 전송 내용: 실패 시각·서비스·화면 주소·대상 표 이름·오류 번호/메시지·브라우저 종류·계정 이메일(답변용). 입력한 내용 자체는 보내지 않습니다.
@@ -9,7 +9,7 @@
   var origFetch = window.fetch ? window.fetch.bind(window) : null; if (!origFetch) return;
   var okAt = 0, pending = null, shown = {}, count = 0, WAIT = 8000, email = '';
   var SVC = [['/asset', 'Asset'], ['/pet', 'Pet'], ['/cv', 'CV'], ['/business', 'Business'], ['/workout', 'Workout'], ['/envelope', 'Envelope'], ['/project', 'Project']];
-  function svc() { var p = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''); for (var i = 0; i < SVC.length; i++) if (p.indexOf(SVC[i][0]) === 0) return SVC[i][1]; return 'DATASMITH'; }
+  function svc() { var p = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''); for (var i = 0; i < SVC.length; i++) if (p.indexOf(SVC[i][0]) === 0) return SVC[i][1]; return '가록'; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
   var unloading = false; window.addEventListener('pagehide', function () { unloading = true; }); window.addEventListener('beforeunload', function () { unloading = true; });
@@ -99,7 +99,7 @@
   }
   function payload(c, mail) {
     var why = WHY[c.kind] || '';
-    var lines = ['서비스: DATASMITH ' + svc(), '시각: ' + new Date().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }) + ' (KST)', '화면: ' + location.pathname + location.hash, '저장 대상: ' + c.target,
+    var lines = ['서비스: 가록 ' + svc(), '시각: ' + new Date().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }) + ' (KST)', '화면: ' + location.pathname + location.hash, '저장 대상: ' + c.target,
       '종류: ' + c.kind + (c.status ? ' (HTTP ' + c.status + ')' : ''), '오류 내용: ' + c.detail, '원인 안내: ' + why, '앱 버전: ' + (window.DATASMITH_VERSION || '-'), '브라우저: ' + navigator.userAgent.slice(0, 160), '온라인 상태: ' + (navigator.onLine ? '온라인' : '오프라인'), '계정: ' + (mail || '(확인 안 됨)')];
     return { kind: 'bug', item_title: '[저장 실패] ' + svc() + ' · ' + c.target + (c.status ? ' · ' + c.status : ''), message: lines.join('\n'), requester_email: mail || '', owner_email: TO };
   }

@@ -1,4 +1,4 @@
-/* DATASMITH — 설치 · 즐겨찾기 안내 배너 (v2.10.0)
+/* 가록 — 설치 · 즐겨찾기 안내 배너 (v2.10.0)
    PC: 즐겨찾기 추가 안내(Ctrl+D / ⌘+D) · Android: 네이티브 「홈 화면에 추가」 · iPhone: 공유 안내
    숨기기 선택은 이 기기 브라우저 로컬 저장소에만 저장되며 서버로 전송되지 않습니다. */
 (function () {
@@ -27,7 +27,7 @@
   var BK = document.documentElement.getAttribute('data-ds-brand') || '';
   var m = /^\/(asset|pet|cv|workout|envelope|business)\//.exec(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')), SK = m ? m[1] : '';
   var SV = (window.DS_SERVICES || []).filter(function (x) { return x.key === SK; })[0];
-  var NAME = SV ? (({ asset: '장부', pet: '돌봄', cv: '이력서', workout: '스포츠', envelope: '경조사', business: '매출·손익' })[SK] || SV.name) : 'DATASMITH', UID = '';
+  var NAME = SV ? (({ asset: '장부', pet: '돌봄', cv: '이력서', workout: '스포츠', envelope: '경조사', business: '매출·손익' })[SK] || SV.name) : '가록', UID = '';
   /* v3.14.79 (2026-11-12 대표 지시): 서비스마다 따로, 주기적으로 한 번씩 안내합니다.
      · 한 서비스만 쓰는 분도 그 서비스 링크를 홈 화면에 둘 수 있게, 서비스 화면에서는 그 서비스의 아이콘·주소로 안내합니다(서비스마다 manifest 가 따로 있어 그 서비스가 바로 열립니다).
      · 「나중에」: 14일 뒤 다시 · 「추가 방법 보기」를 본 뒤: 30일 뒤 다시 · 「다시 보지 않기」: 그 서비스에서는 더 묻지 않음 · 최대 6번까지.

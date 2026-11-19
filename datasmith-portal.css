@@ -1,4 +1,4 @@
-/* DATASMITH 포털 · 계정 · 관리자 — DS v3 */
+/* 가록 포털 · 계정 · 관리자 — DS v3 */
 :root{--ds-accent:#C3B4F2;--ds-accent-ink:#C3B4F2;--ds-accent-soft:rgba(195,180,242,.12);--ds-accent-line:rgba(195,180,242,.32);--ds-accent-on:#0A0A0B}
 body{background:var(--ds-bg);color:var(--ds-ink)}
 #ms-plans{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))!important;gap:var(--ds-s-3)!important}

@@ -1,4 +1,4 @@
-// DATASMITH 플랜 만료 예정 알림 (v2.26.0) — 하루 1회(00:00 UTC = 09:00 KST) 실행.
+// 가록 플랜 만료 예정 알림 (v2.26.0) — 하루 1회(00:00 UTC = 09:00 KST) 실행.
 //  · 실제 저장된 datasmith_memberships.current_period_end 기준으로 D-30/14/7/3/1/0·당일을 계산합니다.
 //  · 멱등: event_id = os:expiry.d{N}:{user}:{period_end} — 같은 대상·같은 만료일엔 절대 중복 발송 안 함.
 //  · 사용자가 플랜 알림을 끈 경우(datasmith_notif_channel_ok) 발송하지 않습니다.

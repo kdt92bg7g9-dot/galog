@@ -1,6 +1,6 @@
-/* DATASMITH 공방 팩스 · 분석 보고서(v3.38.0, 2026-11-15 대표 지시)
+/* 가록 공방 팩스 · 분석 보고서(v3.38.0, 2026-11-15 대표 지시)
    · 공방 그림 오른쪽 위에 팩스가 놓입니다(내 배치에 저장하지 않는 고정 물건). 새 보고서가 오면 종이가 나오고 숫자가 붙습니다.
-   · 누르면 「보고서함」: 수신 {이름} · 발신 DATASMITH 로 일간·주간·월간·분기·연간 보고서를 봅니다(가입한 날 기준, 서버가 매일 아침 보냄).
+   · 누르면 「보고서함」: 수신 {이름} · 발신 가록 으로 일간·주간·월간·분기·연간 보고서를 봅니다(가입한 날 기준, 서버가 매일 아침 보냄).
    · 받을 보고서와 알림은 보고서함 아래에서 고릅니다. 「지금 받아 보기」로 가장 최근에 끝난 기간을 바로 받을 수 있습니다.
    · 숫자는 이용자 본인 기록을 모은 것이고 참고용입니다. 기록을 바꾸지 않습니다. */
 (function () {
@@ -89,7 +89,7 @@
   function paper(it) {
     var R = it.report || {}, at = new Date(it.at);
     return '<div class="fx-paper"><div class="fx-tt"><b>FAX</b><span>' + esc(R.label || P[it.period] + ' 보고서') + '</span></div>'
-      + '<table class="fx-to"><tr><th>수신</th><td>' + esc(R.to || '이용자') + ' 님</td></tr><tr><th>발신</th><td>DATASMITH</td></tr>'
+      + '<table class="fx-to"><tr><th>수신</th><td>' + esc(R.to || '이용자') + ' 님</td></tr><tr><th>발신</th><td>가록</td></tr>'
       + '<tr><th>기간</th><td>' + range(it.s, it.e) + '</td></tr><tr><th>보낸 시각</th><td>' + at.getFullYear() + '. ' + (at.getMonth() + 1) + '. ' + at.getDate() + '.</td></tr></table>'
       + sections(R) + '<p class="fx-ft">본인 기록을 모은 참고용 요약입니다. 지난 기간은 바로 앞 같은 길이의 기간입니다. 각 서비스의 자세한 분석은 서비스의 보고서에서 볼 수 있습니다.</p></div>';
   }

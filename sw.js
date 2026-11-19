@@ -1,10 +1,10 @@
-/* DATASMITH 웹푸시 서비스 워커 (v2.30.0) — 데스크톱·모바일 브라우저 푸시 수신 */
+/* 가록 웹푸시 서비스 워커 (v2.30.0) — 데스크톱·모바일 브라우저 푸시 수신 */
 self.addEventListener('install', function (e) { self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
 self.addEventListener('push', function (e) {
   var d = {};
-  try { d = e.data ? e.data.json() : {}; } catch (err) { d = { title: 'DATASMITH', body: e.data ? e.data.text() : '' }; }
-  e.waitUntil(self.registration.showNotification(String(d.title || 'DATASMITH'), {
+  try { d = e.data ? e.data.json() : {}; } catch (err) { d = { title: '가록', body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(String(d.title || '가록'), {
     body: String(d.body || ''),
     icon: '/asset/icon-192.png',
     badge: '/asset/icon-192.png',

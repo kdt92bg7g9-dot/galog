@@ -1177,7 +1177,9 @@
   "일)": " days)",
   "<div class=\"ws-top\"><h1>공방</h1></div><p class=\"ws-note\">": "<div class=\"ws-top\"><h1>Workshop</h1></div><p class=\"ws-note\">",
   "</p><p><a class=\"btn\" href=\"/\">홈으로</a></p>": "</p><p><a class=\"btn\" href=\"/\">Home</a></p>",
-  "<input class=\"ws-in\" id=\"gf-m\" maxlength=\"60\" placeholder=\"함께 보낼 한마디 (선택)\" style=\"margin-top:10px\"><div class=\"row\"><button type=\"button\" class=\"btn\" data-x=\"close\">닫기</button><button type=\"button\" class=\"btn pri\" id=\"gf-ok\" disabled>보내기</button></div>": "<input class=\"ws-in\" id=\"gf-m\" maxlength=\"60\" placeholder=\"Add a message (optional)\" style=\"margin-top:10px\"><div class=\"row\"><button type=\"button\" class=\"btn\" data-x=\"close\">Close</button><button type=\"button\" class=\"btn pri\" id=\"gf-ok\" disabled>Send</button></div>"
+  "<input class=\"ws-in\" id=\"gf-m\" maxlength=\"60\" placeholder=\"함께 보낼 한마디 (선택)\" style=\"margin-top:10px\"><div class=\"row\"><button type=\"button\" class=\"btn\" data-x=\"close\">닫기</button><button type=\"button\" class=\"btn pri\" id=\"gf-ok\" disabled>보내기</button></div>": "<input class=\"ws-in\" id=\"gf-m\" maxlength=\"60\" placeholder=\"Add a message (optional)\" style=\"margin-top:10px\"><div class=\"row\"><button type=\"button\" class=\"btn\" data-x=\"close\">Close</button><button type=\"button\" class=\"btn pri\" id=\"gf-ok\" disabled>Send</button></div>",
+  "<p class=\"ws-sub\">가록 의 철학은 「내 일상 기록의 장인은 나」입니다. 어떤 장인의 작업실을 꾸미고 싶으신가요?</p>": "<p class=\"ws-sub\">Galog's philosophy is “You're the master craftsperson of your own daily records.” Whose workshop would you like to design?</p>",
+  " · 가록 공방": " · Galog Workshop"
  },
  "@workshop/ws-play.js": {
   "님이 ": " gave ",
@@ -1210,5 +1212,9 @@
  },
  "저장되는 것": "What's saved",
  "추천 스타일": "Suggested style",
- "@cmp": {}
+ "@cmp": {},
+ "<p class=\"ws-sub\">가록 의 철학은 「내 일상 기록의 장인은 나」입니다. 어떤 장인의 작업실을 꾸미고 싶으신가요?</p>": "",
+ " · 가록 공방": "",
+ "가록 공방": "Galog Workshop",
+ "가록 공방 — 나만의 장인 작업실을 꾸미고, 이웃 공방에 놀러 갑니다": "Galog Workshop — design your own craftsperson's studio and visit neighbors' workshops"
 }

@@ -70,7 +70,7 @@
         }) || { locked: false };
       } catch (e) { return { locked: false }; }
     },
-    /* v2.74.5: DATASMITH 로그인(포털) 세션을 supabase-js 가 "대신 갱신"한 최신 값으로 읽어 옵니다.
+    /* v2.74.5: 가록 로그인(포털) 세션을 supabase-js 가 "대신 갱신"한 최신 값으로 읽어 옵니다.
        Pet 이 로그인 갱신 코드를 따로 복사해 쓰면 두 곳이 서로의 갱신 코드를 무효로 만들어 로그인이 풀리던 문제를 막습니다.
        (Pet 은 이제 포털의 갱신 코드를 복사하지 않고, 접근 토큰만 받아 씁니다.) */
     async portalSession() {
@@ -160,7 +160,7 @@
       } catch (e) { if (/탈퇴 처리된/.test(e && e.message)) throw e; if (e instanceof TypeError) return null; }
       const saved = read(LS_SES, null);
       if (!saved || !saved.access_token) {
-        // [SSO] DATASMITH 포털 세션을 그대로 이어받습니다 (별도 로그인 불필요).
+        // [SSO] 가록 포털 세션을 그대로 이어받습니다 (별도 로그인 불필요).
         try {
           var shared = JSON.parse(localStorage.getItem('sb-rnyfvhttbqkuaixotloc-auth-token') || 'null');
           if (shared && shared.access_token) {
@@ -355,7 +355,7 @@
       host.innerHTML = `
 <div class="auth auth-setup">
   <section class="auth-panel" style="max-width:720px">
-    <div class="auth-brand" style="margin-bottom:24px"><div class="ko">DATASMITH<span>PET</span></div><div class="en">DATASMITH PET</div></div>
+    <div class="auth-brand" style="margin-bottom:24px"><div class="ko">가록<span>PET</span></div><div class="en">가록 PET</div></div>
     <h1 style="font-size:26px;line-height:1.35;margin:0 0 10px">서버 연결이 필요합니다</h1>
     <p class="auth-lead" style="color:var(--ink-3);max-width:none">Pet은 계정과 기기 간 동기화에 Supabase를 씁니다. 아래 4단계를 마치면 이메일 인증 가입을 바로 쓸 수 있습니다.</p>
     <ol class="setup-steps">
@@ -403,7 +403,7 @@
           + '<h2 class="auth-h2" style="margin-bottom:8px">로그인 상태를 확인하지 못했습니다</h2>'
           + '<p class="auth-lead" style="color:var(--ink-3);max-width:none;margin-bottom:16px">네트워크가 불안정하거나 로그인 시간이 지났을 수 있습니다. 다시 확인해 주시길 바랍니다.</p>'
           + '<button type="button" class="btn btn-primary auth-submit" id="pRetry" style="width:100%;margin-bottom:10px">다시 확인</button>'
-          + '<a href="/login.html?next=%2Fpet%2F" class="btn btn-line" style="display:flex;align-items:center;justify-content:center;text-decoration:none">DATASMITH 로그인으로 이동</a></section></div>';
+          + '<a href="/login.html?next=%2Fpet%2F" class="btn btn-line" style="display:flex;align-items:center;justify-content:center;text-decoration:none">가록 로그인으로 이동</a></section></div>';
         var rb = host.querySelector('#pRetry');
         if (rb) rb.onclick = function () { try { sessionStorage.removeItem('pet.portalLoop'); } catch (e) {} location.reload(); };
         return;
@@ -416,7 +416,7 @@
         host.innerHTML = `
 <div class="auth">
   <section class="auth-side">
-    <div class="auth-brand"><div class="ko">DATASMITH<span>PET</span></div><div class="en">DATASMITH PET</div></div>
+    <div class="auth-brand"><div class="ko">가록<span>PET</span></div><div class="en">가록 PET</div></div>
     <h1>한 아이의 하루를<br>한 곳에 모읍니다.</h1>
     <p class="auth-lead">급여·산책·접종·몸무게·알러지까지. 기록이 쌓이면 조심할 점을 먼저 알려 드립니다.</p>
     <ul class="auth-list">
@@ -428,7 +428,7 @@
   </section>
   <section class="auth-panel">
     ${view === 'verify' ? verifyBox() : view === 'reset' ? resetBox() : `
-    <a class="btn btn-primary auth-submit" style="display:block;text-align:center;margin-bottom:12px;text-decoration:none" href="/login.html?next=/pet/">DATASMITH 계정으로 계속</a>
+    <a class="btn btn-primary auth-submit" style="display:block;text-align:center;margin-bottom:12px;text-decoration:none" href="/login.html?next=/pet/">가록 계정으로 계속</a>
       <div class="auth-tabs" style="opacity:.55">
       <button type="button" data-go="signin" class="${tab === 'signin' ? 'on' : ''}">로그인</button>
     </div>

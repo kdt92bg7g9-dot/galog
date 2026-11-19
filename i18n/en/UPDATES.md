@@ -1,3 +1,7 @@
+## v3.53.198 — We're now Galog (2026-11-19)
+
+- DATASMITH is now Galog (家.log), a place to keep your household's money and your pet's care together.
+- The logo and the name on every screen have changed. Your account, records and address stay the same, and there is nothing you need to do.
 ## v3.53.197 — An easier first screen in Care (2026-11-19)
 
 - The Care first screen is now laid out like Ledger: today's records on one card, with food, water, walks and potty each on a line.

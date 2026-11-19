@@ -1,4 +1,4 @@
-/* 묶은 가계부(만들 때 이름 「셈터」) — 가계부 · 경조사 · 계획서 · 매출·손익 · 캘린더를 한 화면에서(2026-11-19 대표 지시: DATASMITH 안에서 하나로, 회원에게 엶).
+/* 묶은 가계부(만들 때 이름 「셈터」) — 가계부 · 경조사 · 계획서 · 매출·손익 · 캘린더를 한 화면에서(2026-11-19 대표 지시: 가록 안에서 하나로, 회원에게 엶).
    새 서버 표를 만들지 않고, 지금 있는 기록을 그대로 읽고 씁니다.
    · 나: 가계부(datasmith_asset.account_sync_state 의 book) — 새 줄은 가계부 앱과 같은 자동 저장 함수로 더함
    · 우리 가족: 가계부 「함께 보기」로 가족이 보여 준 가계부(보기만) · 함께 쓰기로 연결된 사람
@@ -1002,7 +1002,7 @@
         + '<span style="flex:1;display:flex;flex-direction:column"><b style="font-size:17px">' + c.name + '</b><span class="sub">' + esc(r[2]) + '</span></span><b style="font-size:15px">' + W(r[1]) + '</b></button>'; }).join('')
       + '<p class="sub" style="text-align:center;margin:0">공간마다 기록은 섞이지 않고, 「전체」에서만 합쳐 봅니다.</p><button type="button" class="lnk" data-look="1" style="align-self:center;color:var(--u-ink);text-decoration:underline">공간 그림 · 색 · 함께 쓰는 사람 ›</button>', true);
   }
-  /* 서비스 바꾸기(2026-11-19 대표 지시: 위쪽 「가계부 by DATASMITH」를 누르면 다른 서비스로) */
+  /* 서비스 바꾸기(2026-11-19 대표 지시: 위쪽 「가계부 by 가록」를 누르면 다른 서비스로) */
   function sheetSvc() {
     var o = [['', '장부', '지금 보고 있는 화면', 'var(--s-me)', 'ㅈㅂ'], ['/pet/', '돌봄', '건강 · 산책 · 투약 기록', '#0F4A3F', 'ㄷㅂ'], ['/cv/#/admin', '이력서', '경력 · 포트폴리오 기록', '#5F6E1E', 'ㅇㄹㅅ'], ['/workout/', '스포츠', '운동 · 식사 · 몸 상태 기록', '#9A3D2B', 'ㅅㅍㅊ']];
     openSheet('<span class="grip"></span><div class="sh-h"><b>어디로 가시겠습니까?</b>' + XB + '</div>' + o.map(function (x) {
@@ -1143,7 +1143,7 @@
     var row = function (href, d, t, sub) { return '<a class="ac-row" href="' + href + '">' + ic(d) + '<span style="flex:1;display:flex;flex-direction:column"><b>' + t + '</b>' + (sub ? '<span class="sub">' + sub + '</span>' : '') + '</span><span aria-hidden="true">›</span></a>'; };
     var seg = [['light', '밝게'], ['dark', '어둡게'], ['system', '기기대로']].map(function (m) { return '<button type="button" data-theme="' + m[0] + '"' + (mode === m[0] ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + m[1] + '</button>'; }).join('');
     openSheet('<div class="sh-h" style="align-items:flex-start"><span style="display:flex;gap:14px;align-items:center;min-width:0"><span class="ac-av big">' + esc(initial()) + '</span><span style="display:flex;flex-direction:column;gap:3px;min-width:0"><b style="font-size:18px">' + esc(ME.name || '이름 없음') + '</b><span class="sub" style="overflow-wrap:anywhere">' + esc(ME.email) + '</span>' + (function () { try { var v = JSON.parse(sessionStorage.getItem('ds-is-super') || 'null'); return v && v.ok ? '<span class="tag" style="align-self:flex-start;color:var(--u-acc);background:var(--u-soft)">최고관리자</span>' : ''; } catch (e) { return ''; } })() + '</span></span>' + XB + '</div>'
-      + '<div class="ac-list">' + row('/account.html#pw-card', I.user, '비밀번호 바꾸기', 'DATASMITH 로그인 비밀번호') + row('/account.html#notif', I.bell, '알림 설정', '받을 알림 고르기')
+      + '<div class="ac-list">' + row('/account.html#pw-card', I.user, '비밀번호 바꾸기', '가록 로그인 비밀번호') + row('/account.html#notif', I.bell, '알림 설정', '받을 알림 고르기')
       + row('/support.html', I.help, '문의하기', 'admin@datasmith.co.kr') + row('/policies/terms.html', I.doc, '이용약관') + row('/policies/privacy.html', I.doc, '개인정보 처리방침')
       + row('/account.html#wd-box', I.doc, '회원 탈퇴', '절차를 확인한 뒤 계정과 기록을 지웁니다')
       + '</div><button type="button" class="btn" id="logoutBtn" style="background:var(--u-surf);color:var(--u-ink);border:1.5px solid var(--u-hair2);gap:8px">' + ic(I.out) + '로그아웃</button>', true);
@@ -1233,7 +1233,7 @@
   /* 다른 화면(가계부 등)에서 적고 돌아오면 다시 불러옵니다 */
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && X.loaded && !S.busy && $('sheetWrap').hidden) load().then(render); });
 
-  /* ---------- 들어오기 (2026-11-19 대표 지시: 가계부 · 계획서 · 매출·손익 · 캘린더를 DATASMITH 안에서 하나로 — 회원에게 엶) ----------
+  /* ---------- 들어오기 (2026-11-19 대표 지시: 가계부 · 계획서 · 매출·손익 · 캘린더를 가록 안에서 하나로 — 회원에게 엶) ----------
      · 가계부를 쓸 수 있는 계정만 들어옵니다(다른 서비스 화면과 같은 기준 my_service_access). 기록 자체는 서버가 계정별로 한 번 더 지킵니다.
      · 매출·손익 · 경조사 · 계획서는 그 서비스를 쓸 수 있는 계정에만 적는 길을 보여 줍니다(ACC). */
   var ACC = { asset: true, business: true, envelope: true, project: true };

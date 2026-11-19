@@ -1,6 +1,6 @@
 /* Workout — 식단 기록 · AI 불러오기(성분표·사진·배달 구매내역 → JSON) · 몸 상태(체성분)를 반영한 참고용 분석
    · 식단 기록은 건강 관련 정보이므로 본인에게만 보이며(RLS) 커뮤니티·다른 이용자에게 공개되지 않습니다. 삭제하면 복원할 수 없습니다.
-   · 사진·구매내역은 DATASMITH 로 보내지 않습니다. 이용자가 쓰는 외부 AI 도구로 JSON 으로 바꾼 값만 붙여 넣습니다. DATASMITH 는 AI·외부 API 를 호출하지 않습니다.
+   · 사진·구매내역은 가록 으로 보내지 않습니다. 이용자가 쓰는 외부 AI 도구로 JSON 으로 바꾼 값만 붙여 넣습니다. 가록 은 AI·외부 API 를 호출하지 않습니다.
    · 목표·분석은 일반적인 공개 기준(WHO·학계 단백질 권장 범위·Mifflin-St Jeor)으로 계산한 "추정·참고" 값이며 의학적 진단·처방이 아닙니다. */
 (function () {
   'use strict';
@@ -173,8 +173,8 @@
     + '- kcal 은 정수, carb_g·protein_g·fat_g·sugar_g 는 g, sodium_mg 는 mg 입니다.\n'
     + '{\n  "schema": "datasmith-workout-meals-v1",\n  "meals": [\n    { "date": "YYYY-MM-DD", "meal_type": "lunch", "name": "음식 이름", "kcal": 0, "carb_g": null, "protein_g": null, "fat_g": null, "sugar_g": null, "sodium_mg": null, "source": "label", "estimated": false, "memo": null }\n  ],\n  "skipped": [ { "reason": "옮기지 못한 항목과 이유" } ]\n}';
   function aiCard() {
-    return '<div class="card" id="mealai"><h2>AI로 식단 불러오기</h2><p class="sub">영양성분표·음식 사진·배달 구매내역을 내가 쓰는 AI 도구에 붙여 넣으면 JSON 이 나옵니다. 그 JSON 을 아래에 붙여 넣으면 식단에 반영됩니다. <b>사진·구매내역은 DATASMITH 로 보내지 않습니다.</b> 복사한 내용은 DATASMITH가 아니라 내가 고른 AI 서비스로 직접 보내지며, 그 서비스의 정책(학습 활용·해외 저장 등)을 따릅니다. 구매내역의 주소·연락처·주문자 이름은 가리고 올리시길 바랍니다.</p>'
-      + '<div class="pls" style="margin:8px 0"><div class="pl">' + ic('cam') + '<span><b>영양성분표 사진이 가장 정확합니다.</b> 음식 사진은 양·재료를 가늠해 <b>추정</b>하므로 오차가 큽니다.</span></div><div class="pl">' + ic('fl') + '<span><b>배달 구매내역</b>(주문 화면 캡처·텍스트)도 메뉴별 <b>예상값</b>으로 바꿀 수 있습니다. 실제 영양과 다를 수 있어 「예상」으로 표시됩니다.</span></div><div class="pl">' + ic('al') + '<span>사진·구매내역은 DATASMITH 로 보내지 않습니다. 주소·전화번호·카드번호는 가리고 AI 에 넣어 주시길 바랍니다.</span></div></div>'
+    return '<div class="card" id="mealai"><h2>AI로 식단 불러오기</h2><p class="sub">영양성분표·음식 사진·배달 구매내역을 내가 쓰는 AI 도구에 붙여 넣으면 JSON 이 나옵니다. 그 JSON 을 아래에 붙여 넣으면 식단에 반영됩니다. <b>사진·구매내역은 가록 으로 보내지 않습니다.</b> 복사한 내용은 가록이 아니라 내가 고른 AI 서비스로 직접 보내지며, 그 서비스의 정책(학습 활용·해외 저장 등)을 따릅니다. 구매내역의 주소·연락처·주문자 이름은 가리고 올리시길 바랍니다.</p>'
+      + '<div class="pls" style="margin:8px 0"><div class="pl">' + ic('cam') + '<span><b>영양성분표 사진이 가장 정확합니다.</b> 음식 사진은 양·재료를 가늠해 <b>추정</b>하므로 오차가 큽니다.</span></div><div class="pl">' + ic('fl') + '<span><b>배달 구매내역</b>(주문 화면 캡처·텍스트)도 메뉴별 <b>예상값</b>으로 바꿀 수 있습니다. 실제 영양과 다를 수 있어 「예상」으로 표시됩니다.</span></div><div class="pl">' + ic('al') + '<span>사진·구매내역은 가록 으로 보내지 않습니다. 주소·전화번호·카드번호는 가리고 AI 에 넣어 주시길 바랍니다.</span></div></div>'
       + '<div class="row"><button class="btn" data-act="mealCopy">1. AI 명령어 복사</button></div>'
       + '<div class="fld" style="margin-top:12px"><label for="ml-in">2. AI가 준 JSON 붙여 넣기</label><textarea class="in" id="ml-in" rows="6" spellcheck="false" placeholder="{&quot;schema&quot;:&quot;datasmith-workout-meals-v1&quot;, ...}" style="font-size:13px"></textarea></div>'
       + '<div class="row"><button class="btn" data-act="mealCheck">3. 검사하기</button></div><div id="ml-out">' + (S.diet.mig && S.diet.mig.html || '') + '</div>'

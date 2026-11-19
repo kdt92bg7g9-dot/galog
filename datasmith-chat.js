@@ -1,4 +1,4 @@
-/* DATASMITH 실시간 채팅 문의 (v3.03.0)
+/* 가록 실시간 채팅 문의 (v3.03.0)
    · 오른쪽 아래 말풍선 → 1:1 문의. 로그인한 회원만 이용(로그아웃 상태면 로그인 안내).
    · 데이터: 자사 Supabase 의 ds_chat_* 표·함수(sql/1053)만 사용, 외부 채팅 서비스 없음.
    · 실시간: Supabase Realtime 으로 바로 받고, 안 되면 몇 초마다 다시 확인합니다.
@@ -102,7 +102,7 @@
     b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/></svg><span class="dot" aria-hidden="true"></span>';
     b.onclick = function () { toggle(); };
     document.body.appendChild(b);
-    var p = document.createElement('section'); p.id = 'ds-chat'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'DATASMITH 실시간 문의');
+    var p = document.createElement('section'); p.id = 'ds-chat'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', '가록 실시간 문의');
     document.body.appendChild(p);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && p.classList.contains('on')) toggle(false); });
     lift(); setInterval(lift, 2000);
@@ -218,7 +218,7 @@
     msgs.forEach(function (m) {
       if (m.sender === 'system') { html += '<div class="m sys"><div class="b">' + esc(m.body) + '</div></div>'; prev = null; return; }
       var mine = m.sender === 'user';
-      if (!mine && prev !== 'admin') html += '<p class="who">DATASMITH 운영팀</p>';
+      if (!mine && prev !== 'admin') html += '<p class="who">가록 운영팀</p>';
       html += '<div class="m ' + (mine ? 'me' : 'op') + '"><div class="b">' + esc(m.body) + '<span class="t">' + esc(hhmm(m.created_at)) + '</span></div></div>';
       prev = m.sender;
     });

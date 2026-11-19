@@ -10,7 +10,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .doc,.main,.rail,.mobilebar,.rail__name,.rail__role,.mobilebar__name{min-width:0;overflow-wrap:anywhere;word-break:break-word}
 .doc svg,.main svg{max-width:100%;height:auto}
 .rail__nav a{min-height:44px;display:flex;align-items:center}
-/* CV 자체 서비스 로고(심볼+레일 브랜드 블록) 제거 — 공통 상단바의 DATASMITH 브랜드는 그대로 */
+/* CV 자체 서비스 로고(심볼+레일 브랜드 블록) 제거 — 공통 상단바의 가록 브랜드는 그대로 */
 .brand__mark{display:none!important}
 .rail .brand{display:none!important}
 .rail__nav{margin-top:14px}

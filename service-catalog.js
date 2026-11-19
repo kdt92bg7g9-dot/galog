@@ -1,4 +1,4 @@
-/* DATASMITH 서비스 둘러보기 — 로그인 전 방문자에게 서비스 목록·주요 기능·필요 플랜·가입 유도를 보여줍니다.
+/* 가록 서비스 둘러보기 — 로그인 전 방문자에게 서비스 목록·주요 기능·필요 플랜·가입 유도를 보여줍니다.
    내용은 global-nav.js 의 window.DS_SERVICES(features·access·accessNote)에서 읽으므로, 기능이 추가되면 그 레지스트리만 고치면 됩니다. */
 (function () {
   'use strict';
@@ -32,7 +32,7 @@
     css();
     var list = (window.DS_SERVICES || []).filter(function (x) { return x.svc && x.features; });
     var ov = document.createElement('div'); ov.id = 'ds-cat'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'ds-cat-t');
-    var html = '<div class="sh"><div class="hd"><h2 id="ds-cat-t">DATASMITH 서비스 둘러보기</h2><button type="button" class="x" data-c="close" aria-label="닫기">✕</button></div>' +
+    var html = '<div class="sh"><div class="hd"><h2 id="ds-cat-t">가록 서비스 둘러보기</h2><button type="button" class="x" data-c="close" aria-label="닫기">✕</button></div>' +
       '<p class="lead">계정 하나로 ' + list.length + '개 서비스를 쓸 수 있습니다. Wealth · Health · Social 세 묶음으로 나뉘어 있습니다. 서비스별 주요 기능과 필요한 플랜을 확인하고 가입해 보시길 바랍니다.</p>';
     var ordered = [], heads = {};
     (window.DS_GROUPS ? window.DS_GROUPS(list) : [{ cat: null, items: list }]).forEach(function (g) { g.items.forEach(function (x, n) { if (n === 0 && g.cat) heads[x.key] = g.cat; ordered.push(x); }); });

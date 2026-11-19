@@ -1,5 +1,5 @@
 /* Workout — 기록 사진(인증샷) 만들기 (v3.18.9, 2026-11-14 대표 지시: 러닝 뒤 인증샷 유행 → 기록을 사진 위에 얹는 여러 스타일)
-   · 사진은 이 기기 브라우저 안에서만 꾸밉니다. DATASMITH 서버로 보내지 않고 저장하지 않습니다(저장·공유는 이용자가 누를 때 기기로만).
+   · 사진은 이 기기 브라우저 안에서만 꾸밉니다. 가록 서버로 보내지 않고 저장하지 않습니다(저장·공유는 이용자가 누를 때 기기로만).
    · 기록 값은 그 운동 기록(거리·시간·페이스·칼로리·직접 만든 항목·세트·볼륨)에서 채우고, 칸마다 고치거나 끌 수 있습니다. 이용자 기록은 바꾸지 않습니다.
    · 코스 선은 이 기기에 남은 코스(wk-route.<기록 번호>)가 있을 때만, 이용자가 켤 때만 그립니다(기본 꺼짐 — 모양으로 사는 곳이 짐작될 수 있어서).
    · 편집 화면 색은 Workout 토큰(--bg·--surf·--ink·--mid·--hair2·--gold)만 씁니다. 사진 위 글자 색(PAL)은 이용자가 고르는 결과물의 색입니다.
@@ -109,7 +109,7 @@
   function scrim(top, alpha) { var c = D.p.dark ? '0,0,0' : '255,255,255'; if (top) grad(0, D.H * 0.42, 'rgba(' + c + ',' + alpha + ')', 'rgba(' + c + ',0)'); else grad(D.H * 0.5, D.H, 'rgba(' + c + ',0)', 'rgba(' + c + ',' + alpha + ')'); }
 
   /* ---------- 스타일 16가지 ----------
-     n 이름, d 그리기, rect 사진 자리(없으면 화면 전체), mk DATASMITH 표시 자리(tl·tr·bl·br) */
+     n 이름, d 그리기, rect 사진 자리(없으면 화면 전체), mk 가록 표시 자리(tl·tr·bl·br) */
   var ST = [
     { k: 'big', n: '큰 숫자', mk: 'br', d: function () {
       var u = D.u, b = D.big, y = D.H * 0.13 + 150 * u; scrim(true, 0.28);
@@ -331,14 +331,14 @@
       + '<div class="wks-sec"><h3>사진</h3><div class="wks-ch"><button type="button" data-x="cam" aria-pressed="false">사진 찍기</button><button type="button" data-x="pick" aria-pressed="false">사진 고르기</button><button type="button" data-x="nophoto" aria-pressed="true">사진 없이</button></div><input type="file" accept="image/*" hidden data-x="file"><input type="file" accept="image/*" capture="environment" hidden data-x="camfile">'
       + '<div data-x="pctl" hidden><div class="wks-ch" style="margin-top:8px">' + FILT.map(function (f) { return '<button type="button" data-filt="' + f[0] + '" aria-pressed="' + (f[0] === 'none') + '">' + f[1] + '</button>'; }).join('') + '</div>'
       + '<label style="display:block;margin-top:10px;font-size:12.5px;color:var(--mid)">확대<input class="wks-rg" type="range" min="1" max="3" step="0.01" value="1" data-x="zoom"></label><p style="font-size:12.5px;color:var(--mid);margin-top:4px">미리보기를 손가락으로 끌면 사진 위치가 움직입니다.</p></div>'
-      + '<p>사진은 이 기기 안에서만 꾸미고, DATASMITH 로 보내거나 저장하지 않습니다.</p></div>'
+      + '<p>사진은 이 기기 안에서만 꾸미고, 가록 으로 보내거나 저장하지 않습니다.</p></div>'
       + '<div class="wks-sec"><h3>스타일</h3><div class="wks-th" data-x="th">' + ST.map(function (s) { return '<button type="button" data-st="' + s.k + '" aria-pressed="' + (s.k === E.style) + '"><canvas></canvas><span>' + esc(s.n) + '</span></button>'; }).join('') + '</div></div>'
       + '<div class="wks-sec"><h3>글자 색</h3><div class="wks-ch" data-x="pal">' + Object.keys(PAL).map(function (k) { var c = k === 'gold' ? gold() : PAL[k].fg; return '<button type="button" data-pal="' + k + '" aria-pressed="' + (k === E.pal) + '"><i class="wks-sw" style="background:' + c + '"></i>' + PAL[k].n + '</button>'; }).join('') + '</div></div>'
       + '<div class="wks-sec"><h3>크기</h3><div class="wks-ch" data-x="ratio">' + Object.keys(RATIO).map(function (k) { return '<button type="button" data-ratio="' + k + '" aria-pressed="' + (k === E.ratio) + '">' + RATIO[k][2] + '</button>'; }).join('') + '</div></div>'
       + '<div class="wks-sec"><h3>기록 내용</h3><input class="wks-in" type="text" maxlength="30" data-x="title" aria-label="제목"><input class="wks-in" type="text" maxlength="30" data-x="date" aria-label="날짜">'
       + '<p style="font-size:13px;color:var(--ink);margin:6px 0">크게 보일 값</p><div class="wks-ch" data-x="big" style="margin-bottom:10px"></div><div data-x="rows"></div>'
       + '<button type="button" class="btn sm" data-x="add">+ 항목 추가</button><p>값은 이 사진에만 쓰이고, 운동 기록은 바뀌지 않습니다. 시계로 잰 고도·케이던스 같은 값은 「항목 추가」로 적을 수 있습니다.</p></div>'
-      + '<div class="wks-sec"><h3>그 밖에</h3><label style="display:flex;gap:8px;align-items:center;font-size:14px;min-height:40px"><input type="checkbox" data-x="mark"' + (E.mark ? ' checked' : '') + ' style="width:22px;height:22px;accent-color:var(--gold)"> DATASMITH 표시 넣기</label>'
+      + '<div class="wks-sec"><h3>그 밖에</h3><label style="display:flex;gap:8px;align-items:center;font-size:14px;min-height:40px"><input type="checkbox" data-x="mark"' + (E.mark ? ' checked' : '') + ' style="width:22px;height:22px;accent-color:var(--gold)"> 가록 표시 넣기</label>'
       + (E.route ? '<label style="display:flex;gap:8px;align-items:center;font-size:14px;min-height:40px"><input type="checkbox" data-x="route" style="width:22px;height:22px;accent-color:var(--gold)"> 코스 선 넣기 (「코스 선」 스타일)</label><p>코스 모양으로 사는 곳이 짐작될 수 있습니다. 집 앞에서 시작한 코스라면 넣지 않는 것을 권합니다.</p>' : '')
       + '</div><div class="wks-res" data-x="res"></div></div>'
       + '<div class="wks-f"><button type="button" class="btn" data-x="dl">내려받기</button><button type="button" class="btn pri" data-x="share">사진 저장·공유</button></div>';

@@ -108,7 +108,7 @@ const LEN=+q.get('len')||0;   /* len=30 처럼 주면 전체 길이를 그 초�
 const DUR=(LEN&&!BR&&KIND==='hl')?Math.max(3,(LEN-HOOK-CTA)/LIST.length):(TD?3.7:BR?3.2:(KIND==='hl'?5.2:8.2));
 /* set=v3: 서비스별 「소개 + 최근 업데이트」 릴스(2026-11-13). 첫 3초 질문 → 다른 점 3가지 → 화면 4개 → 한곳에서 → 마무리. cover=1 이면 표지 한 장. */
 const V3=q.get('set')==='v3'&&typeof REEL_V3!=='undefined'?REEL_V3[KEY]:q.get('set')==='p3'&&typeof REEL_P3!=='undefined'?REEL_P3[q.get('v')||'a']:null,COVER=q.get('cover')==='1';   /* set=p3: 반려동물 보호자용 3편(REEL_P3, v=a|b|c) */
-const V3B=!!V3&&KEY==='brand';   /* brand: DATASMITH 전체 한 편 — 장면마다 서비스가 바뀝니다(scenes[].svc) */
+const V3B=!!V3&&KEY==='brand';   /* brand: 가록 전체 한 편 — 장면마다 서비스가 바뀝니다(scenes[].svc) */
 const V3T={hook:3,diff:4.2,scene:V3B?3.5:4.4,one:V3B?4.2:3.8,out:5.6};
 const BRAND_SV={n:'',logo:'',c:'#B9A7F0',rgb:'185,167,240'};
 const V3SC=V3?V3.scenes.map(x=>{const K=x.svc||KEY;const base=x.from==='svc'?SVC[K].scenes[x.i]:x.from==='today'?REEL_TODAY.scenes[K]:x.from==='upd'?REEL_UPD[K].scenes[x.i]:x.scene;return Object.assign({},base,{svc:K},x.h?{h:x.h}:{},x.pts?{pts:x.pts}:{},x.scroll!=null?{scroll:x.scroll}:{});}):[];
@@ -116,7 +116,7 @@ const TOTAL=V3?V3T.hook+V3T.diff+V3SC.length*V3T.scene+V3T.one+V3T.out:HOOK+LIST
 function frameV3(t){
   let sv=V3B?BRAND_SV:SVC[KEY];if(!V3B)SV=sv;let body='';const T=V3T;
   const logoD='<img src="../../brand/datasmith-on-dark.svg?v=31e8f82b17" style="height:34px">',mark=h=>V3B?`<img src="../../brand/datasmith-on-dark.svg?v=31e8f82b17" style="height:${Math.round(h*.5)}px">`:`<img src="bare-${sv.logo}.svg" style="height:${h}px">`;
-  const top=(st)=>V3B?`<div class="rtop"${st||''}>${logoD}</div>`:`<div class="rtop"${st||''}>${logoD}<i></i>${mark(34)}</div>`,kick=V3B?'DATASMITH':'DATASMITH '+sv.n;
+  const top=(st)=>V3B?`<div class="rtop"${st||''}>${logoD}</div>`:`<div class="rtop"${st||''}>${logoD}<i></i>${mark(34)}</div>`,kick=V3B?'가록':'Galog '+sv.n;
   if(COVER){
     body=`<div><div class="c1" style="top:330px">${mark(120)}</div><div class="v3k" style="top:500px">${V3B?"여섯 영역의 기록을, 계정 하나로":kick}</div><div class="hk" style="top:600px;font-size:104px">${V3.cover||V3.hook}</div><div class="hkl" style="top:1130px"><i></i></div><div class="v3c" style="top:1190px">${V3.diff.title.replace(/<br>/g," ")}</div><div class="v3cs" style="top:1330px">${V3.coverSub}</div><div class="c1" style="top:1500px">${logoD}</div></div>`;
   } else if(t<T.hook){
@@ -143,7 +143,7 @@ function frame(t){
   let body='',sv=SV;
   if(t<HOOK){
     const o=C(P(t,0,.35))*C(1-P(t,HOOK-.3,HOOK));
-    body=`<div style="opacity:${o}"><div class="c1" style="top:500px;opacity:${E(P(t,0,.5))}">${BR?'<img src="../../brand/datasmith-on-dark.svg?v=31e8f82b17" style="height:44px">':`<img src="bare-${SV.logo}.svg" style="height:84px">`}</div><div class="hk" style="transform:translateY(${(1-E(P(t,0,.7)))*30}px)">${hookText}</div><div class="hkl"><i style="transform:scaleX(${E(P(t,.3,1.1))})"></i></div><div class="hkn" style="opacity:${E(P(t,.6,1.2))}">${TD?REEL_TODAY.date:BR?'DATASMITH':'DATASMITH '+SV.n+(UP?' · '+UP.date:'')}</div></div>`;
+    body=`<div style="opacity:${o}"><div class="c1" style="top:500px;opacity:${E(P(t,0,.5))}">${BR?'<img src="../../brand/datasmith-on-dark.svg?v=31e8f82b17" style="height:44px">':`<img src="bare-${SV.logo}.svg" style="height:84px">`}</div><div class="hk" style="transform:translateY(${(1-E(P(t,0,.7)))*30}px)">${hookText}</div><div class="hkl"><i style="transform:scaleX(${E(P(t,.3,1.1))})"></i></div><div class="hkn" style="opacity:${E(P(t,.6,1.2))}">${TD?REEL_TODAY.date:BR?'가록':'가록 '+SV.n+(UP?' · '+UP.date:'')}</div></div>`;
   } else if(t<HOOK+LIST.length*DUR){
     const i=Math.floor((t-HOOK)/DUR),lt=t-HOOK-i*DUR;sv=SVC[LIST[i][0]];SV=sv;const sc=typeof LIST[i][1]==='object'?LIST[i][1]:sv.scenes[LIST[i][1]];
     const tl=Math.min(9.6,lt*(BR?2.4:KIND==='hl'?1.75:1.16));

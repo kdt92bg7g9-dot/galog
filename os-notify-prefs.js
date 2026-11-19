@@ -1,4 +1,4 @@
-/* DATASMITH 알림 받기 설정 (v2.26.0) — 계정 페이지(account.html) 전용.
+/* 가록 알림 받기 설정 (v2.26.0) — 계정 페이지(account.html) 전용.
    · 기존 통합 알림(datasmith_notifications·상단바 벨)의 "받기 범위"를 계정별로 저장합니다.
    · 카탈로그: datasmith_notif_events / 설정: datasmith_notif_prefs (RLS 본인만)
    · 우선순위: 개별 이벤트 > 카테고리 > 서비스 전체 (상위 OFF면 하위 발송 차단, 값은 보존)

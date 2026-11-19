@@ -1,4 +1,4 @@
-/* DATASMITH 홈 캘린더 (v3.14.53)
+/* 가록 홈 캘린더 (v3.14.53)
    · 홈 위쪽 가로 캘린더: 이용 중인 서비스에 이미 있는 일정(결제일·접종 예정·경조사·운동 계획·청구 기한 등)을 하루 단위로 모아 보여 줍니다.
      각 서비스 기록은 읽기만 합니다(각 앱과 같은 방식·같은 권한). 새로 저장하는 것은 「내 일정」「메모」와 표시 설정뿐입니다(SQL 1113).
    · 서비스별 끄기 · 빠른 입력(일정) · 빠른 메모. 표가 없으면(SQL 1113 미적용) 서비스 일정만 보여 주고 입력 칸은 숨깁니다.
@@ -474,7 +474,7 @@
   function icsUnesc(v) { return String(v == null ? '' : v).replace(/\\n/gi, '\n').replace(/\\([,;\\])/g, '$1'); }
   function icsFold(l) { var out = []; while (l.length > 70) { out.push(l.slice(0, 70)); l = ' ' + l.slice(70); } out.push(l); return out.join('\r\n'); }
   function icsBuild(rows) {
-    var st = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z'), L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//DATASMITH//Home Calendar//KO', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:DATASMITH 내 일정'];
+    var st = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z'), L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//DATASMITH//Home Calendar//KO', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:가록 내 일정'];
     rows.forEach(function (r) {
       var d = String(r.day || '').replace(/-/g, ''); if (d.length !== 8) return;
       var nx = ymd(addD(parse(r.day), 1)).replace(/-/g, ''), memo = r.kind === 'memo', t = !memo && /^\d\d:\d\d$/.test(r.at_time || '') ? r.at_time.replace(':', '') + '00' : '';
@@ -494,7 +494,7 @@
   function icsAll() { return H.sb.from('ds_calendar_items').select(SEL()).order('day').limit(3000).then(function (r) { if (r.error) throw r.error; return r.data || []; }); }
   function icsSave(rows, n, label) {
     var blob = new Blob([icsBuild(rows)], { type: 'text/calendar;charset=utf-8' }), u = URL.createObjectURL(blob), a = document.createElement('a');
-    a.href = u; a.download = 'DATASMITH_내일정_' + ymd(today()) + '.ics'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 30000);
+    a.href = u; a.download = '가록_내일정_' + ymd(today()) + '.ics'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 30000);
     toast(label + ' ' + n + '개를 파일로 내보냈습니다.');
   }
   /* 내보내기 범위 고르기(2026-11-12 대표 지시): 직접 넣은 것만 / 각 서비스 내역도 함께 */
@@ -617,7 +617,7 @@
             if (list.length + curMemo > 3000) { toast('내 일정은 3,000개까지 저장할 수 있습니다. 파일의 일정이 ' + list.length + '개입니다.'); return; }
             if (!window.confirm('내가 직접 넣은 일정 ' + curEv.length + '개를 지우고, 파일의 일정 ' + list.length + '개로 바꿉니다.\n각 서비스에서 온 내역과 메모는 그대로 둡니다.' + (p.recurring ? '\n반복 일정 ' + p.recurring + '개는 첫 번째 날만 들어옵니다.' : '') + '\n\n지운 일정은 되돌릴 수 없습니다. 지우기 전에 지금 일정을 파일(.ics)로 내려받아 둡니다.\n\n바꾸시겠습니까?')) return;
             try {   /* 지우기 전에, 방금 읽어 둔 지금 일정(메모 포함)을 그대로 파일로 내려받습니다 */
-              if (cur.length) { var bb = new Blob([icsBuild(cur)], { type: 'text/calendar;charset=utf-8' }), bu = URL.createObjectURL(bb), ba = document.createElement('a'); ba.href = bu; ba.download = 'DATASMITH_내일정_대체전_' + ymd(today()) + '.ics'; document.body.appendChild(ba); ba.click(); ba.remove(); setTimeout(function () { URL.revokeObjectURL(bu); }, 30000); }
+              if (cur.length) { var bb = new Blob([icsBuild(cur)], { type: 'text/calendar;charset=utf-8' }), bu = URL.createObjectURL(bb), ba = document.createElement('a'); ba.href = bu; ba.download = '가록_내일정_대체전_' + ymd(today()) + '.ics'; document.body.appendChild(ba); ba.click(); ba.remove(); setTimeout(function () { URL.revokeObjectURL(bu); }, 30000); }
             } catch (e) { if (!window.confirm('지금 일정을 파일로 내려받지 못했습니다. 그래도 바꾸시겠습니까?')) return; }
             var ids = curEv.map(function (r) { return r.id; });
             (function del() {

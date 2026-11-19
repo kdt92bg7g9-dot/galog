@@ -78,8 +78,8 @@
  "에는 남긴 기록이 없습니다. 한 번 더 누르면 그 전 2주를 봅니다": " — no records. Tap again to see the 2 weeks before that",
  "2주 더 보기": "Show 2 more weeks",
  "더 불러오지 못했습니다": "Couldn't load more",
- "DATASMITH 다이어리": "DATASMITH Diary",
- "DATASMITH 다이어리 — 오늘의 기분과 한 줄, 그날 남긴 기록을 한눈에. 메모판": "DATASMITH Diary — today's mood, a line, and that day's records at a glance. Sticky notes too",
+ "DATASMITH 다이어리": "Galog Diary",
+ "DATASMITH 다이어리 — 오늘의 기분과 한 줄, 그날 남긴 기록을 한눈에. 메모판": "Galog Diary — today's mood, a line, and that day's records at a glance. Sticky notes too",
  "불러오는 중": "Loading",
  "계획서": "",
  "@diary/app.js": {
@@ -132,6 +132,10 @@
   "<span class=\"grow\"></span><button type=\"button\" class=\"dy-btn pri\" id=\"pi-ok\">붙이기</button></div>": "<span class=\"grow\"></span><button type=\"button\" class=\"dy-btn pri\" id=\"pi-ok\">Stick</button></div>"
  },
  "@cmp": {},
- "DATASMITH 메모지": "DATASMITH Sticky notes",
- "DATASMITH 메모지 — 붙여 둔 메모와 알림을 한곳에서": "DATASMITH Sticky notes — your notes and reminders in one place"
+ "DATASMITH 메모지": "Galog Sticky notes",
+ "DATASMITH 메모지 — 붙여 둔 메모와 알림을 한곳에서": "Galog Sticky notes — your notes and reminders in one place",
+ "가록 다이어리": "Galog Diary",
+ "가록 다이어리 — 오늘의 기분과 한 줄, 그날 남긴 기록을 한눈에. 메모판": "Galog Diary — today's mood, a line, and that day's records at a glance. Sticky notes too",
+ "가록 메모지": "Galog Sticky notes",
+ "가록 메모지 — 붙여 둔 메모와 알림을 한곳에서": "Galog Sticky notes — your notes and reminders in one place"
 }

@@ -1,4 +1,4 @@
-/* DATASMITH 베타 테스트 표시 — 이 파일 하나가 베타 관련 화면 표시를 전부 담당합니다.
+/* 가록 베타 테스트 표시 — 이 파일 하나가 베타 관련 화면 표시를 전부 담당합니다.
  *
  * 정식 서비스로 바꿀 때 (대표님이 「정식 오픈」이라고 말씀하시면):
  *   방법 1 (가장 빠름, 1줄)  : 아래 BETA_ON 을 false 로 바꾸면 모든 베타 표시가 즉시 사라집니다.
@@ -16,13 +16,13 @@
 
   var NOTICE = '지금은 오픈 베타(OBT) 중입니다';
   var TEXT = [
-    'DATASMITH는 정식 오픈을 준비하는 <b>오픈 베타 테스트(OBT)</b> 중입니다. 누구나 가입해 무료로 써 볼 수 있는 시험 운영 단계입니다. 정식 오픈 전까지는 아래 점들을 미리 알려드립니다.',
+    '가록은 정식 오픈을 준비하는 <b>오픈 베타 테스트(OBT)</b> 중입니다. 누구나 가입해 무료로 써 볼 수 있는 시험 운영 단계입니다. 정식 오픈 전까지는 아래 점들을 미리 알려드립니다.',
     '기능과 화면이 미리 알림 없이 바뀌거나, 서비스가 잠시 멈출 수 있습니다.',
     '<b>내 데이터는 베타 기간에도 똑같이 지킵니다.</b> 계정마다 따로 저장해서 나만 볼 수 있고, 관리 화면에서도 이메일 같은 개인정보는 가려서 다룹니다. 다만 베타 서비스라 오류나 장애로 기록이 사라지거나 바뀌는 일을 완전히 막지는 못하며, 그때의 책임은 <a href="/policies/terms.html">이용약관 제21조</a>에 따라 제한됩니다(운영자의 고의나 중대한 과실은 법에 따라 책임집니다).',
-    '중요한 기록은 「내 계정 → 통합 백업」으로 내려받아 따로 보관해 주시길 바랍니다. 불편한 점은 <a href="#" data-ds-beta-chat>화면 아래 문의 창</a>이나 <a href="mailto:admin@datasmith.co.kr?subject=%5BDATASMITH%20%EB%B2%A0%ED%83%80%20%EC%9D%98%EA%B2%AC%5D">admin@datasmith.co.kr</a>로 알려 주시면 큰 도움이 됩니다.'
+    '중요한 기록은 「내 계정 → 통합 백업」으로 내려받아 따로 보관해 주시길 바랍니다. 불편한 점은 <a href="#" data-ds-beta-chat>화면 아래 문의 창</a>이나 <a href="mailto:admin@datasmith.co.kr?subject=%5B%EA%B0%80%EB%A1%9D%20%EB%B2%A0%ED%83%80%20%EC%9D%98%EA%B2%AC%5D">admin@datasmith.co.kr</a>로 알려 주시면 큰 도움이 됩니다.'
   ];
 
-  /* 앱처럼 쓰기 안내 — DATASMITH는 웹 애플리케이션이라 앱스토어·구글 플레이에 없습니다. 홈 화면·즐겨찾기 추가를 권합니다. */
+  /* 앱처럼 쓰기 안내 — 가록은 웹 애플리케이션이라 앱스토어·구글 플레이에 없습니다. 홈 화면·즐겨찾기 추가를 권합니다. */
   var UA = navigator.userAgent || '';
   var IOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var ANDROID = /Android/.test(UA), MAC = /Macintosh|Mac OS X/.test(UA) && !IOS, MOBILE = IOS || ANDROID;
@@ -86,7 +86,7 @@
   function sheet(toInstall) {
     if (document.getElementById('ds-beta-ov')) return;
     var ov = document.createElement('div'); ov.id = 'ds-beta-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', NOTICE);
-    ov.innerHTML = '<div class="bx"><h2>' + NOTICE + '</h2><p style="margin:0">' + TEXT[0] + '</p><ul><li>' + TEXT[1] + '</li><li>' + TEXT[2] + '</li><li>' + TEXT[3] + '</li></ul>' + (INSTALLED ? '' : '<div class="ins" id="ds-beta-ins"><h3>앱처럼 쓰려면</h3><p>DATASMITH는 웹 애플리케이션이라 앱스토어·구글 플레이에서는 내려받을 수 없습니다. 홈 화면(또는 즐겨찾기)에 추가해 두면 아이콘으로 바로 열 수 있습니다.</p><p>' + INS_STEPS + '</p></div>') + '<button type="button">확인</button></div>';
+    ov.innerHTML = '<div class="bx"><h2>' + NOTICE + '</h2><p style="margin:0">' + TEXT[0] + '</p><ul><li>' + TEXT[1] + '</li><li>' + TEXT[2] + '</li><li>' + TEXT[3] + '</li></ul>' + (INSTALLED ? '' : '<div class="ins" id="ds-beta-ins"><h3>앱처럼 쓰려면</h3><p>가록은 웹 애플리케이션이라 앱스토어·구글 플레이에서는 내려받을 수 없습니다. 홈 화면(또는 즐겨찾기)에 추가해 두면 아이콘으로 바로 열 수 있습니다.</p><p>' + INS_STEPS + '</p></div>') + '<button type="button">확인</button></div>';
     function close() { ov.remove(); document.removeEventListener('keydown', key, true); }
     function key(e) { if (e.key === 'Escape') close(); }
     ov.addEventListener('click', function (e) {

@@ -1,4 +1,4 @@
-/* DATASMITH 올해의 기록 (v3.43.0, 2026-11-16 대표 지시)
+/* 가록 올해의 기록 (v3.43.0, 2026-11-16 대표 지시)
    · 서버 함수 ds_year_wrap(sql/1172)이 본인의 그해 숫자를 모아 줍니다(팩스 보고서와 같은 계산). 이 화면은 읽기만 합니다.
    · 「공유 이미지」는 이 기기에서 그림으로 만들고 서버로 보내지 않습니다. 금액·이름(반려동물 이름 포함)은 넣지 않고 횟수·날 수만 넣습니다.
    · 사용자가 쓴 글자는 화면에 넣을 때 esc() 로 거릅니다. 서버 호출은 Supabase 만 씁니다. */
@@ -104,7 +104,7 @@
     var yb = t.closest && t.closest('[data-y]'); if (yb) { S.y = +yb.getAttribute('data-y'); S.W = null; draw(); return load(); }
     if (t.closest && t.closest('#yr-make')) {
       var out = $('yr-out'); if (!out || !S.W) return;
-      var cv = make(), name = 'DATASMITH_' + S.W.year + '_올해의기록.png';
+      var cv = make(), name = '가록_' + S.W.year + '_올해의기록.png';
       cv.toBlob(function (blob) {
         if (!blob) return;
         var url = URL.createObjectURL(blob), file = null; try { file = new File([blob], name, { type: 'image/png' }); } catch (x) {}

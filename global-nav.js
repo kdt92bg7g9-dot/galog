@@ -4,7 +4,7 @@
    화면을 열 때마다 먼저 나온 안내 하나만 보이게 합니다. 나머지는 다음에 열 때 차례가 옵니다. 되돌리기: 이 블록 삭제(없으면 모두 보임) */
 window.DS_NUDGE = window.DS_NUDGE || (function () { var who = null; return { take: function (n) { if (!who) who = n; return who === n; }, who: function () { return who; } }; })();
 /* v2.34.36 클릭재킹 방지: GitHub Pages 는 X-Frame-Options 헤더를 지정할 수 없어, 다른 사이트의 프레임 안에서 열리면 숨기고 최상위로 이동합니다.
-   같은 사이트(DATASMITH 런처)의 프레임 안에서는 정상 동작합니다. */
+   같은 사이트(가록 런처)의 프레임 안에서는 정상 동작합니다. */
 (function () { try { if (window.top !== window.self) { void window.top.location.href; } } catch (e) { try { document.documentElement.style.display = 'none'; window.top.location = window.self.location; } catch (_) {} } })();
 /* v2.74.0 BRAND: 서비스별 포인트 색 — <html data-ds-brand> 지정 + datasmith-brand.css 를 head 맨 끝에 연결(되돌리기: 이 블록 삭제) */
 (function () { try {
@@ -25,7 +25,7 @@ window.DS_NUDGE = window.DS_NUDGE || (function () { var who = null; return { tak
    위쪽 띠·BI 소개에서 함께 씁니다. 움직임 줄이기 설정이면 움직이지 않습니다. */
 window.DS_PEN = window.DS_PEN || function (h) {
   h = h || 34;
-  return '<svg class="ds-pen" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60" width="' + h + '" height="' + h + '" role="img" aria-label="DATASMITH" style="display:block;overflow:visible">'
+  return '<svg class="ds-pen" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60" width="' + h + '" height="' + h + '" role="img" aria-label="가록" style="display:block;overflow:visible">'
     + '<path class="ink" d="M20 54 q6 -6 12 0 t12 0" fill="none" stroke="#C3B4F2" stroke-width="2.8" stroke-linecap="round" pathLength="1"/>'
     + '<g class="pn"><polygon points="34,5 44,5 25,55 15,55" fill="#C3B4F2"/></g></svg>';
 };
@@ -53,7 +53,7 @@ window.DS_PEN = window.DS_PEN || function (h) {
    overview·purpose: 서비스 설명(검색·안내에 씀. v3.33.0부터 진입 소개 박스는 없음) · logo: /brand/ 로고 파일 접두 · tierOnly: 전용 등급(있으면 해당 등급만 이용)
    features: 로그인 화면 「서비스 둘러보기」에 나오는 주요 기능 목록 — 기능이 추가·변경되면 여기도 함께 고칩니다(운영 원칙 10) · access/accessNote: 필요 플랜 안내 */
 window.DS_SERVICES = [
-  { key: 'home',  name: 'DATASMITH',       desc: '통합 홈',                url: '/',                    prefix: '/__home__',        light: '#101822', dark: '#F4F3EF' },
+  { key: 'home',  name: '가록',       desc: '통합 홈',                url: '/',                    prefix: '/__home__',        light: '#101822', dark: '#F4F3EF' },
   { key: 'asset', svc: 'asset', cat: 'wealth', logo: 'asset', name: 'Asset', desc: '함께 사용하는 가계부', url: '/semteo/',    prefix: '/asset', light: '#2B4C7E', dark: '#8FBFE3',
     overview: '날마다 쓰는 수입·지출과 가진 물건·고정비를 한곳에 적고, 가족과 함께 보는 가계부 서비스입니다.',
     purpose: '이번 달에 얼마가 들어오고 나갔는지, 가진 물건이 지금 얼마의 가치인지 근거와 함께 보여 줍니다.',
@@ -114,7 +114,7 @@ window.DS_LOGO = (function () {
   // 로고 파일은 브라우저에 30일 캐시됩니다. 로고 색·모양을 바꾸면 LOGO_REV 를 올려 새 파일을 받게 합니다.
   var LOGO_REV = '20261112a';
   function file(k, theme) { return '/brand/' + (k === 'home' ? 'datasmith' : k) + '-' + theme + (PNG[k] ? '.png' : '.svg') + '?v=' + LOGO_REV; }
-  /* 서비스 로고: 「DATASMITH Pet」 가로 로고 대신 정사각형 마크(P/ 등) + 서비스 이름. 홈(home)만 DATASMITH 가로 로고를 씁니다 */
+  /* 서비스 로고: 「가록 Pet」 가로 로고 대신 정사각형 마크(P/ 등) + 서비스 이름. 홈(home)만 가록 가로 로고를 씁니다 */
   /* 서비스 마크: 「/」(서비스 색) + 그림 기호(금고·발바닥·이력서·아령·봉투·가게). 2026-11-12 대표 결정 — 글자(A/ P/ …)는 알아보기 어렵다는 의견.
      그림은 scripts/marks-data.js 가 원본이고, `node scripts/build-marks.js` 가 아래 PIC 를 다시 써넣습니다. 각 층: 앞 글자 f = 칠하기, c = 파내기. */
   /*PIC-START*/var PIC = {"asset":["fM10 2 H90 Q98 2 98 10 V80 Q98 88 90 88 H10 Q2 88 2 80 V10 Q2 2 10 2 Z","fM14 88 H32 V100 H14 Z","fM68 88 H86 V100 H68 Z","cM15 15 H85 V75 H15 Z","fM22 22 H78 V68 H22 Z","cM41 45 a15 15 0 1 0 30 0 a15 15 0 1 0 -30 0 Z","fM50 45 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z","cM30 36 H37 V54 H30 Z"],"pet":["fM50 46 C67 46 82 61 82 76 C82 91 67 93 50 87 C33 93 18 91 18 76 C18 61 33 46 50 46 Z","fM9 36 a11 12 0 1 0 22 0 a11 12 0 1 0 -22 0 Z","fM27 15 a11.5 13 0 1 0 23 0 a11.5 13 0 1 0 -23 0 Z","fM50 15 a11.5 13 0 1 0 23 0 a11.5 13 0 1 0 -23 0 Z","fM69 36 a11 12 0 1 0 22 0 a11 12 0 1 0 -22 0 Z"],"cv":["fM8 0 H60 L90 30 V100 H8 Z","cM62 9 L81 28 H62 Z","cM25 40 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0 Z","cM20 68 C20 53 48 53 48 68 V70 H20 Z","cM56 46 H78 V54 H56 Z","cM56 62 H78 V70 H56 Z","cM20 80 H78 V88 H20 Z"],"workout":["fM0 30 H13 V70 H0 Z","fM17 12 H36 V88 H17 Z","fM36 41 H64 V59 H36 Z","fM64 12 H83 V88 H64 Z","fM87 30 H100 V70 H87 Z"],"envelope":["fM0 36 L50 64 L100 36 V100 H0 Z","fM20 0 H80 V40 L50 57 L20 40 Z","cM40 22 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0 Z"],"business":["fM12 0 H88 L100 30 A16.7 12 0 0 1 66.7 30 A16.7 12 0 0 1 33.3 30 A16.7 12 0 0 1 0 30 Z","fM10 47 H90 V100 H10 Z","cM20 57 H48 V80 H20 Z","cM58 57 H80 V100 H58 Z"],"project":["fM4 0 H18 V100 H4 Z","fM18 4 H98 L80 37 L98 70 H18 Z","cM31 37 L40 28 L50 38 L69 19 L78 28 L50 56 Z"]};/*PIC-END*/
@@ -136,9 +136,9 @@ window.DS_LOGO = (function () {
   function html(k, theme, h) {
     var nm = k.charAt(0).toUpperCase() + k.slice(1); if (k === 'cv') nm = 'CV';
     if (k !== 'home' && PIC[k]) return '<span role="img" aria-label="' + nm + '" style="display:inline-flex;align-items:center;gap:' + Math.round(h * 0.6) + 'px;vertical-align:middle;line-height:1">' + mark(k, Math.round(h * 1.75)) + '<b style="font-size:' + Math.round(h * 1.15) + 'px;font-weight:700;letter-spacing:-.01em">' + nm + '</b></span>';
-    if (k === 'home') return '<img src="/brand/mark.svg?v=' + LOGO_REV + '" alt="DATASMITH" style="display:block;height:' + Math.round(h * 1.75) + 'px;width:' + Math.round(h * 1.75) + 'px">';
+    if (k === 'home') return '<img src="/brand/mark.svg?v=' + LOGO_REV + '" alt="가록" style="display:block;height:' + Math.round(h * 1.75) + 'px;width:' + Math.round(h * 1.75) + 'px">';
     if (!R[k] && !PNG[k]) return '<b style="font-size:' + Math.round(h * 0.8) + 'px;letter-spacing:.02em">' + nm + '</b>';
-    var alt = k === 'home' ? 'DATASMITH' : nm;
+    var alt = k === 'home' ? '가록' : nm;
     if (PNG[k]) return '<img src="' + file(k, theme) + '" alt="' + alt + '" style="display:block;height:' + h + 'px;width:auto">';
     return '<span style="display:inline-block;position:relative;overflow:hidden;vertical-align:middle;height:' + h + 'px;width:' + (h * R[k]).toFixed(1) + 'px">'
       + '<img src="' + file(k, theme) + '" alt="' + alt + '" style="position:absolute;max-width:none;display:block;height:' + (h * 2.2).toFixed(1) + 'px;width:auto;left:' + (-h * 0.6).toFixed(1) + 'px;top:' + (-h * 0.6).toFixed(1) + 'px"></span>';
@@ -157,11 +157,11 @@ window.DS_LOGO = (function () {
     if (t == null) return t;
     return String(t)
       .replace(/R[ÉE]SUM[ÉE]\s*ARCHIVE/gi, 'CV').replace(/LIVFOLIO/gi, 'Asset').replace(/MOAPET/gi, 'Pet')
-      .replace(/LIVERA\s*OS/gi, 'DATASMITH').replace(/LIVERA/gi, 'DATASMITH')
+      .replace(/LIVERA\s*OS/gi, '가록').replace(/LIVERA/gi, '가록')
       .replace(/(^|[^A-Za-z])business(?=\s*이용)/g, '$1Business')
       .replace(/(등급이?\s*)(free|plus|premium|elite|master|business|super)(?![A-Za-z])/gi, function (m, a, t) { return a + t.charAt(0).toUpperCase() + t.slice(1).toLowerCase(); })
       .replace(/(^|[^A-Za-z0-9_\/.@-])(free|plus|premium|elite|master|super)(?![A-Za-z0-9_\/@-])/g, function (m, a, t) { return a + t.charAt(0).toUpperCase() + t.slice(1); })
-      .replace(/DATASMITH\s+DATASMITH/g, 'DATASMITH');
+      .replace(/가록\s+가록/g, '가록');
   };
 })();
 (function () { try { if (!sessionStorage.getItem('ds.sv')) { sessionStorage.setItem('ds.sv', '1'); var l = localStorage.getItem('ds.last'); if (l) localStorage.setItem('ds.prev', l); localStorage.setItem('ds.last', String(Date.now())); } } catch (e) {} })();
@@ -255,7 +255,7 @@ function __dsMountSvc() {
     t.insertBefore(box, t.firstChild);
   }
 }
-/* DATASMITH 공통 레이아웃 레이어 (v2.14.0)
+/* 가록 공통 레이아웃 레이어 (v2.14.0)
    · v2.13.0: 알림 벨 클릭 시 통합 알림 팝오버(모든 서비스 공용, my_notifications 단일 소스) —
      항목 클릭 시 읽음 처리 후 해당 서비스로 이동. 모바일 터치 영역 확대.
    · v2.7.0: 모바일(767px 이하)에서 공통 상단 바를 compact 하게 — 높이 40px, 여백·간격 축소.
@@ -265,11 +265,11 @@ function __dsMountSvc() {
      좌측 메뉴 드로어가 있는 서비스(window.DS_NAV_DRAWER=1)에는 모바일용 햄버거(#cb-menu)를 제공하며,
      알림 배지에 서비스 자체 알림 수 병합(window.__dsCbBadgeOverride)을 지원합니다.
    · 이 파일이 모든 페이지(계정·관리·로그인·정책·Asset·Pet·CV·향후 신규 포함)에
-     공통 상단 바(#ds-cbar)를 자동 주입합니다. DATASMITH 홈만 자체 #os-bar 가 공통 바 역할을 하며
+     공통 상단 바(#ds-cbar)를 자동 주입합니다. 가록 홈만 자체 #os-bar 가 공통 바 역할을 하며
      이중 주입하지 않습니다(window.__DS_NAV_NOBAR=1). 규격은 파일 말단 공통 상단 바 섹션 참고.
    · 이 파일이 모든 페이지에서 수행하는 공통 역할:
      1) 단일 폰트(Pretendard)·디자인 토큰 주입  2) 입문 등급 상시 안내 배너
-     3) 로그인 직후 플랜 환영 알림  4) Asset 사이드바의 「DATASMITH로 돌아가기」 유지
+     3) 로그인 직후 플랜 환영 알림  4) Asset 사이드바의 「가록으로 돌아가기」 유지
    · 기존 인증 시스템·로그아웃 로직은 변경하지 않습니다. */
 (function () {
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
@@ -288,7 +288,7 @@ function __dsMountSvc() {
     document.head.appendChild(css);
   }
 
-  /* v2.3.0: 사이드바 「DATASMITH로 돌아가기」 주입을 제거했습니다 — DATASMITH 이동은 공통 상단 바의 로고가 담당합니다.
+  /* v2.3.0: 사이드바 「가록으로 돌아가기」 주입을 제거했습니다 — 가록 이동은 공통 상단 바의 로고가 담당합니다.
      Asset(Next.js)는 하이드레이션 때 body 를 다시 그리며 주입 노드를 지울 수 있어,
      공통 상단 바·배너가 사라지면 즉시 복원하는 감시를 돌립니다(구조적 복원 — z-index 회피책이 아님). */
   function ensureCommon() {
@@ -602,8 +602,8 @@ function __dsMountSvc() {
 
 
 /* ============================================================
-   DATASMITH 공통 상단 바 (v2.0.0) — OS 전체 페이지 공통 레이아웃 정책
-   · DATASMITH 홈(window.__DS_NAV_NOBAR=1)은 자체 #os-bar 가 공통 바 역할을 하므로 이중 주입하지 않습니다.
+   가록 공통 상단 바 (v2.0.0) — OS 전체 페이지 공통 레이아웃 정책
+   · 가록 홈(window.__DS_NAV_NOBAR=1)은 자체 #os-bar 가 공통 바 역할을 하므로 이중 주입하지 않습니다.
    · 그 외 모든 페이지(계정 · 관리 · 로그인 · 정책 · Asset · Pet · CV · 향후 신규 포함)에
      sticky 공통 바를 자동 주입합니다 — 페이지가 global-nav.js 만 넣으면 됩니다.
    · 로고=홈 이동 · 현재 위치 표시 · 알림(읽지 않은 수) · 계정 · 로그아웃.
@@ -669,11 +669,11 @@ function __dsMountCbar() {
     ['/community', '커뮤니티'], ['/account.html', '내 계정 · 플랜'], ['/admin-codes.html', '이용 코드 관리'], ['/admin-credits.html', 'Credit 관리'],
     ['/admin-members.html', '권한 관리'], ['/login.html', '로그인'], ['/policies/', '정책·약관']
   ];
-  var base = 'DATASMITH';
+  var base = '가록';
   for (var i = 0; i < LOCS.length; i++) { if (path.indexOf(LOCS[i][0]) === 0) { base = LOCS[i][1]; break; } }
   var isLogin = path.indexOf('/login.html') === 0;
-  /* v2.37.4: 공식 로고 — 서비스 안에서는 해당 서비스 로고(DATASM/TH | 서비스명), 그 외는 DATASMITH 대표 로고 */
-  /* v2.37.4: 공식 로고 — 서비스 안에서는 해당 서비스 로고(DATASM/TH | 서비스명), 그 외는 DATASMITH 대표 로고 */
+  /* v2.37.4: 공식 로고 — 서비스 안에서는 해당 서비스 로고(DATASM/TH | 서비스명), 그 외는 가록 대표 로고 */
+  /* v2.37.4: 공식 로고 — 서비스 안에서는 해당 서비스 로고(DATASM/TH | 서비스명), 그 외는 가록 대표 로고 */
   var svcKey = 'home';
   for (var __i = 0; __i < window.DS_SERVICES.length; __i++) { var __x = window.DS_SERVICES[__i]; if (__x.key !== 'home' && path.indexOf(__x.prefix) === 0) svcKey = __x.key; }
   function __dsLogo(k, theme, h) { var b = window.DS_LOGO.bare ? window.DS_LOGO.bare(k, 28) : window.DS_LOGO.html(k, theme, h); return /class="ds-slash"/.test(b) && window.DS_PEN ? window.DS_PEN(34) : b; }
@@ -684,7 +684,7 @@ function __dsMountCbar() {
     (window.DS_NAV_DRAWER
       ? '<button type="button" class="cb-ic cb-menu" id="cb-menu" aria-label="메뉴 열기"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button>'
       : '')
-    + '<a class="cb-brand" href="/" aria-label="DATASMITH 홈">' + __dsLogo(svcKey, 'on-dark', 14) + '</a>'
+    + '<a class="cb-brand" href="/" aria-label="가록 홈">' + __dsLogo(svcKey, 'on-dark', 14) + '</a>'
     + '<span class="cb-loc" id="cb-loc"></span>'
     + '<span class="cb-sp"></span>'
     + '<span class="cb-lang" role="group" aria-label="Language"><a href="#" data-ds-lang-to="kr" lang="ko"><span>KR</span></a><a href="#" data-ds-lang-to="en" lang="en"><span>EN</span></a></span>'
@@ -846,11 +846,11 @@ function __dsMountCbar() {
   });
 
   /* ===== v2.13.0: 통합 알림 팝오버 — 벨 클릭이 어느 화면에서나 같은 알림 목록을 엽니다 =====
-     · 데이터는 my_notifications(RPC) 한 곳 — DATASMITH 홈·Asset 알림 센터와 같은 저장소(public.datasmith_notifications)입니다.
+     · 데이터는 my_notifications(RPC) 한 곳 — 가록 홈·Asset 알림 센터와 같은 저장소(public.datasmith_notifications)입니다.
      · 항목 클릭 → 읽음 처리 후 해당 서비스 화면(href)으로 이동. 「모두 읽음」 지원.
      · 벨은 원래 <a href="/?panel=notif"> (JS 미동작 시 폴백 링크로 남깁니다). */
   var pop = null, popOpen = false, popItems = null, popLoaded = false;
-  function popSvc(s) { return ({ asset: '장부', pet: '돌봄', cv: '이력서', workout: '스포츠', business: '매출·손익 (Business)', envelope: '경조사 (Envelope)', os: 'DATASMITH' })[s] || 'DATASMITH'; }
+  function popSvc(s) { return ({ asset: '장부', pet: '돌봄', cv: '이력서', workout: '스포츠', business: '매출·손익 (Business)', envelope: '경조사 (Envelope)', os: '가록' })[s] || '가록'; }
   function popEsc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -1015,7 +1015,7 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
 
 
 /* ============================================================
-   DATASMITH 공통 문장 줄바꿈 (v2.34.61) — Datasmith · Asset · Pet · CV 모두 적용
+   가록 공통 문장 줄바꿈 (v2.34.61) — Datasmith · Asset · Pet · CV 모두 적용
    · 한글 단어 중간에서 끊기지 않게(word-break: keep-all), 마지막 줄에 한두 글자만 남지 않게(text-wrap: pretty/balance).
    · 안내 문구(UI 설명)에 한해, 문장이 끝나는 자리(…다. …요. …!)에서 자연스럽게 줄을 바꿉니다(Shift+Enter 와 같은 효과).
      이용자가 쓴 글(메모·게시물·입력창)에는 적용하지 않습니다.
@@ -1245,7 +1245,7 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
     var w = document.createElement('div'); w.id = 'ds-acsh'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', '내 계정');
     w.innerHTML = '<div class="sh"><div class="hd"><span class="who"><span class="av" aria-hidden="true">' + esc(ini) + '</span><span class="nm"><b>' + esc(u.name || '이름 없음') + '</b><span>' + esc(u.email) + '</span>' + (isSuper() ? '<span class="tag">최고관리자</span>' : '') + '</span></span>'
       + '<button type="button" class="x" data-x="1" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
-      + row('/account.html#pw-card', 'user', '비밀번호 바꾸기', 'DATASMITH 로그인 비밀번호')
+      + row('/account.html#pw-card', 'user', '비밀번호 바꾸기', '가록 로그인 비밀번호')
       + row('/account.html#notif', 'bell', '알림 설정', '받을 알림 고르기')
       + row('/support.html', 'help', '문의하기', 'admin@datasmith.co.kr')
       + row('/policies/terms.html', 'doc', '이용약관')
