@@ -1155,7 +1155,7 @@ function scanResultHTML(res, text) {
   });
   const groups = [...gmap.values()].sort((a, b) => b.maxPct - a.maxPct);
   const sentence = res.pct >= 40
-    ? `등록한 알러지와 같은 성분이 <b>${hitN}개</b> 있습니다. 이 사료는 <b>알러지를 일으킬 수 있습니다.</b>`
+    ? `등록한 알러지와 같은 성분이 <b>${hitN}개</b> 들어 있습니다. 먹이기 전에 <b>수의사와 상의해 보시길 바랍니다.</b>`
     : res.pct >= 15
       ? `같은 성분은 없지만 비슷하게 반응할 수 있는 성분이 <b>${hitN}개</b> 있습니다. 먹인 뒤 잘 지켜봐 주시길 바랍니다.`
       : `등록한 알러지와 겹치는 성분은 없습니다. 다만 처음 먹는 단백질은 조금씩 먹여 보시길 바랍니다.`;
@@ -1250,7 +1250,7 @@ function runScan(text, silent) {
   S.scans.push({ ts: new Date().toISOString(), pct: res.pct, hits: res.hits.length, title: res.hits.length ? res.hits[0].label + ' 외 ' + (res.hits.length - 1) + '개' : '일치 없음' });
   S.scans = S.scans.slice(-8);
   save(); renderRail();
-  if (!silent) toast(res.pct >= 40 ? `위험도 ${res.pct}%(참고용) · 급여 전 성분을 다시 확인하고, 걱정되면 수의사와 상담해 주세요` : `성분표를 확인했습니다 · 위험도 ${res.pct}%`, res.pct >= 40 ? 'sig' : '');
+  if (!silent) toast(res.pct >= 40 ? `위험도 ${res.pct}%(참고용) · 먹이기 전에 수의사와 상의해 보시길 바랍니다` : `성분표를 확인했습니다 · 위험도 ${res.pct}%`, res.pct >= 40 ? 'sig' : '');
 }
 
 /* =========================================================

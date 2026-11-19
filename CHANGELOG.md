@@ -1,3 +1,7 @@
+## v3.53.262 (2026-11-20)
+- service-gate.js: 2단계 인증 계정이 코드 입력 전(aal1 → aal2 필요)이면 권한 검사를 건너뛰고 화면을 열어 global-nav.js mfaGate 가 코드 창을 띄우게 함. has_service_access · my_membership 이 MFA_REQUIRED 로 거절해도 같은 처리. 거절 안내는 늘 generic — 끝난 플랜의 「플랜 업그레이드」 안내를 더 띄우지 않음(예전: block → window.stop 으로 global-nav.js 가 안 읽혀 코드 창이 못 뜸).
+- 돌봄 성분 분석 말투를 단정에서 권유로(대표 지시 — 의학적 단정 금지): 결과 문장 「이 사료는 알러지를 일으킬 수 있습니다」 → 「먹이기 전에 수의사와 상의해 보시길 바랍니다」, 단계 설명(engine.js levelOf avoid · warn)과 알림 글도 같은 말로(해요체 「주세요」도 고침). 영어 함께.
+
 ## v3.53.261 (2026-11-20)
 - 장부: applyColors 가 --s-me · --s-fam · --s-store 를 'important' 로 넣음 — garok-colors.css 의 !important 기본색이 고른 공간 색을 덮던 문제(2026-11-19 색 통일 이후).
 

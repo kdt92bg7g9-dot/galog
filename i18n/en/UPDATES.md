@@ -1,3 +1,8 @@
+## v3.53.262 — Smoother sign-in with 2-step verification, and more careful ingredient notes (2026-11-20)
+
+- Fixed an issue where accounts with 2-step verification saw the wrong message after signing in. The code entry screen now opens right away.
+- When a food's ingredients overlap with a registered allergy, Care now suggests checking with your vet before feeding.
+
 ## v3.53.261 — Space colors now apply right away (2026-11-20)
 
 - Fixed an issue where the space color you picked in Settings didn't show on tab underlines, buttons, and bars.

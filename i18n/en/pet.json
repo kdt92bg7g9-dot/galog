@@ -7109,5 +7109,9 @@
  "등록한 알러지 <b>${esc(g.petLabel)}</b>${gwa(g.petLabel)} 비슷하게 반응할 수 있는 <b>${esc(g.label)}</b> 성분입니다.": "Similar reactions to your registered allergen <b>${esc(g.petLabel)}</b>${gwa(g.petLabel)} are possible with this <b>${esc(g.label)}</b> ingredient.",
  "등록한 알러지 <b>${esc(g.petLabel)}</b>${gwa(g.petLabel)} 같습니다.": "Matches your registered allergen <b>${esc(g.petLabel)}</b>${gwa(g.petLabel)}.",
  "<button type=\"button\" class=\"sf-pc sf-pc-m\" data-act=\"pet-picker\" aria-label=\"프로필 추가 · 관리\"><i aria-hidden=\"true\">＋</i><span>프로필</span></button>": "<button type=\"button\" class=\"sf-pc sf-pc-m\" data-act=\"pet-picker\" aria-label=\"Add or manage profiles\"><i aria-hidden=\"true\">＋</i><span>Profile</span></button>",
- "<button type=\"button\" class=\"sf-pc sf-pc-m\" data-act=\"pet-picker\" aria-label=\"프로필 추가 · 관리\">＋</button>": "<button type=\"button\" class=\"sf-pc sf-pc-m\" data-act=\"pet-picker\" aria-label=\"Add or manage profiles\">＋</button>"
+ "<button type=\"button\" class=\"sf-pc sf-pc-m\" data-act=\"pet-picker\" aria-label=\"프로필 추가 · 관리\">＋</button>": "<button type=\"button\" class=\"sf-pc sf-pc-m\" data-act=\"pet-picker\" aria-label=\"Add or manage profiles\">＋</button>",
+ "등록한 알러지와 같은 성분이 <b>${hitN}개</b> 들어 있습니다. 먹이기 전에 <b>수의사와 상의해 보시길 바랍니다.</b>": "<b>${hitN}</b> ingredients match a registered allergy. <b>Please check with your vet before feeding.</b>",
+ "위험도 ${res.pct}%(참고용) · 먹이기 전에 수의사와 상의해 보시길 바랍니다": "Risk ${res.pct}% (reference only) · Please check with your vet before feeding",
+ "등록한 알러지 성분이 들어 있습니다. 먹이기 전에 수의사와 상의해 보시길 바랍니다.": "Contains a registered allergen. Please check with your vet before feeding.",
+ "등록한 알러지와 겹치는 성분이 있습니다. 먹이기 전에 수의사와 상의해 보시길 바랍니다.": "Some ingredients overlap with a registered allergy. Please check with your vet before feeding."
 }

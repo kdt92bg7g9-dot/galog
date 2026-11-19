@@ -108,7 +108,10 @@
         location.replace('/login.html?next=' + encodeURIComponent(location.pathname + location.search)); return;
       }
       /* 홈페이지 조건 설정(최고관리자): 이 서비스가 차단돼 있으면 사유 안내. 최고관리자는 통과. 조회 실패(SQL 997 미적용 등)는 막지 않음 */
-      return dormGate(sb).then(function (dorm) { return dorm ? true : rpcRetry(sb, 'site_controls_get', undefined, 1); }).then(function (sc) {
+      /* 2단계 인증을 켠 계정인데 이번 로그인이 코드 입력 전이면(aal1) 서버가 MFA_REQUIRED 로 거절합니다.
+         권한 검사 대신 화면을 열어 두고, 공통 머리줄(global-nav.js mfaGate)이 코드 입력창을 띄우게 합니다(2026-11-20 — 예전에는 「플랜 업그레이드」가 잘못 떴음) */
+      var mfaWait = (sb.auth.mfa && sb.auth.mfa.getAuthenticatorAssuranceLevel) ? Promise.resolve(sb.auth.mfa.getAuthenticatorAssuranceLevel()).then(function (m) { var d = m && m.data; return !!(d && d.nextLevel === 'aal2' && d.currentLevel !== 'aal2'); }, function () { return false; }) : Promise.resolve(false);
+      return mfaWait.then(function (mw) { if (mw) { allow(); return 'mfa'; } return dormGate(sb); }).then(function (dorm) { return dorm === 'mfa' ? true : dorm ? true : rpcRetry(sb, 'site_controls_get', undefined, 1); }).then(function (sc) {
         if (sc === true) return true;
         var list = sc && !sc.error && Array.isArray(sc.data) ? sc.data : [];
         var hit = null;
@@ -124,9 +127,8 @@
         // 권한이 없으면 원인을 판정해 안내 화면을 선택합니다 (입문 등급 → 업그레이드 안내).
         return rpcRetry(sb, 'my_membership', undefined, 2).then(function (rm) {
           if (rm && rm.error && isNetErr(rm.error)) { block('net'); return; }
-          var m = rm && rm.data;
-          var paid = !!(m && m.tier && m.tier !== 'free' && (m.status === 'active' || m.status === 'grandfathered'));
-          block(paid ? 'generic' : 'free');
+          if (rm && rm.error && /MFA_REQUIRED/i.test(String(rm.error.message || ''))) { allow(); return; }   /* 2단계 인증 전: 코드 입력창(global-nav.js)에 맡김 */
+          block('generic');   /* 플랜은 2026-11-19 에 끝났으므로 「플랜 업그레이드」 안내는 띄우지 않습니다 */
         });
       }
       /* Workout: 플랜 개편(SQL 1020) 적용 전에는 기존처럼 모든 회원에게 열어 둡니다 (tier_info 조회가 되면 개편이 적용된 것으로 보고 플랜을 검사) */
@@ -136,6 +138,7 @@
       return rpcRetry(sb, 'has_service_access', { p_service: SVC }, 3).then(function (a) {
         if (a && a.data === true) { allow(); return; }
         if (a && a.error && isNetErr(a.error)) { block('net'); return; }
+        if (a && a.error && /MFA_REQUIRED/i.test(String(a.error.message || ''))) { allow(); return; }
         // Business: 마스터가 초대한 멤버는 이용 권한이 없어도 해당 사업장에 한해 입장합니다 (SQL 1015 가 없으면 이 호출은 실패하고 기존 안내를 그대로 보여 줍니다)
         if (SVC === 'business') {
           /* 메일 초대(Business 패밀리): 내 메일로 온 초대를 먼저 멤버로 바꿉니다(서버 규칙이 없으면 그냥 지나감) */
