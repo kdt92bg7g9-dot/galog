@@ -1,4 +1,5 @@
 ## v3.53.208 — galog.kr 로 옮김: 복제 사이트 안내가 새 주소에서 뜨던 것 고침 (2026-11-19)
+- 화면 · 로그인 · 공유 그림(og) · Everwalk 만들기 도구의 https://datasmith.co.kr 주소를 https://galog.kr 로(글꼴 · 스타일 허용 목록에는 두 주소 다). 옛 Asset 빌드 결과물 · 메일 함수는 그대로(옛 주소가 새 주소로 보내 줌). datasmith-move: 「DATASMITH가 새 이름 「가록」으로 새 단장했습니다」 안내를 3초 보이고 새 주소로(대표 지시 — 당황하지 않게).
 - 대표 「설정 다 해놨어」 뒤 galog.kr 에서 「이 주소는 가록 공식 사이트가 아닙니다」가 뜸(datasmith-shield.js 의 공식 주소 목록에 galog.kr 이 없었음) → galog.kr · www.galog.kr 더하고 안내 속 공식 주소도 galog.kr. 그 위에 보이던 「관리자 화면 ›」은 막힌 화면 위에 다른 단추가 남은 것.
 - scripts/protect-site.js 기본 주소 galog.kr(datasmith.co.kr 도 함께 허용), CNAME galog.kr, uptime 점검 주소 galog.kr.
 - 산책 날씨(walk-weather) Edge Function 허용 주소에 galog.kr 더해 다시 배포. 메일 · 탈퇴 함수 4개는 ALLOWED_ORIGINS 비밀값으로(원본에도 galog.kr 을 늘 허용하게 더해 둠 — 다음 배포 때 반영).

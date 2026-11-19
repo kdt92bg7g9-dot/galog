@@ -36,7 +36,7 @@ window.EW_LINK = function (user, md, go) {
       '<h1 id="ew-ds-h" style="font-size:19px;margin:0 0 10px;line-height:1.4">아이의 기록이<br>하루의 기록과 이어집니다</h1>' +
       '<p style="font-size:14px;line-height:1.7;margin:0 0 12px;color:#4e577f">가록에서는 병원비와 사료비를 가계부로 잇고, 접종 일정을 캘린더에서 함께 볼 수 있습니다. 가계부 · 운동 · 경조사 같은 다른 기록도 한 계정에 모입니다.</p>' +
       '<p style="font-size:12.5px;line-height:1.65;margin:0 0 18px;color:#6a7299">여기서 남긴 기록은 그대로 이어집니다. 같은 계정으로 한 번 더 로그인하시면 됩니다. 반려동물 밖의 서비스는 가록 플랜과 이용약관을 따릅니다.</p>' +
-      '<a id="ew-ds-go" href="https://datasmith.co.kr/pet/" style="display:grid;place-items:center;width:100%;min-height:48px;border-radius:999px;background:#3c54a8;color:#fff;font-size:15px;font-weight:700;text-decoration:none">가록에서 함께 보기</a>' +
+      '<a id="ew-ds-go" href="https://galog.kr/pet/" style="display:grid;place-items:center;width:100%;min-height:48px;border-radius:999px;background:#3c54a8;color:#fff;font-size:15px;font-weight:700;text-decoration:none">가록에서 함께 보기</a>' +
       '<button type="button" id="ew-ds-x" style="display:block;width:100%;min-height:44px;border:0;background:none;color:#4e577f;font:inherit;font-size:14px;margin-top:6px;cursor:pointer">닫기</button></div>';
     document.body.appendChild(d);
     function close() { d.remove(); try { a.focus(); } catch (e) { } }

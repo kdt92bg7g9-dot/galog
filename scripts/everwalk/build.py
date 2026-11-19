@@ -19,7 +19,7 @@ TOOLS = pathlib.Path(__file__).resolve().parent            # 만드는 도구(�
 SRC = TOOLS.parent.parent                                   # DATASMITH 저장소
 assert len(sys.argv) > 1, '쓰는 법: python3 scripts/everwalk/build.py <everwalk 저장소 경로>'
 HERE = pathlib.Path(sys.argv[1]).resolve(); assert (HERE / 'CNAME').exists(), 'everwalk 저장소 경로가 아닙니다(CNAME 없음)'
-DS = 'https://datasmith.co.kr'
+DS = 'https://galog.kr'
 TEXT = {'.html', '.js', '.webmanifest', '.json', '.css', '.txt'}
 LANG = 'kr'   # 2026-11-17 대표 결정: everwalk.app 은 국내용 · 한국어만(반려동물 전용). 영어판은 숨겨 둠 — 'en' 으로 돌리면 예전 영어판이 다시 만들어짐
 CARE_LINK = True   # 첫 화면 두 갈래(돌봄 기록으로 가는 길). sql/1188 을 운영에 넣고 관리 화면에서 「돌봄 기록 열기」를 켠 뒤 True 로 — 그 전에는 열리지 않는 길을 보이지 않게 함
