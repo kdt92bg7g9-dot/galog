@@ -1,3 +1,6 @@
+## v3.53.193 — Notification settings wording (2026-11-19)
+
+- Group names in notification settings now match the notification center.
 ## v3.53.192 — Notification center and care records refined (2026-11-19)
 
 - The notification center no longer runs off the screen.

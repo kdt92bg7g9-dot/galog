@@ -40,7 +40,10 @@
   function fsApply() { var v = fsGet(); if (v === '1') root.removeAttribute('data-ds-fs'); else if (root.getAttribute('data-ds-fs') !== v) root.setAttribute('data-ds-fs', v); }
   (function () {
     var st = document.createElement('style'); st.id = 'ds-fs-style';
-    st.textContent = 'html[data-ds-fs="2"]{zoom:1.12}html[data-ds-fs="3"]{zoom:1.25}html[data-ds-fs]{overflow-x:clip}html[data-ds-fs] body{overflow-x:clip}';
+    st.textContent = 'html[data-ds-fs="2"]{zoom:1.12}html[data-ds-fs="3"]{zoom:1.25}html[data-ds-fs]{overflow-x:clip}html[data-ds-fs] body{overflow-x:clip}'
+      /* 2026-11-19 대표 지적(글자를 키우면 떠 있는 창이 화면 밖으로 나가는 곳들): 키운 비율만큼 화면 너비 계산이 어긋나므로, 떠 있는 창들의 최대 너비를 키운 비율로 나눠 다시 잡습니다 */
+      + 'html[data-ds-fs="2"] :is(#ds-chat,#ds-coach,#ds-fb,#dsi-pop,#ds-live,#ds-rect,#ds-beta-bub,#ds-cnpop,#ds-eng,#ds-acsh .sh,#ds-skin-sh .sh){max-width:calc(100vw / 1.12 - 24px)!important}'
+      + 'html[data-ds-fs="3"] :is(#ds-chat,#ds-coach,#ds-fb,#dsi-pop,#ds-live,#ds-rect,#ds-beta-bub,#ds-cnpop,#ds-eng,#ds-acsh .sh,#ds-skin-sh .sh){max-width:calc(100vw / 1.25 - 24px)!important}';
     (document.head || root).appendChild(st);
   })();
   fsApply();
