@@ -111,7 +111,7 @@
       });
       var card = document.querySelector('.card'); if (!card || document.getElementById('ds-lhelp')) return;
       var d = document.createElement('details'); d.id = 'ds-lhelp'; d.setAttribute('data-ds-new', '2026-11-13');
-      d.innerHTML = '<summary>로그인이 안 되시나요?</summary><div class="opts">'
+      d.innerHTML = '<summary>로그인이 어려우십니까?</summary><div class="opts">'
         + '<button type="button" data-lh="pw">비밀번호가 생각나지 않습니다<small>이메일로 가입했다면 비밀번호를 다시 정하는 메일을 보내 드립니다</small></button>'
         + '<button type="button" data-lh="which">어떤 방법으로 가입했는지 모르겠습니다<small>구글을 눌러 가입했다면 「구글로 계속하기」, 이메일을 적어 가입했다면 「이메일로 계속하기」입니다</small></button>'
         + '<button type="button" data-lh="new">처음입니다<small>회원가입으로 바로 갑니다</small></button>'

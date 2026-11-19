@@ -1,3 +1,6 @@
+## v3.53.219 — Wording polish (2026-11-19)
+
+- Some on-screen wording was corrected for spelling and spacing.
 ## v3.53.218 — Screen polish (2026-11-19)
 
 - The notice for services ending soon now appears more smoothly.

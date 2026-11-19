@@ -417,7 +417,7 @@
 <div class="auth">
   <section class="auth-side">
     <div class="auth-brand"><div class="ko">가록<span>PET</span></div><div class="en">가록 PET</div></div>
-    <h1>한 아이의 하루를<br>한 곳에 모읍니다.</h1>
+    <h1>한 아이의 하루를<br>한곳에 모읍니다.</h1>
     <p class="auth-lead">급여·산책·접종·몸무게·알러지까지. 기록이 쌓이면 조심할 점을 먼저 알려 드립니다.</p>
     <ul class="auth-list">
       <li><b>01</b><div>성분표를 붙이면 알러지 위험을 알려 줍니다</div></li>
