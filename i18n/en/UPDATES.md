@@ -1,3 +1,8 @@
+## v3.53.235 — Select and delete assets, and filter by category (2026-11-19)
+
+- The asset list in Ledger has a Select button for deleting several rows at once, and category chips to show one category.
+- Saving an installment expense as an item now uses the full price, not one month's payment.
+- Recent entries appear under the one-line box so you can reuse a phrase, and tapping a row in “Coming up” opens its details.
 ## v3.53.234 — Set permissions for each person you share care with (2026-11-19)
 
 - In My account ▸ Sharing, you can turn View, Add, Edit and Delete on or off for each person who shares Care with you.

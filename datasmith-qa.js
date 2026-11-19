@@ -1080,8 +1080,21 @@
   function close() { var o = document.getElementById('ds-qa-pick'); if (o) o.remove(); }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
 
+  /* 최근 기록(2026-11-19 대표 지시 「최근에 기록한 문구를 다시 쓸 수 있게」): 「기록」을 누른 한 줄을 이 기기에만 8개까지 남겨,
+     입력 칸 아래 칩으로 보여 줍니다. 누르면 입력 칸에 다시 넣습니다(바로 기록하지 않음 — 금액 · 날짜를 고쳐 쓸 수 있게). 서버로 보내지 않습니다. */
+  var RCK = 'ds.qa.recent';
+  function rcScope() { return /^\/(pet|care)(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) ? 'pet' : 'led'; }
+  function rcAll() { try { var o = JSON.parse(ls(RCK) || 'null'); return (o && typeof o === 'object') ? o : {}; } catch (e) { return {}; } }
+  function rcAdd(t) { t = String(t || '').trim().slice(0, 80); if (t.length < 2) return; var o = rcAll(), k = rcScope(), L = (o[k] || []).filter(function (x) { return x !== t; }); L.unshift(t); o[k] = L.slice(0, 8); ls(RCK, JSON.stringify(o)); rcPaint(); }
+  function rcPaint() {
+    var bx = document.getElementById('ds-qa-recent'); if (!bx) return;
+    var L = rcAll()[rcScope()] || [];
+    bx.hidden = !L.length;
+    bx.innerHTML = L.length ? '<span class="lb">최근 기록</span><span class="cs">' + L.map(function (t) { return '<button type="button" data-rc="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') + '<button type="button" class="cl" data-rc-clear="1" aria-label="최근 기록 모두 삭제">모두 삭제</button></span>' : '';
+  }
   function go(raw) {
     raw = String(raw || '').trim(); if (!raw || busy) return;
+    rcAdd(raw);
     /* 그 화면이 먼저 알아듣는 한 줄 명령(장부 semteo/app.js · 돌봄 pet/js/onecmd.js — 열기 · 만들기 · 고치기 · 지우기) */
     if (window.DS_LOCAL_CMD) { var lc = null; try { lc = window.DS_LOCAL_CMD(raw, false); } catch (e) { lc = null; } if (lc) { var i0 = document.getElementById('ds-qa-in'); if (i0) i0.value = ''; say('→ ' + esc(String(lc))); return; } }
     var res = memApply(raw, classify(raw));
@@ -1453,6 +1466,17 @@
       slot.appendChild(hd); slot.appendChild(f); slot.appendChild(msg); slot.appendChild(dm); MNT = [hd, f, msg, dm];
     } else { lede.parentNode.insertBefore(dm, lede.nextSibling); lede.parentNode.insertBefore(msg, lede.nextSibling); lede.parentNode.insertBefore(f, lede.nextSibling); }
     var inp = f.querySelector('input'); HINP = inp;
+    var orc = document.getElementById('ds-qa-recent'); if (orc) orc.remove();
+    var rc = document.createElement('div'); rc.id = 'ds-qa-recent'; rc.hidden = true; rc.setAttribute('data-ds-new', '2026-11-19'); msg.parentNode.insertBefore(rc, msg.nextSibling); if (MNT && MNT.splice) MNT.splice(3, 0, rc);   /* 자리를 옮겨 붙일 때도 안내 글 바로 아래에 */
+    if (!document.getElementById('ds-qa-rc-css')) { var rs = document.createElement('style'); rs.id = 'ds-qa-rc-css';
+      rs.textContent = '#ds-qa-recent{display:flex;flex-direction:column;gap:6px;margin:10px 0 0;text-align:left}#ds-qa-recent[hidden]{display:none}#ds-qa-recent .lb{font-size:12.5px;font-weight:700;color:var(--u-mid)}#ds-qa-recent .cs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}#ds-qa-recent .cs::-webkit-scrollbar{display:none}#ds-qa-recent button{flex:none;min-height:40px;max-width:220px;padding:0 14px;border-radius:999px;border:1px solid var(--u-hair2);background:var(--u-surf);color:var(--u-ink);font:inherit;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}#ds-qa-recent button.cl{border-color:transparent;background:none;color:var(--u-mid);font-size:12.5px;padding:0 8px}';
+      document.head.appendChild(rs); }
+    rc.addEventListener('click', function (e) {
+      if (e.target.closest('[data-rc-clear]')) { var o = rcAll(); delete o[rcScope()]; ls(RCK, JSON.stringify(o)); rcPaint(); return; }
+      var b = e.target.closest('[data-rc]'); if (!b) return;
+      inp.value = b.getAttribute('data-rc'); preview(inp.value); try { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } catch (er) {}
+    });
+    rcPaint();
     f.addEventListener('submit', function (e) { e.preventDefault(); clearTimeout(pt); go(inp.value); });
     inp.addEventListener('input', function () { clearTimeout(pt); pt = setTimeout(function () { if (!busy) preview(inp.value); }, 180); });
     inp.addEventListener('focus', function () { if (!ls('ds.qa.tut')) demo(true); });
