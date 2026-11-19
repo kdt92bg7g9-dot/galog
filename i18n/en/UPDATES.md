@@ -1,3 +1,7 @@
+## v3.53.238 — Ask and answer on shared records with comment bubbles (2026-11-19)
+
+- In family and business spaces, leave a comment on a record and @mention someone to notify them. Reply, then mark it Resolved when done.
+- The “With whom” field in Money given and received lists people you already have records with, so new entries add to the same person.
 ## v3.53.237 — Multiple spaces and custom category circles (2026-11-19)
 
 - In Ledger, use “+ Space” to create separate family and business spaces (for example, my household and my parents' home, up to five in total). Each family space has its own members and the names you give them.
