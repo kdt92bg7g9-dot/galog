@@ -1,3 +1,6 @@
+## v3.53.200 — The Galog logo on Home (2026-11-19)
+
+- The Galog logo now sits at the top left of Home, and the small Galog wordmark is no longer cut off.
 ## v3.53.199 — Galog colors everywhere (2026-11-19)
 
 - Ledger, Care and every other screen now share one palette: warm paper backgrounds, ink-dark text and a seal-red accent.

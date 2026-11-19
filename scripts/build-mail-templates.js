@@ -6,7 +6,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const URL = '{{ .ConfirmationURL }}';
 const WRAP = "max-width:480px;margin:0 auto;padding:32px 24px;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Segoe UI',sans-serif;color:#25232B;line-height:1.7;background:#FFFFFF";
-const LOGO = '<p style="margin:0 0 28px"><img src="https://datasmith.co.kr/brand/datasmith-on-light.png" alt="가록" width="48" height="22" style="display:block;height:22px;width:auto;border:0"></p>';
+const LOGO = '<p style="margin:0 0 28px"><img src="https://datasmith.co.kr/brand/datasmith-on-light.png" alt="가록" width="101" height="22" style="display:block;height:22px;width:auto;border:0"></p>';
 const br = (s) => s.replace(/\n/g, '<br>');
 const btn = (t) => '<a href="' + URL + '" style="display:block;padding:15px 20px;border-radius:9px;background:#8B73E0;color:#FFFFFF;text-decoration:none;font-size:15px;font-weight:700;">' + t + '</a>';
 function part(x, lang) {
