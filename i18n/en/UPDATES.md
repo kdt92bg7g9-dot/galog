@@ -1,3 +1,7 @@
+## v3.53.264 — Installments are recorded on their billing day (2026-11-20)
+
+- When you record a card installment, only payments whose billing day has passed go into your ledger right away; the rest are recorded when you open the ledger on or after each billing day. The installments card shows them as “Recorded on billing day.”
+- For installments that already have future payments recorded, you can switch them to be recorded on their billing days from “See all payments.”
 ## v3.53.263 — See who shares each space, and delete installments at once (2026-11-20)
 
 - A family space’s Settings and Manage now show only the people who share that space. People linked the old way appear under Personal.

@@ -49,7 +49,7 @@
   /* ---------- 상태 ---------- */
   var sb = null, UID = null, ME = { name: '', email: '' };
   var S = { sp: 'all', spid: null, view: 'dash', giveType: '전체', plan: null, busy: false, mtab: null, mym: null, edit: null };
-  var X = { calsp: {}, bud: {}, spaces: null, sharedAll: [], bizCostBy: {}, market: [], disp: [], tx: [], rev: {}, shares: [], wsId: null, assets: [], book: [], shared: [], house: { members: [], joined: [] }, env: [], proj: [], items: [], profiles: [], pid: null, cats: [], biz: [], bizMem: [], cal: [], err: {}, loaded: false };
+  var X = { iplan: {}, calsp: {}, bud: {}, spaces: null, sharedAll: [], bizCostBy: {}, market: [], disp: [], tx: [], rev: {}, shares: [], wsId: null, assets: [], book: [], shared: [], house: { members: [], joined: [] }, env: [], proj: [], items: [], profiles: [], pid: null, cats: [], biz: [], bizMem: [], cal: [], err: {}, loaded: false };
   var C = { y: NOW.getFullYear(), m: NOW.getMonth(), sel: TODAY, on: { me: true, fam: true, store: true } };
   var LOOK = lsGet('semteo.look.v1', {}); ['me', 'fam', 'store'].forEach(function (k) { LOOK[k] = LOOK[k] || { icon: '', photo: '', color: '' }; });
   var PSPACE = lsGet('semteo.planSpace.v1', {});
@@ -60,7 +60,7 @@
     var r = await AS().from('account_sync_state').select('entries').eq('user_id', UID).maybeSingle();
     if (r.error) throw r.error;
     var e = (r.data && r.data.entries) || {}, out = [], as = [], mk = [], dsp = [], txs = []; X.bud = {};
-    Object.keys(e).forEach(function (k) { var v = e[k]; if (v && v.revision) X.rev[k] = v.revision; if (k.indexOf('workspace/') === 0 && v && v.value && v.value.id) X.wsId = v.value.id; if (!v || v.deleted || !v.value) return; if (k === 'prefs/ledger-badges' && v.value.map && typeof v.value.map === 'object') CLOOK = v.value.map; else if (k === 'prefs/ledger-loanplan' && v.value.map && typeof v.value.map === 'object') X.lplan = v.value.map; else if (k === 'prefs/ledger-calspace' && v.value.map && typeof v.value.map === 'object') X.calsp = v.value.map; else if (k === 'prefs/ledger-spaces' && Array.isArray(v.value.list)) X.spaces = v.value.list.filter(spOk).slice(0, SPMAX); else if (k.indexOf('book/') === 0 && v.value.type === 'entry') out.push(v.value); else if (k.indexOf('book/spbudget:') === 0 && v.value.type === 'spacebudget' && typeof v.value.space === 'string' && v.value.space.length < 40 && +v.value.amount > 0) X.bud[v.value.space] = Math.round(+v.value.amount); else if (k.indexOf('assets/') === 0 && v.value.id) as.push(v.value); else if (k.indexOf('market/') === 0) mk.push(v.value); else if (k.indexOf('disposals/') === 0) dsp.push(v.value); else if (k.indexOf('tx/') === 0) txs.push(v.value); });
+    Object.keys(e).forEach(function (k) { var v = e[k]; if (v && v.revision) X.rev[k] = v.revision; if (k.indexOf('workspace/') === 0 && v && v.value && v.value.id) X.wsId = v.value.id; if (!v || v.deleted || !v.value) return; if (k === 'prefs/ledger-badges' && v.value.map && typeof v.value.map === 'object') CLOOK = v.value.map; else if (k === 'prefs/ledger-loanplan' && v.value.map && typeof v.value.map === 'object') X.lplan = v.value.map; else if (k === 'prefs/ledger-calspace' && v.value.map && typeof v.value.map === 'object') X.calsp = v.value.map; else if (k === 'prefs/ledger-instplan' && v.value.map && typeof v.value.map === 'object') X.iplan = v.value.map; else if (k === 'prefs/ledger-spaces' && Array.isArray(v.value.list)) X.spaces = v.value.list.filter(spOk).slice(0, SPMAX); else if (k.indexOf('book/') === 0 && v.value.type === 'entry') out.push(v.value); else if (k.indexOf('book/spbudget:') === 0 && v.value.type === 'spacebudget' && typeof v.value.space === 'string' && v.value.space.length < 40 && +v.value.amount > 0) X.bud[v.value.space] = Math.round(+v.value.amount); else if (k.indexOf('assets/') === 0 && v.value.id) as.push(v.value); else if (k.indexOf('market/') === 0) mk.push(v.value); else if (k.indexOf('disposals/') === 0) dsp.push(v.value); else if (k.indexOf('tx/') === 0) txs.push(v.value); });
     X.book = out; X.assets = as; X.market = mk; X.disp = dsp; X.tx = txs; if (!X.spacesLoaded) X.spacesLoaded = true;
   }
   async function loadShared() {
@@ -227,6 +227,7 @@
     names = names || Object.keys(LOADERS);
     await Promise.all(names.map(function (n) { return LOADERS[n]().then(function () { delete X.err[n]; }, function (e) { X.err[n] = (e && e.message) || '불러오지 못했습니다'; }); }));
     X.loaded = true;
+    if (names.indexOf('book') >= 0 && !X.err.book && !X.ipDueRan) { X.ipDueRan = true; ipDue().then(function (n) { if (n) { render(); toast('결제일이 된 할부 ' + n + '회차를 장부에 기록했습니다'); } }, function () { X.ipDueRan = false; }); }
   }
 
   /* ---------- 자산 · 고정비 (가계부 앱 lib/fixedCost.ts · lib/book.ts 와 같은 계산) ---------- */
@@ -344,6 +345,7 @@
     X.env.forEach(function (r) { if (!r.event_date || r.event_date < monthStart(YM, 2)) return; var g = gType(r); ev.push({ d: r.event_date, sp: 'me', t: r.person + ' · ' + eKindName(r), when: (DIRN[g] || DIRN['경조사'])[r.direction === 'in' ? 0 : 1] + ' ' + W(r.amount), k: '주고받은 돈', give: 1, gid: r.id }); });
     (function () { var seen = {}; X.env.forEach(function (r) { var g = gType(r); if (r._sh || !(X.lplan || {})[r.id] || LOANG.indexOf(g) < 0) return; var key = g + '|' + r.person; if (seen[key]) return; seen[key] = 1; var P = lpPerson(g, r.person); if (!P) return;
       P.inst.forEach(function (i) { if (i.st === 'done') return; ev.push({ d: i.d < TODAY ? TODAY : i.d, sp: 'me', t: r.person + ' · ' + (g === '빌린 돈' ? '갚을 날' : '받을 날') + ' ' + i.k + '/' + i.n + '회' + (i.d < TODAY ? ' (지남)' : ''), when: W(i.amt), k: '주고받은 돈', give: 1, gid: i.rid }); }); }); })();
+    Object.keys(X.iplan || {}).forEach(function (g) { var P = X.iplan[g]; if (!P || !Array.isArray(P.rows)) return; P.rows.forEach(function (x) { if (x.d > TODAY && !ipBooked(g, x.k)) ev.push({ d: x.d, sp: 'me', t: (P.name || '할부') + ' · 할부 ' + x.k + '/' + P.n + '회', when: W(x.amt), k: '할부 결제일' }); }); });
     X.proj.forEach(function (p) { if (p.due_on && p.status === 'on') ev.push({ d: p.due_on, sp: planSpace(p), spid: planSpaceId(p), t: p.title, when: '목표일', k: '계획', plan: p.id }); });
     X.items.forEach(function (i) { if (!i.due_on || i.done) return; var p = X.proj.filter(function (x) { return x.id === i.proj_id; })[0]; if (!p) return; ev.push({ d: i.due_on, sp: planSpace(p), spid: planSpaceId(p), t: i.title, when: p.title, k: '할 일', plan: p.id, item: i.id }); });
     return ev;
@@ -1932,9 +1934,48 @@
   async function ipSave(A, buyDate, cat, memo) {
     var v = ipVals(); if (!v.ok) throw new Error(v.yr && !(v.rate > 0 && v.rate < 40) ? '할부 수수료율을 연 %로 입력해 주시길 바랍니다' : '할부 개월(2~36) · 결제일(1~31) · 첫 결제 달을 확인해 주시길 바랍니다');
     var sc = ipSched(A, v.n, v.rate, v.first, v.day), g = 'ip_' + Date.now().toString(36), base = (memo || CATN[cat] || '할부').replace(INST_TAG, '').slice(0, 60), now = new Date().toISOString();
-    var rows = sc.map(function (x) { return { id: 'bk_' + Date.now() + '_' + x.k + '_' + Math.random().toString(36).slice(2, 6), type: 'entry', kind: 'expense', date: x.d, amount: x.amt, category: cat, memo: base + ' (할부 ' + x.k + '/' + x.n + ')', pay: 'card', payFrom: ($('fPayFrom') && val('fPayFrom').trim().slice(0, 30)) || undefined, inst: { g: g, k: x.k, n: x.n, p: Math.round(A), r: v.rate, buy: buyDate, prin: x.prin, int: x.int }, createdAt: now }; });
-    await syncOps(rows.map(function (r) { return ['book', r.id, r]; })); rows.forEach(function (r) { X.book.push(r); });
-    return v.n;
+    var pf0 = ($('fPayFrom') && val('fPayFrom').trim().slice(0, 30)) || '';
+    /* 결제일이 오지 않은 회차는 지금 기록하지 않고 계획(prefs/ledger-instplan)으로 두었다가 그날 기록합니다(2026-11-20 대표 「이후 할부 내역은 해당 시점에 가서 등록」) */
+    X.iplan = Object.assign({}, X.iplan || {}); X.iplan[g] = { name: base, cat: cat, pay: 'card', payFrom: pf0, n: v.n, p: Math.round(A), r: v.rate, buy: buyDate, rows: sc.map(function (x) { return { k: x.k, d: x.d, amt: x.amt, prin: x.prin, int: x.int }; }) };
+    await syncOp('prefs', 'ledger-instplan', { map: X.iplan });
+    sc = sc.filter(function (x) { return x.d <= TODAY; });
+    var rows = sc.map(function (x) { return { id: ipId(g, x.k), type: 'entry', kind: 'expense', date: x.d, amount: x.amt, category: cat, memo: base + ' (할부 ' + x.k + '/' + x.n + ')', pay: 'card', payFrom: ($('fPayFrom') && val('fPayFrom').trim().slice(0, 30)) || undefined, inst: { g: g, k: x.k, n: x.n, p: Math.round(A), r: v.rate, buy: buyDate, prin: x.prin, int: x.int }, createdAt: now }; });
+    if (rows.length) { await syncOps(rows.map(function (r) { return ['book', r.id, r]; })); rows.forEach(function (r) { X.book.push(r); }); }
+    return { n: v.n, now: rows.length };
+  }
+  function ipId(g, k) { var h = 0, t = String(g); for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return 'bk_ip_' + (h >>> 0).toString(36) + '_' + k; }
+  function ipBooked(g, k) { return X.book.some(function (r) { return (r.inst && r.inst.g === g && r.inst.k === k) || r.id === ipId(g, k); }); }
+  function ipRow(g, P, x) {
+    return { id: ipId(g, x.k), type: 'entry', kind: 'expense', date: x.d, amount: x.amt, category: P.cat || 'etc', memo: P.name + ' (할부 ' + x.k + '/' + P.n + ')', pay: P.pay || 'card', payFrom: P.payFrom || undefined, inst: { g: g, k: x.k, n: P.n, p: P.p || null, r: P.r == null ? null : P.r, buy: P.buy || null, prin: x.prin || null, int: x.int || 0 }, createdAt: new Date().toISOString() };
+  }
+  /* 결제일이 된 회차를 장부에 기록 — 장부를 열 때 한 번. 같은 회차는 정해진 번호(ipId)로 저장해 두 기기에서 열어도 두 번 기록되지 않음 */
+  async function ipDue() {
+    var M = X.iplan || {}, add = [], keep = {}, changed = false;
+    Object.keys(M).forEach(function (g) { var P = M[g]; if (!P || !Array.isArray(P.rows)) { changed = true; return; }
+      var left = P.rows.filter(function (x) { return !ipBooked(g, x.k); });
+      left.forEach(function (x) { if (x.d <= TODAY) add.push(ipRow(g, P, x)); });
+      if (left.some(function (x) { return x.d > TODAY; })) keep[g] = P; else changed = true; });
+    if (add.length) { await syncOps(add.map(function (r) { return ['book', r.id, r]; })); add.forEach(function (r) { X.book.push(r); }); }
+    if (changed) { await syncOp('prefs', 'ledger-instplan', { map: keep }); X.iplan = keep; }
+    return add.length;
+  }
+  /* 미리 기록해 둔 앞으로의 회차를 「결제일에 기록」으로 바꾸기 — 이용자가 단추를 두 번 눌렀을 때만 */
+  async function ipLater(btn) {
+    var g = btn.getAttribute('data-iplater'), o = ipGroups().filter(function (x) { return x.g === g; })[0]; if (!o || S.busy) return;
+    var fut = o.rows.filter(function (r) { return r.id && r.date > TODAY; }); if (!fut.length) return;
+    if (btn.getAttribute('data-armed') !== '1') { btn.setAttribute('data-armed', '1'); btn.textContent = '한 번 더 누르면 앞으로의 ' + fut.length + '회차를 장부에서 빼고 결제일에 기록합니다'; setTimeout(function () { if (btn.isConnected) { btn.removeAttribute('data-armed'); btn.textContent = '앞으로의 ' + fut.length + '회차는 결제일에 기록하기'; } }, 6000); return; }
+    S.busy = true; btn.disabled = true;
+    try {
+      var f0 = fut[0], P = (X.iplan || {})[g] || { name: o.name, cat: f0.category, pay: f0.pay || 'card', payFrom: f0.payFrom || '', n: o.n, p: o.p, r: o.rate, buy: o.buy, rows: [] };
+      var have = {}; P.rows.forEach(function (x) { have[x.k] = 1; });
+      o.rows.forEach(function (r) { var k = r.inst ? r.inst.k : +(INST_TAG.exec(r.memo || '') || [0, 0])[1]; if (!have[k]) { P.rows.push({ k: k, d: r.date, amt: +r.amount || 0, prin: r.inst ? r.inst.prin : null, int: r.inst ? r.inst.int : 0 }); have[k] = 1; } });
+      P.rows.sort(function (a, b) { return a.k - b.k; });
+      var M = Object.assign({}, X.iplan || {}); M[g] = P; await syncOp('prefs', 'ledger-instplan', { map: M }); X.iplan = M;
+      var ids = fut.map(function (r) { return r.id; });
+      await syncOps(ids.map(function (id) { return ['book', id, null, true]; })); X.book = X.book.filter(function (r) { return ids.indexOf(r.id) < 0; });
+      for (var i = 0; i < ids.length; i++) await shareFollow(ids[i], null, true);
+      S.busy = false; render(); toast('앞으로의 ' + ids.length + '회차는 결제일에 장부에 기록합니다');
+    } catch (er) { S.busy = false; btn.disabled = false; toast((er && er.message) || '바꾸지 못했습니다'); }
   }
   /* 할부 묶음 — inst 정보가 있는 줄(새 방식)과 메모 끝 「(할부 k/n)」만 있는 예전 줄을 함께 묶습니다 */
   function ipGroups() {
@@ -1942,6 +1983,9 @@
     X.book.forEach(function (r) { if (r.kind !== 'expense') return; var g, k, n, m = INST_TAG.exec(r.memo || '');
       if (r.inst && r.inst.g) { g = r.inst.g; k = r.inst.k; n = r.inst.n; } else if (m) { k = +m[1]; n = +m[2]; g = 'm:' + (r.memo || '').replace(INST_TAG, '') + '|' + n + '|' + r.category; } else return;
       var o = G[g] = G[g] || { g: g, name: (r.memo || '').replace(INST_TAG, '') || CATN[r.category] || '할부', n: n, rows: [], rate: r.inst ? r.inst.r : null, p: r.inst ? r.inst.p : null, buy: r.inst ? r.inst.buy : null }; o.rows.push(r); });
+    Object.keys(X.iplan || {}).forEach(function (g) { var P = X.iplan[g]; if (!P || !Array.isArray(P.rows)) return;
+      var o = G[g] = G[g] || { g: g, name: P.name || '할부', n: P.n, rows: [], rate: P.r == null ? null : P.r, p: P.p, buy: P.buy };
+      P.rows.forEach(function (x) { if (!ipBooked(g, x.k) && !o.rows.some(function (r) { return (r.inst ? r.inst.k : +(INST_TAG.exec(r.memo || '') || [0, 0])[1]) === x.k; })) o.rows.push({ id: null, _plan: true, date: x.d, amount: x.amt, memo: P.name, category: P.cat, inst: { g: g, k: x.k, n: P.n, int: x.int || 0 } }); }); });
     return Object.keys(G).map(function (k) { var o = G[k]; o.rows.sort(function (a, b) { return a.date < b.date ? -1 : 1; }); o.paid = o.rows.filter(function (r) { return r.date <= TODAY; }); o.left = o.rows.filter(function (r) { return r.date > TODAY; });
       o.total = o.rows.reduce(function (t, r) { return t + (+r.amount || 0); }, 0); o.int = o.rows.reduce(function (t, r) { return t + (r.inst && r.inst.int || 0); }, 0); o.leftAmt = o.left.reduce(function (t, r) { return t + (+r.amount || 0); }, 0); return o; })
       .filter(function (o) { return o.left.length; }).sort(function (a, b) { return a.left[0].date < b.left[0].date ? -1 : 1; });
@@ -1954,9 +1998,10 @@
         return '<div class="lpc"><div class="row" style="font-size:14.5px"><b>' + esc(o.name) + '</b><span class="sub">' + (o.rate ? '유이자 연 ' + o.rate + '%' : o.rate === 0 ? '무이자' : '') + '</span></div>'
           + '<div class="row" style="font-size:14px"><span>' + o.paid.length + '/' + o.n + '회 결제</span><span>다음 ' + (+nx.date.slice(5, 7)) + '/' + (+nx.date.slice(8, 10)) + ' · <b>' + W(nx.amount) + '</b> · ' + (dayDiff(nx.date) === 0 ? '오늘' : 'D-' + dayDiff(nx.date)) + '</span></div>'
           + '<div class="lpdots" aria-hidden="true">' + o.rows.map(function (r) { return '<i style="background:' + (r.date <= TODAY ? 'var(--u-ok)' : 'var(--u-hair2)') + '"></i>'; }).join('') + '</div>'
-          + '<details class="lpd"><summary>회차 모두 보기</summary>' + o.rows.map(function (r) { var t = tag(r), k = r.inst ? r.inst.k : +(INST_TAG.exec(r.memo || '') || [0, 0])[1];
-              return '<button type="button" class="row" data-ebook="' + esc(r.id) + '" style="border:0;border-top:1px solid var(--u-hair);background:none;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit;font-size:14px;padding:8px 0"><span>' + k + '회차 · ' + r.date.replace(/-/g, '.') + (r.inst && r.inst.int ? ' <span class="sub">(이자 ' + W(r.inst.int) + ')</span>' : '') + '</span><span style="display:flex;gap:8px;align-items:center"><b>' + W(r.amount) + '</b><span class="tag" style="color:' + t[1] + ';background:var(--u-soft)">' + t[0] + '</span></span></button>'; }).join('')
+          + '<details class="lpd"><summary>회차 모두 보기</summary>' + o.rows.map(function (r) { var t = r._plan ? ['결제일에 기록', 'var(--u-mid)'] : tag(r), k = r.inst ? r.inst.k : +(INST_TAG.exec(r.memo || '') || [0, 0])[1];
+              return '<' + (r._plan ? 'div' : 'button type="button" data-ebook="' + esc(r.id) + '"') + ' class="row" style="border:0;border-top:1px solid var(--u-hair);background:none;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit;font-size:14px;padding:8px 0"><span>' + k + '회차 · ' + r.date.replace(/-/g, '.') + (r.inst && r.inst.int ? ' <span class="sub">(이자 ' + W(r.inst.int) + ')</span>' : '') + '</span><span style="display:flex;gap:8px;align-items:center"><b>' + W(r.amount) + '</b><span class="tag" style="color:' + t[1] + ';background:var(--u-soft)">' + t[0] + '</span></span></' + (r._plan ? 'div' : 'button') + '>'; }).join('')
           + '<span class="sub">총 ' + W(o.total) + (o.int ? ' (할부 이자 약 ' + W(o.int) + ' 포함)' : '') + ' · 남은 ' + W(o.leftAmt) + '. 결제일이 지난 회차는 결제된 것으로 봅니다. 이자는 참고용 계산으로 실제 청구액과 다를 수 있습니다.</span>'
+          + (function () { var fut = o.rows.filter(function (r) { return r.id && r.date > TODAY; }).length; return fut ? '<button type="button" class="lnk" data-iplater="' + esc(o.g) + '" style="align-self:flex-start;min-height:40px">앞으로의 ' + fut + '회차는 결제일에 기록하기</button>' : ''; })()
           + '<button type="button" class="lnk" data-ipdel="' + esc(o.g) + '" data-ds-new="2026-11-20" style="align-self:flex-start;color:var(--u-err);min-height:40px">이 할부 ' + o.rows.length + '회차 모두 삭제</button></details></div>'; }).join('') + '</div>';
   }
   /* 계획에 내 지출 불러오기(2026-11-20 대표 지시 「내 지출에서 불러올 수 있게 해서 이 내역과 연동」): 이미 장부에 있는 지출을 골라 그 계획의 지출로 잇습니다.
@@ -1984,11 +2029,12 @@
     if (btn.getAttribute('data-armed') !== '1') { btn.setAttribute('data-armed', '1'); btn.textContent = '한 번 더 누르면 「' + o.name + '」 ' + o.rows.length + '회차를 모두 삭제합니다 · 되돌릴 수 없습니다'; setTimeout(function () { if (btn.isConnected) { btn.removeAttribute('data-armed'); btn.textContent = '이 할부 ' + o.rows.length + '회차 모두 삭제'; } }, 6000); return; }
     S.busy = true; btn.disabled = true;
     try {
-      var ids = o.rows.map(function (r) { return r.id; });
-      await syncOps(ids.map(function (id) { return ['book', id, null, true]; }));
+      var ids = o.rows.filter(function (r) { return r.id; }).map(function (r) { return r.id; });
+      if ((X.iplan || {})[g]) { var M0 = Object.assign({}, X.iplan); delete M0[g]; await syncOp('prefs', 'ledger-instplan', { map: M0 }); X.iplan = M0; }
+      if (ids.length) await syncOps(ids.map(function (id) { return ['book', id, null, true]; }));
       X.book = X.book.filter(function (r) { return ids.indexOf(r.id) < 0; });
       for (var i = 0; i < ids.length; i++) await shareFollow(ids[i], null, true);
-      S.busy = false; render(); toast('「' + o.name + '」 할부 ' + ids.length + '회차를 삭제했습니다');
+      S.busy = false; render(); toast('「' + o.name + '」 할부 ' + o.rows.length + '회차를 삭제했습니다');
     } catch (er) { S.busy = false; btn.disabled = false; toast((er && er.message) || '삭제하지 못했습니다'); }
   }
   async function planImpGo(btn) {
@@ -2444,7 +2490,7 @@
     try {
       if (kind === 'book') {
         if (a > 100000000000) throw new Error('금액이 너무 큽니다');
-        if ($('ipOn') && $('ipOn').checked && $('ipBox').getAttribute('data-off') !== '1' && btn.getAttribute('data-kind') === 'expense') { var nI = await ipSave(a, d, val('fCat'), val('fMemo')); note = nI + '개월 할부로 달마다 나눠 기록했습니다'; }
+        if ($('ipOn') && $('ipOn').checked && $('ipBox').getAttribute('data-off') !== '1' && btn.getAttribute('data-kind') === 'expense') { var nI = await ipSave(a, d, val('fCat'), val('fMemo')); note = nI.n + '개월 할부로 저장했습니다 · ' + (nI.now ? '지난 회차 ' + nI.now + '건은 바로, ' : '') + '나머지는 결제일에 장부에 기록합니다'; }
         else await addBook(btn.getAttribute('data-kind'), d, a, val('fCat'), val('fMemo'), $('fPay') ? payOf() : null);
         if ($('fPay')) { try { localStorage.setItem('semteo.pay.last', val('fPay')); } catch (e) {} }
       } else if (kind === 'give') {
@@ -2638,6 +2684,7 @@
     if (b.hasAttribute('data-upd')) return upd(b.getAttribute('data-upd'), b);
     if (b.hasAttribute('data-delplan')) { if (!b.getAttribute('data-sure')) { b.setAttribute('data-sure', '1'); b.textContent = '한 번 더 누르면 할 일 · 지출과 함께 삭제'; return; } S.edit = b.getAttribute('data-delplan'); return del('plan', b); }   /* 계획 화면 밖에서 바로 삭제(2026-11-20 대표 「삭제를 밖에다가 빼 줘」) — 두 번 눌러야 */
     if (b.hasAttribute('data-ipdel')) return ipDel(b);
+    if (b.hasAttribute('data-iplater')) return ipLater(b);
     if (b.hasAttribute('data-del')) return del(b.getAttribute('data-del'), b);
     if (b.hasAttribute('data-endfixed')) return endFixed(b);
     if (b.hasAttribute('data-copy')) { var lk = b.getAttribute('data-copy'); try { navigator.clipboard.writeText(lk).then(function () { toast('링크를 복사했습니다'); }, function () { toast('복사하지 못했습니다. 링크를 길게 눌러 복사해 주시길 바랍니다'); }); } catch (x) { toast('복사하지 못했습니다'); } return; }
