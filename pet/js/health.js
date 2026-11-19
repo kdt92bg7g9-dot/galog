@@ -473,7 +473,7 @@ window.DS_PET_HEALTH = (function () {
     }).join('');
     return `<div class="field" style="margin-top:12px"><label>배변 · 배뇨 — 이 산책 중 기록 ${all.length}건</label>${rows || '<div class="tiny muted" style="margin-top:6px">연결된 기록이 없습니다.</div>'}
       <div class="chip-wrap" style="margin-top:8px"><button type="button" class="chip" data-act="h-walk-add" data-k="poop" data-v="${walkId}">대변 추가</button><button type="button" class="chip" data-act="h-walk-add" data-k="pee" data-v="${walkId}">소변 추가</button></div>
-      <div class="tiny muted" style="margin-top:6px">추가·수정한 기록은 건강 탭의 배변·배뇨 내역에도 쌓입니다. 위에 고친 내용은 그대로 이어서 저장할 수 있습니다.</div></div>`;
+      <div class="tiny muted" style="margin-top:6px">추가·수정한 기록은 건강 탭의 배변·배뇨 내역에도 쌓입니다. 위에서 수정한 내용은 그대로 이어서 저장할 수 있습니다.</div></div>`;
   }
   function stashWalk() {
     const ids = ['wnDate', 'wnTime', 'wnMin', 'wnKm', 'wnPlace', 'wnMet', 'wnKg', 'wnNote'], o = {};

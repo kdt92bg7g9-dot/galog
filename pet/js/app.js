@@ -818,7 +818,7 @@ function viewLog() {
       ${types.map(t => `<button class="chip sm ${filterType === t ? 'on' : ''}" data-act="filter" data-v="${t}">${t}</button>`).join('')}
     </div>
     ${list.length ? `<div class="ledger">${list.map(l => ledRow(l)).join('')}</div>` : `
-      <div class="empty"><div class="ic">＋</div><p>${filterType === '전체' ? '이 날의 기록이 없습니다.' : esc(filterType) + ' 기록이 없습니다.'}<br>먹이자마자 남겨 두면 패턴이 보입니다.</p>
+      <div class="empty"><div class="ic">＋</div><p>${filterType === '전체' ? '이 날의 기록이 없습니다.' : esc(filterType) + ' 기록이 없습니다.'}<br>급여하자마자 기록해 두면 패턴이 보입니다.</p>
       <button class="btn btn-line btn-sm" style="margin-top:12px" data-act="quick-add">기록 추가</button></div>`}
   </div>
 
@@ -1676,7 +1676,7 @@ function allergyBulkModal() {
 유제품 2
 연어 80%"></textarea>
       </div>
-      <div class="tiny muted" style="margin-top:8px">등급(0~6)으로 적으면 자동으로 %로 바꿔 드립니다. 이름은 한글·영문 모두 알아봅니다.</div>
+      <div class="tiny muted" style="margin-top:8px">등급(0~6)으로 입력하면 자동으로 %로 바꿔 드립니다. 이름은 한글·영문 모두 알아봅니다.</div>
     </div>
     <div class="m-foot"><button class="btn btn-line" data-act="close-modal">취소</button>
       <button class="btn btn-primary" style="flex:1" data-act="allergy-bulk-apply">인식해서 등록</button></div>`, true);
@@ -2630,7 +2630,7 @@ function sexNeuterSummary(p) {
   const f = kcalFactor(p);
   const kcal = f ? `권장 칼로리 계수 ${f.v} (${p.neutered ? '중성화' : '미중성화'} 기준, MSD 수의학 매뉴얼·AAHA 가이드)` : '이 동물은 칼로리 계수를 따로 안내하지 않습니다';
   const tail = p.neutered
-    ? `중성화 후에는 성호르몬이 줄면서 쉴 때 쓰는 에너지(대사량)가 줄고 식욕은 늘어 살이 찌기 쉽습니다.${f ? ` 같은 몸무게라도 필요한 열량이 미중성화보다 평균 ${f.cut}% 정도 적어요(계수 ${f.n} ↔ ${f.i}).` : ''}${f ? ' 일부 자료는 수술 직후 급여량을 더 크게(최대 약 ${f.cutMax}%) 줄이라고도 해서, 몸무게와 체형을 2~4주마다 보며 조절해 주시길 바랍니다.' : ' 몸무게와 체형을 2~4주마다 보며 급여량을 조절해 주시길 바랍니다.'}`
+    ? `중성화 후에는 성호르몬이 줄면서 쉴 때 쓰는 에너지(대사량)가 줄고 식욕은 늘어 살이 찌기 쉽습니다.${f ? ` 같은 몸무게라도 필요한 열량이 미중성화보다 평균 ${f.cut}% 정도 적습니다(계수 ${f.n} ↔ ${f.i}).` : ''}${f ? ` 일부 자료는 수술 직후 급여량을 더 크게(최대 약 ${f.cutMax}%) 줄이라고도 해서, 몸무게와 체형을 2~4주마다 보며 조절해 주시길 바랍니다.` : ' 몸무게와 체형을 2~4주마다 보며 급여량을 조절해 주시길 바랍니다.'}`
     : (sx === '여아' ? '중성화 전 여아는 발정 주기 전후로 식욕·활동이 달라질 수 있습니다.' : '중성화 전 남아는 활동량과 영역 표시 행동이 더 많을 수 있습니다.') + (f ? ` 중성화하면 필요한 열량이 평균 ${f.cut}% 정도 줄어요(계수 ${f.i} → ${f.n}).` : '');
   return `${sx} · ${n} → ${kcal}. ${tail} 평균적인 참고 값이라 개체마다 다릅니다. 정확한 판단은 수의사와 상담하시길 바랍니다.`;
 }
@@ -4364,7 +4364,7 @@ window.__bcsAuto = function () {
   if (!k || !sel || sel.dataset.manual === '1') return;
   const b = bcsFromKg(Number(k.value)); if (!b) return;
   sel.value = String(b);
-  if (h) h.textContent = '체중에 맞춰 체형 점수 ' + b + '/9로 자동 입력했어요(추정). 직접 바꿀 수도 있습니다.';
+  if (h) h.textContent = '체중에 맞춰 체형 점수 ' + b + '/9로 자동 입력했습니다(추정). 직접 바꿀 수도 있습니다.';
 };
 
 function weightModal() {

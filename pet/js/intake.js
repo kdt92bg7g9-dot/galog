@@ -258,7 +258,7 @@ window.DS_PET_INTAKE = (function () {
     const basis = t.basis ? ('체중 ' + t.basis.weightKg + 'kg × ' + t.basis.perKg + 'ml/kg' + (t.basis.foodWaterMl != null ? ' − 음식 수분 ' + t.basis.foodWaterMl + 'ml' : '') + (t.basis.adj && t.basis.adj.indexOf('활동량 보정 +10%') >= 0 ? ' + 활동량 10%' : '')) : '';
     return '<div class="sec-head"><h2>물 마셨습니다 · 자동 계산</h2><span class="rule"></span></div>' +
       '<div class="card" style="padding:14px 18px">' +
-      '<div class="tiny" style="color:var(--ink-2);line-height:1.7">마신 양을 일일이 잴 수 없으니, 마셨을 때 한 번만 눌러 주시길 바랍니다. 「하루 목표」는 하루 전체에 마실 양이고, 한 번 누르면 그 양을 마시는 횟수로 나눈 「1회 추정량」만 더해져요(추정값).</div>' +
+      '<div class="tiny" style="color:var(--ink-2);line-height:1.7">마신 양을 일일이 잴 수 없으니, 마셨을 때 한 번만 눌러 주시길 바랍니다. 「하루 목표」는 하루 전체에 마실 양이고, 한 번 누르면 그 양을 마시는 횟수로 나눈 「1회 추정량」만 더해집니다(추정값).</div>' +
       '<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn btn-primary" data-iact="w-quick"' + (d ? '' : ' disabled') + '>물 마셨습니다 · ' + (d ? '1회 +' + d.ml + 'ml' : '1회 추정량 계산 전') + '</button>' +
       (c.bowlMl > 0 ? '<button class="btn btn-line" data-iact="w-quick" data-v="bowl">그릇 다 마셨습니다 +' + c.bowlMl + 'ml</button>' : '') + '</div>' +
       (d ? '<div class="tiny" style="margin-top:8px;color:var(--ink-3);line-height:1.7">1회 추정량 ' + d.ml + 'ml = ' + (d.src === 'manual' ? '직접 입력한 값(한 번에 마시는 양)' : '하루 목표 ' + nf(t.goal) + 'ml(하루 전체) ÷ 하루 ' + d.times + '번 마신다고 가정') + '</div>' : '<div class="tiny" style="margin-top:8px;color:var(--ink-3)">체중(프로필 또는 체중 기록)을 등록하면 자동 계산됩니다. <button type="button" class="linkbtn" data-act="add-weight" data-ds-new="2026-11-16">체중 기록하러 가기</button></div>') +
@@ -269,7 +269,7 @@ window.DS_PET_INTAKE = (function () {
       '<div class="row" style="margin-top:12px"><button class="btn btn-line" data-iact="w-cfg-save">설정 저장</button></div>' +
       '<div class="tiny" style="margin-top:12px;color:var(--ink-3);line-height:1.75"><b style="color:var(--ink-2)">어떤 공식입니까</b><br>' +
       '· 하루 목표(하루 전체) = 체중 × 55ml(강아지) · 50ml(고양이). 수의영양학에서 일반 참고 범위로 널리 인용되는 값(강아지 약 50~60ml/kg, 고양이 약 40~60ml/kg)의 중간값입니다.<br>' +
-      '· 습식·수분 함량을 등록한 사료를 먹인 날은 음식으로 먹은 수분만큼 빼고, 최근 7일 산책이 하루 평균 60분 이상이면 10% 더합니다.<br>' +
+      '· 습식·수분 함량을 등록한 사료를 급여한 날은 음식으로 먹은 수분만큼 빼고, 최근 7일 산책이 하루 평균 60분 이상이면 10% 더합니다.<br>' +
       (mr && mr.mer ? '· 대조값: 미국 NRC(2006) 「개·고양이 영양 요구량」은 물 필요량을 대사 에너지 1kcal당 약 1ml로 봅니다. 이 아이의 권장 ' + mr.mer + 'kcal 기준 약 ' + mr.mer + 'ml(음식 속 수분 포함)입니다.<br>' : '') +
       (basis ? '· 지금 계산: ' + esc(basis) + (t.manual ? ' → 직접 입력한 ' + nf(t.goal) + 'ml 사용 중' : ' = ' + nf(t.goal) + 'ml') + '<br>' : '') +
       '· 더운 날, 습식 위주 식사, 운동량, 나이·건강 상태에 따라 실제 필요량은 다릅니다. 참고용이며 진단이 아닙니다. 갑자기 많이 마시거나 거의 안 마시면 수의사와 상담해 주시길 바랍니다.</div></div>';
@@ -450,7 +450,7 @@ window.DS_PET_INTAKE = (function () {
       '<div class="statline"><span class="k">1g당 칼로리</span><span class="v" id="if-perg">' + (e ? e.perG + '<small>kcal</small>' : '—') + '</span></div>' +
       '<div class="field" style="margin-top:10px"><label>수분 함량 % (선택 — 아는 경우만)</label><input class="input" id="if-mo" type="number" min="0" max="100" inputmode="numeric" value="' + (e && e.moisture != null ? e.moisture : '') + '" placeholder="예: 10 (건식) / 80 (습식)"></div>' +
       '<div class="field" style="margin-top:10px"><label>메모</label><input class="input" id="if-memo" value="' + (e ? esc(e.memo || '') : '') + '"></div>' +
-      '<div class="tiny" style="margin-top:8px;color:var(--ink-3)">급여 기록의 이름을 사료명과 똑같이 쓰면 급여량(g)에 맞춰 칼로리를 자동으로 계산합니다. 사료 정보를 고쳐도 지난 기록의 계산값은 그대로입니다.</div>' +
+      '<div class="tiny" style="margin-top:8px;color:var(--ink-3)">급여 기록의 이름을 사료명과 똑같이 쓰면 급여량(g)에 맞춰 칼로리를 자동으로 계산합니다. 사료 정보를 수정해도 지난 기록의 계산값은 그대로입니다.</div>' +
       '<div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn btn-line btn-sm" data-iact="close">취소</button><button class="btn btn-primary btn-sm" data-iact="f-save" data-v="' + (e ? e.id : '') + '">저장</button></div>');
   }
   function attachModal(logId) {

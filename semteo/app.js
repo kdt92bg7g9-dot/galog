@@ -1629,7 +1629,7 @@
       + '<textarea id="bkText" rows="5" placeholder="AI가 돌려준 결과를 여기에 붙여 넣습니다" style="font-family:ui-monospace,Menlo,monospace;font-size:12.5px">' + esc(text || '') + '</textarea>'
       + '<button type="button" class="btn" data-bkcheck="1">확인하기</button>'
       + '<div id="bkOut"></div>'
-      + '<span class="sub">붙여 넣기만으로는 저장되지 않고, 확인한 뒤 「넣기」를 눌러야 저장됩니다. 있던 기록은 수정하거나 삭제하지 않습니다. 복사한 명령어와 올린 파일은 가록이 아니라 내가 고른 AI 서비스로 보내지며 그 서비스의 정책을 따릅니다. 카드 · 계좌 · 주민등록번호는 삭제하고 올리시길 바랍니다.</span>', true);
+      + '<span class="sub">붙여 넣기만으로는 저장되지 않고, 확인한 뒤 「넣기」를 눌러야 저장됩니다. 있던 기록은 수정하거나 삭제하지 않습니다. 복사한 명령어와 올린 파일은 가록이 아니라 내가 선택한 AI 서비스로 보내지며 그 서비스의 정책을 따릅니다. 카드 · 계좌 · 주민등록번호는 삭제하고 올리시길 바랍니다.</span>', true);
     if (text) bulkCheck();
   }
   function bulkCheck() {

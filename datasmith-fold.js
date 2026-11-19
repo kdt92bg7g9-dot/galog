@@ -121,7 +121,7 @@
     var sig = (editing ? 'E' : '') + ordLoad().join(',') + '#' + Array.prototype.map.call(heads, function (h) { return h.getAttribute('data-dsf') + (h.querySelector('.ds-mi') ? '+' : '-') + h.getAttribute('aria-expanded'); }).join('|');
     if (d && d.__sig === sig && d.isConnected) return;
     if (!d) {
-      d = document.createElement('div'); d.className = 'ds-fold-dock'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', '항목 고르기');
+      d = document.createElement('div'); d.className = 'ds-fold-dock'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', '항목 선택');
       var first = heads[0], anchor = first.parentNode.getAttribute('data-dsf') === '1' ? first.parentNode : first;
       anchor.parentNode.insertBefore(d, anchor);
     }

@@ -73,7 +73,7 @@ window.DS_PET_GROOM = (function () {
     if (bath) {
       h += fld('어떻게 했습니까', chips('how', BATH_HOW.concat(['직접 입력']), f.howPick) + (f.howPick === '직접 입력' ? '<input class="input" id="gr-how" maxlength="30" placeholder="예: 셀프 목욕장, 호텔링 중 목욕" style="margin-top:8px" value="' + esc(f.howText) + '">' : ''));
       if (f.howPick === '미용실 방문') h += fld('미용실', '<input class="input" id="gr-shop" maxlength="40" placeholder="가게 이름" value="' + esc(f.shop) + '"><input class="input" id="gr-cost" inputmode="numeric" maxlength="11" data-comma placeholder="비용(원) 예: 30,000" style="margin-top:8px" value="' + (f.cost ? Number(String(f.cost).replace(/[^0-9]/g, '')).toLocaleString('ko-KR') : '') + '">', true);
-      h += fld('사용한 제품', chips('products', BATH_PROD, f.products, true) + '<input class="input" id="gr-prod" maxlength="60" placeholder="제품 이름을 직접 적어도 됩니다" style="margin-top:8px" value="' + esc(f.prodText) + '">', true);
+      h += fld('사용한 제품', chips('products', BATH_PROD, f.products, true) + '<input class="input" id="gr-prod" maxlength="60" placeholder="제품 이름을 직접 입력해도 됩니다" style="margin-top:8px" value="' + esc(f.prodText) + '">', true);
       h += fld('함께 한 관리', chips('withs', BATH_WITH, f.withs, true), true);
       h += fld('피부 상태', chips('skin', SKIN, f.skin, true), true);
     } else if (f.kind === 'brush') {
@@ -95,7 +95,7 @@ window.DS_PET_GROOM = (function () {
     } else {
       h += fld('치석', chips('tartar', TARTAR, f.tartar));
       h += fld('잇몸·입 상태', chips('gum', GUM, f.gum, true), true);
-      h += fld('사용한 제품', chips('products', TEETH_PROD, f.products, true) + '<input class="input" id="gr-prod" maxlength="60" placeholder="제품 이름을 직접 적어도 됩니다" style="margin-top:8px" value="' + esc(f.prodText) + '">', true);
+      h += fld('사용한 제품', chips('products', TEETH_PROD, f.products, true) + '<input class="input" id="gr-prod" maxlength="60" placeholder="제품 이름을 직접 입력해도 됩니다" style="margin-top:8px" value="' + esc(f.prodText) + '">', true);
     }
     h += fld('특이사항', '<textarea class="input" id="gr-note" rows="2" maxlength="300" placeholder="' + NOTE_PH[f.kind] + '" style="height:auto;padding:10px 12px">' + esc(f.note) + '</textarea>', true);
     return h;

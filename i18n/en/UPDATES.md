@@ -1,3 +1,7 @@
+## v3.53.245 — Shared money records and new notifications (2026-11-19)
+
+- You can now view loan and money records together with linked family, business or Care accounts after they approve.
+- We now notify you about family and business invitations and acceptances, ledger sharing, notes on your records, and new Care co-caregivers. Care wording was also polished.
 ## v3.53.244 — Clearer sharing notice (2026-11-19)
 
 - Before saving a money record with a linked account, we now tell you that the amount, date and memo will be visible to them.

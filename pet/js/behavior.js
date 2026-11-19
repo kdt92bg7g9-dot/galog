@@ -182,7 +182,7 @@
     var pat = Object.keys(a.L.by).map(function (k) { var x = a.L.by[k]; return x.enough && x.pe - x.pn >= 0.2 ? { k: k, x: x } : null; }).filter(Boolean).sort(function (p, q) { return (q.x.pe - q.x.pn) - (p.x.pe - p.x.pn); }).slice(0, 2);
     if (pat.length) {
       h += '<div class="alert" style="margin:12px 0 0"><span class="ai">i</span><div>' + pat.map(function (p) {
-        return '<b>' + esc(ALLERGENS[p.k].label) + '</b> 급여 후(당일·다음날)에는 반응이 있던 날이 ' + Math.round(p.x.pe * 100) + '%, 안 먹인 날은 ' + Math.round(p.x.pn * 100) + '%였습니다.';
+        return '<b>' + esc(ALLERGENS[p.k].label) + '</b> 급여 후(당일·다음날)에는 반응이 있던 날이 ' + Math.round(p.x.pe * 100) + '%, 급여하지 않은 날은 ' + Math.round(p.x.pn * 100) + '%였습니다.';
       }).join('<br>') + '</div></div>';
     } else if (!a.L.days || a.L.n < 3) {
       h += '<p class="tiny muted" style="margin-top:10px">행동 기록이 3건 이상, 기록 기간이 7일 이상 쌓이면 성분별 패턴 비교도 보여 드립니다.</p>';
@@ -214,7 +214,7 @@
   function kindSheet() {
     cur = null;
     openSheet('<div class="sheet-grab"></div><div class="sheet-head"><div class="t">지금 무엇을 합니까?</div><button class="icon-btn" style="margin-left:auto" data-act="close-sheet">✕</button></div>' +
-      '<div class="sheet-body" style="padding-bottom:18px"><p class="tiny muted" style="margin:0 0 10px">누르면 바로 지금 시각으로 저장됩니다. 부위는 다음 화면에서 고를 수 있습니다.</p><div class="quick-grid">' +
+      '<div class="sheet-body" style="padding-bottom:18px"><p class="tiny muted" style="margin:0 0 10px">누르면 바로 지금 시각으로 저장됩니다. 부위는 다음 화면에서 선택할 수 있습니다.</p><div class="quick-grid">' +
       KINDS.map(function (x) { return '<button class="qbtn" data-bh="kind" data-k="' + esc(x.k) + '"><div class="t">' + esc(x.k) + '</div><div class="d">' + (x.hint || (x.parts ? '탭하면 바로 기록' : '탭하면 바로 기록')) + '</div></button>'; }).join('') + '</div></div>');
   }
   function detailSheet() {
