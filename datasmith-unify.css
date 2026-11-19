@@ -378,3 +378,14 @@ html[data-ds-service="cv"][data-ds-theme="dark"] .itemrow:active{background:var(
 .ds-chiprow button.on{background:var(--u-ink);color:var(--u-surf);border-color:var(--u-ink);font-weight:800}
 .ds-chiprow button:focus-visible{outline:2px solid var(--u-acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.ds-chiprow button{transition:none}}
+
+/* 돌봄을 장부와 같은 규격으로(2026-11-19 대표 지시 「글씨 크기 · 규격 모두 동일하게」) — 장부(semteo/app.css) 값: 글자 15 · 탭 15 · 카드 둥글기 18 · 선 1px · 그림자 없음 · 작은 글 13 */
+html[data-ds-service="pet"] body{font-size:15px;line-height:1.55}
+html[data-ds-service="pet"] .ds-tabs button{font-size:15px;min-height:44px}
+html[data-ds-service="pet"] .card,html[data-ds-service="pet"] .ds-hubc,html[data-ds-service="pet"] .h-card,html[data-ds-service="pet"] .panel{background:var(--u-surf)!important;border:1px solid var(--u-hair)!important;border-radius:18px!important;box-shadow:none!important}
+html[data-ds-service="pet"] .h-card .h-cell{background:var(--u-surf)!important;border:1px solid var(--u-hair)!important;border-radius:18px!important;padding:16px!important;box-shadow:none!important}
+html[data-ds-service="pet"] .h-card .h-cell .k{font-size:13px!important;color:var(--u-ink2)!important}
+html[data-ds-service="pet"] .h-card .h-cell .v{font-size:16px!important;font-weight:700!important}
+html[data-ds-service="pet"] .sec-head h2{font-size:15px!important;font-weight:800!important}
+/* 누른 뒤 남는 굵은 테두리는 키보드로 움직일 때만(장부 · 돌봄 공통) */
+html .ds-tabs button:focus:not(:focus-visible),html .tabs button:focus:not(:focus-visible),html .ds-chiprow button:focus:not(:focus-visible){outline:none}

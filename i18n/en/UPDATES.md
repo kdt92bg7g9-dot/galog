@@ -1,3 +1,7 @@
+## v3.53.202 — Care and Ledger now look alike (2026-11-19)
+
+- Care now uses the same text sizes and card style as Ledger.
+- The floating chat button in the bottom-right corner is gone. You can still contact us from My Account.
 ## v3.53.201 — Care's Manage tab now works like Ledger (2026-11-19)
 
 - Tapping Manage in Care opens a row of pill buttons (Bulk edit, Shared care, Ingredient check, Feeding & calories and more) with the first screen ready below.
