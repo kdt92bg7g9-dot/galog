@@ -1,3 +1,6 @@
+## v3.53.255 — Each family space shows its own plans and to-dos (2026-11-20)
+
+- With several family spaces, plans and upcoming items now show only in their own space. Money exchanged appears in your Personal space.
 ## v3.53.254 — Clearer space switching in Ledger (2026-11-20)
 
 - Pick All, Personal, Family, or Business in the top row, then choose a space of that type below. The space you’re viewing is marked.
