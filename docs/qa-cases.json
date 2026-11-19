@@ -670,6 +670,78 @@
     "cat": "living",
     "inst": 12
    }
+  },
+  {
+   "t": "맥도날드 14000",
+   "e": {
+    "svc": "asset",
+    "act": "expense",
+    "amt": 14000,
+    "cat": "food"
+   }
+  },
+  {
+   "t": "스타벅스 5500",
+   "e": {
+    "svc": "asset",
+    "act": "expense",
+    "amt": 5500,
+    "cat": "cafe"
+   }
+  },
+  {
+   "t": "쿠팡이츠 18000",
+   "e": {
+    "svc": "asset",
+    "act": "expense",
+    "amt": 18000,
+    "cat": "food"
+   }
+  },
+  {
+   "t": "쿠팡 32000",
+   "e": {
+    "svc": "asset",
+    "act": "expense",
+    "amt": 32000,
+    "cat": "living"
+   }
+  },
+  {
+   "t": "올리브영 21000",
+   "e": {
+    "svc": "asset",
+    "act": "expense",
+    "amt": 21000,
+    "cat": "beauty"
+   }
+  },
+  {
+   "t": "넷플릭스 13500",
+   "e": {
+    "svc": "asset",
+    "act": "expense",
+    "amt": 13500,
+    "cat": "leisure"
+   }
+  },
+  {
+   "t": "CU 2500",
+   "e": {
+    "svc": "asset",
+    "act": "expense",
+    "amt": 2500,
+    "cat": "food"
+   }
+  },
+  {
+   "t": "카카오택시 9800",
+   "e": {
+    "svc": "asset",
+    "act": "expense",
+    "amt": 9800,
+    "cat": "transport"
+   }
   }
  ],
  "held": [

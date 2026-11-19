@@ -1,3 +1,6 @@
+## v3.53.223 — A category is suggested from the store name (2026-11-19)
+
+- When you type just a store name and an amount in the one-line box, a fitting category (food, cafe, household and so on) is preselected for well-known stores. You can change it before saving.
 ## v3.53.222 — Care screen polish (2026-11-19)
 
 - The close button on Care sheets is now clearer, at the right edge.

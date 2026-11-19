@@ -24,8 +24,8 @@
   function css() {
     if (document.getElementById('pcx-css')) return;
     var st = document.createElement('style'); st.id = 'pcx-css';
-    st.textContent = '#pcx{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147482000;width:min(440px,calc(100vw - 24px));box-sizing:border-box;padding:14px 14px 12px;border-radius:16px;border:1.5px solid var(--u-acc,#7FD1B9);background:var(--u-surf,#141416);color:var(--u-ink,#F3F1EC);box-shadow:0 14px 34px -16px rgba(0,0,0,.5);animation:pcxIn .22s ease-out}'
-      + '@keyframes pcxIn{from{opacity:0;transform:translate(-50%,10px)}}@media (prefers-reduced-motion:reduce){#pcx{animation:none}}'
+    st.textContent = '#pcx{position:fixed;left:12px;right:12px;margin:0 auto;bottom:calc(84px + env(safe-area-inset-bottom));z-index:2147482000;width:auto;max-width:440px;box-sizing:border-box;padding:14px 14px 12px;border-radius:16px;border:1.5px solid var(--u-acc,#7FD1B9);background:var(--u-surf,#141416);color:var(--u-ink,#F3F1EC);box-shadow:0 14px 34px -16px rgba(0,0,0,.5);animation:pcxIn .22s ease-out}'
+      + '@keyframes pcxIn{from{opacity:0;transform:translateY(10px)}}@media (prefers-reduced-motion:reduce){#pcx{animation:none}}'
       + '#pcx b{display:block;font-size:15px;line-height:1.4}#pcx p{margin:4px 0 10px;font-size:12.5px;line-height:1.55;color:var(--u-mid,#8E8D8A)}'
       + '#pcx .r{display:flex;gap:8px;justify-content:flex-end}#pcx button{min-height:42px;padding:0 16px;border-radius:12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}'
       + '#pcx .n{border:1px solid var(--u-hair2,rgba(127,127,127,.35));background:transparent;color:var(--u-ink,#F3F1EC)}#pcx .y{border:0;background:var(--u-acc,#7FD1B9);color:var(--u-on,#141416)}#pcx .y:disabled{opacity:.6}';
@@ -52,6 +52,7 @@
 
   /* 5) 산책 → 운동 */
   function offerWalk(rec) {
+    return;   /* 닫음(2026-11-19): 스포츠가 12월 19일에 종료 예정이라 산책 뒤 「운동에도 남기시겠습니까?」를 더 묻지 않습니다. 이미 남긴 운동 기록은 그대로입니다 */
     if (!rec || !rec.start || muted('walk')) return;
     var min = Math.round(+rec.durationMin || 0); if (min < 5) return;
     var done = (ls('ds.x.walk.ids') || '').split(','); if (done.indexOf(rec.id) >= 0) return;
