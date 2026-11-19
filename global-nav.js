@@ -20,7 +20,7 @@ window.DS_NUDGE = window.DS_NUDGE || (function () { var who = null; return { tak
 } catch (e) {} })();
 /* 가록 색(2026-11-19): 모든 화면 맨 끝에 한지 · 먹 · 인주 빨강 색 한 벌을 붙입니다(되돌리기: 이 블록 삭제) */
 (function () { try { if (document.querySelector('link[data-garok-colors]')) return;
-  var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/garok-colors.css?v=b0f0111bec'; l.setAttribute('data-garok-colors', '1');
+  var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/garok-colors.css?v=10e0f6b1ac'; l.setAttribute('data-garok-colors', '1');
   var put = function () { (document.head || document.documentElement).appendChild(l); }; put();
   document.addEventListener('DOMContentLoaded', function () { if (l.nextElementSibling) put(); });
 } catch (e) {} })();
@@ -176,7 +176,7 @@ window.DS_LOGO = (function () {
 /* v3.03.0 CHAT: 실시간 채팅 문의 말풍선(SQL 1053 이 있을 때만 표시) — 되돌리기: 이 줄 삭제 */
 /* BETA-REMOVABLE: 베타 테스트 표시 (정식 오픈 때 이 줄과 /datasmith-beta.js 삭제 — docs/BETA-REMOVAL.md) */
 (function () { try { if (!document.getElementById('ds-beta-js')) { var bt = document.createElement('script'); bt.id = 'ds-beta-js'; bt.src = '/datasmith-beta.js?v=15d644b06c'; bt.defer = true; document.head.appendChild(bt); } } catch (e) {} })();
-(function () { try { if (!/^\/admin-/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-chat-js')) { var ch = document.createElement('script'); ch.id = 'ds-chat-js'; ch.src = '/datasmith-chat.js?v=74c177a23d'; ch.defer = true; document.head.appendChild(ch); } } catch (e) {} })();
+(function () { try { if (!/^\/admin-/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-chat-js')) { var ch = document.createElement('script'); ch.id = 'ds-chat-js'; ch.src = '/datasmith-chat.js?v=c4089c984a'; ch.defer = true; document.head.appendChild(ch); } } catch (e) {} })();
 /* v3.12.17 CONSENT: 약관이 바뀌면 다음 로그인 때 다시 동의받기(2026-11-21 시행분) — 되돌리기: 아래 한 줄 삭제 */
 (function () { try { if (!/^\/(admin-|policies\/|login)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-cs-js')) { var cs = document.createElement('script'); cs.id = 'ds-cs-js'; cs.src = '/datasmith-consent.js?v=9665926cc9'; cs.defer = true; document.head.appendChild(cs); } } catch (e) {} })();
 /* v3.11.0 SHIELD: 클릭재킹(다른 사이트의 틀 안) 차단 · 복제 사이트 안내 · 콘솔 저작권/붙여넣기 사기 경고 — 되돌리기: 아래 한 줄 삭제 */

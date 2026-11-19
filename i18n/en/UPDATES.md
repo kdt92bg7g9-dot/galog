@@ -1,3 +1,6 @@
+## v3.53.213 — The help messenger is back (2026-11-19)
+
+- You can ask us again right from the messenger button at the bottom right. It now works in Ledger too.
 ## v3.53.212 — Resume and Sports are ready to wind down (2026-11-19)
 
 - As announced, Resume and Sports end on December 19, 2026. You can download your records until January 18, 2027 with the full backup in My Account.
