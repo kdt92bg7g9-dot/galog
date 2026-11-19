@@ -1,3 +1,6 @@
+## v3.53.207 — The new name in the December 16 Terms and Privacy Policy (2026-11-19)
+
+- The Terms of Service and Privacy Policy that apply from December 16 now use the service name "Galog". The operator, accounts, records and terms of use stay the same.
 ## v3.53.206 — A prompt to add the home screen icon or bookmark again (2026-11-19)
 
 - If you added a home screen icon or bookmark under the old name, we show once how to add it again with the new name and logo.
