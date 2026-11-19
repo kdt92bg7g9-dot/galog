@@ -1,3 +1,9 @@
+## v3.53.260 — 장부 계획: 함께하는 사람(부르기 · 권한 · 빼기 · 나오기 · 함께하자는 요청) · 할 일/지출 말풍선(scope proj) — sql/1219 실행 전 (2026-11-20)
+- 대표 지시 「계획 말풍선 · 계획 함께 관리 둘 다 구현」. 함께하기 서버 함수는 sql/1181 · 1183 그대로(ds_proj_members_list · ds_proj_add_linked · ds_proj_invite · ds_proj_member_set · ds_proj_invites_mine · ds_proj_invite_answer) — 옛 계획서(project/app.js memBox · invBox)와 같은 흐름을 장부 모양으로 옮김.
+- semteo/app.js: pmemBox(계획 화면 「함께하는 사람」 칩 + 「+ 함께할 사람」), sheetPlanPeople(연결된 계정에서 더하기 · 메일로 부르기 · 권한 바꾸기 · 빼기), pinvBox(대시보드 계획 위 「함께하자는 계획」 거절/함께하기), 보기만 권한이면 기록 단추를 감춤, 계획 수정은 만든 사람만. 딥 링크 ?plan= · ?note=proj||계획|줄.
+- 계획 말풍선: 할 일 · 지출 줄을 noteWrap(noteBtn('proj', null, 계획, 줄)). 서버가 scope proj 를 알 때만 보임(NOTE.proj — ds_note_people 로 확인). sql/1219: ds_rec_notes.proj_id 칸 · scope 'proj' · _rn_people 에 계획 주인 + 함께하는 사람(status on) · 함수 6개 교체 · 함께하기 알림 주소 /project/ → /semteo/. 되돌리기 1219-…-rollback.sql(계획 말풍선은 백업 표로 옮긴 뒤 뺌). 실행 전 말풍선 0건.
+- 사용법 안내(datasmith-guide.js 「계획 세우고 지출로 옮기기」)에 「함께 준비하기」 · 「할 일마다 말풍선」 두 단계 더함(영어 함께).
+
 ## 보안 보강 — 판 번호 없음 (2026-11-20 대표 「서비스 보안 아주 철저히 · 실행해」) · sql/1032 · sql/1219 운영 적용
 - [긴급] sql/1032 운영 첫 적용: purge_account_services · hard_delete_auth_user 맨 앞에 「본인(auth.uid() = p_uid) 또는 서버 키만」 확인(DS_GUARD). 그동안 로그인한 누구나 다른 회원 번호로 기록 · 계정을 지울 수 있었음. 남의 번호로 부르면 FORBIDDEN 확인(되돌린 시험). 탈퇴 화면(account.html, 본인 번호) · 휴면 정리(netlify dormancy-sweep, 서버 키)는 그대로 동작.
 - sql/1219: 돌봄 옛 게시판 표 2개(0건, 걷어낸 기능) 읽기를 로그인한 사람만 · 트리거 전용 함수 10개의 외부 실행 권한 회수(목록 public._ds_sec_1219_revoked) · 검색 경로 고정 6개. 되돌리기 1219-security-hardening-rollback.sql.

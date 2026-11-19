@@ -1,3 +1,8 @@
+## v3.53.260 — Prepare plans together with your family (2026-11-20)
+
+- Invite people to a plan from “People in this plan”, using a linked account or email. They join by tapping “Join” on their ledger dashboard.
+- Comments on each plan task and spending line are ready and will appear once the server update is finished.
+
 ## v3.53.259 — Picking a pet in Care now looks like Ledger (2026-11-20)
 
 - The pet name row at the top of Care now matches the space picker in Ledger. The pet you're viewing is outlined.

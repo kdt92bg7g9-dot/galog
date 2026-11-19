@@ -5421,5 +5421,9 @@
  "일정 · 물건도 공간으로": "Events and items by space",
  "일정은 캘린더에서 그 줄을 누르고 「어느 공간의 일정입니까?」에서, 물건은 수정 창에서 공간을 고르면 그 공간 화면에 보입니다. 지금은 내 화면에서만 나뉘어 보입니다.": "For an event, tap it in the calendar and pick a space under “Which space is this event for?” For an item, pick a space in its edit form. It then shows in that space. For now, this sorting is visible only on your screen.",
  "이번 달 지출 카드를 누르면 분류 · 사람 · 결제 수단별로 골라 보고, 메모를 검색하고, 금액 큰 순으로 볼 수 있습니다. 달도 앞뒤로 넘길 수 있습니다.": "Tap this month’s spending card to filter by category, person, or payment method, search notes, and sort by amount. You can also move between months.",
- "아이가 여럿이면 맨 위 이름표를 눌러 바꿉니다. 「＋ 프로필」로 아이를 추가합니다.": "If you have more than one pet, tap a name tag at the top to switch. Use “+ Profile” to add a pet."
+ "아이가 여럿이면 맨 위 이름표를 눌러 바꿉니다. 「＋ 프로필」로 아이를 추가합니다.": "If you have more than one pet, tap a name tag at the top to switch. Use “+ Profile” to add a pet.",
+ "함께 준비하기": "Plan together",
+ "계획 화면의 「함께하는 사람」에서 「+ 함께할 사람」을 누르면 연결된 계정이나 메일로 가족을 부를 수 있습니다. 받은 사람이 「함께하기」를 누르면 할 일과 지출을 같이 봅니다.": "In the plan, tap “+ Add people” under “People in this plan” to invite a linked account or someone by email. Once they tap “Join”, you see the tasks and spending together.",
+ "할 일마다 말풍선": "Comments on each item",
+ "할 일 · 지출 줄 오른쪽 말풍선으로 @부르기 · 답글 · 해결을 남깁니다. 그 계획을 함께하는 사람만 봅니다.": "Use the comment button at the end of each task or spending line to @mention, reply and resolve. Only people in that plan can see them."
 }
