@@ -1,3 +1,6 @@
+## v3.53.266 — Deletion date for records kept from discontinued features (2026-11-20)
+
+- The privacy policy taking effect on December 16 now states that records kept from features discontinued on November 19, 2026 (plans, the workshop, community, walk parties, the notepad, and more) will be deleted on January 19, 2027.
 ## v3.53.265 — Accept or decline family invites, and most-used buttons come first (2026-11-20)
 
 - When you’re invited to a family space, choose “Accept” or “Decline” on the ledger’s first screen. You join only if you accept.
