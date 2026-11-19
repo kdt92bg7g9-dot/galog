@@ -484,21 +484,21 @@ function __dsMountSvc() {
         var d = r && r.data; if (!d || d.currentLevel === 'aal2' || d.nextLevel !== 'aal2') return;
         mfaOpen = true;
         var ov = document.createElement('div'); ov.id = 'ds-mfa-gate'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', '2단계 인증');
-        ov.style.cssText = 'position:fixed;inset:0;z-index:2147483600;background:#0A0A0B;color:#F4F3EF;display:flex;align-items:center;justify-content:center;padding:20px;font-family:inherit';
-        ov.innerHTML = '<div style="width:100%;max-width:380px;border:1px solid rgba(244,243,239,.28);border-radius:18px;padding:26px 22px;background:#141417">'
+        ov.style.cssText = 'position:fixed;inset:0;z-index:2147483600;background:#F4F3EF;color:#1A1A1D;display:flex;align-items:center;justify-content:center;padding:20px;font-family:inherit';
+        ov.innerHTML = '<div style="width:100%;max-width:380px;border:1px solid rgba(10,10,11,.12);border-radius:18px;padding:26px 22px;background:#fff;box-shadow:0 18px 40px -22px rgba(10,10,11,.35)">'
           + '<h2 style="margin:0 0 6px;font-size:17px;font-weight:700">2단계 인증</h2>'
-          + '<p style="margin:0 0 14px;font-size:13px;line-height:1.7;color:#A9A8A3">이 계정은 2단계 인증이 켜져 있습니다. 인증 앱에 표시된 6자리 숫자를 입력해 주시길 바랍니다.</p>'
-          + '<input id="ds-mfa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="인증 코드 6자리" style="width:100%;box-sizing:border-box;font:inherit;font-size:22px;letter-spacing:.4em;text-align:center;padding:12px;border-radius:12px;background:transparent;color:#F4F3EF;border:1px solid rgba(244,243,239,.3)">'
-          + '<p id="ds-mfa-msg" role="alert" style="min-height:1.5em;margin:10px 0 0;font-size:12.5px;color:#FF9B8F"></p>'
-          + '<div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="ds-mfa-out" style="flex:1;font:inherit;font-size:13px;font-weight:600;min-height:46px;border-radius:12px;border:1px solid rgba(244,243,239,.3);background:transparent;color:#F4F3EF;cursor:pointer">로그아웃</button>'
-          + '<button type="button" id="ds-mfa-ok" style="flex:1;font:inherit;font-size:13px;font-weight:700;min-height:46px;border-radius:12px;border:0;background:#F4F3EF;color:#0A0A0B;cursor:pointer">확인</button></div></div>';
+          + '<p style="margin:0 0 14px;font-size:13px;line-height:1.7;color:#6B6B6E">이 계정은 2단계 인증이 켜져 있습니다. 인증 앱에 표시된 6자리 숫자를 입력해 주시길 바랍니다.</p>'
+          + '<input id="ds-mfa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="인증 코드 6자리" style="width:100%;box-sizing:border-box;font:inherit;font-size:22px;letter-spacing:.4em;text-align:center;padding:12px;border-radius:12px;background:#fff;color:#1A1A1D;border:1.5px solid rgba(10,10,11,.18)">'
+          + '<p id="ds-mfa-msg" role="alert" style="min-height:1.5em;margin:10px 0 0;font-size:12.5px;color:#B3261E"></p>'
+          + '<div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="ds-mfa-out" style="flex:1;font:inherit;font-size:13px;font-weight:600;min-height:46px;border-radius:12px;border:1.5px solid rgba(10,10,11,.18);background:#fff;color:#1A1A1D;cursor:pointer">로그아웃</button>'
+          + '<button type="button" id="ds-mfa-ok" style="flex:1;font:inherit;font-size:13px;font-weight:700;min-height:46px;border-radius:12px;border:0;background:#1A1A1D;color:#fff;cursor:pointer">확인</button></div></div>';
         (document.body || document.documentElement).appendChild(ov);
         var inp = ov.querySelector('#ds-mfa-code'), msg = ov.querySelector('#ds-mfa-msg'), busy = false;
         try { inp.focus(); } catch (e) {}
         function go() {
           var c = String(inp.value || '').replace(/\D/g, ''); if (busy) return;
           if (c.length !== 6) { msg.textContent = '6자리 숫자를 입력해 주시길 바랍니다.'; return; }
-          busy = true; msg.style.color = '#A9A8A3'; msg.textContent = '확인하는 중입니다';
+          busy = true; msg.style.color = '#6B6B6E'; msg.textContent = '확인하는 중입니다';
           sb.auth.mfa.listFactors().then(function (f) {
             var l = ((f && f.data && f.data.totp) || []).filter(function (x) { return x.status === 'verified'; });
             if (!l.length) throw new Error('nofactor');
@@ -508,9 +508,9 @@ function __dsMountSvc() {
             });
           }).then(function (v) {
             if (v && v.error) throw v.error;
-            msg.style.color = '#8FE3B0'; msg.textContent = '확인했습니다'; setTimeout(function () { location.reload(); }, 300);
+            msg.style.color = '#1F6B45'; msg.textContent = '확인했습니다'; setTimeout(function () { location.reload(); }, 300);
           }).catch(function (e) {
-            busy = false; msg.style.color = '#FF9B8F'; inp.value = ''; try { inp.focus(); } catch (e2) {}
+            busy = false; msg.style.color = '#B3261E'; inp.value = ''; try { inp.focus(); } catch (e2) {}
             msg.textContent = e && e.message === 'nofactor' ? '등록된 인증 앱을 찾지 못했습니다. 로그아웃한 뒤 다시 로그인해 주시길 바랍니다.' : '코드가 맞지 않습니다. 다시 입력해 주시길 바랍니다.';
           });
         }
@@ -817,7 +817,7 @@ function __dsMountCbar() {
       if (out) out.hidden = !s;
       if (!s) { var u = bar.querySelector('#cb-unread'); if (u) u.hidden = true; window.__dsCommonUnread = 0; return; }
       try { if (window.DS_ME) window.DS_ME.fromUser(s.user); } catch (e) {}
-      try { window.__dsA2hsUid = s.user && s.user.id; if (window.__dsA2hs) window.__dsA2hs(window.__dsA2hsUid); else if (!document.querySelector('script[src*="install-prompt"]')) { var ip = document.createElement('script'); ip.src = '/install-prompt.js?v=9bbfc4c0cb'; ip.defer = true; document.head.appendChild(ip); } } catch (e) {}
+      try { window.__dsA2hsUid = s.user && s.user.id; if (window.__dsA2hs) window.__dsA2hs(window.__dsA2hsUid); else if (!document.querySelector('script[src*="install-prompt"]')) { var ip = document.createElement('script'); ip.src = '/install-prompt.js?v=fdf0a30867'; ip.defer = true; document.head.appendChild(ip); } } catch (e) {}
       return sb2.rpc('my_unread_count').then(function (ru) {
         var n = (ru && ru.data) || 0;
         window.__dsCommonUnread = n;
@@ -882,7 +882,7 @@ function __dsMountCbar() {
   function renderPop() {
     if (!pop) return;
     var box = pop.querySelector('.cnp-box'), fl = pop.querySelector('.cnp-filter'); if (!box) return;
-    if (fl) fl.innerHTML = (popItems && popItems.length) ? ['all', 'os', 'asset', 'pet', 'cv', 'workout'].filter(function (k) { return k === 'all' || popItems.some(function (n) { return popMatch(n, k); }); }).map(function (k) {
+    if (fl) fl.innerHTML = (popItems && popItems.length) ? ['all', 'os', 'asset', 'pet', 'cv', 'workout'].filter(function (k) { return k === 'all' || k === 'asset' || k === 'pet' || popItems.some(function (n) { return popMatch(n, k); }); }).map(function (k) {
       var cnt = popItems.filter(function (n) { return !n.read_at && popMatch(n, k); }).length;
       return '<button type="button" class="cnp-f' + (popFilter === k ? ' on' : '') + '" data-pf="' + k + '"' + '>' + (k === 'all' ? '전체' : popMark(k) + POP_KO[k]) + (cnt > 0 ? '<i>' + cnt + '</i>' : '') + '</button>';
     }).join('') : '';

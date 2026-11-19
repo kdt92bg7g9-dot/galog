@@ -53,18 +53,18 @@
       '.lvi-wrap{position:fixed;left:0;right:0;bottom:0;z-index:2147483000;display:flex;justify-content:center;' +
       'padding:0 16px calc(76px + env(safe-area-inset-bottom));pointer-events:none;' +
       'font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Segoe UI",Roboto,sans-serif}' +
-      '.lvi-card{pointer-events:auto;width:100%;max-width:400px;background:#22222B;color:#F4F3EF;border:1px solid rgba(244,243,239,.14);' +
-      'border-radius:20px;box-shadow:0 20px 44px -18px rgba(0,0,0,.75);padding:16px 16px 14px;box-sizing:border-box;' +
+      '.lvi-card{pointer-events:auto;width:100%;max-width:400px;background:#fff;color:#1A1A1D;border:1px solid rgba(10,10,11,.12);' +
+      'border-radius:20px;box-shadow:0 18px 40px -22px rgba(10,10,11,.35);padding:16px 16px 14px;box-sizing:border-box;' +
       'opacity:0;transform:translateY(12px);transition:opacity .25s ease,transform .25s ease}' +
       '.lvi-h{display:flex;align-items:center;gap:12px}.lvi-h i{flex:none;line-height:0}' +
       '.lvi-t{font-size:14px;font-weight:700;line-height:1.45;margin:0}' +
-      '.lvi-d{font-size:12.5px;color:rgba(244,243,239,.7);line-height:1.6;margin:2px 0 0;word-break:keep-all}' +
+      '.lvi-d{font-size:12.5px;color:#6B6B6E;line-height:1.6;margin:2px 0 0;word-break:keep-all}' +
       '.lvi-row{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-top:12px}' +
-      '.lvi-btn{height:40px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;padding:0 14px;margin:0;width:auto;letter-spacing:0;text-transform:none;border-radius:999px;border:0;background:none;color:rgba(244,243,239,.62);' +
+      '.lvi-btn{height:40px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;padding:0 14px;margin:0;width:auto;letter-spacing:0;text-transform:none;border-radius:999px;border:0;background:none;color:#6B6B6E;' +
       'font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}' +
-      '.lvi-btn:hover{color:#F4F3EF}' +
-      '.lvi-btn.pri{padding:0 20px;background:#F4F3EF;color:#111}' +
-      '.lvi-btn.pri:hover{background:#fff;color:#111}' +
+      '.lvi-btn:hover{color:#1A1A1D}' +
+      '.lvi-btn.pri{padding:0 20px;background:#1A1A1D;color:#fff}' +
+      '.lvi-btn.pri:hover{background:#000;color:#fff}' +
       '@media (min-width:900px){.lvi-wrap{justify-content:flex-end;padding:0 24px 24px 16px}.lvi-card{max-width:360px}}';
     document.head.appendChild(st);
     var wrap = document.createElement('div');

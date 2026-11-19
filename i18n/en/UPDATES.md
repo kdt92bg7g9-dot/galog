@@ -1,3 +1,8 @@
+## v3.53.194 — Notice window and home refined (2026-11-19)
+
+- The notice window and the two-step verification window now use the same light colors as the rest of the screens.
+- On a computer, the service picker on the home screen and My Account now sit in the middle.
+- The notification center always lets you filter by Ledger and Care.
 ## v3.53.193 — Notification settings wording (2026-11-19)
 
 - Group names in notification settings now match the notification center.

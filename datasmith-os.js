@@ -468,7 +468,7 @@
     pushRow();
     var fbox = $('os-nfilter');
     if (fbox) {
-      fbox.innerHTML = ['all', 'os', 'asset', 'pet', 'cv', 'workout'].filter(function (k) { return k === 'all' || notifs.some(function (n) { return nmatch(n, k); }); }).map(function (k) {
+      fbox.innerHTML = ['all', 'os', 'asset', 'pet', 'cv', 'workout'].filter(function (k) { return k === 'all' || k === 'asset' || k === 'pet' || notifs.some(function (n) { return nmatch(n, k); }); })   /* 장부 · 돌봄 칩은 알림이 없어도 늘 보입니다(2026-11-19 대표 지적 「장부 알림이 없어」) */.map(function (k) {
         var cnt = notifs.filter(function (n) { return !n.read_at && nmatch(n, k); }).length;  /* 읽지 않은 알림 수 */
         return '<button type="button" class="nf' + (nfilter === k ? ' on' : '') + (cnt > 0 ? ' has' : '') + '" data-nf="' + k + '"' + (k === 'all' ? '' : ' aria-label="' + esc(nfName(k)) + ' 알림" title="' + esc(nfName(k)) + '"') + '>' + nfMark(k, 28) + '<span class="nfl">' + (k === 'all' ? '전체' : nfName(k)) + '</span>' + (cnt > 0 ? '<i>' + cnt + '</i>' : '') + '</button>';
       }).join('');

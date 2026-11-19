@@ -31,6 +31,8 @@
       /* 홈 = 서비스 고르기만(2026-11-19 대표 지시 「결과적으로 이 화면은 없어야」): 인사말 · 한 줄 기록 · 오늘 기록 칩 · 일정을 숨기고, 가계부 · 반려동물 · 이력서 · 운동 넷만 묶은 가계부 화면과 같은 카드 모양으로. 일정은 주소에 ?cal=1 이 있을 때만(한 줄 기록의 「캘린더에서 보기」) */
       + 'html[data-ds-hfold="1"] .os-hero-l > *:not(#ds-pick){display:none!important}html[data-ds-hfold="1"] :is(#ds-reco,#ds-cross,#ds-resume,#os-widgets,#os-wadd,#os-wedit){display:none!important}html[data-ds-hfold="1"]:not([data-ds-calonly]) #ds-cal{display:none!important}html[data-ds-calonly] #ds-pick{display:none!important}'
       + '#ds-pick{display:flex;flex-direction:column;gap:12px;width:100%;max-width:560px;margin:8px auto 0}'
+      /* PC 에서 가운데(2026-11-19 대표 지시): 홈 머리 묶음이 두 칸짜리여서 고르기 카드가 왼쪽 좁은 칸에 몰렸음 — 고르기만 보일 때는 한 칸으로 풀어 화면 가운데에 */
+      + 'html[data-ds-hfold="1"]:not([data-ds-calonly]) #os-main > .os-hero{display:block!important}'
       /* 위쪽 어두운 띠를 없애고(2026-11-19 대표 지시) 알림 · 내 계정 단추만 제목 줄 오른쪽에 */
       + 'html[data-ds-hfold="1"] #os-bar{display:none!important}html[data-ds-hfold="1"] #os-main{padding-top:calc(env(safe-area-inset-top) + 18px)!important}'
       + '#ds-pick .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 6px}#ds-pick .rt{display:inline-flex;gap:8px;flex:none}'

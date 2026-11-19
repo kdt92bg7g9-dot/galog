@@ -158,7 +158,7 @@ footer{flex-wrap:wrap;justify-content:center}
 /* 스테이징 시안: 홈과 같은 배치 — 가운데 로고·표어를 없애고, 공통 둥근 띠 아래에 왼쪽 정렬 */
 body>.brand,body>.tag{display:none!important}
 body{align-items:stretch!important;padding:18px 20px 60px!important}
-body>h1,body>p.sub,body>.card,body>.ds-biz,body>footer{margin-left:max(0px,calc(50% - 540px))!important;margin-right:auto!important;text-align:left!important}
+body>h1,body>p.sub,body>.card,body>.ds-biz,body>footer{margin-left:auto!important;margin-right:auto!important;text-align:left!important}
 body>h1{font-size:clamp(24px,6.2vw,30px)!important;font-weight:800!important;letter-spacing:-.025em!important;margin-top:14px!important;margin-bottom:4px!important;max-width:1080px}
 body>p.sub{font-size:15px!important;max-width:1080px;margin-bottom:8px!important}
 body>.card{max-width:720px!important;width:100%;border-radius:22px!important;box-sizing:border-box}
@@ -560,7 +560,7 @@ $('btn-del').onclick=async function(){
   };
 })();
 </script>
-<style>/* 위 카드들(body>.card: 최대 720px, 모서리 22px)과 같은 크기로 맞춥니다 */#notif-prefs-root{width:100%;max-width:720px;box-sizing:border-box;margin-left:max(0px,calc(50% - 540px));margin-right:auto}#notif-prefs-root section{margin:14px 0 0!important;border-radius:22px!important;width:100%;box-sizing:border-box}</style>
+<style>/* 위 카드들(body>.card: 최대 720px, 모서리 22px)과 같은 크기로 맞춥니다 */#notif-prefs-root{width:100%;max-width:720px;box-sizing:border-box;margin-left:auto;margin-right:auto}#notif-prefs-root section{margin:14px 0 0!important;border-radius:22px!important;width:100%;box-sizing:border-box}</style>
 <div id="notif-prefs-root"></div>
 <footer style="margin-top:36px;font-size:11px;color:var(--mid);display:flex;gap:18px;align-items:center;flex-wrap:wrap" data-ds-links><a href="/brand.html" style="color:inherit">BI/CI 소개</a><a href="/policies/privacy.html" style="color:inherit">개인정보 처리방침</a><a href="/policies/terms.html" style="color:inherit">이용약관</a><a href="/policies/community.html" style="color:inherit">커뮤니티 정책</a><a href="/version.html" style="color:inherit">버전 관리</a><span style="letter-spacing:.1em">© DATASMITH</span></footer>
 <div class="ds-biz" style="margin-top:10px;font-size:11px;line-height:1.8;color:var(--mid);word-break:keep-all">이메일 : <a href="mailto:admin@datasmith.co.kr?subject=%5BDATASMITH%20%EB%AC%B8%EC%9D%98%5D&amp;body=%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%EC%9D%84%20%EC%A0%81%EC%96%B4%20%EC%A3%BC%EC%84%B8%EC%9A%94.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EC%9D%B4%EC%9A%A9%20%EC%A4%91%EC%9D%B8%20%EC%84%9C%EB%B9%84%EC%8A%A4%3A%20" style="color:inherit!important;text-decoration:underline;font:inherit!important;display:inline!important;padding:0!important;margin:0!important;min-height:0!important;width:auto!important;border:0!important;letter-spacing:inherit!important">admin@datasmith.co.kr</a><br>대표자 : 현기범<b style="display:block;margin-top:.8em;font-weight:700;color:var(--white,var(--ink,#F4F3EF))">DATASMITH는 현재 베타 서비스로 무료 제공 중이며, 사업자등록·통신판매업 신고를 마치면 사업자 정보를 이곳에 기재합니다.</b></div>
@@ -737,8 +737,8 @@ $('btn-del').onclick=async function(){
 })();
 </script>
 <!-- 공통 위쪽 띠를 써요(홈과 같은 둥근 띠) -->
-<script src="/global-nav.js?v=4514e86c5b" defer></script>
-<script src="/install-prompt.js?v=735c323065" defer></script>
+<script src="/global-nav.js?v=bbb5d8032e" defer></script>
+<script src="/install-prompt.js?v=a017669fc0" defer></script>
 <script src="/datasmith-version.js?v=6d6aa4db2e" defer></script>
 <script src="/os-notify-prefs.js?v=3e81e61346" defer></script>
 <script>
