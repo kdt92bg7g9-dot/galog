@@ -1,3 +1,7 @@
+## v3.53.237 — Multiple spaces and custom category circles (2026-11-19)
+
+- In Ledger, use “+ Space” to create separate family and business spaces (for example, my household and my parents' home, up to five in total). Each family space has its own members and the names you give them.
+- In Settings, “Customize category circles” lets you change the letter (emoji welcome) and colour of each category's circle.
 ## v3.53.236 — Set a monthly budget for each space (2026-11-19)
 
 - On the All screen in Ledger, set a monthly budget for Me, Family and Business to see the share used and the amount left as a bar.
