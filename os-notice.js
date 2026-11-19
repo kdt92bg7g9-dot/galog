@@ -163,6 +163,9 @@
     if (n) { var en = /^\/en(\/|$)/.test(location.pathname), pk = function (v) { var p = String(v || '').split('‖EN‖'); return en ? (p.length > 1 ? p[1].trim() : '') : p[0].trim(); };
       n = { id: n.id, published_at: n.published_at, title: pk(n.title), message: pk(n.message) }; if (en && !n.message) n = null; }
     if (!n || sessionClosed) { window.__dsNotice = 'done'; return; }
+    /* 기존 회원에게만(2026-11-19 대표 지시 「신규회원한테는 굳이 띄워야 될까, 기존 회원한테만」): 공지가 올라온 뒤에 가입한 분과 로그인하지 않은 분에게는 띄우지 않습니다 */
+    try { var ss = await sb.auth.getSession(), su = ss && ss.data && ss.data.session && ss.data.session.user;
+      if (!su || (su.created_at && n.published_at && new Date(su.created_at) > new Date(n.published_at))) { window.__dsNotice = 'done'; return; } } catch (e0) {}
     if (stillHidden(merged[String(n.id)])) {
       /* 이 기기에만 있던 기록은 계정에도 동기화 (기기 간 유지) */
       if (uid) cloudSave(uid, String(n.id), merged[String(n.id)]);
