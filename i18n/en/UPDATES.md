@@ -1,3 +1,7 @@
+## v3.53.233 — Ledger screens are easier to scan (2026-11-19)
+
+- Ledger lists for records, fixed costs, assets and reports now use date groups, category marks and bars, and tapping a row opens that record.
+- Amounts show thousands separators as you type, and “Coming up” can be filtered from 30 to 365 days.
 ## v3.53.232 — Standard terms across the app (2026-11-19)
 
 - Buttons and messages in Ledger, Care and My account now consistently use Edit, Delete, Add and Enter.

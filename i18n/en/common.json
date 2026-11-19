@@ -5201,5 +5201,10 @@
  "한 줄로 바로 기록 — 돈은 가계부로, 산책·운동·축의금은 그 서비스로, 나머지는 메모지로 갑니다.": "One-line record — money goes to your budget, walks, workouts and gifts go to their service, and everything else becomes a sticky note.",
  "바로 전에 남긴 기록을 삭제합니다": "Deletes the record you just made",
  "바로 전에 남긴 기록을 수정합니다": "Goes to edit the record you just made",
- "가계부를 꾸준히 쓰고 계십니다. 축의금·부의금을 경조사에 등록해 두면 누구와 얼마를 주고받았는지 따로 모아 볼 수 있습니다.": "You have been keeping the Budget steadily. Logging gift money in Life events shows what you have given and received, person by person."
+ "가계부를 꾸준히 쓰고 계십니다. 축의금·부의금을 경조사에 등록해 두면 누구와 얼마를 주고받았는지 따로 모아 볼 수 있습니다.": "You have been keeping the Budget steadily. Logging gift money in Life events shows what you have given and received, person by person.",
+ "점심 9,000원": "lunch $12",
+ "양파 3,000원": "onions $3",
+ "<input id=\"ds-qa-in\" type=\"text\" maxlength=\"400\" autocomplete=\"off\" enterkeyhint=\"done\" placeholder=\"예: 점심 9,000원\" aria-label=\"한 줄로 바로 기록\" aria-describedby=\"ds-qa-msg\">": "<input id=\"ds-qa-in\" type=\"text\" maxlength=\"400\" autocomplete=\"off\" enterkeyhint=\"done\" placeholder=\"e.g. lunch $12\" aria-label=\"One-line record\" aria-describedby=\"ds-qa-msg\">",
+ "예: 점심 9,000 · 이어폰 처분 · 노트북 구매": "e.g. lunch 9 · sold earphones · bought a laptop",
+ "예: 점심 9,000": "e.g. lunch 9"
 }

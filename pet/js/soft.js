@@ -206,7 +206,8 @@ window.PetSoft = (function () {
       }
       const recs = (S.logs || []).length + (S.walks || []).length + (S.poops || []).length + (S.waters || []).length;
       const last = Number(lsg(BK)) || 0, snz = Number(lsg(BKS)) || 0, now = Date.now();
-      if (recs >= 10 && now - last > 7 * 864e5 && now > snz && (!window.DS_NUDGE || window.DS_NUDGE.take('backup'))) {
+      /* 닫음(2026-11-19 대표 지시 「자꾸 뜬다 · 없애 줘」): 대시보드의 백업 안내 띠를 띄우지 않습니다. 백업 받기는 설정 · 내 계정에 그대로 있습니다 */
+      if (false && recs >= 10 && now - last > 7 * 864e5 && now > snz && (!window.DS_NUDGE || window.DS_NUDGE.take('backup'))) {
         const d = last ? Math.floor((now - last) / 864e5) + '일 전' : '아직 없습니다';
         out += `<section class="sf-guide sf-bk" aria-label="백업 안내" title="기록이 ${recs}건 쌓였습니다. 파일로 받아 두면 기기를 바꿔도 안전합니다. 일주일에 한 번 정도를 권합니다."><span class="sf-ico">${ic('doc')}</span><div class="sf-bkt"><b>백업 받기</b><span>기록 ${recs}건 · 마지막 ${d}</span></div><button class="btn btn-primary btn-sm" data-act="export">받기</button><button class="sf-bkx" data-sf="bk-later" aria-label="일주일 뒤에 다시 알림">✕</button></section>`;
       }

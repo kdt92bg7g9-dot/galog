@@ -4015,17 +4015,19 @@ function viewShare() {
   </div>
 
   <div class="card" style="margin-bottom:14px">
-    <div class="pet-hero" style="padding:20px 22px">
-      <div class="avatar-stack" style="gap:0">
+    <div class="pet-hero hh-card" style="padding:20px 22px;flex-wrap:wrap;gap:12px 14px">
+      <div class="avatar-stack" style="gap:0;flex:none">
         <span class="a" style="width:44px;height:44px;font-size:15px">나</span>
         ${members.map(m => `<span class="a b" style="width:44px;height:44px;font-size:15px">${esc(m.avatar || m.name.slice(0, 1))}</span>`).join('')}
       </div>
-      <div style="flex:1">
-        <div class="nm" style="font-size:19px">${esc(petI(S.pet.name))}를 함께 관리 중</div>
+      <div style="flex:1 1 150px;min-width:0">
+        <div class="nm" style="font-size:19px;word-break:keep-all">${esc(petI(S.pet.name))}를 함께 관리 중</div>
         <div class="meta">${[['나', me], ...members.map(m => [m.name, memberStats(m.name)])].map(([n, c]) => `${esc(n)} ${c}건`).join(' · ')}</div>
       </div>
-      <span class="tag ${Auth.cloud ? 'g' : 'n'}">${Auth.cloud ? '계정 동기화' : '기기 저장'}</span>
-      <button class="btn btn-line btn-sm" data-act="pull-shared" title="연결된 기록 다시 불러오기" aria-label="연결된 기록 다시 불러오기">다시 불러오기</button>
+      <div style="flex:1 1 100%;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <span class="tag" style="background:var(--u-soft,rgba(168,67,47,.12));color:var(--u-acc,#A8432F);font-weight:700;padding:6px 12px;border-radius:999px">${Auth.cloud ? '계정 동기화' : '기기 저장'}</span>
+        <button class="btn btn-line btn-sm" data-act="pull-shared" title="연결된 기록 다시 불러오기" aria-label="연결된 기록 다시 불러오기">다시 불러오기</button>
+      </div>
     </div>
   </div>
 

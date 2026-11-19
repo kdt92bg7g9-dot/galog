@@ -266,3 +266,32 @@ html[data-semteo][data-ds-theme="dark"] .fab{color:#141019}
 .sheet .chips button:active,.sheet .seg2 button:active,.sheet .seg3 button:active{transform:scale(.95)}
 .sheet .chips button.on,.sheet .seg2 button.on,.sheet .seg3 button.on{background:var(--u-acc);border-color:var(--u-acc);color:var(--u-on);box-shadow:0 6px 14px -8px rgba(168,67,47,.75)}
 .sheet .seg2 button,.sheet .seg3 button{min-height:50px;background:var(--u-bg)}
+
+/* 관리 ▸ 고정비 화면 */
+.fxs{gap:8px}.fxs .fxt{font-size:30px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.15}
+.fxbar{display:flex;gap:3px;height:12px;border-radius:999px;overflow:hidden}.fxbar i{display:block;min-width:6px;border-radius:999px}
+.fxlg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--u-mid)}.fxlg span{display:inline-flex;align-items:center;gap:6px}.fxlg i{width:9px;height:9px;border-radius:50%;flex:none}.fxlg b{color:var(--u-ink);font-variant-numeric:tabular-nums}
+.fxsoon{display:flex;flex-direction:column;gap:6px;margin-top:4px;padding-top:10px;border-top:1px solid var(--u-hair)}
+.fxsoon button{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border:1px solid var(--u-hair);border-radius:14px;background:var(--u-bg);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.fxsoon em{flex:none;font-style:normal;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--u-ink);color:var(--u-on)}
+.fxsoon span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14.5px;font-weight:700}.fxsoon b{flex:none;font-size:14.5px;font-variant-numeric:tabular-nums}
+.fxg{display:flex;align-items:center;gap:8px;margin:14px 2px 0}.fxg i{width:10px;height:10px;border-radius:50%;flex:none}.fxg b{font-size:15px}.fxg .sub{margin-left:auto}
+.fxl{padding:2px 12px}
+.fxr{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:8px 0;border:0;border-bottom:1px solid var(--u-hair);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.fxr:last-child{border-bottom:0}.fxr:active{opacity:.7}
+.fxd{flex:none;width:46px;height:46px;border-radius:50%;border:1.5px solid;display:flex;align-items:baseline;justify-content:center;padding-top:11px;gap:1px;background:var(--u-surf)}
+.fxd b{font-size:17px;font-weight:800;line-height:1}.fxd small{font-size:11px;font-weight:700}
+.fxr .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.fxr .t>b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fxp{display:block;height:5px;border-radius:999px;background:var(--u-hair);margin-top:5px;overflow:hidden}.fxp i{display:block;height:100%;border-radius:999px}
+.fxa{flex:none;font-size:15.5px;font-variant-numeric:tabular-nums}
+.fxin{flex:none;font-size:13px;font-weight:800;padding:7px 12px;border-radius:999px;border:1.5px dashed var(--u-acc);color:var(--u-acc)}
+
+/* 목록 앞머리 동그라미 · 날짜 머리 · 보고서 달별 막대 · 다가오는 일 기간 */
+.bdg{flex:none;width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:800}
+.row .bdg{width:36px;height:36px;font-size:15px}
+.dayh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:12px 4px -4px}.dayh b{font-size:15px}.dayh b span{font-weight:600;color:var(--u-mid);font-size:13px}.dayh .sub{font-variant-numeric:tabular-nums;font-weight:700}
+.fxd.sm{width:38px;height:38px;padding-top:9px;border-width:1.5px}.fxd.sm b{font-size:14.5px}.fxd.sm small{font-size:10.5px}
+.rpl{padding:4px 16px}.rpm{display:flex;flex-direction:column;gap:7px;padding:14px 0;border-bottom:1px solid var(--u-hair)}.rpm:last-child{border-bottom:0}
+.rpm>.row b{font-size:16px}.rpd{font-size:12.5px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--u-hair);color:var(--u-ink2)}.rpd.up{color:var(--u-err);background:color-mix(in srgb,var(--u-err) 12%,transparent)}.rpd.dn{color:var(--u-ok);background:color-mix(in srgb,var(--u-ok) 12%,transparent)}
+.rpb{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--u-mid)}.rpb>span{flex:none;width:30px}.rpb>i{flex:1;height:9px;border-radius:999px;background:var(--u-hair);overflow:hidden}.rpb em{display:block;height:100%;border-radius:999px}.rpb>b{flex:none;min-width:92px;text-align:right;font-size:14.5px;color:var(--u-ink);font-variant-numeric:tabular-nums}
+.chips.upd{gap:6px;flex-wrap:wrap}.chips.upd button{min-height:36px;padding:0 12px;font-size:13px}
