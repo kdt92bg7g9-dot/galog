@@ -214,7 +214,7 @@
         var seenB = {};
         (JSON.parse(localStorage.getItem(kb) || '[]') || []).filter(function (r) { return r && r.type === 'entry' && r.memo; })
           .sort(function (x, y) { return String(y.updatedAt || y.createdAt || '') > String(x.updatedAt || x.createdAt || '') ? 1 : -1; })
-          .forEach(function (r) { var w = String(r.memo).trim().split(/\s+/)[0]; if (w.length < 2 || /^\d/.test(w)) return; if (seenB[w]) { seenB[w].all.push({ id: r.id, d: r.date }); return; } seenB[w] = { s: 'book', n: w, id: r.id, k: '가계부', all: [{ id: r.id, d: r.date }] }; out.push(seenB[w]); }); }
+          .forEach(function (r) { var w = String(r.memo).trim().split(/\s+/)[0]; if (w.length < 2 || /^\d/.test(w)) return; if (seenB[w]) { seenB[w].all.push({ id: r.id, d: r.date }); return; } seenB[w] = { s: 'book', n: w, id: r.id, k: '장부', all: [{ id: r.id, d: r.date }] }; out.push(seenB[w]); }); }
     } catch (e) {}
     try {   /* 반려동물 약·접종 */
       for (var j = 0; j < localStorage.length; j++) { var k2 = localStorage.key(j); if (!/^pet\.v1\./.test(k2)) continue; var st = JSON.parse(localStorage.getItem(k2) || 'null'); if (!st) continue;
@@ -270,11 +270,11 @@
     [/캘린더|달력/, '/?cal=1', '캘린더'], [/메모지|메모판/, '/?cal=1', '캘린더 메모'], [/상점|크레딧/, '/workshop/?tab=shop', '크레딧·상점'],
     [/메모(?:지|판|장)?\s*(?:지우|삭제|보기|보여|확인|정리|목록)/, '/?cal=1', '캘린더 메모'], [/공방\s*(?:꾸미|열|가|보|이웃|방문|구경)|내\s*공방|이웃\s*공방/, '/workshop/', '내 공방'], [/커뮤니티/, '/community/', '커뮤니티'], [/가족\s*공간/, '/family/', '가족 공간'], [/올해의\s*기록|한\s*해\s*돌아/, '/year/', '올해의 기록'],
     /* 가계부(Asset) */
-    [/예산\s*(?:얼마|남|현황|확인)|얼마\s*(?:남았|썼)|이번\s*달\s*(?:지출|쓴\s*돈)/, '/asset/book/', '이번 달 가계부'], [/(?:가계부\s*)?예산\s*(?:정|설정|바꾸|수정|보|짜)|(?:한\s*달|월)\s*예산/, '/asset/book/?budget=1', '가계부 예산 정하기'], [/가계부\s*(?:엑셀|내보내|다운)/, '/asset/book/', '가계부 엑셀 받기'],
+    [/예산\s*(?:얼마|남|현황|확인)|얼마\s*(?:남았|썼)|이번\s*달\s*(?:지출|쓴\s*돈)/, '/asset/book/', '이번 달 장부'], [/(?:가계부\s*)?예산\s*(?:정|설정|바꾸|수정|보|짜)|(?:한\s*달|월)\s*예산/, '/asset/book/?budget=1', '가계부 예산 정하기'], [/가계부\s*(?:엑셀|내보내|다운)/, '/asset/book/', '가계부 엑셀 받기'],
     [/(?:물건|자산)\s*(?:여러\s*개?|한꺼번에?|일괄)\s*(?:등록|적)|여러\s*(?:개의\s*)?물건/, '/asset/assets/bulk/', '물건 여러 개 등록'], [/(?:물건|자산)\s*일괄\s*(?:수정|고치)/, '/asset/assets/bulk-edit/', '물건 한꺼번에 고치기'],
     [/처분\s*(?:목록|내역|현황|중)|처분한\s*(?:물건|것)/, '/asset/disposals/', '처분 목록'], [/처분\s*방법/, '/asset/disposals/methods/', '처분 방법'],
-    [/(?:물건|자산)\s*(?:목록|보기|전체)|내\s*물건/, '/asset/assets/', '물건 목록'], [/(?:가계부|자산)\s*(?:보고서|리포트|분석)/, '/asset/reports/', '가계부·자산 보고서'],
-    [/(?:가계부|자산)\s*설정/, '/asset/settings/', '가계부 설정'], [/공유\s*받은\s*(?:가계부|자산)|함께\s*보는\s*(?:가계부|자산)/, '/asset/shared/', '함께 보는 가계부'],
+    [/(?:물건|자산)\s*(?:목록|보기|전체)|내\s*물건/, '/asset/assets/', '물건 목록'], [/(?:가계부|자산)\s*(?:보고서|리포트|분석)/, '/asset/reports/', '장부·자산 보고서'],
+    [/(?:가계부|자산)\s*설정/, '/asset/settings/', '장부 설정'], [/공유\s*받은\s*(?:가계부|자산)|함께\s*보는\s*(?:가계부|자산)/, '/asset/shared/', '함께 보는 장부'],
     /* 반려동물(Pet) */
     [/(?:반려\s*동물|펫|강아지|고양이)?\s*프로필\s*(?:추가|만들|등록)|(?:반려\s*동물|강아지|고양이)\s*(?:추가|등록)/, 'pet:pet-add', '반려동물 추가'],
     [/(?:반려\s*동물|펫).{0,4}(?:공유|함께\s*보기)|(?:가족|병원)(?:과|에)?\s*공유/, 'pet:share', '반려동물 기록 공유'], [/(?:반려\s*동물|펫).{0,4}(?:보고서|리포트)|진료\s*요약/, 'pet:report', '반려동물 보고서'],
@@ -386,7 +386,7 @@
     /* 고정비 추가: 가게 고정비(매출·손익을 쓰는 회원)와 내 고정 지출(가계부 매달 반복) */
     if (/고정비|매달\s*나가는/.test(t) && amt) {
       var fn = strip(t, moneyM(t).raw).replace(/고정비|매달\s*나가는\s*돈?|추가|등록|넣어\s*줘?|매달|매월/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
-      var fa = { svc: 'asset', act: 'expense', amt: amt, cat: ((catHit(fn)) || ['housing'])[0], memo: fn, rep: 12, conf: 2, label: '내 고정 지출 ' + amt.toLocaleString('ko-KR') + '원' + (fn ? ' · ' + fn : '') + ' — 매달 12번, 가계부 칸을 채웁니다' };
+      var fa = { svc: 'asset', act: 'expense', amt: amt, cat: ((catHit(fn)) || ['housing'])[0], memo: fn, rep: 12, conf: 2, label: '내 고정 지출 ' + amt.toLocaleString('ko-KR') + '원' + (fn ? ' · ' + fn : '') + ' — 매달 12번, 장부 칸을 채웁니다' };
       var bz = false; try { bz = !!((window.DS_HOME || {}).access || {}).business; } catch (e) {}
       if (!bz) return fa;
       return { list: [scr('business', 'fix', '가게 고정비 · ' + (fn || '이름은 직접') + ' ' + amt.toLocaleString('ko-KR') + '원 — 고정비 칸을 채웁니다', { fill: { '#f-name': fn, '#f-amt': amt.toLocaleString('ko-KR') }, scren: 'business fixed cost', scrnote: '고정비 칸을 채웠습니다. 항목을 고르고 「등록」을 누르시길 바랍니다.' }), fa], ambiguous: true, q: '가게 고정비입니까, 내 고정 지출입니까?' };
@@ -653,7 +653,7 @@
       return { top: pvo, list: [pvo], ambiguous: false, fixed: f.notes };
     }
     if (VIEW_RE.test(t)) {   /* 다른 서비스의 내역: 그 서비스 목록 화면으로 */
-      var gv = /지출|수입|쓴\s*돈|카드|가계부|고정비|구독/.test(t) ? ['/asset/book/', '가계부'] : /매출|손익|재고|거래처/.test(t) ? ['/business/', '매출·손익'] : /운동|헬스|러닝|체성분/.test(t) ? ['/workout/', '스포츠'] : /축의|부의|조의|경조사/.test(t) ? ['/envelope/', '경조사'] : /경력|이력/.test(t) ? ['/cv/', '이력서'] : /할\s*일|계획/.test(t) ? ['/project/', '계획서'] : null;
+      var gv = /지출|수입|쓴\s*돈|카드|가계부|고정비|구독/.test(t) ? ['/asset/book/', '장부'] : /매출|손익|재고|거래처/.test(t) ? ['/business/', '매출·손익'] : /운동|헬스|러닝|체성분/.test(t) ? ['/workout/', '스포츠'] : /축의|부의|조의|경조사/.test(t) ? ['/envelope/', '경조사'] : /경력|이력/.test(t) ? ['/cv/', '이력서'] : /할\s*일|계획/.test(t) ? ['/project/', '계획서'] : null;
       if (gv) { var gvo = { svc: 'nav', href: gv[0], conf: 2, t: raw, label: gv[1] + ' 내역 보기', fixed: f.notes }; return { top: gvo, list: [], ambiguous: false, fixed: f.notes }; }
     }
     /* 등록되지 않은 이름(2026-11-16 대표 지적 「보리 얼굴 긁음」 — 보리가 없는데 다른 반려동물 셋을 고르게 함):
@@ -692,7 +692,7 @@
     }
     /* 다이어리는 뺐습니다(2026-11-16). 「오늘 기분 좋음」 같은 한 줄은 아래 ④ 에서 메모지로 갑니다 */
     /* 가계부 · 물건(자산) 등록: 「노트북 자산 등록」 */
-    if (/자산\s*(등록|추가)|물건\s*(등록|추가)/.test(t)) add({ svc: 'asset', act: 'item', conf: 2, label: '가계부 · 물건(자산) 등록' });
+    if (/자산\s*(등록|추가)|물건\s*(등록|추가)/.test(t)) add({ svc: 'asset', act: 'item', conf: 2, label: '장부 · 물건(자산) 등록' });
     /* 경조사 */
     var who = '';
     if (ENV.test(t)) { var wt = strip(t, mm.raw); if (P) wt = wt.replace(P.raw, ' '); wt = wt.replace(/축의금|부의금|조의금|결혼식|장례식?|조문|돌잔치|경조사|청첩장|부조|보냄|보냈음|보냈다|냈음|냈다|줬음|줬다|받았음|받았다|받음|받은|보낸|에게|한테|님|씨|\d+|만원|원/g, ' ').replace(/\s+/g, ' ').trim(); if (/^[가-힣○△]{2,4}$/.test(wt)) who = wt; }
@@ -772,7 +772,7 @@
     /* 가계부(돈) */
     if (amt && !out.some(function (o) { return o.svc === 'envelope' || (o.svc === 'business' && !o.bizOpt); })) {
       var inc = INC.filter(function (x) { return x[1].test(t); })[0], cat = inc ? inc[0] : ((catHit(t) || ['etc'])[0]);
-      add({ svc: 'asset', act: inc ? 'income' : 'expense', amt: amt, cat: cat, memo: strip(t, mm.raw).slice(0, 60), conf: out.length ? 1 : 2, label: (inc ? '수입 ' : '지출 ') + amt.toLocaleString('ko-KR') + '원 — 가계부 칸을 채웁니다' });
+      add({ svc: 'asset', act: inc ? 'income' : 'expense', amt: amt, cat: cat, memo: strip(t, mm.raw).slice(0, 60), conf: out.length ? 1 : 2, label: (inc ? '수입 ' : '지출 ') + amt.toLocaleString('ko-KR') + '원 — 장부 칸을 채웁니다' });
     }
     /* 메모지(언제나 고를 수 있게 마지막에. 알림 메모지 후보가 이미 있으면 생략) */
     if (!out.some(function (o) { return o.svc === 'memo'; })) add({ svc: 'memo', act: 'memo', conf: 0, body: t, at: W && W.clock ? W.at.toISOString() : null, day: W ? W.day : null, label: (W && W.clock ? whenLabel(W) + ' 알림 ' : (W ? whenLabel(W) + ' ' : '오늘 ')) + '메모로 붙이기' });
@@ -782,7 +782,7 @@
       var sd = recurStart(R), tm = W && W.clock ? hhmm(W.at) : null;
       out = out.filter(function (o) { return o.svc !== 'cal' && !(o.svc === 'memo' && o.act === 'remind'); });
       out.unshift({ svc: 'cal', act: 'repeat', rp: R.rp, n: R.n, day: ymd(sd), at_time: tm, title: rt.slice(0, 80), conf: 2, t: raw, fixed: f.notes, label: R.label + ' 캘린더 일정 — 「' + rt.slice(0, 20) + '」 ' + ((sd.getMonth() + 1) + '월 ' + sd.getDate() + '일부터') });
-      if (amt && R.rp === 'm') out.forEach(function (o) { if (o.svc === 'asset') { o.rep = 12; o.date = ymd(sd); o.label = o.label.replace(' — 가계부 칸을 채웁니다', ' — 매달 12번, 가계부 칸을 채웁니다'); o.conf = 2; } });
+      if (amt && R.rp === 'm') out.forEach(function (o) { if (o.svc === 'asset') { o.rep = 12; o.date = ymd(sd); o.label = o.label.replace(' — 장부 칸을 채웁니다', ' — 매달 12번, 장부 칸을 채웁니다'); o.conf = 2; } });
       out.forEach(function (o) { if (o.svc === 'business') { o.act = 'fix'; o.auto = false; o.label = '사업 고정비 등록 화면'; } });
     }
     /* 지난 날짜: 그날 기록으로(가계부·사업·경조사·반려동물 행동) */
@@ -821,7 +821,7 @@
       out = out.filter(function (o) { return o.svc !== 'asset'; });
       MULTI.slice(0, 6).reverse().forEach(function (x, i) {
         var inc2 = INC.filter(function (y) { return y[1].test(x.w); })[0], c2 = inc2 ? inc2[0] : ((catHit(x.w)) || ['etc'])[0];
-        out.unshift({ svc: 'asset', act: inc2 ? 'income' : 'expense', amt: x.v, cat: c2, memo: x.w.slice(0, 60), date: P ? P.day : undefined, conf: 1, t: raw, fixed: f.notes, label: (inc2 ? '수입 ' : '지출 ') + x.v.toLocaleString('ko-KR') + '원 · ' + x.w + ' — ' + (MULTI.length - i) + '/' + MULTI.length + '번째, 하나씩 가계부 칸을 채웁니다' });
+        out.unshift({ svc: 'asset', act: inc2 ? 'income' : 'expense', amt: x.v, cat: c2, memo: x.w.slice(0, 60), date: P ? P.day : undefined, conf: 1, t: raw, fixed: f.notes, label: (inc2 ? '수입 ' : '지출 ') + x.v.toLocaleString('ko-KR') + '원 · ' + x.w + ' — ' + (MULTI.length - i) + '/' + MULTI.length + '번째, 하나씩 장부 칸을 채웁니다' });
       });
       out[0].conf = 2; return { top: out[0], list: out, ambiguous: true, fixed: f.notes };
     }
@@ -1157,7 +1157,7 @@
       ["보리 급여 수정", "edit Bori food", "반려동물 기록을 고치거나 지울 수 있는 목록", null, ""],
       ["가을 이사 계획 수정", "edit Fall move plan", "계획 이름 + 고치기 — 그 계획의 고치기 창", null, ""]]],
     ["scr", "화면·설정 바로 가기", [
-      ["가계부 예산 정하기", "budget limits", "기능 이름 + 열기·정하기·설정 — 그 화면으로 바로", null, ""],
+      ["장부 예산 정하기", "budget limits", "기능 이름 + 열기·정하기·설정 — 그 화면으로 바로", null, ""],
       ["치과 일정 내일로 옮겨", "move dentist to tomorrow", "내 일정 이름 + 날짜 — 날짜를 바꾸는 칸을 열어 둡니다", null, ""],
       ["이력서 보기 코드", "resume view codes", "이력서 공유 코드·조회 기록", null, ""],
       ["부가세 계산", "tax calculator", "매출·손익의 세금 계산", null, ""],
@@ -1220,7 +1220,7 @@
     /* 카드 승인 문자·알림 캡처(v3.50.1, 대표 제보): 글자 읽기가 한글 사이에 띄어쓰기를 넣으므로 붙인 뒤, 붙여 넣은 문자와 같은 방식으로 건마다 읽습니다(누적 금액·카드 번호·이름은 쓰지 않음) */
     var tj = String(text || '').replace(/([가-힣*])[ \t]+(?=[가-힣*])/g, '$1').replace(/([가-힣])[ \t]+(?=[가-힣])/g, '$1');
     var cs = cardSms(tj);
-    if (cs.length) { var rc = classify(tj); if (rc && rc.list.length) { rc.q = '사진에서 읽은 카드 승인 ' + cs.length + '건' + (cs.length > 1 ? ' — 하나씩 고르면 가계부 칸을 채웁니다' : ''); rc.ambiguous = true; return rc; } }
+    if (cs.length) { var rc = classify(tj); if (rc && rc.list.length) { rc.q = '사진에서 읽은 카드 승인 ' + cs.length + '건' + (cs.length > 1 ? ' — 하나씩 고르면 장부 칸을 채웁니다' : ''); rc.ambiguous = true; return rc; } }
     var env = /청첩|결혼식|예식|신랑|신부|부고|발인|빈소|장례|돌잔치|고희|칠순|팔순/.test(s);
     var pf = O.petFood(text) || {}, food = !env && /사료|급여량|조단백|조지방|kcal/i.test(s) && (/사료|급여/.test(s) || pf.totalKcal);
     var amt = O.money(text), dt = O.date(text), vd = String(O.vendor(text) || "").replace(/([가-힣])\s+(?=[가-힣])/g, "$1") || null;
@@ -1236,7 +1236,7 @@
     if (amt && !food && !env) {
       var cat = /동물병원|애견|펫|사료|반려/.test(s) ? 'pet' : ((catHit(s)) || ['etc'])[0];
       var mm = (vd || '영수증').slice(0, 40);
-      L.push({ svc: 'asset', act: 'expense', amt: amt, cat: cat, memo: mm, date: dt, t: mm + ' ' + amt + '원', conf: 2, label: '지출 ' + amt.toLocaleString('ko-KR') + '원' + (vd ? ' · ' + vd : '') + (dt ? ' · ' + md2(dt) : '') + ' — 가계부 칸을 채웁니다' });
+      L.push({ svc: 'asset', act: 'expense', amt: amt, cat: cat, memo: mm, date: dt, t: mm + ' ' + amt + '원', conf: 2, label: '지출 ' + amt.toLocaleString('ko-KR') + '원' + (vd ? ' · ' + vd : '') + (dt ? ' · ' + md2(dt) : '') + ' — 장부 칸을 채웁니다' });
       var ac = H().access || {};
       if (ac.business === true) L.push({ svc: 'business', act: 'expense', amt: amt, memo: mm, date: dt, auto: false, t: mm + ' 비용 ' + amt + '원', conf: 1, label: '사업 비용 ' + amt.toLocaleString('ko-KR') + '원' + (vd ? ' · ' + vd : '') + ' — 매출·손익 칸을 채웁니다' });
     }

@@ -5128,5 +5128,16 @@
  "권한을 하나 이상 골라 주시길 바랍니다. (모두 끄려면 사업 공유 스위치를 끄시길 바랍니다)": "Choose at least one permission. (To turn everything off, switch off business sharing.)",
  "주고받은 돈": "Money given & received",
  "내 사업": "My business",
- " 가록(家.log). 이 사이트의 화면 · 디자인 · 글 · 코드는 저작권법으로 보호되며, 무단 복제 · 배포 · 재사용을 금합니다.": " Galog (家.log). The screens, design, text and code of this site are protected by copyright. Copying, distributing or reusing them without permission is prohibited."
+ " 가록(家.log). 이 사이트의 화면 · 디자인 · 글 · 코드는 저작권법으로 보호되며, 무단 복제 · 배포 · 재사용을 금합니다.": " Galog (家.log). The screens, design, text and code of this site are protected by copyright. Copying, distributing or reusing them without permission is prohibited.",
+ "이번 달 장부": "This month’s Budget",
+ "장부·자산 보고서": "Budget & asset reports",
+ "장부 설정": "Budget settings",
+ "함께 보는 장부": "Shared money book",
+ " — 매달 12번, 장부 칸을 채웁니다": " — fills your ledger monthly, 12 times",
+ "장부 · 물건(자산) 등록": "Ledger · register an item (asset)",
+ "원 — 장부 칸을 채웁니다": " — fills in your ledger",
+ " — 장부 칸을 채웁니다": " — fills in your ledger",
+ "번째, 하나씩 장부 칸을 채웁니다": "th — fills your ledger one at a time",
+ "장부 예산 정하기": "Set Budget limits",
+ " — 하나씩 고르면 장부 칸을 채웁니다": " — choose each one to fill in your budget"
 }

@@ -1,3 +1,6 @@
+## v3.53.230 — One-line entry hints now say "Ledger" (2026-11-19)
+
+- The hint shown under one-line entries now uses the current name, Ledger.
 ## v3.53.229 — Redesigned Ledger entry windows (2026-11-19)
 
 - Ledger entry windows now match Care: tap-to-pick categories, quick-add amounts like "+10,000", and "Today · Yesterday" for dates.
