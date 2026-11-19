@@ -4,15 +4,16 @@
 -- · 연결된 계정 = 가족 공간(서로 초대한 사람) · 사업 구성원 · 돌봄 함께 관리 보호자
 -- · 기록한 사람만 수정 · 삭제(원래 기록은 envelope_entries 그대로). 상대는 승인한 뒤 「보기만」 — 종류 · 방향을 상대 쪽으로 바꿔 보여 줌
 -- · 이용자 기록은 바꾸거나 지우지 않음. 새 표 하나(ds_give_links)와 함수만 더함
+-- · 기록을 지우거나 회원이 탈퇴하면 연결 줄도 함께 지워짐(외래 키 연쇄 삭제) — 처리방침 「탈퇴 시 삭제」와 맞춤
 -- 되돌리기: sql/1217-give-share-rollback.sql
 
 begin;
 
 create table if not exists public.ds_give_links (
   id uuid primary key default gen_random_uuid(),
-  entry_id uuid not null,
-  owner_id uuid not null,
-  peer_id uuid not null,
+  entry_id uuid not null references public.envelope_entries(id) on delete cascade,   -- 기록한 사람이 지우면 함께 보기도 사라짐
+  owner_id uuid not null references auth.users(id) on delete cascade,               -- 탈퇴하면 연결도 지움
+  peer_id uuid not null references auth.users(id) on delete cascade,
   status text not null default 'pending' check (status in ('pending', 'accepted', 'declined')),
   created_at timestamptz not null default now(),
   answered_at timestamptz,

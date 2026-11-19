@@ -1499,7 +1499,7 @@
     var mkHtml = ks.filter(function (k) { return !lk.some(function (p) { return p.name === k; }); }).map(function (k) { var o = m[k]; return '<button type="button" role="option" data-pick="' + esc(k) + '">' + badge(k, k) + '<span style="flex:1;min-width:0;display:flex;flex-direction:column"><b>' + esc(k) + '</b><span class="sub">' + o.n + '건' + (o.out ? ' · 보냄 ' + W(o.out) : '') + (o.inn ? ' · 받음 ' + W(o.inn) : '') + '</span></span></button>'; }).join('');
     box.innerHTML = (show && !(exact && ks.length === 1 && !lkHtml)) ? lkHtml + mkHtml : '';
     box.hidden = !box.innerHTML;
-    if (sm) sm.innerHTML = link ? '<b style="color:var(--u-acc)">연결된 계정</b> · 저장하면 <b style="color:var(--u-ink)">' + esc(link.name) + '</b> 님에게 알림이 가고, 승인하면 이 기록을 함께 봅니다. 수정 · 삭제는 나만 할 수 있습니다.'
+    if (sm) sm.innerHTML = link ? '<b style="color:var(--u-acc)">연결된 계정</b> · 저장하면 <b style="color:var(--u-ink)">' + esc(link.name) + '</b> 님에게 알림이 가고, 승인하면 금액 · 날짜 · 메모를 함께 봅니다. 수정 · 삭제는 나만 할 수 있습니다.'
       : exact ? '<b style="color:var(--u-ink)">' + esc(q) + '</b> 님과의 기록 ' + exact.n + '건에 이어서 쌓입니다' + (exact.out ? ' · 보냄 ' + W(exact.out) : '') + (exact.inn ? ' · 받음 ' + W(exact.inn) : '') : (q && Object.keys(m).length ? '새 사람으로 기록됩니다' : '');
   }
   document.addEventListener('input', function (e) { if (e.target && e.target.id === 'fPerson') pListPaint(true); }, true);

@@ -1,3 +1,6 @@
+## v3.53.244 — Clearer sharing notice (2026-11-19)
+
+- Before saving a money record with a linked account, we now tell you that the amount, date and memo will be visible to them.
 ## v3.53.243 — More wording polish (2026-11-19)
 
 - We opened every window in Ledger, Care and My account to make wording consistent and removed hints that pointed to features that have ended.

@@ -6,6 +6,7 @@
 2. **docs/VOCABULARY.md** — 어휘 사전. 화면 글을 바꾸면 `node scripts/check-vocab.js` 통과 필수(배포에서도 자동 점검).
 3. **docs/VOICE-GUIDE.md** — 말투(합니다체 — 문장 끝은 「니다」, 느낌표·이모지 없음. 2026-11-12 대표 지시로 해요체에서 변경. 부탁하는 말은 「~십시오」가 아니라 「~시길 바랍니다」). 등급 제도는 「멤버십」이 아니라 「플랜」.
 4. **docs/COPYWRITING.md** — 문장 교정·카피 기준(2026-11-14 대표 지시). 화면 글·자막·캡션·공지를 쓰거나 고칠 때 적용. 답은 [최종 수정본] 먼저, [주요 수정 사항]은 필요할 때만 짧게. 원문에 없는 사실·혜택·조건을 더하지 않는다.
+5. **docs/ROLE-CTO-CPO.md** — 나는 가록의 CTO · CPO(2026-11-19 대표가 준 역할 문서 1~44조). 요청 하나를 받으면 데이터 · 화면 · 권한 · 알림 · 백업/복원 · 탈퇴 삭제 · 기존 데이터 · 모바일 · 약관/처리방침 · 법적 검토 필요 여부까지 함께 보고, 답은 「① 이해한 것 ② 발견한 것 ③ 추천 ④ 구현 범위 ⑤ 주의할 점」(복잡할 때만). 법률은 단정하지 않고 「검토 필요」로 구분한다. 용어는 같은 날 대표 결정(「너무 형식없다」 — 정식 용어 · docs/VOCABULARY.md 2-b)이 문서 33조(「고치기」 검토)보다 먼저다.
 
 매 업데이트 체크리스트
 - **이용자 데이터는 절대 바꾸거나 지우지 않는다**(OPERATING_RULES 18). 저장은 이용자가 그 칸을 직접 바꿨을 때만.
@@ -96,7 +97,7 @@
 - **올리기 전 점검은 끝까지 보고, 올리기는 따로 실행한다**(2026-11-18 내 실수 두 번 — 점검 실패인 채로 올라가 배포가 멈춤): `scripts/check-*.js` 전부 · security-scan · mksite(「한글 남은 파일 0개」) 결과를 눈으로 확인한 뒤에만 `git push` 를 별도 명령으로. VERSION 을 올리면 UPDATES.md · i18n/en/UPDATES.md 맨 위도 같은 판으로. 가계부 원본(datasmith-asset-src)을 고쳤으면 `bash scripts/build-datasmith-asset.sh` 로 새로 만든 뒤 `node scripts/i18n/batch.js out asset/` 이 비었는지 보고 mksite 에 `datasmith-asset-src/out` 을 넘겨 점검한다(만든 결과물 asset/ · out/ 은 커밋하지 않고 되돌림).
 - **대표가 이미 해 달라고 한 일은 「대표가 정할 일」로 되돌려 묻지 않는다**(2026-11-13 대표 지적 — 두 번 일하게 하지 않는다): 할 수 있으면 바로 하고, 막히면 무엇 때문에 막혔는지만 적는다. 「미뤄 둔 일」에는 대표가 아직 답하지 않은 질문과 내가 아직 못 한 일만 쓴다.
 - SQL 안내: 파일 링크 + Supabase SQL 편집기 링크 + 순서·필수/선택·되돌리기.
-- **대표가 직접 해야 하는 일에는 항상 바로 가는 링크를 건다**(2026-11-12 대표 지시): 어느 화면에서 무엇을 누르는지 순서대로 적고, 그 화면의 주소를 링크로. 자주 쓰는 곳 — GitHub 비밀값 https://github.com/kdt92bg7g9-dot/datasmith/settings/secrets/actions · GitHub 사용량 https://github.com/settings/billing/usage · GitHub 예산 https://github.com/settings/billing/budgets · 배포 기록 https://github.com/kdt92bg7g9-dot/datasmith/actions · Supabase 운영 비밀값 https://supabase.com/dashboard/project/rnyfvhttbqkuaixotloc/functions/secrets · Supabase 스테이징 비밀값 https://supabase.com/dashboard/project/ocxnznvfunoorxyrfjnl/functions/secrets
+- **대표가 직접 해야 하는 일에는 항상 바로 가는 링크를 건다**(2026-11-12 대표 지시): 어느 화면에서 무엇을 누르는지 순서대로 적고, 그 화면의 주소를 링크로. 자주 쓰는 곳 — GitHub 비밀값 https://github.com/kdt92bg7g9-dot/galog/settings/secrets/actions · GitHub 사용량 https://github.com/settings/billing/usage · GitHub 예산 https://github.com/settings/billing/budgets · 배포 기록 https://github.com/kdt92bg7g9-dot/galog/actions · Supabase 운영 비밀값 https://supabase.com/dashboard/project/rnyfvhttbqkuaixotloc/functions/secrets · Supabase 스테이징 비밀값 https://supabase.com/dashboard/project/ocxnznvfunoorxyrfjnl/functions/secrets
 
 영어판(/en) — Global Area Director 기준 (2026-11-16 대표 지시, 다시 말하게 하지 않는다)
 - 영어판을 다듬을 때는 「한국어를 알아듣지만 한국어를 쓰지 못하는 외국인 담당자」로 일한다. **영어판(/en)에는 한국어가 한 글자도 남으면 안 된다** — 화면·안내·알림·메일·영상·예시·이미지 속 글자 모두. 대표와 대화는 한국어로.
