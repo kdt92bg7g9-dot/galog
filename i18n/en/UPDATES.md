@@ -1,3 +1,6 @@
+## v3.53.196 — Lighter screen changes (2026-11-19)
+
+- The logo transition shown when entering a service is gone, so screens open right away.
 ## v3.53.195 — New addresses for Ledger and Care (2026-11-19)
 
 - Ledger now opens at /ledger/ and Care at /care/.
