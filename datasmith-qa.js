@@ -1321,7 +1321,7 @@
   function firstCard() {
     var el = slot('ds-qa-first'); if (!el) return; ls('ds.qa.first', 'shown');
     var ints = []; try { ints = JSON.parse(localStorage.getItem('ds.interests') || '[]') || []; } catch (e) {}
-    var keys = ['asset', 'pet', 'cv', 'workout', 'envelope', 'business'].filter(function (k) { return !ints.length || ints.indexOf(k) >= 0; }).slice(0, 4);
+    var keys = ['asset', 'pet', 'envelope', 'business'].filter(function (k) { return !ints.length || ints.indexOf(k) >= 0; }); if (!keys.length) keys = ['asset', 'pet']; keys = keys.slice(0, 4);
     el.className = 'ds-qa-fc';
     el.innerHTML = '<b>첫 기록을 하나 남겨 보시길 바랍니다</b><span>아래 예시를 누르면 입력칸에 넣어 드립니다. 내 기록에 맞게 고친 뒤 「적기」를 누르시면 됩니다.</span><div>'
       + keys.map(function (k) { return '<button type="button" data-ex="' + FIRST_EX[k] + '">' + FIRST_EX[k] + '</button>'; }).join('') + '</div>';
@@ -1417,6 +1417,8 @@
         + '#ds-qa-pick .sgf{margin-top:10px;display:grid;gap:8px}#ds-qa-pick .sgf label{font-size:13px;color:var(--u-mid,var(--mid,#8E8D8A))}#ds-qa-pick .sgf textarea{width:100%;box-sizing:border-box;min-height:84px;padding:10px 12px;border-radius:12px;border:1px solid var(--u-hair2,var(--hair2,rgba(127,127,127,.4)));background:transparent;color:var(--u-ink,var(--white,#F3F1EC));font:inherit;font-size:15px;resize:vertical}#ds-qa-pick .sgr{display:flex;align-items:center;gap:8px}#ds-qa-pick .sgm{flex:1;font-size:12.5px;color:var(--u-mid,var(--mid,#8E8D8A))}#ds-qa-pick .sgr button{min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--u-acc,var(--os-accent,#C3B4F2));color:var(--u-on,#141416);font:inherit;font-weight:800;cursor:pointer}#ds-qa-pick .sgok{margin:0;font-size:14px;line-height:1.6}'
         + '#ds-qa button.ic b{font-size:19px;font-weight:800;line-height:1}#ds-qa-pick.help .more summary small{margin-left:6px;font-weight:600;opacity:.7}#ds-qa-pick.help .r{margin-top:6px}'
         + '#ds-qa-slot{margin:4px 0 14px;padding:16px;border-radius:20px;background:var(--u-soft,rgba(127,127,127,.08))}#ds-qa-slot #ds-qa,#ds-qa-slot #ds-qa-msg,#ds-qa-slot #ds-qa-demo{max-width:none;margin-left:0;margin-right:0}#ds-qa-slot #ds-qa{margin-top:10px}'
+        /* 말로 적기 · ? 단추는 뺐습니다(2026-11-19 대표 지시 — 입력 칸이 좁아 예시 글이 잘림). 사용법은 아래 「사용법 보기」로. 입력 칸은 테두리 없이 남은 너비를 다 씁니다 */
+        + '#ds-qa button.ic{display:none!important}#ds-qa #ds-qa-in{flex:1 1 auto!important;min-width:0!important;width:auto!important;border:0!important;background:transparent!important;box-shadow:none!important;outline:0}'
         + '#ds-qa-head{margin:0;display:flex;flex-direction:column;gap:3px}#ds-qa-head b{font-size:16px;font-weight:800;color:var(--u-ink,inherit)}#ds-qa-head span{font-size:13px;color:var(--u-ink2,var(--u-mid,inherit));line-height:1.5}'
         + '@media (prefers-reduced-motion:reduce){#ds-qa button.ic.on,.ds-qa-spin,#ds-qa-demo .mk .ty::after{animation:none}#ds-qa-demo .to{transition:none}}';
       document.head.appendChild(st);

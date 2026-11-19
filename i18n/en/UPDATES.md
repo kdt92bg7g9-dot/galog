@@ -1,3 +1,6 @@
+## v3.53.216 — A wider one-line box (2026-11-19)
+
+- The voice and ? buttons were removed so the one-line box has more room. Tips are still under “How to use” below the box.
 ## v3.53.215 — Home screen corrected (2026-11-19)
 
 - The “Ending soon” group is shown on the home screen again.
