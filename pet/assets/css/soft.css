@@ -299,5 +299,13 @@ details[open]>summary .ar-i{opacity:1;color:var(--u-acc,#A8432F)}
 .hh-perm p:last-child{margin:0}
 .hh-perm .s{font-size:12.5px;color:var(--u-mid)}
 
-/* 아이 프로필 줄 — 탭 줄 위(2026-11-20) */
-.sf-petbar{margin:0;padding:4px 16px 10px}.sf-petbar[hidden]{display:none}
+/* 아이 프로필 줄 — 탭 줄 위, 장부 공간 고르기(.spmode)와 같은 모양(2026-11-20) */
+.sf-petbar{display:flex;gap:4px;padding:4px;margin:4px 16px 10px;border-radius:16px;background:var(--u-soft,rgba(127,127,127,.1));border:1px solid var(--u-hair,rgba(127,127,127,.25));overflow-x:auto;scrollbar-width:none}
+.sf-petbar::-webkit-scrollbar{display:none}.sf-petbar[hidden]{display:none}
+.sf-petbar .sf-pc{flex:1 0 auto;min-width:72px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 12px;border:0;border-radius:12px;background:none;box-shadow:none;color:var(--u-ink2,inherit);font-size:15px;font-weight:700;cursor:pointer;transition:transform .12s}
+.sf-petbar .sf-pc i{width:8px;height:8px;border-radius:50%;background:var(--u-acc,#A8432F);flex:none}
+.sf-petbar .sf-pc.on{background:var(--u-surf,#fff);color:var(--u-ink,inherit);box-shadow:0 1px 4px rgba(0,0,0,.12),inset 0 0 0 1.5px var(--u-acc,#A8432F)}
+.sf-petbar .sf-pc:active{transform:scale(.96)}
+.sf-petbar .sf-pc:focus-visible{outline:2px solid var(--u-ink,#1A1A1D);outline-offset:1px}
+.sf-petbar .sf-pc-m{flex:none;min-width:44px;width:44px;padding:0;font-size:20px;color:var(--u-ink,inherit)}
+@media (prefers-reduced-motion:reduce){.sf-petbar .sf-pc{transition:none}}

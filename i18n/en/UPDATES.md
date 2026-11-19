@@ -1,3 +1,6 @@
+## v3.53.259 — Picking a pet in Care now looks like Ledger (2026-11-20)
+
+- The pet name row at the top of Care now matches the space picker in Ledger. The pet you're viewing is outlined.
 ## v3.53.258 — Record payment methods, and pick a space at the very top (2026-11-20)
 
 - Record card, cash, bank transfer, mobile pay, or other—plus which card or account—with each entry, and filter spending details by payment method.

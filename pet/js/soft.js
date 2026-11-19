@@ -229,7 +229,7 @@ window.PetSoft = (function () {
   setTimeout(again, 1500);
 })();
 
-/* 아이 프로필 줄은 맨 위(머리줄 아래 · 탭 줄 위)에 — 2026-11-20 대표 「프로필이 가장 위, 그다음 대시보드 — 그래야 안 헷갈림」.
+/* 아이 프로필 줄은 맨 위(머리줄 아래 · 탭 줄 위)에 — 2026-11-20 대표 「프로필이 가장 위, 그다음 대시보드 — 그래야 안 헷갈림」 · 「돌봄이 장부처럼」(장부 공간 고르기 .spmode 와 같은 모양).
    어느 탭에서든 같은 자리에 보입니다. 누르면 지금처럼 그 아이로 바꿉니다(data-act="pet-switch"). */
 (function () {
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
@@ -237,8 +237,8 @@ window.PetSoft = (function () {
     try {
       if (typeof S === 'undefined' || !S.pets || !S.pets.length) return '';
       const pets = (typeof visPets === 'function' ? visPets() : S.pets) || [];
-      return pets.map((p) => `<button type="button" class="sf-pc${p.id === S.activePetId ? ' on' : ''}" data-act="pet-switch" data-v="${esc(p.id)}" aria-pressed="${p.id === S.activePetId}"><i aria-hidden="true">${esc(String(p.name || '').trim().charAt(0) || '·')}</i><span>${esc(p.name || '')}</span></button>`).join('')
-        + '<button type="button" class="sf-pc sf-pc-m" data-act="pet-picker" aria-label="프로필 추가 · 관리"><i aria-hidden="true">＋</i><span>프로필</span></button>';
+      return pets.map((p) => `<button type="button" class="sf-pc${p.id === S.activePetId ? ' on' : ''}" data-act="pet-switch" data-v="${esc(p.id)}" aria-pressed="${p.id === S.activePetId}"><i aria-hidden="true"></i><span>${esc(p.name || '')}</span></button>`).join('')
+        + '<button type="button" class="sf-pc sf-pc-m" data-act="pet-picker" aria-label="프로필 추가 · 관리">＋</button>';
     } catch (e) { return ''; }
   }
   let last = null;
@@ -247,7 +247,7 @@ window.PetSoft = (function () {
     let bar = document.getElementById('sf-petbar');
     const h = (auth && auth.offsetParent) ? '' : html();
     if (!tabs || !h) { if (bar) bar.hidden = true; return; }
-    if (!bar) { bar = document.createElement('div'); bar.id = 'sf-petbar'; bar.className = 'sf-pets sf-petbar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', '아이 선택'); }
+    if (!bar) { bar = document.createElement('div'); bar.id = 'sf-petbar'; bar.className = 'sf-petbar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', '아이 선택'); }
     if (bar.nextSibling !== tabs) tabs.parentNode.insertBefore(bar, tabs);
     bar.hidden = false;
     if (h !== last) { bar.innerHTML = h; last = h; }
