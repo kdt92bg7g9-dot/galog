@@ -1,3 +1,6 @@
+## v3.53.242 — Reorder Ledger spaces (2026-11-19)
+
+- Use the arrows in space settings to change the order of your spaces. The space chips at the top follow the same order.
 ## v3.53.241 — Share money records with linked accounts (2026-11-19)
 
 - When you record a loan or other money exchange with someone linked to you through family, business or Care, they get a notification and can approve to view it. Only the person who recorded it can edit or delete it.

@@ -317,3 +317,9 @@ html[data-semteo][data-ds-theme="dark"] .fab{color:#141019}
 .plist button{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 12px;border:0;border-bottom:1px solid var(--u-hair);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .plist button:last-child{border-bottom:0}.plist button:hover,.plist button:focus-visible{background:var(--u-soft)}
 .plist .bdg{width:34px;height:34px;font-size:14px}
+
+/* 공간 순서 바꾸기 화살표(2026-11-19) */
+.sprow .spmv{width:30px;height:26px;border-radius:9px;border:1.5px solid var(--u-hair2);background:var(--u-surf);color:var(--u-ink);display:grid;place-items:center;cursor:pointer;padding:0}
+.sprow .spmv:disabled{opacity:.3;cursor:default}
+.sprow .spmv:not(:disabled):active{transform:scale(.92)}
+.list .sprow + .sprow{border-top:1px solid var(--u-hair)}

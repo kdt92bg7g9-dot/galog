@@ -1,3 +1,6 @@
+## v3.53.242 — 장부 공간 순서 바꾸기 (2026-11-19)
+- 대표 지시(공간 관리 캡처) 「공간 순서 바꿀 수 있게」: semteo/app.js sheetSpaceList 줄마다 왼쪽에 위 · 아래 화살표(data-spmv) — prefs/ledger-spaces 목록 순서를 바꿔 저장(saveSpaces), 칩 · 대시보드도 같은 순서. 끝 줄의 화살표는 흐리게. app.css .sprow.
+
 ## v3.53.241 — 주고받은 돈 함께 보기 · 알림 이름 · 알림 숫자 모양 · 하단 안내 주어 (2026-11-19)
 - 대표 지시 「빌린 돈 · 빌려준 돈 등 한 사람이 입력하면 상대에게 알림 → 승인하면 같이 보게 · 관리는 한 방향 · 연동된 계정은 따로 표기해 맨 위」: semteo/app.js — loadEnv 에서 ds_give_people · ds_give_requests · ds_give_shared · ds_give_my_links(sql/1217, 없으면 조용히 건너뜀). 「누구와」 목록 맨 위에 「연결된 계정 · 가족/사업/돌봄」(고르면 fPeer, 이름을 고쳐 쓰면 연결 풂), 저장 뒤 ds_give_share. 주고받은 돈 화면 맨 위에 받은 요청 카드(내 쪽 기록 미리 보기 · 추가/거절 → ds_give_respond). 승인한 기록은 종류 · 방향을 내 쪽으로 바꿔(빌린 돈↔빌려준 돈, 대신 낸 돈 → 빌린 돈) 목록 · 잔액에 함께 보이고 「○○ 님 기록 · 보기만」, 누르면 수정 · 삭제 불가 안내. 내 기록 줄에는 「○○ 승인 대기 / 함께 봄」.
 - 대표 지적(알림 캡처) 「Asset 아니라 장부」: global-nav.js DS_NAME_FIX 가 한국어 화면에서 Asset → 장부 · Pet → 돌봄 · CV → 이력서 · Workout → 스포츠 · Business → 사업 · Envelope → 주고받은 돈, 「[Asset] 」 머리표 뗌(괄호 안 표기는 그대로). 서버 이름표 _ds_share_label 도 sql/1216 ⑥에서 바꿈.
