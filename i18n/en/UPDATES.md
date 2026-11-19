@@ -1,3 +1,6 @@
+## v3.53.224 — Login and beta notice now use Galog colors (2026-11-19)
+
+- The leftover purple on the login screen, the consent checklist, and the BETA notice now uses Galog's colors.
 ## v3.53.223 — A category is suggested from the store name (2026-11-19)
 
 - When you type just a store name and an amount in the one-line box, a fitting category (food, cafe, household and so on) is preselected for well-known stores. You can change it before saving.

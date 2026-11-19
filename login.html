@@ -53,18 +53,18 @@ button.primary:disabled{opacity:.45;cursor:default}
 .note{font-size:11px;color:var(--mid);line-height:1.9;margin-top:16px}
 .cs{margin:18px 0 0;border:1px solid var(--hair);border-radius:14px;overflow:hidden;padding:0}
 .cs .ci{display:flex;align-items:flex-start;gap:12px;padding:13px 14px;min-height:48px;font-size:14px;line-height:1.55;color:var(--white);cursor:pointer;margin:0;letter-spacing:0;font-weight:500}
-.cs .ci.all{font-weight:700;font-size:15px;background:rgba(195,180,242,.1);border-bottom:1px solid var(--hair)}
+.cs .ci.all{font-weight:700;font-size:15px;background:rgba(168,67,47,.05);border-bottom:1px solid var(--hair)}
 .cs .cl .ci+.ci{border-top:1px solid var(--hair)}
 .cs input[type=checkbox]{-webkit-appearance:none;appearance:none;width:22px;height:22px;flex:none;margin:0;padding:0;border:1.5px solid var(--hair2);border-radius:7px;background:transparent;display:grid;place-content:center;cursor:pointer;transition:background .15s,border-color .15s}
 .cs input[type=checkbox]::after{content:"";width:6px;height:11px;border:solid #0A0A0B;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg) scale(0);transition:transform .12s}
-.cs input[type=checkbox]:checked{background:#C3B4F2;border-color:#C3B4F2}
+.cs input[type=checkbox]:checked{background:#A8432F;border-color:#A8432F}.cs input[type=checkbox]:checked::after{border-color:#FFFDF8}
 .cs input[type=checkbox]:checked::after{transform:translateY(-1px) rotate(45deg) scale(1)}
-.cs input[type=checkbox]:focus-visible{outline:2px solid #C3B4F2;outline-offset:2px}
+.cs input[type=checkbox]:focus-visible{outline:2px solid #A8432F;outline-offset:2px}
 .cs .tx{flex:1;min-width:0;word-break:keep-all}
 .cs .tx small{display:block;font-size:12.5px;font-weight:400;color:var(--mid);line-height:1.6;margin-top:3px}
 .cs .ci a{color:var(--white);text-decoration:underline;text-underline-offset:3px}
 .cs .ci em{flex:none;font-style:normal;font-size:11.5px;font-weight:700;line-height:1;padding:5px 9px;border-radius:999px;margin-top:1px}
-.cs .ci em.rq{background:rgba(195,180,242,.28);color:var(--white)}
+.cs .ci em.rq{background:rgba(168,67,47,.11);color:#A8432F}
 .cs .ci em.op{background:rgba(127,127,127,.16);color:var(--mid)}
 .cs-st{font-size:12.5px;line-height:1.6;color:var(--mid);margin:10px 2px 0}
 .cs-st.ok{color:var(--white);font-weight:600}
@@ -95,12 +95,12 @@ html[lang=en] [data-ko-only]{display:none!important}
 .svc-list{display:grid;gap:14px;max-width:420px;margin:22px auto 0;position:relative;z-index:1;text-align:left}
 .svc-k{font-size:10px;letter-spacing:.28em;opacity:.55;margin-bottom:2px;text-align:center}
 .svc-i{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 20px 18px 24px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:#1b1b1d;cursor:default}
-.svc-i::before{content:"";position:absolute;left:-1px;top:14px;bottom:14px;width:4px;border-radius:0 3px 3px 0;background:var(--svc-c,#5B7BD5)}
+.svc-i::before{content:"";position:absolute;left:-1px;top:14px;bottom:14px;width:4px;border-radius:0 3px 3px 0;background:var(--svc-c,#A8432F)}
 .svc-i .svc-t{display:flex;flex-direction:column;gap:5px;min-width:0}
 .svc-i b{font-size:16px;font-weight:700;letter-spacing:-.01em;color:#F4F3EF}
 .svc-i span.d{font-size:13px;color:rgba(244,243,239,.55)}
 .svc-i i{font-style:normal;font-size:18px;line-height:1;color:rgba(244,243,239,.4);flex:none}
-.svc-i.asset{--svc-c:#5B7BD5}.svc-i.pet{--svc-c:#4CAF8C}.svc-i.cv{--svc-c:#7B6BD0}
+.svc-i.asset{--svc-c:#A8432F}.svc-i.pet{--svc-c:#A8432F}.svc-i.cv{--svc-c:#A8432F}
 @media (max-width:480px){.svc-list{margin-top:16px;padding:0 4px;gap:8px}.svc-i{padding:14px 16px 14px 20px}.svc-i b{font-size:15px}.svc-i span.d{font-size:12px}}
 /* 서비스 기대감 연출: 카드는 둥실 떠오르고, 뒤에서 큰 서비스명이 흐리게 천천히 흘러감 */
 .svc-i{animation:svcFloat 6s ease-in-out infinite;will-change:transform}
@@ -108,7 +108,7 @@ html[lang=en] [data-ko-only]{display:none!important}
 .svc-i::before{animation:svcGlow 4.5s ease-in-out infinite}
 .svc-i.pet::before{animation-delay:-1.5s}.svc-i.cv::before{animation-delay:-3s}
 @keyframes svcFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-@keyframes svcGlow{0%,100%{opacity:.55;box-shadow:0 0 0 rgba(255,255,255,0)}50%{opacity:1;box-shadow:0 0 14px var(--svc-c,#5B7BD5)}}
+@keyframes svcGlow{0%,100%{opacity:.55;box-shadow:0 0 0 rgba(255,255,255,0)}50%{opacity:1;box-shadow:0 0 14px var(--svc-c,#A8432F)}}
 .brandside>.rise{position:relative;z-index:1}
 .svc-bg{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;user-select:none}
 .svc-bg{display:flex;flex-direction:column;justify-content:space-around;padding:2% 0}
@@ -125,12 +125,12 @@ html[lang=en] [data-ko-only]{display:none!important}
 <style id="ds-brand2">
 /* 로그인 왼쪽 브랜드 영역(v2.73.0): 로고 · 한 줄 가치 · 서비스 인덱스 · 은은한 배경. 색은 테마 변수(--white/--mid/--hair)를 따라 라이트·다크 모두 자동 */
 .brandside{justify-content:space-between;gap:36px;padding:48px 64px 40px;background:
-  radial-gradient(520px 340px at 12% 8%,rgba(143,191,227,.14),transparent 70%),
-  radial-gradient(460px 320px at 92% 46%,rgba(195,180,242,.13),transparent 70%),
-  radial-gradient(420px 300px at 30% 100%,rgba(127,209,185,.09),transparent 70%)}
+  radial-gradient(520px 340px at 12% 8%,rgba(168,67,47,.07),transparent 70%),
+  radial-gradient(460px 320px at 92% 46%,rgba(138,100,22,.06),transparent 70%),
+  radial-gradient(420px 300px at 30% 100%,rgba(168,67,47,.04),transparent 70%)}
 .brandside::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;background-image:radial-gradient(var(--hair) 1px,transparent 1.2px);background-size:26px 26px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 85%);mask-image:linear-gradient(180deg,#000,transparent 85%)}
 .bs-art{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.bs-slash{position:absolute;right:-70px;top:-8%;width:210px;height:116%;transform:skewX(-16deg);background:linear-gradient(180deg,rgba(123,107,208,.30),rgba(123,107,208,.04) 70%,transparent);border-radius:2px}
+.bs-slash{position:absolute;right:-70px;top:-8%;width:210px;height:116%;transform:skewX(-16deg);background:linear-gradient(180deg,rgba(168,67,47,.16),rgba(168,67,47,.03) 70%,transparent);border-radius:2px}
 .bs-top,.bs-mid,.bs-foot{position:relative;z-index:1}
 .bs-logo{display:inline-block;text-decoration:none}
 .bs-mid{max-width:540px}
@@ -167,7 +167,7 @@ html[data-ds-theme=light] .lg-lt,html[data-theme=light] .lg-lt{display:inline-bl
 
 /* v3.14.7 로그인 화면: 왼쪽 소개 구역을 빼고 로그인 창 하나만. 둥근 유리 카드 + 알약 탭 + 빛나는 「/」 */
 .brandside{display:none!important}
-.wrap{grid-template-columns:1fr!important;min-height:100vh;min-height:100dvh;background:radial-gradient(620px 420px at 50% 8%,rgba(195,180,242,.16),transparent 70%),radial-gradient(520px 380px at 85% 100%,rgba(125,249,255,.07),transparent 70%)}
+.wrap{grid-template-columns:1fr!important;min-height:100vh;min-height:100dvh;background:radial-gradient(620px 420px at 50% 8%,rgba(168,67,47,.06),transparent 70%)}
 .formside{padding:40px 20px 64px!important;justify-content:center}
 .formcol{max-width:400px!important}
 .lg-top{display:flex;flex-direction:column;align-items:center;gap:14px;margin:0 0 26px;text-decoration:none;color:inherit}
@@ -523,7 +523,7 @@ $('f-up').onsubmit=async function(e){
 /* 소셜 로그인(구글) — 로그인 탭과 가입 탭 공통. 제공자 설정이 아직 없으면 「준비 중」 안내만 표시 */
 var MAIL_ICO='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><path fill="#fff" d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm9 7.2L4.6 7 4 8l8 5.2L20 8l-.6-1L12 12.2z"/></svg>';
 var SSO=[
-  {k:'google',label:'구글로 계속하기',prov:'google',scopes:'',icon:'<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true" style="flex:none"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>',st:'background:#F2F3F5;border-color:#F2F3F5;color:#1F1F1F;border-radius:14px'},
+  {k:'google',label:'구글로 계속하기',prov:'google',scopes:'',icon:'<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true" style="flex:none"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>',st:'background:#F3EEE3;border-color:rgba(31,27,22,.1);color:#1F1B16;border-radius:14px'},
   {k:'email',label:'이메일로 계속하기',icon:MAIL_ICO,st:'background:#404040;border-color:#404040;color:#fff;border-radius:14px'}
 ];
 function buildSso(){

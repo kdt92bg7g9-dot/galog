@@ -57,7 +57,13 @@
       + '#ds-cs .tag{flex:none!important;font-size:11.5px;font-weight:700;line-height:1;padding:5px 9px;border-radius:999px;background:rgba(195,180,242,.2);color:#DCD1FB;margin-top:1px} #ds-cs .tag.op{background:rgba(244,243,239,.09);color:#B4B3AF}'
       + '#ds-cs .act{display:flex;flex-direction:column;gap:8px;margin-top:14px} #ds-cs .pri{min-height:46px;border:0;border-radius:12px;background:#F4F3EF;color:#0A0A0B;font:inherit;font-weight:700;cursor:pointer} #ds-cs .pri:disabled{background:rgba(244,243,239,.14);color:#8E8D8A;cursor:not-allowed}'
       + '#ds-cs .row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap} #ds-cs .x{background:none;border:0;color:#B4B3AF;font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px}'
-      + '#ds-cs .msg{font-size:13px;color:#FF9B8F;min-height:1em;margin-top:6px}';
+      + '#ds-cs .msg{font-size:13px;color:#FF9B8F;min-height:1em;margin-top:6px}'
+      /* 가록 색(한지 · 먹 · 인주) — 2026-11-19 */
+      + '#ds-cs{background:rgba(31,27,22,.5)} #ds-cs .bx{background:#FBF8F2;color:#1F1B16;border-color:rgba(31,27,22,.12)} #ds-cs .sub,#ds-cs .x{color:#685F56} #ds-cs a{color:#A8432F}'
+      + '#ds-cs .cg{border-color:rgba(31,27,22,.14)} #ds-cs label{border-top-color:rgba(31,27,22,.08)} #ds-cs label.all{background:rgba(168,67,47,.05)}'
+      + '#ds-cs input[type=checkbox]{border-color:rgba(31,27,22,.32)} #ds-cs input[type=checkbox]:checked{background:#A8432F;border-color:#A8432F} #ds-cs input[type=checkbox]::after{border-color:#FFFDF8} #ds-cs input[type=checkbox]:focus-visible{outline-color:#A8432F}'
+      + '#ds-cs .tag{background:rgba(168,67,47,.11);color:#A8432F} #ds-cs .tag.op{background:rgba(31,27,22,.07);color:#685F56}'
+      + '#ds-cs .pri{background:#1F1B16;color:#FFFDF8} #ds-cs .pri:disabled{background:rgba(31,27,22,.1);color:#8E857B} #ds-cs .msg{color:#B3261E}';
     document.head.appendChild(s);
   }
   function show() {

@@ -79,7 +79,16 @@
       '@keyframes dsBubOut{to{opacity:0;transform:scale(.12)}}' +
       '@keyframes dsPillPulse{0%{transform:scale(1)}45%{transform:scale(1.25)}100%{transform:scale(1)}}' +
       '@media (prefers-reduced-motion:reduce){#ds-beta-bub,#ds-beta-bub.out,#ds-beta-pill.pulse{animation:none}}' +
-      '@media print{#ds-beta-pill,#ds-beta-ov,.ds-beta-note,#ds-beta-bub{display:none!important}}';
+      '@media print{#ds-beta-pill,#ds-beta-ov,.ds-beta-note,#ds-beta-bub{display:none!important}}' +
+      /* 가록 색(한지 · 먹 · 인주) — 2026-11-19 */
+      '#ds-beta-pill,html[data-ds-theme=dark] #ds-beta-pill{--ds-beta-bg:#FBF8F2;--ds-beta-ink:#A8432F;--ds-beta-line:#A8432F;box-shadow:0 4px 12px -6px rgba(31,27,22,.35)}' +
+      '#ds-beta-ov .bx,html[data-ds-theme=dark] #ds-beta-ov .bx{background:#FBF8F2;color:#1F1B16;border-color:rgba(31,27,22,.12);box-shadow:0 22px 50px -24px rgba(31,27,22,.45)}' +
+      '#ds-beta-ov .bx::after{background:#FBF8F2;border-right-color:rgba(31,27,22,.12);border-bottom-color:rgba(31,27,22,.12)}' +
+      '#ds-beta-ov a,html[data-ds-theme=dark] #ds-beta-ov a{color:#A8432F;text-underline-offset:3px}#ds-beta-ov .ins{background:#F3EEE3;border:1px solid rgba(31,27,22,.08)}' +
+      '#ds-beta-ov button{background:#1F1B16;color:#FFFDF8}' +
+      '#ds-beta-bub{background:#FBF8F2;color:#1F1B16;border-color:rgba(31,27,22,.14)}#ds-beta-bub .ins{color:#685F56}#ds-beta-bub .ins button{color:#A8432F}' +
+      '.ds-beta-note{background:#F3EEE3;color:#1F1B16;border-bottom-color:rgba(31,27,22,.12)}.ds-beta-note i{background:#A8432F;color:#FFFDF8}.ds-beta-note .mo,.ds-beta-note .ins{color:#A8432F}.ds-beta-note .ins button{color:#1F1B16}.ds-beta-note .x:hover{background:rgba(31,27,22,.06)}' +
+      '.ds-beta-note .x:focus-visible,.ds-beta-note .mo:focus-visible{outline-color:#A8432F}';
     document.head.appendChild(st);
   }
 
