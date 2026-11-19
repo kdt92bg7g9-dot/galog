@@ -15,7 +15,10 @@ let esb = null;
 for (const p of ['/tmp/minify/node_modules/esbuild', path.join(__dirname, 'node_modules', 'esbuild'), 'esbuild']) { try { esb = require(p); break; } catch (e) { } }
 const NOTICE = '© 2026 가록 · ' + HOST + ' · All rights reserved. Unauthorized copying, redistribution or hosting of these files is prohibited.';
 const codes = Array.from(HOST).map(c => c.charCodeAt(0)).join(',');
-const LOCK = '!function(){try{var t=location.hostname,o=String.fromCharCode(' + codes + ');t===o||t==="www."+o||/(\\.test|^localhost|^127\\.0\\.0\\.1)$/.test(t)||location.replace("https://"+o+location.pathname+location.search+location.hash)}catch(t){}}();';
+/* 함께 허용하는 주소(2026-11-19 galog.kr 로 옮기는 동안 두 주소 모두 열림) — 잠금이 보내는 곳은 HOST 하나 */
+const ALSO = ['galog.kr', 'datasmith.co.kr'].filter(h => h !== HOST);
+const also = ALSO.map(h => 't==="' + h + '"||t==="www.' + h + '"||').join('');
+const LOCK = '!function(){try{var t=location.hostname,o=String.fromCharCode(' + codes + ');t===o||t==="www."+o||' + also + '/(\\.test|^localhost|^127\\.0\\.0\\.1)$/.test(t)||location.replace("https://"+o+location.pathname+location.search+location.hash)}catch(t){}}();';
 const skipDir = rel => /(^|\/)(_next|vendor|tesseract|node_modules)(\/|$)/.test(rel);
 const isAsset = rel => /(^|\/)asset\//.test(rel);
 const stat = { js: 0, css: 0, html: 0, inline: 0, kept: 0 };

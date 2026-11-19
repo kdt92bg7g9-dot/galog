@@ -6,6 +6,8 @@
 - 확인: 장부 대시보드를 시험 자료로 그려 봄(한지 바탕 · 인주 강조). 이력서 · 스포츠(종료 예정)는 공통 토큰만 따라감.
 - Everwalk Care 연결 안내 「가록 돌봄 과」 띄어쓰기 고침.
 
+- (같은 판에 더함) galog.kr 옮기기 준비: 주소 잠금이 galog.kr · datasmith.co.kr 둘 다 허용(scripts/protect-site.js ALSO), 옛 주소에서 넘어온 이 기기 기록(#ds-move=)을 새 주소에 없는 것만 넣는 받기 코드(global-nav.js 맨 위 · semteo/index.html). 보내는 쪽은 datasmith.co.kr 에 둘 작은 사이트(index.html · 404.html).
+
 ## v3.53.198 — 서비스 이름 DATASMITH → 가록(家.log), 로고 바꿈 (2026-11-19)
 - 대표 결정 「가록으로 서비스명 바꾸자」 + 범위 「화면 먼저, 약관은 다음 판」 · Everwalk 문구도 함께 · 도메인 galog.kr 구입(연결은 다음).
 - 화면 글: 142개 파일의 DATASMITH(화면에 보이는 글 · 제목 · 알림 · 메일 문구)를 가록으로 — 조사도 맞춤(를→을 · 는→은 · 로→으로 · 와→과 · 가→이). 영어 글은 Galog.
