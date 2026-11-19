@@ -1,3 +1,8 @@
+## v3.53.246 — Dose records stay visible after you change times (2026-11-19)
+
+- Editing a medication's times no longer hides the doses already recorded that day.
+- When the next dose falls after midnight, Care now shows "Next dose · tomorrow" with its time, and the date field placeholder sits centered.
+
 ## v3.53.245 — Shared money records and new notifications (2026-11-19)
 
 - You can now view loan and money records together with linked family, business or Care accounts after they approve.

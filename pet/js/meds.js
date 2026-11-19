@@ -23,7 +23,16 @@ window.DS_PET_MEDS = (function () {
     meds().forEach(function (m) { if (activeOn(m, day)) timesOn(m, day).forEach(function (t) { out.push({ m: m, t: t }); }); });
     return out.sort(function (a, b) { return a.t < b.t ? -1 : a.t > b.t ? 1 : 0; });
   }
-  function logOf(medId, day, t) { return logs().filter(function (l) { return l.medId === medId && l.day === day && l.slot === t; })[0] || null; }
+  function logOf(medId, day, t) {   /* 그 칸의 투약 기록. 시각을 바꿔 칸 이름이 맞지 않는 기록이 그날 있으면, 그날 기록을 먹인 순서대로 칸에 다시 짝지어 보여 줍니다(기록은 바꾸지 않음, 2026-11-19 대표 지적 「수정하니 이전 기록이 날아갔다」) */
+    var mine = logs().filter(function (l) { return l.medId === medId && l.day === day; });
+    var exact = mine.filter(function (l) { return l.slot === t; })[0] || null;
+    var m = meds().filter(function (x) { return x.id === medId; })[0]; if (!m) return exact;
+    var ts = timesOn(m, day).slice().sort(), given = mine.filter(function (l) { return l.st === 'given'; });
+    var stray = given.some(function (l) { return ts.indexOf(l.slot) < 0; });
+    if (!stray) return exact;
+    given = given.slice().sort(function (a, b) { return a.ts < b.ts ? -1 : a.ts > b.ts ? 1 : 0; });
+    var i = ts.indexOf(t); return i >= 0 ? (given[i] || null) : exact;
+  }
   function hm(iso) { var d = new Date(iso); return p2(d.getHours()) + ':' + p2(d.getMinutes()); }
   function tLabel(t) { var h = +t.slice(0, 2), m = t.slice(3); return (h < 12 ? '오전 ' : '오후 ') + (h % 12 === 0 ? 12 : h % 12) + (m === '00' ? '시' : ':' + m); }
 
@@ -82,7 +91,10 @@ window.DS_PET_MEDS = (function () {
         + '<small>' + (done ? '투약 완료 · ' + hm(l.ts) + ' · ' + esc(l.by || '') : late ? '아직 기록이 없습니다' : '투약 시각 전입니다') + '</small></div>'
         + (done ? '<button class="btn btn-line btn-sm" data-act="med-undo" data-v="' + l.id + '">취소</button>' : '<button class="btn btn-primary btn-sm" data-act="med-give" data-v="' + s.m.id + '" data-t="' + s.t + '">투약 완료</button>') + '</div>';
     }).join('');
-    return head + '<div class="card md-card"><div class="md-sum">' + (left ? '오늘 남은 투약 <b>' + left + '</b>번' : '오늘 투약을 모두 마쳤습니다') + '</div>' + rows
+    var nx = ''; if (!left) {   /* 시각을 맞춰 다음 투약이 자정을 넘긴 경우에도 다음 시각이 보이게(2026-11-19 대표 지적 「하루 2번인데 1번으로 계산」) */
+      var tsl = slotsOn(addDays(day, 1)); if (tsl.length) nx = '<small class="md-next">' + '다음 투약 · 내일 ' + tLabel(tsl[0].t) + '</small>';
+    }
+    return head + '<div class="card md-card"><div class="md-sum">' + (left ? '오늘 남은 투약 <b>' + left + '</b>번' : '오늘 정한 투약을 모두 마쳤습니다') + nx + '</div>' + rows
       + '<p class="md-note">약과 양은 수의사 처방대로 입력해 주시길 바랍니다. 함께 쓰는 보호자가 누르면 누가 몇 시에 투약했는지 여기에 보입니다.</p></div>';
   }
 
@@ -127,7 +139,15 @@ window.DS_PET_MEDS = (function () {
     var memo = ((g('mdMemo') || {}).value || '').trim();
     if (id) {
       var m = meds().filter(function (x) { return x.id === id; })[0]; if (!m) return;
-      if ((m.dose || '') !== dose || (m.times || []).join() !== ts.join()) { m.hist = m.hist || []; m.hist.push({ d: dayKey(), dose: m.dose || '', times: (m.times || []).slice() }); if (m.hist.length > 30) m.hist = m.hist.slice(-30); if (m.dayTimes) delete m.dayTimes[dayKey()]; m.follow = null; }
+      if ((m.dose || '') !== dose || (m.times || []).join() !== ts.join()) {
+        /* 바뀐 값은 오늘부터 씁니다. 「다음 시각 맞추기」가 남긴 내일 날짜의 내역이 있으면 그것을 오늘 날짜로 옮깁니다 — 그대로 두면 오늘이 바뀌기 전 시각으로 보였습니다(2026-11-19) */
+        var tk = dayKey(); m.hist = m.hist || [];
+        var fut = m.hist.filter(function (h) { return h.d > tk; }).sort(function (x, y) { return x.d < y.d ? -1 : 1; });
+        var prev = fut.length ? fut[0] : { dose: m.dose || '', times: (m.times || []).slice() };
+        m.hist = m.hist.filter(function (h) { return h.d <= tk; });
+        if (!m.hist.some(function (h) { return h.d === tk; })) m.hist.push({ d: tk, dose: prev.dose || '', times: (prev.times || []).slice() });
+        if (m.hist.length > 30) m.hist = m.hist.slice(-30); if (m.dayTimes) delete m.dayTimes[tk]; m.follow = null;
+      }
       m.name = name; m.dose = dose; m.times = ts; m.start = start; m.end = end; m.memo = memo;
     } else {
       if (meds().length >= 30) { toast('약은 30개까지 적을 수 있습니다'); return; }
@@ -260,6 +280,7 @@ window.DS_PET_MEDS = (function () {
     '.md-times{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}',
     '.md-rep{padding:10px 0;border-top:1px solid var(--line)}.md-st{font-size:11px;color:var(--ink-3);border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-left:4px}',
     '.md-hist{margin:6px 0 0;padding-left:18px;font-size:12px;color:var(--ink-3)}'
+    + '.md-sum .md-next{display:block;margin-top:4px;font-size:12.5px;color:var(--ink-3)}'
   ].join('');
   document.head.appendChild(css);
 

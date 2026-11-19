@@ -23,8 +23,8 @@
     st.textContent = '.ds-dt{position:relative;display:block;min-width:0}.ds-dt.ds-dt-inl{display:inline-block}'
       + '.ds-dt>input.ds-dt-in{color:transparent!important;-webkit-text-fill-color:transparent!important}'
       + '.ds-dt>input.ds-dt-in::-webkit-datetime-edit{color:transparent}'
-      + '.ds-dt-t{position:absolute;top:0;bottom:0;display:flex;align-items:center;pointer-events:none;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}'
-      + '.ds-dt-t.empty{opacity:.55}';
+      + '.ds-dt-t{position:absolute;top:0;bottom:0;display:flex;align-items:center;pointer-events:none;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums;padding:0;margin:0}'
+      + '.ds-dt-t.ds-dt-ph{opacity:.55}';
     (document.head || document.documentElement).appendChild(st);
   }
   function paint(inp) {
@@ -32,7 +32,7 @@
     var t = w.querySelector(':scope > .ds-dt-t'); if (!t) return;
     var s = txt(inp);
     t.textContent = s || (inp.type === 'date' ? '날짜 선택' : '날짜·시각 선택');
-    t.classList.toggle('empty', !s);
+    t.classList.toggle('ds-dt-ph', !s);
     t.style.opacity = inp.disabled ? '.5' : '';
   }
   function style(inp, t) {
