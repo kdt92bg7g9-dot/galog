@@ -1,3 +1,7 @@
+## v3.53.248 — 돌봄 성분 분석: 조사 「땅콩와」→받침 맞춤(gwa), 성분표 아래 「HANKI LOG」→「家.LOG」 (2026-11-19)
+- 릴스 화면 확인 중 발견: 「등록한 알러지 땅콩와 같습니다」(받침 무시) · 성분표 카드 아래 옛 이름 HANKI LOG.
+- pet/js/app.js `gwa(w)`(받침이면 과, 아니면 와 · 영어판은 빈 글자) — 일치 · 비슷한 반응 두 문장에 씀. 영어 번역 2줄 갱신.
+
 ## v3.53.247 — 화면 첫 그림에 옛 초록색이 비치던 것(가록 색 파일을 머리에서 바로 연결) (2026-11-19)
 - 대표 지적 「돌봄 브라우저 킬 때 예전의 초록색 디자인이 잠깐 뜬다」. 원인: 가록 색(garok-colors.css)을 global-nav.js 가 붙이는데, 이 파일이 defer(문서를 다 읽은 뒤 실행)라 첫 그림은 datasmith-brand.css · datasmith-unify.css 의 옛 돌봄 초록(#1F7A64 · #0F4A3F)으로 그려졌음.
 - 고침: pet/index.html · index.html · login.html · account.html · cv · workout · family · envelope · business · project · year · consulting · 관리자 화면 5개의 </head> 앞에 garok-colors.css 를 직접 연결(data-garok-colors — global-nav.js 는 이미 붙어 있으면 다시 붙이지 않음). 장부(semteo)는 원래 직접 연결돼 있었음. 닫은 화면(workshop · diary · community)과 만들어지는 asset/ 은 건드리지 않음.

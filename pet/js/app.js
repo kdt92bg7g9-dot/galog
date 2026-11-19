@@ -106,6 +106,9 @@ function rankByPop(kind, list) {
     .map(x => x.v);
 }
 
+/* 받침에 맞춘 「과/와」 — 성분 이름 뒤 조사(2026-11-19: 「땅콩와」로 보이던 것) */
+function gwa(w) { if (/^en/i.test(document.documentElement.lang || '')) return ''; const c = String(w || '').trim().slice(-1).charCodeAt(0); return String.fromCharCode(c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? 0xACFC : 0xC640); }
+
 function pctTag(name) {
   const v = allergyPct(name);
   return `<span class="pct ${v >= 70 ? 'hi' : v >= 40 ? 'md' : 'lo'}">${v}%</span>`;
@@ -1191,7 +1194,7 @@ function scanResultHTML(res, text) {
         <div class="items">${res.tokens.map((t, i) => t.hit
           ? `<span class="ing hit ${t.hit.pct >= 70 ? 'hi' : ''}">${esc(t.raw)}<sup>${t.hit.num}</sup></span>`
           : `<span class="ing safe">${esc(t.raw)}</span>`).join(', ')}</div>
-        <div class="foot">HANKI LOG · SCAN ENGINE v1 · REFERENCE ONLY</div>
+        <div class="foot">家.LOG · SCAN ENGINE v1 · REFERENCE ONLY</div>
       </div>
       <div class="row wrap" style="gap:14px;margin-top:9px;font-size:10.5px;color:var(--ink-3)">
         <span class="row" style="gap:5px"><i style="width:16px;height:9px;background:#FBC9CD;display:inline-block;border-radius:1px"></i>같은 성분 · 위험도 70% 이상</span>
@@ -1216,8 +1219,8 @@ function scanResultHTML(res, text) {
               </div>
               <div class="why">
                 ${g.kind === 'cross'
-                  ? `등록한 알러지 <b>${esc(g.petLabel)}</b>과 비슷하게 반응할 수 있는 <b>${esc(g.label)}</b> 성분입니다.`
-                  : `등록한 알러지 <b>${esc(g.petLabel)}</b>와 같습니다.`}
+                  ? `등록한 알러지 <b>${esc(g.petLabel)}</b>${gwa(g.petLabel)} 비슷하게 반응할 수 있는 <b>${esc(g.label)}</b> 성분입니다.`
+                  : `등록한 알러지 <b>${esc(g.petLabel)}</b>${gwa(g.petLabel)} 같습니다.`}
                 ${g.formNote ? ' · ' + esc(g.formNote) : ''}
               </div>
               <div class="bar-mini"><i style="width:${g.maxPct}%"></i></div>

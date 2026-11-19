@@ -1,3 +1,7 @@
+## v3.53.248 — Ingredient analysis wording polished (2026-11-19)
+
+- The ingredient analysis result now shows the Galog name under the ingredient list.
+
 ## v3.53.247 — No more flash of old colors on load (2026-11-19)
 
 - Care and other screens briefly showed the old green colors before switching. They now open in Galog colors from the start.
