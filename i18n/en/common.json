@@ -5221,5 +5221,9 @@
  "추가": "Add",
  "<p class=\"sub\" style=\"margin-top:6px\">스위치를 켜면 「내 기록을 이 사용자에게 공유」합니다. 돌봄은 두 사람이 모두 켜야 함께 쓰고, 함께 돌보는 사람마다 보기 · 추가 · 수정 · 삭제를 따로 정할 수 있습니다(끄면 그 사람이 한 일이 내 기록에 반영되지 않습니다). 장부는 내가 켠 사람에게만 내가 고른 항목이 보입니다.": "<p class=\"sub\" style=\"margin-top:6px\">Turning a switch on shares my records with this user. Care is shared only when both people turn it on, and you can set View, Add, Edit and Delete separately for each person (when off, what that person does is not applied to my records). In Ledger, only the people I turn on can see the items I choose.",
  "<span class=\"lb\">최근 기록</span><span class=\"cs\">": "<span class=\"lb\">Recent</span><span class=\"cs\">",
- "<button type=\"button\" class=\"cl\" data-rc-clear=\"1\" aria-label=\"최근 기록 모두 삭제\">모두 삭제</button></span>": "<button type=\"button\" class=\"cl\" data-rc-clear=\"1\" aria-label=\"Clear all recent entries\">Clear all</button></span>"
+ "<button type=\"button\" class=\"cl\" data-rc-clear=\"1\" aria-label=\"최근 기록 모두 삭제\">모두 삭제</button></span>": "<button type=\"button\" class=\"cl\" data-rc-clear=\"1\" aria-label=\"Clear all recent entries\">Clear all</button></span>",
+ "계정 설정": "Account settings",
+ "이메일 · 글자 크기 · 백업 · 함께 쓰기": "Email · Text size · Backup · Sharing",
+ "받을 알림 선택": "Choose which notifications to receive",
+ "절차를 확인한 뒤 계정과 기록을 삭제합니다": "Review the steps, then delete your account and records"
 }

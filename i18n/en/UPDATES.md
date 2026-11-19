@@ -1,3 +1,6 @@
+## v3.53.240 — "Account settings" in the account panel (2026-11-19)
+
+- The account panel now starts with "Account settings" for email, text size, backup and sharing.
 ## v3.53.239 — Plan to-dos and expenses in one list (2026-11-19)
 
 - On a plan, to-dos and expenses now share one list in date order. Tick to-dos with the circle; expenses are marked with ₩.

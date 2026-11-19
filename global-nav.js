@@ -1244,7 +1244,7 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
       + '#ds-acsh :is(a,button):focus-visible{outline:2px solid #1A1A1D;outline-offset:2px}';
     document.head.appendChild(st);
   }
-  var IC = { user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0', card: 'M3 6h18v12H3zM3 10h18', bell: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0', help: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01', doc: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6', out: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10' };
+  var IC = { user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0', card: 'M3 6h18v12H3zM3 10h18', bell: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0', help: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01', doc: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6', out: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10', gear: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z' };
   function ic(k) { return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + IC[k] + '"/></svg>'; }
   function row(href, k, t, sub) { return '<a class="row" href="' + href + '">' + ic(k) + '<span class="t"><b>' + t + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span><span aria-hidden="true">›</span></a>'; }
   function close() { var w = document.getElementById('ds-acsh'); if (w) w.remove(); }
@@ -1255,12 +1255,13 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
     var w = document.createElement('div'); w.id = 'ds-acsh'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', '내 계정');
     w.innerHTML = '<div class="sh"><div class="hd"><span class="who"><span class="av" aria-hidden="true">' + esc(ini) + '</span><span class="nm"><b>' + esc(u.name || '이름 없음') + '</b><span>' + esc(u.email) + '</span>' + (isSuper() ? '<span class="tag">최고관리자</span>' : '') + '</span></span>'
       + '<button type="button" class="x" data-x="1" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
+      + row('/account.html', 'gear', '계정 설정', '이메일 · 글자 크기 · 백업 · 함께 쓰기')
       + row('/account.html#pw-card', 'user', '비밀번호 바꾸기', '가록 로그인 비밀번호')
-      + row('/account.html#notif', 'bell', '알림 설정', '받을 알림 고르기')
+      + row('/account.html#notif', 'bell', '알림 설정', '받을 알림 선택')
       + row('/support.html', 'help', '문의하기', 'hello@galog.kr')
       + row('/policies/terms.html', 'doc', '이용약관')
       + row('/policies/privacy.html', 'doc', '개인정보 처리방침')
-      + row('/account.html#wd-box', 'doc', '회원 탈퇴', '절차를 확인한 뒤 계정과 기록을 지웁니다')
+      + row('/account.html#wd-box', 'doc', '회원 탈퇴', '절차를 확인한 뒤 계정과 기록을 삭제합니다')
       + '<button type="button" class="out" data-out="1">' + ic('out') + '로그아웃</button></div>';
     w.addEventListener('click', function (e) {
       var t = e.target;
