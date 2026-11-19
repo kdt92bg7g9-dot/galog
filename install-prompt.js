@@ -13,7 +13,7 @@
   if (/^\/(login|welcome|signup|reset|dormant)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''))) return;
   var standalone = false;
   try { standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) {}
-  if (standalone) { try { if (!sessionStorage.getItem('ds-a2hs-open')) { sessionStorage.setItem('ds-a2hs-open', '1'); setTimeout(function () { cnt('a2hs_open'); }, 3500); } } catch (e) {} return; }
+  if (standalone) { try { if (!sessionStorage.getItem('ds-a2hs-open')) { sessionStorage.setItem('ds-a2hs-open', '1'); setTimeout(function () { cnt('a2hs_open'); }, 3500); } } catch (e) {} }
 
   var ua = navigator.userAgent || '';
   if (/KAKAOTALK|Instagram|FBAN|FBAV|FB_IAB|\bLine\/|NAVER\(inapp|DaumApps|BAND\//i.test(ua)) return;   /* 앱 안 브라우저에서는 즐겨찾기 안내 대신 「기본 브라우저로 열기」(datasmith-inapp.js)를 보여 줍니다 */
@@ -25,9 +25,9 @@
   var state = { deferred: null };
   /* v3.13.2 시안: 서비스 화면에서는 그 서비스의 이름·아이콘으로, 계정당 한 번만(이 기기 기준) 안내합니다. */
   var BK = document.documentElement.getAttribute('data-ds-brand') || '';
-  var m = /^\/(asset|pet|cv|workout|envelope|business)\//.exec(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')), SK = m ? m[1] : '';
+  var m = /^\/(asset|pet|cv|workout|envelope|business|semteo)\//.exec(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')), SK = m ? m[1] : '';
   var SV = (window.DS_SERVICES || []).filter(function (x) { return x.key === SK; })[0];
-  var NAME = SV ? (({ asset: '장부', pet: '돌봄', cv: '이력서', workout: '스포츠', envelope: '경조사', business: '매출·손익' })[SK] || SV.name) : '가록', UID = '';
+  var NAME = SV ? (({ asset: '장부', semteo: '장부', pet: '돌봄', cv: '이력서', workout: '스포츠', envelope: '경조사', business: '매출·손익' })[SK] || SV.name) : (SK === 'semteo' ? '장부' : '가록'), UID = '';
   /* v3.14.79 (2026-11-12 대표 지시): 서비스마다 따로, 주기적으로 한 번씩 안내합니다.
      · 한 서비스만 쓰는 분도 그 서비스 링크를 홈 화면에 둘 수 있게, 서비스 화면에서는 그 서비스의 아이콘·주소로 안내합니다(서비스마다 manifest 가 따로 있어 그 서비스가 바로 열립니다).
      · 「나중에」: 14일 뒤 다시 · 「추가 방법 보기」를 본 뒤: 30일 뒤 다시 · 「다시 보지 않기」: 그 서비스에서는 더 묻지 않음 · 최대 6번까지.
@@ -123,8 +123,34 @@
       if (b) { var o = st2(); o.next = Date.now() + 30 * DAY; put2(o); close(); }   /* 방법을 본 뒤에는 30일 뒤에 한 번 더 */
     });
   }
+  /* 다시 추가 안내(2026-11-19 대표 지시 「이미 즐겨찾기나 홈 화면에 추가한 사람들한테 새롭게 바뀌어서 다시 추가하겠냐」):
+     예전 이름(DATASMITH) · 로고로 홈 화면 아이콘이나 즐겨찾기를 만들었을 분께 한 번만 묻습니다 — 홈 화면 아이콘으로 열었거나, 이 기기에서 추가 안내를 본 적이 있는 경우.
+     주소(도메인)가 바뀌면 그 주소에서 한 번 더 묻습니다(기억 키에 주소를 넣음). 기록은 이 기기에만 저장합니다. */
+  var REK = 'ds-a2hs-re:' + location.hostname;
+  function seenBefore() {
+    try { if (localStorage.getItem('ds-a2hs')) return true; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('ds-a2hs2:') === 0) { var o = JSON.parse(localStorage.getItem(k) || '{}') || {}; if ((o.n || 0) > 0 || o.off) return true; } } } catch (e) {}
+    return false;
+  }
+  function reDue() { try { return !localStorage.getItem(REK) && (standalone || seenBefore()); } catch (e) { return false; } }
+  function reView() {
+    try { localStorage.setItem(REK, String(Date.now())); } catch (e) {}
+    var t = standalone ? '홈 화면 아이콘을 새로 추가하시겠습니까?' : (isMobile ? '홈 화면 아이콘을 새로 추가하시겠습니까?' : '즐겨찾기를 새로 추가하시겠습니까?');
+    var d = '서비스 이름이 가록으로 바뀌고 로고도 새로 바뀌었습니다. ' + (isMobile || standalone ? '예전 아이콘을 지우고 새로 추가하면 새 이름과 로고로 보입니다.' : '예전 즐겨찾기를 지우고 새로 추가하면 새 이름으로 보입니다.');
+    var wrap = mount('<div class="lvi-h"><i><img src="/brand/mark.svg" width="40" height="40" alt=""></i><div><p class="lvi-t">' + t + '</p><p class="lvi-d">' + d + '</p></div></div>',
+      '<button type="button" class="lvi-btn" data-act="hide">괜찮습니다</button><button type="button" class="lvi-btn pri" data-act="add">다시 추가하는 방법 보기</button>');
+    wrap.addEventListener('click', function (ev) {
+      var b = ev.target.closest ? ev.target.closest('button') : null; if (!b) return;
+      if (b.getAttribute('data-act') === 'hide') { close(); return; }
+      cnt('a2hs_readd');
+      if (isAndroid && state.deferred) { var p = state.deferred; state.deferred = null; p.prompt(); p.userChoice.then(close, close); } else guideView();
+    });
+    cnt('a2hs_reshow');
+  }
   function show() {
     if (state.wrap) return;
+    if (SK && !UID) return;
+    if (reDue()) { if (window.DS_NUDGE && !window.DS_NUDGE.take('a2hs')) return; reView(); return; }
+    if (standalone) return;
     if (!due()) return;
     if (SK && !UID) return;
     if (window.DS_NUDGE && !window.DS_NUDGE.take('a2hs')) return;   /* 다른 안내가 떠 있으면 이번에는 쉬고 다음에 엽니다 */

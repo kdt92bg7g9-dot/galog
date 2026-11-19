@@ -1,3 +1,7 @@
+## v3.53.206 — A prompt to add the home screen icon or bookmark again (2026-11-19)
+
+- If you added a home screen icon or bookmark under the old name, we show once how to add it again with the new name and logo.
+- The notice that offers to open the page in your default browser from in-app browsers such as KakaoTalk now also appears in Ledger and uses Galog's colors.
 ## v3.53.205 — Type one line in Ledger and Care (2026-11-19)
 
 - Ledger and Care now have a one-line box at the top of the first screen. Type something like "lunch 9000 won" or "walk 30 min" and the right entry form opens with the fields filled in; just check it and save.

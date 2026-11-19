@@ -1459,7 +1459,8 @@
       try { sb.rpc('my_unread_count').then(function (r) { if (r && !r.error && +r.data > 0) $('bellDot').hidden = false; }, function () {}); } catch (e2) {}
       applyColors();
       S.mym = YM; $('gate').hidden = true; $('app').hidden = false; setSpace('all');
-      window.DS_HOME = Object.assign(window.DS_HOME || {}, { sb: sb, uid: UID, access: ACC });   /* 한 줄 기록(datasmith-qa.js)이 일정 · 메모를 바로 남기고 내 기록 이름을 읽게 */
+      window.DS_HOME = Object.assign(window.DS_HOME || {}, { sb: sb, uid: UID, access: ACC });
+      window.__dsA2hsUid = UID; try { if (window.__dsA2hs) window.__dsA2hs(UID); } catch (e3) {}   /* 홈 화면 추가 · 즐겨찾기 안내(install-prompt.js)는 로그인한 뒤에만 */   /* 한 줄 기록(datasmith-qa.js)이 일정 · 메모를 바로 남기고 내 기록 이름을 읽게 */
       await load(); render(); qaHandoff();
     } catch (err) { location.replace('/'); }
   })();

@@ -4985,5 +4985,11 @@
  "%c가록": "%cGalog",
  "<img src=\"/brand/datasmith-on-dark.png\" alt=\"가록\" width=\"48\" height=\"22\" style=\"display:block;margin:0 auto;height:22px;width:auto\">": "<img src=\"/brand/datasmith-on-dark.png\" alt=\"Galog\" width=\"48\" height=\"22\" style=\"display:block;margin:0 auto;height:22px;width:auto\">",
  "입력 창을 열었습니다. 확인하고 「저장」을 누르시길 바랍니다.": "The entry form is open. Please check it and tap \"Save\".",
- "<b>메뉴 찾기가 번거로우십니까?</b><span>여기에 한 줄로 바로 적으시길 바랍니다. 예: 점심 9000원 · 산책 30분 · 사료 50g</span>": "<b>Tired of hunting through menus?</b><span>Just type it here in one line. For example: lunch 9000 won · walk 30 min · food 50g</span>"
+ "<b>메뉴 찾기가 번거로우십니까?</b><span>여기에 한 줄로 바로 적으시길 바랍니다. 예: 점심 9000원 · 산책 30분 · 사료 50g</span>": "<b>Tired of hunting through menus?</b><span>Just type it here in one line. For example: lunch 9000 won · walk 30 min · food 50g</span>",
+ "홈 화면 아이콘을 새로 추가하시겠습니까?": "Add the home screen icon again?",
+ "즐겨찾기를 새로 추가하시겠습니까?": "Add the bookmark again?",
+ "서비스 이름이 가록으로 바뀌고 로고도 새로 바뀌었습니다. ": "The service is now called Galog, with a new logo. ",
+ "예전 아이콘을 지우고 새로 추가하면 새 이름과 로고로 보입니다.": "Remove the old icon and add it again to see the new name and logo.",
+ "예전 즐겨찾기를 지우고 새로 추가하면 새 이름으로 보입니다.": "Remove the old bookmark and add it again to see the new name.",
+ "<button type=\"button\" class=\"lvi-btn\" data-act=\"hide\">괜찮습니다</button><button type=\"button\" class=\"lvi-btn pri\" data-act=\"add\">다시 추가하는 방법 보기</button>": "<button type=\"button\" class=\"lvi-btn\" data-act=\"hide\">No thanks</button><button type=\"button\" class=\"lvi-btn pri\" data-act=\"add\">How to add it again</button>"
 }
