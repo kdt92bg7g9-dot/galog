@@ -11,6 +11,10 @@
    주소 뒤의 ?…·#… 는 항상 그대로 넘깁니다. */
 (function () {
   var NAMES = /*__NAMES__*/;
+  /* 서비스 주소 이름 바꿈(2026-11-19): /pet → /care , /semteo → /ledger — 옛 주소로 오면 새 주소로 보냅니다(scripts/rename-services.js 와 짝) */
+  var REN = { pet: 'care', semteo: 'ledger' };
+  NAMES = NAMES.concat(['care', 'ledger']);
+  function ren(x) { return x.replace(/^\/(pet|semteo)(?=\/|$)/, function (m0, n) { return '/' + REN[n]; }); }
   var p = location.pathname, q = location.search || '', h = location.hash || '', m;
   function go(u) { location.replace(u + q + h); }
   /* 언어: 사이트 안에서 이동 중이면 지금 보던 언어(ds-lang-last) → 직접 고른 언어(ds-lang-pick) → 브라우저 언어 */
@@ -29,13 +33,14 @@
     var old = rest.match(/^\/datasmith-(asset|pet|cv|workout|envelope|business)(\/.*)?$/);
     if (old) rest = '/' + old[1] + (old[2] || '/');
     var first = rest.split('/')[1] || '';
-    if (old || NAMES.indexOf(first) >= 0) return go('/' + pref + rest);
+    if (old || NAMES.indexOf(first) >= 0) return go('/' + pref + ren(rest));
     window.__dsLang = pref; return;
   }
   var lang = m[1], sub = m[2] || '/';
   window.__dsLang = lang;
   var old2 = sub.match(/^\/datasmith-(asset|pet|cv|workout|envelope|business)(\/.*)?$/);
-  if (old2) return go('/' + lang + '/' + old2[1] + (old2[2] || '/'));
+  if (old2) return go('/' + lang + ren('/' + old2[1] + (old2[2] || '/')));
+  if (ren(sub) !== sub) return go('/' + lang + ren(sub));
   if (/^\/asset\/auth-login\/?$/.test(sub)) return go('/' + lang + '/asset/auth-login.html');
   m = sub.match(/^\/cv\/([^\/.]+)\/?$/);          // 마지막 조각에 점(.)이 없으면 열람 코드로 간주
   if (m) {

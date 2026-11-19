@@ -1,0 +1,73 @@
+#!/usr/bin/env node
+/* 서비스 주소 이름 바꾸기 (2026-11-19 대표 지시): /semteo/ → /ledger/ , /pet/ → /care/
+ *  · 저장소 원본 폴더(pet · semteo)와 코드 속 '/pet/' · '/semteo/' 는 그대로 둡니다 — Everwalk 만들기 · 번역표 · 점검 도구,
+ *    그리고 화면 코드 수십 곳이 이 이름으로 「지금 어느 서비스인지」를 알아봅니다.
+ *  · 올릴 폴더(_site)에서만 아래를 합니다.
+ *    ① 폴더 이름 바꾸기(kr/pet → kr/care, kr/semteo → kr/ledger)
+ *    ② 파일을 불러오는 주소 · 링크(/kr/pet/… )를 새 이름으로
+ *    ③ 화면 코드가 주소를 읽을 때는 옛 이름으로 보이게(작은 머리 코드 __dsp), 주소 칸을 고쳐 쓸 때는 새 이름으로
+ *    ④ 옛 주소에는 새 주소로 보내는 한 장(즐겨찾기 · 홈 화면 아이콘 · 지난 알림 링크가 계속 열리게)
+ *    코드가 '/pet/' 로 이동하면 맨 위 404 화면이 곧바로 /kr/care/ 로 보냅니다(scripts/i18n 의 root-404.html).
+ *  · build-locales.js 다음, 압축 전에:  node scripts/rename-services.js _site
+ *  · 되돌리기: pages.yml 에서 이 단계를 지우고 root-404.html 의 REN 을 비우면 예전 주소 그대로 올라갑니다. */
+'use strict';
+const fs = require('fs'), path = require('path');
+const SITE = path.resolve(process.argv[2] || '_site');
+const MAP = { pet: 'care', semteo: 'ledger' };
+const OLD = Object.keys(MAP).join('|'), NEW = Object.keys(MAP).map(k => MAP[k]).join('|');
+const TEXT = /\.(html?|js|mjs|css|json|webmanifest|xml|txt|md|svg)$/i;
+const LANG_RE = new RegExp('/(kr|en)/(' + OLD + ')(?![\\w\\-.])', 'g');
+const SHIM = '<script>(function(){var M=' + JSON.stringify(Object.fromEntries(Object.entries(MAP).map(([a, b]) => [b, a]))) + ',R=' + JSON.stringify(MAP) + ';'
+  + 'self.__dsp=function(){return location.pathname.replace(/^(\\/(?:kr|en))?\\/(' + NEW + ')(?=\\/|$)/,function(m,l,n){return(l||"")+"/"+M[n]})};'
+  + 'function f(u){return typeof u==="string"?u.replace(/^(\\/(?:kr|en))?\\/(' + OLD + ')(?=[\\/?#]|$)/,function(m,l,n){return(l||"")+"/"+R[n]}):u}'
+  + '["pushState","replaceState"].forEach(function(k){var o=history[k];if(!o)return;history[k]=function(a,b,u){return arguments.length>2?o.call(history,a,b,f(u)):o.call(history,a,b)}})})();</script>';
+const READ = '(self.__dsp?__dsp():location.pathname)';
+function walk(d, out) { out = out || []; for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) walk(f, out); else out.push(f); } return out; }
+if (!fs.existsSync(SITE)) { console.error('[rename] 폴더가 없습니다: ' + SITE); process.exit(1); }
+
+/* ① 폴더 이름 바꾸기 — 옛 폴더에 있던 화면(html) 목록을 먼저 적어 둡니다 */
+const stubs = [];
+for (const lang of ['kr', 'en']) for (const o of Object.keys(MAP)) {
+  const from = path.join(SITE, lang, o), to = path.join(SITE, lang, MAP[o]);
+  if (!fs.existsSync(from)) continue;
+  if (fs.existsSync(to)) { console.error('[rename] 새 이름 폴더가 이미 있습니다: ' + to); process.exit(1); }
+  for (const f of walk(from)) if (/\.html?$/i.test(f)) stubs.push([lang, o, path.relative(from, f).split(path.sep).join('/')]);
+  fs.renameSync(from, to);
+}
+if (!stubs.length) { console.error('[rename] 바꿀 폴더를 찾지 못했습니다'); process.exit(1); }
+
+/* ② ③ 글 파일 고치기 */
+let links = 0, reads = 0, shims = 0, noHead = [];
+for (const f of walk(SITE)) {
+  if (!TEXT.test(f)) continue;
+  const rel = path.relative(SITE, f).split(path.sep).join('/');
+  if (rel === 'sw.js' || rel === '404.html') continue;
+  const inLang = /^(kr|en)\//.test(rel), sub = rel.replace(/^(kr|en)\//, '');
+  const own = inLang && !/^asset\//.test(sub) && !/(^|\/)(vendor|tesseract)\//.test(sub) && !/\.min\./.test(sub);
+  const before = fs.readFileSync(f, 'utf8'); let s = before;
+  s = s.replace(LANG_RE, (m, l, n) => { links++; return '/' + l + '/' + MAP[n]; });
+  if (/\.webmanifest$/i.test(f)) s = s.replace(new RegExp('"/(' + OLD + ')/', 'g'), (m, n) => { links++; return '"/' + MAP[n] + '/'; });
+  if (own && /\.(html?|js|mjs)$/i.test(f)) s = s.replace(/\blocation\.pathname\b(?!\s*=[^=])/g, (m, i, all) => { if (all[i - 1] === '.') return m; reads++; return READ; });
+  if (inLang && /\.html?$/i.test(f)) {
+    const t = s.replace(/<head(\s[^>]*)?>/i, m => m + SHIM);
+    if (t === s) noHead.push(rel); else { s = t; shims++; }
+  }
+  if (s !== before) fs.writeFileSync(f, s);
+}
+/* ④ 옛 주소 → 새 주소로 보내는 한 장 */
+for (const [lang, o, rel] of stubs) {
+  const dest = '/' + lang + '/' + MAP[o] + '/' + rel.replace(/(^|\/)index\.html?$/i, '$1');
+  const f = path.join(SITE, lang, o, rel);
+  fs.mkdirSync(path.dirname(f), { recursive: true });
+  fs.writeFileSync(f, '<!doctype html><html lang="' + (lang === 'en' ? 'en' : 'ko') + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>DATASMITH</title>'
+    + '<script>location.replace(' + JSON.stringify(dest) + '+location.search+location.hash)</script><noscript><meta http-equiv="refresh" content="0;url=' + dest + '"></noscript></head>'
+    + '<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#F4F3EF;color:#1A1A1D;font-family:system-ui,sans-serif"><p><a href="' + dest + '" style="color:inherit">' + (lang === 'en' ? 'This page has moved. Continue' : '주소가 바뀌었습니다. 새 주소로 가기') + '</a></p></body></html>');
+}
+/* 확인: 새 폴더 안에 옛 폴더를 가리키는 파일 주소가 남지 않았는지, 맨 위 404 가 새 이름을 아는지 */
+let left = 0;
+for (const f of walk(SITE)) { if (!TEXT.test(f)) continue; const rel = path.relative(SITE, f).split(path.sep).join('/'); if (rel === 'sw.js' || rel === '404.html' || stubs.some(x => rel === x[0] + '/' + x[1] + '/' + x[2])) continue; LANG_RE.lastIndex = 0; if (LANG_RE.test(fs.readFileSync(f, 'utf8'))) { left++; console.error('  남음: ' + rel); } }
+const r404 = fs.readFileSync(path.join(SITE, '404.html'), 'utf8');
+const ok404 = Object.keys(MAP).every(k => r404.indexOf(k + ": '" + MAP[k] + "'") >= 0 || r404.indexOf(k + ':"' + MAP[k] + '"') >= 0);
+console.log('[rename] 링크 · 파일 주소 ' + links + '곳 · 주소 읽는 코드 ' + reads + '곳 · 머리 코드 ' + shims + '장(머리 없는 화면 ' + noHead.length + '장) · 옛 주소에서 보내는 화면 ' + stubs.length + '장 · 옛 주소 남은 파일 ' + left + '개 · 맨 위 404 ' + (ok404 ? '준비됨' : '준비 안 됨'));
+if (noHead.length) console.log('  머리 없는 화면: ' + noHead.slice(0, 12).join(', '));
+if (left || !ok404) process.exit(1);

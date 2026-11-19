@@ -71,6 +71,10 @@ jobs:
         run: |
           npm i --no-save --no-audit --no-fund --prefix /tmp/i18n acorn@8 acorn-walk@8 parse5@7
           node scripts/build-locales.js _site
+      # 서비스 주소 이름 바꾸기(2026-11-19 대표 지시): /semteo/ → /ledger/ , /pet/ → /care/ . 올릴 폴더에서만 바꾸고 옛 주소는 새 주소로 보냅니다.
+      # 끄려면 이 단계를 지우고 scripts/i18n/root-404.html 의 REN 을 비웁니다.
+      - name: 서비스 주소 이름 바꾸기 (/ledger · /care, 옛 주소는 새 주소로)
+        run: node scripts/rename-services.js _site
       # 직접 작성한 JS·CSS 만 압축(공백·주석 제거, 지역 변수명 축약). 이미 빌드된 Asset(_next)·외부 라이브러리(vendor·*.min.*·tesseract)는 건드리지 않음.
       # 파일 하나라도 압축에 실패하면 그 파일은 원본 그대로 배포(사이트가 깨지지 않도록).
       - name: Minify own JS/CSS

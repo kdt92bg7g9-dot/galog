@@ -1,3 +1,7 @@
+## v3.53.195 — New addresses for Ledger and Care (2026-11-19)
+
+- Ledger now opens at /ledger/ and Care at /care/.
+- Old addresses and bookmarks continue to the new ones.
 ## v3.53.194 — Notice window and home refined (2026-11-19)
 
 - The notice window and the two-step verification window now use the same light colors as the rest of the screens.
