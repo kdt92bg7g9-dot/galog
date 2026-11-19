@@ -466,7 +466,7 @@
     if (NOTE.on !== true) return false;
     if (scope === 'biz') return !!X.pid;
     if (owner && owner !== UID) return true;                  /* 가족이 보여 준 장부 */
-    return (X.shares || []).length > 0;                       /* 내 장부: 보여 주는 사람이 있을 때만 */
+    return true;                                              /* 내 장부: 혼자 쓸 때도 「왜 샀는지」 같은 메모를 남김(2026-11-19 대표 「코멘트 기능 어디 갔어」 — 예전에는 보여 주는 사람이 있을 때만) */
   }
   function noteBtn(scope, owner, profile, rec, label) {
     if (!rec || !noteVisible(scope, owner)) return '';
@@ -502,11 +502,11 @@
         return '<div class="card nthr' + (done ? ' done' : '') + '" style="gap:8px">' + '<div class="row"><span class="tag" style="' + (done ? 'color:var(--u-ok);background:color-mix(in srgb,var(--u-ok) 14%,transparent)' : 'color:var(--sp);background:var(--sp-soft)') + '">' + (done ? '해결됨' : '해결 전') + '</span>'
           + '<button type="button" class="pill" data-nres="' + r.id + '" data-ndone="' + (done ? '0' : '1') + '">' + (done ? '다시 열기' : '해결') + '</button></div>'
           + msg(r) + rep.map(msg).join('') + (done ? '<span class="sub">' + esc(r.resolved_by || '') + ' 님이 해결로 표시했습니다</span>' : '<div class="nin"><input type="text" maxlength="500" data-nreply="' + r.id + '" placeholder="답글 남기기" aria-label="답글"><button type="button" class="pill" data-nsend="' + r.id + '">보내기</button></div>') + '</div>'; }).join('')
-      : '<span class="sub">아직 말풍선이 없습니다. 궁금한 점을 남기고 @로 사람을 부르면 그 사람에게 알림이 갑니다.</span>';
+      : '<span class="sub">아직 말풍선이 없습니다. 「왜 샀는지」처럼 짧게 남겨 두면 나중에 그때 상황을 다시 볼 수 있습니다. 함께 보는 사람은 @로 불러 알림을 보낼 수 있습니다.</span>';
     openSheet('<span class="grip"></span><div class="sh-h"><b>' + esc(S.note.label) + '</b>' + XB + '</div>' + html
       + '<div class="card" style="gap:8px"><b style="font-size:15px">새 말풍선</b>'
-      + (ppl.length ? '<div class="chips" role="group" aria-label="부를 사람">' + ppl.map(function (p) { return '<button type="button" data-nmen="' + p.id + '" aria-pressed="false">@' + esc(p.label) + '</button>'; }).join('') + '</div>' : '<span class="sub">이 기록을 함께 보는 사람이 아직 없어 부를 사람이 없습니다.</span>')
-      + '<textarea id="nNew" maxlength="500" rows="3" placeholder="예: @' + esc((ppl[0] || {}).label || '이름') + ' 이거 어디에 쓴 거야?" style="width:100%;border-radius:14px;border:1px solid var(--u-hair2);padding:12px;background:var(--u-surf);color:var(--u-ink);font:inherit;font-size:15px;resize:vertical"></textarea>'
+      + (ppl.length ? '<div class="chips" role="group" aria-label="부를 사람">' + ppl.map(function (p) { return '<button type="button" data-nmen="' + p.id + '" aria-pressed="false">@' + esc(p.label) + '</button>'; }).join('') + '</div>' : '<span class="sub">나만 보는 메모로 남습니다. 가족에게 장부를 보여 주면 @로 부를 수 있습니다.</span>')
+      + '<textarea id="nNew" maxlength="500" rows="3" placeholder="' + (ppl.length ? '예: @' + esc(ppl[0].label) + ' 이거 어디에 쓴 거야?' : '예: 친구 생일 선물로 산 것') + '" style="width:100%;border-radius:14px;border:1px solid var(--u-hair2);padding:12px;background:var(--u-surf);color:var(--u-ink);font:inherit;font-size:15px;resize:vertical"></textarea>'
       + '<button type="button" class="btn" data-nsend="new">남기기</button><span class="sub">이 기록을 볼 수 있는 사람만 말풍선을 봅니다. 부른 사람에게는 알림이 갑니다.</span></div>');
   }
   async function noteSend(btn) {

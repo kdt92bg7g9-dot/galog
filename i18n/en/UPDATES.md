@@ -1,3 +1,6 @@
+## v3.53.250 — Notes on your own Ledger records (2026-11-19)
+
+- Even in a ledger only you use, you can leave a note bubble on any record, like why you bought something. Mention family who share it with @ to notify them.
 ## v3.53.249 — New how-to guides for Ledger and Care (2026-11-19)
 
 - The first time you open Ledger or Care, a short guide walks you through recording, editing, deleting, and the menu. Find step-by-step guides any time under “How to use” in your account.

@@ -298,12 +298,12 @@ html[data-semteo][data-ds-theme="dark"] .fab{color:#141019}
 
 /* 기록 말풍선(2026-11-19) — 줄에 마우스를 올리면 보이고, 글이 있으면 늘 보임. 휴대폰은 흐리게 늘 보임 */
 .nrow{display:flex;align-items:center;gap:4px;position:relative}.nrow>.li,.nrow>.row{flex:1;min-width:0}
-.nbub{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:3px;min-width:44px;min-height:44px;padding:0 8px;border:0;border-radius:999px;background:none;color:var(--u-mid);cursor:pointer;opacity:0;transition:opacity .15s,background .15s;font:inherit}
+.nbub{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:3px;min-width:44px;min-height:44px;padding:0 8px;border:0;border-radius:999px;background:none;color:var(--u-mid);cursor:pointer;opacity:.6;transition:opacity .15s,background .15s;font:inherit}
 .nbub b{font-size:12.5px;font-weight:800}
 .nrow:hover .nbub,.nbub:focus-visible,.nbub.has{opacity:1}
 .nbub:hover{background:var(--sp-soft,var(--u-soft));color:var(--sp,var(--u-acc))}
 .nbub.open{color:var(--sp,var(--u-acc));background:var(--sp-soft,var(--u-soft))}
-@media (hover:none){.nbub{opacity:.5}.nbub.has{opacity:1}}
+@media (hover:none){.nbub{opacity:.6}.nbub.has{opacity:1}}
 .nthr.done{opacity:.72}
 .nmsg{display:flex;flex-direction:column;gap:3px;padding:10px 12px;border-radius:14px;background:var(--u-bg);max-width:92%}
 .nmsg.me{align-self:flex-end;background:var(--sp-soft,var(--u-soft))}
