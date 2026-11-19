@@ -5002,5 +5002,5 @@
  "장부와 돌봄을 계정 하나로 씁니다. <br>기록하면 계산과 보고서는 알아서 정리됩니다. <br><b>설치 없이, 브라우저에서 바로 씁니다.</b>": "Use Ledger and Care with one account. <br>Just record, and the math and reports are organized for you. <br><b>No install — use it right in your browser.</b>",
  "<span class=\"n\">01</span><b>장부</b><span class=\"d\">가계부 · 자산 · 주고받은 돈 · 가게 · 계획</span>": "<span class=\"n\">01</span><b>Ledger</b><span class=\"d\">Budget · assets · money given and received · shop · plans</span>",
  "<span class=\"n\">02</span><b>돌봄</b><span class=\"d\">반려동물 건강 · 산책 · 투약 기록</span>": "<span class=\"n\">02</span><b>Care</b><span class=\"d\">Pet health · walks · medication records</span>",
- "<i aria-hidden=\"true\"></i><b>우리 집의 돈과 아이의 하루를 한곳에</b><span>장부와 돌봄을 계정 하나로 씁니다. 처음이시면 「회원가입」을 누르시길 바랍니다</span>": "<i aria-hidden=\"true\"></i><b>Your household money and your companion's days, in one place</b><span>Use Ledger and Care with one account. If you are new, tap \"Sign up\"</span>"
+ "<i aria-hidden=\"true\"></i><b>우리 집의 돈과 아이의 하루를 한곳에</b><span>장부와 돌봄을 계정 하나로 씁니다.<br>처음이시면 「회원가입」을 누르시길 바랍니다.</span>": "<i aria-hidden=\"true\"></i><b>Your household money and your companion's days, in one place</b><span>Use Ledger and Care with one account.<br>New here? Tap \"Sign up.\"</span>"
 }

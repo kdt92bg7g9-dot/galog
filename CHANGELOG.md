@@ -1,3 +1,6 @@
+## v3.53.211 — 로그인 위쪽 소개 글 가운데 정렬 · 줄 나눔 (2026-11-19)
+- 대표 지시(휴대폰 캡처) 「중간 정렬 문장 끊기」: .lg-top span 가운데 정렬 · keep-all, 「…씁니다.」 다음에 줄 바꿈, 끝에 마침표. 영어 번역 함께.
+
 ## v3.53.210 — 새 로고(家 / 짝대기 / LOG, 가라몬드)로 바꿈 (2026-11-19)
 - 대표 선택(세 글씨체 중 1 가라몬드) 「이걸로 다 바꿔줘」.
 - brand/mark.svg(둥근 네모, 밝은 바탕) · brand/og.png(공유 그림) · 홈 화면 아이콘(icon-192 · 512 · maskable · apple-touch — 맨 위, pet/assets/img, asset, datasmith-asset-src/public)을 세로 로고로. 가로로 놓는 자리(정책 화면 머리줄 · 관리 화면 · 메일 로고 brand/datasmith-on-*.svg · png)는 「家 | LOG」 가로판 — png 는 옛 것과 같은 비율(4.6:1)이라 메일 템플릿은 다시 붙여 넣지 않아도 됨. datasmith-move 의 메일 로고 png 도 같은 것으로.

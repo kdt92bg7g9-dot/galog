@@ -1,3 +1,6 @@
+## v3.53.211 — The login introduction is now centered (2026-11-19)
+
+- The introduction at the top of the login screen is centered and split into easier-to-read lines.
 ## v3.53.210 — Galog's new logo (2026-11-19)
 
 - Galog has a new logo: 家 above the word LOG. You'll see it on home-screen icons and in link previews.
