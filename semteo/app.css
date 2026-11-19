@@ -333,3 +333,12 @@ html[data-semteo][data-ds-theme="dark"] .fab{color:#141019}
 .lpc{display:flex;flex-direction:column;gap:8px;padding-top:8px;border-top:1px dashed var(--u-hair2)}
 .lpdots{display:flex;flex-wrap:wrap;gap:5px}.lpdots i{width:14px;height:14px;border-radius:50%}
 .lpd summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--u-ink2);min-height:36px;display:flex;align-items:center}
+
+/* 공간 형태 고르기(2026-11-20) — 첫 줄 전체 · 나 · 가족 · 사업, 둘째 줄 그 형태의 공간들 */
+.spmode{display:flex;gap:4px;padding:4px;border-radius:16px;background:var(--u-soft);border:1px solid var(--u-hair)}
+.spmode button{flex:1;min-width:0;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:12px;background:none;color:var(--u-ink2);font:inherit;font-size:15.5px;font-weight:700;cursor:pointer}
+.spmode button i{width:8px;height:8px;border-radius:50%;background:var(--sp)}
+.spmode button.on{background:var(--u-surf);color:var(--u-ink);box-shadow:0 1px 4px rgba(0,0,0,.12),inset 0 0 0 1.5px var(--sp)}
+.spmode .spadd{flex:none;width:44px;font-size:20px;color:var(--u-ink)}
+.spmode button:focus-visible{outline:2px solid var(--u-ink);outline-offset:1px}
+.spnow{font-size:12px;font-weight:800;color:var(--sp);background:var(--sp-soft);border-radius:999px;padding:2px 8px}

@@ -26,7 +26,7 @@
     function tryIt() {
       if (seen(q('[data-tab=dash]'))) { if (q('[data-tab=dash]:not(.on)')) click('[data-tab=dash]'); return wait(300); }
       if (++n > 6) return 0;
-      click('.spchips [data-sp=me]');
+      click('.spmode [data-sp=me]');
       return wait(450).then(tryIt);
     }
     return tryIt();
@@ -40,7 +40,7 @@
         { s: '[data-form="book:expense"]', t: '칸을 채워서 기록', d: '날짜 · 분류까지 직접 정하려면 「지출 기록」을 누릅니다. 이 줄을 옆으로 밀면 수입 · 물건 · 주고받은 돈 단추도 있습니다.' },
         { s: '.row[data-ebook]', t: '수정 · 삭제', d: '잘못 입력한 기록은 그 줄을 누릅니다. 열린 창에서 수정하고, 삭제는 한 번 더 눌러야 삭제됩니다.',
           alt: '[data-tab=manage]', altD: '기록을 남긴 뒤 「관리」에서 그 줄을 누르면 수정할 수 있습니다. 삭제는 한 번 더 눌러야 삭제됩니다.' },
-        { s: '.spchips', t: '공간 바꾸기', d: '나 · 가족 · 사업 기록은 공간마다 따로 모입니다. 위의 이름표를 눌러 오갑니다.' },
+        { s: '.spmode', t: '공간 바꾸기', d: '나 · 가족 · 사업 기록은 공간마다 따로 모입니다. 위 줄에서 형태를 고르면, 그 아래에 그 형태의 공간들이 나옵니다. 지금 보는 공간은 테두리로 표시됩니다.' },
         { s: '[data-tab=dash]', box: 'parent', t: '메뉴', d: '대시보드는 이번 달 요약, 관리는 모든 기록, 보고서는 달마다의 흐름, 설정은 공간 그림 · 색 꾸미기입니다.' },
         { s: '#acBtn', t: '다시 보기', d: '이 안내와 다른 사용법은 오른쪽 위 동그라미를 누르고 「사용법」에서 언제든 다시 볼 수 있습니다.' }
       ] },
@@ -273,7 +273,7 @@
     return window.__dsNotice === 'shown' || window.__dsNotice === 'pending';
   }
   function ready() {
-    if (SVC === 'ledger') return seen(q('#ds-qa')) && seen(q('.spchips'));
+    if (SVC === 'ledger') return seen(q('#ds-qa')) && seen(q('.spmode'));
     return seen(q('#ds-qa')) && seen(q('.sf-big'));
   }
   try { if (localStorage.getItem(KEY)) return expose(); } catch (e) { return expose(); }

@@ -340,7 +340,7 @@
   function applyColors() {
     var st = document.documentElement.style, dkm = isDark();
     ['me', 'fam', 'store'].forEach(function (k) {
-      var base = LOOK[k].color;
+      var base = (S.sp === k && S.spid ? lookOf(k, S.spid) : LOOK[k]).color;
       if (!base) { st.removeProperty('--s-' + k); st.removeProperty('--s-' + k + '-soft'); if (k === 'store') st.removeProperty('--s-store-2'); return; }
       var c = fit(base, dkm), r = hexRgb(c);
       st.setProperty('--s-' + k, c);
@@ -349,9 +349,13 @@
     });
   }
   new MutationObserver(applyColors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-ds-theme'] });
+  /* 공간 그림 · 색은 공간마다 따로(2026-11-20 대표 「탄이네 프사 바꿨는데 리즈도 바뀌어?」 — 예전에는 형태(가족)마다 하나라 가족 공간끼리 같이 바뀜).
+     처음 만든 공간의 번호는 me · fam · store 라서 예전에 정한 그림은 그 공간에 그대로 남습니다 */
+  function lookOf(k, id) { var key = id || k; if (!LOOK[key]) LOOK[key] = { icon: '', photo: '', color: '' }; return LOOK[key]; }
+  function curLook() { return lookOf(S.sp, S.spid); }
   function saveLook() { if (!lsSet('semteo.look.v1', LOOK)) toast('이 기기에 저장할 공간이 모자라 이번 화면에서만 바뀝니다'); }
-  function avatar(k, size) {
-    var L = LOOK[k], c = SP[k], r = Math.round(size * 0.28);
+  function avatar(k, size, id) {
+    var L = lookOf(k, id || (k === S.sp ? S.spid : null)), c = SP[k], r = Math.round(size * 0.28);
     if (L.photo) return '<span class="av" style="width:' + size + 'px;height:' + size + 'px;border-radius:' + r + 'px;background:center/cover no-repeat url(' + L.photo + ');flex:none" aria-hidden="true"></span>';
     var inner = L.icon ? '<svg width="' + Math.round(size * 0.52) + '" height="' + Math.round(size * 0.52) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + ICONS[L.icon] + '"/></svg>'
       : '<span style="font-size:' + Math.max(11, Math.round(size * 0.32)) + 'px">' + (SPKIND[k] || c.name.slice(-2)) + '</span>';
@@ -359,7 +363,7 @@
   }
   function topMark() {
     var d = $('spDot');
-    if (S.sp !== 'all' && (LOOK[S.sp].photo || LOOK[S.sp].icon)) { d.className = ''; d.style.cssText = 'display:flex'; d.innerHTML = avatar(S.sp, 26); }
+    if (S.sp !== 'all' && (curLook().photo || curLook().icon)) { d.className = ''; d.style.cssText = 'display:flex'; d.innerHTML = avatar(S.sp, 26, S.spid); }
     else { d.className = 'dot'; d.innerHTML = ''; d.style.cssText = 'background:' + SP[S.sp].c; }
   }
   /* 사진은 작게 줄여 이 기기에만 둡니다 */
@@ -381,7 +385,7 @@
       if (inst) { S.spid = inst.id; var pend = applySpace(inst); if (pend && pend.then) pend.then(function () { if (S.spid === inst.id) render(); }); } }
     else { S.spid = null; X.shared = X.sharedAll.slice(); }
     S.sp = k; S.view = 'dash';
-    $('spName').textContent = SP[k].name; topMark();
+    $('spName').textContent = SP[k].name; applyColors(); topMark();
     document.documentElement.style.setProperty('--sp', k === 'all' ? 'var(--u-acc)' : SP[k].c);
     document.documentElement.style.setProperty('--sp-soft', k === 'all' ? 'var(--u-soft)' : SP[k].s);
     $('tabs').hidden = k === 'all'; tabOn('dash');
@@ -565,7 +569,7 @@
       + '<div style="display:flex;flex-direction:column;gap:4px;min-width:0"><span class="k">' + mLabel(YM) + ' 전체 지출</span><b class="big" style="font-size:27px">' + W(tot) + '</b><span class="sub">세 공간 합계 (중복 제외)</span></div></div>'
       + rows.map(function (r, i) { var c = SP[r[0]], sp = r[3], bd = X.bud[sp.id] || 0, pc = bd ? Math.round(r[1] / bd * 100) : 0, over = bd && r[1] > bd;
         /* 공간별 한 달 예산(2026-11-19 대표 지시): 예산을 정하면 막대가 「예산의 몇 %」를 보여 줍니다. 정하지 않으면 예전처럼 세 공간 가운데 비중 */
-        return '<div class="card" style="gap:10px"><button type="button" data-sp="' + r[0] + '" data-spid="' + esc(sp.id) + '" aria-label="' + esc(sp.name) + ' 공간 열기" style="border:0;background:none;padding:0;margin:0;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit;display:flex;flex-direction:column;gap:10px"><div class="row"><span class="mid" style="display:flex;align-items:center;gap:8px">' + avatar(r[0], 24) + esc(sp.name) + '</span><b class="mid">' + W(r[1]) + '</b></div>'
+        return '<div class="card" style="gap:10px"><button type="button" data-sp="' + r[0] + '" data-spid="' + esc(sp.id) + '" aria-label="' + esc(sp.name) + ' 공간 열기" style="border:0;background:none;padding:0;margin:0;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit;display:flex;flex-direction:column;gap:10px"><div class="row"><span class="mid" style="display:flex;align-items:center;gap:8px">' + avatar(r[0], 24, sp.id) + esc(sp.name) + '</span><b class="mid">' + W(r[1]) + '</b></div>'
           + '<div class="bar"' + (bd ? ' role="img" aria-label="예산의 ' + pc + '퍼센트 사용"' : '') + '><i style="width:' + (bd ? Math.min(100, pc) : PCT(r[1], mx)) + '%;background:' + (over ? 'var(--u-err)' : c.c) + ';animation-delay:' + (i * 0.1) + 's"></i></div>'
           + (bd ? '<div class="row" style="font-size:13.5px"><span>예산 <b>' + W(bd) + '</b> 중 <b' + (over ? ' class="neg"' : '') + '>' + pc + '%</b> 사용</span><span class="' + (over ? 'neg' : 'sub') + '" style="font-weight:700">' + (over ? W(r[1] - bd) + ' 초과' : W(bd - r[1]) + ' 남음') + '</span></div>' : '')
           + '<span class="sub">' + esc(r[2]) + '</span></button>'
@@ -781,7 +785,7 @@
   }
   function memAv(t) { return '<span style="width:38px;height:38px;border-radius:50%;background:var(--sp-soft);color:var(--sp);font-weight:800;display:flex;align-items:center;justify-content:center;flex:none">' + esc(t) + '</span>'; }
   function vSet() {
-    var k = S.sp, c = SP[k], L = LOOK[k];
+    var k = S.sp, c = SP[k], L = curLook();
     var icons = Object.keys(ICONS).map(function (n) { return '<button type="button" class="ib' + (!L.photo && L.icon === n ? ' on' : '') + '" data-icon="' + n + '" aria-label="그림 ' + ICON_NAME[n] + '"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + ICONS[n] + '"/></svg></button>'; }).join('')
       + '<button type="button" class="ib' + (!L.photo && !L.icon ? ' on' : '') + '" data-icon="" aria-label="글자로"><b style="font-size:14px">' + c.name.slice(-2) + '</b></button>';
     var cur = (L.color || '').toLowerCase(), inSw = SWATCH.some(function (h) { return h.toLowerCase() === cur; });
@@ -854,13 +858,18 @@
   /* 위쪽 그림 요소(2026-11-19 대표 지적 「시각적인 요소가 다 빠졌더라」 — 처음 시안의 공간 칩 줄과 그림 단추 넷을 되살림) */
   var QIC = { pen: '<path d="M14.500 4.500 19.500 9.500 9 20H4v-5Z"/><path d="m13 6 5 5"/>', gift: '<path d="M4 11h16v9H4z"/><path d="M3 7.500h18V11H3z"/><path d="M12 7.500V20"/><path d="M12 7.500C10.500 4 7 4.500 7.500 6.500 8 8 12 7.500 12 7.500Zm0 0C13.500 4 17 4.500 16.500 6.500 16 8 12 7.500 12 7.500Z"/>', cal: '<path d="M4 6.500h16V20H4z"/><path d="M4 11h16M8 4v4M16 4v4"/>', flag: '<path d="M6 21V4"/><path d="M6 5h11l-2.500 3.500L17 12H6"/>', coin: '<circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.500 10h5M9.500 14h5"/>', box: '<path d="M4 8l8-4 8 4v8l-8 4-8-4Z"/><path d="M4 8l8 4 8-4M12 12v8"/>', spark: '<path d="M12 3l1.800 5.200L19 10l-5.200 1.800L12 17l-1.800-5.200L5 10l5.200-1.800Z"/><path d="M19 15l.700 2.300L22 18l-2.300.700L19 21l-.700-2.300L16 18l2.300-.700Z"/>', shop: '<path d="M4 10h16v10H4z"/><path d="M3 10l2-5h14l2 5M10 20v-5h4v5"/>' };
   function topVisual() {
-    var LS = [{ id: '', kind: 'all', name: '전체' }].concat(spaces());
-    var chips = LS.map(function (x) { var k = x.kind, c = SP[k], on = k === 'all' ? S.sp === 'all' : (S.sp === k && curSpace() && curSpace().id === x.id);
-      return '<button type="button" data-sp="' + k + '"' + (x.id ? ' data-spid="' + esc(x.id) + '"' : '') + (on ? ' class="on" aria-current="true"' : '') + ' style="--sp:' + c.c + ';--sp-soft:' + c.s + '">' + (k === 'all' ? '<span class="spm" style="background:conic-gradient(var(--s-me) 0 33%,var(--s-fam) 33% 66%,var(--s-store) 66% 100%)"></span>' : (LOOK[k].photo || LOOK[k].icon) ? avatar(k, 30) : '<span class="spm" style="background:var(--sp-soft);color:var(--sp)">' + SPKIND[k] + '</span>') + '<span>' + esc(x.name) + '</span></button>'; }).join('')
-      + '<button type="button" data-spmanage="1" data-ds-new="2026-11-19" aria-label="공간 관리 — 만들기 · 이름 · 구성원" style="--sp:var(--u-ink);--sp-soft:var(--u-soft)"><span class="spm" style="background:var(--u-soft);color:var(--u-ink);font-size:18px" aria-hidden="true">＋</span><span>공간</span></button>';
+    /* 어느 공간인지 헷갈리지 않게(2026-11-20 대표 「지금 어느 모드인지 헷갈려 — 모드별로 선택 후 해당 페이지」): 첫 줄은 형태(전체 · 나 · 가족 · 사업) 고르기,
+       둘째 줄은 고른 형태의 공간들(하나여도 이름이 보이게). 공간 그림은 공간마다 따로 */
+    var SPL = spaces(), MODES = [['all', '전체'], ['me', '나'], ['fam', '가족'], ['store', '사업']].filter(function (m) { return m[0] === 'all' || SPL.some(function (x) { return x.kind === m[0]; }); });
+    var mode = '<div class="spmode" role="tablist" aria-label="공간 형태">' + MODES.map(function (m) { var on = S.sp === m[0], c = SP[m[0]];
+        return '<button type="button" role="tab" aria-selected="' + on + '" data-sp="' + m[0] + '"' + (on ? ' class="on"' : '') + ' style="--sp:' + c.c + '"><i aria-hidden="true"></i>' + m[1] + '</button>'; }).join('')
+      + '<button type="button" class="spadd" data-spmanage="1" aria-label="공간 관리 — 만들기 · 이름 · 순서 · 구성원">＋</button></div>';
+    var mine = S.sp === 'all' || S.sp === 'me' ? [] : SPL.filter(function (x) { return x.kind === S.sp; });
+    var chips = mine.map(function (x) { var k = x.kind, c = SP[k], on = curSpace() && curSpace().id === x.id, lk = lookOf(k, x.id);
+      return '<button type="button" data-sp="' + k + '" data-spid="' + esc(x.id) + '"' + (on ? ' class="on" aria-current="true"' : '') + ' style="--sp:' + c.c + ';--sp-soft:' + c.s + '">' + ((lk.photo || lk.icon) ? avatar(k, 30, x.id) : '<span class="spm" style="background:var(--sp-soft);color:var(--sp)">' + SPKIND[k] + '</span>') + '<span>' + esc(x.name) + '</span>' + (on && mine.length > 1 ? '<span class="spnow">보는 중</span>' : '') + '</button>'; }).join('');
     var q = [['data-form="book:expense"', 'pen', '지출 기록', 'var(--s-me)', 'var(--s-me-soft)', true], ['data-give="1"', 'gift', '주고받은 돈', 'var(--s-give)', 'var(--s-give-soft,var(--u-soft))', ACC.envelope], ['data-cal="1"', 'cal', '캘린더', 'var(--s-plan)', 'var(--s-plan-soft)', true], ['data-newplan="1"', 'flag', '새 계획', 'var(--s-store)', 'var(--s-store-soft)', ACC.project], ['data-form="book:income"', 'coin', '수입 기록', 'var(--s-me)', 'var(--s-me-soft)', true], ['data-newasset="1"', 'box', '물건 등록', 'var(--s-plan)', 'var(--s-plan-soft)', true], ['data-form="plancost"', 'flag', '계획 지출', 'var(--s-plan)', 'var(--s-plan-soft)', ACC.project], ['data-form="biz"', 'shop', '사업 매출', 'var(--s-store)', 'var(--s-store-soft)', ACC.business], ['data-bulk="1"', 'spark', 'AI로 한꺼번에', 'var(--u-acc)', 'var(--u-soft)', true]].filter(function (x) { return x[5]; });
     var addm = S.sp === 'fam' ? '<button type="button" class="memadd" data-addmem="fam"' + ' data-ds-new="2026-11-19"><span aria-hidden="true">＋</span>가족 구성원 추가</button>' : S.sp === 'store' ? '<button type="button" class="memadd" data-addmem="store" data-ds-new="2026-11-19"><span aria-hidden="true">＋</span>사업 구성원 추가</button>' : '';
-    return '<div class="spchips" role="group" aria-label="공간 선택">' + chips + '</div>' + addm + '<div id="ds-qa-slot" data-ds-new="2026-11-19"></div>'
+    return mode + (chips ? '<div class="spchips" role="group" aria-label="' + esc(SP[S.sp].name) + ' 공간 선택">' + chips + '</div>' : '') + addm + '<div id="ds-qa-slot" data-ds-new="2026-11-19"></div>'
       + '<div class="quick" role="group" aria-label="바로 기록하기">' + q.map(function (x) { return '<button type="button" ' + x[0] + '><span class="qi" style="background:' + x[4] + ';color:' + x[3] + '"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + QIC[x[1]] + '</svg></span><b>' + x[2] + '</b></button>'; }).join('') + '</div>';
   }
   function render() {
@@ -2187,9 +2196,9 @@
     if (b.hasAttribute('data-mon')) { C.m += +b.getAttribute('data-mon'); if (C.m < 0) { C.m = 11; C.y--; } if (C.m > 11) { C.m = 0; C.y++; } return render(); }
     if (b.hasAttribute('data-day')) { C.sel = b.getAttribute('data-day'); return render(); }
     if (b.hasAttribute('data-look')) { closeSheet(); if (S.sp === 'all') setSpace('fam'); tabOn('settings'); return go('settings'); }
-    if (b.hasAttribute('data-icon')) { LOOK[S.sp].icon = b.getAttribute('data-icon'); LOOK[S.sp].photo = ''; saveLook(); topMark(); return render(); }
-    if (b.hasAttribute('data-nophoto')) { LOOK[S.sp].photo = ''; saveLook(); topMark(); return render(); }
-    if (b.hasAttribute('data-color')) { LOOK[S.sp].color = b.getAttribute('data-color'); saveLook(); applyColors(); topMark(); return render(); }
+    if (b.hasAttribute('data-icon')) { curLook().icon = b.getAttribute('data-icon'); curLook().photo = ''; saveLook(); topMark(); return render(); }
+    if (b.hasAttribute('data-nophoto')) { curLook().photo = ''; saveLook(); topMark(); return render(); }
+    if (b.hasAttribute('data-color')) { curLook().color = b.getAttribute('data-color'); saveLook(); applyColors(); topMark(); return render(); }
   });
   document.addEventListener('paste', function (e) { if (e.target && e.target.id === 'bkText') setTimeout(function () { if (val('bkText')) bulkCheck(); }, 60); });
   document.addEventListener('change', function (e) {
@@ -2197,10 +2206,10 @@
     if (t.id === 'bkFile' && t.files && t.files[0]) { var f0 = t.files[0]; t.value = ''; f0.text().then(function (tx) { $('bkText').value = tx; bulkCheck(); }); return; }
     if (t.id === 'photoIn' && t.files && t.files[0]) {
       if (!/^image\//.test(t.files[0].type)) return toast('그림 파일만 고를 수 있습니다');
-      var k = S.sp; shrink(t.files[0]).then(function (u) { LOOK[k].photo = u; saveLook(); topMark(); render(); }, function (er) { toast(er.message); });
+      var lk0 = curLook(); shrink(t.files[0]).then(function (u) { lk0.photo = u; saveLook(); topMark(); render(); }, function (er) { toast(er.message); });
       return;
     }
-    if (t.id === 'colorIn') { LOOK[S.sp].color = t.value; saveLook(); applyColors(); topMark(); return render(); }
+    if (t.id === 'colorIn') { curLook().color = t.value; saveLook(); applyColors(); topMark(); return render(); }
     if (t.hasAttribute && t.hasAttribute('data-share')) return setShare(t);
     if (t.id === 'dMethod') return sheetDispose(t.value);
     if (t.id === 'pidSel') { lsSet('semteo.pid', t.value); X.loaded = false; render(); load(['biz']).then(render); }

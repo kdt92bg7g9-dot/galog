@@ -1,3 +1,7 @@
+## v3.53.254 — Clearer space switching in Ledger (2026-11-20)
+
+- Pick All, Personal, Family, or Business in the top row, then choose a space of that type below. The space you’re viewing is marked.
+- Space photos and colors are now saved per space.
 ## v3.53.253 — Monthly repayment plans for loans (2026-11-20)
 
 - When you record money borrowed or lent, set the number of payments and the day of the month. We track each payment and the next due date, also shown under “Coming up” and in the calendar.
