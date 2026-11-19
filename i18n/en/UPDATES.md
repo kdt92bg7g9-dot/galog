@@ -1,3 +1,6 @@
+## v3.53.226 — A shortcut to Galog on Instagram (2026-11-19)
+
+- An Instagram button now sits next to notifications at the top of Ledger and Care.
 ## v3.53.225 — Add members right from Ledger (2026-11-19)
 
 - Pick the family space to see "Add family member", or the business space to see "Add business member".

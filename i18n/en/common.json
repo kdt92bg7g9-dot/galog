@@ -3050,7 +3050,8 @@
   "개": "",
   "분 전": "m ago",
   "시간 전": "h ago",
-  "일 전": "d ago"
+  "일 전": "d ago",
+  "가록 인스타그램 열기": "semteo/index.html"
  },
  "@login.html": {
   "이용할 서비스를 ": "Choose ",
@@ -5043,5 +5044,6 @@
  "가록 — 흩어진 기록을 한곳에, 함께 관리하는 공간": "Galog — scattered records in one place, managed together",
  "가록 — 흩어진 기록을 한곳에, 함께 관리하는 공간. 내 추천 코드 ": "Galog — scattered records in one place, managed together. Sign up with my referral code ",
  "<summary>로그인이 어려우십니까?</summary><div class=\"opts\">": "<summary>Can't log in?</summary><div class=\"opts\">",
- "iPhone·iPad는 공유 버튼 → 「홈 화면에 추가」로 앱처럼 설치한 뒤, 그 앱에서 켤 수 있습니다(iOS 16.4 이상). 홈 화면에 추가한 가록 앱이 여러 개여도 한곳에서만 켜면 모든 서비스의 알림을 받습니다.": "On iPhone or iPad, install it like an app with Share → “Add to Home Screen”, then turn them on in that app (iOS 16.4 or later). Even if you add several Galog apps to your home screen, turning it on in one place gets notifications for all services."
+ "iPhone·iPad는 공유 버튼 → 「홈 화면에 추가」로 앱처럼 설치한 뒤, 그 앱에서 켤 수 있습니다(iOS 16.4 이상). 홈 화면에 추가한 가록 앱이 여러 개여도 한곳에서만 켜면 모든 서비스의 알림을 받습니다.": "On iPhone or iPad, install it like an app with Share → “Add to Home Screen”, then turn them on in that app (iOS 16.4 or later). Even if you add several Galog apps to your home screen, turning it on in one place gets notifications for all services.",
+ "가록 인스타그램 열기": "Open Galog on Instagram"
 }
