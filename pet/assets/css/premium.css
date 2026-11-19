@@ -107,8 +107,8 @@ html .modal,html .modal.wide{max-height:calc(100dvh - 48px)!important;height:aut
 #modalIn .empty{padding-bottom:28px}
 
 /* v2.34.67 산책 파티 상세 화면 재배치: 간격·정렬 통일 */
-#modalIn .wp-code{margin:0 0 6px;padding:14px 16px;gap:12px;background:var(--mint-2,#eef6f1);border:1px solid #cfe3d6;border-radius:12px;color:#1d4b3c;align-items:center}
-#modalIn .wp-code .ai{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex:0 0 22px;border-radius:50%;background:#1d4b3c;color:#fff;font-size:12px;font-weight:700;margin:0}
+#modalIn .wp-code{margin:0 0 6px;padding:14px 16px;gap:12px;background:rgba(168,67,47,.06);border:1px solid rgba(168,67,47,.18);border-radius:12px;color:#1F1B16;align-items:center}
+#modalIn .wp-code .ai{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex:0 0 22px;border-radius:50%;background:#A8432F;color:#FFFDF8;font-size:12px;font-weight:700;margin:0}
 #modalIn .wp-chip{display:inline-block;margin-left:6px;padding:3px 10px;border-radius:8px;background:#fff;border:1px solid #cfe3d6;font-family:var(--mono);letter-spacing:.12em;font-size:14px}
 #modalIn .wp-sub{margin-top:5px;font-size:12px;line-height:1.6;opacity:.85}
 #modalIn .wp-h{margin:26px 0 12px}

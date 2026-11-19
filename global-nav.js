@@ -62,38 +62,38 @@ window.DS_PEN = window.DS_PEN || function (h) {
    features: 로그인 화면 「서비스 둘러보기」에 나오는 주요 기능 목록 — 기능이 추가·변경되면 여기도 함께 고칩니다(운영 원칙 10) · access/accessNote: 필요 플랜 안내 */
 window.DS_SERVICES = [
   { key: 'home',  name: '가록',       desc: '통합 홈',                url: '/',                    prefix: '/__home__',        light: '#1F1B16', dark: '#F3EEE3' },
-  { key: 'asset', svc: 'asset', cat: 'wealth', logo: 'asset', name: 'Asset', desc: '함께 사용하는 가계부', url: '/semteo/',    prefix: '/asset', light: '#A8432F', dark: '#D2694F',
+  { key: 'asset', svc: 'asset', cat: 'wealth', logo: 'asset', name: '장부', desc: '함께 사용하는 가계부', url: '/semteo/',    prefix: '/asset', light: '#A8432F', dark: '#D2694F',
     overview: '날마다 쓰는 수입·지출과 가진 물건·고정비를 한곳에 적고, 가족과 함께 보는 가계부 서비스입니다.',
     purpose: '이번 달에 얼마가 들어오고 나갔는지, 가진 물건이 지금 얼마의 가치인지 근거와 함께 보여 줍니다.',
     features: ['수입·지출 기록(품목 이름으로 분류 짐작 · 무이자 할부 나눠 기록), 한 달 요약과 분류별 예산(고정비 함께 계산)', '가계부 함께 보기(내가 켠 사람만, 보기 전용)', '자산 등록·수정, 사진·영수증 첨부(글자 읽기 보조)', '감가상각·일일 사용 비용·처분 손익 자동 계산', '중고 시세 참고 링크, 구독·고정비 금액 변경 이력', '한꺼번에 등록·수정, 데이터 내보내기·복원', '가족·워크스페이스 함께 관리, 자산 공유, 토론장', '홈 위쪽 한 줄 요약, 카테고리 비중 그래프(올리면 수치·누르면 목록)'],
     access: ['입문 · 7일 체험', '견습', '숙련', '달인', '명장'], accessNote: '입문은 7일 무료 체험(Business 를 뺀 모든 서비스·계정당 1회), 견습 · 숙련 · 달인은 등급에 따라 정해진 개수만큼 서비스를 고르고, 명장은 플랜 대상 서비스를 모두 쓸 수 있습니다.' },
-  { key: 'pet',   svc: 'pet', cat: 'health',   logo: 'pet',   name: 'Pet',   desc: '반려동물 라이프 · 케어', url: '/pet/',      prefix: '/pet',   light: '#A8432F', dark: '#D2694F',
+  { key: 'pet',   svc: 'pet', cat: 'health',   logo: 'pet',   name: '돌봄',   desc: '반려동물 라이프 · 케어', url: '/pet/',      prefix: '/pet',   light: '#A8432F', dark: '#D2694F',
     overview: '반려동물의 프로필, 접종·건강·식사·산책 기록을 남기고 가족과 함께 관리하는 반려동물 케어 서비스입니다.',
     purpose: '매일의 돌봄 기록을 쌓아 일정과 변화를 놓치지 않게 돕습니다. 진단이 아닌 참고 정보입니다. 건강 문제는 수의사와 상담해 주시길 바랍니다.',
     features: ['반려동물 등록, 예방접종·체중·건강 기록, 투약 기록과 시각 알림', '그루밍 기록(목욕·양치·빗질·발톱 정리)', '산책(거리·경로)·배변·음수량 등 활동 기록', '급여 성분 알러지 의심도 분석, 사료 칼로리 기록', '함께 쓰기(공동 보호자), 산책 파티와 사진 게시판', '통계·보고서', '빠른 등록(밥·물·배변·산책)과 물 자동 추정, 알러지 민감도 비중 그래프', '산책 공간 Everwalk(먼저 떠난 아이를 그려 무지개 다리 너머 들판에서 다시 걷기)'],
     access: ['입문 · 7일 체험', '견습', '숙련', '달인', '명장'], accessNote: '입문은 7일 무료 체험(Business 를 뺀 모든 서비스·계정당 1회), 견습 · 숙련 · 달인은 등급에 따라 정해진 개수만큼 서비스를 고르고, 명장은 플랜 대상 서비스를 모두 쓸 수 있습니다.' },
-  { key: 'cv',    svc: 'cv', cat: 'social',   logo: 'cv',    name: 'CV',    desc: '이력서 · 포트폴리오',  url: '/cv/#/admin', prefix: '/cv',    light: '#5F6E1E', dark: '#C0CE7A',
+  { key: 'cv',    svc: 'cv', cat: 'social',   logo: 'cv',    name: '이력서',    desc: '이력서 · 포트폴리오',  url: '/cv/#/admin', prefix: '/cv',    light: '#5F6E1E', dark: '#C0CE7A',
     overview: '경력, 프로젝트, 기술을 섹션별로 기록하고 이력서·포트폴리오 문서로 만들어 내보내는 서비스입니다.',
     purpose: '쌓아 둔 경력 기록을 한곳에서 관리하고, 필요할 때 목적에 맞는 문서로 바로 만들 수 있게 돕습니다.',
     features: ['경력·경험·성과 문서 등록·수정', 'PDF 저장·인쇄·메일로 보내기, 영문 자동 번역(참고용)', '문서별 고유 ID 공유, 초대·보기 코드 발급·만료·회수', '보기 요청과 안내 메일', '조회 기록(누가 언제 봤는지)과 한 줄 요약'],
     access: ['입문 · 7일 체험', '견습', '숙련', '달인', '명장'], accessNote: '입문은 7일 무료 체험(Business 를 뺀 모든 서비스·계정당 1회), 견습 · 숙련 · 달인은 등급에 따라 정해진 개수만큼 서비스를 고르고, 명장은 플랜 대상 서비스를 모두 쓸 수 있습니다.' },
-  { key: 'workout', svc: 'workout', cat: 'health', name: 'Workout', desc: '종합 운동 기록 · 분석', url: '/workout/', prefix: '/workout', light: '#9A3D2B', dark: '#F0A58F',
+  { key: 'workout', svc: 'workout', cat: 'health', name: '스포츠', desc: '종합 운동 기록 · 분석', url: '/workout/', prefix: '/workout', light: '#9A3D2B', dark: '#F0A58F',
     overview: '헬스·골프·러닝 등 여러 운동을 스톱워치로 기록하고, 종목마다 기록 방식을 직접 만들어 보고서로 확인합니다. 종합 운동 기록 서비스입니다.',
     purpose: '헬스·골프·러닝 등 어떤 운동이든 나만의 방식으로 기록하고, 쌓인 기록을 보고서와 통계로 돌아보며 꾸준히 운동하는 습관을 만들도록 돕습니다. 의학·건강 상담이 아닌 기록 도구이며, 칼로리·분석은 참고용 추정값입니다.',
     features: ['운동별 ▶ 버튼으로 YouTube 동작 영상 찾아보기', '세트마다 큰 「완료」 버튼만 누르면 기록(횟수 세기 없음, 휴식 알려 줌)', '몸 그림으로 부위 선택, 종목 목록·직접 추가', '요일별 분할 루틴, 내 기록으로 목표 횟수·쉬는 시간 추천과 부위별 회복률(참고용)', '종목 직접 추가와 종목별 기록 방식 만들기·미리보기(예: 골프 18홀 홀별 타수·시간·거리) — 헬스가 기본 예시, 튜토리얼 제공', '월별 보고서와 내가 정하는 보고서 항목(평균·최소·최대·합계·수식)', '예상 소모 칼로리와 체성분 기록 쌓기·참고용 분석(선택, 별도 동의)', '백업 내보내기·복원', '대시보드 위쪽 한 줄 요약, 최근 8주·부위 비중 그래프'],
     access: ['입문 · 7일 체험', '견습', '숙련', '달인', '명장'], accessNote: '플랜 등급에 따라 쓸 서비스를 고릅니다. 명장은 모든 서비스를 쓸 수 있습니다.' },
-  { key: 'envelope', svc: 'envelope', cat: 'social', logo: 'envelope', name: 'Envelope', desc: '경조사 장부 · 주고받은 경조사비', url: '/envelope/', prefix: '/envelope', light: '#94506A', dark: '#D79AAE',
+  { key: 'envelope', svc: 'envelope', cat: 'social', logo: 'envelope', name: '주고받은 돈', desc: '경조사 장부 · 주고받은 경조사비', url: '/envelope/', prefix: '/envelope', light: '#94506A', dark: '#D79AAE',
     overview: '결혼·장례·돌 등 경조사에서 내가 보낸 경조사비와 받은 경조사비를 한 장부에 기록하고, 사람별로 주고받은 내역을 보고, 다음 경조사비도 내 기록을 보고 참고할 수 있는 경조사 장부 서비스입니다.',
     purpose: '수기 장부·엑셀에 흩어진 경조사 기록을 한곳에 모아, 누구와 언제 어떤 마음을 주고받았는지 잊지 않고 다음 경조사를 부담 없이 준비하도록 돕습니다. 일반 범위는 많이 쓰이는 관행을 정리한 참고값이며 공식 기준이 아닙니다. 경조사에 필요한 지인의 연락처·계좌번호는 원하면 주소록에 보관할 수 있고, 내 계정에만 저장됩니다.',
     features: ['주소록: 연락처·계좌번호 보관, 휴대폰 연락처(.vcf)·CSV 일괄 추가·수정, 체크박스 일괄 삭제', '목록·양면 두 가지 장부 보기(월별 총 인원·참석·불참 요약)와 받은 경조사비에 바로 답하는 「답례」 버튼', '주고받은 경조사비를 「가계부에도 남기기」로 가계부 지출·수입 칸에 채우기', '경조사(결혼·장례·돌·생신·집들이 등) 기록: 날짜·이름·관계·금액·형태·참석 여부·메모', '사람별 주고받음 요약과 이름 합치기, 분석 탭(월별·종류별·관계별 그래프, 참석률, 아직 돌려드리지 못한 경조사비)', '경조사비 참고: 내 기록·받은 경조사비·일반적으로 많이 쓰는 범위를 함께 보여 줍니다', '엑셀 복사·붙여넣기, CSV 파일, AI 변환(직접 붙여넣는 방식)으로 한 번에 불러오기', '한꺼번에 수정·삭제(삭제 직후 되돌리기, 삭제 전 CSV 백업)', '엑셀용 CSV 내려받기, JSON 백업·복원', '분석 위쪽 한 줄 요약, 아직 돌려드리지 못한 경조사비 안내'],
     access: ['입문 · 7일 체험', '견습', '숙련', '달인', '명장'], accessNote: '플랜 등급에 따라 쓸 서비스를 고릅니다. 명장은 모든 서비스를 쓸 수 있습니다.' },
-  { key: 'business', svc: 'business', cat: 'wealth', logo: 'business', name: 'Business', desc: '매출 · 손익 · 업종별 관리', url: '/business/', prefix: '/business', light: '#8A5F10', dark: '#E8B04B', tierOnly: 'business',
+  { key: 'business', svc: 'business', cat: 'wealth', logo: 'business', name: '내 사업', desc: '매출 · 손익 · 업종별 관리', url: '/business/', prefix: '/business', light: '#8A5F10', dark: '#E8B04B', tierOnly: 'business',
     overview: '매출과 비용을 기록하면 원가와 손익을 자동으로 계산해 대시보드로 보여 주는 사업자용 관리 서비스입니다. 업종별 템플릿에 항목을 직접 추가·수정할 수 있습니다.',
     purpose: '자영업자·프리랜서·기업이 매출과 손익을 한눈에 보고 다음 운영을 정하도록 돕습니다. 세무·회계 자문이 아닌 참고 자료입니다. Business 등급 전용 서비스입니다.',
     features: ['업종별 템플릿(카페·식당·프리랜서·1인 사업자)과 항목 직접 추가·수정', '매출·원가·운영비 입력, 영업이익(손실)·원가율 자동 계산', '손익분기점·월별 추이·손익 계산서 대시보드', '지출이 많은 항목 순위, 고정비 비중, 지난달보다 늘어난 항목 안내', '재고 관리: 재고 회전율, 유통기한 임박·안전재고 알림', '고정비 등록·입력 탭에서 불러오기·매달 한 번에 기록, 항목별 고정비·변동비 구분', '항목 이름이나 메모의 단어를 눌러 해당 내역만 모아보기(CSV 내보내기)', '자산 감가상각 자동 계산(내용연수 기준)', '세금 계산기(3.3% 원천징수·부가세·종합소득세·법인세) + 출처 링크·결과 저장', '월간·연간 보고서(PDF·엑셀·요약 복사)', '거래처·미수금/미지급금 관리(기한 알림), 월 매출·이익 목표와 지출 한도 달성률', '멤버 공유·권한: 초대 코드로 멤버를 초대하고 메뉴별 보기·편집 권한 설정', 'JSON 백업·복원', '대시보드 위쪽 한 줄 요약, 지출 순위 비중 그래프'],
     access: ['Business 등급 전용'], accessNote: '7일 무료 체험에는 포함되지 않습니다. 이용 코드로 Business 등급을 시작하면 쓸 수 있습니다.' },
   /* 계획(Project, 2026-11-16 대표 지시): 여섯 서비스를 잇는 큰 일. 지금은 한국어판에만(koOnly — 영어판 목록에서는 뺍니다). 모든 회원이 쓸 수 있습니다(플랜과 무관) */
-  { key: 'project', svc: 'project', cat: 'plan', logo: 'project', name: 'Project', desc: '계획서 · 여러 서비스를 하나로', url: '/project/', prefix: '/project', light: '#3B4699', dark: '#9AA6F2',
+  { key: 'project', svc: 'project', cat: 'plan', logo: 'project', name: '계획', desc: '계획서 · 여러 서비스를 하나로', url: '/project/', prefix: '/project', light: '#3B4699', dark: '#9AA6F2',
     overview: '여행·이사·출산 준비·이직 준비·결혼 준비처럼 오래 걸리는 계획을 하나로 묶어 할 일·예산·메모를 챙기는 서비스입니다.',
     purpose: '흩어진 준비를 한곳에 모으고, 가계부·캘린더·이력서·경조사·반려동물 같은 다른 서비스로 바로 이어 줍니다.',
     features: ['여행·이사·출산 준비·이직 준비·결혼 준비 계획 틀(많이 쓰는 할 일·예산 항목을 미리 채움)', '할 일 기한·진행 막대, 기한 지난 할 일 표시, 할 일마다 예산·메모 기록', '예산과 쓴 돈 비교, 「가계부에도 남기기」', '결혼 준비 계획에서 경조사 장부의 받은 축의금 합계 보기', '할 일 기한·목표일을 홈 캘린더에 자동으로 표시', '이력서·경조사·반려동물 등 이어지는 서비스 바로 열기', '연동한 가족·지인 계정과 함께 계획하기'],
@@ -1129,7 +1129,7 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
     var SV = [['asset', '장부', '수입 · 지출 · 일정 기록', '/semteo/'], ['pet', '돌봄', '건강 · 산책 · 투약 기록', '/pet/'], ['cv', '이력서', '경력 · 포트폴리오 기록', '/cv/#/admin'], ['workout', '스포츠', '운동 · 식사 · 몸 상태 기록', '/workout/']];
     var ME = SV.filter(function (x) { return x[0] === KEY; })[0] || ['account', '내 계정', '', '/account.html'];
     var JM = { asset: 'ㅈㅂ', pet: 'ㄷㅂ', cv: 'ㅇㄹㅅ', workout: 'ㅅㅍㅊ', account: 'ㄴ ㄱㅈ' };   /* 2026-11-19 대표 지시: 서비스 로고는 첫소리 글자 + 색 점 */
-    function col(k) { var s = (window.DS_SERVICES || []).filter(function (x) { return x.key === k; })[0] || {}; return (root.getAttribute('data-ds-theme') === 'light' ? s.light : s.dark) || (root.getAttribute('data-ds-theme') === 'light' ? '#6E58B8' : '#C3B4F2'); }
+    function col(k) { var s = (window.DS_SERVICES || []).filter(function (x) { return x.key === k; })[0] || {}; return (root.getAttribute('data-ds-theme') === 'light' ? s.light : s.dark) || (root.getAttribute('data-ds-theme') === 'light' ? '#A8432F' : '#D2694F'); }
     var st = document.createElement('style'); st.id = 'ds-skin-css';
     st.textContent = [
       'html[data-ds-skin]{--sk-bg:var(--u-bg,#0A0A0B);--sk-ink:var(--u-ink,#F4F3EF);--sk-surf:var(--u-surf,#1A1A1E);--sk-hair:var(--u-hair,rgba(244,243,239,.14));--sk-mid:var(--u-mid,#9A9994)}',

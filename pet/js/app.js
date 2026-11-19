@@ -4034,7 +4034,7 @@ function viewShare() {
       <div class="sec-head"><h2>함께 쓰기 설정</h2><span class="rule"></span><span class="side">내 계정에서 관리</span></div>
       <div class="card card-pad">
         <div style="font-size:14px;font-weight:600;line-height:1.5">함께 쓸 사람과 서비스 공유는 한곳에서 관리합니다</div>
-        <div class="tiny" style="color:var(--ink-3);margin-top:8px;line-height:1.7">가록 내 계정 &gt; 함께 쓰기에서 상대를 추가하고, Pet 공유를 켜고 끌 수 있습니다. 두 사람이 모두 Pet 공유를 켜면 서로의 반려동물 기록이 자동으로 함께 반영됩니다.</div>
+        <div class="tiny" style="color:var(--ink-3);margin-top:8px;line-height:1.7">가록 내 계정 &gt; 함께 쓰기에서 상대를 추가하고, 돌봄 공유를 켜고 끌 수 있습니다. 두 사람이 모두 돌봄 공유를 켜면 서로의 반려동물 기록이 자동으로 함께 반영됩니다.</div>
         <a class="btn btn-primary btn-block" href="/account.html#share" style="margin-top:12px;text-decoration:none;text-align:center">내 계정에서 설정하기</a>
       </div>
 

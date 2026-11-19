@@ -1,3 +1,6 @@
+## v3.53.228 — Old names and colors cleaned up (2026-11-19)
+
+- Resume and Sports, which are closing, no longer appear in notification settings or sharing, and leftover old service names and purple, mint and blue colors are now Galog names and colors.
 ## v3.53.227 — Consistent "Log" buttons and Care colors (2026-11-19)
 
 - Buttons across Ledger and Care now all say "Log".

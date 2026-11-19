@@ -28,7 +28,7 @@
     }
   }[SVC];
   if (window.EW_CARE && REG && REG.manage) REG.manage = REG.manage.filter(function (m) { return ['share', 'community', 'party'].indexOf(m[0]) < 0; });   /* everwalk.app/care: 커뮤니티·산책 파티·함께 관리 없음 */
-  var LABEL = { pet: 'Pet', cv: 'CV', asset: 'Asset' }[SVC];
+  var LABEL = { pet: '돌봄', cv: '이력서', asset: '장부' }[SVC];
 
   function el(h) { var d = document.createElement('div'); d.innerHTML = h; return d.firstChild; }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }

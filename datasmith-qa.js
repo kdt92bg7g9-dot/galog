@@ -1377,7 +1377,7 @@
       var on = {}; (a[0].data || []).forEach(function (x) { on[x.service] = 1; });
       if (a[2] && a[2].some(function (r) { return r && !r.error && r.count > 0; })) on.project = 1;
       if (a[3]) on.cal = 1; if (a[4]) on.memo = 1; if (0 && ls('ds.cm.day') === td) on.community = 1;   /* 커뮤니티: 오늘 이 기기에서 글·댓글을 올렸으면 */
-      var acc = h.access || {}, L = MAPK.filter(function (k) { if (k[0] === 'memo' || k[0] === 'community' || k[0] === 'project' || k[0] === 'business' || k[0] === 'envelope' || k[0] === 'cal') return false;   /* 2026-11-19: 메모지 화면 · 커뮤니티를 걷어냄 */
+      var acc = h.access || {}, L = MAPK.filter(function (k) { if (k[0] === 'memo' || k[0] === 'cv' || k[0] === 'workout' || k[0] === 'community' || k[0] === 'project' || k[0] === 'business' || k[0] === 'envelope' || k[0] === 'cal') return false;   /* 2026-11-19: 메모지 화면 · 커뮤니티를 걷어냄 */
         return (k[0] === 'project' || k[0] === 'cal' || k[0] === 'memo') ? ko : acc[k[0]] === true; }); if (L.length < 2) return;
       var n = L.filter(function (k) { return on[k[2]]; }).length, urls = h.urls || {};
       var el = document.getElementById('ds-qa-map');

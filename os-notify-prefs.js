@@ -12,7 +12,7 @@
   var SVC_NAME = { asset: '장부', pet: '돌봄', cv: '이력서', workout: '스포츠', envelope: '경조사 (Envelope)', business: '매출·손익 (Business)', project: '계획서 (Project)', os: '공통' };
   /* 2026-11-17 대표 지시: 알림 종류가 늘어도 화면이 길어지지 않게 — 서비스마다 상자 하나, 누르면 펼침. 순서는 A·P·C·W·E·B → 계획서 → 공통 */
   var SVC_ORDER = ['asset', 'pet', 'cv', 'workout', 'envelope', 'business', 'project', 'os'];
-  var SVC_DOT = { asset: '#8FBFE3', pet: '#7FD1B9', cv: '#C0CE7A', workout: '#F0A58F', envelope: '#D79AAE', business: '#E8B04B', project: '#9AA6F2', os: '#C3B4F2' };
+  var SVC_DOT = { asset: '#A8432F', pet: '#A8432F', cv: '#8E857B', workout: '#8E857B', envelope: '#8C4A5E', business: '#8A6416', project: '#3F4F86', os: '#685F56' };
   var openS = {};
   var CH_NAME = { in_app_enabled: '앱 내', push_enabled: '푸시', email_enabled: '이메일' };
   var secOpen = false, openC = {}, sb = null, uid = null, catalog = [], prefs = {}, root = null, statusEl = null;
@@ -98,10 +98,10 @@
       + '#notif-prefs-root .np-in{padding:0 14px 12px;border-top:1px solid rgba(127,127,127,.2)}'
       /* 켬·끔 색을 확실히 다르게(2026-11-15 대표 지시): 끔 = 빈 칸(회색 테두리) · 켬 = 보라 칸 + 검은 체크 · 쓸 수 없음 = 흐리게 */
       + '#notif-prefs-root input[type=checkbox]{-webkit-appearance:none;appearance:none;width:22px!important;height:22px!important;min-height:0!important;padding:0!important;margin:0!important;flex:0 0 auto;border-radius:6px;border:2px solid #6A6970;background:transparent;cursor:pointer;display:inline-grid;place-content:center;transition:background .15s,border-color .15s}'
-      + '#notif-prefs-root input[type=checkbox]:checked{background:#C3B4F2;border-color:#C3B4F2}'
-      + '#notif-prefs-root input[type=checkbox]:checked::after{content:"";width:6px;height:11px;border:solid #141416;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}'
+      + '#notif-prefs-root input[type=checkbox]:checked{background:#A8432F;border-color:#A8432F}'
+      + '#notif-prefs-root input[type=checkbox]:checked::after{content:"";width:6px;height:11px;border:solid #FFFDF8;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}'
       + '#notif-prefs-root input[type=checkbox]:disabled{opacity:.35;cursor:not-allowed}'
-      + '#notif-prefs-root input[type=checkbox]:focus-visible{outline:2px solid #C3B4F2;outline-offset:2px}'
+      + '#notif-prefs-root input[type=checkbox]:focus-visible{outline:2px solid #A8432F;outline-offset:2px}'
       + '#notif-prefs-root label{white-space:nowrap;word-break:keep-all;min-height:32px}'
       + '#notif-prefs-root details>summary{list-style:none;display:flex;align-items:center;min-height:36px}'
       + '#notif-prefs-root details>summary::-webkit-details-marker{display:none}'
@@ -120,7 +120,7 @@
   function render() {
     var svcs = [], seen = {};
     catalog.forEach(function (e) { if (!seen[e.service]) { seen[e.service] = 1; svcs.push(e.service); } });
-    svcs = svcs.filter(function (k) { return k !== 'envelope' && k !== 'business' && k !== 'project'; });   /* 2026-11-19 대표 지시(화면 캡처에 X 표시) — 메뉴에서 뺀 서비스의 알림 묶음은 보이지 않게(저장된 설정은 그대로) */
+    svcs = svcs.filter(function (k) { return k !== 'envelope' && k !== 'business' && k !== 'project' && k !== 'cv' && k !== 'workout'; });   /* 이력서 · 스포츠도 뺌(2026-11-19 종료 예정) */   /* 2026-11-19 대표 지시(화면 캡처에 X 표시) — 메뉴에서 뺀 서비스의 알림 묶음은 보이지 않게(저장된 설정은 그대로) */
     svcs.sort(function (a, b) { var x = SVC_ORDER.indexOf(a), y = SVC_ORDER.indexOf(b); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
     injectCss();
     var h = '<section style="border:1px solid rgba(244,243,239,.16);border-radius:14px;background:#121214;color:#F4F3EF;padding:0;margin:18px 0;font-family:\'Pretendard Variable\',Pretendard,system-ui,sans-serif">'
