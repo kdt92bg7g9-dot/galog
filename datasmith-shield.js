@@ -6,14 +6,14 @@
 (function () {
   'use strict';
   if (window.__dsShield) return; window.__dsShield = 1;
-  var H = location.hostname, OK = /^(?:www\.|staging\.)?datasmith\.co\.kr$|(?:^|\.)datasmith-staging\.pages\.dev$|\.github\.io$|^localhost$|^127\.0\.0\.1$|^\[::1\]$/;
+  var H = location.hostname, OK = /^(?:www\.)?galog\.kr$|^(?:www\.|staging\.)?datasmith\.co\.kr$|(?:^|\.)datasmith-staging\.pages\.dev$|\.github\.io$|^localhost$|^127\.0\.0\.1$|^\[::1\]$/;
   var official = location.protocol === 'file:' || OK.test(H);
   /* 1) 다른 주소의 틀 안이면 빠져나옴(같은 사이트 안의 틀은 그대로) */
   try { if (window.top !== window.self) { var same = false; try { same = window.top.location.hostname === H; } catch (e) { same = false; } if (!same) { window.top.location = window.self.location.href; } } } catch (e) {}
   /* 2) 공식 주소가 아니면 안내 */
   if (!official) {
     var show = function () {
-      document.documentElement.innerHTML = '<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>가록 공식 사이트가 아닙니다</title></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#0A0A0B;color:#F4F3EF;font:15px/1.7 system-ui,sans-serif;text-align:center;padding:24px"><div><b style="font-size:20px">이 주소는 가록 공식 사이트가 아닙니다</b><p style="opacity:.8">비밀번호나 개인정보를 입력하지 마시길 바랍니다. 공식 주소는 아래 하나뿐입니다.</p><p><a href="https://datasmith.co.kr" style="color:#E8B04B">https://datasmith.co.kr</a></p></div></body>';
+      document.documentElement.innerHTML = '<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>가록 공식 사이트가 아닙니다</title></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#0A0A0B;color:#F4F3EF;font:15px/1.7 system-ui,sans-serif;text-align:center;padding:24px"><div><b style="font-size:20px">이 주소는 가록 공식 사이트가 아닙니다</b><p style="opacity:.8">비밀번호나 개인정보를 입력하지 마시길 바랍니다. 공식 주소는 아래 하나뿐입니다.</p><p><a href="https://galog.kr" style="color:#E8B04B">https://galog.kr</a></p></div></body>';
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', show); else show();
     window.stop && window.stop();

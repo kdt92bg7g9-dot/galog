@@ -1,3 +1,6 @@
+## v3.53.208 — Galog has moved to galog.kr (2026-11-19)
+
+- Galog's address is now galog.kr. The old address takes you to the new one, and your account and records stay the same.
 ## v3.53.207 — The new name in the December 16 Terms and Privacy Policy (2026-11-19)
 
 - The Terms of Service and Privacy Policy that apply from December 16 now use the service name "Galog". The operator, accounts, records and terms of use stay the same.

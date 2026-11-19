@@ -12,7 +12,7 @@ const PASS = Deno.env.get('SMTP_PASS') || '';
 const SB_URL = Deno.env.get('SUPABASE_URL') || '';
 const SB_ANON = Deno.env.get('SUPABASE_ANON_KEY') || '';
 const EM = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const ORIGINS = (Deno.env.get('ALLOWED_ORIGINS') || 'https://datasmith.co.kr,https://www.datasmith.co.kr').split(',').map((x) => x.trim()).filter(Boolean);
+const ORIGINS = (Deno.env.get('ALLOWED_ORIGINS') || 'https://datasmith.co.kr,https://www.datasmith.co.kr').split(',').map((x) => x.trim()).filter(Boolean).concat(['https://galog.kr', 'https://www.galog.kr']);
 
 const esc = (v: unknown) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => (
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as Record<string, string>)[c]

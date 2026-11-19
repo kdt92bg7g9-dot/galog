@@ -1,3 +1,8 @@
+## v3.53.208 — galog.kr 로 옮김: 복제 사이트 안내가 새 주소에서 뜨던 것 고침 (2026-11-19)
+- 대표 「설정 다 해놨어」 뒤 galog.kr 에서 「이 주소는 가록 공식 사이트가 아닙니다」가 뜸(datasmith-shield.js 의 공식 주소 목록에 galog.kr 이 없었음) → galog.kr · www.galog.kr 더하고 안내 속 공식 주소도 galog.kr. 그 위에 보이던 「관리자 화면 ›」은 막힌 화면 위에 다른 단추가 남은 것.
+- scripts/protect-site.js 기본 주소 galog.kr(datasmith.co.kr 도 함께 허용), CNAME galog.kr, uptime 점검 주소 galog.kr.
+- 산책 날씨(walk-weather) Edge Function 허용 주소에 galog.kr 더해 다시 배포. 메일 · 탈퇴 함수 4개는 ALLOWED_ORIGINS 비밀값으로(원본에도 galog.kr 을 늘 허용하게 더해 둠 — 다음 배포 때 반영).
+
 ## v3.53.207 — 12월 16일판 약관 · 처리방침 이름 DATASMITH → 가록, 테스트 계정 삭제 실행(sql/1211) (2026-11-19)
 - 대표 지시 「테스트 계정 삭제 · 메일 템플릿 붙여 넣기 · 약관 · 처리방침 이름 바꾸기 다 하자」.
 - policies/upcoming/*-2026-12-16.html: 글 속 DATASMITH → 가록(조사 은 · 이 · 을 · 과 · 으로 맞춤, 코드 · 주소 제외), 첫 문단에 「가록(家.log, 영어 Galog — 예전 이름 DATASMITH)」, 바뀌는 점 맨 위에 이름 변경 한 줄. 11월 21일판(지금 판)은 그대로. 다시 동의 판은 올리지 않음(이름만 바뀜 — 약관 제12조의2 ②).

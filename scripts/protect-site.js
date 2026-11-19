@@ -9,7 +9,7 @@
    사용: node scripts/protect-site.js <폴더> [진짜 주소=datasmith.co.kr] */
 'use strict';
 const fs = require('fs'), path = require('path');
-const ROOT = process.argv[2], HOST = process.argv[3] || 'datasmith.co.kr';
+const ROOT = process.argv[2], HOST = process.argv[3] || 'galog.kr';
 if (!ROOT || !fs.existsSync(ROOT)) { console.error('사용법: node scripts/protect-site.js <폴더>'); process.exit(1); }
 let esb = null;
 for (const p of ['/tmp/minify/node_modules/esbuild', path.join(__dirname, 'node_modules', 'esbuild'), 'esbuild']) { try { esb = require(p); break; } catch (e) { } }

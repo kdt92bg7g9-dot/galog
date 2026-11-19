@@ -5,7 +5,7 @@
 // · 그쪽 이용 조건: 누가 부르는지 밝히기(User-Agent), 같은 자료를 되풀이해 묻지 않기(여기서 좌표별로 잠시 보관), 좌표는 소수 넷째 자리까지.
 // · 배포: verify_jwt=false (로그인 없이도 보는 화면 정보). 우리 사이트에서 부른 것만 받습니다(Origin 확인).
 const UA = 'DATASMITH-Pet/1.0 (https://datasmith.co.kr; admin@datasmith.co.kr)';
-const ALLOW = ['https://datasmith.co.kr', 'https://www.datasmith.co.kr', 'https://everwalk.app', 'https://www.everwalk.app'];
+const ALLOW = ['https://galog.kr', 'https://www.galog.kr', 'https://datasmith.co.kr', 'https://www.datasmith.co.kr', 'https://everwalk.app', 'https://www.everwalk.app'];
 const KEEP_MS = 30 * 60 * 1000, MAX_KEYS = 600;
 const store = new Map();   // 'lat,lon' → { at, exp, body }
 

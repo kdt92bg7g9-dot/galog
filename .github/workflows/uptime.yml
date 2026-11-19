@@ -18,7 +18,7 @@ jobs:
     steps:
       - name: 점검
         env:
-          SITE: https://datasmith.co.kr
+          SITE: https://galog.kr
           SB: https://rnyfvhttbqkuaixotloc.supabase.co
           KEY: sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-
         run: |

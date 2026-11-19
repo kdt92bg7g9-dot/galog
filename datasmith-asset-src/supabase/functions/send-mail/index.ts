@@ -17,7 +17,7 @@ const EM = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const mask = (v: string) => String(v).replace(/^(.).*(@.*)$/, '$1***$2');
 
 // [보안] 허용된 사이트 주소에서 온 요청만 받습니다(기본: datasmith.co.kr). 다른 주소를 쓰려면 ALLOWED_ORIGINS 비밀값을 설정하시길 바랍니다.
-const ORIGINS = (Deno.env.get('ALLOWED_ORIGINS') || 'https://datasmith.co.kr,https://www.datasmith.co.kr').split(',').map((x) => x.trim()).filter(Boolean);
+const ORIGINS = (Deno.env.get('ALLOWED_ORIGINS') || 'https://datasmith.co.kr,https://www.datasmith.co.kr').split(',').map((x) => x.trim()).filter(Boolean).concat(['https://galog.kr', 'https://www.galog.kr']);
 let cors: Record<string, string> = {};
 const buildCors = (origin: string): Record<string, string> => ({
   ...(origin && ORIGINS.includes(origin) ? { 'Access-Control-Allow-Origin': origin } : {}),
