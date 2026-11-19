@@ -292,3 +292,9 @@ details[open]>summary .ar-i{opacity:1;color:var(--u-acc,#A8432F)}
 .sheet-head .icon-btn{margin-left:auto;width:44px;height:44px;flex:0 0 44px;border:1px solid var(--u-hair2,rgba(31,27,22,.28));border-radius:50%;background:var(--u-surf,#FBF8F2);color:var(--u-ink,#1F1B16);font-size:17px;font-weight:700}
 .sheet-head .now~.icon-btn{margin-left:8px}
 .sheet-head .t{font-size:17px;font-weight:800}
+
+/* 함께 쓰기 권한 안내(2026-11-19) — 상대가 등록 · 수정 · 지우기를 꺼 두었을 때 */
+.hh-perm{margin:0 0 14px;padding:14px 16px;border-radius:16px;background:var(--u-soft,rgba(168,67,47,.1));border:1px solid var(--u-hair,rgba(31,27,22,.12));color:var(--u-ink)}
+.hh-perm p{margin:0 0 6px;font-size:14px;line-height:1.6;word-break:keep-all}
+.hh-perm p:last-child{margin:0}
+.hh-perm .s{font-size:12.5px;color:var(--u-mid)}

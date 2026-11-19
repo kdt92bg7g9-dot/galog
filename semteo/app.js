@@ -321,6 +321,26 @@
     var c = SWATCH[n % SWATCH.length];
     return '<span class="bdg" aria-hidden="true" style="color:' + c + ';background:color-mix(in srgb,' + c + ' 14%,transparent)">' + esc(t.charAt(0)) + '</span>';
   }
+  /* 날짜 묶음: 같은 날의 줄을 모으고 그날 합계를 머리에 — 장부 · 주고받은 돈 · 사업 목록이 같은 모양(2026-11-19 대표 지시 「같은 모양으로」) */
+  function dayGroups(rows, key, rowFn, sumFn) {
+    var days = [], by = {}; rows.forEach(function (r) { var d = r[key] || ''; if (!by[d]) { by[d] = []; days.push(d); } by[d].push(r); });
+    return days.map(function (d) {
+      var wd = okDate(d) ? '일월화수목금토'.charAt(new Date(d + 'T12:00:00').getDay()) : '';
+      return '<div class="dayh"><b>' + (okDate(d) ? dLabel(d) : '날짜 없음') + ' <span>' + wd + '</span></b><span class="sub">' + sumFn(by[d]) + '</span></div><div class="list">' + by[d].map(rowFn).join('') + '</div>';
+    }).join('');
+  }
+  function inOut(out, inn) { return (out ? W(out) : '') + (inn ? (out ? ' · ' : '') + '<span class="pos">+' + W(inn) + '</span>' : ''); }
+  /* 두 갈래 비중 막대(받은 돈 · 보낸 돈, 매출 · 비용) */
+  function splitBar(a, b, la, lb, ca, cb) {
+    if (!(a + b)) return '';
+    var pa = Math.round(a / (a + b) * 100);
+    return '<div class="card" style="gap:8px"><div class="fxbar" role="img" aria-label="' + la + ' ' + pa + '퍼센트, ' + lb + ' ' + (100 - pa) + '퍼센트">' + (a ? '<i style="flex:' + a + ';background:' + ca + '"></i>' : '') + (b ? '<i style="flex:' + b + ';background:' + cb + '"></i>' : '') + '</div>'
+      + '<div class="row" style="font-size:13px"><span><i class="dot" style="background:' + ca + '"></i> ' + la + ' <b>' + W(a) + '</b></span><span><i class="dot" style="background:' + cb + '"></i> ' + lb + ' <b>' + W(b) + '</b></span></div></div>';
+  }
+  function giveRowBtn(r) { var g = gType(r), kn = g === '경조사' ? eKindName(r) : g;
+    return editBtn('data-egive', r.id, esc(r.person), esc(kn) + ' · ' + (DIRN[g] || DIRN['경조사'])[r.direction === 'in' ? 0 : 1], '<b class="' + (r.direction === 'in' ? 'pos' : '') + '" style="flex:none">' + (r.direction === 'in' ? '+' : '−') + W(r.amount) + '</b>', badge(r.person, r.person)); }
+  function giveSum(rs) { var o = 0, i = 0; rs.forEach(function (r) { if (r.direction === 'in') i += +r.amount || 0; else o += +r.amount || 0; }); return inOut(o, i); }
+  function giveSplit(rs) { var o = 0, i = 0; rs.forEach(function (r) { if (r.direction === 'in') i += +r.amount || 0; else o += +r.amount || 0; }); return splitBar(i, o, '받은 돈', '보낸 돈', 'var(--u-ok)', 'var(--s-give)'); }
   function entryRow(r, who) {
     var inc = r.kind === 'income';
     var open = !who && r.id, tg = open ? 'button type="button" data-ebook="' + esc(r.id) + '" aria-label="' + esc(r.memo || CATN[r.category] || '기록') + ' 자세히 보기"' : 'div';
@@ -446,8 +466,7 @@
           + '<div class="row" style="font-size:14px"><span>' + (x.g === '빌린 돈' ? '빌린 돈' : '준 돈') + ' <b>' + W(whole) + '</b></span><span>' + (x.g === '빌린 돈' ? '상환액' : '돌려받은 돈') + ' <b>' + W(done) + '</b></span></div>'
           + '<div class="bar" style="height:12px" role="img" aria-label="' + p + '퍼센트 정리됨"><i style="width:' + p + '%;background:var(--u-ink)"></i></div>'
           + '<div class="row" style="font-size:13.5px"><span>잔액 <b class="' + (x.g === '빌린 돈' ? 'neg' : 'pos') + '">' + W(x.left) + '</b></span><button type="button" class="lnk" data-addgive="' + esc(x.g) + '" data-person="' + esc(x.p) + '" data-setdir="' + (x.g === '빌린 돈' ? 'out' : 'in') + '">' + (x.g === '빌린 돈' ? '상환 기록' : '받은 돈 기록') + '</button></div></div>'; }).join('')
-      + (rows.length ? '<div class="card" style="gap:4px"><b style="font-size:15px">기록</b>' + rows.map(function (r) { var g = gType(r), dn = (DIRN[g] || DIRN['경조사'])[r.direction === 'in' ? 0 : 1];
-        return '<div class="row" style="border-top:1px solid var(--u-hair);padding-top:9px;gap:10px"><span class="tag" style="color:' + GCOL[g] + ';background:var(--u-soft);flex:none">' + esc(g === '경조사' ? eKindName(r) : g) + '</span><span style="flex:1;display:flex;flex-direction:column;min-width:0"><b style="font-size:14.5px">' + esc(r.person) + '</b><span class="sub">' + esc(r.event_date) + ' · ' + dn + '</span></span><b class="' + (r.direction === 'in' ? 'pos' : '') + '" style="flex:none">' + (r.direction === 'in' ? '+' : '−') + W(r.amount) + '</b></div>'; }).join('') + '</div>'
+      + (rows.length ? giveSplit(rows) + dayGroups(rows.slice().sort(function (x, y) { return x.event_date < y.event_date ? 1 : x.event_date > y.event_date ? -1 : 0; }), 'event_date', giveRowBtn, giveSum) + '<span class="sub">줄을 누르면 수정 · 삭제할 수 있습니다.</span>'
         : empty('이 종류의 기록이 없습니다', '오른쪽 위 「+ 기록」으로 남길 수 있습니다.'))
       + '<div class="note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>경조사 장부와 같은 기록입니다. 빌린 돈 · 용돈 같은 종류는 경조사 장부에서 「기타」로 보입니다. 빌린 돈 기록은 참고용이며 법적 증빙이 아닙니다.</span></div>'
       + errNote(['env']);
@@ -466,7 +485,7 @@
         return '<div class="li"><button type="button" class="ckb" data-task="' + x.id + '" aria-pressed="' + !!x.done + '" aria-label="' + esc(x.title) + (x.done ? ' 완료 취소' : ' 완료') + '"><span style="width:22px;height:22px;border-radius:50%;flex:none;' + (x.done ? 'background:var(--s-plan);display:flex;align-items:center;justify-content:center' : 'border:2px solid var(--u-hair2)') + '">' + (x.done ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>' : '') + '</span></button>'
           + '<button type="button" class="tb" data-eitem="' + x.id + '" aria-label="' + esc(x.title) + ' 수정 · 삭제"><span class="t"><span style="font-size:15.5px' + (x.done ? ';text-decoration:line-through;color:var(--u-mid)' : '') + '">' + esc(x.title) + '</span>' + (x.amount ? '<span class="sub" style="font-weight:700">' + W(x.amount) + '</span>' : '') + '</span>' + (x.due_on ? '<span class="chip" style="background:var(--u-hair);color:var(--u-ink2)">' + dLabel(x.due_on) + '</span>' : '') + '<span class="more" aria-hidden="true">⋯</span></button></div>';
       }).join('') + '</div><span class="sub">동그라미를 누르면 완료, 글자를 누르면 수정 · 삭제입니다.</span>'
-      + (costs.length ? '<div class="list">' + costs.map(function (c) { return editBtn('data-eitem', c.id, esc(c.title), (c.due_on ? dLabel(c.due_on) + ' · ' : '') + (c.paid ? '지출' : '결제 예정 (미납)'), '<b style="flex:none">' + W(c.amount) + '</b>'); }).join('') + '</div>' : '') : '<span class="sub">할 일이 없습니다. 아래 「+ 할 일」로 더할 수 있습니다.</span>')
+      + (costs.length ? '<div class="list">' + costs.map(function (c) { return editBtn('data-eitem', c.id, esc(c.title), (c.due_on ? dLabel(c.due_on) + ' · ' : '') + (c.paid ? '지출' : '결제 예정 (미납)'), '<b style="flex:none">' + W(c.amount) + '</b>', badge(c.title, c.title)); }).join('') + '</div>' : '') : '<span class="sub">할 일이 없습니다. 아래 「+ 할 일」로 더할 수 있습니다.</span>')
       + '<button type="button" class="btn" style="background:var(--s-plan);color:var(--u-on)" data-plancost="' + p.id + '">계획 지출 기록</button>'
       + '<div class="row" style="justify-content:center;gap:16px"><button type="button" class="lnk" data-newtask="' + p.id + '">+ 할 일</button><button type="button" class="lnk" data-eplan="' + p.id + '">계획 수정</button></div>'
       + (p.user_id === UID ? '' : '<span class="sub" style="text-align:center">함께 쓰는 계획입니다. 할 일 체크는 계획서의 권한을 따릅니다.</span>');
@@ -615,13 +634,19 @@
     } else if (S.mtab === 'give') {
       var gs = X.env.filter(function (r) { return inYM(r.event_date, S.mym); });
       body = monthNav() + '<div class="row"><b style="font-size:15px">' + gs.length + '건</b><button type="button" class="pill" data-addgive="1">+ 기록</button></div>'
-        + (gs.length ? '<div class="list">' + gs.map(function (r) { var g = gType(r); return editBtn('data-egive', r.id, esc(r.person) + ' <span class="sub">' + esc(g === '경조사' ? eKindName(r) : g) + '</span>', esc(r.event_date) + ' · ' + (DIRN[g] || DIRN['경조사'])[r.direction === 'in' ? 0 : 1], '<b class="' + (r.direction === 'in' ? 'pos' : '') + '" style="flex:none">' + (r.direction === 'in' ? '+' : '−') + W(r.amount) + '</b>'); }).join('') + '</div>' : empty('이 달의 기록이 없습니다', ''));
+        + (gs.length ? giveSplit(gs) + dayGroups(gs.slice().sort(function (x, y) { return x.event_date < y.event_date ? 1 : x.event_date > y.event_date ? -1 : 0; }), 'event_date', giveRowBtn, giveSum) : empty('이 달의 기록이 없습니다', ''));
     } else if (S.mtab === 'biz') {
       if (!X.pid) return t + noBiz();
       var es = X.biz.filter(function (e) { return inYM(e.entry_date, S.mym); }).sort(function (a, b) { return a.entry_date < b.entry_date ? 1 : -1; });
       body = monthNav() + '<div class="grid2"><div class="card" style="gap:2px"><span class="sub">매출</span><b class="mid">' + W(bizRev(S.mym)) + '</b></div><div class="card" style="gap:2px"><span class="sub">비용</span><b class="mid">' + W(bizCost(S.mym)) + '</b></div></div>'
+        + splitBar(bizRev(S.mym), bizCost(S.mym), '매출', '비용', 'var(--u-ok)', 'var(--s-store)')
         + '<div class="row"><b style="font-size:15px">' + es.length + '건</b><button type="button" class="pill" data-form="biz">+ 기록</button></div>'
-        + (es.length ? '<div class="list">' + es.map(function (e) { var c = X.cats.filter(function (x) { return x.id === e.category_id; })[0] || {}; return editBtn('data-ebiz', e.id, esc(c.name || '분류 없음'), dLabel(e.entry_date) + (e.memo ? ' · ' + esc(e.memo) : ''), '<b class="' + (c.kind === 'revenue' ? 'pos' : '') + '" style="flex:none">' + W(e.amount) + '</b>'); }).join('') + '</div>' : empty('이 달의 기록이 없습니다', '')) + (S.mym < monthStart(YM, 5).slice(0, 7) ? '<span class="sub">최근 6개월 기록만 불러옵니다.</span>' : '');
+        + (es.length ? (function () {
+            var catOf = function (e) { return X.cats.filter(function (x) { return x.id === e.category_id; })[0] || {}; }, KN = { revenue: '매출', cogs: '원가', expense: '비용' };
+            return dayGroups(es, 'entry_date', function (e) { var c = catOf(e), rv = c.kind === 'revenue';
+              return editBtn('data-ebiz', e.id, esc(e.memo || c.name || '분류 없음'), (e.memo ? esc(c.name || '분류 없음') + (KN[c.kind] ? ' · ' : '') : '') + (KN[c.kind] || (e.memo ? '' : '분류 없음')), '<b class="' + (rv ? 'pos' : '') + '" style="flex:none">' + (rv ? '+' : '') + W(e.amount) + '</b>', badge(c.name || '분류', c.id || 'x'));
+            }, function (rs) { var o = 0, i = 0; rs.forEach(function (e) { if (catOf(e).kind === 'revenue') i += +e.amount || 0; else o += +e.amount || 0; }); return inOut(o, i); });
+          })() : empty('이 달의 기록이 없습니다', '')) + (S.mym < monthStart(YM, 5).slice(0, 7) ? '<span class="sub">최근 6개월 기록만 불러옵니다.</span>' : '');
     } else if (S.mtab === 'cats') {
       if (!X.pid) return t + noBiz();
       var KN = { revenue: '매출', cogs: '원가', expense: '비용' };
@@ -1506,6 +1531,9 @@
     return false;
   };
   function qaHandoff() {
+    /* 다른 화면의 한 줄 기록이 「장부에서 할 일」을 글로 넘긴 경우(ds.qa.cmd, 2분) — 장부가 그 글을 알아듣고 화면 · 창을 엽니다 */
+    var cm = null; try { cm = JSON.parse(localStorage.getItem('ds.qa.cmd') || 'null'); localStorage.removeItem('ds.qa.cmd'); } catch (e) {}
+    if (cm && cm.t && Date.now() - (+cm.at || 0) < 120000 && window.DS_LOCAL_CMD) { setTimeout(function () { try { window.DS_LOCAL_CMD(String(cm.t), false); } catch (e) {} }, 80); return; }
     var q = null; try { q = JSON.parse(localStorage.getItem('ds.qa') || 'null'); } catch (e) {}
     if (!q || Date.now() - (+q.at || 0) > 120000 || ['asset', 'envelope', 'business', 'project', 'memo', 'cal'].indexOf(q.svc) < 0) return;
     try { localStorage.removeItem('ds.qa'); } catch (e) {}

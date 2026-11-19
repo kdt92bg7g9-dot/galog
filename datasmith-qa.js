@@ -303,7 +303,14 @@
     [/(?:모든|전체)\s*계획|계획\s*목록|끝난\s*계획|보관한\s*계획/, 'project:hub', '계획 목록'], [/계획\s*(?:보고서|리포트)/, 'project:report', '계획 보고서'], [/계획서?\s*설정/, 'project:set', '계획서 설정']
   ];
   /* 닫아 둔 화면(2026-11-19 대표 지시: 공방 · 커뮤니티 · 버전 관리 · 서비스 소개 · BI 소개)으로는 보내지 않습니다 — 다시 열 때 이 정규식에서 뺍니다 */
-  var QA_CLOSED = /^workout:com$|^\/(workshop|community)\/|^\/version\.html|^\/policies\/community\.html|^\/brand\.html|^\/welcome\.html/;
+  var QA_CLOSED = /^workout:com$|^\/(workshop|community)\/|^\/version\.html|^\/policies\/community\.html|^\/brand\.html|^\/welcome\.html|^\/account\.html#plans/;   /* 플랜은 2026-11-19 종료 — 「플랜」 화면으로 보내지 않음 */
+  /* 묶은 장부로 합친 옛 화면(/asset/ · /envelope/ · /business/ · /project/)으로는 보내지 않습니다(2026-11-19 정리).
+     장부로 가서, 같은 한 줄을 장부가 알아듣게 넘깁니다(ds.qa.cmd — 이 기기에 2분). */
+  function goNav(href, t) {
+    href = String(href || '/');
+    if (/^\/(asset|envelope|business|project)(\/|$)/.test(href)) { ls('ds.qa.cmd', JSON.stringify({ t: String(t || '').slice(0, 200), at: Date.now() })); location.href = '/semteo/'; return; }
+    location.href = href;
+  }
   SCREENS = SCREENS.filter(function (r) { return !QA_CLOSED.test(String(r[1])); });
   var NAV_VERB = /누가|꺼|그만|얼마|열기|열어|보기|보여|가기|가\s*줘|이동|설정|관리|화면|페이지|어디|어떻게|하는\s*법|방법|하려면|하고\s*싶|켜기|끄기|켜\s*줘|꺼\s*줘|확인|정하기|정할|바꾸고|변경|짜기|짜\s*줘|만들|추가|등록|초대|신청|계산|불러|내려|받기|보고서|목록/;
   var BCAT = [['food', /식비|밥값|외식|식사/], ['cafe', /카페|간식|커피/], ['transport', /교통|차비|기름|주유|대중\s*교통/], ['housing', /주거|관리비|월세|공과금/], ['living', /생활\s*용품|생필품|생활비/],
@@ -942,7 +949,7 @@
     }
     /* 서비스로 넘긴 기록은 그 서비스의 기록 목록에서 고치거나 지웁니다(바로 지우지 않음 — 이용자가 직접 확인) */
     ls('ds.qa', JSON.stringify({ svc: L.svc, act: 'review', t: o.t, at: Date.now(), v: 2 }));
-    location.href = L.svc === 'asset' ? '/asset/book/' : L.svc === 'diary' ? '/diary/' : ((H().urls && H().urls[L.svc]) || ('/' + L.svc + '/'));
+    goNav(L.svc === 'asset' ? '/asset/book/' : L.svc === 'diary' ? '/?cal=1' : ((H().urls && H().urls[L.svc]) || ('/' + L.svc + '/')), o.t);
   }
 
   /* 기초 정보 확인(v3.49.0, 2026-11-16 대표 지시): 넘기기 전에 그 서비스에 꼭 필요한 기초 정보가 있는지 봅니다.
@@ -964,7 +971,7 @@
     });
     else if (k === 'business') q = Promise.resolve(h.sb.from('biz_profiles').select('id').limit(1)).then(function (r) {
       if (!r || r.error) return null; if ((r.data || []).length) return false;
-      return { msg: '사업장이 아직 없습니다. 업종을 고르면 항목이 채워진 사업장이 만들어지고, 그다음 매출·비용을 기록할 수 있습니다.', go: '/business/', btn: '사업장 만들러 가기' };
+      return { msg: '사업장이 아직 없습니다. 업종을 고르면 항목이 채워진 사업장이 만들어지고, 그다음 매출·비용을 기록할 수 있습니다.', go: '/semteo/', btn: '사업장 만들러 가기' };
     });
     else q = Promise.resolve(h.sb.from('wk_profile').select('height_cm,sex').maybeSingle()).then(function (r) {
       if (!r || r.error) return null; var d = r.data; if (d && +d.height_cm > 0 && d.sex) return false;
@@ -1025,9 +1032,8 @@
     if (o.svc === 'cal') return insertEvent(o);
     setBusy(true);
     try { navigator.clipboard && navigator.clipboard.writeText(o.t); } catch (e) {}
-    if (o.svc === 'nav') { location.href = o.href; return; }
-    if (o.svc === 'asset' && o.act === 'item') { location.href = '/asset/assets/new/'; return; }
-    if (o.svc === 'asset' && !o.amt) { location.href = '/asset/book/?add=1'; return; }
+    if (o.svc === 'nav') { goNav(o.href, o.t); return; }
+    if (o.svc === 'asset' && (o.act === 'item' || !o.amt)) { goNav('/asset/', o.t); return; }
     if (o.svc === 'asset') { location.href = '/asset/book/?add=1&qa=1&amt=' + o.amt + '&kind=' + o.act + '&cat=' + o.cat + '&memo=' + encodeURIComponent(o.memo || '') + (o.date ? '&date=' + o.date : '') + (o.rep ? '&rep=' + o.rep : '') + (o.inst ? '&inst=' + o.inst : ''); return; }
     ls('ds.qa', JSON.stringify(Object.assign({}, o, { at: Date.now(), memo: o.memo || strip(o.t, moneyM(o.t).raw).slice(0, 200), amt: o.amt || moneyM(o.t).v, v: 2 })));
     var u = o.svc === 'diary' ? '/diary/' : ((H().urls && H().urls[o.svc]) || ('/' + o.svc + '/'));

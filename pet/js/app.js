@@ -1916,7 +1916,17 @@ const hhClone = (o) => JSON.parse(JSON.stringify(o));
 function hhJson(o) {
   return JSON.stringify(o, function (k, v) { return (typeof v === 'string' && v.length > 1000) ? v.length + ':' + v.slice(0, 64) + v.slice(-64) : v; });
 }
-function hhStrip(o) { const r = {}; Object.keys(o || {}).forEach(k => { if (k !== '_u') r[k] = o[k]; }); return r; }
+function hhStrip(o) { const r = {}; Object.keys(o || {}).forEach(k => { if (k !== '_u' && k !== '_by') r[k] = o[k]; }); return r; }
+/* 함께 쓰기 권한(sql/1214): 내 계정 번호 — 내가 고친 기록에 「누가 고쳤는지」(_by)를 남겨, 권한을 막은 사람의 기록이 다른 보호자를 거쳐 들어오지 않게 합니다 */
+function hhMe() {
+  try {
+    const s = window.Auth && Auth.session; if (!s) return '';
+    if (s.user && s.user.id) return s.user.id;
+    const t = String(s.access_token || '').split('.')[1]; if (!t) return '';
+    return JSON.parse(atob(t.replace(/-/g, '+').replace(/_/g, '/'))).sub || '';
+  } catch (e) { return ''; }
+}
+const HH_ALL = { add: true, edit: true, del: true };
 function hhPetKey(p) { return String((p && p.name) || '').trim().toLowerCase() + '|' + String((p && p.species) || 'dog'); }
 function hhBucketOf(state, pid) {
   const b = (state.store && state.store[pid]) || null;
@@ -1940,14 +1950,14 @@ function hhResetSig() {
 /* save() 가 호출: 바뀐 기록에 수정 시각을 남기고, 사라진 기록은 삭제표시 */
 function hhStamp() {
   if (!HH_SIG) return;
-  const now = Date.now();
+  const now = Date.now(), me = hhMe();
   S.tomb = S.tomb || {};
   const cur = {};
   (S.pets || []).forEach(p => {
     if (!p || !p.id) return;
     const touch = (key, obj) => {
       const sg = hhJson(hhStrip(obj)); cur[key] = sg;
-      if (HH_SIG[key] !== sg) { obj._u = now; if (S.tomb[key]) delete S.tomb[key]; }
+      if (HH_SIG[key] !== sg) { obj._u = now; if (me) obj._by = me; if (S.tomb[key]) delete S.tomb[key]; }
     };
     touch('pets:' + p.id, p);
     const b = (S.store && S.store[p.id]) || {};
@@ -1959,13 +1969,16 @@ function hhStamp() {
   if (ks.length > 5000) ks.sort((a, b) => S.tomb[a] - S.tomb[b]).slice(0, ks.length - 5000).forEach(k => { delete S.tomb[k]; });
 }
 /* 상대 기록(theirs)을 내 기록에 병합. 바뀐 게 있으면 true */
-function hhMerge(theirs) {
+function hhMerge(theirs, grant, grants) {
   ensurePets(); capturePet();
   let changed = false;
+  /* 권한: grant = 내가 이 보호자에게 준 것, grants = 보호자별 권한(계정 번호 → 권한). 기록에 고친 사람(_by)이 적혀 있으면 그 사람의 권한을 봅니다 */
+  const g0 = grant || HH_ALL, gs = grants || {}, meId = hhMe();
+  const gOf = t => (t && t._by && t._by !== meId && gs[t._by]) ? gs[t._by] : g0;
   const mineTomb = Object.assign({}, S.tomb || {});
   const tomb = Object.assign({}, mineTomb);
   const tt = theirs.tomb || {};
-  Object.keys(tt).forEach(k => { if (!tomb[k] || tomb[k] < tt[k]) tomb[k] = tt[k]; });
+  if (g0.del !== false) Object.keys(tt).forEach(k => { if (!tomb[k] || tomb[k] < tt[k]) tomb[k] = tt[k]; });   /* 지우기를 막은 보호자의 삭제 표시는 받지 않습니다 */
   const keyToId = {};
   S.pets.forEach(p => { if (p && String(p.name || '').trim()) keyToId[hhPetKey(p)] = p.id; });
   (theirs.pets || []).forEach(tp => {
@@ -1974,12 +1987,13 @@ function hhMerge(theirs) {
     let lid = keyToId[pk];
     if (!lid) {
       if (mineTomb['pets:' + tp.id] || mineTomb['petk:' + pk]) return;   /* 내가 삭제한 프로필은 다시 들이지 않음 */
+      if (gOf(tp).add === false) return;
       lid = S.pets.some(p => p.id === tp.id) ? 'p' + uid() : tp.id;
       const np = hhClone(tp); np.id = lid;
       S.pets.push(np); S.store[lid] = {}; keyToId[pk] = lid; changed = true;
     } else {
       const mp = S.pets.find(p => p.id === lid);
-      if (mp && (tp._u || 0) > (mp._u || 0) && hhJson(hhStrip(tp)) !== hhJson(hhStrip(mp))) {
+      if (mp && gOf(tp).edit !== false && (tp._u || 0) > (mp._u || 0) && hhJson(hhStrip(tp)) !== hhJson(hhStrip(mp))) {
         const keep = mp.id; Object.keys(mp).forEach(f => { delete mp[f]; }); Object.assign(mp, hhClone(tp), { id: keep }); changed = true;
         if (lid === S.activePetId) S.pet = mp;
       }
@@ -1994,12 +2008,14 @@ function hhMerge(theirs) {
         if (!t || !t.id) return;
         const dt = tomb[k + ':' + t.id] || 0;
         const i = idx.get(t.id);
+        const g = gOf(t);
         if (i === undefined) {
+          if (g.add === false) return;
           if (dt > (t._u || 0)) return;
           mine.push(hhClone(t)); idx.set(t.id, mine.length - 1); changed = true;
         } else {
           const m = mine[i], ms = hhJson(hhStrip(m)), ts = hhJson(hhStrip(t));
-          if (ms !== ts) {
+          if (ms !== ts && g.edit !== false) {
             const mu = m._u || 0, tu = t._u || 0;
             if (tu > mu || (tu === mu && ts > ms)) { mine[i] = hhClone(t); changed = true; }
           }
@@ -2009,7 +2025,7 @@ function hhMerge(theirs) {
     HH_OBJS.forEach(k => {
       const tv = tb[k]; if (!tv || typeof tv !== 'object') return;
       const mv = mb[k] = (mb[k] && typeof mb[k] === 'object') ? mb[k] : {};
-      Object.keys(tv).forEach(f => { if (!(f in mv)) { mv[f] = hhClone(tv[f]); changed = true; } });
+      if (g0.add !== false) Object.keys(tv).forEach(f => { if (!(f in mv)) { mv[f] = hhClone(tv[f]); changed = true; } });
     });
   });
   /* 삭제 반영: 삭제표시가 기록의 마지막 수정보다 나중이면 제거 */
@@ -2021,8 +2037,8 @@ function hhMerge(theirs) {
       if (keep.length !== b[k].length) { b[k] = keep; changed = true; }
     });
   });
-  const dl = [...new Set((S.deletedLogKeys || []).concat(theirs.deletedLogKeys || []))].slice(-600);
-  const dv = [...new Set((S.deletedVisitKeys || []).concat(theirs.deletedVisitKeys || []))].slice(-400);
+  const dl = [...new Set((S.deletedLogKeys || []).concat(g0.del !== false ? (theirs.deletedLogKeys || []) : []))].slice(-600);
+  const dv = [...new Set((S.deletedVisitKeys || []).concat(g0.del !== false ? (theirs.deletedVisitKeys || []) : []))].slice(-400);
   if (dl.length !== (S.deletedLogKeys || []).length || dv.length !== (S.deletedVisitKeys || []).length) {
     S.deletedLogKeys = dl; S.deletedVisitKeys = dv;
     S.pets.forEach(p => { const b = S.store[p.id]; if (!b) return; if (Array.isArray(b.logs)) b.logs = cleanLogs(b.logs, dl); if (Array.isArray(b.visits)) b.visits = cleanVisits(b.visits, dv); });
@@ -2051,12 +2067,16 @@ async function hhSyncPartners(force) {
   try {
     const rows = await Auth.partnerStates(HH_SYNC.seen);
     if (!Array.isArray(rows) || !rows.length) { HH_SYNC.skip = 2; return; }
+    const gs = {}; rows.forEach(r => { if (r && r.owner_id && r.grant) gs[r.owner_id] = r.grant; });
+    /* 권한이 바뀌면(계정의 함께 쓰기에서 고침) 그 보호자의 기록을 다시 받아 새 권한으로 맞춥니다 */
+    const gk = JSON.stringify(gs); if (HH_SYNC.gk !== undefined && HH_SYNC.gk !== gk) { HH_SYNC.gk = gk; HH_SYNC.seen = {}; HH_SYNC.skip = 0; setTimeout(() => hhSyncPartners(true), 300); return; } HH_SYNC.gk = gk;
+    hhGotLoad(false);
     const todo = rows.filter(r => r && r.payload && typeof r.payload === 'object');
     if (!todo.length) return;
     if (hhUiBusy()) return;                       /* 입력 중에는 다음 확인 때 반영 */
     let any = false;
     todo.forEach(r => {
-      try { if (hhMerge(r.payload)) any = true; HH_SYNC.seen[r.owner_id] = r.updated_at; } catch (e) {}
+      try { if (hhMerge(r.payload, r.grant, gs)) any = true; HH_SYNC.seen[r.owner_id] = r.updated_at; } catch (e) {}
     });
     if (any) {
       hhResetSig();
@@ -2065,6 +2085,30 @@ async function hhSyncPartners(force) {
     }
   } catch (e) { HH_SYNC.skip = 10; }
   finally { HH_SYNC.busy = false; }
+}
+/* 내가 받은 권한(sql/1214 ds_share_people): 상대가 추가 · 수정 · 삭제를 막아 두었으면 함께 관리 화면에 알립니다 */
+const HH_GOT = { at: 0, list: [] };
+async function hhGotLoad(force) {
+  if (PREVIEW || !window.Auth || !Auth.cloud || !Auth.rest) return;
+  if (!force && Date.now() - HH_GOT.at < 120000) return;
+  HH_GOT.at = Date.now();
+  try {
+    const d = await Auth.rest('/rest/v1/rpc/ds_share_people', { method: 'POST', headers: { 'Accept-Profile': 'public', 'Content-Profile': 'public' }, body: JSON.stringify({ p_svc: 'pet' }) });
+    const was = JSON.stringify(HH_GOT.list);
+    HH_GOT.list = Array.isArray(d) ? d : [];
+    if (was !== JSON.stringify(HH_GOT.list) && S.route === 'share' && !hhUiBusy()) render();
+  } catch (e) {}
+}
+function hhGotNote() {
+  const L = (HH_GOT.list || []).filter(x => x && x.got && (x.got.view === false || x.got.add === false || x.got.edit === false || x.got.del === false));
+  if (!L.length) return '';
+  return `<div class="hh-perm" role="note">${L.map(x => {
+    const g = x.got, off = [];
+    if (g.view === false) return `<p><b>${esc(x.name)}</b> 님이 보기를 꺼 두어, 이분의 기록은 새로 받아 오지 않습니다.</p>`;
+    const did = [];
+    if (g.add === false) { off.push('추가'); did.push('새로 추가한 기록'); } if (g.edit === false) { off.push('수정'); did.push('수정한 내용'); } if (g.del === false) { off.push('삭제'); did.push('삭제한 기록'); }
+    return `<p><b>${esc(x.name)}</b> 님이 ${off.join(' · ')} 권한을 꺼 두었습니다. 내가 ${did.join(', ')}은 이분에게 반영되지 않습니다.</p>`;
+  }).join('')}<p class="s">권한은 가록 내 계정의 「함께 쓰기」에서 서로 정합니다.</p></div>`;
 }
 /* 실시간 반영(2026-11-13): 공동 보호자가 기록하면(datasmith-sync.js 신호) 20초를 기다리지 않고 바로 가져옵니다 */
 window.addEventListener('ds:shared-changed', e => { const d = e && e.detail; if (d && d.svc === 'pet' && !d.mine && HH_SYNC.timer) hhSyncPartners(true); });
@@ -2149,7 +2193,7 @@ function visitModal(id) {
     <div class="m-body">
       <div class="grid2">
         <div class="field"><label>날짜</label><input class="input" type="date" id="viDate" value="${esc(v ? v.date : dkey())}"></div>
-        <div class="field"><label>진료비 (원)</label><input class="input" type="number" id="viCost" value="${v && v.cost ? v.cost : ''}" placeholder="0"></div>
+        <div class="field"><label>진료비 (원)</label><input class="input" type="text" inputmode="numeric" maxlength="13" data-comma id="viCost" value="${v && v.cost ? Number(v.cost).toLocaleString('ko-KR') : ''}" placeholder="예: 35,000"></div>
       </div>
       <div class="field" style="margin-top:12px"><label>병원</label><input class="input" id="viHospital" value="${esc(v ? v.hospital : '')}" placeholder="예: ○○동물병원"></div>
       <div class="field" style="margin-top:12px"><label>진료 이유 <b style="color:#C0453B;font-weight:600">필수</b></label><input class="input" id="viReason" value="${esc(v ? v.reason : '')}" placeholder="예: 예방접종, 피부 발진, 정기검진"></div>
@@ -4030,6 +4074,7 @@ function viewShare() {
       </div>
     </div>
   </div>
+  ${hhGotNote()}
 
   <div class="dash-grid">
     <div>
@@ -4549,7 +4594,7 @@ document.addEventListener('click', (e) => {
         hospital: ($('#viHospital') ? $('#viHospital').value.trim() : ''),
         reason: ($('#viReason') ? $('#viReason').value.trim() : ''),
         diagnosis: ($('#viDiag') ? $('#viDiag').value.trim() : ''),
-        cost: Number(($('#viCost') ? $('#viCost').value : '') || 0),
+        cost: Number(String($('#viCost') ? $('#viCost').value : '').replace(/[^0-9]/g, '') || 0),
         note: ($('#viNote') ? $('#viNote').value.trim() : '')
       };
       if (!rec.reason) { toast('진료 이유를 입력해 주시길 바랍니다'); const rf = $('#viReason'); if (rf) rf.focus(); break; }

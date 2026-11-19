@@ -5206,5 +5206,18 @@
  "양파 3,000원": "onions $3",
  "<input id=\"ds-qa-in\" type=\"text\" maxlength=\"400\" autocomplete=\"off\" enterkeyhint=\"done\" placeholder=\"예: 점심 9,000원\" aria-label=\"한 줄로 바로 기록\" aria-describedby=\"ds-qa-msg\">": "<input id=\"ds-qa-in\" type=\"text\" maxlength=\"400\" autocomplete=\"off\" enterkeyhint=\"done\" placeholder=\"e.g. lunch $12\" aria-label=\"One-line record\" aria-describedby=\"ds-qa-msg\">",
  "예: 점심 9,000 · 이어폰 처분 · 노트북 구매": "e.g. lunch 9 · sold earphones · bought a laptop",
- "예: 점심 9,000": "e.g. lunch 9"
+ "예: 점심 9,000": "e.g. lunch 9",
+ "상대가 수락하기 전에는 아무것도 공유되지 않습니다. 서비스를 끄거나 연결을 끊으면 상대는 바로 내 기록을 볼 수 없게 되고, 각자의 기록은 지워지지 않습니다. 가족·지인처럼 믿을 수 있는 사람과만 연결하시길 바랍니다. 서비스별 공유 범위는 아래에서 장부 · 돌봄마다 정할 수 있습니다. 권한을 줄여도 상대의 기기에 이미 받아 둔 기록은 지워지지 않습니다.": "Nothing is shared until the other person accepts. If you turn a service off or disconnect, they can no longer see your records right away, and neither person's records are deleted. Connect only with people you trust, such as family and friends. You can set what is shared for Ledger and Care below. Reducing a permission does not delete records already received on the other person's device.",
+ "수정": "Edit",
+ "서로의 아이를 함께 돌보는 보호자": "You care for each other's pets",
+ "내 아이의 공동 보호자": "Co-guardian of my pet",
+ "내가 공동 보호자로 함께 돌보는 아이의 보호자": "Guardian of a pet I co-care for",
+ " · 이분이 내 돌봄 기록으로 할 수 있는 일</p><div class=\"ck\">": " · What this person can do with my Care records</p><div class=\"ck\">",
+ "</div><p class=\"g\">내가 이분에게서 받은 권한: ": "</div><p class=\"g\">Permissions this person gave me: ",
+ "<p class=\"sub\" style=\"margin-top:6px\">스위치를 켜면 「내 기록을 이 사용자에게 공유」합니다. 돌봄은 두 사람이 모두 켜야 함께 쓰고, 함께 돌보는 사람마다 보기 · 등록 · 수정 · 지우기를 따로 정할 수 있습니다(끄면 그 사람이 한 일이 내 기록에 반영되지 않습니다). 장부는 내가 켠 사람에게만 내가 고른 항목이 보입니다.": "<p class=\"sub\" style=\"margin-top:6px\">Turning a switch on shares my records with this user. Care is shared only when both people turn it on, and you can set View, Add, Edit and Delete separately for each person (when off, what that person does is not applied to my records). In Ledger, only the people I turn on can see the items I choose.",
+ "권한을 저장했습니다. 이분의 기기에는 다음에 기록을 확인할 때 적용됩니다.": "Permissions saved. They apply on this person's device the next time it checks for records.",
+ "보기를 껐습니다. 이분은 이제 내 돌봄 기록을 새로 받아 볼 수 없습니다.": "View is off. This person can no longer receive my Care records.",
+ "<b>사업장 초대</b><br>초대받은 메일 주소로 가입하면 장부에서 그 사업장을 함께 쓸 수 있습니다.": "<b>Business invitation</b><br>Sign up with the invited email address to share that business in Ledger.",
+ "추가": "Add",
+ "<p class=\"sub\" style=\"margin-top:6px\">스위치를 켜면 「내 기록을 이 사용자에게 공유」합니다. 돌봄은 두 사람이 모두 켜야 함께 쓰고, 함께 돌보는 사람마다 보기 · 추가 · 수정 · 삭제를 따로 정할 수 있습니다(끄면 그 사람이 한 일이 내 기록에 반영되지 않습니다). 장부는 내가 켠 사람에게만 내가 고른 항목이 보입니다.": "<p class=\"sub\" style=\"margin-top:6px\">Turning a switch on shares my records with this user. Care is shared only when both people turn it on, and you can set View, Add, Edit and Delete separately for each person (when off, what that person does is not applied to my records). In Ledger, only the people I turn on can see the items I choose."
 }

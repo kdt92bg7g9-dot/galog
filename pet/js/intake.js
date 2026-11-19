@@ -7,6 +7,7 @@
    · 모든 수치는 기록에 기반한 참고치이며 진단·처방이 아닙니다.
    ============================================================= */
 window.DS_PET_INTAKE = (function () {
+  const nf = (x) => { const n = Number(x); return (x !== '' && x != null && isFinite(n)) ? n.toLocaleString('ko-KR') : x; };   /* 큰 숫자에 천 단위 쉼표 */
   const WATER_METHODS = ['물그릇', '급수기', '기타'];
   const FOOD_TYPES = ['건식', '습식', '간식', '기타'];
   const DAY = 864e5;
@@ -260,7 +261,7 @@ window.DS_PET_INTAKE = (function () {
       '<div class="tiny" style="color:var(--ink-2);line-height:1.7">마신 양을 일일이 잴 수 없으니, 마셨을 때 한 번만 눌러 주시길 바랍니다. 「하루 목표」는 하루 전체에 마실 양이고, 한 번 누르면 그 양을 마시는 횟수로 나눈 「1회 추정량」만 더해져요(추정값).</div>' +
       '<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn btn-primary" data-iact="w-quick"' + (d ? '' : ' disabled') + '>물 마셨습니다 · ' + (d ? '1회 +' + d.ml + 'ml' : '1회 추정량 계산 전') + '</button>' +
       (c.bowlMl > 0 ? '<button class="btn btn-line" data-iact="w-quick" data-v="bowl">그릇 다 마셨습니다 +' + c.bowlMl + 'ml</button>' : '') + '</div>' +
-      (d ? '<div class="tiny" style="margin-top:8px;color:var(--ink-3);line-height:1.7">1회 추정량 ' + d.ml + 'ml = ' + (d.src === 'manual' ? '직접 입력한 값(한 번에 마시는 양)' : '하루 목표 ' + t.goal + 'ml(하루 전체) ÷ 하루 ' + d.times + '번 마신다고 가정') + '</div>' : '<div class="tiny" style="margin-top:8px;color:var(--ink-3)">체중(프로필 또는 체중 기록)을 등록하면 자동 계산됩니다. <button type="button" class="linkbtn" data-act="add-weight" data-ds-new="2026-11-16">체중 기록하러 가기</button></div>') +
+      (d ? '<div class="tiny" style="margin-top:8px;color:var(--ink-3);line-height:1.7">1회 추정량 ' + d.ml + 'ml = ' + (d.src === 'manual' ? '직접 입력한 값(한 번에 마시는 양)' : '하루 목표 ' + nf(t.goal) + 'ml(하루 전체) ÷ 하루 ' + d.times + '번 마신다고 가정') + '</div>' : '<div class="tiny" style="margin-top:8px;color:var(--ink-3)">체중(프로필 또는 체중 기록)을 등록하면 자동 계산됩니다. <button type="button" class="linkbtn" data-act="add-weight" data-ds-new="2026-11-16">체중 기록하러 가기</button></div>') +
       '<div class="grid2" style="margin-top:12px"><div class="field"><label>그릇에 새로 갈아 주는 양 (ml)</label>' + inp('iwc-bowl', c.bowlMl, '예: 300') + '</div>' +
       '<div class="field"><label>하루 목표 직접 입력 (ml · 하루 전체)</label>' + inp('iwc-goal', c.goalMl, t.auto != null ? '자동 ' + t.auto : (t.goal != null ? '자동 ' + t.goal : '비우면 자동')) + '</div></div>' +
       '<div class="grid2" style="margin-top:10px"><div class="field"><label>하루 마시는 횟수 (가정)</label>' + inp('iwc-times', c.times, '6') + '</div>' +
@@ -270,7 +271,7 @@ window.DS_PET_INTAKE = (function () {
       '· 하루 목표(하루 전체) = 체중 × 55ml(강아지) · 50ml(고양이). 수의영양학에서 일반 참고 범위로 널리 인용되는 값(강아지 약 50~60ml/kg, 고양이 약 40~60ml/kg)의 중간값입니다.<br>' +
       '· 습식·수분 함량을 등록한 사료를 먹인 날은 음식으로 먹은 수분만큼 빼고, 최근 7일 산책이 하루 평균 60분 이상이면 10% 더합니다.<br>' +
       (mr && mr.mer ? '· 대조값: 미국 NRC(2006) 「개·고양이 영양 요구량」은 물 필요량을 대사 에너지 1kcal당 약 1ml로 봅니다. 이 아이의 권장 ' + mr.mer + 'kcal 기준 약 ' + mr.mer + 'ml(음식 속 수분 포함)입니다.<br>' : '') +
-      (basis ? '· 지금 계산: ' + esc(basis) + (t.manual ? ' → 직접 입력한 ' + t.goal + 'ml 사용 중' : ' = ' + t.goal + 'ml') + '<br>' : '') +
+      (basis ? '· 지금 계산: ' + esc(basis) + (t.manual ? ' → 직접 입력한 ' + nf(t.goal) + 'ml 사용 중' : ' = ' + nf(t.goal) + 'ml') + '<br>' : '') +
       '· 더운 날, 습식 위주 식사, 운동량, 나이·건강 상태에 따라 실제 필요량은 다릅니다. 참고용이며 진단이 아닙니다. 갑자기 많이 마시거나 거의 안 마시면 수의사와 상담해 주시길 바랍니다.</div></div>';
   }
   /* 강아지 물그릇 아이콘: 하루 목표를 「마시는 횟수」 칸으로 나눠, 물 마셨어요를 누를 때마다 한 칸씩 줄어요(물그릇이 바닥나는 그림) */
@@ -289,7 +290,7 @@ window.DS_PET_INTAKE = (function () {
       '<path d="M6 22H114" stroke="var(--ink-2,#555)" stroke-width="4" stroke-linecap="round"/>' +
       '<path d="M40 68H80" stroke="var(--ink-2,#555)" stroke-width="4" stroke-linecap="round"/>' +
       (left === 0 ? '<text x="60" y="50" text-anchor="middle" font-size="11" fill="var(--ink-2,#555)">바닥입니다</text>' : '') +
-      '</svg><div class="bt"><b>물그릇 ' + left + '/' + n + '칸 남음</b><br>하루 목표 ' + t.goal + 'ml를 ' + n + '번으로 나눠, 「물 마셨습니다」를 누를 때마다 한 칸씩 줍니다.<br>오늘 마신 합계 ' + tw.ml + 'ml' + (left === 0 ? ' · 오늘 목표를 다 채웠습니다' : '') + '</div></div>';
+      '</svg><div class="bt"><b>물그릇 ' + left + '/' + n + '칸 남음</b><br>하루 목표 ' + nf(t.goal) + 'ml를 ' + n + '번으로 나눠, 「물 마셨습니다」를 누를 때마다 한 칸씩 줍니다.<br>오늘 마신 합계 ' + tw.ml + 'ml' + (left === 0 ? ' · 오늘 목표를 다 채웠습니다' : '') + '</div></div>';
   }
   function todayWater() {
     const k = dkey();
@@ -315,25 +316,25 @@ window.DS_PET_INTAKE = (function () {
     const k7 = windowAvg(kcalByDay(s.logs || []), 0, 7);
     const an = analyses({ waters: waters(), logs: s.logs || [], walks: s.walks || [], weights: s.weights || [], target: t.goal });
     const wLine = tw.recs.length
-      ? ('오늘 ' + tw.ml + 'ml 기록' + (t.goal != null ? ' · 하루 목표 ' + t.goal + 'ml · 달성률 ' + (ach ? ach.rate : '-') + '%' : ''))
-      : '아직 기록이 없습니다' + (t.goal != null ? ' (하루 목표 ' + t.goal + 'ml)' : '');
+      ? ('오늘 ' + tw.ml + 'ml 기록' + (t.goal != null ? ' · 하루 목표 ' + nf(t.goal) + 'ml · 달성률 ' + (ach ? ach.rate : '-') + '%' : ''))
+      : '아직 기록이 없습니다' + (t.goal != null ? ' (하루 목표 ' + nf(t.goal) + 'ml)' : '');
     const split = mealSplit(s.logs || [], dkey());
     const fLine = tk.recs.length
-      ? ('오늘 총 ' + Math.round(tk.kcal) + 'kcal · ' + Math.round(tk.grams) + 'g · ' + tk.recs.length + '회' + (split.length ? ' — ' + split.map((x) => esc(x.label) + ' ' + x.kcal).join(' · ') : ''))
-      : '아직 기록이 없습니다' + (m && m.mer ? ' (참고 권장 ' + m.mer + 'kcal)' : '');
+      ? ('오늘 총 ' + nf(Math.round(tk.kcal)) + 'kcal · ' + nf(Math.round(tk.grams)) + 'g · ' + tk.recs.length + '회' + (split.length ? ' — ' + split.map((x) => esc(x.label) + ' ' + nf(x.kcal)).join(' · ') : ''))
+      : '아직 기록이 없습니다' + (m && m.mer ? ' (참고 권장 ' + nf(m.mer) + 'kcal)' : '');
     return '' +
       '<div class="sec-head"><h2 data-fold-label="수분">오늘의 수분</h2><span class="rule"></span><span class="side"><button class="linkbtn" data-act="route" data-v="water">상세 보기</button></span></div>' +
       '<div class="card" style="padding:14px 18px;cursor:pointer" data-act="route" data-v="water">' +
       meter('오늘 마신 물', tw.recs.length ? tw.ml : null, t.goal != null ? t.goal : 0, 'ml', '하루 목표') +
       bowlCard(t, tw) +
-      '<div class="tiny" style="color:var(--ink-3);line-height:1.6">' + esc(wLine) + (w7 ? ' · 최근 7일 평균 ' + w7.avg + 'ml' : '') + '</div>' +
+      '<div class="tiny" style="color:var(--ink-3);line-height:1.6">' + esc(wLine) + (w7 ? ' · 최근 7일 평균 ' + nf(w7.avg) + 'ml' : '') + '</div>' +
       (an.length ? '<div class="tiny" style="margin-top:6px;color:var(--ink-2)">' + esc(an[0]) + '</div>' : '') +
       '</div>' +
       (drinkEst() ? '<div style="margin-top:8px"><button class="btn btn-line btn-sm" data-iact="w-quick">물 마셨습니다 · 1회 +' + drinkEst().ml + 'ml (추정)</button></div>' : '') +
       '<div class="sec-head"><h2 data-fold-label="급여·칼로리">오늘의 급여 · 칼로리</h2><span class="rule"></span><span class="side"><button class="linkbtn" data-act="route" data-v="food">상세 보기</button></span></div>' +
       '<div class="card" style="padding:14px 18px;cursor:pointer" data-act="route" data-v="food">' +
       meter('오늘 섭취 칼로리', tk.recs.length ? Math.round(tk.kcal) : null, m && m.mer ? m.mer : 0, 'kcal', '참고 권장') +
-      '<div class="tiny" style="color:var(--ink-3);line-height:1.6">' + fLine + (k7 ? ' · 최근 7일 평균 ' + k7.avg + 'kcal' : '') + '</div>' +
+      '<div class="tiny" style="color:var(--ink-3);line-height:1.6">' + fLine + (k7 ? ' · 최근 7일 평균 ' + nf(k7.avg) + 'kcal' : '') + '</div>' +
       '</div>';
   }
 
@@ -358,7 +359,7 @@ window.DS_PET_INTAKE = (function () {
       (t.goal == null ? '<div class="tiny" style="color:var(--ink-3)">' + esc(t.reason || '') + ' 몸무게 기록을 먼저 등록해 주시길 바랍니다. 임의로 만든 값은 보여 드리지 않습니다.</div>' : '') +
       (ach ? stat('목표 대비', (ach.lack ? '−' + ach.lack : '+' + ach.over) + '<small>ml · 달성률 ' + ach.rate + '%</small>') : '') +
       (t.basis ? '<div class="tiny" style="color:var(--ink-3);line-height:1.7">하루 목표 계산 기준(한 번에 마시는 양이 아닙니다) — 체중 ' + t.basis.weightKg + 'kg(' + esc(fmtLong(t.basis.weightDate)) + ' 측정) × ' + t.basis.perKg + 'ml/kg' + (t.basis.foodWaterMl != null ? ' · 음식 수분 ' + t.basis.foodWaterMl + 'ml 제외' : ' · 사료 수분 함량 미등록 (추정하지 않습니다)') + (t.basis.adj && t.basis.adj.length ? ' · ' + esc(t.basis.adj.join(', ')) : '') + '. 수의학적 일반 참고 범위이며 처방이 아닙니다.</div>' : '') +
-      stat('최근 7일 평균', w7 ? w7.avg + '<small>ml · 기록 ' + w7.days + '일</small>' : '—') +
+      stat('최근 7일 평균', w7 ? nf(w7.avg) + '<small>ml · 기록 ' + w7.days + '일</small>' : '—') +
       stat('최근 30일 평균', w30 ? w30.avg + '<small>ml · 기록 ' + w30.days + '일</small>' : '—') +
       '</div>' +
       cfgCard(t) +
@@ -389,12 +390,12 @@ window.DS_PET_INTAKE = (function () {
     return '' +
       '<div class="sec-head"><h2>급여 · 칼로리</h2><span class="rule"></span><span class="side"><button class="btn btn-primary btn-sm" data-iact="f-add">＋ 사료 등록</button></span></div>' +
       '<div class="card" style="padding:14px 18px">' +
-      stat('오늘 총 섭취 칼로리', tk.recs.length ? Math.round(tk.kcal) + '<small>kcal</small>' : '기록 없음') +
-      stat('오늘 총 급여량', tk.recs.length ? Math.round(tk.grams) + '<small>g · ' + tk.recs.length + '회</small>' : '—') +
-      stat('참고 권장 칼로리', m ? (m.mer ? m.mer + '<small>kcal · RER ' + m.rer + '</small>' : '—') : '—') +
+      stat('오늘 총 섭취 칼로리', tk.recs.length ? nf(Math.round(tk.kcal)) + '<small>kcal</small>' : '기록 없음') +
+      stat('오늘 총 급여량', tk.recs.length ? nf(Math.round(tk.grams)) + '<small>g · ' + tk.recs.length + '회</small>' : '—') +
+      stat('참고 권장 칼로리', m ? (m.mer ? nf(m.mer) + '<small>kcal · RER ' + m.rer + '</small>' : '—') : '—') +
       (m && !m.mer ? '<div class="tiny" style="color:var(--ink-3)">' + esc(m.note) + ' <button type="button" class="linkbtn" data-act="route" data-v="profile" data-ds-new="2026-11-16">프로필에서 입력하기</button></div>' : '') +
-      (k7 ? stat('최근 7일 평균', k7.avg + '<small>kcal · 기록 ' + k7.days + '일</small>') : '') +
-      (k30 ? stat('최근 30일 평균', k30.avg + '<small>kcal · 기록 ' + k30.days + '일</small>') : '') +
+      (k7 ? stat('최근 7일 평균', nf(k7.avg) + '<small>kcal · 기록 ' + k7.days + '일</small>') : '') +
+      (k30 ? stat('최근 30일 평균', nf(k30.avg) + '<small>kcal · 기록 ' + k30.days + '일</small>') : '') +
       '<div class="tiny" style="color:var(--ink-3);line-height:1.7">권장 칼로리는 체중과 중성화 여부가 있을 때만 RER/MER 일반식으로 계산한 참고 값입니다. ' + (window.DS_PET_REF ? '계수는 ' + esc(window.DS_PET_REF.source) + ' 기준이고, ' + esc(window.DS_PET_REF.checked) + '에 확인했습니다.' : '') + ' 성장기·임신·수유 중이거나 질환 관리 중에는 맞지 않을 수 있으니 급여량은 수의사와 상담해 주시길 바랍니다.</div>' +
       '</div>' +
       '<div class="sec-head"><h2>오늘 사료별 비중</h2><span class="rule"></span></div>' +
@@ -402,7 +403,7 @@ window.DS_PET_INTAKE = (function () {
         '<div style="margin-bottom:8px"><div class="row" style="justify-content:space-between"><span class="tiny" style="font-weight:600">' + esc(x.label) + '</span><span class="mono" style="font-size:12px">' + x.kcal + 'kcal</span></div><div style="height:6px;background:var(--line);border-radius:3px;margin-top:4px"><div style="height:6px;border-radius:3px;background:var(--green,#A8432F);width:' + Math.max(Math.round(x.kcal / splitMax * 100), 3) + '%"></div></div></div>').join('') : '<div class="tiny" style="color:var(--ink-3)">아직 칼로리를 계산한 급여 기록이 없습니다. 아래에 사료를 등록하고 급여 기록의 사료명과 양(g)을 맞추면 자동으로 계산됩니다.</div>') + '</div>' +
       '<div class="sec-head"><h2>급여 기록 · 칼로리 연결</h2><span class="rule"></span></div>' +
       '<div class="card mi-list">' + (linked.length ? linked.map((l) =>
-        '<div class="act-row"><div class="act-ic">' + petIc('kcal') + '</div><div style="flex:1"><div style="font-size:13px;font-weight:600">' + esc(l.name) + ' · ' + Math.round(l.kcal) + 'kcal</div><div class="tiny" style="color:var(--ink-3)">' + esc(fmtLong(l.ts)) + ' ' + esc(hhmm(new Date(l.ts))) + ' · ' + (l.grams || l.amount || '?') + 'g × ' + (l.perG || '?') + 'kcal/g (그때 기준 그대로)</div></div><button class="linkbtn" data-iact="l-detach" data-v="' + l.id + '">연결 해제</button></div>').join('')
+        '<div class="act-row"><div class="act-ic">' + petIc('kcal') + '</div><div style="flex:1"><div style="font-size:13px;font-weight:600">' + esc(l.name) + ' · ' + nf(Math.round(l.kcal)) + 'kcal</div><div class="tiny" style="color:var(--ink-3)">' + esc(fmtLong(l.ts)) + ' ' + esc(hhmm(new Date(l.ts))) + ' · ' + (l.grams || l.amount || '?') + 'g × ' + (l.perG || '?') + 'kcal/g (그때 기준 그대로)</div></div><button class="linkbtn" data-iact="l-detach" data-v="' + l.id + '">연결 해제</button></div>').join('')
         : '<div class="empty" style="padding:22px"><p>칼로리가 계산된 급여 기록이 없습니다.</p></div>') +
         (unlinked.length ? '<div style="padding:8px 16px 2px;border-top:1px solid var(--line)"><div class="tiny" style="margin-bottom:6px;color:var(--ink-3)">사료 목록과 연결되지 않은 최근 급여 기록입니다. g당 칼로리가 없으면 자동으로 계산하지 않습니다.</div>' +
           unlinked.map((l) => '<div class="act-row"><div class="act-ic">' + petIc('unknown') + '</div><div style="flex:1"><div style="font-size:13px;font-weight:600">' + esc(l.name) + '</div><div class="tiny" style="color:var(--ink-3)">' + esc(fmtLong(l.ts)) + ' · ' + l.amount + 'g</div></div><button class="linkbtn" data-iact="l-attach" data-v="' + l.id + '">사료 연결</button></div>').join('') + '</div>' : '') + '</div>' +
@@ -444,8 +445,8 @@ window.DS_PET_INTAKE = (function () {
       '<div class="grid2" style="margin-top:10px"><div class="field"><label>사료명</label><input class="input" id="if-name" value="' + (e ? esc(e.name) : '') + '" placeholder="예: A 사료"></div>' +
       '<div class="field"><label>제조사 (선택)</label><input class="input" id="if-maker" value="' + (e ? esc(e.maker || '') : '') + '"></div></div>' +
       '<div class="field" style="margin-top:10px"><label>사료 종류</label><div class="seg" id="if-type">' + FOOD_TYPES.map((x) => '<button class="' + ((e ? e.type : '건식') === x ? 'on' : '') + '" data-iact="f-type" data-v="' + x + '">' + x + '</button>').join('') + '</div></div>' +
-      '<div class="grid2" style="margin-top:10px"><div class="field"><label>총중량 (g)</label><input class="input" id="if-g" type="number" min="1" inputmode="numeric" value="' + (e ? e.totalG : '') + '" placeholder="예: 2000"></div>' +
-      '<div class="field"><label>총칼로리 (kcal)</label><input class="input" id="if-k" type="number" min="1" inputmode="numeric" value="' + (e ? e.totalKcal : '') + '" placeholder="예: 7600"></div></div>' +
+      '<div class="grid2" style="margin-top:10px"><div class="field"><label>총중량 (g)</label><input class="input" id="if-g" type="text" maxlength="9" data-comma inputmode="numeric" value="' + (e && e.totalG ? Number(e.totalG).toLocaleString('ko-KR') : '') + '" placeholder="예: 2,000"></div>' +
+      '<div class="field"><label>총칼로리 (kcal)</label><input class="input" id="if-k" type="text" maxlength="9" data-comma inputmode="numeric" value="' + (e && e.totalKcal ? Number(e.totalKcal).toLocaleString('ko-KR') : '') + '" placeholder="예: 7,600"></div></div>' +
       '<div class="statline"><span class="k">1g당 칼로리</span><span class="v" id="if-perg">' + (e ? e.perG + '<small>kcal</small>' : '—') + '</span></div>' +
       '<div class="field" style="margin-top:10px"><label>수분 함량 % (선택 — 아는 경우만)</label><input class="input" id="if-mo" type="number" min="0" max="100" inputmode="numeric" value="' + (e && e.moisture != null ? e.moisture : '') + '" placeholder="예: 10 (건식) / 80 (습식)"></div>' +
       '<div class="field" style="margin-top:10px"><label>메모</label><input class="input" id="if-memo" value="' + (e ? esc(e.memo || '') : '') + '"></div>' +
@@ -474,8 +475,8 @@ window.DS_PET_INTAKE = (function () {
   }
   function updFood() {
     const el = document.getElementById('if-perg');
-    const g = Number((document.getElementById('if-g') || {}).value);
-    const k = Number((document.getElementById('if-k') || {}).value);
+    const g = Number(String((document.getElementById('if-g') || {}).value || '').replace(/,/g, ''));
+    const k = Number(String((document.getElementById('if-k') || {}).value || '').replace(/,/g, ''));
     const pg = perGram(g, k);
     if (el) el.innerHTML = pg ? pg + '<small>kcal</small>' : '—';
   }
@@ -494,8 +495,8 @@ window.DS_PET_INTAKE = (function () {
   }
   function saveFood(editId) {
     const name = ((document.getElementById('if-name') || {}).value || '').trim();
-    const g = Number((document.getElementById('if-g') || {}).value);
-    const k = Number((document.getElementById('if-k') || {}).value);
+    const g = Number(String((document.getElementById('if-g') || {}).value || '').replace(/,/g, ''));
+    const k = Number(String((document.getElementById('if-k') || {}).value || '').replace(/,/g, ''));
     const pg = perGram(g, k);
     if (!name || !pg) { toast('사료명·총중량·총칼로리를 확인해 주시길 바랍니다'); return; }
     const typeBtn = document.querySelector('#if-type .on');

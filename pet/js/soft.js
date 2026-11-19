@@ -221,3 +221,15 @@ window.PetSoft = (function () {
   });
   return { hero, fold, quick, guide };
 })();
+
+/* 큰 숫자 입력 칸의 천 단위 쉼표(2026-11-19 대표 지시 「쉼표는 서비스 내 숫자에 모두」) — data-comma 가 붙은 칸.
+   화면에 보이는 글자만 꾸밉니다. 저장할 때는 숫자만 남겨 읽습니다. */
+(function () {
+  function fmt(el) {
+    var d = String(el.value || '').replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, ''), v = d ? Number(d).toLocaleString('ko-KR') : '';
+    if (el.value !== v) { el.value = v; try { el.setSelectionRange(v.length, v.length); } catch (e) {} }
+  }
+  document.addEventListener('input', function (e) { var t = e.target; if (t && t.matches && t.matches('input[data-comma]')) fmt(t); }, true);
+  document.addEventListener('focusin', function (e) { var t = e.target; if (t && t.matches && t.matches('input[data-comma]')) fmt(t); }, true);
+  window.DS_COMMA = { fmt: fmt };
+})();

@@ -1,3 +1,8 @@
+## v3.53.234 — Set permissions for each person you share care with (2026-11-19)
+
+- In My account ▸ Sharing, you can turn View, Add, Edit and Delete on or off for each person who shares Care with you.
+- Money given and received and the business list in Ledger now group by date with simple bars, and large numbers in Care, such as vet and grooming costs, show thousands separators.
+- After saving a vet cost in Care, "Add to Ledger" opens the new Ledger screen with the fields filled in.
 ## v3.53.233 — Ledger screens are easier to scan (2026-11-19)
 
 - Ledger lists for records, fixed costs, assets and reports now use date groups, category marks and bars, and tapping a row opens that record.
