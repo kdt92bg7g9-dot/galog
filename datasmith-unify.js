@@ -76,6 +76,14 @@
     [].forEach.call(bar.querySelectorAll('[data-t]'), function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-t') === tab)); });
     var cr = document.getElementById('ds-crumb');
     if (cr) cr.remove();
+    /* 돌봄(2026-11-19 대표 지시 「장부처럼 보기 좋게」): 관리 · 입력은 카드 목록 대신 위쪽 알약 줄 + 바로 첫 화면(장부의 「가계부 기록 · 고정비 · 자산」과 같은 모양) */
+    if (SVC === 'pet' && sub && !hub && (tab === 'input' || tab === 'manage')) {
+      var row = el('<div id="ds-crumb" class="ds-chiprow" role="tablist">' + REG[tab].map(function (it) { return '<button type="button" role="tab" data-chip="' + esc(it[0]) + '" class="' + (it[1] === sub ? 'on' : '') + '" aria-selected="' + (it[1] === sub) + '">' + esc(it[1]) + '</button>'; }).join('') + '</div>');
+      row.addEventListener('click', function (e) { var b = e.target.closest('[data-chip]'); if (b) go(b.getAttribute('data-chip')); });
+      bar.parentNode.insertBefore(row, bar.nextSibling);
+      try { var on = row.querySelector('.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e2) {}
+      return;
+    }
     if (sub && !hub && (tab === 'input' || tab === 'manage')) {
       var c = el('<div id="ds-crumb" class="ds-crumb"><button type="button" class="ds-btn" data-hub="' + tab + '">‹ ' + TABS.filter(function (t) { return t[0] === tab; })[0][1] + '</button><b>' + esc(sub) + '</b></div>');
       c.querySelector('button').addEventListener('click', function () { openHub(tab); });
@@ -99,6 +107,7 @@
       bar = el('<div id="ds-tabs" class="ds-tabs" role="tablist" aria-label="' + LABEL + ' 메뉴">' + TABS.map(function (t) { return '<button type="button" role="tab" data-t="' + t[0] + '" aria-selected="false">' + t[1] + '</button>'; }).join('') + '</div>');
       bar.addEventListener('click', function (e) {
         var b = e.target.closest('[data-t]'); if (!b) return; var t = b.getAttribute('data-t');
+        if (SVC === 'pet' && (t === 'input' || t === 'manage')) { var cur0 = current(); if (cur0.tab !== t) go(REG[t][0][0]); return; }
         if (t === 'input' || t === 'manage') { document.getElementById('ds-hub') && document.documentElement.getAttribute('data-ds-hub') && last === 'hub:' + t ? (closeHub(), last = '', ensure()) : openHub(t); last = 'hub:' + t; return; }
         go(REG[t]);
       });

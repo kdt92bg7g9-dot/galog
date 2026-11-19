@@ -370,3 +370,11 @@ html[data-ds-service="cv"][data-ds-theme="dark"] .irtable td.ir-v{color:var(--in
 html[data-ds-service="cv"][data-ds-theme="dark"] .pv-bar__b{background:var(--u-surf);color:var(--u-ink)}
 html[data-ds-service="cv"][data-ds-theme="dark"] .itemrow:active{background:var(--u-bg)}
 /* <<< GENERATED */
+
+/* 돌봄 관리 · 입력: 장부처럼 위쪽 알약 줄(2026-11-19) */
+.ds-chiprow{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 6px;margin:0 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.ds-chiprow::-webkit-scrollbar{display:none}
+.ds-chiprow button{flex:none;min-height:42px;padding:0 18px;border-radius:999px;border:1.5px solid var(--u-hair2);background:var(--u-surf);color:var(--u-ink);font:inherit;font-size:15px;font-weight:600;white-space:nowrap;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.ds-chiprow button.on{background:var(--u-ink);color:var(--u-surf);border-color:var(--u-ink);font-weight:800}
+.ds-chiprow button:focus-visible{outline:2px solid var(--u-acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.ds-chiprow button{transition:none}}

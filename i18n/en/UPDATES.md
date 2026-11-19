@@ -1,3 +1,6 @@
+## v3.53.201 — Care's Manage tab now works like Ledger (2026-11-19)
+
+- Tapping Manage in Care opens a row of pill buttons (Bulk edit, Shared care, Ingredient check, Feeding & calories and more) with the first screen ready below.
 ## v3.53.200 — The Galog logo on Home (2026-11-19)
 
 - The Galog logo now sits at the top left of Home, and the small Galog wordmark is no longer cut off.
