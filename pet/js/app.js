@@ -793,12 +793,12 @@ function viewLog() {
 
   <div class="card card-pad" style="padding:16px 18px 14px;margin-bottom:16px">
     <div class="row" style="gap:8px;flex-wrap:nowrap">
-      <input class="input" id="quickInput" placeholder="먹인 것 이름 · Enter로 기록" style="height:42px;flex:1 1 auto;min-width:0" enterkeyhint="done">
+      <input class="input" id="quickInput" placeholder="급여한 음식 이름 · Enter로 기록" style="height:42px;flex:1 1 auto;min-width:0" enterkeyhint="done">
       <button class="btn btn-primary" style="height:42px;flex:none;white-space:nowrap" data-act="quick-save">기록</button>
     </div>
-    <p class="tiny muted" style="margin:8px 2px 0">전에 기록한 이름이면 그때의 종류·양·브랜드로 바로 기록하고, 처음 기록하는 이름이면 종류와 양을 고르는 창이 열립니다.</p>
+    <p class="tiny muted" style="margin:8px 2px 0">전에 기록한 이름이면 그때의 종류·양·브랜드로 바로 기록하고, 처음 기록하는 이름이면 종류와 양을 선택하는 창이 열립니다.</p>
     <div class="quick-chips" style="margin-top:10px">
-      <span class="tiny muted" style="white-space:nowrap;padding-top:6px">자주 먹인 것</span>
+      <span class="tiny muted" style="white-space:nowrap;padding-top:6px">자주 급여한 음식</span>
       ${recent.map(l => `<button class="qc" data-act="chip-save" data-id="${l.id}">
         ${l.risk >= 40 ? '<span class="r"></span>' : ''}${esc(l.name)}</button>`).join('')}
       <button class="qc" data-act="quick-add" style="border-style:dashed">＋ 직접 입력</button>
@@ -929,7 +929,7 @@ function dtLocal(d){const p=function(n){return String(n).padStart(2,'0')};return
 
 function saveLogFromSheet() {
   const name = ($('#ql-name').value || '').trim();
-  if (!name) { toast('먹인 것을 먼저 입력해 주시길 바랍니다'); $('#ql-name').focus(); return; }
+  if (!name) { toast('급여한 음식을 먼저 입력해 주시길 바랍니다'); $('#ql-name').focus(); return; }
   const type = $('#ql-type-val').value || '사료';
   const amount = Number($('#ql-amt').value) || 0;
   const unit = $('#ql-unit').value;
@@ -2777,10 +2777,10 @@ document.addEventListener('click', (e) => {
     case 'quick-save': {
       const inp = $('#quickInput');
       const name = inp ? inp.value.trim() : '';
-      if (!name) { toast('먹인 것을 먼저 입력해 주시길 바랍니다'); if (inp) inp.focus(); break; }
+      if (!name) { toast('급여한 음식을 먼저 입력해 주시길 바랍니다'); if (inp) inp.focus(); break; }
       /* 2026-11-12 대표 지시: 예전에는 이름만 받고 종류·양·브랜드는 「가장 최근 기록」을 따라갔습니다.
          → 전에 적은 적 있는 이름이면 그 기록의 종류·양·브랜드·성분으로 바로 기록하고,
-           처음 기록하는 이름이면 종류·양·브랜드를 고르는 창을 이름이 채워진 채로 엽니다. */
+           처음 기록하는 이름이면 종류·양·브랜드를 선택하는 창을 이름이 채워진 채로 엽니다. */
       const same = S.logs.slice().sort((a, b) => new Date(b.ts) - new Date(a.ts)).find(l => String(l.name || '').trim().toLowerCase() === name.toLowerCase());
       if (same) { quickSave(same.name, same.type, same.amount, same.unit, same.ingredients, same.brand); break; }
       if (inp) inp.value = '';

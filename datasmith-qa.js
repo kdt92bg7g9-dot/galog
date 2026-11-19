@@ -489,7 +489,7 @@
       if (op === 'move') { var Wm = when(t.replace(String(x.n), ' ')); to = Wm && Wm.day ? Wm.day : ''; if (to) o.label = '「' + x.n + '」 ' + x.k + ' · ' + to.slice(5).replace('-', '/') + '로 옮기기'; }
       o.svc = 'nav'; o.href = '/?cal=1&day=' + encodeURIComponent(x.day || '') + '&edit=' + encodeURIComponent(x.id) + (op === 'del' ? '&del=1' : '') + (to ? '&to=' + to : ''); return o;
     }
-    if (x.s === 'pet') { o.svc = 'pet'; o.act = 'view'; o.view = x.view; o.pet = ''; o.label = '「' + x.n + '」 ' + x.k + ' 기록 열기 — 줄을 누르면 고치거나 지울 수 있습니다'; return o; }
+    if (x.s === 'pet') { o.svc = 'pet'; o.act = 'view'; o.view = x.view; o.pet = ''; o.label = '「' + x.n + '」 ' + x.k + ' 기록 열기 — 줄을 누르면 수정하거나 삭제할 수 있습니다'; return o; }
     if (x.s === 'project' && op === 'edit' && /날짜|기한|마감|미뤄|미루|당겨|옮/.test(t)) { var Wp = when(t.replace(String(x.n), ' ')); if (Wp && Wp.day) { o.to = Wp.day; o.label = '「' + x.n + '」 계획 · 날짜를 ' + Wp.day.slice(5).replace('-', '/') + '로 수정'; } }
     o.svc = x.s; o.act = 'rec'; o.rect = x.t || ''; if (x.s === 'project' && op === 'done') o.label = '「' + x.n + '」 계획 · 끝냄으로 표시'; if (x.s === 'envelope' && op === 'view') o.label = '「' + x.n + '」 님과 주고받은 경조사 보기'; return o;
   }
@@ -681,13 +681,13 @@
         label: (pet ? pet + ' · ' : '') + '행동 기록 — ' + kind[0] + (parts.length ? ' · ' + parts.join(', ') : '') + (lv ? ' · ' + lv : '') + (mins ? ' · ' + (mins >= 60 && mins % 60 === 0 ? mins / 60 + '시간' : mins + '분') + ' 전' : '') });
     }
     /* 화면 열기: 「가계부 열기」「운동 보기」「알림 설정」 같은 이동 명령 */
-    var NAV = [[/가계부|자산/, '/asset/', '장부'], [/반려동물|펫/, '/pet/', '돌봄'], [/이력서/, '/cv/', '이력서'], [/운동/, '/workout/', '스포츠'], [/경조사/, '/envelope/', '경조사'], [/사업|매출\s*장부|손익/, '/business/', '사업'],
+    var NAV = [[/가계부|(?<!경조사\s?)장부|자산/, '/asset/', '장부'], [/반려동물|펫|돌봄/, '/pet/', '돌봄'], [/이력서/, '/cv/', '이력서'], [/운동/, '/workout/', '스포츠'], [/경조사/, '/envelope/', '경조사'], [/사업|매출\s*장부|손익/, '/business/', '사업'],
       [/메모지|메모판|포스트잇/, '/?cal=1', '캘린더 메모'], [/프로젝트|큰\s*계획/, '/project/', '계획서'], [/공방/, '/workshop/', '내 공방'], [/커뮤니티/, '/community/', '커뮤니티'], [/알림\s*설정/, '/account.html#notif', '알림 설정'], [/플랜|구독|요금/, '/account.html#plans', '플랜'], [/내\s*계정|설정/, '/account.html', '내 계정']].filter(function (r) { return !QA_CLOSED.test(String(r[1])); });
     /* 서비스 이름만 적으면(「계획서」「가계부」「반려동물 바로 가기」) 그 서비스 바로 가기 — 메모지보다 먼저(2026-11-16 대표 지시) */
     var nm0 = t.trim(), nmV = /\s*(내역\s*보기|내역|목록|기록\s*보기|바로\s*가기|새로\s*쓰기|쓰기|만들기|작성하기|작성|시작하기|열어\s*줘|보여\s*줘|들어가기|들어가|열기|열어|가기|가자|보기|켜\s*줘|이동|화면)\s*$/;
     for (var nk = 0; nk < 3 && nmV.test(nm0); nk++) nm0 = nm0.replace(nmV, '');
     nm0 = nm0.replace(/\s+/g, '');
-    var NAME1 = [[/^(가계부|자산|asset)$/i, '/asset/', '장부'], [/^(반려동물|펫|pet)$/i, '/pet/', '돌봄'], [/^(이력서|cv)$/i, '/cv/', '이력서'], [/^(운동|workout)$/i, '/workout/', '스포츠'],
+    var NAME1 = [[/^(가계부|장부|자산|asset)$/i, '/asset/', '장부'], [/^(반려동물|펫|돌봄|pet)$/i, '/pet/', '돌봄'], [/^(이력서|cv)$/i, '/cv/', '이력서'], [/^(운동|workout)$/i, '/workout/', '스포츠'],
       [/^(경조사|envelope)$/i, '/envelope/', '경조사'], [/^(매출[·.]?손익|매출|손익|사업|business)$/i, '/business/', '매출·손익'], [/^(메모판|메모지|메모장|포스트잇)$/, '/?cal=1', '캘린더 메모'],
       [/^(공방|내공방)$/, '/workshop/', '내 공방'], [/^커뮤니티$/, '/community/', '커뮤니티'], [/^(플랜|요금제)$/, '/account.html#plans', '플랜'], [/^(내계정|설정)$/, '/account.html', '내 계정']].filter(function (r) { return !QA_CLOSED.test(String(r[1])); });
     NAME1.push([/^(계획서|계획|프로젝트|project)$/i, '/project/', '계획서']);
@@ -703,7 +703,7 @@
     /* 경조사 */
     var who = '';
     if (ENV.test(t)) { var wt = strip(t, mm.raw); if (P) wt = wt.replace(P.raw, ' '); wt = wt.replace(/축의금|부의금|조의금|결혼식|장례식?|조문|돌잔치|경조사|청첩장|부조|보냄|보냈음|보냈다|냈음|냈다|줬음|줬다|받았음|받았다|받음|받은|보낸|에게|한테|님|씨|\d+|만원|원/g, ' ').replace(/\s+/g, ' ').trim(); if (/^[가-힣○△]{2,4}$/.test(wt)) who = wt; }
-    if (ENV.test(t)) add({ svc: 'envelope', act: /받았|받은|받음|들어온/.test(t) ? 'recin' : 'recout', amt: amt, who: who, conf: 2, label: (/받았|받은|받음|들어온/.test(t) ? '받은' : '보낸') + ' 경조사비' + (who ? ' · ' + who : '') + (amt ? ' ' + amt.toLocaleString('ko-KR') + '원' : '') + (who ? '' : ' — 이름은 직접 적습니다') });
+    if (ENV.test(t)) add({ svc: 'envelope', act: /받았|받은|받음|들어온/.test(t) ? 'recin' : 'recout', amt: amt, who: who, conf: 2, label: (/받았|받은|받음|들어온/.test(t) ? '받은' : '보낸') + ' 경조사비' + (who ? ' · ' + who : '') + (amt ? ' ' + amt.toLocaleString('ko-KR') + '원' : '') + (who ? '' : ' — 이름은 직접 입력합니다') });
     /* 사업 */
     /* 매출·손익을 쓰는 회원(Business 플랜·초대받은 멤버, 2026-11-16 대표 지적 「광고비 50000원 집행」이 가계부로만 감):
        가게에서 주로 쓰는 비용 낱말이면 매출·손익 비용도 함께 보여 고르게 합니다(가계부 지출과 같이 확신이면 고르는 창이 뜸) */
@@ -894,7 +894,7 @@
     var hit = res.list.filter(function (o) { return o.svc === best.svc && (!best.act || o.act === best.act || o.svc === 'asset'); })[0];
     if (!hit || (hit.svc === 'memo' && hit.act === 'remind')) return res;
     if (hit.svc === 'asset' && best.cat && hit.act === 'expense') hit.cat = best.cat;
-    hit.conf = 2; hit.label += ' · 지난번에 고른 곳';
+    hit.conf = 2; hit.label += ' · 지난번에 선택한 곳';
     return { top: hit, list: res.list, ambiguous: false, fixed: res.fixed };
   }
 
@@ -939,7 +939,7 @@
   function remember(x) { x.at = Date.now(); ls('ds.qa.last', JSON.stringify(x)); }
   function undoLast(o) {
     var L = o.last;
-    if (!L) { say('최근 하루 안에 이 화면에서 남긴 기록이 없습니다. 각 서비스의 기록 목록에서 고치거나 지울 수 있습니다.'); return; }
+    if (!L) { say('최근 하루 안에 이 화면에서 남긴 기록이 없습니다. 각 서비스의 기록 목록에서 수정하거나 삭제할 수 있습니다.'); return; }
     if (L.kind === 'memo' || L.kind === 'event') {
       if (o.act === 'edit') { location.href = L.kind === 'memo' ? '/?cal=1' : '/?cal=1'; return; }
       if (!window.confirm(L.label + '을(를) 지우시겠습니까?\n지우면 되돌릴 수 없습니다.')) return;
@@ -1109,9 +1109,9 @@
     v = String(v || '').trim(); if (!v) return say(base());
     if (window.DS_LOCAL_CMD) { var lp = null; try { lp = window.DS_LOCAL_CMD(v, true); } catch (e) { lp = null; } if (lp) return say('→ <b>' + esc(String(lp)) + '</b>'); }
     var r = memApply(v, classify(v)), t = r.top;
-    say((r.fixed.length ? '<span class="fx">' + esc(r.fixed.join(', ')) + '</span> ' : '') + (r.ambiguous ? '기록을 누르면 어디에 남길지 고릅니다' : '→ <b>' + esc(t.svc === 'memo' ? '캘린더 메모' : SVC_KO[t.svc]) + '</b> · ' + esc(t.label) + (locked(t) ? ' <span class="lk">지금 플랜에 없음</span>' : '')));
+    say((r.fixed.length ? '<span class="fx">' + esc(r.fixed.join(', ')) + '</span> ' : '') + (r.ambiguous ? '기록을 누르면 어디에 남길지 선택합니다' : '→ <b>' + esc(t.svc === 'memo' ? '캘린더 메모' : SVC_KO[t.svc]) + '</b> · ' + esc(t.label) + (locked(t) ? ' <span class="lk">지금 플랜에 없음</span>' : '')));
   }
-  function base() { return '한 줄로 적으면 알맞은 곳에 바로 기록합니다. <button type="button" class="ds-qa-how">사용법 보기</button>'; }
+  function base() { return '한 줄로 입력하면 알맞은 곳에 바로 기록합니다. <button type="button" class="ds-qa-how">사용법 보기</button>'; }
   var demoT = 0, pt = 0;
   function demo(open) {
     var box = document.getElementById('ds-qa-demo'); if (!box) return;
@@ -1133,28 +1133,28 @@
      · 예의 「보리」는 등록한 첫 반려동물 이름으로 바꿔 보여 줍니다. */
   var CMDS = [
     ["asset", "장부", [
-      ["점심 9,000원", "lunch $12", "지출로 적습니다", "asset", "expense"],
+      ["점심 9,000원", "lunch $12", "지출로 기록합니다", "asset", "expense"],
       ["택시비 1만2천원", "taxi $23.40", "「만·천」 같은 한글 금액도 읽습니다", "asset", ""],
-      ["양파 3,000원", "onions $3", "품목 이름만 적어도 분류(식비)를 골라 둡니다", "asset", "expense"],
-      ["운동화 30만원 3개월 할부", "sneakers $300 over 3 months", "무이자 할부 — 총액을 달마다 나눠 적습니다", "asset", "expense"],
-      ["월급 300만원 들어옴", "salary $4,200", "「들어옴·받음」은 수입으로 적습니다", "asset", "income"],
-      ["용돈 5만원 받음", "got paid $300 freelance", "수입으로 적습니다", "asset", "income"],
-      ["노트북 자산 등록", "add laptop to assets", "가진 물건(자산)으로 등록합니다", "asset", "item"],
+      ["양파 3,000원", "onions $3", "품목 이름만 입력해도 분류(식비)를 선택해 둡니다", "asset", "expense"],
+      ["운동화 30만원 3개월 할부", "sneakers $300 over 3 months", "무이자 할부 — 총액을 달마다 나눠 기록합니다", "asset", "expense"],
+      ["월급 300만원 들어옴", "salary $4,200", "「들어옴·받음」은 수입으로 기록합니다", "asset", "income"],
+      ["용돈 5만원 받음", "got paid $300 freelance", "수입으로 기록합니다", "asset", "income"],
+      ["노트북 자산 등록", "add laptop to assets", "보유 물건(자산)으로 등록합니다", "asset", "item"],
       ["이번달 지출 내역", "open budget", "지출 내역 화면을 엽니다", "nav", ""],
       ["축의금 10만원", "wedding gift $200", "보낸 경조사비", "envelope", "recout"],
       ["부의금 오만원 보냄", "sent condolence money $100", "보낸 부의금", "envelope", "recout"],
       ["결혼식 축의금 받음 20만원", "received wedding gift $100", "받은 경조사비", "envelope", "recin"],
-      ["오늘 매출 30만원", "sales $1,200", "매출로 적습니다", "business", "revenue"],
-      ["재료비 8만원", "ingredients $80", "원가로 적습니다", "business", "cogs"],
-      ["임대료 150만원 사업", "shop supplies $30", "가게 비용으로 적습니다", "business", "expense"],
+      ["오늘 매출 30만원", "sales $1,200", "매출로 기록합니다", "business", "revenue"],
+      ["재료비 8만원", "ingredients $80", "원가로 기록합니다", "business", "cogs"],
+      ["임대료 150만원 사업", "shop supplies $30", "사업 비용으로 기록합니다", "business", "expense"],
       ["계획서 만들기", "open project", "새 계획을 만드는 화면을 엽니다", "nav", ""],
-      ["출산 준비 백일해 주사 맞기", "Baby prep: book hospital tour", "그 계획에 할 일로 더합니다", "project", "task"]]],
+      ["출산 준비 백일해 주사 맞기", "Baby prep: book hospital tour", "그 계획에 할 일로 추가합니다", "project", "task"]]],
     ["pet", "돌봄", [
       ["보리 사료 50g", "Bori food 50g", "밥 기록 — 「보리」 자리에 아이 이름", "pet", "food"],
       ["보리 간식 줬음", "gave Bori a treat", "간식 기록", "pet", "food"],
       ["보리 물 200ml", "Bori water 200ml", "물 기록", "pet", "water"],
       ["산책 시작", "start walk", "산책 타이머를 바로 켭니다", "pet", "walk-start"],
-      ["보리 산책 30분", "Bori walk 30 min", "다녀온 산책을 적습니다", "pet", ""],
+      ["보리 산책 30분", "Bori walk 30 min", "다녀온 산책을 기록합니다", "pet", ""],
       ["보리 응가 함", "Bori pooped", "대변 기록(「설사함」도 됩니다)", "pet", "poop"],
       ["보리 얼굴 긁음", "Bori scratched face", "행동 기록(긁기·핥기 등)", "pet", "behavior"],
       ["보리 체중 5.2kg", "Bori weighs 4.2kg", "몸무게 기록", "pet", "weight"],
@@ -1171,28 +1171,25 @@
     ["rec", "내 기록 수정 · 덧붙이기", [
       ["노트북 처분", "sell laptop", "내가 등록한 물건 이름 + 처분 — 그 물건의 처분 화면", null, ""],
       ["노트북 사진 추가", "add a photo to laptop", "그 물건의 수정 화면(사진·메모 덧붙이기)", null, ""],
-      ["점심 수정", "edit lunch", "가계부 메모의 첫 낱말 + 수정 — 가장 최근 그 기록", null, ""],
+      ["점심 수정", "edit lunch", "장부 메모의 첫 낱말 + 수정 — 가장 최근 그 기록", null, ""],
       ["김민수 축의금 수정", "edit Alex wedding gift", "경조사 이름 + 수정·삭제 — 그 사람의 최근 기록", null, ""],
-      ["보리 급여 수정", "edit Bori food", "반려동물 기록을 고치거나 지울 수 있는 목록", null, ""],
+      ["보리 급여 수정", "edit Bori food", "반려동물 기록을 수정하거나 삭제할 수 있는 목록", null, ""],
       ["가을 이사 계획 수정", "edit Fall move plan", "계획 이름 + 수정 — 그 계획의 수정 창", null, ""]]],
     ["scr", "화면·설정 바로 가기", [
       ["장부 예산 정하기", "budget limits", "기능 이름 + 열기·정하기·설정 — 그 화면으로 바로", null, ""],
       ["치과 일정 내일로 옮겨", "move dentist to tomorrow", "내 일정 이름 + 날짜 — 날짜를 바꾸는 칸을 열어 둡니다", null, ""],
-      ["이력서 보기 코드", "resume view codes", "이력서 공유 코드·조회 기록", null, ""],
-      ["부가세 계산", "tax calculator", "매출·손익의 세금 계산", null, ""],
+      ["부가세 계산", "tax calculator", "사업 매출의 세금 계산", null, ""],
       ["비밀번호 변경", "change password", "내 계정의 그 칸으로", null, ""],
       ["알림 끄기", "notification settings", "알림 설정", null, ""]]],
     ["sit", "이럴 때도 한 줄로", [
       ["보리 산책 끝", "Bori finish walk", "시간을 재는 산책을 끝내고 기록합니다", "pet", "walk-stop"],
       ["보리 소변 검사", "Bori urine test", "소변 pH 검사 기록 창을 엽니다", "pet", "utest"],
-      ["운동 끝", "finish workout", "지금 하는 운동을 마칩니다", "workout", "finish"],
-      ["다크 모드", "dark mode", "화면 모양을 바로 바꿉니다(글자 크게도 됩니다)", "set", "theme"],
       ["공동 일정", "shared calendar", "가족 공간에서 함께 보는 일정을 엽니다", "", ""],
       ["경조사 엑셀 내려받기", "export life events", "기록을 파일로 내려받습니다", "envelope", "screen"],
       ["로그아웃", "log out", "내 계정의 로그아웃 단추로 갑니다", "", ""],
-      ["가계부 어떻게 써", "how do I use budget", "이 사용법 창을 엽니다", "help", ""]]],
+      ["장부 어떻게 써", "how do I use budget", "이 사용법 창을 엽니다", "help", ""]]],
     ["nav", "화면 열기 · 방금 기록", [
-      ["가계부 열기", "open budget", "서비스 이름만 적어도 그 화면을 엽니다", "nav", ""],
+      ["장부 열기", "open budget", "서비스 이름만 입력해도 그 화면을 엽니다", "nav", ""],
       ["방금 기록 지워", "undo", "바로 전에 남긴 기록을 삭제합니다", "undo", ""],
       ["방금 기록 수정", "edit last", "바로 전에 남긴 기록을 수정합니다", "undo", ""]]]
   ];
@@ -1201,13 +1198,13 @@
     close();
     var en = /^\/en(\/|$)/.test(location.pathname), pn = petName();
     var ov = document.createElement('div'); ov.id = 'ds-qa-pick'; ov.className = 'help'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'ds-qa-pt');
-    var h = '<div class="c"><button type="button" class="x" aria-label="닫기">×</button><h3 id="ds-qa-pt">한 줄 기록 사용법</h3><p class="q">이렇게 적으면 알맞은 곳에 바로 기록합니다. 예를 누르면 입력칸에 넣어 드립니다. 금액·시각·요일은 바꿔 적어도 됩니다.</p>';
+    var h = '<div class="c"><button type="button" class="x" aria-label="닫기">×</button><h3 id="ds-qa-pt">한 줄 기록 사용법</h3><p class="q">이렇게 입력하면 알맞은 곳에 바로 기록합니다. 예를 누르면 입력칸에 넣어 드립니다. 금액·시각·요일은 바꿔 입력해도 됩니다.</p>';
     CMDS.forEach(function (g, gi) {
       h += '<details class="more"' + (gi === 0 ? ' open' : '') + '><summary>' + esc(g[1]) + ' <small>' + g[2].length + '</small></summary><div class="r">';
       g[2].forEach(function (r) { var ex = en ? r[1] : r[0]; if (pn) ex = ex.replace(en ? /\bBori\b/g : /보리/g, pn); h += '<button type="button" data-ex="' + esc(ex) + '"><b>' + esc(ex) + '</b><small>' + esc(r[2]) + '</small></button>'; });
       h += '</div></details>';
     });
-    h += '<p class="q" style="margin-top:12px">어디로 갈지 확실하지 않으면 기록하기 전에 고르게 해 드립니다.</p></div>';
+    h += '<p class="q" style="margin-top:12px">어디로 갈지 확실하지 않으면 기록하기 전에 선택하게 해 드립니다.</p></div>';
     ov.innerHTML = h; document.body.appendChild(ov);
     ov.addEventListener('click', function (e) {
       if (e.target === ov || (e.target.closest && e.target.closest('.x'))) return close();
@@ -1458,7 +1455,7 @@
       + '<button type="button" class="ic" data-qa-help="1" aria-label="한 줄 기록 사용법" title="한 줄 기록 사용법" data-ds-new="2026-11-16"><b aria-hidden="true">?</b></button><button type="submit">기록</button>';   /* 사진으로 적기는 뺐습니다(2026-11-16 대표 지시 — 글자를 잘 읽지 못함). 말로 적기는 그대로 */
     var msg = document.createElement('p'); msg.id = 'ds-qa-msg'; msg.setAttribute('role', 'status'); msg.setAttribute('aria-live', 'polite'); msg.innerHTML = base();
     var dm = document.createElement('section'); dm.id = 'ds-qa-demo'; dm.hidden = true; dm.setAttribute('data-ds-new', '2026-11-15'); dm.setAttribute('aria-label', '한 줄로 바로 기록 사용법');
-    dm.innerHTML = '<div class="hd"><span>이렇게 기록해 보시길 바랍니다</span><button type="button" class="cl" aria-label="사용법 닫기">×</button></div><div class="mk" aria-hidden="true"><span class="ty"></span></div><span class="to" aria-hidden="true"></span><p>누르면 입력칸에 넣어 드립니다. 애매하면 어디에 기록할지 묻고, 고른 곳은 이 기기에 기억해 다음에는 바로 보냅니다.</p><div class="ls"></div><p class="mf"><button type="button" class="ds-qa-how" data-mem-clear="1">고른 곳 기억 삭제</button></p>';
+    dm.innerHTML = '<div class="hd"><span>이렇게 기록해 보시길 바랍니다</span><button type="button" class="cl" aria-label="사용법 닫기">×</button></div><div class="mk" aria-hidden="true"><span class="ty"></span></div><span class="to" aria-hidden="true"></span><p>누르면 입력칸에 넣어 드립니다. 애매하면 어디에 기록할지 묻고, 선택한 곳은 이 기기에 기억해 다음에는 바로 보냅니다.</p><div class="ls"></div><p class="mf"><button type="button" class="ds-qa-how" data-mem-clear="1">선택한 곳 기억 삭제</button></p>';
     if (slot) {
       var hd = document.createElement('p'); hd.id = 'ds-qa-head'; var onCare = /^\/pet(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''));   /* 서비스마다 그 서비스의 예시만(2026-11-19 대표 지시) */
       hd.innerHTML = '<b>메뉴 찾기가 번거로우십니까?</b><span>여기에 한 줄로 기록하시길 바랍니다.</span><span>' + (onCare ? '예: 밥 40g · 물 마심 · 응가함 · 쉬함' : '예: 점심 9,000 · 이어폰 처분 · 노트북 구매') + '</span>';
@@ -1492,7 +1489,7 @@
     });
     dm.addEventListener('click', function (e) {
       if (e.target.closest('.cl')) { demo(false); return; }
-      if (e.target.closest('[data-mem-clear]')) { var n0 = memAll().length; ls(MEMK, null); e.target.closest('[data-mem-clear]').textContent = n0 ? '기억 ' + n0 + '개를 삭제했습니다' : '지울 기억이 없습니다'; return; }
+      if (e.target.closest('[data-mem-clear]')) { var n0 = memAll().length; ls(MEMK, null); e.target.closest('[data-mem-clear]').textContent = n0 ? '기억 ' + n0 + '개를 삭제했습니다' : '삭제할 기억이 없습니다'; return; }
       var b = e.target.closest('[data-ex]'); if (b) { inp.value = b.getAttribute('data-ex'); preview(inp.value); demo(false); try { inp.focus(); } catch (x) {} }
     });
     window.addEventListener('pageshow', function () { setBusy(false); say(base()); });

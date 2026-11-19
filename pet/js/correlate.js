@@ -96,7 +96,7 @@
     var avgW = (wSy.length >= 3 && wNo.length >= 3) ? { sy: wSy.reduce(function (x, y) { return x + y; }, 0) / wSy.length, no: wNo.reduce(function (x, y) { return x + y; }, 0) / wNo.length, ns: wSy.length, nn: wNo.length } : null;
     if ((S.walks || []).length) cmp('산책을 안 한 날', function (d) { return !walkN[d]; });
     cmp('간식·수제를 먹은 날', function (d) { return !!treat[d]; });
-    cmp('처음 먹인 제품이 있던 날', function (d) { return !!newDay[d]; });
+    cmp('처음 급여한 제품이 있던 날', function (d) { return !!newDay[d]; });
     out.sort(function (x, y) { return y.lift - x.lift; });
     return { rows: out, avgW: avgW, med: med, waterDays: wdays.length, walks: Object.keys(walkN).length, tw: water[td], twn: walkN[td] || 0 };
   }

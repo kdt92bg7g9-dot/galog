@@ -1,3 +1,6 @@
+## v3.53.243 — More wording polish (2026-11-19)
+
+- We opened every window in Ledger, Care and My account to make wording consistent and removed hints that pointed to features that have ended.
 ## v3.53.242 — Reorder Ledger spaces (2026-11-19)
 
 - Use the arrows in space settings to change the order of your spaces. The space chips at the top follow the same order.

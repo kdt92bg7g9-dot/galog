@@ -571,7 +571,7 @@ window.DS_PET_BULK = (function () {
     code.addRow(['기록 유형', '필드', '허용값 / 형식']);
     TYPE_ORDER.forEach(k => TYPES[k].fields.forEach(f => code.addRow([TYPES[k].label, f.header, f.type === 'select' ? (f.options || []).join(' / ') : f.type === 'shape' ? '1~7 (7단계 분변 점수)' : f.type === 'bool' ? '예 / 아니오' : f.type === 'datetime' ? 'YYYY-MM-DD HH:MM' : f.type === 'date' ? 'YYYY-MM-DD' : f.type === 'species' ? '강아지 / 고양이 / 조류 / 토끼 / 햄스터 / 파충류 / 물고기 / 기타' : f.type === 'array' ? '쉼표로 구분' : '자유 입력'])));
     const guide = wb.addWorksheet('안내');
-    [['Pet 일괄 편집 파일 안내'], ['1. 데이터 시트의 기존 행을 고치면 그 기록이 바뀝니다 (ID 기준).'], ['2. 새 행을 추가하면 신규 기록으로 등록됩니다 (ID는 비워 두시길 바랍니다).'], ['3. 삭제는 데이터 시트의 삭제 열에 "예"라고 입력한 행만 처리됩니다. 행만 지워서는 기록이 삭제되지 않습니다.'], ['4. ID는 임의로 바꾸거나 지우지 마시길 바랍니다.'], ['5. 강아지 열에 지금 선택한 강아지가 아닌 이름을 입력하면 그 강아지의 기록으로 연결합니다.'], ['6. 재지 않은 값은 비워 두시길 바랍니다. 빈 값은 추정하지 않습니다.'], ['7. 반영 전에 미리보기에서 검증 결과를 확인하고 승인해야 저장됩니다.'], ['생성: ' + new Date().toISOString().slice(0, 10) + ' · 스키마 ' + SCHEMA_VERSION]].forEach(r => guide.addRow(r));
+    [['Pet 일괄 편집 파일 안내'], ['1. 데이터 시트의 기존 행을 고치면 그 기록이 바뀝니다 (ID 기준).'], ['2. 새 행을 추가하면 신규 기록으로 등록됩니다 (ID는 비워 두시길 바랍니다).'], ['3. 삭제는 데이터 시트의 삭제 열에 "예"라고 입력한 행만 처리됩니다. 행만 삭제해서는 기록이 삭제되지 않습니다.'], ['4. ID는 임의로 바꾸거나 지우지 마시길 바랍니다.'], ['5. 강아지 열에 지금 선택한 강아지가 아닌 이름을 입력하면 그 강아지의 기록으로 연결합니다.'], ['6. 재지 않은 값은 비워 두시길 바랍니다. 빈 값은 추정하지 않습니다.'], ['7. 반영 전에 미리보기에서 검증 결과를 확인하고 승인해야 저장됩니다.'], ['생성: ' + new Date().toISOString().slice(0, 10) + ' · 스키마 ' + SCHEMA_VERSION]].forEach(r => guide.addRow(r));
     wb.xlsx.writeBuffer().then(buf => dlBlob('datasmith-pet-' + type + '-' + new Date().toISOString().slice(0, 10) + '.xlsx', new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })));
   }
   function readXlsx(file, typeHint) {
@@ -699,7 +699,7 @@ window.DS_PET_BULK = (function () {
     const unk = MULTI.unknown.length ? '<div class="b-errs" style="margin-top:8px">알 수 없는 종류라 뺌: ' + esc(MULTI.unknown.join(', ')) + '</div>' : '';
     openModal('<div class="m-head"><div><h3>넣을 기록 확인</h3><div class="s">AI가 돌려준 결과를 종류마다 나눴습니다</div></div><button class="icon-btn x" data-act="close-modal">✕</button></div>'
       + '<div class="m-body">' + (lines || '<div class="h-empty">읽을 기록이 없습니다. AI의 답을 그대로 붙여 넣었는지 확인해 주시길 바랍니다.</div>') + unk
-      + '<div class="tiny muted" style="margin:10px 4px 0">모두 새 기록으로 더하며, 있던 기록은 고치거나 지우지 않습니다. 넣은 뒤에도 아래 「처리 기록」에서 종류마다 되돌릴 수 있습니다.</div></div>'
+      + '<div class="tiny muted" style="margin:10px 4px 0">모두 새 기록으로 더하며, 있던 기록은 수정하거나 삭제하지 않습니다. 넣은 뒤에도 아래 「처리 기록」에서 종류마다 되돌릴 수 있습니다.</div></div>'
       + '<div class="m-foot"><button class="btn btn-line" data-act="close-modal">취소</button><button class="btn btn-primary" style="flex:1" data-act="b-apply-all" ' + (total ? '' : 'disabled') + '>' + total + '건 넣기</button></div>', true);
   }
   function applyAll() {
@@ -768,19 +768,19 @@ window.DS_PET_BULK = (function () {
     return '<div class="page-head"><div><div class="eyebrow">Bulk data · ' + esc(S.pet.name || '') + '</div><h1>일괄 관리</h1></div></div>'
       + '<div class="bp-page">'
       + '<div class="card bp-card bp-ai" data-ds-new="2026-11-19"><div class="bp-ai-h"><b>AI로 한꺼번에 넣기</b><span>산책 · 밥/간식 · 물 · 대변 · 소변 · 행동 · 약 · 그루밍 · 접종 · 몸무게 · 병원</span></div>'
-      + '<ol class="bp-steps"><li><b>명령어 복사</b><span>아래 단추를 누릅니다</span></li><li><b>AI에 올리기</b><span>가지고 있는 파일(엑셀 · 사진 · 메모)과 복사한 명령어를 함께 AI에 올립니다</span></li><li><b>결과 붙여 넣기</b><span>AI가 돌려준 결과(.json)를 붙여 넣고 「넣기」를 누르면 끝납니다</span></li></ol>'
-      + '<div class="chip-wrap"><button class="chip" data-act="b-copy-all">명령어 복사</button><button class="chip" data-act="b-pick-all">결과 파일(.json) 고르기</button></div><input type="file" accept=".json,.txt,application/json,text/plain" id="bAllFile" style="display:none">'
+      + '<ol class="bp-steps"><li><b>명령어 복사</b><span>아래 단추를 누릅니다</span></li><li><b>AI에 올리기</b><span>가지고 있는 파일(엑셀 · 사진 · 메모)과 복사한 명령어를 함께 AI에 올립니다</span></li><li><b>결과 붙여 넣기</b><span>AI가 돌려준 결과(.json)를 붙여 넣고 「넣기」를 누르면 완료됩니다</span></li></ol>'
+      + '<div class="chip-wrap"><button class="chip" data-act="b-copy-all">명령어 복사</button><button class="chip" data-act="b-pick-all">결과 파일(.json) 선택</button></div><input type="file" accept=".json,.txt,application/json,text/plain" id="bAllFile" style="display:none">'
       + '<textarea class="input" id="bAll" rows="5" style="font-family:var(--mono);font-size:12px;margin-top:12px" placeholder="AI가 돌려준 결과를 여기에 붙여 넣습니다"></textarea>'
       + '<div style="margin-top:10px"><button class="btn btn-primary" data-act="b-parse-all" style="width:100%">확인하고 넣기</button></div>'
-      + '<div class="tiny muted" style="margin-top:10px">붙여 넣으면 종류마다 나눠 보여 주고, 「넣기」를 눌러야 저장됩니다. 있던 기록은 고치거나 지우지 않고, 같은 기록이 이미 있으면 빼고 넣습니다. 복사한 명령어와 올린 파일은 가록이 아니라 내가 고른 AI 서비스로 보내지며 그 서비스의 정책을 따릅니다. 이름 · 연락처 · 주소는 지우고 올리시길 바랍니다.</div></div>'
-      + '<details class="bp-more"><summary>다른 방법 — CSV · 엑셀 · 한 가지씩</summary><div class="card bp-card bp-lead"><div class="tiny">반려동물 프로필 · 산책 · 몸무게 · 대변 · 소변 · 소변 pH 검사 기록을 한 번에 등록하거나 고칠 수 있습니다. 유형을 고르고 CSV 올리기 / 엑셀 내려받아 다시 올리기 / AI 붙여넣기 중 편한 방법을 쓰시길 바랍니다. 어떤 방법이든 미리보기에서 확인하고 승인해야 반영됩니다. 기존 기록이 마음대로 덮이거나 삭제되지 않습니다.</div></div>'
+      + '<div class="tiny muted" style="margin-top:10px">붙여 넣으면 종류마다 나눠 보여 주고, 「넣기」를 눌러야 저장됩니다. 있던 기록은 수정하거나 삭제하지 않고, 같은 기록이 이미 있으면 빼고 넣습니다. 복사한 명령어와 올린 파일은 가록이 아니라 내가 고른 AI 서비스로 보내지며 그 서비스의 정책을 따릅니다. 이름 · 연락처 · 주소는 삭제하고 올리시길 바랍니다.</div></div>'
+      + '<details class="bp-more"><summary>다른 방법 — CSV · 엑셀 · 한 가지씩</summary><div class="card bp-card bp-lead"><div class="tiny">반려동물 프로필 · 산책 · 몸무게 · 대변 · 소변 · 소변 pH 검사 기록을 한 번에 등록하거나 수정할 수 있습니다. 유형을 선택하고 CSV 올리기 / 엑셀 내려받아 다시 올리기 / AI 붙여넣기 중 편한 방법을 쓰시길 바랍니다. 어떤 방법이든 미리보기에서 확인하고 승인해야 반영됩니다. 기존 기록이 마음대로 덮이거나 삭제되지 않습니다.</div></div>'
       + '<div class="sec-head"><h2>반영 대상 유형</h2><span class="rule"></span></div>'
       + '<div class="card bp-card"><div class="field"><label>유형 선택</label><select class="select" id="bTypeSel">' + TYPE_ORDER.map(k => '<option value="' + k + '">' + TYPES[k].label + '</option>').join('') + '</select>'
       + '<div class="tiny muted" style="margin-top:6px">현재 선택: <b>' + esc(S.pet.name || '') + '</b> · 행마다 강아지 열에 이름을 입력하면 다른 강아지 기록으로 넣을 수 있습니다. 강아지별 기록은 섞이지 않습니다.</div></div></div>'
       + '<div class="sec-head"><h2>1 · CSV 파일 업로드</h2><span class="rule"></span></div>'
       + '<div class="card bp-card"><div class="chip-wrap"><button class="chip" data-act="b-csv">CSV 파일 선택</button><button class="chip" data-act="b-tpl">빈 템플릿 내려받기 (CSV)</button></div><input type="file" accept=".csv,text/csv" id="bCsvFile" style="display:none"><div class="tiny muted" style="margin-top:8px">UTF-8(한글 포함) · 여러 행 한 번에 등록 · 날짜·숫자·선택값 자동 검증</div></div>'
       + '<div class="sec-head"><h2>2 · 엑셀(XLSX) 다운로드 · 재업로드</h2><span class="rule"></span></div>'
-      + '<div class="card bp-card"><div class="chip-wrap"><button class="chip" data-act="b-dl-xlsx">현재 데이터 엑셀로 내려받기 (편집용)</button><button class="chip" data-act="b-dl-xlsx-all">전체 데이터 엑셀로 내려받기</button><button class="chip" data-act="b-xlsx">엑셀 파일 재업로드</button></div><input type="file" accept=".xlsx" id="bXlsxFile" style="display:none"><div class="tiny muted" style="margin-top:8px">파일 구성: 데이터 시트(기록) + 안내 시트 + 코드·선택값 시트 · ID로 기존 기록을 고치고, ID가 없는 행은 새로 등록됩니다. 행만 지워서는 기록이 삭제되지 않아요(삭제 열에 "예").</div></div>'
+      + '<div class="card bp-card"><div class="chip-wrap"><button class="chip" data-act="b-dl-xlsx">현재 데이터 엑셀로 내려받기 (편집용)</button><button class="chip" data-act="b-dl-xlsx-all">전체 데이터 엑셀로 내려받기</button><button class="chip" data-act="b-xlsx">엑셀 파일 재업로드</button></div><input type="file" accept=".xlsx" id="bXlsxFile" style="display:none"><div class="tiny muted" style="margin-top:8px">파일 구성: 데이터 시트(기록) + 안내 시트 + 코드·선택값 시트 · ID로 기존 기록을 수정하고, ID가 없는 행은 새로 등록됩니다. 행만 삭제해서는 기록이 삭제되지 않습니다(삭제 열에 "예").</div></div>'
       + '<div class="sec-head"><h2>3 · AI 데이터 붙여넣기</h2><span class="rule"></span></div>'
       + '<div class="card bp-card"><div class="chip-wrap"><button class="chip" data-act="b-copy-prompt">AI 데이터 변환 지시문 복사</button></div>'
       + '<div class="field" style="margin-top:10px"><label>AI가 정리한 데이터 붙여넣기 (JSON · CSV · 탭 표)</label><textarea class="input" id="bPaste" rows="7" style="font-family:var(--mono);font-size:12px" placeholder=\'[{"강아지":"몽치","산책시작":"2026-11-01 07:30","시간(분)":35,"거리km":2.4,"몸무게kg":5.2}]\'></textarea></div>'

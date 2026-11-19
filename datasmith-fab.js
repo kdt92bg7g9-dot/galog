@@ -82,7 +82,7 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
       items: [['운동 기록', 'input', '오늘 한 운동'], ['식사 기록', 'diet', '먹은 것과 영양'], ['몸 상태 기록', 'set', '체중·체성분']],
       go: function (v) { if (v === 'diet') { act('tab', { v: 'diet' }); setTimeout(function () { act('mealAdd'); }, 200); } else { act('tab', { v: v }); window.scrollTo(0, 0); } } },
     business: { label: '기록 추가', ready: function () { return !!tabBtn('입력') && !q('.skel'); },
-      items: [['매출·비용 기록', 'entry', '그날 매출과 쓴 돈'], ['받을 돈·줄 돈 기록', 'ar', '거래처 미수·미지급'], ['재고 기록', 'inv', '들어오고 나간 물건'], ['고정비 기록', 'fix', '매달 나가는 돈'], ['사업 자산 기록', 'asset', '장비·비품'], ['월 목표 정하기', 'goal', '이번 달 매출 목표']],
+      items: [['매출·비용 기록', 'entry', '그날 매출과 쓴 돈'], ['받을 돈·줄 돈 기록', 'ar', '거래처 미수·미지급'], ['재고 기록', 'inv', '들어오고 나간 물건'], ['고정비 기록', 'fix', '월 고정 지출'], ['사업 자산 기록', 'asset', '장비·비품'], ['월 목표 정하기', 'goal', '이번 달 매출 목표']],
       ok: function (k) { try { return !window.__BIZ_OK || window.__BIZ_OK(k); } catch (e) { return true; } },
       go: function (v) { act('tab', { v: v }); window.scrollTo(0, 0); } },
     project: { label: '계획 추가', ready: function () { return !!q('#app .tabs') && !q('.skel'); },
@@ -117,7 +117,7 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
     function v2(done) {
       if (qa.v !== 2) return false;
       var a = qa.act || '';
-      if (a === 'review') { note('방금 남긴 기록은 이 서비스의 기록 목록에서 고치거나 지울 수 있습니다.'); return true; }
+      if (a === 'review') { note('방금 남긴 기록은 이 서비스의 기록 목록에서 수정하거나 삭제할 수 있습니다.'); return true; }
       /* 내 기록 찾아가기(2026-11-16): 홈에서 「(이름) 고치기·지우기·덧붙이기·보기」 — 이 서비스가 등록한 DS_REC_OPEN 으로 그 기록의 그 화면을 엽니다 */
       /* 화면 찾아가기(2026-11-17): 홈 한 줄 「(화면 이름) 열기」 → 그 서비스의 그 탭 */
       if (a === 'screen') {
@@ -184,7 +184,7 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
         } catch (e) {}
         setTimeout(function () {
           if (a === 'behavior' && window.PetBehavior && PetBehavior.start) { busy(false); if (!PetBehavior.start(qa.kind, qa.parts || [], qa.level || '', qa.mins || 0)) note('홈에서 입력한 내용: ' + qa.t); else note((qa.pet ? qa.pet + ' · ' : '') + qa.kind + ' 기록을 남겼습니다. 부위·정도를 확인하고 「완료」를 누르시길 바랍니다.'); return; }
-          if (a === 'view') { busy(false); fireA('data-act', 'route', qa.view || 'health'); note((qa.pet ? qa.pet + ' · ' : '') + '내역을 열었습니다. 줄을 누르면 고치거나 지울 수 있습니다.'); return; }
+          if (a === 'view') { busy(false); fireA('data-act', 'route', qa.view || 'health'); note((qa.pet ? qa.pet + ' · ' : '') + '내역을 열었습니다. 줄을 누르면 수정하거나 삭제할 수 있습니다.'); return; }
           if (a === 'walk-start') { busy(false); fireA('data-act', 'walk-start'); return; }
           if (a === 'walk-stop') { busy(false); var wa = false; try { wa = !!S.walkActive; } catch (e) {} if (wa) fireA('data-act', 'walk-stop'); else { fireA('data-act', 'route', 'activity'); note('지금 시간을 재는 산책이 없습니다. 지난 산책은 「지난 산책 직접 입력」으로 적을 수 있습니다.'); } return; }
           if (a === 'utest') { busy(false); fireA('data-act', 'h-utest-add'); note('홈에서 입력한 내용: ' + qa.t); return; }

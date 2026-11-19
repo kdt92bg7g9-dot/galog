@@ -202,7 +202,7 @@ function aftercareModal(id) {
           <div class="care3-d">목욕 X · 접촉 ${r.care.contactDays}일 자제</div></div>
       </div>
 
-      <div class="sec-head" style="margin:22px 0 10px"><h2>오늘 먹인 것</h2><span class="rule"></span><span class="side">${r.logs.length}건</span></div>
+      <div class="sec-head" style="margin:22px 0 10px"><h2>오늘 급여한 음식</h2><span class="rule"></span><span class="side">${r.logs.length}건</span></div>
       ${r.logs.length ? r.logs.map(l => `
         <div class="ac-row">
           <div class="ac-main">

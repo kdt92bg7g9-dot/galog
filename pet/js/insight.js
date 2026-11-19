@@ -7,7 +7,7 @@
 (function () {
   var FIELDS = {
     walks: { start: '산책 시각대', end: '산책 날짜', durationMin: '산책 시간', distanceKm: '산책 거리', shoes: '-:2026-11-17 화면에서 뺌(저장된 값은 그대로 둠)', place: '장소 낱말·파티 산책', note: '메모 낱말', intensity: '강도', gps: '위치 기록 산책', met: '운동량', alsoPets: '여럿이 함께 산책', photos: '-:사진', distSrc: '-:거리 계산 방법(내부 값)', id: '-', by: '-', pp: '-:파티 연결', route: '-:지도 경로' },
-    logs: { ts: '날짜', type: '간식·수제', name: '처음 먹인 제품', brand: '-:제품 회사(이름은 분석에 쓰지 않음)', amount: '급여량', unit: '급여량 단위', ingredients: '성분', reaction: '급여 뒤 반응(결과)', note: '메모 낱말', risk: '주의 성분 높은 급여', id: '-' },
+    logs: { ts: '날짜', type: '간식·수제', name: '처음 급여한 제품', brand: '-:제품 회사(이름은 분석에 쓰지 않음)', amount: '급여량', unit: '급여량 단위', ingredients: '성분', reaction: '급여 뒤 반응(결과)', note: '메모 낱말', risk: '주의 성분 높은 급여', id: '-' },
     waters: { ts: '날짜', ml: '음수량', id: '-', by: '-' },
     signs: { ts: '날짜', kind: '산책 중 특이사항(결과)', code: '특이사항 종류(결과)', detail: '어느 다리·부위(결과)', note: '메모 낱말', walkId: '-:산책 연결', photo: '-:사진', id: '-', by: '-' },
     behaviors: { ts: '날짜', kind: '행동 종류(결과)', parts: '부위(결과)', level: '심하게(결과)', note: '메모 낱말(습진·짓무름)', id: '-', by: '-' },
@@ -39,7 +39,7 @@
     var meta = {
       walked: { label: '산책한 날', streak: true }, walkMin: { label: '산책 시간', kind: 'num', unit: '분', sum: true }, walkKm: { label: '산책 거리', kind: 'num', unit: 'km', sum: true },
       wMorning: { label: '아침 산책' }, wEvening: { label: '저녁·밤 산책' }, wParty: { label: '여럿이 함께 산책' }, wGps: { label: '위치 기록 산책' }, wHard: { label: '강도 높은 산책' },
-      treat: { label: '간식·수제를 먹은 날', streak: true }, feedG: { label: '급여량', kind: 'num', unit: 'g' }, riskFood: { label: '주의 성분이 높은 급여' }, newFood: { label: '처음 먹인 제품이 있던 날' },
+      treat: { label: '간식·수제를 먹은 날', streak: true }, feedG: { label: '급여량', kind: 'num', unit: 'g' }, riskFood: { label: '주의 성분이 높은 급여' }, newFood: { label: '처음 급여한 제품이 있던 날' },
       water: { label: '음수량', kind: 'num', unit: 'ml' }, peeN: { label: '소변 횟수', kind: 'num', unit: '회' }, walkPotty: { label: '산책 중 배변·배뇨' },
       phHigh: { label: '소변 pH 7.5 이상' }, wUp: { label: '몸무게가 늘어난 기록' }, wDown: { label: '몸무게가 줄어든 기록' }, bcsHigh: { label: '체형 점수 높음' },
       vax3: { label: '접종 뒤 3일 안' }, med: { label: '투약한 날', streak: true },

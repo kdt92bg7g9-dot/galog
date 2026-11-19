@@ -89,7 +89,7 @@
     if (st.ok !== true) return '';
     var p = place();
     var h = '<div class="sec-head" data-ds-new="2026-11-17"><h2 data-fold-label="산책 날씨">산책 전 날씨</h2><span class="rule"></span>' + (p ? '<button type="button" class="side" data-ww="pick" style="background:none;border:0;cursor:pointer;color:inherit;font:inherit">' + esc(p.name) + ' · 바꾸기</button>' : '') + '</div><div class="card card-pad">';
-    if (!p) return h + '<p class="tiny muted" style="margin:0 0 10px;line-height:1.6">동네를 고르면 산책 전에 날씨와 챙길 것을 알려 드립니다. 위치는 모으지 않습니다.</p><button type="button" class="btn btn-line btn-sm" data-ww="pick">동네 고르기</button></div>';
+    if (!p) return h + '<p class="tiny muted" style="margin:0 0 10px;line-height:1.6">동네를 선택하면 산책 전에 날씨와 챙길 것을 알려 드립니다. 위치는 모으지 않습니다.</p><button type="button" class="btn btn-line btn-sm" data-ww="pick">동네 선택</button></div>';
     var d = st.data;
     if (!d || !d.hours || !d.hours.length) return h + '<p class="tiny muted" style="margin:0;line-height:1.6">' + (st.fail ? '지금은 날씨를 불러오지 못했습니다. 잠시 뒤에 다시 열어 보시길 바랍니다.' : '날씨를 불러오고 있습니다.') + '</p></div>';
     var a = advice(d.hours), now = d.hours[0];
@@ -143,7 +143,7 @@
   /* 동네 고르기 */
   function pick() {
     var cur = place();
-    var h = '<div class="m-head"><div><h3>동네 고르기</h3></div><button class="icon-btn x" data-ww="close" aria-label="닫기">✕</button></div><div class="m-body">' +
+    var h = '<div class="m-head"><div><h3>동네 선택</h3></div><button class="icon-btn x" data-ww="close" aria-label="닫기">✕</button></div><div class="m-body">' +
       '<p class="tiny muted" style="margin:0 0 10px;line-height:1.6">가까운 곳을 골라 주시길 바랍니다. 고른 동네는 이 기기에만 저장하며, 위치 정보는 모으지 않습니다.</p>';
     LIST.forEach(function (g) {
       h += '<div class="tiny" style="margin:12px 0 6px;color:var(--ink-3);font-weight:600">' + esc(g[0]) + '</div><div class="chip-wrap">' + g[1].map(function (c) {

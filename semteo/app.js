@@ -237,18 +237,18 @@
       return { a: a, amt: amt0, g: g, d: d, left: left, loan: loan,
         sub: loan ? '남은 원금 ' + W(a.remainingPrincipal != null ? a.remainingPrincipal : a.purchasePrice) : (a.amountVariability === 'variable' ? '달마다 금액이 다름' : a.amountVariability === 'yearly' ? '해마다 금액이 다름' : nameIn(CYCLES, cyc)) };
     });
-    var G = [['loan', '대출', 'var(--s-fam)'], ['month', '매달 나가는 돈', 'var(--s-me)'], ['year', '한 해에 나눠 본 돈', 'var(--s-store)'], ['todo', '금액을 아직 넣지 않은 항목', 'var(--u-mid)']];
+    var G = [['loan', '대출', 'var(--s-fam)'], ['month', '월 고정 지출', 'var(--s-me)'], ['year', '연간 고정 지출(월 환산)', 'var(--s-store)'], ['todo', '금액 미입력', 'var(--u-mid)']];
     var sum = {}, total = 0; rows.forEach(function (r) { sum[r.g] = (sum[r.g] || 0) + r.amt; total += r.amt; });
     var max = rows.reduce(function (x, r) { return Math.max(x, r.amt); }, 0) || 1;
     var soon = rows.filter(function (r) { return r.left != null && r.amt > 0 && r.g !== 'year'; }).sort(function (p, q) { return p.left - q.left; }).slice(0, 3);
     var h = '<div class="card fxs"><span class="sub">이번 달 고정 지출</span><b class="fxt">' + W(total) + '</b>'
       + (total ? '<div class="fxbar" aria-hidden="true">' + G.filter(function (x) { return sum[x[0]] > 0; }).map(function (x) { return '<i style="flex:' + sum[x[0]] + ';background:' + x[2] + '"></i>'; }).join('') + '</div>'
         + '<div class="fxlg">' + G.filter(function (x) { return sum[x[0]] > 0; }).map(function (x) { return '<span><i style="background:' + x[2] + '"></i>' + (x[0] === 'month' ? '매달' : x[0] === 'year' ? '연간(월 환산)' : x[1]) + ' <b>' + W(sum[x[0]]) + '</b></span>'; }).join('') + '</div>' : '')
-      + (soon.length ? '<div class="fxsoon"><span class="sub">곧 나갈 돈</span>' + soon.map(function (r) { return '<button type="button" data-efixed="' + esc(r.a.id) + '"><em>' + (r.left === 0 ? '오늘' : 'D-' + r.left) + '</em><span>' + esc(r.a.name) + '</span><b>' + W(r.amt) + '</b></button>'; }).join('') + '</div>' : '')
+      + (soon.length ? '<div class="fxsoon"><span class="sub">결제 예정</span>' + soon.map(function (r) { return '<button type="button" data-efixed="' + esc(r.a.id) + '"><em>' + (r.left === 0 ? '오늘' : 'D-' + r.left) + '</em><span>' + esc(r.a.name) + '</span><b>' + W(r.amt) + '</b></button>'; }).join('') + '</div>' : '')
       + '</div>';
     G.forEach(function (x) {
       var rs = rows.filter(function (r) { return r.g === x[0]; }).sort(function (p, q) { return x[0] === 'todo' ? 0 : q.amt - p.amt; }); if (!rs.length) return;
-      h += '<div class="fxg"><i style="background:' + x[2] + '"></i><b>' + x[1] + '</b><span class="sub">' + rs.length + '개' + (sum[x[0]] ? ' · ' + W(sum[x[0]]) : '') + '</span></div><div class="list fxl">'
+      h += '<div class="fxg"><i style="background:' + x[2] + '"></i><b>' + x[1] + '</b><span class="sub">' + rs.length + '건' + (sum[x[0]] ? ' · ' + W(sum[x[0]]) : '') + '</span></div><div class="list fxl">'
         + rs.map(function (r) {
           return '<button type="button" class="fxr" data-efixed="' + esc(r.a.id) + '"><span class="fxd" style="color:' + x[2] + ';border-color:' + x[2] + '">' + (r.d ? '<b>' + r.d + '</b><small>일</small>' : '<small>' + (r.loan ? '대출' : '—') + '</small>') + '</span>'
             + '<span class="t"><b>' + esc(r.a.name) + '</b><span class="sub">' + r.sub + '</span>' + (r.amt ? '<span class="fxp" aria-hidden="true"><i style="width:' + Math.max(4, Math.round(r.amt / max * 100)) + '%;background:' + x[2] + '"></i></span>' : '') + '</span>'
@@ -664,7 +664,7 @@
           + '<div class="row" style="font-size:13.5px"><span>잔액 <b class="' + (x.g === '빌린 돈' ? 'neg' : 'pos') + '">' + W(x.left) + '</b></span><button type="button" class="lnk" data-addgive="' + esc(x.g) + '" data-person="' + esc(x.p) + '" data-setdir="' + (x.g === '빌린 돈' ? 'out' : 'in') + '">' + (x.g === '빌린 돈' ? '상환 기록' : '받은 돈 기록') + '</button></div></div>'; }).join('')
       + (rows.length ? giveSplit(rows) + dayGroups(rows.slice().sort(function (x, y) { return x.event_date < y.event_date ? 1 : x.event_date > y.event_date ? -1 : 0; }), 'event_date', giveRowBtn, giveSum) + '<span class="sub">줄을 누르면 수정 · 삭제할 수 있습니다.</span>'
         : empty('이 종류의 기록이 없습니다', '오른쪽 위 「+ 기록」으로 남길 수 있습니다.'))
-      + '<div class="note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>경조사 장부와 같은 기록입니다. 빌린 돈 · 용돈 같은 종류는 경조사 장부에서 「기타」로 보입니다. 빌린 돈 기록은 참고용이며 법적 증빙이 아닙니다.</span></div>'
+      + '<div class="note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>빌린 돈 기록은 참고용이며 법적 증빙이 아닙니다.</span></div>'
       + errNote(['env']);
   }
   function vPlan() {
@@ -708,7 +708,7 @@
       + (list.length ? list.map(function (e) { var c = SP[e.sp];
         return '<div class="row" style="border-top:1px solid var(--u-hair);padding-top:10px;gap:12px"><span style="width:4px;align-self:stretch;border-radius:4px;background:' + c.c + '"></span><span style="flex:1;display:flex;flex-direction:column;gap:2px;min-width:0"><b style="font-size:15px">' + esc(e.t) + '</b><span class="sub">' + esc(e.when) + ' · <b style="color:' + c.c + '">' + esc(c.name + ' · ' + e.k) + '</b></span></span>'
           + (e.cal ? '<button type="button" class="tag" data-delcal="' + e.cal + '" style="border:0;cursor:pointer;min-height:36px;padding:0 12px;color:var(--u-err);background:var(--u-soft)">삭제</button>' : e.plan ? '<button type="button" class="tag" data-plan="' + e.plan + '" style="border:0;cursor:pointer;min-height:36px;padding:0 12px;color:' + c.c + ';background:' + c.s + '">열기</button>' : e.give ? '<button type="button" class="tag" data-give="1" style="border:0;cursor:pointer;min-height:36px;padding:0 12px;color:' + c.c + ';background:' + c.s + '">열기</button>' : '') + '</div>'; }).join('')
-        : '<span class="sub">고른 공간에는 이날 일정이 없습니다.</span>') + '</div>'
+        : '<span class="sub">선택한 공간에는 이날 일정이 없습니다.</span>') + '</div>'
       + '<button type="button" class="btn" data-newcal="1">+ 일정 추가</button><div class="note"><span>일정 · 주고받은 돈 · 계획 · 고정비 결제일을 모아 보여 줍니다.</span></div>' + errNote(['cal', 'env', 'proj']);
   }
   function memAv(t) { return '<span style="width:38px;height:38px;border-radius:50%;background:var(--sp-soft);color:var(--sp);font-weight:800;display:flex;align-items:center;justify-content:center;flex:none">' + esc(t) + '</span>'; }
@@ -726,7 +726,7 @@
       mem = '<div class="card" style="gap:0"><div class="row" style="padding-bottom:8px"><b style="font-size:16px">함께 쓰는 사람</b><button type="button" class="lnk" data-mgo="people" style="min-height:36px;padding:4px">초대 · 보여 주기 ›</button></div>'
         + '<div class="row" style="border-top:1px solid var(--u-hair);padding:10px 0;gap:12px">' + memAv(initial()) + '<span style="flex:1;display:flex;flex-direction:column;min-width:0"><b>' + esc(ME.name || '나') + '</b><span class="sub" style="overflow-wrap:anywhere">' + esc(ME.email) + '</span></span><span class="chip" style="color:var(--s-fam);background:var(--s-fam-soft)">나</span></div>'
         + (ppl.length ? ppl.map(function (p) { return '<div class="row" style="border-top:1px solid var(--u-hair);padding:10px 0;gap:12px">' + memAv(nameOfEmail(p.email).charAt(0).toUpperCase()) + '<span style="flex:1;display:flex;flex-direction:column;min-width:0"><b>' + esc(nameOfEmail(p.email)) + '</b><span class="sub" style="overflow-wrap:anywhere">' + esc(p.email) + '</span></span><span class="chip" style="background:var(--u-hair);color:var(--u-ink2)">' + (shares[p.id] ? '장부 보여 줌' : '연결됨') + '</span></div>'; }).join('') : '<span class="sub" style="padding:8px 0">아직 함께 쓰는 가족이 없습니다.</span>')
-        + '<span class="sub" style="padding-top:8px;border-top:1px solid var(--u-hair)">장부는 각자 「함께 보기」를 켠 사람만 보이고, 남의 장부는 보기만 합니다.</span></div>';
+        + '<span class="sub" style="padding-top:8px;border-top:1px solid var(--u-hair)">장부는 각자 「내 장부 보여 주기」를 켠 사람만 보이고, 남의 장부는 보기만 합니다.</span></div>';
     } else {
       mem = '<div class="card" style="gap:0"><div class="row" style="padding-bottom:8px"><b style="font-size:16px">함께 쓰는 사람</b><button type="button" class="lnk" data-mgo="staff" style="min-height:36px;padding:4px">자세히 ›</button></div>'
         + (X.profiles.length > 1 ? '<div class="fld" style="padding-bottom:10px"><label for="pidSel">사업장</label><select id="pidSel" class="sel">' + X.profiles.map(function (p) { return '<option value="' + p.id + '"' + (p.id === X.pid ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') + '</select></div>' : '')
@@ -1038,7 +1038,7 @@
       + '<span class="sub">' + esc(pf.name || '내 사업') + '</span>'
       + F('fEmail', '함께 쓸 분의 가입 이메일', '<input id="fEmail" type="email" autocomplete="off" placeholder="name@example.com">')
       + F('fPerm', '할 수 있는 일', '<select id="fPerm" class="sel"><option value="edit">보고 기록하기</option><option value="view">보기만</option></select>')
-      + '<button type="button" class="btn" data-upd="bizinv">초대 메일 보내기</button><span class="sub">함께 쓸 분의 동의를 받고 이메일을 넣어 주시길 바랍니다. 초대받은 분은 이 사업장의 기록만 보고, 사업장을 만들거나 지울 수는 없습니다. 초대는 30일 동안 유효합니다.</span>');
+      + '<button type="button" class="btn" data-upd="bizinv">초대 메일 보내기</button><span class="sub">함께 쓸 분의 동의를 받고 이메일을 입력해 주시길 바랍니다. 초대받은 분은 이 사업장의 기록만 보고, 사업장을 만들거나 삭제할 수는 없습니다. 초대는 30일 동안 유효합니다.</span>');
   }
   function sheetInvite() {
     openSheet('<span class="grip"></span><div class="sh-h"><b>가족 구성원 추가</b>' + XB + '</div>'
@@ -1459,7 +1459,7 @@
       return (/^\/cv\//.test(x[0]) ? '<p class="sub" style="margin:8px 2px -2px;font-weight:700">종료 예정 서비스 · 2026년 12월 19일</p>' : '') + (x[0] ? '<a class="opt" href="' + x[0] + '" style="text-decoration:none;color:inherit">' + inner + '</a>' : '<button type="button" class="opt" data-close="1" aria-current="page">' + inner + '</button>'); }).join(''));
   }
   function sheetAdd() {
-    var o = [['book:expense', '지출', '내 장부에 남습니다', 'var(--s-me)'], ['book:income', '수입', '월급 · 용돈 · 환급', 'var(--u-ok)'], ['give', '주고받은 돈', '경조사 · 빌린 돈 · 대신 낸 돈 · 용돈 · 선물', 'var(--s-give)'], ['newasset', '물건 · 자산 등록', '보유 물건 · 통장 · 고정비', 'var(--s-me)'], ['plancost', '계획 지출', '선택한 계획의 지출로', 'var(--s-plan)'], ['biz', '사업 매출 · 비용', X.pid ? '매출·손익 장부에 남습니다' : '사업장이 있어야 합니다', 'var(--s-store)']].filter(function (x) { return x[0] === 'give' ? ACC.envelope : x[0] === 'plancost' ? ACC.project : x[0] === 'biz' ? ACC.business : true; });
+    var o = [['book:expense', '지출', '내 장부에 남습니다', 'var(--s-me)'], ['book:income', '수입', '월급 · 용돈 · 환급', 'var(--u-ok)'], ['give', '주고받은 돈', '경조사 · 빌린 돈 · 대신 낸 돈 · 용돈 · 선물', 'var(--s-give)'], ['newasset', '물건 · 자산 등록', '보유 물건 · 통장 · 고정비', 'var(--s-me)'], ['plancost', '계획 지출', '선택한 계획의 지출로', 'var(--s-plan)'], ['biz', '사업 매출 · 비용', X.pid ? '사업 장부에 남습니다' : '사업장이 있어야 합니다', 'var(--s-store)']].filter(function (x) { return x[0] === 'give' ? ACC.envelope : x[0] === 'plancost' ? ACC.project : x[0] === 'biz' ? ACC.business : true; });
     openSheet('<span class="grip"></span><div class="sh-h"><b>무엇을 기록하시겠습니까?</b>' + XB + '</div><button type="button" class="opt" data-bulk="1"><i class="dot" style="background:var(--u-acc)"></i><span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16.5px">AI로 한꺼번에 넣기</b><span class="sub">가진 파일과 명령어를 AI에 올리고 결과만 붙여 넣기</span></span></button>' + o.map(function (x) {
       return '<button type="button" class="opt" ' + (x[0] === 'newasset' ? 'data-newasset="1"' : 'data-form="' + x[0] + '"') + '><i class="dot" style="background:' + x[3] + '"></i><span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16.5px">' + x[1] + '</b><span class="sub">' + x[2] + '</span></span></button>'; }).join(''));
   }
@@ -1525,7 +1525,7 @@
       + '<button type="button" class="pill" data-newcat="back" data-ds-new="2026-11-19" style="align-self:flex-start;margin-top:-4px">+ 분류 추가</button>'
       + '<div class="grid2">' + F('fAmt', '금액', amountIn()) + F('fDate', '날짜', dateIn()) + '</div>'
       + F('fMemo', '메모 (선택)', '<input id="fMemo" type="text" maxlength="200" autocomplete="off">')
-      + '<button type="button" class="btn" data-save="biz">저장</button><span class="sub" style="text-align:center">매출·손익 장부에 저장됩니다.</span>');
+      + '<button type="button" class="btn" data-save="biz">저장</button><span class="sub" style="text-align:center">사업 장부에 저장됩니다.</span>');
   }
   function sheetNewPlan(sp) {
     sp = sp && sp !== 'all' ? sp : 'me';
@@ -1534,7 +1534,7 @@
       + '<div class="fld"><span style="font-size:14.5px;font-weight:700">어느 공간의 계획입니까?</span><div class="seg">' + seg + '</div></div>'
       + F('fTitle', '어떤 계획입니까?', '<input id="fTitle" type="text" maxlength="60" autocomplete="off" placeholder="계획 이름을 직접 입력합니다">')
       + '<div class="grid2">' + F('fDue', '목표일 (선택)', '<input id="fDue" type="date">') + F('fAmt', '예산 (선택)', amountIn()) + '</div>'
-      + '<input type="hidden" id="fSp" value="' + sp + '"><button type="button" class="btn" data-save="plan">계획 만들기</button><span class="sub" style="text-align:center">할 일은 만든 뒤 계획 안에서 더합니다.</span>');
+      + '<input type="hidden" id="fSp" value="' + sp + '"><button type="button" class="btn" data-save="plan">계획 만들기</button><span class="sub" style="text-align:center">할 일은 만든 뒤 계획 안에서 추가합니다.</span>');
   }
 
   /* ---------- AI로 한꺼번에 넣기(2026-11-19 대표 지시: 지출 · 수입 · 주고받은 돈 · 물건 · 사업 매출 · 비용을 한 번에) ----------
@@ -1624,12 +1624,12 @@
     BK.groups = null;
     openSheet('<span class="grip"></span><div class="sh-h"><b>AI로 한꺼번에 넣기</b>' + XB + '</div>'
       + '<span class="sub">지출 · 수입 · 주고받은 돈 · 물건 · 사업 매출 · 비용을 한 번에 넣습니다.</span>'
-      + '<ol class="bk-steps"><li><b>명령어 복사</b><span>아래 단추를 누릅니다</span></li><li><b>AI에 올리기</b><span>가지고 있는 파일(엑셀 · 카드 내역 · 사진 · 메모)과 복사한 명령어를 함께 AI에 올립니다</span></li><li><b>결과 붙여 넣기</b><span>AI가 돌려준 결과(.json)를 붙여 넣고 「넣기」를 누르면 끝납니다</span></li></ol>'
+      + '<ol class="bk-steps"><li><b>명령어 복사</b><span>아래 단추를 누릅니다</span></li><li><b>AI에 올리기</b><span>가지고 있는 파일(엑셀 · 카드 내역 · 사진 · 메모)과 복사한 명령어를 함께 AI에 올립니다</span></li><li><b>결과 붙여 넣기</b><span>AI가 돌려준 결과(.json)를 붙여 넣고 「넣기」를 누르면 완료됩니다</span></li></ol>'
       + '<div class="grid2"><button type="button" class="btn" data-bkcopy="1">명령어 복사</button><button type="button" class="btn ghost" data-bkfile="1">결과 파일 선택</button></div><input type="file" id="bkFile" accept=".json,.txt,application/json,text/plain" hidden>'
       + '<textarea id="bkText" rows="5" placeholder="AI가 돌려준 결과를 여기에 붙여 넣습니다" style="font-family:ui-monospace,Menlo,monospace;font-size:12.5px">' + esc(text || '') + '</textarea>'
       + '<button type="button" class="btn" data-bkcheck="1">확인하기</button>'
       + '<div id="bkOut"></div>'
-      + '<span class="sub">붙여 넣기만으로는 저장되지 않고, 확인한 뒤 「넣기」를 눌러야 저장됩니다. 있던 기록은 고치거나 지우지 않습니다. 복사한 명령어와 올린 파일은 가록이 아니라 내가 고른 AI 서비스로 보내지며 그 서비스의 정책을 따릅니다. 카드 · 계좌 · 주민등록번호는 지우고 올리시길 바랍니다.</span>', true);
+      + '<span class="sub">붙여 넣기만으로는 저장되지 않고, 확인한 뒤 「넣기」를 눌러야 저장됩니다. 있던 기록은 수정하거나 삭제하지 않습니다. 복사한 명령어와 올린 파일은 가록이 아니라 내가 고른 AI 서비스로 보내지며 그 서비스의 정책을 따릅니다. 카드 · 계좌 · 주민등록번호는 삭제하고 올리시길 바랍니다.</span>', true);
     if (text) bulkCheck();
   }
   function bulkCheck() {
