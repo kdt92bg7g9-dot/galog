@@ -218,7 +218,7 @@ window.DS_PET_HEALTH = (function () {
       <div class="field" style="margin-top:12px"><label>특이 항목</label>
         <div class="chip-wrap">
           <label class="h-check"><input type="checkbox" id="hpMucus" ${(p && p.mucus) ? 'checked' : ''}> 점액</label>
-          <label class="h-check"><input type="checkbox" id="hpBlood" ${(p && p.blood) ? 'checked' : ''}> 혈액</label>
+          <label class="h-check"><input type="checkbox" id="hpBlood" ${(p && p.blood) ? 'checked' : ''}> 혈변</label>
           <label class="h-check"><input type="checkbox" id="hpStrain" ${(p && p.straining) ? 'checked' : ''}> 힘줌</label>
           <label class="h-check"><input type="checkbox" id="hpDiarr" ${(p && p.diarrhea) ? 'checked' : ''}> 설사</label>
         </div>
@@ -239,7 +239,7 @@ window.DS_PET_HEALTH = (function () {
     <div class="m-body">
       <div class="field"><label>날짜 · 시간</label><input class="input" type="datetime-local" id="huTs" value="${d}" style="font-family:var(--mono)"></div>
       <div class="grid2" style="margin-top:12px">
-        <div class="field"><label>소변 색상</label><select class="select" id="huColor">${PEE_COLORS.map(c => `<option ${(p ? p.color : '') === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
+        <div class="field"><label>소변 색상</label><select class="select" id="huColor">${PEE_COLORS.map(c => `<option value="${c}" ${(p ? p.color : '') === c ? 'selected' : ''}>${c === '붉은색 또는 분홍색' ? c + '(혈뇨)' : c}</option>`).join('')}</select></div>
         <div class="field"><label>배뇨 상태</label><select class="select" id="huStatus">${PEE_STATUS.map(c => `<option ${(p ? p.status : '') === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
       </div>
       <div class="grid2" style="margin-top:12px">
@@ -333,8 +333,8 @@ window.DS_PET_HEALTH = (function () {
   }
   function rowHtml(kind, r, selOn) {
     const d = dt(r.ts);
-    const label = kind === 'poop' ? `대변 · ${shapeOf(r.shape).v}단계 ${shapeOf(r.shape).t}` : kind === 'pee' ? `소변 · ${esc(r.color || '')}` : `소변 pH 검사 · ${r.ph}`;
-    const sub = kind === 'poop' ? `${esc(r.color || '')}${r.blood ? ' · 혈액' : ''}${r.mucus ? ' · 점액' : ''}${r.straining ? ' · 힘줌' : ''}${r.diarrhea ? ' · 설사' : ''}${r.walkId ? ' · 산책 중' : ''}` :
+    const label = kind === 'poop' ? `대변 · ${shapeOf(r.shape).v}단계 ${shapeOf(r.shape).t}` : kind === 'pee' ? `소변 · ${esc(r.color || '')}${/붉은색/.test(r.color || '') ? '(혈뇨)' : ''}` : `소변 pH 검사 · ${r.ph}`;
+    const sub = kind === 'poop' ? `${esc(r.color || '')}${r.blood ? ' · 혈변' : ''}${r.mucus ? ' · 점액' : ''}${r.straining ? ' · 힘줌' : ''}${r.diarrhea ? ' · 설사' : ''}${r.walkId ? ' · 산책 중' : ''}` :
       kind === 'pee' ? `${esc(r.status || '')}${r.amount ? ' · 양 ' + esc(r.amount) : ''}${r.discomfort ? ' · 불편함' : ''}${r.walkId ? ' · 산책 중' : ''}` :
       `${esc(r.method || '')}${r.kit ? ' · ' + esc(r.kit) : ''}`;
     const acts = { poop: ['h-poop-edit', 'h-poop-del'], pee: ['h-pee-edit', 'h-pee-del'], utest: ['h-utest-edit', 'h-utest-del'] }[kind];

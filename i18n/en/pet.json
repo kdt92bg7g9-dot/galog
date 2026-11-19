@@ -2076,7 +2076,7 @@
  "점액": "",
  "점액여부": "mucus present",
  "혈액": "",
- "혈변": "",
+ "혈변": "Blood in stool",
  "힘줌": "",
  "배변시힘을주는지": "strains to poop",
  "설사": "",
@@ -6837,5 +6837,10 @@
   "특이 사항": "Unusual",
   "그 밖의 특이 사항": "Anything else"
  },
- "반려동물의 기록·알러지를 한 곳에서 관리합니다.": "Manage your pet's records and allergies in one place."
+ "반려동물의 기록·알러지를 한 곳에서 관리합니다.": "Manage your pet's records and allergies in one place.",
+ "(혈뇨)": " (blood in urine)",
+ "소변 ·": "Urine ·",
+ " · 혈변": " · blood in stool",
+ "혈뇨가 보임": "Blood in urine",
+ "혈변이 보임": "Blood in stool"
 }

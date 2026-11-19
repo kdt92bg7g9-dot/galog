@@ -1,3 +1,7 @@
+## v3.53.192 — Notification center and care records refined (2026-11-19)
+
+- The notification center no longer runs off the screen.
+- In Care, urine and stool records now name blood in urine and blood in stool directly.
 ## v3.53.191 — Resume and Sports are ending (2026-11-19)
 
 - Resume and Sports end on December 19, 2026. Until then you can use them as usual and download your records with the full backup in My Account.

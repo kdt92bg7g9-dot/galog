@@ -6,8 +6,8 @@
 (function () {
   var GROUPS = [
     ['배변·배뇨', [
-      { k: '소변에 피가 보임', to: 'pee' }, { k: '소변을 보기 어려워함', to: 'pee' }, { c: 'pee_pos', k: '소변 자세가 평소와 다름' }, { c: 'pee_freq', k: '소변 횟수가 달라짐' },
-      { k: '설사를 함', to: 'poop' }, { k: '변이 지나치게 무름', to: 'poop' }, { k: '변 상태가 달라짐', to: 'poop' }, { c: 'poop_pos', k: '배변 자세가 평소와 다름' }, { c: 'poop_odd', k: '평소와 다른 배변 행동' }
+      { k: '혈뇨가 보임', to: 'pee' }, { k: '소변을 보기 어려워함', to: 'pee' }, { c: 'pee_pos', k: '소변 자세가 평소와 다름' }, { c: 'pee_freq', k: '소변 횟수가 달라짐' },
+      { k: '혈변이 보임', to: 'poop' }, { k: '설사를 함', to: 'poop' }, { k: '변이 지나치게 무름', to: 'poop' }, { k: '변 상태가 달라짐', to: 'poop' }, { c: 'poop_pos', k: '배변 자세가 평소와 다름' }, { c: 'poop_odd', k: '평소와 다른 배변 행동' }
     ]],
     ['몸·행동', [
       { c: 'limp', k: '다리를 절음', d: 'leg' }, { c: 'unwilling', k: '평소보다 걷기 싫어함' }, { c: 'lick', k: '특정 부위를 계속 핥음', d: 'part' }, { c: 'touch', k: '특정 부위를 만지면 피함', d: 'part' },

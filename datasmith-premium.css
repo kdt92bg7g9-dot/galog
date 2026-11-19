@@ -626,3 +626,6 @@ html[data-theme="light"] #os-dock .dkx{border-color:rgba(10,10,11,.16)}
 #os-notif .nf.on{border-color:var(--white)!important;font-weight:800}
 #os-notif .nf:not([data-nf="all"]) .nfl{display:inline!important}
 #os-notif .nmk-dot{display:inline-block!important;width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+
+/* 2026-11-19 대표 지적(알림 센터 왼쪽이 화면 밖으로 잘림 — 글자 크기를 키운 휴대폰): 좁은 화면에서는 너비를 계산하지 않고 왼쪽 · 오른쪽 여백을 고정해 늘 화면 안에 들어오게 */
+@media (max-width:640px){#os-notif .os-sheet{left:12px!important;right:12px!important;width:auto!important;max-width:none!important;box-sizing:border-box;max-height:min(72vh,calc(100dvh - var(--nb-top,84px) - 16px))}#os-notif .os-sheet::before{right:calc(var(--nb-tail,40px) + 12px)}#os-notif .os-sheet>*{min-width:0;max-width:100%}#os-notif .sh-head{flex-wrap:wrap;row-gap:8px}#os-notif .nrow{min-width:0}#os-notif .nrow>*{min-width:0}}
