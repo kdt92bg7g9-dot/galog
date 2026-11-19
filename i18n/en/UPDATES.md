@@ -1,3 +1,7 @@
+## v3.53.247 — No more flash of old colors on load (2026-11-19)
+
+- Care and other screens briefly showed the old green colors before switching. They now open in Galog colors from the start.
+
 ## v3.53.246 — Dose records stay visible after you change times (2026-11-19)
 
 - Editing a medication's times no longer hides the doses already recorded that day.

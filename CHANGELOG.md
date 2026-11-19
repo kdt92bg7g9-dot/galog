@@ -1,3 +1,7 @@
+## v3.53.247 — 화면 첫 그림에 옛 초록색이 비치던 것(가록 색 파일을 머리에서 바로 연결) (2026-11-19)
+- 대표 지적 「돌봄 브라우저 킬 때 예전의 초록색 디자인이 잠깐 뜬다」. 원인: 가록 색(garok-colors.css)을 global-nav.js 가 붙이는데, 이 파일이 defer(문서를 다 읽은 뒤 실행)라 첫 그림은 datasmith-brand.css · datasmith-unify.css 의 옛 돌봄 초록(#1F7A64 · #0F4A3F)으로 그려졌음.
+- 고침: pet/index.html · index.html · login.html · account.html · cv · workout · family · envelope · business · project · year · consulting · 관리자 화면 5개의 </head> 앞에 garok-colors.css 를 직접 연결(data-garok-colors — global-nav.js 는 이미 붙어 있으면 다시 붙이지 않음). 장부(semteo)는 원래 직접 연결돼 있었음. 닫은 화면(workshop · diary · community)과 만들어지는 asset/ 은 건드리지 않음.
+
 ## v3.53.246 — 돌봄 투약: 시각 수정 뒤 그날 기록이 사라지던 것 · 자정 넘긴 다음 투약 안내 · 날짜 칸 글자 위치 (2026-11-19)
 - 대표 지적 「12시간 뒤로 설정하니 하루 2번인데 1번으로 계산」 「수정 한번 하니 이전 기록이 날라갔다」 「끝나는 날 칸 글자 맞춰 줘」(운영 화면에서 대표 계정 데이터로 원인 확인 — 기록은 읽기만 함).
 - 원인 1: 「다음 시각 맞추기」로 10:00 약을 12:55 에 먹이고 12시간 간격 → 다음 칸이 다음 날 00:55 로 넘어가 오늘 칸이 하나만 남음 → 「오늘 투약을 모두 마쳤습니다」. 고침: 오늘 남은 칸이 없으면 「다음 투약 · 내일 ○시」 한 줄(pet/js/meds.js homeCard), 문구 「오늘 정한 투약을 모두 마쳤습니다」.
