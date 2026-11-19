@@ -7,7 +7,7 @@ const nav = fs.readFileSync(path.join(root, 'global-nav.js'), 'utf8');
 const svcs = [...nav.matchAll(/key:\s*'([a-z0-9]+)',\s*svc:[^\n]*?name:\s*'(?:DATASMITH )?([^']+)'/g)].map(m => ({ key: m[1], name: m[2] }));
 /* 서비스 전체를 나열해야 하는 파일 (새 파일이 생기면 여기에 추가) */
 /* 2026-11-19 대표 지시: 서비스 소개(welcome.html) · BI 소개(brand.html)는 내용을 지웠습니다(다시 만들 예정) — 다시 만들면 이 목록에 되돌립니다 */
-const FILES = ['login.html', 'consulting.html', 'brand/services.json', 'policies/privacy.html', 'policies/terms.html', 'account.html', 'service-tour.js', 'membership-ui.js', 'datasmith-os.js', 'datasmith-brand.css', '_headers', 'datasmith-feedback.js', 'datasmith-saveguard.js', 'datasmith-menuicons.js', 'admin-members.html'];
+const FILES = [/* login.html 은 2026-11-19 장부 · 돌봄 둘만 소개(묶은 서비스 · 종료 예정은 뺌) */ 'consulting.html', 'brand/services.json', 'policies/privacy.html', 'policies/terms.html', 'account.html', 'service-tour.js', 'membership-ui.js', 'datasmith-os.js', 'datasmith-brand.css', '_headers', 'datasmith-feedback.js', 'datasmith-saveguard.js', 'datasmith-menuicons.js', 'admin-members.html'];
 let bad = 0;
 for (const s of svcs) {
   const toks = [s.key, 'datasmith-' + s.key, s.name, s.name.replace('&', '&amp;')].map(x => x.toLowerCase());

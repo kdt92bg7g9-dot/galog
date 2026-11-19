@@ -1,3 +1,6 @@
+## v3.53.209 — The login screen now matches today's Galog (2026-11-19)
+
+- The dark bar at the top of the login screen is gone, and the introduction now describes Ledger and Care.
 ## v3.53.208 — Galog has moved to galog.kr (2026-11-19)
 
 - Galog's address is now galog.kr. The old address takes you to the new one, and your account and records stay the same.
