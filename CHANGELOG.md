@@ -1,3 +1,9 @@
+## v3.53.210 — 새 로고(家 / 짝대기 / LOG, 가라몬드)로 바꿈 (2026-11-19)
+- 대표 선택(세 글씨체 중 1 가라몬드) 「이걸로 다 바꿔줘」.
+- brand/mark.svg(둥근 네모, 밝은 바탕) · brand/og.png(공유 그림) · 홈 화면 아이콘(icon-192 · 512 · maskable · apple-touch — 맨 위, pet/assets/img, asset, datasmith-asset-src/public)을 세로 로고로. 가로로 놓는 자리(정책 화면 머리줄 · 관리 화면 · 메일 로고 brand/datasmith-on-*.svg · png)는 「家 | LOG」 가로판 — png 는 옛 것과 같은 비율(4.6:1)이라 메일 템플릿은 다시 붙여 넣지 않아도 됨. datasmith-move 의 메일 로고 png 도 같은 것으로.
+- 브라우저 탭 아이콘(favicon 16~48px)은 家 하나만 그대로 둠 — LOG 글자가 2~3px 로 뭉개짐. Lifeties · Everwalk · CV · Workout · 예전 Business · Project · Envelope 아이콘은 건드리지 않음.
+- 만드는 방법: 글씨 Cormorant Garamond 500(SIL OFL, 상업 이용 가능), 글자 사이 0.32em, 家 #A8432F · LOG #1F1B16 · 바탕 #F3EEE3(어두운 판 #D2694F · #F3EEE3 · #1F1B16).
+
 ## v3.53.209 — 로그인 화면: 공통 머리줄(검은 띠 · 옛 「/」 로고) 숨김, 소개 글을 장부 · 돌봄으로 · 공지는 기존 회원에게만 (2026-11-19)
 - 대표 지시 「공지를 신규회원한테 굳이 띄워야 될까, 기존 회원한테만」: os-notice.js — 공지가 올라온 뒤에 가입한 계정과 로그인 전 방문자에게는 홈 공지 카드를 띄우지 않음(알림 · 공지 기록은 그대로).
 - 대표 지시(로그인 화면 캡처) 「상단바 지워 주고 저 문구도 예전 거거든 지금 버전에 맞게」.

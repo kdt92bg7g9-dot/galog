@@ -1,3 +1,6 @@
+## v3.53.210 — Galog's new logo (2026-11-19)
+
+- Galog has a new logo: 家 above the word LOG. You'll see it on home-screen icons and in link previews.
 ## v3.53.209 — The login screen now matches today's Galog (2026-11-19)
 
 - The dark bar at the top of the login screen is gone, and the introduction now describes Ledger and Care.
