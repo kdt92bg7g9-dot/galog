@@ -532,5 +532,14 @@
    "created_at",
    "accepted_at"
   ]
- }
+ },
+ "ds_space_share": [
+  "id",
+  "profile_id",
+  "owner_id",
+  "kind",
+  "ref_id",
+  "data",
+  "updated_at"
+ ]
 }

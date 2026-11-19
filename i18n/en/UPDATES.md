@@ -1,3 +1,8 @@
+## v3.53.265 — Accept or decline family invites, and most-used buttons come first (2026-11-20)
+
+- When you’re invited to a family space, choose “Accept” or “Decline” on the ledger’s first screen. You join only if you accept.
+- In both Ledger and Care, the button row is now “Most used,” and the buttons you tap most move to the front. Ledger also adds Spending details, Fixed costs, and My items.
+- Add “card,” “cash,” or “transfer” to a one-line entry and the expense form picks that payment method for you.
 ## v3.53.264 — Installments are recorded on their billing day (2026-11-20)
 
 - When you record a card installment, only payments whose billing day has passed go into your ledger right away; the rest are recorded when you open the ledger on or after each billing day. The installments card shows them as “Recorded on billing day.”

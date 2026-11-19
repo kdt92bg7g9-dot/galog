@@ -165,20 +165,26 @@ window.PetSoft = (function () {
         rs = `<button class="sf-big sf-resume" ${r.a}><span class="sf-ico">${ic(r.i || 'paw')}</span><span class="sf-bt"><b>${esc(/ (?:적기|기록)$/.test(r.l) ? r.l.replace(/ (?:적기|기록)$/, ' 이어서 기록') : r.l + ' 이어서 하기')}</b><small>${when} 마지막으로 쓰셨습니다</small></span></button>`;
       }
     } catch (e) {}
-    return `<div class="sf-do" data-ds-new="2026-11-13">${rs}<h3 class="sf-do-t">무엇을 기록하시겠습니까?</h3>
-      <button class="sf-big sf-big-main" data-act="walk-start" data-rsic="walk"><span class="sf-ico">${ic('walk')}</span><span class="sf-bt"><b>산책 시작</b><small>누르면 시간과 거리를 잽니다</small></span></button>
-      <div class="sf-do-g">
-        ${B('data-act="quick-add"', 'bowl', '밥·간식 기록', '먹은 것')}
-        ${B('data-iact="w-quick"', 'drop', '물 기록', '누르면 바로 기록')}
-        ${B('data-act="h-poop-add"', 'leaf', '대변 기록', '모양·색')}
-        ${B('data-act="h-pee-add"', 'pee', '소변 기록', '양·색')}
-        ${B('data-bh="open" data-ds-new="2026-11-15"', 'paw', '행동 기록', '긁기·핥기·문지르기')}
-        ${B('data-act="route" data-v="meds"', 'pill', '약 기록', '투약 확인')}
-        ${B('data-act="route" data-v="groom"', 'comb', '그루밍 기록', '목욕·양치·빗질·발톱')}
-        ${B('data-act="route" data-v="health"', 'needle', '접종·몸무게 기록', '일정과 기록')}
-        ${B('data-act="route" data-v="visits"', 'hosp', '병원 기록', '다녀온 병원')}
-      </div></div>`;
+    /* 자주 찾는 순서(2026-11-20 대표 「자주 찾는 넣어 주라 · 돌봄이랑 장부랑 공통인 건 동시에」): 장부와 같게, 이 기기에서 많이 누른 단추가 앞으로(같으면 원래 차례) */
+    const L = [
+      ['data-act="walk-start"', 'walk', '산책 시작', '누르면 시간과 거리를 잽니다', true],
+      ['data-act="quick-add"', 'bowl', '밥·간식 기록', '먹은 것'],
+      ['data-iact="w-quick"', 'drop', '물 기록', '누르면 바로 기록'],
+      ['data-act="h-poop-add"', 'leaf', '대변 기록', '모양·색'],
+      ['data-act="h-pee-add"', 'pee', '소변 기록', '양·색'],
+      ['data-bh="open" data-ds-new="2026-11-15"', 'paw', '행동 기록', '긁기·핥기·문지르기'],
+      ['data-act="route" data-v="meds"', 'pill', '약 기록', '투약 확인'],
+      ['data-act="route" data-v="groom"', 'comb', '그루밍 기록', '목욕·양치·빗질·발톱'],
+      ['data-act="route" data-v="health"', 'needle', '접종·몸무게 기록', '일정과 기록'],
+      ['data-act="route" data-v="visits"', 'hosp', '병원 기록', '다녀온 병원']
+    ];
+    let QU = {}; try { QU = JSON.parse(localStorage.getItem('care.quick.use') || '{}') || {}; } catch (e) {}
+    const sorted = L.map((x, i) => [x, i]).sort((a, b) => ((QU[b[0][0]] || 0) - (QU[a[0][0]] || 0)) || (a[1] - b[1])).map(x => x[0]);
+    const one = (x) => x[4] ? `<button class="sf-big sf-big-main" data-qu="${esc(x[0])}" ${x[0]} data-rsic="${x[1]}"><span class="sf-ico">${ic(x[1])}</span><span class="sf-bt"><b>${x[2]}</b><small>${x[3]}</small></span></button>` : B(`data-qu="${esc(x[0])}" ` + x[0], x[1], x[2], x[3]);
+    return `<div class="sf-qh"><b>자주 찾는</b><span>많이 누른 단추가 앞에 옵니다</span></div><div class="sf-do" data-ds-new="2026-11-13">${rs}<h3 class="sf-do-t">무엇을 기록하시겠습니까?</h3>
+      <div class="sf-do-g">${sorted.map(one).join('')}</div></div>`;
   }
+  document.addEventListener('click', (e) => { const qb = e.target.closest && e.target.closest('[data-qu]'); if (!qb || !qb.closest('.sf-do')) return; try { const Q = JSON.parse(localStorage.getItem('care.quick.use') || '{}') || {}, k = qb.getAttribute('data-qu'); Q[k] = (Q[k] || 0) + 1; localStorage.setItem('care.quick.use', JSON.stringify(Q)); } catch (x) {} }, true);
   document.addEventListener('click', (e) => {
     const b = e.target.closest && e.target.closest('.sf-do .sf-big:not(.sf-resume)'); if (!b) return;
     const attr = ['data-act', 'data-iact', 'data-bh', 'data-v'].filter(k => b.hasAttribute(k)).map(k => `${k}="${b.getAttribute(k).replace(/"/g, '')}"`).join(' ');

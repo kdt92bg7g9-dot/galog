@@ -7113,5 +7113,6 @@
  "등록한 알러지와 같은 성분이 <b>${hitN}개</b> 들어 있습니다. 먹이기 전에 <b>수의사와 상의해 보시길 바랍니다.</b>": "<b>${hitN}</b> ingredients match a registered allergy. <b>Please check with your vet before feeding.</b>",
  "위험도 ${res.pct}%(참고용) · 먹이기 전에 수의사와 상의해 보시길 바랍니다": "Risk ${res.pct}% (reference only) · Please check with your vet before feeding",
  "등록한 알러지 성분이 들어 있습니다. 먹이기 전에 수의사와 상의해 보시길 바랍니다.": "Contains a registered allergen. Please check with your vet before feeding.",
- "등록한 알러지와 겹치는 성분이 있습니다. 먹이기 전에 수의사와 상의해 보시길 바랍니다.": "Some ingredients overlap with a registered allergy. Please check with your vet before feeding."
+ "등록한 알러지와 겹치는 성분이 있습니다. 먹이기 전에 수의사와 상의해 보시길 바랍니다.": "Some ingredients overlap with a registered allergy. Please check with your vet before feeding.",
+ "<div class=\"sf-qh\"><b>자주 찾는</b><span>많이 누른 단추가 앞에 옵니다</span></div><div class=\"sf-do\" data-ds-new=\"2026-11-13\">${rs}<h3 class=\"sf-do-t\">무엇을 기록하시겠습니까?</h3>\n      <div class=\"sf-do-g\">${sorted.map(one).join('')}</div></div>": "<div class=\"sf-qh\"><b>Most used</b><span>Buttons you tap most come first</span></div><div class=\"sf-do\" data-ds-new=\"2026-11-13\">${rs}<h3 class=\"sf-do-t\">What would you like to record?</h3>\n      <div class=\"sf-do-g\">${sorted.map(one).join('')}</div></div>"
 }
