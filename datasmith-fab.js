@@ -95,7 +95,7 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
 
   /* 홈 「한 줄로 바로 적기」에서 넘어온 내용(2026-11-15 대표 지시): 이 기기에 2분 동안만 남긴 한 줄을 읽어
      그 서비스의 입력 화면을 열고, 칸을 알아볼 수 있는 서비스(경조사·매출)는 금액·메모를 미리 채웁니다. 저장은 이용자가 누릅니다. */
-  (function handoff() {
+  window.DS_FAB_HANDOFF = function handoff() {
     var qa = null; try { qa = JSON.parse(localStorage.getItem('ds.qa') || 'null'); } catch (e) {}
     if (!qa || qa.svc !== SVC || Date.now() - (+qa.at || 0) > 120000) return;
     try { localStorage.removeItem('ds.qa'); } catch (e) {}
@@ -303,7 +303,8 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
       }
       else { note('홈에서 적은 내용: ' + t); }
     }
-  })();
+  };
+  window.DS_FAB_HANDOFF();
   if (CFG && CFG.items) window.DS_QADD(SVC, function () { return CFG.items.filter(function (it) { return !CFG.ok || CFG.ok(it[1]); }); }, function (v) { CFG.go(v); },
     function () {
       if (!CFG.ready()) return false;

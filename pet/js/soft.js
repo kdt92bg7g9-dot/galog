@@ -52,6 +52,8 @@ window.PetSoft = (function () {
     const w = ts && ts.goal ? `물은 목표의 ${g(Math.round((ts.ml || 0) / ts.goal * 100) + '%', 'data-act="route" data-v="water"')}를 마셨습니다.` : '물 목표를 정하면 마신 양도 같이 알려 드립니다.';
     return `${a} ${w}`.trim();
   }
+  /* 첫 화면 한 장이 통째로 사라지지 않게(2026-11-19 대표 지적 「돌봄 누르면 예전 화면이 뜬다」): 곁가지 계산이 하나 실패해도 그 칸만 비우고 나머지는 그립니다 */
+  function safe(fn, dflt) { try { const v = fn(); return v == null ? dflt : v; } catch (e) { try { console.warn('[care-home]', e && e.message); } catch (x) {} return dflt; } }
   function hero() {
     try {
       if (!window.S || !S.pet) return '';
@@ -63,19 +65,19 @@ window.PetSoft = (function () {
       const wk7 = last7(d => walks.filter(w => day(new Date(w.start)) === d).reduce((s, w) => s + (w.distanceKm || 0), 0));
       const pN = poops.filter(x => day(new Date(x.ts)) === k).length + pees.filter(x => day(new Date(x.ts)) === k).length;
       const p7 = last7(d => poops.filter(x => day(new Date(x.ts)) === d).length + pees.filter(x => day(new Date(x.ts)) === d).length);
-      const ts = (window.DS_PET_INTAKE && DS_PET_INTAKE.todaySummary && DS_PET_INTAKE.todaySummary()) || {};
+      const ts = safe(() => window.DS_PET_INTAKE && DS_PET_INTAKE.todaySummary && DS_PET_INTAKE.todaySummary(), {}) || {};
       const wMl = ts.ml || 0, wPct = ts.goal ? Math.round(wMl / ts.goal * 100) : 0;
       const w7 = last7(d => (S.waters || []).filter(w => day(new Date(w.ts)) === d).reduce((s, w) => s + (Number(w.ml) || 0), 0));
-      const st = status();
-      const nx = (typeof vaxNext === 'function') ? vaxNext() : null;
-      const sub = [sp().label, S.pet.breed].filter(Boolean).map(esc).join(' · ');
+      const st = safe(status, { level: 0, why: '', label: '오늘도 든든합니다', icon: 'shield', tone: 'ok' });
+      const nx = safe(() => (typeof vaxNext === 'function') ? vaxNext() : null, null);
+      const sub = [safe(() => sp().label, ''), S.pet.breed].filter(Boolean).map(esc).join(' · ');
       const vax = nx ? (nx.st.state === 'overdue'
         ? `<button class="sf-chip bad" data-act="route" data-v="health"><span class="sf-ico">${ic('needle')}</span>${esc(nx.v.name)} 접종 ${-nx.st.days}일 지났습니다</button>`
         : `<button class="sf-chip" data-act="route" data-v="health"><span class="sf-ico">${ic('needle')}</span>${esc(nx.v.name)} 접종까지 ${nx.st.days}일</button>`) : '';
-      const alList = (typeof petAllergens === 'function' ? petAllergens() : []);
+      const alList = safe(() => (typeof petAllergens === 'function' ? petAllergens() : []), []) || [];
       let alOpen = false; try { alOpen = localStorage.getItem('pet.fold.al') === '1'; } catch (e) {}
       /* 긴 줄 목록 대신: 민감도 수준별 막대 한 줄 + 작은 칩(높은 것부터). 12개까지 먼저 보이고 나머지는 한 번 더 펼칩니다. */
-      const alLv = alList.map(a => { const v = (typeof allergyPct === 'function') ? Number(allergyPct(a)) : 100; return { a, v: isFinite(v) ? v : 100 }; }).sort((x, y) => y.v - x.v);
+      const alLv = alList.map(a => { const v = safe(() => (typeof allergyPct === 'function') ? Number(allergyPct(a)) : 100, 100); return { a, v: isFinite(v) ? v : 100 }; }).sort((x, y) => y.v - x.v);
       const alG = [['hi', '높음', alLv.filter(x => x.v >= 60)], ['mid', '주의', alLv.filter(x => x.v >= 30 && x.v < 60)], ['lo', '낮음', alLv.filter(x => x.v < 30)]];
       const alChip = x => `<button class="sf-alc ${x.v >= 60 ? 'hi' : x.v >= 30 ? 'mid' : 'lo'}" data-act="scan-focus" data-v="${esc(x.a)}">${esc(x.a)}<small>${x.v}%</small></button>`;
       const al = !alList.length ? '' : `<details class="sf-al" data-fold="al"${alOpen ? ' open' : ''}><summary class="sf-chip sf-al-s"><span class="sf-ico">${ic('alert')}</span>알러지 주의 ${alList.length}개 <span class="sf-alm" aria-hidden="true">${alG.map(g => g[2].length ? `<i class="${g[0]}" style="flex:${g[2].length}"></i>` : '').join('')}</span><i class="sf-al-c" aria-hidden="true"></i></summary>
@@ -93,14 +95,14 @@ window.PetSoft = (function () {
       const total = feedN + wN + wkN + pN;
       const pct = (v, arr) => { const mx = Math.max(0, ...arr); return mx > 0 ? Math.max(v > 0 ? 6 : 0, Math.min(100, Math.round(v / mx * 100))) : 0; };
       const sum7 = (a) => a.reduce((x, y) => x + y, 0);
-      const pets = (typeof visPets === 'function') ? visPets() : (S.pets || []);
+      const pets = safe(() => (typeof visPets === 'function') ? visPets() : (S.pets || []), S.pets || []) || [];
       const chips = `<div class="sf-pets" role="group" aria-label="아이 고르기">${pets.map(p => `<button type="button" class="sf-pc${p.id === S.activePetId ? ' on' : ''}" data-act="pet-switch" data-v="${esc(p.id)}"${p.id === S.activePetId ? ' aria-pressed="true"' : ' aria-pressed="false"'}><i aria-hidden="true">${esc(String(p.name || '').trim().charAt(0) || '·')}</i><span>${esc(p.name || '')}</span></button>`).join('')}<button type="button" class="sf-pc sf-pc-m" data-act="pet-picker" aria-label="프로필 더하기 · 관리"><i aria-hidden="true">＋</i><span>프로필</span></button></div>`;
       const parts = [['밥·간식', feedN, 'var(--sf-c1)'], ['물', wN, 'var(--sf-c2)'], ['산책', wkN, 'var(--sf-c3)'], ['배변', pN, 'var(--sf-c4)']];
       const R0 = 48, CC = 2 * Math.PI * R0; let off = 0, segs = '';
       if (total > 0) parts.forEach(q => { const len = CC * q[1] / total; if (len > 0) segs += `<circle cx="60" cy="60" r="48" fill="none" stroke="${q[2]}" stroke-width="16" stroke-dasharray="${len.toFixed(1)} ${CC.toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}"/>`; off += len; });
       const donut = `<svg class="sf-donut" width="112" height="112" viewBox="0 0 120 120" role="img" aria-label="${esc(parts.map(q => q[0] + ' ' + q[1] + '건').join(', '))}"><g transform="rotate(-90 60 60)"><circle cx="60" cy="60" r="48" fill="none" stroke="var(--u-hair,rgba(127,127,127,.2))" stroke-width="16"/>${segs}</g></svg>`;
       const row = (attr, icon, c, name, val, unit, p, subTxt) => `<button type="button" class="sf-row sf-tile" ${attr} style="--c:var(--sf-${c})"><span class="sf-rh"><span class="sf-ico">${ic(icon)}</span><b>${name}</b><span class="sf-rv">${val}<small>${unit}</small></span></span><span class="sf-bar" aria-hidden="true"><i style="width:${p}%"></i></span><span class="sf-rs">${subTxt}</span></button>`;
-      const rest = `${recent()}${(window.DS_PET_MEDS && window.DS_PET_MEDS.heroHtml) ? window.DS_PET_MEDS.heroHtml() : ''}${(window.DS_PET_GROOM && window.DS_PET_GROOM.heroHtml) ? window.DS_PET_GROOM.heroHtml() : ''}${(vax || al) ? `<div class="sf-chips">${vax}${al}</div>` : ''}`;
+      const rest = `${recent()}${safe(() => (window.DS_PET_MEDS && window.DS_PET_MEDS.heroHtml) ? window.DS_PET_MEDS.heroHtml() : '', '')}${safe(() => (window.DS_PET_GROOM && window.DS_PET_GROOM.heroHtml) ? window.DS_PET_GROOM.heroHtml() : '', '')}${(vax || al) ? `<div class="sf-chips">${vax}${al}</div>` : ''}`;
       return `
   ${chips}
   ${quick()}
@@ -116,7 +118,7 @@ window.PetSoft = (function () {
     ${row('data-act="route" data-v="report" data-anchor="h-poop"', 'leaf', 'c4', '배변', pN, '번', pct(pN, p7), '대변 ' + poN + '번 · 소변 ' + peN + '번')}
   </div>
   ${rest.trim() ? `<section class="sf-hero" aria-label="최근 기록과 챙길 일">${rest}</section>` : ''}`;
-    } catch (e) { return ''; }
+    } catch (e) { try { console.warn('[care-home]', e && e.message); } catch (x) {} return ''; }
   }
   /* 자세한 분석 카드는 접어 두고, 필요할 때만 펼쳐요(펼침 상태는 이 기기에 기억) */
   function fold(key, title, hint, html) {

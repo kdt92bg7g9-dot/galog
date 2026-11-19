@@ -998,6 +998,16 @@
     if (o.svc === 'help') { helpSheet(HINP || document.querySelector('#ds-qa input')); return; }
     if (o.svc === 'undo') return undoLast(o);
     if (o.svc !== 'memo' && o.svc !== 'cal' && o.svc !== 'nav') remember({ kind: 'svc', svc: o.svc, label: (SVC_KO[o.svc] || '') + ' · ' + String(o.label || o.t).slice(0, 30) });
+    /* 장부 · 돌봄 안에서 바로(2026-11-19 대표 지시 「장부와 돌봄의 모든 기능을 한 줄로」): 가계부 · 주고받은 돈 · 가게 · 계획(· 홈 밖의 일정 · 메모)은 장부 화면이,
+       반려동물은 돌봄 화면이 그 자리에서 칸을 채운 입력 창을 엽니다. 저장은 이용자가 그 창에서 누릅니다. 다른 화면에 있으면 그 화면으로 넘깁니다(ds.qa 2분). */
+    var QP = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''), onLedger = /^\/(semteo|ledger)(\/|$)/.test(QP), onPet = /^\/(pet|care)(\/|$)/.test(QP);
+    var toLedger = o.svc === 'asset' || o.svc === 'envelope' || o.svc === 'business' || o.svc === 'project' || ((o.svc === 'memo' || o.svc === 'cal') && !H().sb);
+    if (toLedger || (o.svc === 'pet' && onPet)) {
+      var pk = JSON.stringify(Object.assign({}, o, { at: Date.now(), memo: o.memo || strip(o.t, moneyM(o.t).raw).slice(0, 200), amt: o.amt || moneyM(o.t).v, v: 2 }));
+      if (toLedger && onLedger && window.DS_LEDGER_QA) { var inp0 = document.getElementById('ds-qa-in'); if (inp0) inp0.value = ''; say('입력 창을 열었습니다. 확인하고 「저장」을 누르시길 바랍니다.'); window.DS_LEDGER_QA(JSON.parse(pk)); return; }
+      if (o.svc === 'pet' && onPet && window.DS_FAB_HANDOFF) { ls('ds.qa', pk); var inp1 = document.getElementById('ds-qa-in'); if (inp1) inp1.value = ''; say('입력 창을 열었습니다. 확인하고 「저장」을 누르시길 바랍니다.'); window.DS_FAB_HANDOFF(); return; }
+      if (toLedger) { setBusy(true); ls('ds.qa', pk); setTimeout(function () { location.href = '/semteo/'; }, 60); return; }
+    }
     if (o.svc === 'memo') return insertMemo(o);
     if (o.svc === 'cal') return insertEvent(o);
     setBusy(true);
@@ -1379,10 +1389,17 @@
   }
   window.addEventListener('ds:write', function () { setTimeout(todayMap, 1200); });
 
+  var MNT = null;
   function mount() {
-    var lede = document.getElementById('os-lede'); if (!lede) return false;
+    /* 장부 · 돌봄 첫 화면의 자리(#ds-qa-slot)가 있으면 거기에, 없으면 예전처럼 홈 소개 글 아래에 둡니다. 화면이 다시 그려져도 같은 입력칸을 그 자리로 옮겨 씁니다 */
+    var slot = document.getElementById('ds-qa-slot');
+    if (slot && MNT) { if (!slot.contains(MNT[1])) MNT.forEach(function (e) { slot.appendChild(e); }); return true; }   /* 다시 그려진 자리에 같은 입력칸(적던 글 그대로)을 옮김 */
+    var lede = slot || document.getElementById('os-lede'); if (!lede) return false;
     var old = document.getElementById('ds-qa'), oldMsg = document.getElementById('ds-qa-msg');
-    if (old && old.getAttribute('data-v') === '2') return true;
+    if (old && old.getAttribute('data-v') === '2') {
+      if (slot && !slot.contains(old)) ['ds-qa-head', 'ds-qa', 'ds-qa-msg', 'ds-qa-demo'].forEach(function (id) { var e = document.getElementById(id); if (e) slot.appendChild(e); });
+      return true;
+    }
     if (!document.getElementById('ds-qa2-css')) {
       var st = document.createElement('style'); st.id = 'ds-qa2-css';
       st.textContent = '.os-hero-l{min-width:0}#ds-qa{display:flex;align-items:center;gap:4px;width:100%;box-sizing:border-box;max-width:min(560px,calc(100vw - 32px));margin:16px 0 4px;padding:6px;border-radius:20px;border:2px solid var(--u-acc,var(--gold,#C3B4F2));background:var(--u-surf,var(--coal,#141416));box-shadow:0 0 0 6px var(--u-soft,rgba(195,180,242,.14));transition:box-shadow .2s}#ds-qa:focus-within{box-shadow:0 0 0 8px var(--u-soft2,var(--u-soft,rgba(195,180,242,.22)))}#ds-qa input{flex:1;min-width:0;min-height:52px;padding:0 10px 0 12px;border:0;border-radius:14px;background:transparent;color:var(--u-ink,var(--white,#F3F1EC));font:inherit;font-size:17px;font-weight:600}#ds-qa input::placeholder{color:var(--u-mid,var(--mid,#8E8D8A));font-weight:500}#ds-qa input:focus{outline:none}#ds-qa input:focus-visible{outline:none}#ds-qa button{flex:none;min-width:76px;min-height:52px;padding:0 18px;border-radius:15px;border:0;background:var(--u-acc,var(--gold,#C3B4F2));color:var(--u-on,var(--goldink,#141416));font:inherit;font-size:16px;font-weight:800;cursor:pointer}#ds-qa button:focus-visible{outline:2px solid var(--u-ink,var(--white,#F3F1EC));outline-offset:2px}#ds-qa button:disabled{opacity:.7;cursor:progress}#ds-qa button.ic{min-width:44px;width:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:12px;background:transparent;color:var(--u-ink2,var(--u-ink,var(--white,#F3F1EC)))}#ds-qa button.ic:hover{background:var(--u-soft,rgba(195,180,242,.14))}#ds-qa button.ic.on{background:var(--u-acc,var(--gold,#C3B4F2));color:var(--u-on,var(--goldink,#141416));animation:dsQaPulse 1.2s ease-in-out infinite}@keyframes dsQaPulse{50%{opacity:.65}}'
@@ -1406,6 +1423,8 @@
         + '#ds-qa-pick .more{margin-top:12px}#ds-qa-pick .more summary{min-height:40px;display:flex;align-items:center;font-size:13.5px;font-weight:700;color:var(--u-mid,var(--mid,#8E8D8A));cursor:pointer}#ds-qa-pick .g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}#ds-qa-pick .g button{min-height:44px;border-radius:12px;border:1px solid var(--u-hair2,var(--hair2,rgba(127,127,127,.3)));background:transparent;color:var(--u-ink,var(--white,#F3F1EC));font:inherit;font-weight:700;cursor:pointer}#ds-qa-pick .sg{margin-top:14px;padding-top:12px;border-top:1px solid var(--u-hair,var(--hair,rgba(127,127,127,.2)))}#ds-qa-pick .sgb{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px dashed var(--u-hair2,var(--hair2,rgba(127,127,127,.4)));background:none;color:var(--u-ink,var(--white,#F3F1EC));font:inherit;font-weight:700;cursor:pointer}'
         + '#ds-qa-pick .sgf{margin-top:10px;display:grid;gap:8px}#ds-qa-pick .sgf label{font-size:13px;color:var(--u-mid,var(--mid,#8E8D8A))}#ds-qa-pick .sgf textarea{width:100%;box-sizing:border-box;min-height:84px;padding:10px 12px;border-radius:12px;border:1px solid var(--u-hair2,var(--hair2,rgba(127,127,127,.4)));background:transparent;color:var(--u-ink,var(--white,#F3F1EC));font:inherit;font-size:15px;resize:vertical}#ds-qa-pick .sgr{display:flex;align-items:center;gap:8px}#ds-qa-pick .sgm{flex:1;font-size:12.5px;color:var(--u-mid,var(--mid,#8E8D8A))}#ds-qa-pick .sgr button{min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--u-acc,var(--os-accent,#C3B4F2));color:var(--u-on,#141416);font:inherit;font-weight:800;cursor:pointer}#ds-qa-pick .sgok{margin:0;font-size:14px;line-height:1.6}'
         + '#ds-qa button.ic b{font-size:19px;font-weight:800;line-height:1}#ds-qa-pick.help .more summary small{margin-left:6px;font-weight:600;opacity:.7}#ds-qa-pick.help .r{margin-top:6px}'
+        + '#ds-qa-slot{margin:4px 0 14px;padding:16px;border-radius:20px;background:var(--u-soft,rgba(127,127,127,.08))}#ds-qa-slot #ds-qa,#ds-qa-slot #ds-qa-msg,#ds-qa-slot #ds-qa-demo{max-width:none;margin-left:0;margin-right:0}#ds-qa-slot #ds-qa{margin-top:10px}'
+        + '#ds-qa-head{margin:0;display:flex;flex-direction:column;gap:3px}#ds-qa-head b{font-size:16px;font-weight:800;color:var(--u-ink,inherit)}#ds-qa-head span{font-size:13px;color:var(--u-ink2,var(--u-mid,inherit));line-height:1.5}'
         + '@media (prefers-reduced-motion:reduce){#ds-qa button.ic.on,.ds-qa-spin,#ds-qa-demo .mk .ty::after{animation:none}#ds-qa-demo .to{transition:none}}';
       document.head.appendChild(st);
     }
@@ -1417,7 +1436,10 @@
     var msg = document.createElement('p'); msg.id = 'ds-qa-msg'; msg.setAttribute('role', 'status'); msg.setAttribute('aria-live', 'polite'); msg.innerHTML = base();
     var dm = document.createElement('section'); dm.id = 'ds-qa-demo'; dm.hidden = true; dm.setAttribute('data-ds-new', '2026-11-15'); dm.setAttribute('aria-label', '한 줄로 바로 적기 사용법');
     dm.innerHTML = '<div class="hd"><span>이렇게 적어 보시길 바랍니다</span><button type="button" class="cl" aria-label="사용법 닫기">×</button></div><div class="mk" aria-hidden="true"><span class="ty"></span></div><span class="to" aria-hidden="true"></span><p>누르면 입력칸에 넣어 드립니다. 애매하면 어디에 기록할지 묻고, 고른 곳은 이 기기에 기억해 다음에는 바로 보냅니다.</p><div class="ls"></div><p class="mf"><button type="button" class="ds-qa-how" data-mem-clear="1">고른 곳 기억 지우기</button></p>';
-    lede.parentNode.insertBefore(dm, lede.nextSibling); lede.parentNode.insertBefore(msg, lede.nextSibling); lede.parentNode.insertBefore(f, lede.nextSibling);
+    if (slot) {
+      var hd = document.createElement('p'); hd.id = 'ds-qa-head'; hd.innerHTML = '<b>메뉴 찾기가 번거로우십니까?</b><span>여기에 한 줄로 바로 적으시길 바랍니다. 예: 점심 9000원 · 산책 30분 · 사료 50g</span>';
+      slot.appendChild(hd); slot.appendChild(f); slot.appendChild(msg); slot.appendChild(dm); MNT = [hd, f, msg, dm];
+    } else { lede.parentNode.insertBefore(dm, lede.nextSibling); lede.parentNode.insertBefore(msg, lede.nextSibling); lede.parentNode.insertBefore(f, lede.nextSibling); }
     var inp = f.querySelector('input'); HINP = inp;
     f.addEventListener('submit', function (e) { e.preventDefault(); clearTimeout(pt); go(inp.value); });
     inp.addEventListener('input', function () { clearTimeout(pt); pt = setTimeout(function () { if (!busy) preview(inp.value); }, 180); });
@@ -1449,7 +1471,11 @@
     else { try { var qe = document.createElement('script'); qe.src = '/datasmith-qa-en.js'; qe.onload = useEn; document.head.appendChild(qe); } catch (e) {} }
   }
   window.DS_QA = { _cmds: CMDS, classify: classify, _core: function (r, o) { return CORE(r, o); }, _useEn: useEn, go: go, mount: mount, _fix: fix, _micText: micText, _when: when, _norm: normNum, _mem: { put: memPut, apply: memApply }, _photo: fromPhoto };
-  function boot() { var n = 0; (function t() { if (!mount() && ++n < 60) setTimeout(t, 250); })(); }
+  function boot() {
+    var n = 0; (function t() { if (!mount() && ++n < 60) setTimeout(t, 250); })();
+    /* 장부 · 돌봄은 화면을 자주 다시 그립니다 — 자리가 새로 생기면 입력칸을 그리로 옮깁니다 */
+    try { var mt = 0; new MutationObserver(function () { var sl = document.getElementById('ds-qa-slot'); if (!sl || (MNT ? sl.contains(MNT[1]) : sl.querySelector('#ds-qa'))) return; clearTimeout(mt); mt = setTimeout(mount, 30); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
   window.addEventListener('ds:home-ready', function () { setTimeout(mount, 50); });
 })();

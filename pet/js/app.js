@@ -594,6 +594,7 @@ function viewToday() {
     </div>
   </div>
 
+  <div id="ds-qa-slot" data-ds-new="2026-11-19"></div>
   ${window.PetSoft ? window.PetSoft.guide() : ''}
   ${window.PetSoft ? window.PetSoft.hero() : ''}
   ${impactCard()}

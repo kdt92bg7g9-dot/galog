@@ -1,3 +1,7 @@
+## v3.53.205 — Type one line in Ledger and Care (2026-11-19)
+
+- Ledger and Care now have a one-line box at the top of the first screen. Type something like "lunch 9000 won" or "walk 30 min" and the right entry form opens with the fields filled in; just check it and save.
+- Fixed an issue where Care's daily summary could disappear entirely if one calculation failed.
 ## v3.53.204 — Add everything at once with AI (2026-11-19)
 
 - Ledger and Care now have "Add everything at once with AI". Upload your files and the copied instructions to an AI, paste back just the result, and we split it by type and add it all in one go.

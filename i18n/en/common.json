@@ -4983,5 +4983,7 @@
  "가록 CV": "Galog CV",
  "<img src=\"/brand/datasmith-on-dark.png\" alt=\"가록\" width=\"101\" height=\"22\" style=\"display:block;margin:0 auto;height:22px;width:auto\">": "<img src=\"/brand/datasmith-on-dark.png\" alt=\"Galog\" width=\"101\" height=\"22\" style=\"display:block;margin:0 auto;height:22px;width:auto\">",
  "%c가록": "%cGalog",
- "<img src=\"/brand/datasmith-on-dark.png\" alt=\"가록\" width=\"48\" height=\"22\" style=\"display:block;margin:0 auto;height:22px;width:auto\">": "<img src=\"/brand/datasmith-on-dark.png\" alt=\"Galog\" width=\"48\" height=\"22\" style=\"display:block;margin:0 auto;height:22px;width:auto\">"
+ "<img src=\"/brand/datasmith-on-dark.png\" alt=\"가록\" width=\"48\" height=\"22\" style=\"display:block;margin:0 auto;height:22px;width:auto\">": "<img src=\"/brand/datasmith-on-dark.png\" alt=\"Galog\" width=\"48\" height=\"22\" style=\"display:block;margin:0 auto;height:22px;width:auto\">",
+ "입력 창을 열었습니다. 확인하고 「저장」을 누르시길 바랍니다.": "The entry form is open. Please check it and tap \"Save\".",
+ "<b>메뉴 찾기가 번거로우십니까?</b><span>여기에 한 줄로 바로 적으시길 바랍니다. 예: 점심 9000원 · 산책 30분 · 사료 50g</span>": "<b>Tired of hunting through menus?</b><span>Just type it here in one line. For example: lunch 9000 won · walk 30 min · food 50g</span>"
 }

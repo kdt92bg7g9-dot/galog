@@ -499,7 +499,7 @@
     var chips = ['all', 'me', 'fam', 'store'].map(function (k) { var c = SP[k];
       return '<button type="button" data-sp="' + k + '"' + (S.sp === k ? ' class="on" aria-current="true"' : '') + ' style="--sp:' + c.c + ';--sp-soft:' + c.s + '">' + (k === 'all' ? '<span class="spm" style="background:conic-gradient(var(--s-me) 0 33%,var(--s-fam) 33% 66%,var(--s-store) 66% 100%)"></span>' : (LOOK[k].photo || LOOK[k].icon) ? avatar(k, 30) : '<span class="spm" style="background:var(--sp-soft);color:var(--sp)">' + (k === 'me' ? '나' : k === 'fam' ? '가족' : '가게') + '</span>') + '<span>' + c.name + '</span></button>'; }).join('');
     var q = [['data-form="book:expense"', 'pen', '지출 적기', 'var(--s-me)', 'var(--s-me-soft)', true], ['data-give="1"', 'gift', '주고받은 돈', 'var(--s-give)', 'var(--s-give-soft,var(--u-soft))', ACC.envelope], ['data-cal="1"', 'cal', '캘린더', 'var(--s-plan)', 'var(--s-plan-soft)', true], ['data-newplan="1"', 'flag', '새 계획', 'var(--s-store)', 'var(--s-store-soft)', ACC.project], ['data-form="book:income"', 'coin', '수입 적기', 'var(--s-me)', 'var(--s-me-soft)', true], ['data-newasset="1"', 'box', '물건 등록', 'var(--s-plan)', 'var(--s-plan-soft)', true], ['data-form="plancost"', 'flag', '계획에 쓴 돈', 'var(--s-plan)', 'var(--s-plan-soft)', ACC.project], ['data-form="biz"', 'shop', '가게 매출', 'var(--s-store)', 'var(--s-store-soft)', ACC.business], ['data-bulk="1"', 'spark', 'AI로 한꺼번에', 'var(--u-acc)', 'var(--u-soft)', true]].filter(function (x) { return x[5]; });
-    return '<div class="spchips" role="group" aria-label="공간 고르기">' + chips + '</div>'
+    return '<div class="spchips" role="group" aria-label="공간 고르기">' + chips + '</div><div id="ds-qa-slot" data-ds-new="2026-11-19"></div>'
       + '<div class="quick" role="group" aria-label="바로 기록하기">' + q.map(function (x) { return '<button type="button" ' + x[0] + '><span class="qi" style="background:' + x[4] + ';color:' + x[3] + '"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + QIC[x[1]] + '</svg></span><b>' + x[2] + '</b></button>'; }).join('') + '</div>';
   }
   function render() {
@@ -1223,6 +1223,47 @@
     toast(fails.length ? done + '건을 넣었고, ' + fails.join(' · ') + '은 넣지 못했습니다. 다시 하시면 이미 넣은 기록은 빼고 넣습니다' : done + '건을 넣었습니다');
   }
 
+  /* ---------- 한 줄 기록(2026-11-19 대표 지시: 장부의 모든 기능을 한 줄로) ----------
+     datasmith-qa.js 가 읽은 결과(o)를 받아, 장부의 그 입력 창을 칸을 채운 채로 엽니다. 저장은 이용자가 그 창에서 누릅니다. */
+  function fillV(id, v) { var e = $(id); if (!e || v == null || v === '') return; if (e.tagName === 'SELECT') { if ([].some.call(e.options, function (o) { return o.value === String(v); })) e.value = String(v); } else e.value = String(v); }
+  function qaFill(o) {
+    fillV('fAmt', o.amt ? String(Math.round(o.amt)) : ''); if (o.date && okDate(o.date)) fillV('fDate', o.date);
+    if (o.memo) fillV('fMemo', String(o.memo).slice(0, 80));
+  }
+  window.DS_LEDGER_QA = function (o) {
+    if (!o || !X.loaded) return;
+    var a = o.act || '';
+    try {
+      if (o.svc === 'asset') {
+        if (a === 'item') { editAsset(null); fillV('fName', String(o.memo || o.name || '').slice(0, 60)); fillV('fAmt', o.amt ? String(Math.round(o.amt)) : ''); fillV('fCatA', 'other'); return; }
+        formBook(a === 'income' ? 'income' : 'expense'); qaFill(o); fillV('fCat', o.cat); return;
+      }
+      if (o.svc === 'envelope') {
+        if (a === 'rec') { S.giveType = '전체'; go('give'); toast('주고받은 돈 목록에서 그 기록을 눌러 고치시길 바랍니다'); return; }
+        formGive('경조사', o.who || '', a === 'recin' ? 'in' : 'out'); qaFill(o); return;
+      }
+      if (o.svc === 'business') {
+        if (!X.pid || a === 'rec') { setSpace('store'); S.mtab = 'biz'; tabOn('manage'); go('manage'); toast(X.pid ? '매출 · 비용 목록에서 그 기록을 눌러 고치시길 바랍니다' : '먼저 사업장을 만드시길 바랍니다'); return; }
+        formBiz(); qaFill(o);
+        var kd = a === 'revenue' || a === 'entry' ? 'revenue' : a === 'cogs' ? 'cogs' : 'expense', c = X.cats.filter(function (x) { return !x.archived && x.kind === kd; })[0];
+        if (c) fillV('fCat', c.id); return;
+      }
+      if (o.svc === 'project') {
+        var pid = o.proj || o.recid || '';
+        if (o.recop === 'cost' || a === 'cost') { formPlanCost(pid || null); fillV('fTitle', String(o.task || o.memo || '').slice(0, 120)); qaFill(o); return; }
+        if (pid && X.proj.some(function (p) { return p.id === pid; })) { newTask(pid); fillV('fTitle', String(o.task || '').slice(0, 120)); if (o.due) fillV('fDue', o.due); return; }
+        sheetNewPlan(S.sp); fillV('fTitle', String(o.task || o.memo || '').slice(0, 60)); if (o.amt) fillV('fAmt', String(Math.round(o.amt))); return;
+      }
+      if (o.svc === 'memo' || o.svc === 'cal') { C.sel = (o.date && okDate(o.date)) ? o.date : (o.day && okDate(o.day) ? o.day : TODAY); newCal(); fillV('fTitle', String(o.title || o.memo || o.t || '').slice(0, 80)); if (o.time) fillV('fTime', o.time); return; }
+    } catch (e) { toast('입력 창을 열지 못했습니다. 아래 단추로 직접 적으시길 바랍니다'); }
+  };
+  function qaHandoff() {
+    var q = null; try { q = JSON.parse(localStorage.getItem('ds.qa') || 'null'); } catch (e) {}
+    if (!q || Date.now() - (+q.at || 0) > 120000 || ['asset', 'envelope', 'business', 'project', 'memo', 'cal'].indexOf(q.svc) < 0) return;
+    try { localStorage.removeItem('ds.qa'); } catch (e) {}
+    setTimeout(function () { window.DS_LEDGER_QA(q); }, 80);
+  }
+
   /* ---------- 저장 (새 기록만 더함) ---------- */
   function val(id) { var e = $(id); return e ? String(e.value || '').trim() : ''; }
   function amt() { var n = Number(val('fAmt').replace(/[^0-9]/g, '')); return Number.isSafeInteger(n) && n > 0 ? n : 0; }
@@ -1418,7 +1459,8 @@
       try { sb.rpc('my_unread_count').then(function (r) { if (r && !r.error && +r.data > 0) $('bellDot').hidden = false; }, function () {}); } catch (e2) {}
       applyColors();
       S.mym = YM; $('gate').hidden = true; $('app').hidden = false; setSpace('all');
-      await load(); render();
+      window.DS_HOME = Object.assign(window.DS_HOME || {}, { sb: sb, uid: UID, access: ACC });   /* 한 줄 기록(datasmith-qa.js)이 일정 · 메모를 바로 남기고 내 기록 이름을 읽게 */
+      await load(); render(); qaHandoff();
     } catch (err) { location.replace('/'); }
   })();
 })();
