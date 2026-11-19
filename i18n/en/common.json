@@ -5401,5 +5401,7 @@
  "지출을 걸러 보기": "Filter your spending",
  "분류 · 사람 · 검색": "Category · Person · Search",
  "지출 카드 누르기": "Tap the spending card",
- "이번 달 지출 카드를 누르면 분류 · 사람별로 골라 보고, 메모를 검색하고, 금액 큰 순으로 볼 수 있습니다. 달도 앞뒤로 넘길 수 있습니다.": "Tap this month’s spending card to filter by category or person, search notes, and sort by largest amount. You can also move between months."
+ "이번 달 지출 카드를 누르면 분류 · 사람별로 골라 보고, 메모를 검색하고, 금액 큰 순으로 볼 수 있습니다. 달도 앞뒤로 넘길 수 있습니다.": "Tap this month’s spending card to filter by category or person, search notes, and sort by largest amount. You can also move between months.",
+ "몇 달에 나눠 갚기": "Pay back over months",
+ "8개월에 나눠 갚기로 했다면 기록할 때 「몇 달에 나눠서 갚기」를 켜고 횟수와 매달 며칠을 입력합니다. 회차마다 갚았는지와 다음 갚을 날을 보여 드리고, 갚을 날은 「다가오는 일」에도 나옵니다.": "If you agreed to repay over 8 months, turn on “Split into monthly payments” when recording and enter the number of payments and the day of the month. We track each payment and the next due date, which also shows under “Coming up.”"
 }

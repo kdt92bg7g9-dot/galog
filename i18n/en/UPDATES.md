@@ -1,3 +1,6 @@
+## v3.53.253 — Monthly repayment plans for loans (2026-11-20)
+
+- When you record money borrowed or lent, set the number of payments and the day of the month. We track each payment and the next due date, also shown under “Coming up” and in the calendar.
 ## v3.53.252 — Two Ledger calculation fixes (2026-11-20)
 
 - Loans shared with a linked account are now counted from your side.

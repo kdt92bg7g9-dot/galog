@@ -328,3 +328,8 @@ html[data-semteo][data-ds-theme="dark"] .fab{color:#141019}
 .sdopen{display:flex;flex-direction:column;gap:12px;width:100%;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:14px}
 .sdopen:focus-visible{outline:2px solid var(--u-ink);outline-offset:4px}
 .sdmore{align-self:flex-end;font-size:14px;font-weight:700;color:var(--sp,var(--u-acc))}
+
+/* 나눠 갚기 · 나눠 받기(2026-11-20) */
+.lpc{display:flex;flex-direction:column;gap:8px;padding-top:8px;border-top:1px dashed var(--u-hair2)}
+.lpdots{display:flex;flex-wrap:wrap;gap:5px}.lpdots i{width:14px;height:14px;border-radius:50%}
+.lpd summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--u-ink2);min-height:36px;display:flex;align-items:center}
