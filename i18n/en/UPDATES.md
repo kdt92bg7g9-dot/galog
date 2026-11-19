@@ -1,3 +1,6 @@
+## v3.53.215 — Home screen corrected (2026-11-19)
+
+- The “Ending soon” group is shown on the home screen again.
 ## v3.53.214 — Do more with one line (2026-11-19)
 
 - In Ledger and Care, one line can now open screens, start new records, and find the record you want to edit or delete.

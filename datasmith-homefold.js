@@ -116,7 +116,8 @@
     };
     /* 2026-11-19 대표 결정: 장부 · 돌봄만 남기고 이력서 · 스포츠는 30일 뒤(12월 19일) 종료 — 홈에는 둘만 놓고, 종료 예정 서비스는 아래에 접어 둠 */
     var END = { cv: 1, workout: 1 };
-    box.innerHTML = head + PICK.filter(function (x) { return !END[x[0]]; }).map(card).join('');   /* 「종료 예정 서비스」 묶음은 홈에서 뺐습니다(2026-11-19 대표 지시 「저거 없애고 가운데로」) — 이력서 · 스포츠는 12월 19일 전까지 서비스 바꾸기 창과 주소로 열리고, 종료 안내는 공지와 두 화면 위쪽에 있습니다 */
+    box.innerHTML = head + PICK.filter(function (x) { return !END[x[0]]; }).map(card).join('')
+      + ((Date.now() >= Date.parse('2026-12-19T00:00:00+09:00')) ? '<p class="pk-endp" style="margin:14px 2px 0;font-size:13.5px;line-height:1.6;color:var(--u-mid,#685F56)">이력서와 스포츠는 2026년 12월 19일에 종료했습니다. 기록은 2027년 1월 18일까지 <a href="/account.html#backup-card" style="color:inherit;font-weight:700">내 계정의 통합 백업</a>으로 내려받을 수 있습니다.</p>' : '<details class="pk-end"><summary>종료 예정 서비스</summary><p>이력서와 스포츠는 2026년 12월 19일에 종료합니다. 그때까지 지금처럼 쓸 수 있고, 내 계정의 통합 백업으로 기록을 내려받을 수 있습니다.</p>' + PICK.filter(function (x) { return END[x[0]]; }).map(card).join('') + '</details>');
     box.addEventListener('click', function (e) {
       if (e.target.closest && e.target.closest('[data-rp]')) { try { window.DS_FAX && window.DS_FAX.open(); } catch (x) {} return; }
       if (e.target.closest && e.target.closest('[data-bell]')) { var bl = document.getElementById('os-bell'); if (bl) bl.click(); return; }
