@@ -1,3 +1,8 @@
+## v3.53.263 — See who shares each space, and delete installments at once (2026-11-20)
+
+- A family space’s Settings and Manage now show only the people who share that space. People linked the old way appear under Personal.
+- Delete all payments of an installment at once from the installments card, and edits in your ledger now update expenses imported into plans.
+- Getting ready to let you “Accept” or “Decline” family space invitations in the ledger.
 ## v3.53.262 — Smoother sign-in with 2-step verification, and more careful ingredient notes (2026-11-20)
 
 - Fixed an issue where accounts with 2-step verification saw the wrong message after signing in. The code entry screen now opens right away.

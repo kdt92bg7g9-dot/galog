@@ -1,3 +1,11 @@
+## v3.53.263 (2026-11-20)
+- 장부: famMemCard — 가족 공간의 함께 쓰는 사람은 그 공간 장부(biz_members)로만(대시보드 · 관리 · 설정 같은 카드). 예전 계정 전체 「내 장부 보여 주기」는 나 › 설정(접힘) · 나 › 관리 「연결한 사람」으로. 대표 「탄비네 · 리즈네 대상자 구분을 모르겠다」.
+- 장부: 계획에 불러온 지출(note book:번호) 따라 바뀜 · 장부에서 삭제하면 계획 줄도 삭제(planFollow). 수정 창에 안내.
+- 장부: 할부 한꺼번에 삭제(ipDel, 두 번 누름). syncOps 가 삭제(넷째 값)도 받음.
+- 장부: 가족 공간 초대 수락 · 거절 카드(finvBox) — sql/1221 운영 적용 전에는 함수가 없어 보이지 않음(지금처럼 저절로 참여).
+- sql/1221-family-invite-answer(+ 되돌리기): biz_invites.declined_at, biz_family_claim 이 가족 공간 초대는 건너뜀, biz_family_invites_mine · biz_family_invite_answer. 로컬 시험 통과, 운영 미실행.
+- 처리방침 12월 16일판: 장부 공간 함께 쓰기 · 주고받은 돈 공유(11월 20일 보완).
+
 ## v3.53.262 (2026-11-20)
 - service-gate.js: 2단계 인증 계정이 코드 입력 전(aal1 → aal2 필요)이면 권한 검사를 건너뛰고 화면을 열어 global-nav.js mfaGate 가 코드 창을 띄우게 함. has_service_access · my_membership 이 MFA_REQUIRED 로 거절해도 같은 처리. 거절 안내는 늘 generic — 끝난 플랜의 「플랜 업그레이드」 안내를 더 띄우지 않음(예전: block → window.stop 으로 global-nav.js 가 안 읽혀 코드 창이 못 뜸).
 - 돌봄 성분 분석 말투를 단정에서 권유로(대표 지시 — 의학적 단정 금지): 결과 문장 「이 사료는 알러지를 일으킬 수 있습니다」 → 「먹이기 전에 수의사와 상의해 보시길 바랍니다」, 단계 설명(engine.js levelOf avoid · warn)과 알림 글도 같은 말로(해요체 「주세요」도 고침). 영어 함께.
