@@ -171,7 +171,7 @@ window.DS_PET_INTAKE = (function () {
     st.textContent = [
       '.mi-bars{display:flex;align-items:flex-end;gap:6px;height:120px;padding:14px 4px 4px}',
       '.mi-bars .mb{flex:1 1 0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;min-width:0}',
-      '.mi-bars .mb i{display:block;width:100%;max-width:34px;background:var(--green,#0F4A3F);border-radius:4px 4px 0 0}',
+      '.mi-bars .mb i{display:block;width:100%;max-width:34px;background:var(--green,#A8432F);border-radius:4px 4px 0 0}',
       '.mi-bars .mb span{font-size:9.5px;color:var(--ink-3);white-space:nowrap}',
       '.mi-bars .mb b{font-size:10px;color:var(--ink-2);font-weight:600}',
       '.mi-goal{border-top:1px dashed var(--line);position:relative}',
@@ -399,7 +399,7 @@ window.DS_PET_INTAKE = (function () {
       '</div>' +
       '<div class="sec-head"><h2>오늘 사료별 비중</h2><span class="rule"></span></div>' +
       '<div class="card" style="padding:14px 18px">' + (split.length ? split.map((x) =>
-        '<div style="margin-bottom:8px"><div class="row" style="justify-content:space-between"><span class="tiny" style="font-weight:600">' + esc(x.label) + '</span><span class="mono" style="font-size:12px">' + x.kcal + 'kcal</span></div><div style="height:6px;background:var(--line);border-radius:3px;margin-top:4px"><div style="height:6px;border-radius:3px;background:var(--green,#0F4A3F);width:' + Math.max(Math.round(x.kcal / splitMax * 100), 3) + '%"></div></div></div>').join('') : '<div class="tiny" style="color:var(--ink-3)">아직 칼로리를 계산한 급여 기록이 없습니다. 아래에 사료를 등록하고 급여 기록의 사료명과 양(g)을 맞추면 자동으로 계산됩니다.</div>') + '</div>' +
+        '<div style="margin-bottom:8px"><div class="row" style="justify-content:space-between"><span class="tiny" style="font-weight:600">' + esc(x.label) + '</span><span class="mono" style="font-size:12px">' + x.kcal + 'kcal</span></div><div style="height:6px;background:var(--line);border-radius:3px;margin-top:4px"><div style="height:6px;border-radius:3px;background:var(--green,#A8432F);width:' + Math.max(Math.round(x.kcal / splitMax * 100), 3) + '%"></div></div></div>').join('') : '<div class="tiny" style="color:var(--ink-3)">아직 칼로리를 계산한 급여 기록이 없습니다. 아래에 사료를 등록하고 급여 기록의 사료명과 양(g)을 맞추면 자동으로 계산됩니다.</div>') + '</div>' +
       '<div class="sec-head"><h2>급여 기록 · 칼로리 연결</h2><span class="rule"></span></div>' +
       '<div class="card mi-list">' + (linked.length ? linked.map((l) =>
         '<div class="act-row"><div class="act-ic">' + petIc('kcal') + '</div><div style="flex:1"><div style="font-size:13px;font-weight:600">' + esc(l.name) + ' · ' + Math.round(l.kcal) + 'kcal</div><div class="tiny" style="color:var(--ink-3)">' + esc(fmtLong(l.ts)) + ' ' + esc(hhmm(new Date(l.ts))) + ' · ' + (l.grams || l.amount || '?') + 'g × ' + (l.perG || '?') + 'kcal/g (그때 기준 그대로)</div></div><button class="linkbtn" data-iact="l-detach" data-v="' + l.id + '">연결 해제</button></div>').join('')

@@ -6890,5 +6890,6 @@
  "가록 계정으로 계속": "Continue with a Galog account",
  "가록 Pet": "Galog Pet",
  "가록": "Galog",
- "가록 PET": "Galog PET"
+ "가록 PET": "Galog PET",
+ "<button type=\"button\" id=\"ewlk-yes\" style=\"display:block;width:100%;min-height:48px;border:0;border-radius:999px;background:#B9553F;color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer\">불러오기</button>": "<button type=\"button\" id=\"ewlk-yes\" style=\"display:block;width:100%;min-height:48px;border:0;border-radius:999px;background:#B9553F;color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer\">Bring it in</button>"
 }

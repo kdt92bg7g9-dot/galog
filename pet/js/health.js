@@ -129,8 +129,8 @@ window.DS_PET_HEALTH = (function () {
     const poly = pts.map((p, i) => `${X(i).toFixed(1)},${Y(p.y).toFixed(1)}`).join(' ');
     return `<svg viewBox="0 0 ${W} ${Hh}" style="width:100%;height:auto;display:block">
       <line x1="${P}" y1="${Hh - P}" x2="${W - P}" y2="${Hh - P}" stroke="#D8E0DA" stroke-width="1"/>
-      ${pts.map((p, i) => `<circle cx="${X(i)}" cy="${Y(p.y)}" r="3.2" fill="${color || '#0F4A3F'}"/><text x="${X(i)}" y="${Y(p.y) - 9}" font-size="10" text-anchor="middle" fill="#42544E">${p.label || p.y}</text>${i % Math.ceil(pts.length / 6) === 0 || i === pts.length - 1 ? `<text x="${X(i)}" y="${Hh - 8}" font-size="9.5" text-anchor="middle" fill="#8A9A93">${p.x.slice(5)}</text>` : ''}`).join('')}
-      <polyline points="${poly}" fill="none" stroke="${color || '#0F4A3F'}" stroke-width="1.6"/>
+      ${pts.map((p, i) => `<circle cx="${X(i)}" cy="${Y(p.y)}" r="3.2" fill="${color || '#A8432F'}"/><text x="${X(i)}" y="${Y(p.y) - 9}" font-size="10" text-anchor="middle" fill="#42544E">${p.label || p.y}</text>${i % Math.ceil(pts.length / 6) === 0 || i === pts.length - 1 ? `<text x="${X(i)}" y="${Hh - 8}" font-size="9.5" text-anchor="middle" fill="#8A9A93">${p.x.slice(5)}</text>` : ''}`).join('')}
+      <polyline points="${poly}" fill="none" stroke="${color || '#A8432F'}" stroke-width="1.6"/>
     </svg>`;
   }
   function barChart(data, unit) {

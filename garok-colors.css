@@ -1,0 +1,28 @@
+/* 가록 색 — 서비스 전체를 한지 · 먹 · 인주 빨강 한 벌로(2026-11-19 대표 지시 「장부 · 돌봄도 이 색깔로 다 통일」)
+   global-nav.js 가 모든 화면 맨 끝에 붙이고, 장부(/semteo/)는 index.html 에서 직접 붙입니다. 되돌리기: 이 파일 연결만 빼면 됩니다. */
+html:root,html:root[data-ds-service],html:root[data-ds-brand],html:root[data-semteo]{
+  --u-bg:#F3EEE3 !important; --u-surf:#FBF8F2 !important; --u-ink:#1F1B16 !important; --u-ink2:#3A332B !important;
+  --u-mid:#685F56 !important; --u-mid2:#6F665C !important;
+  --u-hair:rgba(31,27,22,.12) !important; --u-hair2:rgba(31,27,22,.28) !important;
+  --u-acc:#A8432F !important; --u-acc2:#B9553F !important; --u-on:#FFFDF8 !important;
+  --u-soft:rgba(168,67,47,.10) !important; --u-soft2:rgba(168,67,47,.05) !important;
+  --u-ok:#2E6B4A !important; --u-err:#B3261E !important; --u-warn:#8A5F10 !important;
+  --gold:#A8432F !important; --goldink:#FFFDF8 !important;
+  --s-me:#A8432F !important; --s-me-soft:rgba(168,67,47,.11) !important;
+  --s-fam:#3C5A73 !important; --s-fam-soft:rgba(60,90,115,.11) !important;
+  --s-store:#8A6416 !important; --s-store-soft:rgba(138,100,22,.12) !important; --s-store-2:#E8D2A4 !important;
+  --s-give:#8C4A5E !important; --s-give-soft:rgba(140,74,94,.11) !important;
+  --s-plan:#3F4F86 !important; --s-plan-2:#A9B3E6 !important; --s-plan-soft:rgba(63,79,134,.10) !important;
+  --s-dark:#1F1B16 !important; --s-on-dark:#FBF8F2 !important;
+  --ds-ivory:#F3EEE3 !important; --ds-soft-white:#FBF8F2 !important;
+  --ds-lavender:#A8432F !important; --ds-lavender-deep:#8F3626 !important; --ds-lavender-ink:#A8432F !important;
+  --ds-accent:#A8432F !important; --ds-accent-ink:#A8432F !important; --ds-accent-on:#FFFDF8 !important;
+  --os-accent:#A8432F !important;
+  color-scheme:light;
+}
+/* 홈(옛 이름으로 반대로 쓰는 변수: --white 가 글자, --coal 이 카드) */
+html:root:not([data-ds-service]):not([data-ds-brand]):not([data-semteo]){
+  --bg:#F3EEE3 !important; --coal:#FBF8F2 !important; --white:#1F1B16 !important; --mid:#685F56 !important;
+}
+body{background-color:var(--u-bg)}
+::selection{background:rgba(168,67,47,.22)}

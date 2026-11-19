@@ -1,20 +1,20 @@
 /* Pet · 부드러운 화면 — 「오늘 한눈에」 카드와 접이식 카드. 글꼴은 기존 그대로(상속), 색은 서비스 색 토큰만 써서 라이트·다크 모두 읽혀요. */
 .sf-hero{color:var(--u-ink,var(--ink,#101917));background:var(--u-surf,var(--paper,#fff));border:1px solid var(--u-hair,var(--line,#ddd));border-radius:14px;padding:16px;margin:0 0 16px}
 .sf-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.sf-av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--u-soft,rgba(15,74,63,.1));color:var(--u-acc,#0F4A3F);flex:0 0 44px}
+.sf-av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--u-soft,rgba(168,67,47,.1));color:var(--u-acc,#A8432F);flex:0 0 44px}
 .sf-who{display:flex;flex-direction:column;min-width:0;flex:1}.sf-who b{font-size:16px;font-weight:700}.sf-who span{font-size:12px;opacity:.7}
-.sf-state{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:var(--u-soft,rgba(15,74,63,.1));color:var(--u-acc,#0F4A3F);max-width:100%}
+.sf-state{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:var(--u-soft,rgba(168,67,47,.1));color:var(--u-acc,#A8432F);max-width:100%}
 .sf-state div{display:flex;flex-direction:column;line-height:1.3}.sf-state b{font-size:12.5px;font-weight:700}.sf-state span{font-size:11px;opacity:.8}
 .sf-state.warn{background:rgba(232,176,75,.2);color:var(--u-ink,inherit)}.sf-state.bad{background:rgba(224,98,92,.18);color:var(--u-ink,inherit)}
 .sf-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
 @media(max-width:560px){.sf-tiles{grid-template-columns:repeat(2,1fr)}}
 .sf-tile{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:12px;border-radius:16px;border:1px solid var(--u-hair,var(--line,#ddd));background:var(--u-bg,transparent);color:var(--u-ink,inherit);font:inherit;cursor:pointer;min-height:112px;position:relative}
-.sf-tile:hover{border-color:var(--u-acc,#0F4A3F)}
-.sf-ico{color:var(--u-acc,#0F4A3F)}.sf-k{font-size:12px;opacity:.75}.sf-v{font-size:26px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}.sf-v small{font-size:12px;font-weight:500;margin-left:2px;opacity:.7}
+.sf-tile:hover{border-color:var(--u-acc,#A8432F)}
+.sf-ico{color:var(--u-acc,#A8432F)}.sf-k{font-size:12px;opacity:.75}.sf-v{font-size:26px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}.sf-v small{font-size:12px;font-weight:500;margin-left:2px;opacity:.7}
 .sf-d{font-size:11px;opacity:.7;line-height:1.35}.sf-vr{margin:2px 0}
-.sf-ring .bg{stroke:var(--u-hair2,rgba(0,0,0,.12))}.sf-ring circle:not(.bg){stroke:var(--u-acc,#0F4A3F);stroke-linecap:round}
+.sf-ring .bg{stroke:var(--u-hair2,rgba(0,0,0,.12))}.sf-ring circle:not(.bg){stroke:var(--u-acc,#A8432F);stroke-linecap:round}
 .sf-ring.warn circle:not(.bg){stroke:#E8B04B}.sf-ring.bad circle:not(.bg){stroke:#E0625C}
-.sf-spark{display:flex;align-items:flex-end;gap:3px;height:22px;margin-top:auto;width:100%}.sf-spark i{flex:1;background:var(--u-soft2,rgba(15,74,63,.18));border-radius:3px}.sf-spark i.now{background:var(--u-acc,#0F4A3F)}
+.sf-spark{display:flex;align-items:flex-end;gap:3px;height:22px;margin-top:auto;width:100%}.sf-spark i{flex:1;background:var(--u-soft2,rgba(168,67,47,.18));border-radius:3px}.sf-spark i.now{background:var(--u-acc,#A8432F)}
 .sf-chips{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .sf-chip{box-sizing:border-box;font:inherit;font-size:13px;min-height:44px;padding:8px 14px;border-radius:12px;display:flex;align-items:center;gap:10px;text-align:left;width:100%;border:1px solid var(--u-hair2,var(--line,#ccc));background:transparent;color:var(--u-ink,inherit);cursor:pointer}
 .sf-chip.bad{border-color:#E0625C;color:var(--u-ink,inherit)}
@@ -59,7 +59,7 @@ html[data-ds-service="pet"] .page-head h1{letter-spacing:-.01em}
 .sf-who b{line-height:1.25}.sf-who span{margin-top:2px}
 .sf-top{margin-bottom:12px}
 .sf-state svg{width:20px;height:20px;flex:none}
-.sf-gl{margin-top:0;border-left-color:var(--u-acc,#0F4A3F);font-weight:500;font-size:13.5px;line-height:1.65;word-break:keep-all}
+.sf-gl{margin-top:0;border-left-color:var(--u-acc,#A8432F);font-weight:500;font-size:13.5px;line-height:1.65;word-break:keep-all}
 @media (max-width:520px){.sf-hero{padding:16px 14px}.sf-top{gap:10px 12px}.sf-state{padding:9px 14px}.sf-gl{margin-bottom:16px}}
 
 /* 산책 기록 줄: 모바일에서 따닥따닥 붙던 간격 정리 (v3.11.4) */
@@ -113,7 +113,7 @@ html[data-ds-service="pet"] .page-head h1{letter-spacing:-.01em}
 /* 위쪽 「오늘 · 성분 분석 · 프로필」 줄은 뺐습니다(2026-11-12 대표 지시). 프로필 전환은 이름 오른쪽 단추, 성분 분석은 메뉴에서. */
 html[data-ds-service="pet"] .topbar{display:none!important}
 .sf-who{flex:1 1 0;min-width:0}
-.sf-sw{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--u-hair,rgba(128,128,128,.3));background:transparent;color:var(--u-acc,#0F4A3F);display:grid;place-items:center;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent;transition:transform .15s,background .15s}
+.sf-sw{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--u-hair,rgba(128,128,128,.3));background:transparent;color:var(--u-acc,#A8432F);display:grid;place-items:center;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent;transition:transform .15s,background .15s}
 .sf-sw:active{transform:scale(.92)}
 .sf-sw svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 
@@ -135,14 +135,14 @@ html[data-ds-service="pet"] .topbar{display:none!important}
 .cr-i{margin-top:4px}
 .cr-i>summary{list-style:none;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;box-sizing:border-box;border-radius:50%;border:1.2px solid currentColor;font:italic 700 10px/1 Georgia,"Times New Roman",serif;color:var(--u-mid,#8E8D8A);opacity:.75;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cr-i>summary::-webkit-details-marker{display:none}
-.cr-i[open]>summary{opacity:1;color:var(--u-acc,#0F4A3F)}
+.cr-i[open]>summary{opacity:1;color:var(--u-acc,#A8432F)}
 .cr-i>div{margin-top:6px;padding:8px 10px;border-radius:10px;border:1px solid var(--u-hair,rgba(128,128,128,.2));line-height:1.6;animation:sfIn .2s ease}
 .cr-in{margin-top:8px}.cr-r{margin:0;flex:none}
 .cr-r>div{position:absolute;left:12px;right:12px;z-index:3;background:var(--u-surf,#17171B)}
 .cr-pgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 .cr-pg{display:flex;flex-direction:column;gap:3px;min-width:0}
 .cr-pg span{font-size:11px;opacity:.7}.cr-pg b{font-size:14px;font-weight:800}.cr-pg small{font-size:11px;font-weight:500;opacity:.6}
-.cr-pg i{display:block;height:4px;border-radius:4px;background:rgba(128,128,128,.22);overflow:hidden}.cr-pg u{display:block;height:100%;border-radius:4px;background:var(--u-acc,#0F4A3F)}
+.cr-pg i{display:block;height:4px;border-radius:4px;background:rgba(128,128,128,.22);overflow:hidden}.cr-pg u{display:block;height:100%;border-radius:4px;background:var(--u-acc,#A8432F)}
 
 /* 프로필 알러지 민감도 판(2026-11-12 대표 지시: 알러지가 많은 아이도 보기 쉽게) */
 .alb{padding:14px 18px 16px;border-top:1px solid var(--u-hair,rgba(128,128,128,.2))}
@@ -181,7 +181,7 @@ html[data-ds-service="pet"] .page-head{display:none!important}
 .ar-l small{font-size:11px;opacity:.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ar-p{flex:none;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
 .ar-i{flex:none;align-self:center;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;box-sizing:border-box;border-radius:50%;border:1.2px solid currentColor;font:italic 700 10px/1 Georgia,"Times New Roman",serif;color:var(--u-mid,#8E8D8A);opacity:.7}
-details[open]>summary .ar-i{opacity:1;color:var(--u-acc,#0F4A3F)}
+details[open]>summary .ar-i{opacity:1;color:var(--u-acc,#A8432F)}
 .ar-b{display:block;height:6px;border-radius:6px;background:rgba(128,128,128,.22);overflow:hidden;margin-top:6px}
 .ar-b u{display:block;height:100%;border-radius:6px;text-decoration:none}
 .ar-d{margin-top:8px;padding:8px 10px;border-radius:10px;border:1px solid var(--u-hair,rgba(128,128,128,.2));font-size:11.5px;line-height:1.6;opacity:.85;animation:sfIn .2s ease}
@@ -251,13 +251,13 @@ details[open]>summary .ar-i{opacity:1;color:var(--u-acc,#0F4A3F)}
 .sf-do .sf-bt small{display:none}
 
 /* 장부와 같은 첫 화면(2026-11-19): 아이 칩 · 오늘 한 장(도넛) · 항목마다 한 줄 카드 */
-:root{--sf-c1:#C08A2E;--sf-c2:#3F7FBF;--sf-c3:var(--u-acc,#0F4A3F);--sf-c4:#8B6FB8}
+:root{--sf-c1:#C08A2E;--sf-c2:#3F7FBF;--sf-c3:var(--u-acc,#A8432F);--sf-c4:#8B6FB8}
 .sf-pets{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 12px;padding:2px 16px;scroll-padding:0 16px}
 .sf-pets::-webkit-scrollbar{display:none}
 .sf-pc{flex:none;display:inline-flex;align-items:center;gap:9px;min-height:48px;padding:5px 16px 5px 6px;border-radius:999px;border:1px solid var(--u-hair2,var(--line,rgba(127,127,127,.35)));background:var(--u-surf,#fff);color:var(--u-ink,inherit);font:inherit;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap}
 .sf-pc i{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:var(--u-soft,rgba(127,127,127,.12));color:var(--u-acc,inherit);font-style:normal;font-size:14px;font-weight:800}
 .sf-pc.on{border-color:var(--u-ink,#1A1A1D);box-shadow:inset 0 0 0 1px var(--u-ink,#1A1A1D)}
-.sf-pc.on i{background:var(--u-acc,#0F4A3F);color:var(--u-on,#fff)}
+.sf-pc.on i{background:var(--u-acc,#A8432F);color:var(--u-on,#fff)}
 .sf-pc-m{color:var(--u-mid,inherit);font-weight:600}
 .sf-sum{display:flex;align-items:center;gap:16px;margin:0 0 12px;padding:18px 16px;border-radius:18px;border:1px solid var(--u-hair,var(--line,#ddd));background:var(--u-surf,#fff);color:var(--u-ink,inherit)}
 .sf-donut{flex:none}

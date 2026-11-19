@@ -3824,7 +3824,7 @@ function weightChart(range) {
   const target = S.pet.targetWeight;
   return `<div class="wchart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="체중 추이">
     <defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#17604F" stop-opacity=".16"/><stop offset="100%" stop-color="#17604F" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#B9553F" stop-opacity=".16"/><stop offset="100%" stop-color="#B9553F" stop-opacity="0"/>
     </linearGradient></defs>
     <line class="grid" x1="${PX}" y1="${Y(max)}" x2="${W - PX}" y2="${Y(max)}"/>
     <line class="grid" x1="${PX}" y1="${Y(min)}" x2="${W - PX}" y2="${Y(min)}"/>
@@ -3833,8 +3833,8 @@ function weightChart(range) {
     ${target ? `<line x1="${PX}" y1="${Y(target)}" x2="${W - PX}" y2="${Y(target)}" stroke="#C2600F" stroke-width="1" stroke-dasharray="4 4" opacity=".55"/>
       <text class="axis" x="${W - PX}" y="${Y(target) - 5}" text-anchor="end" fill="#9C6B12">목표 ${target}kg</text>` : ''}
     <polygon points="${area}" fill="url(#wg)"/>
-    <polyline points="${line}" fill="none" stroke="#0F4A3F" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
-    ${list.map((w, i) => `<circle cx="${X(i)}" cy="${Y(w.kg)}" r="${i === list.length - 1 ? 3.6 : 2.4}" fill="#fff" stroke="#0F4A3F" stroke-width="1.6"/>`).join('')}
+    <polyline points="${line}" fill="none" stroke="#A8432F" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+    ${list.map((w, i) => `<circle cx="${X(i)}" cy="${Y(w.kg)}" r="${i === list.length - 1 ? 3.6 : 2.4}" fill="#fff" stroke="#A8432F" stroke-width="1.6"/>`).join('')}
     <text class="lbl" x="${X(list.length - 1)}" y="${Y(list[list.length - 1].kg) - 10}" text-anchor="end">${list[list.length - 1].kg}kg</text>
     <text class="axis" x="${PX}" y="${H - 4}">${fmtShort(list[0].date)}</text>
     <text class="axis" x="${W - PX}" y="${H - 4}" text-anchor="end">${fmtShort(list[list.length - 1].date)}</text>

@@ -1,3 +1,6 @@
+## v3.53.199 — Galog colors everywhere (2026-11-19)
+
+- Ledger, Care and every other screen now share one palette: warm paper backgrounds, ink-dark text and a seal-red accent.
 ## v3.53.198 — We're now Galog (2026-11-19)
 
 - DATASMITH is now Galog (家.log), a place to keep your household's money and your pet's care together.

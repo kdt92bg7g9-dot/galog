@@ -5,8 +5,8 @@
   "start_url": "/pet/",
   "scope": "/pet/",
   "display": "standalone",
-  "background_color": "#0F4A3F",
-  "theme_color": "#0F4A3F",
+  "background_color": "#F3EEE3",
+  "theme_color": "#F3EEE3",
   "icons": [
     {
       "src": "/pet/assets/img/icon-192.png",
