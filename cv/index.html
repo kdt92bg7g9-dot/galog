@@ -1372,7 +1372,7 @@ html[data-cv-acc],html[data-cv-acc] body,html[data-cv-acc] .docwrap{background:#
 
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@300;400;500;600&family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="/service-gate.js?v=9d6aa29a5e" data-service="cv"></script>
+<script src="/service-gate.js?v=2f02c44ade" data-service="cv"></script>
 
 <style id="ds-mfix">
 /* 가록 모바일 관리자 콘솔 보강 — 상단바·배너 높이 연동 + 360~430px 대응 */
@@ -1424,7 +1424,7 @@ html[data-cv-acc],html[data-cv-acc] body,html[data-cv-acc] .docwrap{background:#
     .gate-foot,.foot,.footer,doc__foot,gate__foot,modal__foot,rail__foot{flex-wrap:wrap;row-gap:6px;column-gap:10px}
   }
 </style>
-<script src="/datasmith-saveguard.js?v=420057116d"></script><script src="/datasmith-theme.js?v=0cce1a15e0"></script><link rel="stylesheet" href="/datasmith-unify.css?v=9abfac0dc0"><script src="/datasmith-unify.js?v=f220c1da57" defer></script></head>
+<script src="/datasmith-saveguard.js?v=1a681140f7"></script><script src="/datasmith-theme.js?v=0cce1a15e0"></script><link rel="stylesheet" href="/datasmith-unify.css?v=9abfac0dc0"><script src="/datasmith-unify.js?v=f220c1da57" defer></script></head>
 <body>
 <div id="app"></div>
 <div id="modal-root"></div>
@@ -1487,7 +1487,7 @@ function noticeHTML() { return LANG === "ko" ? NOTICE_KO : NOTICE_EN; }
    ─ 관리자 알림의 '받는 사람'은 로그인한 계정의 이메일(me.email)을 우선 사용하고,
      로그인 정보가 없는 경우(열람자의 익명 요청 등)에만 이 값으로 보냅니다. */
 const ADMIN_EMAIL = "livera.project.notifications@gmail.com";   // ※ 최고관리자 판별(isSuperAdmin)에 쓰이는 계정 — 메일 발송 주소가 아닙니다(권한 변경 방지를 위해 그대로 둠)
-const NOTIFY_FALLBACK_EMAIL = "admin@datasmith.co.kr";        // 알림 메일 기본 수신 주소(로그인 계정 메일이 없을 때)
+const NOTIFY_FALLBACK_EMAIL = "hello@galog.kr";        // 알림 메일 기본 수신 주소(로그인 계정 메일이 없을 때)
 function notifyEmail() {
   const live = me && me.email ? String(me.email).trim() : "";
   return live || String(NOTIFY_FALLBACK_EMAIL || "").trim();
@@ -5677,7 +5677,7 @@ function render(){ if (LANG_LOCK) LANG = LANG_LOCK;   /* 언어 잠금: 어떤 �
 })();
 </script>
 <script>window.DS_NAV_DRAWER = 1;</script>
-<script src="/global-nav.js?v=5f7fdcef01" defer></script>
+<script src="/global-nav.js?v=ee91fd398a" defer></script>
 <script src="/ds-traffic.js?v=e55124f2fa" defer></script>
 <script src="/install-prompt.js?v=8628b7f06b" defer></script>
 <script>

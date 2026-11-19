@@ -1,5 +1,5 @@
 {
- "<a href=\"mailto:admin@datasmith.co.kr?subject=%5BWorkout%20%EB%AC%B8%EC%9D%98%5D&body=Workout%20%EA%B4%80%EB%A0%A8%20%EB%AC%B8%EC%9D%98%EC%9E%85%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%3A%20\">관리팀</a>": "",
+ "<a href=\"mailto:hello@galog.kr?subject=%5BWorkout%20%EB%AC%B8%EC%9D%98%5D&body=Workout%20%EA%B4%80%EB%A0%A8%20%EB%AC%B8%EC%9D%98%EC%9E%85%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%3A%20\">관리팀</a>": "",
  "헬스": "",
  "골프": "",
  "야구": "",
@@ -703,7 +703,7 @@
  "복원하지 못했습니다 — ": "",
  "복원했습니다": "Restored",
  "선택한 파일 없음": "No file chosen",
- "<a href=\"mailto:admin@datasmith.co.kr\">관리팀</a>": "",
+ "<a href=\"mailto:hello@galog.kr\">관리팀</a>": "",
  "체중": "",
  "골격근량": "Skeletal muscle mass",
  "체지방량": "Body fat mass",
@@ -1791,7 +1791,7 @@
   "스텝퍼": "Stepper"
  },
  "@workout/body.js": {
-  "<a href=\"mailto:admin@datasmith.co.kr\">관리팀</a>": "<a href=\"mailto:admin@datasmith.co.kr\">Support</a>",
+  "<a href=\"mailto:hello@galog.kr\">관리팀</a>": "<a href=\"mailto:hello@galog.kr\">Support</a>",
   "체수분": "Body water",
   "점": " pts",
   "- 설명, 마크다운, 코드블록 없이 JSON 하나만 출력합니다.\\n- 결과지에 없거나 읽기 어려운 값은 null 로 두고, 절대 추측하지 마시길 바랍니다.\\n- 숫자만 쓰고 단위는 쓰지 마시길 바랍니다.\\n- 이름·ID·전화번호 등 개인 식별 정보는 절대 포함하지 마시길 바랍니다.\\n- 측정일은 YYYY-MM-DD 형식입니다.\\n\\n": "- Output a single JSON with no explanation, Markdown or code block.\\n- Set any value that isn't on the report or is hard to read to null, and never guess.\\n- Use numbers only, without units.\\n- Never include personally identifying information such as names, IDs or phone numbers.\\n- The measurement date is YYYY-MM-DD.\\n\\n",
@@ -1929,7 +1929,7 @@
   "<div class=\"card\"><div class=\"wkh\"><h2>체성분 기록</h2><details class=\"wki\"><summary aria-label=\"자세히\">i</summary><p class=\"sub\">체성분 검사 결과지 <b>사진은 가록 으로 보내지 않습니다.</b> 명령어를 복사해 내가 쓰는 AI 도구에 사진과 함께 붙여 넣으면 JSON 이 나옵니다. 그 JSON 을 붙여 넣거나 파일(.json)로 올려 주시길 바랍니다. 사진 속 이름·ID 같은 개인정보가 AI 도구에 전달되지 않도록 주의하고, 그 도구의 약관과 개인정보 정책은 직접 확인해 주시길 바랍니다. 올린 사진은 그 AI 서비스의 정책(학습 활용·해외 저장 등)을 따릅니다. 같은 날짜로 올리면 그 날 기록을 덮어씁니다. AI 가 읽은 값은 틀릴 수 있으니 결과지와 맞는지 확인해 주시길 바랍니다.</p></details></div>": "<div class=\"card\"><div class=\"wkh\"><h2>Body composition records</h2><details class=\"wki\"><summary aria-label=\"More info\">i</summary><p class=\"sub\">Your body composition report <b>photo is never sent to Galog.</b> Copy the prompt and paste it, with the photo, into the AI tool you use, and it gives you JSON. Paste that JSON here or upload it as a file (.json). Make sure personal details in the photo, such as your name or ID, aren't shared with the AI tool, and check that tool's terms and privacy policy yourself. Photos you upload there follow that AI service's policies (such as training use or overseas storage). Uploading for the same date overwrites that day's record. AI readings can be wrong, so please check them against your report.</p></details></div>"
  },
  "@workout/flows.js": {
-  "<a href=\"mailto:admin@datasmith.co.kr\">관리팀</a>": "<a href=\"mailto:admin@datasmith.co.kr\">Support</a>",
+  "<a href=\"mailto:hello@galog.kr\">관리팀</a>": "<a href=\"mailto:hello@galog.kr\">Support</a>",
   "합계": "Total",
   "평균": "Average",
   "최소": "Min",
@@ -2099,7 +2099,7 @@
   "</select></div><div class=\"row\"><button class=\"btn\" data-m=\"cancel\">취소</button><button class=\"btn pri\" data-m=\"ok\">다음</button></div>": "</select></div><div class=\"row\"><button class=\"btn\" data-m=\"cancel\">Cancel</button><button class=\"btn pri\" data-m=\"ok\">Next</button></div>"
  },
  "@workout/app.js": {
-  "<a href=\"mailto:admin@datasmith.co.kr?subject=%5BWorkout%20%EB%AC%B8%EC%9D%98%5D&body=Workout%20%EA%B4%80%EB%A0%A8%20%EB%AC%B8%EC%9D%98%EC%9E%85%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%3A%20\">관리팀</a>": "<a href=\"mailto:admin@datasmith.co.kr?subject=%5BWorkout%20question%5D&body=Question%20about%20Workout.%0A%0A%E2%80%94%20Account%20email%3A%20%0A%E2%80%94%20Question%3A%20\">Support</a>",
+  "<a href=\"mailto:hello@galog.kr?subject=%5BWorkout%20%EB%AC%B8%EC%9D%98%5D&body=Workout%20%EA%B4%80%EB%A0%A8%20%EB%AC%B8%EC%9D%98%EC%9E%85%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%3A%20\">관리팀</a>": "<a href=\"mailto:hello@galog.kr?subject=%5BWorkout%20question%5D&body=Question%20about%20Workout.%0A%0A%E2%80%94%20Account%20email%3A%20%0A%E2%80%94%20Question%3A%20\">Support</a>",
   "헬스": "Gym",
   "골프": "Golf",
   "야구": "Baseball",

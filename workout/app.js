@@ -5,7 +5,7 @@
   'use strict';
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
   var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
-  var MAIL = '<a href="mailto:admin@datasmith.co.kr?subject=%5BWorkout%20%EB%AC%B8%EC%9D%98%5D&body=Workout%20%EA%B4%80%EB%A0%A8%20%EB%AC%B8%EC%9D%98%EC%9E%85%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%3A%20">관리팀</a>';
+  var MAIL = '<a href="mailto:hello@galog.kr?subject=%5BWorkout%20%EB%AC%B8%EC%9D%98%5D&body=Workout%20%EA%B4%80%EB%A0%A8%20%EB%AC%B8%EC%9D%98%EC%9E%85%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%3A%20">관리팀</a>';
   var PARTS = window.WK_EX.PARTS, CATALOG = window.WK_EX.ALL;
   var SPORTS = [['gym', '헬스'], ['golf', '골프'], ['baseball', '야구'], ['soccer', '축구'], ['tennis', '테니스'], ['running', '러닝'], ['etc', '기타']];
   var SPORT_KO = new Proxy({}, { get: function (t, k) { return t[k] !== undefined ? t[k] : (typeof k === 'string' ? k : undefined); } }); SPORTS.forEach(function (s) { SPORT_KO[s[0]] = s[1]; });

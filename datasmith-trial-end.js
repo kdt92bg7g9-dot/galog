@@ -111,7 +111,7 @@
       return open('<div class="k">팀 확인</div><h2 id="ds-te-h">이번에는 발급이 어렵습니다</h2>'
         + '<p>' + esc(note || '확인한 결과 이번에는 이용 코드를 발급해 드리기 어렵습니다.') + '</p>'
         + '<div class="act"><button class="bt pri" data-a="chat">메신저로 문의하기</button><button class="x" data-a="close">닫기</button></div>'
-        + '<p class="fine">메신저가 열리지 않으면 admin@datasmith.co.kr 로 보내 주시길 바랍니다.</p>');
+        + '<p class="fine">메신저가 열리지 않으면 hello@galog.kr 로 보내 주시길 바랍니다.</p>');
     }
     open('<div class="k">팀 확인</div><h2 id="ds-te-h">팀이 확인한 뒤 발급해 드리겠습니다</h2>'
       + '<p>' + esc(WHY[reason] || WHY.tier) + '</p>'
@@ -120,7 +120,7 @@
       + '<div class="act"><button class="bt pri" data-a="chat">메신저로 문의하기</button>'
       + (reason === 'tier' ? '<button class="bt" data-a="no">숙련 범위로 서비스 다시 고르기</button>' : '')
       + '<button class="x" data-a="close">닫기</button></div>'
-      + '<p class="fine">메신저가 열리지 않으면 admin@datasmith.co.kr 로 보내 주시길 바랍니다.</p>');
+      + '<p class="fine">메신저가 열리지 않으면 hello@galog.kr 로 보내 주시길 바랍니다.</p>');
   }
   var form = { ease: null, band: null, krw: '', fav: {}, improve: '' };
   function vSurvey() {
@@ -199,7 +199,7 @@
     if (a === 'issue') return issue('custom', Object.keys(sel).filter(function (k) { return sel[k]; }));
     if (a === 'apply') return vIssued();
     if (a === 'redeem') return redeem();
-    if (a === 'chat') { if (!chat()) msg('메신저를 열지 못했습니다. admin@datasmith.co.kr 로 보내 주시길 바랍니다.'); return; }
+    if (a === 'chat') { if (!chat()) msg('메신저를 열지 못했습니다. hello@galog.kr 로 보내 주시길 바랍니다.'); return; }
     if (a === 'reload') return location.reload();
   }
   function keepText() { var t = document.getElementById('ds-te-imp'); if (t) form.improve = t.value; var n = document.getElementById('ds-te-krw'); if (n) form.krw = n.value; }

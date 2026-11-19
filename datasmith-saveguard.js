@@ -5,7 +5,7 @@
    · 일시적 끊김(앱 전환·약한 신호)은 잠시 기다렸다가 곧 저장되면 알리지 않습니다. */
 (function () {
   if (window.DS_SAVEGUARD) return;
-  var HOST = 'rnyfvhttbqkuaixotloc.supabase.co', MAIL_FN = 'https://' + HOST + '/functions/v1/send-mail', TO = 'admin@datasmith.co.kr';
+  var HOST = 'rnyfvhttbqkuaixotloc.supabase.co', MAIL_FN = 'https://' + HOST + '/functions/v1/send-mail', TO = 'hello@galog.kr';
   var origFetch = window.fetch ? window.fetch.bind(window) : null; if (!origFetch) return;
   var okAt = 0, pending = null, shown = {}, count = 0, WAIT = 8000, email = '';
   var SVC = [['/asset', 'Asset'], ['/pet', 'Pet'], ['/cv', 'CV'], ['/business', 'Business'], ['/workout', 'Workout'], ['/envelope', 'Envelope'], ['/project', 'Project']];

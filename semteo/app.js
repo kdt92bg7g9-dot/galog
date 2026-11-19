@@ -1468,7 +1468,7 @@
     var seg = [['light', '밝게'], ['dark', '어둡게'], ['system', '기기대로']].map(function (m) { return '<button type="button" data-theme="' + m[0] + '"' + (mode === m[0] ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + m[1] + '</button>'; }).join('');
     openSheet('<div class="sh-h" style="align-items:flex-start"><span style="display:flex;gap:14px;align-items:center;min-width:0"><span class="ac-av big">' + esc(initial()) + '</span><span style="display:flex;flex-direction:column;gap:3px;min-width:0"><b style="font-size:18px">' + esc(ME.name || '이름 없음') + '</b><span class="sub" style="overflow-wrap:anywhere">' + esc(ME.email) + '</span>' + (function () { try { var v = JSON.parse(sessionStorage.getItem('ds-is-super') || 'null'); return v && v.ok ? '<span class="tag" style="align-self:flex-start;color:var(--u-acc);background:var(--u-soft)">최고관리자</span>' : ''; } catch (e) { return ''; } })() + '</span></span>' + XB + '</div>'
       + '<div class="ac-list">' + row('/account.html#pw-card', I.user, '비밀번호 바꾸기', '가록 로그인 비밀번호') + row('/account.html#notif', I.bell, '알림 설정', '받을 알림 고르기')
-      + row('/support.html', I.help, '문의하기', 'admin@datasmith.co.kr') + row('/policies/terms.html', I.doc, '이용약관') + row('/policies/privacy.html', I.doc, '개인정보 처리방침')
+      + row('/support.html', I.help, '문의하기', 'hello@galog.kr') + row('/policies/terms.html', I.doc, '이용약관') + row('/policies/privacy.html', I.doc, '개인정보 처리방침')
       + row('/account.html#wd-box', I.doc, '회원 탈퇴', '절차를 확인한 뒤 계정과 기록을 지웁니다')
       + '</div><button type="button" class="btn" id="logoutBtn" style="background:var(--u-surf);color:var(--u-ink);border:1.5px solid var(--u-hair2);gap:8px">' + ic(I.out) + '로그아웃</button>', true);
   }

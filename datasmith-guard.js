@@ -83,7 +83,7 @@
         var d = r.data, el = document.createElement('div');
         el.setAttribute('role', 'alert');
         el.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483000;max-width:min(92vw,520px);padding:14px 16px;border-radius:12px;background:#2A1416;color:#FFE3E0;border:1px solid #E5697A;font:13.5px/1.6 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35)';
-        el.textContent = d.restricted ? '보안 경고가 ' + d.limit + '번 쌓여 계정 이용이 제한됐습니다. 메신저나 admin@datasmith.co.kr 로 문의해 주시길 바랍니다.' : '보안 경고 ' + d.count + '/' + d.limit + ' — ' + (d.limit - d.count) + '번 더 반복되면 계정 이용이 자동으로 제한됩니다.';
+        el.textContent = d.restricted ? '보안 경고가 ' + d.limit + '번 쌓여 계정 이용이 제한됐습니다. 메신저나 hello@galog.kr 로 문의해 주시길 바랍니다.' : '보안 경고 ' + d.count + '/' + d.limit + ' — ' + (d.limit - d.count) + '번 더 반복되면 계정 이용이 자동으로 제한됩니다.';
         document.body.appendChild(el); setTimeout(function () { el.remove(); if (d.restricted) location.reload(); }, d.restricted ? 3500 : 6000);
       }, function () {});
     } catch (e) {}

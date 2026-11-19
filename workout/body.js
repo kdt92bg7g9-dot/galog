@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var C = window.WK_CORE; if (!C) return;
-  var S = C.S, esc = C.esc, ACT = C.ACT, toast = C.toast, MAIL = '<a href="mailto:admin@datasmith.co.kr">관리팀</a>';
+  var S = C.S, esc = C.esc, ACT = C.ACT, toast = C.toast, MAIL = '<a href="mailto:hello@galog.kr">관리팀</a>';
   var REF_DATE = '2026-11-09';
   var LIM = { weight_kg: [20, 400, '체중', 'kg'], skeletal_muscle_kg: [5, 100, '골격근량', 'kg'], body_fat_kg: [1, 200, '체지방량', 'kg'], body_fat_pct: [1, 70, '체지방률', '%'], bmi: [8, 70, 'BMI', ''], bmr_kcal: [500, 5000, '기초대사량', 'kcal'], visceral_fat_level: [1, 30, '내장지방 레벨', ''], total_body_water_l: [10, 100, '체수분', 'L'], inbody_score: [0, 150, '결과지 종합 점수(기기 제공 값)', '점'],
     /* 부위별 근육량(결과지의 「부위별 근육분석」) — 좌우 균형을 보는 데만 씁니다(v3.15.16) */

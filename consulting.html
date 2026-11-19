@@ -10,7 +10,7 @@
 <link rel="icon" href="/favicon.svg?v=00b7209861" type="image/svg+xml">
 <link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.min.css?v=80e2dfd22f">
 <script src="/datasmith-theme.js?v=0cce1a15e0"></script>
-<script src="/global-nav.js?v=5f7fdcef01" defer></script>
+<script src="/global-nav.js?v=ee91fd398a" defer></script>
 <style>
 :root{--bg:#0A0A0B;--surf:#121214;--surf2:#18181B;--ink:#F4F3EF;--mid:#9A9994;--hair:rgba(244,243,239,.14);--hair2:rgba(244,243,239,.28);--gold:#E3C98F;--goldink:#1A1408;--glow:rgba(227,201,143,.16)}
 :root[data-ds-theme=light]{--bg:#F4F3EF;--surf:#FFFFFF;--surf2:#FAF8F3;--ink:#1A1A1D;--mid:#6B6B6E;--hair:rgba(10,10,11,.12);--hair2:rgba(10,10,11,.28);--gold:#8A5F10;--goldink:#FFFFFF;--glow:rgba(138,95,16,.12)}
@@ -139,7 +139,7 @@ a{color:inherit}
     <label class="agree"><input type="checkbox" id="ag"><span>문의 답변을 위해 위 이메일과 적은 내용을 <b>관리팀(admin@datasmith.co.kr)에 전달</b>하는 데 동의합니다. 답변·상담 목적으로만 쓰고, 가록 서비스 데이터베이스에는 저장하지 않습니다.</span></label>
     <div class="row"><button type="submit" class="btn pri" id="sb">문의 보내기</button></div>
     <div class="msg" id="msg" role="status" aria-live="polite"></div>
-    <div class="row" id="fb" style="margin-top:6px;display:none"><button type="button" class="btn" id="cp"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>내용 복사</button><a class="btn" id="ml" href="mailto:admin@datasmith.co.kr"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>메일 앱으로 보내기</a></div>
+    <div class="row" id="fb" style="margin-top:6px;display:none"><button type="button" class="btn" id="cp"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>내용 복사</button><a class="btn" id="ml" href="mailto:hello@galog.kr"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>메일 앱으로 보내기</a></div>
     <p class="small">「문의 보내기」를 누르면 문의 내용이 관리팀 메일(admin@datasmith.co.kr)로 바로 전달되고, 입력한 이메일로 답변드립니다. 개인정보나 민감한 자료(주민번호·계좌·비밀번호 등)는 적지 말고, 상담하면서 안내받은 방법으로 전달해 주세요. 전송이 안 되면 메일 앱으로 보내는 방법이 함께 나옵니다.</p>
   </form>
 
@@ -180,7 +180,7 @@ a{color:inherit}
   function plain(d) { return '■ 컨설팅 받을 서비스\n' + d.services + '\n\n■ 회신 이메일\n' + d.email + '\n\n■ 문의 내용\n' + d.body + '\n\n— 가록 컨설팅 문의 화면에서 작성됨'; }
   function fallback(d) {
     last = d; $('fb').style.display = 'flex';
-    $('ml').href = 'mailto:admin@datasmith.co.kr?subject=' + encodeURIComponent('[컨설팅 문의] ' + d.title) + '&body=' + encodeURIComponent(plain(d));
+    $('ml').href = 'mailto:hello@galog.kr?subject=' + encodeURIComponent('[컨설팅 문의] ' + d.title) + '&body=' + encodeURIComponent(plain(d));
   }
   $('cf').addEventListener('submit', function (e) {
     e.preventDefault(); var d = collect(); if (!d) return;
@@ -200,8 +200,8 @@ a{color:inherit}
       .catch(function () { clearTimeout(to); btn.disabled = false; btn.textContent = '문의 보내기'; fallback(d); say('지금은 바로 보내지 못했습니다. 아래 「메일 앱으로 보내기」 또는 「내용 복사」를 이용해 주세요.', 1); });
   });
   $('cp').addEventListener('click', function () {
-    var d = last || collect(); if (!d) return; var t = '받는 사람: admin@datasmith.co.kr\n제목: [컨설팅 문의] ' + d.title + '\n\n' + plain(d);
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { say('복사했습니다. 메일 앱에 붙여 넣어 admin@datasmith.co.kr 로 보내 주세요.'); }, function () { say('복사하지 못했습니다. 내용을 직접 선택해 복사해 주세요.', 1); }); else say('이 브라우저에서는 복사할 수 없습니다.', 1);
+    var d = last || collect(); if (!d) return; var t = '받는 사람: hello@galog.kr\n제목: [컨설팅 문의] ' + d.title + '\n\n' + plain(d);
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { say('복사했습니다. 메일 앱에 붙여 넣어 hello@galog.kr 로 보내 주세요.'); }, function () { say('복사하지 못했습니다. 내용을 직접 선택해 복사해 주세요.', 1); }); else say('이 브라우저에서는 복사할 수 없습니다.', 1);
   });
 })();
 </script>

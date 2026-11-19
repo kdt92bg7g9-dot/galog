@@ -3,7 +3,7 @@
   'use strict';
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
   var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
-  var MAIL = '<a href="mailto:admin@datasmith.co.kr?subject=%5BBusiness%20%EB%AC%B8%EC%9D%98%5D&body=Business%20%EA%B4%80%EB%A0%A8%20%EB%AC%B8%EC%9D%98%EC%9E%85%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%3A%20">관리팀</a>';
+  var MAIL = '<a href="mailto:hello@galog.kr?subject=%5BBusiness%20%EB%AC%B8%EC%9D%98%5D&body=Business%20%EA%B4%80%EB%A0%A8%20%EB%AC%B8%EC%9D%98%EC%9E%85%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%3A%20">관리팀</a>';
   var KIND_KO = { revenue: '매출', cogs: '원가', expense: '운영비' };
   var S = { sb: null, uid: null, profiles: [], pid: null, cats: [], month: ym(new Date()), tab: 'dash', kind: 'revenue', items: [], moves: [], tpl: 'cafe', busy: false, fatal: null, f: { cat: '', word: '', range: 'm' }, fshow: 100, fill: null, rankAll: false, newBeh: 'variable' };
 
@@ -639,7 +639,7 @@
     return '<details class="src"><summary>근거 · 출처 · 자세히 보기</summary><p class="sub" style="margin-top:8px">' + esc(s.basis) + '</p><ul class="lnk">' + s.links.map(function (l) { return '<li><a href="' + l[1] + '" target="_blank" rel="noopener noreferrer">' + esc(l[0]) + ' ↗</a></li>'; }).join('') + '</ul>' +
       '<p class="sub">세율·기준 점검일: ' + O.TAX.checked + ' · 적용 기준 ' + O.TAX.taxYear + '년 (법령은 개정될 수 있어 정기적으로 확인·갱신합니다)</p>' + (stale ? '<p class="sub neg">점검한 지 ' + age + '일이 지났거나 적용 기준 연도(' + st.taxYear + '년)가 지났을 수 있습니다. 최신 세법과 다를 수 있으니 위 공식 링크에서 확인해 주시길 바랍니다. ' + mailLink() + '</p>' : '') + '</details>';
   }
-  function mailLink() { return '<a href="mailto:admin@datasmith.co.kr?subject=%5BBusiness%20%EB%AC%B8%EC%9D%98%5D&body=Business%20%EA%B4%80%EB%A0%A8%20%EB%AC%B8%EC%9D%98%EC%9E%85%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%3A%20">관리팀</a>'; }
+  function mailLink() { return '<a href="mailto:hello@galog.kr?subject=%5BBusiness%20%EB%AC%B8%EC%9D%98%5D&body=Business%20%EA%B4%80%EB%A0%A8%20%EB%AC%B8%EC%9D%98%EC%9E%85%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%3A%20">관리팀</a>'; }
   function hubBack() { return ''; }
 
   function viewHub() {

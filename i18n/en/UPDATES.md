@@ -1,3 +1,6 @@
+## v3.53.220 — New contact address (2026-11-19)
+
+- The contact email address is now hello@galog.kr. Inquiries sent to the previous address are still received for now.
 ## v3.53.219 — Wording polish (2026-11-19)
 
 - Some on-screen wording was corrected for spelling and spacing.

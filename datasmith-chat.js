@@ -151,7 +151,7 @@
   }
 
   function loginView() {
-    shell('실시간 문의', false, '<div class="empty">실시간 문의는 로그인한 회원만 이용할 수 있습니다.<br>로그인 없이 문의하려면 <a href="mailto:admin@datasmith.co.kr" style="color:inherit">admin@datasmith.co.kr</a> 로 메일을 보내 주시길 바랍니다.</div>',
+    shell('실시간 문의', false, '<div class="empty">실시간 문의는 로그인한 회원만 이용할 수 있습니다.<br>로그인 없이 문의하려면 <a href="mailto:hello@galog.kr" style="color:inherit">hello@galog.kr</a> 로 메일을 보내 주시길 바랍니다.</div>',
       '<button type="button" class="pri" style="width:100%" data-a="login">로그인하고 문의하기</button>');
   }
 

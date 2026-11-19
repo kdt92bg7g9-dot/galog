@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   var C = window.WK_CORE; if (!C) return;
-  var S = C.S, esc = C.esc, ACT = C.ACT, toast = C.toast, sheet = C.sheet, MAIL = '<a href="mailto:admin@datasmith.co.kr">관리팀</a>';
+  var S = C.S, esc = C.esc, ACT = C.ACT, toast = C.toast, sheet = C.sheet, MAIL = '<a href="mailto:hello@galog.kr">관리팀</a>';
   var SPORTS = C.SPORTS, SPORT_KO = C.SPORT_KO;
   var AGG = { sum: '합계', avg: '평균', min: '최소', max: '최대', count: '횟수', last: '가장 최근' };
   var PER = { month: '이번 보고서 달', '7d': '최근 7일', '30d': '최근 30일', all: '전체 기간' };

@@ -1,5 +1,5 @@
 {
- "<a href=\"mailto:admin@datasmith.co.kr?subject=%5BBusiness%20%EB%AC%B8%EC%9D%98%5D&body=Business%20%EA%B4%80%EB%A0%A8%20%EB%AC%B8%EC%9D%98%EC%9E%85%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%3A%20\">관리팀</a>": "",
+ "<a href=\"mailto:hello@galog.kr?subject=%5BBusiness%20%EB%AC%B8%EC%9D%98%5D&body=Business%20%EA%B4%80%EB%A0%A8%20%EB%AC%B8%EC%9D%98%EC%9E%85%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%3A%20\">관리팀</a>": "",
  "매출": "",
  "원가": "",
  "운영비": "",
@@ -1187,7 +1187,7 @@
  "주류·음료": "Alcohol and beverages",
  "포장용기": "Packaging containers",
  "@business/app.js": {
-  "<a href=\"mailto:admin@datasmith.co.kr?subject=%5BBusiness%20%EB%AC%B8%EC%9D%98%5D&body=Business%20%EA%B4%80%EB%A0%A8%20%EB%AC%B8%EC%9D%98%EC%9E%85%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%3A%20\">관리팀</a>": "<a href=\"mailto:admin@datasmith.co.kr?subject=%5BBusiness%20question%5D&body=Question%20about%20Business.%0A%0A%E2%80%94%20Account%20email%3A%20%0A%E2%80%94%20Question%3A%20\">Support</a>",
+  "<a href=\"mailto:hello@galog.kr?subject=%5BBusiness%20%EB%AC%B8%EC%9D%98%5D&body=Business%20%EA%B4%80%EB%A0%A8%20%EB%AC%B8%EC%9D%98%EC%9E%85%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%3A%20\">관리팀</a>": "<a href=\"mailto:hello@galog.kr?subject=%5BBusiness%20question%5D&body=Question%20about%20Business.%0A%0A%E2%80%94%20Account%20email%3A%20%0A%E2%80%94%20Question%3A%20\">Support</a>",
   "원가": "Cost of goods",
   "운영비": "Operating expenses",
   "년 ": " ",

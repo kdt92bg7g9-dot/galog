@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   if (window.DS_REPORT_LOADED) return; window.DS_REPORT_LOADED = 1;
-  var MAIL = 'admin@datasmith.co.kr';
+  var MAIL = 'hello@galog.kr';
   var FAIL = /(못했|못해요|못합니다|못 했|실패|오류|에러|불러오지 못|저장하지 못|처리하지 못|문제가 (생|발생))/;
   var SEL = '.toast,#toast,[role="alert"],.err,.error,.er,.erm,.ds-err,.msg.bad,.msg.err,#ds-chat-err,#msg,#msgbox';
   var P = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''), MARK = 'data-ds-rp';
