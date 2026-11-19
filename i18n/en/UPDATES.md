@@ -1,3 +1,6 @@
+## v3.53.236 — Set a monthly budget for each space (2026-11-19)
+
+- On the All screen in Ledger, set a monthly budget for Me, Family and Business to see the share used and the amount left as a bar.
 ## v3.53.235 — Select and delete assets, and filter by category (2026-11-19)
 
 - The asset list in Ledger has a Select button for deleting several rows at once, and category chips to show one category.

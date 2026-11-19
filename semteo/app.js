@@ -49,7 +49,7 @@
   /* ---------- 상태 ---------- */
   var sb = null, UID = null, ME = { name: '', email: '' };
   var S = { sp: 'all', view: 'dash', giveType: '전체', plan: null, busy: false, mtab: null, mym: null, edit: null };
-  var X = { market: [], disp: [], tx: [], rev: {}, shares: [], wsId: null, assets: [], book: [], shared: [], house: { members: [], joined: [] }, env: [], proj: [], items: [], profiles: [], pid: null, cats: [], biz: [], bizMem: [], cal: [], err: {}, loaded: false };
+  var X = { bud: {}, market: [], disp: [], tx: [], rev: {}, shares: [], wsId: null, assets: [], book: [], shared: [], house: { members: [], joined: [] }, env: [], proj: [], items: [], profiles: [], pid: null, cats: [], biz: [], bizMem: [], cal: [], err: {}, loaded: false };
   var C = { y: NOW.getFullYear(), m: NOW.getMonth(), sel: TODAY, on: { me: true, fam: true, store: true } };
   var LOOK = lsGet('semteo.look.v1', {}); ['me', 'fam', 'store'].forEach(function (k) { LOOK[k] = LOOK[k] || { icon: '', photo: '', color: '' }; });
   var PSPACE = lsGet('semteo.planSpace.v1', {});
@@ -59,8 +59,8 @@
   async function loadBook() {
     var r = await AS().from('account_sync_state').select('entries').eq('user_id', UID).maybeSingle();
     if (r.error) throw r.error;
-    var e = (r.data && r.data.entries) || {}, out = [], as = [], mk = [], dsp = [], txs = [];
-    Object.keys(e).forEach(function (k) { var v = e[k]; if (v && v.revision) X.rev[k] = v.revision; if (k.indexOf('workspace/') === 0 && v && v.value && v.value.id) X.wsId = v.value.id; if (!v || v.deleted || !v.value) return; if (k.indexOf('book/') === 0 && v.value.type === 'entry') out.push(v.value); else if (k.indexOf('assets/') === 0 && v.value.id) as.push(v.value); else if (k.indexOf('market/') === 0) mk.push(v.value); else if (k.indexOf('disposals/') === 0) dsp.push(v.value); else if (k.indexOf('tx/') === 0) txs.push(v.value); });
+    var e = (r.data && r.data.entries) || {}, out = [], as = [], mk = [], dsp = [], txs = []; X.bud = {};
+    Object.keys(e).forEach(function (k) { var v = e[k]; if (v && v.revision) X.rev[k] = v.revision; if (k.indexOf('workspace/') === 0 && v && v.value && v.value.id) X.wsId = v.value.id; if (!v || v.deleted || !v.value) return; if (k.indexOf('book/') === 0 && v.value.type === 'entry') out.push(v.value); else if (k.indexOf('book/spbudget:') === 0 && v.value.type === 'spacebudget' && SP[v.value.space] && +v.value.amount > 0) X.bud[v.value.space] = Math.round(+v.value.amount); else if (k.indexOf('assets/') === 0 && v.value.id) as.push(v.value); else if (k.indexOf('market/') === 0) mk.push(v.value); else if (k.indexOf('disposals/') === 0) dsp.push(v.value); else if (k.indexOf('tx/') === 0) txs.push(v.value); });
     X.book = out; X.assets = as; X.market = mk; X.disp = dsp; X.tx = txs;
   }
   async function loadShared() {
@@ -370,9 +370,13 @@
     var mx = Math.max(me, fo, st, 1);
     return '<div class="card" style="flex-direction:row;align-items:center;gap:16px">' + donut([['나', me, 'var(--s-me)'], ['우리 가족', fo, 'var(--s-fam)'], ['내 사업', st, 'var(--s-store)']])
       + '<div style="display:flex;flex-direction:column;gap:4px;min-width:0"><span class="k">' + mLabel(YM) + ' 전체 지출</span><b class="big" style="font-size:27px">' + W(tot) + '</b><span class="sub">세 공간 합계 (중복 제외)</span></div></div>'
-      + rows.map(function (r, i) { var c = SP[r[0]];
-        return '<button type="button" class="card link" data-go="' + r[0] + '"><div class="row"><span class="mid" style="display:flex;align-items:center;gap:8px">' + avatar(r[0], 24) + c.name + '</span><b class="mid">' + W(r[1]) + '</b></div>'
-          + '<div class="bar"><i style="width:' + PCT(r[1], mx) + '%;background:' + c.c + ';animation-delay:' + (i * 0.1) + 's"></i></div><span class="sub">' + esc(r[2]) + '</span></button>'; }).join('')
+      + rows.map(function (r, i) { var c = SP[r[0]], bd = X.bud[r[0]] || 0, pc = bd ? Math.round(r[1] / bd * 100) : 0, over = bd && r[1] > bd;
+        /* 공간별 한 달 예산(2026-11-19 대표 지시): 예산을 정하면 막대가 「예산의 몇 %」를 보여 줍니다. 정하지 않으면 예전처럼 세 공간 가운데 비중 */
+        return '<div class="card" style="gap:10px"><button type="button" data-go="' + r[0] + '" aria-label="' + c.name + ' 공간 열기" style="border:0;background:none;padding:0;margin:0;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit;display:flex;flex-direction:column;gap:10px"><div class="row"><span class="mid" style="display:flex;align-items:center;gap:8px">' + avatar(r[0], 24) + c.name + '</span><b class="mid">' + W(r[1]) + '</b></div>'
+          + '<div class="bar"' + (bd ? ' role="img" aria-label="예산의 ' + pc + '퍼센트 사용"' : '') + '><i style="width:' + (bd ? Math.min(100, pc) : PCT(r[1], mx)) + '%;background:' + (over ? 'var(--u-err)' : c.c) + ';animation-delay:' + (i * 0.1) + 's"></i></div>'
+          + (bd ? '<div class="row" style="font-size:13.5px"><span>예산 <b>' + W(bd) + '</b> 중 <b' + (over ? ' class="neg"' : '') + '>' + pc + '%</b> 사용</span><span class="' + (over ? 'neg' : 'sub') + '" style="font-weight:700">' + (over ? W(r[1] - bd) + ' 초과' : W(bd - r[1]) + ' 남음') + '</span></div>' : '')
+          + '<span class="sub">' + esc(r[2]) + '</span></button>'
+          + '<button type="button" class="lnk" data-spbud="' + r[0] + '" style="align-self:flex-start">' + (bd ? '예산 수정' : '+ 한 달 예산 정하기') + '</button></div>'; }).join('')
       + upcoming() + errNote(['book', 'shared', 'biz', 'env', 'proj', 'cal']);
   }
   function vMe() {
@@ -779,6 +783,24 @@
       + '<div class="card" style="gap:6px"><b style="font-size:17px;overflow-wrap:anywhere">' + esc(c.title || '(제목 없음)') + '</b><span class="sub">' + esc(c.day || '') + (wd ? ' ' + wd : '') + ' · ' + esc(c.at_time || '종일') + '</span>'
       + more.map(function (x) { return '<span style="font-size:14.5px;line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap">' + esc(String(x)) + '</span>'; }).join('') + '</div>'
       + '<button type="button" class="btn" data-calday="' + esc(c.day || '') + '">캘린더에서 이 날 보기</button>' + DEL('cal'));
+  }
+  /* 공간별 한 달 예산 — 내 계정의 장부 저장소에 한 줄(book/spbudget:공간)로 둡니다. 나만 보는 값이며 가족 · 사업 구성원에게 공유되지 않습니다 */
+  function sheetSpBudget(k) {
+    if (!SP[k]) return; var cur = X.bud[k] || 0;
+    openSheet('<span class="grip"></span><div class="sh-h"><b>' + SP[k].name + ' · 한 달 예산</b>' + XB + '</div>'
+      + F('fAmt', '한 달 예산', numIn('fAmt', cur || '', '예: 1,500,000'))
+      + '<span class="sub">' + (k === 'me' ? '내 장부의 한 달 지출(고정비 포함)과 견줍니다.' : k === 'fam' ? '가족이 보여 준 장부의 한 달 지출과 견줍니다.' : '사업의 한 달 비용과 견줍니다.') + ' 달마다 같은 예산을 씁니다.</span>'
+      + '<button type="button" class="btn" data-spbud-save="' + k + '">저장</button>'
+      + (cur ? '<button type="button" class="lnk" data-spbud-save="' + k + '" data-clear="1" style="align-self:center;color:var(--u-err)">예산 없애기</button>' : ''));
+  }
+  async function saveSpBudget(k, btn) {
+    if (S.busy || !SP[k]) return; var clear = btn.hasAttribute('data-clear'), n = clear ? 0 : Math.round(numv('fAmt') || 0);
+    if (!clear && !(n > 0)) { toast('예산 금액을 입력하시길 바랍니다'); return; }
+    if (n > 99999999999) { toast('금액이 너무 큽니다'); return; }
+    S.busy = true; btn.disabled = true; var id = 'spbudget:' + k;
+    try { await syncOp('book', id, clear ? null : { id: id, type: 'spacebudget', space: k, amount: n, updatedAt: new Date().toISOString() }, clear);
+      if (clear) delete X.bud[k]; else X.bud[k] = n; S.busy = false; closeSheet(); render(); toast(clear ? '예산을 없앴습니다' : '예산을 저장했습니다'); }
+    catch (er) { S.busy = false; btn.disabled = false; toast((er && er.message && /[가-힣]/.test(er.message)) ? er.message : '저장하지 못했습니다'); }
   }
   function newCal() {
     openSheet('<span class="grip"></span><div class="sh-h"><b>일정 추가</b>' + XB + '</div>'
@@ -1748,6 +1770,8 @@
     if (b.hasAttribute('data-planstatus')) return planStatus(b.getAttribute('data-planstatus'));
     if (b.hasAttribute('data-newcal')) return newCal();
     if (b.hasAttribute('data-vcal')) return viewCal(b.getAttribute('data-vcal'));
+    if (b.hasAttribute('data-spbud-save')) return saveSpBudget(b.getAttribute('data-spbud-save'), b);
+    if (b.hasAttribute('data-spbud')) return sheetSpBudget(b.getAttribute('data-spbud'));
     if (b.hasAttribute('data-calday')) { var cd = b.getAttribute('data-calday'); closeSheet(); if (okDate(cd)) { C.sel = cd; C.y = +cd.slice(0, 4); C.m = +cd.slice(5, 7) - 1; } C.on = { me: true, fam: true, store: true }; return go('cal'); }
     if (b.hasAttribute('data-delcal')) { S.edit = b.getAttribute('data-delcal'); return del('cal', b); }
     if (b.hasAttribute('data-invite')) return sheetInvite();
