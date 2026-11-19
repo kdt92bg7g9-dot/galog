@@ -1,8 +1,8 @@
 /* Pet — 그루밍 기록: 목욕·양치·빗질·발톱 정리 (v3.15.3 목욕·양치, v3.16.3 빗질·발톱 정리와 이름 「그루밍」 — 2026-11-13 대표 지시)
    · 빗질한 날: 털 엉킴·털 빠짐·피부·눈곱·눈물 자국·귀 상태, 쓴 도구. 발톱 정리한 날: 어디서, 정리한 발, 발톱 길이, 피가 났는지, 발바닥·발가락 사이 상태, 쓴 도구.
      (그루밍할 때 보통 함께 살펴보는 항목입니다. 보호자가 본 그대로 적는 참고 기록이며 진단이 아닙니다.)
-   · 목욕한 날: 방법(보호자가 직접 · 미용실 방문 · 직접 입력), 사용한 제품, 함께 한 관리, 피부 상태, 특이 사항. 미용실이면 가게 이름·비용(선택).
-   · 양치한 날: 치석 여부, 잇몸 상태, 사용한 제품, 특이 사항.
+   · 목욕한 날: 방법(보호자가 직접 · 미용실 방문 · 직접 입력), 사용한 제품, 함께 한 관리, 피부 상태, 특이사항. 미용실이면 가게 이름·비용(선택).
+   · 양치한 날: 치석 여부, 잇몸 상태, 사용한 제품, 특이사항.
    · 원하는 주기(며칠마다)를 정해 두면 「마지막으로 한 지 며칠」과 함께 보여 줍니다. 알림을 보내지는 않습니다.
    · 기록은 반려동물마다 S.grooms 에 저장합니다(기존 동기화·함께 쓰기·백업에 그대로 포함, 서버 구조 변경 없음). 주기는 프로필(S.pet.groom)에 둡니다.
    · 치석·잇몸·피부 상태는 보호자가 본 그대로 적는 참고 기록입니다. 진단이 아닙니다. */
@@ -97,7 +97,7 @@ window.DS_PET_GROOM = (function () {
       h += fld('잇몸·입 상태', chips('gum', GUM, f.gum, true), true);
       h += fld('사용한 제품', chips('products', TEETH_PROD, f.products, true) + '<input class="input" id="gr-prod" maxlength="60" placeholder="제품 이름을 직접 적어도 됩니다" style="margin-top:8px" value="' + esc(f.prodText) + '">', true);
     }
-    h += fld('특이 사항', '<textarea class="input" id="gr-note" rows="2" maxlength="300" placeholder="' + NOTE_PH[f.kind] + '" style="height:auto;padding:10px 12px">' + esc(f.note) + '</textarea>', true);
+    h += fld('특이사항', '<textarea class="input" id="gr-note" rows="2" maxlength="300" placeholder="' + NOTE_PH[f.kind] + '" style="height:auto;padding:10px 12px">' + esc(f.note) + '</textarea>', true);
     return h;
   }
   function pull() {   /* 다시 그리기 전에 지금 적어 둔 글을 값에 담아 둡니다 */

@@ -36,7 +36,7 @@ window.DS_PET_TIMELINE = (function () {
   function feeds() { return arr('logs').filter(function (l) { return l && l.type !== '약' && isFinite(ms(l.ts)); }); }
   function symptoms() {
     var out = [];
-    arr('signs').forEach(function (g) { var t = ms(g && g.ts); if (isFinite(t)) out.push({ t: t, k: '산책 중 ' + (g.kind || '특이 사항') }); });
+    arr('signs').forEach(function (g) { var t = ms(g && g.ts); if (isFinite(t)) out.push({ t: t, k: '산책 중 ' + (g.kind || '특이사항') }); });
     arr('behaviors').forEach(function (b) { var t = ms(b && b.ts); if (isFinite(t)) out.push({ t: t, k: b.kind || '행동' }); });
     arr('poops').forEach(function (p) { var t = ms(p && p.ts); if (!isFinite(t)) return; var bad = Number(p.shape) >= 6 || p.diarrhea || p.blood || p.mucus; if (bad) out.push({ t: t, k: '이상 배변' }); });
     arr('logs').forEach(function (l) { var t = ms(l && l.ts), r = (l && l.reaction || []).filter(function (x) { return x && x !== '없음'; }); if (isFinite(t) && r.length) out.push({ t: t, k: '급여 반응 ' + r.join('·') }); });
@@ -103,7 +103,7 @@ window.DS_PET_TIMELINE = (function () {
       var g = C.by[t]; if (!g.any || (g.n < 2 && shown[t])) return;
       var bits = [];
       if (g.low) bits.push('급여가 평소보다 적었던 적이 ' + g.low + '번');
-      if (g.memo) bits.push('급여 메모에 특이 사항이 있던 적이 ' + g.memo + '번');
+      if (g.memo) bits.push('급여 메모에 특이사항이 있던 적이 ' + g.memo + '번');
       if (g.sym) bits.push('행동·배변 이상이 늘었던 적이 ' + g.sym + '번');
       if (g.walk) bits.push('산책이 평소보다 적었던 적이 ' + g.walk + '번');
       if (g.water) bits.push('음수량이 평소와 달랐던 적이 ' + g.water + '번');

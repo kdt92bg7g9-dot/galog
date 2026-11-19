@@ -9,7 +9,7 @@
     walks: { start: '산책 시각대', end: '산책 날짜', durationMin: '산책 시간', distanceKm: '산책 거리', shoes: '-:2026-11-17 화면에서 뺌(저장된 값은 그대로 둠)', place: '장소 낱말·파티 산책', note: '메모 낱말', intensity: '강도', gps: '위치 기록 산책', met: '운동량', alsoPets: '여럿이 함께 산책', photos: '-:사진', distSrc: '-:거리 계산 방법(내부 값)', id: '-', by: '-', pp: '-:파티 연결', route: '-:지도 경로' },
     logs: { ts: '날짜', type: '간식·수제', name: '처음 먹인 제품', brand: '-:제품 회사(이름은 분석에 쓰지 않음)', amount: '급여량', unit: '급여량 단위', ingredients: '성분', reaction: '급여 뒤 반응(결과)', note: '메모 낱말', risk: '주의 성분 높은 급여', id: '-' },
     waters: { ts: '날짜', ml: '음수량', id: '-', by: '-' },
-    signs: { ts: '날짜', kind: '산책 중 특이 사항(결과)', code: '특이 사항 종류(결과)', detail: '어느 다리·부위(결과)', note: '메모 낱말', walkId: '-:산책 연결', photo: '-:사진', id: '-', by: '-' },
+    signs: { ts: '날짜', kind: '산책 중 특이사항(결과)', code: '특이사항 종류(결과)', detail: '어느 다리·부위(결과)', note: '메모 낱말', walkId: '-:산책 연결', photo: '-:사진', id: '-', by: '-' },
     behaviors: { ts: '날짜', kind: '행동 종류(결과)', parts: '부위(결과)', level: '심하게(결과)', note: '메모 낱말(습진·짓무름)', id: '-', by: '-' },
     poops: { ts: '날짜', shape: '무른 변(결과)', color: '색 이상(결과)', mucus: '점액(결과)', blood: '혈변(결과)', straining: '힘줌(결과)', diarrhea: '설사(결과)', memo: '메모 낱말', photo: '-:사진', walkId: '산책 중 배변', id: '-', by: '-' },
     pees: { ts: '날짜', color: '붉은 소변(결과)', status: '배뇨 상태(결과)', amount: '소변량', discomfort: '불편(결과)', memo: '메모 낱말', walkId: '산책 중 배뇨', id: '-', by: '-' },
@@ -68,7 +68,7 @@
     /* 성분 사전을 못 읽는 경우: 급여 기록의 성분 글(ingredients)에서 흔한 재료 낱말만 직접 찾습니다 */
     if (!window.PetBehavior) arr('logs').forEach(function (l) { var t = T(l.ts); [['닭', /닭|치킨/], ['소', /소고기|비프/], ['연어·생선', /연어|생선|참치/], ['오리', /오리/], ['양', /양고기/], ['밀·곡물', /밀|옥수수|보리/]].forEach(function (x) { if (x[1].test(l.ingredients || '')) { var key = 'ingw:' + x[0]; meta[key] = meta[key] || { label: x[0] + ' 성분을 먹은 날' }; flag(t, key); } }); });
     arr('waters').forEach(function (w) { add(T(w.ts), 'water', Number(w.ml) || 0); });
-    arr('signs').forEach(function (g) {   /* 산책 중 특이 사항(2026-11-17) */
+    arr('signs').forEach(function (g) {   /* 산책 중 특이사항(2026-11-17) */
       var t = T(g.ts), c = g.code || 'other';   /* code 는 화면 말과 상관없는 종류 값 */
       out(t, 'walkOdd'); if (c === 'limp' || c === 'gait' || c === 'unwilling' || c === 'stop') out(t, 'gait'); if (c === 'low' || c === 'breath') out(t, 'lowEnergy');
       if (c === 'pee_pos' || c === 'pee_freq') out(t, 'urine'); if (c === 'poop_pos' || c === 'poop_odd') out(t, 'stool'); if (c === 'lick') out(t, 'itch'); if (c === 'ate') { meta.walkAte = meta.walkAte || { label: '산책 중 무언가를 주워 먹은 날' }; flag(t, 'walkAte'); }
@@ -119,12 +119,12 @@
   }
 
   var OUT = {
-    walkOdd: { label: '산책 중 특이 사항', lag: 1 }, gait: { label: '절음·걷는 모습 변화', lag: 1 }, lowEnergy: { label: '처짐·호흡 변화', lag: 1 },
+    walkOdd: { label: '산책 중 특이사항', lag: 1 }, gait: { label: '절음·걷는 모습 변화', lag: 1 }, lowEnergy: { label: '처짐·호흡 변화', lag: 1 },
     paw: { label: '발 핥기·긁기', lag: 2 }, itch: { label: '가려움 행동(핥기·긁기·비비기)', lag: 1 }, vomit: { label: '구토', lag: 1 }, stool: { label: '이상 배변', lag: 1 },
     urine: { label: '소변 이상', lag: 1 }, skin: { label: '피부 이상', lag: 2 }, cough: { label: '기침·재채기', lag: 1 }, react: { label: '급여 뒤 반응', lag: 0 }, severe: { label: '심한 증상', lag: 1 }, teethIssue: { label: '치아·잇몸 이상', lag: 3 }, coat: { label: '털 빠짐', lag: 3 }, eye: { label: '눈곱·눈물', lag: 1 }, ear: { label: '귀 이상', lag: 2 }
   };
 
-  /* 이어 붙인 조건 규칙: 산책 중 같은 특이 사항이 최근 14일에 3번 이상 적혔으면 알려 줍니다(신발 규칙은 2026-11-17 대표 지시로 내림) */
+  /* 이어 붙인 조건 규칙: 산책 중 같은 특이사항이 최근 14일에 3번 이상 적혔으면 알려 줍니다(신발 규칙은 2026-11-17 대표 지시로 내림) */
   function rules(B) {
     var res = [], from = Date.now() - 14 * 864e5, cnt = {};
     arr('signs').forEach(function (g) { var t = T(g.ts); if (isFinite(t) && t >= from && g.kind) cnt[g.kind] = (cnt[g.kind] || 0) + 1; });

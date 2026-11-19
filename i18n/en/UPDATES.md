@@ -1,3 +1,7 @@
+## v3.53.222 — Care screen polish (2026-11-19)
+
+- The close button on Care sheets is now clearer, at the right edge.
+- Wording for walk notes was made consistent.
 ## v3.53.221 — Easier to share walk courses (2026-11-19)
 
 - In Care, you can turn sharing on or off for each walk course right from the walk list. Shared courses also appear in the walk list of co-owners who care for the same pet.

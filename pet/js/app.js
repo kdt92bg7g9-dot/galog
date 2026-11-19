@@ -3274,7 +3274,7 @@ function showDisplaced() {
   return true;
 }
 
-/* 산책하는 동안 바로 적기: 대변·소변·행동·특이 사항 (2026-11-13 대표 지시 · 2026-11-17 신발 칸을 빼고 「특이 사항」을 더함). 대변·소변은 이 산책에 묶여 「산책 중」으로 남습니다. */
+/* 산책하는 동안 바로 적기: 대변·소변·행동·특이사항 (2026-11-13 대표 지시 · 2026-11-17 신발 칸을 빼고 「특이사항」을 더함). 대변·소변은 이 산책에 묶여 「산책 중」으로 남습니다. */
 function walkLiveLogHtml() {
   try {
     const wa = S.walkActive; if (!wa) return '';
@@ -3282,7 +3282,7 @@ function walkLiveLogHtml() {
     const np = (S.poops || []).filter(x => x.walkId === wa.id).length, nu = (S.pees || []).filter(x => x.walkId === wa.id).length;
     const t0 = new Date(wa.start).getTime(), nb = (S.behaviors || []).filter(x => new Date(x.ts).getTime() >= t0).length;
     return `<div class="walk-live-log" style="margin-top:12px"><div class="tiny muted" style="margin-bottom:6px">산책하면서 바로 적기</div>
-      <div class="chip-wrap"><button type="button" class="chip" data-act="h-live-poop">대변${np ? ' ' + np : ''}</button><button type="button" class="chip" data-act="h-live-pee">소변${nu ? ' ' + nu : ''}</button><button type="button" class="chip" data-bh="open">행동${nb ? ' ' + nb : ''}</button>${window.PetWalkSigns ? `<button type="button" class="chip" data-ws="open" data-ds-new="2026-11-17">특이 사항${PetWalkSigns.count(wa.id) ? ' ' + PetWalkSigns.count(wa.id) : ''}</button>` : ''}</div></div>`;
+      <div class="chip-wrap"><button type="button" class="chip" data-act="h-live-poop">대변${np ? ' ' + np : ''}</button><button type="button" class="chip" data-act="h-live-pee">소변${nu ? ' ' + nu : ''}</button><button type="button" class="chip" data-bh="open">행동${nb ? ' ' + nb : ''}</button>${window.PetWalkSigns ? `<button type="button" class="chip" data-ws="open" data-ds-new="2026-11-17">특이사항${PetWalkSigns.count(wa.id) ? ' ' + PetWalkSigns.count(wa.id) : ''}</button>` : ''}</div></div>`;
   } catch (e) { return ''; }
 }
 

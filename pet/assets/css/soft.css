@@ -287,3 +287,8 @@ details[open]>summary .ar-i{opacity:1;color:var(--u-acc,#A8432F)}
 /* 산책 줄의 단추가 넷이 되어도 잘리지 않게 줄을 바꿉니다 */
 .act-row[data-wrow] .walk-acts{flex-wrap:wrap!important;row-gap:8px;max-width:calc(100% - 46px);min-width:0;box-sizing:border-box}
 .act-row[data-wrow] .walk-acts .wk-btn{flex:0 0 auto}
+
+/* 창의 닫기 단추: 늘 오른쪽 끝에, 동그란 테두리로 또렷하게(2026-11-19 대표 지시) */
+.sheet-head .icon-btn{margin-left:auto;width:44px;height:44px;flex:0 0 44px;border:1px solid var(--u-hair2,rgba(31,27,22,.28));border-radius:50%;background:var(--u-surf,#FBF8F2);color:var(--u-ink,#1F1B16);font-size:17px;font-weight:700}
+.sheet-head .now~.icon-btn{margin-left:8px}
+.sheet-head .t{font-size:17px;font-weight:800}
