@@ -1,6 +1,6 @@
 {
-  "name": "가록 Pet",
-  "short_name": "Pet",
+  "name": "돌봄 | 가록",
+  "short_name": "돌봄",
   "id": "/pet/",
   "start_url": "/pet/",
   "scope": "/pet/",

@@ -1,3 +1,7 @@
+## v3.53.203 — Terms and Privacy Policy match today's service (2026-11-19)
+
+- Descriptions of ended features (plans, the Workshop, the community, My color and more) were removed from the Privacy Policy, and the records still kept are gathered in one table.
+- The add-to-home-screen and bookmark prompt is described as it works today, and Care's bulk edit screen got a cleaner look.
 ## v3.53.202 — Care and Ledger now look alike (2026-11-19)
 
 - Care now uses the same text sizes and card style as Ledger.

@@ -6891,5 +6891,11 @@
  "가록 Pet": "Galog Pet",
  "가록": "Galog",
  "가록 PET": "Galog PET",
- "<button type=\"button\" id=\"ewlk-yes\" style=\"display:block;width:100%;min-height:48px;border:0;border-radius:999px;background:#B9553F;color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer\">불러오기</button>": "<button type=\"button\" id=\"ewlk-yes\" style=\"display:block;width:100%;min-height:48px;border:0;border-radius:999px;background:#B9553F;color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer\">Bring it in</button>"
+ "<button type=\"button\" id=\"ewlk-yes\" style=\"display:block;width:100%;min-height:48px;border:0;border-radius:999px;background:#B9553F;color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer\">불러오기</button>": "<button type=\"button\" id=\"ewlk-yes\" style=\"display:block;width:100%;min-height:48px;border:0;border-radius:999px;background:#B9553F;color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer\">Bring it in</button>",
+ "돌봄 | 가록": "Care | Galog",
+ "돌봄 | 가록 — 반려동물 기록": "Care | Galog — pet records",
+ "가록 돌봄에 기록한 권장 주기 기준 예정일입니다. 정확한 일정은 병원에 확인하시길 바랍니다.": "This due date is based on the recommended interval recorded in Galog Care. Please confirm the exact schedule with your vet.",
+ "<div class=\"bp-page\"><div class=\"card bp-card bp-lead\"><div class=\"tiny\">반려동물 프로필 · 산책 · 몸무게 · 대변 · 소변 · 소변 pH 검사 기록을 한 번에 등록하거나 고칠 수 있습니다. 유형을 고르고 CSV 올리기 / 엑셀 내려받아 다시 올리기 / AI 붙여넣기 중 편한 방법을 쓰시길 바랍니다. 어떤 방법이든 미리보기에서 확인하고 승인해야 반영됩니다. 기존 기록이 마음대로 덮이거나 삭제되지 않습니다.</div></div>": "<div class=\"bp-page\"><div class=\"card bp-card bp-lead\"><div class=\"tiny\">You can add or edit pet profile, walk, weight, stool, urine and urine pH test records all at once. Choose a type, then use whichever is easiest: upload a CSV, download and re-upload an Excel file, or paste from AI. Whichever you use, changes are applied only after you check and approve them in the preview. Existing records are never overwritten or deleted without your approval.</div></div>",
+ "<p style=\"font-size:14px;line-height:1.65;margin:0 0 18px;color:#4a5568\">Everwalk 돌봄 기록에서 쓰던 아이 정보와 기록을 가록 돌봄에서도 이어서 쓸 수 있습니다. 처음 한 번만 묻습니다.</p>": "<p style=\"font-size:14px;line-height:1.65;margin:0 0 18px;color:#4a5568\">You can keep using the pet details and records from Everwalk care records in Galog Care. We only ask this once.</p>",
+ "지금부터 Everwalk 돌봄 기록과 가록 돌봄은 실시간으로 이어져 있습니다. 어느 쪽에서 적어도 같은 기록으로 남습니다.": "From now on, Everwalk care records and Galog Care are linked in real time. Whichever one you write in, it is saved as the same record."
 }

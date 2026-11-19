@@ -538,10 +538,24 @@ window.DS_PET_BULK = (function () {
   function ensureCss() {
     if (window.__dsPetBulkCss) return; window.__dsPetBulkCss = 1;
     const st = document.createElement('style');
+    /* 일괄 관리(2026-11-19 대표 지시 「시각화 이쁘게 · 버튼 가운데」): 장부와 같은 카드 — 안쪽 여백 · 흰 카드 · 단계 제목에 색 점 · 버튼은 글자 가운데 */
     st.textContent = [
-      '/* 일괄관리: 박스 배경을 페이지 배경과 통일 — 구분은 테두리·여백·타이포로 */',
-      '.bp-card{background:var(--paper,#E9EBE3)!important;box-shadow:none!important}',
-      '@media(max-width:480px){.bp-card{border-radius:10px}}'
+      '.bp-card{background:var(--u-surf)!important;border:1px solid var(--u-hair)!important;border-radius:18px!important;box-shadow:none!important;padding:18px 20px!important;overflow:visible!important}',
+      '.bp-card.bp-lead{background:var(--u-soft)!important;border-color:transparent!important;padding:16px 20px!important}',
+      '.bp-card.bp-lead .tiny{font-size:13.5px!important;color:var(--u-ink)!important;line-height:1.75!important}',
+      '.bp-card .chip-wrap{display:flex;flex-wrap:wrap;gap:8px}',
+      '.bp-card .chip{display:inline-flex!important;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:0 18px!important;border-radius:999px!important;border:1.5px solid var(--u-hair2)!important;background:var(--u-surf)!important;color:var(--u-ink)!important;font-size:14.5px!important;font-weight:650;line-height:1.2}',
+      '.bp-card .chip:hover{border-color:var(--u-acc)!important;color:var(--u-acc)!important}',
+      '.bp-card .chip:first-child{background:var(--u-acc)!important;border-color:var(--u-acc)!important;color:var(--u-on)!important}',
+      '.bp-card .tiny.muted{font-size:13px!important;color:var(--u-ink2)!important;line-height:1.7!important}',
+      '.bp-card .field label{font-size:13px;font-weight:700;color:var(--u-ink2);margin-bottom:8px;display:block}',
+      '.bp-card .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px}',
+      '.bp-page .sec-head{margin:30px 0 12px!important}',
+      '.bp-page .sec-head h2{display:flex;align-items:center;gap:10px}',
+      '.bp-page .sec-head h2::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--u-acc);flex:none}',
+      '.bp-page .sec-head svg,.bp-page .sec-head .sec-ic{display:none!important}',
+      '@media(min-width:900px){.bp-steps{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}.bp-steps>.bp-wide{grid-column:1/-1}}',
+      '@media(max-width:480px){.bp-card{padding:16px!important}.bp-card .chip{flex:1 1 100%}}'
     ].join('');
     document.head.appendChild(st);
   }
@@ -553,7 +567,7 @@ window.DS_PET_BULK = (function () {
       return '<div class="act-row"><div class="act-ic">' + petIc('bulk') + '</div><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600">' + esc(h.typeLabel) + ' · ' + esc(h.method || '') + '</div><div class="tiny" style="color:var(--ink-3)">' + esc(new Date(h.ts).toLocaleString()) + ' · ' + esc(h.file || '붙여넣기') + ' · 신규 ' + (c.ins || 0) + ' · 수정 ' + (c.upd || 0) + ' · 삭제 ' + (c.del || 0) + (c.skip ? ' · 제외 ' + c.skip : '') + '</div></div><button class="linkbtn" data-act="b-rollback" data-v="' + h.id + '" style="color:var(--signal)">되돌리기</button></div>';
     }).join('');
     return '<div class="page-head"><div><div class="eyebrow">Bulk data · ' + esc(S.pet.name || '') + '</div><h1>일괄 관리</h1></div></div>'
-      + '<div class="card bp-card"><div class="tiny" style="color:var(--ink-3);line-height:1.8">반려동물 프로필 · 산책 · 몸무게 · 대변 · 소변 · 소변 pH 검사 기록을 한 번에 등록하거나 고칠 수 있습니다. 유형을 고르고 CSV 올리기 / 엑셀 내려받아 다시 올리기 / AI 붙여넣기 중 편한 방법을 쓰시길 바랍니다. 어떤 방법이든 미리보기에서 확인하고 승인해야 반영됩니다. 기존 기록이 마음대로 덮이거나 삭제되지 않습니다.</div></div>'
+      + '<div class="bp-page"><div class="card bp-card bp-lead"><div class="tiny">반려동물 프로필 · 산책 · 몸무게 · 대변 · 소변 · 소변 pH 검사 기록을 한 번에 등록하거나 고칠 수 있습니다. 유형을 고르고 CSV 올리기 / 엑셀 내려받아 다시 올리기 / AI 붙여넣기 중 편한 방법을 쓰시길 바랍니다. 어떤 방법이든 미리보기에서 확인하고 승인해야 반영됩니다. 기존 기록이 마음대로 덮이거나 삭제되지 않습니다.</div></div>'
       + '<div class="sec-head"><h2>반영 대상 유형</h2><span class="rule"></span></div>'
       + '<div class="card bp-card"><div class="field"><label>유형 선택</label><select class="select" id="bTypeSel">' + TYPE_ORDER.map(k => '<option value="' + k + '">' + TYPES[k].label + '</option>').join('') + '</select>'
       + '<div class="tiny muted" style="margin-top:6px">현재 선택: <b>' + esc(S.pet.name || '') + '</b> · 행마다 강아지 열에 이름을 적으면 다른 강아지 기록으로 넣을 수 있습니다. 강아지별 기록은 섞이지 않습니다.</div></div></div>'
@@ -567,7 +581,7 @@ window.DS_PET_BULK = (function () {
       + '<div style="margin-top:8px"><button class="btn btn-primary btn-sm" data-act="b-parse">데이터 검증 · 미리보기</button></div>'
       + '<div class="tiny muted" style="margin-top:8px">기존 엑셀·CSV·문서를 위 지시문과 함께 AI에 넣어 정리하면, 그 결과를 붙여넣고 미리보기를 거쳐 한 번에 등록할 수 있습니다. 붙여넣기만으로는 저장되지 않습니다. 복사한 내용은 가록이 아니라 내가 고른 AI 서비스로 직접 보내지며, 그 서비스의 정책(학습 활용·해외 저장 등)을 따릅니다. 이름·연락처·계좌·주민번호는 지우고 붙여 넣으시길 바랍니다.</div></div>'
       + '<div class="sec-head"><h2>처리 기록</h2><span class="rule"></span></div>'
-      + '<div class="card bp-card">' + (hist || '<div class="h-empty">아직 일괄 처리 기록이 없습니다.</div>') + '</div>';
+      + '<div class="card bp-card">' + (hist || '<div class="h-empty">아직 일괄 처리 기록이 없습니다.</div>') + '</div></div>';
   }
 
   /* ---------- 이벤트 ---------- */

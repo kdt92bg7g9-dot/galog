@@ -236,7 +236,7 @@ window.DS_PET_MEDS = (function () {
         TOLD[k] = 1;
         var msg = tLabel(s.t) + ' 투약할 시각입니다: ' + s.m.name + (s.m.dose ? ' ' + s.m.dose : '');
         toast(msg);
-        try { if (window.Notification && Notification.permission === 'granted' && document.hidden) new Notification('가록 Pet', { body: msg, tag: 'pet-med-' + k }); } catch (e) {}
+        try { if (window.Notification && Notification.permission === 'granted' && document.hidden) new Notification('돌봄 | 가록', { body: msg, tag: 'pet-med-' + k }); } catch (e) {}
         try { render(); } catch (e) {}
       });
     } catch (e) {}

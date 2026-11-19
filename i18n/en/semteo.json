@@ -1,3 +1,8 @@
 {
- "장부 · 가록": "Ledger · Galog"
+ "장부 · 가록": "Ledger · Galog",
+ "장부 | 가록": "Ledger | Galog",
+ "장부 — 다른 서비스로 바꾸기": "Ledger — switch service",
+ "<span aria-hidden=\"true\">ㅈㅂ</span><i aria-hidden=\"true\"></i>": "<span aria-hidden=\"true\">LG</span><i aria-hidden=\"true\"></i>",
+ "공간 메뉴": "Space menu",
+ "관리": "Manage"
 }

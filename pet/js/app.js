@@ -3485,7 +3485,7 @@ function vaxToCalendar() {
   const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//DATASMITH//Pet//KO', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
     'UID:pet-vax-' + ymd(d0) + '-' + Math.random().toString(36).slice(2, 10) + '@datasmith.co.kr', 'DTSTAMP:' + stamp,
     'DTSTART;VALUE=DATE:' + ymd(d0), 'DTEND;VALUE=DATE:' + ymd(d1), 'SUMMARY:' + escI(title),
-    'DESCRIPTION:' + escI('가록 Pet 에 기록한 권장 주기 기준 예정일입니다. 정확한 일정은 병원에 확인하시길 바랍니다.'),
+    'DESCRIPTION:' + escI('가록 돌봄에 기록한 권장 주기 기준 예정일입니다. 정확한 일정은 병원에 확인하시길 바랍니다.'),
     'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + escI(title), 'TRIGGER:-P1D', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
   try {
     const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' }), url = URL.createObjectURL(blob), a = document.createElement('a');
