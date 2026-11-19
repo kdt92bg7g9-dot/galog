@@ -1,3 +1,6 @@
+## v3.53.231 — Clearer item field names (2026-11-19)
+
+- Ledger item screens now use standard terms: purchase date, purchase price, useful life, residual value and depreciation.
 ## v3.53.230 — One-line entry hints now say "Ledger" (2026-11-19)
 
 - The hint shown under one-line entries now uses the current name, Ledger.

@@ -333,13 +333,13 @@
       + '<div class="row"><span class="sub">위 지출 합계에 들어 있습니다</span><button type="button" class="lnk" data-mgo="fixed">고정비 관리 ›</button></div></div>';
   }
   function assetCard() {
-    var h = holdings(), rows = [['현금 · 예금', h.cash, 'var(--u-ok)'], ['투자', h.invest, 'var(--s-plan)'], ['물건 ' + h.things + '개 · 산 값', h.thingsCost, 'var(--s-me)']].filter(function (r) { return r[1] > 0; });
+    var h = holdings(), rows = [['현금 · 예금', h.cash, 'var(--u-ok)'], ['투자', h.invest, 'var(--s-plan)'], ['물건 ' + h.things + '개 · 구매 가격', h.thingsCost, 'var(--s-me)']].filter(function (r) { return r[1] > 0; });
     if (!X.assets.length) return '<div class="card"><div class="row"><b style="font-size:15px">내 자산</b><button type="button" class="lnk" data-newasset="1">+ 자산</button></div><span class="sub">통장 · 투자 · 가진 물건을 적으면 여기에 모입니다.</span></div>';
     var tot = rows.reduce(function (s, r) { return s + r[1]; }, 0);
     return '<div class="card" style="gap:8px"><div class="row"><b style="font-size:15px">내 자산</b><button type="button" class="lnk" data-mgo="asset">자산 관리 ›</button></div>'
       + (rows.length ? stack(rows, tot) + legend(rows) : '<span class="sub">금액이 적힌 자산이 없습니다.</span>')
       + (h.loans ? '<div class="row" style="font-size:14px"><span>갚을 대출</span><b class="neg">' + W(h.loans) + '</b></div>' : '')
-      + '<span class="sub">물건은 산 값 기준입니다(쓰면서 줄어드는 값은 빼지 않음).</span></div>';
+      + '<span class="sub">물건은 구매 가격 기준입니다(감가상각은 빼지 않음).</span></div>';
   }
   function vFam() {
     if (!hasFam()) return empty('함께 쓰는 가족이 아직 없습니다', '가족을 초대하고, 가족이 「내 장부 보여 주기」를 켜면 여기에 가족 지출이 모입니다.', '<button type="button" class="btn" data-invite="1" style="margin-top:6px">가족 초대하기</button>')
@@ -546,7 +546,7 @@
         + '<span class="sub">끝난 고정비는 고치기에서 「끝냄」을 고르면 합계에서 빠지고 기록은 남습니다.</span>';
     } else if (S.mtab === 'asset') {
       var as = X.assets.filter(function (a) { return !isFixed(a); }).sort(function (a, b) { return held(b) - held(a); }), h = holdings();
-      body = '<div class="grid2"><div class="card" style="gap:2px"><span class="sub">현금 · 예금 · 투자</span><b class="mid">' + W(h.cash + h.invest) + '</b></div><div class="card" style="gap:2px"><span class="sub">물건 ' + h.things + '개 · 산 값</span><b class="mid">' + W(h.thingsCost) + '</b></div></div>'
+      body = '<div class="grid2"><div class="card" style="gap:2px"><span class="sub">현금 · 예금 · 투자</span><b class="mid">' + W(h.cash + h.invest) + '</b></div><div class="card" style="gap:2px"><span class="sub">물건 ' + h.things + '개 · 구매 가격</span><b class="mid">' + W(h.thingsCost) + '</b></div></div>'
         + '<div class="row"><b style="font-size:15px">자산 ' + as.length + '개</b><button type="button" class="pill" data-newasset="1">+ 자산</button></div>'
         + (as.length ? '<div class="list">' + as.map(function (a) { var v = a.category === 'investment' && a.marketValue != null ? a.marketValue : a.purchasePrice; return editBtn('data-vasset', a.id, esc(a.name) + (held(a) ? '' : ' <span class="sub">(' + esc(nameIn(STATUS, a.status) || '정리함') + ')</span>'), esc(nameIn(ASSET_CATS, a.category === 'clothing' ? 'fashion' : a.category)) + (a.purchaseDate ? ' · ' + esc(a.purchaseDate) : ''), '<b style="flex:none">' + (v ? W(v) : '-') + '</b>'); }).join('') + '</div>' : empty('적어 둔 자산이 없습니다', '통장 · 투자 · 가진 물건을 적으면 「나」 화면에 모입니다.'));
     } else if (S.mtab === 'people') {
@@ -618,10 +618,10 @@
     openSheet('<span class="grip"></span><div class="sh-h"><b>자산 ' + (a ? '고치기' : '더하기') + '</b>' + XB + '</div>'
       + F('fName', '이름', '<input id="fName" type="text" maxlength="60" value="' + esc(a ? a.name : '') + '" placeholder="예: 월급 통장">')
       + '<div class="grid2">' + F('fCatA', '분류', sel('fCatA', ASSET_CATS, cat)) + F('fStatus', '상태', sel('fStatus', STATUS, a ? a.status : 'in_use')) + '</div>'
-      + '<div class="grid2">' + F('fAmt', '금액 (산 값 · 잔액)', numIn('fAmt', a && a.purchasePrice)) + F('fMv', '지금 시세 (투자)', numIn('fMv', a && a.marketValue, '선택')) + '</div>'
-      + F('fStart', '산 날 · 시작한 날 (선택)', '<input id="fStart" type="date" value="' + esc(a && a.purchaseDate || '') + '">')
+      + '<div class="grid2">' + F('fAmt', '금액 (구매 가격 · 잔액)', numIn('fAmt', a && a.purchasePrice)) + F('fMv', '지금 시세 (투자)', numIn('fMv', a && a.marketValue, '선택')) + '</div>'
+      + F('fStart', '구매일 · 시작일 (선택)', '<input id="fStart" type="date" value="' + esc(a && a.purchaseDate || '') + '">')
       + '<div class="grid2">' + F('fBrand', '브랜드 (선택)', '<input id="fBrand" type="text" maxlength="40" value="' + esc(a && a.brand || '') + '">') + F('fModel', '모델명 (선택)', '<input id="fModel" type="text" maxlength="60" value="' + esc(a && a.model || '') + '">') + '</div>'
-      + '<div class="grid2">' + F('fLife', '몇 년 쓸지 (사용 기간)', numIn('fLife', a && a.usefulLifeYears, '예: 5')) + F('fResid', '다 써도 남을 값', numIn('fResid', a && a.residualValue, '예: 0')) + '</div>'
+      + '<div class="grid2">' + F('fLife', '내용연수 (년)', numIn('fLife', a && a.usefulLifeYears, '예: 5')) + F('fResid', '잔존가치', numIn('fResid', a && a.residualValue, '예: 0')) + '</div>'
       + F('fDep', '가치 계산 방식', sel('fDep', [['straight', '정액: 해마다 같은 금액씩 줄어듦'], ['rate', '정률: 해마다 같은 비율로 줄어듦'], ['manual', '직접 입력: 지금 시세를 내가 적음']], a && a.depMethod || 'straight'))
       + F('fRate2', '연 감가율(%) · 정률일 때', '<input id="fRate2" type="text" inputmode="decimal" value="' + (a && a.depRate != null ? a.depRate : '') + '">')
       + '<button type="button" class="btn" data-upd="asset">저장</button>' + (a ? '<span class="sub" style="text-align:center">팔았거나 정리했으면 상태를 바꿔 주시길 바랍니다. 기록은 남습니다.</span>' : ''));
@@ -761,7 +761,7 @@
           var mv = numv('fMv'); if (mv != null) { v.marketValue = Math.round(mv); v.marketValueAt = TODAY; }
           ['Brand', 'Model'].forEach(function (k) { var x = val('f' + k); if (x) v[k.toLowerCase()] = x.slice(0, 60); else delete v[k.toLowerCase()]; });
           var lf = numv('fLife'), rs = numv('fResid'), dm = val('fDep'), dr = numv('fRate2');
-          if (lf != null) { if (!(lf > 0 && lf <= 100)) throw new Error('사용 기간은 0보다 큰 햇수로 적어 주시길 바랍니다'); v.usefulLifeYears = lf; } else delete v.usefulLifeYears;
+          if (lf != null) { if (!(lf > 0 && lf <= 100)) throw new Error('내용연수는 0보다 큰 햇수로 적어 주시길 바랍니다'); v.usefulLifeYears = lf; } else delete v.usefulLifeYears;
           if (rs != null) v.residualValue = Math.round(rs); else delete v.residualValue;
           delete v.depMethod; delete v.depRate;
           if (dm === 'rate') { if (!(dr > 0 && dr < 100)) throw new Error('연 감가율은 0보다 크고 100보다 작게 적어 주시길 바랍니다'); v.depMethod = 'rate'; v.depRate = dr; }
@@ -869,13 +869,13 @@
   /* 계산식은 가계부 앱 lib/depreciation.ts · lib/disposal.ts 와 같습니다 */
   function depOf(a, asOf) {
     var P = +a.purchasePrice || 0, m = a.depMethod === 'rate' || a.depMethod === 'manual' ? a.depMethod : 'straight';
-    if (P <= 0) return { ok: false, why: '산 값을 적으면 지금 가치를 계산합니다.' };
+    if (P <= 0) return { ok: false, why: '구매 가격을 적으면 지금 가치를 계산합니다.' };
     if (m === 'manual') { var mv = +a.marketValue; return mv >= 0 && a.marketValue != null ? { ok: true, m: m, value: Math.round(mv), acc: Math.max(0, P - mv), daily: 0, days: a.purchaseDate ? Math.max(0, dayDiffFrom(a.purchaseDate, asOf)) : 0, P: P, R: 0 } : { ok: false, why: '지금 시세를 적으면 계산합니다.' }; }
-    if (!a.purchaseDate || !/^\d{4}-\d{2}-\d{2}$/.test(a.purchaseDate)) return { ok: false, why: '산 날을 적으면 지금 가치를 계산합니다.' };
-    var R = Math.max(0, +a.residualValue || 0); if (R > P) return { ok: false, why: '남길 값이 산 값보다 큽니다.' };
+    if (!a.purchaseDate || !/^\d{4}-\d{2}-\d{2}$/.test(a.purchaseDate)) return { ok: false, why: '구매일을 적으면 지금 가치를 계산합니다.' };
+    var R = Math.max(0, +a.residualValue || 0); if (R > P) return { ok: false, why: '잔존가치가 구매 가격보다 큽니다.' };
     var days = Math.max(0, dayDiffFrom(a.purchaseDate, asOf));
     if (m === 'rate') { var rt = +a.depRate; if (!(rt > 0 && rt < 100)) return { ok: false, why: '연 감가율을 적으면 계산합니다.' }; var v = Math.max(R, P * Math.pow(1 - rt / 100, days / 365)); return { ok: true, m: m, value: Math.round(v), acc: Math.round(P - v), daily: Math.round((P - v) / Math.max(1, days)), days: days, P: P, R: R }; }
-    var L = +a.usefulLifeYears; if (!(L > 0)) return { ok: false, why: '몇 년 쓸지(사용 기간)를 적으면 지금 가치를 계산합니다.' };
+    var L = +a.usefulLifeYears; if (!(L > 0)) return { ok: false, why: '내용연수를 적으면 지금 가치를 계산합니다.' };
     var yr = (P - R) / L, dl = yr / 365, acc = Math.min(P - R, dl * days);
     return { ok: true, m: m, value: Math.round(Math.max(R, P - acc)), acc: Math.round(acc), daily: Math.round(dl), yearly: Math.round(yr), days: days, P: P, R: R };
   }
@@ -891,14 +891,14 @@
     var ds = (X.disp || []).filter(function (d) { return d.assetId === a.id; }), txs = (X.tx || []).filter(function (t) { return t.assetId === a.id; });
     var out = head(a.name, '<button type="button" class="lnk" data-easset="' + esc(a.id) + '">고치기</button>')
       + '<div class="card" style="gap:4px"><span class="sub">' + esc(nameIn(ASSET_CATS, a.category === 'clothing' ? 'fashion' : a.category)) + ' · ' + esc(nameIn(STATUS, a.status) || a.status) + (a.purchaseDate ? ' · ' + esc(a.purchaseDate) : '') + '</span>'
-      + '<div class="row"><span>산 값' + (Math.max(1, +a.quantity || 1) > 1 ? ' (' + a.quantity + '개)' : '') + '</span><b>' + (a.purchasePrice ? W(a.purchasePrice) : '-') + '</b></div>' + (a.brand || a.model ? '<span class="sub">' + esc([a.brand, a.model].filter(Boolean).join(' · ')) + '</span>' : '') + '</div>';
+      + '<div class="row"><span>구매 가격' + (Math.max(1, +a.quantity || 1) > 1 ? ' (' + a.quantity + '개)' : '') + '</span><b>' + (a.purchasePrice ? W(a.purchasePrice) : '-') + '</b></div>' + (a.brand || a.model ? '<span class="sub">' + esc([a.brand, a.model].filter(Boolean).join(' · ')) + '</span>' : '') + '</div>';
     if (!money) {
       if (dp.ok) {
         var proj = [[182, '6개월 후'], [365, '1년 후'], [730, '2년 후']].map(function (p) { var d2 = depOf(a, addDays(TODAY, p[0])); return [p[1], d2.ok ? d2.value : 0]; });
-        out += '<div class="card" style="gap:8px"><span class="sub">' + (dp.m === 'manual' ? '직접 적은 시세' : dp.m === 'rate' ? '정률(해마다 같은 비율) 기준 지금 가치' : '사용 기간 기준 지금 가치') + '</span><b class="big">' + W(dp.value) + '</b>'
-          + '<div class="row" style="border-top:1px solid var(--u-hair);padding-top:8px"><span>줄어든 값</span><b>' + W(dp.acc) + '</b></div>'
-          + (dp.daily ? '<div class="row"><span>하루에 줄어드는 값</span><b>' + W(dp.daily) + '</b></div>' : '')
-          + '<span class="sub">산 값 ' + W(dp.P) + '의 ' + PCT(dp.value, dp.P) + '% · ' + dp.days + '일 지남</span>'
+        out += '<div class="card" style="gap:8px"><span class="sub">' + (dp.m === 'manual' ? '직접 적은 시세' : dp.m === 'rate' ? '정률(해마다 같은 비율) 기준 지금 가치' : '내용연수 기준 지금 가치') + '</span><b class="big">' + W(dp.value) + '</b>'
+          + '<div class="row" style="border-top:1px solid var(--u-hair);padding-top:8px"><span>감가상각 누계</span><b>' + W(dp.acc) + '</b></div>'
+          + (dp.daily ? '<div class="row"><span>하루 감가상각</span><b>' + W(dp.daily) + '</b></div>' : '')
+          + '<span class="sub">구매 가격 ' + W(dp.P) + '의 ' + PCT(dp.value, dp.P) + '% · ' + dp.days + '일 지남</span>'
           + (dp.m === 'manual' ? '' : '<b style="font-size:14px;margin-top:6px">같은 기준으로 계산하면</b>' + proj.map(function (p) { return '<div class="row" style="gap:10px"><span style="width:64px;flex:none;font-size:14px">' + p[0] + '</span><div class="bar" style="flex:1"><i style="width:' + PCT(p[1], dp.P) + '%;background:var(--sp)"></i></div><b style="width:96px;text-align:right;flex:none">' + W(p[1]) + '</b></div>'; }).join(''))
           + '<span class="sub">참고용 추정치이며 세무상 감가상각이나 실제 중고 거래가와 다릅니다.</span></div>';
       } else out += '<div class="card"><b style="font-size:15px">지금 가치</b><span class="sub">' + esc(dp.why) + '</span><button type="button" class="pill" data-easset="' + esc(a.id) + '" style="align-self:flex-start">적으러 가기</button></div>';
@@ -995,7 +995,7 @@
     var r = X.book.filter(function (x) { return x.id === S.edit; })[0]; if (!r || S.busy) return;
     var now = new Date().toISOString(), v = { id: 'asset_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8), workspaceId: wsId(), name: (r.memo || CATN[r.category] || '물건').slice(0, 60), category: 'other', quantity: 1, status: 'in_use', isPackage: false, purchasePrice: r.amount, purchaseDate: r.date, createdAt: now, updatedAt: now, createdBy: UID, updatedBy: UID };
     S.busy = true; btn.disabled = true;
-    try { await syncOps([['assets', v.id, v]]); X.assets.push(v); S.busy = false; closeSheet(); S.asset = v.id; go('asset'); toast('물건으로 남겼습니다. 분류 · 사용 기간을 고쳐 주시길 바랍니다'); }
+    try { await syncOps([['assets', v.id, v]]); X.assets.push(v); S.busy = false; closeSheet(); S.asset = v.id; go('asset'); toast('물건으로 남겼습니다. 분류 · 내용연수를 고쳐 주시길 바랍니다'); }
     catch (er) { S.busy = false; btn.disabled = false; toast('저장하지 못했습니다'); }
   }
   async function syncOps(list) {
