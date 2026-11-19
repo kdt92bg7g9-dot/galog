@@ -1,3 +1,8 @@
+## v3.53.197 — An easier first screen in Care (2026-11-19)
+
+- The Care first screen is now laid out like Ledger: today's records on one card, with food, water, walks and potty each on a line.
+- With more than one pet, you can pick one right at the top.
+- Cards on the Manage screen are larger and easier to read.
 ## v3.53.196 — Lighter screen changes (2026-11-19)
 
 - The logo transition shown when entering a service is gone, so screens open right away.

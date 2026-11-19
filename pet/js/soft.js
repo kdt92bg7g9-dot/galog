@@ -83,28 +83,39 @@ window.PetSoft = (function () {
         <div class="sf-alw">${alLv.slice(0, 12).map(alChip).join('')}</div>
         ${alLv.length > 12 ? `<details class="sf-alx"><summary>나머지 ${alLv.length - 12}개 보기</summary><div class="sf-alw">${alLv.slice(12).map(alChip).join('')}</div></details>` : ''}
         <p class="sf-aln">이름을 누르면 그 성분이 든 급여 기록을 찾아 줍니다. 숫자는 설정에 적어 둔 민감도입니다.</p></div></details>`;
-      /* 2026-11-19 대표 지적 「이거 왜 밑에 있어?」: 기록 단추 한 줄을 다른 서비스처럼 맨 위(탭 바로 아래)로 */
+      /* 2026-11-19 대표 지시 「돌봄도 장부처럼 — 보기가 더 쉽다」: 장부 첫 화면과 같은 차례로 —
+         ① 아이 칩(누르면 그 아이로) ② 기록 단추 한 줄 ③ 오늘 기록을 한 장에(도넛 + 큰 숫자 + 한 줄 상태) ④ 항목마다 한 줄 카드(값 + 막대 + 한 줄 설명).
+         새 데이터는 만들지 않고 이미 있는 기록만 다시 놓았습니다. */
+      const waters = S.waters || [];
+      const wN = waters.filter(w => day(new Date(w.ts)) === k).length;
+      const wkN = walks.filter(w => day(new Date(w.start)) === k).length;
+      const poN = poops.filter(x => day(new Date(x.ts)) === k).length, peN = pees.filter(x => day(new Date(x.ts)) === k).length;
+      const total = feedN + wN + wkN + pN;
+      const pct = (v, arr) => { const mx = Math.max(0, ...arr); return mx > 0 ? Math.max(v > 0 ? 6 : 0, Math.min(100, Math.round(v / mx * 100))) : 0; };
+      const sum7 = (a) => a.reduce((x, y) => x + y, 0);
+      const pets = (typeof visPets === 'function') ? visPets() : (S.pets || []);
+      const chips = `<div class="sf-pets" role="group" aria-label="아이 고르기">${pets.map(p => `<button type="button" class="sf-pc${p.id === S.activePetId ? ' on' : ''}" data-act="pet-switch" data-v="${esc(p.id)}"${p.id === S.activePetId ? ' aria-pressed="true"' : ' aria-pressed="false"'}><i aria-hidden="true">${esc(String(p.name || '').trim().charAt(0) || '·')}</i><span>${esc(p.name || '')}</span></button>`).join('')}<button type="button" class="sf-pc sf-pc-m" data-act="pet-picker" aria-label="프로필 더하기 · 관리"><i aria-hidden="true">＋</i><span>프로필</span></button></div>`;
+      const parts = [['밥·간식', feedN, 'var(--sf-c1)'], ['물', wN, 'var(--sf-c2)'], ['산책', wkN, 'var(--sf-c3)'], ['배변', pN, 'var(--sf-c4)']];
+      const R0 = 48, CC = 2 * Math.PI * R0; let off = 0, segs = '';
+      if (total > 0) parts.forEach(q => { const len = CC * q[1] / total; if (len > 0) segs += `<circle cx="60" cy="60" r="48" fill="none" stroke="${q[2]}" stroke-width="16" stroke-dasharray="${len.toFixed(1)} ${CC.toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}"/>`; off += len; });
+      const donut = `<svg class="sf-donut" width="112" height="112" viewBox="0 0 120 120" role="img" aria-label="${esc(parts.map(q => q[0] + ' ' + q[1] + '건').join(', '))}"><g transform="rotate(-90 60 60)"><circle cx="60" cy="60" r="48" fill="none" stroke="var(--u-hair,rgba(127,127,127,.2))" stroke-width="16"/>${segs}</g></svg>`;
+      const row = (attr, icon, c, name, val, unit, p, subTxt) => `<button type="button" class="sf-row sf-tile" ${attr} style="--c:var(--sf-${c})"><span class="sf-rh"><span class="sf-ico">${ic(icon)}</span><b>${name}</b><span class="sf-rv">${val}<small>${unit}</small></span></span><span class="sf-bar" aria-hidden="true"><i style="width:${p}%"></i></span><span class="sf-rs">${subTxt}</span></button>`;
+      const rest = `${recent()}${(window.DS_PET_MEDS && window.DS_PET_MEDS.heroHtml) ? window.DS_PET_MEDS.heroHtml() : ''}${(window.DS_PET_GROOM && window.DS_PET_GROOM.heroHtml) ? window.DS_PET_GROOM.heroHtml() : ''}${(vax || al) ? `<div class="sf-chips">${vax}${al}</div>` : ''}`;
       return `
+  ${chips}
   ${quick()}
-  <p class="dsgl sf-gl" data-glance="pet">${glance(st, ts)}</p>
-  <section class="sf-hero" aria-label="오늘 한눈에">
-    <div class="sf-top">
-      <div class="sf-av">${ic('paw')}</div>
-      <div class="sf-who"><b>${esc(S.pet.name)}</b><span>${sub}</span></div>
-      <button type="button" class="sf-sw" data-act="pet-picker" aria-label="프로필 전환" title="프로필 전환"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/></svg></button>
-      <div class="sf-state ${st.tone}">${ic(st.icon)}<div><b>${st.label}</b><span>${esc(st.why)}</span></div></div>
-    </div>
-    <div class="sf-tiles">
-      <button class="sf-tile" data-act="route" data-v="food"><span class="sf-ico">${ic('bowl')}</span><span class="sf-k">밥·간식</span><span class="sf-v">${feedN}<small>번</small></span><span class="sf-d">${ts.kcal != null ? ts.kcal + 'kcal' : '오늘 기록 ' + (feedN ? '있습니다' : '없습니다')}</span>${spark(feed7)}</button>
-      <button class="sf-tile" data-act="route" data-v="water"><span class="sf-ico">${ic('drop')}</span><span class="sf-k">물</span>${ts.goal ? `<span class="sf-vr">${ring(wPct, wPct >= 70 ? 'ok' : wPct >= 40 ? 'warn' : 'low')}<span class="sf-v">${ts.has ? wMl : '—'}<small>ml</small></span></span>` : `<span class="sf-v">${ts.has ? wMl : '—'}<small>ml</small></span>`}<span class="sf-d">${ts.goal ? '하루 목표 ' + ts.goal + 'ml' : '오늘 기록 ' + (ts.has ? '있습니다' : '없습니다')}</span>${ts.goal ? '' : spark(w7)}</button>
-      <button class="sf-tile" data-act="route" data-v="activity"><span class="sf-ico">${ic('walk')}</span><span class="sf-k">산책</span><span class="sf-v">${wk.toFixed(1)}<small>km</small></span><span class="sf-d">최근 7일 ${wk7.reduce((a, b) => a + b, 0).toFixed(1)}km</span>${spark(wk7)}</button>
-      <button class="sf-tile" data-act="route" data-v="report" data-anchor="h-poop"><span class="sf-ico">${ic('leaf')}</span><span class="sf-k">배변</span><span class="sf-v">${pN}<small>번</small></span><span class="sf-d">${pN ? '오늘 기록 있습니다' : '오늘 기록 없습니다'}</span>${spark(p7)}</button>
-    </div>
-    ${recent()}
-    ${(window.DS_PET_MEDS && window.DS_PET_MEDS.heroHtml) ? window.DS_PET_MEDS.heroHtml() : ''}
-    ${(window.DS_PET_GROOM && window.DS_PET_GROOM.heroHtml) ? window.DS_PET_GROOM.heroHtml() : ''}
-    ${(vax || al) ? `<div class="sf-chips">${vax}${al}</div>` : ''}
-  </section>`;
+  <section class="sf-sum" aria-label="오늘 한눈에">
+    ${donut}
+    <div class="sf-st"><span class="sf-sk">${esc(S.pet.name)}의 오늘 기록${sub ? ' · ' + sub : ''}</span><b class="sf-sb">${total}<small>건</small></b>
+      <span class="sf-state ${st.tone}">${ic(st.icon)}<span><b>${st.label}</b>${st.why ? ' · ' + esc(st.why) : ''}</span></span></div>
+  </section>
+  <div class="sf-rows">
+    ${row('data-act="route" data-v="food"', 'bowl', 'c1', '밥·간식', feedN, '번', pct(feedN, feed7), ts.kcal != null ? '오늘 ' + ts.kcal + 'kcal · 최근 7일 ' + sum7(feed7) + '번' : '최근 7일 ' + sum7(feed7) + '번')}
+    ${row('data-act="route" data-v="water"', 'drop', 'c2', '물', ts.has ? wMl : 0, 'ml', ts.goal ? Math.max(wMl > 0 ? 6 : 0, Math.min(100, wPct)) : pct(wMl, w7), ts.goal ? '하루 목표 ' + ts.goal + 'ml 가운데 ' + wPct + '%' : '물 목표를 정하면 얼마나 마셨는지 함께 보여 드립니다')}
+    ${row('data-act="route" data-v="activity"', 'walk', 'c3', '산책', wk.toFixed(1), 'km', pct(wk, wk7), '오늘 ' + wkN + '번 · 최근 7일 ' + sum7(wk7).toFixed(1) + 'km')}
+    ${row('data-act="route" data-v="report" data-anchor="h-poop"', 'leaf', 'c4', '배변', pN, '번', pct(pN, p7), '대변 ' + poN + '번 · 소변 ' + peN + '번')}
+  </div>
+  ${rest.trim() ? `<section class="sf-hero" aria-label="최근 기록과 챙길 일">${rest}</section>` : ''}`;
     } catch (e) { return ''; }
   }
   /* 자세한 분석 카드는 접어 두고, 필요할 때만 펼쳐요(펼침 상태는 이 기기에 기억) */
