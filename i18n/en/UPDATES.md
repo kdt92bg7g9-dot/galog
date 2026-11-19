@@ -1,3 +1,7 @@
+## v3.53.241 — Share money records with linked accounts (2026-11-19)
+
+- When you record a loan or other money exchange with someone linked to you through family, business or Care, they get a notification and can approve to view it. Only the person who recorded it can edit or delete it.
+- Linked accounts now appear at the top of the "With whom" list. Old service names in notifications and the notification count badge were also cleaned up.
 ## v3.53.240 — "Account settings" in the account panel (2026-11-19)
 
 - The account panel now starts with "Account settings" for email, text size, backup and sharing.

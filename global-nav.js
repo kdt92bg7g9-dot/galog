@@ -170,7 +170,10 @@ window.DS_LOGO = (function () {
       .replace(/(^|[^A-Za-z])business(?=\s*이용)/g, '$1Business')
       .replace(/(등급이?\s*)(free|plus|premium|elite|master|business|super)(?![A-Za-z])/gi, function (m, a, t) { return a + t.charAt(0).toUpperCase() + t.slice(1).toLowerCase(); })
       .replace(/(^|[^A-Za-z0-9_\/.@-])(free|plus|premium|elite|master|super)(?![A-Za-z0-9_\/@-])/g, function (m, a, t) { return a + t.charAt(0).toUpperCase() + t.slice(1); })
-      .replace(/가록\s+가록/g, '가록');
+      .replace(/가록\s+가록/g, '가록')
+      /* 2026-11-19 대표 지적(알림 「Asset 공유 요청을 수락했습니다」): 옛 영어 서비스 이름을 지금 이름으로 — 한국어 화면에서만 */
+      .replace(/\[(?:Asset|Pet|CV|Workout|Business|Envelope)\]\s*/g, function (m) { return /^en/i.test(document.documentElement.lang || '') ? m : ''; })
+      .replace(/Pet\s+Everwalk|(?<!\()\b(Asset|Pet|CV|Workout|Business|Envelope)\b/g, function (m, k) { if (/^en/i.test(document.documentElement.lang || '')) return m; return k ? ({ Asset: '장부', Pet: '돌봄', CV: '이력서', Workout: '스포츠', Business: '사업', Envelope: '주고받은 돈' })[k] : 'Everwalk'; });
   };
 })();
 (function () { try { if (!sessionStorage.getItem('ds.sv')) { sessionStorage.setItem('ds.sv', '1'); var l = localStorage.getItem('ds.last'); if (l) localStorage.setItem('ds.prev', l); localStorage.setItem('ds.last', String(Date.now())); } } catch (e) {} })();
@@ -749,7 +752,7 @@ function __dsMountCbar() {
     '#ds-cbar .cb-ic svg{width:19px!important;height:19px!important;min-width:19px;flex:none}',
     '#ds-cbar .cb-ic:hover,html[data-ds-themed="1"][data-ds-theme="light"] #ds-cbar .cb-ic:hover{background:rgba(244,243,239,.12);color:#fff}',
     '#ds-cbar .cb-ic:active{transform:scale(.92)}',
-    '#ds-cbar .cb-unread,html[data-ds-themed="1"][data-ds-theme="light"] #ds-cbar .cb-unread{top:3px;right:3px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#C3B4F2;color:#0A0A0B;font-size:9px;font-weight:700;line-height:16px;box-shadow:0 0 0 2px #12121A}',
+    '#ds-cbar .cb-unread,html[data-ds-themed="1"][data-ds-theme="light"] #ds-cbar .cb-unread{top:3px;right:3px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--u-ink,#1F1B16);color:var(--u-surf,#FBF8F2);font-size:10px;font-weight:700;line-height:16px;box-shadow:0 0 0 2px var(--u-surf,#FBF8F2)}',
     '#ds-cbar .cb-brand{min-width:46px!important;padding:0!important;margin-left:-2px}',
     '@media (max-width:560px){html{--ds-cbar-h:70px}#ds-cbar{padding-left:24px!important;padding-right:20px!important;gap:0}#ds-cbar .cb-ic{width:38px;height:38px}#ds-cbar::before{border-radius:16px;bottom:4px}}',
     /* 손가락으로 쓰는 기기: 펜 「/」는 12초마다 한 번 「~」를 씁니다(아래 스크립트) */
@@ -1068,12 +1071,12 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
 (function () {
   try {
     var NOTE = [
-      ['/asset', '가계부(Asset)는 수입·지출과 자산 정보를 기록하고 계산해 보여 주는 도구이며 투자·세무·법률 자문이 아닙니다. 중요한 결정이나 정확한 내용은 반드시 전문가와 상담하시길 바랍니다.'],
-      ['/pet', '반려동물(Pet)은 반려동물의 기록을 관리하는 도구이며 수의학적 진단·치료를 대신하지 않습니다. 이상 증상이 있거나 정확한 판단이 필요하면 수의사와 상담하시길 바랍니다.'],
-      ['/cv', '이력서(CV)는 이력과 경력을 정리하는 도구입니다. 내용의 정확성과 제출 여부의 판단은 이용자에게 있으며, 법률·노무 등 명확한 확인이 필요한 사항은 전문가와 상담하시길 바랍니다.'],
-      ['/envelope', '경조사(Envelope)의 금액 참고와 분석은 내 기록을 바탕으로 한 참고 정보이며 정해진 금액이 아닙니다. 주소록·경조사 기록에는 다른 사람의 정보가 들어가므로 본인 관리용으로만 쓰고, 상대가 원하지 않으면 지워 주시길 바랍니다.'],
-      ['/workout', '운동(Workout)의 칼로리·신체 분석은 공개된 일반 기준으로 계산한 참고용이며 의학적 진단이나 처방이 아닙니다. 통증이나 건강 문제가 있으면 의사·전문가와 상담하시길 바랍니다.'],
-      ['/business', '매출·손익(Business)의 계산 결과는 참고용이며 세무·회계·법률 자문이 아닙니다. 신고·납부·계약 등 중요한 사항은 세무사·회계사 등 전문가와 상담하시길 바랍니다.']
+      ['/asset', '해당 서비스는 수입·지출과 자산 정보를 기록하고 계산해 보여 주는 도구이며 투자·세무·법률 자문이 아닙니다. 중요한 결정이나 정확한 내용은 반드시 전문가와 상담하시길 바랍니다.'],
+      ['/pet', '해당 서비스는 반려동물의 기록을 관리하는 도구이며 수의학적 진단·치료를 대신하지 않습니다. 이상 증상이 있거나 정확한 판단이 필요하면 수의사와 상담하시길 바랍니다.'],
+      ['/cv', '해당 서비스는 이력과 경력을 정리하는 도구입니다. 내용의 정확성과 제출 여부의 판단은 이용자에게 있으며, 법률·노무 등 명확한 확인이 필요한 사항은 전문가와 상담하시길 바랍니다.'],
+      ['/envelope', '해당 서비스의 금액 참고와 분석은 내 기록을 바탕으로 한 참고 정보이며 정해진 금액이 아닙니다. 주소록·경조사 기록에는 다른 사람의 정보가 들어가므로 본인 관리용으로만 쓰고, 상대가 원하지 않으면 지워 주시길 바랍니다.'],
+      ['/workout', '해당 서비스의 칼로리·신체 분석은 공개된 일반 기준으로 계산한 참고용이며 의학적 진단이나 처방이 아닙니다. 통증이나 건강 문제가 있으면 의사·전문가와 상담하시길 바랍니다.'],
+      ['/business', '해당 서비스의 계산 결과는 참고용이며 세무·회계·법률 자문이 아닙니다. 신고·납부·계약 등 중요한 사항은 세무사·회계사 등 전문가와 상담하시길 바랍니다.']
     ];
     var path = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''), hit = null;
     NOTE.forEach(function (n) { if (path === n[0] || path.indexOf(n[0] + '/') === 0) hit = n; });
