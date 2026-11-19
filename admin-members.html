@@ -109,7 +109,7 @@ th{background:#FBF8F2;font-size:11px;letter-spacing:.06em;color:var(--mid);font-
       <div style="overflow-x:auto">
       <table class="m-tbl">
         <thead><tr>
-          <th>이메일</th><th class="lvp-hide-m">가입일</th><th>마지막 접속</th><th>등급 · 출처</th><th>상태</th><th class="lvp-hide-m">이용중 서비스</th><th>관리</th>
+          <th>이메일</th><th class="lvp-hide-m">가입일</th><th>마지막 접속</th><th hidden data-closed="2026-11-19">등급 · 출처</th><th>상태</th><th class="lvp-hide-m">이용중 서비스</th><th>관리</th>
         </tr></thead>
         <tbody id="tbody"><tr><td colspan="6">검색해 주시길 바랍니다</td></tr></tbody>
       </table>
@@ -244,7 +244,7 @@ async function search(){
     var srcTxt = u.source ? (SRC[u.source]||u.source) : '—';
     return '<div class="mcard">'
       + '<div class="mrow"><span class="memail">'+esc(u.email||u.id)+'</span>'+(ROLES[u.id]?' <span class="badge" style="color:#1F6B45;border-color:#1F6B45">'+ROLE_KO[ROLES[u.id]]+'</span>':'')+'<span class="badge '+(u.status||'')+'">'+esc(ST[u.status]||u.status||'미설정')+'</span></div>'
-      + '<div style="margin-top:10px"><span class="mlabel">등급 · 출처</span><br><b>'+tierTxt+'</b> <span class="uses">'+esc(srcTxt)+'</span></div>'
+      + '<div hidden style="margin-top:10px"><span class="mlabel">등급 · 출처</span><br><b>'+tierTxt+'</b> <span class="uses">'+esc(srcTxt)+'</span></div>'
       + '<div style="margin-top:8px"><span class="mlabel">마지막 접속</span><br><span class="uses">'+seenTxt(u.last_seen)+'</span></div>'
       + '<div style="margin-top:8px"><span class="mlabel">이용중 서비스</span><br><span class="uses">'+svcLine(u.services)+'</span></div>'
       + '<button class="mbtn" data-uid="'+u.id+'" data-email="'+esc(u.email||'')+'">권한 관리</button>'
@@ -257,7 +257,7 @@ async function search(){
       + '<td>'+esc(u.email||u.id)+(ROLES[u.id]?' <span class="badge" style="color:#1F6B45;border-color:#1F6B45">'+ROLE_KO[ROLES[u.id]]+'</span>':'')+'</td>'
       + '<td class="lvp-hide-m">'+fmtD(u.created_at)+'</td>'
       + '<td>'+seenTxt(u.last_seen)+'</td>'
-      + '<td>'+tierTxt+'<br><span class="uses">'+esc(srcTxt)+'</span></td>'
+      + '<td hidden>'+tierTxt+'<br><span class="uses">'+esc(srcTxt)+'</span></td>'
       + '<td><span class="badge '+(u.status||'')+'">'+esc(ST[u.status]||u.status||'미설정')+'</span></td>'
       + '<td class="lvp-hide-m">'+svcLine(u.services)+'</td>'
       + '<td><button class="linkbtn" data-uid="'+u.id+'" data-email="'+esc(u.email||'')+'">권한 관리</button></td>'
@@ -438,7 +438,7 @@ async function saveRole(uid, email){
 
 boot();
 </script>
-<script>(function(){var e=location.hash==="#embed"&&window.top!==window.self;if(e){document.documentElement.classList.add("embed");document.write("<style>.embed .tag{display:none}.embed .wrap{padding-top:6px!important}.embed body{background:transparent}</style>")}else{document.write('<script src="/global-nav.js?v=cd15de1066" defer><\/script>')}})();</script>
+<script>(function(){var e=location.hash==="#embed"&&window.top!==window.self;if(e){document.documentElement.classList.add("embed");document.write("<style>.embed .tag{display:none}.embed .wrap{padding-top:6px!important}.embed body{background:transparent}</style>")}else{document.write('<script src="/global-nav.js?v=5f7fdcef01" defer><\/script>')}})();</script>
 <script>(function(){if(location.hash==='#embed'){Array.prototype.forEach.call(document.querySelectorAll('.wrap > .row a[href*="/admin-"]'),function(a){a.setAttribute('href',a.getAttribute('href')+'#embed')})}})();</script>
 </body>
 </html>

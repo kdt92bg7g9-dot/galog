@@ -60,8 +60,20 @@
     var m = /\/(cv|workout)\//.exec(location.pathname); if (!m) return;
     var k = m[1];
     if (k === 'cv' && !(ADM0 || location.hash === '#/admin' || /[?&]admin\b/.test(location.search))) return;   /* 초대 코드로 보는 공유 화면은 그대로 */
-    check().then(function (o) { if (o && o[k] !== 1) block(k); });
+    /* 확인이 끝날 때까지 화면을 한지 바탕으로 덮어 둡니다 — 막히는 회원에게 원래 화면이 잠깐도 비치지 않게.
+       지난번에 「기록 있음」으로 확인된 기기와 로그인하지 않은 방문은 덮지 않습니다. */
+    var cv = null;
+    if (!ok(k) && signed() && !document.getElementById('ds-end-cover')) {
+      cv = document.createElement('style'); cv.id = 'ds-end-cover';
+      cv.textContent = 'html::before{content:"";position:fixed;inset:0;z-index:2147483599;background:#F3EEE3}';
+      (document.head || document.documentElement).appendChild(cv);
+    }
+    check().then(function (o) {
+      if (o && o[k] !== 1) block(k);
+      var c = document.getElementById('ds-end-cover'); if (c) c.remove();
+    });
   }
+  function signed() { try { for (var i = 0; i < localStorage.length; i++) { if (/^sb-.*-auth-token$/.test(localStorage.key(i))) return true; } } catch (e) {} return false; }
   window.DS_ENDING = { check: check, ok: ok };
   gate();   /* 화면이 다 그려지기를 기다리지 않고 바로 확인을 시작합니다 */
   window.addEventListener('hashchange', gate);

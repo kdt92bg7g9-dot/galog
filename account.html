@@ -167,7 +167,7 @@ body>.card{max-width:720px!important;width:100%;border-radius:22px!important;box
 </head>
 <body>
 <a class="brand rise" href="/" aria-label="가록 홈"><span class="ds-logo lg-dk k-mark" style="--h:20px"><img src="/brand/mark.svg?v=e29b7a0b7f" alt="가록"></span><span class="ds-logo lg-lt k-mark" style="--h:20px"><img src="/brand/mark.svg?v=e29b7a0b7f" alt="가록"></span></a>
-<div class="tag rise">가록 — 우리 집의 돈과 아이를 함께 기록합니다</div>
+<div class="tag rise">가록 — 흩어진 기록을 한곳에, 함께 관리하는 공간</div>
 <h1 class="rise d1" hidden style="display:none" data-closed="2026-11-19">내 계정</h1>
 <p class="sub rise d1">계정 하나로 가록의 모든 서비스를 따로 가입하지 않고 쓸 수 있습니다.</p>
 
@@ -445,7 +445,7 @@ $('btn-out-others').onclick=async function(){
   var link=location.origin+'/login.html?mode=up&ref='+encodeURIComponent(d.code);
   function rm(t,ok){var m=$('ref-msg');m.textContent=t;m.className='msg '+(ok?'ok':'bad')}
   $('ref-copy').onclick=function(){try{navigator.clipboard.writeText(d.code).then(function(){rm('추천 코드를 복사했습니다.',true)},function(){rm('복사하지 못했습니다. 코드를 길게 눌러 복사해 주시길 바랍니다.',false)})}catch(e){rm('복사하지 못했습니다.',false)}};
-  $('ref-share').onclick=function(){var tx='가록 — 우리 집의 돈과 아이를 함께 기록합니다. 내 추천 코드 '+d.code+' 로 가입하면 크레딧을 받습니다.';
+  $('ref-share').onclick=function(){var tx='가록 — 흩어진 기록을 한곳에, 함께 관리하는 공간. 내 추천 코드 '+d.code+' 로 가입하면 크레딧을 받습니다.';
     if(navigator.share)navigator.share({title:'가록 초대',text:tx,url:link}).catch(function(){});else{try{navigator.clipboard.writeText(tx+' '+link).then(function(){rm('초대 링크를 복사했습니다. 메신저에 붙여 넣어 보내시길 바랍니다.',true)})}catch(e){}}};
 }catch(e){}})();
 document.addEventListener('change',function(e){var t=e.target;if(!t||!t.closest||!t.closest('.wd-ch'))return;if(t.value==='etc'&&t.checked){var n=document.getElementById('wd-note');if(n)try{n.focus()}catch(x){}}});
@@ -737,7 +737,7 @@ $('btn-del').onclick=async function(){
 })();
 </script>
 <!-- 공통 위쪽 띠를 써요(홈과 같은 둥근 띠) -->
-<script src="/global-nav.js?v=cd15de1066" defer></script>
+<script src="/global-nav.js?v=5f7fdcef01" defer></script>
 <script src="/install-prompt.js?v=8628b7f06b" defer></script>
 <script src="/datasmith-version.js?v=6d6aa4db2e" defer></script>
 <script src="/os-notify-prefs.js?v=24deff58f6" defer></script>

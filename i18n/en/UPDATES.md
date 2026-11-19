@@ -1,3 +1,7 @@
+## v3.53.218 — Screen polish (2026-11-19)
+
+- The notice for services ending soon now appears more smoothly.
+- The tagline on Home and My Account now matches the sign-in screen.
 ## v3.53.217 — Notice for services ending soon, and screen fixes (2026-11-19)
 
 - Resume and Sports are closing, so only members who already have records can use them until the end date (December 19, 2026).
