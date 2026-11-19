@@ -58,10 +58,10 @@
     /* 5) 몸무게 · 접종 · 약 · 병원 · 미용 · 행동 · 알레르기 · 새 아이 */
     if (/몸무게|체중/.test(body) || (n && /kg|킬로/i.test(u))) return ok(who + (n ? '몸무게 ' + n + 'kg 입력 창 열기' : '몸무게 입력 창 열기'), function () { sw(); later(function () { hand({ act: 'weight', num: n, unit: 'kg' }, t); }); });
     if (/접종|백신|예방\s*주사|광견병|심장사상충|구충/.test(body) && !vOpen) return ok(who + '접종 · 몸무게 입력 창 열기', function () { sw(); later(function () { hand({ act: 'vax' }, t); }); });
-    if (/약\s*(?:추가|등록|먹|줬|줌|먹임|먹였)|투약|복약|영양제\s*(?:추가|등록)/.test(body) && !vOpen) return ok(who + (/추가|등록/.test(body) ? '약 더하기 창 열기' : '투약 화면 열기 — 「먹였습니다」를 누르시길 바랍니다'), function () { sw(); later(function () { route('meds'); if (/추가|등록/.test(body)) setTimeout(function () { fire('data-act', 'med-add'); }, 300); }); });
+    if (/약\s*(?:추가|등록|먹|줬|줌|먹임|먹였)|투약|복약|영양제\s*(?:추가|등록)/.test(body) && !vOpen) return ok(who + (/추가|등록/.test(body) ? '약 추가 창 열기' : '투약 화면 열기 — 「투약 완료」를 누르시길 바랍니다'), function () { sw(); later(function () { route('meds'); if (/추가|등록/.test(body)) setTimeout(function () { fire('data-act', 'med-add'); }, 300); }); });
     if (/병원|내원|진료|수술|검진/.test(body) && !vOpen) return ok(who + '내원 기록 입력 창 열기', function () { sw(); later(function () { route('visits'); setTimeout(function () { fire('data-act', 'add-visit'); }, 300); }); });
     if (/미용|목욕|양치|빗질|발톱|귀\s*청소|그루밍/.test(body) && !vOpen) return ok(who + '그루밍 화면 열기', function () { sw(); later(function () { route('groom'); }); });
-    if (/알레르기|알러지/.test(body) && vNew) { var al = body.replace(/알레르기|알러지|추가|등록|새로|넣기|적기|기록|하기|\s+/g, ' ').trim(); return ok(who + '알레르기 더하기' + (al ? ' — 「' + al + '」' : ''), function () { sw(); later(function () { hand({ act: 'allergy', allergen: al }, t); }); }); }
+    if (/알레르기|알러지/.test(body) && vNew) { var al = body.replace(/알레르기|알러지|추가|등록|새로|넣기|적기|기록|하기|\s+/g, ' ').trim(); return ok(who + '알레르기 추가' + (al ? ' — 「' + al + '」' : ''), function () { sw(); later(function () { hand({ act: 'allergy', allergen: al }, t); }); }); }
     if (/(?:아이|반려동물|프로필|강아지|고양이)\s*(?:추가|등록|만들)|새\s*(?:아이|프로필|반려동물)/.test(body)) return ok('새 프로필 만들기 창 열기', function () { fire('data-act', 'pet-add'); });
     if (/프로필\s*(?:바꾸|고르|전환)|아이\s*(?:바꾸|고르)/.test(body)) return ok('프로필 고르기 창 열기', function () { fire('data-act', 'pet-picker'); });
     if (/긁|핥|깨물|짖|하울|구토|토했|토함|기침|재채기|헥헥|절뚝|떨림|경련/.test(body)) return false;   /* 행동 · 증상은 기존 읽기 규칙(부위 · 정도까지 읽음)에 맡깁니다 */

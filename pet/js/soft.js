@@ -84,7 +84,7 @@ window.PetSoft = (function () {
         <div class="sf-alv"><div class="sf-all">${alG.map(g => `<span><i class="${g[0]}"></i>민감도 ${g[1]} <b>${g[2].length}</b></span>`).join('')}</div>
         <div class="sf-alw">${alLv.slice(0, 12).map(alChip).join('')}</div>
         ${alLv.length > 12 ? `<details class="sf-alx"><summary>나머지 ${alLv.length - 12}개 보기</summary><div class="sf-alw">${alLv.slice(12).map(alChip).join('')}</div></details>` : ''}
-        <p class="sf-aln">이름을 누르면 그 성분이 든 급여 기록을 찾아 줍니다. 숫자는 설정에 적어 둔 민감도입니다.</p></div></details>`;
+        <p class="sf-aln">이름을 누르면 그 성분이 든 급여 기록을 찾아 줍니다. 숫자는 설정에 등록한 민감도입니다.</p></div></details>`;
       /* 2026-11-19 대표 지시 「돌봄도 장부처럼 — 보기가 더 쉽다」: 장부 첫 화면과 같은 차례로 —
          ① 아이 칩(누르면 그 아이로) ② 기록 단추 한 줄 ③ 오늘 기록을 한 장에(도넛 + 큰 숫자 + 한 줄 상태) ④ 항목마다 한 줄 카드(값 + 막대 + 한 줄 설명).
          새 데이터는 만들지 않고 이미 있는 기록만 다시 놓았습니다. */
@@ -96,7 +96,7 @@ window.PetSoft = (function () {
       const pct = (v, arr) => { const mx = Math.max(0, ...arr); return mx > 0 ? Math.max(v > 0 ? 6 : 0, Math.min(100, Math.round(v / mx * 100))) : 0; };
       const sum7 = (a) => a.reduce((x, y) => x + y, 0);
       const pets = safe(() => (typeof visPets === 'function') ? visPets() : (S.pets || []), S.pets || []) || [];
-      const chips = `<div class="sf-pets" role="group" aria-label="아이 고르기">${pets.map(p => `<button type="button" class="sf-pc${p.id === S.activePetId ? ' on' : ''}" data-act="pet-switch" data-v="${esc(p.id)}"${p.id === S.activePetId ? ' aria-pressed="true"' : ' aria-pressed="false"'}><i aria-hidden="true">${esc(String(p.name || '').trim().charAt(0) || '·')}</i><span>${esc(p.name || '')}</span></button>`).join('')}<button type="button" class="sf-pc sf-pc-m" data-act="pet-picker" aria-label="프로필 더하기 · 관리"><i aria-hidden="true">＋</i><span>프로필</span></button></div>`;
+      const chips = `<div class="sf-pets" role="group" aria-label="아이 고르기">${pets.map(p => `<button type="button" class="sf-pc${p.id === S.activePetId ? ' on' : ''}" data-act="pet-switch" data-v="${esc(p.id)}"${p.id === S.activePetId ? ' aria-pressed="true"' : ' aria-pressed="false"'}><i aria-hidden="true">${esc(String(p.name || '').trim().charAt(0) || '·')}</i><span>${esc(p.name || '')}</span></button>`).join('')}<button type="button" class="sf-pc sf-pc-m" data-act="pet-picker" aria-label="프로필 추가 · 관리"><i aria-hidden="true">＋</i><span>프로필</span></button></div>`;
       const parts = [['밥·간식', feedN, 'var(--sf-c1)'], ['물', wN, 'var(--sf-c2)'], ['산책', wkN, 'var(--sf-c3)'], ['배변', pN, 'var(--sf-c4)']];
       const R0 = 48, CC = 2 * Math.PI * R0; let off = 0, segs = '';
       if (total > 0) parts.forEach(q => { const len = CC * q[1] / total; if (len > 0) segs += `<circle cx="60" cy="60" r="48" fill="none" stroke="${q[2]}" stroke-width="16" stroke-dasharray="${len.toFixed(1)} ${CC.toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}"/>`; off += len; });
@@ -131,8 +131,8 @@ window.PetSoft = (function () {
     try { localStorage.setItem('pet.fold.' + d.dataset.fold, d.open ? '1' : '0'); } catch (x) {}
   }, true);
   /* 최근 기록 한눈에(2026-11-16 대표 지적 「Pet 내역 보는 게 너무 복잡하다, 등록·관리·수정이 쉬워야」):
-     밥·물·산책·대변·소변·행동 기록을 지난 3일치 시간순으로 한 목록에 모으고, 줄마다 「고치기」「지우기」를 바로 붙입니다.
-     고치기·지우기는 각 기록 화면에 이미 있는 동작을 그대로 부릅니다(새 저장 방식 없음 — 지우기도 그 화면과 똑같이 두 번 묻고 지움). */
+     밥·물·산책·대변·소변·행동 기록을 지난 3일치 시간순으로 한 목록에 모으고, 줄마다 「수정」「삭제」를 바로 붙입니다.
+     수정·삭제는 각 기록 화면에 이미 있는 동작을 그대로 부릅니다(새 저장 방식 없음 — 삭제도 그 화면과 똑같이 두 번 묻고 지움). */
   function recent() {
     try {
       const from = Date.now() - 3 * 864e5, R = [], tm = (x) => new Date(x).getTime();
@@ -145,7 +145,7 @@ window.PetSoft = (function () {
       (S.behaviors || []).forEach(b => { if (tm(b.ts) >= from) R.push([tm(b.ts), 'paw', '행동', esc([b.kind, (b.parts || []).join('·')].filter(Boolean).join(' · ')), `data-bh="history"`, `data-bh="del" data-id="${b.id}"`]); });
       if (!R.length) return '';
       R.sort((a, b) => b[0] - a[0]);
-      const rows = R.slice(0, 30).map(r => `<li class="sf-rc"><span class="sf-ico">${ic(r[1])}</span><span class="sf-rt"><b>${r[2]}</b><small>${hm(r[0])}${r[3] ? ' · ' + r[3] : ''}</small></span><span class="sf-ra"><button type="button" class="btn btn-line btn-sm" ${r[4]}>고치기</button><button type="button" class="btn btn-line btn-sm sf-rdel" ${r[5]} aria-label="${r[2]} 기록 지우기">지우기</button></span></li>`).join('');
+      const rows = R.slice(0, 30).map(r => `<li class="sf-rc"><span class="sf-ico">${ic(r[1])}</span><span class="sf-rt"><b>${r[2]}</b><small>${hm(r[0])}${r[3] ? ' · ' + r[3] : ''}</small></span><span class="sf-ra"><button type="button" class="btn btn-line btn-sm" ${r[4]}>수정</button><button type="button" class="btn btn-line btn-sm sf-rdel" ${r[5]} aria-label="${r[2]} 기록 삭제">삭제</button></span></li>`).join('');
       return `<section class="sf-recent" data-ds-new="2026-11-16" aria-label="최근 기록"><h3 class="sf-do-t" data-fold-label="최근 기록">최근 3일 기록</h3><ul>${rows}</ul>${R.length > 30 ? '<p class="tiny muted">최근 30개까지 보여 드립니다. 더 지난 기록은 위 칸을 누르면 볼 수 있습니다.</p>' : ''}</section>`;
     } catch (e) { return ''; }
   }
@@ -173,7 +173,7 @@ window.PetSoft = (function () {
         ${B('data-act="h-poop-add"', 'leaf', '대변 기록', '모양·색')}
         ${B('data-act="h-pee-add"', 'pee', '소변 기록', '양·색')}
         ${B('data-bh="open" data-ds-new="2026-11-15"', 'paw', '행동 기록', '긁기·핥기·문지르기')}
-        ${B('data-act="route" data-v="meds"', 'pill', '약 기록', '먹인 약 확인')}
+        ${B('data-act="route" data-v="meds"', 'pill', '약 기록', '투약 확인')}
         ${B('data-act="route" data-v="groom"', 'comb', '그루밍 기록', '목욕·양치·빗질·발톱')}
         ${B('data-act="route" data-v="health"', 'needle', '접종·몸무게 기록', '일정과 기록')}
         ${B('data-act="route" data-v="visits"', 'hosp', '병원 기록', '다녀온 병원')}

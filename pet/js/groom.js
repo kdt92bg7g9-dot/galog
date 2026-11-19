@@ -182,15 +182,15 @@ window.DS_PET_GROOM = (function () {
       var bl = t.slice(0, 5).filter(function (g) { return (g.gum || []).indexOf('피가 남') >= 0; }).length;
       if (bl >= 2) out.push('최근 양치 기록에 「피가 남」이 ' + bl + '번 있습니다. 계속되면 수의사와 상의해 보시길 바랍니다(참고).');
       var sk = b.slice(0, 3).filter(function (g) { return (g.skin || []).some(function (x) { return x !== '이상 없음'; }); }).length;
-      if (sk >= 2) out.push('최근 목욕 기록에 피부 이상을 ' + sk + '번 적으셨습니다. 같은 제품을 쓴 날인지 아래 기록에서 살펴보시길 바랍니다(참고).');
+      if (sk >= 2) out.push('최근 목욕 기록에 피부 이상을 ' + sk + '번 기록하셨습니다. 같은 제품을 쓴 날인지 아래 기록에서 살펴보시길 바랍니다(참고).');
       var eg = br.slice(0, 5).filter(function (g) { return g.eyeGunk === '색이 진함(노랑·초록)'; }).length;
       if (eg >= 2) out.push('최근 빗질 기록에 눈곱 「색이 진함」이 ' + eg + '번 있습니다. 계속되면 수의사와 상의해 보시길 바랍니다(참고).');
       var er = br.slice(0, 5).filter(function (g) { return (g.ear || []).some(function (x) { return x === '냄새가 남' || x === '붉음'; }); }).length;
-      if (er >= 2) out.push('최근 빗질 기록에 귀 냄새나 붉음을 ' + er + '번 적으셨습니다. 계속되면 수의사와 상의해 보시길 바랍니다(참고).');
+      if (er >= 2) out.push('최근 빗질 기록에 귀 냄새나 붉음을 ' + er + '번 기록하셨습니다. 계속되면 수의사와 상의해 보시길 바랍니다(참고).');
       var lump = br.slice(0, 5).filter(function (g) { return (g.skin || []).indexOf('혹·멍울') >= 0; }).length;
-      if (lump >= 1) out.push('최근 빗질 기록에 「혹·멍울」이 있습니다. 크기와 위치를 적어 두고 수의사와 상의해 보시길 바랍니다(참고).');
+      if (lump >= 1) out.push('최근 빗질 기록에 「혹·멍울」이 있습니다. 크기와 위치를 기록해 두고 수의사와 상의해 보시길 바랍니다(참고).');
       var lk = nl.slice(0, 4).filter(function (g) { return (g.toes || []).indexOf('자주 핥음') >= 0 || (g.toes || []).indexOf('붉음') >= 0; }).length;
-      if (lk >= 2) out.push('최근 발톱 정리 기록에 발가락 사이 붉음이나 핥음을 ' + lk + '번 적으셨습니다. 계속되면 수의사와 상의해 보시길 바랍니다(참고).');
+      if (lk >= 2) out.push('최근 발톱 정리 기록에 발가락 사이 붉음이나 핥음을 ' + lk + '번 기록하셨습니다. 계속되면 수의사와 상의해 보시길 바랍니다(참고).');
     } catch (e) {}
     return out;
   }
@@ -198,7 +198,7 @@ window.DS_PET_GROOM = (function () {
     var c = cfg(), all = list().slice().sort(function (a, b) { return a.ts < b.ts ? 1 : -1; }), ins = insights();
     var h = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:14px;align-items:stretch">' + KINDS.map(tile).join('') + '</div>';
     if (ins.length) h += '<div class="card card-pad" style="padding:14px 18px;margin-bottom:14px">' + ins.map(function (x) { return '<div class="alert a" style="margin:6px 0"><span class="ai">!</span><div>' + esc(x) + '</div></div>'; }).join('') + '</div>';
-    h += '<div class="card card-pad" style="padding:16px 18px;margin-bottom:14px"><div style="font-weight:700;margin-bottom:4px">주기 정하기 <span class="tiny muted" style="font-weight:400">(선택)</span></div><p class="tiny muted" style="margin:0 0 10px;line-height:1.6">며칠마다 하는지 적어 두면, 마지막으로 한 지 며칠 지났는지와 함께 보여 드립니다. 주기가 된 날 낮에 한 번 알림을 보내 드립니다(알림 설정의 「그루밍 주기 알림」에서 끌 수 있습니다). 알맞은 주기는 아이마다 다르니 수의사·미용사와 상의해 정해 보시길 바랍니다.</p>'
+    h += '<div class="card card-pad" style="padding:16px 18px;margin-bottom:14px"><div style="font-weight:700;margin-bottom:4px">주기 정하기 <span class="tiny muted" style="font-weight:400">(선택)</span></div><p class="tiny muted" style="margin:0 0 10px;line-height:1.6">며칠마다 하는지 등록해 두면, 마지막으로 한 지 며칠 지났는지와 함께 보여 드립니다. 주기가 된 날 낮에 한 번 알림을 보내 드립니다(알림 설정의 「그루밍 주기 알림」에서 끌 수 있습니다). 알맞은 주기는 아이마다 다르니 수의사·미용사와 상의해 정해 보시길 바랍니다.</p>'
       + '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end"><div class="field" style="flex:1;min-width:120px"><label>목욕 (며칠마다)</label><input class="input" id="gr-c-bath" inputmode="numeric" maxlength="3" placeholder="예: 14" value="' + (c.bathDays || '') + '"></div>'
       + '<div class="field" style="flex:1;min-width:120px"><label>양치 (며칠마다)</label><input class="input" id="gr-c-teeth" inputmode="numeric" maxlength="3" placeholder="예: 1" value="' + (c.teethDays || '') + '"></div>'
       + '<div class="field" style="flex:1;min-width:120px"><label>빗질 (며칠마다)</label><input class="input" id="gr-c-brush" inputmode="numeric" maxlength="3" placeholder="예: 2" value="' + (c.brushDays || '') + '"></div>'

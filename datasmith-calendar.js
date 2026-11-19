@@ -381,7 +381,7 @@
     }
     var qa = mineTable ? '<form class="qa" autocomplete="off"><span class="seg" role="group" aria-label="입력 종류"><button type="button" data-mode="event" aria-pressed="' + (mode === 'event') + '">일정</button><button type="button" data-mode="memo" aria-pressed="' + (mode === 'memo') + '">메모</button></span>'
       + ((mode === 'event' && shareCol) ? '<span class="seg" role="group" aria-label="누구의 일정"><button type="button" data-scope="mine" aria-pressed="' + (scope === 'mine') + '">내 일정</button><button type="button" data-scope="shared" aria-pressed="' + (scope === 'shared') + '">공동 일정</button></span>' : '')
-      + '<input id="ds-cal-in" maxlength="' + (mode === 'memo' ? 1000 : 80) + '" placeholder="' + esc((EN ? mdEn(sd) + ' — ' : (sd.getMonth() + 1) + '월 ' + sd.getDate() + '일 ') + (mode === 'memo' ? '메모를 적어 주시길 바랍니다' : '일정을 적어 주시길 바랍니다')) + '" aria-label="' + (mode === 'memo' ? '빠른 메모' : '빠른 일정 입력') + '">'
+      + '<input id="ds-cal-in" maxlength="' + (mode === 'memo' ? 1000 : 80) + '" placeholder="' + esc((EN ? mdEn(sd) + ' — ' : (sd.getMonth() + 1) + '월 ' + sd.getDate() + '일 ') + (mode === 'memo' ? '메모를 입력해 주시길 바랍니다' : '일정을 입력해 주시길 바랍니다')) + '" aria-label="' + (mode === 'memo' ? '빠른 메모' : '빠른 일정 입력') + '">'
       + (mode === 'event' ? '<input id="ds-cal-tm" type="time" aria-label="시간 (선택)" value="' + nowHM() + '">' : '')
       + (editId ? '<label class="ds-cal-dtw" data-ds-new="2026-11-17" style="flex:1 1 100%;display:flex;align-items:center;gap:10px;position:relative;font-size:13px;color:var(--mid)"><span style="flex:0 0 auto">날짜</span><input id="ds-cal-dt" type="date" aria-label="날짜" title="날짜를 바꾸면 그날로 옮깁니다" style="flex:1 1 auto;min-width:0;width:100%;-webkit-appearance:none;appearance:none;text-align:left"></label>' : '')   /* 한 줄을 다 쓰게(2026-11-17 대표 지적 — 날짜가 잘리고 New 표시가 겹침) */
       + '<button type="submit" class="go"' + (busy ? ' disabled' : '') + '>' + (busy ? '저장 중입니다' : editId ? '고친 내용 저장' : '저장') + '</button>'
@@ -395,7 +395,7 @@
           + '<label style="display:grid;gap:4px;font-size:12px;opacity:.9;grid-column:1/-1">설명 (선택)<textarea id="ds-cal-nt" maxlength="500" rows="2" placeholder="준비물, 참석자, 메모" aria-label="설명" style="min-height:64px;padding:10px 12px;border-radius:12px;border:1px solid var(--hair);background:var(--bg);color:var(--white);font:inherit;font-size:13px;resize:vertical;box-sizing:border-box;width:100%"></textarea></label></div>' : '') : '')
       + '</form>'
       + ((mode === 'event' && shareCol && scope === 'shared') ? '<p style="margin:8px 2px 0;font-size:12px;line-height:1.7;opacity:.85">' + (mentionNames.length ? '공동 일정은 ' + mentionNames.map(esc).join(', ') + '님께도 보이고, 저장하면 알림이 갑니다.' : '공동 일정은 「내 계정 → 함께 쓰기」에서 캘린더를 켠 분께 보이고 알림이 갑니다. 아직 켠 분이 없습니다. <a href="/account.html" style="color:inherit;text-decoration:underline">함께 쓰기 열기</a>') + '</p>' : '')
-      + ((mode === 'event' && mentionNames.length) ? '<p style="margin:8px 2px 0;font-size:12px;line-height:1.7;opacity:.8">「@이름」을 적으면 그분께 알림이 갑니다 ' + mentionNames.map(function (n) { return '<button type="button" data-men="' + esc(n) + '" style="margin:2px 4px 0 0;padding:3px 9px;border-radius:999px;border:1px solid var(--hair);background:none;color:inherit;font:inherit;font-size:12px;cursor:pointer">@' + esc(n) + '</button>'; }).join('') + '</p>' : '') : '';
+      + ((mode === 'event' && mentionNames.length) ? '<p style="margin:8px 2px 0;font-size:12px;line-height:1.7;opacity:.8">「@이름」을 입력하면 그분께 알림이 갑니다 ' + mentionNames.map(function (n) { return '<button type="button" data-men="' + esc(n) + '" style="margin:2px 4px 0 0;padding:3px 9px;border-radius:999px;border:1px solid var(--hair);background:none;color:inherit;font:inherit;font-size:12px;cursor:pointer">@' + esc(n) + '</button>'; }).join('') + '</p>' : '') : '';
     root.innerHTML = '<div class="ch"><b>일정<button type="button" class="jmp" data-jmp="1" aria-expanded="' + (root.dataset.jmp === '1') + '" aria-label="연도와 월을 골라 이동" style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;background:none;border:0;padding:4px 2px;margin:0 0 0 8px;color:inherit;font:inherit;opacity:.85"><span style="text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(127,127,127,.5)">' + esc(mLab) + ' ▾</span></button></b>'
       + '<span class="vw" role="group" aria-label="보기 방식" data-ds-new="2026-11-13"><button type="button" data-view="week" aria-pressed="' + (view === 'week') + '">주</button><button type="button" data-view="month" aria-pressed="' + (view === 'month') + '">월</button><button type="button" data-view="list" aria-pressed="' + (view === 'list') + '" aria-label="목록으로 보기">목록</button></span>'
       + '<button type="button" class="ib" data-nav="-7" aria-label="' + (byMonth() ? '이전 달' : '이전 주') + '">' + ICON.prev + '</button>'
@@ -424,7 +424,7 @@
     }).catch(function () {});
   }
   function toast(m) { try { if (window.DS_TOAST) return window.DS_TOAST(m); } catch (e) {} var t = document.createElement('div'); t.textContent = m; t.setAttribute('role', 'status'); t.style.cssText = 'position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9500;background:var(--white);color:var(--coal);padding:10px 16px;border-radius:12px;font-size:12.5px;max-width:86vw'; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2400); }
-  function errText(e) { var m = String((e && (e.message || e.code)) || ''); if (/CAL_LIMIT/.test(m)) return '내 일정은 3,000개까지 저장할 수 있습니다.'; if (/CAL_EMPTY/.test(m)) return '내용을 적어 주시길 바랍니다.'; if (/network|fetch|Load failed/i.test(m)) return '저장하지 못했습니다. 연결을 확인하고 다시 눌러 주시길 바랍니다.'; return '저장하지 못했습니다. 잠시 후 다시 눌러 주시길 바랍니다.'; }
+  function errText(e) { var m = String((e && (e.message || e.code)) || ''); if (/CAL_LIMIT/.test(m)) return '내 일정은 3,000개까지 저장할 수 있습니다.'; if (/CAL_EMPTY/.test(m)) return '내용을 입력해 주시길 바랍니다.'; if (/network|fetch|Load failed/i.test(m)) return '저장하지 못했습니다. 연결을 확인하고 다시 눌러 주시길 바랍니다.'; return '저장하지 못했습니다. 잠시 후 다시 눌러 주시길 바랍니다.'; }
 
   /* 날짜를 골라 그 주로 바로 이동(일정 옆 「2026년 9월 ▾」) — 2026-11-12 대표 지시 */
   function goDate(v) {
@@ -505,7 +505,7 @@
       var bs = 'display:block;width:100%;text-align:left;padding:14px 16px;margin-top:10px;border-radius:14px;border:1px solid rgba(127,127,127,.35);background:none;color:inherit;font:inherit;cursor:pointer';
       ov.innerHTML = '<div style="width:min(440px,100%);background:var(--surface,#17171a);color:var(--white,#F4F3EF);border:1px solid rgba(127,127,127,.3);border-radius:18px;padding:20px 18px;font-size:14px;line-height:1.6;word-break:keep-all">'
         + '<b style="font-size:17px">무엇을 내보내시겠습니까?</b>'
-        + '<button type="button" data-v="mine" style="' + bs + '"><b>직접 넣은 것만</b><br><span style="opacity:.75;font-size:13px">내가 캘린더에 직접 적은 일정과 메모 전부를 내보냅니다.</span></button>'
+        + '<button type="button" data-v="mine" style="' + bs + '"><b>직접 넣은 것만</b><br><span style="opacity:.75;font-size:13px">내가 캘린더에 직접 등록한 일정과 메모 전부를 내보냅니다.</span></button>'
         + '<button type="button" data-v="all" style="' + bs + '"><b>각 서비스 내역도 함께</b><br><span style="opacity:.75;font-size:13px">직접 넣은 일정·메모에 더해, 지금 캘린더에 보이게 해 둔 서비스의 내역(접종 예정일·결제일·경조사·운동 등)을 지난 1개월부터 앞으로 12개월까지 함께 내보냅니다. 공유받은 일정은 넣지 않습니다.</span></button>'
         + '<button type="button" data-v="" style="' + bs + ';text-align:center;border-color:transparent;opacity:.8">취소</button></div>';
       ov.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b && e.target !== ov) return; ov.remove(); res(b ? b.getAttribute('data-v') : ''); });
@@ -572,7 +572,7 @@
       var bs = 'display:block;width:100%;text-align:left;padding:14px 16px;margin-top:10px;border-radius:14px;border:1px solid rgba(127,127,127,.35);background:none;color:inherit;font:inherit;cursor:pointer';
       ov.innerHTML = '<div style="width:min(440px,100%);background:var(--surface,#17171a);color:var(--white,#F4F3EF);border:1px solid rgba(127,127,127,.3);border-radius:18px;padding:20px 18px;font-size:14px;line-height:1.6;word-break:keep-all">'
         + '<b style="font-size:17px">어떻게 불러오시겠습니까?</b><p style="margin:6px 0 4px;opacity:.75;font-size:13px">파일의 일정 ' + nFile + '개 · 내가 직접 넣은 일정 ' + nCur + '개</p>'
-        + '<button type="button" data-v="add" style="' + bs + '"><b>더하기</b><br><span style="opacity:.75;font-size:13px">지금 일정은 그대로 두고, 파일에만 있는 일정을 더합니다. 이미 있는 일정은 건너뜁니다.</span></button>'
+        + '<button type="button" data-v="add" style="' + bs + '"><b>추가</b><br><span style="opacity:.75;font-size:13px">지금 일정은 그대로 두고, 파일에만 있는 일정을 더합니다. 이미 있는 일정은 건너뜁니다.</span></button>'
         + '<button type="button" data-v="replace" style="' + bs + '"><b>대체하기</b><br><span style="opacity:.75;font-size:13px">내가 직접 넣은 일정만 지우고, 파일의 일정으로 바꿉니다. 각 서비스에서 온 내역(운동·투약·경조사 등)과 메모는 그대로 둡니다. 되돌릴 수 없어 한 번 더 확인합니다.</span></button>'
         + '<button type="button" data-v="" style="' + bs + ';text-align:center;border-color:transparent;opacity:.8">취소</button></div>';
       ov.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b && e.target !== ov) return; ov.remove(); res(b ? b.getAttribute('data-v') : ''); });
@@ -615,7 +615,7 @@
             var uq = {}, list = [];
             p.items.forEach(function (x) { var k = x.day + '|' + (x.at_time || '') + '|' + x.title; if (uq[k]) return; uq[k] = 1; list.push(x); });
             if (list.length + curMemo > 3000) { toast('내 일정은 3,000개까지 저장할 수 있습니다. 파일의 일정이 ' + list.length + '개입니다.'); return; }
-            if (!window.confirm('내가 직접 넣은 일정 ' + curEv.length + '개를 지우고, 파일의 일정 ' + list.length + '개로 바꿉니다.\n각 서비스에서 온 내역과 메모는 그대로 둡니다.' + (p.recurring ? '\n반복 일정 ' + p.recurring + '개는 첫 번째 날만 들어옵니다.' : '') + '\n\n지운 일정은 되돌릴 수 없습니다. 지우기 전에 지금 일정을 파일(.ics)로 내려받아 둡니다.\n\n바꾸시겠습니까?')) return;
+            if (!window.confirm('내가 직접 넣은 일정 ' + curEv.length + '개를 지우고, 파일의 일정 ' + list.length + '개로 바꿉니다.\n각 서비스에서 온 내역과 메모는 그대로 둡니다.' + (p.recurring ? '\n반복 일정 ' + p.recurring + '개는 첫 번째 날만 들어옵니다.' : '') + '\n\n삭제한 일정은 되돌릴 수 없습니다. 삭제 전에 지금 일정을 파일(.ics)로 내려받아 둡니다.\n\n바꾸시겠습니까?')) return;
             try {   /* 지우기 전에, 방금 읽어 둔 지금 일정(메모 포함)을 그대로 파일로 내려받습니다 */
               if (cur.length) { var bb = new Blob([icsBuild(cur)], { type: 'text/calendar;charset=utf-8' }), bu = URL.createObjectURL(bb), ba = document.createElement('a'); ba.href = bu; ba.download = '가록_내일정_대체전_' + ymd(today()) + '.ics'; document.body.appendChild(ba); ba.click(); ba.remove(); setTimeout(function () { URL.revokeObjectURL(bu); }, 30000); }
             } catch (e) { if (!window.confirm('지금 일정을 파일로 내려받지 못했습니다. 그래도 바꾸시겠습니까?')) return; }
@@ -697,9 +697,9 @@
       if (shareCol && mode === 'event') row.share = scope;
       if (mode === 'event' && extCols && root.dataset.more === '1') {
         var gv = function (id) { var el = document.getElementById(id); return el ? String(el.value || '').trim() : ''; }, et = gv('ds-cal-et'), ur = gv('ds-cal-ur');
-        if (ur && !/^https?:\/\//i.test(ur)) { toast('링크는 https:// 로 시작하는 주소로 적어 주시길 바랍니다.'); return; }
+        if (ur && !/^https?:\/\//i.test(ur)) { toast('링크는 https:// 로 시작하는 주소로 입력해 주시길 바랍니다.'); return; }
         if (et && row.at_time && et <= row.at_time) { toast('끝나는 시각은 시작 시각보다 뒤여야 합니다.'); return; }
-        if (et && !row.at_time) { toast('끝나는 시각을 쓰려면 시작 시각도 적어 주시길 바랍니다.'); return; }
+        if (et && !row.at_time) { toast('끝나는 시각을 쓰려면 시작 시각도 입력해 주시길 바랍니다.'); return; }
         row.end_time = et ? et.slice(0, 5) : null; row.place = gv('ds-cal-pl').slice(0, 120) || null; row.url = ur.slice(0, 500) || null; row.body = gv('ds-cal-nt').slice(0, 500);
       }
       if (editId && mine[editId]) {   /* 고치기: 내용과 날짜(2026-11-17 대표 지시 — 날짜 칸을 바꾸면 그날로 옮김) */

@@ -1,3 +1,7 @@
+## v3.53.232 — Standard terms across the app (2026-11-19)
+
+- Buttons and messages in Ledger, Care and My account now consistently use Edit, Delete, Add and Enter.
+- Ledger asset, loan and fixed-cost screens use standard terms such as current value, useful life, residual value, straight-line, remaining principal and repayment date. Care medication screens use dose time, dose per administration and Dose given.
 ## v3.53.231 — Clearer item field names (2026-11-19)
 
 - Ledger item screens now use standard terms: purchase date, purchase price, useful life, residual value and depreciation.

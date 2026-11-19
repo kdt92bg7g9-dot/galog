@@ -796,7 +796,7 @@ function viewLog() {
       <input class="input" id="quickInput" placeholder="먹인 것 이름 · Enter로 기록" style="height:42px;flex:1 1 auto;min-width:0" enterkeyhint="done">
       <button class="btn btn-primary" style="height:42px;flex:none;white-space:nowrap" data-act="quick-save">기록</button>
     </div>
-    <p class="tiny muted" style="margin:8px 2px 0">전에 적은 이름이면 그때의 종류·양·브랜드로 바로 기록하고, 처음 적는 이름이면 종류와 양을 고르는 창이 열립니다.</p>
+    <p class="tiny muted" style="margin:8px 2px 0">전에 기록한 이름이면 그때의 종류·양·브랜드로 바로 기록하고, 처음 기록하는 이름이면 종류와 양을 고르는 창이 열립니다.</p>
     <div class="quick-chips" style="margin-top:10px">
       <span class="tiny muted" style="white-space:nowrap;padding-top:6px">자주 먹인 것</span>
       ${recent.map(l => `<button class="qc" data-act="chip-save" data-id="${l.id}">
@@ -1066,7 +1066,7 @@ function viewScan() {
             <span class="mono">${scanText.split(/[,，、\n]/).filter(s => s.trim()).length}개 항목</span>
             <div style="margin-left:auto;display:flex;gap:6px">
               <button class="btn btn-line btn-sm" data-act="sample">예시</button>
-              <button class="btn btn-line btn-sm" data-act="clear">지우기</button>
+              <button class="btn btn-line btn-sm" data-act="clear">삭제</button>
               <button class="btn btn-primary btn-sm" data-act="analyze">분석하기</button>
             </div>
           </div>
@@ -1558,7 +1558,7 @@ function allergenDetailModal(name) {
 function allergyPctModal(name) {
   const v = allergyPct(name);
   openModal(`
-    <div class="m-head"><div><h3>${esc(name)} · 민감도</h3><div class="s">검사 결과의 등급이나 정도를 %로 적어 주시길 바랍니다</div></div>
+    <div class="m-head"><div><h3>${esc(name)} · 민감도</h3><div class="s">검사 결과의 등급이나 정도를 %로 입력해 주시길 바랍니다</div></div>
       <button class="icon-btn x" data-act="close-modal">✕</button></div>
     <div class="m-body">
       <div class="apct">
@@ -2736,7 +2736,7 @@ document.addEventListener('click', (e) => {
       if (!name) { toast('먹인 것을 먼저 입력해 주시길 바랍니다'); if (inp) inp.focus(); break; }
       /* 2026-11-12 대표 지시: 예전에는 이름만 받고 종류·양·브랜드는 「가장 최근 기록」을 따라갔습니다.
          → 전에 적은 적 있는 이름이면 그 기록의 종류·양·브랜드·성분으로 바로 기록하고,
-           처음 적는 이름이면 종류·양·브랜드를 고르는 창을 이름이 채워진 채로 엽니다. */
+           처음 기록하는 이름이면 종류·양·브랜드를 고르는 창을 이름이 채워진 채로 엽니다. */
       const same = S.logs.slice().sort((a, b) => new Date(b.ts) - new Date(a.ts)).find(l => String(l.name || '').trim().toLowerCase() === name.toLowerCase());
       if (same) { quickSave(same.name, same.type, same.amount, same.unit, same.ingredients, same.brand); break; }
       if (inp) inp.value = '';

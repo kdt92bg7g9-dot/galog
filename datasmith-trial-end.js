@@ -22,7 +22,7 @@
   var ERR = {
     NOT_ELIGIBLE: '지금은 요청할 수 없는 상태입니다. 화면을 새로고침해 주시길 바랍니다.', AUTO_ISSUE_OFF: '지금은 자동 발급을 잠시 멈췄습니다. 오른쪽 아래 문의나 메일로 요청해 주시길 바랍니다.',
     SERVICE_SELECT_REQUIRED: '이용할 서비스를 1개 이상 골라 주시길 바랍니다.', INVALID_SERVICE: '서비스 선택이 맞지 않습니다.', SURVEY_REQUIRED: '설문을 먼저 제출해 주시길 바랍니다.',
-    INVALID_EASE: '사용 편의를 골라 주시길 바랍니다.', INVALID_PRICE: '희망 금액을 골라 주세요(직접 입력이면 금액도 적어 주시길 바랍니다).', LOGIN_REQUIRED: '로그인이 필요합니다.',
+    INVALID_EASE: '사용 편의를 골라 주시길 바랍니다.', INVALID_PRICE: '희망 금액을 골라 주세요(직접 입력이면 금액도 입력해 주시길 바랍니다).', LOGIN_REQUIRED: '로그인이 필요합니다.',
     CODE_INVALID: '쓸 수 없는 코드입니다. 새로고침 후 다시 시도해 주시길 바랍니다.', CODE_EXPIRED: '코드 사용 기한이 지났습니다. 문의로 알려 주시길 바랍니다.', CODE_ALREADY_USED: '이미 적용한 코드입니다. 새로고침해 주시길 바랍니다.',
     CODE_USED_UP: '이미 사용된 코드입니다. 문의로 알려 주시길 바랍니다.', NOT_ISSUED: '아직 발급된 코드가 없습니다. 새로고침해 주시길 바랍니다.',
     IP_BLOCKED: '같은 곳에서 짧은 시간에 요청이 몰려 잠시 막혔습니다. 메신저로 문의해 주시길 바랍니다.', ACCOUNT_RESTRICTED: '계정 이용이 잠시 제한됐습니다. 메신저로 문의해 주시길 바랍니다.',
@@ -209,7 +209,7 @@
     if (!form.ease) return msg('사용 편의를 골라 주시길 바랍니다.');
     if (!form.band) return msg('희망 금액을 골라 주시길 바랍니다.');
     var krw = form.band === 'custom' ? Math.round(Number(form.krw)) : null;
-    if (form.band === 'custom' && !(krw >= 0 && krw <= 1000000)) return msg('월 금액을 0~1,000,000원 사이로 적어 주시길 바랍니다.');
+    if (form.band === 'custom' && !(krw >= 0 && krw <= 1000000)) return msg('월 금액을 0~1,000,000원 사이로 입력해 주시길 바랍니다.');
     if (!favList().length) return msg('관심 있는 서비스를 1개 이상 골라 주시길 바랍니다.');
     var btn = root.querySelector('[data-a="submit"]'); lock(true, btn);
     sb.rpc('ds_trial_survey_submit', { p_ease: form.ease, p_price_band: form.band, p_price_krw: krw, p_fav: favList().join(','), p_improve: (form.improve || '').slice(0, 500) || null, p_app_version: String(window.DATASMITH_VERSION || '').slice(0, 20) || null })

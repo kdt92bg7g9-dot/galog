@@ -60,7 +60,7 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
       e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation();
       tb.click(); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (x) { window.scrollTo(0, 0); }
     }, true);
-    window.DS_QADD('asset', function () { return [['수입·지출 기록', 'book/?add=1', '쓴 돈·들어온 돈'], ['물건 기록', 'assets/new/', '가진 물건과 지금 가치'], ['물건 여러 개 한꺼번에', 'assets/bulk/', '목록으로 한 번에']]; },
+    window.DS_QADD('asset', function () { return [['수입·지출 기록', 'book/?add=1', '쓴 돈·들어온 돈'], ['물건 기록', 'assets/new/', '보유 물건과 현재 가치'], ['물건 여러 개 한꺼번에', 'assets/bulk/', '목록으로 한 번에']]; },
       function (v) { location.href = '/asset/' + v; },
       function () { return /^\/asset\/?(index\.html)?$/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')); },
       function () { return document.getElementById('ds-tabs'); });
@@ -150,7 +150,7 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
           if (typeof window.DS_REC_OPEN !== 'function') { if (++nr < 60) return setTimeout(recGo, 150); return note('「' + (qa.recname || '') + '」 기록을 찾지 못했습니다. 목록에서 골라 주시길 바랍니다.'); }
           busy(false);
           var ok = false; try { ok = window.DS_REC_OPEN(qa.recop || 'view', qa.recid, qa); } catch (e) {}
-          note(ok ? '「' + (qa.recname || '') + '」 기록을 열었습니다.' + (qa.recop === 'del' ? ' 지우기는 열린 창에서 누르시길 바랍니다.' : '') : '「' + (qa.recname || '') + '」 기록을 찾지 못했습니다. 목록에서 골라 주시길 바랍니다.');
+          note(ok ? '「' + (qa.recname || '') + '」 기록을 열었습니다.' + (qa.recop === 'del' ? ' 삭제는 열린 창에서 누르시길 바랍니다.' : '') : '「' + (qa.recname || '') + '」 기록을 찾지 못했습니다. 목록에서 골라 주시길 바랍니다.');
         })();
         return true;
       }
@@ -158,14 +158,14 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
         CFG.go(a);
         var ne = 0;
         (function fillE() {
-          if (!document.querySelector('[data-f="amount"]')) { if (++ne < 40) return setTimeout(fillE, 150); return note('홈에서 적은 내용: ' + qa.t); }
+          if (!document.querySelector('[data-f="amount"]')) { if (++ne < 40) return setTimeout(fillE, 150); return note('홈에서 입력한 내용: ' + qa.t); }
           var t0 = String(qa.t || '');
           if (+qa.amt) setV(document.querySelector('[data-f="amount"]'), (+qa.amt).toLocaleString('ko-KR'));
           var k = /장례|부의|조의|조문/.test(t0) ? 'funeral' : /돌잔치|돌|출산/.test(t0) ? 'baby' : /생신|환갑|칠순|팔순/.test(t0) ? 'birthday' : /집들이|개업/.test(t0) ? 'housewarm' : /결혼|축의/.test(t0) ? 'wedding' : '';
           if (k) setV(document.querySelector('[data-f="kind"]'), k);
           if (qa.who) setV(document.querySelector('[data-f="person"]'), qa.who);
           if (qa.date) setV(document.querySelector('[data-f="date"]'), qa.date);
-          note(qa.who ? '홈에서 적은 내용을 채웠습니다. 확인하고 저장하시길 바랍니다.' : '홈에서 적은 내용을 채웠습니다. 이름을 적고 저장하시길 바랍니다.');
+          note(qa.who ? '홈에서 입력한 내용을 채웠습니다. 확인하고 저장하시길 바랍니다.' : '홈에서 입력한 내용을 채웠습니다. 이름을 적고 저장하시길 바랍니다.');
         })();
         return true;
       }
@@ -183,20 +183,20 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
           if (p && p.id && p.id !== st.activePetId) { fireA('data-act', 'pet-switch', p.id); sw = true; }
         } catch (e) {}
         setTimeout(function () {
-          if (a === 'behavior' && window.PetBehavior && PetBehavior.start) { busy(false); if (!PetBehavior.start(qa.kind, qa.parts || [], qa.level || '', qa.mins || 0)) note('홈에서 적은 내용: ' + qa.t); else note((qa.pet ? qa.pet + ' · ' : '') + qa.kind + ' 기록을 남겼습니다. 부위·정도를 확인하고 「완료」를 누르시길 바랍니다.'); return; }
+          if (a === 'behavior' && window.PetBehavior && PetBehavior.start) { busy(false); if (!PetBehavior.start(qa.kind, qa.parts || [], qa.level || '', qa.mins || 0)) note('홈에서 입력한 내용: ' + qa.t); else note((qa.pet ? qa.pet + ' · ' : '') + qa.kind + ' 기록을 남겼습니다. 부위·정도를 확인하고 「완료」를 누르시길 바랍니다.'); return; }
           if (a === 'view') { busy(false); fireA('data-act', 'route', qa.view || 'health'); note((qa.pet ? qa.pet + ' · ' : '') + '내역을 열었습니다. 줄을 누르면 고치거나 지울 수 있습니다.'); return; }
           if (a === 'walk-start') { busy(false); fireA('data-act', 'walk-start'); return; }
           if (a === 'walk-stop') { busy(false); var wa = false; try { wa = !!S.walkActive; } catch (e) {} if (wa) fireA('data-act', 'walk-stop'); else { fireA('data-act', 'route', 'activity'); note('지금 시간을 재는 산책이 없습니다. 지난 산책은 「지난 산책 직접 입력」으로 적을 수 있습니다.'); } return; }
-          if (a === 'utest') { busy(false); fireA('data-act', 'h-utest-add'); note('홈에서 적은 내용: ' + qa.t); return; }
+          if (a === 'utest') { busy(false); fireA('data-act', 'h-utest-add'); note('홈에서 입력한 내용: ' + qa.t); return; }
           if (a === 'allergy') { busy(false); fireA('data-act', 'route', 'profile'); setTimeout(function () { var ai = document.getElementById('customAllergy'); if (ai && qa.allergen) { setV(ai, String(qa.allergen).slice(0, 30)); try { ai.scrollIntoView({ block: 'center' }); ai.focus(); } catch (e) {} note('「' + qa.allergen + '」을 채웠습니다. 옆의 「추가」를 누르시길 바랍니다.'); } else note('프로필의 알레르기 칸에서 고르시길 바랍니다.'); }, 450); return; }
           if (a === 'walk') {   /* 「어제 보리 산책 30분」(2026-11-17): 지난 산책 직접 입력 창에 날짜·시간을 채웁니다(저장은 이용자가 누름) */
             fireA('data-act', 'route', 'activity');
-            setTimeout(function () { fireA('data-act', 'add-walk'); setTimeout(function () { var wm = document.getElementById('wkMin'), wd = document.getElementById('wkDate'); if (!wm) return note('홈에서 적은 내용: ' + qa.t + ' — 「지난 산책 직접 입력」으로 적으시길 바랍니다.'); if (+qa.mins) setV(wm, qa.mins); if (wd && /^\d{4}-\d{2}-\d{2}$/.test(qa.date || '')) setV(wd, qa.date); busy(false); note('홈에서 적은 내용을 채웠습니다. 확인하고 저장하시길 바랍니다.'); }, 350); }, 300);
+            setTimeout(function () { fireA('data-act', 'add-walk'); setTimeout(function () { var wm = document.getElementById('wkMin'), wd = document.getElementById('wkDate'); if (!wm) return note('홈에서 입력한 내용: ' + qa.t + ' — 「지난 산책 직접 입력」으로 적으시길 바랍니다.'); if (+qa.mins) setV(wm, qa.mins); if (wd && /^\d{4}-\d{2}-\d{2}$/.test(qa.date || '')) setV(wd, qa.date); busy(false); note('홈에서 입력한 내용을 채웠습니다. 확인하고 저장하시길 바랍니다.'); }, 350); }, 300);
             return;
           }
           if (a === 'water') { if (qa.num) { fireA('data-iact', 'w-add'); setTimeout(function () { setV(document.getElementById('iw-ml'), qa.num); note('물 ' + qa.num + 'ml를 채웠습니다. 확인하고 저장하시길 바랍니다.'); }, 400); } else { fireA('data-iact', 'w-quick'); busy(false); } return; }
-          if (a === 'vax') { fireA('data-act', 'add-vax', qa.vax || ''); note('홈에서 적은 내용: ' + qa.t + (qa.vax ? ' — 백신 종류를 골라 두었습니다.' : '')); return; }
-          if (a === 'meds' || a === 'groom' || a === 'visit') { fireA('data-act', 'route', a === 'visit' ? 'visits' : a); note('홈에서 적은 내용: ' + qa.t); return; }
+          if (a === 'vax') { fireA('data-act', 'add-vax', qa.vax || ''); note('홈에서 입력한 내용: ' + qa.t + (qa.vax ? ' — 백신 종류를 골라 두었습니다.' : '')); return; }
+          if (a === 'meds' || a === 'groom' || a === 'visit') { fireA('data-act', 'route', a === 'visit' ? 'visits' : a); note('홈에서 입력한 내용: ' + qa.t); return; }
           /* 급여·체중·대변·소변·외부 활동: 「기록 유형 선택」을 거치지 않고 그 기록 화면을 바로 엽니다(2026-11-15 대표 지시: 클릭 수 줄이기) */
           if (a === 'food') {
             busy(false);
@@ -204,14 +204,14 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
             var fname = fq.replace(/(\d+(?:\.\d+)?)\s*(g|그램|ml|개|스푼|캡슐|컵|kg|킬로)?/gi, ' ').replace(/먹였(어|음|다|어요)?|먹임|먹음|먹었(어|음|다|어요)?|먹여|먹이(기|를)?|급여(함|했음|했다|했어)?|줬(어|음|다)?|줌|주기|드렸(어|음|다)?|함|했음|했다|오늘|어제|아침|저녁|점심|방금|아까|\s+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
             var ftype = /영양제|유산균|오메가/.test(fq) ? '영양제' : /캔|습식|파우치/.test(fq) ? '습식' : /수제|직접\s*만/.test(fq) ? '수제' : /사료/.test(fq) ? '사료' : '간식';
             var fu = /ml|밀리/i.test(qa.unit || '') ? 'ml' : 'g', fa = (qa.num && /^(g|그램|ml)?$/i.test(qa.unit || '')) ? +qa.num : null;
-            try { logSheet({ name: fname, type: ftype, amount: fa, unit: fu }); note('홈에서 적은 내용을 채웠습니다. 양을 확인하고 저장하시길 바랍니다.'); } catch (e) { fireA('data-act', 'quick-add'); note('홈에서 적은 내용: ' + qa.t); }
+            try { logSheet({ name: fname, type: ftype, amount: fa, unit: fu }); note('홈에서 입력한 내용을 채웠습니다. 양을 확인하고 저장하시길 바랍니다.'); } catch (e) { fireA('data-act', 'quick-add'); note('홈에서 입력한 내용: ' + qa.t); }
             return;
           }
-          if (a === 'weight') { fireA('data-act', 'add-weight'); if (qa.num && /^(kg|킬로)?$/i.test(qa.unit || '')) setTimeout(function () { setV(document.getElementById('wtKg'), qa.num); note('체중 ' + qa.num + 'kg을 채웠습니다. 확인하고 저장하시길 바랍니다.'); }, 300); else note('홈에서 적은 내용: ' + qa.t); return; }
-          if (a === 'poop') { fireA('data-act', 'h-poop-add'); note('홈에서 적은 내용: ' + qa.t + ' — 형태를 고르시길 바랍니다.'); return; }
-          if (a === 'pee') { fireA('data-act', 'h-pee-add'); note('홈에서 적은 내용: ' + qa.t + ' — 색상·상태를 고르시길 바랍니다.'); return; }
-          if (a === 'outing') { fireA('data-act', 'add-act'); note('홈에서 적은 내용: ' + qa.t); return; }
-          if (a === 'menu') { CFG.go(); note('홈에서 적은 내용: ' + qa.t + ' — 기록 종류를 고르시길 바랍니다.'); return; }
+          if (a === 'weight') { fireA('data-act', 'add-weight'); if (qa.num && /^(kg|킬로)?$/i.test(qa.unit || '')) setTimeout(function () { setV(document.getElementById('wtKg'), qa.num); note('체중 ' + qa.num + 'kg을 채웠습니다. 확인하고 저장하시길 바랍니다.'); }, 300); else note('홈에서 입력한 내용: ' + qa.t); return; }
+          if (a === 'poop') { fireA('data-act', 'h-poop-add'); note('홈에서 입력한 내용: ' + qa.t + ' — 형태를 고르시길 바랍니다.'); return; }
+          if (a === 'pee') { fireA('data-act', 'h-pee-add'); note('홈에서 입력한 내용: ' + qa.t + ' — 색상·상태를 고르시길 바랍니다.'); return; }
+          if (a === 'outing') { fireA('data-act', 'add-act'); note('홈에서 입력한 내용: ' + qa.t); return; }
+          if (a === 'menu') { CFG.go(); note('홈에서 입력한 내용: ' + qa.t + ' — 기록 종류를 고르시길 바랍니다.'); return; }
           done();
         }, sw ? 700 : 0);
         return true;
@@ -220,13 +220,13 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
         if (a === 'gym' && window.WK_QA) { var r = WK_QA(qa.part || '', !!qa.start, qa.day || ''), dn = { sun: '일요일', mon: '월요일', tue: '화요일', wed: '수요일', thu: '목요일', fri: '금요일', sat: '토요일' }[qa.day] || '', nd = /^noday:/.test(r); r = r.replace(/^noday:/, ''); if (dn && !nd && r !== 'busy') { note(/start/.test(r) ? dn + ' 루틴으로 운동을 시작했습니다.' : dn + ' 루틴을 불러왔습니다.' + (qa.start ? ' 종목을 정해 두면 바로 시작할 수 있습니다.' : '')); return true; } if (nd) note(dn + '에 저장해 둔 루틴이 없어 다른 루틴을 찾았습니다. 요일별 루틴은 「관리」에서 정할 수 있습니다.'); if (!nd) note(r === 'busy' ? '이미 운동 중입니다. 지금 운동을 이어서 하시길 바랍니다.' : /start/.test(r) ? (qa.part ? qa.part + ' ' : '') + '운동을 시작했습니다.' : r === 'plan' ? '저장해 둔 루틴을 불러왔습니다.' + (qa.start ? ' 종목을 정해 두면 바로 시작할 수 있습니다.' : '') : r === 'recent' ? '최근에 한 ' + (qa.part || '') + ' 운동을 불러왔습니다.' : (qa.part ? qa.part + ' 부위를 골라 두었습니다. 종목을 고르시길 바랍니다.' : '운동을 고르시길 바랍니다.')); return true; }
         if (a === 'gymset' && window.WK_QA2) { var g = WK_QA2({ ex: qa.ex, w: qa.w, reps: qa.reps, sets: qa.sets, start: !!qa.start }); if (g === 'none') { if (window.WK_QA) WK_QA('', false); note('「' + (qa.ex || '') + '」 종목을 찾지 못했습니다. 종목을 골라 주시길 바랍니다.'); } else if (g === 'busy') note('이미 운동 중입니다. 지금 운동을 이어서 하시길 바랍니다.'); else note((/^started/.test(g) ? '운동을 시작했습니다: ' : '담아 두었습니다: ') + g.split(':')[1] + (qa.w ? ' ' + qa.w + 'kg' : '') + (qa.reps ? ' ' + qa.reps + '회' : '') + (qa.sets ? ' ' + qa.sets + '세트' : '')); return true; }
         if (a === 'sport-start') { act('tab', { v: 'input' }); setTimeout(function () { act('sport', { v: qa.sport }); setTimeout(function () { if (qa.sport !== 'gym') { var ti = document.getElementById('sp-title'); if (ti && !ti.value) setV(ti, String(qa.t || '').replace(/시작|start/g, '').trim().slice(0, 40)); act('startSimple'); note('운동을 시작했습니다.'); } else note('종목을 고르시길 바랍니다.'); }, 350); }, 250); return true; }
-        if (a === 'diet') { CFG.go('diet'); note('홈에서 적은 내용: ' + qa.t); return true; }
-        if (a === 'body') { CFG.go('set'); if (qa.kg) setTimeout(function () { var bw = document.getElementById('bd-w'); if (bw) { setV(bw, qa.kg); try { bw.scrollIntoView({ block: 'center' }); } catch (e) {} note('몸무게 ' + qa.kg + 'kg을 채웠습니다. 확인하고 저장하시길 바랍니다.'); } else note('홈에서 적은 내용: ' + qa.t + ' — 체중·체성분을 적고 저장하시길 바랍니다.'); }, 500); else note('홈에서 적은 내용: ' + qa.t + ' — 체중·체성분을 적고 저장하시길 바랍니다.'); return true; }
+        if (a === 'diet') { CFG.go('diet'); note('홈에서 입력한 내용: ' + qa.t); return true; }
+        if (a === 'body') { CFG.go('set'); if (qa.kg) setTimeout(function () { var bw = document.getElementById('bd-w'); if (bw) { setV(bw, qa.kg); try { bw.scrollIntoView({ block: 'center' }); } catch (e) {} note('몸무게 ' + qa.kg + 'kg을 채웠습니다. 확인하고 저장하시길 바랍니다.'); } else note('홈에서 입력한 내용: ' + qa.t + ' — 체중·체성분을 적고 저장하시길 바랍니다.'); }, 500); else note('홈에서 입력한 내용: ' + qa.t + ' — 체중·체성분을 적고 저장하시길 바랍니다.'); return true; }
         if (a === 'finish') { act('tab', { v: 'input' }); setTimeout(function () { var fb = q('#app [data-act="finish"]'); if (fb) { busy(false); fb.click(); } else note('지금 진행 중인 운동이 없습니다. 지난 운동은 대시보드의 최근 기록에서 고칠 수 있습니다.'); }, 450); return true; }
         return false;
       }
       if (SVC === 'business') {
-        if (a === 'inv' || a === 'ar' || a === 'fix') { CFG.go(a); note('홈에서 적은 내용: ' + qa.t); return true; }
+        if (a === 'inv' || a === 'ar' || a === 'fix') { CFG.go(a); note('홈에서 입력한 내용: ' + qa.t); return true; }
         if (!/^(revenue|cogs|expense)$/.test(a)) return false;
         CFG.go('entry');
         var n = 0;
@@ -234,7 +234,7 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
           var on = document.querySelector('#app [data-act="kind"][data-v="' + a + '"][aria-pressed="true"]');
           if (!document.getElementById('e-amt') || !on) {
             if (document.getElementById('e-amt') && !on && !fill.k) { fill.k = 1; act('kind', { v: a }); }
-            if (++n < 60) return setTimeout(fill, 150); return note('홈에서 적은 내용: ' + qa.t);
+            if (++n < 60) return setTimeout(fill, 150); return note('홈에서 입력한 내용: ' + qa.t);
           }
           var amt = +qa.amt || 0;
           if (amt) setV(document.getElementById('e-amt'), amt.toLocaleString('ko-KR'));
@@ -242,7 +242,7 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
           if (qa.date) { var de = document.getElementById('dt-e-date'); if (de) { de.hidden = false; setV(de, qa.date); } }
           var sv = document.querySelector('#app [data-act="save"]'), cat = document.querySelector('.chips.c button[aria-pressed="true"]');
           if (qa.auto && amt && sv && !sv.disabled && cat) { busy(false); sv.click(); }
-          else note(qa.note || ('홈에서 적은 내용을 채웠습니다. ' + (cat ? '' : '항목을 고르고 ') + '저장을 누르시길 바랍니다.'));
+          else note(qa.note || ('홈에서 입력한 내용을 채웠습니다. ' + (cat ? '' : '항목을 고르고 ') + '저장을 누르시길 바랍니다.'));
         })();
         return true;
       }
@@ -260,15 +260,15 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
       if (SVC === 'envelope') {
         CFG.go(/받았|받은|받음/.test(t) ? 'recin' : 'recout');
         setTimeout(function () {
-          var ov = document.querySelector('[data-f="amount"]') ? document : null; if (!ov) return note('홈에서 적은 내용: ' + t);
+          var ov = document.querySelector('[data-f="amount"]') ? document : null; if (!ov) return note('홈에서 입력한 내용: ' + t);
           if (amt) setV(document.querySelector('[data-f="amount"]'), amt.toLocaleString('ko-KR'));
           var k = /장례|부의|조의|조문/.test(t) ? 'funeral' : /돌잔치|돌|출산/.test(t) ? 'baby' : /생신|환갑|칠순|팔순/.test(t) ? 'birthday' : /집들이|개업/.test(t) ? 'housewarm' : /결혼|축의/.test(t) ? 'wedding' : '';
           if (k) setV(document.querySelector('[data-f="kind"]'), k);
-          note('홈에서 적은 내용을 채웠습니다. 이름을 적고 저장하시길 바랍니다.');
+          note('홈에서 입력한 내용을 채웠습니다. 이름을 적고 저장하시길 바랍니다.');
         }, 500);
       } else if (SVC === 'business') {
         CFG.go('entry');
-        setTimeout(function () { if (amt) setV(document.getElementById('e-amt'), amt.toLocaleString('ko-KR')); setV(document.getElementById('e-memo'), (qa.memo || t).slice(0, 200)); note(qa.note || '홈에서 적은 내용을 채웠습니다. 매출인지 비용인지 확인하고 저장하시길 바랍니다.'); }, 500);
+        setTimeout(function () { if (amt) setV(document.getElementById('e-amt'), amt.toLocaleString('ko-KR')); setV(document.getElementById('e-memo'), (qa.memo || t).slice(0, 200)); note(qa.note || '홈에서 입력한 내용을 채웠습니다. 매출인지 비용인지 확인하고 저장하시길 바랍니다.'); }, 500);
       } else if (SVC === 'workout') {
         /* 종목 낱말로 입력 화면의 종목까지 골라 둡니다(헬스는 부위 고르기에서 시작) */
         CFG.go('input');
@@ -277,7 +277,7 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
         setTimeout(function () {
           if (sp) act('sport', { v: sp[1] });
           /* 헬스 밖 종목은 「기록 한 줄」 칸에 적은 내용을 채웁니다. 헬스는 세트마다 무게·횟수를 적는 진행 화면이라 시작한 뒤 적습니다 */
-          setTimeout(function () { var ti = document.getElementById('sp-title'); if (ti && sp && sp[1] !== 'gym') { setV(ti, t.slice(0, 40)); note('「기록 한 줄」에 홈에서 적은 내용을 채웠습니다.'); } else note('홈에서 적은 내용: ' + t + (sp && sp[1] === 'gym' ? ' — 무게·횟수는 세트를 진행하며 적습니다.' : '')); }, 350);
+          setTimeout(function () { var ti = document.getElementById('sp-title'); if (ti && sp && sp[1] !== 'gym') { setV(ti, t.slice(0, 40)); note('「기록 한 줄」에 홈에서 입력한 내용을 채웠습니다.'); } else note('홈에서 입력한 내용: ' + t + (sp && sp[1] === 'gym' ? ' — 무게·횟수는 세트를 진행하며 적습니다.' : '')); }, 350);
         }, 300);
       }
       else if (SVC === 'pet') {
@@ -295,13 +295,13 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
               var nm = t.replace(num ? num[0] : '', ' ').replace(/사료|간식|급여|밥|먹음|먹였|줬|주기/g, function (w) { return /사료|간식/.test(w) ? w : ''; }).replace(/\s+/g, ' ').trim();
               if (nm) { var ne = document.getElementById('ql-name'); if (ne && !ne.value) { setV(ne, nm.slice(0, 40)); filled = true; } }
             } else if (hit[1] === 'add-weight' && num) { setV(document.getElementById('wtKg'), num[1]); filled = true; }
-            note(filled ? '홈에서 적은 내용을 채웠습니다. 확인하고 저장하시길 바랍니다.' : '홈에서 적은 내용: ' + t);
+            note(filled ? '홈에서 입력한 내용을 채웠습니다. 확인하고 저장하시길 바랍니다.' : '홈에서 입력한 내용: ' + t);
           }, 450);
         }
-        else if (/산책/.test(t)) { fire('route', 'activity'); note('홈에서 적은 내용: ' + t + ' — 산책은 「산책 시작」으로 기록합니다.'); }
-        else { CFG.go(); note('홈에서 적은 내용: ' + t + ' — 기록 종류를 고르시길 바랍니다.'); }
+        else if (/산책/.test(t)) { fire('route', 'activity'); note('홈에서 입력한 내용: ' + t + ' — 산책은 「산책 시작」으로 기록합니다.'); }
+        else { CFG.go(); note('홈에서 입력한 내용: ' + t + ' — 기록 종류를 고르시길 바랍니다.'); }
       }
-      else { note('홈에서 적은 내용: ' + t); }
+      else { note('홈에서 입력한 내용: ' + t); }
     }
   };
   window.DS_FAB_HANDOFF();

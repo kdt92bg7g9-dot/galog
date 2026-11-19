@@ -42,7 +42,7 @@
       treat: { label: '간식·수제를 먹은 날', streak: true }, feedG: { label: '급여량', kind: 'num', unit: 'g' }, riskFood: { label: '주의 성분이 높은 급여' }, newFood: { label: '처음 먹인 제품이 있던 날' },
       water: { label: '음수량', kind: 'num', unit: 'ml' }, peeN: { label: '소변 횟수', kind: 'num', unit: '회' }, walkPotty: { label: '산책 중 배변·배뇨' },
       phHigh: { label: '소변 pH 7.5 이상' }, wUp: { label: '몸무게가 늘어난 기록' }, wDown: { label: '몸무게가 줄어든 기록' }, bcsHigh: { label: '체형 점수 높음' },
-      vax3: { label: '접종 뒤 3일 안' }, med: { label: '약을 먹인 날', streak: true },
+      vax3: { label: '접종 뒤 3일 안' }, med: { label: '투약한 날', streak: true },
       bath: { label: '목욕한 날' }, nail: { label: '발톱 정리한 날' }, nailLong: { label: '발톱이 길었던 날' }, tangle: { label: '털이 많이 엉킨 날' }, brush: { label: '빗질한 날' }, teeth: { label: '양치한 날' }, salon: { label: '미용실 방문' },
       visit: { label: '병원 간 날' }, act: { label: '외부 활동이 있던 날' }, actMin: { label: '외부 활동 시간', kind: 'num', unit: '분' }
     };

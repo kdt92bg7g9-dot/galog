@@ -151,7 +151,7 @@
         return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-ww="set" data-lat="' + c[1] + '" data-lon="' + c[2] + '">' + esc(c[0]) + '</button>';
       }).join('') + '</div>';
     });
-    if (cur) h += '<div style="margin-top:16px"><button type="button" class="btn btn-line btn-sm" data-ww="clear">고른 동네 지우기</button></div>';
+    if (cur) h += '<div style="margin-top:16px"><button type="button" class="btn btn-line btn-sm" data-ww="clear">고른 동네 삭제</button></div>';
     h += '</div>';
     if (typeof openModal === 'function') openModal(h);
   }

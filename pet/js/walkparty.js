@@ -4,7 +4,7 @@
 (function () {
   var st = { tab: 'my', my: [], found: null, q: '', profile: null, loaded: false, off: false, cur: null, detail: null, busy: false, timer: null, shareId: '' };
   var ERR = {
-    need_profile: '먼저 「내 프로필」에서 파티 프로필을 만들어 주시길 바랍니다.', party_full: '정원이 가득 찼습니다. 파티장에게 정원을 늘려 달라고 요청해 보시길 바랍니다.', too_many_pets: '반려동물은 최대 6마리까지 참여할 수 있습니다.', bad_photo: '사진을 확인해 주세요(최대 2장).', bad_title: '파티 이름은 2~30자로 적어 주시길 바랍니다.',
+    need_profile: '먼저 「내 프로필」에서 파티 프로필을 만들어 주시길 바랍니다.', party_full: '정원이 가득 찼습니다. 파티장에게 정원을 늘려 달라고 요청해 보시길 바랍니다.', too_many_pets: '반려동물은 최대 6마리까지 참여할 수 있습니다.', bad_photo: '사진을 확인해 주세요(최대 2장).', bad_title: '파티 이름은 2~30자로 입력해 주시길 바랍니다.',
     too_many_parties: '파티장은 파티를 최대 5개까지 열 수 있습니다.', not_found: '찾을 수 없는 파티입니다.',
     already_member: '이미 가입한 파티입니다.', already_requested: '이미 요청했습니다. 파티장이 수락할 때까지 기다려 주시길 바랍니다.',
     too_many: '기다리는 요청이 너무 많습니다.', not_leader: '파티장만 할 수 있습니다.', capacity_low: '지금 인원보다 정원을 줄일 수 없습니다.',
@@ -305,7 +305,7 @@
     if (st.busy) return;
     var c = window.prompt('신고 이유 번호를 입력해 주세요\n' + REASONS.map(function (r, i) { return (i + 1) + ' = ' + r[1]; }).join('\n'), '1');
     if (c === null) return; var r = REASONS[Number(c) - 1]; if (!r) { toast('1~7 사이 번호를 입력해 주시길 바랍니다'); return; }
-    var why = window.prompt('자세한 내용을 적어 주시길 바랍니다 (선택, 200자)', '');
+    var why = window.prompt('자세한 내용을 입력해 주시길 바랍니다 (선택, 200자)', '');
     if (why === null) return;
     st.busy = true;
     rpc('community_report', { p_kind: kind, p_ref: String(ref), p_code: r[0], p_reason: why || null })
@@ -313,7 +313,7 @@
       .catch(function (e) { st.busy = false; toast(msg(e), 'err'); });
   }
   function appeal(id) {
-    var t = window.prompt('이의 제기 이유를 적어 주시길 바랍니다 (5~500자)', ''); if (t === null) return;
+    var t = window.prompt('이의 제기 이유를 입력해 주시길 바랍니다 (5~500자)', ''); if (t === null) return;
     act('community_appeal', { p_id: id, p_text: t }, '이의 제기를 접수했습니다');
   }
   function postHtml(po) {

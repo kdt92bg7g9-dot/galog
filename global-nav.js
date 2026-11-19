@@ -908,7 +908,7 @@ function __dsMountCbar() {
           + '<span class="cnp-title' + (unread ? ' unread' : '') + '">' + popEsc(window.DS_NAME_FIX(n.title)) + '</span>'
           + (full ? '<span class="cnp-body">' + popEsc(op || !more ? full : one) + (more ? ' <span class="cnp-more" data-more="' + popEsc(n.id) + '">' + (op ? '접기' : '더 보기') + '</span>' : '') + '</span>' : '')
           + '<span class="cnp-meta">' + popMark(k) + POP_KO[k] + '<span class="cnp-time">' + popWhen(n.created_at) + ' · ' + popAgo(n.created_at) + '</span></span></button>'
-          + '<button type="button" class="cnp-del" data-ndel="' + popEsc(n.id) + '" aria-label="이 알림 지우기" title="지우기">' + POP_TRASH + '</button></li>';
+          + '<button type="button" class="cnp-del" data-ndel="' + popEsc(n.id) + '" aria-label="이 알림 삭제" title="삭제">' + POP_TRASH + '</button></li>';
       }).join('') + '</ul>';
     }
   }

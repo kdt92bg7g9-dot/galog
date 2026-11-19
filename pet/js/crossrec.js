@@ -66,7 +66,7 @@
           var row = { sport: 'etc', parts: [], title: '반려동물 산책', started_at: st.toISOString(), ended_at: en.toISOString(), duration_sec: Math.min(86400, min * 60), note: rec.distanceKm ? ('산책 ' + rec.distanceKm + 'km · 반려동물 기록에서 함께 남김') : '반려동물 기록에서 함께 남김', is_public: false };
           Promise.resolve(c.from('wk_sessions').insert(row).select('id').single()).then(function (r) {
             close();
-            if (r && r.error) { say('운동에 남기지 못했습니다. 운동 화면에서 직접 적어 주시길 바랍니다.'); return; }
+            if (r && r.error) { say('운동에 남기지 못했습니다. 운동 화면에서 직접 입력해 주시길 바랍니다.'); return; }
             yes('walk'); ls('ds.x.walk.ids', done.concat(rec.id).slice(-30).join(','));
             var id = r && r.data && r.data.id;
             showUndo('운동 기록에 「반려동물 산책 ' + min + '분」을 남겼습니다', function () { return id ? c.from('wk_sessions').delete().eq('id', id) : Promise.resolve({}); });
@@ -82,7 +82,7 @@
     var tm = setTimeout(close, 8000);
     el.addEventListener('click', function (e) {
       if (e.target.closest('.y')) { clearTimeout(tm); close(); }
-      else if (e.target.closest('.n')) { clearTimeout(tm); Promise.resolve(undo()).then(function (r) { close(); say(r && r.error ? '되돌리지 못했습니다. 운동 기록에서 지워 주시길 바랍니다.' : '운동 기록에서 지웠습니다.'); }, function () { close(); say('되돌리지 못했습니다. 운동 기록에서 지워 주시길 바랍니다.'); }); }
+      else if (e.target.closest('.n')) { clearTimeout(tm); Promise.resolve(undo()).then(function (r) { close(); say(r && r.error ? '되돌리지 못했습니다. 운동 기록에서 지워 주시길 바랍니다.' : '운동 기록에서 삭제했습니다.'); }, function () { close(); say('되돌리지 못했습니다. 운동 기록에서 지워 주시길 바랍니다.'); }); }
     });
   }
 

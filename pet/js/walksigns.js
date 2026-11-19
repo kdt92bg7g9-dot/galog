@@ -83,7 +83,7 @@
   function del(id) {
     var i = list().findIndex(function (x) { return x.id === id; }); if (i < 0) return;
     if (!confirm('이 기록을 지웁니까?')) return;
-    list().splice(i, 1); save(); render(); toast('기록을 지웠습니다');
+    list().splice(i, 1); save(); render(); toast('기록을 삭제했습니다');
   }
 
   /* 산책 기록 줄에 붙는 표시 */

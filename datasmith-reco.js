@@ -20,7 +20,7 @@
     var R = [], n = function (k) { return T[k] || 0; };
     if (n('pet') >= 5 && !n('asset') && ok('asset')) R.push(['pet-asset', 'asset', '반려동물 기록이 쌓였습니다. 병원비·사료비를 가계부에 적으면 한 달에 얼마가 드는지 함께 볼 수 있습니다.']);
     if (n('business') >= 5 && !n('asset') && ok('asset')) R.push(['biz-asset', 'asset', '매출·손익을 쓰고 계십니다. 사업에서 받은 돈을 개인 가계부의 수입으로 이어 적을 수 있습니다.']);
-    if (n('asset') >= 10 && !n('envelope') && ok('envelope')) R.push(['asset-env', 'envelope', '가계부를 꾸준히 쓰고 계십니다. 축의금·부의금을 경조사에 적어 두면 누구와 얼마를 주고받았는지 따로 모아 볼 수 있습니다.']);
+    if (n('asset') >= 10 && !n('envelope') && ok('envelope')) R.push(['asset-env', 'envelope', '가계부를 꾸준히 쓰고 계십니다. 축의금·부의금을 경조사에 등록해 두면 누구와 얼마를 주고받았는지 따로 모아 볼 수 있습니다.']);
     if ((n('workout') >= 5 || n('pet') >= 5 || n('envelope') >= 3) && ok('cal')) R.push(['svc-cal', 'cal', '적어 둔 운동 계획·접종 예정·경조사 일정은 캘린더에 모여 보입니다. 따로 옮겨 적지 않아도 됩니다.']);
     (ints || []).forEach(function (k) { if (NAME[k] && k !== 'cal' && !n(k) && ok(k)) R.push(['int-' + k, k, '가입할 때 고르신 서비스인데 아직 기록이 없습니다. 홈의 한 줄 입력칸에 적으면 바로 시작할 수 있습니다.']); });
     var h = hidden(), seen = {};

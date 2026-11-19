@@ -56,10 +56,10 @@ window.DS_PET_MEDS = (function () {
     if (!meds().length) return out;
     var a = adherence(7);
     if (a.exp) {
-      if (a.pct >= 90) out.push({ t: 'g', m: '최근 7일 투약 ' + a.given + '/' + a.exp + '회(' + a.pct + '%)로 꾸준히 먹였습니다.' });
+      if (a.pct >= 90) out.push({ t: 'g', m: '최근 7일 투약 ' + a.given + '/' + a.exp + '회(' + a.pct + '%)로 꾸준히 투약했습니다.' });
       else if (a.missed >= 2) out.push({ t: 'a', m: '최근 7일 투약 ' + a.given + '/' + a.exp + '회(' + a.pct + '%)입니다. 빠뜨린 기록이 ' + a.missed + '번 있습니다. 실제로 먹였다면 기록만 남겨 주시길 바랍니다.' });
       else out.push({ t: 'n', m: '최근 7일 투약 ' + a.given + '/' + a.exp + '회(' + a.pct + '%)입니다.' });
-    } else if (act.length) out.push({ t: 'n', m: '투약 기록이 쌓이면 먹인 비율을 보여 드립니다.' });
+    } else if (act.length) out.push({ t: 'n', m: '투약 기록이 쌓이면 투약률을 보여 드립니다.' });
     var c = lastChange();
     if (c) {
       var d = new Date(c.h.d + 'T00:00:00'), w = weightAround(c.h.d), txt = c.m.name + ' 투약이 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일에 바뀌었습니다(' + (c.h.dose || '-') + ' · 하루 ' + (c.h.times || []).length + '회 → ' + (c.m.dose || '-') + ' · 하루 ' + (c.m.times || []).length + '회).';
@@ -73,17 +73,17 @@ window.DS_PET_MEDS = (function () {
   function homeCard() {
     var day = dayKey(), sl = slotsOn(day), now = new Date(), nowHM = p2(now.getHours()) + ':' + p2(now.getMinutes());
     var head = '<div class="sec-head"><h2>투약</h2><span class="rule"></span><span class="side"><button class="linkbtn" data-act="med-list">약 관리</button></span></div>';
-    if (!meds().length) return head + '<div class="card md-card"><p class="md-empty">약을 먹이는 아이라면 약과 먹이는 시각을 적어 두시길 바랍니다. 시각마다 먹였는지 한눈에 확인할 수 있습니다.</p><button class="btn btn-line" data-act="med-add">＋ 약 추가</button></div>';
+    if (!meds().length) return head + '<div class="card md-card"><p class="md-empty">약을 먹는 아이라면 약과 투약 시각을 등록해 두시길 바랍니다. 시각마다 투약 여부를 한눈에 확인할 수 있습니다.</p><button class="btn btn-line" data-act="med-add">＋ 약 추가</button></div>';
     if (!sl.length) return head + '<div class="card md-card"><p class="md-empty">오늘 먹일 약이 없습니다.</p><button class="btn btn-line" data-act="med-add">＋ 약 추가</button></div>';
     var left = 0, rows = sl.map(function (s) {
       var l = logOf(s.m.id, day, s.t), done = l && l.st === 'given', late = !done && s.t < nowHM;
       if (!done) left++;
       return '<div class="md-row' + (done ? ' done' : late ? ' late' : '') + '"><div class="md-t">' + tLabel(s.t) + '</div><div class="md-n"><b>' + esc(s.m.name) + '</b><span>' + esc(s.m.dose || '') + '</span>'
-        + '<small>' + (done ? '먹였습니다 · ' + hm(l.ts) + ' · ' + esc(l.by || '') : late ? '아직 기록이 없습니다' : '먹일 시각 전입니다') + '</small></div>'
-        + (done ? '<button class="btn btn-line btn-sm" data-act="med-undo" data-v="' + l.id + '">취소</button>' : '<button class="btn btn-primary btn-sm" data-act="med-give" data-v="' + s.m.id + '" data-t="' + s.t + '">먹였습니다</button>') + '</div>';
+        + '<small>' + (done ? '투약 완료 · ' + hm(l.ts) + ' · ' + esc(l.by || '') : late ? '아직 기록이 없습니다' : '투약 시각 전입니다') + '</small></div>'
+        + (done ? '<button class="btn btn-line btn-sm" data-act="med-undo" data-v="' + l.id + '">취소</button>' : '<button class="btn btn-primary btn-sm" data-act="med-give" data-v="' + s.m.id + '" data-t="' + s.t + '">투약 완료</button>') + '</div>';
     }).join('');
     return head + '<div class="card md-card"><div class="md-sum">' + (left ? '오늘 남은 투약 <b>' + left + '</b>번' : '오늘 투약을 모두 마쳤습니다') + '</div>' + rows
-      + '<p class="md-note">약과 양은 수의사 처방대로 적어 주시길 바랍니다. 함께 쓰는 보호자가 누르면 누가 몇 시에 먹였는지 여기에 보입니다.</p></div>';
+      + '<p class="md-note">약과 양은 수의사 처방대로 입력해 주시길 바랍니다. 함께 쓰는 보호자가 누르면 누가 몇 시에 투약했는지 여기에 보입니다.</p></div>';
   }
 
   /* ---------- 건강 보고서 구역 ---------- */
@@ -102,12 +102,12 @@ window.DS_PET_MEDS = (function () {
   function timesHtml(ts) { return ts.map(function (t, i) { return '<input class="input md-time" type="time" value="' + t + '" aria-label="' + (i + 1) + '번째 시각" style="font-family:var(--mono)">'; }).join(''); }
   function medModal(id) {
     var m = id ? meds().filter(function (x) { return x.id === id; })[0] : null, ts = (m && m.times && m.times.length) ? m.times : PRESET[2];
-    openModal('<div class="m-head"><div><h3>' + (m ? '약 수정' : '약 추가') + '</h3><div class="s">수의사 처방대로 적어 주시길 바랍니다</div></div><button class="icon-btn x" data-act="close-modal">✕</button></div>'
+    openModal('<div class="m-head"><div><h3>' + (m ? '약 수정' : '약 추가') + '</h3><div class="s">수의사 처방대로 입력해 주시길 바랍니다</div></div><button class="icon-btn x" data-act="close-modal">✕</button></div>'
       + '<div class="m-body">'
       + '<div class="field"><label>약 이름</label><input class="input" id="mdName" maxlength="40" value="' + esc((m && m.name) || '') + '" placeholder="예: 심장약, 관절 영양제"></div>'
-      + '<div class="field" style="margin-top:12px"><label>한 번에 먹이는 양</label><input class="input" id="mdDose" maxlength="30" value="' + esc((m && m.dose) || '') + '" placeholder="예: 1알, 반 알, 2.5ml"></div>'
+      + '<div class="field" style="margin-top:12px"><label>1회 투여량</label><input class="input" id="mdDose" maxlength="30" value="' + esc((m && m.dose) || '') + '" placeholder="예: 1알, 반 알, 2.5ml"></div>'
       + '<div class="field" style="margin-top:12px"><label>하루에 몇 번</label><div class="chip-wrap" id="mdCnt">' + [1, 2, 3, 4].map(function (n) { return '<button type="button" class="chip sm' + (ts.length === n ? ' on' : '') + '" data-act="med-cnt" data-v="' + n + '">' + n + '번</button>'; }).join('') + '</div></div>'
-      + '<div class="field" style="margin-top:12px"><label>먹이는 시각</label><div class="md-times" id="mdTimes">' + timesHtml(ts) + '</div></div>'
+      + '<div class="field" style="margin-top:12px"><label>투약 시각</label><div class="md-times" id="mdTimes">' + timesHtml(ts) + '</div></div>'
       + '<div class="field" style="margin-top:12px"><label>시작한 날</label><input class="input" type="date" id="mdStart" value="' + ((m && m.start) || dayKey()) + '" style="font-family:var(--mono)"></div>'
       + '<div class="field" style="margin-top:12px"><label>끝나는 날 — 선택</label><input class="input" type="date" id="mdEnd" value="' + ((m && m.end) || '') + '" style="font-family:var(--mono)"></div>'
       + '<div class="field" style="margin-top:12px"><label>메모 — 선택</label><input class="input" id="mdMemo" maxlength="80" value="' + esc((m && m.memo) || '') + '" placeholder="예: 밥 먹은 뒤, 간식에 섞어서"></div>'
@@ -118,10 +118,10 @@ window.DS_PET_MEDS = (function () {
   function saveMed(id) {
     var g = function (i) { return document.getElementById(i); };
     var name = ((g('mdName') || {}).value || '').trim(), dose = ((g('mdDose') || {}).value || '').trim();
-    if (!name) { toast('약 이름을 적어 주시길 바랍니다'); return; }
+    if (!name) { toast('약 이름을 입력해 주시길 바랍니다'); return; }
     var ts = [].slice.call(document.querySelectorAll('#mdTimes .md-time')).map(function (x) { return x.value; }).filter(function (v) { return /^\d\d:\d\d$/.test(v); });
     ts = ts.filter(function (v, i) { return ts.indexOf(v) === i; }).sort();
-    if (!ts.length) { toast('먹이는 시각을 적어 주시길 바랍니다'); return; }
+    if (!ts.length) { toast('투약 시각을 입력해 주시길 바랍니다'); return; }
     var start = (g('mdStart') || {}).value || dayKey(), end = (g('mdEnd') || {}).value || '';
     if (end && end < start) { toast('끝나는 날이 시작한 날보다 빠릅니다'); return; }
     var memo = ((g('mdMemo') || {}).value || '').trim();
@@ -142,7 +142,7 @@ window.DS_PET_MEDS = (function () {
         + (on ? '<button class="btn btn-line btn-sm" data-act="med-end" data-v="' + m.id + '">끝내기</button>' : '') + '<button class="btn btn-line btn-sm" data-act="med-edit" data-v="' + m.id + '">수정</button></div>';
     }).join('');
     openModal('<div class="m-head"><div><h3>약 관리</h3><div class="s">' + esc((S.pet && S.pet.name) || '') + '</div></div><button class="icon-btn x" data-act="close-modal">✕</button></div>'
-      + '<div class="m-body">' + (rows || '<p class="md-empty">아직 적어 둔 약이 없습니다.</p>') + '</div>'
+      + '<div class="m-body">' + (rows || '<p class="md-empty">아직 등록한 약이 없습니다.</p>') + '</div>'
       + '<div class="m-foot"><button class="btn btn-line" data-act="close-modal">닫기</button><button class="btn btn-primary" style="flex:1" data-act="med-add">＋ 약 추가</button></div>', true);
   }
   /* ---------- 정한 시각과 다르게 먹였을 때: 다음 시각 맞추기 (2026-11-18 대표 지시) ----------
@@ -174,7 +174,7 @@ window.DS_PET_MEDS = (function () {
   function gapText(min) { var h = Math.floor(min / 60), mm = Math.round(min % 60); return (h ? h + '시간' : '') + (mm ? (h ? ' ' : '') + mm + '분' : (h ? '' : '0분')); }
   function gapPreview() {
     var el = document.getElementById('mdGap'), pv = document.getElementById('mdGapPv'); if (!el || !pv || !PEND) return;
-    var h = parseFloat(el.value); if (!(h >= 0.5 && h <= 48)) { pv.textContent = '30분(0.5)에서 48시간 사이로 적어 주시길 바랍니다.'; return; }
+    var h = parseFloat(el.value); if (!(h >= 0.5 && h <= 48)) { pv.textContent = '30분(0.5)에서 48시간 사이로 입력해 주시길 바랍니다.'; return; }
     var a = PEND.nowMin + Math.round(h * 60); pv.textContent = '다음 알림: ' + (a >= 2880 ? '모레 ' : a >= 1440 ? '내일 ' : '오늘 ') + tLabel(hmOf(a));
   }
   function gapModal(m, day, t, nowMin) {
@@ -182,28 +182,28 @@ window.DS_PET_MEDS = (function () {
     var plan = rest[0].a - mn(t), left = rest[0].a - nowMin, nextT = hmOf(rest[0].a), def = Math.round(plan / 30) / 2;
     PEND = { id: m.id, day: day, t: t, nowMin: nowMin };
     openModal('<div class="m-head"><div><h3>다음 투약 시각을 맞추시겠습니까?</h3><div class="s">' + esc(m.name) + ' · ' + tLabel(t) + ' 약을 ' + tLabel(hmOf(nowMin)) + '에 먹였습니다</div></div><button class="icon-btn x" data-act="close-modal">✕</button></div>'
-      + '<div class="m-body"><p style="margin:0 0 12px;font-size:13.5px;line-height:1.6">다음 투약은 ' + (rest[0].today ? '' : '내일 ') + ro(tLabel(nextT)) + ' 되어 있어, 지금부터 ' + (left > 0 ? gapText(left) + ' 뒤' : '바로') + '입니다. 간격을 두려면 지금부터 몇 시간 뒤에 먹일지 적어 주시길 바랍니다.</p>'
-      + '<div class="field"><label for="mdGap">지금부터 몇 시간 뒤에 먹일까요</label><input class="input" id="mdGap" type="number" inputmode="decimal" min="0.5" max="48" step="0.5" value="' + def + '" style="font-family:var(--mono)"><div class="tiny" id="mdGapPv" style="margin-top:6px"></div></div>'
-      + '<div class="alert a" style="margin-top:12px"><span class="ai">i</span><div>맞추면 이 약의 먹이는 시각이 지금 먹인 시각과 적어 주신 간격으로 바뀌고, 바뀌기 전 시각은 「바뀐 내역」에 남습니다. 다음 약을 먹이고 「먹였습니다」를 누르면 그때 시각으로 한 번 더 맞춥니다. 간격은 수의사 처방을 따르시길 바랍니다.</div></div>'
+      + '<div class="m-body"><p style="margin:0 0 12px;font-size:13.5px;line-height:1.6">다음 투약은 ' + (rest[0].today ? '' : '내일 ') + ro(tLabel(nextT)) + ' 되어 있어, 지금부터 ' + (left > 0 ? gapText(left) + ' 뒤' : '바로') + '입니다. 간격을 두려면 지금부터 몇 시간 뒤에 먹일지 입력해 주시길 바랍니다.</p>'
+      + '<div class="field"><label for="mdGap">지금부터 몇 시간 뒤에 투약하시겠습니까</label><input class="input" id="mdGap" type="number" inputmode="decimal" min="0.5" max="48" step="0.5" value="' + def + '" style="font-family:var(--mono)"><div class="tiny" id="mdGapPv" style="margin-top:6px"></div></div>'
+      + '<div class="alert a" style="margin-top:12px"><span class="ai">i</span><div>맞추면 이 약의 투약 시각이 방금 투약한 시각과 입력하신 간격으로 바뀌고, 바뀌기 전 시각은 「바뀐 내역」에 남습니다. 다음 약을 먹이고 「투약 완료」를 누르면 그때 시각으로 한 번 더 맞춥니다. 간격은 수의사 처방을 따르시길 바랍니다.</div></div>'
       + '</div><div class="m-foot"><button class="btn btn-line" data-act="close-modal">그대로 두기</button><button class="btn btn-primary" style="flex:1" data-act="med-gap-ok">맞추기</button></div>', true);
     var el = document.getElementById('mdGap'); if (el) el.addEventListener('input', gapPreview); gapPreview();
   }
   function gapOk() {
     var el = document.getElementById('mdGap'), h = el ? parseFloat(el.value) : NaN, pd = PEND; if (!pd) return;
-    if (!(h >= 0.5 && h <= 48)) { toast('30분(0.5)에서 48시간 사이로 적어 주시길 바랍니다'); return; }
+    if (!(h >= 0.5 && h <= 48)) { toast('30분(0.5)에서 48시간 사이로 입력해 주시길 바랍니다'); return; }
     var m = meds().filter(function (x) { return x.id === pd.id; })[0]; if (!m) { PEND = null; try { closeModal(); } catch (e) {} return; }
     var r = retime(m, pd.day, pd.t, pd.nowMin, Math.round(h * 60)); PEND = null; save(); try { closeModal(); } catch (e) {} render();
-    if (r) toast('먹이는 시각을 맞췄습니다 · 다음은 ' + (r.nextTomorrow ? '내일 ' : '') + tLabel(r.next));
+    if (r) toast('투약 시각을 맞췄습니다 · 다음은 ' + (r.nextTomorrow ? '내일 ' : '') + tLabel(r.next));
   }
   function give(medId, t) {
     var day = dayKey(); if (logOf(medId, day, t)) { toast('이미 기록했습니다'); render(); return; }
     var now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes(), diff = nowMin - mn(t), m = meds().filter(function (x) { return x.id === medId; })[0];
     logs().push({ id: uid(), medId: medId, day: day, slot: t, ts: now.toISOString(), by: who(), st: 'given' });
     if (S.medLogs.length > 6000) S.medLogs = S.medLogs.slice(-6000);
-    var fol = m && m.follow && m.follow.day === day && m.follow.t === t, many = m && timesOn(m, day).length > 1, done = '먹였다고 기록했습니다';
+    var fol = m && m.follow && m.follow.day === day && m.follow.t === t, many = m && timesOn(m, day).length > 1, done = '투약을 기록했습니다';
     if (m && m.follow && (fol || m.follow.day < day)) m.follow = null;
     if (m && many && Math.abs(diff) >= 60) { save(); render(); toast(done); gapModal(m, day, t, nowMin); return; }   /* 한 시간 넘게 어긋났으면 다음 시각을 맞출지 묻습니다 */
-    if (fol && Math.abs(diff) >= 5) { var r = retime(m, day, t, nowMin, null); if (r) done = '먹였다고 기록했습니다 · 먹이는 시각을 ' + ro(tLabel(r.now)) + ' 맞췄습니다'; }
+    if (fol && Math.abs(diff) >= 5) { var r = retime(m, day, t, nowMin, null); if (r) done = '투약을 기록했습니다 · 투약 시각을 ' + ro(tLabel(r.now)) + ' 맞췄습니다'; }
     save(); render(); toast(done);
   }
   document.addEventListener('click', function (e) {
@@ -218,7 +218,7 @@ window.DS_PET_MEDS = (function () {
     else if (a === 'med-gap-ok') gapOk();
     else if (a === 'med-cnt') { var box = document.getElementById('mdTimes'), cur = [].slice.call(box.querySelectorAll('.md-time')).map(function (x) { return x.value; }), n = +v, base = PRESET[n], next = []; for (var i = 0; i < n; i++) next.push(cur[i] || base[i]); box.innerHTML = timesHtml(next); [].forEach.call(document.querySelectorAll('#mdCnt .chip'), function (c) { c.classList.toggle('on', c === el); }); }
     else if (a === 'med-give') give(v, el.dataset.t);
-    else if (a === 'med-undo') { if (!window.confirm('먹였다는 기록을 취소하시겠습니까?')) return; S.medLogs = logs().filter(function (l) { return l.id !== v; }); save(); render(); toast('기록을 취소했습니다'); }
+    else if (a === 'med-undo') { if (!window.confirm('투약 기록을 취소하시겠습니까?')) return; S.medLogs = logs().filter(function (l) { return l.id !== v; }); save(); render(); toast('기록을 취소했습니다'); }
     else if (a === 'med-end') { if (!window.confirm('이 약을 오늘까지만 먹이는 것으로 끝내시겠습니까?\n지금까지의 기록은 그대로 남습니다.')) return; var m = meds().filter(function (x) { return x.id === v; })[0]; if (m) { m.end = dayKey(); save(); render(); if (S.route !== 'meds') listModal(); toast('오늘까지로 끝냈습니다'); } }
     else if (a === 'med-del') { if (!window.confirm('이 약과 먹인 기록을 모두 삭제하시겠습니까?\n삭제하면 되돌릴 수 없습니다. 그만 먹이는 것이라면 「끝내기」를 쓰면 기록이 남습니다.')) return; S.meds = meds().filter(function (x) { return x.id !== v; }); S.medLogs = logs().filter(function (l) { return l.medId !== v; }); closeModal(); save(); render(); toast('삭제했습니다'); }
   });
@@ -273,7 +273,7 @@ window.DS_PET_MEDS = (function () {
     return '<div class="page-head"><div><div class="eyebrow">Medication · ' + esc((S.pet && S.pet.name) || '') + '</div><h1>투약</h1></div></div>'
       + '<button class="btn btn-primary" data-act="med-add" style="width:100%;margin:4px 0 6px">＋ 약 추가</button>'
       + homeCard()
-      + '<div class="sec-head" style="margin-top:22px"><h2>적어 둔 약</h2><span class="rule"></span></div><div class="card md-card">' + (all || '<p class="md-empty">아직 적어 둔 약이 없습니다. 「＋ 약 추가」로 약 이름과 먹이는 시각을 한 번만 적어 두면, 그 시각마다 알려 드립니다.</p>') + '</div>'
+      + '<div class="sec-head" style="margin-top:22px"><h2>등록한 약</h2><span class="rule"></span></div><div class="card md-card">' + (all || '<p class="md-empty">아직 등록한 약이 없습니다. 「＋ 약 추가」로 약 이름과 투약 시각을 한 번만 등록해 두면, 그 시각마다 알려 드립니다.</p>') + '</div>'
       + reportHtml(30);
   }
   /* 오늘 화면 맨 위(한눈에 보는 칸) 안에 넣는 투약 줄: 오늘 먹일 약이 있을 때만 보입니다 */
@@ -284,8 +284,8 @@ window.DS_PET_MEDS = (function () {
       var rows = sl.map(function (s) {
         var l = logOf(s.m.id, day, s.t), done = l && l.st === 'given', late = !done && s.t < nowHM; if (!done) left++;
         return '<div class="md-row' + (done ? ' done' : late ? ' late' : '') + '"><div class="md-t">' + tLabel(s.t) + '</div><div class="md-n"><b>' + esc(s.m.name) + '</b><span>' + esc(s.m.dose || '') + '</span>'
-          + '<small>' + (done ? '먹였습니다 · ' + hm(l.ts) + ' · ' + esc(l.by || '') : late ? '아직 기록이 없습니다' : '먹일 시각 전입니다') + '</small></div>'
-          + (done ? '<button class="btn btn-line btn-sm" data-act="med-undo" data-v="' + l.id + '">취소</button>' : '<button class="btn btn-primary btn-sm" data-act="med-give" data-v="' + s.m.id + '" data-t="' + s.t + '">먹였습니다</button>') + '</div>';
+          + '<small>' + (done ? '투약 완료 · ' + hm(l.ts) + ' · ' + esc(l.by || '') : late ? '아직 기록이 없습니다' : '투약 시각 전입니다') + '</small></div>'
+          + (done ? '<button class="btn btn-line btn-sm" data-act="med-undo" data-v="' + l.id + '">취소</button>' : '<button class="btn btn-primary btn-sm" data-act="med-give" data-v="' + s.m.id + '" data-t="' + s.t + '">투약 완료</button>') + '</div>';
       }).join('');
       return '<div class="sf-med"><div class="sf-med-h"><b>투약</b><span>' + (left ? '오늘 남은 ' + left + '번' : '오늘 모두 마쳤습니다') + '</span><button type="button" class="linkbtn" data-act="route" data-v="meds">약 관리</button></div>' + rows + '</div>';
     } catch (e) { return ''; }

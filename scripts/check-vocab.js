@@ -8,6 +8,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 
 /* [찾을 말, 바꿀 말, 예외(이 정규식이 같은 글에 있으면 통과)] */
+const ACTIVE = /^(semteo\/|pet\/js\/|pet\/index\.html|account\.html|login\.html|global-nav\.js|datasmith-(?:qa|fab|os|calendar|back|nudge|consent|chat|reco|fax)\.js)/;
 const BANNED = [
   [/리포트|레포트/, '보고서'],
   [/가져오기|가져올 |가져온 /, '불러오기'],
@@ -33,6 +34,10 @@ const BANNED = [
   /* v3.13.0 광고 유입 대비 — 단정·보장 표현 금지(OPERATING_RULES 17) */
   [/완벽(?:하게|한|해요|합니다)|무조건|100 ?% ?(?:안전|보장|정확)|절대 (?:유출|안전)|보장해요|보장합니다|확실하게 지켜|가장 믿을/, '보수적 표현(참고용·~하도록 노력합니다)'],
   [/먹이지 않는 게 좋아요|진단해 드려요|치료(?:해|할 수)|처방해/, '참고용 + 수의사·의사 상담 안내'],
+  /* 2026-11-19 대표 지시 「서비스 용어 전수조사 · 너무 형식 없다」 — 지금 운영하는 화면(장부 · 돌봄 · 공통)에만 적용(4번째 값 = 적용할 파일) */
+  [/고치기|지우기|더하기|지웠습니다|고쳤습니다/, '수정 · 삭제 · 추가 · 삭제했습니다(docs/VOCABULARY.md 2-b)', null, ACTIVE],
+  [/지금 가치|산 값|산 날|몇 년 쓸지|다 써도 남을|줄어든 값/, '현재 가치 · 구매 가격 · 구매일 · 내용연수 · 잔존가치 · 감가상각 누계(docs/VOCABULARY.md 2-b)', /^산 날$/, ACTIVE],
+  [/적어 주시길|적어 주시면|적으러 가기/, '입력해 주시길 바랍니다 · 입력하기(docs/VOCABULARY.md 2-b)', null, ACTIVE],
 ];
 
 function walk(d, out) {
@@ -63,7 +68,8 @@ for (const f of files) {
   const src = strip(fs.readFileSync(f, 'utf8')), lines = src.split('\n');
   for (const [ln, t] of strings(src)) {
     if (/data-vocab-ex/.test(lines[ln - 1] || '')) continue;   /* 「쓰지 않는 말」을 보여 주는 예시 표 */
-    for (const [re, good, ok] of BANNED) {
+    for (const [re, good, ok, scope] of BANNED) {
+      if (scope && !scope.test(rel)) continue;
       const mm = t.match(re); if (!mm || (ok && ok.test(t))) continue;
       /* 불러올 엑셀 머리글 별명(일자·비고 등)은 사용자가 쓴 표를 읽으려는 값이라 예외 */
       if (/^(일자|비고|노트|일시)$/.test(t.trim())) continue;

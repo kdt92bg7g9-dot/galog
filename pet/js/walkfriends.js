@@ -6,11 +6,11 @@
 (function () {
   var st = { profile: null, friends: [], results: null, q: '', loaded: false, off: false, busy: false, chat: null, timer: null, picked: [], ownPicked: [] };
   var ERR = {
-    not_authenticated: '로그인이 필요합니다.', bad_handle: '별명은 한글·영문·숫자·밑줄 2~20자로 적어 주시길 바랍니다.',
-    bad_pet_name: '반려동물 이름을 1~20자로 적어 주시길 바랍니다.', handle_taken: '이미 쓰고 있는 별명입니다.',
+    not_authenticated: '로그인이 필요합니다.', bad_handle: '별명은 한글·영문·숫자·밑줄 2~20자로 입력해 주시길 바랍니다.',
+    bad_pet_name: '반려동물 이름을 1~20자로 입력해 주시길 바랍니다.', handle_taken: '이미 쓰고 있는 별명입니다.',
     need_profile: '먼저 내 산책 친구 프로필을 만들어 주시길 바랍니다.', not_found: '찾을 수 없는 프로필입니다.', self: '내 프로필입니다.',
     too_many: '보낸 요청이 너무 많습니다. 상대가 수락한 뒤 다시 시도해 주시길 바랍니다.', not_friend: '친구끼리만 쪽지를 보낼 수 있습니다.',
-    bad_body: '쪽지는 1~300자로 적어 주시길 바랍니다.', policy_violation: '커뮤니티 정책에 맞지 않는 표현(욕설·비방·위협)이 들어 있습니다. 표현을 바꿔 다시 시도해 주시길 바랍니다.', restricted: '커뮤니티 이용이 제한된 상태라 지금은 보낼 수 없습니다. 산책 파티 화면의 안내에서 이유와 이의 제기 방법을 확인해 주시길 바랍니다.', rate_limited: '잠시 후 다시 보내 주세요(짧은 시간에 너무 많이 보냈습니다).'
+    bad_body: '쪽지는 1~300자로 입력해 주시길 바랍니다.', policy_violation: '커뮤니티 정책에 맞지 않는 표현(욕설·비방·위협)이 들어 있습니다. 표현을 바꿔 다시 시도해 주시길 바랍니다.', restricted: '커뮤니티 이용이 제한된 상태라 지금은 보낼 수 없습니다. 산책 파티 화면의 안내에서 이유와 이의 제기 방법을 확인해 주시길 바랍니다.', rate_limited: '잠시 후 다시 보내 주세요(짧은 시간에 너무 많이 보냈습니다).'
   };
   function msg(e) {
     var m = (e && e.message) || '';
@@ -202,7 +202,7 @@
       var c = window.prompt('1 = 친구 끊기 · 2 = 차단 · 3 = 신고(자동 차단)\n번호를 입력해 주시길 바랍니다', '');
       if (c === '1') { if (window.confirm('친구를 끊으면 쪽지도 모두 삭제됩니다.')) act('walk_unfriend', { _handle: h }, '친구를 끊었습니다'); }
       else if (c === '2') { if (window.confirm('차단하면 서로 검색·요청·쪽지를 할 수 없습니다.')) act('walk_block', { _handle: h }, '차단했습니다'); }
-      else if (c === '3') { var rs = window.prompt('신고 이유를 간단히 적어 주시길 바랍니다', '') || ''; act('walk_report', { _handle: h, _reason: rs }, '신고했고, 자동으로 차단했습니다'); }
+      else if (c === '3') { var rs = window.prompt('신고 이유를 간단히 입력해 주시길 바랍니다', '') || ''; act('walk_report', { _handle: h, _reason: rs }, '신고했고, 자동으로 차단했습니다'); }
     }
     else if (a === 'unblock') { act('walk_unblock', { _handle: h }, '차단을 해제했습니다'); }
     else if (a === 'fillpet') {

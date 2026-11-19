@@ -27,7 +27,7 @@
   function errKo(e) { var m = String((e && e.message) || e || '');
     if (/RATE_LIMIT/.test(m)) return '잠시 후 다시 보내 주세요(짧은 시간에 너무 많이 보냈습니다).';
     if (/TOO_LONG/.test(m)) return '2,000자까지 보낼 수 있습니다.';
-    if (/EMPTY/.test(m)) return '내용을 적어 주시길 바랍니다.';
+    if (/EMPTY/.test(m)) return '내용을 입력해 주시길 바랍니다.';
     if (/not_authenticated|JWT/.test(m)) return '로그인이 필요합니다.';
     if (/PGRST20[25]|Could not find the (function|table)|schema cache/.test(m + ' ' + ((e && e.code) || ''))) return '실시간 문의를 준비하고 있습니다. 지금은 아래 이메일로 문의해 주시길 바랍니다.';
     return '보내지 못했습니다. 잠시 후 다시 시도해 주시길 바랍니다.'; }
@@ -175,7 +175,7 @@
     var sel = pick && TOPIC_KO[pick] ? pick : TOPICS[0][0];
     var chips = TOPICS.map(function (t) { return '<button type="button" data-a="topic" data-v="' + t[0] + '" aria-pressed="' + (t[0] === sel ? 'true' : 'false') + '">' + t[1] + '</button>'; }).join('');
     shell('새 문의', !first, '<p class="lb">어떤 문의입니까?</p><div class="chips" role="group" aria-label="문의 유형">' + chips + '</div>'
-      + '<p class="lb">내용</p><textarea id="ds-chat-new" rows="6" maxlength="2000" placeholder="궁금한 점이나 불편한 점을 적어 주시길 바랍니다. 어느 화면에서 어떤 일이 있었는지 적어 주시면 더 빨리 도와드릴 수 있습니다."></textarea>'
+      + '<p class="lb">내용</p><textarea id="ds-chat-new" rows="6" maxlength="2000" placeholder="궁금한 점이나 불편한 점을 입력해 주시길 바랍니다. 어느 화면에서 어떤 일이 있었는지 입력해 주시면 더 빨리 도와드릴 수 있습니다."></textarea>'
       + '<p class="note">연락처·계좌번호·비밀번호는 적지 마시길 바랍니다. 대화 내용은 답변과 서비스 개선에만 쓰입니다.</p><p class="err" id="ds-chat-err" role="alert"></p>',
       '<button type="button" class="pri" style="width:100%" data-a="start">보내기</button>');
     setTimeout(function () { var t = $('ds-chat-new'); if (t) t.focus(); }, 30);
@@ -183,7 +183,7 @@
 
   function start() {
     if (sending) return; var t = $('ds-chat-new'); var body = t ? t.value.trim() : '';
-    if (!body) { $('ds-chat-err').textContent = '내용을 적어 주시길 바랍니다.'; return; }
+    if (!body) { $('ds-chat-err').textContent = '내용을 입력해 주시길 바랍니다.'; return; }
     var tp = document.querySelector('#ds-chat .chips button[aria-pressed=true]'); var topic = tp ? tp.getAttribute('data-v') : 'etc';
     sending = true; var btn = document.querySelector('#ds-chat [data-a=start]'); if (btn) btn.disabled = true;
     sb.rpc('ds_chat_start', { p_topic: topic, p_body: body, p_service: SVC, p_page: location.pathname }).then(function (r) {

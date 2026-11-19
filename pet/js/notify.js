@@ -61,7 +61,7 @@
           else if (days <= 3) { title = petI(nm) + '의 ' + vn + ' 접종이 ' + days + '일 남았습니다'; msg = '병원 예약은 해 두셨습니까? 잊지 않게 살짝 알려드립니다.'; }
           else if (days <= 7) { title = petI(nm) + '의 ' + vn + ' 접종이 ' + days + '일 남았습니다'; msg = '이번 주 안에 병원에 전화 한 통 걸어 보시겠습니까?'; }
           else if (days <= 14) { title = petI(nm) + '의 ' + vn + ' 접종이 ' + days + '일 남았습니다'; msg = '접종일이 2주 안쪽으로 다가왔습니다. 미리 예약해 두면 마음이 한결 편합니다.'; }
-          else { title = petI(nm) + '의 ' + vn + ' 접종이 ' + days + '일 남았습니다'; msg = '아직 여유가 있지만, 달력에 슬쩍 적어 두시겠습니까?'; }
+          else { title = petI(nm) + '의 ' + vn + ' 접종이 ' + days + '일 남았습니다'; msg = '아직 여유가 있지만, 캘린더에 등록해 두시겠습니까?'; }
           push({ type: days < 0 ? 'vax_overdue' : 'vax_soon', title: title,
             body: msg + ' 예정일 ' + fmt(next) + (v.hospital ? ' · ' + v.hospital : ''),
             href: '/pet/', dedupe: key, important: days <= 1 });

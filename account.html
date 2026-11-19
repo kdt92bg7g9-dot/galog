@@ -272,9 +272,9 @@ body>.card{max-width:720px!important;width:100%;border-radius:22px!important;box
 
 <div class="card rise d2" id="sample-card" hidden>
   <h2>샘플로 둘러보기</h2>
-  <p class="sub">서비스를 처음 써 보는데 빈 화면이 낯설다면, 체험용 샘플을 넣어 보시길 바랍니다. 가짜 데이터 약 2,500건이 한 번에 들어갑니다. 마음에 안 들면 「샘플 지우기」 한 번으로 모두 사라집니다.</p>
+  <p class="sub">서비스를 처음 써 보는데 빈 화면이 낯설다면, 체험용 샘플을 넣어 보시길 바랍니다. 가짜 데이터 약 2,500건이 한 번에 들어갑니다. 마음에 안 들면 「샘플 삭제」 한 번으로 모두 사라집니다.</p>
   <p class="sub" style="margin-top:8px">샘플에는 장부 · 돌봄 · 이력서 · 스포츠 · 사업 · 주고받은 돈이 들어 있습니다. 이름과 연락처, 금액은 모두 지어낸 것입니다.</p>
-  <div class="row"><button class="primary" id="btn-sample-seed" type="button">샘플 넣기</button><button id="btn-sample-clear" type="button">샘플 지우기</button></div>
+  <div class="row"><button class="primary" id="btn-sample-seed" type="button">샘플 넣기</button><button id="btn-sample-clear" type="button">샘플 삭제</button></div>
   <div class="msg" id="sample-msg" role="status" style="white-space:pre-line"></div>
   <p class="sub" style="margin-top:12px">· 내 실제 기록은 건드리지 않습니다. 샘플로 들어간 것만 지웁니다.<br>· 통합 백업에는 샘플도 함께 담깁니다. 지우고 백업하면 깨끗합니다.<br>· 돌봄은 화면을 새로고침해야 보입니다.</p>
 </div>
@@ -303,7 +303,7 @@ body>.card{max-width:720px!important;width:100%;border-radius:22px!important;box
   }
   function show(d,key){
     var head=key==='removed'
-      ?(+d.total>0?'샘플 '+num(d.total)+'건을 지웠습니다.':'지울 샘플이 없습니다.')
+      ?(+d.total>0?'샘플 '+num(d.total)+'건을 삭제했습니다.':'지울 샘플이 없습니다.')
       :(+d.total>0?(+d.added>0?'샘플이 들어갔습니다. 지금 샘플 '+num(d.total)+'건이 있습니다. (새로 '+num(d.added)+'건)':'이미 샘플이 들어 있습니다. 지금 샘플 '+num(d.total)+'건이 있습니다.'):'샘플을 넣지 못했습니다.');
     var t=[head],ln=lines(d,key==='removed'?'removed':'count');
     if(ln)t.push(ln);
@@ -326,7 +326,7 @@ body>.card{max-width:720px!important;width:100%;border-radius:22px!important;box
     }catch(e){msg(errText(e),false)}
     b1.disabled=b2.disabled=false;
   }
-  $e('btn-sample-seed').onclick=function(){run('ds_sample_seed','내 계정에 체험용 샘플을 넣으시겠습니까?\n\n· 가짜 데이터 약 2,500건이 들어갑니다.\n· 내 실제 기록은 건드리지 않습니다.\n· 「샘플 지우기」로 언제든 한 번에 지울 수 있습니다.\n· 샘플이 있는 동안 통합 백업을 받으면 샘플도 함께 담깁니다.\n\n(몇 초 걸릴 수 있습니다.)','count','샘플을 넣고 있습니다. 잠시만 기다려 주시길 바랍니다.')};
+  $e('btn-sample-seed').onclick=function(){run('ds_sample_seed','내 계정에 체험용 샘플을 넣으시겠습니까?\n\n· 가짜 데이터 약 2,500건이 들어갑니다.\n· 내 실제 기록은 건드리지 않습니다.\n· 「샘플 삭제」로 언제든 한 번에 삭제할 수 있습니다.\n· 샘플이 있는 동안 통합 백업을 받으면 샘플도 함께 담깁니다.\n\n(몇 초 걸릴 수 있습니다.)','count','샘플을 넣고 있습니다. 잠시만 기다려 주시길 바랍니다.')};
   $e('btn-sample-clear').onclick=function(){run('ds_sample_clear','샘플로 들어간 데이터를 모두 지우시겠습니까?\n\n· 내 실제 기록은 그대로 남습니다.\n· 샘플에 직접 덧붙인 기록이 있다면 함께 지워질 수 있습니다.','removed','샘플을 지우고 있습니다. 잠시만 기다려 주시길 바랍니다.')};
 })();
 </script>
@@ -386,8 +386,8 @@ body>.card{max-width:720px!important;width:100%;border-radius:22px!important;box
       <label><input type="checkbox" value="rejoin"><span>새 계정으로 다시 가입하려고 합니다</span></label>
       <label><input type="checkbox" value="etc"><span>기타 (아래에 직접 입력)</span></label>
     </div>
-    <input type="text" id="wd-note" maxlength="200" autocomplete="off" placeholder="어떤 점이 불편하셨는지 한 줄만 적어 주시면 서비스를 고치는 데 큰 도움이 됩니다 (200자까지)">
-    <p class="warn">이름·연락처는 적지 말아 주시길 바랍니다. 고르신 이유는 누구인지 알 수 없는 탈퇴 통계로만 남기고, 서비스를 고치는 데만 씁니다. 맞는 이유가 없으면 「기타」를 고르고 직접 적어 주시길 바랍니다.</p>
+    <input type="text" id="wd-note" maxlength="200" autocomplete="off" placeholder="어떤 점이 불편하셨는지 한 줄만 입력해 주시면 서비스를 고치는 데 큰 도움이 됩니다 (200자까지)">
+    <p class="warn">이름·연락처는 적지 말아 주시길 바랍니다. 고르신 이유는 누구인지 알 수 없는 탈퇴 통계로만 남기고, 서비스를 고치는 데만 씁니다. 맞는 이유가 없으면 「기타」를 고르고 직접 입력해 주시길 바랍니다.</p>
   </div>
   <label>진행하려면 <b>계정 영구 삭제</b>라고 입력하시길 바랍니다</label>
   <input type="text" id="confirm" autocomplete="off" placeholder="계정 영구 삭제">
@@ -460,7 +460,7 @@ function finishCard(sb2){
 }
 $('btn-del').onclick=async function(){
   /* 탈퇴 이유는 하나 이상(대표 지시 2026-11-16) — 고르기 또는 직접 적기. 「기타」는 한 번 누르기로 충분하므로 탈퇴를 어렵게 하지 않음 */
-  if(!document.querySelector('.wd-ch input:checked')&&!$('wd-note').value.trim()){say('탈퇴하시는 이유를 하나 이상 고르거나 직접 적어 주시길 바랍니다.',false);try{$('wd-why').scrollIntoView({block:'center',behavior:'smooth'});var f0=document.querySelector('.wd-ch input');if(f0)f0.focus()}catch(e){}return}
+  if(!document.querySelector('.wd-ch input:checked')&&!$('wd-note').value.trim()){say('탈퇴하시는 이유를 하나 이상 고르거나 직접 입력해 주시길 바랍니다.',false);try{$('wd-why').scrollIntoView({block:'center',behavior:'smooth'});var f0=document.querySelector('.wd-ch input');if(f0)f0.focus()}catch(e){}return}
   if($('confirm').value.trim()!=='계정 영구 삭제'){say('확인 문구를 똑같이 입력해 주시길 바랍니다.',false);return}
   if(!window.confirm('탈퇴하면 연결된 모든 서비스의 기록이 삭제되고, 되돌릴 수 없습니다. 계속하시겠습니까?'))return;
   say('탈퇴 처리 중입니다',true);
