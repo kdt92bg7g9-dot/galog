@@ -5397,5 +5397,9 @@
  "나만 보는 메모 · @부르기 · 답글": "Private notes · @Mention · Reply",
  "기록에 「왜 샀는지」 「누구와 이야기했는지」를 남겨 두면 나중에 그때 상황을 다시 보기 쉽습니다.": "Noting “why I bought it” or “who I talked to” on a record makes it easy to recall the situation later.",
  "기록 줄 끝의 말풍선을 누르고 짧게 입력합니다. 장부를 함께 보는 가족은 @이름으로 불러 알림을 보낼 수 있습니다.": "Tap the bubble at the end of a row and type a short note. Mention family who share your ledger with @name to notify them.",
- "기록을 남기면 줄 끝에 말풍선 단추가 생깁니다. 누르고 짧게 입력하면 됩니다.": "Once you add a record, a note bubble appears at the end of its row. Tap it and type a short note."
+ "기록을 남기면 줄 끝에 말풍선 단추가 생깁니다. 누르고 짧게 입력하면 됩니다.": "Once you add a record, a note bubble appears at the end of its row. Tap it and type a short note.",
+ "지출을 걸러 보기": "Filter your spending",
+ "분류 · 사람 · 검색": "Category · Person · Search",
+ "지출 카드 누르기": "Tap the spending card",
+ "이번 달 지출 카드를 누르면 분류 · 사람별로 골라 보고, 메모를 검색하고, 금액 큰 순으로 볼 수 있습니다. 달도 앞뒤로 넘길 수 있습니다.": "Tap this month’s spending card to filter by category or person, search notes, and sort by largest amount. You can also move between months."
 }

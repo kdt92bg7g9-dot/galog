@@ -1,3 +1,7 @@
+## v3.53.251 — Filter your spending (2026-11-20)
+
+- Tap this month’s spending card in Ledger to filter by category or person, search, and sort by amount.
+- Delete a plan right from the plan screen (it takes two taps).
 ## v3.53.250 — Notes on your own Ledger records (2026-11-19)
 
 - Even in a ledger only you use, you can leave a note bubble on any record, like why you bought something. Mention family who share it with @ to notify them.

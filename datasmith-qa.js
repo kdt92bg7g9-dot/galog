@@ -181,7 +181,7 @@
       var w = WD.indexOf(m[2]), add;
       if (m[1] && /다음|담/.test(m[1])) add = ((8 - now.getDay()) % 7 || 7) + (w + 6) % 7;   /* 다음 주(월~일)의 그 요일 */
       else add = (w - now.getDay() + 7) % 7;
-      d.setDate(d.getDate() + add); dayHit = add > 0; raw.push(m[0]);
+      d.setDate(d.getDate() + add); dayHit = true; raw.push(m[0]);   /* 오늘이 그 요일이면 오늘(예전에는 날짜를 못 읽어 「금요일로 미뤄」가 금요일에 실패) */
     }
     var h = null, mi = 0;
     if ((m = /(오전|오후|아침|낮|저녁|밤|새벽)?\s*(\d{1,2})\s*시\s*(?:(\d{1,2})\s*분|(반))?/.exec(t))) { h = parseInt(m[2], 10); mi = m[3] ? parseInt(m[3], 10) : (m[4] ? 30 : 0); var ap = m[1] || ''; if (/오후|저녁|밤|낮/.test(ap) && h < 12) h += 12; if (/새벽|오전|아침/.test(ap) && h === 12) h = 0; if (!ap && h >= 1 && h <= 6) h += 12; raw.push(m[0]); clock = true; }
