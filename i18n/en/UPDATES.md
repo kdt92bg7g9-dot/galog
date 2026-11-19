@@ -1,3 +1,6 @@
+## v3.53.239 — Plan to-dos and expenses in one list (2026-11-19)
+
+- On a plan, to-dos and expenses now share one list in date order. Tick to-dos with the circle; expenses are marked with ₩.
 ## v3.53.238 — Ask and answer on shared records with comment bubbles (2026-11-19)
 
 - In family and business spaces, leave a comment on a record and @mention someone to notify them. Reply, then mark it Resolved when done.
