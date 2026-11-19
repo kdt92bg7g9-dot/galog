@@ -1,3 +1,7 @@
+## v3.53.257 — Card installments by payment, and import spending into plans (2026-11-20)
+
+- Turn on “Pay in installments” in the expense form to calculate and record each monthly payment by months, billing day, and interest, and track them on the dashboard.
+- Use “Import from my spending” on a plan to link expenses you already recorded.
 ## v3.53.256 — Family spaces become separate ledgers (2026-11-20)
 
 - Create a ledger for each family space and invite family to record together. Records there stay in that space.
