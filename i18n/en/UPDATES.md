@@ -1,3 +1,7 @@
+## v3.53.256 — Family spaces become separate ledgers (2026-11-20)
+
+- Create a ledger for each family space and invite family to record together. Records there stay in that space.
+- From your own ledger, only the records you pick with “Share from my ledger” go to a family space.
 ## v3.53.255 — Each family space shows its own plans and to-dos (2026-11-20)
 
 - With several family spaces, plans and upcoming items now show only in their own space. Money exchanged appears in your Personal space.

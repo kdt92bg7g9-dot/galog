@@ -4,7 +4,7 @@
    FIELDS: 서버 표의 칸마다 어디에 쓰는지('-' 로 시작하면 쓰지 않는 이유). */
 (function () {
   var FIELDS = {
-    biz_entries: { id: '-', user_id: '-', profile_id: '-:사업장 구분', category_id: '비용·매출 항목', entry_date: '날짜·요일', amount: '금액(결과·조건)', memo: '메모 낱말(행사·날씨·휴무)', created_at: '-', updated_at: '-', created_by: '-' },
+    biz_entries: { id: '-', user_id: '-', profile_id: '-:사업장 구분', category_id: '비용·매출 항목', entry_date: '날짜·요일', amount: '금액(결과·조건)', memo: '메모 낱말(행사·날씨·휴무)', created_at: '-', updated_at: '-', created_by: '-', source_ref: '-:내 장부에서 공유해 온 줄 표시(같은 돈을 두 번 세지 않게)' },
     biz_categories: { id: '-', user_id: '-', profile_id: '-', kind: '매출·비용 구분', name: '항목 이름', behavior: '원가·고정·변동 구분', sort: '-:화면 순서', archived: '-:숨김', created_at: '-' },
     biz_stock_moves: { id: '-', user_id: '-', profile_id: '-', item_id: '-:품목(입고·출고로 셈)', move_date: '날짜', kind: '입고·사용·폐기', qty: '수량', unit_cost: '-:단가(금액은 매출·비용으로 셈)', expiry_date: '유통기한 임박', memo: '메모 낱말', created_at: '-' },
     biz_items: { id: '-', user_id: '-', profile_id: '-', name: '-:품목 이름', unit: '-:단위', min_qty: '-:최소 수량(재고 알림용)', shelf_days: '-:보관 일수', archived: '-', created_at: '-' },

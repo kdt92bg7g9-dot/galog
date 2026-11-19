@@ -5404,5 +5404,7 @@
  "이번 달 지출 카드를 누르면 분류 · 사람별로 골라 보고, 메모를 검색하고, 금액 큰 순으로 볼 수 있습니다. 달도 앞뒤로 넘길 수 있습니다.": "Tap this month’s spending card to filter by category or person, search notes, and sort by largest amount. You can also move between months.",
  "몇 달에 나눠 갚기": "Pay back over months",
  "8개월에 나눠 갚기로 했다면 기록할 때 「몇 달에 나눠서 갚기」를 켜고 횟수와 매달 며칠을 입력합니다. 회차마다 갚았는지와 다음 갚을 날을 보여 드리고, 갚을 날은 「다가오는 일」에도 나옵니다.": "If you agreed to repay over 8 months, turn on “Split into monthly payments” when recording and enter the number of payments and the day of the month. We track each payment and the next due date, which also shows under “Coming up.”",
- "나 · 가족 · 사업 기록은 공간마다 따로 모입니다. 위 줄에서 형태를 고르면, 그 아래에 그 형태의 공간들이 나옵니다. 지금 보는 공간은 테두리로 표시됩니다.": "Personal, family, and business records are kept in separate spaces. Pick a type in the top row, and the spaces of that type appear below it. The space you’re viewing is outlined."
+ "나 · 가족 · 사업 기록은 공간마다 따로 모입니다. 위 줄에서 형태를 고르면, 그 아래에 그 형태의 공간들이 나옵니다. 지금 보는 공간은 테두리로 표시됩니다.": "Personal, family, and business records are kept in separate spaces. Pick a type in the top row, and the spaces of that type appear below it. The space you’re viewing is outlined.",
+ "공간마다 따로 쓰는 장부": "Each space has its own ledger",
+ "가족 · 사업 공간은 따로 쓰는 장부입니다. 그 공간에서 기록한 건은 그 공간에만 남고, 초대해서 참여한 사람과 함께 씁니다. 내 장부의 기록은 「내 장부에서 공유」로 고른 건만 올라갑니다.": "Family and business spaces each have their own ledger. What you record there stays there and is shared with the people you invite. From your own ledger, only the records you pick with “Share from my ledger” are added."
 }
