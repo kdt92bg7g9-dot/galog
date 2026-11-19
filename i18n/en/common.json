@@ -5127,5 +5127,6 @@
  "<p class=\"sub\" style=\"margin-top:6px\">스위치를 켜면 「내 기록을 이 사용자에게 공유」합니다. 돌봄은 두 사람이 모두 켜야 함께 쓰고, 장부는 내가 켠 사람에게만 내가 고른 항목이 보입니다.": "<p class=\"sub\" style=\"margin-top:6px\">Turning a switch on shares your records with this person. Care is shared when both of you turn it on; for Ledger, only the items you choose are visible to the people you turn it on for.",
  "권한을 하나 이상 골라 주시길 바랍니다. (모두 끄려면 사업 공유 스위치를 끄시길 바랍니다)": "Choose at least one permission. (To turn everything off, switch off business sharing.)",
  "주고받은 돈": "Money given & received",
- "내 사업": "My business"
+ "내 사업": "My business",
+ " 가록(家.log). 이 사이트의 화면 · 디자인 · 글 · 코드는 저작권법으로 보호되며, 무단 복제 · 배포 · 재사용을 금합니다.": " Galog (家.log). The screens, design, text and code of this site are protected by copyright. Copying, distributing or reusing them without permission is prohibited."
 }

@@ -19,6 +19,7 @@ window.DS_NUDGE = window.DS_NUDGE || (function () { var who = null; return { tak
   (document.head || r).appendChild(l);
 } catch (e) {} })();
 /* 가록 색(2026-11-19): 모든 화면 맨 끝에 한지 · 먹 · 인주 빨강 색 한 벌을 붙입니다(되돌리기: 이 블록 삭제) */
+(function () { try { if (document.getElementById('ds-copy-js')) return; var c = document.createElement('script'); c.src = '/datasmith-copyright.js'; c.id = 'ds-copy-js'; c.defer = true; document.head.appendChild(c); } catch (e) {} })();   /* 저작권 · 무단 복제 금지 한 줄(2026-11-19) */
 (function () { try { if (document.querySelector('link[data-garok-colors]')) return;
   var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/garok-colors.css?v=10e0f6b1ac'; l.setAttribute('data-garok-colors', '1');
   var put = function () { (document.head || document.documentElement).appendChild(l); }; put();

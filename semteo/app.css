@@ -218,3 +218,51 @@ html[data-semteo][data-ds-theme="dark"] .fab{color:#141019}
 .memadd span{color:var(--u-acc);font-size:16px;line-height:1}
 .memadd:active{transform:scale(.97)}
 .kv3 .mid{font-size:clamp(13px,4.1vw,19px);white-space:nowrap;letter-spacing:-.3px;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
+
+/* ===== 창(시트) 모양 — 돌봄 기록 창과 같은 결로(2026-11-19 대표 지시 「장부 기능 창들이 너무 못생겼어 · 단 하나라도 밋밋하지 않게」) ===== */
+.sheet-wrap{background:rgba(31,27,22,.42);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.sheet{gap:16px;padding:0 20px 18px;box-shadow:0 -18px 40px -24px rgba(31,27,22,.45)}
+.sh-h{border-bottom:1px solid var(--u-hair);padding:14px 20px 12px;margin:0 -20px 2px;gap:10px;justify-content:flex-start}
+.sh-h b{font-size:19px;font-weight:800;letter-spacing:-.02em;flex:1;min-width:0}
+.sh-h .now{flex:none;font-size:12.5px;font-weight:600;color:var(--u-mid);border:1px solid var(--u-hair2);border-radius:8px;padding:5px 9px;font-variant-numeric:tabular-nums}
+.sh-h .x{width:44px;height:44px;border-radius:50%;border:1px solid var(--u-hair2)!important;background:var(--u-surf);color:var(--u-ink);display:grid;place-items:center;cursor:pointer}
+.sh-h .x:active{transform:scale(.94)}
+.sheet .fld{gap:8px}
+.sheet .fld label{font-size:13.5px;font-weight:700;color:var(--u-ink2);letter-spacing:-.01em}
+.sheet .fld input,.sheet .sel,.sheet textarea{height:54px;border:1.5px solid var(--u-hair2);border-radius:14px;padding:0 16px;font-size:16.5px;background:var(--u-bg);color:var(--u-ink);transition:border-color .15s,box-shadow .15s,background .15s}
+.sheet textarea{height:auto;min-height:96px;padding:14px 16px;line-height:1.6;font-family:inherit}
+.sheet .fld input:focus,.sheet .sel:focus,.sheet textarea:focus{outline:0;border-color:var(--u-acc);background:var(--u-surf);box-shadow:0 0 0 4px rgba(168,67,47,.12)}
+.sheet .fld input::placeholder,.sheet textarea::placeholder{color:var(--u-mid2,#8E857B)}
+.sheet .sel{-webkit-appearance:none;appearance:none;padding-right:42px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23685F56' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+/* 금액: 크게, 원 표시와 빠른 더하기 */
+.amtw{position:relative}
+.amtw>i{position:absolute;left:16px;top:50%;transform:translateY(-50%);font-style:normal;font-size:20px;font-weight:800;color:var(--u-acc);pointer-events:none}
+.sheet .amtw input{padding-left:40px;font-size:24px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;height:60px}
+.qchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.qchips button{min-height:36px;padding:0 13px;border-radius:999px;border:1.5px solid var(--u-hair2);background:var(--u-surf);color:var(--u-ink);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;transition:transform .12s,background .12s,border-color .12s}
+.qchips button:active{transform:scale(.94)}
+.qchips button.on{background:var(--u-acc);border-color:var(--u-acc);color:var(--u-on)}
+/* 고르기: 목록 대신 알약 묶음 */
+.segx{display:flex;gap:6px;overflow-x:auto;padding:5px;background:var(--u-bg);border:1.5px solid var(--u-hair2);border-radius:16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.segx::-webkit-scrollbar{display:none}
+.segx button{flex:none;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:none;color:var(--u-ink2);font:inherit;font-size:15px;font-weight:700;cursor:pointer;transition:background .15s,color .15s,transform .12s;white-space:nowrap}
+.segx button:active{transform:scale(.95)}
+.segx button.on{background:var(--u-acc);color:var(--u-on);box-shadow:0 6px 14px -8px rgba(168,67,47,.75)}
+/* 체크 줄은 카드처럼 */
+.sheet .ck{padding:12px 14px;border:1.5px solid var(--u-hair2);border-radius:14px;background:var(--u-bg);font-weight:600}
+.sheet .ck input{accent-color:var(--u-acc);width:22px;height:22px}
+/* 아래 단추 줄: 취소 + 저장(돌봄과 같은 모양) */
+.sh-f{position:sticky;bottom:-18px;z-index:3;display:grid;grid-template-columns:1fr 1.25fr;gap:10px;margin:4px -20px -18px;padding:12px 20px calc(16px + env(safe-area-inset-bottom));background:var(--u-surf);border-top:1px solid var(--u-hair)}
+.sh-f .btn{min-height:54px;border-radius:16px;font-size:16.5px}
+.sheet .btn:not(.ghost):not(.sp):not([style*="background"]){background:var(--u-acc);color:var(--u-on);box-shadow:0 12px 24px -14px rgba(168,67,47,.85)}
+.sheet .btn:not(.ghost):active{transform:scale(.98)}
+.sheet .btn.ghost{box-shadow:none}
+.sheet>.sub{text-align:center}
+.sheet .opt{border:1.5px solid var(--u-hair2);background:var(--u-surf);transition:transform .12s,border-color .15s,box-shadow .15s}
+.sheet .opt:active{transform:scale(.98)}
+.sheet .opt:hover{border-color:var(--u-acc);box-shadow:0 8px 18px -14px rgba(31,27,22,.4)}
+@media (prefers-reduced-motion:reduce){.segx button,.qchips button,.sheet .opt{transition:none}}
+.sheet .chips button{min-height:40px;font-weight:700;border-width:1.5px;transition:transform .12s}
+.sheet .chips button:active,.sheet .seg2 button:active,.sheet .seg3 button:active{transform:scale(.95)}
+.sheet .chips button.on,.sheet .seg2 button.on,.sheet .seg3 button.on{background:var(--u-acc);border-color:var(--u-acc);color:var(--u-on);box-shadow:0 6px 14px -8px rgba(168,67,47,.75)}
+.sheet .seg2 button,.sheet .seg3 button{min-height:50px;background:var(--u-bg)}

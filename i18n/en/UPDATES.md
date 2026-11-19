@@ -1,3 +1,7 @@
+## v3.53.229 — Redesigned Ledger entry windows (2026-11-19)
+
+- Ledger entry windows now match Care: tap-to-pick categories, quick-add amounts like "+10,000", and "Today · Yesterday" for dates.
+- Every page now ends with a copyright notice.
 ## v3.53.228 — Old names and colors cleaned up (2026-11-19)
 
 - Resume and Sports, which are closing, no longer appear in notification settings or sharing, and leftover old service names and purple, mint and blue colors are now Galog names and colors.

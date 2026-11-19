@@ -1012,7 +1012,47 @@
     /* 닫기가 늘 보이게(2026-11-19 대표 지적 「뒤로가기 또는 닫기가 없다」): 머리줄이 없는 창에는 닫기 줄을 넣고, 머리줄은 스크롤해도 위에 붙어 있습니다(app.css .sh-h). 열 때 맨 위에서 시작합니다 */
     if (!sh.querySelector('.sh-h')) sh.insertAdjacentHTML('afterbegin', '<div class="sh-h"><b></b>' + XB + '</div>');
     var f = sh.querySelector('input:not([type=hidden]),select'); if (f && !top && !(window.matchMedia && matchMedia('(pointer:coarse)').matches)) { try { f.focus({ preventScroll: true }); } catch (e) { f.focus(); } }
+    try { dressSheet(sh); } catch (e) {}
     sh.scrollTop = 0; }
+  /* 창 꾸미기(2026-11-19 대표 지시 「돌봄 창처럼 · 하나라도 밋밋하지 않게」): 저장 방식은 그대로 두고 겉모습만 —
+     · 고르기(목록 10개 이하)는 알약 묶음으로(원래 목록은 숨겨 두고 값만 함께 바꿈)
+     · 금액 칸은 ₩ 표시와 「+1만」 같은 빠른 더하기, 날짜 칸은 「오늘 · 어제」
+     · 머리줄에 오늘 날짜, 맨 아래 저장 단추는 「취소」와 나란히 */
+  function dressSheet(sh) {
+    var hd = sh.querySelector('.sh-h');
+    if (hd && !hd.querySelector('.now') && sh.querySelector('.fld')) { var nw = new Date(); var nowEl = document.createElement('span'); nowEl.className = 'now'; nowEl.textContent = (nw.getMonth() + 1) + '.' + nw.getDate() + ' ' + '일월화수목금토'.charAt(nw.getDay()); var xb = hd.querySelector('.x'); hd.insertBefore(nowEl, xb || null); }
+    sh.querySelectorAll('select.sel').forEach(function (se) {
+      if (se.multiple || se.options.length < 2 || se.options.length > 16 || se.nextElementSibling && se.nextElementSibling.classList.contains('segx')) return;
+      var g = document.createElement('div'); g.className = 'segx'; g.setAttribute('role', 'radiogroup'); if (se.id) g.setAttribute('aria-labelledby', se.id);
+      Array.prototype.forEach.call(se.options, function (o) { var b = document.createElement('button'); b.type = 'button'; b.textContent = o.textContent; b.setAttribute('role', 'radio'); b.dataset.v = o.value; if (o.value === se.value) { b.className = 'on'; b.setAttribute('aria-checked', 'true'); } else b.setAttribute('aria-checked', 'false');
+        b.addEventListener('click', function (ev) { ev.stopPropagation(); se.value = o.value; g.querySelectorAll('button').forEach(function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', on ? 'true' : 'false'); }); se.dispatchEvent(new Event('change', { bubbles: true })); se.dispatchEvent(new Event('input', { bubbles: true })); }); g.appendChild(b); });
+      se.style.display = 'none'; se.parentNode.insertBefore(g, se.nextSibling);
+    });
+    sh.querySelectorAll('input[inputmode=numeric]').forEach(function (inp) {
+      if (inp.closest('.amtw')) return;
+      var lb = inp.closest('.fld') && inp.closest('.fld').querySelector('label'); var t = lb ? lb.textContent : '';
+      if (!/금액|돈|매출|비용|가격|값|예산/.test(t) && inp.id !== 'fAmt') return;
+      var w = document.createElement('div'); w.className = 'amtw'; inp.parentNode.insertBefore(w, inp); w.appendChild(inp); w.insertAdjacentHTML('afterbegin', '<i aria-hidden="true">₩</i>');
+      var q = document.createElement('div'); q.className = 'qchips'; q.setAttribute('aria-label', '빠르게 더하기');
+      [['+1천', 1000], ['+1만', 10000], ['+5만', 50000], ['+10만', 100000]].forEach(function (x) { var b = document.createElement('button'); b.type = 'button'; b.textContent = x[0]; b.addEventListener('click', function (ev) { ev.stopPropagation(); var cur = +String(inp.value || '').replace(/[^0-9]/g, '') || 0; inp.value = String(cur + x[1]); inp.dispatchEvent(new Event('input', { bubbles: true })); }); q.appendChild(b); });
+      w.parentNode.insertBefore(q, w.nextSibling);
+    });
+    sh.querySelectorAll('input[type=date]').forEach(function (inp) {
+      if (inp.dataset.dq) return; inp.dataset.dq = '1';
+      var q = document.createElement('div'); q.className = 'qchips';
+      [['오늘', 0], ['어제', -1], ['그저께', -2]].forEach(function (x) { var b = document.createElement('button'); b.type = 'button'; b.textContent = x[0]; var k = addDays(TODAY, x[1]); if (inp.value === k) b.className = 'on';
+        b.addEventListener('click', function (ev) { ev.stopPropagation(); inp.value = k; q.querySelectorAll('button').forEach(function (y) { y.classList.toggle('on', y === b); }); inp.dispatchEvent(new Event('change', { bubbles: true })); }); q.appendChild(b); });
+      inp.addEventListener('change', function () { q.querySelectorAll('button').forEach(function (y, i) { y.classList.toggle('on', inp.value === addDays(TODAY, -i)); }); });
+      inp.parentNode.insertBefore(q, inp.nextSibling);
+    });
+    Array.prototype.forEach.call(sh.querySelectorAll('.fld'), function (fl) { var row = fl.parentNode; if (row && row !== sh && getComputedStyle(row).display === 'grid') row.style.gridTemplateColumns = '1fr'; });
+    var pbs = Array.prototype.filter.call(sh.querySelectorAll('.btn[data-upd],.btn[data-save]'), function (b) { return b.parentNode === sh && !b.classList.contains('ghost'); }), pb = pbs[pbs.length - 1];
+    if (pb && !pb.closest('.sh-f')) {
+      var f = document.createElement('div'); f.className = 'sh-f'; sh.insertBefore(f, pb);
+      f.insertAdjacentHTML('afterbegin', '<button type="button" class="btn ghost" data-close="1">취소</button>'); f.appendChild(pb);
+      var nx = f.nextElementSibling; if (nx && nx.classList.contains('sub')) { f.parentNode.insertBefore(nx, f); }
+    }
+  }
   function closeSheet() { $('sheetWrap').hidden = true; }
   function sheetSpaces() {
     var rows = [['all', mySpend() + othersSpend() + bizCost(), '세 공간을 합쳐서'], ['me', mySpend(), '나만 봅니다'], ['fam', othersSpend(), hasFam() ? (famPeople().length + 1) + '명이 함께 씁니다' : '가족 초대 전'], ['store', bizCost(), X.pid ? Math.max(1, X.bizMem.length) + '명이 함께 씁니다' : '사업장 없음']];
