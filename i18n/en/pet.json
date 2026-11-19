@@ -7107,5 +7107,6 @@
  "<div class=\"tiny\" style=\"margin-top:8px;color:var(--ink-3)\">급여 기록의 이름을 사료명과 똑같이 쓰면 급여량(g)에 맞춰 칼로리를 자동으로 계산합니다. 사료 정보를 수정해도 지난 기록의 계산값은 그대로입니다.</div>": "<div class=\"tiny\" style=\"margin-top:8px;color:var(--ink-3)\">If a feeding record uses exactly the same name as a food, calories are calculated from the amount (g). Editing the food does not change calculations for past records.</div>",
  "오늘 정한 투약을 모두 마쳤습니다": "All of today's scheduled doses are done",
  "등록한 알러지 <b>${esc(g.petLabel)}</b>${gwa(g.petLabel)} 비슷하게 반응할 수 있는 <b>${esc(g.label)}</b> 성분입니다.": "Similar reactions to your registered allergen <b>${esc(g.petLabel)}</b>${gwa(g.petLabel)} are possible with this <b>${esc(g.label)}</b> ingredient.",
- "등록한 알러지 <b>${esc(g.petLabel)}</b>${gwa(g.petLabel)} 같습니다.": "Matches your registered allergen <b>${esc(g.petLabel)}</b>${gwa(g.petLabel)}."
+ "등록한 알러지 <b>${esc(g.petLabel)}</b>${gwa(g.petLabel)} 같습니다.": "Matches your registered allergen <b>${esc(g.petLabel)}</b>${gwa(g.petLabel)}.",
+ "<button type=\"button\" class=\"sf-pc sf-pc-m\" data-act=\"pet-picker\" aria-label=\"프로필 추가 · 관리\"><i aria-hidden=\"true\">＋</i><span>프로필</span></button>": "<button type=\"button\" class=\"sf-pc sf-pc-m\" data-act=\"pet-picker\" aria-label=\"Add or manage profiles\"><i aria-hidden=\"true\">＋</i><span>Profile</span></button>"
 }

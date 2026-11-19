@@ -342,3 +342,6 @@ html[data-semteo][data-ds-theme="dark"] .fab{color:#141019}
 .spmode .spadd{flex:none;width:44px;font-size:20px;color:var(--u-ink)}
 .spmode button:focus-visible{outline:2px solid var(--u-ink);outline-offset:1px}
 .spnow{font-size:12px;font-weight:800;color:var(--sp);background:var(--sp-soft);border-radius:999px;padding:2px 8px}
+
+/* 공간 고르기 — 머리줄 바로 아래, 탭 줄 위(2026-11-20) */
+.spbar{display:flex;flex-direction:column;gap:10px;padding:4px 16px 10px}.spbar[hidden]{display:none}

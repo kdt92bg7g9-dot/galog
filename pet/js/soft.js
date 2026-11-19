@@ -103,8 +103,8 @@ window.PetSoft = (function () {
       const donut = `<svg class="sf-donut" width="112" height="112" viewBox="0 0 120 120" role="img" aria-label="${esc(parts.map(q => q[0] + ' ' + q[1] + '건').join(', '))}"><g transform="rotate(-90 60 60)"><circle cx="60" cy="60" r="48" fill="none" stroke="var(--u-hair,rgba(127,127,127,.2))" stroke-width="16"/>${segs}</g></svg>`;
       const row = (attr, icon, c, name, val, unit, p, subTxt) => `<button type="button" class="sf-row sf-tile" ${attr} style="--c:var(--sf-${c})"><span class="sf-rh"><span class="sf-ico">${ic(icon)}</span><b>${name}</b><span class="sf-rv">${val}<small>${unit}</small></span></span><span class="sf-bar" aria-hidden="true"><i style="width:${p}%"></i></span><span class="sf-rs">${subTxt}</span></button>`;
       const rest = `${recent()}${safe(() => (window.DS_PET_MEDS && window.DS_PET_MEDS.heroHtml) ? window.DS_PET_MEDS.heroHtml() : '', '')}${safe(() => (window.DS_PET_GROOM && window.DS_PET_GROOM.heroHtml) ? window.DS_PET_GROOM.heroHtml() : '', '')}${(vax || al) ? `<div class="sf-chips">${vax}${al}</div>` : ''}`;
+      void chips; /* 아이 칩은 탭 줄 위 #sf-petbar 로 옮김(2026-11-20) */
       return `
-  ${chips}
   ${quick()}
   <section class="sf-sum" aria-label="오늘 한눈에">
     ${donut}
@@ -227,6 +227,34 @@ window.PetSoft = (function () {
   function again() { try { if (typeof S !== 'undefined' && S.route === 'today' && !document.querySelector('.sf-big') && typeof render === 'function') render(); } catch (e) {} }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', again); else setTimeout(again, 0);
   setTimeout(again, 1500);
+})();
+
+/* 아이 프로필 줄은 맨 위(머리줄 아래 · 탭 줄 위)에 — 2026-11-20 대표 「프로필이 가장 위, 그다음 대시보드 — 그래야 안 헷갈림」.
+   어느 탭에서든 같은 자리에 보입니다. 누르면 지금처럼 그 아이로 바꿉니다(data-act="pet-switch"). */
+(function () {
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
+  function html() {
+    try {
+      if (typeof S === 'undefined' || !S.pets || !S.pets.length) return '';
+      const pets = (typeof visPets === 'function' ? visPets() : S.pets) || [];
+      return pets.map((p) => `<button type="button" class="sf-pc${p.id === S.activePetId ? ' on' : ''}" data-act="pet-switch" data-v="${esc(p.id)}" aria-pressed="${p.id === S.activePetId}"><i aria-hidden="true">${esc(String(p.name || '').trim().charAt(0) || '·')}</i><span>${esc(p.name || '')}</span></button>`).join('')
+        + '<button type="button" class="sf-pc sf-pc-m" data-act="pet-picker" aria-label="프로필 추가 · 관리"><i aria-hidden="true">＋</i><span>프로필</span></button>';
+    } catch (e) { return ''; }
+  }
+  let last = null;
+  function place() {
+    const tabs = document.getElementById('ds-tabs'), auth = document.getElementById('auth');
+    let bar = document.getElementById('sf-petbar');
+    const h = (auth && auth.offsetParent) ? '' : html();
+    if (!tabs || !h) { if (bar) bar.hidden = true; return; }
+    if (!bar) { bar = document.createElement('div'); bar.id = 'sf-petbar'; bar.className = 'sf-pets sf-petbar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', '아이 선택'); }
+    if (bar.nextSibling !== tabs) tabs.parentNode.insertBefore(bar, tabs);
+    bar.hidden = false;
+    if (h !== last) { bar.innerHTML = h; last = h; }
+  }
+  let q = 0; function soon() { if (q) return; q = requestAnimationFrame(() => { q = 0; place(); }); }
+  function start() { const v = document.getElementById('view'); if (v) new MutationObserver(soon).observe(v, { childList: true }); place(); setInterval(place, 1500); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 
 /* 큰 숫자 입력 칸의 천 단위 쉼표(2026-11-19 대표 지시 「쉼표는 서비스 내 숫자에 모두」) — data-comma 가 붙은 칸.

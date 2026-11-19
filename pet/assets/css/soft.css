@@ -298,3 +298,6 @@ details[open]>summary .ar-i{opacity:1;color:var(--u-acc,#A8432F)}
 .hh-perm p{margin:0 0 6px;font-size:14px;line-height:1.6;word-break:keep-all}
 .hh-perm p:last-child{margin:0}
 .hh-perm .s{font-size:12.5px;color:var(--u-mid)}
+
+/* 아이 프로필 줄 — 탭 줄 위(2026-11-20) */
+.sf-petbar{margin:0;padding:4px 16px 10px}.sf-petbar[hidden]{display:none}

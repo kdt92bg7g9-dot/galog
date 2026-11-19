@@ -5414,5 +5414,12 @@
  "회차 보기": "See each payment",
  "저장하면 달마다 나갈 금액이 장부에 한 줄씩 들어가고, 대시보드의 「할부 결제」에서 몇 회차까지 결제했는지와 남은 금액을 봅니다.": "Each monthly payment is added to your ledger, and “Installments” on the dashboard shows how many are paid and what is left.",
  "이미 쓴 돈 불러오기": "Bring in money already spent",
- "이미 장부에 기록한 지출은 계획 화면의 「내 지출에서 불러오기」로 골라 이 계획에 잇습니다. 장부에 다시 기록하지 않아 두 번 세지 않습니다.": "For expenses already in your ledger, use “Import from my spending” on the plan screen to link them to this plan. They are not recorded again, so nothing is counted twice."
+ "이미 장부에 기록한 지출은 계획 화면의 「내 지출에서 불러오기」로 골라 이 계획에 잇습니다. 장부에 다시 기록하지 않아 두 번 세지 않습니다.": "For expenses already in your ledger, use “Import from my spending” on the plan screen to link them to this plan. They are not recorded again, so nothing is counted twice.",
+ "날짜 · 분류 · 결제 수단(카드 · 현금 · 계좌이체 등)까지 직접 정하려면 「지출 기록」을 누릅니다. 이 줄을 옆으로 밀면 수입 · 물건 · 주고받은 돈 단추도 있습니다.": "To set the date, category, and payment method (card, cash, bank transfer, and more) yourself, tap “Add expense.” Swipe this row to find buttons for income, items, and money given and received.",
+ "나 · 가족 · 사업 기록은 공간마다 따로 모입니다. 맨 위 줄에서 형태를 고르면, 그 아래에 그 형태의 공간들이 나옵니다. 지금 보는 공간은 테두리로 표시됩니다.": "Personal, family, and business records are kept separately by space. Choose a type in the top row, and the spaces of that type appear below it. The space you’re viewing is outlined.",
+ "카드 할부로 샀다면 「지출 기록」 창에서 결제 수단을 「카드」로 고르고 「할부로 결제」를 켠 뒤 몇 개월 · 결제일 · 무이자 / 유이자를 정합니다. 유이자는 수수료율을 넣으면 달마다 나갈 금액을 계산해 드립니다.": "If you paid by card in installments, open “Add expense,” choose “Card” as the payment method, turn on “Pay in installments,” and set the months, billing day, and interest-free or with interest. With interest, enter the rate and we’ll calculate each monthly payment.",
+ "일정 · 물건도 공간으로": "Events and items by space",
+ "일정은 캘린더에서 그 줄을 누르고 「어느 공간의 일정입니까?」에서, 물건은 수정 창에서 공간을 고르면 그 공간 화면에 보입니다. 지금은 내 화면에서만 나뉘어 보입니다.": "For an event, tap it in the calendar and pick a space under “Which space is this event for?” For an item, pick a space in its edit form. It then shows in that space. For now, this sorting is visible only on your screen.",
+ "이번 달 지출 카드를 누르면 분류 · 사람 · 결제 수단별로 골라 보고, 메모를 검색하고, 금액 큰 순으로 볼 수 있습니다. 달도 앞뒤로 넘길 수 있습니다.": "Tap this month’s spending card to filter by category, person, or payment method, search notes, and sort by amount. You can also move between months.",
+ "아이가 여럿이면 맨 위 이름표를 눌러 바꿉니다. 「＋ 프로필」로 아이를 추가합니다.": "If you have more than one pet, tap a name tag at the top to switch. Use “+ Profile” to add a pet."
 }

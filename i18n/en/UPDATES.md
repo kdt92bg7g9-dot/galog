@@ -1,3 +1,8 @@
+## v3.53.258 — Record payment methods, and pick a space at the very top (2026-11-20)
+
+- Record card, cash, bank transfer, mobile pay, or other—plus which card or account—with each entry, and filter spending details by payment method.
+- Choose whether an event or an item belongs to your personal, family, or business space. The item list is now split into money, items in use, and items let go, sorted by most recent, price, or name.
+- The space picker in Ledger and the pet name tags in Care now sit at the very top, above the tabs.
 ## v3.53.257 — Card installments by payment, and import spending into plans (2026-11-20)
 
 - Turn on “Pay in installments” in the expense form to calculate and record each monthly payment by months, billing day, and interest, and track them on the dashboard.
