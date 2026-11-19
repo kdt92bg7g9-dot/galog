@@ -200,3 +200,15 @@ html[data-semteo][data-ds-theme="dark"] .fab{color:#141019}
 
 /* 닫음(2026-11-19 대표 지시): 기록은 위쪽 그림 단추 줄에서 — 떠 있는 「적기」 단추는 보이지 않습니다 */
 .fab{display:none!important}
+
+/* AI로 한꺼번에 넣기(2026-11-19) */
+.btn.ghost{background:var(--u-surf);color:var(--u-ink);border:1.5px solid var(--u-hair2)}
+.bk-steps{list-style:none;counter-reset:bs;margin:4px 0;padding:0;display:grid;gap:10px}
+.bk-steps li{counter-increment:bs;display:grid;grid-template-columns:30px 1fr;column-gap:10px}
+.bk-steps li::before{content:counter(bs);grid-row:1/3;width:30px;height:30px;border-radius:50%;background:var(--u-soft);color:var(--u-acc);font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center}
+.bk-steps b{font-size:15px}.bk-steps span{font-size:13px;color:var(--u-ink2);line-height:1.6}
+#bkText{width:100%;box-sizing:border-box;border:1px solid var(--u-hair2);border-radius:12px;padding:12px;background:var(--u-surf);color:var(--u-ink);resize:vertical}
+#bkOut{display:flex;flex-direction:column;gap:10px}
+.bk-g{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid var(--u-hair);border-radius:16px;background:var(--u-surf)}
+.bk-n{color:var(--u-acc);font-size:14.5px}
+.bk-r{display:grid;grid-template-columns:44px 1fr auto;gap:8px;font-size:13.5px;color:var(--u-ink2)}.bk-l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--u-ink)}

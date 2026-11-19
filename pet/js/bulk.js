@@ -13,6 +13,8 @@ window.DS_PET_BULK = (function () {
   const WATER_METHODS = ['물그릇', '급수기', '기타'];
   const SPECIES_KEYS = [['dog', '강아지'], ['cat', '고양이'], ['bird', '조류'], ['rabbit', '토끼'], ['hamster', '햄스터'], ['reptile', '파충류'], ['fish', '물고기'], ['other', '기타']];
   const SCHEMA_VERSION = 'bulk-1';
+  const BEHAV_KINDS = ['긁기', '핥기', '깨물기', '문지르기', '귀 털기', '눈 비비기', '구토', '재채기·기침'];
+  const GROOM_KEY = { '목욕': 'bath', '양치': 'teeth', '빗질': 'brush', '발톱 정리': 'nail' }, GROOM_NAME = { bath: '목욕', teeth: '양치', brush: '빗질', nail: '발톱 정리' };
 
   /* ---------- 레지스트리: 기록 유형별 필드 정의 ---------- */
   const F = (k, header, type, opt) => Object.assign({ k: k, header: header, type: type, alias: [] }, opt || {});
@@ -127,8 +129,93 @@ window.DS_PET_BULK = (function () {
       rows: function () { return S.logs || []; },
       label3: function (r) { return [r.name, r.amount != null ? (r.amount + (r.unit || 'g')) : ''].filter(Boolean).join(' · '); }
     },
+    behaviors: {
+      label: '행동 기록', key: 'behaviors', scope: 'pet',
+      fields: [
+        F('ts', '시간', 'datetime', { required: true, alias: ['시간', '날짜·시간', '날짜', 'ts'] }),
+        F('kind', '행동', 'select', { required: true, options: BEHAV_KINDS, alias: ['행동', '종류', 'kind'] }),
+        F('parts', '부위', 'array', { alias: ['부위', 'parts'] }),
+        F('level', '정도', 'select', { options: ['가벼움', '보통', '심함'], alias: ['정도', 'level'] }),
+        F('note', '메모', 'text', { alias: ['메모', 'note', 'memo'] })
+      ],
+      rows: function () { return S.behaviors || []; },
+      label3: function (r) { return [r.kind, r.level].filter(Boolean).join(' · '); },
+      post: function (r) { r.parts = r.parts || []; r.level = r.level || '보통'; r.note = r.note || ''; }
+    },
+    grooms: {
+      label: '그루밍 기록', key: 'grooms', scope: 'pet',
+      fields: [
+        F('ts', '시간', 'datetime', { required: true, alias: ['시간', '날짜·시간', '날짜', 'ts'] }),
+        F('kind', '그루밍', 'select', { required: true, options: ['목욕', '양치', '빗질', '발톱 정리'], alias: ['그루밍', '종류', 'kind'] }),
+        F('how', '방법', 'text', { alias: ['방법', '어떻게', 'how'] }),
+        F('shop', '미용실', 'text', { alias: ['미용실', '가게', 'shop'] }),
+        F('cost', '비용', 'number', { min: 0, max: 10000000, alias: ['비용', '금액', 'cost'] }),
+        F('products', '사용한 제품', 'array', { alias: ['사용한 제품', '제품', 'products'] }),
+        F('note', '메모', 'text', { alias: ['메모', '특이사항', 'note', 'memo'] })
+      ],
+      rows: function () { return S.grooms || []; },
+      label3: function (r) { return [GROOM_NAME[r.kind] || r.kind, r.how].filter(Boolean).join(' · '); },
+      post: function (r) {
+        r.kind = GROOM_KEY[r.kind] || r.kind || 'bath';
+        if (!r.how && (r.kind === 'bath' || r.kind === 'nail')) r.how = r.shop ? '미용실 방문' : '보호자가 직접';
+        r.shop = r.shop || ''; r.cost = +r.cost || 0; r.products = r.products || []; r.prodText = ''; r.withs = []; r.skin = []; r.gum = []; r.tartar = ''; r.note = r.note || '';
+        if (r.kind === 'brush') { r.tangle = ''; r.shed = ''; r.eyeGunk = ''; r.tear = ''; r.ear = []; }
+        if (r.kind === 'nail') { r.paws = []; r.nailLen = ''; r.bleed = ''; r.pad = []; r.toes = []; }
+      }
+    },
+    meds: {
+      label: '약', key: 'meds', scope: 'pet',
+      fields: [
+        F('name', '약 이름', 'text', { required: true, alias: ['약 이름', '약이름', '약', 'name'] }),
+        F('dose', '한 번에 먹이는 양', 'text', { alias: ['한 번에 먹이는 양', '양', '용량', 'dose'] }),
+        F('times', '먹이는 시각', 'array', { required: true, alias: ['먹이는 시각', '시각', '시간', 'times'] }),
+        F('start', '시작한 날', 'date', { alias: ['시작한 날', '시작일', 'start'] }),
+        F('end', '끝나는 날', 'date', { alias: ['끝나는 날', '종료일', 'end'] }),
+        F('memo', '메모', 'text', { alias: ['메모', 'memo', 'note'] })
+      ],
+      rows: function () { return S.meds || []; },
+      label3: function (r) { return [r.name, (r.times || []).join(' · ')].filter(Boolean).join(' · '); },
+      post: function (r) {
+        r.times = (r.times || []).map(function (t) { var m = String(t).match(/(\d{1,2}):(\d{2})/); return m ? pad(+m[1]) + ':' + m[2] : ''; }).filter(function (t, i, a) { return t && a.indexOf(t) === i; }).sort();
+        r.dose = r.dose || ''; r.memo = r.memo || ''; r.end = r.end || ''; r.start = r.start || dkey(); r.hist = [];
+      }
+    },
+    vax: {
+      label: '접종 기록', key: 'vax', scope: 'pet',
+      fields: [
+        F('name', '접종 이름', 'text', { required: true, alias: ['접종 이름', '백신', '접종', 'name'] }),
+        F('date', '접종일', 'date', { required: true, alias: ['접종일', '날짜', 'date'] }),
+        F('dose', '차수', 'number', { min: 1, max: 20, alias: ['차수', 'dose'] }),
+        F('hospital', '병원', 'text', { alias: ['병원', '동물병원', 'hospital'] }),
+        F('nextDue', '다음 예정일', 'date', { alias: ['다음 예정일', '다음접종', 'nextDue', 'next'] }),
+        F('note', '메모', 'text', { alias: ['메모', 'note', 'memo'] })
+      ],
+      rows: function () { return S.vax || []; },
+      label3: function (r) { return [r.name, r.dose ? r.dose + '차' : ''].filter(Boolean).join(' · '); },
+      post: function (r) {
+        var defs = []; try { defs = (typeof VAX_DB !== 'undefined' && S.pet && VAX_DB[S.pet.species]) || []; } catch (e) {}
+        var d = defs.filter(function (x) { return x.name === r.name; })[0] || defs.filter(function (x) { return r.name.indexOf(x.name) >= 0 || x.name.indexOf(r.name) >= 0; })[0];
+        r.key = d ? d.key : 'custom-' + r.name; r.months = d ? d.months : 12; r.dose = +r.dose || 1;
+        if (!r.nextDue) { try { r.nextDue = dkey(addMonths(dparse(r.date), r.months)); } catch (e) { r.nextDue = ''; } }
+        r.hospital = r.hospital || ''; r.vet = ''; r.note = r.note || ''; r.photo = '';
+      }
+    },
+    visits: {
+      label: '병원 기록', key: 'visits', scope: 'pet',
+      fields: [
+        F('date', '진료일', 'date', { required: true, alias: ['진료일', '날짜', 'date'] }),
+        F('hospital', '병원', 'text', { alias: ['병원', '동물병원', 'hospital'] }),
+        F('reason', '진료 이유', 'text', { required: true, alias: ['진료 이유', '이유', 'reason'] }),
+        F('diagnosis', '진단', 'text', { alias: ['진단', 'diagnosis'] }),
+        F('cost', '진료비', 'number', { min: 0, max: 100000000, alias: ['진료비', '비용', '금액', 'cost'] }),
+        F('note', '메모', 'text', { alias: ['메모', 'note', 'memo'] })
+      ],
+      rows: function () { return S.visits || []; },
+      label3: function (r) { return [r.hospital, r.reason].filter(Boolean).join(' · '); },
+      post: function (r) { r.hospital = r.hospital || ''; r.diagnosis = r.diagnosis || ''; r.cost = +r.cost || 0; r.note = r.note || ''; }
+    },
   };
-  const TYPE_ORDER = ['pets', 'walks', 'weights', 'poops', 'pees', 'utests', 'waters', 'logs'];
+  const TYPE_ORDER = ['pets', 'walks', 'logs', 'waters', 'poops', 'pees', 'behaviors', 'meds', 'grooms', 'vax', 'weights', 'visits', 'utests'];
 
   /* ---------- 파서: JSON / CSV / 탭 구분 표 ---------- */
   function parseDelimited(text) {
@@ -234,10 +321,12 @@ window.DS_PET_BULK = (function () {
   function sameVal(a, b) { return JSON.stringify(a === undefined ? null : a) === JSON.stringify(b === undefined ? null : b); }
   function dupSuspect(type, rec) {
     const t = TYPES[type]; if (!t.key) return null;
+    if (t.post) { rec = clone(rec); try { t.post(rec); } catch (e) {} }
     const list = t.rows() || [];
     const sig = function (r) {
       if (type === 'walks') return dtsIso(r.start);
-      if (type === 'weights') return r.date;
+      if (type === 'weights' || type === 'visits' || type === 'vax') return r.date;
+      if (type === 'meds') return r.name;
       return dtsIso(r.ts);
     };
     const hit = list.find(x => x.id !== rec.id && sig(x) === sig(rec) && JSON.stringify(t.label3(x)) === JSON.stringify(t.label3(rec)));
@@ -374,6 +463,12 @@ window.DS_PET_BULK = (function () {
   }
   function applySelected() {
     const p = PLAN; if (!p) return;
+    const counts = applyPlan(p);
+    PLAN = null;
+    save(); render(); closeModal();
+    toast('일괄 반영을 마쳤습니다. 신규 ' + counts.ins + ' · 수정 ' + counts.upd + ' · 삭제 ' + counts.del + ' · 제외 ' + (counts.skip + (p.rows.length - counts.ins - counts.upd - counts.del)) + '건');
+  }
+  function applyPlan(p) {
     ensurePets();
     const t = TYPES[p.type], key = t.key;
     const changes = []; const counts = { ins: 0, upd: 0, del: 0, skip: 0 };
@@ -391,6 +486,7 @@ window.DS_PET_BULK = (function () {
         return;
       }
       const rec = Object.assign({}, r.rec); if (!rec.by) rec.by = '나';
+      if (!r.exist && t.post) t.post(rec);
       if (r.exist) {
         const before = {}; Object.keys(rec).forEach(k => { before[k] = clone(r.exist[k]); });
         Object.assign(r.exist, rec);
@@ -417,9 +513,7 @@ window.DS_PET_BULK = (function () {
     S.bulkHistory = S.bulkHistory || [];
     S.bulkHistory.unshift({ id: uid(), ts: new Date().toISOString(), type: p.type, typeLabel: t.label, file: p.file, method: p.method, schemaVersion: p.schemaVersion, counts: counts, changes: changes.slice(0, 200) });
     if (S.bulkHistory.length > 50) S.bulkHistory.length = 50;
-    PLAN = null;
-    save(); render(); closeModal();
-    toast('일괄 반영을 마쳤습니다. 신규 ' + counts.ins + ' · 수정 ' + counts.upd + ' · 삭제 ' + counts.del + ' · 제외 ' + (counts.skip + (p.rows.length - counts.ins - counts.upd - counts.del)) + '건');
+    return counts;
   }
   function storeBucket(petId, key) {
     S.store = S.store || {};
@@ -524,6 +618,103 @@ window.DS_PET_BULK = (function () {
     L.push('5. 개인 식별 정보(이메일·전화번호 등)는 제거하시길 바랍니다.');
     return L.join('\n');
   }
+  /* ---------- AI로 한꺼번에 넣기(2026-11-19 대표 지시: 산책 · 밥/간식 · 물 · 대변 · 소변 · 행동 · 약 · 그루밍 · 접종 · 몸무게 · 병원을 한 번에) ----------
+     가진 파일 + 복사한 명령어를 AI에 올리고, AI가 돌려준 JSON 하나를 붙여 넣으면 유형마다 나눠 미리 보기 → 「넣기」 한 번으로 모두 새 기록으로 더합니다.
+     기존 기록은 고치거나 지우지 않습니다(ID·삭제 표시는 이 길에서 쓰지 않음). 같은 시각·내용의 기록이 이미 있으면 빼고 넣습니다. */
+  const AI_TYPES = ['walks', 'logs', 'waters', 'poops', 'pees', 'behaviors', 'meds', 'grooms', 'vax', 'weights', 'visits', 'utests'];
+  function fieldFmt(f) {
+    return f.type === 'datetime' ? 'YYYY-MM-DD HH:MM' : f.type === 'date' ? 'YYYY-MM-DD' : f.type === 'number' ? '숫자' : f.type === 'bool' ? '예/아니오' : f.type === 'select' ? (f.options || []).join('/') + ' 중 하나' : f.type === 'shape' ? '1~7 숫자(1 매우 딱딱함 ~ 7 물설사)' : f.type === 'array' ? '목록(배열)' : '글';
+  }
+  function buildPromptAll() {
+    const L = [];
+    L.push('함께 올린 자료(엑셀 · CSV · 사진 · 메모 · 문서)에서 반려동물 기록을 찾아, 아래 형식의 JSON 하나로만 답해 주시길 바랍니다. 설명 없이 JSON만, 코드 블록 하나로 답합니다.');
+    L.push('');
+    L.push('[형식] 기록 종류 이름을 키로, 그 종류의 기록 배열을 값으로 둡니다. 자료에 없는 종류는 빼도 됩니다.');
+    L.push('{ "산책 기록": [ { "산책시작": "2026-11-01 07:30", "시간(분)": 35, "거리km": 2.4 } ], "몸무게 기록": [ { "측정일": "2026-11-01", "몸무게kg": 5.2 } ] }');
+    L.push('');
+    L.push('[기록 종류와 칸] 칸 이름은 아래 그대로 씁니다. 「필수」 칸이 없는 기록은 넣지 않습니다.');
+    AI_TYPES.forEach(function (k) {
+      const t = TYPES[k];
+      L.push('■ ' + t.label);
+      t.fields.forEach(function (f) { if (f.k === 'photo') return; L.push('  - ' + f.header + ' (' + (f.required ? '필수' : '선택') + ', ' + fieldFmt(f) + ')'); });
+    });
+    L.push('');
+    L.push('[반려동물이 여럿일 때] 각 기록에 "반려동물": "이름" 칸을 더합니다. 한 마리뿐이면 빼도 됩니다.');
+    L.push('');
+    L.push('[규칙]');
+    L.push('1. 자료에 실제로 있는 값만 옮깁니다. 없는 값을 짐작해서 채우지 않습니다.');
+    L.push('2. 고를 수 있는 값이 정해진 칸은 위 보기 중 가장 가까운 것으로만 적고, 맞는 것이 없으면 그 칸을 뺍니다.');
+    L.push('3. 밥 · 간식은 「급여 기록」, 물은 「음수량 기록」에 넣습니다. 시간을 모르면 그날 12:00으로 적습니다.');
+    L.push('4. 숫자에는 단위 · 쉼표를 붙이지 않습니다(예: 2.4, 35000).');
+    L.push('5. 전화번호 · 주소 · 이메일 같은 개인 정보는 옮기지 않습니다.');
+    return L.join('\n');
+  }
+  const AI_ALIAS = { '밥': 'logs', '간식': 'logs', '밥·간식': 'logs', '급여': 'logs', '물': 'waters', '음수': 'waters', '산책': 'walks', '대변': 'poops', '소변': 'pees', '행동': 'behaviors', '약': 'meds', '투약': 'meds', '그루밍': 'grooms', '목욕': 'grooms', '접종': 'vax', '예방접종': 'vax', '몸무게': 'weights', '체중': 'weights', '병원': 'visits', '진료': 'visits', '소변 pH': 'utests', 'pH': 'utests' };
+  function typeOfKey(k) {
+    k = String(k || '').trim(); if (TYPES[k]) return k;
+    const hit = TYPE_ORDER.filter(function (x) { return TYPES[x].label === k; })[0]; if (hit) return hit;
+    const k2 = k.replace(/\s*기록$/, ''); if (AI_ALIAS[k2]) return AI_ALIAS[k2];
+    const near = TYPE_ORDER.filter(function (x) { return TYPES[x].label.replace(/\s*기록$/, '') === k2; })[0];
+    return near || '';
+  }
+  function parseAll(text) {
+    let t = String(text || '').trim();
+    const fence = t.match(/```(?:json)?\s*([\s\S]*?)```/i); if (fence) t = fence[1].trim();
+    const a = t.indexOf('{'), b = t.lastIndexOf('}'); if (a < 0 || b <= a) return null;
+    let obj; try { obj = JSON.parse(t.slice(a, b + 1)); } catch (e) { return null; }
+    const groups = {}, unknown = [];
+    Object.keys(obj || {}).forEach(function (k) {
+      const v = obj[k]; if (!Array.isArray(v)) return;
+      const ty = typeOfKey(k); if (!ty || ty === 'pets') { unknown.push(k); return; }
+      groups[ty] = (groups[ty] || []).concat(v.filter(function (x) { return x && typeof x === 'object' && !Array.isArray(x); }).map(function (x) {
+        const o = {}; Object.keys(x).forEach(function (h) { if (/^(id|ID|고유ID|삭제|delete)$/.test(h)) return; o[h === '반려동물' ? '강아지' : h] = Array.isArray(x[h]) ? x[h].join(', ') : x[h]; }); return o; }));
+    });
+    return { groups: groups, unknown: unknown };
+  }
+  let MULTI = null;
+  function classifyAll(parsed) {
+    const plans = [];
+    TYPE_ORDER.forEach(function (ty) {
+      const rows = parsed.groups[ty]; if (!rows || !rows.length) return;
+      const p = classify(ty, rows.slice(0, 2000), 'AI 결과', 'AI로 한꺼번에');
+      p.rows.forEach(function (r) { if (r.status === 'dup') r.include = false; });
+      plans.push(p);
+    });
+    PLAN = null; MULTI = { plans: plans, unknown: parsed.unknown };
+    return MULTI;
+  }
+  function renderMulti() {
+    if (!MULTI) return;
+    let total = 0;
+    const lines = MULTI.plans.map(function (p) {
+      const t = TYPES[p.type]; let n = 0, dup = 0, err = 0; const errs = [];
+      p.rows.forEach(function (r) { if (r.status === 'error') { err++; if (errs.length < 3) errs.push(r.errs.join(' · ')); } else if (!r.include) dup++; else n++; });
+      total += n;
+      const sample = p.rows.filter(function (r) { return r.include && r.status !== 'error'; }).slice(0, 3).map(function (r) { return esc(t.label3(r.rec) || ''); }).filter(Boolean).join(' / ');
+      return '<div class="bp-mrow"><div class="bp-mh"><b>' + esc(t.label) + '</b><span class="bp-n">' + n + '건</span></div>'
+        + (sample ? '<div class="tiny muted">' + sample + (n > 3 ? ' …' : '') + '</div>' : '')
+        + (dup ? '<div class="tiny muted">이미 있는 기록과 같아 뺌 ' + dup + '건</div>' : '')
+        + (err ? '<div class="b-errs">읽지 못해 뺌 ' + err + '건 — ' + esc(errs.join(' / ')) + '</div>' : '') + '</div>';
+    }).join('');
+    const unk = MULTI.unknown.length ? '<div class="b-errs" style="margin-top:8px">알 수 없는 종류라 뺌: ' + esc(MULTI.unknown.join(', ')) + '</div>' : '';
+    openModal('<div class="m-head"><div><h3>넣을 기록 확인</h3><div class="s">AI가 돌려준 결과를 종류마다 나눴습니다</div></div><button class="icon-btn x" data-act="close-modal">✕</button></div>'
+      + '<div class="m-body">' + (lines || '<div class="h-empty">읽을 기록이 없습니다. AI의 답을 그대로 붙여 넣었는지 확인해 주시길 바랍니다.</div>') + unk
+      + '<div class="tiny muted" style="margin:10px 4px 0">모두 새 기록으로 더하며, 있던 기록은 고치거나 지우지 않습니다. 넣은 뒤에도 아래 「처리 기록」에서 종류마다 되돌릴 수 있습니다.</div></div>'
+      + '<div class="m-foot"><button class="btn btn-line" data-act="close-modal">취소</button><button class="btn btn-primary" style="flex:1" data-act="b-apply-all" ' + (total ? '' : 'disabled') + '>' + total + '건 넣기</button></div>', true);
+  }
+  function applyAll() {
+    if (!MULTI) return;
+    const sum = { ins: 0, skip: 0 };
+    MULTI.plans.forEach(function (p) { p.rows.forEach(function (r) { if (r.op !== 'insert') r.include = false; }); const c = applyPlan(p); sum.ins += c.ins; sum.skip += c.skip; });
+    MULTI = null; PLAN = null;
+    save(); render(); closeModal();
+    toast(sum.ins + '건을 넣었습니다');
+  }
+  function runAll(text) {
+    const parsed = parseAll(text);
+    if (!parsed) { toast('AI의 답에서 JSON을 찾지 못했습니다. 답 전체를 복사해 붙여 넣어 주시길 바랍니다'); return; }
+    classifyAll(parsed); renderMulti();
+  }
   function copyText(txt) {
     if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt).then(() => toast('AI 변환 지시문을 복사했습니다. 자료와 함께 AI에 붙여 넣어 주시길 바랍니다')).catch(() => fallbackCopy(txt)); }
     else fallbackCopy(txt);
@@ -555,6 +746,14 @@ window.DS_PET_BULK = (function () {
       '.bp-page .sec-head h2::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--u-acc);flex:none}',
       '.bp-page .sec-head svg,.bp-page .sec-head .sec-ic{display:none!important}',
       '@media(min-width:900px){.bp-steps{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}.bp-steps>.bp-wide{grid-column:1/-1}}',
+      '.bp-ai{border:1.5px solid var(--u-acc)!important}',
+      '.bp-ai-h{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}.bp-ai-h b{font-size:17px;font-weight:800;color:var(--u-ink)}.bp-ai-h span{font-size:13px;color:var(--u-ink2);line-height:1.6}',
+      '.bp-steps{list-style:none;counter-reset:bs;margin:0 0 14px;padding:0;display:grid;gap:10px}',
+      '.bp-steps li{counter-increment:bs;display:grid;grid-template-columns:30px 1fr;column-gap:10px;align-items:start}',
+      '.bp-steps li::before{content:counter(bs);grid-row:1/3;width:30px;height:30px;border-radius:50%;background:var(--u-soft);color:var(--u-acc);font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center}',
+      '.bp-steps b{font-size:14.5px;color:var(--u-ink)}.bp-steps span{font-size:13px;color:var(--u-ink2);line-height:1.6}',
+      '.bp-more{margin-top:22px}.bp-more>summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--u-ink2);padding:12px 4px;list-style:none}.bp-more>summary::before{content:"＋ "}.bp-more[open]>summary::before{content:"－ "}',
+      '.bp-mrow{padding:12px 2px;border-bottom:1px solid var(--u-hair)}.bp-mrow:last-of-type{border-bottom:0}.bp-mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}.bp-mh b{font-size:15px}.bp-n{font-weight:800;color:var(--u-acc)}',
       '@media(max-width:480px){.bp-card{padding:16px!important}.bp-card .chip{flex:1 1 100%}}'
     ].join('');
     document.head.appendChild(st);
@@ -567,7 +766,14 @@ window.DS_PET_BULK = (function () {
       return '<div class="act-row"><div class="act-ic">' + petIc('bulk') + '</div><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600">' + esc(h.typeLabel) + ' · ' + esc(h.method || '') + '</div><div class="tiny" style="color:var(--ink-3)">' + esc(new Date(h.ts).toLocaleString()) + ' · ' + esc(h.file || '붙여넣기') + ' · 신규 ' + (c.ins || 0) + ' · 수정 ' + (c.upd || 0) + ' · 삭제 ' + (c.del || 0) + (c.skip ? ' · 제외 ' + c.skip : '') + '</div></div><button class="linkbtn" data-act="b-rollback" data-v="' + h.id + '" style="color:var(--signal)">되돌리기</button></div>';
     }).join('');
     return '<div class="page-head"><div><div class="eyebrow">Bulk data · ' + esc(S.pet.name || '') + '</div><h1>일괄 관리</h1></div></div>'
-      + '<div class="bp-page"><div class="card bp-card bp-lead"><div class="tiny">반려동물 프로필 · 산책 · 몸무게 · 대변 · 소변 · 소변 pH 검사 기록을 한 번에 등록하거나 고칠 수 있습니다. 유형을 고르고 CSV 올리기 / 엑셀 내려받아 다시 올리기 / AI 붙여넣기 중 편한 방법을 쓰시길 바랍니다. 어떤 방법이든 미리보기에서 확인하고 승인해야 반영됩니다. 기존 기록이 마음대로 덮이거나 삭제되지 않습니다.</div></div>'
+      + '<div class="bp-page">'
+      + '<div class="card bp-card bp-ai" data-ds-new="2026-11-19"><div class="bp-ai-h"><b>AI로 한꺼번에 넣기</b><span>산책 · 밥/간식 · 물 · 대변 · 소변 · 행동 · 약 · 그루밍 · 접종 · 몸무게 · 병원</span></div>'
+      + '<ol class="bp-steps"><li><b>명령어 복사</b><span>아래 단추를 누릅니다</span></li><li><b>AI에 올리기</b><span>가지고 있는 파일(엑셀 · 사진 · 메모)과 복사한 명령어를 함께 AI에 올립니다</span></li><li><b>결과 붙여 넣기</b><span>AI가 돌려준 결과(.json)를 붙여 넣고 「넣기」를 누르면 끝납니다</span></li></ol>'
+      + '<div class="chip-wrap"><button class="chip" data-act="b-copy-all">명령어 복사</button><button class="chip" data-act="b-pick-all">결과 파일(.json) 고르기</button></div><input type="file" accept=".json,.txt,application/json,text/plain" id="bAllFile" style="display:none">'
+      + '<textarea class="input" id="bAll" rows="5" style="font-family:var(--mono);font-size:12px;margin-top:12px" placeholder="AI가 돌려준 결과를 여기에 붙여 넣습니다"></textarea>'
+      + '<div style="margin-top:10px"><button class="btn btn-primary" data-act="b-parse-all" style="width:100%">확인하고 넣기</button></div>'
+      + '<div class="tiny muted" style="margin-top:10px">붙여 넣으면 종류마다 나눠 보여 주고, 「넣기」를 눌러야 저장됩니다. 있던 기록은 고치거나 지우지 않고, 같은 기록이 이미 있으면 빼고 넣습니다. 복사한 명령어와 올린 파일은 가록이 아니라 내가 고른 AI 서비스로 보내지며 그 서비스의 정책을 따릅니다. 이름 · 연락처 · 주소는 지우고 올리시길 바랍니다.</div></div>'
+      + '<details class="bp-more"><summary>다른 방법 — CSV · 엑셀 · 한 가지씩</summary><div class="card bp-card bp-lead"><div class="tiny">반려동물 프로필 · 산책 · 몸무게 · 대변 · 소변 · 소변 pH 검사 기록을 한 번에 등록하거나 고칠 수 있습니다. 유형을 고르고 CSV 올리기 / 엑셀 내려받아 다시 올리기 / AI 붙여넣기 중 편한 방법을 쓰시길 바랍니다. 어떤 방법이든 미리보기에서 확인하고 승인해야 반영됩니다. 기존 기록이 마음대로 덮이거나 삭제되지 않습니다.</div></div>'
       + '<div class="sec-head"><h2>반영 대상 유형</h2><span class="rule"></span></div>'
       + '<div class="card bp-card"><div class="field"><label>유형 선택</label><select class="select" id="bTypeSel">' + TYPE_ORDER.map(k => '<option value="' + k + '">' + TYPES[k].label + '</option>').join('') + '</select>'
       + '<div class="tiny muted" style="margin-top:6px">현재 선택: <b>' + esc(S.pet.name || '') + '</b> · 행마다 강아지 열에 이름을 적으면 다른 강아지 기록으로 넣을 수 있습니다. 강아지별 기록은 섞이지 않습니다.</div></div></div>'
@@ -580,6 +786,7 @@ window.DS_PET_BULK = (function () {
       + '<div class="field" style="margin-top:10px"><label>AI가 정리한 데이터 붙여넣기 (JSON · CSV · 탭 표)</label><textarea class="input" id="bPaste" rows="7" style="font-family:var(--mono);font-size:12px" placeholder=\'[{"강아지":"몽치","산책시작":"2026-11-01 07:30","시간(분)":35,"거리km":2.4,"몸무게kg":5.2}]\'></textarea></div>'
       + '<div style="margin-top:8px"><button class="btn btn-primary btn-sm" data-act="b-parse">데이터 검증 · 미리보기</button></div>'
       + '<div class="tiny muted" style="margin-top:8px">기존 엑셀·CSV·문서를 위 지시문과 함께 AI에 넣어 정리하면, 그 결과를 붙여넣고 미리보기를 거쳐 한 번에 등록할 수 있습니다. 붙여넣기만으로는 저장되지 않습니다. 복사한 내용은 가록이 아니라 내가 고른 AI 서비스로 직접 보내지며, 그 서비스의 정책(학습 활용·해외 저장 등)을 따릅니다. 이름·연락처·계좌·주민번호는 지우고 붙여 넣으시길 바랍니다.</div></div>'
+      + '</details>'
       + '<div class="sec-head"><h2>처리 기록</h2><span class="rule"></span></div>'
       + '<div class="card bp-card">' + (hist || '<div class="h-empty">아직 일괄 처리 기록이 없습니다.</div>') + '</div></div>';
   }
@@ -597,6 +804,10 @@ window.DS_PET_BULK = (function () {
       case 'b-xlsx': e.preventDefault(); { const f = document.getElementById('bXlsxFile'); if (f) f.click(); } break;
       case 'b-parse': e.preventDefault(); { const txt = (document.getElementById('bPaste') || {}).value || ''; const t = curType(); let parsed = parseInput(txt); if (!parsed.objects.length) { toast('붙여넣은 데이터를 읽지 못했습니다. JSON 배열이나 표 형식인지 확인해 주시길 바랍니다'); break; } let type = t; if (parsed.objects.length && parsed.objects[0]._type && TYPES[parsed.objects[0]._type]) type = parsed.objects[0]._type; classify(type, parsed.objects, '붙여넣은 데이터', 'AI 붙여넣기'); renderPreview(); } break;
       case 'b-copy-prompt': e.preventDefault(); copyText(buildPrompt(curType())); break;
+      case 'b-copy-all': e.preventDefault(); copyText(buildPromptAll()); break;
+      case 'b-parse-all': e.preventDefault(); runAll((document.getElementById('bAll') || {}).value || ''); break;
+      case 'b-pick-all': e.preventDefault(); { const f = document.getElementById('bAllFile'); if (f) f.click(); } break;
+      case 'b-apply-all': e.preventDefault(); applyAll(); break;
       case 'b-apply': e.preventDefault(); applySelected(); break;
       case 'b-rollback': e.preventDefault(); rollback(v); break;
     }
@@ -612,6 +823,7 @@ window.DS_PET_BULK = (function () {
       return;
     }
     if (el && el.id === 'bXlsxFile' && el.files && el.files[0]) { readXlsx(el.files[0], curType()); el.value = ''; return; }
+    if (el && el.id === 'bAllFile' && el.files && el.files[0]) { const f0 = el.files[0]; el.value = ''; f0.text().then(function (txt) { const ta = document.getElementById('bAll'); if (ta) ta.value = txt; runAll(txt); }); return; }
     if (el && el.dataset && el.dataset.bck !== undefined) { const i = Number(el.dataset.bck); if (PLAN && PLAN.rows[i]) { PLAN.rows[i].include = !!el.checked; renderPreview(); } return; }
     if (el && el.dataset && el.dataset.bp !== undefined) { const i = Number(el.dataset.bp); if (PLAN && PLAN.rows[i]) { PLAN.rows[i].petId = el.value; PLAN.rows[i].status = PLAN.rows[i].status === 'petneed' ? 'ok' : PLAN.rows[i].status; revalidateRow(i); renderPreview(); } return; }
     if (el && el.dataset && el.dataset.bi !== undefined && el.dataset.bf) {
@@ -624,6 +836,7 @@ window.DS_PET_BULK = (function () {
       return;
     }
   });
+  document.addEventListener('paste', function (e) { const el = e.target; if (el && el.id === 'bAll') setTimeout(function () { if (el.value.trim()) runAll(el.value); }, 60); });
   function curType() { const s = document.getElementById('bTypeSel'); return (s && s.value) || 'walks'; }
   function downloadAllXlsx() {
     if (!hasXlsx()) { toast('엑셀 기능을 불러오지 못했습니다. CSV 템플릿을 이용해 주시길 바랍니다'); return; }
@@ -640,6 +853,6 @@ window.DS_PET_BULK = (function () {
 
   H.parseInput = parseInput; H.classify = classify; H.TYPES = TYPES; H.TYPE_ORDER = TYPE_ORDER; H.SCHEMA_VERSION = SCHEMA_VERSION;
   H.plan = () => PLAN;
-  H.view = view; H.renderPreview = renderPreview; H.applySelected = applySelected; H.rollback = rollback; H.buildPrompt = buildPrompt; H.revalidateRow = revalidateRow;
+  H.view = view; H.buildPromptAll = buildPromptAll; H.parseAll = parseAll; H.runAll = runAll; H.applyAll = applyAll; H.renderPreview = renderPreview; H.applySelected = applySelected; H.rollback = rollback; H.buildPrompt = buildPrompt; H.revalidateRow = revalidateRow;
   return H;
 })();

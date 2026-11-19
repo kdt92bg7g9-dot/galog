@@ -1,3 +1,7 @@
+## v3.53.204 — Add everything at once with AI (2026-11-19)
+
+- Ledger and Care now have "Add everything at once with AI". Upload your files and the copied instructions to an AI, paste back just the result, and we split it by type and add it all in one go.
+- In Ledger you can add expenses, income, money given and received, belongings, and shop sales and costs; in Care, walks, meals and treats, water, stool, urine, behavior, medicine, grooming, vaccinations, weight and vet visits.
 ## v3.53.203 — Terms and Privacy Policy match today's service (2026-11-19)
 
 - Descriptions of ended features (plans, the Workshop, the community, My color and more) were removed from the Privacy Policy, and the records still kept are gathered in one table.
