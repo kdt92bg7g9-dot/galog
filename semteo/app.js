@@ -30,10 +30,10 @@
     all: { name: '전체', c: 'var(--u-ink)', s: 'var(--u-soft)' },
     me: { name: '나', c: 'var(--s-me)', s: 'var(--s-me-soft)' },
     fam: { name: '우리 가족', c: 'var(--s-fam)', s: 'var(--s-fam-soft)' },
-    store: { name: '내 가게', c: 'var(--s-store)', s: 'var(--s-store-soft)' }
+    store: { name: '내 사업', c: 'var(--s-store)', s: 'var(--s-store-soft)' }
   };
   /* 가계부 분류(가계부 앱 lib/book.ts 와 같은 값 — 저장 값이라 바꾸지 않음) */
-  var EXP = [['food', '식비'], ['cafe', '카페·간식'], ['transport', '교통'], ['housing', '주거·관리'], ['living', '생활용품'], ['health', '의료·건강'], ['education', '교육'], ['leisure', '문화·여가'], ['beauty', '의류·미용'], ['event', '경조사'], ['pet', '반려동물'], ['bizexp', '사업 경비(가게 돈)'], ['etc', '기타']];
+  var EXP = [['food', '식비'], ['cafe', '카페·간식'], ['transport', '교통'], ['housing', '주거·관리'], ['living', '생활용품'], ['health', '의료·건강'], ['education', '교육'], ['leisure', '문화·여가'], ['beauty', '의류·미용'], ['event', '경조사'], ['pet', '반려동물'], ['bizexp', '사업 경비'], ['etc', '기타']];
   var INC = [['salary', '급여'], ['side', '부수입'], ['biz', '사업소득'], ['allowance', '용돈'], ['finance', '이자·배당'], ['etc_in', '기타 수입']];
   var CATN = { fixed: '고정비' }; EXP.concat(INC).forEach(function (c) { CATN[c[0]] = c[1]; });
   var CATC = ['var(--s-me)', 'var(--s-plan-2)', 'var(--s-plan)', 'var(--s-give)', 'var(--u-mid2)'];
@@ -302,9 +302,9 @@
   /* ---------- 화면 ---------- */
   function vAll() {
     var me = mySpend(), fo = othersSpend(), st = bizCost(), tot = me + fo + st;
-    var rows = [['me', me, '내 가계부 ' + X.book.filter(function (r) { return inYM(r.date); }).length + '줄' + (fixedSum() ? ' · 고정비 ' + W(fixedSum()) + ' 포함' : '')], ['fam', fo, hasFam() ? '가족이 보여 준 가계부 · ' + X.shared.length + '명 (내 지출은 「나」에)' : '함께 쓰는 가족이 아직 없습니다'], ['store', st, X.pid ? '매출 ' + W(bizRev()) + ' · 가게 비용' : '연결된 사업장이 없습니다']];
+    var rows = [['me', me, '내 가계부 ' + X.book.filter(function (r) { return inYM(r.date); }).length + '줄' + (fixedSum() ? ' · 고정비 ' + W(fixedSum()) + ' 포함' : '')], ['fam', fo, hasFam() ? '가족이 보여 준 가계부 · ' + X.shared.length + '명 (내 지출은 「나」에)' : '함께 쓰는 가족이 아직 없습니다'], ['store', st, X.pid ? '매출 ' + W(bizRev()) + ' · 사업 비용' : '연결된 사업장이 없습니다']];
     var mx = Math.max(me, fo, st, 1);
-    return '<div class="card" style="flex-direction:row;align-items:center;gap:16px">' + donut([['나', me, 'var(--s-me)'], ['우리 가족', fo, 'var(--s-fam)'], ['내 가게', st, 'var(--s-store)']])
+    return '<div class="card" style="flex-direction:row;align-items:center;gap:16px">' + donut([['나', me, 'var(--s-me)'], ['우리 가족', fo, 'var(--s-fam)'], ['내 사업', st, 'var(--s-store)']])
       + '<div style="display:flex;flex-direction:column;gap:4px;min-width:0"><span class="k">' + mLabel(YM) + ' 전체 지출</span><b class="big" style="font-size:27px">' + W(tot) + '</b><span class="sub">세 공간을 겹치지 않게 합쳤습니다</span></div></div>'
       + rows.map(function (r, i) { var c = SP[r[0]];
         return '<button type="button" class="card link" data-go="' + r[0] + '"><div class="row"><span class="mid" style="display:flex;align-items:center;gap:8px">' + avatar(r[0], 24) + c.name + '</span><b class="mid">' + W(r[1]) + '</b></div>'
@@ -366,13 +366,13 @@
     var rv = bizRev(), cs = bizCost(), wk = weeks(YM), mx = Math.max.apply(null, wk.map(function (w) { return Math.max(w[0], w[1]); }).concat([1]));
     var bars = wk.map(function (w) { return '<div style="display:flex;gap:4px;align-items:flex-end;justify-content:center;height:100%"><span style="width:14px;height:' + PCT(w[0], mx) + '%;background:var(--s-store);border-radius:4px 4px 0 0"></span><span style="width:14px;height:' + PCT(w[1], mx) + '%;background:var(--s-store-2);border-radius:4px 4px 0 0"></span></div>'; }).join('');
     var prof = X.profiles.filter(function (p) { return p.id === X.pid; })[0] || {}, taken = drawTaken();
-    return '<div class="card"><div class="row"><b style="font-size:15px">' + esc(prof.name || '내 가게') + '</b><span class="sub">' + mLabel(YM) + '</span></div><div class="grid2" style="grid-template-columns:repeat(3,minmax(0,1fr))"><span style="display:flex;flex-direction:column"><span class="sub">매출</span><b class="mid">' + W(rv) + '</b></span><span style="display:flex;flex-direction:column"><span class="sub">비용</span><b class="mid">' + W(cs) + '</b></span><span style="display:flex;flex-direction:column"><span class="sub">남은 돈</span><b class="mid" style="color:' + (rv - cs < 0 ? 'var(--u-err)' : 'var(--s-store)') + '">' + W(rv - cs) + '</b></span></div>'
+    return '<div class="card"><div class="row"><b style="font-size:15px">' + esc(prof.name || '내 사업') + '</b><span class="sub">' + mLabel(YM) + '</span></div><div class="grid2 kv3" style="grid-template-columns:repeat(3,minmax(0,1fr))"><span style="display:flex;flex-direction:column"><span class="sub">매출</span><b class="mid">' + W(rv) + '</b></span><span style="display:flex;flex-direction:column"><span class="sub">비용</span><b class="mid">' + W(cs) + '</b></span><span style="display:flex;flex-direction:column"><span class="sub">남은 돈</span><b class="mid" style="color:' + (rv - cs < 0 ? 'var(--u-err)' : 'var(--s-store)') + '">' + W(rv - cs) + '</b></span></div>'
       + '<div role="img" aria-label="주별 매출과 비용" style="display:grid;grid-template-columns:repeat(' + wk.length + ',minmax(0,1fr));gap:10px;align-items:end;height:110px;border-bottom:1px solid var(--u-hair);padding:0 6px">' + bars + '</div>'
       + '<div style="display:grid;grid-template-columns:repeat(' + wk.length + ',minmax(0,1fr));font-size:12px;color:var(--u-ink2);text-align:center">' + wk.map(function (w, i) { return '<span>' + (i + 1) + '주</span>'; }).join('') + '</div>'
       + '<div class="legend" style="grid-template-columns:auto auto;justify-content:start;gap:4px 14px"><span><b style="background:var(--s-store)"></b>매출</span><span><b style="background:var(--s-store-2)"></b>비용</span></div>'
       + '<button type="button" class="lnk" data-mgo="biz" style="align-self:flex-start">기록 모두 보기 ›</button></div>' + profitCard()
-      + '<div class="card" style="border:2px solid var(--s-fam)"><b class="mid">생활비로 가져간 돈</b><div class="row"><span>이번 달 가계부에 옮겨 적은 돈</span><b>' + W(taken) + '</b></div>'
-      + '<span class="sub">가게 비용으로 세지 않고, 내 가계부 수입으로 한 번만 남깁니다.</span><button type="button" class="btn" data-draw="1" style="background:var(--s-fam);color:var(--u-on)">' + (taken ? '가져간 돈 고치기' : '가져간 돈 적기') + '</button></div>'
+      + '<div class="card"><b class="mid">생활비로 가져간 돈</b><div class="row"><span>이번 달 가계부에 옮겨 적은 돈</span><b>' + W(taken) + '</b></div>'
+      + '<span class="sub">사업 비용으로 세지 않고, 내 가계부 수입으로 한 번만 남깁니다.</span><button type="button" class="btn" data-draw="1">' + (taken ? '가져간 돈 고치기' : '가져간 돈 적기') + '</button></div>'
       + plansBlock('store') + upcoming('store') + errNote(['biz']);
   }
   /* 영업이익: 매출 − 원가 − 비용(매출·손익과 같은 나눔) */
@@ -497,9 +497,10 @@
   var QIC = { pen: '<path d="M14.500 4.500 19.500 9.500 9 20H4v-5Z"/><path d="m13 6 5 5"/>', gift: '<path d="M4 11h16v9H4z"/><path d="M3 7.500h18V11H3z"/><path d="M12 7.500V20"/><path d="M12 7.500C10.500 4 7 4.500 7.500 6.500 8 8 12 7.500 12 7.500Zm0 0C13.500 4 17 4.500 16.500 6.500 16 8 12 7.500 12 7.500Z"/>', cal: '<path d="M4 6.500h16V20H4z"/><path d="M4 11h16M8 4v4M16 4v4"/>', flag: '<path d="M6 21V4"/><path d="M6 5h11l-2.500 3.500L17 12H6"/>', coin: '<circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.500 10h5M9.500 14h5"/>', box: '<path d="M4 8l8-4 8 4v8l-8 4-8-4Z"/><path d="M4 8l8 4 8-4M12 12v8"/>', spark: '<path d="M12 3l1.800 5.200L19 10l-5.200 1.800L12 17l-1.800-5.200L5 10l5.200-1.800Z"/><path d="M19 15l.700 2.300L22 18l-2.300.700L19 21l-.700-2.300L16 18l2.300-.700Z"/>', shop: '<path d="M4 10h16v10H4z"/><path d="M3 10l2-5h14l2 5M10 20v-5h4v5"/>' };
   function topVisual() {
     var chips = ['all', 'me', 'fam', 'store'].map(function (k) { var c = SP[k];
-      return '<button type="button" data-sp="' + k + '"' + (S.sp === k ? ' class="on" aria-current="true"' : '') + ' style="--sp:' + c.c + ';--sp-soft:' + c.s + '">' + (k === 'all' ? '<span class="spm" style="background:conic-gradient(var(--s-me) 0 33%,var(--s-fam) 33% 66%,var(--s-store) 66% 100%)"></span>' : (LOOK[k].photo || LOOK[k].icon) ? avatar(k, 30) : '<span class="spm" style="background:var(--sp-soft);color:var(--sp)">' + (k === 'me' ? '나' : k === 'fam' ? '가족' : '가게') + '</span>') + '<span>' + c.name + '</span></button>'; }).join('');
-    var q = [['data-form="book:expense"', 'pen', '지출 적기', 'var(--s-me)', 'var(--s-me-soft)', true], ['data-give="1"', 'gift', '주고받은 돈', 'var(--s-give)', 'var(--s-give-soft,var(--u-soft))', ACC.envelope], ['data-cal="1"', 'cal', '캘린더', 'var(--s-plan)', 'var(--s-plan-soft)', true], ['data-newplan="1"', 'flag', '새 계획', 'var(--s-store)', 'var(--s-store-soft)', ACC.project], ['data-form="book:income"', 'coin', '수입 적기', 'var(--s-me)', 'var(--s-me-soft)', true], ['data-newasset="1"', 'box', '물건 등록', 'var(--s-plan)', 'var(--s-plan-soft)', true], ['data-form="plancost"', 'flag', '계획에 쓴 돈', 'var(--s-plan)', 'var(--s-plan-soft)', ACC.project], ['data-form="biz"', 'shop', '가게 매출', 'var(--s-store)', 'var(--s-store-soft)', ACC.business], ['data-bulk="1"', 'spark', 'AI로 한꺼번에', 'var(--u-acc)', 'var(--u-soft)', true]].filter(function (x) { return x[5]; });
-    return '<div class="spchips" role="group" aria-label="공간 고르기">' + chips + '</div><div id="ds-qa-slot" data-ds-new="2026-11-19"></div>'
+      return '<button type="button" data-sp="' + k + '"' + (S.sp === k ? ' class="on" aria-current="true"' : '') + ' style="--sp:' + c.c + ';--sp-soft:' + c.s + '">' + (k === 'all' ? '<span class="spm" style="background:conic-gradient(var(--s-me) 0 33%,var(--s-fam) 33% 66%,var(--s-store) 66% 100%)"></span>' : (LOOK[k].photo || LOOK[k].icon) ? avatar(k, 30) : '<span class="spm" style="background:var(--sp-soft);color:var(--sp)">' + (k === 'me' ? '나' : k === 'fam' ? '가족' : '사업') + '</span>') + '<span>' + c.name + '</span></button>'; }).join('');
+    var q = [['data-form="book:expense"', 'pen', '지출 적기', 'var(--s-me)', 'var(--s-me-soft)', true], ['data-give="1"', 'gift', '주고받은 돈', 'var(--s-give)', 'var(--s-give-soft,var(--u-soft))', ACC.envelope], ['data-cal="1"', 'cal', '캘린더', 'var(--s-plan)', 'var(--s-plan-soft)', true], ['data-newplan="1"', 'flag', '새 계획', 'var(--s-store)', 'var(--s-store-soft)', ACC.project], ['data-form="book:income"', 'coin', '수입 적기', 'var(--s-me)', 'var(--s-me-soft)', true], ['data-newasset="1"', 'box', '물건 등록', 'var(--s-plan)', 'var(--s-plan-soft)', true], ['data-form="plancost"', 'flag', '계획에 쓴 돈', 'var(--s-plan)', 'var(--s-plan-soft)', ACC.project], ['data-form="biz"', 'shop', '사업 매출', 'var(--s-store)', 'var(--s-store-soft)', ACC.business], ['data-bulk="1"', 'spark', 'AI로 한꺼번에', 'var(--u-acc)', 'var(--u-soft)', true]].filter(function (x) { return x[5]; });
+    var addm = S.sp === 'fam' ? '<button type="button" class="memadd" data-addmem="fam"' + ' data-ds-new="2026-11-19"><span aria-hidden="true">＋</span>가족 구성원 추가</button>' : S.sp === 'store' ? '<button type="button" class="memadd" data-addmem="store" data-ds-new="2026-11-19"><span aria-hidden="true">＋</span>사업 구성원 추가</button>' : '';
+    return '<div class="spchips" role="group" aria-label="공간 고르기">' + chips + '</div>' + addm + '<div id="ds-qa-slot" data-ds-new="2026-11-19"></div>'
       + '<div class="quick" role="group" aria-label="바로 기록하기">' + q.map(function (x) { return '<button type="button" ' + x[0] + '><span class="qi" style="background:' + x[4] + ';color:' + x[3] + '"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + QIC[x[1]] + '</svg></span><b>' + x[2] + '</b></button>'; }).join('') + '</div>';
   }
   function render() {
@@ -537,7 +538,7 @@
       var sp = mySpend(S.mym), inc = myIncome(S.mym);
       body = monthNav() + '<div class="grid2"><div class="card" style="gap:2px"><span class="sub">지출 (고정비 포함)</span><b class="mid">' + W(sp) + '</b></div><div class="card" style="gap:2px"><span class="sub">수입</span><b class="mid pos">' + W(inc) + '</b></div></div>'
         + '<div class="row"><b style="font-size:15px">' + rows.length + '줄</b><span style="display:flex;gap:6px"><button type="button" class="pill" data-form="book:expense">+ 지출</button><button type="button" class="pill" data-form="book:income">+ 수입</button></span></div>'
-        + (rows.length ? '<div class="list">' + rows.map(function (r) { var inc2 = r.kind === 'income'; return editBtn('data-ebook', r.id, esc(r.memo || CATN[r.category] || '기록'), dLabel(r.date) + ' · ' + esc(CATN[r.category] || r.category) + (r.link ? ' · 내 가게에서' : ''), '<b class="' + (inc2 ? 'pos' : '') + '" style="flex:none">' + (inc2 ? '+' : '') + W(r.amount) + '</b>'); }).join('') + '</div>' : empty('이 달에 적은 기록이 없습니다', ''));
+        + (rows.length ? '<div class="list">' + rows.map(function (r) { var inc2 = r.kind === 'income'; return editBtn('data-ebook', r.id, esc(r.memo || CATN[r.category] || '기록'), dLabel(r.date) + ' · ' + esc(CATN[r.category] || r.category) + (r.link ? ' · 내 사업에서' : ''), '<b class="' + (inc2 ? 'pos' : '') + '" style="flex:none">' + (inc2 ? '+' : '') + W(r.amount) + '</b>'); }).join('') + '</div>' : empty('이 달에 적은 기록이 없습니다', ''));
     } else if (S.mtab === 'fixed') {
       var fx = X.assets.filter(function (a) { return isFixed(a) && held(a); }), y = NOW.getFullYear(), m = NOW.getMonth() + 1;
       body = '<div class="row"><b style="font-size:15px">매달 나가는 돈 ' + fx.length + '개</b><span style="display:flex;gap:6px"><button type="button" class="pill" data-newfixed="fixedcost">+ 고정비</button><button type="button" class="pill" data-newfixed="loan">+ 대출</button></span></div>'
@@ -673,8 +674,18 @@
       + '<div class="grid2">' + F('fDate', '날짜', '<input id="fDate" type="date" value="' + esc(C.sel) + '">') + F('fTime', '시각 (선택)', '<input id="fTime" type="time">') + '</div>'
       + '<button type="button" class="btn" data-upd="cal">더하기</button><span class="sub" style="text-align:center">「나」 공간의 일정으로 캘린더에 저장됩니다.</span>');
   }
+  function sheetBizInvite() {
+    if (!X.pid) { lcManage('staff'); return; }
+    var pf = X.profiles.filter(function (p) { return p.id === X.pid; })[0] || {};
+    if (pf.user_id && pf.user_id !== UID) { toast('사업장을 만든 분만 구성원을 추가할 수 있습니다'); return; }
+    openSheet('<span class="grip"></span><div class="sh-h"><b>사업 구성원 추가</b>' + XB + '</div>'
+      + '<span class="sub">' + esc(pf.name || '내 사업') + '</span>'
+      + F('fEmail', '함께 쓸 분의 가입 이메일', '<input id="fEmail" type="email" autocomplete="off" placeholder="name@example.com">')
+      + F('fPerm', '할 수 있는 일', '<select id="fPerm" class="sel"><option value="edit">보고 기록하기</option><option value="view">보기만</option></select>')
+      + '<button type="button" class="btn" data-upd="bizinv">초대 메일 보내기</button><span class="sub">함께 쓸 분의 동의를 받고 이메일을 넣어 주시길 바랍니다. 초대받은 분은 이 사업장의 기록만 보고, 사업장을 만들거나 지울 수는 없습니다. 초대는 30일 동안 유효합니다.</span>');
+  }
   function sheetInvite() {
-    openSheet('<span class="grip"></span><div class="sh-h"><b>가족 초대하기</b>' + XB + '</div>'
+    openSheet('<span class="grip"></span><div class="sh-h"><b>가족 구성원 추가</b>' + XB + '</div>'
       + F('fEmail', '가족의 가입 이메일', '<input id="fEmail" type="email" autocomplete="off" placeholder="name@example.com">')
       + '<button type="button" class="btn" data-upd="invite">초대 링크 만들기</button><span class="sub">만든 링크를 가족에게 보내면, 가족이 로그인한 뒤 수락합니다. 링크는 그 이메일로 가입한 사람만 쓸 수 있습니다.</span><div id="invOut"></div>');
   }
@@ -695,7 +706,7 @@
     S.edit = ex ? ex.id : null;
     openSheet('<span class="grip"></span><div class="sh-h"><b>' + mLabel(ym) + ' 생활비로 가져간 돈</b>' + XB + '</div>'
       + F('fAmt', '금액', numIn('fAmt', ex && ex.amount)) + F('fDate', '날짜', '<input id="fDate" type="date" value="' + esc(ex ? ex.date : TODAY) + '">')
-      + '<span class="sub">가게 비용으로 세지 않고, 내 가계부 수입(사업소득)으로 한 번만 남깁니다.' + (ex ? ' 이미 적어 둔 금액을 고칩니다.' : '') + '</span>'
+      + '<span class="sub">사업 비용으로 세지 않고, 내 가계부 수입(사업소득)으로 한 번만 남깁니다.' + (ex ? ' 이미 적어 둔 금액을 고칩니다.' : '') + '</span>'
       + '<button type="button" class="btn" data-upd="draw">저장</button>');
   }
 
@@ -784,6 +795,14 @@
       } else if (kind === 'cal') {
         var t4 = val('fTitle'), d4 = val('fDate'), tm4 = val('fTime'); if (!t4) throw new Error('일정 이름을 적어 주시길 바랍니다'); if (!okDate(d4)) throw new Error('날짜를 골라 주시길 바랍니다');
         var rc = await sb.from('ds_calendar_items').insert({ day: d4, at_time: /^\d{2}:\d{2}$/.test(tm4) ? tm4 : null, title: t4.slice(0, 80), kind: 'event' }).select('id,day,at_time,title,kind,done').single(); if (rc.error) throw rc.error; X.cal.push(rc.data); C.sel = d4;
+      } else if (kind === 'bizinv') {
+        var be = val('fEmail').toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(be)) throw new Error('이메일을 다시 확인해 주시길 바랍니다');
+        var lv = val('fPerm') === 'view' ? 'view' : 'edit', pm = {}; ['report', 'entry', 'inv', 'fix', 'asset', 'tax', 'ar', 'goal', 'cats'].forEach(function (k) { pm[k] = lv; });
+        var rbi = await sb.rpc('biz_invite_email_create', { p_profile: X.pid, p_email: be, p_perms: pm, p_label: '' });
+        if (rbi.error) { var mm = rbi.error.message || ''; if (/ALREADY_MASTER/.test(mm)) throw new Error('내 이메일로는 초대할 수 없습니다'); if (/TOO_MANY/.test(mm)) throw new Error('초대를 더 만들 수 없습니다. 쓰지 않는 초대를 정리해 주시길 바랍니다'); throw rbi.error; }
+        var sent = false; try { var rm = await sb.functions.invoke('biz-invite-mail', { body: { invite_id: rbi.data } }); sent = !!(rm && !rm.error && rm.data && rm.data.ok); } catch (e2) { }
+        closeSheet(); toast(sent ? '초대 메일을 보냈습니다' : '초대는 만들었지만 메일을 보내지 못했습니다. 잠시 뒤 다시 시도해 주시길 바랍니다');
+        S.busy = false; return;
       } else if (kind === 'invite') {
         var em = val('fEmail').toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) throw new Error('이메일을 다시 확인해 주시길 바랍니다');
         var ri2 = await AS().rpc('household_invite', { p_email: em }); if (ri2.error) throw ri2.error;
@@ -804,7 +823,7 @@
         var link5 = 'biz:' + X.pid + ':' + YM + ':draw';
         if (S.edit) { var ex = X.book.filter(function (x) { return x.id === S.edit; })[0], nv5 = Object.assign({}, ex, { amount: a5, date: d5, updatedAt: now }); await syncOp('book', ex.id, nv5); Object.assign(ex, nv5); }
         else {
-          var id5 = 'bk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8), row5 = { id: id5, type: 'entry', kind: 'income', date: d5, amount: a5, category: 'biz', memo: '[내 가게] 생활비로 가져감', link: /^biz:[0-9a-f-]{36}:\d{4}-\d{2}:draw$/.test(link5) ? link5 : undefined, createdAt: now };
+          var id5 = 'bk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8), row5 = { id: id5, type: 'entry', kind: 'income', date: d5, amount: a5, category: 'biz', memo: '[내 사업] 생활비로 가져감', link: /^biz:[0-9a-f-]{36}:\d{4}-\d{2}:draw$/.test(link5) ? link5 : undefined, createdAt: now };
           if (!row5.link) delete row5.link;
           await syncOp('book', id5, row5); X.book.push(row5);
         }
@@ -1010,7 +1029,7 @@
       return (/^\/cv\//.test(x[0]) ? '<p class="sub" style="margin:8px 2px -2px;font-weight:700">종료 예정 서비스 · 2026년 12월 19일</p>' : '') + (x[0] ? '<a class="opt" href="' + x[0] + '" style="text-decoration:none;color:inherit">' + inner + '</a>' : '<button type="button" class="opt" data-close="1" aria-current="page">' + inner + '</button>'); }).join(''));
   }
   function sheetAdd() {
-    var o = [['book:expense', '지출', '내 가계부에 남습니다', 'var(--s-me)'], ['book:income', '수입', '월급 · 용돈 · 환급', 'var(--u-ok)'], ['give', '주고받은 돈', '경조사 · 빌린 돈 · 대신 낸 돈 · 용돈 · 선물', 'var(--s-give)'], ['newasset', '물건 · 자산 등록', '가진 물건 · 통장 · 고정비', 'var(--s-me)'], ['plancost', '계획에 쓴 돈', '고른 계획의 쓴 돈으로', 'var(--s-plan)'], ['biz', '가게 매출 · 비용', X.pid ? '매출·손익 장부에 남습니다' : '사업장이 있어야 합니다', 'var(--s-store)']].filter(function (x) { return x[0] === 'give' ? ACC.envelope : x[0] === 'plancost' ? ACC.project : x[0] === 'biz' ? ACC.business : true; });
+    var o = [['book:expense', '지출', '내 가계부에 남습니다', 'var(--s-me)'], ['book:income', '수입', '월급 · 용돈 · 환급', 'var(--u-ok)'], ['give', '주고받은 돈', '경조사 · 빌린 돈 · 대신 낸 돈 · 용돈 · 선물', 'var(--s-give)'], ['newasset', '물건 · 자산 등록', '가진 물건 · 통장 · 고정비', 'var(--s-me)'], ['plancost', '계획에 쓴 돈', '고른 계획의 쓴 돈으로', 'var(--s-plan)'], ['biz', '사업 매출 · 비용', X.pid ? '매출·손익 장부에 남습니다' : '사업장이 있어야 합니다', 'var(--s-store)']].filter(function (x) { return x[0] === 'give' ? ACC.envelope : x[0] === 'plancost' ? ACC.project : x[0] === 'biz' ? ACC.business : true; });
     openSheet('<span class="grip"></span><div class="sh-h"><b>무엇을 적으시겠습니까?</b>' + XB + '</div><button type="button" class="opt" data-bulk="1"><i class="dot" style="background:var(--u-acc)"></i><span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16.5px">AI로 한꺼번에 넣기</b><span class="sub">가진 파일과 명령어를 AI에 올리고 결과만 붙여 넣기</span></span></button>' + o.map(function (x) {
       return '<button type="button" class="opt" ' + (x[0] === 'newasset' ? 'data-newasset="1"' : 'data-form="' + x[0] + '"') + '><i class="dot" style="background:' + x[3] + '"></i><span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16.5px">' + x[1] + '</b><span class="sub">' + x[2] + '</span></span></button>'; }).join(''));
   }
@@ -1052,7 +1071,7 @@
     if (!X.pid) return sheetNewBiz();
     var cats = X.cats.filter(function (c) { return !c.archived; }), KN = { revenue: '매출', cogs: '원가', expense: '비용' };
     if (!cats.length) return sheetNewCat();
-    openSheet('<span class="grip"></span><div class="sh-h"><b>가게 매출 · 비용</b>' + XB + '</div>'
+    openSheet('<span class="grip"></span><div class="sh-h"><b>사업 매출 · 비용</b>' + XB + '</div>'
       + F('fCat', '분류', '<select id="fCat" class="sel">' + ['revenue', 'cogs', 'expense'].map(function (k) { var cs = cats.filter(function (c) { return c.kind === k; }); return cs.length ? '<optgroup label="' + KN[k] + '">' + cs.map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; }).join('') + '</optgroup>' : ''; }).join('') + '</select>')
       + '<div class="grid2">' + F('fAmt', '금액', amountIn()) + F('fDate', '날짜', dateIn()) + '</div>'
       + F('fMemo', '메모 (선택)', '<input id="fMemo" type="text" maxlength="200" autocomplete="off">')
@@ -1068,11 +1087,11 @@
       + '<input type="hidden" id="fSp" value="' + sp + '"><button type="button" class="btn" data-save="plan">계획 만들기</button><span class="sub" style="text-align:center">할 일은 만든 뒤 계획 안에서 더합니다.</span>');
   }
 
-  /* ---------- AI로 한꺼번에 넣기(2026-11-19 대표 지시: 지출 · 수입 · 주고받은 돈 · 물건 · 가게 매출 · 비용을 한 번에) ----------
+  /* ---------- AI로 한꺼번에 넣기(2026-11-19 대표 지시: 지출 · 수입 · 주고받은 돈 · 물건 · 사업 매출 · 비용을 한 번에) ----------
      가진 파일 + 복사한 명령어를 AI에 올리고, AI가 돌려준 JSON 하나를 붙여 넣으면 종류마다 나눠 보여 주고 「넣기」 한 번으로 모두 새 기록으로 더합니다.
      있던 기록은 고치거나 지우지 않습니다. 같은 날짜 · 금액 · 내용의 기록이 이미 있으면 빼고 넣습니다. */
   var BK = { groups: null, flags: {} };
-  var BKIND = [['expense', '지출'], ['income', '수입'], ['give', '주고받은 돈'], ['asset', '물건'], ['store', '가게 매출 · 비용']];
+  var BKIND = [['expense', '지출'], ['income', '수입'], ['give', '주고받은 돈'], ['asset', '물건'], ['store', '사업 매출 · 비용']];
   function bulkPrompt() {
     var L = [];
     L.push('함께 올린 자료(엑셀 · CSV · 통장 · 카드 내역 · 사진 · 메모)에서 돈 기록을 찾아, 아래 형식의 JSON 하나로만 답해 주시길 바랍니다. 설명 없이 JSON만, 코드 블록 하나로 답합니다.');
@@ -1091,7 +1110,7 @@
     L.push('- income(수입) category: ' + INC.map(function (c) { return c[1]; }).join(' / ') + ' 중 하나');
     L.push('- give(주고받은 돈) type: ' + GTYPES.join(' / ') + ' 중 하나. event(경조사일 때만): ' + EKIND.map(function (k) { return k[1]; }).join(' / ') + '. direction: 내가 낸 돈이면 "보냄", 내가 받은 돈이면 "받음". person: 상대 이름 또는 모임 이름');
     L.push('- asset(가진 물건 · 자산) category: ' + ASSET_CATS.map(function (c) { return c[1]; }).join(' / ') + ' 중 하나. date: 산 날, price: 산 값');
-    L.push('- store(가게 장부) kind: 매출 / 원가 / 비용 중 하나. category: 그 안의 분류 이름(예: 카드 매출 · 재료비 · 임대료)');
+    L.push('- store(사업 장부) kind: 매출 / 원가 / 비용 중 하나. category: 그 안의 분류 이름(예: 카드 매출 · 재료비 · 임대료)');
     L.push('');
     L.push('[규칙]');
     L.push('1. 자료에 실제로 있는 기록만 옮깁니다. 없는 값을 짐작해서 채우지 않습니다.');
@@ -1104,7 +1123,7 @@
   function bkNum(v) { var n = Number(String(v == null ? '' : v).replace(/[^0-9.]/g, '')); return isFinite(n) && n > 0 ? Math.round(n) : 0; }
   function bkDate(v) { var m = String(v || '').trim().match(/^(\d{4})[.\-\/ 년]*(\d{1,2})[.\-\/ 월]*(\d{1,2})/); if (!m) return ''; var d = m[1] + '-' + pad(+m[2]) + '-' + pad(+m[3]); return okDate(d) ? d : ''; }
   function bkCat(list, v, dflt) { v = String(v || '').trim(); var hit = list.filter(function (c) { return c[0] === v || c[1] === v; })[0] || list.filter(function (c) { return v && (c[1].indexOf(v) >= 0 || v.indexOf(c[1].split('·')[0]) >= 0); })[0]; return hit ? hit[0] : dflt; }
-  var BKEY = { expense: ['expense', '지출'], income: ['income', '수입'], give: ['give', '주고받은 돈', '주고받은돈', '경조사'], asset: ['asset', '물건', '자산'], store: ['store', '가게', '가게 매출', '매출']};
+  var BKEY = { expense: ['expense', '지출'], income: ['income', '수입'], give: ['give', '주고받은 돈', '주고받은돈', '경조사'], asset: ['asset', '물건', '자산'], store: ['store', '가게', '사업 매출', '매출']};
   function bulkParse(text) {
     var t = String(text || '').trim(), fm = t.match(/```(?:json)?\s*([\s\S]*?)```/i); if (fm) t = fm[1].trim();
     var a = t.indexOf('{'), b = t.lastIndexOf('}'); if (a < 0 || b <= a) return null;
@@ -1145,7 +1164,7 @@
       o.date = bkDate(r.date || r['날짜']); o.amount = bkNum(r.amount != null ? r.amount : r['금액']); o.memo = String(r.memo || r['메모'] || '').slice(0, 200);
       var kv = String(r.kind || r['구분'] || '').trim(); o.kind = /매출|revenue/.test(kv) ? 'revenue' : /원가|재료|cogs/.test(kv) ? 'cogs' : 'expense';
       o.catName = String(r.category || r['분류'] || '').trim().slice(0, 40) || ({ revenue: '매출', cogs: '재료비', expense: '운영비' })[o.kind];
-      if (!ACC.business) o.err = '가게 장부를 쓸 수 없는 계정'; else if (!X.pid) o.err = '사업장이 없음(먼저 가게를 만드시길 바랍니다)'; else if (!o.date) o.err = '날짜'; else if (!o.amount || o.amount >= 1000000000000) o.err = '금액';
+      if (!ACC.business) o.err = '사업 장부를 쓸 수 없는 계정'; else if (!X.pid) o.err = '사업장이 없음(먼저 사업장을 만드시길 바랍니다)'; else if (!o.date) o.err = '날짜'; else if (!o.amount || o.amount >= 1000000000000) o.err = '금액';
       if (!o.err) { var cat = X.cats.filter(function (c) { return !c.archived && c.kind === o.kind && c.name === o.catName; })[0]; o.dup = !!cat && X.biz.some(function (x) { return x.category_id === cat.id && x.entry_date === o.date && +x.amount === o.amount && (x.memo || '') === (o.memo || ''); }); }
       o.label = o.catName + (o.memo ? ' · ' + o.memo : '');
     }
@@ -1154,7 +1173,7 @@
   function sheetBulk(text) {
     BK.groups = null;
     openSheet('<span class="grip"></span><div class="sh-h"><b>AI로 한꺼번에 넣기</b>' + XB + '</div>'
-      + '<span class="sub">지출 · 수입 · 주고받은 돈 · 물건 · 가게 매출 · 비용을 한 번에 넣습니다.</span>'
+      + '<span class="sub">지출 · 수입 · 주고받은 돈 · 물건 · 사업 매출 · 비용을 한 번에 넣습니다.</span>'
       + '<ol class="bk-steps"><li><b>명령어 복사</b><span>아래 단추를 누릅니다</span></li><li><b>AI에 올리기</b><span>가지고 있는 파일(엑셀 · 카드 내역 · 사진 · 메모)과 복사한 명령어를 함께 AI에 올립니다</span></li><li><b>결과 붙여 넣기</b><span>AI가 돌려준 결과(.json)를 붙여 넣고 「넣기」를 누르면 끝납니다</span></li></ol>'
       + '<div class="grid2"><button type="button" class="btn" data-bkcopy="1">명령어 복사</button><button type="button" class="btn ghost" data-bkfile="1">결과 파일 고르기</button></div><input type="file" id="bkFile" accept=".json,.txt,application/json,text/plain" hidden>'
       + '<textarea id="bkText" rows="5" placeholder="AI가 돌려준 결과를 여기에 붙여 넣습니다" style="font-family:ui-monospace,Menlo,monospace;font-size:12.5px">' + esc(text || '') + '</textarea>'
@@ -1216,7 +1235,7 @@
           for (var z = 0; z < st.length; z += 200) {
             var rz = await sb.from('biz_entries').insert(st.slice(z, z + 200).map(function (r) { return { user_id: owner, profile_id: X.pid, category_id: r.catId, entry_date: r.date, amount: r.amount, memo: r.memo || null }; })).select('id,category_id,entry_date,amount,memo'); if (rz.error) throw rz.error; (rz.data || []).forEach(function (x) { X.biz.push(x); }); done += (rz.data || []).length; prog();
           }
-        } catch (e4) { fails.push('가게 매출 · 비용'); }
+        } catch (e4) { fails.push('사업 매출 · 비용'); }
       }
     } finally { S.busy = false; }
     BK.groups = null; closeSheet(); render();
@@ -1266,7 +1285,7 @@
     [/^(?:전체|모두|전체\s*공간|장부)$/, '전체 보기', function () { setSpace('all'); tabOn('dash'); go('dash'); }],
     [/^(?:나|내\s*공간|내\s*장부|나\s*공간)$/, '「나」 공간', function () { setSpace('me'); }],
     [/^(?:우리\s*가족|가족|가족\s*공간)$/, '「우리 가족」 공간', function () { setSpace('fam'); }],
-    [/^(?:내\s*가게|가게|가게\s*공간|사업장?)$/, '「내 가게」 공간', function () { setSpace('store'); }],
+    [/^(?:내\s*가게|내\s*사업|가게|가게\s*공간|사업장?)$/, '「내 사업」 공간', function () { setSpace('store'); }],
     [/대시\s*보드|첫\s*화면|요약/, '대시보드', function () { tabOn('dash'); go('dash'); }],
     [/보고서|리포트|통계|분석/, '보고서', function () { tabOn('report'); go('report'); }],
     [/공간\s*(?:꾸미|그림|색|사진|아이콘)|꾸미기/, '공간 꾸미기', function () { if (S.sp === 'all') setSpace('fam'); tabOn('settings'); go('settings'); }],
@@ -1275,8 +1294,8 @@
     [/고정비|구독|정기\s*결제|매달\s*나가는\s*돈|대출/, '고정비', function () { lcManage('fixed'); }],
     [/자산|물건|내\s*물건|가진\s*것/, '자산 · 물건 목록', function () { lcManage('asset'); }],
     [/함께\s*쓰는\s*사람|가족\s*(?:목록|구성원|관리)|구성원/, '함께 쓰는 사람', function () { lcManage('people'); }],
-    [/직원|동료|가게\s*사람/, '가게를 함께 쓰는 사람', function () { lcManage('staff'); }],
-    [/분류|카테고리|항목\s*관리/, '가게 분류', function () { lcManage('cats'); }],
+    [/직원|동료|가게\s*사람/, '사업을 함께 쓰는 사람', function () { lcManage('staff'); }],
+    [/분류|카테고리|항목\s*관리/, '사업 분류', function () { lcManage('cats'); }],
     [/매출|손익|가게\s*(?:기록|장부|비용)|영업이익/, '매출 · 비용', function () { lcManage('biz'); }],
     [/빌린\s*돈/, '주고받은 돈 · 빌린 돈', function () { S.giveType = '빌린 돈'; go('give'); }],
     [/빌려\s*준\s*돈/, '주고받은 돈 · 빌려준 돈', function () { S.giveType = '빌려준 돈'; go('give'); }],
@@ -1303,7 +1322,7 @@
     X.items.forEach(function (i) { tryOne('item', i.id, i.title, i.type === 'cost' ? '계획에 쓴 돈' : '할 일'); });
     X.cal.forEach(function (c) { tryOne('cal', c.id, c.title, '일정'); });
     X.env.forEach(function (r) { tryOne('give', r.id, r.person, '주고받은 돈'); });
-    X.biz.forEach(function (b) { if (b.memo) tryOne('biz', b.id, b.memo, '가게 기록'); });
+    X.biz.forEach(function (b) { if (b.memo) tryOne('biz', b.id, b.memo, '사업 기록'); });
     X.book.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 400).forEach(function (b) { if (b.memo) tryOne('book', b.id, b.memo, '가계부 기록'); });
     return best;
   }
@@ -1367,17 +1386,17 @@
       if (/계획|프로젝트/.test(t)) return ok('새 계획 만들기 창 열기', function () { sheetNewPlan(S.sp === 'all' ? 'me' : S.sp); });
       if (/일정|약속|캘린더/.test(t)) return ok('일정 더하기 창 열기', function () { C.on = { me: true, fam: true, store: true }; go('cal'); newCal(); });
       if (/가족|식구/.test(t) && /초대/.test(t)) return ok('가족 초대 창 열기', function () { lcManage('people'); sheetInvite(); });
-      if (/직원|동료/.test(t)) return ok('가게를 함께 쓰는 사람 화면 열기', function () { lcManage('staff'); });
+      if (/직원|동료/.test(t)) return ok('사업을 함께 쓰는 사람 화면 열기', function () { lcManage('staff'); });
       if (/분류|카테고리/.test(t)) return ok(X.pid ? '분류 더하기 창 열기' : '사업장 만들기 창 열기', function () { lcManage('cats'); X.pid ? sheetNewCat() : sheetNewBiz(); });
       if (/사업장|가게\s*(?:만들|등록|추가)/.test(t)) return ok('사업장 만들기 창 열기', function () { setSpace('store'); sheetNewBiz(); });
-      if (/매출|가게\s*(?:수입|비용|지출)|원가|재료비/.test(t)) return ok(X.pid ? '가게 매출 · 비용 적기 창 열기' : '사업장 만들기 창 열기', function () { if (!X.pid) { setSpace('store'); return sheetNewBiz(); } formBiz(); });
-      if (/가져간\s*돈|생활비로/.test(t)) return ok('가게에서 가져간 돈 적기 창 열기', function () { setSpace('store'); sheetDraw(); });
+      if (/매출|가게\s*(?:수입|비용|지출)|원가|재료비/.test(t)) return ok(X.pid ? '사업 매출 · 비용 적기 창 열기' : '사업장 만들기 창 열기', function () { if (!X.pid) { setSpace('store'); return sheetNewBiz(); } formBiz(); });
+      if (/가져간\s*돈|생활비로/.test(t)) return ok('사업에서 가져간 돈 적기 창 열기', function () { setSpace('store'); sheetDraw(); });
       if (/경조사|축의|부의|조의/.test(t)) return ok('경조사 적기 창 열기', function () { formGive('경조사', who); });
       if (/주고\s*받/.test(t)) return ok('주고받은 돈 적기 창 열기', function () { formGive('경조사', who); });
       if (/수입|월급|용돈\s*받/.test(t)) return ok('수입 적기 창 열기', function () { formBook('income'); });
       if (/지출|쓴\s*돈|가계부/.test(t)) return ok('지출 적기 창 열기', function () { formBook('expense'); });
     }
-    if (/가져간\s*돈|생활비로\s*가져/.test(t)) return ok('가게에서 가져간 돈 적기 창 열기', function () { setSpace('store'); sheetDraw(); if (am) fillV('fAmt', String(am)); });
+    if (/가져간\s*돈|생활비로\s*가져/.test(t)) return ok('사업에서 가져간 돈 적기 창 열기', function () { setSpace('store'); sheetDraw(); if (am) fillV('fAmt', String(am)); });
     /* 6) 열기: 금액이 없고, 화면 이름만 있거나 「열기 · 보기」가 붙은 글 */
     if (!am && (vOpen || t.replace(/\s+/g, '').length <= 9)) {
       var core = t.replace(/(?:을|를|으로|로|에|좀|화면|창)?\s*(?:열기|열어\s*줘?|보기|보여\s*줘?|가기|가\s*줘|이동|확인|목록|내역)\s*$/, '').trim() || t;
@@ -1530,6 +1549,7 @@
     if (b.hasAttribute('data-newcal')) return newCal();
     if (b.hasAttribute('data-delcal')) { S.edit = b.getAttribute('data-delcal'); return del('cal', b); }
     if (b.hasAttribute('data-invite')) return sheetInvite();
+    if (b.hasAttribute('data-addmem')) { if (b.getAttribute('data-addmem') === 'store') return sheetBizInvite(); lcManage('people'); return sheetInvite(); }
     if (b.hasAttribute('data-newbiz')) return sheetNewBiz();
     if (b.hasAttribute('data-newcat')) return sheetNewCat();
     if (b.hasAttribute('data-draw')) return sheetDraw();

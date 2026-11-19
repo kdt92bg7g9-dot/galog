@@ -212,3 +212,9 @@ html[data-semteo][data-ds-theme="dark"] .fab{color:#141019}
 .bk-g{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid var(--u-hair);border-radius:16px;background:var(--u-surf)}
 .bk-n{color:var(--u-acc);font-size:14.5px}
 .bk-r{display:grid;grid-template-columns:44px 1fr auto;gap:8px;font-size:13.5px;color:var(--u-ink2)}.bk-l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--u-ink)}
+
+/* 공간 칩 아래 구성원 추가 · 3칸 숫자 잘림 방지 (2026-11-19) */
+.memadd{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;min-height:40px;margin:-2px 0 2px;padding:0 14px;border-radius:999px;border:1px dashed var(--u-hair2);background:var(--u-surf);color:var(--u-ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.memadd span{color:var(--u-acc);font-size:16px;line-height:1}
+.memadd:active{transform:scale(.97)}
+.kv3 .mid{font-size:clamp(13px,4.1vw,19px);white-space:nowrap;letter-spacing:-.3px;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}

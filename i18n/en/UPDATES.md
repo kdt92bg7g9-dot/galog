@@ -1,3 +1,7 @@
+## v3.53.225 — Add members right from Ledger (2026-11-19)
+
+- Pick the family space to see "Add family member", or the business space to see "Add business member".
+- The shop space is now called "My business", and amounts in the business summary no longer wrap.
 ## v3.53.224 — Login and beta notice now use Galog colors (2026-11-19)
 
 - The leftover purple on the login screen, the consent checklist, and the BETA notice now uses Galog's colors.
