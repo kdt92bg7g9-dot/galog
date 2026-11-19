@@ -1,3 +1,6 @@
+## v3.53.261 — Space colors now apply right away (2026-11-20)
+
+- Fixed an issue where the space color you picked in Settings didn't show on tab underlines, buttons, and bars.
 ## v3.53.260 — Prepare plans together with your family (2026-11-20)
 
 - Invite people to a plan from “People in this plan”, using a linked account or email. They join by tapping “Join” on their ledger dashboard.

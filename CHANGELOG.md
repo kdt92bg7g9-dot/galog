@@ -1,3 +1,6 @@
+## v3.53.261 (2026-11-20)
+- 장부: applyColors 가 --s-me · --s-fam · --s-store 를 'important' 로 넣음 — garok-colors.css 의 !important 기본색이 고른 공간 색을 덮던 문제(2026-11-19 색 통일 이후).
+
 ## v3.53.260 — 장부 계획: 함께하는 사람(부르기 · 권한 · 빼기 · 나오기 · 함께하자는 요청) · 할 일/지출 말풍선(scope proj) — sql/1220 실행 전 (2026-11-20)
 - 대표 지시 「계획 말풍선 · 계획 함께 관리 둘 다 구현」. 함께하기 서버 함수는 sql/1181 · 1183 그대로(ds_proj_members_list · ds_proj_add_linked · ds_proj_invite · ds_proj_member_set · ds_proj_invites_mine · ds_proj_invite_answer) — 옛 계획서(project/app.js memBox · invBox)와 같은 흐름을 장부 모양으로 옮김.
 - semteo/app.js: pmemBox(계획 화면 「함께하는 사람」 칩 + 「+ 함께할 사람」), sheetPlanPeople(연결된 계정에서 더하기 · 메일로 부르기 · 권한 바꾸기 · 빼기), pinvBox(대시보드 계획 위 「함께하자는 계획」 거절/함께하기), 보기만 권한이면 기록 단추를 감춤, 계획 수정은 만든 사람만. 딥 링크 ?plan= · ?note=proj||계획|줄.

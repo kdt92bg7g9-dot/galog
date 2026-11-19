@@ -374,9 +374,10 @@
       var base = (S.sp === k && S.spid ? lookOf(k, S.spid) : LOOK[k]).color;
       if (!base) { st.removeProperty('--s-' + k); st.removeProperty('--s-' + k + '-soft'); if (k === 'store') st.removeProperty('--s-store-2'); return; }
       var c = fit(base, dkm), r = hexRgb(c);
-      st.setProperty('--s-' + k, c);
-      st.setProperty('--s-' + k + '-soft', 'rgba(' + r.join(',') + ',' + (dkm ? 0.18 : 0.12) + ')');
-      if (k === 'store') st.setProperty('--s-store-2', 'rgba(' + r.join(',') + ',' + (dkm ? 0.45 : 0.38) + ')');
+      /* 'important' — 가록 기본색(garok-colors.css)이 !important 라 이렇게 써야 고른 공간 색이 실제로 입혀집니다(2026-11-20 대표 「이거 작동하는 거 맞아?」) */
+      st.setProperty('--s-' + k, c, 'important');
+      st.setProperty('--s-' + k + '-soft', 'rgba(' + r.join(',') + ',' + (dkm ? 0.18 : 0.12) + ')', 'important');
+      if (k === 'store') st.setProperty('--s-store-2', 'rgba(' + r.join(',') + ',' + (dkm ? 0.45 : 0.38) + ')', 'important');
     });
   }
   new MutationObserver(applyColors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-ds-theme'] });
