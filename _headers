@@ -103,6 +103,9 @@
 /datasmith-community-consent.js
   Cache-Control: public, max-age=31536000, immutable
 
+/datasmith-ending.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /datasmith-fax.js
   Cache-Control: public, max-age=31536000, immutable
 

@@ -117,7 +117,17 @@
     /* 2026-11-19 대표 결정: 장부 · 돌봄만 남기고 이력서 · 스포츠는 30일 뒤(12월 19일) 종료 — 홈에는 둘만 놓고, 종료 예정 서비스는 아래에 접어 둠 */
     var END = { cv: 1, workout: 1 };
     box.innerHTML = head + PICK.filter(function (x) { return !END[x[0]]; }).map(card).join('')
-      + ((Date.now() >= Date.parse('2026-12-19T00:00:00+09:00')) ? '<p class="pk-endp" style="margin:14px 2px 0;font-size:13.5px;line-height:1.6;color:var(--u-mid,#685F56)">이력서와 스포츠는 2026년 12월 19일에 종료했습니다. 기록은 2027년 1월 18일까지 <a href="/account.html#backup-card" style="color:inherit;font-weight:700">내 계정의 통합 백업</a>으로 내려받을 수 있습니다.</p>' : '<details class="pk-end"><summary>종료 예정 서비스</summary><p>이력서와 스포츠는 2026년 12월 19일에 종료합니다. 그때까지 지금처럼 쓸 수 있고, 내 계정의 통합 백업으로 기록을 내려받을 수 있습니다.</p>' + PICK.filter(function (x) { return END[x[0]]; }).map(card).join('') + '</details>');
+      + ((Date.now() >= Date.parse('2026-12-19T00:00:00+09:00')) ? '<p class="pk-endp" hidden style="margin:14px 2px 0;font-size:13.5px;line-height:1.6;color:var(--u-mid,#685F56)">이력서와 스포츠는 2026년 12월 19일에 종료했습니다. 기록은 2027년 1월 18일까지 <a href="/account.html#backup-card" style="color:inherit;font-weight:700">내 계정의 통합 백업</a>으로 내려받을 수 있습니다.</p>' : '<details class="pk-end" hidden><summary>종료 예정 서비스</summary><p>이력서와 스포츠는 2026년 12월 19일에 종료합니다. 그때까지 지금처럼 쓸 수 있고, 내 계정의 통합 백업으로 기록을 내려받을 수 있습니다.</p>' + PICK.filter(function (x) { return END[x[0]]; }).map(card).join('') + '</details>');
+    /* 종료 예정 서비스는 그 서비스에 기록이 있는 회원에게만 보입니다(2026-11-19 대표 지시 — 새로 가입한 회원에게는 보이지 않음, datasmith-ending.js) */
+    (function () {
+      var E = window.DS_ENDING; if (!E) return;
+      E.check().then(function (o) {
+        if (!o) return; var any = false;
+        ['cv', 'workout'].forEach(function (k) { var b = box.querySelector('.pk-end [data-pick="' + k + '"]'); if (o[k] === 1) any = true; else if (b) b.remove(); });
+        if (!any) return;
+        var d = box.querySelector('.pk-end'), p2 = box.querySelector('.pk-endp'); if (d) d.hidden = false; if (p2) p2.hidden = false;
+      });
+    })();
     box.addEventListener('click', function (e) {
       if (e.target.closest && e.target.closest('[data-rp]')) { try { window.DS_FAX && window.DS_FAX.open(); } catch (x) {} return; }
       if (e.target.closest && e.target.closest('[data-bell]')) { var bl = document.getElementById('os-bell'); if (bl) bl.click(); return; }

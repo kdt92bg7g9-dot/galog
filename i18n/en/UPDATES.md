@@ -1,3 +1,8 @@
+## v3.53.217 — Notice for services ending soon, and screen fixes (2026-11-19)
+
+- Resume and Sports are closing, so only members who already have records can use them until the end date (December 19, 2026).
+- The one-line button is now labeled “Record,” and the how-to list is organized around Ledger and Care.
+- Fixed the logo being cut off on the Terms and Privacy Policy screens.
 ## v3.53.216 — A wider one-line box (2026-11-19)
 
 - The voice and ? buttons were removed so the one-line box has more room. Tips are still under “How to use” below the box.

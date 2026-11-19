@@ -883,7 +883,7 @@
   function H() { return window.DS_HOME || {}; }
   function say(html) { var m = document.getElementById('ds-qa-msg'); if (m) m.innerHTML = html; }
   function setBusy(on) {
-    busy = on; var b = document.querySelector('#ds-qa button[type=submit]'); if (b) { b.disabled = on; b.textContent = on ? '처리 중' : '적기'; }
+    busy = on; var b = document.querySelector('#ds-qa button[type=submit]'); if (b) { b.disabled = on; b.textContent = on ? '처리 중' : '기록'; }
     if (on) say('<span class="ds-qa-spin" aria-hidden="true"></span>처리 중입니다');
   }
   function insertMemo(o) {
@@ -1077,7 +1077,7 @@
     v = String(v || '').trim(); if (!v) return say(base());
     if (window.DS_LOCAL_CMD) { var lp = null; try { lp = window.DS_LOCAL_CMD(v, true); } catch (e) { lp = null; } if (lp) return say('→ <b>' + esc(String(lp)) + '</b>'); }
     var r = memApply(v, classify(v)), t = r.top;
-    say((r.fixed.length ? '<span class="fx">' + esc(r.fixed.join(', ')) + '</span> ' : '') + (r.ambiguous ? '적기를 누르면 어디에 기록할지 고릅니다' : '→ <b>' + esc(t.svc === 'memo' ? '캘린더 메모' : SVC_KO[t.svc]) + '</b> · ' + esc(t.label) + (locked(t) ? ' <span class="lk">지금 플랜에 없음</span>' : '')));
+    say((r.fixed.length ? '<span class="fx">' + esc(r.fixed.join(', ')) + '</span> ' : '') + (r.ambiguous ? '기록을 누르면 어디에 남길지 고릅니다' : '→ <b>' + esc(t.svc === 'memo' ? '캘린더 메모' : SVC_KO[t.svc]) + '</b> · ' + esc(t.label) + (locked(t) ? ' <span class="lk">지금 플랜에 없음</span>' : '')));
   }
   function base() { return '한 줄로 적으면 알맞은 곳에 바로 기록합니다. <button type="button" class="ds-qa-how">사용법 보기</button>'; }
   var demoT = 0, pt = 0;
@@ -1108,7 +1108,15 @@
       ["월급 300만원 들어옴", "salary $4,200", "「들어옴·받음」은 수입으로 적습니다", "asset", "income"],
       ["용돈 5만원 받음", "got paid $300 freelance", "수입으로 적습니다", "asset", "income"],
       ["노트북 자산 등록", "add laptop to assets", "가진 물건(자산)으로 등록합니다", "asset", "item"],
-      ["이번달 지출 내역", "open budget", "지출 내역 화면을 엽니다", "nav", ""]]],
+      ["이번달 지출 내역", "open budget", "지출 내역 화면을 엽니다", "nav", ""],
+      ["축의금 10만원", "wedding gift $200", "보낸 경조사비", "envelope", "recout"],
+      ["부의금 오만원 보냄", "sent condolence money $100", "보낸 부의금", "envelope", "recout"],
+      ["결혼식 축의금 받음 20만원", "received wedding gift $100", "받은 경조사비", "envelope", "recin"],
+      ["오늘 매출 30만원", "sales $1,200", "매출로 적습니다", "business", "revenue"],
+      ["재료비 8만원", "ingredients $80", "원가로 적습니다", "business", "cogs"],
+      ["임대료 150만원 사업", "shop supplies $30", "가게 비용으로 적습니다", "business", "expense"],
+      ["계획서 만들기", "open project", "새 계획을 만드는 화면을 엽니다", "nav", ""],
+      ["출산 준비 백일해 주사 맞기", "Baby prep: book hospital tour", "그 계획에 할 일로 더합니다", "project", "task"]]],
     ["pet", "돌봄", [
       ["보리 사료 50g", "Bori food 50g", "밥 기록 — 「보리」 자리에 아이 이름", "pet", "food"],
       ["보리 간식 줬음", "gave Bori a treat", "간식 기록", "pet", "food"],
@@ -1122,17 +1130,6 @@
       ["보리 심장사상충 약 먹임", "Bori heartworm pill", "약 기록", "pet", "meds"],
       ["보리 발톱 깎음", "gave Bori a bath", "그루밍 기록(목욕·양치·빗질)", "pet", "groom"],
       ["보리 급여 내역", "Bori feeding history", "그 기록의 목록을 바로 엽니다", "pet", "view"]]],
-    ["envelope", "경조사", [
-      ["축의금 10만원", "wedding gift $200", "보낸 경조사비", "envelope", "recout"],
-      ["부의금 오만원 보냄", "sent condolence money $100", "보낸 부의금", "envelope", "recout"],
-      ["결혼식 축의금 받음 20만원", "received wedding gift $100", "받은 경조사비", "envelope", "recin"]]],
-    ["business", "매출·손익", [
-      ["오늘 매출 30만원", "sales $1,200", "매출로 적습니다", "business", "revenue"],
-      ["재료비 8만원", "ingredients $80", "원가로 적습니다", "business", "cogs"],
-      ["임대료 150만원 사업", "shop supplies $30", "가게 비용으로 적습니다", "business", "expense"]]],
-    ["project", "계획서", [
-      ["계획서 만들기", "open project", "새 계획을 만드는 화면을 엽니다", "nav", ""],
-      ["출산 준비 백일해 주사 맞기", "Baby prep: book hospital tour", "그 계획에 할 일로 더합니다", "project", "task"]]],
     ["cal", "일정 · 메모", [
       ["내일 3시 치과", "dentist tomorrow 3pm", "일정으로 넣을지 알림 메모로 남길지 묻습니다", null, ""],
       ["30분 뒤 빨래 꺼내기", "remind me in 30 min to take out laundry", "그때 알림이 오는 메모", null, ""],
@@ -1145,7 +1142,6 @@
       ["점심 수정", "edit lunch", "가계부 메모의 첫 낱말 + 고치기 — 가장 최근 그 기록", null, ""],
       ["김민수 축의금 수정", "edit Alex wedding gift", "경조사 이름 + 고치기·지우기 — 그 사람의 최근 기록", null, ""],
       ["보리 급여 수정", "edit Bori food", "반려동물 기록을 고치거나 지울 수 있는 목록", null, ""],
-      ["오늘 운동 고치기", "edit today's workout", "가장 최근 운동 기록 고치기(「지워」라고 하면 지우기)", null, ""],
       ["가을 이사 계획 수정", "edit Fall move plan", "계획 이름 + 고치기 — 그 계획의 고치기 창", null, ""]]],
     ["scr", "화면·설정 바로 가기", [
       ["가계부 예산 정하기", "budget limits", "기능 이름 + 열기·정하기·설정 — 그 화면으로 바로", null, ""],
@@ -1179,7 +1175,7 @@
       g[2].forEach(function (r) { var ex = en ? r[1] : r[0]; if (pn) ex = ex.replace(en ? /\bBori\b/g : /보리/g, pn); h += '<button type="button" data-ex="' + esc(ex) + '"><b>' + esc(ex) + '</b><small>' + esc(r[2]) + '</small></button>'; });
       h += '</div></details>';
     });
-    h += '<p class="q" style="margin-top:12px">어디로 갈지 확실하지 않으면 적기 전에 고르게 해 드립니다.</p></div>';
+    h += '<p class="q" style="margin-top:12px">어디로 갈지 확실하지 않으면 기록하기 전에 고르게 해 드립니다.</p></div>';
     ov.innerHTML = h; document.body.appendChild(ov);
     ov.addEventListener('click', function (e) {
       if (e.target === ov || (e.target.closest && e.target.closest('.x'))) return close();
@@ -1290,7 +1286,7 @@
       if (got) { preview(inp.value); try { inp.focus(); } catch (x) {} }
       else if (!failed) say('말소리가 들리지 않았습니다. 다시 눌러 말씀해 주시길 바랍니다.');
     };
-    try { rec.start(); btn.setAttribute('aria-pressed', 'true'); btn.classList.add('on'); say('듣고 있습니다. 말을 마치면 저절로 멈추고, 입력칸을 확인한 뒤 「적기」를 누르시길 바랍니다.'); tIdle = setTimeout(function () { try { me.stop(); } catch (x) {} }, 10000); }
+    try { rec.start(); btn.setAttribute('aria-pressed', 'true'); btn.classList.add('on'); say('듣고 있습니다. 말을 마치면 저절로 멈추고, 입력칸을 확인한 뒤 「기록」을 누르시길 바랍니다.'); tIdle = setTimeout(function () { try { me.stop(); } catch (x) {} }, 10000); }
     catch (e) { rec = null; say('말로 적기를 시작하지 못했습니다. 다시 눌러 주시길 바랍니다.'); }
   }
   var IC_MIC = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
@@ -1323,7 +1319,7 @@
     var ints = []; try { ints = JSON.parse(localStorage.getItem('ds.interests') || '[]') || []; } catch (e) {}
     var keys = ['asset', 'pet', 'envelope', 'business'].filter(function (k) { return !ints.length || ints.indexOf(k) >= 0; }); if (!keys.length) keys = ['asset', 'pet']; keys = keys.slice(0, 4);
     el.className = 'ds-qa-fc';
-    el.innerHTML = '<b>첫 기록을 하나 남겨 보시길 바랍니다</b><span>아래 예시를 누르면 입력칸에 넣어 드립니다. 내 기록에 맞게 고친 뒤 「적기」를 누르시면 됩니다.</span><div>'
+    el.innerHTML = '<b>첫 기록을 하나 남겨 보시길 바랍니다</b><span>아래 예시를 누르면 입력칸에 넣어 드립니다. 내 기록에 맞게 고친 뒤 「기록」을 누르시면 됩니다.</span><div>'
       + keys.map(function (k) { return '<button type="button" data-ex="' + FIRST_EX[k] + '">' + FIRST_EX[k] + '</button>'; }).join('') + '</div>';
   }
   function celebrate() {
@@ -1427,7 +1423,7 @@
     var f = document.createElement('form'); f.id = 'ds-qa'; f.setAttribute('data-v', '2'); f.setAttribute('role', 'search'); f.setAttribute('aria-label', '한 줄로 바로 적기');
     f.innerHTML = '<input id="ds-qa-in" type="text" maxlength="400" autocomplete="off" enterkeyhint="done" placeholder="예: 점심 9000원" aria-label="한 줄로 바로 적기" aria-describedby="ds-qa-msg">'
       + (SR ? '<button type="button" class="ic" data-qa-mic="1" aria-pressed="false" aria-label="말로 적기" title="말로 적기">' + IC_MIC + '</button>' : '')
-      + '<button type="button" class="ic" data-qa-help="1" aria-label="한 줄 기록 사용법" title="한 줄 기록 사용법" data-ds-new="2026-11-16"><b aria-hidden="true">?</b></button><button type="submit">적기</button>';   /* 사진으로 적기는 뺐습니다(2026-11-16 대표 지시 — 글자를 잘 읽지 못함). 말로 적기는 그대로 */
+      + '<button type="button" class="ic" data-qa-help="1" aria-label="한 줄 기록 사용법" title="한 줄 기록 사용법" data-ds-new="2026-11-16"><b aria-hidden="true">?</b></button><button type="submit">기록</button>';   /* 사진으로 적기는 뺐습니다(2026-11-16 대표 지시 — 글자를 잘 읽지 못함). 말로 적기는 그대로 */
     var msg = document.createElement('p'); msg.id = 'ds-qa-msg'; msg.setAttribute('role', 'status'); msg.setAttribute('aria-live', 'polite'); msg.innerHTML = base();
     var dm = document.createElement('section'); dm.id = 'ds-qa-demo'; dm.hidden = true; dm.setAttribute('data-ds-new', '2026-11-15'); dm.setAttribute('aria-label', '한 줄로 바로 적기 사용법');
     dm.innerHTML = '<div class="hd"><span>이렇게 적어 보시길 바랍니다</span><button type="button" class="cl" aria-label="사용법 닫기">×</button></div><div class="mk" aria-hidden="true"><span class="ty"></span></div><span class="to" aria-hidden="true"></span><p>누르면 입력칸에 넣어 드립니다. 애매하면 어디에 기록할지 묻고, 고른 곳은 이 기기에 기억해 다음에는 바로 보냅니다.</p><div class="ls"></div><p class="mf"><button type="button" class="ds-qa-how" data-mem-clear="1">고른 곳 기억 지우기</button></p>';
