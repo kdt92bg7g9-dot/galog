@@ -1,3 +1,7 @@
+## v3.53.227 — Consistent "Log" buttons and Care colors (2026-11-19)
+
+- Buttons across Ledger and Care now all say "Log".
+- The pet picker and profile switches use Galog colors, the weekly streak pill is gone, and the one-line examples now match Ledger and Care.
 ## v3.53.226 — A shortcut to Galog on Instagram (2026-11-19)
 
 - An Instagram button now sits next to notifications at the top of Ledger and Care.

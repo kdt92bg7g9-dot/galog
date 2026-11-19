@@ -29,7 +29,7 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
     var r = null; try { r = JSON.parse(localStorage.getItem(RK) || 'null'); } catch (e) {}
     var cur = r && items().filter(function (x) { return x[1] === r.v; })[0]; if (!cur) return '';   // 이름은 지금 목록의 이름으로(바뀌어도 맞게)
     var days = Math.floor((Date.now() - (+r.t || 0)) / 864e5), when = days <= 0 ? '오늘' : days === 1 ? '어제' : days + '일 전';
-    return '<button type="button" class="rs" data-qv="' + r.v + '"><span class="rt"><b>' + (/ 적기$/.test(cur[0]) ? cur[0].replace(/ 적기$/, ' 이어서 적기') : cur[0] + ' 이어서 하기') + '</b><small>' + when + ' 마지막으로 쓰셨습니다</small></span><span class="go" aria-hidden="true">›</span></button>';
+    return '<button type="button" class="rs" data-qv="' + r.v + '"><span class="rt"><b>' + (/ (?:적기|기록)$/.test(cur[0]) ? cur[0].replace(/ (?:적기|기록)$/, ' 이어서 기록') : cur[0] + ' 이어서 하기') + '</b><small>' + when + ' 마지막으로 쓰셨습니다</small></span><span class="go" aria-hidden="true">›</span></button>';
   }
   function place() {
     var box = document.getElementById('ds-qadd'), on = false, a = null;
@@ -60,7 +60,7 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
       e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation();
       tb.click(); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (x) { window.scrollTo(0, 0); }
     }, true);
-    window.DS_QADD('asset', function () { return [['수입·지출 적기', 'book/?add=1', '쓴 돈·들어온 돈'], ['물건 적기', 'assets/new/', '가진 물건과 지금 가치'], ['물건 여러 개 한꺼번에', 'assets/bulk/', '목록으로 한 번에']]; },
+    window.DS_QADD('asset', function () { return [['수입·지출 기록', 'book/?add=1', '쓴 돈·들어온 돈'], ['물건 기록', 'assets/new/', '가진 물건과 지금 가치'], ['물건 여러 개 한꺼번에', 'assets/bulk/', '목록으로 한 번에']]; },
       function (v) { location.href = '/asset/' + v; },
       function () { return /^\/asset\/?(index\.html)?$/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')); },
       function () { return document.getElementById('ds-tabs'); });
@@ -76,20 +76,20 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
     pet: { label: '기록 추가', ready: function () { return !!q('#railNav .nav-item[data-v="health"]') && !document.body.classList.contains('locked'); },
       go: function () { var b = document.createElement('button'); b.type = 'button'; b.hidden = true; b.setAttribute('data-act', 'quick-menu'); document.body.appendChild(b); b.click(); b.remove(); } },   /* Pet: 「기록 유형 선택」 시트를 바로 엽니다 */
     cv: { label: '항목 추가', ready: function () { return !!q('.side__nav [data-tab="sections"]') && !!q('#ds-tabs'); },
-      items: [['가진 이력서로 한 번에', 'bulk', '쓰던 파일을 AI로 정리해 넣기'], ['직접 적기', 'sections', '섹션별로 하나씩']],
+      items: [['가진 이력서로 한 번에', 'bulk', '쓰던 파일을 AI로 정리해 넣기'], ['직접 기록', 'sections', '섹션별로 하나씩']],
       go: function (v) { var b = q('.side__nav [data-tab="' + v + '"]'); if (b) b.click(); } },
     workout: { label: '기록 추가', ready: function () { return !!tabBtn('입력') && !q('.act') && !q('.skel'); },
-      items: [['운동 적기', 'input', '오늘 한 운동'], ['식사 적기', 'diet', '먹은 것과 영양'], ['몸 상태 적기', 'set', '체중·체성분']],
+      items: [['운동 기록', 'input', '오늘 한 운동'], ['식사 기록', 'diet', '먹은 것과 영양'], ['몸 상태 기록', 'set', '체중·체성분']],
       go: function (v) { if (v === 'diet') { act('tab', { v: 'diet' }); setTimeout(function () { act('mealAdd'); }, 200); } else { act('tab', { v: v }); window.scrollTo(0, 0); } } },
     business: { label: '기록 추가', ready: function () { return !!tabBtn('입력') && !q('.skel'); },
-      items: [['매출·비용 적기', 'entry', '그날 매출과 쓴 돈'], ['받을 돈·줄 돈 적기', 'ar', '거래처 미수·미지급'], ['재고 적기', 'inv', '들어오고 나간 물건'], ['고정비 적기', 'fix', '매달 나가는 돈'], ['사업 자산 적기', 'asset', '장비·비품'], ['월 목표 정하기', 'goal', '이번 달 매출 목표']],
+      items: [['매출·비용 기록', 'entry', '그날 매출과 쓴 돈'], ['받을 돈·줄 돈 기록', 'ar', '거래처 미수·미지급'], ['재고 기록', 'inv', '들어오고 나간 물건'], ['고정비 기록', 'fix', '매달 나가는 돈'], ['사업 자산 기록', 'asset', '장비·비품'], ['월 목표 정하기', 'goal', '이번 달 매출 목표']],
       ok: function (k) { try { return !window.__BIZ_OK || window.__BIZ_OK(k); } catch (e) { return true; } },
       go: function (v) { act('tab', { v: v }); window.scrollTo(0, 0); } },
     project: { label: '계획 추가', ready: function () { return !!q('#app .tabs') && !q('.skel'); },
       items: [['새 계획 만들기', 'new', '여행·이사·결혼 준비 등']],
       go: function () { act('tab', { v: 'prep' }); } },
     envelope: { label: '기록 추가', ready: function () { return !!q('.tabs') && !q('.skel') && !!q('#app .tabs button[data-act="tab"]'); },
-      items: [['보낸 경조사비 적기', 'recout', '내가 낸 축의·조의금'], ['받은 경조사비 적기', 'recin', '내가 받은 축의·조의금'], ['사람 적기', 'abadd', '주소록에 한 사람'], ['여러 건 한꺼번에', 'imp', '파일로 한 번에']],
+      items: [['보낸 경조사비 기록', 'recout', '내가 낸 축의·조의금'], ['받은 경조사비 기록', 'recin', '내가 받은 축의·조의금'], ['사람 기록', 'abadd', '주소록에 한 사람'], ['여러 건 한꺼번에', 'imp', '파일로 한 번에']],
       go: function (v) { if (v === 'imp') act('tab', { v: 'imp' }); else if (v === 'abadd') { act('tab', { v: 'ab' }); setTimeout(function () { act('abadd'); }, 200); } else act(v); } }
   }[SVC];
 

@@ -3281,7 +3281,7 @@ function walkLiveLogHtml() {
     if (!wa.id) { wa.id = uid(); save(); }   /* 업데이트 전에 시작한 산책 */
     const np = (S.poops || []).filter(x => x.walkId === wa.id).length, nu = (S.pees || []).filter(x => x.walkId === wa.id).length;
     const t0 = new Date(wa.start).getTime(), nb = (S.behaviors || []).filter(x => new Date(x.ts).getTime() >= t0).length;
-    return `<div class="walk-live-log" style="margin-top:12px"><div class="tiny muted" style="margin-bottom:6px">산책하면서 바로 적기</div>
+    return `<div class="walk-live-log" style="margin-top:12px"><div class="tiny muted" style="margin-bottom:6px">산책하면서 바로 기록</div>
       <div class="chip-wrap"><button type="button" class="chip" data-act="h-live-poop">대변${np ? ' ' + np : ''}</button><button type="button" class="chip" data-act="h-live-pee">소변${nu ? ' ' + nu : ''}</button><button type="button" class="chip" data-bh="open">행동${nb ? ' ' + nb : ''}</button>${window.PetWalkSigns ? `<button type="button" class="chip" data-ws="open" data-ds-new="2026-11-17">특이사항${PetWalkSigns.count(wa.id) ? ' ' + PetWalkSigns.count(wa.id) : ''}</button>` : ''}</div></div>`;
   } catch (e) { return ''; }
 }

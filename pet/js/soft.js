@@ -162,21 +162,21 @@ window.PetSoft = (function () {
       const r = JSON.parse(localStorage.getItem('ds.resume.pet') || 'null');
       if (r && r.a && r.l) {
         const days = Math.floor((Date.now() - (+r.t || 0)) / 864e5), when = days <= 0 ? '오늘' : days === 1 ? '어제' : days + '일 전';
-        rs = `<button class="sf-big sf-resume" ${r.a}><span class="sf-ico">${ic(r.i || 'paw')}</span><span class="sf-bt"><b>${esc(/ 적기$/.test(r.l) ? r.l.replace(/ 적기$/, ' 이어서 적기') : r.l + ' 이어서 하기')}</b><small>${when} 마지막으로 쓰셨습니다</small></span></button>`;
+        rs = `<button class="sf-big sf-resume" ${r.a}><span class="sf-ico">${ic(r.i || 'paw')}</span><span class="sf-bt"><b>${esc(/ (?:적기|기록)$/.test(r.l) ? r.l.replace(/ (?:적기|기록)$/, ' 이어서 기록') : r.l + ' 이어서 하기')}</b><small>${when} 마지막으로 쓰셨습니다</small></span></button>`;
       }
     } catch (e) {}
     return `<div class="sf-do" data-ds-new="2026-11-13">${rs}<h3 class="sf-do-t">무엇을 기록하시겠습니까?</h3>
       <button class="sf-big sf-big-main" data-act="walk-start" data-rsic="walk"><span class="sf-ico">${ic('walk')}</span><span class="sf-bt"><b>산책 시작</b><small>누르면 시간과 거리를 잽니다</small></span></button>
       <div class="sf-do-g">
-        ${B('data-act="quick-add"', 'bowl', '밥·간식 적기', '먹은 것')}
-        ${B('data-iact="w-quick"', 'drop', '물 적기', '누르면 바로 기록')}
-        ${B('data-act="h-poop-add"', 'leaf', '대변 적기', '모양·색')}
-        ${B('data-act="h-pee-add"', 'pee', '소변 적기', '양·색')}
-        ${B('data-bh="open" data-ds-new="2026-11-15"', 'paw', '행동 적기', '긁기·핥기·문지르기')}
-        ${B('data-act="route" data-v="meds"', 'pill', '약 적기', '먹인 약 확인')}
-        ${B('data-act="route" data-v="groom"', 'comb', '그루밍 적기', '목욕·양치·빗질·발톱')}
-        ${B('data-act="route" data-v="health"', 'needle', '접종·몸무게 적기', '일정과 기록')}
-        ${B('data-act="route" data-v="visits"', 'hosp', '병원 적기', '다녀온 병원')}
+        ${B('data-act="quick-add"', 'bowl', '밥·간식 기록', '먹은 것')}
+        ${B('data-iact="w-quick"', 'drop', '물 기록', '누르면 바로 기록')}
+        ${B('data-act="h-poop-add"', 'leaf', '대변 기록', '모양·색')}
+        ${B('data-act="h-pee-add"', 'pee', '소변 기록', '양·색')}
+        ${B('data-bh="open" data-ds-new="2026-11-15"', 'paw', '행동 기록', '긁기·핥기·문지르기')}
+        ${B('data-act="route" data-v="meds"', 'pill', '약 기록', '먹인 약 확인')}
+        ${B('data-act="route" data-v="groom"', 'comb', '그루밍 기록', '목욕·양치·빗질·발톱')}
+        ${B('data-act="route" data-v="health"', 'needle', '접종·몸무게 기록', '일정과 기록')}
+        ${B('data-act="route" data-v="visits"', 'hosp', '병원 기록', '다녀온 병원')}
       </div></div>`;
   }
   document.addEventListener('click', (e) => {
