@@ -377,7 +377,8 @@
     var k = kid(), f = S.af || 'all', it = albumItems(k, { range: f === 'preg' || f === 'born' ? f : '', photo: f === 'photo' });
     var chip = function (v, l) { return '<button type="button" data-af="' + v + '"' + (f === v ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + l + '</button>'; };
     var h = '<div class="row"><button type="button" class="lnk" data-back="1">‹ 돌아가기</button><button type="button" class="btn sp" data-bookopt="1" style="width:auto;padding:0 18px;min-height:44px">수첩 PDF 만들기</button></div>'
-      + '<div class="chips">' + chip('all', '전체') + (k.due || k.kind === 'preg' ? chip('preg', '임신 기간') : '') + (k.birth ? chip('born', '태어난 뒤') : '') + chip('photo', '사진만') + '</div>';
+      + '<div class="chips">' + chip('all', '전체') + (k.due || k.kind === 'preg' ? chip('preg', '임신 기간') : '') + (k.birth ? chip('born', '태어난 뒤') : '') + chip('photo', '사진만') + '</div>'
+      + (roKid(k) ? '' : '<button type="button" class="btn ghost" data-pbulk="1" data-ds-new="2026-11-20">사진 여러 장 한꺼번에 넣기</button>');
     if (!it.length) return h + '<div class="card"><span class="sub">아직 모인 기록이 없습니다. ' + (k.kind === 'preg' ? '「만삭 사진」 · 「태아 사진」 · 「일기」' : '「사진 · 일기」') + '를 남기면 여기에 날짜순으로 쌓입니다.</span></div>';
     var mo = '';
     h += '<div class="bb-tl">' + it.map(function (x) {
@@ -435,7 +436,7 @@
   /* ---------- 창(시트) ---------- */
   var XB = '<button type="button" class="x" data-close="1" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
   function openSheet(title, body) { $('sheet').innerHTML = '<div class="sh-h"><b>' + title + '</b>' + XB + '</div>' + body; $('sheetWrap').hidden = false; $('sheet').scrollTop = 0; }
-  function closeSheet() { $('sheetWrap').hidden = true; S.edit = null; }
+  function closeSheet() { $('sheetWrap').hidden = true; S.edit = null; if (S.pb) { S.pb.rows.forEach(function (r) { if (r.url) try { URL.revokeObjectURL(r.url); } catch (e) {} }); S.pb = null; } }
   var F = function (id, label, input) { return '<div class="fld"><label for="' + id + '">' + label + '</label>' + input + '</div>'; };
   function nowIn(t) { var d = t ? new Date(t) : new Date(); return '<div class="grid2">' + F('fD', '날짜', '<input id="fD" type="date" value="' + dk(d) + '">') + F('fT', '시각', '<input id="fT" type="time" value="' + tm(d) + '">') + '</div>'; }
   function whenOf() { var d = $('fD') && $('fD').value, t = $('fT') && $('fT').value; if (!d) return Date.now(); var x = new Date(d + 'T' + (t || '12:00') + ':00'); return isNaN(x) ? Date.now() : x.getTime(); }
@@ -650,7 +651,7 @@
     S.edit = { consent: 1 };
     var ck = function (id, title, body) { return '<label class="ck" style="align-items:flex-start;gap:10px"><input type="checkbox" id="' + id + '" style="margin-top:4px"><span style="display:flex;flex-direction:column;gap:4px"><b style="font-size:14.5px">' + title + '</b><span class="sub" style="font-size:13px;line-height:1.6">' + body + '</span></span></label>'; };
     openSheet('육아 기록 저장 · 함께 쓰기', '<span class="sub">아래 세 가지에 모두 동의하시면 육아 기록을 계정에도 저장합니다. 동의하지 않아도 이 기기에 저장해 지금처럼 쓰실 수 있습니다. 자세한 내용은 <a class="lnk" href="/policies/privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a> 「3-2. 육아 기록 저장」에 있습니다.</span>'
-      + ck('fC1', '[필수] 육아 기록 저장을 위한 개인정보 수집 · 이용 동의', '저장하는 정보: 아기 · 예비 엄마 기록장의 이름(별명) · 태어난 날 · 출산 예정일, 수유 · 기저귀 · 수면 기록, 일기 글, 출산 준비 계획 연결. 목적: 계정에 저장해 여러 기기에서 보고 함께 쓰기. 보유 기간: 저장을 끄거나 회원 탈퇴할 때까지. 동의를 거부할 수 있으며, 거부해도 이 기기 저장으로 계속 쓰실 수 있습니다.')
+      + ck('fC1', '[필수] 육아 기록 저장을 위한 개인정보 수집 · 이용 동의', '저장하는 정보: 아기 · 예비 엄마 기록장의 이름(별명) · 태어난 날 · 출산 예정일, 수유 · 기저귀 · 수면 기록, 일기 글, 출산 준비 계획 연결. 목적: 계정에 저장해 여러 기기에서 보고 함께 쓰기. 보유 기간: 저장을 끄거나 회원 탈퇴할 때까지. 저장 위치: 아일랜드에 있는 서버(개인정보 처리방침 제10조). 동의를 거부할 수 있으며, 거부해도 이 기기 저장으로 계속 쓰실 수 있습니다.')
       + ck('fC2', '[필수] 건강에 관한 정보(민감정보) 처리 동의', '저장하는 정보: 아기의 체온 · 투약(약 이름 · 먹인 양 · 직접 적은 간격) · 병원 · 예방접종 · 키 · 몸무게 · 머리둘레, 예비 엄마의 몸 상태 · 몸무게 · 진료 기록, 출산 뒤 엄마 기록. 목적과 보유 기간은 위와 같으며, 광고 · 분석 · AI 학습에 쓰지 않고 운영자도 관리 화면에서 열어 볼 수 없습니다. 동의를 거부할 수 있습니다.')
       + ck('fC3', '[필수] 보호자 확인', '아기의 정보는 법정대리인인 제가 직접 입력하며, 이에 동의합니다.')
       + '<span class="bb-note">사진은 이 기기에만 둡니다. 사진마다 「이 사진 함께 보기」를 켜거나 내 계정 「함께 쓰기」에서 자동으로 켠 사진만, 따로 동의를 받아 올립니다. 함께 쓰기는 켠 뒤 설정에서 사람마다 「보기만」 · 「함께 기록」으로 고를 수 있습니다.</span>'
@@ -759,7 +760,7 @@
     var id = btn.getAttribute('data-phsh'), o = phFind(id), c = sb(); if (!o || !c) return;
     if (!o.psh) {
       if (!D.sync.phOk) {
-        if (!confirm('[선택] 육아 사진 저장 동의\n\n저장하는 정보: 함께 보기를 켠 육아 기록장 사진(초음파 사진처럼 건강에 관한 정보가 담길 수 있습니다)\n목적: 내 육아 기록을 함께 보는 분께 보여 주기\n보유 기간: 함께 보기를 끄거나 회원 탈퇴할 때까지(끄면 바로 지움)\n\n동의하지 않아도 이 기기에서는 지금처럼 쓰실 수 있습니다. 동의하고 켜시겠습니까?')) return;
+        if (!confirm('[선택] 육아 사진 저장 동의\n\n저장하는 정보: 함께 보기를 켠 육아 기록장 사진(초음파 사진처럼 건강에 관한 정보가 담길 수 있습니다)\n목적: 내 육아 기록을 함께 보는 분께 보여 주기\n보유 기간: 함께 보기를 끄거나 회원 탈퇴할 때까지(끄면 바로 지움)\n저장 위치: 아일랜드에 있는 서버\n\n동의하지 않아도 이 기기에서는 지금처럼 쓰실 수 있습니다. 동의하고 켜시겠습니까?')) return;
         var cr = await c.from('ds_baby_state').update({ consent_photo_at: new Date().toISOString() }).eq('user_id', UID).select('user_id');
         if (cr.error || !cr.data || !cr.data.length) return toast(ERRMSG(cr.error, '지금은 켤 수 없습니다. 잠시 뒤 다시 해 주시길 바랍니다'));
         D.sync.phOk = Date.now();
@@ -773,6 +774,67 @@
       delete o.psh; delete o.pby; save(); toast('함께 보기를 껐습니다. 이제 나만 봅니다');
     }
     var fl = btn.closest('.fld'); if (fl) fl.outerHTML = phBtn(o, id);
+  }
+
+  /* ---------- 사진 한꺼번에 넣기(2026-11-20 대표 지시 「사진첨부 · 일자 · 메모를 한 페이지에서 여러 줄 한 번에」) ----------
+     · 여러 장을 한 번에 고르면 줄이 생기고, 줄마다 날짜(사진 파일의 날짜로 미리 채움) · 종류 · 제목 · 한 줄을 고칩니다. 「+ 한 줄 더하기」로 하나씩도 더합니다.
+     · 저장하면 줄마다 만삭 · 태아 사진 · 일기 기록이 생겨 타임라인 · 수첩에 날짜순으로 들어갑니다. 사진은 이 기기에만(함께 보기는 따로). */
+  var PB_MAX = 30;
+  function pbForm() {
+    var k = kid(); if (!k) return; if (roKid(k)) return toast('보기만 허락된 기록장입니다');
+    S.pb = { rows: [] }; pbDraw();
+  }
+  function pbTypes(k) { return k.kind === 'preg' ? [['bump', '만삭 사진'], ['scan', '태아 사진'], ['diary', '일기']] : [['diary', '일기 · 사진']]; }
+  function pbRow(r, i, k) {
+    var types = pbTypes(k);
+    return '<div class="card" data-pbi="' + i + '" style="gap:10px;padding:14px">'
+      + '<div style="display:flex;gap:12px;align-items:center"><label class="bb-file" style="flex:none;cursor:pointer"><input type="file" accept="image/*" data-pbfile="' + i + '">'
+      + (r.url ? '<img src="' + esc(r.url) + '" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:12px;display:block">' : '<span class="pick" style="width:72px;height:72px;padding:0;display:grid;place-items:center;font-size:12.5px;text-align:center;line-height:1.3">사진<br>고르기</span>') + '</label>'
+      + '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px"><input type="date" data-pbk="day" data-pbr="' + i + '" value="' + esc(r.day) + '" max="' + TODAY + '" aria-label="날짜" style="width:100%">'
+      + (types.length > 1 ? '<div class="bb-seg" style="flex-wrap:wrap">' + types.map(function (o) { return '<button type="button" data-pbtype="' + o[0] + '" data-pbr="' + i + '"' + (r.type === o[0] ? ' class="on"' : '') + '>' + o[1] + '</button>'; }).join('') + '</div>' : '') + '</div>'
+      + '<button type="button" class="x" data-pbdel="' + i + '" aria-label="이 줄 빼기" style="flex:none;align-self:flex-start;width:36px;height:36px;border-radius:50%;border:1px solid var(--u-hair2);background:var(--u-surf);color:var(--u-ink2);font-size:16px;cursor:pointer">✕</button></div>'
+      + '<input type="text" data-pbk="title" data-pbr="' + i + '" maxlength="40" placeholder="제목 (선택) 예: 첫 미소" value="' + esc(r.title) + '" aria-label="제목">'
+      + '<textarea data-pbk="memo" data-pbr="' + i + '" maxlength="400" rows="2" placeholder="한 줄 (선택)" aria-label="한 줄">' + esc(r.memo) + '</textarea></div>';
+  }
+  function pbDraw() {
+    var k = kid(), R0 = S.pb.rows, sc = $('sheet') ? $('sheet').scrollTop : 0;
+    openSheet('사진 한꺼번에 넣기', '<span class="sub">사진을 여러 장 고르면 한 장씩 줄이 생깁니다. 날짜는 사진 파일의 날짜로 미리 채워 두니, 다르면 고쳐 주시길 바랍니다. 저장하면 타임라인 · 수첩에 날짜순으로 들어갑니다.</span>'
+      + '<label class="btn sp" style="display:flex;align-items:center;justify-content:center;cursor:pointer"><input id="pbMany" type="file" accept="image/*" multiple style="position:absolute;width:1px;height:1px;opacity:0">사진 여러 장 고르기</label>'
+      + (R0.length ? R0.map(function (r, i) { return pbRow(r, i, k); }).join('') : '<span class="sub" style="text-align:center">아직 고른 사진이 없습니다.</span>')
+      + (R0.length < PB_MAX ? '<button type="button" class="btn ghost" data-pbadd="1">+ 한 줄 더하기</button>' : '<span class="sub">한 번에 ' + PB_MAX + '장까지 넣을 수 있습니다.</span>')
+      + '<span class="bb-note">사진은 이 기기에만 저장됩니다' + (D.sync && D.sync.on ? '(함께 보기는 사진마다 또는 내 계정 「함께 쓰기」에서 따로 켭니다)' : '') + '.</span>'
+      + '<button type="button" class="btn sp" data-pbgo="1"' + (R0.length ? '' : ' disabled') + '>' + (R0.length ? R0.length + '건 저장' : '저장') + '</button>');
+    if ($('sheet')) $('sheet').scrollTop = sc;
+  }
+  function pbNew(file) {
+    var k = kid(), d = TODAY;
+    if (file && file.lastModified) { var fd = dk(new Date(file.lastModified)); if (fd <= TODAY) d = fd; }
+    return { file: file || null, url: file ? URL.createObjectURL(file) : '', day: d, type: pbTypes(k)[0][0], title: '', memo: '' };
+  }
+  document.addEventListener('change', function (e) {
+    var t = e.target; if (!S.pb || !t) return;
+    if (t.id === 'pbMany' && t.files) { [].slice.call(t.files, 0, PB_MAX - S.pb.rows.length).forEach(function (f) { S.pb.rows.push(pbNew(f)); }); if (t.files.length > PB_MAX) toast('한 번에 ' + PB_MAX + '장까지 넣을 수 있습니다'); pbDraw(); }
+    else if (t.hasAttribute && t.hasAttribute('data-pbfile') && t.files && t.files[0]) { var r = S.pb.rows[+t.getAttribute('data-pbfile')]; if (r) { if (r.url) URL.revokeObjectURL(r.url); r.file = t.files[0]; r.url = URL.createObjectURL(r.file); var fd = dk(new Date(r.file.lastModified || Date.now())); if (fd <= TODAY) r.day = fd; pbDraw(); } }
+  }, true);
+  document.addEventListener('input', function (e) {
+    var t = e.target; if (!S.pb || !t || !t.getAttribute) return; var k = t.getAttribute('data-pbk'), r = S.pb.rows[+t.getAttribute('data-pbr')]; if (k && r) r[k] = t.value;
+  }, true);
+  async function pbGo(btn) {
+    var k = kid(); if (!k || !S.pb) return; var rows = S.pb.rows.filter(function (r) { return r.file || (r.title || '').trim() || (r.memo || '').trim(); });
+    if (!rows.length) return toast('사진을 고르거나 한 줄을 적어 주시길 바랍니다');
+    var bad = rows.filter(function (r) { return (r.type === 'bump' || r.type === 'scan') && !r.file; }).length; if (bad) return toast('만삭 · 태아 사진 줄에는 사진을 골라 주시길 바랍니다');
+    if (rows.some(function (r) { return !/^\d{4}-\d{2}-\d{2}$/.test(r.day) || r.day > TODAY; })) return toast('날짜를 다시 확인해 주시길 바랍니다');
+    btn.disabled = true; var n = 0;
+    try {
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i]; btn.textContent = (i + 1) + ' / ' + rows.length + ' 저장 중';
+        var e = { id: uid0(), kid: k.id, type: r.type, t: r.day === TODAY ? Date.now() - (rows.length - i) * 1000 : new Date(r.day + 'T12:00:00').getTime() + i * 1000, title: (r.title || '').trim().slice(0, 40), memo: (r.memo || '').trim().slice(0, 400) };
+        if (r.file) { e.photo = await compress(r.file); if (!e.photo) continue; }
+        D.ev.push(e); n++;
+      }
+    } finally { save(); }
+    S.pb.rows.forEach(function (r) { if (r.url) URL.revokeObjectURL(r.url); }); S.pb = null;
+    closeSheet(); render(); toast(n + '건을 넣었습니다. 타임라인에서 날짜순으로 보실 수 있습니다');
   }
 
   /* ---------- 내려받기 · 불러오기 · 설정 ---------- */
@@ -841,6 +903,11 @@
     if (b.hasAttribute('data-af')) { S.af = b.getAttribute('data-af'); return render(); }
     if (b.hasAttribute('data-back')) { S.tab = 'grow'; return render(); }
     if (b.hasAttribute('data-bookopt')) return bookForm();
+    if (b.hasAttribute('data-pbulk')) return pbForm();
+    if (b.hasAttribute('data-pbadd')) { if (S.pb && S.pb.rows.length < PB_MAX) { S.pb.rows.push(pbNew(null)); pbDraw(); } return; }
+    if (b.hasAttribute('data-pbdel')) { var pr = S.pb && S.pb.rows.splice(+b.getAttribute('data-pbdel'), 1)[0]; if (pr && pr.url) URL.revokeObjectURL(pr.url); return pbDraw(); }
+    if (b.hasAttribute('data-pbtype')) { var pt = S.pb && S.pb.rows[+b.getAttribute('data-pbr')]; if (pt) { pt.type = b.getAttribute('data-pbtype'); pbDraw(); } return; }
+    if (b.hasAttribute('data-pbgo')) return pbGo(b);
     if (b.hasAttribute('data-bookmake')) return bookMake();
     if (b.hasAttribute('data-bookprint')) { try { window.print(); } catch (e) {} return; }
     if (b.hasAttribute('data-bookclose')) return bookClose();

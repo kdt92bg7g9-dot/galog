@@ -1,3 +1,8 @@
+## v3.53.306 — Add many baby photos at once (2026-11-20)
+
+- In Baby "Timeline · Book", pick several photos at once, set the date, type, title and a short note for each, and save them all together.
+- The consent screens for saving baby records and photos now also state where they are stored (servers in Ireland).
+
 ## v3.53.305 — Record plan items to my expenses (2026-11-20)
 
 - Open a task or expense in a Ledger plan and use "Also record in my expenses" to add it to your Ledger and keep the two linked.

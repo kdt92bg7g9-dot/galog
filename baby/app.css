@@ -176,3 +176,7 @@ html.bk-on { overflow: hidden; }
 .bb-quick button.run { border: 2px solid var(--sp); background: var(--sp-soft); }
 .bb-quick button.conv .qi { background: var(--sp); color: var(--u-on); }
 .bb-quick small { font-size: 11.5px; color: var(--sp); font-weight: 700; font-variant-numeric: tabular-nums; margin-top: -6px; }
+/* 사진 한꺼번에 넣기 줄(2026-11-20) — 다른 입력 칸과 같은 모양 */
+[data-pbi] input[type=date], [data-pbi] input[type=text], [data-pbi] textarea { width: 100%; box-sizing: border-box; min-height: 46px; border: 1.5px solid var(--u-hair2); border-radius: 12px; padding: 10px 14px; font: inherit; font-size: 16px; background: var(--u-surf); color: var(--u-ink); }
+[data-pbi] textarea { min-height: 70px; resize: vertical; }
+[data-pbi] .bb-seg button { flex: 1 1 auto; min-height: 40px; }
