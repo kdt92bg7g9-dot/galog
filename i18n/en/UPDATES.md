@@ -1,3 +1,7 @@
+## v3.53.318 — Removed the interest picker after sign-up (2026-11-20)
+
+- The "What are you most interested in?" screen after sign-up is gone. You go straight to Home to choose Ledger or Care.
+
 ## v3.53.317 — Feedback button style fix (2026-11-20)
 
 - The "Send feedback · report an error" button on cards and its text box look as intended again.

@@ -1,3 +1,7 @@
+## v3.53.318 (2026-11-20)
+- 가입 직후 「가장 관심 있는 분야는?」(datasmith-os.js maybeOnboard) 닫음(대표 「당장 없애」): 함수 맨 위에서 __dsOnb='done' 후 return — 튜토리얼은 기다리지 않고 바로. 키워드 칩 화면 코드 · 저장된 관심 값은 그대로.
+- sql/1230 준비(운영 실행 전): 테스트 보고에서 발견 — push_service_notification 이 INVOKER 인데 1219 에서 datasmith_notif_channel_ok 실행 권한을 거둬 장부 예산 알림 등 모든 호출이 403. SECURITY DEFINER + 로그인 확인으로 고치는 SQL과 되돌리기 파일.
+
 ## v3.53.317 (2026-11-20)
 - 고침: v3.53.316 에서 datasmith-report.js css() 에 사진 첨부 스타일을 끼우며 줄 끝을 「+」가 아닌 「,」로 써서 그 뒤 규칙(textarea · .ds-fb 작은 회색 단추 · 인쇄)이 빠졌음 → 「+」로 고침. 카드 단추가 기본 회색 상자로, 입력 칸이 기본 모양으로 보이던 문제(대표 지적).
 

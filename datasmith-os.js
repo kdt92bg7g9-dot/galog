@@ -590,6 +590,8 @@
   var onbDone = false;
   function maybeOnboard() {
     if (onbDone || document.getElementById('os-onb')) return;
+    /* 닫음(2026-11-20 대표 지시 「당장 없애」): 장부 · 돌봄 두 서비스만 남아 관심 분야 고르기가 필요 없음 — 띄우지 않고 바로 지나갑니다. 다시 열 때 이 한 줄만 지우면 됩니다 */
+    window.__dsOnb = 'done'; return;
     if (P.onb) { window.__dsOnb = 'done'; return; }
     var created = Date.parse(window.DS_user && window.DS_user.created_at), force = /[?&]onboard=1\b/.test(location.search);
     if (!force && (!created || Date.now() - created > 7 * 864e5 || (P.dockHide && P.dockHide.length))) { window.__dsOnb = 'done'; return; }
