@@ -1134,7 +1134,9 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
     var KEY = m[1], root = document.documentElement;
     var SV = [['asset', '장부', '수입 · 지출 · 일정 기록', '/semteo/'], ['pet', '돌봄 · 반려동물', '건강 · 산책 · 투약 기록', '/pet/'], ['baby', '돌봄 · 육아', '아기 · 예비 엄마 기록', '/baby/'], ['cv', '이력서', '경력 · 포트폴리오 기록', '/cv/#/admin'], ['workout', '스포츠', '운동 · 식사 · 몸 상태 기록', '/workout/']];
     var ME = SV.filter(function (x) { return x[0] === KEY; })[0] || ['account', '내 계정', '', '/account.html'];
-    var JM = { asset: 'ㅈㅂ', pet: 'ㄷㅂ', baby: 'ㅇㅇ', cv: 'ㅇㄹㅅ', workout: 'ㅅㅍㅊ', account: 'ㄴ ㄱㅈ' };   /* 2026-11-19 대표 지시: 서비스 로고는 첫소리 글자 + 색 점 */
+    var JMT = { pet: '반려동물', baby: '육아' };   /* 2026-11-20 대표 지시: 돌봄 둘은 같은 「ㄷㅂ.」 + 작은 표시로 구분 */
+    function jmTag(k) { return JMT[k] ? '<small class="lgt" style="display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;background:var(--u-soft,rgba(168,67,47,.1));color:var(--u-acc,#A8432F);font-size:11px;font-weight:800;letter-spacing:0;line-height:1.5;vertical-align:middle">' + JMT[k] + '</small>' : ''; }
+    var JM = { asset: 'ㅈㅂ', pet: 'ㄷㅂ', baby: 'ㄷㅂ', cv: 'ㅇㄹㅅ', workout: 'ㅅㅍㅊ', account: 'ㄴ ㄱㅈ' };   /* 2026-11-19 대표 지시: 서비스 로고는 첫소리 글자 + 색 점 */
     function col(k) { var s = (window.DS_SERVICES || []).filter(function (x) { return x.key === k; })[0] || {}; return (root.getAttribute('data-ds-theme') === 'light' ? s.light : s.dark) || (root.getAttribute('data-ds-theme') === 'light' ? '#A8432F' : '#D2694F'); }
     var st = document.createElement('style'); st.id = 'ds-skin-css';
     st.textContent = [
@@ -1192,7 +1194,7 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
       if (document.getElementById('ds-skin-sh')) return;
       var w = document.createElement('div'); w.id = 'ds-skin-sh'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', '서비스 바꾸기');
       w.innerHTML = '<div class="sh"><div class="hd"><b>어디로 가시겠습니까?</b><button type="button" class="x" data-x="1" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
-        + SV.filter(function (x) { return !((x[0] === 'cv' || x[0] === 'workout') && ((Date.now() >= Date.parse('2026-12-19T00:00:00+09:00')) || !(window.DS_ENDING && window.DS_ENDING.ok(x[0])))); }).map(function (x) { var lab = x[0] === 'cv' ? '<p class="endl">종료 예정 서비스 · 2026년 12월 19일</p>' : ''; var inner = '<span><b>' + x[1] + '</b><small>' + (x[0] === KEY ? '지금 보고 있는 화면' : x[2]) + '</small></span><em class="lg" aria-hidden="true" style="--c:' + col(x[0]) + '">' + JM[x[0]] + '<i></i></em>';
+        + SV.filter(function (x) { return !((x[0] === 'cv' || x[0] === 'workout') && ((Date.now() >= Date.parse('2026-12-19T00:00:00+09:00')) || !(window.DS_ENDING && window.DS_ENDING.ok(x[0])))); }).map(function (x) { var lab = x[0] === 'cv' ? '<p class="endl">종료 예정 서비스 · 2026년 12월 19일</p>' : ''; var inner = '<span><b>' + x[1] + '</b><small>' + (x[0] === KEY ? '지금 보고 있는 화면' : x[2]) + '</small></span><em class="lg" aria-hidden="true" style="--c:' + col(x[0]) + '">' + JM[x[0]] + '<i></i>' + jmTag(x[0]) + '</em>';
           return lab + (x[0] === KEY ? '<button type="button" class="opt" data-x="1" aria-current="page">' + inner + '</button>' : '<a class="opt" data-care-direct="1" href="' + x[3] + '">' + inner + '</a>'); }).join('') + '</div>';
       w.addEventListener('click', function (e) { if (e.target === w || (e.target.closest && e.target.closest('[data-x]'))) w.remove(); });
       document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { w.remove(); document.removeEventListener('keydown', esc); } });
@@ -1205,7 +1207,7 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
       if (!bar) { if (++n < 120) setTimeout(mount, 100); return; }
       if (bar.querySelector('.cb-logo')) return;
       var b = document.createElement('button'); b.type = 'button'; b.className = 'cb-logo'; b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-label', ME[1] + ' — 다른 서비스로 바꾸기');
-      b.style.setProperty('--sk-c', col(KEY)); b.innerHTML = '<span aria-hidden="true">' + (JM[KEY] || ME[1]) + '</span><i aria-hidden="true"></i>';   /* 2026-11-19 대표 지시: 머리줄 로고만 첫소리 글자로(ㄱㄱㅂ. ㅇㄹㅅ.) — 읽어 주는 이름(aria-label)과 다른 곳의 서비스 이름은 그대로 */
+      b.style.setProperty('--sk-c', col(KEY)); b.innerHTML = '<span aria-hidden="true">' + (JM[KEY] || ME[1]) + '</span><i aria-hidden="true"></i>' + jmTag(KEY);   /* 2026-11-19 대표 지시: 머리줄 로고만 첫소리 글자로(ㄱㄱㅂ. ㅇㄹㅅ.) — 읽어 주는 이름(aria-label)과 다른 곳의 서비스 이름은 그대로 */
       b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); sheet(); });
       bar.insertBefore(b, bar.firstChild);
       try { new MutationObserver(function () { b.style.setProperty('--sk-c', col(KEY)); }).observe(root, { attributes: true, attributeFilter: ['data-ds-theme'] }); } catch (e) {}

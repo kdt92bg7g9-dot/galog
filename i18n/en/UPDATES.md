@@ -1,3 +1,7 @@
+## v3.53.321 — Clearer Care labels (2026-11-20)
+
+- Both Care screens (pets and baby) now share the same Care logo, with a small "Pets" or "Baby" tag to tell them apart.
+
 ## v3.53.320 — Cleaner sign-in notice (2026-11-20)
 
 - Signing in now just shows "Signed in" instead of the old plan notice.
