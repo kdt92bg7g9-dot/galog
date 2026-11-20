@@ -1,3 +1,7 @@
+## v3.53.293 — Import on the Baby backup card (2026-11-20)
+
+- The Baby backup card now has both "Download file" and "Import from file". Imported records are merged with what you already have.
+
 ## v3.53.292 — Log baby care in one line, or bring in old records with AI (2026-11-20)
 
 - Baby care now has a one-line box at the top of Today. Type things like "formula 120" or "diaper poop" and the right form opens already filled in. Check it and save.

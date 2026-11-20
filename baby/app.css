@@ -159,3 +159,4 @@ html.bk-on { overflow: hidden; }
 .bb-big button.conv i { background: var(--u-surf); color: var(--sp); }
 .bb-ql .bb-ql-row input { width: auto; flex: 1 1 0; }
 .bb-ql .bb-ql-row .btn { width: auto; flex: 0 0 auto; padding: 0 20px; min-height: 48px; }
+.bb-up { position: relative; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; } .bb-up input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
