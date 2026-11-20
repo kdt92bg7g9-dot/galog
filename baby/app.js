@@ -259,7 +259,8 @@
     var k = kid(), all = evs(), by = {};
     all.forEach(function (e) { var d = dk(new Date(e.t)); (by[d] = by[d] || []).push(e); });
     var days = Object.keys(by).sort().reverse().slice(0, 30);
-    return (days.length ? days.map(function (d) { return '<div class="card" style="gap:2px"><div class="row"><b style="font-size:15px">' + dl(d) + '</b><span class="sub">' + by[d].length + '건</span></div>' + by[d].map(row).join('') + '</div>'; }).join('') : '<div class="card"><span class="sub">아직 기록이 없습니다.</span></div>')
+    return '<div class="card" style="gap:6px"><div class="row"><b style="font-size:15px">AI로 한꺼번에 넣기</b><button type="button" class="lnk" data-bulk="1">열기</button></div><span class="sub">엑셀 · 메모에 남겨 둔 기록을 한 번에 옮깁니다. 이 기기에만 저장됩니다.</span></div>'
+      + (days.length ? days.map(function (d) { return '<div class="card" style="gap:2px"><div class="row"><b style="font-size:15px">' + dl(d) + '</b><span class="sub">' + by[d].length + '건</span></div>' + by[d].map(row).join('') + '</div>'; }).join('') : '<div class="card"><span class="sub">아직 기록이 없습니다.</span></div>')
       + '<span class="bb-note" style="text-align:center">기록을 누르면 수정하거나 삭제할 수 있습니다. 최근 30일까지 보입니다.</span>' + (k ? '' : '');
   }
   /* 영유아 건강검진(국민건강보험공단 기준 1~8차 월령) — 생일로 기간을 계산해 보여 줍니다 */
@@ -613,6 +614,11 @@
     if (b.hasAttribute('data-bookclose')) return bookClose();
     if (b.hasAttribute('data-calchk')) { var cb = b; cb.disabled = true; var cday = cb.getAttribute('data-calchk'); calAdd(cday, '아기 병원 일정').then(function (ok) { if (ok) { var a = document.createElement('a'); a.className = 'lnk'; a.href = CALGO(cday); a.textContent = '캘린더에서 보기 ›'; a.style.fontSize = '12.5px'; cb.replaceWith(a); return; } cb.textContent = '넣지 못했습니다'; if (!ok) { cb.disabled = false; toast('로그인이 끝났거나 2단계 인증이 필요합니다. 장부를 한 번 연 뒤 다시 해 주시길 바랍니다'); } }); return; }
     if (b.hasAttribute('data-ql')) return qlGo();
+    if (b.hasAttribute('data-qhow')) return qlHow();
+    if (b.hasAttribute('data-qex')) { closeSheet(); var qi = $('ds-qa-in'); if (qi) { qi.value = b.getAttribute('data-qex'); qlPreview(qi.value); try { qi.focus(); } catch (e) {} } return; }
+    if (b.hasAttribute('data-qrc')) { var qi2 = $('ds-qa-in'); if (qi2) { qi2.value = b.getAttribute('data-qrc'); qlPreview(qi2.value); try { qi2.focus(); } catch (e) {} } return; }
+    if (b.hasAttribute('data-qrc-edit')) { S.qrcEdit = !S.qrcEdit; return render(); }
+    if (b.hasAttribute('data-qrc-del')) { var dt = b.getAttribute('data-qrc-del'); try { localStorage.setItem(QRK, JSON.stringify(qlRecent().filter(function (x) { return x !== dt; }))); } catch (e) {} if (!qlRecent().length) S.qrcEdit = false; return render(); }
     if (b.hasAttribute('data-bulk')) return bulkForm();
     if (b.hasAttribute('data-bulkcopy')) return copyText(bulkPrompt());
     if (b.hasAttribute('data-bulkcheck')) return bulkCheck();
@@ -638,12 +644,27 @@
   /* ---------- 한 줄 기록 · AI로 한꺼번에 넣기 (2026-11-20 대표 지시 「돌봄(육아)에도 넣어야지」 — 장부 · 반려동물과 같은 방식) ----------
      한 줄: 알맞은 기록 창을 칸을 채운 채로 엽니다. 저장은 이용자가 누릅니다(「잠들었어요」만 큰 단추와 같이 바로 시작).
      한꺼번에: AI가 돌려준 결과를 붙여 넣으면 종류마다 세어 보여 주고, 「넣기」를 눌러야 이 기기에 저장합니다. 있던 기록은 바꾸지 않고 같은 기록은 빼고 넣습니다. */
+  /* 장부 · 반려동물의 한 줄 기록(datasmith-qa.js mount)과 같은 모양 · 같은 크기 — id · 글 · 순서를 그대로 씁니다(2026-11-20 대표 지시 「장부 기준으로 버튼 크기까지 동일하게」). 모양은 baby/app.css 의 #ds-qa 묶음 */
+  var QRK = 'bb.qa.recent';
+  function qlRecent() { try { var a = JSON.parse(localStorage.getItem(QRK) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function qlRecentPut(t) { var a = qlRecent().filter(function (x) { return x !== t; }); a.unshift(t); try { localStorage.setItem(QRK, JSON.stringify(a.slice(0, 8))); } catch (e) {} }
+  function qlRecentHTML() { var a = qlRecent(); if (!a.length) return ''; return '<div id="ds-qa-recent"><div class="lh"><span class="lb">최근 기록</span><button type="button" class="ed" data-qrc-edit="1">' + (S.qrcEdit ? '완료' : '수정') + '</button></div><div class="cs">' + a.map(function (x) { return '<button type="button" ' + (S.qrcEdit ? 'data-qrc-del="' + esc(x) + '" aria-label="' + esc(x) + ' 삭제">' + esc(x) + ' ×' : 'data-qrc="' + esc(x) + '">' + esc(x)) + '</button>'; }).join('') + '</div></div>'; }
   function qlCard() {
     var pg = kid() && kid().kind === 'preg';
-    return '<div class="card bb-ql" data-ds-new="2026-11-20"><b style="font-size:15px">한 줄로 기록</b>'
-      + '<div class="bb-ql-row"><input id="bbQ" type="text" maxlength="80" enterkeyhint="done" autocomplete="off" placeholder="' + (pg ? '예: 몸무게 58.4 · 입덧 · 정기 검진' : '예: 분유 120 · 기저귀 대변 · 열 37.8') + '" aria-label="한 줄로 기록"><button type="button" class="btn sp" data-ql="1">기록</button></div>'
-      + '<span class="sub">알맞은 창이 칸을 채운 채로 열립니다. 확인하고 저장하시면 됩니다. <button type="button" class="lnk" data-bulk="1">AI로 한꺼번에 넣기</button></span></div>';
+    return '<div id="ds-qa-slot" data-ds-new="2026-11-20"><p id="ds-qa-head"><b>메뉴 찾기가 번거로우십니까?</b><span>여기에 한 줄로 기록하시길 바랍니다.</span><span>' + (pg ? '예: 몸무게 58.4 · 입덧 · 정기 검진' : '예: 분유 120 · 기저귀 대변 · 잠들었어') + '</span></p>'
+      + '<form id="ds-qa" data-v="2" role="search" aria-label="한 줄로 바로 기록"><input id="ds-qa-in" type="text" maxlength="80" autocomplete="off" enterkeyhint="done" placeholder="' + (pg ? '예: 몸무게 58.4' : '예: 분유 120') + '" aria-label="한 줄로 바로 기록" aria-describedby="ds-qa-msg"><button type="submit">기록</button></form>'
+      + '<p id="ds-qa-msg" role="status" aria-live="polite">한 줄로 입력하면 알맞은 곳에 바로 기록합니다. <button type="button" class="ds-qa-how" data-qhow="1">사용법 보기</button></p>'
+      + qlRecentHTML() + '</div>';
   }
+  function qlHow() {
+    var pg = kid() && kid().kind === 'preg';
+    var ex = pg ? [['몸무게 58.4', '몸무게'], ['입덧 심함', '몸 상태'], ['혈압 115/75', '몸 상태'], ['정기 검진', '진료'], ['16주 초음파', '태아 사진'], ['오늘의 배 사진', '만삭 사진'], ['처음 느낀 태동 일기', '일기']]
+      : [['분유 120', '수유 · 분유'], ['새벽 3시 모유 왼쪽', '수유 · 모유'], ['유축 80', '수유 · 유축'], ['이유식 쌀미음 50g', '수유 · 이유식'], ['기저귀 대변', '기저귀'], ['잠들었어', '잠 시작'], ['2시간 잤어', '수면'], ['열 37.8', '체온'], ['해열제 3ml', '투약'], ['B형간염 2차 접종', '예방접종'], ['키 62.1 몸무게 6.4', '키 · 몸무게'], ['첫 뒤집기 일기', '일기']];
+    openSheet('한 줄 기록 사용법', '<span class="sub">누르면 입력칸에 넣어 드립니다. 「새벽 3시」 「30분 전」처럼 시각을 함께 적으면 그 시각으로 채웁니다. 열린 창에서 확인하고 저장하시면 됩니다.</span>'
+      + '<div class="bb-qex">' + ex.map(function (x) { return '<button type="button" data-qex="' + esc(x[0]) + '"><b>' + esc(x[0]) + '</b><small>' + esc(x[1]) + '</small></button>'; }).join('') + '</div>'
+      + '<div class="card" style="gap:6px"><b style="font-size:15px">쓰던 기록이 많으면</b><span class="sub">엑셀 · 메모에 남겨 둔 기록은 「AI로 한꺼번에 넣기」로 한 번에 옮길 수 있습니다.</span><button type="button" class="btn ghost" data-bulk="1">AI로 한꺼번에 넣기</button></div>');
+  }
+  function qlPreview(v) { var m = $('ds-qa-msg'); if (!m) return; var o = v && v.trim() ? qlParse(v) : null; m.innerHTML = !v || !v.trim() ? '한 줄로 입력하면 알맞은 곳에 바로 기록합니다. <button type="button" class="ds-qa-how" data-qhow="1">사용법 보기</button>' : o ? '<span class="fx">→ ' + esc(o.quick ? (running('sleep') ? '잠 깸' : '잠 시작') : o.pre === 'weight' ? '몸무게' : o.type === 'bottle' ? '수유' : TYPES[o.type][0]) + '</span> 창을 엽니다. 확인하고 저장하시면 됩니다.' : '무엇을 기록할지 아직 알아보지 못했습니다. 예: 분유 120'; }
   function qlTime(t) {
     var now = Date.now(), m;
     if ((m = /(\d{1,3})\s*분\s*전/.exec(t))) return { at: now - (+m[1]) * 60000, raw: m[0] };
@@ -695,9 +716,9 @@
     return null;
   }
   function qlGo() {
-    var inp = $('bbQ'); if (!inp) return; var v = inp.value.trim(); if (!v) { inp.focus(); return toast('한 줄로 적어 주시길 바랍니다. 예: 분유 120'); }
+    var inp = $('ds-qa-in'); if (!inp) return; var v = inp.value.trim(); if (!v) { inp.focus(); return toast('한 줄로 적어 주시길 바랍니다. 예: 분유 120'); }
     var o = qlParse(v); if (!o) return toast('무엇을 기록할지 알아보지 못했습니다. 아래 큰 단추로 기록하시길 바랍니다');
-    inp.value = '';
+    inp.value = ''; qlRecentPut(v); qlPreview('');
     if (o.quick) return quick(o.quick);
     form(o.type, null, o.pre);
     Object.keys(o.fill).forEach(function (id) { var el = $(id); if (el && o.fill[id] !== '') el.value = o.fill[id]; });
@@ -779,7 +800,8 @@
     if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).then(done, function () { fb(); });
     fb(); function fb() { var a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('복사하지 못했습니다'); } a.remove(); }
   }
-  document.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && ev.target && ev.target.id === 'bbQ' && !ev.isComposing) { ev.preventDefault(); qlGo(); } });
+  document.addEventListener('submit', function (ev) { if (ev.target && ev.target.id === 'ds-qa') { ev.preventDefault(); qlGo(); } });
+  document.addEventListener('input', function (ev) { if (ev.target && ev.target.id === 'ds-qa-in') { clearTimeout(S.qpt); var v = ev.target.value; S.qpt = setTimeout(function () { qlPreview(v); }, 180); } });
 
   /* ---------- 시작 ---------- */
   iget().then(function (v) { if (v && Array.isArray(v.kids)) D = { kids: v.kids, cur: v.cur || '', ev: Array.isArray(v.ev) ? v.ev : [], lastExport: v.lastExport || 0 }; }, function () {})

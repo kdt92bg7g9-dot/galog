@@ -1,3 +1,8 @@
+## v3.53.295 — Baby care one-line box now matches Ledger and Pets (2026-11-20)
+
+- The one-line box in baby care now has the same size and look as in Ledger and Pets, with the same "How to use" and "Recent" chips.
+- "Add many with AI" is now at the top of the Records tab and inside How to use.
+
 ## v3.53.294 — Clearer note on saving baby care records (2026-11-20)
 
 - The note now says plainly that saving baby care records to your account from December 20 needs your separate consent.

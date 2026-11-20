@@ -146,17 +146,28 @@ html.bk-on { overflow: hidden; }
 .toast.on { pointer-events: auto; }
 [data-fg][hidden] { display: none !important; }
 
-/* 한 줄 기록 · AI로 한꺼번에 넣기 (2026-11-20) */
-.bb-ql { gap: 8px; }
-.bb-ql-row { display: flex; gap: 8px; }
-.bb-ql-row input { flex: 1; min-width: 0; min-height: 48px; border: 1.5px solid var(--u-hair2); border-radius: 12px; padding: 0 14px; font: inherit; font-size: 16px; background: var(--u-surf); color: var(--u-ink); }
-.bb-ql-row .btn { flex: none; min-width: 72px; }
-.bb-ql .lnk { display: inline; padding: 0; min-height: 0; font-weight: 700; color: var(--sp); text-decoration: underline; background: none; border: 0; font: inherit; cursor: pointer; }
+/* AI로 한꺼번에 넣기 단계 (2026-11-20) */
 .bb-steps { margin: 4px 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14.5px; }
 .bb-steps b { display: block; } .bb-steps span { color: var(--u-mid); font-size: 13.5px; }
 /* 「출산 · 육아 전환」은 기록이 아니라 기록장을 바꾸는 단추 — 색을 달리합니다(2026-11-20 대표 지시) */
 .bb-big button.conv { background: var(--sp); border-color: var(--sp); color: var(--u-on); }
 .bb-big button.conv i { background: var(--u-surf); color: var(--sp); }
-.bb-ql .bb-ql-row input { width: auto; flex: 1 1 0; }
-.bb-ql .bb-ql-row .btn { width: auto; flex: 0 0 auto; padding: 0 20px; min-height: 48px; }
 .bb-up { position: relative; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; } .bb-up input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+/* 한 줄 기록 — 장부 · 반려동물(datasmith-qa.js 의 #ds-qa 묶음)과 같은 값을 그대로 옮김(2026-11-20 대표 지시 「장부 기준 · 버튼 크기까지 동일」). 그쪽을 고치면 여기도 함께 */
+#ds-qa-slot{margin:4px 0 14px;padding:16px;border-radius:20px;background:var(--u-soft,rgba(127,127,127,.08))}
+#ds-qa-head{margin:0;display:flex;flex-direction:column;gap:3px}#ds-qa-head b{font-size:16px;font-weight:800;color:var(--u-ink,inherit)}#ds-qa-head span{font-size:13px;color:var(--u-ink2,var(--u-mid,inherit));line-height:1.5}
+#ds-qa{display:flex;align-items:center;gap:4px;width:100%;box-sizing:border-box;margin:10px 0 4px;padding:6px;border-radius:20px;border:2px solid var(--u-acc);background:var(--u-surf);box-shadow:0 0 0 6px var(--u-soft);transition:box-shadow .2s}
+#ds-qa input{flex:1 1 auto;min-width:0;width:auto;min-height:52px;padding:0 10px 0 12px;border:0;border-radius:14px;background:transparent;box-shadow:none;color:var(--u-ink);font:inherit;font-size:17px;font-weight:600}
+#ds-qa input::placeholder{color:var(--u-mid);font-weight:500}#ds-qa input:focus,#ds-qa input:focus-visible{outline:none}
+#ds-qa button{flex:none;width:auto;min-width:76px;min-height:52px;padding:0 18px;border-radius:15px;border:0;background:var(--u-acc);color:var(--u-on);font:inherit;font-size:16px;font-weight:800;cursor:pointer}
+#ds-qa button:focus-visible{outline:2px solid var(--u-ink);outline-offset:2px}
+@media (max-width:380px){#ds-qa{gap:2px;padding:5px}#ds-qa input{font-size:16px;padding:0 6px 0 8px}#ds-qa button{min-width:60px;padding:0 12px}}
+#ds-qa-msg{font-size:13px;line-height:1.5;color:var(--u-mid);margin:6px 2px 0;min-height:1.5em}#ds-qa-msg .fx{color:var(--u-acc);font-weight:700}
+.ds-qa-how{border:0;background:none;padding:6px 2px;margin:-6px 0;font:inherit;font-weight:700;color:var(--u-ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:0;width:auto}
+#ds-qa-recent{display:flex;flex-direction:column;gap:6px;margin:10px 0 0;text-align:left}#ds-qa-recent .lb{font-size:12.5px;font-weight:700;color:var(--u-mid)}
+#ds-qa-recent .lh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#ds-qa-recent .cs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}#ds-qa-recent .cs::-webkit-scrollbar{display:none}
+#ds-qa-recent button{flex:none;width:auto;min-height:40px;max-width:220px;padding:0 14px;border-radius:999px;border:1px solid var(--u-hair2);background:var(--u-surf);color:var(--u-ink);font:inherit;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+#ds-qa-recent button.ed{min-height:32px;padding:0 12px;font-size:12.5px;font-weight:700;color:var(--u-acc);border-color:var(--u-hair2)}
+.bb-qex{display:grid;grid-template-columns:1fr 1fr;gap:6px}.bb-qex button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:48px;padding:8px 10px;border-radius:12px;border:1px solid var(--u-hair2);background:var(--u-surf);color:var(--u-ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}.bb-qex small{font-size:12px;color:var(--u-mid)}
