@@ -5600,5 +5600,6 @@
  "자동으로 함께 보기를 켰습니다. 육아 화면을 열면 사진이 차례로 올라갑니다.": "Automatic sharing is on. Photos will upload one by one when you open Baby.",
  "껐습니다. 계정에 올린 육아 사진을 지웠습니다.": "Turned off. The baby photos uploaded to your account were deleted.",
  "내 계정의 「계정 설정」 → 함께 쓰기에서 사람마다 보기 · 추가 · 수정 · 삭제를 정할 수 있습니다. 같은 곳의 「산책 코스 그림 자동으로 함께 보기」를 켜면 산책 코스 그림이 모두 함께 보입니다.": "In My account → Account settings → Shared use, you can set view, add, edit and delete for each person. Turn on \"Automatically share walk route images\" there to share all your walk route images.",
- "껐습니다. 계정에 올린 육아 사진을 삭제했습니다.": "Turned off. The baby photos uploaded to your account were deleted."
+ "껐습니다. 계정에 올린 육아 사진을 삭제했습니다.": "Turned off. The baby photos uploaded to your account were deleted.",
+ "[선택] 육아 사진 저장 동의\\n\\n저장하는 정보: 육아 기록장의 사진(만삭 · 태아 · 일기 · 아기 사진 — 초음파 사진처럼 건강에 관한 정보가 담길 수 있습니다)\\n목적: 내 육아 기록을 함께 보는 분께 보여 주기\\n보유 기간: 끄거나 회원 탈퇴할 때까지(끄면 바로 지움)\\n\\n동의하지 않아도 이 기기에서는 지금처럼 쓰실 수 있습니다. 동의하고 켜시겠습니까?": "[Optional] Consent to save baby photos\\n\\nWhat is saved: photos in your baby journals (pregnancy, ultrasound, diary and baby photos — some, like ultrasound photos, may contain health information)\\nPurpose: showing them to the people who see your baby records\\nRetention: until you turn this off or delete your account (deleted right away when turned off)\\n\\nYou can keep using this device as before without consenting. Agree and turn on?"
 }

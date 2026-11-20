@@ -15,19 +15,20 @@ create table if not exists public.ds_baby_photos (
 );
 alter table public.ds_baby_photos enable row level security;
 
-create or replace function public._ds_baby_photo_ok(me uuid) returns boolean
+-- 본인만 확인(다른 회원의 동의 여부를 물어볼 수 없게 인자 없이 auth.uid() 로만 — 2026-11-20 보안 점검)
+create or replace function public._ds_baby_photo_ok() returns boolean
  language sql stable security definer set search_path to 'public' as $f$
-  select me is not null and now() >= '2026-12-20 00:00:00+09'
-     and exists (select 1 from public.ds_baby_state b where b.user_id = me and b.consent_photo_at is not null)
-     and (select count(*) from public.ds_baby_photos p where p.owner_id = me) < 100
+  select auth.uid() is not null and now() >= '2026-12-20 00:00:00+09'
+     and exists (select 1 from public.ds_baby_state b where b.user_id = auth.uid() and b.consent_photo_at is not null)
+     and (select count(*) from public.ds_baby_photos p where p.owner_id = auth.uid()) < 100
 $f$;
-revoke all on function public._ds_baby_photo_ok(uuid) from public, anon;
-grant execute on function public._ds_baby_photo_ok(uuid) to authenticated;
+revoke all on function public._ds_baby_photo_ok() from public, anon;
+grant execute on function public._ds_baby_photo_ok() to authenticated;
 
 drop policy if exists bph_own_select on public.ds_baby_photos;
 create policy bph_own_select on public.ds_baby_photos for select using (owner_id = auth.uid());
 drop policy if exists bph_own_insert on public.ds_baby_photos;
-create policy bph_own_insert on public.ds_baby_photos for insert with check (owner_id = auth.uid() and public._ds_baby_photo_ok(auth.uid()));
+create policy bph_own_insert on public.ds_baby_photos for insert with check (owner_id = auth.uid() and public._ds_baby_photo_ok());
 drop policy if exists bph_own_update on public.ds_baby_photos;
 create policy bph_own_update on public.ds_baby_photos for update using (owner_id = auth.uid()) with check (owner_id = auth.uid());
 drop policy if exists bph_own_delete on public.ds_baby_photos;

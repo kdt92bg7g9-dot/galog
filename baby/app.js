@@ -651,7 +651,7 @@
     var ck = function (id, title, body) { return '<label class="ck" style="align-items:flex-start;gap:10px"><input type="checkbox" id="' + id + '" style="margin-top:4px"><span style="display:flex;flex-direction:column;gap:4px"><b style="font-size:14.5px">' + title + '</b><span class="sub" style="font-size:13px;line-height:1.6">' + body + '</span></span></label>'; };
     openSheet('육아 기록 저장 · 함께 쓰기', '<span class="sub">아래 세 가지에 모두 동의하시면 육아 기록을 계정에도 저장합니다. 동의하지 않아도 이 기기에 저장해 지금처럼 쓰실 수 있습니다. 자세한 내용은 <a class="lnk" href="/policies/privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a> 「3-2. 육아 기록 저장」에 있습니다.</span>'
       + ck('fC1', '[필수] 육아 기록 저장을 위한 개인정보 수집 · 이용 동의', '저장하는 정보: 아기 · 예비 엄마 기록장의 이름(별명) · 태어난 날 · 출산 예정일, 수유 · 기저귀 · 수면 기록, 일기 글, 출산 준비 계획 연결. 목적: 계정에 저장해 여러 기기에서 보고 함께 쓰기. 보유 기간: 저장을 끄거나 회원 탈퇴할 때까지. 동의를 거부할 수 있으며, 거부해도 이 기기 저장으로 계속 쓰실 수 있습니다.')
-      + ck('fC2', '[필수] 건강에 관한 정보(민감정보) 처리 동의', '저장하는 정보: 아기의 체온 · 투약(약 이름 · 먹인 양 · 직접 적은 간격) · 병원 · 예방접종 · 키 · 몸무게 · 머리둘레, 예비 엄마의 몸 상태 · 몸무게 · 진료 기록, 출산 뒤 엄마 기록. 목적과 보유 기간은 위와 같으며, 광고 · 분석 · AI 학습에 쓰지 않고 운영자도 열어 볼 수 없습니다. 동의를 거부할 수 있습니다.')
+      + ck('fC2', '[필수] 건강에 관한 정보(민감정보) 처리 동의', '저장하는 정보: 아기의 체온 · 투약(약 이름 · 먹인 양 · 직접 적은 간격) · 병원 · 예방접종 · 키 · 몸무게 · 머리둘레, 예비 엄마의 몸 상태 · 몸무게 · 진료 기록, 출산 뒤 엄마 기록. 목적과 보유 기간은 위와 같으며, 광고 · 분석 · AI 학습에 쓰지 않고 운영자도 관리 화면에서 열어 볼 수 없습니다. 동의를 거부할 수 있습니다.')
       + ck('fC3', '[필수] 보호자 확인', '아기의 정보는 법정대리인인 제가 직접 입력하며, 이에 동의합니다.')
       + '<span class="bb-note">사진은 이 기기에만 둡니다. 사진마다 「이 사진 함께 보기」를 켜거나 내 계정 「함께 쓰기」에서 자동으로 켠 사진만, 따로 동의를 받아 올립니다. 함께 쓰기는 켠 뒤 설정에서 사람마다 「보기만」 · 「함께 기록」으로 고를 수 있습니다.</span>'
       + '<button type="button" class="btn sp" data-syncgo="1">동의하고 켜기</button>');
@@ -759,7 +759,7 @@
     var id = btn.getAttribute('data-phsh'), o = phFind(id), c = sb(); if (!o || !c) return;
     if (!o.psh) {
       if (!D.sync.phOk) {
-        if (!confirm('[선택] 육아 사진 저장 동의\n\n저장하는 정보: 함께 보기를 켠 육아 기록장 사진\n목적: 내 육아 기록을 함께 보는 분께 보여 주기\n보유 기간: 함께 보기를 끄거나 회원 탈퇴할 때까지(끄면 바로 지움)\n\n동의하지 않아도 이 기기에서는 지금처럼 쓰실 수 있습니다. 동의하고 켜시겠습니까?')) return;
+        if (!confirm('[선택] 육아 사진 저장 동의\n\n저장하는 정보: 함께 보기를 켠 육아 기록장 사진(초음파 사진처럼 건강에 관한 정보가 담길 수 있습니다)\n목적: 내 육아 기록을 함께 보는 분께 보여 주기\n보유 기간: 함께 보기를 끄거나 회원 탈퇴할 때까지(끄면 바로 지움)\n\n동의하지 않아도 이 기기에서는 지금처럼 쓰실 수 있습니다. 동의하고 켜시겠습니까?')) return;
         var cr = await c.from('ds_baby_state').update({ consent_photo_at: new Date().toISOString() }).eq('user_id', UID).select('user_id');
         if (cr.error || !cr.data || !cr.data.length) return toast(ERRMSG(cr.error, '지금은 켤 수 없습니다. 잠시 뒤 다시 해 주시길 바랍니다'));
         D.sync.phOk = Date.now();

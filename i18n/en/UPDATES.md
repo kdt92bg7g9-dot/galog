@@ -1,3 +1,7 @@
+## v3.53.302 — Clearer consent wording for baby photos (2026-11-20)
+
+- The consent wording for saving baby records and photos is now more precise (for example, noting that photos such as ultrasounds may contain health information). No additional information is collected.
+
 ## v3.53.301 — Share walk routes and baby photos all at once (2026-11-20)
 
 - Turn on "Automatically share walk route images" in My account › Shared use to share all your walk route images with co-guardians. Trying to turn it off from the walk screen takes you there.
