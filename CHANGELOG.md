@@ -1,3 +1,6 @@
+## v3.53.317 (2026-11-20)
+- 고침: v3.53.316 에서 datasmith-report.js css() 에 사진 첨부 스타일을 끼우며 줄 끝을 「+」가 아닌 「,」로 써서 그 뒤 규칙(textarea · .ds-fb 작은 회색 단추 · 인쇄)이 빠졌음 → 「+」로 고침. 카드 단추가 기본 회색 상자로, 입력 칸이 기본 모양으로 보이던 문제(대표 지적).
+
 ## v3.53.316 (2026-11-20)
 - 백업 메일(대표 「실행해」): sql/1229 운영 실행(ds_backup_mail_log · ds_backup_mail_claim() 하루 1번 · 가입 메일만 · ds_backup_mail_undo()), Edge Function backup-mail(로그인 토큰으로 export_all_my_data · biz/wk/envelope_export · ds_export_complete 를 모아 JSON 첨부, 18MB 넘으면 거절, 보내기 실패하면 undo) 운영 배포, 원본 datasmith-asset-src/supabase/functions/backup-mail. 화면: datasmith-backupmail.js(data-ds-bkmail 단추), 이력서 · 스포츠 종료 안내(global-nav.js #ds-endnote) · 내 계정 통합 백업 카드에 단추. 처리방침(지금 판 · 12월 16일판) 「통합 백업 메일 받기」 줄.
 - 화면 사진 첨부(대표 지시): datasmith-report.js 모달에 사진 고르기(최대 3장, 기기에서 긴 변 1600px JPEG, 장당 약 600KB 이하), 접수 성공 뒤 Edge Function report-photo(10분 안 본인 보고 id 확인 — service role 로 ds_error_reports 조회, 저장 없이 hello@galog.kr 로 첨부 메일). 로그인 전(메일 앱)이면 직접 첨부 안내. 처리방침 오류 보고 줄에 화면 사진(선택).

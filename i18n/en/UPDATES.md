@@ -1,3 +1,7 @@
+## v3.53.317 — Feedback button style fix (2026-11-20)
+
+- The "Send feedback · report an error" button on cards and its text box look as intended again.
+
 ## v3.53.316 — Backup by email · Screenshots in reports (2026-11-20)
 
 - From your account and the Resume · Sports closing notice, you can now get your full backup file sent to your sign-up email (once a day).
