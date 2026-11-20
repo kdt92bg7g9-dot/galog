@@ -28,6 +28,15 @@
 /admin-ui.css
   Cache-Control: public, max-age=31536000, immutable
 
+/apple-touch-icon.png
+  Cache-Control: public, max-age=2592000
+
+/baby/app.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/baby/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /brand/brand.css
   Cache-Control: public, max-age=31536000, immutable
 
@@ -43,35 +52,23 @@
 /brand/doc.css
   Cache-Control: public, max-age=31536000, immutable
 
-/business/app.css
-  Cache-Control: public, max-age=31536000, immutable
-
-/business/app.js
-  Cache-Control: public, max-age=31536000, immutable
-
-/business/favicon.ico
-  Cache-Control: public, max-age=2592000
-
-/business/inventory.js
-  Cache-Control: public, max-age=31536000, immutable
-
-/business/migrate.js
-  Cache-Control: public, max-age=31536000, immutable
-
-/business/ops.js
-  Cache-Control: public, max-age=31536000, immutable
-
-/business/tax-rules.js
-  Cache-Control: public, max-age=31536000, immutable
-
-/business/templates.js
-  Cache-Control: public, max-age=31536000, immutable
-
 /community/app.css
   Cache-Control: public, max-age=31536000, immutable
 
 /community/app.js
   Cache-Control: public, max-age=31536000, immutable
+
+/cv/assets/img/apple-touch-icon.png
+  Cache-Control: public, max-age=2592000
+
+/cv/assets/img/favicon-32.png
+  Cache-Control: public, max-age=2592000
+
+/cv/assets/img/favicon-light.svg
+  Cache-Control: public, max-age=2592000
+
+/cv/assets/img/favicon.svg
+  Cache-Control: public, max-age=2592000
 
 /cv/cv-responsive.css
   Cache-Control: public, max-age=31536000, immutable
@@ -82,10 +79,22 @@
 /cv/cv-wording.js
   Cache-Control: public, max-age=31536000, immutable
 
+/cv/manifest.webmanifest
+  Cache-Control: public, max-age=2592000
+
 /cv/premium.css
   Cache-Control: public, max-age=31536000, immutable
 
+/datasmith-adminlink.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/datasmith-authgate.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /datasmith-back.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/datasmith-backupmail.js
   Cache-Control: public, max-age=31536000, immutable
 
 /datasmith-beta.js
@@ -94,7 +103,13 @@
 /datasmith-calendar.js
   Cache-Control: public, max-age=31536000, immutable
 
+/datasmith-care-pick.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /datasmith-chat.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/datasmith-classic.css
   Cache-Control: public, max-age=31536000, immutable
 
 /datasmith-closed.js
@@ -112,7 +127,13 @@
 /datasmith-fax.js
   Cache-Control: public, max-age=31536000, immutable
 
+/datasmith-feedback.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /datasmith-guard.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/datasmith-guide.js
   Cache-Control: public, max-age=31536000, immutable
 
 /datasmith-homefold.js
@@ -142,13 +163,28 @@
 /datasmith-qa.js
   Cache-Control: public, max-age=31536000, immutable
 
+/datasmith-saveguard.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /datasmith-shell.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/datasmith-svcblock.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/datasmith-theme.js
   Cache-Control: public, max-age=31536000, immutable
 
 /datasmith-tokens.css
   Cache-Control: public, max-age=31536000, immutable
 
 /datasmith-unify.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/datasmith-unify.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/datasmith-version.js
   Cache-Control: public, max-age=31536000, immutable
 
 /datasmith-viz.js
@@ -175,22 +211,22 @@
 /ds-traffic.js
   Cache-Control: public, max-age=31536000, immutable
 
-/envelope/app.css
-  Cache-Control: public, max-age=31536000, immutable
-
-/envelope/app.js
-  Cache-Control: public, max-age=31536000, immutable
-
-/envelope/contacts.js
-  Cache-Control: public, max-age=31536000, immutable
-
 /family/app.css
   Cache-Control: public, max-age=31536000, immutable
 
 /family/app.js
   Cache-Control: public, max-age=31536000, immutable
 
+/favicon-32.png
+  Cache-Control: public, max-age=2592000
+
+/favicon-light.svg
+  Cache-Control: public, max-age=2592000
+
 /favicon.ico
+  Cache-Control: public, max-age=2592000
+
+/favicon.svg
   Cache-Control: public, max-age=2592000
 
 /garok-colors.css
@@ -208,11 +244,23 @@
 /intro-media/src/svc-data.js
   Cache-Control: public, max-age=31536000, immutable
 
+/ledger/app.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/ledger/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/ledger/manifest.webmanifest
+  Cache-Control: public, max-age=2592000
+
 /lifeties/app.css
   Cache-Control: public, max-age=31536000, immutable
 
 /lifeties/app.js
   Cache-Control: public, max-age=31536000, immutable
+
+/lifeties/apple-touch-icon.png
+  Cache-Control: public, max-age=2592000
 
 /lifeties/contacts.js
   Cache-Control: public, max-age=31536000, immutable
@@ -220,8 +268,23 @@
 /lifeties/demo.js
   Cache-Control: public, max-age=31536000, immutable
 
+/lifeties/favicon-32.png
+  Cache-Control: public, max-age=2592000
+
+/lifeties/favicon-light.svg
+  Cache-Control: public, max-age=2592000
+
+/lifeties/favicon.svg
+  Cache-Control: public, max-age=2592000
+
+/lifeties/manifest.webmanifest
+  Cache-Control: public, max-age=2592000
+
 /lifeties/theme.css
   Cache-Control: public, max-age=31536000, immutable
+
+/manifest.webmanifest
+  Cache-Control: public, max-age=2592000
 
 /md-lite.js
   Cache-Control: public, max-age=31536000, immutable
@@ -253,11 +316,17 @@
 /pet/assets/css/unify.css
   Cache-Control: public, max-age=31536000, immutable
 
-/pet/everwalk/app.js
-  Cache-Control: public, max-age=31536000, immutable
+/pet/assets/img/apple-touch-icon.png
+  Cache-Control: public, max-age=2592000
 
-/pet/everwalk/move.js
-  Cache-Control: public, max-age=31536000, immutable
+/pet/assets/img/favicon-32.png
+  Cache-Control: public, max-age=2592000
+
+/pet/assets/img/favicon-light.svg
+  Cache-Control: public, max-age=2592000
+
+/pet/assets/img/favicon.svg
+  Cache-Control: public, max-age=2592000
 
 /pet/js/aftercare.js
   Cache-Control: public, max-age=31536000, immutable
@@ -284,9 +353,6 @@
   Cache-Control: public, max-age=31536000, immutable
 
 /pet/js/crossrec.js
-  Cache-Control: public, max-age=31536000, immutable
-
-/pet/js/everwalk-move.js
   Cache-Control: public, max-age=31536000, immutable
 
 /pet/js/groom.js
@@ -331,17 +397,8 @@
 /pet/js/walkweather.js
   Cache-Control: public, max-age=31536000, immutable
 
-/project/app.css
-  Cache-Control: public, max-age=31536000, immutable
-
-/project/app.js
-  Cache-Control: public, max-age=31536000, immutable
-
-/semteo/app.css
-  Cache-Control: public, max-age=31536000, immutable
-
-/semteo/app.js
-  Cache-Control: public, max-age=31536000, immutable
+/pet/manifest.webmanifest
+  Cache-Control: public, max-age=2592000
 
 /service-catalog.js
   Cache-Control: public, max-age=31536000, immutable
@@ -352,14 +409,26 @@
 /workout/app.js
   Cache-Control: public, max-age=31536000, immutable
 
+/workout/apple-touch-icon.png
+  Cache-Control: public, max-age=2592000
+
 /workout/body.js
   Cache-Control: public, max-age=31536000, immutable
 
 /workout/exercises.js
   Cache-Control: public, max-age=31536000, immutable
 
+/workout/favicon-32.png
+  Cache-Control: public, max-age=2592000
+
+/workout/favicon.svg
+  Cache-Control: public, max-age=2592000
+
 /workout/flows.js
   Cache-Control: public, max-age=31536000, immutable
+
+/workout/manifest.webmanifest
+  Cache-Control: public, max-age=2592000
 
 /workout/meals.js
   Cache-Control: public, max-age=31536000, immutable
@@ -388,7 +457,7 @@
 /year/app.js
   Cache-Control: public, max-age=31536000, immutable
 
-/asset/tesseract/*
+/vendor/ocr/*
   Cache-Control: public, max-age=2592000
 
 # <<< AUTO-CACHE

@@ -6,7 +6,7 @@
   'use strict';
   /* 옛 가계부 첫 화면(/asset/ · /asset/book/)을 홈 화면 앱 · 즐겨찾기로 열면 장부로 보냅니다(2026-11-20 QA — 운영 오류 기록에 옛 화면 접속이 남아 있었음).
      물음표 뒤 값이 있는 세부 주소(가족 초대 수락 · 물건 상세 등)는 아직 장부가 이어 쓰므로 그대로 둡니다. */
-  try { var old = /^(\/(?:kr|en))?\/asset\/(?:book\/)?(?:index\.html)?$/.exec(location.pathname); if (old && !location.search && !location.hash) { location.replace((old[1] || '') + '/semteo/'); return; } } catch (e) {}
+  try { var old = /^(\/(?:kr|en))?\/asset\/(?:book\/)?(?:index\.html)?$/.exec(location.pathname); if (old && !location.search && !location.hash) { location.replace((old[1] || '') + '/ledger/'); return; } } catch (e) {}
   var p = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''), SVC = p.indexOf('/pet') === 0 ? 'pet' : p.indexOf('/cv') === 0 ? 'cv' : p.indexOf('/asset') === 0 ? 'asset' : '';
   if (!SVC) return;
   var A = '/asset/';

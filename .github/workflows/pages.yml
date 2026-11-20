@@ -25,19 +25,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      # Actions 시간 아끼기(2026-11-12): Asset 소스가 그대로면 지난번 빌드 결과를 다시 써서 빌드(몇 분)를 건너뜁니다.
-      - name: Asset 빌드 결과 꺼내 쓰기
-        id: assetcache
-        uses: actions/cache@v4
-        with:
-          path: datasmith-asset-src/out
-          key: asset-out-v1-${{ hashFiles('datasmith-asset-src/**', '!datasmith-asset-src/out/**', '!datasmith-asset-src/node_modules/**', '!datasmith-asset-src/.next/**', 'scripts/build-datasmith-asset.sh') }}
-      - name: Build Asset (Next.js static export)
-        if: steps.assetcache.outputs.cache-hit != 'true'
-        run: bash scripts/build-datasmith-asset.sh
-      - name: Asset 지난 빌드 결과 사용
-        if: steps.assetcache.outputs.cache-hit == 'true'
-        run: rm -rf asset && cp -r datasmith-asset-src/out asset && echo "[OK] Asset 소스가 그대로라 지난 빌드 결과를 썼습니다"
+      # 옛 가계부(Asset, Next.js) 빌드는 2026-11-20 옛 화면을 닫으며 뺐습니다(소스 datasmith-asset-src 는 서버 함수 때문에 그대로 둠, 글자 읽기 엔진은 vendor/ocr).
       - name: 위치정보 약속 점검
         run: node scripts/check-location.js
       - name: 어휘 통일 점검 (docs/VOCABULARY.md)
@@ -66,18 +54,18 @@ jobs:
             --exclude='/OPERATING_RULES.md' --exclude='/CLAUDE.md' --exclude='/docs' --exclude='/SECURITY.md' --exclude='/intro-media/src' \
             --exclude='/attic' --exclude='/DESIGN-SYSTEM-v3.md' --exclude='/CHANGELOG.md' --exclude='.DS_Store' --exclude='/i18n'
           touch _site/.nojekyll
-          test ! -e _site/CHANGELOG.md && test -f _site/UPDATES.md && test -f _site/index.html && test -f _site/404.html && test -d _site/asset/_next
+          test ! -e _site/CHANGELOG.md && test -f _site/UPDATES.md && test -f _site/index.html && test -f _site/404.html && test -f _site/vendor/ocr/tesseract/tesseract.min.js
       # 한국어판(/kr)·영어판(/en) 만들기(2026-11-16). 옛 주소는 맨 위 404 페이지가 /kr 로 보냄.
       # 영어판 번역 완료(2026-11-16) — /en 에 한글이 한 글자라도 남으면 배포가 멈춥니다(화면 글을 바꾸면 i18n/en 번역도 함께).
       - name: 한국어판·영어판 만들기 (/kr · /en)
         run: |
           npm i --no-save --no-audit --no-fund --prefix /tmp/i18n acorn@8 acorn-walk@8 parse5@7
           node scripts/build-locales.js _site
-      # 서비스 주소 이름 바꾸기(2026-11-19 대표 지시): /semteo/ → /ledger/ , /pet/ → /care/ . 올릴 폴더에서만 바꾸고 옛 주소는 새 주소로 보냅니다.
+      # 서비스 주소 이름 바꾸기(2026-11-19 대표 지시): /pet/ → /care/pet/ , /baby/ → /care/baby/ (장부는 저장소 폴더가 ledger — 2026-11-20). 올릴 폴더에서만 바꾸고 옛 주소는 새 주소로 보냅니다.
       # 끄려면 이 단계를 지우고 scripts/i18n/root-404.html 의 REN 을 비웁니다.
       - name: 서비스 주소 이름 바꾸기 (/ledger · /care, 옛 주소는 새 주소로)
         run: node scripts/rename-services.js _site
-      # 직접 작성한 JS·CSS 만 압축(공백·주석 제거, 지역 변수명 축약). 이미 빌드된 Asset(_next)·외부 라이브러리(vendor·*.min.*·tesseract)는 건드리지 않음.
+      # 직접 작성한 JS·CSS 만 압축(공백·주석 제거, 지역 변수명 축약). 외부 라이브러리(vendor·*.min.*·tesseract)는 건드리지 않음.
       # 파일 하나라도 압축에 실패하면 그 파일은 원본 그대로 배포(사이트가 깨지지 않도록).
       - name: Minify own JS/CSS
         run: |

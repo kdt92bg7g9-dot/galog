@@ -114,7 +114,7 @@ function rewritePaths(dir, lang, only) {
 const EN = path.join(SITE, 'en');
 copyDir(KR, EN);
 // 한국어판에만 있는 서비스(2026-11-16 대표 지시: 계획은 한국어판 먼저) — 영어판에서는 빼고, 옛 주소로 오면 안내 한 장
-const KR_ONLY = ['semteo', 'baby', 'care', 'closed-test', 'help'];   /* help: 기능 도움말(한국어판 먼저, 2026-11-20) */   /* 계획서는 영어판에도 엽니다. semteo: 최고관리자 전용 미리 보기(한국어만) */
+const KR_ONLY = ['ledger', 'baby', 'care', 'closed-test', 'help'];   /* help: 기능 도움말(한국어판 먼저, 2026-11-20) */   /* 계획서는 영어판에도 엽니다. ledger(장부): 최고관리자 전용 미리 보기(한국어만) */
 for (const d of KR_ONLY) {
   rmrf(path.join(EN, d)); fs.mkdirSync(path.join(EN, d), { recursive: true });
   fs.writeFileSync(path.join(EN, d, 'index.html'), '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>DATASMITH</title>'
@@ -228,7 +228,7 @@ const nKr = rewritePaths(KR, 'kr');
 const nEn = rewritePaths(EN, 'en');
 // Asset(Next.js) 의 index.txt 는 index.html 안 self.__next_f.push 자료를 이어 붙인 것과 같습니다 —
 // 번역·주소 고침이 끝난 영어 html 에서 다시 만들어 화면 이동 때도 영어가 보이게 합니다.
-for (const f of walk(path.join(EN, 'asset'))) {
+for (const f of (fs.existsSync(path.join(EN, 'asset')) ? walk(path.join(EN, 'asset')) : [])) {   /* 옛 가계부(asset)는 2026-11-20 닫음 — 폴더가 없으면 건너뜀 */
   if (!/index\.txt$/.test(f)) continue;
   const h = f.replace(/\.txt$/, '.html'); if (!fs.existsSync(h)) continue;
   const html = fs.readFileSync(h, 'utf8'); let s = '', ok = true; const re = /self\.__next_f\.push\((\[[\s\S]*?\])\)<\/script>/g; let m;

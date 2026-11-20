@@ -1,3 +1,8 @@
+## v3.53.332 — Ledger address cleanup and older screens retired (2026-11-20)
+
+- We retired the older budget, plans, sales, and gifts screens. Their addresses now open the Ledger, where all your records are still available.
+- Family space invite links now open right in the Ledger, including invites sent earlier.
+
 ## v3.53.331 — Tidier Ledger overview (2026-11-20)
 
 - On phones, the monthly total in "All" no longer breaks across several lines.

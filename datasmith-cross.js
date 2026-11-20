@@ -8,7 +8,7 @@
   'use strict';
   if (!/^\/(index\.html)?$/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) || window.__dsCross) return; window.__dsCross = 1;
   var V = '3.45.0';
-  var SRC = [['asset', '가계부', '/asset-insight.js'], ['pet', '반려동물', '/pet/js/insight.js'], ['cv', '이력서', '/cv/insight.js'], ['workout', '운동', '/workout/insight.js'], ['business', '매출·손익', '/business/insight.js']];
+  var SRC = [['asset', '가계부', '/asset-insight.js'], ['pet', '반려동물', '/pet/js/insight.js'], ['cv', '이력서', '/cv/insight.js'], ['workout', '운동', '/workout/insight.js']];
   var H = null, started = false;
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function js(src) { return new Promise(function (ok) { if (document.querySelector('script[data-cx="' + src + '"]')) return ok(); var s = document.createElement('script'); s.src = src + '?v=' + V; s.setAttribute('data-cx', src); s.onload = s.onerror = function () { ok(); }; document.head.appendChild(s); }); }

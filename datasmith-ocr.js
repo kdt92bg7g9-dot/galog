@@ -1,14 +1,15 @@
 /* 가록 사진 한 장으로 기록하기 — 공통 글자 읽기(v3.46.0, 2026-11-16 대표 지시)
-   · 가계부(Asset)의 영수증 글자 읽기와 같은 엔진(/asset/tesseract, 한국어 글자 자료 /asset/tessdata)을 다른 서비스에서도 씁니다.
+   · 가계부(Asset)의 영수증 글자 읽기와 같은 엔진(/vendor/ocr/tesseract, 한국어 글자 자료 /vendor/ocr/tessdata — 2026-11-20 옛 가계부 화면을 닫으며 옮김)을 다른 서비스에서도 씁니다.
+   · 배포에서는 /kr · /en 아래로 옮겨지므로, 지금 언어 앞머리를 붙여 부릅니다(엔진이 안쪽 파일을 이 주소로 직접 받음).
    · 사진은 이 기기 안에서만 읽고 서버로 보내지 않습니다. 읽은 글자로 입력 칸을 채워 줄 뿐, 저장은 이용자가 직접 누릅니다.
    · 쓰는 법: DS_OCR.pick(onText, onState) — 사진을 고르게 하고, 읽은 글자(text)를 돌려줍니다. DS_OCR.money/date/vendor/petFood 로 값을 찾습니다. */
 (function () {
   if (window.DS_OCR) return;
-  var loading = null;
+  var loading = null, B = ((location.pathname.match(/^\/(?:kr|en)(?=\/)/) || [''])[0]) + '/vendor/ocr/';
   function lib() {
     if (window.Tesseract) return Promise.resolve(window.Tesseract);
     if (loading) return loading;
-    loading = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = '/asset/tesseract/tesseract.min.js'; s.async = true; s.onload = function () { window.Tesseract ? ok(window.Tesseract) : no(new Error('load')); }; s.onerror = function () { loading = null; no(new Error('load')); }; document.head.appendChild(s); });
+    loading = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = B + 'tesseract/tesseract.min.js'; s.async = true; s.onload = function () { window.Tesseract ? ok(window.Tesseract) : no(new Error('load')); }; s.onerror = function () { loading = null; no(new Error('load')); }; document.head.appendChild(s); });
     return loading;
   }
   function shrink(file, max) {
@@ -22,7 +23,7 @@
   }
   function read(file, onProg) {
     return Promise.all([lib(), shrink(file)]).then(function (a) {
-      return a[0].createWorker('kor', 1, { workerPath: '/asset/tesseract/worker.min.js', corePath: '/asset/tesseract/core', langPath: '/asset/tessdata', workerBlobURL: false,
+      return a[0].createWorker('kor', 1, { workerPath: B + 'tesseract/worker.min.js', corePath: B + 'tesseract/core', langPath: B + 'tessdata', workerBlobURL: false,
         logger: function (m) { if (m && typeof m.progress === 'number' && onProg) onProg(m.progress); } })
         .then(function (w) { return w.recognize(a[1]).then(function (r) { try { w.terminate(); } catch (e) {} return (r && r.data && r.data.text) || ''; }, function (e) { try { w.terminate(); } catch (x) {} throw e; }); });
     });

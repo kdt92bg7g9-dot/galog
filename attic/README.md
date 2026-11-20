@@ -27,6 +27,21 @@
 3. `scripts/everwalk` 에서 `npm install` → `python3 scripts/everwalk/build.py <everwalk 저장소 경로>`.
 4. 가입을 다시 받기 전에 Everwalk 전용 약관 · 처리방침부터(가록 약관에는 Everwalk 를 적지 않기로 함).
 
+### 2. 옛 가계부 · 계획서 · 매출·손익 · 경조사 화면 — `old-screens/` (2026-11-20)
+2026-11-19 에 장부(/ledger/) 하나로 묶은 뒤 주소로만 열리던 옛 화면 넷. 2026-11-20 대표 지시 「확인하고 닫아」로 닫았습니다. 닫기 전 확인: 지난 7일 방문 0회, 이 화면에만 있던 기록 종류는 모두 0줄(나머지 기록은 장부가 그대로 보여 줌).
+
+| 폴더 · 파일 | 무엇 |
+|---|---|
+| `old-screens/business/` | 매출·손익 화면(예전 `/business/`) — 공통 모양 `app.css` 는 다른 화면이 함께 써서 맨 위 `datasmith-classic.css` 로 옮김 |
+| `old-screens/envelope/` | 경조사 화면(예전 `/envelope/`) — 장부의 「주고받은 돈」이 이어받음 |
+| `old-screens/project/` | 계획서 화면(예전 `/project/`) — 장부의 「계획」이 이어받음 |
+| `old-screens/i18n/` | 네 화면의 영어 번역표 |
+| 옛 가계부(`/asset/`) | 따로 빌드하던 화면이라 원본은 `datasmith-asset-src/` 에 그대로 둠(같은 폴더에 서버 함수 원본이 있어 옮기지 않음). 배포에서 빌드 단계만 뺐습니다. 영수증 글자 읽기 엔진은 `vendor/ocr/` 로 옮김 |
+
+옛 주소(즐겨찾기 · 지난 알림 링크)는 맨 위 404(scripts/i18n/root-404.html `closedTo`)가 장부로 보냅니다. 가족 초대 링크(`/asset/settings/?invite=`)는 장부의 「초대 받기」 창으로, 옛 한 줄 기록 주소는 장부 입력 창으로 이어집니다.
+
+다시 꺼내는 법: 폴더를 저장소 맨 위로 되돌리고(`git mv attic/old-screens/business business` 등), 번역표를 `i18n/en/` 으로, root-404 의 `closedTo` 에서 그 이름을 빼고, `scripts/check-insight-coverage.js` 목록에 다시 넣음. 옛 가계부는 `.github/workflows/pages.yml` 에 `bash scripts/build-datasmith-asset.sh` 단계를 되살림.
+
 ### 참고 — 저장소 제자리에 「닫음」으로 둔 화면 (옮기지 않음)
 아래는 다른 코드 · 점검 도구가 주소를 함께 쓰고 있어 파일을 그대로 두고 맨 위 「닫음」 한 줄로만 막아 두었습니다. 다시 열 때는 그 한 줄과 `datasmith-closed.js` 의 CLOSED 목록만 되돌립니다. 저장된 기록은 2027-01-19 까지 보관합니다(그날 삭제는 대표 「실행해」 뒤에만).
 
@@ -36,5 +51,4 @@
 | 커뮤니티 | `community/` | 2026-11-19 |
 | 메모지 | `diary/` | 2026-11-19 |
 | 버전 관리 | `version.html` | 2026-11-19 |
-| 예전 가계부 · 계획서 · 매출 화면(장부로 묶음) | `asset/` · `project/` · `business/` | 2026-11-19 (주소로는 열림) |
 | 이력서 · 스포츠 | `cv/` · `workout/` | 2026-12-19 저절로 닫힘 예정 |

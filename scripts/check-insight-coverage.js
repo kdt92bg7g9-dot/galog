@@ -10,10 +10,8 @@ const SERVICES = [
   { key: 'asset', insight: 'asset-insight.js', types: { Asset: 'lib/types.ts', DisposalCase: 'lib/types.ts', DisposalMoney: 'lib/types.ts', DisposalTransaction: 'lib/types.ts', BookEntry: 'lib/book.ts' }, mapTo: { DisposalMoney: 'DisposalCase' } },
   { key: 'pet', dir: 'pet/js', insight: 'pet/js/insight.js', alias: { 'list()': 'behaviors', 'logs()': 'medLogs', 'meds()': 'meds' }, fileCol: { 'groom.js': 'grooms', 'behavior.js': 'behaviors', 'walksigns.js': 'signs' } },
   { key: 'cv', insight: 'cv/insight.js', db: 'cv' },
-  { key: 'workout', insight: 'workout/insight.js', db: 'workout' },
-  { key: 'envelope', insight: 'envelope/insight.js', db: 'envelope' },
-  { key: 'business', insight: 'business/insight.js', db: 'business' },
-  { key: 'project', insight: 'project/insight.js', db: 'project' }
+  { key: 'workout', insight: 'workout/insight.js', db: 'workout' }
+  /* 경조사 · 매출·손익 · 계획서 화면은 2026-11-20 닫고 attic/old-screens 로 옮김 — 그 기록은 장부가 보여 줌 */
 ];
 let bad = 0;
 function fieldsOf(file) {

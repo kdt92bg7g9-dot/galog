@@ -8,16 +8,16 @@
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
   var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
   var APPS = [
-    { key: 'asset', ti: '장부', kw: ['가계부', '자산관리', '감가상각'], kwx: ['수입·지출', '한 달 예산', '처분 손익', '구독·고정비', '중고 시세', '영수증 보관'], name: '장부', ko: '장부', lbl: '가계부 · 자산관리', cd: '#D2694F', cl: '#A8432F', desc: '함께 사용하는 가계부', url: '/semteo/' },
+    { key: 'asset', ti: '장부', kw: ['가계부', '자산관리', '감가상각'], kwx: ['수입·지출', '한 달 예산', '처분 손익', '구독·고정비', '중고 시세', '영수증 보관'], name: '장부', ko: '장부', lbl: '가계부 · 자산관리', cd: '#D2694F', cl: '#A8432F', desc: '함께 사용하는 가계부', url: '/ledger/' },
     { key: 'pet', ti: '돌봄', kw: ['건강기록', '예방접종', '산책'], kwx: ['체중', '사료·급여', '함께 쓰기', '통계'], name: '돌봄', ko: '돌봄', lbl: '반려동물 · 건강기록', cd: '#D2694F', cl: '#A8432F', desc: '반려동물 라이프 · 케어 기록', url: '/pet/' },
     { key: 'cv', ti: '이력서', kw: ['이력서', '포트폴리오', 'PDF 저장'], kwx: ['영문 번역', '공유 코드', '조회 기록'], name: '이력서', ko: '이력서·포트폴리오', lbl: '이력서 · 포트폴리오', cd: '#C0CE7A', cl: '#5F6E1E', desc: '이력서 · 포트폴리오', url: '/cv/#/admin' },
     { key: 'workout', ti: '스포츠', kw: ['운동기록', '루틴', '분석'], kwx: ['동작 영상', '체성분'], name: '스포츠', ko: '스포츠', lbl: '운동기록 · 분석', cd: '#F0A58F', cl: '#9A3D2B', desc: '종합 운동 기록 · 분석', url: '/workout/' },
-    { key: 'envelope', ti: '경조사', kw: ['경조사', '축의금', '부의금'], kwx: ['주소록', '답례', '분석', '한 번에 불러오기'], name: 'Envelope', ko: 'Envelope', lbl: '경조사 · 축의·부의', cd: '#D79AAE', cl: '#94506A', desc: '경조사 장부 · 주고받은 경조사비', url: '/envelope/' },
-    { key: 'business', ti: '매출·손익', kw: ['매출', '손익', '재고'], kwx: ['고정비', '세금 계산', '거래처', '보고서'], name: 'Business', ko: 'Business', lbl: '매출 · 손익 관리', cd: '#E8B04B', cl: '#8A5F10', desc: '매출 · 손익 · 업종별 관리', url: '/business/' },
+    { key: 'envelope', ti: '경조사', kw: ['경조사', '축의금', '부의금'], kwx: ['주소록', '답례', '분석', '한 번에 불러오기'], name: 'Envelope', ko: 'Envelope', lbl: '경조사 · 축의·부의', cd: '#D79AAE', cl: '#94506A', desc: '경조사 장부 · 주고받은 경조사비', url: '/ledger/' },
+    { key: 'business', ti: '매출·손익', kw: ['매출', '손익', '재고'], kwx: ['고정비', '세금 계산', '거래처', '보고서'], name: 'Business', ko: 'Business', lbl: '매출 · 손익 관리', cd: '#E8B04B', cl: '#8A5F10', desc: '매출 · 손익 · 업종별 관리', url: '/ledger/' },
     /* 계획서(2026-11-16): 플랜과 관계없이 모든 회원 · 한국어판만(아래에서 영어판이면 뺍니다) */
-    { key: 'project', ti: '계획서', kw: ['계획서', '여행 준비', '이사 준비'], kwx: ['출산 준비', '결혼 준비', '이직 준비', '함께 계획하기'], name: 'Project', ko: '계획서', lbl: '계획서 · 큰 일 준비', cd: '#9AA6F2', cl: '#3B4699', desc: '여행 · 이사 · 결혼 준비 같은 큰 일의 할 일 · 예산', url: '/project/' }
+    { key: 'project', ti: '계획서', kw: ['계획서', '여행 준비', '이사 준비'], kwx: ['출산 준비', '결혼 준비', '이직 준비', '함께 계획하기'], name: 'Project', ko: '계획서', lbl: '계획서 · 큰 일 준비', cd: '#9AA6F2', cl: '#3B4699', desc: '여행 · 이사 · 결혼 준비 같은 큰 일의 할 일 · 예산', url: '/ledger/' }
   ];
-  var MERGED = { business: 1, project: 1, envelope: 1 };   /* 2026-11-19 대표 지시: 가계부 · 계획서 · 매출·손익 · 캘린더를 하나로 묶음 — 홈과 메뉴에는 가계부 하나만(묶은 화면 /semteo/). 계획서 · 매출·손익 화면은 지우지 않고 메뉴에서만 뺌 */
+  var MERGED = { business: 1, project: 1, envelope: 1 };   /* 2026-11-19 대표 지시: 가계부 · 계획서 · 매출·손익 · 캘린더를 하나로 묶음 — 홈과 메뉴에는 가계부 하나만(묶은 화면 /ledger/). 계획서 · 매출·손익 화면은 지우지 않고 메뉴에서만 뺌 */
   var WIDGETS_ON = false;
   var OPEN_APPS = {};
   var TIER_KO = { free: '입문', plus: '견습', premium: '숙련', elite: '달인', master: '명장', business: 'Business', super: '장인' };

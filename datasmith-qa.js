@@ -308,7 +308,7 @@
      장부로 가서, 같은 한 줄을 장부가 알아듣게 넘깁니다(ds.qa.cmd — 이 기기에 2분). */
   function goNav(href, t) {
     href = String(href || '/');
-    if (/^\/(asset|envelope|business|project)(\/|$)/.test(href)) { ls('ds.qa.cmd', JSON.stringify({ t: String(t || '').slice(0, 200), at: Date.now() })); location.href = '/semteo/'; return; }
+    if (/^\/(asset|envelope|business|project)(\/|$)/.test(href)) { ls('ds.qa.cmd', JSON.stringify({ t: String(t || '').slice(0, 200), at: Date.now() })); location.href = '/ledger/'; return; }
     location.href = href;
   }
   SCREENS = SCREENS.filter(function (r) { return !QA_CLOSED.test(String(r[1])); });
@@ -971,7 +971,7 @@
     });
     else if (k === 'business') q = Promise.resolve(h.sb.from('biz_profiles').select('id').limit(1)).then(function (r) {
       if (!r || r.error) return null; if ((r.data || []).length) return false;
-      return { msg: '사업장이 아직 없습니다. 업종을 고르면 항목이 채워진 사업장이 만들어지고, 그다음 매출·비용을 기록할 수 있습니다.', go: '/semteo/', btn: '사업장 만들러 가기' };
+      return { msg: '사업장이 아직 없습니다. 업종을 고르면 항목이 채워진 사업장이 만들어지고, 그다음 매출·비용을 기록할 수 있습니다.', go: '/ledger/', btn: '사업장 만들러 가기' };
     });
     else q = Promise.resolve(h.sb.from('wk_profile').select('height_cm,sex').maybeSingle()).then(function (r) {
       if (!r || r.error) return null; var d = r.data; if (d && +d.height_cm > 0 && d.sex) return false;
@@ -1026,15 +1026,14 @@
       var pk = JSON.stringify(Object.assign({}, o, { at: Date.now(), memo: o.memo || strip(o.t, moneyM(o.t).raw).slice(0, 200), amt: o.amt || moneyM(o.t).v, v: 2 }));
       if (toLedger && onLedger && window.DS_LEDGER_QA) { var inp0 = document.getElementById('ds-qa-in'); if (inp0) inp0.value = ''; say('입력 창을 열었습니다. 확인하고 「저장」을 누르시길 바랍니다.'); window.DS_LEDGER_QA(JSON.parse(pk)); return; }
       if (o.svc === 'pet' && onPet && window.DS_FAB_HANDOFF) { ls('ds.qa', pk); var inp1 = document.getElementById('ds-qa-in'); if (inp1) inp1.value = ''; say('입력 창을 열었습니다. 확인하고 「저장」을 누르시길 바랍니다.'); window.DS_FAB_HANDOFF(); return; }
-      if (toLedger) { setBusy(true); ls('ds.qa', pk); setTimeout(function () { location.href = '/semteo/'; }, 60); return; }
+      if (toLedger) { setBusy(true); ls('ds.qa', pk); setTimeout(function () { location.href = '/ledger/'; }, 60); return; }
     }
     if (o.svc === 'memo') return insertMemo(o);
     if (o.svc === 'cal') return insertEvent(o);
     setBusy(true);
     try { navigator.clipboard && navigator.clipboard.writeText(o.t); } catch (e) {}
     if (o.svc === 'nav') { goNav(o.href, o.t); return; }
-    if (o.svc === 'asset' && (o.act === 'item' || !o.amt)) { goNav('/asset/', o.t); return; }
-    if (o.svc === 'asset') { location.href = '/asset/book/?add=1&qa=1&amt=' + o.amt + '&kind=' + o.act + '&cat=' + o.cat + '&memo=' + encodeURIComponent(o.memo || '') + (o.date ? '&date=' + o.date : '') + (o.rep ? '&rep=' + o.rep : '') + (o.inst ? '&inst=' + o.inst : ''); return; }
+    if (o.svc === 'asset') { goNav('/ledger/', o.t); return; }   /* 옛 가계부 화면은 닫음(2026-11-20) — 위에서 장부로 넘기므로 여기까지 오지 않음 */
     ls('ds.qa', JSON.stringify(Object.assign({}, o, { at: Date.now(), memo: o.memo || strip(o.t, moneyM(o.t).raw).slice(0, 200), amt: o.amt || moneyM(o.t).v, v: 2 })));
     var u = o.svc === 'diary' ? '/diary/' : ((H().urls && H().urls[o.svc]) || ('/' + o.svc + '/'));
     setTimeout(function () { location.href = u; }, 60);
@@ -1118,7 +1117,7 @@
       if (iR) { iR.value = rk.t; try { iR.focus(); iR.setSelectionRange(rk.t.length, rk.t.length); } catch (e) {} }
       return say('수정한 뒤 「기록」을 누르시길 바랍니다'); }
     rcAdd(raw);
-    /* 그 화면이 먼저 알아듣는 한 줄 명령(장부 semteo/app.js · 돌봄 pet/js/onecmd.js — 열기 · 만들기 · 고치기 · 지우기) */
+    /* 그 화면이 먼저 알아듣는 한 줄 명령(장부 ledger/app.js · 돌봄 pet/js/onecmd.js — 열기 · 만들기 · 고치기 · 지우기) */
     if (window.DS_LOCAL_CMD) { var lc = null; try { lc = window.DS_LOCAL_CMD(raw, false); } catch (e) { lc = null; } if (lc) { var i0 = document.getElementById('ds-qa-in'); if (i0) i0.value = ''; say('→ ' + esc(String(lc))); return; } }
     var res = memApply(raw, classify(raw));
     if (res.ambiguous) return choose(res);

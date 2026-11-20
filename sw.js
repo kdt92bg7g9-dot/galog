@@ -6,8 +6,8 @@ self.addEventListener('push', function (e) {
   try { d = e.data ? e.data.json() : {}; } catch (err) { d = { title: '가록', body: e.data ? e.data.text() : '' }; }
   e.waitUntil(self.registration.showNotification(String(d.title || '가록'), {
     body: String(d.body || ''),
-    icon: '/asset/icon-192.png',
-    badge: '/asset/icon-192.png',
+    icon: '/icon-192.png',
+    badge: '/icon-192.png',
     tag: String(d.tag || 'datasmith-notice'),
     renotify: true,
     data: { url: String(d.url || '/') }

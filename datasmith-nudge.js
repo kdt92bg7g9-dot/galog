@@ -70,7 +70,7 @@
       var amt = money(t);
       if (!svc && amt) {
         var inc = INC.filter(function (x) { return x[1].test(t); })[0], cat = inc ? inc[0] : ((CAT.filter(function (x) { return x[1].test(t); })[0] || ['etc'])[0]);
-        location.href = '/asset/book/?add=1&qa=1&amt=' + amt + '&kind=' + (inc ? 'income' : 'expense') + '&cat=' + cat + '&memo=' + encodeURIComponent(strip(t).slice(0, 60)); return;
+        ls('ds.qa', JSON.stringify({ svc: 'asset', act: inc ? 'income' : 'expense', amt: amt, cat: cat, t: t, memo: strip(t).slice(0, 60), at: Date.now(), v: 2 })); location.href = '/ledger/'; return;   /* 옛 가계부 화면을 닫음(2026-11-20) — 장부가 받아 입력 창을 엶 */
       }
       if (svc) { try { navigator.clipboard.writeText(t); } catch (e) {} ls('ds.qa', JSON.stringify({ svc: svc, t: t, amt: amt, memo: strip(t).slice(0, 200), at: Date.now() })); location.href = (H.urls && H.urls[svc]) || ('/' + svc + '/'); return; }
       if (!H.sb || !H.uid) { location.href = '/?cal=1'; return; }

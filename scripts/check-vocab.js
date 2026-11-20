@@ -8,7 +8,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 
 /* [찾을 말, 바꿀 말, 예외(이 정규식이 같은 글에 있으면 통과)] */
-const ACTIVE = /^(semteo\/|pet\/js\/|pet\/index\.html|account\.html|login\.html|global-nav\.js|datasmith-(?:qa|fab|os|calendar|back|nudge|consent|chat|reco|fax)\.js)/;
+const ACTIVE = /^(ledger\/|pet\/js\/|pet\/index\.html|account\.html|login\.html|global-nav\.js|datasmith-(?:qa|fab|os|calendar|back|nudge|consent|chat|reco|fax)\.js)/;
 const BANNED = [
   [/리포트|레포트/, '보고서'],
   [/가져오기|가져올 |가져온 /, '불러오기'],

@@ -1,3 +1,13 @@
+## v3.53.332 (2026-11-20, 대표 「semteo 는 ledger 로 · 예전 화면 확인하고 닫아 · 오류 0건까지 점검한 뒤 배포할까요 물어봐줘」)
+- 저장소 폴더 semteo → ledger(git mv), 코드 속 '/semteo/' 주소 → '/ledger/'. 저장 키 semteo.* · data-semteo 는 그대로(기기 설정 보존). rename-services MAP 에서 semteo 뺌(옛 /semteo/ 는 root-404 REN 이 /kr/ledger/ 로). root-404: REN 이름도 언어 없는 옛 주소로 인정(/semteo/ 가 404 에 머물던 것). KR_ONLY · i18n files · check-vocab · check-guide · i18n/en/semteo.json → ledger.json
+- 옛 화면 닫기 전 확인: 지난 7일 방문 0회(ds_traffic_hourly), 장부에 없는 기록 종류(biz_items · partners · fixed_costs · goals · tax_calcs · bills · assets · stock_moves · envelope_contacts) 모두 0줄, 나머지는 장부가 읽음. 이용자 기록은 건드리지 않음
+- business · envelope · project → attic/old-screens(번역표 포함), 옛 가계부 asset/ 빌드물 삭제 + pages.yml · staging.yml 의 Asset 빌드 단계 뺌(원본 datasmith-asset-src 는 서버 함수 때문에 그대로). 영수증 글자 읽기 엔진 asset/tesseract · tessdata → vendor/ocr(datasmith-ocr.js 가 /kr 앞머리를 붙여 부름 — 예전엔 core 경로가 /asset/… 그대로라 배포에서 못 찾았을 수 있음). business/app.css → datasmith-classic.css(스포츠 · 가족 공간 · 한 해 돌아보기 등이 씀). sw.js 알림 아이콘 /icon-192.png. insight-coverage 목록에서 세 서비스 뺌
+- 옛 주소: root-404 closedTo — /asset · /business · /envelope · /project → /kr/ledger/. ?invite= 는 /ledger/?invite= 로, 옛 한 줄 기록 주소(/asset/book/?add=1&qa=1&amt=…)는 ds.qa 로 넘겨 장부 입력 창. datasmith-nudge · engage · qa 의 /asset/book 직접 이동 → 장부. global-nav · datasmith-os 의 세 서비스 url → /ledger/. family 링크 → /ledger/
+- 장부 가족 초대 받기(inviteOpen): /ledger/?invite=코드 → 「가족 공간 초대」 창, 「초대 받기」 누를 때만 household_accept(오류 문구 한국어). 초대 링크도 /ledger/?invite= 로. 로그인 안 된 채 오면 next 에 물음표 뒤 값까지 넘김(예전엔 ?plan · ?invite 가 로그인 뒤 사라짐)
+- [버그] datasmith-guide.js 첫 사용 안내가 장부 창(#sheetWrap — .on 이 아니라 hidden 속성)을 「비어 있음」으로 보고 열린 창을 닫아 버림(초대 · 출산 준비 계획 창이 2초 뒤 닫힘) → busy 에 #sheetWrap:not([hidden])
+- stamp-assets: attic 을 건너뜀(다락 파일이 _headers 캐시 목록에 들어가던 것). check-service-coverage: 배포에 안 올라가는 _headers 를 서비스 목록 점검에서 뺌
+- 점검: check-* 13개 · security-scan(실패 0, 경고 1 그대로) · build-locales 한글 0 · rename-services 옛 주소 0 · 헤드리스 시뮬레이션 46건(장부 · 초대 받기 · 옛 주소 12종 · 돌봄 · 육아 · 반려동물 · 계정 · 로그인 · 비공개 테스트 · 관리자 · 스포츠 · 이력서 · 가족 공간 · 약관 · 글자 읽기 엔진 파일 · 한 줄 기록) 오류 0
+
 ## v3.53.331 (2026-11-20, 대표 스크린샷 「₩5, / 355, / 799」)
 - 원인: 가로 줄 카드(flex-direction:row)에 「의견 · 오류 보내기」(datasmith-report.js)가 세 번째 칸으로 붙어 글 칸이 좁아짐. 「전체」 합계 카드 · 계획 화면 고리 카드를 카드 안 가로 줄로 감싸고, 금액은 한 줄(nowrap · clamp 21~27px).
 - 도움말: 「+ 한 달 예산 정하기」 뒤 ⓘ 가 혼자 한 줄을 차지해 뺌(예산 도움말은 공간 · 지출 자세히 가이드에서 이어짐).

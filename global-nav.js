@@ -21,7 +21,7 @@ window.DS_NUDGE = window.DS_NUDGE || (function () { var who = null; return { tak
 /* 가록 색(2026-11-19): 모든 화면 맨 끝에 한지 · 먹 · 인주 빨강 색 한 벌을 붙입니다(되돌리기: 이 블록 삭제) */
 (function () { try { if (document.getElementById('ds-copy-js')) return; var c = document.createElement('script'); c.src = '/datasmith-copyright.js?v=9af43c6248'; c.id = 'ds-copy-js'; c.defer = true; document.head.appendChild(c); } catch (e) {} })();   /* 저작권 · 무단 복제 금지 한 줄(2026-11-19) */
 (function () { try { if (document.querySelector('link[data-garok-colors]')) return;
-  var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/garok-colors.css?v=c754aae406'; l.setAttribute('data-garok-colors', '1');
+  var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/garok-colors.css?v=bf365cdef4'; l.setAttribute('data-garok-colors', '1');
   var put = function () { (document.head || document.documentElement).appendChild(l); }; put();
   document.addEventListener('DOMContentLoaded', function () { if (l.nextElementSibling) put(); });
 } catch (e) {} })();
@@ -63,7 +63,7 @@ window.DS_PEN = window.DS_PEN || function (h) {
    features: 로그인 화면 「서비스 둘러보기」에 나오는 주요 기능 목록 — 기능이 추가·변경되면 여기도 함께 고칩니다(운영 원칙 10) · access/accessNote: 필요 플랜 안내 */
 window.DS_SERVICES = [
   { key: 'home',  name: '가록',       desc: '통합 홈',                url: '/',                    prefix: '/__home__',        light: '#1F1B16', dark: '#F3EEE3' },
-  { key: 'asset', svc: 'asset', cat: 'wealth', logo: 'asset', name: '장부', desc: '함께 사용하는 가계부', url: '/semteo/',    prefix: '/asset', light: '#A8432F', dark: '#D2694F',
+  { key: 'asset', svc: 'asset', cat: 'wealth', logo: 'asset', name: '장부', desc: '함께 사용하는 가계부', url: '/ledger/',    prefix: '/asset', light: '#A8432F', dark: '#D2694F',
     overview: '날마다 쓰는 수입·지출과 보유 물건·고정비를 한곳에 적고, 가족과 함께 보는 가계부 서비스입니다.',
     purpose: '이번 달에 얼마가 들어오고 나갔는지, 보유 물건이 지금 얼마의 가치인지 근거와 함께 보여 줍니다.',
     features: ['수입·지출 기록(품목 이름으로 분류 짐작 · 무이자 할부 나눠 기록), 한 달 요약과 분류별 예산(고정비 함께 계산)', '가계부 함께 보기(내가 켠 사람만, 보기 전용)', '자산 등록·수정, 사진·영수증 첨부(글자 읽기 보조)', '감가상각·일일 사용 비용·처분 손익 자동 계산', '중고 시세 참고 링크, 구독·고정비 금액 변경 이력', '한꺼번에 등록·수정, 데이터 내보내기·복원', '가족·워크스페이스 함께 관리, 자산 공유, 토론장', '홈 위쪽 한 줄 요약, 카테고리 비중 그래프(올리면 수치·누르면 목록)'],
@@ -83,18 +83,18 @@ window.DS_SERVICES = [
     purpose: '헬스·골프·러닝 등 어떤 운동이든 나만의 방식으로 기록하고, 쌓인 기록을 보고서와 통계로 돌아보며 꾸준히 운동하는 습관을 만들도록 돕습니다. 의학·건강 상담이 아닌 기록 도구이며, 칼로리·분석은 참고용 추정값입니다.',
     features: ['운동별 ▶ 버튼으로 YouTube 동작 영상 찾아보기', '세트마다 큰 「완료」 버튼만 누르면 기록(횟수 세기 없음, 휴식 알려 줌)', '몸 그림으로 부위 선택, 종목 목록·직접 추가', '요일별 분할 루틴, 내 기록으로 목표 횟수·쉬는 시간 추천과 부위별 회복률(참고용)', '종목 직접 추가와 종목별 기록 방식 만들기·미리보기(예: 골프 18홀 홀별 타수·시간·거리) — 헬스가 기본 예시, 튜토리얼 제공', '월별 보고서와 내가 정하는 보고서 항목(평균·최소·최대·합계·수식)', '예상 소모 칼로리와 체성분 기록 쌓기·참고용 분석(선택, 별도 동의)', '백업 내보내기·복원', '대시보드 위쪽 한 줄 요약, 최근 8주·부위 비중 그래프'],
     access: ['입문 · 7일 체험', '견습', '숙련', '달인', '명장'], accessNote: '플랜 등급에 따라 쓸 서비스를 고릅니다. 명장은 모든 서비스를 쓸 수 있습니다.' },
-  { key: 'envelope', svc: 'envelope', cat: 'social', logo: 'envelope', name: '주고받은 돈', desc: '경조사 장부 · 주고받은 경조사비', url: '/envelope/', prefix: '/envelope', light: '#94506A', dark: '#D79AAE',
+  { key: 'envelope', svc: 'envelope', cat: 'social', logo: 'envelope', name: '주고받은 돈', desc: '경조사 장부 · 주고받은 경조사비', url: '/ledger/', prefix: '/envelope', light: '#94506A', dark: '#D79AAE',
     overview: '결혼·장례·돌 등 경조사에서 내가 보낸 경조사비와 받은 경조사비를 한 장부에 기록하고, 사람별로 주고받은 내역을 보고, 다음 경조사비도 내 기록을 보고 참고할 수 있는 경조사 장부 서비스입니다.',
     purpose: '수기 장부·엑셀에 흩어진 경조사 기록을 한곳에 모아, 누구와 언제 어떤 마음을 주고받았는지 잊지 않고 다음 경조사를 부담 없이 준비하도록 돕습니다. 일반 범위는 많이 쓰이는 관행을 정리한 참고값이며 공식 기준이 아닙니다. 경조사에 필요한 지인의 연락처·계좌번호는 원하면 주소록에 보관할 수 있고, 내 계정에만 저장됩니다.',
     features: ['주소록: 연락처·계좌번호 보관, 휴대폰 연락처(.vcf)·CSV 일괄 추가·수정, 체크박스 일괄 삭제', '목록·양면 두 가지 장부 보기(월별 총 인원·참석·불참 요약)와 받은 경조사비에 바로 답하는 「답례」 버튼', '주고받은 경조사비를 「가계부에도 남기기」로 가계부 지출·수입 칸에 채우기', '경조사(결혼·장례·돌·생신·집들이 등) 기록: 날짜·이름·관계·금액·형태·참석 여부·메모', '사람별 주고받음 요약과 이름 합치기, 분석 탭(월별·종류별·관계별 그래프, 참석률, 아직 돌려드리지 못한 경조사비)', '경조사비 참고: 내 기록·받은 경조사비·일반적으로 많이 쓰는 범위를 함께 보여 줍니다', '엑셀 복사·붙여넣기, CSV 파일, AI 변환(직접 붙여넣는 방식)으로 한 번에 불러오기', '한꺼번에 수정·삭제(삭제 직후 되돌리기, 삭제 전 CSV 백업)', '엑셀용 CSV 내려받기, JSON 백업·복원', '분석 위쪽 한 줄 요약, 아직 돌려드리지 못한 경조사비 안내'],
     access: ['입문 · 7일 체험', '견습', '숙련', '달인', '명장'], accessNote: '플랜 등급에 따라 쓸 서비스를 고릅니다. 명장은 모든 서비스를 쓸 수 있습니다.' },
-  { key: 'business', svc: 'business', cat: 'wealth', logo: 'business', name: '내 사업', desc: '매출 · 손익 · 업종별 관리', url: '/business/', prefix: '/business', light: '#8A5F10', dark: '#E8B04B', tierOnly: 'business',
+  { key: 'business', svc: 'business', cat: 'wealth', logo: 'business', name: '내 사업', desc: '매출 · 손익 · 업종별 관리', url: '/ledger/', prefix: '/business', light: '#8A5F10', dark: '#E8B04B', tierOnly: 'business',
     overview: '매출과 비용을 기록하면 원가와 손익을 자동으로 계산해 대시보드로 보여 주는 사업자용 관리 서비스입니다. 업종별 템플릿에 항목을 직접 추가·수정할 수 있습니다.',
     purpose: '자영업자·프리랜서·기업이 매출과 손익을 한눈에 보고 다음 운영을 정하도록 돕습니다. 세무·회계 자문이 아닌 참고 자료입니다. Business 등급 전용 서비스입니다.',
     features: ['업종별 템플릿(카페·식당·프리랜서·1인 사업자)과 항목 직접 추가·수정', '매출·원가·운영비 입력, 영업이익(손실)·원가율 자동 계산', '손익분기점·월별 추이·손익 계산서 대시보드', '지출이 많은 항목 순위, 고정비 비중, 지난달보다 늘어난 항목 안내', '재고 관리: 재고 회전율, 유통기한 임박·안전재고 알림', '고정비 등록·입력 탭에서 불러오기·매달 한 번에 기록, 항목별 고정비·변동비 구분', '항목 이름이나 메모의 단어를 눌러 해당 내역만 모아보기(CSV 내보내기)', '자산 감가상각 자동 계산(내용연수 기준)', '세금 계산기(3.3% 원천징수·부가세·종합소득세·법인세) + 출처 링크·결과 저장', '월간·연간 보고서(PDF·엑셀·요약 복사)', '거래처·미수금/미지급금 관리(기한 알림), 월 매출·이익 목표와 지출 한도 달성률', '멤버 공유·권한: 초대 코드로 멤버를 초대하고 메뉴별 보기·편집 권한 설정', 'JSON 백업·복원', '대시보드 위쪽 한 줄 요약, 지출 순위 비중 그래프'],
     access: ['Business 등급 전용'], accessNote: '7일 무료 체험에는 포함되지 않습니다. 이용 코드로 Business 등급을 시작하면 쓸 수 있습니다.' },
   /* 계획(Project, 2026-11-16 대표 지시): 여섯 서비스를 잇는 큰 일. 지금은 한국어판에만(koOnly — 영어판 목록에서는 뺍니다). 모든 회원이 쓸 수 있습니다(플랜과 무관) */
-  { key: 'project', svc: 'project', cat: 'plan', logo: 'project', name: '계획', desc: '계획서 · 여러 서비스를 하나로', url: '/project/', prefix: '/project', light: '#3B4699', dark: '#9AA6F2',
+  { key: 'project', svc: 'project', cat: 'plan', logo: 'project', name: '계획', desc: '계획서 · 여러 서비스를 하나로', url: '/ledger/', prefix: '/project', light: '#3B4699', dark: '#9AA6F2',
     overview: '여행·이사·출산 준비·이직 준비·결혼 준비처럼 오래 걸리는 계획을 하나로 묶어 할 일·예산·메모를 챙기는 서비스입니다.',
     purpose: '흩어진 준비를 한곳에 모으고, 가계부·캘린더·이력서·경조사·반려동물 같은 다른 서비스로 바로 이어 줍니다.',
     features: ['여행·이사·출산 준비·이직 준비·결혼 준비 계획 틀(많이 쓰는 할 일·예산 항목을 미리 채움)', '할 일 기한·진행 막대, 기한 지난 할 일 표시, 할 일마다 예산·메모 기록', '예산과 쓴 돈 비교, 「가계부에도 남기기」', '결혼 준비 계획에서 경조사 장부의 받은 축의금 합계 보기', '할 일 기한·목표일을 홈 캘린더에 자동으로 표시', '이력서·경조사·반려동물 등 이어지는 서비스 바로 열기', '연동한 가족·지인 계정과 함께 계획하기'],
@@ -109,7 +109,7 @@ window.DS_CATS = [
 ];
 /* 영어판(/en)에서는 아직 한국어판에만 있는 서비스(koOnly)를 목록에서 뺍니다 */
 if (/^\/en(\/|$)/.test(location.pathname)) window.DS_SERVICES = window.DS_SERVICES.filter(function (x) { return !x.koOnly; });
-window.DS_MERGED = { business: 1, project: 1, envelope: 1 };   /* 경조사도 가계부의 「주고받은 돈」으로(2026-11-19: 홈은 가계부 · 반려동물 · 이력서 · 운동 넷) */   /* 2026-11-19 대표 지시: 가계부 · 계획서 · 매출·손익 · 캘린더를 하나로 묶음 — 홈과 메뉴에는 가계부 하나만(묶은 화면 /semteo/). 계획서 · 매출·손익 화면은 지우지 않고 메뉴에서만 뺌 */
+window.DS_MERGED = { business: 1, project: 1, envelope: 1 };   /* 경조사도 가계부의 「주고받은 돈」으로(2026-11-19: 홈은 가계부 · 반려동물 · 이력서 · 운동 넷) */   /* 2026-11-19 대표 지시: 가계부 · 계획서 · 매출·손익 · 캘린더를 하나로 묶음 — 홈과 메뉴에는 가계부 하나만(묶은 화면 /ledger/). 계획서 · 매출·손익 화면은 지우지 않고 메뉴에서만 뺌 */
 window.DS_GROUPS = function (list) {
   list = (list || window.DS_SERVICES).filter(function (x) { return x.key !== 'home' && !window.DS_MERGED[x.key]; });
   var out = window.DS_CATS.map(function (c) { return { cat: c, items: list.filter(function (x) { return x.cat === c.key; }) }; }).filter(function (g) { return g.items.length; });
@@ -190,8 +190,8 @@ window.DS_LOGO = (function () {
 (function () { try { if (!document.getElementById('ds-ia-js')) { var ia = document.createElement('script'); ia.id = 'ds-ia-js'; ia.src = '/datasmith-inapp.js?v=f6f5ba6bac'; document.head.appendChild(ia); } } catch (e) {} })();
 /* 이탈 줄이기(v3.16.13): 홈 「이어서 하기」 · 로그인 도움 · 플랜 화면 도움 — 되돌리기: 이 한 줄 삭제 */
 /* v3.33.0 홈 「한 줄로 바로 적기」(본체 /datasmith-qa.js · 되돌리기: 이 줄 삭제) */
-(function () { try { if (/^\/((index\.html)?|(pet|care)\/.*)$/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-qa-js')) { var qj = document.createElement('script'); qj.id = 'ds-qa-js'; qj.src = '/datasmith-qa.js?v=d16ff8f605'; qj.defer = true; document.head.appendChild(qj); } } catch (e) {} })();
-(function () { try { if (!document.getElementById('ds-nudge-js')) { var nd = document.createElement('script'); nd.id = 'ds-nudge-js'; nd.src = '/datasmith-nudge.js?v=a2246e4e49'; nd.defer = true; document.head.appendChild(nd); } } catch (e) {} })();
+(function () { try { if (/^\/((index\.html)?|(pet|care)\/.*)$/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-qa-js')) { var qj = document.createElement('script'); qj.id = 'ds-qa-js'; qj.src = '/datasmith-qa.js?v=147204b76b'; qj.defer = true; document.head.appendChild(qj); } } catch (e) {} })();
+(function () { try { if (!document.getElementById('ds-nudge-js')) { var nd = document.createElement('script'); nd.id = 'ds-nudge-js'; nd.src = '/datasmith-nudge.js?v=4f10220f4b'; nd.defer = true; document.head.appendChild(nd); } } catch (e) {} })();
 /* 공유 기록 실시간 반영(v3.16.12): 연결된 사람이 공유 기록을 바꾸면 새로고침 없이 반영 — 되돌리기: 이 한 줄 삭제 */
 (function () { try { if (!document.getElementById('ds-sync-js')) { var sy = document.createElement('script'); sy.id = 'ds-sync-js'; sy.src = '/datasmith-sync.js?v=ac64b35e26'; sy.defer = true; document.head.appendChild(sy); } } catch (e) {} })();
 (function () { try { if (!document.getElementById('ds-live-js')) { var lv = document.createElement('script'); lv.id = 'ds-live-js'; lv.src = '/datasmith-live.js?v=c97420a38e'; lv.defer = true; document.head.appendChild(lv); } } catch (e) {} })();
@@ -220,7 +220,7 @@ window.DS_LOGO = (function () {
 /* v3.9.0 TRIAL-END: 7일 무료 체험 종료 → 설문 → 플랜 추천 → 이용 코드 자동 발급(SQL 1085 가 있을 때만 동작) — 되돌리기: 아래 한 줄 삭제 */
 (function () { return; /* 닫음(2026-11-19 대표 결정: 플랜 · 7일 체험 · 이용 코드 종료 — 체험 종료 안내를 띄우지 않음) */ try { if (!/^\/admin-/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-te-js')) { var te = document.createElement('script'); te.id = 'ds-te-js'; te.src = '/datasmith-trial-end.js?v=2e128e5541'; te.defer = true; document.head.appendChild(te); } } catch (e) {} })();
 /* v2.82.0 FEEDBACK: 서비스 평가 카드(SQL 1037 이 있을 때만 동작) — 되돌리기: 이 줄 삭제 */
-(function () { try { if (/^\/(asset|pet|cv|workout|business|envelope)(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-fb-js')) { var fb = document.createElement('script'); fb.id = 'ds-fb-js'; fb.src = '/datasmith-feedback.js?v=24114bc50b'; fb.defer = true; document.head.appendChild(fb); } } catch (e) {} })();
+(function () { try { if (/^\/(asset|pet|cv|workout|business|envelope)(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-fb-js')) { var fb = document.createElement('script'); fb.id = 'ds-fb-js'; fb.src = '/datasmith-feedback.js?v=95fe487209'; fb.defer = true; document.head.appendChild(fb); } } catch (e) {} })();
 (function () { try { if (!window.DS_RATELIMIT && !document.getElementById('ds-rl-js')) { var rl = document.createElement('script'); rl.id = 'ds-rl-js'; rl.src = '/datasmith-ratelimit.js?v=054122c7f2'; document.head.appendChild(rl); } } catch (e) {} })();
 (function () { try { if (!window.DS_SAVEGUARD && !document.getElementById('ds-sg-js')) { var sg = document.createElement('script'); sg.id = 'ds-sg-js'; sg.src = '/datasmith-saveguard.js?v=a95c779330'; document.head.appendChild(sg); } } catch (e) {} })();
 (function () { try { if (!window.DS_LEGAL_LINKS && !document.getElementById('ds-links-js')) { var lk = document.createElement('script'); lk.id = 'ds-links-js'; lk.src = '/datasmith-links.js?v=927a4d0321'; document.head.appendChild(lk); } } catch (e) {} })();
@@ -229,7 +229,7 @@ window.DS_LOGO = (function () {
 (function () { try { return;   /* 2026-11-19 대표 지시: 튜토리얼을 없앰 — 서비스 안내(service-tour.js)를 불러오지 않습니다 */
   if (document.getElementById('ds-st-js') || window.DS_SVCTOUR) return; var t = document.createElement('script'); t.id = 'ds-st-js'; t.src = '/service-tour.js?v=1228e879af'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 /* 예전 참여 유도(datasmith-engage.js — 첫 5분 안내 · 목표 칩 · 칭호 · 크레딧 알림)는 걷어냄(2026-11-20 대표 지적: 첫 등록 · 프로필 위에 「오늘의 돌봄 한 줄로 시작합니다」가 겹침. 처음 안내는 datasmith-guide.js 가 맡음). 다시 쓰려면 아래 return 한 줄만 지웁니다. */
-(function () { return; try { if (document.getElementById('ds-eng-js') || window.DS_ENGAGE) return; var t = document.createElement('script'); t.id = 'ds-eng-js'; t.src = '/datasmith-engage.js?v=ae20c26dd1'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+(function () { return; try { if (document.getElementById('ds-eng-js') || window.DS_ENGAGE) return; var t = document.createElement('script'); t.id = 'ds-eng-js'; t.src = '/datasmith-engage.js?v=cfbdbd1f80'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 (function () { try { if (document.getElementById('ds-intro-js')) return; var s = document.createElement('script'); s.id = 'ds-intro-js'; s.src = '/service-intro.js?v=0d6a14a25a'; s.defer = true; document.head.appendChild(s); } catch (e) {} })();
 function __dsMountSvc() {
   var path = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '');
@@ -835,7 +835,7 @@ function __dsMountCbar() {
       if (out) out.hidden = !s;
       if (!s) { var u = bar.querySelector('#cb-unread'); if (u) u.hidden = true; window.__dsCommonUnread = 0; return; }
       try { if (window.DS_ME) window.DS_ME.fromUser(s.user); } catch (e) {}
-      try { window.__dsA2hsUid = s.user && s.user.id; if (window.__dsA2hs) window.__dsA2hs(window.__dsA2hsUid); else if (!document.querySelector('script[src*="install-prompt"]')) { var ip = document.createElement('script'); ip.src = '/install-prompt.js?v=e170dadf34'; ip.defer = true; document.head.appendChild(ip); } } catch (e) {}
+      try { window.__dsA2hsUid = s.user && s.user.id; if (window.__dsA2hs) window.__dsA2hs(window.__dsA2hsUid); else if (!document.querySelector('script[src*="install-prompt"]')) { var ip = document.createElement('script'); ip.src = '/install-prompt.js?v=4cb3b8df1d'; ip.defer = true; document.head.appendChild(ip); } } catch (e) {}
       return sb2.rpc('my_unread_count').then(function (ru) {
         var n = (ru && ru.data) || 0;
         /* 화면에서 감춘 옛 알림(플랜 · 체험 등)은 안 읽음 숫자에서도 뺍니다 */
@@ -1109,7 +1109,7 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
 (function () { try { if (!document.getElementById('ds-beta-js')) { var bt = document.createElement('script'); bt.id = 'ds-beta-js'; bt.src = '/datasmith-beta.js?v=b4095a4ee8'; bt.defer = true; document.head.appendChild(bt); } } catch (e) {} })();
 /* 뒤로가기 버튼 — 모든 화면(홈 제외) 왼쪽 아래 고정. 본체는 /datasmith-back.js (global-nav 가 없는 화면도 같은 파일을 직접 불러옵니다) */
 (function () { try { if (window.DS_ERRLOG) return; var t = document.createElement('script'); t.src = '/ds-errlog.js?v=3c06ffb906'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
-(function () { try { if (window.DS_TRAFFIC) return; var t = document.createElement('script'); t.src = '/ds-traffic.js?v=42d1a6b32f'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+(function () { try { if (window.DS_TRAFFIC) return; var t = document.createElement('script'); t.src = '/ds-traffic.js?v=a6ad51186b'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 (function () { try { if (window.DS_COVER || /^\/admin-/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''))) return; var t = document.createElement('script'); t.src = '/datasmith-cover.js?v=826983973b'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 (function () { try { if (window.DS_FOLD || !/^\/(pet|workout|business|envelope|cv|asset)(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''))) return; var t = document.createElement('script'); t.src = '/datasmith-fold.js?v=a7e1de47a3'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 /* v3.14.16 TOUCH: PC 의 마우스 올림 움직임을 손가락 기기에서도(되돌리기: 이 줄 삭제) */
@@ -1140,7 +1140,7 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
   try {
     var P = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''), m = /^\/(pet|cv|workout|asset)(\/|$)/.exec(P) || (/^\/account\.html$/.test(P) ? [0, 'account'] : null); if (!m || window.__dsSkin) return; window.__dsSkin = 1;
     var KEY = m[1], root = document.documentElement;
-    var SV = [['asset', '장부', '수입 · 지출 · 일정 기록', '/semteo/'], ['pet', '돌봄 · 반려동물', '건강 · 산책 · 투약 기록', '/pet/'], ['baby', '돌봄 · 육아', '아기 · 예비 엄마 기록', '/baby/'], ['cv', '이력서', '경력 · 포트폴리오 기록', '/cv/#/admin'], ['workout', '스포츠', '운동 · 식사 · 몸 상태 기록', '/workout/']];
+    var SV = [['asset', '장부', '수입 · 지출 · 일정 기록', '/ledger/'], ['pet', '돌봄 · 반려동물', '건강 · 산책 · 투약 기록', '/pet/'], ['baby', '돌봄 · 육아', '아기 · 예비 엄마 기록', '/baby/'], ['cv', '이력서', '경력 · 포트폴리오 기록', '/cv/#/admin'], ['workout', '스포츠', '운동 · 식사 · 몸 상태 기록', '/workout/']];
     var ME = SV.filter(function (x) { return x[0] === KEY; })[0] || ['account', '내 계정', '', '/account.html'];
     var JMT = { pet: '반려동물', baby: '육아' };   /* 2026-11-20 대표 지시: 돌봄 둘은 같은 「ㄷㅂ.」 + 작은 표시로 구분 */
     function jmTag(k) { return JMT[k] ? '<small class="lgt" style="display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;background:var(--u-soft,rgba(168,67,47,.1));color:var(--u-acc,#A8432F);font-size:11px;font-weight:800;letter-spacing:0;line-height:1.5;vertical-align:middle">' + JMT[k] + '</small>' : ''; }

@@ -13,7 +13,7 @@
  */
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const ROOT = path.resolve(__dirname, '..');
-const SKIP_DIRS = new Set(['node_modules', '.git', 'datasmith-asset', 'datasmith-asset-src', 'netlify', 'sql', 'scripts']);
+const SKIP_DIRS = new Set(['attic', 'node_modules', '.git', 'datasmith-asset', 'datasmith-asset-src', 'netlify', 'sql', 'scripts']);
 const EXT = /\.(js|css|png|svg|ico|webmanifest|jpg|jpeg|webp)$/i;
 // Asset(Next.js) 쪽 HTML 이 버전 없이 직접 불러오므로 항상 확인(재검증)하도록 둡니다.
 const NO_LONG_CACHE = new Set(['global-nav.js', 'service-gate.js']);
@@ -63,7 +63,7 @@ for (const rel of stamped) {
 const longCache = [...stamped].filter(r => !unsafe.has(r)).sort();
 
 // 자주 안 바뀌는 대용량·정적 자원(이름이 고정이라 주소 보장 불가 → 중간 기간 캐시)
-const MEDIUM = ['/asset/tesseract/*'].map(p => `${p}\n  Cache-Control: public, max-age=2592000`);
+const MEDIUM = ['/vendor/ocr/*'].map(p => `${p}\n  Cache-Control: public, max-age=2592000`);
 // 아이콘·이미지는 브라우저가 주소(?v) 없이 직접 요청하기도 하므로 30일 캐시(장기 immutable 아님)
 const isCode = p => /\.(js|css)$/i.test(p);
 

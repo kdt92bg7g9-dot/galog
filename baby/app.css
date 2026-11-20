@@ -1,4 +1,4 @@
-/* 육아(돌봄 안) — 장부 화면(semteo/app.css)과 같은 모양에 이 화면에만 쓰는 것만 더합니다. 색은 공통 토큰만 */
+/* 육아(돌봄 안) — 장부 화면(ledger/app.css)과 같은 모양에 이 화면에만 쓰는 것만 더합니다. 색은 공통 토큰만 */
 html[data-semteo] { --sp: var(--u-acc); --sp-soft: var(--u-soft);   /* 2026-11-20 대표 지시 「색깔 통일」: 돌봄(반려동물)과 같은 색 */ }
 .logo i { background: var(--sp) !important; }
 .bb-hero { display: flex; align-items: center; gap: 14px; }
@@ -173,7 +173,7 @@ html.bk-on { overflow: hidden; }
 #ds-qa-recent button{flex:none;width:auto;min-height:40px;max-width:220px;padding:0 14px;border-radius:999px;border:1px solid var(--u-hair2);background:var(--u-surf);color:var(--u-ink);font:inherit;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 #ds-qa-recent button.ed{min-height:32px;padding:0 12px;font-size:12.5px;font-weight:700;color:var(--u-acc);border-color:var(--u-hair2)}
 .bb-qex{display:grid;grid-template-columns:1fr 1fr;gap:6px}.bb-qex button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:48px;padding:8px 10px;border-radius:12px;border:1px solid var(--u-hair2);background:var(--u-surf);color:var(--u-ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}.bb-qex small{font-size:12px;color:var(--u-mid)}
-/* 자주 찾는 줄 — 장부 · 반려동물과 같은 모양(semteo/app.css .quick), 육아 색만 */
+/* 자주 찾는 줄 — 장부 · 반려동물과 같은 모양(ledger/app.css .quick), 육아 색만 */
 .bb-quick .qi { background: var(--sp-soft); color: var(--sp); }
 .bb-quick button.run { border: 2px solid var(--sp); background: var(--sp-soft); }
 .bb-quick button.conv .qi { background: var(--sp); color: var(--u-on); }

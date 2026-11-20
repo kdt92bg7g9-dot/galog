@@ -4,7 +4,7 @@
 const fs = require('fs'), path = require('path');
 const R = path.join(__dirname, '..');
 const src = fs.readFileSync(path.join(R, 'datasmith-guide.js'), 'utf8');
-const FILES = ['semteo/app.js', 'semteo/index.html', 'pet/index.html', 'datasmith-unify.js', 'global-nav.js', 'datasmith-qa.js', 'datasmith-fold.js']
+const FILES = ['ledger/app.js', 'ledger/index.html', 'pet/index.html', 'datasmith-unify.js', 'global-nav.js', 'datasmith-qa.js', 'datasmith-fold.js']
   .concat(fs.readdirSync(path.join(R, 'pet/js')).filter(f => f.endsWith('.js')).map(f => 'pet/js/' + f));
 const hay = FILES.map(f => fs.readFileSync(path.join(R, f), 'utf8')).join('\n');
 const sels = [];

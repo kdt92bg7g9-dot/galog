@@ -98,7 +98,7 @@
           var d = /^\d{4}-\d{2}-\d{2}$/.test(rec.date || '') ? rec.date : '';
           /* 장부(묶은 화면)로 — 한 줄 기록과 같은 넘기기(ds.qa, 2분). 장부가 칸을 채운 지출 창을 열고, 저장은 이용자가 누릅니다 */
           try { localStorage.setItem('ds.qa', JSON.stringify({ svc: 'asset', act: 'expense', amt: amt, memo: memo, cat: 'pet', date: d, day: d, t: memo, at: Date.now(), v: 2 })); } catch (e) {}
-          location.href = '/semteo/';
+          location.href = '/ledger/';
         }, function () { no('vet'); });
     });
   }
@@ -113,7 +113,7 @@
           yes(o.key || 'cost'); close();
           var d = /^\d{4}-\d{2}-\d{2}$/.test(o.date || '') ? o.date : '';
           try { localStorage.setItem('ds.qa', JSON.stringify({ svc: 'asset', act: 'expense', amt: amt, memo: memo, cat: 'pet', date: d, day: d, t: memo, at: Date.now(), v: 2 })); } catch (e) {}
-          location.href = '/semteo/';
+          location.href = '/ledger/';
         }, function () { no(o.key || 'cost'); });
     });
   }

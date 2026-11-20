@@ -382,7 +382,7 @@ html[data-ds-service="cv"][data-ds-theme="dark"] .itemrow:active{background:var(
 .ds-chiprow button:focus-visible{outline:2px solid var(--u-acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.ds-chiprow button{transition:none}}
 
-/* 돌봄을 장부와 같은 규격으로(2026-11-19 대표 지시 「글씨 크기 · 규격 모두 동일하게」) — 장부(semteo/app.css) 값: 글자 15 · 탭 15 · 카드 둥글기 18 · 선 1px · 그림자 없음 · 작은 글 13 */
+/* 돌봄을 장부와 같은 규격으로(2026-11-19 대표 지시 「글씨 크기 · 규격 모두 동일하게」) — 장부(ledger/app.css) 값: 글자 15 · 탭 15 · 카드 둥글기 18 · 선 1px · 그림자 없음 · 작은 글 13 */
 html[data-ds-service="pet"] body{font-size:15px;line-height:1.55}
 html[data-ds-service="pet"] .ds-tabs button{font-size:15px;min-height:44px}
 html[data-ds-service="pet"] .card,html[data-ds-service="pet"] .ds-hubc,html[data-ds-service="pet"] .h-card,html[data-ds-service="pet"] .panel{background:var(--u-surf)!important;border:1px solid var(--u-hair)!important;border-radius:18px!important;box-shadow:none!important}

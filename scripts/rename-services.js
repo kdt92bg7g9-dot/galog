@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-/* 서비스 주소 이름 바꾸기 (2026-11-19 대표 지시): /semteo/ → /ledger/ , /pet/ → /care/
- *  · 저장소 원본 폴더(pet · semteo)와 코드 속 '/pet/' · '/semteo/' 는 그대로 둡니다 — Everwalk 만들기 · 번역표 · 점검 도구,
+/* 서비스 주소 이름 바꾸기 (2026-11-19 대표 지시): /pet/ → /care/pet/ , /baby/ → /care/baby/
+ *  · 장부는 2026-11-20 대표 지시로 저장소 폴더 자체를 ledger 로 바꿨습니다(이 도구에서 뺌 — 옛 /semteo/ 주소는 맨 위 404 가 /kr/ledger/ 로 보냄).
+ *  · 저장소 원본 폴더(pet · baby)와 코드 속 '/pet/' · '/baby/' 는 그대로 둡니다 — Everwalk 만들기 · 번역표 · 점검 도구,
  *    그리고 화면 코드 수십 곳이 이 이름으로 「지금 어느 서비스인지」를 알아봅니다.
  *  · 올릴 폴더(_site)에서만 아래를 합니다.
- *    ① 폴더 이름 바꾸기(kr/pet → kr/care, kr/semteo → kr/ledger)
+ *    ① 폴더 이름 바꾸기(kr/pet → kr/care/pet, kr/baby → kr/care/baby)
  *    ② 파일을 불러오는 주소 · 링크(/kr/pet/… )를 새 이름으로
  *    ③ 화면 코드가 주소를 읽을 때는 옛 이름으로 보이게(작은 머리 코드 __dsp), 주소 칸을 고쳐 쓸 때는 새 이름으로
  *    ④ 옛 주소에는 새 주소로 보내는 한 장(즐겨찾기 · 홈 화면 아이콘 · 지난 알림 링크가 계속 열리게)
@@ -13,7 +14,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const SITE = path.resolve(process.argv[2] || '_site');
-const MAP = { pet: 'care/pet', semteo: 'ledger', baby: 'care/baby' };   /* 2026-11-20 대표 지시: 돌봄 아래에 반려동물 · 육아 — /kr/care/pet · /kr/care/baby, /kr/care/ 는 고르는 화면(care/index.html) */
+const MAP = { pet: 'care/pet', baby: 'care/baby' };   /* 2026-11-20 대표 지시: 돌봄 아래에 반려동물 · 육아 — /kr/care/pet · /kr/care/baby, /kr/care/ 는 고르는 화면(care/index.html) */
 const OLD = Object.keys(MAP).join('|'), NEW = Object.keys(MAP).map(k => MAP[k].replace(/\//g, '\\/')).join('|');
 const TEXT = /\.(html?|js|mjs|css|json|webmanifest|xml|txt|md|svg)$/i;
 const LANG_RE = new RegExp('/(kr|en)/(' + OLD + ')(?![\\w\\-.])', 'g');
@@ -21,7 +22,7 @@ const SHIM = '<script>(function(){var M=' + JSON.stringify(Object.fromEntries(Ob
   + 'self.__dsp=function(){return location.pathname.replace(/^(\\/(?:kr|en))?\\/(' + NEW + ')(?=\\/|$)/,function(m,l,n){return(l||"")+"/"+M[n]})};'
   + 'function f(u){return typeof u==="string"?u.replace(/^(\\/(?:kr|en))?\\/(' + OLD + ')(?=[\\/?#]|$)/,function(m,l,n){return(l||"")+"/"+R[n]}):u}'
   + '["pushState","replaceState"].forEach(function(k){var o=history[k];if(!o)return;history[k]=function(a,b,u){return arguments.length>2?o.call(history,a,b,f(u)):o.call(history,a,b)}});'
-  /* 화면 코드가 만든 링크(/semteo/ · /pet/)를 누르면 옛 주소 · 404 를 거치지 않고 새 주소(/kr/ledger/ …)로 곧바로 갑니다 */
+  /* 화면 코드가 만든 링크(/pet/ · /baby/)를 누르면 옛 주소 · 404 를 거치지 않고 새 주소(/kr/care/pet/ …)로 곧바로 갑니다 */
   + 'document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;if(!a)return;var h=a.getAttribute("href");if(!/^\\/(?:(?:kr|en)\\/)?(' + OLD + ')(?=[\\/?#]|$)/.test(h))return;var g=(location.pathname.match(/^\\/(kr|en)(?=\\/)/)||[0,"kr"])[1],n=f(/^\\/(kr|en)\\//.test(h)?h:"/"+g+h);a.setAttribute("href",n)},true)})();</script>';
 const READ = '(self.__dsp?__dsp():location.pathname)';
 function walk(d, out) { out = out || []; for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) walk(f, out); else out.push(f); } return out; }

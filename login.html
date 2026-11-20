@@ -191,13 +191,13 @@ button.primary{border-radius:999px!important;letter-spacing:0!important;text-ind
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=9c6e490b47">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=a46fe00485">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=ccfc7fbee7">
-<link rel="manifest" href="/manifest.webmanifest?v=94a669aadf">
+<link rel="manifest" href="/manifest.webmanifest?v=4f4f2216ca">
 <meta name="theme-color" content="#F3EEE3">
 <meta name="application-name" content="가록">
 <meta name="apple-mobile-web-app-title" content="가록">
 <link rel="stylesheet" href="/datasmith-lightpage.css?v=eee69b196d">
 <style>/* 로그인 화면에는 위쪽 검은 띠(공통 머리줄)를 두지 않습니다(2026-11-19 대표 지시) */#ds-cbar{display:none!important}html{--ds-cbar-h:0px!important}</style>
-<link rel="stylesheet" href="/garok-colors.css?v=59075cfb9d" data-garok-colors="1"></head>
+<link rel="stylesheet" href="/garok-colors.css?v=6f87bb0889" data-garok-colors="1"></head>
 <body>
 <main class="wrap">
   <section class="brandside">
@@ -314,7 +314,7 @@ function say(t,ok){msg.textContent=t;msg.className='msg '+(ok?'ok':'bad')}
 /* Business 메일 초대로 온 사람(?family=1): 플랜 고르기를 건너뛰고, 가입·로그인 뒤 Business 로 갑니다. */
 var FAMILY=new URLSearchParams(location.search).get('family')==='1';
 function nextPath(){
-  var raw=new URLSearchParams(location.search).get('next')||(FAMILY?'/semteo/':'/');
+  var raw=new URLSearchParams(location.search).get('next')||(FAMILY?'/ledger/':'/');
   if(raw.startsWith('/')&&!raw.startsWith('//')&&!raw.includes('\\'))return raw;
   return '/';
 }
@@ -644,9 +644,9 @@ buildSso();
 </script>
 <script src="/membership-ui.js?v=e9a640a38a" defer></script>
 <script src="/datasmith-version.js?v=6d6aa4db2e" defer></script>
-<script src="/datasmith-saveguard.js?v=1a681140f7"></script><script src="/global-nav.js?v=b30fdacef5" defer></script>
+<script src="/datasmith-saveguard.js?v=1a681140f7"></script><script src="/global-nav.js?v=87b8115863" defer></script>
 <script src="/service-catalog.js?v=525d221702" defer></script>
-<script src="/install-prompt.js?v=047231cea8" defer></script>
+<script src="/install-prompt.js?v=bcf1e44268" defer></script>
 <script>
 /* 라이트/다크에 맞춰 로고 이미지 교체 */
 (function(){function sw(){var l=document.documentElement.getAttribute('data-ds-theme')==='light';document.querySelectorAll('img[src*="datasmith-on-"]').forEach(function(i){var n=i.getAttribute('src').replace(/datasmith-on-(dark|light)/,'datasmith-on-'+(l?'light':'dark'));if(i.getAttribute('src')!==n)i.setAttribute('src',n)})}

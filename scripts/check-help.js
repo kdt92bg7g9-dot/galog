@@ -9,7 +9,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.join(__dirname, '..');
 const rd = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const SRC = {
-  ledger: ['semteo/app.js', 'semteo/index.html', 'datasmith-qa.js', 'account.html'],
+  ledger: ['ledger/app.js', 'ledger/index.html', 'datasmith-qa.js', 'account.html'],
   pet: ['pet/index.html', 'datasmith-unify.js', 'datasmith-qa.js', 'account.html', 'datasmith-insight.js'].concat(fs.readdirSync(path.join(ROOT, 'pet/js')).filter((f) => /\.js$/.test(f)).map((f) => 'pet/js/' + f)),
   baby: ['baby/app.js', 'baby/index.html', 'datasmith-qa.js', 'account.html']
 };
@@ -79,7 +79,7 @@ for (const s of Object.keys(D)) {
 /* 4) 빠진 기능 찾기 */
 const txt = (s) => rd('help/' + s + '.js');
 const miss = (s, what, list, test) => { list.forEach((v) => { if (!test(v)) err(s + ' 의 ' + what + ' 「' + v + '」 에 도움말 항목이 없습니다'); }); };
-{ const c = rd('semteo/app.js'), h = txt('ledger');
+{ const c = rd('ledger/app.js'), h = txt('ledger');
   const forms = [...new Set([...c.matchAll(/data-form="([a-z:]+)"/g)].map((m) => m[1]))];
   const mgo = [...new Set([...c.matchAll(/data-mgo="([a-z]+)"/g)].map((m) => m[1]))];
   const quick = ['data-give', 'data-cal', 'data-newplan', 'data-newasset', 'data-bulk', 'data-sd', 'data-goalnew', 'data-spmanage', 'data-draw', 'data-addmem', 'data-newcal', 'data-famstart', 'data-spbud', 'data-plan', 'data-vasset', 'data-ebook'];

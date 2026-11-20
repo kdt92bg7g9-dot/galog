@@ -280,7 +280,7 @@
   /* ---------- 처음 한 번 저절로 ---------- */
   var KEY = 'ds.guide.' + SVC + '.start';
   function busy() {
-    var sel = ['#ds-cs', '#ds-acsh', '#ds-gdm', '#ds-gd', '.lvi-wrap', '#ds-ending', '#ds-intro', '#modal.on', '#sheet.on', '#sheetWrap.on', '.sheet-wrap.on', '[data-act=onb-next]', '#onb.on', '#ds-hp', '#ds-hret'];
+    var sel = ['#ds-cs', '#ds-acsh', '#ds-gdm', '#ds-gd', '.lvi-wrap', '#ds-ending', '#ds-intro', '#modal.on', '#sheet.on', '#sheetWrap.on', '#sheetWrap:not([hidden])', '.sheet-wrap.on', '[data-act=onb-next]', '#onb.on', '#ds-hp', '#ds-hret'];
     try { if (sessionStorage.getItem('ds.help.ret')) return true; } catch (e) {}   /* 기능 도움말에서 바로가기로 온 중이면 처음 안내를 띄우지 않음 */
     for (var i = 0; i < sel.length; i++) if (seen(q(sel[i]))) return true;
     return window.__dsNotice === 'shown' || window.__dsNotice === 'pending';

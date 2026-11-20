@@ -7,16 +7,34 @@
    0) 옛 주소(/pet/…, /cv/코드, /account.html 등 — 2026-11-16 이전) → /kr/… (영어를 고른 사람은 /en/…)
    1) 옛 주소(/datasmith-pet/… — 2026-11-12 이전) → /kr/pet/…
    2) 이력서 열람 주소 /kr/cv/{코드} · /en/cv/{코드} → CV 앱으로 전달
-   3) /kr/asset/auth-login/ → auth-login.html
+   3) 닫은 옛 화면(/asset · /project · /business · /envelope) → 장부(/kr/ledger/)
    주소 뒤의 ?…·#… 는 항상 그대로 넘깁니다. */
 (function () {
   var NAMES = /*__NAMES__*/;
-  /* 서비스 주소 이름 바꿈(2026-11-19): /pet → /care , /semteo → /ledger — 옛 주소로 오면 새 주소로 보냅니다(scripts/rename-services.js 와 짝) */
+  /* 서비스 주소 이름 바꿈(2026-11-19): /pet → /care/pet , /semteo → /ledger(2026-11-20 저장소 폴더도 ledger) — 옛 주소로 오면 새 주소로 보냅니다(scripts/rename-services.js 와 짝) */
   var REN = { pet: 'care/pet', semteo: 'ledger', baby: 'care/baby' };   /* 2026-11-20: 돌봄 아래 반려동물 · 육아 */
   NAMES = NAMES.concat(['care', 'ledger']);
   function ren(x) { return x.replace(/^\/(pet|semteo|baby)(?=\/|$)/, function (m0, n) { return '/' + REN[n]; }).replace(/^\/care\/(?!pet(\/|$)|baby(\/|$)|index\.html$|$)/, '/care/pet/'); }
   var p = location.pathname, q = location.search || '', h = location.hash || '', m;
   function go(u) { location.replace(u + q + h); }
+  /* 닫은 옛 화면(2026-11-20 대표 지시): 옛 가계부 · 계획서 · 매출·손익 · 경조사(/asset · /project · /business · /envelope) → 장부.
+     · 가족 초대 링크(?invite=)는 장부가 받아 「초대 받기」 창을 엽니다.
+     · 옛 「한 줄 기록」 주소(/asset/book/?add=1&qa=1&amt=…)는 장부가 입력 창을 채워 엽니다(저장은 이용자가 누름). */
+  function closedTo(sub) {
+    var c = /^\/(asset|business|envelope|project)(\/[^?#]*)?$/.exec(sub); if (!c) return null;
+    var Q = null; try { Q = new URLSearchParams(q); } catch (e) {}
+    var inv = Q && String(Q.get('invite') || '').trim();
+    if (inv) return '/ledger/?invite=' + encodeURIComponent(inv);
+    if (/^\/auth-login/.test(c[2] || '')) return '/login.html';
+    var amt = Q ? Math.round(+Q.get('amt') || 0) : 0;
+    if (c[1] === 'asset' && Q && Q.get('add') === '1' && amt > 0) {
+      var memo = String(Q.get('memo') || '').slice(0, 200), dt = String(Q.get('date') || '');
+      try { localStorage.setItem('ds.qa', JSON.stringify({ svc: 'asset', act: Q.get('kind') === 'income' ? 'income' : 'expense', amt: amt, cat: String(Q.get('cat') || '').slice(0, 30), memo: memo, t: memo, date: /^\d{4}-\d{2}-\d{2}$/.test(dt) ? dt : '', at: Date.now(), v: 2 })); } catch (e) {}
+    }
+    return '/ledger/';
+  }
+  var cl0 = closedTo(p);
+  if (cl0) return location.replace('/kr' + cl0 + h);
   /* 언어: 사이트 안에서 이동 중이면 지금 보던 언어(ds-lang-last) → 직접 고른 언어(ds-lang-pick) → 브라우저 언어 */
   var pref = null;
   try { pref = localStorage.getItem('ds-lang-last') || localStorage.getItem('ds-lang-pick'); } catch (e) {}
@@ -33,15 +51,16 @@
     var old = rest.match(/^\/datasmith-(asset|pet|cv|workout|envelope|business)(\/.*)?$/);
     if (old) rest = '/' + old[1] + (old[2] || '/');
     var first = rest.split('/')[1] || '';
-    if (old || NAMES.indexOf(first) >= 0) return go('/' + pref + ren(rest));
+    if (old || NAMES.indexOf(first) >= 0 || REN.hasOwnProperty(first)) return go('/' + pref + ren(rest));
     window.__dsLang = pref; return;
   }
   var lang = m[1], sub = m[2] || '/';
   window.__dsLang = lang;
+  var cl1 = closedTo(sub);
+  if (cl1) return location.replace('/' + lang + cl1 + h);
   var old2 = sub.match(/^\/datasmith-(asset|pet|cv|workout|envelope|business)(\/.*)?$/);
   if (old2) return go('/' + lang + ren('/' + old2[1] + (old2[2] || '/')));
   if (ren(sub) !== sub) return go('/' + lang + ren(sub));
-  if (/^\/asset\/auth-login\/?$/.test(sub)) return go('/' + lang + '/asset/auth-login.html');
   m = sub.match(/^\/cv\/([^\/.]+)\/?$/);          // 마지막 조각에 점(.)이 없으면 열람 코드로 간주
   if (m) {
     try { sessionStorage.setItem('ds-spa-path', '/' + lang + sub + q + h); } catch (e) {}

@@ -10,7 +10,7 @@
   var H = null, started = false, HIDE = 'ds.reco.hide';
   var NAME = { asset: '가계부', pet: '반려동물', cv: '이력서', workout: '운동', envelope: '경조사', business: '매출·손익', cal: '캘린더' };
   var DOT = { asset: '#8FBFE3', pet: '#7FD1B9', cv: '#C0CE7A', workout: '#F0A58F', envelope: '#D79AAE', business: '#E8B04B', cal: '#62D2E6' };
-  var URL = { asset: '/semteo/', pet: '/pet/', cv: '/cv/#/admin', workout: '/workout/', envelope: '/semteo/', business: '/semteo/', cal: '/?cal=1' };
+  var URL = { asset: '/ledger/', pet: '/pet/', cv: '/cv/#/admin', workout: '/workout/', envelope: '/ledger/', business: '/ledger/', cal: '/?cal=1' };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function hidden() { try { var o = JSON.parse(localStorage.getItem(HIDE) || '{}') || {}, now = Date.now(), k; for (k in o) if (o[k] < now) delete o[k]; return o; } catch (e) { return {}; } }
   function hide(id) { var o = hidden(); o[id] = Date.now() + 30 * 864e5; try { localStorage.setItem(HIDE, JSON.stringify(o)); } catch (e) {} }

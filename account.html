@@ -84,7 +84,7 @@ button:disabled{opacity:.45;cursor:default}
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=9c6e490b47">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=a46fe00485">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=ccfc7fbee7">
-<link rel="manifest" href="/manifest.webmanifest?v=94a669aadf">
+<link rel="manifest" href="/manifest.webmanifest?v=4f4f2216ca">
 <meta name="theme-color" content="#0A0A0B">
 <meta name="application-name" content="가록">
 <meta name="apple-mobile-web-app-title" content="가록">
@@ -165,7 +165,7 @@ body>p.sub{font-size:15px!important;max-width:1080px;margin-bottom:8px!important
 body>.card{max-width:720px!important;width:100%;border-radius:22px!important;box-sizing:border-box}
 </style>
 <script src="/datasmith-mecolor.js?v=deefb52d5d"></script>
-<link rel="stylesheet" href="/garok-colors.css?v=59075cfb9d" data-garok-colors="1"></head>
+<link rel="stylesheet" href="/garok-colors.css?v=6f87bb0889" data-garok-colors="1"></head>
 <body>
 <a class="brand rise" href="/" aria-label="가록 홈"><span class="ds-logo lg-dk k-mark" style="--h:20px"><img src="/brand/mark.svg?v=e29b7a0b7f" alt="가록"></span><span class="ds-logo lg-lt k-mark" style="--h:20px"><img src="/brand/mark.svg?v=e29b7a0b7f" alt="가록"></span></a>
 <div class="tag rise">가록 — 흩어진 기록을 한곳에, 함께 관리하는 공간</div>
@@ -740,8 +740,8 @@ $('btn-del').onclick=async function(){
 })();
 </script>
 <!-- 공통 위쪽 띠를 써요(홈과 같은 둥근 띠) -->
-<script src="/global-nav.js?v=b30fdacef5" defer></script>
-<script src="/install-prompt.js?v=047231cea8" defer></script>
+<script src="/global-nav.js?v=87b8115863" defer></script>
+<script src="/install-prompt.js?v=bcf1e44268" defer></script>
 <script src="/datasmith-version.js?v=6d6aa4db2e" defer></script>
 <script src="/os-notify-prefs.js?v=53a56d0e45" defer></script>
 <script>
@@ -835,7 +835,7 @@ $('btn-del').onclick=async function(){
     var h='';
     if(out.length)h+='<p class="sh-lb">보낸 요청 (상대 수락 대기)</p>'+out.map(function(x){return '<div class="sh-u"><div class="h"><b>'+esc(x.name)+'</b><button data-rm="'+x.id+'" type="button">요청 취소</button></div></div>'}).join('');
     h+='<p class="sh-lb">함께 쓰는 사용자 · '+ok.length+'명</p>';
-    h+=ok.length?ok.map(function(x){return '<div class="sh-u"><div class="h"><b>'+esc(x.name)+'</b><button data-rm="'+x.id+'" data-end="1" type="button">연결 끊기</button></div>'+SV.map(function(v){var on=!!(x.my||{})[v[0]],th=!!(x.their||{})[v[0]];if(!v[2])return '<div class="sh-s"><div>'+v[1]+'<span class="t">다음 업데이트에서 연결됩니다 (지금은 서비스 안 설정 그대로입니다)</span></div></div>';if(v[0]==='asset'&&!on&&!th&&!(RQ&&(RQ.outgoing||[]).some(function(q){return q.link_id===x.id&&q.service_key==='asset'})))return '<div class="sh-s" data-ds-new="2026-11-20"><div>'+v[1]+ASTIP+'<span class="t">장부는 가족 · 사업 공간마다 따로 초대해 함께 씁니다. <a href="/semteo/" style="color:inherit;text-decoration:underline">장부</a>의 그 공간 「설정」에서 초대하시길 바랍니다.</span></div></div>';var mu=v[0]==='pet'||v[0]==='workout'||v[0]==='everwalk';var tt=mu?(on&&th?'서로 켜져 있어 함께 하는 중':on?'내가 켬 · 상대도 켜야 함께 보입니다':th?'상대는 켬 · 내가 켜야 함께 보입니다':'둘 다 꺼져 있음'):(th?'상대가 나에게 공유 중':'상대는 공유하지 않음');return '<div class="sh-s"'+(v[0]==='everwalk'?' data-ds-new="2026-11-14"':'')+'><div>'+v[1]+(v[0]==='asset'?ASTIP:'')+'<span class="t'+((mu?(on&&th):th)?' on':'')+'">'+tt+'</span>'+reqBtn(x,v,th)+'</div><button type="button" class="sh-sw" role="switch" aria-checked="'+on+'" aria-label="'+v[1]+' 내 기록 공유" data-sw="'+x.id+'" data-sv="'+v[0]+'"></button></div>'+(v[0]==='business'&&on?bizPanel(x):'')+(v[0]==='pet'?petPerm(x)+autoRow('pet_route','산책 코스 그림 자동으로 함께 보기','켜 두면 내 산책 코스 그림이 지금까지 것과 앞으로 것 모두, 이 아이를 함께 돌보는 보호자에게 보입니다. 끄면 모두 나만 봅니다. 모든 공동 보호자에게 같이 적용됩니다.'):'')+(v[0]==='baby'?babyPanel(x):'')}).join('')+'<p class="sub" style="margin-top:6px">스위치를 켜면 「내 기록을 이 사용자에게 공유」합니다. 돌봄은 두 사람이 모두 켜야 함께 쓰고, 함께 돌보는 사람마다 보기 · 추가 · 수정 · 삭제를 따로 정할 수 있습니다(끄면 그 사람이 한 일이 내 기록에 반영되지 않습니다). 장부 스위치는 예전 방식(내 장부 전체 보여 주기)으로, 이미 켜 둔 분만 보이며 끌 수 있습니다. 새로 함께 쓰려면 장부의 가족 · 사업 공간에서 초대합니다.'+(ewOk?' 무지개 산책(Everwalk)은 두 사람이 모두 켜면 서로의 아이들을 각자의 들판에서 함께 걷게 할 수 있습니다(아이 정보는 각자만 고칠 수 있습니다).':'')+(calOk?' 홈 캘린더는 내가 직접 넣은 일정만 상대가 볼 수 있고(보기 전용), 메모와 각 서비스의 내역은 보이지 않습니다.':'')+' 함께 보는 반려동물 가운데 일부만 보고 싶으면, 반려동물 화면의 「프로필 선택」에서 프로필마다 켜고 끌 수 있습니다.</p></div>'}).join(''):'<p class="sub" style="margin-top:8px">아직 연결된 사용자가 없습니다. 위에서 이메일이나 고유 ID로 요청을 보내 보시길 바랍니다.</p>';
+    h+=ok.length?ok.map(function(x){return '<div class="sh-u"><div class="h"><b>'+esc(x.name)+'</b><button data-rm="'+x.id+'" data-end="1" type="button">연결 끊기</button></div>'+SV.map(function(v){var on=!!(x.my||{})[v[0]],th=!!(x.their||{})[v[0]];if(!v[2])return '<div class="sh-s"><div>'+v[1]+'<span class="t">다음 업데이트에서 연결됩니다 (지금은 서비스 안 설정 그대로입니다)</span></div></div>';if(v[0]==='asset'&&!on&&!th&&!(RQ&&(RQ.outgoing||[]).some(function(q){return q.link_id===x.id&&q.service_key==='asset'})))return '<div class="sh-s" data-ds-new="2026-11-20"><div>'+v[1]+ASTIP+'<span class="t">장부는 가족 · 사업 공간마다 따로 초대해 함께 씁니다. <a href="/ledger/" style="color:inherit;text-decoration:underline">장부</a>의 그 공간 「설정」에서 초대하시길 바랍니다.</span></div></div>';var mu=v[0]==='pet'||v[0]==='workout'||v[0]==='everwalk';var tt=mu?(on&&th?'서로 켜져 있어 함께 하는 중':on?'내가 켬 · 상대도 켜야 함께 보입니다':th?'상대는 켬 · 내가 켜야 함께 보입니다':'둘 다 꺼져 있음'):(th?'상대가 나에게 공유 중':'상대는 공유하지 않음');return '<div class="sh-s"'+(v[0]==='everwalk'?' data-ds-new="2026-11-14"':'')+'><div>'+v[1]+(v[0]==='asset'?ASTIP:'')+'<span class="t'+((mu?(on&&th):th)?' on':'')+'">'+tt+'</span>'+reqBtn(x,v,th)+'</div><button type="button" class="sh-sw" role="switch" aria-checked="'+on+'" aria-label="'+v[1]+' 내 기록 공유" data-sw="'+x.id+'" data-sv="'+v[0]+'"></button></div>'+(v[0]==='business'&&on?bizPanel(x):'')+(v[0]==='pet'?petPerm(x)+autoRow('pet_route','산책 코스 그림 자동으로 함께 보기','켜 두면 내 산책 코스 그림이 지금까지 것과 앞으로 것 모두, 이 아이를 함께 돌보는 보호자에게 보입니다. 끄면 모두 나만 봅니다. 모든 공동 보호자에게 같이 적용됩니다.'):'')+(v[0]==='baby'?babyPanel(x):'')}).join('')+'<p class="sub" style="margin-top:6px">스위치를 켜면 「내 기록을 이 사용자에게 공유」합니다. 돌봄은 두 사람이 모두 켜야 함께 쓰고, 함께 돌보는 사람마다 보기 · 추가 · 수정 · 삭제를 따로 정할 수 있습니다(끄면 그 사람이 한 일이 내 기록에 반영되지 않습니다). 장부 스위치는 예전 방식(내 장부 전체 보여 주기)으로, 이미 켜 둔 분만 보이며 끌 수 있습니다. 새로 함께 쓰려면 장부의 가족 · 사업 공간에서 초대합니다.'+(ewOk?' 무지개 산책(Everwalk)은 두 사람이 모두 켜면 서로의 아이들을 각자의 들판에서 함께 걷게 할 수 있습니다(아이 정보는 각자만 고칠 수 있습니다).':'')+(calOk?' 홈 캘린더는 내가 직접 넣은 일정만 상대가 볼 수 있고(보기 전용), 메모와 각 서비스의 내역은 보이지 않습니다.':'')+' 함께 보는 반려동물 가운데 일부만 보고 싶으면, 반려동물 화면의 「프로필 선택」에서 프로필마다 켜고 끌 수 있습니다.</p></div>'}).join(''):'<p class="sub" style="margin-top:8px">아직 연결된 사용자가 없습니다. 위에서 이메일이나 고유 ID로 요청을 보내 보시길 바랍니다.</p>';
     $s('sh-list').innerHTML=h;
     document.querySelectorAll('[data-ac],[data-rj]').forEach(function(b){b.onclick=async function(){var a=b.hasAttribute('data-ac');b.disabled=true;var q=await sbx.rpc('ds_link_respond',{p_link:b.getAttribute(a?'data-ac':'data-rj'),p_accept:a});if(q.error)say(err(q.error),false);else say(a?'연결됐습니다. 함께 쓸 서비스를 켜 보시길 바랍니다.':'요청을 거절했습니다.',true);load()}});
     document.querySelectorAll('[data-rm]').forEach(function(b){b.onclick=async function(){if(b.hasAttribute('data-end')&&!confirm('연결을 끊으시겠습니까?\n서로의 공유 설정이 사라지고, 각자의 기록은 지워지지 않습니다.'))return;b.disabled=true;var q=await sbx.rpc('ds_link_remove',{p_link:b.getAttribute('data-rm')});if(q.error)say(err(q.error),false);else say('처리했습니다.',true);load()}});
@@ -869,6 +869,6 @@ $('btn-del').onclick=async function(){
 <script src="/datasmith-saveguard.js?v=1a681140f7"></script><script src="/datasmith-theme.js?v=84922f3bb0"></script><script>window.addEventListener("load",function(){setTimeout(function(){try{var b=document.getElementById("svc-tours");if(!b||!window.DS_SVCTOUR)return;b.innerHTML=DS_SVCTOUR.list().map(function(x){return '<button type="button" class="secondary" data-k="'+x.key+'">'+x.name.replace("가록 ","")+"</button>"}).join("");b.onclick=function(e){var t=e.target.closest("button[data-k]");if(t)DS_SVCTOUR.start(t.getAttribute("data-k"))}}catch(e){}},700)})</script>
 <script src="/datasmith-care-pick.js?v=91fdb1b867" defer></script>
 <script src="/datasmith-report.js?v=30b696c603" defer></script>
-<script src="/help/ctx.js?v=1279e30f51" defer></script>
+<script src="/help/ctx.js?v=97671cbc55" defer></script>
 </body>
 </html>
