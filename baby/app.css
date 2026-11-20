@@ -44,3 +44,16 @@ html[data-semteo] { --sp: var(--u-ok); --sp-soft: color-mix(in srgb, var(--u-ok)
 .fld textarea { min-height: 90px; resize: vertical; }
 .bb-del { background: none; border: 0; color: var(--u-err); font: inherit; font-size: 14px; font-weight: 700; min-height: 44px; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .bb-big button:active { transform: none; } }
+.bb-file { display: flex; align-items: center; gap: 12px; }
+.bb-file input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.bb-file .pick { min-height: 48px; padding: 0 18px; border-radius: 12px; border: 1.5px solid var(--u-hair2); background: var(--u-surf); color: var(--u-ink); font: inherit; font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.bb-file .pv { width: 48px; height: 48px; border-radius: 12px; object-fit: cover; background: var(--u-soft); }
+.bb-file .nm { font-size: 13px; color: var(--u-mid); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bb-backup { border: 1.5px solid var(--sp); background: var(--sp-soft); }
+.bb-task { display: flex; align-items: center; gap: 10px; min-height: 48px; border-bottom: 1px solid var(--u-hair); width: 100%; background: none; border-left: 0; border-right: 0; border-top: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; padding: 4px 0; }
+.bb-task:last-child { border-bottom: 0; }
+.bb-task i { flex: none; width: 24px; height: 24px; border-radius: 8px; border: 2px solid var(--u-hair2); display: grid; place-items: center; }
+.bb-task.on i { background: var(--sp); border-color: var(--sp); color: var(--u-on); }
+.bb-task.on b { color: var(--u-mid); text-decoration: line-through; font-weight: 500; }
+.bb-task b { flex: 1; min-width: 0; font-size: 14.5px; font-weight: 600; }
+.bb-task span { flex: none; font-size: 12.5px; color: var(--u-mid); }
