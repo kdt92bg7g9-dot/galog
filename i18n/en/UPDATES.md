@@ -1,3 +1,8 @@
+## v3.53.349 — Notifications for shared records (2026-11-21)
+
+- When someone you care for a pet with logs feeding, medication, walks, weight, vet visits and more, you get a notification. Choose which kinds in Notification settings.
+- When someone adds a record to a shared family or business space in Ledger, everyone sharing it gets a notification.
+
 ## v3.53.348 — Baby log button tidy-up (2026-11-21)
 
 - Multi-select buttons, such as body symptoms, now size to their text, so the last row no longer stretches.
