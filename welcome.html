@@ -5,11 +5,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>가록 — 우리 집 살림과 아이의 하루를 한곳에</title>
-<meta name="description" content="돈은 장부에, 반려동물은 돌봄에. 따로 보이던 기록이 한 계정 안에서 이어집니다. 가족과는 필요한 만큼만 함께 씁니다.">
+<meta name="description" content="돈은 장부에, 반려동물과 아기의 하루는 돌봄에. 따로 보이던 기록이 한 계정 안에서 이어집니다. 가족과는 필요한 만큼만 함께 씁니다.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="가록">
 <meta property="og:title" content="가록 — 우리 집 살림과 아이의 하루를 한곳에">
-<meta property="og:description" content="돈은 장부에, 반려동물은 돌봄에. 따로 보이던 기록이 한 계정 안에서 이어집니다.">
+<meta property="og:description" content="돈은 장부에, 반려동물과 아기의 하루는 돌봄에. 따로 보이던 기록이 한 계정 안에서 이어집니다.">
 <meta property="og:image" content="/og.png">
 <meta name="theme-color" content="#F3EEE3">
 <link rel="icon" href="/favicon.ico">
@@ -17,7 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&amp;family=Noto+Serif+KR:wght@600;700&amp;family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
 <style>
 /* 가록 소개 첫 화면(2026-11-20 대표 「저 사이트를 메인으로」) — 로그인 전 첫 화면. 색은 장부와 같은 한지 · 먹 · 인주 */
-:root{--bg:#F3EEE3;--surf:#FBF8F2;--ink:#1F1B16;--ink2:#3A332B;--mid:#685F56;--hair:rgba(31,27,22,.12);--hair2:rgba(31,27,22,.28);--acc:#A8432F;--acc-d:#8C3524;--on:#FFFDF8;--fam:#3C5A73;--store:#8A6416;--care:#2E6B4A;--give:#8C4A5E}
+:root{--bg:#F3EEE3;--surf:#FBF8F2;--ink:#1F1B16;--ink2:#3A332B;--mid:#685F56;--hair:rgba(31,27,22,.12);--hair2:rgba(31,27,22,.28);--acc:#A8432F;--acc-d:#8C3524;--on:#FFFDF8;--fam:#3C5A73;--store:#8A6416;--care:#A8432F;--give:#8C4A5E}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans KR',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
@@ -79,6 +79,12 @@ h2{margin:0;font-size:clamp(28px,3.6vw,42px);line-height:1.3}
 .svc ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .svc li{background:var(--bg);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:4px}
 .svc li span{font-size:14px;color:var(--mid)}
+.svc .grp{font-size:13px;font-weight:800;letter-spacing:.06em;color:var(--care);margin-bottom:-6px}
+.book{display:flex;flex-wrap:wrap;align-items:center;gap:48px}.book .t{flex:1 1 360px;display:flex;flex-direction:column;gap:14px}.book .t p{margin:0;font-size:17px;line-height:1.75;color:var(--ink2)}
+.pages{flex:1 1 360px;display:flex;justify-content:center;gap:0;perspective:900px}.pg{width:150px;height:212px;background:var(--surf);border:1px solid var(--hair);border-radius:6px;box-shadow:0 22px 40px -26px rgba(31,27,22,.45);padding:16px 14px;display:flex;flex-direction:column;gap:8px;font-size:10px;color:var(--mid)}
+.pg:nth-child(1){transform:rotate(-5deg) translateX(18px)}.pg:nth-child(2){transform:translateY(-10px);z-index:1}.pg:nth-child(3){transform:rotate(5deg) translateX(-18px)}
+@media (max-width:720px){.pages{flex-basis:100%}.pg{width:30%;max-width:118px;height:auto;aspect-ratio:148/210;padding:10px 9px;font-size:8.5px;gap:5px}.pg b{font-size:11px!important}.pg:nth-child(1){transform:rotate(-5deg) translateX(10px)}.pg:nth-child(3){transform:rotate(5deg) translateX(-10px)}}
+.pg b{font-size:13px;color:var(--ink)}.pg i{display:block;flex:1;border-radius:4px;background:linear-gradient(160deg,rgba(168,67,47,.14),rgba(60,90,115,.14))}.pg .d{color:var(--acc);font-weight:800;letter-spacing:.04em}
 .tog{background:var(--surf);border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
 .tog .in{padding-top:88px;padding-bottom:88px;display:flex;flex-direction:column;gap:40px}
 .tog p{margin:0;font-size:17px;line-height:1.75;color:var(--ink2)}
@@ -144,7 +150,7 @@ h2{margin:0;font-size:clamp(28px,3.6vw,42px);line-height:1.3}
 <div class="topbar"><header class="wrap top">
   <a class="brand" href="#top" aria-label="가록 처음으로"><span class="mark" aria-hidden="true"><span class="k">家</span><span class="l"></span><span class="e">LOG</span></span><b>가록</b></a>
   <nav class="nav" aria-label="소개 메뉴">
-    <a href="#ledger">장부</a><a href="#care">돌봄</a><a href="#together">함께 쓰기</a>
+    <a href="#ledger">장부</a><a href="#care">돌봄</a><a href="#book">수첩</a><a href="#together">함께 쓰기</a>
     <a class="go" href="/login.html" data-cta>시작하기</a>
   </nav>
 </header></div>
@@ -154,7 +160,7 @@ h2{margin:0;font-size:clamp(28px,3.6vw,42px);line-height:1.3}
   <div class="t">
     <span class="chip">家.log · 집의 기록</span>
     <h1 class="serif">우리 집 살림과<br>아이의 하루를<br>한곳에 기록합니다</h1>
-    <p class="lead">돈은 장부에, 반려동물은 돌봄에. 따로 보이던 기록이 한 계정 안에서 이어집니다. 가족과는 필요한 만큼만 함께 씁니다.</p>
+    <p class="lead">돈은 장부에, 반려동물과 아기의 하루는 돌봄에. 따로 보이던 기록이 한 계정 안에서 이어집니다. 가족과는 필요한 만큼만 함께 씁니다.</p>
     <div class="btns"><a class="btn p" href="/login.html" data-cta>가록 시작하기</a><a class="btn g" href="#oneline">어떻게 쓰는지 보기</a></div>
   </div>
   <div class="phone" role="img" aria-label="장부 화면 예시: 이번 달 지출과 최근 기록">
@@ -168,7 +174,7 @@ h2{margin:0;font-size:clamp(28px,3.6vw,42px);line-height:1.3}
       <div>
         <div class="li"><span class="bd" style="background:rgba(168,67,47,.12);color:var(--acc)">식</span><span class="x"><b>점심</b><span>오늘 · 식비 · 카드</span></span><b style="font-size:14px">₩9,000</b></div>
         <div class="li"><span class="bd" style="background:rgba(60,90,115,.12);color:var(--fam)">생</span><span class="x"><b>(예시) 청소기 · 할부 1/6</b><span>어제 · 생활용품 · 카드</span></span><b style="font-size:14px">₩50,000</b></div>
-        <div class="li"><span class="bd" style="background:rgba(46,107,74,.12);color:var(--care)">반</span><span class="x"><b>사료</b><span>11/18 · 반려동물 · 계좌이체</span></span><b style="font-size:14px">₩42,000</b></div>
+        <div class="li"><span class="bd" style="background:rgba(168,67,47,.12);color:var(--care)">반</span><span class="x"><b>사료</b><span>11/18 · 반려동물 · 계좌이체</span></span><b style="font-size:14px">₩42,000</b></div>
       </div>
     </div></div>
   </div>
@@ -179,12 +185,12 @@ h2{margin:0;font-size:clamp(28px,3.6vw,42px);line-height:1.3}
     <div class="a rv">
       <span class="kick" style="color:#E8B7A9">한 줄 기록</span>
       <h2 class="serif">메뉴를 찾지 않아도<br>한 줄이면 됩니다</h2>
-      <p>쓴 돈, 산 물건, 아이의 밥과 산책까지. 평소 말하듯 적으면 알맞은 자리를 찾아 기록 창을 채워 둡니다. 저장은 직접 확인한 뒤에 합니다.</p>
+      <p>쓴 돈, 산 물건, 육아 용품, 아이의 밥과 산책까지. 평소 말하듯 적으면 알맞은 자리를 찾아 기록 창을 채워 둡니다. 저장은 직접 확인한 뒤에 합니다.</p>
     </div>
     <div class="b rv d2" role="img" aria-label="한 줄 기록 예시: 점심 9,000 카드를 적으면 금액 · 분류 · 결제 수단이 채워집니다">
       <div class="inp" aria-hidden="true"><span><span data-type>점심 9,000 카드</span><i class="caret"></i></span><b>기록</b></div>
       <div class="fill" aria-hidden="true"><div><span>금액</span><b>₩9,000</b></div><div><span>분류</span><b>식비</b></div><div><span>결제 수단</span><b>카드</b></div></div>
-      <div class="ex" aria-hidden="true"><div class="tr"><span>밥 40g</span><span>택시 12,000 현금</span><span>노트북 구매</span><span>치과 금요일로</span><span>산책 30분</span><span>관리비 230,000</span><span>밥 40g</span><span>택시 12,000 현금</span><span>노트북 구매</span><span>치과 금요일로</span><span>산책 30분</span><span>관리비 230,000</span></div></div>
+      <div class="ex" aria-hidden="true"><div class="tr"><span>밥 40g</span><span>택시 12,000 현금</span><span>노트북 구매</span><span>치과 금요일로</span><span>산책 30분</span><span>기저귀 32,000</span><span>관리비 230,000</span><span>밥 40g</span><span>택시 12,000 현금</span><span>노트북 구매</span><span>치과 금요일로</span><span>산책 30분</span><span>기저귀 32,000</span><span>관리비 230,000</span></div></div>
     </div>
   </div>
 </section>
@@ -202,14 +208,15 @@ h2{margin:0;font-size:clamp(28px,3.6vw,42px);line-height:1.3}
       <li><b>지출 · 수입</b><span>결제 수단 · 카드 할부까지</span></li>
       <li><b>고정비</b><span>매달 나가는 돈과 결제일</span></li>
       <li><b>주고받은 돈</b><span>경조사 · 빌린 돈 · 나눠 갚기</span></li>
-      <li><b>계획</b><span>이사 · 여행 준비와 예산</span></li>
+      <li><b>계획</b><span>이사 · 여행 · 출산 준비와 예산</span></li>
       <li><b>내 물건</b><span>산 값과 지금 가치</span></li>
       <li><b>캘린더</b><span>결제일 · 갚을 날 · 일정</span></li>
     </ul>
   </article>
   <article id="care" class="svc rv d2">
-    <div class="row"><span class="logo2" style="font-size:26px">ㄷㅂ<span style="color:var(--care)">.</span></span><span class="tag" style="color:var(--care);background:rgba(46,107,74,.10)">돌봄</span></div>
+    <div class="row"><span class="logo2" style="font-size:26px">ㄷㅂ<span style="color:var(--care)">.</span></span><span class="tag" style="color:var(--care);background:rgba(168,67,47,.10)">돌봄</span></div>
     <h3>말하지 못하는 아이의 하루를<br>대신 기억해 둡니다</h3>
+    <span class="grp">반려동물</span>
     <ul>
       <li><b>산책</b><span>시간 · 거리 · 산책 중 특이사항</span></li>
       <li><b>밥 · 물</b><span>먹은 양을 누르면 바로</span></li>
@@ -218,7 +225,30 @@ h2{margin:0;font-size:clamp(28px,3.6vw,42px);line-height:1.3}
       <li><b>병원</b><span>다녀온 기록과 비용</span></li>
       <li><b>함께 나타난 일</b><span>기록끼리 견주어 보기</span></li>
     </ul>
+    <span class="grp" data-ds-new="2026-11-20">육아 · 예비 엄마</span>
+    <ul>
+      <li><b>수유 · 기저귀 · 잠</b><span>한 번 누르면 바로, 최근 24시간 띠</span></li>
+      <li><b>체온 · 투약 · 병원</b><span>적어 둔 간격만 세어 드림</span></li>
+      <li><b>임신 주차</b><span>몸 상태 · 몸무게 · 진료</span></li>
+      <li><b>만삭 · 태아 사진</b><span>주차가 저절로 붙습니다</span></li>
+      <li><b>출산 준비 계획</b><span>할 일과 쓴 돈을 장부와 함께</span></li>
+      <li><b>성장 · 첫 순간</b><span>키 · 몸무게와 사진 일기</span></li>
+    </ul>
   </article>
+</section>
+
+<section id="book" class="wrap book" style="padding-top:96px;padding-bottom:24px" data-ds-new="2026-11-20">
+  <div class="t rv">
+    <span class="kick" style="color:var(--acc)">타임라인 · 수첩</span>
+    <h2 class="serif">기다림부터 자람까지,<br>한 권의 수첩으로</h2>
+    <p>만삭 사진, 태아 사진, 육아 일기가 날짜순으로 이어집니다. 출산 뒤에도 같은 기록장이라 끊기지 않습니다. 모인 기록은 A5 · A4 수첩으로 꾸며 PDF로 저장하거나 바로 인쇄할 수 있습니다.</p>
+    <p style="font-size:14px;color:var(--mid)">육아 기록과 사진은 지금 쓰는 기기에만 저장되며, 수첩도 그 기기에서 만듭니다.</p>
+  </div>
+  <div class="pages rv d2" role="img" aria-label="수첩 예시: 표지, 사진 한 쪽, 일기 한 쪽">
+    <div class="pg" aria-hidden="true"><span class="d">기다림과 자람의 기록</span><b>(예시) 콩이의 기록</b><i></i><span>3월 25일 — 11월 18일</span></div>
+    <div class="pg" aria-hidden="true"><span class="d">임신 22주</span><b>입체 초음파</b><i></i><span>코가 아빠를 닮았다고 다들 웃었다.</span></div>
+    <div class="pg" aria-hidden="true"><span class="d">D+15</span><b>첫 미소</b><span style="line-height:1.6">자면서 웃었다. 배냇짓이라지만 우리는 믿기로 했다.</span></div>
+  </div>
 </section>
 
 <section id="together" class="tog">

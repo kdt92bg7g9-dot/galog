@@ -1,3 +1,7 @@
+## v3.53.291 — Baby features on the welcome page (2026-11-20)
+
+- The Care section of the welcome page now covers Baby and Expecting, with a new section on the timeline and keepsake book.
+
 ## v3.53.290 — One Feeding button for Baby (2026-11-20)
 
 - Breast milk, formula, pumping and solids now share one Feeding button; pick the type at the top.
