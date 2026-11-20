@@ -1,3 +1,7 @@
+## v3.53.309 — More detail on Ledger in the intro page (2026-11-20)
+
+- The intro page now shows what Ledger does in three groups: "Me · My home", "Family · Business spaces" and "Fast · At a glance".
+
 ## v3.53.308 — Choose how to contact us · Ratings in Ledger and Care (2026-11-20)
 
 - Tap the support button at the bottom right to choose between KakaoTalk Open Chat and a 1:1 chat inside Galog.
