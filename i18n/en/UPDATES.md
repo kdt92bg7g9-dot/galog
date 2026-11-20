@@ -1,3 +1,6 @@
+## v3.53.282 — About saving Baby records (2026-11-20)
+
+- Baby records are stored only on this device for now. From December 20, if you choose, you can give separate consent and save them to your account to view across devices and with family.
 ## v3.53.281 — Care now includes Baby (2026-11-20)
 
 - Tapping Care lets you choose between Pets and Baby. Baby records feeding, diapers, sleep, temperature, medicine, growth and a diary with big buttons, and expecting parents can track pregnancy week, how they feel, kicks and checkups.
