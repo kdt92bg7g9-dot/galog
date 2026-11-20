@@ -1492,7 +1492,7 @@
       + '<span class="sub">' + esc(pf.name || (fam ? '우리 가족' : '내 사업')) + '</span>'
       + F('fEmail', '함께 쓸 분의 가입 이메일', '<input id="fEmail" type="email" autocomplete="off" placeholder="name@example.com">')
       + F('fPerm', '할 수 있는 일', '<select id="fPerm" class="sel"><option value="edit">보고 기록하기</option><option value="view">보기만</option></select>')
-      + '<button type="button" class="btn" data-upd="bizinv">초대 메일 보내기</button><span class="sub">' + (fam ? '함께 쓸 가족의 동의를 받고 이메일을 입력해 주시길 바랍니다. 초대받은 분이 그 이메일로 로그인하면 이 공간에 참여합니다. 이 공간의 기록만 보고, 각자의 「나」 장부는 보지 않습니다. 초대는 30일 동안 유효합니다.' : '함께 쓸 분의 동의를 받고 이메일을 입력해 주시길 바랍니다. 초대받은 분은 이 사업장의 기록만 보고, 사업장을 만들거나 삭제할 수는 없습니다. 초대는 30일 동안 유효합니다.') + '</span>');
+      + '<button type="button" class="btn" data-upd="bizinv">초대 메일 보내기</button><span class="sub">' + (fam ? '함께 쓸 가족의 동의를 받고 이메일을 입력해 주시길 바랍니다. 초대받은 분이 그 이메일로 로그인해 장부에서 「수락」을 누르면 이 공간에 참여합니다. 이 공간의 기록만 보고, 각자의 「나」 장부는 보지 않습니다. 초대는 30일 동안 유효합니다.' : '함께 쓸 분의 동의를 받고 이메일을 입력해 주시길 바랍니다. 초대받은 분은 이 사업장의 기록만 보고, 사업장을 만들거나 삭제할 수는 없습니다. 초대는 30일 동안 유효합니다.') + '</span>');
   }
   function sheetInvite() {
     openSheet('<span class="grip"></span><div class="sh-h"><b>가족 구성원 추가</b>' + XB + '</div>'
@@ -1719,7 +1719,8 @@
     var ds = (X.disp || []).filter(function (d) { return d.assetId === a.id; }), txs = (X.tx || []).filter(function (t) { return t.assetId === a.id; });
     var out = head(a.name, '<button type="button" class="lnk" data-easset="' + esc(a.id) + '">수정</button>')
       + '<div class="card" style="gap:4px"><span class="sub">' + esc(nameIn(ASSET_CATS, a.category === 'clothing' ? 'fashion' : a.category)) + ' · ' + esc(nameIn(STATUS, a.status) || a.status) + (a.purchaseDate ? ' · ' + esc(a.purchaseDate) : '') + '</span>'
-      + '<div class="row"><span>구매 가격' + (Math.max(1, +a.quantity || 1) > 1 ? ' (' + a.quantity + '개)' : '') + '</span><b>' + (a.purchasePrice ? W(a.purchasePrice) : '-') + '</b></div>' + (a.brand || a.model ? '<span class="sub">' + esc([a.brand, a.model].filter(Boolean).join(' · ')) + '</span>' : '') + '</div>';
+      + '<div class="row"><span>구매 가격' + (Math.max(1, +a.quantity || 1) > 1 ? ' (' + a.quantity + '개)' : '') + '</span><b>' + (a.purchasePrice ? W(a.purchasePrice) : '-') + '</b></div>' + (a.brand || a.model ? '<span class="sub">' + esc([a.brand, a.model].filter(Boolean).join(' · ')) + '</span>' : '') + '</div>'
+      + assetSpendCard(a, money);
     if (!money) {
       if (dp.ok) {
         var proj = [[182, '6개월 후'], [365, '1년 후'], [730, '2년 후']].map(function (p) { var d2 = depOf(a, addDays(TODAY, p[0])); return [p[1], d2.ok ? d2.value : 0]; });
@@ -1836,10 +1837,34 @@
     if (!set.length) set = [r];
     return { name: (base || CATN[r.category] || '물건').slice(0, 60), price: set.reduce(function (a, x) { return a + (+x.amount || 0); }, 0), date: set.reduce(function (a, x) { return x.date < a ? x.date : a; }, set[0].date), n: n, got: set.length };
   }
+  /* 물건 → 지출로 남기기(2026-11-20 대표 「이 물건을 지출로 남기기도 만들어 주라」): 구매 가격 · 구매일 · 이름을 채운 「지출 기록」 창을 열고,
+     이용자가 분류 · 결제 수단(할부 포함)을 확인해 저장할 때만 장부에 남깁니다. 남긴 줄에는 fromAsset 을 달아 두 번 남기지 않게 합니다.
+     지출에서 넘어온 물건(asset.srcBook)은 이미 장부에 있으므로 단추 대신 안내만 */
+  var ACAT2EXP = { electronics: 'living', appliance: 'living', furniture: 'living', stationery: 'living', fashion: 'beauty', clothing: 'beauty', other: 'etc' };
+  function assetBooked(a) {
+    if (a.srcBook || X.book.some(function (r) { return r.fromAsset === a.id; })) return true;
+    /* 예전에 지출에서 넘긴 물건(표시가 없던 때): 같은 이름 · 구매일 · 금액의 지출이 있으면 이미 있는 것으로 봄 */
+    var nm = String(a.name || '').trim(); if (!nm || !a.purchaseDate) return false;
+    return X.book.some(function (r) { if (r.kind !== 'expense' || String(r.memo || CATN[r.category] || '').replace(INST_TAG, '').trim().slice(0, 60) !== nm) return false; var src = assetSrc(r); return src.date === a.purchaseDate && Math.round(src.price) === Math.round(+a.purchasePrice || 0); });
+  }
+  function assetSpendCard(a, money) {
+    if (money || !(+a.purchasePrice > 0)) return '';
+    if (assetBooked(a)) { var r0 = X.book.filter(function (r) { return r.fromAsset === a.id; })[0]; return '<div class="card" style="gap:6px"><b style="font-size:15px">지출 기록</b><span class="sub">이 물건은 장부에 지출로 남아 있습니다' + (r0 ? ' (' + esc(dLabel(r0.date)) + ' · ' + W(r0.amount) + ')' : '') + '.</span>' + (r0 ? '<button type="button" class="lnk" data-ebook="' + esc(r0.id) + '" style="align-self:flex-start">그 지출 열기 ›</button>' : '') + '</div>'; }
+    return '<div class="card" style="gap:8px" data-ds-new="2026-11-20"><b style="font-size:15px">지출로 남기기</b><span class="sub">장부에 아직 이 물건을 산 지출이 없다면, 구매 가격 · 구매일로 지출 기록 창을 채워 드립니다. 분류 · 결제 수단(카드 할부 포함)을 확인한 뒤 저장하시길 바랍니다.</span><button type="button" class="btn ghost" data-a2b="' + esc(a.id) + '">지출로 남기기</button></div>';
+  }
+  function assetToBook(id) {
+    var a = X.assets.filter(function (x) { return x.id === id; })[0]; if (!a) return;
+    if (assetBooked(a)) return toast('이미 장부에 지출로 남아 있습니다');
+    formBook('expense');
+    qaFill({ amt: +a.purchasePrice || 0, date: okDate(a.purchaseDate) ? a.purchaseDate : TODAY, memo: a.name });
+    setSel('fCat', ACAT2EXP[a.category] || 'etc');
+    var sv = document.querySelector('[data-save="book"]'); if (sv) sv.setAttribute('data-from-asset', a.id);
+    var hd = document.querySelector('#sheet .sh-h b'); if (hd) hd.textContent = '물건을 지출로 남기기';
+  }
   async function bookToAsset(btn) {
     var r = X.book.filter(function (x) { return x.id === S.edit; })[0]; if (!r || S.busy) return;
     var src = assetSrc(r);
-    var now = new Date().toISOString(), v = { id: 'asset_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8), workspaceId: wsId(), name: src.name, category: 'other', quantity: 1, status: 'in_use', isPackage: false, purchasePrice: src.price, purchaseDate: src.date, createdAt: now, updatedAt: now, createdBy: UID, updatedBy: UID };
+    var now = new Date().toISOString(), v = { id: 'asset_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8), srcBook: r.id, workspaceId: wsId(), name: src.name, category: 'other', quantity: 1, status: 'in_use', isPackage: false, purchasePrice: src.price, purchaseDate: src.date, createdAt: now, updatedAt: now, createdBy: UID, updatedBy: UID };
     S.busy = true; btn.disabled = true;
     try { await syncOps([['assets', v.id, v]]); X.assets.push(v); S.busy = false; closeSheet(); S.asset = v.id; go('asset'); toast(src.n ? '할부 ' + src.got + '회분을 합친 ' + W(src.price) + '으로 남겼습니다. 분류 · 내용연수를 수정하시길 바랍니다' : '물건으로 남겼습니다. 분류 · 내용연수를 수정하시길 바랍니다'); }
     catch (er) { S.busy = false; btn.disabled = false; toast('저장하지 못했습니다'); }
@@ -1964,7 +1989,7 @@
     X.iplan = Object.assign({}, X.iplan || {}); X.iplan[g] = { name: base, cat: cat, pay: 'card', payFrom: pf0, n: v.n, p: Math.round(A), r: v.rate, buy: buyDate, rows: sc.map(function (x) { return { k: x.k, d: x.d, amt: x.amt, prin: x.prin, int: x.int }; }) };
     await syncOp('prefs', 'ledger-instplan', { map: X.iplan });
     sc = sc.filter(function (x) { return x.d <= TODAY; });
-    var rows = sc.map(function (x) { return { id: ipId(g, x.k), type: 'entry', kind: 'expense', date: x.d, amount: x.amt, category: cat, memo: base + ' (할부 ' + x.k + '/' + x.n + ')', pay: 'card', payFrom: ($('fPayFrom') && val('fPayFrom').trim().slice(0, 30)) || undefined, inst: { g: g, k: x.k, n: x.n, p: Math.round(A), r: v.rate, buy: buyDate, prin: x.prin, int: x.int }, createdAt: now }; });
+    var rows = sc.map(function (x) { return { id: ipId(g, x.k), type: 'entry', kind: 'expense', date: x.d, amount: x.amt, category: cat, memo: base + ' (할부 ' + x.k + '/' + x.n + ')', fromAsset: (document.querySelector('[data-save="book"][data-from-asset]') || { getAttribute: function () { return undefined; } }).getAttribute('data-from-asset') || undefined, pay: 'card', payFrom: ($('fPayFrom') && val('fPayFrom').trim().slice(0, 30)) || undefined, inst: { g: g, k: x.k, n: x.n, p: Math.round(A), r: v.rate, buy: buyDate, prin: x.prin, int: x.int }, createdAt: now }; });
     if (rows.length) { await syncOps(rows.map(function (r) { return ['book', r.id, r]; })); rows.forEach(function (r) { X.book.push(r); }); }
     return { n: v.n, now: rows.length };
   }
@@ -2321,6 +2346,7 @@
   function commaStr(v) { var d = String(v == null ? '' : v).replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, ''); return d.replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
   function commaIn(e) { if (!e || !e.closest || !(e.closest('.amtw') || e.hasAttribute('data-cm'))) return; var c = commaStr(e.value); if (c !== e.value) e.value = c; }
   document.addEventListener('input', function (ev) { var e = ev.target; if (e && e.matches && e.matches('.amtw input,input[data-cm]')) commaIn(e); }, true);
+  function setSel(id, v) { var e = $(id); if (!e || v == null || v === '') return; var b = e.nextElementSibling && e.nextElementSibling.classList.contains('segx') ? e.nextElementSibling.querySelector('[data-v="' + String(v).replace(/"/g, '') + '"]') : null; if (b) b.click(); else fillV(id, v); }
   function qaFill(o) {
     fillV('fAmt', o.amt ? String(Math.round(o.amt)) : ''); if (o.date && okDate(o.date)) fillV('fDate', o.date);
     if (o.memo) fillV('fMemo', String(o.memo).slice(0, 80));
@@ -2336,7 +2362,7 @@
       if (o.svc === 'asset') {
         if (a === 'item') { editAsset(null); fillV('fName', String(o.memo || o.name || '').slice(0, 60)); fillV('fAmt', o.amt ? String(Math.round(o.amt)) : ''); fillV('fCatA', 'other'); return; }
         var pq = qaPay(String(o.memo || '') + ' ' + String(o.t || '')); if (pq.k && o.memo) o.memo = qaPayStrip(String(o.memo));
-        formBook(a === 'income' ? 'income' : 'expense'); qaFill(o); fillV('fCat', o.cat);
+        formBook(a === 'income' ? 'income' : 'expense'); qaFill(o); setSel('fCat', o.cat);
         if (pq.k) { var pb = document.querySelector('[data-pay="' + pq.k + '"]'); if (pb) pb.click(); }
         return;
       }
@@ -2504,7 +2530,7 @@
   async function addBook(kind, date, amount, category, memo, extra) {
     var id = 'bk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
     var row = { id: id, type: 'entry', kind: kind, date: date, amount: Math.round(amount), category: category, createdAt: new Date().toISOString() };
-    if (extra && extra.pay) row.pay = extra.pay; if (extra && extra.payFrom) row.payFrom = extra.payFrom;
+    if (extra && extra.pay) row.pay = extra.pay; if (extra && extra.payFrom) row.payFrom = extra.payFrom; if (extra && extra.fromAsset) row.fromAsset = String(extra.fromAsset).slice(0, 100);
     memo = (memo || '').slice(0, 80); if (memo) row.memo = memo;
     var r = await AS().rpc('sync_account_changes', { ops: [{ collection: 'book', id: id, value: row, deleted: false, base: 0, change_id: uuid() }] });
     if (r.error) throw r.error;
@@ -2523,7 +2549,7 @@
       if (kind === 'book') {
         if (a > 100000000000) throw new Error('금액이 너무 큽니다');
         if ($('ipOn') && $('ipOn').checked && $('ipBox').getAttribute('data-off') !== '1' && btn.getAttribute('data-kind') === 'expense') { var nI = await ipSave(a, d, val('fCat'), val('fMemo')); note = nI.n + '개월 할부로 저장했습니다 · ' + (nI.now ? '지난 회차 ' + nI.now + '건은 바로, ' : '') + '나머지는 결제일에 장부에 기록합니다'; }
-        else await addBook(btn.getAttribute('data-kind'), d, a, val('fCat'), val('fMemo'), $('fPay') ? payOf() : null);
+        else { var ex0 = $('fPay') ? payOf() : {}; if (btn.getAttribute('data-from-asset')) ex0.fromAsset = btn.getAttribute('data-from-asset'); await addBook(btn.getAttribute('data-kind'), d, a, val('fCat'), val('fMemo'), ex0); }
         if ($('fPay')) { try { localStorage.setItem('semteo.pay.last', val('fPay')); } catch (e) {} }
       } else if (kind === 'give') {
         var type = val('fType'), dir = val('fDir'), person = val('fPerson');
@@ -2694,6 +2720,7 @@
     if (b.hasAttribute('data-dispose')) return sheetDispose();
     if (b.hasAttribute('data-dodispose')) return doDispose(b);
     if (b.hasAttribute('data-toasset')) return bookToAsset(b);
+    if (b.hasAttribute('data-a2b')) return assetToBook(b.getAttribute('data-a2b'));
     if (b.hasAttribute('data-newasset')) return editAsset(null);
     if (b.hasAttribute('data-egive')) return editGive(b.getAttribute('data-egive'));
     if (b.hasAttribute('data-ebiz')) return editBiz(b.getAttribute('data-ebiz'));

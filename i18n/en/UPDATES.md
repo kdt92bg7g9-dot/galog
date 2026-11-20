@@ -1,3 +1,7 @@
+## v3.53.268 — Record an item as an expense (2026-11-20)
+
+- On an item’s screen in the Ledger, tap “Record as expense” to fill in an expense form with its purchase price, date, and name. Check the category and payment method, then save.
+- If an item is already recorded as an expense, you can jump straight to it.
 ## v3.53.267 — Removed the back button, and ledger sharing now happens through space invites (2026-11-20)
 
 - Removed the “<” back button in the lower left. Your phone’s back gesture still works.
