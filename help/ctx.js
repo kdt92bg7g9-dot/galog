@@ -100,7 +100,8 @@
       '#ds-hp .hx-tw .gb{min-height:32px;padding:0 10px;font-size:12px}' +
       '#ds-hp .gb{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:36px;padding:0 12px;border-radius:999px;background:var(--u-ink,#1F1B16);color:var(--u-surf,#FBF8F2);font-size:13px;font-weight:700;flex:0 0 auto}' +
       '#ds-hp .gb:focus-visible{outline:2px solid var(--u-acc,#A8432F);outline-offset:2px}#ds-hp .gb[aria-disabled=true]{opacity:.4;cursor:not-allowed}' +
-      '#ds-hp .pn2{display:flex;gap:8px;margin-top:12px}#ds-hp .pn2 .pc{flex:1;justify-content:center}' +
+      '#ds-hp .pn2{display:flex;gap:8px;margin-top:12px}#ds-hp .pn2 .pc{flex:1 1 0;min-width:0;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;padding:8px 14px;border-radius:14px}#ds-hp .pn2 .nx2{align-items:flex-end;text-align:right}' +
+      '#ds-hp .pn2 small{font-size:11.5px;font-weight:700;color:var(--u-mid,#6B6359)}#ds-hp .pn2 b{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px;font-weight:700}' +
       /* 접고 펼치기 */
       '#ds-hp details{border-top:1px solid var(--u-hair,rgba(31,27,22,.1))}#ds-hp details:last-of-type{border-bottom:1px solid var(--u-hair,rgba(31,27,22,.1))}' +
       '#ds-hp summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;min-height:48px;font-size:15px;font-weight:700}#ds-hp summary::-webkit-details-marker{display:none}' +
@@ -227,7 +228,7 @@
     for (var q = 0; q < anc.length; q++) h += '</li></ul>';
     h += '</div></div>';
     var p1 = pv[0], n1 = nx[0];
-    if (p1 || n1) h += '<div class="pn2">' + (p1 ? '<button type="button" class="pc" data-h="' + esc(p1) + '">‹ 이전 단계 · ' + esc(node(p1).t) + '</button>' : '') + (n1 ? '<button type="button" class="pc" data-h="' + esc(n1) + '">다음 단계 · ' + esc(node(n1).t) + ' ›</button>' : '') + '</div>';
+    if (p1 || n1) h += '<div class="pn2">' + (p1 ? '<button type="button" class="pc pv2" data-h="' + esc(p1) + '"><small>‹ 이전 단계</small><b>' + esc(node(p1).t) + '</b></button>' : '') + (n1 ? '<button type="button" class="pc nx2" data-h="' + esc(n1) + '"><small>다음 단계 ›</small><b>' + esc(node(n1).t) + '</b></button>' : '') + '</div>';
     /* 접고 펼치는 칸 */
     var op = ST.open[fid] || {};
     function sec(k, title, body, dflt) { if (!body) return ''; var o = op[k] === undefined ? dflt : op[k]; return '<details data-k="' + k + '"' + (o ? ' open' : '') + '><summary>' + title + '</summary><div class="dc">' + body + '</div></details>'; }

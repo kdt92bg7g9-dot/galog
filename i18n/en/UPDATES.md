@@ -1,3 +1,7 @@
+## v3.53.336 — Cleaner feature guide buttons (2026-11-20)
+
+- The previous and next step buttons in the feature guide no longer wrap in the middle of a feature name.
+
 ## v3.53.335 — Feature guide keeps your path (2026-11-20)
 
 - As you move deeper in the feature guide, the features you passed through stay above and the one you just opened is highlighted. Tap a row above to go back to it.
