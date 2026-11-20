@@ -1,3 +1,7 @@
+## v3.53.339 — @ mentions in notes (2026-11-20)
+
+- Typing "@" in a note now lists the people you can mention right below. If no one shares the record with you, it tells you why.
+
 ## v3.53.338 — Step-by-step tour replaced by ⓘ help (2026-11-20)
 
 - We removed the step-by-step tour shown on first visit. Instead, a short card appears once to point out the ⓘ buttons next to each feature.

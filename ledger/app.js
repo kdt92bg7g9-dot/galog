@@ -588,6 +588,27 @@
       + '<textarea id="nNew" maxlength="500" rows="3" placeholder="' + (ppl.length ? '예: @' + esc(ppl[0].label) + ' 이거 어디에 쓴 거야?' : '예: 친구 생일 선물로 산 것') + '" style="width:100%;border-radius:14px;border:1px solid var(--u-hair2);padding:12px;background:var(--u-surf);color:var(--u-ink);font:inherit;font-size:15px;resize:vertical"></textarea>'
       + '<button type="button" class="btn" data-nsend="new">남기기</button><span class="sub">이 기록을 볼 수 있는 사람만 말풍선을 봅니다. 부른 사람에게는 알림이 갑니다.</span></div>');
   }
+  /* 말풍선 @ 부르기 — 「@」를 치면 부를 수 있는 사람이 바로 아래에 뜹니다(2026-11-20 대표 지적 「아무도 안 떠」). 부를 사람이 없으면 그 까닭을 한 줄로 알립니다. */
+  function noteAtBox(inp) {
+    var old = document.getElementById('nSug'); if (!inp || !S.note) { if (old) old.remove(); return; }
+    var pos = inp.selectionStart == null ? inp.value.length : inp.selectionStart, m = /(^|\s)@([^\s@]*)$/.exec(inp.value.slice(0, pos));
+    if (!m) { if (old) old.remove(); return; }
+    var q = m[2].toLowerCase(), ppl = S.note.ppl || [], hit = ppl.filter(function (p) { return !q || String(p.label).toLowerCase().indexOf(q) >= 0; });
+    var box = old || document.createElement('div'); box.id = 'nSug'; box.setAttribute('role', 'listbox'); box.setAttribute('aria-label', '부를 사람');
+    box.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-radius:14px;border:1px solid var(--u-hair2);background:var(--u-bg)';
+    box.innerHTML = hit.length ? hit.map(function (p) { return '<button type="button" class="pill" role="option" data-nsug="' + esc(p.label) + '">@' + esc(p.label) + '</button>'; }).join('')
+      : '<span class="sub" style="margin:0">' + (ppl.length ? '「' + esc(m[2]) + '」에 맞는 사람이 없습니다.' : (S.note.t.scope === 'proj' ? '이 계획을 함께 쓰는 사람이 없어 부를 사람이 없습니다. 계획에 사람을 초대하면 @로 부를 수 있습니다.' : '이 장부를 함께 보는 사람이 없어 부를 사람이 없습니다. 가족 공간에 가족을 초대하면 @로 부를 수 있습니다.')) + '</span>';
+    box._inp = inp; if (!old) inp.insertAdjacentElement('afterend', box);
+  }
+  document.addEventListener('input', function (e) { var t = e.target; if (t && (t.id === 'nNew' || (t.hasAttribute && t.hasAttribute('data-nreply')))) noteAtBox(t); });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-nsug]'), box = document.getElementById('nSug');
+    if (!b) { if (box && !(e.target.closest && e.target.closest('#nNew,[data-nreply],#nSug'))) box.remove(); return; }
+    var inp = box && box._inp; if (!inp) return; var lb = b.getAttribute('data-nsug'), pos = inp.selectionStart == null ? inp.value.length : inp.selectionStart, before = inp.value.slice(0, pos).replace(/@([^\s@]*)$/, '@' + lb + ' ');
+    inp.value = before + inp.value.slice(pos); box.remove();
+    var ch = document.querySelector('[data-nmen]') && Array.prototype.filter.call(document.querySelectorAll('[data-nmen]'), function (c) { return c.textContent === '@' + lb; })[0]; if (ch) { ch.setAttribute('aria-pressed', 'true'); ch.classList.add('on'); }
+    try { inp.focus(); inp.setSelectionRange(before.length, before.length); } catch (x) {}
+  });
   async function noteSend(btn) {
     if (S.busy || !S.note) return; var t = S.note.t, pid = btn.getAttribute('data-nsend'), isNew = pid === 'new';
     var inp = isNew ? $('nNew') : document.querySelector('[data-nreply="' + pid + '"]'), txt = String(inp && inp.value || '').trim();
