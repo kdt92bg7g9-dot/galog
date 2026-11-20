@@ -1,3 +1,7 @@
+## v3.53.276 — Items bought in installments are recognized right away (2026-11-20)
+
+- When you record an item as an installment expense, the item page now shows it even before the first billing day, and won’t ask you to record it again.
+- The floating refresh and “?” buttons at the bottom left are gone.
 ## v3.53.275 — Set a goal and see how much to save each month (2026-11-20)
 
 - In each Ledger space, set a goal like buying a home, a trip, or an emergency fund with an amount and a period, and we’ll use your last three months of income and spending to show how much to save each month and which spending to cut.

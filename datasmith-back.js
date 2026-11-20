@@ -17,6 +17,7 @@
         + '#ds-reload{position:fixed;left:66px;right:auto;top:auto;bottom:calc(14px + env(safe-area-inset-bottom));width:44px;height:44px;margin:0;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;z-index:2147482900;transform:translateZ(0);background:var(--u-surf,var(--surf,#fff));color:var(--u-acc,var(--gold,#8A5F10));border:1.5px solid var(--u-acc,var(--gold,#8A5F10));box-shadow:0 2px 10px rgba(0,0,0,.18);-webkit-tap-highlight-color:transparent;touch-action:manipulation}'
         + 'html[data-ds-theme=dark] #ds-reload{background:#18181B}html[data-ds-theme=light] #ds-reload{background:#fff}#ds-reload:active{transform:translateZ(0) scale(.94)}#ds-reload:focus-visible{outline:2px solid var(--u-acc,var(--gold,#8A5F10));outline-offset:3px}'
         + '@media print{#ds-back,#ds-reload{display:none!important}}'
+        + '#ds-reload,#ds-help,#ds-eng' + (window.DS_BACK_BTN ? '' : ',#ds-back') + '{display:none!important}'
         /* 맨 아래 내용이 왼쪽 아래 단추(뒤로·새로고침)에 가리지 않게 화면 끝에 빈자리(2026-11-15 점검) */
         /* 아래쪽 작은 글자 링크는 모양은 그대로, 누르는 범위만 넓힘 */
         + 'footer a,.foot a,.ds-foot a{position:relative}footer a::before,.foot a::before,.ds-foot a::before{content:"";position:absolute;inset:-10px -4px}'
@@ -41,7 +42,8 @@
     }
     function put() {
       if (!document.body) return;
-      putReload();
+      /* 왼쪽 아래 떠 있는 새로고침 · 「?」 · 목표/크레딧 단추는 모두 없앰(2026-11-20 대표 「왼쪽 하단에 BETA 제외 모두 없애 줘」) */
+      ['ds-reload', 'ds-help', 'ds-eng'].forEach(function (id) { var x = document.getElementById(id); if (x) x.remove(); });
       /* 왼쪽 아래 「<」 뒤로가기 단추는 없앰(2026-11-20 대표 「예전에 만든 뒤로가기 버튼 다 없애」). 휴대폰 뒤로가기 · 화면 안 이동 기록(아래)은 그대로 */
       var b0 = document.getElementById('ds-back'); if (b0) b0.remove();
       if (!window.DS_BACK_BTN) return;
@@ -143,7 +145,7 @@
     })();
     if (document.body) put(); else document.addEventListener('DOMContentLoaded', put);
     /* 화면이 다시 그려져 사라져도 복구(Asset 같은 앱이 body 를 바꾸는 경우) */
-    setInterval(function () { if (window.DS_BACK_BTN && !document.getElementById('ds-back') || !document.getElementById('ds-reload')) put(); else putReload(); }, 2000);
+    setInterval(put, 2000);
     /* DS-REPORT: 실패 문구 옆 「가록팀에 보고하기」 (끄려면 이 줄과 datasmith-report.js 삭제) */
     if (!/^\/admin-/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-report-js')) { var rp = document.createElement('script'); rp.id = 'ds-report-js'; rp.src = '/datasmith-report.js?v=1'; rp.defer = true; document.head.appendChild(rp); }
   } catch (e) {}

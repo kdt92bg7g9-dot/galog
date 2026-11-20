@@ -516,7 +516,7 @@
   function init() {
     var k = svcKey(); if (!eligible(k)) return;
     css();
-    if (!document.getElementById('ds-help')) {
+    if (0 && !document.getElementById('ds-help')) {   /* 왼쪽 아래 「?」 단추 없앰(2026-11-20 대표 지시) — 사용법은 「사용법」 안내(datasmith-guide.js)에서 */
       var b = document.createElement('button'); b.type = 'button'; b.id = 'ds-help'; b.setAttribute('aria-label', '사용법 튜토리얼 보기'); b.textContent = '?'; setAcc(b, k);
       b.addEventListener('click', function () { start(k); }); document.body.appendChild(b);
     }
