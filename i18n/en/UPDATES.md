@@ -1,3 +1,9 @@
+## v3.53.316 — Backup by email · Screenshots in reports (2026-11-20)
+
+- From your account and the Resume · Sports closing notice, you can now get your full backup file sent to your sign-up email (once a day).
+- You can attach up to 3 screenshots to feedback and error reports.
+- The support button now lets you choose KakaoTalk, a 1:1 chat in Galog, or email.
+
 ## v3.53.315 — Feedback button tidy-up (2026-11-20)
 
 - The "Send feedback or a problem" link under each card now uses smaller text.

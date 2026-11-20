@@ -180,7 +180,7 @@ window.DS_LOGO = (function () {
 /* v3.03.0 CHAT: 실시간 채팅 문의 말풍선(SQL 1053 이 있을 때만 표시) — 되돌리기: 이 줄 삭제 */
 /* BETA-REMOVABLE: 베타 테스트 표시 (정식 오픈 때 이 줄과 /datasmith-beta.js 삭제 — docs/BETA-REMOVAL.md) */
 (function () { try { if (!document.getElementById('ds-beta-js')) { var bt = document.createElement('script'); bt.id = 'ds-beta-js'; bt.src = '/datasmith-beta.js?v=b4095a4ee8'; bt.defer = true; document.head.appendChild(bt); } } catch (e) {} })();
-(function () { try { if (!/^\/admin-/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-chat-js')) { var ch = document.createElement('script'); ch.id = 'ds-chat-js'; ch.src = '/datasmith-chat.js?v=5a57c226e6'; ch.defer = true; document.head.appendChild(ch); } } catch (e) {} })();
+(function () { try { if (!/^\/admin-/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-chat-js')) { var ch = document.createElement('script'); ch.id = 'ds-chat-js'; ch.src = '/datasmith-chat.js?v=ecd43e1cc0'; ch.defer = true; document.head.appendChild(ch); } } catch (e) {} })();
 /* v3.12.17 CONSENT: 약관이 바뀌면 다음 로그인 때 다시 동의받기(2026-11-21 시행분) — 되돌리기: 아래 한 줄 삭제 */
 (function () { try { if (!/^\/(admin-|policies\/|login)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-cs-js')) { var cs = document.createElement('script'); cs.id = 'ds-cs-js'; cs.src = '/datasmith-consent.js?v=2a6b818622'; cs.defer = true; document.head.appendChild(cs); } } catch (e) {} })();
 /* v3.11.0 SHIELD: 클릭재킹(다른 사이트의 틀 안) 차단 · 복제 사이트 안내 · 콘솔 저작권/붙여넣기 사기 경고 — 되돌리기: 아래 한 줄 삭제 */
@@ -225,7 +225,7 @@ window.DS_LOGO = (function () {
 (function () { try { if (!window.DS_SAVEGUARD && !document.getElementById('ds-sg-js')) { var sg = document.createElement('script'); sg.id = 'ds-sg-js'; sg.src = '/datasmith-saveguard.js?v=a95c779330'; document.head.appendChild(sg); } } catch (e) {} })();
 (function () { try { if (!window.DS_LEGAL_LINKS && !document.getElementById('ds-links-js')) { var lk = document.createElement('script'); lk.id = 'ds-links-js'; lk.src = '/datasmith-links.js?v=927a4d0321'; document.head.appendChild(lk); } } catch (e) {} })();
 (function () { try { if (!window.DS_LANG_READY && !document.getElementById('ds-lang-js')) { var lg = document.createElement('script'); lg.id = 'ds-lang-js'; lg.src = '/datasmith-lang.js?v=c1f5e04352'; document.head.appendChild(lg); } } catch (e) {} })();   /* KR / EN 전환 (2026-11-16) */
-(function () { try { if (!window.DS_THEME && !document.getElementById('ds-theme-js')) { var th = document.createElement('script'); th.id = 'ds-theme-js'; th.src = '/datasmith-theme.js?v=1bf237911b'; document.head.appendChild(th); } } catch (e) {} })();
+(function () { try { if (!window.DS_THEME && !document.getElementById('ds-theme-js')) { var th = document.createElement('script'); th.id = 'ds-theme-js'; th.src = '/datasmith-theme.js?v=9ea7a2f34c'; document.head.appendChild(th); } } catch (e) {} })();
 (function () { try { return;   /* 2026-11-19 대표 지시: 튜토리얼을 없앰 — 서비스 안내(service-tour.js)를 불러오지 않습니다 */
   if (document.getElementById('ds-st-js') || window.DS_SVCTOUR) return; var t = document.createElement('script'); t.id = 'ds-st-js'; t.src = '/service-tour.js?v=1228e879af'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 (function () { try { if (document.getElementById('ds-eng-js') || window.DS_ENGAGE) return; var t = document.createElement('script'); t.id = 'ds-eng-js'; t.src = '/datasmith-engage.js?v=9d52f8637e'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
@@ -1181,7 +1181,7 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
         var n = document.getElementById('ds-endnote');
         if (n && n.nextElementSibling === t) return;
         if (!n) { n = document.createElement('div'); n.id = 'ds-endnote'; n.setAttribute('role', 'note');
-          n.innerHTML = '<b>' + ME[1] + '는 2026년 12월 19일에 종료합니다</b>그때까지 지금처럼 쓸 수 있습니다. 남기고 싶은 기록은 <a href="/account.html#backup-card">내 계정의 통합 백업</a>으로 내려받으시길 바랍니다. 종료한 뒤에도 30일 동안은 요청하시면 기록을 내려받을 수 있습니다.'; }
+          n.innerHTML = '<b>' + ME[1] + '는 2026년 12월 19일에 종료합니다</b>그때까지 지금처럼 쓸 수 있습니다. 남기고 싶은 기록은 <a href="/account.html#backup-card">내 계정의 통합 백업</a>으로 내려받으시길 바랍니다. 종료한 뒤에도 30일 동안은 요청하시면 기록을 내려받을 수 있습니다.<span data-ds-bkwrap="1" style="display:block;margin-top:8px"><button type="button" data-ds-bkmail="1" data-ds-new="2026-11-20" style="font:inherit;font-size:13.5px;font-weight:700;min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--u-hair2,currentColor);background:var(--u-surf,transparent);color:inherit;cursor:pointer">백업 파일을 메일로 받기</button><span data-ds-bkmsg="1" role="status" style="display:block;margin-top:6px;font-size:13px"></span></span>'; if (!document.getElementById('ds-bkmail-js')) { var bj = document.createElement('script'); bj.id = 'ds-bkmail-js'; bj.src = '/datasmith-backupmail.js?v=062985671c'; bj.defer = true; document.head.appendChild(bj); } }
         t.parentNode.insertBefore(n, t);
       };
       setInterval(endNote, 1500); setTimeout(endNote, 400);

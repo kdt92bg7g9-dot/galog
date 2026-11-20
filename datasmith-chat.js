@@ -134,6 +134,7 @@
       '<p style="margin:2px 0 12px;line-height:1.6">편한 곳을 골라 주시길 바랍니다. 어느 쪽이든 같은 운영팀이 답변합니다.</p>'
       + '<a class="cv" href="' + KAKAO + '" target="_blank" rel="noopener noreferrer" data-a="kakao" style="display:block;box-sizing:border-box;text-decoration:none;color:inherit"><b>카카오톡 오픈채팅으로 문의</b><small>새 창에서 열립니다 · 입장 비밀번호 <b style="color:inherit">' + KAKAO_PW + '</b></small></a>'
       + '<button type="button" class="cv" data-a="here" style="width:100%;box-sizing:border-box;text-align:left;font:inherit;color:inherit;cursor:pointer"><b>여기서 1:1 문의</b><small>가록 안에서 바로 남기고, 답변이 오면 알림으로 알려 드립니다</small></button>'
+      + '<a class="cv" href="mailto:hello@galog.kr?subject=' + encodeURIComponent('[가록 문의]') + '" style="display:block;box-sizing:border-box;text-decoration:none;color:inherit"><b>이메일로 문의</b><small>hello@galog.kr · 메일 앱이 열립니다. 화면 사진을 첨부하시면 더 빨리 도와드릴 수 있습니다</small></a>'
       + '<p class="note">카카오톡 오픈채팅에서는 카카오톡 프로필(닉네임)이 운영팀에 보입니다. 연락처 · 계좌번호 같은 개인정보는 적지 마시길 바랍니다.</p>');
   }
   function shell(title, back, body, foot) {

@@ -113,6 +113,7 @@
       '#ds-rp-ov h2{margin:0 0 6px;font-size:16px}#ds-rp-ov p{margin:0 0 10px;font-size:13px;opacity:.8}' +
       '#ds-rp-ov pre{margin:0 0 12px;padding:10px;border-radius:10px;background:rgba(127,127,127,.12);white-space:pre-wrap;word-break:break-all;font:12px/1.55 ui-monospace,Menlo,Consolas,monospace;max-height:36vh;overflow:auto}' +
       '#ds-rp-ov .act{display:flex;gap:8px}#ds-rp-ov .act button{flex:1;height:44px;border-radius:12px;border:1px solid rgba(127,127,127,.5);background:transparent;color:inherit;font:600 14px system-ui,sans-serif;cursor:pointer}#ds-rp-ov .act .go{background:var(--u-acc,#A8432F);border-color:var(--u-acc,#A8432F);color:#fff}#ds-rp-ov .act button:disabled{opacity:.5}' +
+      '#ds-rp-ov .ds-rp-ph{margin:10px 0 4px;display:flex;flex-direction:column;gap:6px}#ds-rp-ov .ds-rp-pick{align-self:flex-start;display:inline-flex;align-items:center;min-height:42px;padding:0 14px;border-radius:12px;border:1.5px dashed var(--u-hair2,rgba(127,127,127,.5));font-size:14px;font-weight:700;cursor:pointer}#ds-rp-ov .ds-rp-ht{font-size:12.5px;line-height:1.55;opacity:.75}#ds-rp-ov .ds-rp-th{display:flex;gap:8px;flex-wrap:wrap}#ds-rp-ov .ds-rp-th span{position:relative}#ds-rp-ov .ds-rp-th img{width:72px;height:72px;object-fit:cover;border-radius:10px;border:1px solid var(--u-hair,rgba(127,127,127,.3))}#ds-rp-ov .ds-rp-th button{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;border:0;background:var(--u-ink,#1F1B16);color:var(--u-surf,#FBF8F2);font-size:14px;line-height:1;cursor:pointer}',
       '#ds-rp-ov textarea{width:100%;box-sizing:border-box;border:1.5px solid rgba(127,127,127,.45);border-radius:12px;padding:10px 12px;font-family:inherit;font-size:15px;line-height:1.55;background:transparent;color:inherit;margin:0 0 10px;resize:vertical}' +
       '#ds-rp-ov .ds-rp-pv{font-size:12px;opacity:.8}' +
       '.ds-fb{align-self:flex-end;display:block;margin:6px 0 0 auto;padding:4px 2px;border:0;background:none;color:var(--u-mid,var(--mid,#777));font-family:inherit;font-size:12.5px;font-weight:600;line-height:1.3;white-space:nowrap;text-decoration:underline;text-underline-offset:3px;cursor:pointer;opacity:.75;min-height:32px}.ds-fb:hover{opacity:1}' +
@@ -133,6 +134,7 @@
       var ov = document.createElement('div'); ov.id = 'ds-rp-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', '의견 · 오류 보내기');
       ov.innerHTML = '<div class="bx"><h2>' + (msg ? '가록팀에 보고하기' : '의견 · 오류 보내기') + '</h2><p>이 기능에 대한 의견이나 겪으신 문제를 적어 주시길 바랍니다. 어느 화면 · 기능인지와, 최근에 생긴 오류가 있으면 그 내용도 함께 보내집니다.</p>'
         + '<textarea class="nt" rows="4" maxlength="1000" placeholder="예: 이 단추를 눌렀는데 아무 일도 없었습니다 / 이런 기능이 있으면 좋겠습니다"></textarea>'
+        + '<div class="ds-rp-ph" data-ds-new="2026-11-20"><label class="ds-rp-pick"><input type="file" accept="image/*" multiple hidden>화면 사진 첨부 (선택 · 3장까지)</label><span class="ds-rp-ht">화면을 캡처해 붙이시면 더 빨리 고칠 수 있습니다. 다른 사람 정보 · 계좌번호가 보이면 가리고 올려 주시길 바랍니다.</span><div class="ds-rp-th"></div></div>'
         + '<p class="ds-rp-pv">이메일 주소 · 비밀번호 · 다른 칸에 입력한 내용은 보내지 않습니다.</p>'
         + '<div class="st" style="font-size:12.5px;min-height:1.2em;margin:0 0 10px"></div><div class="act"><button type="button" class="no">닫기</button><button type="button" class="go">보내기</button></div></div>';
       document.body.appendChild(ov);
@@ -140,13 +142,26 @@
       var r = null;
       function refresh() { r = build(msg, card, ta.value); r.version = ver; }   /* 함께 보내는 내용(코드 위치 등)은 화면에 보이지 않습니다 — 2026-11-20 대표 지시 */
       refresh(); ta.addEventListener('input', refresh); setTimeout(function () { try { ta.focus(); } catch (e) {} }, 50);
+      /* 화면 사진(2026-11-20 대표 지시): 기기에서 줄여(긴 변 1600px · JPEG) 최대 3장. 접수 뒤 서버 함수 report-photo 가 운영 메일로만 보내고 저장하지 않습니다 */
+      var shots = [], th = ov.querySelector('.ds-rp-th'), fi = ov.querySelector('.ds-rp-pick input');
+      function drawTh() { th.innerHTML = shots.map(function (u, i) { return '<span><img src="' + u + '" alt="첨부한 화면 사진 ' + (i + 1) + '"><button type="button" data-rm="' + i + '" aria-label="사진 빼기">×</button></span>'; }).join(''); }
+      th.addEventListener('click', function (e) { var b = e.target.closest('[data-rm]'); if (!b) return; shots.splice(+b.getAttribute('data-rm'), 1); drawTh(); });
+      function shrink(f) { return new Promise(function (ok) { var fr = new FileReader(); fr.onload = function () { var im = new Image(); im.onload = function () { var k = Math.min(1, 1600 / Math.max(im.width, im.height)), cv = document.createElement('canvas'); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); var q = .82, u = cv.toDataURL('image/jpeg', q); while (u.length > 800000 && q > .4) { q -= .12; u = cv.toDataURL('image/jpeg', q); } ok(u.length > 800000 ? null : u); }; im.onerror = function () { ok(null); }; im.src = fr.result; }; fr.onerror = function () { ok(null); }; fr.readAsDataURL(f); }); }
+      fi.addEventListener('change', async function () { var fs = [].slice.call(fi.files || []); fi.value = ''; for (var i = 0; i < fs.length && shots.length < 3; i++) { if (!/^image\//.test(fs[i].type)) continue; var u = await shrink(fs[i]); if (u) shots.push(u); } if (fs.length && shots.length >= 3) st.textContent = '사진은 3장까지 붙일 수 있습니다.'; if (shots.length && go.textContent === '메일 앱으로 보내기') st.textContent = '로그인하지 않아 메일 앱으로 보냅니다. 화면 사진은 메일 앱에서 직접 첨부해 주시길 바랍니다.'; drawTh(); });
+      function sendShots(id, cb) {
+        if (!shots.length || !id) return cb('');
+        var tk = ''; try { for (var k = 0; k < localStorage.length; k++) { var n = localStorage.key(k) || ''; if (/^sb-.*-auth-token$/.test(n)) { var j = JSON.parse(localStorage.getItem(n) || 'null'); if (j && j.access_token) tk = j.access_token; } } } catch (e) {}
+        if (!tk) return cb(' 사진은 보내지 못했습니다.');
+        fetch('https://rnyfvhttbqkuaixotloc.supabase.co/functions/v1/report-photo', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-', Authorization: 'Bearer ' + tk }, body: JSON.stringify({ id: String(id), photos: shots }) })
+          .then(function (x) { return x.json().then(function (d) { cb(x.ok && d && d.ok ? ' 화면 사진 ' + d.n + '장도 함께 보냈습니다.' : ' 사진은 보내지 못했습니다. hello@galog.kr 로 보내 주셔도 됩니다.'); }); }, function () { cb(' 사진은 보내지 못했습니다. hello@galog.kr 로 보내 주셔도 됩니다.'); });
+      }
       function close() { ov.remove(); document.removeEventListener('keydown', key, true); }
       function key(e) { if (e.key === 'Escape') close(); }
       document.addEventListener('keydown', key, true);
       no.onclick = close; ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
       function ready() { refresh(); if (!r.note && !r.message) { st.textContent = '보내실 의견을 한 줄이라도 적어 주시길 바랍니다.'; ta.focus(); return false; } return true; }
       function viaMail() {
-        go.textContent = '메일 앱으로 보내기'; go.disabled = false;
+        go.textContent = '메일 앱으로 보내기'; go.disabled = false; if (shots.length) st.textContent = (st.textContent ? st.textContent + ' ' : '') + '화면 사진은 메일 앱에서 직접 첨부해 주시길 바랍니다.';
         go.onclick = function () { if (!ready()) return; location.href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent('[가록 ' + r.kind + '] ' + r.service.toUpperCase() + ' · ' + clip(r.note || r.message, 40)) + '&body=' + encodeURIComponent(clip('[가록 ' + r.kind + '] ' + r.service.toUpperCase() + ' · 버전 ' + ver + (r.note ? '\n■ 의견\n' + r.note : '') + (r.message ? '\n■ 화면에 뜬 문구\n' + r.message : '') + '\n■ 화면\n' + P, 1800)); };   /* 메일 앱으로 보낼 때는 이용자 메일에 남으므로 코드 위치 · 불러온 코드는 넣지 않습니다 */
       }
       var c = client();
@@ -165,7 +180,8 @@
               if (/RATE_LIMITED/.test(m)) { st.textContent = '짧은 시간에 여러 번 보냈습니다. 잠시 뒤에 다시 눌러 주시길 바랍니다.'; go.disabled = false; return; }
               st.textContent = '접수하지 못했습니다. 메일 앱으로 대신 보낼 수 있습니다.'; return viaMail();
             }
-            st.textContent = '보냈습니다. 확인하고 고치겠습니다. 감사합니다.'; go.style.display = 'none'; ta.disabled = true; no.textContent = '닫기';
+            var done = function (extra) { st.textContent = '보냈습니다. 확인하고 고치겠습니다. 감사합니다.' + extra; go.style.display = 'none'; ta.disabled = true; no.textContent = '닫기'; var ph = ov.querySelector('.ds-rp-ph'); if (ph) ph.style.display = 'none'; };
+            if (shots.length) { st.textContent = '사진을 보내는 중입니다…'; sendShots(res && res.data, done); } else done('');
           }, function () { st.textContent = '접수하지 못했습니다. 메일 앱으로 대신 보낼 수 있습니다.'; viaMail(); });
         };
       }, function () { viaMail(); });

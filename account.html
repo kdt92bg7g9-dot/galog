@@ -484,6 +484,8 @@ $('btn-del').onclick=async function(){
   <h2>통합 백업 · 복원</h2>
   <p class="sub">연결된 모든 서비스의 데이터를 백업 파일 하나로 내려받고, 한 번에 복원할 수 있습니다. 이 기기에 있는 장부 사진과 돌봄 산책 코스·스포츠 코스도 함께 담깁니다. 복원하면 현재 데이터가 백업했을 때의 내용으로 바뀝니다. 백업 파일에는 서비스별 전체 데이터와 함께 일괄 등록·수정 처리 이력, 이전 데이터 변환 정보(출처·변환 방식·스키마 버전)도 들어 있고, 복원할 때 같이 돌아옵니다.<br><span style="color:#E45B5B">*단, CV의 데이터 복원은 <a href="mailto:hello@galog.kr?subject=%5BCV%20%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EB%B3%B5%EC%9B%90%20%EC%9A%94%EC%B2%AD%5D&amp;body=CV%20%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EB%B3%B5%EC%9B%90%EC%9D%84%20%EC%9A%94%EC%B2%AD%ED%95%A9%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EB%B3%B5%EC%9B%90%EC%9D%B4%20%ED%95%84%EC%9A%94%ED%95%9C%20%EB%82%B4%EC%9A%A9%3A%20%0A%E2%80%94%20%EB%B0%B1%EC%97%85%20%ED%8C%8C%EC%9D%BC%20%EB%B3%B4%EC%9C%A0%20%EC%97%AC%EB%B6%80%3A%20" style="color:#E45B5B;font-weight:700;text-decoration:underline">관리팀</a>에 문의해 주시길 바랍니다.</span></p>
   <div class="bk-row"><button id="btn-allexp" class="bk-btn">통합 백업 파일 내려받기</button><label for="file-allimp" id="lbl-allimp" class="bk-btn">통합 백업 파일 올리기 (복원)</label><input type="file" id="file-allimp" accept="application/json,.json" style="display:none"></div>
+  <div data-ds-bkwrap="1" style="margin-top:10px"><button type="button" class="bk-btn" data-ds-bkmail="1" data-ds-new="2026-11-20">가입한 메일로 백업 파일 받기</button><p class="sub" style="margin-top:6px">계정에 등록된 메일로만 보내며, 하루에 한 번 받을 수 있습니다. 이 기기에만 있는 사진 · 코스는 메일 백업에 담기지 않습니다.</p><span data-ds-bkmsg="1" role="status" style="display:block;font-size:13px;line-height:1.6"></span></div>
+<script src="/datasmith-backupmail.js?v=db0076c57e" defer></script>
   <p id="allio-msg" style="font-size:12px;line-height:1.8;margin-top:10px;color:#8FE3B0;white-space:pre-wrap"></p>
 </div>
 <script>
@@ -738,7 +740,7 @@ $('btn-del').onclick=async function(){
 })();
 </script>
 <!-- 공통 위쪽 띠를 써요(홈과 같은 둥근 띠) -->
-<script src="/global-nav.js?v=de20f838dc" defer></script>
+<script src="/global-nav.js?v=a2a2e0e9c6" defer></script>
 <script src="/install-prompt.js?v=8628b7f06b" defer></script>
 <script src="/datasmith-version.js?v=6d6aa4db2e" defer></script>
 <script src="/os-notify-prefs.js?v=53a56d0e45" defer></script>
@@ -866,6 +868,6 @@ $('btn-del').onclick=async function(){
 </script>
 <script src="/datasmith-saveguard.js?v=1a681140f7"></script><script src="/datasmith-theme.js?v=84922f3bb0"></script><script>window.addEventListener("load",function(){setTimeout(function(){try{var b=document.getElementById("svc-tours");if(!b||!window.DS_SVCTOUR)return;b.innerHTML=DS_SVCTOUR.list().map(function(x){return '<button type="button" class="secondary" data-k="'+x.key+'">'+x.name.replace("가록 ","")+"</button>"}).join("");b.onclick=function(e){var t=e.target.closest("button[data-k]");if(t)DS_SVCTOUR.start(t.getAttribute("data-k"))}}catch(e){}},700)})</script>
 <script src="/datasmith-care-pick.js?v=91fdb1b867" defer></script>
-<script src="/datasmith-report.js" defer></script>
+<script src="/datasmith-report.js?v=b225816454" defer></script>
 </body>
 </html>

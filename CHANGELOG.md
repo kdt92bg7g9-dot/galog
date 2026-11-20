@@ -1,3 +1,8 @@
+## v3.53.316 (2026-11-20)
+- 백업 메일(대표 「실행해」): sql/1229 운영 실행(ds_backup_mail_log · ds_backup_mail_claim() 하루 1번 · 가입 메일만 · ds_backup_mail_undo()), Edge Function backup-mail(로그인 토큰으로 export_all_my_data · biz/wk/envelope_export · ds_export_complete 를 모아 JSON 첨부, 18MB 넘으면 거절, 보내기 실패하면 undo) 운영 배포, 원본 datasmith-asset-src/supabase/functions/backup-mail. 화면: datasmith-backupmail.js(data-ds-bkmail 단추), 이력서 · 스포츠 종료 안내(global-nav.js #ds-endnote) · 내 계정 통합 백업 카드에 단추. 처리방침(지금 판 · 12월 16일판) 「통합 백업 메일 받기」 줄.
+- 화면 사진 첨부(대표 지시): datasmith-report.js 모달에 사진 고르기(최대 3장, 기기에서 긴 변 1600px JPEG, 장당 약 600KB 이하), 접수 성공 뒤 Edge Function report-photo(10분 안 본인 보고 id 확인 — service role 로 ds_error_reports 조회, 저장 없이 hello@galog.kr 로 첨부 메일). 로그인 전(메일 앱)이면 직접 첨부 안내. 처리방침 오류 보고 줄에 화면 사진(선택).
+- 문의 고르기에 「이메일로 문의」(mailto:hello@galog.kr, 화면 사진 첨부 권유).
+
 ## v3.53.315 (2026-11-20)
 - 운영 서버 반영(대표 「실행해」, 2026-11-20 18:5x): sql/1228-submissions.sql 실행 — 표 ds_submissions(RLS 켬, anon · authenticated 표 직접 접근 없음) · 함수 6개. 대표 계정으로 신청 → 내 신청 → 관리자 목록 · 건수를 묶음 안에서 시험한 뒤 되돌림(남은 줄 0). notify-run 배포 version 6(운영 중이던 판 + report.error 메일 받는 곳 hello@galog.kr 한 줄), 바로 한 번 돌려 200 · 실패 0 확인.
 - 「의견 · 오류 보내기」 다듬기(대표 지적): 글씨가 크게 보이던 것 — `font:600 12px/1.3 inherit` 이 잘못된 줄이라 통째로 무시됐음 → font-size 12.5px · 한 줄로. 「함께 보내는 내용 보기」(기능 위치 · 불러온 코드 판 · 오류 코드)를 이용자 화면에서 뺌(대표 「소스 퍼갈 수 있으니 보여주지 말 것」) — 서버로는 그대로 보냄. 메일 앱으로 보낼 때(로그인 전 · 서버 실패)는 의견 · 화면 문구 · 화면 주소 · 판만.
