@@ -3050,6 +3050,10 @@
      · 가계부를 쓸 수 있는 계정만 들어옵니다(다른 서비스 화면과 같은 기준 my_service_access). 기록 자체는 서버가 계정별로 한 번 더 지킵니다.
      · 매출·손익 · 경조사 · 계획서는 그 서비스를 쓸 수 있는 계정에만 적는 길을 보여 줍니다(ACC). */
   var ACC = { asset: true, business: true, envelope: true, project: true };
+  /* 기능 도움말(help/ctx.js)이 읽기만 하는 창 — 지금 공간 · 화면 · 권한 · 기록 수(2026-11-20) */
+  window.DS_LEDGER = { ready: function () { return !!X.loaded && !$('app').hidden; }, sp: function () { return S.sp; }, view: function () { return S.view; }, acc: function () { return ACC; },
+    n: function (k) { return ({ book: X.book.length, assets: X.assets.length, proj: X.proj.length, biz: X.biz.length, give: X.env.length, cal: X.cal.length })[k] || 0; },
+    spaces: function () { try { return spaces().map(function (x) { return { id: x.id, kind: x.kind, led: !!ledOf(x) }; }); } catch (e) { return []; } } };
   function deny() { location.replace('/account.html'); }
   async function mfaNeed() {
     try { if (!sb.auth.mfa) return false; var r = await sb.auth.mfa.getAuthenticatorAssuranceLevel(); var d = r && r.data; return !!(d && d.nextLevel === 'aal2' && d.currentLevel !== 'aal2'); } catch (e) { return false; }

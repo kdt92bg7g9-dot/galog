@@ -21,7 +21,7 @@ window.DS_NUDGE = window.DS_NUDGE || (function () { var who = null; return { tak
 /* 가록 색(2026-11-19): 모든 화면 맨 끝에 한지 · 먹 · 인주 빨강 색 한 벌을 붙입니다(되돌리기: 이 블록 삭제) */
 (function () { try { if (document.getElementById('ds-copy-js')) return; var c = document.createElement('script'); c.src = '/datasmith-copyright.js?v=9af43c6248'; c.id = 'ds-copy-js'; c.defer = true; document.head.appendChild(c); } catch (e) {} })();   /* 저작권 · 무단 복제 금지 한 줄(2026-11-19) */
 (function () { try { if (document.querySelector('link[data-garok-colors]')) return;
-  var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/garok-colors.css?v=cbb10cc795'; l.setAttribute('data-garok-colors', '1');
+  var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/garok-colors.css?v=c754aae406'; l.setAttribute('data-garok-colors', '1');
   var put = function () { (document.head || document.documentElement).appendChild(l); }; put();
   document.addEventListener('DOMContentLoaded', function () { if (l.nextElementSibling) put(); });
 } catch (e) {} })();
@@ -180,9 +180,9 @@ window.DS_LOGO = (function () {
 /* v3.03.0 CHAT: 실시간 채팅 문의 말풍선(SQL 1053 이 있을 때만 표시) — 되돌리기: 이 줄 삭제 */
 /* BETA-REMOVABLE: 베타 테스트 표시 (정식 오픈 때 이 줄과 /datasmith-beta.js 삭제 — docs/BETA-REMOVAL.md) */
 (function () { try { if (!document.getElementById('ds-beta-js')) { var bt = document.createElement('script'); bt.id = 'ds-beta-js'; bt.src = '/datasmith-beta.js?v=b4095a4ee8'; bt.defer = true; document.head.appendChild(bt); } } catch (e) {} })();
-(function () { try { if (!/^\/admin-/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-chat-js')) { var ch = document.createElement('script'); ch.id = 'ds-chat-js'; ch.src = '/datasmith-chat.js?v=ecd43e1cc0'; ch.defer = true; document.head.appendChild(ch); } } catch (e) {} })();
+(function () { try { if (!/^\/admin-/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-chat-js')) { var ch = document.createElement('script'); ch.id = 'ds-chat-js'; ch.src = '/datasmith-chat.js?v=40132eb7bb'; ch.defer = true; document.head.appendChild(ch); } } catch (e) {} })();
 /* v3.12.17 CONSENT: 약관이 바뀌면 다음 로그인 때 다시 동의받기(2026-11-21 시행분) — 되돌리기: 아래 한 줄 삭제 */
-(function () { try { if (!/^\/(admin-|policies\/|login)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-cs-js')) { var cs = document.createElement('script'); cs.id = 'ds-cs-js'; cs.src = '/datasmith-consent.js?v=2a6b818622'; cs.defer = true; document.head.appendChild(cs); } } catch (e) {} })();
+(function () { try { if (!/^\/(admin-|policies\/|login)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-cs-js')) { var cs = document.createElement('script'); cs.id = 'ds-cs-js'; cs.src = '/datasmith-consent.js?v=600946046e'; cs.defer = true; document.head.appendChild(cs); } } catch (e) {} })();
 /* v3.11.0 SHIELD: 클릭재킹(다른 사이트의 틀 안) 차단 · 복제 사이트 안내 · 콘솔 저작권/붙여넣기 사기 경고 — 되돌리기: 아래 한 줄 삭제 */
 /* 움직이는 그림 모음(튜토리얼·안내에서 긴 글 대신 씀) */
 (function () { try { if (!window.DS_ANIM && !document.getElementById('ds-an-js')) { var an = document.createElement('script'); an.id = 'ds-an-js'; an.src = '/datasmith-anim.js?v=a2b0da3f6b'; document.head.appendChild(an); } } catch (e) {} })();
@@ -834,7 +834,7 @@ function __dsMountCbar() {
       if (out) out.hidden = !s;
       if (!s) { var u = bar.querySelector('#cb-unread'); if (u) u.hidden = true; window.__dsCommonUnread = 0; return; }
       try { if (window.DS_ME) window.DS_ME.fromUser(s.user); } catch (e) {}
-      try { window.__dsA2hsUid = s.user && s.user.id; if (window.__dsA2hs) window.__dsA2hs(window.__dsA2hsUid); else if (!document.querySelector('script[src*="install-prompt"]')) { var ip = document.createElement('script'); ip.src = '/install-prompt.js?v=78251661b5'; ip.defer = true; document.head.appendChild(ip); } } catch (e) {}
+      try { window.__dsA2hsUid = s.user && s.user.id; if (window.__dsA2hs) window.__dsA2hs(window.__dsA2hsUid); else if (!document.querySelector('script[src*="install-prompt"]')) { var ip = document.createElement('script'); ip.src = '/install-prompt.js?v=e170dadf34'; ip.defer = true; document.head.appendChild(ip); } } catch (e) {}
       return sb2.rpc('my_unread_count').then(function (ru) {
         var n = (ru && ru.data) || 0;
         /* 화면에서 감춘 옛 알림(플랜 · 체험 등)은 안 읽음 숫자에서도 뺍니다 */

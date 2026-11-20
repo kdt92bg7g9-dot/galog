@@ -1,3 +1,8 @@
+## v3.53.328 — Help next to each feature (2026-11-20)
+
+- Tap the small i next to a feature in Ledger or Care to see how it works and what you can do next.
+- "Use this feature" and "Go" open the feature right away, and "Back to guide" brings you back.
+
 ## v3.53.327 — Security and policy cleanup (2026-11-20)
 
 - We strengthened security.

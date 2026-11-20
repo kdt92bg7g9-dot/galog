@@ -41,6 +41,9 @@
 
   /* ---------- 상태 ---------- */
   var S = { tab: 'dash', sub: '', edit: null, tick: null };
+  /* 기능 도움말(help/ctx.js)이 읽기만 하는 창(2026-11-20) */
+  window.DS_BABY = { ready: function () { return !!$('view'); }, has: function () { return !!kid(); }, kind: function () { var k = kid(); return k ? k.kind : ''; },
+    own: function () { var k = kid(); return !!k && !(roKid(k) || (k.own && k.own !== UID)); }, tab: function () { return S.tab; }, n: function (t) { var k = kid(); return k ? D.ev.filter(function (e) { return e.kid === k.id && (!t || e.type === t); }).length : 0; } };
   var TYPES = {
     breast: ['모유', '모'], bottle: ['분유', '분'], pump: ['유축', '유'], solid: ['이유식', '이'], diaper: ['기저귀', '기'], sleep: ['수면', '잠'],
     temp: ['체온', '열'], med: ['투약', '약'], clinic: ['병원', '병'], vax: ['예방접종', '접'], grow: ['성장', '키'], diary: ['일기', '일'],
