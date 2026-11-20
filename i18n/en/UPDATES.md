@@ -1,3 +1,7 @@
+## v3.53.273 — Motion on the Galog intro page (2026-11-20)
+
+- Content appears as you scroll, the spending bar and total fill in, and the one-line entry example types itself out.
+- If your device has Reduce Motion turned on, the page stays still.
 ## v3.53.272 — A new Galog intro page, and space pictures match across devices (2026-11-20)
 
 - The first screen before you sign in is now the Galog intro, showing the Ledger, Care, one-line entries, and sharing on one page.

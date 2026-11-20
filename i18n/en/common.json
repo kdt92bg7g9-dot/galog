@@ -5497,5 +5497,13 @@
  "지금은 베타 기간입니다. 기능과 조건은 바뀔 수 있으며, 기준은 이용약관을 따릅니다.": "We’re in beta. Features and conditions may change; the Terms of Service apply.",
  "가록 시작하기": "Start Galog",
  "<span>© 2026 가록(家.log)</span>\n    <span class=\"ls\"><a href=\"/policies/terms.html\">이용약관</a><a href=\"/policies/privacy.html\"><b>개인정보 처리방침</b></a><a href=\"mailto:hello@galog.kr\">hello@galog.kr</a><a href=\"https://www.instagram.com/galog.kr/\" rel=\"noopener\">인스타그램</a></span>": "<span>© 2026 Galog (家.log)</span>\n    <span class=\"ls\"><a href=\"/policies/terms.html\">Terms of Service</a><a href=\"/policies/privacy.html\"><b>Privacy Policy</b></a><a href=\"mailto:hello@galog.kr\">hello@galog.kr</a><a href=\"https://www.instagram.com/galog.kr/\" rel=\"noopener\">Instagram</a></span>",
- "가록 열기": "Open Galog"
+ "가록 열기": "Open Galog",
+ "<span><span data-type>점심 9,000 카드</span><i class=\"caret\"></i></span><b>기록</b>": "<span><span data-type>lunch 9,000 card</span><i class=\"caret\"></i></span><b>Record</b>",
+ "<span>밥 40g</span><span>택시 12,000 현금</span><span>노트북 구매</span><span>치과 금요일로</span><span>산책 30분</span><span>관리비 230,000</span><span>밥 40g</span><span>택시 12,000 현금</span><span>노트북 구매</span><span>치과 금요일로</span><span>산책 30분</span><span>관리비 230,000</span>": "<span>rice 40g</span><span>taxi 12,000 cash</span><span>bought a laptop</span><span>dentist moved to Friday</span><span>walk 30 min</span><span>maintenance fee 230,000</span><span>rice 40g</span><span>taxi 12,000 cash</span><span>bought a laptop</span><span>dentist moved to Friday</span><span>walk 30 min</span><span>maintenance fee 230,000</span>",
+ "점심 9,000 카드": "lunch 9,000 card",
+ "카드": "Card",
+ "택시 12,000 현금": "taxi 12,000 cash",
+ "현금": "Cash",
+ "관리비 230,000 이체": "maintenance fee 230,000 transfer",
+ "계좌이체": "Bank transfer"
 }

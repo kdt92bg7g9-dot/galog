@@ -93,16 +93,61 @@ h2{margin:0;font-size:clamp(28px,3.6vw,42px);line-height:1.3}
 .foot .in{padding-top:32px;padding-bottom:44px;display:flex;flex-wrap:wrap;gap:16px 28px;justify-content:space-between;font-size:14px;color:var(--mid)}
 .foot a{color:var(--mid)}.foot .ls{display:flex;gap:20px;flex-wrap:wrap}
 @media (max-width:720px){.three{grid-template-columns:1fr}.fill{grid-template-columns:repeat(3,minmax(0,1fr))}.svc{padding:26px}.svc ul{grid-template-columns:1fr 1fr}.nav{gap:16px}.nav a:not(.go){display:none}.hero{padding-top:20px;gap:40px}}
+
+/* ── 움직임(2026-11-20 대표 「애니메이션 효과도 기깔나게」) — translate · scale · opacity 만, 「동작 줄이기」면 모두 끔 ── */
+@keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-1.2deg)}50%{transform:translateY(-14px) rotate(.6deg)}}
+@keyframes pop{0%{opacity:0;transform:scale(.6)}70%{opacity:1;transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes blink{50%{opacity:0}}
+@keyframes marq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes inkdot{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+@keyframes sheen{from{transform:translateX(-120%) skewX(-18deg)}to{transform:translateX(220%) skewX(-18deg)}}
+.js .rv{opacity:0;transform:translateY(34px);transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1)}
+.js .rv.on-v{opacity:1;transform:none}
+.js .rv.d1{transition-delay:.08s}.js .rv.d2{transition-delay:.16s}.js .rv.d3{transition-delay:.24s}.js .rv.d4{transition-delay:.32s}.js .rv.d5{transition-delay:.4s}.js .rv.d6{transition-delay:.48s}
+.js .hero .t>*{opacity:0;animation:rise .95s cubic-bezier(.2,.8,.2,1) forwards}
+.js .hero .t>*:nth-child(1){animation-delay:.05s}.js .hero .t>*:nth-child(2){animation-delay:.18s}.js .hero .t>*:nth-child(3){animation-delay:.36s}.js .hero .t>*:nth-child(4){animation-delay:.52s}
+.js .ph{opacity:0;animation:rise 1.1s .3s cubic-bezier(.2,.8,.2,1) forwards}
+.ph-float{animation:floaty 7s ease-in-out 1.4s infinite}
+.bar span{transform-origin:left;transform:scaleX(0)}
+.bar.go span{animation:grow .9s cubic-bezier(.2,.8,.2,1) forwards}
+.bar.go span:nth-child(2){animation-delay:.12s}.bar.go span:nth-child(3){animation-delay:.24s}.bar.go span:nth-child(4){animation-delay:.36s}
+.js .ph .li{opacity:0;transform:translateX(24px);transition:opacity .6s,transform .6s cubic-bezier(.2,.8,.2,1)}
+.js .ph .li.on-v{opacity:1;transform:none}
+.seg span.on{transition:transform .3s}
+.caret{display:inline-block;width:2px;height:1.1em;background:var(--acc);vertical-align:-3px;margin-left:2px;animation:blink 1s steps(1) infinite}
+.js .fill div{opacity:.25;transform:translateY(10px) scale(.96);transition:opacity .45s,transform .5s cubic-bezier(.2,.8,.2,1),background .5s}
+.js .fill div.on{opacity:1;transform:none;background:rgba(232,183,169,.16)}
+.inp b{transition:transform .2s}.inp b.press{transform:scale(.92)}
+.ex{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.ex .tr{display:flex;gap:8px;width:max-content;animation:marq 22s linear infinite}
+.ex .tr span{white-space:nowrap}
+.svc,.three div{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.svc:hover{transform:translateY(-6px);box-shadow:0 28px 50px -30px rgba(31,27,22,.35)}
+.three div:hover{transform:translateY(-4px)}
+.svc li{transition:transform .25s}.svc li:hover{transform:scale(1.03)}
+.three .h i{animation:inkdot 2.4s ease-in-out infinite}
+.btn{position:relative;overflow:hidden;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.97)}
+.btn.p::after{content:"";position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);transform:translateX(-120%) skewX(-18deg);animation:sheen 3.6s 2s ease-in-out infinite}
+.js .end .mark{opacity:0}.js .end.on-v .mark{animation:pop .9s cubic-bezier(.2,.8,.2,1) forwards}
+.topbar{position:sticky;top:0;z-index:5;transition:background .3s,box-shadow .3s}
+.topbar.scr{background:rgba(243,238,227,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 1px 0 var(--hair)}
+.prog{position:fixed;left:0;top:0;height:3px;width:100%;background:var(--acc);transform-origin:left;transform:scaleX(0);z-index:9}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js .rv,.js .hero .t>*,.js .ph,.js .ph .li,.js .fill div,.js .end .mark{opacity:1!important;transform:none!important}.bar span{transform:none!important}.ex .tr{animation:none}}
+
 </style>
 </head>
 <body>
-<header class="wrap top">
+<div class="prog" aria-hidden="true"></div>
+<div class="topbar"><header class="wrap top">
   <a class="brand" href="#top" aria-label="가록 처음으로"><span class="mark" aria-hidden="true"><span class="k">家</span><span class="l"></span><span class="e">LOG</span></span><b>가록</b></a>
   <nav class="nav" aria-label="소개 메뉴">
     <a href="#ledger">장부</a><a href="#care">돌봄</a><a href="#together">함께 쓰기</a>
     <a class="go" href="/login.html" data-cta>시작하기</a>
   </nav>
-</header>
+</header></div>
 
 <main id="top">
 <section class="wrap hero">
@@ -113,10 +158,10 @@ h2{margin:0;font-size:clamp(28px,3.6vw,42px);line-height:1.3}
     <div class="btns"><a class="btn p" href="/login.html" data-cta>가록 시작하기</a><a class="btn g" href="#oneline">어떻게 쓰는지 보기</a></div>
   </div>
   <div class="phone" role="img" aria-label="장부 화면 예시: 이번 달 지출과 최근 기록">
-    <div class="ph" aria-hidden="true">
+    <div class="ph-float"><div class="ph" aria-hidden="true">
       <div class="row"><span class="logo2">ㅈㅂ<span style="color:var(--acc)">.</span></span><span style="font-size:12px;color:var(--mid)">11월</span></div>
       <div class="seg"><span>전체</span><span class="on">나</span><span>가족</span><span>사업</span></div>
-      <div class="sum"><span class="k">11월 내 지출</span><b>₩1,284,300</b>
+      <div class="sum"><span class="k">11월 내 지출</span><b data-count="1284300">₩1,284,300</b>
         <div class="bar"><span style="width:46%;background:var(--acc)"></span><span style="width:22%;background:var(--fam)"></span><span style="width:18%;background:var(--store)"></span><span style="width:14%;background:var(--give)"></span></div>
         <div class="leg"><span>● 고정비 ₩590,000</span><span>● 식비 ₩284,600</span><span>● 생활용품 ₩231,700</span><span>● 카페 ₩178,000</span></div>
       </div>
@@ -125,32 +170,32 @@ h2{margin:0;font-size:clamp(28px,3.6vw,42px);line-height:1.3}
         <div class="li"><span class="bd" style="background:rgba(60,90,115,.12);color:var(--fam)">생</span><span class="x"><b>(예시) 청소기 · 할부 1/6</b><span>어제 · 생활용품 · 카드</span></span><b style="font-size:14px">₩50,000</b></div>
         <div class="li"><span class="bd" style="background:rgba(46,107,74,.12);color:var(--care)">반</span><span class="x"><b>사료</b><span>11/18 · 반려동물 · 계좌이체</span></span><b style="font-size:14px">₩42,000</b></div>
       </div>
-    </div>
+    </div></div>
   </div>
 </section>
 
 <section id="oneline" class="dark">
   <div class="wrap one">
-    <div class="a">
+    <div class="a rv">
       <span class="kick" style="color:#E8B7A9">한 줄 기록</span>
       <h2 class="serif">메뉴를 찾지 않아도<br>한 줄이면 됩니다</h2>
       <p>쓴 돈, 산 물건, 아이의 밥과 산책까지. 평소 말하듯 적으면 알맞은 자리를 찾아 기록 창을 채워 둡니다. 저장은 직접 확인한 뒤에 합니다.</p>
     </div>
-    <div class="b" role="img" aria-label="한 줄 기록 예시: 점심 9,000 카드를 적으면 금액 · 분류 · 결제 수단이 채워집니다">
-      <div class="inp" aria-hidden="true"><span>점심 9,000 카드</span><b>기록</b></div>
+    <div class="b rv d2" role="img" aria-label="한 줄 기록 예시: 점심 9,000 카드를 적으면 금액 · 분류 · 결제 수단이 채워집니다">
+      <div class="inp" aria-hidden="true"><span><span data-type>점심 9,000 카드</span><i class="caret"></i></span><b>기록</b></div>
       <div class="fill" aria-hidden="true"><div><span>금액</span><b>₩9,000</b></div><div><span>분류</span><b>식비</b></div><div><span>결제 수단</span><b>카드</b></div></div>
-      <div class="ex" aria-hidden="true"><span>밥 40g</span><span>택시 12,000 현금</span><span>노트북 구매</span><span>치과 금요일로</span></div>
+      <div class="ex" aria-hidden="true"><div class="tr"><span>밥 40g</span><span>택시 12,000 현금</span><span>노트북 구매</span><span>치과 금요일로</span><span>산책 30분</span><span>관리비 230,000</span><span>밥 40g</span><span>택시 12,000 현금</span><span>노트북 구매</span><span>치과 금요일로</span><span>산책 30분</span><span>관리비 230,000</span></div></div>
     </div>
   </div>
 </section>
 
-<section class="wrap mid">
+<section class="wrap mid rv">
   <span class="kick" style="color:var(--acc)">두 가지 기록</span>
   <h2 class="serif">다른 분야처럼 보여도,<br>한 집의 하루입니다</h2>
 </section>
 
 <section class="wrap two">
-  <article id="ledger" class="svc">
+  <article id="ledger" class="svc rv">
     <div class="row"><span class="logo2" style="font-size:26px">ㅈㅂ<span style="color:var(--acc)">.</span></span><span class="tag" style="color:var(--acc);background:rgba(168,67,47,.10)">장부</span></div>
     <h3>쓴 돈부터 갚을 돈까지,<br>집안의 돈 흐름을 한 장부에</h3>
     <ul>
@@ -162,7 +207,7 @@ h2{margin:0;font-size:clamp(28px,3.6vw,42px);line-height:1.3}
       <li><b>캘린더</b><span>결제일 · 갚을 날 · 일정</span></li>
     </ul>
   </article>
-  <article id="care" class="svc">
+  <article id="care" class="svc rv d2">
     <div class="row"><span class="logo2" style="font-size:26px">ㄷㅂ<span style="color:var(--care)">.</span></span><span class="tag" style="color:var(--care);background:rgba(46,107,74,.10)">돌봄</span></div>
     <h3>말하지 못하는 아이의 하루를<br>대신 기억해 둡니다</h3>
     <ul>
@@ -178,20 +223,20 @@ h2{margin:0;font-size:clamp(28px,3.6vw,42px);line-height:1.3}
 
 <section id="together" class="tog">
   <div class="wrap in">
-    <div style="display:flex;flex-direction:column;gap:14px;max-width:640px">
+    <div class="rv" style="display:flex;flex-direction:column;gap:14px;max-width:640px">
       <span class="kick" style="color:var(--fam)">함께 쓰기</span>
       <h2 class="serif">보여 주고 싶은 만큼만<br>가족과 나눕니다</h2>
       <p>공간을 나누어 씁니다. 「나」는 나만 보고, 가족 · 사업 공간은 초대받아 함께하는 사람과 그 공간의 기록만 함께 봅니다.</p>
     </div>
     <div class="three">
-      <div><span class="h"><i style="background:var(--acc)"></i>나</span><b>나만 보는 장부</b><span class="d">내 지출과 물건은 그대로 내 것으로 남습니다. 고른 기록만 다른 공간에 올립니다.</span></div>
-      <div><span class="h"><i style="background:var(--fam)"></i>가족</span><b>가정마다 따로</b><span class="d">우리 집과 본가처럼 가족 공간을 따로 두고, 공간마다 함께 쓸 사람을 초대합니다.</span></div>
-      <div><span class="h"><i style="background:var(--store)"></i>사업</span><b>가게의 매출 · 손익</b><span class="d">사업 비용은 생활비와 섞지 않고, 이번 달 손익을 한눈에 봅니다.</span></div>
+      <div class="rv d1"><span class="h"><i style="background:var(--acc)"></i>나</span><b>나만 보는 장부</b><span class="d">내 지출과 물건은 그대로 내 것으로 남습니다. 고른 기록만 다른 공간에 올립니다.</span></div>
+      <div class="rv d2"><span class="h"><i style="background:var(--fam)"></i>가족</span><b>가정마다 따로</b><span class="d">우리 집과 본가처럼 가족 공간을 따로 두고, 공간마다 함께 쓸 사람을 초대합니다.</span></div>
+      <div class="rv d3"><span class="h"><i style="background:var(--store)"></i>사업</span><b>가게의 매출 · 손익</b><span class="d">사업 비용은 생활비와 섞지 않고, 이번 달 손익을 한눈에 봅니다.</span></div>
     </div>
   </div>
 </section>
 
-<section class="wrap end">
+<section class="wrap end rv">
   <span class="mark" aria-hidden="true"><span class="k">家</span><span class="l"></span><span class="e">LOG</span></span>
   <h2 class="serif">오늘의 기록부터 시작해 보시길 바랍니다</h2>
   <p>지금은 베타 기간입니다. 기능과 조건은 바뀔 수 있으며, 기준은 이용약관을 따릅니다.</p>
@@ -205,6 +250,41 @@ h2{margin:0;font-size:clamp(28px,3.6vw,42px);line-height:1.3}
     <span class="ls"><a href="/policies/terms.html">이용약관</a><a href="/policies/privacy.html"><b>개인정보 처리방침</b></a><a href="mailto:hello@galog.kr">hello@galog.kr</a><a href="https://www.instagram.com/galog.kr/" rel="noopener">인스타그램</a></span>
   </div>
 </footer>
+<script>
+/* 움직임 — 화면에 들어올 때 나타나기 · 막대 차오르기 · 숫자 올라가기 · 한 줄 기록 타자 · 위쪽 줄 · 읽은 만큼 막대 */
+(function () {
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce || !('IntersectionObserver' in window)) return;
+  document.documentElement.classList.add('js');
+  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('on-v'); io.unobserve(e.target); } }); }, { threshold: .18, rootMargin: '0px 0px -6% 0px' });
+  [].forEach.call(document.querySelectorAll('.rv'), function (el) { io.observe(el); });
+  /* 첫 화면 휴대폰: 막대 · 숫자 · 기록 줄이 차례로 */
+  setTimeout(function () {
+    var bar = document.querySelector('.ph .bar'); if (bar) bar.classList.add('go');
+    var n = document.querySelector('[data-count]');
+    if (n) { var to = +n.getAttribute('data-count'), t0 = performance.now(), d = 1400; (function step(t) { var k = Math.min(1, (t - t0) / d), v = Math.round(to * (1 - Math.pow(1 - k, 3))); n.textContent = '₩' + v.toLocaleString('ko-KR'); if (k < 1) requestAnimationFrame(step); })(t0); }
+    [].forEach.call(document.querySelectorAll('.ph .li'), function (li, i) { setTimeout(function () { li.classList.add('on-v'); }, 700 + i * 180); });
+  }, 900);
+  /* 한 줄 기록: 글자가 하나씩 → 「기록」 눌림 → 칸이 하나씩 채워짐, 문장을 바꿔 가며 되풀이 */
+  var SAY = [['점심 9,000 카드', '₩9,000', '식비', '카드'], ['택시 12,000 현금', '₩12,000', '교통', '현금'], ['관리비 230,000 이체', '₩230,000', '주거·관리', '계좌이체']];
+  var typ = document.querySelector('[data-type]'), box = document.querySelector('.one .b'), cells = [].slice.call(document.querySelectorAll('.fill div')), btn = document.querySelector('.inp b'), started = false, si = 0;
+  function play() {
+    var s = SAY[si % SAY.length], k = 0; si++;
+    cells.forEach(function (c) { c.classList.remove('on'); });
+    typ.textContent = '';
+    (function tick() {
+      if (k <= s[0].length) { typ.textContent = s[0].slice(0, k++); return setTimeout(tick, 70 + Math.random() * 60); }
+      setTimeout(function () { btn.classList.add('press'); setTimeout(function () { btn.classList.remove('press'); }, 180);
+        cells.forEach(function (c, i) { setTimeout(function () { c.querySelector('b').textContent = s[i + 1]; c.classList.add('on'); }, 250 + i * 260); });
+        setTimeout(play, 3600); }, 380);
+    })();
+  }
+  if (typ && box) new IntersectionObserver(function (es, o) { if (es[0].isIntersecting && !started) { started = true; o.disconnect(); play(); } }, { threshold: .4 }).observe(box);
+  /* 위쪽 줄은 내리면 반투명 바탕, 맨 위 가는 막대는 읽은 만큼 */
+  var top = document.querySelector('.topbar'), prog = document.querySelector('.prog'), q = 0;
+  window.addEventListener('scroll', function () { if (q) return; q = requestAnimationFrame(function () { q = 0; var y = window.scrollY, h = document.documentElement.scrollHeight - innerHeight; top.classList.toggle('scr', y > 12); prog.style.transform = 'scaleX(' + (h > 0 ? Math.min(1, y / h) : 0) + ')'; }); }, { passive: true });
+})();
+</script>
 <script>
 /* 이미 로그인해 둔 기기라면 「시작하기」 대신 「가록 열기」로 첫 화면(서비스 고르기)에 보냅니다. 로그인 정보는 읽기만 합니다 */
 (function () { try { var on = false; for (var i = 0; i < localStorage.length; i++) { if (/^sb-.*-auth-token$/.test(localStorage.key(i))) { on = true; break; } } if (!on) return;
