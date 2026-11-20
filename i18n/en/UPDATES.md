@@ -1,3 +1,7 @@
+## v3.53.346 — Site verification tidy-up (2026-11-21)
+
+- Nothing changes on screen. We added site verification info to the welcome and sign-in pages.
+
 ## v3.53.345 — Changing bills and repeat purchases (2026-11-21)
 
 - For fixed costs that change every month, like a gas bill, you can now log each amount by date and compare it with the last one.

@@ -1,3 +1,6 @@
+## v3.53.346 (2026-11-21, 대표 「애드센스 코드 보여주진 않더라도 넣어줄 수 있나」)
+- 사이트 주인 확인 메타 태그(google-adsense-account)를 소개 첫 화면 welcome.html · login.html 에도 더함(맨 위 / · index.html · ads.txt 는 11월 18일부터 있음). 광고 코드(adsbygoogle.js)는 넣지 않음 — 시행 중 처리방침(11월 21일판) 제9조 「광고·분석 목적의 쿠키를 사용하지 않는다」와 어긋남(그 코드는 광고 단위가 없어도 구글 쿠키 · 방문 정보를 보낼 수 있음). 12월 16일판(광고 조항) 시행 뒤 12월 19일부터 공개 화면에만, 대표 확인 뒤 넣는다.
+
 - (운영 실행 2026-11-20 23:35, 대표 「실행해」) sql/1234 · sql/1235 운영 적용(1235 는 바꾸기 전 함수 7개를 ds_fn_backup_1235 에 보관 후 세 묶음으로), Edge Function link-mail 새로 올림(verify_jwt=false). 확인: 대표 계정으로 ds_link_list · ds_share_auto_get(people) · biz_family_invites_mine · ds_link_invite_create 호출 성공(되돌림 트랜잭션), 보안 권고 새 ERROR 없음. 12월 16일판 전환 예약 작업(클라우드)의 지시문에 CHANGES_1216 · login CONSENT_VER · 홈 공지는 보고만 을 더함.
 
 ## v3.53.345 (2026-11-21, 대표 지적 「고정비 중 변동성 있는 거 누적 기록하는 모듈이 없어졌네」 · 「재구매 항목 모듈 — 같은 이름 내역 찾아서 하위로 누적」)

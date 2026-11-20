@@ -9,7 +9,7 @@
 <script>(function(){try{var h=location.hash,m=/[#&]ds-move=([^&]*)/.exec(h);if(!m)return;var rest=h.replace(/[#&]ds-move=[^&]*/,'').replace(/^&/,'#');try{history.replaceState(null,'',location.pathname+location.search+(rest.length>1?rest:''))}catch(e1){}var b=decodeURIComponent(m[1]).replace(/-/g,'+').replace(/_/g,'/');var bin=atob(b),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);var d=JSON.parse(new TextDecoder().decode(u)),n=0;for(var k in d){if(Object.prototype.hasOwnProperty.call(d,k)&&localStorage.getItem(k)===null&&typeof d[k]==='string'){localStorage.setItem(k,d[k]);n++}}if(n)location.reload()}catch(e){}})();</script>
 <script src="/datasmith-theme.js?v=84922f3bb0"></script>
 <link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.min.css?v=80e2dfd22f">
-<link rel="stylesheet" href="/ledger/app.css?v=54bf377189">
+<link rel="stylesheet" href="/ledger/app.css?v=f1c148633e">
 <link rel="stylesheet" href="/garok-colors.css?v=6f87bb0889">
 <link rel="icon" href="/favicon.svg?v=00b7209861" type="image/svg+xml">
 </head>
@@ -40,7 +40,7 @@
 <script src="/datasmith-chat.js?v=9122f9c500" id="ds-chat-js" defer></script>
 <script src="/datasmith-copyright.js?v=24d966f5e3" id="ds-copy-js" defer></script>
 <script src="/datasmith-qa.js?v=d7f9a9ae7e" id="ds-qa-js" defer></script>
-<script src="/datasmith-ending.js?v=b3665cdfa8"></script><script src="/ledger/app.js?v=2f84499b00" defer></script>
+<script src="/datasmith-ending.js?v=b3665cdfa8"></script><script src="/ledger/app.js?v=59345dc8c9" defer></script>
 <script src="/datasmith-care-pick.js?v=91fdb1b867" defer></script>
 <!-- BETA-REMOVABLE: 베타 표시(정식 오픈 때 이 줄 삭제 — docs/BETA-REMOVAL.md) --><script id="ds-beta-js" src="/datasmith-beta.js?v=12d7468f81" defer></script>
 <script src="/datasmith-svcblock.js?v=a9648cded5" data-service="asset" defer></script>
@@ -48,7 +48,7 @@
 <script src="/ds-traffic.js?v=f8326e3a6b" defer></script>
 <script src="/datasmith-report.js?v=30b696c603" defer></script>
 <script src="/datasmith-adminlink.js?v=8ee13b35ff" defer></script>
-<script src="/help/ledger.js?v=5e411c0293" defer></script>
+<script src="/help/ledger.js?v=71fbf2e87a" defer></script>
 <script src="/help/ctx.js?v=88e6af7e49" defer></script>
 </body>
 </html>
