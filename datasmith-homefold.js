@@ -100,7 +100,7 @@
   document.addEventListener('click', function (e) { if (menu && !menu.hidden && !menu.contains(e.target) && e.target !== name) close(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && menu && !menu.hidden) { close(); if (name) name.focus(); } });
   window.addEventListener('resize', function () { if (menu && !menu.hidden) open(); });
-  var PICK = [['asset', '장부', '수입 · 지출 · 일정 기록'], ['pet', '돌봄', '건강 · 산책 · 투약 기록'], ['cv', '이력서', '경력 · 포트폴리오 기록'], ['workout', '스포츠', '운동 · 식사 · 몸 상태 기록']];   /* 서비스 이름(2026-11-19 대표 지시): 가계부 · 펫케어 · 이력서 · 스포츠 — 굵은 이름 + 서비스 색 점 */
+  var PICK = [['asset', '장부', '수입 · 지출 · 일정 기록'], ['pet', '돌봄', '반려동물 · 육아 기록'], ['cv', '이력서', '경력 · 포트폴리오 기록'], ['workout', '스포츠', '운동 · 식사 · 몸 상태 기록']];   /* 서비스 이름(2026-11-19 대표 지시): 가계부 · 펫케어 · 이력서 · 스포츠 — 굵은 이름 + 서비스 색 점 */
   var PIC = {"asset": "<path d=\"M4 7h16v12H4z\"/><path d=\"M4 11h16\"/><path d=\"M15 15h2\"/>", "pet": "<circle cx=\"7\" cy=\"9\" r=\"1.8\"/><circle cx=\"12\" cy=\"6.5\" r=\"1.8\"/><circle cx=\"17\" cy=\"9\" r=\"1.8\"/><path d=\"M12 12c-3 0-5 2.400-5 4.600 0 1.500 1.200 2.400 2.600 2.400.900 0 1.600-.500 2.400-.500s1.500.500 2.400.500c1.400 0 2.600-.900 2.600-2.400 0-2.200-2-4.600-5-4.600Z\"/>", "cv": "<path d=\"M7 3h7l4 4v14H7z\"/><path d=\"M14 3v4h4\"/><path d=\"M10 12h5M10 16h5\"/>", "workout": "<path d=\"M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10\"/>"};
   function calOnly() { if (/[?&]cal=1/.test(location.search)) root.setAttribute('data-ds-calonly', '1'); else root.removeAttribute('data-ds-calonly'); }
   calOnly(); window.addEventListener('popstate', calOnly);
@@ -132,6 +132,8 @@
       if (e.target.closest && e.target.closest('[data-rp]')) { try { window.DS_FAX && window.DS_FAX.open(); } catch (x) {} return; }
       if (e.target.closest && e.target.closest('[data-bell]')) { var bl = document.getElementById('os-bell'); if (bl) bl.click(); return; }
       var b = e.target.closest && e.target.closest('[data-pick]'); if (!b) return;
+      /* 돌봄은 「반려동물 · 육아」를 고르는 화면으로(2026-11-20 대표 지시) */
+      if (b.getAttribute('data-pick') === 'pet') { location.href = (/^\/(kr|en)\//.test(location.pathname) ? location.pathname.slice(0, 3) : '') + '/care/'; return; }
       var k = b.getAttribute('data-pick'), tile = document.querySelector('#os-dock [data-app="' + k + '"]');
       if (tile) { tile.click(); return; }   /* 홈의 여는 길(이용 범위 확인 포함)을 그대로 씁니다 */
       var u = (window.DS_HOME && window.DS_HOME.urls && window.DS_HOME.urls[k]) || ((SV.filter(function (v) { return v.key === k; })[0] || {}).url) || '/'; location.href = u;

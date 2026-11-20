@@ -1,3 +1,6 @@
+## v3.53.285 (2026-11-20)
+- 홈 서비스 카드 돌봄(datasmith-homefold.js PICK): 설명 「반려동물 · 육아 기록」, 누르면 /care/ 고르는 화면(단추라 datasmith-care-pick 이 못 가로채던 길). 로그인 화면 소개 줄도 같은 말로.
+
 ## v3.53.284 (2026-11-20)
 - 주소(대표 지시 「/kr/care/pet · /kr/care/baby」): rename-services MAP pet→care/pet · baby→care/baby(정규식 이스케이프 · 부모 폴더 만들기), root-404 REN 같이 + 옛 /kr/care/<그 밖> → /care/pet/. /kr/care/ 는 고르는 화면(care/index.html, KR_ONLY). datasmith-care-pick 정규식에 care/pet. 육아 백업 문구 다듬음(대표 「말이 잘 안 된다」).
 

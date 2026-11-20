@@ -1,3 +1,6 @@
+## v3.53.285 — Choose Baby from Care on the home screen (2026-11-20)
+
+- Tapping Care on the home screen now opens a screen to choose between Pets and Baby.
 ## v3.53.284 — Care now has separate addresses for Pets and Baby (2026-11-20)
 
 - Care at galog.kr/kr/care/ lets you choose between Pets and Baby; Pets opens at /kr/care/pet/ and Baby at /kr/care/baby/. Old addresses still take you to the new ones.
