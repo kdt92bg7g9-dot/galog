@@ -12,7 +12,7 @@
 ## 12/16 당일
 1. policies/terms.html·privacy.html → policies/archive/terms-2026-11-21.html·privacy-2026-11-21.html 로 보관(맨 위 「이전 판」 표시).
 2. policies/upcoming/*-2026-12-16.html → policies/terms.html·privacy.html (「미리 알려 드리는 새 판」 상자 지우고, 이력의 「시행 예정」 → 「현재 판」, 11/21판 링크 → archive).
-3. datasmith-consent.js VER · login CONSENT_VER → 2026-12-16 (다시 동의).
+3. datasmith-consent.js VER · login CONSENT_VER → 2026-12-16 (다시 동의). **CHANGES 는 같은 파일의 `CHANGES_1216` 으로 바꾼다**(2026-11-20 대표 지시 — 11/21판 목록의 체험 · 이용 코드 · Everwalk 설명을 빼고 12/16판 「바뀐 점」과 같게. 광고 한 줄도 이미 들어 있음).
 4. 운영 SQL(1180 다시 매긴 것) — 대표 「실행해」 뒤.
 5. sql/1185 공지 내리기(rollback 파일), UPDATES(한·영).
 

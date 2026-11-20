@@ -1,3 +1,8 @@
+## v3.53.327 — Security and policy cleanup (2026-11-20)
+
+- We strengthened security.
+- The Terms and Privacy Policy taking effect December 16 now give the same deletion date (January 19, 2027) for data from ended features.
+
 ## v3.53.326 — Notice wording cleanup (2026-11-20)
 
 - Removed old pricing wording from the access notice screen.
