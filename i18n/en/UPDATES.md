@@ -1,3 +1,8 @@
+## v3.53.341 — Easier sharing with family and coworkers (2026-11-20)
+
+- Add people to a family or business space in Ledger with "Add". Connected people who have turned on ledger sharing are added right away, no invite needed.
+- Invites and connection requests that haven't been accepted can be resent once a day, up to 3 times within 30 days.
+- For people who haven't signed up, send an invite link and you'll be connected as soon as they sign up with it.
 ## v3.53.340 — Sharing per person (2026-11-20)
 
 - You can now turn automatic sharing of walk route images and Baby photos on or off for each person separately.
