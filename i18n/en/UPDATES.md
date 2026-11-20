@@ -1,3 +1,7 @@
+## v3.53.313 — Care · Pets now matches Ledger and Baby width (2026-11-20)
+
+- On wide screens, Care · Pets now uses the same centered width as Ledger and Baby, with the logo and buttons at the top aligned to it.
+
 ## v3.53.312 — "Connected records" on the intro page (2026-11-20)
 
 - The intro page now shows how vet bills, birth prep and dates you log in Care carry over to Ledger.

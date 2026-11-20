@@ -392,3 +392,8 @@ html[data-ds-service="pet"] .h-card .h-cell .v{font-size:16px!important;font-wei
 html[data-ds-service="pet"] .sec-head h2{font-size:15px!important;font-weight:800!important}
 /* 누른 뒤 남는 굵은 테두리는 키보드로 움직일 때만(장부 · 돌봄 공통) */
 html .ds-tabs button:focus:not(:focus-visible),html .tabs button:focus:not(:focus-visible),html .ds-chiprow button:focus:not(:focus-visible){outline:none}
+
+/* 돌봄 · 반려동물 폭을 장부 · 육아와 같게(2026-11-20 대표 지시 「아이랑, 장부처럼 화면 길이 동일하게」): 본문 480px 가운데, 위쪽 띠의 로고 · 단추도 같은 줄 안으로 */
+html[data-ds-service="pet"] .wrap,html[data-ds-service="pet"] .topbar-in{max-width:480px!important}
+html[data-ds-service="pet"] body #ds-cbar{padding-left:max(16px,calc((100vw - 480px) / 2 + 10px))!important;padding-right:max(16px,calc((100vw - 480px) / 2 + 10px))!important}
+@media (min-width:481px){html[data-ds-service="pet"] .sf-petbar,html[data-ds-service="pet"] .ds-tabs,html[data-ds-service="pet"] .ds-crumb,html[data-ds-service="pet"] .ds-chiprow,html[data-ds-service="pet"] .ds-hub{max-width:448px!important;margin-left:auto!important;margin-right:auto!important}}
