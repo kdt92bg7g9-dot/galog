@@ -5706,5 +5706,6 @@
  "으로 내려받으시길 바랍니다. 종료한 뒤에도 30일 동안은 요청하시면 기록을 내려받을 수 있습니다.": ". For 30 days after it closes, you can still request a download of your records.",
  "백업 파일을 메일로 받기": "Get the backup file by email",
  "Android 앱 비공개 테스트": "Android app closed test",
- "참여 신청 · 테스트 안내": "Sign up · Test details"
+ "참여 신청 · 테스트 안내": "Sign up · Test details",
+ "#bellBtn,#cb-bell,[aria-label=\"알림\"],[aria-label=\"알림 센터로 이동\"]": "="
 }

@@ -491,7 +491,7 @@
     return (+o.month) + '.' + (+o.day) + ' ' + z(o.hour) + ':' + z(o.minute);
   }
   function renderSettings() {
-    $('os-themes').querySelectorAll('.opt').forEach(function (b) { b.classList.toggle('on', b.dataset.theme === P.theme); });
+    $('os-themes').querySelectorAll('.opt').forEach(function (b) { b.classList.toggle('on', b.dataset.theme === (P && P.theme)); });
     $('os-dockopt').querySelectorAll('.opt').forEach(function (b) { b.classList.toggle('on', String(P.dock !== false) === b.dataset.dock); });
     var tz = $('os-tz'); if (tz) { if (!tz.options.length) tz.innerHTML = '<option value="auto">내 기기 시간대 (자동)</option>' + TZS.map(function (x) { return '<option value="' + x[0] + '">' + x[1] + ' · ' + x[2] + ' (UTC' + x[3] + ')</option>'; }).join(''); tz.value = P.tz === 'auto' ? 'auto' : tzId(); }
   }
@@ -546,6 +546,9 @@
   /* 알림 말풍선의 자리·너비 — 종을 눌러 열 때뿐 아니라 다른 길(알림 전체 보기 · 화면 돌리기)로 열려도 화면 안에 들어오게 */
   function placeNotif() {
     var np = $('os-notif'), bell = $('os-bell'); if (!np || !bell) return;
+    /* 이 화면의 종 단추가 숨어 있으면(홈 머리줄 등) 눈에 보이는 종 단추를 기준으로 — 안 그러면 꼭지가 왼쪽 위 구석에 붙음(2026-11-20 QA) */
+    var vis = function (e) { var q = e && e.getBoundingClientRect(); return !!(q && q.width > 0 && q.height > 0); };
+    if (!vis(bell)) { var alt = [].filter.call(document.querySelectorAll('#bellBtn,#cb-bell,[aria-label="알림"],[aria-label="알림 센터로 이동"]'), vis)[0]; if (alt) bell = alt; }
     try { var r = bell.getBoundingClientRect(), W = Math.min(420, window.innerWidth - 24), right = Math.max(12, window.innerWidth - r.right - 60); if (window.innerWidth - right - W < 12) right = window.innerWidth - W - 12; np.style.setProperty('--nb-top', (r.bottom + 14) + 'px'); np.style.setProperty('--nb-right', right + 'px'); np.style.setProperty('--nb-w', W + 'px'); np.style.setProperty('--nb-tail', Math.max(18, Math.min(W - 30, window.innerWidth - right - (r.left + r.width / 2) - 9)) + 'px'); } catch (e) {}
   }
   function openPanel(id) { closePanels(); var p = $(id); if (p) { if (id === 'os-notif') placeNotif(); p.classList.add('show'); } }
@@ -797,7 +800,7 @@
       if (b.closest('#os-nlist,#ds-cnpop')) return;   /* 알림 목록은 위에서 따로 처리(두 번 이동 방지) */
       go(b.dataset.href);
     });
-    window.matchMedia('(prefers-color-scheme: light)').addEventListener && window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', function () { if (P.theme === 'system') applyTheme(); });
+    window.matchMedia('(prefers-color-scheme: light)').addEventListener && window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', function () { if (P && P.theme === 'system') applyTheme(); }   /* 설정을 불러오기 전에 기기 화면 모드가 바뀌면 P 가 비어 있어 오류가 났음(운영 오류 기록, 2026-11-20 QA) */);
   }
   function go(href) {
     if (!href || href === '#notif') { if (href === '#notif') openPanel('os-notif'); return; }

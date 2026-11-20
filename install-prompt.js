@@ -74,6 +74,11 @@
     wrap.innerHTML = '<div class="lvi-card">' + cardHTML + '<div class="lvi-row">' + btn + '</div></div>';
     (document.documentElement).appendChild(wrap);
     state.wrap = wrap;
+    /* 떠 있는 동안 입력 창 · 시트가 열리면 잠시 숨겼다가 닫히면 다시 보입니다(「저장」 단추를 가리지 않게, 2026-11-20 QA) */
+    var hideIv = setInterval(function () {
+      if (!wrap.isConnected) { clearInterval(hideIv); return; }
+      wrap.style.display = uiOpen() ? 'none' : '';
+    }, 400);
     requestAnimationFrame(function () {
       var c = wrap.querySelector('.lvi-card');
       if (c) { c.style.opacity = '1'; c.style.transform = 'translateY(0)'; }
@@ -146,8 +151,22 @@
     });
     cnt('a2hs_reshow');
   }
+  var waitN = 0;
+  /* 입력 창 · 시트 · 모달이 열려 있으면 그 위를 덮지 않게(2026-11-20 QA — 장부 입력 창의 「저장」 단추를 가렸음) */
+  function uiOpen() {
+    var L = document.querySelectorAll('#sheetWrap,.sheet-wrap,#sheet,#modal,.modal,[aria-modal="true"]');
+    for (var i = 0; i < L.length; i++) {
+      var e = L[i]; if (e.closest && e.closest('.lvi-wrap')) continue;
+      var r = e.getBoundingClientRect(), c = getComputedStyle(e);
+      if (r.width > 0 && r.height > 0 && c.display !== 'none' && c.visibility !== 'hidden' && +c.opacity > 0.05) return true;
+    }
+    return false;
+  }
   function show() {
     if (state.wrap) return;
+    if (/^\/(?:(?:kr|en)\/)?admin-/.test(location.pathname)) return;   /* 관리자 화면에서는 띄우지 않습니다(2026-11-20 QA) */
+    /* 「처음 쓰는 법」 안내나 처음 시작 화면이 떠 있으면 겹치지 않게 닫힐 때까지 기다립니다(2026-11-20 QA) */
+    if ((window.__dsGuideBusy || document.querySelector('#ds-gd,#ds-gdm,#onb.on') || uiOpen()) && waitN++ < 60) { setTimeout(show, 3000); return; }
     if (SK && !UID) return;
     if (reDue()) { if (window.DS_NUDGE && !window.DS_NUDGE.take('a2hs')) return; reView(); return; }
     if (standalone) return;

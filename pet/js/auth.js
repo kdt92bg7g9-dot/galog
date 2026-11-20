@@ -219,7 +219,8 @@
         throw new Error('탈퇴 처리된 계정입니다. ' + df + '부터 다시 가입할 수 있습니다.');
       }
     } catch (e) { if (/탈퇴 처리된/.test(e && e.message)) throw e; }
-      try { sessionStorage.removeItem('pet.portalLoop'); } catch (e) {}
+      /* 되풀이 방지 표시(pet.portalLoop)는 계정 준비가 끝까지 된 뒤에만 지웁니다. 중간(프로필 조회)에 실패했는데 먼저 지우면
+         돌봄 → 로그인 → 돌봄 이 끝없이 새로고침됩니다(2026-11-20 QA). */
       let profile = null;
       try {
         const rows = await this.rest('/rest/v1/profiles?id=eq.' + id + '&select=id,display_name,invite_code');
@@ -247,6 +248,7 @@
         petId: pet ? pet.id : null,
         petName: pet ? pet.name : ''
       };
+      try { sessionStorage.removeItem('pet.portalLoop'); } catch (e) {}
       return this.account;
     },
 
@@ -355,7 +357,7 @@
       host.innerHTML = `
 <div class="auth auth-setup">
   <section class="auth-panel" style="max-width:720px">
-    <div class="auth-brand" style="margin-bottom:24px"><div class="ko">가록<span>PET</span></div><div class="en">가록 PET</div></div>
+    <div class="auth-brand" style="margin-bottom:24px"><div class="ko">돌봄</div><div class="en">가록</div></div>
     <h1 style="font-size:26px;line-height:1.35;margin:0 0 10px">서버 연결이 필요합니다</h1>
     <p class="auth-lead" style="color:var(--ink-3);max-width:none">Pet은 계정과 기기 간 동기화에 Supabase를 씁니다. 아래 4단계를 마치면 이메일 인증 가입을 바로 쓸 수 있습니다.</p>
     <ol class="setup-steps">
@@ -416,7 +418,7 @@
         host.innerHTML = `
 <div class="auth">
   <section class="auth-side">
-    <div class="auth-brand"><div class="ko">가록<span>PET</span></div><div class="en">가록 PET</div></div>
+    <div class="auth-brand"><div class="ko">돌봄</div><div class="en">가록</div></div>
     <h1>한 아이의 하루를<br>한곳에 모읍니다.</h1>
     <p class="auth-lead">급여·산책·접종·몸무게·알러지까지. 기록이 쌓이면 조심할 점을 먼저 알려 드립니다.</p>
     <ul class="auth-list">

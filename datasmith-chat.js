@@ -297,7 +297,7 @@
           var e = x && x.error, t = e ? String((e.code || '') + ' ' + (e.message || '')) : '';
           if (e && (x.status === 404 || /PGRST205|PGRST202|ds_chat_conversations|relation|schema cache/i.test(t))) return;   // SQL 1053 미적용 → 표시 안 함
           ready = true; mountBtn(); refreshBadge();
-          badgeT = setInterval(function () { if (document.visibilityState === 'visible' && !$('ds-chat').classList.contains('on')) refreshBadge(); }, 60000);
+          badgeT = setInterval(function () { if (document.visibilityState === 'visible' && !($('ds-chat') && $('ds-chat').classList.contains('on'))) refreshBadge(); }, 60000);
           if (/(^|[#&?])chat(=|$|&)/.test(location.hash + '&' + location.search)) toggle(true, hashTopic());
         });
       }).catch(function () {});

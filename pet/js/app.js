@@ -2483,7 +2483,7 @@ function renderOnb() {
               <span class="ic">${ICON[k]}</span><span class="nm">${SPECIES[k].label}</span><span class="en">${SPECIES[k].en}</span>
             </button>`).join('')}
         </div>
-        <div class="hint" style="margin-top:8px">종류를 고르면 품종 목록, 알러지 체크리스트, 메뉴가 함께 바뀝니다.</div>
+        <div class="hint" style="margin-top:8px">종류를 고르면 품종 목록과 메뉴가 함께 바뀝니다.</div>
       </div>`;
   } else if (onbStep === 1) {
     body = `
@@ -2524,18 +2524,12 @@ function renderOnb() {
         <div class="ko">돌봄<span>.</span></div>
         <div class="en">가록 · 반려동물</div>
       </div>
-      <div class="onb-steps">${[0, 1, 2].map(i => `<i class="${i <= onbStep ? 'on' : ''}"></i>`).join('')}</div>
     </div>
-    <div class="eyebrow">Step ${onbStep + 1} / 3</div>
-    <h1>${onbStep === 0 ? '한 끼를 남기면,<br>알러지가 보입니다.' : onbStep === 1 ? '조금만 더 알려 주시길 바랍니다.' : '피해야 할 성분을<br>미리 알려 주시길 바랍니다.'}</h1>
-    <div class="sub">${onbStep === 0 ? '반려동물의 기록 · 알러지를 한곳에서 관리합니다.' : onbStep === 1 ? '나이와 체중은 급여량과 케어 주기를 계산하는 기준이 됩니다.' : '체크한 알러지로 성분표를 분석해 드립니다.'}</div>
+    <h1>어떤 아이와<br>함께하시나요?</h1>
+    <div class="sub">이름과 종류만 알려 주시면 바로 시작합니다. 품종 · 체중 · 알러지는 프로필에서 언제든 더할 수 있습니다.</div>
     ${body}
     <div class="onb-foot">
-      ${onbStep > 0
-        ? `<button class="btn btn-line" data-act="onb-back">이전</button>`
-        : `<div></div>`}
-      <button class="btn btn-primary" style="flex:1" data-act="onb-next">${onbStep === 2 ? '시작하기' : '다음'}</button>
-      ${onbStep > 0 ? `<span class="onb-skip" data-act="onb-skip">건너뛰기</span>` : `<button type="button" class="onb-skip" data-act="onb-quick" data-ds-new="2026-11-16" data-ds-new-inl="1" style="background:none;border:0;font:inherit;cursor:pointer">이름과 종류만으로 바로 시작</button>`}
+      <button class="btn btn-primary" style="flex:1" data-act="onb-quick">시작하기</button>
     </div>`;
 }
 
@@ -3148,7 +3142,7 @@ document.addEventListener('click', (e) => {
         Object.assign(onbDraft, sexFromCode(g('onbSex') || 'm'));
         onbStep = 2;
       } else {
-        S.pet = Object.assign({}, S.pet, {
+        ensurePets(); Object.assign(S.pet, {   /* 아이 목록(S.pets) 속 같은 프로필에 바로 저장 — 사본에 넣으면 이름 · 종류가 사라짐(2026-11-20 QA) */
           name: onbDraft.name, species: onbDraft.species, breed: onbDraft.breed,
           birth: onbDraft.birth, weight: onbDraft.weight || S.pet.weight, sex: onbDraft.sex, neutered: !!onbDraft.neutered,
           allergies: onbDraft.allergies.filter(a => !onbDraft.custom.includes(a)),
@@ -3165,7 +3159,7 @@ document.addEventListener('click', (e) => {
       const nm = $('#onbName');
       if (nm) onbDraft.name = nm.value.trim();
       if (!onbDraft.name) { toast('아이 이름을 먼저 입력해 주시길 바랍니다'); if (nm) nm.focus(); break; }
-      S.pet = Object.assign({}, S.pet, { name: onbDraft.name, species: onbDraft.species });
+      ensurePets(); Object.assign(S.pet, { name: onbDraft.name, species: onbDraft.species });   /* 아이 목록 속 같은 프로필에 저장(2026-11-20 QA) */
       S.onboarded = true;
       $('#onb').className = 'onb';
       render(); paintScan();

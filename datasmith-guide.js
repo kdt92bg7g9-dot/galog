@@ -209,14 +209,15 @@
     if (!st) return;
     document.removeEventListener('keydown', st.key, true);
     removeEventListener('resize', st.rs); removeEventListener('scroll', st.rs, true);
-    st.root.remove(); st = null;
+    st.root.remove(); st = null; window.__dsGuideBusy = 0;
   }
   function run(id) {
     var tour = null; LIST.forEach(function (t) { if (t.id === id) tour = t; });
     if (!tour || st) return;
+    window.__dsGuideBusy = 1;   /* 안내를 준비하는 동안 즐겨찾기 안내(install-prompt.js)가 겹쳐 뜨지 않게(2026-11-20 QA) */
     css(); closeMenu();
     Promise.resolve(tour.pre ? tour.pre() : 0).then(function () { return wait(tour.pre ? 600 : 0); }).then(function () {
-      var list = tour.steps.filter(usable); if (!list.length || st) return;
+      var list = tour.steps.filter(usable); if (!list.length || st) { if (!st) window.__dsGuideBusy = 0; return; }
       var root = document.createElement('div'); root.id = 'ds-gd';
       root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', tour.title);
       root.innerHTML = '<div class="hole none"></div><div class="cd" aria-live="polite"></div>';

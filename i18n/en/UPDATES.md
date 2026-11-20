@@ -1,3 +1,9 @@
+## v3.53.325 — Full check-up and fixes (2026-11-20)
+
+- Fixed the pet name and type not being saved on first setup. First setup now asks only for a name and type.
+- Tours, the bookmark tip, the BETA badge and the feedback button no longer cover the Save button on input sheets.
+- Old home-screen shortcuts now open Ledger. Fixed fields that were cut off on small screens, and more.
+
 ## v3.53.324 — Matching Care background (2026-11-20)
 
 - The Care pet screens now use the same background color as Ledger and Baby.

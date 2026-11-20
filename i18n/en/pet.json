@@ -7148,5 +7148,9 @@
  "<div class=\"field\" style=\"flex:1;min-width:120px\" data-ds-new=\"2026-11-20\"><label>미용 (며칠마다)</label><input class=\"input\" id=\"gr-c-cut\" inputmode=\"numeric\" maxlength=\"3\" placeholder=\"예: 45\" value=\"": "<div class=\"field\" style=\"flex:1;min-width:120px\" data-ds-new=\"2026-11-20\"><label>Grooming (every N days)</label><input class=\"input\" id=\"gr-c-cut\" inputmode=\"numeric\" maxlength=\"3\" placeholder=\"e.g. 45\" value=\"",
  "목욕·미용·빗질·양치·발톱": "Bath · grooming · brushing · teeth · nails",
  "미용한 날": "Grooming days",
- "가록 · 반려동물": "Galog · Pets"
+ "가록 · 반려동물": "Galog · Pets",
+ "종류를 고르면 품종 목록과 메뉴가 함께 바뀝니다.": "Picking a type updates the breed list and menus.",
+ "어떤 아이와": "Who are you",
+ "함께하시나요?": "caring for?",
+ "이름과 종류만 알려 주시면 바로 시작합니다. 품종 · 체중 · 알러지는 프로필에서 언제든 더할 수 있습니다.": "Just a name and type to start. You can add breed, weight, and allergies in the profile anytime."
 }

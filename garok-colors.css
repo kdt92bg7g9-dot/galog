@@ -60,3 +60,7 @@ html:root{--accent:#A8432F !important;--mint:#A8432F !important;--mint-2:rgba(16
 .pp-badge{background:#A8432F!important;color:#FFFDF8!important}
 .pp-sw.on i{background:#A8432F!important}
 .ds-me-name{color:#A8432F!important}
+/* 입력 창 · 시트 · 모달이 열려 있는 동안에는 떠 있는 「BETA」 표시와 의견 단추가 창의 글 · 「저장」 단추를 가리지 않게 잠시 숨깁니다(2026-11-20 QA) */
+html:has(#sheetWrap:not([hidden])) #ds-beta-pill,html:has(#sheetWrap:not([hidden])) #ds-chat-btn,
+html:has(#sheet.on) #ds-beta-pill,html:has(#sheet.on) #ds-chat-btn,
+html:has(#modal.on) #ds-beta-pill,html:has(#modal.on) #ds-chat-btn{visibility:hidden!important;pointer-events:none!important}

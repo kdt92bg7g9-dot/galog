@@ -1,3 +1,17 @@
+## v3.53.325 (2026-11-20, 대표 「가록 모든 기능 QA · 오류 고쳐놔」 + 「예전 화면 · 뜨면 안 되는 화면 고쳐 · 반려동물 접속 때 알러지 검사표 뜸」)
+- QA 방법: 로컬 서버 + 헤드리스 크롬(모바일 390 · 360 · 320, PC 1280) + Supabase 흉내 서버(sync_account_changes · REST 저장 기억). 전 화면 52개 로드, 단추 약 680회 누르기, 장부 · 반려동물 · 육아 추가/수정/삭제/새로고침 유지 시나리오. 운영 DB 는 읽기만(advisors · 로그 · datasmith_client_errors).
+- [High] 반려동물 첫 등록(onb-next · onb-quick)이 `S.pet = Object.assign({}, S.pet, …)` 로 사본에 저장 → ensurePets() 가 S.pets[0] 을 다시 읽어 이름 · 종류가 사라짐. Object.assign(S.pet, …) 로 같은 객체에 저장.
+- [High] pet/js/auth.js buildAccount 가 되풀이 방지 표시(pet.portalLoop)를 프로필 조회 전에 지움 → 프로필 조회 실패가 이어지면 돌봄 ↔ 로그인 무한 새로고침. 표시는 계정 준비가 끝난 뒤에만 지움(실패 시 「다시 확인」 안내).
+- [대표 지적] 반려동물 첫 등록의 옛 3단계(「가록 PET」 · 「한 끼를 남기면 알러지가 보입니다」 · 3단계 알러지 체크표) → 이름 · 종류 한 화면(onb-quick). 알러지 · 품종 · 체중은 프로필에서 그대로 입력. auth.js 옛 「가록PET」 표기도 「돌봄」으로.
+- [Medium] install-prompt.js 즐겨찾기 안내가 사용법 안내 · 첫 등록 화면 · 입력 시트 위에 겹침 → __dsGuideBusy(datasmith-guide.js) · uiOpen() 동안 기다리고, 떠 있는 중 시트가 열리면 잠시 숨김. 관리자 화면에서는 띄우지 않음.
+- [Medium] BETA 표시 · 의견 단추(z-index 최상단)가 시트의 글 · 「시작하기/저장」을 가림 → garok-colors.css :has() 로 시트 · 모달이 열린 동안 숨김.
+- [Medium] 급여 기록 창(390px)에서 양 「＋」 · 날짜 칸이 화면 밖으로 → pet styles.css .grid2/.grid3 minmax(0,1fr) · 자식 min-width:0.
+- [Medium] 운영 오류 기록: 홈 「null.theme」(iPhone, 설정 불러오기 전 기기 화면 모드 변경 — datasmith-os.js P 확인), 이력서 공유 화면 「null.classList」 1분마다(datasmith-chat.js 패널 없을 때) 고침.
+- [Medium] 옛 화면: 홈 화면 앱(start_url)으로 /asset/ · /asset/book/ · /business/ · /envelope/ · /project/ 첫 화면이 열리던 것 → 물음표 · # 없는 첫 화면만 /semteo/ 로(datasmith-unify.js · 각 index.html 맨 위 한 줄). 초대 수락(/asset/settings/?invite= · /project/?invite=1) · 물건 상세 등 세부 주소는 장부가 아직 쓰므로 그대로.
+- [Low] 홈 알림 말풍선 꼭지가 숨은 종(#os-bell, 0×0) 기준이라 왼쪽 위에 붙음 → 보이는 종 기준(placeNotif).
+- [Low] datasmith-report.js 「의견 · 오류 보내기」가 누르는 카드(button.card) 안에 들어가 단추 속 단추 + 360px 에서 넘침 → 그런 카드는 건너뜀.
+- 확인만(고치지 않음): 약관 동의 창 CHANGES(11/21판 바뀐 점)에 체험 · 이용 코드 · Everwalk 문장 — 법적 문서라 12월 16일판에서 정리 필요. anon 실행 가능 함수 중 account_reentry_state(가입 화면 탈퇴 7일 안내용) · redeem_code_check(플랜 종료) — 권한 회수는 대표 승인 후 SQL. /asset/ 세부 화면 React #418(옛 Next 화면).
+
 ## v3.53.324 (2026-11-20, 대표 「반려동물은 왜 배경색이 달라 · super admin 바로가기는 왜 어떤 화면엔 없어」)
 - 원인: global-nav.js 스킨 CSS 가 바탕을 옛 고정값 #F4F3EF(회색빛)로 !important 덮음 → var(--u-bg)(가록 #F3EEE3)로. global-nav 를 싣는 화면(반려동물 · 홈 · 내 계정 등) 모두 같은 바탕.
 - 관리자 바로가기(datasmith-adminlink.js)는 global-nav.js 가 불러오는데, 장부(/semteo/) · 육아(/baby/) · 돌봄 고르기(/care/)는 global-nav 를 싣지 않아 빠져 있었음 → 세 화면에 직접 실음(care 는 supabase 도 함께).
