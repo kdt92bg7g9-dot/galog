@@ -1,3 +1,7 @@
+## v3.53.315 — Feedback button tidy-up (2026-11-20)
+
+- The "Send feedback or a problem" link under each card now uses smaller text.
+
 ## v3.53.314 — Send feedback or a problem (2026-11-20)
 
 - Under each card in Ledger and Care, "Send feedback or a problem" lets you tell us about that feature right away.

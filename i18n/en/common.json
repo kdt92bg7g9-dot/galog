@@ -5675,5 +5675,8 @@
  "\\n\\n■ 화면에 뜬 문구\\n": "\\n\\n■ Message on screen\\n",
  "\\n\\n■ 의견 전체\\n": "\\n\\n■ Full feedback\\n",
  "\\n\\n■ 오류 코드\\n": "\\n\\n■ Error code\\n",
- "보냈습니다. 확인하고 고치겠습니다. 감사합니다.": "Sent. We'll take a look and fix it. Thank you."
+ "보냈습니다. 확인하고 고치겠습니다. 감사합니다.": "Sent. We'll take a look and fix it. Thank you.",
+ "<p class=\"ds-rp-pv\">이메일 주소 · 비밀번호 · 다른 칸에 입력한 내용은 보내지 않습니다.</p>": "<p class=\"ds-rp-pv\">Your email address, password and what you typed in other fields are not sent.</p>",
+ "\\n■ 의견\\n": "\\n■ Feedback\\n",
+ "\\n■ 화면\\n": "\\n■ Screen\\n"
 }

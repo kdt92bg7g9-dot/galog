@@ -113,9 +113,9 @@
       '#ds-rp-ov h2{margin:0 0 6px;font-size:16px}#ds-rp-ov p{margin:0 0 10px;font-size:13px;opacity:.8}' +
       '#ds-rp-ov pre{margin:0 0 12px;padding:10px;border-radius:10px;background:rgba(127,127,127,.12);white-space:pre-wrap;word-break:break-all;font:12px/1.55 ui-monospace,Menlo,Consolas,monospace;max-height:36vh;overflow:auto}' +
       '#ds-rp-ov .act{display:flex;gap:8px}#ds-rp-ov .act button{flex:1;height:44px;border-radius:12px;border:1px solid rgba(127,127,127,.5);background:transparent;color:inherit;font:600 14px system-ui,sans-serif;cursor:pointer}#ds-rp-ov .act .go{background:var(--u-acc,#A8432F);border-color:var(--u-acc,#A8432F);color:#fff}#ds-rp-ov .act button:disabled{opacity:.5}' +
-      '#ds-rp-ov textarea{width:100%;box-sizing:border-box;border:1.5px solid rgba(127,127,127,.45);border-radius:12px;padding:10px 12px;font:15px/1.55 inherit;background:transparent;color:inherit;margin:0 0 10px;resize:vertical}' +
-      '#ds-rp-ov details{margin:0 0 8px;font-size:13px}#ds-rp-ov summary{cursor:pointer;opacity:.8;margin-bottom:6px}#ds-rp-ov .ds-rp-pv{font-size:12px;opacity:.8}' +
-      '.ds-fb{align-self:flex-end;display:block;margin:6px 0 0 auto;padding:4px 2px;border:0;background:none;color:var(--u-mid,var(--mid,#777));font:600 12px/1.3 inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;opacity:.75;min-height:32px}.ds-fb:hover{opacity:1}' +
+      '#ds-rp-ov textarea{width:100%;box-sizing:border-box;border:1.5px solid rgba(127,127,127,.45);border-radius:12px;padding:10px 12px;font-family:inherit;font-size:15px;line-height:1.55;background:transparent;color:inherit;margin:0 0 10px;resize:vertical}' +
+      '#ds-rp-ov .ds-rp-pv{font-size:12px;opacity:.8}' +
+      '.ds-fb{align-self:flex-end;display:block;margin:6px 0 0 auto;padding:4px 2px;border:0;background:none;color:var(--u-mid,var(--mid,#777));font-family:inherit;font-size:12.5px;font-weight:600;line-height:1.3;white-space:nowrap;text-decoration:underline;text-underline-offset:3px;cursor:pointer;opacity:.75;min-height:32px}.ds-fb:hover{opacity:1}' +
       '@media print{.ds-rp-btn,#ds-rp-chip,#ds-rp-ov,.ds-fb{display:none!important}}';
     document.head.appendChild(s);
   }
@@ -133,12 +133,12 @@
       var ov = document.createElement('div'); ov.id = 'ds-rp-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', '의견 · 오류 보내기');
       ov.innerHTML = '<div class="bx"><h2>' + (msg ? '가록팀에 보고하기' : '의견 · 오류 보내기') + '</h2><p>이 기능에 대한 의견이나 겪으신 문제를 적어 주시길 바랍니다. 어느 화면 · 기능인지와, 최근에 생긴 오류가 있으면 그 내용도 함께 보내집니다.</p>'
         + '<textarea class="nt" rows="4" maxlength="1000" placeholder="예: 이 단추를 눌렀는데 아무 일도 없었습니다 / 이런 기능이 있으면 좋겠습니다"></textarea>'
-        + '<details><summary>함께 보내는 내용 보기</summary><pre></pre></details><p class="ds-rp-pv">이메일 주소 · 비밀번호 · 다른 칸에 입력한 내용은 보내지 않습니다.</p>'
+        + '<p class="ds-rp-pv">이메일 주소 · 비밀번호 · 다른 칸에 입력한 내용은 보내지 않습니다.</p>'
         + '<div class="st" style="font-size:12.5px;min-height:1.2em;margin:0 0 10px"></div><div class="act"><button type="button" class="no">닫기</button><button type="button" class="go">보내기</button></div></div>';
       document.body.appendChild(ov);
-      var ta = ov.querySelector('.nt'), pre = ov.querySelector('pre'), st = ov.querySelector('.st'), go = ov.querySelector('.go'), no = ov.querySelector('.no');
+      var ta = ov.querySelector('.nt'), st = ov.querySelector('.st'), go = ov.querySelector('.go'), no = ov.querySelector('.no');
       var r = null;
-      function refresh() { r = build(msg, card, ta.value); r.version = ver; pre.textContent = fmt(r, ver); }
+      function refresh() { r = build(msg, card, ta.value); r.version = ver; }   /* 함께 보내는 내용(코드 위치 등)은 화면에 보이지 않습니다 — 2026-11-20 대표 지시 */
       refresh(); ta.addEventListener('input', refresh); setTimeout(function () { try { ta.focus(); } catch (e) {} }, 50);
       function close() { ov.remove(); document.removeEventListener('keydown', key, true); }
       function key(e) { if (e.key === 'Escape') close(); }
@@ -147,7 +147,7 @@
       function ready() { refresh(); if (!r.note && !r.message) { st.textContent = '보내실 의견을 한 줄이라도 적어 주시길 바랍니다.'; ta.focus(); return false; } return true; }
       function viaMail() {
         go.textContent = '메일 앱으로 보내기'; go.disabled = false;
-        go.onclick = function () { if (!ready()) return; location.href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent('[가록 ' + r.kind + '] ' + r.service.toUpperCase() + ' · ' + clip(r.note || r.message, 40)) + '&body=' + encodeURIComponent(clip(fmt(r, ver), 1800)); };
+        go.onclick = function () { if (!ready()) return; location.href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent('[가록 ' + r.kind + '] ' + r.service.toUpperCase() + ' · ' + clip(r.note || r.message, 40)) + '&body=' + encodeURIComponent(clip('[가록 ' + r.kind + '] ' + r.service.toUpperCase() + ' · 버전 ' + ver + (r.note ? '\n■ 의견\n' + r.note : '') + (r.message ? '\n■ 화면에 뜬 문구\n' + r.message : '') + '\n■ 화면\n' + P, 1800)); };   /* 메일 앱으로 보낼 때는 이용자 메일에 남으므로 코드 위치 · 불러온 코드는 넣지 않습니다 */
       }
       var c = client();
       if (!c || !c.auth) { st.textContent = '로그인하지 않아 메일 앱으로 보냅니다.'; return viaMail(); }
