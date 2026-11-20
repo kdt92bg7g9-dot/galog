@@ -1,3 +1,7 @@
+## v3.53.333 (2026-11-20, 대표 「웰컴 화면 글씨가 많아 시각화 · 모바일 최적화」)
+- welcome.html: 그림 묶음(svg symbol 31개). 첫 화면 설명 줄임 + 장부 · 반려동물 · 육아 세 칸, 장부 · 돌봄 기능 목록을 그림 칸(설명 글 뺌, 4개 묶음은 2×2), 이어짐 카드의 긴 설명 뺌, 수첩은 네 단계 알약, 함께 쓰기는 그림 + 사람 점 세 칸, 문장 줄임.
+- 휴대폰: 머리줄 바탕을 늘 채움(내리면 제목과 겹치던 것), 시작 단추 둘을 한 줄 같은 너비로, 글자 · 여백 줄임, 제목 줄바꿈 균형(keep-all · balance). 영어 번역 40줄.
+
 ## v3.53.332 (2026-11-20, 대표 「semteo 는 ledger 로 · 예전 화면 확인하고 닫아 · 오류 0건까지 점검한 뒤 배포할까요 물어봐줘」)
 - 저장소 폴더 semteo → ledger(git mv), 코드 속 '/semteo/' 주소 → '/ledger/'. 저장 키 semteo.* · data-semteo 는 그대로(기기 설정 보존). rename-services MAP 에서 semteo 뺌(옛 /semteo/ 는 root-404 REN 이 /kr/ledger/ 로). root-404: REN 이름도 언어 없는 옛 주소로 인정(/semteo/ 가 404 에 머물던 것). KR_ONLY · i18n files · check-vocab · check-guide · i18n/en/semteo.json → ledger.json
 - 옛 화면 닫기 전 확인: 지난 7일 방문 0회(ds_traffic_hourly), 장부에 없는 기록 종류(biz_items · partners · fixed_costs · goals · tax_calcs · bills · assets · stock_moves · envelope_contacts) 모두 0줄, 나머지는 장부가 읽음. 이용자 기록은 건드리지 않음

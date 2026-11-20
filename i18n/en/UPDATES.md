@@ -1,3 +1,7 @@
+## v3.53.333 — Refreshed intro page (2026-11-20)
+
+- The intro page now uses icons instead of long text and fits phones better.
+
 ## v3.53.332 — Ledger address cleanup and older screens retired (2026-11-20)
 
 - We retired the older budget, plans, sales, and gifts screens. Their addresses now open the Ledger, where all your records are still available.

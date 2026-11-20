@@ -162,10 +162,65 @@ h2{margin:0;font-size:clamp(28px,3.6vw,42px);line-height:1.3}
 .prog{position:fixed;left:0;top:0;height:3px;width:100%;background:var(--acc);transform-origin:left;transform:scaleX(0);z-index:9}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js .rv,.js .hero .t>*,.js .ph,.js .ph .li,.js .fill div,.js .end .mark{opacity:1!important;transform:none!important}.bar span{transform:none!important}.ex .tr{animation:none}}
 
+/* 2026-11-20 대표 「글씨가 많아서 시각화 · 모바일 최적화」: 글 대신 그림 칸, 휴대폰 맞춤 */
+.topbar{background:var(--bg)}
+.ic{width:24px;height:24px;flex:none}
+.js .hero .t>*:nth-child(5){animation-delay:.66s}
+.trio{display:flex;align-items:stretch;gap:6px;margin-top:2px;max-width:560px}
+.trio span{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 6px;border-radius:18px;background:var(--surf);border:1px solid var(--hair);text-align:center}
+.trio span .ic{color:var(--acc);width:26px;height:26px}.trio span:nth-child(3) .ic{color:var(--give)}.trio span:nth-child(5) .ic{color:var(--fam)}
+.trio b{font-size:15px}.trio small{font-size:12px;color:var(--mid);word-break:keep-all}
+.trio>i{align-self:center;width:10px;height:2px;background:var(--hair2);border-radius:2px;flex:none}
+.svc ul.tl{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.svc ul.tl li{align-items:center;text-align:center;gap:8px;padding:16px 8px}
+.svc ul.tl li .ic{width:30px;height:30px;padding:9px;box-sizing:content-box;border-radius:50%;background:var(--surf);color:var(--acc)}
+.svc ul.tl li b{font-size:14px;line-height:1.35;word-break:keep-all}
+#care ul.tl li .ic{color:var(--care)}
+.steps{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.steps span{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;background:var(--surf);border:1px solid var(--hair);font-size:14px}
+.steps span .ic{color:var(--acc);width:20px;height:20px}
+.steps>i{width:14px;height:2px;background:var(--hair2);border-radius:2px}
+.lnk .nt .ic{width:16px;height:16px;color:var(--mid);vertical-align:-3px;margin-right:6px}
+h1,h2{word-break:keep-all;text-wrap:balance}
+.svc ul.tl.q4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.three div{align-items:flex-start}
+.three .av{display:grid;place-items:center;width:52px;height:52px;border-radius:16px}.three .av .ic{width:26px;height:26px}
+.three .who{display:flex;gap:4px;margin-top:2px}.three .who em{width:14px;height:14px;border-radius:50%;opacity:.75;border:2px solid var(--bg)}
+@media (max-width:720px){
+  .wrap{padding-left:20px;padding-right:20px}
+  .top{padding-top:12px;padding-bottom:12px}
+  .mark .k{font-size:24px}.mark .l{width:24px}.mark .e{font-size:11px}.brand b{font-size:18px}
+  .nav a.go{padding:10px 16px;min-height:42px;font-size:14px}
+  .hero{padding-top:12px;padding-bottom:56px;gap:36px}
+  .hero .t{gap:16px}
+  h1{font-size:clamp(30px,8.6vw,40px);letter-spacing:-1px}
+  .lead{font-size:16.5px;line-height:1.65}
+  .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+  .btn{justify-content:center;padding:14px 10px;font-size:16px;text-align:center;word-break:keep-all}
+  .one{padding-top:56px;padding-bottom:56px;gap:28px}
+  .dark p{font-size:16px}
+  .mid{padding-top:64px;padding-bottom:20px}
+  h2{font-size:clamp(25px,7vw,32px)}
+  .two{padding-bottom:56px;gap:16px}
+  .svc{padding:22px 16px;border-radius:24px;gap:14px}.svc h3{font-size:21px}
+  .svc ul.tl{gap:8px}.svc ul.tl.q4{grid-template-columns:repeat(2,minmax(0,1fr))}.svc ul.tl li{padding:14px 4px}.svc ul.tl li b{font-size:13px}
+  .lnk{padding-bottom:56px;gap:18px}
+  .book{gap:28px}#book{padding-top:56px!important}
+  .steps>i{display:none}.steps{gap:8px}.steps span{padding:9px 12px;font-size:13.5px}
+  .tog .in{padding-top:56px;padding-bottom:56px;gap:24px}
+  .three{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .three div{padding:16px 10px;border-radius:18px;align-items:center;text-align:center;gap:8px}
+  .three .h{font-size:13px}.three b{font-size:14px;line-height:1.35;word-break:keep-all}
+  .three .av{width:44px;height:44px;border-radius:14px}
+  .end{padding-top:64px;padding-bottom:64px;gap:16px}
+  .end .btn{width:100%;max-width:340px}
+}
+@media (max-width:380px){.trio small{display:none}.btns{grid-template-columns:1fr}}
 </style>
 <!-- BETA-REMOVABLE: 베타 표시(정식 오픈 때 이 줄 삭제 — docs/BETA-REMOVAL.md) --><script id="ds-beta-js" src="/datasmith-beta.js?v=12d7468f81" defer></script>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-won" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l3 10 3-8 2 6 2-6 3 8 3-10"/><path d="M3 11h18"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9a7 7 0 0 1 12-4l2 2"/><path d="M18 3v4h-4"/><path d="M20 15a7 7 0 0 1-12 4l-2-2"/><path d="M6 21v-4h4"/></symbol><symbol id="i-gauge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/></symbol><symbol id="i-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0"/></symbol><symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10"/></symbol><symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></symbol><symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/></symbol><symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></symbol><symbol id="i-store" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l2-5h12l2 5M4 9h16v11H4zM9 20v-6h6v6"/></symbol><symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4M6 4h11l-2 4 2 4H6"/></symbol><symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></symbol><symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></symbol><symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol><symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></symbol><symbol id="i-paw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="11" r="1.8"/><circle cx="10" cy="6.8" r="1.8"/><circle cx="14" cy="6.8" r="1.8"/><circle cx="17.5" cy="11" r="1.8"/><path d="M12 12.5c-2.8 0-5 2.2-5 4.2 0 1.6 1.3 2.3 2.8 2.3.9 0 1.5-.4 2.2-.4s1.3.4 2.2.4c1.5 0 2.8-.7 2.8-2.3 0-2-2.2-4.2-5-4.2z"/></symbol><symbol id="i-bowl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M8 7c0-1.2 1-1.6 1-2.8M12 7c0-1.2 1-1.6 1-2.8M16 7c0-1.2 1-1.6 1-2.8"/></symbol><symbol id="i-leaf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14"/><path d="M5 19c3-4 6-7 10-9"/></symbol><symbol id="i-pill" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 14.5l9-9a3.5 3.5 0 0 1 5 5l-9 9a3.5 3.5 0 0 1-5-5zM10 10l4 4"/></symbol><symbol id="i-hosp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V8l8-4 8 4v12zM12 10v6M9 13h6"/></symbol><symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></symbol><symbol id="i-bottle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3h4v3l2 3v11H8V9l2-3z"/><path d="M8 13h8"/></symbol><symbol id="i-thermo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z"/><path d="M12 9v7"/></symbol><symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></symbol><symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16H5z"/><path d="M8 9l2 2 4-4M8 15h8"/></symbol><symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol><symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 13.5a6.5 6.5 0 0 1 4 6.5"/></symbol><symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/></symbol><symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></symbol><symbol id="i-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6M7 17H4V9h16v8h-3"/><path d="M7 14h10v7H7z"/></symbol></defs></svg>
 <div class="prog" aria-hidden="true"></div>
 <div class="topbar"><header class="wrap top">
   <a class="brand" href="#top" aria-label="가록 처음으로"><span class="mark" aria-hidden="true"><span class="k">家</span><span class="l"></span><span class="e">LOG</span></span><b>가록</b></a>
@@ -180,7 +235,8 @@ h2{margin:0;font-size:clamp(28px,3.6vw,42px);line-height:1.3}
   <div class="t">
     <span class="chip">家.log · 집의 기록</span>
     <h1 class="serif">우리 집 살림과<br>아이의 하루를<br>한곳에 기록합니다</h1>
-    <p class="lead">돈은 장부에, 반려동물과 아기의 하루는 돌봄에. 따로 보이던 기록이 한 계정 안에서 이어집니다. 가족과는 필요한 만큼만 함께 씁니다.</p>
+    <p class="lead">돈은 장부에, 아이의 하루는 돌봄에.<br>한 계정 안에서 이어집니다.</p>
+    <div class="trio" aria-label="가록의 세 가지 기록"><span><svg class="ic" aria-hidden="true"><use href="#i-won"/></svg><b>장부</b><small>돈 · 일정</small></span><i aria-hidden="true"></i><span><svg class="ic" aria-hidden="true"><use href="#i-paw"/></svg><b>반려동물</b><small>산책 · 밥 · 병원</small></span><i aria-hidden="true"></i><span><svg class="ic" aria-hidden="true"><use href="#i-bottle"/></svg><b>육아</b><small>수유 · 성장 · 사진</small></span></div>
     <div class="btns"><a class="btn p" href="/login.html" data-cta>가록 시작하기</a><a class="btn g" href="#oneline">어떻게 쓰는지 보기</a></div>
   </div>
   <div class="phone" role="img" aria-label="장부 화면 예시: 이번 달 지출과 최근 기록">
@@ -205,7 +261,7 @@ h2{margin:0;font-size:clamp(28px,3.6vw,42px);line-height:1.3}
     <div class="a rv">
       <span class="kick" style="color:#E8B7A9">한 줄 기록</span>
       <h2 class="serif">메뉴를 찾지 않아도<br>한 줄이면 됩니다</h2>
-      <p>쓴 돈, 산 물건, 육아 용품, 아이의 밥과 산책까지. 평소 말하듯 적으면 알맞은 자리를 찾아 기록 창을 채워 둡니다. 저장은 직접 확인한 뒤에 합니다.</p>
+      <p>말하듯 쓰면 알맞은 칸이 채워집니다. 저장은 확인한 뒤에 합니다.</p>
     </div>
     <div class="b rv d2" role="img" aria-label="한 줄 기록 예시: 점심 9,000 카드를 적으면 금액 · 분류 · 결제 수단이 채워집니다">
       <div class="inp" aria-hidden="true"><span><span data-type>점심 9,000 카드</span><i class="caret"></i></span><b>기록</b></div>
@@ -217,7 +273,7 @@ h2{margin:0;font-size:clamp(28px,3.6vw,42px);line-height:1.3}
 
 <section class="wrap mid rv">
   <span class="kick" style="color:var(--acc)">두 가지 기록</span>
-  <h2 class="serif">돈 쓰는 일도, 아이를 돌보는 일도<br>한 집의 하루입니다</h2>
+  <h2 class="serif">돈 쓰는 일도,<br>아이를 돌보는 일도<br>한 집의 하루입니다</h2>
 </section>
 
 <section class="wrap two">
@@ -225,71 +281,41 @@ h2{margin:0;font-size:clamp(28px,3.6vw,42px);line-height:1.3}
     <div class="row"><span class="logo2" style="font-size:26px">ㅈㅂ<span style="color:var(--acc)">.</span></span><span class="tag" style="color:var(--acc);background:rgba(168,67,47,.10)">장부</span></div>
     <h3>쓴 돈부터 갚을 돈까지,<br>집안의 돈 흐름을 한 장부에</h3>
     <span class="grp">나 · 우리 집</span>
-    <ul>
-      <li><b>지출 · 수입</b><span>결제 수단 · 카드 할부까지</span></li>
-      <li><b>고정비</b><span>매달 나가는 돈과 결제일</span></li>
-      <li><b>한 달 예산</b><span>예산에 가까워지면 알림</span></li>
-      <li><b>주고받은 돈</b><span>경조사 · 빌린 돈 · 나눠 갚기</span></li>
-      <li><b>내 물건</b><span>산 값과 지금 가치</span></li>
-      <li><b>캘린더</b><span>결제일 · 갚을 날 · 일정</span></li>
-    </ul>
+    <ul class="tl"><li><svg class="ic" aria-hidden="true"><use href="#i-won"/></svg><b>지출 · 수입</b></li><li><svg class="ic" aria-hidden="true"><use href="#i-repeat"/></svg><b>고정비</b></li><li><svg class="ic" aria-hidden="true"><use href="#i-gauge"/></svg><b>한 달 예산</b></li><li><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg><b>주고받은 돈</b></li><li><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg><b>내 물건</b></li><li><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><b>캘린더</b></li></ul>
     <span class="grp" data-ds-new="2026-11-20">가족 · 사업 공간</span>
-    <ul>
-      <li><b>가족 공간</b><span>고른 기록만 함께 보는 장부</span></li>
-      <li><b>기록 말풍선</b><span>@로 부르고 답글로 확인</span></li>
-      <li><b>매출 · 손익</b><span>가게 돈과 생활비 인출 기록</span></li>
-      <li><b>계획</b><span>이사 · 여행 · 출산 준비와 예산</span></li>
-    </ul>
+    <ul class="tl q4"><li><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><b>가족 공간</b></li><li><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><b>기록 말풍선</b></li><li><svg class="ic" aria-hidden="true"><use href="#i-store"/></svg><b>매출 · 손익</b></li><li><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg><b>계획</b></li></ul>
     <span class="grp">빠르게 · 한눈에</span>
-    <ul>
-      <li><b>한 줄 기록</b><span>「점심 12,000원」처럼 한 줄로</span></li>
-      <li><b>AI로 한꺼번에</b><span>쓰던 엑셀 · 메모를 한 번에</span></li>
-      <li><b>보고서</b><span>달마다 흐름과 분류별 비중</span></li>
-      <li><b>목표</b><span>모으는 돈과 남은 기간</span></li>
-    </ul>
+    <ul class="tl q4"><li><svg class="ic" aria-hidden="true"><use href="#i-pen"/></svg><b>한 줄 기록</b></li><li><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg><b>AI로 한꺼번에</b></li><li><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg><b>보고서</b></li><li><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg><b>목표</b></li></ul>
   </article>
   <article id="care" class="svc rv d2">
     <div class="row"><span class="logo2" style="font-size:26px">ㄷㅂ<span style="color:var(--care)">.</span></span><span class="tag" style="color:var(--care);background:rgba(168,67,47,.10)">돌봄</span></div>
     <h3>말하지 못하는 아이의 하루를<br>대신 기억해 둡니다</h3>
     <span class="grp">반려동물</span>
-    <ul>
-      <li><b>산책</b><span>시간 · 거리 · 산책 중 특이사항</span></li>
-      <li><b>밥 · 물</b><span>먹은 양을 누르면 바로</span></li>
-      <li><b>대변 · 소변</b><span>모양과 색으로 간단히</span></li>
-      <li><b>약 · 접종</b><span>직접 정한 시각에 알림</span></li>
-      <li><b>병원</b><span>다녀온 기록과 비용</span></li>
-      <li><b>함께 나타난 일</b><span>기록끼리 견주어 보기</span></li>
-    </ul>
+    <ul class="tl"><li><svg class="ic" aria-hidden="true"><use href="#i-paw"/></svg><b>산책</b></li><li><svg class="ic" aria-hidden="true"><use href="#i-bowl"/></svg><b>밥 · 물</b></li><li><svg class="ic" aria-hidden="true"><use href="#i-leaf"/></svg><b>대변 · 소변</b></li><li><svg class="ic" aria-hidden="true"><use href="#i-pill"/></svg><b>약 · 접종</b></li><li><svg class="ic" aria-hidden="true"><use href="#i-hosp"/></svg><b>병원</b></li><li><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg><b>함께 나타난 일</b></li></ul>
     <span class="grp" data-ds-new="2026-11-20">육아 · 예비 엄마</span>
-    <ul>
-      <li><b>수유 · 기저귀 · 잠</b><span>한 번 누르면 바로, 최근 24시간 띠</span></li>
-      <li><b>체온 · 투약 · 병원</b><span>적어 둔 간격만 세어 드림</span></li>
-      <li><b>임신 주차</b><span>몸 상태 · 몸무게 · 진료</span></li>
-      <li><b>만삭 · 태아 사진</b><span>주차가 저절로 붙습니다</span></li>
-      <li><b>출산 준비 계획</b><span>할 일과 쓴 돈을 장부와 함께</span></li>
-      <li><b>성장 · 첫 순간</b><span>키 · 몸무게와 사진 일기</span></li>
-    </ul>
+    <ul class="tl"><li><svg class="ic" aria-hidden="true"><use href="#i-bottle"/></svg><b>수유 · 기저귀 · 잠</b></li><li><svg class="ic" aria-hidden="true"><use href="#i-thermo"/></svg><b>체온 · 투약</b></li><li><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg><b>임신 주차</b></li><li><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg><b>만삭 · 태아 사진</b></li><li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><b>출산 준비 계획</b></li><li><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg><b>성장 · 첫 순간</b></li></ul>
   </article>
 </section>
 
 <section id="link" class="wrap lnk" data-ds-new="2026-11-20">
   <div class="hd rv"><span class="kick" style="color:var(--acc)">이어지는 기록</span>
     <h2 class="serif">돌봄에 남긴 일이<br>장부로 이어집니다</h2>
-    <p>계정 하나로 쓰기 때문에, 한쪽에 남긴 기록을 다른 쪽에서 다시 적지 않아도 됩니다.</p></div>
+    <p>한쪽에 남기면, 다른 쪽에서 다시 적지 않습니다.</p></div>
   <div class="flows">
-    <div class="fl rv d1"><div class="ends"><div class="end2"><small style="color:var(--care)">돌봄 · 반려동물</small><b>병원 다녀온 기록</b><span>진료비 45,000원</span></div><div class="ar" aria-hidden="true"><i></i></div><div class="end2"><small style="color:var(--fam)">장부</small><b>지출</b><span>분류 「반려동물」</span></div></div><p>병원 기록에 비용을 적으면 장부 지출로도 남길지 묻습니다. 칸을 채워 드리고, 저장은 장부에서 확인한 뒤 누르시면 됩니다.</p></div>
-    <div class="fl rv d2"><div class="ends"><div class="end2"><small style="color:var(--care)">돌봄 · 육아</small><b>출산 준비 할 일</b><span>카시트 준비</span></div><div class="ar" aria-hidden="true"><i></i></div><div class="end2"><small style="color:var(--fam)">장부</small><b>계획 · 지출</b><span>분류 「육아」</span></div></div><p>출산 예정일에 맞춘 할 일이 장부의 계획이 되고, 할 일마다 쓴 돈이 그 계획과 내 장부에 함께 모입니다.</p></div>
-    <div class="fl rv d3"><div class="ends"><div class="end2"><small style="color:var(--care)">돌봄 · 육아</small><b>날짜가 있는 일</b><span>출산 예정일 · 병원 예약</span></div><div class="ar" aria-hidden="true"><i></i></div><div class="end2"><small style="color:var(--fam)">장부</small><b>캘린더</b><span>결제일과 한 달력에</span></div></div><p>고르신 날짜는 장부 캘린더에 들어가, 결제일 · 갚을 날과 함께 한 달력에서 봅니다.</p></div>
-    <div class="fl rv d4"><div class="ends"><div class="end2"><small style="color:var(--fam)">장부</small><b>이번 달 육아비</b><span>지출 분류 「육아」</span></div><div class="ar" aria-hidden="true"><i></i></div><div class="end2"><small style="color:var(--care)">돌봄 · 육아</small><b>육아 기록 열기</b><span>바로 이동</span></div></div><p>장부에서 이번 달 육아비를 보다가 바로 육아 기록으로 넘어갑니다. 이어짐은 양쪽으로 열려 있습니다.</p></div>
+    <div class="fl rv d1"><div class="ends"><div class="end2"><small style="color:var(--care)">돌봄 · 반려동물</small><b>병원 다녀온 기록</b><span>진료비 45,000원</span></div><div class="ar" aria-hidden="true"><i></i></div><div class="end2"><small style="color:var(--fam)">장부</small><b>지출</b><span>분류 「반려동물」</span></div></div></div>
+    <div class="fl rv d2"><div class="ends"><div class="end2"><small style="color:var(--care)">돌봄 · 육아</small><b>출산 준비 할 일</b><span>카시트 준비</span></div><div class="ar" aria-hidden="true"><i></i></div><div class="end2"><small style="color:var(--fam)">장부</small><b>계획 · 지출</b><span>분류 「육아」</span></div></div></div>
+    <div class="fl rv d3"><div class="ends"><div class="end2"><small style="color:var(--care)">돌봄 · 육아</small><b>날짜가 있는 일</b><span>출산 예정일 · 병원 예약</span></div><div class="ar" aria-hidden="true"><i></i></div><div class="end2"><small style="color:var(--fam)">장부</small><b>캘린더</b><span>결제일과 한 달력에</span></div></div></div>
+    <div class="fl rv d4"><div class="ends"><div class="end2"><small style="color:var(--fam)">장부</small><b>이번 달 육아비</b><span>지출 분류 「육아」</span></div><div class="ar" aria-hidden="true"><i></i></div><div class="end2"><small style="color:var(--care)">돌봄 · 육아</small><b>육아 기록 열기</b><span>바로 이동</span></div></div></div>
   </div>
-  <p class="nt rv">장부로 넘기는 것은 이용자가 고를 때만, 돈 · 날짜 · 이름만입니다. 진료 내용이나 증상, 약 이름은 넘기지 않습니다.</p>
+  <p class="nt rv"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>고를 때만 · 돈 · 날짜 · 이름만 넘깁니다. 진료 내용은 넘기지 않습니다.</p>
 </section>
 
 <section id="book" class="wrap book" style="padding-top:96px;padding-bottom:24px" data-ds-new="2026-11-20">
   <div class="t rv">
     <span class="kick" style="color:var(--acc)">타임라인 · 수첩</span>
     <h2 class="serif">기다림부터 자람까지,<br>한 권의 수첩으로</h2>
-    <p>만삭 사진, 태아 사진, 육아 일기가 날짜순으로 이어집니다. 출산 뒤에도 같은 기록장이라 끊기지 않습니다. 지난 사진도 여러 장을 한 번에 골라 날짜 · 한 줄과 함께 넣을 수 있습니다. 모인 기록은 A5 · A4 수첩으로 꾸며 PDF로 저장하거나 바로 인쇄할 수 있습니다.</p>
+    <p>사진과 일기가 날짜순으로 이어지고, 수첩으로 만들어집니다.</p>
+    <div class="steps" aria-label="수첩이 되는 순서"><span><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg><b>사진 · 일기</b></span><i aria-hidden="true"></i><span><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><b>날짜순 타임라인</b></span><i aria-hidden="true"></i><span><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><b>A5 · A4 수첩</b></span><i aria-hidden="true"></i><span><svg class="ic" aria-hidden="true"><use href="#i-print"/></svg><b>PDF · 인쇄</b></span></div>
     <p style="font-size:14px;color:var(--mid)" data-until="2026-12-20">육아 기록과 사진은 지금 쓰는 기기에만 저장되며, 수첩도 그 기기에서 만듭니다.</p>
     <p style="font-size:14px;color:var(--mid)" data-from="2026-12-20" hidden>육아 기록은 기본으로 지금 쓰는 기기에 저장됩니다. 따로 동의하시면 계정에도 저장되어 여러 기기와 초대한 가족이 함께 보실 수 있습니다. 수첩은 지금처럼 기기에서 만듭니다.</p>
     <script>(function(){var on=Date.now()>=Date.parse("2026-12-20T00:00:00+09:00");document.querySelectorAll("[data-from='2026-12-20']").forEach(function(e){e.hidden=!on});document.querySelectorAll("[data-until='2026-12-20']").forEach(function(e){e.hidden=on})})();</script>
@@ -306,20 +332,20 @@ h2{margin:0;font-size:clamp(28px,3.6vw,42px);line-height:1.3}
     <div class="rv" style="display:flex;flex-direction:column;gap:14px;max-width:640px">
       <span class="kick" style="color:var(--fam)">함께 쓰기</span>
       <h2 class="serif">보여 주고 싶은 만큼만<br>가족과 나눕니다</h2>
-      <p>공간을 나누어 씁니다. 「나」는 나만 보고, 가족 · 사업 공간은 초대받아 함께하는 사람과 그 공간의 기록만 함께 봅니다.</p>
+      <p>공간마다 함께 보는 사람이 다릅니다.</p>
     </div>
     <div class="three">
-      <div class="rv d1"><span class="h"><i style="background:var(--acc)"></i>나</span><b>나만 보는 장부</b><span class="d">내 지출과 물건은 그대로 내 것으로 남습니다. 고른 기록만 다른 공간에 올립니다.</span></div>
-      <div class="rv d2"><span class="h"><i style="background:var(--fam)"></i>가족</span><b>가정마다 따로</b><span class="d">우리 집과 본가처럼 가족 공간을 따로 두고, 공간마다 함께 쓸 사람을 초대합니다.</span></div>
-      <div class="rv d3"><span class="h"><i style="background:var(--store)"></i>사업</span><b>가게의 매출 · 손익</b><span class="d">사업 비용은 생활비와 섞지 않고, 이번 달 손익을 한눈에 봅니다.</span></div>
+      <div class="rv d1"><span class="av" style="color:var(--acc);background:rgba(168,67,47,.10)"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg></span><span class="h"><i style="background:var(--acc)"></i>나</span><b>나만 봅니다</b><span class="who"><em style="background:var(--acc)"></em></span></div>
+      <div class="rv d2"><span class="av" style="color:var(--fam);background:rgba(60,90,115,.10)"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg></span><span class="h"><i style="background:var(--fam)"></i>가족</span><b>초대한 가족과</b><span class="who"><em style="background:var(--fam)"></em><em style="background:var(--fam)"></em><em style="background:var(--fam)"></em></span></div>
+      <div class="rv d3"><span class="av" style="color:var(--store);background:rgba(138,100,22,.12)"><svg class="ic" aria-hidden="true"><use href="#i-store"/></svg></span><span class="h"><i style="background:var(--store)"></i>사업</span><b>함께 일하는 사람과</b><span class="who"><em style="background:var(--store)"></em><em style="background:var(--store)"></em></span></div>
     </div>
   </div>
 </section>
 
 <section class="wrap end rv">
   <span class="mark" aria-hidden="true"><span class="k">家</span><span class="l"></span><span class="e">LOG</span></span>
-  <h2 class="serif">오늘의 기록부터 시작해 보시길 바랍니다</h2>
-  <p>지금은 베타 기간입니다. 기능과 조건은 바뀔 수 있으며, 기준은 이용약관을 따릅니다.</p>
+  <h2 class="serif">오늘의 기록부터<br>시작해 보시길 바랍니다</h2>
+  <p>지금은 베타 기간입니다. 기능과 조건은 바뀔 수 있습니다.</p>
   <a class="btn p" href="/login.html" data-cta style="font-size:18px;padding:18px 34px">가록 시작하기</a>
 </section>
 </main>
