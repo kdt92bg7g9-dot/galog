@@ -1,3 +1,7 @@
+## v3.53.298 — Wording clean-up in the December 16 Privacy Policy (2026-11-20)
+
+- In the upcoming Privacy Policy (December 16 edition), the closed discussion board now sits under information kept from discontinued features, and the calendar and workspace wording matches the current screens. No additional information is collected.
+
 ## v3.53.297 — BETA badge and account sheet fixes (2026-11-20)
 
 - The BETA badge now also shows on Ledger, Baby and the Care chooser.
