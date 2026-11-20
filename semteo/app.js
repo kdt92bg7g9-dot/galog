@@ -352,7 +352,7 @@
   function planSpace(p) { var sp = spById(planSpaceId(p)); return sp ? sp.kind : 'me'; }
   function spName(id, k) { var sp = id ? spById(id) : null; return sp ? sp.name : SP[k] ? SP[k].name : ''; }
   function planItems(id) { return X.items.filter(function (i) { return i.proj_id === id; }); }
-  function planSpent(id) { return planItems(id).reduce(function (s, i) { return s + (i.type === 'cost' && i.paid ? +i.amount || 0 : 0); }, 0); }
+  function planSpent(id) { return planItems(id).reduce(function (s, i) { return s + ((i.type === 'cost' && i.paid) || (i.type === 'task' && /^book:/.test(i.note || '')) ? +i.amount || 0 : 0); }, 0); }   /* 할 일도 「내 지출에도 기록하기」로 장부에 남긴 것은 지출로 셉니다(2026-11-20) */
   function plansOf(sp) { return X.proj.filter(function (p) { return p.status === 'on' && (sp === 'all' || (sp === S.sp && S.spid ? planSpaceId(p) === S.spid : planSpace(p) === sp)); }); }
   function envSpace() { return hasFam() ? 'fam' : 'me'; }
 
@@ -1040,10 +1040,10 @@
       /* 할 일과 지출을 한 목록으로(2026-11-19 대표 지적 「같이 쌓여야 하는 거 아니야?」): 날짜순으로 섞어 보이고, 할 일은 동그라미로 완료, 지출은 ₩ 동그라미 */
       + (tasks.length + costs.length ? '<div class="list">' + tasks.concat(costs).slice().sort(function (a, b) { var da = a.due_on || String(a.created_at || '').slice(0, 10) || '9999', db = b.due_on || String(b.created_at || '').slice(0, 10) || '9999'; return (a.type === 'task' && a.done ? 1 : 0) - (b.type === 'task' && b.done ? 1 : 0) || (da < db ? -1 : da > db ? 1 : 0); }).map(function (x) {
         if (x.type === 'cost') return pnw(x, '<div class="li"><span class="ckb" aria-hidden="true" style="cursor:default"><span style="width:22px;height:22px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;' + (x.paid ? 'background:var(--s-plan);color:var(--u-on)' : 'border:2px dashed var(--s-plan);color:var(--s-plan)') + '">₩</span></span>'
-          + '<button type="button" class="tb" data-eitem="' + x.id + '" aria-label="' + esc(x.title) + ' 수정 · 삭제"><span class="t"><span style="font-size:15.5px">' + esc(x.title) + '</span><span class="sub" style="font-weight:700">' + W(x.amount) + ' · ' + (x.paid ? '지출' : '결제 예정') + (/^(book|inst):/.test(x.note || '') ? ' · 내 지출에서 불러옴' : '') + '</span></span>' + (x.due_on ? '<span class="chip" style="background:var(--u-hair);color:var(--u-ink2)">' + dLabel(x.due_on) + '</span>' : '') + '<span class="more" aria-hidden="true">⋯</span></button></div>');
+          + '<button type="button" class="tb" data-eitem="' + x.id + '" aria-label="' + esc(x.title) + ' 수정 · 삭제"><span class="t"><span style="font-size:15.5px">' + esc(x.title) + '</span><span class="sub" style="font-weight:700">' + W(x.amount) + ' · ' + (x.paid ? '지출' : '결제 예정') + (/^(book|inst):/.test(x.note || '') ? ' · 내 지출과 이어짐' : '') + '</span></span>' + (x.due_on ? '<span class="chip" style="background:var(--u-hair);color:var(--u-ink2)">' + dLabel(x.due_on) + '</span>' : '') + '<span class="more" aria-hidden="true">⋯</span></button></div>');
         return pnw(x, '<div class="li"><button type="button" class="ckb" data-task="' + x.id + '" aria-pressed="' + !!x.done + '" aria-label="' + esc(x.title) + (x.done ? ' 완료 취소' : ' 완료') + '"><span style="width:22px;height:22px;border-radius:50%;flex:none;' + (x.done ? 'background:var(--s-plan);display:flex;align-items:center;justify-content:center' : 'border:2px solid var(--u-hair2)') + '">' + (x.done ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>' : '') + '</span></button>'
-          + '<button type="button" class="tb" data-eitem="' + x.id + '" aria-label="' + esc(x.title) + ' 수정 · 삭제"><span class="t"><span style="font-size:15.5px' + (x.done ? ';text-decoration:line-through;color:var(--u-mid)' : '') + '">' + esc(x.title) + '</span>' + (x.amount ? '<span class="sub" style="font-weight:700">예상 ' + W(x.amount) + '</span>' : '') + '</span>' + (x.due_on ? '<span class="chip" style="background:var(--u-hair);color:var(--u-ink2)">' + dLabel(x.due_on) + '</span>' : '') + '<span class="more" aria-hidden="true">⋯</span></button></div>');
-      }).join('') + '</div><span class="sub">할 일은 동그라미를 누르면 완료, ₩ 표시는 지출입니다. 글자를 누르면 수정 · 삭제입니다. 할 일의 금액은 「예상」이라 지출 합계에 들어가지 않습니다.</span>' : '<span class="sub">할 일이 없습니다. 아래 「+ 할 일」로 더할 수 있습니다.</span>')
+          + '<button type="button" class="tb" data-eitem="' + x.id + '" aria-label="' + esc(x.title) + ' 수정 · 삭제"><span class="t"><span style="font-size:15.5px' + (x.done ? ';text-decoration:line-through;color:var(--u-mid)' : '') + '">' + esc(x.title) + '</span>' + (x.amount ? '<span class="sub" style="font-weight:700">' + (/^book:/.test(x.note || '') ? W(x.amount) + ' · 내 지출과 이어짐' : '예상 ' + W(x.amount)) + '</span>' : '') + '</span>' + (x.due_on ? '<span class="chip" style="background:var(--u-hair);color:var(--u-ink2)">' + dLabel(x.due_on) + '</span>' : '') + '<span class="more" aria-hidden="true">⋯</span></button></div>');
+      }).join('') + '</div><span class="sub">할 일은 동그라미를 누르면 완료, ₩ 표시는 지출입니다. 글자를 누르면 수정 · 삭제입니다. 할 일의 금액은 「예상」이라 지출 합계에 들어가지 않으며, 「내 지출에도 기록하기」로 남긴 것만 들어갑니다.</span>' : '<span class="sub">할 일이 없습니다. 아래 「+ 할 일」로 더할 수 있습니다.</span>')
       + (viewOnly ? '<span class="sub" style="text-align:center">보기만 할 수 있는 계획입니다. 말풍선은 남길 수 있습니다.</span>' : '<div class="grid2"><button type="button" class="btn" style="background:var(--s-plan);color:var(--u-on)" data-plancost="' + p.id + '">계획 지출 기록</button><button type="button" class="btn ghost" data-planimp="' + p.id + '" data-ds-new="2026-11-20">내 지출에서 불러오기</button></div>')
       + (viewOnly ? '' : '<div class="row" style="justify-content:center;gap:16px"><button type="button" class="lnk" data-newtask="' + p.id + '">+ 할 일</button>' + (p.user_id === UID ? '<button type="button" class="lnk" data-eplan="' + p.id + '">계획 수정</button>' : '') + (p.user_id === UID ? '<button type="button" class="lnk" data-delplan="' + p.id + '" data-ds-new="2026-11-20" style="color:var(--u-err)">계획 삭제</button>' : '') + '</div>')
       + (p.user_id === UID ? '' : '<span class="sub" style="text-align:center">함께 쓰는 계획입니다. 계획 이름 · 목표일 · 예산은 만든 사람만 고칠 수 있습니다.</span>');
@@ -1604,7 +1604,23 @@
       + F('fTitle', '이름', '<input id="fTitle" type="text" maxlength="120" value="' + esc(it.title) + '">')
       + '<div class="grid2">' + F('fAmt', '금액 (선택)', numIn('fAmt', it.amount)) + F('fDue', it.type === 'cost' ? '날짜' : '기한 (선택)', '<input id="fDue" type="date" value="' + esc(it.due_on || '') + '">') + '</div>'
       + (it.type === 'cost' ? '<label class="ck"><input type="checkbox" id="fPaid"' + (it.paid ? ' checked' : '') + '> 결제 완료 (지출에 반영)</label>' : '<label class="ck"><input type="checkbox" id="fDone"' + (it.done ? ' checked' : '') + '> 완료</label>')
+      /* 반대로 잇기(2026-11-20 대표 「내 지출에도 기록하기를 넣어줬음」): 계획의 할 일 · 지출을 내 장부 지출로 한 번 남기고 서로 이어 둡니다 */
+      + (/^(book|inst):/.test(it.note || '') ? '<span class="sub">내 지출과 이어진 항목입니다. 장부의 그 지출을 고치거나 지우면 장부에서 바뀝니다.</span>'
+        : +it.amount > 0 ? '<div class="card" style="gap:6px" data-ds-new="2026-11-20"><b style="font-size:15px">내 지출에도 기록하기</b><span class="sub">' + W(it.amount) + '을 ' + (okDate(it.due_on) ? dLabel(it.due_on) : '오늘') + ' 날짜로 내 장부 지출에 남기고 이 항목과 이어 둡니다' + (it.type === 'task' ? '(이 계획의 지출 합계에도 들어갑니다)' : '') + '. 금액 · 날짜를 바꿨다면 먼저 저장한 뒤 누르시길 바랍니다.</span><button type="button" class="btn ghost" data-item2book="' + esc(it.id) + '">내 지출에도 기록하기</button></div>' : '')
       + '<button type="button" class="btn" data-upd="item">저장</button>' + DEL('item'));
+  }
+  async function item2book(btn) {
+    var it = X.items.filter(function (x) { return x.id === btn.getAttribute('data-item2book'); })[0]; if (!it || S.busy || !(+it.amount > 0) || /^(book|inst):/.test(it.note || '')) return;
+    var p = X.proj.filter(function (x) { return x.id === it.proj_id; })[0], d = okDate(it.due_on) ? it.due_on : TODAY;
+    S.busy = true; btn.disabled = true;
+    try {
+      var row = await addBook('expense', d, +it.amount, (/출산|육아|아기|임신|출생/.test((p ? p.title : '') + ' ' + it.title) ? 'baby' : 'etc'), ('[' + (p ? p.title : '계획') + '] ' + it.title).slice(0, 80));
+      var up = { note: 'book:' + row.id }; if (it.type === 'cost') up.paid = true;
+      var r = await sb.from('ds_proj_items').update(up).eq('id', it.id).select('id'); 
+      if (r.error || !r.data || !r.data.length) { S.busy = false; closeSheet(); render(); return toast('장부에는 남겼지만 계획 항목과 잇지 못했습니다. 계획의 「내 지출에서 불러오기」로 이어 주시길 바랍니다'); }
+      it.note = up.note; if (up.paid) it.paid = true;
+      S.busy = false; closeSheet(); render(); toast('내 장부 지출에 ' + W(it.amount) + '을 남기고 이 항목과 이었습니다');
+    } catch (e) { S.busy = false; btn.disabled = false; toast((e && e.message && /[가-힣]/.test(e.message)) ? e.message : '남기지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다'); }
   }
   function newTask(pid) {
     S.edit = pid;
@@ -2767,7 +2783,7 @@
     var r = await AS().rpc('sync_account_changes', { ops: [{ collection: 'book', id: id, value: row, deleted: false, base: 0, change_id: uuid() }] });
     if (r.error) throw r.error;
     if (r.data && r.data.conflicts && r.data.conflicts.length) throw new Error('장부에 같은 기록이 있어 저장하지 않았습니다');
-    X.book.push(row);
+    X.book.push(row); return row;
   }
   function fail(btn, e) { btn.disabled = false; btn.textContent = '저장'; toast((e && e.message && /[가-힣]/.test(e.message)) ? e.message : '저장하지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다'); }
   async function save(kind, btn) {
@@ -2967,6 +2983,7 @@
     if (b.hasAttribute('data-egive')) return editGive(b.getAttribute('data-egive'));
     if (b.hasAttribute('data-ebiz')) return editBiz(b.getAttribute('data-ebiz'));
     if (b.hasAttribute('data-eitem')) return editItem(b.getAttribute('data-eitem'));
+    if (b.hasAttribute('data-item2book')) return item2book(b);
     if (b.hasAttribute('data-newtask')) return newTask(b.getAttribute('data-newtask'));
     if (b.hasAttribute('data-eplan')) return editPlan(b.getAttribute('data-eplan'));
     if (b.hasAttribute('data-planstatus')) return planStatus(b.getAttribute('data-planstatus'));

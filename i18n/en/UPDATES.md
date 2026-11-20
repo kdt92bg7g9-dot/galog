@@ -1,3 +1,7 @@
+## v3.53.305 — Record plan items to my expenses (2026-11-20)
+
+- Open a task or expense in a Ledger plan and use "Also record in my expenses" to add it to your Ledger and keep the two linked.
+
 ## v3.53.304 — Pet grooming visits · costs go to Ledger (2026-11-20)
 
 - Pet grooming now includes "Grooming": record where it was done, the cost and what was done, and set how often.
