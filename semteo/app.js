@@ -319,6 +319,7 @@
   function bizSum(ym, kinds) { return X.biz.reduce(function (s, e) { return s + (inYM(e.entry_date, ym) && kinds.indexOf(catKind(e.category_id)) >= 0 ? +e.amount : 0); }, 0); }
   function bizRev(ym) { return bizSum(ym, ['revenue']); }
   function bizCost(ym) { return bizSum(ym, ['cogs', 'expense']); }
+  function drawList(ym) { return X.book.filter(function (r) { return r.link && X.pid && r.link.indexOf('biz:' + X.pid + ':' + (ym || YM) + ':draw') === 0; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; }); }
   function drawTaken(ym) { return X.book.reduce(function (s, r) { return s + (r.link && X.pid && r.link.indexOf('biz:' + X.pid + ':' + (ym || YM)) === 0 ? +r.amount : 0); }, 0); }
   /* 계획 · 일정이 어느 공간(번호) 것인지(2026-11-20 대표 「이것도 이해가 안 돼」 — 가족 공간이 여럿일 때 모든 가족 공간에 같은 계획이 그 공간 이름으로 보이던 것).
      PSPACE 에는 예전에 형태(me · fam · store)를, 이제 공간 번호를 적습니다 — 처음 공간 번호가 형태 이름과 같아 예전 값도 첫 공간으로 읽힙니다 */
@@ -773,7 +774,7 @@
     return '<div class="card"><div class="row"><span class="k">' + mLabel(YM) + ' ' + esc(sp.name) + ' 지출</span><span class="sub">함께 쓰는 사람 ' + mem.length + '명</span></div><b class="big">' + W(out) + '</b>'
       + (out ? stack(parts, out) + legend(parts) : '<span class="sub">이 달에 이 공간에 기록한 지출이 없습니다.</span>')
       + '<div class="row" style="font-size:14px"><span>수입 <b class="pos">' + W(inn) + '</b></span><span class="sub">이 공간에 기록한 것만 셉니다</span></div></div>'
-      + '<div class="grid2"><button type="button" class="btn" data-famrec="expense" style="background:var(--s-fam);color:var(--u-on)">+ 이 공간 지출</button><button type="button" class="btn ghost" data-famshare="1" data-ds-new="2026-11-20">내 장부에서 공유</button></div>'
+      + '<div class="grid2"><button type="button" class="btn ghost" data-famshare="1" data-ds-new="2026-11-20">내 장부에서 공유</button><button type="button" class="btn" data-famrec="expense" style="background:var(--s-fam);color:var(--u-on)">+ 이 공간 지출</button></div>'
       + '<div class="card" style="gap:4px"><div class="row"><b style="font-size:15px">최근 기록</b><button type="button" class="lnk" data-famrec="revenue">+ 수입</button></div>'
       + (recent.length ? recent.map(function (e) { var c = cats[e.category_id] || {}, inc = c.kind === 'revenue', sh = e.source_ref ? (e.created_by === UID ? '내 장부에서 공유' : who(e.created_by) + ' 님 장부에서 공유') : who(e.created_by) + ' 기록';
           return noteWrap(noteBtn('biz', null, X.pid, e.id, e.memo || c.name), editBtn('data-efam', e.id, esc(e.memo || c.name || '기록'), dLabel(e.entry_date) + ' · ' + esc(c.name || '분류 없음') + ' · ' + esc(sh), '<b class="' + (inc ? 'pos' : '') + '" style="flex:none">' + (inc ? '+' : '') + W(e.amount) + '</b>', badge(c.name || '기타', e.category_id))); }).join('')
@@ -925,8 +926,10 @@
       + '<div style="display:grid;grid-template-columns:repeat(' + wk.length + ',minmax(0,1fr));font-size:12px;color:var(--u-ink2);text-align:center">' + wk.map(function (w, i) { return '<span>' + (i + 1) + '주</span>'; }).join('') + '</div>'
       + '<div class="legend" style="grid-template-columns:auto auto;justify-content:start;gap:4px 14px"><span><b style="background:var(--s-store)"></b>매출</span><span><b style="background:var(--s-store-2)"></b>비용</span></div>'
       + '<button type="button" class="lnk" data-mgo="biz" style="align-self:flex-start">기록 모두 보기 ›</button></div>' + profitCard()
-      + '<div class="card"><b class="mid">생활비 인출</b><div class="row"><span>이번 달 장부 반영액</span><b>' + W(taken) + '</b></div>'
-      + '<span class="sub">사업 비용으로 세지 않고, 내 장부 수입으로 한 번만 남깁니다.</span><button type="button" class="btn" data-draw="1">' + (taken ? '인출 기록 수정' : '인출 기록') + '</button></div>'
+      + (function () { var dl = drawList(YM);   /* 인출은 할 때마다 한 줄씩 쌓입니다(2026-11-20 대표 「인출 내역도 쌓이는 거 맞지」) */
+        return '<div class="card"><b class="mid">생활비 인출</b><div class="row"><span>이번 달 내 장부 반영액</span><b>' + W(taken) + '</b></div>'
+          + (dl.length ? '<div class="list" data-ds-new="2026-11-20">' + dl.map(function (r) { return '<button type="button" class="li" data-drawed="' + esc(r.id) + '" style="border:0;background:none;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit"><span class="t"><span style="font-size:15px">' + esc(dLabel(r.date)) + ' 인출</span><span class="sub">내 장부 수입 · 사업소득</span></span><b>' + W(r.amount) + '</b></button>'; }).join('') + '</div>' : '')
+          + '<span class="sub">사업 비용으로 세지 않고, 내 장부 수입으로 한 번만 남깁니다. <b>기록만 남기며, 실제 계좌에서 돈이 빠져나가지 않습니다.</b> 함께 쓰는 사업 구성원도 각자 자기 장부에 기록합니다(서로의 인출은 보이지 않습니다).</span><button type="button" class="btn" data-draw="1">인출 기록</button></div>'; })()
       + plansBlock('store') + upcoming('store') + errNote(['biz']);
   }
   /* 영업이익: 매출 − 원가 − 비용(매출·손익과 같은 나눔) */
@@ -1044,7 +1047,7 @@
         return pnw(x, '<div class="li"><button type="button" class="ckb" data-task="' + x.id + '" aria-pressed="' + !!x.done + '" aria-label="' + esc(x.title) + (x.done ? ' 완료 취소' : ' 완료') + '"><span style="width:22px;height:22px;border-radius:50%;flex:none;' + (x.done ? 'background:var(--s-plan);display:flex;align-items:center;justify-content:center' : 'border:2px solid var(--u-hair2)') + '">' + (x.done ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>' : '') + '</span></button>'
           + '<button type="button" class="tb" data-eitem="' + x.id + '" aria-label="' + esc(x.title) + ' 수정 · 삭제"><span class="t"><span style="font-size:15.5px' + (x.done ? ';text-decoration:line-through;color:var(--u-mid)' : '') + '">' + esc(x.title) + '</span>' + (x.amount ? '<span class="sub" style="font-weight:700">' + (/^book:/.test(x.note || '') ? W(x.amount) + ' · 내 지출과 이어짐' : '예상 ' + W(x.amount)) + '</span>' : '') + '</span>' + (x.due_on ? '<span class="chip" style="background:var(--u-hair);color:var(--u-ink2)">' + dLabel(x.due_on) + '</span>' : '') + '<span class="more" aria-hidden="true">⋯</span></button></div>');
       }).join('') + '</div><span class="sub">할 일은 동그라미를 누르면 완료, ₩ 표시는 지출입니다. 글자를 누르면 수정 · 삭제입니다. 할 일의 금액은 「예상」이라 지출 합계에 들어가지 않으며, 「내 지출에도 기록하기」로 남긴 것만 들어갑니다.</span>' : '<span class="sub">할 일이 없습니다. 아래 「+ 할 일」로 더할 수 있습니다.</span>')
-      + (viewOnly ? '<span class="sub" style="text-align:center">보기만 할 수 있는 계획입니다. 말풍선은 남길 수 있습니다.</span>' : '<div class="grid2"><button type="button" class="btn" style="background:var(--s-plan);color:var(--u-on)" data-plancost="' + p.id + '">계획 지출 기록</button><button type="button" class="btn ghost" data-planimp="' + p.id + '" data-ds-new="2026-11-20">내 지출에서 불러오기</button></div>')
+      + (viewOnly ? '<span class="sub" style="text-align:center">보기만 할 수 있는 계획입니다. 말풍선은 남길 수 있습니다.</span>' : '<div class="grid2"><button type="button" class="btn ghost" data-planimp="' + p.id + '" data-ds-new="2026-11-20">내 지출에서 불러오기</button><button type="button" class="btn" style="background:var(--s-plan);color:var(--u-on)" data-plancost="' + p.id + '">계획 지출 기록</button></div>')
       + (viewOnly ? '' : '<div class="row" style="justify-content:center;gap:16px"><button type="button" class="lnk" data-newtask="' + p.id + '">+ 할 일</button>' + (p.user_id === UID ? '<button type="button" class="lnk" data-eplan="' + p.id + '">계획 수정</button>' : '') + (p.user_id === UID ? '<button type="button" class="lnk" data-delplan="' + p.id + '" data-ds-new="2026-11-20" style="color:var(--u-err)">계획 삭제</button>' : '') + '</div>')
       + (p.user_id === UID ? '' : '<span class="sub" style="text-align:center">함께 쓰는 계획입니다. 계획 이름 · 목표일 · 예산은 만든 사람만 고칠 수 있습니다.</span>');
   }
@@ -1701,13 +1704,20 @@
       + F('fName', '이름', '<input id="fName" type="text" maxlength="40" autocomplete="off" placeholder="예: 배달 수수료">')
       + '<button type="button" class="btn" data-upd="newcat">추가</button>');
   }
-  function sheetDraw() {
-    var ym = YM, link = 'biz:' + X.pid + ':' + ym + ':draw', ex = X.book.filter(function (r) { return r.link === link; })[0];
+  async function drawDel(btn) {
+    var id = btn.getAttribute('data-drawdel'); if (S.busy) return;
+    if (btn.getAttribute('data-armed') !== '1') { btn.setAttribute('data-armed', '1'); btn.textContent = '한 번 더 누르면 이 인출 기록을 삭제합니다 · 되돌릴 수 없습니다'; return; }
+    S.busy = true; btn.disabled = true;
+    try { await syncOp('book', id, null, true); X.book = X.book.filter(function (r) { return r.id !== id; }); S.busy = false; closeSheet(); render(); toast('인출 기록을 삭제했습니다'); }
+    catch (e) { S.busy = false; btn.disabled = false; toast('삭제하지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다'); }
+  }
+  function sheetDraw(id) {
+    var ym = YM, ex = id ? X.book.filter(function (r) { return r.id === id; })[0] : null;
     S.edit = ex ? ex.id : null;
     openSheet('<span class="grip"></span><div class="sh-h"><b>' + mLabel(ym) + ' 생활비 인출</b>' + XB + '</div>'
       + F('fAmt', '금액', numIn('fAmt', ex && ex.amount)) + F('fDate', '날짜', '<input id="fDate" type="date" value="' + esc(ex ? ex.date : TODAY) + '">')
-      + '<span class="sub">사업 비용으로 세지 않고, 내 장부 수입(사업소득)으로 한 번만 남깁니다.' + (ex ? ' 이미 입력한 금액을 수정합니다.' : '') + '</span>'
-      + '<button type="button" class="btn" data-upd="draw">저장</button>');
+      + '<span class="sub">사업 비용으로 세지 않고, 내 장부 수입(사업소득)으로 한 번만 남깁니다. 기록만 남기며, 실제 계좌에서 돈이 빠져나가지 않습니다.' + (ex ? ' 이 인출 기록을 수정합니다.' : ' 인출할 때마다 한 줄씩 쌓입니다.') + '</span>'
+      + '<button type="button" class="btn" data-upd="draw">저장</button>' + (ex ? '<button type="button" class="lnk" data-drawdel="' + esc(ex.id) + '" style="align-self:center;color:var(--u-err);min-height:40px">이 인출 기록 삭제</button>' : ''));
   }
 
   /* ---------- 수정 · 삭제 저장 ---------- */
@@ -1822,8 +1832,8 @@
         var rcat = await sb.from('biz_categories').insert({ user_id: prof ? prof.user_id : UID, profile_id: X.pid, kind: val('fKindC'), name: nc.slice(0, 40), sort: X.cats.length }).select('id,kind,name,archived,sort').single(); if (rcat.error) throw rcat.error; X.cats.push(rcat.data); if (S.catBack) S.catNew = rcat.data.id;
       } else if (kind === 'draw') {
         var a5 = amt(), d5 = val('fDate'); if (!a5) throw new Error('금액을 숫자로 입력해 주시길 바랍니다'); if (!okDate(d5)) throw new Error('날짜를 선택해 주시길 바랍니다');
-        var link5 = 'biz:' + X.pid + ':' + YM + ':draw';
-        if (S.edit) { var ex = X.book.filter(function (x) { return x.id === S.edit; })[0], nv5 = Object.assign({}, ex, { amount: a5, date: d5, updatedAt: now }); await syncOp('book', ex.id, nv5); Object.assign(ex, nv5); }
+        var link5 = 'biz:' + X.pid + ':' + d5.slice(0, 7) + ':draw';   /* 인출한 달 기준 · 같은 표식으로 한 줄씩 쌓임(기록 번호로 구분 — 장부 앱의 표식 형식 그대로) */
+        if (S.edit) { var ex = X.book.filter(function (x) { return x.id === S.edit; })[0], nv5 = Object.assign({}, ex, { amount: a5, date: d5, updatedAt: now }); if (!ex.link || ex.link.indexOf('biz:' + X.pid + ':' + d5.slice(0, 7) + ':draw') !== 0) nv5.link = link5;   /* 날짜를 다른 달로 옮기면 그 달 인출로 */ await syncOp('book', ex.id, nv5); Object.assign(ex, nv5); }
         else {
           var id5 = 'bk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8), row5 = { id: id5, type: 'entry', kind: 'income', date: d5, amount: a5, category: 'biz', memo: '[내 사업] 생활비로 가져감', link: /^biz:[0-9a-f-]{36}:\d{4}-\d{2}:draw$/.test(link5) ? link5 : undefined, createdAt: now };
           if (!row5.link) delete row5.link;
@@ -2499,7 +2509,7 @@
     openSheet('<span class="grip"></span><div class="sh-h"><b>AI로 한꺼번에 넣기</b>' + XB + '</div>'
       + '<span class="sub">지출 · 수입 · 주고받은 돈 · 물건 · 사업 매출 · 비용을 한 번에 넣습니다.</span>'
       + '<ol class="bk-steps"><li><b>명령어 복사</b><span>아래 단추를 누릅니다</span></li><li><b>AI에 올리기</b><span>가지고 있는 파일(엑셀 · 카드 내역 · 사진 · 메모)과 복사한 명령어를 함께 AI에 올립니다</span></li><li><b>결과 붙여 넣기</b><span>AI가 돌려준 결과(.json)를 붙여 넣고 「넣기」를 누르면 완료됩니다</span></li></ol>'
-      + '<div class="grid2"><button type="button" class="btn" data-bkcopy="1">명령어 복사</button><button type="button" class="btn ghost" data-bkfile="1">결과 파일 선택</button></div><input type="file" id="bkFile" accept=".json,.txt,application/json,text/plain" hidden>'
+      + '<div class="grid2"><button type="button" class="btn ghost" data-bkcopy="1">명령어 복사</button><button type="button" class="btn" data-bkfile="1">결과 파일 선택</button></div><input type="file" id="bkFile" accept=".json,.txt,application/json,text/plain" hidden>'
       + '<textarea id="bkText" rows="5" placeholder="AI가 돌려준 결과를 여기에 붙여 넣습니다" style="font-family:ui-monospace,Menlo,monospace;font-size:12.5px">' + esc(text || '') + '</textarea>'
       + '<button type="button" class="btn" data-bkcheck="1">확인하기</button>'
       + '<div id="bkOut"></div>'
@@ -3000,6 +3010,8 @@
     if (b.hasAttribute('data-newbiz')) return sheetNewBiz();
     if (b.hasAttribute('data-newcat')) { S.catBack = b.getAttribute('data-newcat') === 'back'; return sheetNewCat(); }
     if (b.hasAttribute('data-draw')) return sheetDraw();
+    if (b.hasAttribute('data-drawed')) return sheetDraw(b.getAttribute('data-drawed'));
+    if (b.hasAttribute('data-drawdel')) return drawDel(b);
     if (b.hasAttribute('data-upd')) return upd(b.getAttribute('data-upd'), b);
     if (b.hasAttribute('data-delplan')) { if (!b.getAttribute('data-sure')) { b.setAttribute('data-sure', '1'); b.textContent = '한 번 더 누르면 할 일 · 지출과 함께 삭제'; return; } S.edit = b.getAttribute('data-delplan'); return del('plan', b); }   /* 계획 화면 밖에서 바로 삭제(2026-11-20 대표 「삭제를 밖에다가 빼 줘」) — 두 번 눌러야 */
     if (b.hasAttribute('data-ipdel')) return ipDel(b);

@@ -40,7 +40,7 @@
   function addEv(e) { e.id = uid0(); e.kid = kid().id; D.ev.push(e); save(); return e; }
 
   /* ---------- 상태 ---------- */
-  var S = { tab: 'today', edit: null, tick: null };
+  var S = { tab: 'dash', sub: '', edit: null, tick: null };
   var TYPES = {
     breast: ['모유', '모'], bottle: ['분유', '분'], pump: ['유축', '유'], solid: ['이유식', '이'], diaper: ['기저귀', '기'], sleep: ['수면', '잠'],
     temp: ['체온', '열'], med: ['투약', '약'], clinic: ['병원', '병'], vax: ['예방접종', '접'], grow: ['성장', '키'], diary: ['일기', '일'],
@@ -68,10 +68,10 @@
     var k = kid(), v = $('view');
     $('tabs').hidden = !k;
     if (!k) { v.innerHTML = vStart(); return; }
-    [].forEach.call(document.querySelectorAll('#tabs button'), function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === (S.tab === 'album' ? 'grow' : S.tab)); });
-    var labels = k.kind === 'preg' ? { today: '오늘', log: '기록', health: '진료', grow: '몸 변화' } : { today: '오늘', log: '기록', health: '건강', grow: '성장' };
-    [].forEach.call(document.querySelectorAll('#tabs button'), function (b) { b.textContent = labels[b.getAttribute('data-tab')]; });
-    v.innerHTML = S.tab === 'album' ? vAlbum() : S.tab === 'log' ? vLog() : S.tab === 'health' ? (k.kind === 'preg' ? vVisit() : vHealth()) : S.tab === 'grow' ? (k.kind === 'preg' ? vBody() : vGrow()) : (k.kind === 'preg' ? vPregToday() : vToday());
+    /* 탭은 장부 · 반려동물과 같은 「대시보드 · 관리 · 보고서 · 설정」(2026-11-20 대표 지시 「통일 · 하위 카테고리도 상위 이름에 맞게」) */
+    if (!/^(dash|manage|report|set)$/.test(S.tab)) S.tab = 'dash';
+    [].forEach.call(document.querySelectorAll('#tabs button'), function (b) { var on = b.getAttribute('data-tab') === S.tab; b.classList.toggle('on', on); b.setAttribute('aria-current', on ? 'page' : 'false'); });
+    v.innerHTML = S.tab === 'manage' ? vManage(k) : S.tab === 'report' ? vReport(k) : S.tab === 'set' ? vSet(k) : (k.kind === 'preg' ? vPregToday() : vToday());
     if (v.querySelector('[data-live]')) S.tick = setInterval(live, 1000);
     live();
   }
@@ -86,7 +86,7 @@
   }
   function hero(k) {
     var f = k.photo ? '<img src="' + esc(k.photo) + '" alt="">' : esc(((k.name || '').replace(/\(예시\)\s*/g, '').replace(/[^0-9A-Za-z가-힣]/g, '') || '?').slice(0, 1));
-    return '<div class="card"><div class="bb-hero"><span class="bb-face">' + f + '</span><span style="flex:1;min-width:0;display:flex;flex-direction:column"><b style="font-size:19px">' + esc(k.name) + '</b><span class="bb-age">' + esc(ageText(k)) + '</span>' + (k.own && k.own !== UID ? '<span class="sub" style="font-size:12.5px">' + esc(k.ownName || '함께 쓰는 분') + '님의 기록장 · ' + (k.mode === 'edit' ? '함께 기록' : k.mode === 'off' ? '공유가 끝나 이 기기의 사본만 보입니다' : '보기만') + '</span>' : '') + '</span>' + (roKid(k) || (k.own && k.own !== UID) ? '' : '<button type="button" class="lnk" data-editkid="1">수정</button>') + '</div>' + (k.kind === 'preg' ? '<button type="button" class="btn ghost" data-born="1" data-ds-new="2026-11-20">출산 · 육아로 전환하기</button>' : '') + '</div>';
+    return '<div class="card"><div class="bb-hero"><span class="bb-face">' + f + '</span><span style="flex:1;min-width:0;display:flex;flex-direction:column"><b style="font-size:19px">' + esc(k.name) + '</b><span class="bb-age">' + esc(ageText(k)) + '</span>' + (k.own && k.own !== UID ? '<span class="sub" style="font-size:12.5px">' + esc(k.ownName || '함께 쓰는 분') + '님의 기록장 · ' + (k.mode === 'edit' ? '함께 기록' : k.mode === 'off' ? '공유가 끝나 이 기기의 사본만 보입니다' : '보기만') + '</span>' : '') + '</span>' + (roKid(k) || (k.own && k.own !== UID) ? '' : '<button type="button" class="lnk" data-editkid="1">수정</button>') + '</div>' + (k.kind === 'preg' ? '<button type="button" class="btn sp" data-born="1" data-ds-new="2026-11-20">출산 · 육아로 전환하기</button>' : '') + '</div>';
   }
   var ICON = {
     breast: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/></svg>',
@@ -112,7 +112,7 @@
   };
   function backupCard() {
     var last = +D.lastExport || 0; if (Date.now() - last < 7 * 864e5) return '';
-    return '<div class="card bb-backup" style="gap:8px"><b style="font-size:15px">백업해 두시길 권합니다</b><span class="sub">육아 기록은 지금 이 기기에만 저장되어, 휴대폰을 바꾸거나 브라우저 기록을 지우면 사라질 수 있습니다. 파일로 내려받아 두시고, 다른 기기에서는 「파일에서 불러오기」로 옮기시길 바랍니다(지금 있는 기록과 합쳐지며 지워지지 않습니다). 2026년 12월 20일부터는 따로 동의하시면 계정에도 저장되어, 여러 기기와 초대한 가족이 함께 보실 수 있습니다.' + (last ? ' 마지막 백업: ' + esc(dl(dk(new Date(last)))) : '') + '</span><div class="grid2"><button type="button" class="btn sp" data-export="1">파일로 내려받기</button><label class="btn ghost bb-up" data-ds-new="2026-11-20"><input id="fImport" type="file" accept="application/json,.json">파일에서 불러오기</label></div></div>';
+    return '<div class="card bb-backup" style="gap:8px"><b style="font-size:15px">백업해 두시길 권합니다</b><span class="sub">육아 기록은 지금 이 기기에만 저장되어, 휴대폰을 바꾸거나 브라우저 기록을 지우면 사라질 수 있습니다. 파일로 내려받아 두시고, 다른 기기에서는 「파일에서 불러오기」로 옮기시길 바랍니다(지금 있는 기록과 합쳐지며 지워지지 않습니다). 2026년 12월 20일부터는 따로 동의하시면 계정에도 저장되어, 여러 기기와 초대한 가족이 함께 보실 수 있습니다.' + (last ? ' 마지막 백업: ' + esc(dl(dk(new Date(last)))) : '') + '</span><div class="grid2"><label class="btn ghost bb-up" data-ds-new="2026-11-20"><input id="fImport" type="file" accept="application/json,.json">파일에서 불러오기</label><button type="button" class="btn sp" data-export="1">파일로 내려받기</button></div></div>';
   }
   function running(type) { return evs(type).filter(function (e) { return e.run; })[0] || null; }
   function vToday() {
@@ -254,8 +254,8 @@
     }
     return '';
   }
-  function row(e) { return '<button type="button" class="bb-row" data-ev="' + esc(e.id) + '"><span class="ic" aria-hidden="true">' + TYPES[e.type][1] + '</span><span class="t"><b>' + TYPES[e.type][0] + '</b><span>' + esc(evText(e)) + '</span></span><span class="tm">' + tm(e.t) + '</span></button>'; }
-  function timeline(list, title) { list = list.slice().sort(function (a, b) { return b.t - a.t; }); return '<div class="card" style="gap:2px"><b style="font-size:15px">' + title + '</b>' + (list.length ? list.map(row).join('') : '<span class="sub">아직 기록이 없습니다. 위 단추를 누르면 바로 남습니다.</span>') + '</div>'; }
+  function row(e, wd) { return '<button type="button" class="bb-row" data-ev="' + esc(e.id) + '"><span class="ic" aria-hidden="true">' + TYPES[e.type][1] + '</span><span class="t"><b>' + TYPES[e.type][0] + '</b><span>' + esc(evText(e)) + '</span></span><span class="tm">' + (wd === true ? esc(dl(dk(new Date(e.t)))) : tm(e.t)) + '</span></button>'; }
+  function timeline(list, title) { list = list.slice().sort(function (a, b) { return b.t - a.t; }); var multi = list.some(function (e) { return dk(new Date(e.t)) !== dk(new Date(list[0].t)); }); return '<div class="card" style="gap:2px"><b style="font-size:15px">' + title + '</b>' + (list.length ? list.map(function (e) { return row(e, multi); }).join('') : '<span class="sub">아직 기록이 없습니다. 위 단추를 누르면 바로 남습니다.</span>') + '</div>'; }
   function medCard(k) {
     var m = evs('med').filter(function (e) { return e.every > 0 && Date.now() - e.t < e.every * 3600000 * 3; }).slice(0, 2); if (!m.length) return '';
     return '<div class="card" style="gap:6px"><b style="font-size:15px">투약</b>' + m.map(function (e) { return '<div class="row"><span>' + esc(e.name || '약') + ' · ' + tm(e.t) + '</span><span class="sub" data-next="' + (e.t + e.every * 3600000) + '"></span></div>'; }).join('') + '<span class="bb-note">간격은 약 상자 · 처방대로 직접 적은 값입니다. 가록은 약의 양이나 간격을 권하지 않습니다.</span></div>';
@@ -274,13 +274,13 @@
     var k = kid(), rows = '';
     if (k.birth) rows = CHECK.map(function (c) { var s = c[1] ? addMonths(k.birth, c[1]) : addDays(k.birth, c[2]), e = c[3] ? addDays(addMonths(k.birth, c[3] + 1), -1) : addDays(k.birth, c[4]);
       var st = TODAY > e ? ['지남', ''] : TODAY >= s ? ['지금 받을 때', 'now'] : ['예정', ''];
-      return '<div class="r"><span>' + c[0] + ' · ' + dl(s) + ' ~ ' + dl(e) + '</span><span style="display:flex;align-items:center;gap:6px">' + (st[0] === '지남' ? '' : '<button type="button" class="lnk" data-calchk="' + (s >= TODAY ? s : TODAY) + '" data-ds-new="2026-11-20" style="font-size:12.5px">캘린더에</button>') + '<span class="bb-tag ' + st[1] + '">' + st[0] + '</span></span></div>'; }).join('');
+      return '<div class="r"><span>' + c[0] + ' · ' + s.slice(2, 4) + '년 ' + dl(s) + ' ~ ' + (e.slice(0, 4) !== s.slice(0, 4) ? e.slice(2, 4) + '년 ' : '') + dl(e) + '</span><span style="display:flex;align-items:center;gap:6px">' + (st[0] === '지남' ? '' : '<button type="button" class="lnk" data-calchk="' + (s >= TODAY ? s : TODAY) + '" data-ds-new="2026-11-20" style="font-size:12.5px">캘린더에</button>') + '<span class="bb-tag ' + st[1] + '">' + st[0] + '</span></span></div>'; }).join('');
     var vx = evs('vax'), nx = vx.filter(function (e) { return e.next && e.next >= TODAY; }).sort(function (a, b) { return a.next < b.next ? -1 : 1; })[0];
     return '<div class="bb-big"><button type="button" data-q="temp"><i>' + ICON.temp + '</i>체온</button><button type="button" data-q="med"><i>' + ICON.med + '</i>투약</button><button type="button" data-q="clinic"><i>' + ICON.visit + '</i>병원</button></div>'
       + medCard(k)
       + '<div class="card" style="gap:8px"><div class="row"><b style="font-size:15px">예방접종</b><button type="button" class="lnk" data-q="vax">+ 접종 기록</button></div>'
       + (nx ? '<span class="sub">다음 접종 예정: <b>' + esc(nx.next ? dl(nx.next) : '') + '</b>' + (nx.nextName ? ' · ' + esc(nx.nextName) : '') + '</span>' : '<span class="sub">접종한 날과 다음 접종 예정일을 적어 두면 여기서 알려 드립니다.</span>')
-      + vx.slice(0, 6).map(row).join('')
+      + vx.slice(0, 6).map(function (e) { return row(e, true); }).join('')
       + '<span class="bb-note">접종 일정은 아기마다 다를 수 있습니다. 정확한 일정과 지난 기록은 질병관리청 예방접종도우미(nip.kdca.go.kr)와 접종한 병원에서 확인하시길 바랍니다.</span></div>'
       + '<div class="card" style="gap:4px"><b style="font-size:15px">영유아 건강검진</b>' + (k.birth ? '<div class="bb-chk">' + rows + '</div><span class="bb-note">국민건강보험공단 안내의 차수별 월령으로 계산한 참고 기간입니다. 정확한 기간은 공단 안내를 따르시길 바랍니다. 「캘린더에」를 누르면 그 기간 첫날이 장부 캘린더에 「아기 병원 일정」으로 들어갑니다.</span>' : '<span class="sub">태어난 날을 넣으면 검진 기간을 계산해 드립니다.</span>') + '</div>'
       + timeline(D.ev.filter(function (e) { return e.kid === k.id && /^(temp|med|clinic)$/.test(e.type); }).slice(0, 20), '최근 건강 기록');
@@ -299,26 +299,73 @@
   }
   function vGrow() {
     var g = evs('grow'), dia = evs('diary');
-    return albumCard() + '<div class="card" style="gap:8px"><div class="row"><b style="font-size:15px">성장</b><button type="button" class="lnk" data-q="grow">+ 키 · 몸무게</button></div>'
-      + '<span class="sub" style="font-weight:700">몸무게</span>' + chart(g, 'kg', 'kg') + '<span class="sub" style="font-weight:700">키</span>' + chart(g, 'cm', 'cm') + '<span class="sub" style="font-weight:700">머리둘레</span>' + chart(g, 'head', 'cm')
-      + '<span class="bb-note">성장 속도는 아기마다 다릅니다. 걱정되는 점은 영유아 건강검진이나 다니는 병원에서 상담하시길 바랍니다.</span></div>'
-      + (evs('body').length || evs('visit').length ? '<div class="card" style="gap:8px"><b style="font-size:15px">임신 기간 기록</b><span class="sub">출산 전에 남긴 몸 상태 · 진료 기록입니다.</span>' + chart(evs('body'), 'kg', 'kg') + evs('visit').concat(evs('body')).sort(function (a, b) { return b.t - a.t; }).slice(0, 8).map(row).join('') + '</div>' : '')
+    return '<div class="card" style="gap:2px"><div class="row"><b style="font-size:15px">키 · 몸무게 기록</b><button type="button" class="lnk" data-q="grow">+ 키 · 몸무게</button></div>'
+      + (g.length ? g.slice(0, 20).map(function (e) { return row(e, true); }).join('') : '<span class="sub">아직 기록이 없습니다. 위 단추를 누르면 바로 남습니다.</span>')
+      + '<span class="bb-note">변화 그래프는 「보고서」에서 봅니다.</span></div>'
+      + (evs('body').length || evs('visit').length ? '<div class="card" style="gap:2px"><b style="font-size:15px">임신 기간 기록</b><span class="sub">출산 전에 남긴 몸 상태 · 진료 기록입니다.</span>' + evs('visit').concat(evs('body')).sort(function (a, b) { return b.t - a.t; }).slice(0, 8).map(function (e) { return row(e, true); }).join('') + '</div>' : '')
       + '<div class="card" style="gap:10px"><div class="row"><b style="font-size:15px">성장 일기 · 첫 순간</b><button type="button" class="lnk" data-q="diary">+ 일기</button></div>'
       + (dia.length ? dia.slice(0, 20).map(function (e) { return '<button type="button" class="bb-diary card link" data-ev="' + esc(e.id) + '" style="border:0;padding:0;background:none">' + (e.photo ? '<img class="bb-photo" src="' + esc(e.photo) + '" alt="">' : '') + '<span class="row"><b style="font-size:15.5px">' + esc(e.title || '일기') + '</b><span class="sub">' + esc(dl(dk(new Date(e.t)))) + (kid().birth ? ' · D+' + (dayDiff(kid().birth, dk(new Date(e.t))) + 1) : '') + '</span></span>' + (e.memo ? '<span class="sub" style="text-align:left">' + esc(e.memo) + '</span>' : '') + '</button>'; }).join('') : '<span class="sub">첫 미소 · 첫 뒤집기 · 첫 걸음 같은 순간을 사진과 한 줄로 남겨 보시길 바랍니다.</span>')
       + '</div>';
   }
   function vBody() {
     var b = evs('body');
-    return albumCard() + '<div class="card" style="gap:8px"><div class="row"><b style="font-size:15px">몸무게</b><button type="button" class="lnk" data-q="body">+ 몸 상태</button></div>' + chart(b, 'kg', 'kg') + '</div>'
-      + '<div class="card" style="gap:8px"><b style="font-size:15px">혈압(수축기)</b>' + chart(b, 'bp1', '') + '<span class="bb-note">집에서 잰 값의 기록입니다. 진료 때 보여 주시면 도움이 될 수 있습니다.</span></div>'
-      + timeline(b.slice(0, 20), '몸 상태 기록')
+    return '<div class="card" style="gap:2px"><div class="row"><b style="font-size:15px">몸 상태 기록</b><button type="button" class="lnk" data-q="body">+ 몸 상태</button></div>'
+      + (b.length ? b.slice(0, 20).map(function (e) { return row(e, true); }).join('') : '<span class="sub">아직 기록이 없습니다. 위 단추를 누르면 바로 남습니다.</span>')
+      + '<span class="bb-note">몸무게 · 혈압 그래프는 「보고서」에서 봅니다.</span></div>'
       + '<div class="card" style="gap:8px"><div class="row"><b style="font-size:15px">일기</b><button type="button" class="lnk" data-q="diary">+ 일기</button></div><span class="sub">초음파 사진 · 처음 느낀 태동 같은 순간을 남겨 보시길 바랍니다.</span>' + evs('diary').slice(0, 10).map(row).join('') + '</div>';
+  }
+  /* 관리: 상위 이름 「관리」 아래 기록 종류별로 나눕니다(아기 — 기록 · 건강 · 성장 · 타임라인 / 예비 엄마 — 기록 · 몸 상태 · 진료 · 타임라인) */
+  function vManage(k) {
+    var L = k.kind === 'preg' ? [['log', '전체 기록'], ['body', '몸 상태'], ['visit', '진료'], ['album', '타임라인 · 수첩']] : [['log', '전체 기록'], ['health', '건강'], ['grow', '성장'], ['album', '타임라인 · 수첩']];
+    if (!L.some(function (x) { return x[0] === S.sub; })) S.sub = 'log';
+    var bar = '<div class="chips bb-sub" role="group" aria-label="관리 메뉴">' + L.map(function (x) { return '<button type="button" data-sub="' + x[0] + '"' + (S.sub === x[0] ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + x[1] + '</button>'; }).join('') + '</div>';
+    var m = S.sub === 'album' ? vAlbum() : S.sub === 'health' ? vHealth() : S.sub === 'grow' ? vGrow() : S.sub === 'body' ? vBody() : S.sub === 'visit' ? vVisit() : vLog();
+    return bar + m;
+  }
+  /* 보고서: 그래프 · 7일 요약만 모읍니다(판단은 말하지 않음) */
+  function weekCard(k) {
+    var days = []; for (var i = 6; i >= 0; i--) days.push(addDays(TODAY, -i));
+    var by = {}; evs().forEach(function (e) { var d = dk(new Date(e.t)); if (days.indexOf(d) >= 0) (by[d] = by[d] || []).push(e); });
+    var R = days.map(function (d) { var l = by[d] || []; return { d: d, f: l.filter(function (e) { return /^(breast|bottle|solid)$/.test(e.type) && !e.run; }).length, ml: l.filter(function (e) { return e.type === 'bottle' || e.type === 'pump'; }).reduce(function (a, e) { return a + (+e.ml || 0); }, 0), dp: l.filter(function (e) { return e.type === 'diaper'; }).length, sl: l.filter(function (e) { return e.type === 'sleep' && !e.run; }).reduce(function (a, e) { return a + ((e.end || e.t) - e.t); }, 0) }; });
+    var mx = Math.max.apply(0, R.map(function (r) { return r.sl; }).concat([1]));
+    return '<div class="card" style="gap:8px"><div class="row"><b style="font-size:15px">최근 7일</b><span class="sub">수유 · 분유 · 기저귀 · 잠</span></div>'
+      + '<div class="bb-week"><div class="r h"><span></span><span class="n">수유</span><span class="n">분유</span><span class="n">기저귀</span><span>잠</span><span></span></div>' + R.map(function (r) { return '<div class="r"><span class="d">' + esc(dl(r.d)) + '</span><span class="n">' + r.f + '회</span><span class="n">' + r.ml + 'ml</span><span class="n">' + r.dp + '회</span><span class="bar" title="잠"><i style="width:' + Math.round(100 * r.sl / mx) + '%"></i></span><span class="n">' + (r.sl ? (r.sl / 3600000).toFixed(1) + '시간' : '-') + '</span></div>'; }).join('') + '</div>'
+      + '<span class="bb-note">수유 횟수 · 분유와 유축 양 · 기저귀 횟수 · 잔 시간입니다. 기록한 것만 셉니다.</span></div>';
+  }
+  function vReport(k) {
+    if (k.kind === 'preg') {
+      var b = evs('body');
+      return pregBar(k)
+        + '<div class="card" style="gap:8px"><b style="font-size:15px">몸무게</b>' + chart(b, 'kg', 'kg') + '</div>'
+        + '<div class="card" style="gap:8px"><b style="font-size:15px">혈압(수축기)</b>' + chart(b, 'bp1', '') + '<span class="bb-note">집에서 잰 값의 기록입니다. 진료 때 보여 주시면 도움이 될 수 있습니다.</span></div>'
+        + '<div class="card"><div class="bb-tot"><div><b>' + evs('visit').length + '</b><span>진료</span></div><div><b>' + b.length + '</b><span>몸 상태</span></div><div><b>' + evs('diary').length + '</b><span>일기</span></div><div><b>' + (evs('bump').length + evs('scan').length) + '</b><span>사진</span></div></div></div>';
+    }
+    var g = evs('grow');
+    return weekCard(k)
+      + '<div class="card" style="gap:8px"><b style="font-size:15px">성장</b><span class="sub" style="font-weight:700">몸무게</span>' + chart(g, 'kg', 'kg') + '<span class="sub" style="font-weight:700">키</span>' + chart(g, 'cm', 'cm') + '<span class="sub" style="font-weight:700">머리둘레</span>' + chart(g, 'head', 'cm')
+      + '<span class="bb-note">성장 속도는 아기마다 다릅니다. 걱정되는 점은 영유아 건강검진이나 다니는 병원에서 상담하시길 바랍니다.</span></div>'
+      + '<div class="card" style="gap:8px"><b style="font-size:15px">체온</b>' + chart(evs('temp'), 'c', '℃') + '<span class="bb-note">집에서 잰 값의 기록입니다. 열이 나거나 걱정되면 병원에 문의하시길 바랍니다.</span></div>'
+      + (evs('body').length ? '<div class="card" style="gap:8px"><b style="font-size:15px">임신 기간 몸무게</b>' + chart(evs('body'), 'kg', 'kg') + '</div>' : '');
+  }
+  /* 설정: 예전 「육아 설정」 창을 탭 화면으로 */
+  function vSet(k) {
+    var own = !(roKid(k) || (k.own && k.own !== UID));
+    var h = '<div class="card" style="gap:8px"><b style="font-size:15px">기록장</b><span class="sub">' + esc(k.name) + ' · ' + (k.kind === 'preg' ? '예비 엄마' : '아기') + '</span>'
+      + (own ? '<button type="button" class="btn ghost" data-editkid="1">이름 · 날짜 · 사진 수정</button>' : '<span class="sub">함께 쓰는 분의 기록장이라 이 기기에서 고칠 수 없습니다.</span>')
+      + '<button type="button" class="btn ghost" data-newkid="1">기록장 더하기</button></div>'
+      + '<div class="card" style="gap:8px"><b style="font-size:15px">기록 보관</b><span class="sub">' + (D.sync && D.sync.on ? '육아 기록은 이 기기와 계정에 저장됩니다(사진은 함께 보기를 켠 것만). 가끔 파일로도 내려받아 보관하시길 바랍니다.' : '육아 기록은 이 기기에만 저장됩니다. 휴대폰을 바꾸거나 브라우저 기록을 지우면 사라질 수 있으니, 가끔 파일로 내려받아 보관하시길 바랍니다.') + '</span>'
+      + fileIn('fImport', '파일에서 불러오기 (이 기기의 기록과 합칩니다)', '', 'application/json,.json', '파일 고르기')
+      + '<button type="button" class="btn sp" data-export="1">파일로 내려받기</button></div>'
+      + syncSettings()
+      + '<a class="btn ghost" href="/pet/" style="text-decoration:none">돌봄 · 반려동물로 가기</a>';
+    if (D.sync && D.sync.on) setTimeout(shareLoad, 0);
+    return h;
   }
   function vVisit() {
     var v = evs('visit'), nx = v.filter(function (e) { return e.next && e.next >= TODAY; }).sort(function (a, b) { return a.next < b.next ? -1 : 1; })[0];
     return '<div class="card" style="gap:8px"><div class="row"><b style="font-size:15px">진료</b><button type="button" class="lnk" data-q="visit">+ 진료 기록</button></div>'
       + (nx ? '<span class="sub">다음 진료: <b>' + esc(dl(nx.next)) + '</b> · ' + dayDiff(TODAY, nx.next) + '일 남음</span>' : '<span class="sub">진료 내용과 다음 진료일을 적어 두면 여기서 알려 드립니다.</span>')
-      + v.slice(0, 20).map(row).join('') + '</div>'
+      + v.slice(0, 20).map(function (e) { return row(e, true); }).join('') + '</div>'
       + (evs('kick').length ? timeline(evs('kick').slice(0, 10), '태동 기록') : '') + planCard(kid(), 'birth');
   }
 
@@ -376,7 +423,7 @@
   function vAlbum() {
     var k = kid(), f = S.af || 'all', it = albumItems(k, { range: f === 'preg' || f === 'born' ? f : '', photo: f === 'photo' });
     var chip = function (v, l) { return '<button type="button" data-af="' + v + '"' + (f === v ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + l + '</button>'; };
-    var h = '<div class="row"><button type="button" class="lnk" data-back="1">‹ 돌아가기</button><button type="button" class="btn sp" data-bookopt="1" style="width:auto;padding:0 18px;min-height:44px">수첩 PDF 만들기</button></div>'
+    var h = '<div class="row"><b style="font-size:15px">타임라인 · 수첩</b><button type="button" class="btn sp" data-bookopt="1" style="width:auto;padding:0 18px;min-height:44px">수첩 PDF 만들기</button></div>'
       + '<div class="chips">' + chip('all', '전체') + (k.due || k.kind === 'preg' ? chip('preg', '임신 기간') : '') + (k.birth ? chip('born', '태어난 뒤') : '') + chip('photo', '사진만') + '</div>'
       + (roKid(k) ? '' : '<button type="button" class="btn ghost" data-pbulk="1" data-ds-new="2026-11-20">사진 여러 장 한꺼번에 넣기</button>');
     if (!it.length) return h + '<div class="card"><span class="sub">아직 모인 기록이 없습니다. ' + (k.kind === 'preg' ? '「만삭 사진」 · 「태아 사진」 · 「일기」' : '「사진 · 일기」') + '를 남기면 여기에 날짜순으로 쌓입니다.</span></div>';
@@ -530,7 +577,7 @@
     if (q === 'born') return bornForm();
     if (q === 'plan') { var pc = $('bbPlan-birth'); if (pc) pc.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (!kid().planId) planForm('birth'); return; }
     if (q === 'bulk') return bulkForm();
-    if (q === 'album') { S.tab = 'album'; S.af = 'all'; render(); window.scrollTo(0, 0); return; }
+    if (q === 'album') { S.tab = 'manage'; S.sub = 'album'; S.af = 'all'; render(); window.scrollTo(0, 0); return; }
     if (q === 'kick') { var kr = running('kick'); if (kr) { kr.n = (kr.n || 0) + 1; save(); render(); return; } addEv({ type: 'kick', t: Date.now(), run: true, n: 0 }); render(); return toast('태동이 느껴질 때마다 「태동 세기」를 누르시길 바랍니다'); }
     if (q === 'more') return openSheet('무엇을 기록할까요?', [['bottle', '이유식 · 유축', '양과 재료'], ['med', '투약', '약 이름 · 먹인 양 · 간격'], ['clinic', '병원', '진료 내용'], ['vax', '예방접종', '접종 · 다음 예정일'], ['grow', '성장', '키 · 몸무게 · 머리둘레'], ['diary', '일기', '사진과 한 줄']].map(function (x) { return '<button type="button" class="opt" data-q="' + x[0] + '"><i class="dot" style="background:var(--sp)"></i><span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16px">' + x[1] + '</b><span class="sub">' + x[2] + '</span></span></button>'; }).join(''));
     form(q);
@@ -555,11 +602,11 @@
     if (ed.kind === 'preg') { var dv = $('fDue').value || '', base = segv('base') || 'due'; if (base === 'lmp' && dv) { k.lmp = dv; k.due = addDays(dv, 280); k.dueSet = false; } else { k.due = dv; k.dueSet = true; } k.knew = $('fKnew').value || ''; }
     else k.birth = $('fBirth').value || '';
     var f = $('fPhoto').files && $('fPhoto').files[0]; if (f) k.photo = await compress(f);
-    if (!ed.kid) D.kids.push(k); D.cur = k.id; save(); closeSheet(); S.tab = 'today'; render(); toast(ed.kid ? '저장했습니다' : '기록장을 만들었습니다');
+    if (!ed.kid) D.kids.push(k); D.cur = k.id; save(); closeSheet(); S.tab = 'dash'; S.sub = ''; render(); toast(ed.kid ? '저장했습니다' : '기록장을 만들었습니다');
   }
   function bornForm() {
     S.edit = { born: kid().id };
-    openSheet('출산 · 육아로 전환하기', '<span class="sub">축하합니다. 이 기록장을 아기 기록장으로 바꿉니다. 지금까지의 몸 상태 · 진료 · 일기 기록과 출산 준비 계획은 그대로 가져가, 「성장」에서 「임신 기간 기록」으로 볼 수 있습니다.</span>' + F('fName', '아기 이름', '<input id="fName" type="text" maxlength="20" value="' + esc(kid().name) + '">') + F('fBirth', '태어난 날', '<input id="fBirth" type="date" value="' + TODAY + '">') + '<button type="button" class="btn sp" data-saveborn="1">아기 기록 시작</button>');
+    openSheet('출산 · 육아로 전환하기', '<span class="sub">축하합니다. 이 기록장을 아기 기록장으로 바꿉니다. 지금까지의 몸 상태 · 진료 · 일기 기록과 출산 준비 계획은 그대로 가져가, 「관리 › 성장」의 「임신 기간 기록」에서 볼 수 있습니다.</span>' + F('fName', '아기 이름', '<input id="fName" type="text" maxlength="20" value="' + esc(kid().name) + '">') + F('fBirth', '태어난 날', '<input id="fBirth" type="date" value="' + TODAY + '">') + '<button type="button" class="btn sp" data-saveborn="1">아기 기록 시작</button>');
   }
 
   /* ---------- 계정 저장 · 함께 쓰기(2026-12-20부터 · 선택) ----------
@@ -838,14 +885,6 @@
   }
 
   /* ---------- 내려받기 · 불러오기 · 설정 ---------- */
-  function settings() {
-    openSheet('설정', '<span class="sub">' + (D.sync && D.sync.on ? '육아 기록은 이 기기와 계정에 저장됩니다(사진은 함께 보기를 켠 것만). 가끔 파일로도 내려받아 보관하시길 바랍니다.' : '육아 기록은 이 기기에만 저장됩니다. 휴대폰을 바꾸거나 브라우저 기록을 지우면 사라질 수 있으니, 가끔 파일로 내려받아 보관하시길 바랍니다.') + '</span>'
-      + '<button type="button" class="btn sp" data-export="1">파일로 내려받기</button>'
-      + fileIn('fImport', '파일에서 불러오기 (이 기기의 기록과 합칩니다)', '', 'application/json,.json', '파일 고르기')
-      + syncSettings()
-      + '<a class="btn ghost" href="/pet/" style="text-decoration:none">돌봄 · 반려동물로 가기</a>');
-    if (D.sync && D.sync.on) shareLoad();
-  }
   function doExport() {
     var blob = new Blob([JSON.stringify({ app: 'galog-baby', v: 1, at: new Date().toISOString(), data: noTmp(D) })], { type: 'application/json' });
     var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'galog-육아-' + TODAY + '.json'; D.lastExport = Date.now(); save(); setTimeout(render, 300); document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); toast('파일로 내려받았습니다');
@@ -874,10 +913,11 @@
     if (b.hasAttribute('data-close')) return closeSheet();
     if (b.id === 'svBtn') return sheetSvc();
     if (b.id === 'acBtn') { location.href = '/account.html'; return; }
-    if (b.hasAttribute('data-settings')) return settings();
+    if (b.hasAttribute('data-settings')) { closeSheet(); S.tab = 'set'; window.scrollTo(0, 0); return render(); }
     if (b.hasAttribute('data-export')) return doExport();
-    if (b.hasAttribute('data-tab')) { S.tab = b.getAttribute('data-tab'); return render(); }
-    if (b.hasAttribute('data-kid')) { D.cur = b.getAttribute('data-kid'); save(); S.tab = 'today'; return render(); }
+    if (b.hasAttribute('data-tab')) { S.tab = b.getAttribute('data-tab'); window.scrollTo(0, 0); return render(); }
+    if (b.hasAttribute('data-sub')) { S.tab = 'manage'; S.sub = b.getAttribute('data-sub'); if (S.sub === 'album') S.af = S.af || 'all'; return render(); }
+    if (b.hasAttribute('data-kid')) { D.cur = b.getAttribute('data-kid'); save(); S.tab = 'dash'; S.sub = ''; return render(); }
     if (b.hasAttribute('data-newkid')) { var nk = b.getAttribute('data-newkid'); if (nk === '1') return openSheet('누구의 기록장을 더할까요?', '<button type="button" class="opt" data-newkid="baby"><i class="dot" style="background:var(--sp)"></i><b style="font-size:16px;flex:1">아기</b></button><button type="button" class="opt" data-newkid="preg"><i class="dot" style="background:var(--u-acc)"></i><b style="font-size:16px;flex:1">예비 엄마</b></button>'); return kidForm(nk); }
     if (b.hasAttribute('data-editkid')) return kidForm(null, kid());
     if (b.hasAttribute('data-savekid')) return saveKid();
@@ -885,7 +925,7 @@
     if (b.hasAttribute('data-delkid')) { if (b.getAttribute('data-armed') !== '1') { b.setAttribute('data-armed', '1'); b.textContent = '한 번 더 누르면 이 기록장과 모든 기록을 삭제합니다 · 되돌릴 수 없습니다'; return; } var id = S.edit.kid; D.kids = D.kids.filter(function (x) { return x.id !== id; }); D.ev = D.ev.filter(function (x) { return x.kid !== id; }); D.cur = D.kids[0] ? D.kids[0].id : ''; save(); closeSheet(); render(); return toast('삭제했습니다'); }
     if (b.hasAttribute('data-born')) return bornForm();
     if (b.hasAttribute('data-asklater')) { kid().bornAskOff = TODAY; save(); return render(); }
-    if (b.hasAttribute('data-saveborn')) { var k0 = kid(); k0.kind = 'baby'; k0.name = ($('fName').value || k0.name).trim().slice(0, 20); k0.birth = $('fBirth').value || TODAY; save(); closeSheet(); S.tab = 'today'; render(); return toast('아기 기록을 시작합니다'); }
+    if (b.hasAttribute('data-saveborn')) { var k0 = kid(); k0.kind = 'baby'; k0.name = ($('fName').value || k0.name).trim().slice(0, 20); k0.birth = $('fBirth').value || TODAY; save(); closeSheet(); S.tab = 'dash'; S.sub = ''; render(); return toast('아기 기록을 시작합니다'); }
     if (b.hasAttribute('data-kickend')) { var kr = running('kick'); if (kr) { kr.end = Date.now(); kr.run = false; save(); render(); toast((kr.n || 0) + '번 · ' + dur(kr.end - kr.t) + ' 기록했습니다'); } return; }
     if (b.hasAttribute('data-syncon')) return consentForm();
     if (b.hasAttribute('data-syncgo')) return syncEnable(b);
@@ -901,7 +941,7 @@
     if (b.hasAttribute('data-saveplan')) return planCreate(b, b.getAttribute('data-saveplan') === 'after' ? 'after' : 'birth');
     if (b.hasAttribute('data-task')) return taskToggle(b.getAttribute('data-task'), b.getAttribute('data-pid'));
     if (b.hasAttribute('data-af')) { S.af = b.getAttribute('data-af'); return render(); }
-    if (b.hasAttribute('data-back')) { S.tab = 'grow'; return render(); }
+    if (b.hasAttribute('data-back')) { S.tab = 'dash'; return render(); }
     if (b.hasAttribute('data-bookopt')) return bookForm();
     if (b.hasAttribute('data-pbulk')) return pbForm();
     if (b.hasAttribute('data-pbadd')) { if (S.pb && S.pb.rows.length < PB_MAX) { S.pb.rows.push(pbNew(null)); pbDraw(); } return; }

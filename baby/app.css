@@ -180,3 +180,12 @@ html.bk-on { overflow: hidden; }
 [data-pbi] input[type=date], [data-pbi] input[type=text], [data-pbi] textarea { width: 100%; box-sizing: border-box; min-height: 46px; border: 1.5px solid var(--u-hair2); border-radius: 12px; padding: 10px 14px; font: inherit; font-size: 16px; background: var(--u-surf); color: var(--u-ink); }
 [data-pbi] textarea { min-height: 70px; resize: vertical; }
 [data-pbi] .bb-seg button { flex: 1 1 auto; min-height: 40px; }
+/* 관리 하위 메뉴 · 보고서 7일 표 (2026-11-20) */
+.bb-sub{margin:2px 0 -2px}
+.bb-week{display:flex;flex-direction:column;gap:6px}
+.bb-week .r{display:grid;grid-template-columns:58px 34px 54px 42px 1fr 50px;align-items:center;gap:6px;font-size:13px;color:var(--u-ink2)}
+.bb-week .d{font-weight:700;color:var(--u-ink)}
+.bb-week .n{text-align:right;font-variant-numeric:tabular-nums}
+.bb-week .bar{height:8px;border-radius:999px;background:var(--u-hair);overflow:hidden}
+.bb-week .bar i{display:block;height:100%;background:var(--sp);border-radius:999px}
+.bb-week .r.h{font-size:11.5px;color:var(--u-mid)}

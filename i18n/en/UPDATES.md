@@ -1,3 +1,9 @@
+## v3.53.307 — Baby menu now matches Ledger and Pet (2026-11-20)
+
+- The Baby menu is now "Dashboard · Manage · Reports · Settings". In Manage, choose All records, Health, Growth (Body or Visits during pregnancy) or Timeline; charts and a 7-day summary are in Reports.
+- Ledger "Living-cost withdrawal" now keeps a history: each withdrawal is added to this month's list, where you can edit or delete it. No money actually leaves your bank account.
+- Primary buttons now sit on the same side (right or bottom) across screens.
+
 ## v3.53.306 — Add many baby photos at once (2026-11-20)
 
 - In Baby "Timeline · Book", pick several photos at once, set the date, type, title and a short note for each, and save them all together.
