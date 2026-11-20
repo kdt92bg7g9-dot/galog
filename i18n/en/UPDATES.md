@@ -1,3 +1,8 @@
+## v3.53.303 — Clearer ingredient check labels · Baby field name (2026-11-20)
+
+- Pet ingredient check results now describe what was found: "Same ingredient found", "Overlapping ingredient found", "Similar ingredient found" or "No overlapping ingredients".
+- In Baby, the pregnancy date field is now labeled more naturally.
+
 ## v3.53.302 — Clearer consent wording for baby photos (2026-11-20)
 
 - The consent wording for saving baby records and photos is now more precise (for example, noting that photos such as ultrasounds may contain health information). No additional information is collected.

@@ -1181,7 +1181,7 @@ function scanResultHTML(res, text) {
         <div class="ticks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <div class="pin" style="left:${res.pct}%"></div>
       </div>
-      <div class="gauge-scale"><span>0 안전</span><span>15 관찰</span><span>40 주의</span><span>70 회피</span><span>100</span></div>
+      <div class="gauge-scale"><span>0 없음</span><span>15 비슷함</span><span>40 겹침</span><span>70 같은 성분</span><span>100</span></div>
     </div>
 
     <div style="padding:18px 22px">
@@ -1213,7 +1213,7 @@ function scanResultHTML(res, text) {
             <div>
               <div class="what">${esc(g.label)}
                 ${g.kind === 'cross' ? `<span class="tag a" style="margin-left:4px;font-size:9.5px">비슷한 반응</span>` : ''}
-                ${g.maxPct >= 70 ? `<span class="tag r" style="margin-left:4px;font-size:9.5px">회피</span>` : ''}
+                ${g.maxPct >= 70 ? `<span class="tag r" style="margin-left:4px;font-size:9.5px">같은 성분</span>` : ''}
                 ${g.hydro ? `<span class="tag g" style="margin-left:4px;font-size:9.5px">가수분해</span>` : ''}
                 ${g.count > 1 ? `<span class="mono" style="margin-left:6px;font-size:10px;color:var(--ink-3);font-weight:400">${g.count}회 표기</span>` : ''}
               </div>

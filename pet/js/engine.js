@@ -130,9 +130,9 @@ function analyzeIngredients(text) {
 }
 
 function levelOf(pct) {
-  if (pct >= 70) return { key: 'avoid', label: '회피 권장', short: '회피', color: 'var(--signal)', bg: 'var(--signal-soft)', desc: '등록한 알러지 성분이 들어 있습니다. 먹이기 전에 수의사와 상의해 보시길 바랍니다.' };
-  if (pct >= 40) return { key: 'warn', label: '주의 필요', short: '주의', color: '#C2600F', bg: 'var(--amber-soft)', desc: '등록한 알러지와 겹치는 성분이 있습니다. 먹이기 전에 수의사와 상의해 보시길 바랍니다.' };
-  if (pct >= 15) return { key: 'watch', label: '관찰 필요', short: '관찰', color: '#8A6A1E', bg: 'var(--amber-soft)', desc: '같은 성분은 아니지만 비슷한 반응이 나올 수 있습니다. 먹인 뒤 48시간 지켜봐 주시길 바랍니다.' };
-  return { key: 'low', label: '낮음', short: '낮음', color: 'var(--ok)', bg: 'var(--ok-soft)', desc: '등록한 알러지와 겹치는 성분이 없습니다.' };
+  if (pct >= 70) return { key: 'avoid', label: '같은 성분 있음', short: '같은 성분', color: 'var(--signal)', bg: 'var(--signal-soft)', desc: '등록한 알러지 성분이 들어 있습니다. 먹이기 전에 수의사와 상의해 보시길 바랍니다.' };
+  if (pct >= 40) return { key: 'warn', label: '겹치는 성분 있음', short: '겹침', color: '#C2600F', bg: 'var(--amber-soft)', desc: '등록한 알러지와 겹치는 성분이 있습니다. 먹이기 전에 수의사와 상의해 보시길 바랍니다.' };
+  if (pct >= 15) return { key: 'watch', label: '비슷한 성분 있음', short: '비슷함', color: '#8A6A1E', bg: 'var(--amber-soft)', desc: '등록한 알러지와 비슷한 성분이 있습니다. 먹인 뒤 평소와 다른 점이 있으면 기록해 두시길 바랍니다.' };
+  return { key: 'low', label: '겹치는 성분 없음', short: '없음', color: 'var(--ok)', bg: 'var(--ok-soft)', desc: '등록한 알러지와 겹치는 성분이 없습니다.' };
 }
 

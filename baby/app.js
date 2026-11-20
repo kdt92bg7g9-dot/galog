@@ -368,7 +368,7 @@
     it = it.filter(function (x) { var born = k.birth && x.day >= k.birth; if (f.range === 'preg' && (born && x.ms !== 'born')) return false; if (f.range === 'born' && !born) return false; if (x.e && f.types && f.types.indexOf(x.e.type) < 0) return false; if (f.photo && x.e && !x.e.photo) return false; return true; });
     return it.sort(function (a, b) { return a.t - b.t; });
   }
-  function msText(k, x) { return x.ms === 'born' ? esc(k.name) + ', 만났습니다' : '임신을 알게 된 날'; }
+  function msText(k, x) { return x.ms === 'born' ? esc(k.name) + ', 만났습니다' : '임신 확인한 날'; }
   function albumCard() {
     var k = kid(), n = albumItems(k).filter(function (x) { return x.e; }).length, ph = albumItems(k).filter(function (x) { return x.e && x.e.photo; }).slice(-3);
     return '<button type="button" class="card link bb-alc" data-q="album" data-ds-new="2026-11-20"><span class="bb-thumbs">' + (ph.length ? ph.map(function (x) { return '<img src="' + esc(x.e.photo) + '" alt="">'; }).join('') : '<i>' + ICON.book + '</i>') + '</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;text-align:left"><b style="font-size:16px">타임라인 · 수첩 만들기</b><span class="sub">' + (n ? '사진 · 일기 ' + n + '개를 날짜순으로 봅니다. PDF 수첩으로도 만듭니다.' : '만삭 · 태아 사진과 일기를 남기면 날짜순으로 모입니다.') + '</span></span><span aria-hidden="true" style="color:var(--u-mid)">›</span></button>';
@@ -540,8 +540,8 @@
     openSheet(k ? '정보 수정' : (kind === 'preg' ? '예비 엄마' : '아기'), F('fName', kind === 'preg' ? '부를 이름 (태명 등)' : '이름 (별명도 됩니다)', '<input id="fName" type="text" maxlength="20" value="' + esc(k ? k.name : '') + '">')
       + (kind === 'preg' ? '<div class="fld"><span style="font-size:14.5px;font-weight:700">임신 주차를 무엇으로 셀까요?</span>' + seg('base', [['due', '출산 예정일'], ['lmp', '마지막 생리 시작일']], k && k.lmp && !k.dueSet ? 'lmp' : 'due') + '</div>'
           + F('fDue', '날짜', '<input id="fDue" type="date" value="' + esc(k ? (k.lmp && !k.dueSet ? k.lmp : k.due) || '' : '') + '">')
-          + '<span class="bb-note">임신 주차는 보통 마지막 생리 시작일로 세고, 병원에서 알려 준 출산 예정일이 있으면 그 날짜로 셉니다. 임신을 알게 된 날로는 주차를 정확히 셀 수 없습니다.</span>'
-          + F('fKnew', '임신을 알게 된 날 (선택)', '<input id="fKnew" type="date" value="' + esc(k && k.knew || '') + '">')
+          + '<span class="bb-note">임신 주차는 보통 마지막 생리 시작일로 세고, 병원에서 알려 준 출산 예정일이 있으면 그 날짜로 셉니다. 임신 확인한 날로는 주차를 정확히 셀 수 없습니다.</span>'
+          + F('fKnew', '임신 확인한 날 (선택)', '<input id="fKnew" type="date" value="' + esc(k && k.knew || '') + '">')
         : F('fBirth', '태어난 날', '<input id="fBirth" type="date" value="' + esc(k && k.birth || '') + '">'))
       + fileIn('fPhoto', '사진 (선택)', k && k.photo) + (k ? phBtn(k, 'kid:' + k.id) : '')
       + (D.sync && D.sync.on ? '<span class="bb-note">계정 저장이 켜져 있어 이 기기와 계정에 함께 저장됩니다. 사진은 함께 보기를 켠 것만 올립니다.</span>' : '<span class="bb-note">이 정보와 기록은 지금 이 기기에만 저장됩니다. 가록 서버로 보내지 않습니다.</span>')

@@ -7120,5 +7120,18 @@
  "자동으로 함께 보는 중입니다. 끄기는 내 계정 「함께 쓰기」에서 합니다": "Sharing automatically. Turn it off in My account › Shared use",
  "자동으로 함께 보는 중 · 끄기는 함께 쓰기에서": "Shared automatically · turn off in Shared use",
  "내 계정 「함께 쓰기」에서 자동으로 함께 보기를 켜 두어, 내 코스 그림은 모두 함께 봅니다.": "Automatic sharing is on in My account › Shared use, so all your route images are shared.",
- "자동으로 함께 보는 중": "Shared automatically"
+ "자동으로 함께 보는 중": "Shared automatically",
+ "0 없음": "0 none",
+ "15 비슷함": "15 similar",
+ "40 겹침": "40 overlap",
+ "70 같은 성분": "70 same ingredient",
+ "<span class=\"tag r\" style=\"margin-left:4px;font-size:9.5px\">같은 성분</span>": "<span class=\"tag r\" style=\"margin-left:4px;font-size:9.5px\">Same ingredient</span>",
+ "같은 성분 있음": "Same ingredient found",
+ "같은 성분": "Same ingredient",
+ "겹치는 성분 있음": "Overlapping ingredient found",
+ "겹침": "Overlap",
+ "비슷한 성분 있음": "Similar ingredient found",
+ "비슷함": "Similar",
+ "등록한 알러지와 비슷한 성분이 있습니다. 먹인 뒤 평소와 다른 점이 있으면 기록해 두시길 바랍니다.": "Contains an ingredient similar to a registered allergy. If anything seems unusual after feeding, note it down.",
+ "겹치는 성분 없음": "No overlapping ingredients"
 }
