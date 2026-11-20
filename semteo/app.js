@@ -33,7 +33,7 @@
     store: { name: '내 사업', c: 'var(--s-store)', s: 'var(--s-store-soft)' }
   };
   /* 가계부 분류(가계부 앱 lib/book.ts 와 같은 값 — 저장 값이라 바꾸지 않음) */
-  var EXP = [['food', '식비'], ['cafe', '카페·간식'], ['transport', '교통'], ['housing', '주거·관리'], ['living', '생활용품'], ['health', '의료·건강'], ['education', '교육'], ['leisure', '문화·여가'], ['beauty', '의류·미용'], ['event', '경조사'], ['pet', '반려동물'], ['bizexp', '사업 경비'], ['etc', '기타']];
+  var EXP = [['food', '식비'], ['cafe', '카페·간식'], ['transport', '교통'], ['housing', '주거·관리'], ['living', '생활용품'], ['health', '의료·건강'], ['education', '교육'], ['leisure', '문화·여가'], ['beauty', '의류·미용'], ['event', '경조사'], ['baby', '육아'], ['pet', '반려동물'], ['bizexp', '사업 경비'], ['etc', '기타']];
   var INC = [['salary', '급여'], ['side', '부수입'], ['biz', '사업소득'], ['allowance', '용돈'], ['finance', '이자·배당'], ['etc_in', '기타 수입']];
   var CATN = { fixed: '고정비' }; EXP.concat(INC).forEach(function (c) { CATN[c[0]] = c[1]; });
   var CATC = ['var(--s-me)', 'var(--s-plan-2)', 'var(--s-plan)', 'var(--s-give)', 'var(--u-mid2)'];
@@ -721,6 +721,12 @@
           + '<button type="button" class="lnk" data-spbud="' + esc(sp.id) + '" style="align-self:flex-start">' + (bd ? '예산 수정' : '+ 한 달 예산 정하기') + '</button></div>'; }).join('')
       + upcoming() + errNote(['book', 'shared', 'biz', 'env', 'proj', 'cal']);
   }
+  /* 이번 달 육아비(2026-11-20 대표 지시 「장부 · 캘린더 · 계획이 서로 이어져야」): 분류 「육아」 지출이 있는 달에만 보입니다. 누르면 육아 화면으로 */
+  function babyCard(v) {
+    if (!v) return '';
+    var pm = (function () { var d = new Date(YM + '-15T12:00:00'); d.setMonth(d.getMonth() - 1); var k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); return X.book.reduce(function (s, r) { return s + (r.kind === 'expense' && r.category === 'baby' && String(r.date || '').slice(0, 7) === k ? +r.amount || 0 : 0); }, 0); })();
+    return '<a class="card link" href="/baby/" data-care-direct="1" data-ds-new="2026-11-20" style="text-decoration:none;color:inherit;flex-direction:row;align-items:center;gap:12px"><i class="dot" style="background:var(--u-acc)"></i><span style="flex:1;display:flex;flex-direction:column"><span class="k">' + mLabel(YM) + ' 육아비</span><b style="font-size:20px">' + W(v) + '</b><span class="sub">' + (pm ? '지난달 ' + W(pm) : '분류 「육아」 지출의 합계입니다') + ' · 육아 기록 열기</span></span><span aria-hidden="true" style="color:var(--u-mid)">›</span></a>';
+  }
   function vMe() {
     var sp = mySpend(), inc = myIncome(), by = {};
     X.book.forEach(function (r) { if (r.kind === 'expense' && r.category !== 'bizexp' && inYM(r.date)) by[r.category] = (by[r.category] || 0) + +r.amount; });
@@ -731,7 +737,7 @@
     return '<div class="card"><button type="button" class="sdopen" data-sd="me" data-ds-new="2026-11-20" aria-label="내 지출 자세히 보기 — 분류 · 검색으로 걸러 보기"><div class="row"><span class="k">' + mLabel(YM) + ' 내 지출</span><span class="chip" style="background:var(--u-hair);color:var(--u-ink2)">나만 봅니다</span></div><b class="big">' + W(sp) + '</b>'
       + (sp ? stack(parts, sp) + legend(parts) + '<span class="sdmore">자세히 · 분류별로 보기 ›</span>' : '<span class="sub">이번 달 지출 기록이 없습니다. 아래 ＋ 기록으로 남길 수 있습니다.</span>') + '</button>'
       + '<div class="row" style="font-size:14px"><span>수입 <b class="pos">' + W(inc) + '</b></span><button type="button" class="lnk" data-mgo="book">기록 모두 보기 ›</button></div></div>'
-      + fixedCard(fx, fxs) + ipCard() + assetCard()
+      + fixedCard(fx, fxs) + babyCard(by.baby || 0) + ipCard() + assetCard()
       + (recent.length ? '<div class="card" style="gap:4px"><b style="font-size:15px">최근 기록</b>' + recent.map(function (r) { return entryRow(r); }).join('') + '</div>' : '')
       + plansBlock('me') + '<div class="grid2">' + giveTile() + '</div>' + upcoming('me') + errNote(['book', 'proj']);
   }
@@ -2699,6 +2705,15 @@
     }
     return false;
   };
+  /* 육아 화면 계획 할 일의 「지출」(2026-11-20): /semteo/?add=plancost&pid=계획&title=할 일 — 계획 지출 창을 그 계획 · 이름으로 채워 엽니다. 저장은 이용자가 누를 때만 */
+  function addOpen() {
+    var q = null; try { q = new URLSearchParams(location.search); } catch (e) { return; }
+    if (!q || q.get('add') !== 'plancost') return;
+    var pid = q.get('pid') || '', t = String(q.get('title') || '').slice(0, 120);
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    if (!ACC.project) return;
+    formPlanCost(X.proj.some(function (x) { return x.id === pid; }) ? pid : null); var ti = $('fTitle'); if (ti && t) ti.value = t.replace(/\s*\(.*\)\s*$/, '');
+  }
   /* 출산 준비 계획(2026-11-20 대표 「육아에 예비 엄마도 · 우리 계획 기능도 활용」): 육아 화면의 단추가 /semteo/?tpl=birth&due=예정일 로 보냅니다.
      「새 계획」 창을 채워 열고, 이용자가 「계획 만들기」를 누를 때만 계획과 기본 할 일을 만듭니다(할 일은 계획 안에서 고치고 지울 수 있음). */
   var TPL_BIRTH = [['임신 · 출산 진료비 지원 알아보기', -200], ['산후조리 장소 정하기', -150], ['출산휴가 · 육아휴직 일정 상의하기', -90], ['아기 옷 · 기저귀 · 젖병 준비', -42], ['아기 잠자리 준비', -42], ['카시트 준비', -28], ['출산 가방 싸기', -28], ['출생신고 (태어난 날부터 한 달 안)', 30]];
@@ -2767,7 +2782,7 @@
         var p = X.proj.filter(function (x) { return x.id === pid; })[0];
         var ri = await sb.from('ds_proj_items').insert({ proj_id: pid, type: 'cost', title: t.slice(0, 120), amount: a, paid: true, due_on: d, sort: planItems(pid).length }).select().single(); if (ri.error) throw ri.error; X.items.push(ri.data);
         if ($('fBook') && $('fBook').checked) {
-          try { await addBook('expense', d, a, 'etc', ('[' + (p ? p.title : '계획') + '] ' + t).slice(0, 80)); }
+          try { await addBook('expense', d, a, (/출산|육아|아기|임신|출생/.test((p ? p.title : '') + ' ' + t) ? 'baby' : 'etc'), ('[' + (p ? p.title : '계획') + '] ' + t).slice(0, 80)); }   /* 출산 · 육아 계획의 지출은 분류 「육아」로(2026-11-20) */
           catch (e3) { note = '계획에는 저장했지만 장부에는 남기지 못했습니다'; }
         }
       } else if (kind === 'biz') {
@@ -3040,7 +3055,7 @@
       S.mym = YM; $('gate').hidden = true; $('app').hidden = false; setSpace('all');
       window.DS_HOME = Object.assign(window.DS_HOME || {}, { sb: sb, uid: UID, access: ACC });
       window.__dsA2hsUid = UID; try { if (window.__dsA2hs) window.__dsA2hs(UID); } catch (e3) {}   /* 홈 화면 추가 · 즐겨찾기 안내(install-prompt.js)는 로그인한 뒤에만 */   /* 한 줄 기록(datasmith-qa.js)이 일정 · 메모를 바로 남기고 내 기록 이름을 읽게 */
-      await load(); render(); qaHandoff(); tplOpen();
+      await load(); render(); qaHandoff(); tplOpen(); addOpen();
       noteCounts(true).then(function () { if (NOTE.on) render();
         var nq = null; try { nq = new URLSearchParams(location.search).get('note'); } catch (e) {}
         var pq2 = null; try { pq2 = new URLSearchParams(location.search).get('plan'); } catch (e) {}

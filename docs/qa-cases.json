@@ -742,6 +742,33 @@
     "amt": 9800,
     "cat": "transport"
    }
+  },
+  {
+   "t": "기저귀 32000원",
+   "e": {
+    "svc": "asset",
+    "act": "expense",
+    "amt": 32000,
+    "cat": "baby"
+   }
+  },
+  {
+   "t": "분유 2통 58000원",
+   "e": {
+    "svc": "asset",
+    "act": "expense",
+    "amt": 58000,
+    "cat": "baby"
+   }
+  },
+  {
+   "t": "카시트 25만원",
+   "e": {
+    "svc": "asset",
+    "act": "expense",
+    "amt": 250000,
+    "cat": "baby"
+   }
   }
  ],
  "held": [

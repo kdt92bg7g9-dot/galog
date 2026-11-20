@@ -1,3 +1,10 @@
+## v3.53.288 — Photo timeline and printable keepsake book for Baby (2026-11-20)
+
+- Bump and ultrasound photos get the pregnancy week added automatically and line up with diary entries in one timeline that carries on after birth.
+- Turn the timeline into an A5 or A4 book, then save it as a PDF or print it.
+- Added a last-24-hours strip, a pregnancy week bar, a contraction timer, a check-in for mom after birth and an "After birth" to-do plan.
+- The ledger now has a Baby category, and plan to-dos can log spending or add the next date to your calendar.
+
 ## v3.53.287 — One color and one name for Care (2026-11-20)
 
 - Care for pets and Care for babies now use the same color.
