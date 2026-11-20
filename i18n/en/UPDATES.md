@@ -1,3 +1,8 @@
+## v3.53.319 — Cleaner first-time screens (2026-11-20)
+
+- The "first entry" tip no longer covers the pet sign-up screen; it appears after you finish.
+- The service switcher no longer shows a closing service you have no records in.
+
 ## v3.53.318 — Removed the interest picker after sign-up (2026-11-20)
 
 - The "What are you most interested in?" screen after sign-up is gone. You go straight to Home to choose Ledger or Care.

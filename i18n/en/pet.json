@@ -7147,5 +7147,6 @@
  " 비용": " cost",
  "<div class=\"field\" style=\"flex:1;min-width:120px\" data-ds-new=\"2026-11-20\"><label>미용 (며칠마다)</label><input class=\"input\" id=\"gr-c-cut\" inputmode=\"numeric\" maxlength=\"3\" placeholder=\"예: 45\" value=\"": "<div class=\"field\" style=\"flex:1;min-width:120px\" data-ds-new=\"2026-11-20\"><label>Grooming (every N days)</label><input class=\"input\" id=\"gr-c-cut\" inputmode=\"numeric\" maxlength=\"3\" placeholder=\"e.g. 45\" value=\"",
  "목욕·미용·빗질·양치·발톱": "Bath · grooming · brushing · teeth · nails",
- "미용한 날": "Grooming days"
+ "미용한 날": "Grooming days",
+ "가록 · 반려동물": "Galog · Pets"
 }

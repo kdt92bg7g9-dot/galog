@@ -204,6 +204,8 @@
   function coachOff() { var b = document.getElementById('ds-coach'); if (b) b.remove(); var f = document.getElementById('ds-fab'); if (f) f.classList.remove('ds-pulse'); }
   function coach() {
     if (!NEWBIE || !CORE || !S || (S.days_total || 0) > 0 || ls(1, 'ds.coach.' + SVC) || document.getElementById('ds-coach')) return;
+    /* 첫 화면 만들기(반려동물 등록 등)가 열려 있으면 띄우지 않고 기다립니다(2026-11-20 대표 지적: 등록 화면 위를 덮음) */
+    var onb = document.getElementById('onb'); if (onb && onb.getClientRects().length && getComputedStyle(onb).display !== 'none') { setTimeout(coach, 3000); return; }
     coachCss();
     var b = document.createElement('div'); b.id = 'ds-coach'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', '처음 시작 안내'); b.setAttribute('data-ds-new', '2026-11-15');
     b.innerHTML = '<b>' + esc(CORE[0]) + '로 시작합니다</b><p>' + esc(CORE[1]) + ' 다른 기능은 익숙해진 뒤에 천천히 쓰셔도 됩니다.</p><div class="r"><button type="button" class="go">첫 기록 남기기</button><button type="button" class="no">나중에</button></div>';
