@@ -1,3 +1,7 @@
+## v3.53.351 — Parenting update (2026-11-21)
+
+- Parenting is available in Korean only for now. This update adds record-based notices to its reports.
+
 ## v3.53.350 — Trends from your pet records (2026-11-21)
 
 - Pet Reports now has "Trends from your records", gathering ongoing changes like soft stool, vomiting or weight changes, and records that appeared together.

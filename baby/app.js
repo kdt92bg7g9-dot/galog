@@ -43,7 +43,7 @@
   var S = { tab: 'dash', sub: '', edit: null, tick: null };
   /* 기능 도움말(help/ctx.js)이 읽기만 하는 창(2026-11-20) */
   window.DS_BABY = { ready: function () { return !!$('view'); }, has: function () { return !!kid(); }, kind: function () { var k = kid(); return k ? k.kind : ''; },
-    own: function () { var k = kid(); return !!k && !(roKid(k) || (k.own && k.own !== UID)); }, tab: function () { return S.tab; }, n: function (t) { var k = kid(); return k ? D.ev.filter(function (e) { return e.kid === k.id && (!t || e.type === t); }).length : 0; } };
+    own: function () { var k = kid(); return !!k && !(roKid(k) || (k.own && k.own !== UID)); }, tab: function () { return S.tab; }, cur: function () { return kid(); }, ev: function () { var k = kid(); return k ? D.ev.filter(function (e) { return e.kid === k.id; }) : []; }, n: function (t) { var k = kid(); return k ? D.ev.filter(function (e) { return e.kid === k.id && (!t || e.type === t); }).length : 0; } };
   var TYPES = {
     breast: ['모유', '모'], bottle: ['분유', '분'], pump: ['유축', '유'], solid: ['이유식', '이'], diaper: ['기저귀', '기'], sleep: ['수면', '잠'],
     temp: ['체온', '열'], med: ['투약', '약'], clinic: ['병원', '병'], vax: ['예방접종', '접'], grow: ['성장', '키'], diary: ['일기', '일'],
@@ -335,16 +335,18 @@
       + '<div class="bb-week"><div class="r h"><span></span><span class="n">수유</span><span class="n">분유</span><span class="n">기저귀</span><span>잠</span><span></span></div>' + R.map(function (r) { return '<div class="r"><span class="d">' + esc(dl(r.d)) + '</span><span class="n">' + r.f + '회</span><span class="n">' + r.ml + 'ml</span><span class="n">' + r.dp + '회</span><span class="bar" title="잠"><i style="width:' + Math.round(100 * r.sl / mx) + '%"></i></span><span class="n">' + (r.sl ? (r.sl / 3600000).toFixed(1) + '시간' : '-') + '</span></div>'; }).join('') + '</div>'
       + '<span class="bb-note">수유 횟수 · 분유와 유축 양 · 기저귀 횟수 · 잔 시간입니다. 기록한 것만 셉니다.</span></div>';
   }
+  /* 기록으로 본 흐름(2026-11-21 대표 지시 — datasmith-signals.js · baby/signals.js, 이 기기 안에서만 계산) */
+  function flowCard() { return window.DS_SIGNALS ? '<div class="row" style="margin:2px 2px -4px" data-ds-new="2026-11-21"><b style="font-size:15px" id="bbFlow">기록으로 본 흐름</b></div>' + window.DS_SIGNALS.cardHtml('baby') : ''; }
   function vReport(k) {
     if (k.kind === 'preg') {
       var b = evs('body');
-      return pregBar(k)
+      return flowCard() + pregBar(k)
         + '<div class="card" style="gap:8px"><b style="font-size:15px">몸무게</b>' + chart(b, 'kg', 'kg') + '</div>'
         + '<div class="card" style="gap:8px"><b style="font-size:15px">혈압(수축기)</b>' + chart(b, 'bp1', '') + '<span class="bb-note">집에서 잰 값의 기록입니다. 진료 때 보여 주시면 도움이 될 수 있습니다.</span></div>'
         + '<div class="card"><div class="bb-tot"><div><b>' + evs('visit').length + '</b><span>진료</span></div><div><b>' + b.length + '</b><span>몸 상태</span></div><div><b>' + evs('diary').length + '</b><span>일기</span></div><div><b>' + (evs('bump').length + evs('scan').length) + '</b><span>사진</span></div></div></div>';
     }
     var g = evs('grow');
-    return weekCard(k)
+    return flowCard() + weekCard(k)
       + '<div class="card" style="gap:8px"><b style="font-size:15px">성장</b><span class="sub" style="font-weight:700">몸무게</span>' + chart(g, 'kg', 'kg') + '<span class="sub" style="font-weight:700">키</span>' + chart(g, 'cm', 'cm') + '<span class="sub" style="font-weight:700">머리둘레</span>' + chart(g, 'head', 'cm')
       + '<span class="bb-note">성장 속도는 아기마다 다릅니다. 걱정되는 점은 영유아 건강검진이나 다니는 병원에서 상담하시길 바랍니다.</span></div>'
       + '<div class="card" style="gap:8px"><b style="font-size:15px">체온</b>' + chart(evs('temp'), 'c', '℃') + '<span class="bb-note">집에서 잰 값의 기록입니다. 열이 나거나 걱정되면 병원에 문의하시길 바랍니다.</span></div>'

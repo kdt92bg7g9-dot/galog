@@ -23,7 +23,7 @@
     var o = st(), list = [];
     try { list = fn() || []; } catch (e) { list = []; }
     return list.filter(function (s) { return s && s.key && s.title && !o.off[s.type || s.key]; })
-      .sort(function (a, b) { return (a.level === 'a' ? 0 : 1) - (b.level === 'a' ? 0 : 1) || ({ watch: 0, trend: 1, combo: 2 }[a.kind] || 3) - ({ watch: 0, trend: 1, combo: 2 }[b.kind] || 3); });
+      .sort(function (a, b) { return ((b.pri || 0) - (a.pri || 0)) || (a.level === 'a' ? 0 : 1) - (b.level === 'a' ? 0 : 1) || ({ watch: 0, trend: 1, combo: 2 }[a.kind] || 3) - ({ watch: 0, trend: 1, combo: 2 }[b.kind] || 3); });
   }
 
   /* ---- 기기 안 알림함(종 모양 알림 센터가 함께 보여 줌) ---- */

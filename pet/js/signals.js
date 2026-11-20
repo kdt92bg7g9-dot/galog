@@ -21,7 +21,7 @@
 
   function rules() {
     var out = [], who = name(), P = pid();
-    function add(o) { o.svc = 'pet'; o.who = who; o.key = 'pet:' + P + ':' + o.key; o.href = '/pet/'; out.push(o); }
+    function add(o) { o.svc = 'pet'; o.who = who; o.key = 'pet:' + P + ':' + o.key; o.href = location.pathname; out.push(o); }
 
     /* 1) 혈변 · 붉은 소변 — 한 번이라도 적혔으면 바로 알림 */
     var bl = A('poops').filter(function (p) { return p.blood && T(p.ts) >= since(3); }).map(function (p) { return T(p.ts); });
