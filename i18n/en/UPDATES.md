@@ -1,3 +1,6 @@
+## v3.53.274 — Alerts at 50, 80, and 100% of your budget (2026-11-20)
+
+- If you set a monthly budget for a space in the Ledger, you’ll get a notification in the notification center and on screen when this month’s spending reaches 50, 80, and 100% of it. Each alert is sent only once.
 ## v3.53.273 — Motion on the Galog intro page (2026-11-20)
 
 - Content appears as you scroll, the spending bar and total fill in, and the one-line entry example types itself out.

@@ -1172,8 +1172,31 @@
       + '<div class="row" style="margin:2px 2px -2px"><b style="font-size:14px">자주 찾는</b><span class="sub" style="font-size:12.5px">많이 누른 단추가 앞에 옵니다</span></div>'
       + '<div class="quick" role="group" aria-label="자주 찾는 단추">' + q.map(function (x) { return '<button type="button" data-qu="' + esc(x[0]) + '" ' + x[0] + '><span class="qi" style="background:' + x[4] + ';color:' + x[3] + '"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + QIC[x[1]] + '</svg></span><b>' + x[2] + '</b></button>'; }).join('') + '</div>';
   }
+  /* 예산 구간 알림(2026-11-20 대표 「예산 대비 지출이 구간별로 도달하면 알림」): 이번 달 공간별 지출이 예산의 50 · 80 · 100%를 처음 넘을 때
+     알림 센터에 한 번 남기고(서버의 같은 열쇠는 한 번만 — 두 기기에서 열어도 한 번), 지금 화면에도 짧게 알립니다. 지난 달 · 예산 없는 공간은 보지 않습니다 */
+  var BUD_STEPS = [50, 80, 100], budT = 0;
+  function budCheck() {
+    if (!X.loaded || !X.bud) return; clearTimeout(budT);
+    budT = setTimeout(function () {
+      S.budSeen = S.budSeen || {}; var newest = null;
+      spaces().forEach(function (sp) {
+        var bd = +X.bud[sp.id] || 0; if (!bd) return; var spent = 0; try { spent = spSpend(sp) || 0; } catch (e) { return; }
+        var pc = Math.floor(spent / bd * 100);
+        BUD_STEPS.forEach(function (st) {
+          if (pc < st) return; var key = 'budget:' + sp.id + ':' + YM + ':' + st; if (S.budSeen[key]) return; S.budSeen[key] = 1;
+          var seenL = lsGet('semteo.bud.seen', {}) || {}, first = !seenL[key]; seenL[key] = 1; Object.keys(seenL).forEach(function (k) { if (k.indexOf(':' + YM + ':') < 0) delete seenL[k]; }); lsSet('semteo.bud.seen', seenL);
+          var title = sp.name + ' · ' + mLabel(YM) + ' 예산의 ' + st + '%' + (st >= 100 ? '를 넘었습니다' : '에 이르렀습니다');
+          var body = '쓴 돈 ' + W(spent) + ' / 예산 ' + W(bd) + (st >= 100 ? ' · ' + W(spent - bd) + ' 넘음' : ' · 남은 예산 ' + W(Math.max(0, bd - spent)));
+          sb.rpc('push_service_notification', { p_svc: 'asset', p_type: 'budget', p_title: title, p_body: body, p_href: '/semteo/', p_dedupe: key, p_important: st >= 100 }).then(function () {}, function () {});
+          if (first && (!newest || st > newest.st)) newest = { st: st, t: title };
+        });
+      });
+      if (newest) toast(newest.t);
+    }, 800);
+  }
   function render() {
     var v;
+    budCheck();
     if (!X.loaded) v = '<div class="card" style="align-items:center;padding:28px"><span class="sub">기록을 불러오는 중입니다</span></div>';
     else if (S.view === 'give') v = vGive();
     else if (S.view === 'plan') v = vPlan();
@@ -1477,7 +1500,7 @@
     var sp = spaces().filter(function (x) { return x.id === sid; })[0]; if (!sp) return; var k = sp.kind, cur = X.bud[sid] || 0;
     openSheet('<span class="grip"></span><div class="sh-h"><b>' + esc(sp.name) + ' · 한 달 예산</b>' + XB + '</div>'
       + F('fAmt', '한 달 예산', numIn('fAmt', cur || '', '예: 1,500,000'))
-      + '<span class="sub">' + (k === 'me' ? '내 장부의 한 달 지출(고정비 포함)과 견줍니다.' : k === 'fam' ? '가족이 보여 준 장부의 한 달 지출과 견줍니다.' : '사업의 한 달 비용과 견줍니다.') + ' 달마다 같은 예산을 씁니다.</span>'
+      + '<span class="sub">' + (k === 'me' ? '내 장부의 한 달 지출(고정비 포함)과 견줍니다.' : k === 'fam' ? '가족이 보여 준 장부의 한 달 지출과 견줍니다.' : '사업의 한 달 비용과 견줍니다.') + ' 달마다 같은 예산을 씁니다. 이번 달 지출이 예산의 50 · 80 · 100%에 이르면 알림으로 알려 드립니다.</span>'
       + '<button type="button" class="btn" data-spbud-save="' + esc(sid) + '">저장</button>'
       + (cur ? '<button type="button" class="lnk" data-spbud-save="' + esc(sid) + '" data-clear="1" style="align-self:center;color:var(--u-err)">예산 없애기</button>' : ''));
   }

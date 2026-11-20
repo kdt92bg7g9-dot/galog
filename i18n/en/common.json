@@ -5505,5 +5505,7 @@
  "택시 12,000 현금": "taxi 12,000 cash",
  "현금": "Cash",
  "관리비 230,000 이체": "maintenance fee 230,000 transfer",
- "계좌이체": "Bank transfer"
+ "계좌이체": "Bank transfer",
+ "공간마다 한 달 예산": "A monthly budget for each space",
+ "「전체」에서 공간 카드 아래 「+ 한 달 예산 정하기」로 예산을 정하면, 이번 달 지출이 예산의 50 · 80 · 100%에 이를 때 알림으로 알려 드립니다.": "Under “All,” set a budget with “+ Set a monthly budget” below a space card, and you’ll get a notification when this month’s spending reaches 50, 80, and 100% of it."
 }
