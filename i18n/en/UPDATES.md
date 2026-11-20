@@ -1,3 +1,6 @@
+## v3.53.344 — Simpler welcome page (2026-11-20)
+
+- The top of the welcome page is now simpler.
 ## v3.53.343 — Cleaner welcome page type (2026-11-20)
 
 - The welcome page now uses one clean typeface, the same as inside the app.
