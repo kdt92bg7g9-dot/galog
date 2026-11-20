@@ -27,20 +27,23 @@
   ],
   "shortcuts": [
     {
-      "name": "가록 Asset",
-      "url": "/asset/"
+      "name": "장부",
+      "url": "/semteo/"
     },
     {
-      "name": "가록 Pet",
+      "name": "돌봄",
       "url": "/pet/"
     },
     {
-      "name": "가록 CV",
-      "url": "/cv/"
-    },
-    {
-      "name": "플랜",
+      "name": "내 계정",
       "url": "/account.html"
     }
+  ],
+  "description": "돈은 장부에, 반려동물은 돌봄에. 우리 집 기록을 한곳에 남깁니다.",
+  "lang": "ko",
+  "categories": [
+    "finance",
+    "lifestyle",
+    "productivity"
   ]
 }

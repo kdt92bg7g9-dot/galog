@@ -1,3 +1,6 @@
+## v3.53.277 — A new page explains how to delete your account (2026-11-20)
+
+- One page now shows how to delete your account in the app or on the web, and how to request deletion by email if you can’t sign in.
 ## v3.53.276 — Items bought in installments are recognized right away (2026-11-20)
 
 - When you record an item as an installment expense, the item page now shows it even before the first billing day, and won’t ask you to record it again.
