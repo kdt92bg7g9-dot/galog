@@ -71,9 +71,14 @@ window.DS_PET_MEDS = (function () {
     } else if (act.length) out.push({ t: 'n', m: '투약 기록이 쌓이면 투약률을 보여 드립니다.' });
     var c = lastChange();
     if (c) {
-      var d = new Date(c.h.d + 'T00:00:00'), w = weightAround(c.h.d), txt = c.m.name + ' 투약이 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일에 바뀌었습니다(' + (c.h.dose || '-') + ' · 하루 ' + (c.h.times || []).length + '회 → ' + (c.m.dose || '-') + ' · 하루 ' + (c.m.times || []).length + '회).';
-      if (w.before && w.after) { var df = Math.round((w.after.kg - w.before.kg) * 100) / 100; txt += ' 그 뒤 몸무게는 ' + w.before.kg + 'kg → ' + w.after.kg + 'kg(' + (df > 0 ? '+' : '') + df + 'kg)입니다.'; }
-      out.push({ t: 'n', m: txt });
+      /* 실제로 달라진 것만 보여 줍니다(2026-11-21 — 「- · 하루 2회 → - · 하루 2회」처럼 같은 값이 나오던 것). 달라진 것이 없으면 이 줄을 띄우지 않습니다. */
+      var d = new Date(c.h.d + 'T00:00:00'), w = weightAround(c.h.d), ch = [], t0 = (c.h.times || []).slice().sort(), t1 = (c.m.times || []).slice().sort();
+      if ((c.h.dose || '') !== (c.m.dose || '')) ch.push('양 ' + (c.h.dose || '없음') + ' → ' + (c.m.dose || '없음'));
+      if (t0.length !== t1.length) ch.push('하루 ' + t0.length + '회 → ' + t1.length + '회');
+      else if (t0.join() !== t1.join()) ch.push('시각 ' + (t0.join(' · ') || '없음') + ' → ' + (t1.join(' · ') || '없음'));
+      var txt = ch.length ? c.m.name + ' 투약이 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일에 바뀌었습니다(' + ch.join(', ') + ').' : '';
+      if (txt && w.before && w.after) { var df = Math.round((w.after.kg - w.before.kg) * 100) / 100; txt += ' 그 뒤 몸무게는 ' + w.before.kg + 'kg → ' + w.after.kg + 'kg(' + (df > 0 ? '+' : '') + df + 'kg)입니다.'; }
+      if (txt) out.push({ t: 'n', m: txt });
     }
     return out;
   }

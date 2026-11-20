@@ -316,20 +316,20 @@ window.DS_PET_HEALTH = (function () {
     <div class="card">${barChart(walkDays, '분')}</div>
 
     <div class="sec-head" id="h-poop" style="scroll-margin-top:70px"><h2>대변 형태 기록</h2><span class="rule"></span><span class="side"><button class="linkbtn" data-act="h-poop-add">＋ 추가</button> <button class="linkbtn" data-act="b-open" data-v="poops">일괄 관리</button></span></div>
-    <div class="card">${pst.rows.length ? `<div class="h-rows">${pst.rows.slice(0, 12).map(p => rowHtml('poop', p)).join('')}</div>` : '<div class="h-empty">아직 기록이 없습니다.</div>'}</div>
+    <div class="card h-list">${pst.rows.length ? `<div class="h-rows">${pst.rows.slice(0, 12).map(p => rowHtml('poop', p)).join('')}</div>` : '<div class="h-empty">아직 기록이 없습니다.</div>'}</div>
 
     <div class="sec-head"><h2>소변 pH 변화 <span style="font-weight:400;font-size:11px;color:var(--ink-3)">— 측정한 날짜만</span></h2><span class="rule"></span><span class="side"><button class="linkbtn" data-act="h-utest-add">＋ pH 검사</button> <button class="linkbtn" data-act="b-open" data-v="utests">일괄 관리</button></span></div>
     <div class="card">${lineChart(phPts, 'pH', '#42544E')}${pe.tests.length ? `<div class="h-rows" style="margin-top:10px">${pe.tests.slice(0, 8).map(t => rowHtml('utest', t)).join('')}</div>` : ''}</div>
 
     <div class="sec-head"><h2>소변 · 배뇨 기록</h2><span class="rule"></span><span class="side"><button class="linkbtn" data-act="h-pee-add">＋ 추가</button> <button class="linkbtn" data-act="b-open" data-v="pees">일괄 관리</button></span></div>
-    <div class="card">${pe.rows.length ? `<div class="h-rows">${pe.rows.slice(0, 12).map(p => rowHtml('pee', p)).join('')}</div>` : '<div class="h-empty">아직 기록이 없습니다.</div>'}</div>
+    <div class="card h-list">${pe.rows.length ? `<div class="h-rows">${pe.rows.slice(0, 12).map(p => rowHtml('pee', p)).join('')}</div>` : '<div class="h-empty">아직 기록이 없습니다.</div>'}</div>
 
     <div class="sec-head"><h2>건강 인사이트</h2><span class="rule"></span></div>
-    <div class="card h-card">${ins.map(i => `<div class="alert ${i.t === 'r' ? 'r' : i.t === 'a' ? 'a' : i.t === 'g' ? 'g' : 'n'}" style="margin-bottom:8px"><span class="ai">${i.t === 'r' ? '▲' : i.t === 'a' ? '!' : 'i'}</span><div>${esc(i.m)}</div></div>`).join('') || '<div class="h-empty">기록이 더 쌓이면 건강 분석을 보여 드립니다.</div>'}
+    <div class="card h-card h-ins">${ins.map(i => `<div class="alert ${i.t === 'r' ? 'r' : i.t === 'a' ? 'a' : i.t === 'g' ? 'g' : 'n'}" style="margin-bottom:8px"><span class="ai">${i.t === 'r' ? '▲' : i.t === 'a' ? '!' : 'i'}</span><div>${esc(i.m)}</div></div>`).join('') || '<div class="h-empty">기록이 더 쌓이면 건강 분석을 보여 드립니다.</div>'}
       <div class="tiny" style="color:var(--ink-3);margin-top:6px">${esc(DISCLAIMER)} 품종·나이·체형 정보가 부족해서 적정 체중이나 비만인지는 판단하지 않습니다.</div></div>
 
     <div class="sec-head"><h2>건강 기록 내역</h2><span class="rule"></span><span class="side"><label class="h-check" style="margin-right:10px"><input type="checkbox" id="hSelAll" data-act="h-sel-all"> 전체 선택</label><span class="mono">${merged.length}건</span></span></div>
-    <div class="card">${merged.length ? `<div class="h-rows">${merged.map(x => rowHtml(x.k, x.r, true)).join('')}</div>` : '<div class="h-empty">이 기간의 기록이 없습니다.</div>'}</div>`;
+    <div class="card h-list">${merged.length ? `<div class="h-rows">${merged.map(x => rowHtml(x.k, x.r, true)).join('')}</div>` : '<div class="h-empty">이 기간의 기록이 없습니다.</div>'}</div>`;
   }
   function rowHtml(kind, r, selOn) {
     const d = dt(r.ts);
@@ -343,7 +343,7 @@ window.DS_PET_HEALTH = (function () {
       <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600">${label}</div>
         <div class="tiny" style="color:var(--ink-3)">${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} ${hhmm(d)} · ${sub}${r.memo ? ` · ${esc(r.memo)}` : ''}</div>
         ${r.photo ? `<img src="${r.photo}" alt="기록 사진" style="max-width:120px;border-radius:6px;border:1px solid var(--line);margin-top:6px">` : ''}</div>
-      <div style="display:flex;gap:6px"><button class="linkbtn" data-act="${acts[0]}" data-v="${r.id}">수정</button><button class="linkbtn" data-act="${acts[1]}" data-v="${r.id}" style="color:var(--signal)">삭제</button></div></div>`;
+      <div class="h-acts"><button class="h-ab" data-act="${acts[0]}" data-v="${r.id}">수정</button><button class="h-ab del" data-act="${acts[1]}" data-v="${r.id}">삭제</button></div></div>`;
   }
 
   /* ---------- 개별 등록 메뉴 · 내역 다중 선택 · 일괄 작업 (v2.2.0) ---------- */

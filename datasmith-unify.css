@@ -389,6 +389,26 @@ html[data-ds-service="pet"] .card,html[data-ds-service="pet"] .ds-hubc,html[data
 html[data-ds-service="pet"] .h-card .h-cell{background:var(--u-surf)!important;border:1px solid var(--u-hair)!important;border-radius:18px!important;padding:16px!important;box-shadow:none!important}
 html[data-ds-service="pet"] .h-card .h-cell .k{font-size:13px!important;color:var(--u-ink2)!important}
 html[data-ds-service="pet"] .h-card .h-cell .v{font-size:16px!important;font-weight:700!important}
+/* 돌봄 건강 보고서 카드 안쪽 여백 · 수정 · 삭제 단추 · 인사이트 한 모양(2026-11-21 대표 지적 「좌우 간격 필요, 디자인 개선」) */
+html[data-ds-service="pet"] .h-card{padding:14px!important}
+html[data-ds-service="pet"] .h-card .h-grid{gap:10px!important}
+html[data-ds-service="pet"] .h-list{padding:4px 0!important}
+html[data-ds-service="pet"] .h-rows .act-row{padding:14px 16px!important;gap:12px;align-items:center}
+html[data-ds-service="pet"] .h-list .h-empty{padding:16px}
+html[data-ds-service="pet"] .h-list .act-row .act-ic{flex:none}
+html[data-ds-service="pet"] .h-acts{display:flex;gap:6px;flex:none}
+html[data-ds-service="pet"] .h-ab{all:unset;box-sizing:border-box;cursor:pointer;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--u-hair2);background:var(--u-surf);color:var(--u-ink2);font-size:13px;font-weight:700;display:inline-flex;align-items:center}
+html[data-ds-service="pet"] .h-ab:hover{border-color:var(--u-ink2)}html[data-ds-service="pet"] .h-ab:focus-visible{outline:2px solid var(--u-acc);outline-offset:2px}
+html[data-ds-service="pet"] .h-ab.del{color:var(--u-acc);border-color:color-mix(in srgb,var(--u-acc) 35%,transparent);background:var(--u-soft2,transparent)}
+html[data-ds-service="pet"] .h-ins .alert{display:flex!important;align-items:center!important;gap:12px!important;padding:12px 14px!important;border-radius:14px!important;font-size:14px!important;line-height:1.55!important;background:var(--u-bg)!important;border:1px solid var(--u-hair)!important;color:var(--u-ink)!important;margin-bottom:8px!important}
+html[data-ds-service="pet"] .h-ins .alert .ai{flex:0 0 26px!important;width:26px;height:26px;margin:0!important;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;font-style:normal;background:var(--u-surf);border:1.5px solid var(--u-hair2);color:var(--u-ink2)}
+html[data-ds-service="pet"] .h-ins .alert.a{background:color-mix(in srgb,var(--u-warn) 10%,var(--u-surf))!important;border-color:color-mix(in srgb,var(--u-warn) 35%,transparent)!important}
+html[data-ds-service="pet"] .h-ins .alert.a .ai{border-color:var(--u-warn);color:var(--u-warn)}
+html[data-ds-service="pet"] .h-ins .alert.r{background:var(--u-soft)!important;border-color:color-mix(in srgb,var(--u-acc) 40%,transparent)!important}
+html[data-ds-service="pet"] .h-ins .alert.r .ai{border-color:var(--u-acc);color:var(--u-acc)}
+html[data-ds-service="pet"] .h-ins .alert.g .ai{border-color:var(--u-ok,#3F7A5A);color:var(--u-ok,#3F7A5A)}
+html[data-ds-service="pet"] .h-ins>.tiny{margin-top:10px!important;font-size:12.5px;line-height:1.6}
+@media (max-width:380px){html[data-ds-service="pet"] .h-list .act-row{flex-wrap:wrap}html[data-ds-service="pet"] .h-list .h-acts{margin-left:auto}}
 html[data-ds-service="pet"] .sec-head h2{font-size:15px!important;font-weight:800!important}
 /* 누른 뒤 남는 굵은 테두리는 키보드로 움직일 때만(장부 · 돌봄 공통) */
 html .ds-tabs button:focus:not(:focus-visible),html .tabs button:focus:not(:focus-visible),html .ds-chiprow button:focus:not(:focus-visible){outline:none}

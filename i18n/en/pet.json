@@ -2273,7 +2273,7 @@
  "<div class=\"sec-head\"><h2 data-fold-label=\"급여·증상\">급여 · 증상 연관 분석</h2><span class=\"rule\"></span></div><div class=\"card\" style=\"padding:16px 18px\">": "",
  "<div class=\"empty\" style=\"padding:14px\"><p style=\"line-height:1.65\">급여 기록(사료·간식·수제, 섞어 먹이면 각각 기록)과 행동 기록(긁기·핥기·구토 등)이 함께 쌓이면, 어떤 성분을 먹은 뒤 증상이 많았는지 자동으로 비교해 보여 드립니다.<br>기록이 많을수록 분석이 더 정확해집니다.</p></div>": "",
  "<div style=\"font-size:14px;font-weight:700;letter-spacing:-.02em\">오늘 하루</div>": "",
- "회": "",
+ "회": "×/day",
  "평소의 ": "",
  "지금까지": "So far",
  "<p style=\"margin:0 0 8px;font-size:13px;line-height:1.65\">오늘 증상 ": "",
@@ -7158,5 +7158,8 @@
  "알러지 ": "Allergies: ",
  "<div class=\"tiny muted\">체중 미입력</div>": "<div class=\"tiny muted\">No weight yet</div>",
  "자동으로 함께 보는 중입니다. 사람마다 켜고 끄기는 내 계정 「함께 쓰기」에서 합니다": "Shared automatically. Turn it on or off for each person in Account > Sharing",
- "내 계정 「함께 쓰기」에서 자동으로 함께 보기를 켜 두었습니다. 누구에게 보일지는 사람마다 그곳에서 정합니다.": "Automatic sharing is on in Account > Sharing. Choose who can see it for each person there."
+ "내 계정 「함께 쓰기」에서 자동으로 함께 보기를 켜 두었습니다. 누구에게 보일지는 사람마다 그곳에서 정합니다.": "Automatic sharing is on in Account > Sharing. Choose who can see it for each person there.",
+ "양 ": "dose ",
+ "시각 ": "times ",
+ "하루 ": "daily "
 }

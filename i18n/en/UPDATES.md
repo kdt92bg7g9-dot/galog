@@ -1,3 +1,8 @@
+## v3.53.347 — Pet health report polish (2026-11-21)
+
+- Health report cards now have proper inner spacing, with clearer edit and delete buttons on each record. Health insights share one consistent look.
+- "Medication changed" now appears only when the dose, count, or times actually changed.
+
 ## v3.53.346 — Site verification tidy-up (2026-11-21)
 
 - Nothing changes on screen. We added site verification info to the welcome and sign-in pages.
