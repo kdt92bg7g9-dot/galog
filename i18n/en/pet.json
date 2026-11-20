@@ -7133,5 +7133,19 @@
  "비슷한 성분 있음": "Similar ingredient found",
  "비슷함": "Similar",
  "등록한 알러지와 비슷한 성분이 있습니다. 먹인 뒤 평소와 다른 점이 있으면 기록해 두시길 바랍니다.": "Contains an ingredient similar to a registered allergy. If anything seems unusual after feeding, note it down.",
- "겹치는 성분 없음": "No overlapping ingredients"
+ "겹치는 성분 없음": "No overlapping ingredients",
+ "방문 미용": "Mobile groomer",
+ "전체 미용": "Full groom",
+ "부분 미용": "Partial groom",
+ "위생 미용": "Sanitary trim",
+ "얼굴 정리": "Face trim",
+ "발 정리": "Paw trim",
+ "예: 여름이라 짧게, 얼굴은 둥글게": "e.g. Short for summer, round face",
+ "\"><input class=\"input\" id=\"gr-cost\" inputmode=\"numeric\" maxlength=\"11\" data-comma placeholder=\"비용(원) 예: 50,000\" style=\"margin-top:8px\" value=\"": "\"><input class=\"input\" id=\"gr-cost\" inputmode=\"numeric\" maxlength=\"11\" data-comma placeholder=\"Cost (KRW) e.g. 50,000\" style=\"margin-top:8px\" value=\"",
+ "\"><div class=\"tiny muted\" style=\"margin-top:6px\">비용을 적으면 저장한 뒤 장부에도 지출로 남길지 여쭙니다.</div>": "\"><div class=\"tiny muted\" style=\"margin-top:6px\">If you enter a cost, we will ask whether to also add it to Ledger as an expense after saving.</div>",
+ "한 것": "What was done",
+ " 비용": " cost",
+ "<div class=\"field\" style=\"flex:1;min-width:120px\" data-ds-new=\"2026-11-20\"><label>미용 (며칠마다)</label><input class=\"input\" id=\"gr-c-cut\" inputmode=\"numeric\" maxlength=\"3\" placeholder=\"예: 45\" value=\"": "<div class=\"field\" style=\"flex:1;min-width:120px\" data-ds-new=\"2026-11-20\"><label>Grooming (every N days)</label><input class=\"input\" id=\"gr-c-cut\" inputmode=\"numeric\" maxlength=\"3\" placeholder=\"e.g. 45\" value=\"",
+ "목욕·미용·빗질·양치·발톱": "Bath · grooming · brushing · teeth · nails",
+ "미용한 날": "Grooming days"
 }

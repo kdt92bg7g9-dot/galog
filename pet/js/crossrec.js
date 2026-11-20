@@ -102,5 +102,20 @@
         }, function () { no('vet'); });
     });
   }
-  window.PetCross = { offerWalk: offerWalk, offerVet: offerVet };
+  /* 7) 그 밖의 반려동물 비용(미용 · 미용실 목욕 등) → 장부 — 진료비와 같은 방식(2026-11-20 대표 지시 「비용 적는 기능은 다 가계부에」) */
+  function offerCost(o) {
+    if (!o || !(+o.amt > 0) || muted(o.key || 'cost')) return;
+    access().then(function (a) {
+      if (a.asset !== true) return;
+      var amt = Math.round(+o.amt), memo = String(o.memo || '반려동물').slice(0, 60);
+      card('장부에도 지출로 남기시겠습니까?', (o.what || '비용') + ' ' + amt.toLocaleString('ko-KR') + '원을 장부 「반려동물」 지출 칸에 채워 드립니다. 저장은 장부 화면에서 확인한 뒤 누르시면 됩니다.', '장부에 채우기',
+        function () {
+          yes(o.key || 'cost'); close();
+          var d = /^\d{4}-\d{2}-\d{2}$/.test(o.date || '') ? o.date : '';
+          try { localStorage.setItem('ds.qa', JSON.stringify({ svc: 'asset', act: 'expense', amt: amt, memo: memo, cat: 'pet', date: d, day: d, t: memo, at: Date.now(), v: 2 })); } catch (e) {}
+          location.href = '/semteo/';
+        }, function () { no(o.key || 'cost'); });
+    });
+  }
+  window.PetCross = { offerWalk: offerWalk, offerVet: offerVet, offerCost: offerCost };
 })();

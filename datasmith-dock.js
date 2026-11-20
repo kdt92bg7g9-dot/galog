@@ -49,7 +49,11 @@
   function hits() {
     var list = items.slice(); var fab = document.getElementById('ds-fab'); if (fab && fab.classList.contains('on')) list.push(fab);
     list.forEach(function (e) { e.classList.remove('ds-dock-hit'); });
-    list.forEach(function (e) { if (under(e)) e.classList.add('ds-dock-hit'); });
+    list.forEach(function (e) {
+      /* BETA 알약은 숨기지 않고 겹치지 않는 자리까지 위로 올립니다(2026-11-20 — 홈 · 소개 화면 맨 아래 링크 위에 있어 늘 숨던 것) */
+      if (e.id === 'ds-beta-pill') { e.style.transform = ''; for (var k = 1; k <= 8 && under(e); k++) e.style.transform = 'translateY(' + (-40 * k) + 'px)'; if (under(e)) { e.style.transform = ''; e.classList.add('ds-dock-hit'); } return; }
+      if (under(e)) e.classList.add('ds-dock-hit');
+    });
   }
   var ht = 0; function queueHits() { clearTimeout(ht); ht = setTimeout(hits, 160); }
   function set(v) { if (v === off) return; off = v; document.body.classList.toggle('ds-dock-off', v); }

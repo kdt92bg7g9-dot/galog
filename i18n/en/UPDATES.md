@@ -1,3 +1,9 @@
+## v3.53.304 — Pet grooming visits · costs go to Ledger (2026-11-20)
+
+- Pet grooming now includes "Grooming": record where it was done, the cost and what was done, and set how often.
+- When you enter a grooming or groomer bath cost, we ask whether to also add it to Ledger as an expense (you confirm and save in Ledger).
+- The BETA badge now also shows on the home and welcome pages.
+
 ## v3.53.303 — Clearer ingredient check labels · Baby field name (2026-11-20)
 
 - Pet ingredient check results now describe what was found: "Same ingredient found", "Overlapping ingredient found", "Similar ingredient found" or "No overlapping ingredients".

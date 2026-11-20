@@ -18,7 +18,7 @@
     vax: { date: '접종 뒤 3일', key: '접종 종류', name: '접종 이름', months: '-:주기', nextDue: '-:다음 날짜', hospital: '-:병원 이름', vet: '-', dose: '-:회차', note: '메모 낱말', photo: '-:사진', id: '-', by: '-' },
     meds: { name: '약 이름', dose: '-:용량 글', times: '-:시각', start: '-', end: '-', memo: '메모 낱말', hist: '-', id: '-', dayTimes: '-', follow: '-' },
     medLogs: { ts: '투약한 날', day: '투약한 날', medId: '약 이름', slot: '-:시각', st: '먹임', id: '-', by: '-' },
-    grooms: { ts: '날짜', kind: '목욕·빗질·양치·발톱', how: '집·미용실', tangle: '털 엉킴', shed: '털 빠짐(결과)', eyeGunk: '눈곱(결과)', tear: '눈물 자국(결과)', ear: '귀 상태(결과)', paws: '-:어느 발을 정리했는지(발마다 다르지 않아 날 단위로만 씀)', nailLen: '발톱이 길었음', bleed: '발톱 피(결과)', pad: '발바닥 상태(결과)', toes: '발가락 사이 상태(결과)', shop: '-:가게 이름', cost: '-:비용', products: '사용 제품 종류', prodText: '-:제품 이름', withs: '함께 한 관리', skin: '피부 상태(결과)', tartar: '치석(결과)', gum: '잇몸(결과)', note: '메모 낱말', id: '-', by: '-' },
+    grooms: { ts: '날짜', kind: '목욕·미용·빗질·양치·발톱', how: '집·미용실', tangle: '털 엉킴', shed: '털 빠짐(결과)', eyeGunk: '눈곱(결과)', tear: '눈물 자국(결과)', ear: '귀 상태(결과)', paws: '-:어느 발을 정리했는지(발마다 다르지 않아 날 단위로만 씀)', nailLen: '발톱이 길었음', bleed: '발톱 피(결과)', pad: '발바닥 상태(결과)', toes: '발가락 사이 상태(결과)', shop: '-:가게 이름', cost: '-:비용', products: '사용 제품 종류', prodText: '-:제품 이름', withs: '함께 한 관리', skin: '피부 상태(결과)', tartar: '치석(결과)', gum: '잇몸(결과)', note: '메모 낱말', id: '-', by: '-' },
     visits: { date: '병원 간 날', hospital: '-:병원 이름', reason: '진료 이유 낱말', diagnosis: '진단 낱말', cost: '-:비용', note: '메모 낱말', id: '-' },
     acts: { ts: '날짜', type: '외부 활동 종류', title: '-:제목', place: '장소 낱말', durationMin: '외부 활동 시간', note: '메모 낱말', id: '-', by: '-' }
   };
@@ -43,7 +43,7 @@
       water: { label: '음수량', kind: 'num', unit: 'ml' }, peeN: { label: '소변 횟수', kind: 'num', unit: '회' }, walkPotty: { label: '산책 중 배변·배뇨' },
       phHigh: { label: '소변 pH 7.5 이상' }, wUp: { label: '몸무게가 늘어난 기록' }, wDown: { label: '몸무게가 줄어든 기록' }, bcsHigh: { label: '체형 점수 높음' },
       vax3: { label: '접종 뒤 3일 안' }, med: { label: '투약한 날', streak: true },
-      bath: { label: '목욕한 날' }, nail: { label: '발톱 정리한 날' }, nailLong: { label: '발톱이 길었던 날' }, tangle: { label: '털이 많이 엉킨 날' }, brush: { label: '빗질한 날' }, teeth: { label: '양치한 날' }, salon: { label: '미용실 방문' },
+      bath: { label: '목욕한 날' }, cut: { label: '미용한 날' }, nail: { label: '발톱 정리한 날' }, nailLong: { label: '발톱이 길었던 날' }, tangle: { label: '털이 많이 엉킨 날' }, brush: { label: '빗질한 날' }, teeth: { label: '양치한 날' }, salon: { label: '미용실 방문' },
       visit: { label: '병원 간 날' }, act: { label: '외부 활동이 있던 날' }, actMin: { label: '외부 활동 시간', kind: 'num', unit: '분' }
     };
     arr('walks').forEach(function (w) {
@@ -97,7 +97,7 @@
     var medName = {}; arr('meds').forEach(function (m) { medName[m.id] = m.name; });
     arr('medLogs').forEach(function (l) { if (l.st && l.st !== 'given') return; var t = T(l.ts || l.day); flag(t, 'med'); var nm = medName[l.medId]; if (nm) { var key = 'med:' + nm; meta[key] = meta[key] || { label: nm + ' 먹인 날' }; flag(t, key); } });
     arr('grooms').forEach(function (g) {
-      var t = T(g.ts); if (g.kind === 'bath') flag(t, 'bath'); if (g.kind === 'brush') flag(t, 'brush'); if (g.kind === 'teeth') flag(t, 'teeth');
+      var t = T(g.ts); if (g.kind === 'bath') flag(t, 'bath'); if (g.kind === 'brush') flag(t, 'brush'); if (g.kind === 'teeth') flag(t, 'teeth'); if (g.kind === 'cut') flag(t, 'cut');
       if (/미용실/.test(g.how || '') || g.shop) flag(t, 'salon');
       (g.products || []).forEach(function (p) { var key = 'gp:' + p; meta[key] = meta[key] || { label: p + ' 사용' }; flag(t, key); });
       (g.withs || []).forEach(function (p) { var key = 'gw:' + p; meta[key] = meta[key] || { label: p + ' 한 날' }; flag(t, key); });

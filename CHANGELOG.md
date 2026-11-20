@@ -1,3 +1,8 @@
+## v3.53.304 (2026-11-20)
+- 돌봄 그루밍 「미용」(cut) 추가(대표 지시 「여기에 미용도」): 어디서(미용실 방문 · 방문 미용 · 보호자가 직접) · 가게 · 비용 · 한 것 · 피부 상태 · 특이사항, 주기 cutDays. groom.js KINDS · label · cfg · 카드 · 기록 줄, insight.js(cut 「미용한 날」), bulk.js GROOM_KEY. 서버 주기 알림(ds_pet_groom_due_notifications)은 목욕 · 양치 · 빗질 · 발톱만 — 미용 주기 알림은 아직 없음. 한 줄 기록의 「미용」은 사람 미용실과 섞여 넣지 않음.
+- 비용 → 장부(대표 지시 「비용 적는 기능은 다 가계부에」): crossrec.js offerCost(진료비 offerVet 과 같은 방식 — ds.qa 로 장부 지출 창을 채워 열고 저장은 이용자). 미용 · 미용실 목욕 비용을 새로 적으면 물음. 돌봄의 비용 칸은 진료비 · 그루밍 비용 두 곳뿐(둘 다 연결됨).
+- BETA 알약: datasmith-dock.js 가 아래 링크와 겹치는 떠 있는 단추를 투명하게 하던 규칙 때문에 홈(맨 아래 운영자 정보 · 약관 링크) 에서 늘 안 보이던 것 → 알약은 숨기지 않고 겹치지 않는 자리까지 40px 씩 올림. welcome.html 에 datasmith-beta.js(BETA-REMOVABLE).
+
 ## v3.53.303 (2026-11-20)
 - 다락(attic/) 만듦(대표 「분산되면 찾기 어렵다 — 다 때려놓자」, everwalk.app 주소 반납 · 가입 0명): Everwalk 를 통째로 옮김 — pet/everwalk → attic/everwalk/meadow-src, scripts/everwalk → attic/everwalk/build-tools, admin-everwalk.html · pet/js/everwalk-move.js 도. 마지막 everwalk.app 완성본(Care 포함) site-2026-11-20. 배포 제외(pages.yml), 점검 도구 · i18n 목록에서도 제외. 관리자 메뉴 「everwalk.app 관리」 · 평가 관리의 Everwalk 안내 줄 · pet/index.html 의 everwalk-move 줄 뺌. 서버 everwalk_* 표 · 함수는 그대로. 목록 · 되살리는 법 attic/README.md.
 - Everwalk Care 내림(대표 지시): scripts/everwalk/build.py CARE=False(/care/ 안 만듦), branch.html 돌봄 카드 · 「Back」 빼고 들판 · Tailstar 고르기 바로, about.kr.html 「두 가지 걸음」, manifest 설명에서 돌봄 기록 뺌. everwalk 저장소에 올림(care 55개 파일 빠짐). pet/js/everwalk-move.js 꺼 둠(돌아갈 곳이 없어 묻지 않음). 계정 · 기록은 그대로.
