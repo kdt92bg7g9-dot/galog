@@ -1,3 +1,6 @@
+## v3.53.342 — Add from your connections (2026-11-20)
+
+- "Add" in a Ledger space now lets you pick from people you're already connected with.
 ## v3.53.341 — Easier sharing with family and coworkers (2026-11-20)
 
 - Add people to a family or business space in Ledger with "Add". Connected people who have turned on ledger sharing are added right away, no invite needed.
