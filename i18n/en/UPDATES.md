@@ -1,3 +1,7 @@
+## v3.53.275 — Set a goal and see how much to save each month (2026-11-20)
+
+- In each Ledger space, set a goal like buying a home, a trip, or an emergency fund with an amount and a period, and we’ll use your last three months of income and spending to show how much to save each month and which spending to cut.
+- Business spaces use business goals such as growing profit, opening a new branch, growing sales, or cutting costs. These calculations are for reference.
 ## v3.53.274 — Alerts at 50, 80, and 100% of your budget (2026-11-20)
 
 - If you set a monthly budget for a space in the Ledger, you’ll get a notification in the notification center and on screen when this month’s spending reaches 50, 80, and 100% of it. Each alert is sent only once.
