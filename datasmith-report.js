@@ -1,4 +1,6 @@
-/* 가록 오류 보고 — 화면에 「못했습니다·실패」 같은 문구가 뜨면 그 옆에 「가록팀에 보고하기」 버튼을 보여 줍니다.
+/* 가록 오류 보고 · 의견 보내기 — ① 화면에 「못했습니다·실패」 같은 문구가 뜨면 그 옆에 「가록팀에 보고하기」 버튼을, ② 각 화면의 카드 아래에 작은 「의견 · 오류 보내기」를 보여 줍니다(2026-11-20 대표 지시).
+ *  - 의견을 적어 보내면, 최근 10분 안에 잡힌 오류 코드 · 실패한 요청이 있으면 함께, 없으면 「어느 기능(화면 · 탭 · 카드 · 요소 위치 · 불러온 코드 판)」인지를 함께 보냅니다 — 받은 메일을 그대로 붙여 넣으면 바로 고칠 수 있게.
+ *  - 서버(ds_error_report)가 운영 문의함 hello@galog.kr 로 메일을 보냅니다(notify-run). 로그인 전이거나 서버 접수가 안 되면 메일 앱으로 hello@galog.kr 에 보냅니다.
  *  - 이용자가 버튼을 누르고, 보낼 내용을 확인한 뒤 「보내기」를 눌러야만 전송됩니다. (자동 전송 없음)
  *  - 보내는 내용: 화면 문구, 서비스·화면 주소(경로만), 앱 버전, 오류 메시지·코드 위치, 실패한 요청(주소 경로·상태·오류 문구), 브라우저 종류, 계정 ID.
  *    이메일 주소·비밀번호·입력한 내용·주소 뒤 인자(쿼리)·토큰은 보내지 않고, 보일 법한 값은 가려서 보냅니다.
@@ -50,16 +52,51 @@
   } catch (e) {}
 
   /* ---------- 보낼 내용 만들기 ---------- */
-  function svcKey() { var m = /^\/(asset|pet|cv|workout|business|envelope)(\/|$)/.exec(P); return m ? m[1] : 'os'; }
-  function build(msg) {
+  function svcKey() { var m = /^\/(asset|pet|cv|workout|business|envelope|semteo|ledger|baby|care|closed-test)(\/|$)/.exec(P); if (!m) return 'os'; return ({ semteo: 'ledger', 'closed-test': 'os' })[m[1]] || m[1]; }
+  /* ---------- 어느 기능인지(의견을 보낼 때) ---------- */
+  function txt(n, k) { return clip(red(String((n && (n.innerText || n.textContent)) || '').replace(/\s+/g, ' ').trim()), k || 60); }
+  function cssPath(n) {
+    var out = [], i = 0;
+    while (n && n.nodeType === 1 && n !== document.body && i < 5) {
+      var t = n.tagName.toLowerCase();
+      if (n.id && !/^ds-rp/.test(n.id)) { out.unshift(t + '#' + n.id); break; }
+      var c = String(n.className || '').split(/\s+/).filter(function (x) { return x && !/^(on|rv|on-v|fade-in|go|js)$/.test(x); }).slice(0, 2).join('.');
+      var k = 1, sb = n; while ((sb = sb.previousElementSibling)) if (sb.tagName === n.tagName) k++;
+      out.unshift(t + (c ? '.' + c : '') + (k > 1 ? ':nth-of-type(' + k + ')' : '')); n = n.parentElement; i++;
+    }
+    return out.join(' > ');
+  }
+  function dataAttrs(n) { var o = []; try { for (var i = 0; i < n.attributes.length && o.length < 4; i++) { var a = n.attributes[i]; if (/^data-/.test(a.name) && !/^data-ds-(rp|new)/.test(a.name)) o.push(a.name + '="' + clip(red(a.value), 30) + '"'); } } catch (e) {} return o.join(' '); }
+  function where(card) {
+    var L = [];
+    L.push('화면: ' + P + (location.hash ? ' ' + clip(red(location.hash), 40) : ''));
+    try { var tb = document.querySelector('#tabs .on, #tabs [aria-selected="true"], [role="tab"][aria-selected="true"], .tabs .on, nav .on'); if (tb) L.push('탭: ' + txt(tb, 30)); } catch (e) {}
+    try { var sub = document.querySelector('.chips .on, .seg .on, [data-sub].on'); if (sub) L.push('하위 칩: ' + txt(sub, 30)); } catch (e) {}
+    try { var sh = document.querySelector('.sheet.open h2, .sheet.on h2, [role="dialog"]:not(#ds-rp-ov) h2, .sh-h b, .sheet-head b'); if (sh && sh.offsetParent) L.push('열린 창: ' + txt(sh, 40)); } catch (e) {}
+    if (card) {
+      var h = card.querySelector('h1,h2,h3,h4,b,strong,.card-title,.t'); L.push('카드: ' + (h ? txt(h, 50) : '(제목 없음)'));
+      L.push('요소 위치: ' + cssPath(card) + (dataAttrs(card) ? ' [' + dataAttrs(card) + ']' : ''));
+      L.push('카드 글(앞부분): ' + txt(card, 160).replace(/\s*의견 · 오류 보내기\s*/g, ' ').trim());
+    }
+    try { var sc = [].slice.call(document.scripts).map(function (x) { return x.getAttribute('src') || ''; }).filter(function (x) { return x && x.charAt(0) === '/'; }).map(function (x) { return x.replace(/^\/(?:kr|en)(?=\/)/, ''); }).slice(0, 14); if (sc.length) L.push('불러온 코드: ' + sc.join(', ')); } catch (e) {}
+    return L.join('\n');
+  }
+  function build(msg, card, note) {
     var recent = Date.now() - 10 * 60 * 1000;
     var e = errs.filter(function (x) { return x.t > recent; }).slice(-3).map(function (x) { return x.m + ' — ' + x.at + (x.st ? '\n  ' + x.st : ''); }).join('\n');
     var q = reqs.filter(function (x) { return x.t > recent; }).slice(-3).map(function (x) { return x.s + ' → ' + (x.st || '연결 실패') + (x.c ? ' [' + x.c + ']' : '') + (x.m ? ' ' + x.m : ''); }).join('\n');
-    return { service: svcKey(), page: P, message: clip(red(msg), 300), code: e, request: q,
+    var w = where(card), kind = (e || q) ? '오류' : '의견';
+    return { kind: kind, note: clip(red(note || ''), 1000), where: w, service: svcKey(), page: P, message: clip(red(msg), 300), code: e, request: q,
       env: clip(red((navigator.userAgent || '') + ' · ' + innerWidth + 'x' + innerHeight + (matchMedia && matchMedia('(display-mode: standalone)').matches ? ' · 앱 모드' : '')), 240) };
   }
-  function version(cb) { var done = 0; function fin(v) { if (!done) { done = 1; cb(v); } } if (window.DATASMITH_VERSION) return fin(String(window.DATASMITH_VERSION)); try { fetch('/datasmith-version.js', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { var m = /DATASMITH_VERSION\s*=\s*'([^']+)'/.exec(String(t)); if (m) { fin(m[1]); throw 0; } return ''; }).catch(function () {}); if (0) fetch('/VERSION', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { fin(clip(String(t).trim(), 20) || '-'); }, function () { fin('-'); }); setTimeout(function () { fin('-'); }, 2500); } catch (e) { fin('-'); } }
-  function client() { return window.__dsGateSb || window.__dsIntroSb || null; }
+  function version(cb) { var done = 0; function fin(v) { if (!done) { done = 1; cb(v); } }
+    /* 지금 판은 업데이트 소식(UPDATES.md) 맨 위에서 읽습니다 — 예전 datasmith-version.js 는 더 이상 올리지 않아 오래된 값이 남아 있음 */
+    var lp = (/^\/(kr|en)\//.exec(location.pathname) || ['/'])[0];
+    try { fetch(lp + 'UPDATES.md', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { var m = /##\s*v([0-9.]+)/.exec(String(t)); fin(m ? m[1] : '(알 수 없음)'); }, function () { fin('(알 수 없음)'); }); } catch (e) { fin('(알 수 없음)'); }
+    setTimeout(function () { fin('(알 수 없음)'); }, 2500); }
+  var OWN = null;
+  function client() { var c = window.__dsGateSb || window.__dsIntroSb || (window.DS_HOME && window.DS_HOME.sb) || null; if (c) return c;
+    try { if (!OWN && window.supabase && window.supabase.createClient) OWN = window.supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co', 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-'); } catch (e) {} return OWN; }
 
   /* ---------- 화면(대화상자) ---------- */
   function css() {
@@ -68,39 +105,49 @@
     s.textContent =
       '.ds-rp-btn{display:inline-block;margin:6px 0 0;padding:6px 11px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;font:600 12px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;opacity:.95}' +
       '.ds-rp-btn:hover{opacity:1;background:rgba(127,127,127,.16)}.ds-rp-btn:focus-visible{outline:2px solid currentColor;outline-offset:2px}' +
-      '#ds-rp-chip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(70px + env(safe-area-inset-bottom));z-index:2147483200;background:#18181B;color:#F4F3EF;border:1px solid rgba(244,243,239,.3);border-radius:999px;padding:6px 8px 6px 14px;display:flex;gap:8px;align-items:center;box-shadow:0 4px 18px rgba(0,0,0,.35);font:500 12px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif}' +
-      '#ds-rp-chip button{font:600 12px/1.2 system-ui,sans-serif;border-radius:999px;border:1px solid #C3B4F2;background:transparent;color:#C3B4F2;padding:7px 12px;cursor:pointer}#ds-rp-chip .x{border:0;color:#F4F3EF;opacity:.7;padding:6px 8px;font-size:15px}' +
+      '#ds-rp-chip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(70px + env(safe-area-inset-bottom));z-index:2147483200;background:#1F1B16;color:#FBF8F2;border:1px solid rgba(244,243,239,.3);border-radius:999px;padding:6px 8px 6px 14px;display:flex;gap:8px;align-items:center;box-shadow:0 4px 18px rgba(0,0,0,.35);font:500 12px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif}' +
+      '#ds-rp-chip button{font:600 12px/1.2 system-ui,sans-serif;border-radius:999px;border:1px solid #E8B7A9;background:transparent;color:#E8B7A9;padding:7px 12px;cursor:pointer}#ds-rp-chip .x{border:0;color:#FBF8F2;opacity:.7;padding:6px 8px;font-size:15px}' +
       '#ds-rp-ov{position:fixed;inset:0;z-index:2147483600;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}' +
-      '#ds-rp-ov .bx{width:100%;max-width:480px;max-height:90vh;overflow:auto;box-sizing:border-box;background:#fff;color:#0A0A0B;border-radius:16px;padding:20px;font:400 14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}' +
-      'html[data-ds-theme=dark] #ds-rp-ov .bx{background:#18181B;color:#F4F3EF}' +
+      '#ds-rp-ov .bx{width:100%;max-width:480px;max-height:90vh;overflow:auto;box-sizing:border-box;background:var(--u-surf,#FBF8F2);color:var(--u-ink,#1F1B16);border-radius:18px;padding:20px;font:400 14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}' +
+      'html[data-ds-theme=dark] #ds-rp-ov .bx{background:#1F1B16;color:#FBF8F2}' +
       '#ds-rp-ov h2{margin:0 0 6px;font-size:16px}#ds-rp-ov p{margin:0 0 10px;font-size:13px;opacity:.8}' +
       '#ds-rp-ov pre{margin:0 0 12px;padding:10px;border-radius:10px;background:rgba(127,127,127,.12);white-space:pre-wrap;word-break:break-all;font:12px/1.55 ui-monospace,Menlo,Consolas,monospace;max-height:36vh;overflow:auto}' +
-      '#ds-rp-ov .act{display:flex;gap:8px}#ds-rp-ov .act button{flex:1;height:44px;border-radius:12px;border:1px solid rgba(127,127,127,.5);background:transparent;color:inherit;font:600 14px system-ui,sans-serif;cursor:pointer}#ds-rp-ov .act .go{background:#6E58B8;border-color:#6E58B8;color:#fff}#ds-rp-ov .act button:disabled{opacity:.5}' +
-      '@media print{.ds-rp-btn,#ds-rp-chip,#ds-rp-ov{display:none!important}}';
+      '#ds-rp-ov .act{display:flex;gap:8px}#ds-rp-ov .act button{flex:1;height:44px;border-radius:12px;border:1px solid rgba(127,127,127,.5);background:transparent;color:inherit;font:600 14px system-ui,sans-serif;cursor:pointer}#ds-rp-ov .act .go{background:var(--u-acc,#A8432F);border-color:var(--u-acc,#A8432F);color:#fff}#ds-rp-ov .act button:disabled{opacity:.5}' +
+      '#ds-rp-ov textarea{width:100%;box-sizing:border-box;border:1.5px solid rgba(127,127,127,.45);border-radius:12px;padding:10px 12px;font:15px/1.55 inherit;background:transparent;color:inherit;margin:0 0 10px;resize:vertical}' +
+      '#ds-rp-ov details{margin:0 0 8px;font-size:13px}#ds-rp-ov summary{cursor:pointer;opacity:.8;margin-bottom:6px}#ds-rp-ov .ds-rp-pv{font-size:12px;opacity:.8}' +
+      '.ds-fb{align-self:flex-end;display:block;margin:6px 0 0 auto;padding:4px 2px;border:0;background:none;color:var(--u-mid,var(--mid,#777));font:600 12px/1.3 inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;opacity:.75;min-height:32px}.ds-fb:hover{opacity:1}' +
+      '@media print{.ds-rp-btn,#ds-rp-chip,#ds-rp-ov,.ds-fb{display:none!important}}';
     document.head.appendChild(s);
   }
   function fmt(r, ver) {
-    return '증상: ' + r.message + '\n서비스: ' + r.service.toUpperCase() + ' · 화면: ' + r.page + ' · 버전: ' + ver +
-      '\n문제 코드: ' + (r.code || '(잡힌 코드 없음)') + '\n실패한 요청: ' + (r.request || '(없음)') + '\n환경: ' + r.env;
+    return '[가록 ' + r.kind + '] ' + r.service.toUpperCase() + ' · 버전 ' + ver +
+      (r.note ? '\n■ 이용자 의견\n' + r.note : '') +
+      (r.message ? '\n■ 화면에 뜬 문구\n' + r.message : '') +
+      '\n■ 기능 위치\n' + r.where +
+      '\n■ 문제 코드\n' + (r.code || '(최근 10분 안에 잡힌 코드 없음)') + '\n■ 실패한 요청\n' + (r.request || '(없음)') + '\n■ 환경\n' + r.env;
   }
-  function open(msg) {
+  function open(msg, card) {
     css(); if (document.getElementById('ds-rp-ov')) return;
-    var r = build(msg);
+    msg = msg || '';
     version(function (ver) {
-      r.version = ver;
-      var ov = document.createElement('div'); ov.id = 'ds-rp-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', '가록팀에 보고하기');
-      ov.innerHTML = '<div class="bx"><h2>가록팀에 보고하기</h2><p>아래 내용이 가록팀에 메일로 전달됩니다. 이메일 주소와 입력하신 내용은 포함되지 않습니다.</p><pre></pre><div class="st" style="font-size:12.5px;min-height:18px;margin-bottom:8px" role="status"></div><div class="act"><button type="button" class="no">닫기</button><button type="button" class="go">보내기</button></div></div>';
-      ov.querySelector('pre').textContent = fmt(r, ver);
+      var ov = document.createElement('div'); ov.id = 'ds-rp-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', '의견 · 오류 보내기');
+      ov.innerHTML = '<div class="bx"><h2>' + (msg ? '가록팀에 보고하기' : '의견 · 오류 보내기') + '</h2><p>이 기능에 대한 의견이나 겪으신 문제를 적어 주시길 바랍니다. 어느 화면 · 기능인지와, 최근에 생긴 오류가 있으면 그 내용도 함께 보내집니다.</p>'
+        + '<textarea class="nt" rows="4" maxlength="1000" placeholder="예: 이 단추를 눌렀는데 아무 일도 없었습니다 / 이런 기능이 있으면 좋겠습니다"></textarea>'
+        + '<details><summary>함께 보내는 내용 보기</summary><pre></pre></details><p class="ds-rp-pv">이메일 주소 · 비밀번호 · 다른 칸에 입력한 내용은 보내지 않습니다.</p>'
+        + '<div class="st" style="font-size:12.5px;min-height:1.2em;margin:0 0 10px"></div><div class="act"><button type="button" class="no">닫기</button><button type="button" class="go">보내기</button></div></div>';
       document.body.appendChild(ov);
-      var st = ov.querySelector('.st'), go = ov.querySelector('.go'), no = ov.querySelector('.no');
+      var ta = ov.querySelector('.nt'), pre = ov.querySelector('pre'), st = ov.querySelector('.st'), go = ov.querySelector('.go'), no = ov.querySelector('.no');
+      var r = null;
+      function refresh() { r = build(msg, card, ta.value); r.version = ver; pre.textContent = fmt(r, ver); }
+      refresh(); ta.addEventListener('input', refresh); setTimeout(function () { try { ta.focus(); } catch (e) {} }, 50);
       function close() { ov.remove(); document.removeEventListener('keydown', key, true); }
       function key(e) { if (e.key === 'Escape') close(); }
       document.addEventListener('keydown', key, true);
       no.onclick = close; ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
+      function ready() { refresh(); if (!r.note && !r.message) { st.textContent = '보내실 의견을 한 줄이라도 적어 주시길 바랍니다.'; ta.focus(); return false; } return true; }
       function viaMail() {
-        var body = '[오류 보고]\n' + fmt(r, ver);
         go.textContent = '메일 앱으로 보내기'; go.disabled = false;
-        go.onclick = function () { location.href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent('[오류 보고] ' + r.service.toUpperCase() + ' · ' + clip(r.message, 40)) + '&body=' + encodeURIComponent(clip(body, 1800)); };
+        go.onclick = function () { if (!ready()) return; location.href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent('[가록 ' + r.kind + '] ' + r.service.toUpperCase() + ' · ' + clip(r.note || r.message, 40)) + '&body=' + encodeURIComponent(clip(fmt(r, ver), 1800)); };
       }
       var c = client();
       if (!c || !c.auth) { st.textContent = '로그인하지 않아 메일 앱으로 보냅니다.'; return viaMail(); }
@@ -108,20 +155,38 @@
         if (!(x && x.data && x.data.session)) { st.textContent = '로그인하지 않아 메일 앱으로 보냅니다.'; return viaMail(); }
         go.disabled = false;
         go.onclick = function () {
+          if (!ready()) return;
           go.disabled = true; st.textContent = '보내는 중입니다…';
-          c.rpc('ds_error_report', { p_service: r.service, p_page: r.page, p_version: r.version, p_message: r.message, p_code: r.code, p_request: r.request, p_env: r.env }).then(function (res) {
+          var head = (r.kind === '의견' ? '[의견] ' : '') + (r.note || r.message);
+          var code = '■ 기능 위치\n' + r.where + (r.note && r.message ? '\n\n■ 화면에 뜬 문구\n' + r.message : '') + (r.note.length > 280 ? '\n\n■ 의견 전체\n' + r.note : '') + (r.code ? '\n\n■ 오류 코드\n' + r.code : '');
+          c.rpc('ds_error_report', { p_service: r.service, p_page: r.page, p_version: r.version, p_message: clip(head, 300), p_code: clip(code, 1800), p_request: r.request, p_env: r.env }).then(function (res) {
             if (res && res.error) {
               var m = String(res.error.message || '');
-              if (/RATE_LIMITED/.test(m)) st.textContent = '짧은 시간에 여러 번 보냈습니다. 잠시 뒤에 다시 눌러 주시길 바랍니다.';
-              else st.textContent = '접수하지 못했습니다. 메일 앱으로 대신 보낼 수 있습니다.';
-              if (!/RATE_LIMITED/.test(m)) viaMail(); else go.disabled = false;
-              return;
+              if (/RATE_LIMITED/.test(m)) { st.textContent = '짧은 시간에 여러 번 보냈습니다. 잠시 뒤에 다시 눌러 주시길 바랍니다.'; go.disabled = false; return; }
+              st.textContent = '접수하지 못했습니다. 메일 앱으로 대신 보낼 수 있습니다.'; return viaMail();
             }
-            st.textContent = '보고했습니다. 확인하고 고치겠습니다.'; go.style.display = 'none'; no.textContent = '닫기';
+            st.textContent = '보냈습니다. 확인하고 고치겠습니다. 감사합니다.'; go.style.display = 'none'; ta.disabled = true; no.textContent = '닫기';
           }, function () { st.textContent = '접수하지 못했습니다. 메일 앱으로 대신 보낼 수 있습니다.'; viaMail(); });
         };
       }, function () { viaMail(); });
     });
+  }
+
+  /* ---------- 카드마다 「의견 · 오류 보내기」 ---------- */
+  var CARD = '.card', NOCARD = '.sheet,[role="dialog"],#ds-rp-ov,.ov,.modal,header,nav,.ds-noreport,[data-no-report]';
+  function cardBtns(root) {
+    try {
+      var l = (root || document).querySelectorAll(CARD);
+      for (var i = 0; i < l.length && i < 80; i++) {
+        var cd = l[i];
+        if (cd.closest(NOCARD) || (cd.parentElement && cd.parentElement.closest(CARD))) continue;
+        if (cd.querySelector(':scope > .ds-fb')) continue;
+        if (cd.offsetHeight && cd.offsetHeight < 90) continue;
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'ds-fb'; b.textContent = '의견 · 오류 보내기';
+        b.onclick = (function (k) { return function (e) { e.preventDefault(); e.stopPropagation(); open('', k); }; })(cd);
+        cd.appendChild(b);
+      }
+    } catch (e) {}
   }
 
   /* ---------- 실패 문구 옆에 버튼 달기 ---------- */
@@ -164,7 +229,8 @@
         });
       }, 250);
     }).observe(document.body, { childList: true, subtree: true, characterData: true });
-    scan(document.body);
+    scan(document.body); css(); cardBtns(document);
+    var cq = null; new MutationObserver(function () { if (cq) return; cq = setTimeout(function () { cq = null; cardBtns(document); }, 400); }).observe(document.body, { childList: true, subtree: true });
   }
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
   window.DS_REPORT = { open: open };   /* 화면 코드가 직접 부를 때: DS_REPORT.open('못했습니다 …') */

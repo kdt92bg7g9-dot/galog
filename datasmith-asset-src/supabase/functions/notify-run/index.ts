@@ -107,7 +107,8 @@ Deno.serve(async (req: Request) => {
         try {
           if (SMTP_USER && SMTP_PASS) {
             const u = await sb.auth.admin.getUserById(n.user_id);
-            const mail = u && u.data && u.data.user && u.data.user.email;
+            /* 오류 보고 · 의견(report.error)은 최고관리자 계정 메일이 아니라 운영 문의함 hello@galog.kr 로 보냅니다(2026-11-20 대표 지시) */
+            const mail = evt === "report.error" ? "hello@galog.kr" : (u && u.data && u.data.user && u.data.user.email);
             let unsub = null, skipMkt = false;
             if (MARKETING[svc + ":" + evt]) {   // 마케팅 동의(consent.marketing === true)가 있는 이용자만. 동의 없음·확인 불가면 보내지 않음
               const um = u && u.data && u.data.user && u.data.user.user_metadata;

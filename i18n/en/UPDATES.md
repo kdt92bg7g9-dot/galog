@@ -1,3 +1,7 @@
+## v3.53.314 — Send feedback or a problem (2026-11-20)
+
+- Under each card in Ledger and Care, "Send feedback or a problem" lets you tell us about that feature right away.
+
 ## v3.53.313 — Care · Pets now matches Ledger and Baby width (2026-11-20)
 
 - On wide screens, Care · Pets now uses the same centered width as Ledger and Baby, with the logo and buttons at the top aligned to it.
