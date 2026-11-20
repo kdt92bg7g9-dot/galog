@@ -7156,5 +7156,7 @@
  "오늘 상태": "Today",
  "그 밖의 알러지 ": "Other allergies: ",
  "알러지 ": "Allergies: ",
- "<div class=\"tiny muted\">체중 미입력</div>": "<div class=\"tiny muted\">No weight yet</div>"
+ "<div class=\"tiny muted\">체중 미입력</div>": "<div class=\"tiny muted\">No weight yet</div>",
+ "자동으로 함께 보는 중입니다. 사람마다 켜고 끄기는 내 계정 「함께 쓰기」에서 합니다": "Shared automatically. Turn it on or off for each person in Account > Sharing",
+ "내 계정 「함께 쓰기」에서 자동으로 함께 보기를 켜 두었습니다. 누구에게 보일지는 사람마다 그곳에서 정합니다.": "Automatic sharing is on in Account > Sharing. Choose who can see it for each person there."
 }

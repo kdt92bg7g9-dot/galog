@@ -1,3 +1,6 @@
+## v3.53.340 — Sharing per person (2026-11-20)
+
+- You can now turn automatic sharing of walk route images and Baby photos on or off for each person separately.
 ## v3.53.339 — @ mentions in notes (2026-11-20)
 
 - Typing "@" in a note now lists the people you can mention right below. If no one shares the record with you, it tells you why.
