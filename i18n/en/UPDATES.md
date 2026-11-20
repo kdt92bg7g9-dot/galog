@@ -1,3 +1,8 @@
+## v3.53.290 — One Feeding button for Baby (2026-11-20)
+
+- Breast milk, formula, pumping and solids now share one Feeding button; pick the type at the top.
+- After adding a date to the calendar, a "View in calendar" link takes you straight there.
+
 ## v3.53.289 — Use an existing plan and a nudge on the due date (2026-11-20)
 
 - Birth prep and After birth can now use a plan you already made in the ledger.
