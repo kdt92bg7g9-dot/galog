@@ -1,3 +1,6 @@
+## v3.53.270 — Medication reminders now arrive on time (2026-11-20)
+
+- Care now checks medication times more often, so reminders arrive within about 5 minutes of the time you set, never before it.
 ## v3.53.269 — An ⓘ explains the two ways to share a ledger (2026-11-20)
 
 - Added an ⓘ button next to “People in this space” in the Ledger and next to the Ledger row in Account › Share. Tap it to see how space invites differ from linked accounts.
