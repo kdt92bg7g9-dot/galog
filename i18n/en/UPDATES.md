@@ -1,3 +1,7 @@
+## v3.53.338 — Step-by-step tour replaced by ⓘ help (2026-11-20)
+
+- We removed the step-by-step tour shown on first visit. Instead, a short card appears once to point out the ⓘ buttons next to each feature.
+
 ## v3.53.337 — Sign-in notice colors (2026-11-20)
 
 - The short "Signed in" notice now uses the same colors as the rest of Galog.

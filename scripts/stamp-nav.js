@@ -3,7 +3,7 @@
    사용: node scripts/stamp-nav.js   (stamp-assets.js 보다 먼저 실행) */
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const ROOT = path.join(__dirname, '..');
-const FILES = ['global-nav.js', 'datasmith-unify.js', 'datasmith-os.js', 'tutorial.js', 'service-gate.js', 'datasmith-theme.js'];
+const FILES = ['global-nav.js', 'datasmith-unify.js', 'datasmith-os.js', 'service-gate.js', 'datasmith-theme.js'];
 let total = 0;
 for (const f of FILES) {
   const p = path.join(ROOT, f); if (!fs.existsSync(p)) continue;

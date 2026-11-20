@@ -1,3 +1,8 @@
+## v3.53.338 (2026-11-20, 대표 「그냥 튜토리얼을 없애는 대신에 처음 들어온 사람들한테 저 i 버튼에 대한 설명만 간단하게 해주라」)
+- 튜토리얼 걷어냄: datasmith-guide.js · tutorial.js(이미 안 부르던 홈 튜토리얼) · scripts/check-guide.js → attic/tutorial/(README 3번). ledger · pet index.html 에서 스크립트 줄 뺌 → 내 계정 창 「사용법」 줄은 window.DS_GUIDE 가 없어 저절로 숨음. stamp-nav FILES 에서 tutorial.js 뺌. 이용자 기기의 봤음 표시는 그대로.
+- help/ctx.js intro: 이 기기에 한 번(localStorage ds.help.intro), 화면 안에 ⓘ 가 보이고 창 · 첫 등록(#onb.on) · 가이드가 없을 때 아래쪽 카드(「궁금한 기능은 ⓘ를 눌러 보시길 바랍니다」 + 「알겠습니다」) + 보이는 ⓘ 6개까지 깜박임. 「알겠습니다」나 ⓘ 를 누르면 닫히고 다시 안 뜸. 가이드에서 돌아오는 길(ds.help.ret)이면 띄우지 않음. 움직임 줄이기 설정이면 깜박임 끔.
+- CLAUDE.md: 45~60조 튜토리얼 항목을 이 결정으로 바꿈(「완료」 여섯 칸의 Tutorial → 도움말 ⓘ).
+
 ## v3.53.337 (2026-11-20, 대표 「색상좀 맞춰줘」 — 로그인했습니다 알림이 검정 바탕 · 민트 체크)
 - global-nav.js showToast: 바탕 --u-surf · 글자 --u-ink · 선 --u-hair2 · 체크 --u-acc · 알약 모양 · 그림자 옅게. 둘째 줄 글자 --u-mid.
 

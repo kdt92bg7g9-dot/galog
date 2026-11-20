@@ -52,3 +52,16 @@
 | 메모지 | `diary/` | 2026-11-19 |
 | 버전 관리 | `version.html` | 2026-11-19 |
 | 이력서 · 스포츠 | `cv/` · `workout/` | 2026-12-19 저절로 닫힘 예정 |
+
+### 3. 튜토리얼(사용법 안내) — `tutorial/` (2026-11-20)
+대표 결정 「튜토리얼을 없애는 대신에 처음 들어온 사람들한테 저 i 버튼에 대한 설명만 간단하게」. 기능 옆 ⓘ 도움말(help/)이 대신합니다.
+
+| 파일 | 무엇 |
+|---|---|
+| `datasmith-guide.js` | 장부 · 돌봄 「처음 쓰는 법 · 더 잘 쓰는 법 · 깊게 쓰는 법」 단계 안내(내 계정 창 「사용법」) — 예전 저장소 맨 위 |
+| `tutorial.js` | 예전 홈 튜토리얼(이미 어느 화면에서도 부르지 않던 것) |
+| `check-guide.js` | 위 안내가 가리키는 단추를 점검하던 도구 — 예전 `scripts/` |
+
+남아 있는 것: 이용자 기기의 「봤음」 표시(localStorage ds.guide.* · ds.tour.v1) — 지우지 않음.
+
+다시 꺼내는 법: 세 파일을 제자리로 되돌리고, ledger/index.html · pet/index.html 에 `<script src="/datasmith-guide.js" defer></script>` 를 다시 넣고, help/ctx.js 의 `setTimeout(intro, 1500)` 한 줄을 지움.

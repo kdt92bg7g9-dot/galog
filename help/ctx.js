@@ -1,4 +1,4 @@
-/* 기능 도움말(2026-11-20 대표 지시 「컨텍스트 기반 기능 가이드」) — 기능 옆 작은 ⓘ 를 누르면
+/* 기능 도움말(2026-11-20 대표 지시 「컨텍스트 기반 기능 가이드」) — 기능 옆 작은 ⓘ를 누르면
    그 기능의 쓰는 법 · 이어지는 기능(연계 경로) · 바로가기를 한 창에서 보여 줍니다.
    · 내용은 help/ledger.js · help/pet.js · help/baby.js (기능 하나 = 항목 하나). 이 파일은 그리는 일만 합니다.
    · 바로가기는 화면에 실제로 있는 단추와 같은 값을 눌러 엽니다(새 주소 · 새 화면을 만들지 않음).
@@ -97,6 +97,13 @@
       '#ds-hp .hx-tr ul.up{padding-left:16px}#ds-hp .hx-tr ul.up>li::before{left:-9px}#ds-hp .hx-tr ul.up::before{left:6px;bottom:auto;height:26px}' +
       '#ds-hp .hx-tw.an{min-height:38px;background:var(--u-bg,#F3EEE3);border-style:dashed}#ds-hp .hx-tw.an .nm{font-size:13.5px;font-weight:600;color:var(--u-ink2,#3D362E)}#ds-hp .hx-tw small{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--u-mid,#6B6359);white-space:nowrap;padding-right:6px}#ds-hp .hx-tw.rt small{color:var(--u-acc,#A8432F);padding:0}' +
       '#ds-hp .hx-more{margin:0 0 6px;font-size:12px;color:var(--u-mid,#6B6359)}' +
+      '#ds-hi{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:2147483100;width:min(440px,calc(100vw - 24px));box-sizing:border-box;display:flex;align-items:flex-start;gap:12px;padding:14px 14px 14px 16px;border-radius:18px;background:var(--u-surf,#FBF8F2);color:var(--u-ink,#1F1B16);border:1px solid var(--u-hair2,rgba(31,27,22,.2));box-shadow:0 12px 32px rgba(31,27,22,.18);flex-wrap:wrap;animation:dsHiIn .3s ease}' +
+      '#ds-hi .ic{flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--u-acc,#A8432F);color:var(--u-acc,#A8432F);font:italic 700 15px/1 Georgia,"Times New Roman",serif}' +
+      '#ds-hi .tx{flex:1 1 calc(100% - 44px);min-width:0}#ds-hi b{display:block;font-size:15px;font-weight:800;line-height:1.45;word-break:keep-all}#ds-hi p{margin:4px 0 0;font-size:13.5px;line-height:1.6;color:var(--u-ink2,#3D362E);word-break:keep-all}' +
+      '#ds-hi .ok{all:unset;box-sizing:border-box;cursor:pointer;margin-left:auto;margin-top:2px;min-height:40px;padding:0 18px;border-radius:999px;background:var(--u-acc,#A8432F);color:var(--u-on,#fff);font-size:14px;font-weight:800;display:inline-flex;align-items:center}#ds-hi .ok:focus-visible{outline:2px solid var(--u-ink,#1F1B16);outline-offset:2px}' +
+      '.ds-chi.ds-chi-pulse{border-color:var(--u-acc,#A8432F)!important;color:var(--u-acc,#A8432F)!important;animation:dsChiP 1.2s ease-in-out infinite}' +
+      '@keyframes dsChiP{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}@keyframes dsHiIn{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}' +
+      '@media (prefers-reduced-motion:reduce){.ds-chi.ds-chi-pulse,#ds-hi{animation:none}}' +
       '#ds-hp .hx-tw .gb{min-height:32px;padding:0 10px;font-size:12px}' +
       '#ds-hp .gb{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:36px;padding:0 12px;border-radius:999px;background:var(--u-ink,#1F1B16);color:var(--u-surf,#FBF8F2);font-size:13px;font-weight:700;flex:0 0 auto}' +
       '#ds-hp .gb:focus-visible{outline:2px solid var(--u-acc,#A8432F);outline-offset:2px}#ds-hp .gb[aria-disabled=true]{opacity:.4;cursor:not-allowed}' +
@@ -320,6 +327,31 @@
   }
   var OVER = '#sheetWrap:not([hidden]), .sheet-wrap.on, .modal.on, .sheet.on, #modal.on, #bookWrap, #ds-chat.on, #ds-cs, #ds-gd, #ds-gdm, #ds-acsh';
 
+  /* ---------- 처음 온 분께 ⓘ 안내(튜토리얼 대신, 2026-11-20 대표 지시) ----------
+     이 기기에서 한 번만. 화면에 ⓘ 가 보이고 다른 창이 없을 때 아래쪽에 작은 카드 하나 + ⓘ 가 잠깐 깜박입니다. 서버로 보내지 않습니다. */
+  var IKEY = 'ds.help.intro';
+  function introSeen() { try { return localStorage.getItem(IKEY) === '1'; } catch (e) { return true; } }
+  function intro() {
+    if (introSeen() || document.getElementById('ds-hi')) return;
+    var tries = 0;
+    (function tick() {
+      if (introSeen()) return;
+      var icons = $$('.ds-chi').filter(function (e) { if (!seen(e)) return false; var r = e.getBoundingClientRect(); return r.top > 60 && r.bottom < innerHeight - 160; });
+      var busy = document.getElementById('ds-hp') || document.getElementById('ds-hret') || $$(OVER + ', #onb.on, .ds-tour, #ds-onb').some(seen) || window.__dsOnb === 'shown';
+      if (!icons.length || busy) { if (++tries < 90) setTimeout(tick, 1000); return; }
+      show(icons);
+    })();
+    function show(icons) {
+      var c = document.createElement('div'); c.id = 'ds-hi'; c.setAttribute('role', 'dialog'); c.setAttribute('aria-label', 'ⓘ 도움말 안내');
+      c.innerHTML = '<span class="ic" aria-hidden="true">i</span><div class="tx"><b>궁금한 기능은 ⓘ를 눌러 보시길 바랍니다</b><p>기능 이름 옆 작은 ⓘ를 누르면 쓰는 순서와 이어지는 기능을 보여 드립니다. 그 기능으로 바로 갈 수도 있습니다.</p></div><button type="button" class="ok">알겠습니다</button>';
+      document.body.appendChild(c);
+      icons.slice(0, 6).forEach(function (e) { e.classList.add('ds-chi-pulse'); });
+      function done() { try { localStorage.setItem(IKEY, '1'); } catch (e) {} $$('.ds-chi-pulse').forEach(function (e) { e.classList.remove('ds-chi-pulse'); }); if (c.parentNode) c.parentNode.removeChild(c); }
+      c.querySelector('.ok').addEventListener('click', done);
+      window.addEventListener('click', function f(e) { if (e.target.closest && e.target.closest('.ds-chi')) { window.removeEventListener('click', f, true); done(); } }, true);
+    }
+  }
+
   /* ---------- 시작 ---------- */
   window.addEventListener('click', function (e) {
     var b = e.target && e.target.closest && e.target.closest('.ds-chi'); if (!b) return;
@@ -336,6 +368,7 @@
     var pd = ss(PEND); ss(PEND, null);
     if (pd && Date.now() - pd.t < 2 * 60 * 1000 && split(pd.id)[0] === SVC) { untilReady(10000).then(function (ok) { var n = node(pd.id); if (!ok || !n) return; var m = needMsg(n, SVC); if (m) { toast(m); return; } return steps(n.go); }); }
     retChip();
+    if (!ss(RET)) setTimeout(intro, 1500);
   }
   window.DS_HELP_CTX = { open: open, run: run, svc: SVC, node: node, full: full, steps: steps };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
