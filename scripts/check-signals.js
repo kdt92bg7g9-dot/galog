@@ -20,3 +20,39 @@ FILES.forEach(f => {
 });
 if (bad) { console.log(`[signals] 단정 · 진단으로 읽힐 수 있는 말 ${bad}곳 — 「함께 나타났습니다 · 이어졌습니다 · 살펴보시길 권합니다」로 고치시길 바랍니다`); process.exit(1); }
 console.log(`[signals] 파일 ${FILES.length}개 · 말투 문제 0개`);
+
+/* 빠진 기록 칸 점검(2026-11-21 대표 지시 「기능이 추가되더라도 분석 기능에 자동으로 추가해서 결과에 반영할 수 있게 항상 기억해줘」)
+   · 육아: baby/app.js TYPES 의 모든 종류가 baby/signals.js COVER 에 있어야 합니다.
+   · 장부: ledger/app.js 에서 type: 'entry' 로 만드는 기록 줄의 모든 칸이 ledger/signals.js FIELDS 에 있어야 합니다.
+   · 반려동물: pet/js/insight.js FIELDS(scripts/check-insight-coverage.js 가 점검). */
+(function () {
+  let miss = 0;
+  const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+  function objKeys(src, re) {   /* 객체 글자 가운데 re 를 품은 것의 맨 바깥 칸 이름들 */
+    const keys = new Set(); let m; re.lastIndex = 0;
+    while ((m = re.exec(src))) {
+      let i = m.index, d = 0; for (; i >= 0; i--) { const c = src[i]; if (c === '}') d++; else if (c === '{') { if (d === 0) break; d--; } }
+      let j = i + 1; d = 0; let tok = '', prev = '{';
+      for (; j < src.length; j++) {
+        const c = src[j];
+        if (c === "'" || c === '"') { const q = c; j++; while (j < src.length && src[j] !== q) { if (src[j] === '\\') j++; j++; } prev = 'x'; continue; }
+        if (c === '{' || c === '(' || c === '[') { d++; prev = c; continue; }
+        if (c === '}' || c === ')' || c === ']') { if (d === 0) break; d--; prev = c; continue; }
+        if (d === 0) { const k = /^\s*([A-Za-z_$][\w$]*)\s*:/.exec(src.slice(j)); if (k && (prev === '{' || prev === ',')) { keys.add(k[1]); j += k[0].length - 1; prev = ':'; continue; } }
+        if (!/\s/.test(c)) prev = c;
+      }
+    }
+    return keys;
+  }
+  const bapp = rd('baby/app.js'), tm = /var TYPES = \{([\s\S]*?)\};/.exec(bapp);
+  const types = tm ? (tm[1].match(/(\w+):\s*\[/g) || []).map(x => x.replace(/:.*$/, '').trim()) : [];
+  const cov = /var COVER = \{([\s\S]*?)\};/.exec(rd('baby/signals.js'));
+  const ck = cov ? (cov[1].match(/(\w+):\s*'/g) || []).map(x => x.replace(/:.*$/, '').trim()) : [];
+  types.forEach(t => { if (ck.indexOf(t) < 0) { miss++; console.log(`  ✗ 육아 기록 종류 「${t}」가 baby/signals.js COVER 에 없습니다 — 분석에 넣거나 '-:이유'를 적으시길 바랍니다`); } });
+  const lk = objKeys(rd('ledger/app.js'), /type:\s*'entry'/g);
+  const lf = /var FIELDS = \{([\s\S]*?)\};/.exec(rd('ledger/signals.js'));
+  const fk = lf ? (lf[1].match(/(\w+):\s*'/g) || []).map(x => x.replace(/:.*$/, '').trim()) : [];
+  [...lk].forEach(k => { if (fk.indexOf(k) < 0) { miss++; console.log(`  ✗ 장부 기록 칸 「${k}」가 ledger/signals.js FIELDS 에 없습니다 — 분석에 넣거나 '-:이유'를 적으시길 바랍니다`); } });
+  if (miss) { console.log(`[signals] 분석에서 빠진 기록 칸 ${miss}개`); process.exit(1); }
+  console.log(`[signals] 육아 기록 종류 ${types.length}개 · 장부 기록 칸 ${lk.size}개 모두 분석 목록에 있음`);
+})();

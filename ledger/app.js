@@ -1151,13 +1151,15 @@
     try { await syncOp('prefs', 'ledger-badges', { map: m, updatedAt: new Date().toISOString() }); CLOOK = m; S.busy = false; closeSheet(); render(); toast(reset ? '처음대로 되돌렸습니다' : '저장했습니다'); }
     catch (er) { S.busy = false; btn.disabled = false; toast('저장하지 못했습니다'); }
   }
+  /* 기록으로 본 흐름(2026-11-21 대표 지시 — datasmith-signals.js · ledger/signals.js, 「나」의 장부 기록을 이 기기에서 살펴봄) */
+  function flowCard() { return window.DS_SIGNALS && S.sp !== 'fam' && S.sp !== 'store' ? '<div class="row" style="margin:2px 2px -4px" data-ds-new="2026-11-21"><b style="font-size:15px" id="lgFlow">기록으로 본 흐름</b></div>' + window.DS_SIGNALS.cardHtml('ledger') : ''; }
   function vReport() {
     var ms = []; for (var i = 5; i >= 0; i--) ms.push(monthStart(YM, i).slice(0, 7));
     var val1 = function (ym) { return S.sp === 'me' ? mySpend(ym) : S.sp === 'fam' ? mySpend(ym) + othersSpend(ym) : bizCost(ym); };
     var val2 = function (ym) { return S.sp === 'store' ? bizRev(ym) : S.sp === 'me' ? myIncome(ym) : 0; };
     var mx = Math.max.apply(null, ms.map(function (m) { return Math.max(val1(m), val2(m)); }).concat([1]));
     var l1 = S.sp === 'store' ? '비용' : '지출', l2 = S.sp === 'store' ? '매출' : S.sp === 'me' ? '수입' : '';
-    return '<div class="card"><b style="font-size:15px">최근 6개월 ' + (S.sp === 'store' ? '매출과 비용' : l2 ? '지출과 수입' : '가족 지출') + '</b>'
+    return flowCard() + '<div class="card"><b style="font-size:15px">최근 6개월 ' + (S.sp === 'store' ? '매출과 비용' : l2 ? '지출과 수입' : '가족 지출') + '</b>'
       + '<div role="img" aria-label="최근 6개월 비교" style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end;height:140px;border-bottom:1px solid var(--u-hair);padding:0 4px">'
       + ms.map(function (m) { return '<div style="display:flex;gap:3px;align-items:flex-end;justify-content:center;height:100%"><span style="width:12px;height:' + PCT(val1(m), mx) + '%;background:var(--sp);border-radius:4px 4px 0 0"></span>' + (l2 ? '<span style="width:12px;height:' + PCT(val2(m), mx) + '%;background:var(--sp-soft);border:1px solid var(--sp);border-bottom:0;border-radius:4px 4px 0 0;box-sizing:border-box"></span>' : '') + '</div>'; }).join('') + '</div>'
       + '<div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));font-size:12px;color:var(--u-ink2);text-align:center">' + ms.map(function (m) { return '<span>' + mLabel(m) + '</span>'; }).join('') + '</div>'
@@ -3276,7 +3278,10 @@
   /* 기능 도움말(help/ctx.js)이 읽기만 하는 창 — 지금 공간 · 화면 · 권한 · 기록 수(2026-11-20) */
   window.DS_LEDGER = { ready: function () { return !!X.loaded && !$('app').hidden; }, sp: function () { return S.sp; }, view: function () { return S.view; }, acc: function () { return ACC; },
     n: function (k) { return ({ book: X.book.length, assets: X.assets.length, proj: X.proj.length, biz: X.biz.length, give: X.env.length, cal: X.cal.length })[k] || 0; },
-    spaces: function () { try { return spaces().map(function (x) { return { id: x.id, kind: x.kind, led: !!ledOf(x) }; }); } catch (e) { return []; } } };
+    spaces: function () { try { return spaces().map(function (x) { return { id: x.id, kind: x.kind, led: !!ledOf(x) }; }); } catch (e) { return []; } },
+    /* 기록 신호(ledger/signals.js)가 읽기만 하는 창 — 나의 장부 줄 · 이번 달 고정비(이름 · 금액 · 결제일) · 분류 이름 */
+    sig: function () { var y = NOW.getFullYear(), m = NOW.getMonth() + 1; return { book: X.book, fixed: (function () { try { return fixedLines().map(function (l) { var cyc = l.a.billingCycle || 'monthly'; return { name: l.name, amount: l.loan ? 0 : fixedMonth(l.a, y, m), day: +l.a.billingDay || 0, yearly: cyc === 'yearly' || l.a.amountVariability === 'yearly' }; }); } catch (e) { return []; } })() }; },
+    catName: function (k) { return nameIn(EXP.concat(INC), k) || k; } };
   function deny() { location.replace('/account.html'); }
   async function mfaNeed() {
     try { if (!sb.auth.mfa) return false; var r = await sb.auth.mfa.getAuthenticatorAssuranceLevel(); var d = r && r.data; return !!(d && d.nextLevel === 'aal2' && d.currentLevel !== 'aal2'); } catch (e) { return false; }

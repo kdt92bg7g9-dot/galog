@@ -16,7 +16,8 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function vis(e) { if (!e) return false; var r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; }
 
-  function register(svc, fn) { PROV[svc] = fn; }
+  var NOTES = {};
+  function register(svc, fn, note) { PROV[svc] = fn; if (note) NOTES[svc] = note; }
   /* 신호 하나: { key(같은 내용 판별), svc, kind: 'watch'|'trend'|'combo', type(그만 받기 단위), level: 'a'|'n', title, body, ev(근거 줄 배열), act: [{label, href}|{label, run}], notify } */
   function collect(svc) {
     var fn = PROV[svc]; if (!fn) return [];
@@ -99,7 +100,7 @@
     var w = document.createElement('div'); w.id = 'ds-sigw'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', '기록으로 살펴본 내용');
     w.innerHTML = '<div class="sg-box"><div class="sg-hd"><small>지난번 접속 뒤 기록 · 참고용</small><button type="button" class="sg-x" aria-label="닫기">✕</button></div>'
       + '<h3>기록으로 살펴본 내용입니다</h3>' + list.map(function (s, i) { return itemHtml(s, i); }).join('')
-      + '<p class="sg-note">' + esc(NOTE) + '</p>'
+      + '<p class="sg-note">' + esc(NOTES[svc] || NOTE) + '</p>'
       + '<div class="sg-foot"><button type="button" data-sgx="later">나중에</button>' + (opts.report ? '<button type="button" class="p" data-sgx="all">보고서에서 모두 보기</button>' : '') + '</div></div>';
     document.body.appendChild(w);
     function close() { if (w.parentNode) w.parentNode.removeChild(w); }
@@ -132,7 +133,7 @@
     setTimeout(function () { var c = document.querySelector('.sg-card[data-sgsvc="' + svc + '"]'); if (c && !c.__b) { c.__b = 1; bind(c, list); } }, 0);
     return '<div class="card sg-card" data-sgsvc="' + esc(svc) + '" style="padding:14px">'
       + (list.length ? list.map(function (s, i) { return itemHtml(s, i, true); }).join('') : '<p class="sg-empty">지금은 따로 살펴볼 내용이 없습니다. 기록이 쌓이면 이어진 변화와 함께 나타난 기록을 여기에 모아 드립니다.</p>')
-      + (extra || '') + '<p class="sg-note">' + esc(NOTE) + '</p></div>';
+      + (extra || '') + '<p class="sg-note">' + esc(NOTES[svc] || NOTE) + '</p></div>';
   }
   window.DS_SIGNALS = { register: register, collect: collect, start: start, cardHtml: cardHtml, inbox: inbox, unread: unread, read: read, readAll: readAll, remove: remove, NOTE: NOTE };
 })();

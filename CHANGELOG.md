@@ -1,3 +1,8 @@
+## v3.53.352 (2026-11-21, 대표 「ㅇㅋ」(장부 진행) + 「기능이 추가되더라도 분석 기능에 자동으로 추가해서 결과에 반영할 수 있게 항상 기억해줘」)
+- ledger/signals.js(이 기기에서 「나」 장부 기록을 읽기만): 고정비 결제일 오늘 · 내일 · 모레 · 분류별 이번 달(오늘까지)이 지난 석 달 같은 날짜까지 평균의 1.5배 넘고 5만 원 넘게 많음(기록에 있는 모든 분류를 돌아 새 분류도 저절로) · 다음 달 할부 3건 이상 · 조합(요일 · 월급 뒤 7일 · 결제 수단 · 메모 낱말 ↔ 평소보다 많이 쓴 날 = 최근 120일 하루 지출 위쪽 25%, 지출 있는 날 30일 이상일 때). 예산 알림은 원래 것(50 · 80 · 100%) 그대로.
+- ledger/app.js: DS_LEDGER.sig() · catName()(읽기만), 보고서 맨 위 「기록으로 본 흐름」(전체 · 나). ledger/index.html 에 datasmith-insight.js · datasmith-signals.js · ledger/signals.js. help/ledger.js 「flow」.
+- 빠진 기록 칸 자동 점검: scripts/check-signals.js 가 육아 TYPES ↔ baby/signals.js COVER, 장부 기록 줄(type: entry)의 칸 ↔ ledger/signals.js FIELDS 를 대조해 빠지면 배포를 멈춤(반려동물은 check-insight-coverage). baby/signals.js 에 COVER · 수유 횟수 흐름. CLAUDE.md 규칙. datasmith-signals.js 서비스별 안내 글(장부는 「진단」 말 뺌).
+
 ## v3.53.351 (2026-11-21, 대표 「육아 진행해줘」 — 기록 신호 3단계)
 - baby/signals.js(이 기기 안에서만): 엄마 몸 상태(몸 상태 · 엄마 기록에서 기분 힘듦 또는 증상, 7일 중 3일) · 같은 증상 7일 중 3일 · 출산 뒤 「우울함」 14일 중 3일(병원 · 보건소 · 상담 기관 권함) · 다음 진료일 3일 안 알림 · 생후 3개월 미만 38.0℃ 이상(24시간 안, 바로 진료 권함 — 국가건강정보포털 소아 발열 · 대한소아청소년과학회 안내로 널리 실린 기준, 검토 필요) · 38.0℃ 이상 서로 다른 날 2일(3일 안) · 기저귀(24시간이 지난 7일 평균의 절반 아래) · 잠(3일 평균이 2주의 70% 아래) · 분유 양(2일 평균이 7일의 60% 아래). 평소와 견주는 것은 최근 7일 중 기록한 날 3일 이상일 때만, 「기록이 빠졌을 수도 있습니다」를 함께 씀.
 - baby/app.js: DS_BABY.cur() · ev()(읽기만), 보고서 맨 위 「기록으로 본 흐름」(아기 · 예비 엄마). baby/index.html 에 datasmith-signals.js · baby/signals.js. help/baby.js 「flow」. datasmith-signals.js 정렬에 pri(급한 것 먼저). pet/js/signals.js 알림 주소를 location.pathname 으로.
