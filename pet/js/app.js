@@ -2528,7 +2528,7 @@ function renderOnb() {
     </div>
     <div class="eyebrow">Step ${onbStep + 1} / 3</div>
     <h1>${onbStep === 0 ? '한 끼를 남기면,<br>알러지가 보입니다.' : onbStep === 1 ? '조금만 더 알려 주시길 바랍니다.' : '피해야 할 성분을<br>미리 알려 주시길 바랍니다.'}</h1>
-    <div class="sub">${onbStep === 0 ? '반려동물의 기록·알러지를 한 곳에서 관리합니다.' : onbStep === 1 ? '나이와 체중은 급여량과 케어 주기를 계산하는 기준이 됩니다.' : '체크한 알러지로 성분표를 분석해 드립니다.'}</div>
+    <div class="sub">${onbStep === 0 ? '반려동물의 기록 · 알러지를 한곳에서 관리합니다.' : onbStep === 1 ? '나이와 체중은 급여량과 케어 주기를 계산하는 기준이 됩니다.' : '체크한 알러지로 성분표를 분석해 드립니다.'}</div>
     ${body}
     <div class="onb-foot">
       ${onbStep > 0

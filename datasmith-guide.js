@@ -279,7 +279,7 @@
   /* ---------- 처음 한 번 저절로 ---------- */
   var KEY = 'ds.guide.' + SVC + '.start';
   function busy() {
-    var sel = ['#ds-cs', '#ds-acsh', '#ds-gdm', '#ds-gd', '.lvi-wrap', '#ds-ending', '#ds-intro', '#modal.on', '#sheet.on', '#sheetWrap.on', '.sheet-wrap.on', '[data-act=onb-next]'];
+    var sel = ['#ds-cs', '#ds-acsh', '#ds-gdm', '#ds-gd', '.lvi-wrap', '#ds-ending', '#ds-intro', '#modal.on', '#sheet.on', '#sheetWrap.on', '.sheet-wrap.on', '[data-act=onb-next]', '#onb.on'];
     for (var i = 0; i < sel.length; i++) if (seen(q(sel[i]))) return true;
     return window.__dsNotice === 'shown' || window.__dsNotice === 'pending';
   }
@@ -298,6 +298,13 @@
       run('start');
     }, 900);
   }, 500);
+  /* 2026-11-20 대표 「분홍 바탕」: 계정 기록을 받아 온 뒤 늦게 열리는 첫 등록 화면(#onb) 위에서 안내가 돌면,
+     안내의 강조 테두리가 등록 화면 글자 위에 겹쳐 보였습니다. 첫 등록 화면이 열리면 처음 안내는 조용히 닫고 다음에 다시 띄웁니다. */
+  var onbIv = setInterval(function () {
+    if (++onbTick > 240) return clearInterval(onbIv);
+    if (!st || st.tour.id !== 'start') return;
+    if (seen(q('#onb.on')) || seen(q('[data-act=onb-next]'))) { end(); try { localStorage.removeItem(KEY); } catch (e) {} }
+  }, 400), onbTick = 0;
   expose();
   function expose() { window.DS_GUIDE = { run: run, menu: menu, tours: LIST, svc: SVC }; }
 })();

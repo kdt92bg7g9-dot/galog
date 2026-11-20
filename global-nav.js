@@ -837,6 +837,13 @@ function __dsMountCbar() {
       try { window.__dsA2hsUid = s.user && s.user.id; if (window.__dsA2hs) window.__dsA2hs(window.__dsA2hsUid); else if (!document.querySelector('script[src*="install-prompt"]')) { var ip = document.createElement('script'); ip.src = '/install-prompt.js?v=78251661b5'; ip.defer = true; document.head.appendChild(ip); } } catch (e) {}
       return sb2.rpc('my_unread_count').then(function (ru) {
         var n = (ru && ru.data) || 0;
+        /* 화면에서 감춘 옛 알림(플랜 · 체험 등)은 안 읽음 숫자에서도 뺍니다 */
+        if (!n) return n;
+        return sb2.rpc('my_notifications').then(function (rr) {
+          var old = ((rr && rr.data) || []).filter(function (x) { return !x.read_at && (POP_OLD.test(String(x.title || '')) || /^\/(workshop|community)(\/|$)/.test(String(x.href || ''))); }).length;
+          return Math.max(0, n - old);
+        }, function () { return n; });
+      }).then(function (n) {
         window.__dsCommonUnread = n;
         var u = bar.querySelector('#cb-unread');
         if (u && !window.__dsCbBadgeOverride) { u.hidden = !n; u.textContent = n > 99 ? '99+' : n; }
@@ -887,7 +894,7 @@ function __dsMountCbar() {
   var popFilter = 'all', popOpenBody = {};
   var POP_KO = { os: '공통', asset: '장부', pet: '돌봄', cv: '이력서', workout: '스포츠' };
   /* 2026-11-19 대표 지적(알림 센터가 다른 화면과 다름): 밝은 바탕 · 서비스는 「이름 + 색 점」으로 고르기. 주고받은 돈 · 매출 · 계획 알림은 가계부로 묶어 보여 줍니다(저장된 알림은 그대로) */
-  var POP_OLD = /칭호|크레딧|공방|챌린지/;
+  var POP_OLD = /칭호|크레딧|공방|챌린지|이용 권한이 추가됐습니다|무료 체험|체험이 (시작|끝)|DATASMITH에 오신 것을 환영|플랜/;   /* datasmith-os.js N_OLD 와 같게 */
   var POP_IN = { envelope: 'asset', business: 'asset', project: 'asset' };
   function popKey(n) { var k = POP_IN[n.svc] || n.svc; return POP_KO[k] && k !== 'os' ? k : 'os'; }
   function popCol(k) { var x = (window.DS_SERVICES || []).filter(function (v) { return v.key === k; })[0]; return (x && x.light) || '#1A1A1D'; }

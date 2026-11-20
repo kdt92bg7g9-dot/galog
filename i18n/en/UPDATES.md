@@ -1,3 +1,8 @@
+## v3.53.323 — Tidier notifications and first-time setup (2026-11-20)
+
+- Old trial and access notices no longer appear in your notifications or unread count.
+- The how-to tour no longer overlaps the first pet setup screen.
+
 ## v3.53.322 — Closed test sign-up (2026-11-20)
 
 - You can now sign up for the Android app closed test straight from the My account panel.
