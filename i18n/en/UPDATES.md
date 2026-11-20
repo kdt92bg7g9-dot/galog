@@ -1,3 +1,8 @@
+## v3.53.345 — Changing bills and repeat purchases (2026-11-21)
+
+- For fixed costs that change every month, like a gas bill, you can now log each amount by date and compare it with the last one.
+- Type something like "wallet repurchase" in quick entry and it is added to the purchase history of the item you already have.
+
 ## v3.53.344 — Simpler welcome page (2026-11-20)
 
 - The top of the welcome page is now simpler.

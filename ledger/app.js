@@ -1567,6 +1567,60 @@
       + (function () { var ls = planLinked(r.id); if (!ls.length) return ''; var pn = ls.map(function (i) { var p = X.proj.filter(function (x) { return x.id === i.proj_id; })[0]; return p ? p.title : ''; }).filter(Boolean); return '<div class="note"><span>계획 「' + esc(pn.join(' · ')) + '」에 불러온 지출입니다. 고치면 계획에도 함께 바뀌고, 삭제하면 계획에서도 빠집니다.</span></div>'; })()
       + '<button type="button" class="btn" data-upd="book">저장</button>' + (spaces().some(function (x) { return ledOf(x); }) ? '<button type="button" class="pill" data-shareone="' + esc(r.id) + '" data-ds-new="2026-11-20" style="align-self:center">가족 · 사업 공간에 공유</button>' : '') + (r.kind === 'expense' ? '<button type="button" class="pill" data-toasset="1" style="align-self:center">이 지출을 물건으로 남기기</button>' : '') + DEL('book'));
   }
+  /* ---------- 금액 내역(날짜별로 쌓기) — 옛 가계부 앱 AmountHistoryPanel 과 같은 규칙(2026-11-20 대표 「변동 고정비 누적 기록 모듈이 없어졌네」) ----------
+     · 매월 금액이 바뀌는 고정비(관리비 · 가스비 등)는 낸 금액을 날짜별로 쌓고, 그 달의 가장 늦은 값이 그 달 금액, 가장 최근 값이 지금 금액.
+     · 현금 · 투자자산은 잔액 · 평가금액을 날짜별로 쌓고, 가장 최근 값이 잔액(구매 가격 칸)이 됩니다.
+     · 이용자가 넣은 값만 씁니다(빈 달을 지어내지 않음). 같은 날짜에 다시 넣으면 그 날짜 값을 바꿉니다. 오늘 이후 날짜는 넣지 않습니다. */
+  var isValAsset = function (a) { return a && (a.category === 'cash' || a.category === 'investment'); };
+  function histBox(a) {
+    var val0 = isValAsset(a), L = histList(a), all = S.histAll === a.id, rows = all ? L : L.slice(0, 6), md = function (d) { return +d.slice(5, 7) + '월 ' + +d.slice(8, 10) + '일'; };
+    var past = L.filter(function (e) { return e.date <= TODAY; }), cur = past[0], prev = past[1], tr = '';
+    if (!val0 && cur && prev) {
+      var diff = cur.amount - prev.amount, pct = prev.amount ? Math.round(diff / prev.amount * 100) : null, rest = past.slice(1, 4), avg = rest.length >= 2 ? Math.round(rest.reduce(function (s, e) { return s + e.amount; }, 0) / rest.length) : null, ap = avg ? Math.round((cur.amount - avg) / avg * 100) : null;
+      tr = '<div class="note" style="flex-direction:column;align-items:flex-start;gap:2px"><b style="color:' + (diff > 0 ? 'var(--u-err)' : diff < 0 ? 'var(--s-fam)' : 'var(--u-ink)') + '">' + (diff === 0 ? '지난번과 같습니다.' : '지난번보다 ' + W(Math.abs(diff)) + (pct !== null ? ' (' + Math.abs(pct) + '%)' : '') + (diff > 0 ? ' 늘었습니다.' : ' 줄었습니다.')) + '</b>'
+        + '<span class="sub">' + md(prev.date) + ' ' + W(prev.amount) + ' → ' + md(cur.date) + ' ' + W(cur.amount) + '</span>'
+        + (avg !== null ? '<span class="sub">그 전 ' + rest.length + '번 평균 ' + W(avg) + (ap === 0 ? '과 같은 수준입니다.' : '보다 ' + Math.abs(ap) + '% ' + (ap > 0 ? '많습니다.' : '적습니다.')) + '</span>' : '') + '</div>';
+    }
+    return '<div class="card" style="gap:10px" data-ds-new="2026-11-20" data-no-report><div class="row"><b style="font-size:15px">' + (val0 ? '잔액 · 평가금액 내역' : '낸 금액 내역') + '</b>' + (cur ? '<span class="sub">최근 ' + W(cur.amount) + '</span>' : '') + '</div>'
+      + '<span class="sub">' + (val0 ? '날짜별로 쌓아 두면 가장 최근 값이 잔액으로 쓰입니다. 이전 값은 그대로 남습니다.' : '낸 금액을 날짜별로 쌓아 두면 그 달의 금액과 월별 합계에 쓰이고, 지난번과 비교해 드립니다.') + '</span>' + tr
+      + '<div class="grid2">' + F('hDate', '날짜', '<input id="hDate" type="date" value="' + TODAY + '" max="' + TODAY + '">') + F('hAmt', val0 ? '잔액 · 평가금액' : '낸 금액', numIn('hAmt', '', '금액')) + '</div>'
+      + '<button type="button" class="btn ghost" data-hadd="' + esc(a.id) + '">' + (val0 ? '잔액 내역 추가' : '이번 금액 추가') + '</button>'
+      + (L.length ? '<div style="display:flex;flex-direction:column">' + rows.map(function (e, i) { var older = L[L.indexOf(e) + 1], d = older ? e.amount - older.amount : 0;
+          return '<div class="row" style="border-top:1px solid var(--u-hair);padding:8px 0;gap:10px;justify-content:flex-start"><span class="sub" style="width:82px;flex:none">' + e.date.replace(/-/g, '.') + '</span><b style="flex:1">' + W(e.amount) + (d ? ' <span style="font-size:12px;color:' + (d > 0 ? 'var(--u-err)' : 'var(--s-fam)') + '">' + (d > 0 ? '↑' : '↓') + W(Math.abs(d)) + '</span>' : '') + (i === 0 ? ' <span class="chip" style="font-size:11px">최근</span>' : '') + '</b>'
+            + '<button type="button" class="lnk" data-hdel="' + esc(a.id) + '" data-hd="' + e.date + '" aria-label="' + e.date.replace(/-/g, '.') + ' 내역 삭제" style="min-width:40px;min-height:40px;color:var(--u-mid)">✕</button></div>'; }).join('')
+        + (L.length > 6 ? '<button type="button" class="lnk" data-hall="' + esc(a.id) + '" style="align-self:flex-start">' + (all ? '접기' : '전체 ' + L.length + '건 보기') + '</button>' : '') + '</div>'
+        : '<span class="sub">아직 쌓인 내역이 없습니다. 날짜와 금액을 넣으면 가장 최근 값이 지금 값으로 쓰입니다.</span>')
+      + '</div>';
+  }
+  function histReopen(a) { var sc = $('sheet') ? $('sheet').scrollTop : 0; if (isValAsset(a)) editAsset(a.id); else editFixed(a.id); var put = function () { try { $('sheet').scrollTop = sc; } catch (e) {} }; put(); setTimeout(put, 60); }
+  async function histSave(a, next, msg) {
+    var v = JSON.parse(JSON.stringify(a)); v.amountHistory = next; v.updatedAt = new Date().toISOString(); v.updatedBy = UID;
+    if (isValAsset(a)) { var top = Object.keys(next).filter(function (d) { return d <= TODAY; }).sort().reverse()[0]; if (top) { v.purchasePrice = next[top]; v.purchaseDate = top; v.purchaseDateUnknown = false; } }
+    S.busy = true; try { await syncOp('assets', a.id, v); Object.assign(a, v); if (!Object.keys(next).length) delete a.amountHistory; S.busy = false; histReopen(a); render(); toast(msg); }
+    catch (er) { S.busy = false; toast((er && er.message && /[가-힣]/.test(er.message)) ? er.message : '저장하지 못했습니다'); }
+  }
+  function histAdd(btn) {
+    var a = X.assets.filter(function (x) { return x.id === btn.getAttribute('data-hadd'); })[0]; if (!a || S.busy) return;
+    var d = val('hDate'), n = numv('hAmt');
+    if (!okDate(d)) return toast('날짜를 선택해 주시길 바랍니다'); if (d > TODAY) return toast('오늘 이후 날짜는 넣을 수 없습니다'); if (!(n > 0)) return toast('금액을 입력해 주시길 바랍니다');
+    var h = {}; histList(a).forEach(function (e) { h[e.date] = e.amount; }); var had = h[d] != null; h[d] = Math.round(n);
+    histSave(a, h, d.replace(/-/g, '.') + (had ? ' 값을 바꿨습니다' : ' 내역을 추가했습니다'));
+  }
+  function histDel(btn) {
+    var a = X.assets.filter(function (x) { return x.id === btn.getAttribute('data-hdel'); })[0], d = btn.getAttribute('data-hd'); if (!a || S.busy) return;
+    if (btn.getAttribute('data-sure') !== '1') { btn.setAttribute('data-sure', '1'); btn.textContent = '삭제'; btn.style.color = 'var(--u-err)'; return; }
+    var h = {}; histList(a).forEach(function (e) { if (e.date !== d) h[e.date] = e.amount; });
+    histSave(a, h, d.replace(/-/g, '.') + ' 내역을 삭제했습니다');
+  }
+  /* 매월 같은 고정비 → 매월 변동. 지금 금액이 있으면 그 값을 첫 내역으로 남깁니다(없는 값은 지어내지 않음). */
+  async function histConvert(btn) {
+    var a = X.assets.filter(function (x) { return x.id === S.edit; })[0]; if (!a || S.busy) return;
+    if (btn.getAttribute('data-sure') !== '1') { btn.setAttribute('data-sure', '1'); btn.textContent = '한 번 더 누르면 매월 변동으로 바꿉니다 · 지금 금액 ' + W(+a.purchasePrice || 0) + '이 첫 내역으로 남습니다'; return; }
+    var p = +a.purchasePrice || 0, d = a.purchaseDate && okDate(a.purchaseDate) && !a.purchaseDateUnknown && a.purchaseDate <= TODAY ? a.purchaseDate : TODAY;
+    var v = JSON.parse(JSON.stringify(a)); v.amountVariability = 'variable'; v.amountHistory = (p > 0 && (!a.billingCycle || a.billingCycle === 'monthly')) ? (function () { var o = {}; o[d] = Math.round(p); return o; })() : {}; v.updatedAt = new Date().toISOString(); v.updatedBy = UID;
+    S.busy = true; try { await syncOp('assets', a.id, v); Object.assign(a, v); S.busy = false; editFixed(a.id); render(); toast('매월 변동으로 바꿨습니다. 낸 금액을 날짜별로 쌓아 가시길 바랍니다'); }
+    catch (er) { S.busy = false; toast((er && er.message && /[가-힣]/.test(er.message)) ? er.message : '저장하지 못했습니다'); }
+  }
   function editFixed(id, kind) {
     var a = id ? X.assets.filter(function (x) { return x.id === id; })[0] : null; if (id && !a) return;
     S.edit = id || null; kind = a ? (a.category === 'loan' ? 'loan' : 'fixedcost') : kind;
@@ -1576,11 +1630,13 @@
       + '<div class="grid2">' + F('fAmt', '대출 원금', numIn('fAmt', a && a.purchasePrice)) + F('fRemain', '잔여 원금', numIn('fRemain', a && a.remainingPrincipal)) + '</div>'
       + '<div class="grid2">' + F('fRate', '연 이율(%)', '<input id="fRate" type="text" inputmode="decimal" value="' + (a && a.annualRate != null ? a.annualRate : '') + '">') + F('fTerm', '대출 기간(개월)', numIn('fTerm', a && a.loanTermMonths)) + '</div>'
       + '<div class="grid2">' + F('fRepay', '상환 방식', sel('fRepay', [['equal_payment', '원리금균등상환'], ['equal_principal', '원금균등상환'], ['interest_only', '만기일시상환']], a && a.loanRepayment || 'equal_payment')) + F('fDay', '상환일', numIn('fDay', a && a.billingDay, '1~31')) + '</div>';
-    else if (v === 'variable') body = F('fName', '이름', '<input id="fName" type="text" maxlength="60" value="' + esc(a.name) + '">') + F('fAmt', '이번 달 금액', numIn('fAmt', amt0)) + F('fDay', '결제일', numIn('fDay', a.billingDay, '1~31')) + '<span class="sub">매월 금액이 바뀌는 고정비입니다. 입력한 금액은 오늘 날짜로 기록됩니다.</span>';
+    else if (v === 'variable') body = F('fName', '이름', '<input id="fName" type="text" maxlength="60" value="' + esc(a.name) + '">') + F('fDay', '결제일', numIn('fDay', a.billingDay, '1~31')) + '<span class="sub">매월 금액이 바뀌는 고정비입니다. 낸 금액은 아래 「낸 금액 내역」에 날짜별로 쌓습니다. 이번 달 금액 ' + W(amt0 || 0) + '</span>' + histBox(a);
     else if (v === 'yearly') body = F('fName', '이름', '<input id="fName" type="text" maxlength="60" value="' + esc(a.name) + '">') + F('fAmt', NOW.getFullYear() + '년 결제 금액', numIn('fAmt', a.yearlyAmounts && a.yearlyAmounts[String(NOW.getFullYear())])) + F('fDay', '결제일', numIn('fDay', a.billingDay, '1~31'));
     else body = F('fName', '이름', '<input id="fName" type="text" maxlength="60" value="' + esc(a ? a.name : '') + '" placeholder="예: 통신비">')
       + '<div class="grid2">' + F('fAmt', '1회 결제 금액', numIn('fAmt', a && a.purchasePrice)) + F('fCycle', '주기', sel('fCycle', CYCLES, a && a.billingCycle || 'monthly')) + '</div>'
-      + '<div class="grid2">' + F('fDay', '결제일', numIn('fDay', a && a.billingDay, '1~31')) + F('fStart', '시작일', '<input id="fStart" type="date" value="' + esc(a && a.purchaseDate || '') + '">') + '</div>';
+      + '<div class="grid2">' + F('fDay', '결제일', numIn('fDay', a && a.billingDay, '1~31')) + F('fStart', '시작일', '<input id="fStart" type="date" value="' + esc(a && a.purchaseDate || '') + '">') + '</div>'
+      + (!a ? F('fVarNew', '금액이 달마다 다릅니까?', sel('fVarNew', [['same', '매달 같음 (통신비 · 구독료 등)'], ['variable', '매달 다름 (관리비 · 가스비 · 전기료 등)']], 'same')) + '<span class="sub">「매달 다름」을 고르면 지금 넣은 금액이 오늘 날짜의 첫 내역이 되고, 다음부터 낸 금액을 날짜별로 쌓습니다.</span>'
+        : (!a.contractMonths && (!a.billingCycle || a.billingCycle === 'monthly') ? '<button type="button" class="lnk" data-hconv="1" data-ds-new="2026-11-20" style="align-self:center">관리비 · 전기료처럼 매달 금액이 다르면 · 매월 변동으로 바꾸고 내역 쌓기</button>' : ''));
     openSheet('<span class="grip"></span><div class="sh-h"><b>' + (kind === 'loan' ? '대출' : '고정비') + (a ? ' 수정' : ' 추가') + '</b>' + XB + '</div>' + body
       + '<input type="hidden" id="fKindA" value="' + kind + '"><input type="hidden" id="fVar" value="' + (v || '') + '">'
       + '<button type="button" class="btn" data-upd="fixed">저장</button>' + (a ? '<button type="button" class="lnk" data-endfixed="1" style="align-self:center;color:var(--u-err)">' + (kind === 'loan' ? '상환 완료 (합계에서 제외)' : '종료 (합계에서 제외)') + '</button>' : ''));
@@ -1598,6 +1654,7 @@
       + F('fDep', '감가상각 방식', sel('fDep', [['straight', '정액법 · 매년 같은 금액 감가'], ['rate', '정률법 · 매년 같은 비율 감가'], ['manual', '직접 입력 · 현재 시세 입력']], a && a.depMethod || 'straight'))
       + F('fRate2', '연 감가율(%) · 정률법', '<input id="fRate2" type="text" inputmode="decimal" value="' + (a && a.depRate != null ? a.depRate : '') + '">')
       + (function () { var cur = a && a.ledgerSpace && spById(a.ledgerSpace) ? a.ledgerSpace : (!a && S.sp !== 'all' && S.spid ? S.spid : (firstSp('me') || {}).id || ''); return '<div class="fld"><span style="font-size:14.5px;font-weight:700">어느 공간의 물건입니까?</span>' + spPick('data-aspace', cur) + '<input type="hidden" id="fASp" value="' + esc(cur) + '"><span class="sub">고른 공간의 대시보드에 이 물건이 보이고, 장부를 만든 공간이면 함께 쓰는 사람에게도 이름 · 분류 · 구매일 · 가격이 보입니다. 금액은 지금처럼 내 자산 합계에 들어갑니다.</span></div>'; })()
+      + (a && isValAsset(a) ? histBox(a) : '')
       + '<button type="button" class="btn" data-upd="asset">저장</button>' + (a ? '<span class="sub" style="text-align:center">팔았거나 정리했으면 상태를 바꿔 주시길 바랍니다. 기록은 남습니다.</span>' + (isFixed(a) ? '' : DEL('asset')) : ''));
   }
   function editGive(id) {
@@ -1843,14 +1900,14 @@
             v.purchasePrice = Math.round(amount); var rm = numv('fRemain'); if (rm != null) v.remainingPrincipal = Math.round(rm); else delete v.remainingPrincipal;
             var rt = numv('fRate'), tm = numv('fTerm'); if (rt != null) v.annualRate = rt; if (tm != null) v.loanTermMonths = Math.round(tm); v.loanRepayment = val('fRepay');
           } else if (vr === 'variable') {
-            if (!amount) throw new Error('이번 달 금액을 입력해 주시길 바랍니다');
-            v.amountHistory = Object.assign({}, v.amountHistory || {}); v.amountHistory[TODAY] = Math.round(amount);
+            if (amount) { v.amountHistory = Object.assign({}, v.amountHistory || {}); v.amountHistory[TODAY] = Math.round(amount); }   /* 금액은 「낸 금액 내역」에서 날짜별로 쌓음 — 이 창의 저장은 이름 · 결제일만 */
           } else if (vr === 'yearly') {
             if (!amount) throw new Error('올해 결제 금액을 입력해 주시길 바랍니다');
             v.yearlyAmounts = Object.assign({}, v.yearlyAmounts || {}); v.yearlyAmounts[String(NOW.getFullYear())] = Math.round(amount);
           } else {
             if (!amount) throw new Error('금액을 입력해 주시길 바랍니다');
             v.purchasePrice = Math.round(amount); v.billingCycle = val('fCycle'); if (!v.amountVariability) v.amountVariability = 'same';
+            if (!old0 && val('fVarNew') === 'variable') { v.amountVariability = 'variable'; v.billingCycle = 'monthly'; v.amountHistory = {}; v.amountHistory[TODAY] = Math.round(amount); }
             if (st && okDate(st)) v.purchaseDate = st; else if (!st) delete v.purchaseDate;
           }
         } else {
@@ -2007,7 +2064,7 @@
     var out = head(a.name, '<button type="button" class="lnk" data-easset="' + esc(a.id) + '">수정</button>')
       + '<div class="card" style="gap:4px"><span class="sub">' + esc(nameIn(ASSET_CATS, a.category === 'clothing' ? 'fashion' : a.category)) + ' · ' + esc(nameIn(STATUS, a.status) || a.status) + (a.purchaseDate ? ' · ' + esc(a.purchaseDate) : '') + '</span>'
       + '<div class="row"><span>구매 가격' + (Math.max(1, +a.quantity || 1) > 1 ? ' (' + a.quantity + '개)' : '') + '</span><b>' + (a.purchasePrice ? W(a.purchasePrice) : '-') + '</b></div>' + (a.brand || a.model ? '<span class="sub">' + esc([a.brand, a.model].filter(Boolean).join(' · ')) + '</span>' : '') + '</div>'
-      + assetSpendCard(a, money);
+      + repHist(a) + assetSpendCard(a, money);
     if (!money) {
       if (dp.ok) {
         var proj = [[182, '6개월 후'], [365, '1년 후'], [730, '2년 후']].map(function (p) { var d2 = depOf(a, addDays(TODAY, p[0])); return [p[1], d2.ok ? d2.value : 0]; });
@@ -2020,7 +2077,7 @@
       } else out += '<div class="card"><b style="font-size:15px">현재 가치</b><span class="sub">' + esc(dp.why) + '</span><button type="button" class="pill" data-easset="' + esc(a.id) + '" style="align-self:flex-start">입력하기</button></div>';
     }
     if (held(a) && !money) {
-      out += '<div class="card" style="gap:8px"><b style="font-size:15px">반복 구매</b><span class="sub">자주 사는 물건은 새 구매 내역을 만들어 교체 기록을 모아 둡니다. 새 내역을 만들면 현재 기록은 「사용 완료」로 바뀌고 보유 중 집계에서 빠집니다.</span>'
+      out += '<div class="card" style="gap:8px" id="repCard"><b style="font-size:15px">반복 구매</b><span class="sub">자주 사는 물건은 새 구매 내역을 만들어 교체 기록을 모아 둡니다. 새 내역을 만들면 현재 기록은 「사용 완료」로 바뀌고 보유 중 집계에서 빠집니다.</span>'
         + '<div class="grid2">' + F('rPrice', '구매 가격', numIn('rPrice', a.purchasePrice)) + F('rDate', '구매일', '<input id="rDate" type="date" value="' + TODAY + '">') + '</div>'
         + F('rCycle', '교체 주기(개월) · 선택', numIn('rCycle', a.repeatCycleMonths, '예: 6'))
         + (a.repeatCycleMonths && a.purchaseDate ? '<span class="sub">다음 교체 예정: ' + esc(addMonths(a.purchaseDate, a.repeatCycleMonths)) + '</span>' : '')
@@ -2053,6 +2110,38 @@
       + (kind === 'paid' ? '<label class="ck"><input type="checkbox" id="dBook" checked> 받은 돈을 내 장부 수입으로도 남기기</label>' : '')
       + '<span class="sub">완료하면 상태가 「' + esc(nameIn(STATUS, mt[2]) || mt[2]) + '」로 바뀌고 보유 중 집계에서 빠집니다. 기록은 남습니다.</span>'
       + '<button type="button" class="btn" data-dodispose="1">처분 완료</button>');
+  }
+  /* 반복 구매 이력(2026-11-20 대표 「재구매 항목들도 모듈 있었는데」 — 가계부 앱 RepeatPurchasePanel 을 옮겨 옴): 같은 묶음의 구매를 날짜순으로, 합계 · 평균 간격 · 다음 교체 예정 */
+  function repGroup(a) { if (!a || !a.repeatGroupKey) return []; return X.assets.filter(function (x) { return x.repeatGroupKey === a.repeatGroupKey; }).sort(function (x, y) { return String(x.purchaseDate || '') < String(y.purchaseDate || '') ? -1 : 1; }); }
+  function repHist(a) {
+    var g = repGroup(a); if (g.length < 2) return '';
+    var tot = g.reduce(function (s, x) { return s + (+x.purchasePrice || 0) * Math.max(1, +x.quantity || 1); }, 0), gaps = [];
+    for (var i = 1; i < g.length; i++) if (g[i].purchaseDate && g[i - 1].purchaseDate) gaps.push(dayDiffFrom(g[i - 1].purchaseDate, g[i].purchaseDate) / 30.44);
+    var avg = gaps.length ? gaps.reduce(function (s, x) { return s + x; }, 0) / gaps.length : 0, cur = g.filter(function (x) { return held(x); }).pop(), nx = cur && cur.repeatCycleMonths && cur.purchaseDate ? addMonths(cur.purchaseDate, cur.repeatCycleMonths) : '';
+    return '<div class="card" style="gap:8px" data-ds-new="2026-11-20" data-no-report><b style="font-size:15px">구매 이력 · ' + g.length + '번</b>'
+      + '<div class="row"><span>지금까지 쓴 돈</span><b>' + W(tot) + '</b></div>'
+      + (avg ? '<div class="row"><span>평균 교체 간격</span><b>약 ' + (Math.round(avg * 10) / 10) + '개월</b></div>' : '')
+      + (nx ? '<div class="row"><span>다음 교체 예정</span><b>' + esc(nx) + '</b></div>' : '')
+      + g.slice().reverse().map(function (x) { var on = x.id === a.id; return '<button type="button" class="row" data-rgo="' + esc(x.id) + '" style="border:0;border-top:1px solid var(--u-hair);background:none;padding:8px 0 2px;font:inherit;color:inherit;text-align:left;width:100%;cursor:pointer"><span>' + (+x.repeatIndex || '') + (x.repeatIndex ? '번째 · ' : '') + esc(x.purchaseDate || '-') + (held(x) ? ' · 사용 중' : '') + '</span><b' + (on ? ' style="color:var(--u-acc)"' : '') + '>' + (x.purchasePrice ? W(x.purchasePrice) : '-') + '</b></button>'; }).join('')
+      + '</div>';
+  }
+  /* 한 줄 기록 「지갑 재구매 3만원」: 이름이 가장 비슷한 물건(사용 중인 기록 먼저)을 찾음 */
+  function lcBigram(x) { var o = {}; for (var i = 0; i < x.length - 1; i++) o[x.slice(i, i + 2)] = 1; return o; }
+  function lcLike(q) {
+    var k = lcNorm(q); if (k.length < 1) return null; var best = null;
+    X.assets.forEach(function (a) {
+      if (isFixed(a) || !a.name) return; var n = lcNorm(a.name), sc = 0;
+      if (n === k) sc = 3; else if (n.indexOf(k) >= 0 || (k.length >= 2 && k.indexOf(n) >= 0 && n.length >= 2)) sc = 2 + Math.min(n.length, k.length) / Math.max(n.length, k.length) * 0.5;
+      else if (k.length >= 2 && n.length >= 2) { var A = lcBigram(k), B = lcBigram(n), c = 0, na = Object.keys(A).length, nb = Object.keys(B).length; Object.keys(A).forEach(function (x) { if (B[x]) c++; }); var d = 2 * c / (na + nb); if (d >= 0.5) sc = 1 + d; }
+      if (!sc) return; if (held(a)) sc += 0.4; sc += (String(a.purchaseDate || '') > String(best && best.a.purchaseDate || '') ? 0.01 : 0);
+      if (!best || sc > best.sc) best = { a: a, sc: sc };
+    });
+    return best && best.a;
+  }
+  function lcRepeatOpen(a, amt, t) {
+    var g = repGroup(a), cur = held(a) ? a : (g.filter(function (x) { return held(x); }).pop() || a);
+    S.asset = cur.id; go('asset');
+    setTimeout(function () { if (amt) fillV('rPrice', String(amt)); var c = $('repCard'); if (c) { c.scrollIntoView({ block: 'center' }); c.classList.add('flash'); } toast(held(cur) ? '「새 구매 내역 만들기」를 누르면 「' + cur.name + '」 아래에 쌓입니다' : '이 물건은 이미 사용 완료입니다. 「수정」에서 상태를 바꾼 뒤 이어서 기록할 수 있습니다'); }, 60);
   }
   async function doRepeat(btn) {
     var a = X.assets.filter(function (x) { return x.id === S.asset; })[0]; if (!a || S.busy) return;
@@ -2785,6 +2874,19 @@
       if (tg) { var dm = 'sell'; LC_DMETH.forEach(function (m) { if (m[0].test(t) && DMETH.some(function (x) { return x[0] === m[1]; })) dm = m[1]; }); return ok('「' + tg.name + '」 처분 창 열기', function () { S.asset = tg.id; go('asset'); sheetDispose(dm); var a1 = lcAmt(t); if (a1) fillV('dIn', String(a1)); }); }
       return ok('자산 목록 열기 — 처분할 물건을 누르시길 바랍니다', function () { lcManage('asset'); toast(as.length ? '처분할 물건을 누른 뒤 「처분하기」를 누르시길 바랍니다' : '등록한 물건이 아직 없습니다'); });
     }
+    /* 1-1) 다시 산 물건: 「지갑 재구매」「건전지 또 샀음 5천원」 → 이름이 가장 비슷한 내 물건의 반복 구매 칸(2026-11-20 대표 지시) */
+    var RB = /(?:재\s*구매|재\s*구입|또\s*(?:샀|구매|구입)|다시\s*(?:샀|구매|구입)|새로\s*(?:샀|바꿨|교체)|교체|리필)(?:함|했음|했다|했어|했습니다|음|다|어|요)?/;
+    if (RB.test(t) || (/구매|구입|샀|장만/.test(t) && f && f.kind === 'asset')) {
+      var q1 = t.replace(/(\d[\d,]*(?:\.\d+)?)\s*(억|천만|백만|만|천)?\s*원?/, ' ').replace(RB, ' ').replace(/구매(?:함|했음|했다|했어)?|구입(?:함|했음|했다)?|샀음|샀다|샀어|샀|장만(?:함|했음)?|(?:을|를)(?=\s|$)|새로|오늘|어제/g, ' ').replace(/\s+/g, ' ').trim();
+      var ra = (f && f.kind === 'asset') ? X.assets.filter(function (a) { return a.id === f.id; })[0] : lcLike(q1);
+      if (ra) { var ramt = lcAmt(t); return ok('「' + ra.name + '」 아래에 새 구매 쌓기' + (ramt ? ' · ' + ramt.toLocaleString('ko-KR') + '원' : ''), function () { lcRepeatOpen(ra, ramt, t); }); }
+      if (RB.test(t) && q1) { var ra0 = lcAmt(t); return ok('「' + q1 + '」 물건 등록 창 열기 — 같은 이름의 물건이 아직 없습니다', function () { editAsset(null); fillV('fName', q1.slice(0, 60)); if (ra0) fillV('fAmt', String(ra0)); }); }
+    }
+    /* 1-1b) 매월 변동 고정비 + 금액: 「가스비 92,710」 → 그 고정비의 낸 금액 내역에 쌓기 */
+    if (f && f.kind === 'fixed' && hasAmt && !vDel && !vEdit) {
+      var fx = X.assets.filter(function (a) { return a.id === f.id; })[0];
+      if (fx && fx.amountVariability === 'variable') { var famt = lcAmt(t); return ok('「' + f.name + '」 낸 금액 내역에 ' + famt.toLocaleString('ko-KR') + '원 쌓기', function () { editFixed(fx.id); setTimeout(function () { fillV('hAmt', String(famt)); var e = $('hAmt'); if (e) { e.scrollIntoView({ block: 'center' }); e.focus(); } toast('날짜를 확인하고 「이번 금액 추가」를 누르면 쌓입니다'); }, 60); }); }
+    }
     /* 1-2) 물건을 샀을 때: 「노트북 구매」「이어폰 15만원 샀음」 → 물건 등록 창(이름 · 산 값 채움) */
     if (/구매|구입|샀|장만/.test(t)) {
       var nm0 = t.replace(/(\d[\d,]*(?:\.\d+)?)\s*(억|천만|백만|만|천)?\s*원?/, ' ').replace(/구매(?:함|했음|했다|했어)?|구입(?:함|했음|했다)?|샀음|샀다|샀어|샀|장만(?:함|했음)?|(?:을|를)(?=\s|$)|새로/g, ' ').replace(/\s+/g, ' ').trim();
@@ -3089,6 +3191,7 @@
     if (b.hasAttribute('data-asel')) { var ai = b.getAttribute('data-asel'); if (S.asel) { if (S.asel[ai]) delete S.asel[ai]; else S.asel[ai] = 1; } return render(); }
     if (b.hasAttribute('data-aseldel')) return delAssets(b);
     if (b.hasAttribute('data-repeat')) return doRepeat(b);
+    if (b.hasAttribute('data-rgo')) { S.asset = b.getAttribute('data-rgo'); render(); window.scrollTo(0, 0); return; }
     if (b.hasAttribute('data-market')) return addMarket(b);
     if (b.hasAttribute('data-dispose')) return sheetDispose();
     if (b.hasAttribute('data-dodispose')) return doDispose(b);
@@ -3134,6 +3237,10 @@
     if (b.hasAttribute('data-iplater')) return ipLater(b);
     if (b.hasAttribute('data-del')) return del(b.getAttribute('data-del'), b);
     if (b.hasAttribute('data-endfixed')) return endFixed(b);
+    if (b.hasAttribute('data-hadd')) return histAdd(b);
+    if (b.hasAttribute('data-hdel')) return histDel(b);
+    if (b.hasAttribute('data-hconv')) return histConvert(b);
+    if (b.hasAttribute('data-hall')) { var ha = X.assets.filter(function (x) { return x.id === b.getAttribute('data-hall'); })[0]; S.histAll = S.histAll === b.getAttribute('data-hall') ? null : b.getAttribute('data-hall'); if (ha) histReopen(ha); return; }
     if (b.hasAttribute('data-copy')) { var lk = b.getAttribute('data-copy'); try { navigator.clipboard.writeText(lk).then(function () { toast('링크를 복사했습니다'); }, function () { toast('복사하지 못했습니다. 링크를 길게 눌러 복사해 주시길 바랍니다'); }); } catch (x) { toast('복사하지 못했습니다'); } return; }
     if (b.hasAttribute('data-cal')) { C.on = S.sp === 'all' ? { me: true, fam: true, store: true } : { me: S.sp === 'me', fam: S.sp === 'fam', store: S.sp === 'store' }; return go('cal'); }
     if (b.hasAttribute('data-con')) { var ck = b.getAttribute('data-con'); C.on[ck] = !C.on[ck]; return render(); }
