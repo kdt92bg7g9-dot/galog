@@ -1,3 +1,7 @@
+## v3.53.331 — Tidier Ledger overview (2026-11-20)
+
+- On phones, the monthly total in "All" no longer breaks across several lines.
+
 ## v3.53.330 — Fix for services ending soon (2026-11-20)
 
 - The Resume screen no longer opens for members who have no resume records.
