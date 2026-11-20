@@ -128,13 +128,15 @@ function bars(obj,keys,labels){var mx=Math.max.apply(null,keys.map(function(k){r
   return keys.map(function(k){var n=obj[k]||0;return '<div class="bar"><span title="'+esc(labels[k]||k)+'">'+esc(labels[k]||k)+'</span><em><i style="width:'+Math.round(n/mx*100)+'%"></i></em><span>'+n+'</span></div>'}).join('')}
 function draw(){
   var d=SUM,p=d.prompts||{};
-  var h='<div class="kpis"><div class="kpi"><small>평균 별점</small><b>'+(d.avg_stars==null?'—':d.avg_stars+' / 5')+'</b></div><div class="kpi"><small>평가한 이용자</small><b>'+(d.raters||0)+'명</b></div><div class="kpi"><small>희망 월 구독료 중앙값</small><b>'+won(d.price_median)+'</b></div><div class="kpi"><small>나중에 / 다시 안 봄</small><b>'+(p.later||0)+' / '+(p.never||0)+'</b></div></div>';
+  var h='<div class="kpis"><div class="kpi"><small>평균 별점</small><b>'+(d.avg_stars==null?'—':d.avg_stars+' / 5')+'</b></div><div class="kpi"><small>평가한 이용자</small><b>'+(d.raters||0)+'명</b></div><div class="kpi"><small>나중에 / 다시 안 봄</small><b>'+(p.later||0)+' / '+(p.never||0)+'</b></div></div>';
   h+='<div class="card"><h2>별점 분포</h2>'+bars(d.stars||{},['5','4','3','2','1'],{5:'★5',4:'★4',3:'★3',2:'★2',1:'★1'})+'</div>';
   /* 닫음(2026-11-19): 플랜을 끝내 유료 의향 · 희망 구독료 카드는 보이지 않습니다 */ if(0)h+='<div class="card"><h2>유료가 되어도 계속 쓸 의향</h2>'+bars(d.intent||{},['yes','maybe','no'],INT)+'</div>';
   if(0)h+='<div class="card"><h2>희망 월 구독료 구간</h2>'+bars(d.bands||{},['free','p1','p2','p3','p4','p5','custom'],BAND)+'<p class="sub" style="margin-top:8px">직접 입력한 금액 평균 '+won(d.price_avg)+' · 중앙값 '+won(d.price_median)+'</p></div>';
-  h+='<div class="card"><h2>서비스별</h2><div class="tw"><table><tr><th>서비스</th><th>평가 수</th><th>평균 별점</th><th>희망 금액 중앙값</th><th>나중에</th><th>다시 안 봄</th></tr>'+((d.by_service||[]).map(function(x){return '<tr><td>'+esc(SVC[x.service]||x.service)+'</td><td>'+x.n+'</td><td>'+(x.avg_stars==null?'—':x.avg_stars)+'</td><td>'+won(x.price_median)+'</td><td>'+x.later+'</td><td>'+x.never+'</td></tr>'}).join('')||'<tr><td colspan="6">아직 응답이 없습니다.</td></tr>')+'</table></div></div>';
+  /* 2026-11-20 대표 지시: 서비스별은 장부 · 돌봄만(종료 · 묶은 서비스의 응답은 위 전체 집계와 내려받기에만 남음) */
+  var BY={};(d.by_service||[]).forEach(function(x){BY[x.service]=x});
+  h+='<div class="card"><h2>서비스별</h2><div class="tw"><table><tr><th>서비스</th><th>평가 수</th><th>평균 별점</th><th>나중에</th><th>다시 안 봄</th></tr>'+['asset','pet'].map(function(k){var x=BY[k]||{n:0,avg_stars:null,later:0,never:0};return '<tr><td>'+esc(SVC[k])+'</td><td>'+x.n+'</td><td>'+(x.avg_stars==null?'—':x.avg_stars)+'</td><td>'+x.later+'</td><td>'+x.never+'</td></tr>'}).join('')+'</table></div><p class="sub" style="margin-top:8px">평가 카드는 장부 · 돌봄(반려동물 · 육아) 화면에만 나옵니다. 위 전체 숫자에는 예전 서비스의 응답도 들어 있습니다.</p></div>';
   $('box').innerHTML=h;
-  var sel=$('svc');if(sel.options.length<2)(d.by_service||[]).forEach(function(x){var o=document.createElement('option');o.value=x.service;o.textContent=SVC[x.service]||x.service;sel.appendChild(o)});
+  var sel=$('svc');if(sel.options.length<2)(d.by_service||[]).filter(function(x){return x.service==='asset'||x.service==='pet'}).forEach(function(x){var o=document.createElement('option');o.value=x.service;o.textContent=SVC[x.service]||x.service;sel.appendChild(o)});
   var c=d.config||{};CUR=d.phase||'early';$('c-min').value=Math.round(c.min_seconds/60*10)/10;$('c-vis').value=c.min_visits;$('c-cool').value=c.cooldown_days;$('c-max').value=c.max_prompts;
   $('cfg').textContent='현재 단계: '+(d.phase==='paid'?'유료화 이후 (서비스당 1번만 표시)':'초창기 (최대 '+c.max_prompts+'번, '+c.cooldown_days+'일 간격)')+' · 서비스에 '+Math.round(c.min_seconds/60*10)/10+'분 이상 머물고 '+c.min_visits+'번 이상 방문한 이용자에게 표시';
 }

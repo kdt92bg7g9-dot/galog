@@ -68,7 +68,7 @@ th{background:#FBF8F2;font-size:11px;letter-spacing:.06em;color:var(--mid);font-
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=9c6e490b47">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=a46fe00485">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=ccfc7fbee7">
-<link rel="manifest" href="/manifest.webmanifest?v=2c82d07913">
+<link rel="manifest" href="/manifest.webmanifest?v=94a669aadf">
 <meta name="theme-color" content="#FFFDF8">
 <meta name="application-name" content="DATASMITH">
 <meta name="apple-mobile-web-app-title" content="DATASMITH">
@@ -80,7 +80,7 @@ th{background:#FBF8F2;font-size:11px;letter-spacing:.06em;color:var(--mid);font-
   }
 </style>
 <link rel="stylesheet" href="/admin-ui.css?v=7ba11fc21f">
-<link rel="stylesheet" href="/garok-colors.css?v=cbb10cc795" data-garok-colors="1"></head>
+<link rel="stylesheet" href="/garok-colors.css?v=3366dfaccc" data-garok-colors="1"></head>
 <body>
 <div class="wrap">
   <p class="tag">가록 관리자</p>
@@ -109,7 +109,7 @@ th{background:#FBF8F2;font-size:11px;letter-spacing:.06em;color:var(--mid);font-
       <div style="overflow-x:auto">
       <table class="m-tbl">
         <thead><tr>
-          <th>이메일</th><th class="lvp-hide-m">가입일</th><th>마지막 접속</th><th hidden data-closed="2026-11-19">등급 · 출처</th><th>상태</th><th class="lvp-hide-m">이용중 서비스</th><th>관리</th>
+          <th>이메일</th><th class="lvp-hide-m">가입일</th><th>마지막 접속</th><th hidden data-closed="2026-11-19">등급 · 출처</th><th hidden data-closed="2026-11-20">상태</th><th hidden data-closed="2026-11-20">이용중 서비스</th><th>관리</th>
         </tr></thead>
         <tbody id="tbody"><tr><td colspan="6">검색해 주시길 바랍니다</td></tr></tbody>
       </table>
@@ -169,6 +169,7 @@ th{background:#FBF8F2;font-size:11px;letter-spacing:.06em;color:var(--mid);font-
       </div>
       <p class="msg" id="ed-msg" role="status"></p>
 
+      <div hidden data-closed="2026-11-20">
       <h2 style="margin-top:22px">지난 권한 변경 이력</h2>
       <div style="overflow-x:auto">
       <table class="m-tbl">
@@ -179,6 +180,7 @@ th{background:#FBF8F2;font-size:11px;letter-spacing:.06em;color:var(--mid);font-
       </table>
       </div>
       <div class="m-cards" id="hcards"></div>
+      </div>
     </div>
   </div>
 </div>
@@ -237,17 +239,16 @@ async function search(){
   if(r.error){ msg.className='msg bad'; msg.textContent='검색하지 못했습니다 — '+r.error.message; return; }
   var rows = r.data || [];
   lastRows = rows;
-  msg.className='msg'; msg.textContent = rows.length + '명의 회원이 일치합니다. 관리할 회원의 [권한 관리]를 눌러 주시길 바랍니다.';
+  msg.className='msg'; msg.textContent = rows.length + '명의 회원이 일치합니다. 관리할 회원의 [회원 정보]를 눌러 주시길 바랍니다.';
   if(!rows.length){ $('tbody').innerHTML = '<tr><td colspan="7">일치하는 회원이 없습니다</td></tr>'; $('mcards').innerHTML = '<p class="sub">일치하는 회원이 없습니다</p>'; renderRoles(); return; }
   $('mcards').innerHTML = rows.map(function(u){
     var tierTxt = u.tier ? TIER[u.tier] : '미설정';
     var srcTxt = u.source ? (SRC[u.source]||u.source) : '—';
     return '<div class="mcard">'
-      + '<div class="mrow"><span class="memail">'+esc(u.email||u.id)+'</span>'+(ROLES[u.id]?' <span class="badge" style="color:#1F6B45;border-color:#1F6B45">'+ROLE_KO[ROLES[u.id]]+'</span>':'')+'<span class="badge '+(u.status||'')+'">'+esc(ST[u.status]||u.status||'미설정')+'</span></div>'
+      + '<div class="mrow"><span class="memail">'+esc(u.email||u.id)+'</span>'+(ROLES[u.id]?' <span class="badge" style="color:#1F6B45;border-color:#1F6B45">'+ROLE_KO[ROLES[u.id]]+'</span>':'')+'</div>'
       + '<div hidden style="margin-top:10px"><span class="mlabel">등급 · 출처</span><br><b>'+tierTxt+'</b> <span class="uses">'+esc(srcTxt)+'</span></div>'
       + '<div style="margin-top:8px"><span class="mlabel">마지막 접속</span><br><span class="uses">'+seenTxt(u.last_seen)+'</span></div>'
-      + '<div style="margin-top:8px"><span class="mlabel">이용중 서비스</span><br><span class="uses">'+svcLine(u.services)+'</span></div>'
-      + '<button class="mbtn" data-uid="'+u.id+'" data-email="'+esc(u.email||'')+'">권한 관리</button>'
+            + '<button class="mbtn" data-uid="'+u.id+'" data-email="'+esc(u.email||'')+'">회원 정보</button>'
       + '</div>';
   }).join('');
   $('tbody').innerHTML = rows.map(function(u){
@@ -258,9 +259,8 @@ async function search(){
       + '<td class="lvp-hide-m">'+fmtD(u.created_at)+'</td>'
       + '<td>'+seenTxt(u.last_seen)+'</td>'
       + '<td hidden>'+tierTxt+'<br><span class="uses">'+esc(srcTxt)+'</span></td>'
-      + '<td><span class="badge '+(u.status||'')+'">'+esc(ST[u.status]||u.status||'미설정')+'</span></td>'
-      + '<td class="lvp-hide-m">'+svcLine(u.services)+'</td>'
-      + '<td><button class="linkbtn" data-uid="'+u.id+'" data-email="'+esc(u.email||'')+'">권한 관리</button></td>'
+      + '<td hidden></td><td hidden></td>'
+      + '<td><button class="linkbtn" data-uid="'+u.id+'" data-email="'+esc(u.email||'')+'">회원 정보</button></td>'
       + '</tr>';
   }).join('');
   $('mcards').querySelectorAll('[data-uid]').forEach(function(b){
@@ -282,10 +282,7 @@ async function open(u, scroll){
   var d = r.data || {};
   var m = d.membership || {};
   var active = (d.services||[]).filter(isActive);
-  $('ed-cur').innerHTML = '현재: ' + (m.tier ? TIER[m.tier] : '미설정')
-    + ' · ' + esc(ST[m.status]||m.status||'—')
-    + ' · 출처 ' + esc(m.source ? (SRC[m.source]||m.source) : '—')
-    + ' · 서비스 ' + (active.length ? active.map(function(e){ return (SVC[e.service_key]||e.service_key) + (e.expires_at ? '('+fmtD(e.expires_at)+')' : '(무제한)'); }).join(', ') : '없음');
+  $('ed-cur').textContent = '로그인한 회원은 장부 · 돌봄을 모두 이용합니다. 플랜 · 서비스별 권한은 2026년 11월 19일에 끝났습니다.';
   $('ed-tier').value = m.tier || 'free';
   var boxes = document.querySelectorAll('.ed-svc');
   boxes.forEach(function(c){
@@ -438,7 +435,7 @@ async function saveRole(uid, email){
 
 boot();
 </script>
-<script>(function(){var e=location.hash==="#embed"&&window.top!==window.self;if(e){document.documentElement.classList.add("embed");document.write("<style>.embed .tag{display:none}.embed .wrap{padding-top:6px!important}.embed body{background:transparent}</style>")}else{document.write('<script src="/global-nav.js?v=5404b34802" defer><\/script>')}})();</script>
+<script>(function(){var e=location.hash==="#embed"&&window.top!==window.self;if(e){document.documentElement.classList.add("embed");document.write("<style>.embed .tag{display:none}.embed .wrap{padding-top:6px!important}.embed body{background:transparent}</style>")}else{document.write('<script src="/global-nav.js?v=653e8f492f" defer><\/script>')}})();</script>
 <script>(function(){if(location.hash==='#embed'){Array.prototype.forEach.call(document.querySelectorAll('.wrap > .row a[href*="/admin-"]'),function(a){a.setAttribute('href',a.getAttribute('href')+'#embed')})}})();</script>
 </body>
 </html>

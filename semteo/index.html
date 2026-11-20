@@ -9,7 +9,7 @@
 <script>(function(){try{var h=location.hash,m=/[#&]ds-move=([^&]*)/.exec(h);if(!m)return;var rest=h.replace(/[#&]ds-move=[^&]*/,'').replace(/^&/,'#');try{history.replaceState(null,'',location.pathname+location.search+(rest.length>1?rest:''))}catch(e1){}var b=decodeURIComponent(m[1]).replace(/-/g,'+').replace(/_/g,'/');var bin=atob(b),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);var d=JSON.parse(new TextDecoder().decode(u)),n=0;for(var k in d){if(Object.prototype.hasOwnProperty.call(d,k)&&localStorage.getItem(k)===null&&typeof d[k]==='string'){localStorage.setItem(k,d[k]);n++}}if(n)location.reload()}catch(e){}})();</script>
 <script src="/datasmith-theme.js?v=0cce1a15e0"></script>
 <link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.min.css?v=80e2dfd22f">
-<link rel="stylesheet" href="/semteo/app.css?v=c4988dfb1e">
+<link rel="stylesheet" href="/semteo/app.css?v=54bf377189">
 <link rel="stylesheet" href="/garok-colors.css?v=3366dfaccc">
 <link rel="icon" href="/favicon.svg?v=00b7209861" type="image/svg+xml">
 </head>
@@ -37,11 +37,14 @@
 <link rel="manifest" href="/semteo/manifest.webmanifest?v=beed22fbb1">
 <script src="/datasmith-inapp.js?v=b8c4893838" id="ds-ia-js" defer></script>
 <script src="/install-prompt.js?v=8628b7f06b" defer></script>
-<script src="/datasmith-chat.js?v=60065ea6e3" id="ds-chat-js" defer></script>
+<script src="/datasmith-chat.js?v=64559df801" id="ds-chat-js" defer></script>
 <script src="/datasmith-copyright.js?v=24d966f5e3" id="ds-copy-js" defer></script>
-<script src="/datasmith-qa.js?v=14d22dd732" id="ds-qa-js" defer></script>
-<script src="/datasmith-guide.js" defer></script><script src="/datasmith-ending.js?v=660e4e0743"></script><script src="/semteo/app.js?v=c9b8c493fb" defer></script>
-<script src="/datasmith-care-pick.js" defer></script>
-<!-- BETA-REMOVABLE: 베타 표시(정식 오픈 때 이 줄 삭제 — docs/BETA-REMOVAL.md) --><script id="ds-beta-js" src="/datasmith-beta.js" defer></script>
+<script src="/datasmith-qa.js?v=3441e3d679" id="ds-qa-js" defer></script>
+<script src="/datasmith-guide.js?v=15232e7f31" defer></script><script src="/datasmith-ending.js?v=660e4e0743"></script><script src="/semteo/app.js?v=99c52ca1b2" defer></script>
+<script src="/datasmith-care-pick.js?v=91fdb1b867" defer></script>
+<!-- BETA-REMOVABLE: 베타 표시(정식 오픈 때 이 줄 삭제 — docs/BETA-REMOVAL.md) --><script id="ds-beta-js" src="/datasmith-beta.js?v=12d7468f81" defer></script>
+<script src="/datasmith-svcblock.js?v=a9648cded5" data-service="asset" defer></script>
+<script src="/datasmith-feedback.js?v=6c8e6834d7" defer></script>
+<script src="/ds-traffic.js?v=a6a9741f75" defer></script>
 </body>
 </html>

@@ -12,7 +12,7 @@
   if (window.DS_TRAFFIC) return; window.DS_TRAFFIC = 1;
   try {
     var h = location.hostname;
-    if (!/(^|\.)datasmith\.co\.kr$/i.test(h)) return;               /* 운영 주소만 — 개발·시험 주소는 세지 않습니다 */
+    if (!/(^|\.)(datasmith\.co\.kr|galog\.kr)$/i.test(h)) return;               /* 운영 주소만(galog.kr · 예전 datasmith.co.kr) — 개발·시험 주소는 세지 않습니다. 2026-11-20 galog.kr 이 빠져 있어 그동안 거의 세지 못했음 */
     if (/^\/admin-/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''))) return;
     if (navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl === true) return;   // 「추적 안 함」·GPC(미국 주 개인정보법이 존중을 요구하는 신호)면 세지 않음
     var ua = navigator.userAgent || '';
@@ -27,6 +27,8 @@
       var p = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '') || '/', S = window.DS_SERVICES || [];
       if (p === '/' || p === '/index.html') return 'home';
       if (p.indexOf('/community') === 0) return 'community';
+      if (p.indexOf('/semteo') === 0) return 'asset';                       /* 장부 화면(공통 머리줄 없이 열림) */
+      if (p.indexOf('/baby') === 0 || p.indexOf('/care') === 0) return 'pet';   /* 돌봄 · 육아 · 고르기 화면 */
       for (var i = 0; i < S.length; i++) if (S[i].key !== 'home' && S[i].prefix && p.indexOf(S[i].prefix) === 0) return S[i].key;
       return 'platform';
     }
@@ -84,7 +86,7 @@
       try {
         var q = new URLSearchParams(location.search), u = q.get('utm_source') || q.get('src') || q.get('ref');
         if (u) return String(u).slice(0, 30);
-        if (document.referrer) { var r = new URL(document.referrer).hostname.replace(/^www\./, ''); if (r && !/(^|\.)datasmith\.co\.kr$/i.test(r)) return r; }
+        if (document.referrer) { var r = new URL(document.referrer).hostname.replace(/^www\./, ''); if (r && !/(^|\.)(datasmith\.co\.kr|galog\.kr)$/i.test(r)) return r; }
       } catch (e) {}
       return 'direct';
     }

@@ -1,3 +1,9 @@
+## v3.53.308 — Choose how to contact us · Ratings in Ledger and Care (2026-11-20)
+
+- Tap the support button at the bottom right to choose between KakaoTalk Open Chat and a 1:1 chat inside Galog.
+- Service ratings are now collected only on the Ledger and Care screens, as a star rating and a short comment.
+- The support button is now available on the Baby screens too.
+
 ## v3.53.307 — Baby menu now matches Ledger and Pet (2026-11-20)
 
 - The Baby menu is now "Dashboard · Manage · Reports · Settings". In Manage, choose All records, Health, Growth (Body or Visits during pregnancy) or Timeline; charts and a 7-day summary are in Reports.

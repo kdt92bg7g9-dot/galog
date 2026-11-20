@@ -100,7 +100,7 @@
     css();
     var b = document.createElement('button'); b.id = 'ds-chat-btn'; b.type = 'button'; b.setAttribute('aria-label', '실시간 문의 열기'); b.setAttribute('aria-expanded', 'false');
     b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/></svg><span class="dot" aria-hidden="true"></span>';
-    b.onclick = function () { toggle(); };
+    b.onclick = function () { toggle(undefined, undefined, true); };
     document.body.appendChild(b);
     var p = document.createElement('section'); p.id = 'ds-chat'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', '가록 실시간 문의');
     document.body.appendChild(p);
@@ -116,16 +116,26 @@
   function badge(n) { var d = document.querySelector('#ds-chat-btn .dot'); if (!d) return; d.textContent = n > 9 ? '9+' : String(n); d.style.display = n > 0 ? 'block' : 'none';
     var b = $('ds-chat-btn'); if (b) b.setAttribute('aria-label', n > 0 ? '실시간 문의 열기 — 새 답변 ' + n + '개' : '실시간 문의 열기'); }
 
-  function toggle(force, topic) {
+  function toggle(force, topic, ask) {
     var p = $('ds-chat'), b = $('ds-chat-btn'); if (!p) return;
     var on = force === undefined ? !p.classList.contains('on') : force;
     p.classList.toggle('on', on); b.setAttribute('aria-expanded', on ? 'true' : 'false');
-    if (on && topic && TOPIC_KO[topic]) { stopLive(); cur = null; newView(false, topic); }   // 공지·안내에서 연 경우: 문의 유형을 미리 골라 둔 새 문의 화면
+    if (on && ask && !cur) { stopLive(); pickView(); }   // 말풍선을 눌러 열면 먼저 「카카오톡 · 여기서」를 고르게 함(2026-11-20 대표 지시)
+    else if (on && topic && TOPIC_KO[topic]) { stopLive(); cur = null; newView(false, topic); }   // 공지·안내에서 연 경우: 문의 유형을 미리 골라 둔 새 문의 화면
     else if (on) { if (cur) openConv(cur.id); else loadList(); }
     else { stopLive(); }
   }
 
   /* ---------- 화면 ---------- */
+  /* 문의 방법 고르기: 카카오톡 오픈채팅(새 창) 또는 여기서 1:1 문의 */
+  var KAKAO = 'https://open.kakao.com/o/gDLMkVXi', KAKAO_PW = '1118';
+  function pickView() {
+    shell('어디로 문의하시겠습니까?', false,
+      '<p style="margin:2px 0 12px;line-height:1.6">편한 곳을 골라 주시길 바랍니다. 어느 쪽이든 같은 운영팀이 답변합니다.</p>'
+      + '<a class="cv" href="' + KAKAO + '" target="_blank" rel="noopener noreferrer" data-a="kakao" style="display:block;box-sizing:border-box;text-decoration:none;color:inherit"><b>카카오톡 오픈채팅으로 문의</b><small>새 창에서 열립니다 · 입장 비밀번호 <b style="color:inherit">' + KAKAO_PW + '</b></small></a>'
+      + '<button type="button" class="cv" data-a="here" style="width:100%;box-sizing:border-box;text-align:left;font:inherit;color:inherit;cursor:pointer"><b>여기서 1:1 문의</b><small>가록 안에서 바로 남기고, 답변이 오면 알림으로 알려 드립니다</small></button>'
+      + '<p class="note">카카오톡 오픈채팅에서는 카카오톡 프로필(닉네임)이 운영팀에 보입니다. 연락처 · 계좌번호 같은 개인정보는 적지 마시길 바랍니다.</p>');
+  }
   function shell(title, back, body, foot) {
     var p = $('ds-chat');
     var oh = openHours();
@@ -141,6 +151,8 @@
     var a = t.getAttribute('data-a');
     if (a === 'x') toggle(false);
     else if (a === 'back') { stopLive(); cur = null; loadList(); }
+    else if (a === 'here') loadList();
+    else if (a === 'kakao') { try { if (navigator.clipboard) navigator.clipboard.writeText(KAKAO_PW).catch(function () {}); } catch (x) {} }
     else if (a === 'new') newView();
     else if (a === 'open') openConv(t.getAttribute('data-id'));
     else if (a === 'topic') { document.querySelectorAll('#ds-chat .chips button').forEach(function (x) { x.setAttribute('aria-pressed', x === t ? 'true' : 'false'); }); }

@@ -141,4 +141,4 @@
 })();
 
 /* 잠깐 닫아 둔 화면의 링크 감추기(2026-11-19) — 내용은 datasmith-closed.js */
-(function () { try { if (!window.DS_CLOSED && !document.getElementById('ds-closed-js')) { var c = document.createElement('script'); c.id = 'ds-closed-js'; c.src = '/datasmith-closed.js?v=5a8c4b0a2f'; (document.head || document.documentElement).appendChild(c); } } catch (e) {} })();
+(function () { try { if (!window.DS_CLOSED && !document.getElementById('ds-closed-js')) { var c = document.createElement('script'); c.id = 'ds-closed-js'; c.src = '/datasmith-closed.js?v=fb013c6139'; (document.head || document.documentElement).appendChild(c); } } catch (e) {} })();

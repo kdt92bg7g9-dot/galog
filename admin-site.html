@@ -103,11 +103,9 @@ var sb = supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_pu
 var $ = function(id){ return document.getElementById(id) };
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 var ITEMS = [
-  { key:'svc:asset', grp:'svc', name:'Asset', desc:'자산 기록 서비스 전체' },
-  { key:'svc:pet',   grp:'svc', name:'Pet',   desc:'반려동물 기록 서비스 전체' },
-  { key:'svc:cv',   grp:'svc', name:'CV',    desc:'이력서 관리 서비스(관리 화면)' },
-  { key:'svc:envelope',      grp:'svc', name:'Envelope',   desc:'경조사 장부 서비스 전체' },
-  { key:'svc:business', grp:'svc', name:'Business', desc:'사업자 매출·손익 관리 서비스 전체' },
+  /* 2026-11-20 대표 지시: 장부 · 돌봄만(이력서 · 스포츠는 12월 19일 종료, Envelope · Business 는 장부로 묶음) */
+  { key:'svc:asset', grp:'svc', name:'장부', desc:'장부 화면 전체(가계부 · 계획 · 매출 · 캘린더 · 주고받은 돈)' },
+  { key:'svc:pet',   grp:'svc', name:'돌봄', desc:'돌봄 화면 전체(반려동물 · 육아)' },
   { key:'signup',       grp:'signup', name:'신규 회원가입 받기', desc:'이메일 가입과 구글 가입' }
 ];
 var state = {};
@@ -172,6 +170,6 @@ function render(){
   });
 }
 </script>
-<script src="/datasmith-back.js?v=570adb2eda" defer></script>
+<script src="/datasmith-back.js?v=f794407939" defer></script>
 </body>
 </html>
