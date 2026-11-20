@@ -94,6 +94,9 @@
       '#ds-hp .hx-tr li{position:relative;padding:4px 0;display:block}#ds-hp .hx-tr li::before{content:"";position:absolute;left:-13px;top:24px;width:11px;border-top:1.5px solid var(--u-hair2,rgba(31,27,22,.28))}#ds-hp .hx-tr ul ul li::before{top:22px}' +
       '#ds-hp .hx-tr .ds{margin:4px 0 2px 8px;font-size:12.5px;line-height:1.55;color:var(--u-mid,#6B6359);word-break:keep-all}' +
       '#ds-hp .hx-tr li.cl>ul,#ds-hp .hx-tr li.cl>.ds{display:none}' +
+      '#ds-hp .hx-tr ul.up{padding-left:16px}#ds-hp .hx-tr ul.up>li::before{left:-9px}#ds-hp .hx-tr ul.up::before{left:6px;bottom:auto;height:26px}' +
+      '#ds-hp .hx-tw.an{min-height:38px;background:var(--u-bg,#F3EEE3);border-style:dashed}#ds-hp .hx-tw.an .nm{font-size:13.5px;font-weight:600;color:var(--u-ink2,#3D362E)}#ds-hp .hx-tw small{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--u-mid,#6B6359);white-space:nowrap;padding-right:6px}#ds-hp .hx-tw.rt small{color:var(--u-acc,#A8432F);padding:0}' +
+      '#ds-hp .hx-more{margin:0 0 6px;font-size:12px;color:var(--u-mid,#6B6359)}' +
       '#ds-hp .hx-tw .gb{min-height:32px;padding:0 10px;font-size:12px}' +
       '#ds-hp .gb{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:36px;padding:0 12px;border-radius:999px;background:var(--u-ink,#1F1B16);color:var(--u-surf,#FBF8F2);font-size:13px;font-weight:700;flex:0 0 auto}' +
       '#ds-hp .gb:focus-visible{outline:2px solid var(--u-acc,#A8432F);outline-offset:2px}#ds-hp .gb[aria-disabled=true]{opacity:.4;cursor:not-allowed}' +
@@ -195,11 +198,18 @@
     if (sv !== SVC && n.go) h += '<div class="nd" role="note">「이 기능 사용하기」를 누르면 ' + esc(NAME[sv]) + ' 화면으로 이동해 이 기능을 엽니다. 화면 아래 「가이드로」 단추로 다시 돌아올 수 있습니다.</div>';
     /* 연계 경로 */
     var pv = prevOf(fid).slice(0, 4), nx = (n.next || []).map(function (x) { return full(x, sv); }).filter(node);
-    h += '<h4>이 기능에서 이어지는 길</h4><div class="fl" role="group" aria-label="연계 경로">';
-    if (pv.length) h += '<div class="hx-pv" aria-label="앞 단계"><span>앞 단계</span>' + pv.map(function (x) { return chip(x); }).join('') + '</div>';
+    h += '<h4>' + (ST.stack.length > 1 ? '지나온 길과 이어지는 길' : '이 기능에서 이어지는 길') + '</h4><div class="fl" role="group" aria-label="연계 경로">';
+    var anc = ST.stack.slice(0, -1).map(function (x, i) { return { id: x, i: i }; }).filter(function (a) { return node(a.id); }).slice(-3);
+    if (pv.length && !anc.length) h += '<div class="hx-pv" aria-label="앞 단계"><span>앞 단계</span>' + pv.map(function (x) { return chip(x); }).join('') + '</div>';
     var tOpen = (ST.open[fid] || {}).tree || {};
     function svTag(x) { var s2 = split(x)[0]; return s2 !== sv ? '<span class="sv">' + esc(NAME[s2].replace('돌봄 · ', '')) + '</span>' : ''; }
-    h += '<div class="hx-tr"><div class="hx-tw rt" aria-current="step"><span>' + esc(n.t) + '</span><small>지금 보는 기능</small></div>';
+    h += '<div class="hx-tr">';
+    if (anc.length) {
+      if (ST.stack.length - 1 > anc.length) h += '<p class="hx-more">앞에서 ' + (ST.stack.length - 1 - anc.length) + '단계 더 거쳐 왔습니다. 맨 위 경로에서 볼 수 있습니다.</p>';
+      anc.forEach(function (a, k) { h += (k ? '<ul class="up"><li>' : '') + '<div class="hx-tw an"><button type="button" class="nm" data-crumb="' + a.i + '">' + svTag(a.id) + esc(node(a.id).t) + '</button><small>' + (k === anc.length - 1 ? '방금 전 화면' : '거쳐 온 기능') + '</small></div>'; });
+      h += '<ul class="up"><li>';
+    }
+    h += '<div class="hx-tw rt" aria-current="step"><span>' + esc(n.t) + '</span><small>' + (anc.length ? '방금 누른 기능' : '지금 보는 기능') + '</small></div>';
     if (nx.length) {
       h += '<ul>';
       nx.forEach(function (x, i) {
@@ -214,6 +224,7 @@
       });
       h += '</ul>';
     } else h += '<p class="in" style="font-size:13.5px;margin-top:10px">이 기능에서 바로 이어지는 다음 단계는 없습니다. 아래 「다른 기능과 연결」을 보시길 바랍니다.</p>';
+    for (var q = 0; q < anc.length; q++) h += '</li></ul>';
     h += '</div></div>';
     var p1 = pv[0], n1 = nx[0];
     if (p1 || n1) h += '<div class="pn2">' + (p1 ? '<button type="button" class="pc" data-h="' + esc(p1) + '">‹ 이전 단계 · ' + esc(node(p1).t) + '</button>' : '') + (n1 ? '<button type="button" class="pc" data-h="' + esc(n1) + '">다음 단계 · ' + esc(node(n1).t) + ' ›</button>' : '') + '</div>';

@@ -1,3 +1,7 @@
+## v3.53.335 — Feature guide keeps your path (2026-11-20)
+
+- As you move deeper in the feature guide, the features you passed through stay above and the one you just opened is highlighted. Tap a row above to go back to it.
+
 ## v3.53.334 — Feature guide paths as a tree (2026-11-20)
 
 - The "what comes next" section in the ⓘ feature guide now shows as a tree. Branches fold open and closed, and every row has a shortcut.
