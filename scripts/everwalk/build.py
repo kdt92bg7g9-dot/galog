@@ -22,6 +22,7 @@ HERE = pathlib.Path(sys.argv[1]).resolve(); assert (HERE / 'CNAME').exists(), 'e
 DS = 'https://galog.kr'
 TEXT = {'.html', '.js', '.webmanifest', '.json', '.css', '.txt'}
 LANG = 'kr'   # 2026-11-17 대표 결정: everwalk.app 은 국내용 · 한국어만(반려동물 전용). 영어판은 숨겨 둠 — 'en' 으로 돌리면 예전 영어판이 다시 만들어짐
+CARE = False   # Everwalk Care(/care/) 를 만들지 않음 — 2026-11-20 대표 지시 「에버워크 케어는 지워 주고 Tailstar · 무지개 들판만 남겨」(지금 서비스하지 않고 나중에 꺼내 볼 보관용). 기록은 가록 돌봄과 같은 계정 기록이라 그대로 남음. 다시 열 때 True + branch.html · about.kr.html 의 돌봄 카드 되살리기
 CARE_LINK = True   # 첫 화면 두 갈래(돌봄 기록으로 가는 길). sql/1188 을 운영에 넣고 관리 화면에서 「돌봄 기록 열기」를 켠 뒤 True 로 — 그 전에는 열리지 않는 길을 보이지 않게 함
 KEEP = {'.git', '.gitignore', 'CNAME', 'README.md', '.nojekyll', 'lab'}   # lab = 그래픽 시험 화면(everwalk.app/lab/, 검색 제외) — 만들기에서 지우지 않음
 
@@ -305,12 +306,13 @@ def main():
         (HERE / (n + '.html')).write_text(md2html((TOOLS / (n + '.md')).read_text(), ttl))
     if LANG == 'kr': (HERE / 'about.html').write_text(track_tag((TOOLS / 'about.kr.html').read_text()))
     mf = HERE / 'manifest.webmanifest'; mj = json.loads(mf.read_text()); assert mj.get('start_url') == '/', mj.get('start_url')
-    mj.update(name='Everwalk', short_name='Everwalk', description='곁에 있는 아이의 오늘을 기록하고, 별이 된 아이와 다시 걷는 곳'); mf.write_text(json.dumps(mj, ensure_ascii=False, indent=2) + '\n')   # 홈 화면에 추가하면 첫 화면이 열림 — 이름은 Everwalk   # Everwalk 소개(2026-11-17 대표 지시: 로고의 틈에 담은 뜻 · 브랜드 철학)
-    care_build.LANG = LANG
-    care_build.build(site, HERE, sburl, sbkey, TOOLS)   # 돌봄 기록(/care/)
+    mj.update(name='Everwalk', short_name='Everwalk', description='별이 된 아이와 다시 걷는 곳'); mf.write_text(json.dumps(mj, ensure_ascii=False, indent=2) + '\n')   # 홈 화면에 추가하면 첫 화면이 열림 — 이름은 Everwalk   # Everwalk 소개(2026-11-17 대표 지시: 로고의 틈에 담은 뜻 · 브랜드 철학)
+    if CARE:
+        care_build.LANG = LANG
+        care_build.build(site, HERE, sburl, sbkey, TOOLS)   # 돌봄 기록(/care/)
     shutil.copy(site / 'sw.js', HERE / 'sw.js')
     (HERE / 'ew-traffic.js').write_text(tjs); (HERE / 'ew-engage.js').write_text(ejs)
-    cp = HERE / 'care' / 'index.html'; cp.write_text(engage_tag(track_tag(cp.read_text())))
+    if CARE: cp = HERE / 'care' / 'index.html'; cp.write_text(engage_tag(track_tag(cp.read_text())))
     (HERE / '.nojekyll').write_text('')
     (HERE / 'robots.txt').write_text('User-agent: *\nAllow: /\n')
     # 없는 주소(옛 주소·알림 링크 등)는 들판으로 보냅니다.

@@ -3,6 +3,7 @@
    - 「나중에」를 누르면 Everwalk 돌봄 기록으로 돌아갑니다(이 화면에서는 기록을 열지 않음).
    everwalk.app/care 를 만들 때는 이 파일을 넣지 않습니다(everwalk 저장소 tools/care_build.py DROP) — 그쪽은 tools/care/boot.js 가 같은 일을 합니다. */
 (function () {
+  return;   /* Everwalk Care 를 내렸습니다(2026-11-20 대표 지시) — 돌아갈 곳이 없으니 묻지 않고 가록 돌봄을 바로 씁니다. 기록은 원래 같은 계정 기록이라 그대로 이어집니다. 다시 열 때 이 줄만 지움 */
   try {
     if (window.EW_CARE || !/(^|\.)datasmith\.co\.kr$/.test(location.hostname)) return;
     var s = JSON.parse(localStorage.getItem('sb-rnyfvhttbqkuaixotloc-auth-token') || 'null'), u = s && s.user, md = u && u.user_metadata;
