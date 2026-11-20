@@ -136,14 +136,12 @@
   function qb(q, ic, label) { return '<button type="button" data-q="' + q + '"><i>' + (ICON[ic] || ICON.more) + '</i>' + label + '</button>'; }
   function vPregToday() {
     var k = kid(), td = D.ev.filter(function (e) { return e.kid === k.id && dk(new Date(e.t)) === TODAY; });
-    var lastBody = evs('body')[0], cr = running('contr');
-    return backupCard() + hero(k)
+    var lastBody = evs('body')[0];
+    return bornAsk(k) + backupCard() + hero(k)
       + pregBar(k)
       + '<div class="bb-big">' + qb('body', 'body', '몸 상태') + qb('weight', 'grow', '몸무게') + qb('visit', 'visit', '진료')
       + '<button type="button" data-q="bump" data-ds-new="2026-11-20"><i>' + ICON.camera + '</i>만삭 사진</button><button type="button" data-q="scan" data-ds-new="2026-11-20"><i>' + ICON.scan + '</i>태아 사진</button>'
-      + (cr ? '<button type="button" data-q="contr" class="run"><i>' + ICON.wave + '</i><span data-live="' + cr.t + '" data-clock="1"></span><small>누르면 진통 끝</small></button>' : '<button type="button" data-q="contr" data-ds-new="2026-11-20"><i>' + ICON.wave + '</i>진통 재기</button>')
       + qb('diary', 'diary', '일기') + qb('plan', 'plan', '출산 준비') + qb('album', 'book', '타임라인 · 수첩') + qb('born', 'baby', '출산 · 육아 전환') + '</div>'
-      + contrCard()
       + (lastBody ? '<div class="card"><div class="row"><b style="font-size:15px">최근 몸 상태</b><span class="sub">' + esc(dl(dk(new Date(lastBody.t)))) + '</span></div><span class="sub">' + esc(bodyText(lastBody)) + '</span></div>' : '')
       + planCard(k, 'birth')
       + '<div class="card"><span class="bb-note">임신 주차는 출산 예정일(또는 마지막 생리 시작일)로 계산한 참고 값입니다. 평소와 다른 증상이 있으면 다니는 병원에 바로 문의하시길 바랍니다.</span></div>'
@@ -163,11 +161,11 @@
     if (slot === 'after' && !id && !(k.birth && dayDiff(k.birth, TODAY) <= 120)) return '';   /* 출생 뒤 할 일은 태어난 지 넉 달 안에만 권합니다 */
     if (id && !st) { st = PLANS[id] = { items: null, err: '' }; planLoad(id); }
     var body;
-    if (!id) body = '<span class="sub">' + (slot === 'birth' ? '출산 가방 · 카시트 · 아기 용품 · 출생신고 같은 할 일 ' + P.tpl.length + '개를 출산 예정일에 맞춰 넣은 계획을 만듭니다.' : '출생신고 · 지원금 신청 · 첫 검진 같은 할 일 ' + P.tpl.length + '개를 태어난 날에 맞춰 넣은 계획을 만듭니다.') + ' 계획은 장부의 「계획」과 같은 것이라, 할 일마다 「지출」을 누르면 쓴 돈도 함께 모입니다.</span><button type="button" class="btn sp" data-newplan="' + slot + '">새 계획 만들기</button>';
-    else if (st.err) body = '<span class="sub">' + esc(st.err) + '</span>';
+    if (!id) body = '<span class="sub">' + (slot === 'birth' ? '출산 가방 · 카시트 · 아기 용품 · 출생신고 같은 할 일 ' + P.tpl.length + '개를 출산 예정일에 맞춰 넣은 계획을 만듭니다.' : '출생신고 · 지원금 신청 · 첫 검진 같은 할 일 ' + P.tpl.length + '개를 태어난 날에 맞춰 넣은 계획을 만듭니다.') + ' 계획은 장부의 「계획」과 같은 것이라, 할 일마다 「지출」을 누르면 쓴 돈도 함께 모입니다. 장부에 이미 만든 계획이 있으면 불러와 이어 쓸 수 있습니다.</span><div class="grid2"><button type="button" class="btn ghost" data-pickplan="' + slot + '" data-ds-new="2026-11-20">기존 계획 불러오기</button><button type="button" class="btn sp" data-newplan="' + slot + '">새 계획 만들기</button></div>';
+    else if (st.err) body = '<span class="sub">' + esc(st.err) + '</span><button type="button" class="btn ghost" data-pickplan="' + slot + '">다른 계획 불러오기</button>';
     else if (!st.items) body = '<span class="sub">불러오는 중입니다</span>';
     else { var done = st.items.filter(function (x) { return x.done; }).length;
-      body = '<div class="row"><span class="sub">' + done + '/' + st.items.length + ' 완료</span><a class="lnk" href="/semteo/?plan=' + encodeURIComponent(id) + '" style="text-decoration:none">장부에서 자세히</a></div>'
+      body = '<div class="row"><span class="sub">' + done + '/' + st.items.length + ' 완료</span><span style="display:flex;gap:12px"><button type="button" class="lnk" data-pickplan="' + slot + '">바꾸기</button><a class="lnk" href="/semteo/?plan=' + encodeURIComponent(id) + '" style="text-decoration:none">장부에서 자세히</a></span></div>'
         + '<div class="bar" aria-hidden="true"><i style="width:' + (st.items.length ? Math.round(done / st.items.length * 100) : 0) + '%;background:var(--sp)"></i></div>'
         + st.items.map(function (x) { return '<div class="bb-trow"><button type="button" class="bb-task' + (x.done ? ' on' : '') + '" data-task="' + esc(x.id) + '" data-pid="' + esc(id) + '" aria-pressed="' + !!x.done + '"><i>' + (x.done ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>' : '') + '</i><b>' + esc(x.title) + '</b><span>' + (x.due_on ? esc(dl(x.due_on)) : '') + '</span></button><a class="bb-spend" href="/semteo/?add=plancost&pid=' + encodeURIComponent(id) + '&title=' + encodeURIComponent(x.title) + '" aria-label="' + esc(x.title) + ' — 쓴 돈을 장부에 남기기" data-ds-new="2026-11-20">지출</a></div>'; }).join('')
         + '<span class="bb-note">「지출」을 누르면 장부의 계획 지출 창이 열립니다. 저장하면 이 계획과 내 장부(분류 「육아」)에 함께 남습니다.</span>'; }
@@ -186,6 +184,22 @@
       + '<label class="ck"><input type="checkbox" id="fPCal"> ' + (slot === 'birth' ? '출산 예정일을 장부 캘린더에도 넣기' : '할 일 날짜를 장부 캘린더에도 넣기') + '</label>'
       + '<span class="bb-note">할 일 ' + P.tpl.length + '개를 ' + P.baseLabel + '에 맞춰 넣습니다. 계획과 캘린더 일정은 장부 「나」 공간(계정)에 저장되며, 장부에서 고치거나 지울 수 있습니다. 육아 기록 자체는 서버로 보내지 않습니다.</span><button type="button" class="btn sp" data-saveplan="' + slot + '">계획 만들기</button>');
   }
+  /* 기존 계획 불러오기(2026-11-20 대표 지시 「이미 존재하는 계획이 있을 수 있으니」): 장부에서 볼 수 있는 계획(보관한 것 제외) 가운데 하나를 이 기록장에 잇습니다. 계획 자체는 바꾸지 않습니다 */
+  async function pickPlan(slot) {
+    var P = PL[slot], k = kid(), c = sb(); S.edit = { pick: slot };
+    openSheet('계획 불러오기', '<span class="sub">불러오는 중입니다</span>');
+    if (!c) return openSheet('계획 불러오기', '<span class="sub">지금은 불러올 수 없습니다. 잠시 뒤 다시 해 주시길 바랍니다.</span>');
+    var list = [], err = '';
+    try { var r = await c.from('ds_proj').select('id,title,due_on,status,created_at').neq('status', 'archived').order('created_at', { ascending: false }).limit(50); if (r.error) throw r.error; list = r.data || []; } catch (e) { err = ERRMSG(e, '계획을 불러오지 못했습니다'); }
+    if (!S.edit || S.edit.pick !== slot) return;
+    var cur = k[P.key];
+    openSheet('계획 불러오기', (err ? '<span class="sub">' + esc(err) + '</span>'
+      : list.length ? '<span class="sub">장부에 있는 계획 가운데 하나를 고르면 이 기록장에서 할 일을 보고 체크할 수 있습니다. 계획 내용은 바뀌지 않습니다.</span>' + list.map(function (x) { return '<button type="button" class="opt" data-useplan="' + esc(x.id) + '" data-slot="' + slot + '"' + (x.id === cur ? ' aria-current="true" style="border-color:var(--sp)"' : '') + '><i class="dot" style="background:var(--sp)"></i><span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16px">' + esc(x.title || '계획') + '</b><span class="sub">' + [x.due_on ? dl(x.due_on) + ' 목표' : '', x.status === 'done' ? '완료한 계획' : '', x.id === cur ? '지금 이어진 계획' : ''].filter(Boolean).join(' · ') + '</span></span></button>'; }).join('')
+      : '<span class="sub">장부에 아직 계획이 없습니다.</span>')
+      + '<button type="button" class="btn sp" data-newplan="' + slot + '">새 계획 만들기</button>'
+      + (cur ? '<button type="button" class="bb-del" data-unplan="' + slot + '" style="color:var(--u-ink2)">이 기록장에서 계획 연결 끊기 (계획은 장부에 그대로 남습니다)</button>' : ''));
+  }
+  function usePlan(id, slot) { var k = kid(), P = PL[slot]; if (!k || !id) return; k[P.key] = id; delete PLANS[id]; save(); closeSheet(); render(); toast('계획을 불러왔습니다'); }
   async function calAdd(day, title) {
     var c = sb(); if (!c || !day) return false;
     try { var r = await c.from('ds_calendar_items').insert({ day: day, at_time: null, title: String(title).slice(0, 80), kind: 'event' }).select('id'); return !r.error; } catch (e) { return false; }
@@ -310,7 +324,7 @@
   function pregBar(k) {
     if (!k.due) return ''; var g = 280 - dayDiff(TODAY, k.due); if (g < 0) return '';
     var w = Math.floor(g / 7), pc = Math.max(0, Math.min(100, g / 280 * 100)), stg = w < 14 ? '임신 초기' : w < 28 ? '임신 중기' : '임신 후기', left = Math.max(0, 280 - g);
-    return '<div class="card" style="gap:10px" data-ds-new="2026-11-20"><div class="row"><b style="font-size:15px">' + stg + ' · ' + w + '주</b><span class="sub">출산 예정일까지 ' + Math.floor(left / 7) + '주 ' + (left % 7) + '일</span></div>'
+    return '<div class="card" style="gap:10px" data-ds-new="2026-11-20"><div class="row"><b style="font-size:15px">' + stg + ' · ' + w + '주</b><span class="sub">' + (g >= 280 ? (g > 280 ? '출산 예정일이 ' + (g - 280) + '일 지났습니다' : '오늘이 출산 예정일입니다') : '출산 예정일까지 ' + Math.floor(left / 7) + '주 ' + (left % 7) + '일') + '</span></div>'
       + '<div class="bb-wk" role="img" aria-label="임신 40주 중 ' + w + '주"><i style="width:' + pc.toFixed(1) + '%"></i><span style="left:35%"></span><span style="left:70%"></span></div>'
       + '<div class="bb-wkl"><span>초기</span><span>중기</span><span>후기</span><span>40주</span></div>'
       + '<span class="bb-note">주차별 몸과 아기의 변화는 임신육아종합포털(아이사랑)에서 볼 수 있습니다. 만삭 · 태아 사진을 남기면 주차가 저절로 붙어 수첩으로 모입니다.</span></div>';
@@ -327,13 +341,11 @@
     return '<div class="card" style="gap:6px" data-ds-new="2026-11-20"><div class="row"><b style="font-size:15px">최근 24시간</b><span class="bb-lg"><i class="s"></i>잠<i class="f"></i>수유<i class="d"></i>기저귀</span></div>'
       + '<svg class="bb-chart" viewBox="0 0 ' + W + ' 60" role="img" aria-label="최근 24시간의 잠 · 수유 · 기저귀"><rect x="0" y="10" width="' + W + '" height="18" rx="4" fill="var(--u-hair)"/>' + sl + fd + dp + tk + '</svg></div>';
   }
-  function contrCard() {
-    var c = evs('contr').filter(function (e) { return Date.now() - e.t < 864e5; }).sort(function (a, b) { return b.t - a.t; }); if (!c.length) return '';
-    var rows = c.slice(0, 8).map(function (e, i) { var prev = c[i + 1], gap = prev ? e.t - prev.t : 0; return '<div class="r"><span>' + tm(e.t) + '</span><span>' + (e.run ? '진통 중' : clock((e.end || e.t) - e.t)) + '</span><span>' + (gap ? dur(gap) : '-') + '</span></div>'; }).join('');
-    var gaps = c.slice(0, 6).map(function (e, i) { return c[i + 1] ? e.t - c[i + 1].t : 0; }).filter(Boolean), avg = gaps.length ? gaps.reduce(function (a, b) { return a + b; }, 0) / gaps.length : 0;
-    return '<div class="card" style="gap:6px" data-ds-new="2026-11-20"><div class="row"><b style="font-size:15px">진통 간격</b><span class="sub">' + (avg ? '최근 ' + gaps.length + '번 평균 간격 ' + dur(avg) : c.length + '번') + '</span></div>'
-      + '<div class="bb-ct"><div class="r h"><span>시작</span><span>길이</span><span>간격</span></div>' + rows + '</div>'
-      + '<span class="bb-note">시각만 재어 드립니다. 언제 병원에 연락할지는 다니는 병원에서 알려 준 기준을 따르시고, 평소와 다르면 바로 병원에 문의하시길 바랍니다.</span></div>';
+  /* 출산 예정일이 되면 맨 위에 전환을 묻습니다(2026-11-20 대표 지시). 「나중에」를 누르면 그날은 다시 묻지 않습니다 */
+  function bornAsk(k) {
+    if (!k.due || TODAY < k.due || k.bornAskOff === TODAY) return '';
+    var over = dayDiff(k.due, TODAY);
+    return '<div class="card bb-ask" data-ds-new="2026-11-20"><b style="font-size:16px">' + (over ? '출산 예정일이 ' + over + '일 지났습니다' : '오늘이 출산 예정일입니다') + '</b><span class="sub">아기를 만나셨다면 이 기록장을 아기 기록장으로 바꾸시겠습니까? 지금까지의 사진 · 일기 · 기록은 그대로 이어집니다.</span><div class="grid2"><button type="button" class="btn ghost" data-asklater="1">나중에</button><button type="button" class="btn sp" data-born="1">전환하기</button></div></div>';
   }
 
   /* ---------- 사진 · 일기 타임라인과 수첩(PDF) (2026-11-20 대표 지시 「만삭 · 태아 사진 · 육아 일기를 그 시점 타임라인으로 쭉 · 프린트해서 바로 수첩이 되게 이쁘게」) ----------
@@ -497,7 +509,6 @@
     if (q === 'born') return bornForm();
     if (q === 'plan') { var pc = $('bbPlan-birth'); if (pc) pc.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (!kid().planId) planForm('birth'); return; }
     if (q === 'album') { S.tab = 'album'; S.af = 'all'; render(); window.scrollTo(0, 0); return; }
-    if (q === 'contr') { var cr = running('contr'); if (cr) { cr.end = Date.now(); cr.run = false; save(); render(); return toast('진통 ' + clock(cr.end - cr.t) + ' 기록했습니다'); } addEv({ type: 'contr', t: Date.now(), run: true }); render(); return toast('진통이 끝나면 다시 누르시길 바랍니다'); }
     if (q === 'kick') { var kr = running('kick'); if (kr) { kr.n = (kr.n || 0) + 1; save(); render(); return; } addEv({ type: 'kick', t: Date.now(), run: true, n: 0 }); render(); return toast('태동이 느껴질 때마다 「태동 세기」를 누르시길 바랍니다'); }
     if (q === 'more') return openSheet('무엇을 기록할까요?', [['bottle', '이유식 · 유축', '양과 재료'], ['med', '투약', '약 이름 · 먹인 양 · 간격'], ['clinic', '병원', '진료 내용'], ['vax', '예방접종', '접종 · 다음 예정일'], ['grow', '성장', '키 · 몸무게 · 머리둘레'], ['diary', '일기', '사진과 한 줄']].map(function (x) { return '<button type="button" class="opt" data-q="' + x[0] + '"><i class="dot" style="background:var(--sp)"></i><span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16px">' + x[1] + '</b><span class="sub">' + x[2] + '</span></span></button>'; }).join(''));
     form(q);
@@ -572,8 +583,12 @@
     if (b.hasAttribute('data-savekid')) return saveKid();
     if (b.hasAttribute('data-delkid')) { if (b.getAttribute('data-armed') !== '1') { b.setAttribute('data-armed', '1'); b.textContent = '한 번 더 누르면 이 기록장과 모든 기록을 삭제합니다 · 되돌릴 수 없습니다'; return; } var id = S.edit.kid; D.kids = D.kids.filter(function (x) { return x.id !== id; }); D.ev = D.ev.filter(function (x) { return x.kid !== id; }); D.cur = D.kids[0] ? D.kids[0].id : ''; save(); closeSheet(); render(); return toast('삭제했습니다'); }
     if (b.hasAttribute('data-born')) return bornForm();
+    if (b.hasAttribute('data-asklater')) { kid().bornAskOff = TODAY; save(); return render(); }
     if (b.hasAttribute('data-saveborn')) { var k0 = kid(); k0.kind = 'baby'; k0.name = ($('fName').value || k0.name).trim().slice(0, 20); k0.birth = $('fBirth').value || TODAY; save(); closeSheet(); S.tab = 'today'; render(); return toast('아기 기록을 시작합니다'); }
     if (b.hasAttribute('data-kickend')) { var kr = running('kick'); if (kr) { kr.end = Date.now(); kr.run = false; save(); render(); toast((kr.n || 0) + '번 · ' + dur(kr.end - kr.t) + ' 기록했습니다'); } return; }
+    if (b.hasAttribute('data-pickplan')) return pickPlan(b.getAttribute('data-pickplan') === 'after' ? 'after' : 'birth');
+    if (b.hasAttribute('data-useplan')) return usePlan(b.getAttribute('data-useplan'), b.getAttribute('data-slot') === 'after' ? 'after' : 'birth');
+    if (b.hasAttribute('data-unplan')) { var uk = kid(), us = b.getAttribute('data-unplan') === 'after' ? 'after' : 'birth'; delete uk[PL[us].key]; save(); closeSheet(); render(); return toast('연결을 끊었습니다. 계획은 장부에 그대로 있습니다'); }
     if (b.hasAttribute('data-newplan')) return planForm(b.getAttribute('data-newplan') === 'after' ? 'after' : 'birth');
     if (b.hasAttribute('data-saveplan')) return planCreate(b, b.getAttribute('data-saveplan') === 'after' ? 'after' : 'birth');
     if (b.hasAttribute('data-task')) return taskToggle(b.getAttribute('data-task'), b.getAttribute('data-pid'));

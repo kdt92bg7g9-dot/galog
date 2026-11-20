@@ -142,3 +142,4 @@ html.bk-on { overflow: hidden; }
 .bk-ph img { max-height: 128mm; }
 .bk-A4 .bk-ph img { max-height: 190mm; }
 .bk-dimg { width: 70%; max-height: 90mm; object-fit: cover; border-radius: 4mm; margin: 4mm 0; }
+.bb-ask { gap: 10px; border: 1.5px solid var(--sp); background: var(--sp-soft); }

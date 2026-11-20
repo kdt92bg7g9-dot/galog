@@ -1,3 +1,9 @@
+## v3.53.289 — Use an existing plan and a nudge on the due date (2026-11-20)
+
+- Birth prep and After birth can now use a plan you already made in the ledger.
+- On the due date, the expecting-mom screen asks at the top whether to switch to a baby journal.
+- Removed the contraction timer.
+
 ## v3.53.288 — Photo timeline and printable keepsake book for Baby (2026-11-20)
 
 - Bump and ultrasound photos get the pregnancy week added automatically and line up with diary entries in one timeline that carries on after birth.
