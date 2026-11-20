@@ -1,3 +1,7 @@
+## v3.53.334 — Feature guide paths as a tree (2026-11-20)
+
+- The "what comes next" section in the ⓘ feature guide now shows as a tree. Branches fold open and closed, and every row has a shortcut.
+
 ## v3.53.333 — Refreshed intro page (2026-11-20)
 
 - The intro page now uses icons instead of long text and fits phones better.

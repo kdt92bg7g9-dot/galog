@@ -78,18 +78,23 @@
       '#ds-hp .nd{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:var(--u-soft,rgba(168,67,47,.1));font-size:14px;line-height:1.6;word-break:keep-all}' +
       '#ds-hp h4{margin:20px 0 10px;font-size:14px;font-weight:800;color:var(--u-ink,#1F1B16)}' +
       /* 연계 경로 */
-      '#ds-hp .fl{display:flex;flex-direction:column;align-items:stretch;gap:0}' +
-      '#ds-hp .fl .lv{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}' +
-      '#ds-hp .fl .ar{display:block;text-align:center;color:var(--u-mid,#6B6359);font-size:14px;line-height:1;margin:6px 0}' +
+      '#ds-hp .fl{display:block}' +
+      '#ds-hp .hx-pv{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px;font-size:12.5px;color:var(--u-mid,#6B6359)}#ds-hp .hx-pv .pc{min-height:30px;padding:3px 10px;font-size:12.5px}' +
       '#ds-hp .pc{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid var(--u-hair2,rgba(31,27,22,.28));background:var(--u-surf,#FBF8F2);font-size:13.5px;font-weight:600;color:var(--u-ink2,#3D362E);word-break:keep-all}' +
       '#ds-hp .pc:hover,#ds-hp .pc:focus-visible{border-color:var(--u-acc,#A8432F);color:var(--u-acc,#A8432F)}#ds-hp .pc:focus-visible{outline:2px solid var(--u-acc,#A8432F);outline-offset:1px}' +
-      '#ds-hp .pc .sv{font-size:11px;font-weight:700;padding:1px 6px;border-radius:999px;background:var(--u-soft,rgba(168,67,47,.1));color:var(--u-acc,#A8432F)}' +
-      '#ds-hp .me{align-self:center;display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:999px;background:var(--u-acc,#A8432F);color:var(--u-on,#fff);font-size:14.5px;font-weight:800}' +
-      '#ds-hp .br{display:flex;flex-direction:column;gap:8px}' +
-      '#ds-hp .bc{border:1px solid var(--u-hair,rgba(31,27,22,.12));border-radius:16px;padding:12px 12px 10px;background:var(--u-bg,#F3EEE3)}' +
-      '#ds-hp .bc .tp{display:flex;align-items:center;gap:8px}#ds-hp .bc .tp .nm{all:unset;cursor:pointer;flex:1;min-width:0;font-size:15px;font-weight:700;line-height:1.4;word-break:keep-all}#ds-hp .bc .tp .nm:hover{text-decoration:underline}#ds-hp .bc .tp .nm:focus-visible{outline:2px solid var(--u-acc,#A8432F)}' +
-      '#ds-hp .bc .ds{margin:3px 0 0;font-size:13px;line-height:1.55;color:var(--u-mid,#6B6359);word-break:keep-all}' +
-      '#ds-hp .bc .sb{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;align-items:center;font-size:12px;color:var(--u-mid,#6B6359)}#ds-hp .bc .sb .pc{min-height:30px;padding:3px 10px;font-size:12.5px;font-weight:600}' +
+      '#ds-hp .pc .sv,#ds-hp .hx-tw .sv{font-size:11px;font-weight:700;padding:1px 6px;border-radius:999px;background:var(--u-soft,rgba(168,67,47,.1));color:var(--u-acc,#A8432F);margin-right:6px;white-space:nowrap}' +
+      /* 트리 */
+      '#ds-hp .hx-tw{display:flex;align-items:center;gap:6px;min-height:42px;padding:4px 6px 4px 8px;border-radius:12px;border:1px solid var(--u-hair,rgba(31,27,22,.12));background:var(--u-surf,#FBF8F2)}' +
+      '#ds-hp .hx-tw.rt{background:var(--u-soft,rgba(168,67,47,.1));border-color:var(--u-acc,#A8432F);color:var(--u-acc,#A8432F);font-weight:800;font-size:15px;padding:8px 12px}#ds-hp .hx-tw.rt small{margin-left:auto;font-size:12px;font-weight:700}' +
+      '#ds-hp .hx-tw.k2{min-height:36px;background:var(--u-bg,#F3EEE3)}' +
+      '#ds-hp .hx-tw .nm{all:unset;cursor:pointer;flex:1;min-width:0;font-size:14.5px;font-weight:700;line-height:1.4;word-break:keep-all;display:flex;align-items:center}#ds-hp .hx-tw.k2 .nm{font-size:13.5px;font-weight:600}#ds-hp .hx-tw .nm:hover{text-decoration:underline}#ds-hp .hx-tw .nm:focus-visible{outline:2px solid var(--u-acc,#A8432F)}' +
+      '#ds-hp .hx-tg{all:unset;cursor:pointer;flex:0 0 28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;color:var(--u-mid,#6B6359)}#ds-hp .hx-tg:focus-visible{outline:2px solid var(--u-acc,#A8432F)}#ds-hp .hx-tg::before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}#ds-hp .hx-tg[aria-expanded=true]::before{transform:rotate(45deg) translate(-2px,-2px)}#ds-hp .hx-tg.no{cursor:default}#ds-hp .hx-tg.no::before{content:none}' +
+      '#ds-hp .hx-tr ul{list-style:none;margin:0;padding:0 0 0 20px;position:relative}#ds-hp .hx-tr ul ul{margin-left:4px}' +
+      '#ds-hp .hx-tr ul::before{content:"";position:absolute;left:7px;top:0;bottom:20px;border-left:1.5px solid var(--u-hair2,rgba(31,27,22,.28))}' +
+      '#ds-hp .hx-tr li{position:relative;padding:4px 0;display:block}#ds-hp .hx-tr li::before{content:"";position:absolute;left:-13px;top:24px;width:11px;border-top:1.5px solid var(--u-hair2,rgba(31,27,22,.28))}#ds-hp .hx-tr ul ul li::before{top:22px}' +
+      '#ds-hp .hx-tr .ds{margin:4px 0 2px 8px;font-size:12.5px;line-height:1.55;color:var(--u-mid,#6B6359);word-break:keep-all}' +
+      '#ds-hp .hx-tr li.cl>ul,#ds-hp .hx-tr li.cl>.ds{display:none}' +
+      '#ds-hp .hx-tw .gb{min-height:32px;padding:0 10px;font-size:12px}' +
       '#ds-hp .gb{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:36px;padding:0 12px;border-radius:999px;background:var(--u-ink,#1F1B16);color:var(--u-surf,#FBF8F2);font-size:13px;font-weight:700;flex:0 0 auto}' +
       '#ds-hp .gb:focus-visible{outline:2px solid var(--u-acc,#A8432F);outline-offset:2px}#ds-hp .gb[aria-disabled=true]{opacity:.4;cursor:not-allowed}' +
       '#ds-hp .pn2{display:flex;gap:8px;margin-top:12px}#ds-hp .pn2 .pc{flex:1;justify-content:center}' +
@@ -191,19 +196,25 @@
     /* 연계 경로 */
     var pv = prevOf(fid).slice(0, 4), nx = (n.next || []).map(function (x) { return full(x, sv); }).filter(node);
     h += '<h4>이 기능에서 이어지는 길</h4><div class="fl" role="group" aria-label="연계 경로">';
-    if (pv.length) h += '<div class="lv" aria-label="앞 단계">' + pv.map(function (x) { return chip(x); }).join('') + '</div><span class="ar" aria-hidden="true">↓</span>';
-    h += '<span class="me" aria-current="step">' + esc(n.t) + '</span>';
+    if (pv.length) h += '<div class="hx-pv" aria-label="앞 단계"><span>앞 단계</span>' + pv.map(function (x) { return chip(x); }).join('') + '</div>';
+    var tOpen = (ST.open[fid] || {}).tree || {};
+    function svTag(x) { var s2 = split(x)[0]; return s2 !== sv ? '<span class="sv">' + esc(NAME[s2].replace('돌봄 · ', '')) + '</span>' : ''; }
+    h += '<div class="hx-tr"><div class="hx-tw rt" aria-current="step"><span>' + esc(n.t) + '</span><small>지금 보는 기능</small></div>';
     if (nx.length) {
-      h += '<span class="ar" aria-hidden="true">↓</span><div class="br">';
-      nx.forEach(function (x) {
+      h += '<ul>';
+      nx.forEach(function (x, i) {
         var c = node(x), s2 = split(x)[0], kids = (c.next || []).map(function (y) { return full(y, s2); }).filter(function (y) { return node(y) && y !== fid; }).slice(0, 5);
-        h += '<div class="bc"><div class="tp"><button type="button" class="nm" data-h="' + esc(x) + '">' + (s2 !== sv ? '<span class="pc" style="pointer-events:none;min-height:0;padding:1px 6px;font-size:11px;margin-right:6px">' + esc(NAME[s2].replace('돌봄 · ', '')) + '</span>' : '') + esc(c.t) + '</button>' + goBtn(x, true) + '</div>'
-          + '<p class="ds">' + esc((n.via && n.via[x.replace(sv + ':', '')]) || c.d) + '</p>'
-          + (kids.length ? '<div class="sb"><span>이어서</span>' + kids.map(function (y) { return chip(y); }).join('') + '</div>' : '') + '</div>';
+        var op2 = tOpen[x] === undefined ? i === 0 : tOpen[x];
+        h += '<li' + (op2 ? '' : ' class="cl"') + '><div class="hx-tw">'
+          + '<button type="button" class="hx-tg" data-tg="' + esc(x) + '" aria-expanded="' + (op2 ? 'true' : 'false') + '" aria-label="' + esc(c.t) + (op2 ? ' 접기' : ' 펴기') + '"></button>'
+          + '<button type="button" class="nm" data-h="' + esc(x) + '">' + svTag(x) + esc(c.t) + '</button>' + goBtn(x, true) + '</div>'
+          + '<p class="ds">' + esc((n.via && n.via[x.replace(sv + ':', '')]) || c.d) + '</p>';
+        if (kids.length) h += '<ul aria-label="' + esc(c.t) + '에서 이어서">' + kids.map(function (y) { return '<li><div class="hx-tw k2"><button type="button" class="nm" data-h="' + esc(y) + '">' + svTag(y) + esc(node(y).t) + '</button>' + goBtn(y, true) + '</div></li>'; }).join('') + '</ul>';
+        h += '</li>';
       });
-      h += '</div>';
-    } else h += '<span class="ar" aria-hidden="true">·</span><p class="in" style="text-align:center;font-size:13.5px">이 기능에서 바로 이어지는 다음 단계는 없습니다. 아래 「다른 기능과 연결」을 보시길 바랍니다.</p>';
-    h += '</div>';
+      h += '</ul>';
+    } else h += '<p class="in" style="font-size:13.5px;margin-top:10px">이 기능에서 바로 이어지는 다음 단계는 없습니다. 아래 「다른 기능과 연결」을 보시길 바랍니다.</p>';
+    h += '</div></div>';
     var p1 = pv[0], n1 = nx[0];
     if (p1 || n1) h += '<div class="pn2">' + (p1 ? '<button type="button" class="pc" data-h="' + esc(p1) + '">‹ 이전 단계 · ' + esc(node(p1).t) + '</button>' : '') + (n1 ? '<button type="button" class="pc" data-h="' + esc(n1) + '">다음 단계 · ' + esc(node(n1).t) + ' ›</button>' : '') + '</div>';
     /* 접고 펼치는 칸 */
@@ -227,6 +238,7 @@
     if (t.closest('.bkb')) { if (ST.stack.length > 1) { ST.stack.pop(); render(); } return; }
     var cr = t.closest('[data-crumb]'); if (cr) { ST.stack = ST.stack.slice(0, +cr.getAttribute('data-crumb') + 1); return render(); }
     var r = t.closest('[data-run]'); if (r) { if (r.getAttribute('aria-disabled') === 'true') { var nm = node(r.getAttribute('data-run')); toast(needMsg(nm, split(r.getAttribute('data-run'))[0]) || '지금은 쓸 수 없습니다'); return; } return run(r.getAttribute('data-run')); }
+    var tg = t.closest('[data-tg]'); if (tg) { var f3 = ST.stack[ST.stack.length - 1], o3 = ST.open[f3] = ST.open[f3] || {}, tt = o3.tree = o3.tree || {}, li = tg.closest('li'), on = li.classList.toggle('cl'); tt[tg.getAttribute('data-tg')] = !on; tg.setAttribute('aria-expanded', on ? 'false' : 'true'); tg.setAttribute('aria-label', tg.getAttribute('aria-label').replace(/ (접기|펴기)$/, on ? ' 펴기' : ' 접기')); return; }
     var hb = t.closest('[data-h]'); if (hb) { var id = hb.getAttribute('data-h'), s0 = split(id)[0]; return loadSvc(s0).then(function () { if (!node(id)) return; var at = ST.stack.indexOf(id); if (at >= 0) ST.stack = ST.stack.slice(0, at + 1); else ST.stack.push(id); render(); }); }
   }
   function open(id, keep) {
