@@ -122,28 +122,33 @@
     var feeds = td.filter(function (e) { return /^(breast|bottle|solid)$/.test(e.type) && !e.run; }).length, ml = td.filter(function (e) { return e.type === 'bottle' || e.type === 'pump'; }).reduce(function (a, e) { return a + (+e.ml || 0); }, 0);
     var dpc = td.filter(function (e) { return e.type === 'diaper'; }).length, slm = td.filter(function (e) { return e.type === 'sleep' && !e.run; }).reduce(function (a, e) { return a + ((e.end || e.t) - e.t); }, 0);
     var last = function (lab, e, extra) { return '<div><span>' + lab + '</span><b>' + (e ? '<span data-live="' + (e.end || e.t) + '"></span>' : '-') + '</b><span>' + (e ? esc(extra(e)) : '아직 없음') + '</span></div>'; };
-    return backupCard() + hero(k) + qlCard()
+    return qlCard() + quickRow([
+        ['feed', 'bottle', br ? '모유 중' : '수유', br ? '<span data-live="' + br.t + '" data-clock="1"></span>' : '', !!br],
+        ['diaper', 'diaper', '기저귀'], ['sleep', 'sleep', sr ? '깼어요' : '잠들었어요', '', !!sr], ['temp', 'temp', '체온'], ['med', 'med', '투약'], ['clinic', 'visit', '병원'],
+        ['vax', 'vax', '예방접종'], ['grow', 'grow', '키 · 몸무게'], ['diary', 'camera', '사진 · 일기'], ['mom', 'body', '엄마'], ['album', 'book', '타임라인 · 수첩'], ['bulk', 'more', 'AI로 한꺼번에']])
+      + hero(k)
       + '<div class="bb-last">' + last('마지막 수유', feed, feedText) + last('마지막 기저귀', dp, function (e) { return diaperText(e); }) + (sr ? '<div style="border-color:var(--sp)"><span>자는 중</span><b data-live="' + sr.t + '" data-clock="1"></b><span>' + tm(sr.t) + '부터</span></div>' : last('마지막 잠 깸', sl, function (e) { return dur((e.end || e.t) - e.t) + ' 잠'; })) + '</div>'
       + dayBand(k)
-      + '<div class="bb-big">'
-      + '<button type="button" data-q="feed" data-ds-new="2026-11-20"' + (br ? ' class="run"' : '') + '><i>' + ICON.bottle + '</i>' + (br ? '<span data-live="' + br.t + '" data-clock="1"></span><small>' + (br.side === 'L' ? '왼쪽' : br.side === 'R' ? '오른쪽' : '') + ' 모유 중</small>' : '수유') + '</button>'
-      + qb('diaper', 'diaper', '기저귀')
-      + '<button type="button" data-q="sleep"' + (sr ? ' class="run"' : '') + '><i>' + ICON.sleep + '</i>' + (sr ? '깼어요' : '잠들었어요') + '</button>'
-      + qb('temp', 'temp', '체온') + qb('med', 'med', '투약') + qb('clinic', 'visit', '병원') + qb('vax', 'vax', '예방접종') + qb('grow', 'grow', '키 · 몸무게') + qb('diary', 'camera', '사진 · 일기') + '<button type="button" data-q="mom" data-ds-new="2026-11-20"><i>' + ICON.body + '</i>엄마</button>' + qb('album', 'book', '타임라인 · 수첩') + '</div>'
       + '<div class="card"><b style="font-size:15px">오늘</b><div class="bb-tot"><div><b>' + feeds + '</b><span>수유</span></div><div><b>' + ml + '</b><span>분유 · 유축 ml</span></div><div><b>' + dpc + '</b><span>기저귀</span></div><div><b>' + (slm ? dur(slm) : '0') + '</b><span>잠</span></div></div></div>'
-      + medCard(k) + planCard(k, 'after') + timeline(td, '오늘 기록');
+      + medCard(k) + planCard(k, 'after') + backupCard() + timeline(td, '오늘 기록');
+  }
+  /* 「자주 찾는」 줄(2026-11-20 대표 「봐봐 다르잖아」 — 장부 · 반려동물과 같은 모양): 한 줄 기록 바로 아래, 이 기기에서 많이 누른 단추가 앞으로. 누른 횟수는 이 기기에만 */
+  function quUse() { try { return JSON.parse(localStorage.getItem('baby.quick.use') || '{}') || {}; } catch (e) { return {}; } }
+  function quickRow(list) {
+    var U = quUse(); list = list.map(function (x, i) { return [x, i]; }).sort(function (a, b) { return ((U[b[0][0]] || 0) - (U[a[0][0]] || 0)) || (a[1] - b[1]); }).map(function (x) { return x[0]; });
+    return '<div class="row" style="margin:2px 2px -2px"><b style="font-size:14px">자주 찾는</b><span class="sub" style="font-size:12.5px">많이 누른 단추가 앞에 옵니다</span></div>'
+      + '<div class="quick bb-quick" role="group" aria-label="자주 찾는 단추">' + list.map(function (x) { return '<button type="button" data-q="' + x[0] + '"' + (x[4] ? ' class="run"' : x[5] ? ' class="' + x[5] + '"' : '') + '><span class="qi">' + (ICON[x[1]] || ICON.more) + '</span><b>' + x[2] + '</b>' + (x[3] ? '<small>' + x[3] + '</small>' : '') + '</button>'; }).join('') + '</div>';
   }
   function qb(q, ic, label) { return '<button type="button" data-q="' + q + '"><i>' + (ICON[ic] || ICON.more) + '</i>' + label + '</button>'; }
   function vPregToday() {
     var k = kid(), td = D.ev.filter(function (e) { return e.kid === k.id && dk(new Date(e.t)) === TODAY; });
     var lastBody = evs('body')[0];
-    return bornAsk(k) + backupCard() + hero(k) + qlCard()
-      + pregBar(k)
-      + '<div class="bb-big">' + qb('body', 'body', '몸 상태') + qb('weight', 'grow', '몸무게') + qb('visit', 'visit', '진료')
-      + '<button type="button" data-q="bump" data-ds-new="2026-11-20"><i>' + ICON.camera + '</i>만삭 사진</button><button type="button" data-q="scan" data-ds-new="2026-11-20"><i>' + ICON.scan + '</i>태아 사진</button>'
-      + qb('diary', 'diary', '일기') + qb('plan', 'plan', '출산 준비') + qb('album', 'book', '타임라인 · 수첩') + '<button type="button" data-q="born" class="conv"><i>' + (ICON.baby || ICON.more) + '</i>출산 · 육아 전환</button>' + '</div>'
+    return bornAsk(k) + qlCard() + quickRow([
+        ['body', 'body', '몸 상태'], ['weight', 'grow', '몸무게'], ['visit', 'visit', '진료'], ['bump', 'camera', '만삭 사진'], ['scan', 'scan', '태아 사진'], ['diary', 'diary', '일기'],
+        ['plan', 'plan', '출산 준비'], ['album', 'book', '타임라인 · 수첩'], ['bulk', 'more', 'AI로 한꺼번에'], ['born', 'baby', '출산 · 육아 전환', '', false, 'conv']])
+      + hero(k) + pregBar(k)
       + (lastBody ? '<div class="card"><div class="row"><b style="font-size:15px">최근 몸 상태</b><span class="sub">' + esc(dl(dk(new Date(lastBody.t)))) + '</span></div><span class="sub">' + esc(bodyText(lastBody)) + '</span></div>' : '')
-      + planCard(k, 'birth')
+      + planCard(k, 'birth') + backupCard()
       + '<div class="card"><span class="bb-note">임신 주차는 출산 예정일(또는 마지막 생리 시작일)로 계산한 참고 값입니다. 평소와 다른 증상이 있으면 다니는 병원에 바로 문의하시길 바랍니다.</span></div>'
       + timeline(td, '오늘 기록');
   }
@@ -522,6 +527,7 @@
     if (q === 'weight') return form('body', null, 'weight');
     if (q === 'born') return bornForm();
     if (q === 'plan') { var pc = $('bbPlan-birth'); if (pc) pc.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (!kid().planId) planForm('birth'); return; }
+    if (q === 'bulk') return bulkForm();
     if (q === 'album') { S.tab = 'album'; S.af = 'all'; render(); window.scrollTo(0, 0); return; }
     if (q === 'kick') { var kr = running('kick'); if (kr) { kr.n = (kr.n || 0) + 1; save(); render(); return; } addEv({ type: 'kick', t: Date.now(), run: true, n: 0 }); render(); return toast('태동이 느껴질 때마다 「태동 세기」를 누르시길 바랍니다'); }
     if (q === 'more') return openSheet('무엇을 기록할까요?', [['bottle', '이유식 · 유축', '양과 재료'], ['med', '투약', '약 이름 · 먹인 양 · 간격'], ['clinic', '병원', '진료 내용'], ['vax', '예방접종', '접종 · 다음 예정일'], ['grow', '성장', '키 · 몸무게 · 머리둘레'], ['diary', '일기', '사진과 한 줄']].map(function (x) { return '<button type="button" class="opt" data-q="' + x[0] + '"><i class="dot" style="background:var(--sp)"></i><span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16px">' + x[1] + '</b><span class="sub">' + x[2] + '</span></span></button>'; }).join(''));
@@ -588,6 +594,7 @@
     var b = ev.target.closest('button,a'); if (!b) { if (ev.target.id === 'sheetWrap') closeSheet(); return; }
     if (b.hasAttribute('data-close')) return closeSheet();
     if (b.id === 'svBtn') return sheetSvc();
+    if (b.id === 'acBtn') { location.href = '/account.html'; return; }
     if (b.hasAttribute('data-settings')) return settings();
     if (b.hasAttribute('data-export')) return doExport();
     if (b.hasAttribute('data-tab')) { S.tab = b.getAttribute('data-tab'); return render(); }
@@ -623,7 +630,7 @@
     if (b.hasAttribute('data-bulkcopy')) return copyText(bulkPrompt());
     if (b.hasAttribute('data-bulkcheck')) return bulkCheck();
     if (b.hasAttribute('data-bulkput')) return bulkPut();
-    if (b.hasAttribute('data-q')) { closeSheet(); return quick(b.getAttribute('data-q')); }
+    if (b.hasAttribute('data-q')) { if (b.closest('.bb-quick')) { try { var QU = quUse(), qk = b.getAttribute('data-q'); QU[qk] = (QU[qk] || 0) + 1; localStorage.setItem('baby.quick.use', JSON.stringify(QU)); } catch (e) {} } closeSheet(); return quick(b.getAttribute('data-q')); }
     if (b.hasAttribute('data-ev')) { var e = D.ev.filter(function (x) { return x.id === b.getAttribute('data-ev'); })[0]; if (!e) return; if (e.run) { if (e.type === 'kick') return quick('kick'); return quick(e.type); } if (e.type === 'contr') return form('contr', e); var ft = /^(bottle|pump|solid)$/.test(e.type) ? 'bottle' : e.type; return form(ft, e); }
     if (b.hasAttribute('data-save')) return doSave(b.getAttribute('data-save'));
     if (b.hasAttribute('data-del')) { if (b.getAttribute('data-armed') !== '1') { b.setAttribute('data-armed', '1'); b.textContent = '한 번 더 누르면 삭제합니다'; return; } var did = S.edit && S.edit.id; D.ev = D.ev.filter(function (x) { return x.id !== did; }); save(); closeSheet(); render(); return toast('삭제했습니다'); }
@@ -803,6 +810,9 @@
   document.addEventListener('submit', function (ev) { if (ev.target && ev.target.id === 'ds-qa') { ev.preventDefault(); qlGo(); } });
   document.addEventListener('input', function (ev) { if (ev.target && ev.target.id === 'ds-qa-in') { clearTimeout(S.qpt); var v = ev.target.value; S.qpt = setTimeout(function () { qlPreview(v); }, 180); } });
 
+  /* 머리줄(장부와 같게): 내 계정 동그라미에 이름 첫 글자, 읽지 않은 알림 점 */
+  try { for (var li = 0; li < localStorage.length; li++) { var lk = localStorage.key(li); if (/^sb-.*-auth-token$/.test(lk)) { var lv = JSON.parse(localStorage.getItem(lk) || 'null'), lu = lv && (lv.user || (lv.currentSession && lv.currentSession.user)); if (lu) { var md = lu.user_metadata || {}, nm = String(md.display_name || md.full_name || md.name || (lu.email || '').split('@')[0] || '·'); $('acBtn').textContent = nm.charAt(0).toUpperCase(); } } } } catch (e) {}
+  setTimeout(function () { try { var c = sb(); if (c) c.rpc('my_unread_count').then(function (r) { if (r && !r.error && +r.data > 0 && $('bellDot')) $('bellDot').hidden = false; }, function () {}); } catch (e) {} }, 1200);
   /* ---------- 시작 ---------- */
   iget().then(function (v) { if (v && Array.isArray(v.kids)) D = { kids: v.kids, cur: v.cur || '', ev: Array.isArray(v.ev) ? v.ev : [], lastExport: v.lastExport || 0 }; }, function () {})
     .then(function () { if (D.kids.length && !kid()) D.cur = D.kids[0].id; $('gate').hidden = true; $('app').hidden = false; render(); });

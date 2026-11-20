@@ -1,3 +1,8 @@
+## v3.53.296 — Baby now looks like Ledger and Pets (2026-11-20)
+
+- The Baby Today screen now opens with one-line entry and a Frequently used row; the buttons you tap most move to the front.
+- The header has the same Instagram, notification and account buttons as other screens, and the backup notice moved further down.
+
 ## v3.53.295 — Baby care one-line box now matches Ledger and Pets (2026-11-20)
 
 - The one-line box in baby care now has the same size and look as in Ledger and Pets, with the same "How to use" and "Recent" chips.
