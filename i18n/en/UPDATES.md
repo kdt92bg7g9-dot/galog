@@ -1,3 +1,7 @@
+## v3.53.286 — Sign-in prompt and Care first screen (2026-11-20)
+
+- Opening a service screen without signing in now takes you to the sign-in screen.
+- Fixed a brief flash of other cards when opening Care (Pets).
 ## v3.53.285 — Choose Baby from Care on the home screen (2026-11-20)
 
 - Tapping Care on the home screen now opens a screen to choose between Pets and Baby.

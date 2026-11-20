@@ -1,3 +1,7 @@
+## v3.53.286 (2026-11-20)
+- 로그인 문지기 datasmith-authgate.js: care · consulting · support · try · family · project · year 에 실음(이 기기 로그인 정보 없으면 login.html?next=). 공개로 둔 것: welcome · policies · login · delete-account · unsubscribe · 이력서 공유 보기.
+- 돌봄(반려동물) 첫 화면 깜빡임: app.js 가 soft.js 보다 먼저 그린 화면(알러지 카드가 맨 위)이 비치던 것 — #view 를 soft.js 가 다시 그린 뒤(sf-ok)에 보임, 2.5초 안전장치.
+
 ## v3.53.285 (2026-11-20)
 - 홈 서비스 카드 돌봄(datasmith-homefold.js PICK): 설명 「반려동물 · 육아 기록」, 누르면 /care/ 고르는 화면(단추라 datasmith-care-pick 이 못 가로채던 길). 로그인 화면 소개 줄도 같은 말로.
 

@@ -230,7 +230,9 @@ window.PetSoft = (function () {
 
 /* 처음 열 때 app.js 가 이 파일보다 먼저 첫 화면을 그리면 「오늘 한눈에」 카드가 빠진 대시보드가 보였습니다(2026-11-19 점검) — 이 파일이 준비된 뒤 한 번만 다시 그립니다 */
 (function () {
-  function again() { try { if (typeof S !== 'undefined' && S.route === 'today' && !document.querySelector('.sf-big') && typeof render === 'function') render(); } catch (e) {} }
+  /* 다시 그리기 전의 첫 화면(알러지 카드 등이 맨 위에 보이던 화면)이 잠깐 비치지 않게, 다시 그린 뒤에 보여 줍니다(2026-11-20 대표 지적 — index.html 의 sf-ok) */
+  function show() { document.documentElement.classList.add('sf-ok'); }
+  function again() { try { if (typeof S !== 'undefined' && S.route === 'today' && !document.querySelector('.sf-big') && typeof render === 'function') render(); } catch (e) {} show(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', again); else setTimeout(again, 0);
   setTimeout(again, 1500);
 })();
