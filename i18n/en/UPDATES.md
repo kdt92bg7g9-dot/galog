@@ -1,3 +1,7 @@
+## v3.53.322 — Closed test sign-up (2026-11-20)
+
+- You can now sign up for the Android app closed test straight from the My account panel.
+
 ## v3.53.321 — Clearer Care labels (2026-11-20)
 
 - Both Care screens (pets and baby) now share the same Care logo, with a small "Pets" or "Baby" tag to tell them apart.

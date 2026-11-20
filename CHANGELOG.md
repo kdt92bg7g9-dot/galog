@@ -1,3 +1,7 @@
+## v3.53.322 (2026-11-20, 대표 「공지 올려」)
+- 회원 공지 게시(announcements 0bca924e…): Android 앱 비공개 테스트 모집 · 신청 화면 링크.
+- global-nav.js 내 계정 창에 「Android 앱 비공개 테스트」 줄(/closed-test/, 새 그림 phone).
+
 ## v3.53.321 (2026-11-20, 대표 「둘 다 돌봄인데 왜 ㅇㅇ야」 · 「반려는 별로, 반려동물로」)
 - global-nav.js JM.baby ㅇㅇ → ㄷㅂ, JMT/jmTag: 머리줄 로고 · 서비스 바꾸기 em.lg 의 점 뒤에 작은 알약 표시(반려동물 · 육아).
 - baby/index.html 머리 로고 ㄷㅂ + 「육아」 표시, baby/app.js sheetSvc · semteo/app.js 서비스 바꾸기 목록도 ㄷㅂ + 표시.
