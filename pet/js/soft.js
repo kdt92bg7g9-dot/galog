@@ -175,7 +175,7 @@ window.PetSoft = (function () {
       ['data-bh="open" data-ds-new="2026-11-15"', 'paw', '행동 기록', '긁기·핥기·문지르기'],
       ['data-act="route" data-v="meds"', 'pill', '약 기록', '투약 확인'],
       ['data-act="route" data-v="groom"', 'comb', '그루밍 기록', '목욕·양치·빗질·발톱'],
-      ['data-act="route" data-v="health"', 'needle', '접종·몸무게 기록', '일정과 기록'],
+      ['data-act="route" data-v="health"', 'needle', '접종·몸무게', '일정과 기록'],
       ['data-act="route" data-v="visits"', 'hosp', '병원 기록', '다녀온 병원']
     ];
     let QU = {}; try { QU = JSON.parse(localStorage.getItem('care.quick.use') || '{}') || {}; } catch (e) {}

@@ -704,7 +704,7 @@ function __dsMountCbar() {
     + (isLogin ? '' : '<a class="cb-ic" href="/?panel=search" id="cb-search" aria-label="통합 검색"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4-4"/></svg></a>')
     + (isLogin ? '' : '<a class="cb-ic" href="https://www.instagram.com/galog.kr/" target="_blank" rel="noopener" id="cb-insta" aria-label="가록 인스타그램 열기"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".9" fill="currentColor" stroke="none"/></svg></a>')
     + '<a class="cb-ic" href="/?panel=notif" id="cb-bell" aria-label="알림 센터로 이동"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="cb-unread" id="cb-unread" hidden></span></a>'
-    + '<a class="cb-ic" href="/account.html" aria-label="내 계정"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></a>'
+    + '<a class="cb-ic" id="cb-acc" href="/account.html" aria-label="내 계정"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></a>'
     + (isLogin ? '' : '<button type="button" class="cb-ic" id="cb-out" aria-label="로그아웃"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></button>');
   var css = document.createElement('style');
   css.textContent = [
@@ -1292,4 +1292,14 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
     if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault(); e.stopPropagation(); open();
   }, true);
+})();
+
+/* 내 계정 동그라미에 이름 첫 글자(2026-11-20 — 장부 · 육아와 같게). 이 기기의 로그인 정보에서 이름만 읽고, 못 읽으면 지금 그림 그대로 */
+(function () {
+  function ini() {
+    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (!/^sb-.*-auth-token$/.test(k)) continue; var v = JSON.parse(localStorage.getItem(k) || 'null'), u = v && (v.user || (v.currentSession && v.currentSession.user)); if (!u) continue; var md = u.user_metadata || {}, n = String(md.display_name || md.full_name || md.name || (u.email || '').split('@')[0] || '').trim(); if (n) return n.charAt(0).toUpperCase(); } } catch (e) {}
+    return '';
+  }
+  function fill() { var a = document.getElementById('cb-acc'), c = ini(); if (!a || !c || a.getAttribute('data-ini') === c) return; a.setAttribute('data-ini', c); a.innerHTML = '<span style="font-size:15px;font-weight:800;line-height:1">' + c.replace(/[<>&"]/g, '') + '</span>'; }
+  var n = 0, t = setInterval(function () { fill(); if (++n > 20) clearInterval(t); }, 500);
 })();

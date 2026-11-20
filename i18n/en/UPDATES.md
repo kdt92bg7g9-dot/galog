@@ -1,3 +1,8 @@
+## v3.53.299 — Baby sharing ready · Care screen polish (2026-11-20)
+
+- From December 20, you can choose to also save baby records to your account and share them with linked family as "View only" or "Record together" (optional, separate consent). If you leave it off, records stay on this device as before.
+- On the Pet screen, the account circle now shows your initial, and the pet bar width and "New" badge position were fixed.
+
 ## v3.53.298 — Wording clean-up in the December 16 Privacy Policy (2026-11-20)
 
 - In the upcoming Privacy Policy (December 16 edition), the closed discussion board now sits under information kept from discontinued features, and the calendar and workspace wording matches the current screens. No additional information is collected.

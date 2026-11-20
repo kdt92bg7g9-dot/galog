@@ -34,7 +34,7 @@
   function iput(v) { return idb().then(function (d) { return new Promise(function (ok, no) { var tx = d.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, KEY); tx.oncomplete = function () { ok(); }; tx.onerror = function () { no(tx.error); }; }); }); }
   var D = { kids: [], cur: '', ev: [] };   /* kids: {id,name,kind:'baby'|'preg',birth,due,sex,photo}  ev: {id,kid,t,type,...} */
   var saving = null;
-  function save() { clearTimeout(saving); saving = setTimeout(function () { iput(D).catch(function () { toast('이 기기에 저장하지 못했습니다. 저장 공간을 확인해 주시길 바랍니다'); }); }, 120); }
+  function save() { try { stamp(); } catch (e) {} if (D.sync && D.sync.on) upSoon(); clearTimeout(saving); saving = setTimeout(function () { iput(D).catch(function () { toast('이 기기에 저장하지 못했습니다. 저장 공간을 확인해 주시길 바랍니다'); }); }, 120); }
   function kid() { return D.kids.filter(function (x) { return x.id === D.cur; })[0] || D.kids[0] || null; }
   function evs(type) { var k = kid(); return D.ev.filter(function (e) { return k && e.kid === k.id && (!type || e.type === type); }).sort(function (a, b) { return b.t - a.t; }); }
   function addEv(e) { e.id = uid0(); e.kid = kid().id; D.ev.push(e); save(); return e; }
@@ -60,7 +60,7 @@
   /* ---------- 화면 ---------- */
   function kidbar() {
     var b = $('kidbar');
-    b.innerHTML = '<div class="spmode" role="group" aria-label="누구의 기록인지">' + D.kids.map(function (x) { return '<button type="button" data-kid="' + esc(x.id) + '"' + (kid() && x.id === kid().id ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '><i></i>' + esc(x.name) + '</button>'; }).join('') + '<button type="button" data-newkid="1" aria-label="아기 · 예비 엄마 더하기" style="flex:0 0 52px">+</button></div>';
+    b.innerHTML = '<div class="spmode" role="group" aria-label="누구의 기록인지">' + D.kids.map(function (x) { return '<button type="button" data-kid="' + esc(x.id) + '"' + (kid() && x.id === kid().id ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '><i></i>' + esc(x.name) + (x.own && x.own !== UID ? '<small style="font-size:11px;opacity:.7;margin-left:4px">함께</small>' : '') + '</button>'; }).join('') + '<button type="button" data-newkid="1" aria-label="아기 · 예비 엄마 더하기" style="flex:0 0 52px">+</button></div>';
   }
   function render() {
     clearInterval(S.tick); S.tick = null;
@@ -86,7 +86,7 @@
   }
   function hero(k) {
     var f = k.photo ? '<img src="' + esc(k.photo) + '" alt="">' : esc(((k.name || '').replace(/\(예시\)\s*/g, '').replace(/[^0-9A-Za-z가-힣]/g, '') || '?').slice(0, 1));
-    return '<div class="card"><div class="bb-hero"><span class="bb-face">' + f + '</span><span style="flex:1;min-width:0;display:flex;flex-direction:column"><b style="font-size:19px">' + esc(k.name) + '</b><span class="bb-age">' + esc(ageText(k)) + '</span></span><button type="button" class="lnk" data-editkid="1">수정</button></div>' + (k.kind === 'preg' ? '<button type="button" class="btn ghost" data-born="1" data-ds-new="2026-11-20">출산 · 육아로 전환하기</button>' : '') + '</div>';
+    return '<div class="card"><div class="bb-hero"><span class="bb-face">' + f + '</span><span style="flex:1;min-width:0;display:flex;flex-direction:column"><b style="font-size:19px">' + esc(k.name) + '</b><span class="bb-age">' + esc(ageText(k)) + '</span>' + (k.own && k.own !== UID ? '<span class="sub" style="font-size:12.5px">' + esc(k.ownName || '함께 쓰는 분') + '님의 기록장 · ' + (k.mode === 'edit' ? '함께 기록' : k.mode === 'off' ? '공유가 끝나 이 기기의 사본만 보입니다' : '보기만') + '</span>' : '') + '</span>' + (roKid(k) || (k.own && k.own !== UID) ? '' : '<button type="button" class="lnk" data-editkid="1">수정</button>') + '</div>' + (k.kind === 'preg' ? '<button type="button" class="btn ghost" data-born="1" data-ds-new="2026-11-20">출산 · 육아로 전환하기</button>' : '') + '</div>';
   }
   var ICON = {
     breast: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/></svg>',
@@ -130,7 +130,7 @@
       + '<div class="bb-last">' + last('마지막 수유', feed, feedText) + last('마지막 기저귀', dp, function (e) { return diaperText(e); }) + (sr ? '<div style="border-color:var(--sp)"><span>자는 중</span><b data-live="' + sr.t + '" data-clock="1"></b><span>' + tm(sr.t) + '부터</span></div>' : last('마지막 잠 깸', sl, function (e) { return dur((e.end || e.t) - e.t) + ' 잠'; })) + '</div>'
       + dayBand(k)
       + '<div class="card"><b style="font-size:15px">오늘</b><div class="bb-tot"><div><b>' + feeds + '</b><span>수유</span></div><div><b>' + ml + '</b><span>분유 · 유축 ml</span></div><div><b>' + dpc + '</b><span>기저귀</span></div><div><b>' + (slm ? dur(slm) : '0') + '</b><span>잠</span></div></div></div>'
-      + medCard(k) + planCard(k, 'after') + backupCard() + timeline(td, '오늘 기록');
+      + medCard(k) + planCard(k, 'after') + syncCard() + backupCard() + timeline(td, '오늘 기록');
   }
   /* 「자주 찾는」 줄(2026-11-20 대표 「봐봐 다르잖아」 — 장부 · 반려동물과 같은 모양): 한 줄 기록 바로 아래, 이 기기에서 많이 누른 단추가 앞으로. 누른 횟수는 이 기기에만 */
   function quUse() { try { return JSON.parse(localStorage.getItem('baby.quick.use') || '{}') || {}; } catch (e) { return {}; } }
@@ -148,7 +148,7 @@
         ['plan', 'plan', '출산 준비'], ['album', 'book', '타임라인 · 수첩'], ['bulk', 'more', 'AI로 한꺼번에'], ['born', 'baby', '출산 · 육아 전환', '', false, 'conv']])
       + hero(k) + pregBar(k)
       + (lastBody ? '<div class="card"><div class="row"><b style="font-size:15px">최근 몸 상태</b><span class="sub">' + esc(dl(dk(new Date(lastBody.t)))) + '</span></div><span class="sub">' + esc(bodyText(lastBody)) + '</span></div>' : '')
-      + planCard(k, 'birth') + backupCard()
+      + planCard(k, 'birth') + syncCard() + backupCard()
       + '<div class="card"><span class="bb-note">임신 주차는 출산 예정일(또는 마지막 생리 시작일)로 계산한 참고 값입니다. 평소와 다른 증상이 있으면 다니는 병원에 바로 문의하시길 바랍니다.</span></div>'
       + timeline(td, '오늘 기록');
   }
@@ -170,7 +170,7 @@
     else if (st.err) body = '<span class="sub">' + esc(st.err) + '</span><button type="button" class="btn ghost" data-pickplan="' + slot + '">다른 계획 불러오기</button>';
     else if (!st.items) body = '<span class="sub">불러오는 중입니다</span>';
     else { var done = st.items.filter(function (x) { return x.done; }).length;
-      body = '<div class="row"><span class="sub">' + done + '/' + st.items.length + ' 완료</span><span style="display:flex;gap:12px"><button type="button" class="lnk" data-pickplan="' + slot + '">바꾸기</button><a class="lnk" href="/semteo/?plan=' + encodeURIComponent(id) + '" style="text-decoration:none">장부에서 자세히</a></span></div>'
+      body = '<div class="row"><span class="sub">' + done + '/' + st.items.length + ' 완료</span><span style="display:flex;align-items:center;gap:12px"><button type="button" class="lnk" data-pickplan="' + slot + '" style="display:inline-flex;align-items:center;line-height:1.2;padding:0;margin:0">바꾸기</button><a class="lnk" href="/semteo/?plan=' + encodeURIComponent(id) + '" style="display:inline-flex;align-items:center;line-height:1.2;text-decoration:none">장부에서 자세히</a></span></div>'
         + '<div class="bar" aria-hidden="true"><i style="width:' + (st.items.length ? Math.round(done / st.items.length * 100) : 0) + '%;background:var(--sp)"></i></div>'
         + st.items.map(function (x) { return '<div class="bb-trow"><button type="button" class="bb-task' + (x.done ? ' on' : '') + '" data-task="' + esc(x.id) + '" data-pid="' + esc(id) + '" aria-pressed="' + !!x.done + '"><i>' + (x.done ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>' : '') + '</i><b>' + esc(x.title) + '</b><span>' + (x.due_on ? esc(dl(x.due_on)) : '') + '</span></button><a class="bb-spend" href="/semteo/?add=plancost&pid=' + encodeURIComponent(id) + '&title=' + encodeURIComponent(x.title) + '" aria-label="' + esc(x.title) + ' — 쓴 돈을 장부에 남기기" data-ds-new="2026-11-20">지출</a></div>'; }).join('')
         + '<span class="bb-note">「지출」을 누르면 장부의 계획 지출 창이 열립니다. 저장하면 이 계획과 내 장부(분류 「육아」)에 함께 남습니다.</span>'; }
@@ -491,7 +491,7 @@
     return new Promise(function (ok) { var r = new FileReader(); r.onload = function () { var im = new Image(); im.onload = function () { var s = Math.min(1, 1400 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL('image/jpeg', .78)); }; im.onerror = function () { ok(''); }; im.src = r.result; }; r.onerror = function () { ok(''); }; r.readAsDataURL(file); });
   }
   async function doSave(how) {
-    var ed = S.edit; if (!ed) return; var type = ed.type, e = ed.id ? D.ev.filter(function (x) { return x.id === ed.id; })[0] : null, isNew = !e; if (!e) e = { type: type };
+    var ed = S.edit; if (!ed) return; if (roKid()) return toast('보기만 허락된 기록장입니다'); var type = ed.type, e = ed.id ? D.ev.filter(function (x) { return x.id === ed.id; })[0] : null, isNew = !e; if (!e) e = { type: type };
     if (type === 'feed') { var fkv = segv('fk') || 'breast'; type = fkv === 'breast' ? 'breast' : 'bottle'; e.type = fkv; }
     var t = whenOf(), v = function (id) { var el = $(id); return el ? String(el.value || '').trim() : ''; };
     if (type === 'breast') { e.side = segv('side') || 'L'; var mn = num(v('fMin'));
@@ -519,6 +519,7 @@
     closeSheet(); render(); toast(isNew ? (type === 'breast' && e.run ? '수유 타이머를 시작했습니다. 끝나면 「수유」를 다시 누르시길 바랍니다' : '기록했습니다') : '수정했습니다');
   }
   function quick(q) {
+    if (roKid() && !/^(album|plan)$/.test(q)) return toast('보기만 허락된 기록장입니다. 기록은 이 기록장을 만든 분이 남길 수 있습니다');
     var k = kid(); if (!k) return;
     if (q === 'breast') { var r = running('breast'); if (r) { r.end = Date.now(); r.run = false; save(); render(); return toast('모유 ' + dur(r.end - r.t) + ' 기록했습니다'); } return form('breast'); }
     if (q === 'sleep') { var s = running('sleep'); if (s) { s.end = Date.now(); s.run = false; save(); render(); return toast(dur(s.end - s.t) + ' 잤습니다'); } addEv({ type: 'sleep', t: Date.now(), run: true }); render(); return toast('잠든 시각을 기록했습니다. 깨면 다시 누르시길 바랍니다'); }
@@ -560,12 +561,150 @@
     openSheet('출산 · 육아로 전환하기', '<span class="sub">축하합니다. 이 기록장을 아기 기록장으로 바꿉니다. 지금까지의 몸 상태 · 진료 · 일기 기록과 출산 준비 계획은 그대로 가져가, 「성장」에서 「임신 기간 기록」으로 볼 수 있습니다.</span>' + F('fName', '아기 이름', '<input id="fName" type="text" maxlength="20" value="' + esc(kid().name) + '">') + F('fBirth', '태어난 날', '<input id="fBirth" type="date" value="' + TODAY + '">') + '<button type="button" class="btn sp" data-saveborn="1">아기 기록 시작</button>');
   }
 
+  /* ---------- 계정 저장 · 함께 쓰기(2026-12-20부터 · 선택) ----------
+     2026-11-20 대표 지시 「12월 20일에 육아 함께 쓰기를 저절로 — 기능에는 문제 없이」. 처리방침 12월 16일판 제2조 3-2.
+     · 12월 20일 전에는 아무것도 보이지 않고 서버로 아무것도 보내지 않습니다(날짜는 서버도 한 번 더 막음 — sql/1224 · 1225).
+     · 켜려면 일반 · 건강 정보(민감정보) · 보호자 확인 세 가지에 따로 동의해야 합니다. 사진은 올리지 않고 이 기기에만 둡니다.
+     · 각자 자기 줄에만 쓰고, 받는 쪽이 합칩니다. 내 기록장에 대한 상대의 수정은 내가 「함께 기록」을 준 사람 것만 받습니다.
+     · 끄면 계정에 저장된 내 육아 기록을 지우고(처리방침대로), 이 기기의 기록은 그대로 둡니다. */
+  var SYNC_FROM = '2026-12-20', CONSENT_V = 'baby-2026-12-16';
+  function syncOpen() { return TODAY >= SYNC_FROM; }
+  var LASTH = null, SY = { up: null, busy: false, partners: [], links: null, err: '' };
+  function hk(o) { var c = {}; for (var k in o) if (k !== 'u' && k !== 'photo' && k !== 'mode' && k !== 'ownName') c[k] = o[k]; return JSON.stringify(c); }
+  function rebase() { LASTH = {}; D.ev.forEach(function (e) { LASTH['e:' + e.id] = hk(e); }); D.kids.forEach(function (k) { LASTH['k:' + k.id] = hk(k); }); }
+  /* 저장할 때마다 바뀐 기록에 시각(u)을 찍고, 사라진 기록은 지운 표시(del · delk)로 남깁니다 — 다른 기기 · 함께 쓰는 사람에게 같은 결과가 가도록 */
+  function stamp() {
+    if (!LASTH) return rebase();
+    var now = Date.now(), seen = {}; D.del = D.del || {}; D.delk = D.delk || {};
+    D.ev.forEach(function (e) { var key = 'e:' + e.id, h = hk(e); if (LASTH[key] !== h) { e.u = now; LASTH[key] = h; } seen[key] = 1; });
+    D.kids.forEach(function (k) { var key = 'k:' + k.id, h = hk(k); if (LASTH[key] !== h) { k.u = now; LASTH[key] = h; } seen[key] = 1; });
+    Object.keys(LASTH).forEach(function (key) { if (seen[key]) return; var id = key.slice(2); if (key.charAt(0) === 'e') D.del[id] = now; else D.delk[id] = now; delete LASTH[key]; });
+    var old = now - 120 * 864e5; ['del', 'delk'].forEach(function (f) { Object.keys(D[f]).forEach(function (id) { if (D[f][id] < old) delete D[f][id]; }); });
+  }
+  function roKid(k) { k = k || kid(); return !!(k && k.own && k.own !== UID && k.mode !== 'edit'); }
+  function ownerOf(kidId) { var k = D.kids.filter(function (x) { return x.id === kidId; })[0]; return k ? (k.own || UID) : ''; }
+  function strip(o) { var c = {}; for (var k in o) if (k !== 'photo') c[k] = o[k]; return c; }
+  function payload() { return { v: 1, kids: D.kids.filter(function (k) { return !k.own || k.own === UID || k.mode === 'edit'; }).map(function (k) { var c = strip(k); delete c.mode; delete c.ownName; return c; }), ev: D.ev.filter(function (e) { var o = ownerOf(e.kid); return o === UID || (D.kids.filter(function (k) { return k.id === e.kid && k.mode === 'edit'; }).length > 0); }).map(strip), del: D.del || {}, delk: D.delk || {} }; }
+  /* 합치기: who = 이 줄을 쓴 사람, may(kidOwner) = 그 사람의 수정을 받아도 되는 기록장인지 */
+  function mergeIn(pl, who, may, meta) {
+    if (!pl || typeof pl !== 'object') return 0;
+    var n = 0, kidsById = {}; D.kids.forEach(function (k) { kidsById[k.id] = k; });
+    (Array.isArray(pl.kids) ? pl.kids : []).forEach(function (tk) {
+      if (!tk || !tk.id) return; var owner = tk.own || who; if (owner === UID && who !== UID) return;   /* 내 기록장의 정보는 내가 정합니다 */
+      if (owner !== who && who !== UID) return;   /* 제3자의 기록장은 받지 않습니다 */
+      var lk = kidsById[tk.id];
+      if (!lk) { lk = Object.assign({}, tk); if (owner !== UID) { lk.own = owner; lk.ownName = meta && meta.name || ''; lk.mode = meta && meta.mode || 'view'; } D.kids.push(lk); kidsById[tk.id] = lk; n++; }
+      else if ((+tk.u || 0) > (+lk.u || 0)) { var keep = { photo: lk.photo, own: lk.own, ownName: lk.ownName, mode: lk.mode }; Object.assign(lk, tk); if (keep.photo && !tk.photo) lk.photo = keep.photo; if (keep.own) { lk.own = keep.own; lk.ownName = keep.ownName; } n++; }
+      if (owner !== UID && meta) { lk.mode = meta.mode || lk.mode; lk.ownName = meta.name || lk.ownName; }
+    });
+    var byId = {}; D.ev.forEach(function (e) { byId[e.id] = e; });
+    (Array.isArray(pl.ev) ? pl.ev : []).forEach(function (te) {
+      if (!te || !te.id || !kidsById[te.kid] || !may(ownerOf(te.kid))) return;
+      if ((D.del || {})[te.id] && D.del[te.id] >= (+te.u || +te.t || 0)) return;   /* 이 기기에서 더 늦게 지운 기록은 되살리지 않습니다 */
+      var le = byId[te.id];
+      if (!le) { var ne = Object.assign({}, te); D.ev.push(ne); byId[te.id] = ne; n++; }
+      else if ((+te.u || 0) > (+le.u || 0)) { var ph = le.photo; Object.assign(le, te); if (ph && !te.photo) le.photo = ph; n++; }
+    });
+    var dl0 = pl.del || {}; Object.keys(dl0).forEach(function (id) { var e = byId[id]; if (!e || !may(ownerOf(e.kid))) return; if (+dl0[id] > (+e.u || +e.t || 0)) { D.ev = D.ev.filter(function (x) { return x.id !== id; }); D.del = D.del || {}; D.del[id] = Math.max(+D.del[id] || 0, +dl0[id]); n++; } });
+    var dk0 = pl.delk || {}; Object.keys(dk0).forEach(function (id) { var k = kidsById[id]; if (!k || (k.own || UID) !== who) return; if (+dk0[id] > (+k.u || 0)) { D.kids = D.kids.filter(function (x) { return x.id !== id; }); D.ev = D.ev.filter(function (x) { return x.kid !== id; }); n++; } });
+    return n;
+  }
+  function upSoon() { clearTimeout(SY.up); SY.up = setTimeout(syncUp, 2500); }
+  async function syncUp() {
+    var c = sb(); if (!c || !(D.sync && D.sync.on) || !syncOpen()) return;
+    var pl = payload(), sz = JSON.stringify(pl).length; if (sz > 15e6) { SY.err = '기록이 너무 커서 계정에 저장하지 못했습니다'; return; }
+    try { var r = await c.from('ds_baby_state').update({ payload: pl, updated_at: new Date().toISOString() }).eq('user_id', UID).select('user_id'); if (r.error) throw r.error; if (!r.data || !r.data.length) { D.sync.on = false; iput(D); SY.err = '계정 저장이 꺼져 있습니다'; render(); } else SY.err = ''; }
+    catch (e) { SY.err = ERRMSG(e, '계정에 저장하지 못했습니다. 이 기기에는 저장되어 있습니다'); }
+  }
+  async function syncPull(quiet) {
+    var c = sb(); if (!c || !(D.sync && D.sync.on) || !syncOpen() || SY.busy) return; SY.busy = true;
+    try {
+      var ms = function () { return D.kids.map(function (k) { return k.id + ':' + (k.mode || '') + ':' + (k.ownName || ''); }).join(','); }, m0 = ms();
+      var n = 0, own = await c.from('ds_baby_state').select('payload').eq('user_id', UID).maybeSingle();
+      if (own.error) throw own.error;
+      if (!own.data) { D.sync.on = false; iput(D); SY.busy = false; render(); return; }
+      n += mergeIn(own.data.payload, UID, function () { return true; }, null);
+      var r = await c.rpc('ds_baby_partner_states'); if (r.error) throw r.error;
+      var list = Array.isArray(r.data) ? r.data : [], live = {};
+      list.forEach(function (p) {
+        if (!p || !p.owner_id) return; live[p.owner_id] = p;
+        n += mergeIn(p.payload, p.owner_id, function (owner) { return owner === p.owner_id ? (p.mode === 'view' || p.mode === 'edit') : owner === UID ? p.my_mode === 'edit' : false; }, { name: p.name, mode: p.mode });
+      });
+      D.kids.forEach(function (k) { if (k.own && k.own !== UID && !(live[k.own] && live[k.own].mode)) k.mode = 'off'; });   /* 공유가 끝난 기록장: 이 기기의 사본은 지우지 않고 보기만 */
+      SY.partners = list; SY.err = '';
+      rebase(); iput(D); if (n || !quiet || ms() !== m0) render();
+    } catch (e) { SY.err = ERRMSG(e, '함께 쓰는 기록을 불러오지 못했습니다'); }
+    SY.busy = false;
+  }
+  function syncBoot() {
+    if (!syncOpen() || !(D.sync && D.sync.on)) return;
+    syncPull(true); setInterval(function () { if (!document.hidden) syncPull(true); }, 60000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) syncPull(true); });
+  }
+  function syncCard() {
+    if (!syncOpen() || (D.sync && D.sync.on) || (D.sync && D.sync.hideUntil > Date.now())) return '';
+    return '<div class="card" style="gap:8px" data-ds-new="' + SYNC_FROM + '"><b style="font-size:15px">육아 기록 저장 · 함께 쓰기 (선택)</b><span class="sub">원하시면 육아 기록을 계정에도 저장해 다른 기기에서 보고, 「내 계정 → 함께 쓰기」로 연결한 가족과 함께 쓸 수 있습니다. 켜지 않아도 지금처럼 이 기기에서 쓰실 수 있습니다.</span><div class="grid2"><button type="button" class="btn ghost" data-synclater="1">나중에</button><button type="button" class="btn sp" data-syncon="1">자세히 보고 켜기</button></div></div>';
+  }
+  function consentForm() {
+    S.edit = { consent: 1 };
+    var ck = function (id, title, body) { return '<label class="ck" style="align-items:flex-start;gap:10px"><input type="checkbox" id="' + id + '" style="margin-top:4px"><span style="display:flex;flex-direction:column;gap:4px"><b style="font-size:14.5px">' + title + '</b><span class="sub" style="font-size:13px;line-height:1.6">' + body + '</span></span></label>'; };
+    openSheet('육아 기록 저장 · 함께 쓰기', '<span class="sub">아래 세 가지에 모두 동의하시면 육아 기록을 계정에도 저장합니다. 동의하지 않아도 이 기기에 저장해 지금처럼 쓰실 수 있습니다. 자세한 내용은 <a class="lnk" href="/policies/privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a> 「3-2. 육아 기록 저장」에 있습니다.</span>'
+      + ck('fC1', '[필수] 육아 기록 저장을 위한 개인정보 수집 · 이용 동의', '저장하는 정보: 아기 · 예비 엄마 기록장의 이름(별명) · 태어난 날 · 출산 예정일, 수유 · 기저귀 · 수면 기록, 일기 글, 출산 준비 계획 연결. 목적: 계정에 저장해 여러 기기에서 보고 함께 쓰기. 보유 기간: 저장을 끄거나 회원 탈퇴할 때까지. 동의를 거부할 수 있으며, 거부해도 이 기기 저장으로 계속 쓰실 수 있습니다.')
+      + ck('fC2', '[필수] 건강에 관한 정보(민감정보) 처리 동의', '저장하는 정보: 아기의 체온 · 투약(약 이름 · 먹인 양 · 직접 적은 간격) · 병원 · 예방접종 · 키 · 몸무게 · 머리둘레, 예비 엄마의 몸 상태 · 몸무게 · 진료 기록, 출산 뒤 엄마 기록. 목적과 보유 기간은 위와 같으며, 광고 · 분석 · AI 학습에 쓰지 않고 운영자도 열어 볼 수 없습니다. 동의를 거부할 수 있습니다.')
+      + ck('fC3', '[필수] 보호자 확인', '아기의 정보는 법정대리인인 제가 직접 입력하며, 이에 동의합니다.')
+      + '<span class="bb-note">사진은 계정에 올리지 않고 이 기기에만 둡니다. 함께 쓰기는 켠 뒤 설정에서 사람마다 「보기만」 · 「함께 기록」으로 고를 수 있습니다.</span>'
+      + '<button type="button" class="btn sp" data-syncgo="1">동의하고 켜기</button>');
+  }
+  async function syncEnable(btn) {
+    if (!($('fC1').checked && $('fC2').checked && $('fC3').checked)) return toast('세 가지 모두 동의해 주셔야 켤 수 있습니다');
+    var c = sb(); if (!c) return toast('지금은 켤 수 없습니다. 잠시 뒤 다시 해 주시길 바랍니다');
+    btn.disabled = true;
+    try {
+      stamp(); var now = new Date().toISOString();
+      var r = await c.from('ds_baby_state').upsert({ user_id: UID, payload: payload(), consent_basic_at: now, consent_health_at: now, consent_version: CONSENT_V, updated_at: now }, { onConflict: 'user_id' }).select('user_id');
+      if (r.error) throw r.error;
+      D.sync = { on: true, at: Date.now() }; iput(D); closeSheet(); toast('켰습니다. 이제 계정에도 저장됩니다'); syncBoot(); syncPull(false);
+    } catch (e) { btn.disabled = false; toast(ERRMSG(e, '켜지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다')); }
+  }
+  async function syncDisable() {
+    var c = sb(); if (!c) return toast('지금은 끌 수 없습니다. 잠시 뒤 다시 해 주시길 바랍니다');
+    try {
+      var L = await c.rpc('ds_link_list'); (Array.isArray(L.data) ? L.data : []).forEach(function (l) { if (l && l.my && l.my.baby) c.rpc('ds_link_set_share', { p_link: l.id, p_service: 'baby', p_enabled: false, p_scope: null }); });
+      var r = await c.from('ds_baby_state').delete().eq('user_id', UID); if (r.error) throw r.error;
+      D.sync = { on: false, hideUntil: Date.now() + 30 * 864e5 }; iput(D); closeSheet(); render(); toast('껐습니다. 계정에 저장된 육아 기록을 지웠고, 이 기기의 기록은 그대로 있습니다');
+    } catch (e) { toast(ERRMSG(e, '끄지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다')); }
+  }
+  function syncSettings() {
+    if (!syncOpen()) return '';
+    if (!(D.sync && D.sync.on)) return '<button type="button" class="btn ghost" data-syncon="1" data-ds-new="' + SYNC_FROM + '">육아 기록 저장 · 함께 쓰기 켜기</button>';
+    return '<div class="card" style="gap:8px"><b style="font-size:15px">계정 저장 켜짐</b><span class="sub">' + (SY.err ? esc(SY.err) : '이 기기와 계정에 함께 저장됩니다(사진은 이 기기에만).') + '</span><div id="bbShare"><span class="sub">함께 쓰는 사람을 불러오는 중입니다</span></div><button type="button" class="bb-del" data-syncoff="1" style="color:var(--u-ink2)">계정 저장 끄기 (계정의 육아 기록을 지웁니다 · 이 기기의 기록은 그대로)</button></div>';
+  }
+  async function shareLoad() {
+    var box = $('bbShare'), c = sb(); if (!box || !c) return;
+    try {
+      var r = await c.rpc('ds_link_list'); if (r.error) throw r.error;
+      var L = (Array.isArray(r.data) ? r.data : []).filter(function (l) { return l && l.status === 'accepted'; });
+      if (!L.length) { box.innerHTML = '<span class="sub">함께 쓸 사람을 먼저 연결해 주시길 바랍니다. <a class="lnk" href="/account.html#share">내 계정 → 함께 쓰기</a></span>'; return; }
+      box.innerHTML = '<b style="font-size:14px">함께 쓰기</b>' + L.map(function (l) { var on = l.my && l.my.baby, mode = on ? ((l.my_scope && l.my_scope.baby && l.my_scope.baby.mode) || 'view') : 'off';
+        return '<div class="fld" style="gap:6px"><span style="font-size:14.5px;font-weight:700">' + esc(l.name || '연결한 사람') + '</span><div class="seg" data-seg="bbs-' + esc(l.id) + '">' + [['off', '끔'], ['view', '보기만'], ['edit', '함께 기록']].map(function (o) { return '<button type="button" data-shmode="' + o[0] + '" data-link="' + esc(l.id) + '"' + (mode === o[0] ? ' class="on"' : '') + '>' + o[1] + '</button>'; }).join('') + '</div></div>'; }).join('')
+        + '<span class="bb-note">「보기만」은 내 기록장을 볼 수만 있고, 「함께 기록」은 기록을 더하고 고치고 지울 수 있습니다. 끄면 그 사람에게 더 보이지 않으며, 그 사람 기기에 이미 있는 사본은 지워지지 않습니다.</span>';
+    } catch (e) { box.innerHTML = '<span class="sub">' + esc(ERRMSG(e, '함께 쓰는 사람을 불러오지 못했습니다')) + '</span>'; }
+  }
+  async function shareSet(btn) {
+    var c = sb(), link = btn.getAttribute('data-link'), m = btn.getAttribute('data-shmode'); if (!c) return;
+    try { var r = await c.rpc('ds_link_set_share', { p_link: link, p_service: 'baby', p_enabled: m !== 'off', p_scope: m === 'off' ? null : { mode: m } }); if (r.error) throw r.error; toast(m === 'off' ? '함께 쓰기를 껐습니다' : m === 'edit' ? '함께 기록하도록 켰습니다' : '보기만 하도록 켰습니다'); }
+    catch (e) { toast(/NOT_YET/.test((e && e.message) || '') ? '2026년 12월 20일부터 켤 수 있습니다' : ERRMSG(e, '바꾸지 못했습니다')); }
+    shareLoad();
+  }
+
   /* ---------- 내려받기 · 불러오기 · 설정 ---------- */
   function settings() {
     openSheet('설정', '<span class="sub">육아 기록은 이 기기에만 저장됩니다. 휴대폰을 바꾸거나 브라우저 기록을 지우면 사라질 수 있으니, 가끔 파일로 내려받아 보관하시길 바랍니다.</span>'
       + '<button type="button" class="btn sp" data-export="1">파일로 내려받기</button>'
       + fileIn('fImport', '파일에서 불러오기 (이 기기의 기록과 합칩니다)', '', 'application/json,.json', '파일 고르기')
+      + syncSettings()
       + '<a class="btn ghost" href="/pet/" style="text-decoration:none">돌봄 · 반려동물로 가기</a>');
+    if (D.sync && D.sync.on) shareLoad();
   }
   function doExport() {
     var blob = new Blob([JSON.stringify({ app: 'galog-baby', v: 1, at: new Date().toISOString(), data: D })], { type: 'application/json' });
@@ -602,11 +741,17 @@
     if (b.hasAttribute('data-newkid')) { var nk = b.getAttribute('data-newkid'); if (nk === '1') return openSheet('누구의 기록장을 더할까요?', '<button type="button" class="opt" data-newkid="baby"><i class="dot" style="background:var(--sp)"></i><b style="font-size:16px;flex:1">아기</b></button><button type="button" class="opt" data-newkid="preg"><i class="dot" style="background:var(--u-acc)"></i><b style="font-size:16px;flex:1">예비 엄마</b></button>'); return kidForm(nk); }
     if (b.hasAttribute('data-editkid')) return kidForm(null, kid());
     if (b.hasAttribute('data-savekid')) return saveKid();
+    if (b.hasAttribute('data-delkid') && kid() && kid().own && kid().own !== UID) return toast('함께 쓰는 기록장은 만든 분만 삭제할 수 있습니다');
     if (b.hasAttribute('data-delkid')) { if (b.getAttribute('data-armed') !== '1') { b.setAttribute('data-armed', '1'); b.textContent = '한 번 더 누르면 이 기록장과 모든 기록을 삭제합니다 · 되돌릴 수 없습니다'; return; } var id = S.edit.kid; D.kids = D.kids.filter(function (x) { return x.id !== id; }); D.ev = D.ev.filter(function (x) { return x.kid !== id; }); D.cur = D.kids[0] ? D.kids[0].id : ''; save(); closeSheet(); render(); return toast('삭제했습니다'); }
     if (b.hasAttribute('data-born')) return bornForm();
     if (b.hasAttribute('data-asklater')) { kid().bornAskOff = TODAY; save(); return render(); }
     if (b.hasAttribute('data-saveborn')) { var k0 = kid(); k0.kind = 'baby'; k0.name = ($('fName').value || k0.name).trim().slice(0, 20); k0.birth = $('fBirth').value || TODAY; save(); closeSheet(); S.tab = 'today'; render(); return toast('아기 기록을 시작합니다'); }
     if (b.hasAttribute('data-kickend')) { var kr = running('kick'); if (kr) { kr.end = Date.now(); kr.run = false; save(); render(); toast((kr.n || 0) + '번 · ' + dur(kr.end - kr.t) + ' 기록했습니다'); } return; }
+    if (b.hasAttribute('data-syncon')) return consentForm();
+    if (b.hasAttribute('data-syncgo')) return syncEnable(b);
+    if (b.hasAttribute('data-synclater')) { D.sync = D.sync || {}; D.sync.hideUntil = Date.now() + 14 * 864e5; iput(D); return render(); }
+    if (b.hasAttribute('data-syncoff')) { if (b.getAttribute('data-armed') !== '1') { b.setAttribute('data-armed', '1'); b.textContent = '한 번 더 누르면 계정의 육아 기록을 지우고 함께 쓰기도 끕니다'; return; } return syncDisable(); }
+    if (b.hasAttribute('data-shmode')) return shareSet(b);
     if (b.hasAttribute('data-pickplan')) return pickPlan(b.getAttribute('data-pickplan') === 'after' ? 'after' : 'birth');
     if (b.hasAttribute('data-useplan')) return usePlan(b.getAttribute('data-useplan'), b.getAttribute('data-slot') === 'after' ? 'after' : 'birth');
     if (b.hasAttribute('data-unplan')) { var uk = kid(), us = b.getAttribute('data-unplan') === 'after' ? 'after' : 'birth'; delete uk[PL[us].key]; save(); closeSheet(); render(); return toast('연결을 끊었습니다. 계획은 장부에 그대로 있습니다'); }
@@ -814,6 +959,6 @@
   try { for (var li = 0; li < localStorage.length; li++) { var lk = localStorage.key(li); if (/^sb-.*-auth-token$/.test(lk)) { var lv = JSON.parse(localStorage.getItem(lk) || 'null'), lu = lv && (lv.user || (lv.currentSession && lv.currentSession.user)); if (lu) { var md = lu.user_metadata || {}, nm = String(md.display_name || md.full_name || md.name || (lu.email || '').split('@')[0] || '·'); $('acBtn').textContent = nm.charAt(0).toUpperCase(); } } } } catch (e) {}
   setTimeout(function () { try { var c = sb(); if (c) c.rpc('my_unread_count').then(function (r) { if (r && !r.error && +r.data > 0 && $('bellDot')) $('bellDot').hidden = false; }, function () {}); } catch (e) {} }, 1200);
   /* ---------- 시작 ---------- */
-  iget().then(function (v) { if (v && Array.isArray(v.kids)) D = { kids: v.kids, cur: v.cur || '', ev: Array.isArray(v.ev) ? v.ev : [], lastExport: v.lastExport || 0 }; }, function () {})
-    .then(function () { if (D.kids.length && !kid()) D.cur = D.kids[0].id; $('gate').hidden = true; $('app').hidden = false; render(); });
+  iget().then(function (v) { if (v && Array.isArray(v.kids)) { D = v; D.cur = v.cur || ''; D.ev = Array.isArray(v.ev) ? v.ev : []; D.lastExport = v.lastExport || 0; } }, function () {})
+    .then(function () { if (D.kids.length && !kid()) D.cur = D.kids[0].id; rebase(); $('gate').hidden = true; $('app').hidden = false; render(); syncBoot(); });
 })();

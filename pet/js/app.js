@@ -2535,7 +2535,7 @@ function renderOnb() {
         ? `<button class="btn btn-line" data-act="onb-back">이전</button>`
         : `<div></div>`}
       <button class="btn btn-primary" style="flex:1" data-act="onb-next">${onbStep === 2 ? '시작하기' : '다음'}</button>
-      ${onbStep > 0 ? `<span class="onb-skip" data-act="onb-skip">건너뛰기</span>` : `<button type="button" class="onb-skip" data-act="onb-quick" data-ds-new="2026-11-16" style="background:none;border:0;font:inherit;cursor:pointer">이름과 종류만으로 바로 시작</button>`}
+      ${onbStep > 0 ? `<span class="onb-skip" data-act="onb-skip">건너뛰기</span>` : `<button type="button" class="onb-skip" data-act="onb-quick" data-ds-new="2026-11-16" data-ds-new-inl="1" style="background:none;border:0;font:inherit;cursor:pointer">이름과 종류만으로 바로 시작</button>`}
     </div>`;
 }
 
