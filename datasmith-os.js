@@ -90,11 +90,13 @@
   function showDataError(err) {           // 초기화 후 데이터 조회 실패 — 화면 위 배너로 안내
     var b = $('os-err'); if (!b) return;
     var k = errKind(err), m = String((err && err.message) || '');
+    /* 2단계 인증 코드를 넣기 전(MFA_REQUIRED)에는 오류 띠를 띄우지 않고, 코드를 넣은 뒤 저절로 다시 불러옵니다(2026-11-20) */
+    if (/MFA_REQUIRED/i.test(m)) { b.hidden = true; showDataError.n = (showDataError.n || 0) + 1; if (showDataError.n < 60) setTimeout(load, 3000); return; }
     $('os-errtxt').textContent =
-      k === 'net' ? '네트워크 문제로 플랜·권한 정보를 불러오지 못했습니다. 연결 상태를 확인해 주시길 바랍니다.' :
+      k === 'net' ? '네트워크 문제로 서비스 정보를 불러오지 못했습니다. 연결 상태를 확인해 주시길 바랍니다.' :
       k === 'rpc' ? '필요한 기능이 아직 준비되지 않았습니다. 잠시 뒤 다시 시도해 주시길 바랍니다.' :
       k === 'auth' ? '로그인이 만료됐습니다. 다시 로그인해 주시길 바랍니다.' :
-      '플랜·권한 정보를 불러오지 못했습니다 — ' + m;
+      '서비스 정보를 불러오지 못했습니다 — ' + m;
     b.hidden = false;
     $('os-errretry').onclick = function () { b.hidden = true; load(); };
   }

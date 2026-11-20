@@ -1,3 +1,8 @@
+## v3.53.310 — Intro headline and two-step sign-in tidy-up (2026-11-20)
+
+- The intro page headline for our two services now reads "Spending money, caring for little ones — it's all one home's day".
+- Signing in with two-step verification no longer shows an error notice before you enter your code.
+
 ## v3.53.310 — Android app closed test sign-up (2026-11-20)
 
 - Ahead of our Google Play launch, we are looking for people to join a closed test of the Android app. Signing up is optional and you can cancel at any time.

@@ -5624,5 +5624,8 @@
  "<b>AI로 한꺼번에</b><span>쓰던 엑셀 · 메모를 한 번에</span>": "<b>Bulk add with AI</b><span>Bring in your old spreadsheet or notes at once</span>",
  "<b>보고서</b><span>달마다 흐름과 분류별 비중</span>": "<b>Reports</b><span>Monthly trends and share by category</span>",
  "<b>목표</b><span>모으는 돈과 남은 기간</span>": "<b>Goals</b><span>Money saved and time left</span>",
- "육아 기록은 기본으로 지금 쓰는 기기에 저장됩니다. 따로 동의하시면 계정에도 저장되어 여러 기기와 초대한 가족이 함께 보실 수 있습니다. 수첩은 지금처럼 기기에서 만듭니다.": "By default, baby records stay on the device you use. If you give separate consent, they are also saved to your account so you can see them on other devices and with family you invite. The book is still made on your device."
+ "육아 기록은 기본으로 지금 쓰는 기기에 저장됩니다. 따로 동의하시면 계정에도 저장되어 여러 기기와 초대한 가족이 함께 보실 수 있습니다. 수첩은 지금처럼 기기에서 만듭니다.": "By default, baby records stay on the device you use. If you give separate consent, they are also saved to your account so you can see them on other devices and with family you invite. The book is still made on your device.",
+ "네트워크 문제로 서비스 정보를 불러오지 못했습니다. 연결 상태를 확인해 주시길 바랍니다.": "We couldn't load your service info because of a network problem. Please check your connection.",
+ "서비스 정보를 불러오지 못했습니다 — ": "We couldn't load your service info — ",
+ "돈 쓰는 일도, 아이를 돌보는 일도<br>한 집의 하루입니다": "Spending money, caring for little ones —<br>it's all one home's day"
 }
