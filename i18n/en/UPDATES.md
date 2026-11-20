@@ -1,3 +1,7 @@
+## v3.53.281 — Care now includes Baby (2026-11-20)
+
+- Tapping Care lets you choose between Pets and Baby. Baby records feeding, diapers, sleep, temperature, medicine, growth and a diary with big buttons, and expecting parents can track pregnancy week, how they feel, kicks and checkups.
+- Ledger can create a “Getting ready for birth” plan timed to the due date. Baby records are stored only on this device for now.
 ## v3.53.280 — The two-step verification prompt now comes first (2026-11-20)
 
 - If your account uses two-step verification, Ledger now asks for your code before loading your records, instead of showing what looked like an empty screen.

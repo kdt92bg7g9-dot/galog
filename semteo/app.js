@@ -2361,6 +2361,7 @@
       + '<button type="button" class="btn" data-save="biz">저장</button><span class="sub" style="text-align:center">사업 장부에 저장됩니다.</span>');
   }
   function sheetNewPlan(sp) {
+    S.tpl = null;   /* 출산 준비 계획 표시는 tplOpen 이 이 창을 연 다음에만 붙임 */
     var cur = sp && sp !== 'all' && sp === S.sp && S.spid ? S.spid : (firstSp(sp && sp !== 'all' ? sp : 'me') || { id: 'me' }).id; sp = cur;
     var seg = spaces().map(function (x) { var k = x.kind; return '<button type="button" data-psp="' + esc(x.id) + '"' + (x.id === cur ? ' class="on"' : '') + ' style="--c:' + SP[k].c + ';--cs:' + SP[k].s + '"><i class="dot" style="background:' + SP[k].c + '"></i><b style="font-size:15px">' + esc(x.name) + '</b></button>'; }).join('');
     openSheet('<span class="grip"></span><div class="sh-h"><b>새 계획</b>' + XB + '</div>'
@@ -2698,6 +2699,18 @@
     }
     return false;
   };
+  /* 출산 준비 계획(2026-11-20 대표 「육아에 예비 엄마도 · 우리 계획 기능도 활용」): 육아 화면의 단추가 /semteo/?tpl=birth&due=예정일 로 보냅니다.
+     「새 계획」 창을 채워 열고, 이용자가 「계획 만들기」를 누를 때만 계획과 기본 할 일을 만듭니다(할 일은 계획 안에서 고치고 지울 수 있음). */
+  var TPL_BIRTH = [['임신 · 출산 진료비 지원 알아보기', -200], ['산후조리 장소 정하기', -150], ['출산휴가 · 육아휴직 일정 상의하기', -90], ['아기 옷 · 기저귀 · 젖병 준비', -42], ['아기 잠자리 준비', -42], ['카시트 준비', -28], ['출산 가방 싸기', -28], ['출생신고 (태어난 날부터 한 달 안)', 30]];
+  function tplOpen() {
+    var q = null; try { q = new URLSearchParams(location.search); } catch (e) { return; }
+    if (!q || q.get('tpl') !== 'birth') return;
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    var due = q.get('due');
+    sheetNewPlan('me'); S.tpl = { kind: 'birth', due: okDate(due) ? due : '' };
+    var t = $('fTitle'); if (t) t.value = '출산 준비'; var d = $('fDue'); if (d && S.tpl.due) d.value = S.tpl.due;
+    var b = document.querySelector('[data-save="plan"]'); if (b) b.insertAdjacentHTML('beforebegin', '<span class="sub">계획을 만들면 출산 가방 · 카시트 · 출생신고 같은 할 일 ' + TPL_BIRTH.length + '개를 예정일에 맞춰 넣어 드립니다. 할 일은 계획 안에서 고치거나 지울 수 있습니다.</span>');
+  }
   function qaHandoff() {
     /* 다른 화면의 한 줄 기록이 「장부에서 할 일」을 글로 넘긴 경우(ds.qa.cmd, 2분) — 장부가 그 글을 알아듣고 화면 · 창을 엽니다 */
     var cm = null; try { cm = JSON.parse(localStorage.getItem('ds.qa.cmd') || 'null'); localStorage.removeItem('ds.qa.cmd'); } catch (e) {}
@@ -2766,6 +2779,8 @@
         if (due && !okDate(due)) throw new Error('목표일을 다시 선택해 주시길 바랍니다');
         var rp = await sb.from('ds_proj').insert({ title: title.slice(0, 60), kind: 'etc', due_on: due || null, budget: a || null }).select().single(); if (rp.error) throw rp.error;
         X.proj.unshift(rp.data); PSPACE[rp.data.id] = val('fSp') || (S.sp !== 'all' && S.spid) || 'me'; lsSet('semteo.planSpace.v1', PSPACE);
+        if (S.tpl && S.tpl.kind === 'birth') { var bd = okDate(due) ? due : ''; var trs = TPL_BIRTH.map(function (x, i) { var dd = null; if (bd) { var dt = new Date(bd + 'T12:00:00'); dt.setDate(dt.getDate() + x[1]); dd = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0'); if (dd < TODAY && x[1] < 0) dd = null; } return { proj_id: rp.data.id, type: 'task', title: x[0], due_on: dd, sort: i }; });
+          S.tpl = null; try { var rt = await sb.from('ds_proj_items').insert(trs).select(); if (!rt.error) (rt.data || []).forEach(function (x) { X.items.push(x); }); } catch (e) {} }
         S.busy = false; closeSheet(); S.plan = rp.data.id; go('plan'); toast('계획을 만들었습니다'); return;
       }
       S.busy = false; closeSheet(); render(); toast(note);
@@ -3025,7 +3040,7 @@
       S.mym = YM; $('gate').hidden = true; $('app').hidden = false; setSpace('all');
       window.DS_HOME = Object.assign(window.DS_HOME || {}, { sb: sb, uid: UID, access: ACC });
       window.__dsA2hsUid = UID; try { if (window.__dsA2hs) window.__dsA2hs(UID); } catch (e3) {}   /* 홈 화면 추가 · 즐겨찾기 안내(install-prompt.js)는 로그인한 뒤에만 */   /* 한 줄 기록(datasmith-qa.js)이 일정 · 메모를 바로 남기고 내 기록 이름을 읽게 */
-      await load(); render(); qaHandoff();
+      await load(); render(); qaHandoff(); tplOpen();
       noteCounts(true).then(function () { if (NOTE.on) render();
         var nq = null; try { nq = new URLSearchParams(location.search).get('note'); } catch (e) {}
         var pq2 = null; try { pq2 = new URLSearchParams(location.search).get('plan'); } catch (e) {}
