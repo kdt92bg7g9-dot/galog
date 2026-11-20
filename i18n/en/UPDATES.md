@@ -1,3 +1,8 @@
+## v3.53.301 — Share walk routes and baby photos all at once (2026-11-20)
+
+- Turn on "Automatically share walk route images" in My account › Shared use to share all your walk route images with co-guardians. Trying to turn it off from the walk screen takes you there.
+- From December 20, baby photos can also be shared one by one or all at once from the same place (optional, separate consent).
+
 ## v3.53.300 — Upcoming installments now show in your spending list (2026-11-20)
 
 - Items bought in installments now appear faded under "Upcoming payments" in the spending list before each payment date. They are not counted in this month's total and are recorded as spending on the payment date.

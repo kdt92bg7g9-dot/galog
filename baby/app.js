@@ -31,7 +31,7 @@
   var DBN = 'galog-baby', KEY = 'state:' + UID, db = null;
   function idb() { return new Promise(function (ok, no) { if (db) return ok(db); var r = indexedDB.open(DBN, 1); r.onupgradeneeded = function () { r.result.createObjectStore('kv'); }; r.onsuccess = function () { db = r.result; ok(db); }; r.onerror = function () { no(r.error); }; }); }
   function iget() { return idb().then(function (d) { return new Promise(function (ok, no) { var q = d.transaction('kv').objectStore('kv').get(KEY); q.onsuccess = function () { ok(q.result || null); }; q.onerror = function () { no(q.error); }; }); }); }
-  function iput(v) { return idb().then(function (d) { return new Promise(function (ok, no) { var tx = d.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, KEY); tx.oncomplete = function () { ok(); }; tx.onerror = function () { no(tx.error); }; }); }); }
+  function iput(v) { v = noTmp(v); return idb().then(function (d) { return new Promise(function (ok, no) { var tx = d.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, KEY); tx.oncomplete = function () { ok(); }; tx.onerror = function () { no(tx.error); }; }); }); }
   var D = { kids: [], cur: '', ev: [] };   /* kids: {id,name,kind:'baby'|'preg',birth,due,sex,photo}  ev: {id,kid,t,type,...} */
   var saving = null;
   function save() { try { stamp(); } catch (e) {} if (D.sync && D.sync.on) upSoon(); clearTimeout(saving); saving = setTimeout(function () { iput(D).catch(function () { toast('이 기기에 저장하지 못했습니다. 저장 공간을 확인해 주시길 바랍니다'); }); }, 120); }
@@ -264,7 +264,7 @@
     var k = kid(), all = evs(), by = {};
     all.forEach(function (e) { var d = dk(new Date(e.t)); (by[d] = by[d] || []).push(e); });
     var days = Object.keys(by).sort().reverse().slice(0, 30);
-    return '<div class="card" style="gap:6px"><div class="row"><b style="font-size:15px">AI로 한꺼번에 넣기</b><button type="button" class="lnk" data-bulk="1">열기</button></div><span class="sub">엑셀 · 메모에 남겨 둔 기록을 한 번에 옮깁니다. 이 기기에만 저장됩니다.</span></div>'
+    return '<div class="card" style="gap:6px"><div class="row"><b style="font-size:15px">AI로 한꺼번에 넣기</b><button type="button" class="lnk" data-bulk="1">열기</button></div><span class="sub">엑셀 · 메모에 남겨 둔 기록을 한 번에 옮깁니다. ' + (D.sync && D.sync.on ? '이 기기와 계정에 저장됩니다.' : '이 기기에만 저장됩니다.') + '</span></div>'
       + (days.length ? days.map(function (d) { return '<div class="card" style="gap:2px"><div class="row"><b style="font-size:15px">' + dl(d) + '</b><span class="sub">' + by[d].length + '건</span></div>' + by[d].map(row).join('') + '</div>'; }).join('') : '<div class="card"><span class="sub">아직 기록이 없습니다.</span></div>')
       + '<span class="bb-note" style="text-align:center">기록을 누르면 수정하거나 삭제할 수 있습니다. 최근 30일까지 보입니다.</span>' + (k ? '' : '');
   }
@@ -386,7 +386,7 @@
       if (x.ms) return head + '<div class="bb-tli ms"><i></i><div class="c"><span class="d">' + esc(dl(x.day)) + '</span><b>' + msText(k, x) + '</b>' + (x.ms === 'born' && k.photo ? '<img class="bb-photo" src="' + esc(k.photo) + '" alt="">' : '') + '</div></div>';
       var e = x.e;
       return head + '<button type="button" class="bb-tli" data-ev="' + esc(e.id) + '"><i></i><span class="c"><span class="d">' + esc(dl(x.day)) + (lb ? ' · ' + esc(lb) : '') + ' · ' + TYPES[e.type][0] + '</span><b>' + esc(e.title || TYPES[e.type][0]) + '</b>' + (e.photo ? '<img class="bb-photo" src="' + esc(e.photo) + '" alt="" loading="lazy">' : '') + (e.memo ? '<span class="m">' + esc(e.memo) + '</span>' : '') + '</span></button>';
-    }).join('') + '</div><span class="bb-note" style="text-align:center">기록을 누르면 수정할 수 있습니다. 사진은 이 기기에만 저장됩니다.</span>';
+    }).join('') + '</div><span class="bb-note" style="text-align:center">기록을 누르면 수정할 수 있습니다. ' + (D.sync && D.sync.on ? '사진은 이 기기에 저장되고, 함께 보기를 켠 사진만 계정에 올립니다.' : '사진은 이 기기에만 저장됩니다.') + '</span>';
     return h;
   }
   function bookForm() {
@@ -472,14 +472,14 @@
     else if (type === 'vax') h = F('fName', '접종 이름', '<input id="fName" type="text" maxlength="40" placeholder="예: B형간염 2차" value="' + esc(e && e.name || '') + '">') + nowIn(t) + '<div class="grid2">' + F('fNext', '다음 접종 예정일 (선택)', '<input id="fNext" type="date" value="' + esc(e && e.next || '') + '">') + F('fNextName', '다음 접종 (선택)', '<input id="fNextName" type="text" maxlength="40" value="' + esc(e && e.nextName || '') + '">') + '</div>' + CALCK('아기 병원 일정');
     else if (type === 'grow') h = '<div class="grid2">' + F('fCm', '키 (cm)', '<input id="fCm" type="number" step="0.1" inputmode="decimal" value="' + esc(e && e.cm || '') + '">') + F('fKg', '몸무게 (kg)', '<input id="fKg" type="number" step="0.01" inputmode="decimal" value="' + esc(e && e.kg || '') + '">') + '</div>' + F('fHead', '머리둘레 (cm, 선택)', '<input id="fHead" type="number" step="0.1" inputmode="decimal" value="' + esc(e && e.head || '') + '">') + nowIn(t);
     else if (type === 'diary') h = '<div class="chips" data-ttl>' + (kid().kind === 'preg' ? ['첫 초음파', '처음 느낀 태동', '성별을 알게 된 날', '오늘의 배'] : ['첫 미소', '첫 뒤집기', '첫 이유식', '첫 이', '첫 걸음', '첫 말']).map(function (x) { return '<button type="button">' + x + '</button>'; }).join('') + '</div>'
-      + F('fTitle', '제목', '<input id="fTitle" type="text" maxlength="40" value="' + esc(e && e.title || '') + '">') + F('fMemo', '한 줄', '<textarea id="fMemo" maxlength="400">' + esc(e && e.memo || '') + '</textarea>') + fileIn('fPhoto', '사진 (선택)', e && e.photo) + nowIn(t);
+      + F('fTitle', '제목', '<input id="fTitle" type="text" maxlength="40" value="' + esc(e && e.title || '') + '">') + F('fMemo', '한 줄', '<textarea id="fMemo" maxlength="400">' + esc(e && e.memo || '') + '</textarea>') + fileIn('fPhoto', '사진 (선택)', e && e.photo) + (e ? phBtn(e, e.id) : '') + nowIn(t);
     else if (type === 'body' && pre === 'weight') h = F('fKg', '몸무게 (kg)', '<input id="fKg" type="number" step="0.1" inputmode="decimal">') + nowIn(t);
     else if (type === 'body') h = '<div class="grid2">' + F('fKg', '몸무게 (kg)', '<input id="fKg" type="number" step="0.1" inputmode="decimal" value="' + esc(e && e.kg || '') + '">') + F('fBp', '혈압 (선택)', '<input id="fBp" type="text" inputmode="numeric" placeholder="예: 115/75" value="' + esc(e && e.bp1 ? e.bp1 + '/' + e.bp2 : '') + '">') + '</div>'
       + '<div class="fld"><span style="font-size:14.5px;font-weight:700">오늘 몸 상태 (여러 개)</span>' + multi('sym', SYM, e && e.sym) + '</div>'
       + '<div class="fld"><span style="font-size:14.5px;font-weight:700">기분</span>' + seg('mood', [['좋음', '좋음'], ['보통', '보통'], ['힘듦', '힘듦']], e ? e.mood : '') + '</div>'
       + F('fMemo', '메모 (선택)', '<input id="fMemo" type="text" maxlength="120" value="' + esc(e && e.memo || '') + '">') + nowIn(t) + '<span class="bb-note">기록용 참고 값입니다. 평소와 다른 증상이 있으면 다니는 병원에 바로 문의하시길 바랍니다.</span>';
     else if (type === 'visit') h = F('fMemo', '진료 내용', '<input id="fMemo" type="text" maxlength="120" placeholder="예: 정기 검진 · 초음파" value="' + esc(e && e.memo || '') + '">') + nowIn(t) + F('fNext', '다음 진료일 (선택)', '<input id="fNext" type="date" value="' + esc(e && e.next || '') + '">') + CALCK('병원 예약');
-    else if (type === 'bump' || type === 'scan') h = fileIn('fPhoto', '사진', e && e.photo) + F('fTitle', '제목 (선택)', '<input id="fTitle" type="text" maxlength="40" placeholder="' + (type === 'bump' ? '예: 30주 만삭 사진' : '예: 12주 초음파') + '" value="' + esc(e && e.title || '') + '">') + F('fMemo', '한 줄 (선택)', '<textarea id="fMemo" maxlength="400">' + esc(e && e.memo || '') + '</textarea>') + nowIn(t) + '<span class="bb-note">사진은 이 기기에만 저장됩니다. 주차는 사진을 찍은 날로 저절로 붙습니다. 「타임라인 · 수첩」에서 모아 보고 PDF 수첩으로 만들 수 있습니다.</span>';
+    else if (type === 'bump' || type === 'scan') h = fileIn('fPhoto', '사진', e && e.photo) + (e ? phBtn(e, e.id) : '') + F('fTitle', '제목 (선택)', '<input id="fTitle" type="text" maxlength="40" placeholder="' + (type === 'bump' ? '예: 30주 만삭 사진' : '예: 12주 초음파') + '" value="' + esc(e && e.title || '') + '">') + F('fMemo', '한 줄 (선택)', '<textarea id="fMemo" maxlength="400">' + esc(e && e.memo || '') + '</textarea>') + nowIn(t) + '<span class="bb-note">사진은 이 기기에만 저장됩니다. 주차는 사진을 찍은 날로 저절로 붙습니다. 「타임라인 · 수첩」에서 모아 보고 PDF 수첩으로 만들 수 있습니다.</span>';
     else if (type === 'contr') h = nowIn(t) + F('fSec', '길이 (초)', '<input id="fSec" type="number" inputmode="numeric" value="' + (e ? Math.round(((e.end || e.t) - e.t) / 1000) : '') + '">');
     else if (type === 'mom') h = '<div class="fld"><span style="font-size:14.5px;font-weight:700">오늘 몸 상태 (여러 개)</span>' + multi('msym', MSYM, e && e.sym) + '</div>'
       + '<div class="grid2">' + F('fSleepH', '잔 시간 (선택)', '<input id="fSleepH" type="number" step="0.5" inputmode="decimal" placeholder="예: 4" value="' + esc(e && e.sleepH || '') + '">') + '<div class="fld"><span style="font-size:14.5px;font-weight:700">기분</span>' + seg('mood', [['좋음', '좋음'], ['보통', '보통'], ['힘듦', '힘듦']], e ? e.mood : '') + '</div></div>'
@@ -543,8 +543,8 @@
           + '<span class="bb-note">임신 주차는 보통 마지막 생리 시작일로 세고, 병원에서 알려 준 출산 예정일이 있으면 그 날짜로 셉니다. 임신을 알게 된 날로는 주차를 정확히 셀 수 없습니다.</span>'
           + F('fKnew', '임신을 알게 된 날 (선택)', '<input id="fKnew" type="date" value="' + esc(k && k.knew || '') + '">')
         : F('fBirth', '태어난 날', '<input id="fBirth" type="date" value="' + esc(k && k.birth || '') + '">'))
-      + fileIn('fPhoto', '사진 (선택)', k && k.photo)
-      + '<span class="bb-note">이 정보와 기록은 지금 이 기기에만 저장됩니다. 가록 서버로 보내지 않습니다.</span>'
+      + fileIn('fPhoto', '사진 (선택)', k && k.photo) + (k ? phBtn(k, 'kid:' + k.id) : '')
+      + (D.sync && D.sync.on ? '<span class="bb-note">계정 저장이 켜져 있어 이 기기와 계정에 함께 저장됩니다. 사진은 함께 보기를 켠 것만 올립니다.</span>' : '<span class="bb-note">이 정보와 기록은 지금 이 기기에만 저장됩니다. 가록 서버로 보내지 않습니다.</span>')
       + '<button type="button" class="btn sp" data-savekid="1">' + (k ? '저장' : '시작하기') + '</button>' + (k ? '<button type="button" class="bb-del" data-delkid="1">이 기록장 삭제</button>' : ''));
   }
   async function saveKid() {
@@ -633,6 +633,7 @@
       D.kids.forEach(function (k) { if (k.own && k.own !== UID && !(live[k.own] && live[k.own].mode)) k.mode = 'off'; });   /* 공유가 끝난 기록장: 이 기기의 사본은 지우지 않고 보기만 */
       SY.partners = list; SY.err = '';
       rebase(); iput(D); if (n || !quiet || ms() !== m0) render();
+      setTimeout(phSync, 300);
     } catch (e) { SY.err = ERRMSG(e, '함께 쓰는 기록을 불러오지 못했습니다'); }
     SY.busy = false;
   }
@@ -652,7 +653,7 @@
       + ck('fC1', '[필수] 육아 기록 저장을 위한 개인정보 수집 · 이용 동의', '저장하는 정보: 아기 · 예비 엄마 기록장의 이름(별명) · 태어난 날 · 출산 예정일, 수유 · 기저귀 · 수면 기록, 일기 글, 출산 준비 계획 연결. 목적: 계정에 저장해 여러 기기에서 보고 함께 쓰기. 보유 기간: 저장을 끄거나 회원 탈퇴할 때까지. 동의를 거부할 수 있으며, 거부해도 이 기기 저장으로 계속 쓰실 수 있습니다.')
       + ck('fC2', '[필수] 건강에 관한 정보(민감정보) 처리 동의', '저장하는 정보: 아기의 체온 · 투약(약 이름 · 먹인 양 · 직접 적은 간격) · 병원 · 예방접종 · 키 · 몸무게 · 머리둘레, 예비 엄마의 몸 상태 · 몸무게 · 진료 기록, 출산 뒤 엄마 기록. 목적과 보유 기간은 위와 같으며, 광고 · 분석 · AI 학습에 쓰지 않고 운영자도 열어 볼 수 없습니다. 동의를 거부할 수 있습니다.')
       + ck('fC3', '[필수] 보호자 확인', '아기의 정보는 법정대리인인 제가 직접 입력하며, 이에 동의합니다.')
-      + '<span class="bb-note">사진은 계정에 올리지 않고 이 기기에만 둡니다. 함께 쓰기는 켠 뒤 설정에서 사람마다 「보기만」 · 「함께 기록」으로 고를 수 있습니다.</span>'
+      + '<span class="bb-note">사진은 이 기기에만 둡니다. 사진마다 「이 사진 함께 보기」를 켜거나 내 계정 「함께 쓰기」에서 자동으로 켠 사진만, 따로 동의를 받아 올립니다. 함께 쓰기는 켠 뒤 설정에서 사람마다 「보기만」 · 「함께 기록」으로 고를 수 있습니다.</span>'
       + '<button type="button" class="btn sp" data-syncgo="1">동의하고 켜기</button>');
   }
   async function syncEnable(btn) {
@@ -670,6 +671,8 @@
     var c = sb(); if (!c) return toast('지금은 끌 수 없습니다. 잠시 뒤 다시 해 주시길 바랍니다');
     try {
       var L = await c.rpc('ds_link_list'); (Array.isArray(L.data) ? L.data : []).forEach(function (l) { if (l && l.my && l.my.baby) c.rpc('ds_link_set_share', { p_link: l.id, p_service: 'baby', p_enabled: false, p_scope: null }); });
+      try { await c.rpc('ds_share_auto_set', { p_key: 'baby_photo', p_on: false }); await c.from('ds_baby_photos').delete().eq('owner_id', UID); } catch (eP) {}
+      D.kids.concat(D.ev).forEach(function (o) { if (o.pby === UID) { delete o.psh; delete o.pby; } });
       var r = await c.from('ds_baby_state').delete().eq('user_id', UID); if (r.error) throw r.error;
       D.sync = { on: false, hideUntil: Date.now() + 30 * 864e5 }; iput(D); closeSheet(); render(); toast('껐습니다. 계정에 저장된 육아 기록을 지웠고, 이 기기의 기록은 그대로 있습니다');
     } catch (e) { toast(ERRMSG(e, '끄지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다')); }
@@ -677,7 +680,7 @@
   function syncSettings() {
     if (!syncOpen()) return '';
     if (!(D.sync && D.sync.on)) return '<button type="button" class="btn ghost" data-syncon="1" data-ds-new="' + SYNC_FROM + '">육아 기록 저장 · 함께 쓰기 켜기</button>';
-    return '<div class="card" style="gap:8px"><b style="font-size:15px">계정 저장 켜짐</b><span class="sub">' + (SY.err ? esc(SY.err) : '이 기기와 계정에 함께 저장됩니다(사진은 이 기기에만).') + '</span><div id="bbShare"><span class="sub">함께 쓰는 사람을 불러오는 중입니다</span></div><button type="button" class="bb-del" data-syncoff="1" style="color:var(--u-ink2)">계정 저장 끄기 (계정의 육아 기록을 지웁니다 · 이 기기의 기록은 그대로)</button></div>';
+    return '<div class="card" style="gap:8px"><b style="font-size:15px">계정 저장 켜짐</b><span class="sub">' + (SY.err ? esc(SY.err) : '이 기기와 계정에 함께 저장됩니다(사진은 함께 보기를 켠 것만).') + '</span><div id="bbShare"><span class="sub">함께 쓰는 사람을 불러오는 중입니다</span></div><button type="button" class="bb-del" data-syncoff="1" style="color:var(--u-ink2)">계정 저장 끄기 (계정의 육아 기록을 지웁니다 · 이 기기의 기록은 그대로)</button></div>';
   }
   async function shareLoad() {
     var box = $('bbShare'), c = sb(); if (!box || !c) return;
@@ -697,9 +700,84 @@
     shareLoad();
   }
 
+  /* ---------- 사진 함께 보기(sql/1226, 2026-11-20 대표 지시 「산책 코스 함께 보기처럼」) ----------
+     · 사진마다 「이 사진 함께 보기」로 켜거나, 내 계정 「함께 쓰기」의 「육아 사진 자동으로 함께 보기」로 모두 켭니다(자동일 때 끄기는 그곳에서만).
+     · 올린 사진(psh = 사진 표식)만 계정에 두고, 받는 쪽은 사진을 이 기기에 저장하지 않습니다(PH.tmp — 상대가 끄면 다시 안 보이게). */
+  var PH = { auto: false, tmp: {}, busy: false };
+  function noTmp(v) {
+    if (typeof PH === 'undefined' || !v || !v.ev || !Object.keys(PH.tmp).length) return v;
+    return Object.assign({}, v, { kids: v.kids.map(function (k) { return PH.tmp['kid:' + k.id] ? strip(k) : k; }), ev: v.ev.map(function (e) { return PH.tmp[e.id] ? strip(e) : e; }) });
+  }
+  function phSig(u) { return u ? u.length + ':' + u.slice(-24) : ''; }
+  function phFind(id) { if (id.indexOf('kid:') === 0) { var kk = id.slice(4); return D.kids.filter(function (k) { return k.id === kk; })[0]; } return D.ev.filter(function (e) { return e.id === id; })[0]; }
+  function phMine() {   /* 내가 올릴 수 있는 사진: 이 기기에 있는 내 사진(받은 사진 제외), 내가 고칠 수 있는 기록장 것만 */
+    var out = [], can = {}; D.kids.forEach(function (k) { can[k.id] = !k.own || k.own === UID || k.mode === 'edit'; });
+    D.kids.forEach(function (k) { if (k.photo && !PH.tmp['kid:' + k.id] && (!k.own || k.own === UID)) out.push({ id: 'kid:' + k.id, kid: k.id, o: k }); });
+    D.ev.forEach(function (e) { if (e.photo && !PH.tmp[e.id] && can[e.kid]) out.push({ id: e.id, kid: e.kid, o: e }); });
+    return out;
+  }
+  function shrink(u) {
+    return new Promise(function (ok) { var im = new Image(); im.onload = function () { var go = function (mx, q) { var sc = Math.min(1, mx / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', q); }; var r = go(1000, .72); if (r.length > 390000) r = go(800, .6); ok(r.length > 390000 ? '' : r); }; im.onerror = function () { ok(''); }; im.src = u; });
+  }
+  async function phUp(it) {
+    var c = sb(); if (!c) return false; var img = await shrink(it.o.photo); if (!img) return false;
+    var r = await c.from('ds_baby_photos').upsert({ owner_id: UID, photo_id: it.id, kid_id: it.kid, img: img, updated_at: new Date().toISOString() }, { onConflict: 'owner_id,photo_id' }).select('photo_id');
+    if (r.error || !r.data || !r.data.length) return false;
+    it.o.psh = phSig(it.o.photo); it.o.pby = UID; return true;
+  }
+  async function phSync() {
+    var c = sb(); if (!c || PH.busy || !(D.sync && D.sync.on) || !syncOpen()) return; PH.busy = true; var ch = 0;
+    try {
+      var a = await c.rpc('ds_share_auto_get'); if (a.error) return; PH.auto = !!(a.data && a.data.baby_photo);
+      var mine = phMine(), up = 0;
+      if (!PH.auto && D.sync.phAuto) mine.forEach(function (it) { if (it.o.psh) { delete it.o.psh; delete it.o.pby; ch++; } });   /* 자동을 끄면 서버가 모두 지웠으므로 표식도 지웁니다 */
+      D.sync.phAuto = PH.auto;
+      for (var i = 0; i < mine.length && up < 8; i++) { var it = mine[i], want = PH.auto || !!it.o.psh; if (want && it.o.psh !== phSig(it.o.photo)) { up++; if (await phUp(it)) ch++; } }
+      /* 계정에 남은 내 사진 가운데 이 기기에서 지웠거나 끈 것은 지웁니다 */
+      var keep = {}; mine.forEach(function (it) { if (it.o.psh) keep[it.id] = 1; });
+      var q = await c.from('ds_baby_photos').select('photo_id').eq('owner_id', UID);
+      if (!q.error) { var gone = (q.data || []).map(function (r) { return r.photo_id; }).filter(function (x) { return !keep[x]; }); if (gone.length) await c.from('ds_baby_photos').delete().eq('owner_id', UID).in('photo_id', gone.slice(0, 100)); }
+      /* 함께 쓰는 분이 올린 사진 받기(이 기기에 저장하지 않음) */
+      var want2 = {}, objs = D.kids.map(function (k) { return ['kid:' + k.id, k]; }).concat(D.ev.map(function (e) { return [e.id, e]; }));
+      objs.forEach(function (p) { var o = p[1]; if (o.pby && o.pby !== UID && o.psh) { if (!o.photo || PH.tmp[p[0]]) (want2[o.pby] = want2[o.pby] || []).push(p[0]); } else if (PH.tmp[p[0]]) { delete o.photo; delete PH.tmp[p[0]]; ch++; } });
+      for (var who in want2) {
+        var ids = want2[who].filter(function (x) { var o = phFind(x); return !(PH.tmp[x] && PH.tmp[x] === o.psh); }).slice(0, 40); if (!ids.length) continue;
+        var rr = await c.rpc('ds_baby_shared_photos', { p_owner: who, p_ids: ids }); if (rr.error) continue; var seen = {};
+        (rr.data || []).forEach(function (row) { var o = phFind(row.photo_id); if (o && typeof row.img === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(row.img)) { o.photo = row.img; PH.tmp[row.photo_id] = o.psh; seen[row.photo_id] = 1; ch++; } });
+        ids.forEach(function (x) { if (!seen[x] && PH.tmp[x]) { var o = phFind(x); if (o) delete o.photo; delete PH.tmp[x]; ch++; } });
+      }
+    } catch (e) {} finally { PH.busy = false; }
+    if (ch) { save(); render(); }
+  }
+  function phBtn(o, id) {
+    if (!syncOpen() || !(D.sync && D.sync.on) || !o || !o.photo) return '';
+    if (PH.tmp[id]) return '<span class="bb-note">함께 쓰는 분이 함께 보기로 올린 사진입니다. 이 기기에는 저장되지 않습니다.</span>';
+    if (PH.auto) return '<div class="fld"><button type="button" class="btn ghost" data-phgo="1">자동으로 함께 보는 중 · 끄기는 함께 쓰기에서</button></div>';
+    return '<div class="fld"><button type="button" class="btn ' + (o.psh ? 'sp' : 'ghost') + '" data-phsh="' + esc(id) + '" data-ds-new="' + SYNC_FROM + '">' + (o.psh ? '함께 보는 중 · 끄기' : '이 사진 함께 보기 켜기') + '</button><span class="bb-note">' + (o.psh ? '내 육아 기록을 함께 보는 분도 이 사진을 봅니다. 끄면 계정에서 지우고 나만 봅니다.' : '켜면 내 육아 기록을 함께 보는 분도 이 사진을 볼 수 있습니다. 모두 한 번에 켜려면 내 계정 「함께 쓰기」의 「육아 사진 자동으로 함께 보기」를 쓰시길 바랍니다.') + '</span></div>';
+  }
+  async function phToggle(btn) {
+    var id = btn.getAttribute('data-phsh'), o = phFind(id), c = sb(); if (!o || !c) return;
+    if (!o.psh) {
+      if (!D.sync.phOk) {
+        if (!confirm('[선택] 육아 사진 저장 동의\n\n저장하는 정보: 함께 보기를 켠 육아 기록장 사진\n목적: 내 육아 기록을 함께 보는 분께 보여 주기\n보유 기간: 함께 보기를 끄거나 회원 탈퇴할 때까지(끄면 바로 지움)\n\n동의하지 않아도 이 기기에서는 지금처럼 쓰실 수 있습니다. 동의하고 켜시겠습니까?')) return;
+        var cr = await c.from('ds_baby_state').update({ consent_photo_at: new Date().toISOString() }).eq('user_id', UID).select('user_id');
+        if (cr.error || !cr.data || !cr.data.length) return toast(ERRMSG(cr.error, '지금은 켤 수 없습니다. 잠시 뒤 다시 해 주시길 바랍니다'));
+        D.sync.phOk = Date.now();
+      }
+      btn.disabled = true; var it = { id: id, kid: id.indexOf('kid:') === 0 ? id.slice(4) : o.kid, o: o };
+      if (!(await phUp(it))) { btn.disabled = false; return toast('올리지 못했습니다. 사진이 너무 크거나(100장까지) 잠시 연결이 끊겼습니다'); }
+      save(); toast('이 사진을 함께 봅니다');
+    } else {
+      btn.disabled = true; var r = await c.from('ds_baby_photos').delete().eq('owner_id', UID).eq('photo_id', id);
+      if (r.error) { btn.disabled = false; return toast('끄지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다'); }
+      delete o.psh; delete o.pby; save(); toast('함께 보기를 껐습니다. 이제 나만 봅니다');
+    }
+    var fl = btn.closest('.fld'); if (fl) fl.outerHTML = phBtn(o, id);
+  }
+
   /* ---------- 내려받기 · 불러오기 · 설정 ---------- */
   function settings() {
-    openSheet('설정', '<span class="sub">육아 기록은 이 기기에만 저장됩니다. 휴대폰을 바꾸거나 브라우저 기록을 지우면 사라질 수 있으니, 가끔 파일로 내려받아 보관하시길 바랍니다.</span>'
+    openSheet('설정', '<span class="sub">' + (D.sync && D.sync.on ? '육아 기록은 이 기기와 계정에 저장됩니다(사진은 함께 보기를 켠 것만). 가끔 파일로도 내려받아 보관하시길 바랍니다.' : '육아 기록은 이 기기에만 저장됩니다. 휴대폰을 바꾸거나 브라우저 기록을 지우면 사라질 수 있으니, 가끔 파일로 내려받아 보관하시길 바랍니다.') + '</span>'
       + '<button type="button" class="btn sp" data-export="1">파일로 내려받기</button>'
       + fileIn('fImport', '파일에서 불러오기 (이 기기의 기록과 합칩니다)', '', 'application/json,.json', '파일 고르기')
       + syncSettings()
@@ -707,7 +785,7 @@
     if (D.sync && D.sync.on) shareLoad();
   }
   function doExport() {
-    var blob = new Blob([JSON.stringify({ app: 'galog-baby', v: 1, at: new Date().toISOString(), data: D })], { type: 'application/json' });
+    var blob = new Blob([JSON.stringify({ app: 'galog-baby', v: 1, at: new Date().toISOString(), data: noTmp(D) })], { type: 'application/json' });
     var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'galog-육아-' + TODAY + '.json'; D.lastExport = Date.now(); save(); setTimeout(render, 300); document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); toast('파일로 내려받았습니다');
   }
   function doImport(file) {
@@ -752,6 +830,8 @@
     if (b.hasAttribute('data-synclater')) { D.sync = D.sync || {}; D.sync.hideUntil = Date.now() + 14 * 864e5; iput(D); return render(); }
     if (b.hasAttribute('data-syncoff')) { if (b.getAttribute('data-armed') !== '1') { b.setAttribute('data-armed', '1'); b.textContent = '한 번 더 누르면 계정의 육아 기록을 지우고 함께 쓰기도 끕니다'; return; } return syncDisable(); }
     if (b.hasAttribute('data-shmode')) return shareSet(b);
+    if (b.hasAttribute('data-phsh')) return phToggle(b);
+    if (b.hasAttribute('data-phgo')) { toast('자동으로 함께 보는 중입니다. 끄기는 내 계정 「함께 쓰기」에서 합니다'); return setTimeout(function () { location.href = '/account.html#share'; }, 900); }
     if (b.hasAttribute('data-pickplan')) return pickPlan(b.getAttribute('data-pickplan') === 'after' ? 'after' : 'birth');
     if (b.hasAttribute('data-useplan')) return usePlan(b.getAttribute('data-useplan'), b.getAttribute('data-slot') === 'after' ? 'after' : 'birth');
     if (b.hasAttribute('data-unplan')) { var uk = kid(), us = b.getAttribute('data-unplan') === 'after' ? 'after' : 'birth'; delete uk[PL[us].key]; save(); closeSheet(); render(); return toast('연결을 끊었습니다. 계획은 장부에 그대로 있습니다'); }

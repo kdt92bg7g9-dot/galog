@@ -291,6 +291,15 @@
 
   /* ---------- 코스 이미지 계정 저장(SQL 1071): 다른 기기에서도 보이도록 내 계정에 올리고, 이 기기에 없는 건 내려받습니다. 표가 없으면 조용히 이 기기에만 저장합니다. ---------- */
   var UPK = 'ds.walkimg.up', cloudDead = false;
+  /* 「자동으로 함께 보기」(sql/1226, 2026-11-20 대표 지시): 내 계정 「함께 쓰기」에서 켜 두면 내 코스 그림이 모두 · 앞으로도 저절로 함께 보기. 끄는 곳은 그 한 곳뿐. */
+  var AUTO = null, autoAt = 0;
+  async function autoLoad() {
+    if (!sbc() || Date.now() - autoAt < 30000) return AUTO; autoAt = Date.now();
+    try { var r = await sbc().rpc('ds_share_auto_get'); if (!r.error && r.data) AUTO = r.data; } catch (e) {}
+    return AUTO;
+  }
+  function autoOn() { return !!(AUTO && AUTO.pet_route); }
+  function goAuto() { toast('자동으로 함께 보는 중입니다. 끄기는 내 계정 「함께 쓰기」에서 합니다'); setTimeout(function () { location.href = '/account.html#share'; }, 900); }
   function sbc() { return window.__dsGateSb || null; }
   async function uid() { try { var s = await sbc().auth.getSession(); return s && s.data && s.data.session ? s.data.session.user.id : null; } catch (e) { return null; } }
   function upList() { try { return JSON.parse(lsGet(UPK) || '[]'); } catch (e) { return []; } }
@@ -298,8 +307,9 @@
   async function cloudUp(id, url) {
     if (cloudDead || !sbc() || !id || !url) return;
     try {
-      var u = await uid(); if (!u) return;
-      var r = await sbc().from('ds_walk_images').upsert({ user_id: u, walk_id: String(id).slice(0, 80), img: url, updated_at: new Date().toISOString() });
+      var u = await uid(); if (!u) return; await autoLoad();
+      var row = { user_id: u, walk_id: String(id).slice(0, 80), img: url, updated_at: new Date().toISOString() }; if (AUTO && AUTO.pet_route) row.shared = true;
+      var r = await sbc().from('ds_walk_images').upsert(row);
       if (r && r.error) { if (/does not exist|Could not find|42P01|PGRST205/i.test(String(r.error.message || r.error.code))) cloudDead = true; return; }
       upMark(id);
     } catch (e) {}
@@ -351,14 +361,15 @@
       return !(r.error) && !!(r.data && r.data.length);
     } catch (e) { return false; }
   }
-  function shareBtn(on) { return '<button class="btn btn-sm ' + (on ? 'btn-primary' : 'btn-line') + '" data-wshare="' + (on ? '0' : '1') + '" aria-pressed="' + on + '">' + (on ? '공동 보호자와 함께 보는 중 · 끄기' : '공동 보호자와 이 코스 함께 보기') + '</button>'; }
+  function shareBtn(on) { return '<button class="btn btn-sm ' + (on ? 'btn-primary' : 'btn-line') + '" data-wshare="' + (on ? '0' : '1') + '" aria-pressed="' + on + '">' + (on ? (autoOn() ? '자동으로 함께 보는 중 · 끄기는 함께 쓰기에서' : '공동 보호자와 함께 보는 중 · 끄기') : '공동 보호자와 이 코스 함께 보기') + '</button>'; }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-wshare]'); if (!b) return;
     var box = document.getElementById('wgShare'), id = box && box.getAttribute('data-id'), on = b.getAttribute('data-wshare') === '1'; if (!id) return;
+    if (!on && autoOn()) return goAuto();
     b.disabled = true;
     shareSet(id, on).then(function (ok) {
       if (!ok) { b.disabled = false; toast('바꾸지 못했습니다. 잠시 뒤 다시 시도해 주시길 바랍니다'); return; }
-      box.innerHTML = shareBtn(on) + '<div class="tiny muted" style="margin-top:6px">' + (on ? '이 아이를 함께 돌보는 보호자가 이 산책의 코스 그림을 볼 수 있습니다. 언제든 끌 수 있습니다.' : '이제 나만 볼 수 있습니다.') + '</div>';
+      box.innerHTML = shareBtn(on) + '<div class="tiny muted" style="margin-top:6px">' + (on ? (autoOn() ? '내 계정 「함께 쓰기」에서 자동으로 함께 보기를 켜 두어, 내 코스 그림은 모두 함께 봅니다.' : '이 아이를 함께 돌보는 보호자가 이 산책의 코스 그림을 볼 수 있습니다. 언제든 끌 수 있습니다.') : '이제 나만 볼 수 있습니다.') + '</div>';
       shareMap[id] = on; paintRows();
       toast(on ? '이 코스를 공동 보호자와 함께 봅니다' : '함께 보기를 껐습니다');
     });
@@ -366,7 +377,7 @@
 
   /* 목록에서 바로 켜고 끄기(2026-11-19 대표 지시): 내가 기록한 산책의 코스 그림마다 「함께 보기」 단추. 켠 그림은 같은 아이를 함께 돌보는 보호자의 목록에도 보입니다. */
   var shareMap = {}, syncing = false, syncAt = 0;
-  function rowLabel(on) { return on ? '함께 보는 중 · 끄기' : '함께 보기 켜기'; }
+  function rowLabel(on) { return on ? (autoOn() ? '자동으로 함께 보는 중' : '함께 보는 중 · 끄기') : '함께 보기 켜기'; }
   function rowShare(id) {
     if (shareDead || cloudDead || !hasImg(id) || upList().indexOf(id) < 0) return '';
     var on = !!shareMap[id];
@@ -381,6 +392,7 @@
     syncing = true; syncAt = Date.now();
     try {
       var u = await uid(); if (!u) return;
+      await autoLoad();
       var ids = allWalkIds().slice(-60), mine = ids.filter(hasImg), others = ids.filter(function (x) { return !hasImg(x); }), got = 0;
       if (mine.length) {
         var r = await sbc().from('ds_walk_images').select('walk_id,shared').eq('user_id', u).in('walk_id', mine);
@@ -405,7 +417,7 @@
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-wshare-row]'); if (!b) return;
     e.preventDefault(); e.stopPropagation();
-    var id = b.getAttribute('data-wshare-row'), on = !shareMap[id]; b.disabled = true;
+    var id = b.getAttribute('data-wshare-row'), on = !shareMap[id]; if (!on && autoOn()) return goAuto(); b.disabled = true;
     shareSet(id, on).then(function (ok) {
       b.disabled = false;
       if (!ok) { toast('바꾸지 못했습니다. 잠시 뒤 다시 시도해 주시길 바랍니다'); return; }
@@ -451,7 +463,7 @@
       '<div class="tiny muted" style="margin-top:8px">' + (w.distanceKm || 0) + 'km · ' + (w.durationMin || 0) + '분 · 초록(출발) → 주황(도착), 지도 위 색칠한 선이 걸어간 길입니다.</div>' +
       (mine ? '<div id="wgShare" data-id="' + String(id).replace(/[^\w.-]/g, '') + '" data-ds-new="2026-11-13" style="margin-top:12px"></div>' : '<div class="tiny" style="margin-top:8px;font-weight:600">다른 보호자가 함께 보기로 켜 둔 코스입니다. 이 기기에는 저장되지 않습니다.</div>') +
       '<div class="row" style="gap:8px;margin-top:10px">' + (mine ? '<a class="btn btn-line btn-sm" download="walk-course.jpg" href="' + im + '">이미지 저장</a>' : '') + '<button class="btn btn-line btn-sm" data-act="close-sheet">닫기</button></div></div>');
-    if (mine) shareState(id).then(function (on) { var box = document.getElementById('wgShare'); if (!box || on === null) return; box.innerHTML = shareBtn(on) + '<div class="tiny muted" style="margin-top:6px">' + (on ? '이 아이를 함께 돌보는 보호자가 이 산책의 코스 그림을 볼 수 있습니다. 언제든 끌 수 있습니다.' : '켜면 이 아이를 함께 돌보는 보호자도 이 산책의 코스 그림(지도 위 걸어간 길)을 볼 수 있습니다.') + '</div>'; });
+    if (mine) shareState(id).then(function (on) { var box = document.getElementById('wgShare'); if (!box || on === null) return; box.innerHTML = shareBtn(on) + '<div class="tiny muted" style="margin-top:6px">' + (on ? (autoOn() ? '내 계정 「함께 쓰기」에서 자동으로 함께 보기를 켜 두어, 내 코스 그림은 모두 함께 봅니다.' : '이 아이를 함께 돌보는 보호자가 이 산책의 코스 그림을 볼 수 있습니다. 언제든 끌 수 있습니다.') : '켜면 이 아이를 함께 돌보는 보호자도 이 산책의 코스 그림(지도 위 걸어간 길)을 볼 수 있습니다.') + '</div>'; });
   }
   document.addEventListener('click', function (e) {
     var row = e.target.closest && e.target.closest('[data-wrow]'); if (!row) return;
