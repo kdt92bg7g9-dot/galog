@@ -1,3 +1,7 @@
+## v3.53.300 — Upcoming installments now show in your spending list (2026-11-20)
+
+- Items bought in installments now appear faded under "Upcoming payments" in the spending list before each payment date. They are not counted in this month's total and are recorded as spending on the payment date.
+
 ## v3.53.299 — Baby sharing ready · Care screen polish (2026-11-20)
 
 - From December 20, you can choose to also save baby records to your account and share them with linked family as "View only" or "Record together" (optional, separate consent). If you leave it off, records stay on this device as before.

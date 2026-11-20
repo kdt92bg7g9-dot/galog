@@ -1392,7 +1392,7 @@
       return '<div class="li">' + lead + '<span class="t"><b style="font-size:15px">' + esc(l.memo || l.cn) + '</b><span class="sub">' + sub + ' · 보기만</span></span>' + right + '</div>';
     };
     var list;
-    if (!rows.length) list = empty(q || D.cat || D.who !== 'all' ? '조건에 맞는 지출이 없습니다' : '이 달의 지출이 없습니다', q || D.cat || D.who !== 'all' ? '위의 조건을 바꿔 보시길 바랍니다.' : '');
+    if (!rows.length) list = (!D.pay && !D.cat && (D.who === 'all' || D.who === 'me') && ipPend(D.ym, q).length) ? '' : empty(q || D.cat || D.who !== 'all' ? '조건에 맞는 지출이 없습니다' : '이 달의 지출이 없습니다', q || D.cat || D.who !== 'all' ? '위의 조건을 바꿔 보시길 바랍니다.' : '');
     else if (D.sort === 'amt') list = '<div class="list">' + rows.slice().sort(function (a, b) { return b.amt - a.amt; }).map(line).join('') + '</div>';
     else {
       var fx = rows.filter(function (l) { return !l.date; }), dd = rows.filter(function (l) { return l.date; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; }), days = [], by = {};
@@ -1410,7 +1410,7 @@
       + (ck.length > 1 ? '<div class="chips" role="group" aria-label="분류">' + chip('data-sdcat', '', !D.cat, '전체') + ck.map(function (k) { return chip('data-sdcat', k, D.cat === k, esc(cats[k].n) + ' ' + cats[k].c); }).join('') + '</div>' : '')
       + (Object.keys(pays).length > 1 ? '<div class="chips" role="group" aria-label="결제 수단">' + chip('data-sdpay', '', !D.pay, '모든 수단') + PAYS.concat([['none', '미입력']]).filter(function (p) { return pays[p[0]]; }).map(function (p) { return chip('data-sdpay', p[0], D.pay === p[0], p[1] + ' ' + W(pays[p[0]])); }).join('') + '</div>' : '')
       + '<div class="chips" role="group" aria-label="보기 방식">' + chip('data-sdsort', 'date', D.sort !== 'amt', '날짜순') + chip('data-sdsort', 'amt', D.sort === 'amt', '금액 큰 순') + chip('data-sdfix', D.fixed ? '0' : '1', D.fixed, '고정비 포함') + '</div>'
-      + list
+      + list + ((D.who === 'all' || D.who === 'me') && !D.pay && !D.cat ? ipPendHtml(D.ym, q) : '')
       + (D.scope === 'fam' && !X.shared.length ? '<div class="note"><span>가족이 아직 「내 장부 보여 주기」를 켜지 않아 지금은 내 지출만 들어 있습니다.</span></div>' : '');
   }
   function sheetSpend(scope) {
@@ -1439,7 +1439,7 @@
               return '<div class="dayh"><b>' + dLabel(d) + ' <span>' + wd + '</span></b><span class="sub">' + (out ? W(out) : '') + (inn ? (out ? ' · ' : '') + '<span class="pos">+' + W(inn) + '</span>' : '') + '</span></div><div class="list">'
                 + rs.map(function (r) { var inc2 = r.kind === 'income'; return noteWrap(noteBtn('book', UID, null, r.id, r.memo || CATN[r.category]), editBtn('data-ebook', r.id, esc(r.memo || CATN[r.category] || '기록'), esc(CATN[r.category] || r.category) + (r.pay ? ' · ' + esc(r.payFrom || payName(r.pay)) : '') + (r.link ? ' · 내 사업에서' : ''), '<b class="' + (inc2 ? 'pos' : '') + '" style="flex:none">' + (inc2 ? '+' : '') + W(r.amount) + '</b>', badge(CATN[r.category] || r.category, r.category))); }).join('') + '</div>';
             }).join('');
-          })() : empty('이 달의 기록이 없습니다', ''));
+          })() : (ipPend(S.mym).length ? '' : empty('이 달의 기록이 없습니다', ''))) + ipPendHtml(S.mym);
     } else if (S.mtab === 'fixed') {
       var fx = X.assets.filter(function (a) { return isFixed(a) && held(a); }), y = NOW.getFullYear(), m = NOW.getMonth() + 1;
       body = '<div class="row"><b style="font-size:15px">고정 지출 ' + fx.length + '건</b><span style="display:flex;gap:6px"><button type="button" class="pill" data-newfixed="fixedcost">+ 고정비</button><button type="button" class="pill" data-newfixed="loan">+ 대출</button></span></div>'
@@ -2223,6 +2223,24 @@
     return Object.keys(G).map(function (k) { var o = G[k]; o.rows.sort(function (a, b) { return a.date < b.date ? -1 : 1; }); o.paid = o.rows.filter(function (r) { return r.date <= TODAY; }); o.left = o.rows.filter(function (r) { return r.date > TODAY; });
       o.total = o.rows.reduce(function (t, r) { return t + (+r.amount || 0); }, 0); o.int = o.rows.reduce(function (t, r) { return t + (r.inst && r.inst.int || 0); }, 0); o.leftAmt = o.left.reduce(function (t, r) { return t + (+r.amount || 0); }, 0); return o; })
       .filter(function (o) { return o.left.length; }).sort(function (a, b) { return a.left[0].date < b.left[0].date ? -1 : 1; });
+  }
+  /* 할부 「결제 예정」 줄(2026-11-20 대표 「물건 → 지출로 만들었는데 할부 내역만 뜨고 지출에는 안 떠」): 결제일이 오지 않은 회차 · 할부로 산 날을
+     지출 목록에 흐리게 보여 주기만 합니다. 장부에 저장하지 않고 합계에도 넣지 않으며, 결제일이 되면 ipDue 가 진짜 기록으로 남깁니다. */
+  function ipPend(ym, q) {
+    var out = [], md = function (d) { var x = new Date(d + 'T12:00:00'); return (x.getMonth() + 1) + '월 ' + x.getDate() + '일'; };
+    Object.keys(X.iplan || {}).forEach(function (g) { var P = X.iplan[g]; if (!P || !Array.isArray(P.rows) || !P.rows.length) return;
+      var left = P.rows.filter(function (x) { return !ipBooked(g, x.k); }); if (!left.length) return;
+      var nm = P.name || '할부', first = P.rows.slice().sort(function (a, b) { return a.d < b.d ? -1 : 1; })[0];
+      if (P.buy && inYM(P.buy, ym) && !ipBooked(g, first.k) && !inYM(first.d, ym)) out.push({ d: P.buy, name: nm, cat: P.cat, amt: (P.rows.reduce(function (t, x) { return t + (+x.amt || 0); }, 0)), sub: md(P.buy) + ' 구매 · ' + P.n + '개월 할부 · 첫 결제 ' + md(first.d) });
+      left.forEach(function (x) { if (inYM(x.d, ym)) out.push({ d: x.d, name: nm, cat: P.cat, amt: +x.amt || 0, sub: '할부 ' + x.k + '/' + P.n + ' · ' + md(x.d) + ' 결제 예정' }); }); });
+    q = (q || '').trim().toLowerCase();
+    return out.filter(function (o) { return !q || (o.name + ' ' + (CATN[o.cat] || '') + ' 할부').toLowerCase().indexOf(q) >= 0; }).sort(function (a, b) { return a.d < b.d ? -1 : 1; });
+  }
+  function ipPendHtml(ym, q) {
+    var L = ipPend(ym, q); if (!L.length) return '';
+    return '<div class="dayh" data-ds-new="2026-11-20"><b>결제 예정 <span>' + L.length + '건</span></b><span class="sub">합계에 넣지 않음</span></div><div class="list" style="opacity:.6">'
+      + L.map(function (o) { return '<div class="li">' + badge(CATN[o.cat] || '할부', o.cat || 'etc') + '<span class="t"><b style="font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(o.name) + '</b><span class="sub">' + esc(o.sub) + '</span></span><b style="flex:none">' + W(o.amt) + '</b></div>'; }).join('')
+      + '</div><span class="sub" style="font-size:13px">결제일이 되면 장부에 지출로 기록됩니다.</span>';
   }
   function ipCard() {
     var L = ipGroups(); if (!L.length) return '';
