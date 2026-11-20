@@ -1,3 +1,8 @@
+## v3.53.329 — A smoother start for new members (2026-11-20)
+
+- New members now get a welcome notification, and the notification dot no longer shows when there is nothing to read.
+- Care Pets now asks for your pet's name and type first, and the profile screen no longer breaks on desktop.
+- Choice buttons in Baby are now the same size, and the backup instructions are clearer.
 ## v3.53.328 — Help next to each feature (2026-11-20)
 
 - Tap the small i next to a feature in Ledger or Care to see how it works and what you can do next.

@@ -312,3 +312,13 @@ details[open]>summary .ar-i{opacity:1;color:var(--u-acc,#A8432F)}
 
 /* 자주 찾는 머리줄 — 장부와 같은 모양(2026-11-20) */
 .sf-qh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:12px 2px -2px}.sf-qh b{font-size:14px;font-weight:800}.sf-qh span{font-size:12.5px;color:var(--u-mid,inherit)}
+
+/* 2026-11-20 대표 지적(프로필 화면이 PC에서 깨짐): 돌봄은 PC에서도 가운데 좁은 폭으로 보이는데, 두 칸 나누기(.dash-grid · .hero)는 창 너비(1080px)만 보고 나눠서
+   104px 칸에 종류 단추가 세로로 끼었습니다. 실제 내용 칸 너비를 기준으로 — 760px 보다 좁으면 한 줄로 쌓습니다. */
+#view{container-type:inline-size}
+@container (max-width:760px){
+  .dash-grid{grid-template-columns:minmax(0,1fr)!important}
+  .dash-grid>div:last-child{padding-top:0!important}
+  .hero{grid-template-columns:minmax(0,1fr)!important}
+  .hero-main{border-right:0!important;border-bottom:1px solid var(--line)}
+}

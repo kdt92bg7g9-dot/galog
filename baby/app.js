@@ -357,8 +357,9 @@
       + (own ? '<button type="button" class="btn ghost" data-editkid="1">이름 · 날짜 · 사진 수정</button>' : '<span class="sub">함께 쓰는 분의 기록장이라 이 기기에서 고칠 수 없습니다.</span>')
       + '<button type="button" class="btn ghost" data-newkid="1">기록장 더하기</button></div>'
       + '<div class="card" style="gap:8px"><b style="font-size:15px">기록 보관</b><span class="sub">' + (D.sync && D.sync.on ? '육아 기록은 이 기기와 계정에 저장됩니다(사진은 함께 보기를 켠 것만). 가끔 파일로도 내려받아 보관하시길 바랍니다.' : '육아 기록은 이 기기에만 저장됩니다. 휴대폰을 바꾸거나 브라우저 기록을 지우면 사라질 수 있으니, 가끔 파일로 내려받아 보관하시길 바랍니다.') + '</span>'
-      + fileIn('fImport', '파일에서 불러오기 (이 기기의 기록과 합칩니다)', '', 'application/json,.json', '파일 고르기')
-      + '<button type="button" class="btn sp" data-export="1">파일로 내려받기</button></div>'
+      + '<button type="button" class="btn sp" data-export="1">파일로 내려받기</button>'
+      + fileIn('fImport', '내려받은 파일 불러오기', '', 'application/json,.json', '파일 고르기')
+      + '<span class="sub">다른 기기에서 내려받은 파일을 고르면 이 기기의 기록에 더해집니다. 지금 있는 기록은 지워지지 않습니다.</span></div>'
       + syncSettings()
       + '<a class="btn ghost" href="/pet/" style="text-decoration:none">돌봄 · 반려동물로 가기</a>';
     if (D.sync && D.sync.on) setTimeout(shareLoad, 0);
@@ -1147,7 +1148,7 @@
 
   /* 머리줄(장부와 같게): 내 계정 동그라미에 이름 첫 글자, 읽지 않은 알림 점 */
   try { for (var li = 0; li < localStorage.length; li++) { var lk = localStorage.key(li); if (/^sb-.*-auth-token$/.test(lk)) { var lv = JSON.parse(localStorage.getItem(lk) || 'null'), lu = lv && (lv.user || (lv.currentSession && lv.currentSession.user)); if (lu) { var md = lu.user_metadata || {}, nm = String(md.display_name || md.full_name || md.name || (lu.email || '').split('@')[0] || '·'); $('acBtn').textContent = nm.charAt(0).toUpperCase(); } } } } catch (e) {}
-  setTimeout(function () { try { var c = sb(); if (c) c.rpc('my_unread_count').then(function (r) { if (r && !r.error && +r.data > 0 && $('bellDot')) $('bellDot').hidden = false; }, function () {}); } catch (e) {} }, 1200);
+  setTimeout(function () { try { var c = sb(); if (c) c.rpc('my_notifications').then(function (r) { if ((r && !r.error ? (r.data || []) : []).filter(function (n) { return !n.read_at && !/칭호|크레딧|공방|챌린지|이용 권한이 추가됐습니다|무료 체험|체험이 (시작|끝)|DATASMITH에 오신 것을 환영|플랜/.test(String(n.title || '')) && !/^\/(workshop|community)(\/|$)/.test(String(n.href || '')); }).length > 0 && $('bellDot')) $('bellDot').hidden = false; }, function () {});   /* 보이는 안 읽은 알림만(2026-11-20) */ } catch (e) {} }, 1200);
   /* ---------- 시작 ---------- */
   iget().then(function (v) { if (v && Array.isArray(v.kids)) { D = v; D.cur = v.cur || ''; D.ev = Array.isArray(v.ev) ? v.ev : []; D.lastExport = v.lastExport || 0; } }, function () {})
     .then(function () { if (D.kids.length && !kid()) D.cur = D.kids[0].id; rebase(); $('gate').hidden = true; $('app').hidden = false; render(); syncBoot(); });

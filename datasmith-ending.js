@@ -59,7 +59,9 @@
     if (Date.now() >= CLOSE) return;
     var m = /\/(cv|workout)\//.exec(location.pathname); if (!m) return;
     var k = m[1];
-    if (k === 'cv' && !(ADM0 || location.hash === '#/admin' || /[?&]admin\b/.test(location.search))) return;   /* 초대 코드로 보는 공유 화면은 그대로 */
+    /* 초대 코드로 보는 공유 화면(로그인하지 않은 방문자)은 그대로. 로그인한 회원은 /cv/ 어디로 와도 자기 관리 화면이 열리므로 막기 판단을 합니다
+       (2026-11-20 대표 지적: 방금 가입한 회원에게 이력서가 열렸음 — 예전에는 #/admin 일 때만 막았음) */
+    if (k === 'cv' && !signed() && !(ADM0 || location.hash === '#/admin' || /[?&]admin\b/.test(location.search))) return;
     /* 확인이 끝날 때까지 화면을 한지 바탕으로 덮어 둡니다 — 막히는 회원에게 원래 화면이 잠깐도 비치지 않게.
        지난번에 「기록 있음」으로 확인된 기기와 로그인하지 않은 방문은 덮지 않습니다. */
     var cv = null;

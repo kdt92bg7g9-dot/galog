@@ -3102,7 +3102,8 @@
       var u = s.data.session.user || {}, md = u.user_metadata || {};
       UID = u.id; ME.email = u.email || ''; ME.name = String(md.display_name || md.full_name || md.name || ME.email.split('@')[0] || '');
       $('acBtn').textContent = initial();
-      try { sb.rpc('my_unread_count').then(function (r) { if (r && !r.error && +r.data > 0) $('bellDot').hidden = false; }, function () {}); } catch (e2) {}
+      /* 빨간 점은 화면에 보이는 안 읽은 알림만 셉니다 — 감춘 예전 알림(체험 · 플랜 등)까지 세어 점만 뜨고 목록은 비던 것(2026-11-20 대표 지적, global-nav POP_OLD 와 같은 기준) */
+      try { sb.rpc('my_notifications').then(function (r) { if ((r && !r.error ? (r.data || []) : []).filter(function (n) { return !n.read_at && !/칭호|크레딧|공방|챌린지|이용 권한이 추가됐습니다|무료 체험|체험이 (시작|끝)|DATASMITH에 오신 것을 환영|플랜/.test(String(n.title || '')) && !/^\/(workshop|community)(\/|$)/.test(String(n.href || '')); }).length > 0) $('bellDot').hidden = false; }, function () {}); } catch (e2) {}
       applyColors();
       S.mym = YM; $('gate').hidden = true; $('app').hidden = false; setSpace('all');
       window.DS_HOME = Object.assign(window.DS_HOME || {}, { sb: sb, uid: UID, access: ACC });

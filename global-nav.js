@@ -228,7 +228,8 @@ window.DS_LOGO = (function () {
 (function () { try { if (!window.DS_THEME && !document.getElementById('ds-theme-js')) { var th = document.createElement('script'); th.id = 'ds-theme-js'; th.src = '/datasmith-theme.js?v=9ea7a2f34c'; document.head.appendChild(th); } } catch (e) {} })();
 (function () { try { return;   /* 2026-11-19 대표 지시: 튜토리얼을 없앰 — 서비스 안내(service-tour.js)를 불러오지 않습니다 */
   if (document.getElementById('ds-st-js') || window.DS_SVCTOUR) return; var t = document.createElement('script'); t.id = 'ds-st-js'; t.src = '/service-tour.js?v=1228e879af'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
-(function () { try { if (document.getElementById('ds-eng-js') || window.DS_ENGAGE) return; var t = document.createElement('script'); t.id = 'ds-eng-js'; t.src = '/datasmith-engage.js?v=ae20c26dd1'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+/* 예전 참여 유도(datasmith-engage.js — 첫 5분 안내 · 목표 칩 · 칭호 · 크레딧 알림)는 걷어냄(2026-11-20 대표 지적: 첫 등록 · 프로필 위에 「오늘의 돌봄 한 줄로 시작합니다」가 겹침. 처음 안내는 datasmith-guide.js 가 맡음). 다시 쓰려면 아래 return 한 줄만 지웁니다. */
+(function () { return; try { if (document.getElementById('ds-eng-js') || window.DS_ENGAGE) return; var t = document.createElement('script'); t.id = 'ds-eng-js'; t.src = '/datasmith-engage.js?v=ae20c26dd1'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 (function () { try { if (document.getElementById('ds-intro-js')) return; var s = document.createElement('script'); s.id = 'ds-intro-js'; s.src = '/service-intro.js?v=0d6a14a25a'; s.defer = true; document.head.appendChild(s); } catch (e) {} })();
 function __dsMountSvc() {
   var path = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '');

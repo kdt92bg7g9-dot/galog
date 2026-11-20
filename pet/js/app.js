@@ -608,9 +608,15 @@ function viewToday() {
 
   <div class="hero">
     <div class="hero-main">
-      <div class="eyebrow">Care status</div>
+      <div class="eyebrow">오늘 상태</div>
       <div class="row wrap" style="margin-top:10px;gap:6px">
-        ${al.length ? al.map(a => `<button class="tag r tag-btn" data-act="scan-focus" data-v="${esc(a)}">${esc(a)} ${pctTag(a)}</button>`).join('') : `<span class="tag n">등록된 알러지 없음</span>`}
+        ${(() => {   /* 알러지를 0%까지 전부 늘어놓아 칸 밖으로 넘치던 것(2026-11-20 대표 지적 「이거 뭔데」): 민감도 높은 순 5개만, 나머지는 개수만 — 전체는 프로필에서 */
+          if (!al.length) return `<span class="tag n">등록된 알러지 없음</span>`;
+          const top = al.map(a => ({ a, v: Number(allergyPct(a)) || 0 })).filter(x => x.v > 0).sort((x, y) => y.v - x.v).slice(0, 5);
+          const more = al.length - top.length;
+          return top.map(x => `<button class="tag r tag-btn" data-act="scan-focus" data-v="${esc(x.a)}">${esc(x.a)} ${pctTag(x.a)}</button>`).join('')
+            + (more > 0 ? `<button class="tag n tag-btn" data-act="route" data-v="profile">${top.length ? '그 밖의 알러지 ' + more + '개' : '알러지 ' + more + '개 등록'}</button>` : '');
+        })()}
         ${nx ? `<span class="tag ${nx.st.state === 'overdue' ? 'r' : 'g'}">${esc(nx.v.name)} ${nx.st.state === 'overdue' ? '지연' : 'D-' + nx.st.days}</span>` : ''}
       </div>
       <p class="lede">${risky.length
@@ -631,7 +637,7 @@ function viewToday() {
       </div>
     </div>
     <div class="hero-side">
-      <div class="statline"><span class="k">최근 내원</span><span class="v">${(() => { const vs = visitStats(); return vs.last ? (vs.daysSince === 0 ? '오늘' : 'D-' + vs.daysSince) : '—'; })()}<small>${(() => { const vs = visitStats(); return vs.last ? esc(vs.last.hospital || '') : ''; })()}</small></span></div>
+      <div class="statline"><span class="k">최근 내원</span><span class="v">${(() => { const vs = visitStats(); return vs.last ? (vs.daysSince === 0 ? '오늘' : vs.daysSince + '일 전') : '—';   /* 「D-78」은 남은 날로 읽혀 지난 날을 「78일 전」으로(2026-11-20) */ })()}<small>${(() => { const vs = visitStats(); return vs.last ? esc(vs.last.hospital || '') : ''; })()}</small></span></div>
       <div class="statline"><span class="k">오늘 급여</span><span class="v">${today.length}<small>회</small></span></div>
       <div class="statline"><span class="k">오늘 산책</span><span class="v">${kmToday.toFixed(1)}<small>km</small></span></div>
       <div class="statline"><span class="k">현재 체중</span><span class="v">${curW ? curW.kg : '—'}<small>kg</small></span></div>
@@ -2337,11 +2343,11 @@ function viewProfile() {
       <div class="av">${ICON[p.species] || ICON.other}</div>
       <div style="flex:1">
         <div class="nm">${esc(p.name)}</div>
-        <div class="meta">${esc(s.label)} · ${esc(p.breed || '품종 미입력')} · ${esc(p.sex === '없음' ? '성별 선택 안함' : (p.sex || ''))}${p.neutered ? ' · 중성화' : ''}</div>
+        <div class="meta">${[s.label, p.breed || '품종 미입력', p.sex === '없음' ? '성별 선택 안함' : (p.sex || ''), p.neutered ? '중성화' : ''].filter(Boolean).map(esc).join(' · ')}</div>
         ${petAllergens().length ? '' : '<div class="chip-wrap" style="margin-top:8px"><span class="tag n">알러지 미등록</span></div>'}
       </div>
       <div style="text-align:right">
-        <div class="mono" style="font-size:24px;font-weight:600;letter-spacing:-.04em">${p.weight || '—'}<small style="font-size:11px;color:var(--ink-3)">kg</small></div>
+        ${p.weight ? `<div class="mono" style="font-size:24px;font-weight:600;letter-spacing:-.04em">${esc(p.weight)}<small style="font-size:11px;color:var(--ink-3)">kg</small></div>` : `<div class="tiny muted">체중 미입력</div>`}
         <div class="tiny muted">${p.birth ? new Date(p.birth).toLocaleDateString('ko-KR').replace(/\. /g, '.').replace(/\.$/, '') + ' 출생' : '생년월일 미입력'}</div>
       </div>
     </div>
@@ -2428,21 +2434,6 @@ function viewProfile() {
     </div>
 
     <div>
-      <div class="sec-head"><h2>알림</h2><span class="rule"></span></div>
-      <div class="card card-pad" style="padding-top:6px;padding-bottom:6px">
-        <div class="sw-row">
-          <div style="flex:1"><div class="t">알러지 노출 알림</div><div class="d">위험 성분이 기록되면 바로 알려 줍니다</div></div>
-          <button class="switch ${S.prefs.alertOn ? 'on' : ''}" data-act="pref" data-k="alertOn"></button>
-        </div>
-        <div class="sw-row">
-          <div style="flex:1"><div class="t">주간 보고서</div><div class="d">7일 급여·노출 요약</div></div>
-          <button class="switch ${S.prefs.weeklyReport ? 'on' : ''}" data-act="pref" data-k="weeklyReport"></button>
-        </div>
-        <div class="sw-row">
-          <div style="flex:1"><div class="t">기록 공개</div><div class="d">답변해 주는 분에게 수치 공유</div></div>
-          <button class="switch ${S.prefs.communityPublic ? 'on' : ''}" data-act="pref" data-k="communityPublic"></button>
-        </div>
-      </div>
 
       <!-- 「데이터」 카드(건수·백업 불러오기·계정·함께 쓰기)는 뺐습니다(2026-11-12 대표 지시). 백업·복원은 내 계정의 통합 백업, 함께 쓰기는 내 계정에서 합니다.
            내 기록을 직접 지우는 길은 남겨야 해서 「내 기록 초기화」만 맨 아래에 둡니다. -->
@@ -3379,7 +3370,7 @@ function startSession(acc) {
   if (q.get('route')) S.route = q.get('route');
   const hasPet = !!(S.pet && String(S.pet.name || '').trim()) || (Array.isArray(S.pets) && S.pets.some(x => x && String(x.name || '').trim()));
   const hasData = hasPet || (S.logs || []).length > 0 || (S.walks || []).length > 0;
-  const needOnboard = !S.onboarded && !hasData;
+  const needOnboard = !hasPet;   /* 이름 있는 아이가 없으면 언제든 먼저 이름 · 종류를 받습니다(2026-11-20 대표 지적 — 「첫 등록 완료」 표시만 남고 빈 아이로 시작되던 것) */
   if (needOnboard && !window.Cloud) showOnboarding();
   else { S.onboarded = true; const ob = $('#onb'); if (ob) ob.className = 'onb'; }
   render();
@@ -3464,7 +3455,7 @@ function startSession(acc) {
         if (ts > (S.lastSavedAt || 0) + 800) adopt(rp, ts, '다른 기기의 최신 기록을 반영했습니다');
       }, 10000);
       hhStartSync();
-    }).catch(() => {});
+    }).catch(() => { if (needOnboard && !(S.pet && String(S.pet.name || '').trim())) showOnboarding(); });
   }
 }
 window.MoaStart = startSession;

@@ -192,6 +192,8 @@
   var CARD = '.card', NOCARD = '.sheet,[role="dialog"],#ds-rp-ov,.ov,.modal,header,nav,.ds-noreport,[data-no-report]';
   function cardBtns(root) {
     try {
+      /* 로그인 전 화면(로그인 · 소개 · 약관 · 탈퇴 · 수신 거부 · 휴면)에는 카드마다 다는 단추를 넣지 않습니다 — 로그인 화면에서 꾸밈 없는 회색 단추로 보였음(2026-11-20 대표 지적) */
+      if (/(?:^|\/)(?:login|welcome|delete-account|unsubscribe|dormant|try)\.html$|\/policies\//.test(location.pathname)) return;
       var l = (root || document).querySelectorAll(CARD);
       for (var i = 0; i < l.length && i < 80; i++) {
         var cd = l[i];
