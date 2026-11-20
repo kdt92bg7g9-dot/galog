@@ -1,3 +1,6 @@
+## v3.53.280 — The two-step verification prompt now comes first (2026-11-20)
+
+- If your account uses two-step verification, Ledger now asks for your code before loading your records, instead of showing what looked like an empty screen.
 ## v3.53.279 — Edit or delete recent one-line entries (2026-11-20)
 
 - Tap “Edit” next to Recent under the input box to move a phrase into the box and edit it, or tap ✕ to delete it. You can also type “(phrase) delete.”

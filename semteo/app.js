@@ -2973,12 +2973,44 @@
      · 매출·손익 · 경조사 · 계획서는 그 서비스를 쓸 수 있는 계정에만 적는 길을 보여 줍니다(ACC). */
   var ACC = { asset: true, business: true, envelope: true, project: true };
   function deny() { location.replace('/account.html'); }
+  async function mfaNeed() {
+    try { if (!sb.auth.mfa) return false; var r = await sb.auth.mfa.getAuthenticatorAssuranceLevel(); var d = r && r.data; return !!(d && d.nextLevel === 'aal2' && d.currentLevel !== 'aal2'); } catch (e) { return false; }
+  }
+  function mfaAsk() {
+    var g = $('gate'); if (g) g.hidden = true;
+    var ov = document.createElement('div'); ov.id = 'mfaGate'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', '2단계 인증');
+    ov.style.cssText = 'position:fixed;inset:0;z-index:2147483600;background:var(--u-bg);color:var(--u-ink);display:flex;align-items:center;justify-content:center;padding:20px';
+    ov.innerHTML = '<div class="card" style="width:100%;max-width:380px;gap:10px;padding:26px 22px">'
+      + '<b style="font-size:18px">2단계 인증</b><span class="sub">이 계정은 2단계 인증이 켜져 있습니다. 인증 앱에 보이는 6자리 숫자를 입력하시면 기록이 열립니다.</span>'
+      + '<input id="mfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="인증 코드 6자리" style="width:100%;font:inherit;font-size:24px;letter-spacing:.4em;text-align:center;padding:12px;border-radius:14px;border:1px solid var(--u-hair2);background:var(--u-surf);color:var(--u-ink)">'
+      + '<span id="mfaMsg" role="alert" class="sub" style="min-height:1.4em"></span>'
+      + '<div class="grid2"><button type="button" class="btn ghost" id="mfaOut">로그아웃</button><button type="button" class="btn" id="mfaOk">확인</button></div></div>';
+    document.body.appendChild(ov);
+    var inp = $('mfaCode'), msg = $('mfaMsg'), busy = false; try { inp.focus(); } catch (e) {}
+    async function ok() {
+      var c = String(inp.value || '').replace(/\D/g, ''); if (busy) return;
+      if (c.length !== 6) { msg.textContent = '6자리 숫자를 입력해 주시길 바랍니다.'; return; }
+      busy = true; msg.textContent = '확인하는 중입니다';
+      try {
+        var f = await sb.auth.mfa.listFactors(), l = ((f && f.data && f.data.totp) || []).filter(function (x) { return x.status === 'verified'; });
+        if (!l.length) throw new Error('nofactor');
+        var ch = await sb.auth.mfa.challenge({ factorId: l[0].id }); if (ch.error) throw ch.error;
+        var v = await sb.auth.mfa.verify({ factorId: l[0].id, challengeId: ch.data.id, code: c }); if (v.error) throw v.error;
+        msg.textContent = '확인했습니다'; setTimeout(function () { location.reload(); }, 250);
+      } catch (e) { busy = false; inp.value = ''; try { inp.focus(); } catch (e2) {} msg.textContent = e && e.message === 'nofactor' ? '등록된 인증 앱을 찾지 못했습니다. 로그아웃한 뒤 다시 로그인해 주시길 바랍니다.' : '코드가 맞지 않습니다. 다시 입력해 주시길 바랍니다.'; }
+    }
+    $('mfaOk').onclick = ok; inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') ok(); }); inp.addEventListener('input', function () { if (String(inp.value).replace(/\D/g, '').length === 6) ok(); });
+    $('mfaOut').onclick = function () { sb.auth.signOut().catch(function () {}).then(function () { location.replace('/login.html'); }); };
+  }
   (async function () {
     try {
       if (!window.supabase) return deny();
       sb = window.supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co', 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-');
       var s = await sb.auth.getSession();
       if (!(s && s.data && s.data.session)) return location.replace('/login.html?next=' + encodeURIComponent(location.pathname));
+      /* 2단계 인증을 켠 계정인데 이번 로그인이 코드 입력 전이면, 서버가 기록을 내주지 않아 빈 화면처럼 보입니다(2026-11-20 대표 「2단계 인증 창부터 띄워야지」).
+         그래서 기록을 읽기 전에 코드 입력 창부터 띄우고, 맞으면 새로 엽니다 */
+      if (await mfaNeed()) return mfaAsk();
       var a = await sb.rpc('my_service_access');
       if (a && !a.error && Array.isArray(a.data)) {
         var m = {}; a.data.forEach(function (r) { if (r && r.service_key) m[r.service_key] = r.allowed === true; });
