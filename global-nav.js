@@ -576,6 +576,8 @@ function __dsMountSvc() {
     try { flag = sessionStorage.getItem('datasmith.welcome'); sessionStorage.removeItem('datasmith.welcome'); } catch (e) {}
     if (flag !== '1' || !sb) return;
     function basic() { showToast('<b style="font-weight:600">로그인했습니다</b>', 4000); }
+    /* 플랜 · 체험은 2026-11-19 에 끝났습니다 — 로그인 안내는 「로그인했습니다」 한 줄만(2026-11-20 대표 지적: 「입문 플랜 이용 중」이 뜸) */
+    basic(); return;
     try {
       // v2.7.0: 개수는 my_service_access(실제 접근 권한) 기준 — 만료·회수된 권한은 allowed=false 라서 제외됩니다.
       Promise.all([sb.rpc('my_membership'), sb.rpc('my_service_access'), sb.rpc('my_entitlements')]).then(function (rs) {

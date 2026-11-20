@@ -1,3 +1,8 @@
+## v3.53.320 — Cleaner sign-in notice (2026-11-20)
+
+- Signing in now just shows "Signed in" instead of the old plan notice.
+- New members get a single welcome notification instead of the old trial and access notices.
+
 ## v3.53.319 — Cleaner first-time screens (2026-11-20)
 
 - The "first entry" tip no longer covers the pet sign-up screen; it appears after you finish.
