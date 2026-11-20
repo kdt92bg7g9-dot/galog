@@ -1,7 +1,7 @@
 /* 육아(돌봄 안의 두 번째 갈래) — 2026-11-20 대표 지시 「돌봄을 누르면 반려동물이랑 육아를 고를 수 있게」 「엄마들이 가장 필요한 기능」 「예비 엄마도」
    · 기록은 이 기기(IndexedDB)에만 저장합니다 — 서버로 보내지 않습니다(대표 결정 「기기에만 저장으로 먼저」). 처리방침 개정 · 별도 동의 뒤에 함께 쓰기 · 동기화를 켭니다.
    · 아기: 수유(모유 좌/우 타이머 · 분유 · 유축 · 이유식) · 기저귀 · 수면 · 체온 · 투약 · 병원 · 접종 · 성장(키 · 몸무게 · 머리둘레) · 일기(사진)
-   · 예비 엄마: 임신 주차 · 몸 상태(체중 · 혈압 · 증상 · 기분) · 태동 세기 · 진료 기록 · 출산 준비 계획(장부 계획서로 만듦)
+   · 예비 엄마: 임신 주차 · 몸 상태(체중 · 혈압 · 증상 · 기분) · 진료 기록 · 출산 준비 계획(장부 계획서로 만듦)
    · 의학적 판단을 하지 않습니다. 약의 양 · 간격은 권하지 않고, 이용자가 약 상자 · 처방대로 적은 간격만 셉니다. */
 (function () {
   'use strict';
@@ -81,7 +81,7 @@
   function vStart() {
     return '<div class="card" style="gap:12px"><b style="font-size:20px">누구의 기록을 시작할까요?</b><span class="sub">아기의 하루와 예비 엄마의 몸 변화를 기록합니다. 기록은 이 기기에만 저장됩니다.</span>'
       + '<button type="button" class="opt" data-newkid="baby"><i class="dot" style="background:var(--sp)"></i><span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16.5px">아기</b><span class="sub">수유 · 기저귀 · 수면 · 체온 · 성장 · 일기</span></span></button>'
-      + '<button type="button" class="opt" data-newkid="preg"><i class="dot" style="background:var(--u-acc)"></i><span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16.5px">예비 엄마</b><span class="sub">임신 주차 · 몸 상태 · 태동 · 진료 · 출산 준비 계획</span></span></button></div>';
+      + '<button type="button" class="opt" data-newkid="preg"><i class="dot" style="background:var(--u-acc)"></i><span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16.5px">예비 엄마</b><span class="sub">임신 주차 · 몸 상태 · 몸무게 · 진료 · 출산 준비 계획</span></span></button></div>';
   }
   function hero(k) {
     var f = k.photo ? '<img src="' + esc(k.photo) + '" alt="">' : esc(((k.name || '').replace(/\(예시\)\s*/g, '').replace(/[^0-9A-Za-z가-힣]/g, '') || '?').slice(0, 1));
@@ -378,7 +378,7 @@
     openSheet('설정', '<span class="sub">육아 기록은 이 기기에만 저장됩니다. 휴대폰을 바꾸거나 브라우저 기록을 지우면 사라질 수 있으니, 가끔 파일로 내려받아 보관하시길 바랍니다.</span>'
       + '<button type="button" class="btn sp" data-export="1">파일로 내려받기</button>'
       + fileIn('fImport', '파일에서 불러오기 (이 기기의 기록과 합칩니다)', '', 'application/json,.json', '파일 고르기')
-      + '<a class="btn ghost" href="/pet/" style="text-decoration:none">반려동물 돌봄으로 가기</a>');
+      + '<a class="btn ghost" href="/pet/" style="text-decoration:none">돌봄 · 반려동물로 가기</a>');
   }
   function doExport() {
     var blob = new Blob([JSON.stringify({ app: 'galog-baby', v: 1, at: new Date().toISOString(), data: D })], { type: 'application/json' });

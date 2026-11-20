@@ -1130,7 +1130,7 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
   try {
     var P = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''), m = /^\/(pet|cv|workout|asset)(\/|$)/.exec(P) || (/^\/account\.html$/.test(P) ? [0, 'account'] : null); if (!m || window.__dsSkin) return; window.__dsSkin = 1;
     var KEY = m[1], root = document.documentElement;
-    var SV = [['asset', '장부', '수입 · 지출 · 일정 기록', '/semteo/'], ['pet', '돌봄', '건강 · 산책 · 투약 기록', '/pet/'], ['baby', '돌봄 · 육아', '아기 · 예비 엄마 기록', '/baby/'], ['cv', '이력서', '경력 · 포트폴리오 기록', '/cv/#/admin'], ['workout', '스포츠', '운동 · 식사 · 몸 상태 기록', '/workout/']];
+    var SV = [['asset', '장부', '수입 · 지출 · 일정 기록', '/semteo/'], ['pet', '돌봄 · 반려동물', '건강 · 산책 · 투약 기록', '/pet/'], ['baby', '돌봄 · 육아', '아기 · 예비 엄마 기록', '/baby/'], ['cv', '이력서', '경력 · 포트폴리오 기록', '/cv/#/admin'], ['workout', '스포츠', '운동 · 식사 · 몸 상태 기록', '/workout/']];
     var ME = SV.filter(function (x) { return x[0] === KEY; })[0] || ['account', '내 계정', '', '/account.html'];
     var JM = { asset: 'ㅈㅂ', pet: 'ㄷㅂ', baby: 'ㅇㅇ', cv: 'ㅇㄹㅅ', workout: 'ㅅㅍㅊ', account: 'ㄴ ㄱㅈ' };   /* 2026-11-19 대표 지시: 서비스 로고는 첫소리 글자 + 색 점 */
     function col(k) { var s = (window.DS_SERVICES || []).filter(function (x) { return x.key === k; })[0] || {}; return (root.getAttribute('data-ds-theme') === 'light' ? s.light : s.dark) || (root.getAttribute('data-ds-theme') === 'light' ? '#A8432F' : '#D2694F'); }
@@ -1191,7 +1191,7 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
       var w = document.createElement('div'); w.id = 'ds-skin-sh'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', '서비스 바꾸기');
       w.innerHTML = '<div class="sh"><div class="hd"><b>어디로 가시겠습니까?</b><button type="button" class="x" data-x="1" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
         + SV.filter(function (x) { return !((x[0] === 'cv' || x[0] === 'workout') && x[0] !== KEY && ((Date.now() >= Date.parse('2026-12-19T00:00:00+09:00')) || !(window.DS_ENDING && window.DS_ENDING.ok(x[0])))); }).map(function (x) { var lab = x[0] === 'cv' ? '<p class="endl">종료 예정 서비스 · 2026년 12월 19일</p>' : ''; var inner = '<span><b>' + x[1] + '</b><small>' + (x[0] === KEY ? '지금 보고 있는 화면' : x[2]) + '</small></span><em class="lg" aria-hidden="true" style="--c:' + col(x[0]) + '">' + JM[x[0]] + '<i></i></em>';
-          return lab + (x[0] === KEY ? '<button type="button" class="opt" data-x="1" aria-current="page">' + inner + '</button>' : '<a class="opt" href="' + x[3] + '">' + inner + '</a>'); }).join('') + '</div>';
+          return lab + (x[0] === KEY ? '<button type="button" class="opt" data-x="1" aria-current="page">' + inner + '</button>' : '<a class="opt" data-care-direct="1" href="' + x[3] + '">' + inner + '</a>'); }).join('') + '</div>';
       w.addEventListener('click', function (e) { if (e.target === w || (e.target.closest && e.target.closest('[data-x]'))) w.remove(); });
       document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { w.remove(); document.removeEventListener('keydown', esc); } });
       document.body.appendChild(w);

@@ -1,3 +1,9 @@
+## v3.53.287 (2026-11-20)
+- 돌봄 색 통일: 육아(baby/app.css --sp)와 고르는 화면(care/index.html)이 --u-ok(초록) → --u-acc(돌봄 · 반려동물과 같은 인주색). 장부 서비스 바꾸기 창의 돌봄 점 #0F4A3F → var(--u-acc).
+- 이름 통일: 서비스 바꾸기 창 · 내 계정(백업 · 함께 쓰기 · 알림 이름)에서 「돌봄」 → 「돌봄 · 반려동물」, 장부 창에 「돌봄 · 육아」 줄 추가.
+- 고르는 창 두 번 뜨던 것: care-pick 창의 「반려동물」은 늘 /pet/(→ /care/pet/)로, 서비스 바꾸기 창의 링크(data-care-direct)는 고르는 창을 띄우지 않음.
+- 육아 예비 엄마 설명에서 빠진 「태동」을 「몸무게」로.
+
 ## v3.53.286 (2026-11-20)
 - 로그인 문지기 datasmith-authgate.js: care · consulting · support · try · family · project · year 에 실음(이 기기 로그인 정보 없으면 login.html?next=). 공개로 둔 것: welcome · policies · login · delete-account · unsubscribe · 이력서 공유 보기.
 - 돌봄(반려동물) 첫 화면 깜빡임: app.js 가 soft.js 보다 먼저 그린 화면(알러지 카드가 맨 위)이 비치던 것 — #view 를 soft.js 가 다시 그린 뒤(sf-ok)에 보임, 2.5초 안전장치.

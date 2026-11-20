@@ -29,7 +29,7 @@
   }
   document.addEventListener('click', function (e) {
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
-    var a = e.target.closest && e.target.closest('a[href]'); if (!a || a.closest('#ds-cp') || !isCare(a)) return;
-    e.preventDefault(); e.stopPropagation(); open(a.getAttribute('href'));
+    var a = e.target.closest && e.target.closest('a[href]'); if (!a || a.closest('#ds-cp') || a.hasAttribute('data-care-direct') || !isCare(a)) return;
+    e.preventDefault(); e.stopPropagation(); open(PFX + '/pet/');   /* 2026-11-20 대표 지시: 「반려동물」은 고르는 화면(/care/)을 한 번 더 거치지 않고 바로 반려동물 화면으로 */
   }, true);
 })();

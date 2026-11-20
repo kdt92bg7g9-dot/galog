@@ -285,7 +285,7 @@ body>.card{max-width:720px!important;width:100%;border-radius:22px!important;box
   var SAMPLE_ON_PROD=false;
   var isProd=/(^|\.)(datasmith\.co\.kr|galog\.kr)$/i.test(location.hostname);
   if(!isProd||SAMPLE_ON_PROD){var c=document.getElementById('sample-card');if(c)c.hidden=false}
-  var NAMES={asset:'장부',pet:'돌봄',cv:'이력서',workout:'스포츠',business:'장부 · 내 사업',envelope:'장부 · 주고받은 돈',project:'장부 · 계획'};
+  var NAMES={asset:'장부',pet:'돌봄 · 반려동물',cv:'이력서',workout:'스포츠',business:'장부 · 내 사업',envelope:'장부 · 주고받은 돈',project:'장부 · 계획'};
   var $e=function(i){return document.getElementById(i)};
   function msg(t,ok){var m=$e('sample-msg');m.textContent=t;m.className='msg '+(ok?'ok':'bad')}
   function num(n){return (+n||0).toLocaleString('ko-KR')}
@@ -575,7 +575,7 @@ $('btn-del').onclick=async function(){
   var sb2=(function(){try{return window.__dsSb||(window.__dsSb=window.supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-'))}catch(e){return null}})();
   function mmsg(t,ok){var e=$('ms-msg');if(e){e.textContent=t;e.className='msg '+(ok?'ok':'bad');e.style.display='block'}}
   var TIER_LABEL={free:'입문',plus:'견습',premium:'숙련',elite:'달인',master:'명장',business:'Business',super:'장인'};
-  var SVC_LABEL={asset:'장부',pet:'돌봄',cv:'이력서',workout:'스포츠',envelope:'장부 · 주고받은 돈',business:'장부 · 내 사업',project:'장부 · 계획'};
+  var SVC_LABEL={asset:'장부',pet:'돌봄 · 반려동물',cv:'이력서',workout:'스포츠',envelope:'장부 · 주고받은 돈',business:'장부 · 내 사업',project:'장부 · 계획'};
   async function loadMembership(){
     try{
       var r=await sb2.rpc('my_membership');
@@ -787,7 +787,7 @@ $('btn-del').onclick=async function(){
 <script>
 (function(){
   var sbx=window.__dsSb||sb;
-  var SV=[['asset', '장부',1],['pet', '돌봄',1]];
+  var SV=[['asset', '장부',1],['pet', '돌봄 · 반려동물',1]];
   var ASTIP=' <button type="button" class="dsi" aria-label="장부 함께 쓰기 두 가지의 차이 설명 보기" aria-expanded="false" data-tip="<b>공간 초대 · 장부의 가족 · 사업 공간</b><br>「우리 가족」 같은 공간 하나에 사람을 초대해 그 공간 장부만 함께 기록합니다. 내 「나」 장부는 「내 장부에서 공유」로 고른 기록만 올라갑니다.<br><br><b>계정 연결의 장부 스위치 · 내 계정 › 함께 쓰기</b><br>예전 방식입니다. 켜면 내 장부 전체를 그 사람에게 보여 주고(보기만), 공간과는 상관이 없습니다. 돌봄 함께 쓰기 · 주고받은 돈 공유는 이 연결을 씁니다.">i</button>';   /* 2026-11-20 대표 「이 설명을 i 버튼으로」 — 장부의 famMemCard ⓘ 와 같은 글 */   /* 2026-11-19 대표 지시(화면 캡처에 표시) — 함께 쓰기는 가계부 · 펫케어 · 스포츠만(매출·손익 · 홈 캘린더 줄은 뺌, 켜 둔 공유는 그대로) */
   var EWSV=['everwalk','무지개 산책 (Everwalk)',1],ewOk=false;
   var CALSV=['calendar','홈 캘린더 (내가 넣은 일정)',1],calOk=false,CAL_HIDE=true;   /* 캘린더 공유(SQL 1123): 서버가 준비된 경우에만 스위치를 보입니다 */   /* 항목 이름은 한글 먼저(영어를 몰라도 알 수 있게), 순서는 A·P·W·B */

@@ -1,3 +1,9 @@
+## v3.53.287 — One color and one name for Care (2026-11-20)
+
+- Care for pets and Care for babies now use the same color.
+- The service switcher now shows "Care · Pets" and "Care · Baby" everywhere.
+- Choosing Pets opens the pet screen directly, with no second chooser.
+
 ## v3.53.286 — Sign-in prompt and Care first screen (2026-11-20)
 
 - Opening a service screen without signing in now takes you to the sign-in screen.
