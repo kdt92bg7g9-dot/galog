@@ -1,3 +1,7 @@
+## v3.53.294 — Clearer note on saving baby care records (2026-11-20)
+
+- The note now says plainly that saving baby care records to your account from December 20 needs your separate consent.
+
 ## v3.53.293 — Import on the Baby backup card (2026-11-20)
 
 - The Baby backup card now has both "Download file" and "Import from file". Imported records are merged with what you already have.
