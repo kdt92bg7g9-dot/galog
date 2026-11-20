@@ -29,7 +29,9 @@ html[data-semteo] { --sp: var(--u-acc); --sp-soft: var(--u-soft);   /* 2026-11-2
 .bb-seg button { flex: 1 1 auto; min-height: 48px; border-radius: 14px; border: 1.5px solid var(--u-hair2); background: var(--u-surf); color: var(--u-ink); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; padding: 0 12px; }
 .bb-seg button.on { border-color: var(--sp); background: var(--sp-soft); color: var(--sp); }
 /* 하나만 고르는 단추 묶음은 같은 너비로(2026-11-20 대표 지적 「박스 크기」 — 글 길이대로 너비가 달라 보였음). 글이 길면 그 단추만 넓어지고 줄을 바꿉니다 */
-div.bb-seg[data-seg] > button { flex: 1 1 0; min-width: max-content; }
+div.bb-seg[data-seg] > button { flex: 1 1 0; min-width: max-content; padding: 0 6px; }
+/* 여러 개 고르는 단추는 글 길이만큼만 — 마지막 줄 단추가 반씩 늘어나지 않게(반려동물 .chip 과 같은 모양) */
+div.bb-seg[data-multi] > button { flex: 0 0 auto; padding: 0 16px; }
 .bb-timer { font-size: 40px; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
 .bb-note { font-size: 12.5px; color: var(--u-mid); line-height: 1.6; }
 .bb-local { max-width: 560px; margin: 18px auto 0; padding: 0 16px 90px; font-size: 12.5px; color: var(--u-mid); text-align: center; }

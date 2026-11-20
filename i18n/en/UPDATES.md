@@ -1,3 +1,8 @@
+## v3.53.348 — Baby log button tidy-up (2026-11-21)
+
+- Multi-select buttons, such as body symptoms, now size to their text, so the last row no longer stretches.
+- Single-choice buttons, such as mood, now stay on one row on narrow screens.
+
 ## v3.53.347 — Pet health report polish (2026-11-21)
 
 - Health report cards now have proper inner spacing, with clearer edit and delete buttons on each record. Health insights share one consistent look.
