@@ -6,7 +6,8 @@
   var URL = 'https://rnyfvhttbqkuaixotloc.supabase.co', KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
   var CK = 'ds.end.v1', CUT = Date.parse('2026-11-20T00:00:00+09:00'), CLOSE = Date.parse('2026-12-19T00:00:00+09:00');
   var T = { workout: [['public', 'wk_sessions', 'user_id'], ['public', 'wk_meals', 'user_id'], ['public', 'wk_body_logs', 'user_id'], ['public', 'wk_plans', 'user_id'], ['public', 'wk_flows', 'user_id']],
-            cv: [['datasmith_cv', 'profile', 'owner_id'], ['datasmith_cv', 'items', 'owner_id'], ['datasmith_cv', 'sections', 'owner_id']] };
+            cv: [['datasmith_cv', 'profile', 'owner_id', 'role.neq.,summary.neq.,email.neq.,phone.neq.,location.neq.,photo_url.neq.'], ['datasmith_cv', 'items', 'owner_id'], ['datasmith_cv', 'sections', 'owner_id']] };
+  /* 가입 때 서버가 모든 회원에게 빈 이력서 칸(profile)을 하나씩 만들어 둡니다 — 직함 · 소개 · 연락처 · 지역 · 사진 중 하나라도 적힌 것만 「기록 있음」으로 셉니다(이름은 가입 때 저절로 채워지기도 해서 세지 않음)(2026-11-20 대표 계정으로 확인: 새 회원이 빈 칸 때문에 이력서에 들어갔음) */
   var NAME = { cv: '이력서', workout: '스포츠' };
   function cache() { try { return JSON.parse(localStorage.getItem(CK) || 'null') || {}; } catch (e) { return {}; } }
   function ok(k) { var c = cache(); return c[k] === 1; }
@@ -14,7 +15,8 @@
     return Promise.all(list.map(function (t) {
       try {
         var q = t[0] === 'public' ? sb.from(t[1]) : sb.schema(t[0]).from(t[1]);
-        return q.select(t[2], { count: 'exact', head: true }).eq(t[2], uid).then(function (r) { return r.error ? -1 : (r.count || 0); }, function () { return -1; });
+        q = q.select(t[2], { count: 'exact', head: true }).eq(t[2], uid); if (t[3]) q = q.or(t[3]);
+        return q.then(function (r) { return r.error ? -1 : (r.count || 0); }, function () { return -1; });
       } catch (e) { return Promise.resolve(-1); }
     })).then(function (ns) {
       if (ns.some(function (n) { return n > 0; })) return 1;

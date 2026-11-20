@@ -1,3 +1,6 @@
+## v3.53.330 — Fix for services ending soon (2026-11-20)
+
+- The Resume screen no longer opens for members who have no resume records.
 ## v3.53.329 — A smoother start for new members (2026-11-20)
 
 - New members now get a welcome notification, and the notification dot no longer shows when there is nothing to read.
