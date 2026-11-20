@@ -107,7 +107,7 @@
   };
   function backupCard() {
     var last = +D.lastExport || 0; if (Date.now() - last < 7 * 864e5) return '';
-    return '<div class="card bb-backup" style="gap:8px"><b style="font-size:15px">백업해 두시길 권합니다</b><span class="sub">육아 기록은 지금 이 기기에만 저장됩니다. 개인정보 처리방침에 따라 2026년 12월 20일부터 원하시면 계정에 저장할 수 있으니, 그 전까지는 파일로 내려받아 두시길 권합니다.' + (last ? ' 마지막 백업: ' + esc(dl(dk(new Date(last)))) : '') + '</span><button type="button" class="btn sp" data-export="1">파일로 내려받기</button></div>';
+    return '<div class="card bb-backup" style="gap:8px"><b style="font-size:15px">백업해 두시길 권합니다</b><span class="sub">육아 기록은 지금 이 기기에만 저장됩니다. 2026년 12월 20일부터는 원하시면 계정에도 저장할 수 있습니다. 그 전까지는 휴대폰을 바꾸거나 브라우저 기록을 지우면 기록이 사라질 수 있으니, 아래 단추로 백업해 두시길 바랍니다.' + (last ? ' 마지막 백업: ' + esc(dl(dk(new Date(last)))) : '') + '</span><button type="button" class="btn sp" data-export="1">파일로 내려받기</button></div>';
   }
   function running(type) { return evs(type).filter(function (e) { return e.run; })[0] || null; }
   function vToday() {

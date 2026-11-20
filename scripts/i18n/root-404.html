@@ -12,9 +12,9 @@
 (function () {
   var NAMES = /*__NAMES__*/;
   /* 서비스 주소 이름 바꿈(2026-11-19): /pet → /care , /semteo → /ledger — 옛 주소로 오면 새 주소로 보냅니다(scripts/rename-services.js 와 짝) */
-  var REN = { pet: 'care', semteo: 'ledger' };
+  var REN = { pet: 'care/pet', semteo: 'ledger', baby: 'care/baby' };   /* 2026-11-20: 돌봄 아래 반려동물 · 육아 */
   NAMES = NAMES.concat(['care', 'ledger']);
-  function ren(x) { return x.replace(/^\/(pet|semteo)(?=\/|$)/, function (m0, n) { return '/' + REN[n]; }); }
+  function ren(x) { return x.replace(/^\/(pet|semteo|baby)(?=\/|$)/, function (m0, n) { return '/' + REN[n]; }).replace(/^\/care\/(?!pet(\/|$)|baby(\/|$)|index\.html$|$)/, '/care/pet/'); }
   var p = location.pathname, q = location.search || '', h = location.hash || '', m;
   function go(u) { location.replace(u + q + h); }
   /* 언어: 사이트 안에서 이동 중이면 지금 보던 언어(ds-lang-last) → 직접 고른 언어(ds-lang-pick) → 브라우저 언어 */

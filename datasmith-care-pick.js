@@ -5,7 +5,7 @@
   var here = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '');
   if (/^\/(pet|care|baby)(\/|$)/.test(here)) return;
   var PFX = /^\/(kr|en)(\/|$)/.test(location.pathname) ? location.pathname.slice(0, 3) : '';
-  function isCare(a) { try { var u = new URL(a.href, location.href); if (u.origin !== location.origin) return false; var p = u.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''); return /^\/(pet|care)\/?(index\.html)?$/.test(p) && !u.hash && !u.search; } catch (e) { return false; } }
+  function isCare(a) { try { var u = new URL(a.href, location.href); if (u.origin !== location.origin) return false; var p = u.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''); return /^\/(pet|care|care\/pet)\/?(index\.html)?$/.test(p) && !u.hash && !u.search; } catch (e) { return false; } }
   function css() {
     if (document.getElementById('ds-cp-css')) return;
     var s = document.createElement('style'); s.id = 'ds-cp-css';

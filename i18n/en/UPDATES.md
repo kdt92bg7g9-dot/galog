@@ -1,3 +1,6 @@
+## v3.53.284 — Care now has separate addresses for Pets and Baby (2026-11-20)
+
+- Care at galog.kr/kr/care/ lets you choose between Pets and Baby; Pets opens at /kr/care/pet/ and Baby at /kr/care/baby/. Old addresses still take you to the new ones.
 ## v3.53.283 — Baby records are easier to use (2026-11-20)
 
 - Diary, height and weight, medicine and other records now have their own big buttons on the first screen, and you can log breastfeeding right away without timing it.

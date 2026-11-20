@@ -13,8 +13,8 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const SITE = path.resolve(process.argv[2] || '_site');
-const MAP = { pet: 'care', semteo: 'ledger' };
-const OLD = Object.keys(MAP).join('|'), NEW = Object.keys(MAP).map(k => MAP[k]).join('|');
+const MAP = { pet: 'care/pet', semteo: 'ledger', baby: 'care/baby' };   /* 2026-11-20 대표 지시: 돌봄 아래에 반려동물 · 육아 — /kr/care/pet · /kr/care/baby, /kr/care/ 는 고르는 화면(care/index.html) */
+const OLD = Object.keys(MAP).join('|'), NEW = Object.keys(MAP).map(k => MAP[k].replace(/\//g, '\\/')).join('|');
 const TEXT = /\.(html?|js|mjs|css|json|webmanifest|xml|txt|md|svg)$/i;
 const LANG_RE = new RegExp('/(kr|en)/(' + OLD + ')(?![\\w\\-.])', 'g');
 const SHIM = '<script>(function(){var M=' + JSON.stringify(Object.fromEntries(Object.entries(MAP).map(([a, b]) => [b, a]))) + ',R=' + JSON.stringify(MAP) + ';'
@@ -33,6 +33,7 @@ for (const lang of ['kr', 'en']) for (const o of Object.keys(MAP)) {
   const from = path.join(SITE, lang, o), to = path.join(SITE, lang, MAP[o]);
   if (!fs.existsSync(from)) continue;
   if (fs.existsSync(to)) { console.error('[rename] 새 이름 폴더가 이미 있습니다: ' + to); process.exit(1); }
+  fs.mkdirSync(path.dirname(to), { recursive: true });
   for (const f of walk(from)) if (/\.html?$/i.test(f)) stubs.push([lang, o, path.relative(from, f).split(path.sep).join('/')]);
   fs.renameSync(from, to);
 }
