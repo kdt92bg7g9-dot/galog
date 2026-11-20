@@ -5623,5 +5623,6 @@
  "<b>한 줄 기록</b><span>「점심 12,000원」처럼 한 줄로</span>": "<b>One-line entry</b><span>Just type “Lunch $12”</span>",
  "<b>AI로 한꺼번에</b><span>쓰던 엑셀 · 메모를 한 번에</span>": "<b>Bulk add with AI</b><span>Bring in your old spreadsheet or notes at once</span>",
  "<b>보고서</b><span>달마다 흐름과 분류별 비중</span>": "<b>Reports</b><span>Monthly trends and share by category</span>",
- "<b>목표</b><span>모으는 돈과 남은 기간</span>": "<b>Goals</b><span>Money saved and time left</span>"
+ "<b>목표</b><span>모으는 돈과 남은 기간</span>": "<b>Goals</b><span>Money saved and time left</span>",
+ "육아 기록은 기본으로 지금 쓰는 기기에 저장됩니다. 따로 동의하시면 계정에도 저장되어 여러 기기와 초대한 가족이 함께 보실 수 있습니다. 수첩은 지금처럼 기기에서 만듭니다.": "By default, baby records stay on the device you use. If you give separate consent, they are also saved to your account so you can see them on other devices and with family you invite. The book is still made on your device."
 }

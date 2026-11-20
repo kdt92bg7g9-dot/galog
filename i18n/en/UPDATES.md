@@ -1,3 +1,7 @@
+## v3.53.310 — Android app closed test sign-up (2026-11-20)
+
+- Ahead of our Google Play launch, we are looking for people to join a closed test of the Android app. Signing up is optional and you can cancel at any time.
+
 ## v3.53.309 — More detail on Ledger in the intro page (2026-11-20)
 
 - The intro page now shows what Ledger does in three groups: "Me · My home", "Family · Business spaces" and "Fast · At a glance".

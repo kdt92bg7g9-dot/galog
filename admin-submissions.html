@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://rnyfvhttbqkuaixotloc.supabase.co wss://rnyfvhttbqkuaixotloc.supabase.co https://cdn.jsdelivr.net https://api.emailjs.com https://api.mymemory.translated.net; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>가록 접수 내역 관리</title>
+<style>
+:root{--bg:#F3EEE3;--coal:#FBF8F2;--white:#1F1B16;--mid:#685F56;--hair:rgba(31,27,22,.12);--hair2:rgba(31,27,22,.28);--ok:#1F6B45;--bad:#B3261E;--gold:#A8432F}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--white);font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:14px;line-height:1.7}
+.wrap{max-width:980px;margin:0 auto;padding:28px 16px 60px}
+.tag{font-size:10px;letter-spacing:.3em;color:var(--mid);text-transform:uppercase}
+h1{font-size:21px;font-weight:700;margin:10px 0 4px}h2{font-size:15px;font-weight:600;margin-bottom:12px}
+.sub{font-size:12px;color:var(--mid)}
+.card{background:var(--coal);border:1px solid var(--hair);padding:20px;margin-top:16px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.kpi{background:var(--coal);border:1px solid var(--hair);padding:14px}.kpi small{display:block;font-size:11px;color:var(--mid)}.kpi b{font-size:22px;font-weight:700}
+.bar{display:grid;grid-template-columns:44px 1fr 44px;gap:10px;align-items:center;font-size:12px;margin:6px 0}
+.bar i{display:block;height:10px;background:var(--gold);min-width:2px}.bar span:last-child{text-align:right;color:var(--mid)}
+button,select{font:inherit;font-size:12px;font-weight:600;padding:10px 16px;border:1px solid var(--hair);background:transparent;color:var(--white);cursor:pointer;border-radius:0}
+select option{background:var(--coal)}button:hover{border-color:var(--white)}button.primary{background:var(--white);color:#FFFDF8;border-color:var(--white)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}th,td{border:1px solid var(--hair);padding:8px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#FBF8F2;font-size:11px;color:var(--mid)}
+.tw{overflow-x:auto}.msg{font-size:12px;margin-top:10px;min-height:1em}.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
+#blocked{display:none;text-align:center;padding:60px 20px}
+@media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpis{grid-template-columns:repeat(5,1fr)}@media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.pb{height:6px;background:rgba(31,27,22,.1);margin-top:4px}.pb i{display:block;height:100%;background:var(--gold)}.pb.hi i{background:var(--bad)}
+input{font:inherit;font-size:12px;background:transparent;color:var(--white);border:1px solid var(--hair);padding:8px 10px;border-radius:0;min-width:0}
+.ed{display:none;margin-top:8px;padding:10px;border:1px dashed var(--hair)}.ed.on{display:block}.ed label{font-size:11px;color:var(--mid);display:inline-flex;flex-direction:column;gap:3px;margin-right:8px}
+.ed input{width:92px}.ed input.nt{width:180px}small.m{color:var(--mid)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:90vw;padding:12px 18px;border:1px solid var(--hair2);background:#FBF8F2;color:var(--white);font-size:13px;z-index:50;display:none}#toast.ok{border-color:var(--ok)}#toast.bad{border-color:var(--bad);color:var(--bad)}
+.pl input{width:100px}.pl td{vertical-align:middle}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.chips button{border-radius:999px;padding:8px 14px}.chips button.on{background:var(--white);color:#FFFDF8;border-color:var(--white)}
+.danger{color:var(--bad);border-color:var(--bad)}
+</style>
+<script src="/ds-mfa.js?v=4a8fc0bc6d"></script>
+<script>if(location.hash==="#embed"&&window.top!==window.self){document.documentElement.classList.add("embed");document.write("<style>.embed .tag{display:none}.embed .wrap{padding-top:6px}</style>")}</script>
+<link rel="stylesheet" href="/admin-ui.css?v=7ba11fc21f">
+</head>
+<body>
+<div class="wrap" id="app" style="display:none">
+  <div class="tag">가록 관리자</div>
+  <h1>접수 내역 관리</h1>
+  <p class="sub">이용자가 신청 화면에서 남긴 접수를 묶음별로 봅니다. 메일 주소는 기본으로 가려 보이며, 원본 보기 · CSV 내려받기는 관리자 활동 기록에 남습니다.</p>
+  <div class="chips" id="cats" role="group" aria-label="묶음"></div>
+  <p class="msg" id="msg" role="status"></p>
+  <div class="card" id="box"><h2 id="ttl">불러오는 중입니다</h2>
+    <p class="sub" id="desc"></p>
+    <div class="row"><button id="rv" aria-pressed="false">메일 원본 보기</button><button id="csv" class="primary">CSV 내려받기</button><button id="clr" class="danger">이 묶음 모두 삭제</button></div>
+    <div id="list" style="margin-top:10px">불러오는 중입니다</div></div>
+</div>
+<div id="blocked"><h1>접근 권한이 없습니다</h1><p class="sub">최고관리자만 볼 수 있는 화면입니다.</p></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
+<script>
+"use strict";
+/* 묶음(카테고리) 목록 — 새 신청 묶음을 열면 여기와 sql 의 허용 목록에 함께 더합니다 */
+var CATS=[{k:'closed_test',n:'비공개 테스트',d:'Android 앱 비공개 테스트 신청(신청 화면 /closed-test/). 테스트가 끝나면 「이 묶음 모두 삭제」로 지웁니다 — 신청 화면에서 그렇게 안내했습니다.'}];
+var sb=supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-');
+var $=function(i){return document.getElementById(i)};
+var SHOW=false,CUR=CATS[0].k,ROWS=[],CNT={};
+function mk(e){e=String(e==null?'':e);if(SHOW)return e;var i=e.indexOf('@');return i<2?'****':e.slice(0,2)+'****'+e.slice(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function msg(t,bad){var m=$('msg');m.textContent=t||'';m.className='msg '+(bad?'bad':'ok')}
+function when(t){var d=new Date(t);if(isNaN(d))return '';var p=function(n){return String(n).padStart(2,'0')};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())}
+function nice(e){return /does not exist|Could not find/.test(String(e||''))?'SQL 1228 을 먼저 실행해야 합니다.':String(e||'')}
+function cat(){return CATS.filter(function(c){return c.k===CUR})[0]}
+function chips(){$('cats').innerHTML=CATS.map(function(c){return '<button type="button" data-cat="'+c.k+'"'+(c.k===CUR?' class="on" aria-pressed="true"':' aria-pressed="false"')+'>'+esc(c.n)+' '+(CNT[c.k]||0)+'</button>'}).join('')}
+async function boot(){
+  var s=await sb.auth.getSession();
+  if(!(s&&s.data&&s.data.session)){location.replace('/login.html?next='+encodeURIComponent('/admin-submissions.html'));return}
+  if(window.DSMFA){try{await DSMFA.ensure(sb)}catch(e){}} var ia=await sb.rpc('datasmith_is_super_admin');
+  if(!(ia&&ia.data===true)){$('blocked').style.display='block';return}
+  $('app').style.display='block';
+  $('cats').onclick=function(e){var b=e.target.closest('[data-cat]');if(!b)return;CUR=b.getAttribute('data-cat');load()};
+  $('rv').onclick=async function(){SHOW=!SHOW;this.setAttribute('aria-pressed',SHOW);this.textContent=SHOW?'메일 가리기':'메일 원본 보기';if(SHOW){try{await sb.rpc('admin_audit_reveal',{p_page:'submissions'})}catch(e){}}draw()};
+  $('csv').onclick=csv; $('clr').onclick=clear;
+  load();
+}
+async function load(){
+  var c=cat();$('ttl').textContent=c.n;$('desc').textContent=c.d;$('list').textContent='불러오는 중입니다';
+  var n=await sb.rpc('admin_submissions_counts');CNT=(n&&!n.error&&n.data)||{};chips();
+  var r=await sb.rpc('admin_submissions_list',{p_category:CUR});
+  if(r.error){$('list').innerHTML='<p class="sub">'+esc(nice(r.error.message))+'</p>';ROWS=[];return}
+  ROWS=r.data||[];draw();
+}
+function draw(){
+  if(!ROWS.length){$('list').innerHTML='<p class="sub">아직 접수가 없습니다.</p>';return}
+  $('list').innerHTML='<p class="sub">모두 '+ROWS.length+'건</p><div class="tw"><table><tr><th>번호</th><th>신청 메일</th><th>회원 계정 메일</th><th>신청 시각</th><th>마지막 수정</th></tr>'+ROWS.map(function(x,i){
+    return '<tr><td>'+(i+1)+'</td><td>'+esc(mk(x.email))+'</td><td>'+esc(mk(x.account_email))+'</td><td>'+esc(when(x.created_at))+'</td><td>'+esc(x.updated_at&&x.updated_at!==x.created_at?when(x.updated_at):'')+'</td></tr>'}).join('')+'</table></div>';
+}
+async function csv(){
+  if(!ROWS.length){msg('내려받을 접수가 없습니다',true);return}
+  try{await sb.rpc('admin_audit_reveal',{p_page:'submissions-csv'})}catch(e){}
+  var q=function(v){v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  var lines=[['번호','묶음','신청 메일','회원 계정 메일','신청 시각','마지막 수정'].join(',')].concat(ROWS.map(function(x,i){return [i+1,cat().n,x.email,x.account_email,when(x.created_at),when(x.updated_at)].map(q).join(',')}));
+  var blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a'),d=new Date();
+  a.href=URL.createObjectURL(blob);a.download='galog-'+CUR+'-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.csv';
+  document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);msg('CSV 를 내려받았습니다 · '+ROWS.length+'건');
+}
+async function clear(){
+  var b=$('clr');
+  if(b.getAttribute('data-armed')!=='1'){b.setAttribute('data-armed','1');b.textContent='한 번 더 누르면 「'+cat().n+'」 '+ROWS.length+'건을 모두 지웁니다 · 되돌릴 수 없습니다';setTimeout(function(){b.removeAttribute('data-armed');b.textContent='이 묶음 모두 삭제'},6000);return}
+  b.disabled=true;
+  try{var r=await sb.rpc('admin_submissions_clear',{p_category:CUR});if(r.error)throw r.error;msg('「'+cat().n+'」 접수 '+(r.data||0)+'건을 지웠습니다');b.removeAttribute('data-armed');b.textContent='이 묶음 모두 삭제';load()}
+  catch(e){msg('지우지 못했습니다 — '+nice(e&&e.message),true)}
+  b.disabled=false;
+}
+boot();
+</script>
+</body>
+</html>
