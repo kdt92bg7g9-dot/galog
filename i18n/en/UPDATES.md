@@ -1,3 +1,7 @@
+## v3.53.272 — A new Galog intro page, and space pictures match across devices (2026-11-20)
+
+- The first screen before you sign in is now the Galog intro, showing the Ledger, Care, one-line entries, and sharing on one page.
+- Space pictures and colors in the Ledger are now saved to your account, so they look the same on your phone and computer.
 ## v3.53.271 — Import installment purchases into plans (2026-11-20)
 
 - “Import from my spending” in a plan now lists installment purchases as one line with the total. You can import them even if no payment has been recorded in your ledger yet.

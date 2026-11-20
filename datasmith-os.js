@@ -816,7 +816,7 @@
       try { for (var i = 0; i < localStorage.length; i++) { if (/^sb-.*-auth-token$/.test(localStorage.key(i))) { stored = true; break; } } bounce = +sessionStorage.getItem('ds_home_bounce') || 0; } catch (e) {}
       if (stored && bounce < 2) { try { sessionStorage.setItem('ds_home_bounce', String(bounce + 1)); } catch (e) {} location.replace('/login.html?next=' + encodeURIComponent('/')); return; }
       try { sessionStorage.removeItem('ds_home_bounce'); } catch (e) {}
-      location.replace('/login.html'); return;   /* 닫음(2026-11-19): 소개 화면을 닫아 둔 동안 로그인 화면으로 — 다시 열 때 /welcome.html (로그인 전 첫 화면 = 서비스 소개) */
+      location.replace((/^\/(kr|en)(?=\/|$)/.exec(location.pathname) || [''])[0] + '/welcome.html'); return;   /* 2026-11-20 대표 「저 사이트를 메인으로」: 로그인 전 첫 화면 = 가록 소개(welcome.html) */
     }
     try { sessionStorage.removeItem('ds_home_bounce'); } catch (e) {}
     email = session.user.email || ''; uid = session.user.id || '';

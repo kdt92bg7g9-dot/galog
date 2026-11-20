@@ -1,14 +1,214 @@
 <!doctype html>
 <html lang="ko">
 <head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta charset="utf-8">
-<script>location.replace("login.html"+location.search)</script>
-<meta name="google-adsense-account" content="ca-pub-5981177792420710">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>DATASMITH</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>가록 — 우리 집 살림과 아이의 하루를 한곳에</title>
+<meta name="description" content="돈은 장부에, 반려동물은 돌봄에. 따로 보이던 기록이 한 계정 안에서 이어집니다. 가족과는 필요한 만큼만 함께 씁니다.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="가록">
+<meta property="og:title" content="가록 — 우리 집 살림과 아이의 하루를 한곳에">
+<meta property="og:description" content="돈은 장부에, 반려동물은 돌봄에. 따로 보이던 기록이 한 계정 안에서 이어집니다.">
+<meta property="og:image" content="/og.png">
+<meta name="theme-color" content="#F3EEE3">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&amp;family=Noto+Serif+KR:wght@600;700&amp;family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+/* 가록 소개 첫 화면(2026-11-20 대표 「저 사이트를 메인으로」) — 로그인 전 첫 화면. 색은 장부와 같은 한지 · 먹 · 인주 */
+:root{--bg:#F3EEE3;--surf:#FBF8F2;--ink:#1F1B16;--ink2:#3A332B;--mid:#685F56;--hair:rgba(31,27,22,.12);--hair2:rgba(31,27,22,.28);--acc:#A8432F;--acc-d:#8C3524;--on:#FFFDF8;--fam:#3C5A73;--store:#8A6416;--care:#2E6B4A;--give:#8C4A5E}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans KR',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--acc)}a:hover{color:var(--acc-d)}
+.wrap{max-width:1180px;margin:0 auto;padding-left:24px;padding-right:24px}
+.serif{font-family:'Noto Serif KR',serif}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:22px;padding-bottom:22px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
+.mark{display:flex;flex-direction:column;align-items:center;line-height:1;font-family:'Cormorant Garamond',serif;font-weight:500}
+.mark .k{font-family:'Noto Serif KR',serif;font-weight:600;font-size:30px}
+.mark .l{width:30px;height:1.5px;background:var(--ink);margin:4px 0 3px}
+.mark .e{font-size:13px;letter-spacing:3px}
+.brand b{font-size:20px;letter-spacing:-.3px}
+.nav{display:flex;align-items:center;gap:24px;flex-wrap:wrap;font-size:15px}
+.nav a{color:var(--ink2);text-decoration:none}
+.nav a.go{background:var(--ink);color:var(--surf);padding:12px 20px;border-radius:999px;font-weight:700;min-height:44px;display:inline-flex;align-items:center}
+.hero{display:flex;flex-wrap:wrap;align-items:center;gap:56px;padding-top:48px;padding-bottom:88px}
+.hero .t{flex:999 1 480px;min-width:0;display:flex;flex-direction:column;gap:22px}
+.chip{align-self:flex-start;font-size:14px;font-weight:700;color:var(--acc);background:rgba(168,67,47,.10);padding:7px 14px;border-radius:999px}
+h1{margin:0;font-weight:700;font-size:clamp(36px,5vw,60px);line-height:1.22;letter-spacing:-1.2px}
+.lead{margin:0;font-size:18px;line-height:1.75;color:var(--ink2);max-width:520px}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
+.btn{text-decoration:none;padding:16px 28px;border-radius:16px;font-weight:700;font-size:17px;min-height:52px;display:inline-flex;align-items:center}
+.btn.p{background:var(--acc);color:var(--on)}.btn.p:hover{background:var(--acc-d);color:var(--on)}
+.btn.g{background:var(--surf);color:var(--ink);border:1px solid var(--hair2)}
+.phone{flex:1 1 340px;min-width:0;display:flex;justify-content:center}
+.ph{width:340px;max-width:100%;background:var(--surf);border-radius:34px;border:1px solid var(--hair);box-shadow:0 30px 60px -30px rgba(31,27,22,.35);padding:22px 18px;display:flex;flex-direction:column;gap:14px}
+.row{display:flex;justify-content:space-between;align-items:center}
+.logo2{font-weight:800;font-size:22px;letter-spacing:2px}
+.seg{display:flex;gap:4px;background:rgba(168,67,47,.06);border:1px solid var(--hair);border-radius:14px;padding:4px;font-size:13px;font-weight:700}
+.seg span{flex:1;text-align:center;padding:8px 0;color:var(--mid)}
+.seg span.on{background:var(--surf);color:var(--ink);border-radius:10px;box-shadow:inset 0 0 0 1.5px var(--acc)}
+.sum{background:var(--bg);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.sum .k{font-size:13px;color:var(--mid)}.sum b{font-size:30px;letter-spacing:-.5px}
+.bar{display:flex;height:10px;border-radius:6px;overflow:hidden}
+.leg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;font-size:12px;color:var(--ink2)}
+.li{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--hair)}.li:last-child{border-bottom:0}
+.bd{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.li .x{flex:1;display:flex;flex-direction:column;min-width:0}.li .x b{font-size:14px}.li .x span{font-size:12px;color:var(--mid)}
+.dark{background:var(--ink);color:var(--surf)}
+.one{display:flex;flex-wrap:wrap;gap:48px;align-items:center;padding-top:80px;padding-bottom:80px}
+.one .a{flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:16px}
+.one .b{flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.kick{font-size:14px;font-weight:700;letter-spacing:1px}
+h2{margin:0;font-size:clamp(28px,3.6vw,42px);line-height:1.3}
+.dark p{margin:0;font-size:17px;line-height:1.75;color:rgba(251,248,242,.78)}
+.inp{display:flex;align-items:center;gap:10px;background:var(--surf);color:var(--ink);border-radius:20px;padding:8px 8px 8px 20px}
+.inp span{flex:1;font-size:18px}.inp b{background:var(--acc);color:var(--on);border-radius:14px;padding:12px 20px}
+.fill{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fill div{background:rgba(251,248,242,.08);border:1px solid rgba(251,248,242,.18);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:4px}
+.fill span{font-size:12px;color:rgba(251,248,242,.6)}.fill b{font-size:18px}
+.ex{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;color:rgba(251,248,242,.85)}
+.ex span{border:1px solid rgba(251,248,242,.25);border-radius:999px;padding:8px 14px}
+.mid{text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:96px;padding-bottom:40px}
+.two{display:flex;flex-wrap:wrap;gap:24px;padding-top:24px;padding-bottom:96px}
+.svc{flex:1 1 440px;min-width:0;background:var(--surf);border:1px solid var(--hair);border-radius:28px;padding:36px;display:flex;flex-direction:column;gap:18px}
+.svc h3{margin:0;font-size:26px;line-height:1.35;letter-spacing:-.4px}
+.tag{font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px}
+.svc ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.svc li{background:var(--bg);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:4px}
+.svc li span{font-size:14px;color:var(--mid)}
+.tog{background:var(--surf);border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.tog .in{padding-top:88px;padding-bottom:88px;display:flex;flex-direction:column;gap:40px}
+.tog p{margin:0;font-size:17px;line-height:1.75;color:var(--ink2)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.three div{border-radius:24px;padding:28px;background:var(--bg);display:flex;flex-direction:column;gap:10px}
+.three .h{display:flex;align-items:center;gap:8px;font-weight:700}.three .h i{width:10px;height:10px;border-radius:50%}
+.three b{font-size:20px}.three span.d{font-size:15px;line-height:1.7;color:var(--ink2)}
+.end{display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center;padding-top:104px;padding-bottom:104px}
+.end .mark .k{font-size:54px}.end .mark .l{width:54px;height:2px;margin:8px 0 6px}.end .mark .e{font-size:20px;letter-spacing:5px}
+.end p{margin:0;font-size:17px;color:var(--ink2);line-height:1.7}
+.foot{border-top:1px solid var(--hair)}
+.foot .in{padding-top:32px;padding-bottom:44px;display:flex;flex-wrap:wrap;gap:16px 28px;justify-content:space-between;font-size:14px;color:var(--mid)}
+.foot a{color:var(--mid)}.foot .ls{display:flex;gap:20px;flex-wrap:wrap}
+@media (max-width:720px){.three{grid-template-columns:1fr}.fill{grid-template-columns:repeat(3,minmax(0,1fr))}.svc{padding:26px}.svc ul{grid-template-columns:1fr 1fr}.nav{gap:16px}.nav a:not(.go){display:none}.hero{padding-top:20px;gap:40px}}
+</style>
 </head>
 <body>
-<noscript><a href="login.html">DATASMITH 로그인</a></noscript>
+<header class="wrap top">
+  <a class="brand" href="#top" aria-label="가록 처음으로"><span class="mark" aria-hidden="true"><span class="k">家</span><span class="l"></span><span class="e">LOG</span></span><b>가록</b></a>
+  <nav class="nav" aria-label="소개 메뉴">
+    <a href="#ledger">장부</a><a href="#care">돌봄</a><a href="#together">함께 쓰기</a>
+    <a class="go" href="/login.html" data-cta>시작하기</a>
+  </nav>
+</header>
+
+<main id="top">
+<section class="wrap hero">
+  <div class="t">
+    <span class="chip">家.log · 집의 기록</span>
+    <h1 class="serif">우리 집 살림과<br>아이의 하루를<br>한곳에 기록합니다</h1>
+    <p class="lead">돈은 장부에, 반려동물은 돌봄에. 따로 보이던 기록이 한 계정 안에서 이어집니다. 가족과는 필요한 만큼만 함께 씁니다.</p>
+    <div class="btns"><a class="btn p" href="/login.html" data-cta>가록 시작하기</a><a class="btn g" href="#oneline">어떻게 쓰는지 보기</a></div>
+  </div>
+  <div class="phone" role="img" aria-label="장부 화면 예시: 이번 달 지출과 최근 기록">
+    <div class="ph" aria-hidden="true">
+      <div class="row"><span class="logo2">ㅈㅂ<span style="color:var(--acc)">.</span></span><span style="font-size:12px;color:var(--mid)">11월</span></div>
+      <div class="seg"><span>전체</span><span class="on">나</span><span>가족</span><span>사업</span></div>
+      <div class="sum"><span class="k">11월 내 지출</span><b>₩1,284,300</b>
+        <div class="bar"><span style="width:46%;background:var(--acc)"></span><span style="width:22%;background:var(--fam)"></span><span style="width:18%;background:var(--store)"></span><span style="width:14%;background:var(--give)"></span></div>
+        <div class="leg"><span>● 고정비 ₩590,000</span><span>● 식비 ₩284,600</span><span>● 생활용품 ₩231,700</span><span>● 카페 ₩178,000</span></div>
+      </div>
+      <div>
+        <div class="li"><span class="bd" style="background:rgba(168,67,47,.12);color:var(--acc)">식</span><span class="x"><b>점심</b><span>오늘 · 식비 · 카드</span></span><b style="font-size:14px">₩9,000</b></div>
+        <div class="li"><span class="bd" style="background:rgba(60,90,115,.12);color:var(--fam)">생</span><span class="x"><b>(예시) 청소기 · 할부 1/6</b><span>어제 · 생활용품 · 카드</span></span><b style="font-size:14px">₩50,000</b></div>
+        <div class="li"><span class="bd" style="background:rgba(46,107,74,.12);color:var(--care)">반</span><span class="x"><b>사료</b><span>11/18 · 반려동물 · 계좌이체</span></span><b style="font-size:14px">₩42,000</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="oneline" class="dark">
+  <div class="wrap one">
+    <div class="a">
+      <span class="kick" style="color:#E8B7A9">한 줄 기록</span>
+      <h2 class="serif">메뉴를 찾지 않아도<br>한 줄이면 됩니다</h2>
+      <p>쓴 돈, 산 물건, 아이의 밥과 산책까지. 평소 말하듯 적으면 알맞은 자리를 찾아 기록 창을 채워 둡니다. 저장은 직접 확인한 뒤에 합니다.</p>
+    </div>
+    <div class="b" role="img" aria-label="한 줄 기록 예시: 점심 9,000 카드를 적으면 금액 · 분류 · 결제 수단이 채워집니다">
+      <div class="inp" aria-hidden="true"><span>점심 9,000 카드</span><b>기록</b></div>
+      <div class="fill" aria-hidden="true"><div><span>금액</span><b>₩9,000</b></div><div><span>분류</span><b>식비</b></div><div><span>결제 수단</span><b>카드</b></div></div>
+      <div class="ex" aria-hidden="true"><span>밥 40g</span><span>택시 12,000 현금</span><span>노트북 구매</span><span>치과 금요일로</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap mid">
+  <span class="kick" style="color:var(--acc)">두 가지 기록</span>
+  <h2 class="serif">다른 분야처럼 보여도,<br>한 집의 하루입니다</h2>
+</section>
+
+<section class="wrap two">
+  <article id="ledger" class="svc">
+    <div class="row"><span class="logo2" style="font-size:26px">ㅈㅂ<span style="color:var(--acc)">.</span></span><span class="tag" style="color:var(--acc);background:rgba(168,67,47,.10)">장부</span></div>
+    <h3>쓴 돈부터 갚을 돈까지,<br>집안의 돈 흐름을 한 장부에</h3>
+    <ul>
+      <li><b>지출 · 수입</b><span>결제 수단 · 카드 할부까지</span></li>
+      <li><b>고정비</b><span>매달 나가는 돈과 결제일</span></li>
+      <li><b>주고받은 돈</b><span>경조사 · 빌린 돈 · 나눠 갚기</span></li>
+      <li><b>계획</b><span>이사 · 여행 준비와 예산</span></li>
+      <li><b>내 물건</b><span>산 값과 지금 가치</span></li>
+      <li><b>캘린더</b><span>결제일 · 갚을 날 · 일정</span></li>
+    </ul>
+  </article>
+  <article id="care" class="svc">
+    <div class="row"><span class="logo2" style="font-size:26px">ㄷㅂ<span style="color:var(--care)">.</span></span><span class="tag" style="color:var(--care);background:rgba(46,107,74,.10)">돌봄</span></div>
+    <h3>말하지 못하는 아이의 하루를<br>대신 기억해 둡니다</h3>
+    <ul>
+      <li><b>산책</b><span>시간 · 거리 · 산책 중 특이사항</span></li>
+      <li><b>밥 · 물</b><span>먹은 양을 누르면 바로</span></li>
+      <li><b>대변 · 소변</b><span>모양과 색으로 간단히</span></li>
+      <li><b>약 · 접종</b><span>직접 정한 시각에 알림</span></li>
+      <li><b>병원</b><span>다녀온 기록과 비용</span></li>
+      <li><b>함께 나타난 일</b><span>기록끼리 견주어 보기</span></li>
+    </ul>
+  </article>
+</section>
+
+<section id="together" class="tog">
+  <div class="wrap in">
+    <div style="display:flex;flex-direction:column;gap:14px;max-width:640px">
+      <span class="kick" style="color:var(--fam)">함께 쓰기</span>
+      <h2 class="serif">보여 주고 싶은 만큼만<br>가족과 나눕니다</h2>
+      <p>공간을 나누어 씁니다. 「나」는 나만 보고, 가족 · 사업 공간은 초대받아 함께하는 사람과 그 공간의 기록만 함께 봅니다.</p>
+    </div>
+    <div class="three">
+      <div><span class="h"><i style="background:var(--acc)"></i>나</span><b>나만 보는 장부</b><span class="d">내 지출과 물건은 그대로 내 것으로 남습니다. 고른 기록만 다른 공간에 올립니다.</span></div>
+      <div><span class="h"><i style="background:var(--fam)"></i>가족</span><b>가정마다 따로</b><span class="d">우리 집과 본가처럼 가족 공간을 따로 두고, 공간마다 함께 쓸 사람을 초대합니다.</span></div>
+      <div><span class="h"><i style="background:var(--store)"></i>사업</span><b>가게의 매출 · 손익</b><span class="d">사업 비용은 생활비와 섞지 않고, 이번 달 손익을 한눈에 봅니다.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap end">
+  <span class="mark" aria-hidden="true"><span class="k">家</span><span class="l"></span><span class="e">LOG</span></span>
+  <h2 class="serif">오늘의 기록부터 시작해 보시길 바랍니다</h2>
+  <p>지금은 베타 기간입니다. 기능과 조건은 바뀔 수 있으며, 기준은 이용약관을 따릅니다.</p>
+  <a class="btn p" href="/login.html" data-cta style="font-size:18px;padding:18px 34px">가록 시작하기</a>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap in">
+    <span>© 2026 가록(家.log)</span>
+    <span class="ls"><a href="/policies/terms.html">이용약관</a><a href="/policies/privacy.html"><b>개인정보 처리방침</b></a><a href="mailto:hello@galog.kr">hello@galog.kr</a><a href="https://www.instagram.com/galog.kr/" rel="noopener">인스타그램</a></span>
+  </div>
+</footer>
+<script>
+/* 이미 로그인해 둔 기기라면 「시작하기」 대신 「가록 열기」로 첫 화면(서비스 고르기)에 보냅니다. 로그인 정보는 읽기만 합니다 */
+(function () { try { var on = false; for (var i = 0; i < localStorage.length; i++) { if (/^sb-.*-auth-token$/.test(localStorage.key(i))) { on = true; break; } } if (!on) return;
+  [].forEach.call(document.querySelectorAll('[data-cta]'), function (a) { a.setAttribute('href', '/'); a.textContent = a.classList.contains('go') ? '가록 열기' : '가록 열기'; }); } catch (e) {} })();
+</script>
 </body>
 </html>

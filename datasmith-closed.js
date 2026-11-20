@@ -1,5 +1,5 @@
 /* 닫아 둔 화면(2026-11-19 대표 지시)
-   · 잠깐 닫음: 서비스 소개(/welcome.html) · BI 소개(/brand.html)
+   · 잠깐 닫음: BI 소개(/brand.html) — 서비스 소개(/welcome.html)는 2026-11-20 새로 만들어 다시 엶(로그인 전 첫 화면)
    · 걷어냄: 공방(/workshop/ — 크레딧·상점·칭호·챌린지 포함) · 커뮤니티(/community/) · 버전 관리(/version.html) · 메모지 화면(/diary/ — 메모는 캘린더에 그대로)
      그 화면들은 스스로 다른 화면으로 보냅니다(각 파일 맨 위 「닫음」 한 줄). 저장된 기록은 지우지 않습니다.
    · 링크만 감춤: 커뮤니티 정책(/policies/community.html — 지금 약관이 가리키는 문서라 화면은 열어 둠)
@@ -7,7 +7,7 @@
    · 다시 열 때: 아래 CLOSED 에서 그 줄을 빼고, 그 화면 맨 위의 「닫음」 한 줄과 코드의 「닫음(2026-11-19)」 표시 줄을 되돌립니다. */
 (function () {
   if (window.DS_CLOSED) return;
-  var CLOSED = { '/welcome.html': 1, '/brand.html': 1, '/version.html': 1, '/policies/community.html': 1, '/workshop/': 1, '/community/': 1, '/diary/': 1 };
+  var CLOSED = { '/brand.html': 1, '/version.html': 1, '/policies/community.html': 1, '/workshop/': 1, '/community/': 1, '/diary/': 1 };
   window.DS_CLOSED = CLOSED;
   var pre = (/^\/(kr|en)(?=\/|$)/.exec(location.pathname) || [''])[0];
   function p(a) { try { return new URL(a.getAttribute('href'), location.href).pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''); } catch (e) { return ''; } }
