@@ -309,6 +309,9 @@ window.DS_PET_HEALTH = (function () {
         <div class="tiny" style="color:var(--ink-3);margin-top:4px">${pe.phCur ? `최근 pH ${pe.phCur.ph}${pe.phPrev ? ` · 이전 ${pe.phPrev.ph}` : ''} (${dts(pe.phCur.ts)})` : 'pH 측정 기록이 없습니다'}</div></div>
     </div></div>
 
+    <div class="sec-head" id="h-flow" style="scroll-margin-top:70px" data-ds-new="2026-11-21"><h2>기록으로 본 흐름</h2><span class="rule"></span></div>
+    ${window.DS_SIGNALS ? DS_SIGNALS.cardHtml('pet', window.PetInsight ? '<div style="margin-top:12px">' + PetInsight.html() + '</div>' : '') : ''}
+
     <div class="sec-head"><h2>몸무게 변화 <span style="font-weight:400;font-size:11px;color:var(--ink-3)">— 실측값만 표시</span></h2><span class="rule"></span><span class="side"><button class="linkbtn" data-act="b-open" data-v="weights">일괄 관리</button></span></div>
     <div class="card">${lineChart(series, 'kg')}</div>
 

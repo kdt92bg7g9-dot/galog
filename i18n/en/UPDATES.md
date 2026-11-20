@@ -1,3 +1,8 @@
+## v3.53.350 — Trends from your pet records (2026-11-21)
+
+- Pet Reports now has "Trends from your records", gathering ongoing changes like soft stool, vomiting or weight changes, and records that appeared together.
+- When something new is worth a look, we let you know once in the notification center and the next time you open the app. For reference only, not a diagnosis.
+
 ## v3.53.349 — Notifications for shared records (2026-11-21)
 
 - When someone you care for a pet with logs feeding, medication, walks, weight, vet visits and more, you get a notification. Choose which kinds in Notification settings.

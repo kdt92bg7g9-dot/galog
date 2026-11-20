@@ -1,0 +1,94 @@
+/* 돌봄 반려동물 · 기록 신호(2026-11-21 대표 지시) — 공통 틀은 /datasmith-signals.js
+   - 살펴볼 신호(watch): 횟수 · 기간 규칙(통계가 아님). 기록된 사실만 말하고 「이어진다면 동물병원에 문의해 보시길 권합니다」로 맺습니다.
+   - 흐름(trend): 이 아이의 평소(지난 기록)와 견줘 달라진 것.
+   - 함께 나타난 조합(combo): 공통 엔진(DSInsight · pet/js/insight.js)의 「비교적 뚜렷」 결과만.
+   - 진단 · 원인 · 약 이름 권유는 하지 않습니다. 지금 고른 아이의 기록만 봅니다(이 기기 안에서 계산). */
+(function () {
+  if (!window.DS_SIGNALS) return;
+  var DAY = 864e5;
+  function A(k) { return (typeof S !== 'undefined' && S && Array.isArray(S[k])) ? S[k] : []; }
+  function T(x) { var t = new Date(x).getTime(); return isFinite(t) ? t : NaN; }
+  function since(days) { return Date.now() - days * DAY; }
+  function md(t) { var d = new Date(t); return (d.getMonth() + 1) + '.' + d.getDate(); }
+  function dk(t) { var d = new Date(t); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function name() { try { return (S.pet && S.pet.name) || '우리 아이'; } catch (e) { return '우리 아이'; } }
+  function pid() { try { return S.activePetId || (S.pet && S.pet.id) || 'p'; } catch (e) { return 'p'; } }
+  function act(a, v) { var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-act', a); if (v) b.setAttribute('data-v', v); b.style.display = 'none'; document.body.appendChild(b); try { b.click(); } finally { b.remove(); } }
+  var VET = { label: '병원 기록 남기기', run: function () { act('route', 'visits'); } };
+  var CAL = { label: '캘린더에서 일정 잡기', href: '/ledger/?go=cal' };
+  function report(k) { return { label: '근거 기록 보기', run: function () { act('route', 'report'); } }; }
+  function times(list) { return list.map(function (t) { return md(t); }).filter(function (v, i, a) { return a.indexOf(v) === i; }); }
+
+  function rules() {
+    var out = [], who = name(), P = pid();
+    function add(o) { o.svc = 'pet'; o.who = who; o.key = 'pet:' + P + ':' + o.key; o.href = '/pet/'; out.push(o); }
+
+    /* 1) 혈변 · 붉은 소변 — 한 번이라도 적혔으면 바로 알림 */
+    var bl = A('poops').filter(function (p) { return p.blood && T(p.ts) >= since(3); }).map(function (p) { return T(p.ts); });
+    if (bl.length) add({ key: 'blood:' + dk(Math.max.apply(null, bl)), type: 'pet.blood', kind: 'watch', level: 'a', notify: true,
+      title: '최근 3일 안에 혈변으로 기록하신 날이 있습니다.', body: '동물병원에 연락해 상태를 여쭤 보시길 권합니다.', ev: times(bl).map(function (d) { return d + ' 혈변 기록'; }), act: [VET, CAL] });
+    var rp = A('pees').filter(function (p) { return /붉/.test(p.color || '') && T(p.ts) >= since(3); }).map(function (p) { return T(p.ts); });
+    if (rp.length) add({ key: 'redpee:' + dk(Math.max.apply(null, rp)), type: 'pet.urine', kind: 'watch', level: 'a', notify: true,
+      title: '최근 3일 안에 붉은 소변으로 기록하신 날이 있습니다.', body: '동물병원에 연락해 상태를 여쭤 보시길 권합니다.', ev: times(rp).map(function (d) { return d + ' 붉은 소변 기록'; }), act: [VET, CAL] });
+
+    /* 2) 무른 변 · 설사가 이어짐: 3일 안에 2번 이상 */
+    var soft = A('poops').filter(function (p) { return (Number(p.shape) >= 6 || p.diarrhea) && T(p.ts) >= since(3); }).map(function (p) { return T(p.ts); });
+    if (soft.length >= 2) add({ key: 'soft:' + dk(Math.max.apply(null, soft)), type: 'pet.stool', kind: 'watch', level: 'a', notify: true,
+      title: '최근 3일 동안 무른 변이나 설사를 ' + soft.length + '번 기록하셨습니다.', body: '이어진다면 동물병원에 한 번 문의해 보시길 권합니다.', ev: times(soft).map(function (d) { return d + ' 무른 변 · 설사 기록'; }), act: [VET, report()] });
+
+    /* 3) 구토: 3일 안에 2번 이상 */
+    var vo = A('behaviors').filter(function (b) { return /구토/.test(b.kind || '') && T(b.ts) >= since(3); }).map(function (b) { return T(b.ts); });
+    if (vo.length >= 2) add({ key: 'vomit:' + dk(Math.max.apply(null, vo)), type: 'pet.vomit', kind: 'watch', level: 'a', notify: true,
+      title: '최근 3일 동안 구토를 ' + vo.length + '번 기록하셨습니다.', body: '이어진다면 동물병원에 한 번 문의해 보시길 권합니다.', ev: times(vo).map(function (d) { return d + ' 구토 기록'; }), act: [VET, CAL] });
+
+    /* 4) 소변 불편 · 양 적음: 3일 안에 2번 이상 */
+    var ur = A('pees').filter(function (p) { return (p.discomfort || /힘을 줌|불편|적음/.test((p.status || '') + (p.amount || ''))) && T(p.ts) >= since(3); }).map(function (p) { return T(p.ts); });
+    if (ur.length >= 2) add({ key: 'pee:' + dk(Math.max.apply(null, ur)), type: 'pet.urine', kind: 'watch', level: 'a', notify: true,
+      title: '최근 3일 동안 배뇨가 불편하거나 양이 적다고 ' + ur.length + '번 기록하셨습니다.', body: '이어진다면 동물병원에 한 번 문의해 보시길 권합니다.', ev: times(ur).map(function (d) { return d + ' 배뇨 기록'; }), act: [VET, report()] });
+
+    /* 5) 가려움 행동이 지난주보다 늘어남(이번 7일 5번 이상이고 지난 7일의 1.5배 이상) */
+    function itch(from, to) { return A('behaviors').filter(function (b) { var t = T(b.ts); return /긁|핥|깨물|비비/.test(b.kind || '') && t >= from && t < to; }).length; }
+    var i1 = itch(since(7), Date.now() + 1), i0 = itch(since(14), since(7));
+    if (i1 >= 5 && i1 >= Math.max(2, i0) * 1.5) add({ key: 'itch:' + dk(Date.now()), type: 'pet.itch', kind: 'trend', level: 'n', notify: false,
+      title: '최근 7일 동안 긁기 · 핥기 같은 행동을 ' + i1 + '번 기록하셨습니다(그 전 7일 ' + i0 + '번).', body: '이어진다면 동물병원에 한 번 문의해 보시길 권합니다.', act: [report()] });
+
+    /* 6) 몸무게: 45일 안 두 기록 사이 5% 넘게 달라짐 */
+    var ws = A('weights').filter(function (w) { return w && w.kg && T(w.date) >= since(45); }).sort(function (a, b) { return T(a.date) - T(b.date); });
+    if (ws.length >= 2) {
+      var w0 = ws[0], w1 = ws[ws.length - 1], pc = Math.round((w1.kg - w0.kg) / w0.kg * 1000) / 10;
+      if (Math.abs(pc) >= 5) add({ key: 'kg:' + w1.date, type: 'pet.weight', kind: 'trend', level: 'n', notify: true,
+        title: '몸무게가 ' + md(T(w0.date)) + ' ' + w0.kg + 'kg에서 ' + md(T(w1.date)) + ' ' + w1.kg + 'kg으로 ' + (pc > 0 ? '+' : '') + pc + '% 달라졌습니다.', body: '같은 저울 · 같은 때에 다시 재어 보시고, 이어진다면 동물병원과 상의해 보시길 권합니다.', act: [report()] });
+    }
+
+    /* 7) 물: 최근 3일 하루 평균이 그 전 14일 평균의 1.5배 이상(양쪽 모두 기록한 날이 충분할 때만) */
+    function wday(from, to) { var d = {}; A('waters').forEach(function (w) { var t = T(w.ts); if (t >= from && t < to && Number(w.ml) > 0) d[dk(t)] = (d[dk(t)] || 0) + Number(w.ml); }); var k = Object.keys(d); return { n: k.length, avg: k.length ? k.reduce(function (s, x) { return s + d[x]; }, 0) / k.length : 0 }; }
+    var r3 = wday(since(3), Date.now() + 1), r14 = wday(since(17), since(3));
+    if (r3.n >= 2 && r14.n >= 5 && r14.avg > 0 && r3.avg >= r14.avg * 1.5) add({ key: 'water:' + dk(Date.now()), type: 'pet.water', kind: 'trend', level: 'n', notify: false,
+      title: '최근 3일 물 기록이 하루 평균 ' + Math.round(r3.avg) + 'ml로, 그 전 2주 평균(' + Math.round(r14.avg) + 'ml)보다 많았습니다.', body: '날씨 · 산책 · 사료 변화와 함께 살펴보시고, 이어진다면 동물병원과 상의해 보시길 권합니다.', act: [report()] });
+
+    /* 8) 산책 중 같은 특이사항이 14일 안에 3번 이상(예전 규칙) */
+    var cnt = {}; A('signs').forEach(function (g) { var t = T(g.ts); if (t >= since(14) && g.kind) (cnt[g.kind] = cnt[g.kind] || []).push(t); });
+    Object.keys(cnt).forEach(function (k) { if (cnt[k].length >= 3) add({ key: 'sign:' + k + ':' + dk(Math.max.apply(null, cnt[k])), type: 'pet.sign', kind: 'watch', level: 'n', notify: true,
+      title: '최근 14일 산책에서 「' + k + '」 기록을 ' + cnt[k].length + '번 기록하셨습니다.', body: '같은 점이 이어지면 날짜와 기록을 동물병원에 보여 주시길 권합니다.', ev: times(cnt[k]).map(function (d) { return d + ' 산책 기록'; }), act: [report()] }); });
+
+    /* 9) 함께 나타난 조합(비교적 뚜렷한 것만, 하나씩) */
+    try {
+      var I = window.DSInsight, B = window.PetInsight && PetInsight.build();
+      if (I && B) {
+        var R = I.analyze(B.days, B.meta, { outcomes: PetInsight.OUT });
+        (R.rows || []).filter(function (r) { return r.level === 2; }).slice(0, 2).forEach(function (r) {
+          add({ key: 'combo:' + r.labels.join('+') + '>' + r.olabel, type: 'pet.combo', kind: 'combo', level: 'n', notify: true,
+            title: '「' + r.labels.join(' + ') + '」 뒤에 「' + r.olabel + '」 기록이 ' + Math.round(r.ra * 100) + '% 함께 나타났습니다(그렇지 않은 날은 ' + Math.round(r.rb * 100) + '%).',
+            body: '함께 나타난 것일 뿐 원인으로 볼 수는 없습니다.', ev: [I.sentence(r)], act: [report()] });
+        });
+      }
+    } catch (e) {}
+    return out;
+  }
+  window.DS_SIGNALS.register('pet', rules);
+  /* 화면이 준비되고 반려동물이 등록돼 있을 때만 */
+  window.DS_SIGNALS.start('pet', {
+    ready: function () { try { return typeof S !== 'undefined' && S && S.onboarded !== false && !!(S.pet && S.pet.name) && !!document.querySelector('#view'); } catch (e) { return false; } },
+    report: function () { act('route', 'report'); setTimeout(function () { var c = document.querySelector('.sg-card'); if (c) c.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 400); }
+  });
+})();

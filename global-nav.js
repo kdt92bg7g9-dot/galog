@@ -845,6 +845,7 @@ function __dsMountCbar() {
           return Math.max(0, n - old);
         }, function () { return n; });
       }).then(function (n) {
+        try { if (window.DS_SIGNALS) n += window.DS_SIGNALS.unread(); } catch (eL) {}   /* 이 기기 안 기록 신호(datasmith-signals.js)도 함께 셉니다 */
         window.__dsCommonUnread = n;
         var u = bar.querySelector('#cb-unread');
         if (u && !window.__dsCbBadgeOverride) { u.hidden = !n; u.textContent = n > 99 ? '99+' : n; }
@@ -930,7 +931,7 @@ function __dsMountCbar() {
     sb2.auth.getSession().then(function (r) {
       var sess = r && r.data && r.data.session;
       if (!sess) { popItems = []; renderPop(); pop && (pop.querySelector('.cnp-box').innerHTML = '<p class="cnp-empty">로그인하면 볼 수 있습니다.</p>'); return; }
-      return sb2.rpc('my_notifications').then(function (rr) { popItems = ((rr && rr.data) || []).filter(function (n) { return !POP_OLD.test(String(n.title || '')) && !/^\/(workshop|community)(\/|$)/.test(String(n.href || '')); }); renderPop(); });   /* 2026-11-19 대표 지시: 걷어낸 기능(칭호 · 크레딧 · 공방 · 챌린지 · 커뮤니티)의 옛 알림은 화면에서만 감춤 — 저장된 알림은 그대로 */
+      return sb2.rpc('my_notifications').then(function (rr) { popItems = ((rr && rr.data) || []).filter(function (n) { return !POP_OLD.test(String(n.title || '')) && !/^\/(workshop|community)(\/|$)/.test(String(n.href || '')); }); try { if (window.DS_SIGNALS) popItems = window.DS_SIGNALS.inbox().concat(popItems).sort(function (x, y) { return String(y.created_at).localeCompare(String(x.created_at)); }); } catch (eL) {} renderPop(); });   /* 2026-11-19 대표 지시: 걷어낸 기능(칭호 · 크레딧 · 공방 · 챌린지 · 커뮤니티)의 옛 알림은 화면에서만 감춤 — 저장된 알림은 그대로 */
     }).catch(function () { popItems = []; renderPop(); });
   }
   function openPop() {
@@ -951,6 +952,7 @@ function __dsMountCbar() {
         e.stopPropagation();
         if (!sb2) return;
         var nowIso = new Date().toISOString(); (popItems || []).forEach(function (n) { if (!n.read_at) n.read_at = nowIso; }); try { renderPop(); } catch (x) {}
+        try { if (window.DS_SIGNALS) window.DS_SIGNALS.readAll(); } catch (x) {}
         sb2.rpc('mark_all_notifications_read').then(function (r) {
           try { document.dispatchEvent(new CustomEvent('datasmith:notif-changed')); } catch (x) {}
           if (r && r.error) return sb2.from('datasmith_notifications').update({ read_at: new Date().toISOString() }).is('read_at', null).then(function () { popItems = null; popLoad(); poll(); });
@@ -963,6 +965,7 @@ function __dsMountCbar() {
         var dl = e.target.closest('[data-ndel]');
         if (dl) {
           e.preventDefault(); e.stopPropagation(); var did = dl.getAttribute('data-ndel');
+          if (did.indexOf('local:') === 0) { try { window.DS_SIGNALS.remove(did); } catch (x) {} popItems = (popItems || []).filter(function (n) { return String(n.id) !== String(did); }); renderPop(); poll(); return; }
           if (sb2) sb2.rpc('delete_notification', { p_id: did }).then(function (r) { if (r && r.error) return; popItems = (popItems || []).filter(function (n) { return String(n.id) !== String(did); }); renderPop(); poll(); });
           return;
         }
@@ -972,6 +975,7 @@ function __dsMountCbar() {
         e.preventDefault(); e.stopPropagation();
         if (it.getAttribute('data-busy')) return; it.setAttribute('data-busy', '1');
         var nid = it.getAttribute('data-nid'), href = it.getAttribute('data-href') || '/';
+        if (nid.indexOf('local:') === 0) { try { window.DS_SIGNALS.read(nid); } catch (x) {} closePop(); poll(); var lp = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''); if (href.replace(/[?#].*$/, '') === lp) { it.removeAttribute('data-busy'); return; } location.href = href; return; }
         if (href.indexOf('ds-link:') === 0) href = '/?panel=notif';
         (popItems || []).forEach(function (n) { if (String(n.id) === String(nid) && !n.read_at) n.read_at = new Date().toISOString(); });
         var here = false; try { var u = new URL(href, location.href); here = u.origin === location.origin && u.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '') === location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '') && u.search === location.search; } catch (x) {}

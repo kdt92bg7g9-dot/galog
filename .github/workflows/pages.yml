@@ -38,6 +38,8 @@ jobs:
         run: node scripts/check-qa.js
       - name: 기능 도움말 점검 (바로가기 · 연결 · 빠진 기능)
         run: node scripts/check-help.js
+      - name: 기록 신호 말투 점검
+        run: node scripts/check-signals.js
       - name: 현재 버전 표시 (VERSION → datasmith-version.js)
         run: echo "window.DATASMITH_VERSION = '$(tr -d '[:space:]' < VERSION)';" > datasmith-version.js
       - name: Stamp asset URLs
