@@ -5,7 +5,7 @@
    종료 코드: 실패가 있으면 1 */
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
-const SKIP = new Set(['node_modules', '.git', 'datasmith-asset-src', 'netlify', '_site']);
+const SKIP = new Set(['node_modules', 'attic', '.git', 'datasmith-asset-src', 'netlify', '_site']);
 const files = [];
 (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) { if (!SKIP.has(e.name)) walk(p); } else files.push(p); } })(ROOT);
 const rel = p => path.relative(ROOT, p);

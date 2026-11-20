@@ -1,4 +1,5 @@
 ## v3.53.303 (2026-11-20)
+- 다락(attic/) 만듦(대표 「분산되면 찾기 어렵다 — 다 때려놓자」, everwalk.app 주소 반납 · 가입 0명): Everwalk 를 통째로 옮김 — pet/everwalk → attic/everwalk/meadow-src, scripts/everwalk → attic/everwalk/build-tools, admin-everwalk.html · pet/js/everwalk-move.js 도. 마지막 everwalk.app 완성본(Care 포함) site-2026-11-20. 배포 제외(pages.yml), 점검 도구 · i18n 목록에서도 제외. 관리자 메뉴 「everwalk.app 관리」 · 평가 관리의 Everwalk 안내 줄 · pet/index.html 의 everwalk-move 줄 뺌. 서버 everwalk_* 표 · 함수는 그대로. 목록 · 되살리는 법 attic/README.md.
 - Everwalk Care 내림(대표 지시): scripts/everwalk/build.py CARE=False(/care/ 안 만듦), branch.html 돌봄 카드 · 「Back」 빼고 들판 · Tailstar 고르기 바로, about.kr.html 「두 가지 걸음」, manifest 설명에서 돌봄 기록 뺌. everwalk 저장소에 올림(care 55개 파일 빠짐). pet/js/everwalk-move.js 꺼 둠(돌아갈 곳이 없어 묻지 않음). 계정 · 기록은 그대로.
 - 반려동물 성분 분석 딱지(대표 승인): 행동을 시키는 말 → 찾은 것만 말하는 말. 회피 권장 → 같은 성분 있음(같은 성분), 주의 필요 → 겹치는 성분 있음(겹침), 관찰 필요 → 비슷한 성분 있음(비슷함), 낮음 → 겹치는 성분 없음(없음). 눈금 「0 안전」 → 「0 없음」(보장하는 말 뺌). 「관찰 필요」 설명의 「비슷한 반응이 나올 수 있습니다 · 48시간 지켜봐」 → 「먹인 뒤 평소와 다른 점이 있으면 기록해 두시길」. 색 · 기준 수치(70 · 40 · 15)는 그대로. 영어 번역 함께.
 - 육아: 「임신을 알게 된 날 (선택)」 → 「임신 확인한 날 (선택)」(입력 칸 · 타임라인 줄 · 주차 안내 문장). 저장 칸 이름(knew)은 그대로.

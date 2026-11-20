@@ -1,0 +1,59 @@
+/*! © 2026 DATASMITH · everwalk.app · All rights reserved. Unauthorized copying, redistribution or hosting of these files is prohibited. */
+
+:root{
+  
+  --ds-charcoal:#0A0A0B;
+  --ds-coal:#121214;
+  --ds-surface:#1A1A1E;
+  --ds-ivory:#F4F3EF;
+  --ds-soft-white:#FFFFFF;
+  --ds-lavender:#C3B4F2;
+  --ds-lavender-deep:#9F8BE0;
+  --ds-lavender-ink:#6E58B8;
+  --ds-gray:#8E8D8A;
+  --ds-gray-deep:#57565B;
+  --ds-ok:#4CC38A;
+  --ds-warn:#E8B34B;
+  --ds-err:#E5697A;
+  --ds-hair:rgba(244,243,239,.14);
+  
+  --ds-r-lg:16px;
+  --ds-r-md:12px;
+  --ds-r-sm:9px;
+  --ds-r-pill:999px;
+  
+  --ds-shadow-1:0 10px 30px rgba(0,0,0,.35);
+  --ds-shadow-2:0 18px 48px rgba(0,0,0,.5);
+  
+  --ds-tap-min:44px;
+  
+  --ds-btn-h:46px;--ds-btn-sm-h:40px;--ds-btn-font:14px;--ds-r-btn-sm:10px;--ds-check:22px;
+  --ds-input-h:46px;
+  --ds-input-font:16px; 
+  
+  --ds-ease:cubic-bezier(.25,.6,.25,1);
+  --ds-dur:.22s;
+  
+  --ds-z-bar:60;
+  --ds-z-overlay:70;
+  --ds-z-drawer:80;
+  --ds-z-sheet:90;
+  --ds-z-toast:120;
+}
+
+*{-webkit-tap-highlight-color:transparent}
+*:focus-visible{outline:2px solid var(--ds-lavender,#C3B4F2);outline-offset:2px;border-radius:4px}
+button{touch-action:manipulation}
+input,select,textarea{font-family:inherit}
+img,svg{max-width:100%}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+
+html,body{overflow-x:clip}
+
+
+.ds-biz{display:none!important}

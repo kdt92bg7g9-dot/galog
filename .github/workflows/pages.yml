@@ -62,7 +62,7 @@ jobs:
             --exclude='ENV-NOTIFY-SETUP.txt' --exclude='GITHUB-PAGES-SETUP.txt' --exclude='README.md' \
             --exclude='package.json' --exclude='package-lock.json' --exclude='VERSION' --exclude='.gitignore' \
             --exclude='/OPERATING_RULES.md' --exclude='/CLAUDE.md' --exclude='/docs' --exclude='/SECURITY.md' --exclude='/intro-media/src' \
-            --exclude='/DESIGN-SYSTEM-v3.md' --exclude='/CHANGELOG.md' --exclude='.DS_Store' --exclude='/i18n'
+            --exclude='/attic' --exclude='/DESIGN-SYSTEM-v3.md' --exclude='/CHANGELOG.md' --exclude='.DS_Store' --exclude='/i18n'
           touch _site/.nojekyll
           test ! -e _site/CHANGELOG.md && test -f _site/UPDATES.md && test -f _site/index.html && test -f _site/404.html && test -d _site/asset/_next
       # 한국어판(/kr)·영어판(/en) 만들기(2026-11-16). 옛 주소는 맨 위 404 페이지가 /kr 로 보냄.

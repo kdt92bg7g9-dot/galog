@@ -1,0 +1,71 @@
+/*! © 2026 DATASMITH · everwalk.app · All rights reserved. Unauthorized copying, redistribution or hosting of these files is prohibited. */
+
+html:root{
+  --paper:#F6F2FA;--card:#FFFFFF;--ink:#2A2F66;--ink-2:#3D4670;--ink-3:#5F6890;--ink-4:#8087AB;
+  --line:#E4DEF1;--line-2:#CFC8E4;--green:#4A4F93;--green-2:#6B6FB8;--mint:#E3E4F7;--mint-2:#F2F0FB;
+  --highlight:#FDE6C4;--blue:#3C54A8;--blue-soft:#E6EAF8;
+  --ds-lav:#4A60B4;--ds-lav-soft:#B7A9DC;--ds-lavender:#6C7ECF;--ds-lavender-deep:#4A60B4;--ds-lavender-ink:#3C54A8;
+  --u-acc:#4A4F93;--u-on:#FFFFFF;--u-soft:#E3E4F7;--u-soft2:#F2F0FB;--u-surf:#FFFFFF;--u-bg:#F5F1FA;--u-ink:#232A4D;--u-ink2:#3D4670;--u-mid:#5F6890;--u-hair:#E4DEF1;--u-hair2:#CFC8E4;
+  --ds-cbar-h:48px;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--sans:var(--font);--serif:var(--font);--font-display:var(--font);--mono:var(--font);
+}
+html,body{background:linear-gradient(180deg,#ece8f7 0,#f6f2fa 240px,#f6f2fa 100%) fixed}
+body{font-family:var(--font)}
+#ew-bar{position:fixed;left:0;right:0;top:0;height:var(--ds-cbar-h);z-index:60;display:flex;align-items:center;gap:10px;padding:0 14px;padding-top:env(safe-area-inset-top);
+  background:linear-gradient(90deg,#34407e,#6b6fb8 45%,#c79fc4 80%,#f3c9b6);color:#fff;box-shadow:0 6px 20px rgba(40,30,80,.16)}
+#ew-bar a,#ew-bar button{color:#fff;font:inherit;font-size:13px;font-weight:600;background:none;border:0;cursor:pointer;text-decoration:none;min-height:44px;display:inline-flex;align-items:center;padding:0 8px;border-radius:10px}
+#ew-bar .ew-brand{font-size:15px;font-weight:800;letter-spacing:.01em;padding-left:2px}
+#ew-bar .ew-brand span{font-weight:500;opacity:.9;margin-left:6px}
+#ew-bar .ew-sp{flex:1}
+
+#ew-bar a,#ew-bar button{white-space:nowrap;flex:none}
+#ew-bar .ew-sp{min-width:0}
+#ew-bar .ew-sp + a{flex:0 1 auto;min-width:0;display:block;line-height:44px;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:480px){#ew-bar{gap:2px;padding-left:8px;padding-right:10px}#ew-bar a,#ew-bar button{font-size:12px;padding:0 6px}#ew-bar .ew-brand{font-size:14px}#ew-bar .ew-brand span{margin-left:4px}#ew-bar #ew-out{padding:0 10px}}
+@media (max-width:350px){#ew-bar .ew-sp + a{display:none}}
+#ew-bar #ew-out{color:#2A2F66;background:rgba(255,255,255,.3);border:1px solid rgba(255,255,255,.6)!important;color:#fff;padding:0 12px;min-height:34px;border-radius:999px}
+#cb-menu{display:none!important;font-size:19px!important;padding:0 6px!important}
+@media(max-width:900px){#cb-menu{display:inline-flex!important}}
+body{padding-top:var(--ds-cbar-h)}
+.ew-beta{margin-top:8px;font-size:10.5px;line-height:1.7;color:var(--ink-3)}
+.ew-beta a{color:inherit;text-decoration:underline}
+#ew-gate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px 16px;background:linear-gradient(#3c54a8,#6c7ecf 42%,#b7a9dc 68%,#eec4d2 84%,#fde6c4) fixed}
+body.ew-gated>.app,body.ew-gated>.fab,body.ew-gated>.mobile-bar{display:none!important}
+.ew-gate-in{width:min(420px,100%);background:rgba(255,255,255,.94);border-radius:22px;padding:28px 22px;text-align:center;color:#26303a;box-shadow:0 18px 48px rgba(35,42,77,.28)}
+.ew-gate-k{font-size:12px;font-weight:700;letter-spacing:.08em;color:#4a60b4;text-transform:uppercase}
+.ew-gate-in h1{font-size:20px;margin:10px 0 8px;line-height:1.3}
+.ew-gate-in p{font-size:14px;line-height:1.6;margin:0 0 18px;color:#4a5568}
+.ew-gate-b{display:grid;gap:10px}
+.ew-gate-b button,.ew-gate-b a{min-height:48px;border-radius:999px;font:inherit;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}
+.ew-gate-b button{border:0;background:#3c54a8;color:#fff}
+.ew-gate-b a{border:1px solid #cfc8e4;color:#3c54a8;background:#fff}
+[data-act="advice-to-community"],.sw-row:has([data-k="communityPublic"]){display:none!important}
+#ew-units{display:block;margin:0 0 8px;padding:8px 10px;min-height:36px;border:1px solid var(--line-2);border-radius:10px;background:var(--card);color:var(--ink-2);font:inherit;font-size:11px;font-weight:600;text-align:left;cursor:pointer;width:100%}
+
+.ds-hubgrid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important}
+@media(min-width:900px){.ds-hubgrid{grid-template-columns:repeat(4,1fr)!important}}
+.ds-hubc{position:relative;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;gap:4px!important;min-height:132px;padding:14px 14px 16px!important;border-radius:20px!important;text-align:left!important;background:var(--card)!important;border:1px solid var(--line)!important;box-shadow:0 8px 22px -18px rgba(35,42,77,.45)}
+.ds-hubc>i{display:none!important}
+.ds-hubc>b{font-size:15px!important;line-height:1.3!important;color:var(--ink)!important;margin-top:8px}
+.ds-hubc>span:not(.ew-ic){font-size:12px!important;line-height:1.45!important;color:var(--ink-3)!important}
+.ds-hubc .ew-ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:#E3E4F7;color:#3C54A8;flex:0 0 auto}
+.ds-hubc[data-ewi="1"] .ew-ic{background:#F6DDE6;color:#A2476B}
+.ds-hubc[data-ewi="2"] .ew-ic{background:#DDEFE4;color:#2E7D5B}
+.ds-hubc[data-ewi="3"] .ew-ic{background:#FCEBCB;color:#9C6B12}
+.ds-hubc[data-ewi="4"] .ew-ic{background:#E9E0F6;color:#6E58B8}
+.ds-hubc[data-ewi="5"] .ew-ic{background:#DCEBF7;color:#2B5C96}
+.ds-hubc:active{transform:scale(.985)}
+
+input[type=date],input[type=time],input[type=datetime-local],input[type=month]{-webkit-appearance:none;appearance:none;display:block;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;text-align:left}
+input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left;margin:0}
+.field,.grid2>*{min-width:0}
+.field .input,.field input,.field select,.field textarea{max-width:100%;box-sizing:border-box}
+.field input[type=number],.field input.input{width:100%!important}
+
+
+#ew-bar #ew-ds{border:1px solid rgba(255,255,255,.6)!important;border-radius:999px;min-height:34px;padding:0 12px}
+#ew-bar #ew-ds .l{display:none}
+@media (min-width:640px){#ew-bar #ew-ds .l{display:inline}}
+@media (max-width:480px){#ew-bar #ew-ds{padding:0 9px}}
+@media (max-width:350px){#ew-bar #ew-ds{display:none}}
+@media (max-width:380px){#ew-bar a,#ew-bar button{font-size:11px;padding:0 5px}#ew-bar #ew-ds{padding:0 7px}#ew-bar #ew-out{padding:0 8px}#ew-bar .ew-sp + a{flex:none;overflow:visible}#ew-bar .ew-brand{font-size:13px}}

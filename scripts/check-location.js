@@ -4,7 +4,7 @@
    3) latitude/longitude 같은 좌표 이름이 허용 목록 밖의 화면 코드에 나타나지 않는다. 위반하면 실패(종료코드 1) → 새 위치 기능은 법적 검토(위치정보법) 뒤에 허용 목록을 고친다. */
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
-const SKIP = new Set(['node_modules', '.git', '.next', 'out', '_site', '_staging', 'datasmith-asset', 'datasmith-asset-src', 'vendor', 'intro-media', 'sql', 'docs', 'policies', 'scripts']);
+const SKIP = new Set(['node_modules', 'attic', '.git', '.next', 'out', '_site', '_staging', 'datasmith-asset', 'datasmith-asset-src', 'vendor', 'intro-media', 'sql', 'docs', 'policies', 'scripts']);
 const ALLOW = new Set(['pet/js/walkgps.js', 'workout/flows.js']);
 const SINK = /(fetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket|\.rpc\s*\(|\.insert\s*\(|\.upsert\s*\(|\.update\s*\(|\.from\s*\()/;
 const COORD = /(\.coords\b|\blatitude\b|\blongitude\b|\bpt\.lat\b|\bpt\.lon\b|\b(?:a|b)\.lat\b|\b(?:a|b)\.lon\b|\bLAT\b|\bLNG\b)/;

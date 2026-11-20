@@ -1,0 +1,40 @@
+# 다락 (attic/) — 지금은 쓰지 않지만 나중에 꺼내 볼 것
+
+집(家)의 다락처럼, 지금 서비스하지 않는 기능을 한곳에 모아 둡니다. 2026-11-20 대표 지시 「분산되면 나중에 찾기 어렵다 — 추후에 쓸 만한 개발한 기능은 다 한곳에」.
+
+- 이 폴더는 **배포하지 않습니다**(.github/workflows/pages.yml 의 `--exclude='/attic'`). 사이트에 보이지 않고 저장소에만 있습니다.
+- 여기에 넣어도 **이용자 기록은 지우지 않습니다**. 서버 표 · 함수는 그대로 두고, 화면 · 코드만 옮깁니다.
+- 새로 넣을 때는 이 파일 맨 아래 「목록」에 한 줄을 더합니다: 이름 · 넣은 날 · 무엇인지 · 다시 꺼내는 법.
+
+## 목록
+
+### 1. Everwalk — `everwalk/` (2026-11-20)
+반려동물을 떠나보낸 보호자를 위한 별도 서비스. everwalk.app 주소는 반납했고, 가입자는 0명.
+
+| 폴더 · 파일 | 무엇 |
+|---|---|
+| `meadow-src/` | Rainbow Meadow(3D 들판) 원본 — 예전 `pet/everwalk/` |
+| `build-tools/` | everwalk.app 을 만드는 도구 — 예전 `scripts/everwalk/`. Tailstar(2D 달리기 게임) 원본 `tailstar.kr.html`, 첫 화면 `branch.html`, Everwalk Care 를 만들던 `care_build.py` · `care/` 포함 |
+| `site-2026-11-20/` | 주소를 반납하기 전 마지막으로 올라가 있던 everwalk.app 완성본 그대로(Everwalk Care · 들판 · Tailstar 모두). 그냥 열어 보려면 이 폴더에서 `python3 -m http.server` |
+| `admin-everwalk.html` | 관리자 「everwalk.app 관리」 화면(트래픽 · 가입 · 평가) — 예전 저장소 맨 위 |
+| `pet-everwalk-move.js` | Everwalk 계정이 가록 돌봄에 들어올 때 「정보를 불러오시겠습니까?」를 묻던 안내 — 예전 `pet/js/` |
+
+남아 있는 것(옮기지 않음): 서버의 everwalk_* 표 · 함수(기록 보관), 공개 저장소 kdt92bg7g9-dot/everwalk(완성본만, 지금은 들판 · Tailstar 판), 처리방침 3-1 의 Everwalk 한 줄.
+
+다시 꺼내는 법:
+1. `meadow-src/` → `pet/everwalk/`, `build-tools/` → `scripts/everwalk/`, `pet-everwalk-move.js` → `pet/js/everwalk-move.js` 로 되돌리고 pet/index.html 에 그 스크립트 줄을 다시 넣음(맨 위 `return;` 줄은 지움).
+2. 새 주소를 정한 뒤 `build-tools/build.py` 의 주소 · 주소 잠금 허용 목록을 바꾸고, Everwalk Care 까지 열려면 `CARE = True`.
+3. `scripts/everwalk` 에서 `npm install` → `python3 scripts/everwalk/build.py <everwalk 저장소 경로>`.
+4. 가입을 다시 받기 전에 Everwalk 전용 약관 · 처리방침부터(가록 약관에는 Everwalk 를 적지 않기로 함).
+
+### 참고 — 저장소 제자리에 「닫음」으로 둔 화면 (옮기지 않음)
+아래는 다른 코드 · 점검 도구가 주소를 함께 쓰고 있어 파일을 그대로 두고 맨 위 「닫음」 한 줄로만 막아 두었습니다. 다시 열 때는 그 한 줄과 `datasmith-closed.js` 의 CLOSED 목록만 되돌립니다. 저장된 기록은 2027-01-19 까지 보관합니다(그날 삭제는 대표 「실행해」 뒤에만).
+
+| 화면 | 위치 | 닫은 날 |
+|---|---|---|
+| 공방(크레딧 · 상점 · 칭호 · 기록 챌린지) | `workshop/` | 2026-11-19 |
+| 커뮤니티 | `community/` | 2026-11-19 |
+| 메모지 | `diary/` | 2026-11-19 |
+| 버전 관리 | `version.html` | 2026-11-19 |
+| 예전 가계부 · 계획서 · 매출 화면(장부로 묶음) | `asset/` · `project/` · `business/` | 2026-11-19 (주소로는 열림) |
+| 이력서 · 스포츠 | `cv/` · `workout/` | 2026-12-19 저절로 닫힘 예정 |

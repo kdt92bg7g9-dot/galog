@@ -4,7 +4,7 @@
    상표 등록이 끝나고 대표님이 알려 주면, 이 검사를 새 규칙(DATASMITH® 표기 + 등록 링크)에 맞게 바꿉니다. */
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
-const SKIP = new Set(['node_modules', '.git', 'datasmith-asset-src', 'sql', 'scripts', 'docs', 'netlify', '_site']);
+const SKIP = new Set(['node_modules', 'attic', '.git', 'datasmith-asset-src', 'sql', 'scripts', 'docs', 'netlify', '_site']);
 const EXT = /\.(html|js|css|json|md|txt|svg|webmanifest|xml)$/i;
 const RE = /®|&reg;|&#0*174;|&#x0*ae;|\\u00ae/i;
 const SELF_OK = new Set(['CHANGELOG.md', 'OPERATING_RULES.md', 'README.md', 'SECURITY.md']);
