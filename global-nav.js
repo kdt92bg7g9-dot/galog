@@ -1151,7 +1151,8 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
       'html[data-ds-skin][data-ds-theme="light"]{--sk-bg:var(--u-bg,#F4F3EF);--sk-ink:var(--u-ink,#1A1A1D);--sk-surf:var(--u-surf,#FFFFFF);--sk-hair:var(--u-hair,rgba(10,10,11,.12));--sk-mid:var(--u-mid,#6B6B6E)}',
       'html[data-ds-skin]{--ds-cbar-h:58px!important}',
       /* 2026-11-19 대표 지시(본문도 가계부 모양으로): 서비스마다 다르던 바탕 물감을 걷고 가계부와 같은 바탕 하나로 */
-      'html[data-ds-skin][data-ds-theme="light"]{--sk-bg:#F4F3EF}html[data-ds-skin][data-ds-theme="light"] body{background:#F4F3EF!important;background-image:none!important}',
+      /* 2026-11-20 대표 「돌봄 반려동물은 왜 배경색이 달라」: 옛 고정값(#F4F3EF) 대신 장부 · 육아와 같은 가록 바탕(--u-bg, garok-colors.css) */
+      'html[data-ds-skin][data-ds-theme="light"]{--sk-bg:var(--u-bg,#F3EEE3)}html[data-ds-skin][data-ds-theme="light"] body{background:var(--u-bg,#F3EEE3)!important;background-image:none!important}',
       /* 2026-11-19 대표 지시(본문도 가계부 모양으로): 단추 · 입력칸 · 카드 · 아래쪽 떠 있는 단추를 가계부와 같은 모양으로 — 둥근 모서리 12 · 그림자 없음 · 가는 테두리 */
       'html[data-ds-skin] :is(#app,#view,main,.main,.app) :is(.btn,.btn-primary,.btn-line,.btn-ghost){border-radius:12px!important;box-shadow:none!important;background-image:none!important;letter-spacing:-.01em!important;text-transform:none!important}',
       'html[data-ds-skin] :is(#app,#view,main,.main,.app) :is(.btn-sm,.btn--sm,.btn.sm){border-radius:10px!important}',

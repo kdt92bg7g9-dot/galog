@@ -1,3 +1,7 @@
+## v3.53.324 — Matching Care background (2026-11-20)
+
+- The Care pet screens now use the same background color as Ledger and Baby.
+
 ## v3.53.323 — Tidier notifications and first-time setup (2026-11-20)
 
 - Old trial and access notices no longer appear in your notifications or unread count.

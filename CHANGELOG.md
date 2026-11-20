@@ -1,3 +1,7 @@
+## v3.53.324 (2026-11-20, 대표 「반려동물은 왜 배경색이 달라 · super admin 바로가기는 왜 어떤 화면엔 없어」)
+- 원인: global-nav.js 스킨 CSS 가 바탕을 옛 고정값 #F4F3EF(회색빛)로 !important 덮음 → var(--u-bg)(가록 #F3EEE3)로. global-nav 를 싣는 화면(반려동물 · 홈 · 내 계정 등) 모두 같은 바탕.
+- 관리자 바로가기(datasmith-adminlink.js)는 global-nav.js 가 불러오는데, 장부(/semteo/) · 육아(/baby/) · 돌봄 고르기(/care/)는 global-nav 를 싣지 않아 빠져 있었음 → 세 화면에 직접 실음(care 는 supabase 도 함께).
+
 ## v3.53.323 (2026-11-20, 대표 「저거 왜 뜨는 거야」 · 「분홍 바탕 원인 찾아」)
 - 옛 알림 감춤 확대(datasmith-os.js N_OLD · global-nav.js POP_OLD): 「이용 권한이 추가됐습니다」 · 무료 체험 · 「DATASMITH에 오신 것을 환영」 · 플랜. 화면에서만 감추고 저장된 알림은 그대로. 안 읽음 숫자도 감춘 것만큼 뺌.
   hello@galog.kr 은 10:28 UTC 가입 — sql/1231 실행 전이라 옛 알림 6건이 생겼음(트리거는 지금 가록 환영 한 통만).
