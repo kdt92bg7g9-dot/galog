@@ -190,6 +190,7 @@ html[data-semteo][data-ds-theme="dark"] .fab{color:#141019}
 .sheet{padding-top:0;max-height:90vh;max-height:90dvh}
 .sheet>.grip{margin-top:12px;margin-bottom:-8px}
 .sh-h{position:sticky;top:0;z-index:3;background:var(--u-surf);margin:0 -20px;padding:12px 20px 8px}
+.sh-h{flex-shrink:0}   /* 창이 꽉 차도 머리 부분이 눌리지 않게(2026-11-20 — 계정 창에서 동그라미 · 이름이 아래 줄을 덮던 것) */
 .sh-h .x{flex:none;min-width:44px;min-height:44px}
 
 /* 머리줄의 알림 단추(2026-11-19) */

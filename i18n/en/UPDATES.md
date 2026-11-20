@@ -1,3 +1,9 @@
+## v3.53.297 — BETA badge and account sheet fixes (2026-11-20)
+
+- The BETA badge now also shows on Ledger, Baby and the Care chooser.
+- Fixed the account sheet header covering the menu below it.
+- The Terms and Privacy Policy now open with a note that the service is called Galog (contents unchanged).
+
 ## v3.53.296 — Baby now looks like Ledger and Pets (2026-11-20)
 
 - The Baby Today screen now opens with one-line entry and a Frequently used row; the buttons you tap most move to the front.
