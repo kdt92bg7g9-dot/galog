@@ -1,3 +1,6 @@
+## v3.53.279 — Edit or delete recent one-line entries (2026-11-20)
+
+- Tap “Edit” next to Recent under the input box to move a phrase into the box and edit it, or tap ✕ to delete it. You can also type “(phrase) delete.”
 ## v3.53.278 — The December 16 Terms and Privacy Policy now match the current screens (2026-11-20)
 
 - Services are now named Ledger and Care, and the Privacy Policy adds the permissions the app uses (camera and photos, location, notifications) and the account deletion page. No new information is collected.

@@ -1086,14 +1086,37 @@
   function rcScope() { return /^\/(pet|care)(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) ? 'pet' : 'led'; }
   function rcAll() { try { var o = JSON.parse(ls(RCK) || 'null'); return (o && typeof o === 'object') ? o : {}; } catch (e) { return {}; } }
   function rcAdd(t) { t = String(t || '').trim().slice(0, 80); if (t.length < 2) return; var o = rcAll(), k = rcScope(), L = (o[k] || []).filter(function (x) { return x !== t; }); L.unshift(t); o[k] = L.slice(0, 8); ls(RCK, JSON.stringify(o)); rcPaint(); }
+  /* 최근 기록 수정 · 삭제(2026-11-20 대표 「수정 삭제도 여기서 가능하게」): 「수정」을 누르면 칩마다 ✕(삭제)가 생기고, 칩을 누르면 입력 칸으로 옮겨 고쳐 쓸 수 있습니다.
+     한 줄로 「(최근 기록 문구) 수정 · 삭제」라고 적어도 됩니다 — 같은 이름의 내 기록이 있으면 그 기록이 먼저입니다. */
+  var RCE = false;
+  function rcDel(t) { var o = rcAll(), k = rcScope(); o[k] = (o[k] || []).filter(function (x) { return x !== t; }); if (!o[k].length) delete o[k]; ls(RCK, JSON.stringify(o)); rcPaint(); }
+  function rcCmd(raw) {
+    var m = /^(.+?)\s*(수정|고치기|고쳐(?:\s*줘)?|삭제|지우기|지워(?:\s*줘)?)$/.exec(String(raw || '').trim()); if (!m) return null;
+    var t = m[1].trim(), L = rcAll()[rcScope()] || [], hit = null;
+    for (var i = 0; i < L.length; i++) if (L[i].toLowerCase() === t.toLowerCase()) { hit = L[i]; break; }
+    if (!hit) return null;
+    if (window.DS_LOCAL_CMD) { var lc = null; try { lc = window.DS_LOCAL_CMD(raw, true); } catch (e) { lc = null; } if (lc) return null; }
+    var nm = t.split(/\s+/)[0].toLowerCase(); try { if (recItems().some(function (x) { return String(x.n || '').toLowerCase() === t.toLowerCase() || String(x.n || '').toLowerCase() === nm; })) return null; } catch (e) {}
+    return { t: hit, del: /삭제|지우|지워/.test(m[2]) };
+  }
   function rcPaint() {
     var bx = document.getElementById('ds-qa-recent'); if (!bx) return;
     var L = rcAll()[rcScope()] || [];
+    if (!L.length) RCE = false;
     bx.hidden = !L.length;
-    bx.innerHTML = L.length ? '<span class="lb">최근 기록</span><span class="cs">' + L.map(function (t) { return '<button type="button" data-rc="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') + '<button type="button" class="cl" data-rc-clear="1" aria-label="최근 기록 모두 삭제">모두 삭제</button></span>' : '';
+    var X = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    bx.innerHTML = L.length ? '<span class="lh"><span class="lb">최근 기록</span><button type="button" class="ed" data-rc-edit="1" aria-pressed="' + RCE + '" data-ds-new="2026-11-20">' + (RCE ? '완료' : '수정') + '</button></span>'
+      + (RCE ? '<span class="sub2">문구를 누르면 입력 칸에서 수정할 수 있고, ✕ 를 누르면 삭제합니다.</span>' : '')
+      + '<span class="cs">' + L.map(function (t) { return RCE ? '<span class="ch"><button type="button" data-rc-fix="' + esc(t) + '">' + esc(t) + '</button><button type="button" class="x" data-rc-del="' + esc(t) + '" aria-label="「' + esc(t) + '」 삭제">' + X + '</button></span>' : '<button type="button" data-rc="' + esc(t) + '">' + esc(t) + '</button>'; }).join('')
+      + (RCE ? '<button type="button" class="cl" data-rc-clear="1" aria-label="최근 기록 모두 삭제">모두 삭제</button>' : '') + '</span>' : '';
   }
   function go(raw) {
     raw = String(raw || '').trim(); if (!raw || busy) return;
+    var rk = rcCmd(raw);
+    if (rk) { var iR = document.getElementById('ds-qa-in'); rcDel(rk.t);
+      if (rk.del) { if (iR) iR.value = ''; return say('「' + esc(rk.t) + '」을(를) 최근 기록에서 삭제했습니다'); }
+      if (iR) { iR.value = rk.t; try { iR.focus(); iR.setSelectionRange(rk.t.length, rk.t.length); } catch (e) {} }
+      return say('수정한 뒤 「기록」을 누르시길 바랍니다'); }
     rcAdd(raw);
     /* 그 화면이 먼저 알아듣는 한 줄 명령(장부 semteo/app.js · 돌봄 pet/js/onecmd.js — 열기 · 만들기 · 고치기 · 지우기) */
     if (window.DS_LOCAL_CMD) { var lc = null; try { lc = window.DS_LOCAL_CMD(raw, false); } catch (e) { lc = null; } if (lc) { var i0 = document.getElementById('ds-qa-in'); if (i0) i0.value = ''; say('→ ' + esc(String(lc))); return; } }
@@ -1107,6 +1130,7 @@
     ['점심 9,000원', '장부 · 지출 칸 채우기'], ['내일 3시 치과', '캘린더 · 내일 오후 3시 알림'], ['축의금 10만원', '장부 · 주고받은 돈'], ['우유 사기', '캘린더 · 오늘 메모']];
   function preview(v) {
     v = String(v || '').trim(); if (!v) return say(base());
+    var rk0 = rcCmd(v); if (rk0) return say('→ <b>최근 기록 「' + esc(rk0.t) + '」 ' + (rk0.del ? '삭제' : '수정') + '</b>');
     if (window.DS_LOCAL_CMD) { var lp = null; try { lp = window.DS_LOCAL_CMD(v, true); } catch (e) { lp = null; } if (lp) return say('→ <b>' + esc(String(lp)) + '</b>'); }
     var r = memApply(v, classify(v)), t = r.top;
     say((r.fixed.length ? '<span class="fx">' + esc(r.fixed.join(', ')) + '</span> ' : '') + (r.ambiguous ? '기록을 누르면 어디에 남길지 선택합니다' : '→ <b>' + esc(t.svc === 'memo' ? '캘린더 메모' : SVC_KO[t.svc]) + '</b> · ' + esc(t.label) + (locked(t) ? ' <span class="lk">지금 플랜에 없음</span>' : '')));
@@ -1175,7 +1199,8 @@
       ["점심 수정", "edit lunch", "장부 메모의 첫 낱말 + 수정 — 가장 최근 그 기록", null, ""],
       ["김민수 축의금 수정", "edit Alex wedding gift", "경조사 이름 + 수정·삭제 — 그 사람의 최근 기록", null, ""],
       ["보리 급여 수정", "edit Bori food", "반려동물 기록을 수정하거나 삭제할 수 있는 목록", null, ""],
-      ["가을 이사 계획 수정", "edit Fall move plan", "계획 이름 + 수정 — 그 계획의 수정 창", null, ""]]],
+      ["가을 이사 계획 수정", "edit Fall move plan", "계획 이름 + 수정 — 그 계획의 수정 창", null, ""],
+      ["점심 9,000원 삭제", "delete lunch $12", "최근 기록 칩의 문구 + 수정 · 삭제 — 입력 칸 아래 최근 기록에서", null, ""]]],
     ["scr", "화면·설정 바로 가기", [
       ["장부 예산 정하기", "budget limits", "기능 이름 + 열기·정하기·설정 — 그 화면으로 바로", null, ""],
       ["치과 일정 내일로 옮겨", "move dentist to tomorrow", "내 일정 이름 + 날짜 — 날짜를 바꾸는 칸을 열어 둡니다", null, ""],
@@ -1467,10 +1492,13 @@
     var orc = document.getElementById('ds-qa-recent'); if (orc) orc.remove();
     var rc = document.createElement('div'); rc.id = 'ds-qa-recent'; rc.hidden = true; rc.setAttribute('data-ds-new', '2026-11-19'); msg.parentNode.insertBefore(rc, msg.nextSibling); if (MNT && MNT.splice) MNT.splice(3, 0, rc);   /* 자리를 옮겨 붙일 때도 안내 글 바로 아래에 */
     if (!document.getElementById('ds-qa-rc-css')) { var rs = document.createElement('style'); rs.id = 'ds-qa-rc-css';
-      rs.textContent = '#ds-qa-recent{display:flex;flex-direction:column;gap:6px;margin:10px 0 0;text-align:left}#ds-qa-recent[hidden]{display:none}#ds-qa-recent .lb{font-size:12.5px;font-weight:700;color:var(--u-mid)}#ds-qa-recent .cs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}#ds-qa-recent .cs::-webkit-scrollbar{display:none}#ds-qa-recent button{flex:none;min-height:40px;max-width:220px;padding:0 14px;border-radius:999px;border:1px solid var(--u-hair2);background:var(--u-surf);color:var(--u-ink);font:inherit;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}#ds-qa-recent button.cl{border-color:transparent;background:none;color:var(--u-mid);font-size:12.5px;padding:0 8px}';
+      rs.textContent = '#ds-qa-recent{display:flex;flex-direction:column;gap:6px;margin:10px 0 0;text-align:left}#ds-qa-recent[hidden]{display:none}#ds-qa-recent .lb{font-size:12.5px;font-weight:700;color:var(--u-mid)}#ds-qa-recent .cs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}#ds-qa-recent .cs::-webkit-scrollbar{display:none}#ds-qa-recent button{flex:none;min-height:40px;max-width:220px;padding:0 14px;border-radius:999px;border:1px solid var(--u-hair2);background:var(--u-surf);color:var(--u-ink);font:inherit;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}#ds-qa-recent button.cl{border-color:transparent;background:none;color:var(--u-mid);font-size:12.5px;padding:0 8px}#ds-qa-recent .lh{display:flex;align-items:center;justify-content:space-between;gap:8px}#ds-qa-recent button.ed{min-height:32px;padding:0 12px;font-size:12.5px;font-weight:700;color:var(--u-acc);border-color:var(--u-hair2)}#ds-qa-recent .sub2{font-size:12.5px;color:var(--u-mid)}#ds-qa-recent .ch{flex:none;display:inline-flex;align-items:center;border:1px solid var(--u-hair2);border-radius:999px;background:var(--u-surf);padding-right:4px}#ds-qa-recent .ch button{border:0;background:none}#ds-qa-recent .ch button.x{min-width:36px;min-height:36px;padding:0;display:grid;place-items:center;color:var(--u-mid)}';
       document.head.appendChild(rs); }
     rc.addEventListener('click', function (e) {
-      if (e.target.closest('[data-rc-clear]')) { var o = rcAll(); delete o[rcScope()]; ls(RCK, JSON.stringify(o)); rcPaint(); return; }
+      if (e.target.closest('[data-rc-clear]')) { var o = rcAll(); delete o[rcScope()]; ls(RCK, JSON.stringify(o)); RCE = false; rcPaint(); return; }
+      if (e.target.closest('[data-rc-edit]')) { RCE = !RCE; rcPaint(); return; }
+      var dl = e.target.closest('[data-rc-del]'); if (dl) { rcDel(dl.getAttribute('data-rc-del')); return; }
+      var fx = e.target.closest('[data-rc-fix]'); if (fx) { var tf = fx.getAttribute('data-rc-fix'); rcDel(tf); inp.value = tf; preview(tf); say('수정한 뒤 「기록」을 누르시길 바랍니다'); try { inp.focus(); inp.setSelectionRange(tf.length, tf.length); } catch (er) {} return; }
       var b = e.target.closest('[data-rc]'); if (!b) return;
       inp.value = b.getAttribute('data-rc'); preview(inp.value); try { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } catch (er) {}
     });

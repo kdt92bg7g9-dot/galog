@@ -1383,7 +1383,7 @@
  "항목 고르기": "Choose an item",
  "기록 분석 보기 — 누르면 아래에 펼쳐집니다": "Record analysis — tap to expand below",
  "<span class=\"mv\" data-dsf-mv=\"-1\" role=\"button\" aria-label=\"앞으로\">‹</span><span class=\"mv r\" data-dsf-mv=\"1\" role=\"button\" aria-label=\"뒤로\">›</span>": "",
- "완료": "",
+ "완료": "Done",
  "모두 접기": "Collapse all",
  "모두 펼치기": "Expand all",
  "커뮤니티 정책에 맞지 않는 표현(욕설·비방·위협)이 포함되어 있습니다. 표현을 바꿔 다시 등록해 주시길 바랍니다.": "It includes language that goes against the community policy (abuse, insults, threats). Please reword and post again.",
@@ -5540,5 +5540,14 @@
  "가록(Galog) 앱과 웹사이트(galog.kr)는 같은 계정을 씁니다. 아래 방법 가운데 하나로 회원 탈퇴를 하시면 계정과 기록이 삭제됩니다. 앱을 지운 뒤에도 이 화면에서 삭제를 요청하실 수 있습니다.": "The Galog app and website (galog.kr) use the same account. Deleting your account in either of the ways below removes your account and records. You can request deletion from this page even after uninstalling the app.",
  "1. 앱이나 웹에서 직접 탈퇴": "1. Delete it yourself in the app or on the web",
  "로그인하고 회원 탈퇴하기": "Sign in and delete my account",
- "가입하신 이메일 주소에서 <a href=\"mailto:hello@galog.kr?subject=%EA%B0%80%EB%A1%9D%20%ED%9A%8C%EC%9B%90%20%ED%83%88%ED%87%B4%20%EC%9A%94%EC%B2%AD\"><b>hello@galog.kr</b></a> 으로 제목 「가록 회원 탈퇴 요청」 메일을 보내 주시길 바랍니다. 본인 확인을 마친 뒤 지체 없이 삭제하고 결과를 알려 드립니다.": "From the email address you signed up with, send an email to <a href=\"mailto:hello@galog.kr?subject=Galog%20account%20deletion%20request\"><b>hello@galog.kr</b></a> with the subject “Galog account deletion request.” After verifying it’s you, we’ll delete your account without delay and let you know."
+ "가입하신 이메일 주소에서 <a href=\"mailto:hello@galog.kr?subject=%EA%B0%80%EB%A1%9D%20%ED%9A%8C%EC%9B%90%20%ED%83%88%ED%87%B4%20%EC%9A%94%EC%B2%AD\"><b>hello@galog.kr</b></a> 으로 제목 「가록 회원 탈퇴 요청」 메일을 보내 주시길 바랍니다. 본인 확인을 마친 뒤 지체 없이 삭제하고 결과를 알려 드립니다.": "From the email address you signed up with, send an email to <a href=\"mailto:hello@galog.kr?subject=Galog%20account%20deletion%20request\"><b>hello@galog.kr</b></a> with the subject “Galog account deletion request.” After verifying it’s you, we’ll delete your account without delay and let you know.",
+ "<span class=\"lh\"><span class=\"lb\">최근 기록</span><button type=\"button\" class=\"ed\" data-rc-edit=\"1\" aria-pressed=\"": "<span class=\"lh\"><span class=\"lb\">Recent</span><button type=\"button\" class=\"ed\" data-rc-edit=\"1\" aria-pressed=\"",
+ "<span class=\"sub2\">문구를 누르면 입력 칸에서 수정할 수 있고, ✕ 를 누르면 삭제합니다.</span>": "<span class=\"sub2\">Tap a phrase to edit it in the input box, or tap ✕ to delete it.</span>",
+ "」 삭제\">": "” delete\">",
+ "<button type=\"button\" class=\"cl\" data-rc-clear=\"1\" aria-label=\"최근 기록 모두 삭제\">모두 삭제</button>": "<button type=\"button\" class=\"cl\" data-rc-clear=\"1\" aria-label=\"Delete all recent entries\">Delete all</button>",
+ "」을(를) 최근 기록에서 삭제했습니다": "” was deleted from recent entries",
+ "수정한 뒤 「기록」을 누르시길 바랍니다": "Edit it, then tap “Record”",
+ "→ <b>최근 기록 「": "→ <b>Recent entry “",
+ "점심 9,000원 삭제": "lunch $12 delete",
+ "최근 기록 칩의 문구 + 수정 · 삭제 — 입력 칸 아래 최근 기록에서": "A recent-entry phrase + edit or delete — from Recent under the input box"
 }
