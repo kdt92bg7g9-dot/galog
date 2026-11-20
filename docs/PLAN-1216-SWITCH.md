@@ -14,7 +14,7 @@
 2. policies/upcoming/*-2026-12-16.html → policies/terms.html·privacy.html (「미리 알려 드리는 새 판」 상자 지우고, 이력의 「시행 예정」 → 「현재 판」, 11/21판 링크 → archive).
 3. datasmith-consent.js VER · login CONSENT_VER → 2026-12-16 (다시 동의). **CHANGES 는 같은 파일의 `CHANGES_1216` 으로 바꾼다**(2026-11-20 대표 지시 — 11/21판 목록의 체험 · 이용 코드 · Everwalk 설명을 빼고 12/16판 「바뀐 점」과 같게. 광고 한 줄도 이미 들어 있음).
 4. 운영 SQL(1180 다시 매긴 것) — 대표 「실행해」 뒤.
-5. sql/1185 공지 내리기(rollback 파일), UPDATES(한·영).
+5. sql/1185 공지 내리기(rollback 파일 — 대표 2026-11-20 23:39 미리 승인 「12월 16일 당일 홈 공지 내리기 ㄱㄱ」, id 37a804d3 한 줄만 is_active=false · 예약 작업이 함), UPDATES(한·영).
 
 ## 대표 정정(2026-11-16 20:50)
 - **7일 무료 체험에 Business 를 넣지 않는다.** 체험은 지금처럼 Business 제외 모든 서비스. 스테이징 1180 의 「체험·모든 서비스에 Business 포함」 부분은 옮기지 않는다(Business 는 이용 코드로만).
