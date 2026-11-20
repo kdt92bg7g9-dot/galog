@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "kr.galog.app",
+    "sha256_cert_fingerprints": ["8E:21:66:9F:7F:99:B3:13:2C:A9:B9:35:5E:4C:B3:C9:A1:51:66:19:57:50:88:46:D5:4F:22:C4:E8:0A:7F:E0"]
+  }
+}]
