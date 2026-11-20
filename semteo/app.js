@@ -767,13 +767,17 @@
   }
   /* 공간마다 「함께 쓰는 사람」(2026-11-20 대표 「탄비네 대상자는 누구고 리즈네 대상자는 누구인지 모르겠어」):
      가족 공간의 사람은 그 공간 장부(biz_members)로만 보여 줍니다 — 대시보드 · 관리 · 설정 모두 같은 카드. 예전 「내 장부 보여 주기」(계정 전체)는 「나 › 설정」으로 옮김 */
+  /* 「공간 초대」와 「계정 연결의 장부 스위치」 차이(2026-11-20 대표 「이 설명을 시스템 안에 i 버튼으로」) — 내 계정 › 함께 쓰기의 ⓘ 와 같은 글 */
+  var SHTIP = '<b>공간 초대 · 장부의 가족 · 사업 공간</b><br>「우리 가족」 같은 공간 하나에 사람을 초대해 그 공간 장부만 함께 기록합니다. 내 「나」 장부는 「내 장부에서 공유」로 고른 기록만 올라갑니다.<br><br><b>계정 연결의 장부 스위치 · 내 계정 › 함께 쓰기</b><br>예전 방식입니다. 켜면 내 장부 전체를 그 사람에게 보여 주고(보기만), 공간과는 상관이 없습니다. 돌봄 함께 쓰기 · 주고받은 돈 공유는 이 연결을 씁니다.';
+  var SHTIP_BTN = '<button type="button" data-shtip="1" aria-label="공간 초대와 계정 연결의 차이 설명 보기" style="width:24px;height:24px;min-width:24px;border-radius:50%;border:1.5px solid var(--u-hair2);background:var(--u-surf);color:var(--u-ink2);font:700 13px/1 inherit;font-style:italic;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;position:relative" data-ds-new="2026-11-20">i</button>';
+  function shTip() { openSheet('<div class="sh-h"><b>함께 쓰는 방법 두 가지</b>' + XB + '</div><div class="card" style="gap:6px;font-size:14.5px;line-height:1.6">' + SHTIP + '</div><a class="btn ghost" href="/account.html#share" style="text-align:center">내 계정 › 함께 쓰기 열기</a>'); }
   function famMemCard(sp) {
     if (!sp || sp.kind !== 'fam') return '';
     if (!sp.led) return '<div class="card" style="gap:6px"><b style="font-size:16px">' + esc(sp.name) + ' · 함께 쓰는 사람</b><span class="sub">이 공간의 장부를 먼저 만들면 사람을 초대할 수 있습니다. 대시보드에서 「장부 만들기」를 누르시길 바랍니다.</span></div>';
     if (sp.led !== X.pid) return '<div class="card" style="align-items:center;padding:20px"><span class="sub">' + esc(sp.name) + '의 사람을 불러오는 중입니다</span></div>';
     var prof = X.profiles.filter(function (p) { return p.id === X.pid; })[0] || {}, owner = prof.user_id === UID;
     var mem = [{ uid: prof.user_id, n: prof.user_id === UID ? (ME.name || '나') : '만든 분' }].concat((X.bizMem || []).filter(function (m) { return m.user_id && m.user_id !== prof.user_id; }).map(function (m) { return { uid: m.user_id, n: m.display_name || '구성원' }; }));
-    return '<div class="card" style="gap:0"><div class="row" style="padding-bottom:8px"><b style="font-size:15px">' + esc(sp.name) + ' · 함께 쓰는 사람 ' + mem.length + '명</b>' + (owner ? '<button type="button" class="pill" data-addmem="fam">+ 초대하기</button>' : '') + '</div>'
+    return '<div class="card" style="gap:0"><div class="row" style="padding-bottom:8px"><b style="font-size:15px;display:inline-flex;align-items:center;gap:6px">' + esc(sp.name) + ' · 함께 쓰는 사람 ' + mem.length + '명' + SHTIP_BTN + '</b>' + (owner ? '<button type="button" class="pill" data-addmem="fam">+ 초대하기</button>' : '') + '</div>'
       + mem.map(function (m) { return '<div class="row" style="border-top:1px solid var(--u-hair);padding:10px 0;justify-content:flex-start;gap:12px">' + memAv(String(m.n).charAt(0)) + '<b>' + esc(m.n) + (m.uid === UID && m.n !== '나' ? ' (나)' : '') + '</b>' + (m.uid === prof.user_id ? '<span class="chip" style="background:var(--s-fam-soft);color:var(--s-fam)">만든 사람</span>' : '') + '</div>'; }).join('')
       + (mem.length < 2 ? '<span class="sub" style="padding:8px 0;border-top:1px solid var(--u-hair)">아직 나 혼자 쓰는 공간입니다.</span>' : '')
       + '<span class="sub" style="padding-top:8px;border-top:1px solid var(--u-hair)">여기 있는 사람만 「' + esc(sp.name) + '」 장부를 함께 봅니다. 다른 가족 공간과 사람이 섞이지 않습니다. 초대받은 분은 장부에서 「수락」을 누르면 참여합니다.</span></div>';
@@ -2721,6 +2725,7 @@
     if (b.hasAttribute('data-dodispose')) return doDispose(b);
     if (b.hasAttribute('data-toasset')) return bookToAsset(b);
     if (b.hasAttribute('data-a2b')) return assetToBook(b.getAttribute('data-a2b'));
+    if (b.hasAttribute('data-shtip')) return shTip();
     if (b.hasAttribute('data-newasset')) return editAsset(null);
     if (b.hasAttribute('data-egive')) return editGive(b.getAttribute('data-egive'));
     if (b.hasAttribute('data-ebiz')) return editBiz(b.getAttribute('data-ebiz'));

@@ -112,6 +112,8 @@
     return b;
   }
   document.addEventListener('click', function (e) { if (pop && !(e.target.closest && e.target.closest('#dsi-pop,.dsi'))) hidePop(); }, true);
+  /* 화면 코드가 직접 넣는 ⓘ: <button class="dsi" data-tip="설명(HTML)">i</button> — 누르면 같은 말풍선(2026-11-20) */
+  document.addEventListener('click', function (e) { var b = e.target && e.target.closest ? e.target.closest('.dsi[data-tip]') : null; if (!b) return; e.preventDefault(); e.stopPropagation(); b.__tip = b.getAttribute('data-tip'); if (popBtn === b) hidePop(); else showPop(b); }, true);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hidePop(); }, true);
   document.addEventListener('click', function (e) {
     var b = e.target && e.target.closest ? e.target.closest('[data-glv-go]') : null; if (!b) return;

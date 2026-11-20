@@ -1,3 +1,6 @@
+## v3.53.269 — An ⓘ explains the two ways to share a ledger (2026-11-20)
+
+- Added an ⓘ button next to “People in this space” in the Ledger and next to the Ledger row in Account › Share. Tap it to see how space invites differ from linked accounts.
 ## v3.53.268 — Record an item as an expense (2026-11-20)
 
 - On an item’s screen in the Ledger, tap “Record as expense” to fill in an expense form with its purchase price, date, and name. Check the category and payment method, then save.
