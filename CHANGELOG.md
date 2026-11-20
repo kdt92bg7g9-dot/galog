@@ -1,3 +1,5 @@
+- (운영 실행 2026-11-20 23:35, 대표 「실행해」) sql/1234 · sql/1235 운영 적용(1235 는 바꾸기 전 함수 7개를 ds_fn_backup_1235 에 보관 후 세 묶음으로), Edge Function link-mail 새로 올림(verify_jwt=false). 확인: 대표 계정으로 ds_link_list · ds_share_auto_get(people) · biz_family_invites_mine · ds_link_invite_create 호출 성공(되돌림 트랜잭션), 보안 권고 새 ERROR 없음. 12월 16일판 전환 예약 작업(클라우드)의 지시문에 CHANGES_1216 · login CONSENT_VER · 홈 공지는 보고만 을 더함.
+
 ## v3.53.344 (2026-11-20, 대표 선택 「작은 글씨 없애기」)
 - welcome.html 첫 화면 큰 제목 위 작은 글씨(「家.log · 집의 기록」)를 지움.
 
