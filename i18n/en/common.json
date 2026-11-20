@@ -5707,5 +5707,6 @@
  "백업 파일을 메일로 받기": "Get the backup file by email",
  "Android 앱 비공개 테스트": "Android app closed test",
  "참여 신청 · 테스트 안내": "Sign up · Test details",
- "#bellBtn,#cb-bell,[aria-label=\"알림\"],[aria-label=\"알림 센터로 이동\"]": "="
+ "#bellBtn,#cb-bell,[aria-label=\"알림\"],[aria-label=\"알림 센터로 이동\"]": "=",
+ "계속 이 화면이 보이면 ": "If you keep seeing this screen, please contact "
 }

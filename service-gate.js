@@ -51,7 +51,7 @@
     var p1 = site ? '<span style="white-space:pre-wrap">' + escH(reason || '관리팀이 이 서비스 이용을 잠시 제한했습니다.') + '</span>' : net ? '네트워크가 불안정하거나 서버가 잠시 응답하지 않는 것일 수 있습니다. 이용 권한과는 관계없습니다.' : free ? '지금 쓰는 입문 등급에서는 이 기능을 쓸 수 없습니다.'
                   : '이 서비스를 쓸 수 있는 권한이 아직 없습니다.';
     var p2 = site ? '자세한 내용은 ' + MAILTO + '에 문의해 주시길 바랍니다.' : net ? '잠시 뒤 다시 해 주시길 바랍니다. 계속 안 되면 다른 네트워크(Wi-Fi/LTE)로 해 보시길 바랍니다.' : free ? '플랜을 업그레이드하면 더 많은 서비스와 기능을 쓸 수 있습니다.'
-                  : '이 서비스를 쓰려면 플랜 등급을 올리거나 ' + MAILTO + '로 이용 권한을 요청해 주시길 바랍니다.';
+                  : '계속 이 화면이 보이면 ' + MAILTO + '에 문의해 주시길 바랍니다.'   /* 플랜 종료(2026-11-19) — 플랜 안내 문구 없앰(2026-11-20 QA) */;
     var btns = site
       ? '<button type="button" id="ds-gate-back" style="font:inherit;font-size:14px;font-weight:700;min-height:46px;padding:12px 16px;border-radius:12px;border:1px solid #F4F3EF;background:#F4F3EF;color:#0A0A0B;cursor:pointer">돌아가기</button>'
         + '<a href="/" id="ds-gate-home" style="display:flex;align-items:center;justify-content:center;font:inherit;font-size:14px;font-weight:600;min-height:46px;padding:12px 16px;border-radius:12px;border:1px solid rgba(244,243,239,.42);background:transparent;color:#F4F3EF;text-decoration:none">홈으로 가기</a>'
@@ -63,7 +63,7 @@
         + '<button type="button" id="ds-gate-back" style="font:inherit;font-size:14px;font-weight:600;min-height:46px;padding:12px 16px;border-radius:12px;border:1px solid rgba(244,243,239,.42);background:transparent;color:#F4F3EF;cursor:pointer">돌아가기</button>'
       : '<button type="button" id="ds-gate-back" style="font:inherit;font-size:14px;font-weight:700;min-height:46px;padding:12px 16px;border-radius:12px;border:1px solid #F4F3EF;background:#F4F3EF;color:#0A0A0B;cursor:pointer">이전 화면으로</button>'
         + '<a href="/" id="ds-gate-home" style="display:flex;align-items:center;justify-content:center;font:inherit;font-size:14px;font-weight:600;min-height:46px;padding:12px 16px;border-radius:12px;border:1px solid rgba(244,243,239,.42);background:transparent;color:#F4F3EF;text-decoration:none">홈으로 가기</a>'
-        + '<a href="/account.html#plans" id="ds-gate-up" style="display:flex;align-items:center;justify-content:center;font:inherit;font-size:14px;font-weight:600;min-height:46px;padding:12px 16px;border-radius:12px;border:1px solid rgba(244,243,239,.42);background:transparent;color:#F4F3EF;text-decoration:none">플랜 업그레이드하러 가기</a>';
+
     document.body.innerHTML =
       '<div id="ds-gate-block" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;padding-top:calc(24px + env(safe-area-inset-top));margin:0;background:#0A0A0B;color:#F4F3EF;font-family:\'Pretendard Variable\',Pretendard,\'Apple SD Gothic Neo\',\'Malgun Gothic\',system-ui,sans-serif;box-sizing:border-box">'
       + '<div style="max-width:430px;width:100%;text-align:center">'

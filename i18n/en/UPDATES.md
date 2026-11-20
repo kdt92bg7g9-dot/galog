@@ -1,3 +1,7 @@
+## v3.53.326 — Notice wording cleanup (2026-11-20)
+
+- Removed old pricing wording from the access notice screen.
+
 ## v3.53.325 — Full check-up and fixes (2026-11-20)
 
 - Fixed the pet name and type not being saved on first setup. First setup now asks only for a name and type.
