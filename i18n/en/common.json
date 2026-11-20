@@ -5627,5 +5627,21 @@
  "육아 기록은 기본으로 지금 쓰는 기기에 저장됩니다. 따로 동의하시면 계정에도 저장되어 여러 기기와 초대한 가족이 함께 보실 수 있습니다. 수첩은 지금처럼 기기에서 만듭니다.": "By default, baby records stay on the device you use. If you give separate consent, they are also saved to your account so you can see them on other devices and with family you invite. The book is still made on your device.",
  "네트워크 문제로 서비스 정보를 불러오지 못했습니다. 연결 상태를 확인해 주시길 바랍니다.": "We couldn't load your service info because of a network problem. Please check your connection.",
  "서비스 정보를 불러오지 못했습니다 — ": "We couldn't load your service info — ",
- "돈 쓰는 일도, 아이를 돌보는 일도<br>한 집의 하루입니다": "Spending money, caring for little ones —<br>it's all one home's day"
+ "돈 쓰는 일도, 아이를 돌보는 일도<br>한 집의 하루입니다": "Spending money, caring for little ones —<br>it's all one home's day",
+ "이어지는 기록": "Connected records",
+ "돌봄에 남긴 일이<br>장부로 이어집니다": "What you log in Care<br>carries over to Ledger",
+ "계정 하나로 쓰기 때문에, 한쪽에 남긴 기록을 다른 쪽에서 다시 적지 않아도 됩니다.": "One account runs both, so you never have to write the same thing twice.",
+ "<small style=\"color:var(--care)\">돌봄 · 반려동물</small><b>병원 다녀온 기록</b><span>진료비 45,000원</span>": "<small style=\"color:var(--care)\">Care · Pets</small><b>Vet visit</b><span>Vet bill $45</span>",
+ "<small style=\"color:var(--fam)\">장부</small><b>지출</b><span>분류 「반려동물」</span>": "<small style=\"color:var(--fam)\">Ledger</small><b>Expense</b><span>Category \"Pets\"</span>",
+ "병원 기록에 비용을 적으면 장부 지출로도 남길지 묻습니다. 칸을 채워 드리고, 저장은 장부에서 확인한 뒤 누르시면 됩니다.": "When you add a cost to a vet visit, we ask whether to log it in Ledger too. We fill in the fields, and you save it after checking in Ledger.",
+ "<small style=\"color:var(--care)\">돌봄 · 육아</small><b>출산 준비 할 일</b><span>카시트 준비</span>": "<small style=\"color:var(--care)\">Care · Baby</small><b>Birth prep task</b><span>Get a car seat</span>",
+ "<small style=\"color:var(--fam)\">장부</small><b>계획 · 지출</b><span>분류 「육아」</span>": "<small style=\"color:var(--fam)\">Ledger</small><b>Plan · Expense</b><span>Category \"Baby\"</span>",
+ "출산 예정일에 맞춘 할 일이 장부의 계획이 되고, 할 일마다 쓴 돈이 그 계획과 내 장부에 함께 모입니다.": "Tasks timed to your due date become a Ledger plan, and what you spend on each task adds up in that plan and in your own ledger.",
+ "<small style=\"color:var(--care)\">돌봄 · 육아</small><b>날짜가 있는 일</b><span>출산 예정일 · 병원 예약</span>": "<small style=\"color:var(--care)\">Care · Baby</small><b>Things with a date</b><span>Due date · Doctor visit</span>",
+ "<small style=\"color:var(--fam)\">장부</small><b>캘린더</b><span>결제일과 한 달력에</span>": "<small style=\"color:var(--fam)\">Ledger</small><b>Calendar</b><span>On one calendar with bills</span>",
+ "고르신 날짜는 장부 캘린더에 들어가, 결제일 · 갚을 날과 함께 한 달력에서 봅니다.": "Dates you choose go onto the Ledger calendar, alongside payment dates and money you owe.",
+ "<small style=\"color:var(--fam)\">장부</small><b>이번 달 육아비</b><span>지출 분류 「육아」</span>": "<small style=\"color:var(--fam)\">Ledger</small><b>This month's baby costs</b><span>Expense category \"Baby\"</span>",
+ "<small style=\"color:var(--care)\">돌봄 · 육아</small><b>육아 기록 열기</b><span>바로 이동</span>": "<small style=\"color:var(--care)\">Care · Baby</small><b>Open baby records</b><span>Go straight there</span>",
+ "장부에서 이번 달 육아비를 보다가 바로 육아 기록으로 넘어갑니다. 이어짐은 양쪽으로 열려 있습니다.": "While looking at this month's baby costs in Ledger, you can jump straight to your baby records. It works both ways.",
+ "장부로 넘기는 것은 이용자가 고를 때만, 돈 · 날짜 · 이름만입니다. 진료 내용이나 증상, 약 이름은 넘기지 않습니다.": "Only what you choose is sent to Ledger: amounts, dates and names. Medical details, symptoms and medicine names are never sent."
 }

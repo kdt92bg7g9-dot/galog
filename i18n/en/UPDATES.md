@@ -1,3 +1,7 @@
+## v3.53.312 — "Connected records" on the intro page (2026-11-20)
+
+- The intro page now shows how vet bills, birth prep and dates you log in Care carry over to Ledger.
+
 ## v3.53.311 — Android app closed test sign-up (2026-11-20)
 
 - Ahead of our Google Play launch, we are looking for people to join a closed test of the Android app. Signing up is optional and you can cancel at any time.

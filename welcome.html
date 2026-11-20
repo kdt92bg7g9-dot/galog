@@ -100,6 +100,25 @@ h2{margin:0;font-size:clamp(28px,3.6vw,42px);line-height:1.3}
 .foot a{color:var(--mid)}.foot .ls{display:flex;gap:20px;flex-wrap:wrap}
 @media (max-width:720px){.three{grid-template-columns:1fr}.fill{grid-template-columns:repeat(3,minmax(0,1fr))}.svc{padding:26px}.svc ul{grid-template-columns:1fr 1fr}.nav{gap:16px}.nav a:not(.go){display:none}.hero{padding-top:20px;gap:40px}}
 
+/* 장부 · 돌봄 이어짐(2026-11-20 대표 「연동되어 있다는 걸 표현하는 란」) */
+.lnk{padding-top:8px;padding-bottom:96px;display:flex;flex-direction:column;gap:28px}
+.lnk .hd{display:flex;flex-direction:column;gap:12px;text-align:center;align-items:center}
+.lnk .hd p{margin:0;font-size:17px;line-height:1.75;color:var(--ink2);max-width:620px;word-break:keep-all}
+.flows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.fl{background:var(--surf);border:1px solid var(--hair);border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.fl .ends{display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr);align-items:center;gap:8px}
+.fl .end2{background:var(--bg);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.fl .end2 small{font-size:12px;font-weight:800;letter-spacing:.04em}
+.fl .end2 b{font-size:15px;line-height:1.4;word-break:keep-all}
+.fl .end2 span{font-size:13px;color:var(--mid);word-break:keep-all}
+.fl .ar{position:relative;height:2px;background:var(--hair2);border-radius:2px}
+.fl .ar::after{content:"";position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left:7px solid var(--hair2)}
+.fl .ar i{position:absolute;top:-3px;left:0;width:8px;height:8px;border-radius:50%;background:var(--acc);animation:flow 2.2s cubic-bezier(.5,0,.5,1) infinite}
+@keyframes flow{0%{transform:translateX(0);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateX(44px);opacity:0}}
+.fl p{margin:0;font-size:14.5px;line-height:1.65;color:var(--ink2);word-break:keep-all}
+.lnk .nt{margin:0;text-align:center;font-size:14px;color:var(--mid);line-height:1.7;word-break:keep-all}
+@media (max-width:720px){.flows{grid-template-columns:1fr}.fl{padding:18px}.fl .ends{grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr);gap:6px}.fl .end2{padding:11px 12px}.fl .end2 b{font-size:14.5px}.fl .end2 span{font-size:12.5px}@keyframes flow{0%{transform:translateX(0);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateX(24px);opacity:0}}}
+@media (prefers-reduced-motion:reduce){.fl .ar i{animation:none;left:40%}}
 /* ── 움직임(2026-11-20 대표 「애니메이션 효과도 기깔나게」) — translate · scale · opacity 만, 「동작 줄이기」면 모두 끔 ── */
 @keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
 @keyframes floaty{0%,100%{transform:translateY(0) rotate(-1.2deg)}50%{transform:translateY(-14px) rotate(.6deg)}}
@@ -251,6 +270,19 @@ h2{margin:0;font-size:clamp(28px,3.6vw,42px);line-height:1.3}
       <li><b>성장 · 첫 순간</b><span>키 · 몸무게와 사진 일기</span></li>
     </ul>
   </article>
+</section>
+
+<section id="link" class="wrap lnk" data-ds-new="2026-11-20">
+  <div class="hd rv"><span class="kick" style="color:var(--acc)">이어지는 기록</span>
+    <h2 class="serif">돌봄에 남긴 일이<br>장부로 이어집니다</h2>
+    <p>계정 하나로 쓰기 때문에, 한쪽에 남긴 기록을 다른 쪽에서 다시 적지 않아도 됩니다.</p></div>
+  <div class="flows">
+    <div class="fl rv d1"><div class="ends"><div class="end2"><small style="color:var(--care)">돌봄 · 반려동물</small><b>병원 다녀온 기록</b><span>진료비 45,000원</span></div><div class="ar" aria-hidden="true"><i></i></div><div class="end2"><small style="color:var(--fam)">장부</small><b>지출</b><span>분류 「반려동물」</span></div></div><p>병원 기록에 비용을 적으면 장부 지출로도 남길지 묻습니다. 칸을 채워 드리고, 저장은 장부에서 확인한 뒤 누르시면 됩니다.</p></div>
+    <div class="fl rv d2"><div class="ends"><div class="end2"><small style="color:var(--care)">돌봄 · 육아</small><b>출산 준비 할 일</b><span>카시트 준비</span></div><div class="ar" aria-hidden="true"><i></i></div><div class="end2"><small style="color:var(--fam)">장부</small><b>계획 · 지출</b><span>분류 「육아」</span></div></div><p>출산 예정일에 맞춘 할 일이 장부의 계획이 되고, 할 일마다 쓴 돈이 그 계획과 내 장부에 함께 모입니다.</p></div>
+    <div class="fl rv d3"><div class="ends"><div class="end2"><small style="color:var(--care)">돌봄 · 육아</small><b>날짜가 있는 일</b><span>출산 예정일 · 병원 예약</span></div><div class="ar" aria-hidden="true"><i></i></div><div class="end2"><small style="color:var(--fam)">장부</small><b>캘린더</b><span>결제일과 한 달력에</span></div></div><p>고르신 날짜는 장부 캘린더에 들어가, 결제일 · 갚을 날과 함께 한 달력에서 봅니다.</p></div>
+    <div class="fl rv d4"><div class="ends"><div class="end2"><small style="color:var(--fam)">장부</small><b>이번 달 육아비</b><span>지출 분류 「육아」</span></div><div class="ar" aria-hidden="true"><i></i></div><div class="end2"><small style="color:var(--care)">돌봄 · 육아</small><b>육아 기록 열기</b><span>바로 이동</span></div></div><p>장부에서 이번 달 육아비를 보다가 바로 육아 기록으로 넘어갑니다. 이어짐은 양쪽으로 열려 있습니다.</p></div>
+  </div>
+  <p class="nt rv">장부로 넘기는 것은 이용자가 고를 때만, 돈 · 날짜 · 이름만입니다. 진료 내용이나 증상, 약 이름은 넘기지 않습니다.</p>
 </section>
 
 <section id="book" class="wrap book" style="padding-top:96px;padding-bottom:24px" data-ds-new="2026-11-20">
