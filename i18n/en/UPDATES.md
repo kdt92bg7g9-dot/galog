@@ -1,3 +1,6 @@
+## v3.53.343 — Cleaner welcome page type (2026-11-20)
+
+- The welcome page now uses one clean typeface, the same as inside the app.
 ## v3.53.342 — Add from your connections (2026-11-20)
 
 - "Add" in a Ledger space now lets you pick from people you're already connected with.
