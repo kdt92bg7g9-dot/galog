@@ -145,3 +145,17 @@ html.bk-on { overflow: hidden; }
 .bb-ask { gap: 10px; border: 1.5px solid var(--sp); background: var(--sp-soft); }
 .toast.on { pointer-events: auto; }
 [data-fg][hidden] { display: none !important; }
+
+/* 한 줄 기록 · AI로 한꺼번에 넣기 (2026-11-20) */
+.bb-ql { gap: 8px; }
+.bb-ql-row { display: flex; gap: 8px; }
+.bb-ql-row input { flex: 1; min-width: 0; min-height: 48px; border: 1.5px solid var(--u-hair2); border-radius: 12px; padding: 0 14px; font: inherit; font-size: 16px; background: var(--u-surf); color: var(--u-ink); }
+.bb-ql-row .btn { flex: none; min-width: 72px; }
+.bb-ql .lnk { display: inline; padding: 0; min-height: 0; font-weight: 700; color: var(--sp); text-decoration: underline; background: none; border: 0; font: inherit; cursor: pointer; }
+.bb-steps { margin: 4px 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14.5px; }
+.bb-steps b { display: block; } .bb-steps span { color: var(--u-mid); font-size: 13.5px; }
+/* 「출산 · 육아 전환」은 기록이 아니라 기록장을 바꾸는 단추 — 색을 달리합니다(2026-11-20 대표 지시) */
+.bb-big button.conv { background: var(--sp); border-color: var(--sp); color: var(--u-on); }
+.bb-big button.conv i { background: var(--u-surf); color: var(--sp); }
+.bb-ql .bb-ql-row input { width: auto; flex: 1 1 0; }
+.bb-ql .bb-ql-row .btn { width: auto; flex: 0 0 auto; padding: 0 20px; min-height: 48px; }

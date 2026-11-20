@@ -122,7 +122,7 @@
     var feeds = td.filter(function (e) { return /^(breast|bottle|solid)$/.test(e.type) && !e.run; }).length, ml = td.filter(function (e) { return e.type === 'bottle' || e.type === 'pump'; }).reduce(function (a, e) { return a + (+e.ml || 0); }, 0);
     var dpc = td.filter(function (e) { return e.type === 'diaper'; }).length, slm = td.filter(function (e) { return e.type === 'sleep' && !e.run; }).reduce(function (a, e) { return a + ((e.end || e.t) - e.t); }, 0);
     var last = function (lab, e, extra) { return '<div><span>' + lab + '</span><b>' + (e ? '<span data-live="' + (e.end || e.t) + '"></span>' : '-') + '</b><span>' + (e ? esc(extra(e)) : '아직 없음') + '</span></div>'; };
-    return backupCard() + hero(k)
+    return backupCard() + hero(k) + qlCard()
       + '<div class="bb-last">' + last('마지막 수유', feed, feedText) + last('마지막 기저귀', dp, function (e) { return diaperText(e); }) + (sr ? '<div style="border-color:var(--sp)"><span>자는 중</span><b data-live="' + sr.t + '" data-clock="1"></b><span>' + tm(sr.t) + '부터</span></div>' : last('마지막 잠 깸', sl, function (e) { return dur((e.end || e.t) - e.t) + ' 잠'; })) + '</div>'
       + dayBand(k)
       + '<div class="bb-big">'
@@ -137,11 +137,11 @@
   function vPregToday() {
     var k = kid(), td = D.ev.filter(function (e) { return e.kid === k.id && dk(new Date(e.t)) === TODAY; });
     var lastBody = evs('body')[0];
-    return bornAsk(k) + backupCard() + hero(k)
+    return bornAsk(k) + backupCard() + hero(k) + qlCard()
       + pregBar(k)
       + '<div class="bb-big">' + qb('body', 'body', '몸 상태') + qb('weight', 'grow', '몸무게') + qb('visit', 'visit', '진료')
       + '<button type="button" data-q="bump" data-ds-new="2026-11-20"><i>' + ICON.camera + '</i>만삭 사진</button><button type="button" data-q="scan" data-ds-new="2026-11-20"><i>' + ICON.scan + '</i>태아 사진</button>'
-      + qb('diary', 'diary', '일기') + qb('plan', 'plan', '출산 준비') + qb('album', 'book', '타임라인 · 수첩') + qb('born', 'baby', '출산 · 육아 전환') + '</div>'
+      + qb('diary', 'diary', '일기') + qb('plan', 'plan', '출산 준비') + qb('album', 'book', '타임라인 · 수첩') + '<button type="button" data-q="born" class="conv"><i>' + (ICON.baby || ICON.more) + '</i>출산 · 육아 전환</button>' + '</div>'
       + (lastBody ? '<div class="card"><div class="row"><b style="font-size:15px">최근 몸 상태</b><span class="sub">' + esc(dl(dk(new Date(lastBody.t)))) + '</span></div><span class="sub">' + esc(bodyText(lastBody)) + '</span></div>' : '')
       + planCard(k, 'birth')
       + '<div class="card"><span class="bb-note">임신 주차는 출산 예정일(또는 마지막 생리 시작일)로 계산한 참고 값입니다. 평소와 다른 증상이 있으면 다니는 병원에 바로 문의하시길 바랍니다.</span></div>'
@@ -445,6 +445,7 @@
   var SYM = ['입덧 · 메스꺼움', '두통', '부종', '허리 통증', '변비', '속쓰림', '잠 못 듦', '피로', '배 뭉침', '다리 저림'];
   function form(type, e, pre) {
     S.edit = { type: type, id: e ? e.id : null };
+    S.qlAt = null;
     var t = e ? e.t : null, h = '';
     /* 수유 한 단추(2026-11-20 대표 지시 「모유 · 분유 · 유축 · 이유식을 하나로, 맨 위에 모유」): 맨 위에서 종류를 고르고, 모유면 쪽 · 시간, 나머지는 양을 적습니다 */
     if (type === 'feed') { var lf = D.ev.filter(function (x) { return x.kid === kid().id && /^(breast|bottle|pump|solid)$/.test(x.type) && !x.run; }).sort(function (a, b) { return b.t - a.t; })[0], fk0 = lf ? lf.type : 'breast';
@@ -489,7 +490,7 @@
     var t = whenOf(), v = function (id) { var el = $(id); return el ? String(el.value || '').trim() : ''; };
     if (type === 'breast') { e.side = segv('side') || 'L'; var mn = num(v('fMin'));
       if (isNew && how === 'timer') { e.t = Date.now(); e.run = true; }
-      else { e.t = isNew ? Date.now() - Math.max(0, mn || 0) * 60000 : t; e.run = false; e.end = mn > 0 ? e.t + mn * 60000 : null; } }
+      else { e.t = isNew ? (S.qlAt || Date.now() - Math.max(0, mn || 0) * 60000) : t; e.run = false; e.end = mn > 0 ? e.t + mn * 60000 : null; } }
     else if (type === 'bottle') { var bk = segv('bk') || segv('fk') || 'bottle'; e.type = bk; var q = num(v('fMl')); if (bk === 'solid') { e.g = q; e.ml = null; } else { e.ml = q; e.g = null; } e.food = v('fFood'); e.t = t; if (bk !== 'solid' && !(q > 0)) return toast('양을 적어 주시길 바랍니다'); }
     else if (type === 'diaper') { e.kindD = segv('dk') || 'pee'; e.memo = v('fMemo'); e.t = t; }
     else if (type === 'sleep') { var sm = num(v('fMin')); e.t = t; e.end = t + Math.max(0, sm || 0) * 60000; e.run = false; }
@@ -611,6 +612,11 @@
     if (b.hasAttribute('data-bookprint')) { try { window.print(); } catch (e) {} return; }
     if (b.hasAttribute('data-bookclose')) return bookClose();
     if (b.hasAttribute('data-calchk')) { var cb = b; cb.disabled = true; var cday = cb.getAttribute('data-calchk'); calAdd(cday, '아기 병원 일정').then(function (ok) { if (ok) { var a = document.createElement('a'); a.className = 'lnk'; a.href = CALGO(cday); a.textContent = '캘린더에서 보기 ›'; a.style.fontSize = '12.5px'; cb.replaceWith(a); return; } cb.textContent = '넣지 못했습니다'; if (!ok) { cb.disabled = false; toast('로그인이 끝났거나 2단계 인증이 필요합니다. 장부를 한 번 연 뒤 다시 해 주시길 바랍니다'); } }); return; }
+    if (b.hasAttribute('data-ql')) return qlGo();
+    if (b.hasAttribute('data-bulk')) return bulkForm();
+    if (b.hasAttribute('data-bulkcopy')) return copyText(bulkPrompt());
+    if (b.hasAttribute('data-bulkcheck')) return bulkCheck();
+    if (b.hasAttribute('data-bulkput')) return bulkPut();
     if (b.hasAttribute('data-q')) { closeSheet(); return quick(b.getAttribute('data-q')); }
     if (b.hasAttribute('data-ev')) { var e = D.ev.filter(function (x) { return x.id === b.getAttribute('data-ev'); })[0]; if (!e) return; if (e.run) { if (e.type === 'kick') return quick('kick'); return quick(e.type); } if (e.type === 'contr') return form('contr', e); var ft = /^(bottle|pump|solid)$/.test(e.type) ? 'bottle' : e.type; return form(ft, e); }
     if (b.hasAttribute('data-save')) return doSave(b.getAttribute('data-save'));
@@ -627,6 +633,153 @@
   });
   document.addEventListener('keydown', function (ev) { if (ev.key !== 'Escape') return; if ($('bookWrap') && !$('bookWrap').hidden) return bookClose(); if (!$('sheetWrap').hidden) closeSheet(); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { TODAY = dk(new Date()); render(); } });
+
+
+  /* ---------- 한 줄 기록 · AI로 한꺼번에 넣기 (2026-11-20 대표 지시 「돌봄(육아)에도 넣어야지」 — 장부 · 반려동물과 같은 방식) ----------
+     한 줄: 알맞은 기록 창을 칸을 채운 채로 엽니다. 저장은 이용자가 누릅니다(「잠들었어요」만 큰 단추와 같이 바로 시작).
+     한꺼번에: AI가 돌려준 결과를 붙여 넣으면 종류마다 세어 보여 주고, 「넣기」를 눌러야 이 기기에 저장합니다. 있던 기록은 바꾸지 않고 같은 기록은 빼고 넣습니다. */
+  function qlCard() {
+    var pg = kid() && kid().kind === 'preg';
+    return '<div class="card bb-ql" data-ds-new="2026-11-20"><b style="font-size:15px">한 줄로 기록</b>'
+      + '<div class="bb-ql-row"><input id="bbQ" type="text" maxlength="80" enterkeyhint="done" autocomplete="off" placeholder="' + (pg ? '예: 몸무게 58.4 · 입덧 · 정기 검진' : '예: 분유 120 · 기저귀 대변 · 열 37.8') + '" aria-label="한 줄로 기록"><button type="button" class="btn sp" data-ql="1">기록</button></div>'
+      + '<span class="sub">알맞은 창이 칸을 채운 채로 열립니다. 확인하고 저장하시면 됩니다. <button type="button" class="lnk" data-bulk="1">AI로 한꺼번에 넣기</button></span></div>';
+  }
+  function qlTime(t) {
+    var now = Date.now(), m;
+    if ((m = /(\d{1,3})\s*분\s*전/.exec(t))) return { at: now - (+m[1]) * 60000, raw: m[0] };
+    if ((m = /(\d{1,2})\s*시간\s*전/.exec(t))) return { at: now - (+m[1]) * 3600000, raw: m[0] };
+    if ((m = /(새벽|오전|오후|아침|낮|저녁|밤)?\s*(\d{1,2})\s*시(?!간)(?:\s*(반)|\s*(\d{1,2})\s*분)?/.exec(t))) {
+      var h = +m[2], mi = m[3] ? 30 : m[4] ? +m[4] : 0, ap = m[1] || '';
+      if (h > 23 || mi > 59) return null;
+      if (/오후|저녁|밤/.test(ap) && h < 12) h += 12; if (/새벽|오전|아침/.test(ap) && h === 12) h = 0;
+      var d = new Date(); d.setHours(h, mi, 0, 0);
+      if (!ap && h <= 12 && d.getTime() > now + 300000 && h + 12 < 24) { var d2 = new Date(d); d2.setHours(h + 12); if (d2.getTime() <= now + 300000) d = d2; }
+      if (!ap && h < 12 && d.getTime() <= now - 12 * 3600000) d.setHours(h + 12);
+      if (d.getTime() > now + 300000) d.setDate(d.getDate() - 1);
+      return { at: d.getTime(), raw: m[0] };
+    }
+    return null;
+  }
+  function qlParse(raw) {
+    var t = String(raw || '').replace(/\s+/g, ' ').trim(), pg = kid() && kid().kind === 'preg';
+    if (!t) return null;
+    var w = qlTime(t), r = w ? t.replace(w.raw, ' ') : t, o = { fill: {}, seg: {}, at: w ? w.at : null };
+    var n = function (re) { var m = re.exec(r); return m ? m[1] : ''; }, num1 = n(/(\d+(?:\.\d+)?)/);
+    var mins = (function () { var h = n(/(\d+(?:\.\d+)?)\s*시간/), mm = n(/(\d+)\s*분/); var v = (h ? +h * 60 : 0) + (mm ? +mm : 0); return v ? String(Math.round(v)) : ''; })();
+    if (pg) {
+      if (/만삭|배\s*사진/.test(r)) { o.type = 'bump'; o.fill.fTitle = r.trim(); return o; }
+      if (/초음파|태아\s*사진/.test(r)) { o.type = 'scan'; o.fill.fTitle = r.trim(); return o; }
+      if (/진료|검진|병원|산부인과/.test(r)) { o.type = 'visit'; o.fill.fMemo = r.trim(); return o; }
+      if (/일기|첫\s/.test(r)) { o.type = 'diary'; o.fill.fTitle = r.replace(/일기/, '').trim(); return o; }
+      if (/몸무게|체중|kg|키로/.test(r) && num1) { o.type = 'body'; o.pre = 'weight'; o.fill.fKg = num1; return o; }
+      if (/입덧|부종|붓|두통|피곤|기분|몸\s*상태|혈압|어지/.test(r)) { o.type = 'body'; o.fill.fMemo = r.trim(); var bp = /(\d{2,3})\s*\/\s*(\d{2,3})/.exec(r); if (bp) o.fill.fBp = bp[1] + '/' + bp[2]; return o; }
+      return null;
+    }
+    if (/모유|젖|직수/.test(r) && !/유축/.test(r)) { o.type = 'breast'; var sd = /왼/.test(r) ? 'L' : /오른/.test(r) ? 'R' : /양/.test(r) ? 'B' : ''; if (sd) o.seg.side = sd; if (mins) o.fill.fMin = mins; return o; }
+    if (/유축/.test(r)) { o.type = 'bottle'; o.pre = 'pump'; if (num1) o.fill.fMl = num1; return o; }
+    if (/이유식/.test(r)) { o.type = 'bottle'; o.pre = 'solid'; var g = n(/(\d+)\s*(?:g|그램)/); if (g) o.fill.fMl = g; var fd = r.replace(/이유식|\d+\s*(?:g|그램)?/g, ' ').replace(/\s+/g, ' ').trim(); if (fd) o.fill.fFood = fd; return o; }
+    if (/분유|젖병|우유/.test(r)) { o.type = 'bottle'; o.pre = 'bottle'; var ml = n(/(\d+)\s*(?:ml|mL|cc|씨씨|미리)?/); if (ml) o.fill.fMl = ml; return o; }
+    if (/기저귀|소변|대변|응가|똥|쉬(?!었)/.test(r)) { o.type = 'diaper'; var poo = /대변|응가|똥/.test(r), pee = /소변|쉬(?!었)/.test(r); o.seg.dk = poo && pee ? 'both' : poo ? 'poo' : 'pee'; return o; }
+    if (/잠들|재웠|자기\s*시작/.test(r) && !mins) { o.quick = 'sleep'; return o; }
+    if (/깼|일어났/.test(r) && !mins && running('sleep')) { o.quick = 'sleep'; return o; }
+    if (/잠|잤|수면|낮잠/.test(r)) { o.type = 'sleep'; if (mins) o.fill.fMin = mins; return o; }
+    var tc = n(/(3[4-9](?:\.\d)?|4[0-2](?:\.\d)?)\s*(?:도|℃)?/);
+    if (/체온|(?<!해)열|℃|미열/.test(r) && !/해열제|시럽|약/.test(r) || (/^\s*3[4-9]\.\d\s*(?:도|℃)?\s*$/.test(r))) { o.type = 'temp'; if (tc) o.fill.fC = tc; return o; }
+    if (/약|시럽|해열제|투약|연고/.test(r)) { o.type = 'med'; var am = /(\d+(?:\.\d+)?)\s*(ml|mL|cc|정|포|방울)/.exec(r); if (am) o.fill.fAmt = am[1] + am[2]; var nm = r.replace(am ? am[0] : '', ' ').replace(/투약|먹였(?:어|음|다)?|먹임/g, ' ').replace(/\s+/g, ' ').trim(); if (nm) o.fill.fName = nm; return o; }
+    if (/접종|예방|주사/.test(r)) { o.type = 'vax'; o.fill.fName = r.replace(/예방\s*접종|접종|맞았(?:어|음|다)?|맞음/g, ' ').replace(/\s+/g, ' ').trim() || r.trim(); return o; }
+    if (/병원|소아과|진료|검진/.test(r)) { o.type = 'clinic'; o.fill.fMemo = r.trim(); return o; }
+    if (/키|cm|센치|몸무게|체중|kg|키로|머리\s*둘레/.test(r)) { o.type = 'grow';
+      var cm = n(/키\s*(\d+(?:\.\d+)?)/) || n(/(\d+(?:\.\d+)?)\s*(?:cm|센치)/), kg = n(/(?:몸무게|체중)\s*(\d+(?:\.\d+)?)/) || n(/(\d+(?:\.\d+)?)\s*(?:kg|키로)/), hd = n(/머리\s*둘레\s*(\d+(?:\.\d+)?)/);
+      if (cm) o.fill.fCm = cm; if (kg) o.fill.fKg = kg; if (hd) o.fill.fHead = hd; return o; }
+    if (/일기|첫\s|처음/.test(r)) { o.type = 'diary'; o.fill.fTitle = r.replace(/일기/, '').trim(); return o; }
+    return null;
+  }
+  function qlGo() {
+    var inp = $('bbQ'); if (!inp) return; var v = inp.value.trim(); if (!v) { inp.focus(); return toast('한 줄로 적어 주시길 바랍니다. 예: 분유 120'); }
+    var o = qlParse(v); if (!o) return toast('무엇을 기록할지 알아보지 못했습니다. 아래 큰 단추로 기록하시길 바랍니다');
+    inp.value = '';
+    if (o.quick) return quick(o.quick);
+    form(o.type, null, o.pre);
+    Object.keys(o.fill).forEach(function (id) { var el = $(id); if (el && o.fill[id] !== '') el.value = o.fill[id]; });
+    Object.keys(o.seg).forEach(function (nm) { var b = document.querySelector('[data-seg="' + nm + '"] [data-v="' + o.seg[nm] + '"]'); if (b) [].forEach.call(b.parentNode.children, function (x) { x.classList.toggle('on', x === b); }); });
+    if (o.at) { var d = new Date(o.at); if ($('fD')) $('fD').value = dk(d); if ($('fT')) $('fT').value = tm(d); }
+    if (o.at && !$('fD')) { S.qlAt = o.at; var sh = document.querySelector('#sheet .sh-h'); if (sh) sh.insertAdjacentHTML('afterend', '<span class="sub">' + esc(dl(dk(new Date(o.at))) + ' ' + tm(o.at)) + '에 시작한 것으로 기록합니다.</span>'); }
+  }
+  var BULK = { baby: [['수유 기록', '시각(YYYY-MM-DD HH:MM, 필수) · 종류(모유 · 분유 · 유축 · 이유식 중 하나, 필수) · 양(숫자, ml 또는 g) · 쪽(왼쪽 · 오른쪽 · 양쪽, 모유만) · 분(숫자, 모유만) · 재료(이유식만)'],
+      ['기저귀 기록', '시각(필수) · 종류(소변 · 대변 · 둘 다 중 하나, 필수) · 메모'], ['수면 기록', '시작(시각, 필수) · 분(숫자, 잔 시간, 필수)'], ['체온 기록', '시각(필수) · 체온(숫자, ℃, 필수) · 메모'],
+      ['투약 기록', '시각(필수) · 약 이름(필수) · 양(예: 3ml)'], ['병원 기록', '날짜(필수) · 병원 · 내용'], ['예방접종 기록', '날짜(필수) · 접종 이름(필수)'],
+      ['성장 기록', '날짜(필수) · 키cm · 몸무게kg · 머리둘레cm (숫자, 하나 이상)'], ['일기', '날짜(필수) · 제목 · 내용 (하나 이상)']],
+    preg: [['몸 상태 기록', '날짜(필수) · 몸무게kg(숫자) · 혈압(예: 115/75) · 메모'], ['진료 기록', '날짜(필수) · 내용(필수) · 다음 진료일(YYYY-MM-DD)'], ['일기', '날짜(필수) · 제목 · 내용 (하나 이상)']] };
+  function bulkPrompt() {
+    var pg = kid().kind === 'preg', L = [];
+    L.push('함께 올린 자료(엑셀 · CSV · 사진 · 메모 · 문서)에서 ' + (pg ? '임신 중 기록' : '아기 육아 기록') + '을 찾아, 아래 형식의 JSON 하나로만 답해 주시길 바랍니다. 설명 없이 JSON만, 코드 블록 하나로 답합니다.');
+    L.push(''); L.push('[형식] 기록 종류 이름을 키로, 그 종류의 기록 배열을 값으로 둡니다. 자료에 없는 종류는 빼도 됩니다.');
+    L.push(pg ? '{ "몸 상태 기록": [ { "날짜": "2026-11-01", "몸무게kg": 58.4 } ] }' : '{ "수유 기록": [ { "시각": "2026-11-01 03:20", "종류": "분유", "양": 120 } ], "기저귀 기록": [ { "시각": "2026-11-01 04:00", "종류": "소변" } ] }');
+    L.push(''); L.push('[기록 종류와 칸] 칸 이름은 아래 그대로 씁니다. 「필수」 칸이 없는 기록은 넣지 않습니다.');
+    BULK[pg ? 'preg' : 'baby'].forEach(function (x) { L.push('■ ' + x[0] + ': ' + x[1]); });
+    L.push(''); L.push('[규칙]');
+    L.push('1. 자료에 실제로 있는 값만 옮깁니다. 없는 값을 짐작해서 채우지 않습니다.');
+    L.push('2. 시각을 모르면 그날 12:00으로 적습니다. 날짜만 있는 칸은 YYYY-MM-DD 로 적습니다.');
+    L.push('3. 숫자에는 단위 · 쉼표를 붙이지 않습니다(예: 120, 37.8).');
+    L.push('4. 전화번호 · 주소 · 이메일 · 주민등록번호 같은 개인 정보는 옮기지 않습니다.');
+    return L.join('\n');
+  }
+  function bulkForm() {
+    var pg = kid().kind === 'preg';
+    openSheet('AI로 한꺼번에 넣기', '<span class="sub">' + (pg ? '몸 상태 · 진료 · 일기' : '수유 · 기저귀 · 수면 · 체온 · 투약 · 병원 · 예방접종 · 성장 · 일기') + '를 한 번에 넣습니다. 사진은 넣지 않습니다.</span>'
+      + '<ol class="bb-steps"><li><b>명령어 복사</b><span>아래 단추를 누릅니다</span></li><li><b>AI에 올리기</b><span>쓰던 엑셀 · 메모 · 사진과 복사한 명령어를 함께 AI에 올립니다</span></li><li><b>결과 붙여 넣기</b><span>AI가 돌려준 결과를 붙여 넣고 「확인하고 넣기」를 누릅니다</span></li></ol>'
+      + '<button type="button" class="btn ghost" data-bulkcopy="1">명령어 복사</button>'
+      + '<div class="fld"><textarea id="bbBulk" rows="6" placeholder="AI가 돌려준 결과를 여기에 붙여 넣습니다" style="font-size:13px"></textarea></div>'
+      + '<div id="bbBulkSum"></div><button type="button" class="btn sp" data-bulkcheck="1">확인하고 넣기</button>'
+      + '<span class="bb-note">붙여 넣으면 종류마다 세어 보여 드리고, 「넣기」를 눌러야 이 기기에 저장됩니다. 있던 기록은 바꾸지 않고, 같은 기록이 이미 있으면 빼고 넣습니다. 복사한 명령어와 올린 파일은 가록이 아니라 내가 고른 AI 서비스로 보내지며 그 서비스의 정책을 따릅니다. 건강 기록이 담긴 파일은 올리기 전에 한 번 더 살펴보시길 바랍니다.</span>');
+  }
+  function bulkTime(s, dateOnly) {
+    s = String(s == null ? '' : s).trim(); var m = /^(\d{4})[-.\/](\d{1,2})[-.\/](\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?/.exec(s); if (!m) return null;
+    var d = new Date(+m[1], +m[2] - 1, +m[3], m[4] != null ? +m[4] : 12, m[5] != null ? +m[5] : 0); if (isNaN(d) || d.getTime() > Date.now() + 864e5) return null; return d.getTime();
+  }
+  function bulkRead(txt) {
+    var s = String(txt || '').replace(/^[\s\S]*?```(?:json)?/i, '').replace(/```[\s\S]*$/, '').trim() || String(txt || '').trim(), j;
+    try { j = JSON.parse(s); } catch (e) { var a = s.indexOf('{'), b = s.lastIndexOf('}'); try { j = JSON.parse(s.slice(a, b + 1)); } catch (e2) { return null; } }
+    if (!j || typeof j !== 'object' || Array.isArray(j)) return null;
+    var pg = kid().kind === 'preg', out = [], skip = 0, g = function (r, ks) { for (var i = 0; i < ks.length; i++) if (r[ks[i]] != null && r[ks[i]] !== '') return r[ks[i]]; return ''; }, nv = function (v) { var x = num(v); return x == null ? null : x; };
+    Object.keys(j).forEach(function (key) { var rows = Array.isArray(j[key]) ? j[key] : []; var k = String(key).replace(/\s/g, '');
+      rows.forEach(function (r) { if (!r || typeof r !== 'object') { skip++; return; } var e = null, t;
+        if (!pg && /수유/.test(k)) { t = bulkTime(g(r, ['시각', '시간', '날짜'])); var kd = String(g(r, ['종류'])); var ty = /모유/.test(kd) ? 'breast' : /유축/.test(kd) ? 'pump' : /이유식/.test(kd) ? 'solid' : /분유/.test(kd) ? 'bottle' : '';
+          if (t && ty) { e = { type: ty, t: t }; var q = nv(g(r, ['양', '양ml', 'ml'])); if (ty === 'breast') { var sd = String(g(r, ['쪽'])); e.side = /왼/.test(sd) ? 'L' : /오른/.test(sd) ? 'R' : 'B'; var mn = nv(g(r, ['분', '시간(분)'])); e.run = false; e.end = mn > 0 ? t + mn * 60000 : null; } else if (ty === 'solid') { e.g = q; e.food = String(g(r, ['재료']) || '').slice(0, 40); } else { if (!(q > 0)) e = null; else e.ml = q; } } }
+        else if (!pg && /기저귀/.test(k)) { t = bulkTime(g(r, ['시각', '시간', '날짜'])); var dk2 = String(g(r, ['종류'])); if (t) e = { type: 'diaper', t: t, kindD: /둘|소변\s*·?\s*대변/.test(dk2) ? 'both' : /대변|응가/.test(dk2) ? 'poo' : 'pee', memo: String(g(r, ['메모']) || '').slice(0, 60) }; }
+        else if (!pg && /수면|잠/.test(k)) { t = bulkTime(g(r, ['시작', '시각', '시간'])); var sm = nv(g(r, ['분', '잔시간'])); if (t && sm > 0) e = { type: 'sleep', t: t, end: t + sm * 60000, run: false }; }
+        else if (!pg && /체온/.test(k)) { t = bulkTime(g(r, ['시각', '시간', '날짜'])); var c = nv(g(r, ['체온'])); if (t && c > 30 && c < 45) e = { type: 'temp', t: t, c: c, memo: String(g(r, ['메모']) || '').slice(0, 60) }; }
+        else if (!pg && /투약|약/.test(k)) { t = bulkTime(g(r, ['시각', '시간', '날짜'])); var mnm = String(g(r, ['약이름', '약 이름', '이름']) || '').slice(0, 40); if (t && mnm) e = { type: 'med', t: t, name: mnm, amount: String(g(r, ['양']) || '').slice(0, 30) }; }
+        else if (!pg && /병원/.test(k)) { t = bulkTime(g(r, ['날짜', '시각'])); if (t) e = { type: 'clinic', t: t, where: String(g(r, ['병원']) || '').slice(0, 40), memo: String(g(r, ['내용', '메모']) || '').slice(0, 120) }; }
+        else if (!pg && /접종/.test(k)) { t = bulkTime(g(r, ['날짜', '시각'])); var vn = String(g(r, ['접종이름', '접종 이름', '이름']) || '').slice(0, 40); if (t && vn) e = { type: 'vax', t: t, name: vn }; }
+        else if (!pg && /성장/.test(k)) { t = bulkTime(g(r, ['날짜', '시각'])); var cm = nv(g(r, ['키cm', '키'])), kg = nv(g(r, ['몸무게kg', '몸무게'])), hd = nv(g(r, ['머리둘레cm', '머리둘레'])); if (t && (cm != null || kg != null || hd != null)) e = { type: 'grow', t: t, cm: cm, kg: kg, head: hd }; }
+        else if (pg && /몸/.test(k)) { t = bulkTime(g(r, ['날짜', '시각'])); var bk = nv(g(r, ['몸무게kg', '몸무게'])), bp = /(\d{2,3})\s*\/\s*(\d{2,3})/.exec(String(g(r, ['혈압']) || '')); var bm = String(g(r, ['메모']) || '').slice(0, 120); if (t && (bk || bp || bm)) e = { type: 'body', t: t, kg: bk, bp1: bp ? +bp[1] : null, bp2: bp ? +bp[2] : null, sym: [], memo: bm }; }
+        else if (pg && /진료/.test(k)) { t = bulkTime(g(r, ['날짜', '시각'])); var vm = String(g(r, ['내용', '메모']) || '').slice(0, 120); var nx = String(g(r, ['다음진료일', '다음 진료일']) || ''); if (t && vm) e = { type: 'visit', t: t, memo: vm, next: /^\d{4}-\d{2}-\d{2}$/.test(nx) ? nx : null }; }
+        else if (/일기/.test(k)) { t = bulkTime(g(r, ['날짜', '시각'])); var ti = String(g(r, ['제목']) || '').slice(0, 40), me = String(g(r, ['내용', '메모']) || '').slice(0, 400); if (t && (ti || me)) e = { type: 'diary', t: t, title: ti, memo: me }; }
+        if (e) out.push(e); else skip++; }); });
+    var have = {}; D.ev.forEach(function (x) { if (x.kid === kid().id) have[x.type + '|' + x.t] = 1; });
+    var fresh = out.filter(function (e) { var key = e.type + '|' + e.t; if (have[key]) return false; have[key] = 1; return true; });
+    return { add: fresh, dup: out.length - fresh.length, skip: skip };
+  }
+  function bulkCheck() {
+    var r = bulkRead($('bbBulk') && $('bbBulk').value); var box = $('bbBulkSum'); if (!box) return;
+    if (!r) { box.innerHTML = '<span class="bb-note" style="color:var(--u-err)">결과를 읽지 못했습니다. AI가 돌려준 JSON을 그대로 붙여 넣으시길 바랍니다.</span>'; return; }
+    S.bulk = r.add; var by = {}; r.add.forEach(function (e) { var nm = TYPES[e.type][0]; by[nm] = (by[nm] || 0) + 1; });
+    box.innerHTML = '<div class="card" style="gap:6px"><b style="font-size:15px">넣을 기록 ' + r.add.length + '건</b>' + Object.keys(by).map(function (k) { return '<span class="sub">' + esc(k) + ' ' + by[k] + '건</span>'; }).join('')
+      + (r.dup ? '<span class="sub">이미 있어 뺀 기록 ' + r.dup + '건</span>' : '') + (r.skip ? '<span class="sub">필수 칸이 없어 뺀 기록 ' + r.skip + '건</span>' : '')
+      + (r.add.length ? '<button type="button" class="btn sp" data-bulkput="1">' + r.add.length + '건 넣기</button>' : '') + '</div>';
+  }
+  function bulkPut() {
+    var list = S.bulk || []; if (!list.length) return; var k = kid();
+    list.forEach(function (e) { e.id = uid0(); e.kid = k.id; e.src = 'ai'; D.ev.push(e); }); save(); S.bulk = null;
+    closeSheet(); render(); toast(list.length + '건을 넣었습니다');
+  }
+  function copyText(t) {
+    var done = function () { toast('명령어를 복사했습니다. AI에 파일과 함께 붙여 넣으시길 바랍니다'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).then(done, function () { fb(); });
+    fb(); function fb() { var a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('복사하지 못했습니다'); } a.remove(); }
+  }
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && ev.target && ev.target.id === 'bbQ' && !ev.isComposing) { ev.preventDefault(); qlGo(); } });
 
   /* ---------- 시작 ---------- */
   iget().then(function (v) { if (v && Array.isArray(v.kids)) D = { kids: v.kids, cur: v.cur || '', ev: Array.isArray(v.ev) ? v.ev : [], lastExport: v.lastExport || 0 }; }, function () {})

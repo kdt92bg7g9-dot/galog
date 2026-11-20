@@ -1,3 +1,9 @@
+## v3.53.292 — Log baby care in one line, or bring in old records with AI (2026-11-20)
+
+- Baby care now has a one-line box at the top of Today. Type things like "formula 120" or "diaper poop" and the right form opens already filled in. Check it and save.
+- Paste the result an AI tool gives you from your old spreadsheet or notes to add feeding, diaper, sleep and growth records in one go. They stay on this device only.
+- The "Switch to baby care" button on the pregnancy screen now has its own color.
+
 ## v3.53.291 — Baby features on the welcome page (2026-11-20)
 
 - The Care section of the welcome page now covers Baby and Expecting, with a new section on the timeline and keepsake book.
