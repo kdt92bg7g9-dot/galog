@@ -1,3 +1,7 @@
+## v3.53.337 — Sign-in notice colors (2026-11-20)
+
+- The short "Signed in" notice now uses the same colors as the rest of Galog.
+
 ## v3.53.336 — Cleaner feature guide buttons (2026-11-20)
 
 - The previous and next step buttons in the feature guide no longer wrap in the middle of a feature name.

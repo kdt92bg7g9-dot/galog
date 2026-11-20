@@ -564,8 +564,8 @@ function __dsMountSvc() {
       if (prev && prev.parentNode) prev.parentNode.removeChild(prev);
       var t = document.createElement('div');
       t.id = 'ds-navtoast';
-      t.setAttribute('style', 'position:fixed;top:calc(var(--ds-banner-h,0px) + var(--ds-cbar-h,44px) + env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%) translateY(-8px);z-index:1000;width:max-content;max-width:min(400px,calc(100vw - 32px));background:rgba(22,22,24,.97);color:#F4F3EF;border:1px solid rgba(244,243,239,.16);border-radius:14px;padding:12px 18px 12px 14px;font-family:' + FONT + ';font-size:13.5px;line-height:1.55;box-shadow:0 12px 32px rgba(0,0,0,.32);opacity:0;transition:opacity .3s ease,transform .3s ease;pointer-events:none;display:flex;align-items:center;gap:12px;text-align:left;white-space:normal;word-break:keep-all');
-      t.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7FD1B9" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/></svg><div>' + html + '</div>';
+      t.setAttribute('style', 'position:fixed;top:calc(var(--ds-banner-h,0px) + var(--ds-cbar-h,44px) + env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%) translateY(-8px);z-index:1000;width:max-content;max-width:min(400px,calc(100vw - 32px));background:var(--u-surf,#FBF8F2);color:var(--u-ink,#1F1B16);border:1px solid var(--u-hair2,rgba(31,27,22,.18));border-radius:999px;padding:11px 20px 11px 14px;font-family:' + FONT + ';font-size:13.5px;line-height:1.55;box-shadow:0 10px 28px rgba(31,27,22,.14);opacity:0;transition:opacity .3s ease,transform .3s ease;pointer-events:none;display:flex;align-items:center;gap:12px;text-align:left;white-space:normal;word-break:keep-all');
+      t.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--u-acc,#A8432F)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/></svg><div>' + html + '</div>';
       document.body.appendChild(t);
       requestAnimationFrame(function () { t.style.opacity = '1'; t.style.transform = 'translateX(-50%) translateY(0)'; });
       setTimeout(function () { t.style.opacity = '0'; t.style.transform = 'translateX(-50%) translateY(-8px)'; }, ms - 400);
@@ -590,7 +590,7 @@ function __dsMountSvc() {
         if (!m || !m.tier) {
           Promise.resolve(sb.rpc('biz_family_state')).then(function (f) {
             var fam = !!(f && !f.error && f.data && f.data.member);
-            showToast('<b style="font-weight:600">로그인했습니다</b><br><span style="color:rgba(244,243,239,.62);font-size:12px">' + (fam ? 'Business Family · 초대받은 사업장 이용' : '현재 이용 중인 플랜이 없습니다') + '</span>', 4500);
+            showToast('<b style="font-weight:600">로그인했습니다</b><br><span style="color:var(--u-mid,#6B6359);font-size:12px">' + (fam ? 'Business Family · 초대받은 사업장 이용' : '현재 이용 중인 플랜이 없습니다') + '</span>', 4500);
           }).catch(basic);
           return;
         }

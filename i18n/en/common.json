@@ -5755,5 +5755,6 @@
  "<i style=\"background:var(--store)\"></i>사업": "<i style=\"background:var(--store)\"></i>Business",
  "함께 일하는 사람과": "With the people you work with",
  "오늘의 기록부터<br>시작해 보시길 바랍니다": "Start with<br>today's record",
- "지금은 베타 기간입니다. 기능과 조건은 바뀔 수 있습니다.": "We're in beta. Features and terms may change."
+ "지금은 베타 기간입니다. 기능과 조건은 바뀔 수 있습니다.": "We're in beta. Features and terms may change.",
+ "<b style=\"font-weight:600\">로그인했습니다</b><br><span style=\"color:var(--u-mid,#6B6359);font-size:12px\">": "<b style=\"font-weight:600\">Signed in</b><br><span style=\"color:var(--u-mid,#6B6359);font-size:12px\">"
 }
