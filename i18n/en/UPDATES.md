@@ -1,3 +1,6 @@
+## v3.53.271 — Import installment purchases into plans (2026-11-20)
+
+- “Import from my spending” in a plan now lists installment purchases as one line with the total. You can import them even if no payment has been recorded in your ledger yet.
 ## v3.53.270 — Medication reminders now arrive on time (2026-11-20)
 
 - Care now checks medication times more often, so reminders arrive within about 5 minutes of the time you set, never before it.
