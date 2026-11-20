@@ -1,3 +1,6 @@
+## v3.53.278 — The December 16 Terms and Privacy Policy now match the current screens (2026-11-20)
+
+- Services are now named Ledger and Care, and the Privacy Policy adds the permissions the app uses (camera and photos, location, notifications) and the account deletion page. No new information is collected.
 ## v3.53.277 — A new page explains how to delete your account (2026-11-20)
 
 - One page now shows how to delete your account in the app or on the web, and how to request deletion by email if you can’t sign in.

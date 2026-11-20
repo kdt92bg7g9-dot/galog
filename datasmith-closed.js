@@ -7,7 +7,7 @@
    · 다시 열 때: 아래 CLOSED 에서 그 줄을 빼고, 그 화면 맨 위의 「닫음」 한 줄과 코드의 「닫음(2026-11-19)」 표시 줄을 되돌립니다. */
 (function () {
   if (window.DS_CLOSED) return;
-  var CLOSED = { '/brand.html': 1, '/version.html': 1, '/policies/community.html': 1, '/workshop/': 1, '/community/': 1, '/diary/': 1 };
+  var CLOSED = { '/brand.html': 1, '/version.html': 1, '/policies/community.html': 1, '/workshop/': 1, '/community/': 1, '/diary/': 1, '/asset/community/': 1 };
   window.DS_CLOSED = CLOSED;
   var pre = (/^\/(kr|en)(?=\/|$)/.exec(location.pathname) || [''])[0];
   function p(a) { try { return new URL(a.getAttribute('href'), location.href).pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''); } catch (e) { return ''; } }

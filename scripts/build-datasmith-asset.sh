@@ -25,6 +25,8 @@ if [ -d "$ROOT/datasmith-asset-src" ]; then
   NODE_OPTIONS=--max-old-space-size=3072 NEXT_PUBLIC_BASE_PATH=/asset npm run build
   rm -rf "$ROOT/asset"
   cp -r out "$ROOT/asset"
+  # 예전 토론장(커뮤니티)은 닫음(2026-11-20 대표 지시 — 구글 플레이 심사 대비): 만들 때마다 맨 앞에 장부로 보내는 한 줄을 넣습니다
+  node -e "const f=process.argv[1],fs=require('fs');let s=fs.readFileSync(f,'utf8');if(!s.includes('ds-closed-community'))s=s.replace('<head>','<head><script id=\"ds-closed-community\">location.replace(\"/semteo/\")</script>');fs.writeFileSync(f,s)" "$ROOT/asset/community/index.html"
   echo "[OK] datasmith-asset 소스 빌드 완료"
 elif [ -f "$ROOT/asset/index.html" ] || [ -d "$ROOT/asset/_next" ]; then
   echo "[SKIP] datasmith-asset-src 가 저장소에 없어, 커밋된 빌드 결과물(datasmith-asset/)을 그대로 사용합니다."
