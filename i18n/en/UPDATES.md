@@ -1,3 +1,7 @@
+## v3.53.355 — Ledger "Patterns in your records" wording (2026-11-21)
+
+- Fixed doubled quotation marks in patterns found from memo words.
+
 ## v3.53.354 — Refined notes (2026-11-21)
 
 - Notes you turned off with "Stop these notes" can now be turned back on from the report.

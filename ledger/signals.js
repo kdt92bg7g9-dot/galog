@@ -68,7 +68,7 @@
       days[d] = { f: {}, o: {} };
       feat(d, 'wd' + dd.getDay(), WD[dd.getDay()]);
       if (pays.some(function (p) { var g = (t - new Date(p + 'T12:00:00').getTime()) / DAY; return g >= 0 && g < 7; })) feat(d, 'pay7', '월급 들어온 뒤 7일');
-      (dayRec[d] || []).forEach(function (r) { var m = String(r.memo || ''); KW.forEach(function (w) { if (m.indexOf(w) >= 0) feat(d, 'kw:' + w, '메모에 「' + w + '」'); }); if (r.pay) feat(d, 'pay:' + r.pay, ({ card: '카드', cash: '현금', transfer: '계좌이체', easy: '간편결제' })[r.pay] ? ({ card: '카드', cash: '현금', transfer: '계좌이체', easy: '간편결제' })[r.pay] + ' 결제가 있던 날' : '결제 수단 「' + r.pay + '」'); });
+      (dayRec[d] || []).forEach(function (r) { var m = String(r.memo || ''); KW.forEach(function (w) { if (m.indexOf(w) >= 0) feat(d, 'kw:' + w, '메모에 ‘' + w + '’'); }); if (r.pay) feat(d, 'pay:' + r.pay, ({ card: '카드', cash: '현금', transfer: '계좌이체', easy: '간편결제' })[r.pay] ? ({ card: '카드', cash: '현금', transfer: '계좌이체', easy: '간편결제' })[r.pay] + ' 결제가 있던 날' : '결제 수단 「' + r.pay + '」'); });
       if (daySum[d] >= hi) days[d].o.big = true;
     }
     try {
