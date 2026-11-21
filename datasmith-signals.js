@@ -24,7 +24,7 @@
     var o = st(), list = [];
     try { list = fn() || []; } catch (e) { list = []; }
     if (svc !== 'cross' && PROV.cross) { try { var seen = {}; list.forEach(function (s) { seen[s.key] = 1; }); (PROV.cross() || []).forEach(function (s) { if (s && !seen[s.key]) list.push(s); }); } catch (e) {} }   /* 서비스 넘나들기 · 주간 요약(datasmith-cross.js)도 함께 */
-    return list.filter(function (s) { return s && s.key && s.title && !o.off[s.type || s.key]; })
+    return list.filter(function (s) { return s && s.key && s.title && (s.pri > 0 || !o.off[s.type || s.key]); })   /* 급한 안내(pri — 예: 생후 3개월 미만 발열)는 끌 수 없음(2026-11-21 점검) */
       .sort(function (a, b) { return ((b.pri || 0) - (a.pri || 0)) || (a.level === 'a' ? 0 : 1) - (b.level === 'a' ? 0 : 1) || ({ watch: 0, trend: 1, combo: 2 }[a.kind] || 3) - ({ watch: 0, trend: 1, combo: 2 }[b.kind] || 3); });
   }
 
@@ -59,7 +59,7 @@
       + '<p class="sg-t"><b>' + esc(s.who || '') + '</b>' + (s.who ? ' · ' : '') + esc(s.title) + (s.body ? ' ' + esc(s.body) : '') + '</p>'
       + (ev.length ? '<details class="sg-ev"' + (full ? '' : '') + '><summary>근거 보기</summary><ul>' + ev.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>' : '')
       + '<div class="sg-act">' + (s.act || []).map(function (a, j) { return a.href ? '<a class="sg-b" href="' + esc(a.href) + '" data-sga="' + i + ':' + j + '">' + esc(a.label) + '</a>' : '<button type="button" class="sg-b" data-sga="' + i + ':' + j + '">' + esc(a.label) + '</button>'; }).join('')
-      + '<span class="sg-fb"><button type="button" data-sgfb="up" aria-label="도움이 됐습니다">도움이 됐습니다</button><button type="button" data-sgfb="off">이런 안내 그만 받기</button></span></div></div>';
+      + '<span class="sg-fb"><button type="button" data-sgfb="up" aria-label="도움이 됐습니다">도움이 됐습니다</button>' + (s.pri > 0 ? '' : '<button type="button" data-sgfb="off">이런 안내 그만 받기</button>') + '</span></div></div>';
   }
   var CSS = '#ds-sigw{position:fixed;inset:0;z-index:2147482990;background:rgba(31,27,22,.38);display:flex;align-items:flex-end;justify-content:center;animation:sgIn .2s ease}'
     + '#ds-sigw .sg-box{width:min(480px,100vw);max-height:86vh;overflow:auto;box-sizing:border-box;background:var(--u-surf,#FBF8F2);color:var(--u-ink,#1F1B16);border-radius:22px 22px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom,0px))}'
@@ -85,6 +85,8 @@
     root.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('[data-sga]');
       if (a) { var p = a.getAttribute('data-sga').split(':'), s = list[+p[0]], ac = s && s.act && s.act[+p[1]]; if (ac && ac.run) { e.preventDefault(); if (after) after(); try { ac.run(); } catch (x) {} } else if (after) after(); return; }
+      var on = e.target.closest && e.target.closest('[data-sgon]');
+      if (on) { var o0 = st(); o0.off = {}; put(o0); on.parentNode.innerHTML = '꺼 둔 안내를 다시 받습니다. 화면을 다시 열면 함께 보입니다.'; return; }
       var f = e.target.closest && e.target.closest('[data-sgfb]');
       if (f) {
         var it = f.closest('[data-sgk]'), k = it && it.getAttribute('data-sgk'), s2 = list.filter(function (x) { return x.key === k; })[0]; if (!s2) return;
@@ -129,12 +131,14 @@
     })();
   }
   /* 보고서 카드: 지금 있는 신호를 모두 */
+  /* 꺼 둔 안내 다시 받기(2026-11-21 점검 — 「그만 받기」를 되돌릴 길이 없었음) */
+  function offLine() { var n = Object.keys(st().off).length; return n ? '<p class="sg-note" style="margin-top:6px">꺼 둔 안내 ' + n + '가지 · <button type="button" data-sgon="1" style="all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px;color:var(--u-acc,#A8432F);min-height:32px;display:inline-flex;align-items:center">다시 받기</button></p>' : ''; }
   function cardHtml(svc, extra) {
     css(); var list = collect(svc);
     setTimeout(function () { var c = document.querySelector('.sg-card[data-sgsvc="' + svc + '"]'); if (c && !c.__b) { c.__b = 1; bind(c, list); } }, 0);
     return '<div class="card sg-card" data-sgsvc="' + esc(svc) + '" style="padding:14px">'
       + (list.length ? list.map(function (s, i) { return itemHtml(s, i, true); }).join('') : '<p class="sg-empty">지금은 따로 살펴볼 내용이 없습니다. 기록이 쌓이면 이어진 변화와 함께 나타난 기록을 여기에 모아 드립니다.</p>')
-      + (extra || '') + '<p class="sg-note">' + esc(NOTES[svc] || NOTE) + '</p></div>';
+      + (extra || '') + '<p class="sg-note">' + esc(NOTES[svc] || NOTE) + '</p>' + offLine() + '</div>';
   }
   window.DS_SIGNALS = { register: register, collect: collect, start: start, cardHtml: cardHtml, inbox: inbox, unread: unread, read: read, readAll: readAll, remove: remove, NOTE: NOTE };
 })();

@@ -347,8 +347,8 @@
       var cd = (W && W.day) || recDay(t) || ymd(new Date());
       return nav('/?cal=1&day=' + cd, '캘린더 · ' + cd.slice(5).replace('-', '/') + ' 일정 보기');
     }
-    /* 홈 안의 칸(기록 챌린지·이어서 하기·서비스를 넘나드는 발견) */
-    if (/챌린지/.test(t) && !amt) return { svc: 'fold', v: 'ds-chal', conf: 2, label: '기록 챌린지 보기' };
+    /* 홈 안의 칸(이어서 하기·서비스를 넘나드는 발견 — 기록 챌린지는 2026-11-19 에 걷어내 2026-11-21 점검 때 뺌) */
+    if (/챌린지/.test(t) && !amt) return { svc: 'tip', conf: 2, label: '기록 챌린지 안내', tip: '기록 챌린지는 운영을 마쳤습니다. 기록은 장부 · 돌봄 화면에서 그대로 이어서 남기실 수 있습니다.' };
     if (/이어서\s*(?:하기|쓰기|적기)/.test(t) && !amt) return { svc: 'fold', v: 'ds-resume', conf: 2, label: '이어서 하기 보기' };
     /* 적는 방법 묻기: 카드 문자·사진·음성 */
     if (/카드\s*(?:승인\s*)?문자|문자\s*붙여/.test(t) && !amt) return { svc: 'tip', conf: 2, label: '카드 문자 적는 법', tip: '카드 승인 문자를 이 칸에 그대로 붙여 넣으면 가계부 지출로 읽습니다. 여러 건도 한 번에 됩니다.' };
@@ -1380,9 +1380,9 @@
     var el = slot('ds-qa-first'); if (!el) return; ls('ds.qa.first', 'done'); evt('first_record');
     var ios = /iPhone|iPad|iPod/.test(navigator.userAgent || ''), sa = false; try { sa = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) {}
     el.className = 'ds-qa-fc';
-    el.innerHTML = '<b>첫 기록을 남겼습니다</b><span>내일 한 줄만 더 남기면 이틀 연속입니다. 「첫 7일 도전」을 시작하면 7일 동안 날을 세어 드리고, 완주하면 보상을 받을 수 있습니다(기준은 이용약관을 따릅니다).'
+    el.innerHTML = '<b>첫 기록을 남겼습니다</b><span>내일도 한 줄 남기면 이틀 동안의 기록이 이어집니다.'   /* 기록 챌린지 · 보상은 2026-11-19 에 걷어냄 — 「첫 7일 도전」 안내 · 단추를 뺌(2026-11-21 점검) */
       + (ios && !sa ? ' 아이폰은 사파리의 공유 단추에서 「홈 화면에 추가」를 하면 알림을 받을 수 있습니다.' : '') + '</span>'
-      + '<div><button type="button" class="pri" data-c7="1">첫 7일 도전 시작</button><button type="button" data-fc-x="1">나중에</button></div>';
+      + '<div><button type="button" class="pri" data-fc-x="1">확인</button></div>';
   }
   document.addEventListener('click', function (e) {
     if (!e.target.closest) return;

@@ -37,14 +37,14 @@
     });
 
     /* 2) 분류별 흐름 — 이번 달 오늘까지가 지난 석 달의 같은 날짜까지 평균의 1.5배 넘고, 5만 원 넘게 많을 때 */
-    var cut = function (ymx) { return ymx + '-' + pad(Math.min(today, 28)); };
+    var cut = function (ymx) { var dm = new Date(+ymx.slice(0, 4), +ymx.slice(5, 7), 0).getDate(); return ymx + '-' + pad(Math.min(today, dm)); };   /* 그 달의 같은 날짜까지(짧은 달은 말일까지) */
     var prev = [1, 2, 3].map(function (n) { var d = new Date(now.getFullYear(), now.getMonth() - n, 1); return ymOf(d); });
     var by = {}; exp.forEach(function (r) { var m = r.date.slice(0, 7), c = r.category || 'etc'; if (m === ym && r.date.slice(0, 10) <= ym + '-' + pad(today)) (by[c] = by[c] || { cur: 0, p: {} }).cur += +r.amount; prev.forEach(function (p) { if (m === p && r.date.slice(0, 10) <= cut(p)) { by[c] = by[c] || { cur: 0, p: {} }; by[c].p[p] = (by[c].p[p] || 0) + +r.amount; } }); });
     Object.keys(by).forEach(function (c) {
       var x = by[c], ps = prev.filter(function (p) { return x.p[p] > 0; }); if (ps.length < 2 || today < 7) return;
-      var avg = ps.reduce(function (s, p) { return s + x.p[p]; }, 0) / 3;
+      var avg = ps.reduce(function (s, p) { return s + x.p[p]; }, 0) / ps.length;   /* 기록이 있는 달만 나눔 — 장부를 쓰기 전 달을 0원으로 셈해 평균이 낮아지지 않게(2026-11-21 점검) */
       if (avg > 0 && x.cur >= avg * 1.5 && x.cur - avg >= 50000) add({ key: 'cat:' + c + ':' + ym, type: 'ledger.cat', kind: 'trend', level: 'n', notify: true,
-        title: '이번 달 「' + catName(c) + '」 지출이 ' + today + '일까지 ' + W(x.cur) + '으로, 지난 석 달 같은 날짜까지 평균(' + W(avg) + ')보다 많습니다.', body: '큰 지출이 한 번 있었는지, 조금씩 늘었는지 기록을 살펴보시길 권합니다.',
+        title: '이번 달 「' + catName(c) + '」 지출이 ' + today + '일까지 ' + W(x.cur) + '으로, 지난 ' + (ps.length === 3 ? '석' : '두') + ' 달 같은 날짜까지 평균(' + W(avg) + ')보다 많습니다.', body: '큰 지출이 한 번 있었는지, 조금씩 늘었는지 기록을 살펴보시길 권합니다.',
         ev: exp.filter(function (r) { return r.category === c && r.date.slice(0, 7) === ym; }).sort(function (a, b) { return b.amount - a.amount; }).slice(0, 5).map(function (r) { return r.date.slice(5, 10).replace('-', '.') + ' ' + (r.memo || catName(c)) + ' ' + W(r.amount); }), act: [REPORT] });
     });
 

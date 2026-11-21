@@ -1,3 +1,8 @@
+## v3.53.354 — Refined notes (2026-11-21)
+
+- Notes you turned off with "Stop these notes" can now be turned back on from the report.
+- Notes based on your records now wait a little longer and appear less often.
+
 ## v3.53.353 — Across services & weekly summary (2026-11-21)
 
 - Your budget, pet and parenting records are now looked at together. If a vet visit has a cost that isn't in your budget, we'll let you know, and patterns that appear across care and spending show up too.

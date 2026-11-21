@@ -72,7 +72,7 @@ for (const g of win.DS_QA._cmds) for (const r of g[2]) {
       ['물건 여러 개 등록', 'nav', '/asset/assets/bulk/'], ['탈퇴하고 싶어', 'nav', '#wd-card'],
       /* 상황별 한 줄(2026-11-17, docs/ONELINE-SCENARIOS.md) */
       ['가계부 가족과 함께 보기', 'nav', '/asset/book/?share=1'], ['음악 구독 해지', 'nav', '/asset/'], ['공동 일정', 'nav', '/family/'], ['가계부 어떻게 써', 'help', ''],
-      ['보리 산책 끝', 'pet', 'walk-stop'], ['보리 소변 검사', 'pet', 'utest'], ['보리 알레르기 닭고기', 'pet', 'allergy'], ['넥스가드 먹였어', 'pet', 'meds'], ['반려동물 지우기', 'pet', 'screen'], ['보리 기록 공유', 'pet', 'screen'], ['내일 일정 뭐야', 'nav', '/?cal=1&day='], ['챌린지 확인', 'fold', ''], ['가을 이사 끝', 'project', 'done'], ['이사 날짜 바꾸기', 'project', 'edit'], ['이사 계획 수정', 'project', 'edit'], ['동네 꽃집 20만원 받음', 'business', 'edit'], ['노트북 120만원에 샀음', 'asset', 'expense'],
+      ['보리 산책 끝', 'pet', 'walk-stop'], ['보리 소변 검사', 'pet', 'utest'], ['보리 알레르기 닭고기', 'pet', 'allergy'], ['넥스가드 먹였어', 'pet', 'meds'], ['반려동물 지우기', 'pet', 'screen'], ['보리 기록 공유', 'pet', 'screen'], ['내일 일정 뭐야', 'nav', '/?cal=1&day='], ['챌린지 확인', 'tip', ''], ['가을 이사 끝', 'project', 'done'], ['이사 날짜 바꾸기', 'project', 'edit'], ['이사 계획 수정', 'project', 'edit'], ['동네 꽃집 20만원 받음', 'business', 'edit'], ['노트북 120만원에 샀음', 'asset', 'expense'],
       ['이력서 메일로 보내기', 'cv', 'screen'], ['이력서 영어로', 'cv', 'screen'], ['운동 끝', 'workout', 'finish'],
       ['김민수 결혼식 초대받음 다음달 12일', 'envelope', 'recout'], ['사람 추가 이영희', 'envelope', 'screen'], ['경조사 엑셀 내려받기', 'envelope', 'screen'], ['어제 축의금 수정', 'envelope', 'edit'],
       ['원두 2kg 입고', 'business', 'in'], ['원두 3개 사용', 'business', 'use'], ['매출 엑셀', 'business', 'screen'],

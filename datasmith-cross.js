@@ -44,11 +44,11 @@
     /* ① 반려동물 병원비 → 장부(최근 10일, 장부 요약이 그날 뒤에 만들어졌을 때만) */
     if (led) pets.forEach(function (p) {
       Object.keys(p.days).filter(function (d) { return d >= dk(now - 10 * DAY) && +p.days[d].vc > 0; }).forEach(function (d) {
-        if (led.at < new Date(shift(d, 2) + 'T23:59:59').getTime() && dk(led.at) < dk(now)) return;
+        var end2 = new Date(shift(d, 2) + 'T23:59:59').getTime(); if (now < end2 || led.at < end2) return;   /* 병원 간 날부터 이틀은 기다림 — 장부에 늦게 넣을 수 있음(2026-11-21 점검) */
         if (ledSum(shift(d, -2), shift(d, 2), 'p') + ledSum(shift(d, -2), shift(d, 2), 'h') > 0) return;
         add({ key: 'vetcost:' + p.id + ':' + d, type: 'cross.vetcost', kind: 'watch', level: 'n', notify: true, who: p.name || '반려동물',
           title: md(d) + ' 병원 기록에 비용 ' + W(p.days[d].vc) + '이 있는데, 그 무렵 장부에는 반려동물 · 의료 지출 기록이 없습니다.',
-          body: '장부에도 남겨 두시면 한 달 반려동물 비용을 함께 볼 수 있습니다. 이미 다른 분류로 기록하셨다면 지나치셔도 됩니다.',
+          body: '장부에도 남겨 두시면 한 달 반려동물 비용을 함께 볼 수 있습니다. 이미 다른 분류나 가족 · 사업 공간에 기록하셨다면 지나치셔도 됩니다.',
           act: [{ label: '장부 열기', href: HREF.ledger }] });
       });
     });

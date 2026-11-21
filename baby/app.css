@@ -193,3 +193,4 @@ html.bk-on { overflow: hidden; }
 .bb-week .bar{height:8px;border-radius:999px;background:var(--u-hair);overflow:hidden}
 .bb-week .bar i{display:block;height:100%;background:var(--sp);border-radius:999px}
 .bb-week .r.h{font-size:11.5px;color:var(--u-mid)}
+#kidbar[hidden] { display: none; }
