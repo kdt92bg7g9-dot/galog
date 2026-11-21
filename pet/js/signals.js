@@ -88,7 +88,8 @@
         (R.rows || []).filter(function (r) { return r.level === 2; }).slice(0, 2).forEach(function (r) {
           add({ key: 'combo:' + r.labels.join('+') + '>' + r.olabel, type: 'pet.combo', kind: 'combo', level: 'n', notify: true,
             title: '「' + r.labels.join(' + ') + '」 뒤에 「' + r.olabel + '」 기록이 ' + Math.round(r.ra * 100) + '% 함께 나타났습니다(그렇지 않은 날은 ' + Math.round(r.rb * 100) + '%).',
-            body: '함께 나타난 것일 뿐 원인으로 볼 수는 없습니다.', ev: [I.sentence(r)], act: [report()] });
+            body: '함께 나타난 것일 뿐 원인으로 볼 수는 없습니다.', ev: [I.sentence(r)], act: [report()],
+            stat: { a: r.ra, b: r.rb, la: '「' + r.labels.join(' + ') + '」 뒤', lb: '그렇지 않은 날' } });
         });
       }
     } catch (e) {}

@@ -81,7 +81,8 @@
             add({ key: 'combo:' + r.labels.join('+'), type: 'cross.combo', kind: 'combo', level: 'n', notify: true, who: '서비스 넘나들기',
               title: '「' + r.labels.join(' + ') + '」에는 장부에 평소보다 많이 쓴 날이 ' + Math.round(r.ra * 100) + '% 함께 나타났습니다(그렇지 않은 날은 ' + Math.round(r.rb * 100) + '%).',
               body: '돌봄과 장부 기록을 함께 본 것입니다. 함께 나타난 것일 뿐 원인으로 볼 수는 없습니다. 「평소보다 많이 쓴 날」은 최근 120일 하루 지출 가운데 위쪽 25%(' + W(hi) + ' 이상)입니다.',
-              ev: [I.sentence(r)], act: [{ label: '장부 보기', href: HREF.ledger }] });
+              ev: [I.sentence(r)], act: [{ label: '장부 보기', href: HREF.ledger }],
+              stat: { a: r.ra, b: r.rb, la: '「' + r.labels.join(' + ') + '」인 날', lb: '그렇지 않은 날' } });
           });
         } catch (e) {}
       }

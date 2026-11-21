@@ -1,3 +1,8 @@
+## v3.53.356 — Record insights at a glance (2026-11-21)
+
+- Patterns that appear together now show two large figures with bars, so you can compare matching days with other days at once.
+- Percentages and amounts in each insight are now bold, and explanations sit in a smaller line below.
+
 ## v3.53.355 — Ledger "Patterns in your records" wording (2026-11-21)
 
 - Fixed doubled quotation marks in patterns found from memo words.
