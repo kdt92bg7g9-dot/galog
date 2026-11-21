@@ -25,6 +25,7 @@
     var out = [], now = new Date(), today = now.getDate(), ym = ymOf(now);
     function add(o) { o.svc = 'asset'; o.who = '장부'; o.key = 'ledger:' + o.key; o.href = location.pathname; out.push(o); }
     var exp = book.filter(function (r) { return r.kind === 'expense'; });
+    if (window.DS_CROSS) { var cd = {}; exp.forEach(function (r) { var d = r.date.slice(0, 10), x = cd[d] = cd[d] || { s: 0 }, a = +r.amount; x.s += a; if (r.category === 'pet') x.p = (x.p || 0) + a; if (r.category === 'health') x.h = (x.h || 0) + a; if (r.category === 'baby') x.b = (x.b || 0) + a; }); window.DS_CROSS.put('ledger', 'me', { name: '장부', days: cd }); }   /* 서비스 넘나들기 · 주간 요약용 하루 합계(이 기기에만) */
 
     /* 1) 결제 예정 — 고정비 결제일이 오늘 · 내일 · 모레 */
     (D.fixed || []).forEach(function (f) {

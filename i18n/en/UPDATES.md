@@ -1,3 +1,8 @@
+## v3.53.353 — Across services & weekly summary (2026-11-21)
+
+- Your budget, pet and parenting records are now looked at together. If a vet visit has a cost that isn't in your budget, we'll let you know, and patterns that appear across care and spending show up too.
+- At the start of each week, you'll get a summary of last week's records. Everything is calculated on this device only.
+
 ## v3.53.352 — Ledger update (2026-11-21)
 
 - Ledger is available in Korean only for now. This update adds record-based notices to its reports.

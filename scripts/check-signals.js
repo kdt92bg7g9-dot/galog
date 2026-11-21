@@ -3,7 +3,7 @@
    datasmith-signals.js 와 서비스별 신호 파일(…/signals.js)의 글에 단정 · 진단하는 말이 있으면 멈춥니다. */
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
-const FILES = ['datasmith-signals.js'].concat(['pet/js/signals.js', 'baby/signals.js', 'ledger/signals.js'].filter(f => fs.existsSync(path.join(ROOT, f))));
+const FILES = ['datasmith-signals.js', 'datasmith-cross.js'].concat(['pet/js/signals.js', 'baby/signals.js', 'ledger/signals.js'].filter(f => fs.existsSync(path.join(ROOT, f))));
 const BAN = [
   [/때문입니다|때문에\s*(생겼|나타났|그렇)/, '원인 단정(때문)'],
   [/원인입니다|원인이\s*됩니다|원인으로\s*보입니다/, '원인 단정'],
@@ -53,6 +53,15 @@ console.log(`[signals] 파일 ${FILES.length}개 · 말투 문제 0개`);
   const lf = /var FIELDS = \{([\s\S]*?)\};/.exec(rd('ledger/signals.js'));
   const fk = lf ? (lf[1].match(/(\w+):\s*'/g) || []).map(x => x.replace(/:.*$/, '').trim()) : [];
   [...lk].forEach(k => { if (fk.indexOf(k) < 0) { miss++; console.log(`  ✗ 장부 기록 칸 「${k}」가 ledger/signals.js FIELDS 에 없습니다 — 분석에 넣거나 '-:이유'를 적으시길 바랍니다`); } });
+  /* 서비스 넘나들기(datasmith-cross.js): 서비스가 남기는 하루 요약 칸은 KEYS 에 뜻이 적혀 있어야 합니다 */
+  const cross = rd('datasmith-cross.js'), km = /var KEYS = \{([\s\S]*?)\n  \};/.exec(cross);
+  [['ledger', 'ledger/signals.js'], ['pet', 'pet/js/signals.js'], ['baby', 'baby/signals.js']].forEach(([svc, f]) => {
+    const src = rd(f), a = src.indexOf('if (window.DS_CROSS)'), b = src.indexOf("DS_CROSS.put('" + svc + "'");
+    if (a < 0 || b < 0) { miss++; console.log(`  ✗ ${f}: 서비스 넘나들기 하루 요약(DS_CROSS.put)이 없습니다`); return; }
+    const line = km && new RegExp('\\b' + svc + ':\\s*\\{([^}]*)\\}').exec(km[1]), ks = line ? (line[1].match(/(\w+):\s*'/g) || []).map(x => x.replace(/:.*$/, '').trim()) : [];
+    const used = new Set((src.slice(a, b).match(/\bx\.(\w+)\s*(=|\+=)/g) || []).map(x => x.replace(/^x\./, '').replace(/\s*\+?=$/, '')));
+    [...used].forEach(k => { if (ks.indexOf(k) < 0) { miss++; console.log(`  ✗ ${f}: 하루 요약 칸 「${k}」가 datasmith-cross.js KEYS.${svc} 에 없습니다`); } });
+  });
   if (miss) { console.log(`[signals] 분석에서 빠진 기록 칸 ${miss}개`); process.exit(1); }
   console.log(`[signals] 육아 기록 종류 ${types.length}개 · 장부 기록 칸 ${lk.size}개 모두 분석 목록에 있음`);
 })();

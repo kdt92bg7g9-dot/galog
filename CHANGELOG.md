@@ -1,3 +1,7 @@
+## v3.53.353 (2026-11-21, 대표 「ㅇㅋㅇㅋ 5,6 다해줘」 — 서비스 넘나들기 · 주간 요약)
+- datasmith-cross.js(새로 씀): 장부 · 반려동물 · 육아 신호 파일이 하루 요약(ledger s · p · h · b / pet w · wn · v · vc · sy · n / baby f · sl · cl · hot · mh · n — 숫자와 있었다/없었다만)을 이 기기 localStorage ds.cross.v1 에 남김(130일, 14일 안 것만 씀). 규칙: ① 반려동물 병원 기록 비용 ↔ 그 무렵(±2일) 장부 반려동물 · 의료 지출 없음(10일 안) ② DSInsight 조합(반려동물 병원 · 산책 없음 · 산책 60분+ · 무른 변/구토, 아기 병원 · 잠 짧음 · 엄마 힘듦 ↔ 장부 하루 지출 위쪽 25%, 「비교적 뚜렷」 1개) ③ 주간 요약(월~일, 장부 합계 · 그 전 주, 반려동물 기록한 날 · 산책 · 병원, 아기 수유 · 잠 평균).
+- datasmith-signals.js collect(svc) 가 cross 결과를 함께(같은 key 는 한 번). 세 화면 index 에 datasmith-cross.js(육아에는 datasmith-insight.js 도). help 세 곳 flow 한 줄. check-signals: cross 파일 말투 + 하루 요약 칸 ↔ KEYS 대조. 옛 홈 조합 분석 datasmith-cross.js(v3.45, 어디서도 안 부름) → attic/cross-home.
+
 ## v3.53.352 (2026-11-21, 대표 「ㅇㅋ」(장부 진행) + 「기능이 추가되더라도 분석 기능에 자동으로 추가해서 결과에 반영할 수 있게 항상 기억해줘」)
 - ledger/signals.js(이 기기에서 「나」 장부 기록을 읽기만): 고정비 결제일 오늘 · 내일 · 모레 · 분류별 이번 달(오늘까지)이 지난 석 달 같은 날짜까지 평균의 1.5배 넘고 5만 원 넘게 많음(기록에 있는 모든 분류를 돌아 새 분류도 저절로) · 다음 달 할부 3건 이상 · 조합(요일 · 월급 뒤 7일 · 결제 수단 · 메모 낱말 ↔ 평소보다 많이 쓴 날 = 최근 120일 하루 지출 위쪽 25%, 지출 있는 날 30일 이상일 때). 예산 알림은 원래 것(50 · 80 · 100%) 그대로.
 - ledger/app.js: DS_LEDGER.sig() · catName()(읽기만), 보고서 맨 위 「기록으로 본 흐름」(전체 · 나). ledger/index.html 에 datasmith-insight.js · datasmith-signals.js · ledger/signals.js. help/ledger.js 「flow」.

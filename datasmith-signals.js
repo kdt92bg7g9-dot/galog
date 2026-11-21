@@ -23,6 +23,7 @@
     var fn = PROV[svc]; if (!fn) return [];
     var o = st(), list = [];
     try { list = fn() || []; } catch (e) { list = []; }
+    if (svc !== 'cross' && PROV.cross) { try { var seen = {}; list.forEach(function (s) { seen[s.key] = 1; }); (PROV.cross() || []).forEach(function (s) { if (s && !seen[s.key]) list.push(s); }); } catch (e) {} }   /* 서비스 넘나들기 · 주간 요약(datasmith-cross.js)도 함께 */
     return list.filter(function (s) { return s && s.key && s.title && !o.off[s.type || s.key]; })
       .sort(function (a, b) { return ((b.pri || 0) - (a.pri || 0)) || (a.level === 'a' ? 0 : 1) - (b.level === 'a' ? 0 : 1) || ({ watch: 0, trend: 1, combo: 2 }[a.kind] || 3) - ({ watch: 0, trend: 1, combo: 2 }[b.kind] || 3); });
   }

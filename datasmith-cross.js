@@ -1,100 +1,114 @@
-/* 가록 서비스를 넘나드는 조합 분석(v3.45.0, 2026-11-16 대표 지시) — 홈 화면
-   · 각 서비스의 조합 분석(insight.js)이 만든 「그날의 특징」을 하루 단위로 이어 붙여, 한 서비스의 결과(예: 운동 기록 향상)를
-     다른 서비스의 기록(예: 반려동물 산책·가계부 지출)과 비교합니다. 공통 엔진(/datasmith-insight.js)으로 계산합니다.
-   · 두 가지 이상 서비스에 기록이 있을 때만 보입니다. 결과는 「함께 나타났습니다」로만 쓰고 원인·진단을 말하지 않습니다.
-   · 기기에서만 계산합니다. 기록을 바꾸거나 서버로 보내지 않고, AI 학습에 쓰지 않습니다.
-   · 되돌리기: index.html 의 이 파일 한 줄 삭제 */
+/* 서비스 넘나들기 · 주간 요약(2026-11-21 대표 지시 「5, 6 다 해 줘」) — 공통 틀 /datasmith-signals.js 위에서 돕니다.
+   - 장부 · 반려동물 · 육아 화면이 열릴 때마다 각자 「하루 요약」(숫자 몇 개)을 이 기기에만 남깁니다(localStorage ds.cross.v1, 최근 130일).
+     서버로 보내지 않고, 원래 기록은 읽기만 합니다. 진료 내용 · 증상 이름 · 메모 같은 글은 남기지 않고 횟수 · 금액 · 있었다/없었다만 남깁니다.
+   - 이 파일은 그 요약을 한 사람의 하루로 묶어 봅니다:
+     ① 반려동물 병원 기록(비용 있음)이 있는데 그 무렵 장부에 반려동물 · 의료 지출이 없으면 장부에도 남기기를 권함
+     ② 함께 나타난 조합 — 반려동물 · 육아의 하루 특징 ↔ 장부 「평소보다 많이 쓴 날」(DSInsight 「비교적 뚜렷」만)
+     ③ 주간 요약 — 새 주에 처음 열 때 지난주(월~일) 기록을 모아 한 번(기기 안 알림 + 다음 접속 창 + 보고서 카드)
+   - 각 서비스 화면의 신호 카드 · 창에 함께 섞여 나옵니다(DS_SIGNALS.collect). 말투는 기록된 사실 + 「함께 나타났습니다」만.
+   - 새 서비스가 하루 요약을 남기려면 DS_CROSS.put(서비스, 아이디, {name, days:{'YYYY-MM-DD':{…}}}) 를 부르고 아래 KEYS 에 칸 뜻을 적습니다. */
 (function () {
-  'use strict';
-  if (!/^\/(index\.html)?$/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) || window.__dsCross) return; window.__dsCross = 1;
-  var V = '3.45.0';
-  var SRC = [['asset', '가계부', '/asset-insight.js'], ['pet', '반려동물', '/pet/js/insight.js'], ['cv', '이력서', '/cv/insight.js'], ['workout', '운동', '/workout/insight.js']];
-  var H = null, started = false;
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function js(src) { return new Promise(function (ok) { if (document.querySelector('script[data-cx="' + src + '"]')) return ok(); var s = document.createElement('script'); s.src = src + '?v=' + V; s.setAttribute('data-cx', src); s.onload = s.onerror = function () { ok(); }; document.head.appendChild(s); }); }
-  function wait(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
-
-  /* 서비스마다 하루 단위 자료 {days, meta, outcomes} 를 받아 옵니다(건 단위 자료는 뺍니다) */
-  function petData() {
-    var P = window.PetInsight; if (!P || !H.sb.schema) return Promise.resolve(null);
-    return Promise.resolve(H.sb.schema('datasmith_pet').from('user_state').select('payload').eq('user_id', H.uid).maybeSingle()).then(function (r) {
-      var st = r && r.data && r.data.payload; if (!st) return null;
-      var cur = Array.isArray(st.walks) ? st : null;
-      if (!cur && st.store && typeof st.store === 'object') { var k = Object.keys(st.store)[0]; cur = k ? st.store[k] : null; }
-      if (!cur) return null;
-      var had = Object.prototype.hasOwnProperty.call(window, 'S'), old = window.S; window.S = cur;   /* Pet 분석은 Pet 화면의 S(지금 보는 반려동물 기록)를 읽습니다 — 잠깐 빌려 쓰고 돌려놓음 */
-      var B = null; try { B = P.build(); } catch (e) {}
-      if (had) window.S = old; else try { delete window.S; } catch (e) { window.S = undefined; }
-      return B ? { days: B.days, meta: B.meta, outcomes: P.OUT } : null;
-    }).catch(function () { return null; });
+  if (window.DS_CROSS) return;
+  var KEY = 'ds.cross.v1', DAY = 864e5, KEEP = 130, FRESH = 14;
+  /* 하루 요약 칸(scripts/check-signals.js 가 서비스 쪽 put 과 맞는지 봅니다) */
+  var KEYS = {
+    ledger: { s: '지출 합계', p: '반려동물 지출', h: '의료 · 건강 지출', b: '육아 지출' },
+    pet: { w: '산책 분', wn: '산책 횟수', v: '병원 기록 횟수', vc: '병원 비용', sy: '무른 변 · 구토 기록', n: '기록 건수' },
+    baby: { f: '수유 횟수', sl: '잠 시간', cl: '병원 · 진료 기록', hot: '38℃ 이상 체온 기록', mh: '엄마 몸 상태 힘듦', n: '기록 건수' }
+  };
+  function load() { try { var o = JSON.parse(localStorage.getItem(KEY) || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function dk(t) { var d = new Date(t); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function md(d) { return +d.slice(5, 7) + '.' + +d.slice(8, 10); }
+  function W(n) { return Math.round(n).toLocaleString('ko-KR') + '원'; }
+  function put(svc, id, rec) {
+    try {
+      var o = load(), cut = dk(Date.now() - KEEP * DAY), days = {};
+      Object.keys(rec.days || {}).forEach(function (d) { if (d >= cut) days[d] = rec.days[d]; });
+      o[svc] = o[svc] || {}; o[svc][id || 'me'] = { name: rec.name || '', kind: rec.kind || '', at: Date.now(), days: days };
+      localStorage.setItem(KEY, JSON.stringify(o));
+    } catch (e) {}
   }
-  function svcData(k) {
-    if (k === 'pet') return petData();
-    var S = window.DSInsightSvc && window.DSInsightSvc[k]; if (!S) return Promise.resolve(null);
-    return Promise.resolve(S.load(null)).then(function (R) {
-      if (!R) return null;
-      if (R.sets) R = R.sets.filter(function (x) { return !x.units; })[0];
-      if (!R || R.units || !R.days || !Object.keys(R.days).length) return null;
-      return { days: R.days, meta: R.meta, outcomes: R.outcomes || {} };
-    }).catch(function () { return null; });
-  }
+  function fresh(r) { return r && r.at && Date.now() - r.at < FRESH * DAY; }
+  function list(o, svc) { var m = o[svc] || {}; return Object.keys(m).map(function (k) { var r = m[k]; r.id = k; return r; }).filter(fresh); }
+  /* 지금 화면 기준의 다른 서비스 주소(배포 때 /pet/ · /baby/ 는 새 주소로 바로 갑니다) */
+  var HREF = { ledger: '/ledger/', pet: '/pet/', baby: '/baby/' };
 
-  function cross(list) {
-    var I = window.DSInsight, rows = [];
-    list.forEach(function (X) {
-      if (!Object.keys(X.d.outcomes).length) return;
-      var others = list.filter(function (Y) { return Y !== X; }); if (!others.length) return;
-      var xk = Object.keys(X.d.days).sort(), from = xk[0], to = xk[xk.length - 1];
-      var ofrom = others.map(function (Y) { return Object.keys(Y.d.days).sort()[0]; }).sort()[0];
-      if (!from || !ofrom) return; if (ofrom > from) from = ofrom;
-      var days = {}, meta = {}, outs = {};
-      for (var d = from, n = 0; d <= to && n < 400; d = I.addDay(d, 1), n++) {
-        var f = {};
-        others.forEach(function (Y) { var dy = Y.d.days[d]; if (!dy) return; Object.keys(dy.f || {}).forEach(function (k) { f[Y.k + ':' + k] = dy.f[k]; }); });
-        days[d] = { f: f, o: (X.d.days[d] && X.d.days[d].o) || {} };
-      }
-      if (Object.keys(days).length < 14) return;
-      others.forEach(function (Y) { Object.keys(Y.d.meta || {}).forEach(function (k) { var m = Y.d.meta[k]; meta[Y.k + ':' + k] = Object.assign({}, m, { label: Y.n + ' · ' + m.label }); }); });
-      Object.keys(X.d.outcomes).forEach(function (k) { var o = X.d.outcomes[k]; outs[k] = Object.assign({}, o, { label: X.n + ' · ' + o.label }); });
-      var A; try { A = I.analyze(days, meta, { outcomes: outs }); } catch (e) { return; }
-      (A.rows || []).slice(0, 4).forEach(function (r) { rows.push(r); });
+  function rules() {
+    var o = load(), out = [], now = Date.now();
+    var led = (o.ledger && fresh(o.ledger.me)) ? o.ledger.me : null, pets = list(o, 'pet'), kids = list(o, 'baby');
+    function add(x) { x.svc = x.svc || 'os'; x.key = 'cross:' + x.key; x.href = x.href || location.pathname; out.push(x); }
+    function ledSum(d0, d1, k) { if (!led) return 0; var s = 0; Object.keys(led.days).forEach(function (d) { if (d >= d0 && d <= d1) s += +(led.days[d][k] || 0); }); return s; }
+    function shift(d, n) { return dk(new Date(d + 'T12:00:00').getTime() + n * DAY); }
+
+    /* ① 반려동물 병원비 → 장부(최근 10일, 장부 요약이 그날 뒤에 만들어졌을 때만) */
+    if (led) pets.forEach(function (p) {
+      Object.keys(p.days).filter(function (d) { return d >= dk(now - 10 * DAY) && +p.days[d].vc > 0; }).forEach(function (d) {
+        if (led.at < new Date(shift(d, 2) + 'T23:59:59').getTime() && dk(led.at) < dk(now)) return;
+        if (ledSum(shift(d, -2), shift(d, 2), 'p') + ledSum(shift(d, -2), shift(d, 2), 'h') > 0) return;
+        add({ key: 'vetcost:' + p.id + ':' + d, type: 'cross.vetcost', kind: 'watch', level: 'n', notify: true, who: p.name || '반려동물',
+          title: md(d) + ' 병원 기록에 비용 ' + W(p.days[d].vc) + '이 있는데, 그 무렵 장부에는 반려동물 · 의료 지출 기록이 없습니다.',
+          body: '장부에도 남겨 두시면 한 달 반려동물 비용을 함께 볼 수 있습니다. 이미 다른 분류로 기록하셨다면 지나치셔도 됩니다.',
+          act: [{ label: '장부 열기', href: HREF.ledger }] });
+      });
     });
-    return rows.sort(function (a, b) { return (b.level - a.level) || ((b.ra - b.rb) - (a.ra - a.rb)); }).slice(0, 5);
-  }
 
-  function place(el) {
-    var ws = document.getElementById('ds-chal') || document.getElementById('ds-ws-home') || document.getElementById('ds-ws-pick'), dock = document.getElementById('os-dock');   /* 챌린지 칸이 있으면 그 아래 */
-    if (ws && ws.parentNode) { if (el.previousSibling !== ws) ws.parentNode.insertBefore(el, ws.nextSibling); }
-    else if (dock && dock.parentNode && el.nextSibling !== dock) dock.parentNode.insertBefore(el, dock);
-  }
-  function render(rows, used) {
-    if (!rows.length) { var o = document.getElementById('ds-cross'); if (o) o.remove(); return; }   /* 함께 나타난 것이 없으면 칸을 보이지 않습니다(빈 안내로 홈을 채우지 않음) */
-    var I = window.DSInsight; I.css();
-    var el = document.getElementById('ds-cross');
-    if (!el) { el = document.createElement('section'); el.id = 'ds-cross'; el.setAttribute('aria-label', '서비스를 넘나드는 발견'); el.setAttribute('data-ds-new', '2026-11-16'); el.style.cssText = 'margin:14px 0 6px;padding:16px;border:1px solid var(--hair);border-radius:18px;background:var(--coal,transparent);color:var(--white)'; }
-    var h = '<div class="dsic" style="margin:0"><h3>서비스를 넘나드는 발견</h3><p class="dsic-sub">' + used.map(function (x) { return x.n; }).join(' · ') + ' 기록을 날짜로 이어 비교했습니다. 우연일 수 있는 것은 걸렀습니다.</p>';
-    if (!rows.length) h += '<p class="dsic-sub">아직 함께 나타난 것이 없습니다. 여러 서비스에 같은 기간 기록이 쌓이면 여기에 보여 드립니다.</p>';
-    h += rows.map(function (r) {
-      var pa = Math.round(r.ra * 100), pb = Math.round(r.rb * 100);
-      return '<details><summary><b>' + esc(r.labels.join(' + ')) + '</b><em>' + pa + '%</em><small>→ ' + esc(r.olabel) + ' · 그렇지 않을 때 ' + pb + '% · <span class="dsic-tag">' + (r.level === 2 ? '비교적 뚜렷' : '참고') + '</span></small><span class="dsic-bar" aria-hidden="true"><u style="width:' + Math.max(3, pa) + '%"></u><s style="left:' + pb + '%"></s></span></summary><p class="dsic-det">' + esc(I.sentence(r)) + '</p></details>';
-    }).join('');
-    h += '<p class="dsic-note">함께 나타났다는 뜻이며, 원인이라는 뜻은 아닙니다. 이 기기에서만 계산하고 기록을 바꾸지 않습니다.</p></div>';
-    el.innerHTML = h; place(el);
-    if (window.MutationObserver && !el._mo) { el._mo = new MutationObserver(function () { place(el); }); el._mo.observe(document.getElementById('os-main') || document.body, { childList: true }); }
-  }
+    /* ② 함께 나타난 조합 — 반려동물 · 육아 하루 특징 ↔ 장부 「평소보다 많이 쓴 날」(최근 120일, 지출 있는 날 30일 이상) */
+    var I = window.DSInsight;
+    if (I && led && (pets.length || kids.length)) {
+      var from = dk(now - 120 * DAY), sums = [];
+      Object.keys(led.days).forEach(function (d) { if (d >= from && led.days[d].s > 0) sums.push(led.days[d].s); });
+      if (sums.length >= 30) {
+        var hi = I.quant(sums, 0.75), days = {}, meta = {}, sl = {};
+        kids.forEach(function (k) { var v = Object.keys(k.days).map(function (d) { return +k.days[d].sl || 0; }).filter(function (x) { return x > 0; }).sort(function (a, b) { return a - b; }); sl[k.id] = v.length >= 14 ? v[Math.floor(v.length / 2)] : 0; });
+        function feat(d, k, label) { meta[k] = meta[k] || { label: label }; days[d].f[k] = true; }
+        for (var t = new Date(from + 'T12:00:00').getTime(); t <= now; t += DAY) {
+          var d = dk(t); days[d] = { f: {}, o: {} };
+          pets.forEach(function (p) { var x = p.days[d]; if (!x) return; var nm = p.name || '반려동물';
+            if (+x.v > 0) feat(d, 'pv:' + p.id, nm + ' 병원 간 날');
+            if (+x.n > 0 && !(+x.wn > 0)) feat(d, 'pw0:' + p.id, nm + ' 산책 기록이 없던 날');
+            if (+x.w >= 60) feat(d, 'pwl:' + p.id, nm + ' 산책 60분 넘은 날');
+            if (+x.sy > 0) feat(d, 'psy:' + p.id, nm + ' 무른 변 · 구토 기록이 있던 날'); });
+          kids.forEach(function (k) { var x = k.days[d]; if (!x) return; var nm = k.name || '아기';
+            if (+x.cl > 0) feat(d, 'bc:' + k.id, nm + ' 병원 · 진료 기록이 있던 날');
+            if (sl[k.id] && +x.sl > 0 && x.sl < sl[k.id] * 0.8) feat(d, 'bs:' + k.id, nm + ' 잠이 평소보다 짧았던 날');
+            if (+x.mh > 0) feat(d, 'mh:' + k.id, '엄마 몸 상태에 힘듦 · 증상을 기록한 날'); });
+          if (led.days[d] && led.days[d].s >= hi) days[d].o.big = true;
+        }
+        try {
+          var R = I.analyze(days, meta, { outcomes: { big: { label: '장부에 평소보다 많이 쓴 날', lag: 0 } } });
+          (R.rows || []).filter(function (r) { return r.level === 2; }).slice(0, 1).forEach(function (r) {
+            add({ key: 'combo:' + r.labels.join('+'), type: 'cross.combo', kind: 'combo', level: 'n', notify: true, who: '서비스 넘나들기',
+              title: '「' + r.labels.join(' + ') + '」에는 장부에 평소보다 많이 쓴 날이 ' + Math.round(r.ra * 100) + '% 함께 나타났습니다(그렇지 않은 날은 ' + Math.round(r.rb * 100) + '%).',
+              body: '돌봄과 장부 기록을 함께 본 것입니다. 함께 나타난 것일 뿐 원인으로 볼 수는 없습니다. 「평소보다 많이 쓴 날」은 최근 120일 하루 지출 가운데 위쪽 25%(' + W(hi) + ' 이상)입니다.',
+              ev: [I.sentence(r)], act: [{ label: '장부 보기', href: HREF.ledger }] });
+          });
+        } catch (e) {}
+      }
+    }
 
-  function run(h) {
-    H = h || window.DS_HOME; if (!H || !H.sb || started) return; started = true;
-    if (!window.__dsGateSb) window.__dsGateSb = H.sb;   /* 서비스 분석 파일은 이 연결을 씁니다 */
-    var go = function () {
-      js('/datasmith-insight.js').then(function () { return Promise.all(SRC.filter(function (s) { return !H.access || H.access[s[0]] === true; }).map(function (s) { return js(s[2]).then(function () { return s; }); })); })
-        .then(function (ss) { return Promise.all(ss.map(function (s) { return Promise.race([svcData(s[0]), wait(15000).then(function () { return null; })]).then(function (d) { return d ? { k: s[0], n: s[1], d: d } : null; }); })); })
-        .then(function (list) { list = list.filter(Boolean); if (list.length < 2 || !window.DSInsight) return; render(cross(list), list); })
-        .catch(function () {});
-    };
-    if (window.requestIdleCallback) requestIdleCallback(function () { setTimeout(go, 1500); }, { timeout: 4000 }); else setTimeout(go, 2500);
+    /* ③ 주간 요약 — 지난주 월~일 */
+    var td = new Date(); td.setHours(12, 0, 0, 0); var mon = new Date(td.getTime() - ((td.getDay() + 6) % 7) * DAY);
+    var w0 = dk(mon.getTime() - 7 * DAY), w1 = dk(mon.getTime() - DAY), p0 = dk(mon.getTime() - 14 * DAY), p1 = dk(mon.getTime() - 8 * DAY), lines = [];
+    function inW(rdays, fn) { var n = 0, s = 0, on = 0; Object.keys(rdays).forEach(function (d) { if (d >= w0 && d <= w1) { var x = rdays[d]; if (+x.n > 0) on++; var v = fn(x); n += v[0] || 0; s += v[1] || 0; } }); return { n: n, s: s, on: on }; }
+    if (led && led.at >= new Date(w1 + 'T23:59:59').getTime()) {
+      var a = ledSum(w0, w1, 's'), b = ledSum(p0, p1, 's');
+      if (a > 0 || b > 0) lines.push('장부: 지출 기록 합계 ' + W(a) + (b > 0 ? '(그 전 주 ' + W(b) + ')' : ''));
+    }
+    pets.forEach(function (p) {
+      var r = inW(p.days, function (x) { return [+x.wn || 0, +x.w || 0]; }), v = inW(p.days, function (x) { return [+x.v || 0, 0]; });
+      if (r.on) lines.push((p.name || '반려동물') + ': 기록한 날 ' + r.on + '일 · 산책 ' + r.n + '번' + (r.s ? ' ' + Math.round(r.s) + '분' : '') + (v.n ? ' · 병원 기록 ' + v.n + '번' : ''));
+    });
+    kids.forEach(function (k) {
+      var f = inW(k.days, function (x) { return [+x.f || 0, 0]; }), s = inW(k.days, function (x) { return [+x.sl > 0 ? 1 : 0, +x.sl || 0]; });
+      if (!f.on) return;
+      lines.push((k.name || (k.kind === 'preg' ? '예비 엄마' : '아기')) + ': 기록한 날 ' + f.on + '일' + (f.n ? ' · 수유 하루 평균 ' + (Math.round(f.n / f.on * 10) / 10) + '번' : '') + (s.n ? ' · 잠 기록한 날 평균 ' + (Math.round(s.s / s.n * 10) / 10) + '시간' : ''));
+    });
+    if (lines.length) add({ key: 'weekly:' + w0, type: 'cross.weekly', kind: 'trend', level: 'n', notify: true, who: '주간 요약',
+      title: '지난주(' + md(w0) + '~' + md(w1) + ') 기록을 모았습니다.', body: lines[0] + (lines.length > 1 ? ' 외 ' + (lines.length - 1) + '가지 — 근거 보기에서 모두 볼 수 있습니다.' : ''),
+      ev: lines.concat(['기록한 것만 모았습니다. 빠지거나 늦게 넣은 기록이 있으면 실제와 다를 수 있습니다.']), act: [] });
+    return out;
   }
-  window.DSCross = { cross: cross };
-  window.addEventListener('ds:home-ready', function (e) { run(e.detail); });
-  if (window.DS_HOME) run(window.DS_HOME);
+  window.DS_CROSS = { put: put, rules: rules, KEYS: KEYS, dk: dk };
+  if (window.DS_SIGNALS && window.DS_SIGNALS.register) window.DS_SIGNALS.register('cross', rules);
 })();

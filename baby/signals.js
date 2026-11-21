@@ -29,6 +29,16 @@
     var out = [], now = Date.now(), who = k.name || (k.kind === 'preg' ? '예비 엄마' : '아기');
     function add(o) { o.svc = 'pet'; o.who = o.who || who; o.key = 'baby:' + k.id + ':' + o.key; o.href = location.pathname; out.push(o); }
     var all = evs(), recent = all.filter(function (e) { return e.t >= now - 7 * DAY; }), enough = days(recent) >= 3;
+    if (window.DS_CROSS) {   /* 서비스 넘나들기 · 주간 요약용 하루 요약(이 기기에만, 횟수 · 시간 · 있었다/없었다만 — 증상 이름 · 내용은 남기지 않음) */
+      var cd = {}, CK = window.DS_CROSS.dk;
+      all.forEach(function (e) { if (!isFinite(e.t)) return; var d = CK(e.t), x = cd[d] = cd[d] || { n: 0 }; x.n++;
+        if (/^(breast|bottle|pump|solid)$/.test(e.type)) x.f = (x.f || 0) + 1;
+        if (e.type === 'sleep' && e.end > e.t) x.sl = Math.round(((x.sl || 0) + (e.end - e.t) / 36e5) * 10) / 10;
+        if (e.type === 'clinic' || e.type === 'visit') x.cl = 1;
+        if (e.type === 'temp' && +e.c >= 38) x.hot = 1;
+        if ((e.type === 'body' || e.type === 'mom') && (e.mood === '힘듦' || (e.sym && e.sym.length))) x.mh = 1; });
+      window.DS_CROSS.put('baby', k.id, { name: who, kind: k.kind, days: cd });
+    }
 
     /* 엄마 몸 상태(예비 엄마 「몸 상태」 · 출산 뒤 「엄마」 기록): 7일 안 서로 다른 3일 이상 「힘듦」 또는 증상 */
     var mb = all.filter(function (e) { return (e.type === 'body' || e.type === 'mom') && e.t >= now - 7 * DAY && (e.mood === '힘듦' || (e.sym && e.sym.length)); });
