@@ -1338,7 +1338,34 @@
       + '    "match": "all(모든 결제) · rest(다른 혜택 줄에 해당하지 않는 결제) · cats(분류나 가맹점 낱말)",\n    "cats": [분류 키], "words": [가맹점 이름에 들어가는 낱말(예: 배달 · 편의점)],\n'
       + '    "minAmt": 건당 최소 원, "maxPer": 건당 최대 혜택 원, "cap": 이 줄 한 달 최대 원, "cnt": 한 달 횟수, "dayCnt": 하루 횟수, "days": "" 또는 "weekday" 또는 "weekend"\n  }]\n}\n'
       + '분류 키: ' + PMAI_CATS.map(function (c) { return c[0] + '(' + c[1] + ')'; }).join(', ') + '\n'
+      + '규칙: label 은 10자 안의 짧은 이름(예: 배달 · 쇼핑), cats 는 그 분류 전체가 혜택일 때만 넣고 일부 가맹점만이면 words 에만 넣으시길 바랍니다. words 는 가계부 메모에 흔히 쓰는 짧은 낱말(예: 배달 · 쇼핑 · 구독)로 적으시길 바랍니다.\n'
       + '모르는 칸은 0 · 빈 값으로 두고, 금액은 쉼표 없는 숫자로 입력해 주시길 바랍니다.';
+  }
+  /* 「복붙만 하면 되게」(2026-11-22 대표): AI 도구가 길게 쓴 이름 · 메모에 안 쓰는 낱말 · 짐작한 분류를 손보지 않아도 맞게 다듬음 */
+  var PMAI_MAP = [[/생활\s*편의|일상|기타|전\s*가맹점|국내\s*가맹점|모든/, null], [/온라인|쇼핑몰|인터넷\s*쇼핑|오픈\s*마켓|소셜\s*커머스/, ['온라인', '쇼핑']], [/배달/, ['배달']], [/의료|병원|약국|의원|치과/, 'health'],
+    [/디지털|콘텐츠|컨텐츠|OTT|스트리밍|구독|음원|동영상/i, ['구독', '콘텐츠']], [/멤버십/, ['멤버십']], [/편의점/, ['편의점']], [/커피|카페|베이커리|제과/, 'cafe'], [/대중\s*교통|교통|택시|버스|지하철/, 'transport'],
+    [/주유|충전소/, ['주유', '기름']], [/통신|휴대폰|핸드폰|이동\s*전화/, ['통신', '휴대폰']], [/대형\s*마트|마트|슈퍼/, ['마트', '장보기']], [/영화|극장|시네마/, ['영화']], [/학원|교육|학습지/, 'education'],
+    [/공과금|관리비|아파트/, 'housing'], [/여행|항공|호텔|숙박/, ['여행', '숙소', '항공']], [/외식|음식점|식당|레스토랑/, ['외식', '식당']], [/미용|뷰티|헤어|화장품/, 'beauty'], [/반려|동물|펫/, 'pet'], [/육아|유아|아동/, 'baby'], [/병원비|약값/, 'health']];
+  function pmAiWords(list, cats) {
+    var w = [], c = [], vague = false;
+    (Array.isArray(list) ? list : []).forEach(function (x) {
+      String(x || '').split(/[\/,·|+]|\s및\s|\s또는\s/).forEach(function (p) {
+        p = p.replace(/[<>]/g, '').replace(/(결제일|청구)?\s*(할인|적립|캐시백)$/, '').replace(/\s*(업종|영역|가맹점|서비스|분야|이용|결제|업체|전체|앱|어플)$/, '').trim();
+        if (!p) return; var m = PMAI_MAP.find(function (k) { return k[0].test(p); });
+        if (m && m[1] === null) { vague = true; return; }
+        if (m && typeof m[1] === 'string') { if (cats.indexOf(m[1]) >= 0 || PMAI_CATS.some(function (k) { return k[0] === m[1]; })) c.push(m[1]); return; }
+        (m ? m[1] : (p.length >= 2 && p.length <= 8 ? [p] : [])).forEach(function (q) { w.push(q); });
+      });
+    });
+    var u = function (A) { return A.filter(function (x, i) { return A.indexOf(x) === i; }); };
+    return { words: u(w).slice(0, 20), cats: u(c), vague: vague };
+  }
+  function pmAiLabel(t, r) {
+    t = String(t || '').replace(/[<>]/g, '').replace(/\d+(\.\d+)?\s*%|\d[\d,]*\s*원/g, '').replace(/(결제일|청구)?\s*(할인|적립|캐시백)|혜택|서비스|영역|업종|가맹점/g, '').replace(/\s*[\/|]\s*/g, ' · ').replace(/\s+/g, ' ').replace(/^[\s·]+|[\s·]+$/g, '').trim();
+    t = t.split(' · ').map(function (q) { return q.replace(/(앱|어플|몰)$/, '').replace(/^디지털\s*/, '').trim(); }).filter(Boolean).join(' · ');
+    while (t.length > 16 && t.indexOf(' · ') > 0) t = t.slice(0, t.lastIndexOf(' · ')); t = t.slice(0, 16);
+    if (t.length < 2 || /^(전|모든|국내|해외)$/.test(t)) t = '';
+    return t || (r.match === 'rest' ? '나머지 모든 결제' : r.match === 'all' ? '모든 결제' : '') || (r.words[0] || (r.cats[0] && (PMAI_CATS.find(function (c) { return c[0] === r.cats[0]; }) || [])[1]) || '혜택');
   }
   function pmAiParse(txt) {
     var t = String(txt || '').replace(/```(?:json)?/gi, '').replace(/[\u201C\u201D\u201E\u201F\u2033\uFF02]/g, '"').replace(/[\u2018\u2019\u201A\u201B\u2032]/g, "'").replace(/[\u00A0\u2000-\u200B\u3000\uFEFF]/g, ' ').replace(/,(\s*[}\]])/g, '$1').trim(), a = t.indexOf('{'), z = t.lastIndexOf('}'); if (a < 0 || z <= a) throw new Error('JSON 을 찾지 못했습니다. AI 도구가 돌려준 글 전체를 붙여 넣으시길 바랍니다');
@@ -1349,17 +1376,20 @@
     var words = function (L) { return (Array.isArray(L) ? L : []).map(function (x) { return String(x || '').replace(/[<>]/g, '').trim().slice(0, 20); }).filter(Boolean).slice(0, 20); };
     var rules = (Array.isArray(j.rules) ? j.rules : []).slice(0, 20).map(function (r) {
       r = r || {}; var kind = r.kind === 'fix' ? 'fix' : 'pct', val = kind === 'pct' ? Math.min(100, Math.max(0, +r.val || 0)) : N(r.val);
-      var c = cats(r.cats), w = words(r.words), match = ['all', 'rest', 'cats', 'words'].indexOf(r.match) >= 0 ? r.match : (c.length ? 'cats' : w.length ? 'words' : 'all');
+      var c = cats(r.cats), nw = pmAiWords(words(r.words), c), w = nw.words, match = ['all', 'rest', 'cats', 'words'].indexOf(r.match) >= 0 ? r.match : (c.length ? 'cats' : w.length ? 'words' : 'all');
+      /* 낱말이 있으면 AI가 짐작해 붙인 분류는 빼고(분류 전체가 혜택이 되지 않게), 낱말이 가리키는 분류만 남김. 낱말이 두루뭉술해 다 빠지면 원래 분류를 그대로 씀 */
+      if (match === 'cats' || match === 'words') { if (w.length || nw.cats.length) c = nw.cats; }
       if (match === 'words') match = 'cats'; if (match === 'cats' && !c.length && !w.length) match = 'all';
-      return { label: String(r.label || '').replace(/[<>]/g, '').trim().slice(0, 30), kind: kind, val: val, match: match, cats: c, words: w, minAmt: N(r.minAmt), maxPer: N(r.maxPer), cap: N(r.cap), cnt: N(r.cnt), dayCnt: N(r.dayCnt), days: r.days === 'weekday' || r.days === 'weekend' ? r.days : '' };
+      return { label: pmAiLabel(r.label, { words: w, cats: c, match: match }), kind: kind, val: val, match: match, cats: c, words: w, minAmt: N(r.minAmt), maxPer: N(r.maxPer), cap: N(r.cap), cnt: N(r.cnt), dayCnt: N(r.dayCnt), days: r.days === 'weekday' || r.days === 'weekend' ? r.days : '' };
     }).filter(function (r) { return r.val > 0; });
     if (!rules.length) throw new Error('혜택 줄을 찾지 못했습니다. 혜택 화면이 잘 보이는 사진으로 다시 해 보시길 바랍니다');
     var tiers = (Array.isArray(j.tiers) ? j.tiers : []).map(function (x) { return { min: N(x && x.min), cap: N(x && x.cap) }; }).filter(function (x) { return x.min > 0; }).sort(function (p, q) { return p.min - q.min; }).slice(0, 6);
     return { name: String(j.name || '').replace(/[<>]/g, '').trim().slice(0, 30), ben: { type: j.type === 'point' ? 'point' : 'discount', rules: rules, cap: N(j.cap), minPrev: tiers.length ? 0 : N(j.minPrev), tiers: tiers, excl: cats(j.excl), exInst: !!j.exInst } };
   }
+  document.addEventListener('paste', function (e) { var t = e.target; if (!t || t.id !== 'pmAiIn') return; setTimeout(function () { if (/\}\s*(```)?\s*$/.test(t.value || '')) { var g = document.querySelector('[data-pmaigo]'); g && g.click(); } }, 0); });
   function pmAiSheet() {
     openSheet('<span class="grip"></span><div class="sh-h"><b>AI로 혜택 한 번에 넣기</b>' + XB + '</div>'
-      + '<span class="sub">① 아래 「요청문 복사」를 누르고, 쓰시는 AI 도구에 카드 혜택 화면 사진과 함께 붙여 넣습니다. ② AI 도구가 돌려준 글을 아래 칸에 붙여 넣고 「채우기」를 누릅니다. ③ 채워진 내용을 확인하고 「저장」을 누릅니다.</span>'
+      + '<span class="sub">① 아래 「요청문 복사」를 누르고, 쓰시는 AI 도구에 카드 혜택 화면 사진과 함께 붙여 넣습니다. ② AI 도구가 돌려준 글을 아래 칸에 붙여 넣으면 바로 채워집니다. ③ 「저장」을 누릅니다.</span>'
       + '<button type="button" class="btn ghost" data-pmaicp="1">요청문 복사</button>'
       + F('pmAiIn', 'AI 도구가 돌려준 글', '<textarea id="pmAiIn" rows="7" placeholder="{ &quot;name&quot;: ... }" style="font-family:var(--mono,monospace);font-size:13px"></textarea>')
       + '<span class="sub">사진은 가록으로 보내지 않습니다. 붙여 넣은 글에서 혜택 조건만 읽고, 카드 번호 같은 정보는 넣지 않으시길 바랍니다. AI가 잘못 읽을 수 있으니 채워진 칸을 꼭 확인하시길 바랍니다.</span>'
@@ -3740,7 +3770,7 @@
     if (b.hasAttribute('data-pmai')) { pmGrab(); return pmAiSheet(); }
     if (b.hasAttribute('data-pmaiback')) return pmDraw();
     if (b.hasAttribute('data-pmaicp')) { var tx = pmAiPrompt(); try { navigator.clipboard.writeText(tx).then(function () { toast('요청문을 복사했습니다. AI 도구에 사진과 함께 붙여 넣으시길 바랍니다'); }, function () { prompt('아래 글을 복사하시길 바랍니다', tx); }); } catch (e) { prompt('아래 글을 복사하시길 바랍니다', tx); } return; }
-    if (b.hasAttribute('data-pmaigo')) { try { var pr = pmAiParse(($('pmAiIn') || {}).value); S.pm.ben = pr.ben; if (!String(S.pm.name || '').trim() && pr.name) S.pm.name = pr.name; S.pm.pay = 'card'; S.pmr = -1; pmDraw(); toast('혜택 ' + pr.ben.rules.length + '줄' + (pr.ben.tiers.length ? ' · 실적 ' + pr.ben.tiers.length + '구간' : '') + '을 채웠습니다. 확인한 뒤 「저장」을 누르시길 바랍니다'); } catch (er) { toast(er.message || '읽지 못했습니다'); } return; }
+    if (b.hasAttribute('data-pmaigo')) { try { var pr = pmAiParse(($('pmAiIn') || {}).value); S.pm.ben = pr.ben; if (!String(S.pm.name || '').trim()) S.pm.name = pr.name || '내 카드'; S.pm.pay = 'card'; S.pmr = -1; pmDraw(); toast('혜택 ' + pr.ben.rules.length + '줄' + (pr.ben.tiers.length ? ' · 실적 ' + pr.ben.tiers.length + '구간' : '') + '을 채웠습니다. 「저장」을 누르면 반영됩니다'); } catch (er) { toast(er.message || '읽지 못했습니다'); } return; }
     if (b.hasAttribute('data-pmtier')) { pmGrab(); var tb = S.pm.ben; if (b.getAttribute('data-pmtier') === '1') { if (!tb.tiers.length && tb.minPrev) tb.tiers.push({ min: tb.minPrev, cap: tb.cap || 0 }); tb.tiers.push({ min: 0, cap: 0 }); } else tb.tiers.pop(); return pmDraw(); }
     if (b.hasAttribute('data-pmrule')) { pmGrab(); var rv = b.getAttribute('data-pmrule'); if (rv === 'new' || rv === 'rest') { S.pmRuleNew = newRule(rv === 'rest' ? 'rest' : 'cats'); S.pmr = S.pm.ben.rules.length; } else { S.pmRuleNew = null; S.pmr = +rv; } return ruleDraw(); }
     if (b.hasAttribute('data-prmatch')) { ruleGrab(); (S.pm.ben.rules[S.pmr] || S.pmRuleNew).match = b.getAttribute('data-prmatch'); return ruleDraw(); }

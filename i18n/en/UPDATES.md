@@ -1,3 +1,8 @@
+## v3.53.386 — Card benefits from a single paste (2026-11-22)
+
+- Benefits fill in the moment you paste your AI tool's reply. No extra button to tap.
+- Long benefit names are shortened, and merchant types are matched to the words you use in your notes. Just tap Save.
+
 ## v3.53.385 — Fill card benefits with AI, fixed (2026-11-22)
 
 - Fixed replies from some AI tools not being read. Text with curly quotes now works as pasted.
