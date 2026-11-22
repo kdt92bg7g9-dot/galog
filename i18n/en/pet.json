@@ -7199,5 +7199,7 @@
  "그렇지 않은 날": "Other days",
  "<div class=\"pp-vis\"><div class=\"pp-vis-h\"><b>화면에 보이는 프로필</b><span>끄면 내 화면에서 숨기고, 그 아이의 투약 · 그루밍 알림도 받지 않습니다. 기록은 지워지지 않고, 함께 관리하는 분의 화면도 그대로입니다.</span></div>": "<div class=\"pp-vis\"><div class=\"pp-vis-h\"><b>Profiles on your screen</b><span>Turning one off hides it on your screen and stops its medication and grooming reminders. Records aren't deleted, and anyone you share care with still sees it as before.</span></div>",
  "성분 보기": "Show ingredients",
- "설정에 등록한 알러지와 겹친 성분입니다. 누르면 그 성분이 든 기록을 찾아 줍니다.": "These ingredients match allergies in your settings. Tap one to find the records that contain it."
+ "설정에 등록한 알러지와 겹친 성분입니다. 누르면 그 성분이 든 기록을 찾아 줍니다.": "These ingredients match allergies in your settings. Tap one to find the records that contain it.",
+ "숨기기": "Hide",
+ "펼치기": "Show"
 }

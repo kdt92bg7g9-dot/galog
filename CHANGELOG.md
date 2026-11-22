@@ -1,3 +1,6 @@
+## v3.53.358 (2026-11-22, 대표 「최근 3일 기록은 펼치고 숨길 수 있게」)
+- pet/js/soft.js recent(): details.sf-rcf(data-fold recent, 처음 펼침, localStorage pet.fold.recent), 제목 옆 건수 · 「숨기기/펼치기」 알약. soft.css .sf-rcf. help/pet.js recent 순서 한 줄.
+
 ## v3.53.357 (2026-11-22, 대표 「알러지 성분이 조금 있습니다 — 누르면 어떤 성분인지」 · 「보일 프로필 끄면 알림도 꺼지는지 · 말이 이상해서 바꿔」)
 - pet/js/soft.js status(): 오늘 급여 기록의 analyzeIngredients 겹침을 성분 → 기록 이름으로 모아(hits) 「알러지 성분」 문장일 때만 sf-state 를 펼치기(details.sf-stx)로 — 성분 칩(민감도 %) + 든 기록 이름, 누르면 scan-focus. soft.css .sf-stx · .sf-exl · .sf-exr.
 - 보일 프로필 → 「화면에 보이는 프로필」(pet/js/app.js), 설명에 투약 · 그루밍 알림도 받지 않음. 점검: 투약(1223) · 그루밍(1138) 서버 알림은 petOff 를 이미 건너뜀, 기기 안 투약 알림 · 신호는 지금 아이만 봄. 공동 보호자 기록 알림(pet_activity_notify)은 건너뛰지 않음 → sql/1237(+ 되돌리기) 준비, 운영 실행은 대표 「실행해」 뒤. datasmith-cross.js drop() + pet/js/signals.js 가 끈 아이의 하루 요약을 지움.

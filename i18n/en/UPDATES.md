@@ -1,3 +1,7 @@
+## v3.53.358 — Collapse recent records (2026-11-22)
+
+- You can now hide or show "Last 3 days" on the Care dashboard. Your choice is remembered on this device.
+
 ## v3.53.357 — See allergy ingredients at a glance (2026-11-22)
 
 - On the Care home screen, tap "Show ingredients" next to the allergy notice to see which ingredients matched and which records contain them.

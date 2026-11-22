@@ -140,7 +140,7 @@ window.PetSoft = (function () {
     return `<details class="sf-fold" data-fold="${key}"${open ? ' open' : ''}><summary><span class="sf-ft"><b>${esc(title)}</b><small>${esc(hint)}</small></span><i class="sf-chev" aria-hidden="true"></i></summary>${html}</details>`;
   }
   document.addEventListener('toggle', function (e) {
-    const d = e.target; if (!d || !d.matches || !d.matches('details.sf-fold,details.sf-al')) return;
+    const d = e.target; if (!d || !d.matches || !d.matches('details.sf-fold,details.sf-al,details.sf-rcf')) return;
     try { localStorage.setItem('pet.fold.' + d.dataset.fold, d.open ? '1' : '0'); } catch (x) {}
   }, true);
   /* 최근 기록 한눈에(2026-11-16 대표 지적 「Pet 내역 보는 게 너무 복잡하다, 등록·관리·수정이 쉬워야」):
@@ -159,7 +159,9 @@ window.PetSoft = (function () {
       if (!R.length) return '';
       R.sort((a, b) => b[0] - a[0]);
       const rows = R.slice(0, 30).map(r => `<li class="sf-rc"><span class="sf-ico">${ic(r[1])}</span><span class="sf-rt"><b>${r[2]}</b><small>${hm(r[0])}${r[3] ? ' · ' + r[3] : ''}</small></span><span class="sf-ra"><button type="button" class="btn btn-line btn-sm" ${r[4]}>수정</button><button type="button" class="btn btn-line btn-sm sf-rdel" ${r[5]} aria-label="${r[2]} 기록 삭제">삭제</button></span></li>`).join('');
-      return `<section class="sf-recent" data-ds-new="2026-11-16" aria-label="최근 기록"><h3 class="sf-do-t" data-fold-label="최근 기록">최근 3일 기록</h3><ul>${rows}</ul>${R.length > 30 ? '<p class="tiny muted">최근 30개까지 보여 드립니다. 더 지난 기록은 위 칸을 누르면 볼 수 있습니다.</p>' : ''}</section>`;
+      /* 2026-11-22 대표 지시: 펼치고 숨길 수 있게 — 처음은 펼침, 접으면 이 기기에 기억 */
+      let rOpen = true; try { rOpen = localStorage.getItem('pet.fold.recent') !== '0'; } catch (e) {}
+      return `<section class="sf-recent" data-ds-new="2026-11-16" aria-label="최근 기록"><details class="sf-rcf" data-fold="recent"${rOpen ? ' open' : ''}><summary><h3 class="sf-do-t" data-fold-label="최근 기록">최근 3일 기록 <small>${R.length}건</small></h3><span class="sf-rcf-t" aria-hidden="true"><span class="o">숨기기</span><span class="c">펼치기</span></span></summary><ul>${rows}</ul>${R.length > 30 ? '<p class="tiny muted">최근 30개까지 보여 드립니다. 더 지난 기록은 위 칸을 누르면 볼 수 있습니다.</p>' : ''}</details></section>`;
     } catch (e) { return ''; }
   }
   /* 원탭 기록 줄 + 시작 3단계 + 백업 안내 (새 데이터를 만들지 않고, 이미 있는 기록 동작으로 연결만 합니다) */

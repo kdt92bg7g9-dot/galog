@@ -330,3 +330,10 @@ details[open]>summary .ar-i{opacity:1;color:var(--u-acc,#A8432F)}
 .sf-exr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:100%;min-height:40px;padding:4px 2px;border:0;background:none;text-align:left;font:inherit;color:var(--u-ink,inherit);cursor:pointer}
 .sf-exr .sf-alc{flex:none;pointer-events:none}.sf-exn{flex:1 1 100%;min-width:0;padding-left:4px;font-size:12.5px;line-height:1.4;color:var(--u-mid,inherit);word-break:keep-all;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .sf-exl .sf-aln{margin:4px 0 0}
+
+/* 최근 3일 기록 펼치기 · 숨기기(2026-11-22) */
+.sf-rcf>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;min-height:44px;margin-bottom:6px}
+.sf-rcf>summary::-webkit-details-marker{display:none}.sf-rcf>summary .sf-do-t{margin:0}
+.sf-rcf>summary .sf-do-t small{font-size:13px;font-weight:600;color:var(--u-mid,inherit);margin-left:4px}
+.sf-rcf-t{flex:none;font-size:13px;font-weight:700;color:var(--u-acc,inherit);padding:6px 12px;border:1px solid var(--u-hair2,var(--hair2));border-radius:999px}
+.sf-rcf-t .c,.sf-rcf:not([open]) .sf-rcf-t .o{display:none}.sf-rcf:not([open]) .sf-rcf-t .c{display:inline}
