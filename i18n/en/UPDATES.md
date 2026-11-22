@@ -1,3 +1,7 @@
+## v3.53.391 — Simpler card benefit status (2026-11-23)
+
+- Card benefit status now uses bars only for spending tiers and benefit lines, with the monthly cap and this month's spending shown as text next to the amount.
+
 ## v3.53.390 — Card benefits and year-end deduction, at a glance (2026-11-23)
 
 - Card benefit status shows which benefit each payment fell under, and how close each benefit is to its monthly cap.

@@ -1529,15 +1529,12 @@
           var nextT = b.tiers && b.tiers.length && c.tier < b.tiers.length - 1 ? b.tiers[c.tier + 1] : null;
           return '<div style="display:flex;flex-direction:column;gap:6px;border-top:1px dashed var(--u-hair2);padding-top:10px">'
             + '<div class="row"><b>' + esc(m.name) + '</b><span class="sub">' + word + ' 혜택 ' + b.rules.length + '줄</span></div>'
-            + '<div class="kpi" style="display:flex;flex-direction:column;gap:2px"><span class="k">이번 달 받을 ' + word + ' (예상)</span><b class="v" style="font-size:24px;color:' + (c.ok ? 'var(--u-acc)' : 'var(--u-mid)') + '">' + W(c.total) + '</b></div>'
+            + '<div class="kpi" style="display:flex;flex-direction:column;gap:2px"><span class="k">이번 달 받을 ' + word + ' (예상)</span><span style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><b class="v" style="font-size:24px;color:' + (c.ok ? 'var(--u-acc)' : 'var(--u-mid)') + '">' + W(c.total) + '</b>' + (c.cap ? '<span class="sub">' + (c.total >= c.cap ? '한 달 최대 ' + W(c.cap) + ' 다 받음' : '/ 한 달 최대 ' + W(c.cap)) + '</span>' : '') + '</span><span class="sub">이 카드 이번 달 결제 ' + W(c.all) + '</span></div>'
             + tierBar(c, ym)
-            + (c.cap ? '<div class="bar" style="height:10px" role="img" aria-label="한 달 최대의 ' + Math.round(c.total / c.cap * 100) + '퍼센트"><i style="width:' + Math.min(100, c.total / c.cap * 100) + '%;background:var(--u-acc)"></i></div><span class="sub">' + (c.total >= c.cap ? '한 달 최대(' + W(c.cap) + ')에 닿았습니다. 이 카드로 더 써도 혜택은 늘지 않습니다.' : '한 달 최대 ' + W(c.cap) + '까지 ' + W(c.cap - c.total) + ' 남음') + '</span>' : '')
+            /* 한 달 최대 막대는 금액 옆 글자로(2026-11-23 대표 「시각화는 좋은데 너무 번잡함」) */
             + (function () { /* 혜택 줄 · 결제 나눔을 그림으로(2026-11-23 대표 「시각화」) */
                 var COL = ['var(--u-acc)', 'var(--u-mid2)', 'var(--u-ink2)', 'var(--u-soft2)'], col = function (i) { return COL[i % COL.length]; };
                 var rest = Math.max(0, c.all - c.st.reduce(function (t, s) { return t + s.sum; }, 0)), tot = c.all || 1;
-                var stack = '<div style="display:flex;flex-direction:column;gap:6px"><div class="row" style="font-size:13px"><span>이 카드 이번 달 결제 <b>' + W(c.all) + '</b></span><span class="sub">어디에 혜택이 붙었나</span></div>'
-                  + '<div class="bar" style="height:12px;display:flex" role="img" aria-label="혜택 줄별 결제 나눔">' + c.st.map(function (s, i) { return s.sum ? '<i style="width:' + (s.sum / tot * 100) + '%;background:' + col(i) + '"></i>' : ''; }).join('') + (rest ? '<i style="width:' + (rest / tot * 100) + '%;background:var(--u-hair2)"></i>' : '') + '</div>'
-                  + '<div style="display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--u-ink2)">' + c.st.map(function (s, i) { return s.sum ? '<span style="display:inline-flex;align-items:center;gap:5px"><i style="width:9px;height:9px;border-radius:50%;background:' + col(i) + '"></i>' + esc(b.rules[i].label || ('혜택 ' + (i + 1))) + ' ' + Math.round(s.sum / tot * 100) + '%</span>' : ''; }).join('') + (rest ? '<span style="display:inline-flex;align-items:center;gap:5px"><i style="width:9px;height:9px;border-radius:50%;background:var(--u-hair2)"></i>혜택 없음 ' + Math.round(rest / tot * 100) + '%</span>' : '') + '</div></div>';
                 var rows = b.rules.map(function (r, i) {
                   var s = c.st[i], lim = r.cap || 0, w = lim ? Math.min(100, s.got / lim * 100) : (c.total ? s.got / c.total * 100 : 0), full = lim && s.got >= lim;
                   return '<div style="display:flex;flex-direction:column;gap:5px;padding:10px 12px;border-radius:14px;background:var(--u-bg)">'
@@ -1545,7 +1542,7 @@
                     + '<div class="bar" style="height:8px" role="img" aria-label="' + (lim ? '이 줄 한 달 최대의 ' + Math.round(w) + '퍼센트' : '받은 혜택 가운데 ' + Math.round(w) + '퍼센트') + '"><i style="width:' + w + '%;background:' + col(i) + '"></i></div>'
                     + '<div class="row" style="font-size:12.5px;color:var(--u-ink2)"><span>' + (s.n ? s.n + '건 · ' + W(s.sum) + ' 결제' : '해당 결제 없음') + (r.cnt ? ' · ' + s.n + '/' + r.cnt + '회' : '') + '</span><span>' + (lim ? (full ? '이 줄 최대 다 받음' : '최대 ' + W(lim) + '까지 ' + W(lim - s.got)) : '한도 없음') + '</span></div></div>';
                 }).join('');
-                return stack + '<div style="display:flex;flex-direction:column;gap:8px">' + rows + '</div>';
+                return '<div style="display:flex;flex-direction:column;gap:8px">' + rows + '</div>' + (rest ? '<span class="sub">혜택이 붙지 않은 결제 ' + W(rest) + '</span>' : '');
               })()
             + (b.tiers && b.tiers.length ? '<span class="sub" style="color:' + (c.ok ? 'var(--u-ok)' : 'var(--u-err)') + '">전월 실적 ' + W(c.prev) + (c.ok ? '' : ' · 첫 구간에 못 미쳐 이번 달 혜택이 없을 수 있습니다') + '</span><span class="sub">구간: ' + tierTxt + (nextT ? ' · 이번 달 ' + W(Math.max(0, nextT.min - c.all)) + ' 더 쓰면 다음 달은 다음 구간' : '') + '</span>'
               : b.minPrev ? '<span class="sub" style="color:' + (c.ok ? 'var(--u-ok)' : 'var(--u-err)') + '">전월 실적 ' + W(c.prev) + ' / 조건 ' + W(b.minPrev) + (c.ok ? ' · 충족' : ' · 모자라 이번 달 혜택이 없을 수 있습니다') + '</span>' : '')
