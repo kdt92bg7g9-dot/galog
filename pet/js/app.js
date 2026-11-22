@@ -683,12 +683,12 @@ function viewToday() {
       <div class="sec-head"><h2>오늘의 산책 · 외출</h2><span class="rule"></span><span class="side"><b>${kmToday.toFixed(1)}</b>km</span></div>
       <div class="card">
         ${(wToday.length || actToday.length) ? `<div style="padding:4px 18px">
-          ${wToday.map(w => { const d = new Date(w.start); return `<div class="act-row">
+          ${wToday.map(w => { const d = new Date(w.start); return `<div class="act-row" data-act="walk-open" data-v="${esc(w.id)}" role="button" tabindex="0" style="cursor:pointer">
             <div class="act-ic">${petIc('walk')}</div>
             <div style="flex:1"><div style="font-size:13px;font-weight:600">${esc(w.place || '산책')}</div>
               <div class="tiny" style="color:var(--ink-3)">${hhmm(d)} · ${esc(w.by || '나')} · ${w.durationMin}분</div></div>
             <div class="mono" style="font-size:12.5px;font-weight:600">${w.distanceKm}km</div></div>`; }).join('')}
-          ${actToday.map(a => `<div class="act-row">
+          ${actToday.map(a => `<div class="act-row" data-act="edit-act" data-v="${esc(a.id)}" role="button" tabindex="0" style="cursor:pointer">
             <div class="act-ic">${petIc(a.type)}</div>
             <div style="flex:1"><div style="font-size:13px;font-weight:600">${esc(a.title)}</div>
               <div class="tiny" style="color:var(--ink-3)">${esc(a.place || '')}</div></div>
@@ -4716,6 +4716,9 @@ document.addEventListener('click', (e) => {
     case 'act-pick': openSheet(`<div class="sheet-grab"></div><div class="sheet-head"><div class="t">어디에 다녀오시나요?</div><button class="icon-btn" style="margin-left:auto" data-act="close-sheet">✕</button></div>
       <div class="sheet-body" style="padding-bottom:18px"><p class="tiny muted" style="margin:0 0 10px">누르면 바로 시간을 잽니다. 돌아와서 「끝내기」를 누르면 기록됩니다.</p><div class="quick-grid">${ACT_TYPES.map(t => `<button class="qbtn" data-act="act-start" data-v="${t}"><div class="t">${t}</div><div class="d">시작</div></button>`).join('')}</div>
       <button class="btn btn-line" style="width:100%;margin-top:12px" data-act="add-act">지난 외부 활동 직접 입력</button></div>`); break;
+    case 'walk-open': { /* 대시보드의 오늘 산책 줄을 누르면 산책 기록 목록의 그 줄로(2026-11-22 대표 「클릭하면 상세」) */
+      const wid = el.dataset.v; actTab = 'walk'; S.route = 'activity'; render();
+      setTimeout(() => { const r = document.querySelector('.act-row[data-wrow="' + wid + '"]'); if (r) { r.scrollIntoView({ block: 'center' }); r.classList.add('ds-saved'); } }, 60); break; }
     case 'act-open': actTab = 'out'; S.route = 'activity'; render(); try { window.scrollTo(0, 0); } catch (e) {} break;
     case 'act-start': {
       if (S.actActive) { toast('이미 ' + S.actActive.type + ' 시간을 재고 있습니다'); break; }

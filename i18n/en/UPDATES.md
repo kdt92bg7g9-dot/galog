@@ -1,3 +1,8 @@
+## v3.53.372 — Tap today's walks and outings (2026-11-22)
+
+- On the Care dashboard, tap an item under "Today's walks & outings": outings open for editing, and walks take you to that walk in your list.
+- Cleaned up the extra lines around the Me / Family / Business rows in the All spending card.
+
 ## v3.53.371 — No more dots when saving (2026-11-22)
 
 - The small dots that scattered next to the confirmation message when you saved a record are gone.
