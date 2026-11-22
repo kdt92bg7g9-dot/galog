@@ -1,3 +1,6 @@
+## v3.53.367 (2026-11-22, 대표 「이렇게 숨겨져 있는 거 다 버튼화해 — 일일이 찾아볼 수가 없어」)
+- ledger/app.css .lnk 알약을 인라인 padding · 색 덮어쓰기보다 앞서게(!important). pet soft.css .linkbtn 알약. datasmith-qa.js .ds-qa-how · .ds-qa-undo 알약(장부 · 돌봄 · 육아 한 줄 기록 공통).
+
 ## v3.53.366 (2026-11-22, 대표 「공유하니까 중복 — 공유는 복제, 이전은 내 기록에서 가족 기록으로 · 여태 기록은 다 이전」)
 - ledger/app.js moveShared(pid, bookIds): 공간의 내 공유 줄(source_ref book:) source_ref 를 비우고, 바뀐 줄만 내 장부(book)에서 삭제(sync_account_changes). myShared · moveAllCard(가족 · 사업 대시보드 위, 두 번 눌러 실행), famForm 「내 장부에서 빼고 이 공간으로 이전」(두 번), sharePick 공유/이전 고르기, 지출 · 수입 창 「함께 등록할 곳」 공유 · 이전(semteo.bkto.mode). addBook 이 revision 을 기억(바로 삭제할 때 충돌 방지). 공간 주고받은 돈 걸러 보기는 source_ref 없어도(이전한 줄) 내 줄이면 봄.
 - 지금까지의 공유 줄을 이전하는 것은 대표가 공간마다 「모두 이 공간으로 이전」을 눌러서 한다(이용자 데이터를 서버에서 몰래 바꾸지 않음).

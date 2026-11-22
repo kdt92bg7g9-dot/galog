@@ -350,3 +350,7 @@ details[open]>summary .ar-i{opacity:1;color:var(--u-acc,#A8432F)}
 .sf-td .sf-ico{flex:none;opacity:.55}.sf-td .sf-ico svg{width:18px;height:18px}
 .sf-todo .sf-aln{margin:8px 0 2px}
 .act-row.ds-saved{background:var(--u-soft,transparent);transition:background 1.2s}
+
+/* 글자 링크 단추도 눈에 띄는 알약으로(2026-11-22 대표 「숨겨져 있는 거 다 버튼화」) */
+.linkbtn{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;margin:2px 0;border:1px solid var(--u-soft2,transparent);border-bottom:1px solid var(--u-soft2,transparent);border-radius:999px;background:var(--u-soft);color:var(--u-acc);font-weight:700;font-size:13px;line-height:1.3;cursor:pointer;text-decoration:none;vertical-align:middle}
+.linkbtn:active{transform:scale(.97)}

@@ -1,3 +1,7 @@
+## v3.53.367 — Easier-to-spot buttons (2026-11-22)
+
+- Text-only buttons in Budget and Care (New plan, Add income, Calendar, Settings, How to use and more) are now colored rounded buttons.
+
 ## v3.53.366 — Share or move (2026-11-22)
 
 - When adding records to a family or business space, choose "Share" (keep it in your budget too) or "Move" (take it out of your budget and keep it in that space only).
