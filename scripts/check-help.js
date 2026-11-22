@@ -102,5 +102,9 @@ const miss = (s, what, list, test) => { list.forEach((v) => { if (!test(v)) err(
   miss('육아', '기록 단추', [...new Set(qs.concat(qq))].filter((v) => !/^(scan)$/.test(v) || true), (v) => h.indexOf("Q('" + v + "')") >= 0 || h.indexOf('data-q="' + v + '"') >= 0);
   miss('육아', '관리 칩', subs, (v) => h.indexOf("SUB('" + v + "')") >= 0);
 }
+/* 움직이는 그림(2026-11-23 대표 「모든 기능 + 앞으로 생길 기능에」): 그림이 없는 항목을 알려 줌 — 배포는 멈추지 않음(그림은 녹화 도구가 있는 곳에서 python3 scripts/help-clips/record.py --missing) */
+{ let clips = {}; try { const t = fs.readFileSync(path.join(__dirname, '..', 'help', 'clips', 'index.js'), 'utf8'); clips = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)); } catch (e) {}
+  const all = []; for (const s of Object.keys(D)) for (const k of Object.keys(D[s].nodes || {})) all.push(s + ':' + k);
+  const no = all.filter((x) => !clips[x]); console.log('[help] 움직이는 그림 ' + (all.length - no.length) + '/' + all.length + (no.length ? ' — 없는 항목: ' + no.slice(0, 12).join(', ') + (no.length > 12 ? ' 외 ' + (no.length - 12) + '개' : '') + ' (python3 scripts/help-clips/record.py --missing)' : '')); }
 console.log('[help] 항목 ' + n + '개 · 문제 ' + bad + '개');
 process.exit(bad ? 1 : 0);

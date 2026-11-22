@@ -110,6 +110,7 @@
   4. 조합 분석 FIELDS · docs/insight-schema.json, 「New」 표시, 영어 번역, CHANGELOG · UPDATES(한국어 · 영어).
   5. 영상 · 릴스에 보이는 내용이면 「영상도 업데이트할까요?」 목록에 더한다.
   6. 기능 도움말(ⓘ): `help/ledger.js` · `help/pet.js` · `help/baby.js` 의 그 기능 항목(설명 · 순서 · 입력 항목 · 이어지는 기능 · 바로가기 · ⓘ 자리)을 고치고 `node scripts/check-help.js` 통과(배포에서도 자동 점검 — 새 기록 창 · 메뉴 · 단추에 항목이 없으면 멈춤).
+  7. **기능 가이드 움직이는 그림**(2026-11-23 대표 「존재하는 모든 기능 + 앞으로 업데이트되는 모든 기능에」): 기능을 더하거나 화면 모양 · 순서가 바뀌면 같은 판에서 `python3 scripts/help-clips/record.py <서비스:항목>`(새 기능 · 바뀐 기능) 또는 `--missing`(그림 없는 것)으로 다시 찍어 `help/clips/` 와 함께 올린다. 꾸민 예시 기록이 든 시험 화면(scripts/help-clips/mock.js · rest.py)에서 「이 기능 사용하기」를 실제로 눌러 찍으므로 손으로 만들지 않는다. 시험 화면에 그 기능의 기록 · 조건(가족 공간 등)이 없어 못 찍으면 mock 데이터에 꾸민 예시를 더한다. ⓘ 창은 그림 → 사용 순서 → 「더 알아보기」(이어지는 길 · 입력 항목 · 연결 · 자주 생기는 문제) 순서. check-help 가 그림 없는 항목 수를 알려 준다.
 - **올리기 전 점검은 끝까지 보고, 올리기는 따로 실행한다**(2026-11-18 내 실수 두 번 — 점검 실패인 채로 올라가 배포가 멈춤): `scripts/check-*.js` 전부 · security-scan · mksite(「한글 남은 파일 0개」) 결과를 눈으로 확인한 뒤에만 `git push` 를 별도 명령으로. VERSION 을 올리면 UPDATES.md · i18n/en/UPDATES.md 맨 위도 같은 판으로. 가계부 원본(datasmith-asset-src)을 고쳤으면 `bash scripts/build-datasmith-asset.sh` 로 새로 만든 뒤 `node scripts/i18n/batch.js out asset/` 이 비었는지 보고 mksite 에 `datasmith-asset-src/out` 을 넘겨 점검한다(만든 결과물 asset/ · out/ 은 커밋하지 않고 되돌림).
 - **대표가 이미 해 달라고 한 일은 「대표가 정할 일」로 되돌려 묻지 않는다**(2026-11-13 대표 지적 — 두 번 일하게 하지 않는다): 할 수 있으면 바로 하고, 막히면 무엇 때문에 막혔는지만 적는다. 「미뤄 둔 일」에는 대표가 아직 답하지 않은 질문과 내가 아직 못 한 일만 쓴다.
 - SQL 안내: 파일 링크 + Supabase SQL 편집기 링크 + 순서·필수/선택·되돌리기.

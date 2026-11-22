@@ -30,6 +30,10 @@
   function split(id) { var i = String(id).indexOf(':'); return i > 0 ? [id.slice(0, i), id.slice(i + 1)] : [SVC, id]; }
   function full(id, from) { return String(id).indexOf(':') > 0 ? id : (from || SVC) + ':' + id; }
   function node(id) { var p = split(id), d = DATA[p[0]]; return d && d.nodes && d.nodes[p[1]] ? d.nodes[p[1]] : null; }
+  /* 기능별 움직이는 그림 목록(scripts/help-clips/record.py 가 만듦 — help/clips/index.js: DS_HELP_CLIPS = { 'ledger:expense': 'ledger-expense.mp4?v=…' }) */
+  var clipsP = null;
+  function loadClips() { if (window.DS_HELP_CLIPS) return Promise.resolve(); if (clipsP) return clipsP; clipsP = new Promise(function (r) { var sc = document.createElement('script'); sc.src = BASE + 'clips/index.js?t=' + Math.floor(Date.now() / 36e5); sc.onload = sc.onerror = function () { r(); }; document.head.appendChild(sc); }); return clipsP; }
+  function clipOf(fid) { var M = window.DS_HELP_CLIPS || {}; return M[fid] || ''; }
   function loadSvc(s) {
     if (DATA[s]) return Promise.resolve();
     return new Promise(function (ok) { var sc = document.createElement('script'); sc.src = BASE + s + '.js' + VQ; sc.onload = sc.onerror = function () { ok(); }; document.head.appendChild(sc); });
@@ -76,6 +80,8 @@
       '#ds-hp h3:focus{outline:none}#ds-hp h3{margin:0 0 6px;font-size:20px;font-weight:800;letter-spacing:-.01em;line-height:1.35;word-break:keep-all}' +
       '#ds-hp .in{margin:0;font-size:15px;line-height:1.7;color:var(--u-ink2,#3D362E);word-break:keep-all}' +
       '#ds-hp .nd{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:var(--u-soft,rgba(168,67,47,.1));font-size:14px;line-height:1.6;word-break:keep-all}' +
+      '#ds-hp .clip{margin:12px 0 4px;border-radius:16px;overflow:hidden;border:1px solid var(--u-hair,rgba(31,27,22,.1));background:var(--u-bg,#F4EFE6);display:flex;justify-content:center;max-height:46vh}#ds-hp .clip video{max-height:46vh;width:auto;max-width:100%;display:block}' +
+      '#ds-hp ol.steps{margin:14px 0 6px;padding-left:22px;font-size:15px;line-height:1.65}#ds-hp ol.steps li{margin:4px 0}#ds-hp details.more{margin-top:14px}' +
       '#ds-hp h4{margin:20px 0 10px;font-size:14px;font-weight:800;color:var(--u-ink,#1F1B16)}' +
       /* 연계 경로 */
       '#ds-hp .fl{display:block}' +
@@ -204,6 +210,12 @@
     if (m) h += '<div class="nd" role="note"><b>지금은 바로 쓸 수 없습니다.</b> ' + esc(m) + (n.needGo ? ' ' + chip(full(n.needGo, sv)) : '') + '</div>';
     else if (n.cond) h += '<div class="nd" role="note">' + esc(n.cond) + '</div>';
     if (sv !== SVC && n.go) h += '<div class="nd" role="note">「이 기능 사용하기」를 누르면 ' + esc(NAME[sv]) + ' 화면으로 이동해 이 기능을 엽니다. 화면 아래 「가이드로」 단추로 다시 돌아올 수 있습니다.</div>';
+    /* 움직이는 그림 + 사용 순서를 먼저, 나머지(이어지는 길 · 입력 항목 · 연결 · 문제)는 「더 알아보기」 안에(2026-11-23 대표 「트리는 이해하기 어렵다 — 기능마다 움직이는 그림」) */
+    var clip = clipOf(fid);
+    if (clip) h += '<div class="clip"><video src="' + BASE + 'clips/' + esc(clip) + '" autoplay muted loop playsinline preload="metadata" aria-label="' + esc(n.t) + ' 쓰는 모습"></video></div>';
+    if (n.how && n.how.length) h += '<ol class="steps">' + n.how.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>';
+    var op = ST.open[fid] || {};
+    h += '<details class="more" data-k="more"' + (op.more ? ' open' : '') + '><summary>더 알아보기</summary><div class="dc">';
     /* 연계 경로 */
     var pv = prevOf(fid).slice(0, 4), nx = (n.next || []).map(function (x) { return full(x, sv); }).filter(node);
     h += '<h4>' + (ST.stack.length > 1 ? '지나온 길과 이어지는 길' : '이 기능에서 이어지는 길') + '</h4><div class="fl" role="group" aria-label="연계 경로">';
@@ -237,14 +249,13 @@
     var p1 = pv[0], n1 = nx[0];
     if (p1 || n1) h += '<div class="pn2">' + (p1 ? '<button type="button" class="pc pv2" data-h="' + esc(p1) + '"><small>‹ 이전 단계</small><b>' + esc(node(p1).t) + '</b></button>' : '') + (n1 ? '<button type="button" class="pc nx2" data-h="' + esc(n1) + '"><small>다음 단계 ›</small><b>' + esc(node(n1).t) + '</b></button>' : '') + '</div>';
     /* 접고 펼치는 칸 */
-    var op = ST.open[fid] || {};
     function sec(k, title, body, dflt) { if (!body) return ''; var o = op[k] === undefined ? dflt : op[k]; return '<details data-k="' + k + '"' + (o ? ' open' : '') + '><summary>' + title + '</summary><div class="dc">' + body + '</div></details>'; }
     h += '<div style="margin-top:18px">';
     h += sec('when', '언제 쓰나요', n.when ? '<p style="margin:0">' + esc(n.when) + '</p>' : '', false);
-    h += sec('how', '사용 순서', n.how && n.how.length ? '<ol>' + n.how.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' : '', true);
     h += sec('fields', '입력하는 항목', n.fields && n.fields.length ? '<dl>' + n.fields.map(function (f) { return '<dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd>'; }).join('') + '</dl>' : '', false);
     h += sec('links', '다른 기능과 연결', n.links && n.links.length ? n.links.map(function (l) { var lid = full(l[0], sv); if (!node(lid)) return ''; return '<div class="lk">' + chip(lid) + '<span>' + esc(l[1] || node(lid).d) + '</span></div>'; }).join('') : '', false);
     h += sec('fix', '자주 생기는 문제', n.trouble && n.trouble.length ? n.trouble.map(function (q) { return '<p class="q">' + esc(q[0]) + '</p><p style="margin:2px 0 0">' + esc(q[1]) + '</p>'; }).join('') : '', false);
+    h += '</div></details>';
     h += '</div>';
     var bd = $('.bd', w); bd.innerHTML = h; if (focusTop !== false) bd.scrollTop = 0;
     /* 아래 단추 */
@@ -261,6 +272,7 @@
     var hb = t.closest('[data-h]'); if (hb) { var id = hb.getAttribute('data-h'), s0 = split(id)[0]; return loadSvc(s0).then(function () { if (!node(id)) return; var at = ST.stack.indexOf(id); if (at >= 0) ST.stack = ST.stack.slice(0, at + 1); else ST.stack.push(id); render(); }); }
   }
   function open(id, keep) {
+    if (!window.DS_HELP_CLIPS && !window.__HELP_REC && !clipsP) { return loadClips().then(function () { open(id, keep); }); }
     css();
     var fid = full(id);
     if (!keep || !ST) ST = { stack: [fid], open: {} };
@@ -278,6 +290,20 @@
   function appReady() { var f = DATA[SVC] && DATA[SVC].ready; try { return f ? !!f() : true; } catch (e) { return false; } }
   function untilReady(ms) { var t0 = Date.now(); return new Promise(function (ok) { (function tick() { if (appReady()) return ok(true); if (Date.now() - t0 > ms) return ok(false); setTimeout(tick, 200); })(); }); }
   function findEl(sel, ms, tx) { var t0 = Date.now(); return new Promise(function (ok) { (function tick() { var e = $$(sel).filter(function (x) { return seen(x) && (!tx || (x.textContent || '').indexOf(tx) >= 0); })[0]; if (e) return ok(e); if (Date.now() - t0 > ms) return ok(null); setTimeout(tick, 150); })(); }); }
+  /* 그림 녹화 때만(window.__HELP_REC): 누를 단추를 화면 가운데로 옮기고 손가락 표시를 보여 준 뒤 누름 — 보통 때는 바로 넘어감 */
+  function tapShow(attrs) {
+    if (!window.__HELP_REC) return Promise.resolve();
+    var sel = Object.keys(attrs).map(function (k) { return '[' + k + '="' + String(attrs[k]).replace(/"/g, '\\"') + '"]'; }).join('');
+    var el = null; try { el = $$(sel).filter(function (x) { return x.offsetParent !== null; })[0]; } catch (e) {}
+    if (!el) return wait(500);
+    try { el.scrollIntoView({ block: 'center' }); } catch (e) {}
+    return wait(450).then(function () {
+      var r = el.getBoundingClientRect(), d = document.createElement('div');
+      d.style.cssText = 'position:fixed;z-index:2147483646;left:' + (r.left + r.width / 2 - 22) + 'px;top:' + (r.top + r.height / 2 - 22) + 'px;width:44px;height:44px;border-radius:50%;background:rgba(170,60,40,.28);border:3px solid rgba(170,60,40,.85);pointer-events:none;transition:transform .45s,opacity .45s';
+      document.body.appendChild(d); requestAnimationFrame(function () { d.style.transform = 'scale(1.5)'; d.style.opacity = '0'; });
+      return wait(650).then(function () { d.remove(); });
+    });
+  }
   function fake(attrs) { var b = document.createElement('button'); b.type = 'button'; b.hidden = true; Object.keys(attrs).forEach(function (k) { b.setAttribute(k, attrs[k]); }); document.body.appendChild(b); try { b.click(); } finally { b.remove(); } }
   function lit(el) { if (!el) return; try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { el.scrollIntoView(); } el.classList.add('ds-hlit'); setTimeout(function () { el.classList.remove('ds-hlit'); }, 2600); }
   function steps(list) {
@@ -285,7 +311,7 @@
     (list || []).forEach(function (s) {
       p = p.then(function (ok) {
         if (!ok) return false;
-        if (s.b) { fake(s.b); return wait(s.w || 350).then(function () { return true; }); }
+        if (s.b) { return tapShow(s.b).then(function () { fake(s.b); return wait(Math.max(s.w || 350, window.__HELP_REC ? 1100 : 0)).then(function () { return true; }); }); }
         if (s.c) return findEl(s.c, s.t || 2500, s.txt).then(function (e) { if (!e) { if (s.opt) return true; toast('화면에서 그 단추를 찾지 못했습니다. 기록이 아직 없으면 보이지 않을 수 있습니다'); return false; } e.click(); return wait(s.w || 400).then(function () { return true; }); });
         if (s.f) return findEl(s.f, s.t || 2500, s.txt).then(function (e) { if (e) lit(e); else if (!s.opt) toast('화면에서 그 자리를 찾지 못했습니다. 기록이 아직 없으면 보이지 않을 수 있습니다'); return true; });
         if (s.w) return wait(s.w).then(function () { return true; });

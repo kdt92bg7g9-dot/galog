@@ -1,3 +1,8 @@
+## v3.53.401 (2026-11-23, 대표 「i 누르고 트리 형태 이해하기 어렵다 · 기능별로 gif — 존재하는 모든 기능 + 추후 업데이트되는 모든 기능에」)
+- help/ctx.js: ⓘ 창 순서를 움직이는 그림(clip) → 사용 순서(ol.steps) → 「더 알아보기」(이어지는 길 트리 · 언제 · 입력 항목 · 연결 · 자주 생기는 문제)로. 그림 목록은 help/clips/index.js(DS_HELP_CLIPS)를 창을 처음 열 때 읽음(BASE 기준 — /kr/help 에서도 맞게). 녹화 때만(window.__HELP_REC) 누를 단추를 가운데로 옮기고 손가락 표시 + 단계 사이 1.1초.
+- 녹화 도구 scripts/help-clips/record.py(+ mock.js · rest.py — 꾸민 예시 기록, 실제 서버 · 이용자 기록 안 씀): help 항목마다 「이 기능 사용하기」를 실제로 눌러 녹화 → ffmpeg 360px · 15fps · h264 mp4(약 50KB). 인자: 서비스:항목 · --missing. 126/131 찍음(못 찍은 5: ledger dupRec · backup, pet ledgerLink · shareSet · backup — 시험 화면에 조건 · 바로가기가 없음). 합계 5.9MB.
+- check-help.js 가 그림 없는 항목 수를 알려 줌(배포는 멈추지 않음). CLAUDE.md 「함께 고친 곳」 7번 — 기능을 더하거나 화면이 바뀌면 같은 판에서 다시 찍기.
+
 ## v3.53.400 (2026-11-23, 대표 「휴지통 약관 개정해야 되면 드롭 · 장부 코드 이제 나눠줘」)
 - 장부 코드 나누기: ledger/app.js(4,393줄)를 머리글 자리에서 덩어리 18개(ledger/parts/00-head … 17-click)로 나눔. scripts/build-ledger.js — 기본(parts → app.js) · --from-app(app.js → parts) · --check(다르면 멈춤, pages.yml 배포 전 단계). 이어 붙이면 원래와 글자 하나까지 같음(cmp 확인) — 화면 · 동작 변화 없음. ledger/parts 는 배포에서 뺌. CLAUDE.md 맨 위 체크리스트에 「장부 코드는 ledger/parts 를 고친다」.
 - 휴지통 서버 보관: 드롭(처리방침 개정이 필요해서) — 이 기기 30일 그대로. docs/TRASH-SERVER-PLAN.md 에 결정 한 줄.

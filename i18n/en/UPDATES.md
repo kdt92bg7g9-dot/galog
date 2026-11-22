@@ -1,3 +1,8 @@
+## v3.53.401 — Animated feature guides (2026-11-23)
+
+- Tap ⓘ next to a feature to see a short animation of it in use, followed by the steps.
+- Related features, fields and common issues are now under "Learn more".
+
 ## v3.53.400 — Ledger stability (2026-11-23)
 
 - We reorganized the Ledger's internals so it's safer to update and test. Your screens and records stay the same.
