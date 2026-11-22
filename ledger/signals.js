@@ -7,7 +7,7 @@
 (function () {
   if (!window.DS_SIGNALS) return;
   var FIELDS = { id: '-', type: '-', kind: '지출 · 수입 나눔', date: '날짜(요일 · 월급 뒤 · 이번 달)', amount: '금액', category: '분류(기록에 있는 모든 분류)', memo: '메모 낱말 · 할부 표시', link: '-:공간 연결 표시',
-    createdAt: '-:입력한 시각(분석에는 쓰지 않음)', pay: '결제 수단', payFrom: '-:카드 · 통장 이름(분석에 쓰지 않음)', fromAsset: '-:물건 연결', inst: '할부 회차' };
+    createdAt: '-:입력한 시각(분석에는 쓰지 않음)', pay: '결제 수단', cardKind: '카드 종류(신용 · 체크)', payFrom: '-:카드 · 통장 이름(분석에 쓰지 않음)', fromAsset: '-:물건 연결', inst: '할부 회차' };
   window.DS_LEDGER_FIELDS = FIELDS;
   var DAY = 864e5, KW = ['야근', '회식', '피곤', '스트레스', '비', '늦게', '배달', '선물', '병원', '여행'];
   var WD = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
@@ -68,7 +68,7 @@
       days[d] = { f: {}, o: {} };
       feat(d, 'wd' + dd.getDay(), WD[dd.getDay()]);
       if (pays.some(function (p) { var g = (t - new Date(p + 'T12:00:00').getTime()) / DAY; return g >= 0 && g < 7; })) feat(d, 'pay7', '월급 들어온 뒤 7일');
-      (dayRec[d] || []).forEach(function (r) { var m = String(r.memo || ''); KW.forEach(function (w) { if (m.indexOf(w) >= 0) feat(d, 'kw:' + w, '메모에 ‘' + w + '’'); }); if (r.pay) feat(d, 'pay:' + r.pay, ({ card: '카드', cash: '현금', transfer: '계좌이체', easy: '간편결제' })[r.pay] ? ({ card: '카드', cash: '현금', transfer: '계좌이체', easy: '간편결제' })[r.pay] + ' 결제가 있던 날' : '결제 수단 「' + r.pay + '」'); });
+      (dayRec[d] || []).forEach(function (r) { var m = String(r.memo || ''); KW.forEach(function (w) { if (m.indexOf(w) >= 0) feat(d, 'kw:' + w, '메모에 ‘' + w + '’'); }); if (r.pay === 'card' && (r.cardKind === 'credit' || r.cardKind === 'check')) feat(d, 'ck:' + r.cardKind, r.cardKind === 'check' ? '체크카드' : '신용카드'); if (r.pay) feat(d, 'pay:' + r.pay, ({ card: '카드', cash: '현금', transfer: '계좌이체', easy: '간편결제' })[r.pay] ? ({ card: '카드', cash: '현금', transfer: '계좌이체', easy: '간편결제' })[r.pay] + ' 결제가 있던 날' : '결제 수단 「' + r.pay + '」'); });
       if (daySum[d] >= hi) days[d].o.big = true;
     }
     try {

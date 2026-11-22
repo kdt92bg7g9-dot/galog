@@ -1,3 +1,8 @@
+## v3.53.376 — Ledger "Year-end card spending" (2026-11-22)
+
+- When the payment method is a card, you can now mark it as credit or debit.
+- Ledger reports show, for reference, how this year's card spending compares with the card deduction threshold (25% of gross pay). Gross pay is stored only on this device.
+
 ## v3.53.375 — Plan budget totals · choose which budget to record in (2026-11-22)
 
 - A plan's budget bar and breakdown now match its total, with the amount left or over shown alongside.
