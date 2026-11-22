@@ -1,3 +1,8 @@
+## v3.53.366 — Share or move (2026-11-22)
+
+- When adding records to a family or business space, choose "Share" (keep it in your budget too) or "Move" (take it out of your budget and keep it in that space only).
+- Records you already shared can be moved all at once with "Move all to this space", so the same money isn't counted twice.
+
 ## v3.53.365 — Turn space expenses into items · total spending breakdown (2026-11-22)
 
 - In a family space, tap "Turn into items" under Recent to pick several expenses and save them as that space's items.
