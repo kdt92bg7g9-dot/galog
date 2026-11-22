@@ -1,3 +1,8 @@
+## v3.53.393 — Store discounts in card benefits (2026-11-23)
+
+- Store discounts like "5% at a shop" added with AI now go in as memo words, and expenses with that store name in the memo count toward that discount (spacing and letter case don't matter).
+- When the card you pick has store discounts, the expense form reminds you to include the store name in the memo.
+
 ## v3.53.392 — Spending and benefits per card, even with several cards (2026-11-23)
 
 - Bulk change in ledger records can now switch rows to one of your saved payment methods by name.

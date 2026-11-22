@@ -1298,6 +1298,13 @@
   function pmMatch(m, nm) { nm = String(nm || '').trim(); return !!nm && !!m && (m.name === nm || (m.alias || []).indexOf(nm) >= 0); }
   function pmByName(nm) { return pmList().filter(function (m) { return pmMatch(m, nm); })[0] || null; }
   function pmInText(t) { var k = String(t || '').replace(/\s+/g, ''); if (!k) return null; return pmList().slice().sort(function (a, b) { return b.name.length - a.name.length; }).filter(function (m) { return m.name.replace(/\s+/g, '').length >= 2 && k.indexOf(m.name.replace(/\s+/g, '')) >= 0; })[0] || null; }
+  /* 고른 카드에 가게 이름 할인(메모 낱말)이 있으면 지출 창에서 알려 줌 — 메모에 가게 이름이 없으면 그 할인으로 셀 수 없어서(2026-11-23 대표 「안내 문구 꼭」) */
+  function pmWordHint(m) {
+    var b = m && pmNorm(m.ben); if (!b) return '';
+    var ws = []; b.rules.forEach(function (r) { (r.words || []).forEach(function (w) { if (ws.indexOf(w) < 0) ws.push(w); }); });
+    if (!ws.length) return '';
+    return '이 카드의 가게 할인은 메모에 「' + ws.slice(0, 6).join(' · ') + (ws.length > 6 ? ' 등' : '') + '」 가운데 하나가 있어야 셉니다. 가게 이름을 메모에 함께 적으시길 바랍니다.';
+  }
   function pmDef() { return pmList().filter(function (m) { return m.def; })[0] || null; }
   /* 카드 혜택 구조(2026-11-22 대표 지시 「국내 모든 카드의 혜택이 반영될 수 있게」).
      카드 ben = { type: 'discount'|'point', rules: [줄…], cap: 통합 월 최대(원, 0=없음), minPrev: 전월 실적(원, 0=없음), tiers: [{ min, cap }](실적 구간별 통합 한도 — 있으면 minPrev 대신), excl: [실적에서 빼는 분류], exInst: 할부는 혜택 빼기 }
@@ -1358,12 +1365,18 @@
   function pmAiWords(list, cats) {
     var w = [], c = [], vague = false;
     (Array.isArray(list) ? list : []).forEach(function (x) {
-      String(x || '').split(/[\/,·|+]|\s및\s|\s또는\s/).forEach(function (p) {
-        p = p.replace(/[<>]/g, '').replace(/(결제일|청구)?\s*(할인|적립|캐시백)$/, '').replace(/\s*(업종|영역|가맹점|서비스|분야|이용|결제|업체|전체|앱|어플)$/, '').trim();
-        if (!p) return; var m = PMAI_MAP.find(function (k) { return k[0].test(p); });
-        if (m && m[1] === null) { vague = true; return; }
-        if (m && typeof m[1] === 'string') { if (cats.indexOf(m[1]) >= 0 || PMAI_CATS.some(function (k) { return k[0] === m[1]; })) c.push(m[1]); return; }
-        (m ? m[1] : (p.length >= 2 && p.length <= 8 ? [p] : [])).forEach(function (q) { w.push(q); });
+      /* 괄호 속 덧말(「(온라인 포함)」)은 빼고, 묶음 말로 못 읽으면 띄어쓰기로 나눠 가게 이름을 살림(2026-11-23 「쿠팡 로켓배송」 · 「올리브영(온라인 포함)」을 못 읽던 것) */
+      String(x || '').replace(/[(\[（【][^)\]）】]*[)\]）】]/g, ' ').split(/[\/,·|+]|\s및\s|\s또는\s/).forEach(function (p0) {
+        var one = function (p) {
+          p = p.replace(/[<>]/g, '').replace(/(결제일|청구)?\s*(할인|적립|캐시백)$/, '').replace(/\s*(업종|영역|가맹점|서비스|분야|이용|결제|업체|전체|앱|어플)$/, '').trim();
+          if (!p) return true; var m = PMAI_MAP.find(function (k) { return k[0].test(p); });
+          if (m && m[1] === null) { vague = true; return true; }
+          if (m && typeof m[1] === 'string') { if (cats.indexOf(m[1]) >= 0 || PMAI_CATS.some(function (k) { return k[0] === m[1]; })) c.push(m[1]); return true; }
+          if (m) { m[1].forEach(function (q) { w.push(q); }); return true; }
+          if (p.length >= 2 && p.length <= 8 && !/\s/.test(p)) { w.push(p); return true; }
+          return false;
+        };
+        if (!one(p0)) String(p0).split(/\s+/).forEach(function (q) { if (!/^(포함|제외|등|및|이용|결제|할인|적립|전|온|오프라인)$/.test(q)) one(q); });
       });
     });
     var u = function (A) { return A.filter(function (x, i) { return A.indexOf(x) === i; }); };
@@ -1401,6 +1414,7 @@
       + '<span class="sub">① 아래 「요청문 복사」를 누르고, 쓰시는 AI 도구에 카드 혜택 화면 사진과 함께 붙여 넣습니다. ② AI 도구가 돌려준 글을 아래 칸에 붙여 넣으면 바로 채워집니다. ③ 「저장」을 누릅니다.</span>'
       + '<button type="button" class="btn ghost" data-pmaicp="1">요청문 복사</button>'
       + F('pmAiIn', 'AI 도구가 돌려준 글', '<textarea id="pmAiIn" rows="7" placeholder="{ &quot;name&quot;: ... }" style="font-family:var(--mono,monospace);font-size:13px"></textarea>')
+      + '<div class="note" data-ds-new="2026-11-23"><span>가게 이름이 붙은 할인(예: ○○몰 5%)은 그 가게 이름이 메모 낱말로 들어갑니다. 지출 메모에 가게 이름을 함께 적어야 그 할인으로 셉니다.</span></div>'
       + '<span class="sub">사진은 가록으로 보내지 않습니다. 붙여 넣은 글에서 혜택 조건만 읽고, 카드 번호 같은 정보는 넣지 않으시길 바랍니다. AI가 잘못 읽을 수 있으니 채워진 칸을 꼭 확인하시길 바랍니다.</span>'
       + '<div class="row" style="gap:8px"><button type="button" class="btn ghost" data-pmaiback="1">돌아가기</button><button type="button" class="btn" data-pmaigo="1">채우기</button></div>');
   }
@@ -1434,7 +1448,8 @@
           r.match === 'rest' ? '다른 혜택 줄의 대상이 아닌 결제에만 들어갑니다.' : '')
       + (r.match === 'cats' || r.match === 'words' ? pmGrp('분류', EXP.filter(function (c) { return c[0] !== 'bizexp'; }).map(function (c) { return pmChip('data-prcat', c[0], (r.cats || []).indexOf(c[0]) >= 0, c[1]); }).join(''), '고른 분류의 결제에 들어갑니다.')
         + F('prWords', '메모 낱말 (쉼표로 여러 개, 선택)', '<input id="prWords" type="text" maxlength="120" autocomplete="off" placeholder="예: 배달, 온라인, 쇼핑몰" value="' + esc((r.words || []).join(', ')) + '">')
-        + '<span class="sub">배달앱 · 온라인 쇼핑 · 주유처럼 분류로 나눌 수 없는 곳은 메모 낱말로 고릅니다. 분류나 낱말 가운데 하나라도 맞으면 들어갑니다.</span>' : '')
+        + '<span class="sub">배달앱 · 온라인 쇼핑 · 주유처럼 분류로 나눌 수 없는 곳은 메모 낱말로 고릅니다. 분류나 낱말 가운데 하나라도 맞으면 들어갑니다.</span>'
+        + '<div class="note" data-ds-new="2026-11-23"><span><b>가게 할인(예: ○○몰 5%)</b>은 메모 낱말에 가게 이름을 넣으시길 바랍니다. 지출을 기록할 때 메모에 그 가게 이름이 들어 있어야 이 할인으로 셉니다(띄어쓰기 · 대소문자는 달라도 됩니다).</span></div>' : '')
       + pmGrp('방식', pmChip('data-prkind', 'pct', r.kind === 'pct', '비율(%)') + pmChip('data-prkind', 'fix', r.kind === 'fix', '건당 정액(원)'))
       + (r.kind === 'fix' ? pmAmt('prVal', '한 번 결제에 받는 금액(원)', r.val, '예: 3,000') : F('prVal', '비율(%)', '<input id="prVal" type="text" inputmode="decimal" placeholder="예: 0.7" value="' + esc(String(r.val || '')) + '">'))
       + '<div class="grid2">' + pmAmt('prMinAmt', '건당 최소 결제(원)', r.minAmt, '예: 10,000') + pmAmt('prMaxPer', '건당 최대 혜택(원)', r.maxPer, '예: 5,000') + '</div>'
@@ -1489,7 +1504,7 @@
     var cap = b.cap || 0, ok = true, tier = -1;
     if (b.tiers && b.tiers.length) { b.tiers.forEach(function (t, i) { if (prev >= t.min) tier = i; }); ok = tier >= 0; if (ok && b.tiers[tier].cap) cap = cap ? Math.min(cap, b.tiers[tier].cap) : b.tiers[tier].cap; }
     else if (b.minPrev) ok = prev >= b.minPrev;
-    var low = function (s) { return String(s || '').toLowerCase(); };
+    var low = function (s) { return String(s || '').toLowerCase().replace(/\s+/g, ''); }; /* 띄어쓰기 · 대소문자 무시(「올리브 영」 · 「Olive Young」) */
     var hit = function (r, x) { return r.match === 'all' || ((r.match === 'cats' || r.match === 'words') && ((r.cats || []).indexOf(x.category) >= 0 || (r.words || []).some(function (w) { return low(x.memo).indexOf(low(w)) >= 0; }))); };
     var st = b.rules.map(function () { return { sum: 0, got: 0, n: 0, day: {} }; }), total = 0, all = 0;
     mine(ym).slice().sort(function (p, q) { return p.date < q.date ? -1 : p.date > q.date ? 1 : (p.createdAt < q.createdAt ? -1 : 1); }).forEach(function (x) {
@@ -3156,7 +3171,7 @@
     var cur = r ? (r.pay || '') : (dpm ? dpm.pay : payLast()), froms = {};
     X.book.forEach(function (x) { if (x.payFrom) froms[x.payFrom] = 1; });
     var label = kind === 'income' ? '받은 방법' : '결제 수단';
-    var pmRow = PM.length ? '<div class="fld" data-ds-new="2026-11-22"><span style="font-size:14.5px;font-weight:700">내 결제 수단</span><div class="chips pays" role="group" aria-label="내 결제 수단" style="flex-wrap:wrap;overflow:visible;margin-top:6px">' + PM.map(function (m) { var on = r ? pmMatch(m, r.payFrom) : !!(dpm && dpm.id === m.id); return '<button type="button" data-pmpick="' + esc(m.id) + '"' + (on ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + esc(m.name) + '</button>'; }).join('') + '</div></div>' : '';
+    var pmRow = PM.length ? '<div class="fld" data-ds-new="2026-11-22"><span style="font-size:14.5px;font-weight:700">내 결제 수단</span><span class="sub" id="pmHint" data-ds-new="2026-11-23" style="order:9">' + esc(pmWordHint(r ? pmByName(r.payFrom) : dpm)) + '</span><div class="chips pays" role="group" aria-label="내 결제 수단" style="flex-wrap:wrap;overflow:visible;margin-top:6px">' + PM.map(function (m) { var on = r ? pmMatch(m, r.payFrom) : !!(dpm && dpm.id === m.id); return '<button type="button" data-pmpick="' + esc(m.id) + '"' + (on ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + esc(m.name) + '</button>'; }).join('') + '</div></div>' : '';
     return pmRow + '<div class="fld"><span style="font-size:14.5px;font-weight:700">' + label + '</span><div class="chips pays" role="group" aria-label="' + label + '" style="flex-wrap:wrap;overflow:visible;margin-top:6px">' + PAYS.map(function (p) { return '<button type="button"' + (p[0] === cur ? ' class="on"' : '') + ' data-pay="' + p[0] + '" aria-pressed="' + (p[0] === cur) + '">' + p[1] + '</button>'; }).join('') + '</div></div>'
       + (kind === 'income' ? '' : (function () { var ck = r ? (r.cardKind || '') : (dpm && dpm.ck ? dpm.ck : ckLast()); return '<div class="fld" id="ckRow" data-ds-new="2026-11-22"' + (cur === 'card' ? '' : ' style="display:none"') + '><span style="font-size:14.5px;font-weight:700">카드 종류</span><div class="chips pays" role="group" aria-label="카드 종류" style="flex-wrap:wrap;overflow:visible;margin-top:6px">' + CKIND.map(function (c) { return '<button type="button"' + (c[0] === ck ? ' class="on"' : '') + ' data-ckind="' + c[0] + '" aria-pressed="' + (c[0] === ck) + '">' + c[1] + '</button>'; }).join('') + '</div><span class="sub">연말정산 카드 사용(보고서)에 쓰입니다</span></div><input type="hidden" id="fCardKind" value="' + esc(ck) + '">'; })())
       + '<input type="hidden" id="fPay" value="' + esc(cur) + '">'
@@ -3868,7 +3883,7 @@
     if (b.hasAttribute('data-prdel')) { if (!b.getAttribute('data-sure')) { b.setAttribute('data-sure', '1'); b.textContent = '한 번 더 누르면 삭제'; return; } S.pm.ben.rules.splice(S.pmr, 1); S.pmr = -1; return pmDraw(); }
     if (b.hasAttribute('data-pmsave')) return pmCommit();
     if (b.hasAttribute('data-pmdel')) { if (!b.getAttribute('data-sure')) { b.setAttribute('data-sure', '1'); b.textContent = '한 번 더 누르면 삭제'; return; } var di = b.getAttribute('data-pmdel'); pmSave(pmList().filter(function (x) { return x.id !== di; })); privPush(); S.pm = null; closeSheet(); render(); toast('삭제했습니다'); return; }
-    if (b.hasAttribute('data-pmpick')) { var pm0 = pmList().filter(function (x) { return x.id === b.getAttribute('data-pmpick'); })[0]; if (pm0) { var pb0 = document.querySelector('[data-pay="' + pm0.pay + '"]'); if (pb0) { pb0.setAttribute('data-pmsync', '1'); pb0.click(); pb0.removeAttribute('data-pmsync'); } if (pm0.pay === 'card' && pm0.ck) { var cb0 = document.querySelector('[data-ckind="' + pm0.ck + '"]'); if (cb0) cb0.click(); } if ($('fPayFrom')) $('fPayFrom').value = pm0.name; [].forEach.call(b.parentNode.children, function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); } return; }
+    if (b.hasAttribute('data-pmpick')) { var pm0 = pmList().filter(function (x) { return x.id === b.getAttribute('data-pmpick'); })[0]; if (pm0) { var pb0 = document.querySelector('[data-pay="' + pm0.pay + '"]'); if (pb0) { pb0.setAttribute('data-pmsync', '1'); pb0.click(); pb0.removeAttribute('data-pmsync'); } if (pm0.pay === 'card' && pm0.ck) { var cb0 = document.querySelector('[data-ckind="' + pm0.ck + '"]'); if (cb0) cb0.click(); } if ($('fPayFrom')) $('fPayFrom').value = pm0.name; if ($('pmHint')) $('pmHint').textContent = pmWordHint(pm0); [].forEach.call(b.parentNode.children, function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); } return; }
     if (b.hasAttribute('data-taxkids')) { try { localStorage.setItem('semteo.taxkids', b.getAttribute('data-taxkids')); } catch (e) {} privPush(); return render(); }
     if (b.hasAttribute('data-taxedit')) { S.taxEdit = 1; render(); return; }
     if (b.hasAttribute('data-taxcancel')) { S.taxEdit = 0; render(); return; }
