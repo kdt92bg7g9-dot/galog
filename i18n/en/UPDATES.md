@@ -1,3 +1,9 @@
+## v3.53.365 — Turn space expenses into items · total spending breakdown (2026-11-22)
+
+- In a family space, tap "Turn into items" under Recent to pick several expenses and save them as that space's items.
+- Under this month's total in "All", you'll see Me, Family and Business on their own rows — tap one to open it.
+- Text-only buttons in your budget (Add, Record repayment and more) are now easy-to-spot rounded buttons.
+
 ## v3.53.364 — Sort recent records · add to spaces too (2026-11-22)
 
 - "Recent" in your budget now shows the newest first, and you can sort by highest or lowest amount.

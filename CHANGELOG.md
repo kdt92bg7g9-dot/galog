@@ -1,3 +1,8 @@
+## v3.53.365 (2026-11-22, 대표 「가족방에 물건으로도 — 체크 복수로」 · 「눌러서 들어가면 세 개가 보이게」 · 「이런 거 색깔 눈에 띄는 버튼형으로」)
+- ledger/app.js 가족 공간 대시보드 최근 기록: 「물건으로 넘기기」 선택 모드(S.fselOn · S.fsel, 지출만 40줄) → famToThings: 줄마다 내 물건(ledgerSpace = 이 공간, srcBiz = 공간 기록 번호, 내 장부에서 공유한 줄은 srcBook + assetSrc 로 할부 총액) 새로 만들고 spShare 로 공간 사람에게 보이게. 이미 넘긴 줄은 흐리게. 지출 기록은 그대로.
+- vAll 전체 지출 카드: 나 · 가족 · 사업 몫 줄(비율 · 금액, 누르면 data-sp) — 문구 「세 공간 합계」 → 「나 · 가족 · 사업 합계」.
+- ledger/app.css .lnk: 글자 단추 → 알약 단추(--u-soft 바탕 · 서비스 색 글자).
+
 ## v3.53.364 (2026-11-22, 대표 「최근 기록 최신순 기본 · 높은 · 낮은 지출순」 · 「지출 창 위에 리즈네 · 탄비네 · 사업체에도 등록 체크(마지막 저장)」)
 - ledger/app.js recentSort/recentChips: 나 · 공간 「최근 기록」 — 최신순(오늘까지 날짜 최근부터, 앞날짜 할부 줄은 뒤로) · 금액 큰 순 · 작은 순(최근 30일), localStorage semteo.rsort.
 - bookTargets/bookToRow/bookToSel: formBook 맨 위 「함께 등록할 곳」 칩(가족 · 사업 공간, ledOf 있는 것), 저장하면 새로 생긴 book 줄(할부면 모든 회차)을 shareTo 로 공유 — 「내 장부에서 공유」와 같은 source_ref. 선택은 semteo.bkto.last. help/ledger.js spend 한 줄.
