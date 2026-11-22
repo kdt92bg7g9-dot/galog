@@ -1,3 +1,7 @@
+## v3.53.363 — Money given & received, per space (2026-11-22)
+
+- In a family or business space, "Money given & received" now only shows records shared to that space. You can see everything under "Me".
+
 ## v3.53.362 — Outing in-progress bar (2026-11-22)
 
 - While an outing is running, a bar stays at the bottom of the screen until you finish, just like walks.

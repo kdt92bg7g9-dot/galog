@@ -1536,7 +1536,12 @@
         + '<div class="note"><span>장부는 각자 「내 장부 보여 주기」를 켠 사람의 것만 보이고, 남의 장부는 보기만 합니다. 언제든 끌 수 있습니다.</span></div>';
     } else if (S.mtab === 'give') {
       var gs = X.env.filter(function (r) { return inYM(r.event_date, S.mym); });
+      /* 2026-11-22 대표 지적 「탄비네 것인데 왜 리즈네에도 보여?」: 주고받은 돈은 내 개인 기록이라, 가족 · 사업 공간에서는 이 공간에 공유한 것(「[종류] 이름」 줄이 이 공간 장부에 있는 것)만 보입니다 */
+      var spOnly = S.sp === 'fam' || S.sp === 'store';
+      if (spOnly) gs = gs.filter(function (r) { var g = gType(r), tag = '[' + (g === '경조사' ? eKindName(r) : g) + '] ' + String(r.person || '').trim();
+        return (X.biz || []).some(function (e) { return e.source_ref && String(e.memo || '').trim() === tag && e.entry_date === r.event_date; }); });
       body = monthNav() + '<div class="row"><b style="font-size:15px">' + gs.length + '건</b><button type="button" class="pill" data-addgive="1">+ 기록</button></div>'
+        + (spOnly ? '<span class="sub">이 공간에 공유한 주고받은 돈만 보입니다. 모든 기록은 「나」에서 볼 수 있습니다.</span>' : '')
         + (gs.length ? giveSplit(gs) + dayGroups(gs.slice().sort(function (x, y) { return x.event_date < y.event_date ? 1 : x.event_date > y.event_date ? -1 : 0; }), 'event_date', giveRowBtn, giveSum) : empty('이 달의 기록이 없습니다', ''));
     } else if (S.mtab === 'biz') {
       if (!X.pid) return t + noBiz();
