@@ -36,6 +36,15 @@
         title: (left === 0 ? '오늘' : left === 1 ? '내일' : '모레') + ' 「' + f.name + '」 ' + W(f.amount) + '이 나갈 예정입니다.', body: '통장에 남은 돈을 한 번 살펴보시길 권합니다.', act: [{ label: '고정비 보기', run: function () { tab('manage'); setTimeout(function () { var b = document.querySelector('[data-mgo="fixed"]'); if (b) b.click(); }, 200); } }] });
     });
 
+    /* 1-2) 카드 실적 — 말일 5일 전부터, 다음 구간까지 그 구간 기준의 30% 안으로 남았을 때(2026-11-22 대표 「카드 실적」). 기록한 결제로만 셈 */
+    var dimC = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    if (dimC - today <= 5 && L0.cardTiers) (L0.cardTiers() || []).forEach(function (c) {
+      if (!c.next || c.next - c.cur <= 0 || c.next - c.cur > c.next * 0.3) return;
+      add({ key: 'cardtier:' + c.name + ':' + ym + ':' + c.next, type: 'ledger.cardtier', kind: 'trend', level: 'n', notify: true,
+        title: '「' + c.name + '」 이번 달 실적이 ' + W(c.cur) + '입니다. 다음 구간(' + W(c.next) + ')까지 ' + W(c.next - c.cur) + ' 남았습니다.',
+        body: '장부에 이 카드로 기록한 결제로 셈한 참고입니다. 카드사가 실적에서 빼는 결제가 있을 수 있어, 정확한 실적은 카드사에서 확인하시길 바랍니다.', act: [REPORT] });
+    });
+
     /* 2) 분류별 흐름 — 이번 달 오늘까지가 지난 석 달의 같은 날짜까지 평균의 1.5배 넘고, 5만 원 넘게 많을 때 */
     var cut = function (ymx) { var dm = new Date(+ymx.slice(0, 4), +ymx.slice(5, 7), 0).getDate(); return ymx + '-' + pad(Math.min(today, dm)); };   /* 그 달의 같은 날짜까지(짧은 달은 말일까지) */
     var prev = [1, 2, 3].map(function (n) { var d = new Date(now.getFullYear(), now.getMonth() - n, 1); return ymOf(d); });

@@ -157,8 +157,11 @@
       if (cloud) mergeInto(merged, cloud);
     }
     var r = await sb.from('announcements').select('id,title,message,published_at')
-      .eq('is_active', true).order('published_at', { ascending: false }).limit(1);
-    var n = r && r.data && r.data[0];
+      .eq('is_active', true).order('published_at', { ascending: false }).limit(5);
+    /* 날짜가 지나면 저절로 숨기는 공지(2026-11-22 대표 「12/23 에 저 메시지 숨김도 예약」): id → 이날(한국 시간 0시)부터 안 보임. 서버 기록은 그대로 둠 */
+    var EXP = { 'c8fd0e27-ae1b-43d6-9ef4-17e57d291be5': '2026-12-23' };
+    var kd = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+    var n = ((r && r.data) || []).filter(function (x) { return !(EXP[x.id] && kd >= EXP[x.id]); })[0];
     /* 한국어·영어 공지: 제목·본문을 「‖EN‖」 앞(한국어)·뒤(영어)로 나눠 적습니다. 영어판은 영어 부분이 있을 때만 보여 줍니다(영어판에 한글이 보이지 않게). */
     if (n) { var en = /^\/en(\/|$)/.test(location.pathname), pk = function (v) { var p = String(v || '').split('‖EN‖'); return en ? (p.length > 1 ? p[1].trim() : '') : p[0].trim(); };
       n = { id: n.id, published_at: n.published_at, title: pk(n.title), message: pk(n.message) }; if (en && !n.message) n = null; }

@@ -1,3 +1,8 @@
+## v3.53.383 — Card spending tier bar (2026-11-22)
+
+- "Card benefits" in Reports now shows this month's spending bar, with the tier you've reached and how much is left to the next one.
+- Near the end of the month, you'll get a heads-up when the next tier is close. It's an estimate based on the payments you've recorded.
+
 ## v3.53.382 — No more automatic zoom (2026-11-22)
 
 - On phones, the screen no longer zooms in on its own when you tap an input or double-tap. You can still pinch to zoom.

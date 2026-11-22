@@ -1428,7 +1428,21 @@
       });
       if (best >= 0) { var s2 = st[best]; s2.sum += amt; s2.got += bv; s2.n++; s2.day[x.date] = (s2.day[x.date] || 0) + 1; total += bv; }
     });
-    return { b: b, prev: prev, ok: ok, tier: tier, cap: cap, total: total, all: all, st: st };
+    var cur = mine(ym).filter(function (r) { return b.excl.indexOf(r.category) < 0; }).reduce(function (t, r) { return t + (+r.amount || 0); }, 0);   /* 이번 달 실적(다음 달 구간을 정함) */
+    return { b: b, prev: prev, ok: ok, tier: tier, cap: cap, total: total, all: all, st: st, cur: cur };
+  }
+  /* 이번 달 실적 막대(2026-11-22 대표 「카드 실적 — 카드사 앱처럼 구간 · 혜택 · 남은 금액」): 이번 달 이 카드 결제(실적 제외 분류 뺌)로 다음 달 몇 구간인지, 다음 구간까지 얼마 남았는지 */
+  function tierBar(c, ym) {
+    var b = c.b, T = (b.tiers && b.tiers.length) ? b.tiers : (b.minPrev ? [{ min: b.minPrev, cap: b.cap || 0 }] : []); if (!T.length) return '';
+    var top = T[T.length - 1].min, mx = Math.max(top, 1), cur = c.cur || 0, got = -1; T.forEach(function (t, i) { if (cur >= t.min) got = i; });
+    var nx = got < T.length - 1 ? T[got + 1] : null, multi = T.length > 1, nm = ym ? +ym.slice(5, 7) % 12 + 1 : 0;
+    var short = function (v) { return v >= 10000 && v % 10000 === 0 ? (v / 10000).toLocaleString('ko-KR') + '만' : W(v); };
+    return '<div style="display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:14px;background:var(--u-soft)" data-ds-new="2026-11-22">'
+      + '<div class="row"><span style="font-size:13.5px;font-weight:700">이번 달 실적' + (nm ? ' · ' + nm + '월 혜택 기준' : '') + '</span><b style="font-size:16px">' + W(cur) + '</b></div>'
+      + '<div style="position:relative;height:10px;border-radius:999px;background:var(--u-hair)" role="img" aria-label="실적 ' + W(cur) + ', ' + (got >= 0 ? (multi ? (got + 1) + '구간' : '조건') + ' 달성' : '조건 전') + '"><i style="position:absolute;left:0;top:0;bottom:0;border-radius:999px;width:' + Math.min(100, cur / mx * 100) + '%;background:var(--u-acc)"></i>'
+      + T.slice(0, -1).map(function (t) { return '<span style="position:absolute;top:2px;width:6px;height:6px;border-radius:50%;background:var(--u-surf);left:calc(' + (t.min / mx * 100) + '% - 3px)"></span>'; }).join('') + '</div>'
+      + '<div style="position:relative;height:16px;font-size:11.5px;color:var(--u-mid)"><span style="position:absolute;left:0">0</span>' + T.map(function (t, i) { var x = t.min / mx * 100; return '<span style="position:absolute;' + (i === T.length - 1 ? 'right:0' : 'left:' + x + '%;transform:translateX(-50%)') + (i === got ? ';color:var(--u-acc);font-weight:700' : '') + '">' + short(t.min) + '</span>'; }).join('') + '</div>'
+      + '<span class="sub" style="color:' + (got >= 0 ? 'var(--u-ok)' : 'var(--u-ink2)') + ';font-weight:700">' + (got >= 0 ? (multi ? (got + 1) + '구간 달성' : '전월 실적 조건 달성') + (T[got].cap ? ' · 다음 달 한도 ' + W(T[got].cap) : '') : '아직 조건 전') + (nx ? ' · 다음 구간까지 ' + W(nx.min - cur) + ' 남음' : '') + '</span></div>';
   }
   /* 카드 혜택 현황(보고서, 이번 달) — 카드사 기준과 다를 수 있음 */
   function benefitCard() {
@@ -1443,6 +1457,7 @@
           return '<div style="display:flex;flex-direction:column;gap:6px;border-top:1px dashed var(--u-hair2);padding-top:10px">'
             + '<div class="row"><b>' + esc(m.name) + '</b><span class="sub">' + word + ' 혜택 ' + b.rules.length + '줄</span></div>'
             + '<div class="kpi" style="display:flex;flex-direction:column;gap:2px"><span class="k">이번 달 받을 ' + word + ' (예상)</span><b class="v" style="font-size:24px;color:' + (c.ok ? 'var(--u-acc)' : 'var(--u-mid)') + '">' + W(c.total) + '</b></div>'
+            + tierBar(c, ym)
             + (c.cap ? '<div class="bar" style="height:10px" role="img" aria-label="한 달 최대의 ' + Math.round(c.total / c.cap * 100) + '퍼센트"><i style="width:' + Math.min(100, c.total / c.cap * 100) + '%;background:var(--u-acc)"></i></div><span class="sub">' + (c.total >= c.cap ? '한 달 최대(' + W(c.cap) + ')에 닿았습니다. 이 카드로 더 써도 혜택은 늘지 않습니다.' : '한 달 최대 ' + W(c.cap) + '까지 ' + W(c.cap - c.total) + ' 남음') + '</span>' : '')
             + '<div style="display:flex;flex-direction:column;gap:4px">' + b.rules.map(function (r, i) { var s = c.st[i]; return '<div class="row" style="font-size:13.5px;gap:8px"><span style="flex:1;min-width:0">' + esc(r.label ? r.label + ' · ' + ruleText(Object.assign({}, r, { label: '' })) : ruleText(r)) + '<span class="sub" style="display:block">' + (s.n ? s.n + '건 · ' + W(s.sum) + ' 결제' : '해당 결제 없음') + (r.cap ? ' · 이 줄 최대 ' + W(r.cap) : '') + (r.cnt ? ' · ' + s.n + '/' + r.cnt + '회' : '') + '</span></span><b>' + W(s.got) + '</b></div>'; }).join('') + '</div>'
             + '<span class="sub">이 카드 이번 달 결제 ' + W(c.all) + '</span>'
@@ -3845,6 +3860,8 @@
     n: function (k) { return ({ book: X.book.length, assets: X.assets.length, proj: X.proj.length, biz: X.biz.length, give: X.env.length, cal: X.cal.length })[k] || 0; },
     spaces: function () { try { return spaces().map(function (x) { return { id: x.id, kind: x.kind, led: !!ledOf(x) }; }); } catch (e) { return []; } },
     /* 기록 신호(ledger/signals.js)가 읽기만 하는 창 — 나의 장부 줄 · 이번 달 고정비(이름 · 금액 · 결제일) · 분류 이름 */
+    /* 카드 실적 신호용(읽기만): 구간이 있는 카드마다 이번 달 실적 · 다음 구간 */
+    cardTiers: function () { try { return pmList().map(function (m) { var c = benCalc(m, YM); if (!c) return null; var b = c.b, T = (b.tiers && b.tiers.length) ? b.tiers : (b.minPrev ? [{ min: b.minPrev, cap: b.cap || 0 }] : []); if (!T.length) return null; var got = -1; T.forEach(function (t, i) { if (c.cur >= t.min) got = i; }); var nx = got < T.length - 1 ? T[got + 1] : null; return { name: m.name, cur: c.cur, got: got, n: T.length, next: nx ? nx.min : 0, nextCap: nx ? nx.cap || 0 : 0 }; }).filter(Boolean); } catch (e) { return []; } },
     sig: function () { var y = NOW.getFullYear(), m = NOW.getMonth() + 1; return { book: X.book, fixed: (function () { try { return fixedLines().map(function (l) { var cyc = l.a.billingCycle || 'monthly'; return { name: l.name, amount: l.loan ? 0 : fixedMonth(l.a, y, m), day: +l.a.billingDay || 0, yearly: cyc === 'yearly' || l.a.amountVariability === 'yearly' }; }); } catch (e) { return []; } })() }; },
     catName: function (k) { return nameIn(EXP.concat(INC), k) || k; } };
   function deny() { location.replace('/account.html'); }
