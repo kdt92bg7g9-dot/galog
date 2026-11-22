@@ -1,3 +1,8 @@
+## v3.53.381 — Multi-line card benefits (2026-11-22)
+
+- Add each card benefit as its own line: a rate or a fixed amount per payment, categories and memo words, minimum and maximum per payment, monthly cap and count, and weekdays or weekends.
+- Previous-month spending tiers, categories that don't count toward spending, and excluding installments are all reflected in this month's estimate, for reference.
+
 ## v3.53.380 — Allergy test versions (2026-11-22)
 
 - When your pet has a new allergy test, "Add new test results" keeps your current list as a past test and makes the new results the basis. Analysis and feeding guidance use the newest results.
