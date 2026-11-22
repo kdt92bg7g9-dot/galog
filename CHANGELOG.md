@@ -1,3 +1,7 @@
+## v3.53.399 (2026-11-23, 대표 「1~9 다」 ⑤)
+- ⑤ 장부 가족 공간 사람별 권한: 서버에 이미 있는 biz_members.perms · biz_can(entry · report view/edit) · biz_member_set_perms 를 그대로 씀 — 새 SQL · 운영 실행 없음. famMemCard 에 사람마다 딱지(함께 기록 · 보기만) + 만든 사람에게만 「권한」 단추 → sheetFamPerm(고르고 「저장」) → famPermSave. 함께 기록 = entry edit(추가 · 수정 · 삭제) + report view, 보기만 = entry view + report view. 서버는 권한을 단계 둘(보기 · 편집)로만 나눠, 추가 · 수정 · 삭제를 따로 나누려면 새 SQL 이 필요(다음 차례). DS_PEOPLE.row 에 right(끝 단추) 칸.
+- ⑥ 휴지통 계정 보관은 처리방침(보관 기간) 결정이 먼저라 준비 메모만: docs/TRASH-SERVER-PLAN.md.
+
 ## v3.53.398 (2026-11-23, 대표 「1~9 다」 둘째 묶음 · 「결제일에 기록 누르면 단추가 화면을 넘음」)
 - 공통 묶기: datasmith-pickbar.js(DS_PICKBAR.html · place) — 장부 topVisual 형태 줄 · 반려동물 soft.js 아이 줄(place 도) · 육아 kidbar 가 같은 단추 모양을 씀(서비스 CSS class 그대로). datasmith-people.js(DS_PEOPLE.row) — 장부 famMemCard · 설정의 연결된 사람 · 사업 구성원 · 반려동물 함께 관리의 공동 보호자 줄. 세 화면 index.html 에 앱 코드보다 먼저 싣기.
 - ⑦ 자동 시험: scripts/check-ledger.js — ledger/app.js 의 계산 함수를 꺼내 17가지 예(AI 혜택 읽기 · 혜택 판정 · 고정 수입 · 저축 · 목표 · 고정비 찾기 · 겹친 기록)로 돌림, pages.yml 배포 전 단계에 추가(틀리면 배포 멈춤).

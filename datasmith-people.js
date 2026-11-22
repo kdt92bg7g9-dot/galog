@@ -1,6 +1,6 @@
 /* 함께 쓰는 사람 줄 — 장부(공간 구성원 · 연결된 사람) · 돌봄(공동 보호자) 공통(2026-11-23 대표 「장부 · 돌봄 공통 기능 묶기」).
    동그라미(이름 첫 글자) · 이름 · 딱지 · 한 줄 설명을 같은 모양으로. 색은 공통 토큰만(--u-*, 없으면 서비스 토큰).
-   DS_PEOPLE.row({ name, me, tag, tone: 'ok'|'acc'|'mid', sub }) */
+   DS_PEOPLE.row({ name, me, tag, tone: 'ok'|'acc'|'mid', sub, right(끝에 붙일 단추 html) }) */
 (function () {
   if (window.DS_PEOPLE) return;
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -15,7 +15,7 @@
   }
   function row(o) {
     css(); var n = String(o.name || '?');
-    return '<div class="dsp-row"><span class="dsp-av" aria-hidden="true">' + esc(n.trim().charAt(0).toUpperCase() || '?') + '</span><span class="dsp-t"><b>' + esc(n) + (o.me ? ' (나)' : '') + '</b>' + (o.sub ? '<small>' + esc(o.sub) + '</small>' : '') + '</span>' + (o.tag ? '<span class="dsp-tag' + (o.tone ? ' ' + esc(o.tone) : '') + '">' + esc(o.tag) + '</span>' : '') + '</div>';
+    return '<div class="dsp-row"><span class="dsp-av" aria-hidden="true">' + esc(n.trim().charAt(0).toUpperCase() || '?') + '</span><span class="dsp-t"><b>' + esc(n) + (o.me ? ' (나)' : '') + '</b>' + (o.sub ? '<small>' + esc(o.sub) + '</small>' : '') + '</span>' + (o.tag ? '<span class="dsp-tag' + (o.tone ? ' ' + esc(o.tone) : '') + '">' + esc(o.tag) + '</span>' : '') + (o.right || '') + '</div>';
   }
   window.DS_PEOPLE = { row: row, esc: esc };
 })();

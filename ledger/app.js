@@ -885,14 +885,33 @@
   var SHTIP = '<b>공간 초대 · 장부의 가족 · 사업 공간</b><br>「우리 가족」 같은 공간 하나에 사람을 초대해 그 공간 장부만 함께 기록합니다. 내 「나」 장부는 「내 장부에서 공유」로 고른 기록만 올라갑니다.<br><br><b>계정 연결의 장부 스위치 · 내 계정 › 함께 쓰기</b><br>예전 방식입니다. 켜면 내 장부 전체를 그 사람에게 보여 주고(보기만), 공간과는 상관이 없습니다. 돌봄 함께 쓰기 · 주고받은 돈 공유는 이 연결을 씁니다.';
   var SHTIP_BTN = '<button type="button" data-shtip="1" aria-label="공간 초대와 계정 연결의 차이 설명 보기" style="width:24px;height:24px;min-width:24px;border-radius:50%;border:1.5px solid var(--u-hair2);background:var(--u-surf);color:var(--u-ink2);font:700 13px/1 inherit;font-style:italic;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;position:relative" data-ds-new="2026-11-20">i</button>';
   function shTip() { openSheet('<div class="sh-h"><b>함께 쓰는 방법 두 가지</b>' + XB + '</div><div class="card" style="gap:6px;font-size:14.5px;line-height:1.6">' + SHTIP + '</div><a class="btn ghost" href="/account.html#share" style="text-align:center">내 계정 › 함께 쓰기 열기</a>'); }
+  /* 가족 공간 사람마다 권한(2026-11-23 대표 「개선 다」 — 돌봄처럼 장부 공간도): 서버에 이미 있는 구성원 권한(biz_members.perms · biz_can · biz_member_set_perms)을 씀 — 새 SQL 없음.
+     「함께 기록」(장부 보기 · 추가 · 수정 · 삭제) 또는 「보기만」. 만든 사람만 바꾸고, 창에서 고른 뒤 「저장」을 눌러야 바뀝니다 */
+  var FAMLV = { edit: '함께 기록', view: '보기만', none: '볼 수 없음' };
+  function famLv(m) { var p = (m && m.perms) || {}; return p.entry === 'edit' ? 'edit' : (p.entry === 'view' || p.report === 'view' || p.report === 'edit') ? 'view' : 'none'; }
+  function sheetFamPerm(mid) {
+    var m = (X.bizMem || []).filter(function (x) { return x.id === mid; })[0]; if (!m) return; S.fperm = { id: mid, lv: famLv(m) === 'edit' ? 'edit' : 'view' };
+    var opt = function (v, t, d) { return '<button type="button" class="opt' + (S.fperm.lv === v ? ' on' : '') + '" data-fpermv="' + v + '" aria-pressed="' + (S.fperm.lv === v) + '" style="flex-direction:column;align-items:flex-start;gap:2px"><b>' + t + '</b><span class="sub">' + d + '</span></button>'; };
+    openSheet('<span class="grip"></span><div class="sh-h"><b>' + esc(m.display_name || '구성원') + ' · 권한</b>' + XB + '</div>'
+      + opt('edit', '함께 기록', '이 공간 장부를 보고, 기록을 추가 · 수정 · 삭제합니다.') + opt('view', '보기만', '이 공간 장부와 보고서를 보기만 합니다. 기록은 바꾸지 못합니다.')
+      + '<span class="sub">권한을 줄여도 그 사람이 이미 남긴 기록은 지우지 않습니다.</span>'
+      + '<button type="button" class="btn" data-fpermsave="1">저장</button>');
+  }
+  async function famPermSave(btn) {
+    var F = S.fperm; if (!F || S.busy) return; var m = (X.bizMem || []).filter(function (x) { return x.id === F.id; })[0]; if (!m) return;
+    var p = Object.assign({}, m.perms || {}); if (F.lv === 'edit') { p.entry = 'edit'; p.report = 'view'; } else { p.entry = 'view'; p.report = 'view'; }
+    S.busy = true; btn.disabled = true;
+    try { var r = await sb.rpc('biz_member_set_perms', { p_member: F.id, p_perms: p, p_name: null }); if (r.error) throw r.error; m.perms = p; S.busy = false; closeSheet(); render(); toast((m.display_name || '구성원') + '님 권한을 「' + FAMLV[F.lv] + '」으로 바꿨습니다'); }
+    catch (er) { S.busy = false; btn.disabled = false; toast(/NOT_MASTER/.test((er && er.message) || '') ? '공간을 만든 사람만 바꿀 수 있습니다' : '바꾸지 못했습니다'); }
+  }
   function famMemCard(sp) {
     if (!sp || sp.kind !== 'fam') return '';
     if (!sp.led) return '<div class="card" style="gap:6px"><b style="font-size:16px">' + esc(sp.name) + ' · 함께 쓰는 사람</b><span class="sub">이 공간의 장부를 먼저 만들면 사람을 초대할 수 있습니다. 대시보드에서 「장부 만들기」를 누르시길 바랍니다.</span></div>';
     if (sp.led !== X.pid) return '<div class="card" style="align-items:center;padding:20px"><span class="sub">' + esc(sp.name) + '의 사람을 불러오는 중입니다</span></div>';
     var prof = X.profiles.filter(function (p) { return p.id === X.pid; })[0] || {}, owner = prof.user_id === UID;
-    var mem = [{ uid: prof.user_id, n: prof.user_id === UID ? (ME.name || '나') : '만든 분' }].concat((X.bizMem || []).filter(function (m) { return m.user_id && m.user_id !== prof.user_id; }).map(function (m) { return { uid: m.user_id, n: m.display_name || '구성원' }; }));
+    var mem = [{ uid: prof.user_id, n: prof.user_id === UID ? (ME.name || '나') : '만든 분' }].concat((X.bizMem || []).filter(function (m) { return m.user_id && m.user_id !== prof.user_id; }).map(function (m) { return { uid: m.user_id, n: m.display_name || '구성원', mid: m.id, lv: famLv(m) }; }));
     return '<div class="card" style="gap:0"><div class="row" style="padding-bottom:8px"><b style="font-size:15px;display:inline-flex;align-items:center;gap:6px">' + esc(sp.name) + ' · 함께 쓰는 사람 ' + mem.length + '명' + SHTIP_BTN + '</b>' + (owner ? '<button type="button" class="pill" data-addmem="fam" data-ds-new="2026-11-20">+ 추가하기</button>' : '') + '</div>'
-      + mem.map(function (m) { return DS_PEOPLE.row({ name: m.n, me: m.uid === UID && m.n !== '나', tag: m.uid === prof.user_id ? '만든 사람' : '', tone: 'acc' }); }).join('')   /* 사람 줄 모양은 장부 · 돌봄 공통(datasmith-people.js) */
+      + mem.map(function (m) { return DS_PEOPLE.row({ name: m.n, me: m.uid === UID && m.n !== '나', tag: m.uid === prof.user_id ? '만든 사람' : (m.mid ? FAMLV[m.lv] : ''), tone: m.uid === prof.user_id ? 'acc' : (m.lv === 'edit' ? 'ok' : 'mid'), right: owner && m.mid ? '<button type="button" class="pill" data-famperm="' + esc(m.mid) + '" data-ds-new="2026-11-23">권한</button>' : '' }); }).join('')   /* 사람 줄 모양은 장부 · 돌봄 공통(datasmith-people.js) */
       + (owner ? pendRows() : '')
       + (mem.length < 2 && !(owner && pendList().length) ? '<span class="sub" style="padding:8px 0;border-top:1px solid var(--u-hair)">아직 나 혼자 쓰는 공간입니다.</span>' : '')
       + '<span class="sub" style="padding-top:8px;border-top:1px solid var(--u-hair)">여기 있는 사람만 「' + esc(sp.name) + '」 장부를 함께 봅니다. 다른 가족 공간과 사람이 섞이지 않습니다. 장부 함께 쓰기를 켜 둔 연결된 사람은 바로 추가되고, 그 밖의 분은 장부에서 「수락」을 누르면 참여합니다.</span></div>';
@@ -4216,6 +4235,9 @@
     if (b.hasAttribute('data-goalsave')) return goalSave(b);
     if (b.hasAttribute('data-goaldel')) return goalDel(b);
     if (b.hasAttribute('data-trash')) return sheetTrash();
+    if (b.hasAttribute('data-famperm')) return sheetFamPerm(b.getAttribute('data-famperm'));
+    if (b.hasAttribute('data-fpermv')) { S.fperm.lv = b.getAttribute('data-fpermv'); [].forEach.call(b.parentNode.querySelectorAll('[data-fpermv]'), function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); }); return; }
+    if (b.hasAttribute('data-fpermsave')) return famPermSave(b);
     if (b.hasAttribute('data-benpick')) return benPick(b);
     if (b.hasAttribute('data-obgo')) return obFlush();
     if (b.hasAttribute('data-fxhgo')) return fxHintGo(b.getAttribute('data-fxhgo'));

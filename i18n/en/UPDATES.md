@@ -1,3 +1,7 @@
+## v3.53.399 — Per-person access in family spaces (2026-11-23)
+
+- Whoever created a family space can now set each member to "Can record" or "View only". Tap Access next to a person in "People in this space".
+
 ## v3.53.398 — Ledger and Care aligned, installment buttons (2026-11-23)
 
 - The top selector row and the people list now look the same across Ledger, Pets and Baby.
