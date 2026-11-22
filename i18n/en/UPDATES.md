@@ -1,3 +1,7 @@
+## v3.53.382 — No more automatic zoom (2026-11-22)
+
+- On phones, the screen no longer zooms in on its own when you tap an input or double-tap. You can still pinch to zoom.
+
 ## v3.53.381 — Multi-line card benefits (2026-11-22)
 
 - Add each card benefit as its own line: a rate or a fixed amount per payment, categories and memo words, minimum and maximum per payment, monthly cap and count, and weekdays or weekends.

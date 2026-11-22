@@ -4,6 +4,9 @@
    · 시스템 모드는 기기의 다크/라이트 설정을 따라가며, 바뀌면 즉시 반영됩니다. */
 (function () {
   if (window.DS_THEME) return;
+  /* 저절로 커지는 확대만 막기(2026-11-22 대표 결정 「1」): 두 번 눌러 커지는 것(touch-action)과 아이폰에서 입력 칸을 누를 때 커지는 것(입력 글씨 16px 이상).
+     손가락으로 벌리는 확대 · PC 확대는 접근성 때문에 그대로 둡니다 */
+  try { var zs = document.createElement('style'); zs.id = 'ds-nozoom'; zs.textContent = 'html,body{touch-action:manipulation}@media (hover:none) and (pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:max(16px,1em)!important}}'; (document.head || document.documentElement).appendChild(zs); } catch (e) {}
   var KEY = 'ds-theme', root = document.documentElement, mq = null;
   try { mq = window.matchMedia('(prefers-color-scheme: dark)'); } catch (e) {}
   var themed = /^\/(pet|cv|asset|business|workout|envelope|project)(\/|$)|^\/community(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''));
