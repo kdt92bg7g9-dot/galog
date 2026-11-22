@@ -769,6 +769,22 @@
     "amt": 250000,
     "cat": "baby"
    }
+  },
+  {
+   "t": "적금 50만원",
+   "e": {
+    "svc": "asset",
+    "act": "expense",
+    "cat": "saving"
+   }
+  },
+  {
+   "t": "청약 통장 10만원 이체",
+   "e": {
+    "svc": "asset",
+    "act": "expense",
+    "cat": "saving"
+   }
   }
  ],
  "held": [

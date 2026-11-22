@@ -21,7 +21,7 @@
 
   function rules() {
     var L0 = L(); if (!L0 || !L0.sig) return [];
-    var D = L0.sig(), book = (D.book || []).filter(function (r) { return r && r.date && +r.amount > 0 && r.category !== 'bizexp'; });
+    var D = L0.sig(), book = (D.book || []).filter(function (r) { return r && r.date && +r.amount > 0 && r.category !== 'bizexp' && r.category !== 'saving'; });
     var out = [], now = new Date(), today = now.getDate(), ym = ymOf(now);
     function add(o) { o.svc = 'asset'; o.who = '장부'; o.key = 'ledger:' + o.key; o.href = location.pathname; out.push(o); }
     var exp = book.filter(function (r) { return r.kind === 'expense'; });

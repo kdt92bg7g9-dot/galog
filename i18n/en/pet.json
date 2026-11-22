@@ -5723,7 +5723,7 @@
   "번": " times",
   "월 ": "/",
   "최근 ": "Last ",
-  "다음 투약 · 내일 ": "undefined"
+  "다음 투약 · 내일 ": "Next dose · tomorrow "
  },
  "@pet/js/notify.js": {
   "의 ": "'s ",

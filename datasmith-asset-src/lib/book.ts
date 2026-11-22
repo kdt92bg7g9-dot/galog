@@ -50,6 +50,7 @@ export const EXPENSE_CATEGORIES: { key: string; label: string }[] = [
   { key: 'event', label: '경조사' },
   { key: 'baby', label: '육아' },   // 2026-11-20 대표 지시: 육아 지출을 따로 모아 봄
   { key: 'pet', label: '반려동물' },
+  { key: 'saving', label: '저축' },   // 2026-11-23: 적금 · 저축 통장으로 옮긴 돈 — 지출 합계 · 예산에서 뺌
   { key: 'bizexp', label: '사업 경비(가게 돈)' },   // 개인 돈으로 낸 가게 비용 — 내 지출 합계·예산에서 뺌(2026-11-17)
   { key: 'etc', label: '기타' },
 ];

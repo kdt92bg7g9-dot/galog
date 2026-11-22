@@ -1,3 +1,10 @@
+## v3.53.395 — Recurring income, a Savings category and a trash bin (2026-11-23)
+
+- Add recurring income like your salary once, and it's counted every month.
+- New "Savings" spending category. Money moved to savings is left out of your spending total and can go straight into a goal's "saved this month".
+- Restore deleted records from Settings › Trash for 30 days (records deleted on this device).
+- If the same expense shows up in a family or business space and in your own ledger, we'll point it out. Card benefits now recognize merchant names too.
+
 ## v3.53.394 — Preview this payment's card benefit before saving (2026-11-23)
 
 - When you add an expense, you can see which card benefit it falls under and about how much, like "This payment: 5% · about ₩1,000 off (estimate)", before you save.
