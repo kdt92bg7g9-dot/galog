@@ -1,3 +1,7 @@
+## v3.53.389 — Cleaner card benefit status (2026-11-23)
+
+- Benefit line names no longer show twice in card benefit status.
+
 ## v3.53.388 — Log this month's actual savings for a goal (2026-11-23)
 
 - You can now enter how much you actually saved this month on a goal card. A bar shows how much of this month's share you've covered.

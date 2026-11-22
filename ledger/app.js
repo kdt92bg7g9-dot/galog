@@ -1305,6 +1305,11 @@
     if (!b.rate) return null;
     return { type: b.type || 'discount', rules: [{ label: '', kind: 'pct', val: +b.rate || 0, match: b.cats && b.cats.length ? 'cats' : 'all', cats: (b.cats || []).slice(), words: [], minAmt: 0, maxPer: 0, cap: 0, cnt: 0, dayCnt: 0, days: '' }], cap: +b.cap || 0, minPrev: +b.min || 0, tiers: [], excl: [], exInst: false };
   }
+  /* 혜택 크기와 조건만(이름 · 대상 빼고) — 보고서 줄에서 이름 뒤에 붙임(2026-11-23: 「나머지 모든 결제 · 나머지 모든 결제 0.7%」처럼 겹치던 것) */
+  function ruleRate(r) {
+    var ex = [r.minAmt ? '건당 ' + W(r.minAmt) + ' 이상' : '', r.maxPer ? '건당 최대 ' + W(r.maxPer) : '', r.cap ? '월 최대 ' + W(r.cap) : '', r.cnt ? '월 ' + r.cnt + '회' : '', r.dayCnt ? '하루 ' + r.dayCnt + '회' : '', r.days === 'weekday' ? '평일' : r.days === 'weekend' ? '주말' : ''].filter(Boolean);
+    return (r.kind === 'fix' ? '건당 ' + W(r.val) : (+r.val) + '%') + (ex.length ? ' (' + ex.join(' · ') + ')' : '');
+  }
   function ruleText(r) {
     var tgt = r.match === 'all' ? '모든 결제' : r.match === 'rest' ? '나머지 모든 결제' : (r.cats || []).map(function (c) { return CATN[c] || c; }).concat((r.words || []).length ? ['메모 「' + r.words.join(' · ') + '」'] : []).join(' · ');
     var v = r.kind === 'fix' ? '건당 ' + W(r.val) : (+r.val) + '%';
@@ -1527,7 +1532,7 @@
             + '<div class="kpi" style="display:flex;flex-direction:column;gap:2px"><span class="k">이번 달 받을 ' + word + ' (예상)</span><b class="v" style="font-size:24px;color:' + (c.ok ? 'var(--u-acc)' : 'var(--u-mid)') + '">' + W(c.total) + '</b></div>'
             + tierBar(c, ym)
             + (c.cap ? '<div class="bar" style="height:10px" role="img" aria-label="한 달 최대의 ' + Math.round(c.total / c.cap * 100) + '퍼센트"><i style="width:' + Math.min(100, c.total / c.cap * 100) + '%;background:var(--u-acc)"></i></div><span class="sub">' + (c.total >= c.cap ? '한 달 최대(' + W(c.cap) + ')에 닿았습니다. 이 카드로 더 써도 혜택은 늘지 않습니다.' : '한 달 최대 ' + W(c.cap) + '까지 ' + W(c.cap - c.total) + ' 남음') + '</span>' : '')
-            + '<div style="display:flex;flex-direction:column;gap:4px">' + b.rules.map(function (r, i) { var s = c.st[i]; return '<div class="row" style="font-size:13.5px;gap:8px"><span style="flex:1;min-width:0">' + esc(r.label ? r.label + ' · ' + ruleText(Object.assign({}, r, { label: '' })) : ruleText(r)) + '<span class="sub" style="display:block">' + (s.n ? s.n + '건 · ' + W(s.sum) + ' 결제' : '해당 결제 없음') + (r.cap ? ' · 이 줄 최대 ' + W(r.cap) : '') + (r.cnt ? ' · ' + s.n + '/' + r.cnt + '회' : '') + '</span></span><b>' + W(s.got) + '</b></div>'; }).join('') + '</div>'
+            + '<div style="display:flex;flex-direction:column;gap:4px">' + b.rules.map(function (r, i) { var s = c.st[i]; return '<div class="row" style="font-size:13.5px;gap:8px"><span style="flex:1;min-width:0">' + esc(r.label ? r.label + ' ' + ruleRate(r) : ruleText(r)) + '<span class="sub" style="display:block">' + (s.n ? s.n + '건 · ' + W(s.sum) + ' 결제' : '해당 결제 없음') + (r.cap ? ' · 이 줄 최대 ' + W(r.cap) : '') + (r.cnt ? ' · ' + s.n + '/' + r.cnt + '회' : '') + '</span></span><b>' + W(s.got) + '</b></div>'; }).join('') + '</div>'
             + '<span class="sub">이 카드 이번 달 결제 ' + W(c.all) + '</span>'
             + (b.tiers && b.tiers.length ? '<span class="sub" style="color:' + (c.ok ? 'var(--u-ok)' : 'var(--u-err)') + '">전월 실적 ' + W(c.prev) + (c.ok ? '' : ' · 첫 구간에 못 미쳐 이번 달 혜택이 없을 수 있습니다') + '</span><span class="sub">구간: ' + tierTxt + (nextT ? ' · 이번 달 ' + W(Math.max(0, nextT.min - c.all)) + ' 더 쓰면 다음 달은 다음 구간' : '') + '</span>'
               : b.minPrev ? '<span class="sub" style="color:' + (c.ok ? 'var(--u-ok)' : 'var(--u-err)') + '">전월 실적 ' + W(c.prev) + ' / 조건 ' + W(b.minPrev) + (c.ok ? ' · 충족' : ' · 모자라 이번 달 혜택이 없을 수 있습니다') + '</span>' : '')
