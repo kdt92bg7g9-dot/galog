@@ -1,3 +1,9 @@
+## v3.53.377 — Bulk payment edits, deduction limits, goal chart (2026-11-22)
+
+- Select ledger entries and change their payment method, including credit or debit card, in one go.
+- Year-end card spending now shows the basic limit by number of children and an estimated card deduction, for reference.
+- Each goal shows a bar chart of what to save each month and when you will reach it.
+
 ## v3.53.376 — Ledger "Year-end card spending" (2026-11-22)
 
 - When the payment method is a card, you can now mark it as credit or debit.
