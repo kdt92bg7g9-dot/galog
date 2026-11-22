@@ -1,3 +1,9 @@
+## v3.53.392 — Spending and benefits per card, even with several cards (2026-11-23)
+
+- Bulk change in ledger records can now switch rows to one of your saved payment methods by name.
+- Write a card name in a one-line entry, like "Household card lunch 9,000", and it's recorded on that card.
+- Renaming a payment method keeps its earlier records counting toward the same card.
+
 ## v3.53.391 — Simpler card benefit status (2026-11-23)
 
 - Card benefit status now uses bars only for spending tiers and benefit lines, with the monthly cap and this month's spending shown as text next to the amount.

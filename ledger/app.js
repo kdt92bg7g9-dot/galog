@@ -1294,6 +1294,10 @@
       + '<span class="sub">카드 번호 · 계좌 번호는 받지 않습니다. 이름 칸에도 적지 않으시길 바랍니다. 자세한 내용은 <a href="/policies/privacy.html" target="_blank" rel="noopener" style="color:var(--u-acc)">개인정보 처리방침</a> 3-3을 따릅니다.</span>'
       + '<div class="row" style="gap:8px"><button type="button" class="btn ghost" data-close="1">취소</button><button type="button" class="btn sp" data-psyncok="1">동의하고 켜기</button></div>');
   }
+  /* 결제 수단 이름 맞추기 — 이름을 바꾼 뒤에도 예전 이름으로 남은 기록이 같은 카드로 셈해지게(alias, 2026-11-23 대표 「카드가 1개 이상이면 · 로직 다 연계」) */
+  function pmMatch(m, nm) { nm = String(nm || '').trim(); return !!nm && !!m && (m.name === nm || (m.alias || []).indexOf(nm) >= 0); }
+  function pmByName(nm) { return pmList().filter(function (m) { return pmMatch(m, nm); })[0] || null; }
+  function pmInText(t) { var k = String(t || '').replace(/\s+/g, ''); if (!k) return null; return pmList().slice().sort(function (a, b) { return b.name.length - a.name.length; }).filter(function (m) { return m.name.replace(/\s+/g, '').length >= 2 && k.indexOf(m.name.replace(/\s+/g, '')) >= 0; })[0] || null; }
   function pmDef() { return pmList().filter(function (m) { return m.def; })[0] || null; }
   /* 카드 혜택 구조(2026-11-22 대표 지시 「국내 모든 카드의 혜택이 반영될 수 있게」).
      카드 ben = { type: 'discount'|'point', rules: [줄…], cap: 통합 월 최대(원, 0=없음), minPrev: 전월 실적(원, 0=없음), tiers: [{ min, cap }](실적 구간별 통합 한도 — 있으면 minPrev 대신), excl: [실적에서 빼는 분류], exInst: 할부는 혜택 빼기 }
@@ -1470,14 +1474,17 @@
       var tiers = b.tiers.filter(function (t) { return +t.min > 0; }).sort(function (x, y) { return x.min - y.min; });
       ben = { type: b.type, rules: b.rules.slice(0, 20), cap: +b.cap || 0, minPrev: tiers.length ? 0 : (+b.minPrev || 0), tiers: tiers, excl: b.excl.slice(0, 20), exInst: !!b.exInst };
     }
+    var old = m.id ? pmList().filter(function (x) { return x.id === m.id; })[0] : null, al = (old && old.alias || []).slice();
+    if (old && old.name !== nm && al.indexOf(old.name) < 0) al.push(old.name);
     var out = { id: m.id || ('pm_' + Date.now().toString(36)), name: nm, pay: m.pay, ck: m.pay === 'card' ? (m.ck || '') : '', def: !!m.def, ben: ben };
+    al = al.filter(function (x) { return x !== nm; }).slice(-5); if (al.length) out.alias = al;
     var L = pmList().filter(function (x) { return x.id !== out.id; }); if (out.def) L.forEach(function (x) { x.def = false; });
     L.push(out); pmSave(L); privPush(); S.pm = null; closeSheet(); render(); toast(psyncOn() ? '저장했습니다' : '이 기기에 저장했습니다');
   }
   /* 한 달 혜택 계산 — 결제를 날짜순으로 보며, 맞는 줄 가운데 남은 한도 안에서 혜택이 가장 큰 한 줄을 고름 */
   function benCalc(m, ym) {
     var b = pmNorm(m.ben); if (!b || !b.rules.length) return null;
-    var mine = function (y) { return X.book.filter(function (r) { return r.kind === 'expense' && r.pay === 'card' && (r.payFrom || '') === m.name && inYM(r.date, y); }); };
+    var mine = function (y) { return X.book.filter(function (r) { return r.kind === 'expense' && r.pay === 'card' && pmMatch(m, r.payFrom) && inYM(r.date, y); }); };
     var pv = monthStart(ym, 1).slice(0, 7), prev = mine(pv).filter(function (r) { return b.excl.indexOf(r.category) < 0; }).reduce(function (t, r) { return t + (+r.amount || 0); }, 0);
     var cap = b.cap || 0, ok = true, tier = -1;
     if (b.tiers && b.tiers.length) { b.tiers.forEach(function (t, i) { if (prev >= t.min) tier = i; }); ok = tier >= 0; if (ok && b.tiers[tier].cap) cap = cap ? Math.min(cap, b.tiers[tier].cap) : b.tiers[tier].cap; }
@@ -2599,10 +2606,11 @@
   /* 일괄 변경 창 — 지금은 결제 수단 바꾸기 하나(다른 항목도 이 창에 더함) */
   function bulkSheet() {
     var ids = Object.keys(S.bsel || {}), rs = X.book.filter(function (r) { return S.bsel[r.id]; }), ex = rs.filter(function (r) { return r.kind === 'expense'; });
-    S.bk = S.bk || { pay: '', ck: '' };
+    S.bk = S.bk || { pay: '', ck: '', pm: '' }; var PMB = pmList();
     var chip = function (attr, v, on, label) { return '<button type="button" ' + attr + '="' + v + '"' + (on ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + label + '</button>'; };
     openSheet('<span class="grip"></span><div class="sh-h"><b>일괄 변경 · ' + ids.length + '줄</b>' + XB + '</div>'
-      + '<div class="fld"><span style="font-size:14.5px;font-weight:700">결제 수단 바꾸기</span><div class="chips pays" role="group" aria-label="결제 수단" style="flex-wrap:wrap;overflow:visible;margin-top:6px">' + PAYS.map(function (p) { return chip('data-bkpay', p[0], S.bk.pay === p[0], p[1]); }).join('') + '</div></div>'
+      + (PMB.length ? '<div class="fld"><span style="font-size:14.5px;font-weight:700">내 결제 수단으로 바꾸기</span><span class="sub">고르면 결제 수단 · 카드 종류 · 「어느 카드 · 통장」이 함께 바뀌어 그 카드의 실적 · 혜택에 들어갑니다.</span><div class="chips pays" role="group" aria-label="내 결제 수단" style="flex-wrap:wrap;overflow:visible;margin-top:6px">' + PMB.map(function (m) { return chip('data-bkpm', m.id, S.bk.pm === m.id, esc(m.name)); }).join('') + '</div></div>' : '')
+      + '<div class="fld"><span style="font-size:14.5px;font-weight:700">' + (PMB.length ? '또는 결제 수단만 바꾸기' : '결제 수단 바꾸기') + '</span><div class="chips pays" role="group" aria-label="결제 수단" style="flex-wrap:wrap;overflow:visible;margin-top:6px">' + PAYS.map(function (p) { return chip('data-bkpay', p[0], S.bk.pay === p[0], p[1]); }).join('') + '</div></div>'
       + (S.bk.pay === 'card' ? '<div class="fld"><span style="font-size:14.5px;font-weight:700">카드 종류</span><div class="chips pays" role="group" aria-label="카드 종류" style="flex-wrap:wrap;overflow:visible;margin-top:6px">' + CKIND.map(function (c) { return chip('data-bkck', c[0], S.bk.ck === c[0], c[1]); }).concat([chip('data-bkck', '', !S.bk.ck, '고르지 않음')]).join('') + '</div></div>' : '')
       + '<div class="note"><span>고른 줄 가운데 지출 ' + ex.length + '줄의 결제 수단을 바꿉니다' + (ids.length > ex.length ? '(수입 ' + (ids.length - ex.length) + '줄은 그대로)' : '') + '. 할부로 남긴 줄은 카드에서 다른 수단으로 바꾸지 않습니다. 금액 · 날짜 · 분류 · 메모는 그대로입니다.</span></div>'
       + '<div class="row" style="gap:8px"><button type="button" class="btn ghost" data-close="1">취소</button><button type="button" class="btn sp" data-bkapply="1"' + (S.bk.pay && ex.length ? '' : ' disabled style="opacity:.45"') + '>' + ex.length + '줄 바꾸기</button></div>');
@@ -2615,6 +2623,9 @@
       if (r.inst && S.bk.pay !== 'card') { skip++; return; }
       var nv = Object.assign({}, r, { pay: S.bk.pay, updatedAt: now });
       if (S.bk.pay === 'card' && ckName(S.bk.ck)) nv.cardKind = S.bk.ck; else delete nv.cardKind;
+      var bpm = S.bk.pm ? pmList().filter(function (x) { return x.id === S.bk.pm; })[0] : null;
+      if (bpm) nv.payFrom = bpm.name;
+      else { var opm = pmByName(r.payFrom); if (opm && (opm.pay !== S.bk.pay || (opm.ck && S.bk.ck && opm.ck !== S.bk.ck))) delete nv.payFrom; }
       list.push(['book', r.id, nv]);
     });
     if (!list.length) { toast(skip ? '할부 기록이라 바꾸지 않았습니다' : '바꿀 지출이 없습니다'); return; }
@@ -3145,7 +3156,7 @@
     var cur = r ? (r.pay || '') : (dpm ? dpm.pay : payLast()), froms = {};
     X.book.forEach(function (x) { if (x.payFrom) froms[x.payFrom] = 1; });
     var label = kind === 'income' ? '받은 방법' : '결제 수단';
-    var pmRow = PM.length ? '<div class="fld" data-ds-new="2026-11-22"><span style="font-size:14.5px;font-weight:700">내 결제 수단</span><div class="chips pays" role="group" aria-label="내 결제 수단" style="flex-wrap:wrap;overflow:visible;margin-top:6px">' + PM.map(function (m) { var on = r ? (r.payFrom || '') === m.name : !!(dpm && dpm.id === m.id); return '<button type="button" data-pmpick="' + esc(m.id) + '"' + (on ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + esc(m.name) + '</button>'; }).join('') + '</div></div>' : '';
+    var pmRow = PM.length ? '<div class="fld" data-ds-new="2026-11-22"><span style="font-size:14.5px;font-weight:700">내 결제 수단</span><div class="chips pays" role="group" aria-label="내 결제 수단" style="flex-wrap:wrap;overflow:visible;margin-top:6px">' + PM.map(function (m) { var on = r ? pmMatch(m, r.payFrom) : !!(dpm && dpm.id === m.id); return '<button type="button" data-pmpick="' + esc(m.id) + '"' + (on ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + esc(m.name) + '</button>'; }).join('') + '</div></div>' : '';
     return pmRow + '<div class="fld"><span style="font-size:14.5px;font-weight:700">' + label + '</span><div class="chips pays" role="group" aria-label="' + label + '" style="flex-wrap:wrap;overflow:visible;margin-top:6px">' + PAYS.map(function (p) { return '<button type="button"' + (p[0] === cur ? ' class="on"' : '') + ' data-pay="' + p[0] + '" aria-pressed="' + (p[0] === cur) + '">' + p[1] + '</button>'; }).join('') + '</div></div>'
       + (kind === 'income' ? '' : (function () { var ck = r ? (r.cardKind || '') : (dpm && dpm.ck ? dpm.ck : ckLast()); return '<div class="fld" id="ckRow" data-ds-new="2026-11-22"' + (cur === 'card' ? '' : ' style="display:none"') + '><span style="font-size:14.5px;font-weight:700">카드 종류</span><div class="chips pays" role="group" aria-label="카드 종류" style="flex-wrap:wrap;overflow:visible;margin-top:6px">' + CKIND.map(function (c) { return '<button type="button"' + (c[0] === ck ? ' class="on"' : '') + ' data-ckind="' + c[0] + '" aria-pressed="' + (c[0] === ck) + '">' + c[1] + '</button>'; }).join('') + '</div><span class="sub">연말정산 카드 사용(보고서)에 쓰입니다</span></div><input type="hidden" id="fCardKind" value="' + esc(ck) + '">'; })())
       + '<input type="hidden" id="fPay" value="' + esc(cur) + '">'
@@ -3417,8 +3428,11 @@
     try {
       if (o.svc === 'asset') {
         if (a === 'item') { editAsset(null); fillV('fName', String(o.memo || o.name || '').slice(0, 60)); fillV('fAmt', o.amt ? String(Math.round(o.amt)) : ''); fillV('fCatA', 'other'); return; }
-        var pq = qaPay(String(o.memo || '') + ' ' + String(o.t || '')); if (pq.k && o.memo) o.memo = qaPayStrip(String(o.memo));
+        var pmq = a === 'income' ? null : pmInText(String(o.t || '') + ' ' + String(o.memo || ''));
+        if (pmq && o.memo) { var nmr = new RegExp(pmq.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s*') + '(으로|로)?', 'g'); o.memo = String(o.memo).replace(nmr, ' ').replace(/\s+/g, ' ').trim(); }
+        var pq = pmq ? { k: '', ck: '' } : qaPay(String(o.memo || '') + ' ' + String(o.t || '')); if (pq.k && o.memo) o.memo = qaPayStrip(String(o.memo));
         formBook(a === 'income' ? 'income' : 'expense'); qaFill(o); setSel('fCat', o.cat);
+        if (pmq) { var pmb = document.querySelector('[data-pmpick="' + pmq.id + '"]'); if (pmb) pmb.click(); }
         if (pq.k) { var pb = document.querySelector('[data-pay="' + pq.k + '"]'); if (pb) pb.click(); }
         if (pq.ck) { var cb = document.querySelector('[data-ckind="' + pq.ck + '"]'); if (cb) cb.click(); }
         return;
@@ -3854,11 +3868,15 @@
     if (b.hasAttribute('data-prdel')) { if (!b.getAttribute('data-sure')) { b.setAttribute('data-sure', '1'); b.textContent = '한 번 더 누르면 삭제'; return; } S.pm.ben.rules.splice(S.pmr, 1); S.pmr = -1; return pmDraw(); }
     if (b.hasAttribute('data-pmsave')) return pmCommit();
     if (b.hasAttribute('data-pmdel')) { if (!b.getAttribute('data-sure')) { b.setAttribute('data-sure', '1'); b.textContent = '한 번 더 누르면 삭제'; return; } var di = b.getAttribute('data-pmdel'); pmSave(pmList().filter(function (x) { return x.id !== di; })); privPush(); S.pm = null; closeSheet(); render(); toast('삭제했습니다'); return; }
-    if (b.hasAttribute('data-pmpick')) { var pm0 = pmList().filter(function (x) { return x.id === b.getAttribute('data-pmpick'); })[0]; if (pm0) { var pb0 = document.querySelector('[data-pay="' + pm0.pay + '"]'); if (pb0) pb0.click(); if (pm0.pay === 'card' && pm0.ck) { var cb0 = document.querySelector('[data-ckind="' + pm0.ck + '"]'); if (cb0) cb0.click(); } if ($('fPayFrom')) $('fPayFrom').value = pm0.name; [].forEach.call(b.parentNode.children, function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); } return; }
+    if (b.hasAttribute('data-pmpick')) { var pm0 = pmList().filter(function (x) { return x.id === b.getAttribute('data-pmpick'); })[0]; if (pm0) { var pb0 = document.querySelector('[data-pay="' + pm0.pay + '"]'); if (pb0) { pb0.setAttribute('data-pmsync', '1'); pb0.click(); pb0.removeAttribute('data-pmsync'); } if (pm0.pay === 'card' && pm0.ck) { var cb0 = document.querySelector('[data-ckind="' + pm0.ck + '"]'); if (cb0) cb0.click(); } if ($('fPayFrom')) $('fPayFrom').value = pm0.name; [].forEach.call(b.parentNode.children, function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); } return; }
     if (b.hasAttribute('data-taxkids')) { try { localStorage.setItem('semteo.taxkids', b.getAttribute('data-taxkids')); } catch (e) {} privPush(); return render(); }
     if (b.hasAttribute('data-taxedit')) { S.taxEdit = 1; render(); return; }
     if (b.hasAttribute('data-taxcancel')) { S.taxEdit = 0; render(); return; }
+    if (b.hasAttribute('data-ckind')) { var pon2 = document.querySelector('[data-pmpick].on'), pmo2 = pon2 ? pmList().filter(function (x) { return x.id === pon2.getAttribute('data-pmpick'); })[0] : null;
+      if (pmo2 && pmo2.ck && pmo2.ck !== b.getAttribute('data-ckind')) { pon2.classList.remove('on'); pon2.setAttribute('aria-pressed', 'false'); if ($('fPayFrom') && pmMatch(pmo2, $('fPayFrom').value)) $('fPayFrom').value = ''; } }
     if (b.hasAttribute('data-ckind')) { $('fCardKind').value = b.getAttribute('data-ckind'); try { localStorage.setItem('semteo.ckind.last', b.getAttribute('data-ckind')); } catch (e) {} [].forEach.call(b.parentNode.children, function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); return; }
+    if (b.hasAttribute('data-pay') && !b.hasAttribute('data-pmsync')) { var npy = b.getAttribute('data-pay'), pon = document.querySelector('[data-pmpick].on'), pmo = pon ? pmList().filter(function (x) { return x.id === pon.getAttribute('data-pmpick'); })[0] : null;
+      if (pmo && pmo.pay !== npy) { pon.classList.remove('on'); pon.setAttribute('aria-pressed', 'false'); if ($('fPayFrom') && pmMatch(pmo, $('fPayFrom').value)) $('fPayFrom').value = ''; } }
     if (b.hasAttribute('data-pay')) { var ckr = $('ckRow'); if (ckr) ckr.style.display = b.getAttribute('data-pay') === 'card' ? '' : 'none'; $('fPay').value = b.getAttribute('data-pay'); [].forEach.call(b.parentNode.children, function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); return ipPreview(); }
     if (b.hasAttribute('data-sd')) return sheetSpend(b.getAttribute('data-sd'));
     if (b.hasAttribute('data-famstart')) return famStart(b);
@@ -3908,8 +3926,9 @@
     if (b.hasAttribute('data-bselall')) { if (S.bsel) X.book.forEach(function (r) { if (inYM(r.date, S.mym)) S.bsel[r.id] = 1; }); return render(); }
     if (b.hasAttribute('data-bsel')) { var bi = b.getAttribute('data-bsel'); if (S.bsel) { if (S.bsel[bi]) delete S.bsel[bi]; else S.bsel[bi] = 1; } return render(); }
     if (b.hasAttribute('data-bbulk')) { S.bk = { pay: '', ck: '' }; return bulkSheet(); }
-    if (b.hasAttribute('data-bkpay')) { S.bk.pay = b.getAttribute('data-bkpay'); if (S.bk.pay !== 'card') S.bk.ck = ''; return bulkSheet(); }
-    if (b.hasAttribute('data-bkck')) { S.bk.ck = b.getAttribute('data-bkck'); return bulkSheet(); }
+    if (b.hasAttribute('data-bkpm')) { var bm = pmList().filter(function (x) { return x.id === b.getAttribute('data-bkpm'); })[0]; if (bm) { if (S.bk.pm === bm.id) { S.bk.pm = ''; } else { S.bk.pm = bm.id; S.bk.pay = bm.pay; S.bk.ck = bm.ck || ''; } } return bulkSheet(); }
+    if (b.hasAttribute('data-bkpay')) { S.bk.pm = ''; S.bk.pay = b.getAttribute('data-bkpay'); if (S.bk.pay !== 'card') S.bk.ck = ''; return bulkSheet(); }
+    if (b.hasAttribute('data-bkck')) { S.bk.pm = ''; S.bk.ck = b.getAttribute('data-bkck'); return bulkSheet(); }
     if (b.hasAttribute('data-bkapply')) return bulkApply(b);
     if (b.hasAttribute('data-aselon')) { S.asel = {}; return render(); }
     if (b.hasAttribute('data-aselx')) { S.asel = null; return render(); }
