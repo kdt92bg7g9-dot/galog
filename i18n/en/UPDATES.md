@@ -1,3 +1,7 @@
+## v3.53.369 — Back to your bills after adding an amount (2026-11-22)
+
+- After adding this month's amount to a bill that changes monthly, the form closes and takes you back to that bill in the list. Tapping Save also keeps the amount you entered.
+
 ## v3.53.368 — Switch a variable bill to a fixed amount (2026-11-22)
 
 - Open a bill that changes every month and tap "Switch to the same amount each month". It uses your most recent amount, and your past amounts stay saved.

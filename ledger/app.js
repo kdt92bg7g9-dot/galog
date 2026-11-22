@@ -1679,7 +1679,10 @@
   async function histSave(a, next, msg) {
     var v = JSON.parse(JSON.stringify(a)); v.amountHistory = next; v.updatedAt = new Date().toISOString(); v.updatedBy = UID;
     if (isValAsset(a)) { var top = Object.keys(next).filter(function (d) { return d <= TODAY; }).sort().reverse()[0]; if (top) { v.purchasePrice = next[top]; v.purchaseDate = top; v.purchaseDateUnknown = false; } }
-    S.busy = true; try { await syncOp('assets', a.id, v); Object.assign(a, v); if (!Object.keys(next).length) delete a.amountHistory; S.busy = false; histReopen(a); render(); toast(msg); }
+    S.busy = true; try { await syncOp('assets', a.id, v); Object.assign(a, v); if (!Object.keys(next).length) delete a.amountHistory; S.busy = false;
+      /* 고정비 낸 금액을 넣으면 창을 닫고 고정비 목록의 그 줄로(2026-11-22 대표 「기록되면 기록 목록으로」) — 잔액 · 평가금액 내역은 지금처럼 창에 남음 */
+      if (!isValAsset(a) && a.category === 'fixedcost') { closeSheet(); render(); try { var fr = document.querySelector('.fxr[data-efixed="' + a.id + '"]'); if (fr) { fr.scrollIntoView({ block: 'center' }); fr.classList.add('ds-saved'); } } catch (e) {} toast(msg + ' · 이번 달 금액에 반영했습니다'); }
+      else { histReopen(a); render(); toast(msg); } }
     catch (er) { S.busy = false; toast((er && er.message && /[가-힣]/.test(er.message)) ? er.message : '저장하지 못했습니다'); }
   }
   function histAdd(btn) {
@@ -1993,7 +1996,8 @@
             v.purchasePrice = Math.round(amount); var rm = numv('fRemain'); if (rm != null) v.remainingPrincipal = Math.round(rm); else delete v.remainingPrincipal;
             var rt = numv('fRate'), tm = numv('fTerm'); if (rt != null) v.annualRate = rt; if (tm != null) v.loanTermMonths = Math.round(tm); v.loanRepayment = val('fRepay');
           } else if (vr === 'variable') {
-            if (amount) { v.amountHistory = Object.assign({}, v.amountHistory || {}); v.amountHistory[TODAY] = Math.round(amount); }   /* 금액은 「낸 금액 내역」에서 날짜별로 쌓음 — 이 창의 저장은 이름 · 결제일만 */
+            var hA = amount || numv('hAmt'), hD = ($('hDate') && okDate(val('hDate')) && val('hDate') <= TODAY) ? val('hDate') : TODAY;   /* 2026-11-22: 「낸 금액」 칸에 넣고 「저장」을 눌러도 내역에 쌓이게 */
+            if (hA) { v.amountHistory = Object.assign({}, v.amountHistory || {}); v.amountHistory[amount ? TODAY : hD] = Math.round(hA); }   /* 금액은 「낸 금액 내역」에서 날짜별로 쌓음 — 이 창의 저장은 이름 · 결제일만 */
           } else if (vr === 'yearly') {
             if (!amount) throw new Error('올해 결제 금액을 입력해 주시길 바랍니다');
             v.yearlyAmounts = Object.assign({}, v.yearlyAmounts || {}); v.yearlyAmounts[String(NOW.getFullYear())] = Math.round(amount);
@@ -2078,6 +2082,7 @@
         }
       }
       S.busy = false; closeSheet(); render(); toast(msg);
+      if (kind === 'fixed' && v && v.id) { try { var fr2 = document.querySelector('.fxr[data-efixed="' + v.id + '"]'); if (fr2) { fr2.scrollIntoView({ block: 'center' }); fr2.classList.add('ds-saved'); } } catch (e) {} }
       if (kind === 'newcat' && S.catBack) { var nid = S.catNew; S.catBack = false; S.catNew = null; formBiz(); if (nid) fillV('fCat', nid); }   /* 매출 · 비용을 적다가 분류를 만들었으면 그 창으로 돌아가 새 분류를 골라 둡니다 */
     } catch (er) { S.busy = false; btn.disabled = false; btn.textContent = old; toast((er && er.message && /[가-힣]/.test(er.message)) ? er.message : '저장하지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다'); }
   }
