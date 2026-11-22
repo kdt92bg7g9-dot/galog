@@ -1,3 +1,8 @@
+## v3.53.387 — Privacy policy supplement (2026-11-23)
+
+- The privacy policy now lists every record type that triggers Care co-owner notifications: weight, behavior, grooming, vet visits, vaccinations and urine tests, in addition to feeding, walks, potty and water.
+- No new information is collected. As before, a notification only says who added what type of record, never what's in it.
+
 ## v3.53.386 — Card benefits from a single paste (2026-11-22)
 
 - Benefits fill in the moment you paste your AI tool's reply. No extra button to tap.
