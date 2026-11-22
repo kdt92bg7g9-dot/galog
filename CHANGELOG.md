@@ -1,3 +1,6 @@
+## v3.53.396 (2026-11-23, 대표 「장부 · 돌봄 공통 기능 묶기(8번)」)
+- 새 공통 파일 datasmith-quick.js(window.DS_QUICK: order · bump · bind · head · get). 장부(ledger/app.js topVisual · 누름 세기) · 반려동물(pet/js/soft.js quick · 누름 세기) · 육아(baby/app.js quickRow · 누름 세기)의 같은 코드 세 벌을 이 하나로. 저장 칸(semteo.quick.use · care.quick.use · baby.quick.use)은 그대로 — 쌓인 순서 유지. 세 화면 index.html 에 앱 코드보다 먼저 싣기. 세 화면 모두 시험 화면에서 줄 · 순서 · 누름 세기 확인. 다음 묶음 후보: 공간 · 아이 고르기 줄(.spmode · .sf-petbar), 함께 쓰는 사람 카드.
+
 ## v3.53.395 (2026-11-23, 대표 「개선 필요한 건 다 구현해줘」 — 지난 답의 8가지)
 - ① 고정 수입: prefs/ledger-fixinc {list:[{id,name,amount,day,cat,start,end?}]}. myIncome(ym) += fixIncSum(ym) — 시작~끝 달, 앞으로의 달 제외, 이번 달은 받는 날(28일 위는 28일) 지난 뒤, 그 달 같은 분류 수입을 직접 기록했으면 그 달 제외(겹침 방지). 관리 › 장부 기록에 「고정 수입」 카드 · 등록 · 수정 · 「이번 달부터 그만 받음」(end=지난달) · 삭제(두 번). 수입 카드 「(고정 수입 포함)」.
 - ② 저축 분류: EXP 'saving' 「저축」(ledger EXP · lib/book.ts · datasmith-qa.js CAT · bookBulk GUESS · BCAT — 「적금 · 저축 · 청약 · 파킹 통장」). NOSPEND={bizexp, saving} 로 내 지출 · 공유 지출 · 분류별 · 목표 통계 · 지출 자세히에서 뺌, ledger/signals.js 도. 장부 기록 지출 카드에 「저축 ₩ 은 빼고 셈」. 목표 「실제 저축」 창에 그 달 저축 분류 합계 「저축 기록 ₩ 넣기」. docs/qa-cases.json 2문장.

@@ -37,6 +37,9 @@
 /baby/app.js
   Cache-Control: public, max-age=31536000, immutable
 
+/baby/signals.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /brand/brand.css
   Cache-Control: public, max-age=31536000, immutable
 
@@ -77,6 +80,9 @@
   Cache-Control: public, max-age=31536000, immutable
 
 /cv/cv-wording.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/cv/insight.js
   Cache-Control: public, max-age=31536000, immutable
 
 /cv/manifest.webmanifest
@@ -121,6 +127,9 @@
 /datasmith-copyright.js
   Cache-Control: public, max-age=31536000, immutable
 
+/datasmith-cross.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /datasmith-ending.js
   Cache-Control: public, max-age=31536000, immutable
 
@@ -133,13 +142,13 @@
 /datasmith-guard.js
   Cache-Control: public, max-age=31536000, immutable
 
-/datasmith-guide.js
-  Cache-Control: public, max-age=31536000, immutable
-
 /datasmith-homefold.js
   Cache-Control: public, max-age=31536000, immutable
 
 /datasmith-inapp.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/datasmith-insight.js
   Cache-Control: public, max-age=31536000, immutable
 
 /datasmith-lang.js
@@ -163,10 +172,16 @@
 /datasmith-qa.js
   Cache-Control: public, max-age=31536000, immutable
 
+/datasmith-quick.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /datasmith-saveguard.js
   Cache-Control: public, max-age=31536000, immutable
 
 /datasmith-shell.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/datasmith-signals.js
   Cache-Control: public, max-age=31536000, immutable
 
 /datasmith-svcblock.js
@@ -232,6 +247,18 @@
 /garok-colors.css
   Cache-Control: public, max-age=31536000, immutable
 
+/help/baby.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/help/ctx.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/help/ledger.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/help/pet.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /install-prompt.js
   Cache-Control: public, max-age=31536000, immutable
 
@@ -252,6 +279,9 @@
 
 /ledger/manifest.webmanifest
   Cache-Control: public, max-age=2592000
+
+/ledger/signals.js
+  Cache-Control: public, max-age=31536000, immutable
 
 /lifeties/app.css
   Cache-Control: public, max-age=31536000, immutable
@@ -361,6 +391,9 @@
 /pet/js/health.js
   Cache-Control: public, max-age=31536000, immutable
 
+/pet/js/insight.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /pet/js/intake.js
   Cache-Control: public, max-age=31536000, immutable
 
@@ -374,6 +407,9 @@
   Cache-Control: public, max-age=31536000, immutable
 
 /pet/js/ref.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/pet/js/signals.js
   Cache-Control: public, max-age=31536000, immutable
 
 /pet/js/soft.js
@@ -425,6 +461,9 @@
   Cache-Control: public, max-age=2592000
 
 /workout/flows.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/workout/insight.js
   Cache-Control: public, max-age=31536000, immutable
 
 /workout/manifest.webmanifest

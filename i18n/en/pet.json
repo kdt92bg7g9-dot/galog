@@ -7271,5 +7271,6 @@
  "알러지 검사 기록": "Allergy test history",
  "새 결과가 「지금 기준」이고, 분석 · 급여 안내는 이 결과로 합니다": "The newest results are the current basis, and analysis and feeding guidance use them",
  "검사 결과 비교는 기록을 정리해 보여 드리는 참고용이며 진단이 아닙니다. 해석은 동물병원과 상의하시길 바랍니다.": "Comparing test results is a reference summary of your records, not a diagnosis. Please talk to your vet about what they mean.",
- " 검사 기준 · ": " test basis ·"
+ " 검사 기준 · ": " test basis ·",
+ "${window.DS_QUICK ? DS_QUICK.head('sf-qh') : ''}<div class=\"sf-do\" data-ds-new=\"2026-11-13\">${rs}<h3 class=\"sf-do-t\">무엇을 기록하시겠습니까?</h3>\n      <div class=\"sf-do-g\">${sorted.map(one).join('')}</div></div>": "${window.DS_QUICK ? DS_QUICK.head('sf-qh') : ''}<div class=\"sf-do\" data-ds-new=\"2026-11-13\">${rs}<h3 class=\"sf-do-t\">What would you like to record?</h3>\n      <div class=\"sf-do-g\">${sorted.map(one).join('')}</div></div>"
 }

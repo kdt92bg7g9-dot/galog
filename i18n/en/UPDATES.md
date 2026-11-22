@@ -1,3 +1,7 @@
+## v3.53.396 — Frequently used buttons, aligned (2026-11-23)
+
+- The "Most used" button row now works the same way across Ledger, Pets and Baby. Your most-tapped buttons stay up front as before.
+
 ## v3.53.395 — Recurring income, a Savings category and a trash bin (2026-11-23)
 
 - Add recurring income like your salary once, and it's counted every month.

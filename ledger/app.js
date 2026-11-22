@@ -1779,13 +1779,13 @@
     var famL = S.sp === 'fam' && curSpace() && curSpace().led && curSpace().led === X.pid;
     var q = [famL ? ['data-famrec="expense"', 'pen', '이 공간 지출', 'var(--s-fam)', 'var(--s-fam-soft)', true] : ['data-form="book:expense"', 'pen', '지출 기록', 'var(--s-me)', 'var(--s-me-soft)', true], ['data-give="1"', 'gift', '주고받은 돈', 'var(--s-give)', 'var(--s-give-soft,var(--u-soft))', ACC.envelope], ['data-cal="1"', 'cal', '캘린더', 'var(--s-plan)', 'var(--s-plan-soft)', true], ['data-newplan="1"', 'flag', '새 계획', 'var(--s-store)', 'var(--s-store-soft)', ACC.project], ['data-form="book:income"', 'coin', '수입 기록', 'var(--s-me)', 'var(--s-me-soft)', true], ['data-newasset="1"', 'box', '물건 등록', 'var(--s-plan)', 'var(--s-plan-soft)', true], ['data-form="plancost"', 'flag', '계획 지출', 'var(--s-plan)', 'var(--s-plan-soft)', ACC.project], ['data-form="biz"', 'shop', '사업 매출', 'var(--s-store)', 'var(--s-store-soft)', ACC.business], ['data-bulk="1"', 'spark', 'AI로 한꺼번에', 'var(--u-acc)', 'var(--u-soft)', true], ['data-sd="me"', 'list', '지출 자세히', 'var(--s-me)', 'var(--s-me-soft)', S.sp === 'me' || S.sp === 'all'], ['data-mgo="fixed"', 'repeat', '고정비', 'var(--s-me)', 'var(--s-me-soft)', S.sp === 'me' || S.sp === 'all'], ['data-mgo="asset"', 'box', '내 물건', 'var(--s-plan)', 'var(--s-plan-soft)', S.sp === 'me' || S.sp === 'all']].filter(function (x) { return x[5]; });
     /* 자주 찾는 순서(2026-11-20 대표 「여기 자주 찾는 넣어 주라」): 이 기기에서 많이 누른 단추가 앞으로(같으면 원래 차례). 누른 횟수는 이 기기에만 */
-    var QU = lsGet('semteo.quick.use', {}) || {}; q = q.map(function (x, i) { return [x, i]; }).sort(function (a, b) { return ((QU[b[0][0]] || 0) - (QU[a[0][0]] || 0)) || (a[1] - b[1]); }).map(function (x) { return x[0]; });
+    q = window.DS_QUICK ? DS_QUICK.order('semteo.quick.use', q) : q;   /* 장부 · 돌봄 공통(datasmith-quick.js) */
     /* 대시보드 맨 위 「가족 · 사업 구성원 추가」 단추는 없앴습니다(2026-11-20 대표 지시) — 사람 추가는 「함께 쓰는 사람」 카드의 「+ 추가하기」 하나로 */
     var addm = '';
     /* 공간 고르기는 탭 줄 위(2026-11-20 대표 「프로필이 가장 위, 그다음 대시보드 — 그래야 안 헷갈림」) — #spbar 에 따로 그립니다 */
     TOPBAR = mode + (chips ? '<div class="spchips" role="group" aria-label="' + esc(SP[S.sp].name) + ' 공간 선택">' + chips + '</div>' : '');
     return finvBox() + addm + '<div id="ds-qa-slot" data-ds-new="2026-11-19"></div>'
-      + '<div class="row" style="margin:2px 2px -2px"><b style="font-size:14px">자주 찾는</b><span class="sub" style="font-size:12.5px">많이 누른 단추가 앞에 옵니다</span></div>'
+      + (window.DS_QUICK ? DS_QUICK.head() : '')
       + '<div class="quick" role="group" aria-label="자주 찾는 단추">' + q.map(function (x) { return '<button type="button" data-qu="' + esc(x[0]) + '" ' + x[0] + '><span class="qi" style="background:' + x[4] + ';color:' + x[3] + '"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + QIC[x[1]] + '</svg></span><b>' + x[2] + '</b></button>'; }).join('') + '</div>';
   }
   /* ---------- 목표(2026-11-20 대표 「예산 정하기 전에 목표 — 내 집 마련 · 여행 … · 직접 입력, 금액 · 기간을 넣으면 수입 대비 지출을 보고 달마다 모을 돈 · 줄이면 좋을 지출을 추천」
@@ -3926,7 +3926,7 @@
   window.DS_GUIDE_CLOSE = function () { try { closeSheet(); } catch (e) {} };
   /* ---------- 누르기 ---------- */
   function go(view) { S.view = view; render(); window.scrollTo(0, 0); }
-  document.addEventListener('click', function (e) { var qb = e.target && e.target.closest && e.target.closest('[data-qu]'); if (qb) { var QU0 = lsGet('semteo.quick.use', {}) || {}, kq = qb.getAttribute('data-qu'); QU0[kq] = (QU0[kq] || 0) + 1; lsSet('semteo.quick.use', QU0); } }, true);
+  if (window.DS_QUICK) DS_QUICK.bind('semteo.quick.use', 'data-qu');
   document.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) { if (e.target === $('sheetWrap')) closeSheet(); return; }
     if (b.disabled) return;
