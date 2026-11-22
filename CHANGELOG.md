@@ -1,3 +1,7 @@
+## v3.53.357 (2026-11-22, 대표 「알러지 성분이 조금 있습니다 — 누르면 어떤 성분인지」 · 「보일 프로필 끄면 알림도 꺼지는지 · 말이 이상해서 바꿔」)
+- pet/js/soft.js status(): 오늘 급여 기록의 analyzeIngredients 겹침을 성분 → 기록 이름으로 모아(hits) 「알러지 성분」 문장일 때만 sf-state 를 펼치기(details.sf-stx)로 — 성분 칩(민감도 %) + 든 기록 이름, 누르면 scan-focus. soft.css .sf-stx · .sf-exl · .sf-exr.
+- 보일 프로필 → 「화면에 보이는 프로필」(pet/js/app.js), 설명에 투약 · 그루밍 알림도 받지 않음. 점검: 투약(1223) · 그루밍(1138) 서버 알림은 petOff 를 이미 건너뜀, 기기 안 투약 알림 · 신호는 지금 아이만 봄. 공동 보호자 기록 알림(pet_activity_notify)은 건너뛰지 않음 → sql/1237(+ 되돌리기) 준비, 운영 실행은 대표 「실행해」 뒤. datasmith-cross.js drop() + pet/js/signals.js 가 끈 아이의 하루 요약을 지움.
+
 ## v3.53.356 (2026-11-21, 대표 지적 「분석 결과가 눈에 잘 안 들어와 — 중요 지표는 하이라이트」)
 - datasmith-signals.js(공통 — 다음 접속 창 · 보고서 「기록으로 본 흐름」 모두): ① 신호에 `stat {a, b, la, lb}` 가 있으면 제목 아래 두 줄 막대(해당하는 날 큰 숫자 · 강조색 / 그렇지 않은 날 흐린 색) ② 제목 속 「숫자%」 · 「숫자원」은 .sg-n 강조색 굵게(막대 없는 안내는 설명 줄 숫자도 굵게) ③ body(원인 아님 · 기준 설명)는 제목과 나눠 작은 회색 줄 .sg-sub. 색은 공통 토큰만.
 - stat 을 넣은 곳: ledger/signals.js · pet/js/signals.js · datasmith-cross.js 조합(육아는 조합 없음). 문장 · 계산 · 알림함 글은 그대로.

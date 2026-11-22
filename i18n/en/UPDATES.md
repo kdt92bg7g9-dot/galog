@@ -1,3 +1,8 @@
+## v3.53.357 — See allergy ingredients at a glance (2026-11-22)
+
+- On the Care home screen, tap "Show ingredients" next to the allergy notice to see which ingredients matched and which records contain them.
+- Profiles you turn off are now left out of the weekly summary too.
+
 ## v3.53.356 — Record insights at a glance (2026-11-21)
 
 - Patterns that appear together now show two large figures with bars, so you can compare matching days with other days at once.

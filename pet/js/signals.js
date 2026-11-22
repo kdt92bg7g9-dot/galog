@@ -29,6 +29,7 @@
       A('poops').forEach(function (p) { if (Number(p.shape) >= 6 || p.diarrhea) { var x = cx(T(p.ts)); if (x) x.sy = 1; } });
       A('behaviors').forEach(function (b) { if (/구토/.test(b.kind || '')) { var x = cx(T(b.ts)); if (x) x.sy = 1; } });
       window.DS_CROSS.put('pet', P, { name: who, days: cd });
+      try { (S.pets || []).forEach(function (q) { if (window.PetVis && !window.PetVis.on(q)) window.DS_CROSS.drop('pet', q.id); }); } catch (e) {}   /* 화면에서 끈 아이는 넘나들기 · 주간 요약에서도 뺌(2026-11-22) */
     }
     function add(o) { o.svc = 'pet'; o.who = who; o.key = 'pet:' + P + ':' + o.key; o.href = location.pathname; out.push(o); }
 

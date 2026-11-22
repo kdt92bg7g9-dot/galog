@@ -29,6 +29,7 @@
       localStorage.setItem(KEY, JSON.stringify(o));
     } catch (e) {}
   }
+  function drop(svc, id) { try { var o = load(); if (o[svc] && o[svc][id]) { delete o[svc][id]; localStorage.setItem(KEY, JSON.stringify(o)); } } catch (e) {} }
   function fresh(r) { return r && r.at && Date.now() - r.at < FRESH * DAY; }
   function list(o, svc) { var m = o[svc] || {}; return Object.keys(m).map(function (k) { var r = m[k]; r.id = k; return r; }).filter(fresh); }
   /* 지금 화면 기준의 다른 서비스 주소(배포 때 /pet/ · /baby/ 는 새 주소로 바로 갑니다) */
@@ -110,6 +111,6 @@
       ev: lines.concat(['기록한 것만 모았습니다. 빠지거나 늦게 넣은 기록이 있으면 실제와 다를 수 있습니다.']), act: [] });
     return out;
   }
-  window.DS_CROSS = { put: put, rules: rules, KEYS: KEYS, dk: dk };
+  window.DS_CROSS = { put: put, drop: drop, rules: rules, KEYS: KEYS, dk: dk };
   if (window.DS_SIGNALS && window.DS_SIGNALS.register) window.DS_SIGNALS.register('cross', rules);
 })();

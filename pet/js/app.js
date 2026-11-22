@@ -202,7 +202,7 @@ function petPicker() {
       '</button>').join('') +
     '<button class="pp-card add" data-act="pet-add"><span class="pp-av">＋</span><span class="pp-nm">반려동물 추가</span><span class="pp-mt">새 프로필 만들기</span></button>' +
     '</div>' +
-    (multi ? '<div class="pp-vis"><div class="pp-vis-h"><b>보일 프로필</b><span>끄면 내 화면에서만 숨겨집니다. 기록은 지워지지 않고, 함께 관리하는 분의 화면도 그대로입니다.</span></div>' +
+    (multi ? '<div class="pp-vis"><div class="pp-vis-h"><b>화면에 보이는 프로필</b><span>끄면 내 화면에서 숨기고, 그 아이의 투약 · 그루밍 알림도 받지 않습니다. 기록은 지워지지 않고, 함께 관리하는 분의 화면도 그대로입니다.</span></div>' +
       S.pets.map(p => { const on = petOn(p); return '<button type="button" class="pp-sw' + (on ? ' on' : '') + '" data-act="pet-vis" data-v="' + p.id + '" role="switch" aria-checked="' + on + '"><span class="pp-sw-n">' + esc(p.name || '이름 없음') + '</span><i aria-hidden="true"></i><em>' + (on ? '켬' : '끔') + '</em></button>'; }).join('') + '</div>' : '') +
     (S.pets.length > 1 ? '<div class="pp-foot"><button class="btn btn-line btn-sm" data-act="pet-del">‘' + esc(S.pet.name || '') + '’ 프로필 삭제</button></div>' : '') +
   '</div>');
@@ -1900,7 +1900,7 @@ function mergeShared(mine, owner) {
   next.pets = (owner.pets && owner.pets.length) ? cp(owner.pets) : (mine.pets && mine.pets.length ? cp(mine.pets) : []);
   next.store = owner.store ? cp(owner.store) : (mine.store || {});
   /* 계정마다 따로여야 하는 것은 상대 것을 받지 않습니다(2026-11-12: 엄마 계정에서 시작한 산책·고른 아이가 내 계정에도 나타난 문제).
-     함께 쓰는 것은 「기록」뿐이고, 진행 중인 산책·보일 프로필·알림 같은 설정·보고 있던 화면은 각자 계정의 것만 씁니다. */
+     함께 쓰는 것은 「기록」뿐이고, 진행 중인 산책·화면에 보이는 프로필·알림 같은 설정·보고 있던 화면은 각자 계정의 것만 씁니다. */
   ['walkActive', 'petOff', 'route', 'user', 'accountId', 'invite', 'members', 'bulkHistory', 'activeSession', 'dirty'].forEach(k => {
     if (mine[k] !== undefined && mine[k] !== null) next[k] = (typeof mine[k] === 'object') ? cp(mine[k]) : mine[k]; else delete next[k];
   });

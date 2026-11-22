@@ -41,7 +41,17 @@ window.PetSoft = (function () {
       else if (ex.length || (Array.isArray(al) && al.length)) { level = 1; why = ex.length ? '오늘 기록에 알러지 성분이 조금 있습니다' : '챙길 일정이 있습니다'; }
       else why = '오늘 기록은 알러지와 겹치지 않았습니다';
     } catch (e) { why = ''; }
-    return { level, why, label: ['오늘도 든든합니다', '살짝 살펴봐 주시길 바랍니다', '지금 확인해 주시길 바랍니다'][level], icon: ['shield', 'eye', 'alert'][level], tone: ['ok', 'warn', 'bad'][level] };
+    /* 2026-11-22 대표 지시: 「알러지 성분이 조금 있습니다」를 누르면 어떤 성분이 어느 기록에 들었는지 바로 보이게 */
+    let hits = [];
+    try {
+      const m = {};
+      logsOfDay(dkey()).forEach(l => {
+        let an = null; try { an = analyzeIngredients(l.ingredients || l.name || ''); } catch (e) { return; }
+        (an.hits || []).forEach(h => { const nm = h.petLabel || h.name; if (!nm) return; const r = m[nm] || (m[nm] = { name: nm, pct: 0, recs: [] }); r.pct = Math.max(r.pct, Number(h.pct) || 0); const rn = l.name || l.type || '기록'; if (r.recs.indexOf(rn) < 0) r.recs.push(rn); });
+      });
+      hits = /알러지 성분/.test(why) ? Object.values(m).sort((a, b) => b.pct - a.pct) : [];
+    } catch (e) { hits = []; }
+    return { hits, level, why, label: ['오늘도 든든합니다', '살짝 살펴봐 주시길 바랍니다', '지금 확인해 주시길 바랍니다'][level], icon: ['shield', 'eye', 'alert'][level], tone: ['ok', 'warn', 'bad'][level] };
   }
   /* 오늘 한 줄 요약 — 위 상태(알러지·일정)와 물 목표 달성률, 아래 카드가 쓰는 값만 문장으로 묶습니다 */
   /* 한 줄 요약: 값(살펴볼 점·물 %)은 색 상자로 강조하고, 누르면 그 내용으로 갑니다(Asset 과 같은 모양). 돌려주는 값은 HTML */
@@ -109,7 +119,10 @@ window.PetSoft = (function () {
   <section class="sf-sum" aria-label="오늘 한눈에">
     ${donut}
     <div class="sf-st"><span class="sf-sk">${esc(S.pet.name)}의 오늘 기록${sub ? ' · ' + sub : ''}</span><b class="sf-sb">${total}<small>건</small></b>
-      <span class="sf-state ${st.tone}">${ic(st.icon)}<span><b>${st.label}</b>${st.why ? ' · ' + esc(st.why) : ''}</span></span></div>
+      ${(st.hits && st.hits.length) ? `<details class="sf-stx"><summary class="sf-state ${st.tone}">${ic(st.icon)}<span><b>${st.label}</b>${st.why ? ' · ' + esc(st.why) : ''} <u>성분 보기</u></span></summary>
+        <div class="sf-exl">${st.hits.map(h => `<button type="button" class="sf-exr" data-act="scan-focus" data-v="${esc(h.name)}"><span class="sf-alc ${h.pct >= 60 ? 'hi' : h.pct >= 30 ? 'mid' : 'lo'}">${esc(h.name)}<small>${h.pct}%</small></span><span class="sf-exn">${h.recs.slice(0, 3).map(esc).join(' · ')}${h.recs.length > 3 ? ' 외 ' + (h.recs.length - 3) + '건' : ''}</span></button>`).join('')}
+        <p class="sf-aln">설정에 등록한 알러지와 겹친 성분입니다. 누르면 그 성분이 든 기록을 찾아 줍니다.</p></div></details>`
+        : `<span class="sf-state ${st.tone}">${ic(st.icon)}<span><b>${st.label}</b>${st.why ? ' · ' + esc(st.why) : ''}</span></span>`}</div>
   </section>
   <div class="sf-rows">
     ${row('data-act="route" data-v="food"', 'bowl', 'c1', '밥·간식', feedN, '번', pct(feedN, feed7), ts.kcal != null ? '오늘 ' + ts.kcal + 'kcal · 최근 7일 ' + sum7(feed7) + '번' : '최근 7일 ' + sum7(feed7) + '번')}
