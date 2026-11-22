@@ -32,7 +32,8 @@ function loadState(id){
 }
 /* 진행 중인 산책 표시(이 기기에만): 다른 화면·서비스로 넘어가도 아래에 「산책 진행 중」 띠를 보여 주기 위해 시작 시각만 따로 적어 둡니다(datasmith-live.js) */
 function liveMark() { try { if (S && S.walkActive && S.walkActive.start) localStorage.setItem('ds-live-pet', JSON.stringify({ start: S.walkActive.start, gps: !!S.walkActive.gps })); else localStorage.removeItem('ds-live-pet'); } catch (e) {} }
-try { window.addEventListener('load', function () { setTimeout(function () { try { if (!PREVIEW) liveMark(); } catch (e) {} }, 1500); }); } catch (e) {}
+function liveMarkAct() { try { if (S && S.actActive && S.actActive.start) localStorage.setItem('ds-live-pet-act', JSON.stringify({ start: S.actActive.start, type: S.actActive.type })); else localStorage.removeItem('ds-live-pet-act'); } catch (e) {} }
+try { window.addEventListener('load', function () { setTimeout(function () { try { if (!PREVIEW) { liveMark(); liveMarkAct(); } } catch (e) {} }, 1500); }); } catch (e) {}
 /* 산책을 위치 기록으로 시작할 때 한 번: 코스는 이 화면을 열어 둔 동안만 기록된다는 점을 분명히 알립니다(2026-11-12 대표 지시).
    위치 좌표를 서버로 보내지 않기 때문에(개인정보 보호) 다른 브라우저나 다른 앱을 쓰는 동안에는 이어서 기록할 수 없습니다. */
 function walkKeepNotice() {
@@ -50,15 +51,19 @@ function walkKeepNotice() {
 /* 같은 Pet 안의 다른 화면에서도 「산책 진행 중」 띠를 보여 주고, 누르면 산책 화면으로 바꿉니다(페이지 이동 없음) */
 window.DS_LIVE_LOCAL = function () {
   try {
-    if (PREVIEW || !S || !S.walkActive || !S.walkActive.start) return [];
-    if (S.route === 'activity' && actTab === 'walk') return [];
-    return [{ k: 'pet', label: '산책 진행 중', note: S.walkActive.gps ? '산책 화면을 열어 둔 동안만 코스가 기록됩니다' : '', since: Date.parse(S.walkActive.start), color: '#7FD1B9', go: function () { actTab = 'walk'; S.route = 'activity'; render(); try { window.scrollTo(0, 0); } catch (e) {} } }];
+    if (PREVIEW || !S) return [];
+    const out = [];
+    /* 외부 활동도 산책처럼 끝낼 때까지 아래 띠로(2026-11-22 대표 지시) */
+    if (S.actActive && S.actActive.start && !(S.route === 'activity' && actTab === 'out')) out.push({ k: 'pet-act', label: S.actActive.type + ' 중', note: '', since: Date.parse(S.actActive.start), color: '#E8B26A', go: function () { actTab = 'out'; S.route = 'activity'; render(); try { window.scrollTo(0, 0); } catch (e) {} } });
+    if (!S.walkActive || !S.walkActive.start) return out;
+    if (S.route === 'activity' && actTab === 'walk') return out;
+    return out.concat([{ k: 'pet', label: '산책 진행 중', note: S.walkActive.gps ? '산책 화면을 열어 둔 동안만 코스가 기록됩니다' : '', since: Date.parse(S.walkActive.start), color: '#7FD1B9', go: function () { actTab = 'walk'; S.route = 'activity'; render(); try { window.scrollTo(0, 0); } catch (e) {} } }]);
   } catch (e) { return []; }
 };
 const save = () => {
   if (PREVIEW) { if (!window.__pvToast) { window.__pvToast = 1; toast('예시 화면입니다 · 저장되지 않습니다'); } return; }
   S.lastSavedAt = Date.now(); S.dirty = true;
-  liveMark();
+  liveMark(); liveMarkAct();
   try { if (S.activePetId) capturePet(); hhStamp(); localStorage.setItem(KEY + '.' + (S.accountId || 'guest'), JSON.stringify(S)); } catch (e) {}
   if (window.Cloud) Cloud.schedule(S);
 };
@@ -3276,7 +3281,7 @@ function ensureState() {
   if (!S.acts) S.acts = [
     { id: uid(), ts: new Date(Date.now() - 3 * 864e5).toISOString(), type: '미용', title: '목욕 + 발바닥 미용', place: '○○살롱', durationMin: 90, note: '귀 뒤 발진 관찰됨', by: '지수' },
     { id: uid(), ts: new Date(Date.now() - 12 * 864e5).toISOString(), type: '병원', title: '정기 검진 · 접종', place: '○○ 24시 동물병원', durationMin: 60, note: '광견병 접종', by: '나' },
-    { id: uid(), ts: new Date(Date.now() - 19 * 864e5).toISOString(), type: '놀이터', title: '애견 놀이터 1시간', place: '망원 유기견보호소', durationMin: 60, note: '', by: '지수' }
+    { id: uid(), ts: new Date(Date.now() - 19 * 864e5).toISOString(), type: '놀이터', title: '애견 놀이터 1시간', place: '○○ 보호소', durationMin: 60, note: '', by: '지수' }
   ];
   if (!S.vax) S.vax = [
     { id: uid(), key: 'rabies', name: '광견병', date: '2025-09-12', nextDue: '2026-09-12', hospital: '○○ 24시 동물병원', vet: '○○○', dose: 2, note: '법정 예방접종', by: '나', photo: null },
@@ -4711,6 +4716,7 @@ document.addEventListener('click', (e) => {
     case 'act-pick': openSheet(`<div class="sheet-grab"></div><div class="sheet-head"><div class="t">어디에 다녀오시나요?</div><button class="icon-btn" style="margin-left:auto" data-act="close-sheet">✕</button></div>
       <div class="sheet-body" style="padding-bottom:18px"><p class="tiny muted" style="margin:0 0 10px">누르면 바로 시간을 잽니다. 돌아와서 「끝내기」를 누르면 기록됩니다.</p><div class="quick-grid">${ACT_TYPES.map(t => `<button class="qbtn" data-act="act-start" data-v="${t}"><div class="t">${t}</div><div class="d">시작</div></button>`).join('')}</div>
       <button class="btn btn-line" style="width:100%;margin-top:12px" data-act="add-act">지난 외부 활동 직접 입력</button></div>`); break;
+    case 'act-open': actTab = 'out'; S.route = 'activity'; render(); try { window.scrollTo(0, 0); } catch (e) {} break;
     case 'act-start': {
       if (S.actActive) { toast('이미 ' + S.actActive.type + ' 시간을 재고 있습니다'); break; }
       S.actActive = { id: uid(), type: el.dataset.v || '기타', start: new Date().toISOString() };
@@ -4724,7 +4730,7 @@ document.addEventListener('click', (e) => {
     case 'act-stop': {
       const aa = S.actActive; if (!aa) break;
       const rec = { id: aa.id || uid(), ts: aa.start, type: aa.type, title: aa.type, place: '', durationMin: Math.max(1, Math.round((Date.now() - new Date(aa.start).getTime()) / 60000)), note: '', by: (S.user && S.user.name) || '나' };
-      S.acts = S.acts || []; S.acts.push(rec); S.actActive = null; save(); render();
+      S.acts = S.acts || []; S.acts.push(rec); S.actActive = null; save(); actTab = 'out'; S.route = 'activity'; render(); try { const rw = document.querySelector('.act-row[data-v="' + rec.id + '"]'); if (rw) { rw.scrollIntoView({ block: 'center' }); rw.classList.add('ds-saved'); } } catch (e) {}   /* 끝내면 외부 활동 기록 목록의 그 줄로(2026-11-22 대표 지시) */
       toast(rec.type + ' ' + rec.durationMin + '분을 기록했습니다');
       setTimeout(() => actModal(rec.id, true), 260); break;
     }

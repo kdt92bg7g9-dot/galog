@@ -216,7 +216,7 @@ window.PetSoft = (function () {
     /* 자주 찾는 순서(2026-11-20 대표 「자주 찾는 넣어 주라 · 돌봄이랑 장부랑 공통인 건 동시에」): 장부와 같게, 이 기기에서 많이 누른 단추가 앞으로(같으면 원래 차례) */
     const L = [
       ['data-act="walk-start"', 'walk', '산책 시작', '누르면 시간과 거리를 잽니다', true],
-      [S.actActive ? 'data-act="act-stop"' : 'data-act="act-pick" data-ds-new="2026-11-22"', 'hosp', S.actActive ? esc(S.actActive.type) + ' 끝내기' : '외부 활동 시작', S.actActive ? '<span data-actmin>' + Math.floor((Date.now() - new Date(S.actActive.start).getTime()) / 60000) + '분째</span> · 누르면 기록' : '병원 · 미용 · 놀이터'],
+      [S.actActive ? 'data-act="act-open"' : 'data-act="act-pick" data-ds-new="2026-11-22"', 'hosp', '외부 활동 시작', S.actActive ? esc(S.actActive.type) + ' 중' : '병원 · 미용 · 놀이터'],
       ['data-act="quick-add"', 'bowl', '밥·간식 기록', '먹은 것'],
       ['data-iact="w-quick"', 'drop', '물 기록', '누르면 바로 기록'],
       ['data-act="h-poop-add"', 'leaf', '대변 기록', '모양·색'],

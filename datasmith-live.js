@@ -18,6 +18,10 @@
       var w = JSON.parse(localStorage.getItem('ds-live-pet') || 'null'), t = w && Date.parse(w.start);
       if (t && now - t < MAX && !/^\/pet(\/|$)/.test(P)) out.push({ k: 'pet', label: '산책 진행 중', note: w.gps ? '지금은 코스가 기록되지 않습니다 · 산책 화면을 열어 두어야 기록됩니다' : '', since: t, href: '/pet/', color: '#7FD1B9' });
     } catch (e) {}
+    try {
+      var a = JSON.parse(localStorage.getItem('ds-live-pet-act') || 'null'), ta = a && Date.parse(a.start);
+      if (ta && now - ta < MAX && !/^\/pet(\/|$)/.test(P)) out.push({ k: 'pet-act', label: String(a.type || '외부 활동').slice(0, 10) + ' 중', since: ta, href: '/pet/', color: '#E8B26A' });
+    } catch (e) {}
     /* 같은 서비스 안의 다른 화면: 그 서비스가 알려 주는 진행 중 항목(화면만 바꾸는 go 포함 — 페이지를 새로 열지 않아 「서비스 이동」 화면이 뜨지 않습니다) */
     try { if (typeof window.DS_LIVE_LOCAL === 'function') (window.DS_LIVE_LOCAL() || []).forEach(function (x) { if (x && x.since && now - x.since < MAX) out.push(x); }); } catch (e) {}
     return out;

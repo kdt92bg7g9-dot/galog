@@ -1,3 +1,8 @@
+## v3.53.362 — Outing in-progress bar (2026-11-22)
+
+- While an outing is running, a bar stays at the bottom of the screen until you finish, just like walks.
+- After you finish, you're taken straight to that entry in your outing list.
+
 ## v3.53.361 — Record repayments from shared loans (2026-11-22)
 
 - Tap a borrowed or lent money record you shared to a family or business space to see the balance and a "Record repayment" button.

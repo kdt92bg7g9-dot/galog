@@ -349,3 +349,4 @@ details[open]>summary .ar-i{opacity:1;color:var(--u-acc,#A8432F)}
 .sf-td.on .sf-tdt b{color:var(--u-mid,inherit);text-decoration:line-through;text-decoration-thickness:1px}
 .sf-td .sf-ico{flex:none;opacity:.55}.sf-td .sf-ico svg{width:18px;height:18px}
 .sf-todo .sf-aln{margin:8px 0 2px}
+.act-row.ds-saved{background:var(--u-soft,transparent);transition:background 1.2s}
