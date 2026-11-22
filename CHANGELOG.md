@@ -1,3 +1,11 @@
+## v3.53.397 (2026-11-23, 대표 「1~9 다 해놔」 첫 묶음 · 「메모 키워드로 유추 · 저장 전에 한 번 더 묻기」 · 「최대한 자동화하되 최종 등록 전 한 번 확인」)
+- 카드 혜택 확인: benRuleHit(혜택 계산과 같은 판정 + 카드별 learn) · benNeedAsk(카드 지출이 분류 · 낱말 줄에 하나도 안 걸리면, 「모든 결제」 줄이 있으면 묻지 않음) · benAskBox(짐작 — DS_QA.guessCat 분류가 혜택 줄 분류면 앞에 「(짐작)」) · benPick(카드에 learn[메모 첫 낱말]=혜택 줄 이름 또는 「-」 저장 후 바로 저장, 메모가 비면 메모에 혜택 낱말을 붙임). 확인 창이 뜨면 저장 단추는 「이대로 저장」. datasmith-qa.js DS_QA.guessCat 추가. 카드 혜택 안내 문구 · help 자주 생기는 문제 한 줄. CLAUDE.md 원칙 한 줄.
+- ① 분류 일괄 변경: bulkSheet 「분류 바꾸기」 칩(S.bk.cat), bulkApply 가 결제 수단 · 분류 따로 또는 함께.
+- ② 고정비 찾아 주기: fxHints(지난 4달, 같은 메모 첫 낱말 3달 이상, 금액 ±15%, 이미 있는 고정비 이름 제외) · 「고정비로 등록」(칸 채운 editFixed 창, 저장은 이용자) · 「고정비 아님」(이 기기 기억).
+- ③ 끊겨도 기록: addBook 이 네트워크 오류면 semteo.outbox.<UID> 에 담고 화면에 넣음, obMerge(불러온 뒤 합침) · obFlush(온라인 · 1분마다 · 「지금 보내기」), 대시보드 「보내지 못한 기록」 카드.
+- ④ 큰 글씨: 이미 있음(DS_THEME 글자 크기 — 내 계정). 장부 설정에도 같은 고르기 카드(ledFs).
+- 시험 화면에서 확인: 끊김 → 담김 → 다시 연결 → 보냄 · 일괄 분류 11줄 · 글자 크기 카드 · 혜택 확인 → 고름 → 기억 → 다음엔 안 물음.
+
 ## v3.53.396 (2026-11-23, 대표 「장부 · 돌봄 공통 기능 묶기(8번)」)
 - 새 공통 파일 datasmith-quick.js(window.DS_QUICK: order · bump · bind · head · get). 장부(ledger/app.js topVisual · 누름 세기) · 반려동물(pet/js/soft.js quick · 누름 세기) · 육아(baby/app.js quickRow · 누름 세기)의 같은 코드 세 벌을 이 하나로. 저장 칸(semteo.quick.use · care.quick.use · baby.quick.use)은 그대로 — 쌓인 순서 유지. 세 화면 index.html 에 앱 코드보다 먼저 싣기. 세 화면 모두 시험 화면에서 줄 · 순서 · 누름 세기 확인. 다음 묶음 후보: 공간 · 아이 고르기 줄(.spmode · .sf-petbar), 함께 쓰는 사람 카드.
 

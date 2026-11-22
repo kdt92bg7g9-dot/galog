@@ -234,6 +234,7 @@
     names = names || Object.keys(LOADERS);
     await Promise.all(names.map(function (n) { return LOADERS[n]().then(function () { delete X.err[n]; }, function (e) { X.err[n] = (e && e.message) || '불러오지 못했습니다'; }); }));
     X.loaded = true;
+    if (names.indexOf('book') >= 0 && !X.err.book) { obMerge(); setTimeout(obFlush, 1500); }
     if (names.indexOf('book') >= 0 && !X.err.book && !X.lookPulled) { X.lookPulled = true; lookPull(); }
     if (names.indexOf('book') >= 0 && !X.err.book && !X.ipDueRan) { X.ipDueRan = true; ipDue().then(function (n) { if (n) { render(); toast('결제일이 된 할부 ' + n + '회차를 장부에 기록했습니다'); } }, function () { X.ipDueRan = false; }); }
   }
@@ -1304,7 +1305,7 @@
       + '<span style="display:flex;flex-direction:column;gap:8px"><b style="font-size:16px">' + c.name + ' 공간 그림</b><span style="display:flex;gap:6px;flex-wrap:wrap"><label class="pill">사진 선택<input type="file" id="photoIn" accept="image/*" hidden></label>' + (L.photo ? '<button type="button" class="pill" data-nophoto="1">사진 빼기</button>' : '') + '</span></span></div>'
       + '<div style="display:flex;gap:8px;flex-wrap:wrap">' + icons + '</div><span class="sub">공간 그림과 색은 내 계정에 저장되어 휴대폰 · 컴퓨터에서 같게 보입니다. 함께 쓰는 사람에게는 보이지 않습니다.</span></div>'
       + '<div class="card" style="gap:12px"><div class="row"><b style="font-size:16px">공간 색</b><span class="sub">막대 · 단추 · 캘린더 점</span></div><div style="display:flex;flex-wrap:wrap;gap:10px">' + sw + '</div>'
-      + (L.color ? '<button type="button" class="lnk" data-color="" style="align-self:flex-start;min-height:36px;padding:4px 0">처음 색으로</button>' : '') + '</div>' + mem + (k === 'me' || k === 'all' ? pmCard() : '') + trashCard()
+      + (L.color ? '<button type="button" class="lnk" data-color="" style="align-self:flex-start;min-height:36px;padding:4px 0">처음 색으로</button>' : '') + '</div>' + mem + (k === 'me' || k === 'all' ? pmCard() : '') + trashCard() + (window.DS_THEME && DS_THEME.mountFs ? (setTimeout(function () { var fe = document.getElementById('ledFs'); if (fe && !fe.firstChild) DS_THEME.mountFs(fe); }, 0), '<div class="card" id="ledFs" data-ds-new="2026-11-23" style="gap:8px"></div>') : '')
       + '<button type="button" class="card link" data-bdgset="1" data-ds-new="2026-11-19" style="flex-direction:row;align-items:center;gap:12px">' + badge('식비', 'food') + badge('교통', 'transport') + badge('전자기기', 'electronics') + '<span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16px">분류 동그라미 꾸미기</b><span class="sub">목록 앞 동그라미의 글자 · 색을 분류마다 정합니다</span></span><span aria-hidden="true" style="color:var(--u-mid)">›</span></button>';
   }
   function sheetBadges() {
@@ -1405,7 +1406,7 @@
     var b = m && pmNorm(m.ben); if (!b) return '';
     var ws = []; b.rules.forEach(function (r) { (r.words || []).forEach(function (w) { if (ws.indexOf(w) < 0) ws.push(w); }); });
     if (!ws.length) return '';
-    return '이 카드의 가게 할인은 메모에 「' + ws.slice(0, 6).join(' · ') + (ws.length > 6 ? ' 등' : '') + '」 가운데 하나가 있어야 셉니다. 가게 이름을 메모에 함께 적으시길 바랍니다.';
+    return '이 카드의 가게 할인은 메모에 「' + ws.slice(0, 6).join(' · ') + (ws.length > 6 ? ' 등' : '') + '」 가운데 하나가 있거나, 저장할 때 확인 창에서 혜택 줄을 골라 둔 낱말이어야 셉니다. 한 번 고른 낱말은 다음부터 저절로 셉니다.';
   }
   function pmDef() { return pmList().filter(function (m) { return m.def; })[0] || null; }
   /* 카드 혜택 구조(2026-11-22 대표 지시 「국내 모든 카드의 혜택이 반영될 수 있게」).
@@ -1604,6 +1605,41 @@
     var L = pmList().filter(function (x) { return x.id !== out.id; }); if (out.def) L.forEach(function (x) { x.def = false; });
     L.push(out); pmSave(L); privPush(); S.pm = null; closeSheet(); render(); toast(psyncOn() ? '저장했습니다' : '이 기기에 저장했습니다');
   }
+  /* 카드 혜택 확인(2026-11-23 대표 「메모 키워드로 유추 · 안 보고 저장할 때 한 번 더 묻기」 · 「최대한 자동화하되 최종 등록 전 한 번 확인」):
+     카드 지출을 저장할 때, 그 카드의 혜택 줄(분류 · 낱말)에 하나도 걸리지 않으면 저장 전에 한 번 묻습니다 — 짐작한 혜택 줄을 먼저 보여 주고,
+     이용자가 고르면 그 카드에 「메모 첫 낱말 → 혜택 줄」로 기억해(m.learn) 다음부터는 묻지 않고 저절로 셉니다. 「혜택 없음」도 기억합니다. 기록 내용은 바꾸지 않음 */
+  function benTok(memo) { var k = String(memo || '').replace(/[0-9,.\-_()[\]·]/g, ' ').trim().split(/\s+/)[0] || ''; return k.toLowerCase().slice(0, 20); }
+  function benRuleHit(r, x, m) {
+    if (r.match === 'all') return true; if (r.match !== 'cats' && r.match !== 'words') return false;
+    var low = function (s) { return String(s || '').toLowerCase().replace(/\s+/g, ''); }, t = benTok(x.memo), lr = m && m.learn && t ? m.learn[t] : null;
+    if (lr && lr !== '-' && lr === r.label) return true;
+    return (r.cats || []).indexOf(x.category) >= 0 || (r.words || []).some(function (w) { return low(x.memo).indexOf(low(w)) >= 0 || benSyn(w, x.memo); });
+  }
+  function benNeedAsk(x) {
+    if (x.pay !== 'card') return null; var m = pmByName(x.payFrom); if (!m) return null; var b = pmNorm(m.ben); if (!b || !b.rules.length) return null;
+    var R = b.rules.filter(function (r) { return r.match === 'cats' || r.match === 'words'; }); if (!R.length || b.rules.some(function (r) { return r.match === 'all'; })) return null;
+    var t = benTok(x.memo); if (t && m.learn && m.learn[t]) return null;
+    if (R.some(function (r) { return benRuleHit(r, x, m); })) return null;
+    /* 짐작: 한 줄 기록이 읽은 분류(DS_QA)가 혜택 줄 분류와 같거나, 혜택 낱말의 뜻 묶음(BEN_SYN)이 메모와 맞으면 그 줄을 앞에 */
+    var g = ''; try { if (window.DS_QA && DS_QA.guessCat) g = DS_QA.guessCat(x.memo) || ''; } catch (e) {}
+    var sug = -1; R.forEach(function (r, i) { if (sug < 0 && g && (r.cats || []).indexOf(g) >= 0) sug = i; });
+    return { m: m, R: R, sug: sug, t: t };
+  }
+  function benAskBox(q) {
+    var lab = function (r) { return esc(r.label || ((r.words || [])[0]) || '혜택'); };
+    var order = q.R.map(function (r, i) { return i; }); if (q.sug > 0) { order.splice(q.sug, 1); order.unshift(q.sug); }
+    return '<div id="benAsk" class="note" style="flex-direction:column;align-items:stretch;gap:8px" data-ds-new="2026-11-23"><b style="font-size:14.5px">「' + esc(q.m.name) + '」 혜택에 들어가는 지출입니까?</b>'
+      + '<span class="sub">메모' + (q.t ? '의 「' + esc(q.t) + '」' : '') + '로는 이 카드의 혜택 줄을 찾지 못했습니다. 이대로 저장하면 카드 혜택 계산이 실제와 다를 수 있습니다. 혜택 줄을 고르면 ' + (q.t ? '함께 저장되고, 다음부터 「' + esc(q.t) + '」은(는) 묻지 않고 그 줄로 셉니다.' : '메모에 그 혜택 낱말을 붙여 함께 저장합니다.') + ' 아니면 「이대로 저장」을 누르시길 바랍니다.</span>'
+      + '<div class="chips pays" role="group" aria-label="혜택 줄" style="flex-wrap:wrap;overflow:visible">' + order.map(function (i) { return '<button type="button" data-benpick="' + i + '"' + (i === q.sug ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + lab(q.R[i]) + (i === q.sug ? ' (짐작)' : '') + '</button>'; }).join('')
+      + '<button type="button" data-benpick="-" aria-pressed="false">혜택 없음</button></div></div>';
+  }
+  function benPick(b) {
+    var q = S.benQ, btn = S.benBtn; if (!q || !btn) return; var v = b.getAttribute('data-benpick');
+    var r = v === '-' ? null : q.R[+v];
+    if (q.t) { var L = pmList().map(function (m) { if (m.id !== q.m.id) return m; var n = Object.assign({}, m), lr = Object.assign({}, m.learn || {}); lr[q.t] = r ? (r.label || '') : '-'; var ks = Object.keys(lr); if (ks.length > 200) delete lr[ks[0]]; n.learn = lr; return n; }); pmSave(L); try { privPush(); } catch (e) {} }
+    else if (r) { var me = $('fMemo'), w = (r.words || [])[0] || r.label || ''; if (me && w) me.value = (me.value ? me.value + ' ' : '') + w; }
+    var box = $('benAsk'); if (box) box.remove(); btn.setAttribute('data-benok', '1'); S.benQ = null; S.benBtn = null; btn.click();
+  }
   /* 한 달 혜택 계산 — 결제를 날짜순으로 보며, 맞는 줄 가운데 남은 한도 안에서 혜택이 가장 큰 한 줄을 고름 */
   function benCalc(m, ym, extra, skipId) {
     var b = pmNorm(m.ben); if (!b || !b.rules.length) return null;
@@ -1613,7 +1649,7 @@
     if (b.tiers && b.tiers.length) { b.tiers.forEach(function (t, i) { if (prev >= t.min) tier = i; }); ok = tier >= 0; if (ok && b.tiers[tier].cap) cap = cap ? Math.min(cap, b.tiers[tier].cap) : b.tiers[tier].cap; }
     else if (b.minPrev) ok = prev >= b.minPrev;
     var low = function (s) { return String(s || '').toLowerCase().replace(/\s+/g, ''); }; /* 띄어쓰기 · 대소문자 무시(「올리브 영」 · 「Olive Young」) */
-    var hit = function (r, x) { return r.match === 'all' || ((r.match === 'cats' || r.match === 'words') && ((r.cats || []).indexOf(x.category) >= 0 || (r.words || []).some(function (w) { return low(x.memo).indexOf(low(w)) >= 0 || benSyn(w, x.memo); }))); };
+    var hit = function (r, x) { return benRuleHit(r, x, m); };
     var st = b.rules.map(function () { return { sum: 0, got: 0, n: 0, day: {} }; }), total = 0, all = 0, pick = null;
     mine(ym).slice().sort(function (p, q) { return p.date < q.date ? -1 : p.date > q.date ? 1 : (p.createdAt < q.createdAt ? -1 : 1); }).forEach(function (x) {
       var amt = +x.amount || 0; all += amt; var isX = x === extra; if (isX) pick = { best: -1, bv: 0, hits: [], inst: !!(b.exInst && x.inst), noPrev: !ok };
@@ -1784,7 +1820,7 @@
     var addm = '';
     /* 공간 고르기는 탭 줄 위(2026-11-20 대표 「프로필이 가장 위, 그다음 대시보드 — 그래야 안 헷갈림」) — #spbar 에 따로 그립니다 */
     TOPBAR = mode + (chips ? '<div class="spchips" role="group" aria-label="' + esc(SP[S.sp].name) + ' 공간 선택">' + chips + '</div>' : '');
-    return finvBox() + addm + '<div id="ds-qa-slot" data-ds-new="2026-11-19"></div>'
+    return obCard() + finvBox() + addm + '<div id="ds-qa-slot" data-ds-new="2026-11-19"></div>'
       + (window.DS_QUICK ? DS_QUICK.head() : '')
       + '<div class="quick" role="group" aria-label="자주 찾는 단추">' + q.map(function (x) { return '<button type="button" data-qu="' + esc(x[0]) + '" ' + x[0] + '><span class="qi" style="background:' + x[4] + ';color:' + x[3] + '"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + QIC[x[1]] + '</svg></span><b>' + x[2] + '</b></button>'; }).join('') + '</div>';
   }
@@ -2114,7 +2150,7 @@
             return '<div class="row"><b style="font-size:15px">' + (on ? n + '줄 선택' : rows.length + '줄') + '</b><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">'
               + (on ? '<button type="button" class="pill" data-bselx="1">취소</button><button type="button" class="pill" data-bselall="1">이 달 모두</button><button type="button" class="pill" data-bbulk="1"' + (n ? '' : ' disabled style="opacity:.45"') + '>일괄 변경</button>'
                     : (rows.length ? '<button type="button" class="pill" data-bselon="1" data-ds-new="2026-11-22">선택</button>' : '') + '<button type="button" class="pill" data-form="book:expense">+ 지출</button><button type="button" class="pill" data-form="book:income">+ 수입</button>') + '</span></div>'
-              + (on ? '<span class="sub">줄을 고른 뒤 「일괄 변경」에서 결제 수단을 한꺼번에 바꿀 수 있습니다.</span>' : '');
+              + (on ? '<span class="sub">줄을 고른 뒤 「일괄 변경」에서 결제 수단 · 분류를 한꺼번에 바꿀 수 있습니다.</span>' : '');
           })()
         + (rows.length ? (function () {
             var days = [], by = {}; rows.forEach(function (r) { if (!by[r.date]) { by[r.date] = []; days.push(r.date); } by[r.date].push(r); });
@@ -2133,7 +2169,7 @@
       body = '<div class="row"><b style="font-size:15px">' + (fon ? fn0 + '개 선택' : '고정 지출 ' + fx.length + '건') + '</b><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">'
         + (fon ? '<button type="button" class="pill" data-fxselx="1">취소</button><button type="button" class="pill" data-mvopen="fixed"' + (fn0 ? '' : ' disabled style="opacity:.45"') + '>공간으로 이전</button><button type="button" class="pill" data-fxseldel="1"' + (fn0 ? '' : ' disabled') + ' style="color:var(--u-err);border-color:var(--u-err)' + (fn0 ? '' : ';opacity:.45') + '">삭제' + (fn0 ? ' ' + fn0 + '개' : '') + '</button>'
           : (fx.length ? '<button type="button" class="pill" data-fxselon="1" data-ds-new="2026-11-22">선택</button>' : '') + '<button type="button" class="pill" data-newfixed="fixedcost">+ 고정비</button><button type="button" class="pill" data-newfixed="loan">+ 대출</button>') + '</span></div>'
-        + (fon ? '<span class="sub">줄을 골라 「공간으로 이전」(가족 · 사업 지출로) 또는 「삭제」를 누릅니다. 끝난 고정비는 삭제보다 줄을 열어 「종료」하면 기록이 남습니다.</span>' : '')
+        + (fon ? '<span class="sub">줄을 골라 「공간으로 이전」(가족 · 사업 지출로) 또는 「삭제」를 누릅니다. 끝난 고정비는 삭제보다 줄을 열어 「종료」하면 기록이 남습니다.</span>' : (S.sp === 'me' ? fxHintCard() : ''))
         + (fx.length ? fixedBoard(fx, y, m) : empty('등록한 고정비가 없습니다', '통신비 · 관리비 · 구독 · 보험료 · 대출처럼 매달 나가는 금액을 등록하면 이번 달 지출에 함께 들어갑니다.'))
         + '<span class="sub">종료된 고정비는 수정에서 「종료」를 선택하면 합계에서 제외되고 기록은 남습니다.</span>';
     } else if (S.mtab === 'asset') {
@@ -2302,6 +2338,36 @@
     var v = JSON.parse(JSON.stringify(a)); v.amountVariability = 'same'; v.billingCycle = v.billingCycle || 'monthly'; if (last) v.purchasePrice = last; v.updatedAt = new Date().toISOString(); v.updatedBy = UID;
     S.busy = true; try { await syncOp('assets', a.id, v); Object.assign(a, v); S.busy = false; editFixed(a.id); render(); toast(last ? '매달 같은 금액으로 바꿨습니다. 금액을 확인해 주시길 바랍니다' : '매달 같은 금액으로 바꿨습니다. 금액을 넣고 저장해 주시길 바랍니다'); }
     catch (er) { S.busy = false; toast((er && er.message && /[가-힣]/.test(er.message)) ? er.message : '저장하지 못했습니다'); }
+  }
+  /* 고정비 찾아 주기(2026-11-23 대표 「개선 다」): 지난 4달 안에 3달 넘게 같은 이름 · 비슷한 금액(±15%)으로 나간 지출을 고정비 후보로 보여 줌.
+     「고정비로 등록」을 누르면 칸을 채운 고정비 창을 열고, 저장은 이용자가 누를 때만. 「고정비 아님」은 이 기기에서 다시 묻지 않음 */
+  function fxHintIgnKey() { return 'semteo.fxhint.' + (UID || 'x'); }
+  function fxHints() {
+    var ign = {}; try { ign = JSON.parse(localStorage.getItem(fxHintIgnKey()) || '{}') || {}; } catch (e) {}
+    var from = monthStart(YM, 3), have = {}, G = {};
+    X.assets.forEach(function (a) { if (isFixed(a)) have[String(a.name || '').replace(/[\s\d]/g, '').toLowerCase()] = 1; });
+    X.book.forEach(function (r) {
+      if (r.kind !== 'expense' || NOSPEND[r.category] || r.inst || !r.date || r.date < from || !(+r.amount > 0)) return;
+      var k = String(r.memo || '').replace(/[0-9,.\-_()[\]·]/g, ' ').trim().split(/\s+/)[0] || ''; k = k.toLowerCase(); if (k.length < 2) return;
+      (G[k] = G[k] || []).push(r);
+    });
+    return Object.keys(G).map(function (k) {
+      var L = G[k], ms = {}; L.forEach(function (r) { ms[r.date.slice(0, 7)] = 1; }); var n = Object.keys(ms).length; if (n < 3 || ign[k] || have[k.replace(/\s/g, '')]) return null;
+      var am = L.map(function (r) { return +r.amount; }), mx = Math.max.apply(null, am), mn = Math.min.apply(null, am); if (mx > mn * 1.15) return null;
+      var last = L.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; })[0];
+      return { k: k, name: String(last.memo || k).replace(/\s*[\d,]+\s*원?$/, '').trim().slice(0, 30) || k, amt: +last.amount, day: +last.date.slice(8, 10), n: n, cat: last.category };
+    }).filter(Boolean).sort(function (a, b) { return b.amt - a.amt; }).slice(0, 5);
+  }
+  function fxHintCard() {
+    var L = fxHints(); if (!L.length) return '';
+    return '<div class="card" style="gap:8px" data-ds-new="2026-11-23"><b style="font-size:15px">고정비 같은 지출 ' + L.length + '건</b><span class="sub">지난 몇 달 동안 매달 비슷한 금액으로 나간 지출입니다. 고정비로 등록하면 결제 예정일과 이번 달 고정 지출에 들어갑니다. 등록한 뒤에는 같은 지출을 장부에 따로 기록하지 않으셔도 됩니다(두 번 셈되지 않게).</span>'
+      + '<div class="list">' + L.map(function (h) { return '<div class="li" style="gap:8px;flex-wrap:wrap"><span class="t"><b style="font-size:14.5px">' + esc(h.name) + ' · ' + W(h.amt) + '</b><span class="sub">' + h.n + '달 · 매달 ' + h.day + '일 무렵</span></span><span style="display:flex;gap:6px"><button type="button" class="pill" data-fxhno="' + esc(h.k) + '">고정비 아님</button><button type="button" class="pill" data-fxhgo="' + esc(h.k) + '">고정비로 등록</button></span></div>'; }).join('') + '</div></div>';
+  }
+  function fxHintGo(k) {
+    var h = fxHints().filter(function (x) { return x.k === k; })[0]; if (!h) return;
+    editFixed(null, 'fixedcost');
+    var put = function (id, v) { var e = $(id); if (e) { e.value = v; try { e.dispatchEvent(new Event('input', { bubbles: true })); } catch (er) {} } };
+    put('fName', h.name); put('fAmt', String(h.amt)); put('fDay', String(Math.min(31, Math.max(1, h.day))));
   }
   function editFixed(id, kind) {
     var a = id ? X.assets.filter(function (x) { return x.id === id; })[0] : null; if (id && !a) return;
@@ -2768,29 +2834,33 @@
     try { var tab = X.assets.filter(function (a) { return ids.indexOf(a.id) >= 0; }); await syncOps(ids.map(function (id) { return ['assets', id, null, true]; })); trashPut('asset', tab); X.assets = X.assets.filter(function (a) { return ids.indexOf(a.id) < 0; }); S.busy = false; S.fxsel = null; render(); toast(ids.length + '개를 삭제했습니다'); }
     catch (er) { S.busy = false; btn.disabled = false; btn.removeAttribute('data-sure'); toast((er && er.message && /[가-힣]/.test(er.message)) ? er.message : '삭제하지 못했습니다'); }
   }
-  /* 일괄 변경 창 — 지금은 결제 수단 바꾸기 하나(다른 항목도 이 창에 더함) */
+  /* 일괄 변경 창 — 결제 수단 · 분류(2026-11-23 대표 「개선 다」 — 예전에 「기타」로 적은 적금을 「저축」으로 한 번에) */
   function bulkSheet() {
     var ids = Object.keys(S.bsel || {}), rs = X.book.filter(function (r) { return S.bsel[r.id]; }), ex = rs.filter(function (r) { return r.kind === 'expense'; });
-    S.bk = S.bk || { pay: '', ck: '', pm: '' }; var PMB = pmList();
+    S.bk = S.bk || { pay: '', ck: '', pm: '', cat: '' }; var PMB = pmList();
     var chip = function (attr, v, on, label) { return '<button type="button" ' + attr + '="' + v + '"' + (on ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + label + '</button>'; };
     openSheet('<span class="grip"></span><div class="sh-h"><b>일괄 변경 · ' + ids.length + '줄</b>' + XB + '</div>'
       + (PMB.length ? '<div class="fld"><span style="font-size:14.5px;font-weight:700">내 결제 수단으로 바꾸기</span><span class="sub">고르면 결제 수단 · 카드 종류 · 「어느 카드 · 통장」이 함께 바뀌어 그 카드의 실적 · 혜택에 들어갑니다.</span><div class="chips pays" role="group" aria-label="내 결제 수단" style="flex-wrap:wrap;overflow:visible;margin-top:6px">' + PMB.map(function (m) { return chip('data-bkpm', m.id, S.bk.pm === m.id, esc(m.name)); }).join('') + '</div></div>' : '')
       + '<div class="fld"><span style="font-size:14.5px;font-weight:700">' + (PMB.length ? '또는 결제 수단만 바꾸기' : '결제 수단 바꾸기') + '</span><div class="chips pays" role="group" aria-label="결제 수단" style="flex-wrap:wrap;overflow:visible;margin-top:6px">' + PAYS.map(function (p) { return chip('data-bkpay', p[0], S.bk.pay === p[0], p[1]); }).join('') + '</div></div>'
       + (S.bk.pay === 'card' ? '<div class="fld"><span style="font-size:14.5px;font-weight:700">카드 종류</span><div class="chips pays" role="group" aria-label="카드 종류" style="flex-wrap:wrap;overflow:visible;margin-top:6px">' + CKIND.map(function (c) { return chip('data-bkck', c[0], S.bk.ck === c[0], c[1]); }).concat([chip('data-bkck', '', !S.bk.ck, '고르지 않음')]).join('') + '</div></div>' : '')
-      + '<div class="note"><span>고른 줄 가운데 지출 ' + ex.length + '줄의 결제 수단을 바꿉니다' + (ids.length > ex.length ? '(수입 ' + (ids.length - ex.length) + '줄은 그대로)' : '') + '. 할부로 남긴 줄은 카드에서 다른 수단으로 바꾸지 않습니다. 금액 · 날짜 · 분류 · 메모는 그대로입니다.</span></div>'
-      + '<div class="row" style="gap:8px"><button type="button" class="btn ghost" data-close="1">취소</button><button type="button" class="btn sp" data-bkapply="1"' + (S.bk.pay && ex.length ? '' : ' disabled style="opacity:.45"') + '>' + ex.length + '줄 바꾸기</button></div>');
+      + '<div class="fld" data-ds-new="2026-11-23"><span style="font-size:14.5px;font-weight:700">분류 바꾸기</span><div class="chips pays" role="group" aria-label="분류" style="flex-wrap:wrap;overflow:visible;margin-top:6px">' + EXP.filter(function (c) { return c[0] !== 'bizexp'; }).map(function (c) { return chip('data-bkcat', c[0], S.bk.cat === c[0], c[1]); }).concat([chip('data-bkcat', '', !S.bk.cat, '그대로')]).join('') + '</div></div>'
+      + '<div class="note"><span>고른 줄 가운데 지출 ' + ex.length + '줄의 ' + (S.bk.pay && S.bk.cat ? '결제 수단 · 분류를' : S.bk.cat ? '분류를' : '결제 수단을') + ' 바꿉니다' + (ids.length > ex.length ? '(수입 ' + (ids.length - ex.length) + '줄은 그대로)' : '') + '. 할부로 남긴 줄은 카드에서 다른 수단으로 바꾸지 않습니다. 금액 · 날짜 · 메모는 그대로입니다.</span></div>'
+      + '<div class="row" style="gap:8px"><button type="button" class="btn ghost" data-close="1">취소</button><button type="button" class="btn sp" data-bkapply="1"' + ((S.bk.pay || S.bk.cat) && ex.length ? '' : ' disabled style="opacity:.45"') + '>' + ex.length + '줄 바꾸기</button></div>');
   }
   async function bulkApply(btn) {
-    if (S.busy || !S.bk || !S.bk.pay) return;
+    if (S.busy || !S.bk || !(S.bk.pay || S.bk.cat)) return;
     var now = new Date().toISOString(), skip = 0, list = [];
     X.book.forEach(function (r) {
       if (!S.bsel[r.id] || r.kind !== 'expense') return;
-      if (r.inst && S.bk.pay !== 'card') { skip++; return; }
-      var nv = Object.assign({}, r, { pay: S.bk.pay, updatedAt: now });
-      if (S.bk.pay === 'card' && ckName(S.bk.ck)) nv.cardKind = S.bk.ck; else delete nv.cardKind;
-      var bpm = S.bk.pm ? pmList().filter(function (x) { return x.id === S.bk.pm; })[0] : null;
-      if (bpm) nv.payFrom = bpm.name;
-      else { var opm = pmByName(r.payFrom); if (opm && (opm.pay !== S.bk.pay || (opm.ck && S.bk.ck && opm.ck !== S.bk.ck))) delete nv.payFrom; }
+      var nv = Object.assign({}, r, { updatedAt: now });
+      if (S.bk.cat) nv.category = S.bk.cat;
+      if (S.bk.pay && !(r.inst && S.bk.pay !== 'card')) {
+        nv.pay = S.bk.pay;
+        if (S.bk.pay === 'card' && ckName(S.bk.ck)) nv.cardKind = S.bk.ck; else delete nv.cardKind;
+        var bpm = S.bk.pm ? pmList().filter(function (x) { return x.id === S.bk.pm; })[0] : null;
+        if (bpm) nv.payFrom = bpm.name;
+        else { var opm = pmByName(r.payFrom); if (opm && (opm.pay !== S.bk.pay || (opm.ck && S.bk.ck && opm.ck !== S.bk.ck))) delete nv.payFrom; }
+      } else if (S.bk.pay) { skip++; if (!S.bk.cat) return; }
       list.push(['book', r.id, nv]);
     });
     if (!list.length) { toast(skip ? '할부 기록이라 바꾸지 않았습니다' : '바꿀 지출이 없습니다'); return; }
@@ -2798,7 +2868,7 @@
     try {
       for (var i = 0; i < list.length; i += 50) await syncOps(list.slice(i, i + 50));
       list.forEach(function (x) { for (var j = 0; j < X.book.length; j++) if (X.book[j].id === x[1]) X.book[j] = x[2]; });
-      S.busy = false; S.bsel = null; S.bk = null; closeSheet(); render(); toast(list.length + '줄의 결제 수단을 바꿨습니다' + (skip ? ' · 할부 ' + skip + '줄은 그대로' : ''));
+      S.busy = false; S.bsel = null; S.bk = null; closeSheet(); render(); toast(list.length + '줄을 바꿨습니다' + (skip ? ' · 할부 ' + skip + '줄은 결제 수단 그대로' : ''));
     } catch (er) { S.busy = false; btn.disabled = false; toast((er && er.message && /[가-힣]/.test(er.message)) ? er.message : '바꾸지 못했습니다'); }
   }
   /* 고른 자산 한꺼번에 삭제 — 「삭제」를 한 번 더 눌러야 지웁니다. 이용자가 직접 고른 줄만 */
@@ -3825,13 +3895,40 @@
   function val(id) { var e = $(id); return e ? String(e.value || '').trim() : ''; }
   function amt() { var n = Number(val('fAmt').replace(/[^0-9]/g, '')); return Number.isSafeInteger(n) && n > 0 ? n : 0; }
   function okDate(d) { return /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= '1990-01-01' && d <= '2100-12-31'; }
+  /* 연결이 끊겨도 기록이 사라지지 않게(2026-11-23 대표 「개선 다」): 새 장부 기록을 보낼 때 인터넷이 끊겨 있으면 이 기기에 잠시 담아 두고(계정마다 localStorage),
+     연결되면 저절로 보냅니다. 서버에 이미 있으면(같은 번호) 다시 만들지 않습니다. 담아 둔 동안에도 화면 합계에는 들어갑니다 */
+  function obKey() { return 'semteo.outbox.' + (UID || 'x'); }
+  function obList() { try { return JSON.parse(localStorage.getItem(obKey()) || '[]') || []; } catch (e) { return []; } }
+  function obSave(L) { try { localStorage.setItem(obKey(), JSON.stringify(L.slice(-300))); } catch (e) {} }
+  function netErr(e) { var m = String((e && (e.message || e.details)) || e || ''); return (typeof navigator !== 'undefined' && navigator.onLine === false) || /failed to fetch|networkerror|load failed|network request failed|fetch failed|timeout|aborted/i.test(m); }
+  function obMerge() { var have = {}; X.book.forEach(function (r) { have[r.id] = 1; }); obList().forEach(function (r) { if (r && r.id && !have[r.id]) X.book.push(r); }); }
+  var obBusy = false;
+  async function obFlush() {
+    var L = obList(); if (!L.length || obBusy || !sb || (typeof navigator !== 'undefined' && navigator.onLine === false)) return;
+    obBusy = true; var sent = 0, left = [];
+    for (var i = 0; i < L.length; i++) {
+      var row = L[i];
+      try {
+        var r = await AS().rpc('sync_account_changes', { ops: [{ collection: 'book', id: row.id, value: row, deleted: false, base: 0, change_id: uuid() }] });
+        if (r.error) { if (netErr(r.error)) { left = left.concat(L.slice(i)); break; } throw r.error; }
+        var e0 = r.data && r.data.entries && r.data.entries['book/' + row.id]; if (e0) X.rev['book/' + row.id] = e0.revision; sent++;
+      } catch (er) { if (netErr(er)) { left = left.concat(L.slice(i)); break; } sent++; /* 서버가 받지 않은 줄(이미 있음 등)은 담아 둔 목록에서만 뺌 — 화면의 줄은 다음 불러오기 때 서버 기준으로 */ }
+    }
+    obSave(left); obBusy = false;
+    if (sent) { try { render(); } catch (e) {} toast('연결이 끊겼을 때 담아 둔 기록 ' + sent + '건을 보냈습니다'); }
+  }
+  function obCard() { var n = obList().length; return n ? '<div class="card hl" style="gap:6px" data-no-report><b style="font-size:15px">보내지 못한 기록 ' + n + '건</b><span class="sub">인터넷이 끊겼을 때 기록한 것을 이 기기에 담아 두었습니다. 연결되면 저절로 보냅니다.</span><button type="button" class="pill" data-obgo="1" style="align-self:flex-start">지금 보내기</button></div>' : ''; }
+  window.addEventListener('online', function () { setTimeout(obFlush, 800); });
+  setInterval(function () { if (obList().length) obFlush(); }, 60000);
   async function addBook(kind, date, amount, category, memo, extra) {
     var id = 'bk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
     var row = { id: id, type: 'entry', kind: kind, date: date, amount: Math.round(amount), category: category, createdAt: new Date().toISOString() };
     if (extra && extra.pay) row.pay = extra.pay; if (extra && extra.payFrom) row.payFrom = extra.payFrom; if (extra && extra.pay === 'card' && ckName(extra.cardKind)) row.cardKind = extra.cardKind; if (extra && extra.fromAsset) row.fromAsset = String(extra.fromAsset).slice(0, 100);
     memo = (memo || '').slice(0, 80); if (memo) row.memo = memo;
-    var r = await AS().rpc('sync_account_changes', { ops: [{ collection: 'book', id: id, value: row, deleted: false, base: 0, change_id: uuid() }] });
-    if (r.error) throw r.error;
+    var r;
+    try { r = await AS().rpc('sync_account_changes', { ops: [{ collection: 'book', id: id, value: row, deleted: false, base: 0, change_id: uuid() }] }); }
+    catch (ne) { if (netErr(ne)) { var Lo = obList(); Lo.push(row); obSave(Lo); X.book.push(row); setTimeout(function () { toast('인터넷이 끊겨 이 기기에 담아 두었습니다. 연결되면 저절로 보냅니다'); }, 400); return row; } throw ne; }
+    if (r.error) { if (netErr(r.error)) { var Lo2 = obList(); Lo2.push(row); obSave(Lo2); X.book.push(row); setTimeout(function () { toast('인터넷이 끊겨 이 기기에 담아 두었습니다. 연결되면 저절로 보냅니다'); }, 400); return row; } throw r.error; }
     if (r.data && r.data.conflicts && r.data.conflicts.length) throw new Error('장부에 같은 기록이 있어 저장하지 않았습니다');
     try { var e0 = r.data && r.data.entries && r.data.entries['book/' + id]; if (e0) X.rev['book/' + id] = e0.revision; } catch (e) {}   /* 바로 이전 · 삭제할 때 충돌이 나지 않게 */
     X.book.push(row); return row;
@@ -3850,6 +3947,7 @@
         var bkTo = bookToSel(), bkHad = {}; X.book.forEach(function (x) { bkHad[x.id] = 1; });
         var bkMv = bookToMode() === 'move';
         if (document.querySelector('[data-bkto]')) { try { localStorage.setItem('semteo.bkto.last', JSON.stringify(bkTo)); localStorage.setItem('semteo.bkto.mode', bkMv ? 'move' : 'copy'); } catch (e) {} }
+        if (btn.getAttribute('data-kind') === 'expense' && btn.getAttribute('data-benok') !== '1') { var bq = benNeedAsk(Object.assign({ category: val('fCat'), memo: val('fMemo') }, $('fPay') ? payOf() : {})); if (bq) { S.benQ = bq; S.benBtn = btn; var ob = $('benAsk'); if (ob) ob.remove(); (btn.closest('.sh-f') || btn).insertAdjacentHTML('beforebegin', benAskBox(bq)); S.busy = false; btn.disabled = false; btn.setAttribute('data-benok', '1'); btn.textContent = '이대로 저장'; try { $('benAsk').scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} return; } }
         if ($('ipOn') && $('ipOn').checked && $('ipBox').getAttribute('data-off') !== '1' && btn.getAttribute('data-kind') === 'expense') { var nI = await ipSave(a, d, val('fCat'), val('fMemo')); note = nI.n + '개월 할부로 저장했습니다 · ' + (nI.now ? '지난 회차 ' + nI.now + '건은 바로, ' : '') + '나머지는 결제일에 장부에 기록합니다'; }
         else { var ex0 = $('fPay') ? payOf() : {}; if (btn.getAttribute('data-from-asset')) ex0.fromAsset = btn.getAttribute('data-from-asset'); await addBook(btn.getAttribute('data-kind'), d, a, val('fCat'), val('fMemo'), ex0); }
         if ($('fPay')) { try { localStorage.setItem('semteo.pay.last', val('fPay')); } catch (e) {} }
@@ -4091,9 +4189,10 @@
     if (b.hasAttribute('data-bselx')) { S.bsel = null; return render(); }
     if (b.hasAttribute('data-bselall')) { if (S.bsel) X.book.forEach(function (r) { if (inYM(r.date, S.mym)) S.bsel[r.id] = 1; }); return render(); }
     if (b.hasAttribute('data-bsel')) { var bi = b.getAttribute('data-bsel'); if (S.bsel) { if (S.bsel[bi]) delete S.bsel[bi]; else S.bsel[bi] = 1; } return render(); }
-    if (b.hasAttribute('data-bbulk')) { S.bk = { pay: '', ck: '' }; return bulkSheet(); }
+    if (b.hasAttribute('data-bbulk')) { S.bk = { pay: '', ck: '', pm: '', cat: '' }; return bulkSheet(); }
     if (b.hasAttribute('data-bkpm')) { var bm = pmList().filter(function (x) { return x.id === b.getAttribute('data-bkpm'); })[0]; if (bm) { if (S.bk.pm === bm.id) { S.bk.pm = ''; } else { S.bk.pm = bm.id; S.bk.pay = bm.pay; S.bk.ck = bm.ck || ''; } } return bulkSheet(); }
     if (b.hasAttribute('data-bkpay')) { S.bk.pm = ''; S.bk.pay = b.getAttribute('data-bkpay'); if (S.bk.pay !== 'card') S.bk.ck = ''; return bulkSheet(); }
+    if (b.hasAttribute('data-bkcat')) { S.bk.cat = b.getAttribute('data-bkcat'); return bulkSheet(); }
     if (b.hasAttribute('data-bkck')) { S.bk.pm = ''; S.bk.ck = b.getAttribute('data-bkck'); return bulkSheet(); }
     if (b.hasAttribute('data-bkapply')) return bulkApply(b);
     if (b.hasAttribute('data-aselon')) { S.asel = {}; return render(); }
@@ -4118,6 +4217,10 @@
     if (b.hasAttribute('data-goalsave')) return goalSave(b);
     if (b.hasAttribute('data-goaldel')) return goalDel(b);
     if (b.hasAttribute('data-trash')) return sheetTrash();
+    if (b.hasAttribute('data-benpick')) return benPick(b);
+    if (b.hasAttribute('data-obgo')) return obFlush();
+    if (b.hasAttribute('data-fxhgo')) return fxHintGo(b.getAttribute('data-fxhgo'));
+    if (b.hasAttribute('data-fxhno')) { var fi0 = {}; try { fi0 = JSON.parse(localStorage.getItem(fxHintIgnKey()) || '{}') || {}; } catch (e) {} fi0[b.getAttribute('data-fxhno')] = 1; try { localStorage.setItem(fxHintIgnKey(), JSON.stringify(fi0)); } catch (e) {} render(); return toast('다시 묻지 않습니다'); }
     if (b.hasAttribute('data-dupdel')) return dupDel(b);
     if (b.hasAttribute('data-dupign')) { var ig = dupIgn(); ig[b.getAttribute('data-dupign')] = 1; try { localStorage.setItem(dupIgnKey(), JSON.stringify(ig)); } catch (e) {} render(); return toast('다시 묻지 않습니다'); }
     if (b.hasAttribute('data-untrash')) return untrash(b);

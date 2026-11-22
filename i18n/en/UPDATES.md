@@ -1,3 +1,9 @@
+## v3.53.397 — Card benefit check, bulk category change, offline logging (2026-11-23)
+
+- If a card expense's note doesn't match any of the card's benefits, we ask which benefit it belongs to before saving. Words you pick once are counted automatically from then on.
+- Change categories in bulk from Select › Bulk edit. Expenses that recur every month are suggested as fixed costs.
+- Entries made while offline are kept on this device and sent once you're back online. Text size can now be changed from Ledger settings too.
+
 ## v3.53.396 — Frequently used buttons, aligned (2026-11-23)
 
 - The "Most used" button row now works the same way across Ledger, Pets and Baby. Your most-tapped buttons stay up front as before.

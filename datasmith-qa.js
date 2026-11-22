@@ -1531,7 +1531,7 @@
     if (window.DS_QA_EN) useEn();
     else { try { var qe = document.createElement('script'); qe.src = '/datasmith-qa-en.js'; qe.onload = useEn; document.head.appendChild(qe); } catch (e) {} }
   }
-  window.DS_QA = { _cmds: CMDS, classify: classify, _core: function (r, o) { return CORE(r, o); }, _useEn: useEn, go: go, mount: mount, _fix: fix, _micText: micText, _when: when, _norm: normNum, _mem: { put: memPut, apply: memApply }, _photo: fromPhoto };
+  window.DS_QA = { guessCat: function (t) { var h = catHit(t); return h ? h[0] : ''; }, _cmds: CMDS, classify: classify, _core: function (r, o) { return CORE(r, o); }, _useEn: useEn, go: go, mount: mount, _fix: fix, _micText: micText, _when: when, _norm: normNum, _mem: { put: memPut, apply: memApply }, _photo: fromPhoto };
   function boot() {
     var n = 0; (function t() { if (!mount() && ++n < 60) setTimeout(t, 250); })();
     /* 장부 · 돌봄은 화면을 자주 다시 그립니다 — 자리가 새로 생기면 입력칸을 그리로 옮깁니다 */
