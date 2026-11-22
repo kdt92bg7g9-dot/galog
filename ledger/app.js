@@ -157,7 +157,12 @@
   function spSpend(sp) {
     if (sp.kind === 'me') return mySpend();
     if (sp.kind === 'fam') return sp.led ? (sp.led === X.pid ? bizSum(YM, ['expense']) : (X.bizCostBy[sp.led] || 0)) : 0;
-    if (sp.kind === 'store') return sp.biz && sp.biz !== X.pid ? (X.bizCostBy[sp.biz] || 0) : bizCost();
+    if (sp.kind === 'store') {   /* 2026-11-22 대표 「이거 이상해」: 가족 공간을 보고 있을 때 사업 예산 알림이 가족 지출(1,777,900)로 셈 — 사업 장부 번호가 없거나 지금 장부가 가족이면 bizCost() 를 쓰지 않음 */
+      var bid = sp.biz || (X.profiles.filter(function (p) { return !isFamP(p) && p.user_id === UID; })[0] || {}).id;
+      if (!bid) return 0;
+      var cur = X.profiles.filter(function (p) { return p.id === X.pid; })[0];
+      return bid === X.pid && cur && !isFamP(cur) ? bizCost() : (X.bizCostBy[bid] || 0);
+    }
     return 0;
   }
   async function applySpace(sp) {

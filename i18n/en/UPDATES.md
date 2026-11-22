@@ -1,3 +1,7 @@
+## v3.53.370 — Budget alert amount fix (2026-11-22)
+
+- Fixed an issue where the business budget alert used a family space's spending while you were viewing that space.
+
 ## v3.53.369 — Back to your bills after adding an amount (2026-11-22)
 
 - After adding this month's amount to a bill that changes monthly, the form closes and takes you back to that bill in the list. Tapping Save also keeps the amount you entered.
