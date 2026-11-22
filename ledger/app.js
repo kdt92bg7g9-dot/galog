@@ -361,7 +361,7 @@
   function planSpace(p) { var sp = spById(planSpaceId(p)); return sp ? sp.kind : 'me'; }
   function spName(id, k) { var sp = id ? spById(id) : null; return sp ? sp.name : SP[k] ? SP[k].name : ''; }
   function planItems(id) { return X.items.filter(function (i) { return i.proj_id === id; }); }
-  function planSpent(id) { return planItems(id).reduce(function (s, i) { return s + ((i.type === 'cost' && i.paid) || (i.type === 'task' && /^book:/.test(i.note || '')) ? +i.amount || 0 : 0); }, 0); }   /* 할 일도 「내 지출에도 기록하기」로 장부에 남긴 것은 지출로 셉니다(2026-11-20) */
+  function planSpent(id) { return planItems(id).reduce(function (s, i) { return s + ((i.type === 'cost' && i.paid) || (i.type === 'task' && /^(book|biz):/.test(i.note || '')) ? +i.amount || 0 : 0); }, 0); }   /* 할 일도 「내 지출에도 기록하기」로 장부에 남긴 것은 지출로 셉니다(2026-11-20) */
   function plansOf(sp) { return X.proj.filter(function (p) { return p.status === 'on' && (sp === 'all' || (sp === S.sp && S.spid ? planSpaceId(p) === S.spid : planSpace(p) === sp)); }); }
   function envSpace() { return hasFam() ? 'fam' : 'me'; }
 
@@ -555,7 +555,10 @@
   }
   function noteBtn(scope, owner, profile, rec, label) {
     if (!rec || !noteVisible(scope, owner)) return '';
-    var c = ((NOTE.cnt[nKey(scope, owner, profile)] || {})[rec]) || null, op = c ? +c.open || 0 : 0, al = c ? +c.all || 0 : 0;
+    var nk0 = nKey(scope, owner, profile);
+    /* 2026-11-22 대표 「1이 안 뜸」: 처음 열 때 본 공간의 개수만 불러와, 다른 공간으로 옮기면 그 공간 장부의 말풍선 개수가 비어 있었음 — 처음 보는 장부면 한 번 더 불러옴 */
+    if (NOTE.on !== false && !NOTE.cnt[nk0]) { NOTE.tried = NOTE.tried || {}; if (!NOTE.tried[nk0]) { NOTE.tried[nk0] = 1; setTimeout(function () { noteCounts(true).then(function () { if (NOTE.cnt[nk0]) render(); }); }, 30); } }
+    var c = ((NOTE.cnt[nk0] || {})[rec]) || null, op = c ? +c.open || 0 : 0, al = c ? +c.all || 0 : 0;
     return '<button type="button" class="nbub' + (al ? ' has' : '') + (op ? ' open' : '') + '" data-note="' + esc([scope, owner || '', profile || '', rec].join('|')) + '" data-nlabel="' + esc(String(label || '기록').slice(0, 40)) + '" aria-label="' + esc(String(label || '기록')) + ' 말풍선' + (al ? ' ' + al + '개' + (op ? ', 해결 전 ' + op + '건' : '') : ' 남기기') + '">'
       + '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>' + (al ? '<b>' + al + '</b>' : '') + '</button>';
   }
@@ -1143,19 +1146,23 @@
     var its = planItems(p.id), tasks = its.filter(function (i) { return i.type === 'task'; }), costs = its.filter(function (i) { return i.type === 'cost'; });
     var dn = tasks.filter(function (i) { return i.done; }).length, spent = planSpent(p.id), sp = planSpace(p), dd = p.due_on ? dayDiff(p.due_on) : null;
     var pnw = function (x, h) { return noteWrap(noteBtn('proj', null, p.id, x.id, x.title), h); }, PM = (S.PMEM || {})[p.id], viewOnly = PM && PM.me === 'view';
-    var parts = costs.filter(function (c) { return c.paid && +c.amount; }).slice(0, 5).map(function (c, i) { return [c.title, +c.amount, ['var(--s-plan)', 'var(--s-plan-2)', 'var(--s-give)', 'var(--s-me)', 'var(--u-mid2)'][i]]; });
+    /* 2026-11-22 대표 「합산이 이상해」: 막대 · 범례를 합계(planSpent)와 같은 항목으로 — 결제한 지출 + 지출로 이어진 할 일, 큰 금액부터 5개 + 「그 밖」 */
+    var spentIts = planItems(p.id).filter(function (i) { return +i.amount > 0 && ((i.type === 'cost' && i.paid) || (i.type === 'task' && /^(book|biz):/.test(i.note || ''))); }).sort(function (a, b) { return (+b.amount || 0) - (+a.amount || 0); });
+    var PCOL = ['var(--s-plan)', 'var(--s-plan-2)', 'var(--s-give)', 'var(--s-me)', 'var(--s-fam)'];
+    var parts = spentIts.slice(0, 5).map(function (c, i) { return [c.title, +c.amount, PCOL[i]]; }), prest = spentIts.slice(5).reduce(function (t, c) { return t + (+c.amount || 0); }, 0); if (prest) parts.push(['그 밖', prest, 'var(--u-mid2)']);
     return head(p.title)
       + '<div class="card"><div style="display:flex;align-items:center;gap:16px">' + ring(PCT(dn, tasks.length), 96, 'var(--s-plan)', '할 일 ' + tasks.length + '개 중 ' + dn + '개 완료', dn + '/' + tasks.length, '할 일')
       + '<div style="display:flex;flex-direction:column;gap:6px;min-width:0;flex:1">' + (dd != null ? '<span class="chip" style="align-self:flex-start;color:var(--s-plan);background:var(--s-plan-soft)">' + (dd >= 0 ? 'D-' + dd : '목표일 경과') + ' · ' + esc(p.due_on) + '</span>' : '') + '<span class="sub">어느 공간의 계획입니까?</span><span class="seg3">' + spaces().map(function (x) { var k = x.kind; return '<button type="button" data-pspace="' + esc(x.id) + '"' + (planSpaceId(p) === x.id ? ' class="on"' : '') + ' style="--c:' + SP[k].c + ';--cs:' + SP[k].s + '">' + esc(x.name) + '</button>'; }).join('') + '</span></div></div></div>'
       + pmemBox(p)
-      + '<div class="card"><div class="row"><b style="font-size:15px">' + (p.budget ? '예산' : '지출') + '</b><span style="font-size:14px"><b>' + W(spent) + '</b>' + (p.budget ? ' / ' + W(p.budget) : '') + '</span></div>' + (parts.length ? stack(parts, Math.max(+p.budget || 0, spent)) + legend(parts) : '<span class="sub">아직 지출이 없습니다.</span>') + '</div>'
+      + '<div class="card"><div class="row"><b style="font-size:15px">' + (p.budget ? '예산' : '지출') + '</b><span style="font-size:14px"><b>' + W(spent) + '</b>' + (p.budget ? ' / ' + W(p.budget) : '') + '</span></div>' + (parts.length ? stack(parts, Math.max(+p.budget || 0, spent)) + legend(parts) : '<span class="sub">아직 지출이 없습니다.</span>')
+      + (p.budget ? '<div class="row" style="font-size:13.5px"><span class="sub">예산의 ' + Math.round(spent / p.budget * 100) + '%</span><b class="' + (spent > p.budget ? 'neg' : 'sub') + '">' + (spent > p.budget ? W(spent - p.budget) + ' 넘음' : W(p.budget - spent) + ' 남음') + '</b></div>' : '') + '</div>'
       /* 할 일과 지출을 한 목록으로(2026-11-19 대표 지적 「같이 쌓여야 하는 거 아니야?」): 날짜순으로 섞어 보이고, 할 일은 동그라미로 완료, 지출은 ₩ 동그라미 */
       + (tasks.length + costs.length ? '<div class="list">' + tasks.concat(costs).slice().sort(function (a, b) { var da = a.due_on || String(a.created_at || '').slice(0, 10) || '9999', db = b.due_on || String(b.created_at || '').slice(0, 10) || '9999'; return (a.type === 'task' && a.done ? 1 : 0) - (b.type === 'task' && b.done ? 1 : 0) || (da < db ? -1 : da > db ? 1 : 0); }).map(function (x) {
         if (x.type === 'cost') return pnw(x, '<div class="li"><span class="ckb" aria-hidden="true" style="cursor:default"><span style="width:22px;height:22px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;' + (x.paid ? 'background:var(--s-plan);color:var(--u-on)' : 'border:2px dashed var(--s-plan);color:var(--s-plan)') + '">₩</span></span>'
-          + '<button type="button" class="tb" data-eitem="' + x.id + '" aria-label="' + esc(x.title) + ' 수정 · 삭제"><span class="t"><span style="font-size:15.5px">' + esc(x.title) + '</span><span class="sub" style="font-weight:700">' + W(x.amount) + ' · ' + (x.paid ? '지출' : '결제 예정') + (/^(book|inst):/.test(x.note || '') ? ' · 내 지출과 이어짐' : '') + '</span></span>' + (x.due_on ? '<span class="chip" style="background:var(--u-hair);color:var(--u-ink2)">' + dLabel(x.due_on) + '</span>' : '') + '<span class="more" aria-hidden="true">⋯</span></button></div>');
+          + '<button type="button" class="tb" data-eitem="' + x.id + '" aria-label="' + esc(x.title) + ' 수정 · 삭제"><span class="t"><span style="font-size:15.5px">' + esc(x.title) + '</span><span class="sub" style="font-weight:700">' + W(x.amount) + ' · ' + (x.paid ? '지출' : '결제 예정') + (/^(book|inst|biz):/.test(x.note || '') ? ' · 지출과 이어짐' : '') + '</span></span>' + (x.due_on ? '<span class="chip" style="background:var(--u-hair);color:var(--u-ink2)">' + dLabel(x.due_on) + '</span>' : '') + '<span class="more" aria-hidden="true">⋯</span></button></div>');
         return pnw(x, '<div class="li"><button type="button" class="ckb" data-task="' + x.id + '" aria-pressed="' + !!x.done + '" aria-label="' + esc(x.title) + (x.done ? ' 완료 취소' : ' 완료') + '"><span style="width:22px;height:22px;border-radius:50%;flex:none;' + (x.done ? 'background:var(--s-plan);display:flex;align-items:center;justify-content:center' : 'border:2px solid var(--u-hair2)') + '">' + (x.done ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>' : '') + '</span></button>'
-          + '<button type="button" class="tb" data-eitem="' + x.id + '" aria-label="' + esc(x.title) + ' 수정 · 삭제"><span class="t"><span style="font-size:15.5px' + (x.done ? ';text-decoration:line-through;color:var(--u-mid)' : '') + '">' + esc(x.title) + '</span>' + (x.amount ? '<span class="sub" style="font-weight:700">' + (/^book:/.test(x.note || '') ? W(x.amount) + ' · 내 지출과 이어짐' : '예상 ' + W(x.amount)) + '</span>' : '') + '</span>' + (x.due_on ? '<span class="chip" style="background:var(--u-hair);color:var(--u-ink2)">' + dLabel(x.due_on) + '</span>' : '') + '<span class="more" aria-hidden="true">⋯</span></button></div>');
-      }).join('') + '</div><span class="sub">할 일은 동그라미를 누르면 완료, ₩ 표시는 지출입니다. 글자를 누르면 수정 · 삭제입니다. 할 일의 금액은 「예상」이라 지출 합계에 들어가지 않으며, 「내 지출에도 기록하기」로 남긴 것만 들어갑니다.</span>' : '<span class="sub">할 일이 없습니다. 아래 「+ 할 일」로 더할 수 있습니다.</span>')
+          + '<button type="button" class="tb" data-eitem="' + x.id + '" aria-label="' + esc(x.title) + ' 수정 · 삭제"><span class="t"><span style="font-size:15.5px' + (x.done ? ';text-decoration:line-through;color:var(--u-mid)' : '') + '">' + esc(x.title) + '</span>' + (x.amount ? '<span class="sub" style="font-weight:700">' + (/^(book|biz):/.test(x.note || '') ? W(x.amount) + ' · 지출과 이어짐' : '예상 ' + W(x.amount)) + '</span>' : '') + '</span>' + (x.due_on ? '<span class="chip" style="background:var(--u-hair);color:var(--u-ink2)">' + dLabel(x.due_on) + '</span>' : '') + '<span class="more" aria-hidden="true">⋯</span></button></div>');
+      }).join('') + '</div><span class="sub">할 일은 동그라미를 누르면 완료, ₩ 표시는 지출입니다. 글자를 누르면 수정 · 삭제입니다. 할 일의 금액은 「예상」이라 지출 합계에 들어가지 않으며, 「지출에도 기록하기」로 남긴 것만 들어갑니다.</span>' : '<span class="sub">할 일이 없습니다. 아래 「+ 할 일」로 더할 수 있습니다.</span>')
       + (viewOnly ? '<span class="sub" style="text-align:center">보기만 할 수 있는 계획입니다. 말풍선은 남길 수 있습니다.</span>' : '<div class="grid2"><button type="button" class="btn ghost" data-planimp="' + p.id + '" data-ds-new="2026-11-20">내 지출에서 불러오기</button><button type="button" class="btn" style="background:var(--s-plan);color:var(--u-on)" data-plancost="' + p.id + '">계획 지출 기록</button></div>')
       + (viewOnly ? '' : '<div class="row" style="justify-content:center;gap:16px"><button type="button" class="lnk" data-newtask="' + p.id + '">+ 할 일</button>' + (p.user_id === UID ? '<button type="button" class="lnk" data-eplan="' + p.id + '">계획 수정</button>' : '') + (p.user_id === UID ? '<button type="button" class="lnk" data-delplan="' + p.id + '" data-ds-new="2026-11-20" style="color:var(--u-err)">계획 삭제</button>' : '') + '</div>')
       + (p.user_id === UID ? '' : '<span class="sub" style="text-align:center">함께 쓰는 계획입니다. 계획 이름 · 목표일 · 예산은 만든 사람만 고칠 수 있습니다.</span>');
@@ -1799,14 +1806,31 @@
       + '<div class="grid2">' + F('fAmt', '금액 (선택)', numIn('fAmt', it.amount)) + F('fDue', it.type === 'cost' ? '날짜' : '기한 (선택)', '<input id="fDue" type="date" value="' + esc(it.due_on || '') + '">') + '</div>'
       + (it.type === 'cost' ? '<label class="ck"><input type="checkbox" id="fPaid"' + (it.paid ? ' checked' : '') + '> 결제 완료 (지출에 반영)</label>' : '<label class="ck"><input type="checkbox" id="fDone"' + (it.done ? ' checked' : '') + '> 완료</label>')
       /* 반대로 잇기(2026-11-20 대표 「내 지출에도 기록하기를 넣어줬음」): 계획의 할 일 · 지출을 내 장부 지출로 한 번 남기고 서로 이어 둡니다 */
-      + (/^(book|inst):/.test(it.note || '') ? '<span class="sub">내 지출과 이어진 항목입니다. 장부의 그 지출을 고치거나 지우면 장부에서 바뀝니다.</span>'
-        : +it.amount > 0 ? '<div class="card" style="gap:6px" data-ds-new="2026-11-20"><b style="font-size:15px">내 지출에도 기록하기</b><span class="sub">' + W(it.amount) + '을 ' + (okDate(it.due_on) ? dLabel(it.due_on) : '오늘') + ' 날짜로 내 장부 지출에 남기고 이 항목과 이어 둡니다' + (it.type === 'task' ? '(이 계획의 지출 합계에도 들어갑니다)' : '') + '. 금액 · 날짜를 바꿨다면 먼저 저장한 뒤 누르시길 바랍니다.</span><button type="button" class="btn ghost" data-item2book="' + esc(it.id) + '">내 지출에도 기록하기</button></div>' : '')
+      + (/^(book|inst|biz):/.test(it.note || '') ? '<span class="sub">' + (/^biz:/.test(it.note || '') ? '공간 장부의 지출과 이어진 항목입니다. 그 공간 장부에서 고치거나 지울 수 있습니다.' : '내 지출과 이어진 항목입니다. 장부의 그 지출을 고치거나 지우면 장부에서 바뀝니다.') + '</span>'
+        : +it.amount > 0 ? (function () {
+            /* 2026-11-22 대표 「내 지출에도 말고 지출에도 기록하기 — 나 · 가족 · 사업 중에 고르게」: 처음 고른 곳은 이 계획의 공간 */
+            var P0 = X.proj.filter(function (x) { return x.id === it.proj_id; })[0], dsp = P0 ? planSpaceId(P0) : '', L0 = spaces().filter(function (x) { return !x.all && (x.kind === 'me' || ledOf(x)); });
+            if (!L0.some(function (x) { return x.id === dsp; })) dsp = (L0[0] || {}).id;
+            return '<div class="card" style="gap:8px" data-ds-new="2026-11-22"><b style="font-size:15px">지출에도 기록하기</b><span class="sub">' + W(it.amount) + '을 ' + (okDate(it.due_on) ? dLabel(it.due_on) : '오늘') + ' 날짜로 고른 장부의 지출에 남기고 이 항목과 이어 둡니다' + (it.type === 'task' ? '(이 계획의 지출 합계에도 들어갑니다)' : '') + '. 금액 · 날짜를 바꿨다면 먼저 저장한 뒤 누르시길 바랍니다.</span>'
+              + '<div class="chips" style="flex-wrap:wrap;overflow:visible" role="group" aria-label="어느 장부에 남길까요">' + L0.map(function (x) { return '<button type="button" data-i2bsp="' + esc(x.id) + '"' + (x.id === dsp ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + esc(x.name) + '</button>'; }).join('') + '</div>'
+              + '<button type="button" class="btn ghost" data-item2book="' + esc(it.id) + '">지출에 기록하기</button></div>'; })() : '')
       + '<button type="button" class="btn" data-upd="item">저장</button>' + DEL('item'));
   }
   async function item2book(btn) {
     var it = X.items.filter(function (x) { return x.id === btn.getAttribute('data-item2book'); })[0]; if (!it || S.busy || !(+it.amount > 0) || /^(book|inst):/.test(it.note || '')) return;
     var p = X.proj.filter(function (x) { return x.id === it.proj_id; })[0], d = okDate(it.due_on) ? it.due_on : TODAY;
+    var spb = document.querySelector('[data-i2bsp].on'), tsp = spb ? spById(spb.getAttribute('data-i2bsp')) : null, tpid = tsp && tsp.kind !== 'me' ? ledOf(tsp) : null;
     S.busy = true; btn.disabled = true;
+    if (tpid) { try {   /* 가족 · 사업 장부에 바로 남김(내 장부에는 남기지 않음) */
+        var rc0 = await sb.from('biz_categories').select('id,kind,name,archived').eq('profile_id', tpid); if (rc0.error) throw rc0.error;
+        var cs0 = (rc0.data || []).filter(function (c) { return !c.archived && c.kind !== 'revenue'; }), c0 = cs0.filter(function (c) { return c.name === '기타'; })[0] || cs0[0]; if (!c0) throw new Error('그 공간 장부에 지출 분류가 없습니다');
+        var pf0 = X.profiles.filter(function (q) { return q.id === tpid; })[0];
+        var ri0 = await sb.from('biz_entries').insert({ user_id: pf0 ? pf0.user_id : UID, profile_id: tpid, category_id: c0.id, entry_date: d, amount: Math.round(+it.amount), memo: ('[' + (p ? p.title : '계획') + '] ' + it.title).slice(0, 200), created_by: UID }).select('id,category_id,entry_date,amount,memo,created_by,source_ref').single(); if (ri0.error) throw ri0.error;
+        if (tpid === X.pid) X.biz.push(ri0.data);
+        var up0 = { note: 'biz:' + ri0.data.id }; if (it.type === 'cost') up0.paid = true;
+        var r0 = await sb.from('ds_proj_items').update(up0).eq('id', it.id).select('id'); if (!r0.error && r0.data && r0.data.length) { it.note = up0.note; if (up0.paid) it.paid = true; }
+        S.busy = false; closeSheet(); render(); toast(tsp.name + ' 장부 지출에 ' + W(it.amount) + '을 남기고 이 항목과 이었습니다'); return;
+      } catch (e0) { S.busy = false; btn.disabled = false; return toast((e0 && e0.message && /[가-힣]/.test(e0.message)) ? e0.message : '남기지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다'); } }
     try {
       var row = await addBook('expense', d, +it.amount, (/출산|육아|아기|임신|출생/.test((p ? p.title : '') + ' ' + it.title) ? 'baby' : 'etc'), ('[' + (p ? p.title : '계획') + '] ' + it.title).slice(0, 80));
       var up = { note: 'book:' + row.id }; if (it.type === 'cost') up.paid = true;
@@ -3364,6 +3388,7 @@
     if (b.hasAttribute('data-asort')) { S.asort = b.getAttribute('data-asort'); return render(); }
     if (b.hasAttribute('data-aspf')) { S.aspf = b.getAttribute('data-aspf') || ''; return render(); }
     if (b.hasAttribute('data-aspace')) { $('fASp').value = b.getAttribute('data-aspace'); [].forEach.call(b.parentNode.children, function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); return; }
+    if (b.hasAttribute('data-i2bsp')) { [].forEach.call(b.parentNode.children, function (x) { var o = x === b; x.classList.toggle('on', o); x.setAttribute('aria-pressed', o); }); return; }
     if (b.hasAttribute('data-fxselon')) { S.fxsel = {}; return render(); }
     if (b.hasAttribute('data-fxselx')) { S.fxsel = null; return render(); }
     if (b.hasAttribute('data-fxsel')) { var fxi = b.getAttribute('data-fxsel'); if (S.fxsel) { if (S.fxsel[fxi]) delete S.fxsel[fxi]; else S.fxsel[fxi] = 1; } return render(); }

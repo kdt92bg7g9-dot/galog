@@ -1,3 +1,9 @@
+## v3.53.375 — Plan budget totals · choose which budget to record in (2026-11-22)
+
+- A plan's budget bar and breakdown now match its total, with the amount left or over shown alongside.
+- "Also record as spending" on a plan item now lets you choose Me, Family or Business.
+- Comment counts now appear right away when you switch spaces.
+
 ## v3.53.374 — Move bills and assets in bulk (2026-11-22)
 
 - Bills now have "Select", so you can delete several at once.
