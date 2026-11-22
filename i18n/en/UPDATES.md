@@ -1,3 +1,8 @@
+## v3.53.359 — Custom care checklist (2026-11-22)
+
+- The Care dashboard now has a daily checklist: food, water, walks, potty, medication times, overdue grooming and your custom care items in one list.
+- Items with a record check off on their own, and tapping a medication item marks it as given.
+
 ## v3.53.358 — Collapse recent records (2026-11-22)
 
 - You can now hide or show "Last 3 days" on the Care dashboard. Your choice is remembered on this device.

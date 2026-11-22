@@ -185,7 +185,7 @@ function addPet(name, species) {
    끈 프로필은 지우지 않고 숨기기만 합니다(기록·함께 관리는 그대로). 설정은 내 계정에만 저장되고 상대에게는 영향이 없습니다. */
 function petOn(p) { return !(S.petOff && p && S.petOff[p.id]); }
 function visPets() { ensurePets(); const v = S.pets.filter(petOn); return v.length ? v : S.pets.slice(0, 1); }
-window.PetVis = { on: petOn, list: visPets };
+window.PetVis = { on: petOn, list: visPets }; window.PetCare = { items: () => careItems() };
 function petPicker() {
   ensurePets();
   const vis = visPets(), multi = S.pets.length > 1;
@@ -2816,7 +2816,7 @@ document.addEventListener('click', (e) => {
       const k = dkey();
       S.care[k] = S.care[k] || {};
       S.care[k][el.dataset.k] = !S.care[k][el.dataset.k];
-      render(); break;
+      S.dirty = true; save(); render(); break;
     }
     case 'log-advice': openAdviceReport(); break;
 

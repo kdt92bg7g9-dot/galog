@@ -1,3 +1,7 @@
+## v3.53.359 (2026-11-22, 대표 「강아지 맞춤케어 메뉴를 대시보드에 · 체크리스트처럼 투약까지 오늘 기록해야 하는 것 다 같이」)
+- pet/js/soft.js todo(): 요약 카드 아래 「(종) 맞춤 케어 · 오늘 할 일」 — 밥 · 물 · 산책(강아지 또는 산책 기록 있을 때) · 배변(맞춤 케어에 같은 항목이 없을 때) 기록 여부로 자동 체크, 투약 칸(DS_PET_MEDS.today — med-give/med-undo), 그루밍 주기 지남(DS_PET_GROOM.due), careItems()(S.care[날짜] 직접 체크, walk · stool · litter · poop 은 기록 있으면 자동). 진행 막대 · 숨기기(pet.fold.todo). 투약 칸이 들어가 sf-med(투약 heroHtml)는 대시보드에서 뺌.
+- app.js toggle-care 가 save() 하도록(전에는 저장 안 됨), window.PetCare.items. help/ctx.js [data-no-help] 안에는 ⓘ 를 달지 않음. help/pet.js todo 항목.
+
 ## v3.53.358 (2026-11-22, 대표 「최근 3일 기록은 펼치고 숨길 수 있게」)
 - pet/js/soft.js recent(): details.sf-rcf(data-fold recent, 처음 펼침, localStorage pet.fold.recent), 제목 옆 건수 · 「숨기기/펼치기」 알약. soft.css .sf-rcf. help/pet.js recent 순서 한 줄.
 

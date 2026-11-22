@@ -112,7 +112,7 @@ window.PetSoft = (function () {
       if (total > 0) parts.forEach(q => { const len = CC * q[1] / total; if (len > 0) segs += `<circle cx="60" cy="60" r="48" fill="none" stroke="${q[2]}" stroke-width="16" stroke-dasharray="${len.toFixed(1)} ${CC.toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}"/>`; off += len; });
       const donut = `<svg class="sf-donut" width="112" height="112" viewBox="0 0 120 120" role="img" aria-label="${esc(parts.map(q => q[0] + ' ' + q[1] + '건').join(', '))}"><g transform="rotate(-90 60 60)"><circle cx="60" cy="60" r="48" fill="none" stroke="var(--u-hair,rgba(127,127,127,.2))" stroke-width="16"/>${segs}</g></svg>`;
       const row = (attr, icon, c, name, val, unit, p, subTxt) => `<button type="button" class="sf-row sf-tile" ${attr} style="--c:var(--sf-${c})"><span class="sf-rh"><span class="sf-ico">${ic(icon)}</span><b>${name}</b><span class="sf-rv">${val}<small>${unit}</small></span></span><span class="sf-bar" aria-hidden="true"><i style="width:${p}%"></i></span><span class="sf-rs">${subTxt}</span></button>`;
-      const rest = `${recent()}${safe(() => (window.DS_PET_MEDS && window.DS_PET_MEDS.heroHtml) ? window.DS_PET_MEDS.heroHtml() : '', '')}${safe(() => (window.DS_PET_GROOM && window.DS_PET_GROOM.heroHtml) ? window.DS_PET_GROOM.heroHtml() : '', '')}${(vax || al) ? `<div class="sf-chips">${vax}${al}</div>` : ''}`;
+      const rest = `${recent()}${safe(() => (window.DS_PET_GROOM && window.DS_PET_GROOM.heroHtml) ? window.DS_PET_GROOM.heroHtml() : '', '')}${(vax || al) ? `<div class="sf-chips">${vax}${al}</div>` : ''}`;
       void chips; /* 아이 칩은 탭 줄 위 #sf-petbar 로 옮김(2026-11-20) */
       return `
   ${quick()}
@@ -124,6 +124,7 @@ window.PetSoft = (function () {
         <p class="sf-aln">설정에 등록한 알러지와 겹친 성분입니다. 누르면 그 성분이 든 기록을 찾아 줍니다.</p></div></details>`
         : `<span class="sf-state ${st.tone}">${ic(st.icon)}<span><b>${st.label}</b>${st.why ? ' · ' + esc(st.why) : ''}</span></span>`}</div>
   </section>
+  ${safe(todo, '')}
   <div class="sf-rows">
     ${row('data-act="route" data-v="food"', 'bowl', 'c1', '밥·간식', feedN, '번', pct(feedN, feed7), ts.kcal != null ? '오늘 ' + ts.kcal + 'kcal · 최근 7일 ' + sum7(feed7) + '번' : '최근 7일 ' + sum7(feed7) + '번')}
     ${row('data-act="route" data-v="water"', 'drop', 'c2', '물', ts.has ? wMl : 0, 'ml', ts.goal ? Math.max(wMl > 0 ? 6 : 0, Math.min(100, wPct)) : pct(wMl, w7), ts.goal ? '하루 목표 ' + ts.goal + 'ml 가운데 ' + wPct + '%' : '물 목표를 정하면 얼마나 마셨는지 함께 보여 드립니다')}
@@ -169,6 +170,38 @@ window.PetSoft = (function () {
   function lsg(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   /* 큰 단추 첫 화면(2026-11-13 대표 지시): 휴대폰을 잘 몰라도 찾을 수 있게, 할 일을 글자로 적은 큰 단추로 모았습니다.
      기록 단추는 누르면 지금 시각으로 바로 기록하고, 아래 넷은 그 화면으로 갑니다. */
+  /* 오늘 할 일(2026-11-22 대표 지시 「맞춤 케어 메뉴를 대시보드에 · 체크리스트처럼 투약까지 오늘 해야 할 기록을 다 같이」):
+     ① 오늘 기록(밥 · 물 · 산책 · 배변 — 오늘 기록이 있으면 저절로 체크, 없으면 누르면 그 기록 창) ② 투약(정해 둔 시각마다 — 누르면 「투약 완료」, 체크된 줄은 「취소」)
+     ③ 그루밍 주기가 지난 것 ④ 설정의 맞춤 케어 메뉴(직접 체크 — 산책 · 배변처럼 기록으로 알 수 있는 항목은 기록이 있으면 저절로 체크). 새 데이터를 만들지 않고 이미 있는 기록 · 체크만 씁니다. */
+  function todo() {
+    if (!window.S || !S.pet) return '';
+    const k = day(), on = (arr, f) => (arr || []).filter(x => day(new Date(f(x))) === k);
+    const nLog = on(S.logs, l => l.ts).filter(l => l.type !== '약' && l.type !== '영양제').length, nW = on(S.waters, w => w.ts).length,
+      nWalk = on(S.walks, w => w.start || w.end).length, nPo = on(S.poops, x => x.ts).length + on(S.pees, x => x.ts).length;
+    const care = safe(() => window.PetCare ? PetCare.items() : [], []) || [], st = (S.care && S.care[k]) || {};
+    const AUTO = { walk: [nWalk, '산책'], stool: [nPo, '배변'], litter: [nPo, '배변'], poop: [nPo, '배변'] };
+    const has = (key) => care.some(c => c.k === key);
+    const R = [];   /* [done, 제목, 작은 글, 누를 때 속성, 종류] */
+    R.push([nLog > 0, '밥 · 간식 기록', nLog ? '오늘 ' + nLog + '번 기록했습니다' : '아직 기록이 없습니다', 'data-act="quick-add"', 'bowl']);
+    R.push([nW > 0, '물 기록', nW ? '오늘 ' + nW + '번 기록했습니다' : '아직 기록이 없습니다', 'data-act="route" data-v="water"', 'drop']);
+    if (!has('walk') && (S.pet.species === 'dog' || (S.walks || []).length)) R.push([nWalk > 0, '산책', nWalk ? '오늘 ' + nWalk + '번 다녀왔습니다' : '아직 기록이 없습니다', 'data-act="route" data-v="activity"', 'walk']);
+    if (!has('stool') && !has('litter') && !has('poop')) R.push([nPo > 0, '배변 기록', nPo ? '오늘 ' + nPo + '번 기록했습니다' : '아직 기록이 없습니다', 'data-act="h-poop-add"', 'leaf']);
+    (safe(() => window.DS_PET_MEDS && DS_PET_MEDS.today ? DS_PET_MEDS.today() : [], []) || []).forEach(m => {
+      R.push([m.done, m.tl + ' ' + m.name + (m.dose ? ' ' + m.dose : ''), m.done ? '투약 완료 · ' + m.at : '누르면 투약 완료로 기록합니다', m.done ? `data-act="med-undo" data-v="${esc(m.logId)}"` : `data-act="med-give" data-v="${esc(m.id)}" data-t="${esc(m.t)}"`, 'pill']);
+    });
+    (safe(() => window.DS_PET_GROOM && DS_PET_GROOM.due ? DS_PET_GROOM.due() : [], []) || []).forEach(g => R.push([false, g.label, g.txt, 'data-act="route" data-v="groom"', 'comb']));
+    care.forEach(c => {
+      const a = AUTO[c.k], auto = a && a[0] > 0, done = !!st[c.k] || auto;
+      R.push([done, c.label, auto ? '오늘 ' + a[1] + ' 기록이 있습니다' : (c.hint || (c.custom || /^c/.test(c.k) ? '직접 추가한 항목' : '')), auto ? '' : `data-act="toggle-care" data-k="${esc(c.k)}"`, 'shield']);
+    });
+    if (!R.length) return '';
+    const done = R.filter(r => r[0]).length, pct = Math.round(done / R.length * 100);
+    let open = true; try { open = localStorage.getItem('pet.fold.todo') !== '0'; } catch (e) {}
+    const row = r => `<li><button type="button" class="sf-td${r[0] ? ' on' : ''}" ${r[3] || 'disabled'} aria-pressed="${r[0]}"><span class="sf-tdc" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.2 4.7 9 10 3"/></svg></span><span class="sf-tdt"><b>${esc(r[1])}</b>${r[2] ? `<small>${esc(r[2])}</small>` : ''}</span><span class="sf-ico">${ic(r[4])}</span></button></li>`;
+    return `<section class="sf-todo" data-ds-new="2026-11-22" aria-label="오늘 할 일"><details class="sf-rcf" data-fold="todo"${open ? ' open' : ''}><summary><h3 class="sf-do-t" data-fold-label="오늘 할 일">${esc(sp().label || '')} 맞춤 케어 · 오늘 할 일 <small>${done}/${R.length}</small></h3><span class="sf-rcf-t" aria-hidden="true"><span class="o">숨기기</span><span class="c">펼치기</span></span></summary>
+      <div class="sf-tdbar" aria-hidden="true"><i style="width:${pct}%"></i></div><ul class="sf-tdl" data-no-help>${R.map(row).join('')}</ul>
+      <p class="sf-aln">기록이 있으면 저절로 체크됩니다. 맞춤 케어 항목은 <button type="button" class="linkbtn" data-act="route" data-v="profile">설정</button>에서 켜고 끄거나 직접 추가할 수 있습니다.</p></details></section>`;
+  }
   function quick() {
     const B = (attr, icon, t, d) => `<button class="sf-big" ${attr} data-rsic="${icon}"><span class="sf-ico">${ic(icon)}</span><span class="sf-bt"><b>${t}</b><small>${d}</small></span></button>`;
     /* 이어서 하기(2026-11-13): 마지막으로 누른 큰 단추를 이 기기에 기억해 맨 위에 다시 보여 줍니다(기능 이름·시각만) */

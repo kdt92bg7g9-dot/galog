@@ -7201,5 +7201,15 @@
  "성분 보기": "Show ingredients",
  "설정에 등록한 알러지와 겹친 성분입니다. 누르면 그 성분이 든 기록을 찾아 줍니다.": "These ingredients match allergies in your settings. Tap one to find the records that contain it.",
  "숨기기": "Hide",
- "펼치기": "Show"
+ "펼치기": "Show",
+ "밥 · 간식 기록": "Food & treats",
+ "번 기록했습니다": " times",
+ "번 다녀왔습니다": " walks",
+ "배변 기록": "Potty",
+ "누르면 투약 완료로 기록합니다": "Tap to mark as given",
+ " 기록이 있습니다": " logged",
+ "직접 추가한 항목": "Your own item",
+ "맞춤 케어 · 오늘 할 일": "Custom care · Today's checklist",
+ "기록이 있으면 저절로 체크됩니다. 맞춤 케어 항목은": "Items check off automatically when there's a record. Turn custom care items on or off, or add your own, in",
+ "에서 켜고 끄거나 직접 추가할 수 있습니다.": "."
 }

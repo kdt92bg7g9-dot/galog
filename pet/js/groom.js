@@ -253,6 +253,6 @@ window.DS_PET_GROOM = (function () {
     }
   });
 
-  G.view = view; G.heroHtml = heroHtml; G.insights = insights; G.status = status;
+  G.view = view; G.heroHtml = heroHtml; G.due = function () { try { return KINDS.filter(function (k) { return status(k).due; }).map(function (k) { return { k: k, label: label(k), txt: status(k).txt }; }); } catch (e) { return []; } }; G.insights = insights; G.status = status;
   return G;
 })();

@@ -316,6 +316,8 @@ window.DS_PET_MEDS = (function () {
       return '<div class="sf-med"><div class="sf-med-h"><b>투약</b><span>' + (left ? '오늘 남은 ' + left + '번' : '오늘 모두 마쳤습니다') + '</span><button type="button" class="linkbtn" data-act="route" data-v="meds">약 관리</button></div>' + rows + '</div>';
     } catch (e) { return ''; }
   }
+  /* 오늘 할 일 체크리스트(soft.js todo)가 쓰는 오늘 투약 칸 — 읽기만 */
+  M.today = function () { try { var day = dayKey(); return slotsOn(day).map(function (s) { var l = logOf(s.m.id, day, s.t); return { id: s.m.id, t: s.t, tl: tLabel(s.t), name: s.m.name, dose: s.m.dose || '', done: !!(l && l.st === 'given'), logId: l && l.st === 'given' ? l.id : '', at: l && l.ts ? hm(l.ts) : '' }; }); } catch (e) { return []; } };
   M.heroHtml = heroHtml;
   M.view = view;
   M.homeCard = homeCard; M.insights = insights; M.reportHtml = reportHtml; M.adherence = adherence;
