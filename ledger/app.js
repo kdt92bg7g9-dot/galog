@@ -1332,7 +1332,7 @@
      돌려받은 JSON 을 붙여 넣으면 이 창의 혜택 칸을 채웁니다. 저장은 이용자가 「저장」을 누를 때만. 가록은 사진을 받지 않고 글만 읽습니다 */
   var PMAI_CATS = EXP.filter(function (c) { return c[0] !== 'bizexp'; });
   function pmAiPrompt() {
-    return '아래 카드 혜택 화면(사진)을 읽고, 설명 없이 JSON 하나만 돌려주시길 바랍니다. 카드 번호 · 이름 같은 개인 정보는 넣지 않으시길 바랍니다.\n'
+    return '아래 카드 혜택 화면(사진)을 읽고, 설명 없이 JSON 하나만 코드 블록(```json) 안에 넣어 돌려주시길 바랍니다. 카드 번호 · 이름 같은 개인 정보는 넣지 않으시길 바랍니다.\n'
       + '{\n  "name": "카드 이름(짧게)",\n  "type": "discount(할인) 또는 point(적립 · 캐시백)",\n  "cap": 모든 혜택 합친 한 달 최대 원(없으면 0),\n  "tiers": [{"min": 전월 실적 원, "cap": 그 구간 한 달 최대 원}](구간이 없으면 [] 이고 "minPrev": 전월 실적 원),\n'
       + '  "excl": [실적에서 빼는 분류 키],\n  "exInst": 할부 결제는 혜택에서 빼면 true,\n  "rules": [{\n    "label": "혜택 이름(예: 배달앱)",\n    "kind": "pct(%) 또는 fix(건당 원)",\n    "val": 숫자,\n'
       + '    "match": "all(모든 결제) · rest(다른 혜택 줄에 해당하지 않는 결제) · cats(분류나 가맹점 낱말)",\n    "cats": [분류 키], "words": [가맹점 이름에 들어가는 낱말(예: 배달 · 편의점)],\n'
@@ -1341,7 +1341,7 @@
       + '모르는 칸은 0 · 빈 값으로 두고, 금액은 쉼표 없는 숫자로 입력해 주시길 바랍니다.';
   }
   function pmAiParse(txt) {
-    var t = String(txt || '').replace(/```(?:json)?/gi, '').trim(), a = t.indexOf('{'), z = t.lastIndexOf('}'); if (a < 0 || z <= a) throw new Error('JSON 을 찾지 못했습니다. AI 도구가 돌려준 글 전체를 붙여 넣으시길 바랍니다');
+    var t = String(txt || '').replace(/```(?:json)?/gi, '').replace(/[\u201C\u201D\u201E\u201F\u2033\uFF02]/g, '"').replace(/[\u2018\u2019\u201A\u201B\u2032]/g, "'").replace(/[\u00A0\u2000-\u200B\u3000\uFEFF]/g, ' ').replace(/,(\s*[}\]])/g, '$1').trim(), a = t.indexOf('{'), z = t.lastIndexOf('}'); if (a < 0 || z <= a) throw new Error('JSON 을 찾지 못했습니다. AI 도구가 돌려준 글 전체를 붙여 넣으시길 바랍니다');
     var j; try { j = JSON.parse(t.slice(a, z + 1)); } catch (e) { throw new Error('JSON 형식이 맞지 않습니다. 중괄호 { } 안의 글만 다시 붙여 넣으시길 바랍니다'); }
     var N = function (v) { var n = Math.round(+String(v == null ? '' : v).replace(/[^0-9.]/g, '')); return isFinite(n) && n > 0 ? Math.min(n, 1e9) : 0; };
     var keys = PMAI_CATS.map(function (c) { return c[0]; }), names = {}; PMAI_CATS.forEach(function (c) { names[c[1]] = c[0]; });

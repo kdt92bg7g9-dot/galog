@@ -1,3 +1,7 @@
+## v3.53.385 — Fill card benefits with AI, fixed (2026-11-22)
+
+- Fixed replies from some AI tools not being read. Text with curly quotes now works as pasted.
+
 ## v3.53.384 — Fill card benefits with AI (2026-11-22)
 
 - Card benefits now have "Fill with AI". Copy the prompt, paste it into your AI tool along with a screenshot of your card's benefits, then paste the reply back — benefit lines and spending tiers are filled in for you.
