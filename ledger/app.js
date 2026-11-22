@@ -60,7 +60,7 @@
     var r = await AS().from('account_sync_state').select('entries').eq('user_id', UID).maybeSingle();
     if (r.error) throw r.error;
     var e = (r.data && r.data.entries) || {}, out = [], as = [], mk = [], dsp = [], txs = []; X.bud = {};
-    Object.keys(e).forEach(function (k) { var v = e[k]; if (v && v.revision) X.rev[k] = v.revision; if (k.indexOf('workspace/') === 0 && v && v.value && v.value.id) X.wsId = v.value.id; if (!v || v.deleted || !v.value) return; if (k === 'prefs/ledger-badges' && v.value.map && typeof v.value.map === 'object') CLOOK = v.value.map; else if (k === 'prefs/ledger-loanplan' && v.value.map && typeof v.value.map === 'object') X.lplan = v.value.map; else if (k === 'prefs/ledger-calspace' && v.value.map && typeof v.value.map === 'object') X.calsp = v.value.map; else if (k === 'prefs/ledger-instplan' && v.value.map && typeof v.value.map === 'object') X.iplan = v.value.map; else if (k === 'prefs/ledger-looks' && v.value.map && typeof v.value.map === 'object') X.looksSrv = v.value.map; else if (k === 'prefs/ledger-goals' && v.value.map && typeof v.value.map === 'object') X.goals = v.value.map; else if (k === 'prefs/ledger-spaces' && Array.isArray(v.value.list)) X.spaces = v.value.list.filter(spOk).slice(0, SPMAX); else if (k.indexOf('book/') === 0 && v.value.type === 'entry') out.push(v.value); else if (k.indexOf('book/spbudget:') === 0 && v.value.type === 'spacebudget' && typeof v.value.space === 'string' && v.value.space.length < 40 && +v.value.amount > 0) X.bud[v.value.space] = Math.round(+v.value.amount); else if (k.indexOf('assets/') === 0 && v.value.id) as.push(v.value); else if (k.indexOf('market/') === 0) mk.push(v.value); else if (k.indexOf('disposals/') === 0) dsp.push(v.value); else if (k.indexOf('tx/') === 0) txs.push(v.value); });
+    Object.keys(e).forEach(function (k) { var v = e[k]; if (v && v.revision) X.rev[k] = v.revision; if (k.indexOf('workspace/') === 0 && v && v.value && v.value.id) X.wsId = v.value.id; if (!v || v.deleted || !v.value) return; if (k === 'prefs/ledger-badges' && v.value.map && typeof v.value.map === 'object') CLOOK = v.value.map; else if (k === 'prefs/ledger-loanplan' && v.value.map && typeof v.value.map === 'object') X.lplan = v.value.map; else if (k === 'prefs/ledger-calspace' && v.value.map && typeof v.value.map === 'object') X.calsp = v.value.map; else if (k === 'prefs/ledger-instplan' && v.value.map && typeof v.value.map === 'object') X.iplan = v.value.map; else if (k === 'prefs/ledger-looks' && v.value.map && typeof v.value.map === 'object') X.looksSrv = v.value.map; else if (k === 'prefs/ledger-goals' && v.value.map && typeof v.value.map === 'object') X.goals = v.value.map; else if (k === 'prefs/ledger-private' && v.value.consentAt) privAdopt(v.value); else if (k === 'prefs/ledger-spaces' && Array.isArray(v.value.list)) X.spaces = v.value.list.filter(spOk).slice(0, SPMAX); else if (k.indexOf('book/') === 0 && v.value.type === 'entry') out.push(v.value); else if (k.indexOf('book/spbudget:') === 0 && v.value.type === 'spacebudget' && typeof v.value.space === 'string' && v.value.space.length < 40 && +v.value.amount > 0) X.bud[v.value.space] = Math.round(+v.value.amount); else if (k.indexOf('assets/') === 0 && v.value.id) as.push(v.value); else if (k.indexOf('market/') === 0) mk.push(v.value); else if (k.indexOf('disposals/') === 0) dsp.push(v.value); else if (k.indexOf('tx/') === 0) txs.push(v.value); });
     X.book = out; X.assets = as; X.market = mk; X.disp = dsp; X.tx = txs; if (!X.spacesLoaded) X.spacesLoaded = true;
   }
   async function loadShared() {
@@ -1152,7 +1152,11 @@
     var parts = spentIts.slice(0, 5).map(function (c, i) { return [c.title, +c.amount, PCOL[i]]; }), prest = spentIts.slice(5).reduce(function (t, c) { return t + (+c.amount || 0); }, 0); if (prest) parts.push(['그 밖', prest, 'var(--u-mid2)']);
     return head(p.title)
       + '<div class="card"><div style="display:flex;align-items:center;gap:16px">' + ring(PCT(dn, tasks.length), 96, 'var(--s-plan)', '할 일 ' + tasks.length + '개 중 ' + dn + '개 완료', dn + '/' + tasks.length, '할 일')
-      + '<div style="display:flex;flex-direction:column;gap:6px;min-width:0;flex:1">' + (dd != null ? '<span class="chip" style="align-self:flex-start;color:var(--s-plan);background:var(--s-plan-soft)">' + (dd >= 0 ? 'D-' + dd : '목표일 경과') + ' · ' + esc(p.due_on) + '</span>' : '') + '<span class="sub">어느 공간의 계획입니까?</span><span class="seg3">' + spaces().map(function (x) { var k = x.kind; return '<button type="button" data-pspace="' + esc(x.id) + '"' + (planSpaceId(p) === x.id ? ' class="on"' : '') + ' style="--c:' + SP[k].c + ';--cs:' + SP[k].s + '">' + esc(x.name) + '</button>'; }).join('') + '</span></div></div></div>'
+      + '<div style="display:flex;flex-direction:column;gap:6px;min-width:0;flex:1">' + (dd != null ? '<span class="chip" style="align-self:flex-start;color:var(--s-plan);background:var(--s-plan-soft)">' + (dd >= 0 ? 'D-' + dd : '목표일 경과') + ' · ' + esc(p.due_on) + '</span>' : '') + (function () { /* 공간을 이미 정했으면 그 공간만(2026-11-22 대표 지적 「리즈네의 이사 준비인데 다른 애들이 꼭 필요할까」) — 고를 때만 모두 보임 */
+          var cur = planSpaceId(p), cs = spById(cur), set = !!PSPACE[p.id] || spaces().length < 2;
+          if (set && S.pspEdit !== p.id && cs) return '<span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="chip" style="color:var(--u-ink);background:var(--u-soft)"><i aria-hidden="true" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + SP[cs.kind].c + ';margin-right:6px"></i>' + esc(cs.name) + ' 공간의 계획</span>' + (spaces().length > 1 ? '<button type="button" class="lnk" data-pspedit="1" style="min-height:36px">바꾸기</button>' : '') + '</span>';
+          return '<span class="sub">어느 공간의 계획입니까?</span><span class="seg3">' + spaces().map(function (x) { var k = x.kind; return '<button type="button" data-pspace="' + esc(x.id) + '"' + (cur === x.id ? ' class="on"' : '') + ' style="--c:' + SP[k].c + ';--cs:' + SP[k].s + '">' + esc(x.name) + '</button>'; }).join('') + '</span>';
+        })() + '</div></div></div>'
       + pmemBox(p)
       + '<div class="card"><div class="row"><b style="font-size:15px">' + (p.budget ? '예산' : '지출') + '</b><span style="font-size:14px"><b>' + W(spent) + '</b>' + (p.budget ? ' / ' + W(p.budget) : '') + '</span></div>' + (parts.length ? stack(parts, Math.max(+p.budget || 0, spent)) + legend(parts) : '<span class="sub">아직 지출이 없습니다.</span>')
       + (p.budget ? '<div class="row" style="font-size:13.5px"><span class="sub">예산의 ' + Math.round(spent / p.budget * 100) + '%</span><b class="' + (spent > p.budget ? 'neg' : 'sub') + '">' + (spent > p.budget ? W(spent - p.budget) + ' 넘음' : W(p.budget - spent) + ' 남음') + '</b></div>' : '') + '</div>'
@@ -1251,10 +1255,45 @@
      올해 「카드」로 기록한 내 지출을 신용 · 체크 · 구분 안 함으로 나눠, 총급여의 25%(공제 문턱)와 견주고, 연도별 기준표(TAXR)가 있는 해만 자녀 수별 기본 한도 안의 예상 카드 소득공제(참고)를 보입니다. 세액은 계산하지 않습니다.
      주거 · 관리, 사업 경비, 고정비 분류는 공제에서 빠지는 지출(관리비 · 공과금 · 통신 · 보험료 등)이 많아 넣지 않습니다. 현금 · 간편결제도 넣지 않습니다. */
   /* 내 결제 수단(2026-11-22 대표 지시 「설정에서 자주 쓰는 결제 수단 · 카드 혜택 · 계좌를 적어 두면 기록할 때 기본값」).
-     이 기기에만 저장(semteo.paymethods — 서버 저장은 처리방침에 항목을 더한 뒤). { id, name, pay, ck, def, ben: { type: 'discount' | 'point', rate(%), cap(월 원), min(전월 실적 원), cats[] } } */
+     기본은 이 기기에만 저장(semteo.paymethods). 12월 23일(처리방침 12월 16일판 3-3)부터 동의한 사람만 내 계정에도(아래 PSYNC_FROM). { id, name, pay, ck, def, ben: { type: 'discount' | 'point', rate(%), cap(월 원), min(전월 실적 원), cats[] } } */
   var PMK = 'semteo.paymethods';
   function pmList() { try { var a = JSON.parse(localStorage.getItem(PMK) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
   function pmSave(a) { try { localStorage.setItem(PMK, JSON.stringify(a)); } catch (e) {} }
+  /* 다른 기기에서도 보기(선택, 2026-11-22 대표 지시 「다른 기기에도 — 사용자 편의 극대화」): 처리방침 12월 16일판 3-3 시행일(PSYNC_FROM)부터,
+     이용자가 동의 창에서 「동의하고 켜기」를 누른 경우에만 결제 수단 · 카드 혜택 · 총급여 · 자녀 수를 내 계정(prefs/ledger-private, 본인만)에 저장. 끄면 계정 사본을 지우고 이 기기 것은 둠 */
+  var PSYNC_FROM = '2026-12-23';
+  function psyncOpen() { return TODAY >= PSYNC_FROM; }
+  function psyncOn() { try { return psyncOpen() && localStorage.getItem('semteo.psync') === '1'; } catch (e) { return false; } }
+  function privAdopt(v) {
+    if (!psyncOpen()) return;
+    try {
+      var la = +(localStorage.getItem('semteo.psync.at') || 0); if (la > (+v.at || 0) && localStorage.getItem('semteo.psync') === '1') return;
+      if (Array.isArray(v.pm)) localStorage.setItem(PMK, JSON.stringify(v.pm));
+      if (v.gross) localStorage.setItem('semteo.taxgross', String(v.gross)); else localStorage.removeItem('semteo.taxgross');
+      localStorage.setItem('semteo.taxkids', String(+v.kids || 0)); localStorage.setItem('semteo.psync', '1'); localStorage.setItem('semteo.psync.at', String(+v.at || Date.now()));
+    } catch (e) {}
+  }
+  function privVal(consentAt) { var g = 0, k = 0; try { g = +(localStorage.getItem('semteo.taxgross') || 0) || 0; k = +(localStorage.getItem('semteo.taxkids') || 0) || 0; } catch (e) {} return { pm: pmList(), gross: g, kids: k, consentAt: consentAt, at: Date.now() }; }
+  function privPush() {
+    if (!psyncOn()) return; var ca = ''; try { ca = localStorage.getItem('semteo.psync.ca') || ''; } catch (e) {}
+    var v = privVal(ca || new Date().toISOString()); try { localStorage.setItem('semteo.psync.at', String(v.at)); } catch (e) {}
+    syncOp('prefs', 'ledger-private', v).catch(function () { toast('계정에 저장하지 못했습니다. 이 기기에는 저장했습니다'); });
+  }
+  function privWhere() { return psyncOn() ? '이 기기와 내 계정에 저장합니다(본인만 봄).' : '이 기기에만 저장합니다.'; }
+  function psyncRow() {
+    if (!psyncOpen()) return '<span class="sub">2026년 12월 23일부터 따로 동의하시면 다른 기기에서도 같은 결제 수단 · 혜택 정보를 볼 수 있습니다.</span>';
+    return '<div class="row" style="border-top:1px solid var(--u-hair);padding-top:10px"><span style="display:flex;flex-direction:column"><b style="font-size:14.5px">다른 기기에서도 보기</b><span class="sub">' + (psyncOn() ? '켜짐 · 내 계정에 저장 중' : '꺼짐 · 이 기기에만 저장') + '</span></span><button type="button" class="pill" data-psync="' + (psyncOn() ? 'off' : 'on') + '">' + (psyncOn() ? '끄기' : '켜기') + '</button></div>';
+  }
+  function psyncSheet() {
+    openSheet('<span class="grip"></span><div class="sh-h"><b>다른 기기에서도 보기</b>' + XB + '</div>'
+      + '<span class="sub">켜시면 아래 정보를 내 계정에 저장해 휴대폰 · 컴퓨터 어디서나 같게 보여 드립니다. 동의하지 않으셔도 이 기기에서는 지금처럼 쓸 수 있습니다.</span>'
+      + '<div class="card" style="gap:6px"><b>저장하는 정보</b><span class="sub">내 결제 수단(이름 · 종류 · 신용/체크 · 기본 여부), 카드 혜택 조건(할인 · 적립, 비율, 한 달 최대, 전월 실적 조건, 혜택 분류), 연말정산 참고용 총급여 · 자녀 수</span>'
+      + '<b>쓰는 곳</b><span class="sub">여러 기기에서 같은 설정 보기, 카드 혜택 현황 · 연말정산 카드 사용(참고) 계산. 본인만 보며 함께 쓰는 사람 · 운영자에게 보이지 않고, 광고 · 분석 · AI 학습에 쓰지 않습니다.</span>'
+      + '<b>보관 기간</b><span class="sub">「끄기」를 누르거나 탈퇴할 때까지. 끄면 계정의 사본을 바로 지우고 이 기기의 정보는 그대로 둡니다.</span>'
+      + '<b>동의하지 않을 권리</b><span class="sub">동의하지 않아도 장부의 다른 기능을 쓰는 데 제한이 없습니다.</span></div>'
+      + '<span class="sub">카드 번호 · 계좌 번호는 받지 않습니다. 이름 칸에도 적지 않으시길 바랍니다. 자세한 내용은 <a href="/policies/privacy.html" target="_blank" rel="noopener" style="color:var(--u-acc)">개인정보 처리방침</a> 3-3을 따릅니다.</span>'
+      + '<div class="row" style="gap:8px"><button type="button" class="btn ghost" data-close="1">취소</button><button type="button" class="btn sp" data-psyncok="1">동의하고 켜기</button></div>');
+  }
   function pmDef() { return pmList().filter(function (m) { return m.def; })[0] || null; }
   function pmCard() {
     var L = pmList();
@@ -1263,7 +1302,7 @@
           var b = m.ben && m.ben.rate ? ' · ' + (m.ben.type === 'point' ? '적립 ' : '할인 ') + m.ben.rate + '%' + (m.ben.cap ? ' (월 최대 ' + W(m.ben.cap) + ')' : '') : '';
           return editBtn('data-pmed', m.id, esc(m.name) + (m.def ? ' <span class="sub">기본</span>' : ''), esc(payLabel(m.pay, m.ck) || '') + b, '', badge(m.name, 'etc'));
         }).join('') + '</div>' : '<span class="sub">자주 쓰는 카드 · 통장을 적어 두면 지출을 기록할 때 「기본」으로 먼저 골라 둡니다. 카드 혜택(할인 · 적립)을 적으면 보고서에서 이번 달 혜택 현황을 보여 드립니다.</span>')
-      + '<span class="sub">결제 수단과 혜택 정보는 이 기기에만 저장합니다.</span></div>';
+      + '<span class="sub">결제 수단과 혜택 정보는 ' + privWhere() + '</span>' + psyncRow() + '</div>';
   }
   function pmSheet(id) {
     var m = pmList().filter(function (x) { return x.id === id; })[0] || { id: '', name: '', pay: 'card', ck: 'credit', def: !pmList().length, ben: { type: '', rate: '', cap: '', min: '', cats: [] } };
@@ -1291,7 +1330,7 @@
     var out = { id: m.id || ('pm_' + Date.now().toString(36)), name: nm, pay: m.pay, ck: m.pay === 'card' ? (m.ck || '') : '', def: !!m.def,
       ben: m.pay === 'card' && m.ben.type && rate ? { type: m.ben.type, rate: rate, cap: +m.ben.cap || 0, min: +m.ben.min || 0, cats: (m.ben.cats || []).slice(0, 20) } : null };
     var L = pmList().filter(function (x) { return x.id !== out.id; }); if (out.def) L.forEach(function (x) { x.def = false; });
-    L.push(out); pmSave(L); S.pm = null; closeSheet(); render(); toast('이 기기에 저장했습니다');
+    L.push(out); pmSave(L); privPush(); S.pm = null; closeSheet(); render(); toast(psyncOn() ? '저장했습니다' : '이 기기에 저장했습니다');
   }
   /* 카드 혜택 현황(보고서, 이번 달) — 「어느 카드 · 통장」 이름이 같은 카드 지출로 계산. 카드사 기준과 다를 수 있음 */
   function benefitCard() {
@@ -1327,9 +1366,9 @@
     X.book.forEach(function (r) { if (r.kind !== 'expense' || r.pay !== 'card' || skip[r.category] || String(r.date || '').slice(0, 4) !== Y) return; var a = +r.amount || 0; if (r.cardKind === 'credit') cr += a; else if (r.cardKind === 'check') ch += a; else un += a; });
     var head = '<div class="row"><b style="font-size:15px">' + Y + '년 연말정산 카드 사용</b><span class="sub">참고용</span></div>';
     if (!g || S.taxEdit) return '<div class="card" style="gap:10px" data-ds-new="2026-11-22">' + head
-      + '<span class="sub">총급여를 입력하면 올해 카드로 쓴 금액이 공제 문턱(총급여의 25%)의 어디쯤인지 보여 드립니다. 총급여는 이 기기에만 저장하고 서버로 보내지 않습니다.</span>'
+      + '<span class="sub">총급여를 입력하면 올해 카드로 쓴 금액이 공제 문턱(총급여의 25%)의 어디쯤인지 보여 드립니다. 총급여는 ' + (psyncOn() ? '이 기기와 내 계정(본인만)에 저장합니다.' : '이 기기에만 저장하고 서버로 보내지 않습니다.') + '</span>'
       + '<label class="fld"><span>올해 총급여 (세전 연봉에서 비과세 급여를 뺀 금액)</span><span class="amtw"><input id="taxGross" type="text" inputmode="numeric" autocomplete="off" data-cm placeholder="예: 40,000,000" value="' + (g ? commaStr(String(g)) : '') + '"></span></label>'
-      + '<div class="row" style="justify-content:flex-end;gap:8px">' + (g ? '<button type="button" class="btn ghost" data-taxcancel>취소</button>' : '') + '<button type="button" class="btn sp" data-taxsave>이 기기에 저장</button></div></div>';
+      + '<div class="row" style="justify-content:flex-end;gap:8px">' + (g ? '<button type="button" class="btn ghost" data-taxcancel>취소</button>' : '') + '<button type="button" class="btn sp" data-taxsave>' + (psyncOn() ? '저장' : '이 기기에 저장') + '</button></div></div>';
     var th = Math.round(g * 0.25), tot = cr + ch + un, pc = th ? Math.min(100, Math.round(tot / th * 100)) : 0, over = tot - th;
     var seg = function (v, col) { return v > 0 ? '<i style="width:' + (tot ? v / Math.max(tot, th) * 100 : 0) + '%;background:' + col + '"></i>' : ''; };
     return '<div class="card" style="gap:10px" data-ds-new="2026-11-22">' + head
@@ -3499,7 +3538,8 @@
     if (b.hasAttribute('data-prole')) return pmemRun(sb.rpc('ds_proj_member_set', { p_id: b.getAttribute('data-prole'), p_role: b.getAttribute('data-v') }), '권한을 바꿨습니다', S.ppl);
     if (b.hasAttribute('data-pout')) { if (!window.confirm('이 사람을 계획에서 빼시겠습니까? 그 사람이 남긴 할 일과 지출은 그대로 남습니다.')) return; return pmemRun(sb.rpc('ds_proj_member_set', { p_id: b.getAttribute('data-pout'), p_role: null }), '계획에서 뺐습니다', S.ppl); }
     if (b.hasAttribute('data-pleave')) { if (!window.confirm('이 계획에서 나오시겠습니까? 내가 남긴 할 일과 지출은 계획에 그대로 남습니다.')) return; return pmemRun(sb.rpc('ds_proj_member_set', { p_id: b.getAttribute('data-pleave'), p_role: null }), '계획에서 나왔습니다', null).then(function (ok) { if (ok) { load(['proj']).then(function () { go('dash'); }); } }); }
-    if (b.hasAttribute('data-pspace')) { PSPACE[S.plan] = b.getAttribute('data-pspace'); lsSet('semteo.planSpace.v1', PSPACE); toast(spName(PSPACE[S.plan]) + ' 공간의 계획으로 봅니다'); return render(); }
+    if (b.hasAttribute('data-pspedit')) { S.pspEdit = S.plan; return render(); }
+    if (b.hasAttribute('data-pspace')) { S.pspEdit = 0; PSPACE[S.plan] = b.getAttribute('data-pspace'); lsSet('semteo.planSpace.v1', PSPACE); toast(spName(PSPACE[S.plan]) + ' 공간의 계획으로 봅니다'); return render(); }
     if (b.hasAttribute('data-task')) return toggleTask(b.getAttribute('data-task'));
     if (b.hasAttribute('data-plancost')) return formPlanCost(b.getAttribute('data-plancost'));
     if (b.hasAttribute('data-newplan')) return sheetNewPlan(S.sp);
@@ -3527,16 +3567,29 @@
     if (b.hasAttribute('data-planimp')) return planImp(b.getAttribute('data-planimp'));
     if (b.hasAttribute('data-pipick') && S.pimp) { var pk = b.getAttribute('data-pipick'); if (S.pimp.sel[pk]) delete S.pimp.sel[pk]; else S.pimp.sel[pk] = 1; return planImpPaint(); }
     if (b.hasAttribute('data-pigo') && S.pimp) return planImpGo(b);
-    if (b.hasAttribute('data-taxsave')) { var gv = +String(val('taxGross') || '').replace(/[^0-9]/g, ''); if (!(gv >= 1000000)) { toast('총급여를 원 단위로 입력해 주시길 바랍니다'); return; } try { localStorage.setItem(TAXK, String(gv)); } catch (e) {} S.taxEdit = 0; render(); toast('이 기기에 저장했습니다'); return; }
+    if (b.hasAttribute('data-taxsave')) { var gv = +String(val('taxGross') || '').replace(/[^0-9]/g, ''); if (!(gv >= 1000000)) { toast('총급여를 원 단위로 입력해 주시길 바랍니다'); return; } try { localStorage.setItem(TAXK, String(gv)); } catch (e) {} S.taxEdit = 0; privPush(); render(); toast(psyncOn() ? '저장했습니다' : '이 기기에 저장했습니다'); return; }
+    if (b.hasAttribute('data-psync')) {
+      if (b.getAttribute('data-psync') === 'on') return psyncSheet();
+      if (!b.getAttribute('data-sure')) { b.setAttribute('data-sure', '1'); b.textContent = '한 번 더 누르면 끔'; return; }
+      syncOp('prefs', 'ledger-private', null, true).then(function () { try { localStorage.setItem('semteo.psync', '0'); localStorage.removeItem('semteo.psync.ca'); } catch (e) {} render(); toast('껐습니다. 계정의 사본을 지우고 이 기기 것은 그대로 두었습니다'); }).catch(function () { toast('끄지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다'); });
+      return;
+    }
+    if (b.hasAttribute('data-psyncok')) {
+      if (!psyncOpen()) return; var ca0 = new Date().toISOString();
+      try { localStorage.setItem('semteo.psync', '1'); localStorage.setItem('semteo.psync.ca', ca0); } catch (e) {}
+      var pv0 = privVal(ca0); try { localStorage.setItem('semteo.psync.at', String(pv0.at)); } catch (e) {}
+      syncOp('prefs', 'ledger-private', pv0).then(function () { closeSheet(); render(); toast('켰습니다. 다른 기기에서도 같게 보입니다'); }).catch(function () { try { localStorage.setItem('semteo.psync', '0'); } catch (e) {} toast('켜지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다'); });
+      return;
+    }
     if (b.hasAttribute('data-pmed')) { return pmSheet(b.getAttribute('data-pmed')); }
     if (b.hasAttribute('data-pmpay')) { pmGrab(); S.pm.pay = b.getAttribute('data-pmpay'); if (S.pm.pay !== 'card') { S.pm.ck = ''; S.pm.ben.type = ''; } else if (!S.pm.ck) S.pm.ck = 'credit'; return pmDraw(); }
     if (b.hasAttribute('data-pmck')) { pmGrab(); S.pm.ck = b.getAttribute('data-pmck'); return pmDraw(); }
     if (b.hasAttribute('data-pmben')) { pmGrab(); S.pm.ben.type = b.getAttribute('data-pmben'); return pmDraw(); }
     if (b.hasAttribute('data-pmcat')) { pmGrab(); var pc0 = b.getAttribute('data-pmcat'), cs = S.pm.ben.cats || (S.pm.ben.cats = []), ix = cs.indexOf(pc0); if (ix >= 0) cs.splice(ix, 1); else cs.push(pc0); return pmDraw(); }
     if (b.hasAttribute('data-pmsave')) return pmCommit();
-    if (b.hasAttribute('data-pmdel')) { if (!b.getAttribute('data-sure')) { b.setAttribute('data-sure', '1'); b.textContent = '한 번 더 누르면 삭제'; return; } var di = b.getAttribute('data-pmdel'); pmSave(pmList().filter(function (x) { return x.id !== di; })); S.pm = null; closeSheet(); render(); toast('삭제했습니다'); return; }
+    if (b.hasAttribute('data-pmdel')) { if (!b.getAttribute('data-sure')) { b.setAttribute('data-sure', '1'); b.textContent = '한 번 더 누르면 삭제'; return; } var di = b.getAttribute('data-pmdel'); pmSave(pmList().filter(function (x) { return x.id !== di; })); privPush(); S.pm = null; closeSheet(); render(); toast('삭제했습니다'); return; }
     if (b.hasAttribute('data-pmpick')) { var pm0 = pmList().filter(function (x) { return x.id === b.getAttribute('data-pmpick'); })[0]; if (pm0) { var pb0 = document.querySelector('[data-pay="' + pm0.pay + '"]'); if (pb0) pb0.click(); if (pm0.pay === 'card' && pm0.ck) { var cb0 = document.querySelector('[data-ckind="' + pm0.ck + '"]'); if (cb0) cb0.click(); } if ($('fPayFrom')) $('fPayFrom').value = pm0.name; [].forEach.call(b.parentNode.children, function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); } return; }
-    if (b.hasAttribute('data-taxkids')) { try { localStorage.setItem('semteo.taxkids', b.getAttribute('data-taxkids')); } catch (e) {} return render(); }
+    if (b.hasAttribute('data-taxkids')) { try { localStorage.setItem('semteo.taxkids', b.getAttribute('data-taxkids')); } catch (e) {} privPush(); return render(); }
     if (b.hasAttribute('data-taxedit')) { S.taxEdit = 1; render(); return; }
     if (b.hasAttribute('data-taxcancel')) { S.taxEdit = 0; render(); return; }
     if (b.hasAttribute('data-ckind')) { $('fCardKind').value = b.getAttribute('data-ckind'); try { localStorage.setItem('semteo.ckind.last', b.getAttribute('data-ckind')); } catch (e) {} [].forEach.call(b.parentNode.children, function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); return; }

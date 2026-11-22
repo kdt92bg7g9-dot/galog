@@ -1,3 +1,8 @@
+## v3.53.379 — Cleaner plan space, "See on other devices" coming (2026-11-22)
+
+- A plan now shows only the space it belongs to, and you pick from all spaces only when you change it.
+- From December 23, 2026, you can choose to see your ledger payment methods, card benefits and year-end tax reference on other devices (Privacy Policy, December 16 edition, 3-3).
+
 ## v3.53.378 — My payment methods, card benefit status (2026-11-22)
 
 - Save the cards and accounts you use most in ledger settings, and your default is picked for you when you add an expense. You can still change it each time.
