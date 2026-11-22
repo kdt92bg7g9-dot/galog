@@ -1,3 +1,7 @@
+## v3.53.371 — No more dots when saving (2026-11-22)
+
+- The small dots that scattered next to the confirmation message when you saved a record are gone.
+
 ## v3.53.370 — Budget alert amount fix (2026-11-22)
 
 - Fixed an issue where the business budget alert used a family space's spending while you were viewing that space.

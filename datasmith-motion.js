@@ -77,6 +77,7 @@
     var OKTXT = /(저장|기록|추가|등록|완료|붙였|바꿨|보냈|담았)[가-힣 ]{0,6}(습니다|했어요|됐습니다)|\b(Saved|Added|Recorded|Done|Updated|Sent)\b/, BADTXT = /못했|실패|오류|없습니다|확인해|다시|couldn|failed|error/i, spkAt = 0;
     function isToast(n) { return n && n.nodeType === 1 && (n.id === 'toast' || n.id === 'os-toast' || (n.classList && n.classList.contains('toast'))); }
     function spark(n) {
+      return;   /* 2026-11-22 대표 「로딩 애니메이션 안 보이게」: 저장 알림 옆에 튀던 점은 로딩처럼 보여 끔(다시 켤 때 이 줄만 지움) */
       try {
         var now = Date.now(); if (now - spkAt < 900) return;
         var txt = (n.textContent || '').trim(); if (!txt || !OKTXT.test(txt) || BADTXT.test(txt) || /err|bad|dng|warn/.test(String(n.className || ''))) return;
