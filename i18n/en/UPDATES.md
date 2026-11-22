@@ -1,3 +1,8 @@
+## v3.53.378 — My payment methods, card benefit status (2026-11-22)
+
+- Save the cards and accounts you use most in ledger settings, and your default is picked for you when you add an expense. You can still change it each time.
+- Add a card's discount or points terms to see this month's estimated benefit and how far you are from the monthly cap, for reference.
+
 ## v3.53.377 — Bulk payment edits, deduction limits, goal chart (2026-11-22)
 
 - Select ledger entries and change their payment method, including credit or debit card, in one go.
