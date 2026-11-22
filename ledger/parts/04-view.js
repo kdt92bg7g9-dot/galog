@@ -1,0 +1,372 @@
+  /* ---------- 화면 ---------- */
+  function vAll() {
+    /* 공간마다 따로 쓰는 장부(2026-11-20): 나 + 가족 공간 장부들의 지출 + 사업 공간 장부들의 비용. 공유해 올린 내 기록은 「나」와 공간에 같이 있으므로 공간 쪽에서 빼고 셉니다(중복 제외) */
+    var pc = function (p) { if (p.id === X.pid) return isFamP(p) ? X.biz.reduce(function (t, e) { var c = X.cats.filter(function (x) { return x.id === e.category_id; })[0]; return t + (inYM(e.entry_date) && c && c.kind !== 'revenue' && !(e.source_ref && e.created_by === UID) ? +e.amount || 0 : 0); }, 0) : bizCost(); return X.bizCostBy[p.id] || 0; };
+    var me = mySpend(), fo = 0, st = 0; X.profiles.forEach(function (p) { if (isFamP(p)) fo += pc(p); else st += pc(p); });
+    spaces().forEach(function (x) { if (x.kind === 'fam') fo += fixedSum(YM, x.id); else if (x.kind === 'store') st += fixedSum(YM, x.id); });   /* 공간으로 옮긴 고정비 */
+    var tot = me + fo + st;
+    /* 공간마다 한 장(공간이 여럿이면 그만큼 — 2026-11-19) */
+    var rows = spaces().map(function (sp) { var v = spSpend(sp);
+      return [sp.kind, v, sp.kind === 'me' ? '내 장부 ' + X.book.filter(function (r) { return inYM(r.date); }).length + '줄' + (fixedSum() ? ' · 고정비 ' + W(fixedSum()) + ' 포함' : '')
+        : sp.kind === 'fam' ? (sp.led ? '이 공간 장부의 이번 달 지출' : '아직 이 공간 장부를 만들지 않았습니다')
+        : (sp.biz || X.pid) ? ((sp.biz && sp.biz !== X.pid) ? '사업 비용' : '매출 ' + W(bizRev()) + ' · 사업 비용') : '연결된 사업장이 없습니다', sp]; });
+    var mx = Math.max.apply(null, rows.map(function (r) { return r[1]; }).concat([1]));
+    return '<div class="card"><div style="display:flex;align-items:center;gap:16px">' + donut([['나', me, 'var(--s-me)'], ['우리 가족', fo, 'var(--s-fam)'], ['내 사업', st, 'var(--s-store)']])
+      + '<div style="display:flex;flex-direction:column;gap:4px;min-width:0;flex:1"><span class="k">' + mLabel(YM) + ' 전체 지출</span><b class="big" style="font-size:clamp(21px,6.4vw,27px);white-space:nowrap">' + W(tot) + '</b><span class="sub">나 · 가족 · 사업 합계 (중복 제외)</span></div></div>'
+      /* 2026-11-22 대표 지시 「눌러서 들어가면 세 개가 보이게」: 나 · 가족 · 사업 몫을 한 줄씩 — 누르면 그 공간으로 */
+      + '<div data-ds-new="2026-11-22" style="margin-top:6px;display:flex;flex-direction:column">' + [['me', '나', me, 'var(--s-me)'], ['fam', '가족', fo, 'var(--s-fam)'], ['store', '사업', st, 'var(--s-store)']].filter(function (x) { return x[0] === 'me' || spaces().some(function (y) { return y.kind === x[0]; }); }).map(function (x, xi) {
+          return '<button type="button" data-sp="' + x[0] + '" style="border:0;' + (xi ? 'border-top:1px solid var(--u-hair);' : '') + 'background:none;width:100%;display:flex;align-items:center;gap:10px;padding:11px 0;cursor:pointer;color:inherit;font:inherit;text-align:left"><i class="dot" style="background:' + x[3] + ';width:10px;height:10px;border-radius:50%;flex:none"></i><b style="flex:1">' + x[1] + '</b><span class="sub">' + PCT(x[2], tot || 1) + '%</span><b>' + W(x[2]) + '</b><span class="sub" aria-hidden="true">›</span></button>'; }).join('') + '</div>'
+      + (fo || st ? '' : '<span class="sub">가족 · 사업 공간에 「내 장부에서 공유」한 기록은 「나」에 들어 있어 두 번 세지 않습니다.</span>') + '</div>'
+      + rows.map(function (r, i) { var c = SP[r[0]], sp = r[3], bd = X.bud[sp.id] || 0, pc = bd ? Math.round(r[1] / bd * 100) : 0, over = bd && r[1] > bd;
+        /* 공간별 한 달 예산(2026-11-19 대표 지시): 예산을 정하면 막대가 「예산의 몇 %」를 보여 줍니다. 정하지 않으면 예전처럼 세 공간 가운데 비중 */
+        return '<div class="card" style="gap:10px"><button type="button" data-sp="' + r[0] + '" data-spid="' + esc(sp.id) + '" aria-label="' + esc(sp.name) + ' 공간 열기" style="border:0;background:none;padding:0;margin:0;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit;display:flex;flex-direction:column;gap:10px"><div class="row"><span class="mid" style="display:flex;align-items:center;gap:8px">' + avatar(r[0], 24, sp.id) + esc(sp.name) + '</span><b class="mid">' + W(r[1]) + '</b></div>'
+          + '<div class="bar"' + (bd ? ' role="img" aria-label="예산의 ' + pc + '퍼센트 사용"' : '') + '><i style="width:' + (bd ? Math.min(100, pc) : PCT(r[1], mx)) + '%;background:' + (over ? 'var(--u-err)' : c.c) + ';animation-delay:' + (i * 0.1) + 's"></i></div>'
+          + (bd ? '<div class="row" style="font-size:13.5px"><span>예산 <b>' + W(bd) + '</b> 중 <b' + (over ? ' class="neg"' : '') + '>' + pc + '%</b> 사용</span><span class="' + (over ? 'neg' : 'sub') + '" style="font-weight:700">' + (over ? W(r[1] - bd) + ' 초과' : W(bd - r[1]) + ' 남음') + '</span></div>' : '')
+          + '<span class="sub">' + esc(r[2]) + '</span></button>'
+          + '<button type="button" class="lnk" data-spbud="' + esc(sp.id) + '" style="align-self:flex-start">' + (bd ? '예산 수정' : '+ 한 달 예산 정하기') + '</button></div>'; }).join('')
+      + upcoming() + errNote(['book', 'shared', 'biz', 'env', 'proj', 'cal']);
+  }
+  /* 이번 달 육아비(2026-11-20 대표 지시 「장부 · 캘린더 · 계획이 서로 이어져야」): 분류 「육아」 지출이 있는 달에만 보입니다. 누르면 육아 화면으로 */
+  function babyCard(v) {
+    if (!v) return '';
+    var pm = (function () { var d = new Date(YM + '-15T12:00:00'); d.setMonth(d.getMonth() - 1); var k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); return X.book.reduce(function (s, r) { return s + (r.kind === 'expense' && r.category === 'baby' && String(r.date || '').slice(0, 7) === k ? +r.amount || 0 : 0); }, 0); })();
+    return '<a class="card link" href="/baby/" data-care-direct="1" data-ds-new="2026-11-20" style="text-decoration:none;color:inherit;flex-direction:row;align-items:center;gap:12px"><i class="dot" style="background:var(--u-acc)"></i><span style="flex:1;display:flex;flex-direction:column"><span class="k">' + mLabel(YM) + ' 육아비</span><b style="font-size:20px">' + W(v) + '</b><span class="sub">' + (pm ? '지난달 ' + W(pm) : '분류 「육아」 지출의 합계입니다') + ' · 육아 기록 열기</span></span><span aria-hidden="true" style="color:var(--u-mid)">›</span></a>';
+  }
+  function vMe() {
+    var sp = mySpend(), inc = myIncome(), by = {};
+    X.book.forEach(function (r) { if (r.kind === 'expense' && !NOSPEND[r.category] && inYM(r.date)) by[r.category] = (by[r.category] || 0) + +r.amount; });
+    var fx = fixedLines(), fxs = fx.reduce(function (s, l) { return s + l.amount; }, 0); if (fxs) by.fixed = fxs;
+    var ks = Object.keys(by).sort(function (a, b) { return by[b] - by[a]; }), parts = ks.slice(0, 4).map(function (k, i) { return [CATN[k] || k, by[k], CATC[i]]; });
+    var rest = ks.slice(4).reduce(function (s, k) { return s + by[k]; }, 0); if (rest) parts.push(['기타', rest, CATC[4]]);
+    var recent = recentSort(X.book, 'date', 5);
+    return '<div class="card"><button type="button" class="sdopen" data-sd="me" data-ds-new="2026-11-20" aria-label="내 지출 자세히 보기 — 분류 · 검색으로 걸러 보기"><div class="row"><span class="k">' + mLabel(YM) + ' 내 지출</span><span class="chip" style="background:var(--u-hair);color:var(--u-ink2)">나만 봅니다</span></div><b class="big">' + W(sp) + '</b>'
+      + (sp ? stack(parts, sp) + legend(parts) + '<span class="sdmore">자세히 · 분류별로 보기 ›</span>' : '<span class="sub">이번 달 지출 기록이 없습니다. 아래 ＋ 기록으로 남길 수 있습니다.</span>') + '</button>'
+      + '<div class="row" style="font-size:14px"><span>수입 <b class="pos">' + W(inc) + '</b></span><button type="button" class="lnk" data-mgo="book">기록 모두 보기 ›</button></div></div>'
+      + fixedCard(fx, fxs) + babyCard(by.baby || 0) + ipCard() + assetCard()
+      + (recent.length ? '<div class="card" style="gap:4px"><b style="font-size:15px">최근 기록</b>' + recentChips() + recent.map(function (r) { return entryRow(r); }).join('') + '</div>' : '')
+      + plansBlock('me') + '<div class="grid2">' + giveTile() + '</div>' + upcoming('me') + errNote(['book', 'proj']);
+  }
+  function fixedCard(fx, total) {
+    var cnt = X.assets.filter(function (a) { return isFixed(a) && held(a); }).length;
+    if (!cnt) return '<div class="card"><div class="row"><b style="font-size:15px">고정비</b><button type="button" class="lnk" data-newfixed="fixedcost">+ 고정비</button></div><span class="sub">통신비 · 관리비 · 구독 · 대출처럼 매달 나가는 금액을 등록하면, 이번 달 지출에 함께 들어갑니다.</span></div>';
+    return '<div class="card" style="gap:6px"><div class="row"><b style="font-size:15px">' + mLabel(YM) + ' 고정비</b><b>' + W(total) + '</b></div>'
+      + (fx.length ? fx.slice(0, 6).map(function (l) { return '<button type="button" class="row" data-efixed="' + esc(l.a.id) + '" aria-label="' + esc(l.name) + ' 자세히 보기" style="border-left:0;border-right:0;border-bottom:0;background:none;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit;border-top:1px solid var(--u-hair);padding-top:8px;padding-bottom:1px"><span class="fxd sm" style="color:' + (l.loan ? 'var(--s-fam)' : 'var(--s-me)') + ';border-color:' + (l.loan ? 'var(--s-fam)' : 'var(--s-me)') + '">' + (l.a.billingDay ? '<b>' + esc(l.a.billingDay) + '</b><small>일</small>' : '<small>' + (l.loan ? '대출' : '매달') + '</small>') + '</span><span style="display:flex;flex-direction:column;min-width:0;flex:1"><b style="font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(l.name) + '</b><span class="sub">' + (l.loan ? '대출 · 월 상환액' : (l.a.billingDay ? '매달 ' + l.a.billingDay + '일' : '고정비')) + '</span></span><b style="font-size:14.5px;flex:none">' + W(l.amount) + '</b></button>'; }).join('') + (fx.length > 6 ? '<button type="button" class="lnk" data-mgo="fixed" style="align-self:flex-start">외 ' + (fx.length - 6) + '개 모두 보기 ›</button>' : '') : '<span class="sub">이번 달 금액을 입력한 고정비가 없습니다.</span>')
+      + '<div class="row"><span class="sub">위 지출 합계에 들어 있습니다</span><button type="button" class="lnk" data-mgo="fixed">고정비 관리 ›</button></div></div>';
+  }
+  function assetCard() {
+    var h = holdings(), rows = [['현금 · 예금', h.cash, 'var(--u-ok)'], ['투자', h.invest, 'var(--s-plan)'], ['물건 ' + h.things + '개 · 구매 가격', h.thingsCost, 'var(--s-me)']].filter(function (r) { return r[1] > 0; });
+    if (!X.assets.length) return '<div class="card"><div class="row"><b style="font-size:15px">내 자산</b><button type="button" class="lnk" data-newasset="1">+ 자산</button></div><span class="sub">통장 · 투자 · 보유 물건을 등록하면 여기에 모입니다.</span></div>';
+    var tot = rows.reduce(function (s, r) { return s + r[1]; }, 0);
+    return '<div class="card" style="gap:8px"><div class="row"><b style="font-size:15px">내 자산</b><button type="button" class="lnk" data-mgo="asset">자산 관리 ›</button></div>'
+      + (rows.length ? stack(rows, tot) + legend(rows) : '<span class="sub">금액을 입력한 자산이 없습니다.</span>')
+      + (h.loans ? '<div class="row" style="font-size:14px"><span>갚을 대출</span><b class="neg">' + W(h.loans) + '</b></div>' : '')
+      + '<span class="sub">물건은 구매 가격 기준입니다(감가상각은 빼지 않음).</span></div>';
+  }
+  function vFam() {
+    var sp = curSpace();
+    if (!sp || sp.kind !== 'fam') return '';
+    if (!sp.led) return famStartCard(sp) + plansBlock('fam') + upcoming('fam') + errNote(['biz', 'proj']);
+    if (sp.led !== X.pid) return '<div class="card" style="align-items:center;padding:28px"><span class="sub">' + esc(sp.name) + ' 장부를 불러오는 중입니다</span></div>';
+    var prof = X.profiles.filter(function (p) { return p.id === X.pid; })[0] || {}, owner = prof.user_id === UID;
+    var cats = {}; X.cats.forEach(function (c) { cats[c.id] = c; });
+    var mon = X.biz.filter(function (e) { return inYM(e.entry_date); }), out = 0, inn = 0, by = {};
+    mon.forEach(function (e) { var c = cats[e.category_id]; if (!c) return; if (c.kind === 'revenue') inn += +e.amount || 0; else { out += +e.amount || 0; by[c.name] = (by[c.name] || 0) + (+e.amount || 0); } });
+    var spFx = fixedSum(YM, sp.id); if (spFx) { out += spFx; by['고정비'] = (by['고정비'] || 0) + spFx; }
+    var ks = Object.keys(by).sort(function (x, y) { return by[y] - by[x]; }), parts = ks.slice(0, 4).map(function (k, i) { return [k, by[k], CATC[i]]; }), rest = ks.slice(4).reduce(function (t, k) { return t + by[k]; }, 0); if (rest) parts.push(['그 밖', rest, CATC[4]]);
+    var mem = [{ uid: prof.user_id, n: prof.user_id === UID ? (ME.name || '나') : '만든 분' }].concat((X.bizMem || []).filter(function (m) { return m.user_id && m.user_id !== prof.user_id; }).map(function (m) { return { uid: m.user_id, n: m.display_name || '구성원' }; }));
+    var who = function (uid) { if (uid === UID) return '나'; var m = mem.filter(function (x) { return x.uid === uid; })[0]; return m ? m.n : '구성원'; };
+    var selOn = !!S.fselOn, recent = selOn ? recentSort(X.biz.filter(function (e) { var c = cats[e.category_id] || {}; return c.kind !== 'revenue'; }), 'entry_date', 40) : recentSort(X.biz, 'entry_date', 8);
+    return '<div class="card"><div class="row"><span class="k">' + mLabel(YM) + ' ' + esc(sp.name) + ' 지출</span><span class="sub">함께 쓰는 사람 ' + mem.length + '명</span></div><b class="big">' + W(out) + '</b>'
+      + (out ? stack(parts, out) + legend(parts) : '<span class="sub">이 달에 이 공간에 기록한 지출이 없습니다.</span>')
+      + '<div class="row" style="font-size:14px"><span>수입 <b class="pos">' + W(inn) + '</b></span><span class="sub">이 공간에 기록한 것만 셉니다</span></div></div>'
+      + '<div class="grid2"><button type="button" class="btn ghost" data-famshare="1" data-ds-new="2026-11-20">내 장부에서 공유</button><button type="button" class="btn" data-famrec="expense" style="background:var(--s-fam);color:var(--u-on)">+ 이 공간 지출</button></div>'
+      + moveAllCard() + dupCard()
+      + '<div class="card" style="gap:4px"><div class="row"><b style="font-size:15px">최근 기록</b><span style="display:flex;gap:12px"><button type="button" class="lnk" data-fsel="toggle" data-ds-new="2026-11-22">' + (selOn ? '선택 끝' : '물건으로 넘기기') + '</button>' + (selOn ? '' : '<button type="button" class="lnk" data-famrec="revenue">+ 수입</button>') + '</span></div>' + (selOn ? '<span class="sub">' + esc(sp.name) + '의 물건으로 넘길 지출을 여러 개 고를 수 있습니다. 기록은 그대로 두고 물건만 새로 남깁니다.</span>' : recentChips())
+      + (recent.length ? recent.map(function (e) { var c = cats[e.category_id] || {}, inc = c.kind === 'revenue', sh = e.source_ref ? (e.created_by === UID ? '내 장부에서 공유' : who(e.created_by) + ' 님 장부에서 공유') : who(e.created_by) + ' 기록';
+          if (selOn) { var dn = famThingDone(e), on0 = !!(S.fsel || {})[e.id];
+            return '<button type="button" class="li" data-fsel="' + esc(e.id) + '" aria-pressed="' + on0 + '"' + (dn ? ' disabled' : '') + ' style="border:0;background:none;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit;display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--u-hair)' + (dn ? ';opacity:.5' : '') + '"><span aria-hidden="true" style="flex:none;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;' + (on0 ? 'background:var(--u-ink);color:var(--u-on)' : 'border:2px solid var(--u-hair2)') + '">' + (on0 ? '✓' : '') + '</span><span style="flex:1;min-width:0;display:flex;flex-direction:column"><b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(e.memo || c.name || '기록') + '</b><span class="sub">' + dLabel(e.entry_date) + ' · ' + esc(c.name || '') + (dn ? ' · 이미 물건으로 넘김' : '') + '</span></span><b style="flex:none">' + W(e.amount) + '</b></button>'; }
+          return noteWrap(noteBtn('biz', null, X.pid, e.id, e.memo || c.name), editBtn('data-efam', e.id, esc(e.memo || c.name || '기록'), dLabel(e.entry_date) + ' · ' + esc(c.name || '분류 없음') + ' · ' + esc(sh), '<b class="' + (inc ? 'pos' : '') + '" style="flex:none">' + (inc ? '+' : '') + W(e.amount) + '</b>', badge(c.name || '기타', e.category_id))); }).join('')
+        : '<span class="sub">아직 기록이 없습니다. 「+ 이 공간 지출」로 기록하거나, 「내 장부에서 공유」로 내 기록을 골라 올릴 수 있습니다.</span>')
+      + (selOn ? (function () { var n = Object.keys(S.fsel || {}).length; return '<button type="button" class="btn" data-fselgo="1"' + (n ? '' : ' disabled') + ' style="margin-top:10px">' + (n ? '고른 ' + n + '개를 ' + esc(sp.name) + '의 물건으로' : '넘길 지출을 고르시길 바랍니다') + '</button>'; })() : '') + '</div>'
+      + famMemCard(sp)
+      + plansBlock('fam') + upcoming('fam') + errNote(['biz', 'proj']);
+  }
+  /* 공간마다 「함께 쓰는 사람」(2026-11-20 대표 「가족 공간 B 대상자는 누구고 가족 공간 A 대상자는 누구인지 모르겠어」):
+     가족 공간의 사람은 그 공간 장부(biz_members)로만 보여 줍니다 — 대시보드 · 관리 · 설정 모두 같은 카드. 예전 「내 장부 보여 주기」(계정 전체)는 「나 › 설정」으로 옮김 */
+  /* 「공간 초대」와 「계정 연결의 장부 스위치」 차이(2026-11-20 대표 「이 설명을 시스템 안에 i 버튼으로」) — 내 계정 › 함께 쓰기의 ⓘ 와 같은 글 */
+  var SHTIP = '<b>공간 초대 · 장부의 가족 · 사업 공간</b><br>「우리 가족」 같은 공간 하나에 사람을 초대해 그 공간 장부만 함께 기록합니다. 내 「나」 장부는 「내 장부에서 공유」로 고른 기록만 올라갑니다.<br><br><b>계정 연결의 장부 스위치 · 내 계정 › 함께 쓰기</b><br>예전 방식입니다. 켜면 내 장부 전체를 그 사람에게 보여 주고(보기만), 공간과는 상관이 없습니다. 돌봄 함께 쓰기 · 주고받은 돈 공유는 이 연결을 씁니다.';
+  var SHTIP_BTN = '<button type="button" data-shtip="1" aria-label="공간 초대와 계정 연결의 차이 설명 보기" style="width:24px;height:24px;min-width:24px;border-radius:50%;border:1.5px solid var(--u-hair2);background:var(--u-surf);color:var(--u-ink2);font:700 13px/1 inherit;font-style:italic;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;position:relative" data-ds-new="2026-11-20">i</button>';
+  function shTip() { openSheet('<div class="sh-h"><b>함께 쓰는 방법 두 가지</b>' + XB + '</div><div class="card" style="gap:6px;font-size:14.5px;line-height:1.6">' + SHTIP + '</div><a class="btn ghost" href="/account.html#share" style="text-align:center">내 계정 › 함께 쓰기 열기</a>'); }
+  /* 가족 공간 사람마다 권한(2026-11-23 대표 「개선 다」 — 돌봄처럼 장부 공간도): 서버에 이미 있는 구성원 권한(biz_members.perms · biz_can · biz_member_set_perms)을 씀 — 새 SQL 없음.
+     「함께 기록」(장부 보기 · 추가 · 수정 · 삭제) 또는 「보기만」. 만든 사람만 바꾸고, 창에서 고른 뒤 「저장」을 눌러야 바뀝니다 */
+  var FAMLV = { edit: '함께 기록', view: '보기만', none: '볼 수 없음' };
+  function famLv(m) { var p = (m && m.perms) || {}; return p.entry === 'edit' ? 'edit' : (p.entry === 'view' || p.report === 'view' || p.report === 'edit') ? 'view' : 'none'; }
+  function sheetFamPerm(mid) {
+    var m = (X.bizMem || []).filter(function (x) { return x.id === mid; })[0]; if (!m) return; S.fperm = { id: mid, lv: famLv(m) === 'edit' ? 'edit' : 'view' };
+    var opt = function (v, t, d) { return '<button type="button" class="opt' + (S.fperm.lv === v ? ' on' : '') + '" data-fpermv="' + v + '" aria-pressed="' + (S.fperm.lv === v) + '" style="flex-direction:column;align-items:flex-start;gap:2px"><b>' + t + '</b><span class="sub">' + d + '</span></button>'; };
+    openSheet('<span class="grip"></span><div class="sh-h"><b>' + esc(m.display_name || '구성원') + ' · 권한</b>' + XB + '</div>'
+      + opt('edit', '함께 기록', '이 공간 장부를 보고, 기록을 추가 · 수정 · 삭제합니다.') + opt('view', '보기만', '이 공간 장부와 보고서를 보기만 합니다. 기록은 바꾸지 못합니다.')
+      + '<span class="sub">권한을 줄여도 그 사람이 이미 남긴 기록은 지우지 않습니다.</span>'
+      + '<button type="button" class="btn" data-fpermsave="1">저장</button>');
+  }
+  async function famPermSave(btn) {
+    var F = S.fperm; if (!F || S.busy) return; var m = (X.bizMem || []).filter(function (x) { return x.id === F.id; })[0]; if (!m) return;
+    var p = Object.assign({}, m.perms || {}); if (F.lv === 'edit') { p.entry = 'edit'; p.report = 'view'; } else { p.entry = 'view'; p.report = 'view'; }
+    S.busy = true; btn.disabled = true;
+    try { var r = await sb.rpc('biz_member_set_perms', { p_member: F.id, p_perms: p, p_name: null }); if (r.error) throw r.error; m.perms = p; S.busy = false; closeSheet(); render(); toast((m.display_name || '구성원') + '님 권한을 「' + FAMLV[F.lv] + '」으로 바꿨습니다'); }
+    catch (er) { S.busy = false; btn.disabled = false; toast(/NOT_MASTER/.test((er && er.message) || '') ? '공간을 만든 사람만 바꿀 수 있습니다' : '바꾸지 못했습니다'); }
+  }
+  function famMemCard(sp) {
+    if (!sp || sp.kind !== 'fam') return '';
+    if (!sp.led) return '<div class="card" style="gap:6px"><b style="font-size:16px">' + esc(sp.name) + ' · 함께 쓰는 사람</b><span class="sub">이 공간의 장부를 먼저 만들면 사람을 초대할 수 있습니다. 대시보드에서 「장부 만들기」를 누르시길 바랍니다.</span></div>';
+    if (sp.led !== X.pid) return '<div class="card" style="align-items:center;padding:20px"><span class="sub">' + esc(sp.name) + '의 사람을 불러오는 중입니다</span></div>';
+    var prof = X.profiles.filter(function (p) { return p.id === X.pid; })[0] || {}, owner = prof.user_id === UID;
+    var mem = [{ uid: prof.user_id, n: prof.user_id === UID ? (ME.name || '나') : '만든 분' }].concat((X.bizMem || []).filter(function (m) { return m.user_id && m.user_id !== prof.user_id; }).map(function (m) { return { uid: m.user_id, n: m.display_name || '구성원', mid: m.id, lv: famLv(m) }; }));
+    return '<div class="card" style="gap:0"><div class="row" style="padding-bottom:8px"><b style="font-size:15px;display:inline-flex;align-items:center;gap:6px">' + esc(sp.name) + ' · 함께 쓰는 사람 ' + mem.length + '명' + SHTIP_BTN + '</b>' + (owner ? '<button type="button" class="pill" data-addmem="fam" data-ds-new="2026-11-20">+ 추가하기</button>' : '') + '</div>'
+      + mem.map(function (m) { return DS_PEOPLE.row({ name: m.n, me: m.uid === UID && m.n !== '나', tag: m.uid === prof.user_id ? '만든 사람' : (m.mid ? FAMLV[m.lv] : ''), tone: m.uid === prof.user_id ? 'acc' : (m.lv === 'edit' ? 'ok' : 'mid'), right: owner && m.mid ? '<button type="button" class="pill" data-famperm="' + esc(m.mid) + '" data-ds-new="2026-11-23">권한</button>' : '' }); }).join('')   /* 사람 줄 모양은 장부 · 돌봄 공통(datasmith-people.js) */
+      + (owner ? pendRows() : '')
+      + (mem.length < 2 && !(owner && pendList().length) ? '<span class="sub" style="padding:8px 0;border-top:1px solid var(--u-hair)">아직 나 혼자 쓰는 공간입니다.</span>' : '')
+      + '<span class="sub" style="padding-top:8px;border-top:1px solid var(--u-hair)">여기 있는 사람만 「' + esc(sp.name) + '」 장부를 함께 봅니다. 다른 가족 공간과 사람이 섞이지 않습니다. 장부 함께 쓰기를 켜 둔 연결된 사람은 바로 추가되고, 그 밖의 분은 장부에서 「수락」을 누르면 참여합니다.</span></div>';
+  }
+  function famStartCard(sp) {
+    var nm = sp ? sp.name : '우리 가족';
+    return '<div class="card hl" style="gap:10px" data-ds-new="2026-11-20"><b style="font-size:17px">「' + esc(nm) + '」 장부 시작하기</b>'
+      + '<span class="sub">이 공간은 따로 쓰는 장부입니다. 여기서 기록한 건은 이 공간에만 남고, 초대해서 참여한 가족과 함께 씁니다. 내 장부의 기록은 「내 장부에서 공유」로 고른 건만 올라옵니다.</span>'
+      + '<button type="button" class="btn" data-famstart="1" style="background:var(--s-fam);color:var(--u-on)">이 공간 장부 만들기</button></div>';
+  }
+  var FAMCATS = [['expense', '식비'], ['expense', '생활용품'], ['expense', '주거 · 관리비'], ['expense', '공과금'], ['expense', '교통'], ['expense', '의료'], ['expense', '교육 · 육아'], ['expense', '경조사'], ['expense', '여가'], ['expense', '기타'], ['revenue', '수입']];
+  async function famStart(btn) {
+    var sp = curSpace(); if (!sp || sp.kind !== 'fam' || sp.led || S.busy) return;
+    S.busy = true; btn.disabled = true;
+    try {
+      var rp = await sb.from('biz_profiles').insert({ user_id: UID, name: String(sp.name || '우리 가족').slice(0, 60), template_key: 'family' }).select('id,name,user_id,template_key').single(); if (rp.error) throw rp.error;
+      var rc = await sb.from('biz_categories').insert(FAMCATS.map(function (c, i) { return { user_id: UID, profile_id: rp.data.id, kind: c[0], name: c[1], behavior: 'variable', sort: i }; })); if (rc.error) throw rc.error;
+      var L = spaces().filter(function (x) { return !x.virt; }).map(function (x) { return x.id === sp.id ? Object.assign({}, x, { led: rp.data.id, all: undefined }) : x; });
+      await saveSpaces(L);
+      X.profiles.push(rp.data); lsSet('semteo.pid', rp.data.id); await load(['biz']);
+      S.busy = false; render(); toast('「' + sp.name + '」 장부를 만들었습니다. 아래 「+ 추가하기」로 가족을 더할 수 있습니다');
+    } catch (e) { S.busy = false; btn.disabled = false; toast((e && e.message && /[가-힣]/.test(e.message)) ? e.message : '장부를 만들지 못했습니다'); }
+  }
+  /* 2026-11-22 대표 지시 「빌린 돈이라 이쪽에도 상환 기록 버튼」: 내 장부에서 공유한 「[빌린 돈] 이름」 · 「[빌려준 돈] 이름」 줄이면 주고받은 돈의 상환 · 돌려받기 기록 창을 바로 엽니다(남은 금액을 채움 — 저장은 이용자) */
+  function famLoanBtn(e) {
+    try {
+      if (!e || e.created_by !== UID) return '';
+      var m = /^\[(빌린 돈|빌려준 돈|대신 낸 돈)\]\s*(.+)$/.exec(String(e.memo || '').trim()); if (!m) return '';
+      var g = m[1], p = m[2].trim(), x = giveBalance().list.filter(function (y) { return y.g === g && y.p === p; })[0];
+      var left = x ? x.left : 0, lab = g === '빌린 돈' ? '상환 기록' : '돌려받은 돈 기록';
+      return '<div class="card hl" style="gap:8px" data-ds-new="2026-11-22"><div class="row"><span class="sub">' + esc(p) + ' · ' + g + '</span><span class="sub">' + (x ? (left > 0 ? '잔액 <b class="' + (g === '빌린 돈' ? 'neg' : 'pos') + '">' + W(left) + '</b>' : '모두 정리했습니다') : '주고받은 돈에 기록이 없습니다') + '</span></div>'
+        + (x && left > 0 ? '<button type="button" class="btn ghost" data-addgive="' + esc(g) + '" data-person="' + esc(p) + '" data-setdir="' + (g === '빌린 돈' ? 'out' : 'in') + '" data-amt="' + left + '">' + lab + '</button><span class="sub">주고받은 돈에 저장됩니다. 금액은 남은 금액으로 채워 두었으니 실제 금액으로 바꿔 주시길 바랍니다.</span>' : '') + '</div>';
+    } catch (er) { return ''; }
+  }
+  /* 최근 기록 줄 세우기(2026-11-22 대표 지시 「최신순을 기본으로 · 높은 · 낮은 지출순」): 최신순은 오늘까지의 날짜 중 최근 것부터(할부처럼 앞날짜 줄은 뒤로),
+     금액순은 최근 30일(오늘까지) 기록에서. 고른 것은 이 기기에 기억 */
+  function recentMode() { var m = S.rsort; if (!m) { try { m = localStorage.getItem('semteo.rsort') || 'new'; } catch (e) { m = 'new'; } } return ['new', 'hi', 'lo'].indexOf(m) >= 0 ? m : 'new'; }
+  function recentSort(arr, dk, n) {
+    var m = recentMode(), td = TODAY, from = addDays(TODAY, -30);
+    var A = (arr || []).slice(), ca = function (x) { return String(x.createdAt || x.created_at || ''); };
+    if (m === 'new') return A.sort(function (a, b) { var fa = a[dk] > td, fb = b[dk] > td; if (fa !== fb) return fa ? 1 : -1; if (fa) return a[dk] < b[dk] ? -1 : a[dk] > b[dk] ? 1 : 0; return a[dk] < b[dk] ? 1 : a[dk] > b[dk] ? -1 : (ca(a) < ca(b) ? 1 : -1); }).slice(0, n);
+    A = A.filter(function (x) { return x[dk] >= from && x[dk] <= td; });
+    return A.sort(function (a, b) { return m === 'hi' ? (+b.amount || 0) - (+a.amount || 0) : (+a.amount || 0) - (+b.amount || 0); }).slice(0, n);
+  }
+  function recentChips() { var m = recentMode(); return '<div class="chips" role="group" aria-label="최근 기록 줄 세우기" data-ds-new="2026-11-22">' + [['new', '최신순'], ['hi', '금액 큰 순'], ['lo', '금액 작은 순']].map(function (o) { return '<button type="button" data-rsort="' + o[0] + '" aria-pressed="' + (m === o[0]) + '"' + (m === o[0] ? ' class="on"' : '') + '>' + o[1] + '</button>'; }).join('') + '</div>' + (m === 'new' ? '' : '<span class="sub">최근 30일 기록에서 골랐습니다.</span>'); }
+  /* 가족 · 사업 공간의 지출 → 그 공간의 물건으로(2026-11-22 대표 지시 「가족방에 물건으로도 · 체크 복수로」): 고른 줄마다 내 물건을 하나씩 새로 만들고(ledgerSpace = 이 공간),
+     장부를 만든 공간이면 함께 쓰는 사람에게도 보이게 공유(spShare). 내 장부에서 공유한 줄은 원래 지출로 계산(할부는 묶음 총액 — assetSrc), 이미 넘긴 줄은 건너뜀. 지출 기록은 그대로 둡니다 */
+  function famBook(e) { var m = /^book:(.+)$/.exec(e.source_ref || ''); return m && e.created_by === UID ? X.book.filter(function (x) { return x.id === m[1]; })[0] : null; }
+  function famThingDone(e) { var r = famBook(e); return X.assets.some(function (a) { return a.srcBiz === e.id || (r && a.srcBook === r.id); }); }
+  async function famToThings(btn) {
+    if (S.busy) return; var ids = Object.keys(S.fsel || {}); if (!ids.length) return;
+    var now = new Date().toISOString(), ops = [], made = [];
+    ids.forEach(function (id) { var e = X.biz.filter(function (x) { return x.id === id; })[0]; if (!e || famThingDone(e)) return;
+      var r = famBook(e), src = r ? assetSrc(r) : { name: String(e.memo || '물건').slice(0, 60), price: +e.amount || 0, date: e.entry_date };
+      var v = { id: 'asset_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8), srcBiz: e.id, workspaceId: wsId(), name: src.name, category: 'other', quantity: 1, status: 'in_use', isPackage: false, purchasePrice: src.price, purchaseDate: src.date, ledgerSpace: S.spid, createdAt: now, updatedAt: now, createdBy: UID, updatedBy: UID };
+      if (r) v.srcBook = r.id; ops.push(['assets', v.id, v]); made.push(v); });
+    if (!made.length) { S.fsel = {}; render(); return toast('고른 지출은 이미 물건으로 넘겼습니다'); }
+    S.busy = true; btn.disabled = true;
+    try {
+      await syncOps(ops); made.forEach(function (v) { X.assets.push(v); });
+      for (var i = 0; i < made.length; i++) { try { await spShare('asset', made[i].id, S.spid, { n: made[i].name, c: made[i].category, d: made[i].purchaseDate || null, p: made[i].purchasePrice || 0 }); } catch (e2) {} }
+      S.busy = false; S.fsel = {}; S.fselOn = false; render(); toast(made.length + '개를 물건으로 남겼습니다. 아래 「이 공간의 물건」에서 분류 · 내용연수를 수정할 수 있습니다');
+    } catch (er) { S.busy = false; btn.disabled = false; toast('저장하지 못했습니다'); }
+  }
+  function famForm(kind, e) {
+    var cats = X.cats.filter(function (c) { return (kind === 'revenue' ? c.kind === 'revenue' : c.kind !== 'revenue') && (!c.archived || (e && c.id === e.category_id)); });
+    if (!cats.length) return toast('이 공간에 분류가 없습니다');
+    S.edit = e ? e.id : null;
+    openSheet('<span class="grip"></span><div class="sh-h"><b>' + esc(curSpace() ? curSpace().name : '') + ' · ' + (kind === 'revenue' ? '수입' : '지출') + (e ? ' 수정' : ' 기록') + '</b>' + XB + '</div>'
+      + F('fCat', '분류', '<select id="fCat" class="sel">' + cats.map(function (c) { return '<option value="' + c.id + '"' + (e && c.id === e.category_id ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('') + '</select>')
+      + '<div class="grid2">' + F('fAmt', '금액', e ? numIn('fAmt', e.amount) : amountIn()) + F('fDate', '날짜', e ? '<input id="fDate" type="date" value="' + esc(e.entry_date) + '">' : dateIn()) + '</div>'
+      + F('fMemo', '메모 (선택)', '<input id="fMemo" type="text" maxlength="200" autocomplete="off" value="' + esc(e && e.memo || '') + '">')
+      + (e && e.source_ref ? '<span class="sub">' + (e.created_by === UID ? '내 장부에서 공유한 기록입니다. 내 장부에서 수정하면 여기도 함께 바뀝니다.' : '다른 분의 장부에서 공유된 기록입니다.') + '</span>' : '')
+      + (e && e.source_ref && e.created_by === UID && /^book:/.test(e.source_ref) ? '<button type="button" class="btn ghost" data-moveone="' + esc(e.source_ref.slice(5)) + '" data-ds-new="2026-11-22">내 장부에서 빼고 이 공간으로 이전</button>' : '')
+      + famLoanBtn(e)
+      + '<button type="button" class="btn" data-famsave="' + kind + '">저장</button>'
+      + (e ? '<button type="button" class="lnk" data-famdel="1" style="align-self:center;color:var(--u-err)">' + (e.source_ref && e.created_by === UID ? '이 공간에서 공유 취소' : '삭제') + '</button>' : '')
+      + '<span class="sub" style="text-align:center">이 공간의 장부에만 저장됩니다.</span>');
+  }
+  async function famSave(btn) {
+    if (S.busy) return; var a = +String(val('fAmt') || '').replace(/[^0-9]/g, '') || 0, d = val('fDate');
+    if (!a) return toast('금액을 숫자로 입력해 주시길 바랍니다'); if (!okDate(d)) return toast('날짜를 선택해 주시길 바랍니다');
+    S.busy = true; btn.disabled = true;
+    try {
+      var prof = X.profiles.filter(function (x) { return x.id === X.pid; })[0], ch = { category_id: val('fCat'), entry_date: d, amount: a, memo: val('fMemo') || null };
+      var cols = 'id,category_id,entry_date,amount,memo,created_by' + (X.srcOk ? ',source_ref' : '');
+      if (S.edit) { var e = X.biz.filter(function (x) { return x.id === S.edit; })[0]; var ru = await sb.from('biz_entries').update(ch).eq('id', S.edit).select(cols).single(); if (ru.error) throw ru.error; Object.assign(e, ru.data); }
+      else { var ri = await sb.from('biz_entries').insert(Object.assign({ user_id: prof ? prof.user_id : UID, profile_id: X.pid, created_by: UID }, ch)).select(cols).single(); if (ri.error) throw ri.error; X.biz.push(ri.data); }
+      S.busy = false; closeSheet(); render(); toast('저장했습니다');
+    } catch (er) { S.busy = false; btn.disabled = false; toast(/row-level|permission|42501/.test((er && er.message) || '') ? '이 공간에 기록할 권한이 없습니다' : '저장하지 못했습니다'); }
+  }
+  async function famDel(btn) {
+    if (!btn.getAttribute('data-sure')) { btn.setAttribute('data-sure', '1'); btn.textContent = '한 번 더 누르면 이 공간에서 삭제합니다'; return; }
+    if (S.busy) return; S.busy = true; btn.disabled = true;
+    try { var tf0 = X.biz.filter(function (x) { return x.id === S.edit; }); var r = await sb.from('biz_entries').delete().eq('id', S.edit).select('id'); if (r.error) throw r.error; if (!r.data || !r.data.length) throw new Error('삭제할 권한이 없습니다'); trashPut('biz', tf0, curSpace() ? curSpace().name : '', X.pid);
+      X.biz = X.biz.filter(function (x) { return x.id !== S.edit; }); S.busy = false; closeSheet(); render(); toast('이 공간에서 삭제했습니다. 내 장부의 기록은 그대로입니다'); }
+    catch (er) { S.busy = false; btn.disabled = false; toast((er && er.message && /[가-힣]/.test(er.message)) ? er.message : '삭제하지 못했습니다'); }
+  }
+  /* 내 장부에서 공유: 고른 기록만 그 공간 장부에 복사해 올립니다. 분류는 이름이 같은 분류, 없으면 「기타」(수입은 「수입」) */
+  function sharePick(pid) {
+    var sp = spaces().filter(function (x) { return ledOf(x) === pid; })[0];
+    if (!X.srcOk) return toast('공유 기능을 준비하고 있습니다. 서버 준비가 끝나면 쓸 수 있습니다');
+    var done = {}; if (pid === X.pid) X.biz.forEach(function (e) { if (e.source_ref) done[e.source_ref.slice(5)] = 1; });
+    var from = monthStart(YM, 2), rows = X.book.filter(function (r) { return r.date >= from && r.category !== 'bizexp'; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+    S.share = { pid: pid, sel: {}, mode: 'copy' };
+    openSheet('<span class="grip"></span><div class="sh-h"><b>' + esc(sp ? sp.name : '공간') + '에 공유</b>' + XB + '</div>'
+      + '<span class="sub">내 장부에서 이 공간에 보일 기록만 고릅니다. 고른 기록은 이 공간 사람들이 봅니다. 내 장부에서 수정 · 삭제하면 여기도 함께 바뀝니다.</span>'
+      + '<div class="seg2" role="group" aria-label="공유 또는 이전"><button type="button" data-shmode="copy" class="on">공유 (내 장부에도 남김)</button><button type="button" data-shmode="move">이전 (이 공간으로 옮김)</button></div>'
+      + '<input id="shQ" type="search" placeholder="검색 — 메모 · 분류" aria-label="공유할 기록 검색" style="width:100%;min-height:46px;border-radius:14px;border:1px solid var(--u-hair2);padding:0 14px;background:var(--u-surf);color:var(--u-ink);font:inherit;font-size:16px">'
+      + '<div id="shList" class="list">' + (rows.length ? rows.map(function (r) { var inc = r.kind === 'income', on = done[r.id];
+          return '<button type="button" class="li" data-shpick="' + esc(r.id) + '" data-q="' + esc(((r.memo || '') + ' ' + (CATN[r.category] || '')).toLowerCase()) + '" aria-pressed="false"' + (on ? ' disabled' : '') + ' style="border:0;background:none;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit' + (on ? ';opacity:.55' : '') + '"><span class="bdg shck" aria-hidden="true" style="background:none;border:2px solid var(--u-hair2)"></span><span class="t"><b style="font-size:15px">' + esc(r.memo || CATN[r.category] || '기록') + '</b><span class="sub">' + dLabel(r.date) + ' · ' + esc(CATN[r.category] || '') + (on ? ' · 이미 공유함' : '') + '</span></span><b class="' + (inc ? 'pos' : '') + '" style="flex:none">' + (inc ? '+' : '') + W(r.amount) + '</b></button>'; }).join('') : '<span class="sub">최근 3개월 내 장부 기록이 없습니다.</span>') + '</div>'
+      + '<button type="button" class="btn" data-shgo="1" disabled>고른 기록 공유</button>', true);
+  }
+  function sharePaint() {
+    var n = Object.keys(S.share.sel).length, b = document.querySelector('[data-shgo]'); if (b) { b.disabled = !n; var mv = S.share.mode === 'move'; b.textContent = n ? '고른 ' + n + '건 ' + (mv ? '이전' : '공유') : (mv ? '고른 기록 이전' : '고른 기록 공유'); }
+    [].forEach.call(document.querySelectorAll('[data-shpick]'), function (x) { var on = !!S.share.sel[x.getAttribute('data-shpick')], ck = x.querySelector('.shck'); x.setAttribute('aria-pressed', on);
+      if (ck) { ck.style.cssText = on ? 'background:var(--u-ink);color:var(--u-on);display:grid;place-items:center' : 'background:none;border:2px solid var(--u-hair2)'; ck.innerHTML = on ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>' : ''; } });
+  }
+  document.addEventListener('input', function (e) { if (e.target && e.target.id === 'shQ') { var q = (e.target.value || '').trim().toLowerCase(); [].forEach.call(document.querySelectorAll('[data-shpick]'), function (x) { x.hidden = !!q && x.getAttribute('data-q').indexOf(q) < 0; }); } }, true);
+  async function shareTo(pid, ids) {
+    var rc = await sb.from('biz_categories').select('id,kind,name,archived').eq('profile_id', pid); if (rc.error) throw rc.error;
+    var cs = (rc.data || []).filter(function (c) { return !c.archived; }), pf = X.profiles.filter(function (p) { return p.id === pid; })[0];
+    var pick = function (r) { var inc = r.kind === 'income', nm = CATN[r.category] || '', same = cs.filter(function (c) { return c.name === nm && (inc ? c.kind === 'revenue' : c.kind !== 'revenue'); })[0];
+      return same || cs.filter(function (c) { return inc ? c.kind === 'revenue' : c.name === '기타' && c.kind !== 'revenue'; })[0] || cs.filter(function (c) { return inc ? c.kind === 'revenue' : c.kind !== 'revenue'; })[0]; };
+    var rows = ids.map(function (id) { var r = X.book.filter(function (x) { return x.id === id; })[0]; if (!r) return null; var c = pick(r); if (!c) return null;
+      return { user_id: pf ? pf.user_id : UID, profile_id: pid, category_id: c.id, entry_date: r.date, amount: Math.round(+r.amount || 0), memo: (r.memo || CATN[r.category] || '').slice(0, 200) || null, created_by: UID, source_ref: 'book:' + r.id }; }).filter(Boolean);
+    if (!rows.length) throw new Error('공유할 기록의 분류를 이 공간에서 찾지 못했습니다');
+    var ex = await sb.from('biz_entries').select('source_ref').eq('profile_id', pid).in('source_ref', rows.map(function (x) { return x.source_ref; })); if (ex.error) throw ex.error;
+    var have = {}; (ex.data || []).forEach(function (x) { have[x.source_ref] = 1; }); rows = rows.filter(function (x) { return !have[x.source_ref]; }); if (!rows.length) return 0;
+    var ri = await sb.from('biz_entries').insert(rows).select('id,category_id,entry_date,amount,memo,created_by,source_ref'); if (ri.error) throw ri.error;
+    if (pid === X.pid) (ri.data || []).forEach(function (e) { if (!X.biz.some(function (x) { return x.id === e.id; })) X.biz.push(e); });
+    return (ri.data || []).length;
+  }
+  /* 이전(2026-11-22 대표 「공유면 복제, 이전은 내 기록에서 아예 가족 기록으로」): 공간 장부의 내 공유 줄을 공간 기록으로 바꾸고(source_ref 비움 — 더는 내 장부를 따라가지 않음),
+     내 장부의 원래 줄은 지웁니다. 그래서 「나」와 공간에 같은 돈이 두 번 보이지 않습니다. 이용자가 「이전」을 직접 눌렀을 때만 */
+  async function moveShared(pid, bookIds) {
+    bookIds = (bookIds || []).filter(Boolean); if (!bookIds.length) return 0;
+    var refs = bookIds.map(function (id) { return 'book:' + id; });
+    var rs = await sb.from('biz_entries').select('id,source_ref').eq('profile_id', pid).eq('created_by', UID).in('source_ref', refs); if (rs.error) throw rs.error;
+    var have = rs.data || []; if (!have.length) return 0;
+    var ru = await sb.from('biz_entries').update({ source_ref: null }).in('id', have.map(function (x) { return x.id; })).eq('created_by', UID).select('id'); if (ru.error) throw ru.error;
+    var moved = {}; (ru.data || []).forEach(function (x) { moved[x.id] = 1; });
+    X.biz.forEach(function (e) { if (moved[e.id]) e.source_ref = null; });
+    /* 공간 쪽 바꾸기가 된 줄만 내 장부에서 지웁니다(안 된 줄은 그대로 둠) */
+    var gone = have.filter(function (x) { return moved[x.id]; }).map(function (x) { return x.source_ref.slice(5); });
+    if (!gone.length) return 0;
+    for (var i = 0; i < gone.length; i += 40) { await syncOps(gone.slice(i, i + 40).map(function (id) { return ['book', id, null, true]; })); }
+    X.book = X.book.filter(function (r) { return gone.indexOf(r.id) < 0; });
+    return (ru.data || []).length;
+  }
+  function myShared(pid) { return (pid === X.pid ? X.biz : []).filter(function (e) { return e.source_ref && /^book:/.test(e.source_ref) && e.created_by === UID && X.book.some(function (r) { return 'book:' + r.id === e.source_ref; }); }); }
+  /* 공간 대시보드 위: 내 장부와 겹치는(공유한) 줄이 있으면 한 번에 이전 — 두 번 눌러야 실행 */
+  /* 겹친 것 같은 기록(2026-11-23 대표 「개선 필요한 건 다」): 이 공간 장부의 지출과 내 장부(「나」)의 지출이 같은 날 · 같은 금액이고 서로 이어져 있지 않으면 알려 줌.
+     「내 장부에서 빼기」(두 번 눌러야 · 휴지통에 보관) 또는 「겹친 게 아님」(이 기기에서 다시 묻지 않음). 저절로 지우지 않음 */
+  function dupIgnKey() { return 'semteo.dupign.' + (UID || 'x'); }
+  function dupIgn() { try { return JSON.parse(localStorage.getItem(dupIgnKey()) || '{}') || {}; } catch (e) { return {}; } }
+  function dupPairs() {
+    if (!X.pid) return []; var ign = dupIgn(), from = monthStart(YM, 2), linked = {}, used = {};
+    X.biz.forEach(function (e) { if (e.source_ref && /^book:/.test(e.source_ref)) linked[e.source_ref.slice(5)] = 1; });
+    var out = [];
+    X.biz.forEach(function (e) {
+      var k = catKind(e.category_id); if (k !== 'expense' && k !== 'cogs') return; if (e.source_ref || !e.entry_date || String(e.entry_date) < from || !(+e.amount > 0)) return;
+      var r = X.book.filter(function (b) { return b.kind === 'expense' && !linked[b.id] && !used[b.id] && b.date === String(e.entry_date).slice(0, 10) && +b.amount === +e.amount && !ign[b.id + '|' + e.id]; })[0];
+      if (r) { used[r.id] = 1; out.push({ b: r, e: e }); }
+    });
+    return out;
+  }
+  function dupCard() {
+    var L = dupPairs(); if (!L.length) return '';
+    return '<div class="card" style="gap:8px" data-ds-new="2026-11-23"><b style="font-size:15px">겹친 것 같은 기록 ' + L.length + '건</b><span class="sub">이 공간 장부와 내 장부(「나」)에 같은 날 · 같은 금액 지출이 따로 있습니다. 같은 지출이면 「내 장부에서 빼기」를 누르시길 바랍니다(지운 기록은 휴지통에서 30일 동안 되살릴 수 있습니다).</span>'
+      + '<div class="list">' + L.slice(0, 8).map(function (p) {
+        return '<div class="li" style="gap:8px;flex-wrap:wrap"><span class="t"><b style="font-size:14.5px">' + esc(p.b.memo || CATN[p.b.category] || '지출') + ' · ' + W(+p.b.amount) + '</b><span class="sub">' + dLabel(p.b.date) + ' · 이 공간: ' + esc(p.e.note || p.e.memo || '기록') + '</span></span>'
+          + '<span style="display:flex;gap:6px"><button type="button" class="pill" data-dupign="' + esc(p.b.id + '|' + p.e.id) + '">겹친 게 아님</button><button type="button" class="pill" data-dupdel="' + esc(p.b.id) + '">내 장부에서 빼기</button></span></div>'; }).join('') + '</div></div>';
+  }
+  async function dupDel(btn) {
+    var id = btn.getAttribute('data-dupdel'); if (S.busy) return;
+    if (btn.getAttribute('data-armed') !== '1') { btn.setAttribute('data-armed', '1'); btn.textContent = '한 번 더 누르면 뺍니다'; return; }
+    var r0 = X.book.filter(function (r) { return r.id === id; }); if (!r0.length) return;
+    S.busy = true; btn.disabled = true;
+    try { await syncOp('book', id, null, true); trashPut('book', r0, '겹친 기록'); X.book = X.book.filter(function (r) { return r.id !== id; }); await shareFollow(id, null, true); S.busy = false; render(); toast('내 장부에서 뺐습니다. 휴지통에서 되살릴 수 있습니다'); }
+    catch (er) { S.busy = false; btn.disabled = false; toast((er && er.message && /[가-힣]/.test(er.message)) ? er.message : '빼지 못했습니다'); }
+  }
+  function moveAllCard() {
+    var L = myShared(X.pid); if (!L.length || !X.pid) return '';
+    var sum = L.reduce(function (t, e) { return t + (+e.amount || 0); }, 0);
+    return '<div class="card hl" style="gap:8px" data-ds-new="2026-11-22"><b style="font-size:15px">내 장부와 겹치는 기록 ' + L.length + '건 · ' + W(sum) + '</b><span class="sub">「내 장부에서 공유」로 올린 기록은 「나」와 이 공간에 함께 보여 합계가 두 번 셀 수 있습니다. 이전하면 내 장부에서 빠지고 이 공간 기록으로만 남습니다.</span><button type="button" class="btn ghost" data-moveall="' + esc(X.pid) + '">모두 이 공간으로 이전</button></div>';
+  }
+  /* 내 장부에서 수정 · 삭제하면 내가 공유해 올린 것도 따라갑니다(내가 올린 줄만) */
+  /* 계획에 불러온 지출도 따라 바뀜(2026-11-20 대표 「ㅇㅇ」): 장부 줄을 고치면 그 줄을 불러온 계획 지출(note 'book:번호')의 이름 · 금액 · 날짜도 같이,
+     장부 줄을 삭제하면 계획의 그 줄도 함께 뺍니다(이용자가 장부에서 직접 두 번 눌러 삭제했을 때만) */
+  function planLinked(id) { return X.items.filter(function (i) { return i.note === 'book:' + id && i.link_svc === 'asset'; }); }
+  async function planFollow(id, r, gone) {
+    var ls = planLinked(id); if (!ls.length) return 0;
+    try {
+      var ref = 'book:' + id;
+      if (gone) { var d0 = await sb.from('ds_proj_items').delete().eq('note', ref).eq('link_svc', 'asset').select('id'); if (d0.error) throw d0.error; var gid = (d0.data || []).map(function (x) { return x.id; }); X.items = X.items.filter(function (i) { return gid.indexOf(i.id) < 0; }); return gid.length; }
+      var up = { title: String(r.memo || CATN[r.category] || '지출').slice(0, 120), amount: Math.round(+r.amount || 0), due_on: r.date };
+      var u0 = await sb.from('ds_proj_items').update(up).eq('note', ref).eq('link_svc', 'asset').select('id'); if (u0.error) throw u0.error;
+      var uid0 = (u0.data || []).map(function (x) { return x.id; }); X.items.forEach(function (i) { if (uid0.indexOf(i.id) >= 0) Object.assign(i, up); }); return uid0.length;
+    } catch (e) { toast('계획에 불러온 줄은 바꾸지 못했습니다. 계획 화면에서 확인해 주시길 바랍니다'); return 0; }
+  }
+  async function shareFollow(id, r, gone) {
+    await planFollow(id, r, gone);
+    if (!X.srcOk || !id) return;
+    try {
+      var q = sb.from('biz_entries'); var ref = 'book:' + id;
+      if (gone) await q.delete().eq('source_ref', ref).eq('created_by', UID);
+      else await q.update({ entry_date: r.date, amount: Math.round(+r.amount || 0), memo: (r.memo || CATN[r.category] || '').slice(0, 200) || null }).eq('source_ref', ref).eq('created_by', UID);
+      X.biz.forEach(function (e) { if (e.source_ref === ref && e.created_by === UID && !gone) { e.entry_date = r.date; e.amount = r.amount; e.memo = r.memo || CATN[r.category] || null; } });
+      if (gone) X.biz = X.biz.filter(function (e) { return !(e.source_ref === ref && e.created_by === UID); });
+    } catch (e) {}
+  }
+  function weeks(ym) {
+    var out = [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0]];
+    X.biz.forEach(function (e) { if (!inYM(e.entry_date, ym)) return; var w = Math.min(4, Math.floor((+e.entry_date.slice(8, 10) - 1) / 7)), k = catKind(e.category_id); if (k === 'revenue') out[w][0] += +e.amount; else if (k) out[w][1] += +e.amount; });
+    if (!out[4][0] && !out[4][1]) out.pop();
+    return out;
+  }
+  function vStore() {
+    if (X.err.biz && !X.profiles.length) return errNote(['biz']);
+    if (!X.pid) return noBiz() + plansBlock('store');
+    var rv = bizRev(), cs = bizCost(), wk = weeks(YM), mx = Math.max.apply(null, wk.map(function (w) { return Math.max(w[0], w[1]); }).concat([1]));
+    var bars = wk.map(function (w) { return '<div style="display:flex;gap:4px;align-items:flex-end;justify-content:center;height:100%"><span style="width:14px;height:' + PCT(w[0], mx) + '%;background:var(--s-store);border-radius:4px 4px 0 0"></span><span style="width:14px;height:' + PCT(w[1], mx) + '%;background:var(--s-store-2);border-radius:4px 4px 0 0"></span></div>'; }).join('');
+    var prof = X.profiles.filter(function (p) { return p.id === X.pid; })[0] || {}, taken = drawTaken();
+    return moveAllCard() + dupCard() + '<div class="card"><div class="row"><b style="font-size:15px">' + esc(prof.name || '내 사업') + '</b><span class="sub">' + mLabel(YM) + '</span></div><div class="grid2 kv3" style="grid-template-columns:repeat(3,minmax(0,1fr))"><span style="display:flex;flex-direction:column"><span class="sub">매출</span><b class="mid">' + W(rv) + '</b></span><span style="display:flex;flex-direction:column"><span class="sub">비용</span><b class="mid">' + W(cs) + '</b></span><span style="display:flex;flex-direction:column"><span class="sub">손익</span><b class="mid" style="color:' + (rv - cs < 0 ? 'var(--u-err)' : 'var(--s-store)') + '">' + W(rv - cs) + '</b></span></div>'
+      + '<div role="img" aria-label="주별 매출과 비용" style="display:grid;grid-template-columns:repeat(' + wk.length + ',minmax(0,1fr));gap:10px;align-items:end;height:110px;border-bottom:1px solid var(--u-hair);padding:0 6px">' + bars + '</div>'
+      + '<div style="display:grid;grid-template-columns:repeat(' + wk.length + ',minmax(0,1fr));font-size:12px;color:var(--u-ink2);text-align:center">' + wk.map(function (w, i) { return '<span>' + (i + 1) + '주</span>'; }).join('') + '</div>'
+      + '<div class="legend" style="grid-template-columns:auto auto;justify-content:start;gap:4px 14px"><span><b style="background:var(--s-store)"></b>매출</span><span><b style="background:var(--s-store-2)"></b>비용</span></div>'
+      + '<button type="button" class="lnk" data-mgo="biz" style="align-self:flex-start">기록 모두 보기 ›</button></div>' + profitCard()
+      + (function () { var dl = drawList(YM);   /* 인출은 할 때마다 한 줄씩 쌓입니다(2026-11-20 대표 「인출 내역도 쌓이는 거 맞지」) */
+        return '<div class="card"><b class="mid">생활비 인출</b><div class="row"><span>이번 달 내 장부 반영액</span><b>' + W(taken) + '</b></div>'
+          + (dl.length ? '<div class="list" data-ds-new="2026-11-20">' + dl.map(function (r) { return '<button type="button" class="li" data-drawed="' + esc(r.id) + '" style="border:0;background:none;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit"><span class="t"><span style="font-size:15px">' + esc(dLabel(r.date)) + ' 인출</span><span class="sub">내 장부 수입 · 사업소득</span></span><b>' + W(r.amount) + '</b></button>'; }).join('') + '</div>' : '')
+          + '<span class="sub">사업 비용으로 세지 않고, 내 장부 수입으로 한 번만 남깁니다. <b>기록만 남기며, 실제 계좌에서 돈이 빠져나가지 않습니다.</b> 함께 쓰는 사업 구성원도 각자 자기 장부에 기록합니다(서로의 인출은 보이지 않습니다).</span><button type="button" class="btn" data-draw="1">인출 기록</button></div>'; })()
+      + plansBlock('store') + upcoming('store') + errNote(['biz']);
+  }
+  /* 영업이익: 매출 − 원가 − 비용(매출·손익과 같은 나눔) */
+  function profitCard() {
+    var rv = bizRev(), cg = bizSum(YM, ['cogs']), ex = bizSum(YM, ['expense']), gp = rv - cg, op = gp - ex;
+    var row = function (l, v, b, c) { return '<div class="row" style="border-top:1px solid var(--u-hair);padding-top:8px"><span' + (b ? ' style="font-weight:800"' : '') + '>' + l + '</span><b style="' + (c ? 'color:' + c : '') + '">' + W(v) + '</b></div>'; };
+    var by = {}; X.biz.forEach(function (e) { if (!inYM(e.entry_date)) return; var c = X.cats.filter(function (x) { return x.id === e.category_id; })[0]; if (!c || c.kind === 'revenue') return; by[c.name] = (by[c.name] || 0) + +e.amount; });
+    var top = Object.keys(by).sort(function (a, b) { return by[b] - by[a]; }).slice(0, 4);
+    return '<div class="card" style="gap:6px"><b style="font-size:15px">' + mLabel(YM) + ' 영업이익</b>' + row('매출', rv) + row('원가', -cg) + row('매출총이익', gp, true) + row('비용', -ex) + row('영업이익', op, true, op < 0 ? 'var(--u-err)' : 'var(--s-store)')
+      + (rv ? '<span class="sub">영업이익률 ' + Math.round(op / rv * 100) + '%</span>' : '')
+      + (top.length ? '<span class="sub" style="margin-top:4px">지출 상위 분류: ' + top.map(function (k) { return esc(k) + ' ' + W(by[k]); }).join(' · ') + '</span>' : '')
+      + '<span class="sub">세금은 넣지 않은 금액입니다(참고용).</span></div>';
+  }

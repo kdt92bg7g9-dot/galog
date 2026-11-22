@@ -1,3 +1,7 @@
+## v3.53.400 — Ledger stability (2026-11-23)
+
+- We reorganized the Ledger's internals so it's safer to update and test. Your screens and records stay the same.
+
 ## v3.53.399 — Per-person access in family spaces (2026-11-23)
 
 - Whoever created a family space can now set each member to "Can record" or "View only". Tap Access next to a person in "People in this space".

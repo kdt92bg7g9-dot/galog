@@ -1,3 +1,7 @@
+## v3.53.400 (2026-11-23, 대표 「휴지통 약관 개정해야 되면 드롭 · 장부 코드 이제 나눠줘」)
+- 장부 코드 나누기: ledger/app.js(4,393줄)를 머리글 자리에서 덩어리 18개(ledger/parts/00-head … 17-click)로 나눔. scripts/build-ledger.js — 기본(parts → app.js) · --from-app(app.js → parts) · --check(다르면 멈춤, pages.yml 배포 전 단계). 이어 붙이면 원래와 글자 하나까지 같음(cmp 확인) — 화면 · 동작 변화 없음. ledger/parts 는 배포에서 뺌. CLAUDE.md 맨 위 체크리스트에 「장부 코드는 ledger/parts 를 고친다」.
+- 휴지통 서버 보관: 드롭(처리방침 개정이 필요해서) — 이 기기 30일 그대로. docs/TRASH-SERVER-PLAN.md 에 결정 한 줄.
+
 ## v3.53.399 (2026-11-23, 대표 「1~9 다」 ⑤)
 - ⑤ 장부 가족 공간 사람별 권한: 서버에 이미 있는 biz_members.perms · biz_can(entry · report view/edit) · biz_member_set_perms 를 그대로 씀 — 새 SQL · 운영 실행 없음. famMemCard 에 사람마다 딱지(함께 기록 · 보기만) + 만든 사람에게만 「권한」 단추 → sheetFamPerm(고르고 「저장」) → famPermSave. 함께 기록 = entry edit(추가 · 수정 · 삭제) + report view, 보기만 = entry view + report view. 서버는 권한을 단계 둘(보기 · 편집)로만 나눠, 추가 · 수정 · 삭제를 따로 나누려면 새 SQL 이 필요(다음 차례). DS_PEOPLE.row 에 right(끝 단추) 칸.
 - ⑥ 휴지통 계정 보관은 처리방침(보관 기간) 결정이 먼저라 준비 메모만: docs/TRASH-SERVER-PLAN.md.

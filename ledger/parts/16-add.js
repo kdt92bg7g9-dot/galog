@@ -1,0 +1,115 @@
+  /* ---------- 저장 (새 기록만 더함) ---------- */
+  function val(id) { var e = $(id); return e ? String(e.value || '').trim() : ''; }
+  function amt() { var n = Number(val('fAmt').replace(/[^0-9]/g, '')); return Number.isSafeInteger(n) && n > 0 ? n : 0; }
+  function okDate(d) { return /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= '1990-01-01' && d <= '2100-12-31'; }
+  /* 연결이 끊겨도 기록이 사라지지 않게(2026-11-23 대표 「개선 다」): 새 장부 기록을 보낼 때 인터넷이 끊겨 있으면 이 기기에 잠시 담아 두고(계정마다 localStorage),
+     연결되면 저절로 보냅니다. 서버에 이미 있으면(같은 번호) 다시 만들지 않습니다. 담아 둔 동안에도 화면 합계에는 들어갑니다 */
+  function obKey() { return 'semteo.outbox.' + (UID || 'x'); }
+  function obList() { try { return JSON.parse(localStorage.getItem(obKey()) || '[]') || []; } catch (e) { return []; } }
+  function obSave(L) { try { localStorage.setItem(obKey(), JSON.stringify(L.slice(-300))); } catch (e) {} }
+  function netErr(e) { var m = String((e && (e.message || e.details)) || e || ''); return (typeof navigator !== 'undefined' && navigator.onLine === false) || /failed to fetch|networkerror|load failed|network request failed|fetch failed|timeout|aborted/i.test(m); }
+  function obMerge() { var have = {}; X.book.forEach(function (r) { have[r.id] = 1; }); obList().forEach(function (r) { if (r && r.id && !have[r.id]) X.book.push(r); }); }
+  var obBusy = false;
+  async function obFlush() {
+    var L = obList(); if (!L.length || obBusy || !sb || (typeof navigator !== 'undefined' && navigator.onLine === false)) return;
+    obBusy = true; var sent = 0, left = [];
+    for (var i = 0; i < L.length; i++) {
+      var row = L[i];
+      try {
+        var r = await AS().rpc('sync_account_changes', { ops: [{ collection: 'book', id: row.id, value: row, deleted: false, base: 0, change_id: uuid() }] });
+        if (r.error) { if (netErr(r.error)) { left = left.concat(L.slice(i)); break; } throw r.error; }
+        var e0 = r.data && r.data.entries && r.data.entries['book/' + row.id]; if (e0) X.rev['book/' + row.id] = e0.revision; sent++;
+      } catch (er) { if (netErr(er)) { left = left.concat(L.slice(i)); break; } sent++; /* 서버가 받지 않은 줄(이미 있음 등)은 담아 둔 목록에서만 뺌 — 화면의 줄은 다음 불러오기 때 서버 기준으로 */ }
+    }
+    obSave(left); obBusy = false;
+    if (sent) { try { render(); } catch (e) {} toast('연결이 끊겼을 때 담아 둔 기록 ' + sent + '건을 보냈습니다'); }
+  }
+  function obCard() { var n = obList().length; return n ? '<div class="card hl" style="gap:6px" data-no-report><b style="font-size:15px">보내지 못한 기록 ' + n + '건</b><span class="sub">인터넷이 끊겼을 때 기록한 것을 이 기기에 담아 두었습니다. 연결되면 저절로 보냅니다.</span><button type="button" class="pill" data-obgo="1" style="align-self:flex-start">지금 보내기</button></div>' : ''; }
+  window.addEventListener('online', function () { setTimeout(obFlush, 800); });
+  setInterval(function () { if (obList().length) obFlush(); }, 60000);
+  async function addBook(kind, date, amount, category, memo, extra) {
+    var id = 'bk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+    var row = { id: id, type: 'entry', kind: kind, date: date, amount: Math.round(amount), category: category, createdAt: new Date().toISOString() };
+    if (extra && extra.pay) row.pay = extra.pay; if (extra && extra.payFrom) row.payFrom = extra.payFrom; if (extra && extra.pay === 'card' && ckName(extra.cardKind)) row.cardKind = extra.cardKind; if (extra && extra.fromAsset) row.fromAsset = String(extra.fromAsset).slice(0, 100);
+    memo = (memo || '').slice(0, 80); if (memo) row.memo = memo;
+    var r;
+    try { r = await AS().rpc('sync_account_changes', { ops: [{ collection: 'book', id: id, value: row, deleted: false, base: 0, change_id: uuid() }] }); }
+    catch (ne) { if (netErr(ne)) { var Lo = obList(); Lo.push(row); obSave(Lo); X.book.push(row); setTimeout(function () { toast('인터넷이 끊겨 이 기기에 담아 두었습니다. 연결되면 저절로 보냅니다'); }, 400); return row; } throw ne; }
+    if (r.error) { if (netErr(r.error)) { var Lo2 = obList(); Lo2.push(row); obSave(Lo2); X.book.push(row); setTimeout(function () { toast('인터넷이 끊겨 이 기기에 담아 두었습니다. 연결되면 저절로 보냅니다'); }, 400); return row; } throw r.error; }
+    if (r.data && r.data.conflicts && r.data.conflicts.length) throw new Error('장부에 같은 기록이 있어 저장하지 않았습니다');
+    try { var e0 = r.data && r.data.entries && r.data.entries['book/' + id]; if (e0) X.rev['book/' + id] = e0.revision; } catch (e) {}   /* 바로 이전 · 삭제할 때 충돌이 나지 않게 */
+    X.book.push(row); return row;
+  }
+  function fail(btn, e) { btn.disabled = false; btn.textContent = '저장'; toast((e && e.message && /[가-힣]/.test(e.message)) ? e.message : '저장하지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다'); }
+  async function save(kind, btn) {
+    if (S.busy) return;
+    var a = amt(), d = val('fDate');
+    if (kind !== 'plan' && !a) return toast('금액을 숫자로 입력해 주시길 바랍니다');
+    if (kind !== 'plan' && !okDate(d)) return toast('날짜를 선택해 주시길 바랍니다');
+    S.busy = true; btn.disabled = true; btn.textContent = '저장하는 중입니다';
+    var note = '저장했습니다';
+    try {
+      if (kind === 'book') {
+        if (a > 100000000000) throw new Error('금액이 너무 큽니다');
+        var bkTo = bookToSel(), bkHad = {}; X.book.forEach(function (x) { bkHad[x.id] = 1; });
+        var bkMv = bookToMode() === 'move';
+        if (document.querySelector('[data-bkto]')) { try { localStorage.setItem('semteo.bkto.last', JSON.stringify(bkTo)); localStorage.setItem('semteo.bkto.mode', bkMv ? 'move' : 'copy'); } catch (e) {} }
+        if (btn.getAttribute('data-kind') === 'expense' && btn.getAttribute('data-benok') !== '1') { var bq = benNeedAsk(Object.assign({ category: val('fCat'), memo: val('fMemo') }, $('fPay') ? payOf() : {})); if (bq) { S.benQ = bq; S.benBtn = btn; var ob = $('benAsk'); if (ob) ob.remove(); (btn.closest('.sh-f') || btn).insertAdjacentHTML('beforebegin', benAskBox(bq)); S.busy = false; btn.disabled = false; btn.setAttribute('data-benok', '1'); btn.textContent = '이대로 저장'; try { $('benAsk').scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} return; } }
+        if ($('ipOn') && $('ipOn').checked && $('ipBox').getAttribute('data-off') !== '1' && btn.getAttribute('data-kind') === 'expense') { var nI = await ipSave(a, d, val('fCat'), val('fMemo')); note = nI.n + '개월 할부로 저장했습니다 · ' + (nI.now ? '지난 회차 ' + nI.now + '건은 바로, ' : '') + '나머지는 결제일에 장부에 기록합니다'; }
+        else { var ex0 = $('fPay') ? payOf() : {}; if (btn.getAttribute('data-from-asset')) ex0.fromAsset = btn.getAttribute('data-from-asset'); await addBook(btn.getAttribute('data-kind'), d, a, val('fCat'), val('fMemo'), ex0); }
+        if ($('fPay')) { try { localStorage.setItem('semteo.pay.last', val('fPay')); } catch (e) {} }
+        if (bkTo.length) {
+          var bkNew = X.book.filter(function (x) { return !bkHad[x.id]; }).map(function (x) { return x.id; }), bkOk = [], bkNg = [];
+          for (var bi = 0; bi < bkTo.length; bi++) { var bsp = spaces().filter(function (x) { return ledOf(x) === bkTo[bi]; })[0]; try { await shareTo(bkTo[bi], bkNew); bkOk.push(bsp ? bsp.name : '공간'); } catch (eS) { bkNg.push(bsp ? bsp.name : '공간'); } }
+          /* 이전: 고른 공간에 다 올린 뒤 내 장부의 줄을 뺍니다(첫 공간 기준 — 여러 공간이면 각 공간에 따로 남음) */
+          if (bkMv && bkOk.length) { var bkLeft = bkNew.slice(); for (var bj = 0; bj < bkTo.length; bj++) { try { await sb.from('biz_entries').update({ source_ref: null }).eq('profile_id', bkTo[bj]).eq('created_by', UID).in('source_ref', bkLeft.map(function (id) { return 'book:' + id; })); } catch (eU) {} }
+            try { await syncOps(bkLeft.map(function (id) { return ['book', id, null, true]; })); X.book = X.book.filter(function (r) { return bkLeft.indexOf(r.id) < 0; }); X.biz.forEach(function (e) { if (e.source_ref && bkLeft.indexOf(e.source_ref.slice(5)) >= 0 && e.created_by === UID) e.source_ref = null; }); note = bkOk.join(' · ') + '에 저장했습니다(내 장부에는 남기지 않음)'; } catch (eM) { note = note + ' · ' + bkOk.join(' · ') + '에도 등록했지만 내 장부에서 빼지 못했습니다'; } }
+          else if (bkOk.length) note = note + ' · ' + bkOk.join(' · ') + '에도 등록했습니다';
+          if (bkNg.length) note = note + ' · ' + bkNg.join(' · ') + '에는 등록하지 못했습니다(내 장부에는 저장됨)';
+        }
+      } else if (kind === 'give') {
+        var type = val('fType'), dir = val('fDir'), person = val('fPerson');
+        if (!person) throw new Error('누구와 주고받았는지 입력해 주시길 바랍니다');
+        if (a > 1000000000) throw new Error('금액이 너무 큽니다');
+        var row = { direction: dir, kind: type === '경조사' ? (val('fKind') || 'wedding') : 'etc', event_date: d, person: person.slice(0, 30), relation: 'etc', amount: a, gift: 'cash', attended: true, memo: val('fMemo') || null, kind_label: type === '경조사' ? null : type };
+        var r = await sb.from('envelope_entries').insert(row).select().single(); if (r.error) throw r.error; X.env.unshift(r.data);
+        try { await lpSave(r.data.id); } catch (eL) { note = '기록은 저장했지만 나눠 갚기 계획은 저장하지 못했습니다: ' + (eL && eL.message || ''); }
+        var peer = val('fPeer'), pn = (X.gpeople || []).filter(function (p) { return p.uid === peer; })[0];
+        if (peer && pn) { try { var rs = await sb.rpc('ds_give_share', { p_entry: r.data.id, p_peer: peer }); if (rs.error) throw rs.error; (X.glinks = X.glinks || []).unshift({ entry_id: r.data.id, peer_id: peer, peer_name: pn.name, status: 'pending' }); note = pn.name + ' 님에게 함께 보기를 요청했습니다'; } catch (e3) { note = '저장했지만 ' + pn.name + ' 님에게 알리지 못했습니다'; } }
+        if ($('fBook') && $('fBook').checked) {
+          try { await addBook(dir === 'out' ? 'expense' : 'income', d, a, dir === 'out' ? (type === '경조사' ? 'event' : 'etc') : 'etc_in', '[' + (type === '경조사' ? eKindName(r.data) : type) + '] ' + person); }
+          catch (e2) { note = '주고받은 돈에는 저장했지만 장부 지출에는 남기지 못했습니다'; }
+        }
+      } else if (kind === 'plancost') {
+        var pid = val('fPlan'), t = val('fTitle'); if (!t) throw new Error('지출 항목을 입력해 주시길 바랍니다');
+        var p = X.proj.filter(function (x) { return x.id === pid; })[0];
+        var ri = await sb.from('ds_proj_items').insert({ proj_id: pid, type: 'cost', title: t.slice(0, 120), amount: a, paid: true, due_on: d, sort: planItems(pid).length }).select().single(); if (ri.error) throw ri.error; X.items.push(ri.data);
+        if ($('fBook') && $('fBook').checked) {
+          try { await addBook('expense', d, a, (/출산|육아|아기|임신|출생/.test((p ? p.title : '') + ' ' + t) ? 'baby' : 'etc'), ('[' + (p ? p.title : '계획') + '] ' + t).slice(0, 80)); }   /* 출산 · 육아 계획의 지출은 분류 「육아」로(2026-11-20) */
+          catch (e3) { note = '계획에는 저장했지만 장부에는 남기지 못했습니다'; }
+        }
+      } else if (kind === 'biz') {
+        if (a >= 1000000000000) throw new Error('금액이 너무 큽니다');
+        var prof = X.profiles.filter(function (x) { return x.id === X.pid; })[0];
+        var rb = await sb.from('biz_entries').insert({ user_id: prof ? prof.user_id : UID, profile_id: X.pid, category_id: val('fCat'), entry_date: d, amount: a, memo: val('fMemo') || null }).select('id,category_id,entry_date,amount,memo').single(); if (rb.error) throw rb.error; X.biz.push(rb.data);
+      } else if (kind === 'plan') {
+        var title = val('fTitle'), due = val('fDue'); if (!title) throw new Error('계획 이름을 입력해 주시길 바랍니다');
+        if (due && !okDate(due)) throw new Error('목표일을 다시 선택해 주시길 바랍니다');
+        var rp = await sb.from('ds_proj').insert({ title: title.slice(0, 60), kind: 'etc', due_on: due || null, budget: a || null }).select().single(); if (rp.error) throw rp.error;
+        X.proj.unshift(rp.data); PSPACE[rp.data.id] = val('fSp') || (S.sp !== 'all' && S.spid) || 'me'; lsSet('semteo.planSpace.v1', PSPACE);
+        if (S.tpl && S.tpl.kind === 'birth') { var bd = okDate(due) ? due : ''; var trs = TPL_BIRTH.map(function (x, i) { var dd = null; if (bd) { var dt = new Date(bd + 'T12:00:00'); dt.setDate(dt.getDate() + x[1]); dd = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0'); if (dd < TODAY && x[1] < 0) dd = null; } return { proj_id: rp.data.id, type: 'task', title: x[0], due_on: dd, sort: i }; });
+          S.tpl = null; try { var rt = await sb.from('ds_proj_items').insert(trs).select(); if (!rt.error) (rt.data || []).forEach(function (x) { X.items.push(x); }); } catch (e) {} }
+        S.busy = false; closeSheet(); S.plan = rp.data.id; go('plan'); toast('계획을 만들었습니다'); return;
+      }
+      S.busy = false; closeSheet(); render(); toast(note);
+    } catch (e) { S.busy = false; fail(btn, e); }
+  }
+  async function toggleTask(id) {
+    var it = X.items.filter(function (i) { return i.id === id; })[0]; if (!it || S.busy) return;
+    S.busy = true; var to = !it.done;
+    var r = await sb.from('ds_proj_items').update({ done: to, done_at: to ? new Date().toISOString() : null }).eq('id', id).select('id,done,done_at');
+    S.busy = false;
+    if (r.error || !r.data || !r.data.length) return toast('바꾸지 못했습니다. 이 계획의 권한을 확인해 주시길 바랍니다');
+    it.done = to; it.done_at = r.data[0].done_at; render();
+  }
+

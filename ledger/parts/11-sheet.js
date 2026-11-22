@@ -1,0 +1,70 @@
+  /* ---------- 창 ---------- */
+  var XB = '<button type="button" class="x" data-close="1" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+  function openSheet(html, top) { $('sheet').innerHTML = html; var w = $('sheetWrap'); w.classList.toggle('top', !!top); w.hidden = false; var sh = $('sheet');
+    /* 닫기가 늘 보이게(2026-11-19 대표 지적 「뒤로가기 또는 닫기가 없다」): 머리줄이 없는 창에는 닫기 줄을 넣고, 머리줄은 스크롤해도 위에 붙어 있습니다(app.css .sh-h). 열 때 맨 위에서 시작합니다 */
+    if (!sh.querySelector('.sh-h')) sh.insertAdjacentHTML('afterbegin', '<div class="sh-h"><b></b>' + XB + '</div>');
+    var f = sh.querySelector('input:not([type=hidden]),select'); if (f && !top && !(window.matchMedia && matchMedia('(pointer:coarse)').matches)) { try { f.focus({ preventScroll: true }); } catch (e) { f.focus(); } }
+    try { dressSheet(sh); } catch (e) {}
+    sh.scrollTop = 0; }
+  /* 창 꾸미기(2026-11-19 대표 지시 「돌봄 창처럼 · 하나라도 밋밋하지 않게」): 저장 방식은 그대로 두고 겉모습만 —
+     · 고르기(목록 10개 이하)는 알약 묶음으로(원래 목록은 숨겨 두고 값만 함께 바꿈)
+     · 금액 칸은 ₩ 표시와 「+1만」 같은 빠른 더하기, 날짜 칸은 「오늘 · 어제」
+     · 머리줄에 오늘 날짜, 맨 아래 저장 단추는 「취소」와 나란히 */
+  function dressSheet(sh) {
+    var hd = sh.querySelector('.sh-h');
+    if (hd && !hd.querySelector('.now') && sh.querySelector('.fld')) { var nw = new Date(); var nowEl = document.createElement('span'); nowEl.className = 'now'; nowEl.textContent = (nw.getMonth() + 1) + '.' + nw.getDate() + ' ' + '일월화수목금토'.charAt(nw.getDay()); var xb = hd.querySelector('.x'); hd.insertBefore(nowEl, xb || null); }
+    sh.querySelectorAll('select.sel').forEach(function (se) {
+      if (se.multiple || se.options.length < 2 || se.options.length > 16 || se.nextElementSibling && se.nextElementSibling.classList.contains('segx')) return;
+      var g = document.createElement('div'); g.className = 'segx'; g.setAttribute('role', 'radiogroup'); if (se.id) g.setAttribute('aria-labelledby', se.id);
+      Array.prototype.forEach.call(se.options, function (o) { var b = document.createElement('button'); b.type = 'button'; b.textContent = o.textContent; b.setAttribute('role', 'radio'); b.dataset.v = o.value; if (o.value === se.value) { b.className = 'on'; b.setAttribute('aria-checked', 'true'); } else b.setAttribute('aria-checked', 'false');
+        b.addEventListener('click', function (ev) { ev.stopPropagation(); se.value = o.value; g.querySelectorAll('button').forEach(function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', on ? 'true' : 'false'); }); se.dispatchEvent(new Event('change', { bubbles: true })); se.dispatchEvent(new Event('input', { bubbles: true })); }); g.appendChild(b); });
+      se.style.display = 'none'; se.parentNode.insertBefore(g, se.nextSibling);
+    });
+    sh.querySelectorAll('input[inputmode=numeric]').forEach(function (inp) {
+      if (inp.closest('.amtw')) return;
+      var lb = inp.closest('.fld') && inp.closest('.fld').querySelector('label'); var t = lb ? lb.textContent : '';
+      if (!/금액|돈|매출|비용|가격|값|예산/.test(t) && inp.id !== 'fAmt') return;
+      var w = document.createElement('div'); w.className = 'amtw'; inp.parentNode.insertBefore(w, inp); w.appendChild(inp); w.insertAdjacentHTML('afterbegin', '<i aria-hidden="true">₩</i>');
+      var q = document.createElement('div'); q.className = 'qchips'; q.setAttribute('aria-label', '빠른 입력');
+      [['+1천', 1000], ['+1만', 10000], ['+5만', 50000], ['+10만', 100000]].forEach(function (x) { var b = document.createElement('button'); b.type = 'button'; b.textContent = x[0]; b.addEventListener('click', function (ev) { ev.stopPropagation(); var cur = +String(inp.value || '').replace(/[^0-9]/g, '') || 0; inp.value = String(cur + x[1]); inp.dispatchEvent(new Event('input', { bubbles: true })); }); q.appendChild(b); });
+      w.parentNode.insertBefore(q, w.nextSibling); commaIn(inp);
+    });
+    sh.querySelectorAll('input[type=date]').forEach(function (inp) {
+      if (inp.dataset.dq) return; inp.dataset.dq = '1';
+      var q = document.createElement('div'); q.className = 'qchips';
+      [['오늘', 0], ['어제', -1], ['그저께', -2]].forEach(function (x) { var b = document.createElement('button'); b.type = 'button'; b.textContent = x[0]; var k = addDays(TODAY, x[1]); if (inp.value === k) b.className = 'on';
+        b.addEventListener('click', function (ev) { ev.stopPropagation(); inp.value = k; q.querySelectorAll('button').forEach(function (y) { y.classList.toggle('on', y === b); }); inp.dispatchEvent(new Event('change', { bubbles: true })); }); q.appendChild(b); });
+      inp.addEventListener('change', function () { q.querySelectorAll('button').forEach(function (y, i) { y.classList.toggle('on', inp.value === addDays(TODAY, -i)); }); });
+      inp.parentNode.insertBefore(q, inp.nextSibling);
+    });
+    Array.prototype.forEach.call(sh.querySelectorAll('.fld'), function (fl) { var row = fl.parentNode; if (row && row !== sh && getComputedStyle(row).display === 'grid') row.style.gridTemplateColumns = '1fr'; });
+    var pbs = Array.prototype.filter.call(sh.querySelectorAll('.btn[data-upd],.btn[data-save]'), function (b) { return b.parentNode === sh && !b.classList.contains('ghost'); }), pb = pbs[pbs.length - 1];
+    if (pb && !pb.closest('.sh-f')) {
+      var f = document.createElement('div'); f.className = 'sh-f'; sh.insertBefore(f, pb);
+      f.insertAdjacentHTML('afterbegin', '<button type="button" class="btn ghost" data-close="1">취소</button>'); f.appendChild(pb);
+      var nx = f.nextElementSibling; if (nx && nx.classList.contains('sub')) { f.parentNode.insertBefore(nx, f); }
+    }
+  }
+  function closeSheet() { $('sheetWrap').hidden = true; }
+  function sheetSpaces() {
+    var rows = [['all', mySpend() + othersSpend() + bizCost(), '세 공간을 합쳐서'], ['me', mySpend(), '나만 봅니다'], ['fam', othersSpend(), hasFam() ? (famPeople().length + 1) + '명이 함께 씁니다' : '가족 초대 전'], ['store', bizCost(), X.pid ? Math.max(1, X.bizMem.length) + '명이 함께 씁니다' : '사업장 없음']];
+    openSheet('<div class="sh-h"><b>어느 공간을 보시겠습니까?</b>' + XB + '</div>' + rows.map(function (r) { var c = SP[r[0]];
+      return '<button type="button" class="opt' + (S.sp === r[0] ? ' on' : '') + '" data-sp="' + r[0] + '" style="--sp:' + c.c + ';--sp-soft:' + c.s + '">' + (r[0] === 'all' ? '<span class="ic" style="width:44px;height:44px;border-radius:12px;background:conic-gradient(var(--s-me) 0 33%,var(--s-fam) 33% 66%,var(--s-store) 66% 100%);flex:none"></span>' : avatar(r[0], 44))
+        + '<span style="flex:1;display:flex;flex-direction:column"><b style="font-size:17px">' + c.name + '</b><span class="sub">' + esc(r[2]) + '</span></span><b style="font-size:15px">' + W(r[1]) + '</b></button>'; }).join('')
+      + '<p class="sub" style="text-align:center;margin:0">공간마다 기록은 섞이지 않고, 「전체」에서만 합쳐 봅니다.</p><button type="button" class="lnk" data-look="1" style="align-self:center;color:var(--u-ink);text-decoration:underline">공간 그림 · 색 · 함께 쓰는 사람 ›</button>', true);
+  }
+  /* 서비스 바꾸기(2026-11-19 대표 지시: 위쪽 「가계부 by 가록」를 누르면 다른 서비스로) */
+  function sheetSvc() {
+    var o = [['', '장부', '지금 보고 있는 화면', 'var(--s-me)', 'ㅈㅂ'], ['/pet/', '돌봄 · 반려동물', '건강 · 산책 · 투약 기록', 'var(--u-acc)', 'ㄷㅂ', '반려동물'], ['/baby/', '돌봄 · 육아', '아기 · 예비 엄마 기록', 'var(--u-acc)', 'ㄷㅂ', '육아'], ['/cv/#/admin', '이력서', '경력 · 포트폴리오 기록', '#5F6E1E', 'ㅇㄹㅅ'], ['/workout/', '스포츠', '운동 · 식사 · 몸 상태 기록', '#9A3D2B', 'ㅅㅍㅊ']];
+    openSheet('<span class="grip"></span><div class="sh-h"><b>어디로 가시겠습니까?</b>' + XB + '</div>' + o.filter(function (x) { var em = /^\/(cv|workout)\//.exec(x[0]); return !(em && ((Date.now() >= Date.parse('2026-12-19T00:00:00+09:00')) || !(window.DS_ENDING && window.DS_ENDING.ok(em[1])))); }).map(function (x) {
+      var inner = '<span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16.5px">' + x[1] + '</b><span class="sub">' + x[2] + '</span></span><span class="logo" aria-hidden="true" style="font-size:24px;padding:0;pointer-events:none">' + x[4] + '<i style="background:' + x[3] + '"></i>' + (x[5] ? '<small class="lgt" style="display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;background:var(--u-soft,rgba(168,67,47,.1));color:var(--u-acc,#A8432F);font-size:11px;font-weight:800;letter-spacing:0;line-height:1.5;vertical-align:middle">' + x[5] + '</small>' : '') + '</span>';
+      return (/^\/cv\//.test(x[0]) ? '<p class="sub" style="margin:8px 2px -2px;font-weight:700">종료 예정 서비스 · 2026년 12월 19일</p>' : '') + (x[0] ? '<a class="opt" data-care-direct="1" href="' + x[0] + '" style="text-decoration:none;color:inherit">' + inner + '</a>' : '<button type="button" class="opt" data-close="1" aria-current="page">' + inner + '</button>'); }).join(''));
+  }
+  function sheetAdd() {
+    var o = [['book:expense', '지출', '내 장부에 남습니다', 'var(--s-me)'], ['book:income', '수입', '월급 · 용돈 · 환급', 'var(--u-ok)'], ['give', '주고받은 돈', '경조사 · 빌린 돈 · 대신 낸 돈 · 용돈 · 선물', 'var(--s-give)'], ['newasset', '물건 · 자산 등록', '보유 물건 · 통장 · 고정비', 'var(--s-me)'], ['plancost', '계획 지출', '선택한 계획의 지출로', 'var(--s-plan)'], ['biz', '사업 매출 · 비용', X.pid ? '사업 장부에 남습니다' : '사업장이 있어야 합니다', 'var(--s-store)']].filter(function (x) { return x[0] === 'give' ? ACC.envelope : x[0] === 'plancost' ? ACC.project : x[0] === 'biz' ? ACC.business : true; });
+    openSheet('<span class="grip"></span><div class="sh-h"><b>무엇을 기록하시겠습니까?</b>' + XB + '</div><button type="button" class="opt" data-bulk="1"><i class="dot" style="background:var(--u-acc)"></i><span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16.5px">AI로 한꺼번에 넣기</b><span class="sub">가진 파일과 명령어를 AI에 올리고 결과만 붙여 넣기</span></span></button>' + o.map(function (x) {
+      return '<button type="button" class="opt" ' + (x[0] === 'newasset' ? 'data-newasset="1"' : 'data-form="' + x[0] + '"') + '><i class="dot" style="background:' + x[3] + '"></i><span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16.5px">' + x[1] + '</b><span class="sub">' + x[2] + '</span></span></button>'; }).join(''));
+  }
+  var F = function (id, label, input) { return '<div class="fld"><label for="' + id + '">' + label + '</label>' + input + '</div>'; };
+  var amountIn = function () { return '<input id="fAmt" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 30,000">'; };
+  var dateIn = function () { return '<input id="fDate" type="date" value="' + TODAY + '">'; };
