@@ -1299,6 +1299,25 @@
   function pmByName(nm) { return pmList().filter(function (m) { return pmMatch(m, nm); })[0] || null; }
   function pmInText(t) { var k = String(t || '').replace(/\s+/g, ''); if (!k) return null; return pmList().slice().sort(function (a, b) { return b.name.length - a.name.length; }).filter(function (m) { return m.name.replace(/\s+/g, '').length >= 2 && k.indexOf(m.name.replace(/\s+/g, '')) >= 0; })[0] || null; }
   /* 고른 카드에 가게 이름 할인(메모 낱말)이 있으면 지출 창에서 알려 줌 — 메모에 가게 이름이 없으면 그 할인으로 셀 수 없어서(2026-11-23 대표 「안내 문구 꼭」) */
+  /* 저장 전 미리 보기(2026-11-23 대표 「ㅇㅋ」): 지금 창의 금액 · 날짜 · 분류 · 메모로 이번 달 혜택 계산을 한 번 더 돌려, 이 결제가 어느 혜택 줄에 얼마나 붙는지 보여 줌. 저장하지 않음 */
+  function pmPrevText() {
+    if (!$('pmPrev') || !$('fPay') || $('fPay').value !== 'card') return '';
+    var on = document.querySelector('[data-pmpick].on'), m = on ? pmList().filter(function (x) { return x.id === on.getAttribute('data-pmpick'); })[0] : pmByName(val('fPayFrom'));
+    var b = m && pmNorm(m.ben); if (!b || !b.rules.length) return '';
+    var amt = +String(val('fAmt') || '').replace(/[^0-9]/g, ''), d = val('fDate') || TODAY;
+    if (!amt) return '금액을 넣으면 이 결제에 붙는 「' + m.name + '」 혜택을 미리 보여 드립니다.';
+    var edit = document.querySelector('[data-upd="book"]') ? S.edit : null, er = edit ? X.book.filter(function (x) { return x.id === edit; })[0] : null;
+    var tx = { id: '__pv', kind: 'expense', pay: 'card', payFrom: m.name, date: d, amount: amt, category: val('fCat'), memo: val('fMemo'), inst: er && er.inst, createdAt: er ? er.createdAt : '9999' };
+    var c = benCalc(m, d.slice(0, 7), tx, edit), k = c && c.pick; if (!k) return '';
+    var word = b.type === 'point' ? '적립' : '할인', nm = function (i) { var r = b.rules[i]; return r.label || ruleText(r); };
+    if (k.noPrev) return '이 결제: 「' + m.name + '」 지난달 실적이 조건에 못 미쳐 이번 달 ' + word + '이 없을 수 있습니다.';
+    if (k.inst) return '이 결제: 할부라 「' + m.name + '」 혜택에서 뺍니다.';
+    if (k.best >= 0) { var r0 = b.rules[k.best]; return '이 결제: 「' + nm(k.best) + '」 ' + (r0.kind === 'fix' ? '건당 ' + W(r0.val) : (+r0.val) + '%') + ' · 약 ' + W(k.bv) + ' ' + word + '(예상)'; }
+    if (k.hits.length) return '이 결제: 「' + nm(k.hits[0]) + '」에 해당하지만 한도 · 횟수 · 최소 결제 조건으로 ' + word + '이 더해지지 않습니다.';
+    return '이 결제: 「' + m.name + '」 혜택 줄에 해당하지 않습니다. 가게 할인이면 메모에 가게 이름을 넣어 보시길 바랍니다.';
+  }
+  function pmPrevUpd() { var e = $('pmPrev'); if (!e) return; var t = pmPrevText(); e.style.display = t ? '' : 'none'; var sp = e.querySelector('span'); if (sp) sp.textContent = t; }
+  ['input', 'change', 'click'].forEach(function (ev) { document.addEventListener(ev, function () { setTimeout(function () { if ($('pmPrev')) pmPrevUpd(); }, 0); }, true); });
   function pmWordHint(m) {
     var b = m && pmNorm(m.ben); if (!b) return '';
     var ws = []; b.rules.forEach(function (r) { (r.words || []).forEach(function (w) { if (ws.indexOf(w) < 0) ws.push(w); }); });
@@ -1497,18 +1516,19 @@
     L.push(out); pmSave(L); privPush(); S.pm = null; closeSheet(); render(); toast(psyncOn() ? '저장했습니다' : '이 기기에 저장했습니다');
   }
   /* 한 달 혜택 계산 — 결제를 날짜순으로 보며, 맞는 줄 가운데 남은 한도 안에서 혜택이 가장 큰 한 줄을 고름 */
-  function benCalc(m, ym) {
+  function benCalc(m, ym, extra, skipId) {
     var b = pmNorm(m.ben); if (!b || !b.rules.length) return null;
-    var mine = function (y) { return X.book.filter(function (r) { return r.kind === 'expense' && r.pay === 'card' && pmMatch(m, r.payFrom) && inYM(r.date, y); }); };
+    var mine = function (y) { var L = X.book.filter(function (r) { return r.id !== skipId && r.kind === 'expense' && r.pay === 'card' && pmMatch(m, r.payFrom) && inYM(r.date, y); }); if (extra && inYM(extra.date, y)) L.push(extra); return L; };
     var pv = monthStart(ym, 1).slice(0, 7), prev = mine(pv).filter(function (r) { return b.excl.indexOf(r.category) < 0; }).reduce(function (t, r) { return t + (+r.amount || 0); }, 0);
     var cap = b.cap || 0, ok = true, tier = -1;
     if (b.tiers && b.tiers.length) { b.tiers.forEach(function (t, i) { if (prev >= t.min) tier = i; }); ok = tier >= 0; if (ok && b.tiers[tier].cap) cap = cap ? Math.min(cap, b.tiers[tier].cap) : b.tiers[tier].cap; }
     else if (b.minPrev) ok = prev >= b.minPrev;
     var low = function (s) { return String(s || '').toLowerCase().replace(/\s+/g, ''); }; /* 띄어쓰기 · 대소문자 무시(「올리브 영」 · 「Olive Young」) */
     var hit = function (r, x) { return r.match === 'all' || ((r.match === 'cats' || r.match === 'words') && ((r.cats || []).indexOf(x.category) >= 0 || (r.words || []).some(function (w) { return low(x.memo).indexOf(low(w)) >= 0; }))); };
-    var st = b.rules.map(function () { return { sum: 0, got: 0, n: 0, day: {} }; }), total = 0, all = 0;
+    var st = b.rules.map(function () { return { sum: 0, got: 0, n: 0, day: {} }; }), total = 0, all = 0, pick = null;
     mine(ym).slice().sort(function (p, q) { return p.date < q.date ? -1 : p.date > q.date ? 1 : (p.createdAt < q.createdAt ? -1 : 1); }).forEach(function (x) {
-      var amt = +x.amount || 0; all += amt; if (!ok || (b.exInst && x.inst)) return;
+      var amt = +x.amount || 0; all += amt; var isX = x === extra; if (isX) pick = { best: -1, bv: 0, hits: [], inst: !!(b.exInst && x.inst), noPrev: !ok };
+      if (!ok || (b.exInst && x.inst)) return;
       var dw = new Date(x.date + 'T00:00:00').getDay(), wk = dw === 0 || dw === 6;
       var spec = b.rules.some(function (r) { return (r.match === 'cats' || r.match === 'words') && hit(r, x); });
       var best = -1, bv = 0;
@@ -1516,15 +1536,17 @@
         var s = st[i];
         if (!(r.match === 'rest' ? !spec : hit(r, x))) return;
         if (r.days === 'weekday' && wk || r.days === 'weekend' && !wk) return;
+        if (isX) pick.hits.push(i);
         if (r.minAmt && amt < r.minAmt) return; if (r.cnt && s.n >= r.cnt) return; if (r.dayCnt && (s.day[x.date] || 0) >= r.dayCnt) return;
         var v = r.kind === 'fix' ? Math.min(+r.val || 0, amt) : Math.floor(amt * (+r.val || 0) / 100);
         if (r.maxPer) v = Math.min(v, r.maxPer); if (r.cap) v = Math.min(v, Math.max(0, r.cap - s.got)); if (cap) v = Math.min(v, Math.max(0, cap - total));
         if (v > bv) { bv = v; best = i; }
       });
+      if (isX) { pick.best = best; pick.bv = bv; }
       if (best >= 0) { var s2 = st[best]; s2.sum += amt; s2.got += bv; s2.n++; s2.day[x.date] = (s2.day[x.date] || 0) + 1; total += bv; }
     });
     var cur = mine(ym).filter(function (r) { return b.excl.indexOf(r.category) < 0; }).reduce(function (t, r) { return t + (+r.amount || 0); }, 0);   /* 이번 달 실적(다음 달 구간을 정함) */
-    return { b: b, prev: prev, ok: ok, tier: tier, cap: cap, total: total, all: all, st: st, cur: cur };
+    return { pick: pick, b: b, prev: prev, ok: ok, tier: tier, cap: cap, total: total, all: all, st: st, cur: cur };
   }
   /* 이번 달 실적 막대(2026-11-22 대표 「카드 실적 — 카드사 앱처럼 구간 · 혜택 · 남은 금액」): 이번 달 이 카드 결제(실적 제외 분류 뺌)로 다음 달 몇 구간인지, 다음 구간까지 얼마 남았는지 */
   function tierBar(c, ym) {
@@ -3171,7 +3193,7 @@
     var cur = r ? (r.pay || '') : (dpm ? dpm.pay : payLast()), froms = {};
     X.book.forEach(function (x) { if (x.payFrom) froms[x.payFrom] = 1; });
     var label = kind === 'income' ? '받은 방법' : '결제 수단';
-    var pmRow = PM.length ? '<div class="fld" data-ds-new="2026-11-22"><span style="font-size:14.5px;font-weight:700">내 결제 수단</span><span class="sub" id="pmHint" data-ds-new="2026-11-23" style="order:9">' + esc(pmWordHint(r ? pmByName(r.payFrom) : dpm)) + '</span><div class="chips pays" role="group" aria-label="내 결제 수단" style="flex-wrap:wrap;overflow:visible;margin-top:6px">' + PM.map(function (m) { var on = r ? pmMatch(m, r.payFrom) : !!(dpm && dpm.id === m.id); return '<button type="button" data-pmpick="' + esc(m.id) + '"' + (on ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + esc(m.name) + '</button>'; }).join('') + '</div></div>' : '';
+    var pmRow = PM.length ? '<div class="fld" data-ds-new="2026-11-22"><span style="font-size:14.5px;font-weight:700">내 결제 수단</span><span class="sub" id="pmHint" data-ds-new="2026-11-23" style="order:9">' + esc(pmWordHint(r ? pmByName(r.payFrom) : dpm)) + '</span><div id="pmPrev" data-ds-new="2026-11-23" style="order:10;display:none;margin-top:8px;padding:10px 14px;border-radius:14px;background:var(--u-soft);color:var(--u-ink);font-size:14px;font-weight:700;line-height:1.45"><span></span></div><div class="chips pays" role="group" aria-label="내 결제 수단" style="flex-wrap:wrap;overflow:visible;margin-top:6px">' + PM.map(function (m) { var on = r ? pmMatch(m, r.payFrom) : !!(dpm && dpm.id === m.id); return '<button type="button" data-pmpick="' + esc(m.id) + '"' + (on ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + esc(m.name) + '</button>'; }).join('') + '</div></div>' : '';
     return pmRow + '<div class="fld"><span style="font-size:14.5px;font-weight:700">' + label + '</span><div class="chips pays" role="group" aria-label="' + label + '" style="flex-wrap:wrap;overflow:visible;margin-top:6px">' + PAYS.map(function (p) { return '<button type="button"' + (p[0] === cur ? ' class="on"' : '') + ' data-pay="' + p[0] + '" aria-pressed="' + (p[0] === cur) + '">' + p[1] + '</button>'; }).join('') + '</div></div>'
       + (kind === 'income' ? '' : (function () { var ck = r ? (r.cardKind || '') : (dpm && dpm.ck ? dpm.ck : ckLast()); return '<div class="fld" id="ckRow" data-ds-new="2026-11-22"' + (cur === 'card' ? '' : ' style="display:none"') + '><span style="font-size:14.5px;font-weight:700">카드 종류</span><div class="chips pays" role="group" aria-label="카드 종류" style="flex-wrap:wrap;overflow:visible;margin-top:6px">' + CKIND.map(function (c) { return '<button type="button"' + (c[0] === ck ? ' class="on"' : '') + ' data-ckind="' + c[0] + '" aria-pressed="' + (c[0] === ck) + '">' + c[1] + '</button>'; }).join('') + '</div><span class="sub">연말정산 카드 사용(보고서)에 쓰입니다</span></div><input type="hidden" id="fCardKind" value="' + esc(ck) + '">'; })())
       + '<input type="hidden" id="fPay" value="' + esc(cur) + '">'

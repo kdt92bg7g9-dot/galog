@@ -1,3 +1,7 @@
+## v3.53.394 — Preview this payment's card benefit before saving (2026-11-23)
+
+- When you add an expense, you can see which card benefit it falls under and about how much, like "This payment: 5% · about ₩1,000 off (estimate)", before you save.
+
 ## v3.53.393 — Store discounts in card benefits (2026-11-23)
 
 - Store discounts like "5% at a shop" added with AI now go in as memo words, and expenses with that store name in the memo count toward that discount (spacing and letter case don't matter).
