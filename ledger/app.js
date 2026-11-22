@@ -825,7 +825,7 @@
       + famMemCard(sp)
       + plansBlock('fam') + upcoming('fam') + errNote(['biz', 'proj']);
   }
-  /* 공간마다 「함께 쓰는 사람」(2026-11-20 대표 「탄비네 대상자는 누구고 리즈네 대상자는 누구인지 모르겠어」):
+  /* 공간마다 「함께 쓰는 사람」(2026-11-20 대표 「가족 공간 B 대상자는 누구고 가족 공간 A 대상자는 누구인지 모르겠어」):
      가족 공간의 사람은 그 공간 장부(biz_members)로만 보여 줍니다 — 대시보드 · 관리 · 설정 모두 같은 카드. 예전 「내 장부 보여 주기」(계정 전체)는 「나 › 설정」으로 옮김 */
   /* 「공간 초대」와 「계정 연결의 장부 스위치」 차이(2026-11-20 대표 「이 설명을 시스템 안에 i 버튼으로」) — 내 계정 › 함께 쓰기의 ⓘ 와 같은 글 */
   var SHTIP = '<b>공간 초대 · 장부의 가족 · 사업 공간</b><br>「우리 가족」 같은 공간 하나에 사람을 초대해 그 공간 장부만 함께 기록합니다. 내 「나」 장부는 「내 장부에서 공유」로 고른 기록만 올라갑니다.<br><br><b>계정 연결의 장부 스위치 · 내 계정 › 함께 쓰기</b><br>예전 방식입니다. 켜면 내 장부 전체를 그 사람에게 보여 주고(보기만), 공간과는 상관이 없습니다. 돌봄 함께 쓰기 · 주고받은 돈 공유는 이 연결을 씁니다.';
@@ -1152,7 +1152,7 @@
     var parts = spentIts.slice(0, 5).map(function (c, i) { return [c.title, +c.amount, PCOL[i]]; }), prest = spentIts.slice(5).reduce(function (t, c) { return t + (+c.amount || 0); }, 0); if (prest) parts.push(['그 밖', prest, 'var(--u-mid2)']);
     return head(p.title)
       + '<div class="card"><div style="display:flex;align-items:center;gap:16px">' + ring(PCT(dn, tasks.length), 96, 'var(--s-plan)', '할 일 ' + tasks.length + '개 중 ' + dn + '개 완료', dn + '/' + tasks.length, '할 일')
-      + '<div style="display:flex;flex-direction:column;gap:6px;min-width:0;flex:1">' + (dd != null ? '<span class="chip" style="align-self:flex-start;color:var(--s-plan);background:var(--s-plan-soft)">' + (dd >= 0 ? 'D-' + dd : '목표일 경과') + ' · ' + esc(p.due_on) + '</span>' : '') + (function () { /* 공간을 이미 정했으면 그 공간만(2026-11-22 대표 지적 「리즈네의 이사 준비인데 다른 애들이 꼭 필요할까」) — 고를 때만 모두 보임 */
+      + '<div style="display:flex;flex-direction:column;gap:6px;min-width:0;flex:1">' + (dd != null ? '<span class="chip" style="align-self:flex-start;color:var(--s-plan);background:var(--s-plan-soft)">' + (dd >= 0 ? 'D-' + dd : '목표일 경과') + ' · ' + esc(p.due_on) + '</span>' : '') + (function () { /* 공간을 이미 정했으면 그 공간만(2026-11-22 대표 지적 「가족 공간 A의 이사 준비인데 다른 애들이 꼭 필요할까」) — 고를 때만 모두 보임 */
           var cur = planSpaceId(p), cs = spById(cur), set = !!PSPACE[p.id] || spaces().length < 2;
           if (set && S.pspEdit !== p.id && cs) return '<span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="chip" style="color:var(--u-ink);background:var(--u-soft)"><i aria-hidden="true" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + SP[cs.kind].c + ';margin-right:6px"></i>' + esc(cs.name) + ' 공간의 계획</span>' + (spaces().length > 1 ? '<button type="button" class="lnk" data-pspedit="1" style="min-height:36px">바꾸기</button>' : '') + '</span>';
           return '<span class="sub">어느 공간의 계획입니까?</span><span class="seg3">' + spaces().map(function (x) { var k = x.kind; return '<button type="button" data-pspace="' + esc(x.id) + '"' + (cur === x.id ? ' class="on"' : '') + ' style="--c:' + SP[k].c + ';--cs:' + SP[k].s + '">' + esc(x.name) + '</button>'; }).join('') + '</span>';
@@ -1799,7 +1799,7 @@
         + '<div class="note"><span>장부는 각자 「내 장부 보여 주기」를 켠 사람의 것만 보이고, 남의 장부는 보기만 합니다. 언제든 끌 수 있습니다.</span></div>';
     } else if (S.mtab === 'give') {
       var gs = X.env.filter(function (r) { return inYM(r.event_date, S.mym); });
-      /* 2026-11-22 대표 지적 「탄비네 것인데 왜 리즈네에도 보여?」: 주고받은 돈은 내 개인 기록이라, 가족 · 사업 공간에서는 이 공간에 공유한 것(「[종류] 이름」 줄이 이 공간 장부에 있는 것)만 보입니다 */
+      /* 2026-11-22 대표 지적 「가족 공간 B 것인데 왜 가족 공간 A에도 보여?」: 주고받은 돈은 내 개인 기록이라, 가족 · 사업 공간에서는 이 공간에 공유한 것(「[종류] 이름」 줄이 이 공간 장부에 있는 것)만 보입니다 */
       var spOnly = S.sp === 'fam' || S.sp === 'store';
       if (spOnly) gs = gs.filter(function (r) { var g = gType(r), tag = '[' + (g === '경조사' ? eKindName(r) : g) + '] ' + String(r.person || '').trim();
         return (X.biz || []).some(function (e) { return e.created_by === UID && String(e.memo || '').trim() === tag && e.entry_date === r.event_date; }); });
