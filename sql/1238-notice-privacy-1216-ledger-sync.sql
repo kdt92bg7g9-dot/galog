@@ -17,7 +17,7 @@ $t$장부의 「내 결제 수단」 · 카드 혜택 정보와 연말정산 참
 
 자세한 내용은 개인정보 처리방침 12월 16일판 「3-3」에 적었습니다.
 
-[개인정보 처리방침 12월 16일판 보기](https://datasmith.co.kr/kr/policies/upcoming/privacy-2026-12-16.html)
+[개인정보 처리방침 12월 16일판 보기](https://galog.kr/kr/policies/upcoming/privacy-2026-12-16.html)
 ‖EN‖
 Your ledger "My payment methods", card benefit details, and the gross salary and number of children used for the year-end tax estimate are stored only on the device you are using.
 
@@ -30,6 +30,6 @@ From December 23, 2026, if you choose to turn on "See on other devices" in ledge
 
 Details are in section 3-3 of the December 16 edition of the Privacy Policy.
 
-[Read the December 16 edition of the Privacy Policy](https://datasmith.co.kr/en/policies/upcoming/privacy-2026-12-16.html)$t$,
+[Read the December 16 edition of the Privacy Policy](https://galog.kr/en/policies/upcoming/privacy-2026-12-16.html)$t$,
 true, now()
 where not exists (select 1 from public.announcements where title like '장부 설정을 다른 기기에서도 볼 수 있게 됩니다%');
