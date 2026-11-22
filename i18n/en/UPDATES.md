@@ -1,3 +1,8 @@
+## v3.53.388 — Log this month's actual savings for a goal (2026-11-23)
+
+- You can now enter how much you actually saved this month on a goal card. A bar shows how much of this month's share you've covered.
+- What you enter is added to your total, and the monthly amount is recalculated from next month. You can also pick last month if you're entering late.
+
 ## v3.53.387 — Privacy policy supplement (2026-11-23)
 
 - The privacy policy now lists every record type that triggers Care co-owner notifications: weight, behavior, grooming, vet visits, vaccinations and urine tests, in addition to feeding, walks, potty and water.

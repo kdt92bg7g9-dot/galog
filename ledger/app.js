@@ -1639,6 +1639,11 @@
   function ymBack(n) { return monthStart(YM, n).slice(0, 7); }
   function monthsSince(ym0) { if (!ym0) return 0; return Math.max(0, (+YM.slice(0, 4) - +ym0.slice(0, 4)) * 12 + (+YM.slice(5, 7) - +ym0.slice(5, 7))); }
   function r1k(n) { return Math.ceil(n / 1000) * 1000; }
+  /* 달마다 실제로 모은 돈(2026-11-23 대표 「이번 달 실 저축금액 버튼 · 로직은 그에 맞게」): g.dep = { 'YYYY-MM': 원 } — 이용자가 넣은 값만.
+     모은 돈 = 처음에 모아 둔 돈(g.saved) + 달마다 넣은 돈. 이번 달 목표(need)는 이번 달 넣기 전 금액으로 셈해 한 달 안에서는 바뀌지 않게 하고, 다음 달부터 남은 금액 ÷ 남은 개월로 다시 셈 */
+  function goalDep(g, ym) { var d = g && g.dep || {}; return ym ? Math.max(0, +d[ym] || 0) : Object.keys(d).reduce(function (t, k) { return t + Math.max(0, +d[k] || 0); }, 0); }
+  function goalTotal(g) { return (+g.saved || 0) + goalDep(g); }
+  function goalBefore(g) { return goalTotal(g) - goalDep(g, YM); }
   /* 지난 세 달 평균: {inc, spend, n, cats:[[이름, 달 평균]], fixed} — 사업은 inc=매출, spend=원가+비용 */
   function goalStats(sp) {
     var yms = [1, 2, 3].map(ymBack), rows = [];
@@ -1666,8 +1671,8 @@
   }
   /* 목표 계획 그림(2026-11-22 대표 지시 「달마다 ○원씩 모으면 ○개월 뒤 — 시각화」): 달마다 쌓이는 막대 + 지금 · 도착 연월, 필요한 달 저축 대 지금 남는 돈 */
   function goalViz(g, pl) {
-    var tg = +g.target || 0, sv = +g.saved || 0, m = pl.mLeft || 1; if (!(tg > sv)) return '';
-    var need = r1k((tg - sv) / m), n = Math.min(m, 36), step = m / n, now = new Date(), end = new Date(now.getFullYear(), now.getMonth() + m, 1);
+    var tg = +g.target || 0, sv = goalTotal(g), m = pl.mLeft || 1; if (!(tg > goalBefore(g))) return '';
+    var need = r1k((tg - goalBefore(g)) / m), n = Math.min(m, 36), step = m / n, now = new Date(), end = new Date(now.getFullYear(), now.getMonth() + m, 1);
     var endL = end.getFullYear() + '.' + String(end.getMonth() + 1).padStart(2, '0'), bw = 300 / n;
     var bars = ''; for (var i = 1; i <= n; i++) { var v = Math.min(tg, sv + need * step * i), h = Math.max(2, v / tg * 84); bars += '<rect x="' + ((i - 1) * bw + bw * 0.14).toFixed(1) + '" y="' + (96 - h).toFixed(1) + '" width="' + (bw * 0.72).toFixed(1) + '" height="' + h.toFixed(1) + '" rx="' + Math.min(3, bw * 0.3).toFixed(1) + '" fill="' + (i === n ? 'var(--u-ok)' : 'var(--u-hair2)') + '"/>'; }
     var sh = sv / tg * 84;
@@ -1686,13 +1691,16 @@
   }
   /* 목표 하나의 계획(글 줄 · 추천 예산) */
   function goalPlan(sp, g) {
-    var st = goalStats(sp), biz = sp.kind === 'store', el = monthsSince(g.start), mLeft = Math.max(1, (+g.months || 1) - el), lines = [], budget = 0;
-    if (!st) return { lines: ['이 공간 장부를 열면 지난 기록으로 계획을 계산합니다.'], st: null, mLeft: mLeft };
+    var st = goalStats(sp), biz = sp.kind === 'store', el = monthsSince(g.start), mLeft = Math.max(1, (+g.months || 1) - el), lines = [], budget = 0, need = 0, got = 0;
+    if (!st) { need = r1k(Math.max(0, (+g.target || 0) - goalBefore(g)) / mLeft); return { lines: ['이 공간 장부를 열면 지난 기록으로 계획을 계산합니다.'], st: null, mLeft: mLeft, need: need, got: goalDep(g, YM) }; }
     var basis = '지난 ' + st.n + '달 평균 ' + (biz ? '매출 ' + W(st.inc) + ' · 비용 ' + W(st.spend) + ' · 이익 ' + W(st.inc - st.spend) : '수입 ' + W(st.inc) + ' · 지출 ' + W(st.spend)) + ' 기준';
     var surplus = st.inc - st.spend;
     if (!biz || g.kind === 'branch' || g.kind === 'reserve' || g.kind === 'custom') {
-      var need = r1k(Math.max(0, (+g.target || 0) - (+g.saved || 0)) / mLeft);
+      need = r1k(Math.max(0, (+g.target || 0) - goalBefore(g)) / mLeft); got = goalDep(g, YM);
+      if (goalTotal(g) >= (+g.target || 0) && +g.target) { lines.push('목표 금액을 모두 모았습니다.'); return { lines: lines, basis: basis, st: st, mLeft: mLeft, budget: 0, need: 0, got: got }; }
       lines.push('달마다 ' + W(need) + '씩 모으면 ' + mLeft + '개월 뒤 목표에 닿습니다.');
+      if (got >= need) lines.push('이번 달 몫을 채웠습니다.' + (got > need && mLeft > 1 ? ' 더 모은 ' + W(got - need) + '을 남은 달에 나누면 다음 달부터 달마다 ' + W(r1k(Math.max(0, (+g.target || 0) - goalTotal(g)) / (mLeft - 1))) + '씩 모으면 됩니다.' : ''));
+      else if (got > 0) lines.push('이번 달 ' + W(need - got) + '을 더 모으면 이번 달 몫을 채웁니다.');
       if (!st.inc) lines.push(biz ? '매출 기록이 없어 이익으로 견주지 못했습니다.' : '수입 기록이 없어 수입 대비로 견주지 못했습니다. 수입을 기록하면 더 정확해집니다.');
       else if (surplus >= need) { lines.push((biz ? '지금 이익' : '지금 남는 돈') + '(달 평균 ' + W(surplus) + ')으로 충분합니다. ' + (biz ? '이익의 ' + Math.round(need / Math.max(1, surplus) * 100) + '%를' : W(need) + '을') + ' 먼저 떼어 두시길 권합니다.'); budget = biz ? 0 : r1k(st.inc - need); }
       else {
@@ -1700,7 +1708,7 @@
         lines.push((biz ? '지금 이익' : '지금 남는 돈') + '은 달 평균 ' + W(Math.max(0, surplus)) + '이라 달마다 ' + W(gap) + '이 모자랍니다.');
         tip.list.forEach(function (x) { lines.push('· ' + x[0] + ' 달 평균 ' + W(x[1]) + ' → ' + W(x[2]) + ' 줄이기'); });
         var rest = gap - tip.total;
-        if (rest > 0) { var can = Math.max(0, surplus) + tip.total; lines.push(can > 0 ? '이만큼 줄여도 ' + W(rest) + '이 모자랍니다. 기간을 ' + Math.ceil((((+g.target || 0) - (+g.saved || 0)) / can)) + '개월로 늘리거나 ' + (biz ? '매출을 늘리는 방법' : '수입을 늘리는 방법') + '을 함께 보시길 바랍니다.' : '지금은 지출이 수입보다 많습니다. 먼저 지출을 수입 아래로 맞추는 것부터 권합니다.'); }
+        if (rest > 0) { var can = Math.max(0, surplus) + tip.total; lines.push(can > 0 ? '이만큼 줄여도 ' + W(rest) + '이 모자랍니다. 기간을 ' + Math.ceil((((+g.target || 0) - goalTotal(g)) / can)) + '개월로 늘리거나 ' + (biz ? '매출을 늘리는 방법' : '수입을 늘리는 방법') + '을 함께 보시길 바랍니다.' : '지금은 지출이 수입보다 많습니다. 먼저 지출을 수입 아래로 맞추는 것부터 권합니다.'); }
         budget = biz ? r1k(st.spend - tip.total) : r1k(Math.max(0, st.inc - need));
       }
     } else if (g.kind === 'profit') {
@@ -1723,7 +1731,44 @@
       if (gc <= 0) lines.push('지금 비용(달 평균 ' + W(st.spend) + ')이 이미 목표 아래입니다.');
       else { lines.push('달마다 비용을 ' + W(gc) + ' 줄여야 합니다.'); var tc = cutTips(st, gc, 0.15); tc.list.forEach(function (x) { lines.push('· ' + x[0] + ' 달 평균 ' + W(x[1]) + ' → ' + W(x[2]) + ' 줄이기'); }); if (st.inc) lines.push('· 목표대로면 이익률이 ' + Math.round((st.inc - Tc) / st.inc * 100) + '%가 됩니다.'); budget = r1k(Tc); }
     }
-    return { lines: lines, basis: basis, st: st, mLeft: mLeft, budget: budget };
+    return { lines: lines, basis: basis, st: st, mLeft: mLeft, budget: budget, need: need, got: got };
+  }
+  /* 이번 달 실제 저축 줄: 이번 달 몫 대비 막대 + 「이번 달 실 저축」 단추, 지난달 결과 한 줄 */
+  function goalMonth(g, pl) {
+    var tg = +g.target || 0; if (!tg) return '';
+    var need = pl.need || 0, got = goalDep(g, YM), pm = ymBack(1), pg = goalDep(g, pm), mo = +YM.slice(5, 7), pc = need ? Math.min(100, Math.round(got / need * 100)) : (got ? 100 : 0);
+    return '<div style="display:flex;flex-direction:column;gap:6px;padding:10px 12px;border:1px solid var(--u-hair);border-radius:14px;background:var(--u-bg)" data-ds-new="2026-11-23">'
+      + '<div class="row" style="align-items:center"><span style="font-size:14px;font-weight:700">' + mo + '월 실제 저축 <b style="color:var(--u-ok)">' + W(got) + '</b>' + (need ? '<span class="sub" style="font-weight:400"> / 이번 달 몫 ' + W(need) + '</span>' : '') + '</span>'
+      + '<button type="button" class="lnk" data-goaldep="' + esc(g.id) + '">' + (got ? '이번 달 저축 수정' : '이번 달 저축 넣기') + '</button></div>'
+      + (need ? '<div class="bar" role="img" aria-label="이번 달 몫의 ' + pc + '퍼센트"><i style="width:' + pc + '%;background:' + (got >= need ? 'var(--u-ok)' : 'var(--u-acc)') + '"></i></div>' : '')
+      + (pg || (g.dep && pm in g.dep) ? '<span class="sub">지난달(' + (+pm.slice(5, 7)) + '월) 실제 저축 ' + W(pg) + '</span>' : '')
+      + '</div>';
+  }
+  function sheetGoalDep(gid) {
+    var sp = spById(S.spid); if (!sp) return; var g = goalsOf(sp.id).filter(function (x) { return x.id === gid; })[0]; if (!g) return;
+    var pm = ymBack(1), canPrev = !g.start || g.start <= pm;
+    S.gdep = { sid: sp.id, id: g.id, ym: S.gdep && S.gdep.id === g.id && S.gdep.ym ? S.gdep.ym : YM };
+    var ym = S.gdep.ym, pl = goalPlan(sp, g), mo = function (y) { return (+y.slice(5, 7)) + '월'; };
+    var hint = '';
+    if (sp.kind === 'me' && ym === YM) { var inc = myIncome(YM), sp0 = mySpend(YM); if (inc > 0) hint = '<span class="sub">참고: 이번 달 장부의 수입 ' + W(inc) + ' − 지출 ' + W(sp0) + ' = 남은 돈 ' + W(inc - sp0) + '</span>' + (inc - sp0 > 0 ? '<button type="button" class="pill" data-gdepfill="' + (inc - sp0) + '" style="align-self:flex-start">남은 돈 ' + W(inc - sp0) + ' 넣기</button>' : ''); }
+    openSheet('<span class="grip"></span><div class="sh-h"><b>' + esc(goalName(sp, g)) + ' · 실제 저축</b>' + XB + '</div>'
+      + (canPrev ? '<div class="chips" role="group" aria-label="어느 달">' + [YM, pm].map(function (y) { return '<button type="button" data-gdepm="' + y + '"' + (y === ym ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + (y === YM ? '이번 달' : '지난달') + '(' + mo(y) + ')</button>'; }).join('') + '</div>' : '')
+      + F('gDep', mo(ym) + '에 이 목표로 실제로 모은 돈', numIn('gDep', goalDep(g, ym) || '', '예: 2,723,000'))
+      + (ym === YM && pl.need ? '<span class="sub">이번 달 몫은 ' + W(pl.need) + '입니다.</span>' : '')
+      + hint
+      + '<span class="sub">적금 · 저축 통장에 실제로 옮긴 금액을 넣습니다. 넣은 금액만큼 모은 돈에 더해지고, 다음 달부터 달마다 모을 돈을 다시 계산합니다. 0을 넣으면 그 달 기록을 삭제합니다.</span>'
+      + '<button type="button" class="btn" data-gdepsave="1">저장</button>');
+  }
+  async function goalDepSave(btn) {
+    var D = S.gdep; if (!D || S.busy) return; var raw = val('gDep'), n = Math.round(numv('gDep') || 0);
+    if (String(raw || '').trim() === '' ) return toast('금액을 입력하시길 바랍니다');
+    if (!(n >= 0) || n > 1e11) return toast('금액을 다시 확인하시길 바랍니다');
+    var M = Object.assign({}, X.goals || {}), L = goalsOf(D.sid).map(function (x) {
+      if (x.id !== D.id) return x; var dep = Object.assign({}, x.dep || {}); if (n > 0) dep[D.ym] = n; else delete dep[D.ym];
+      return Object.assign({}, x, { dep: dep, updated: new Date().toISOString() }); });
+    M[D.sid] = L; S.busy = true; btn.disabled = true;
+    try { await syncOp('prefs', 'ledger-goals', { map: M }); X.goals = M; S.busy = false; closeSheet(); render(); toast(n > 0 ? (+D.ym.slice(5, 7)) + '월 실제 저축 ' + W(n) + '을 저장했습니다' : (+D.ym.slice(5, 7)) + '월 저축 기록을 삭제했습니다'); }
+    catch (er) { S.busy = false; btn.disabled = false; toast('저장하지 못했습니다'); }
   }
   function goalName(sp, g) { var L = sp.kind === 'store' ? GOALS_B : GOALS_P, k = L.filter(function (x) { return x[0] === g.kind; })[0]; return g.kind === 'custom' ? (g.name || '나의 목표') : (k ? k[1] : '목표'); }
   function goalCard() {
@@ -1731,10 +1776,10 @@
     var L = goalsOf(sp.id), biz = sp.kind === 'store';
     if (!L.length) return '<div class="card" style="gap:10px" data-ds-new="2026-11-20"><div class="row"><b style="font-size:15px">' + (biz ? '사업 목표' : '모으고 싶은 목표') + '</b></div><span class="sub">' + (biz ? '이익 키우기 · 지점 늘리기처럼 목표를 정하면, 매출과 비용을 보고 달마다 할 일과 줄이면 좋을 비용을 계산해 드립니다.' : '내 집 마련 · 여행처럼 목표 금액과 기간을 정하면, 수입과 지출을 보고 달마다 모을 돈과 줄이면 좋을 지출을 계산해 드립니다.') + '</span><button type="button" class="btn ghost" data-goalnew="1">+ 목표 정하기</button></div>';
     return '<div class="card" style="gap:12px" data-ds-new="2026-11-20"><div class="row"><b style="font-size:15px">' + (biz ? '사업 목표' : '목표') + '</b><button type="button" class="lnk" data-goalnew="1">+ 목표</button></div>'
-      + L.map(function (g) { var pl = goalPlan(sp, g), money = !biz || g.kind === 'branch' || g.kind === 'reserve' || g.kind === 'custom', pc = money && +g.target ? Math.min(100, Math.round((+g.saved || 0) / +g.target * 100)) : 0;
+      + L.map(function (g) { var pl = goalPlan(sp, g), money = !biz || g.kind === 'branch' || g.kind === 'reserve' || g.kind === 'custom', pc = money && +g.target ? Math.min(100, Math.round(goalTotal(g) / +g.target * 100)) : 0;
         return '<div class="lpc" style="gap:8px"><div class="row"><b style="font-size:15px">' + esc(goalName(sp, g)) + '</b><button type="button" class="lnk" data-goaled="' + esc(g.id) + '">수정</button></div>'
           + '<span class="sub">' + (money ? W(+g.target || 0) + ' · ' + (+g.months || 0) + '개월 · 남은 ' + pl.mLeft + '개월' : (GOALS_B.filter(function (x) { return x[0] === g.kind; })[0] || ['', '', '목표'])[2] + ' ' + W(+g.target || 0) + ((+g.months) ? ' · ' + g.months + '개월 안에' : '')) + '</span>'
-          + (money ? '<div class="bar" role="img" aria-label="목표의 ' + pc + '퍼센트 모음"><i style="width:' + pc + '%;background:var(--u-ok)"></i></div><span class="sub">모은 돈 ' + W(+g.saved || 0) + ' (' + pc + '%)</span>' : '')
+          + (money ? '<div class="bar" role="img" aria-label="목표의 ' + pc + '퍼센트 모음"><i style="width:' + pc + '%;background:var(--u-ok)"></i></div><span class="sub">모은 돈 ' + W(goalTotal(g)) + ' (' + pc + '%)' + (goalDep(g) ? ' · 처음 ' + W(+g.saved || 0) + ' + 달마다 넣은 돈 ' + W(goalDep(g)) : '') + '</span>' + goalMonth(g, pl) : '')
           + (money ? goalViz(g, pl) : '')
           + '<div style="display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.6">' + pl.lines.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>'
           + (pl.basis ? '<span class="sub">' + esc(pl.basis) + '. 참고용 계산이며 금융 · 세무 자문이 아닙니다.</span>' : '')
@@ -1749,7 +1794,7 @@
       + '<div id="goalNameW"' + (k0 === 'custom' ? '' : ' hidden') + '>' + F('gName', '목표 이름', '<input id="gName" type="text" maxlength="30" autocomplete="off" placeholder="예: 새 노트북" value="' + esc(g && g.name || '') + '">') + '</div>'
       + F('gAmt', '<span id="gAmtL">' + goalAmtLabel(biz, k0) + '</span>', numIn('gAmt', g ? g.target : '', '예: 10,000,000'))
       + F('gMon', '몇 개월 안에', '<input id="gMon" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 24" value="' + esc(g ? g.months || '' : '') + '">')
-      + '<div id="goalSavedW"' + (biz && /profit|sales|cost/.test(k0) ? ' hidden' : '') + '>' + F('gSaved', '이미 모은 돈 (선택)', numIn('gSaved', g ? g.saved || '' : '', '예: 2,000,000')) + '</div>'
+      + '<div id="goalSavedW"' + (biz && /profit|sales|cost/.test(k0) ? ' hidden' : '') + '>' + F('gSaved', '처음에 모아 둔 돈 (선택)', numIn('gSaved', g ? g.saved || '' : '', '예: 2,000,000')) + '</div>'
       + '<span class="sub">지난 세 달의 ' + (biz ? '매출 · 비용' : '수입 · 지출') + '을 보고 계산합니다. 목표는 나만 봅니다.</span>'
       + '<button type="button" class="btn" data-goalsave="1">저장</button>' + (g ? '<button type="button" class="lnk" data-goaldel="' + esc(g.id) + '" style="align-self:center;color:var(--u-err)">이 목표 삭제</button>' : ''));
   }
@@ -3854,6 +3899,10 @@
     if (b.hasAttribute('data-goalfirst')) { var gs = spById(b.getAttribute('data-goalfirst')); if (gs) { closeSheet(); setSpace(gs.kind, gs.id); setTimeout(function () { sheetGoal(null); }, 60); } return; }
     if (b.hasAttribute('data-goalnew')) return sheetGoal(null);
     if (b.hasAttribute('data-goaled')) return sheetGoal(b.getAttribute('data-goaled'));
+    if (b.hasAttribute('data-goaldep')) { S.gdep = null; return sheetGoalDep(b.getAttribute('data-goaldep')); }
+    if (b.hasAttribute('data-gdepm')) { S.gdep.ym = b.getAttribute('data-gdepm'); return sheetGoalDep(S.gdep.id); }
+    if (b.hasAttribute('data-gdepsave')) return goalDepSave(b);
+    if (b.hasAttribute('data-gdepfill')) { var gi = $('gDep'); if (gi) { gi.value = (+b.getAttribute('data-gdepfill')).toLocaleString('ko-KR'); gi.focus(); } return; }
     if (b.hasAttribute('data-goalsave')) return goalSave(b);
     if (b.hasAttribute('data-goaldel')) return goalDel(b);
     if (b.hasAttribute('data-goalbud')) return goalBudget(b);
