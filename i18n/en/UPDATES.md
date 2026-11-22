@@ -1,3 +1,7 @@
+## v3.53.373 — "How to use" alignment (2026-11-22)
+
+- The "How to use" button under the one-line entry now lines up with the right edge of the input.
+
 ## v3.53.372 — Tap today's walks and outings (2026-11-22)
 
 - On the Care dashboard, tap an item under "Today's walks & outings": outings open for editing, and walks take you to that walk in your list.
