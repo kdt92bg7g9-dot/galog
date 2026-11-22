@@ -840,6 +840,17 @@
       S.busy = false; render(); toast('「' + sp.name + '」 장부를 만들었습니다. 아래 「+ 추가하기」로 가족을 더할 수 있습니다');
     } catch (e) { S.busy = false; btn.disabled = false; toast((e && e.message && /[가-힣]/.test(e.message)) ? e.message : '장부를 만들지 못했습니다'); }
   }
+  /* 2026-11-22 대표 지시 「빌린 돈이라 이쪽에도 상환 기록 버튼」: 내 장부에서 공유한 「[빌린 돈] 이름」 · 「[빌려준 돈] 이름」 줄이면 주고받은 돈의 상환 · 돌려받기 기록 창을 바로 엽니다(남은 금액을 채움 — 저장은 이용자) */
+  function famLoanBtn(e) {
+    try {
+      if (!e || e.created_by !== UID) return '';
+      var m = /^\[(빌린 돈|빌려준 돈|대신 낸 돈)\]\s*(.+)$/.exec(String(e.memo || '').trim()); if (!m) return '';
+      var g = m[1], p = m[2].trim(), x = giveBalance().list.filter(function (y) { return y.g === g && y.p === p; })[0];
+      var left = x ? x.left : 0, lab = g === '빌린 돈' ? '상환 기록' : '돌려받은 돈 기록';
+      return '<div class="card hl" style="gap:8px" data-ds-new="2026-11-22"><div class="row"><span class="sub">' + esc(p) + ' · ' + g + '</span><span class="sub">' + (x ? (left > 0 ? '잔액 <b class="' + (g === '빌린 돈' ? 'neg' : 'pos') + '">' + W(left) + '</b>' : '모두 정리했습니다') : '주고받은 돈에 기록이 없습니다') + '</span></div>'
+        + (x && left > 0 ? '<button type="button" class="btn ghost" data-addgive="' + esc(g) + '" data-person="' + esc(p) + '" data-setdir="' + (g === '빌린 돈' ? 'out' : 'in') + '" data-amt="' + left + '">' + lab + '</button><span class="sub">주고받은 돈에 저장됩니다. 금액은 남은 금액으로 채워 두었으니 실제 금액으로 바꿔 주시길 바랍니다.</span>' : '') + '</div>';
+    } catch (er) { return ''; }
+  }
   function famForm(kind, e) {
     var cats = X.cats.filter(function (c) { return (kind === 'revenue' ? c.kind === 'revenue' : c.kind !== 'revenue') && (!c.archived || (e && c.id === e.category_id)); });
     if (!cats.length) return toast('이 공간에 분류가 없습니다');
@@ -849,6 +860,7 @@
       + '<div class="grid2">' + F('fAmt', '금액', e ? numIn('fAmt', e.amount) : amountIn()) + F('fDate', '날짜', e ? '<input id="fDate" type="date" value="' + esc(e.entry_date) + '">' : dateIn()) + '</div>'
       + F('fMemo', '메모 (선택)', '<input id="fMemo" type="text" maxlength="200" autocomplete="off" value="' + esc(e && e.memo || '') + '">')
       + (e && e.source_ref ? '<span class="sub">' + (e.created_by === UID ? '내 장부에서 공유한 기록입니다. 내 장부에서 수정하면 여기도 함께 바뀝니다.' : '다른 분의 장부에서 공유된 기록입니다.') + '</span>' : '')
+      + famLoanBtn(e)
       + '<button type="button" class="btn" data-famsave="' + kind + '">저장</button>'
       + (e ? '<button type="button" class="lnk" data-famdel="1" style="align-self:center;color:var(--u-err)">' + (e.source_ref && e.created_by === UID ? '이 공간에서 공유 취소' : '삭제') + '</button>' : '')
       + '<span class="sub" style="text-align:center">이 공간의 장부에만 저장됩니다.</span>');

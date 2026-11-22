@@ -1,3 +1,7 @@
+## v3.53.361 — Record repayments from shared loans (2026-11-22)
+
+- Tap a borrowed or lent money record you shared to a family or business space to see the balance and a "Record repayment" button.
+
 ## v3.53.360 — Outings now start and finish like walks (2026-11-22)
 
 - Log vet visits, grooming or park trips just like a walk: tap "Start an outing", pick a type, and tap Finish when you're back.
