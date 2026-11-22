@@ -1,3 +1,8 @@
+## v3.53.380 — Allergy test versions (2026-11-22)
+
+- When your pet has a new allergy test, "Add new test results" keeps your current list as a past test and makes the new results the basis. Analysis and feeding guidance use the newest results.
+- "View past tests" compares each test: what's new, gone, higher or lower.
+
 ## v3.53.379 — Cleaner plan space, "See on other devices" coming (2026-11-22)
 
 - A plan now shows only the space it belongs to, and you pick from all spaces only when you change it.

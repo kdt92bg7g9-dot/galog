@@ -88,6 +88,82 @@ function setAllergyPct(name, pct) {
   S.pet.allergyPct = S.pet.allergyPct || {};
   S.pet.allergyPct[name] = Math.max(0, Math.min(100, Math.round(pct)));
 }
+/* ---------- 알러지 검사 판(2026-11-22 대표 지시 「검사를 새로 하면 이전 것은 버전으로 남기고, 새 버전 기준으로 분석」) ----------
+   지금 판 = S.pet.allergies · custom · allergyPct(모든 분석 · 표시는 이것만 봄) + S.pet.allergyAt(검사한 날).
+   새 검사를 등록하면 지금 판을 S.pet.allergyHist 맨 앞에 그대로 보관(지우지 않음)하고 새 판을 시작합니다. */
+function allergySnap() { return { at: S.pet.allergyAt || '', allergies: (S.pet.allergies || []).slice(), custom: (S.pet.custom || []).slice(), pct: Object.assign({}, S.pet.allergyPct || {}), savedAt: new Date().toISOString() }; }
+function allergyDiff(older, newer) {
+  const names = o => [...(o.allergies || []), ...(o.custom || [])], pv = (o, n) => { const v = (o.pct || {})[n]; return typeof v === 'number' ? Math.round(v) : 100; };
+  const a = names(older), b = names(newer), out = { add: [], gone: [], up: [], down: [] };
+  b.forEach(n => { if (a.indexOf(n) < 0) out.add.push(n); else { const d = pv(newer, n) - pv(older, n); if (d >= 10) out.up.push([n, pv(older, n), pv(newer, n)]); else if (d <= -10) out.down.push([n, pv(older, n), pv(newer, n)]); } });
+  a.forEach(n => { if (b.indexOf(n) < 0) out.gone.push(n); });
+  return out;
+}
+function allergyDayLabel(d) { return d ? d.replace(/-/g, '.') + ' 검사' : '검사일 미입력'; }
+function allergyVerRow() {
+  const h = S.pet.allergyHist || [], has = petAllergens().length;
+  if (!has && !h.length) return '';
+  return `<div class="row" data-ds-new="2026-11-22" style="margin-top:12px;gap:8px;flex-wrap:wrap;align-items:center">
+    <span class="tag n">지금 기준 · ${esc(allergyDayLabel(S.pet.allergyAt))}</span>
+    <button class="btn btn-line btn-sm" style="height:36px" data-act="allergy-newver">새 검사 결과 등록</button>
+    ${h.length ? `<button class="btn btn-line btn-sm" style="height:36px" data-act="allergy-hist">지난 검사 ${h.length}회 보기</button>` : ''}
+  </div>`;
+}
+function allergyNewVerModal() {
+  const t = new Date(), td = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
+  openModal(`
+    <div class="m-head"><div><h3>새 검사 결과 등록</h3><div class="s">지금 목록은 「지난 검사」로 그대로 남고, 분석은 새 결과로 합니다</div></div>
+      <button class="icon-btn x" data-act="close-modal">✕</button></div>
+    <div class="m-body">
+      <div class="field"><label for="alvDate">검사한 날</label><input class="input" type="date" id="alvDate" value="${td}" max="${td}"></div>
+      ${S.pet.allergyAt ? '' : `<div class="field" style="margin-top:12px"><label for="alvPrev">지금 목록은 언제 검사한 결과입니까? (선택)</label><input class="input" type="date" id="alvPrev" max="${td}"></div>`}
+      <div class="field" style="margin-top:12px"><label>새 목록 시작</label>
+        <div class="chip-wrap" role="group" aria-label="새 목록 시작">
+          <button class="chip on" aria-pressed="true" data-act="allergy-newver-mode" data-v="empty">비우고 새로 입력</button>
+          <button class="chip" aria-pressed="false" data-act="allergy-newver-mode" data-v="copy">지금 목록에서 고쳐 쓰기</button>
+        </div></div>
+      <div class="tiny muted" style="margin-top:10px">급여 · 산책 기록은 그대로 둡니다. 지난 검사 결과는 「지난 검사 보기」에서 언제든 견주어 볼 수 있습니다.</div>
+    </div>
+    <div class="m-foot"><button class="btn btn-line" data-act="close-modal">취소</button>
+      <button class="btn btn-line" data-act="allergy-newver-save" data-v="paste">검사지 붙여넣기로</button>
+      <button class="btn btn-primary" style="flex:1" data-act="allergy-newver-save" data-v="">시작하기</button></div>`, true);
+}
+function allergyNewVerSave(then) {
+  const d = ($('#alvDate') && $('#alvDate').value) || '', prev = ($('#alvPrev') && $('#alvPrev').value) || '';
+  if (!d) { toast('검사한 날을 골라 주시길 바랍니다'); return; }
+  const mode = (document.querySelector('[data-act="allergy-newver-mode"].on') || {}).getAttribute ? document.querySelector('[data-act="allergy-newver-mode"].on').getAttribute('data-v') : 'empty';
+  syncProfileForm();
+  if (petAllergens().length) { const snap = allergySnap(); if (!snap.at && prev) snap.at = prev; S.pet.allergyHist = [snap].concat(S.pet.allergyHist || []).slice(0, 30); }
+  if (mode !== 'copy') { S.pet.allergies = []; S.pet.custom = []; S.pet.allergyPct = {}; }
+  S.pet.allergyAt = d;
+  closeModal(); save(); render();
+  toast(d.replace(/-/g, '.') + ' 검사 기준으로 바꿨습니다. 지난 결과는 「지난 검사」에 남겼습니다');
+  if (then === 'paste') allergyBulkModal();
+}
+function allergyHistModal() {
+  const h = S.pet.allergyHist || [], cur = { at: S.pet.allergyAt || '', allergies: S.pet.allergies || [], custom: S.pet.custom || [], pct: S.pet.allergyPct || {} };
+  const vers = [cur].concat(h);
+  const top = o => [...(o.allergies || []), ...(o.custom || [])].map(n => [n, typeof (o.pct || {})[n] === 'number' ? Math.round(o.pct[n]) : 100]).sort((a, b) => b[1] - a[1]);
+  const line = (lab, arr, f) => arr.length ? `<div class="tiny" style="margin-top:4px"><b>${lab}</b> ${arr.map(f).join(', ')}</div>` : '';
+  const card = (o, i) => {
+    const t = top(o), df = vers[i + 1] ? allergyDiff(vers[i + 1], o) : null;
+    return `<div class="card card-pad" style="margin-bottom:10px;${i === 0 ? 'border-color:var(--signal)' : ''}">
+      <div class="row" style="justify-content:space-between"><b>${esc(allergyDayLabel(o.at))}</b><span class="tag ${i === 0 ? 'sig' : 'n'}" style="${i === 0 ? 'color:var(--signal)' : ''}">${i === 0 ? '지금 기준' : '지난 결과'}</span></div>
+      <div class="tiny muted" style="margin-top:4px">${t.length}개 등록${t.filter(x => x[1] > 0).length ? ' · 반응 있음 ' + t.filter(x => x[1] > 0).length + '개' : ''}</div>
+      ${t.length ? `<div class="chip-wrap" style="margin-top:8px">${t.slice(0, 8).map(x => `<span class="tag n">${esc(x[0])} ${x[1]}%</span>`).join('')}${t.length > 8 ? `<span class="tiny muted">외 ${t.length - 8}개</span>` : ''}</div>` : '<div class="tiny muted" style="margin-top:6px">아직 입력한 항목이 없습니다.</div>'}
+      ${df ? `<div style="margin-top:8px;border-top:1px dashed var(--line);padding-top:8px"><div class="tiny muted">바로 앞 검사와 견주면</div>
+        ${line('새로 생김', df.add, esc)}${line('없어짐', df.gone, esc)}
+        ${line('높아짐', df.up, x => esc(x[0]) + ' ' + x[1] + '→' + x[2] + '%')}${line('낮아짐', df.down, x => esc(x[0]) + ' ' + x[1] + '→' + x[2] + '%')}
+        ${!df.add.length && !df.gone.length && !df.up.length && !df.down.length ? '<div class="tiny" style="margin-top:4px">크게 달라진 항목이 없습니다(10%p 이상 차이 기준).</div>' : ''}</div>` : ''}
+    </div>`;
+  };
+  openModal(`
+    <div class="m-head"><div><h3>알러지 검사 기록</h3><div class="s">새 결과가 「지금 기준」이고, 분석 · 급여 안내는 이 결과로 합니다</div></div>
+      <button class="icon-btn x" data-act="close-modal">✕</button></div>
+    <div class="m-body">${vers.map(card).join('')}
+      <div class="tiny muted">검사 결과 비교는 기록을 정리해 보여 드리는 참고용이며 진단이 아닙니다. 해석은 동물병원과 상의하시길 바랍니다.</div></div>
+    <div class="m-foot"><button class="btn btn-primary" style="flex:1" data-act="close-modal">닫기</button></div>`, true);
+}
 /* ---------- 선택 인기도 (많이 고른 항목을 위로) ---------- */
 const POP_KEY = 'pet.popularity.v1';
 function popData() {
@@ -127,7 +203,7 @@ function allergyBoard() {
   const top = list.filter(x => x.v > 0).slice(0, 6), rest = list.filter(x => top.indexOf(x) < 0), zero = rest.filter(x => x.v === 0).length;
   const row = x => `<div class="alb-r ${lv(x.v)}"><span class="alb-n">${esc(x.n)}</span><i><u style="width:${Math.max(4, Math.min(100, x.v))}%"></u></i><b>${x.v}%</b></div>`;
   return `<div class="alb">
-    <div class="alb-h"><b>알러지 민감도</b><span>${list.length}개 등록${top.length ? ' · 높은 순' : ''}</span></div>
+    <div class="alb-h"><b>알러지 민감도</b><span>${S.pet.allergyAt ? esc(S.pet.allergyAt.replace(/-/g, '.')) + ' 검사 기준 · ' : ''}${list.length}개 등록${top.length ? ' · 높은 순' : ''}</span></div>
     ${top.length ? `<div class="alb-g">${top.map(row).join('')}</div>` : ''}
     ${rest.length ? `<details class="alb-d"${top.length ? '' : ' open'}><summary>나머지 ${rest.length}개${zero ? ` <small>0% ${zero}개</small>` : ''}</summary><div class="alb-c">${rest.map(x => `<span class="${lv(x.v)}">${esc(x.n)}<em>${x.v}%</em></span>`).join('')}</div></details>` : ''}
   </div>`;
@@ -2417,6 +2493,7 @@ function viewProfile() {
           <button class="btn btn-line btn-sm" style="height:36px" data-act="allergy-bulk">검사지 붙여넣기</button>
           <button class="btn btn-line btn-sm" style="height:36px" data-act="add-allergy">추가</button>
         </div>
+        ${allergyVerRow()}
       </div>
 
       <div class="sec-head"><h2>${esc(s.label)} 맞춤 케어 메뉴</h2><span class="rule"></span><span class="side">${careItems().length}개 사용</span></div>
@@ -3008,6 +3085,10 @@ document.addEventListener('click', (e) => {
       break;
     }
     case 'allergy-bulk': allergyBulkModal(); break;
+    case 'allergy-newver': allergyNewVerModal(); break;
+    case 'allergy-newver-mode': document.querySelectorAll('[data-act="allergy-newver-mode"]').forEach(x => { const on = x === el; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); break;
+    case 'allergy-newver-save': allergyNewVerSave(v); break;
+    case 'allergy-hist': allergyHistModal(); break;
     case 'allergy-bulk-apply': applyAllergyBulk(); break;
     case 'copy-ai-prompt': {
       const txt = $('#aiPrompt') ? $('#aiPrompt').value : '';
