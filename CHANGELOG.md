@@ -1,3 +1,7 @@
+## v3.53.360 (2026-11-22, 대표 「외부 활동 기록이 어렵게 되어 있어 — 산책 시작처럼 쉬웠으면」)
+- pet/js/app.js: S.actActive(계정마다 따로 — hhMerge 제외 목록) · act-pick(종류 시트) · act-start · act-stop(걸린 분으로 S.acts 에 저장 → 「다녀온 곳 남기기」 창, 선택) · act-cancel(두 번 눌러 멈춤) · edit-act(줄 눌러 고치기, actModal(id) 가 같은 줄을 고침 — 시작 시각 유지). 외부 활동 탭에 타이머 카드, 1초마다 actClock · data-actmin. soft.js 「자주 찾는」에 「외부 활동 시작」/「○○ 끝내기」. help/pet.js outing.
+- 확인: 김고현 계정의 「탄이의 급여 기록」 알림은 프로필을 끄며 보는 아이가 바뀔 때 기록 묶음이 바뀌어 새 기록처럼 잘못 나간 것(11:20:38 비키 · 탄 알림 동시). sql/1237 에 「보는 아이가 바뀐 저장은 알리지 않음 · 기록한 사람이 끈 아이는 알리지 않음」을 더함 — 운영 실행은 대표 「실행해」 뒤.
+
 ## v3.53.359 (2026-11-22, 대표 「강아지 맞춤케어 메뉴를 대시보드에 · 체크리스트처럼 투약까지 오늘 기록해야 하는 것 다 같이」)
 - pet/js/soft.js todo(): 요약 카드 아래 「(종) 맞춤 케어 · 오늘 할 일」 — 밥 · 물 · 산책(강아지 또는 산책 기록 있을 때) · 배변(맞춤 케어에 같은 항목이 없을 때) 기록 여부로 자동 체크, 투약 칸(DS_PET_MEDS.today — med-give/med-undo), 그루밍 주기 지남(DS_PET_GROOM.due), careItems()(S.care[날짜] 직접 체크, walk · stool · litter · poop 은 기록 있으면 자동). 진행 막대 · 숨기기(pet.fold.todo). 투약 칸이 들어가 sf-med(투약 heroHtml)는 대시보드에서 뺌.
 - app.js toggle-care 가 save() 하도록(전에는 저장 안 됨), window.PetCare.items. help/ctx.js [data-no-help] 안에는 ⓘ 를 달지 않음. help/pet.js todo 항목.

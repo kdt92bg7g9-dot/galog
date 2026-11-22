@@ -1,4 +1,4 @@
--- 1237 공동 보호자 알림: 받는 사람이 그 아이 프로필을 꺼 두었으면 보내지 않습니다(2026-11-22 대표 「보일 프로필 끄면 알림도 같이 꺼져야」).
+-- 1237 공동 보호자 알림: ① 보는 아이를 바꿀 때 생기는 가짜 알림을 막고 ② 기록한 사람 · 받는 사람이 그 아이 프로필을 꺼 두었으면 보내지 않습니다(2026-11-22 대표 「보일 프로필 끄면 알림도 같이 꺼져야」).
 -- 투약 · 그루밍 알림(1223 · 1138)은 이미 꺼 둔 아이를 건너뜁니다. 이 파일은 datasmith_pet.pet_activity_notify 한 함수만 바꿉니다.
 -- 이용자 기록 · 알림 줄은 바꾸거나 지우지 않습니다. 되돌리기: 1237-pet-off-notify-rollback.sql(1236 의 함수 그대로).
 begin;
@@ -8,6 +8,10 @@ declare apid text; apn text; aps text; k text; lab text; ev text; dn int; arr js
 begin
   begin
     if old.payload is not distinct from new.payload then return null; end if;
+    -- 보는 아이를 바꾸면(아이 고르기 · 프로필 끄기) 화면의 기록 묶음이 통째로 바뀌어 새 기록처럼 보입니다 — 그때는 알리지 않습니다(2026-11-22 확인: 아이를 끄는 순간 「비키의 산책 기록」 · 「탄이의 급여 기록」 알림이 잘못 나감)
+    if (old.payload->>'activePetId') is distinct from (new.payload->>'activePetId') then return null; end if;
+    -- 기록한 사람이 그 아이를 자기 화면에서 꺼 두었으면 알리지 않습니다
+    if coalesce((new.payload->'petOff'->>(new.payload->>'activePetId'))::boolean, false) then return null; end if;
     select e.value->>'name' into petn from jsonb_array_elements(case when jsonb_typeof(new.payload->'pets') = 'array' then new.payload->'pets' else '[]'::jsonb end) e(value)
       where e.value->>'id' = new.payload->>'activePetId' limit 1;
     apid := new.payload->>'activePetId';

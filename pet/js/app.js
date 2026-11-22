@@ -1901,7 +1901,7 @@ function mergeShared(mine, owner) {
   next.store = owner.store ? cp(owner.store) : (mine.store || {});
   /* 계정마다 따로여야 하는 것은 상대 것을 받지 않습니다(2026-11-12: 엄마 계정에서 시작한 산책·고른 아이가 내 계정에도 나타난 문제).
      함께 쓰는 것은 「기록」뿐이고, 진행 중인 산책·화면에 보이는 프로필·알림 같은 설정·보고 있던 화면은 각자 계정의 것만 씁니다. */
-  ['walkActive', 'petOff', 'route', 'user', 'accountId', 'invite', 'members', 'bulkHistory', 'activeSession', 'dirty'].forEach(k => {
+  ['walkActive', 'actActive', 'petOff', 'route', 'user', 'accountId', 'invite', 'members', 'bulkHistory', 'activeSession', 'dirty'].forEach(k => {
     if (mine[k] !== undefined && mine[k] !== null) next[k] = (typeof mine[k] === 'object') ? cp(mine[k]) : mine[k]; else delete next[k];
   });
   if (Array.isArray(mine.members)) next.members = cp({ m: mine.members }).m;
@@ -3899,7 +3899,7 @@ function viewActivity() {
     <div><div class="eyebrow">Activity · ${walks.length} walks · ${acts.length} outings</div>
       <h1>밖에서의 하루도<br>기록으로 남깁니다.</h1>
       <p class="ph-sub">산책은 실시간으로, 병원·미용·놀이터는 외부 활동으로 남겨 두시길 바랍니다.</p></div>
-    <div class="ph-right"><button class="btn btn-line" data-act="add-act">＋ 외부 활동</button><button class="btn btn-primary" data-act="add-walk">＋ 산책 기록</button></div>
+    <div class="ph-right"><button class="btn btn-line" data-act="${S.actActive ? 'act-stop' : 'act-pick'}">${S.actActive ? '■ ' + esc(S.actActive.type) + ' 끝내기' : '▶ 외부 활동 시작'}</button><button class="btn btn-primary" data-act="add-walk">＋ 산책 기록</button></div>
   </div>
 
   <div class="tabs">
@@ -3959,6 +3959,20 @@ function viewActivity() {
     ${window.PetWalkSigns ? window.PetWalkSigns.card() : ''}
     <div id="wpFeed"></div>
   ` : `
+    <div class="walk-timer ${S.actActive ? 'run' : ''}" style="margin-bottom:14px">
+      <div>
+        <div class="eyebrow">${S.actActive ? esc(S.actActive.type) + ' 중' : '외부 활동 타이머'}</div>
+        <div class="clock" style="margin-top:6px"><span id="actClock">${S.actActive ? elapsedStr(S.actActive.start) : '00:00:00'}</span>
+          <small>${S.actActive ? '시작 ' + hhmm(new Date(S.actActive.start)) + ' · 끝내기를 누르면 기록됩니다' : '종류를 누르면 바로 시간을 잽니다'}</small></div>
+      </div>
+      <div class="walk-ctl ${S.actActive ? 'run' : ''}">
+        ${S.actActive
+          ? `<button class="btn btn-sig walk-main" data-act="act-stop">■ ${esc(S.actActive.type)} 끝내고 기록하기</button>
+             <button class="walk-cancel" data-act="act-cancel">멈추기 (기록하지 않음)</button>`
+          : `<div class="chip-wrap" style="justify-content:center">${ACT_TYPES.map(t => `<button class="chip" data-act="act-start" data-v="${t}">▶ ${t}</button>`).join('')}</div>
+             <button class="btn btn-line" data-act="add-act">지난 외부 활동 직접 입력</button>`}
+      </div>
+    </div>
     <div class="stat4" style="margin-bottom:14px">
       <div class="s"><div class="k">이번 달 외부 활동</div><div class="v">${acts.filter(a => new Date(a.ts) >= daysAgo(30)).length}<small>회</small></div></div>
       <div class="s"><div class="k">병원</div><div class="v">${acts.filter(a => a.type === '병원').length}<small>회</small></div></div>
@@ -3968,7 +3982,7 @@ function viewActivity() {
     <div class="card">
       ${acts.length ? acts.map(a => {
         const d = new Date(a.ts);
-        return `<div class="act-row" style="padding:13px 18px">
+        return `<div class="act-row" style="padding:13px 18px;cursor:pointer" data-act="edit-act" data-v="${esc(a.id)}" role="button" tabindex="0">
           <div class="act-ic">${petIc(a.type)}</div>
           <div style="flex:1;min-width:0">
             <div style="font-size:13.5px;font-weight:600;letter-spacing:-.02em">${esc(a.title)}</div>
@@ -4458,28 +4472,29 @@ function walkNoteModal(id) {
   if (window.WalkMulti) window.WalkMulti.set('wn', w.photos || []);
 }
 
-function actModal() {
+function actModal(id, after) {
+  const a = id ? (S.acts || []).find(x => x.id === id) : null, ty = a ? a.type : ACT_TYPES[0];
   openModal(`
-    <div class="m-head"><div><h3>외부 활동</h3><div class="s">병원·미용·놀이터처럼 집 밖 일정을 남깁니다</div></div>
+    <div class="m-head"><div><h3>${a ? (after ? '다녀온 곳 남기기' : '외부 활동 수정') : '지난 외부 활동 기록'}</h3><div class="s">${after ? esc(a.type) + ' ' + (a.durationMin || 0) + '분을 기록했습니다. 장소 · 메모는 남기지 않아도 됩니다' : '병원·미용·놀이터처럼 집 밖 일정을 남깁니다'}</div></div>
       <button class="icon-btn x" data-act="close-modal">✕</button></div>
     <div class="m-body">
       <div class="field"><label>종류</label>
         <div class="chip-wrap" id="acTypeWrap">
-          ${ACT_TYPES.map((t, i) => `<button class="chip sm ${i === 0 ? 'on' : ''}" data-act="pick-act-type" data-v="${t}">${t}</button>`).join('')}
+          ${ACT_TYPES.map(t => `<button class="chip sm ${t === ty ? 'on' : ''}" data-act="pick-act-type" data-v="${t}">${t}</button>`).join('')}
         </div>
       </div>
-      <div class="field" style="margin-top:12px"><label>제목</label><input class="input" id="acTitle" placeholder="예: 목욕 + 발바닥 미용"></div>
+      <div class="field" style="margin-top:12px"><label>제목</label><input class="input" id="acTitle" placeholder="예: 목욕 + 발바닥 미용" value="${a && a.title !== a.type ? esc(a.title) : ''}"></div>
       <div class="grid2" style="margin-top:10px">
-        <div class="field"><label>장소</label><input class="input" id="acPlace" placeholder="예: ○○살롱"></div>
-        <div class="field"><label>날짜</label><input class="input" type="date" id="acDate" value="${dkey()}" style="font-family:var(--mono)"></div>
+        <div class="field"><label>장소</label><input class="input" id="acPlace" placeholder="예: ○○살롱" value="${a ? esc(a.place || '') : ''}"></div>
+        <div class="field"><label>날짜</label><input class="input" type="date" id="acDate" value="${a ? dkey(new Date(a.ts)) : dkey()}" style="font-family:var(--mono)"></div>
       </div>
       <div class="grid2" style="margin-top:10px">
-        <div class="field"><label>소요 시간 (분)</label><input class="input" type="number" id="acMin" value="60" style="font-family:var(--mono)"></div>
-        <div class="field"><label>메모</label><input class="input" id="acNote"></div>
+        <div class="field"><label>소요 시간 (분)</label><input class="input" type="number" id="acMin" value="${a ? (a.durationMin || 0) : 60}" style="font-family:var(--mono)"></div>
+        <div class="field"><label>메모</label><input class="input" id="acNote" value="${a ? esc(a.note || '') : ''}"></div>
       </div>
     </div>
-    <div class="m-foot"><button class="btn btn-line" data-act="close-modal">취소</button>
-      <button class="btn btn-primary" style="flex:1" data-act="save-act">저장</button></div>`);
+    <div class="m-foot"><button class="btn btn-line" data-act="close-modal">${after ? '이대로 두기' : '취소'}</button>
+      <button class="btn btn-primary" style="flex:1" data-act="save-act" data-v="${a ? esc(a.id) : ''}">저장</button></div>`);
 }
 
 function quickMenu() {
@@ -4691,6 +4706,28 @@ document.addEventListener('click', (e) => {
       closeModal(); render(); toast('산책 기록을 삭제했습니다'); break;
     }
     case 'add-act': actModal(); break;
+    case 'edit-act': actModal(el.dataset.v); break;
+    /* 외부 활동 시작 · 끝내기(2026-11-22 대표 지시 「산책 시작처럼 쉬웠으면」): 종류 한 번 누르면 시간을 재고, 끝내기를 누르면 그 시간으로 기록 → 장소 · 메모는 원할 때만 */
+    case 'act-pick': openSheet(`<div class="sheet-grab"></div><div class="sheet-head"><div class="t">어디에 다녀오시나요?</div><button class="icon-btn" style="margin-left:auto" data-act="close-sheet">✕</button></div>
+      <div class="sheet-body" style="padding-bottom:18px"><p class="tiny muted" style="margin:0 0 10px">누르면 바로 시간을 잽니다. 돌아와서 「끝내기」를 누르면 기록됩니다.</p><div class="quick-grid">${ACT_TYPES.map(t => `<button class="qbtn" data-act="act-start" data-v="${t}"><div class="t">${t}</div><div class="d">시작</div></button>`).join('')}</div>
+      <button class="btn btn-line" style="width:100%;margin-top:12px" data-act="add-act">지난 외부 활동 직접 입력</button></div>`); break;
+    case 'act-start': {
+      if (S.actActive) { toast('이미 ' + S.actActive.type + ' 시간을 재고 있습니다'); break; }
+      S.actActive = { id: uid(), type: el.dataset.v || '기타', start: new Date().toISOString() };
+      try { closeSheet(); } catch (e) {} save(); render(); toast(S.actActive.type + ' 시작 — 돌아오면 「끝내기」를 누르시길 바랍니다'); break;
+    }
+    case 'act-cancel': {
+      if (!S.actActive) break;
+      if (el.dataset.ok !== '1') { el.dataset.ok = '1'; el.textContent = '한 번 더 누르면 기록하지 않고 멈춥니다'; break; }
+      S.actActive = null; save(); render(); toast('외부 활동을 멈췄습니다. 기록은 저장되지 않았습니다'); break;
+    }
+    case 'act-stop': {
+      const aa = S.actActive; if (!aa) break;
+      const rec = { id: aa.id || uid(), ts: aa.start, type: aa.type, title: aa.type, place: '', durationMin: Math.max(1, Math.round((Date.now() - new Date(aa.start).getTime()) / 60000)), note: '', by: (S.user && S.user.name) || '나' };
+      S.acts = S.acts || []; S.acts.push(rec); S.actActive = null; save(); render();
+      toast(rec.type + ' ' + rec.durationMin + '분을 기록했습니다');
+      setTimeout(() => actModal(rec.id, true), 260); break;
+    }
     case 'pick-act-type': $$('#acTypeWrap .chip').forEach(b => b.classList.toggle('on', b === el)); break;
 
     case 'save-vax': {
@@ -4805,6 +4842,8 @@ document.addEventListener('click', (e) => {
       const type = ($('#acTypeWrap .chip.on') || {}).dataset ? $('#acTypeWrap .chip.on').dataset.v : '기타';
       const title = $('#acTitle').value.trim() || type;
       S.acts = S.acts || [];
+      const ex = el.dataset.v ? (S.acts || []).find(x => x.id === el.dataset.v) : null;   /* 2026-11-22: 시작 · 끝내기로 남긴 활동은 같은 줄을 고칩니다(시작 시각은 그대로) */
+      if (ex) { const dd = $('#acDate').value; Object.assign(ex, { type, title, place: $('#acPlace').value.trim(), durationMin: Number($('#acMin').value) || 0, note: $('#acNote').value.trim() }); if (dd && dd !== dkey(new Date(ex.ts))) ex.ts = new Date(dparse(dd)).toISOString(); save(); closeModal(); render(); toast('외부 활동을 수정했습니다'); break; }
       S.acts.push({ id: uid(), ts: new Date(dparse($('#acDate').value || dkey())).toISOString(), type, title, place: $('#acPlace').value.trim(), durationMin: Number($('#acMin').value) || 0, note: $('#acNote').value.trim(), by: '나' });
       closeModal(); render(); toast('외부 활동을 기록했습니다');
       break;
@@ -4906,6 +4945,8 @@ document.addEventListener('change', (e) => {
 setInterval(() => {
   const el = document.getElementById('walkClock');
   if (el && S.walkActive && S.walkActive.start) el.textContent = elapsedStr(S.walkActive.start);
+  const ac = document.getElementById('actClock'); if (ac && S.actActive && S.actActive.start) ac.textContent = elapsedStr(S.actActive.start);
+  document.querySelectorAll('[data-actmin]').forEach(x => { if (S.actActive) x.textContent = Math.max(0, Math.floor((Date.now() - new Date(S.actActive.start).getTime()) / 60000)) + '분째'; });
 }, 1000);
 
 /* 프로필 입력은 값을 바꾸는 즉시 자동 저장(재렌더로 선택이 사라지지 않도록) */

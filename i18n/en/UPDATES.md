@@ -1,3 +1,8 @@
+## v3.53.360 — Outings now start and finish like walks (2026-11-22)
+
+- Log vet visits, grooming or park trips just like a walk: tap "Start an outing", pick a type, and tap Finish when you're back.
+- Place and notes are optional, and you can tap any outing to edit it.
+
 ## v3.53.359 — Custom care checklist (2026-11-22)
 
 - The Care dashboard now has a daily checklist: food, water, walks, potty, medication times, overdue grooming and your custom care items in one list.
