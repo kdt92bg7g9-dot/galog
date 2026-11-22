@@ -5884,5 +5884,6 @@
  "장부의 결제 수단 · 카드 혜택 정보와 연말정산 참고용 총급여 · 자녀 수를 원하는 분만 따로 동의하고 계정에 저장해 다른 기기에서도 볼 수 있습니다(2026년 12월 23일부터, 선택). 동의하지 않으면 지금처럼 기기에만 저장됩니다": "You can choose to save your ledger payment methods, card benefit details, and the gross salary and number of children used for the year-end tax estimate to your account and see them on other devices (optional, from December 23, 2026). If you don't agree, they stay on your device as they do now",
  "저축": "Savings",
  "\"><b>자주 찾는</b><span>많이 누른 단추가 앞에 옵니다</span></div>": "\"><b>Most used</b><span>Buttons you tap most come first</span></div>",
- "<div class=\"row\" style=\"margin:2px 2px -2px\"><b style=\"font-size:14px\">자주 찾는</b><span class=\"sub\" style=\"font-size:12.5px\">많이 누른 단추가 앞에 옵니다</span></div>": "<div class=\"row\" style=\"margin:2px 2px -2px\"><b style=\"font-size:14px\">Most used</b><span class=\"sub\" style=\"font-size:12.5px\">Buttons you tap most come first</span></div>"
+ "<div class=\"row\" style=\"margin:2px 2px -2px\"><b style=\"font-size:14px\">자주 찾는</b><span class=\"sub\" style=\"font-size:12.5px\">많이 누른 단추가 앞에 옵니다</span></div>": "<div class=\"row\" style=\"margin:2px 2px -2px\"><b style=\"font-size:14px\">Most used</b><span class=\"sub\" style=\"font-size:12.5px\">Buttons you tap most come first</span></div>",
+ " (나)": " (me)"
 }

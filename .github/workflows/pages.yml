@@ -40,6 +40,8 @@ jobs:
         run: node scripts/check-help.js
       - name: 기록 신호 말투 점검
         run: node scripts/check-signals.js
+      - name: 장부 계산 자동 시험
+        run: node scripts/check-ledger.js
       - name: 현재 버전 표시 (VERSION → datasmith-version.js)
         run: echo "window.DATASMITH_VERSION = '$(tr -d '[:space:]' < VERSION)';" > datasmith-version.js
       - name: Stamp asset URLs

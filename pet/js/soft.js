@@ -293,20 +293,16 @@ window.PetSoft = (function () {
     try {
       if (typeof S === 'undefined' || !S.pets || !S.pets.length) return '';
       const pets = (typeof visPets === 'function' ? visPets() : S.pets) || [];
-      return pets.map((p) => `<button type="button" class="sf-pc${p.id === S.activePetId ? ' on' : ''}" data-act="pet-switch" data-v="${esc(p.id)}" aria-pressed="${p.id === S.activePetId}"><i aria-hidden="true"></i><span>${esc(p.name || '')}</span></button>`).join('')
-        + '<button type="button" class="sf-pc sf-pc-m" data-act="pet-picker" aria-label="프로필 추가 · 관리">＋</button>';
+      /* 고르기 줄 단추 모양은 장부 · 돌봄 공통(datasmith-pickbar.js) */
+      return window.DS_PICKBAR.html({ itemCls: 'sf-pc', wrap: true, items: pets.map((p) => ({ label: p.name || '', on: p.id === S.activePetId, attrs: `data-act="pet-switch" data-v="${esc(p.id)}"` })), add: { cls: 'sf-pc sf-pc-m', attrs: 'data-act="pet-picker"', aria: '프로필 추가 · 관리' } });
     } catch (e) { return ''; }
   }
   let last = null;
   function place() {
     const tabs = document.getElementById('ds-tabs'), auth = document.getElementById('auth');
-    let bar = document.getElementById('sf-petbar');
     const h = (auth && auth.offsetParent) ? '' : html();
-    if (!tabs || !h) { if (bar) bar.hidden = true; return; }
-    if (!bar) { bar = document.createElement('div'); bar.id = 'sf-petbar'; bar.className = 'sf-petbar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', '아이 선택'); }
-    if (bar.nextSibling !== tabs) tabs.parentNode.insertBefore(bar, tabs);
-    bar.hidden = false;
-    if (h !== last) { bar.innerHTML = h; last = h; }
+    if (window.DS_PICKBAR) { DS_PICKBAR.place('sf-petbar', 'sf-petbar', '아이 선택', h); return; }
+    let bar = document.getElementById('sf-petbar'); if (!tabs || !h) { if (bar) bar.hidden = true; return; } void last;
   }
   let q = 0; function soon() { if (q) return; q = requestAnimationFrame(() => { q = 0; place(); }); }
   function start() { const v = document.getElementById('view'); if (v) new MutationObserver(soon).observe(v, { childList: true }); place(); setInterval(place, 1500); }

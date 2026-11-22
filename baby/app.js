@@ -64,7 +64,8 @@
   function kidbar() {
     var b = $('kidbar');
     b.hidden = !D.kids.length; /* 기록장이 없을 때는 아래 「누구의 기록을 시작할까요?」가 같은 일을 함 — 빈 줄에 ＋ 만 보이던 것(2026-11-21 점검) */
-    b.innerHTML = '<div class="spmode" role="group" aria-label="누구의 기록인지">' + D.kids.map(function (x) { return '<button type="button" data-kid="' + esc(x.id) + '"' + (kid() && x.id === kid().id ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '><i></i>' + esc(x.name) + (x.own && x.own !== UID ? '<small style="font-size:11px;opacity:.7;margin-left:4px">함께</small>' : '') + '</button>'; }).join('') + '<button type="button" data-newkid="1" aria-label="아기 · 예비 엄마 더하기" style="flex:0 0 52px">+</button></div>';
+    /* 고르기 줄 단추 모양은 장부 · 돌봄 공통(datasmith-pickbar.js) */
+    b.innerHTML = '<div class="spmode" role="group" aria-label="누구의 기록인지">' + DS_PICKBAR.html({ items: D.kids.map(function (x) { return { label: x.name, on: !!(kid() && x.id === kid().id), attrs: 'data-kid="' + esc(x.id) + '"', extra: x.own && x.own !== UID ? '<small style="font-size:11px;opacity:.7;margin-left:4px">함께</small>' : '' }; }), add: { attrs: 'data-newkid="1"', aria: '아기 · 예비 엄마 더하기', style: 'flex:0 0 52px' } }) + '</div>';
   }
   function render() {
     clearInterval(S.tick); S.tick = null;

@@ -70,6 +70,9 @@ html[data-semteo][data-ds-theme="dark"] .btn.sp{color:#141019}
 /* 글자만 있던 단추를 눈에 띄는 알약 단추로(2026-11-22 대표 「색깔 눈에 띄는 버튼형으로 · 안 보여」) */
 .lnk{display:inline-flex;align-items:center;justify-content:center;gap:4px;background:var(--u-soft);border:1px solid var(--u-soft2,transparent);border-radius:999px;font-size:14px;font-weight:700;color:var(--sp,var(--u-acc));padding:8px 14px;min-height:40px;white-space:nowrap;cursor:pointer;flex:none}
 .lnk:active{transform:scale(.97)}
+/* 「한 번 더 누르면 …」처럼 글이 길어지면 화면 밖으로 나가지 않게 줄을 바꿈(2026-11-23 대표 지적 — 할부 「결제일에 기록」) */
+.lnk,.pill{max-width:100%}
+.lnk[data-armed],.lnk[data-sure],.pill[data-armed],.pill[data-sure]{white-space:normal!important;text-align:left;line-height:1.4;height:auto}
 .lnk{padding:8px 14px!important;min-height:40px!important;background:var(--u-soft)!important;border-radius:999px!important}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
 .chips button{flex:none;font-size:14px;border-radius:999px;padding:7px 13px;border:1px solid var(--u-hair2);background:var(--u-surf);min-height:36px;cursor:pointer}

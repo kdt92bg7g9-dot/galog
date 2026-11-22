@@ -892,7 +892,7 @@
     var prof = X.profiles.filter(function (p) { return p.id === X.pid; })[0] || {}, owner = prof.user_id === UID;
     var mem = [{ uid: prof.user_id, n: prof.user_id === UID ? (ME.name || '나') : '만든 분' }].concat((X.bizMem || []).filter(function (m) { return m.user_id && m.user_id !== prof.user_id; }).map(function (m) { return { uid: m.user_id, n: m.display_name || '구성원' }; }));
     return '<div class="card" style="gap:0"><div class="row" style="padding-bottom:8px"><b style="font-size:15px;display:inline-flex;align-items:center;gap:6px">' + esc(sp.name) + ' · 함께 쓰는 사람 ' + mem.length + '명' + SHTIP_BTN + '</b>' + (owner ? '<button type="button" class="pill" data-addmem="fam" data-ds-new="2026-11-20">+ 추가하기</button>' : '') + '</div>'
-      + mem.map(function (m) { return '<div class="row" style="border-top:1px solid var(--u-hair);padding:10px 0;justify-content:flex-start;gap:12px">' + memAv(String(m.n).charAt(0)) + '<b>' + esc(m.n) + (m.uid === UID && m.n !== '나' ? ' (나)' : '') + '</b>' + (m.uid === prof.user_id ? '<span class="chip" style="background:var(--s-fam-soft);color:var(--s-fam)">만든 사람</span>' : '') + '</div>'; }).join('')
+      + mem.map(function (m) { return DS_PEOPLE.row({ name: m.n, me: m.uid === UID && m.n !== '나', tag: m.uid === prof.user_id ? '만든 사람' : '', tone: 'acc' }); }).join('')   /* 사람 줄 모양은 장부 · 돌봄 공통(datasmith-people.js) */
       + (owner ? pendRows() : '')
       + (mem.length < 2 && !(owner && pendList().length) ? '<span class="sub" style="padding:8px 0;border-top:1px solid var(--u-hair)">아직 나 혼자 쓰는 공간입니다.</span>' : '')
       + '<span class="sub" style="padding-top:8px;border-top:1px solid var(--u-hair)">여기 있는 사람만 「' + esc(sp.name) + '」 장부를 함께 봅니다. 다른 가족 공간과 사람이 섞이지 않습니다. 장부 함께 쓰기를 켜 둔 연결된 사람은 바로 추가되고, 그 밖의 분은 장부에서 「수락」을 누르면 참여합니다.</span></div>';
@@ -1293,12 +1293,12 @@
       mem = '<div class="card"><b style="font-size:16px">함께 쓰는 사람</b><span class="sub">「나」는 나만 쓰는 공간이라 다른 사람이 볼 수 없습니다. 가족과 함께 쓰려면 가족 공간에서 초대하시길 바랍니다.</span></div>'
         + (ppl.length ? '<details class="card" style="gap:0"><summary style="font-size:15px;font-weight:700;cursor:pointer;min-height:36px">예전 방식 · 내 장부 전체 보여 주기 ' + ppl.length + '명</summary><span class="sub" style="padding:6px 0">공간이 생기기 전에 연결한 사람입니다. 지금은 가족 공간마다 따로 초대해 씁니다. 「내 장부 보여 주기」를 끄려면 「관리 › 연결한 사람」에서 끄시길 바랍니다.</span>'
         + '<div class="row" style="border-top:1px solid var(--u-hair);padding:10px 0;gap:12px">' + memAv(initial()) + '<span style="flex:1;display:flex;flex-direction:column;min-width:0"><b>' + esc(ME.name || '나') + '</b><span class="sub" style="overflow-wrap:anywhere">' + esc(ME.email) + '</span></span><span class="chip" style="color:var(--s-fam);background:var(--s-fam-soft)">나</span></div>'
-        + ppl.map(function (p) { return '<div class="row" style="border-top:1px solid var(--u-hair);padding:10px 0;gap:12px">' + memAv(nameOfEmail(p.email).charAt(0).toUpperCase()) + '<span style="flex:1;display:flex;flex-direction:column;min-width:0"><b>' + esc(nameOfEmail(p.email)) + '</b><span class="sub" style="overflow-wrap:anywhere">' + esc(p.email) + '</span></span><span class="chip" style="background:var(--u-hair);color:var(--u-ink2)">' + (shares[p.id] ? '장부 보여 줌' : '연결됨') + '</span></div>'; }).join('')
+        + ppl.map(function (p) { return DS_PEOPLE.row({ name: nameOfEmail(p.email), sub: p.email, tag: shares[p.id] ? '장부 보여 줌' : '연결됨' }); }).join('')
         + '</details>' : '');
     } else {
       mem = '<div class="card" style="gap:0"><div class="row" style="padding-bottom:8px"><b style="font-size:16px">함께 쓰는 사람</b><button type="button" class="lnk" data-mgo="staff" style="min-height:36px;padding:4px">자세히 ›</button></div>'
         + (bizProfs().length > 1 ? '<div class="fld" style="padding-bottom:10px"><label for="pidSel">사업장</label><select id="pidSel" class="sel">' + bizProfs().map(function (p) { return '<option value="' + p.id + '"' + (p.id === X.pid ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') + '</select></div>' : '')
-        + (X.bizMem.length ? X.bizMem.map(function (m) { var pm = m.perms || {}, n = Object.keys(pm).filter(function (x) { return pm[x]; }).length; return '<div class="row" style="border-top:1px solid var(--u-hair);padding:10px 0;gap:12px">' + memAv((m.display_name || '멤').charAt(0)) + '<b style="flex:1">' + esc(m.display_name || '멤버') + (m.user_id === UID && m.display_name !== '나' ? ' (나)' : '') + '</b><span class="chip" style="background:var(--u-hair);color:var(--u-ink2)">' + (n ? '메뉴 ' + n + '개 권한' : '보기만') + '</span></div>'; }).join('') : '<span class="sub" style="padding:8px 0">' + (X.pid ? '나 혼자 쓰는 사업장입니다.' : '연결된 사업장이 없습니다.') + '</span>')
+        + (X.bizMem.length ? X.bizMem.map(function (m) { var pm = m.perms || {}, n = Object.keys(pm).filter(function (x) { return pm[x]; }).length; return DS_PEOPLE.row({ name: m.display_name || '멤버', me: m.user_id === UID && m.display_name !== '나', tag: n ? '메뉴 ' + n + '개 권한' : '보기만' }); }).join('') : '<span class="sub" style="padding:8px 0">' + (X.pid ? '나 혼자 쓰는 사업장입니다.' : '연결된 사업장이 없습니다.') + '</span>')
         + '</div>';
     }
     return '<div class="card" style="gap:12px"><div class="row" style="justify-content:flex-start;gap:14px">' + avatar(k, 72)
@@ -1806,9 +1806,8 @@
     /* 어느 공간인지 헷갈리지 않게(2026-11-20 대표 「지금 어느 모드인지 헷갈려 — 모드별로 선택 후 해당 페이지」): 첫 줄은 형태(전체 · 나 · 가족 · 사업) 고르기,
        둘째 줄은 고른 형태의 공간들(하나여도 이름이 보이게). 공간 그림은 공간마다 따로 */
     var SPL = spaces(), MODES = [['all', '전체'], ['me', '나'], ['fam', '가족'], ['store', '사업']].filter(function (m) { return m[0] === 'all' || SPL.some(function (x) { return x.kind === m[0]; }); });
-    var mode = '<div class="spmode" role="tablist" aria-label="공간 형태">' + MODES.map(function (m) { var on = S.sp === m[0], c = SP[m[0]];
-        return '<button type="button" role="tab" aria-selected="' + on + '" data-sp="' + m[0] + '"' + (on ? ' class="on"' : '') + ' style="--sp:' + c.c + '"><i aria-hidden="true"></i>' + m[1] + '</button>'; }).join('')
-      + '<button type="button" class="spadd" data-spmanage="1" aria-label="공간 관리 — 만들기 · 이름 · 순서 · 구성원">＋</button></div>';
+    /* 고르기 줄 단추 모양은 장부 · 돌봄 공통(datasmith-pickbar.js) */
+    var mode = '<div class="spmode" role="tablist" aria-label="공간 형태">' + DS_PICKBAR.html({ role: 'tab', items: MODES.map(function (m) { return { label: m[1], on: S.sp === m[0], attrs: 'data-sp="' + m[0] + '"', color: SP[m[0]].c }; }), add: { cls: 'spadd', attrs: 'data-spmanage="1"', aria: '공간 관리 — 만들기 · 이름 · 순서 · 구성원' } }) + '</div>';
     var mine = S.sp === 'all' || S.sp === 'me' ? [] : SPL.filter(function (x) { return x.kind === S.sp; });
     var chips = mine.map(function (x) { var k = x.kind, c = SP[k], on = curSpace() && curSpace().id === x.id, lk = lookOf(k, x.id);
       return '<button type="button" data-sp="' + k + '" data-spid="' + esc(x.id) + '"' + (on ? ' class="on" aria-current="true"' : '') + ' style="--sp:' + c.c + ';--sp-soft:' + c.s + '">' + ((lk.photo || lk.icon) ? avatar(k, 30, x.id) : '<span class="spm" style="background:var(--sp-soft);color:var(--sp)">' + SPKIND[k] + '</span>') + '<span>' + esc(x.name) + '</span>' + (on && mine.length > 1 ? '<span class="spnow">보는 중</span>' : '') + '</button>'; }).join('');
@@ -3267,7 +3266,7 @@
   async function ipLater(btn) {
     var g = btn.getAttribute('data-iplater'), o = ipGroups().filter(function (x) { return x.g === g; })[0]; if (!o || S.busy) return;
     var fut = o.rows.filter(function (r) { return r.id && r.date > TODAY; }); if (!fut.length) return;
-    if (btn.getAttribute('data-armed') !== '1') { btn.setAttribute('data-armed', '1'); btn.textContent = '한 번 더 누르면 앞으로의 ' + fut.length + '회차를 장부에서 빼고 결제일에 기록합니다'; setTimeout(function () { if (btn.isConnected) { btn.removeAttribute('data-armed'); btn.textContent = '앞으로의 ' + fut.length + '회차는 결제일에 기록하기'; } }, 6000); return; }
+    if (btn.getAttribute('data-armed') !== '1') { btn.setAttribute('data-armed', '1'); btn.textContent = '한 번 더 누르면 ' + fut.length + '회차를 결제일에 기록'; setTimeout(function () { if (btn.isConnected) { btn.removeAttribute('data-armed'); btn.textContent = '앞으로의 ' + fut.length + '회차는 결제일에 기록하기'; } }, 6000); return; }
     S.busy = true; btn.disabled = true;
     try {
       var f0 = fut[0], P = (X.iplan || {})[g] || { name: o.name, cat: f0.category, pay: f0.pay || 'card', payFrom: f0.payFrom || '', n: o.n, p: o.p, r: o.rate, buy: o.buy, rows: [] };
@@ -3323,8 +3322,8 @@
           + '<details class="lpd"><summary>회차 모두 보기</summary>' + o.rows.map(function (r) { var t = r._plan ? ['결제일에 기록', 'var(--u-mid)'] : tag(r), k = r.inst ? r.inst.k : +(INST_TAG.exec(r.memo || '') || [0, 0])[1];
               return '<' + (r._plan ? 'div' : 'button type="button" data-ebook="' + esc(r.id) + '"') + ' class="row" style="border:0;border-top:1px solid var(--u-hair);background:none;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit;font-size:14px;padding:8px 0"><span>' + k + '회차 · ' + r.date.replace(/-/g, '.') + (r.inst && r.inst.int ? ' <span class="sub">(이자 ' + W(r.inst.int) + ')</span>' : '') + '</span><span style="display:flex;gap:8px;align-items:center"><b>' + W(r.amount) + '</b><span class="tag" style="color:' + t[1] + ';background:var(--u-soft)">' + t[0] + '</span></span></' + (r._plan ? 'div' : 'button') + '>'; }).join('')
           + '<span class="sub">총 ' + W(o.total) + (o.int ? ' (할부 이자 약 ' + W(o.int) + ' 포함)' : '') + ' · 남은 ' + W(o.leftAmt) + '. 결제일이 지난 회차는 결제된 것으로 봅니다. 이자는 참고용 계산으로 실제 청구액과 다를 수 있습니다.</span>'
-          + (function () { var fut = o.rows.filter(function (r) { return r.id && r.date > TODAY; }).length; return fut ? '<button type="button" class="lnk" data-iplater="' + esc(o.g) + '" style="align-self:flex-start;min-height:40px">앞으로의 ' + fut + '회차는 결제일에 기록하기</button>' : ''; })()
-          + '<button type="button" class="lnk" data-ipdel="' + esc(o.g) + '" data-ds-new="2026-11-20" style="align-self:flex-start;color:var(--u-err);min-height:40px">이 할부 ' + o.rows.length + '회차 모두 삭제</button></details></div>'; }).join('') + '</div>';
+          + (function () { var fut = o.rows.filter(function (r) { return r.id && r.date > TODAY; }).length; return fut ? '<button type="button" class="lnk" data-iplater="' + esc(o.g) + '" style="display:flex;width:fit-content;margin-top:8px;min-height:40px">앞으로의 ' + fut + '회차는 결제일에 기록하기</button>' : ''; })()
+          + '<button type="button" class="lnk" data-ipdel="' + esc(o.g) + '" data-ds-new="2026-11-20" style="display:flex;width:fit-content;margin-top:8px;color:var(--u-err);min-height:40px">이 할부 ' + o.rows.length + '회차 모두 삭제</button></details></div>'; }).join('') + '</div>';
   }
   /* 계획에 내 지출 불러오기(2026-11-20 대표 지시 「내 지출에서 불러올 수 있게 해서 이 내역과 연동」): 이미 장부에 있는 지출을 골라 그 계획의 지출로 잇습니다.
      장부에 한 번 더 기록하지 않으므로 이중으로 세지 않습니다. 계획 지출 줄의 note 에 'book:번호'(어느 장부 줄인지), link_svc 'asset' */
@@ -3352,7 +3351,7 @@
   /* 할부 한꺼번에 삭제(2026-11-20 대표 「ㅇㅇ」): 한 번 누르면 확인, 한 번 더 누르면 그 할부의 모든 회차(지난 회차 포함)를 삭제. 계획에 불러온 줄 · 가족 공간에 공유한 줄도 함께 따라감 */
   async function ipDel(btn) {
     var g = btn.getAttribute('data-ipdel'), o = ipGroups().filter(function (x) { return x.g === g; })[0]; if (!o || S.busy) return;
-    if (btn.getAttribute('data-armed') !== '1') { btn.setAttribute('data-armed', '1'); btn.textContent = '한 번 더 누르면 「' + o.name + '」 ' + o.rows.length + '회차를 모두 삭제합니다 · 휴지통에서 30일 동안 되살릴 수 있습니다'; setTimeout(function () { if (btn.isConnected) { btn.removeAttribute('data-armed'); btn.textContent = '이 할부 ' + o.rows.length + '회차 모두 삭제'; } }, 6000); return; }
+    if (btn.getAttribute('data-armed') !== '1') { btn.setAttribute('data-armed', '1'); btn.textContent = '한 번 더 누르면 ' + o.rows.length + '회차 모두 삭제'; setTimeout(function () { if (btn.isConnected) { btn.removeAttribute('data-armed'); btn.textContent = '이 할부 ' + o.rows.length + '회차 모두 삭제'; } }, 6000); return; }
     S.busy = true; btn.disabled = true;
     try {
       var ids = o.rows.filter(function (r) { return r.id; }).map(function (r) { return r.id; });

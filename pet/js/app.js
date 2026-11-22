@@ -4121,9 +4121,9 @@ function hhLinksHtml() {
   if (!d) return '<div class="tiny" style="color:var(--ink-3);padding:10px 0">연결 정보를 불러오고 있습니다…</div>';
   const inc = d.incoming || [];
   const out = d.outgoing || [];
-  const row = (x, tagCls, tag, note) => '<div class="member-row"><div class="mavatar b">' + esc(String(x.name || '?').slice(0, 1)) + '</div>'
-    + '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600">' + esc(x.name || '공동 보호자') + ' <span class="tag ' + tagCls + '" style="margin-left:4px;font-size:9px">' + tag + '</span></div>'
-    + '<div class="tiny" style="color:var(--ink-3)">' + esc((x.pets || []).join(', ')) + (x.joined_at ? ' · ' + hhDate(x.joined_at) + ' 연결' : '') + note + '</div></div></div>';
+  /* 사람 줄 모양은 장부 · 돌봄 공통(datasmith-people.js) */
+  const row = (x, tagCls, tag, note) => window.DS_PEOPLE ? DS_PEOPLE.row({ name: x.name || '공동 보호자', tag: tag, tone: tagCls === 'g' ? 'ok' : 'mid', sub: (x.pets || []).join(', ') + (x.joined_at ? ' · ' + hhDate(x.joined_at) + ' 연결' : '') + note })
+    : '<div class="member-row"><div class="mavatar b">' + esc(String(x.name || '?').slice(0, 1)) + '</div><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600">' + esc(x.name || '공동 보호자') + ' <span class="tag ' + tagCls + '" style="margin-left:4px;font-size:9px">' + tag + '</span></div><div class="tiny" style="color:var(--ink-3)">' + esc((x.pets || []).join(', ')) + (x.joined_at ? ' · ' + hhDate(x.joined_at) + ' 연결' : '') + note + '</div></div></div>';
   let h = '';
   const nm = x => String(x.name || '공동 보호자');
   const both = {};

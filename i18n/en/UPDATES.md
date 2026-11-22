@@ -1,3 +1,8 @@
+## v3.53.398 — Ledger and Care aligned, installment buttons (2026-11-23)
+
+- The top selector row and the people list now look the same across Ledger, Pets and Baby.
+- Fixed installment buttons whose confirmation text ran off the screen.
+
 ## v3.53.397 — Card benefit check, bulk category change, offline logging (2026-11-23)
 
 - If a card expense's note doesn't match any of the card's benefits, we ask which benefit it belongs to before saving. Words you pick once are counted automatically from then on.
