@@ -1532,8 +1532,21 @@
             + '<div class="kpi" style="display:flex;flex-direction:column;gap:2px"><span class="k">이번 달 받을 ' + word + ' (예상)</span><b class="v" style="font-size:24px;color:' + (c.ok ? 'var(--u-acc)' : 'var(--u-mid)') + '">' + W(c.total) + '</b></div>'
             + tierBar(c, ym)
             + (c.cap ? '<div class="bar" style="height:10px" role="img" aria-label="한 달 최대의 ' + Math.round(c.total / c.cap * 100) + '퍼센트"><i style="width:' + Math.min(100, c.total / c.cap * 100) + '%;background:var(--u-acc)"></i></div><span class="sub">' + (c.total >= c.cap ? '한 달 최대(' + W(c.cap) + ')에 닿았습니다. 이 카드로 더 써도 혜택은 늘지 않습니다.' : '한 달 최대 ' + W(c.cap) + '까지 ' + W(c.cap - c.total) + ' 남음') + '</span>' : '')
-            + '<div style="display:flex;flex-direction:column;gap:4px">' + b.rules.map(function (r, i) { var s = c.st[i]; return '<div class="row" style="font-size:13.5px;gap:8px"><span style="flex:1;min-width:0">' + esc(r.label ? r.label + ' ' + ruleRate(r) : ruleText(r)) + '<span class="sub" style="display:block">' + (s.n ? s.n + '건 · ' + W(s.sum) + ' 결제' : '해당 결제 없음') + (r.cap ? ' · 이 줄 최대 ' + W(r.cap) : '') + (r.cnt ? ' · ' + s.n + '/' + r.cnt + '회' : '') + '</span></span><b>' + W(s.got) + '</b></div>'; }).join('') + '</div>'
-            + '<span class="sub">이 카드 이번 달 결제 ' + W(c.all) + '</span>'
+            + (function () { /* 혜택 줄 · 결제 나눔을 그림으로(2026-11-23 대표 「시각화」) */
+                var COL = ['var(--u-acc)', 'var(--u-mid2)', 'var(--u-ink2)', 'var(--u-soft2)'], col = function (i) { return COL[i % COL.length]; };
+                var rest = Math.max(0, c.all - c.st.reduce(function (t, s) { return t + s.sum; }, 0)), tot = c.all || 1;
+                var stack = '<div style="display:flex;flex-direction:column;gap:6px"><div class="row" style="font-size:13px"><span>이 카드 이번 달 결제 <b>' + W(c.all) + '</b></span><span class="sub">어디에 혜택이 붙었나</span></div>'
+                  + '<div class="bar" style="height:12px;display:flex" role="img" aria-label="혜택 줄별 결제 나눔">' + c.st.map(function (s, i) { return s.sum ? '<i style="width:' + (s.sum / tot * 100) + '%;background:' + col(i) + '"></i>' : ''; }).join('') + (rest ? '<i style="width:' + (rest / tot * 100) + '%;background:var(--u-hair2)"></i>' : '') + '</div>'
+                  + '<div style="display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--u-ink2)">' + c.st.map(function (s, i) { return s.sum ? '<span style="display:inline-flex;align-items:center;gap:5px"><i style="width:9px;height:9px;border-radius:50%;background:' + col(i) + '"></i>' + esc(b.rules[i].label || ('혜택 ' + (i + 1))) + ' ' + Math.round(s.sum / tot * 100) + '%</span>' : ''; }).join('') + (rest ? '<span style="display:inline-flex;align-items:center;gap:5px"><i style="width:9px;height:9px;border-radius:50%;background:var(--u-hair2)"></i>혜택 없음 ' + Math.round(rest / tot * 100) + '%</span>' : '') + '</div></div>';
+                var rows = b.rules.map(function (r, i) {
+                  var s = c.st[i], lim = r.cap || 0, w = lim ? Math.min(100, s.got / lim * 100) : (c.total ? s.got / c.total * 100 : 0), full = lim && s.got >= lim;
+                  return '<div style="display:flex;flex-direction:column;gap:5px;padding:10px 12px;border-radius:14px;background:var(--u-bg)">'
+                    + '<div class="row" style="gap:8px;align-items:center"><span style="display:inline-flex;align-items:center;gap:7px;min-width:0;flex:1"><i style="flex:0 0 10px;width:10px;height:10px;border-radius:50%;background:' + col(i) + '"></i><b style="font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(r.label || ruleText(r)) + '</b><span class="chip" style="font-size:12px;padding:2px 8px;background:var(--u-soft);color:var(--u-ink)">' + (r.kind === 'fix' ? '건당 ' + W(r.val) : (+r.val) + '%') + '</span></span><b style="font-size:16px;color:' + (s.got ? 'var(--u-acc)' : 'var(--u-mid)') + '">' + W(s.got) + '</b></div>'
+                    + '<div class="bar" style="height:8px" role="img" aria-label="' + (lim ? '이 줄 한 달 최대의 ' + Math.round(w) + '퍼센트' : '받은 혜택 가운데 ' + Math.round(w) + '퍼센트') + '"><i style="width:' + w + '%;background:' + col(i) + '"></i></div>'
+                    + '<div class="row" style="font-size:12.5px;color:var(--u-ink2)"><span>' + (s.n ? s.n + '건 · ' + W(s.sum) + ' 결제' : '해당 결제 없음') + (r.cnt ? ' · ' + s.n + '/' + r.cnt + '회' : '') + '</span><span>' + (lim ? (full ? '이 줄 최대 다 받음' : '최대 ' + W(lim) + '까지 ' + W(lim - s.got)) : '한도 없음') + '</span></div></div>';
+                }).join('');
+                return stack + '<div style="display:flex;flex-direction:column;gap:8px">' + rows + '</div>';
+              })()
             + (b.tiers && b.tiers.length ? '<span class="sub" style="color:' + (c.ok ? 'var(--u-ok)' : 'var(--u-err)') + '">전월 실적 ' + W(c.prev) + (c.ok ? '' : ' · 첫 구간에 못 미쳐 이번 달 혜택이 없을 수 있습니다') + '</span><span class="sub">구간: ' + tierTxt + (nextT ? ' · 이번 달 ' + W(Math.max(0, nextT.min - c.all)) + ' 더 쓰면 다음 달은 다음 구간' : '') + '</span>'
               : b.minPrev ? '<span class="sub" style="color:' + (c.ok ? 'var(--u-ok)' : 'var(--u-err)') + '">전월 실적 ' + W(c.prev) + ' / 조건 ' + W(b.minPrev) + (c.ok ? ' · 충족' : ' · 모자라 이번 달 혜택이 없을 수 있습니다') + '</span>' : '')
             + '</div>';
@@ -1562,7 +1575,19 @@
       + '<div style="position:relative;padding-top:22px"><span style="position:absolute;top:0;left:' + (th / Math.max(tot, th) * 100) + '%;transform:translateX(-50%);font-size:12px;font-weight:700;color:var(--u-ink2);white-space:nowrap">문턱</span><span style="position:absolute;top:18px;bottom:-4px;left:' + (th / Math.max(tot, th) * 100) + '%;width:2px;background:var(--u-ink);border-radius:1px"></span>'
       + '<div class="bar" style="height:14px;display:flex" role="img" aria-label="공제 문턱의 ' + pc + '퍼센트">' + seg(cr, 'var(--u-mid2)') + seg(un, 'var(--u-hair2)') + seg(ch, 'var(--u-acc)') + '</div></div>'
       + '<span class="sub">올해 카드 ' + W(tot) + ' · 문턱 ' + W(th) + '(총급여 ' + W(g) + '의 25%)</span>'
-      + '<div style="display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px">' + [['신용카드', cr, 'var(--u-mid2)'], ['체크카드', ch, 'var(--u-acc)']].concat(un ? [['구분 안 함', un, 'var(--u-hair2)']] : []).map(function (q) { return '<span style="display:inline-flex;align-items:center;gap:6px"><i style="width:10px;height:10px;border-radius:50%;background:' + q[2] + '"></i>' + q[0] + ' <b>' + W(q[1]) + '</b></span>'; }).join('') + '</div>'
+      + (function () { /* 신용 · 체크를 칸으로(2026-11-23 대표 「시각화」): 문턱을 채운 몫과 공제 대상이 된 몫 */
+          var R0 = TAXR[Y], left = th, cu0 = cr + un, cf = Math.min(cu0, left); left -= cf; var kf = Math.min(ch, left);
+          var T = [['신용카드', cu0, cf, R0 ? Math.round(R0.cr * 100) : 0, 'var(--u-mid2)', un ? '구분 안 함 ' + W(un) + ' 포함' : ''], ['체크카드', ch, kf, R0 ? Math.round(R0.ck * 100) : 0, 'var(--u-acc)', '']];
+          return '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' + T.map(function (q) {
+            var amt = q[1], fill = q[2], over = Math.max(0, amt - fill), share = tot ? Math.round(amt / tot * 100) : 0;
+            return '<div style="display:flex;flex-direction:column;gap:5px;padding:10px 12px;border-radius:14px;background:var(--u-bg);border-top:4px solid ' + q[4] + '">'
+              + '<div class="row" style="font-size:13px"><b>' + q[0] + '</b><span class="sub">' + share + '%</span></div>'
+              + '<b style="font-size:17px">' + W(amt) + '</b>'
+              + '<div class="bar" style="height:8px;display:flex" role="img" aria-label="' + q[0] + ' 가운데 공제 대상 ' + (amt ? Math.round(over / amt * 100) : 0) + '퍼센트">' + (fill ? '<i style="width:' + (amt ? fill / amt * 100 : 0) + '%;background:var(--u-hair2)"></i>' : '') + (over ? '<i style="width:' + (over / amt * 100) + '%;background:' + q[4] + '"></i>' : '') + '</div>'
+              + '<span style="font-size:12px;color:var(--u-ink2)">' + (over ? '공제 대상 ' + W(over) + (q[3] ? ' · ' + q[3] + '%' : '') : '문턱 채우는 데 쓰임') + '</span>'
+              + (q[5] ? '<span class="sub" style="font-size:11.5px">' + q[5] + '</span>' : '') + '</div>';
+          }).join('') + '</div><span class="sub" style="font-size:12px">회색은 문턱을 채운 몫, 색은 문턱을 넘어 공제 대상이 된 몫입니다.</span>';
+        })()
       + (function () {
           var R = TAXR[Y]; if (!R) return '<div class="note"><span>' + Y + '년 공제 한도 기준은 확인한 뒤 반영합니다. 지금은 문턱까지의 흐름만 보여 드립니다.</span></div>';
           var hi = g > R.cut * 10000 ? 1 : 0, kids = taxKids(), lim = R.base[hi][kids] * 10000;

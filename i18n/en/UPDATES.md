@@ -1,3 +1,8 @@
+## v3.53.390 — Card benefits and year-end deduction, at a glance (2026-11-23)
+
+- Card benefit status shows which benefit each payment fell under, and how close each benefit is to its monthly cap.
+- Year-end card spending splits credit and debit into the part that filled the threshold and the part that counts toward the deduction.
+
 ## v3.53.389 — Cleaner card benefit status (2026-11-23)
 
 - Benefit line names no longer show twice in card benefit status.
