@@ -1,3 +1,8 @@
+## v3.53.364 — Sort recent records · add to spaces too (2026-11-22)
+
+- "Recent" in your budget now shows the newest first, and you can sort by highest or lowest amount.
+- If you have family or business spaces, turn on "Also add to …" at the top of the expense and income form. Your last choice is remembered.
+
 ## v3.53.363 — Money given & received, per space (2026-11-22)
 
 - In a family or business space, "Money given & received" now only shows records shared to that space. You can see everything under "Me".

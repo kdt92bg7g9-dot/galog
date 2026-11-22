@@ -1,3 +1,7 @@
+## v3.53.364 (2026-11-22, 대표 「최근 기록 최신순 기본 · 높은 · 낮은 지출순」 · 「지출 창 위에 리즈네 · 탄비네 · 사업체에도 등록 체크(마지막 저장)」)
+- ledger/app.js recentSort/recentChips: 나 · 공간 「최근 기록」 — 최신순(오늘까지 날짜 최근부터, 앞날짜 할부 줄은 뒤로) · 금액 큰 순 · 작은 순(최근 30일), localStorage semteo.rsort.
+- bookTargets/bookToRow/bookToSel: formBook 맨 위 「함께 등록할 곳」 칩(가족 · 사업 공간, ledOf 있는 것), 저장하면 새로 생긴 book 줄(할부면 모든 회차)을 shareTo 로 공유 — 「내 장부에서 공유」와 같은 source_ref. 선택은 semteo.bkto.last. help/ledger.js spend 한 줄.
+
 ## v3.53.363 (2026-11-22, 대표 「이건 탄비네 것인데 왜 리즈네에도 보여?」)
 - ledger/app.js 관리 ▸ 주고받은 돈: 가족 · 사업 공간(S.sp fam/store)에서는 X.env 가운데 이 공간 장부(X.biz)에 「[종류] 이름」 · 같은 날짜로 공유된 줄이 있는 것만 보임 + 안내 한 줄. 나 · 전체는 그대로.
 
