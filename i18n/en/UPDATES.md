@@ -1,3 +1,7 @@
+## v3.53.368 — Switch a variable bill to a fixed amount (2026-11-22)
+
+- Open a bill that changes every month and tap "Switch to the same amount each month". It uses your most recent amount, and your past amounts stay saved.
+
 ## v3.53.367 — Easier-to-spot buttons (2026-11-22)
 
 - Text-only buttons in Budget and Care (New plan, Add income, Calendar, Settings, How to use and more) are now colored rounded buttons.

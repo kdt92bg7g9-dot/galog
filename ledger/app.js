@@ -1704,6 +1704,15 @@
     S.busy = true; try { await syncOp('assets', a.id, v); Object.assign(a, v); S.busy = false; editFixed(a.id); render(); toast('매월 변동으로 바꿨습니다. 낸 금액을 날짜별로 쌓아 가시길 바랍니다'); }
     catch (er) { S.busy = false; toast((er && er.message && /[가-힣]/.test(er.message)) ? er.message : '저장하지 못했습니다'); }
   }
+  /* 매월 변동 → 매월 같음(2026-11-22 대표 「변동이 아닌 고정으로도 변경 가능하게」): 가장 최근에 쌓은 금액을 매달 금액으로 채워 일반 수정 창을 엽니다. 쌓아 둔 내역은 지우지 않고 보관 */
+  async function histToSame(btn) {
+    var a = X.assets.filter(function (x) { return x.id === S.edit; })[0]; if (!a || S.busy) return;
+    var H = a.amountHistory || {}, ks = Object.keys(H).filter(function (k) { return +H[k] > 0; }).sort(), last = ks.length ? Math.round(+H[ks[ks.length - 1]]) : 0;
+    if (btn.getAttribute('data-sure') !== '1') { btn.setAttribute('data-sure', '1'); btn.textContent = '한 번 더 누르면 매달 같은 금액으로 바꿉니다' + (last ? ' · 최근 금액 ' + W(last) + '으로 채웁니다' : ''); return; }
+    var v = JSON.parse(JSON.stringify(a)); v.amountVariability = 'same'; v.billingCycle = v.billingCycle || 'monthly'; if (last) v.purchasePrice = last; v.updatedAt = new Date().toISOString(); v.updatedBy = UID;
+    S.busy = true; try { await syncOp('assets', a.id, v); Object.assign(a, v); S.busy = false; editFixed(a.id); render(); toast(last ? '매달 같은 금액으로 바꿨습니다. 금액을 확인해 주시길 바랍니다' : '매달 같은 금액으로 바꿨습니다. 금액을 넣고 저장해 주시길 바랍니다'); }
+    catch (er) { S.busy = false; toast((er && er.message && /[가-힣]/.test(er.message)) ? er.message : '저장하지 못했습니다'); }
+  }
   function editFixed(id, kind) {
     var a = id ? X.assets.filter(function (x) { return x.id === id; })[0] : null; if (id && !a) return;
     S.edit = id || null; kind = a ? (a.category === 'loan' ? 'loan' : 'fixedcost') : kind;
@@ -1713,7 +1722,8 @@
       + '<div class="grid2">' + F('fAmt', '대출 원금', numIn('fAmt', a && a.purchasePrice)) + F('fRemain', '잔여 원금', numIn('fRemain', a && a.remainingPrincipal)) + '</div>'
       + '<div class="grid2">' + F('fRate', '연 이율(%)', '<input id="fRate" type="text" inputmode="decimal" value="' + (a && a.annualRate != null ? a.annualRate : '') + '">') + F('fTerm', '대출 기간(개월)', numIn('fTerm', a && a.loanTermMonths)) + '</div>'
       + '<div class="grid2">' + F('fRepay', '상환 방식', sel('fRepay', [['equal_payment', '원리금균등상환'], ['equal_principal', '원금균등상환'], ['interest_only', '만기일시상환']], a && a.loanRepayment || 'equal_payment')) + F('fDay', '상환일', numIn('fDay', a && a.billingDay, '1~31')) + '</div>';
-    else if (v === 'variable') body = F('fName', '이름', '<input id="fName" type="text" maxlength="60" value="' + esc(a.name) + '">') + F('fDay', '결제일', numIn('fDay', a.billingDay, '1~31')) + '<span class="sub">매월 금액이 바뀌는 고정비입니다. 낸 금액은 아래 「낸 금액 내역」에 날짜별로 쌓습니다. 이번 달 금액 ' + W(amt0 || 0) + '</span>' + histBox(a);
+    else if (v === 'variable') body = F('fName', '이름', '<input id="fName" type="text" maxlength="60" value="' + esc(a.name) + '">') + F('fDay', '결제일', numIn('fDay', a.billingDay, '1~31')) + '<span class="sub">매월 금액이 바뀌는 고정비입니다. 낸 금액은 아래 「낸 금액 내역」에 날짜별로 쌓습니다. 이번 달 금액 ' + W(amt0 || 0) + '</span>' + histBox(a)
+      + '<button type="button" class="lnk" data-hsame="1" data-ds-new="2026-11-22" style="align-self:center">매달 같은 금액으로 바꾸기</button>';
     else if (v === 'yearly') body = F('fName', '이름', '<input id="fName" type="text" maxlength="60" value="' + esc(a.name) + '">') + F('fAmt', NOW.getFullYear() + '년 결제 금액', numIn('fAmt', a.yearlyAmounts && a.yearlyAmounts[String(NOW.getFullYear())])) + F('fDay', '결제일', numIn('fDay', a.billingDay, '1~31'));
     else body = F('fName', '이름', '<input id="fName" type="text" maxlength="60" value="' + esc(a ? a.name : '') + '" placeholder="예: 통신비">')
       + '<div class="grid2">' + F('fAmt', '1회 결제 금액', numIn('fAmt', a && a.purchasePrice)) + F('fCycle', '주기', sel('fCycle', CYCLES, a && a.billingCycle || 'monthly')) + '</div>'
@@ -3361,6 +3371,7 @@
     if (b.hasAttribute('data-endfixed')) return endFixed(b);
     if (b.hasAttribute('data-hadd')) return histAdd(b);
     if (b.hasAttribute('data-hdel')) return histDel(b);
+    if (b.hasAttribute('data-hsame')) return histToSame(b);
     if (b.hasAttribute('data-hconv')) return histConvert(b);
     if (b.hasAttribute('data-hall')) { var ha = X.assets.filter(function (x) { return x.id === b.getAttribute('data-hall'); })[0]; S.histAll = S.histAll === b.getAttribute('data-hall') ? null : b.getAttribute('data-hall'); if (ha) histReopen(ha); return; }
     if (b.hasAttribute('data-copy')) { var lk = b.getAttribute('data-copy'); try { navigator.clipboard.writeText(lk).then(function () { toast('링크를 복사했습니다'); }, function () { toast('복사하지 못했습니다. 링크를 길게 눌러 복사해 주시길 바랍니다'); }); } catch (x) { toast('복사하지 못했습니다'); } return; }

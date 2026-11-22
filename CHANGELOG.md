@@ -1,3 +1,6 @@
+## v3.53.368 (2026-11-22, 대표 「변동이 아닌 고정으로도 변경 가능하게」)
+- ledger/app.js histToSame: 매월 변동 고정비 수정 창에 「매달 같은 금액으로 바꾸기」(두 번) — amountVariability 'same', purchasePrice = 가장 최근 내역 금액(없으면 그대로), amountHistory 는 보관. 바꾼 뒤 일반 수정 창을 열어 금액 확인. help/ledger.js fixed 한 줄.
+
 ## v3.53.367 (2026-11-22, 대표 「이렇게 숨겨져 있는 거 다 버튼화해 — 일일이 찾아볼 수가 없어」)
 - ledger/app.css .lnk 알약을 인라인 padding · 색 덮어쓰기보다 앞서게(!important). pet soft.css .linkbtn 알약. datasmith-qa.js .ds-qa-how · .ds-qa-undo 알약(장부 · 돌봄 · 육아 한 줄 기록 공통).
 
