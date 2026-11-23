@@ -13,6 +13,11 @@ enum GalogLink {
         default: return nil
         }
     }
+    /// 홈 화면 위젯이 여는 주소: galog://go/expense · galog://go/oneline · galog://go/walk
+    static func url(fromWidget u: URL) -> URL? {
+        guard u.scheme == "galog", u.host == "go" else { return nil }
+        return url(for: u.lastPathComponent)
+    }
     /// Siri 단축어처럼 앱 밖에서 부를 때: 열 주소를 맡겨 두고 화면에 알림
     static func request(_ key: String) {
         guard let u = url(for: key) else { return }
@@ -41,6 +46,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         if let item = connectionOptions.shortcutItem, let u = GalogLink.url(for: item.type) {
             GalogLink.pending = u
         }
+        if let ctx = connectionOptions.urlContexts.first, let u = GalogLink.url(fromWidget: ctx.url) {
+            GalogLink.pending = u
+        }
     }
 
     func sceneDidBecomeActive(_ scene: UIScene) {
@@ -64,6 +72,12 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+        /* 홈 화면 위젯(galog://go/…) — 그 화면을 열고, 그 밖의 주소(galog://auth 로그인 등)는 원래대로 Capacitor 에 넘김 */
+        if let ctx = URLContexts.first, let u = GalogLink.url(fromWidget: ctx.url) {
+            GalogLink.pending = u
+            openPending()
+            return
+        }
         SceneDelegateProxy.shared.scene(scene, openURLContexts: URLContexts)
     }
 

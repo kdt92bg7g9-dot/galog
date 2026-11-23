@@ -24,6 +24,15 @@ workflows:
           cd native
           npm ci
           npx cap sync ios
+      - name: 위젯 붙이기
+        script: |
+          # 위젯(kr.galog.app.widget)의 App Store 프로필을 Codemagic 에 받아 둔 뒤에만 붙입니다 — 프로필이 없으면 건너뛰어 빌드가 멈추지 않게(2026-11-23)
+          if grep -rlqa "kr.galog.app.widget" "$HOME/Library/MobileDevice/Provisioning Profiles" 2>/dev/null; then
+            gem list -i xcodeproj >/dev/null || gem install xcodeproj --no-document
+            ruby native/ios/add-widget.rb
+          else
+            echo "위젯 프로필이 없어 위젯 없이 만듭니다"
+          fi
       - name: 서명 설정
         script: xcode-project use-profiles --project native/ios/App/App.xcodeproj
       - name: 빌드 번호 올리기

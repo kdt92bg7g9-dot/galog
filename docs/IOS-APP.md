@@ -35,3 +35,10 @@
 - 휴대폰 알림: 매일 기록 알림 · 반려동물 투약 시각 (@capacitor/local-notifications, 기기 안에서만 예약 — 푸시 키 · 서버 없음)
 - 진동 · 공유 창 · 앱 안 브라우저 · 댓글 신고 · 차단 (datasmith-native.js, 장부 댓글)
 - 아직 없음: 위젯 · 푸시 알림 · Apple 로그인(12월 16일부터) — 심사 메모 · 소개 글에 쓰지 않는다
+
+## 홈 화면 위젯 (2026-11-23, 1.1 빌드부터)
+- 코드: native/ios/App/GalogWidget/(SwiftUI · WidgetKit, iOS 15+) — 작은 위젯(한 줄 기록) · 중간 위젯(지출 기록 · 한 줄 기록 · 산책 기록). 앱 기록을 읽지 않아 App Group · 서버가 필요 없음.
+- 누르면 galog://go/expense|oneline|walk → SceneDelegate `GalogLink.url(fromWidget:)` 가 그 화면을 엶(galog://auth 로그인은 그대로 Capacitor 로).
+- Xcode 대상은 저장소에서 손으로 붙이지 않고 Codemagic 「위젯 붙이기」 단계가 native/ios/add-widget.rb(xcodeproj)로 붙임. kr.galog.app.widget 프로필이 Codemagic 에 없으면 건너뜀.
+- 대표가 할 일: Apple 개발자 › Identifiers 에 kr.galog.app.widget 등록 → Profiles 에 App Store 프로필(같은 배포 인증서) → Codemagic Code signing identities 「Fetch profiles」.
+- 다음 판(이번 달 지출 숫자 위젯)은 App Group(group.kr.galog.app) + 웹 → 앱 저장 다리가 필요.
