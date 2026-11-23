@@ -1,3 +1,7 @@
+## v3.53.424 — Link foods in one tap (2026-11-23)
+
+- Feeding logs with the same name as a saved food can now be linked all at once with “Link all”. Logs with the same name are grouped into one row.
+
 ## v3.53.423 — Turn a feeding log into a food (2026-11-23)
 
 - Tap “Add as food” on a feeding log to open the food form with its name and weight filled in. Logs with the same name get their calories counted too.

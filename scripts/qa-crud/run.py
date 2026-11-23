@@ -132,6 +132,15 @@ def pet(pg):
     pg.evaluate("() => { var b = document.querySelector('[data-iact=\"f-save\"]'); b && b.click(); }"); pg.wait_for_timeout(900)
     ok(S, '「사료로 등록」 저장 · 같은 이름 기록 칼로리 계산', pg.evaluate("() => { var f = (S.foods || []).filter(function (x) { return x.name === '(시험) 봉투 사료 1.3kg'; })[0]; var l = S.logs.filter(function (x) { return x.name === '(시험) 봉투 사료 1.3kg'; })[0]; return !!f && f.totalG === 1300 && f.perG === 3.6 && l && l.foodId === f.id && Math.round(l.kcal) === 108; }"))
 
+    # 사료 등록 전에 남긴 같은 이름 기록 → 「한 번에 연결」 한 줄(줄마다 띄우지 않음)(2026-11-23)
+    pg.evaluate("() => { try { closeSheet(); } catch (e) {} logSheet({}); }"); pg.wait_for_timeout(600)
+    pg.fill('#ql-name', '(시험) 먼저 쓴 사료'); pg.fill('#ql-amt', '20'); pg.evaluate("() => { var u = document.getElementById('ql-unit'); if (u) u.value = 'g'; }"); pg.click('[data-act="save-log"]'); pg.wait_for_timeout(800)
+    pg.evaluate("() => { S.foods = S.foods || []; S.foods.push({ id: 'f-test-old', name: '(시험) 먼저 쓴 사료', type: '건식', totalG: 1000, totalKcal: 4000, perG: 4 }); S.route = 'food'; render(); }"); pg.wait_for_timeout(900)
+    ok(S, '등록한 사료와 같은 이름 기록은 「한 번에 연결」 한 줄', pg.evaluate("() => !!document.querySelector('[data-iact=l-linkall]') && ![].some.call(document.querySelectorAll('.mi-list .act-row'), function (r) { return r.textContent.indexOf('먼저 쓴 사료') >= 0 && r.querySelector('[data-iact=l-attach]'); })"))
+    pg.evaluate("() => { var b = document.querySelector('[data-iact=l-linkall]'); b && b.click(); }"); pg.wait_for_timeout(800)
+    ok(S, '「한 번에 연결」 누르면 칼로리 계산', pg.evaluate("() => S.logs.some(function (l) { return l.name === '(시험) 먼저 쓴 사료' && l.foodId === 'f-test-old' && Math.round(l.kcal) === 80; })"))
+    pg.evaluate("() => { S.route = 'today'; render(); }"); pg.wait_for_timeout(500)
+
     # 자주 찾는 단추마다: 창 열기 → 칸 채우기 → 저장 → 기록 수가 늘었는지(타이머 단추는 뺌)
     tot = lambda: pg.evaluate("() => ['logs','walks','acts','poops','pees','waters','weights','behaviors','grooms','meds','medLogs','vax','visits'].reduce(function (s, k) { return s + ((S[k] || []).length || 0); }, 0)")
     labels = pg.evaluate("() => [].map.call(document.querySelectorAll('.sf-do .sf-big'), function (b) { return (b.textContent || '').trim().split(/\\s+/).slice(0, 3).join(' '); })")

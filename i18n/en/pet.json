@@ -6893,5 +6893,12 @@
  "<label style=\"display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13px;cursor:pointer\"><input type=\"checkbox\" id=\"if-link\" checked style=\"width:18px;height:18px;accent-color:var(--ink)\">같은 이름의 급여 기록 ": "<label style=\"display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13px;cursor:pointer\"><input type=\"checkbox\" id=\"if-link\" checked style=\"width:18px;height:18px;accent-color:var(--ink)\">Also count calories for ",
  "개도 이 사료로 칼로리 계산</label>": " feeding logs with the same name</label>",
  "사료로 등록하고 급여 기록 ": "Added as food and calculated calories for ",
- "개의 칼로리를 계산했습니다": " feeding logs"
+ "개의 칼로리를 계산했습니다": " feeding logs",
+ "</div><div style=\"flex:1\"><div style=\"font-size:13px;font-weight:600\">등록한 사료와 이름이 같은 기록 ": "</div><div style=\"flex:1\"><div style=\"font-size:13px;font-weight:600\">Logs with the same name as a saved food: ",
+ "개</div><div class=\"tiny\" style=\"color:var(--ink-3)\">사료를 등록하기 전에 남긴 기록입니다</div></div><button class=\"linkbtn\" data-iact=\"l-linkall\" data-ds-new=\"2026-11-23\">한 번에 연결</button></div>": "</div><div class=\"tiny\" style=\"color:var(--ink-3)\">Logged before the food was added</div></div><button class=\"linkbtn\" data-iact=\"l-linkall\" data-ds-new=\"2026-11-23\">Link all</button></div>",
+ " 외 · 기록 ": " and more · logged ",
+ "\">사료로 등록</button><button class=\"linkbtn\" data-iact=\"l-attach\" data-v=\"": "\">Add as food</button><button class=\"linkbtn\" data-iact=\"l-attach\" data-v=\"",
+ "급여 기록 ": "Linked ",
+ "개를 사료와 연결해 칼로리를 계산했습니다": " feeding logs to foods and calculated calories",
+ "연결할 기록이 없습니다": "No logs to link"
 }
