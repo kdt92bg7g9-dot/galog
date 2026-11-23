@@ -49,12 +49,18 @@
   }
   function bookToMode() { var me = document.querySelector('[data-bkto="me"]'); return me && me.getAttribute('aria-pressed') !== 'true' ? 'move' : 'copy'; }
   function bookToSel() { return [].map.call(document.querySelectorAll('[data-bkto][aria-pressed="true"]'), function (b) { return b.getAttribute('data-bkto'); }).filter(function (v) { return v !== 'me'; }); }
+  /* 지원금 · 수당 안내(2026-11-23 대표 지시): 분류가 「지원금·수당」일 때만 보입니다. bk = 수입 기록 · 수정 창, fi = 고정 수입 창 */
+  var SUP_TXT = { bk: '이용권을 수입에 넣었다면 산 것도 지출로 기록합니다', fi: '부모급여 · 아동수당은 이름을 붙여 따로 등록합니다' };
+  function supNote(k, cat) { return '<div class="note" id="supNote_' + k + '" data-ds-new="2026-11-23" style="' + (cat === 'support' ? '' : 'display:none') + '"><span>' + SUP_TXT[k] + '</span></div>'; }
+  function supNoteShow(k, cat) { var n = $('supNote_' + k); if (n) n.style.display = cat === 'support' ? '' : 'none'; }
+  document.addEventListener('change', function (e) { var t = e.target; if (t && t.id === 'fCat') supNoteShow('bk', t.value); }, true);
   function formBook(kind) {
     var cats = kind === 'income' ? INC : EXP.filter(function (c) { return c[0] !== 'bizexp'; });
     openSheet('<span class="grip"></span><div class="sh-h"><b>' + (kind === 'income' ? '수입' : '지출') + ' 기록</b>' + XB + '</div>'
       + bookToRow()
       + F('fAmt', '금액', amountIn()) + '<div class="grid2">' + F('fDate', '날짜', dateIn()) + F('fCat', '분류', '<select id="fCat" class="sel">' + cats.map(function (c) { return '<option value="' + c[0] + '">' + c[1] + '</option>'; }).join('') + '</select>') + '</div>'
-      + F('fMemo', '메모 (선택)', '<input id="fMemo" type="text" maxlength="80" autocomplete="off" placeholder="예: 동네 마트 장보기">')
+      + F('fMemo', '메모 (선택)', '<input id="fMemo" type="text" maxlength="80" autocomplete="off" placeholder="' + (kind === 'income' ? '예: 이번 달 월급' : '예: 동네 마트 장보기') + '">')
+      + (kind === 'income' ? supNote('bk', cats[0][0]) : '')
       + payFields(kind) + (kind === 'income' ? '' : ipFields())
       + '<button type="button" class="btn" data-save="book" data-kind="' + kind + '">저장</button><span class="sub" style="text-align:center">내 장부에 저장됩니다.</span>');
     if (kind !== 'income') ipPreview();

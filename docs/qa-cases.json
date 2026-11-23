@@ -785,6 +785,87 @@
     "act": "expense",
     "cat": "saving"
    }
+  },
+  {
+   "t": "부모급여 100만원 들어옴",
+   "e": {
+    "svc": "asset",
+    "act": "income",
+    "amt": 1000000,
+    "cat": "support"
+   }
+  },
+  {
+   "t": "아동수당 10만원 받음",
+   "e": {
+    "svc": "asset",
+    "act": "income",
+    "amt": 100000,
+    "cat": "support"
+   }
+  },
+  {
+   "t": "육아휴직 급여 150만원 입금",
+   "e": {
+    "svc": "asset",
+    "act": "income",
+    "amt": 1500000,
+    "cat": "support"
+   }
+  },
+  {
+   "t": "구청 출산축하금 50만원 받음",
+   "e": {
+    "svc": "asset",
+    "act": "income",
+    "amt": 500000,
+    "cat": "support"
+   }
+  },
+  {
+   "t": "첫만남이용권으로 유모차 30만원",
+   "e": {
+    "svc": "asset",
+    "act": "expense",
+    "amt": 300000,
+    "cat": "baby"
+   }
+  },
+  {
+   "t": "부모급여로 기저귀 4만원",
+   "e": {
+    "svc": "asset",
+    "act": "expense",
+    "amt": 40000,
+    "cat": "baby"
+   }
+  },
+  {
+   "t": "월급 300만원 들어옴",
+   "e": {
+    "svc": "asset",
+    "act": "income",
+    "amt": 3000000,
+    "cat": "salary"
+   }
+  },
+  {
+   "t": "출산휴가 급여 200만원 들어옴",
+   "e": {
+    "svc": "asset",
+    "act": "income",
+    "amt": 2000000,
+    "cat": "support"
+   }
+  },
+  {
+   "t": "이번달 급여 250만원 들어옴",
+   "e": {
+    "svc": "asset",
+    "act": "income",
+    "amt": 2500000,
+    "cat": "salary"
+   }
   }
  ],
  "held": [

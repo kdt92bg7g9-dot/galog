@@ -54,7 +54,7 @@
       ['business', /매출|판매|재고|손님|가게/], ['cv', /경력|이력서|자격증|포트폴리오/]];
     var CAT = [['cafe', /커피|카페|라떼|아메리카노|빵|디저트|간식/], ['food', /점심|저녁|아침|식사|밥|배달|마트|장보기|외식|치킨|피자/], ['transport', /택시|버스|지하철|기차|주유|주차|교통|톨게이트/], ['health', /병원|약국|약값|치과/],
       ['leisure', /영화|공연|여행|게임|숙소|호텔/], ['beauty', /옷|미용|화장품|헤어|네일/], ['housing', /관리비|월세|전기|가스|수도/], ['living', /생활|휴지|세제|다이소/], ['education', /학원|강의|책|교재/]];
-    var INC = [['salary', /월급|급여/], ['allowance', /용돈/], ['finance', /이자|배당/], ['side', /부수입|알바|입금|받음/]];
+    var INC = [['support', /(?:부모\s*급여|아동\s*(?:기본\s*)?수당|(?:가정\s*)?양육\s*수당|육아\s*휴직\s*급여|육휴\s*급여|출산\s*(?:전후\s*)?휴가\s*급여|출산\s*(?:축하|장려|지원)\s*금|아이\s*맞이\s*지원금|첫\s*만남\s*(?:이용권|바우처)|장려금|보조금|지원금)(?!\s*(?:으로|로)(?:\s|$|[^가-힣]))/], ['salary', /월급|급여/], ['allowance', /용돈/], ['finance', /이자|배당/], ['side', /부수입|알바|입금|받음/]];
     function moneyM(t) {
       var m = /(\d+(?:\.\d+)?)\s*만(?:\s*(\d+)\s*천)?\s*원?/.exec(t); if (m) return { v: Math.round(parseFloat(m[1]) * 10000) + (m[2] ? parseInt(m[2], 10) * 1000 : 0), raw: m[0] };
       m = /(\d+)\s*천\s*원?/.exec(t); if (m) return { v: parseInt(m[1], 10) * 1000, raw: m[0] };
@@ -69,7 +69,7 @@
       for (i = 0; i < QK.length; i++) if (QK[i][1].test(t)) { svc = QK[i][0]; break; }
       var amt = money(t);
       if (!svc && amt) {
-        var inc = INC.filter(function (x) { return x[1].test(t); })[0], cat = inc ? inc[0] : ((CAT.filter(function (x) { return x[1].test(t); })[0] || ['etc'])[0]);
+        var t2 = t.replace(/부모\s*급여|육아\s*휴직\s*급여|육휴\s*급여|휴가\s*급여/g, ' '), inc = INC.filter(function (x) { return x[1].test(x[0] === 'support' ? t : t2); })[0], cat = inc ? inc[0] : ((CAT.filter(function (x) { return x[1].test(t); })[0] || ['etc'])[0]);
         ls('ds.qa', JSON.stringify({ svc: 'asset', act: inc ? 'income' : 'expense', amt: amt, cat: cat, t: t, memo: strip(t).slice(0, 60), at: Date.now(), v: 2 })); location.href = '/ledger/'; return;   /* 옛 가계부 화면을 닫음(2026-11-20) — 장부가 받아 입력 창을 엶 */
       }
       if (svc) { try { navigator.clipboard.writeText(t); } catch (e) {} ls('ds.qa', JSON.stringify({ svc: svc, t: t, amt: amt, memo: strip(t).slice(0, 200), at: Date.now() })); location.href = (H.urls && H.urls[svc]) || ('/' + svc + '/'); return; }

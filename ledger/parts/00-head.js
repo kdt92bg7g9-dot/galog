@@ -34,7 +34,10 @@
   };
   /* 가계부 분류(가계부 앱 lib/book.ts 와 같은 값 — 저장 값이라 바꾸지 않음) */
   var EXP = [['food', '식비'], ['cafe', '카페·간식'], ['transport', '교통'], ['housing', '주거·관리'], ['living', '생활용품'], ['health', '의료·건강'], ['education', '교육'], ['leisure', '문화·여가'], ['beauty', '의류·미용'], ['event', '경조사'], ['baby', '육아'], ['pet', '반려동물'], ['saving', '저축'], ['bizexp', '사업 경비'], ['etc', '기타']];
-  var INC = [['salary', '급여'], ['side', '부수입'], ['biz', '사업소득'], ['allowance', '용돈'], ['finance', '이자·배당'], ['etc_in', '기타 수입']];
+  var INC = [['salary', '급여'], ['side', '부수입'], ['biz', '사업소득'], ['allowance', '용돈'], ['finance', '이자·배당'], ['support', '지원금·수당'], ['etc_in', '기타 수입']];
+  /* 지원금 · 수당(2026-11-23 대표 지시): 부모급여 · 아동수당처럼 통장으로 들어오는 돈. 「○○로 샀음」(이용권 · 지원금으로 쓴 지출)은 수입으로 읽지 않습니다.
+     한 줄 기록(datasmith-qa.js INC) · 가계부 앱(datasmith-asset-src/lib/bookBulk.ts GUESS)과 같은 낱말 — 한쪽을 고치면 다른 쪽도. 제도 이름은 docs/POLICY-WATCH.md 에서 지켜봅니다. */
+  var SUP_RE = /(?:부모\s*급여|아동\s*(?:기본\s*)?수당|(?:가정\s*)?양육\s*수당|육아\s*휴직\s*급여|육휴\s*급여|출산\s*(?:전후\s*)?휴가\s*급여|출산\s*(?:축하|장려|지원)\s*금|아이\s*맞이\s*지원금|첫\s*만남\s*(?:이용권|바우처)|장려금|보조금|지원금)(?!\s*(?:으로|로)(?:\s|$|[^가-힣]))/;
   /* 지출 합계 · 예산에서 빼는 분류: 사업 경비(가게 돈) · 저축(2026-11-23 — 적금 · 저축 통장으로 옮긴 돈은 쓴 돈이 아님) */
   var NOSPEND = { bizexp: 1, saving: 1 };
   var CATN = { fixed: '고정비' }; EXP.concat(INC).forEach(function (c) { CATN[c[0]] = c[1]; });

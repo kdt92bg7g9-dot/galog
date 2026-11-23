@@ -22,7 +22,7 @@ ctx.ymBack = n => ctx.monthStart(YM, n).slice(0, 7);
 vm.createContext(ctx);
 ['EXP', 'NOSPEND', 'BEN_SYN', 'PMAI_MAP'].forEach(v => vm.runInContext(grabVar(v), ctx));
 vm.runInContext('var PMAI_CATS = EXP.filter(function (c) { return c[0] !== "bizexp"; });', ctx);
-['benSyn', 'benTok', 'benRuleHit', 'pmAiWords', 'pmAiLabel', 'pmAiParse', 'fixIncLines', 'fixIncSum', 'myEntrySpend', 'mySaving', 'goalDep', 'goalTotal', 'goalBefore', 'fxHints', 'fxHintIgnKey', 'dupPairs', 'dupIgn', 'dupIgnKey'].forEach(f => vm.runInContext(grabFn(f), ctx));
+['benSyn', 'benTok', 'benRuleHit', 'pmAiWords', 'pmAiLabel', 'pmAiParse', 'fixIncDone', 'fixIncLines', 'fixIncSum', 'myEntrySpend', 'mySaving', 'goalDep', 'goalTotal', 'goalBefore', 'fxHints', 'fxHintIgnKey', 'dupPairs', 'dupIgn', 'dupIgnKey'].forEach(f => vm.runInContext(grabFn(f), ctx));
 let fail = 0, n = 0; const ok = (c, msg) => { n++; if (!c) { fail++; console.log('✗ ' + msg); } };
 const run = s => vm.runInContext(s, ctx);
 /* 1. AI 카드 혜택 — 둥근 따옴표 · 끝 쉼표 · 긴 이름 · 가게 종류 낱말 */
@@ -42,6 +42,17 @@ ok(run('fixIncSum')('2026-11') === 0, '고정 수입: 이번 달은 받는 날(2
 ok(run('fixIncSum')('2026-08') === 0, '고정 수입: 시작 달 전은 셈하지 않음');
 ctx.X.book = [{ id: 'b1', kind: 'income', category: 'salary', date: '2026-10-25', amount: 2900000 }];
 ok(run('fixIncSum')('2026-10') === 0, '고정 수입: 그 달에 같은 분류 수입을 직접 기록했으면 겹치지 않게 뺌');
+/* 3-1. 지원금 · 수당(2026-11-23): 한 분류에 여러 줄 — 이름이 메모에 든 기록만 그 줄을 대신함 */
+ctx.X.fixinc = [{ id: 's1', name: '부모급여', amount: 1000000, day: 25, cat: 'support', start: '2026-09' }, { id: 's2', name: '아동수당', amount: 100000, day: 25, cat: 'support', start: '2026-09' }];
+ctx.X.book = [];
+ok(run('fixIncSum')('2026-10') === 1100000, '지원금 · 수당: 두 줄 모두 셈');
+ctx.X.book = [{ id: 'b2', kind: 'income', category: 'support', date: '2026-10-15', amount: 500000, memo: '출산축하금' }];
+ok(run('fixIncSum')('2026-10') === 1100000, '지원금 · 수당: 다른 지원금을 기록해도 고정 수입 두 줄은 그대로 셈');
+ctx.X.book = [{ id: 'b3', kind: 'income', category: 'support', date: '2026-10-25', amount: 1000000, memo: '부모 급여 들어옴' }];
+ok(run('fixIncSum')('2026-10') === 100000, '지원금 · 수당: 부모급여를 직접 기록한 달은 그 줄만 빼고(띄어쓰기 무시) 아동수당은 셈');
+ctx.X.fixinc = [{ id: 'f1', name: '월급', amount: 3000000, day: 25, cat: 'salary', start: '2026-09' }];
+ctx.X.book = [{ id: 'b4', kind: 'income', category: 'salary', date: '2026-10-25', amount: 2900000, memo: '상여' }];
+ok(run('fixIncSum')('2026-10') === 0, '고정 수입: 급여 등 다른 분류는 예전처럼 같은 분류 기록이 있으면 뺌');
 ctx.X.book = [{ id: 'e1', kind: 'expense', category: 'saving', date: '2026-11-02', amount: 500000 }, { id: 'e2', kind: 'expense', category: 'food', date: '2026-11-03', amount: 12000 }];
 ok(run('myEntrySpend')('2026-11') === 12000, '저축: 지출 합계에서 뺌');
 ok(run('mySaving')('2026-11') === 500000, '저축: 따로 셈');

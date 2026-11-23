@@ -34,7 +34,10 @@
   };
   /* 가계부 분류(가계부 앱 lib/book.ts 와 같은 값 — 저장 값이라 바꾸지 않음) */
   var EXP = [['food', '식비'], ['cafe', '카페·간식'], ['transport', '교통'], ['housing', '주거·관리'], ['living', '생활용품'], ['health', '의료·건강'], ['education', '교육'], ['leisure', '문화·여가'], ['beauty', '의류·미용'], ['event', '경조사'], ['baby', '육아'], ['pet', '반려동물'], ['saving', '저축'], ['bizexp', '사업 경비'], ['etc', '기타']];
-  var INC = [['salary', '급여'], ['side', '부수입'], ['biz', '사업소득'], ['allowance', '용돈'], ['finance', '이자·배당'], ['etc_in', '기타 수입']];
+  var INC = [['salary', '급여'], ['side', '부수입'], ['biz', '사업소득'], ['allowance', '용돈'], ['finance', '이자·배당'], ['support', '지원금·수당'], ['etc_in', '기타 수입']];
+  /* 지원금 · 수당(2026-11-23 대표 지시): 부모급여 · 아동수당처럼 통장으로 들어오는 돈. 「○○로 샀음」(이용권 · 지원금으로 쓴 지출)은 수입으로 읽지 않습니다.
+     한 줄 기록(datasmith-qa.js INC) · 가계부 앱(datasmith-asset-src/lib/bookBulk.ts GUESS)과 같은 낱말 — 한쪽을 고치면 다른 쪽도. 제도 이름은 docs/POLICY-WATCH.md 에서 지켜봅니다. */
+  var SUP_RE = /(?:부모\s*급여|아동\s*(?:기본\s*)?수당|(?:가정\s*)?양육\s*수당|육아\s*휴직\s*급여|육휴\s*급여|출산\s*(?:전후\s*)?휴가\s*급여|출산\s*(?:축하|장려|지원)\s*금|아이\s*맞이\s*지원금|첫\s*만남\s*(?:이용권|바우처)|장려금|보조금|지원금)(?!\s*(?:으로|로)(?:\s|$|[^가-힣]))/;
   /* 지출 합계 · 예산에서 빼는 분류: 사업 경비(가게 돈) · 저축(2026-11-23 — 적금 · 저축 통장으로 옮긴 돈은 쓴 돈이 아님) */
   var NOSPEND = { bizexp: 1, saving: 1 };
   var CATN = { fixed: '고정비' }; EXP.concat(INC).forEach(function (c) { CATN[c[0]] = c[1]; });
@@ -344,8 +347,14 @@
     return (X.fixinc || []).filter(function (f) {
       if (!f.start || f.start > ym || (f.end && f.end < ym)) return false;
       if (ym === YM && NOW.getDate() < Math.min(28, +f.day || 1)) return false;
-      return !X.book.some(function (r) { return r.kind === 'income' && r.category === f.cat && inYM(r.date, ym); });
+      return !fixIncDone(f, ym);
     });
+  }
+  /* 그 달에 이 고정 수입을 직접 기록했는가(겹쳐 세지 않게). 지원금 · 수당은 부모급여 · 아동수당처럼 한 분류에 여러 줄이라
+     (2026-11-23) 이름이 메모에 들어간 기록만 그 줄의 기록으로 봅니다 — 다른 지원금을 기록해도 나머지 줄은 그대로 셉니다. */
+  function fixIncDone(f, ym) {
+    var nm = f.cat === 'support' ? String(f.name || '').replace(/\s+/g, '') : '';
+    return X.book.some(function (r) { return r.kind === 'income' && r.category === f.cat && inYM(r.date, ym) && (!nm || String(r.memo || '').replace(/\s+/g, '').indexOf(nm) >= 0); });
   }
   function fixIncSum(ym) { return fixIncLines(ym).reduce(function (t, f) { return t + (+f.amount || 0); }, 0); }
   function fixIncCard() {
@@ -354,7 +363,7 @@
     if (!L.length) return '<div class="card" style="flex-direction:row;align-items:center;gap:10px;padding:12px 16px"><b style="font-size:14.5px;flex:1">고정 수입 <span class="sub" style="font-weight:500">· 월급처럼 매달 들어오는 돈</span></b><button type="button" class="lnk" data-fixinc="">+ 등록</button></div>';
     return '<div class="card" style="gap:8px" data-ds-new="2026-11-23"><div class="row"><b style="font-size:15px">고정 수입</b><button type="button" class="lnk" data-fixinc="">+ 고정 수입</button></div>'
       + (L.length ? '<div class="list">' + L.map(function (f) { var ended = f.end && f.end < YM;
-          return editBtn('data-fixinc', f.id, esc(f.name || CATN[f.cat] || '고정 수입'), (CATN[f.cat] || '수입') + ' · 매달 ' + (+f.day || 1) + '일' + (ended ? ' · ' + (+f.end.slice(5, 7)) + '월까지' : fixIncLines(YM).indexOf(f) >= 0 ? ' · 이번 달 반영' : X.book.some(function (r) { return r.kind === 'income' && r.category === f.cat && inYM(r.date, YM); }) ? ' · 이번 달은 직접 기록한 수입으로 셈' : f.start > YM ? '' : ' · 받는 날 전'), '<b class="pos" style="flex:none">+' + W(+f.amount || 0) + '</b>'); }).join('') + '</div>'
+          return editBtn('data-fixinc', f.id, esc(f.name || CATN[f.cat] || '고정 수입'), (CATN[f.cat] || '수입') + ' · 매달 ' + (+f.day || 1) + '일' + (ended ? ' · ' + (+f.end.slice(5, 7)) + '월까지' : fixIncLines(YM).indexOf(f) >= 0 ? ' · 이번 달 반영' : fixIncDone(f, YM) ? ' · 이번 달은 직접 기록한 수입으로 셈' : f.start > YM ? '' : ' · 받는 날 전'), '<b class="pos" style="flex:none">+' + W(+f.amount || 0) + '</b>'); }).join('') + '</div>'
         + '<span class="sub">받는 날이 지나면 그 달 수입으로 셉니다.</span>'
         : '<span class="sub">월급처럼 매달 들어오는 돈을 한 번만 등록하면 달마다 수입으로 셉니다. 목표 · 예산 계산이 더 정확해집니다.</span>')
       + '</div>';
@@ -364,7 +373,8 @@
     S.fi = { id: f ? f.id : null, cat: cat };
     openSheet('<span class="grip"></span><div class="sh-h"><b>' + (f ? '고정 수입 수정' : '고정 수입 등록') + '</b>' + XB + '</div>'
       + '<div class="fld"><span style="font-size:14.5px;font-weight:700">분류</span><div class="chips" role="group" aria-label="수입 분류" style="flex-wrap:wrap;overflow:visible">' + INC.map(function (c) { return '<button type="button" data-fik="' + c[0] + '"' + (c[0] === cat ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + c[1] + '</button>'; }).join('') + '</div></div>'
-      + F('fiName', '이름', '<input id="fiName" type="text" maxlength="30" autocomplete="off" placeholder="예: 월급" value="' + esc(f && f.name || '') + '">')
+      + F('fiName', '이름', '<input id="fiName" type="text" maxlength="30" autocomplete="off" placeholder="' + (cat === 'support' ? '예: 부모급여' : '예: 월급') + '" value="' + esc(f && f.name || '') + '">')
+      + supNote('fi', cat)
       + F('fiAmt', '매달 받는 금액', numIn('fiAmt', f ? f.amount : '', '예: 2,500,000'))
       + F('fiDay', '받는 날(매달)', '<input id="fiDay" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 25" value="' + esc(f ? f.day || '' : '') + '">')
       + '<span class="sub">' + (f ? '반영 시작 달: ' + f.start.slice(0, 4) + '년 ' + (+f.start.slice(5, 7)) + '월.' : '이번 달부터 반영합니다.') + ' 달마다 금액이 다르면 그 달 수입을 직접 기록하시면 됩니다(그 달은 직접 기록한 금액으로 셉니다).</span>'
@@ -378,10 +388,11 @@
   }
   function fixIncAct(b) {
     var L = (X.fixinc || []).slice(), G = S.fi || {};
-    if (b.hasAttribute('data-fik')) { G.cat = b.getAttribute('data-fik'); [].forEach.call(b.parentNode.children, function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); }); return; }
+    if (b.hasAttribute('data-fik')) { G.cat = b.getAttribute('data-fik'); [].forEach.call(b.parentNode.children, function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); }); supNoteShow('fi', G.cat); var fn1 = $('fiName'); if (fn1) fn1.placeholder = G.cat === 'support' ? '예: 부모급여' : '예: 월급'; return; }
     if (b.hasAttribute('data-fisave')) {
       var a = Math.round(numv('fiAmt') || 0), d = parseInt(String(val('fiDay') || '').replace(/[^0-9]/g, ''), 10) || 0, nm = (val('fiName') || '').trim().slice(0, 30);
       if (!(a > 0)) return toast('금액을 입력하시길 바랍니다'); if (!(d >= 1 && d <= 31)) return toast('받는 날을 1~31로 입력하시길 바랍니다');
+      if ((G.cat || 'salary') === 'support' && !nm) { var fn0 = $('fiName'); if (fn0) fn0.focus(); return toast('지원금 · 수당은 이름을 입력하시길 바랍니다(예: 부모급여)'); }
       var old = L.filter(function (x) { return x.id === G.id; })[0], nv = Object.assign({}, old || { id: 'fi_' + Date.now().toString(36), start: YM }, { name: nm, amount: a, day: d, cat: G.cat || 'salary', updated: new Date().toISOString() });
       if (old) L = L.map(function (x) { return x.id === nv.id ? nv : x; }); else { if (L.length >= 20) return toast('고정 수입은 20개까지 등록할 수 있습니다'); L.push(nv); }
       return fixIncSave(L, b, '고정 수입을 저장했습니다');
@@ -2579,6 +2590,7 @@
     openSheet('<span class="grip"></span><div class="sh-h"><b>' + (r.kind === 'income' ? '수입' : '지출') + ' 수정</b>' + XB + '</div>'
       + F('fAmt', '금액', numIn('fAmt', r.amount)) + '<div class="grid2">' + F('fDate', '날짜', '<input id="fDate" type="date" value="' + esc(r.date) + '">') + F('fCat', '분류', sel('fCat', cats, r.category)) + '</div>'
       + F('fMemo', '메모', '<input id="fMemo" type="text" maxlength="80" autocomplete="off" value="' + esc(r.memo || '') + '">')
+      + (r.kind === 'income' ? supNote('bk', r.category) : '')
       + payFields(r.kind, r)
       + (function () { var ls = planLinked(r.id); if (!ls.length) return ''; var pn = ls.map(function (i) { var p = X.proj.filter(function (x) { return x.id === i.proj_id; })[0]; return p ? p.title : ''; }).filter(Boolean); return '<div class="note"><span>계획 「' + esc(pn.join(' · ')) + '」에 불러온 지출입니다. 고치면 계획에도 함께 바뀌고, 삭제하면 계획에서도 빠집니다.</span></div>'; })()
       + '<button type="button" class="btn" data-upd="book">저장</button>' + (spaces().some(function (x) { return ledOf(x); }) ? '<button type="button" class="pill" data-shareone="' + esc(r.id) + '" data-ds-new="2026-11-20" style="align-self:center">가족 · 모임 · 사업 공간에 공유</button>' : '') + (r.kind === 'expense' ? '<button type="button" class="pill" data-toasset="1" style="align-self:center">이 지출을 물건으로 남기기</button>' : '') + (spaces().some(function (x) { return !x.all && ledOf(x); }) ? mvBtn('book:' + r.id) : '') + DEL('book'));
@@ -3781,12 +3793,18 @@
   }
   function bookToMode() { var me = document.querySelector('[data-bkto="me"]'); return me && me.getAttribute('aria-pressed') !== 'true' ? 'move' : 'copy'; }
   function bookToSel() { return [].map.call(document.querySelectorAll('[data-bkto][aria-pressed="true"]'), function (b) { return b.getAttribute('data-bkto'); }).filter(function (v) { return v !== 'me'; }); }
+  /* 지원금 · 수당 안내(2026-11-23 대표 지시): 분류가 「지원금·수당」일 때만 보입니다. bk = 수입 기록 · 수정 창, fi = 고정 수입 창 */
+  var SUP_TXT = { bk: '이용권을 수입에 넣었다면 산 것도 지출로 기록합니다', fi: '부모급여 · 아동수당은 이름을 붙여 따로 등록합니다' };
+  function supNote(k, cat) { return '<div class="note" id="supNote_' + k + '" data-ds-new="2026-11-23" style="' + (cat === 'support' ? '' : 'display:none') + '"><span>' + SUP_TXT[k] + '</span></div>'; }
+  function supNoteShow(k, cat) { var n = $('supNote_' + k); if (n) n.style.display = cat === 'support' ? '' : 'none'; }
+  document.addEventListener('change', function (e) { var t = e.target; if (t && t.id === 'fCat') supNoteShow('bk', t.value); }, true);
   function formBook(kind) {
     var cats = kind === 'income' ? INC : EXP.filter(function (c) { return c[0] !== 'bizexp'; });
     openSheet('<span class="grip"></span><div class="sh-h"><b>' + (kind === 'income' ? '수입' : '지출') + ' 기록</b>' + XB + '</div>'
       + bookToRow()
       + F('fAmt', '금액', amountIn()) + '<div class="grid2">' + F('fDate', '날짜', dateIn()) + F('fCat', '분류', '<select id="fCat" class="sel">' + cats.map(function (c) { return '<option value="' + c[0] + '">' + c[1] + '</option>'; }).join('') + '</select>') + '</div>'
-      + F('fMemo', '메모 (선택)', '<input id="fMemo" type="text" maxlength="80" autocomplete="off" placeholder="예: 동네 마트 장보기">')
+      + F('fMemo', '메모 (선택)', '<input id="fMemo" type="text" maxlength="80" autocomplete="off" placeholder="' + (kind === 'income' ? '예: 이번 달 월급' : '예: 동네 마트 장보기') + '">')
+      + (kind === 'income' ? supNote('bk', cats[0][0]) : '')
       + payFields(kind) + (kind === 'income' ? '' : ipFields())
       + '<button type="button" class="btn" data-save="book" data-kind="' + kind + '">저장</button><span class="sub" style="text-align:center">내 장부에 저장됩니다.</span>');
     if (kind !== 'income') ipPreview();
@@ -3892,7 +3910,7 @@
   }
   function bkNum(v) { var n = Number(String(v == null ? '' : v).replace(/[^0-9.]/g, '')); return isFinite(n) && n > 0 ? Math.round(n) : 0; }
   function bkDate(v) { var m = String(v || '').trim().match(/^(\d{4})[.\-\/ 년]*(\d{1,2})[.\-\/ 월]*(\d{1,2})/); if (!m) return ''; var d = m[1] + '-' + pad(+m[2]) + '-' + pad(+m[3]); return okDate(d) ? d : ''; }
-  function bkCat(list, v, dflt) { v = String(v || '').trim(); var hit = list.filter(function (c) { return c[0] === v || c[1] === v; })[0] || list.filter(function (c) { return v && (c[1].indexOf(v) >= 0 || v.indexOf(c[1].split('·')[0]) >= 0); })[0]; return hit ? hit[0] : dflt; }
+  function bkCat(list, v, dflt) { v = String(v || '').trim(); if (list === INC && SUP_RE.test(v)) return 'support'; var hit = list.filter(function (c) { return c[0] === v || c[1] === v; })[0] || list.filter(function (c) { return v && (c[1].indexOf(v) >= 0 || v.indexOf(c[1].split('·')[0]) >= 0); })[0]; return hit ? hit[0] : dflt; }
   var BKEY = { expense: ['expense', '지출'], income: ['income', '수입'], give: ['give', '주고받은 돈', '주고받은돈', '경조사'], asset: ['asset', '물건', '자산'], store: ['store', '가게', '사업 매출', '매출']};
   function bulkParse(text) {
     var t = String(text || '').trim(), fm = t.match(/```(?:json)?\s*([\s\S]*?)```/i); if (fm) t = fm[1].trim();
@@ -4036,7 +4054,7 @@
         var pmq = a === 'income' ? null : pmInText(String(o.t || '') + ' ' + String(o.memo || ''));
         if (pmq && o.memo) { var nmr = new RegExp(pmq.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s*') + '(으로|로)?', 'g'); o.memo = String(o.memo).replace(nmr, ' ').replace(/\s+/g, ' ').trim(); }
         var pq = pmq ? { k: '', ck: '' } : qaPay(String(o.memo || '') + ' ' + String(o.t || '')); if (pq.k && o.memo) o.memo = qaPayStrip(String(o.memo));
-        formBook(a === 'income' ? 'income' : 'expense'); qaFill(o); setSel('fCat', o.cat);
+        formBook(a === 'income' ? 'income' : 'expense'); qaFill(o); setSel('fCat', o.cat); supNoteShow('bk', val('fCat'));
         if (pmq) { var pmb = document.querySelector('[data-pmpick="' + pmq.id + '"]'); if (pmb) pmb.click(); }
         if (pq.k) { var pb = document.querySelector('[data-pay="' + pq.k + '"]'); if (pb) pb.click(); }
         if (pq.ck) { var cb = document.querySelector('[data-ckind="' + pq.ck + '"]'); if (cb) cb.click(); }

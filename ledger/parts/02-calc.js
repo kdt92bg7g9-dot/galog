@@ -88,8 +88,14 @@
     return (X.fixinc || []).filter(function (f) {
       if (!f.start || f.start > ym || (f.end && f.end < ym)) return false;
       if (ym === YM && NOW.getDate() < Math.min(28, +f.day || 1)) return false;
-      return !X.book.some(function (r) { return r.kind === 'income' && r.category === f.cat && inYM(r.date, ym); });
+      return !fixIncDone(f, ym);
     });
+  }
+  /* 그 달에 이 고정 수입을 직접 기록했는가(겹쳐 세지 않게). 지원금 · 수당은 부모급여 · 아동수당처럼 한 분류에 여러 줄이라
+     (2026-11-23) 이름이 메모에 들어간 기록만 그 줄의 기록으로 봅니다 — 다른 지원금을 기록해도 나머지 줄은 그대로 셉니다. */
+  function fixIncDone(f, ym) {
+    var nm = f.cat === 'support' ? String(f.name || '').replace(/\s+/g, '') : '';
+    return X.book.some(function (r) { return r.kind === 'income' && r.category === f.cat && inYM(r.date, ym) && (!nm || String(r.memo || '').replace(/\s+/g, '').indexOf(nm) >= 0); });
   }
   function fixIncSum(ym) { return fixIncLines(ym).reduce(function (t, f) { return t + (+f.amount || 0); }, 0); }
   function fixIncCard() {
@@ -98,7 +104,7 @@
     if (!L.length) return '<div class="card" style="flex-direction:row;align-items:center;gap:10px;padding:12px 16px"><b style="font-size:14.5px;flex:1">고정 수입 <span class="sub" style="font-weight:500">· 월급처럼 매달 들어오는 돈</span></b><button type="button" class="lnk" data-fixinc="">+ 등록</button></div>';
     return '<div class="card" style="gap:8px" data-ds-new="2026-11-23"><div class="row"><b style="font-size:15px">고정 수입</b><button type="button" class="lnk" data-fixinc="">+ 고정 수입</button></div>'
       + (L.length ? '<div class="list">' + L.map(function (f) { var ended = f.end && f.end < YM;
-          return editBtn('data-fixinc', f.id, esc(f.name || CATN[f.cat] || '고정 수입'), (CATN[f.cat] || '수입') + ' · 매달 ' + (+f.day || 1) + '일' + (ended ? ' · ' + (+f.end.slice(5, 7)) + '월까지' : fixIncLines(YM).indexOf(f) >= 0 ? ' · 이번 달 반영' : X.book.some(function (r) { return r.kind === 'income' && r.category === f.cat && inYM(r.date, YM); }) ? ' · 이번 달은 직접 기록한 수입으로 셈' : f.start > YM ? '' : ' · 받는 날 전'), '<b class="pos" style="flex:none">+' + W(+f.amount || 0) + '</b>'); }).join('') + '</div>'
+          return editBtn('data-fixinc', f.id, esc(f.name || CATN[f.cat] || '고정 수입'), (CATN[f.cat] || '수입') + ' · 매달 ' + (+f.day || 1) + '일' + (ended ? ' · ' + (+f.end.slice(5, 7)) + '월까지' : fixIncLines(YM).indexOf(f) >= 0 ? ' · 이번 달 반영' : fixIncDone(f, YM) ? ' · 이번 달은 직접 기록한 수입으로 셈' : f.start > YM ? '' : ' · 받는 날 전'), '<b class="pos" style="flex:none">+' + W(+f.amount || 0) + '</b>'); }).join('') + '</div>'
         + '<span class="sub">받는 날이 지나면 그 달 수입으로 셉니다.</span>'
         : '<span class="sub">월급처럼 매달 들어오는 돈을 한 번만 등록하면 달마다 수입으로 셉니다. 목표 · 예산 계산이 더 정확해집니다.</span>')
       + '</div>';
@@ -108,7 +114,8 @@
     S.fi = { id: f ? f.id : null, cat: cat };
     openSheet('<span class="grip"></span><div class="sh-h"><b>' + (f ? '고정 수입 수정' : '고정 수입 등록') + '</b>' + XB + '</div>'
       + '<div class="fld"><span style="font-size:14.5px;font-weight:700">분류</span><div class="chips" role="group" aria-label="수입 분류" style="flex-wrap:wrap;overflow:visible">' + INC.map(function (c) { return '<button type="button" data-fik="' + c[0] + '"' + (c[0] === cat ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + c[1] + '</button>'; }).join('') + '</div></div>'
-      + F('fiName', '이름', '<input id="fiName" type="text" maxlength="30" autocomplete="off" placeholder="예: 월급" value="' + esc(f && f.name || '') + '">')
+      + F('fiName', '이름', '<input id="fiName" type="text" maxlength="30" autocomplete="off" placeholder="' + (cat === 'support' ? '예: 부모급여' : '예: 월급') + '" value="' + esc(f && f.name || '') + '">')
+      + supNote('fi', cat)
       + F('fiAmt', '매달 받는 금액', numIn('fiAmt', f ? f.amount : '', '예: 2,500,000'))
       + F('fiDay', '받는 날(매달)', '<input id="fiDay" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 25" value="' + esc(f ? f.day || '' : '') + '">')
       + '<span class="sub">' + (f ? '반영 시작 달: ' + f.start.slice(0, 4) + '년 ' + (+f.start.slice(5, 7)) + '월.' : '이번 달부터 반영합니다.') + ' 달마다 금액이 다르면 그 달 수입을 직접 기록하시면 됩니다(그 달은 직접 기록한 금액으로 셉니다).</span>'
@@ -122,10 +129,11 @@
   }
   function fixIncAct(b) {
     var L = (X.fixinc || []).slice(), G = S.fi || {};
-    if (b.hasAttribute('data-fik')) { G.cat = b.getAttribute('data-fik'); [].forEach.call(b.parentNode.children, function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); }); return; }
+    if (b.hasAttribute('data-fik')) { G.cat = b.getAttribute('data-fik'); [].forEach.call(b.parentNode.children, function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); }); supNoteShow('fi', G.cat); var fn1 = $('fiName'); if (fn1) fn1.placeholder = G.cat === 'support' ? '예: 부모급여' : '예: 월급'; return; }
     if (b.hasAttribute('data-fisave')) {
       var a = Math.round(numv('fiAmt') || 0), d = parseInt(String(val('fiDay') || '').replace(/[^0-9]/g, ''), 10) || 0, nm = (val('fiName') || '').trim().slice(0, 30);
       if (!(a > 0)) return toast('금액을 입력하시길 바랍니다'); if (!(d >= 1 && d <= 31)) return toast('받는 날을 1~31로 입력하시길 바랍니다');
+      if ((G.cat || 'salary') === 'support' && !nm) { var fn0 = $('fiName'); if (fn0) fn0.focus(); return toast('지원금 · 수당은 이름을 입력하시길 바랍니다(예: 부모급여)'); }
       var old = L.filter(function (x) { return x.id === G.id; })[0], nv = Object.assign({}, old || { id: 'fi_' + Date.now().toString(36), start: YM }, { name: nm, amount: a, day: d, cat: G.cat || 'salary', updated: new Date().toISOString() });
       if (old) L = L.map(function (x) { return x.id === nv.id ? nv : x; }); else { if (L.length >= 20) return toast('고정 수입은 20개까지 등록할 수 있습니다'); L.push(nv); }
       return fixIncSave(L, b, '고정 수입을 저장했습니다');

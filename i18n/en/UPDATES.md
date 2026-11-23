@@ -1,3 +1,7 @@
+## v3.53.427 — Benefits & allowances category (2026-11-23)
+
+- Ledger income now has a “Benefits & allowances” category, so government payments such as child benefits are tracked on their own. Quick entry fills it in when you type a phrase like “child benefit $300”.
+
 ## v3.53.426 — Move records (2026-11-23)
 
 - If you added a record to the wrong space, use "Move to another space" to move it to the right one (Me, Family, Group or Business). The original is kept in the trash.

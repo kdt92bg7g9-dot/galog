@@ -60,6 +60,7 @@ export const INCOME_CATEGORIES: { key: string; label: string }[] = [
   { key: 'biz', label: '사업소득' },   // 매출·손익(Business) 영업이익을 옮겨 적을 때(2026-11-17)
   { key: 'allowance', label: '용돈' },
   { key: 'finance', label: '이자·배당' },
+  { key: 'support', label: '지원금·수당' },   // 2026-11-23 대표 지시: 부모급여 · 아동수당처럼 통장으로 들어오는 돈
   { key: 'etc_in', label: '기타 수입' },
 ];
 /** 고정비를 지출 합계에 넣을 때 쓰는 분류 이름 */

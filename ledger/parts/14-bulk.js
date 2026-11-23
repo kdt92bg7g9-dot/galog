@@ -33,7 +33,7 @@
   }
   function bkNum(v) { var n = Number(String(v == null ? '' : v).replace(/[^0-9.]/g, '')); return isFinite(n) && n > 0 ? Math.round(n) : 0; }
   function bkDate(v) { var m = String(v || '').trim().match(/^(\d{4})[.\-\/ 년]*(\d{1,2})[.\-\/ 월]*(\d{1,2})/); if (!m) return ''; var d = m[1] + '-' + pad(+m[2]) + '-' + pad(+m[3]); return okDate(d) ? d : ''; }
-  function bkCat(list, v, dflt) { v = String(v || '').trim(); var hit = list.filter(function (c) { return c[0] === v || c[1] === v; })[0] || list.filter(function (c) { return v && (c[1].indexOf(v) >= 0 || v.indexOf(c[1].split('·')[0]) >= 0); })[0]; return hit ? hit[0] : dflt; }
+  function bkCat(list, v, dflt) { v = String(v || '').trim(); if (list === INC && SUP_RE.test(v)) return 'support'; var hit = list.filter(function (c) { return c[0] === v || c[1] === v; })[0] || list.filter(function (c) { return v && (c[1].indexOf(v) >= 0 || v.indexOf(c[1].split('·')[0]) >= 0); })[0]; return hit ? hit[0] : dflt; }
   var BKEY = { expense: ['expense', '지출'], income: ['income', '수입'], give: ['give', '주고받은 돈', '주고받은돈', '경조사'], asset: ['asset', '물건', '자산'], store: ['store', '가게', '사업 매출', '매출']};
   function bulkParse(text) {
     var t = String(text || '').trim(), fm = t.match(/```(?:json)?\s*([\s\S]*?)```/i); if (fm) t = fm[1].trim();

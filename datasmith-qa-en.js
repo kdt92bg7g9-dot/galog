@@ -80,6 +80,7 @@
     // 알림·일정
     [/\b(remind\s+me(\s+to)?|reminder|don'?t\s+forget(\s+to)?)\b/i, K(' 알림 ')], [/\b(appointment|reservation|booking)\b/i, K(' 예약 ')], [/\b(meeting)\b/i, K(' 미팅 ')], [/\b(due|deadline)\b/i, K(' 까지 ')],
     // 수입
+    [/\b(child\s+(?:benefit|allowance)|parental\s+(?:benefit|leave\s+pay)|government\s+(?:benefit|grant|subsidy)|subsid(?:y|ies)|grants?)\b/i, K(' 지원금 ')],
     [/\b(salary|paycheck|payday|wages?)\b/i, K(' 월급 ')], [/\b(allowance|pocket\s+money)\b/i, K(' 용돈 ')], [/\b(interest|dividends?)\b/i, K(' 이자 ')],
     [/\b(side\s+income|freelance|got\s+paid|deposit(ed)?|income)\b/i, K(' 부수입 ')],
     // 지출 분류
@@ -227,7 +228,7 @@
   var ACT_EN = { 'walk-start': 'Start walk timer', 'walk-stop': 'Finish walk', utest: 'Urine pH test', allergy: 'Add allergy', walk: 'Walk record', water: 'Water intake', meds: 'Medication', food: 'Food & treats', weight: 'Weight', poop: 'Bowel movement', pee: 'Urination',
     view: 'Open history', vax: 'Vaccination', groom: 'Grooming', visit: 'Vet visit', outing: 'Outing', menu: 'Choose record type', behavior: 'Behavior record' };
   var CAT_EN = { pet: 'Pets', cafe: 'Coffee & snacks', food: 'Food', transport: 'Transport', health: 'Health', leisure: 'Leisure', beauty: 'Clothing & beauty', housing: 'Housing & bills', living: 'Household', education: 'Education', event: 'Gifts', etc: 'Other',
-    salary: 'Salary', allowance: 'Allowance', finance: 'Interest & dividends', side: 'Other income', biz: 'Business income', bizexp: 'Business expense (personal funds)' };
+    salary: 'Salary', allowance: 'Allowance', support: 'Benefits & allowances', finance: 'Interest & dividends', side: 'Other income', biz: 'Business income', bizexp: 'Business expense (personal funds)' };
   var EX_EN = {}; [['벤치', 'Bench press'], ['스쿼트', 'Squat'], ['데드', 'Deadlift'], ['풀업', 'Pull-up'], ['푸시업', 'Push-up'], ['런지', 'Lunge'], ['플랭크', 'Plank']].forEach(function (x) { EX_EN[K(x[0])] = x[1]; });
   var KIND_EN = {}; [['눈 비비기', 'Eye rubbing'], ['귀 털기', 'Ear shaking'], ['긁기', 'Scratching'], ['핥기', 'Licking'], ['깨물기', 'Chewing'], ['문지르기', 'Rubbing'], ['구토', 'Vomiting'], ['재채기·기침', 'Sneezing or coughing']].forEach(function (x) { KIND_EN[K(x[0])] = x[1]; });
   var WPART_EN = {}; [['가슴', 'chest'], ['등', 'back'], ['어깨', 'shoulder'], ['팔', 'arm'], ['복근', 'abs'], ['다리', 'leg']].forEach(function (x) { WPART_EN[K(x[0])] = x[1]; });
