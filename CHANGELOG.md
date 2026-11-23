@@ -1,3 +1,9 @@
+## v3.53.407 (2026-11-23, 대표 「삭제가 없네?」(외부 활동 줄) · 「외부 활동도 산책 기록처럼 걸었던 코스 사진으로」)
+- 외부 활동 삭제: actModal(수정 창)에 「이 외부 활동 삭제」(act-del, 두 번 눌러야). 코스도 함께 지움(WalkGps.dropRoute). 함께 쓰는 보호자에게는 기존 삭제 표시(tomb)로 따라감 — 「지우기」를 막은 보호자 권한은 그대로 지켜짐.
+- 외부 활동 코스: act-start 가 WalkGps.ask(go, '외부 활동')(산책 설정과 따로 매번 묻고, 「다음에도 사용」 없음) → 허용하면 WalkGps.start, 앱을 다시 열어도 tick 이 이어서(S.actActive.gps). act-stop 이 finish(true) → distanceKm · saveRoute · makeImage(..., { local: true }) — 지도 조각(OpenStreetMap) 요청 없음 · 계정 저장(cloudUp) 없음, 이 기기에만. 목록 줄에 코스 그림 · km, 수정 창에 「다녀온 코스」. 산책과 외부 활동이 동시에 위치를 쓰지 않게 서로 막음. 위치 안내 창 · 실시간 안내 글을 「외부 활동」에 맞게.
+- 처리방침: 위치 · 코스는 이 기기 안에서만 처리하고 가록이 모으거나 밖으로 보내지 않아 지금 판을 고치지 않음. 다음 판에서 「위치 기록 산책」 설명에 외부 활동을 함께 적을 것(검토 필요). 지도 위 코스 · 다른 기기에서 보기 · 함께 보기는 그 판 뒤에.
+- 분석: acts.distanceKm → 「외부 활동 거리」(insight FIELDS · actKm). 기능 가이드 outing 항목 순서 · 입력 항목 갱신.
+
 ## v3.53.406 (2026-11-23, 대표 「관리 > 기록 · 보고서 > 통계, 로직도 그에 맞게 — 장부 · 돌봄(반려동물) · 돌봄(육아) 모두」 + 「대시보드가 너무 길다 — 메뉴별로 펼치고 숨기기(기본 숨기기), 한 줄 기록 · 자주 찾는 중심」)
 - 탭 이름: ledger · baby index.html, datasmith-unify.js TABS(반려동물) 「기록」 「통계」. 코드 값(manage · report · rep)은 그대로.
 - 장부 「기록」: MT — 나 장부 기록 · 고정비 · 자산(연결한 사람 탭 뺌), 가족 장부 기록(새 — 공간 장부 줄 목록, 수입 · 지출 이름, + 지출 · + 수입 famForm) · 주고받은 돈, 사업 매출 · 비용 · 주고받은 돈. vManage 몸통을 mBody(tab)로 떼어 vSet 이 함께 씀 → 「설정」: 사업 함께 쓰는 사람(#set-staff) · 분류(#set-cats), 가족 함께 쓰는 사람(#set-people) · 분류, 나 예전 방식 연결(#set-people 접이). data-mgo · 한 줄 기록 lcManage 의 people · cats · staff 는 setGo 로 설정의 그 자리로.

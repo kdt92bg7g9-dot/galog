@@ -1,3 +1,8 @@
+## v3.53.407 — Delete outings and see your outing route (2026-11-23)
+
+- Tap a pet outing to delete it with "Delete this outing" (tap twice to confirm).
+- If you allow location when starting an outing, your route is saved as a drawing, just like walks. It stays on this device and is drawn as a line without a map.
+
 ## v3.53.406 — "Records" and "Stats" tabs, collapsible dashboard (2026-11-23)
 
 - In Ledger and Care, "Manage" is now "Records" and "Report" is now "Stats". Records holds your entry lists and Stats holds analysis. People, categories and pet profiles are now in Settings.

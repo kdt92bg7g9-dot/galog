@@ -4049,7 +4049,7 @@ function viewActivity() {
       <div>
         <div class="eyebrow">${S.actActive ? esc(S.actActive.type) + ' 중' : '외부 활동 타이머'}</div>
         <div class="clock" style="margin-top:6px"><span id="actClock">${S.actActive ? elapsedStr(S.actActive.start) : '00:00:00'}</span>
-          <small>${S.actActive ? '시작 ' + hhmm(new Date(S.actActive.start)) + ' · 끝내기를 누르면 기록됩니다' : '종류를 누르면 바로 시간을 잽니다'}</small></div>
+          <small>${S.actActive ? '시작 ' + hhmm(new Date(S.actActive.start)) + ' · 끝내기를 누르면 기록됩니다' : '종류를 누르면 바로 시간을 잽니다 · 위치를 허용하면 다녀온 코스도 그립니다'}</small>${S.actActive && S.actActive.gps && window.WalkGps ? window.WalkGps.liveHtml() : ''}</div>
       </div>
       <div class="walk-ctl ${S.actActive ? 'run' : ''}">
         ${S.actActive
@@ -4074,8 +4074,8 @@ function viewActivity() {
             <div style="font-size:13.5px;font-weight:600;letter-spacing:-.02em">${esc(a.title)}</div>
             <div class="tiny" style="color:var(--ink-3);margin-top:2px">${fmtDate(d)} · ${esc(a.place || '장소 미입력')} · ${esc(a.by || '나')}${a.note ? ' · ' + esc(a.note) : ''}</div>
           </div>
-          <div class="mono" style="font-size:11px;color:var(--ink-3)">${a.durationMin || 0}분</div>
-        </div>`;
+          <div class="mono" style="font-size:11px;color:var(--ink-3);text-align:right">${a.durationMin || 0}분${a.distanceKm ? '<br>' + a.distanceKm + 'km' : ''}</div>
+        </div>${window.WalkGps && window.WalkGps.thumb && window.WalkGps.hasRoute(a.id) ? '<div style="padding:0 18px 12px 70px">' + window.WalkGps.thumb(a.id) + '</div>' : ''}`;
       }).join('') : `<div class="empty"><div class="ic">＋</div><p>병원·미용·놀이터 같은 외부 활동을 남겨 주시길 바랍니다.</p></div>`}
     </div>
   `}`;
@@ -4578,6 +4578,8 @@ function actModal(id, after) {
         <div class="field"><label>소요 시간 (분)</label><input class="input" type="number" id="acMin" value="${a ? (a.durationMin || 0) : 60}" style="font-family:var(--mono)"></div>
         <div class="field"><label>메모</label><input class="input" id="acNote" value="${a ? esc(a.note || '') : ''}"></div>
       </div>
+      ${a && window.WalkGps && window.WalkGps.hasRoute(a.id) ? window.WalkGps.courseHtml(a.id).replace(/산책 코스/g, '다녀온 코스') : ''}
+      ${a && !after ? `<button class="btn btn-line" style="width:100%;margin-top:14px;color:var(--danger,#B3261E)" data-act="act-del" data-v="${esc(a.id)}">이 외부 활동 삭제</button>` : ''}
     </div>
     <div class="m-foot"><button class="btn btn-line" data-act="close-modal">${after ? '이대로 두기' : '취소'}</button>
       <button class="btn btn-primary" style="flex:1" data-act="save-act" data-v="${a ? esc(a.id) : ''}">저장</button></div>`);
@@ -4803,20 +4805,37 @@ document.addEventListener('click', (e) => {
     case 'act-open': actTab = 'out'; S.route = 'activity'; render(); try { window.scrollTo(0, 0); } catch (e) {} break;
     case 'act-start': {
       if (S.actActive) { toast('이미 ' + S.actActive.type + ' 시간을 재고 있습니다'); break; }
-      S.actActive = { id: uid(), type: el.dataset.v || '기타', start: new Date().toISOString() };
-      try { closeSheet(); } catch (e) {} save(); render(); toast(S.actActive.type + ' 시작 — 돌아오면 「끝내기」를 누르시길 바랍니다'); break;
+      /* 외부 활동도 산책처럼 다녀온 코스 그림(2026-11-23 대표 지시): 위치를 허용하면 이동선을 남김 — 경로 · 그림은 이 기기에만(지도 조각 · 계정 저장 없음) */
+      const aty = el.dataset.v || '기타';
+      const goA = (useGps) => {
+        S.actActive = { id: uid(), type: aty, start: new Date().toISOString(), gps: !!(useGps && window.WalkGps) };
+        if (S.actActive.gps) { window.WalkGps.start(); try { if (window.DS_WAKE) DS_WAKE.keep(function () { return !!(S.actActive && S.actActive.gps); }); } catch (e) {} }
+        try { closeSheet(); closeModal(); } catch (e) {} save(); actTab = 'out'; S.route = 'activity'; render(); toast(aty + ' 시작' + (S.actActive.gps ? ' · 위치 기록 중' : '') + ' — 돌아오면 「끝내기」를 누르시길 바랍니다');
+      };
+      if (window.WalkGps && !(S.walkActive && S.walkActive.gps)) window.WalkGps.ask(goA, '외부 활동'); else goA(false);
+      break;
     }
     case 'act-cancel': {
       if (!S.actActive) break;
       if (el.dataset.ok !== '1') { el.dataset.ok = '1'; el.textContent = '한 번 더 누르면 기록하지 않고 멈춥니다'; break; }
+      if (S.actActive.gps && window.WalkGps) window.WalkGps.finish();
       S.actActive = null; save(); render(); toast('외부 활동을 멈췄습니다. 기록은 저장되지 않았습니다'); break;
     }
     case 'act-stop': {
       const aa = S.actActive; if (!aa) break;
+      const ga = aa.gps && window.WalkGps ? window.WalkGps.finish(true) : null;
       const rec = { id: aa.id || uid(), ts: aa.start, type: aa.type, title: aa.type, place: '', durationMin: Math.max(1, Math.round((Date.now() - new Date(aa.start).getTime()) / 60000)), note: '', by: (S.user && S.user.name) || '나' };
+      if (ga) { rec.distanceKm = ga.km; if (ga.pts && ga.pts.length >= 2) { window.WalkGps.saveRoute(rec.id, ga.pts); window.WalkGps.makeImage(rec.id, ga.pts, ok => { if (ok && S.route === 'activity') render(); }, { local: true }); } }
       S.acts = S.acts || []; S.acts.push(rec); S.actActive = null; save(); actTab = 'out'; S.route = 'activity'; render(); try { const rw = document.querySelector('.act-row[data-v="' + rec.id + '"]'); if (rw) { rw.scrollIntoView({ block: 'center' }); rw.classList.add('ds-saved'); } } catch (e) {}   /* 끝내면 외부 활동 기록 목록의 그 줄로(2026-11-22 대표 지시) */
       toast(rec.type + ' ' + rec.durationMin + '분을 기록했습니다');
       setTimeout(() => actModal(rec.id, true), 260); break;
+    }
+    case 'act-del': {   /* 외부 활동 삭제(2026-11-23 대표 「삭제가 없네?」) — 두 번 눌러야 */
+      const ad = (S.acts || []).find(x => x.id === v); if (!ad) break;
+      if (el.dataset.ok !== '1') { el.dataset.ok = '1'; el.textContent = '한 번 더 누르면 삭제합니다(되돌릴 수 없습니다)'; break; }
+      if (window.WalkGps) window.WalkGps.dropRoute(v);
+      S.acts = (S.acts || []).filter(x => x.id !== v);
+      save(); closeModal(); render(); toast('외부 활동을 삭제했습니다'); break;
     }
     case 'pick-act-type': $$('#acTypeWrap .chip').forEach(b => b.classList.toggle('on', b === el)); break;
 
@@ -4897,7 +4916,7 @@ document.addEventListener('click', (e) => {
         closeSheet(); S.route = 'activity'; actTab = 'walk'; render(); toast(useGps ? '산책을 시작합니다 · 위치 기록 중' : '산책을 시작합니다');
         if (useGps) setTimeout(() => { try { walkKeepNotice(); } catch (e) {} }, 600);
       };
-      if (window.WalkGps) window.WalkGps.ask(go); else go(false);
+      if (window.WalkGps && !(S.actActive && S.actActive.gps)) window.WalkGps.ask(go); else go(false);   /* 외부 활동 위치 기록 중이면 산책은 위치 없이 */
       break;
     }
     case 'walk-cancel': {

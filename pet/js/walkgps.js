@@ -83,20 +83,21 @@
   function liveInner() {
     if (!T.on) return '';
     var q = !T.last ? '위치를 찾는 중…' : (T.last.acc <= 20 ? '신호 좋음' : T.last.acc <= 40 ? '신호 보통' : '신호 약함');
-    return '<b>' + T.km.toFixed(2) + 'km</b> 이동 · 위치 ' + q + (T.gap >= 60 ? ' · 위치가 끊긴 시간 ' + Math.round(T.gap / 60) + '분' : '') + '<br><span style="display:block;margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--u-soft,rgba(127,209,185,.12));color:var(--u-ink,inherit);font-size:13px;font-weight:600;line-height:1.6">산책하는 동안에는 이 화면을 켜 둔 채, 잠시 아이에게만 집중해 보시길 바랍니다.<span style="display:block;font-weight:400;font-size:12px;color:var(--u-mid,inherit);margin-top:2px">다른 앱으로 옮기면 그동안의 코스는 기록되지 않습니다.' + (window.DS_WAKE && DS_WAKE.active ? ' 산책 중에는 화면이 저절로 꺼지지 않게 해 두었습니다.' : '') + '</span></span>';
+    return '<b>' + T.km.toFixed(2) + 'km</b> 이동 · 위치 ' + q + (T.gap >= 60 ? ' · 위치가 끊긴 시간 ' + Math.round(T.gap / 60) + '분' : '') + '<br><span style="display:block;margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--u-soft,rgba(127,209,185,.12));color:var(--u-ink,inherit);font-size:13px;font-weight:600;line-height:1.6">' + ((typeof S !== 'undefined' && S.actActive && S.actActive.gps && !S.walkActive) ? '다녀오는 동안에는' : '산책하는 동안에는') + ' 이 화면을 켜 둔 채, 잠시 아이에게만 집중해 보시길 바랍니다.<span style="display:block;font-weight:400;font-size:12px;color:var(--u-mid,inherit);margin-top:2px">다른 앱으로 옮기면 그동안의 코스는 기록되지 않습니다.' + (window.DS_WAKE && DS_WAKE.active ? ' 산책 중에는 화면이 저절로 꺼지지 않게 해 두었습니다.' : '') + '</span></span>';
   }
   function liveHtml() { return T.on ? '<div class="tiny muted" id="walkGpsLive" style="margin-top:4px">' + liveInner() + '</div>' : ''; }
 
   /* 시작 전 안내 */
-  function ask(go) {
+  function ask(go, what) {
+    var W0 = what || '산책';
     if (!supported()) { go(); return; }
-    var p = pref();
+    var OUT = W0 !== '산책', p = OUT ? '' : pref();   /* 외부 활동은 산책 설정과 따로, 매번 물음 */
     if (p === 'on') { go(true); return; }
     if (p === 'off') { go(false); return; }
-    openModal('<div class="m-head"><div><h3>산책 위치 기록</h3><div class="s">걸은 거리와 경로를 위치(GPS)로 정확하게 기록할 수 있습니다</div></div><button class="icon-btn x" data-act="close-modal">✕</button></div>' +
-      '<div class="m-body"><div class="alert" style="margin:0 0 12px"><span class="ai">i</span><div>위치는 <b>산책 중에만</b> 읽고, 이동 경로 좌표는 <b>이 기기에만 저장</b>됩니다. 서버로 보내지 않고, 계정에는 거리·시간과 완성된 코스 이미지(나만 볼 수 있습니다)만 남습니다. 산책을 마치면 코스 그림을 만들려고 OpenStreetMap 지도 조각을 내려받아요(정확한 위치·경로는 보내지 않습니다). 다음에 브라우저의 위치 허용 창이 한 번 더 나올 수 있습니다.</div></div>' +
-      '<div class="tiny muted" style="line-height:1.7">· 화면이 꺼지거나 다른 앱으로 이동하면 기록이 끊길 수 있어, 산책 중에는 화면을 켜 두도록 요청합니다 (지원 기기).<br>· 건물 안·터널 등 신호가 약한 곳은 거리가 정확하지 않을 수 있습니다.<br>· 걸으면서 휴대폰 보는 건 조심해 주시길 바랍니다.</div>' +
-      '<label class="tiny" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="wgRemember"> 이번 선택을 다음에도 사용 (나중에 언제든 해제할 수 있습니다)</label></div>' +
+    openModal('<div class="m-head"><div><h3>' + W0 + ' 위치 기록</h3><div class="s">걸은 거리와 경로를 위치(GPS)로 정확하게 기록할 수 있습니다</div></div><button class="icon-btn x" data-act="close-modal">✕</button></div>' +
+      '<div class="m-body"><div class="alert" style="margin:0 0 12px"><span class="ai">i</span><div>' + (OUT ? '위치는 <b>' + W0 + ' 중에만</b> 읽고, 이동 경로와 코스 그림은 <b>이 기기에만 저장</b>됩니다. 서버나 지도 서비스로 보내지 않고, 계정에는 시간만 남습니다. 코스 그림은 지도 없이 이동선만 그립니다.</div></div>' : '') + (OUT ? '' : '위치는 <b>' + W0 + ' 중에만</b> 읽고, 이동 경로 좌표는 <b>이 기기에만 저장</b>됩니다. 서버로 보내지 않고, 계정에는 거리·시간과 완성된 코스 이미지(나만 볼 수 있습니다)만 남습니다. 산책을 마치면 코스 그림을 만들려고 OpenStreetMap 지도 조각을 내려받아요(정확한 위치·경로는 보내지 않습니다). 다음에 브라우저의 위치 허용 창이 한 번 더 나올 수 있습니다.</div></div>') +
+      '<div class="tiny muted" style="line-height:1.7">· 화면이 꺼지거나 다른 앱으로 이동하면 기록이 끊길 수 있어, ' + W0 + ' 중에는 화면을 켜 두도록 요청합니다 (지원 기기).<br>· 건물 안·터널 등 신호가 약한 곳은 거리가 정확하지 않을 수 있습니다.<br>· 이동하면서 휴대폰을 보는 것은 조심해 주시길 바랍니다.</div>' +
+      (OUT ? '' : '<label class="tiny" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="wgRemember"> 이번 선택을 다음에도 사용 (나중에 언제든 해제할 수 있습니다)</label>') + '</div>' +
       '<div class="m-foot"><button class="btn btn-line" data-wg="no">위치 없이 시작</button><button class="btn btn-primary" data-wg="yes">허용하고 시작</button></div>');
     T.go = go;
   }
@@ -114,7 +115,8 @@
   function start() { T.pts = []; T.km = 0; T.gap = 0; T.last = null; T.err = null; persist(); watch(); }
   /* 앱을 다시 열었을 때 진행 중 산책이면 이어서 */
   function tick() {
-    if (typeof S === 'undefined' || !S.walkActive || T.on || !(pref() === 'on' || S.walkActive.gps) || !supported()) return;   // 이번 산책을 위치로 시작했다면 설정과 상관없이 이어서
+    var A0 = (typeof S !== 'undefined') && (S.walkActive || (S.actActive && S.actActive.gps ? S.actActive : null));   /* 외부 활동도 위치로 시작했으면 이어서(2026-11-23) */
+    if (!A0 || T.on || !(pref() === 'on' || A0.gps) || !supported()) return;   // 이번 산책을 위치로 시작했다면 설정과 상관없이 이어서
     var cur = null; try { cur = JSON.parse(lsGet(ROUTE) || 'null'); } catch (e) {}
     if (cur && Array.isArray(cur.pts)) { T.pts = cur.pts; T.km = cur.km || 0; T.gap = cur.gap || 0; } else { T.pts = []; T.km = 0; T.gap = 0; }
     adoptKm();
@@ -207,15 +209,17 @@
     if (!need) { clearTimeout(tm); paint(false); }
   }
   /* 산책을 마친 뒤 한 번 호출: 만들어지면 이 기기에 저장하고 cb(true) */
-  function makeImage(id, pts, cb) {
+  /* opts.local: 지도 조각을 받지 않고(바깥으로 보내는 것 없음) 이동선만 그려 이 기기에만 둠 — 외부 활동 코스(2026-11-23, 처리방침에 「외부 활동 코스」를 더하기 전까지) */
+  function makeImage(id, pts, cb, opts) {
     if (!id || !pts || pts.length < 2) { if (cb) cb(false); return; }
+    var local = !!(opts && opts.local);
     var tryDraw = function (withMap) {
       draw(pts, withMap, function (url) {
         if (!url) { if (withMap) { tryDraw(false); return; } if (cb) cb(false); return; }
-        var ok = imgSave(id, url); cloudUp(id, url); if (cb) cb(ok);
+        var ok = imgSave(id, url); if (!local) cloudUp(id, url); if (cb) cb(ok);
       });
     };
-    tryDraw(true);
+    tryDraw(!local);
   }
   function exportImages() {
     var out = {}; allWalkIds().forEach(function (id) { var v = lsGet(IK + id); if (v) out[id] = v; }); return out;
@@ -248,7 +252,7 @@
 
   function showRoute(id) {
     var pts = null; try { pts = JSON.parse(lsGet(RK + id) || 'null'); } catch (e) {}
-    var w = (S.walks || []).filter(function (x) { return x.id === id; })[0] || {};
+    var w = (S.walks || []).filter(function (x) { return x.id === id; })[0] || (S.acts || []).filter(function (x) { return x.id === id; })[0] || {};
     var im = imgGet(id);
     if (im) {
       openModal('<div class="m-head"><div><h3>산책 코스</h3><div class="s">' + (w.distanceKm || 0) + 'km · ' + (w.durationMin || 0) + '분 · 이 기기에 저장된 이미지입니다</div></div><button class="icon-btn x" data-act="close-modal">✕</button></div>' +
@@ -427,7 +431,7 @@
   }, true);
 
   function courseSheet(id) {
-    var w = (S.walks || []).filter(function (x) { return x.id === id; })[0] || {};
+    var w = (S.walks || []).filter(function (x) { return x.id === id; })[0] || (S.acts || []).filter(function (x) { return x.id === id; })[0] || {};
     var mine = !!imgGet(id), im = imgGet(id) || sharedMem[id] || '', d = w.start ? new Date(w.start) : null;
     var ttl = (d ? (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' : '') + (w.place || '산책') + ' 코스';
     if (!im) {

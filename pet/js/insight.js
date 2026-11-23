@@ -20,7 +20,7 @@
     medLogs: { ts: '투약한 날', day: '투약한 날', medId: '약 이름', slot: '-:시각', st: '먹임', id: '-', by: '-' },
     grooms: { ts: '날짜', kind: '목욕·미용·빗질·양치·발톱', how: '집·미용실', tangle: '털 엉킴', shed: '털 빠짐(결과)', eyeGunk: '눈곱(결과)', tear: '눈물 자국(결과)', ear: '귀 상태(결과)', paws: '-:어느 발을 정리했는지(발마다 다르지 않아 날 단위로만 씀)', nailLen: '발톱이 길었음', bleed: '발톱 피(결과)', pad: '발바닥 상태(결과)', toes: '발가락 사이 상태(결과)', shop: '-:가게 이름', cost: '-:비용', products: '사용 제품 종류', prodText: '-:제품 이름', withs: '함께 한 관리', skin: '피부 상태(결과)', tartar: '치석(결과)', gum: '잇몸(결과)', note: '메모 낱말', id: '-', by: '-' },
     visits: { date: '병원 간 날', hospital: '-:병원 이름', reason: '진료 이유 낱말', diagnosis: '진단 낱말', cost: '-:비용', note: '메모 낱말', id: '-' },
-    acts: { ts: '날짜', type: '외부 활동 종류', title: '-:제목', place: '장소 낱말', durationMin: '외부 활동 시간', note: '메모 낱말', id: '-', by: '-' }
+    acts: { ts: '날짜', type: '외부 활동 종류', title: '-:제목', place: '장소 낱말', durationMin: '외부 활동 시간', distanceKm: '외부 활동 거리', note: '메모 낱말', id: '-', by: '-' }
   };
   /* 메모·장소에서 읽는 환경 낱말(실제 가게·제품 이름은 쓰지 않음) */
   var ENV = [['풀밭', /풀밭|잔디|수풀|풀숲/], ['비 온 날', /비\s*(옴|왔|오는|내림)|빗길|우천|장마/], ['눈·제설제', /눈길|눈\s*(옴|왔)|제설|염화칼슘/], ['모래·흙', /모래|흙|진흙|바닷가|해변/], ['뜨거운 바닥', /뜨거운|아스팔트|폭염/], ['물놀이', /수영|물놀이|계곡|바다/]];
@@ -44,7 +44,7 @@
       phHigh: { label: '소변 pH 7.5 이상' }, wUp: { label: '몸무게가 늘어난 기록' }, wDown: { label: '몸무게가 줄어든 기록' }, bcsHigh: { label: '체형 점수 높음' },
       vax3: { label: '접종 뒤 3일 안' }, med: { label: '투약한 날', streak: true },
       bath: { label: '목욕한 날' }, cut: { label: '미용한 날' }, nail: { label: '발톱 정리한 날' }, nailLong: { label: '발톱이 길었던 날' }, tangle: { label: '털이 많이 엉킨 날' }, brush: { label: '빗질한 날' }, teeth: { label: '양치한 날' }, salon: { label: '미용실 방문' },
-      visit: { label: '병원 간 날' }, act: { label: '외부 활동이 있던 날' }, actMin: { label: '외부 활동 시간', kind: 'num', unit: '분' }
+      visit: { label: '병원 간 날' }, act: { label: '외부 활동이 있던 날' }, actMin: { label: '외부 활동 시간', kind: 'num', unit: '분' }, actKm: { label: '외부 활동 거리', kind: 'num', unit: 'km' }
     };
     arr('walks').forEach(function (w) {
       var t = T(w.end || w.start), st = new Date(T(w.start)); if (!isFinite(t)) return;
@@ -112,7 +112,7 @@
       env(t, g.note);
     });
     arr('visits').forEach(function (v) { var t = T(v.date); flag(t, 'visit'); if (/피부|습진|발|가려/.test((v.reason || '') + (v.diagnosis || ''))) out(t, 'skin'); env(t, v.note); });
-    arr('acts').forEach(function (a) { var t = T(a.ts); flag(t, 'act'); add(t, 'actMin', Number(a.durationMin) || 0); if (a.type) { var key = 'act:' + a.type; meta[key] = meta[key] || { label: a.type + ' 다녀온 날' }; flag(t, key); } env(t, (a.place || '') + ' ' + (a.note || '')); });
+    arr('acts').forEach(function (a) { var t = T(a.ts); flag(t, 'act'); add(t, 'actMin', Number(a.durationMin) || 0); if (+a.distanceKm > 0) add(t, 'actKm', +a.distanceKm); if (a.type) { var key = 'act:' + a.type; meta[key] = meta[key] || { label: a.type + ' 다녀온 날' }; flag(t, key); } env(t, (a.place || '') + ' ' + (a.note || '')); });
     ENV.forEach(function (e) { meta['env:' + e[0]] = { label: '메모·장소에 ' + e[0] }; });
     /* 기록이 아예 없는 날은 「없던 날」로 세지 않도록, 무언가 기록된 날만 남깁니다 */
     return { days: days, meta: meta };
