@@ -1,3 +1,8 @@
+## v3.53.446 — Drag to reorder your resume, and add photos to entries (2026-11-23)
+
+- In the resume editor, press and hold a section or entry and drag it to change the order. Arrow keys work too.
+- Each entry can now show up to 4 photos below its highlights, at their original shape.
+
 ## v3.53.445 — Clearer “Valid” badge (2026-11-23)
 
 - The “Valid” badge on pet vaccine cards now uses white text so it stands out.

@@ -431,6 +431,7 @@
    "position",
    "created_at",
    "image_url",
+   "photos",
    "role",
    "link_label",
    "highlights",

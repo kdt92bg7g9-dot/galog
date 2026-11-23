@@ -556,6 +556,19 @@ code{font-family:var(--mono);font-size:11px;background:var(--paper-2);padding:1p
 .card.has-img .card__media{grid-row:1/-1}
 .card__media img{display:block;width:64px;height:64px;object-fit:cover;border:1px solid var(--line);border-radius:4px}
 .imgpick{display:flex;gap:14px;align-items:flex-start}
+.ph{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.ph__a{display:block;flex:0 1 auto;max-width:100%;cursor:zoom-in}
+.ph__a img{display:block;width:auto;max-width:100%;height:auto;max-height:280px;object-fit:contain;border:1px solid var(--line);border-radius:4px;background:var(--paper)}
+.ph--1 .ph__a img{max-height:360px}
+.phbox{position:fixed;inset:0;z-index:9000;background:rgba(20,18,15,.86);display:grid;place-items:center;padding:20px;cursor:zoom-out}
+.phbox img{max-width:100%;max-height:100%;object-fit:contain;border-radius:4px}
+.bph{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}
+.bph__it{margin:0;position:relative}
+.bph__it img{display:block;height:96px;width:auto;max-width:180px;object-fit:contain;border:1px solid var(--line);border-radius:4px;background:var(--paper)}
+.bph__acts{display:flex;gap:4px;justify-content:center;margin-top:4px}
+.bph__acts [data-act="bph-left"] svg{transform:rotate(-90deg)}
+.bph__add{width:96px;height:96px;display:grid;place-items:center;border:1px dashed var(--line-2);border-radius:4px;cursor:pointer;font-size:12px;color:var(--muted);background:var(--paper)}
+@media print{.ph__a img{max-height:200px!important;object-fit:contain!important;width:auto!important}}
 .imgpick__box{width:96px;height:96px;flex:none;display:grid;place-items:center;overflow:hidden;background:var(--paper);border:1px dashed var(--line-2);border-radius:4px}
 .imgpick__box img{width:100%;height:100%;object-fit:cover}
 .imgpick__box span{font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--muted)}
@@ -1431,6 +1444,7 @@ html[data-cv-acc],html[data-cv-acc] body,html[data-cv-acc] .docwrap{background:#
 <div id="toast" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js"></script>
+<script src="/datasmith-drag.js"></script>
 <script>
 "use strict";
 
@@ -2683,7 +2697,7 @@ function renderSection(sec, i) {
         (it.title ? "<h3>" + esc(it.title) + "</h3>" : "") +
         (it.org ? '<p class="card__org">' + esc(it.org) + (it.role ? '<span class="role">' + esc(eduShow(it.role, LANG)) + "</span>" : "") + "</p>" : "") +
         (it.description ? '<p class="card__desc">' + rich(it.description) + "</p>" : "") +
-        hlList(it.highlights) +
+        hlList(it.highlights) + photoList(it.photos) +
         tagList(it.tags) + safeLink(it.link, it.link_label || T("링크 열기")) +
         infoReqBtn(it) + relBlock(it) +
       "</article>").join("") + "</div>";
@@ -2698,7 +2712,7 @@ function renderSection(sec, i) {
           (it.title ? "<h3>" + esc(it.title) + "</h3>" : "") +
           (it.org ? '<p class="tl__org">' + esc(it.org) + (it.role ? '<span class="role">' + esc(eduShow(it.role, LANG)) + "</span>" : "") + "</p>" : "") +
           (it.description ? '<p class="tl__desc">' + rich(it.description) + "</p>" : "") +
-          hlList(it.highlights) +
+          hlList(it.highlights) + photoList(it.photos) +
           tagList(it.tags) + safeLink(it.link, it.link_label || T("자세히 보기")) +
           infoReqBtn(it) + relBlock(it) +
         "</div>" +
@@ -3214,28 +3228,47 @@ function panelProfile() {
     "</form>";
 }
 
+function dragGrip(name) { return window.DS_DRAG ? DS_DRAG.handle(String(name || "")) : ""; }
+/* 끌어 옮기기 저장(2026-11-23 대표 지시 — ↑↓ 대신 꾹 눌러 끌기). 실패하면 false → 원래 자리로 되돌림. */
+function dragSave(kind, secId, from, to) {
+  const arr = kind === "sections" ? admin.sections : ((admin.sections.find((x) => x.id === secId) || {}).items);
+  if (!arr || from < 0 || to < 0 || from >= arr.length || to >= arr.length) return Promise.resolve(false);
+  const list = arr.slice(); const [moved] = list.splice(from, 1); list.splice(to, 0, moved);
+  const tbl = kind === "sections" ? "sections" : "items";
+  return persist(async () => {
+    const res = await Promise.all(list.map((x, k) => sb.from(tbl).update({ position: k }).eq("id", x.id)));
+    const bad = res.find((r) => r && r.error);
+    if (bad) throw bad.error;
+  }, null).then((ok) => {
+    if (ok === false) { toast("순서를 바꾸지 못해 원래 자리로 되돌렸습니다. 잠시 뒤 다시 시도해 주시길 바랍니다."); render(); return false; }
+    return true;
+  }, () => { toast("순서를 바꾸지 못해 원래 자리로 되돌렸습니다. 잠시 뒤 다시 시도해 주시길 바랍니다."); render(); return false; });
+}
+function dragInit() {
+  if (!window.DS_DRAG || dragInit.done) return; dragInit.done = 1;
+  DS_DRAG.on("sections", (list, from, to) => dragSave("sections", null, from, to));
+  DS_DRAG.on("items", (list, from, to) => dragSave("items", String(list.getAttribute("data-drag-list")).split(":")[1], from, to));
+}
+dragInit();
+
 function panelSections() {
   const list = admin.sections.length
     ? admin.sections.map((s, i) => {
         const items = s.items || [];
-        return '<div class="seccard ' + (s.visible === false ? "is-hidden" : "") + '">' +
-          '<div class="seccard__head"><span class="seccard__no">' + String(i + 1).padStart(2, "0") + "</span>" +
+        return '<div class="seccard ' + (s.visible === false ? "is-hidden" : "") + '" data-drag-item data-drag-id="' + s.id + '">' +
+          '<div class="seccard__head">' + dragGrip(s.title) + '<span class="seccard__no">' + String(i + 1).padStart(2, "0") + "</span>" +
             '<h3 class="seccard__title">' + esc(s.title) + '<span class="seccard__kind">' + (KIND_LABEL[s.kind] || s.kind) + "</span>" +
             (s.visible === false ? '<span class="pill pill--off">숨김</span>' : "") + "</h3>" +
             '<div class="seccard__acts">' +
-              '<button class="iconbtn" data-act="sec-up" data-id="' + s.id + '" aria-label="위로" ' + (i === 0 ? "disabled" : "") + ">" + ICON.up + "</button>" +
-              '<button class="iconbtn" data-act="sec-down" data-id="' + s.id + '" aria-label="아래로" ' + (i === admin.sections.length - 1 ? "disabled" : "") + ">" + ICON.down + "</button>" +
               '<button class="iconbtn" data-act="sec-toggle" data-id="' + s.id + '" aria-label="표시 전환">' + ICON.eye + "</button>" +
               '<button class="iconbtn" data-act="sec-edit" data-id="' + s.id + '" aria-label="섹션 수정">' + ICON.pen + "</button>" +
               '<button class="iconbtn" data-act="sec-del" data-id="' + s.id + '" aria-label="섹션 삭제">' + ICON.trash + "</button>" +
             "</div></div><div class=\"seccard__body\">" +
             (items.length
-              ? items.map((it) => '<div class="itemrow"><span class="itemrow__t">' + esc(it.title || (s.kind === "text" ? "본문" : "(제목 없음)")) + "</span>" +
+              ? '<div class="itemlist" data-drag-list="items:' + s.id + '">' + items.map((it) => '<div class="itemrow" data-drag-item data-drag-id="' + it.id + '">' + dragGrip(it.title) + '<span class="itemrow__t">' + esc(it.title || (s.kind === "text" ? "본문" : "(제목 없음)")) + "</span>" +
                   '<span class="itemrow__s">' + esc(it.period || "") + "</span>" +
-                  '<button class="iconbtn" data-act="item-up" data-sec="' + s.id + '" data-id="' + it.id + '" aria-label="항목 위로">' + ICON.up + "</button>" +
-                  '<button class="iconbtn" data-act="item-down" data-sec="' + s.id + '" data-id="' + it.id + '" aria-label="항목 아래로">' + ICON.down + "</button>" +
                   '<button class="iconbtn" data-act="item-edit" data-sec="' + s.id + '" data-id="' + it.id + '" aria-label="항목 수정">' + ICON.pen + "</button>" +
-                  '<button class="iconbtn" data-act="item-del" data-sec="' + s.id + '" data-id="' + it.id + '" aria-label="항목 삭제">' + ICON.trash + "</button></div>").join("")
+                  '<button class="iconbtn" data-act="item-del" data-sec="' + s.id + '" data-id="' + it.id + '" aria-label="항목 삭제">' + ICON.trash + "</button></div>").join("") + "</div>"
               : '<p class="empty-inline">아직 항목이 없습니다.</p>') +
             '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn--ghost btn--sm" data-act="item-add" data-sec="' + s.id + '">+ 항목 추가</button><button class="btn btn--ghost btn--sm" data-tab="bulk" data-bulksec="' + esc(s.title || "") + '">항목 일괄 추가</button>' + (items.length ? '<button class="btn btn--ghost btn--sm" data-act="sec-bulkedit" data-sec="' + s.id + '">항목 일괄 수정</button>' : "") + '</div>' +
           "</div></div>";
@@ -3247,7 +3280,8 @@ function panelSections() {
   return pageHead("섹션 구성", "이력서의 목차를 직접 설계합니다. 순서·이름·형식을 자유롭게 바꿀 수 있습니다.",
       (admin.sections.length ? '<button class="btn btn--ghost btn--sm" data-tab="bulk" data-bulksec="">항목 일괄 추가</button> ' : "") +
       '<button class="btn btn--sm" data-act="sec-add">+ 섹션 추가</button>') +
-    '<div class="seclist">' + list + "</div>" +
+    '<div class="seclist" data-drag-list="sections">' + list + "</div>" +
+    (admin.sections.length > 1 ? '<p class="hint" style="margin:10px 2px 0">⠿ 를 꾹 누른 채 위아래로 옮기면 순서가 바뀝니다.</p>' : "") +
     '<p class="panel__note" style="margin-top:16px">눈 아이콘으로 보기 화면에서 잠시 감출 수 있습니다. 섹션을 삭제하면 안의 항목도 함께 삭제됩니다.</p>';
 }
 
@@ -3582,6 +3616,15 @@ async function bulkApply() {
     toast("일괄 등록했습니다 — 섹션 " + insSec + "개 · 항목 " + insItem + "건");
   } catch (e) { toast("일괄 등록하지 못했습니다. 다시 시도해 주시길 바랍니다: " + (e.message || "")); }
 }
+/* 본문 사진 크게 보기 — 누르면 화면 가득, 다시 누르거나 Esc 면 닫힘 */
+document.addEventListener("click", function (e) {
+  const a = e.target.closest && e.target.closest("[data-ph-open]");
+  if (a) { e.preventDefault(); const img = a.querySelector("img"); if (!img) return;
+    const box = document.createElement("div"); box.className = "phbox"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "사진 크게 보기");
+    box.innerHTML = '<img alt="" />'; box.firstChild.src = img.src; document.body.appendChild(box); return; }
+  const b = e.target.closest && e.target.closest(".phbox"); if (b) b.remove();
+});
+document.addEventListener("keydown", function (e) { if (e.key === "Escape") { const b = document.querySelector(".phbox"); if (b) b.remove(); } });
 document.addEventListener("click", async function (e) {
   const t = e.target.closest('[data-act="bulkCopyPrompt"],[data-act="bulkParse"],[data-act="bulkApply"]');
   if (!t) return;
@@ -3715,6 +3758,7 @@ function itemModal(secId, itemId) {
   const it = isNew ? { title: "", org: "", role: "", period: "", description: "", highlights: [], tags: [], link: "", link_label: "", image_url: "" } : (sec.items || []).find((x) => x.id === itemId);
   if (!it) return;
   admin.itemImage = it.image_url || "";
+  admin.itemPhotos = Array.isArray(it.photos) ? it.photos.slice() : [];
   const tags = Array.isArray(it.tags) ? it.tags.join(", ") : (it.tags || "");
   const body = sec.kind === "text"
     ? '<div class="field"><label for="it-desc">본문</label><textarea id="it-desc" rows="7" placeholder="본문 입력">' + esc(it.description) + "</textarea></div>"
@@ -3796,7 +3840,7 @@ function itemModal(secId, itemId) {
     '<div class="field"><label for="it-en-desc">설명 (' + esc(langLabel(TR_LANG)) + ')</label><textarea id="it-en-desc" rows="3">' + esc(itTr.description || "") + '</textarea></div>' +
     '<div class="field"><label for="it-en-hl">주요 성과 (한 줄에 하나)</label><textarea id="it-en-hl" rows="3">' + esc((itTr.highlights || []).join("\n")) + '</textarea></div>' +
     '<div class="field"><label for="it-en-linklabel">링크 표시 이름</label><input class="input" id="it-en-linklabel" value="' + esc(itTr.link_label || "") + '" /></div></details>';
-  const photoField = '<div class="field"><label>사진 (선택)</label><div class="imgpick">' +
+  const photoField = bodyPhotoField() + '<div class="field"><label>작은 사진 (선택)</label><div class="imgpick">' +
     '<div class="imgpick__box">' + (it.image_url ? '<img src="' + esc(it.image_url) + '" alt="" />' : "<span>NO IMG</span>") + "</div>" +
     '<div class="imgpick__side"><label class="btn btn--ghost btn--sm" for="item-photo-input">사진 선택</label>' +
       '<input class="sr" type="file" id="item-photo-input" accept="image/*" />' +
@@ -3835,7 +3879,7 @@ async function submitSection(form) {
   }, id ? "섹션을 수정했습니다." : "섹션을 추가했습니다.");
 }
 
-const OPTIONAL_ITEM_KEYS = ["image_url", "role", "link_label", "highlights", "en", "related"];
+const OPTIONAL_ITEM_KEYS = ["image_url", "role", "link_label", "highlights", "en", "related", "photos"];
 async function itemWriteItem(kind, payload, id) {
   const run = (obj) => (kind === "update"
     ? sb.from("items").update(cleanPayload(obj)).eq("id", id)
@@ -3848,7 +3892,7 @@ async function itemWriteItem(kind, payload, id) {
       Object.keys(payload).forEach((k) => { if (OPTIONAL_ITEM_KEYS.indexOf(k) === -1) slim[k] = payload[k]; });
       r = await run(slim);
       if (r.error) throw r.error;
-      toast("저장했지만 사진·성과는 반영하지 못했습니다. Supabase에서 04 SQL을 실행해 주시길 바랍니다.");
+      toast("글은 저장했지만 사진은 아직 저장할 수 없습니다. 준비가 끝나면 다시 저장해 주시길 바랍니다.");
       return r;
     }
     throw r.error;
@@ -3885,7 +3929,8 @@ async function submitItem(form) {
     })(),
     role: isEduSec(sec) ? [g("it-deg"), g("it-sta"), g("it-edux").trim()].filter(Boolean).join(" · ") : g("it-role").trim(),
     highlights: g("it-hl").split("\n").map((t) => t.trim()).filter(Boolean),
-    image_url: admin.itemImage || ""
+    image_url: admin.itemImage || "",
+    photos: (admin.itemPhotos || []).slice(0, PHOTO_MAX)
   };
   closeModal();
   await persist(async () => {
@@ -3965,6 +4010,49 @@ function confirmModal(title, body, okLabel, fn, danger, second) {
     '<div class="modal__foot"><button class="btn btn--ghost" data-act="modal-close">취소</button>' +
     '<button class="btn ' + (danger ? "btn--danger" : "") + '" data-act="confirm-ok">' + esc(okLabel) + "</button></div>"
   );
+}
+
+/* 본문 사진(2026-11-23 대표 지시 「주요 성과 아래에 사진 · 정사각형 말고」): 원래 비율 그대로, 항목마다 최대 4장. 긴 쪽 1280px 로 줄여 저장. */
+const PHOTO_MAX = 4;
+function bodyPhotoField() {
+  const ph = admin.itemPhotos || [];
+  return '<div class="field" id="bphoto"><label>본문 사진 (선택 · 최대 ' + PHOTO_MAX + '장)</label><div class="bph">' +
+    ph.map((u, i) => '<figure class="bph__it"><img src="' + esc(u) + '" alt="" /><div class="bph__acts">' +
+      (i > 0 ? '<button type="button" class="iconbtn" data-act="bph-left" data-i="' + i + '" aria-label="앞으로">' + ICON.up + '</button>' : "") +
+      '<button type="button" class="iconbtn" data-act="bph-del" data-i="' + i + '" aria-label="사진 빼기">' + ICON.trash + '</button></div></figure>').join("") +
+    (ph.length < PHOTO_MAX ? '<label class="bph__add" for="item-bphoto-input"><span>+ 사진 넣기</span></label><input class="sr" type="file" id="item-bphoto-input" accept="image/*" multiple />' : "") +
+    '</div><span class="hint">주요 성과 아래에 원래 비율 그대로 보입니다.</span></div>';
+}
+function bodyPhotoRedraw() { const f = $("#bphoto"); if (f) f.outerHTML = bodyPhotoField(); }
+function shrinkPhoto(file, max, q) {
+  return new Promise((ok, no) => {
+    if (!file || !/^image\//.test(file.type)) return no(new Error("type"));
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const s = Math.min(1, max / Math.max(img.width, img.height));
+      const w = Math.max(1, Math.round(img.width * s)), h = Math.max(1, Math.round(img.height * s));
+      const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+      const ctx = cv.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url); ok(cv.toDataURL("image/jpeg", q));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); no(new Error("read")); };
+    img.src = url;
+  });
+}
+async function readBodyPhotos(files) {
+  const list = Array.from(files || []); let bad = 0, over = 0;
+  admin.itemPhotos = admin.itemPhotos || [];
+  for (const f of list) {
+    if (admin.itemPhotos.length >= PHOTO_MAX) { over++; continue; }
+    try { admin.itemPhotos.push(await shrinkPhoto(f, 1280, 0.8)); } catch (e) { bad++; }
+  }
+  bodyPhotoRedraw();
+  toast(bad ? "읽지 못한 파일이 있습니다. 이미지 파일인지 확인해 주시길 바랍니다." : over ? "사진은 항목마다 " + PHOTO_MAX + "장까지 넣을 수 있습니다." : "사진을 넣었습니다. 저장을 누르면 반영됩니다.");
+}
+function photoList(arr) {
+  const list = (Array.isArray(arr) ? arr : []).filter((u) => typeof u === "string" && /^(data:image\/|https:\/\/)/.test(u));
+  if (!list.length) return "";
+  return '<div class="ph ph--' + Math.min(list.length, 3) + '">' + list.map((u) => '<a class="ph__a" href="#" data-ph-open><img src="' + esc(u) + '" alt="" loading="lazy" /></a>').join("") + "</div>";
 }
 
 function readItemPhoto(file) {
@@ -4276,6 +4364,8 @@ async function handleAction(act, el) {
       return confirmModal("사진을 삭제하시겠습니까?", "프로필 사진을 지웁니다. 되돌릴 수 없습니다.", "삭제", async () => {
         closeModal(); admin.profile.photo_url = ""; await persist(saveProfileRow, "사진을 삭제했습니다.");
       }, true);
+    case "bph-del": { (admin.itemPhotos || []).splice(+el.dataset.i, 1); bodyPhotoRedraw(); return; }
+    case "bph-left": { const a = admin.itemPhotos || [], i = +el.dataset.i; if (i > 0) { const t = a[i - 1]; a[i - 1] = a[i]; a[i] = t; } bodyPhotoRedraw(); return; }
     case "item-photo-remove": admin.itemImage = ""; {
       const box = $(".imgpick__box"); if (box) box.innerHTML = "<span>NO IMG</span>";
       return;
@@ -4779,6 +4869,7 @@ document.addEventListener("keydown", (e) => {
 document.addEventListener("change", (e) => {
   if (e.target.id === "photo-input" && e.target.files && e.target.files[0]) readPhoto(e.target.files[0]);
   if (e.target.id === "item-photo-input" && e.target.files && e.target.files[0]) readItemPhoto(e.target.files[0]);
+  if (e.target.id === "item-bphoto-input" && e.target.files && e.target.files.length) readBodyPhotos(e.target.files);
 });
 
 /* 모든 선언이 끝난 뒤 부팅 (TDZ 방지) */

@@ -1521,5 +1521,21 @@
  "가록 CV": "Galog CV",
  "가록": "Galog",
  "<span class=\"cvlg lg-l\"><img src=\"/brand/cv-on-light.svg?v=60ed73507c\" alt=\"가록 CV\"></span><span class=\"cvlg lg-d\"><img src=\"/brand/cv-on-dark.svg?v=817b49157f\" alt=\"가록 CV\"></span>": "<span class=\"cvlg lg-l\"><img src=\"/brand/cv-on-light.svg?v=60ed73507c\" alt=\"Galog CV\"></span><span class=\"cvlg lg-d\"><img src=\"/brand/cv-on-dark.svg?v=817b49157f\" alt=\"Galog CV\"></span>",
- "비밀번호는 영문과 숫자를 함께 넣어 8자 이상으로 입력해 주시길 바랍니다.": "Your password must be at least 8 characters and include both letters and numbers."
+ "비밀번호는 영문과 숫자를 함께 넣어 8자 이상으로 입력해 주시길 바랍니다.": "Your password must be at least 8 characters and include both letters and numbers.",
+ "순서를 바꾸지 못해 원래 자리로 되돌렸습니다. 잠시 뒤 다시 시도해 주시길 바랍니다.": "Couldn't change the order, so it was moved back. Please try again in a moment.",
+ "<p class=\"hint\" style=\"margin:10px 2px 0\">⠿ 를 꾹 누른 채 위아래로 옮기면 순서가 바뀝니다.</p>": "<p class=\"hint\" style=\"margin:10px 2px 0\">Press and hold ⠿, then drag up or down to reorder.</p>",
+ "사진 크게 보기": "View larger photo",
+ "<div class=\"field\"><label>작은 사진 (선택)</label><div class=\"imgpick\">": "<div class=\"field\"><label>Thumbnail (optional)</label><div class=\"imgpick\">",
+ "글은 저장했지만 사진은 아직 저장할 수 없습니다. 준비가 끝나면 다시 저장해 주시길 바랍니다.": "Your text was saved, but photos can't be saved yet. Please save again once it's ready.",
+ "<div class=\"field\" id=\"bphoto\"><label>본문 사진 (선택 · 최대 ": "<div class=\"field\" id=\"bphoto\"><label>Photos (optional · up to ",
+ "장)</label><div class=\"bph\">": ")</label><div class=\"bph\">",
+ "\" aria-label=\"앞으로\">": "\" aria-label=\"Move earlier\">",
+ "\" aria-label=\"사진 빼기\">": "\" aria-label=\"Remove photo\">",
+ "<label class=\"bph__add\" for=\"item-bphoto-input\"><span>+ 사진 넣기</span></label><input class=\"sr\" type=\"file\" id=\"item-bphoto-input\" accept=\"image/*\" multiple />": "<label class=\"bph__add\" for=\"item-bphoto-input\"><span>+ Add photo</span></label><input class=\"sr\" type=\"file\" id=\"item-bphoto-input\" accept=\"image/*\" multiple />",
+ "</div><span class=\"hint\">주요 성과 아래에 원래 비율 그대로 보입니다.</span></div>": "</div><span class=\"hint\">Shown below the highlights at their original shape.</span></div>",
+ "읽지 못한 파일이 있습니다. 이미지 파일인지 확인해 주시길 바랍니다.": "Some files couldn't be read. Please check they are images.",
+ "사진은 항목마다 ": "Each entry can have up to ",
+ "장까지 넣을 수 있습니다.": " photos.",
+ "사진을 넣었습니다. 저장을 누르면 반영됩니다.": "Photo added. It will be applied when you save.",
+ "-:본문 사진 — 크기가 커서 읽지 않음(그림 단 항목은 image_url 로 셈)": "="
 }
