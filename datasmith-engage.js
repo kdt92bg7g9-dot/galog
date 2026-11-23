@@ -16,7 +16,7 @@
   function kst() { return new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10); }
   function b64u(b) { var p = '='.repeat((4 - b.length % 4) % 4), r = atob((b + p).replace(/-/g, '+').replace(/_/g, '/')), o = new Uint8Array(r.length), i; for (i = 0; i < r.length; i++) o[i] = r.charCodeAt(i); return o; }
   function isIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
-  function standalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+  function standalone() { return /GalogApp\//.test(navigator.userAgent || '') || (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
   function pushState() {
     if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) return isIOS() && !standalone() ? 'ios-add' : 'unsupported';
     if (Notification.permission === 'denied') return 'denied';

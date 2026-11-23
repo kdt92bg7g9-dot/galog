@@ -2,6 +2,16 @@
 - 아이폰 앱 구글 로그인: login.html appNative() · appNativeAuth(앱 안에서만), 새 app-auth.html(로그인 결과를 galog://auth 로 넘기는 화면, 저장 없음), native 에 @capacitor/browser · URL 스킴 galog. 자세한 것 docs/IOS-APP.md.
 - 장터 등록 자료(Docs) · 화면 사진 18장(구글 1080×1920 · 애플 6.9형 1320×2868 · 6.5형 1284×2778, 꾸민 예시 기록, BETA · New · 의견 단추 없이).
 
+## v3.53.409 (2026-11-23, 대표 「Apple 로그인 왜 없어?」 → 「그렇게 해」)
+- 로그인 · 가입 화면에 「Apple로 계속하기」(login.html SSO apple, 검은 단추). **2026-12-16 0시부터 저절로 보임**(APPLE_FROM) — 처리방침 · 약관 12월 16일판에 적은 뒤에 열기 위해. 시험은 localhost 의 ?apple-preview=1 에서만.
+- 아이폰 앱(GalogApp UA)에서는 같은 날까지 구글 단추도 감춤(App Store 4.8 — 다른 회사 로그인만 있으면 Apple 로그인도 필요). 웹은 지금처럼 구글 그대로. 앱의 Apple 로그인도 구글과 같은 시스템 브라우저 길(app-auth.html).
+- 내 계정 「연동된 로그인」: 12월 16일부터 Apple 연동. 앱 안에서는 연동 단추 대신 「웹에서 연동」 안내(앱 안 화면은 연동 로그인이 막힘).
+- 처리방침 12월 16일판 제2조 소셜 로그인 줄에 Apple(식별자 · 이름 · 이메일 — 고르면 전달용 주소), 바뀐 점에 「Apple 로그인 추가(11월 23일 보완)」. 약관 12월 16일판 제4조 「구글 · Apple 또는 이메일」, 보완 공지일에 23일. 다시 동의 창 CHANGES_1216 에 한 줄. 보완 공지 sql/1241(운영 실행 — 대표 「그렇게 해」).
+- 법적 검토 메모: 받는 항목은 구글과 같은 종류지만 받는 곳이 늘어 「새로 모으는 변경」 여부는 검토 필요 → 처리방침에 먼저 적고 공지한 뒤(23일 전) 시행일에 여는 보수적 방법을 택함.
+- 고침(대표 아이폰 앱 화면): 「주고받은 돈」에 「모두 펼치기 · 모두 접기」가 수십 줄 — datasmith-dashfold.js 가 막대를 view 바로 아래에서만 찾아 묶음 안에 계속 새로 붙였음 → 어디든 하나만, 대시보드에서 연 하위 화면(DS_LEDGER.view() ≠ dash)은 접지 않음.
+- 고침: 앱(GalogApp) 안에서는 「홈 화면 추가 · 즐겨찾기」 안내를 띄우지 않음(install-prompt.js · engage · webpush · 한 줄 기록 축하 카드). 앱 안에서는 화면 확대를 막음(datasmith-theme.js 가 viewport 에 maximum-scale=1 · user-scalable=no — 웹은 그대로).
+- Apple 쪽 설정 확인: Supabase authorize → appleid.apple.com 로그인 화면 「Galog Web」 정상(첫 시도 invalid_client → Services ID 저장 뒤 해결). Supabase Apple 비밀값(JWT)은 6개월마다 새로.
+
 ## v3.53.408 (2026-11-23, 대표 「Android 비공개 테스트 이거 이제 없애야겠다」)
 - 내 계정 창(global-nav.js)에서 「Android 앱 비공개 테스트 · 참여 신청 · 테스트 안내」 줄을 뺌. 신청 화면 /closed-test/ 와 받은 신청(ds_submissions closed_test)은 그대로.
 - 홈 공지(announcements 0bca924e)를 내리는 sql/1240(+ 되돌리기) 준비 — 운영 실행은 대표 「실행해」 뒤.

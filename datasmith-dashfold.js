@@ -14,7 +14,9 @@
   function put(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
   function onDash() {
     if (SVC === 'pet') { var t = document.querySelector('#ds-tabs [data-t="dash"]'); return !!(t && t.getAttribute('aria-selected') === 'true'); }
-    var b = document.querySelector('#tabs [data-tab="dash"]'); return !!(b && b.classList.contains('on'));
+    var b = document.querySelector('#tabs [data-tab="dash"]'); if (!(b && b.classList.contains('on'))) return false;
+    try { if (SVC === 'ledger' && window.DS_LEDGER && DS_LEDGER.view && DS_LEDGER.view() !== 'dash') return false; } catch (e) {}   /* 대시보드에서 연 하위 화면(주고받은 돈 등)은 접지 않음 */
+    return true;
   }
   function keyOf(h) { return SVC + '|' + String(h.textContent || '').replace(/[0-9₩,.%·\s]+/g, ' ').trim().slice(0, 24); }
   function keep(c) {
@@ -47,7 +49,9 @@
       h.classList.add('dsdf-h'); h.setAttribute('role', 'button'); h.setAttribute('tabindex', '0'); h.setAttribute('aria-expanded', S[k] ? 'true' : 'false'); h.setAttribute('data-dsdf', k);
       any = true;
     });
-    var bar = view.querySelector(':scope>.dsdf-bar');
+    /* 막대는 첫 접힌 카드 바로 앞(묶음 안일 수 있음)에 하나만 — 예전에는 view 바로 아래만 찾아서 묶음 안에 계속 새로 붙었음(2026-11-23 「모두 펼치기」가 수십 줄) */
+    var bars = view.querySelectorAll('.dsdf-bar'), bar = bars[0] || null;
+    for (var bi = 1; bi < bars.length; bi++) bars[bi].remove();
     if (dash && any) {
       if (!bar) {
         var first = view.querySelector('.dsdf'); if (first && first.parentNode) {

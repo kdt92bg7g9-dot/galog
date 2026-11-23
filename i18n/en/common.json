@@ -5899,5 +5899,10 @@
  "가록 앱 열기": "Open Galog app",
  "로그인 창을 열지 못했습니다. 이메일로 로그인해 주시길 바랍니다.": "Couldn't open the sign-in window. Please sign in with email.",
  "로그인을 마치지 못했습니다. 다시 해 주시길 바랍니다.": "Couldn't finish signing in. Please try again.",
- "로그인을 마치지 못했습니다 — ": "Couldn't finish signing in —"
+ "로그인을 마치지 못했습니다 — ": "Couldn't finish signing in —",
+ "Apple 계정으로도 가입 · 로그인할 수 있습니다. Apple이 주는 식별자 · 이름 · 이메일만 받고 비밀번호는 받지 않습니다": "You can also sign up and sign in with your Apple account. We receive only the identifier, name and email Apple provides, never your password",
+ "Apple로 계속하기": "Continue with Apple",
+ "구글이나 Apple로 가입하면 메일 인증 없이 바로 시작합니다.": "Sign up with Google or Apple to get started right away, no email verification needed.",
+ " 로그인은 아직 준비 중입니다. 이메일로 이용해 주시길 바랍니다.": " sign-in isn't available yet. Please use email instead.",
+ "<span class=\"sub\">다른 로그인 방법 연동은 웹(galog.kr)의 내 계정에서 할 수 있습니다.</span>": "<span class=\"sub\">You can link other sign-in methods from My Account on the web (galog.kr).</span>"
 }

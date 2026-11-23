@@ -1,3 +1,8 @@
+## v3.53.409 — Sign in with Apple coming (2026-11-23)
+
+- Fixed duplicate buttons on the Money Owed screen.
+- From December 16, you can sign up and sign in with your Apple account. See the notice and the December 16 Privacy Policy for details.
+
 ## v3.53.408 — Menu cleanup (2026-11-23)
 
 - We removed an outdated item from the account menu.

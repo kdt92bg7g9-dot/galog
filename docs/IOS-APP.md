@@ -19,7 +19,8 @@
 ## 개발이 할 일
 - [x] 앱 껍데기 · 권한 문구 · 오프라인 화면 · 앱 안 베타 표시 감춤 · Codemagic 설정(2026-11-23)
 - [x] **구글 로그인**(2026-11-23 코드): 앱 안(UA GalogApp)에서는 login.html 이 signInWithOAuth(skipBrowserRedirect, redirectTo /app-auth.html)로 주소만 받아 @capacitor/browser(시스템 브라우저)로 열고, 로그인이 끝나면 app-auth.html 이 결과를 galog://auth#… 로 앱에 넘김 → appUrlOpen 에서 setSession 뒤 원래 가려던 곳으로. Info.plist URL 스킴 galog. **남은 것: Supabase 운영 Authentication › URL Configuration › Redirect URLs 에 https://galog.kr/app-auth.html 추가(대표) · 첫 시험판에서 실제 확인.** app-auth.html 은 로그인 없이 여는 화면(아무것도 저장하지 않음).
-- [ ] **Apple로 로그인**(심사 4.8): 등록 뒤 Services ID · 키를 만들어 Supabase 운영 서버 Apple 로그인 켜기 + 로그인 화면 단추(앱 · 웹 모두). 처리방침 「수집 항목」에 Apple 로그인 정보 한 줄.
+- [x] **Apple로 로그인**(심사 4.8, 2026-11-23): Services ID `kr.galog.web` · Supabase 운영 Apple 켬(Client IDs `kr.galog.web,kr.galog.app`). 로그인 · 가입 단추와 내 계정 연동은 **2026-12-16 0시부터 저절로**(login.html `APPLE_FROM` · account.html `APPLE_ON`) — 처리방침 · 약관 12월 16일판에 적고 11-23 보완 공지(sql/1241). 아이폰 앱에서는 그날까지 구글 단추도 감춤(다른 회사 로그인만 있으면 4.8 위반). Supabase 비밀값(JWT)은 6개월마다 새로 — 다음 2027-05 전에.
+- [ ] 심사 제출 시점: 12월 16일 전에 내면 앱은 이메일 로그인만(구글 · Apple 없음) — 4.8 해당 없음. 12월 16일 뒤에는 둘 다 보임.
 - [ ] **푸시 알림**: APNs 키(등록 뒤) → 기기 토큰 저장 표 · 보내는 서버 함수(새 SQL — 대표 「실행해」 뒤) · 처리방침에 「기기 알림 토큰」 한 줄. 지금 알림함 알림을 휴대폰 알림으로도.
 - [ ] **홈 화면 위젯**(WidgetKit): 한 줄 기록 · 오늘 쓴 돈 · 산책 시작.
 - [ ] **Face ID 잠금**: 내 계정에서 켜면 앱을 열 때 잠금(@capgo/capacitor-native-biometric 설치해 둠).

@@ -1378,7 +1378,7 @@
   }
   function celebrate() {
     var el = slot('ds-qa-first'); if (!el) return; ls('ds.qa.first', 'done'); evt('first_record');
-    var ios = /iPhone|iPad|iPod/.test(navigator.userAgent || ''), sa = false; try { sa = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) {}
+    var ios = /iPhone|iPad|iPod/.test(navigator.userAgent || ''), sa = /GalogApp\//.test(navigator.userAgent || ''); try { sa = sa || window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) {}
     el.className = 'ds-qa-fc';
     el.innerHTML = '<b>첫 기록을 남겼습니다</b><span>내일도 한 줄 남기면 이틀 동안의 기록이 이어집니다.'   /* 기록 챌린지 · 보상은 2026-11-19 에 걷어냄 — 「첫 7일 도전」 안내 · 단추를 뺌(2026-11-21 점검) */
       + (ios && !sa ? ' 아이폰은 사파리의 공유 단추에서 「홈 화면에 추가」를 하면 알림을 받을 수 있습니다.' : '') + '</span>'

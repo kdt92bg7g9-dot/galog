@@ -7,6 +7,8 @@
   /* 저절로 커지는 확대만 막기(2026-11-22 대표 결정 「1」): 두 번 눌러 커지는 것(touch-action)과 아이폰에서 입력 칸을 누를 때 커지는 것(입력 글씨 16px 이상).
      손가락으로 벌리는 확대 · PC 확대는 접근성 때문에 그대로 둡니다 */
   try { var zs = document.createElement('style'); zs.id = 'ds-nozoom'; zs.textContent = 'html,body{touch-action:manipulation}@media (hover:none) and (pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:max(16px,1em)!important}}'; (document.head || document.documentElement).appendChild(zs); } catch (e) {}
+  /* 아이폰 · 안드로이드 앱 안에서는 화면 확대를 막음(2026-11-23 대표 「불필요한 줌인이 되었는데 줌아웃이 안 된다」) — 앱 화면은 앱처럼 고정. 웹 브라우저는 위 기준 그대로 */
+  try { if (/GalogApp\//.test(navigator.userAgent || '')) { var vp = document.querySelector('meta[name=viewport]'); if (!vp) { vp = document.createElement('meta'); vp.name = 'viewport'; (document.head || document.documentElement).appendChild(vp); } vp.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover'); } } catch (e) {}
   var KEY = 'ds-theme', root = document.documentElement, mq = null;
   try { mq = window.matchMedia('(prefers-color-scheme: dark)'); } catch (e) {}
   var themed = /^\/(pet|cv|asset|business|workout|envelope|project)(\/|$)|^\/community(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''));

@@ -11,7 +11,7 @@
   var SVCS = ['os', 'asset', 'pet', 'cv', 'business', 'workout', 'envelope'];
   function b64u(b) { var p = '='.repeat((4 - b.length % 4) % 4), r = atob((b + p).replace(/-/g, '+').replace(/_/g, '/')), o = new Uint8Array(r.length), i; for (i = 0; i < r.length; i++) o[i] = r.charCodeAt(i); return o; }
   function isIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
-  function standalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+  function standalone() { return /GalogApp\//.test(navigator.userAgent || '') || (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
 
   /* 'unsupported' | 'ios-add' | 'denied' | 'on' | 'off' | 'stale'(예전 키로 켜 둠 — 다시 켜야 함) */
   async function status() {

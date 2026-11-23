@@ -3,7 +3,8 @@
    숨기기 선택은 이 기기 브라우저 로컬 저장소에만 저장되며 서버로 전송되지 않습니다. */
 (function () {
   'use strict';
-  if (window.__DS_A2HS__) return; window.__DS_A2HS__ = true;   /* 같은 안내창이 두 번 겹쳐 뜨지 않게 */
+  if (window.__DS_A2HS__) return; window.__DS_A2HS__ = true;
+  if (/GalogApp\//.test(navigator.userAgent || '')) return;   /* 앱스토어 · 플레이 앱 안에서는 「홈 화면 추가 · 즐겨찾기」 안내를 띄우지 않음(2026-11-23 대표 지적) */   /* 같은 안내창이 두 번 겹쳐 뜨지 않게 */
   var KEY = 'ds-a2hs';
   /* 횟수만 세는 신호(2026-11-17 대표 지시, SQL 1197): 안내가 보임 · 추가 누름 · 설치됨 · 홈 화면 아이콘으로 엶 · 즐겨찾기 단축키. 숨김 선택은 보내지 않음 */
   function cnt(n) { try { window.dispatchEvent(new CustomEvent('ds:evt', { detail: { name: n } })); } catch (e) {} }
