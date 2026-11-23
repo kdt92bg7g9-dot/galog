@@ -113,7 +113,7 @@
         var it = f.closest('[data-sgk]'), k = it && it.getAttribute('data-sgk'), s2 = list.filter(function (x) { return x.key === k; })[0]; if (!s2) return;
         var o = st(), t = s2.type || s2.key, v = f.getAttribute('data-sgfb');
         o.fb[t] = o.fb[t] || { up: 0, off: 0 }; o.fb[t][v] = (o.fb[t][v] || 0) + 1;
-        if (v === 'off') { o.off[t] = Date.now(); it.innerHTML = '<p class="sg-note" style="margin:0">이런 안내는 이제 보내지 않습니다. 보고서의 「기록으로 본 흐름」에서도 빠집니다.</p>'; }
+        if (v === 'off') { o.off[t] = Date.now(); it.innerHTML = '<p class="sg-note" style="margin:0">이런 안내는 이제 보내지 않습니다. 통계의 「기록으로 본 흐름」에서도 빠집니다.</p>'; }
         else { f.parentNode.innerHTML = '<span class="sg-note" style="margin:0">알려 주셔서 감사합니다.</span>'; }
         put(o);
       }
@@ -125,7 +125,7 @@
     w.innerHTML = '<div class="sg-box"><div class="sg-hd"><small>지난번 접속 뒤 기록 · 참고용</small><button type="button" class="sg-x" aria-label="닫기">✕</button></div>'
       + '<h3>기록으로 살펴본 내용입니다</h3>' + list.map(function (s, i) { return itemHtml(s, i); }).join('')
       + '<p class="sg-note">' + esc(NOTES[svc] || NOTE) + '</p>'
-      + '<div class="sg-foot"><button type="button" data-sgx="later">나중에</button>' + (opts.report ? '<button type="button" class="p" data-sgx="all">보고서에서 모두 보기</button>' : '') + '</div></div>';
+      + '<div class="sg-foot"><button type="button" data-sgx="later">나중에</button>' + (opts.report ? '<button type="button" class="p" data-sgx="all">통계에서 모두 보기</button>' : '') + '</div></div>';
     document.body.appendChild(w);
     function close() { if (w.parentNode) w.parentNode.removeChild(w); }
     bind(w, list, close);

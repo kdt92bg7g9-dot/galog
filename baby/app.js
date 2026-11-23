@@ -305,7 +305,7 @@
     var g = evs('grow'), dia = evs('diary');
     return '<div class="card" style="gap:2px"><div class="row"><b style="font-size:15px">키 · 몸무게 기록</b><button type="button" class="lnk" data-q="grow">+ 키 · 몸무게</button></div>'
       + (g.length ? g.slice(0, 20).map(function (e) { return row(e, true); }).join('') : '<span class="sub">아직 기록이 없습니다. 위 단추를 누르면 바로 남습니다.</span>')
-      + '<span class="bb-note">변화 그래프는 「보고서」에서 봅니다.</span></div>'
+      + '<span class="bb-note">변화 그래프는 「통계」에서 봅니다.</span></div>'
       + (evs('body').length || evs('visit').length ? '<div class="card" style="gap:2px"><b style="font-size:15px">임신 기간 기록</b><span class="sub">출산 전에 남긴 몸 상태 · 진료 기록입니다.</span>' + evs('visit').concat(evs('body')).sort(function (a, b) { return b.t - a.t; }).slice(0, 8).map(function (e) { return row(e, true); }).join('') + '</div>' : '')
       + '<div class="card" style="gap:10px"><div class="row"><b style="font-size:15px">성장 일기 · 첫 순간</b><button type="button" class="lnk" data-q="diary">+ 일기</button></div>'
       + (dia.length ? dia.slice(0, 20).map(function (e) { return '<button type="button" class="bb-diary card link" data-ev="' + esc(e.id) + '" style="border:0;padding:0;background:none">' + (e.photo ? '<img class="bb-photo" src="' + esc(e.photo) + '" alt="">' : '') + '<span class="row"><b style="font-size:15.5px">' + esc(e.title || '일기') + '</b><span class="sub">' + esc(dl(dk(new Date(e.t)))) + (kid().birth ? ' · D+' + (dayDiff(kid().birth, dk(new Date(e.t))) + 1) : '') + '</span></span>' + (e.memo ? '<span class="sub" style="text-align:left">' + esc(e.memo) + '</span>' : '') + '</button>'; }).join('') : '<span class="sub">첫 미소 · 첫 뒤집기 · 첫 걸음 같은 순간을 사진과 한 줄로 남겨 보시길 바랍니다.</span>')
@@ -315,7 +315,7 @@
     var b = evs('body');
     return '<div class="card" style="gap:2px"><div class="row"><b style="font-size:15px">몸 상태 기록</b><button type="button" class="lnk" data-q="body">+ 몸 상태</button></div>'
       + (b.length ? b.slice(0, 20).map(function (e) { return row(e, true); }).join('') : '<span class="sub">아직 기록이 없습니다. 위 단추를 누르면 바로 남습니다.</span>')
-      + '<span class="bb-note">몸무게 · 혈압 그래프는 「보고서」에서 봅니다.</span></div>'
+      + '<span class="bb-note">몸무게 · 혈압 그래프는 「통계」에서 봅니다.</span></div>'
       + '<div class="card" style="gap:8px"><div class="row"><b style="font-size:15px">일기</b><button type="button" class="lnk" data-q="diary">+ 일기</button></div><span class="sub">초음파 사진 · 처음 느낀 태동 같은 순간을 남겨 보시길 바랍니다.</span>' + evs('diary').slice(0, 10).map(row).join('') + '</div>';
   }
   /* 관리: 상위 이름 「관리」 아래 기록 종류별로 나눕니다(아기 — 기록 · 건강 · 성장 · 타임라인 / 예비 엄마 — 기록 · 몸 상태 · 진료 · 타임라인) */
@@ -613,7 +613,7 @@
   }
   function bornForm() {
     S.edit = { born: kid().id };
-    openSheet('출산 · 육아로 전환하기', '<span class="sub">축하합니다. 이 기록장을 아기 기록장으로 바꿉니다. 지금까지의 몸 상태 · 진료 · 일기 기록과 출산 준비 계획은 그대로 가져가, 「관리 › 성장」의 「임신 기간 기록」에서 볼 수 있습니다.</span>' + F('fName', '아기 이름', '<input id="fName" type="text" maxlength="20" value="' + esc(kid().name) + '">') + F('fBirth', '태어난 날', '<input id="fBirth" type="date" value="' + TODAY + '">') + '<button type="button" class="btn sp" data-saveborn="1">아기 기록 시작</button>');
+    openSheet('출산 · 육아로 전환하기', '<span class="sub">축하합니다. 이 기록장을 아기 기록장으로 바꿉니다. 지금까지의 몸 상태 · 진료 · 일기 기록과 출산 준비 계획은 그대로 가져가, 「기록 › 성장」의 「임신 기간 기록」에서 볼 수 있습니다.</span>' + F('fName', '아기 이름', '<input id="fName" type="text" maxlength="20" value="' + esc(kid().name) + '">') + F('fBirth', '태어난 날', '<input id="fBirth" type="date" value="' + TODAY + '">') + '<button type="button" class="btn sp" data-saveborn="1">아기 기록 시작</button>');
   }
 
   /* ---------- 계정 저장 · 함께 쓰기(2026-12-20부터 · 선택) ----------

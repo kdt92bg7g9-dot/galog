@@ -90,8 +90,9 @@ const miss = (s, what, list, test) => { list.forEach((v) => { if (!test(v)) err(
   miss('장부', '단추', quick.filter((a) => c.indexOf(a) >= 0), (a) => h.indexOf(a) >= 0);
 }
 { const u = rd('datasmith-unify.js'), h = txt('pet');
-  const m = u.match(/pet: \{\s*dash: '(\w+)', rep: '(\w+)', set: '(\w+)',\s*input: \[([\s\S]*?)\],\s*manage: \[([\s\S]*?)\]\s*\}/);
-  const routes = m ? [m[1], m[2], m[3]].concat([...(m[4] + m[5]).matchAll(/\['(\w+)'/g)].map((x) => x[1])) : [];
+  const blk = (u.match(/pet: \{([\s\S]*?)\n    \},/) || [])[1] || '';   /* 2026-11-23 기록 · 통계 · 설정 목록(manage · repL · setL)으로 바뀜 — 블록 안 [\'키\' 를 모두 읽음 */
+  const m = blk.match(/dash: '(\w+)', rep: '(\w+)', set: '(\w+)'/);
+  const routes = m ? [m[1], m[2], m[3]].concat([...blk.matchAll(/\['(\w+)', '/g)].map((x) => x[1])) : [];
   if (!routes.length) err('돌봄 메뉴 목록(datasmith-unify.js REG.pet)을 읽지 못했습니다');
   miss('돌봄', '메뉴', routes, (v) => h.indexOf("R('" + v + "')") >= 0);
 }

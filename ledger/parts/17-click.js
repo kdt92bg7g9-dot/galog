@@ -80,7 +80,7 @@
     if (b.hasAttribute('data-upd-days')) { try { localStorage.setItem('ds.sem.updays', b.getAttribute('data-upd-days')); } catch (e2) {} return render(); }
     if (b.hasAttribute('data-mtab')) { S.mtab = b.getAttribute('data-mtab'); return render(); }
     if (b.hasAttribute('data-mym')) { var dm = new Date(+S.mym.slice(0, 4), +S.mym.slice(5, 7) - 1 + +b.getAttribute('data-mym'), 1); S.mym = dk(dm).slice(0, 7); return render(); }
-    if (b.hasAttribute('data-mgo')) { var mg = b.getAttribute('data-mgo'), spx = { book: 'me', fixed: 'me', asset: 'me', people: 'fam', give: 'fam', biz: 'store', cats: 'store', staff: 'store' }[mg]; closeSheet(); if (S.sp !== spx) setSpace(spx); S.mtab = mg; tabOn('manage'); return go('manage'); }
+    if (b.hasAttribute('data-mgo')) { var mg = b.getAttribute('data-mgo'), spx = { book: 'me', fixed: 'me', asset: 'me', people: 'fam', give: 'fam', biz: 'store', cats: 'store', staff: 'store' }[mg]; closeSheet(); if (S.sp !== spx) setSpace(spx); if (setGo(mg)) return; S.mtab = mg; tabOn('manage'); return go('manage'); }
     if (b.hasAttribute('data-ebook')) return editBook(b.getAttribute('data-ebook'));
     if (b.hasAttribute('data-efixed')) return editFixed(b.getAttribute('data-efixed'));
     if (b.hasAttribute('data-newfixed')) return editFixed(null, b.getAttribute('data-newfixed'));

@@ -211,7 +211,7 @@
   /* ---------- 그림 가이드 ----------
      기능마다 사용 순서(how)의 한 줄을 휴대폰 그림 한 장면으로 바꿔 차례로 보여 줍니다. 실제 화면을 찍지 않고 핵심 단추만 그립니다 —
      새 기능도 how 만 적으면 저절로 그림이 생깁니다(check-help 가 how 를 확인). 「」 안의 말이 누를 단추, 탭 이름이면 탭 줄, 입력 · 고르기 · 저장은 아래 창으로. */
-  var GTAB = ['대시보드', '관리', '보고서', '설정'];
+  var GTAB = ['대시보드', '기록', '통계', '설정'];
   function gScene(stp, n, sv, last, ctab) {
     var q = [], m, re = /「([^」]{1,24})」/g; while ((m = re.exec(stp))) q.push(m[1]);
     var parts = q.length ? q[q.length - 1].split(/\s*›\s*/) : [], tgt = parts.length ? parts[parts.length - 1] : '', tab = '';

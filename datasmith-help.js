@@ -118,7 +118,7 @@
   document.addEventListener('click', function (e) {
     var b = e.target && e.target.closest ? e.target.closest('[data-glv-go]') : null; if (!b) return;
     var bs = document.querySelectorAll('.tabs button,.ds-tabs button');
-    for (var i = 0; i < bs.length; i++) { var lb = (bs[i].getAttribute('aria-label') || bs[i].title || bs[i].textContent || '').trim(); if (lb === '보고서') { bs[i].click(); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (x) { window.scrollTo(0, 0); } return; } }
+    for (var i = 0; i < bs.length; i++) { var lb = (bs[i].getAttribute('aria-label') || bs[i].title || bs[i].textContent || '').trim(); if (lb === '보고서' || lb === '통계') { bs[i].click(); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (x) { window.scrollTo(0, 0); } return; } }
   });
   /* Asset 「오늘의 할 일」 버튼: 누르면 목록을 펼치고 접어요(모양만, 기록은 건드리지 않습니다) */
   document.addEventListener('click', function (e) {

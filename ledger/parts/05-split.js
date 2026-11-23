@@ -146,19 +146,14 @@
     var sw = SWATCH.map(function (h) { var on = cur === h.toLowerCase(); return '<button type="button" class="sw' + (on ? ' on' : '') + '" data-color="' + h + '" style="background:' + h + '" aria-label="색 ' + h + '" aria-pressed="' + on + '">' + (on ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>' : '') + '</button>'; }).join('')
       + '<label class="sw pick' + (cur && !inSw ? ' on' : '') + '" aria-label="색 직접 선택"><input type="color" id="colorIn" value="' + (L.color || '#2b4c7e') + '"><span>+</span></label>';
     var mem;
-    if (k === 'fam') mem = famMemCard(curSpace());
+    /* 함께 쓰는 사람 · 분류는 「설정」에(2026-11-23 대표 「관리 > 기록 — 기록에 관한 모든 것」 — 「기록」 탭에는 기록 목록만) */
+    if (k === 'fam') { var fsp0 = curSpace(); mem = '<div id="set-people">' + famMemCard(fsp0) + '</div>' + (fsp0 && fsp0.led && fsp0.led === X.pid ? '<div id="set-cats" style="display:flex;flex-direction:column;gap:12px">' + mBody('cats') + '</div>' : ''); }
     else if (k === 'me') {
       var ppl = famPeople(), shares = {}; X.shared.forEach(function (o) { shares[o.id] = 1; });
       mem = '<div class="card"><b style="font-size:16px">함께 쓰는 사람</b><span class="sub">「나」는 나만 쓰는 공간이라 다른 사람이 볼 수 없습니다. 가족과 함께 쓰려면 가족 공간에서 초대하시길 바랍니다.</span></div>'
-        + (ppl.length ? '<details class="card" style="gap:0"><summary style="font-size:15px;font-weight:700;cursor:pointer;min-height:36px">예전 방식 · 내 장부 전체 보여 주기 ' + ppl.length + '명</summary><span class="sub" style="padding:6px 0">공간이 생기기 전에 연결한 사람입니다. 지금은 가족 공간마다 따로 초대해 씁니다. 「내 장부 보여 주기」를 끄려면 「관리 › 연결한 사람」에서 끄시길 바랍니다.</span>'
-        + '<div class="row" style="border-top:1px solid var(--u-hair);padding:10px 0;gap:12px">' + memAv(initial()) + '<span style="flex:1;display:flex;flex-direction:column;min-width:0"><b>' + esc(ME.name || '나') + '</b><span class="sub" style="overflow-wrap:anywhere">' + esc(ME.email) + '</span></span><span class="chip" style="color:var(--s-fam);background:var(--s-fam-soft)">나</span></div>'
-        + ppl.map(function (p) { return DS_PEOPLE.row({ name: nameOfEmail(p.email), sub: p.email, tag: shares[p.id] ? '장부 보여 줌' : '연결됨' }); }).join('')
-        + '</details>' : '');
+        + (ppl.length ? '<details id="set-people" class="card" style="gap:0"><summary style="font-size:15px;font-weight:700;cursor:pointer;min-height:36px">예전 방식 · 내 장부 전체 보여 주기 ' + ppl.length + '명</summary>' + mBody('people') + '</details>' : '');
     } else {
-      mem = '<div class="card" style="gap:0"><div class="row" style="padding-bottom:8px"><b style="font-size:16px">함께 쓰는 사람</b><button type="button" class="lnk" data-mgo="staff" style="min-height:36px;padding:4px">자세히 ›</button></div>'
-        + (bizProfs().length > 1 ? '<div class="fld" style="padding-bottom:10px"><label for="pidSel">사업장</label><select id="pidSel" class="sel">' + bizProfs().map(function (p) { return '<option value="' + p.id + '"' + (p.id === X.pid ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') + '</select></div>' : '')
-        + (X.bizMem.length ? X.bizMem.map(function (m) { var pm = m.perms || {}, n = Object.keys(pm).filter(function (x) { return pm[x]; }).length; return DS_PEOPLE.row({ name: m.display_name || '멤버', me: m.user_id === UID && m.display_name !== '나', tag: n ? '메뉴 ' + n + '개 권한' : '보기만' }); }).join('') : '<span class="sub" style="padding:8px 0">' + (X.pid ? '나 혼자 쓰는 사업장입니다.' : '연결된 사업장이 없습니다.') + '</span>')
-        + '</div>';
+      mem = X.pid ? '<div id="set-staff" style="display:flex;flex-direction:column;gap:12px">' + mBody('staff') + '</div><div id="set-cats" style="display:flex;flex-direction:column;gap:12px">' + mBody('cats') + '</div>' : '';
     }
     return '<div class="card" style="gap:12px"><div class="row" style="justify-content:flex-start;gap:14px">' + avatar(k, 72)
       + '<span style="display:flex;flex-direction:column;gap:8px"><b style="font-size:16px">' + c.name + ' 공간 그림</b><span style="display:flex;gap:6px;flex-wrap:wrap"><label class="pill">사진 선택<input type="file" id="photoIn" accept="image/*" hidden></label>' + (L.photo ? '<button type="button" class="pill" data-nophoto="1">사진 빼기</button>' : '') + '</span></span></div>'
@@ -295,7 +290,7 @@
       + (L.length ? '<div class="list">' + L.map(function (m) {
           var bn = pmNorm(m.ben), b = bn && bn.rules.length ? ' · ' + (bn.type === 'point' ? '적립' : '할인') + ' 혜택 ' + bn.rules.length + '줄' + (bn.cap ? ' (통합 월 최대 ' + W(bn.cap) + ')' : '') : '';
           return editBtn('data-pmed', m.id, esc(m.name) + (m.def ? ' <span class="sub">기본</span>' : ''), esc(payLabel(m.pay, m.ck) || '') + b, '', badge(m.name, 'etc'));
-        }).join('') + '</div>' : '<span class="sub">자주 쓰는 카드 · 통장을 적어 두면 지출을 기록할 때 「기본」으로 먼저 골라 둡니다. 카드 혜택(할인 · 적립)을 적으면 보고서에서 이번 달 혜택 현황을 보여 드립니다.</span>')
+        }).join('') + '</div>' : '<span class="sub">자주 쓰는 카드 · 통장을 적어 두면 지출을 기록할 때 「기본」으로 먼저 골라 둡니다. 카드 혜택(할인 · 적립)을 적으면 통계에서 이번 달 혜택 현황을 보여 드립니다.</span>')
       + '<span class="sub">결제 수단과 혜택 정보는 ' + privWhere() + '</span>' + psyncRow() + '</div>';
   }
   function newRule(match) { return { label: '', kind: 'pct', val: '', match: match || 'cats', cats: [], words: [], minAmt: 0, maxPer: 0, cap: 0, cnt: 0, dayCnt: 0, days: '' }; }
@@ -660,7 +655,7 @@
     spOthers('asset', S.spid).forEach(function (r) { var d = r.data || {}; list.push({ id: null, _o: memName(r.owner_id), name: d.n || '물건', category: d.c || 'other', purchaseDate: d.d || null, purchasePrice: +d.p || 0 }); });
     var sp = spById(S.spid), sum = list.reduce(function (t, a) { return t + (+a.purchasePrice || 0); }, 0);
     return '<div class="card" style="gap:8px" data-ds-new="2026-11-20"><div class="row"><b style="font-size:15px">' + esc(sp ? sp.name : '') + '의 물건</b><span class="sub">' + list.length + '개 · ' + W(sum) + '</span></div>'
-      + (list.length ? '<div class="list">' + list.slice(0, 8).map(function (a) { var cn = nameIn(ASSET_CATS, a.category === 'clothing' ? 'fashion' : a.category); var sub0 = esc(cn) + (a.purchaseDate ? ' · ' + esc(String(a.purchaseDate).replace(/-/g, '.')) : '') + (a._o ? ' · ' + esc(a._o) + '의 물건' : ''); return a._o ? '<div class="li">' + badge(cn || '기타', a.category) + '<span class="t"><b style="font-size:15px">' + esc(a.name) + '</b><span class="sub">' + sub0 + '</span></span><b style="flex:none">' + W(a.purchasePrice || 0) + '</b></div>' : editBtn('data-vasset', a.id, esc(a.name), sub0, '<b style="flex:none">' + W(a.purchasePrice || 0) + '</b>', badge(cn || '기타', a.category)); }).join('') + '</div>' + (list.length > 8 ? '<span class="sub">그 밖 ' + (list.length - 8) + '개는 「나 › 관리 › 자산」에서 공간을 골라 보실 수 있습니다.</span>' : '')
+      + (list.length ? '<div class="list">' + list.slice(0, 8).map(function (a) { var cn = nameIn(ASSET_CATS, a.category === 'clothing' ? 'fashion' : a.category); var sub0 = esc(cn) + (a.purchaseDate ? ' · ' + esc(String(a.purchaseDate).replace(/-/g, '.')) : '') + (a._o ? ' · ' + esc(a._o) + '의 물건' : ''); return a._o ? '<div class="li">' + badge(cn || '기타', a.category) + '<span class="t"><b style="font-size:15px">' + esc(a.name) + '</b><span class="sub">' + sub0 + '</span></span><b style="flex:none">' + W(a.purchasePrice || 0) + '</b></div>' : editBtn('data-vasset', a.id, esc(a.name), sub0, '<b style="flex:none">' + W(a.purchasePrice || 0) + '</b>', badge(cn || '기타', a.category)); }).join('') + '</div>' + (list.length > 8 ? '<span class="sub">그 밖 ' + (list.length - 8) + '개는 「나 › 기록 › 자산」에서 공간을 골라 보실 수 있습니다.</span>' : '')
         : '<span class="sub">내 물건을 열어 「어느 공간의 물건입니까?」에서 이 공간을 고르면 여기에 모입니다. 장부를 만든 공간이면 함께 쓰는 사람에게도 보입니다.</span>') + '</div>';
   }
   var TOPBAR = '';

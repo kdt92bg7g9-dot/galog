@@ -11,13 +11,16 @@
   if (!SVC) return;
   var A = '/asset/';
   /* 탭: [키, 이름]. 입력·관리는 메뉴 카드 목록(hub), 나머지는 바로 이동 */
-  var TABS = [['dash', '대시보드'], ['input', '입력'], ['manage', '관리'], ['rep', '보고서'], ['set', '설정']];
+  var TABS = [['dash', '대시보드'], ['input', '입력'], ['manage', '기록'], ['rep', '통계'], ['set', '설정']];   /* 2026-11-23 대표 「관리 > 기록(기록 내역에 관한 모든 것) · 보고서 > 통계(분석에 관한 모든 것)」 */
   /* go: 서비스별 이동 값 — pet: 메뉴 data-v / cv: 메뉴 data-tab / asset: 주소 */
   var REG = {
     pet: {
       dash: 'today', rep: 'report', set: 'profile',
-      input: [['health', '건강 기록', '체중·접종·질병을 기록합니다'], ['visits', '내원 기록', '병원 방문·처방·비용'], ['activity', '산책·활동', '산책과 활동 기록'], ['log', '급여', '사료·간식·영양제를 먹인 기록'], ['behavior', '행동', '긁기·핥기 같은 행동 기록'], ['water', '음수량', '물 마신 양 기록'], ['meds', '투약', '약 먹이는 시각과 먹였는지 기록'], ['groom', '그루밍', '목욕·양치·빗질·발톱 정리 기록']],
-      manage: [['bulk', '일괄 관리', '여러 기록을 한 번에 입력·수정'], ['share', '함께 관리', '가족과 기록 공유'], ['scan', '성분 분석', '사료·간식 성분 분석'], ['food', '급여·칼로리', '급여량과 칼로리 계산']]
+      /* 기록 = 기록 내역 전부(종류별 목록 + 일괄 관리), 통계 = 분석 전부(건강 보고서 · 성분 분석 · 급여 · 칼로리 계산), 설정 = 반려동물 · 함께 관리 */
+      input: [],
+      manage: [['health', '건강 기록', '체중·접종·질병을 기록합니다'], ['visits', '내원 기록', '병원 방문·처방·비용'], ['activity', '산책·활동', '산책과 활동 기록'], ['log', '급여', '사료·간식·영양제를 먹인 기록'], ['behavior', '행동', '긁기·핥기 같은 행동 기록'], ['water', '음수량', '물 마신 양 기록'], ['meds', '투약', '약 먹이는 시각과 먹였는지 기록'], ['groom', '그루밍', '목욕·양치·빗질·발톱 정리 기록'], ['bulk', '일괄 관리', '여러 기록을 한 번에 입력·수정']],
+      repL: [['report', '건강 보고서', '몸무게 · 활동 · 배변 흐름'], ['scan', '성분 분석', '사료·간식 성분 분석'], ['food', '급여·칼로리', '급여량과 칼로리 계산']],
+      setL: [['profile', '반려동물', '프로필 · 알러지 · 알림'], ['share', '함께 관리', '가족과 기록 공유']]
     },
     cv: {
       dash: 'profile', rep: 'logs', set: 'settings',
@@ -43,10 +46,12 @@
     else if (SVC === 'cv') { var o = document.querySelector('.side__nav .is-on'); key = o ? o.getAttribute('data-tab') : ''; }
     else { var path = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '').replace(/index\.html$/, ''); key = path; }
     if (!key) return { tab: '', sub: '' };
+    var found = null;
+    if (REG.repL) [['rep', REG.repL], ['set', REG.setL]].forEach(function (z) { (z[1] || []).forEach(function (it) { if (key === it[0] && !found) found = { tab: z[0], sub: it[1] }; }); });
+    if (found) return found;
     if (key === REG.dash || (SVC === 'asset' && (key === A || key === A.slice(0, -1)))) return { tab: 'dash', sub: '' };
     if (key === REG.rep || (SVC === 'asset' && key.indexOf(REG.rep) === 0)) return { tab: 'rep', sub: '' };
     if (key === REG.set || (SVC === 'asset' && key.indexOf(REG.set) === 0)) return { tab: 'set', sub: '' };
-    var found = null;
     ['input', 'manage'].forEach(function (t) { REG[t].forEach(function (it) { var m = SVC === 'asset' ? (key === it[0] || (it[0] !== A + 'assets/' && key.indexOf(it[0]) === 0) || (it[0] === A + 'assets/' && /\/assets\/(?!new|bulk)/.test(key))) : key === it[0]; if (m && !found) found = { tab: t, sub: it[1] }; }); });
     if (!found && SVC === 'asset' && /\/assets\//.test(key)) found = { tab: 'input', sub: '자산' };
     return found || { tab: '', sub: '' };
@@ -74,14 +79,15 @@
     document.documentElement.setAttribute('data-ds-hub', '1'); paint(tab, '', true);
   }
 
+  function listOf(tab) { return tab === 'rep' && REG.repL ? REG.repL : tab === 'set' && REG.setL ? REG.setL : REG[tab]; }
   function paint(tab, sub, hub) {
     var bar = document.getElementById('ds-tabs'); if (!bar) return;
     [].forEach.call(bar.querySelectorAll('[data-t]'), function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-t') === tab)); });
     var cr = document.getElementById('ds-crumb');
     if (cr) cr.remove();
     /* 돌봄(2026-11-19 대표 지시 「장부처럼 보기 좋게」): 관리 · 입력은 카드 목록 대신 위쪽 알약 줄 + 바로 첫 화면(장부의 「가계부 기록 · 고정비 · 자산」과 같은 모양) */
-    if (SVC === 'pet' && sub && !hub && (tab === 'input' || tab === 'manage')) {
-      var row = el('<div id="ds-crumb" class="ds-chiprow" role="tablist">' + REG[tab].map(function (it) { return '<button type="button" role="tab" data-chip="' + esc(it[0]) + '" class="' + (it[1] === sub ? 'on' : '') + '" aria-selected="' + (it[1] === sub) + '">' + esc(it[1]) + '</button>'; }).join('') + '</div>');
+    if (SVC === 'pet' && sub && !hub && (tab === 'input' || tab === 'manage' || ((tab === 'rep' || tab === 'set') && REG.repL))) {
+      var row = el('<div id="ds-crumb" class="ds-chiprow" role="tablist">' + listOf(tab).map(function (it) { return '<button type="button" role="tab" data-chip="' + esc(it[0]) + '" class="' + (it[1] === sub ? 'on' : '') + '" aria-selected="' + (it[1] === sub) + '">' + esc(it[1]) + '</button>'; }).join('') + '</div>');
       row.addEventListener('click', function (e) { var b = e.target.closest('[data-chip]'); if (b) go(b.getAttribute('data-chip')); });
       bar.parentNode.insertBefore(row, bar.nextSibling);
       try { var on = row.querySelector('.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e2) {}
@@ -110,7 +116,7 @@
       bar = el('<div id="ds-tabs" class="ds-tabs" role="tablist" aria-label="' + LABEL + ' 메뉴">' + TABS.map(function (t) { return '<button type="button" role="tab" data-t="' + t[0] + '" aria-selected="false">' + t[1] + '</button>'; }).join('') + '</div>');
       bar.addEventListener('click', function (e) {
         var b = e.target.closest('[data-t]'); if (!b) return; var t = b.getAttribute('data-t');
-        if (SVC === 'pet' && (t === 'input' || t === 'manage')) { var cur0 = current(); if (cur0.tab !== t) go(REG[t][0][0]); return; }
+        if (SVC === 'pet' && (t === 'input' || t === 'manage' || ((t === 'rep' || t === 'set') && REG.repL))) { var cur0 = current(); if (cur0.tab !== t) go(listOf(t)[0][0]); return; }
         if (t === 'input' || t === 'manage') { document.getElementById('ds-hub') && document.documentElement.getAttribute('data-ds-hub') && last === 'hub:' + t ? (closeHub(), last = '', ensure()) : openHub(t); last = 'hub:' + t; return; }
         go(REG[t]);
       });

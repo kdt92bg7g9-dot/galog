@@ -1,3 +1,8 @@
+## v3.53.406 — "Records" and "Stats" tabs, collapsible dashboard (2026-11-23)
+
+- In Ledger and Care, "Manage" is now "Records" and "Report" is now "Stats". Records holds your entry lists and Stats holds analysis. People, categories and pet profiles are now in Settings.
+- The dashboard now centers on one-line entry and your most-used buttons. Other cards show only their titles; tap a title to expand it, and we'll remember it on this device.
+
 ## v3.53.405 — Jump to your entry and delete scheduled installments (2026-11-23)
 
 - After you record an expense or income, Ledger opens Manage › Ledger entries for that month and briefly highlights the new entry.
