@@ -192,8 +192,8 @@
     var L = spaces();
     openSheet('<span class="grip"></span><div class="sh-h"><b>공간 관리</b>' + XB + '</div>'
       + '<span class="sub">공간은 ' + SPMAX + '개까지 만들 수 있습니다. 「나」는 하나이고, 가족 · 모임 · 사업 공간은 여러 개 둘 수 있습니다(예: 본가 · 독서 모임).</span>'
-      + '<div class="list">' + L.map(function (x, i) { var mv = function (d, lab, path) { var off = (d < 0 && i === 0) || (d > 0 && i === L.length - 1); return '<button type="button" class="spmv" data-spmv="' + esc(x.id) + '" data-d="' + d + '" aria-label="' + esc(x.name) + ' ' + lab + '"' + (off ? ' disabled' : '') + '><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + path + '"/></svg></button>'; };
-        return '<div class="sprow" style="display:flex;align-items:center;gap:4px">' + (L.length > 1 ? '<span style="display:flex;flex-direction:column;gap:4px;flex:none" data-ds-new="2026-11-19">' + mv(-1, '위로', 'M6 15l6-6 6 6') + mv(1, '아래로', 'M6 9l6 6 6-6') + '</span>' : '') + '<button type="button" class="li" data-spedit="' + esc(x.id) + '" style="border:0;background:none;flex:1;min-width:0;text-align:left;cursor:pointer;color:inherit;font:inherit"><span class="bdg" aria-hidden="true" style="background:' + SP[x.kind].s + ';color:' + SP[x.kind].c + ';font-size:13px">' + spKindName(x) + '</span><span class="t"><b style="font-size:15px">' + esc(x.name) + '</b><span class="sub">' + (x.kind === 'fam' ? (x.all ? '연결된 가족 모두' : (x.members || []).length + '명') : x.kind === 'store' ? esc(((X.profiles.filter(function (p) { return p.id === x.biz; })[0]) || {}).name || '사업장 선택 전') : '내 장부') + '</span></span><span aria-hidden="true" style="color:var(--u-mid)">›</span></button></div>'; }).join('') + '</div>' + (L.length > 1 ? '<span class="sub">왼쪽 화살표로 공간 순서를 바꿉니다. 위쪽 칩 순서도 같이 바뀝니다.</span>' : '')
+      + '<div class="list" data-sporder="1">' + L.map(function (x, i) { var mv = function (d, lab, path) { var off = (d < 0 && i === 0) || (d > 0 && i === L.length - 1); return '<button type="button" class="spmv" data-spmv="' + esc(x.id) + '" data-d="' + d + '" aria-label="' + esc(x.name) + ' ' + lab + '"' + (off ? ' disabled' : '') + '><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + path + '"/></svg></button>'; };
+        return '<div class="sprow" data-spid="' + esc(x.id) + '" style="display:flex;align-items:center;gap:4px">' + (L.length > 1 ? '<span class="spgrip" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span><span class="spmvs">' + mv(-1, '위로', 'M6 15l6-6 6 6') + mv(1, '아래로', 'M6 9l6 6 6-6') + '</span>' : '') + '<button type="button" class="li" data-spedit="' + esc(x.id) + '" style="border:0;background:none;flex:1;min-width:0;text-align:left;cursor:pointer;color:inherit;font:inherit"><span class="bdg" aria-hidden="true" style="background:' + SP[x.kind].s + ';color:' + SP[x.kind].c + ';font-size:13px">' + spKindName(x) + '</span><span class="t"><b style="font-size:15px">' + esc(x.name) + '</b><span class="sub">' + (x.kind === 'fam' ? (x.all ? '연결된 가족 모두' : (x.members || []).length + '명') : x.kind === 'store' ? esc(((X.profiles.filter(function (p) { return p.id === x.biz; })[0]) || {}).name || '사업장 선택 전') : '내 장부') + '</span></span><span aria-hidden="true" style="color:var(--u-mid)">›</span></button></div>'; }).join('') + '</div>' + (L.length > 1 ? '<span class="sub">꾹 누른 채 위아래로 옮기면 순서가 바뀝니다.</span>' : '')
       + (L.length < SPMAX ? '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"><button type="button" class="btn" data-spnew="fam" style="background:var(--s-fam);color:var(--u-on)">+ 가족</button><button type="button" class="btn" data-spnew="fam" data-sub="club" data-ds-new="2026-11-23" style="background:var(--s-fam);color:var(--u-on)">+ 모임</button><button type="button" class="btn" data-spnew="store" style="background:var(--s-store);color:var(--u-on)">+ 사업</button></div>' : '<span class="sub" style="text-align:center">공간을 ' + SPMAX + '개까지 만들었습니다.</span>'), true);
   }
   function sheetSpaceEdit(id, kind, sub) {
@@ -1081,9 +1081,9 @@
           var x = by[m.uid], can = !!d.owner || m.uid === UID, on = !!x;
           return '<div class="row" style="gap:10px;padding:10px 0;border-top:1px solid var(--u-hair)"><span style="display:flex;align-items:center;gap:10px;min-width:0">' + badge(m.name, 'pm:' + m.uid) + '<span style="display:flex;flex-direction:column;min-width:0"><b>' + esc(nm(m.uid)) + (m.owner ? ' <span class="sub" style="font-weight:600">만든 사람</span>' : '') + '</b>'
             + (on ? '<span class="sub">' + dLabel(String(x.at || '').slice(0, 10) || TODAY) + ' · ' + esc(nm(x.by)) + ' 표시 · ' + W(x.amt) + '</span>' : '') + '</span></span>'
-            + '<button type="button" class="pill" data-poolck="' + esc(m.uid) + '" data-on="' + (on ? '0' : '1') + '" aria-pressed="' + on + '"' + (can ? '' : ' disabled') + ' style="flex:none;min-height:44px;padding:0 16px' + (on ? ';background:var(--s-fam);color:var(--u-on);border-color:var(--s-fam)' : '') + '">' + (on ? '냈음' : '아직') + '</button></div>';
+            + '<button type="button" class="pill" data-poolck="' + esc(m.uid) + '" data-on="' + (on ? '0' : '1') + '" aria-pressed="' + on + '"' + (can ? '' : ' disabled') + ' style="flex:none;min-height:44px;padding:0 16px' + (on ? ';background:var(--s-fam);color:var(--u-on);border-color:var(--s-fam)' : '') + '">' + (on ? '기록 완료' : '기록하기') + '</button></div>';   /* 2026-11-23 대표 「기록하기 · 기록완료로」 */
         }).join('') + '</div>')
-      + '<span class="sub">「아직」을 누르면 「냈음」으로 표시합니다. 내 것은 내가, 모두의 것은 만든 사람이 표시합니다.</span>'
+      + '<span class="sub">낸 사람은 「기록하기」를 누릅니다. 내 것은 내가, 모두의 것은 만든 사람이 기록합니다.</span>'
       + (d.owner ? '<button type="button" class="btn ghost" data-pooledit="' + esc(id) + '">이 모으기 수정</button>' : '')
       + '<span class="sub">가록은 기록만 합니다. 돈을 맡거나 옮기지 않습니다.</span>');
   }
@@ -4819,5 +4819,45 @@
         if (pq2 && X.proj.some(function (x) { return x.id === pq2; })) { S.plan = pq2; go('plan'); try { history.replaceState(null, '', location.pathname); } catch (e) {} }
         if (nq && NOTE.on) { var nt = nParse(nq); if (nt.scope === 'proj') { S.plan = nt.profile; S.view = 'plan'; render(); } else if (nt.scope === 'biz') setSpace('store'); else if (nt.owner && nt.owner !== UID) setSpace('fam'); sheetNote(nq); try { history.replaceState(null, '', location.pathname); } catch (e) {} } });
     } catch (err) { location.replace('/'); }
+  })();
+  /* 공간 순서: 꾹 눌러 위아래로 옮기기(2026-11-23 대표 「꾹 눌러서 위아래 배치」 — 화살표 단추 대신).
+     0.35초 누르면 줄이 떠오르고, 손가락을 따라 다른 줄과 자리를 바꿈. 놓으면 바뀐 순서만 저장(saveSpaces). 화살표 단추는 화면 읽기 · 키보드용으로 숨겨 둠. */
+  (function () {
+    var D = null, T = null, sx = 0, sy = 0, eat = false;
+    function rows(list) { return [].slice.call(list.querySelectorAll(':scope > .sprow')); }
+    function end(save) {
+      clearTimeout(T); T = null; if (!D) return; var d = D; D = null;
+      d.row.classList.remove('spdrag'); d.row.style.transform = ''; d.list.classList.remove('spdragging');
+      var ids = rows(d.list).map(function (r) { return r.getAttribute('data-spid'); });
+      if (!save || ids.join() === d.before) return;
+      var L0 = spaces(), L2 = ids.map(function (id) { return L0.filter(function (x) { return x.id === id; })[0]; }).filter(Boolean);
+      if (L2.length !== L0.length || S.busy) { sheetSpaceList(); return; }
+      S.busy = true;
+      saveSpaces(L2).then(function () { S.busy = false; render(); sheetSpaceList(); toast('순서를 바꿨습니다'); }, function () { S.busy = false; sheetSpaceList(); toast('순서를 바꾸지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다'); });
+    }
+    document.addEventListener('pointerdown', function (e) {
+      var row = e.target.closest && e.target.closest('[data-sporder] > .sprow'); if (!row || e.button > 0) return;
+      var list = row.parentNode; if (rows(list).length < 2) return;
+      sx = e.clientX; sy = e.clientY; clearTimeout(T);
+      T = setTimeout(function () {
+        D = { row: row, list: list, y0: sy, before: rows(list).map(function (r) { return r.getAttribute('data-spid'); }).join() };
+        row.classList.add('spdrag'); list.classList.add('spdragging'); eat = true;
+        try { navigator.vibrate && navigator.vibrate(12); } catch (x) {}
+      }, 350);
+    });
+    document.addEventListener('pointermove', function (e) {
+      if (T && !D && (Math.abs(e.clientX - sx) > 8 || Math.abs(e.clientY - sy) > 8)) { clearTimeout(T); T = null; return; }
+      if (!D) return;
+      var dy = e.clientY - D.y0; D.row.style.transform = 'translateY(' + dy + 'px)';
+      var R = rows(D.list), i = R.indexOf(D.row), r = D.row.getBoundingClientRect(), mid = r.top + r.height / 2;
+      var prev = R[i - 1], next = R[i + 1];
+      if (prev && mid < prev.getBoundingClientRect().top + prev.getBoundingClientRect().height / 2) { var h = prev.getBoundingClientRect().height; D.list.insertBefore(D.row, prev); D.y0 -= h; D.row.style.transform = 'translateY(' + (e.clientY - D.y0) + 'px)'; }
+      else if (next && mid > next.getBoundingClientRect().top + next.getBoundingClientRect().height / 2) { var h2 = next.getBoundingClientRect().height; D.list.insertBefore(next, D.row); D.y0 += h2; D.row.style.transform = 'translateY(' + (e.clientY - D.y0) + 'px)'; }
+    });
+    document.addEventListener('touchmove', function (e) { if (D) e.preventDefault(); }, { passive: false });
+    document.addEventListener('pointerup', function () { if (T && !D) { clearTimeout(T); T = null; } end(true); if (eat) setTimeout(function () { eat = false; }, 80); });   /* 놓은 직후의 누름만 막고, 다음 누름은 그대로 */
+    document.addEventListener('pointercancel', function () { end(false); });
+    document.addEventListener('contextmenu', function (e) { if (e.target.closest && e.target.closest('[data-sporder] > .sprow')) e.preventDefault(); });
+    document.addEventListener('click', function (e) { if (eat) { eat = false; if (e.target.closest && e.target.closest('[data-sporder]')) { e.preventDefault(); e.stopPropagation(); } } }, true);
   })();
 })();

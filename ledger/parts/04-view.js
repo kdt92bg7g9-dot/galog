@@ -230,9 +230,9 @@
           var x = by[m.uid], can = !!d.owner || m.uid === UID, on = !!x;
           return '<div class="row" style="gap:10px;padding:10px 0;border-top:1px solid var(--u-hair)"><span style="display:flex;align-items:center;gap:10px;min-width:0">' + badge(m.name, 'pm:' + m.uid) + '<span style="display:flex;flex-direction:column;min-width:0"><b>' + esc(nm(m.uid)) + (m.owner ? ' <span class="sub" style="font-weight:600">만든 사람</span>' : '') + '</b>'
             + (on ? '<span class="sub">' + dLabel(String(x.at || '').slice(0, 10) || TODAY) + ' · ' + esc(nm(x.by)) + ' 표시 · ' + W(x.amt) + '</span>' : '') + '</span></span>'
-            + '<button type="button" class="pill" data-poolck="' + esc(m.uid) + '" data-on="' + (on ? '0' : '1') + '" aria-pressed="' + on + '"' + (can ? '' : ' disabled') + ' style="flex:none;min-height:44px;padding:0 16px' + (on ? ';background:var(--s-fam);color:var(--u-on);border-color:var(--s-fam)' : '') + '">' + (on ? '냈음' : '아직') + '</button></div>';
+            + '<button type="button" class="pill" data-poolck="' + esc(m.uid) + '" data-on="' + (on ? '0' : '1') + '" aria-pressed="' + on + '"' + (can ? '' : ' disabled') + ' style="flex:none;min-height:44px;padding:0 16px' + (on ? ';background:var(--s-fam);color:var(--u-on);border-color:var(--s-fam)' : '') + '">' + (on ? '기록 완료' : '기록하기') + '</button></div>';   /* 2026-11-23 대표 「기록하기 · 기록완료로」 */
         }).join('') + '</div>')
-      + '<span class="sub">「아직」을 누르면 「냈음」으로 표시합니다. 내 것은 내가, 모두의 것은 만든 사람이 표시합니다.</span>'
+      + '<span class="sub">낸 사람은 「기록하기」를 누릅니다. 내 것은 내가, 모두의 것은 만든 사람이 기록합니다.</span>'
       + (d.owner ? '<button type="button" class="btn ghost" data-pooledit="' + esc(id) + '">이 모으기 수정</button>' : '')
       + '<span class="sub">가록은 기록만 합니다. 돈을 맡거나 옮기지 않습니다.</span>');
   }

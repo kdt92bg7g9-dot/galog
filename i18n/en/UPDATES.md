@@ -1,3 +1,8 @@
+## v3.53.434 — Press and hold to reorder spaces (2026-11-23)
+
+- In Manage spaces, press and hold a row, then drag it up or down to change the order.
+- Shared pot buttons now read “Record” and “Recorded”.
+
 ## v3.53.433 — Tidier ? buttons (2026-11-23)
 
 - The ? help mark now sits in the center of its circle.

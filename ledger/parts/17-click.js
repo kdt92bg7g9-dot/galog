@@ -380,4 +380,44 @@
         if (nq && NOTE.on) { var nt = nParse(nq); if (nt.scope === 'proj') { S.plan = nt.profile; S.view = 'plan'; render(); } else if (nt.scope === 'biz') setSpace('store'); else if (nt.owner && nt.owner !== UID) setSpace('fam'); sheetNote(nq); try { history.replaceState(null, '', location.pathname); } catch (e) {} } });
     } catch (err) { location.replace('/'); }
   })();
+  /* 공간 순서: 꾹 눌러 위아래로 옮기기(2026-11-23 대표 「꾹 눌러서 위아래 배치」 — 화살표 단추 대신).
+     0.35초 누르면 줄이 떠오르고, 손가락을 따라 다른 줄과 자리를 바꿈. 놓으면 바뀐 순서만 저장(saveSpaces). 화살표 단추는 화면 읽기 · 키보드용으로 숨겨 둠. */
+  (function () {
+    var D = null, T = null, sx = 0, sy = 0, eat = false;
+    function rows(list) { return [].slice.call(list.querySelectorAll(':scope > .sprow')); }
+    function end(save) {
+      clearTimeout(T); T = null; if (!D) return; var d = D; D = null;
+      d.row.classList.remove('spdrag'); d.row.style.transform = ''; d.list.classList.remove('spdragging');
+      var ids = rows(d.list).map(function (r) { return r.getAttribute('data-spid'); });
+      if (!save || ids.join() === d.before) return;
+      var L0 = spaces(), L2 = ids.map(function (id) { return L0.filter(function (x) { return x.id === id; })[0]; }).filter(Boolean);
+      if (L2.length !== L0.length || S.busy) { sheetSpaceList(); return; }
+      S.busy = true;
+      saveSpaces(L2).then(function () { S.busy = false; render(); sheetSpaceList(); toast('순서를 바꿨습니다'); }, function () { S.busy = false; sheetSpaceList(); toast('순서를 바꾸지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다'); });
+    }
+    document.addEventListener('pointerdown', function (e) {
+      var row = e.target.closest && e.target.closest('[data-sporder] > .sprow'); if (!row || e.button > 0) return;
+      var list = row.parentNode; if (rows(list).length < 2) return;
+      sx = e.clientX; sy = e.clientY; clearTimeout(T);
+      T = setTimeout(function () {
+        D = { row: row, list: list, y0: sy, before: rows(list).map(function (r) { return r.getAttribute('data-spid'); }).join() };
+        row.classList.add('spdrag'); list.classList.add('spdragging'); eat = true;
+        try { navigator.vibrate && navigator.vibrate(12); } catch (x) {}
+      }, 350);
+    });
+    document.addEventListener('pointermove', function (e) {
+      if (T && !D && (Math.abs(e.clientX - sx) > 8 || Math.abs(e.clientY - sy) > 8)) { clearTimeout(T); T = null; return; }
+      if (!D) return;
+      var dy = e.clientY - D.y0; D.row.style.transform = 'translateY(' + dy + 'px)';
+      var R = rows(D.list), i = R.indexOf(D.row), r = D.row.getBoundingClientRect(), mid = r.top + r.height / 2;
+      var prev = R[i - 1], next = R[i + 1];
+      if (prev && mid < prev.getBoundingClientRect().top + prev.getBoundingClientRect().height / 2) { var h = prev.getBoundingClientRect().height; D.list.insertBefore(D.row, prev); D.y0 -= h; D.row.style.transform = 'translateY(' + (e.clientY - D.y0) + 'px)'; }
+      else if (next && mid > next.getBoundingClientRect().top + next.getBoundingClientRect().height / 2) { var h2 = next.getBoundingClientRect().height; D.list.insertBefore(next, D.row); D.y0 += h2; D.row.style.transform = 'translateY(' + (e.clientY - D.y0) + 'px)'; }
+    });
+    document.addEventListener('touchmove', function (e) { if (D) e.preventDefault(); }, { passive: false });
+    document.addEventListener('pointerup', function () { if (T && !D) { clearTimeout(T); T = null; } end(true); if (eat) setTimeout(function () { eat = false; }, 80); });   /* 놓은 직후의 누름만 막고, 다음 누름은 그대로 */
+    document.addEventListener('pointercancel', function () { end(false); });
+    document.addEventListener('contextmenu', function (e) { if (e.target.closest && e.target.closest('[data-sporder] > .sprow')) e.preventDefault(); });
+    document.addEventListener('click', function (e) { if (eat) { eat = false; if (e.target.closest && e.target.closest('[data-sporder]')) { e.preventDefault(); e.stopPropagation(); } } }, true);
+  })();
 })();

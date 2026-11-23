@@ -399,3 +399,10 @@ html[data-semteo][data-ds-theme="dark"] .fab{color:#141019}
 .taxrow input{width:100%;min-height:52px;border-radius:14px;border:1px solid var(--u-hair2);padding:0 14px;background:var(--u-surf);color:var(--u-ink);font:inherit;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;box-sizing:border-box}
 .taxrow input::placeholder{font-weight:500;font-size:15px;color:var(--u-mid)}
 .taxrow .btn{flex:none;width:auto;min-height:52px;padding:0 20px;white-space:nowrap}
+/* 공간 순서 꾹 눌러 옮기기(2026-11-23) */
+[data-sporder]>.sprow{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:relative;background:var(--u-surf);border-radius:14px;transition:box-shadow .15s}
+[data-sporder]>.sprow.spdrag{z-index:5;box-shadow:0 8px 24px color-mix(in srgb,var(--u-ink) 18%,transparent);border-color:transparent}
+[data-sporder].spdragging>.sprow:not(.spdrag){transition:transform .15s}
+.spgrip{flex:none;display:grid;place-items:center;width:22px;color:var(--u-hair2);margin-right:2px}
+.spmvs{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.spmvs:focus-within{position:static;width:auto;height:auto;clip:auto;display:flex;flex-direction:column;gap:4px}
