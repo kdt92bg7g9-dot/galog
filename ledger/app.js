@@ -1483,8 +1483,8 @@
     if (k === 'fam') { var fsp0 = curSpace(); mem = '<div id="set-people">' + famMemCard(fsp0) + '</div>' + (fsp0 && fsp0.led && fsp0.led === X.pid ? '<div id="set-cats" style="display:flex;flex-direction:column;gap:12px">' + mBody('cats') + '</div>' : ''); }
     else if (k === 'me') {
       var ppl = famPeople(), shares = {}; X.shared.forEach(function (o) { shares[o.id] = 1; });
-      mem = '<div class="card"><b style="font-size:16px">함께 쓰는 사람</b><span class="sub">「나」는 나만 쓰는 공간이라 다른 사람이 볼 수 없습니다. 가족 · 모임과 함께 쓰려면 그 공간에서 초대하시길 바랍니다.</span></div>'
-        + (ppl.length ? '<details id="set-people" class="card" style="gap:0"><summary style="font-size:15px;font-weight:700;cursor:pointer;min-height:36px">예전 방식 · 내 장부 전체 보여 주기 ' + ppl.length + '명</summary>' + mBody('people') + '</details>' : '');
+      mem = '<div class="card"><b style="font-size:16px">함께 쓰는 사람</b><span class="sub">「나」는 나만 쓰는 공간입니다. 가족 · 모임과 함께 쓰려면 그 공간에서 초대하시길 바랍니다.</span></div>'
+        ;   /* 2026-11-23 대표 「없애」: 예전 방식 「내 장부 전체 보여 주기」 칸을 장부에서 뺌 — 켜 둔 설정 · 기록은 그대로, 끄기는 내 계정 › 함께 쓰기의 장부 스위치 */
     } else {
       mem = X.pid ? '<div id="set-staff" style="display:flex;flex-direction:column;gap:12px">' + mBody('staff') + '</div><div id="set-cats" style="display:flex;flex-direction:column;gap:12px">' + mBody('cats') + '</div>' : '';
     }
