@@ -1,5 +1,6 @@
 import UIKit
 import Capacitor
+import AppIntents
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -40,5 +41,50 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                                           sessionRole: connectingSceneSession.role)
         config.delegateClass = SceneDelegate.self
         return config
+    }
+}
+
+// MARK: - Siri · Spotlight · 단축어 앱(2026-11-23 앱 심사 대비 — 앱에서만 되는 기능)
+// 「가록에 지출 기록」처럼 말하거나 Spotlight 에서 찾으면 그 화면을 엽니다. 저장은 화면에서 이용자가 누릅니다.
+
+@available(iOS 16.0, *)
+struct GalogExpenseIntent: AppIntent {
+    static let title: LocalizedStringResource = "지출 기록"
+    static let description = IntentDescription("가록에서 지출 기록 창을 엽니다.")
+    static let openAppWhenRun: Bool = true
+    @MainActor func perform() async throws -> some IntentResult {
+        GalogLink.request("expense")
+        return .result()
+    }
+}
+
+@available(iOS 16.0, *)
+struct GalogOneLineIntent: AppIntent {
+    static let title: LocalizedStringResource = "한 줄 기록"
+    static let description = IntentDescription("가록의 한 줄 기록 칸을 엽니다.")
+    static let openAppWhenRun: Bool = true
+    @MainActor func perform() async throws -> some IntentResult {
+        GalogLink.request("oneline")
+        return .result()
+    }
+}
+
+@available(iOS 16.0, *)
+struct GalogWalkIntent: AppIntent {
+    static let title: LocalizedStringResource = "산책 기록"
+    static let description = IntentDescription("가록 돌봄의 산책 화면을 엽니다.")
+    static let openAppWhenRun: Bool = true
+    @MainActor func perform() async throws -> some IntentResult {
+        GalogLink.request("walk")
+        return .result()
+    }
+}
+
+@available(iOS 16.0, *)
+struct GalogShortcuts: AppShortcutsProvider {
+    static var appShortcuts: [AppShortcut] {
+        AppShortcut(intent: GalogExpenseIntent(), phrases: ["\(.applicationName)에 지출 기록", "\(.applicationName) 지출 기록"])
+        AppShortcut(intent: GalogOneLineIntent(), phrases: ["\(.applicationName) 한 줄 기록", "\(.applicationName)에 한 줄 기록"])
+        AppShortcut(intent: GalogWalkIntent(), phrases: ["\(.applicationName) 산책 기록", "\(.applicationName)에서 산책 시작"])
     }
 }

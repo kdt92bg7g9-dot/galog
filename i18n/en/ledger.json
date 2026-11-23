@@ -117,5 +117,20 @@
  "기록할 장부를 하나 이상 선택해 주시길 바랍니다": "Please select at least one ledger",
  "에도 등록했지만 내 장부에서 제외하지 못했습니다": " as well, but couldn't remove it from my ledger",
  "계획에 참여했습니다. 상대에게 알림을 보냈습니다": "You joined the plan. The other person has been notified",
- "참여 요청을 보냈습니다. 상대가 「참여」를 누르면 함께 봅니다": "Invitation sent. You'll see it together once they tap “Join”"
+ "참여 요청을 보냈습니다. 상대가 「참여」를 누르면 함께 봅니다": "Invitation sent. You'll see it together once they tap “Join”",
+ "@ledger/app.js": {
+  "월": "undefined",
+  "우리 가족": "undefined",
+  "육아": "undefined",
+  "사업 경비": "undefined",
+  "부수입": "undefined",
+  "사업소득": "undefined",
+  "용돈": "undefined",
+  "이자·배당": "undefined",
+  "기타 수입": "undefined",
+  "빌린 돈": "undefined",
+  "빌려준 돈": "undefined",
+  "대신 낸 돈": "undefined",
+  "선물": "undefined"
+ }
 }

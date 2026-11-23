@@ -14,6 +14,8 @@
     if (sessionStorage.getItem('ds.applock.ok') !== '1') { var lk = document.createElement('style'); lk.id = 'ds-lock-pre'; lk.textContent = 'html.ds-locked body{visibility:hidden}'; (document.head || document.documentElement).appendChild(lk); document.documentElement.classList.add('ds-locked'); }
     var me = document.currentScript, ls = document.createElement('script'); ls.src = '/datasmith-applock.js?v=96c3f1291b' + ((me && /\?v=[\w]+/.exec(me.src)) || [''])[0]; (document.head || document.documentElement).appendChild(ls);
   } } catch (e) {}
+  /* 앱 안 휴대폰 기능(진동 · 바깥 링크는 Safari · 공유 창, 2026-11-23): 앱 안에서만 datasmith-native.js 를 불러옴 */
+  try { if (/GalogApp\//.test(navigator.userAgent || '') && !window.DS_NATIVE) { var me2 = document.currentScript, ns = document.createElement('script'); ns.src = '/datasmith-native.js' + ((me2 && /\?v=[\w]+/.exec(me2.src)) || [''])[0]; ns.defer = true; (document.head || document.documentElement).appendChild(ns); } } catch (e) {}
   var KEY = 'ds-theme', root = document.documentElement, mq = null;
   try { mq = window.matchMedia('(prefers-color-scheme: dark)'); } catch (e) {}
   var themed = /^\/(pet|cv|asset|business|workout|envelope|project)(\/|$)|^\/community(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''));

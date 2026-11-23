@@ -1,6 +1,30 @@
 import UIKit
 import Capacitor
 
+/// 앱 아이콘 바로가기 · Siri 단축어가 여는 가록 화면(2026-11-23 앱 심사 대비 — 앱에서만 되는 기능)
+enum GalogLink {
+    static let base = "https://galog.kr/kr"
+    static var pending: URL?
+    static func url(for key: String) -> URL? {
+        switch key.replacingOccurrences(of: "kr.galog.app.", with: "") {
+        case "expense": return URL(string: base + "/ledger/?add=expense")
+        case "oneline": return URL(string: base + "/ledger/?add=oneline")
+        case "walk": return URL(string: base + "/care/pet/?route=activity")
+        default: return nil
+        }
+    }
+    /// Siri 단축어처럼 앱 밖에서 부를 때: 열 주소를 맡겨 두고 화면에 알림
+    static func request(_ key: String) {
+        guard let u = url(for: key) else { return }
+        pending = u
+        NotificationCenter.default.post(name: .galogOpen, object: nil)
+    }
+}
+
+extension Notification.Name {
+    static let galogOpen = Notification.Name("kr.galog.app.open")
+}
+
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
 
@@ -12,6 +36,31 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window?.makeKeyAndVisible()
 
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
+
+        NotificationCenter.default.addObserver(self, selector: #selector(openPending), name: .galogOpen, object: nil)
+        if let item = connectionOptions.shortcutItem, let u = GalogLink.url(for: item.type) {
+            GalogLink.pending = u
+        }
+    }
+
+    func sceneDidBecomeActive(_ scene: UIScene) {
+        openPending()
+    }
+
+    func windowScene(_ windowScene: UIWindowScene, performActionFor shortcutItem: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void) {
+        guard let u = GalogLink.url(for: shortcutItem.type) else { completionHandler(false); return }
+        GalogLink.pending = u
+        openPending()
+        completionHandler(true)
+    }
+
+    /// 맡겨 둔 주소가 있으면 화면(웹뷰)에서 엽니다. 화면이 막 만들어진 때를 위해 잠깐 기다립니다.
+    @objc func openPending() {
+        guard let u = GalogLink.pending else { return }
+        GalogLink.pending = nil
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { [weak self] in
+            (self?.window?.rootViewController as? CAPBridgeViewController)?.webView?.load(URLRequest(url: u))
+        }
     }
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {

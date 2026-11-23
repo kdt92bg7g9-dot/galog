@@ -1,3 +1,7 @@
+## v3.53.415 — Report and block comments, phone reminders (2026-11-23)
+
+- You can now report or block other people's comments. In the phone app, you can turn on a daily record reminder and pet medication reminders (scheduled on your phone only).
+
 ## v3.53.414 — Tidier pet dashboard (2026-11-23)
 
 - Meals, water, walks and potty on the pet dashboard are now compact tiles with just numbers and bars. Saving, editing and deleting are now checked automatically before every release.

@@ -194,6 +194,10 @@
   function addOpen() {
     var q = null; try { q = new URLSearchParams(location.search); } catch (e) { return; }
     if (q && q.get('go') === 'cal') { var cd = q.get('day') || ''; try { history.replaceState(null, '', location.pathname); } catch (e) {} if (okDate(cd)) { C.sel = cd; C.y = +cd.slice(0, 4); C.m = +cd.slice(5, 7) - 1; } C.on = { me: true, fam: true, store: true }; return go('cal'); }   /* 육아 화면의 「캘린더에서 보기」(2026-11-20) */
+    /* 앱 아이콘 바로가기 · Siri 단축어(2026-11-23 앱 심사 대비): ?add=expense → 지출 기록 창, ?add=oneline → 한 줄 기록 칸에 커서 */
+    if (q && (q.get('add') === 'expense' || q.get('add') === 'oneline')) { var ak = q.get('add'); try { history.replaceState(null, '', location.pathname); } catch (e) {}
+      if (ak === 'expense') return formBook('expense');
+      return setTimeout(function () { var i = document.getElementById('ds-qa-in'); if (i) { try { i.scrollIntoView({ block: 'center' }); } catch (e) {} i.focus(); } }, 600); }
     if (!q || q.get('add') !== 'plancost') return;
     var pid = q.get('pid') || '', t = String(q.get('title') || '').slice(0, 120);
     try { history.replaceState(null, '', location.pathname); } catch (e) {}

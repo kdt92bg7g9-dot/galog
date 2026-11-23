@@ -195,21 +195,42 @@
   }
   function nParse(v) { var a = String(v || '').split('|'); return { scope: a[0], owner: a[1] || null, profile: a[2] || null, rec: a[3] }; }
   function nHref(t) { return '/ledger/?note=' + encodeURIComponent([t.scope, t.owner || '', t.profile || '', t.rec].join('|')); }
+  /* 댓글 신고 · 차단(2026-11-23 앱 심사 1.2 대비): 차단은 이 기기에만(작성자 번호 목록), 신고는 운영자에게 접수(오류 · 의견 접수함과 같은 길 — 새 서버 표 없음) */
+  function noteBlocked() { try { var a = JSON.parse(localStorage.getItem('semteo.noteblock.v1') || '[]'); return Array.isArray(a) ? a.map(String) : []; } catch (e) { return []; } }
+  function noteBlockSet(a) { try { localStorage.setItem('semteo.noteblock.v1', JSON.stringify(a.slice(0, 200))); } catch (e) {} }
+  async function noteReport(id, btn) {
+    if (btn.getAttribute('data-sure') !== '1') { btn.setAttribute('data-sure', '1'); btn.textContent = '한 번 더 누르면 신고합니다'; return; }
+    var n = ((S.note && S.note.list) || []).filter(function (x) { return String(x.id) === String(id); })[0]; if (!n) return;
+    btn.disabled = true;
+    try {
+      var r = await sb.rpc('ds_error_report', { p_service: 'ledger', p_page: '댓글 신고', p_version: '', p_message: ('[댓글 신고] ' + (n.author_label || '') + ': ' + String(n.body || '')).slice(0, 300), p_code: JSON.stringify({ note: n.id, author: n.author, scope: S.note.t.scope, record: S.note.t.rec }).slice(0, 1800), p_request: null, p_env: null });
+      if (r.error) throw r.error;
+      btn.textContent = '신고를 접수했습니다'; toast('신고를 접수했습니다. 운영자가 확인한 뒤 조치합니다');
+    } catch (e) { btn.disabled = false; btn.removeAttribute('data-sure'); btn.textContent = '신고'; toast('신고하지 못했습니다. hello@galog.kr 로 알려 주시길 바랍니다'); }
+  }
+  function noteBlock(uid, name, btn) {
+    if (!uid) return;
+    if (btn.getAttribute('data-sure') !== '1') { btn.setAttribute('data-sure', '1'); btn.textContent = '한 번 더 누르면 차단합니다'; return; }
+    var a = noteBlocked(); if (a.indexOf(uid) < 0) a.push(uid); noteBlockSet(a);
+    toast((name || '이 사람') + ' 님의 댓글을 이 기기에서 숨깁니다'); if (S.note) sheetNote(S.note.v, S.note.label);
+  }
   async function sheetNote(v, label) {
-    var t = nParse(v); if (!t.rec) return; S.note = { t: t, label: label || S.note && S.note.label || '기록', men: [] };
+    var t = nParse(v); if (!t.rec) return; S.note = { t: t, v: v, label: label || S.note && S.note.label || '기록', men: [] };
     openSheet('<span class="grip"></span><div class="sh-h"><b>댓글</b>' + XB + '</div><span class="sub">불러오는 중입니다</span>');
     var q = await Promise.all([sb.rpc('ds_note_list', { p_scope: t.scope, p_owner: t.owner, p_profile: t.profile, p_record: t.rec }), sb.rpc('ds_note_people', { p_scope: t.scope, p_owner: t.owner, p_profile: t.profile })]);
     if (q[0].error) { closeSheet(); toast('댓글을 불러오지 못했습니다'); return; }
-    var L = q[0].data || [], ppl = (q[1].data || []).filter(function (p) { return !p.me; }); S.note.ppl = ppl;
+    var L0 = q[0].data || [], blk = noteBlocked(), L = L0.filter(function (n) { return n.mine || blk.indexOf(String(n.author)) < 0; }), hidN = L0.length - L.length, ppl = (q[1].data || []).filter(function (p) { return !p.me; }); S.note.ppl = ppl;   /* 차단한 사람의 댓글은 이 기기에서 숨김(2026-11-23 앱 심사 1.2 — 신고 · 차단) */
     var roots = L.filter(function (n) { return !n.parent; }).sort(function (a, b) { return (a.resolved_at ? 1 : 0) - (b.resolved_at ? 1 : 0) || (a.created_at < b.created_at ? 1 : -1); });
     var when = function (d) { try { var x = new Date(d); return (x.getMonth() + 1) + '.' + x.getDate() + ' ' + pad(x.getHours()) + ':' + pad(x.getMinutes()); } catch (e) { return ''; } };
     var body = function (n) { var tx = esc(n.body); (q[1].data || []).forEach(function (p) { tx = tx.split('@' + esc(p.label)).join('<b style="color:var(--sp)">@' + esc(p.label) + '</b>'); }); return tx; };
-    var msg = function (n) { return '<div class="nmsg' + (n.mine ? ' me' : '') + '"><span class="nh"><b>' + esc(n.author_label || '') + '</b><span class="sub">' + when(n.created_at) + '</span>' + (n.mine ? '<button type="button" class="lnk" data-ndel="' + n.id + '" style="min-height:32px;padding:0 4px;color:var(--u-mid);font-size:12.5px">삭제</button>' : '') + '</span><span class="nb">' + body(n) + '</span></div>'; };
+    var msg = function (n) { return '<div class="nmsg' + (n.mine ? ' me' : '') + '"><span class="nh"><b>' + esc(n.author_label || '') + '</b><span class="sub">' + when(n.created_at) + '</span>' + (n.mine ? '<button type="button" class="lnk" data-ndel="' + n.id + '" style="min-height:32px;padding:0 4px;color:var(--u-mid);font-size:12.5px">삭제</button>' : '<button type="button" class="lnk" data-nrep="' + n.id + '" style="min-height:32px;padding:0 4px;color:var(--u-mid);font-size:12.5px">신고</button><button type="button" class="lnk" data-nblock="' + esc(String(n.author || '')) + '" data-nbname="' + esc(n.author_label || '') + '" style="min-height:32px;padding:0 4px;color:var(--u-mid);font-size:12.5px">차단</button>') + '</span><span class="nb">' + body(n) + '</span></div>'; };
     var html = roots.length ? roots.map(function (r) { var rep = L.filter(function (n) { return n.parent === r.id; }), done = !!r.resolved_at;
         return '<div class="card nthr' + (done ? ' done' : '') + '" style="gap:8px">' + '<div class="row"><span class="tag" style="' + (done ? 'color:var(--u-ok);background:color-mix(in srgb,var(--u-ok) 14%,transparent)' : 'color:var(--sp);background:var(--sp-soft)') + '">' + (done ? '해결됨' : '해결 전') + '</span>'
           + '<button type="button" class="pill" data-nres="' + r.id + '" data-ndone="' + (done ? '0' : '1') + '">' + (done ? '다시 열기' : '해결') + '</button></div>'
           + msg(r) + rep.map(msg).join('') + (done ? '<span class="sub">' + esc(r.resolved_by || '') + ' 님이 해결로 표시했습니다</span>' : '<div class="nin"><input type="text" maxlength="500" data-nreply="' + r.id + '" placeholder="답글 남기기" aria-label="답글"><button type="button" class="pill" data-nsend="' + r.id + '">보내기</button></div>') + '</div>'; }).join('')
       : '<span class="sub">아직 댓글이 없습니다. 「왜 샀는지」처럼 짧게 남겨 두면 나중에 그때 상황을 다시 볼 수 있습니다. 함께 보는 사람에게 @로 알림을 보낼 수 있습니다.</span>';
+    if (hidN) html += '<div class="row"><span class="sub">차단한 사람의 댓글 ' + hidN + '개를 숨겼습니다</span><button type="button" class="pill" data-nunblock="1">차단 해제</button></div>';
+    S.note.list = L0;
     openSheet('<span class="grip"></span><div class="sh-h"><b>' + esc(S.note.label) + '</b>' + XB + '</div>' + html
       + '<div class="card" style="gap:8px"><b style="font-size:15px">새 댓글</b>'
       + (ppl.length ? '<div class="chips" role="group" aria-label="알릴 사람">' + ppl.map(function (p) { return '<button type="button" data-nmen="' + p.id + '" aria-pressed="false">@' + esc(p.label) + '</button>'; }).join('') + '</div>' : '<span class="sub">' + (t.scope === 'proj' ? '나만 보는 메모로 남습니다. 계획에 참여자를 초대하면 @로 알릴 수 있습니다.' : '나만 보는 메모로 남습니다. 가족에게 장부를 보여 주면 @로 알릴 수 있습니다.') + '</span>')

@@ -95,5 +95,32 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>UIApplicationShortcutItems</key>
+	<array>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>kr.galog.app.expense</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>지출 기록</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>wonsign.circle</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>kr.galog.app.oneline</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>한 줄 기록</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>square.and.pencil</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>kr.galog.app.walk</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>산책 기록</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>pawprint</string>
+		</dict>
+	</array>
 </dict>
 </plist>

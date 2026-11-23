@@ -359,6 +359,14 @@ body>.card{max-width:720px!important;width:100%;border-radius:22px!important;box
   <label style="display:flex;align-items:center;gap:12px;margin-top:14px;cursor:pointer;font-size:14px"><input type="checkbox" id="lock-on" style="width:20px;height:20px;margin:0;accent-color:var(--gold);cursor:pointer"><span id="lock-lab">휴대폰 잠금으로 잠그기</span></label>
   <div class="msg" id="lock-msg" role="status"></div>
 </div>
+<div class="card rise d2" id="notify-card" data-ds-new="2026-11-23" hidden>
+  <h2>휴대폰 알림</h2>
+  <p class="sub">이 휴대폰 안에서만 예약합니다. 기록은 서버로 보내지 않습니다.</p>
+  <label style="display:flex;align-items:center;gap:12px;margin-top:14px;cursor:pointer;font-size:14px"><input type="checkbox" id="nt-daily" style="width:20px;height:20px;margin:0;accent-color:var(--gold);cursor:pointer"><span>매일 기록 알림</span><input type="time" id="nt-at" value="21:00" style="margin-left:auto;font:inherit;font-size:14px;padding:6px 8px;border-radius:10px;border:1px solid var(--hair2,var(--hair))"></label>
+  <label style="display:flex;align-items:center;gap:12px;margin-top:12px;cursor:pointer;font-size:14px"><input type="checkbox" id="nt-meds" style="width:20px;height:20px;margin:0;accent-color:var(--gold);cursor:pointer"><span>반려동물 투약 시각 알림</span></label>
+  <div class="msg" id="nt-msg" role="status"></div>
+</div>
+<script>window.addEventListener('load',function(){setTimeout(function(){try{if(window.DS_NATIVE&&DS_NATIVE.mountNotify)DS_NATIVE.mountNotify(document.getElementById('notify-card'))}catch(e){}},300)})</script>
 <script src="/datasmith-applock.js?v=d4bd84e41b" defer></script><script>window.addEventListener('load',function(){try{if(window.DS_APPLOCK)DS_APPLOCK.mount(document.getElementById('lock-card'))}catch(e){}})</script>
 
 <div class="card rise d2" id="idn-card">

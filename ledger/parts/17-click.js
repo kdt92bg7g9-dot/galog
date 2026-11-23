@@ -256,6 +256,9 @@
     if (b.hasAttribute('data-ipopen')) return sheetIp(b.getAttribute('data-ipopen'));
     if (b.hasAttribute('data-iplater')) return ipLater(b);
     if (b.hasAttribute('data-del')) return del(b.getAttribute('data-del'), b);
+    if (b.hasAttribute('data-nrep')) return noteReport(b.getAttribute('data-nrep'), b);
+    if (b.hasAttribute('data-nblock')) return noteBlock(b.getAttribute('data-nblock'), b.getAttribute('data-nbname'), b);
+    if (b.hasAttribute('data-nunblock')) { noteBlockSet([]); toast('차단을 해제했습니다'); if (S.note) sheetNote(S.note.v, S.note.label); return; }
     if (b.hasAttribute('data-endfixed')) return endFixed(b);
     if (b.hasAttribute('data-hadd')) return histAdd(b);
     if (b.hasAttribute('data-hdel')) return histDel(b);
