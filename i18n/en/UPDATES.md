@@ -1,3 +1,7 @@
+## v3.53.437 — The same shortcuts in every space (2026-11-23)
+
+- Ledger shortcuts now show the same 12 buttons in the same order in every space. Fixed costs and My items open in your personal space.
+
 ## v3.53.436 — Service name cleanup (2026-11-23)
 
 - The service name now reads “Galog” throughout the app, terms and privacy policy.
