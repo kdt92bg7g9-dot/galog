@@ -41,7 +41,7 @@
     }
     /* 2) 산책 */
     if (/산책/.test(body)) {
-      if (/끝|종료|마침|마쳤|그만|완료/.test(body)) return ok('산책 끝내기', function () { hand({ act: 'walk-stop' }, t); });
+      if (/끝|종료|마침|마쳤|그만|완료/.test(body)) return ok('산책 종료', function () { hand({ act: 'walk-stop' }, t); });
       if (/시작|출발|나감|나가/.test(body) && !n) return ok(who + '산책 시작', function () { sw(); later(function () { fire('data-act', 'walk-start'); }); });
       if (n && /분|시간/.test(u)) { var mins = /시간/.test(u) ? Math.round(+n * 60) : Math.round(+n); return ok(who + '산책 ' + mins + '분 — 지난 산책 입력 창 열기', function () { sw(); later(function () { hand({ act: 'walk', mins: mins }, t); }); }); }
       if (vNew) return ok(who + '지난 산책 입력 창 열기', function () { sw(); later(function () { hand({ act: 'walk', mins: 0 }, t); }); });

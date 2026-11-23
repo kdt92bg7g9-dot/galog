@@ -82,7 +82,7 @@
   function mySaving(ym) { return X.book.reduce(function (s, r) { return s + (r.kind === 'expense' && r.category === 'saving' && inYM(r.date, ym) ? +r.amount : 0); }, 0); }
   function myIncome(ym) { return X.book.reduce(function (s, r) { return s + (r.kind === 'income' && inYM(r.date, ym) ? +r.amount : 0); }, 0) + fixIncSum(ym); }
   /* 고정 수입(2026-11-23 대표 「개선 필요한 건 다」 — 월급을 한 번만 등록하면 달마다 수입으로 셈): prefs/ledger-fixinc {list:[{id, name, amount, day, cat, start(YYYY-MM), end?}]}.
-     시작 달부터 끝 달까지, 앞으로의 달은 빼고, 이번 달은 받는 날이 지났을 때만. 그 달에 같은 분류 수입을 직접 기록했으면 겹치지 않게 그 달은 빼고 셈 */
+     시작 달부터 끝 달까지, 앞으로의 달은 빼고, 이번 달은 받는 날이 지났을 때만. 그 달에 같은 분류 수입을 직접 기록했으면 겹치지 않게 그 달은 제외하고 계산 */
   function fixIncLines(ym) {
     ym = ym || YM; if (ym > YM) return [];
     return (X.fixinc || []).filter(function (f) {
@@ -96,7 +96,7 @@
     var L = X.fixinc || [];
     return '<div class="card" style="gap:8px" data-ds-new="2026-11-23"><div class="row"><b style="font-size:15px">고정 수입</b><button type="button" class="lnk" data-fixinc="">+ 고정 수입</button></div>'
       + (L.length ? '<div class="list">' + L.map(function (f) { var ended = f.end && f.end < YM;
-          return editBtn('data-fixinc', f.id, esc(f.name || CATN[f.cat] || '고정 수입'), (CATN[f.cat] || '수입') + ' · 매달 ' + (+f.day || 1) + '일' + (ended ? ' · ' + (+f.end.slice(5, 7)) + '월까지' : fixIncLines(YM).indexOf(f) >= 0 ? ' · 이번 달 셈함' : X.book.some(function (r) { return r.kind === 'income' && r.category === f.cat && inYM(r.date, YM); }) ? ' · 이번 달은 직접 기록한 수입으로 셈' : f.start > YM ? '' : ' · 받는 날 전'), '<b class="pos" style="flex:none">+' + W(+f.amount || 0) + '</b>'); }).join('') + '</div>'
+          return editBtn('data-fixinc', f.id, esc(f.name || CATN[f.cat] || '고정 수입'), (CATN[f.cat] || '수입') + ' · 매달 ' + (+f.day || 1) + '일' + (ended ? ' · ' + (+f.end.slice(5, 7)) + '월까지' : fixIncLines(YM).indexOf(f) >= 0 ? ' · 이번 달 반영' : X.book.some(function (r) { return r.kind === 'income' && r.category === f.cat && inYM(r.date, YM); }) ? ' · 이번 달은 직접 기록한 수입으로 셈' : f.start > YM ? '' : ' · 받는 날 전'), '<b class="pos" style="flex:none">+' + W(+f.amount || 0) + '</b>'); }).join('') + '</div>'
         + '<span class="sub">받는 날이 지나면 그 달 수입으로 셉니다. 그 달에 같은 분류 수입을 직접 기록하면 겹치지 않게 고정 수입은 빼고 셉니다.</span>'
         : '<span class="sub">월급처럼 매달 들어오는 돈을 한 번만 등록하면 달마다 수입으로 셉니다. 목표 · 예산 계산이 더 정확해집니다.</span>')
       + '</div>';
@@ -109,7 +109,7 @@
       + F('fiName', '이름', '<input id="fiName" type="text" maxlength="30" autocomplete="off" placeholder="예: 월급" value="' + esc(f && f.name || '') + '">')
       + F('fiAmt', '매달 받는 금액', numIn('fiAmt', f ? f.amount : '', '예: 2,500,000'))
       + F('fiDay', '받는 날(매달)', '<input id="fiDay" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 25" value="' + esc(f ? f.day || '' : '') + '">')
-      + '<span class="sub">' + (f ? '처음 셈한 달: ' + f.start.slice(0, 4) + '년 ' + (+f.start.slice(5, 7)) + '월.' : '이번 달부터 셉니다.') + ' 달마다 금액이 다르면 그 달 수입을 직접 기록하시면 됩니다(그 달은 직접 기록한 금액으로 셉니다).</span>'
+      + '<span class="sub">' + (f ? '반영 시작 달: ' + f.start.slice(0, 4) + '년 ' + (+f.start.slice(5, 7)) + '월.' : '이번 달부터 반영합니다.') + ' 달마다 금액이 다르면 그 달 수입을 직접 기록하시면 됩니다(그 달은 직접 기록한 금액으로 셉니다).</span>'
       + '<button type="button" class="btn" data-fisave="1">저장</button>'
       + (f ? (f.end && f.end < YM ? '<button type="button" class="btn ghost" data-fiend="0">다시 받기 시작</button>' : '<button type="button" class="btn ghost" data-fiend="1">이번 달부터 그만 받음(지난달까지만 셈)</button>') + '<button type="button" class="lnk" data-fidel="' + esc(f.id) + '" style="align-self:center;color:var(--u-err)">삭제(지난 달 수입에서도 뺌)</button>' : ''));
   }

@@ -126,7 +126,7 @@
       anchor.parentNode.insertBefore(d, anchor);
     }
     d.__sig = sig; d.innerHTML = '';
-    { var hd = document.createElement('p'); hd.className = 'ds-fold-dock-h'; hd.textContent = '기록 분석 보기 — 누르면 아래에 펼쳐집니다'; d.appendChild(hd); }
+    { var hd = document.createElement('p'); hd.className = 'ds-fold-dock-h'; hd.textContent = '기록 분석'; d.appendChild(hd); }
     heads.forEach(function (h) {
       var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-dsf-go', h.getAttribute('data-dsf')); b.setAttribute('aria-pressed', h.getAttribute('aria-expanded') === 'true' ? 'true' : 'false');
       var em = document.createElement('em'); em.setAttribute('aria-hidden', 'true'); var mi = h.querySelector('.ds-mi'); if (mi) { var c = mi.cloneNode(true); c.className = 'ds-mi'; em.appendChild(c); }

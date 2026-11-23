@@ -159,9 +159,9 @@ window.PetSoft = (function () {
       (S.behaviors || []).forEach(b => { if (tm(b.ts) >= from) R.push([tm(b.ts), 'paw', '행동', esc([b.kind, (b.parts || []).join('·')].filter(Boolean).join(' · ')), `data-bh="history"`, `data-bh="del" data-id="${b.id}"`]); });
       if (!R.length) return '';
       R.sort((a, b) => b[0] - a[0]);
-      const rows = R.slice(0, 30).map(r => `<li class="sf-rc"><span class="sf-ico">${ic(r[1])}</span><span class="sf-rt"><b>${r[2]}</b><small>${hm(r[0])}${r[3] ? ' · ' + r[3] : ''}</small></span><span class="sf-ra"><button type="button" class="btn btn-line btn-sm" ${r[4]}>수정</button><button type="button" class="btn btn-line btn-sm sf-rdel" ${r[5]} aria-label="${r[2]} 기록 삭제">삭제</button></span></li>`).join('');
+      const rows = R.slice(0, 10).map(r => `<li class="sf-rc"><span class="sf-ico">${ic(r[1])}</span><span class="sf-rt"><b>${r[2]}</b><small>${hm(r[0])}${r[3] ? ' · ' + r[3] : ''}</small></span><span class="sf-ra"><button type="button" class="btn btn-line btn-sm" ${r[4]}>수정</button><button type="button" class="btn btn-line btn-sm sf-rdel" ${r[5]} aria-label="${r[2]} 기록 삭제">삭제</button></span></li>`).join('');
       /* 2026-11-22 대표 지시: 펼치고 숨길 수 있게 — 처음은 펼침, 접으면 이 기기에 기억 */
-      let rOpen = true; try { rOpen = localStorage.getItem('pet.fold.recent') !== '0'; } catch (e) {}
+      let rOpen = false; try { rOpen = localStorage.getItem('pet.fold.recent') === '1'; } catch (e) {}   /* 2026-11-23 대표 「대시보드는 한 줄 기록 · 자주 찾는 중심」: 처음은 접음 */
       return `<section class="sf-recent" data-ds-new="2026-11-16" aria-label="최근 기록"><details class="sf-rcf" data-fold="recent"${rOpen ? ' open' : ''}><summary><h3 class="sf-do-t" data-fold-label="최근 기록">최근 3일 기록 <small>${R.length}건</small></h3><span class="sf-rcf-t" aria-hidden="true"><span class="o">숨기기</span><span class="c">펼치기</span></span></summary><ul>${rows}</ul>${R.length > 30 ? '<p class="tiny muted">최근 30개까지 보여 드립니다. 더 지난 기록은 위 칸을 누르면 볼 수 있습니다.</p>' : ''}</details></section>`;
     } catch (e) { return ''; }
   }
@@ -196,7 +196,7 @@ window.PetSoft = (function () {
     });
     if (!R.length) return '';
     const done = R.filter(r => r[0]).length, pct = Math.round(done / R.length * 100);
-    let open = true; try { open = localStorage.getItem('pet.fold.todo') !== '0'; } catch (e) {}
+    let open = false; try { open = localStorage.getItem('pet.fold.todo') === '1'; } catch (e) {}
     const row = r => `<li><button type="button" class="sf-td${r[0] ? ' on' : ''}" ${r[3] || 'disabled'} aria-pressed="${r[0]}"><span class="sf-tdc" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.2 4.7 9 10 3"/></svg></span><span class="sf-tdt"><b>${esc(r[1])}</b>${r[2] ? `<small>${esc(r[2])}</small>` : ''}</span><span class="sf-ico">${ic(r[4])}</span></button></li>`;
     return `<section class="sf-todo" data-ds-new="2026-11-22" aria-label="오늘 할 일"><details class="sf-rcf" data-fold="todo"${open ? ' open' : ''}><summary><h3 class="sf-do-t" data-fold-label="오늘 할 일">${esc(sp().label || '')} 맞춤 케어 · 오늘 할 일 <small>${done}/${R.length}</small></h3><span class="sf-rcf-t" aria-hidden="true"><span class="o">숨기기</span><span class="c">펼치기</span></span></summary>
       <div class="sf-tdbar" aria-hidden="true"><i style="width:${pct}%"></i></div><ul class="sf-tdl" data-no-help>${R.map(row).join('')}</ul>
@@ -245,7 +245,7 @@ window.PetSoft = (function () {
       if (!window.S || !S.pet) return '';
       const p = S.pet;
       const steps = [
-        { t: '아이 프로필 채우기', d: !!(p.breed || (Number(p.weight) > 0)), a: 'route', v: 'profile', hint: '품종·체중을 넣으면 알러지·물·칼로리가 자동으로 맞춰집니다' },
+        { t: '아이 프로필 입력', d: !!(p.breed || (Number(p.weight) > 0)), a: 'route', v: 'profile', hint: '품종·체중을 넣으면 알러지·물·칼로리가 자동으로 맞춰집니다' },
         { t: '첫 급여 기록', d: (S.logs || []).length > 0, a: 'quick-add', v: '', hint: '먹은 밥이나 간식을 한 번 남겨 보시길 바랍니다' },
         { t: '첫 산책 기록', d: (S.walks || []).length > 0, a: 'walk-start', v: '', hint: '산책 시작을 누르고 다녀오면 시간·거리가 자동으로 남습니다' }
       ];

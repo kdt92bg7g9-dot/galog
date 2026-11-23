@@ -503,7 +503,7 @@
   var PET_STRONG = /강아지|고양이|반려|멍멍|댕댕|냥이|산책|사료|간식|츄르|동물병원|접종|백신|예방주사|대변|소변|배변|오줌|응가|쉬야|그루밍|빗질|발톱|구충|사상충|애견|펫/;
   var PET_ACTS = [
     ['allergy', /알레르기|알러지/, '알레르기 등록'],
-    ['walk-stop', /산책.{0,6}(?:끝|종료|마침|마쳤|다녀왔|들어왔|그만|멈춰|멈춤)/, '산책 끝내기'],
+    ['walk-stop', /산책.{0,6}(?:끝|종료|마침|마쳤|다녀왔|들어왔|그만|멈춰|멈춤)/, '산책 종료'],
     ['utest', /소변\s*검사|요\s*검사|(?:소변|요)\s*스틱|pH\s*검사/i, '소변 pH 검사 기록'],
     ['walk-start', /산책.*(시작|출발|나가|나감|가자|갑니다|start)|산책\s*$/, '산책 타이머 시작'],
     ['walk', /산책/, '지난 산책 기록'],
@@ -1046,7 +1046,7 @@
     var ov = document.createElement('div'); ov.id = 'ds-qa-pick'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'ds-qa-pt');
     var top = res.top, others = res.list.filter(function (o) { return o !== top || !top.conf; });   /* 확신 후보가 없으면 첫 후보(메모지)도 보기로 */
     var head = res.list.some(function (o) { return o.svc === 'cal' && o.conf === 2; }) ? '어떻게 기록하시겠습니까?' : '어디에 기록하시겠습니까?';
-    function bt(o) { return (o.svc === 'pet' && o.act === 'newpet') ? '반려동물 프로필 만들기' : (o.act === 'view') ? '내역 보기' : o.svc === 'cal' ? (o.act === 'repeat' ? '캘린더에 반복 일정으로 넣기' : '캘린더에 일정으로 넣기') : o.svc === 'memo' ? (o.at ? '알림 메모로 붙이기' : '캘린더에 메모 남기기') : SVC_KO[o.svc] + '에 기록하기'; }
+    function bt(o) { return (o.svc === 'pet' && o.act === 'newpet') ? '반려동물 프로필 만들기' : (o.act === 'view') ? '내역 보기' : o.svc === 'cal' ? (o.act === 'repeat' ? '캘린더에 반복 일정 추가' : '캘린더에 일정 추가') : o.svc === 'memo' ? (o.at ? '알림 메모로 붙이기' : '캘린더에 메모 남기기') : SVC_KO[o.svc] + '에 기록하기'; }
     var h = '<div class="c"><button type="button" class="x" aria-label="닫기">×</button><h3 id="ds-qa-pt">' + head + '</h3><p class="q">' + esc(res.q || top.t) + '</p>';
     if (res.fixed.length) h += '<p class="fx">' + esc(res.fixed.join(', ')) + '(으)로 읽었습니다.</p>';
     h += '<div class="r">';
@@ -1126,7 +1126,7 @@
 
   /* ---------- 7) 미리 보기 · 사용법(움직이는 예시) ---------- */
   var EX = [['보리 얼굴 긁음', '돌봄 · 행동 기록(긁기 · 얼굴)'], ['산책 시작', '돌봄 · 산책 타이머 바로 시작'], ['밥 40g', '돌봄 · 밥 · 간식 기록'], ['매출 100만원', '장부 · 사업 매출로 바로 저장'],
-    ['점심 9,000원', '장부 · 지출 칸 채우기'], ['내일 3시 치과', '캘린더 · 내일 오후 3시 알림'], ['축의금 10만원', '장부 · 주고받은 돈'], ['우유 사기', '캘린더 · 오늘 메모']];
+    ['점심 9,000원', '장부 지출 입력'], ['내일 3시 치과', '캘린더 · 내일 오후 3시 알림'], ['축의금 10만원', '장부 · 주고받은 돈'], ['우유 사기', '캘린더 · 오늘 메모']];
   function preview(v) {
     v = String(v || '').trim(); if (!v) return say(base());
     var rk0 = rcCmd(v); if (rk0) return say('→ <b>최근 기록 「' + esc(rk0.t) + '」 ' + (rk0.del ? '삭제' : '수정') + '</b>');
@@ -1134,7 +1134,7 @@
     var r = memApply(v, classify(v)), t = r.top;
     say((r.fixed.length ? '<span class="fx">' + esc(r.fixed.join(', ')) + '</span> ' : '') + (r.ambiguous ? '기록을 누르면 어디에 남길지 선택합니다' : '→ <b>' + esc(t.svc === 'memo' ? '캘린더 메모' : SVC_KO[t.svc]) + '</b> · ' + esc(t.label) + (locked(t) ? ' <span class="lk">지금 플랜에 없음</span>' : '')));
   }
-  function base() { return '한 줄로 입력하면 알맞은 곳에 바로 기록합니다. <button type="button" class="ds-qa-how">사용법 보기</button>'; }
+  function base() { return '<button type="button" class="ds-qa-how">사용법 보기</button>'; }   /* 공통 법칙 1(글씨 줄이기) — 제목 「한 줄 기록」과 같은 뜻의 문장은 뺌 */
   var demoT = 0, pt = 0;
   function demo(open) {
     var box = document.getElementById('ds-qa-demo'); if (!box) return;
@@ -1483,7 +1483,7 @@
     dm.innerHTML = '<div class="hd"><span>이렇게 기록해 보시길 바랍니다</span><button type="button" class="cl" aria-label="사용법 닫기">×</button></div><div class="mk" aria-hidden="true"><span class="ty"></span></div><span class="to" aria-hidden="true"></span><p>누르면 입력칸에 넣어 드립니다. 애매하면 어디에 기록할지 묻고, 선택한 곳은 이 기기에 기억해 다음에는 바로 보냅니다.</p><div class="ls"></div><p class="mf"><button type="button" class="ds-qa-how" data-mem-clear="1">선택한 곳 기억 삭제</button></p>';
     if (slot) {
       var hd = document.createElement('p'); hd.id = 'ds-qa-head'; var onCare = /^\/pet(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''));   /* 서비스마다 그 서비스의 예시만(2026-11-19 대표 지시) */
-      hd.innerHTML = '<b>메뉴 찾기가 번거로우십니까?</b><span>여기에 한 줄로 기록하시길 바랍니다.</span><span>' + (onCare ? '예: 밥 40g · 물 마심 · 응가함 · 쉬함' : '예: 점심 9,000 · 이어폰 처분 · 노트북 구매') + '</span>';
+      hd.innerHTML = '<b>한 줄 기록</b><span>' + (onCare ? '예: 밥 40g · 물 200ml · 대변 · 소변' : '예: 점심 9,000 · 노트북 구매 · 이어폰 처분') + '</span>';   /* 2026-11-23 대표 「앱 출시 — 전문성 있는 말로」: 제목은 기능 이름 그대로 */
       var in0 = f.querySelector('#ds-qa-in'); if (in0) in0.setAttribute('placeholder', onCare ? '예: 밥 40g' : '예: 점심 9,000');
       slot.appendChild(hd); slot.appendChild(f); slot.appendChild(msg); slot.appendChild(dm); MNT = [hd, f, msg, dm];
     } else { lede.parentNode.insertBefore(dm, lede.nextSibling); lede.parentNode.insertBefore(msg, lede.nextSibling); lede.parentNode.insertBefore(f, lede.nextSibling); }

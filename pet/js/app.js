@@ -696,7 +696,7 @@ function viewToday() {
           const top = al.map(a => ({ a, v: Number(allergyPct(a)) || 0 })).filter(x => x.v > 0).sort((x, y) => y.v - x.v).slice(0, 5);
           const more = al.length - top.length;
           return top.map(x => `<button class="tag r tag-btn" data-act="scan-focus" data-v="${esc(x.a)}">${esc(x.a)} ${pctTag(x.a)}</button>`).join('')
-            + (more > 0 ? `<button class="tag n tag-btn" data-act="route" data-v="profile">${top.length ? '그 밖의 알러지 ' + more + '개' : '알러지 ' + more + '개 등록'}</button>` : '');
+            + (more > 0 ? `<button class="tag n tag-btn" data-act="route" data-v="profile">${top.length ? '기타 알러지 ' + more + '개' : '알러지 ' + more + '개 등록'}</button>` : '');
         })()}
         ${nx ? `<span class="tag ${nx.st.state === 'overdue' ? 'r' : 'g'}">${esc(nx.v.name)} ${nx.st.state === 'overdue' ? '지연' : 'D-' + nx.st.days}</span>` : ''}
       </div>
@@ -3138,7 +3138,7 @@ document.addEventListener('click', (e) => {
         a.download = `datasmith-pet-log-${dkey()}.json`;
         a.click(); URL.revokeObjectURL(a.href);
         try { localStorage.setItem('pet.bk.last', String(Date.now())); } catch (e) {}
-        toast('내보내기를 마쳤습니다');
+        toast('내보내기를 완료했습니다');
       }).catch(() => toast('내보내지 못했습니다'));
       break;
     }

@@ -1251,17 +1251,18 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
     if (document.getElementById('ds-acsh-css')) return;
     var st = document.createElement('style'); st.id = 'ds-acsh-css';
     st.textContent = '#ds-acsh{position:fixed;inset:0;z-index:2147483200;background:rgba(10,10,11,.45);display:flex;align-items:flex-end;justify-content:center}'
-      + '#ds-acsh .sh{width:100%;max-width:480px;max-height:90vh;max-height:90dvh;overflow:auto;background:#fff;color:#1A1A1D;border-radius:24px 24px 0 0;padding:0 20px calc(22px + env(safe-area-inset-bottom));box-sizing:border-box;font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;animation:dsAcUp .25s ease-out both}'
+      + '#ds-acsh .sh{width:100%;max-width:480px;max-height:90vh;max-height:90dvh;overflow:auto;background:var(--u-surf,#fff);color:var(--u-ink,#1A1A1D);border-radius:24px 24px 0 0;padding:0 20px calc(22px + env(safe-area-inset-bottom));box-sizing:border-box;font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;animation:dsAcUp .25s ease-out both}'
       + '@keyframes dsAcUp{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}@media (prefers-reduced-motion:reduce){#ds-acsh .sh{animation:none}}'
-      + '#ds-acsh .hd{position:sticky;top:0;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:22px 0 16px;background:#fff}'
-      + '#ds-acsh .who{display:flex;gap:14px;align-items:center;min-width:0}#ds-acsh .av{flex:none;width:56px;height:56px;border-radius:50%;background:#1A1A1D;color:#fff;display:grid;place-items:center;font-size:22px;font-weight:800}'
-      + '#ds-acsh .nm{display:flex;flex-direction:column;gap:3px;min-width:0}#ds-acsh .nm b{font-size:18px;font-weight:800}#ds-acsh .nm span{font-size:14px;color:#6B6B6E;overflow-wrap:anywhere}'
-      + '#ds-acsh .tag{align-self:flex-start;font-size:12.5px;font-weight:700;border-radius:8px;padding:3px 9px;color:#5B46A8!important;background:#ECE8F8}'
+      + '#ds-acsh .hd{position:sticky;top:0;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:22px 0 16px;background:var(--u-surf,#fff)}'
+      + '#ds-acsh .who{display:flex;gap:14px;align-items:center;min-width:0}#ds-acsh .av{flex:none;width:56px;height:56px;border-radius:50%;background:var(--u-ink,#1A1A1D);color:var(--u-surf,#fff);display:grid;place-items:center;font-size:22px;font-weight:800}'
+      + '#ds-acsh .nm{display:flex;flex-direction:column;gap:3px;min-width:0}#ds-acsh .nm b{font-size:18px;font-weight:800}#ds-acsh .nm span{font-size:14px;color:var(--u-mid,#6B6B6E);overflow-wrap:anywhere}'
+      + '#ds-acsh .tag{align-self:flex-start;font-size:12.5px;font-weight:700;border-radius:8px;padding:3px 9px;color:var(--u-acc,#A8432F)!important;background:var(--u-soft,#F3E6E1)}'
       + '#ds-acsh .x svg{width:20px!important;height:20px!important}#ds-acsh .x{flex:none;width:44px;height:44px;border:0;background:none;color:inherit;display:grid;place-items:center;cursor:pointer}'
-      + '#ds-acsh .row{display:flex;align-items:center;gap:12px;min-height:56px;padding:12px 4px;border-top:1px solid rgba(10,10,11,.1);color:#1A1A1D;text-decoration:none;font-size:15.5px}'
-      + '#ds-acsh .row .t{flex:1;display:flex;flex-direction:column;min-width:0}#ds-acsh .row b{font-weight:700}#ds-acsh .row small{font-size:13px;color:#6B6B6E}'
-      + '#ds-acsh .out{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin-top:14px;border-radius:12px;border:1.5px solid rgba(10,10,11,.22);background:#fff;color:#1A1A1D;font:inherit;font-size:16px;font-weight:700;cursor:pointer}'
-      + '#ds-acsh :is(a,button):focus-visible{outline:2px solid #1A1A1D;outline-offset:2px}';
+      + '#ds-acsh .row{display:flex;align-items:center;gap:12px;min-height:56px;padding:12px 4px;border-top:1px solid var(--u-hair,rgba(10,10,11,.1));color:var(--u-ink,#1A1A1D);text-decoration:none;font-size:15.5px}'
+      + '#ds-acsh .row .t{flex:1;display:flex;flex-direction:column;min-width:0}#ds-acsh .row b{font-weight:700}#ds-acsh .row small{font-size:13px;color:var(--u-mid,#6B6B6E)}'
+      + '#ds-acsh .out{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin-top:14px;border-radius:12px;border:1.5px solid rgba(10,10,11,.22);background:var(--u-surf,#fff);color:var(--u-ink,#1A1A1D);font:inherit;font-size:16px;font-weight:700;cursor:pointer}'
+      + '#ds-acsh :is(a,button):focus-visible{outline:2px solid var(--u-ink,#1A1A1D);outline-offset:2px}';
+      + '#ds-acsh{padding-top:env(safe-area-inset-top,0px)}#ds-acsh .info{margin-top:18px;padding:14px 4px 0;border-top:1px solid var(--u-hair,rgba(10,10,11,.1));font-size:12.5px;line-height:1.7;color:var(--u-mid,#6B6B6E);word-break:keep-all}#ds-acsh .info b{color:var(--u-ink2,#3A3632);font-weight:700}#ds-acsh .info p{margin:0 0 6px}';
     document.head.appendChild(st);
   }
   var IC = { phone: 'M7 2h10v20H7zM11 18h2', user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0', card: 'M3 6h18v12H3zM3 10h18', bell: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0', help: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01', doc: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6', out: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10', gear: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z' };
@@ -1278,13 +1279,15 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
       + row('/account.html', 'gear', '계정 설정', '이메일 · 글자 크기 · 백업 · 함께 쓰기')
       + (window.DS_GUIDE ? row('#ds-guide', 'help', '사용법', '처음 쓰는 법부터 단계별 안내') : '')
       /* Android 비공개 테스트 줄은 2026-11-23 대표 「이거 이제 없애야겠다」로 뺌 — 신청 화면(/closed-test/)과 받은 신청은 그대로 둠 */
-      + row('/account.html#pw-card', 'user', '비밀번호 바꾸기', '가록 로그인 비밀번호')
+      + row('/account.html#pw-card', 'user', '비밀번호 변경', '가록 로그인 비밀번호')
       + row('/account.html#notif', 'bell', '알림 설정', '받을 알림 선택')
       + row('/support.html', 'help', '문의하기', 'hello@galog.kr')
       + row('/policies/terms.html', 'doc', '이용약관')
       + row('/policies/privacy.html', 'doc', '개인정보 처리방침')
       + row('/account.html#wd-box', 'doc', '회원 탈퇴', '절차를 확인한 뒤 계정과 기록을 삭제합니다')
-      + '<button type="button" class="out" data-out="1">' + ic('out') + '로그아웃</button></div>';
+      + '<button type="button" class="out" data-out="1">' + ic('out') + '로그아웃</button>'
+      /* 2026-11-23 대표 「개인이 출시한 앱이라 신뢰가 떨어질 수 있다」: 운영 정보 · 기록 보호 원칙을 계정 창 맨 아래에 늘 보이게(약관 · 처리방침과 같은 내용만) */
+      + '<div class="info"><p><b>가록 운영 정보</b><br>대표자 현기범 · 문의 hello@galog.kr</p><p><b>기록 보호</b><br>기록은 암호화된 연결로 주고받으며, 내가 허락한 사람만 볼 수 있게 제한합니다. 가록은 이용자 기록을 AI 학습에 쓰지 않습니다. 언제든 기록을 파일로 내려받거나 회원 탈퇴로 삭제할 수 있습니다.</p></div></div>';
     w.addEventListener('click', function (e) {
       var t = e.target;
       if (t === w || (t.closest && t.closest('[data-x]'))) return close();

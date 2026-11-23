@@ -63,7 +63,7 @@
         if (old0) { Object.keys(old0).forEach(function (k) { delete old0[k]; }); Object.assign(old0, v); } else X.assets.push(v);
       } else if (kind === 'give') {
         var g = X.env.filter(function (x) { return x.id === S.edit; })[0], a2 = amt(), d2 = val('fDate'), ps = val('fPerson');
-        if (!a2) throw new Error('금액을 숫자로 입력해 주시길 바랍니다'); if (!okDate(d2)) throw new Error('날짜를 선택해 주시길 바랍니다'); if (!ps) throw new Error('누구와 주고받았는지 입력해 주시길 바랍니다');
+        if (!a2) throw new Error('금액을 숫자로 입력해 주시길 바랍니다'); if (!okDate(d2)) throw new Error('날짜를 선택해 주시길 바랍니다'); if (!ps) throw new Error('상대방을 입력해 주시길 바랍니다');
         var ch = { direction: val('fDir'), person: ps.slice(0, 30), amount: a2, event_date: d2, memo: val('fMemo') || null };
         var rg = await sb.from('envelope_entries').update(ch).eq('id', g.id).select().single(); if (rg.error) throw rg.error; Object.assign(g, rg.data); await lpSave(g.id);
       } else if (kind === 'biz') {
@@ -127,7 +127,7 @@
   }
   /* 삭제 · 끝내기: 이용자가 「삭제」를 두 번 눌렀을 때만 */
   /* 휴지통(2026-11-23 대표 「개선 필요한 건 다」 — 지운 기록을 되살릴 길): 이 기기에서 지운 기록의 사본을 이 기기에만 30일 보관(localStorage, 계정마다 따로).
-     서버에는 따로 남기지 않음(처리방침의 「삭제하면 바로 지움」 그대로). 되살리기는 이용자가 누를 때만 — 같은 값으로 다시 저장 */
+     서버에는 따로 남기지 않음(처리방침의 「삭제하면 바로 지움」 그대로). 복원는 이용자가 누를 때만 — 같은 값으로 다시 저장 */
   var TRASH_DAYS = 30, TRASH_MAX = 200;
   function trashKey() { return 'semteo.trash.' + (UID || 'x'); }
   function trashList() { var L = []; try { L = JSON.parse(localStorage.getItem(trashKey()) || '[]') || []; } catch (e) {} var lim = Date.now() - TRASH_DAYS * 864e5; return L.filter(function (x) { return x && x.at > lim && x.v; }); }
@@ -143,10 +143,10 @@
   function sheetTrash() {
     var L = trashList();
     openSheet('<span class="grip"></span><div class="sh-h"><b>휴지통</b>' + XB + '</div>'
-      + '<span class="sub">이 기기에서 지운 기록을 ' + TRASH_DAYS + '일 동안 보관합니다. 다른 기기에서 지운 기록은 그 기기의 휴지통에 있습니다. 「되살리기」를 누르면 삭제하기 전 그대로 다시 저장합니다.</span>'
+      + '<span class="sub">이 기기에서 지운 기록을 ' + TRASH_DAYS + '일 동안 보관합니다. 다른 기기에서 지운 기록은 그 기기의 휴지통에 있습니다. 「복원」을 누르면 삭제하기 전 그대로 다시 저장합니다.</span>'
       + (L.length ? '<div class="list">' + L.map(function (x, i) { var left = Math.max(1, Math.ceil((x.at + TRASH_DAYS * 864e5 - Date.now()) / 864e5)), v = x.v || {};
           return '<div class="li" style="gap:10px"><span class="t"><b style="font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + trashLabel(x) + '</b><span class="sub">' + (TRASH_KN[x.k] || '기록') + (x.ctx ? ' · ' + esc(x.ctx) : '') + (v.date || v.entry_date ? ' · ' + esc(String(v.date || v.entry_date).slice(0, 10)) : '') + ' · ' + left + '일 남음</span></span>'
-            + (trashAmt(x) ? '<b style="flex:none">' + trashAmt(x) + '</b>' : '') + '<button type="button" class="pill" data-untrash="' + i + '" style="flex:none">되살리기</button></div>'; }).join('') + '</div>'
+            + (trashAmt(x) ? '<b style="flex:none">' + trashAmt(x) + '</b>' : '') + '<button type="button" class="pill" data-untrash="' + i + '" style="flex:none">복원</button></div>'; }).join('') + '</div>'
         + '<button type="button" class="lnk" data-trashclr="1" style="align-self:center;color:var(--u-err)">휴지통 비우기(이 기기)</button>'
         : '<span class="sub">비어 있습니다.</span>'));
   }
@@ -156,11 +156,11 @@
     try {
       if (x.k === 'book') { if (X.book.some(function (r) { return r.id === v.id; })) throw new Error('이미 장부에 있습니다'); await syncOp('book', v.id, v); X.book.push(v); }
       else if (x.k === 'asset') { if (X.assets.some(function (r) { return r.id === v.id; })) throw new Error('이미 있습니다'); await syncOp('assets', v.id, v); X.assets.push(v); }
-      else { var T = { give: 'envelope_entries', biz: 'biz_entries', cal: 'ds_calendar_items' }[x.k]; if (!T) throw new Error('되살릴 수 없는 기록입니다');
-        var ins = v; if (x.k === 'biz') { if (!x.pid) throw new Error('되살릴 수 없는 기록입니다'); var pf = X.profiles.filter(function (p) { return p.id === x.pid; })[0]; ins = { user_id: pf ? pf.user_id : UID, profile_id: x.pid, category_id: v.category_id, entry_date: v.entry_date, amount: v.amount, memo: v.memo || null }; }
+      else { var T = { give: 'envelope_entries', biz: 'biz_entries', cal: 'ds_calendar_items' }[x.k]; if (!T) throw new Error('복원할 수 없는 기록입니다');
+        var ins = v; if (x.k === 'biz') { if (!x.pid) throw new Error('복원할 수 없는 기록입니다'); var pf = X.profiles.filter(function (p) { return p.id === x.pid; })[0]; ins = { user_id: pf ? pf.user_id : UID, profile_id: x.pid, category_id: v.category_id, entry_date: v.entry_date, amount: v.amount, memo: v.memo || null }; }
         var r = await sb.from(T).insert(ins).select(x.k === 'biz' ? 'id,category_id,entry_date,amount,memo,created_by' : '*'); if (r.error) throw r.error; var row = (r.data && r.data[0]) || v;
         if (x.k === 'give') X.env.push(row); else if (x.k === 'biz') { if (x.pid === X.pid) X.biz.push(row); } else X.cal.push(row); }
-      L.splice(i, 1); trashSave(L); S.busy = false; sheetTrash(); render(); toast('되살렸습니다');
+      L.splice(i, 1); trashSave(L); S.busy = false; sheetTrash(); render(); toast('복원했습니다');
     } catch (er) { S.busy = false; btn.disabled = false; toast((er && er.message && /[가-힣]/.test(er.message)) ? er.message : /row-level|permission|42501/.test((er && er.message) || '') ? '이 공간에 기록할 권한이 없어 되살리지 못했습니다' : '되살리지 못했습니다'); }
   }
   async function del(kind, btn) {

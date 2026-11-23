@@ -1,4 +1,4 @@
-  /* ---------- AI로 한꺼번에 넣기(2026-11-19 대표 지시: 지출 · 수입 · 주고받은 돈 · 물건 · 사업 매출 · 비용을 한 번에) ----------
+  /* ---------- AI로 한 번에 입력(2026-11-19 대표 지시: 지출 · 수입 · 주고받은 돈 · 물건 · 사업 매출 · 비용을 한 번에) ----------
      가진 파일 + 복사한 명령어를 AI에 올리고, AI가 돌려준 JSON 하나를 붙여 넣으면 종류마다 나눠 보여 주고 「넣기」 한 번으로 모두 새 기록으로 더합니다.
      있던 기록은 고치거나 지우지 않습니다. 같은 날짜 · 금액 · 내용의 기록이 이미 있으면 빼고 넣습니다. */
   var BK = { groups: null, flags: {} };
@@ -62,7 +62,7 @@
       var dv = String(r.direction || r['방향'] || '').trim(), dn = DIRN[o.type] || DIRN['경조사'];
       o.dir = /^(in|받음|빌림|돌려받음)$/.test(dv) || dv === dn[0] ? 'in' : /^(out|보냄|드림|갚음|빌려줌|대신 냄|냄)$/.test(dv) || dv === dn[1] ? 'out' : '';
       o.person = String(r.person || r['누구'] || r['상대'] || '').trim().slice(0, 30);
-      if (!ACC.envelope) o.err = '주고받은 돈을 쓸 수 없는 계정'; else if (!o.date) o.err = '날짜'; else if (!o.amount || o.amount > 1000000000) o.err = '금액'; else if (!o.person) o.err = '누구와'; else if (!o.dir) o.err = '보냄 · 받음';
+      if (!ACC.envelope) o.err = '주고받은 돈을 쓸 수 없는 계정'; else if (!o.date) o.err = '날짜'; else if (!o.amount || o.amount > 1000000000) o.err = '금액'; else if (!o.person) o.err = '상대방'; else if (!o.dir) o.err = '보냄 · 받음';
       if (!o.err) o.dup = X.env.some(function (x) { return x.event_date === o.date && +x.amount === o.amount && x.person === o.person && x.direction === o.dir; });
       o.label = o.person + ' · ' + o.type + ' ' + (o.dir === 'in' ? dn[0] : dn[1]);
     } else if (g === 'asset') {
@@ -83,9 +83,9 @@
   }
   function sheetBulk(text) {
     BK.groups = null;
-    openSheet('<span class="grip"></span><div class="sh-h"><b>AI로 한꺼번에 넣기</b>' + XB + '</div>'
+    openSheet('<span class="grip"></span><div class="sh-h"><b>AI로 한 번에 입력</b>' + XB + '</div>'
       + '<span class="sub">지출 · 수입 · 주고받은 돈 · 물건 · 사업 매출 · 비용을 한 번에 넣습니다.</span>'
-      + '<ol class="bk-steps"><li><b>명령어 복사</b><span>아래 단추를 누릅니다</span></li><li><b>AI에 올리기</b><span>가지고 있는 파일(엑셀 · 카드 내역 · 사진 · 메모)과 복사한 명령어를 함께 AI에 올립니다</span></li><li><b>결과 붙여 넣기</b><span>AI가 돌려준 결과(.json)를 붙여 넣고 「넣기」를 누르면 완료됩니다</span></li></ol>'
+      + '<ol class="bk-steps"><li><b>명령어 복사</b><span>아래 단추를 누릅니다</span></li><li><b>AI 도구에 첨부</b><span>가지고 있는 파일(엑셀 · 카드 내역 · 사진 · 메모)과 복사한 명령어를 함께 AI 도구에 첨부합니다</span></li><li><b>결과 붙여 넣기</b><span>AI가 돌려준 결과(.json)를 붙여 넣고 「등록」을 누르면 완료됩니다</span></li></ol>'
       + '<div class="grid2"><button type="button" class="btn ghost" data-bkcopy="1">명령어 복사</button><button type="button" class="btn" data-bkfile="1">결과 파일 선택</button></div><input type="file" id="bkFile" accept=".json,.txt,application/json,text/plain" hidden>'
       + '<textarea id="bkText" rows="5" placeholder="AI가 돌려준 결과를 여기에 붙여 넣습니다" style="font-family:ui-monospace,Menlo,monospace;font-size:12.5px">' + esc(text || '') + '</textarea>'
       + '<button type="button" class="btn" data-bkcheck="1">확인하기</button>'
@@ -103,12 +103,12 @@
       total += ok.length; var sum = ok.reduce(function (s, r) { return s + (r.amount || 0); }, 0);
       return '<div class="bk-g"><div class="row"><b style="font-size:15px">' + k[1] + '</b><b class="bk-n">' + ok.length + '건' + (sum ? ' · ' + W(sum) : '') + '</b></div>'
         + ok.slice(0, 3).map(function (r) { return '<div class="bk-r"><span>' + esc(r.date ? dLabel(r.date) : '') + '</span><span class="bk-l">' + esc(r.label || '') + '</span><span>' + (r.amount ? W(r.amount) : '') + '</span></div>'; }).join('')
-        + (ok.length > 3 ? '<span class="sub">그 밖에 ' + (ok.length - 3) + '건</span>' : '')
+        + (ok.length > 3 ? '<span class="sub">외 ' + (ok.length - 3) + '건</span>' : '')
         + (dup ? '<span class="sub">이미 있는 기록과 같아 뺌 ' + dup + '건</span>' : '')
         + (bad.length ? '<span class="sub" style="color:var(--u-bad,var(--s-give))">읽지 못해 뺌 ' + bad.length + '건 — ' + esc(bad.slice(0, 3).map(function (r) { return r.err; }).join(' / ')) + '</span>' : '') + '</div>';
     }).join('');
     if (p.unknown.length) html += '<span class="sub">알 수 없는 종류라 뺌: ' + esc(p.unknown.join(', ')) + '</span>';
-    out.innerHTML = (html || '<div class="note"><span>넣을 기록이 없습니다.</span></div>') + (total ? '<button type="button" class="btn" data-bkgo="1">' + total + '건 넣기</button>' : '');
+    out.innerHTML = (html || '<div class="note"><span>넣을 기록이 없습니다.</span></div>') + (total ? '<button type="button" class="btn" data-bkgo="1">' + total + '건 등록</button>' : '');
     try { out.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {}
   }
   async function bulkGo(btn) {

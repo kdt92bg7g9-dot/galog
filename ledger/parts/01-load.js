@@ -149,7 +149,7 @@
           : '<span class="sub">아직 연결된 가족이 없습니다. 공간을 만든 뒤 「함께 쓰는 사람」의 「+ 추가하기」로 사람을 더하시길 바랍니다.</span>')
         + '<span class="sub">고른 사람이 「내 장부 보여 주기」를 켠 장부만 이 공간에 모입니다. 내 장부는 「나」에 그대로 있습니다.</span>';
     } else if (sp.kind === 'store') {
-      body += bizProfs().length ? F('fBizP', '이어 둘 사업장', '<select id="fBizP" class="sel">' + bizProfs().map(function (p) { return '<option value="' + esc(p.id) + '"' + (p.id === sp.biz ? ' selected' : '') + '>' + esc(p.name || '사업장') + '</option>'; }).join('') + '</select>') : '<span class="sub">아직 사업장이 없습니다. 공간을 만든 뒤 사업장을 만들 수 있습니다.</span>';
+      body += bizProfs().length ? F('fBizP', '연결할 사업장', '<select id="fBizP" class="sel">' + bizProfs().map(function (p) { return '<option value="' + esc(p.id) + '"' + (p.id === sp.biz ? ' selected' : '') + '>' + esc(p.name || '사업장') + '</option>'; }).join('') + '</select>') : '<span class="sub">아직 사업장이 없습니다. 공간을 만든 뒤 사업장을 만들 수 있습니다.</span>';
     }
     openSheet('<span class="grip"></span><div class="sh-h"><b>' + (id ? SPKIND[sp.kind] + ' 공간 수정' : SPKIND[sp.kind] + ' 공간 만들기') + '</b>' + XB + '</div>' + body
       + '<button type="button" class="btn" data-spsave="1">' + (id ? '저장' : '만들기') + '</button>'

@@ -53,7 +53,7 @@
         + '<span style="flex:1;display:flex;flex-direction:column"><b style="font-size:17px">' + c.name + '</b><span class="sub">' + esc(r[2]) + '</span></span><b style="font-size:15px">' + W(r[1]) + '</b></button>'; }).join('')
       + '<p class="sub" style="text-align:center;margin:0">공간마다 기록은 섞이지 않고, 「전체」에서만 합쳐 봅니다.</p><button type="button" class="lnk" data-look="1" style="align-self:center;color:var(--u-ink);text-decoration:underline">공간 그림 · 색 · 함께 쓰는 사람 ›</button>', true);
   }
-  /* 서비스 바꾸기(2026-11-19 대표 지시: 위쪽 「가계부 by 가록」를 누르면 다른 서비스로) */
+  /* 서비스 바꾸기(2026-11-19 대표 지시: 위쪽 「가계부 by 가록」을 누르면 다른 서비스로) */
   function sheetSvc() {
     var o = [['', '장부', '지금 보고 있는 화면', 'var(--s-me)', 'ㅈㅂ'], ['/pet/', '돌봄 · 반려동물', '건강 · 산책 · 투약 기록', 'var(--u-acc)', 'ㄷㅂ', '반려동물'], ['/baby/', '돌봄 · 육아', '아기 · 예비 엄마 기록', 'var(--u-acc)', 'ㄷㅂ', '육아'], ['/cv/#/admin', '이력서', '경력 · 포트폴리오 기록', '#5F6E1E', 'ㅇㄹㅅ'], ['/workout/', '스포츠', '운동 · 식사 · 몸 상태 기록', '#9A3D2B', 'ㅅㅍㅊ']];
     openSheet('<span class="grip"></span><div class="sh-h"><b>어디로 가시겠습니까?</b>' + XB + '</div>' + o.filter(function (x) { var em = /^\/(cv|workout)\//.exec(x[0]); return !(em && ((Date.now() >= Date.parse('2026-12-19T00:00:00+09:00')) || !(window.DS_ENDING && window.DS_ENDING.ok(em[1])))); }).map(function (x) {
@@ -62,7 +62,7 @@
   }
   function sheetAdd() {
     var o = [['book:expense', '지출', '내 장부에 남습니다', 'var(--s-me)'], ['book:income', '수입', '월급 · 용돈 · 환급', 'var(--u-ok)'], ['give', '주고받은 돈', '경조사 · 빌린 돈 · 대신 낸 돈 · 용돈 · 선물', 'var(--s-give)'], ['newasset', '물건 · 자산 등록', '보유 물건 · 통장 · 고정비', 'var(--s-me)'], ['plancost', '계획 지출', '선택한 계획의 지출로', 'var(--s-plan)'], ['biz', '사업 매출 · 비용', X.pid ? '사업 장부에 남습니다' : '사업장이 있어야 합니다', 'var(--s-store)']].filter(function (x) { return x[0] === 'give' ? ACC.envelope : x[0] === 'plancost' ? ACC.project : x[0] === 'biz' ? ACC.business : true; });
-    openSheet('<span class="grip"></span><div class="sh-h"><b>무엇을 기록하시겠습니까?</b>' + XB + '</div><button type="button" class="opt" data-bulk="1"><i class="dot" style="background:var(--u-acc)"></i><span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16.5px">AI로 한꺼번에 넣기</b><span class="sub">가진 파일과 명령어를 AI에 올리고 결과만 붙여 넣기</span></span></button>' + o.map(function (x) {
+    openSheet('<span class="grip"></span><div class="sh-h"><b>무엇을 기록하시겠습니까?</b>' + XB + '</div><button type="button" class="opt" data-bulk="1"><i class="dot" style="background:var(--u-acc)"></i><span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16.5px">AI로 한 번에 입력</b><span class="sub">가진 파일과 명령어를 AI 도구에 첨부하고 결과를 붙여 넣기</span></span></button>' + o.map(function (x) {
       return '<button type="button" class="opt" ' + (x[0] === 'newasset' ? 'data-newasset="1"' : 'data-form="' + x[0] + '"') + '><i class="dot" style="background:' + x[3] + '"></i><span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16.5px">' + x[1] + '</b><span class="sub">' + x[2] + '</span></span></button>'; }).join(''));
   }
   var F = function (id, label, input) { return '<div class="fld"><label for="' + id + '">' + label + '</label>' + input + '</div>'; };

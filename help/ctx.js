@@ -165,7 +165,7 @@
         $$(a.s).forEach(function (el) {
           if (a.txt && (el.textContent || '').indexOf(a.txt) < 0) return;
           if (a.eq && (el.textContent || '').replace(/\s+/g, ' ').trim() !== a.eq) return;
-          if (el.closest('#ds-hp,.ds-chi,[data-no-help]')) return;   // 체크리스트처럼 다른 기능 단추를 모아 둔 곳에는 그 기능의 ⓘ 를 달지 않음
+          if (el.closest('#ds-hp,.ds-chi,[data-no-help],.quick,.sf-do-g')) return;   // 체크리스트처럼 다른 기능 단추를 모아 둔 곳에는 그 기능의 ⓘ 를 달지 않음
           if (el.hasAttribute('data-chi-done')) {   // 한 요소에 하나만 — 화면이 글만 다시 그려 ⓘ 가 사라졌으면 다시 답니다
             var had = el.getAttribute('data-chi-done'), ok = el.querySelector(':scope > .ds-chi') || (el.nextElementSibling && el.nextElementSibling.classList.contains('ds-chi'));
             if (ok || had !== k) return;
@@ -307,7 +307,7 @@
     /* 접고 펼치는 칸 */
     function sec(k, title, body, dflt) { if (!body) return ''; var o = op[k] === undefined ? dflt : op[k]; return '<details data-k="' + k + '"' + (o ? ' open' : '') + '><summary>' + title + '</summary><div class="dc">' + body + '</div></details>'; }
     h += '<div style="margin-top:18px">';
-    h += sec('when', '언제 쓰나요', n.when ? '<p style="margin:0">' + esc(n.when) + '</p>' : '', false);
+    h += sec('when', '사용 시점', n.when ? '<p style="margin:0">' + esc(n.when) + '</p>' : '', false);
     h += sec('fields', '입력하는 항목', n.fields && n.fields.length ? '<dl>' + n.fields.map(function (f) { return '<dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd>'; }).join('') + '</dl>' : '', false);
     h += sec('links', '다른 기능과 연결', n.links && n.links.length ? n.links.map(function (l) { var lid = full(l[0], sv); if (!node(lid)) return ''; return '<div class="lk">' + chip(lid) + '<span>' + esc(l[1] || node(lid).d) + '</span></div>'; }).join('') : '', false);
     h += sec('fix', '자주 생기는 문제', n.trouble && n.trouble.length ? n.trouble.map(function (q) { return '<p class="q">' + esc(q[0]) + '</p><p style="margin:2px 0 0">' + esc(q[1]) + '</p>'; }).join('') : '', false);

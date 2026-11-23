@@ -1,3 +1,7 @@
+## v3.53.413 — Clearer words, simpler screens (2026-11-23)
+
+- When adding an expense or income, just check the ledgers to record in under “Ledger to record in”. Wording across the app is now more precise (e.g. Comments · Join · View only), and dashboards focus on Quick entry and Frequently used buttons. Sheets no longer overlap the phone's status bar.
+
 ## v3.53.412 — App lock (2026-11-23)
 
 - In the iPhone app, you can now lock Galog with Face ID. Turn it on or off under My account › App lock. Your face data is checked by your phone and never sent to Galog.

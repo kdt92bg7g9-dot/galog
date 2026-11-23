@@ -165,7 +165,8 @@ body>p.sub{font-size:15px!important;max-width:1080px;margin-bottom:8px!important
 body>.card{max-width:720px!important;width:100%;border-radius:22px!important;box-sizing:border-box}
 </style>
 <script src="/datasmith-mecolor.js?v=deefb52d5d"></script>
-<link rel="stylesheet" href="/garok-colors.css?v=6f87bb0889" data-garok-colors="1"></head>
+<link rel="stylesheet" href="/garok-colors.css?v=6f87bb0889" data-garok-colors="1"><link rel="stylesheet" href="/datasmith-fit.css">
+</head>
 <body>
 <a class="brand rise" href="/" aria-label="가록 홈"><span class="ds-logo lg-dk k-mark" style="--h:20px"><img src="/brand/mark.svg?v=e29b7a0b7f" alt="가록"></span><span class="ds-logo lg-lt k-mark" style="--h:20px"><img src="/brand/mark.svg?v=e29b7a0b7f" alt="가록"></span></a>
 <div class="tag rise">가록 — 흩어진 기록을 한곳에, 함께 관리하는 공간</div>
@@ -276,7 +277,7 @@ body>.card{max-width:720px!important;width:100%;border-radius:22px!important;box
   <h2>샘플로 둘러보기</h2>
   <p class="sub">서비스를 처음 써 보는데 빈 화면이 낯설다면, 체험용 샘플을 넣어 보시길 바랍니다. 가짜 데이터 약 2,500건이 한 번에 들어갑니다. 마음에 안 들면 「샘플 삭제」 한 번으로 모두 사라집니다.</p>
   <p class="sub" style="margin-top:8px">샘플에는 장부 · 돌봄 · 이력서 · 스포츠 · 사업 · 주고받은 돈이 들어 있습니다. 이름과 연락처, 금액은 모두 지어낸 것입니다.</p>
-  <div class="row"><button class="primary" id="btn-sample-seed" type="button">샘플 넣기</button><button id="btn-sample-clear" type="button">샘플 삭제</button></div>
+  <div class="row"><button class="primary" id="btn-sample-seed" type="button">예시 입력</button><button id="btn-sample-clear" type="button">샘플 삭제</button></div>
   <div class="msg" id="sample-msg" role="status" style="white-space:pre-line"></div>
   <p class="sub" style="margin-top:12px">· 내 실제 기록은 건드리지 않습니다. 샘플로 들어간 것만 지웁니다.<br>· 통합 백업에는 샘플도 함께 담깁니다. 지우고 백업하면 깨끗합니다.<br>· 돌봄은 화면을 새로고침해야 보입니다.</p>
 </div>
@@ -486,7 +487,7 @@ $('btn-del').onclick=async function(){
   if(r.error){say('탈퇴를 처리하지 못했습니다 — '+r.error.message+' (다만 이 이메일은 7일간 재가입·로그인이 막힙니다)',false);return}
   var hd=await sb.rpc('hard_delete_auth_user',{p_uid:u.id});
   if(hd.error){say('계정을 삭제하지 못했습니다 — '+hd.error.message+' (기록은 남아 있고, 이 이메일의 로그인·재가입은 7일간 막힙니다)',false);return}
-  await sb.auth.signOut();localStorage.removeItem('pet.session.v2');alert('탈퇴가 끝났습니다.');location.replace('/');
+  await sb.auth.signOut();localStorage.removeItem('pet.session.v2');alert('탈퇴를 완료했습니다.');location.replace('/');
 };
 </script>
 
@@ -567,7 +568,7 @@ $('btn-del').onclick=async function(){
       try{var dlo=obj&&obj.device_local&&obj.device_local.items,dr=0;if(dlo&&typeof dlo==='object'){Object.keys(dlo).forEach(function(k){if(/^(ds\.walkroute\.|ds\.walkimg\.|wk-route\.|wk-route-idx$)/.test(k)&&typeof dlo[k]==='string'&&localStorage.getItem(k)===null){try{localStorage.setItem(k,dlo[k]);dr++}catch(eQ){}}});if(dr)phR+=' 산책·운동 코스 '+dr+'건을 이 기기에 되돌렸습니다.'}}catch(eDl){}
       var msg,okFlag;
       if(hadRes){msg='장부와 돌봄 데이터는 복원했지만, 이력서 데이터는 복원하지 못했습니다. 백업 파일은 잘 보관해 두시고'+LINK+'에 문의해 주시길 바랍니다.';okFlag=false;}
-      else{msg='복원이 끝났습니다.'+bizNote+wkNote+envNote+phR;okFlag=!(bizNote||wkNote||envNote);}
+      else{msg='복원을 완료했습니다.'+bizNote+wkNote+envNote+phR;okFlag=!(bizNote||wkNote||envNote);}
       m(msg,okFlag);
     }catch(e){m('복원하지 못했습니다 — '+e.message,false);}
   };
@@ -719,7 +720,7 @@ $('btn-del').onclick=async function(){
         localStorage.removeItem('datasmith.pending');
         /* 구글로 가입한 경우: 가입 화면에서 받은 약관 동의를 계정 정보에 저장(이메일 가입은 가입할 때 이미 저장됨) */
         if(pend.consent&&!(u.user_metadata&&u.user_metadata.consent)){try{await sb2.auth.updateUser({data:{consent:pend.consent}})}catch(e){}}
-        var wel=pend.sso?'가입이 끝났습니다. ':'';
+        var wel=pend.sso?'가입을 완료했습니다. ':'';
         var hasM=false,goHome=false;
         if(pend.sso){try{var mq=await sb2.rpc('my_membership');hasM=!!(mq&&mq.data&&mq.data.tier)}catch(e){}}
         if(hasM){ mmsg('이미 가입된 계정입니다. 로그인했습니다.',true); }
@@ -802,7 +803,7 @@ $('btn-del').onclick=async function(){
 (function(){
   var sbx=window.__dsSb||sb;
   var SV=[['asset', '장부',1],['pet', '돌봄 · 반려동물',1]];
-  var ASTIP=' <button type="button" class="dsi" aria-label="장부 함께 쓰기 두 가지의 차이 설명 보기" aria-expanded="false" data-tip="<b>공간 초대 · 장부의 가족 · 사업 공간</b><br>「우리 가족」 같은 공간 하나에 사람을 초대해 그 공간 장부만 함께 기록합니다. 내 「나」 장부는 「내 장부에서 공유」로 고른 기록만 올라갑니다.<br><br><b>계정 연결의 장부 스위치 · 내 계정 › 함께 쓰기</b><br>예전 방식입니다. 켜면 내 장부 전체를 그 사람에게 보여 주고(보기만), 공간과는 상관이 없습니다. 돌봄 함께 쓰기 · 주고받은 돈 공유는 이 연결을 씁니다.">i</button>';   /* 2026-11-20 대표 「이 설명을 i 버튼으로」 — 장부의 famMemCard ⓘ 와 같은 글 */   /* 2026-11-19 대표 지시(화면 캡처에 표시) — 함께 쓰기는 가계부 · 펫케어 · 스포츠만(매출·손익 · 홈 캘린더 줄은 뺌, 켜 둔 공유는 그대로) */
+  var ASTIP=' <button type="button" class="dsi" aria-label="장부 함께 쓰기 두 가지의 차이 설명 보기" aria-expanded="false" data-tip="<b>공간 초대 · 장부의 가족 · 사업 공간</b><br>「우리 가족」 같은 공간 하나에 사람을 초대해 그 공간 장부만 함께 기록합니다. 내 「나」 장부는 「내 장부에서 공유」로 고른 기록만 올라갑니다.<br><br><b>계정 연결의 장부 스위치 · 내 계정 › 함께 쓰기</b><br>예전 방식입니다. 켜면 내 장부 전체를 그 사람에게 보여 주고(보기 전용), 공간과는 상관이 없습니다. 돌봄 함께 쓰기 · 주고받은 돈 공유는 이 연결을 씁니다.">i</button>';   /* 2026-11-20 대표 「이 설명을 i 버튼으로」 — 장부의 famMemCard ⓘ 와 같은 글 */   /* 2026-11-19 대표 지시(화면 캡처에 표시) — 함께 쓰기는 가계부 · 펫케어 · 스포츠만(매출·손익 · 홈 캘린더 줄은 뺌, 켜 둔 공유는 그대로) */
   var EWSV=['everwalk','무지개 산책 (Everwalk)',1],ewOk=false;
   var CALSV=['calendar','홈 캘린더 (내가 넣은 일정)',1],calOk=false,CAL_HIDE=true;   /* 캘린더 공유(SQL 1123): 서버가 준비된 경우에만 스위치를 보입니다 */   /* 항목 이름은 한글 먼저(영어를 몰라도 알 수 있게), 순서는 A·P·W·B */
   var BM=[['report','대시보드·보고서'],['entry','매출·비용 입력'],['inv','재고'],['fix','고정비'],['asset','자산·감가상각'],['tax','세금 계산'],['ar','거래처·미수/미지급'],['goal','월 목표'],['cats','항목 관리']],BL={none:'없음',view:'보기',edit:'편집'};

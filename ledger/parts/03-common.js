@@ -147,7 +147,7 @@
       + '<div class="row" style="font-size:13px"><span><i class="dot" style="background:' + ca + '"></i> ' + la + ' <b>' + W(a) + '</b></span><span><i class="dot" style="background:' + cb + '"></i> ' + lb + ' <b>' + W(b) + '</b></span></div></div>';
   }
   function giveRowBtn(r) { var g = gType(r), kn = g === '경조사' ? eKindName(r) : g;
-    var lk = r._sh ? ' · ' + esc(r._sh) + ' 님 기록 · 보기만' : (function () { var ps = (X.glinks || []).filter(function (l) { return l.entry_id === r.id && l.status !== 'declined'; }); return ps.length ? ' · ' + ps.map(function (l) { return esc(l.peer_name) + (l.status === 'pending' ? ' 승인 대기' : ' 함께 봄'); }).join(', ') : ''; })();
+    var lk = r._sh ? ' · ' + esc(r._sh) + ' 님 기록 · 보기 전용' : (function () { var ps = (X.glinks || []).filter(function (l) { return l.entry_id === r.id && l.status !== 'declined'; }); return ps.length ? ' · ' + ps.map(function (l) { return esc(l.peer_name) + (l.status === 'pending' ? ' 승인 대기' : ' 함께 봄'); }).join(', ') : ''; })();
     return editBtn('data-egive', r.id, esc(r.person), esc(kn) + ' · ' + (DIRN[g] || DIRN['경조사'])[r.direction === 'in' ? 0 : 1] + lk, '<b class="' + (r.direction === 'in' ? 'pos' : '') + '" style="flex:none">' + (r.direction === 'in' ? '+' : '−') + W(r.amount) + '</b>', badge(r.person, r.person)); }
   function giveSum(rs) { var o = 0, i = 0; rs.forEach(function (r) { if (r.direction === 'in') i += +r.amount || 0; else o += +r.amount || 0; }); return inOut(o, i); }
   function giveSplit(rs) { var o = 0, i = 0; rs.forEach(function (r) { if (r.direction === 'in') i += +r.amount || 0; else o += +r.amount || 0; }); return splitBar(i, o, '받은 돈', '보낸 돈', 'var(--u-ok)', 'var(--s-give)'); }
@@ -176,7 +176,7 @@
     /* 2026-11-22 대표 「1이 안 뜸」: 처음 열 때 본 공간의 개수만 불러와, 다른 공간으로 옮기면 그 공간 장부의 말풍선 개수가 비어 있었음 — 처음 보는 장부면 한 번 더 불러옴 */
     if (NOTE.on !== false && !NOTE.cnt[nk0]) { NOTE.tried = NOTE.tried || {}; if (!NOTE.tried[nk0]) { NOTE.tried[nk0] = 1; setTimeout(function () { noteCounts(true).then(function () { if (NOTE.cnt[nk0]) render(); }); }, 30); } }
     var c = ((NOTE.cnt[nk0] || {})[rec]) || null, op = c ? +c.open || 0 : 0, al = c ? +c.all || 0 : 0;
-    return '<button type="button" class="nbub' + (al ? ' has' : '') + (op ? ' open' : '') + '" data-note="' + esc([scope, owner || '', profile || '', rec].join('|')) + '" data-nlabel="' + esc(String(label || '기록').slice(0, 40)) + '" aria-label="' + esc(String(label || '기록')) + ' 말풍선' + (al ? ' ' + al + '개' + (op ? ', 해결 전 ' + op + '건' : '') : ' 남기기') + '">'
+    return '<button type="button" class="nbub' + (al ? ' has' : '') + (op ? ' open' : '') + '" data-note="' + esc([scope, owner || '', profile || '', rec].join('|')) + '" data-nlabel="' + esc(String(label || '기록').slice(0, 40)) + '" aria-label="' + esc(String(label || '기록')) + ' 댓글' + (al ? ' ' + al + '개' + (op ? ', 해결 전 ' + op + '건' : '') : ' 남기기') + '">'
       + '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>' + (al ? '<b>' + al + '</b>' : '') + '</button>';
   }
   function noteWrap(nb, row) { return nb ? '<div class="nrow">' + row + nb + '</div>' : row; }
@@ -197,9 +197,9 @@
   function nHref(t) { return '/ledger/?note=' + encodeURIComponent([t.scope, t.owner || '', t.profile || '', t.rec].join('|')); }
   async function sheetNote(v, label) {
     var t = nParse(v); if (!t.rec) return; S.note = { t: t, label: label || S.note && S.note.label || '기록', men: [] };
-    openSheet('<span class="grip"></span><div class="sh-h"><b>말풍선</b>' + XB + '</div><span class="sub">불러오는 중입니다</span>');
+    openSheet('<span class="grip"></span><div class="sh-h"><b>댓글</b>' + XB + '</div><span class="sub">불러오는 중입니다</span>');
     var q = await Promise.all([sb.rpc('ds_note_list', { p_scope: t.scope, p_owner: t.owner, p_profile: t.profile, p_record: t.rec }), sb.rpc('ds_note_people', { p_scope: t.scope, p_owner: t.owner, p_profile: t.profile })]);
-    if (q[0].error) { closeSheet(); toast('말풍선을 불러오지 못했습니다'); return; }
+    if (q[0].error) { closeSheet(); toast('댓글을 불러오지 못했습니다'); return; }
     var L = q[0].data || [], ppl = (q[1].data || []).filter(function (p) { return !p.me; }); S.note.ppl = ppl;
     var roots = L.filter(function (n) { return !n.parent; }).sort(function (a, b) { return (a.resolved_at ? 1 : 0) - (b.resolved_at ? 1 : 0) || (a.created_at < b.created_at ? 1 : -1); });
     var when = function (d) { try { var x = new Date(d); return (x.getMonth() + 1) + '.' + x.getDate() + ' ' + pad(x.getHours()) + ':' + pad(x.getMinutes()); } catch (e) { return ''; } };
@@ -209,12 +209,12 @@
         return '<div class="card nthr' + (done ? ' done' : '') + '" style="gap:8px">' + '<div class="row"><span class="tag" style="' + (done ? 'color:var(--u-ok);background:color-mix(in srgb,var(--u-ok) 14%,transparent)' : 'color:var(--sp);background:var(--sp-soft)') + '">' + (done ? '해결됨' : '해결 전') + '</span>'
           + '<button type="button" class="pill" data-nres="' + r.id + '" data-ndone="' + (done ? '0' : '1') + '">' + (done ? '다시 열기' : '해결') + '</button></div>'
           + msg(r) + rep.map(msg).join('') + (done ? '<span class="sub">' + esc(r.resolved_by || '') + ' 님이 해결로 표시했습니다</span>' : '<div class="nin"><input type="text" maxlength="500" data-nreply="' + r.id + '" placeholder="답글 남기기" aria-label="답글"><button type="button" class="pill" data-nsend="' + r.id + '">보내기</button></div>') + '</div>'; }).join('')
-      : '<span class="sub">아직 말풍선이 없습니다. 「왜 샀는지」처럼 짧게 남겨 두면 나중에 그때 상황을 다시 볼 수 있습니다. 함께 보는 사람은 @로 불러 알림을 보낼 수 있습니다.</span>';
+      : '<span class="sub">아직 댓글이 없습니다. 「왜 샀는지」처럼 짧게 남겨 두면 나중에 그때 상황을 다시 볼 수 있습니다. 함께 보는 사람에게 @로 알림을 보낼 수 있습니다.</span>';
     openSheet('<span class="grip"></span><div class="sh-h"><b>' + esc(S.note.label) + '</b>' + XB + '</div>' + html
-      + '<div class="card" style="gap:8px"><b style="font-size:15px">새 말풍선</b>'
-      + (ppl.length ? '<div class="chips" role="group" aria-label="부를 사람">' + ppl.map(function (p) { return '<button type="button" data-nmen="' + p.id + '" aria-pressed="false">@' + esc(p.label) + '</button>'; }).join('') + '</div>' : '<span class="sub">' + (t.scope === 'proj' ? '나만 보는 메모로 남습니다. 계획에 함께할 사람을 부르면 @로 부를 수 있습니다.' : '나만 보는 메모로 남습니다. 가족에게 장부를 보여 주면 @로 부를 수 있습니다.') + '</span>')
-      + '<textarea id="nNew" maxlength="500" rows="3" placeholder="' + (ppl.length ? '예: @' + esc(ppl[0].label) + ' 이거 어디에 쓴 거야?' : '예: 친구 생일 선물로 산 것') + '" style="width:100%;border-radius:14px;border:1px solid var(--u-hair2);padding:12px;background:var(--u-surf);color:var(--u-ink);font:inherit;font-size:15px;resize:vertical"></textarea>'
-      + '<button type="button" class="btn" data-nsend="new">남기기</button><span class="sub">이 기록을 볼 수 있는 사람만 말풍선을 봅니다. 부른 사람에게는 알림이 갑니다.</span></div>');
+      + '<div class="card" style="gap:8px"><b style="font-size:15px">새 댓글</b>'
+      + (ppl.length ? '<div class="chips" role="group" aria-label="알릴 사람">' + ppl.map(function (p) { return '<button type="button" data-nmen="' + p.id + '" aria-pressed="false">@' + esc(p.label) + '</button>'; }).join('') + '</div>' : '<span class="sub">' + (t.scope === 'proj' ? '나만 보는 메모로 남습니다. 계획에 참여자를 초대하면 @로 알릴 수 있습니다.' : '나만 보는 메모로 남습니다. 가족에게 장부를 보여 주면 @로 알릴 수 있습니다.') + '</span>')
+      + '<textarea id="nNew" maxlength="500" rows="3" placeholder="' + (ppl.length ? '예: @' + esc(ppl[0].label) + ' 예: 이 지출 내용을 확인 부탁드립니다' : '예: 친구 생일 선물로 산 것') + '" style="width:100%;border-radius:14px;border:1px solid var(--u-hair2);padding:12px;background:var(--u-surf);color:var(--u-ink);font:inherit;font-size:15px;resize:vertical"></textarea>'
+      + '<button type="button" class="btn" data-nsend="new">남기기</button><span class="sub">이 기록을 볼 수 있는 사람만 댓글을 봅니다. @로 지정한 사람에게 알림이 갑니다.</span></div>');
   }
   /* 말풍선 @ 부르기 — 「@」를 치면 부를 수 있는 사람이 바로 아래에 뜹니다(2026-11-20 대표 지적 「아무도 안 떠」). 부를 사람이 없으면 그 까닭을 한 줄로 알립니다. */
   function noteAtBox(inp) {
@@ -222,10 +222,10 @@
     var pos = inp.selectionStart == null ? inp.value.length : inp.selectionStart, m = /(^|\s)@([^\s@]*)$/.exec(inp.value.slice(0, pos));
     if (!m) { if (old) old.remove(); return; }
     var q = m[2].toLowerCase(), ppl = S.note.ppl || [], hit = ppl.filter(function (p) { return !q || String(p.label).toLowerCase().indexOf(q) >= 0; });
-    var box = old || document.createElement('div'); box.id = 'nSug'; box.setAttribute('role', 'listbox'); box.setAttribute('aria-label', '부를 사람');
+    var box = old || document.createElement('div'); box.id = 'nSug'; box.setAttribute('role', 'listbox'); box.setAttribute('aria-label', '알릴 사람');
     box.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-radius:14px;border:1px solid var(--u-hair2);background:var(--u-bg)';
     box.innerHTML = hit.length ? hit.map(function (p) { return '<button type="button" class="pill" role="option" data-nsug="' + esc(p.label) + '">@' + esc(p.label) + '</button>'; }).join('')
-      : '<span class="sub" style="margin:0">' + (ppl.length ? '「' + esc(m[2]) + '」에 맞는 사람이 없습니다.' : (S.note.t.scope === 'proj' ? '이 계획을 함께 쓰는 사람이 없어 부를 사람이 없습니다. 계획에 사람을 초대하면 @로 부를 수 있습니다.' : '이 장부를 함께 보는 사람이 없어 부를 사람이 없습니다. 가족 공간에 가족을 초대하면 @로 부를 수 있습니다.')) + '</span>';
+      : '<span class="sub" style="margin:0">' + (ppl.length ? '「' + esc(m[2]) + '」에 맞는 사람이 없습니다.' : (S.note.t.scope === 'proj' ? '이 계획을 함께 쓰는 사람이 없어 알릴 사람이 없습니다. 계획에 사람을 초대하면 @로 알릴 수 있습니다.' : '이 장부를 함께 보는 사람이 없어 알릴 사람이 없습니다. 가족 공간에 가족을 초대하면 @로 알릴 수 있습니다.')) + '</span>';
     box._inp = inp; if (!old) inp.insertAdjacentElement('afterend', box);
   }
   document.addEventListener('input', function (e) { var t = e.target; if (t && (t.id === 'nNew' || (t.hasAttribute && t.hasAttribute('data-nreply')))) noteAtBox(t); });
@@ -285,10 +285,10 @@
   }
   function pinvBox() {
     var L = X.pinv || []; if (!L.length) return '';
-    return '<div class="card hl" style="gap:10px" data-ds-new="2026-11-20"><b style="font-size:15px">함께하자는 계획</b>' + L.map(function (x) {
-      return '<div style="display:flex;flex-direction:column;gap:6px"><span><b>' + esc(x.title) + '</b></span><span class="sub">' + esc(x.from) + ' 님이 불렀습니다 · ' + (x.role === 'view' ? '보기만' : '함께 수정') + (x.due_on ? ' · ' + esc(x.due_on) : '') + '</span>'
-        + '<div class="grid2"><button type="button" class="btn ghost" data-pinv="' + esc(x.id) + '" data-ok="0">거절</button><button type="button" class="btn" style="background:var(--s-plan);color:var(--u-on)" data-pinv="' + esc(x.id) + '" data-ok="1">함께하기</button></div></div>';
-    }).join('') + '<span class="sub">함께하면 그 계획의 할 일 · 지출 · 말풍선을 함께 봅니다. 언제든 나올 수 있습니다.</span></div>';
+    return '<div class="card hl" style="gap:10px" data-ds-new="2026-11-20"><b style="font-size:15px">참여 요청된 계획</b>' + L.map(function (x) {
+      return '<div style="display:flex;flex-direction:column;gap:6px"><span><b>' + esc(x.title) + '</b></span><span class="sub">' + esc(x.from) + ' 님이 초대했습니다 · ' + (x.role === 'view' ? '보기만' : '함께 수정') + (x.due_on ? ' · ' + esc(x.due_on) : '') + '</span>'
+        + '<div class="grid2"><button type="button" class="btn ghost" data-pinv="' + esc(x.id) + '" data-ok="0">거절</button><button type="button" class="btn" style="background:var(--s-plan);color:var(--u-on)" data-pinv="' + esc(x.id) + '" data-ok="1">참여</button></div></div>';
+    }).join('') + '<span class="sub">참여하면 그 계획의 할 일 · 지출 · 댓글을 함께 봅니다. 언제든 나갈 수 있습니다.</span></div>';
   }
   async function pinvAnswer(id, ok) {
     if (S.busy) return; S.busy = true;
@@ -296,8 +296,8 @@
     if (r.error) { toast('처리하지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다'); return; }
     X.pinv = (X.pinv || []).filter(function (x) { return x.id !== id; });
     await load(['proj']); NOTE.proj = null; noteCounts(true);
-    if (ok && r.data && r.data.proj_id && X.proj.some(function (x) { return x.id === r.data.proj_id; })) { S.plan = r.data.proj_id; go('plan'); toast('함께하기 시작했습니다'); }
-    else { render(); toast(ok ? '함께하기 시작했습니다' : '거절했습니다'); }
+    if (ok && r.data && r.data.proj_id && X.proj.some(function (x) { return x.id === r.data.proj_id; })) { S.plan = r.data.proj_id; go('plan'); toast('계획에 참여했습니다'); }
+    else { render(); toast(ok ? '계획에 참여했습니다' : '거절했습니다'); }
   }
   function pmemLoad(pid, force) {
     S.PMEM = S.PMEM || {};
@@ -308,14 +308,14 @@
   function pmemBox(p) {
     pmemLoad(p.id); var M = S.PMEM[p.id];
     if (!M || M.err) return '';
-    if (M.wait) return '<div class="card"><b style="font-size:15px">함께하는 사람</b><span class="sub">불러오는 중입니다</span></div>';
+    if (M.wait) return '<div class="card"><b style="font-size:15px">참여자</b><span class="sub">불러오는 중입니다</span></div>';
     var own = M.me === 'owner', L = (M.members || []), mine = L.filter(function (m) { return m.self; })[0];
     var chip = function (name, sub) { return '<span class="chip" style="display:inline-flex;flex-direction:column;align-items:flex-start;gap:0;padding:8px 12px;background:var(--s-plan-soft);color:var(--u-ink)"><b style="font-size:14px">' + esc(name) + '</b><span class="sub" style="font-size:12px">' + sub + '</span></span>'; };
-    return '<div class="card" style="gap:10px" data-ds-new="2026-11-20"><div class="row"><b style="font-size:15px">함께하는 사람</b>' + (own ? '<button type="button" class="lnk" data-ppeople="' + p.id + '">+ 함께할 사람</button>' : '') + '</div>'
+    return '<div class="card" style="gap:10px" data-ds-new="2026-11-20"><div class="row"><b style="font-size:15px">참여자</b>' + (own ? '<button type="button" class="lnk" data-ppeople="' + p.id + '">+ 참여자 추가</button>' : '') + '</div>'
       + '<div style="display:flex;flex-wrap:wrap;gap:8px">' + chip(M.owner + (own ? ' (나)' : ''), '만든 사람')
       + L.map(function (m) { return chip(m.name + (m.self ? ' (나)' : ''), m.status === 'pending' ? '답을 기다리는 중' : m.role === 'view' ? '보기만' : '함께 수정'); }).join('') + '</div>'
-      + (L.length ? '<span class="sub">함께하는 사람은 이 계획의 할 일 · 지출 · 말풍선을 함께 봅니다.</span>' : (own ? '<span class="sub">가족이나 함께 준비하는 사람을 부르면 할 일과 지출을 같이 챙길 수 있습니다.</span>' : ''))
-      + (!own && mine ? '<button type="button" class="lnk" data-pleave="' + esc(mine.id) + '" style="align-self:flex-start;color:var(--u-mid)">이 계획에서 나오기</button>' : '') + '</div>';
+      + (L.length ? '<span class="sub">참여자는 이 계획의 할 일 · 지출 · 댓글을 함께 봅니다.</span>' : (own ? '<span class="sub">가족이나 함께 준비하는 사람을 부르면 할 일과 지출을 같이 챙길 수 있습니다.</span>' : ''))
+      + (!own && mine ? '<button type="button" class="lnk" data-pleave="' + esc(mine.id) + '" style="align-self:flex-start;color:var(--u-mid)">이 계획에서 나가기</button>' : '') + '</div>';
   }
   function pplOpen(pid) { var w = $('sheetWrap'); return S.ppl === pid && w && !w.hidden && !!$('pEm'); }
   function sheetPlanPeople(pid) {
@@ -326,17 +326,17 @@
     openSheet('<span class="grip"></span><div class="sh-h"><b>함께할 사람</b>' + XB + '</div>'
       + '<div class="card" style="gap:8px"><b style="font-size:15px">연결된 계정에서 추가</b>' + (!(S.LINK || []).length ? '<span class="sub">「내 계정 › 연동」에서 서로 연결한 계정이 아직 없습니다. 아래에서 메일로 부를 수 있습니다.</span>'
         : cand.length ? cand.map(function (x) { return '<div class="row"><b>' + esc(x.name) + '</b><span style="display:flex;gap:6px"><button type="button" class="pill" data-padd="' + esc(x.id) + '" data-role="view">보기만</button><button type="button" class="pill" data-padd="' + esc(x.id) + '" data-role="edit">함께 수정</button></span></div>'; }).join('') : '<span class="sub">연결된 계정은 모두 이 계획에 있습니다.</span>') + '</div>'
-      + '<div class="card" style="gap:8px"><b style="font-size:15px">메일로 부르기</b><input id="pEm" type="email" autocomplete="off" placeholder="예: family@example.com" aria-label="부를 사람의 메일 주소" style="width:100%;min-height:46px;border-radius:14px;border:1px solid var(--u-hair2);padding:0 14px;background:var(--u-surf);color:var(--u-ink);font:inherit;font-size:16px">'
-      + '<div class="grid2"><button type="button" class="btn ghost" data-pinvite="' + pid + '" data-role="view">보기만으로 부르기</button><button type="button" class="btn" style="background:var(--s-plan);color:var(--u-on)" data-pinvite="' + pid + '" data-role="edit">함께 수정으로 부르기</button></div>'
-      + '<span class="sub">받은 사람이 「함께하기」를 눌러야 들어옵니다. 그 메일로 가입한 계정이 있는지는 알려 드리지 않습니다.</span></div>'
-      + (L.length ? '<div class="card" style="gap:8px"><b style="font-size:15px">지금 함께하는 사람</b>' + L.map(function (m) {
+      + '<div class="card" style="gap:8px"><b style="font-size:15px">메일로 초대</b><input id="pEm" type="email" autocomplete="off" placeholder="예: family@example.com" aria-label="알릴 사람의 메일 주소" style="width:100%;min-height:46px;border-radius:14px;border:1px solid var(--u-hair2);padding:0 14px;background:var(--u-surf);color:var(--u-ink);font:inherit;font-size:16px">'
+      + '<div class="grid2"><button type="button" class="btn ghost" data-pinvite="' + pid + '" data-role="view">보기 전용으로 초대</button><button type="button" class="btn" style="background:var(--s-plan);color:var(--u-on)" data-pinvite="' + pid + '" data-role="edit">수정 권한으로 초대</button></div>'
+      + '<span class="sub">받은 사람이 「참여」를 눌러야 함께 봅니다. 그 메일로 가입한 계정이 있는지는 알려 드리지 않습니다.</span></div>'
+      + (L.length ? '<div class="card" style="gap:8px"><b style="font-size:15px">현재 참여자</b>' + L.map(function (m) {
           return '<div class="row"><span style="display:flex;flex-direction:column"><b>' + esc(m.name) + '</b><span class="sub">' + (m.status === 'pending' ? '답을 기다리는 중' : m.role === 'view' ? '보기만' : '함께 수정') + '</span></span><span style="display:flex;gap:6px">'
-            + (m.status === 'pending' ? '' : '<button type="button" class="pill" data-prole="' + esc(m.id) + '" data-v="' + (m.role === 'view' ? 'edit' : 'view') + '">' + (m.role === 'view' ? '함께 수정으로' : '보기만으로') + '</button>')
-            + '<button type="button" class="pill" data-pout="' + esc(m.id) + '">' + (m.status === 'pending' ? '부르기 취소' : '빼기') + '</button></span></div>'; }).join('') + '</div>' : ''));
+            + (m.status === 'pending' ? '' : '<button type="button" class="pill" data-prole="' + esc(m.id) + '" data-v="' + (m.role === 'view' ? 'edit' : 'view') + '">' + (m.role === 'view' ? '수정 권한으로 변경' : '보기 전용으로 변경') + '</button>')
+            + '<button type="button" class="pill" data-pout="' + esc(m.id) + '">' + (m.status === 'pending' ? '초대 취소' : '빼기') + '</button></span></div>'; }).join('') + '</div>' : ''));
   }
   async function pmemRun(q, okMsg, pid) {
     if (S.busy) return; S.busy = true; var r = await q; S.busy = false;
-    if (r.error) { var m = String(r.error.message || ''); toast(/MEMBER_LIMIT/.test(m) ? '계획마다 10명까지 함께할 수 있습니다' : /RATE_LIMIT/.test(m) ? '오늘은 더 부를 수 없습니다. 내일 다시 해 주시길 바랍니다' : /INVALID_EMAIL/.test(m) ? '메일 주소를 다시 확인해 주시길 바랍니다' : /SELF/.test(m) ? '나 자신은 부를 수 없습니다' : '처리하지 못했습니다'); return false; }
+    if (r.error) { var m = String(r.error.message || ''); toast(/MEMBER_LIMIT/.test(m) ? '계획마다 10명까지 함께할 수 있습니다' : /RATE_LIMIT/.test(m) ? '오늘은 더 부를 수 없습니다. 내일 다시 해 주시길 바랍니다' : /INVALID_EMAIL/.test(m) ? '메일 주소를 다시 확인해 주시길 바랍니다' : /SELF/.test(m) ? '본인은 초대할 수 없습니다' : '처리하지 못했습니다'); return false; }
     toast(okMsg); if (pid) pmemLoad(pid, true); NOTE.proj = null; noteCounts(true); return true;
   }
   function plansBlock(sp) {

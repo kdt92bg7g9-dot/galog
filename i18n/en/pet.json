@@ -7291,5 +7291,12 @@
  "<div class=\"tiny muted\" style=\"line-height:1.7\">· 화면이 꺼지거나 다른 앱으로 이동하면 기록이 끊길 수 있어, ": "<div class=\"tiny muted\" style=\"line-height:1.7\">· Recording may stop if the screen turns off or you switch apps, so we'll ask to keep the screen on during ",
  " 중에는 화면을 켜 두도록 요청합니다 (지원 기기).<br>· 건물 안·터널 등 신호가 약한 곳은 거리가 정확하지 않을 수 있습니다.<br>· 이동하면서 휴대폰을 보는 것은 조심해 주시길 바랍니다.</div>": " (on supported devices).<br>· Distance may be less accurate indoors, in tunnels or where the signal is weak.<br>· Please be careful looking at your phone while moving.</div>",
  "<label class=\"tiny\" style=\"display:flex;gap:8px;align-items:center;margin-top:12px\"><input type=\"checkbox\" id=\"wgRemember\"> 이번 선택을 다음에도 사용 (나중에 언제든 해제할 수 있습니다)</label>": "<label class=\"tiny\" style=\"display:flex;gap:8px;align-items:center;margin-top:12px\"><input type=\"checkbox\" id=\"wgRemember\"> Use this choice next time (you can change it anytime)</label>",
- "비밀번호는 영문과 숫자를 함께 넣어 8자 이상으로 입력해 주시길 바랍니다.": "Your password must be at least 8 characters and include both letters and numbers."
+ "비밀번호는 영문과 숫자를 함께 넣어 8자 이상으로 입력해 주시길 바랍니다.": "Your password must be at least 8 characters and include both letters and numbers.",
+ "기타 알러지 ": "Other allergies ",
+ "내보내기를 완료했습니다": "Export complete",
+ "<div class=\"card bp-card bp-ai\" data-ds-new=\"2026-11-19\"><div class=\"bp-ai-h\"><b>AI로 한 번에 입력</b><span>산책 · 밥/간식 · 물 · 대변 · 소변 · 행동 · 약 · 그루밍 · 접종 · 몸무게 · 병원</span></div>": "<div class=\"card bp-card bp-ai\" data-ds-new=\"2026-11-19\"><div class=\"bp-ai-h\"><b>Bulk entry with AI</b><span>Walks · meals/treats · water · poop · pee · behavior · meds · grooming · vaccines · weight · vet</span></div>",
+ "<ol class=\"bp-steps\"><li><b>명령어 복사</b><span>아래 단추를 누릅니다</span></li><li><b>AI 도구에 첨부</b><span>가지고 있는 파일(엑셀 · 사진 · 메모)과 복사한 명령어를 함께 AI 도구에 첨부합니다</span></li><li><b>결과 붙여 넣기</b><span>AI가 돌려준 결과(.json)를 붙여 넣고 「등록」을 누르면 완료됩니다</span></li></ol>": "<ol class=\"bp-steps\"><li><b>Copy the prompt</b><span>Tap the button below</span></li><li><b>Attach to an AI tool</b><span>Attach your files (spreadsheets · photos · notes) together with the copied prompt</span></li><li><b>Paste the result</b><span>Paste the AI's result (.json) and tap “Register” to finish</span></li></ol>",
+ "<div style=\"margin-top:10px\"><button class=\"btn btn-primary\" data-act=\"b-parse-all\" style=\"width:100%\">확인 후 입력</button></div>": "<div style=\"margin-top:10px\"><button class=\"btn btn-primary\" data-act=\"b-parse-all\" style=\"width:100%\">Review and enter</button></div>",
+ "산책 종료": "End walk",
+ "아이 프로필 입력": "Fill in pet profile"
 }

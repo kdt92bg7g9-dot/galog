@@ -15,6 +15,6 @@
     document.addEventListener('click', function (e) { var b = e.target && e.target.closest && e.target.closest('[' + attr + ']'); if (!b || (within && !b.closest(within))) return; bump(store, b.getAttribute(attr)); }, true);
   }
   /* 머리글 한 줄(같은 말 — 모양은 서비스마다 class 로) */
-  function head(cls) { return cls ? '<div class="' + cls + '"><b>자주 찾는</b><span>많이 누른 단추가 앞에 옵니다</span></div>' : '<div class="row" style="margin:2px 2px -2px"><b style="font-size:14px">자주 찾는</b><span class="sub" style="font-size:12.5px">많이 누른 단추가 앞에 옵니다</span></div>'; }
+  function head(cls) { return cls ? '<div class="' + cls + '"><b>자주 찾는</b></div>' : '<div class="row" style="margin:2px 2px -2px"><b style="font-size:14px">자주 찾는</b></div>'; }
   window.DS_QUICK = { order: order, bump: bump, bind: bind, head: head, get: get };
 })();

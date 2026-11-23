@@ -1,0 +1,22 @@
+{
+ "<div class=\"card\" style=\"gap:12px\"><b style=\"font-size:20px\">누구의 기록을 시작하시겠습니까?</b><span class=\"sub\">아기의 하루와 예비 엄마의 몸 변화를 기록합니다. 기록은 이 기기에만 저장됩니다.</span>": "<div class=\"card\" style=\"gap:12px\"><b style=\"font-size:20px\">Whose records would you like to start?</b><span class=\"sub\">Log a baby's day and an expecting mother's changes. Records are stored on this device only.</span>",
+ "잠 종료": "End sleep",
+ "<div class=\"card\" style=\"gap:6px\"><div class=\"row\"><b style=\"font-size:15px\">AI로 한 번에 입력</b><button type=\"button\" class=\"lnk\" data-bulk=\"1\">열기</button></div><span class=\"sub\">엑셀 · 메모에 남겨 둔 기록을 한 번에 옮깁니다. ": "<div class=\"card\" style=\"gap:6px\"><div class=\"row\"><b style=\"font-size:15px\">Bulk entry with AI</b><button type=\"button\" class=\"lnk\" data-bulk=\"1\">Open</button></div><span class=\"sub\">Move records kept in spreadsheets or notes all at once. ",
+ "<button type=\"button\" class=\"btn ghost\" data-pbulk=\"1\" data-ds-new=\"2026-11-20\">사진 여러 장 한 번에 추가</button>": "<button type=\"button\" class=\"btn ghost\" data-pbulk=\"1\" data-ds-new=\"2026-11-20\">Add several photos at once</button>",
+ "수면 시간(분)": "Sleep time (min)",
+ "보기 전용 기록장입니다": "View-only journal",
+ "보기 전용 기록장입니다. 기록은 이 기록장을 만든 분이 남길 수 있습니다": "View-only journal. Only the person who created it can add records",
+ "무엇을 기록하시겠습니까?": "What would you like to log?",
+ "<div class=\"fld\"><span style=\"font-size:14.5px;font-weight:700\">임신 주차 계산 기준</span>": "<div class=\"fld\"><span style=\"font-size:14.5px;font-weight:700\">Pregnancy week based on</span>",
+ "보기 전용으로 설정했습니다": "Set to view only",
+ "누구의 기록장을 추가하시겠습니까?": "Whose journal would you like to add?",
+ "<div id=\"ds-qa-slot\" data-ds-new=\"2026-11-20\"><p id=\"ds-qa-head\"><b>한 줄 기록</b><span>": "<div id=\"ds-qa-slot\" data-ds-new=\"2026-11-20\"><p id=\"ds-qa-head\"><b>Quick entry</b><span>",
+ "예: 분유 120 · 기저귀 대변 · 잠 시작": "e.g. formula 120 · diaper poop · start sleep",
+ "<p id=\"ds-qa-msg\" role=\"status\" aria-live=\"polite\"><button type=\"button\" class=\"ds-qa-how\" data-qhow=\"1\">사용법 보기</button></p>": "<p id=\"ds-qa-msg\" role=\"status\" aria-live=\"polite\"><button type=\"button\" class=\"ds-qa-how\" data-qhow=\"1\">How it works</button></p>",
+ "<div class=\"card\" style=\"gap:6px\"><b style=\"font-size:15px\">쓰던 기록이 많으면</b><span class=\"sub\">엑셀 · 메모에 남겨 둔 기록은 「AI로 한 번에 입력」으로 한 번에 옮길 수 있습니다.</span><button type=\"button\" class=\"btn ghost\" data-bulk=\"1\">AI로 한 번에 입력</button></div>": "<div class=\"card\" style=\"gap:6px\"><b style=\"font-size:15px\">Have lots of past records?</b><span class=\"sub\">Records kept in spreadsheets or notes can be moved at once with “Bulk entry with AI”.</span><button type=\"button\" class=\"btn ghost\" data-bulk=\"1\">Bulk entry with AI</button></div>",
+ "<button type=\"button\" class=\"ds-qa-how\" data-qhow=\"1\">사용법 보기</button>": "<button type=\"button\" class=\"ds-qa-how\" data-qhow=\"1\">How it works</button>",
+ "AI로 한 번에 입력": "Bulk entry with AI",
+ "<ol class=\"bb-steps\"><li><b>명령어 복사</b><span>아래 단추를 누릅니다</span></li><li><b>AI 도구에 첨부</b><span>쓰던 엑셀 · 메모 · 사진과 복사한 명령어를 함께 AI 도구에 첨부합니다</span></li><li><b>결과 붙여 넣기</b><span>AI가 돌려준 결과를 붙여 넣고 「확인 후 입력」을 누릅니다</span></li></ol>": "<ol class=\"bb-steps\"><li><b>Copy the prompt</b><span>Tap the button below</span></li><li><b>Attach to an AI tool</b><span>Attach your spreadsheet, notes or photos together with the copied prompt</span></li><li><b>Paste the result</b><span>Paste the AI's result and tap “Review and enter”</span></li></ol>",
+ "<div id=\"bbBulkSum\"></div><button type=\"button\" class=\"btn sp\" data-bulkcheck=\"1\">확인 후 입력</button>": "<div id=\"bbBulkSum\"></div><button type=\"button\" class=\"btn sp\" data-bulkcheck=\"1\">Review and enter</button>",
+ "건 등록</button>": " entries</button>"
+}

@@ -618,7 +618,7 @@ window.DS_PET_BULK = (function () {
     L.push('5. 개인 식별 정보(이메일·전화번호 등)는 제거하시길 바랍니다.');
     return L.join('\n');
   }
-  /* ---------- AI로 한꺼번에 넣기(2026-11-19 대표 지시: 산책 · 밥/간식 · 물 · 대변 · 소변 · 행동 · 약 · 그루밍 · 접종 · 몸무게 · 병원을 한 번에) ----------
+  /* ---------- AI로 한 번에 입력(2026-11-19 대표 지시: 산책 · 밥/간식 · 물 · 대변 · 소변 · 행동 · 약 · 그루밍 · 접종 · 몸무게 · 병원을 한 번에) ----------
      가진 파일 + 복사한 명령어를 AI에 올리고, AI가 돌려준 JSON 하나를 붙여 넣으면 유형마다 나눠 미리 보기 → 「넣기」 한 번으로 모두 새 기록으로 더합니다.
      기존 기록은 고치거나 지우지 않습니다(ID·삭제 표시는 이 길에서 쓰지 않음). 같은 시각·내용의 기록이 이미 있으면 빼고 넣습니다. */
   const AI_TYPES = ['walks', 'logs', 'waters', 'poops', 'pees', 'behaviors', 'meds', 'grooms', 'vax', 'weights', 'visits', 'utests'];
@@ -767,11 +767,11 @@ window.DS_PET_BULK = (function () {
     }).join('');
     return '<div class="page-head"><div><div class="eyebrow">Bulk data · ' + esc(S.pet.name || '') + '</div><h1>일괄 관리</h1></div></div>'
       + '<div class="bp-page">'
-      + '<div class="card bp-card bp-ai" data-ds-new="2026-11-19"><div class="bp-ai-h"><b>AI로 한꺼번에 넣기</b><span>산책 · 밥/간식 · 물 · 대변 · 소변 · 행동 · 약 · 그루밍 · 접종 · 몸무게 · 병원</span></div>'
-      + '<ol class="bp-steps"><li><b>명령어 복사</b><span>아래 단추를 누릅니다</span></li><li><b>AI에 올리기</b><span>가지고 있는 파일(엑셀 · 사진 · 메모)과 복사한 명령어를 함께 AI에 올립니다</span></li><li><b>결과 붙여 넣기</b><span>AI가 돌려준 결과(.json)를 붙여 넣고 「넣기」를 누르면 완료됩니다</span></li></ol>'
+      + '<div class="card bp-card bp-ai" data-ds-new="2026-11-19"><div class="bp-ai-h"><b>AI로 한 번에 입력</b><span>산책 · 밥/간식 · 물 · 대변 · 소변 · 행동 · 약 · 그루밍 · 접종 · 몸무게 · 병원</span></div>'
+      + '<ol class="bp-steps"><li><b>명령어 복사</b><span>아래 단추를 누릅니다</span></li><li><b>AI 도구에 첨부</b><span>가지고 있는 파일(엑셀 · 사진 · 메모)과 복사한 명령어를 함께 AI 도구에 첨부합니다</span></li><li><b>결과 붙여 넣기</b><span>AI가 돌려준 결과(.json)를 붙여 넣고 「등록」을 누르면 완료됩니다</span></li></ol>'
       + '<div class="chip-wrap"><button class="chip" data-act="b-copy-all">명령어 복사</button><button class="chip" data-act="b-pick-all">결과 파일(.json) 선택</button></div><input type="file" accept=".json,.txt,application/json,text/plain" id="bAllFile" style="display:none">'
       + '<textarea class="input" id="bAll" rows="5" style="font-family:var(--mono);font-size:12px;margin-top:12px" placeholder="AI가 돌려준 결과를 여기에 붙여 넣습니다"></textarea>'
-      + '<div style="margin-top:10px"><button class="btn btn-primary" data-act="b-parse-all" style="width:100%">확인하고 넣기</button></div>'
+      + '<div style="margin-top:10px"><button class="btn btn-primary" data-act="b-parse-all" style="width:100%">확인 후 입력</button></div>'
       + '<div class="tiny muted" style="margin-top:10px">붙여 넣으면 종류마다 나눠 보여 주고, 「넣기」를 눌러야 저장됩니다. 있던 기록은 수정하거나 삭제하지 않고, 같은 기록이 이미 있으면 빼고 넣습니다. 복사한 명령어와 올린 파일은 가록이 아니라 내가 선택한 AI 서비스로 보내지며 그 서비스의 정책을 따릅니다. 이름 · 연락처 · 주소는 삭제하고 올리시길 바랍니다.</div></div>'
       + '<details class="bp-more"><summary>다른 방법 — CSV · 엑셀 · 한 가지씩</summary><div class="card bp-card bp-lead"><div class="tiny">반려동물 프로필 · 산책 · 몸무게 · 대변 · 소변 · 소변 pH 검사 기록을 한 번에 등록하거나 수정할 수 있습니다. 유형을 선택하고 CSV 올리기 / 엑셀 내려받아 다시 올리기 / AI 붙여넣기 중 편한 방법을 쓰시길 바랍니다. 어떤 방법이든 미리보기에서 확인하고 승인해야 반영됩니다. 기존 기록이 마음대로 덮이거나 삭제되지 않습니다.</div></div>'
       + '<div class="sec-head"><h2>반영 대상 유형</h2><span class="rule"></span></div>'

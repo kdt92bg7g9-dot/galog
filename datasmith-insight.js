@@ -120,7 +120,7 @@
     function jo(w, a, b) { var c = String(w).replace(/[)」\s]+$/, ''), x = c.charCodeAt(c.length - 1) - 0xAC00; return x >= 0 && x <= 11171 && x % 28 ? a : b; }
     var cond = r.labels.map(function (l) { return '「' + l + '」'; }).join(' + '), also = (r.also && r.also.length ? ' 늘 함께 있던 기록이라 따로 가리기 어려운 것: ' + r.also.map(function (x) { return '「' + x + '」'; }).join(', ') + '.' : '');
     if (r.unit) { var lc = r.olabel.charCodeAt(r.olabel.length - 1) - 0xAC00, cop = lc >= 0 && lc <= 11171 && lc % 28 ? '이었습니다' : '였습니다';
-      return cond + (r.labels.length > 1 ? jo(r.labels[r.labels.length - 1], '이', '가') + ' 겹친 기록 ' : '에 해당하는 기록 ') + r.a + r.unit + ' 중 ' + r.ah + r.unit + '(' + Math.round(r.ra * 100) + '%)가 ' + r.olabel + cop + '. 나머지는 ' + r.b + r.unit + ' 중 ' + r.bh + r.unit + '(' + Math.round(r.rb * 100) + '%)입니다.' + also + ' 함께 나타났다는 뜻이며, 원인이라는 뜻은 아닙니다.'; }
+      return cond + (r.labels.length > 1 ? jo(r.labels[r.labels.length - 1], '이', '가') + ' 중복 기록 ' : '에 해당하는 기록 ') + r.a + r.unit + ' 중 ' + r.ah + r.unit + '(' + Math.round(r.ra * 100) + '%)가 ' + r.olabel + cop + '. 나머지는 ' + r.b + r.unit + ' 중 ' + r.bh + r.unit + '(' + Math.round(r.rb * 100) + '%)입니다.' + also + ' 함께 나타났다는 뜻이며, 원인이라는 뜻은 아닙니다.'; }
     var when = r.when || (r.lag ? '그날부터 ' + (r.lag + 1) + '일 안에' : '같은 날');
     return cond + (r.labels.length > 1 ? jo(r.labels[r.labels.length - 1], '이', '가') + ' 겹친 날 ' : '에 해당하는 날 ') + r.a + '일 중 ' + r.ah + '일(' + Math.round(r.ra * 100) + '%)은 ' + when + ' ' + r.olabel + jo(r.olabel, '이', '가') + ' 있었습니다. 그렇지 않은 날은 ' + r.b + '일 중 ' + r.bh + '일(' + Math.round(r.rb * 100) + '%)입니다.' + also + ' 함께 나타났다는 뜻이며, 원인이라는 뜻은 아닙니다.';
   }

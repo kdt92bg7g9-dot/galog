@@ -27,13 +27,28 @@
     var T = bookTargets(); if (!T.length) return '';
     var last = []; try { last = JSON.parse(localStorage.getItem('semteo.bkto.last') || '[]') || []; } catch (e) {}
     var mvm = ''; try { mvm = localStorage.getItem('semteo.bkto.mode') || 'copy'; } catch (e) { mvm = 'copy'; }
-    return '<div class="fld" data-ds-new="2026-11-22"><span style="font-size:14.5px;font-weight:700">함께 등록할 곳</span>'
-      + '<div class="seg2" role="group" aria-label="공유 또는 이전"><button type="button" data-bkmode="copy"' + (mvm !== 'move' ? ' class="on"' : '') + '>공유 · 내 장부에도</button><button type="button" data-bkmode="move"' + (mvm === 'move' ? ' class="on"' : '') + '>이전 · 그 공간에만</button></div><div class="chips" style="flex-wrap:wrap;overflow:visible" role="group" aria-label="함께 등록할 공간">'
-      + T.map(function (x) { var pid = ledOf(x), on = last.indexOf(pid) >= 0; return '<button type="button" data-bkto="' + esc(pid) + '" aria-pressed="' + on + '"' + (on ? ' class="on"' : '') + '>' + (on ? '✓ ' : '') + esc(x.name) + '에도 등록</button>'; }).join('')
-      + '</div><span class="sub">공유는 내 장부와 그 공간에 함께 남고(내 장부에서 고치면 따라 바뀜), 이전은 그 공간 기록으로만 남습니다. 공간 사람들도 봅니다.</span></div>';
+    var meOn = mvm !== 'move';
+    /* 2026-11-23 대표 지적(「공유 · 이전」이 직관적이지 않음): 「기록할 장부」 하나로 — 내 장부 · 공간을 고르면 됨. 내 장부를 켜면 공유(내 장부에도 남김), 끄면 이전(고른 공간에만) */
+    return '<div class="fld" data-ds-new="2026-11-23"><span style="font-size:14.5px;font-weight:700">기록할 장부</span><div class="chips" style="flex-wrap:wrap;overflow:visible" role="group" aria-label="기록할 장부">'
+      + '<button type="button" data-bkto="me" aria-pressed="' + meOn + '"' + (meOn ? ' class="on"' : '') + '>' + (meOn ? '✓ ' : '') + '내 장부</button>'
+      + T.map(function (x) { var pid = ledOf(x), on = last.indexOf(pid) >= 0; return '<button type="button" data-bkto="' + esc(pid) + '" aria-pressed="' + on + '"' + (on ? ' class="on"' : '') + '>' + (on ? '✓ ' : '') + esc(x.name) + '</button>'; }).join('')
+      + '</div><span class="sub" id="bkHint">' + esc(bkHintText(meOn, T.filter(function (x) { return last.indexOf(ledOf(x)) >= 0; }).map(function (x) { return x.name; }))) + '</span></div>';
   }
-  function bookToMode() { var b = document.querySelector('[data-bkmode].on'); return b ? b.getAttribute('data-bkmode') : 'copy'; }
-  function bookToSel() { return [].map.call(document.querySelectorAll('[data-bkto][aria-pressed="true"]'), function (b) { return b.getAttribute('data-bkto'); }); }
+  function bkHintText(me, names) {
+    var n = names.join(' · ');
+    if (!me && !names.length) return '기록할 장부를 하나 이상 선택해 주시길 바랍니다.';
+    if (!names.length) return '';   /* 내 장부만이면 설명 없음(공통 법칙 1) */
+    if (me) return '내 장부와 ' + n + '에 함께 기록합니다.';
+    return n + '에만 기록합니다(내 장부 제외).';
+  }
+  function bkHintPaint() {
+    var h = $('bkHint'); if (!h) return;
+    var me = !!document.querySelector('[data-bkto="me"][aria-pressed="true"]');
+    var names = [].map.call(document.querySelectorAll('[data-bkto][aria-pressed="true"]'), function (b) { return b.getAttribute('data-bkto') === 'me' ? '' : b.textContent.replace(/^✓ /, ''); }).filter(Boolean);
+    h.textContent = bkHintText(me, names);
+  }
+  function bookToMode() { var me = document.querySelector('[data-bkto="me"]'); return me && me.getAttribute('aria-pressed') !== 'true' ? 'move' : 'copy'; }
+  function bookToSel() { return [].map.call(document.querySelectorAll('[data-bkto][aria-pressed="true"]'), function (b) { return b.getAttribute('data-bkto'); }).filter(function (v) { return v !== 'me'; }); }
   function formBook(kind) {
     var cats = kind === 'income' ? INC : EXP.filter(function (c) { return c[0] !== 'bizexp'; });
     openSheet('<span class="grip"></span><div class="sh-h"><b>' + (kind === 'income' ? '수입' : '지출') + ' 기록</b>' + XB + '</div>'
@@ -51,7 +66,7 @@
       + '<div class="chips" style="flex-wrap:wrap;overflow:visible">' + GTYPES.map(function (t) { return '<button type="button" data-gtype="' + t + '"' + (t === type ? ' class="on"' : '') + '>' + t + '</button>'; }).join('') + '</div>'
       + (type === '경조사' ? F('fKind', '경조사 종류', '<select id="fKind" class="sel">' + EKIND.map(function (k) { return '<option value="' + k[0] + '">' + k[1] + '</option>'; }).join('') + '</select>') : '')
       + '<div class="fld"><span style="font-size:14.5px;font-weight:700">어느 쪽입니까?</span><div class="seg2"><button type="button" data-dir="out"' + (dir === 'out' ? ' class="on"' : '') + '>' + dn[1] + '</button><button type="button" data-dir="in"' + (dir === 'in' ? ' class="on"' : '') + '>' + dn[0] + '</button></div></div>'
-      + F('fPerson', '누구와', '<input id="fPerson" type="text" maxlength="30" autocomplete="off" placeholder="이름 또는 모임 이름" value="' + esc(person || '') + '" aria-controls="pList" aria-autocomplete="list"><div id="pList" class="plist" role="listbox" aria-label="기존 기록이 있는 사람"></div><div id="pSum" class="sub" style="margin-top:6px"></div>')
+      + F('fPerson', '상대방', '<input id="fPerson" type="text" maxlength="30" autocomplete="off" placeholder="이름 또는 모임 이름" value="' + esc(person || '') + '" aria-controls="pList" aria-autocomplete="list"><div id="pList" class="plist" role="listbox" aria-label="기존 기록이 있는 사람"></div><div id="pSum" class="sub" style="margin-top:6px"></div>')
       + '<div class="grid2">' + F('fAmt', '금액', amountIn()) + F('fDate', '날짜', dateIn()) + '</div>'
       + F('fMemo', '메모 (선택)', '<input id="fMemo" type="text" maxlength="200" autocomplete="off">')
       + lpFields(type, dir, null)

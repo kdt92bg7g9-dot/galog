@@ -1,0 +1,29 @@
+/* 기기마다 보기 좋게 화면 맞추기 — 장부 · 반려동물 · 육아 · 돌봄 고르기 · 내 계정이 함께 받는다(2026-11-23 대표 지시
+   「아이폰 앱에서 너무 꽉 차 보인다 — PC · 모바일 웹 · 애플 · 안드로이드 앱 모두 그 기기에 맞게 저절로」).
+   ① 창(시트)은 휴대폰 위쪽 상태 표시줄(시계 · 배터리) · 노치 아래에서 멈춘다 — 제목이 시계와 겹치지 않게
+   ② 아래쪽 홈 막대 · 가로 화면의 양옆 노치만큼 여백
+   ③ 글자 크기를 기기가 멋대로 키우지 않게(가로로 돌렸을 때 등)
+   ④ 넓은 화면(태블릿 · PC)에서는 읽기 좋은 폭으로 가운데 정렬
+   색은 쓰지 않는다(크기 · 여백만). 움직임 줄이기 설정과도 무관. */
+
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+
+/* ① 창이 상태 표시줄 밑으로 들어가지 않게 */
+.sheet-wrap{padding-top:calc(env(safe-area-inset-top,0px) + 12px);box-sizing:border-box}
+.sheet-wrap .sheet{max-height:calc(100dvh - env(safe-area-inset-top,0px) - 12px)!important}
+.sheet-wrap.top{padding-top:0}
+.sheet-wrap.top .sheet{padding-top:env(safe-area-inset-top,0px)}
+/* 반려동물 화면의 아래에서 올라오는 창 · 가운데 창 */
+.sheet:not(.sheet-wrap .sheet){max-height:calc(100dvh - env(safe-area-inset-top,0px) - 12px)!important}
+.modal{max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 32px);overflow:auto}
+
+/* ② 가로 화면 · 노치 양옆 */
+@supports (padding:max(0px)){
+  body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+}
+
+/* ④ 넓은 화면: 한 줄이 너무 길거나 너무 좁지 않게 */
+@media (min-width:900px){
+  #app{max-width:560px}
+  .sheet-wrap .sheet{max-width:560px}
+}

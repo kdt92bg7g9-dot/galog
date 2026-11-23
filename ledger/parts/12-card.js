@@ -157,10 +157,10 @@
       + (gHtml ? '<div class="dayh"><b>할부로 산 것 <span>' + IG.length + '건</span></b><span class="sub">총액 한 줄로 불러옴</span></div><div class="list">' + gHtml + '</div><div class="dayh"><b>장부의 지출</b></div>' : '')
       + '<div class="list">' + (rows.length ? rows.map(function (r) { var m0 = INST_TAG.exec(r.memo || ''), g0 = r.inst && r.inst.g ? r.inst.g : m0 ? 'm:' + (r.memo || '').replace(INST_TAG, '') + '|' + m0[2] + '|' + r.category : ''; var on = have[r.id] || (g0 && haveG[g0]);
           return '<button type="button" class="li" data-pipick="' + esc(r.id) + '" data-q="' + esc(((r.memo || '') + ' ' + (CATN[r.category] || '')).toLowerCase()) + '" aria-pressed="false"' + (on ? ' disabled' : '') + ' style="border:0;background:none;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit' + (on ? ';opacity:.55' : '') + '"><span class="bdg shck" aria-hidden="true" style="background:none;border:2px solid var(--u-hair2)"></span><span class="t"><b style="font-size:15px">' + esc(r.memo || CATN[r.category] || '지출') + '</b><span class="sub">' + r.date.replace(/-/g, '.') + ' · ' + esc(CATN[r.category] || '') + (on ? ' · 이미 불러옴' : '') + '</span></span><b style="flex:none">' + W(r.amount) + '</b></button>'; }).join('') : '<span class="sub">최근 6개월 지출 기록이 없습니다.</span>') + '</div>'
-      + '<button type="button" class="btn" data-pigo="1" disabled>고른 지출 불러오기</button>', true);
+      + '<button type="button" class="btn" data-pigo="1" disabled>선택한 지출 불러오기</button>', true);
   }
   function planImpPaint() {
-    var n = Object.keys(S.pimp.sel).length, b = document.querySelector('[data-pigo]'); if (b) { b.disabled = !n; b.textContent = n ? '고른 ' + n + '건 불러오기' : '고른 지출 불러오기'; }
+    var n = Object.keys(S.pimp.sel).length, b = document.querySelector('[data-pigo]'); if (b) { b.disabled = !n; b.textContent = n ? '고른 ' + n + '건 불러오기' : '선택한 지출 불러오기'; }
     [].forEach.call(document.querySelectorAll('[data-pipick]'), function (x) { var on = !!S.pimp.sel[x.getAttribute('data-pipick')], ck = x.querySelector('.shck'); x.setAttribute('aria-pressed', on);
       if (ck) { ck.style.cssText = on ? 'background:var(--u-ink);color:var(--u-on);display:grid;place-items:center' : 'background:none;border:2px solid var(--u-hair2)'; ck.innerHTML = on ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>' : ''; } });
   }
