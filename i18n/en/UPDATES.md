@@ -1,3 +1,7 @@
+## v3.53.410 — Email delivery restored (2026-11-23)
+
+- Fixed an issue where some sign-up confirmation and password reset emails were not sent. Emails now come from hello@galog.kr.
+
 ## v3.53.409 — Sign in with Apple coming (2026-11-23)
 
 - Fixed duplicate buttons on the Money Owed screen.

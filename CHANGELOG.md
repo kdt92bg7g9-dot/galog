@@ -2,6 +2,13 @@
 - 아이폰 앱 구글 로그인: login.html appNative() · appNativeAuth(앱 안에서만), 새 app-auth.html(로그인 결과를 galog://auth 로 넘기는 화면, 저장 없음), native 에 @capacitor/browser · URL 스킴 galog. 자세한 것 docs/IOS-APP.md.
 - 장터 등록 자료(Docs) · 화면 사진 18장(구글 1080×1920 · 애플 6.9형 1320×2868 · 6.5형 1284×2778, 꾸민 예시 기록, BETA · New · 의견 단추 없이).
 
+## v3.53.410 (2026-11-23, 메일 발송 Zoho → Resend)
+- 사고: Zoho 발송 계정(admin@datasmith.co.kr)이 「554 5.7.8 Access Restricted」로 막혀 이메일 가입 확인 메일이 나가지 않음(가입이 되돌려짐 — 11-22 11시 UTC 첫 기록). 대표 결정 「보내기 전용 무료 서비스로」 → Resend(무료 하루 100 · 달 3,000통).
+- 대표가 한 일: Resend 가입 · galog.kr 도메인 확인(Cloudflare DNS, 받는 메일 설정은 그대로) · Supabase Auth SMTP(smtp.resend.com:465, resend, 보내는 주소 hello@galog.kr) · 함수 비밀값 SMTP_HOST/PORT/USER/PASS/FROM.
+- 메일 함수 8개(link-mail · notify-run · backup-mail · biz-invite-mail · report-photo · send-mail · cv-send-mail · mail-preview 소스): 보내는 주소를 SMTP_FROM 으로 따로(없으면 SMTP_USER). mail-preview(관리자 미리보기) 빼고 7개 운영 배포. 확인: notify-run 시험 알림(os:report.error:mailtest-20261123)이 04:17 UTC 에 발송됨(emailed_at).
+- 처리방침(지금 판 · 12월 16일판): 위탁 · 국외 이전 표의 Zoho → Resend, Inc.(미국, 같은 항목), 메일 서버 문구 3곳, 바뀐 점 한 줄(11월 23일 보완). 받는 나라 · 항목이 같아 다시 동의는 없음(검토 필요 메모).
+- 심사용 시험 계정(itsgibum+review@gmail.com)은 메일 확인을 잠시 끄고 대표가 직접 가입(대표 「실행해」 → 계정이 없어 SQL 은 바뀐 것 없음).
+
 ## v3.53.409 (2026-11-23, 대표 「Apple 로그인 왜 없어?」 → 「그렇게 해」)
 - 로그인 · 가입 화면에 「Apple로 계속하기」(login.html SSO apple, 검은 단추). **2026-12-16 0시부터 저절로 보임**(APPLE_FROM) — 처리방침 · 약관 12월 16일판에 적은 뒤에 열기 위해. 시험은 localhost 의 ?apple-preview=1 에서만.
 - 아이폰 앱(GalogApp UA)에서는 같은 날까지 구글 단추도 감춤(App Store 4.8 — 다른 회사 로그인만 있으면 Apple 로그인도 필요). 웹은 지금처럼 구글 그대로. 앱의 Apple 로그인도 구글과 같은 시스템 브라우저 길(app-auth.html).
