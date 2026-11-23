@@ -6900,5 +6900,11 @@
  "\">사료로 등록</button><button class=\"linkbtn\" data-iact=\"l-attach\" data-v=\"": "\">Add as food</button><button class=\"linkbtn\" data-iact=\"l-attach\" data-v=\"",
  "급여 기록 ": "Linked ",
  "개를 사료와 연결해 칼로리를 계산했습니다": " feeding logs to foods and calculated calories",
- "연결할 기록이 없습니다": "No logs to link"
+ "연결할 기록이 없습니다": "No logs to link",
+ "kcal/g (그때 기준 그대로)</div></div><span class=\"mi-acts\"><button class=\"linkbtn\" data-iact=\"l-detach\" data-v=\"": "kcal/g (rate at the time)</div></div><span class=\"mi-acts\"><button class=\"linkbtn\" data-iact=\"l-detach\" data-v=\"",
+ "\">연결 해제</button></span></div>": "\">Unlink</button></span></div>",
+ "개</div><div class=\"tiny\" style=\"color:var(--ink-3)\">사료를 등록하기 전에 남긴 기록입니다</div></div><span class=\"mi-acts\"><button class=\"linkbtn\" data-iact=\"l-linkall\" data-ds-new=\"2026-11-23\">한 번에 연결</button></span></div>": "</div><div class=\"tiny\" style=\"color:var(--ink-3)\">Logged before the food was added</div></div><span class=\"mi-acts\"><button class=\"linkbtn\" data-iact=\"l-linkall\" data-ds-new=\"2026-11-23\">Link all</button></span></div>",
+ "기록 ": "Logged ",
+ "번 · 최근 ": " times · latest ",
+ "\">사료 연결</button></span></div>": "\">Link food</button></span></div>"
 }
