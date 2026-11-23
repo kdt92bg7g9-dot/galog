@@ -1,3 +1,7 @@
+## v3.53.442 — Choose your own shortcuts (2026-11-23)
+
+- Tap Edit next to Shortcuts to pick up to 3 features per group. Ledger, Pets and Baby now color each group and show 3 per row.
+
 ## v3.53.441 — Filling the shortcut gaps (2026-11-23)
 
 - Pets now has shortcuts for logging a past walk, walk notes, urine pH tests, allergy test results and adding many records at once. Baby adds checkups, download, after-birth to-dos and adding a record book.

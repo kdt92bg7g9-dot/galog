@@ -3,6 +3,9 @@
    · 아이콘은 선(line) SVG 한 가지 색(docs/ICON-RULES.md). 문구는 docs/VOICE-GUIDE.md(해요체, 느낌표·이모지 없음). */
 window.PetSoft = (function () {
   const I = {
+    chart: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',
+    scale: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9.5a4 4 0 0 1 6 0M12 9.5l1-1.8"/>',
+    list: '<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
     ph: '<path d="M9 3h6M10 3v6l-4.5 8.5A2 2 0 0 0 7.3 20.5h9.4a2 2 0 0 0 1.8-3L14 9V3M7.5 15h9"/>',
     spark: '<path d="M11 3l1.8 5.2L18 10l-5.2 1.8L11 17l-1.8-5.2L4 10l5.2-1.8z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
     pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
@@ -244,18 +247,28 @@ window.PetSoft = (function () {
       ['data-ws="open"', 'alert', '산책 중 특이사항', '절음 · 주워 먹음'],
       ['data-act="h-utest-add"', 'ph', '소변 pH 검사', '시험지 · 기기 값'],
       ['data-act="allergy-newver"', 'shield', '알러지 검사 결과', '새 검사 등록'],
-      ['data-act="route" data-v="bulk"', 'spark', 'AI로 한꺼번에', '여러 기록 한 번에']
+      ['data-act="route" data-v="bulk"', 'spark', 'AI로 한꺼번에', '여러 기록 한 번에'],
+      /* 고를 수 있는 다른 기능(2026-11-23 대표 「있는 기능을 묶음별로 고르게」) — 「편집」에서 고름 */
+      ['data-act="route" data-v="food"', 'bowl', '급여·칼로리', '칼로리 계산'],
+      ['data-act="route" data-v="scan"', 'eye', '성분 분석', '사료 · 간식 성분'],
+      ['data-act="route" data-v="excreta"', 'list', '배변 기록 목록', '대변 · 소변 · pH'],
+      ['data-act="route" data-v="activity"', 'list', '산책 기록', '지난 산책 · 코스'],
+      ['data-act="route" data-v="report"', 'chart', '건강 보고서', '흐름 그래프'],
+      ['data-act="add-weight"', 'scale', '몸무게 기록', '체중'],
+      ['data-act="log-advice"', 'eye', '내 기록 점검', '조언 받기']
     ];
     const sorted = window.DS_QUICK ? DS_QUICK.order('care.quick.use', L) : L;   /* 장부 · 돌봄 공통(datasmith-quick.js) */
     const one = (x) => x[4] ? `<button class="sf-big sf-big-main" data-qu="${esc(x[0])}" ${x[0]} data-rsic="${x[1]}"><span class="sf-ico">${ic(x[1])}</span><span class="sf-bt"><b>${x[2]}</b><small>${x[3]}</small></span></button>` : B(`data-qu="${esc(x[0])}" ` + x[0], x[1], x[2], x[3]);
-    return `${window.DS_QUICK ? DS_QUICK.head('sf-qh') : ''}<div class="sf-do" data-ds-new="2026-11-13">${rs}<h3 class="sf-do-t">무엇을 기록하시겠습니까?</h3>
-      ${(() => {   /* 2026-11-23 대표 「카테고리별로 정리」(장부와 같이): 묶음 차례 · 자리는 고정, 묶음 안에서만 자주 누른 순 */
-        const k = (a) => a.replace(/ data-ds-new="[^"]*"/, '');
-        const G = [['하루 기록', 'var(--sf-c1,#8A6A2E)', ['data-act="quick-add"', 'data-iact="w-quick"', 'data-act="h-poop-add"', 'data-act="h-pee-add"']],
-          ['산책 · 외출', 'var(--sf-c3,#A8432F)', ['data-act="walk-start"', 'data-act="act-pick"', 'data-act="act-open"', 'data-act="add-walk"', 'data-ws="open"']],
-          ['건강', 'var(--sf-c4,#8E4E5F)', ['data-act="route" data-v="meds"', 'data-act="route" data-v="health"', 'data-act="route" data-v="visits"', 'data-act="h-utest-add"']],
-          ['돌봄 · 행동', 'var(--sf-c2,#3F5A8C)', ['data-bh="open"', 'data-act="route" data-v="groom"', 'data-act="allergy-newver"', 'data-act="route" data-v="bulk"']]];
-        return window.DS_QUICK && DS_QUICK.groups ? DS_QUICK.groups(sorted, G, (x) => k(x[0])).map((g) => DS_QUICK.gh(g.name, g.color) + `<div class="sf-do-g">${g.items.map(one).join('')}</div>`).join('') : `<div class="sf-do-g">${sorted.map(one).join('')}</div>`;
+    return `${window.DS_QUICK ? (DS_QUICK.head2 ? DS_QUICK.head2('care.quick.use', 'sf-qh') : DS_QUICK.head('sf-qh')) : ''}<div class="sf-do" data-ds-new="2026-11-13">${rs}<h3 class="sf-do-t">무엇을 기록하시겠습니까?</h3>
+      ${(() => {   /* 2026-11-23 대표 「카테고리별로 정리」 · 「기본값 + 묶음마다 고르기 · 한 줄당 3개 · 묶음마다 색」(장부와 같이): 묶음 차례 · 자리 고정, 묶음 안에서만 자주 누른 순 */
+        const k = (a) => a.replace(/ data-ds-new="[^"]*"/, '').replace('data-act="act-open"', 'data-act="act-pick"');
+        const G = [['하루 기록', 'var(--sf-c1,#8A6416)', ['data-act="quick-add"', 'data-act="h-poop-add"', 'data-act="h-pee-add"'], ['data-iact="w-quick"', 'data-act="route" data-v="food"', 'data-act="route" data-v="scan"', 'data-act="route" data-v="excreta"']],
+          ['산책 · 외출', 'var(--sf-c3,#A8432F)', ['data-act="walk-start"', 'data-act="act-pick"', 'data-act="add-walk"'], ['data-ws="open"', 'data-act="route" data-v="activity"']],
+          ['건강', 'var(--sf-c4,#8C4A5E)', ['data-act="route" data-v="meds"', 'data-act="route" data-v="health"', 'data-act="route" data-v="visits"'], ['data-act="h-utest-add"', 'data-act="route" data-v="report"', 'data-act="add-weight"']],
+          ['돌봄 · 행동', 'var(--sf-c2,#3C5A73)', ['data-bh="open"', 'data-act="route" data-v="groom"', 'data-act="route" data-v="bulk"'], ['data-act="allergy-newver"', 'data-act="log-advice"']]];
+        if (window.DS_QUICK && DS_QUICK.reg) DS_QUICK.reg('care.quick.use', { G: () => G, list: () => sorted, keyOf: (x) => k(x[0]), redraw: () => { try { render(); } catch (e) {} } });
+        const paint = (g) => (h) => h.replace(/^<button /, `<button style="--qc:${g.color}" `);
+        return window.DS_QUICK && DS_QUICK.picked ? DS_QUICK.picked('care.quick.use', sorted, G, (x) => k(x[0])).map((g) => DS_QUICK.gh(g.name, g.color) + `<div class="sf-do-g">${g.items.map((x) => paint(g)(one(x))).join('')}</div>`).join('') : `<div class="sf-do-g">${sorted.map(one).join('')}</div>`;
       })()}</div>`;
   }
   if (window.DS_QUICK) DS_QUICK.bind('care.quick.use', 'data-qu', '.sf-do');

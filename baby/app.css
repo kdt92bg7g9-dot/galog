@@ -206,3 +206,6 @@ html[data-semteo]{--q-gold:#8A6416;--q-blue:#3C5A73;--q-plum:#8C4A5E;--q-ochre:#
 .bb-quick button.conv .qi{background:var(--sp);color:var(--u-on)}
 /* 옆으로 숨는 칩 줄을 없앰(2026-11-23 대표 「스크롤 안 하면 모른다」) */
 #ds-qa-recent .cs{flex-wrap:wrap;overflow-x:visible}
+/* 2026-11-23 대표 「한 줄당 3개 · 묶음마다 색」(장부와 같이) */
+.bb-quick.bb-qg{grid-template-columns:repeat(3,minmax(0,1fr))}
+.bb-quick.bb-qg>button{--qc:inherit!important}

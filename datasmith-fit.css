@@ -50,3 +50,26 @@ details.dsq>summary::before{width:12px;height:12px}
 /* 자주 찾는 단추 묶음 머리글(2026-11-23 — 장부 · 반려동물 · 육아 공통, DS_QUICK.gh) */
 .qgh{display:flex;align-items:center;gap:6px;margin:10px 2px 4px;font-size:13px;font-weight:700;color:var(--u-ink2,#4A443D);grid-column:1/-1}
 .qgh i{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+/* 자주 찾는 단추 고르기(2026-11-23 — 장부 · 반려동물 · 육아 공통, DS_QUICK.editor) */
+.qhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.qedit{min-height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--u-hair2,rgba(31,27,22,.18));background:var(--u-surf,#FBF8F2);color:var(--u-ink2,#4A443D);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+#dsq-ed{position:fixed;inset:0;z-index:9000;display:flex;align-items:flex-end;justify-content:center}
+#dsq-ed .dsq-bg{position:absolute;inset:0;background:color-mix(in srgb,var(--u-ink,#1F1B16) 40%,transparent)}
+#dsq-ed .dsq-card{position:relative;width:100%;max-width:520px;max-height:86vh;overflow:auto;background:var(--u-bg,#F3EEE5);border-radius:22px 22px 0 0;padding:16px 18px calc(18px + env(safe-area-inset-bottom))}
+.dsq-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dsq-h b{font-size:17px;color:var(--u-ink,#1F1B16)}
+.dsq-x{width:44px;height:44px;border-radius:50%;border:1px solid var(--u-hair2,rgba(31,27,22,.18));background:var(--u-surf,#FBF8F2);color:var(--u-ink,#1F1B16);font-size:16px;cursor:pointer}
+.dsq-s{margin:6px 0 4px;font-size:13px;color:var(--u-mid,#6B6359);line-height:1.5}
+.dsq-g{margin-top:14px}
+.dsq-gh{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--u-ink2,#4A443D);margin-bottom:8px}
+.dsq-gh i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.dsq-gh span{margin-left:auto;font-size:12.5px;font-weight:600;color:var(--u-mid,#6B6359)}
+.dsq-c{display:flex;flex-wrap:wrap;gap:8px}
+.dsq-o{min-height:42px;padding:0 14px;border-radius:999px;border:1px solid var(--u-hair2,rgba(31,27,22,.18));background:var(--u-surf,#FBF8F2);color:var(--u-ink,#1F1B16);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.dsq-o.on{background:var(--u-acc,#A8432F);border-color:var(--u-acc,#A8432F);color:var(--u-on,#fff)}
+.dsq-o.dsq-full{animation:dsqShake .4s}
+@keyframes dsqShake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@media (prefers-reduced-motion:reduce){.dsq-o.dsq-full{animation:none}}
+.dsq-f{display:flex;gap:8px;margin-top:18px}
+.dsq-r{flex:1;min-height:50px;border-radius:14px;border:1px solid var(--u-hair2,rgba(31,27,22,.18));background:var(--u-surf,#FBF8F2);color:var(--u-ink,#1F1B16);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.dsq-ok{flex:2;min-height:50px;border-radius:14px;border:0;background:var(--u-acc,#A8432F);color:var(--u-on,#fff);font:inherit;font-size:15px;font-weight:700;cursor:pointer}

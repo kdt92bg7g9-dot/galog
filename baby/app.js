@@ -134,7 +134,8 @@
         ['feed', 'bottle', br ? '모유 중' : '수유', br ? '<span data-live="' + br.t + '" data-clock="1"></span>' : '', !!br],
         ['diaper', 'diaper', '기저귀'], ['sleep', 'sleep', sr ? '잠 종료' : '잠 시작', '', !!sr], ['temp', 'temp', '체온'], ['med', 'med', '투약'], ['clinic', 'visit', '병원'],
         ['vax', 'vax', '예방접종'], ['grow', 'grow', '키 · 몸무게'], ['diary', 'camera', '사진 · 일기'], ['mom', 'body', '엄마'], ['album', 'book', '타임라인 · 수첩'], ['bulk', 'more', 'AI로 한꺼번에'],
-        ['checkup', 'check', '영유아 검진'], ['after', 'plan', '출생 뒤 할 일'], ['export', 'down', '내려받기'], ['newkid', 'addkid', '기록장 추가']])
+        ['checkup', 'check', '영유아 검진'], ['after', 'plan', '출생 뒤 할 일'], ['export', 'down', '내려받기'], ['newkid', 'addkid', '기록장 추가'],
+        ['solid', 'solid', '이유식'], ['pump', 'bottle', '유축']])
       + hero(k)
       + '<div class="bb-last">' + last('마지막 수유', feed, feedText) + last('마지막 기저귀', dp, function (e) { return diaperText(e); }) + (sr ? '<div style="border-color:var(--sp)"><span>자는 중</span><b data-live="' + sr.t + '" data-clock="1"></b><span>' + tm(sr.t) + '부터</span></div>' : last('마지막 잠 깸', sl, function (e) { return dur((e.end || e.t) - e.t) + ' 잠'; })) + '</div>'
       + dayBand(k)
@@ -144,14 +145,18 @@
   /* 「자주 찾는」 줄(2026-11-20 대표 「봐봐 다르잖아」 — 장부 · 반려동물과 같은 모양): 한 줄 기록 바로 아래, 이 기기에서 많이 누른 단추가 앞으로. 누른 횟수는 이 기기에만 */
   function quickRow(list) {
     if (window.DS_QUICK) list = DS_QUICK.order('baby.quick.use', list);   /* 장부 · 돌봄 공통(datasmith-quick.js) */
-    return (window.DS_QUICK ? DS_QUICK.head() : '')
+    var preg0 = list.some(function (x) { return x[0] === 'body'; });
+    return (window.DS_QUICK ? (DS_QUICK.head2 ? DS_QUICK.head2('baby.quick.use' + (preg0 ? '.preg' : '')) : DS_QUICK.head()) : '')
       + (function () {   /* 2026-11-23 대표 「카테고리별로 정리」(장부 · 반려동물과 같이): 묶음 차례 · 자리는 고정, 묶음 안에서만 자주 누른 순 */
           var one = function (x) { return '<button type="button" data-q="' + x[0] + '"' + (x[4] ? ' class="run"' : x[5] ? ' class="' + x[5] + '"' : '') + '><span class="qi">' + (ICON[x[1]] || ICON.more) + '</span><b>' + x[2] + '</b>' + (x[3] ? '<small>' + x[3] + '</small>' : '') + '</button>'; };
           var preg = list.some(function (x) { return x[0] === 'body'; });
-          var G = preg ? [['몸 · 진료', 'var(--sp)', ['body', 'weight', 'visit']], ['사진 · 일기', 'var(--q-gold)', ['bump', 'scan', 'diary', 'album']], ['준비 · 더 하기', 'var(--q-blue)', ['plan', 'bulk', 'born']]]
-            : [['하루 기록', 'var(--sp)', ['feed', 'diaper', 'sleep', 'temp']], ['건강', 'var(--q-plum)', ['med', 'clinic', 'vax', 'checkup']], ['성장 · 보관', 'var(--q-gold)', ['grow', 'diary', 'album', 'export']], ['엄마 · 더 하기', 'var(--q-blue)', ['mom', 'bulk', 'after', 'newkid']]];   /* 2026-11-23 대표 「빈칸 채울 만한 것 · 겹치지 않는 걸로」: 체온은 하루 기록으로, 이미 있던 기능 넷(검진 · 출생 뒤 할 일 · 내려받기 · 기록장 추가)을 단추로 */
+          /* 2026-11-23 대표 「기본값 + 묶음마다 고르기 · 한 줄당 3개 · 묶음마다 색」: [이름, 색, 기본 3개, 고를 수 있는 다른 기능] */
+          var G = preg ? [['몸 · 진료', 'var(--sp)', ['body', 'weight', 'visit'], []], ['사진 · 일기', 'var(--q-gold)', ['bump', 'scan', 'diary'], ['album']], ['준비 · 더 하기', 'var(--q-blue)', ['plan', 'born', 'bulk'], []]]
+            : [['하루 기록', 'var(--sp)', ['feed', 'diaper', 'sleep'], ['solid', 'pump']], ['건강', 'var(--q-plum)', ['temp', 'med', 'clinic'], ['vax', 'checkup']], ['성장 · 보관', 'var(--q-gold)', ['grow', 'diary', 'album'], ['export']], ['엄마 · 더 하기', 'var(--q-blue)', ['mom', 'bulk', 'after'], ['newkid']]];
+          var ST = 'baby.quick.use' + (preg ? '.preg' : '');
+          if (DS_QUICK.reg) DS_QUICK.reg(ST, { G: function () { return G; }, list: function () { return list; }, redraw: function () { render(); } });   /* 2026-11-23 대표 「빈칸 채울 만한 것 · 겹치지 않는 걸로」: 체온은 하루 기록으로, 이미 있던 기능 넷(검진 · 출생 뒤 할 일 · 내려받기 · 기록장 추가)을 단추로 */
           if (!(window.DS_QUICK && DS_QUICK.groups)) return '<div class="quick bb-quick" role="group" aria-label="자주 찾는 단추">' + list.map(one).join('') + '</div>';
-          return DS_QUICK.groups(list, G).map(function (g) { return DS_QUICK.gh(g.name, g.color) + '<div class="quick bb-quick" role="group" aria-label="' + g.name + '">' + g.items.map(one).join('') + '</div>'; }).join('');
+          return (DS_QUICK.picked ? DS_QUICK.picked(ST, list, G) : DS_QUICK.groups(list, G)).map(function (g) { return DS_QUICK.gh(g.name, g.color) + '<div class="quick bb-quick bb-qg" role="group" aria-label="' + g.name + '" style="--qc:' + g.color + '">' + g.items.map(one).join('') + '</div>'; }).join('');
         })();
   }
   function qb(q, ic, label) { return '<button type="button" data-q="' + q + '"><i>' + (ICON[ic] || ICON.more) + '</i>' + label + '</button>'; }
