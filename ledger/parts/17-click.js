@@ -51,6 +51,8 @@
     if (b.hasAttribute('data-poolm')) { if (S.pool) sheetPool(S.pool.id, b.getAttribute('data-poolm')); return; }
     if (b.hasAttribute('data-poolck')) return poolCheck(b);
     if (b.hasAttribute('data-poolsave')) return poolSave(b);
+    if (b.hasAttribute('data-pooldel')) return poolDelete(b);
+    if (b.hasAttribute('data-poolended')) { S.poolEnded = !S.poolEnded; return render(); }
     if (b.hasAttribute('data-spnew')) return sheetSpaceEdit(null, b.getAttribute('data-spnew'), b.getAttribute('data-sub'));
     if (b.hasAttribute('data-spsub')) { if (S.spEdit) S.spEdit.sub = b.getAttribute('data-spsub'); b.parentNode.querySelectorAll('[data-spsub]').forEach(function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); }); var fn = $('fName'); if (fn) fn.placeholder = S.spEdit && S.spEdit.sub === 'club' ? '예: 독서 모임 · 동창 모임' : '예: 우리 가족 · 본가'; return; }
     if (b.hasAttribute('data-spsave')) return spaceSave(b);

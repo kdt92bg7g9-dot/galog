@@ -1,3 +1,7 @@
+## v3.53.429 — One expand/collapse button (2026-11-23)
+
+- “Expand all” and “Collapse all” on the dashboard are now one button. Ended shared pots can be opened again, and the space owner can delete them.
+
 ## v3.53.428 — A dashboard you can read at a glance (2026-11-23)
 
 - Each dashboard card title now has a color icon. In the ledger's “All” view, budgets for every space are shown together in one card, one row per space.

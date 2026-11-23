@@ -2188,5 +2188,14 @@
  "<div class=\"card allb\" style=\"gap:0\" data-no-fold data-ds-new=\"2026-11-23\"><div class=\"row\" style=\"margin-bottom:4px\"><b style=\"font-size:15px\">공간별 이번 달</b><span class=\"sub\">예산 대비</span></div>": "<div class=\"card allb\" style=\"gap:0\" data-no-fold data-ds-new=\"2026-11-23\"><div class=\"row\" style=\"margin-bottom:4px\"><b style=\"font-size:15px\">This month by space</b><span class=\"sub\">vs. budget</span></div>",
  "% 사용 · ": "% used · ",
  "예산 없음": "No budget",
- "+ 예산": "+ Budget"
+ "+ 예산": "+ Budget",
+ "\" style=\"align-self:flex-start\">끝낸 모으기 ": "\" style=\"align-self:flex-start\">Ended pots: ",
+ "</b><span class=\"sub\">끝냄 · ": "</b><span class=\"sub\">Ended · ",
+ "건을 지웁니다": " payment marks",
+ "」를 삭제했습니다": "” was deleted",
+ "공간을 만든 사람만 삭제할 수 있습니다": "Only the space owner can delete this",
+ "삭제 기능을 준비하고 있습니다. 잠시 뒤 다시 해 주시길 바랍니다": "Deleting is not ready yet. Please try again shortly",
+ "\" style=\"align-self:center;color:var(--u-err)\" data-ds-new=\"2026-11-23\">이 모으기 삭제</button>": "\" style=\"align-self:center;color:var(--u-err)\" data-ds-new=\"2026-11-23\">Delete this pot</button>",
+ "한 번 더 누르면 「": "Tap again to delete “",
+ "」와 「냈음」 표시 ": "” and its "
 }

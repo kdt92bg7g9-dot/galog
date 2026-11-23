@@ -35,6 +35,8 @@
     + '.dsdf-t{display:inline-flex!important;align-items:center;gap:10px}'
     + '.dsdf-ic{flex:none;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:11px;color:var(--qc);background:color-mix(in srgb,var(--qc) 13%,transparent)}'
     + '.dsdf-ic svg{display:block}'
+    /* 제목이 길어도 오른쪽 단추 글자는 한 줄로(2026-11-23 대표 「이거 뭐꼬」 — 「+ 추가하기」가 두 줄로 꺾임) */
+    + '.dsdf-h button:not(.dsdf-t),.dsdf-h .pill,.dsdf-h .lnk,.dsdf-h a{white-space:nowrap;flex-shrink:0}.dsdf-h .dsdf-t{min-width:0;flex:0 1 auto}'
     + '@media (prefers-reduced-motion:reduce){.dsdf-h::after{transition:none}}';
   var sEl = document.createElement('style'); sEl.textContent = css; (document.head || document.documentElement).appendChild(sEl);
 
@@ -85,17 +87,24 @@
     if (dash && any) {
       if (!bar) {
         var first = view.querySelector('.dsdf'); if (first && first.parentNode) {
-          bar = document.createElement('div'); bar.className = 'dsdf-bar'; bar.innerHTML = '<button type="button" data-dsdf-all="1">모두 펼치기</button><button type="button" data-dsdf-all="0">모두 접기</button>';
+          bar = document.createElement('div'); bar.className = 'dsdf-bar'; bar.innerHTML = '<button type="button" data-dsdf-all="1" aria-pressed="false">모두 펼치기</button>';   /* 단추 하나(2026-11-23 대표 「버튼 하나로 합쳐」): 접힌 카드가 있으면 「모두 펼치기」, 다 펼쳐져 있으면 「모두 접기」 */
           first.parentNode.insertBefore(bar, first);
         }
       }
     } else if (bar) bar.remove();
+    syncBar();
+  }
+  function syncBar() {
+    var b = document.querySelector('#view .dsdf-bar [data-dsdf-all]'); if (!b) return;
+    var closed = document.querySelector('#view .dsdf:not(.dsdf-open)');
+    b.setAttribute('data-dsdf-all', closed ? '1' : '0'); b.textContent = closed ? '모두 펼치기' : '모두 접기'; b.setAttribute('aria-pressed', closed ? 'false' : 'true');
   }
   function toggle(h, on) {
     var c = h.parentElement, k = h.getAttribute('data-dsdf'), S = st();
     on = on == null ? !c.classList.contains('dsdf-open') : on;
     c.classList.toggle('dsdf-open', on); h.setAttribute('aria-expanded', on ? 'true' : 'false');
     if (on) S[k] = 1; else delete S[k]; put(S);
+    syncBar();
   }
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('[data-dsdf-all]');

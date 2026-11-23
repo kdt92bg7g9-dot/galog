@@ -5904,5 +5904,6 @@
  "시청": "=",
  "군청": "=",
  "도청": "=",
- "주민센터": "="
+ "주민센터": "=",
+ "<button type=\"button\" data-dsdf-all=\"1\" aria-pressed=\"false\">모두 펼치기</button>": "<button type=\"button\" data-dsdf-all=\"1\" aria-pressed=\"false\">Expand all</button>"
 }

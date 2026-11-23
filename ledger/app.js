@@ -1040,8 +1040,8 @@
   function poolCard(sp) {
     if (!sp || sp.kind !== 'fam' || !sp.led || sp.led !== X.pid) return '';
     var d = (X.pool || {})[X.pid]; if (!d) { poolLoad(X.pid); return ''; } if (d.off || d.loading) return '';
-    var act = (d.pools || []).filter(function (p) { return !p.ended; }), mem = poolMem(), n = mem.length || 1;
-    if (!act.length && !d.owner) return '';
+    var act = (d.pools || []).filter(function (p) { return !p.ended; }), ended = (d.pools || []).filter(function (p) { return p.ended; }), mem = poolMem(), n = mem.length || 1;
+    if (!act.length && !ended.length && !d.owner) return '';
     return '<div class="card" style="gap:10px" data-ds-new="2026-11-23"><div class="row"><b style="font-size:16px" data-fold-label="함께 모으기">함께 모으기</b>' + (d.owner ? '<button type="button" class="pill" data-poolnew="1">+ 새로 모으기</button>' : '') + '</div>'
       + (act.length ? act.map(function (p) {
           var paid = poolPaid(p.id, YM).length, tot = poolSum(p.id), g = +p.goal || 0;
@@ -1050,7 +1050,21 @@
             + '<span class="bar" style="display:block;width:100%" role="img" aria-label="' + mLabel(YM) + ' ' + n + '명 가운데 ' + paid + '명 냈음"><i style="width:' + PCT(paid, n) + '%;background:var(--s-fam)"></i></span>'
             + '<span class="row sub" style="width:100%"><span>' + mLabel(YM) + ' ' + paid + ' / ' + n + '명 냈음</span><span>매달 ' + p.day + '일 · 한 사람 ' + W(p.per) + '</span></span></button>';
         }).join('') : '<span class="sub">회비 · 여행 자금처럼 함께 모을 돈을 정해 두면, 누가 냈는지 함께 봅니다.</span>')
+      /* 끝낸 모으기(2026-11-23 대표 「기록 삭제가 없다」): 끝낸 것도 열어 보고, 만든 사람은 수정 창에서 삭제 */
+      + (ended.length ? '<button type="button" class="lnk" data-poolended="1" aria-expanded="' + !!S.poolEnded + '" style="align-self:flex-start">끝낸 모으기 ' + ended.length + '개 ' + (S.poolEnded ? '접기' : '보기') + '</button>'
+        + (S.poolEnded ? ended.map(function (p) { return '<button type="button" class="li" data-pool="' + esc(p.id) + '" style="border:0;background:none;width:100%;text-align:left;cursor:pointer;color:var(--u-ink2);font:inherit;display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--u-hair)">' + badge(p.name, 'pool:' + p.id) + '<b style="flex:1;min-width:0">' + esc(p.name) + '</b><span class="sub">끝냄 · ' + W(poolSum(p.id)) + '</span></button>'; }).join('') : '') : '')
       + '</div>';
+  }
+  /* 모으기 삭제: 만든 사람만, 두 번 눌러야(첫 번째는 무엇이 지워지는지 보여 줌). 「냈음」 표시도 함께 지워짐(sql/1244) */
+  async function poolDelete(btn) {
+    var id = btn.getAttribute('data-pooldel'), p = poolOf(id); if (!p || S.busy) return;
+    if (btn.getAttribute('data-sure') !== '1') { btn.setAttribute('data-sure', '1'); btn.textContent = '한 번 더 누르면 「' + p.name + '」와 「냈음」 표시 ' + poolPaid(id).length + '건을 지웁니다'; return; }
+    S.busy = true; btn.disabled = true;
+    try {
+      var r = await sb.rpc('ds_pool_delete', { p_pool: id }); if (r.error) throw r.error;
+      S.busy = false; var d = X.pool[X.pid]; d.pools = (d.pools || []).filter(function (x) { return x.id !== id; }); d.paid = (d.paid || []).filter(function (x) { return x.pool !== id; });
+      S.pool = null; closeSheet(); render(); toast('「' + p.name + '」를 삭제했습니다');
+    } catch (e) { S.busy = false; btn.disabled = false; var m = (e && e.message) || ''; toast(/not_owner/.test(m) ? '공간을 만든 사람만 삭제할 수 있습니다' : /does not exist|function/.test(m) ? '삭제 기능을 준비하고 있습니다. 잠시 뒤 다시 해 주시길 바랍니다' : '삭제하지 못했습니다'); }
   }
   function sheetPool(id, ym) {
     var p = poolOf(id); if (!p) return; ym = ym || YM; S.pool = { id: id, ym: ym, pid: X.pid };
@@ -1083,7 +1097,8 @@
       + F('fPoolStart', '시작하는 달', '<input id="fPoolStart" type="month" value="' + esc(p ? p.start : YM) + '">')
       + (p ? '<label class="ck" style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="fPoolEnd"' + (p.ended ? ' checked' : '') + '> 모으기를 끝냈습니다(기록은 남습니다)</label>' : '')
       + '<span class="sub">정한 날 아침, 함께 쓰는 사람 모두에게 알림이 한 번 갑니다.</span>'
-      + '<button type="button" class="btn" data-poolsave="1">' + (p ? '저장' : '만들기') + '</button>');
+      + '<button type="button" class="btn" data-poolsave="1">' + (p ? '저장' : '만들기') + '</button>'
+      + (p ? '<button type="button" class="lnk" data-pooldel="' + esc(p.id) + '" style="align-self:center;color:var(--u-err)" data-ds-new="2026-11-23">이 모으기 삭제</button>' : ''));
   }
   async function poolSave(btn) {
     if (S.busy || !S.poolEdit) return; var nm = val('fPoolName').slice(0, 30), per = Number(val('fPoolPer').replace(/[^0-9]/g, '')), day = +val('fPoolDay') || 25, goal = Number(val('fPoolGoal').replace(/[^0-9]/g, '')) || 0, st = val('fPoolStart') || YM;
@@ -4476,6 +4491,8 @@
     if (b.hasAttribute('data-poolm')) { if (S.pool) sheetPool(S.pool.id, b.getAttribute('data-poolm')); return; }
     if (b.hasAttribute('data-poolck')) return poolCheck(b);
     if (b.hasAttribute('data-poolsave')) return poolSave(b);
+    if (b.hasAttribute('data-pooldel')) return poolDelete(b);
+    if (b.hasAttribute('data-poolended')) { S.poolEnded = !S.poolEnded; return render(); }
     if (b.hasAttribute('data-spnew')) return sheetSpaceEdit(null, b.getAttribute('data-spnew'), b.getAttribute('data-sub'));
     if (b.hasAttribute('data-spsub')) { if (S.spEdit) S.spEdit.sub = b.getAttribute('data-spsub'); b.parentNode.querySelectorAll('[data-spsub]').forEach(function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); }); var fn = $('fName'); if (fn) fn.placeholder = S.spEdit && S.spEdit.sub === 'club' ? '예: 독서 모임 · 동창 모임' : '예: 우리 가족 · 본가'; return; }
     if (b.hasAttribute('data-spsave')) return spaceSave(b);
