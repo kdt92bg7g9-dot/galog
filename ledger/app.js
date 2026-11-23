@@ -3326,7 +3326,7 @@
     sc = sc.filter(function (x) { return x.d <= TODAY; });
     var rows = sc.map(function (x) { return { id: ipId(g, x.k), type: 'entry', kind: 'expense', date: x.d, amount: x.amt, category: cat, memo: base + ' (할부 ' + x.k + '/' + x.n + ')', fromAsset: (document.querySelector('[data-save="book"][data-from-asset]') || { getAttribute: function () { return undefined; } }).getAttribute('data-from-asset') || undefined, pay: 'card', payFrom: ($('fPayFrom') && val('fPayFrom').trim().slice(0, 30)) || undefined, inst: { g: g, k: x.k, n: x.n, p: Math.round(A), r: v.rate, buy: buyDate, prin: x.prin, int: x.int }, createdAt: now }; });
     if (rows.length) { await syncOps(rows.map(function (r) { return ['book', r.id, r]; })); rows.forEach(function (r) { X.book.push(r); }); }
-    return { n: v.n, now: rows.length };
+    return { n: v.n, now: rows.length, g: g };
   }
   function ipId(g, k) { var h = 0, t = String(g); for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return 'bk_ip_' + (h >>> 0).toString(36) + '_' + k; }
   function ipBooked(g, k) { return X.book.some(function (r) { return (r.inst && r.inst.g === g && r.inst.k === k) || r.id === ipId(g, k); }); }
@@ -3391,16 +3391,26 @@
     Object.keys(X.iplan || {}).forEach(function (g) { var P = X.iplan[g]; if (!P || !Array.isArray(P.rows) || !P.rows.length) return;
       var left = P.rows.filter(function (x) { return !ipBooked(g, x.k); }); if (!left.length) return;
       var nm = P.name || '할부', first = P.rows.slice().sort(function (a, b) { return a.d < b.d ? -1 : 1; })[0];
-      if (P.buy && inYM(P.buy, ym) && !ipBooked(g, first.k) && !inYM(first.d, ym)) out.push({ d: P.buy, name: nm, cat: P.cat, amt: (P.rows.reduce(function (t, x) { return t + (+x.amt || 0); }, 0)), sub: md(P.buy) + ' 구매 · ' + P.n + '개월 할부 · 첫 결제 ' + md(first.d) });
-      left.forEach(function (x) { if (inYM(x.d, ym)) out.push({ d: x.d, name: nm, cat: P.cat, amt: +x.amt || 0, sub: '할부 ' + x.k + '/' + P.n + ' · ' + md(x.d) + ' 결제 예정' }); }); });
+      if (P.buy && inYM(P.buy, ym) && !ipBooked(g, first.k) && !inYM(first.d, ym)) out.push({ g: g, d: P.buy, name: nm, cat: P.cat, amt: (P.rows.reduce(function (t, x) { return t + (+x.amt || 0); }, 0)), sub: md(P.buy) + ' 구매 · ' + P.n + '개월 할부 · 첫 결제 ' + md(first.d) });
+      left.forEach(function (x) { if (inYM(x.d, ym)) out.push({ g: g, d: x.d, name: nm, cat: P.cat, amt: +x.amt || 0, sub: '할부 ' + x.k + '/' + P.n + ' · ' + md(x.d) + ' 결제 예정' }); }); });
     q = (q || '').trim().toLowerCase();
     return out.filter(function (o) { return !q || (o.name + ' ' + (CATN[o.cat] || '') + ' 할부').toLowerCase().indexOf(q) >= 0; }).sort(function (a, b) { return a.d < b.d ? -1 : 1; });
   }
   function ipPendHtml(ym, q) {
     var L = ipPend(ym, q); if (!L.length) return '';
     return '<div class="dayh" data-ds-new="2026-11-20"><b>결제 예정 <span>' + L.length + '건</span></b><span class="sub">합계에 넣지 않음</span></div><div class="list" style="opacity:.6">'
-      + L.map(function (o) { return '<div class="li">' + badge(CATN[o.cat] || '할부', o.cat || 'etc') + '<span class="t"><b style="font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(o.name) + '</b><span class="sub">' + esc(o.sub) + '</span></span><b style="flex:none">' + W(o.amt) + '</b></div>'; }).join('')
+      + L.map(function (o) { return '<button type="button" class="li" data-ipopen="' + esc(o.g) + '" data-ipg="' + esc(o.g) + '" aria-label="' + esc(o.name) + ' 할부 보기 · 삭제" style="border:0;background:none;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit">' + badge(CATN[o.cat] || '할부', o.cat || 'etc') + '<span class="t"><b style="font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(o.name) + '</b><span class="sub">' + esc(o.sub) + '</span></span><b style="flex:none">' + W(o.amt) + '</b><span aria-hidden="true" style="flex:none;color:var(--u-mid)">›</span></button>'; }).join('')
       + '</div><span class="sub" style="font-size:13px">결제일이 되면 장부에 지출로 기록됩니다.</span>';
+  }
+  /* 결제 예정 줄을 누르면(2026-11-23 대표 「이거 삭제도 안 되고」): 그 할부의 회차 · 남은 금액과 「모두 삭제」(두 번 눌러야, 지난 회차는 휴지통) */
+  function sheetIp(g) {
+    var o = ipGroups().filter(function (x) { return x.g === g; })[0]; if (!o) return toast('이 할부를 찾지 못했습니다');
+    var P = (X.iplan || {})[g] || {}, to = (P.to || []).map(function (pid) { var x = spaces().filter(function (y) { return ledOf(y) === pid; })[0]; return x ? x.name : ''; }).filter(Boolean);
+    openSheet('<span class="grip"></span><div class="sh-h"><b>' + esc(o.name) + '</b>' + XB + '</div>'
+      + '<div class="card" style="gap:4px"><span class="sub">' + (o.buy ? dLabel(o.buy) + ' 구매 · ' : '') + o.n + '개월 할부' + (o.rate ? ' · 연 ' + o.rate + '%' : o.rate === 0 ? ' · 무이자' : '') + '</span><b class="big">' + W(o.total) + '</b><span class="sub">남은 ' + W(o.leftAmt) + ' · ' + o.left.length + '회차 남음' + (to.length ? ' · 결제일마다 ' + esc(to.join(' · ')) + '에도 기록' : '') + (P.payFrom ? ' · ' + esc(P.payFrom) : '') + '</span></div>'
+      + '<div class="list">' + o.rows.map(function (r) { var k = r.inst ? r.inst.k : 0; return '<div class="li"><span class="t"><b style="font-size:14.5px">' + k + '회차</b><span class="sub">' + dLabel(r.date) + (r._plan ? ' · 결제일에 기록' : ' · 장부에 기록됨') + '</span></span><b style="flex:none">' + W(+r.amount || 0) + '</b></div>'; }).join('') + '</div>'
+      + '<span class="sub">금액 · 개월을 고치려면 이 할부를 삭제한 뒤 다시 기록하시길 바랍니다.</span>'
+      + '<button type="button" class="lnk" data-ipdel="' + esc(g) + '" style="align-self:center;color:var(--u-err);min-height:44px">이 할부 ' + o.rows.length + '회차 모두 삭제</button>');
   }
   function ipCard() {
     var L = ipGroups(); if (!L.length) return '';
@@ -3451,7 +3461,7 @@
       if (ids.length) { await syncOps(ids.map(function (id) { return ['book', id, null, true]; })); trashPut('book', tip0, '할부 「' + o.name + '」'); }
       X.book = X.book.filter(function (r) { return ids.indexOf(r.id) < 0; });
       for (var i = 0; i < ids.length; i++) await shareFollow(ids[i], null, true);
-      S.busy = false; render(); toast('「' + o.name + '」 할부 ' + o.rows.length + '회차를 삭제했습니다');
+      S.busy = false; closeSheet(); render(); toast('「' + o.name + '」 할부 ' + o.rows.length + '회차를 삭제했습니다');
     } catch (er) { S.busy = false; btn.disabled = false; toast((er && er.message) || '삭제하지 못했습니다'); }
   }
   async function planImpGo(btn) {
@@ -4038,8 +4048,16 @@
         var bkMv = bookToMode() === 'move';
         if (document.querySelector('[data-bkto]')) { try { localStorage.setItem('semteo.bkto.last', JSON.stringify(bkTo)); localStorage.setItem('semteo.bkto.mode', bkMv ? 'move' : 'copy'); } catch (e) {} }
         if (btn.getAttribute('data-kind') === 'expense' && btn.getAttribute('data-benok') !== '1') { var bq = benNeedAsk(Object.assign({ category: val('fCat'), memo: val('fMemo') }, $('fPay') ? payOf() : {})); if (bq) { S.benQ = bq; S.benBtn = btn; var ob = $('benAsk'); if (ob) ob.remove(); (btn.closest('.sh-f') || btn).insertAdjacentHTML('beforebegin', benAskBox(bq)); S.busy = false; btn.disabled = false; btn.setAttribute('data-benok', '1'); btn.textContent = '이대로 저장'; try { $('benAsk').scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} return; } }
-        if ($('ipOn') && $('ipOn').checked && $('ipBox').getAttribute('data-off') !== '1' && btn.getAttribute('data-kind') === 'expense') { var nI = await ipSave(a, d, val('fCat'), val('fMemo'), bkTo, bkMv); note = nI.n + '개월 할부로 저장했습니다 · ' + (nI.now ? '지난 회차 ' + nI.now + '건은 바로, ' : '') + '나머지는 결제일에 장부에 기록합니다'; }
-        else { var ex0 = $('fPay') ? payOf() : {}; if (btn.getAttribute('data-from-asset')) ex0.fromAsset = btn.getAttribute('data-from-asset'); await addBook(btn.getAttribute('data-kind'), d, a, val('fCat'), val('fMemo'), ex0); }
+        /* 같은 할부를 또 저장하려 할 때 한 번 묻기(2026-11-23 — 오류 알림 뒤 다시 눌러 같은 할부가 4개 생김) */
+        if ($('ipOn') && $('ipOn').checked && $('ipBox').getAttribute('data-off') !== '1' && btn.getAttribute('data-kind') === 'expense' && btn.getAttribute('data-ipdupok') !== '1') {
+          var nm0 = (val('fMemo') || CATN[val('fCat')] || '할부').replace(INST_TAG, '').slice(0, 60), dupG = Object.keys(X.iplan || {}).filter(function (g0) { var P0 = X.iplan[g0]; return P0 && P0.name === nm0 && +P0.p === Math.round(a) && P0.buy === d; });
+          if (dupG.length) { S.busy = false; btn.disabled = false; btn.setAttribute('data-ipdupok', '1'); btn.textContent = '그래도 저장'; var od = $('ipDupAsk'); if (od) od.remove();
+            (btn.closest('.sh-f') || btn).insertAdjacentHTML('beforebegin', '<div id="ipDupAsk" class="note" role="alert"><span>같은 날 · 같은 금액의 「' + esc(nm0) + '」 할부가 이미 ' + dupG.length + '건 있습니다. 또 저장하면 결제일마다 같은 돈이 ' + (dupG.length + 1) + '번 기록됩니다. 그래도 저장하려면 「그래도 저장」을 누르시길 바랍니다.</span></div>');
+            try { $('ipDupAsk').scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} return; }
+        }
+        var savedG = '', savedId = '';
+        if ($('ipOn') && $('ipOn').checked && $('ipBox').getAttribute('data-off') !== '1' && btn.getAttribute('data-kind') === 'expense') { var nI = await ipSave(a, d, val('fCat'), val('fMemo'), bkTo, bkMv); note = nI.n + '개월 할부로 저장했습니다 · ' + (nI.now ? '지난 회차 ' + nI.now + '건은 바로, ' : '') + '나머지는 결제일에 장부에 기록합니다'; savedG = nI.g; }
+        else { var ex0 = $('fPay') ? payOf() : {}; if (btn.getAttribute('data-from-asset')) ex0.fromAsset = btn.getAttribute('data-from-asset'); var rw0 = await addBook(btn.getAttribute('data-kind'), d, a, val('fCat'), val('fMemo'), ex0); savedId = rw0 && rw0.id; }
         if ($('fPay')) { try { localStorage.setItem('semteo.pay.last', val('fPay')); } catch (e) {} }
         if (bkTo.length) {
           var bkNew = X.book.filter(function (x) { return !bkHad[x.id]; }).map(function (x) { return x.id; }), bkOk = [], bkNg = [];
@@ -4051,6 +4069,12 @@
             try { await syncOps(bkLeft.map(function (id) { return ['book', id, null, true]; })); X.book = X.book.filter(function (r) { return bkLeft.indexOf(r.id) < 0; }); X.biz.forEach(function (e) { if (e.source_ref && bkLeft.indexOf(e.source_ref.slice(5)) >= 0 && e.created_by === UID) e.source_ref = null; }); note = bkOk.join(' · ') + '에 저장했습니다(내 장부에는 남기지 않음)'; } catch (eM) { note = note + ' · ' + bkOk.join(' · ') + '에도 등록했지만 내 장부에서 빼지 못했습니다'; } }
           else if (bkOk.length) note = note + ' · ' + bkOk.join(' · ') + '에도 등록했습니다';
           if (bkNg.length) note = note + ' · ' + bkNg.join(' · ') + '에는 등록하지 못했습니다(내 장부에는 저장됨)';
+        }
+        /* 기록한 뒤 그 기록이 있는 목록으로(2026-11-23 대표 「기록하고 나서 내가 기록한 목록으로 — 어디 등록돼 있는지 한참 찾았네」): 내 장부 「관리 › 장부 기록」의 그 달, 그 줄을 잠깐 표시 */
+        if (!(bkMv && bkTo.length) && (savedId ? X.book.some(function (r) { return r.id === savedId; }) : savedG)) {
+          S.busy = false; closeSheet(); if (S.sp !== 'me') setSpace('me'); S.mtab = 'book'; S.mym = d.slice(0, 7); tabOn('manage'); go('manage');
+          setTimeout(function () { try { var el = document.querySelector(savedId ? '[data-ebook="' + savedId + '"]' : '[data-ipg="' + savedG + '"]'); if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.add('ds-saved'); setTimeout(function () { el.classList.remove('ds-saved'); }, 2600); } } catch (e) {} }, 120);
+          toast(note); return;
         }
       } else if (kind === 'give') {
         var type = val('fType'), dir = val('fDir'), person = val('fPerson');
@@ -4355,6 +4379,7 @@
     if (b.hasAttribute('data-upd')) return upd(b.getAttribute('data-upd'), b);
     if (b.hasAttribute('data-delplan')) { if (!b.getAttribute('data-sure')) { b.setAttribute('data-sure', '1'); b.textContent = '한 번 더 누르면 할 일 · 지출과 함께 삭제'; return; } S.edit = b.getAttribute('data-delplan'); return del('plan', b); }   /* 계획 화면 밖에서 바로 삭제(2026-11-20 대표 「삭제를 밖에다가 빼 줘」) — 두 번 눌러야 */
     if (b.hasAttribute('data-ipdel')) return ipDel(b);
+    if (b.hasAttribute('data-ipopen')) return sheetIp(b.getAttribute('data-ipopen'));
     if (b.hasAttribute('data-iplater')) return ipLater(b);
     if (b.hasAttribute('data-del')) return del(b.getAttribute('data-del'), b);
     if (b.hasAttribute('data-endfixed')) return endFixed(b);

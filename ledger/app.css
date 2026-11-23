@@ -355,4 +355,4 @@ html[data-semteo][data-ds-theme="dark"] .fab{color:#141019}
 
 .flash{animation:dsFlash 1.4s ease-out 1}@keyframes dsFlash{0%{box-shadow:0 0 0 3px var(--u-acc)}100%{box-shadow:0 0 0 0 transparent}}@media (prefers-reduced-motion:reduce){.flash{animation:none}}
 
-.fxr.ds-saved{background:var(--u-soft);transition:background 1.2s}
+.fxr.ds-saved,.li.ds-saved,button.ds-saved{background:var(--u-soft);border-radius:12px;transition:background 1.2s}

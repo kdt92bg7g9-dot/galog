@@ -253,6 +253,7 @@
     if (b.hasAttribute('data-upd')) return upd(b.getAttribute('data-upd'), b);
     if (b.hasAttribute('data-delplan')) { if (!b.getAttribute('data-sure')) { b.setAttribute('data-sure', '1'); b.textContent = '한 번 더 누르면 할 일 · 지출과 함께 삭제'; return; } S.edit = b.getAttribute('data-delplan'); return del('plan', b); }   /* 계획 화면 밖에서 바로 삭제(2026-11-20 대표 「삭제를 밖에다가 빼 줘」) — 두 번 눌러야 */
     if (b.hasAttribute('data-ipdel')) return ipDel(b);
+    if (b.hasAttribute('data-ipopen')) return sheetIp(b.getAttribute('data-ipopen'));
     if (b.hasAttribute('data-iplater')) return ipLater(b);
     if (b.hasAttribute('data-del')) return del(b.getAttribute('data-del'), b);
     if (b.hasAttribute('data-endfixed')) return endFixed(b);

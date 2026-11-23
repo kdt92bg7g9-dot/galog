@@ -1,3 +1,9 @@
+## v3.53.405 — Jump to your entry and delete scheduled installments (2026-11-23)
+
+- After you record an expense or income, Ledger opens Manage › Ledger entries for that month and briefly highlights the new entry.
+- Tap a scheduled installment to see its payments and remaining amount, or delete it.
+- If you try to save the same installment (same date and amount) again, we'll ask you to confirm.
+
 ## v3.53.404 — Illustrated guides and installments in spaces (2026-11-23)
 
 - The ⓘ guide next to each feature is now a simple illustration of the key buttons. Each step shows where to tap; tap the picture to go to the next step.
