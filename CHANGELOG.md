@@ -2,6 +2,10 @@
 - 아이폰 앱 구글 로그인: login.html appNative() · appNativeAuth(앱 안에서만), 새 app-auth.html(로그인 결과를 galog://auth 로 넘기는 화면, 저장 없음), native 에 @capacitor/browser · URL 스킴 galog. 자세한 것 docs/IOS-APP.md.
 - 장터 등록 자료(Docs) · 화면 사진 18장(구글 1080×1920 · 애플 6.9형 1320×2868 · 6.5형 1284×2778, 꾸민 예시 기록, BETA · New · 의견 단추 없이).
 
+## v3.53.411 (2026-11-23, 대표 「유출된 비밀번호 막기는 Pro 전용 → 대신 비밀번호 규칙을 높이자」)
+- 가입 · 비밀번호 바꾸기 화면: 「영문 · 숫자 함께 8자 이상」 안내와 화면 확인(login.html · account.html). 서버가 약한 비밀번호로 거절하면(weak_password) 같은 쉬운 말로(반려동물 · 이력서 화면 포함). 지금 회원의 로그인에는 영향 없음 — 새로 정할 때만.
+- 서버 쪽 규칙(Supabase Auth › Email › 최소 8자 · 영문+숫자)은 대표가 대시보드에서 켬.
+
 ## v3.53.410 (2026-11-23, 메일 발송 Zoho → Resend)
 - 사고: Zoho 발송 계정(admin@datasmith.co.kr)이 「554 5.7.8 Access Restricted」로 막혀 이메일 가입 확인 메일이 나가지 않음(가입이 되돌려짐 — 11-22 11시 UTC 첫 기록). 대표 결정 「보내기 전용 무료 서비스로」 → Resend(무료 하루 100 · 달 3,000통).
 - 대표가 한 일: Resend 가입 · galog.kr 도메인 확인(Cloudflare DNS, 받는 메일 설정은 그대로) · Supabase Auth SMTP(smtp.resend.com:465, resend, 보내는 주소 hello@galog.kr) · 함수 비밀값 SMTP_HOST/PORT/USER/PASS/FROM.

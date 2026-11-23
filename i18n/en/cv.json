@@ -1524,5 +1524,6 @@
  "<p class=\"hint\" style=\"margin:0 0 10px\">복사한 내용은 가록이 아니라 내가 고른 AI 서비스로 직접 보내지며, 그 서비스의 정책(학습 활용·해외 저장 등)을 따릅니다. 이름·연락처·계좌·주민번호는 지우고 붙여 넣으시길 바랍니다.</p>": "",
  "가록 CV": "Galog CV",
  "가록": "Galog",
- "<span class=\"cvlg lg-l\"><img src=\"/brand/cv-on-light.svg?v=60ed73507c\" alt=\"가록 CV\"></span><span class=\"cvlg lg-d\"><img src=\"/brand/cv-on-dark.svg?v=817b49157f\" alt=\"가록 CV\"></span>": "<span class=\"cvlg lg-l\"><img src=\"/brand/cv-on-light.svg?v=60ed73507c\" alt=\"Galog CV\"></span><span class=\"cvlg lg-d\"><img src=\"/brand/cv-on-dark.svg?v=817b49157f\" alt=\"Galog CV\"></span>"
+ "<span class=\"cvlg lg-l\"><img src=\"/brand/cv-on-light.svg?v=60ed73507c\" alt=\"가록 CV\"></span><span class=\"cvlg lg-d\"><img src=\"/brand/cv-on-dark.svg?v=817b49157f\" alt=\"가록 CV\"></span>": "<span class=\"cvlg lg-l\"><img src=\"/brand/cv-on-light.svg?v=60ed73507c\" alt=\"Galog CV\"></span><span class=\"cvlg lg-d\"><img src=\"/brand/cv-on-dark.svg?v=817b49157f\" alt=\"Galog CV\"></span>",
+ "비밀번호는 영문과 숫자를 함께 넣어 8자 이상으로 입력해 주시길 바랍니다.": "Your password must be at least 8 characters and include both letters and numbers."
 }

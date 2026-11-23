@@ -343,7 +343,7 @@ body>.card{max-width:720px!important;width:100%;border-radius:22px!important;box
 
 <div class="card rise d2" id="pw-card">
   <h2>비밀번호 변경</h2>
-  <label>새 비밀번호 (8자 이상)</label>
+  <label>새 비밀번호 (영문 · 숫자 함께 8자 이상)</label>
   <input type="password" id="pw1" autocomplete="new-password" minlength="8">
   <label>비밀번호 확인</label>
   <input type="password" id="pw2" autocomplete="new-password" minlength="8">
@@ -427,10 +427,11 @@ $('btn-email').onclick=async function(){
   say(r.error?('변경하지 못했습니다 — '+r.error.message+'. 잠시 뒤 다시 눌러 주시길 바랍니다.'):'새 이메일 주소로 확인 메일을 보냈습니다. 메일의 링크를 누르면 변경이 끝납니다. 메일이 안 오면 스팸 메일함을 확인해 보시길 바랍니다.',!r.error);
 };
 $('btn-pw').onclick=async function(){
-  if($('pw1').value.length<8){say('비밀번호는 8자 이상으로 입력해 주시길 바랍니다.',false);return}
+  if(!/^(?=.*[A-Za-z])(?=.*[0-9]).{8,}$/.test($('pw1').value)){say('비밀번호는 영문과 숫자를 함께 넣어 8자 이상으로 입력해 주시길 바랍니다.',false);return}
   if($('pw1').value!==$('pw2').value){say('비밀번호가 서로 다릅니다.',false);return}
   say('변경하고 있습니다',true);
   var r=await sb.auth.updateUser({password:$('pw1').value});
+  if(r.error&&/weak_password|Password should|at least one character/i.test((r.error.code||'')+' '+(r.error.message||''))){say('비밀번호는 영문과 숫자를 함께 넣어 8자 이상으로 입력해 주시길 바랍니다.',false);return}
   if(r.error){say('변경하지 못했습니다 — '+r.error.message+'. 잠시 뒤 다시 눌러 주시길 바랍니다.',false);return}
   $('pw1').value='';$('pw2').value='';say('비밀번호를 바꿨습니다.',true);
 };

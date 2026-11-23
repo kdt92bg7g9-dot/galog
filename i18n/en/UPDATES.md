@@ -1,3 +1,7 @@
+## v3.53.411 — Password rules (2026-11-23)
+
+- New passwords now need at least 8 characters with both letters and numbers. You can keep signing in with your current password.
+
 ## v3.53.410 — Email delivery restored (2026-11-23)
 
 - Fixed an issue where some sign-up confirmation and password reset emails were not sent. Emails now come from hello@galog.kr.

@@ -34,7 +34,7 @@
     if (/already registered|already been registered|User already exists/i.test(m)) return '이미 가입된 이메일입니다. 로그인하거나 비밀번호를 재설정해 주시길 바랍니다.';
     if (/Invalid login credentials/i.test(m)) return '이메일 또는 비밀번호가 맞지 않습니다.';
     if (/Email not confirmed/i.test(m)) return '메일 인증이 아직 안 됐습니다. 받은 메일함을 확인해 주시길 바랍니다.';
-    if (/Password should be at least/i.test(m)) return '비밀번호는 6자 이상으로 입력해 주시길 바랍니다.';
+    if (/Password should|weak_password|at least one character/i.test(m)) return '비밀번호는 영문과 숫자를 함께 넣어 8자 이상으로 입력해 주시길 바랍니다.';
     if (/invalid_code/i.test(m)) return '없는 코드입니다. 다시 확인해 주시길 바랍니다.';
     if (/own_code/i.test(m)) return '내 계정 코드입니다.';
     if (/no_pet/i.test(m)) return '상대 계정에 등록된 반려동물이 없습니다. 상대가 앱에서 반려동물을 만든 뒤 다시 시도해 주시길 바랍니다.';
