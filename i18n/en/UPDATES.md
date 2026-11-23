@@ -1,3 +1,8 @@
+## v3.53.420 — Ledger home (2026-11-23)
+
+- The top of the Ledger dashboard now shows this month's spending, the change from last month, today's spending and what's left at a glance.
+- Tap a quick entry example to fill it into the box.
+
 ## v3.53.419 — Group spaces · Saving together (2026-11-23)
 
 - You can now create a "Group" space in the Ledger to share a ledger with friends or clubs, not just family.

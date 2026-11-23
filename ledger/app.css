@@ -356,3 +356,13 @@ html[data-semteo][data-ds-theme="dark"] .fab{color:#141019}
 .flash{animation:dsFlash 1.4s ease-out 1}@keyframes dsFlash{0%{box-shadow:0 0 0 3px var(--u-acc)}100%{box-shadow:0 0 0 0 transparent}}@media (prefers-reduced-motion:reduce){.flash{animation:none}}
 
 .fxr.ds-saved,.li.ds-saved,button.ds-saved{background:var(--u-soft);border-radius:12px;transition:background 1.2s}
+
+/* 대시보드 맨 위 「이번 달 쓴 돈」(2026-11-23) */
+.card.hero{gap:12px}
+.hero-cmp{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;white-space:nowrap}
+.hero-cmp.dn{color:var(--u-ok);background:color-mix(in srgb,var(--u-ok) 12%,transparent)}
+.hero-cmp.up{color:var(--u-err);background:color-mix(in srgb,var(--u-err) 12%,transparent)}
+.hero-cs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.hero-c{display:flex;flex-direction:column;gap:2px;align-items:flex-start;min-height:56px;padding:9px 11px;border:0;border-radius:14px;background:var(--u-bg);color:inherit;font:inherit;text-align:left;cursor:pointer;min-width:0}
+.hero-c span{font-size:11.5px;color:var(--u-mid)}
+.hero-c b{font-size:14.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}

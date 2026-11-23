@@ -5889,5 +5889,10 @@
  "알림을 예약하지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다.": "Couldn't schedule reminders. Please try again shortly.",
  "저장했습니다. 이 휴대폰에서만 알려 드립니다.": "Saved. You'll be reminded on this phone only.",
  "알림을 껐습니다.": "Reminders turned off.",
- "알림 시각": "Reminder time"
+ "알림 시각": "Reminder time",
+ "<b>한 줄 기록</b><span class=\"ex\" role=\"group\" aria-label=\"예시 — 누르면 입력 칸에 채워집니다\">": "<b>Quick entry</b><span class=\"ex\" role=\"group\" aria-label=\"Examples — tap to fill the box\">",
+ "물 200ml": "water 200ml",
+ "점심 9,000": "lunch 9,000",
+ "노트북 구매": "bought a laptop",
+ "이어폰 처분": "sold earphones"
 }

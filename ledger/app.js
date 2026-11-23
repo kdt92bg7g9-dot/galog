@@ -856,6 +856,27 @@
     var pm = (function () { var d = new Date(YM + '-15T12:00:00'); d.setMonth(d.getMonth() - 1); var k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); return X.book.reduce(function (s, r) { return s + (r.kind === 'expense' && r.category === 'baby' && String(r.date || '').slice(0, 7) === k ? +r.amount || 0 : 0); }, 0); })();
     return '<a class="card link" href="/baby/" data-care-direct="1" data-ds-new="2026-11-20" style="text-decoration:none;color:inherit;flex-direction:row;align-items:center;gap:12px"><i class="dot" style="background:var(--u-acc)"></i><span style="flex:1;display:flex;flex-direction:column"><span class="k">' + mLabel(YM) + ' 육아비</span><b style="font-size:20px">' + W(v) + '</b><span class="sub">' + (pm ? '지난달 ' + W(pm) : '분류 「육아」 지출의 합계입니다') + ' · 육아 기록 열기</span></span><span aria-hidden="true" style="color:var(--u-mid)">›</span></a>';
   }
+  /* 대시보드 맨 위 「이번 달 쓴 돈」(2026-11-23 대표 「UI 개선안 ㄱㄱ」 — 공통 법칙 1: 핵심 숫자를 맨 위에, 설명 대신 막대 · 숫자)
+     큰 숫자 + 지난달과 견줌 + 분류 막대 + 오늘 · 들어온 돈 · 남은 돈. 누르면 「내 지출 자세히」. 접지 않음(data-no-fold) */
+  function meHero() {
+    var sp = mySpend(), inc = myIncome(), by = {};
+    X.book.forEach(function (r) { if (r.kind === 'expense' && !NOSPEND[r.category] && inYM(r.date)) by[r.category] = (by[r.category] || 0) + +r.amount; });
+    var fx = fixedLines(), fxs = fx.reduce(function (s, l) { return s + l.amount; }, 0); if (fxs) by.fixed = fxs;
+    var ks = Object.keys(by).sort(function (a, b) { return by[b] - by[a]; }), parts = ks.slice(0, 4).map(function (k, i) { return [CATN[k] || k, by[k], CATC[i]]; });
+    var rest = ks.slice(4).reduce(function (s, k) { return s + by[k]; }, 0); if (rest) parts.push(['기타', rest, CATC[4]]);
+    var pd = new Date(YM + '-15T12:00:00'); pd.setMonth(pd.getMonth() - 1);
+    var pym = pd.getFullYear() + '-' + String(pd.getMonth() + 1).padStart(2, '0'), prev = mySpend(pym), df = sp - prev;
+    var cmp = prev && sp ? '<span class="hero-cmp ' + (df > 0 ? 'up' : 'dn') + '" aria-label="지난달보다 ' + W(Math.abs(df)) + (df > 0 ? ' 많이' : ' 적게') + ' 썼습니다">'
+      + '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="' + (df > 0 ? 'M12 19V5M6 11l6-6 6 6' : 'M12 5v14M6 13l6 6 6-6') + '"/></svg>지난달보다 ' + W(Math.abs(df)) + '</span>' : '';
+    var cur = YM === TODAY.slice(0, 7), td = X.book.reduce(function (t, r) { return t + (r.kind === 'expense' && !NOSPEND[r.category] && r.date === TODAY ? +r.amount || 0 : 0); }, 0);
+    var n = X.book.filter(function (r) { return inYM(r.date); }).length, left = inc - sp;
+    var cell = function (k, v, cls, at) { return '<button type="button" class="hero-c"' + (at || '') + '><span>' + k + '</span><b' + (cls ? ' class="' + cls + '"' : '') + '>' + v + '</b></button>'; };
+    return '<div class="card hero" data-no-fold data-no-report data-ds-new="2026-11-23"><button type="button" class="sdopen" data-sd="me" aria-label="' + mLabel(YM) + ' 쓴 돈 자세히 보기">'
+      + '<div class="row"><span class="k">' + mLabel(YM) + ' 쓴 돈</span>' + cmp + '</div><b class="big">' + W(sp) + '</b>'
+      + (sp ? stack(parts, sp) + legend(parts.slice(0, 3)) : '<span class="sub">이번 달 지출 기록이 없습니다.</span>') + '</button>'
+      + '<div class="hero-cs">' + (cur ? cell('오늘', W(td), '', ' data-mgo="book"') : cell('기록', n + '줄', '', ' data-mgo="book"'))
+      + cell('들어온 돈', W(inc), 'pos', ' data-mgo="book"') + cell('남은 돈', W(left), left < 0 ? 'neg' : '', ' data-mgo="book"') + '</div></div>';
+  }
   function vMe() {
     var sp = mySpend(), inc = myIncome(), by = {};
     X.book.forEach(function (r) { if (r.kind === 'expense' && !NOSPEND[r.category] && inYM(r.date)) by[r.category] = (by[r.category] || 0) + +r.amount; });
@@ -863,12 +884,11 @@
     var ks = Object.keys(by).sort(function (a, b) { return by[b] - by[a]; }), parts = ks.slice(0, 4).map(function (k, i) { return [CATN[k] || k, by[k], CATC[i]]; });
     var rest = ks.slice(4).reduce(function (s, k) { return s + by[k]; }, 0); if (rest) parts.push(['기타', rest, CATC[4]]);
     var recent = recentSort(X.book, 'date', 5);
-    return '<div class="card"><button type="button" class="sdopen" data-sd="me" data-ds-new="2026-11-20" aria-label="내 지출 자세히 보기 — 분류 · 검색으로 걸러 보기"><div class="row"><span class="k">' + mLabel(YM) + ' 내 지출</span><span class="chip" style="background:var(--u-hair);color:var(--u-ink2)">나만 봅니다</span></div><b class="big">' + W(sp) + '</b>'
-      + (sp ? stack(parts, sp) + legend(parts) + '<span class="sdmore">자세히 · 분류별로 보기 ›</span>' : '<span class="sub">이번 달 지출 기록이 없습니다. 아래 ＋ 기록으로 남길 수 있습니다.</span>') + '</button>'
-      + '<div class="row" style="font-size:14px"><span>수입 <b class="pos">' + W(inc) + '</b></span><button type="button" class="lnk" data-mgo="book">기록 모두 보기 ›</button></div></div>'
+    /* 「이번 달 쓴 돈」은 대시보드 맨 위 큰 숫자 카드(meHero, 2026-11-23)로 옮겼습니다 */
+    return upcoming('me')   /* 「곧 나갈 돈」(다가오는 일 — 고정비 D-day)을 위로 */
       + fixedCard(fx, fxs) + babyCard(by.baby || 0) + ipCard() + assetCard()
       + (recent.length ? '<div class="card" style="gap:4px"><b style="font-size:15px">최근 기록</b>' + recentChips() + recent.map(function (r) { return entryRow(r); }).join('') + '</div>' : '')
-      + plansBlock('me') + '<div class="grid2">' + giveTile() + '</div>' + upcoming('me') + errNote(['book', 'proj']);
+      + plansBlock('me') + '<div class="grid2">' + giveTile() + '</div>' + errNote(['book', 'proj']);
   }
   function fixedCard(fx, total) {
     var cnt = X.assets.filter(function (a) { return isFixed(a) && held(a); }).length;
@@ -1973,7 +1993,7 @@
     var addm = '';
     /* 공간 고르기는 탭 줄 위(2026-11-20 대표 「프로필이 가장 위, 그다음 대시보드 — 그래야 안 헷갈림」) — #spbar 에 따로 그립니다 */
     TOPBAR = mode + (chips ? '<div class="spchips" role="group" aria-label="' + esc(SP[S.sp].name) + ' 공간 선택">' + chips + '</div>' : '');
-    return obCard() + finvBox() + addm + '<div id="ds-qa-slot" data-ds-new="2026-11-19"></div>'
+    return obCard() + finvBox() + addm + (S.sp === 'me' ? meHero() : '') + '<div id="ds-qa-slot" data-ds-new="2026-11-19"></div>'
       + (window.DS_QUICK ? DS_QUICK.head() : '')
       + '<div class="quick" role="group" aria-label="자주 찾는 단추">' + q.map(function (x) { return '<button type="button" data-qu="' + esc(x[0]) + '" ' + x[0] + '><span class="qi" style="background:' + x[4] + ';color:' + x[3] + '"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + QIC[x[1]] + '</svg></span><b>' + x[2] + '</b></button>'; }).join('') + '</div>';
   }

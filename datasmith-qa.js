@@ -1469,7 +1469,7 @@
         + '#ds-qa-slot{margin:4px 0 14px;padding:16px;border-radius:20px;background:var(--u-soft,rgba(127,127,127,.08))}#ds-qa-slot #ds-qa,#ds-qa-slot #ds-qa-msg,#ds-qa-slot #ds-qa-demo{max-width:none;margin-left:0;margin-right:0}#ds-qa-slot #ds-qa{margin-top:10px}'
         /* 말로 적기 · ? 단추는 뺐습니다(2026-11-19 대표 지시 — 입력 칸이 좁아 예시 글이 잘림). 사용법은 아래 「사용법 보기」로. 입력 칸은 테두리 없이 남은 너비를 다 씁니다 */
         + '#ds-qa button.ic{display:none!important}#ds-qa #ds-qa-in{flex:1 1 auto!important;min-width:0!important;width:auto!important;border:0!important;background:transparent!important;box-shadow:none!important;outline:0}'
-        + '#ds-qa-head{margin:0;display:flex;flex-direction:column;gap:3px}#ds-qa-head b{font-size:16px;font-weight:800;color:var(--u-ink,inherit)}#ds-qa-head span{font-size:13px;color:var(--u-ink2,var(--u-mid,inherit));line-height:1.5}'
+        + '#ds-qa-head{margin:0;display:flex;flex-direction:column;gap:3px}#ds-qa-head b{font-size:16px;font-weight:800;color:var(--u-ink,inherit)}#ds-qa-head span{font-size:13px;color:var(--u-ink2,var(--u-mid,inherit));line-height:1.5}#ds-qa-head .ex{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}#ds-qa-head .ex button{font:inherit;font-size:12.5px;min-height:32px;padding:0 12px;border-radius:999px;border:1px dashed var(--u-hair2,rgba(127,127,127,.4));background:transparent;color:var(--u-ink2,inherit);cursor:pointer}'
         + '@media (prefers-reduced-motion:reduce){#ds-qa button.ic.on,.ds-qa-spin,#ds-qa-demo .mk .ty::after{animation:none}#ds-qa-demo .to{transition:none}}';
       document.head.appendChild(st);
     }
@@ -1483,7 +1483,9 @@
     dm.innerHTML = '<div class="hd"><span>이렇게 기록해 보시길 바랍니다</span><button type="button" class="cl" aria-label="사용법 닫기">×</button></div><div class="mk" aria-hidden="true"><span class="ty"></span></div><span class="to" aria-hidden="true"></span><p>누르면 입력칸에 넣어 드립니다. 애매하면 어디에 기록할지 묻고, 선택한 곳은 이 기기에 기억해 다음에는 바로 보냅니다.</p><div class="ls"></div><p class="mf"><button type="button" class="ds-qa-how" data-mem-clear="1">선택한 곳 기억 삭제</button></p>';
     if (slot) {
       var hd = document.createElement('p'); hd.id = 'ds-qa-head'; var onCare = /^\/pet(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''));   /* 서비스마다 그 서비스의 예시만(2026-11-19 대표 지시) */
-      hd.innerHTML = '<b>한 줄 기록</b><span>' + (onCare ? '예: 밥 40g · 물 200ml · 대변 · 소변' : '예: 점심 9,000 · 노트북 구매 · 이어폰 처분') + '</span>';   /* 2026-11-23 대표 「앱 출시 — 전문성 있는 말로」: 제목은 기능 이름 그대로 */
+      /* 예시는 누르면 입력 칸에 채워지는 칩(2026-11-23 대표 「UI 개선안 — 글은 줄이고」): 저장은 이용자가 「기록」을 눌러야 */
+      hd.innerHTML = '<b>한 줄 기록</b><span class="ex" role="group" aria-label="예시 — 누르면 입력 칸에 채워집니다">' + (onCare ? ['밥 40g', '물 200ml', '대변'] : ['점심 9,000', '노트북 구매', '이어폰 처분']).map(function (x) { return '<button type="button" data-qa-ex="' + x + '">' + x + '</button>'; }).join('') + '</span>';
+      hd.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-qa-ex]'); if (!b) return; var i0 = f.querySelector('#ds-qa-in'); if (!i0) return; i0.value = b.getAttribute('data-qa-ex'); try { preview(i0.value); } catch (eP) {} try { i0.focus(); } catch (eF) {} });   /* 2026-11-23 대표 「앱 출시 — 전문성 있는 말로」: 제목은 기능 이름 그대로 */
       var in0 = f.querySelector('#ds-qa-in'); if (in0) in0.setAttribute('placeholder', onCare ? '예: 밥 40g' : '예: 점심 9,000');
       slot.appendChild(hd); slot.appendChild(f); slot.appendChild(msg); slot.appendChild(dm); MNT = [hd, f, msg, dm];
     } else { lede.parentNode.insertBefore(dm, lede.nextSibling); lede.parentNode.insertBefore(msg, lede.nextSibling); lede.parentNode.insertBefore(f, lede.nextSibling); }
