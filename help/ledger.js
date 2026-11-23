@@ -28,7 +28,7 @@
         trouble: [['엉뚱한 분류로 들어갔습니다', '「기록 › 장부 기록」에서 그 줄을 눌러 분류를 바꾸면 됩니다.'], ['금액을 못 읽었다고 나옵니다', '숫자를 띄어 쓰거나 「원」을 붙여 다시 입력해 보시길 바랍니다. 예: 점심 9000원']],
         go: dash.concat([{ f: '#ds-qa' }, { fn: function () { var i = document.getElementById('ds-qa-in'); if (i) i.focus(); } }]), at: { s: '#ds-qa-head > b' } },
       quick: { t: '자주 찾는 단추', d: '장부의 기록 · 화면을 여는 단추를 한 줄에 모았습니다. 많이 누른 단추가 앞에 옵니다.',
-        how: ['줄을 옆으로 밀어 필요한 단추를 찾습니다.', '단추를 누르면 그 기록 창이나 화면이 열립니다.', '단추마다 오른쪽 위 작은 i 를 누르면 그 기능 설명이 열립니다.'],
+        how: ['단추가 한 줄에 4개씩 모두 보입니다. 필요한 단추를 찾습니다.', '단추를 누르면 그 기록 창이나 화면이 열립니다.', '단추마다 오른쪽 위 작은 i 를 누르면 그 기능 설명이 열립니다.'],
         next: ['expense', 'income', 'give', 'cal', 'plan', 'asset', 'plancost', 'bizSales', 'bulk', 'spend', 'fixed', 'assetList'],
         go: dash.concat([{ f: '#view .quick' }]), at: { s: '#view .row > b', txt: '자주 찾는' } },
       expense: { t: '지출 기록', d: '돈을 쓴 내용을 금액 · 날짜 · 분류 · 결제 수단까지 칸을 채워 남깁니다.',

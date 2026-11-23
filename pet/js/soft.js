@@ -161,7 +161,7 @@ window.PetSoft = (function () {
       R.sort((a, b) => b[0] - a[0]);
       const rows = R.slice(0, 10).map(r => `<li class="sf-rc"><span class="sf-ico">${ic(r[1])}</span><span class="sf-rt"><b>${r[2]}</b><small>${hm(r[0])}${r[3] ? ' · ' + r[3] : ''}</small></span><span class="sf-ra"><button type="button" class="btn btn-line btn-sm" ${r[4]}>수정</button><button type="button" class="btn btn-line btn-sm sf-rdel" ${r[5]} aria-label="${r[2]} 기록 삭제">삭제</button></span></li>`).join('');
       /* 2026-11-22 대표 지시: 펼치고 숨길 수 있게 — 처음은 펼침, 접으면 이 기기에 기억 */
-      let rOpen = false; try { rOpen = localStorage.getItem('pet.fold.recent') === '1'; } catch (e) {}   /* 2026-11-23 대표 「대시보드는 한 줄 기록 · 자주 찾는 중심」: 처음은 접음 */
+      let rOpen = true; try { rOpen = localStorage.getItem('pet.fold.recent') !== '0'; } catch (e) {}   /* 2026-11-23 대표 「대시보드는 한 줄 기록 · 자주 찾는 중심」: 처음은 접음 */
       return `<section class="sf-recent" data-ds-new="2026-11-16" aria-label="최근 기록"><details class="sf-rcf" data-fold="recent"${rOpen ? ' open' : ''}><summary><h3 class="sf-do-t" data-fold-label="최근 기록">최근 3일 기록 <small>${R.length}건</small></h3><span class="sf-rcf-t" aria-hidden="true"><span class="o">숨기기</span><span class="c">펼치기</span></span></summary><ul>${rows}</ul>${R.length > 30 ? '<p class="tiny muted">최근 30개까지 보여 드립니다. 더 지난 기록은 위 칸을 누르면 볼 수 있습니다.</p>' : ''}</details></section>`;
     } catch (e) { return ''; }
   }
@@ -196,7 +196,7 @@ window.PetSoft = (function () {
     });
     if (!R.length) return '';
     const done = R.filter(r => r[0]).length, pct = Math.round(done / R.length * 100);
-    let open = false; try { open = localStorage.getItem('pet.fold.todo') === '1'; } catch (e) {}
+    let open = true; try { open = localStorage.getItem('pet.fold.todo') !== '0'; } catch (e) {}   /* 처음엔 펼쳐 둠(2026-11-23 대표 「기능이 숨어 있다」) — 접으면 이 기기에 기억 */
     const row = r => `<li><button type="button" class="sf-td${r[0] ? ' on' : ''}" ${r[3] || 'disabled'} aria-pressed="${r[0]}"><span class="sf-tdc" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.2 4.7 9 10 3"/></svg></span><span class="sf-tdt"><b>${esc(r[1])}</b>${r[2] ? `<small>${esc(r[2])}</small>` : ''}</span><span class="sf-ico">${ic(r[4])}</span></button></li>`;
     return `<section class="sf-todo" data-ds-new="2026-11-22" aria-label="오늘 할 일"><details class="sf-rcf" data-fold="todo"${open ? ' open' : ''}><summary><h3 class="sf-do-t" data-fold-label="오늘 할 일">${esc(sp().label || '')} 맞춤 케어 · 오늘 할 일 <small>${done}/${R.length}</small></h3><span class="sf-rcf-t" aria-hidden="true"><span class="o">숨기기</span><span class="c">펼치기</span></span></summary>
       <div class="sf-tdbar" aria-hidden="true"><i style="width:${pct}%"></i></div><ul class="sf-tdl" data-no-help>${R.map(row).join('')}</ul>

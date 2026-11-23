@@ -1,3 +1,6 @@
+## v3.53.421 — Every button at a glance (2026-11-23)
+
+- The Frequently used buttons on the dashboard are now all visible without sliding. In pet care, today's to-dos and recent records start expanded.
 ## v3.53.420 — Ledger home (2026-11-23)
 
 - The top of the Ledger dashboard now shows this month's spending, the change from last month, today's spending and what's left at a glance.
