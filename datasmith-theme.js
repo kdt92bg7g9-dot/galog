@@ -9,6 +9,11 @@
   try { var zs = document.createElement('style'); zs.id = 'ds-nozoom'; zs.textContent = 'html,body{touch-action:manipulation}@media (hover:none) and (pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:max(16px,1em)!important}}'; (document.head || document.documentElement).appendChild(zs); } catch (e) {}
   /* 아이폰 · 안드로이드 앱 안에서는 화면 확대를 막음(2026-11-23 대표 「불필요한 줌인이 되었는데 줌아웃이 안 된다」) — 앱 화면은 앱처럼 고정. 웹 브라우저는 위 기준 그대로 */
   try { if (/GalogApp\//.test(navigator.userAgent || '')) { var vp = document.querySelector('meta[name=viewport]'); if (!vp) { vp = document.createElement('meta'); vp.name = 'viewport'; (document.head || document.documentElement).appendChild(vp); } vp.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover'); } } catch (e) {}
+  /* 앱 잠금(Face ID, 2026-11-23): 아이폰 앱에서 잠금을 켠 휴대폰만 — 화면이 비치기 전에 가리고 datasmith-applock.js 를 불러옴(웹 브라우저는 그대로) */
+  try { if (/GalogApp\//.test(navigator.userAgent || '') && localStorage.getItem('ds.applock.v1') === '1' && !window.DS_APPLOCK) {
+    if (sessionStorage.getItem('ds.applock.ok') !== '1') { var lk = document.createElement('style'); lk.id = 'ds-lock-pre'; lk.textContent = 'html.ds-locked body{visibility:hidden}'; (document.head || document.documentElement).appendChild(lk); document.documentElement.classList.add('ds-locked'); }
+    var me = document.currentScript, ls = document.createElement('script'); ls.src = '/datasmith-applock.js?v=96c3f1291b' + ((me && /\?v=[\w]+/.exec(me.src)) || [''])[0]; (document.head || document.documentElement).appendChild(ls);
+  } } catch (e) {}
   var KEY = 'ds-theme', root = document.documentElement, mq = null;
   try { mq = window.matchMedia('(prefers-color-scheme: dark)'); } catch (e) {}
   var themed = /^\/(pet|cv|asset|business|workout|envelope|project)(\/|$)|^\/community(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''));

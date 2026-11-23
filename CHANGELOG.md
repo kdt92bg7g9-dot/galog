@@ -1,3 +1,8 @@
+## v3.53.412 (2026-11-23, 대표 「Face ID 빌드 준비해」 — 애플 심사 4.2 대비, 앱다운 기능)
+- 새 datasmith-applock.js: 아이폰 앱 안에서만 Face ID · Touch ID 잠금(휴대폰 암호로도 풀림). 켜고 끄기는 내 계정 「앱 잠금」 카드(앱에서 쓸 수 있을 때만 보임, 켤 때 · 끌 때 본인 확인). 잠그는 때: 앱을 새로 열 때 · 1분 넘게 떠났다 돌아올 때. 앱을 떠나는 순간 화면을 가려 앱 전환 화면에 기록이 비치지 않게 함. 설정은 이 휴대폰에만(localStorage ds.applock.v1), 얼굴 · 지문 정보는 iOS 가 확인하고 결과만 받음 — 처리방침 변경 없음.
+- datasmith-theme.js: 잠금을 켠 휴대폰에서만 화면이 비치기 전에 가리고 잠금 파일을 불러옴. 웹 브라우저 · 안드로이드는 변화 없음.
+- 네이티브 플러그인(@capgo/capacitor-native-biometric) · Face ID 권한 문구는 이미 심사에 낸 빌드에 들어 있어 새 빌드 없이 사이트 배포만으로 켜짐.
+
 ## 앱 준비 2 (2026-11-23, 판 번호 없음 — 사이트 화면 변화 없음)
 - 아이폰 앱 구글 로그인: login.html appNative() · appNativeAuth(앱 안에서만), 새 app-auth.html(로그인 결과를 galog://auth 로 넘기는 화면, 저장 없음), native 에 @capacitor/browser · URL 스킴 galog. 자세한 것 docs/IOS-APP.md.
 - 장터 등록 자료(Docs) · 화면 사진 18장(구글 1080×1920 · 애플 6.9형 1320×2868 · 6.5형 1284×2778, 꾸민 예시 기록, BETA · New · 의견 단추 없이).

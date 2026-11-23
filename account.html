@@ -352,6 +352,14 @@ body>.card{max-width:720px!important;width:100%;border-radius:22px!important;box
   <div class="tiny" style="margin-top:6px;color:var(--ink-3,#777);line-height:1.6">모르는 기기에서 로그인된 것 같을 때 눌러 주시길 바랍니다. 지금 보고 있는 이 기기는 그대로 로그인되어 있고, 저장된 기록은 지워지지 않습니다. 다른 기기는 다음에 열 때 다시 로그인해야 합니다. 계정이 걱정되면 비밀번호도 함께 바꿔 주시길 바랍니다.</div>
 </div>
 
+<div class="card rise d2" id="lock-card" data-ds-new="2026-11-23" hidden>
+  <h2>앱 잠금</h2>
+  <p class="sub" id="lock-sub">앱을 열 때 휴대폰 잠금으로 본인을 확인합니다. 이 휴대폰에만 적용됩니다.</p>
+  <label style="display:flex;align-items:center;gap:12px;margin-top:14px;cursor:pointer;font-size:14px"><input type="checkbox" id="lock-on" style="width:20px;height:20px;margin:0;accent-color:var(--gold);cursor:pointer"><span id="lock-lab">휴대폰 잠금으로 잠그기</span></label>
+  <div class="msg" id="lock-msg" role="status"></div>
+</div>
+<script src="/datasmith-applock.js?v=d4bd84e41b" defer></script><script>window.addEventListener('load',function(){try{if(window.DS_APPLOCK)DS_APPLOCK.mount(document.getElementById('lock-card'))}catch(e){}})</script>
+
 <div class="card rise d2" id="idn-card">
   <h2>연동된 로그인</h2>
   <p class="sub">구글 계정을 이 가록 계정에 연동하면, 어느 쪽으로 로그인해도 같은 계정으로 들어옵니다. 기존 데이터는 그대로입니다.</p>

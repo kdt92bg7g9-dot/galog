@@ -1,3 +1,7 @@
+## v3.53.412 — App lock (2026-11-23)
+
+- In the iPhone app, you can now lock Galog with Face ID. Turn it on or off under My account › App lock. Your face data is checked by your phone and never sent to Galog.
+
 ## v3.53.411 — Password rules (2026-11-23)
 
 - New passwords now need at least 8 characters with both letters and numbers. You can keep signing in with your current password.
