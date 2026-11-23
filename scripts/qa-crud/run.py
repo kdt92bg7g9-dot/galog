@@ -168,7 +168,137 @@ def baby(pg):
             pg.evaluate("() => { var b = document.querySelector('[data-del=\"1\"]'); b && b.click(); }"); pg.wait_for_timeout(800)
             ok(S, '「' + lb + '」 삭제', rows() == r0, '%s→%s' % (r1, rows()))
 
-RUN = {'ledger': ledger, 'pet': pet, 'baby': baby}
+
+PET_SEED = {"pet": {"id": "p1", "name": "(예시) 콩이", "species": "dog", "breed": "믹스", "birth": "2023-04-01", "weight": 5.4, "allergies": [], "custom": [], "conditions": [], "careOff": [], "walkSpeed": 4.2},
+  "activePetId": "p1", "onboarded": True, "user": {"name": "나"}, "logs": [], "walks": [], "weights": [], "vax": [], "visits": [], "meds": [], "medLogs": [], "grooms": [], "behaviors": []}
+PET_SEED["pets"] = [PET_SEED["pet"]]
+
+def pet_live(pg):
+    """저장되는 화면(미리보기 아님)에서: 기록을 바꾼 뒤 이 기기 저장소(pet.v1.u-demo)에 실제로 남는지까지 봅니다."""
+    S = 'pet-저장'
+    pg.goto('https://galog.kr/pet/', wait_until='commit'); pg.wait_for_timeout(3500)
+    pg.evaluate("() => { startSession({ id: 'u-demo', email: 'demo@example.com' }); render(); }"); pg.wait_for_timeout(1200); clean(pg)
+    ok(S, '저장되는 화면으로 시작', pg.evaluate("() => S.accountId === 'u-demo' && !PREVIEW && S.onboarded"))
+    st = lambda k: pg.evaluate("k => { var s = JSON.parse(localStorage.getItem('pet.v1.u-demo') || '{}'); var b = (s.store && s.store[s.activePetId]) || {}; return (s[k] || b[k] || []).map(function (x) { return x.id; }); }", k)
+    act = lambda a, **kw: pg.evaluate("o => { var b = document.createElement('button'); Object.keys(o).forEach(function (k) { b.setAttribute(k, o[k]); }); document.body.appendChild(b); b.click(); b.remove(); }", dict({'data-act': a}, **{('data-' + k): v for k, v in kw.items()}))
+    pg.on('dialog', lambda d: d.accept())
+    # 접종
+    n0 = len(st('vax')); act('add-vax'); pg.wait_for_timeout(500)
+    pg.fill('#vaxName', '(시험) 종합백신'); act('save-vax'); pg.wait_for_timeout(700); pg.evaluate("() => { try { closeModal(); } catch (e) {} }")
+    ids = st('vax'); ok(S, '접종 저장 → 기기에 남음', len(ids) == n0 + 1, '%s→%s' % (n0, len(ids)))
+    if ids: act('del-vax', id=ids[-1]); pg.wait_for_timeout(600); ok(S, '접종 삭제 → 기기에서도 빠짐', len(st('vax')) == n0)
+    # 병원
+    n0 = len(st('visits')); act('add-visit'); pg.wait_for_timeout(500)
+    pg.fill('#viReason', '(시험) 정기 검진'); pg.fill('#viHospital', '○○동물병원'); act('save-visit'); pg.wait_for_timeout(700); pg.evaluate("() => { try { closeModal(); closeSheet(); } catch (e) {} }")
+    ids = st('visits'); ok(S, '병원 기록 저장 → 기기에 남음', len(ids) == n0 + 1, '%s→%s' % (n0, len(ids)))
+    if ids: act('visit-del', v=ids[-1]); pg.wait_for_timeout(600); ok(S, '병원 기록 삭제 → 기기에서도 빠짐', len(st('visits')) == n0)
+    # 몸무게
+    n0 = len(st('weights')); act('add-weight'); pg.wait_for_timeout(500)
+    pg.fill('#wtKg', '5.2'); act('save-weight'); pg.wait_for_timeout(700)
+    ids = st('weights'); ok(S, '몸무게 저장 → 기기에 남음', len(ids) == n0 + 1, '%s→%s' % (n0, len(ids)))
+    if ids: act('del-weight', id=ids[-1]); pg.wait_for_timeout(600); ok(S, '몸무게 삭제 → 기기에서도 빠짐', len(st('weights')) == n0)
+    # 약
+    n0 = len(st('meds')); act('med-add'); pg.wait_for_timeout(500)
+    pg.fill('#mdName', '(시험) 약'); pg.evaluate("() => { var t = document.querySelector('#mdTimes .md-time'); if (t && !t.value) t.value = '09:00'; }")
+    act('med-save'); pg.wait_for_timeout(700); pg.evaluate("() => { try { closeModal(); } catch (e) {} }")
+    ids = st('meds'); ok(S, '약 등록 → 기기에 남음', len(ids) == n0 + 1, '%s→%s' % (n0, len(ids)))
+    if ids: act('med-del', v=ids[-1]); pg.wait_for_timeout(600); ok(S, '약 삭제 → 기기에서도 빠짐', len(st('meds')) == n0)
+    # 그루밍(목욕)
+    n0 = len(st('grooms'))
+    pg.evaluate("() => { var b = document.createElement('button'); b.setAttribute('data-gact', 'new'); b.setAttribute('data-v', 'bath'); document.body.appendChild(b); b.click(); b.remove(); }"); pg.wait_for_timeout(500)
+    pg.evaluate("() => { var p = [].filter.call(document.querySelectorAll('[data-gact=\"pick\"][data-n=\"how\"]'), function (x) { return x.offsetParent !== null; })[0]; p && p.click(); }"); pg.wait_for_timeout(200)
+    pg.evaluate("() => { var b = document.createElement('button'); b.setAttribute('data-gact', 'save'); document.body.appendChild(b); b.click(); b.remove(); }"); pg.wait_for_timeout(700)
+    ids = st('grooms'); ok(S, '그루밍 저장 → 기기에 남음', len(ids) == n0 + 1, '%s→%s' % (n0, len(ids)))
+    if ids:
+        pg.evaluate("v => { var b = document.createElement('button'); b.setAttribute('data-gact', 'del'); b.setAttribute('data-v', v); document.body.appendChild(b); b.click(); b.remove(); }", ids[-1]); pg.wait_for_timeout(600)
+        ok(S, '그루밍 삭제 → 기기에서도 빠짐', len(st('grooms')) == n0)
+    # 행동(긁기 등 — 부위를 고르지 않는 종류 하나)
+    n0 = len(st('behaviors'))
+    pg.evaluate("() => { var b = document.createElement('button'); b.setAttribute('data-bh', 'open'); document.body.appendChild(b); b.click(); b.remove(); }"); pg.wait_for_timeout(500)
+    pg.evaluate("() => { var k = document.querySelector('[data-bh=\"kind\"]'); k && k.click(); }"); pg.wait_for_timeout(500)
+    pg.evaluate("() => { var d = document.querySelector('[data-bh=\"done\"]'); d && d.click(); }"); pg.wait_for_timeout(600)
+    ids = st('behaviors'); ok(S, '행동 기록 저장 → 기기에 남음', len(ids) == n0 + 1, '%s→%s' % (n0, len(ids)))
+    if ids:
+        pg.evaluate("v => { var b = document.createElement('button'); b.setAttribute('data-bh', 'del'); b.setAttribute('data-id', v); document.body.appendChild(b); b.click(); b.remove(); }", ids[-1]); pg.wait_for_timeout(600)
+        ok(S, '행동 기록 삭제 → 기기에서도 빠짐', len(st('behaviors')) == n0)
+    # 산책 직접 입력
+    n0 = len(st('walks')); act('add-walk'); pg.wait_for_timeout(500)
+    pg.evaluate("() => { var m = document.getElementById('wkMin'); if (m) m.value = '30'; }"); act('save-walk'); pg.wait_for_timeout(700); pg.evaluate("() => { try { closeModal(); } catch (e) {} }")
+    ids = st('walks'); ok(S, '산책 직접 입력 → 기기에 남음', len(ids) == n0 + 1, '%s→%s' % (n0, len(ids)))
+    if ids: act('walk-del', v=ids[-1]); pg.wait_for_timeout(600); ok(S, '산책 삭제 → 기기에서도 빠짐', len(st('walks')) == n0)
+
+
+def ledger_more(pg):
+    """장부 고정비 · 자산 · 주고받은 돈 · 계획(+계획 지출): 저장 → 수정 → 삭제를 가짜 서버(__ENT · __T)에서 확인"""
+    S = 'ledger-2'
+    pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
+    pg.evaluate("(function(){var b=document.querySelector('.spmode [data-sp=\"me\"]');b&&b.click();return 1})()"); pg.wait_for_timeout(700)
+    tap = lambda attr, v='1': pg.evaluate("a => { var w = document.getElementById('sheetWrap'); var b = document.createElement('button'); b.setAttribute(a[0], a[1]); document.getElementById('app').appendChild(b); b.click(); b.remove(); }", [attr, v])
+    has = lambda sel: pg.evaluate("s => !!document.querySelector(s)", sel)
+    ent = lambda col, name: pg.evaluate("a => { var k = Object.keys(window.__ENT).filter(function (k) { var e = window.__ENT[k]; return k.indexOf(a[0] + '/') === 0 && e.value && e.value.name === a[1]; })[0]; return k ? { id: k.split('/')[1], v: window.__ENT[k].value, del: !!window.__ENT[k].deleted } : null; }", [col, name])
+    row = lambda tb, key, val: pg.evaluate("a => (window.__T[a[0]] || []).filter(function (r) { return r[a[1]] === a[2]; })[0] || null", [tb, key, val])
+    def del2(kind):
+        pg.evaluate("k => { var b = document.querySelector('[data-del=\"' + k + '\"]'); b && b.click(); }", kind); pg.wait_for_timeout(250)
+        pg.evaluate("k => { var b = document.querySelector('[data-del=\"' + k + '\"]'); b && b.click(); }", kind); pg.wait_for_timeout(1200)
+    # 고정비
+    tap('data-newfixed', 'fixedcost'); pg.wait_for_timeout(600)
+    ok(S, '고정비 창 열기', has('[data-upd="fixed"]'))
+    pg.fill('#fName', '(시험) 구독'); pg.fill('#fAmt', '9900')
+    if has('#fDay'): pg.fill('#fDay', '5')
+    pg.click('[data-upd="fixed"]'); pg.wait_for_timeout(1200)
+    e = ent('assets', '(시험) 구독'); ok(S, '고정비 저장', e and e['v'].get('category') == 'fixedcost', str(e)[:120])
+    if e:
+        tap('data-efixed', e['id']); pg.wait_for_timeout(600); pg.fill('#fAmt', '12000'); pg.click('[data-upd="fixed"]'); pg.wait_for_timeout(1200)
+        ok(S, '고정비 수정', (ent('assets', '(시험) 구독') or {}).get('v', {}).get('purchasePrice') == 12000)
+        tap('data-efixed', e['id']); pg.wait_for_timeout(600)
+        if has('[data-del="fixed"]'): del2('fixed'); ok(S, '고정비 삭제(두 번)', pg.evaluate("id => !!(window.__ENT['assets/' + id] && window.__ENT['assets/' + id].deleted)", e['id']))
+        else: ok(S, '고정비 창에 「종료」 또는 삭제가 있음', has('[data-endfixed]') or has('[data-del]'))
+        pg.evaluate("() => { var w = document.getElementById('sheetWrap'); if (w) w.hidden = true; }")
+    # 자산
+    tap('data-newasset'); pg.wait_for_timeout(600)
+    ok(S, '자산 창 열기', has('[data-upd="asset"]'))
+    pg.fill('#fName', '(시험) 의자'); pg.fill('#fAmt', '50000'); pg.click('[data-upd="asset"]'); pg.wait_for_timeout(1300)
+    e = ent('assets', '(시험) 의자'); ok(S, '자산 등록', e and not e['del'], str(e)[:100])
+    if e:
+        tap('data-easset', e['id']); pg.wait_for_timeout(600); pg.fill('#fAmt', '60000'); pg.click('[data-upd="asset"]'); pg.wait_for_timeout(1200)
+        ok(S, '자산 수정', (ent('assets', '(시험) 의자') or {}).get('v', {}).get('purchasePrice') == 60000)
+        tap('data-easset', e['id']); pg.wait_for_timeout(600); del2('asset')
+        ok(S, '자산 삭제(두 번)', pg.evaluate("id => !!(window.__ENT['assets/' + id] && window.__ENT['assets/' + id].deleted)", e['id']))
+        pg.evaluate("() => { var w = document.getElementById('sheetWrap'); if (w) w.hidden = true; }")
+    # 주고받은 돈
+    tap('data-form', 'give'); pg.wait_for_timeout(700)
+    ok(S, '주고받은 돈 창 열기', has('[data-save="give"]'))
+    pg.fill('#fPerson', '(시험) 상대'); pg.fill('#fAmt', '50000'); pg.click('[data-save="give"]'); pg.wait_for_timeout(1300)
+    g = row('envelope_entries', 'person', '(시험) 상대'); ok(S, '주고받은 돈 저장', g)
+    if g:
+        tap('data-egive', g['id']); pg.wait_for_timeout(600)
+        ok(S, '주고받은 돈 수정 창', has('[data-upd="give"]'))
+        pg.fill('#fAmt', '70000'); pg.click('[data-upd="give"]'); pg.wait_for_timeout(1200)
+        ok(S, '주고받은 돈 수정', (row('envelope_entries', 'person', '(시험) 상대') or {}).get('amount') == 70000)
+        tap('data-egive', g['id']); pg.wait_for_timeout(600); del2('give')
+        ok(S, '주고받은 돈 삭제(두 번)', not row('envelope_entries', 'person', '(시험) 상대'))
+        pg.evaluate("() => { var w = document.getElementById('sheetWrap'); if (w) w.hidden = true; }")
+    # 계획
+    tap('data-newplan'); pg.wait_for_timeout(700)
+    ok(S, '새 계획 창 열기', has('[data-save="plan"]'))
+    pg.fill('#fTitle', '(시험) 여행'); pg.click('[data-save="plan"]'); pg.wait_for_timeout(1500)
+    pj = row('ds_proj', 'title', '(시험) 여행'); ok(S, '계획 만들기', pj)
+    if pj:
+        tap('data-form', 'plancost'); pg.wait_for_timeout(700)
+        pg.evaluate("id => { var s = document.getElementById('fPlan'); if (s) { s.value = id; s.dispatchEvent(new Event('change', { bubbles: true })); } }", pj['id'])
+        ok(S, '계획 지출 창에서 새 계획 선택', pg.evaluate("id => { var s = document.getElementById('fPlan'); return !!s && s.value === id; }", pj['id']))
+        pg.fill('#fTitle', '(시험) 숙소'); pg.fill('#fAmt', '120000')
+        pg.evaluate("() => { var c = document.getElementById('fBook'); if (c) c.checked = false; }")
+        pg.click('[data-save="plancost"]'); pg.wait_for_timeout(1300)
+        ok(S, '계획 지출 저장', row('ds_proj_items', 'title', '(시험) 숙소'))
+        tap('data-eplan', pj['id']); pg.wait_for_timeout(700)
+        ok(S, '계획 수정 창', has('[data-upd="plan"]'))
+        pg.fill('#fTitle', '(시험) 가족 여행'); pg.click('[data-upd="plan"]'); pg.wait_for_timeout(1200)
+        ok(S, '계획 이름 수정', row('ds_proj', 'title', '(시험) 가족 여행'))
+        tap('data-eplan', pj['id']); pg.wait_for_timeout(700); del2('plan')
+        ok(S, '계획 삭제(두 번)', not row('ds_proj', 'id', pj['id']))
+
+RUN = {'ledger': ledger, 'ledger_more': ledger_more, 'pet': pet, 'pet_live': pet_live, 'baby': baby}
 if __name__ == '__main__':
     which = sys.argv[1:] or list(RUN)
     errs_all = []
@@ -176,7 +306,7 @@ if __name__ == '__main__':
         b = p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
         for svc in which:
             print(svc, flush=True)
-            c = b.new_context(viewport={'width': 390, 'height': 844}, locale='ko-KR', service_workers='block'); c.add_init_script(INIT); c.route('**/*', handler)
+            c = b.new_context(viewport={'width': 390, 'height': 844}, locale='ko-KR', service_workers='block'); c.add_init_script(INIT + ('\ntry { localStorage.setItem("pet.v1.u-demo", ' + json.dumps(json.dumps(PET_SEED, ensure_ascii=False)) + '); } catch (e) {}' if svc == 'pet_live' else '')); c.route('**/*', handler)
             pg = c.new_page(); errs = []
             pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
             try: RUN[svc](pg)

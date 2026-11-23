@@ -47,7 +47,7 @@
     else if(this.rpc){d=RPC[this.n];if(d===undefined)d=null}
     else if(this.del){var keep=[],gone=[];(T[this.t]||[]).forEach(function(r){(hit(q,r)?gone:keep).push(r)});T[this.t]=keep;d=gone;window.__OPS.push({t:this.t,del:gone.length})}
     else if(this.t==='account_sync_state'){var live={};Object.keys(entries).forEach(function(k){if(!entries[k].deleted)live[k]=entries[k]});d={entries:live}}
-    else if(this.ins){var rows=this.ins.map(function(r){return Object.assign({id:'n'+Math.random().toString(36).slice(2)},r)});(T[this.t]=T[this.t]||[]).push.apply(T[this.t],rows);d=this.one?rows[0]:rows}
+    else if(this.ins){var DEF={ds_proj:{status:'on',user_id:UID}};var rows=this.ins.map(function(r){return Object.assign({id:'n'+Math.random().toString(36).slice(2)},DEF[q.t]||{},r)});(T[this.t]=T[this.t]||[]).push.apply(T[this.t],rows);d=this.one?rows[0]:rows}
     else if(this.upd){var ch=[];(T[this.t]||[]).forEach(function(r){if(hit(q,r)){Object.assign(r,q.upd);ch.push(r)}});d=this.one?(ch[0]||null):ch;window.__OPS.push({t:this.t,upd:ch.length})}
     else {d=(T[this.t]||[]).filter(function(r){return hit(q,r)});if(this.one)d=d[0]||null}
     return Promise.resolve({data:d,error:null}).then(res,rej)};
