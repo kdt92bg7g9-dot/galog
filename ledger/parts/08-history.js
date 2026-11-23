@@ -234,7 +234,7 @@
     openSheet('<span class="grip"></span><div class="sh-h"><b>일정</b>' + XB + '</div>'
       + '<div class="card" style="gap:6px"><b style="font-size:17px;overflow-wrap:anywhere">' + esc(c.title || '(제목 없음)') + '</b><span class="sub">' + esc(c.day || '') + (wd ? ' ' + wd : '') + ' · ' + esc(c.at_time || '종일') + '</span>'
       + more.map(function (x) { return '<span style="font-size:14.5px;line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap">' + esc(String(x)) + '</span>'; }).join('') + '</div>'
-      + '<div class="fld"><span style="font-size:14.5px;font-weight:700">어느 공간의 일정입니까?</span>' + spPick('data-calsp', calSpaceId(c)) + '<span class="sub">누르면 바로 그 공간으로 옮깁니다. 장부를 만든 가족 · 사업 공간이면 함께 쓰는 사람에게도 보입니다.</span></div>'
+      + '<div class="fld"><span style="font-size:14.5px;font-weight:700">어느 공간의 일정입니까?</span>' + spPick('data-calsp', calSpaceId(c)) + '<span class="sub">누르면 바로 그 공간으로 옮깁니다. 장부를 만든 가족 · 모임 · 사업 공간이면 함께 쓰는 사람에게도 보입니다.</span></div>'
       + '<button type="button" class="btn" data-calday="' + esc(c.day || '') + '">캘린더에서 이 날 보기</button>' + DEL('cal'));
   }
   /* 공간별 한 달 예산 — 내 계정의 장부 저장소에 한 줄(book/spbudget:공간)로 둡니다. 나만 보는 값이며 가족 · 사업 구성원에게 공유되지 않습니다 */
@@ -242,7 +242,7 @@
     var sp = spaces().filter(function (x) { return x.id === sid; })[0]; if (!sp) return; var k = sp.kind, cur = X.bud[sid] || 0;
     openSheet('<span class="grip"></span><div class="sh-h"><b>' + esc(sp.name) + ' · 한 달 예산</b>' + XB + '</div>'
       + F('fAmt', '한 달 예산', numIn('fAmt', cur || '', '예: 1,500,000'))
-      + '<span class="sub">' + (k === 'me' ? '내 장부의 한 달 지출(고정비 포함)과 견줍니다.' : k === 'fam' ? '가족이 보여 준 장부의 한 달 지출과 견줍니다.' : '사업의 한 달 비용과 견줍니다.') + ' 달마다 같은 예산을 씁니다. 이번 달 지출이 예산의 50 · 80 · 100%에 이르면 알림으로 알려 드립니다.</span>'
+      + '<span class="sub">' + (k === 'me' ? '내 장부의 한 달 지출(고정비 포함)과 견줍니다.' : k === 'fam' ? '이 공간 장부의 한 달 지출과 견줍니다.' : '사업의 한 달 비용과 견줍니다.') + ' 달마다 같은 예산을 씁니다. 이번 달 지출이 예산의 50 · 80 · 100%에 이르면 알림으로 알려 드립니다.</span>'
       + (goalsOf(sid).length ? '' : '<button type="button" class="lnk" data-goalfirst="' + esc(sid) + '" style="align-self:flex-start">얼마로 정할지 모르겠다면 목표부터 정하기 ›</button>')
       + '<button type="button" class="btn" data-spbud-save="' + esc(sid) + '">저장</button>'
       + (cur ? '<button type="button" class="lnk" data-spbud-save="' + esc(sid) + '" data-clear="1" style="align-self:center;color:var(--u-err)">예산 없애기</button>' : ''));
@@ -294,8 +294,8 @@
     var ready = L.filter(function (x) { return (x.their || {}).asset; }), wait = L.filter(function (x) { return !(x.their || {}).asset; });
     S.addfam = fam;
     var permSel = fam ? '' : F('fPerm', '할 수 있는 일', '<select id="fPerm" class="sel"><option value="edit">보기 · 기록</option><option value="view">보기 전용</option></select>');
-    openSheet('<span class="grip"></span><div class="sh-h"><b>' + (fam ? '가족 추가' : '사업 구성원 추가') + '</b>' + XB + '</div>'
-      + '<span class="sub">' + esc(pf.name || (fam ? '우리 가족' : '내 사업')) + '</span>' + permSel
+    openSheet('<span class="grip"></span><div class="sh-h"><b>' + (fam ? (spClub(curSpace()) ? '구성원 추가' : '가족 추가') : '사업 구성원 추가') + '</b>' + XB + '</div>'
+      + '<span class="sub">' + esc(pf.name || (fam ? (spClub(curSpace()) ? '우리 모임' : '우리 가족') : '내 사업')) + '</span>' + permSel
       + '<div class="card" style="gap:0"><b style="font-size:15px;padding-bottom:6px">바로 추가할 수 있는 분</b>'
       + (ready.length ? ready.map(function (x) { return '<div class="row" style="border-top:1px solid var(--u-hair);padding:10px 0;gap:12px">' + memAv(String(x.name || '?').charAt(0).toUpperCase()) + '<b style="flex:1;overflow-wrap:anywhere">' + esc(x.name) + '</b><button type="button" class="pill" data-addok="' + esc(x.other_id) + '">추가</button></div>'; }).join('')
         : '<span class="sub" style="border-top:1px solid var(--u-hair);padding-top:8px">' + (L.length ? '없습니다. 연결된 분이 장부 함께 쓰기를 켜 두면 여기에 보입니다.' : '아직 연결된 분이 없습니다. 내 계정 「함께 쓰기」에서 먼저 연결하면 여기서 고를 수 있습니다.') + '</span>')
@@ -332,16 +332,16 @@
     var pf = X.profiles.filter(function (p) { return p.id === X.pid; })[0] || {};
     if (pf.user_id && pf.user_id !== UID) { toast(isFamP(pf) ? '이 공간 장부를 만든 분만 초대할 수 있습니다' : '사업장을 만든 분만 구성원을 추가할 수 있습니다'); return; }
     var fam = isFamP(pf);
-    openSheet('<span class="grip"></span><div class="sh-h"><b>' + (fam ? '가족 초대' : '사업 구성원 추가') + '</b>' + XB + '</div>'
-      + '<span class="sub">' + esc(pf.name || (fam ? '우리 가족' : '내 사업')) + '</span>'
+    openSheet('<span class="grip"></span><div class="sh-h"><b>' + (fam ? (spClub(curSpace()) ? '구성원 초대' : '가족 초대') : '사업 구성원 추가') + '</b>' + XB + '</div>'
+      + '<span class="sub">' + esc(pf.name || (fam ? (spClub(curSpace()) ? '우리 모임' : '우리 가족') : '내 사업')) + '</span>'
       + F('fEmail', '함께 쓸 분의 가입 이메일', '<input id="fEmail" type="email" autocomplete="off" placeholder="name@example.com">')
       + F('fPerm', '할 수 있는 일', '<select id="fPerm" class="sel"><option value="edit">보기 · 기록</option><option value="view">보기 전용</option></select>')
-      + '<button type="button" class="btn" data-upd="bizinv">초대 메일 보내기</button><span class="sub">' + (fam ? '함께 쓸 가족의 동의를 받고 이메일을 입력해 주시길 바랍니다. 초대받은 분이 그 이메일로 로그인해 장부에서 「수락」을 누르면 이 공간에 참여합니다. 이 공간의 기록만 보고, 각자의 「나」 장부는 보지 않습니다. 초대는 30일 동안 유효합니다.' : '함께 쓸 분의 동의를 받고 이메일을 입력해 주시길 바랍니다. 초대받은 분은 이 사업장의 기록만 보고, 사업장을 만들거나 삭제할 수는 없습니다. 초대는 30일 동안 유효합니다.') + '</span>');
+      + '<button type="button" class="btn" data-upd="bizinv">초대 메일 보내기</button><span class="sub">' + (fam ? '함께 쓸 분의 동의를 받고 이메일을 입력해 주시길 바랍니다. 초대받은 분이 그 이메일로 로그인해 장부에서 「수락」을 누르면 이 공간에 참여합니다. 이 공간의 기록만 보고, 각자의 「나」 장부는 보지 않습니다. 초대는 30일 동안 유효합니다.' : '함께 쓸 분의 동의를 받고 이메일을 입력해 주시길 바랍니다. 초대받은 분은 이 사업장의 기록만 보고, 사업장을 만들거나 삭제할 수는 없습니다. 초대는 30일 동안 유효합니다.') + '</span>');
   }
   function sheetInvite() {
-    openSheet('<span class="grip"></span><div class="sh-h"><b>가족 구성원 추가</b>' + XB + '</div>'
-      + F('fEmail', '가족의 가입 이메일', '<input id="fEmail" type="email" autocomplete="off" placeholder="name@example.com">')
-      + '<button type="button" class="btn" data-upd="invite">초대 링크 만들기</button><span class="sub">만든 링크를 가족에게 보내면, 가족이 로그인한 뒤 수락합니다. 링크는 그 이메일로 가입한 사람만 쓸 수 있습니다.</span><div id="invOut"></div>');
+    openSheet('<span class="grip"></span><div class="sh-h"><b>구성원 추가</b>' + XB + '</div>'
+      + F('fEmail', '함께 쓸 분의 가입 이메일', '<input id="fEmail" type="email" autocomplete="off" placeholder="name@example.com">')
+      + '<button type="button" class="btn" data-upd="invite">초대 링크 만들기</button><span class="sub">만든 링크를 함께 쓸 분에게 보내면, 그분이 로그인한 뒤 수락합니다. 링크는 그 이메일로 가입한 사람만 쓸 수 있습니다.</span><div id="invOut"></div>');
   }
   function sheetNewBiz() {
     openSheet('<span class="grip"></span><div class="sh-h"><b>사업장 만들기</b>' + XB + '</div>'

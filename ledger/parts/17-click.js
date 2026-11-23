@@ -44,7 +44,14 @@
       if (ix < 0 || to < 0 || to >= L2.length) return; var it = L2.splice(ix, 1)[0]; L2.splice(to, 0, it); S.busy = true;
       saveSpaces(L2).then(function () { S.busy = false; render(); sheetSpaceList(); setTimeout(function () { var nb = document.querySelector('[data-spmv="' + it.id + '"][data-d="' + (to < ix ? -1 : 1) + '"]:not([disabled])') || document.querySelector('[data-spedit="' + it.id + '"]'); if (nb) try { nb.focus(); } catch (e) {} }, 60); toast('순서를 바꿨습니다'); }, function () { S.busy = false; toast('순서를 바꾸지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다'); }); return; }
     if (b.hasAttribute('data-spedit')) return sheetSpaceEdit(b.getAttribute('data-spedit'));
-    if (b.hasAttribute('data-spnew')) return sheetSpaceEdit(null, b.getAttribute('data-spnew'));
+    if (b.hasAttribute('data-pool')) return sheetPool(b.getAttribute('data-pool'));
+    if (b.hasAttribute('data-poolnew')) return sheetPoolEdit(null);
+    if (b.hasAttribute('data-pooledit')) return sheetPoolEdit(b.getAttribute('data-pooledit'));
+    if (b.hasAttribute('data-poolm')) { if (S.pool) sheetPool(S.pool.id, b.getAttribute('data-poolm')); return; }
+    if (b.hasAttribute('data-poolck')) return poolCheck(b);
+    if (b.hasAttribute('data-poolsave')) return poolSave(b);
+    if (b.hasAttribute('data-spnew')) return sheetSpaceEdit(null, b.getAttribute('data-spnew'), b.getAttribute('data-sub'));
+    if (b.hasAttribute('data-spsub')) { if (S.spEdit) S.spEdit.sub = b.getAttribute('data-spsub'); b.parentNode.querySelectorAll('[data-spsub]').forEach(function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); }); var fn = $('fName'); if (fn) fn.placeholder = S.spEdit && S.spEdit.sub === 'club' ? '예: 독서 모임 · 동창 모임' : '예: 우리 가족 · 본가'; return; }
     if (b.hasAttribute('data-spsave')) return spaceSave(b);
     if (b.hasAttribute('data-spdel')) return spaceDel(b);
     if (b.hasAttribute('data-go')) return setSpace(b.getAttribute('data-go'));
@@ -244,7 +251,7 @@
     if (b.hasAttribute('data-addok')) return addLinked(b);
     if (b.hasAttribute('data-addinv')) return inviteLinked(b);
     if (b.hasAttribute('data-binvrs')) return invResend(b);
-    if (b.hasAttribute('data-addmem')) { if (b.getAttribute('data-addmem') === 'store' || (S.sp === 'fam' && curSpace() && curSpace().led)) return sheetAddMember(); return toast('먼저 가족 공간에서 「이 공간 장부 만들기」를 누르시길 바랍니다'); }
+    if (b.hasAttribute('data-addmem')) { if (b.getAttribute('data-addmem') === 'store' || (S.sp === 'fam' && curSpace() && curSpace().led)) return sheetAddMember(); return toast('먼저 그 공간에서 「이 공간 장부 만들기」를 누르시길 바랍니다'); }
     if (b.hasAttribute('data-newbiz')) return sheetNewBiz();
     if (b.hasAttribute('data-newcat')) { S.catBack = b.getAttribute('data-newcat') === 'back'; return sheetNewCat(); }
     if (b.hasAttribute('data-draw')) return sheetDraw();

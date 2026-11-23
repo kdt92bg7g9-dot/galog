@@ -1,3 +1,8 @@
+## v3.53.419 — Group spaces · Saving together (2026-11-23)
+
+- You can now create a "Group" space in the Ledger to share a ledger with friends or clubs, not just family.
+- In family and group spaces, set up "Saving together" for dues or a trip fund and everyone sees who has paid each month on the same screen. A reminder goes out once on the day you choose.
+
 ## v3.53.418 — Enter ingredients once (2026-11-23)
 
 - Once a new food's ingredients are saved, later feedings logged by name alone reuse them for allergy checks. Pasted AI results now show which ingredients match the allergy list.
