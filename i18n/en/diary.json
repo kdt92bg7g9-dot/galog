@@ -27,8 +27,6 @@
  "메모지": "",
  "다이어리": "",
  "</h1><a class=\"dy-btn\" href=\"/\" style=\"display:inline-flex;align-items:center;text-decoration:none\">홈</a></div>": "",
- "\">다이어리</button><button type=\"button\" role=\"tab\" data-tab=\"memo\" aria-selected=\"": "",
- "\">메모지</button></div>": "",
  "홈에서 적은 한 줄을 채웠습니다. 저장을 누르시길 바랍니다": "Filled in the line you wrote on Home. Please tap Save",
  "<div class=\"dy-card dy-empty\">준비 중입니다. 잠시 뒤 다시 열어 주시길 바랍니다.</div>": "",
  " 기록</a>": "",

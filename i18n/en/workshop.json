@@ -34,7 +34,6 @@
  "<p class=\"ws-sub\">DATASMITH 의 철학은 「내 일상 기록의 장인은 나」입니다. 어떤 장인의 작업실을 꾸미고 싶으신가요?</p>": "",
  "<div class=\"ws-sec\"><h2>공방 이름 (선택)</h2><input class=\"ws-in\" id=\"ws-nm\" maxlength=\"20\" placeholder=\"예: 하늘빛 공방\"></div>": "",
  "<div class=\"ws-sec\"><label class=\"ws-sw\"><input type=\"checkbox\" id=\"ws-pub\" checked> 이웃이 내 공방에 놀러 올 수 있게 공개하기</label></div>": "",
- "<div class=\"ws-sec\"><h2>저장되는 것</h2><p class=\"ws-note\">· 공방 이름·추구미·꾸민 배치·아바타 모습, 구매하거나 받은 아이템, 방명록과 선물 기록을 저장합니다.<br>· 공개를 켜 두면 로그인한 다른 회원이 내 공방(이름·배치·아바타·커뮤니티 별명)을 보고 방명록과 선물을 남길 수 있습니다. 공개는 언제든 끌 수 있습니다.<br>· 아이템은 무상으로 받은 크레딧으로만 구매합니다. 구매한 아이템은 환불·현금으로 바꾸기·다른 계정으로 옮기기가 되지 않습니다(선물은 됩니다).<br>· 가계부·반려동물 같은 서비스 기록은 공방에 보이지 않습니다.</p>": "",
  "<label class=\"ws-sw\"><input type=\"checkbox\" id=\"ws-ok\"> 위 내용을 확인했습니다</label></div>": "",
  "<div class=\"ws-bar\" style=\"position:static\"><span class=\"grow\">공방은 나중에 언제든 다시 꾸밀 수 있습니다.</span><button type=\"button\" class=\"btn pri\" id=\"ws-open\">공방 열기</button></div>": "",
  "저장되는 것을 확인하고 체크해 주시길 바랍니다": "Please read what's saved and check the box",
@@ -122,7 +121,6 @@
  "은(는) 지금 플랜에서 쓸 수 없습니다": " isn't available on your current plan",
  "<h3>내 컴퓨터</h3><p class=\"ws-note\">공방에서 즐길 수 있는 작은 놀이를 모아 두었습니다.</p><div class=\"ws-pc\">": "",
  "<button type=\"button\" data-pc=\"star\"><b>별 줍기</b><small>내 공방에 떨어지는 별을 주워 점수를 냅니다. 이웃이 와 있으면 함께 겨룹니다.</small></button>": "",
- "<a href=\"/pet/everwalk/\"><b>Everwalk</b><small>들판을 걸으며 먼저 떠난 반려동물과 다시 만나는 공간입니다.</small></a></div><div class=\"row\"><button type=\"button\" class=\"btn\" data-x=\"close\">닫기</button></div>": "",
  "님이 쓴 물건과 옷입니다": "'s items and outfit",
  "님의 아바타입니다": "'s avatar",
  "입니다": "",
@@ -190,7 +188,6 @@
  "명장의 위엄": "Master's presence",
  "<div class=\"ws-first\" data-ds-new=\"2026-11-14\"><b>내 아바타를 꾸며 보시길 바랍니다</b><span>머리·옷·신발을 하나씩 고르거나 「추천 스타일」을 누르면 한 번에 맞춰 드립니다. 마음에 들면 아래 「저장」을 누르시길 바랍니다.</span><button type=\"button\" class=\"btn\" id=\"ws-firstx\">나중에 하기</button></div>": "",
  "<div class=\"ws-av\"><img alt=\"내 아바타\" src=\"": "",
- "\"><div class=\"ws-sug\" data-ds-new=\"2026-11-14\"><button type=\"button\" class=\"btn pri\" id=\"ws-sug\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z\"/><path d=\"M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z\"/></svg>추천 스타일</button><small id=\"ws-sugn\">": "",
  "」 · 다시 누르면 다른 스타일": "” · tap again for another style",
  "가진 아이템으로 어울리게 입혀 드립니다": "We'll dress you up nicely with the items you own",
  "<span class=\"own\">가짐</span>": "",
@@ -1213,8 +1210,6 @@
  "저장되는 것": "What's saved",
  "추천 스타일": "Suggested style",
  "@cmp": {},
- "<p class=\"ws-sub\">가록 의 철학은 「내 일상 기록의 장인은 나」입니다. 어떤 장인의 작업실을 꾸미고 싶으신가요?</p>": "",
- " · 가록 공방": "",
  "가록 공방": "Galog Workshop",
  "가록 공방 — 나만의 장인 작업실을 꾸미고, 이웃 공방에 놀러 갑니다": "Galog Workshop — design your own craftsperson's studio and visit neighbors' workshops"
 }
