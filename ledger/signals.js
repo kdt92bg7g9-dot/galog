@@ -36,6 +36,19 @@
         title: (left === 0 ? '오늘' : left === 1 ? '내일' : '모레') + ' 「' + f.name + '」 ' + W(f.amount) + '이 나갈 예정입니다.', body: '통장에 남은 돈을 한 번 살펴보시길 권합니다.', act: [{ label: '고정비 보기', run: function () { tab('manage'); setTimeout(function () { var b = document.querySelector('[data-mgo="fixed"]'); if (b) b.click(); }, 200); } }] });
     });
 
+    /* 1-1) 나눠 갚기 · 나눠 받기 — 다음 회차가 3일 전 · 당일 · 지났을 때(2026-11-23 대표 「빌린 돈 상환 기록 알림」). 회차는 이용자가 정한 계획 그대로, 이 기기 안에서만 셈 */
+    var GIVE = { label: '주고받은 돈 보기', run: function () { var L1 = L(); if (L1 && L1.goGive) L1.goGive(); } };
+    (D.loans || []).forEach(function (x) {
+      if (!x.d || !(x.amt > 0)) return;
+      var dd = new Date(x.d + 'T00:00:00'), t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()), left = Math.round((dd - t0) / DAY);
+      var verb = x.g === '빌린 돈' ? '갚을 날' : '받을 날', step = x.k + '/' + x.n + '회';
+      var stage = left < 0 ? 'late' : left === 0 ? 'd0' : left <= 3 ? 'd3' : ''; if (!stage) return;
+      var when = left < 0 ? verb + '이 ' + (-left) + '일 지났습니다' : left === 0 ? '오늘이 ' + verb + '입니다' : verb + '이 ' + left + '일 남았습니다';
+      add({ key: 'loan:' + x.g + ':' + x.p + ':' + x.k + ':' + (stage === 'd3' ? 'd3' : stage), type: 'ledger.loan', kind: 'trend', level: 'n', notify: true,
+        title: '「' + x.p + '」 ' + x.g + ' ' + step + ' · ' + W(x.amt) + ' — ' + when + '.',
+        body: (x.g === '빌린 돈' ? '갚았으면 「상환 기록」을' : '받았으면 「받은 돈 기록」을') + ' 남기시길 바랍니다. 정해 둔 나눠 ' + (x.g === '빌린 돈' ? '갚기' : '받기') + ' 계획으로 셈한 날입니다.', act: [GIVE] });
+    });
+
     /* 1-2) 카드 실적 — 말일 5일 전부터, 다음 구간까지 그 구간 기준의 30% 안으로 남았을 때(2026-11-22 대표 「카드 실적」). 기록한 결제로만 셈 */
     var dimC = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
     if (dimC - today <= 5 && L0.cardTiers) (L0.cardTiers() || []).forEach(function (c) {

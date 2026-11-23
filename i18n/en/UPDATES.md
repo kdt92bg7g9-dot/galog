@@ -1,3 +1,7 @@
+## v3.53.443 — Repayment reminders (2026-11-23)
+
+- If you set a repayment plan for money you borrowed or lent, you'll get a note in the notification center 3 days before and on each due date.
+
 ## v3.53.442 — Choose your own shortcuts (2026-11-23)
 
 - Tap Edit next to Shortcuts to pick up to 3 features per group. Ledger, Pets and Baby now color each group and show 3 per row.

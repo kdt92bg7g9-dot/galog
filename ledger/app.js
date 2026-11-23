@@ -4775,7 +4775,10 @@
     /* 기록 신호(ledger/signals.js)가 읽기만 하는 창 — 나의 장부 줄 · 이번 달 고정비(이름 · 금액 · 결제일) · 분류 이름 */
     /* 카드 실적 신호용(읽기만): 구간이 있는 카드마다 이번 달 실적 · 다음 구간 */
     cardTiers: function () { try { return pmList().map(function (m) { var c = benCalc(m, YM); if (!c) return null; var b = c.b, T = (b.tiers && b.tiers.length) ? b.tiers : (b.minPrev ? [{ min: b.minPrev, cap: b.cap || 0 }] : []); if (!T.length) return null; var got = -1; T.forEach(function (t, i) { if (c.cur >= t.min) got = i; }); var nx = got < T.length - 1 ? T[got + 1] : null; return { name: m.name, cur: c.cur, got: got, n: T.length, next: nx ? nx.min : 0, nextCap: nx ? nx.cap || 0 : 0 }; }).filter(Boolean); } catch (e) { return []; } },
-    sig: function () { var y = NOW.getFullYear(), m = NOW.getMonth() + 1; return { book: X.book, fixed: (function () { try { return fixedLines().map(function (l) { var cyc = l.a.billingCycle || 'monthly'; return { name: l.name, amount: l.loan ? 0 : fixedMonth(l.a, y, m), day: +l.a.billingDay || 0, yearly: cyc === 'yearly' || l.a.amountVariability === 'yearly' }; }); } catch (e) { return []; } })() }; },
+    sig: function () { var y = NOW.getFullYear(), m = NOW.getMonth() + 1; return { book: X.book, fixed: (function () { try { return fixedLines().map(function (l) { var cyc = l.a.billingCycle || 'monthly'; return { name: l.name, amount: l.loan ? 0 : fixedMonth(l.a, y, m), day: +l.a.billingDay || 0, yearly: cyc === 'yearly' || l.a.amountVariability === 'yearly' }; }); } catch (e) { return []; } })(),
+      /* 나눠 갚기 · 나눠 받기의 다음 회차(2026-11-23 대표 「빌린 돈 상환 알림」) — 사람마다 아직 끝나지 않은 가장 이른 회차 하나 */
+      loans: (function () { try { var seen = {}, out = []; X.env.forEach(function (r) { var g = gType(r); if (r._sh || !(X.lplan || {})[r.id] || LOANG.indexOf(g) < 0) return; var key = g + '|' + r.person; if (seen[key]) return; seen[key] = 1; var P = lpPerson(g, r.person); if (!P || !P.next) return; out.push({ g: g, p: r.person, k: P.next.k, n: P.next.n, d: P.next.d, amt: +P.next.amt || 0, late: P.next.d < TODAY }); }); return out; } catch (e) { return []; } })() }; },
+    goGive: function () { S.giveType = '전체'; go('give'); },
     catName: function (k) { return nameIn(EXP.concat(INC), k) || k; } };
   function deny() { location.replace('/account.html'); }
   async function mfaNeed() {
