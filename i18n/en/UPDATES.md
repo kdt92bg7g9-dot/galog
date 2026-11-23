@@ -1,3 +1,7 @@
+## v3.53.436 — Service name cleanup (2026-11-23)
+
+- The service name now reads “Galog” throughout the app, terms and privacy policy.
+
 ## v3.53.435 — Tidier record actions and charts (2026-11-23)
 
 - Share, move and delete at the bottom of the edit sheet now share one row style. When moving a record, the chosen space shows “Tap again to move”.
