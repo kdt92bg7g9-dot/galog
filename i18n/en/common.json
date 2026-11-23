@@ -5905,5 +5905,7 @@
  "군청": "=",
  "도청": "=",
  "주민센터": "=",
- "<button type=\"button\" data-dsdf-all=\"1\" aria-pressed=\"false\">모두 펼치기</button>": "<button type=\"button\" data-dsdf-all=\"1\" aria-pressed=\"false\">Expand all</button>"
+ "<button type=\"button\" data-dsdf-all=\"1\" aria-pressed=\"false\">모두 펼치기</button>": "<button type=\"button\" data-dsdf-all=\"1\" aria-pressed=\"false\">Expand all</button>",
+ "배변 기록": "Potty log",
+ "대변 · 소변 · pH 검사 기록": "Poop · pee · pH test records"
 }

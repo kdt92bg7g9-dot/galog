@@ -312,27 +312,42 @@ window.DS_PET_HEALTH = (function () {
     <div class="sec-head" id="h-flow" style="scroll-margin-top:70px" data-ds-new="2026-11-21"><h2>기록으로 본 흐름</h2><span class="rule"></span></div>
     ${window.DS_SIGNALS ? DS_SIGNALS.cardHtml('pet', window.PetInsight ? '<div style="margin-top:12px">' + PetInsight.html() + '</div>' : '') : ''}
 
-    <div class="sec-head"><h2>몸무게 변화 <span style="font-weight:400;font-size:11px;color:var(--ink-3)">— 실측값만 표시</span></h2><span class="rule"></span><span class="side"><button class="linkbtn" data-act="b-open" data-v="weights">일괄 관리</button></span></div>
+    <div class="sec-head"><h2>몸무게 변화 <span style="font-weight:400;font-size:11px;color:var(--ink-3)">— 실측값만 표시</span></h2><span class="rule"></span></div>
     <div class="card">${lineChart(series, 'kg')}</div>
 
-    <div class="sec-head"><h2>산책 활동량 (분/일)</h2><span class="rule"></span><span class="side"><button class="linkbtn" data-act="b-open" data-v="walks">일괄 관리</button></span></div>
+    <div class="sec-head"><h2>산책 활동량 (분/일)</h2><span class="rule"></span></div>
     <div class="card">${barChart(walkDays, '분')}</div>
 
-    <div class="sec-head" id="h-poop" style="scroll-margin-top:70px"><h2>대변 형태 기록</h2><span class="rule"></span><span class="side"><button class="linkbtn" data-act="h-poop-add">＋ 추가</button> <button class="linkbtn" data-act="b-open" data-v="poops">일괄 관리</button></span></div>
-    <div class="card h-list">${pst.rows.length ? `<div class="h-rows">${pst.rows.slice(0, 12).map(p => rowHtml('poop', p)).join('')}</div>` : '<div class="h-empty">아직 기록이 없습니다.</div>'}</div>
-
-    <div class="sec-head"><h2>소변 pH 변화 <span style="font-weight:400;font-size:11px;color:var(--ink-3)">— 측정한 날짜만</span></h2><span class="rule"></span><span class="side"><button class="linkbtn" data-act="h-utest-add">＋ pH 검사</button> <button class="linkbtn" data-act="b-open" data-v="utests">일괄 관리</button></span></div>
-    <div class="card">${lineChart(phPts, 'pH', '#42544E')}${pe.tests.length ? `<div class="h-rows" style="margin-top:10px">${pe.tests.slice(0, 8).map(t => rowHtml('utest', t)).join('')}</div>` : ''}</div>
-
-    <div class="sec-head"><h2>소변 · 배뇨 기록</h2><span class="rule"></span><span class="side"><button class="linkbtn" data-act="h-pee-add">＋ 추가</button> <button class="linkbtn" data-act="b-open" data-v="pees">일괄 관리</button></span></div>
-    <div class="card h-list">${pe.rows.length ? `<div class="h-rows">${pe.rows.slice(0, 12).map(p => rowHtml('pee', p)).join('')}</div>` : '<div class="h-empty">아직 기록이 없습니다.</div>'}</div>
+    <div class="sec-head"><h2>소변 pH 변화 <span style="font-weight:400;font-size:11px;color:var(--ink-3)">— 측정한 날짜만</span></h2><span class="rule"></span></div>
+    <div class="card">${lineChart(phPts, 'pH', '#42544E')}</div>
 
     <div class="sec-head"><h2>건강 인사이트</h2><span class="rule"></span></div>
     <div class="card h-card h-ins">${ins.map(i => `<div class="alert ${i.t === 'r' ? 'r' : i.t === 'a' ? 'a' : i.t === 'g' ? 'g' : 'n'}" style="margin-bottom:8px"><span class="ai">${i.t === 'r' ? '▲' : i.t === 'a' ? '!' : 'i'}</span><div>${esc(i.m)}</div></div>`).join('') || '<div class="h-empty">기록이 더 쌓이면 건강 분석을 보여 드립니다.</div>'}
       <div class="tiny" style="color:var(--ink-3);margin-top:6px">${esc(DISCLAIMER)} 품종·나이·체형 정보가 부족해서 적정 체중이나 비만인지는 판단하지 않습니다.</div></div>
+    <p class="tiny" style="color:var(--ink-3);margin:14px 2px 0">대변 · 소변 · pH 기록 목록은 <button class="linkbtn" data-act="route" data-v="excreta">기록 › 배변 기록</button>에서 고치고 지웁니다.</p>`;
+  }
 
-    <div class="sec-head"><h2>건강 기록 내역</h2><span class="rule"></span><span class="side"><label class="h-check" style="margin-right:10px"><input type="checkbox" id="hSelAll" data-act="h-sel-all"> 전체 선택</label><span class="mono">${merged.length}건</span></span></div>
-    <div class="card h-list">${merged.length ? `<div class="h-rows">${merged.map(x => rowHtml(x.k, x.r, true)).join('')}</div>` : '<div class="h-empty">이 기간의 기록이 없습니다.</div>'}</div>`;
+  /* 배변 기록(2026-11-23 대표 「통계는 분석만 · 기록은 기록 탭」 — UX 점검): 통계(건강 보고서)에 있던 대변 · 소변 · pH 기록 목록을
+     「기록 › 배변 기록」 한 곳으로 옮겼습니다. 목록 · 선택 · 일괄 수정/삭제 동작은 예전 것을 그대로 씁니다. */
+  function viewExcreta() {
+    const days = PERIOD === 0 ? 0 : PERIOD;
+    const merged = [].concat(
+      (S.poops || []).map(p => ({ ts: p.ts, k: 'poop', r: p })),
+      (S.pees || []).map(p => ({ ts: p.ts, k: 'pee', r: p })),
+      (S.utests || []).map(t => ({ ts: t.ts, k: 'utest', r: t }))
+    ).sort((a, b) => dt(b.ts) - dt(a.ts)).filter(x => within(x.ts, days));
+    return `<div class="page-head"><div><div class="eyebrow">Records · ${esc(S.pet.name)}</div><h1>배변 기록</h1></div></div>
+    <div class="row wrap h-exq" style="gap:8px;margin:10px 0 4px">
+      <button class="btn btn-primary btn-sm" data-act="h-poop-add">＋ 대변</button>
+      <button class="btn btn-line btn-sm" data-act="h-pee-add">＋ 소변</button>
+      <button class="btn btn-line btn-sm" data-act="h-utest-add">＋ pH 검사</button>
+    </div>
+    <div class="sec-head"><h2>기록 ${merged.length}건</h2><span class="rule"></span><span class="side"><div class="chip-wrap">
+      ${[['7', 7], ['30', 30], ['전체', 0]].map(x => `<button class="chip sm ${PERIOD === x[1] ? 'on' : ''}" data-act="h-period" data-v="${x[1]}">${x[0]}${x[1] ? '일' : ''}</button>`).join('')}
+    </div></span></div>
+    <div class="row" style="justify-content:space-between;align-items:center;margin:0 2px 6px"><label class="h-check"><input type="checkbox" id="hSelAll" data-act="h-sel-all"> 전체 선택</label>
+      <span class="row" style="gap:10px"><button class="linkbtn" data-act="b-open" data-v="poops">대변 일괄 관리</button><button class="linkbtn" data-act="b-open" data-v="pees">소변 일괄 관리</button></span></div>
+    <div class="card h-list">${merged.length ? `<div class="h-rows">${merged.map(x => rowHtml(x.k, x.r, true)).join('')}</div>` : '<div class="h-empty">이 기간의 기록이 없습니다. 위 단추로 첫 기록을 남기시길 바랍니다.</div>'}</div>`;
   }
   function rowHtml(kind, r, selOn) {
     const d = dt(r.ts);
@@ -646,7 +661,7 @@ window.DS_PET_HEALTH = (function () {
   ].join('');
   document.head.appendChild(css);
 
-  H.homeCard = homeCard; H.viewReport = viewReport; H.walkEndModal = walkEndModal; H.applyWalkWeight = applyWalkWeight; H.walkLogHtml = walkLogHtml;
+  H.homeCard = homeCard; H.viewReport = viewReport; H.viewExcreta = viewExcreta; H.walkEndModal = walkEndModal; H.applyWalkWeight = applyWalkWeight; H.walkLogHtml = walkLogHtml;
   H.__test = { bulkDelete: bulkDelete, bulkEditApply: bulkEditApply, partitionKeys: partitionKeys };
   watchView();
   return H;

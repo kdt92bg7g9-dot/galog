@@ -227,16 +227,24 @@ details[open]>summary .ar-i{opacity:1;color:var(--u-acc,#A8432F)}
 /* 최근 3일 기록(2026-11-16): 줄마다 고치기·지우기 */
 .sf-recent{margin-top:18px}
 .sf-recent ul{list-style:none;margin:0;padding:0;border:1px solid var(--u-hair2,var(--hair2));border-radius:16px;overflow:hidden;background:var(--u-surf,var(--surf))}
-.sf-rc{display:flex;align-items:center;gap:12px;padding:10px 12px;border-top:1px solid var(--u-hair,var(--hair))}
+.sf-rc{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;padding:4px 12px;border-top:1px solid var(--u-hair,var(--hair))}
+.sf-rmain{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:6px 0;background:none;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:48px}
+.sf-rchev{flex:none;width:8px;height:8px;border-right:1.6px solid var(--u-mid,var(--ink-3));border-bottom:1.6px solid var(--u-mid,var(--ink-3));transform:rotate(45deg);margin:0 4px 4px;transition:transform .15s}
+.sf-rc.op .sf-rchev{transform:rotate(-135deg);margin-bottom:-2px}
+.sf-rc .sf-ra:not([hidden]){width:100%;justify-content:flex-end;padding:0 0 8px}
+.sf-rmore{display:none}.sf-rall .sf-rmore{display:flex}
+.sf-rmb{list-style:none;border-top:1px solid var(--u-hair,var(--hair))}
+.sf-rmbtn{width:100%;min-height:44px;background:none;border:0;font:inherit;font-size:13px;font-weight:600;color:var(--u-acc,var(--accent));cursor:pointer}
 .sf-rc:first-child{border-top:0}
 .sf-rc .sf-ico{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--u-soft,var(--soft));color:var(--u-acc,var(--accent))}
 .sf-rt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .sf-rt b{font-size:14px;color:var(--u-ink,var(--ink))}
 .sf-rt small{font-size:12px;color:var(--u-mid,var(--ink-3));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sf-ra{flex:none;display:flex;gap:6px}
+.sf-ra[hidden]{display:none}
 .sf-ra .btn{min-height:36px;padding:0 12px}
 .sf-ra .sf-rdel{border-color:transparent;color:var(--u-mid,var(--ink-3))}
-@media (max-width:340px){.sf-rc{flex-wrap:wrap}.sf-ra{width:100%;justify-content:flex-end}}
+
 
 /* 2026-11-19 대표 지시: 기록 단추를 가계부처럼 그림 단추 한 줄로 — 이 줄만 좌우로 밀어서 찾습니다 */
 .sf-do{display:flex;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;scrollbar-width:none;margin:4px 0 12px;padding:2px 0 6px}
@@ -379,3 +387,11 @@ details[open]>summary .ar-i{opacity:1;color:var(--u-acc,#A8432F)}
 .sf-do .sf-big-main .sf-ico,.sf-do .sf-big[data-rsic=walk] .sf-ico{background:var(--u-acc,var(--accent));color:var(--u-on,#fff)}
 /* 옆으로 숨는 고르기 칸을 없앰(2026-11-23 대표 「스크롤 안 하면 모른다」): 줄을 바꿔 모두 보이게 */
 .quick-chips,.sf-pets{flex-wrap:wrap;overflow-x:visible}
+/* 2026-11-23 UX 점검(「같은 내용은 한 곳에만」): 예전 「오늘 상태」 카드는 알러지 · 오늘 급여 · 산책 · 체중 · 내원이 모두 위 카드(오늘 기록 · 알러지 주의 · 건강 분석)와 겹쳐 감춥니다.
+   「내 기록 점검」은 기록 › 급여 화면에 그대로 있습니다. 코드는 지우지 않았습니다. */
+html[data-ds-service="pet"] #view > .hero{display:none!important}
+.sf-dmore{margin-top:16px}
+.sf-dmore>summary{list-style:none;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border:1px solid var(--u-hair2,var(--hair2));border-radius:16px;background:var(--u-surf,var(--surf));font-size:14px;font-weight:600;color:var(--u-ink,var(--ink));cursor:pointer}
+.sf-dmore>summary::-webkit-details-marker{display:none}
+.sf-dmore[open]>summary{margin-bottom:8px}
+.sf-dmore[open]>summary .sf-chev{transform:rotate(-135deg);margin-bottom:-3px;animation:none}

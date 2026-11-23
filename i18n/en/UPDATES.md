@@ -1,3 +1,8 @@
+## v3.53.431 — A lighter pet home screen (2026-11-23)
+
+- The pet dashboard is shorter. Recent records show 5 rows, and tapping a row reveals edit and delete. Insight, medication and calorie cards open under “More”.
+- Poop, pee and pH record lists moved to Records › Potty log. Stats now shows only charts and insights.
+
 ## v3.53.430 — Tap ? to be walked through on the real screen (2026-11-23)
 
 - Tap the small ? next to a feature and we point to exactly where to type and what to tap on the actual screen, step by step, with a red circle and a short message. It covers every feature in Ledger, Pets and Baby.

@@ -112,8 +112,9 @@ window.PetSoft = (function () {
       if (total > 0) parts.forEach(q => { const len = CC * q[1] / total; if (len > 0) segs += `<circle cx="60" cy="60" r="48" fill="none" stroke="${q[2]}" stroke-width="16" stroke-dasharray="${len.toFixed(1)} ${CC.toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}"/>`; off += len; });
       const donut = `<svg class="sf-donut" width="112" height="112" viewBox="0 0 120 120" role="img" aria-label="${esc(parts.map(q => q[0] + ' ' + q[1] + '건').join(', '))}"><g transform="rotate(-90 60 60)"><circle cx="60" cy="60" r="48" fill="none" stroke="var(--u-hair,rgba(127,127,127,.2))" stroke-width="16"/>${segs}</g></svg>`;
       const row = (attr, icon, c, name, val, unit, p, subTxt) => `<button type="button" class="sf-row sf-tile" ${attr} style="--c:var(--sf-${c})" aria-label="${esc(name + ' ' + val + unit + ' · ' + String(subTxt).replace(/<[^>]*>/g, ''))}"><span class="sf-rh"><span class="sf-ico">${ic(icon)}</span><b>${name}</b><span class="sf-rv">${val}<small>${unit}</small></span></span><span class="sf-bar" aria-hidden="true"><i style="width:${p}%"></i></span><span class="sf-rs">${subTxt}</span></button>`;
-      const rest = `${recent()}${safe(() => (window.DS_PET_GROOM && window.DS_PET_GROOM.heroHtml) ? window.DS_PET_GROOM.heroHtml() : '', '')}${(vax || al) ? `<div class="sf-chips">${vax}${al}</div>` : ''}`;
-      void chips; /* 아이 칩은 탭 줄 위 #sf-petbar 로 옮김(2026-11-20) */
+      const rest = `${recent()}${safe(() => (window.DS_PET_GROOM && window.DS_PET_GROOM.heroHtml) ? window.DS_PET_GROOM.heroHtml() : '', '')}${al ? `<div class="sf-chips">${al}</div>` : ''}`;
+      void chips; void vax;   /* 접종 지남 칩은 아래 알림 카드와 겹쳐 뺌(2026-11-23 UX 점검 — 같은 경고는 한 곳에만) */
+       /* 아이 칩은 탭 줄 위 #sf-petbar 로 옮김(2026-11-20) */
       return `
   ${quick()}
   <section class="sf-sum" aria-label="오늘 한눈에">
@@ -129,7 +130,7 @@ window.PetSoft = (function () {
     ${row('data-act="route" data-v="food"', 'bowl', 'c1', '밥·간식', feedN, '번', pct(feedN, feed7), ts.kcal != null ? '오늘 ' + ts.kcal + 'kcal · 최근 7일 ' + sum7(feed7) + '번' : '최근 7일 ' + sum7(feed7) + '번')}
     ${row('data-act="route" data-v="water"', 'drop', 'c2', '물', ts.has ? wMl : 0, 'ml', ts.goal ? Math.max(wMl > 0 ? 6 : 0, Math.min(100, wPct)) : pct(wMl, w7), ts.goal ? '하루 목표 ' + ts.goal + 'ml 가운데 ' + wPct + '%' : '물 목표를 정하면 얼마나 마셨는지 함께 보여 드립니다')}
     ${row('data-act="route" data-v="activity"', 'walk', 'c3', '산책', wk.toFixed(1), 'km', pct(wk, wk7), '오늘 ' + wkN + '번 · 최근 7일 ' + sum7(wk7).toFixed(1) + 'km')}
-    ${row('data-act="route" data-v="report" data-anchor="h-poop"', 'leaf', 'c4', '배변', pN, '번', pct(pN, p7), '대변 ' + poN + '번 · 소변 ' + peN + '번')}
+    ${row('data-act="route" data-v="excreta"', 'leaf', 'c4', '배변', pN, '번', pct(pN, p7), '대변 ' + poN + '번 · 소변 ' + peN + '번')}
   </div>
   ${rest.trim() ? `<section class="sf-hero" aria-label="최근 기록과 챙길 일">${rest}</section>` : ''}`;
     } catch (e) { try { console.warn('[care-home]', e && e.message); } catch (x) {} return ''; }
@@ -140,8 +141,14 @@ window.PetSoft = (function () {
     let open = false; try { open = localStorage.getItem('pet.fold.' + key) === '1'; } catch (e) {}
     return `<details class="sf-fold" data-fold="${key}"${open ? ' open' : ''}><summary><span class="sf-ft"><b>${esc(title)}</b><small>${esc(hint)}</small></span><i class="sf-chev" aria-hidden="true"></i></summary>${html}</details>`;
   }
+  document.addEventListener('click', function (e) {
+    const m = e.target.closest && e.target.closest('[data-rc],[data-rcmore]'); if (!m) return;
+    if (m.hasAttribute('data-rcmore')) { const ul = m.closest('ul'); if (ul) ul.classList.add('sf-rall'); m.parentNode.remove(); return; }
+    const li = m.closest('.sf-rc'), ra = li && li.querySelector('.sf-ra'); if (!ra) return;
+    const on = ra.hidden; ra.hidden = !on; m.setAttribute('aria-expanded', on ? 'true' : 'false'); li.classList.toggle('op', on);
+  });
   document.addEventListener('toggle', function (e) {
-    const d = e.target; if (!d || !d.matches || !d.matches('details.sf-fold,details.sf-al,details.sf-rcf')) return;
+    const d = e.target; if (!d || !d.matches || !d.matches('details.sf-fold,details.sf-al,details.sf-rcf,details.sf-dmore')) return;
     try { localStorage.setItem('pet.fold.' + d.dataset.fold, d.open ? '1' : '0'); } catch (x) {}
   }, true);
   /* 최근 기록 한눈에(2026-11-16 대표 지적 「Pet 내역 보는 게 너무 복잡하다, 등록·관리·수정이 쉬워야」):
@@ -159,7 +166,10 @@ window.PetSoft = (function () {
       (S.behaviors || []).forEach(b => { if (tm(b.ts) >= from) R.push([tm(b.ts), 'paw', '행동', esc([b.kind, (b.parts || []).join('·')].filter(Boolean).join(' · ')), `data-bh="history"`, `data-bh="del" data-id="${b.id}"`]); });
       if (!R.length) return '';
       R.sort((a, b) => b[0] - a[0]);
-      const rows = R.slice(0, 10).map(r => `<li class="sf-rc"><span class="sf-ico">${ic(r[1])}</span><span class="sf-rt"><b>${r[2]}</b><small>${hm(r[0])}${r[3] ? ' · ' + r[3] : ''}</small></span><span class="sf-ra"><button type="button" class="btn btn-line btn-sm" ${r[4]}>수정</button><button type="button" class="btn btn-line btn-sm sf-rdel" ${r[5]} aria-label="${r[2]} 기록 삭제">삭제</button></span></li>`).join('');
+      /* 2026-11-23 UX 점검(「강조 · 단추는 줄이고 필요할 때 보여 줌」): 줄마다 늘 보이던 수정 · 삭제 단추 20개를 감추고,
+         줄을 누르면 그 줄 아래에 수정 · 삭제가 나옵니다. 처음엔 5줄, 나머지는 「더 보기」로. 동작은 예전 것을 그대로 부릅니다. */
+      const rows = R.slice(0, 10).map((r, i) => `<li class="sf-rc${i >= 5 ? ' sf-rmore' : ''}"><button type="button" class="sf-rmain" data-rc aria-expanded="false"><span class="sf-ico">${ic(r[1])}</span><span class="sf-rt"><b>${r[2]}</b><small>${hm(r[0])}${r[3] ? ' · ' + r[3] : ''}</small></span><i class="sf-rchev" aria-hidden="true"></i></button><span class="sf-ra" hidden><button type="button" class="btn btn-line btn-sm" ${r[4]}>수정</button><button type="button" class="btn btn-line btn-sm sf-rdel" ${r[5]} aria-label="${r[2]} 기록 삭제">삭제</button></span></li>`).join('')
+        + (Math.min(R.length, 10) > 5 ? `<li class="sf-rmb"><button type="button" class="sf-rmbtn" data-rcmore>${Math.min(R.length, 10) - 5}건 더 보기</button></li>` : '');
       /* 2026-11-22 대표 지시: 펼치고 숨길 수 있게 — 처음은 펼침, 접으면 이 기기에 기억 */
       let rOpen = true; try { rOpen = localStorage.getItem('pet.fold.recent') !== '0'; } catch (e) {}   /* 2026-11-23 대표 「대시보드는 한 줄 기록 · 자주 찾는 중심」: 처음은 접음 */
       return `<section class="sf-recent" data-ds-new="2026-11-16" aria-label="최근 기록"><details class="sf-rcf" data-fold="recent"${rOpen ? ' open' : ''}><summary><h3 class="sf-do-t" data-fold-label="최근 기록">최근 3일 기록 <small>${R.length}건</small></h3><span class="sf-rcf-t" aria-hidden="true"><span class="o">숨기기</span><span class="c">펼치기</span></span></summary><ul>${rows}</ul>${R.length > 30 ? '<p class="tiny muted">최근 30개까지 보여 드립니다. 더 지난 기록은 위 칸을 누르면 볼 수 있습니다.</p>' : ''}</details></section>`;

@@ -174,6 +174,7 @@
           el.setAttribute('data-chi-done', k);
           var lbl = '「' + n.t + '」 도움말';
           var mode = a.m || (/^(B|STRONG|H1|H2|H3|H4)$/.test(el.tagName) ? 'in' : 'after');
+          if (mode === 'c' && el.getBoundingClientRect().height < 60) mode = 'after';   // 「상세 보기」처럼 작은 단추는 모서리 ? 가 글자를 가림(2026-11-23 대표 지적) → 단추 옆에
           if (mode === 'c') {
             if (getComputedStyle(el).position === 'static') el.classList.add('ds-chi-host');
             var sp = document.createElement('span'); sp.className = 'ds-chi c'; sp.setAttribute('data-chi', k); sp.setAttribute('aria-hidden', 'true'); sp.title = lbl; sp.textContent = IC;

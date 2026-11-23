@@ -441,6 +441,7 @@ function closeSheet() {
 const NAV = [
   { k: 'today', label: '오늘', en: 'TODAY' },
   { k: 'health', label: '건강 기록', en: 'HEALTH' },
+  { k: 'excreta', label: '배변 기록', en: 'POTTY' },
   { k: 'report', label: '건강 보고서', en: 'REPORT' },
   { k: 'visits', label: '내원 기록', en: 'VISITS' },
   { k: 'activity', label: '산책·활동', en: 'ACTIVITY' },
@@ -472,11 +473,11 @@ function renderRail() {
     share: (S.members || []).length || '', profile: '',
     visits: (S.visits || []).length || ''
   };
-  const NAV_IC = {"today": "M3 10.5 10 4l7 6.5V17a1 1 0 0 1-1 1h-4v-5H8v5H4a1 1 0 0 1-1-1z", "health": "M3 10h3l2-4 3 8 2-4h4", "visits": "M4 4h12v12H4zM10 7v6M7 10h6", "activity": "M3 14l4-5 3 3 4-6 3 4", "log": "M3 10h14a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM7 6c0-1 1-1 1-2M12 6c0-1 1-1 1-2", "behavior": "M10 16.500c-3 0-5-1.700-5-3.800 0-2 2.200-3.700 5-3.700s5 1.700 5 3.700c0 2.100-2 3.800-5 3.800zM5.500 7.500a1.300 1.600 0 1 0 0-3.200 1.300 1.600 0 0 0 0 3.200zM14.500 7.500a1.300 1.600 0 1 0 0-3.200 1.300 1.600 0 0 0 0 3.200zM8.500 5a1.300 1.600 0 1 0 0-3.200A1.300 1.600 0 0 0 8.500 5zM11.500 5a1.300 1.600 0 1 0 0-3.200 1.300 1.600 0 0 0 0 3.200z", "water": "M10 3s5 5.5 5 9a5 5 0 0 1-10 0c0-3.5 5-9 5-9z", "meds": "M5.5 14.5l9-9a3 3 0 0 1 4.2 4.2l-9 9a3 3 0 0 1-4.2-4.2zM9.8 10.2l4.2 4.2", "groom": "M3 4h9a1.5 1.5 0 0 1 1.5 1.5v3A1.5 1.5 0 0 1 12 10H3a1.5 1.5 0 0 1-1.5-1.5v-3A1.5 1.5 0 0 1 3 4zM3.5 10v2M6 10v2M8.5 10v2M11 10v2M12.5 9l4.5 7.5", "report": "M4 16v-6m6 6V4m6 12v-4", "scan": "M9 3a6 6 0 1 0 0 12A6 6 0 0 0 9 3zM13.5 13.5 17 17", "food": "M10 3c1 3 4 4 4 8a4 4 0 0 1-8 0c0-2 1-3 2-4 0 1 1 2 2 2 0-2-1-3 0-6z", "community": "M4 5h12v8H9l-3 3v-3H4z", "party": "M6 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM14 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM1.5 16c0-2.8 2-4.5 4.5-4.5s4.5 1.7 4.5 4.5M9.5 16c0-2.8 2-4.5 4.5-4.5s4.5 1.7 4.5 4.5", "share": "M7.5 9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM2.5 16c0-3 2.2-4.5 5-4.5s5 1.5 5 4.5M14 8.5a2 2 0 1 0 0-4M14.5 11.8c2 .3 3 1.6 3 4.2", "profile": "M10 16s-6-3.6-6-8a3.2 3.2 0 0 1 6-1.5A3.2 3.2 0 0 1 16 8c0 4.4-6 8-6 8z", "bulk": "M10 3l7 3.5-7 3.5-7-3.5zM3 10l7 3.5 7-3.5M3 13.5 10 17l7-3.5"};
+  const NAV_IC = {"today": "M3 10.5 10 4l7 6.5V17a1 1 0 0 1-1 1h-4v-5H8v5H4a1 1 0 0 1-1-1z", "health": "M3 10h3l2-4 3 8 2-4h4", "visits": "M4 4h12v12H4zM10 7v6M7 10h6", "excreta": "M10 3c3 4 5 6 5 9a5 5 0 0 1-10 0c0-3 2-5 5-9z", "activity": "M3 14l4-5 3 3 4-6 3 4", "log": "M3 10h14a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM7 6c0-1 1-1 1-2M12 6c0-1 1-1 1-2", "behavior": "M10 16.500c-3 0-5-1.700-5-3.800 0-2 2.200-3.700 5-3.700s5 1.700 5 3.700c0 2.100-2 3.800-5 3.800zM5.500 7.500a1.300 1.600 0 1 0 0-3.200 1.300 1.600 0 0 0 0 3.200zM14.500 7.500a1.300 1.600 0 1 0 0-3.200 1.300 1.600 0 0 0 0 3.200zM8.500 5a1.300 1.600 0 1 0 0-3.200A1.300 1.600 0 0 0 8.500 5zM11.500 5a1.300 1.600 0 1 0 0-3.200 1.300 1.600 0 0 0 0 3.200z", "water": "M10 3s5 5.5 5 9a5 5 0 0 1-10 0c0-3.5 5-9 5-9z", "meds": "M5.5 14.5l9-9a3 3 0 0 1 4.2 4.2l-9 9a3 3 0 0 1-4.2-4.2zM9.8 10.2l4.2 4.2", "groom": "M3 4h9a1.5 1.5 0 0 1 1.5 1.5v3A1.5 1.5 0 0 1 12 10H3a1.5 1.5 0 0 1-1.5-1.5v-3A1.5 1.5 0 0 1 3 4zM3.5 10v2M6 10v2M8.5 10v2M11 10v2M12.5 9l4.5 7.5", "report": "M4 16v-6m6 6V4m6 12v-4", "scan": "M9 3a6 6 0 1 0 0 12A6 6 0 0 0 9 3zM13.5 13.5 17 17", "food": "M10 3c1 3 4 4 4 8a4 4 0 0 1-8 0c0-2 1-3 2-4 0 1 1 2 2 2 0-2-1-3 0-6z", "community": "M4 5h12v8H9l-3 3v-3H4z", "party": "M6 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM14 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM1.5 16c0-2.8 2-4.5 4.5-4.5s4.5 1.7 4.5 4.5M9.5 16c0-2.8 2-4.5 4.5-4.5s4.5 1.7 4.5 4.5", "share": "M7.5 9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM2.5 16c0-3 2.2-4.5 5-4.5s5 1.5 5 4.5M14 8.5a2 2 0 1 0 0-4M14.5 11.8c2 .3 3 1.6 3 4.2", "profile": "M10 16s-6-3.6-6-8a3.2 3.2 0 0 1 6-1.5A3.2 3.2 0 0 1 16 8c0 4.4-6 8-6 8z", "bulk": "M10 3l7 3.5-7 3.5-7-3.5zM3 10l7 3.5 7-3.5M3 13.5 10 17l7-3.5"};
   const navIcon = k => `<svg class="nav-ic" width="19" height="19" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="${NAV_IC[k] || ''}" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const NAV_GROUPS = [
     ['Overview', ['today']],
-    ['Records', ['health', 'visits', 'activity', 'log', 'behavior', 'water', 'meds', 'groom']],
+    ['Records', ['health', 'excreta', 'visits', 'activity', 'log', 'behavior', 'water', 'meds', 'groom']],
     ['Insight', ['report', 'scan', 'food']],
     ['Sharing', ['share']],   /* 2026-11-19 대표 지시: 커뮤니티 기능을 모두 내림(기록은 그대로 보관) — 커뮤니티 · 산책 파티 메뉴를 뺌, 함께 관리는 그대로 */
     ['System', ['profile', 'bulk']]
@@ -523,6 +524,7 @@ function render() {
   const v = $('#view');
   if (S.route === 'today') v.innerHTML = viewToday();
   else if (S.route === 'health') v.innerHTML = viewHealth();
+  else if (S.route === 'excreta') v.innerHTML = window.DS_PET_HEALTH ? window.DS_PET_HEALTH.viewExcreta() : '';
   else if (S.route === 'report') v.innerHTML = (window.DS_PET_HEALTH ? window.DS_PET_HEALTH.viewReport() : '') + (window.DS_PET_MEDS ? window.DS_PET_MEDS.reportHtml(30) : '');
   else if (S.route === 'visits') v.innerHTML = viewVisits();
   else if (S.route === 'activity') v.innerHTML = viewActivity();
@@ -681,10 +683,23 @@ function viewToday() {
   <div id="ds-qa-slot" data-ds-new="2026-11-19"></div>
   ${window.PetSoft ? window.PetSoft.guide() : ''}
   ${window.PetSoft ? window.PetSoft.hero() : ''}
+  ${risky.length ? `<div class="alert r" style="margin-top:12px">
+    <span class="ai">▲</span>
+    <div><b>오늘 알러지 노출 ${risky.length}건.</b> ${exposedList(today).map(e => esc(e.name)).join(', ') || '위험 성분'}이(가) 든 기록이 있습니다.
+    <span class="linkbtn" style="margin-left:4px" data-act="route" data-v="log">일지에서 보기</span></div>
+  </div>` : ''}
+
+  ${alerts.map(a => `<div class="alert ${a.t}" style="margin-top:8px">
+    <span class="ai">${a.t === 'r' ? '▲' : '!'}</span>
+    <div><b>${esc(a.title)}.</b> ${a.body}
+    <span class="linkbtn" style="margin-left:4px" data-act="route" data-v="${a.route}">확인</span></div>
+  </div>`).join('')}
+  ${(() => { const h = (window.DS_PET_HEALTH && window.DS_PET_HEALTH.homeCard()) || ''; return /class="alert r"/.test(h) ? h : ''; })()}
+  ${(() => { /* 2026-11-23 UX 점검(「첫 화면은 핵심만 · 필요할 때 단계적으로」): 아래 분석 카드는 한 번에 접어 둡니다. 확인을 기다리는 알림은 위에 그대로 */ let o = false; try { o = localStorage.getItem('pet.fold.more') === '1'; } catch (e) {} return `<details class="sf-dmore" data-fold="more"${o ? ' open' : ''}><summary><span>분석 · 투약 · 칼로리 더 보기</span><i class="sf-chev" aria-hidden="true"></i></summary>`; })()}
   ${impactCard()}
   ${visitInsightCard()}
   ${(window.DS_PET_MEDS && window.DS_PET_MEDS.homeCard()) || ''}
-  ${(window.DS_PET_HEALTH && window.DS_PET_HEALTH.homeCard()) || ''}
+  ${(() => { const h = (window.DS_PET_HEALTH && window.DS_PET_HEALTH.homeCard()) || ''; return /class="alert r"/.test(h) ? '' : h; })()}
   ${(window.DS_PET_INTAKE ? window.DS_PET_INTAKE.homeCards() : '')}
 
   <div class="hero">
@@ -698,7 +713,7 @@ function viewToday() {
           return top.map(x => `<button class="tag r tag-btn" data-act="scan-focus" data-v="${esc(x.a)}">${esc(x.a)} ${pctTag(x.a)}</button>`).join('')
             + (more > 0 ? `<button class="tag n tag-btn" data-act="route" data-v="profile">${top.length ? '기타 알러지 ' + more + '개' : '알러지 ' + more + '개 등록'}</button>` : '');
         })()}
-        ${nx ? `<span class="tag ${nx.st.state === 'overdue' ? 'r' : 'g'}">${esc(nx.v.name)} ${nx.st.state === 'overdue' ? '지연' : 'D-' + nx.st.days}</span>` : ''}
+        ${nx && nx.st.state !== 'overdue' ? `<span class="tag g">${esc(nx.v.name)} D-${nx.st.days}</span>` : ''}
       </div>
       <p class="lede">${risky.length
         ? (() => { const ex = exposedList(today); const nm = ex.map(e => esc(e.name)).join(', ') || '위험 성분'; return `오늘 기록에서 <b>${nm}</b>이(가) 있습니다. 48시간 동안 피부·배변을 지켜봐 주시길 바랍니다.`; })()
@@ -710,11 +725,8 @@ function viewToday() {
             }
             return `오늘 기록된 ${today.length}건 모두 등록한 알러지 성분과 겹치지 않습니다. 먹인 뒤 2시간 안에 가려워하거나 토하면 바로 기록해 주시길 바랍니다.`;
           })()}</p>
-      <div class="row wrap" style="margin-top:16px;gap:8px">
-        <button class="btn btn-primary btn-sm" data-act="quick-add">급여 기록</button>
-        <button class="btn btn-line btn-sm" data-bh="open">행동 기록</button>
-        <button class="btn btn-line btn-sm" data-act="walk-start">산책 시작</button>
-        <button class="btn btn-line btn-sm" data-act="log-advice">내 기록 점검</button>
+      <div class="row wrap" style="margin-top:12px;gap:8px">
+        <button class="linkbtn" data-act="log-advice">내 기록 점검</button>
       </div>
     </div>
     <div class="hero-side">
@@ -722,24 +734,13 @@ function viewToday() {
       <div class="statline"><span class="k">오늘 급여</span><span class="v">${today.length}<small>회</small></span></div>
       <div class="statline"><span class="k">오늘 산책</span><span class="v">${kmToday.toFixed(1)}<small>km</small></span></div>
       <div class="statline"><span class="k">현재 체중</span><span class="v">${curW ? curW.kg : '—'}<small>kg</small></span></div>
-      <div class="statline"><span class="k">다음 접종</span><span class="v" style="color:${nx && nx.st.state === 'overdue' ? 'var(--signal)' : 'var(--ink)'}">${vaxLabel}</span></div>
+      ${nx && nx.st.state === 'overdue' ? '' : `<div class="statline"><span class="k">다음 접종</span><span class="v">${vaxLabel}</span></div>`}
       <div style="margin-top:6px;padding-top:10px">
         <div class="tiny" style="color:var(--ink-3);line-height:1.5">${esc(S.pet.name)} · ${esc(sp().label)} · ${esc(S.pet.breed || '품종 미입력')} · ${esc(String(S.pet.weight || '—'))}kg</div>
       </div>
     </div>
   </div>
 
-  ${risky.length ? `<div class="alert r" style="margin-top:12px">
-    <span class="ai">▲</span>
-    <div><b>오늘 알러지 노출 ${risky.length}건.</b> ${exposedList(today).map(e => esc(e.name)).join(', ') || '위험 성분'}이(가) 든 기록이 있습니다.
-    <span class="linkbtn" style="margin-left:4px" data-act="route" data-v="log">일지에서 보기</span></div>
-  </div>` : ''}
-
-  ${alerts.map(a => `<div class="alert ${a.t}" style="margin-top:8px">
-    <span class="ai">${a.t === 'r' ? '▲' : '!'}</span>
-    <div><b>${esc(a.title)}.</b> ${a.body}
-    <span class="linkbtn" style="margin-left:4px" data-act="route" data-v="${a.route}">확인</span></div>
-  </div>`).join('')}
 
   ${window.PetBehavior ? window.PetBehavior.homeCard() : ''}
   ${window.PetCorrelate ? window.PetCorrelate.card() : ''}
@@ -786,7 +787,8 @@ function viewToday() {
       <div style="height:12px"></div>
       ${shareMini()}
     </div>
-  </div>`;
+  </div>
+  </details>`;
 }
 
 function ledRow(l) {

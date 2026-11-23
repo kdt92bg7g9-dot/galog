@@ -6906,5 +6906,20 @@
  "개</div><div class=\"tiny\" style=\"color:var(--ink-3)\">사료를 등록하기 전에 남긴 기록입니다</div></div><span class=\"mi-acts\"><button class=\"linkbtn\" data-iact=\"l-linkall\" data-ds-new=\"2026-11-23\">한 번에 연결</button></span></div>": "</div><div class=\"tiny\" style=\"color:var(--ink-3)\">Logged before the food was added</div></div><span class=\"mi-acts\"><button class=\"linkbtn\" data-iact=\"l-linkall\" data-ds-new=\"2026-11-23\">Link all</button></span></div>",
  "기록 ": "Logged ",
  "번 · 최근 ": " times · latest ",
- "\">사료 연결</button></span></div>": "\">Link food</button></span></div>"
+ "\">사료 연결</button></span></div>": "\">Link food</button></span></div>",
+ "<details class=\"sf-dmore\" data-fold=\"more\"${o ? ' open' : ''}><summary><span>분석 · 투약 · 칼로리 더 보기</span><i class=\"sf-chev\" aria-hidden=\"true\"></i></summary>": "<details class=\"sf-dmore\" data-fold=\"more\"${o ? ' open' : ''}><summary><span>More: insights · meds · calories</span><i class=\"sf-chev\" aria-hidden=\"true\"></i></summary>",
+ "<div class=\"statline\"><span class=\"k\">다음 접종</span><span class=\"v\">${vaxLabel}</span></div>": "<div class=\"statline\"><span class=\"k\">Next vaccine</span><span class=\"v\">${vaxLabel}</span></div>",
+ "<p class=\"pbc-warn\"><b>수의사의 소견이 아닙니다.</b> 품종에 흔히 알려진 경향을 모은 참고 정보입니다.</p>": "<p class=\"pbc-warn\"><b>This is not a vet's opinion.</b> It's general information about tendencies common to this breed.</p>",
+ "」과 관련이 있을 수도, 없을 수도 있습니다. 계속되면 수의사에게 확인받으시길 바랍니다.</li>": "\" may or may not be related. If it continues, please have a vet check.</li>",
+ "<p class=\"pbc-ok\">최근 기록에서 관련된 신호가 보이지 않습니다.</p>": "<p class=\"pbc-ok\">No related signs in recent records.</p>",
+ "<p style=\"margin:8px 0 0\">이 아이가 위 병에 걸렸다는 뜻이 아니고, 위에 없다고 해서 괜찮다는 뜻도 아닙니다. 걱정되는 증상이 있으면 이 내용으로 판단하지 말고 수의사에게 진료를 받아 주시길 바랍니다. 진단·처방이 아닌 단순 참고 정보입니다. 수의사의 검토를 거치지 않았고, 내용이 틀리거나 이 아이에게 맞지 않을 수 있습니다. 약·영양제·처방식·운동 제한은 반드시 수의사와 상의해 주시길 바랍니다. 공개된 수의학 안내를 바탕으로 ": "<p style=\"margin:8px 0 0\">This doesn't mean your pet has any condition above, and a condition not listed doesn't mean all is well. If you're worried about a symptom, please see a vet rather than relying on this. This is general reference information, not a diagnosis or prescription. It hasn't been reviewed by a vet and may be inaccurate or not apply to your pet. Always talk to your vet about medication, supplements, prescription diets, or exercise limits. Compiled from public veterinary guidance on ",
+ "대변 · 소변 · pH 기록 목록은": "Poop, pee and pH record lists are in",
+ "기록 › 배변 기록": "Records › Potty log",
+ "에서 고치고 지웁니다.": "— edit or delete them there.",
+ "＋ 대변": "＋ Poop",
+ "＋ 소변": "＋ Pee",
+ "대변 일괄 관리": "Manage poop in bulk",
+ "소변 일괄 관리": "Manage pee in bulk",
+ "<div class=\"h-empty\">이 기간의 기록이 없습니다. 위 단추로 첫 기록을 남기시길 바랍니다.</div>": "<div class=\"h-empty\">No records in this period. Use the buttons above to add your first one.</div>",
+ "<li class=\"sf-rmb\"><button type=\"button\" class=\"sf-rmbtn\" data-rcmore>${Math.min(R.length, 10) - 5}건 더 보기</button></li>": "<li class=\"sf-rmb\"><button type=\"button\" class=\"sf-rmbtn\" data-rcmore>Show ${Math.min(R.length, 10) - 5} more</button></li>"
 }
