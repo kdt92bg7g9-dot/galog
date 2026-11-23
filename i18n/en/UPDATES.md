@@ -1,3 +1,8 @@
+## v3.53.430 — Tap ? to be walked through on the real screen (2026-11-23)
+
+- Tap the small ? next to a feature and we point to exactly where to type and what to tap on the actual screen, step by step, with a red circle and a short message. It covers every feature in Ledger, Pets and Baby.
+- Choice rows you used to scroll sideways now wrap so every option shows from the start.
+
 ## v3.53.429 — One expand/collapse button (2026-11-23)
 
 - “Expand all” and “Collapse all” on the dashboard are now one button. Ended shared pots can be opened again, and the space owner can delete them.

@@ -390,3 +390,6 @@ html[data-semteo][data-ds-theme="dark"] .fab{color:#141019}
 .allb-v{flex:none;font-size:15.5px;font-weight:800;font-variant-numeric:tabular-nums}
 .allb-s{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px}
 .allb-s .lnk{font-size:12.5px;min-height:30px;padding:0 12px}
+/* 옆으로 숨는 고르기 칸을 없앰(2026-11-23 대표 「스크롤 안 하면 모른다 — 불친절」): 고르기 칩 · 단추 줄은 줄을 바꿔 모두 보이게. 단추 줄(segx)은 한 줄에 3개씩 */
+.chips,.spchips,.segx{flex-wrap:wrap;overflow-x:visible}
+.segx>button{flex:1 1 calc(33.333% - 6px);min-width:0;white-space:normal;padding:6px 8px;line-height:1.25}

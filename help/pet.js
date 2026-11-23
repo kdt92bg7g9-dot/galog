@@ -20,7 +20,7 @@
         trouble: [['다른 기록으로 들어갔습니다', '「최근 3일 기록」에서 그 줄의 「수정」 · 「삭제」를 누르시길 바랍니다.']],
         go: [R('today'), { f: '#ds-qa' }, { fn: function () { var i = document.getElementById('ds-qa-in'); if (i) i.focus(); } }], at: { s: '#ds-qa-head > b' } },
       quick: { t: '자주 찾는 단추', d: '돌봄의 기록 단추를 한 줄에 모았습니다. 이 기기에서 많이 누른 단추가 앞에 옵니다. 「물 기록」처럼 누르면 바로 저장되는 단추도 있습니다.',
-        how: ['단추가 한 줄에 4개씩 모두 보입니다. 필요한 단추를 찾습니다.', '단추를 누르면 기록 창이 열리거나 바로 저장됩니다.', '단추 오른쪽 위 작은 i 를 누르면 그 기능 설명이 열립니다.'],
+        how: ['단추가 한 줄에 4개씩 모두 보입니다. 필요한 단추를 찾습니다.', '단추를 누르면 기록 창이 열리거나 바로 저장됩니다.', '기능 이름 옆 작은 ? 를 누르면 그 기능을 실제 화면에서 짚어 드립니다.'],
         next: ['walk', 'food', 'water', 'poop', 'pee', 'meds', 'groom', 'health', 'visits'],
         go: [R('today'), { f: '#view .sf-do' }], at: { s: '#view .sf-qh > b' } },
       today: { t: '대시보드(오늘 한눈에)', d: '오늘의 밥 · 물 · 산책 · 배변과 챙길 일을 한 화면에 모아 보여 줍니다. 숫자 카드를 누르면 그 기록 화면으로 갑니다.',
@@ -149,4 +149,39 @@
         need: 'login', go: [] }
     }
   };
+})();
+/* ? 안내에서 화면 자리를 따로 정한 단계(2026-11-23) — help/ledger.js 끝과 같은 방식. 점검: python3 scripts/qa-tour/run.py pet */
+(function () {
+  var D = window.DS_HELP_DATA && window.DS_HELP_DATA.pet; if (!D) return;
+  var FORM = '.sheet input:not([type=hidden]):not([type=checkbox]), .sheet textarea, .sheet select, .modal input:not([type=hidden]), .modal textarea';
+  var SAVE = '.sheet .btn-primary, .modal .btn-primary, [data-act^="save"]';
+  var ACC = '#acBtn, .ac-btn, #cb-acc, [aria-label^="내 계정"]';
+  var T = {
+    qa: { 0: { s: '#ds-qa-in, #ds-qa input, [data-qa-in]' }, 1: { s: '#ds-qa button, #ds-qa-slot button', x: '기록' }, 2: { s: '.sf-recent' } },
+    quick: { 0: { s: '.sf-do' }, 1: { s: '.sf-do .sf-big' }, 2: { s: '.ds-chi' } },
+    today: { 0: { s: '.sf-petbar, .sf-pets' }, 1: { s: '.sf-do .sf-big' }, 2: { s: '.sf-todo, .sf-recent' } },
+    walk: { 1: { none: 1 } },
+    outing: { 1: { none: 1 }, 3: { none: 1 }, 4: { none: 1 } },
+    walkSigns: { 2: { s: SAVE } },
+    weather: { 1: { s: 'section, .card, .sf-card', x: '날씨' }, 2: { none: 1 } },
+    foodLog: { 0: { s: '.daystrip button, .daystrip' }, 2: { s: '[data-act*="edit"], [aria-label*="수정"], [aria-label*="고치"]' } },
+    advice: { 2: { none: 1 } },
+    export: { 2: { none: 1 } },
+    todo: { 1: { s: '.sf-todo button, .sf-todo li' }, 3: { s: '.sf-todo' } },
+    groom: { 1: { s: '[data-gact="new"]' }, 2: { s: 'button', x: '주기' } },
+    health: { 1: { s: 'button', x: '접종' }, 2: { s: 'button', x: '체중' } },
+    visits: { 2: { s: FORM } },
+    visitsBulk: { 1: { s: 'button', x: '붙여넣기' }, 2: { s: 'textarea' }, 3: { s: SAVE } },
+    ledgerLink: { 0: { none: 1 }, 2: { none: 1 } },
+    water: { 2: { s: FORM } },
+    behavior: { 2: { none: 1 } },
+    report: { 2: { s: 'section, .card, h3', x: '인사이트' } },
+    flow: { 2: { none: 1 }, 3: { none: 1 }, 4: { none: 1 } },
+    insight: { 2: { none: 1 } },
+    allergy: { 1: { s: '[data-act*="allerg"], .allergy button, .chip' } },
+    allergyver: { 4: { s: 'button', x: '지난 검사' } },
+    shareSet: { 0: { s: ACC } },
+    backup: { 0: { s: ACC }, 1: { none: 1 }, 2: { none: 1 } }
+  };
+  Object.keys(T).forEach(function (k) { var n = D.nodes[k]; if (!n) return; n.tour = n.tour || []; Object.keys(T[k]).forEach(function (i) { n.tour[+i] = T[k][i]; }); });
 })();

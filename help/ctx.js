@@ -55,7 +55,7 @@
     if ($('#ds-help-css')) return;
     var s = document.createElement('style'); s.id = 'ds-help-css';
     s.textContent =
-      '.ds-chi{all:unset;box-sizing:border-box;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1.3px solid var(--u-hair2,rgba(31,27,22,.3));color:var(--u-mid,#6B6359);background:var(--u-surf,#FBF8F2);font:700 11px/1 Georgia,"Times New Roman",serif;font-style:italic;cursor:pointer;flex:0 0 auto;vertical-align:middle;position:relative;opacity:.78;transition:opacity .15s,color .15s,border-color .15s}' +
+      '.ds-chi{all:unset;box-sizing:border-box;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1.3px solid var(--u-hair2,rgba(31,27,22,.3));color:var(--u-mid,#6B6359);background:var(--u-surf,#FBF8F2);font:800 11.5px/1 inherit;cursor:pointer;flex:0 0 auto;vertical-align:middle;position:relative;opacity:.78;transition:opacity .15s,color .15s,border-color .15s}' +
       '.ds-chi::after{content:"";position:absolute;inset:-9px}' +
       '.ds-chi:hover,.ds-chi:focus-visible{opacity:1;color:var(--u-acc,#A8432F);border-color:var(--u-acc,#A8432F)}.ds-chi:focus-visible{outline:2px solid var(--u-acc,#A8432F);outline-offset:2px}' +
       '.ds-chi.a{margin-left:6px}.ds-chi.c{position:absolute;top:5px;right:5px;z-index:2}.ds-chi-host{position:relative}' +
@@ -124,7 +124,7 @@
       '#ds-hp .hx-tw.an{min-height:38px;background:var(--u-bg,#F3EEE3);border-style:dashed}#ds-hp .hx-tw.an .nm{font-size:13.5px;font-weight:600;color:var(--u-ink2,#3D362E)}#ds-hp .hx-tw small{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--u-mid,#6B6359);white-space:nowrap;padding-right:6px}#ds-hp .hx-tw.rt small{color:var(--u-acc,#A8432F);padding:0}' +
       '#ds-hp .hx-more{margin:0 0 6px;font-size:12px;color:var(--u-mid,#6B6359)}' +
       '#ds-hi{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:2147483100;width:min(440px,calc(100vw - 24px));box-sizing:border-box;display:flex;align-items:flex-start;gap:12px;padding:14px 14px 14px 16px;border-radius:18px;background:var(--u-surf,#FBF8F2);color:var(--u-ink,#1F1B16);border:1px solid var(--u-hair2,rgba(31,27,22,.2));box-shadow:0 12px 32px rgba(31,27,22,.18);flex-wrap:wrap;animation:dsHiIn .3s ease}' +
-      '#ds-hi .ic{flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--u-acc,#A8432F);color:var(--u-acc,#A8432F);font:italic 700 15px/1 Georgia,"Times New Roman",serif}' +
+      '#ds-hi .ic{flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--u-acc,#A8432F);color:var(--u-acc,#A8432F);font:800 15px/1 inherit}' +
       '#ds-hi .tx{flex:1 1 calc(100% - 44px);min-width:0}#ds-hi b{display:block;font-size:15px;font-weight:800;line-height:1.45;word-break:keep-all}#ds-hi p{margin:4px 0 0;font-size:13.5px;line-height:1.6;color:var(--u-ink2,#3D362E);word-break:keep-all}' +
       '#ds-hi .ok{all:unset;box-sizing:border-box;cursor:pointer;margin-left:auto;margin-top:2px;min-height:40px;padding:0 18px;border-radius:999px;background:var(--u-acc,#A8432F);color:var(--u-on,#fff);font-size:14px;font-weight:800;display:inline-flex;align-items:center}#ds-hi .ok:focus-visible{outline:2px solid var(--u-ink,#1F1B16);outline-offset:2px}' +
       '.ds-chi.ds-chi-pulse{border-color:var(--u-acc,#A8432F)!important;color:var(--u-acc,#A8432F)!important;animation:dsChiP 1.2s ease-in-out infinite}' +
@@ -155,7 +155,7 @@
   }
 
   /* ---------- ⓘ 달기 ---------- */
-  var IC = 'i';
+  var IC = '?';
   function place() {
     var d = DATA[SVC]; if (!d || !d.nodes) return;
     busy = true;
@@ -268,7 +268,6 @@
     else if (n.cond) h += '<div class="nd" role="note">' + esc(n.cond) + '</div>';
     if (sv !== SVC && n.go) h += '<div class="nd" role="note">「이 기능 사용하기」를 누르면 ' + esc(NAME[sv]) + ' 화면으로 이동해 이 기능을 엽니다. 화면 아래 「가이드로」 단추로 다시 돌아올 수 있습니다.</div>';
     /* 움직이는 그림 + 사용 순서를 먼저, 나머지(이어지는 길 · 입력 항목 · 연결 · 문제)는 「더 알아보기」 안에(2026-11-23 대표 「트리는 이해하기 어렵다 — 기능마다 움직이는 그림」) */
-    h += guideHTML(n, sv);
     if (n.how && n.how.length) h += '<ol class="steps">' + n.how.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>';
     var op = ST.open[fid] || {};
     h += '<details class="more" data-k="more"' + (op.more ? ' open' : '') + '><summary>더 알아보기</summary><div class="dc">';
@@ -314,7 +313,6 @@
     h += '</div></details>';
     h += '</div>';
     var bd = $('.bd', w); bd.innerHTML = h; if (focusTop !== false) bd.scrollTop = 0;
-    if ($('.gd', w)) gShow(w, n, sv, 0);
     /* 아래 단추 */
     $('.ft', w).innerHTML = n.go ? '<button type="button" class="go" data-run="' + esc(fid) + '"' + (m ? ' aria-disabled="true"' : '') + '>' + esc(n.goT || '이 기능 사용하기') + '</button>' : '<span class="in" style="font-size:13.5px">' + esc(n.noGo || '이 내용은 화면 이동 없이 읽는 안내입니다.') + '</span>';
     if (focusTop !== false) try { var ht = $('#ds-hp-t', w); ht.setAttribute('tabindex', '-1'); ht.focus({ preventScroll: true }); } catch (e) {}
@@ -337,6 +335,157 @@
     /* 다른 서비스로 이어지는 단계도 보이도록 세 서비스 내용을 함께 읽습니다(작은 파일) */
     return Promise.all(['ledger', 'pet', 'baby'].map(loadSvc)).then(function () { render(); });
   }
+
+  /* ---------- 실제 화면 위 안내(2026-11-23 대표 「i 말고 ?를 옆에 두고, 실제 화면에서 어디에 입력 · 누를지 빨간 반투명 동그라미로 · 메시지 띄우면서」) ----------
+     · ? 를 누르면 그 기능의 사용 순서(how)를 한 줄씩, 실제 화면의 칸 · 단추에 동그라미를 띄우고 말풍선으로 알려 줍니다.
+     · 단계마다 화면에서 찾을 곳: 항목의 tour[i](s: 고르는 말 · x: 글자 · m: 말풍선 글) → 없으면 how[i] 의 「」 안 글자(경로는 › 로 나눠 지금 보이는 곳부터)
+       → 「」 가 없고 입력 · 고르기 문장이면 그 칸 이름이 들어 있는 입력 칸.
+     · 저장 · 삭제처럼 바로 실행되는 단추도 누르지 않고 자리만 보여 줍니다 — 누르는 것은 언제나 이용자. 이용자가 동그라미 자리를 누르면 다음 단계로 저절로 넘어갑니다.
+     · 새 기능도 how 만 맞게 적으면 저절로 안내가 생깁니다(check-help · scripts/qa-tour 가 화면에서 찾을 수 있는지 점검). */
+  var TR = null;
+  var TABS = ['대시보드', '기록', '통계', '설정'];
+  function nrm(s) { return String(s || '').replace(/[\s＋+›>·「」]/g, '').replace(/[()]/g, '').toLowerCase(); }
+  function topLayer() {
+    var c = $$('#sheetWrap:not([hidden]) #sheet, .modal.on, .sheet.on, #modal.on, .sheet-wrap.on, [role=dialog]:not(#ds-hp):not(#ds-tr)').filter(seen);
+    return c.length ? c[c.length - 1] : document;
+  }
+  var CLICK = 'button,a[href],[role=button],[role=tab],summary,label,select,input[type=checkbox],input[type=radio],[data-act],[data-tab],[data-t],[tabindex="0"]';
+  function textOf(e) { return (e.getAttribute && (e.getAttribute('aria-label') || '')) + '\u0001' + (e.innerText || e.value || e.placeholder || ''); }
+  function byText(txt, scope) {
+    var w = nrm(txt); if (!w) return null;
+    var tabHit = TABS.indexOf(String(txt).trim()) >= 0;
+    if (tabHit) { var t0 = $$('#tabs [data-tab], #ds-tabs [data-t], .tabs button, [role=tab]').filter(function (e) { return seen(e) && nrm(e.innerText) === w; })[0]; return t0 || null; }   /* 탭 이름은 탭 줄에서만(같은 글자의 다른 단추를 짚지 않게) */
+    var roots = scope && scope !== document ? [scope, document] : [document], best = null, bs = 0;
+    for (var ri = 0; ri < roots.length && !best; ri++) {
+      $$(CLICK, roots[ri]).forEach(function (e) {
+        if (!seen(e) || e.closest('#ds-tr,#ds-hp,#ds-hret,.ds-chi')) return;
+        var parts = textOf(e).split('\u0001'), a = nrm(parts[0]), t = nrm(parts[1]), sc = 0;
+        if (t === w || a === w) sc = 3; else if (t.indexOf(w) === 0 || a.indexOf(w) === 0) sc = 2; else if (w.length >= 2 && (t.indexOf(w) >= 0 || a.indexOf(w) >= 0) && t.length < w.length + 14) sc = 1;
+        if (!sc) return; var r = e.getBoundingClientRect(), area = r.width * r.height;
+        var s2 = sc * 1e7 - area; if (s2 > bs) { bs = s2; best = e; }
+      });
+    }
+    return best;
+  }
+  var FIELD_WORDS = /(이름|금액|날짜|시각|시간|메모|분류|종류|상대방|사람|내용|몸무게|키|양|횟수|주소|제목|가격|목표|비율|카드|통장|기간|개월|일|병원|약|사료|간식|물|체온|증상|사진|파일|이메일|코드|비밀번호|설명|단위|용량|칼로리|무게|길이|장소|링크)/g;
+  function fieldFor(step, scope) {
+    var root = scope || document, words = (step.match(FIELD_WORDS) || []);
+    var ins = $$('input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea,select', root).filter(function (e) { return seen(e) && !e.closest('#ds-tr,#ds-hp'); });
+    if (!ins.length) return null;
+    for (var i = 0; i < words.length; i++) {
+      var hit = ins.filter(function (e) { var f = e.closest('.fld,label,.row,div'); var lb = (e.labels && e.labels[0] && e.labels[0].innerText) || (f && f.innerText) || ''; return lb.indexOf(words[i]) >= 0 || (e.placeholder || '').indexOf(words[i]) >= 0 || (e.getAttribute('aria-label') || '').indexOf(words[i]) >= 0; })[0];
+      if (hit) return hit;
+    }
+    if (!scope || scope === document) return null;   /* 창이 열려 있지 않으면 낱말이 맞는 칸만 */
+    return ins.filter(function (e) { return !e.value; })[0] || ins[0];
+  }
+  var HEADS = 'b,strong,h2,h3,h4,.k,summary,th,legend,label,.lab,[data-fold-label]';
+  var STOPW = /^(저장|확인|기록|추가|닫기|취소|다음|이전|보기|선택|누릅니다|합니다|입니다|있습니다|나|전체)$/;
+  function nounMatch(step, scope) {
+    var w = nrm(step), best = null, bl = 0;
+    [scope, document].forEach(function (root, ri) {
+      if (best && ri) return; if (!root) return;
+      $$(CLICK + ',' + HEADS, root).forEach(function (e) {
+        if (!seen(e) || e.closest('#ds-tr,#ds-hp,#ds-hret,.ds-chi,#tabs,#ds-tabs,.tabs')) return;
+        var t = (e.innerText || e.placeholder || e.getAttribute('aria-label') || '').split('\n')[0].trim(), tn = nrm(t);
+        if (tn.length < 2 || tn.length > 18 || STOPW.test(t) || w.indexOf(tn) < 0) return;
+        var sc = tn.length * 10 + (e.matches(CLICK) ? 5 : 0);
+        if (sc > bl) { bl = sc; best = e; }
+      });
+    });
+    return best;
+  }
+  function byHead(txt, scope) {
+    var w = nrm(txt); if (!w) return null; var best = null, ba = 1e12;
+    [scope || document, document].forEach(function (root) { if (best) return; $$(HEADS, root).forEach(function (e) { if (!seen(e) || e.closest('#ds-tr,#ds-hp,.ds-chi')) return; var t = nrm((e.innerText || '').split('\n')[0]); if (t === w || (t.indexOf(w) === 0 && t.length < w.length + 10)) { var r = e.getBoundingClientRect(), ar = r.width * r.height; if (ar < ba) { ba = ar; best = e; } } }); });
+    return best;
+  }
+  function stepTarget(n, k, strict) {
+    var H = (n.how || []).filter(Boolean), t = (n.tour || [])[k] || {}, step = H[k] || '', scope = topLayer(), el = null;
+    if (t.none) return null;   /* 화면 한 곳이 아니라 말풍선으로만 알려 주는 단계 */
+    if (t.s) { el = $$(t.s).filter(function (e) { return seen(e) && (!t.x || (e.innerText || '').indexOf(t.x) >= 0); })[0] || null; if (el || t.only) return el; }
+    var q = [], m, re = /「([^」]{1,40})」/g; while ((m = re.exec(step))) q.push(m[1]);
+    var segs = []; q.forEach(function (x) { x.split(/\s*›\s*/).forEach(function (y) { if (y) segs.push(y); }); });
+    for (var i = segs.length - 1; i >= 0 && !el; i--) el = byText(segs[i], scope);
+    for (var j = segs.length - 1; j >= 0 && !el; j--) el = byHead(segs[j], scope);
+    if (strict) return el;   /* 바로 옮길지 정할 때는 「」 · 정해 둔 자리만 봅니다 */
+    if (!el && /[‹›]/.test(step.replace(/「[^」]*」/g, ''))) el = $$('button').filter(function (e) { return seen(e) && /^[‹›<>]$/.test((e.innerText || '').trim()); })[0] || null;
+    if (!el && /입력|적습니다|씁니다|넣습니다|넣고|넣으면|붙여 넣|고릅니다|고르고|선택|정합니다/.test(step)) el = fieldFor(step, scope);
+    if (!el) el = nounMatch(step, scope);
+    return el;
+  }
+  function tcss() {
+    if ($('#ds-tr-css')) return;
+    var s = document.createElement('style'); s.id = 'ds-tr-css';
+    s.textContent = '#ds-tr{position:fixed;inset:0;z-index:2147483300;pointer-events:none}#ds-tr svg{position:absolute;inset:0;width:100%;height:100%}' +
+      '#ds-tr .rg{position:absolute;border-radius:50%;background:rgba(168,67,47,.26);border:3px solid var(--u-acc,#A8432F);box-shadow:0 0 0 10px rgba(168,67,47,.16);transition:all .3s ease;animation:dsTrP 1.4s ease-in-out infinite}' +
+      '@keyframes dsTrP{0%,100%{box-shadow:0 0 0 6px rgba(168,67,47,.2)}50%{box-shadow:0 0 0 16px rgba(168,67,47,.06)}}' +
+      '#ds-tr .bb{position:absolute;left:12px;right:12px;margin:0 auto;max-width:460px;pointer-events:auto;background:var(--u-surf,#FBF8F2);color:var(--u-ink,#1F1B16);border-radius:18px;padding:14px 16px 12px;box-shadow:0 12px 34px rgba(0,0,0,.28);box-sizing:border-box;transition:top .3s ease,bottom .3s ease}' +
+      '#ds-tr .bb small{display:block;font-size:12px;font-weight:800;color:var(--u-acc,#A8432F)}#ds-tr .bb b{display:block;margin:6px 0 12px;font-size:17px;line-height:1.45;word-break:keep-all}' +
+      '#ds-tr .bb .r{display:flex;align-items:center;gap:8px}#ds-tr .bb button{all:unset;box-sizing:border-box;cursor:pointer;min-height:42px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;font-size:14px;font-weight:800}' +
+      '#ds-tr .bb .st{color:var(--u-mid,#6B6359);font-weight:600;padding:0 6px}#ds-tr .bb .mo{color:var(--u-ink2,#3D362E);padding:0 10px;border:1.5px solid var(--u-hair2,rgba(31,27,22,.28));margin-left:auto}#ds-tr .bb .nx{padding:0 18px;background:var(--u-acc,#A8432F);color:var(--u-on,#fff)}' +
+      '#ds-tr .bb button:focus-visible{outline:2px solid var(--u-acc,#A8432F);outline-offset:2px}#ds-tr .bb .pv{padding:0 10px;color:var(--u-mid,#6B6359)}' +
+      '@media (prefers-reduced-motion:reduce){#ds-tr .rg{animation:none;transition:none}}';
+    document.head.appendChild(s);
+  }
+  function tourEnd() { if (!TR) return; clearInterval(TR.iv); document.removeEventListener('click', TR.onClk, true); document.removeEventListener('keydown', TR.onKey, true); window.removeEventListener('resize', TR.draw); window.removeEventListener('scroll', TR.draw, true); var w = $('#ds-tr'); if (w) w.remove(); TR = null; }
+  function tour(id) {
+    tcss(); tourEnd();
+    var fid = full(id), n = node(fid); if (!n) return;
+    var H = (n.how || []).filter(Boolean); if (!H.length) return open(id);
+    var m0 = needMsg(n, split(fid)[0]);
+    var w = document.createElement('div'); w.id = 'ds-tr'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', n.t + ' 안내');
+    w.innerHTML = '<svg aria-hidden="true"><defs><mask id="ds-tr-m"><rect width="100%" height="100%" fill="#fff"/><circle cx="-99" cy="-99" r="0" fill="#000"/></mask></defs><rect width="100%" height="100%" fill="rgba(20,16,12,.5)" mask="url(#ds-tr-m)"/></svg><div class="rg" hidden></div><div class="bb" aria-live="polite"></div>';
+    document.body.appendChild(w);
+    TR = { fid: fid, n: n, k: 0, el: null };
+    function show() {
+      if (!TR) return; var k = TR.k, N = H.length, last = k >= N - 1;
+      TR.el = m0 && k === 0 ? null : stepTarget(n, k);
+      if (TR.el) try { var r0 = TR.el.getBoundingClientRect(); if (r0.top < 70 || r0.bottom > innerHeight - 200) TR.el.scrollIntoView({ block: 'center' }); } catch (e) {}
+      var msg = (n.tour && n.tour[k] && n.tour[k].m) || H[k];
+      $('.bb', w).innerHTML = '<small>' + esc(n.t) + ' · ' + (k + 1) + ' / ' + N + '</small><b>' + esc(m0 && k === 0 ? m0 : msg) + '</b><div class="r"><button type="button" class="st" data-tq="1">그만 보기</button>' + (k ? '<button type="button" class="pv" data-tp="1">이전</button>' : '') + '<button type="button" class="mo" data-tm="1">자세히</button><button type="button" class="nx" data-tn="1">' + (last ? '마치기' : '다음') + '</button></div>';
+      setTimeout(draw, TR.el ? 260 : 0);
+    }
+    function draw() {
+      if (!TR) return; var bb = $('.bb', w), rg = $('.rg', w), c = $('circle', w), el = TR.el;
+      if (el && !document.body.contains(el)) { el = TR.el = stepTarget(n, TR.k); }
+      if (!el || !seen(el)) { rg.hidden = true; c.setAttribute('r', 0); bb.style.top = ''; bb.style.bottom = 'calc(24px + env(safe-area-inset-bottom,0px))'; return; }
+      var r = el.getBoundingClientRect(), small = r.width < 160 && r.height < 90;
+      var cx = r.left + r.width / 2, cy = r.top + r.height / 2, R = small ? Math.max(28, Math.max(r.width, r.height) / 2 + 12) : Math.max(28, r.height / 2 + 12);
+      if (!small && /INPUT|TEXTAREA|SELECT/.test(el.tagName)) cx = r.left + Math.min(r.width / 2, 70);
+      rg.hidden = false;
+      if (small) { rg.style.cssText = 'left:' + (cx - R) + 'px;top:' + (cy - R) + 'px;width:' + (2 * R) + 'px;height:' + (2 * R) + 'px;border-radius:50%'; c.setAttribute('cx', cx); c.setAttribute('cy', cy); c.setAttribute('r', R + 4); }
+      else { var pad = 8; rg.style.cssText = 'left:' + (r.left - pad) + 'px;top:' + (r.top - pad) + 'px;width:' + (r.width + 2 * pad) + 'px;height:' + (r.height + 2 * pad) + 'px;border-radius:18px'; c.setAttribute('cx', -99); c.setAttribute('r', 0); }
+      var below = cy < innerHeight * 0.55;
+      if (below) { bb.style.bottom = ''; bb.style.top = Math.min(innerHeight - 190, (small ? cy + R : r.bottom) + 20) + 'px'; } else { bb.style.top = ''; bb.style.bottom = Math.min(innerHeight - 190, innerHeight - (small ? cy - R : r.top) + 20) + 'px'; }
+    }
+    TR.draw = draw; TR.iv = setInterval(function () { if (!TR) return; if (!TR.el || !document.body.contains(TR.el) || !seen(TR.el)) { var e2 = stepTarget(n, TR.k); if (e2 !== TR.el) { TR.el = e2; draw(); } } else draw(); }, 700);
+    /* 「다음」: 짚은 곳이 화면을 여는 단추면 대신 눌러 다음 화면으로 갑니다. 저장 · 지우기 · 기록처럼 기록이 바뀌는 단추와 입력 칸은 누르지 않습니다 */
+    var KEEP = /^(기록|저장|저장하기|넣기|만들기|추가|확인|완료|등록|보내기|이대로 저장|수정 저장|마치기)$/, HARM = /삭제|지우|탈퇴|로그아웃|내려받|초기화|끊기|나가기/;
+    function nextTap() {
+      var el = TR.el, tx = el ? (el.innerText || el.getAttribute('aria-label') || '').trim() : '';
+      if (el && seen(el) && !/INPUT|TEXTAREA|SELECT/.test(el.tagName) && !KEEP.test(tx) && !HARM.test(tx) && !el.closest('#sheet .btn:last-child')) { var k0 = TR.k; try { el.click(); } catch (e) {} setTimeout(function () { if (TR && TR.k === k0) go(1); }, 650); return; }
+      go(1);
+    }
+    function go(d) { var k = TR.k + d; if (k >= H.length) return tourEnd(); if (k < 0) k = 0; TR.k = k; show(); }
+    TR.onClk = function (e) {
+      if (!TR) return; var t = e.target;
+      if (t.closest('#ds-tr .bb')) { e.preventDefault(); e.stopPropagation();
+        if (t.closest('[data-tq]')) return tourEnd(); if (t.closest('[data-tn]')) return nextTap(); if (t.closest('[data-tp]')) return go(-1);
+        if (t.closest('[data-tm]')) { var f = TR.fid; tourEnd(); return open(f); } return; }
+      if (TR.el && (TR.el === t || TR.el.contains(t)) && !/INPUT|TEXTAREA|SELECT/.test(TR.el.tagName)) { var k0 = TR.k; setTimeout(function () { if (!TR || TR.k !== k0) return; var e3 = stepTarget(n, k0); if (e3 && e3 !== TR.el && seen(e3)) { TR.el = e3; draw(); } else go(1); }, 650); }
+    };
+    TR.onKey = function (e) { if (e.key === 'Escape') tourEnd(); };
+    document.addEventListener('click', TR.onClk, true); document.addEventListener('keydown', TR.onKey, true);
+    window.addEventListener('resize', draw); window.addEventListener('scroll', draw, true);
+    /* 첫 단계의 자리가 지금 화면에 없으면, 그 기능이 있는 화면으로 먼저 옮긴 뒤 짚습니다(바로가기와 같은 길 — 저장 · 삭제는 하지 않음) */
+    if (!m0 && n.go && split(fid)[0] === SVC && !stepTarget(n, 0, true)) {
+      $('.bb', w).innerHTML = '<small>' + esc(n.t) + '</small><b>그 기능이 있는 화면으로 옮기는 중입니다</b>';
+      TR.moving = true;
+      untilReady(6000).then(function () { return steps(n.go.filter(function (x) { return !x.f; })); }).then(function () { if (TR) { TR.moving = false; show(); } });
+    } else show();
+  }
+  function tourPlan(id) { var n = node(full(id)); return n ? (n.how || []).filter(Boolean).length : 0; }
 
   /* ---------- 바로가기 실행 ---------- */
   function toast(msg) {
@@ -425,8 +574,8 @@
       show(icons);
     })();
     function show(icons) {
-      var c = document.createElement('div'); c.id = 'ds-hi'; c.setAttribute('role', 'dialog'); c.setAttribute('aria-label', 'ⓘ 도움말 안내');
-      c.innerHTML = '<span class="ic" aria-hidden="true">i</span><div class="tx"><b>궁금한 기능은 ⓘ를 눌러 보시길 바랍니다</b><p>기능 이름 옆 작은 ⓘ를 누르면 쓰는 순서와 이어지는 기능을 보여 드립니다. 그 기능으로 바로 갈 수도 있습니다.</p></div><button type="button" class="ok">알겠습니다</button>';
+      var c = document.createElement('div'); c.id = 'ds-hi'; c.setAttribute('role', 'dialog'); c.setAttribute('aria-label', '? 도움말 안내');
+      c.innerHTML = '<span class="ic" aria-hidden="true">?</span><div class="tx"><b>궁금한 기능은 ?를 눌러 보시길 바랍니다</b><p>실제 화면에서 어디에 입력하고 무엇을 누르는지 차례로 짚어 드립니다.</p></div><button type="button" class="ok">알겠습니다</button>';
       document.body.appendChild(c);
       icons.slice(0, 6).forEach(function (e) { e.classList.add('ds-chi-pulse'); });
       function done() { try { localStorage.setItem(IKEY, '1'); } catch (e) {} $$('.ds-chi-pulse').forEach(function (e) { e.classList.remove('ds-chi-pulse'); }); if (c.parentNode) c.parentNode.removeChild(c); }
@@ -439,9 +588,9 @@
   window.addEventListener('click', function (e) {
     var b = e.target && e.target.closest && e.target.closest('.ds-chi'); if (!b) return;
     e.preventDefault(); e.stopPropagation();
-    open(b.getAttribute('data-chi'));
+    tour(b.getAttribute('data-chi'));
   }, true);
-  window.addEventListener('keydown', function (e) { var b = e.target && e.target.closest && e.target.closest('span.ds-chi'); if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(b.getAttribute('data-chi')); } }, true);
+  window.addEventListener('keydown', function (e) { var b = e.target && e.target.closest && e.target.closest('span.ds-chi'); if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tour(b.getAttribute('data-chi')); } }, true);
   function boot() {
     css();
     if (GUEST) { var r0 = ss(RET); if (r0 && r0.from) SVC = r0.from; else return; retChip(); return; }
@@ -453,6 +602,6 @@
     retChip();
     if (!ss(RET)) setTimeout(intro, 1500);
   }
-  window.DS_HELP_CTX = { open: open, run: run, svc: SVC, node: node, full: full, steps: steps };
+  window.DS_HELP_CTX = { open: open, tour: tour, tourEnd: tourEnd, stepTarget: stepTarget, tourState: function () { return TR ? { k: TR.k, moving: !!TR.moving } : null; }, run: run, svc: SVC, node: node, full: full, steps: steps };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

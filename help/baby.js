@@ -136,3 +136,21 @@
     }
   };
 })();
+/* ? 안내에서 화면 자리를 따로 정한 단계(2026-11-23) — help/ledger.js 끝과 같은 방식. 점검: python3 scripts/qa-tour/run.py baby */
+(function () {
+  var D = window.DS_HELP_DATA && window.DS_HELP_DATA.baby; if (!D) return;
+  var T = {
+    qa: { 1: { none: 1 }, 2: { none: 1 } },
+    qhow: { 1: { s: '#ds-qa-recent .cs button, #ds-qa-slot button' } },
+    quick: { 1: { s: '.quick, .qrow, #quickRow' } },
+    sleep: { 2: { none: 1 } },
+    checkup: { 1: { s: '.card, section', x: '검진' } },
+    bulk: { 2: { none: 1 } },
+    log: { 2: { s: '[data-ev]' } },
+    flow: { 2: { none: 1 }, 4: { none: 1 } },
+    week: { 1: { s: '.card, table, section', x: '7일' } },
+    planAfter: { 1: { none: 1 } },
+    export: { 2: { s: 'button, label', x: '불러오기' } }
+  };
+  Object.keys(T).forEach(function (k) { var n = D.nodes[k]; if (!n) return; n.tour = n.tour || []; Object.keys(T[k]).forEach(function (i) { n.tour[+i] = T[k][i]; }); });
+})();

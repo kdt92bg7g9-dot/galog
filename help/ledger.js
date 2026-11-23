@@ -28,7 +28,7 @@
         trouble: [['엉뚱한 분류로 들어갔습니다', '「기록 › 장부 기록」에서 그 줄을 눌러 분류를 바꾸면 됩니다.'], ['금액을 못 읽었다고 나옵니다', '숫자를 띄어 쓰거나 「원」을 붙여 다시 입력해 보시길 바랍니다. 예: 점심 9000원']],
         go: dash.concat([{ f: '#ds-qa' }, { fn: function () { var i = document.getElementById('ds-qa-in'); if (i) i.focus(); } }]), at: { s: '#ds-qa-head > b' } },
       quick: { t: '자주 찾는 단추', d: '장부의 기록 · 화면을 여는 단추를 한 줄에 모았습니다. 많이 누른 단추가 앞에 옵니다.',
-        how: ['단추가 한 줄에 4개씩 모두 보입니다. 필요한 단추를 찾습니다.', '단추를 누르면 그 기록 창이나 화면이 열립니다.', '단추마다 오른쪽 위 작은 i 를 누르면 그 기능 설명이 열립니다.'],
+        how: ['단추가 한 줄에 4개씩 모두 보입니다. 필요한 단추를 찾습니다.', '단추를 누르면 그 기록 창이나 화면이 열립니다.', '기능 이름 옆 작은 ? 를 누르면 그 기능을 실제 화면에서 짚어 드립니다.'],
         next: ['expense', 'income', 'give', 'cal', 'plan', 'asset', 'plancost', 'bizSales', 'bulk', 'spend', 'fixed', 'assetList'],
         go: dash.concat([{ f: '#view .quick' }]), at: { s: '#view .row > b', txt: '자주 찾는' } },
       expense: { t: '지출 기록', d: '돈을 쓴 내용을 금액 · 날짜 · 분류 · 결제 수단까지 칸을 채워 남깁니다.',
@@ -245,4 +245,43 @@
         go: [{ f: '#backup-card' }] }
     }
   };
+})();
+/* ? 안내에서 화면 자리를 따로 정한 단계(2026-11-23) — 항목 이름: { 단계 번호(0부터): { s: 고르는 말, x: 들어 있는 글자, none: 말풍선만 } }.
+   how 의 「」 글자 · 칸 이름으로 저절로 찾지 못하는 단계만 적습니다. 점검: python3 scripts/qa-tour/run.py ledger */
+(function () {
+  var D = window.DS_HELP_DATA && window.DS_HELP_DATA.ledger; if (!D) return;
+  var FORM = '#sheet input:not([type=hidden]):not([type=checkbox]), #sheet select, #sheet textarea';
+  var T = {
+    qa: { 0: { s: '#ds-qa-in, #ds-qa input' }, 2: { none: 1 } },
+    quick: { 0: { s: '#view .quick' }, 1: { s: '#view .quick button' }, 2: { s: '.ds-chi' } },
+    bookList: { 2: { s: '#view [data-ebook]' }, 4: { none: 1 } },
+    fixInc: { 1: { s: FORM }, 2: { none: 1 } },
+    dupRec: { 1: { s: '#view .card', x: '중복으로 보이는' }, 2: { s: '#view .card', x: '중복으로 보이는' } },
+    editBook: { 1: { s: FORM } },
+    moveRec: { 1: { s: '#sheet button', x: '옮기기' }, 2: { s: '#sheet button', x: '옮기기' } },
+    toAsset: { 2: { s: FORM } },
+    note: { 0: { s: '#view .nbub, #view [data-note]' }, 2: { s: '#sheet, .nsheet' } },
+    shareRec: { 2: { s: FORM + ', #sheet .segx' } },
+    spend: { 0: { s: '#view .card, #view button', x: '쓴 돈' } },
+    taxcard: { 2: { s: '#view .card', x: '연말정산' }, 3: { none: 1 } },
+    report: { 1: { s: '#view .bar, #view .card' } },
+    assetList: { 2: { s: '#view [data-easset], #view [data-asset], #view .li' } },
+    assetValue: { 0: { s: '#view [data-easset], #view [data-asset], #view .li' } },
+    give: { 1: { s: '#view .chips, #view .segx' } },
+    cal: { 1: { s: '#view [data-calsp]' }, 2: { s: '#view [data-cal], #view .cal button' } },
+    plan: { 2: { s: '#view [data-eplan], #view .card', x: '' } },
+    planPeople: { 0: { s: '#view [data-padd], #sheet [data-padd]' }, 1: { s: FORM }, 2: { none: 1 } },
+    bulk: { 1: { none: 1 }, 3: { s: '#sheet textarea, #sheet button' } },
+    spaces: { 0: { s: '.spmode button, .spmode [data-spmanage], [data-spmanage]', x: '' }, 2: { s: '#sheet .spmv, [data-spmv]' } },
+    spaceSwitch: { 0: { s: '.spmode button' }, 1: { s: '.spchips button, .spmode button' } },
+    famStart: { 1: { s: '[data-famstart], #view .card', x: '' } },
+    famInvite: { 2: { none: 1 } },
+    famDash: { 1: { s: '#tabs' } },
+    pool: { 3: { s: '#view [data-pool], #sheet [data-poolck]' } },
+    bizDash: { 2: { s: '#view .card' } },
+    bizStaff: { 2: { s: '#view .card, #set-staff' } },
+    settings: { 1: { s: '#view [data-color], #view [data-icon], #view .card', x: '' } },
+    backup: { 0: { s: '#acBtn, .ac-btn, [aria-label^="내 계정"]' }, 1: { s: '#ds-acsh a, #ds-acsh button', x: '계정 설정' } }
+  };
+  Object.keys(T).forEach(function (k) { var n = D.nodes[k]; if (!n) return; n.tour = n.tour || []; Object.keys(T[k]).forEach(function (i) { n.tour[+i] = T[k][i]; }); });
 })();

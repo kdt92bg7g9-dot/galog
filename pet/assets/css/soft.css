@@ -377,3 +377,5 @@ details[open]>summary .ar-i{opacity:1;color:var(--u-acc,#A8432F)}
 .sf-do .sf-big[data-rsic=comb]{--qc:var(--q-indigo)}.sf-do .sf-big[data-rsic=needle]{--qc:var(--q-navy)}.sf-do .sf-big[data-rsic=hosp]{--qc:var(--q-teal)}
 .sf-do .sf-big[data-rsic=hosp][data-act^=act-]{--qc:var(--q-violet)}
 .sf-do .sf-big-main .sf-ico,.sf-do .sf-big[data-rsic=walk] .sf-ico{background:var(--u-acc,var(--accent));color:var(--u-on,#fff)}
+/* 옆으로 숨는 고르기 칸을 없앰(2026-11-23 대표 「스크롤 안 하면 모른다」): 줄을 바꿔 모두 보이게 */
+.quick-chips,.sf-pets{flex-wrap:wrap;overflow-x:visible}
