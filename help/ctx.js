@@ -606,3 +606,5 @@
   window.DS_HELP_CTX = { open: open, tour: tour, tourEnd: tourEnd, stepTarget: stepTarget, tourState: function () { return TR ? { k: TR.k, moving: !!TR.moving } : null; }, run: run, svc: SVC, node: node, full: full, steps: steps };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
+/* 긴 설명 ?(details.dsq — datasmith-fit.css): 바깥을 누르면 닫음(2026-11-23) */
+document.addEventListener('click', function (e) { var t = e.target; [].forEach.call(document.querySelectorAll('details.dsq[open]'), function (d) { if (!d.contains(t)) d.open = false; }); }, true);

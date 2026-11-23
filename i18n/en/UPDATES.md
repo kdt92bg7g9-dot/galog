@@ -1,3 +1,7 @@
+## v3.53.432 — Long explanations tucked behind ? (2026-11-23)
+
+- Long explanations in Ledger settings, the year-end card-use card, and the pet profile and vaccine screens now sit behind a ? next to the title. The year-end card puts the salary field and Save button on one line.
+
 ## v3.53.431 — A lighter pet home screen (2026-11-23)
 
 - The pet dashboard is shorter. Recent records show 5 rows, and tapping a row reveals edit and delete. Insight, medication and calorie cards open under “More”.

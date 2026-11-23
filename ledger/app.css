@@ -393,3 +393,9 @@ html[data-semteo][data-ds-theme="dark"] .fab{color:#141019}
 /* 옆으로 숨는 고르기 칸을 없앰(2026-11-23 대표 「스크롤 안 하면 모른다 — 불친절」): 고르기 칩 · 단추 줄은 줄을 바꿔 모두 보이게. 단추 줄(segx)은 한 줄에 3개씩 */
 .chips,.spchips,.segx{flex-wrap:wrap;overflow-x:visible}
 .segx>button{flex:1 1 calc(33.333% - 6px);min-width:0;white-space:normal;padding:6px 8px;line-height:1.25}
+/* 연말정산 카드: 총급여 칸 + 저장 단추 한 줄(2026-11-23 대표 「이쁘게」) */
+.taxrow{display:flex;gap:8px;align-items:stretch}
+.taxrow .amtw{flex:1;min-width:0}
+.taxrow input{width:100%;min-height:52px;border-radius:14px;border:1px solid var(--u-hair2);padding:0 14px;background:var(--u-surf);color:var(--u-ink);font:inherit;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;box-sizing:border-box}
+.taxrow input::placeholder{font-weight:500;font-size:15px;color:var(--u-mid)}
+.taxrow .btn{flex:none;width:auto;min-height:52px;padding:0 20px;white-space:nowrap}

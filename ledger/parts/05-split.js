@@ -156,8 +156,8 @@
       mem = X.pid ? '<div id="set-staff" style="display:flex;flex-direction:column;gap:12px">' + mBody('staff') + '</div><div id="set-cats" style="display:flex;flex-direction:column;gap:12px">' + mBody('cats') + '</div>' : '';
     }
     return '<div class="card" style="gap:12px"><div class="row" style="justify-content:flex-start;gap:14px">' + avatar(k, 72)
-      + '<span style="display:flex;flex-direction:column;gap:8px"><b style="font-size:16px">' + c.name + ' 공간 그림</b><span style="display:flex;gap:6px;flex-wrap:wrap"><label class="pill">사진 선택<input type="file" id="photoIn" accept="image/*" hidden></label>' + (L.photo ? '<button type="button" class="pill" data-nophoto="1">사진 빼기</button>' : '') + '</span></span></div>'
-      + '<div style="display:flex;gap:8px;flex-wrap:wrap">' + icons + '</div><span class="sub">공간 그림과 색은 내 계정에 저장되어 휴대폰 · 컴퓨터에서 같게 보입니다. 함께 쓰는 사람에게는 보이지 않습니다.</span></div>'
+      + '<span style="display:flex;flex-direction:column;gap:8px"><span class="dsq-row"><b style="font-size:16px">' + c.name + ' 공간 그림</b>' + '<details class="dsq"><summary aria-label="설명 보기">?</summary><div>공간 그림과 색은 내 계정에 저장되어 휴대폰 · 컴퓨터에서 같게 보입니다. 함께 쓰는 사람에게는 보이지 않습니다.</div></details>' + '</span><span style="display:flex;gap:6px;flex-wrap:wrap"><label class="pill">사진 선택<input type="file" id="photoIn" accept="image/*" hidden></label>' + (L.photo ? '<button type="button" class="pill" data-nophoto="1">사진 빼기</button>' : '') + '</span></span></div>'
+      + '<div style="display:flex;gap:8px;flex-wrap:wrap">' + icons + '</div></div>'
       + '<div class="card" style="gap:12px"><div class="row"><b style="font-size:16px">공간 색</b><span class="sub">막대 · 단추 · 캘린더 점</span></div><div style="display:flex;flex-wrap:wrap;gap:10px">' + sw + '</div>'
       + (L.color ? '<button type="button" class="lnk" data-color="" style="align-self:flex-start;min-height:36px;padding:4px 0">처음 색으로</button>' : '') + '</div>' + mem + (k === 'me' || k === 'all' ? pmCard() : '') + trashCard() + (window.DS_THEME && DS_THEME.mountFs ? (setTimeout(function () { var fe = document.getElementById('ledFs'); if (fe && !fe.firstChild) DS_THEME.mountFs(fe); }, 0), '<div class="card" id="ledFs" data-ds-new="2026-11-23" style="gap:8px"></div>') : '')
       + '<button type="button" class="card link" data-bdgset="1" data-ds-new="2026-11-19" style="flex-direction:row;align-items:center;gap:12px">' + badge('식비', 'food') + badge('교통', 'transport') + badge('전자기기', 'electronics') + '<span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16px">분류 동그라미 꾸미기</b><span class="sub">목록 앞 동그라미의 글자 · 색을 분류마다 정합니다</span></span><span aria-hidden="true" style="color:var(--u-mid)">›</span></button>';
@@ -219,7 +219,7 @@
   }
   function privWhere() { return psyncOn() ? '이 기기와 내 계정에 저장합니다(본인만 봄).' : '이 기기에만 저장합니다.'; }
   function psyncRow() {
-    if (!psyncOpen()) return '<span class="sub">2026년 12월 23일부터 따로 동의하시면 다른 기기에서도 같은 결제 수단 · 혜택 정보를 볼 수 있습니다.</span>';
+    if (!psyncOpen()) return '';   /* 안내는 「내 결제 수단」 ? 안으로(2026-11-23) */
     return '<div class="row" style="border-top:1px solid var(--u-hair);padding-top:10px"><span style="display:flex;flex-direction:column"><b style="font-size:14.5px">다른 기기에서도 보기</b><span class="sub">' + (psyncOn() ? '켜짐 · 내 계정에 저장 중' : '꺼짐 · 이 기기에만 저장') + '</span></span><button type="button" class="pill" data-psync="' + (psyncOn() ? 'off' : 'on') + '">' + (psyncOn() ? '끄기' : '켜기') + '</button></div>';
   }
   function psyncSheet() {
@@ -286,12 +286,12 @@
   }
   function pmCard() {
     var L = pmList();
-    return '<div class="card" style="gap:10px" data-ds-new="2026-11-22"><div class="row"><b style="font-size:16px">내 결제 수단</b><button type="button" class="lnk" data-pmed="">+ 결제 수단</button></div>'
+    return '<div class="card" style="gap:10px" data-ds-new="2026-11-22"><div class="row"><span class="dsq-row" style="flex:1;min-width:0"><b style="font-size:16px">내 결제 수단</b>' + '<details class="dsq"><summary aria-label="설명 보기">?</summary><div>자주 쓰는 카드 · 통장을 적어 두면 지출을 기록할 때 「기본」으로 먼저 골라 둡니다. 카드 혜택(할인 · 적립)을 적으면 통계에서 이번 달 혜택 현황을 보여 드립니다.<br>결제 수단과 혜택 정보는 ' + privWhere() + (psyncOpen() ? '' : ' 2026년 12월 23일부터 따로 동의하시면 다른 기기에서도 같은 정보를 볼 수 있습니다.') + '</div></details>' + '</span><button type="button" class="lnk" data-pmed="">+ 결제 수단</button></div>'
       + (L.length ? '<div class="list">' + L.map(function (m) {
           var bn = pmNorm(m.ben), b = bn && bn.rules.length ? ' · ' + (bn.type === 'point' ? '적립' : '할인') + ' 혜택 ' + bn.rules.length + '줄' + (bn.cap ? ' (통합 월 최대 ' + W(bn.cap) + ')' : '') : '';
           return editBtn('data-pmed', m.id, esc(m.name) + (m.def ? ' <span class="sub">기본</span>' : ''), esc(payLabel(m.pay, m.ck) || '') + b, '', badge(m.name, 'etc'));
-        }).join('') + '</div>' : '<span class="sub">자주 쓰는 카드 · 통장을 적어 두면 지출을 기록할 때 「기본」으로 먼저 골라 둡니다. 카드 혜택(할인 · 적립)을 적으면 통계에서 이번 달 혜택 현황을 보여 드립니다.</span>')
-      + '<span class="sub">결제 수단과 혜택 정보는 ' + privWhere() + '</span>' + psyncRow() + '</div>';
+        }).join('') + '</div>' : '<span class="sub">카드 · 통장을 적어 두면 기록할 때 먼저 골라 둡니다.</span>')
+      + psyncRow() + '</div>';
   }
   function newRule(match) { return { label: '', kind: 'pct', val: '', match: match || 'cats', cats: [], words: [], minAmt: 0, maxPer: 0, cap: 0, cnt: 0, dayCnt: 0, days: '' }; }
   function pmSheet(id) {
@@ -583,12 +583,11 @@
     if (S.sp === 'fam' || S.sp === 'store') return '';
     var Y = String(new Date().getFullYear()), g = taxGross(), cr = 0, ch = 0, un = 0, skip = { housing: 1, bizexp: 1, fixed: 1 };
     X.book.forEach(function (r) { if (r.kind !== 'expense' || r.pay !== 'card' || skip[r.category] || String(r.date || '').slice(0, 4) !== Y) return; var a = +r.amount || 0; if (r.cardKind === 'credit') cr += a; else if (r.cardKind === 'check') ch += a; else un += a; });
-    var head = '<div class="row"><b style="font-size:15px">' + Y + '년 연말정산 카드 사용</b><span class="sub">참고용</span></div>';
+    var head = '<div class="row"><span class="dsq-row" style="flex:1;min-width:0"><b style="font-size:15px">' + Y + '년 연말정산 카드 사용</b>' + '<details class="dsq"><summary aria-label="설명 보기">?</summary><div>총급여(세전 연봉 − 비과세 급여)를 넣으면 올해 카드로 쓴 금액이 공제 기준선(총급여의 25%)까지 얼마 남았는지 보여 드립니다. 총급여는 ' + (psyncOn() ? '이 기기와 내 계정(본인만)에 저장합니다.' : '이 기기에만 저장하고 서버로 보내지 않습니다.') + '</div></details>' + '</span><span class="sub">참고용</span></div>';
     if (!g || S.taxEdit) return '<div class="card" style="gap:10px" data-ds-new="2026-11-22">' + head
-      + '<span class="sub">총급여를 넣으면 공제 기준선까지 남은 금액을 봅니다.</span>'   /* 2026-11-23 대표 지적: 긴 설명을 줄임(공통 법칙 1) — 저장 위치 안내는 칸 아래 한 줄로 */
-      + '<label class="fld"><span>올해 총급여</span><span class="amtw"><input id="taxGross" type="text" inputmode="numeric" autocomplete="off" data-cm placeholder="예: 40,000,000" value="' + (g ? commaStr(String(g)) : '') + '"></span></label>'
-      + '<span class="sub" style="font-size:12px">세전 연봉 − 비과세 급여 · ' + (psyncOn() ? '이 기기와 내 계정(본인만)에 저장' : '이 기기에만 저장(서버로 보내지 않음)') + '</span>'
-      + '<div class="row" style="justify-content:flex-end;gap:8px">' + (g ? '<button type="button" class="btn ghost" data-taxcancel>취소</button>' : '') + '<button type="button" class="btn sp" data-taxsave>' + (psyncOn() ? '저장' : '이 기기에 저장') + '</button></div></div>';
+      + '<span class="sub">총급여를 넣으면 기준선까지 남은 돈을 봅니다.</span>'   /* 2026-11-23 대표 「이쁘게」: 설명은 제목 옆 ? 안으로, 칸과 저장 단추를 한 줄로 */
+      + '<div class="taxrow"><span class="amtw"><input id="taxGross" type="text" inputmode="numeric" autocomplete="off" data-cm placeholder="올해 총급여 예: 40,000,000" aria-label="올해 총급여" value="' + (g ? commaStr(String(g)) : '') + '"></span><button type="button" class="btn sp" data-taxsave>저장</button></div>'
+      + (g ? '<button type="button" class="lnk" data-taxcancel style="align-self:flex-end">취소</button>' : '') + '</div>';
     var th = Math.round(g * 0.25), tot = cr + ch + un, pc = th ? Math.min(100, Math.round(tot / th * 100)) : 0, over = tot - th;
     var seg = function (v, col) { return v > 0 ? '<i style="width:' + (tot ? v / Math.max(tot, th) * 100 : 0) + '%;background:' + col + '"></i>' : ''; };
     return '<div class="card" style="gap:10px" data-ds-new="2026-11-22">' + head

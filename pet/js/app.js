@@ -2585,7 +2585,7 @@ function viewProfile() {
             <select class="select" id="pSex">${sexOptionsHtml(p)}</select>
           </div>
         </div>
-        <div class="tiny" style="color:var(--ink-3);margin-top:10px;line-height:1.55">${esc(sexNeuterSummary(p))}</div>
+        ${(() => { /* 2026-11-23 대표 「긴 설명은 ? 안으로」: 첫 문장(계수)만 보이고 근거 · 설명은 ? */ const t = sexNeuterSummary(p), i = t.indexOf('. '); const a = i > 0 ? t.slice(0, i + 1) : t, b = i > 0 ? t.slice(i + 2) : ''; return `<div class="tiny" style="color:var(--ink-3);margin-top:10px;line-height:1.55">${esc(a)} ${b ? `<details class="dsq"><summary aria-label="설명 보기">?</summary><div>${esc(b)}</div></details>` : ''}</div>`; })()}
         <button class="btn btn-primary btn-block" data-act="save-profile" style="margin-top:12px">저장하기</button>
       </div>
 
@@ -3988,7 +3988,7 @@ function healthVax() {
     ${missing.length ? `<div class="sec-head"><h2>기록 없는 권장 백신</h2><span class="rule"></span><span class="side">${esc(sp().label)} 기준</span></div>
     <div class="card card-pad" style="padding:14px 16px">
       <div class="chip-wrap">${missing.map(d => `<button class="chip sm" data-act="add-vax" data-k="${d.key}">＋ ${esc(d.name)}</button>`).join('')}</div>
-      <div class="tiny" style="color:var(--ink-4);margin-top:10px;line-height:1.6">권장 주기는 WSAVA 2024 가이드라인과 제품 라벨을 기준으로 한 참고 값입니다. 접종 여부는 담당 수의사와 상담하시길 바랍니다.</div>
+      <div class="tiny" style="color:var(--ink-4);margin-top:10px">참고 값입니다. <details class="dsq"><summary aria-label="설명 보기">?</summary><div>권장 주기는 WSAVA 2024 가이드라인과 제품 라벨을 기준으로 한 참고 값입니다. 접종 여부는 담당 수의사와 상담하시길 바랍니다.</div></details></div>
     </div>` : ''}
   `;
 }

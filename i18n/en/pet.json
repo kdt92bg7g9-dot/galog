@@ -6921,5 +6921,7 @@
  "대변 일괄 관리": "Manage poop in bulk",
  "소변 일괄 관리": "Manage pee in bulk",
  "<div class=\"h-empty\">이 기간의 기록이 없습니다. 위 단추로 첫 기록을 남기시길 바랍니다.</div>": "<div class=\"h-empty\">No records in this period. Use the buttons above to add your first one.</div>",
- "<li class=\"sf-rmb\"><button type=\"button\" class=\"sf-rmbtn\" data-rcmore>${Math.min(R.length, 10) - 5}건 더 보기</button></li>": "<li class=\"sf-rmb\"><button type=\"button\" class=\"sf-rmbtn\" data-rcmore>Show ${Math.min(R.length, 10) - 5} more</button></li>"
+ "<li class=\"sf-rmb\"><button type=\"button\" class=\"sf-rmbtn\" data-rcmore>${Math.min(R.length, 10) - 5}건 더 보기</button></li>": "<li class=\"sf-rmb\"><button type=\"button\" class=\"sf-rmbtn\" data-rcmore>Show ${Math.min(R.length, 10) - 5} more</button></li>",
+ "<details class=\"dsq\"><summary aria-label=\"설명 보기\">?</summary><div>${esc(b)}</div></details>": "<details class=\"dsq\"><summary aria-label=\"Show details\">?</summary><div>${esc(b)}</div></details>",
+ "참고 값입니다.": "Reference values."
 }

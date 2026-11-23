@@ -32,3 +32,13 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 summary:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none;box-shadow:none}
 /* 2026-11-23 화면 점검: 반 칸에 놓인 날짜 · 시간 칸이 좁은 화면에서 「오후 6」처럼 잘림 → 좁은 화면에서는 한 줄을 다 씀 */
 @media (max-width:480px){.grid2>.field:has(input[type=datetime-local]),.grid2>label:has(input[type=datetime-local]),.grid2>div:has(>input[type=datetime-local]){grid-column:1/-1}}
+/* 긴 설명은 ? 안으로(2026-11-23 대표 「긴 설명을 ? 안으로」 · 공통 법칙 1): <details class="dsq"><summary aria-label="설명 보기">?</summary><div>설명</div></details>
+   제목 줄 옆에 두면 ? 동그라미만 보이고, 누르면 아래에 설명이 펼쳐집니다. 장부 · 돌봄 · 육아 공통 */
+details.dsq{display:inline-block;vertical-align:middle}
+details.dsq>summary{list-style:none;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.3px solid var(--u-hair2,rgba(31,27,22,.3));color:var(--u-mid,#6B6359);background:var(--u-surf,#FBF8F2);font:800 12px/1 inherit;cursor:pointer;position:relative;vertical-align:middle}
+details.dsq>summary::-webkit-details-marker{display:none}
+details.dsq>summary::after{content:"";position:absolute;inset:-12px}
+details.dsq[open]>summary{color:var(--u-acc,#A8432F);border-color:var(--u-acc,#A8432F)}
+details.dsq>div{position:absolute;left:12px;right:12px;z-index:6;margin-top:8px;padding:12px 14px;border-radius:14px;border:1px solid var(--u-hair2,rgba(31,27,22,.18));background:var(--u-surf,#FBF8F2);color:var(--u-ink2,#4A443D);font-size:13px;font-weight:400;line-height:1.6;white-space:normal;text-align:left;letter-spacing:0}
+.card:has(details.dsq[open]),.sheet:has(details.dsq[open]),.field:has(details.dsq[open]){position:relative}
+.dsq-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
