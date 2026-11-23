@@ -85,7 +85,9 @@
         var p = X.proj.filter(function (x) { return x.id === pid; })[0];
         var ri = await sb.from('ds_proj_items').insert({ proj_id: pid, type: 'cost', title: t.slice(0, 120), amount: a, paid: true, due_on: d, sort: planItems(pid).length }).select().single(); if (ri.error) throw ri.error; X.items.push(ri.data);
         if ($('fBook') && $('fBook').checked) {
-          try { await addBook('expense', d, a, (/출산|육아|아기|임신|출생/.test((p ? p.title : '') + ' ' + t) ? 'baby' : 'etc'), ('[' + (p ? p.title : '계획') + '] ' + t).slice(0, 80)); }   /* 출산 · 육아 계획의 지출은 분류 「육아」로(2026-11-20) */
+          try { var rb = await addBook('expense', d, a, (/출산|육아|아기|임신|출생/.test((p ? p.title : '') + ' ' + t) ? 'baby' : 'etc'), ('[' + (p ? p.title : '계획') + '] ' + t).slice(0, 80));
+            /* 2026-11-23 대표 「겹친 거 지웠는데 합계에 포함」: 장부에 남긴 줄과 계획 항목을 이어 둡니다 — 안 이으면 그 항목에 「지출에도 기록하기」가 다시 떠서 같은 돈이 두 번 남았습니다 */
+            if (rb && rb.id) { var rl = await sb.from('ds_proj_items').update({ note: 'book:' + rb.id }).eq('id', ri.data.id).select('id'); if (!rl.error && rl.data && rl.data.length) ri.data.note = 'book:' + rb.id; } }   /* 출산 · 육아 계획의 지출은 분류 「육아」로(2026-11-20) */
           catch (e3) { note = '계획에는 저장했지만 장부에는 남기지 못했습니다'; }
         }
       } else if (kind === 'biz') {

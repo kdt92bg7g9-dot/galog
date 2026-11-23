@@ -134,7 +134,7 @@
     if (b.hasAttribute('data-pay') && !b.hasAttribute('data-pmsync')) { var npy = b.getAttribute('data-pay'), pon = document.querySelector('[data-pmpick].on'), pmo = pon ? pmList().filter(function (x) { return x.id === pon.getAttribute('data-pmpick'); })[0] : null;
       if (pmo && pmo.pay !== npy) { pon.classList.remove('on'); pon.setAttribute('aria-pressed', 'false'); if ($('fPayFrom') && pmMatch(pmo, $('fPayFrom').value)) $('fPayFrom').value = ''; } }
     if (b.hasAttribute('data-pay')) { var ckr = $('ckRow'); if (ckr) ckr.style.display = b.getAttribute('data-pay') === 'card' ? '' : 'none'; $('fPay').value = b.getAttribute('data-pay'); [].forEach.call(b.parentNode.children, function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); return ipPreview(); }
-    if (b.hasAttribute('data-sd')) return sheetSpend(b.getAttribute('data-sd'));
+    if (b.hasAttribute('data-sd')) return sheetSpend(b.getAttribute('data-sd'), b.getAttribute('data-sdym'));
     if (b.hasAttribute('data-famstart')) return famStart(b);
     if (b.hasAttribute('data-famrec')) return famForm(b.getAttribute('data-famrec'));
     if (b.hasAttribute('data-efam')) { var fe = X.biz.filter(function (x) { return x.id === b.getAttribute('data-efam'); })[0]; if (!fe) return; var fc = X.cats.filter(function (c) { return c.id === fe.category_id; })[0]; return famForm(fc && fc.kind === 'revenue' ? 'revenue' : 'expense', fe); }

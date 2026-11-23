@@ -147,7 +147,15 @@
     lpPreview();
   }
   function editBiz(id) {
-    var e = X.biz.filter(function (x) { return x.id === id; })[0]; if (!e) return; S.edit = id;
+    var e = X.biz.filter(function (x) { return x.id === id; })[0]; if (!e) return;
+    /* 내 장부에서 공유해 올린 줄(2026-11-23 「한쪽에서 처리하면 다른 쪽은 막아 줘야」): 공간 쪽에서 따로 고치면 두 곳이 어긋나므로, 내 줄이면 내 장부 기록 창을 열고 남의 줄이면 보기만 */
+    if (e.source_ref && /^book:/.test(e.source_ref)) {
+      var bid = e.source_ref.slice(5);
+      if (e.created_by === UID && X.book.some(function (r) { return r.id === bid; })) { toast('내 장부에서 공유한 기록입니다. 내 장부 기록을 고치면 이 공간에도 함께 바뀝니다'); return editBook(bid); }
+      return openSheet('<span class="grip"></span><div class="sh-h"><b>공유된 기록</b>' + XB + '</div><div class="card" style="gap:4px"><b>' + esc(e.memo || '기록') + '</b><span class="sub">' + dLabel(String(e.entry_date).slice(0, 10)) + ' · ' + W(+e.amount || 0) + '</span></div>'
+        + '<div class="note"><span>' + esc(e.created_by === UID ? '나' : memName(e.created_by)) + '의 장부에서 공유한 기록입니다. 그 장부에서 고치거나 지우면 이 공간에도 함께 바뀝니다.</span></div>');
+    }
+    S.edit = id;
     var KN = { revenue: '매출', cogs: '원가', expense: '비용' }, cats = X.cats.filter(function (c) { return !c.archived || c.id === e.category_id; });
     openSheet('<span class="grip"></span><div class="sh-h"><b>매출 · 비용 수정</b>' + XB + '</div>'
       + F('fCat', '분류', '<select id="fCat" class="sel">' + cats.map(function (c) { return '<option value="' + c.id + '"' + (c.id === e.category_id ? ' selected' : '') + '>' + KN[c.kind] + ' · ' + esc(c.name) + '</option>'; }).join('') + '</select>')
@@ -159,8 +167,9 @@
     var it = X.items.filter(function (x) { return x.id === id; })[0]; if (!it) return; S.edit = id;
     openSheet('<span class="grip"></span><div class="sh-h"><b>' + (it.type === 'cost' ? '지출' : '할 일') + ' 수정</b>' + XB + '</div>'
       + F('fTitle', '이름', '<input id="fTitle" type="text" maxlength="120" value="' + esc(it.title) + '">')
-      + '<div class="grid2">' + F('fAmt', '금액 (선택)', numIn('fAmt', it.amount)) + F('fDue', it.type === 'cost' ? '날짜' : '기한 (선택)', '<input id="fDue" type="date" value="' + esc(it.due_on || '') + '">') + '</div>'
-      + (it.type === 'cost' ? '<label class="ck"><input type="checkbox" id="fPaid"' + (it.paid ? ' checked' : '') + '> 결제 완료 (지출에 반영)</label>' : '<label class="ck"><input type="checkbox" id="fDone"' + (it.done ? ' checked' : '') + '> 완료</label>')
+      + (/^(book|biz|inst):/.test(it.note || '') ? '<div class="grid2"><div class="card" style="gap:2px;padding:10px 12px"><span class="sub">금액</span><b>' + W(+it.amount || 0) + '</b></div><div class="card" style="gap:2px;padding:10px 12px"><span class="sub">' + (it.type === 'cost' ? '날짜' : '기한') + '</span><b>' + (it.due_on ? dLabel(it.due_on) : '-') + '</b></div></div>'
+        : '<div class="grid2">' + F('fAmt', '금액 (선택)', numIn('fAmt', it.amount)) + F('fDue', it.type === 'cost' ? '날짜' : '기한 (선택)', '<input id="fDue" type="date" value="' + esc(it.due_on || '') + '">') + '</div>')
+      + (it.type === 'cost' ? '<label class="ck"><input type="checkbox" id="fPaid"' + (it.paid ? ' checked' : '') + (/^(book|biz|inst):/.test(it.note || '') ? ' disabled' : '') + '> 결제 완료 (지출에 반영)</label>' : '<label class="ck"><input type="checkbox" id="fDone"' + (it.done ? ' checked' : '') + '> 완료</label>')
       /* 반대로 잇기(2026-11-20 대표 「내 지출에도 기록하기를 넣어줬음」): 계획의 할 일 · 지출을 내 장부 지출로 한 번 남기고 서로 이어 둡니다 */
       + (/^(book|inst|biz):/.test(it.note || '') ? '<span class="sub">' + (/^biz:/.test(it.note || '') ? '공간 장부의 지출과 이어진 항목입니다. 그 공간 장부에서 고치거나 지울 수 있습니다.' : '내 지출과 이어진 항목입니다. 장부의 그 지출을 고치거나 지우면 장부에서 바뀝니다.') + '</span>'
         : +it.amount > 0 ? (function () {
@@ -173,7 +182,7 @@
       + '<button type="button" class="btn" data-upd="item">저장</button>' + DEL('item'));
   }
   async function item2book(btn) {
-    var it = X.items.filter(function (x) { return x.id === btn.getAttribute('data-item2book'); })[0]; if (!it || S.busy || !(+it.amount > 0) || /^(book|inst):/.test(it.note || '')) return;
+    var it = X.items.filter(function (x) { return x.id === btn.getAttribute('data-item2book'); })[0]; if (!it || S.busy || !(+it.amount > 0) || /^(book|inst|biz):/.test(it.note || '')) return;
     var p = X.proj.filter(function (x) { return x.id === it.proj_id; })[0], d = okDate(it.due_on) ? it.due_on : TODAY;
     var spb = document.querySelector('[data-i2bsp].on'), tsp = spb ? spById(spb.getAttribute('data-i2bsp')) : null, tpid = tsp && tsp.kind !== 'me' ? ledOf(tsp) : null;
     S.busy = true; btn.disabled = true;

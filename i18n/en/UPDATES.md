@@ -1,3 +1,8 @@
+## v3.53.402 — Space reports and duplicate protection (2026-11-23)
+
+- Reports for family and business spaces now use that space's own ledger. Tap a month to filter by category, who recorded it, or search.
+- When a plan item is linked to a ledger entry, changing the amount or date on one side updates the other, and the same expense can't be recorded twice.
+
 ## v3.53.401 — Animated feature guides (2026-11-23)
 
 - Tap ⓘ next to a feature to see a short animation of it in use, followed by the steps.

@@ -272,6 +272,10 @@
     if (!gone.length) return 0;
     for (var i = 0; i < gone.length; i += 40) { await syncOps(gone.slice(i, i + 40).map(function (id) { return ['book', id, null, true]; })); }
     X.book = X.book.filter(function (r) { return gone.indexOf(r.id) < 0; });
+    /* 계획 항목이 옮긴 줄과 이어져 있었으면 공간 장부 줄로 다시 이어 둠(2026-11-23 — 안 그러면 계획에서 「지출에도 기록하기」가 다시 떠 두 번 남을 수 있음) */
+    for (var j = 0; j < have.length; j++) { var hv = have[j]; if (!moved[hv.id]) continue;
+      var its = X.items.filter(function (it) { return it.note === hv.source_ref; }); if (!its.length) continue;
+      try { var rr = await sb.from('ds_proj_items').update({ note: 'biz:' + hv.id }).eq('note', hv.source_ref).select('id'); if (!rr.error) its.forEach(function (it) { it.note = 'biz:' + hv.id; }); } catch (eR) {} }
     return (ru.data || []).length;
   }
   function myShared(pid) { return (pid === X.pid ? X.biz : []).filter(function (e) { return e.source_ref && /^book:/.test(e.source_ref) && e.created_by === UID && X.book.some(function (r) { return 'book:' + r.id === e.source_ref; }); }); }
@@ -314,17 +318,28 @@
   /* 내 장부에서 수정 · 삭제하면 내가 공유해 올린 것도 따라갑니다(내가 올린 줄만) */
   /* 계획에 불러온 지출도 따라 바뀜(2026-11-20 대표 「ㅇㅇ」): 장부 줄을 고치면 그 줄을 불러온 계획 지출(note 'book:번호')의 이름 · 금액 · 날짜도 같이,
      장부 줄을 삭제하면 계획의 그 줄도 함께 뺍니다(이용자가 장부에서 직접 두 번 눌러 삭제했을 때만) */
-  function planLinked(id) { return X.items.filter(function (i) { return i.note === 'book:' + id && i.link_svc === 'asset'; }); }
-  async function planFollow(id, r, gone) {
-    var ls = planLinked(id); if (!ls.length) return 0;
-    try {
-      var ref = 'book:' + id;
-      if (gone) { var d0 = await sb.from('ds_proj_items').delete().eq('note', ref).eq('link_svc', 'asset').select('id'); if (d0.error) throw d0.error; var gid = (d0.data || []).map(function (x) { return x.id; }); X.items = X.items.filter(function (i) { return gid.indexOf(i.id) < 0; }); return gid.length; }
-      var up = { title: String(r.memo || CATN[r.category] || '지출').slice(0, 120), amount: Math.round(+r.amount || 0), due_on: r.date };
-      var u0 = await sb.from('ds_proj_items').update(up).eq('note', ref).eq('link_svc', 'asset').select('id'); if (u0.error) throw u0.error;
-      var uid0 = (u0.data || []).map(function (x) { return x.id; }); X.items.forEach(function (i) { if (uid0.indexOf(i.id) >= 0) Object.assign(i, up); }); return uid0.length;
-    } catch (e) { toast('계획에 불러온 줄은 바꾸지 못했습니다. 계획 화면에서 확인해 주시길 바랍니다'); return 0; }
+  /* 계획 항목 ↔ 장부 줄 따라가기(2026-11-23 대표 「연동된 게 많아서 한쪽에서 처리하면 다른 쪽은 막아 줘야」):
+     ref 는 'book:번호'(내 장부) 또는 'biz:번호'(공간 장부). 장부에서 불러온 줄(link_svc asset)은 이름 · 금액 · 날짜를 함께 바꾸고, 지우면 계획에서도 지움.
+     계획에서 직접 만든 항목은 금액 · 날짜만 맞추고, 장부 줄이 지워지면 항목은 남기고 이음만 풂(다시 「지출에도 기록하기」를 할 수 있게) */
+  function planLinked(id) { return X.items.filter(function (i) { return i.note === 'book:' + id; }); }
+  async function itemFollow(ref, r, gone) {
+    var ls = X.items.filter(function (i) { return i.note === ref; }); if (!ls.length) return 0;
+    var n = 0;
+    for (var k = 0; k < ls.length; k++) { var it = ls[k];
+      try {
+        if (gone) {
+          if (it.link_svc === 'asset') { var d0 = await sb.from('ds_proj_items').delete().eq('id', it.id).select('id'); if (d0.error) throw d0.error; if (d0.data && d0.data.length) { X.items = X.items.filter(function (x) { return x.id !== it.id; }); n++; } }
+          else { var c0 = await sb.from('ds_proj_items').update({ note: null }).eq('id', it.id).select('id'); if (c0.error) throw c0.error; if (c0.data && c0.data.length) { it.note = null; n++; } }
+        } else {
+          var up = { amount: Math.round(+r.amount || 0), due_on: r.date }; if (it.link_svc === 'asset' && r.title) up.title = String(r.title).slice(0, 120);
+          if (+it.amount === up.amount && it.due_on === up.due_on && (!up.title || up.title === it.title)) continue;
+          var u0 = await sb.from('ds_proj_items').update(up).eq('id', it.id).select('id'); if (u0.error) throw u0.error; if (u0.data && u0.data.length) { Object.assign(it, up); n++; }
+        }
+      } catch (e) { toast('계획에 이어진 항목은 바꾸지 못했습니다. 계획 화면에서 확인해 주시길 바랍니다'); }
+    }
+    return n;
   }
+  function planFollow(id, r, gone) { return itemFollow('book:' + id, gone ? null : { amount: r.amount, date: r.date, title: r.memo || CATN[r.category] || '지출' }, gone); }
   async function shareFollow(id, r, gone) {
     await planFollow(id, r, gone);
     if (!X.srcOk || !id) return;
