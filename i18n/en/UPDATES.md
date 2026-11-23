@@ -1,3 +1,7 @@
+## v3.53.438 — Tap a badge for details (2026-11-23)
+
+- Tap the Notes badge on a walk to see what was recorded on that walk. The visit count in vet visit insights now opens your visit records.
+
 ## v3.53.437 — The same shortcuts in every space (2026-11-23)
 
 - Ledger shortcuts now show the same 12 buttons in the same order in every space. Fixed costs and My items open in your personal space.

@@ -1977,7 +1977,7 @@ function visitInsightCard() {
   <div class="card" style="margin-top:16px">
     <div class="card-head">
       <h3 data-fold-label="내원 분석"><button class="vi-go" data-act="visit-filter" data-f="">내원 기록 분석</button></h3>
-      <span class="tag g" style="margin-left:2px">${v.count}건</span>
+      <button type="button" class="tag g tag-btn" style="margin-left:2px;border:0;cursor:pointer;font:inherit" data-act="visit-filter" data-f="" aria-label="내원 기록 ${v.count}건 보기">${v.count}건 ›</button>
       <span class="side">최근 ${esc(label)}</span>
     </div>
     <div class="card-pad" style="padding-top:6px">

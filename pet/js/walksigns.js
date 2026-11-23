@@ -89,7 +89,23 @@
   /* 산책 기록 줄에 붙는 표시 */
   function tags(walkId) {
     var a = forWalk(walkId); if (!a.length) return '';
-    return '<span class="tag a" style="margin-left:4px" title="' + esc(a.map(function (x) { return x.kind; }).join(', ')) + '">특이사항 ' + a.length + '</span>';
+    /* 2026-11-23 대표 「이렇게 표시된 건 다 누르면 상세를 보여 줘야」: 딱지를 누르면 이 산책의 특이사항 목록 창 */
+    return '<button type="button" class="tag a tag-btn" style="margin-left:4px;border:0;cursor:pointer;font:inherit" data-ws="show" data-w="' + esc(walkId) + '" aria-label="특이사항 ' + a.length + '건 자세히 보기">특이사항 ' + a.length + ' ›</button>';
+  }
+  var lastShow = '';
+  function show(walkId) {
+    lastShow = walkId;
+    var a = forWalk(walkId).slice().sort(function (p, q) { return new Date(p.ts) - new Date(q.ts); });
+    var h = '<div class="sheet-grab"></div><div class="sheet-head"><div class="t">산책 중 특이사항 ' + a.length + '건</div><button class="icon-btn" style="width:44px;height:44px" data-ws="cancel" aria-label="닫기">✕</button></div><div style="padding:0 18px 20px">'
+      + (a.length ? a.map(function (x) {
+        return '<div class="act-row" style="padding:10px 0;align-items:flex-start">' + (x.photo ? '<img src="' + x.photo + '" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:12px;border:1px solid var(--line)">' : '')
+          + '<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:700">' + esc(x.kind) + (x.detail ? ' <span class="tag n" style="margin-left:4px">' + esc(x.detail) + '</span>' : '') + '</div>'
+          + '<div class="tiny" style="color:var(--ink-3);margin-top:3px">' + when(x.ts) + (x.by ? ' · ' + esc(x.by) : '') + '</div>'
+          + (x.note ? '<div style="font-size:13px;margin-top:4px;line-height:1.5">' + esc(x.note) + '</div>' : '') + '</div>'
+          + '<button class="wk-btn del" data-ws="del" data-id="' + esc(x.id) + '" aria-label="삭제">✕</button></div>';
+      }).join('') : '<p class="tiny muted">이 산책에 남긴 특이사항이 없습니다.</p>')
+      + '<button class="btn btn-line btn-block" style="margin-top:12px" data-ws="add-walk" data-w="' + esc(walkId) + '">특이사항 더 기록하기</button></div>';
+    openSheet(h);
   }
   /* 산책 종료 창에 들어가는 칸 */
   function endField(walkId) {
@@ -123,6 +139,8 @@
     var el = e.target.closest ? e.target.closest('[data-ws]') : null; if (!el) return;
     var a = el.getAttribute('data-ws');
     if (a === 'open') { e.preventDefault(); open('', false); }
+    else if (a === 'show') { e.preventDefault(); e.stopPropagation(); show(el.getAttribute('data-w')); }
+    else if (a === 'add-walk') { e.preventDefault(); open(el.getAttribute('data-w'), false); }
     else if (a === 'open-end') {   /* 산책 종료 창에서: 적어 둔 몸무게·메모를 지키고 돌아옵니다 */
       e.preventDefault();
       var kg = document.getElementById('hwKg'), nt = document.getElementById('hwNote'), w = (S.walks || []).filter(function (x) { return x.id === el.getAttribute('data-w'); })[0];
@@ -139,7 +157,7 @@
     else if (a === 'back') { e.preventDefault(); open(ctx.walkId, ctx.end); }
     else if (a === 'save') { e.preventDefault(); saveRec(); }
     else if (a === 'cancel') { e.preventDefault(); closeSheet(); backToEnd(); }
-    else if (a === 'del') { e.preventDefault(); del(el.getAttribute('data-id')); }
+    else if (a === 'del') { e.preventDefault(); var inSheet = !!el.closest('.sheet'); del(el.getAttribute('data-id')); if (inSheet && lastShow) show(lastShow); }
   });
 
   window.PetWalkSigns = { open: open, tags: tags, endField: endField, card: card, count: count, _groups: GROUPS };

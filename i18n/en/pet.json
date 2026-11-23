@@ -6923,5 +6923,14 @@
  "<div class=\"h-empty\">이 기간의 기록이 없습니다. 위 단추로 첫 기록을 남기시길 바랍니다.</div>": "<div class=\"h-empty\">No records in this period. Use the buttons above to add your first one.</div>",
  "<li class=\"sf-rmb\"><button type=\"button\" class=\"sf-rmbtn\" data-rcmore>${Math.min(R.length, 10) - 5}건 더 보기</button></li>": "<li class=\"sf-rmb\"><button type=\"button\" class=\"sf-rmbtn\" data-rcmore>Show ${Math.min(R.length, 10) - 5} more</button></li>",
  "<details class=\"dsq\"><summary aria-label=\"설명 보기\">?</summary><div>${esc(b)}</div></details>": "<details class=\"dsq\"><summary aria-label=\"Show details\">?</summary><div>${esc(b)}</div></details>",
- "참고 값입니다.": "Reference values."
+ "참고 값입니다.": "Reference values.",
+ "건 보기": " visits — view",
+ "건 ›": " ›",
+ "\" aria-label=\"특이사항 ": "\" aria-label=\"Notes during walk: ",
+ "건 자세히 보기\">특이사항 ": " — view details\">Notes ",
+ "<div class=\"sheet-grab\"></div><div class=\"sheet-head\"><div class=\"t\">산책 중 특이사항 ": "<div class=\"sheet-grab\"></div><div class=\"sheet-head\"><div class=\"t\">Notes during walk: ",
+ "건</div><button class=\"icon-btn\" style=\"width:44px;height:44px\" data-ws=\"cancel\" aria-label=\"닫기\">✕</button></div><div style=\"padding:0 18px 20px\">": "</div><button class=\"icon-btn\" style=\"width:44px;height:44px\" data-ws=\"cancel\" aria-label=\"Close\">✕</button></div><div style=\"padding:0 18px 20px\">",
+ "\" aria-label=\"삭제\">✕</button></div>": "\" aria-label=\"Delete\">✕</button></div>",
+ "<p class=\"tiny muted\">이 산책에 남긴 특이사항이 없습니다.</p>": "<p class=\"tiny muted\">No notes for this walk.</p>",
+ "\">특이사항 더 기록하기</button></div>": "\">Add another note</button></div>"
 }
