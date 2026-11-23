@@ -1,3 +1,7 @@
+## v3.53.433 — Tidier ? buttons (2026-11-23)
+
+- The ? help mark now sits in the center of its circle.
+
 ## v3.53.432 — Long explanations tucked behind ? (2026-11-23)
 
 - Long explanations in Ledger settings, the year-end card-use card, and the pet profile and vaccine screens now sit behind a ? next to the title. The year-end card puts the salary field and Save button on one line.
