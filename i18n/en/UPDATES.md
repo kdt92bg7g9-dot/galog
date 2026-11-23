@@ -1,3 +1,7 @@
+## v3.53.445 — Clearer “Valid” badge (2026-11-23)
+
+- The “Valid” badge on pet vaccine cards now uses white text so it stands out.
+
 ## v3.53.444 — The ? guide now points at every step (2026-11-23)
 
 - Tap ? next to a feature to see each field and button highlighted on the real screen, start to finish. It never taps buttons that save or change your records for you.

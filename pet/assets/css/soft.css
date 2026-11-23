@@ -399,3 +399,5 @@ html[data-ds-service="pet"] #view > .hero{display:none!important}
 /* 2026-11-23 대표 정정 「한 줄당 3개」: 자주 찾는 묶음마다 3칸 한 줄 */
 .sf-do{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 .sf-qh.qhead{display:flex;align-items:center;justify-content:space-between}
+/* 2026-11-23 대표 지적 「유효」 딱지 글자가 바탕색에 묻힘: 초록(g) 딱지는 서비스 색 바탕 + 흰 글자 */
+html[data-ds-service="pet"] .tag.g{background:var(--u-acc,#A8432F);color:var(--u-on,#fff);border-color:transparent}
