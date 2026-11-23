@@ -194,10 +194,11 @@
     return '<div class="card" style="gap:10px" data-ds-new="2026-11-23"><div class="row"><b style="font-size:16px" data-fold-label="함께 모으기">함께 모으기</b>' + (d.owner ? '<button type="button" class="pill" data-poolnew="1">+ 새로 모으기</button>' : '') + '</div>'
       + (act.length ? act.map(function (p) {
           var paid = poolPaid(p.id, YM).length, tot = poolSum(p.id), g = +p.goal || 0;
-          return '<button type="button" class="li" data-pool="' + esc(p.id) + '" style="border:0;background:none;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit;display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--u-hair)">'
+          /* 말풍선(2026-11-23 대표 「저기에도 말풍선」): 모으기마다 구성원끼리 댓글 · @부르기 — 가족 · 모임 기록과 같은 길(scope biz · 이 공간 장부, 기록 번호 pool:모으기) */
+          return noteWrap(noteBtn('biz', null, X.pid, 'pool:' + p.id, p.name), '<button type="button" class="li" data-pool="' + esc(p.id) + '" style="border:0;background:none;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit;display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--u-hair)">'
             + '<span class="row" style="width:100%"><span style="display:flex;align-items:center;gap:10px">' + badge(p.name, 'pool:' + p.id) + '<b>' + esc(p.name) + '</b></span><b>' + W(tot) + (g ? '<span class="sub" style="font-weight:600"> / ' + W(g) + '</span>' : '') + '</b></span>'
             + '<span class="bar" style="display:block;width:100%" role="img" aria-label="' + mLabel(YM) + ' ' + n + '명 가운데 ' + paid + '명 냈음"><i style="width:' + PCT(paid, n) + '%;background:var(--s-fam)"></i></span>'
-            + '<span class="row sub" style="width:100%"><span>' + mLabel(YM) + ' ' + paid + ' / ' + n + '명 냈음</span><span>매달 ' + p.day + '일 · 한 사람 ' + W(p.per) + '</span></span></button>';
+            + '<span class="row sub" style="width:100%"><span>' + mLabel(YM) + ' ' + paid + ' / ' + n + '명 냈음</span><span>매달 ' + p.day + '일 · 한 사람 ' + W(p.per) + '</span></span></button>');
         }).join('') : '<span class="sub">회비 · 여행 자금처럼 함께 모을 돈을 정해 두면, 누가 냈는지 함께 봅니다.</span>')
       /* 끝낸 모으기(2026-11-23 대표 「기록 삭제가 없다」): 끝낸 것도 열어 보고, 만든 사람은 수정 창에서 삭제 */
       + (ended.length ? '<button type="button" class="lnk" data-poolended="1" aria-expanded="' + !!S.poolEnded + '" style="align-self:flex-start">끝낸 모으기 ' + ended.length + '개 ' + (S.poolEnded ? '접기' : '보기') + '</button>'

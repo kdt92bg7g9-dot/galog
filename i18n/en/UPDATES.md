@@ -1,3 +1,8 @@
+## v3.53.447 — Comments on shared savings (2026-11-23)
+
+- Each shared savings goal now has a comment bubble. Members can leave comments and @mention each other.
+- Tapping a comment alert from a family or group space now opens it in that space.
+
 ## v3.53.446 — Drag to reorder your resume, and add photos to entries (2026-11-23)
 
 - In the resume editor, press and hold a section or entry and drag it to change the order. Arrow keys work too.

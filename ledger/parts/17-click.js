@@ -380,7 +380,7 @@
         var nq = null; try { nq = new URLSearchParams(location.search).get('note'); } catch (e) {}
         var pq2 = null; try { pq2 = new URLSearchParams(location.search).get('plan'); } catch (e) {}
         if (pq2 && X.proj.some(function (x) { return x.id === pq2; })) { S.plan = pq2; go('plan'); try { history.replaceState(null, '', location.pathname); } catch (e) {} }
-        if (nq && NOTE.on) { var nt = nParse(nq); if (nt.scope === 'proj') { S.plan = nt.profile; S.view = 'plan'; render(); } else if (nt.scope === 'biz') setSpace('store'); else if (nt.owner && nt.owner !== UID) setSpace('fam'); sheetNote(nq); try { history.replaceState(null, '', location.pathname); } catch (e) {} } });
+        if (nq && NOTE.on) { var nt = nParse(nq); if (nt.scope === 'proj') { S.plan = nt.profile; S.view = 'plan'; render(); } else if (nt.scope === 'biz') { var nsp = spaces().filter(function (x) { return x.led === nt.profile; })[0]; if (nsp) setSpace(nsp.kind, nsp.id); else setSpace('store'); }   /* 가족 · 모임 공간의 말풍선 알림은 그 공간으로(예전에는 늘 사업 공간) */ else if (nt.owner && nt.owner !== UID) setSpace('fam'); sheetNote(nq); try { history.replaceState(null, '', location.pathname); } catch (e) {} } });
     } catch (err) { location.replace('/'); }
   })();
   /* 공간 순서: 꾹 눌러 위아래로 옮기기(2026-11-23 대표 「꾹 눌러서 위아래 배치」 — 화살표 단추 대신).

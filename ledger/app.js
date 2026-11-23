@@ -694,7 +694,8 @@
     toast((name || '이 사람') + ' 님의 댓글을 이 기기에서 숨깁니다'); if (S.note) sheetNote(S.note.v, S.note.label);
   }
   async function sheetNote(v, label) {
-    var t = nParse(v); if (!t.rec) return; S.note = { t: t, v: v, label: label || S.note && S.note.label || '기록', men: [] };
+    var t = nParse(v); if (!t.rec) return; var isPool = /^pool:/.test(t.rec), pl = isPool && typeof poolOf === 'function' ? poolOf(t.rec.slice(5)) : null;   /* 함께 모으기 말풍선(2026-11-23) — 알림으로 열면 이름이 없어 모으기 이름을 씀 */
+    S.note = { t: t, v: v, label: label || (pl && pl.name) || S.note && S.note.label || '기록', men: [], pool: isPool };
     openSheet('<span class="grip"></span><div class="sh-h"><b>댓글</b>' + XB + '</div><span class="sub">불러오는 중입니다</span>');
     var q = await Promise.all([sb.rpc('ds_note_list', { p_scope: t.scope, p_owner: t.owner, p_profile: t.profile, p_record: t.rec }), sb.rpc('ds_note_people', { p_scope: t.scope, p_owner: t.owner, p_profile: t.profile })]);
     if (q[0].error) { closeSheet(); toast('댓글을 불러오지 못했습니다'); return; }
@@ -707,13 +708,13 @@
         return '<div class="card nthr' + (done ? ' done' : '') + '" style="gap:8px">' + '<div class="row"><span class="tag" style="' + (done ? 'color:var(--u-ok);background:color-mix(in srgb,var(--u-ok) 14%,transparent)' : 'color:var(--sp);background:var(--sp-soft)') + '">' + (done ? '해결됨' : '해결 전') + '</span>'
           + '<button type="button" class="pill" data-nres="' + r.id + '" data-ndone="' + (done ? '0' : '1') + '">' + (done ? '다시 열기' : '해결') + '</button></div>'
           + msg(r) + rep.map(msg).join('') + (done ? '<span class="sub">' + esc(r.resolved_by || '') + ' 님이 해결로 표시했습니다</span>' : '<div class="nin"><input type="text" maxlength="500" data-nreply="' + r.id + '" placeholder="답글 남기기" aria-label="답글"><button type="button" class="pill" data-nsend="' + r.id + '">보내기</button></div>') + '</div>'; }).join('')
-      : '<span class="sub">아직 댓글이 없습니다. 「왜 샀는지」처럼 짧게 남겨 두면 나중에 그때 상황을 다시 볼 수 있습니다. 함께 보는 사람에게 @로 알림을 보낼 수 있습니다.</span>';
+      : (S.note.pool ? '<span class="sub">아직 댓글이 없습니다. 구성원끼리 함께 봅니다. @로 부르면 알림이 갑니다.</span>' : '<span class="sub">아직 댓글이 없습니다. 「왜 샀는지」처럼 짧게 남겨 두면 나중에 그때 상황을 다시 볼 수 있습니다. 함께 보는 사람에게 @로 알림을 보낼 수 있습니다.</span>');
     if (hidN) html += '<div class="row"><span class="sub">차단한 사람의 댓글 ' + hidN + '개를 숨겼습니다</span><button type="button" class="pill" data-nunblock="1">차단 해제</button></div>';
     S.note.list = L0;
     openSheet('<span class="grip"></span><div class="sh-h"><b>' + esc(S.note.label) + '</b>' + XB + '</div>' + html
       + '<div class="card" style="gap:8px"><b style="font-size:15px">새 댓글</b>'
       + (ppl.length ? '<div class="chips" role="group" aria-label="알릴 사람">' + ppl.map(function (p) { return '<button type="button" data-nmen="' + p.id + '" aria-pressed="false">@' + esc(p.label) + '</button>'; }).join('') + '</div>' : '<span class="sub">' + (t.scope === 'proj' ? '나만 보는 메모로 남습니다. 계획에 참여자를 초대하면 @로 알릴 수 있습니다.' : '나만 보는 메모로 남습니다. 함께 쓰는 사람에게 장부를 보여 주면 @로 알릴 수 있습니다.') + '</span>')
-      + '<textarea id="nNew" maxlength="500" rows="3" placeholder="' + (ppl.length ? '예: @' + esc(ppl[0].label) + ' 예: 이 지출 내용을 확인 부탁드립니다' : '예: 친구 생일 선물로 산 것') + '" style="width:100%;border-radius:14px;border:1px solid var(--u-hair2);padding:12px;background:var(--u-surf);color:var(--u-ink);font:inherit;font-size:15px;resize:vertical"></textarea>'
+      + '<textarea id="nNew" maxlength="500" rows="3" placeholder="' + (S.note.pool ? '예: 이번 달은 15일에 내겠습니다' : ppl.length ? '예: @' + esc(ppl[0].label) + ' 이 지출 내용을 확인 부탁드립니다' : '예: 친구 생일 선물로 산 것') + '" style="width:100%;border-radius:14px;border:1px solid var(--u-hair2);padding:12px;background:var(--u-surf);color:var(--u-ink);font:inherit;font-size:15px;resize:vertical"></textarea>'
       + '<button type="button" class="btn" data-nsend="new">남기기</button><span class="sub">이 기록을 볼 수 있는 사람만 댓글을 봅니다. @로 지정한 사람에게 알림이 갑니다.</span></div>');
   }
   /* 말풍선 @ 부르기 — 「@」를 치면 부를 수 있는 사람이 바로 아래에 뜹니다(2026-11-20 대표 지적 「아무도 안 떠」). 부를 사람이 없으면 그 까닭을 한 줄로 알립니다. */
@@ -1045,10 +1046,11 @@
     return '<div class="card" style="gap:10px" data-ds-new="2026-11-23"><div class="row"><b style="font-size:16px" data-fold-label="함께 모으기">함께 모으기</b>' + (d.owner ? '<button type="button" class="pill" data-poolnew="1">+ 새로 모으기</button>' : '') + '</div>'
       + (act.length ? act.map(function (p) {
           var paid = poolPaid(p.id, YM).length, tot = poolSum(p.id), g = +p.goal || 0;
-          return '<button type="button" class="li" data-pool="' + esc(p.id) + '" style="border:0;background:none;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit;display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--u-hair)">'
+          /* 말풍선(2026-11-23 대표 「저기에도 말풍선」): 모으기마다 구성원끼리 댓글 · @부르기 — 가족 · 모임 기록과 같은 길(scope biz · 이 공간 장부, 기록 번호 pool:모으기) */
+          return noteWrap(noteBtn('biz', null, X.pid, 'pool:' + p.id, p.name), '<button type="button" class="li" data-pool="' + esc(p.id) + '" style="border:0;background:none;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit;display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--u-hair)">'
             + '<span class="row" style="width:100%"><span style="display:flex;align-items:center;gap:10px">' + badge(p.name, 'pool:' + p.id) + '<b>' + esc(p.name) + '</b></span><b>' + W(tot) + (g ? '<span class="sub" style="font-weight:600"> / ' + W(g) + '</span>' : '') + '</b></span>'
             + '<span class="bar" style="display:block;width:100%" role="img" aria-label="' + mLabel(YM) + ' ' + n + '명 가운데 ' + paid + '명 냈음"><i style="width:' + PCT(paid, n) + '%;background:var(--s-fam)"></i></span>'
-            + '<span class="row sub" style="width:100%"><span>' + mLabel(YM) + ' ' + paid + ' / ' + n + '명 냈음</span><span>매달 ' + p.day + '일 · 한 사람 ' + W(p.per) + '</span></span></button>';
+            + '<span class="row sub" style="width:100%"><span>' + mLabel(YM) + ' ' + paid + ' / ' + n + '명 냈음</span><span>매달 ' + p.day + '일 · 한 사람 ' + W(p.per) + '</span></span></button>');
         }).join('') : '<span class="sub">회비 · 여행 자금처럼 함께 모을 돈을 정해 두면, 누가 냈는지 함께 봅니다.</span>')
       /* 끝낸 모으기(2026-11-23 대표 「기록 삭제가 없다」): 끝낸 것도 열어 보고, 만든 사람은 수정 창에서 삭제 */
       + (ended.length ? '<button type="button" class="lnk" data-poolended="1" aria-expanded="' + !!S.poolEnded + '" style="align-self:flex-start">끝낸 모으기 ' + ended.length + '개 ' + (S.poolEnded ? '접기' : '보기') + '</button>'
@@ -4839,7 +4841,7 @@
         var nq = null; try { nq = new URLSearchParams(location.search).get('note'); } catch (e) {}
         var pq2 = null; try { pq2 = new URLSearchParams(location.search).get('plan'); } catch (e) {}
         if (pq2 && X.proj.some(function (x) { return x.id === pq2; })) { S.plan = pq2; go('plan'); try { history.replaceState(null, '', location.pathname); } catch (e) {} }
-        if (nq && NOTE.on) { var nt = nParse(nq); if (nt.scope === 'proj') { S.plan = nt.profile; S.view = 'plan'; render(); } else if (nt.scope === 'biz') setSpace('store'); else if (nt.owner && nt.owner !== UID) setSpace('fam'); sheetNote(nq); try { history.replaceState(null, '', location.pathname); } catch (e) {} } });
+        if (nq && NOTE.on) { var nt = nParse(nq); if (nt.scope === 'proj') { S.plan = nt.profile; S.view = 'plan'; render(); } else if (nt.scope === 'biz') { var nsp = spaces().filter(function (x) { return x.led === nt.profile; })[0]; if (nsp) setSpace(nsp.kind, nsp.id); else setSpace('store'); }   /* 가족 · 모임 공간의 말풍선 알림은 그 공간으로(예전에는 늘 사업 공간) */ else if (nt.owner && nt.owner !== UID) setSpace('fam'); sheetNote(nq); try { history.replaceState(null, '', location.pathname); } catch (e) {} } });
     } catch (err) { location.replace('/'); }
   })();
   /* 공간 순서: 꾹 눌러 위아래로 옮기기(2026-11-23 대표 「꾹 눌러서 위아래 배치」 — 화살표 단추 대신).
