@@ -975,9 +975,9 @@ function logSheet(preset) {
     </div>
 
     <button class="linkbtn" style="margin-top:14px;display:inline-block" data-act="toggle-detail">＋ 상세 입력 (브랜드 · 성분 · 반응)</button>
-    ${!edit ? `<button class="linkbtn" style="margin-top:10px;display:block" data-act="feed-ai-toggle" data-ds-new="2026-11-23">＋ AI 명령어로 한꺼번에 등록</button>
+    ${!edit ? `<button class="linkbtn" style="margin-top:10px;display:block" data-act="feed-ai-toggle" data-ds-new="2026-11-24">＋ AI 명령어로 사료 · 간식 등록</button>
     <div id="ql-ai" style="display:none;margin-top:10px;padding:14px;border:1px solid var(--line);border-radius:14px">
-      <p class="tiny" style="margin:0 0 10px;color:var(--ink-2);line-height:1.6">메모 · 영수증 · 사진을 AI 도구에 올리고 아래 명령어를 함께 넣으면, 급여 기록으로 정리해 줍니다. 돌려받은 결과를 붙여 넣으면 저장 전에 한 번 보여 드립니다.</p>
+      <p class="tiny" style="margin:0 0 10px;color:var(--ink-2);line-height:1.6">봉투 · 성분표 사진과 명령어를 AI 도구에 넣고, 돌려받은 결과를 붙여 넣습니다.</p>
       <div class="chip-wrap"><button class="chip" data-act="feed-ai-copy">명령어 복사</button></div>
       <textarea class="textarea" id="ql-ai-paste" placeholder='AI가 돌려준 결과를 여기에 붙여 넣습니다' style="min-height:80px;margin-top:10px;font-family:var(--mono);font-size:12px"></textarea>
       <button class="btn btn-line btn-sm" style="margin-top:8px" data-act="feed-ai-read">결과 읽기</button>
@@ -1017,39 +1017,39 @@ function recentFeedHtml(type) {
     if ((l.type || '사료') !== type || !l.name) return;
     const k = String(l.name).trim(); if (seen[k] || list.length >= 8) return; seen[k] = 1; list.push(l);
   });
-  if (!list.length) return `<div class="tiny" style="color:var(--ink-3)">최근에 준 ${esc(type)} 기록이 아직 없습니다. 한 번 기록하면 여기에서 바로 고를 수 있습니다.</div>`;
+  /* 등록한 사료 · 간식(2026-11-24): 아직 준 적 없는 것도 바로 고르게 — 같은 종류만, 이미 최근 목록에 있는 이름은 뺌 */
+  const ft = feedToFood(type), reg = (S.foods || []).filter(f => f.name && f.type === ft && !seen[String(f.name).trim()]).slice(0, 8);
+  const regHtml = reg.length ? `<div class="tiny" style="color:var(--ink-3);margin:${list.length ? 10 : 0}px 0 6px">등록한 ${esc(type)}</div><div class="quick-chips">` + reg.map(f => `<button class="qc" data-act="fill-food" data-v="${esc(f.id)}">${esc(f.name)}</button>`).join('') + '</div>' : '';
+  if (!list.length) return regHtml || `<div class="tiny" style="color:var(--ink-3)">최근에 준 ${esc(type)} 기록이 아직 없습니다. 한 번 기록하면 여기에서 바로 고를 수 있습니다.</div>`;
   return `<div class="tiny" style="color:var(--ink-3);margin-bottom:6px">최근에 준 ${esc(type)}</div><div class="quick-chips">`
-    + list.map(l => `<button class="qc" data-act="fill" data-id="${l.id}">${l.risk >= 40 ? '<span class="r"></span>' : ''}${esc(l.name)}</button>`).join('') + '</div>';
+    + list.map(l => `<button class="qc" data-act="fill" data-id="${l.id}">${l.risk >= 40 ? '<span class="r"></span>' : ''}${esc(l.name)}</button>`).join('') + '</div>' + regHtml;
 }
 
-/* 급여 기록 창 — AI 명령어로 한꺼번에 등록(2026-11-23 대표 지시). 급여 기록 전용 명령어(공통 「AI로 한꺼번에 넣기」 명령어를 그대로 쓰지 않음).
-   결과는 미리 보기로 보여 주고, 이용자가 「이대로 저장」을 눌러야 새 기록으로 더함 — 있던 기록은 고치지 않고, 같은 시각 · 이름이 이미 있으면 뺌 */
+/* 급여 기록 창 — AI 명령어로 사료 · 간식 등록(2026-11-23 대표 지시 「새로 등록하기 위해서 AI 명령어로 등록」, 2026-11-24 대표 「이거 AI 명령어로 사료 등록 아니야?」로 급여 기록 → 사료 정보 등록으로 바꿈).
+   봉투 · 성분표 사진에서 사료 정보(이름 · 제조사 · 종류 · 원재료 · 총중량 · 칼로리)를 받아 미리 보기로 보여 주고, 이용자가 「등록」을 눌러야 「사료 정보」(S.foods)에 더함.
+   이미 같은 이름이 있으면 더하지 않고(고치지도 않음), 등록 뒤에는 첫 사료를 이 창에 채워 급여량만 넣고 「기록하기」를 누르면 되게 함. 급여 기록은 저절로 만들지 않음. */
 const FEED_TYPES = ['사료', '간식', '습식', '수제', '영양제', '약'], FEED_UNITS = ['g', 'ml', '개', '스푼', '캡슐'];
+const feedToFood = t => t === '습식' ? '습식' : (t === '간식' || t === '수제') ? '간식' : t === '사료' ? '건식' : '기타';
+const foodToFeed = (t, cur) => t === '건식' ? '사료' : t === '습식' ? '습식' : t === '간식' ? '간식' : cur;
 let feedAiRows = [];
-function feedToday() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function feedAiPrompt(type) {
-  const nm = (S.pet && S.pet.name) || '우리 아이';
   return [
-    '반려동물 「' + nm + '」에게 준 먹을거리 기록을 정리해 주시길 바랍니다.',
-    '함께 올린 자료는 보호자가 이미 준 것을 기록하려고 올린 것입니다. 상품 사진 · 포장지 · 영수증만 있어도 준 것으로 보고 한 줄로 만들고, 빈 배열로 답하지 않습니다.',
-    '적힌 것만 옮기고, 자료에 없는 양 · 단위 · 메모는 짐작해서 채우지 말고 비워 두시길 바랍니다.',
+    '반려동물 사료 · 간식의 포장 정보를 정리해 주시길 바랍니다.',
+    '함께 올린 사진 · 성분표 · 상품 페이지에 적힌 것만 옮기고, 적혀 있지 않은 칸은 짐작하지 말고 비워 두시길 바랍니다.',
     '',
-    '[출력] 설명 없이 JSON 배열 하나만 출력합니다. 한 번 준 것이 한 줄입니다.',
+    '[출력] 설명 없이 JSON 배열 하나만 출력합니다. 상품 하나가 한 줄입니다.',
     '[칸]',
-    '- 급여시간: YYYY-MM-DD HH:MM (필수. 날짜를 모르면 ' + feedToday() + ', 시각을 모르면 12:00)',
-    '- 급여항목: 준 것의 이름 (필수. 상품 이름이 있으면 그대로)',
-    '- 종류: ' + FEED_TYPES.join(' / ') + ' 가운데 하나 (모르면 「' + type + '」)',
-    '- 양: 숫자만 (모르면 비움)',
-    '- 단위: ' + FEED_UNITS.join(' / ') + ' 가운데 하나 (모르면 비움)',
-    '- 메모: 먹은 뒤 반응 · 남긴 양 같은 덧붙일 말 (없으면 비움)',
+    '- 이름: 상품 이름 (필수. 포장에 적힌 그대로)',
+    '- 종류: 건식 / 습식 / 간식 / 기타 가운데 하나 (모르면 「' + feedToFood(type) + '」)',
     '- 제조사: 포장에 적힌 회사 · 브랜드 이름 (없으면 비움)',
-    '- 원재료: 포장 성분표의 원재료명을 적힌 순서 그대로 쉼표로 이어서 (괄호 속 함량 표기도 그대로, 없으면 비움)',
+    '- 원재료: 원재료명을 적힌 순서 그대로 쉼표로 이어서 (괄호 속 함량 표기도 그대로, 없으면 비움)',
     '- 총중량: 포장 전체 무게, g 숫자만 (kg이면 g으로 바꿔서, 없으면 비움)',
-    '- 칼로리: 포장에 적힌 1kg당 칼로리, kcal/kg 숫자만 (100g당이면 10을 곱해서, 없으면 비움)',
+    '- 칼로리: 1kg당 칼로리, kcal/kg 숫자만 (100g당이면 10을 곱해서, 없으면 비움)',
+    '- 수분: 수분 함량 %, 숫자만 (없으면 비움)',
     '',
-    '[예시] [{"급여시간":"2026-11-20 15:30","급여항목":"(예시) 닭가슴살 육포","종류":"간식","양":2,"단위":"개","메모":"산책 뒤","제조사":"","원재료":"닭가슴살, 글리세린","총중량":100,"칼로리":3200}]',
+    '[예시] [{"이름":"(예시) 닭고기 사료","종류":"건식","제조사":"","원재료":"닭고기, 현미, 귀리","총중량":2000,"칼로리":3800,"수분":10}]',
     '',
-    '[주의] 이름 · 전화번호 · 주소 같은 개인정보는 넣지 않습니다. 약은 먹인 기록만 옮기고, 양을 새로 권하지 않습니다.'
+    '[주의] 이름 · 전화번호 · 주소 같은 개인정보는 넣지 않습니다.'
   ].join('\n');
 }
 function feedAiRead() {
@@ -1057,37 +1057,25 @@ function feedAiRead() {
   const B = window.DS_PET_BULK;
   const parsed = B && B.parseInput ? B.parseInput(txt) : { objects: [] };
   const pick = (o, ks) => { for (const k of ks) if (o[k] != null && String(o[k]).trim() !== '') return String(o[k]).trim(); return ''; };
-  const have = {}; (S.logs || []).forEach(l => { have[String(l.ts).slice(0, 16) + '|' + String(l.name || '').trim()] = 1; });
+  const num = v => { const x = Number(String(v || '').replace(/[^\d.]/g, '')); return x > 0 ? x : 0; };
+  const seen = {};
   feedAiRows = (parsed.objects || []).map(o => {
-    const name = pick(o, ['급여항목', '이름', 'name', 'item']);
-    const tsRaw = pick(o, ['급여시간', '날짜·시간', '날짜', 'ts', 'time']);
-    const m = tsRaw.match(/(\d{4})[-.\/](\d{1,2})[-.\/](\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?/);
-    if (!name || !m) return null;
-    const d = new Date(+m[1], +m[2] - 1, +m[3], m[4] != null ? +m[4] : 12, m[5] != null ? +m[5] : 0, 0, 0);
-    let type = pick(o, ['종류', 'type', 'kind']); if (FEED_TYPES.indexOf(type) < 0) type = sheetType;
-    let unit = pick(o, ['단위', 'unit']); if (FEED_UNITS.indexOf(unit) < 0) unit = 'g';
-    const amtS = pick(o, ['양', '급여량', 'amount']).replace(/[^\d.]/g, '');
-    let ing = pick(o, ['원재료', '성분', '원재료명', 'ingredients']), maker = pick(o, ['제조사', '브랜드', 'brand', 'maker']);
-    if (!ing) { const kn = knownIng(name); if (kn) { ing = kn.ingredients; maker = maker || kn.brand; } }
-    const rec = { id: uid(), ts: d.toISOString(), type, name, brand: maker, amount: amtS ? Number(amtS) : 0, unit, ingredients: ing, note: pick(o, ['메모', 'memo', 'note']), reaction: [], risk: 0 };
-    const an = analyzeIngredients(ing || name); rec.risk = Math.round(an.pct * 0.9);
-    /* 처음 보는 사료 · 간식: 포장 정보(원재료 · 총중량 · 칼로리)가 있으면 「사료 정보」에도 등록할지 미리보기에서 묻습니다(기본 켬, 이용자가 끌 수 있음) */
-    const num = v => { const x = Number(String(v || '').replace(/[^\d.]/g, '')); return x > 0 ? x : 0; };
-    const tg = num(pick(o, ['총중량', 'totalG'])), kk = num(pick(o, ['칼로리', 'kcal', 'kcal/kg']));
-    const known = (S.foods || []).some(f => String(f.name || '').trim() === name);
+    const name = pick(o, ['이름', '상품명', '사료명', '급여항목', 'name']);
+    if (!name || seen[name]) return null; seen[name] = 1;
+    let type = pick(o, ['종류', 'type']); if (['건식', '습식', '간식', '기타'].indexOf(type) < 0) type = FEED_TYPES.indexOf(type) >= 0 ? feedToFood(type) : feedToFood(sheetType);
+    const tg = num(pick(o, ['총중량', 'totalG', '중량'])), kk = num(pick(o, ['칼로리', 'kcal', 'kcal/kg'])), mo = pick(o, ['수분', 'moisture']).replace(/[^\d.]/g, '');
     const pg = tg && kk ? Math.round(kk / 1000 * 100) / 100 : 0;
-    if (!known && pg) rec._food = { name, maker, ingredients: ing, type: type === '습식' ? '습식' : type === '간식' ? '간식' : type === '사료' ? '건식' : '기타', totalG: tg, totalKcal: Math.round(tg * kk / 1000), perG: pg, moisture: null, memo: '' };
-    const k = dtLocal(d).replace('T', ' ').slice(0, 16);
-    rec._dup = !!have[d.toISOString().slice(0, 16) + '|' + name];
-    rec._when = k;
-    return rec;
+    return { name, maker: pick(o, ['제조사', '브랜드', 'brand', 'maker']), type, ingredients: pick(o, ['원재료', '원재료명', '성분', 'ingredients']), totalG: tg, totalKcal: tg && kk ? Math.round(tg * kk / 1000) : 0, perG: pg, moisture: mo !== '' && Number(mo) <= 100 ? Number(mo) : null,
+      _have: (S.foods || []).some(f => String(f.name || '').trim() === name) };
   }).filter(Boolean);
   const box = $('#ql-ai-prev'); if (!box) return;
-  if (!feedAiRows.length) { box.innerHTML = '<p class="tiny" style="margin:10px 0 0;color:var(--warn,var(--ink-2))">읽을 수 있는 기록이 없습니다. AI가 돌려준 결과를 그대로 붙여 넣었는지 확인해 주시길 바랍니다.</p>'; return; }
-  const n = feedAiRows.filter(r => !r._dup).length;
+  if (!feedAiRows.length) { box.innerHTML = '<p class="tiny" style="margin:10px 0 0;color:var(--warn,var(--ink-2))">읽을 수 있는 사료 정보가 없습니다. AI가 돌려준 결과를 그대로 붙여 넣었는지 확인해 주시길 바랍니다.</p>'; return; }
+  const n = feedAiRows.filter(r => r.perG && !r._have).length;
   box.innerHTML = '<div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px">'
-    + feedAiRows.map((r, i) => `<label style="display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:13px;line-height:1.5"><input type="checkbox" data-fa="${i}" ${r._dup ? '' : 'checked'} style="margin-top:3px;accent-color:var(--ink)"><span><b>${esc(r.name)}</b> · ${esc(r.type)}${r.amount ? ' · ' + r.amount + esc(r.unit) : ''}<br><span style="color:var(--ink-3);font-family:var(--mono);font-size:12px">${esc(r._when)}${r._dup ? ' · 이미 있는 기록' : ''}${r.note ? ' · ' + esc(r.note) : ''}</span>${r.ingredients ? '<br><span style="color:var(--ink-3);font-size:12px">원재료 ' + esc(r.ingredients.length > 60 ? r.ingredients.slice(0, 60) + '…' : r.ingredients) + '</span>' + feedAiHits(r.ingredients) : ''}</span></label>${r._food ? `<label style="display:flex;gap:8px;align-items:center;padding:0 0 6px 28px;font-size:12.5px;color:var(--ink-2)"><input type="checkbox" data-faf="${i}" checked style="accent-color:var(--ink)">사료 정보에도 등록 · 1g당 ${r._food.perG}kcal</label>` : ''}`).join('')
-    + `<button class="btn btn-primary" style="width:100%;margin-top:10px" data-act="feed-ai-save">이대로 저장 (${n}건)</button></div>`;
+    + feedAiRows.map((r, i) => `<label style="display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:13px;line-height:1.5"><input type="checkbox" data-fa="${i}" ${r.perG && !r._have ? 'checked' : 'disabled'} style="margin-top:3px;accent-color:var(--ink)"><span><b>${esc(r.name)}</b> · ${esc(r.type)}${r.maker ? ' · ' + esc(r.maker) : ''}`
+      + `<br><span style="font-size:12px;color:var(--ink-3)">${r._have ? '이미 등록한 사료입니다' : r.perG ? '1g당 ' + r.perG + 'kcal' + (r.totalG ? ' · 총 ' + Number(r.totalG).toLocaleString('ko-KR') + 'g' : '') : '총중량 · 칼로리가 없어 등록하지 않습니다'}</span>`
+      + (r.ingredients ? feedAiHits(r.ingredients) : '') + '</span></label>').join('')
+    + `<button class="btn btn-primary" style="width:100%;margin-top:10px" data-act="feed-ai-save">${n ? '등록하고 이 창에 채우기 (' + n + '개)' : '이 창에 채우기'}</button></div>`;
 }
 function feedAiHits(ing) {
   let an = null; try { an = analyzeIngredients(ing); } catch (e) { return ''; }
@@ -1095,14 +1083,16 @@ function feedAiHits(ing) {
   return '<br><span style="font-size:12px;color:var(--warn,var(--ink))"><b>알러지 목록과 겹침</b> · ' + an.hits.slice(0, 4).map(h => esc(h.label)).join(' · ') + (an.hits.length > 4 ? ' 외 ' + (an.hits.length - 4) + '개' : '') + '</span>';
 }
 function feedAiSave() {
-  const picks = $$('#ql-ai-prev [data-fa]').filter(b => b.checked).map(b => feedAiRows[+b.dataset.fa]).filter(Boolean);
-  if (!picks.length) { toast('저장할 기록을 골라 주시길 바랍니다'); return; }
-  const foodOn = {}; $$('#ql-ai-prev [data-faf]').forEach(b => { if (b.checked) foodOn[b.dataset.faf] = 1; });
-  let nf = 0;
-  feedAiRows.forEach((r, i) => { if (!r._food || !foodOn[i]) return; S.foods = S.foods || []; if (S.foods.some(f => String(f.name || '').trim() === r._food.name)) return; S.foods.push(Object.assign({ id: uid() }, r._food)); nf++; });
-  picks.forEach(r => { const rec = Object.assign({}, r); delete rec._dup; delete rec._when; delete rec._food; try { if (window.DS_PET_INTAKE) window.DS_PET_INTAKE.linkLog(rec); } catch (e) {} S.logs.push(rec); });
-  lastSavedId = null; feedAiRows = [];
-  closeSheet(); render(); toast(picks.length + '건을 기록했습니다' + (nf ? ' · 사료 정보 ' + nf + '개 등록' : ''));
+  if (!feedAiRows.length) return;
+  const picks = $$('#ql-ai-prev [data-fa]').filter(b => b.checked && !b.disabled).map(b => feedAiRows[+b.dataset.fa]).filter(Boolean);
+  let nf = 0; S.foods = S.foods || [];
+  picks.forEach(r => { if (S.foods.some(f => String(f.name || '').trim() === r.name)) return; const f = Object.assign({ id: uid() }, r); delete f._have; f.memo = ''; S.foods.push(f); nf++; });
+  const first = picks[0] || feedAiRows[0];
+  if (nf) save();
+  /* 첫 사료를 이 창에 채움 — 급여 기록은 이용자가 양을 넣고 「기록하기」를 눌러야 저장 */
+  logSheet({ name: first.name, type: foodToFeed(first.type, sheetType), brand: first.maker, ingredients: first.ingredients, unit: 'g' });
+  feedAiRows = [];
+  toast(nf ? '사료 정보 ' + nf + '개를 등록했습니다. 양을 넣고 「기록하기」를 누르시길 바랍니다' : '이 창에 채웠습니다. 양을 넣고 「기록하기」를 누르시길 바랍니다');
 }
 
 function humanError(m) {
@@ -2966,6 +2956,11 @@ document.addEventListener('click', (e) => {
     case 'fill': {
       const l = S.logs.find(x => x.id === el.dataset.id);
       if (l) logSheet({ name: l.name, type: l.type, amount: l.amount, unit: l.unit, ingredients: l.ingredients, brand: l.brand, reaction: l.reaction });
+      break;
+    }
+    case 'fill-food': {
+      const f = (S.foods || []).find(x => x.id === el.dataset.v);
+      if (f) logSheet({ name: f.name, type: foodToFeed(f.type, sheetType), brand: f.maker, ingredients: f.ingredients, unit: 'g' });
       break;
     }
     case 'save-log': saveLogFromSheet(); break;

@@ -1,3 +1,8 @@
+## v3.53.448 — Add new food and treats with an AI prompt (2026-11-24)
+
+- In the feeding form, use “Add food or treats with an AI prompt” to save food details from a bag or label photo. What you add is filled into the form right away.
+- Saved food and treats now appear at the top of the feeding form so you can pick them quickly.
+
 ## v3.53.447 — Comments on shared savings (2026-11-23)
 
 - Each shared savings goal now has a comment bubble. Members can leave comments and @mention each other.

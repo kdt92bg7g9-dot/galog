@@ -125,16 +125,17 @@ def pet(pg):
         pg.evaluate("id => { var b = document.createElement('button'); b.setAttribute('data-act','del-log'); b.setAttribute('data-id', id); document.body.appendChild(b); b.click(); b.remove(); }", lid2); pg.wait_for_timeout(500)
         ok(S, '삭제 확인에서 「취소」면 안 지움', pg.evaluate("id => S.logs.some(function(x){return x.id===id})", lid2))
 
-    # AI 명령어로 한꺼번에: 사료 봉투(원재료 · 총중량 · 칼로리)가 담긴 결과 → 급여 기록 + 사료 정보 등록(2026-11-23)
+    # AI 명령어로 사료 · 간식 등록(2026-11-24 — 급여 기록이 아니라 사료 정보): 봉투 정보 → 사료 정보 등록 + 창에 채움 → 양을 넣고 「기록하기」
     pg.evaluate("() => { try { closeSheet(); } catch (e) {} logSheet({}); }"); pg.wait_for_timeout(600)
     pg.evaluate("() => { var d = document.getElementById('ql-ai'); if (d) d.style.display = 'block'; }")
-    pg.fill('#ql-ai-paste', '[{"급여시간":"2026-11-23 08:00","급여항목":"(시험) 새 사료","종류":"사료","양":30,"단위":"g","메모":"","제조사":"(시험) 회사","원재료":"닭고기, 현미, 닭지방","총중량":2000,"칼로리":3600}]')
+    pg.fill('#ql-ai-paste', '[{"이름":"(시험) 새 사료","종류":"건식","제조사":"(시험) 회사","원재료":"닭고기, 현미, 닭지방","총중량":2000,"칼로리":3600}]')
     pg.click('[data-act="feed-ai-read"]'); pg.wait_for_timeout(500)
-    ok(S, 'AI 결과 읽기 · 사료 정보 등록 묻기', pg.evaluate("() => !!document.querySelector('#ql-ai-prev [data-fa]') && !!document.querySelector('#ql-ai-prev [data-faf]')"))
-    nf0 = pg.evaluate("() => (S.foods || []).length")
+    ok(S, 'AI 결과 읽기 · 등록 전 미리 보기', pg.evaluate("() => !!document.querySelector('#ql-ai-prev [data-fa]:checked')"))
+    nf0 = pg.evaluate("() => (S.foods || []).length"); nl0 = n()
     pg.click('[data-act="feed-ai-save"]'); pg.wait_for_timeout(900)
-    ok(S, 'AI 결과 저장 · 원재료가 기록에 남음', pg.evaluate("() => S.logs.some(function (l) { return l.name === '(시험) 새 사료' && /닭고기/.test(l.ingredients || '') && l.brand === '(시험) 회사'; })"))
-    ok(S, 'AI 결과 저장 · 사료 정보 1개 등록(1g당 3.6kcal) · 급여 칼로리 계산', pg.evaluate("n => { var f = (S.foods || []).filter(function (x) { return x.name === '(시험) 새 사료'; })[0]; var l = S.logs.filter(function (x) { return x.name === '(시험) 새 사료'; })[0]; return (S.foods || []).length === n + 1 && f && f.perG === 3.6 && f.totalKcal === 7200 && l && l.foodId === f.id && Math.round(l.kcal) === 108; }", nf0))
+    ok(S, 'AI 결과 등록 · 사료 정보 1개(1g당 3.6kcal) · 급여 기록은 저절로 안 만듦 · 창에 채움', pg.evaluate("a => { var f = (S.foods || []).filter(function (x) { return x.name === '(시험) 새 사료'; })[0]; return (S.foods || []).length === a[0] + 1 && f && f.perG === 3.6 && f.totalKcal === 7200 && S.logs.length === a[1] && document.getElementById('ql-name').value === '(시험) 새 사료' && /닭고기/.test(document.getElementById('ql-ing').value); }", [nf0, nl0]))
+    pg.fill('#ql-amt', '30'); pg.evaluate("() => { var u = document.getElementById('ql-unit'); if (u) u.value = 'g'; }"); pg.click('[data-act="save-log"]'); pg.wait_for_timeout(900)
+    ok(S, '채운 창으로 기록 · 원재료 · 제조사가 남고 칼로리 계산', pg.evaluate("() => { var f = (S.foods || []).filter(function (x) { return x.name === '(시험) 새 사료'; })[0]; var l = S.logs.filter(function (x) { return x.name === '(시험) 새 사료'; })[0]; return !!(f && l && /닭고기/.test(l.ingredients || '') && l.brand === '(시험) 회사' && l.foodId === f.id && Math.round(l.kcal) === 108); }"))
 
     pg.evaluate("() => { try { closeSheet(); } catch (e) {} logSheet({}); }"); pg.wait_for_timeout(600)
     pg.fill('#ql-name', '(시험) 새 사료'); pg.fill('#ql-amt', '20'); pg.click('[data-act="save-log"]'); pg.wait_for_timeout(900)
