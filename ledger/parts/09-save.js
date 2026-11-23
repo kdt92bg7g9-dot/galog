@@ -263,7 +263,7 @@
     } catch (er) { S.busy = false; btn.disabled = false; btn.removeAttribute('data-sure'); render(); toast((er && er.message && /[가-힣]/.test(er.message)) ? er.message : '삭제하지 못했습니다'); }
   }
   async function endFixed(btn) {
-    if (!btn.getAttribute('data-sure')) { btn.setAttribute('data-sure', '1'); btn.textContent = '한 번 더 누르면 합계에서 제외합니다'; return; }
+    if (!btn.getAttribute('data-sure')) { btn.setAttribute('data-sure', '1'); var sp0 = btn.querySelector('span'); (sp0 || btn).textContent = '한 번 더 누르면 합계에서 제외합니다'; return; }
     var a = X.assets.filter(function (x) { return x.id === S.edit; })[0]; if (!a || S.busy) return; S.busy = true;
     var v = JSON.parse(JSON.stringify(a)); v.status = 'closed'; v.closedAt = TODAY; v.closedMethod = a.category === 'loan' ? 'loan_payoff' : 'sub_end'; v.updatedAt = new Date().toISOString(); if (a.category === 'loan') v.remainingPrincipal = 0;
     try { await syncOp('assets', a.id, v); Object.assign(a, v); S.busy = false; closeSheet(); render(); toast('합계에서 제외했습니다'); }

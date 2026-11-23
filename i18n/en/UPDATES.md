@@ -1,3 +1,7 @@
+## v3.53.439 — Cleaner fixed cost editor (2026-11-23)
+
+- The “Amount changes monthly” and “End” actions in the fixed cost editor are now easy-to-read row buttons.
+
 ## v3.53.438 — Tap a badge for details (2026-11-23)
 
 - Tap the Notes badge on a walk to see what was recorded on that walk. The visit count in vet visit insights now opens your visit records.

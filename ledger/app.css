@@ -419,3 +419,6 @@ html[data-semteo][data-ds-theme="dark"] .fab{color:#141019}
 .shact[data-sure="1"],.shact.del[data-sure="1"]{background:var(--u-soft)}
 .mvok{display:block;margin-top:2px;font-size:13px;font-weight:700;color:var(--u-acc)}
 [data-mvrecto][data-ok="1"]{border-color:var(--u-acc);background:var(--u-soft)}
+.shact span small.shsub{display:block;margin-top:2px;font-size:12.5px;font-weight:500;color:var(--u-mid)}
+.shact.del span{text-align:center}
+.shact.del span small.shsub{color:var(--u-mid)}

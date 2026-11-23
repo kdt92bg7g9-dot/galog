@@ -2667,7 +2667,7 @@
   /* 매월 같은 고정비 → 매월 변동. 지금 금액이 있으면 그 값을 첫 내역으로 남깁니다(없는 값은 지어내지 않음). */
   async function histConvert(btn) {
     var a = X.assets.filter(function (x) { return x.id === S.edit; })[0]; if (!a || S.busy) return;
-    if (btn.getAttribute('data-sure') !== '1') { btn.setAttribute('data-sure', '1'); btn.textContent = '한 번 더 누르면 매월 변동으로 바꿉니다 · 지금 금액 ' + W(+a.purchasePrice || 0) + '이 첫 내역으로 남습니다'; return; }
+    if (btn.getAttribute('data-sure') !== '1') { btn.setAttribute('data-sure', '1'); var sp1 = btn.querySelector('span'); (sp1 || btn).textContent = '한 번 더 누르면 매월 변동으로 바꿉니다 · 지금 금액 ' + W(+a.purchasePrice || 0) + '이 첫 내역으로 남습니다'; return; }
     var p = +a.purchasePrice || 0, d = a.purchaseDate && okDate(a.purchaseDate) && !a.purchaseDateUnknown && a.purchaseDate <= TODAY ? a.purchaseDate : TODAY;
     var v = JSON.parse(JSON.stringify(a)); v.amountVariability = 'variable'; v.amountHistory = (p > 0 && (!a.billingCycle || a.billingCycle === 'monthly')) ? (function () { var o = {}; o[d] = Math.round(p); return o; })() : {}; v.updatedAt = new Date().toISOString(); v.updatedBy = UID;
     S.busy = true; try { await syncOp('assets', a.id, v); Object.assign(a, v); S.busy = false; editFixed(a.id); render(); toast('매월 변동으로 바꿨습니다. 낸 금액을 날짜별로 쌓아 가시길 바랍니다'); }
@@ -2728,10 +2728,10 @@
       + '<div class="grid2">' + F('fAmt', '1회 결제 금액', numIn('fAmt', a && a.purchasePrice)) + F('fCycle', '주기', sel('fCycle', CYCLES, a && a.billingCycle || 'monthly')) + '</div>'
       + '<div class="grid2">' + F('fDay', '결제일', numIn('fDay', a && a.billingDay, '1~31')) + F('fStart', '시작일', '<input id="fStart" type="date" value="' + esc(a && a.purchaseDate || '') + '">') + '</div>'
       + (!a ? F('fVarNew', '금액이 달마다 다릅니까?', sel('fVarNew', [['same', '매달 같음 (통신비 · 구독료 등)'], ['variable', '매달 다름 (관리비 · 가스비 · 전기료 등)']], 'same')) + '<span class="sub">「매달 다름」을 고르면 지금 넣은 금액이 오늘 날짜의 첫 내역이 되고, 다음부터 낸 금액을 날짜별로 쌓습니다.</span>'
-        : (!a.contractMonths && (!a.billingCycle || a.billingCycle === 'monthly') ? '<button type="button" class="lnk" data-hconv="1" data-ds-new="2026-11-20" style="align-self:center">관리비 · 전기료처럼 매달 금액이 다르면 · 매월 변동으로 바꾸고 내역 쌓기</button>' : ''));
+        : (!a.contractMonths && (!a.billingCycle || a.billingCycle === 'monthly') ? '<div class="shrow"><button type="button" class="shact" data-hconv="1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l5-5 4 3 7-8"/></svg><span>매달 금액이 달라요<small class="shsub">관리비 · 전기료처럼 달마다 기록</small></span><i aria-hidden="true">›</i></button></div>'   /* 2026-11-23 대표 지적: 한 줄로 넘치던 긴 글자 단추 → 줄 단추 + 작은 설명 */ : ''));
     openSheet('<span class="grip"></span><div class="sh-h"><b>' + (kind === 'loan' ? '대출' : '고정비') + (a ? ' 수정' : ' 추가') + '</b>' + XB + '</div>' + body
       + '<input type="hidden" id="fKindA" value="' + kind + '"><input type="hidden" id="fVar" value="' + (v || '') + '">'
-      + '<button type="button" class="btn" data-upd="fixed">저장</button>' + (a ? '<button type="button" class="lnk" data-endfixed="1" style="align-self:center;color:var(--u-err)">' + (kind === 'loan' ? '상환 완료 (합계에서 제외)' : '종료 (합계에서 제외)') + '</button>' : ''));
+      + '<button type="button" class="btn" data-upd="fixed">저장</button>' + (a ? '<div class="shrow"><button type="button" class="shact del" data-endfixed="1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M8.5 12h7"/></svg><span>' + (kind === 'loan' ? '상환 완료' : '그만 내요 · 종료') + '<small class="shsub">합계에서 빠지고 기록은 남습니다</small></span></button></div>' : ''));
   }
   function editAsset(id) {
     var a = id ? X.assets.filter(function (x) { return x.id === id; })[0] : null; if (id && !a) return; S.edit = id || null;
@@ -3254,7 +3254,7 @@
     } catch (er) { S.busy = false; btn.disabled = false; btn.removeAttribute('data-sure'); render(); toast((er && er.message && /[가-힣]/.test(er.message)) ? er.message : '삭제하지 못했습니다'); }
   }
   async function endFixed(btn) {
-    if (!btn.getAttribute('data-sure')) { btn.setAttribute('data-sure', '1'); btn.textContent = '한 번 더 누르면 합계에서 제외합니다'; return; }
+    if (!btn.getAttribute('data-sure')) { btn.setAttribute('data-sure', '1'); var sp0 = btn.querySelector('span'); (sp0 || btn).textContent = '한 번 더 누르면 합계에서 제외합니다'; return; }
     var a = X.assets.filter(function (x) { return x.id === S.edit; })[0]; if (!a || S.busy) return; S.busy = true;
     var v = JSON.parse(JSON.stringify(a)); v.status = 'closed'; v.closedAt = TODAY; v.closedMethod = a.category === 'loan' ? 'loan_payoff' : 'sub_end'; v.updatedAt = new Date().toISOString(); if (a.category === 'loan') v.remainingPrincipal = 0;
     try { await syncOp('assets', a.id, v); Object.assign(a, v); S.busy = false; closeSheet(); render(); toast('합계에서 제외했습니다'); }
