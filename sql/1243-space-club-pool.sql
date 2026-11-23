@@ -197,34 +197,8 @@ begin
   on conflict do nothing;
   return jsonb_build_object('ok', true, 'id', lid);
 end $$;
-create or replace function public.ds_give_shared()
-returns table (link_id uuid, entry_id uuid, owner_id uuid, owner_name text, kind text, kind_label text, direction text, amount bigint, event_date date, memo text)
-language sql stable security definer set search_path to 'public', 'pg_temp' as $$
-  select l.id, e.id, l.owner_id, left(public._ds_disp(l.owner_id), 30), e.kind,
-         case when e.kind = 'etc' and e.kind_label = '빌린 돈' then '빌려준 돈'
-              when e.kind = 'etc' and e.kind_label = '빌려준 돈' then '빌린 돈'
-              when e.kind = 'etc' and e.kind_label = '대신 낸 돈' then '빌린 돈'
-              else e.kind_label end,
-         case when e.direction = 'in' then 'out' else 'in' end,
-         e.amount, e.event_date, e.memo
-    from public.ds_give_links l join public.envelope_entries e on e.id = l.entry_id
-   where l.peer_id = auth.uid() and l.status = 'accepted'
-   order by e.event_date desc limit 2000;
-$$;
-
--- 기록한 사람: 내 기록을 누구와 함께 보는지
-create or replace function public.ds_give_my_links()
-returns table (entry_id uuid, peer_id uuid, peer_name text, status text)
-language sql stable security definer set search_path to 'public', 'pg_temp' as $$
-  select l.entry_id, l.peer_id, left(public._ds_disp(l.peer_id), 30), l.status
-    from public.ds_give_links l where l.owner_id = auth.uid() order by l.created_at desc limit 3000;
-$$;
-
-revoke all on function public.ds_give_people(), public.ds_give_share(uuid, uuid), public.ds_give_requests(), public.ds_give_respond(uuid, boolean), public.ds_give_shared(), public.ds_give_my_links() from public, anon;
-grant execute on function public.ds_give_people(), public.ds_give_share(uuid, uuid), public.ds_give_requests(), public.ds_give_respond(uuid, boolean), public.ds_give_shared(), public.ds_give_my_links() to authenticated;
-
-commit;
-
+revoke all on function public.ds_give_share(uuid, uuid) from public, anon;
+grant execute on function public.ds_give_share(uuid, uuid) to authenticated;
 
 commit;
 
