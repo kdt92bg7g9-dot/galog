@@ -1,3 +1,8 @@
+## v3.53.416 — Notifications · feeding records (2026-11-23)
+
+- On the Ledger and Baby screens, tapping the bell now shows notifications right where you are.
+- The pet feeding record window now shows what you gave recently for each type, and you can add many records at once with an AI prompt.
+
 ## v3.53.415 — Report and block comments, phone reminders (2026-11-23)
 
 - You can now report or block other people's comments. In the phone app, you can turn on a daily record reminder and pet medication reminders (scheduled on your phone only).

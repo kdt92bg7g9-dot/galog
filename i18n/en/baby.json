@@ -18,5 +18,10 @@
  "AI로 한 번에 입력": "Bulk entry with AI",
  "<ol class=\"bb-steps\"><li><b>명령어 복사</b><span>아래 단추를 누릅니다</span></li><li><b>AI 도구에 첨부</b><span>쓰던 엑셀 · 메모 · 사진과 복사한 명령어를 함께 AI 도구에 첨부합니다</span></li><li><b>결과 붙여 넣기</b><span>AI가 돌려준 결과를 붙여 넣고 「확인 후 입력」을 누릅니다</span></li></ol>": "<ol class=\"bb-steps\"><li><b>Copy the prompt</b><span>Tap the button below</span></li><li><b>Attach to an AI tool</b><span>Attach your spreadsheet, notes or photos together with the copied prompt</span></li><li><b>Paste the result</b><span>Paste the AI's result and tap “Review and enter”</span></li></ol>",
  "<div id=\"bbBulkSum\"></div><button type=\"button\" class=\"btn sp\" data-bulkcheck=\"1\">확인 후 입력</button>": "<div id=\"bbBulkSum\"></div><button type=\"button\" class=\"btn sp\" data-bulkcheck=\"1\">Review and enter</button>",
- "건 등록</button>": " entries</button>"
+ "건 등록</button>": " entries</button>",
+ "육아 | 가록": "Baby | Galog",
+ "육아 — 다른 서비스로 바꾸기": "Baby — switch to another service",
+ "<span aria-hidden=\"true\">ㄷㅂ</span><i aria-hidden=\"true\"></i><small class=\"lgt\" aria-hidden=\"true\" style=\"display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;background:var(--u-soft,rgba(168,67,47,.1));color:var(--u-acc,#A8432F);font-size:11px;font-weight:800;letter-spacing:0;line-height:1.5;vertical-align:middle\">육아</small>": "<span aria-hidden=\"true\">Care</span><i aria-hidden=\"true\"></i><small class=\"lgt\" aria-hidden=\"true\" style=\"display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;background:var(--u-soft,rgba(168,67,47,.1));color:var(--u-acc,#A8432F);font-size:11px;font-weight:800;letter-spacing:0;line-height:1.5;vertical-align:middle\">Baby</small>",
+ "육아 메뉴": "Baby menu",
+ "육아 기록은 지금 이 기기에만 저장됩니다. 2026년 12월 20일부터는 따로 동의하시면 계정에도 저장되어, 여러 기기와 초대한 가족이 함께 보실 수 있습니다. 그 전까지는 휴대폰을 바꾸거나 브라우저 기록을 지우면 기록이 사라질 수 있으니, 「파일로 내려받기」로 백업해 두시길 바랍니다.": "Baby records are stored only on this device for now. From December 20, 2026, if you agree separately, they can also be saved to your account so you can view them on other devices and with invited family. Until then, records may be lost if you change phones or clear your browser data, so please back them up with \"Download as file\"."
 }

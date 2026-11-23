@@ -923,10 +923,6 @@ let sheetType = '사료';
 function logSheet(preset) {
   const p = preset || {};
   const lastLog = S.logs.slice().sort((a, b) => new Date(b.ts) - new Date(a.ts))[0];
-  const recent = [];
-  S.logs.slice().sort((a, b) => new Date(b.ts) - new Date(a.ts)).forEach(l => {
-    if (!recent.find(r => r.name === l.name) && recent.length < 4) recent.push(l);
-  });
   const edit = p.edit || null;
   sheetType = p.type || (edit ? edit.type : '사료');
   const amt = p.amount != null ? p.amount : (edit ? edit.amount : (lastLog ? lastLog.amount : 40));
@@ -942,9 +938,7 @@ function logSheet(preset) {
     <button class="icon-btn" style="margin-left:2px" data-act="close-sheet">✕</button>
   </div>
   <div class="sheet-body">
-    ${!edit && recent.length ? `<div class="quick-chips" style="margin-bottom:12px">
-      ${recent.map(l => `<button class="qc" data-act="fill" data-id="${l.id}">${l.risk >= 40 ? '<span class="r"></span>' : ''}${esc(l.name)}</button>`).join('')}
-    </div>` : ''}
+    ${!edit ? `<div id="ql-recent" style="margin-bottom:12px">${recentFeedHtml(sheetType)}</div>` : ''}
     <input type="hidden" id="ql-edit" value="${edit ? edit.id : ''}">
     <input type="hidden" id="ql-type-val" value="${esc(sheetType)}">
     <div class="field">
@@ -978,6 +972,15 @@ function logSheet(preset) {
     </div>
 
     <button class="linkbtn" style="margin-top:14px;display:inline-block" data-act="toggle-detail">＋ 상세 입력 (브랜드 · 성분 · 반응)</button>
+    ${!edit ? `<button class="linkbtn" style="margin-top:10px;display:block" data-act="feed-ai-toggle" data-ds-new="2026-11-23">＋ AI 명령어로 한꺼번에 등록</button>
+    <div id="ql-ai" style="display:none;margin-top:10px;padding:14px;border:1px solid var(--line);border-radius:14px">
+      <p class="tiny" style="margin:0 0 10px;color:var(--ink-2);line-height:1.6">메모 · 영수증 · 사진을 AI 도구에 올리고 아래 명령어를 함께 넣으면, 급여 기록으로 정리해 줍니다. 돌려받은 결과를 붙여 넣으면 저장 전에 한 번 보여 드립니다.</p>
+      <div class="chip-wrap"><button class="chip" data-act="feed-ai-copy">명령어 복사</button></div>
+      <textarea class="textarea" id="ql-ai-paste" placeholder='AI가 돌려준 결과를 여기에 붙여 넣습니다' style="min-height:80px;margin-top:10px;font-family:var(--mono);font-size:12px"></textarea>
+      <button class="btn btn-line btn-sm" style="margin-top:8px" data-act="feed-ai-read">결과 읽기</button>
+      <div id="ql-ai-prev"></div>
+      <p class="tiny" style="margin:10px 0 0;color:var(--ink-3);line-height:1.6">복사한 명령어와 올린 자료는 가록이 아니라 내가 고른 AI 서비스로 보내지며, 그 서비스의 정책을 따릅니다.</p>
+    </div>` : ''}
     <div id="ql-detail" style="display:${edit || p.ingredients ? 'block' : 'none'};margin-top:12px">
       <div class="grid2">
         <div class="field"><label>브랜드</label><input class="input" id="ql-brand" placeholder="예: ○○사료" value="${esc(edit ? edit.brand : (p.brand || ''))}"></div>
@@ -1002,6 +1005,79 @@ function logSheet(preset) {
     <button class="btn btn-primary" style="flex:1" data-act="save-log">${edit ? '수정 저장' : '기록하기'}</button>
   </div>`);
   setTimeout(() => { const el = $('#ql-name'); if (el && !nm) el.focus(); }, 260);
+}
+
+/* 급여 기록 창 — 「최근 준 ○○」(2026-11-23 대표 지적 「최근 급여한 간식 목록이 없네」): 고른 종류의 최근 기록 이름을 8개까지, 종류를 바꾸면 함께 바뀜 */
+function recentFeedHtml(type) {
+  const seen = {}, list = [];
+  (S.logs || []).slice().sort((a, b) => new Date(b.ts) - new Date(a.ts)).forEach(l => {
+    if ((l.type || '사료') !== type || !l.name) return;
+    const k = String(l.name).trim(); if (seen[k] || list.length >= 8) return; seen[k] = 1; list.push(l);
+  });
+  if (!list.length) return `<div class="tiny" style="color:var(--ink-3)">최근에 준 ${esc(type)} 기록이 아직 없습니다. 한 번 기록하면 여기에서 바로 고를 수 있습니다.</div>`;
+  return `<div class="tiny" style="color:var(--ink-3);margin-bottom:6px">최근에 준 ${esc(type)}</div><div class="quick-chips">`
+    + list.map(l => `<button class="qc" data-act="fill" data-id="${l.id}">${l.risk >= 40 ? '<span class="r"></span>' : ''}${esc(l.name)}</button>`).join('') + '</div>';
+}
+
+/* 급여 기록 창 — AI 명령어로 한꺼번에 등록(2026-11-23 대표 지시). 급여 기록 전용 명령어(공통 「AI로 한꺼번에 넣기」 명령어를 그대로 쓰지 않음).
+   결과는 미리 보기로 보여 주고, 이용자가 「이대로 저장」을 눌러야 새 기록으로 더함 — 있던 기록은 고치지 않고, 같은 시각 · 이름이 이미 있으면 뺌 */
+const FEED_TYPES = ['사료', '간식', '습식', '수제', '영양제', '약'], FEED_UNITS = ['g', 'ml', '개', '스푼', '캡슐'];
+let feedAiRows = [];
+function feedAiPrompt(type) {
+  const nm = (S.pet && S.pet.name) || '우리 아이';
+  return [
+    '반려동물 「' + nm + '」에게 준 먹을거리 기록을 정리해 주시길 바랍니다.',
+    '함께 올린 메모 · 영수증 · 사진 · 표에 실제로 적힌 것만 옮기고, 없는 값은 짐작해서 채우지 말고 비워 두시길 바랍니다.',
+    '',
+    '[출력] 설명 없이 JSON 배열 하나만 출력합니다. 한 번 준 것이 한 줄입니다.',
+    '[칸]',
+    '- 급여시간: YYYY-MM-DD HH:MM (필수. 시각을 모르면 그날 12:00)',
+    '- 급여항목: 준 것의 이름 (필수. 상품 이름이 있으면 그대로)',
+    '- 종류: ' + FEED_TYPES.join(' / ') + ' 가운데 하나 (모르면 「' + type + '」)',
+    '- 양: 숫자만 (모르면 비움)',
+    '- 단위: ' + FEED_UNITS.join(' / ') + ' 가운데 하나 (모르면 비움)',
+    '- 메모: 먹은 뒤 반응 · 남긴 양 같은 덧붙일 말 (없으면 비움)',
+    '',
+    '[예시] [{"급여시간":"2026-11-20 15:30","급여항목":"(예시) 닭가슴살 육포","종류":"간식","양":2,"단위":"개","메모":"산책 뒤"}]',
+    '',
+    '[주의] 이름 · 전화번호 · 주소 같은 개인정보는 넣지 않습니다. 약은 먹인 기록만 옮기고, 양을 새로 권하지 않습니다.'
+  ].join('\n');
+}
+function feedAiRead() {
+  const txt = ($('#ql-ai-paste') || {}).value || '';
+  const B = window.DS_PET_BULK;
+  const parsed = B && B.parseInput ? B.parseInput(txt) : { objects: [] };
+  const pick = (o, ks) => { for (const k of ks) if (o[k] != null && String(o[k]).trim() !== '') return String(o[k]).trim(); return ''; };
+  const have = {}; (S.logs || []).forEach(l => { have[String(l.ts).slice(0, 16) + '|' + String(l.name || '').trim()] = 1; });
+  feedAiRows = (parsed.objects || []).map(o => {
+    const name = pick(o, ['급여항목', '이름', 'name', 'item']);
+    const tsRaw = pick(o, ['급여시간', '날짜·시간', '날짜', 'ts', 'time']);
+    const m = tsRaw.match(/(\d{4})[-.\/](\d{1,2})[-.\/](\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?/);
+    if (!name || !m) return null;
+    const d = new Date(+m[1], +m[2] - 1, +m[3], m[4] != null ? +m[4] : 12, m[5] != null ? +m[5] : 0, 0, 0);
+    let type = pick(o, ['종류', 'type', 'kind']); if (FEED_TYPES.indexOf(type) < 0) type = sheetType;
+    let unit = pick(o, ['단위', 'unit']); if (FEED_UNITS.indexOf(unit) < 0) unit = 'g';
+    const amtS = pick(o, ['양', '급여량', 'amount']).replace(/[^\d.]/g, '');
+    const rec = { id: uid(), ts: d.toISOString(), type, name, brand: '', amount: amtS ? Number(amtS) : 0, unit, ingredients: '', note: pick(o, ['메모', 'memo', 'note']), reaction: [], risk: 0 };
+    const an = analyzeIngredients(name); rec.risk = Math.round(an.pct * 0.9);
+    const k = dtLocal(d).replace('T', ' ').slice(0, 16);
+    rec._dup = !!have[d.toISOString().slice(0, 16) + '|' + name];
+    rec._when = k;
+    return rec;
+  }).filter(Boolean);
+  const box = $('#ql-ai-prev'); if (!box) return;
+  if (!feedAiRows.length) { box.innerHTML = '<p class="tiny" style="margin:10px 0 0;color:var(--warn,var(--ink-2))">읽을 수 있는 기록이 없습니다. AI가 돌려준 결과를 그대로 붙여 넣었는지 확인해 주시길 바랍니다.</p>'; return; }
+  const n = feedAiRows.filter(r => !r._dup).length;
+  box.innerHTML = '<div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px">'
+    + feedAiRows.map((r, i) => `<label style="display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:13px;line-height:1.5"><input type="checkbox" data-fa="${i}" ${r._dup ? '' : 'checked'} style="margin-top:3px;accent-color:var(--ink)"><span><b>${esc(r.name)}</b> · ${esc(r.type)}${r.amount ? ' · ' + r.amount + esc(r.unit) : ''}<br><span style="color:var(--ink-3);font-family:var(--mono);font-size:12px">${esc(r._when)}${r._dup ? ' · 이미 있는 기록' : ''}${r.note ? ' · ' + esc(r.note) : ''}</span></span></label>`).join('')
+    + `<button class="btn btn-primary" style="width:100%;margin-top:10px" data-act="feed-ai-save">이대로 저장 (${n}건)</button></div>`;
+}
+function feedAiSave() {
+  const picks = $$('#ql-ai-prev [data-fa]').filter(b => b.checked).map(b => feedAiRows[+b.dataset.fa]).filter(Boolean);
+  if (!picks.length) { toast('저장할 기록을 골라 주시길 바랍니다'); return; }
+  picks.forEach(r => { const rec = Object.assign({}, r); delete rec._dup; delete rec._when; try { if (window.DS_PET_INTAKE) window.DS_PET_INTAKE.linkLog(rec); } catch (e) {} S.logs.push(rec); });
+  lastSavedId = null; feedAiRows = [];
+  closeSheet(); render(); toast(picks.length + '건을 기록했습니다');
 }
 
 function humanError(m) {
@@ -2824,8 +2900,17 @@ document.addEventListener('click', (e) => {
     case 'set-type': {
       sheetType = v; const h = $('#ql-type-val'); if (h) h.value = v;
       $$('#ql-seg button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+      { const rc = $('#ql-recent'); if (rc) rc.innerHTML = recentFeedHtml(v); }
       break;
     }
+    case 'feed-ai-toggle': { const d = $('#ql-ai'); if (d) d.style.display = d.style.display === 'none' ? 'block' : 'none'; break; }
+    case 'feed-ai-copy': {
+      const t = feedAiPrompt(sheetType);
+      try { navigator.clipboard.writeText(t).then(() => toast('명령어를 복사했습니다. AI 도구에 붙여 넣으시길 바랍니다'), () => { const ta = $('#ql-ai-paste'); if (ta) { ta.value = t; ta.select(); } toast('복사하지 못했습니다. 칸의 글을 직접 복사해 주시길 바랍니다'); }); } catch (e) { toast('복사하지 못했습니다'); }
+      break;
+    }
+    case 'feed-ai-read': feedAiRead(); break;
+    case 'feed-ai-save': feedAiSave(); break;
     case 'step': {
       const inp = $('#ql-amt'); if (!inp) break;
       const d = Number(el.dataset.d);
