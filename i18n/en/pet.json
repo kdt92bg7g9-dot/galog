@@ -6886,5 +6886,12 @@
  "- 총중량: 포장 전체 무게, g 숫자만 (kg이면 g으로 바꿔서, 없으면 비움)": "- totalG: weight of the whole package, number in g only (convert kg to g; leave blank if none)",
  "- 칼로리: 포장에 적힌 1kg당 칼로리, kcal/kg 숫자만 (100g당이면 10을 곱해서, 없으면 비움)": "- kcal: calories per kg printed on the package, kcal/kg number only (multiply per-100g values by 10; leave blank if none)",
  "<br><span style=\"font-size:12px;color:var(--ink-2)\">알러지 목록과 겹치는 원재료가 없습니다</span>": "<br><span style=\"font-size:12px;color:var(--ink-2)\">No ingredients match the allergy list</span>",
- "<br><span style=\"font-size:12px;color:var(--warn,var(--ink))\"><b>알러지 목록과 겹침</b> · ": "<br><span style=\"font-size:12px;color:var(--warn,var(--ink))\"><b>Matches the allergy list</b> · "
+ "<br><span style=\"font-size:12px;color:var(--warn,var(--ink))\"><b>알러지 목록과 겹침</b> · ": "<br><span style=\"font-size:12px;color:var(--warn,var(--ink))\"><b>Matches the allergy list</b> · ",
+ "<button class=\"btn btn-line btn-sm\" data-iact=\"f-fromlog\" data-v=\"${l.id}\" data-ds-new=\"2026-11-23\">사료로 등록</button>": "<button class=\"btn btn-line btn-sm\" data-iact=\"f-fromlog\" data-v=\"${l.id}\" data-ds-new=\"2026-11-23\">Add as food</button>",
+ "\">사료로 등록</button>": "\">Add as food</button>",
+ "같은 이름의 사료가 이미 있습니다. 「사료 연결」로 이어 주시길 바랍니다": "A food with the same name already exists. Please use “Link food” instead",
+ "<label style=\"display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13px;cursor:pointer\"><input type=\"checkbox\" id=\"if-link\" checked style=\"width:18px;height:18px;accent-color:var(--ink)\">같은 이름의 급여 기록 ": "<label style=\"display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13px;cursor:pointer\"><input type=\"checkbox\" id=\"if-link\" checked style=\"width:18px;height:18px;accent-color:var(--ink)\">Also count calories for ",
+ "개도 이 사료로 칼로리 계산</label>": " feeding logs with the same name</label>",
+ "사료로 등록하고 급여 기록 ": "Added as food and calculated calories for ",
+ "개의 칼로리를 계산했습니다": " feeding logs"
 }

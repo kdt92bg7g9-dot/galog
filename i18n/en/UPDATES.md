@@ -1,3 +1,7 @@
+## v3.53.423 — Turn a feeding log into a food (2026-11-23)
+
+- Tap “Add as food” on a feeding log to open the food form with its name and weight filled in. Logs with the same name get their calories counted too.
+
 ## v3.53.422 — Ledger stats · records (2026-11-23)
 
 - Stats now opens with your 6-month trend and where this month's money went, as bar charts.

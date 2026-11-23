@@ -122,6 +122,16 @@ def pet(pg):
     pg.fill('#ql-name', '(시험) 새 사료'); pg.fill('#ql-amt', '20'); pg.click('[data-act="save-log"]'); pg.wait_for_timeout(900)
     ok(S, '같은 사료를 이름만으로 다시 기록 · 원재료를 다시 넣지 않아도 남음', pg.evaluate("() => S.logs.filter(function (l) { return l.name === '(시험) 새 사료' && /닭고기/.test(l.ingredients || ''); }).length === 2"))
 
+    # 먼저 남긴 급여 기록을 「사료로 등록」(이름의 1.3kg → 총중량 1,300g, 같은 이름 기록 칼로리 계산)(2026-11-23)
+    pg.evaluate("() => { try { closeSheet(); } catch (e) {} logSheet({}); }"); pg.wait_for_timeout(600)
+    pg.fill('#ql-name', '(시험) 봉투 사료 1.3kg'); pg.fill('#ql-amt', '30'); pg.evaluate("() => { var u = document.getElementById('ql-unit'); if (u) u.value = 'g'; }"); pg.click('[data-act="save-log"]'); pg.wait_for_timeout(900)
+    fl = pg.evaluate("() => { var l = S.logs.filter(function (x) { return x.name === '(시험) 봉투 사료 1.3kg'; })[0]; return l ? l.id : ''; }")
+    pg.evaluate("id => { var b = document.createElement('button'); b.setAttribute('data-iact','f-fromlog'); b.setAttribute('data-v', id); document.body.appendChild(b); b.click(); b.remove(); }", fl); pg.wait_for_timeout(700)
+    ok(S, '「사료로 등록」 창 · 이름 · 총중량 채움', pg.evaluate("() => { var n = document.getElementById('if-name'), g = document.getElementById('if-g'); return !!n && n.value === '(시험) 봉투 사료 1.3kg' && String(g.value).replace(/,/g, '') === '1300' && !!document.getElementById('if-link'); }"))
+    pg.evaluate("() => { var k = document.getElementById('if-k'); k.value = '4,680'; k.dispatchEvent(new Event('input', { bubbles: true })); }")
+    pg.evaluate("() => { var b = document.querySelector('[data-iact=\"f-save\"]'); b && b.click(); }"); pg.wait_for_timeout(900)
+    ok(S, '「사료로 등록」 저장 · 같은 이름 기록 칼로리 계산', pg.evaluate("() => { var f = (S.foods || []).filter(function (x) { return x.name === '(시험) 봉투 사료 1.3kg'; })[0]; var l = S.logs.filter(function (x) { return x.name === '(시험) 봉투 사료 1.3kg'; })[0]; return !!f && f.totalG === 1300 && f.perG === 3.6 && l && l.foodId === f.id && Math.round(l.kcal) === 108; }"))
+
     # 자주 찾는 단추마다: 창 열기 → 칸 채우기 → 저장 → 기록 수가 늘었는지(타이머 단추는 뺌)
     tot = lambda: pg.evaluate("() => ['logs','walks','acts','poops','pees','waters','weights','behaviors','grooms','meds','medLogs','vax','visits'].reduce(function (s, k) { return s + ((S[k] || []).length || 0); }, 0)")
     labels = pg.evaluate("() => [].map.call(document.querySelectorAll('.sf-do .sf-big'), function (b) { return (b.textContent || '').trim().split(/\\s+/).slice(0, 3).join(' '); })")
