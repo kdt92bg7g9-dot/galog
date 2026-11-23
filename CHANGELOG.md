@@ -1,3 +1,7 @@
+## 앱 준비 2 (2026-11-23, 판 번호 없음 — 사이트 화면 변화 없음)
+- 아이폰 앱 구글 로그인: login.html appNative() · appNativeAuth(앱 안에서만), 새 app-auth.html(로그인 결과를 galog://auth 로 넘기는 화면, 저장 없음), native 에 @capacitor/browser · URL 스킴 galog. 자세한 것 docs/IOS-APP.md.
+- 장터 등록 자료(Docs) · 화면 사진 18장(구글 1080×1920 · 애플 6.9형 1320×2868 · 6.5형 1284×2778, 꾸민 예시 기록, BETA · New · 의견 단추 없이).
+
 ## v3.53.407 (2026-11-23, 대표 「삭제가 없네?」(외부 활동 줄) · 「외부 활동도 산책 기록처럼 걸었던 코스 사진으로」)
 - 외부 활동 삭제: actModal(수정 창)에 「이 외부 활동 삭제」(act-del, 두 번 눌러야). 코스도 함께 지움(WalkGps.dropRoute). 함께 쓰는 보호자에게는 기존 삭제 표시(tomb)로 따라감 — 「지우기」를 막은 보호자 권한은 그대로 지켜짐.
 - 외부 활동 코스: act-start 가 WalkGps.ask(go, '외부 활동')(산책 설정과 따로 매번 묻고, 「다음에도 사용」 없음) → 허용하면 WalkGps.start, 앱을 다시 열어도 tick 이 이어서(S.actActive.gps). act-stop 이 finish(true) → distanceKm · saveRoute · makeImage(..., { local: true }) — 지도 조각(OpenStreetMap) 요청 없음 · 계정 저장(cloudUp) 없음, 이 기기에만. 목록 줄에 코스 그림 · km, 수정 창에 「다녀온 코스」. 산책과 외부 활동이 동시에 위치를 쓰지 않게 서로 막음. 위치 안내 창 · 실시간 안내 글을 「외부 활동」에 맞게.

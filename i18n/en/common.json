@@ -5892,5 +5892,12 @@
  "<button type=\"button\" class=\"p\" data-sgx=\"all\">통계에서 모두 보기</button>": "<button type=\"button\" class=\"p\" data-sgx=\"all\">See all in Stats</button>",
  "건강 보고서": "Health report",
  "몸무게 · 활동 · 배변 흐름": "Weight, activity and bowel trends",
- "프로필 · 알러지 · 알림": "Profile, allergies and alerts"
+ "프로필 · 알러지 · 알림": "Profile, allergies and alerts",
+ "가록 앱으로 돌아가는 중": "Returning to the Galog app",
+ "가록 앱으로 돌아가는 중입니다": "Returning to the Galog app",
+ "앱이 열리지 않으면 아래 단추를 누르시길 바랍니다.": "If the app doesn't open, tap the button below.",
+ "가록 앱 열기": "Open Galog app",
+ "로그인 창을 열지 못했습니다. 이메일로 로그인해 주시길 바랍니다.": "Couldn't open the sign-in window. Please sign in with email.",
+ "로그인을 마치지 못했습니다. 다시 해 주시길 바랍니다.": "Couldn't finish signing in. Please try again.",
+ "로그인을 마치지 못했습니다 — ": "Couldn't finish signing in —"
 }

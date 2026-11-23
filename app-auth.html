@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>가록 앱으로 돌아가는 중</title>
+<style>
+html,body{margin:0;height:100%;background:#F3EEE3;color:#1A1A1D;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;box-sizing:border-box;text-align:center}
+b{font-size:19px}p{margin:0;font-size:15px;line-height:1.6;color:#3B3B3F}
+a{display:inline-flex;align-items:center;min-height:48px;padding:0 26px;border-radius:999px;background:#1A1A1D;color:#F3EEE3;font-size:16px;font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+<b>가록 앱으로 돌아가는 중입니다</b>
+<p>앱이 열리지 않으면 아래 단추를 누르시길 바랍니다.</p>
+<a id="go" href="galog://auth">가록 앱 열기</a>
+</main>
+<script>
+/* 아이폰 앱의 구글 로그인(2026-11-23): 구글은 앱 안 화면에서의 로그인을 막으므로, 앱이 시스템 브라우저로 로그인 화면을 열고
+   로그인을 마치면 이 화면이 로그인 결과(주소 # 뒤)를 앱 주소(galog://auth)로 넘깁니다. 이 화면은 아무것도 저장하지 않습니다. */
+(function () {
+  var h = location.hash || '';
+  var u = 'galog://auth' + (h.indexOf('access_token') >= 0 || h.indexOf('error') >= 0 ? h : '');
+  document.getElementById('go').setAttribute('href', u);
+  if (h) setTimeout(function () { location.replace(u); }, 60);
+})();
+</script>
+</body>
+</html>

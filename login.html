@@ -568,6 +568,14 @@ function buildSso(){
       var opt={redirectTo:m==='up'?location.origin+'/account.html':location.origin+'/login.html?next='+encodeURIComponent(nextPath())};
       if(s.scopes)opt.scopes=s.scopes;
       say('연결하고 있습니다',true);
+      /* 아이폰 앱(2026-11-23): 구글은 앱 안 화면의 로그인을 막으므로 시스템 브라우저로 열고, 끝나면 app-auth.html 이 galog://auth 로 결과를 돌려줌(appNativeAuth) */
+      if(appNative()){
+        try{sessionStorage.setItem('ds.app.next',opt.redirectTo)}catch(e){}
+        var ra=await sb.auth.signInWithOAuth({provider:s.prov,options:Object.assign({},opt,{redirectTo:location.origin+'/app-auth.html',skipBrowserRedirect:true})});
+        if(ra&&ra.error){say('연결하지 못했습니다 — '+(ra.error.message||''),false);return}
+        try{await window.Capacitor.Plugins.Browser.open({url:ra.data.url,presentationStyle:'popover'})}catch(eB){say('로그인 창을 열지 못했습니다. 이메일로 로그인해 주시길 바랍니다.',false)}
+        return;
+      }
       var r=await sb.auth.signInWithOAuth({provider:s.prov,options:opt});
       if(r&&r.error){
         var em=(r.error.message||'');
@@ -576,6 +584,21 @@ function buildSso(){
     };
   });
 }
+function appNative(){try{return /GalogApp\//.test(navigator.userAgent||'')&&!!(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Browser&&window.Capacitor.Plugins.App)}catch(e){return false}}
+/* 앱으로 돌아온 로그인 결과 받기(galog://auth#access_token=…) — 받은 표로 이 화면의 로그인을 마치고 원래 가려던 곳으로 */
+(function appNativeAuth(){
+  if(!appNative())return;
+  try{window.Capacitor.Plugins.App.addListener('appUrlOpen',async function(ev){
+    var u=(ev&&ev.url)||'';if(u.indexOf('galog://auth')!==0)return;
+    try{await window.Capacitor.Plugins.Browser.close()}catch(e){}
+    var q=new URLSearchParams((u.split('#')[1]||'').replace(/^\?/,'')),at=q.get('access_token'),rt=q.get('refresh_token');
+    if(!at||!rt){say(q.get('error_description')||'로그인을 마치지 못했습니다. 다시 해 주시길 바랍니다.',false);return}
+    var rs=await sb.auth.setSession({access_token:at,refresh_token:rt});
+    if(rs&&rs.error){say('로그인을 마치지 못했습니다 — '+(rs.error.message||''),false);return}
+    var nx='';try{nx=sessionStorage.getItem('ds.app.next')||''}catch(e){}
+    location.replace(nx&&nx.indexOf(location.origin)===0?nx:'/');
+  })}catch(e){}
+})();
 buildSso();
 (async function boot(){
   var q=new URLSearchParams(location.search);

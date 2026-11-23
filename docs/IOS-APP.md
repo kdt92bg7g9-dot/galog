@@ -18,7 +18,7 @@
 
 ## 개발이 할 일
 - [x] 앱 껍데기 · 권한 문구 · 오프라인 화면 · 앱 안 베타 표시 감춤 · Codemagic 설정(2026-11-23)
-- [ ] **구글 로그인**: 구글은 앱 안 웹 화면(WKWebView)의 로그인을 막는다(disallowed_useragent). 앱에서는 구글 로그인을 시스템 로그인 창(ASWebAuthenticationSession)이나 네이티브 로그인으로 바꿔야 한다 — 심사 전 필수.
+- [x] **구글 로그인**(2026-11-23 코드): 앱 안(UA GalogApp)에서는 login.html 이 signInWithOAuth(skipBrowserRedirect, redirectTo /app-auth.html)로 주소만 받아 @capacitor/browser(시스템 브라우저)로 열고, 로그인이 끝나면 app-auth.html 이 결과를 galog://auth#… 로 앱에 넘김 → appUrlOpen 에서 setSession 뒤 원래 가려던 곳으로. Info.plist URL 스킴 galog. **남은 것: Supabase 운영 Authentication › URL Configuration › Redirect URLs 에 https://galog.kr/app-auth.html 추가(대표) · 첫 시험판에서 실제 확인.** app-auth.html 은 로그인 없이 여는 화면(아무것도 저장하지 않음).
 - [ ] **Apple로 로그인**(심사 4.8): 등록 뒤 Services ID · 키를 만들어 Supabase 운영 서버 Apple 로그인 켜기 + 로그인 화면 단추(앱 · 웹 모두). 처리방침 「수집 항목」에 Apple 로그인 정보 한 줄.
 - [ ] **푸시 알림**: APNs 키(등록 뒤) → 기기 토큰 저장 표 · 보내는 서버 함수(새 SQL — 대표 「실행해」 뒤) · 처리방침에 「기기 알림 토큰」 한 줄. 지금 알림함 알림을 휴대폰 알림으로도.
 - [ ] **홈 화면 위젯**(WidgetKit): 한 줄 기록 · 오늘 쓴 돈 · 산책 시작.
