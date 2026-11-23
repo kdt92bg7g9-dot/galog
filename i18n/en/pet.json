@@ -6932,5 +6932,8 @@
  "건</div><button class=\"icon-btn\" style=\"width:44px;height:44px\" data-ws=\"cancel\" aria-label=\"닫기\">✕</button></div><div style=\"padding:0 18px 20px\">": "</div><button class=\"icon-btn\" style=\"width:44px;height:44px\" data-ws=\"cancel\" aria-label=\"Close\">✕</button></div><div style=\"padding:0 18px 20px\">",
  "\" aria-label=\"삭제\">✕</button></div>": "\" aria-label=\"Delete\">✕</button></div>",
  "<p class=\"tiny muted\">이 산책에 남긴 특이사항이 없습니다.</p>": "<p class=\"tiny muted\">No notes for this walk.</p>",
- "\">특이사항 더 기록하기</button></div>": "\">Add another note</button></div>"
+ "\">특이사항 더 기록하기</button></div>": "\">Add another note</button></div>",
+ "하루 기록": "Daily log",
+ "산책 · 외출": "Walks and outings",
+ "돌봄 · 행동": "Care and behavior"
 }

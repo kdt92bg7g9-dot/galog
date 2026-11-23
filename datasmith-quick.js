@@ -16,5 +16,14 @@
   }
   /* 머리글 한 줄(같은 말 — 모양은 서비스마다 class 로) */
   function head(cls) { return cls ? '<div class="' + cls + '"><b>자주 찾는</b></div>' : '<div class="row" style="margin:2px 2px -2px"><b style="font-size:14px">자주 찾는</b></div>'; }
-  window.DS_QUICK = { order: order, bump: bump, bind: bind, head: head, get: get };
+  /* 묶음(2026-11-23 대표 「카테고리별로 정리」 — 장부 · 반려동물 · 육아 같이): G = [[묶음 이름, 색, [키, …]], …].
+     묶음 차례와 묶음 안 단추는 고정 자리, 묶음 안에서만 자주 누른 순(list 는 order 를 거친 차례). 어느 묶음에도 없는 단추는 마지막 묶음에 붙임. 빈 묶음은 건너뜀. */
+  function groups(list, G, keyOf) {
+    keyOf = keyOf || function (x) { return x[0]; };
+    var out = G.map(function (g) { return { name: g[0], color: g[1], items: [] }; });
+    (list || []).forEach(function (x) { var k = keyOf(x), i = -1; G.forEach(function (g, j) { if (i < 0 && g[2].indexOf(k) >= 0) i = j; }); (out[i < 0 ? out.length - 1 : i]).items.push(x); });
+    return out.filter(function (g) { return g.items.length; });
+  }
+  function gh(name, color, style) { return '<div class="qgh"' + (style ? ' style="' + style + '"' : '') + '><i style="background:' + color + '"></i>' + name + '</div>'; }
+  window.DS_QUICK = { order: order, bump: bump, bind: bind, head: head, get: get, groups: groups, gh: gh };
 })();

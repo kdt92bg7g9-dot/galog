@@ -141,7 +141,14 @@
   function quickRow(list) {
     if (window.DS_QUICK) list = DS_QUICK.order('baby.quick.use', list);   /* 장부 · 돌봄 공통(datasmith-quick.js) */
     return (window.DS_QUICK ? DS_QUICK.head() : '')
-      + '<div class="quick bb-quick" role="group" aria-label="자주 찾는 단추">' + list.map(function (x) { return '<button type="button" data-q="' + x[0] + '"' + (x[4] ? ' class="run"' : x[5] ? ' class="' + x[5] + '"' : '') + '><span class="qi">' + (ICON[x[1]] || ICON.more) + '</span><b>' + x[2] + '</b>' + (x[3] ? '<small>' + x[3] + '</small>' : '') + '</button>'; }).join('') + '</div>';
+      + (function () {   /* 2026-11-23 대표 「카테고리별로 정리」(장부 · 반려동물과 같이): 묶음 차례 · 자리는 고정, 묶음 안에서만 자주 누른 순 */
+          var one = function (x) { return '<button type="button" data-q="' + x[0] + '"' + (x[4] ? ' class="run"' : x[5] ? ' class="' + x[5] + '"' : '') + '><span class="qi">' + (ICON[x[1]] || ICON.more) + '</span><b>' + x[2] + '</b>' + (x[3] ? '<small>' + x[3] + '</small>' : '') + '</button>'; };
+          var preg = list.some(function (x) { return x[0] === 'body'; });
+          var G = preg ? [['몸 · 진료', 'var(--sp)', ['body', 'weight', 'visit']], ['사진 · 일기', 'var(--q-gold)', ['bump', 'scan', 'diary', 'album']], ['준비 · 더 하기', 'var(--q-blue)', ['plan', 'bulk', 'born']]]
+            : [['하루 기록', 'var(--sp)', ['feed', 'diaper', 'sleep']], ['건강', 'var(--q-plum)', ['temp', 'med', 'clinic', 'vax']], ['성장 · 추억', 'var(--q-gold)', ['grow', 'diary', 'album']], ['엄마 · 더 하기', 'var(--q-blue)', ['mom', 'bulk']]];
+          if (!(window.DS_QUICK && DS_QUICK.groups)) return '<div class="quick bb-quick" role="group" aria-label="자주 찾는 단추">' + list.map(one).join('') + '</div>';
+          return DS_QUICK.groups(list, G).map(function (g) { return DS_QUICK.gh(g.name, g.color) + '<div class="quick bb-quick" role="group" aria-label="' + g.name + '">' + g.items.map(one).join('') + '</div>'; }).join('');
+        })();
   }
   function qb(q, ic, label) { return '<button type="button" data-q="' + q + '"><i>' + (ICON[ic] || ICON.more) + '</i>' + label + '</button>'; }
   function vPregToday() {

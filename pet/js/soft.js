@@ -240,7 +240,14 @@ window.PetSoft = (function () {
     const sorted = window.DS_QUICK ? DS_QUICK.order('care.quick.use', L) : L;   /* 장부 · 돌봄 공통(datasmith-quick.js) */
     const one = (x) => x[4] ? `<button class="sf-big sf-big-main" data-qu="${esc(x[0])}" ${x[0]} data-rsic="${x[1]}"><span class="sf-ico">${ic(x[1])}</span><span class="sf-bt"><b>${x[2]}</b><small>${x[3]}</small></span></button>` : B(`data-qu="${esc(x[0])}" ` + x[0], x[1], x[2], x[3]);
     return `${window.DS_QUICK ? DS_QUICK.head('sf-qh') : ''}<div class="sf-do" data-ds-new="2026-11-13">${rs}<h3 class="sf-do-t">무엇을 기록하시겠습니까?</h3>
-      <div class="sf-do-g">${sorted.map(one).join('')}</div></div>`;
+      ${(() => {   /* 2026-11-23 대표 「카테고리별로 정리」(장부와 같이): 묶음 차례 · 자리는 고정, 묶음 안에서만 자주 누른 순 */
+        const k = (a) => a.replace(/ data-ds-new="[^"]*"/, '');
+        const G = [['하루 기록', 'var(--sf-c1,#8A6A2E)', ['data-act="quick-add"', 'data-iact="w-quick"', 'data-act="h-poop-add"', 'data-act="h-pee-add"']],
+          ['산책 · 외출', 'var(--sf-c3,#A8432F)', ['data-act="walk-start"', 'data-act="act-pick"', 'data-act="act-open"']],
+          ['건강', 'var(--sf-c4,#8E4E5F)', ['data-act="route" data-v="meds"', 'data-act="route" data-v="health"', 'data-act="route" data-v="visits"']],
+          ['돌봄 · 행동', 'var(--sf-c2,#3F5A8C)', ['data-bh="open"', 'data-act="route" data-v="groom"']]];
+        return window.DS_QUICK && DS_QUICK.groups ? DS_QUICK.groups(sorted, G, (x) => k(x[0])).map((g) => DS_QUICK.gh(g.name, g.color) + `<div class="sf-do-g">${g.items.map(one).join('')}</div>`).join('') : `<div class="sf-do-g">${sorted.map(one).join('')}</div>`;
+      })()}</div>`;
   }
   if (window.DS_QUICK) DS_QUICK.bind('care.quick.use', 'data-qu', '.sf-do');
   document.addEventListener('click', (e) => {

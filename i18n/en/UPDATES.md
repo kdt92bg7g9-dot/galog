@@ -1,3 +1,7 @@
+## v3.53.440 — Shortcuts in groups (2026-11-23)
+
+- Shortcuts in Ledger, Pets and Baby are now grouped by what they do. Buttons stay in place, and only reorder by use within their group.
+
 ## v3.53.439 — Cleaner fixed cost editor (2026-11-23)
 
 - The “Amount changes monthly” and “End” actions in the fixed cost editor are now easy-to-read row buttons.

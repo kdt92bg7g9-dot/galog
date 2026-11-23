@@ -696,5 +696,10 @@
     TOPBAR = mode + (chips ? '<div class="spchips" role="group" aria-label="' + esc(SP[S.sp].name) + ' 공간 선택">' + chips + '</div>' : '');
     return obCard() + finvBox() + addm + (S.sp === 'me' ? meHero() : '') + '<div id="ds-qa-slot" data-ds-new="2026-11-19"></div>'
       + (window.DS_QUICK ? DS_QUICK.head() : '')
-      + '<div class="quick" role="group" aria-label="자주 찾는 단추">' + q.map(function (x) { return '<button type="button" data-qu="' + esc(qKey(x)) + '" ' + x[0] + '><span class="qi" style="background:' + x[4] + ';color:' + x[3] + '"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + QIC[x[1]] + '</svg></span><b>' + x[2] + '</b></button>'; }).join('') + '</div>';
+      + (function () {   /* 2026-11-23 대표 「카테고리별로 정리」(그림 시안 승인): 4묶음 × 3개, 묶음 차례 · 자리는 고정, 묶음 안에서만 자주 누른 순 */
+          var QG = [['기록하기', 'var(--s-me)', 'var(--s-me-soft)', ['data-form="book:expense"', 'data-form="book:income"', 'data-bulk="1"']], ['고정비 · 물건', 'var(--s-plan)', 'var(--s-plan-soft)', ['data-mgo="fixed"', 'data-newasset="1"', 'data-mgo="asset"']], ['계획 · 일정', 'var(--s-store)', 'var(--s-store-soft)', ['data-newplan="1"', 'data-form="plancost"', 'data-cal="1"']], ['돈 흐름 보기', 'var(--s-fam)', 'var(--s-fam-soft)', ['data-sd="me"', 'data-give="1"', 'data-form="biz"']]];
+          var one = function (x) { return '<button type="button" data-qu="' + esc(qKey(x)) + '" ' + x[0] + '><span class="qi" style="background:' + x[4] + ';color:' + x[3] + '"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + QIC[x[1]] + '</svg></span><b>' + x[2] + '</b></button>'; };
+          return QG.map(function (g) { var L = q.filter(function (x) { return g[3].indexOf(qKey(x)) >= 0; }).map(function (x) { var y = x.slice(); y[3] = g[1]; y[4] = g[2]; return y; }); if (!L.length) return '';
+            return (window.DS_QUICK && DS_QUICK.gh ? DS_QUICK.gh(g[0], g[1]) : '') + '<div class="quick qg" role="group" aria-label="' + g[0] + '">' + L.map(one).join('') + '</div>'; }).join('');
+        })();
   }
