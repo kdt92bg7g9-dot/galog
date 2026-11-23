@@ -1064,7 +1064,8 @@ function feedAiRead() {
     let type = pick(o, ['종류', 'type', 'kind']); if (FEED_TYPES.indexOf(type) < 0) type = sheetType;
     let unit = pick(o, ['단위', 'unit']); if (FEED_UNITS.indexOf(unit) < 0) unit = 'g';
     const amtS = pick(o, ['양', '급여량', 'amount']).replace(/[^\d.]/g, '');
-    const ing = pick(o, ['원재료', '성분', '원재료명', 'ingredients']), maker = pick(o, ['제조사', '브랜드', 'brand', 'maker']);
+    let ing = pick(o, ['원재료', '성분', '원재료명', 'ingredients']), maker = pick(o, ['제조사', '브랜드', 'brand', 'maker']);
+    if (!ing) { const kn = knownIng(name); if (kn) { ing = kn.ingredients; maker = maker || kn.brand; } }
     const rec = { id: uid(), ts: d.toISOString(), type, name, brand: maker, amount: amtS ? Number(amtS) : 0, unit, ingredients: ing, note: pick(o, ['메모', 'memo', 'note']), reaction: [], risk: 0 };
     const an = analyzeIngredients(ing || name); rec.risk = Math.round(an.pct * 0.9);
     /* 처음 보는 사료 · 간식: 포장 정보(원재료 · 총중량 · 칼로리)가 있으면 「사료 정보」에도 등록할지 미리보기에서 묻습니다(기본 켬, 이용자가 끌 수 있음) */
@@ -1082,8 +1083,13 @@ function feedAiRead() {
   if (!feedAiRows.length) { box.innerHTML = '<p class="tiny" style="margin:10px 0 0;color:var(--warn,var(--ink-2))">읽을 수 있는 기록이 없습니다. AI가 돌려준 결과를 그대로 붙여 넣었는지 확인해 주시길 바랍니다.</p>'; return; }
   const n = feedAiRows.filter(r => !r._dup).length;
   box.innerHTML = '<div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px">'
-    + feedAiRows.map((r, i) => `<label style="display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:13px;line-height:1.5"><input type="checkbox" data-fa="${i}" ${r._dup ? '' : 'checked'} style="margin-top:3px;accent-color:var(--ink)"><span><b>${esc(r.name)}</b> · ${esc(r.type)}${r.amount ? ' · ' + r.amount + esc(r.unit) : ''}<br><span style="color:var(--ink-3);font-family:var(--mono);font-size:12px">${esc(r._when)}${r._dup ? ' · 이미 있는 기록' : ''}${r.note ? ' · ' + esc(r.note) : ''}</span>${r.ingredients ? '<br><span style="color:var(--ink-3);font-size:12px">원재료 ' + esc(r.ingredients.length > 60 ? r.ingredients.slice(0, 60) + '…' : r.ingredients) + '</span>' : ''}</span></label>${r._food ? `<label style="display:flex;gap:8px;align-items:center;padding:0 0 6px 28px;font-size:12.5px;color:var(--ink-2)"><input type="checkbox" data-faf="${i}" checked style="accent-color:var(--ink)">사료 정보에도 등록 · 1g당 ${r._food.perG}kcal</label>` : ''}`).join('')
+    + feedAiRows.map((r, i) => `<label style="display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:13px;line-height:1.5"><input type="checkbox" data-fa="${i}" ${r._dup ? '' : 'checked'} style="margin-top:3px;accent-color:var(--ink)"><span><b>${esc(r.name)}</b> · ${esc(r.type)}${r.amount ? ' · ' + r.amount + esc(r.unit) : ''}<br><span style="color:var(--ink-3);font-family:var(--mono);font-size:12px">${esc(r._when)}${r._dup ? ' · 이미 있는 기록' : ''}${r.note ? ' · ' + esc(r.note) : ''}</span>${r.ingredients ? '<br><span style="color:var(--ink-3);font-size:12px">원재료 ' + esc(r.ingredients.length > 60 ? r.ingredients.slice(0, 60) + '…' : r.ingredients) + '</span>' + feedAiHits(r.ingredients) : ''}</span></label>${r._food ? `<label style="display:flex;gap:8px;align-items:center;padding:0 0 6px 28px;font-size:12.5px;color:var(--ink-2)"><input type="checkbox" data-faf="${i}" checked style="accent-color:var(--ink)">사료 정보에도 등록 · 1g당 ${r._food.perG}kcal</label>` : ''}`).join('')
     + `<button class="btn btn-primary" style="width:100%;margin-top:10px" data-act="feed-ai-save">이대로 저장 (${n}건)</button></div>`;
+}
+function feedAiHits(ing) {
+  let an = null; try { an = analyzeIngredients(ing); } catch (e) { return ''; }
+  if (!an || !an.hits || !an.hits.length) return '<br><span style="font-size:12px;color:var(--ink-2)">알러지 목록과 겹치는 원재료가 없습니다</span>';
+  return '<br><span style="font-size:12px;color:var(--warn,var(--ink))"><b>알러지 목록과 겹침</b> · ' + an.hits.slice(0, 4).map(h => esc(h.label)).join(' · ') + (an.hits.length > 4 ? ' 외 ' + (an.hits.length - 4) + '개' : '') + '</span>';
 }
 function feedAiSave() {
   const picks = $$('#ql-ai-prev [data-fa]').filter(b => b.checked).map(b => feedAiRows[+b.dataset.fa]).filter(Boolean);
@@ -1125,15 +1131,17 @@ function saveLogFromSheet() {
   const dm = tv.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
   if (dm) d = new Date(+dm[1], +dm[2] - 1, +dm[3], +dm[4], +dm[5], 0, 0);
   else { const t2 = hhmm().split(':').map(Number); d = new Date(); d.setHours(t2[0] || 0, t2[1] || 0, 0, 0); }
-  const an = analyzeIngredients(ingredients || name);
-  const risk = ingredients ? an.pct : Math.round(an.pct * 0.9);
   const editId = $('#ql-edit').value;
+  let ingredients2 = ingredients, brand2 = brand;
+  if (!editId && !ingredients) { const kn = knownIng(name); if (kn) { ingredients2 = kn.ingredients; brand2 = brand || kn.brand; } }
+  const an = analyzeIngredients(ingredients2 || name);
+  const risk = ingredients2 ? an.pct : Math.round(an.pct * 0.9);
 
   if (editId) {
     const l = S.logs.find(x => x.id === editId);
     if (l) Object.assign(l, { name, type, amount, unit, brand, ingredients, note, reaction: reactionFinal, risk, ts: d.toISOString() });
   } else {
-    const rec = { id: uid(), ts: d.toISOString(), type, name, brand, amount, unit, ingredients, note, reaction: reactionFinal, risk };
+    const rec = { id: uid(), ts: d.toISOString(), type, name, brand: brand2, amount, unit, ingredients: ingredients2, note, reaction: reactionFinal, risk };
     try { if (window.DS_PET_INTAKE) window.DS_PET_INTAKE.linkLog(rec); } catch (eLnk) {}
     S.logs.push(rec); lastSavedId = rec.id;
   }
@@ -1154,7 +1162,16 @@ function toastUndo(msg, risky) {
   t._tm = setTimeout(() => t.className = 'toast' + (risky ? ' sig' : ''), 3200);
 }
 
+/* 한 번 넣은 원재료는 다시 묻지 않음(2026-11-23 대표 「처음 먹이는 사료만 한 번 입력」): 같은 이름의 가장 최근 기록 · 사료 정보에 원재료가 있으면 그대로 씀 */
+function knownIng(name) {
+  const k = String(name || '').trim(); if (!k) return null;
+  const l = (S.logs || []).filter(x => String(x.name || '').trim() === k && x.ingredients).sort((a, b) => new Date(b.ts) - new Date(a.ts))[0];
+  if (l) return { ingredients: l.ingredients, brand: l.brand || '' };
+  const f = (S.foods || []).filter(x => String(x.name || '').trim() === k && x.ingredients)[0];
+  return f ? { ingredients: f.ingredients, brand: f.maker || '' } : null;
+}
 function quickSave(name, type, amount, unit, ingredients, brand) {
+  if (!ingredients) { const kn = knownIng(name); if (kn) { ingredients = kn.ingredients; brand = brand || kn.brand; } }
   const an = analyzeIngredients(ingredients || name);
   const rec = {
     id: uid(), ts: new Date().toISOString(), type: type || '사료', name,

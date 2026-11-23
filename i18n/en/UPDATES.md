@@ -1,3 +1,7 @@
+## v3.53.418 — Enter ingredients once (2026-11-23)
+
+- Once a new food's ingredients are saved, later feedings logged by name alone reuse them for allergy checks. Pasted AI results now show which ingredients match the allergy list.
+
 ## v3.53.417 — Add a new food from one photo (2026-11-23)
 
 - Send a photo of the food bag's ingredient label with the AI prompt and paste the result: the ingredients are saved with the feeding log, and you can add the food to your food list too.

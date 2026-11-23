@@ -6884,5 +6884,7 @@
  "- 제조사: 포장에 적힌 회사 · 브랜드 이름 (없으면 비움)": "- maker: company or brand name printed on the package (leave blank if none)",
  "- 원재료: 포장 성분표의 원재료명을 적힌 순서 그대로 쉼표로 이어서 (괄호 속 함량 표기도 그대로, 없으면 비움)": "- ingredients: ingredient names from the package label in the printed order, joined with commas (keep percentages in brackets; leave blank if none)",
  "- 총중량: 포장 전체 무게, g 숫자만 (kg이면 g으로 바꿔서, 없으면 비움)": "- totalG: weight of the whole package, number in g only (convert kg to g; leave blank if none)",
- "- 칼로리: 포장에 적힌 1kg당 칼로리, kcal/kg 숫자만 (100g당이면 10을 곱해서, 없으면 비움)": "- kcal: calories per kg printed on the package, kcal/kg number only (multiply per-100g values by 10; leave blank if none)"
+ "- 칼로리: 포장에 적힌 1kg당 칼로리, kcal/kg 숫자만 (100g당이면 10을 곱해서, 없으면 비움)": "- kcal: calories per kg printed on the package, kcal/kg number only (multiply per-100g values by 10; leave blank if none)",
+ "<br><span style=\"font-size:12px;color:var(--ink-2)\">알러지 목록과 겹치는 원재료가 없습니다</span>": "<br><span style=\"font-size:12px;color:var(--ink-2)\">No ingredients match the allergy list</span>",
+ "<br><span style=\"font-size:12px;color:var(--warn,var(--ink))\"><b>알러지 목록과 겹침</b> · ": "<br><span style=\"font-size:12px;color:var(--warn,var(--ink))\"><b>Matches the allergy list</b> · "
 }

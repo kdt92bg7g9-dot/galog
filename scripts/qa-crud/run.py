@@ -118,6 +118,10 @@ def pet(pg):
     ok(S, 'AI 결과 저장 · 원재료가 기록에 남음', pg.evaluate("() => S.logs.some(function (l) { return l.name === '(시험) 새 사료' && /닭고기/.test(l.ingredients || '') && l.brand === '(시험) 회사'; })"))
     ok(S, 'AI 결과 저장 · 사료 정보 1개 등록(1g당 3.6kcal) · 급여 칼로리 계산', pg.evaluate("n => { var f = (S.foods || []).filter(function (x) { return x.name === '(시험) 새 사료'; })[0]; var l = S.logs.filter(function (x) { return x.name === '(시험) 새 사료'; })[0]; return (S.foods || []).length === n + 1 && f && f.perG === 3.6 && f.totalKcal === 7200 && l && l.foodId === f.id && Math.round(l.kcal) === 108; }", nf0))
 
+    pg.evaluate("() => { try { closeSheet(); } catch (e) {} logSheet({}); }"); pg.wait_for_timeout(600)
+    pg.fill('#ql-name', '(시험) 새 사료'); pg.fill('#ql-amt', '20'); pg.click('[data-act="save-log"]'); pg.wait_for_timeout(900)
+    ok(S, '같은 사료를 이름만으로 다시 기록 · 원재료를 다시 넣지 않아도 남음', pg.evaluate("() => S.logs.filter(function (l) { return l.name === '(시험) 새 사료' && /닭고기/.test(l.ingredients || ''); }).length === 2"))
+
     # 자주 찾는 단추마다: 창 열기 → 칸 채우기 → 저장 → 기록 수가 늘었는지(타이머 단추는 뺌)
     tot = lambda: pg.evaluate("() => ['logs','walks','acts','poops','pees','waters','weights','behaviors','grooms','meds','medLogs','vax','visits'].reduce(function (s, k) { return s + ((S[k] || []).length || 0); }, 0)")
     labels = pg.evaluate("() => [].map.call(document.querySelectorAll('.sf-do .sf-big'), function (b) { return (b.textContent || '').trim().split(/\\s+/).slice(0, 3).join(' '); })")
