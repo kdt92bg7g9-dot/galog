@@ -354,3 +354,8 @@ details[open]>summary .ar-i{opacity:1;color:var(--u-acc,#A8432F)}
 /* 글자 링크 단추도 눈에 띄는 알약으로(2026-11-22 대표 「숨겨져 있는 거 다 버튼화」) */
 .linkbtn{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;margin:2px 0;border:1px solid var(--u-soft2,transparent);border-bottom:1px solid var(--u-soft2,transparent);border-radius:999px;background:var(--u-soft);color:var(--u-acc);font-weight:700;font-size:13px;line-height:1.3;cursor:pointer;text-decoration:none;vertical-align:middle}
 .linkbtn:active{transform:scale(.97)}
+
+/* 대시보드 숫자 칸은 2칸 격자 · 숫자와 막대만(2026-11-23 대표 공통 법칙 1 「글씨가 많으면 피로」 — 설명 문장은 누르면 열리는 화면과 aria-label 로) */
+.sf-rows{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sf-rows .sf-row{padding:12px 14px;gap:8px;border-radius:16px;min-height:0}
+.sf-rows .sf-rs{display:none}

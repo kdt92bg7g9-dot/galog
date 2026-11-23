@@ -1,3 +1,7 @@
+## v3.53.414 — Tidier pet dashboard (2026-11-23)
+
+- Meals, water, walks and potty on the pet dashboard are now compact tiles with just numbers and bars. Saving, editing and deleting are now checked automatically before every release.
+
 ## v3.53.413 — Clearer words, simpler screens (2026-11-23)
 
 - When adding an expense or income, just check the ledgers to record in under “Ledger to record in”. Wording across the app is now more precise (e.g. Comments · Join · View only), and dashboards focus on Quick entry and Frequently used buttons. Sheets no longer overlap the phone's status bar.

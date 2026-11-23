@@ -37,7 +37,7 @@ window.PetSoft = (function () {
       const ex = exposedList(today);
       const al = careAlerts();
       const over = (Array.isArray(al) ? al : []).some(a => a.t === 'r');
-      if (risky.length || over) { level = 2; why = risky.length ? '오늘 알러지 성분이 든 기록이 있습니다' : '지난 일정을 확인해 주시길 바랍니다'; }
+      if (risky.length || over) { level = 2; why = risky.length ? '오늘 알러지 성분이 든 기록이 있습니다' : '지난 일정이 있습니다'; }
       else if (ex.length || (Array.isArray(al) && al.length)) { level = 1; why = ex.length ? '오늘 기록에 알러지 성분이 조금 있습니다' : '챙길 일정이 있습니다'; }
       else why = '오늘 기록은 알러지와 겹치지 않았습니다';
     } catch (e) { why = ''; }
@@ -111,7 +111,7 @@ window.PetSoft = (function () {
       const R0 = 48, CC = 2 * Math.PI * R0; let off = 0, segs = '';
       if (total > 0) parts.forEach(q => { const len = CC * q[1] / total; if (len > 0) segs += `<circle cx="60" cy="60" r="48" fill="none" stroke="${q[2]}" stroke-width="16" stroke-dasharray="${len.toFixed(1)} ${CC.toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}"/>`; off += len; });
       const donut = `<svg class="sf-donut" width="112" height="112" viewBox="0 0 120 120" role="img" aria-label="${esc(parts.map(q => q[0] + ' ' + q[1] + '건').join(', '))}"><g transform="rotate(-90 60 60)"><circle cx="60" cy="60" r="48" fill="none" stroke="var(--u-hair,rgba(127,127,127,.2))" stroke-width="16"/>${segs}</g></svg>`;
-      const row = (attr, icon, c, name, val, unit, p, subTxt) => `<button type="button" class="sf-row sf-tile" ${attr} style="--c:var(--sf-${c})"><span class="sf-rh"><span class="sf-ico">${ic(icon)}</span><b>${name}</b><span class="sf-rv">${val}<small>${unit}</small></span></span><span class="sf-bar" aria-hidden="true"><i style="width:${p}%"></i></span><span class="sf-rs">${subTxt}</span></button>`;
+      const row = (attr, icon, c, name, val, unit, p, subTxt) => `<button type="button" class="sf-row sf-tile" ${attr} style="--c:var(--sf-${c})" title="${esc(String(subTxt).replace(/<[^>]*>/g, ''))}" aria-label="${esc(name + ' ' + val + unit + ' · ' + String(subTxt).replace(/<[^>]*>/g, ''))}"><span class="sf-rh"><span class="sf-ico">${ic(icon)}</span><b>${name}</b><span class="sf-rv">${val}<small>${unit}</small></span></span><span class="sf-bar" aria-hidden="true"><i style="width:${p}%"></i></span><span class="sf-rs">${subTxt}</span></button>`;
       const rest = `${recent()}${safe(() => (window.DS_PET_GROOM && window.DS_PET_GROOM.heroHtml) ? window.DS_PET_GROOM.heroHtml() : '', '')}${(vax || al) ? `<div class="sf-chips">${vax}${al}</div>` : ''}`;
       void chips; /* 아이 칩은 탭 줄 위 #sf-petbar 로 옮김(2026-11-20) */
       return `
@@ -122,7 +122,7 @@ window.PetSoft = (function () {
       ${(st.hits && st.hits.length) ? `<details class="sf-stx"><summary class="sf-state ${st.tone}">${ic(st.icon)}<span><b>${st.label}</b>${st.why ? ' · ' + esc(st.why) : ''} <u>성분 보기</u></span></summary>
         <div class="sf-exl">${st.hits.map(h => `<button type="button" class="sf-exr" data-act="scan-focus" data-v="${esc(h.name)}"><span class="sf-alc ${h.pct >= 60 ? 'hi' : h.pct >= 30 ? 'mid' : 'lo'}">${esc(h.name)}<small>${h.pct}%</small></span><span class="sf-exn">${h.recs.slice(0, 3).map(esc).join(' · ')}${h.recs.length > 3 ? ' 외 ' + (h.recs.length - 3) + '건' : ''}</span></button>`).join('')}
         <p class="sf-aln">설정에 등록한 알러지와 겹친 성분입니다. 누르면 그 성분이 든 기록을 찾아 줍니다.</p></div></details>`
-        : `<span class="sf-state ${st.tone}">${ic(st.icon)}<span><b>${st.label}</b>${st.why ? ' · ' + esc(st.why) : ''}</span></span>`}</div>
+        : `<span class="sf-state ${st.tone}">${ic(st.icon)}<span><b>${st.why ? esc(st.why) : st.label}</b></span></span>`}</div>
   </section>
   ${safe(todo, '')}
   <div class="sf-rows">

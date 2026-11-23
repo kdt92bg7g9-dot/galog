@@ -1,0 +1,62 @@
+/* 촬영용 가짜 서버 — 예시 데이터만 */
+(function(){
+  var UID='u-demo', now=new Date(), pad=function(n){return('0'+n).slice(-2)}, dk=function(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+  var day=function(n){var d=new Date(now);d.setDate(d.getDate()-n);return dk(d)}, fwd=function(n){var d=new Date(now);d.setDate(d.getDate()+n);return dk(d)};
+  var ym=dk(now).slice(0,7);
+  var book=[], i=0, E=function(k,dd,a,c,m){book.push({id:'bk'+(i++),type:'entry',kind:k,date:day(dd),amount:a,category:c,memo:m})};
+  E('expense',0,12000,'food','점심');E('expense',1,4500,'cafe','커피');E('expense',2,56000,'living','생활용품');E('expense',3,23000,'transport','교통카드 충전');
+  E('expense',5,38000,'food','장보기');E('expense',6,15000,'leisure','영화');E('expense',8,64000,'beauty','미용실');E('expense',10,27000,'health','약국');
+  E('income',4,2800000,'salary','월급');E('expense',12,42000,'food','외식');E('expense',15,120000,'education','학원');
+  E('expense',8,300000,'living','가게 임대료');E('expense',35,51000,'food','장보기');E('expense',40,90000,'living','생활용품');E('expense',65,70000,'food','외식');
+  var entries={}; book.forEach(function(b){entries['book/'+b.id]={revision:1,value:b}});
+  entries['assets/a1']={revision:1,value:{id:'a1',name:'(예시) 휴대폰 요금',category:'fixedcost',purchasePrice:55000,billingCycle:'monthly',status:'in_use',purchaseDate:day(200)}};
+  entries['assets/a3']={revision:1,value:{id:'a3',name:'(예시) 양문형 냉장고',model:'(예시) RF-901',usefulLifeYears:8,category:'appliance',purchasePrice:1890000,quantity:1,status:'in_use',purchaseDate:day(400)}};
+  entries['assets/a4']={revision:1,value:{id:'a4',name:'(예시) 거실 소파',category:'furniture',purchasePrice:980000,quantity:1,status:'in_use',purchaseDate:day(260)}};
+  entries['assets/a5']={revision:1,value:{id:'a5',name:'(예시) 출퇴근 자전거',category:'other',purchasePrice:350000,quantity:1,status:'in_use',purchaseDate:day(90)}};
+  entries['assets/a2']={revision:1,value:{id:'a2',name:'(예시) 노트북',category:'electronics',purchasePrice:1300000,quantity:1,status:'in_use',purchaseDate:day(120)}};
+  [[1180000,40],[1250000,18],[1120000,6]].forEach(function(m,j){entries['market/m'+j]={revision:1,value:{id:'m'+j,assetId:'a3',price:m[0],sourceLabel:'중고 앱',collectedAt:day(m[1])}}});
+  entries['assets/a6']={revision:1,value:{id:'a6',name:'(예시) 유아 카시트',category:'other',purchasePrice:320000,quantity:1,status:'sold',purchaseDate:day(900)}};
+  entries['disposals/d1']={revision:1,value:{id:'d1',assetId:'a6',method:'sell',stage:'complete',completedAt:day(4),createdAt:day(4)}};
+  entries['tx/t1']={revision:1,value:{id:'t1',assetId:'a6',disposalId:'d1',realizedKind:'gain',realizedAmount:45000,net:150000}};
+  var fam=[{id:'f1',type:'entry',kind:'expense',date:day(1),amount:68000,category:'food',memo:'장보기'},{id:'f2',type:'entry',kind:'expense',date:day(4),amount:32000,category:'living',memo:'세제'},{id:'f3',type:'entry',kind:'expense',date:day(9),amount:150000,category:'education',memo:'학원비'}];
+  var T={
+    biz_profiles:[{id:'p1',name:'하루 꽃방 (예시)',user_id:UID}],
+    biz_categories:[{id:'c1',kind:'revenue',name:'카드 매출',sort:1},{id:'c2',kind:'cogs',name:'꽃 사입',sort:2},{id:'c3',kind:'expense',name:'임대료',sort:3}],
+    biz_entries:[{id:'b1',category_id:'c1',entry_date:day(1),amount:420000,memo:''},{id:'b2',category_id:'c1',entry_date:day(6),amount:610000,memo:''},{id:'b3',category_id:'c2',entry_date:day(3),amount:230000,memo:''},{id:'b4',category_id:'c3',entry_date:day(8),amount:300000,memo:''},{id:'b5',category_id:'c1',entry_date:day(12),amount:380000,memo:''}],
+    biz_members:[{id:'m1',user_id:UID,display_name:'나',perms:{}}],
+    envelope_entries:[{id:'e1',person:'(예시) 김민수',direction:'out',amount:100000,event_date:day(7),kind:'wedding',kind_label:null,memo:''},{id:'e2',person:'(예시) 이서연',direction:'in',amount:50000,event_date:day(20),kind:'birthday',kind_label:null,memo:''},{id:'e3',person:'(예시) 박지훈',direction:'out',amount:100000,event_date:fwd(3),kind:'wedding',kind_label:null,memo:''},{id:'e4',person:'(예시) 친구',direction:'in',amount:300000,event_date:day(25),kind:'etc',kind_label:'빌린 돈',memo:''},{id:'e5',person:'(예시) 친구',direction:'out',amount:100000,event_date:day(5),kind:'etc',kind_label:'빌린 돈',memo:''}],
+    ds_proj:[{id:'pj1',title:'(예시) 가족 여행',status:'on',due_on:fwd(40),budget:1500000,user_id:UID,created_at:day(10)}],
+    ds_proj_items:[{id:'it1',proj_id:'pj1',type:'cost',title:'숙소',amount:480000,paid:true,sort:1},{id:'it2',proj_id:'pj1',type:'task',title:'기차표 예매',done:true,sort:2},{id:'it3',proj_id:'pj1',type:'cost',title:'기차표',amount:236000,paid:true,sort:3},{id:'it4',proj_id:'pj1',type:'task',title:'렌터카 알아보기',done:false,sort:4},{id:'it5',proj_id:'pj1',type:'task',title:'여행자 보험',done:false,sort:5}],
+    ds_calendar_items:[{id:'ci1',day:fwd(6),at_time:'19:00',title:'(예시) 가족 저녁',kind:'event',done:false},{id:'ci2',day:fwd(10),at_time:null,title:'관리비 내는 날',kind:'event',done:false}]
+  };
+  var RPC={my_service_access:[{service_key:'asset',allowed:true},{service_key:'business',allowed:true},{service_key:'envelope',allowed:true},{service_key:'project',allowed:true}],
+    book_shared_snapshot:[{owner_id:'u-fam',owner_email:'sujin@example.com',rows:fam}],
+    household_list:{members:[{member_id:'u-fam',email:'sujin@example.com'}],joined:[]},book_share_get:[],my_unread_count:0,
+    sync_account_changes:{ok:true,revision:2},has_service_access:true,ds_touch:{status:'in_use'},site_controls_get:null,datasmith_my_role:'super_admin',my_membership:null,tier_info:null,biz_is_member:true,household_invite:{token:'demo'},biz_invite_email_create:'inv1',ds_give_people:[{uid:'u-fam',name:'(예시) 수진',rel:'가족'}],ds_give_requests:[{id:'gr1',owner_name:'(예시) 수진',kind:'etc',kind_label:'빌린 돈',direction:'in',amount:300000,event_date:day(1),memo:null}],ds_give_shared:[{link_id:'l1',entry_id:'x1',owner_id:'u-fam',owner_name:'(예시) 수진',kind:'etc',kind_label:'빌려준 돈',direction:'out',amount:50000,event_date:day(3),memo:null}],ds_give_my_links:[]};
+  function Q(table,isRpc,name){this.t=table;this.rpc=isRpc;this.n=name;this.one=false;this.ins=null}
+  ['select','neq','gte','lte','order','limit','is','not','gt','lt','or','match','range','filter','ilike','like','contains'].forEach(function(m){Q.prototype[m]=function(){return this}});
+  Q.prototype.eq=function(c,v){(this.f=this.f||[]).push([c,function(x){return String(x)===String(v)}]);return this};
+  Q.prototype.in=function(c,arr){(this.f=this.f||[]).push([c,function(x){return arr.map(String).indexOf(String(x))>=0}]);return this};
+  function hit(q,r){return !(q.f||[]).some(function(p){return r[p[0]]!==undefined && !p[1](r[p[0]])})}
+  window.__OPS=[];window.__ENT=entries;window.__T=T;
+  Q.prototype.insert=function(v){this.ins=Array.isArray(v)?v:[v];return this};Q.prototype.upsert=Q.prototype.insert;
+  Q.prototype.update=function(v){this.upd=v;return this};Q.prototype.delete=function(){this.del=1;return this};
+  Q.prototype.single=function(){this.one=true;return this};Q.prototype.maybeSingle=Q.prototype.single;
+  Q.prototype.then=function(res,rej){var d,q=this;
+    if(this.rpc&&this.n==='sync_account_changes'){var out={};(this.args&&this.args.ops||[]).forEach(function(o){var k=o.collection+'/'+o.id,old=entries[k];entries[k]={revision:(old?old.revision:0)+1,value:o.deleted?null:o.value,deleted:!!o.deleted};out[k]=entries[k];window.__OPS.push(o)});d={entries:out,conflicts:[]}}
+    else if(this.rpc){d=RPC[this.n];if(d===undefined)d=null}
+    else if(this.del){var keep=[],gone=[];(T[this.t]||[]).forEach(function(r){(hit(q,r)?gone:keep).push(r)});T[this.t]=keep;d=gone;window.__OPS.push({t:this.t,del:gone.length})}
+    else if(this.t==='account_sync_state'){var live={};Object.keys(entries).forEach(function(k){if(!entries[k].deleted)live[k]=entries[k]});d={entries:live}}
+    else if(this.ins){var rows=this.ins.map(function(r){return Object.assign({id:'n'+Math.random().toString(36).slice(2)},r)});(T[this.t]=T[this.t]||[]).push.apply(T[this.t],rows);d=this.one?rows[0]:rows}
+    else if(this.upd){var ch=[];(T[this.t]||[]).forEach(function(r){if(hit(q,r)){Object.assign(r,q.upd);ch.push(r)}});d=this.one?(ch[0]||null):ch;window.__OPS.push({t:this.t,upd:ch.length})}
+    else {d=(T[this.t]||[]).filter(function(r){return hit(q,r)});if(this.one)d=d[0]||null}
+    return Promise.resolve({data:d,error:null}).then(res,rej)};
+  var user={id:UID,email:'demo@example.com',user_metadata:{display_name:'하나'},email_confirmed_at:'2026-01-01T00:00:00Z',created_at:'2026-01-01T00:00:00Z'};
+  var client={auth:{getSession:function(){return Promise.resolve({data:{session:{user:user,access_token:'x'}},error:null})},getUser:function(){return Promise.resolve({data:{user:user},error:null})},onAuthStateChange:function(){return{data:{subscription:{unsubscribe:function(){}}}}},signOut:function(){return Promise.resolve({})},updateUser:function(){return Promise.resolve({data:{user:user},error:null})},refreshSession:function(){return Promise.resolve({data:{session:{user:user}},error:null})}},
+    from:function(t){return new Q(t)},rpc:function(n,args){var q=new Q(null,true,n);q.args=args;return q},schema:function(){return client},
+    functions:{invoke:function(){return Promise.resolve({data:{ok:true},error:null})}},
+    channel:function(){var c={on:function(){return c},subscribe:function(){return c}};return c},removeChannel:function(){},
+    storage:{from:function(){return{getPublicUrl:function(){return{data:{publicUrl:''}}},upload:function(){return Promise.resolve({data:{},error:null})}}}}};
+  window.supabase={createClient:function(){return client}};
+  window.__DEMO_SB=client;
+})();

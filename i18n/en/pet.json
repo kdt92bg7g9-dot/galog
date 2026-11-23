@@ -7298,5 +7298,6 @@
  "<ol class=\"bp-steps\"><li><b>명령어 복사</b><span>아래 단추를 누릅니다</span></li><li><b>AI 도구에 첨부</b><span>가지고 있는 파일(엑셀 · 사진 · 메모)과 복사한 명령어를 함께 AI 도구에 첨부합니다</span></li><li><b>결과 붙여 넣기</b><span>AI가 돌려준 결과(.json)를 붙여 넣고 「등록」을 누르면 완료됩니다</span></li></ol>": "<ol class=\"bp-steps\"><li><b>Copy the prompt</b><span>Tap the button below</span></li><li><b>Attach to an AI tool</b><span>Attach your files (spreadsheets · photos · notes) together with the copied prompt</span></li><li><b>Paste the result</b><span>Paste the AI's result (.json) and tap “Register” to finish</span></li></ol>",
  "<div style=\"margin-top:10px\"><button class=\"btn btn-primary\" data-act=\"b-parse-all\" style=\"width:100%\">확인 후 입력</button></div>": "<div style=\"margin-top:10px\"><button class=\"btn btn-primary\" data-act=\"b-parse-all\" style=\"width:100%\">Review and enter</button></div>",
  "산책 종료": "End walk",
- "아이 프로필 입력": "Fill in pet profile"
+ "아이 프로필 입력": "Fill in pet profile",
+ "지난 일정이 있습니다": "Past-due schedule"
 }
