@@ -3316,12 +3316,12 @@
   }
   document.addEventListener('input', function (e) { var t = e.target; if (t && /^(fAmt|ipN|ipDay|ipRate|ipFirst)$/.test(t.id) && $('ipBox')) ipPreview(); }, true);
   document.addEventListener('change', function (e) { var t = e.target; if (t && /^(ipOn|ipFirst)$/.test(t.id)) ipPreview(); }, true);
-  async function ipSave(A, buyDate, cat, memo) {
+  async function ipSave(A, buyDate, cat, memo, to, mv) {
     var v = ipVals(); if (!v.ok) throw new Error(v.yr && !(v.rate > 0 && v.rate < 40) ? '할부 수수료율을 연 %로 입력해 주시길 바랍니다' : '할부 개월(2~36) · 결제일(1~31) · 첫 결제 달을 확인해 주시길 바랍니다');
     var sc = ipSched(A, v.n, v.rate, v.first, v.day), g = 'ip_' + Date.now().toString(36), base = (memo || CATN[cat] || '할부').replace(INST_TAG, '').slice(0, 60), now = new Date().toISOString();
     var pf0 = ($('fPayFrom') && val('fPayFrom').trim().slice(0, 30)) || '', fa0 = ((document.querySelector('[data-save="book"][data-from-asset]') || { getAttribute: function () { return ''; } }).getAttribute('data-from-asset') || '').slice(0, 100);
     /* 결제일이 오지 않은 회차는 지금 기록하지 않고 계획(prefs/ledger-instplan)으로 두었다가 그날 기록합니다(2026-11-20 대표 「이후 할부 내역은 해당 시점에 가서 등록」) */
-    X.iplan = Object.assign({}, X.iplan || {}); X.iplan[g] = { name: base, cat: cat, pay: 'card', payFrom: pf0, fromAsset: fa0 || undefined, n: v.n, p: Math.round(A), r: v.rate, buy: buyDate, rows: sc.map(function (x) { return { k: x.k, d: x.d, amt: x.amt, prin: x.prin, int: x.int }; }) };
+    X.iplan = Object.assign({}, X.iplan || {}); X.iplan[g] = { name: base, cat: cat, pay: 'card', payFrom: pf0, fromAsset: fa0 || undefined, n: v.n, p: Math.round(A), r: v.rate, buy: buyDate, to: (to && to.length) ? to.slice(0, 5) : undefined, mv: (to && to.length && mv) ? 1 : undefined, rows: sc.map(function (x) { return { k: x.k, d: x.d, amt: x.amt, prin: x.prin, int: x.int }; }) };
     await syncOp('prefs', 'ledger-instplan', { map: X.iplan });
     sc = sc.filter(function (x) { return x.d <= TODAY; });
     var rows = sc.map(function (x) { return { id: ipId(g, x.k), type: 'entry', kind: 'expense', date: x.d, amount: x.amt, category: cat, memo: base + ' (할부 ' + x.k + '/' + x.n + ')', fromAsset: (document.querySelector('[data-save="book"][data-from-asset]') || { getAttribute: function () { return undefined; } }).getAttribute('data-from-asset') || undefined, pay: 'card', payFrom: ($('fPayFrom') && val('fPayFrom').trim().slice(0, 30)) || undefined, inst: { g: g, k: x.k, n: x.n, p: Math.round(A), r: v.rate, buy: buyDate, prin: x.prin, int: x.int }, createdAt: now }; });
@@ -3341,6 +3341,15 @@
       left.forEach(function (x) { if (x.d <= TODAY) add.push(ipRow(g, P, x)); });
       if (left.some(function (x) { return x.d > TODAY; })) keep[g] = P; else changed = true; });
     if (add.length) { await syncOps(add.map(function (r) { return ['book', r.id, r]; })); add.forEach(function (r) { X.book.push(r); }); }
+    /* 할부를 저장할 때 고른 공간(2026-11-23 대표 「3개월 할부 … 등록하지 못했습니다」): 결제일에 기록한 회차도 그 공간에 함께(공유) 또는 옮겨(이전) 기록 */
+    for (var gi = 0; gi < Object.keys(M).length; gi++) { var g2 = Object.keys(M)[gi], P2 = M[g2]; if (!P2 || !P2.to || !P2.to.length) continue;
+      var ids2 = add.filter(function (r) { return r.inst && r.inst.g === g2; }).map(function (r) { return r.id; }); if (!ids2.length) continue;
+      var okTo = [];
+      for (var ti = 0; ti < P2.to.length; ti++) { try { await shareTo(P2.to[ti], ids2); okTo.push(P2.to[ti]); } catch (eT) {} }
+      if (P2.mv && okTo.length) { try {
+        for (var tj = 0; tj < okTo.length; tj++) await sb.from('biz_entries').update({ source_ref: null }).eq('profile_id', okTo[tj]).eq('created_by', UID).in('source_ref', ids2.map(function (id) { return 'book:' + id; }));
+        await syncOps(ids2.map(function (id) { return ['book', id, null, true]; })); X.book = X.book.filter(function (r) { return ids2.indexOf(r.id) < 0; }); X.biz.forEach(function (e) { if (e.source_ref && ids2.indexOf(e.source_ref.slice(5)) >= 0 && e.created_by === UID) e.source_ref = null; });
+      } catch (eM) {} } }
     if (changed) { await syncOp('prefs', 'ledger-instplan', { map: keep }); X.iplan = keep; }
     return add.length;
   }
@@ -4029,11 +4038,13 @@
         var bkMv = bookToMode() === 'move';
         if (document.querySelector('[data-bkto]')) { try { localStorage.setItem('semteo.bkto.last', JSON.stringify(bkTo)); localStorage.setItem('semteo.bkto.mode', bkMv ? 'move' : 'copy'); } catch (e) {} }
         if (btn.getAttribute('data-kind') === 'expense' && btn.getAttribute('data-benok') !== '1') { var bq = benNeedAsk(Object.assign({ category: val('fCat'), memo: val('fMemo') }, $('fPay') ? payOf() : {})); if (bq) { S.benQ = bq; S.benBtn = btn; var ob = $('benAsk'); if (ob) ob.remove(); (btn.closest('.sh-f') || btn).insertAdjacentHTML('beforebegin', benAskBox(bq)); S.busy = false; btn.disabled = false; btn.setAttribute('data-benok', '1'); btn.textContent = '이대로 저장'; try { $('benAsk').scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} return; } }
-        if ($('ipOn') && $('ipOn').checked && $('ipBox').getAttribute('data-off') !== '1' && btn.getAttribute('data-kind') === 'expense') { var nI = await ipSave(a, d, val('fCat'), val('fMemo')); note = nI.n + '개월 할부로 저장했습니다 · ' + (nI.now ? '지난 회차 ' + nI.now + '건은 바로, ' : '') + '나머지는 결제일에 장부에 기록합니다'; }
+        if ($('ipOn') && $('ipOn').checked && $('ipBox').getAttribute('data-off') !== '1' && btn.getAttribute('data-kind') === 'expense') { var nI = await ipSave(a, d, val('fCat'), val('fMemo'), bkTo, bkMv); note = nI.n + '개월 할부로 저장했습니다 · ' + (nI.now ? '지난 회차 ' + nI.now + '건은 바로, ' : '') + '나머지는 결제일에 장부에 기록합니다'; }
         else { var ex0 = $('fPay') ? payOf() : {}; if (btn.getAttribute('data-from-asset')) ex0.fromAsset = btn.getAttribute('data-from-asset'); await addBook(btn.getAttribute('data-kind'), d, a, val('fCat'), val('fMemo'), ex0); }
         if ($('fPay')) { try { localStorage.setItem('semteo.pay.last', val('fPay')); } catch (e) {} }
         if (bkTo.length) {
           var bkNew = X.book.filter(function (x) { return !bkHad[x.id]; }).map(function (x) { return x.id; }), bkOk = [], bkNg = [];
+          /* 할부라 지금 기록된 회차가 없으면 공간에 올릴 것도 없음 — 결제일에 기록할 때 그 공간에도 함께 기록(ipDue). 예전엔 빈 목록을 올리다 「등록하지 못했습니다」가 떴음 */
+          if (!bkNew.length) { var bkNm = bkTo.map(function (pid) { var x0 = spaces().filter(function (x) { return ledOf(x) === pid; })[0]; return x0 ? x0.name : '공간'; }); note = note + ' · 결제일마다 ' + bkNm.join(' · ') + '에도 ' + (bkMv ? '옮겨 ' : '') + '기록합니다'; bkTo = []; }
           for (var bi = 0; bi < bkTo.length; bi++) { var bsp = spaces().filter(function (x) { return ledOf(x) === bkTo[bi]; })[0]; try { await shareTo(bkTo[bi], bkNew); bkOk.push(bsp ? bsp.name : '공간'); } catch (eS) { bkNg.push(bsp ? bsp.name : '공간'); } }
           /* 이전: 고른 공간에 다 올린 뒤 내 장부의 줄을 뺍니다(첫 공간 기준 — 여러 공간이면 각 공간에 따로 남음) */
           if (bkMv && bkOk.length) { var bkLeft = bkNew.slice(); for (var bj = 0; bj < bkTo.length; bj++) { try { await sb.from('biz_entries').update({ source_ref: null }).eq('profile_id', bkTo[bj]).eq('created_by', UID).in('source_ref', bkLeft.map(function (id) { return 'book:' + id; })); } catch (eU) {} }

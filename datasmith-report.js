@@ -225,7 +225,7 @@
     var t = failText(n);
     var nx = n.nextElementSibling, has = nx && nx.hasAttribute && nx.hasAttribute(MARK);
     if (!t) { if (has) nx.remove(); return; }
-    if (transient(n)) { chip(t); return; }
+    if (transient(n)) { var w0 = Date.now(), wt = function () { if ((document.body.contains(n) && n.offsetParent !== null && getComputedStyle(n).opacity !== '0') && Date.now() - w0 < 9000) return setTimeout(wt, 350); chip(t); }; wt(); return; }   /* 알림 글이 사라진 뒤에 띄움 — 겹쳐서 글을 가리지 않게(2026-11-23 대표 「이거 왜 그러는겨?」) */
     css();
     if (has) { nx.onclick = function () { open(t); }; return; }
     var b = document.createElement('button'); b.type = 'button'; b.className = 'ds-rp-btn'; b.setAttribute(MARK, '1'); b.textContent = '가록팀에 보고하기';

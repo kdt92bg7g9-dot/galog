@@ -65,3 +65,5 @@
 남아 있는 것: 이용자 기기의 「봤음」 표시(localStorage ds.guide.* · ds.tour.v1) — 지우지 않음.
 
 다시 꺼내는 법: 세 파일을 제자리로 되돌리고, ledger/index.html · pet/index.html 에 `<script src="/datasmith-guide.js" defer></script>` 를 다시 넣고, help/ctx.js 의 `setTimeout(intro, 1500)` 한 줄을 지움.
+
+| attic/help-clips | 기능 가이드 녹화 도구(record.py · mock.js · rest.py) | 2026-11-23 대표 「홈 화면 추가 애니메이션처럼」으로 녹화 그림(help/clips 131개)을 내리고 how 로 그리는 그림으로 바꿈. 시험 화면(mock · rest)은 화면 점검에 다시 쓸 수 있음 |

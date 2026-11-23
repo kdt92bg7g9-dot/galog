@@ -1,3 +1,8 @@
+## v3.53.404 — Illustrated guides and installments in spaces (2026-11-23)
+
+- The ⓘ guide next to each feature is now a simple illustration of the key buttons. Each step shows where to tap; tap the picture to go to the next step.
+- Fixed a "couldn't record" message when saving an installment to a family or business space as well. Each installment is now recorded in that space on its payment date.
+
 ## v3.53.403 — Plan deletion and older months (2026-11-23)
 
 - When you delete a plan, you can choose to delete its linked Ledger entries too. If you don't, they stay in the Ledger.
