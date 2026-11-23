@@ -1,3 +1,8 @@
+## 앱 준비 (2026-11-23, 판 번호 없음 — 사이트 화면 변화 없음, 대표 「해 보자 · 결제할게」)
+- 아이폰 앱 껍데기 native/(Capacitor 8 · SPM, 번들 kr.galog.app, 아이폰 전용 · 세로): 화면은 https://galog.kr/kr/ledger/, 오프라인 화면, 권한 문구 7개(카메라 · 사진 · 사진 저장 · 위치 · 마이크 · 음성 인식 · Face ID), 원격 알림 백그라운드, 아이콘 1024(家 LOG, 모서리 없이) · 시작 화면. 플러그인: app · splash · status-bar · push · camera · haptics · preferences · share · 생체 인증(@capgo) · Apple 로그인(@capacitor-community).
+- 앱 안 User-Agent 끝에 GalogApp/1 → datasmith-beta.js 가 베타 표시를 하지 않음(애플 심사 기준).
+- codemagic.yaml(저장소 맨 위, 눌렀을 때만 빌드 → TestFlight). pages.yml 에서 /native · /codemagic.yaml 제외. 순서 · 남은 일 docs/IOS-APP.md.
+
 ## v3.53.403 (2026-11-23, 대표가 미뤄 둔 일 세 줄을 그대로 다시 보냄 → 셋 다 처리)
 - 계획 삭제: 계획 수정 창 삭제 단추 위에 「이어진 장부 기록 N건(합계)도 함께 삭제」 체크(기본 꺼짐 — 이용자가 직접 골라야만). planLedgerRefs(note book: · biz:) → book 은 syncOp 삭제 + 휴지통 + shareFollow, biz 는 biz_entries 삭제 + 휴지통(공간 번호 함께). 일부 실패하면 남은 건수를 알림.
 - 공간 「자세히」 6개월 앞 달: sdOld(ym)이면 그 달 biz_entries 만 서버에서 읽어 이 창에서만 씀(sdOldC 캐시, 보기만 — 줄을 눌러도 수정 창 안 엶).

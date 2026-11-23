@@ -1,0 +1,29 @@
+# 가록 아이폰 앱 (2026-11-23 대표 「해 보자 · 결제할게」)
+
+## 구조
+- `native/` — Capacitor 8 앱 껍데기. 화면은 https://galog.kr/kr/ledger/ 를 그대로 열고(`server.url`), 앱에서만 되는 기능을 더한다.
+- 앱 번호(번들 ID) `kr.galog.app` — 안드로이드 앱과 같은 이름. 아이폰 전용(아이패드는 호환 모드로만).
+- 앱 안에서는 웹이 알 수 있게 User-Agent 끝에 `GalogApp/1` 을 붙인다(`appendUserAgent`). 웹은 이것으로 베타 표시를 감춘다(datasmith-beta.js).
+- 인터넷이 끊기면 `native/www/offline.html`(연결되면 저절로 다시 엶).
+- 권한 문구(Info.plist): 카메라 · 사진 고르기 · 사진 저장 · 위치(산책) · 마이크 · 음성 인식 · Face ID — 무엇에 쓰는지 구체적으로.
+- 만들기: Mac 없이 Codemagic(개인 계정 무료 — 매달 macOS 500분, 카드 없이) — 저장소 맨 위 `codemagic.yaml`. 저절로 돌지 않고 Codemagic 화면에서 눌렀을 때만 만든다. 한 번에 약 10~15분.
+- `native/` · `codemagic.yaml` 은 사이트에 올리지 않는다(pages.yml 제외).
+
+## 대표가 할 일 (순서대로)
+1. Apple 개발자 등록(조직, 1년 $99): https://developer.apple.com/programs/enroll/ — D-U-N-S 번호 · 회사 이름 · 회사 웹사이트(https://galog.kr) 필요. 승인 메일까지 1~2일(길면 1주).
+2. 승인되면 App Store Connect 에서 새 앱 만들기: https://appstoreconnect.apple.com/apps → 「+」 › 새로운 앱 › 플랫폼 iOS · 이름 「가록」 · 기본 언어 한국어 · 번들 ID kr.galog.app · SKU galog-ios.
+3. App Store Connect API 키 만들기: https://appstoreconnect.apple.com/access/integrations/api → 「팀 키」 › 「+」 › 이름 codemagic · 권한 App Manager → .p8 파일 내려받기(한 번만 받을 수 있음) · Issuer ID · Key ID 메모.
+4. Codemagic 가입(GitHub 로 로그인, 무료): https://codemagic.io/signup → galog 저장소 추가 → Teams › Integrations › App Store Connect 에 3번 키 등록(이름 `galog_asc`).
+5. 아이폰에 「TestFlight」 앱 설치 → 만든 시험판을 받아 써 보기.
+
+## 개발이 할 일
+- [x] 앱 껍데기 · 권한 문구 · 오프라인 화면 · 앱 안 베타 표시 감춤 · Codemagic 설정(2026-11-23)
+- [ ] **구글 로그인**: 구글은 앱 안 웹 화면(WKWebView)의 로그인을 막는다(disallowed_useragent). 앱에서는 구글 로그인을 시스템 로그인 창(ASWebAuthenticationSession)이나 네이티브 로그인으로 바꿔야 한다 — 심사 전 필수.
+- [ ] **Apple로 로그인**(심사 4.8): 등록 뒤 Services ID · 키를 만들어 Supabase 운영 서버 Apple 로그인 켜기 + 로그인 화면 단추(앱 · 웹 모두). 처리방침 「수집 항목」에 Apple 로그인 정보 한 줄.
+- [ ] **푸시 알림**: APNs 키(등록 뒤) → 기기 토큰 저장 표 · 보내는 서버 함수(새 SQL — 대표 「실행해」 뒤) · 처리방침에 「기기 알림 토큰」 한 줄. 지금 알림함 알림을 휴대폰 알림으로도.
+- [ ] **홈 화면 위젯**(WidgetKit): 한 줄 기록 · 오늘 쓴 돈 · 산책 시작.
+- [ ] **Face ID 잠금**: 내 계정에서 켜면 앱을 열 때 잠금(@capgo/capacitor-native-biometric 설치해 둠).
+- [ ] 다른 서비스 화면 · 바깥 링크는 앱 밖(Safari)으로, 회원 탈퇴가 앱 안에서 끝까지 되는지 확인.
+- [ ] 기록 말풍선(@부르기 · 답글)에 신고 · 차단(심사 1.2 대비).
+- [ ] 심사관용 시험 계정(2단계 인증 없음, 꾸민 예시 기록) · 심사 메모(사이트와 다른 점).
+- [ ] 장터 자료: 아이콘 1024px · 화면 사진(6.9형 · 6.5형) · 설명 · 키워드 · 개인정보 「앱 개인정보 보호」 양식.

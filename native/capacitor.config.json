@@ -1,0 +1,36 @@
+{
+  "appId": "kr.galog.app",
+  "appName": "가록",
+  "webDir": "www",
+  "server": {
+    "url": "https://galog.kr/kr/ledger/",
+    "allowNavigation": [
+      "galog.kr",
+      "*.galog.kr",
+      "*.supabase.co",
+      "accounts.google.com"
+    ],
+    "errorPath": "offline.html"
+  },
+  "ios": {
+    "contentInset": "never",
+    "limitsNavigationsToAppBoundDomains": false,
+    "scheme": "Galog",
+    "backgroundColor": "#F3EEE3"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 600,
+      "backgroundColor": "#F3EEE3",
+      "showSpinner": false
+    },
+    "PushNotifications": {
+      "presentationOptions": [
+        "badge",
+        "sound",
+        "alert"
+      ]
+    }
+  },
+  "appendUserAgent": "GalogApp/1"
+}

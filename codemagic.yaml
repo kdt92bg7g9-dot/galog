@@ -1,0 +1,40 @@
+# 가록 아이폰 앱 만들기(2026-11-23 대표 「해 보자」) — Codemagic 무료(개인 계정 매달 macOS 500분)에서 돌립니다.
+# 앱 껍데기 코드는 native/ 에 있고, 화면은 https://galog.kr 을 그대로 씁니다.
+# 처음 한 번 Codemagic 화면에서: ① 이 저장소 연결 ② Teams › Integrations › App Store Connect 에 API 키(이름 galog_asc) 등록
+#   ③ 앱 이름 kr.galog.app 의 서명은 「Automatic」(Codemagic 이 인증서 · 프로필을 만듦)
+workflows:
+  ios-testflight:
+    name: 가록 iOS → TestFlight
+    max_build_duration: 45
+    instance_type: mac_mini_m2
+    triggering:
+      events: []            # 저절로 돌지 않음 — Codemagic 화면에서 「Start new build」를 눌렀을 때만(무료 분 아끼기)
+    integrations:
+      app_store_connect: galog_asc
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: kr.galog.app
+      node: 22
+      xcode: latest
+    scripts:
+      - name: 앱 껍데기 준비
+        script: |
+          cd native
+          npm ci
+          npx cap sync ios
+      - name: 서명 설정
+        script: xcode-project use-profiles --project native/ios/App/App.xcodeproj
+      - name: 빌드 번호 올리기
+        script: |
+          cd native/ios/App
+          agvtool new-version -all $(($(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0) + 1))
+      - name: 앱 파일(ipa) 만들기
+        script: |
+          xcode-project build-ipa --project native/ios/App/App.xcodeproj --scheme App
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

@@ -10,6 +10,7 @@
   var BETA_ON = true;                 /* ← 정식 오픈 때 false (또는 파일 삭제) */
   var LABEL = '베타테스터';            /* 이름 앞에 붙는 라벨 */
   if (!BETA_ON || window.DS_BETA_LOADED) return;
+  if (/GalogApp\//.test(navigator.userAgent || '')) return;   /* 앱스토어 앱 안에서는 베타 표시를 하지 않음(2026-11-23 — 애플 심사 기준: 화면에 베타 문구 금지) */
   window.DS_BETA_LOADED = 1;
   var P = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '');
   if (/\/admin-/.test(P)) return;   /* 관리자 페이지만 제외 (약관·처리방침·브랜드·버전 페이지는 띠만 위에 얹고 본문은 건드리지 않음) */
