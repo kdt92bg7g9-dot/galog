@@ -299,8 +299,8 @@
     var L = dupPairs(); if (!L.length) return '';
     return '<div class="card" style="gap:8px" data-ds-new="2026-11-23"><b style="font-size:15px">겹친 것 같은 기록 ' + L.length + '건</b><span class="sub">이 공간 장부와 내 장부(「나」)에 같은 날 · 같은 금액 지출이 따로 있습니다. 같은 지출이면 「내 장부에서 빼기」를 누르시길 바랍니다(지운 기록은 휴지통에서 30일 동안 되살릴 수 있습니다).</span>'
       + '<div class="list">' + L.slice(0, 8).map(function (p) {
-        return '<div class="li" style="gap:8px;flex-wrap:wrap"><span class="t"><b style="font-size:14.5px">' + esc(p.b.memo || CATN[p.b.category] || '지출') + ' · ' + W(+p.b.amount) + '</b><span class="sub">' + dLabel(p.b.date) + ' · 이 공간: ' + esc(p.e.note || p.e.memo || '기록') + '</span></span>'
-          + '<span style="display:flex;gap:6px"><button type="button" class="pill" data-dupign="' + esc(p.b.id + '|' + p.e.id) + '">겹친 게 아님</button><button type="button" class="pill" data-dupdel="' + esc(p.b.id) + '">내 장부에서 빼기</button></span></div>'; }).join('') + '</div></div>';
+        return '<div class="li" style="gap:8px;flex-wrap:wrap"><span class="t" style="flex:1 1 100%"><b style="font-size:14.5px">' + esc(p.b.memo || CATN[p.b.category] || '지출') + ' · ' + W(+p.b.amount) + '</b><span class="sub">' + dLabel(p.b.date) + ' · 이 공간: ' + esc(p.e.memo || (X.cats.filter(function (c) { return c.id === p.e.category_id; })[0] || {}).name || '기록') + '</span></span>'
+          + '<span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;width:100%"><button type="button" class="pill" data-dupign="' + esc(p.b.id + '|' + p.e.id) + '">겹친 게 아님</button><button type="button" class="pill" data-dupdel="' + esc(p.b.id) + '">내 장부에서 빼기</button></span></div>'; }).join('') + '</div></div>';
   }
   async function dupDel(btn) {
     var id = btn.getAttribute('data-dupdel'); if (S.busy) return;

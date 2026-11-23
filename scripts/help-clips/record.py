@@ -43,21 +43,40 @@ def prep(pg, svc):
 def items(pg, svc):
     return pg.evaluate("""s => { var d = (window.DS_HELP_DATA||{})[s] || {}, N = d.nodes || {}, out = [];
       Object.keys(N).forEach(function (k) { var n = N[k]; var at = [].concat(n.at || []).filter(function (a) { return a && a.s && a.s.indexOf('#sheet') !== 0; })[0] || null;
-        out.push({ id: k, go: !!(n.go && n.go.length), url: n.url || '', at: at }); }); return out; }""", svc)
+        out.push({ id: k, go: !!(n.go && n.go.length), url: n.url || '', at: at, link: ((n.links || [])[0] || [])[0] || '' }); }); return out; }""", svc)
+
+# 그 기능이 보이려면 다른 공간을 골라야 하는 항목(2026-11-23 — 겹친 기록 카드는 가족 · 사업 공간 대시보드에만)
+PREP_SP = {'ledger:dupRec': 'store'}
+HL = """a => { var L = [].slice.call(document.querySelectorAll(a.s)).filter(function (e) { return e.offsetParent !== null && (!a.txt || (e.textContent || '').indexOf(a.txt) >= 0); }); var e = L[a.eq || 0]; if (!e) return false; e.scrollIntoView({ block: 'center' }); e.style.outline = '3px solid rgba(170,60,40,.85)'; e.style.outlineOffset = '4px'; e.style.borderRadius = e.style.borderRadius || '10px'; return true; }"""
 
 def record_one(b, svc, it, tmp):
     ctx = b.new_context(viewport={'width': W, 'height': H}, device_scale_factor=1, locale='ko-KR', service_workers='block', record_video_dir=str(tmp), record_video_size={'width': W, 'height': H})
     ctx.add_init_script(INIT); pg = ctx.new_page(); pg.route('**/*', handler)
     t_start = time.time(); ok = True
     try:
-        prep(pg, svc)
+        fid = svc + ':' + it['id']
+        if it['link'] and not it['go'] and not it['url'] and not it['at']:   # 바로가기 없이 다른 기능으로 잇는 항목 — 이어지는 기능을 찍음
+            lsvc = it['link'].split(':')[0] if ':' in it['link'] else svc; prep(pg, lsvc); fid = it['link'] if ':' in it['link'] else svc + ':' + it['link']
+        else: prep(pg, svc)
+        if fid in PREP_SP or (svc + ':' + it['id']) in PREP_SP:
+            pg.evaluate("s => { var b = document.querySelector('.spmode [data-sp=\"' + s + '\"]'); b && b.click(); return 1; }", PREP_SP.get(svc + ':' + it['id'])); pg.wait_for_timeout(1800); pg.evaluate("window.scrollTo(0,0)")
         t0 = time.time() - t_start
-        if it['go'] and not it['url']:
+        if it['url'] and not (it['go'] and svc == 'ledger' and it['url'].startswith('/ledger')):   # 다른 화면(내 계정 등)에 있는 기능 — 그 화면을 열고 자리를 보여 줌
+            u = it['url']; anc = u.split('#', 1)[1] if '#' in u else ''
+            pg.goto('https://galog.kr' + u, wait_until='commit'); pg.wait_for_timeout(3500); t0 = time.time() - t_start - 0.4
+            found = pg.evaluate(HL, {'s': '#' + anc}) if anc else True
+            if not found: ok = False
+            pg.wait_for_timeout(2800)
+        elif it['link'] and not it['go'] and not it['at']:
+            msg = pg.evaluate("f => { var C = window.DS_HELP_CTX; if (!C) return 'no-ctx'; var n = C.node(f); if (!n) return 'no-node'; C.run(f); return ''; }", fid)
+            if msg: ok = False
+            pg.wait_for_timeout(1200 + 1300 * 3)
+        elif it['go']:
             msg = pg.evaluate("f => { var C = window.DS_HELP_CTX; if (!C) return 'no-ctx'; var n = C.node(f); if (!n) return 'no-node'; C.run(f); return ''; }", svc + ':' + it['id'])
             if msg: ok = False
             pg.wait_for_timeout(1200 + 1300 * 3)
         elif it['at']:
-            found = pg.evaluate("a => { var L = [].slice.call(document.querySelectorAll(a.s)).filter(function (e) { return e.offsetParent !== null && (!a.txt || (e.textContent || '').indexOf(a.txt) >= 0); }); var e = L[a.eq || 0]; if (!e) return false; e.scrollIntoView({ block: 'center' }); e.style.outline = '3px solid rgba(170,60,40,.85)'; e.style.outlineOffset = '4px'; e.style.borderRadius = e.style.borderRadius || '10px'; return true; }", it['at'])
+            found = pg.evaluate(HL, it['at'])
             if not found: ok = False
             pg.wait_for_timeout(2800)
         else: ok = False

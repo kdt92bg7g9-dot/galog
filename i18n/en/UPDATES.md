@@ -1,3 +1,8 @@
+## v3.53.403 — Plan deletion and older months (2026-11-23)
+
+- When you delete a plan, you can choose to delete its linked Ledger entries too. If you don't, they stay in the Ledger.
+- In a space report's details, you can now view months older than six months.
+
 ## v3.53.402 — Space reports and duplicate protection (2026-11-23)
 
 - Reports for family and business spaces now use that space's own ledger. Tap a month to filter by category, who recorded it, or search.

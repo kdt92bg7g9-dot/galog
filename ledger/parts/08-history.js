@@ -217,7 +217,14 @@
     openSheet('<span class="grip"></span><div class="sh-h"><b>계획 수정</b>' + XB + '</div>'
       + F('fTitle', '계획 이름', '<input id="fTitle" type="text" maxlength="60" value="' + esc(p.title) + '">')
       + '<div class="grid2">' + F('fDue', '목표일', '<input id="fDue" type="date" value="' + esc(p.due_on || '') + '">') + F('fAmt', '예산', numIn('fAmt', p.budget)) + '</div>'
-      + '<button type="button" class="btn" data-upd="plan">저장</button><button type="button" class="lnk" data-planstatus="done" style="align-self:center">계획 완료 (목록에서 내리기)</button>' + (p.user_id === UID ? DEL('plan') : ''));
+      + '<button type="button" class="btn" data-upd="plan">저장</button><button type="button" class="lnk" data-planstatus="done" style="align-self:center">계획 완료 (목록에서 내리기)</button>' + (p.user_id === UID ? planLedgerBox(p.id) + DEL('plan') : ''));
+  }
+  /* 계획을 지울 때 이어진 장부 기록(2026-11-23 대표 「계획 자체를 지우면 이어진 장부 기록은 그대로 남는다」): 기본은 남김. 이용자가 직접 고르면 함께 삭제(휴지통에 보관) */
+  function planLedgerRefs(pid) { return planItems(pid).filter(function (i) { return /^(book|biz):/.test(i.note || '') && (i.note.indexOf('book:') !== 0 || X.book.some(function (r) { return 'book:' + r.id === i.note; })); }); }
+  function planLedgerBox(pid) {
+    var L = planLedgerRefs(pid); if (!L.length) return '';
+    var sum = L.reduce(function (s, i) { return s + (+i.amount || 0); }, 0);
+    return '<label class="ck" style="align-self:center"><input type="checkbox" id="fPlanLed"> 이어진 장부 기록 ' + L.length + '건(' + W(sum) + ')도 함께 삭제</label><span class="sub" style="text-align:center">고르지 않으면 장부 기록은 그대로 남습니다. 함께 삭제한 기록은 휴지통에서 30일 동안 되살릴 수 있습니다.</span>';
   }
   /* 일정 하나 자세히 — 제목 · 날짜 · 시각 · 적어 둔 내용을 보여 주고, 캘린더의 그날로 가거나 삭제할 수 있습니다 */
   function viewCal(id) {

@@ -7,7 +7,7 @@
   E('expense',0,12000,'food','점심');E('expense',1,4500,'cafe','커피');E('expense',2,56000,'living','생활용품');E('expense',3,23000,'transport','교통카드 충전');
   E('expense',5,38000,'food','장보기');E('expense',6,15000,'leisure','영화');E('expense',8,64000,'beauty','미용실');E('expense',10,27000,'health','약국');
   E('income',4,2800000,'salary','월급');E('expense',12,42000,'food','외식');E('expense',15,120000,'education','학원');
-  E('expense',35,51000,'food','장보기');E('expense',40,90000,'living','생활용품');E('expense',65,70000,'food','외식');
+  E('expense',8,300000,'living','가게 임대료');E('expense',35,51000,'food','장보기');E('expense',40,90000,'living','생활용품');E('expense',65,70000,'food','외식');
   var entries={}; book.forEach(function(b){entries['book/'+b.id]={revision:1,value:b}});
   entries['assets/a1']={revision:1,value:{id:'a1',name:'(예시) 휴대폰 요금',category:'fixedcost',purchasePrice:55000,billingCycle:'monthly',status:'in_use',purchaseDate:day(200)}};
   entries['assets/a3']={revision:1,value:{id:'a3',name:'(예시) 양문형 냉장고',model:'(예시) RF-901',usefulLifeYears:8,category:'appliance',purchasePrice:1890000,quantity:1,status:'in_use',purchaseDate:day(400)}};
