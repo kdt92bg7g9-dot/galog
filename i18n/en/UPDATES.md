@@ -1,3 +1,8 @@
+## v3.53.435 — Tidier record actions and charts (2026-11-23)
+
+- Share, move and delete at the bottom of the edit sheet now share one row style. When moving a record, the chosen space shows “Tap again to move”.
+- Dates no longer overlap on the 30-day water and calorie charts for pets.
+
 ## v3.53.434 — Press and hold to reorder spaces (2026-11-23)
 
 - In Manage spaces, press and hold a row, then drag it up or down to change the order.

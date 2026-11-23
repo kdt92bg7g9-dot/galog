@@ -1176,7 +1176,7 @@
       + famLoanBtn(e)
       + '<button type="button" class="btn" data-famsave="' + kind + '">저장</button>'
       + (e && !e.source_ref ? mvBtn('biz:' + e.id) : '')
-      + (e ? '<button type="button" class="lnk" data-famdel="1" style="align-self:center;color:var(--u-err)">' + (e.source_ref && e.created_by === UID ? '이 공간에서 공유 취소' : '삭제') + '</button>' : '')
+      + (e ? '<div class="shrow"><button type="button" class="shact del" data-famdel="1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg><span>' + (e.source_ref && e.created_by === UID ? '이 공간에서 공유 취소' : '삭제') + '</span></button></div>' : '')
       + '<span class="sub" style="text-align:center">이 공간의 장부에만 저장됩니다.</span>');
   }
   async function famSave(btn) {
@@ -1224,7 +1224,7 @@
      옮길 곳에 먼저 새로 만들고, 그다음 원래 자리에서 지웁니다(지우기가 안 되면 새로 만든 것을 되돌려 두 번 남지 않게). 원래 줄은 휴지통에 보관.
      할부 · 계획과 이어진 줄 · 사업 생활비 인출 · 공유로 올라온 줄은 옮기지 않습니다(그쪽에서 고쳐야 어긋나지 않음). */
   function mvRo(nm) { nm = String(nm || ''); var cc = nm.charCodeAt(nm.length - 1) - 0xAC00, j = cc >= 0 && cc < 11172 ? cc % 28 : 0; return nm + (j === 0 || j === 8 ? '로' : '으로'); }
-  function mvBtn(src) { return '<button type="button" class="pill" data-mvrec="' + esc(src) + '" data-ds-new="2026-11-23" style="align-self:center">다른 공간으로 옮기기</button>'; }
+  function mvBtn(src) { return '<div class="shrow"><button type="button" class="shact" data-mvrec="' + esc(src) + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h13M13 7l5 5-5 5"/><path d="M4 6v12" opacity=".5"/></svg><span>다른 공간으로 옮기기</span><i aria-hidden="true">›</i></button></div>'; }   /* 2026-11-23 대표 「디자인 개선」: 떠 있던 알약 단추 → 창 아래 줄 단추(.shact) */
   function mvTargets(src) {
     var here = src.indexOf('book:') === 0 ? 'me' : X.pid, seen = {};
     return spaces().filter(function (x) {
@@ -1253,7 +1253,7 @@
     S.mvsrc = src;
     openSheet('<span class="grip"></span><div class="sh-h"><b>어느 공간으로 옮깁니까?</b>' + XB + '</div>'
       + T.map(function (x) { return '<button type="button" class="opt" data-mvrecto="' + esc(x.id) + '">' + avatar(x.kind, 36, x.id) + '<span style="flex:1;display:flex;flex-direction:column;text-align:left"><b>' + esc(x.name) + '</b>' + (spKindName(x) !== x.name ? '<span class="sub">' + esc(spKindName(x)) + '</span>' : '') + '</span><span aria-hidden="true">›</span></button>'; }).join('')
-      + '<span class="sub">한 번 더 누르면 옮깁니다. 원래 공간의 줄은 휴지통에 보관됩니다.</span>');
+      + '<span class="sub" style="text-align:center">원래 공간의 기록은 휴지통에 보관됩니다.</span>');
   }
   async function mvCats(pid) { var rc = await sb.from('biz_categories').select('id,kind,name,archived').eq('profile_id', pid); if (rc.error) throw rc.error; return (rc.data || []).filter(function (c) { return !c.archived; }); }
   function mvPick(cs, inc, nm) {
@@ -1262,7 +1262,7 @@
   }
   async function mvDo(sid, btn) {
     var src = S.mvsrc, sp = spById(sid); if (!src || !sp || S.busy) return;
-    if (btn.getAttribute('data-ok') !== '1') { [].forEach.call(document.querySelectorAll('[data-mvrecto][data-ok]'), function (x) { x.removeAttribute('data-ok'); }); btn.setAttribute('data-ok', '1'); var bb = btn.querySelector('b'); if (bb) bb.textContent = mvRo(sp.name) + ' 옮기기 — 한 번 더 누르시길 바랍니다'; return; }
+    if (btn.getAttribute('data-ok') !== '1') { [].forEach.call(document.querySelectorAll('[data-mvrecto][data-ok]'), function (x) { x.removeAttribute('data-ok'); var m = x.querySelector('.mvok'); if (m) m.remove(); }); btn.setAttribute('data-ok', '1'); var bb = btn.querySelector('b'); if (bb) bb.parentNode && !bb.parentNode.querySelector('.mvok') && bb.insertAdjacentHTML('afterend', '<span class="mvok">한 번 더 누르면 옮깁니다</span>'); return; }
     var why = mvWhy(src); if (why) return toast(why);
     var isBook = src.indexOf('book:') === 0, id = src.slice(src.indexOf(':') + 1);
     var r = isBook ? X.book.filter(function (x) { return x.id === id; })[0] : null, e = isBook ? null : X.biz.filter(function (x) { return x.id === id; })[0];
@@ -2597,7 +2597,7 @@
     return empty('사업장이 없습니다', '사업장을 만들면 매출과 비용을 기록할 수 있습니다.', '<button type="button" class="btn" data-newbiz="1" style="margin-top:6px">사업장 만들기</button>'); }
 
   /* ---------- 수정 창 ---------- */
-  var DEL = function (kind) { return '<button type="button" class="lnk" data-del="' + kind + '" style="align-self:center;color:var(--u-err)">' + (kind === 'plan' ? '계획 삭제 (할 일 · 지출 포함)' : '삭제') + '</button>'; };
+  var DEL = function (kind) { return '<div class="shrow"><button type="button" class="shact del" data-del="' + kind + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg><span>' + (kind === 'plan' ? '계획 삭제 (할 일 · 지출 포함)' : '삭제') + '</span></button></div>'; };
   var sel = function (id, arr, cur) { return '<select id="' + id + '" class="sel">' + arr.map(function (c) { return '<option value="' + c[0] + '"' + (c[0] === cur ? ' selected' : '') + '>' + c[1] + '</option>'; }).join('') + '</select>'; };
   /* 금액 칸이면(날짜 · 개월 · 연수 칸이 아니면) 천 단위 쉼표를 붙입니다 — 읽을 때는 numv 가 숫자만 남깁니다 */
   var NOCM = { fDay: 1, fLife: 1, fTerm: 1, rCycle: 1 };
@@ -2611,7 +2611,7 @@
       + (r.kind === 'income' ? supNote('bk', r.category) : '')
       + payFields(r.kind, r)
       + (function () { var ls = planLinked(r.id); if (!ls.length) return ''; var pn = ls.map(function (i) { var p = X.proj.filter(function (x) { return x.id === i.proj_id; })[0]; return p ? p.title : ''; }).filter(Boolean); return '<div class="note"><span>계획 「' + esc(pn.join(' · ')) + '」에 불러온 지출입니다. 고치면 계획에도 함께 바뀌고, 삭제하면 계획에서도 빠집니다.</span></div>'; })()
-      + '<button type="button" class="btn" data-upd="book">저장</button>' + (spaces().some(function (x) { return ledOf(x); }) ? '<button type="button" class="pill" data-shareone="' + esc(r.id) + '" data-ds-new="2026-11-20" style="align-self:center">가족 · 모임 · 사업 공간에 공유</button>' : '') + (r.kind === 'expense' ? '<button type="button" class="pill" data-toasset="1" style="align-self:center">이 지출을 물건으로 남기기</button>' : '') + (spaces().some(function (x) { return !x.all && ledOf(x); }) ? mvBtn('book:' + r.id) : '') + DEL('book'));
+      + '<button type="button" class="btn" data-upd="book">저장</button>' + (spaces().some(function (x) { return ledOf(x); }) ? '<div class="shrow"><button type="button" class="shact" data-shareone="' + esc(r.id) + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="12" r="2.5"/><circle cx="17" cy="6" r="2.5"/><circle cx="17" cy="18" r="2.5"/><path d="M9.2 10.8l5.6-3.4M9.2 13.2l5.6 3.4"/></svg><span>가족 · 모임 · 사업 공간에 공유</span><i aria-hidden="true">›</i></button></div>' : '') + (r.kind === 'expense' ? '<div class="shrow"><button type="button" class="shact" data-toasset="1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8l8-4 8 4-8 4z"/><path d="M4 8v8l8 4 8-4V8M12 12v8"/></svg><span>이 지출을 물건으로 남기기</span><i aria-hidden="true">›</i></button></div>' : '') + (spaces().some(function (x) { return !x.all && ledOf(x); }) ? mvBtn('book:' + r.id) : '') + DEL('book'));
   }
   /* ---------- 금액 내역(날짜별로 쌓기) — 옛 가계부 앱 AmountHistoryPanel 과 같은 규칙(2026-11-20 대표 「변동 고정비 누적 기록 모듈이 없어졌네」) ----------
      · 매월 금액이 바뀌는 고정비(관리비 · 가스비 등)는 낸 금액을 날짜별로 쌓고, 그 달의 가장 늦은 값이 그 달 금액, 가장 최근 값이 지금 금액.

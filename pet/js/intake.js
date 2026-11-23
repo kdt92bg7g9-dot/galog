@@ -175,6 +175,7 @@ window.DS_PET_INTAKE = (function () {
       '.mi-bars .mb i{display:block;width:100%;max-width:34px;background:var(--green,#A8432F);border-radius:4px 4px 0 0}',
       '.mi-bars .mb span{font-size:9.5px;color:var(--ink-3);white-space:nowrap}',
       '.mi-bars .mb b{font-size:10px;color:var(--ink-2);font-weight:600}',
+      '.mi-bars.mi-long .mb:last-child span{align-self:flex-end}.mi-bars.mi-long{gap:2px}.mi-bars.mi-long .mb span{overflow:visible;min-height:12px}.mi-bars.mi-long .mb i{border-radius:3px 3px 0 0}',
       '.mi-goal{border-top:1px dashed var(--line);position:relative}',
       '.mi-list .act-row{align-items:center;padding:11px 16px;gap:10px;border-bottom:1px solid var(--line,#DEE3DC)}',
       '.mi-list .act-row:last-child{border-bottom:0}',
@@ -200,14 +201,16 @@ window.DS_PET_INTAKE = (function () {
     const keys = [];
     for (let i = len - 1; i >= 0; i--) keys.push(dayKey(Date.now() - i * DAY));
     const vals = keys.map((k) => byDay[k]).filter((v) => v != null);
-    const max = Math.max.apply(null, vals.concat(goal || [])) || 1;
-    return '<div class="mi-bars">' + keys.map((k) => {
-      const v = byDay[k];
-      return '<div class="mb">' + (v == null ? '<b>·</b>' : '<b>' + v + '</b>') +
+    /* 2026-11-23 대표 지적(30일 막대의 날짜 · 점이 겹쳐 보임): 기록이 없으면 빈 막대 대신 안내 한 줄만,
+       14일보다 길면 숫자는 막대를 눌렀을 때(title)만, 날짜는 7일마다와 오늘만 */
+    if (!vals.length) return '<div class="empty" style="padding:18px"><p>이 구간 기록이 아직 없습니다.</p></div>';
+    const max = Math.max.apply(null, vals.concat(goal || [])) || 1, long = len > 14;
+    return '<div class="mi-bars' + (long ? ' mi-long' : '') + '">' + keys.map((k, i) => {
+      const v = byDay[k], lab = k.slice(5).replace('-', '/'), showD = !long || i === keys.length - 1 || (keys.length - 1 - i) % 7 === 0;
+      return '<div class="mb"' + (long && v != null ? ' title="' + lab + ' · ' + v + unit + '"' : '') + '>' + (long ? '' : (v == null ? '<b>·</b>' : '<b>' + v + '</b>')) +
         '<u class="tk">' + (v == null ? '' : '<i style="height:' + Math.max(Math.round(v / max * 100), 2) + '%"></i>') + '</u>' +
-        '<span>' + k.slice(5).replace('-', '/') + '</span></div>';
-    }).join('') + '</div>' +
-    (vals.length ? '' : '<div class="empty" style="padding:18px"><p>이 구간 기록이 아직 없습니다.</p></div>');
+        '<span>' + (showD ? lab : '') + '</span></div>';
+    }).join('') + '</div>';
   }
   function stat(k, v) { return '<div class="statline"><span class="k">' + k + '</span><span class="v">' + v + '</span></div>'; }
   /* 목표 대비 한눈에: 큰 숫자 + 굵은 막대 + 달성률 (v3.15.11). 값이나 목표가 없으면 있는 것만 보여 줍니다(지어내지 않음). */

@@ -325,7 +325,7 @@
       + famLoanBtn(e)
       + '<button type="button" class="btn" data-famsave="' + kind + '">저장</button>'
       + (e && !e.source_ref ? mvBtn('biz:' + e.id) : '')
-      + (e ? '<button type="button" class="lnk" data-famdel="1" style="align-self:center;color:var(--u-err)">' + (e.source_ref && e.created_by === UID ? '이 공간에서 공유 취소' : '삭제') + '</button>' : '')
+      + (e ? '<div class="shrow"><button type="button" class="shact del" data-famdel="1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg><span>' + (e.source_ref && e.created_by === UID ? '이 공간에서 공유 취소' : '삭제') + '</span></button></div>' : '')
       + '<span class="sub" style="text-align:center">이 공간의 장부에만 저장됩니다.</span>');
   }
   async function famSave(btn) {
@@ -373,7 +373,7 @@
      옮길 곳에 먼저 새로 만들고, 그다음 원래 자리에서 지웁니다(지우기가 안 되면 새로 만든 것을 되돌려 두 번 남지 않게). 원래 줄은 휴지통에 보관.
      할부 · 계획과 이어진 줄 · 사업 생활비 인출 · 공유로 올라온 줄은 옮기지 않습니다(그쪽에서 고쳐야 어긋나지 않음). */
   function mvRo(nm) { nm = String(nm || ''); var cc = nm.charCodeAt(nm.length - 1) - 0xAC00, j = cc >= 0 && cc < 11172 ? cc % 28 : 0; return nm + (j === 0 || j === 8 ? '로' : '으로'); }
-  function mvBtn(src) { return '<button type="button" class="pill" data-mvrec="' + esc(src) + '" data-ds-new="2026-11-23" style="align-self:center">다른 공간으로 옮기기</button>'; }
+  function mvBtn(src) { return '<div class="shrow"><button type="button" class="shact" data-mvrec="' + esc(src) + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h13M13 7l5 5-5 5"/><path d="M4 6v12" opacity=".5"/></svg><span>다른 공간으로 옮기기</span><i aria-hidden="true">›</i></button></div>'; }   /* 2026-11-23 대표 「디자인 개선」: 떠 있던 알약 단추 → 창 아래 줄 단추(.shact) */
   function mvTargets(src) {
     var here = src.indexOf('book:') === 0 ? 'me' : X.pid, seen = {};
     return spaces().filter(function (x) {
@@ -402,7 +402,7 @@
     S.mvsrc = src;
     openSheet('<span class="grip"></span><div class="sh-h"><b>어느 공간으로 옮깁니까?</b>' + XB + '</div>'
       + T.map(function (x) { return '<button type="button" class="opt" data-mvrecto="' + esc(x.id) + '">' + avatar(x.kind, 36, x.id) + '<span style="flex:1;display:flex;flex-direction:column;text-align:left"><b>' + esc(x.name) + '</b>' + (spKindName(x) !== x.name ? '<span class="sub">' + esc(spKindName(x)) + '</span>' : '') + '</span><span aria-hidden="true">›</span></button>'; }).join('')
-      + '<span class="sub">한 번 더 누르면 옮깁니다. 원래 공간의 줄은 휴지통에 보관됩니다.</span>');
+      + '<span class="sub" style="text-align:center">원래 공간의 기록은 휴지통에 보관됩니다.</span>');
   }
   async function mvCats(pid) { var rc = await sb.from('biz_categories').select('id,kind,name,archived').eq('profile_id', pid); if (rc.error) throw rc.error; return (rc.data || []).filter(function (c) { return !c.archived; }); }
   function mvPick(cs, inc, nm) {
@@ -411,7 +411,7 @@
   }
   async function mvDo(sid, btn) {
     var src = S.mvsrc, sp = spById(sid); if (!src || !sp || S.busy) return;
-    if (btn.getAttribute('data-ok') !== '1') { [].forEach.call(document.querySelectorAll('[data-mvrecto][data-ok]'), function (x) { x.removeAttribute('data-ok'); }); btn.setAttribute('data-ok', '1'); var bb = btn.querySelector('b'); if (bb) bb.textContent = mvRo(sp.name) + ' 옮기기 — 한 번 더 누르시길 바랍니다'; return; }
+    if (btn.getAttribute('data-ok') !== '1') { [].forEach.call(document.querySelectorAll('[data-mvrecto][data-ok]'), function (x) { x.removeAttribute('data-ok'); var m = x.querySelector('.mvok'); if (m) m.remove(); }); btn.setAttribute('data-ok', '1'); var bb = btn.querySelector('b'); if (bb) bb.parentNode && !bb.parentNode.querySelector('.mvok') && bb.insertAdjacentHTML('afterend', '<span class="mvok">한 번 더 누르면 옮깁니다</span>'); return; }
     var why = mvWhy(src); if (why) return toast(why);
     var isBook = src.indexOf('book:') === 0, id = src.slice(src.indexOf(':') + 1);
     var r = isBook ? X.book.filter(function (x) { return x.id === id; })[0] : null, e = isBook ? null : X.biz.filter(function (x) { return x.id === id; })[0];

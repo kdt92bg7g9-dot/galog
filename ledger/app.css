@@ -406,3 +406,16 @@ html[data-semteo][data-ds-theme="dark"] .fab{color:#141019}
 .spgrip{flex:none;display:grid;place-items:center;width:22px;color:var(--u-hair2);margin-right:2px}
 .spmvs{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .spmvs:focus-within{position:static;width:auto;height:auto;clip:auto;display:flex;flex-direction:column;gap:4px}
+/* 기록 창 아래 줄 단추(2026-11-23 대표 「디자인 개선」 — 떠 있던 알약 단추 · 글자 삭제 대신 같은 모양의 줄) */
+.shrow{display:flex;align-items:center;gap:8px}
+.shrow+.shrow{margin-top:-4px}
+.shact{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:50px;padding:0 16px;border-radius:14px;border:1px solid var(--u-hair2);background:var(--u-surf);color:var(--u-ink);font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer}
+.shact svg{flex:none;color:var(--u-mid)}
+.shact span{flex:1;min-width:0}
+.shact i{flex:none;font-style:normal;color:var(--u-mid)}
+.shact.del{justify-content:center;border-color:transparent;background:none;color:var(--u-err)}
+.shact.del svg{color:var(--u-err)}
+.shact.del span{flex:none}
+.shact[data-sure="1"],.shact.del[data-sure="1"]{background:var(--u-soft)}
+.mvok{display:block;margin-top:2px;font-size:13px;font-weight:700;color:var(--u-acc)}
+[data-mvrecto][data-ok="1"]{border-color:var(--u-acc);background:var(--u-soft)}
