@@ -183,6 +183,8 @@
     if (b.hasAttribute('data-fxselx')) { S.fxsel = null; return render(); }
     if (b.hasAttribute('data-fxsel')) { var fxi = b.getAttribute('data-fxsel'); if (S.fxsel) { if (S.fxsel[fxi]) delete S.fxsel[fxi]; else S.fxsel[fxi] = 1; } return render(); }
     if (b.hasAttribute('data-fxseldel')) return delFixed(b);
+    if (b.hasAttribute('data-mvrec')) return mvSheet(b.getAttribute('data-mvrec'));
+    if (b.hasAttribute('data-mvrecto')) return mvDo(b.getAttribute('data-mvrecto'), b);
     if (b.hasAttribute('data-mvopen')) return moveSheet(b.getAttribute('data-mvopen'));
     if (b.hasAttribute('data-mvto')) return moveTo(b.getAttribute('data-mvto'), b);
     if (b.hasAttribute('data-bselon')) { S.bsel = {}; return render(); }

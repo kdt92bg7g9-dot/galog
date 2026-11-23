@@ -1,3 +1,7 @@
+## v3.53.426 — Move records (2026-11-23)
+
+- If you added a record to the wrong space, use "Move to another space" to move it to the right one (Me, Family, Group or Business). The original is kept in the trash.
+
 ## v3.53.425 — Sharper and more colorful (2026-11-23)
 
 - Frequently used buttons in pet care and childcare now each have their own color. Faded icons and misaligned tables and tabs are fixed, and the “Feedback” text on each card is now a small icon button.

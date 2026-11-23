@@ -161,7 +161,7 @@
       + F('fCat', '분류', '<select id="fCat" class="sel">' + cats.map(function (c) { return '<option value="' + c.id + '"' + (c.id === e.category_id ? ' selected' : '') + '>' + KN[c.kind] + ' · ' + esc(c.name) + '</option>'; }).join('') + '</select>')
       + '<div class="grid2">' + F('fAmt', '금액', numIn('fAmt', e.amount)) + F('fDate', '날짜', '<input id="fDate" type="date" value="' + esc(e.entry_date) + '">') + '</div>'
       + F('fMemo', '메모', '<input id="fMemo" type="text" maxlength="200" value="' + esc(e.memo || '') + '">')
-      + '<button type="button" class="btn" data-upd="biz">저장</button>' + DEL('biz'));
+      + '<button type="button" class="btn" data-upd="biz">저장</button>' + mvBtn('biz:' + e.id) + DEL('biz'));
   }
   function editItem(id) {
     var it = X.items.filter(function (x) { return x.id === id; })[0]; if (!it) return; S.edit = id;

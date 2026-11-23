@@ -1146,6 +1146,7 @@
       + (e && e.source_ref && e.created_by === UID && /^book:/.test(e.source_ref) ? '<button type="button" class="btn ghost" data-moveone="' + esc(e.source_ref.slice(5)) + '" data-ds-new="2026-11-22">내 장부에서 빼고 이 공간으로 이전</button>' : '')
       + famLoanBtn(e)
       + '<button type="button" class="btn" data-famsave="' + kind + '">저장</button>'
+      + (e && !e.source_ref ? mvBtn('biz:' + e.id) : '')
       + (e ? '<button type="button" class="lnk" data-famdel="1" style="align-self:center;color:var(--u-err)">' + (e.source_ref && e.created_by === UID ? '이 공간에서 공유 취소' : '삭제') + '</button>' : '')
       + '<span class="sub" style="text-align:center">이 공간의 장부에만 저장됩니다.</span>');
   }
@@ -1189,6 +1190,81 @@
       if (ck) { ck.style.cssText = on ? 'background:var(--u-ink);color:var(--u-on);display:grid;place-items:center' : 'background:none;border:2px solid var(--u-hair2)'; ck.innerHTML = on ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>' : ''; } });
   }
   document.addEventListener('input', function (e) { if (e.target && e.target.id === 'shQ') { var q = (e.target.value || '').trim().toLowerCase(); [].forEach.call(document.querySelectorAll('[data-shpick]'), function (x) { x.hidden = !!q && x.getAttribute('data-q').indexOf(q) < 0; }); } }, true);
+  /* ---------- 다른 공간으로 옮기기(2026-11-23 대표 「나 · 가족 · 모임 · 사업 모두 내가 잘못 입력한 경우 이동할 수 있게」) ----------
+     기록 수정 창의 「다른 공간으로 옮기기」 → 옮길 공간 고르기 → 같은 단추를 한 번 더 눌러야 옮김.
+     옮길 곳에 먼저 새로 만들고, 그다음 원래 자리에서 지웁니다(지우기가 안 되면 새로 만든 것을 되돌려 두 번 남지 않게). 원래 줄은 휴지통에 보관.
+     할부 · 계획과 이어진 줄 · 사업 생활비 인출 · 공유로 올라온 줄은 옮기지 않습니다(그쪽에서 고쳐야 어긋나지 않음). */
+  function mvRo(nm) { nm = String(nm || ''); var cc = nm.charCodeAt(nm.length - 1) - 0xAC00, j = cc >= 0 && cc < 11172 ? cc % 28 : 0; return nm + (j === 0 || j === 8 ? '로' : '으로'); }
+  function mvBtn(src) { return '<button type="button" class="pill" data-mvrec="' + esc(src) + '" data-ds-new="2026-11-23" style="align-self:center">다른 공간으로 옮기기</button>'; }
+  function mvTargets(src) {
+    var here = src.indexOf('book:') === 0 ? 'me' : X.pid, seen = {};
+    return spaces().filter(function (x) {
+      if (x.all) return false;
+      if (x.kind === 'me') return here !== 'me' && !seen.me && (seen.me = 1);
+      var l = ledOf(x); if (!l || l === here || seen[l]) return false; seen[l] = 1; return true;
+    });
+  }
+  function mvWhy(src) {
+    var id = src.slice(src.indexOf(':') + 1);
+    if (src.indexOf('book:') === 0) {
+      var r = X.book.filter(function (x) { return x.id === id; })[0]; if (!r) return '기록을 찾지 못했습니다';
+      if (r.inst) return '할부로 남긴 기록은 옮길 수 없습니다. 할부를 지우고 그 공간에서 다시 기록해 주시길 바랍니다';
+      if (r.link) return '사업 생활비 인출 기록은 옮길 수 없습니다';
+      if (planLinked(r.id).length) return '계획과 이어진 기록은 옮길 수 없습니다. 계획에서 연결을 끊은 뒤 옮겨 주시길 바랍니다';
+      return '';
+    }
+    var e = X.biz.filter(function (x) { return x.id === id; })[0]; if (!e) return '기록을 찾지 못했습니다';
+    if (e.source_ref) return '내 장부에서 공유한 기록은 내 장부 쪽에서 옮기거나 공유를 취소해 주시길 바랍니다';
+    if (X.items.some(function (i) { return i.note === 'biz:' + e.id; })) return '계획과 이어진 기록은 옮길 수 없습니다. 계획에서 연결을 끊은 뒤 옮겨 주시길 바랍니다';
+    return '';
+  }
+  function mvSheet(src) {
+    var why = mvWhy(src); if (why) return toast(why);
+    var T = mvTargets(src); if (!T.length) return toast('옮길 수 있는 다른 공간이 없습니다');
+    S.mvsrc = src;
+    openSheet('<span class="grip"></span><div class="sh-h"><b>어느 공간으로 옮깁니까?</b>' + XB + '</div>'
+      + T.map(function (x) { return '<button type="button" class="opt" data-mvrecto="' + esc(x.id) + '">' + avatar(x.kind, 36, x.id) + '<span style="flex:1;display:flex;flex-direction:column;text-align:left"><b>' + esc(x.name) + '</b>' + (spKindName(x) !== x.name ? '<span class="sub">' + esc(spKindName(x)) + '</span>' : '') + '</span><span aria-hidden="true">›</span></button>'; }).join('')
+      + '<span class="sub">한 번 더 누르면 옮깁니다. 원래 공간의 줄은 휴지통에 보관됩니다.</span>');
+  }
+  async function mvCats(pid) { var rc = await sb.from('biz_categories').select('id,kind,name,archived').eq('profile_id', pid); if (rc.error) throw rc.error; return (rc.data || []).filter(function (c) { return !c.archived; }); }
+  function mvPick(cs, inc, nm) {
+    var ok = function (c) { return inc ? c.kind === 'revenue' : c.kind !== 'revenue'; };
+    return cs.filter(function (c) { return ok(c) && c.name === nm; })[0] || cs.filter(function (c) { return ok(c) && c.name === '기타'; })[0] || cs.filter(ok)[0] || null;
+  }
+  async function mvDo(sid, btn) {
+    var src = S.mvsrc, sp = spById(sid); if (!src || !sp || S.busy) return;
+    if (btn.getAttribute('data-ok') !== '1') { [].forEach.call(document.querySelectorAll('[data-mvrecto][data-ok]'), function (x) { x.removeAttribute('data-ok'); }); btn.setAttribute('data-ok', '1'); var bb = btn.querySelector('b'); if (bb) bb.textContent = mvRo(sp.name) + ' 옮기기 — 한 번 더 누르시길 바랍니다'; return; }
+    var why = mvWhy(src); if (why) return toast(why);
+    var isBook = src.indexOf('book:') === 0, id = src.slice(src.indexOf(':') + 1);
+    var r = isBook ? X.book.filter(function (x) { return x.id === id; })[0] : null, e = isBook ? null : X.biz.filter(function (x) { return x.id === id; })[0];
+    var inc = isBook ? r.kind === 'income' : catKind(e.category_id) === 'revenue';
+    var catName = isBook ? (CATN[r.category] || '') : ((X.cats.filter(function (c) { return c.id === e.category_id; })[0] || {}).name || '');
+    var amount = Math.round(+(isBook ? r.amount : e.amount) || 0), date = String(isBook ? r.date : e.entry_date).slice(0, 10), memo = (isBook ? r.memo : e.memo) || '';
+    S.busy = true; btn.disabled = true;
+    var made = null;
+    try {
+      /* 1) 옮길 곳에 새로 만들기 */
+      if (sp.kind === 'me') {
+        var L = inc ? INC : EXP, hit = L.filter(function (c) { return c[1] === catName; })[0];
+        made = { book: await addBook(inc ? 'income' : 'expense', date, amount, hit ? hit[0] : (inc ? 'etc_in' : 'etc'), memo || catName) };
+      } else {
+        var pid = ledOf(sp), cs = await mvCats(pid), c = mvPick(cs, inc, catName); if (!c) throw new Error('옮길 공간에 맞는 분류가 없습니다');
+        var pf = X.profiles.filter(function (p) { return p.id === pid; })[0];
+        var ri = await sb.from('biz_entries').insert({ user_id: pf ? pf.user_id : UID, profile_id: pid, category_id: c.id, entry_date: date, amount: amount, memo: (memo || catName).slice(0, 200) || null, created_by: UID }).select('id'); if (ri.error) throw ri.error;
+        made = { biz: ri.data && ri.data[0] && ri.data[0].id };
+      }
+      /* 2) 원래 자리에서 지우기(휴지통에 보관) */
+      if (isBook) { await syncOp('book', id, null, true); trashPut('book', [r], '다른 공간으로 옮김'); X.book = X.book.filter(function (x) { return x.id !== id; }); await shareFollow(id, null, true); }
+      else { var rd = await sb.from('biz_entries').delete().eq('id', id).select('id,profile_id,category_id,entry_date,amount,memo,created_by,source_ref'); if (rd.error) throw rd.error; if (!rd.data || !rd.data.length) throw new Error('원래 공간에서 지울 권한이 없습니다'); trashPut('biz', rd.data, '다른 공간으로 옮김', rd.data[0].profile_id); X.biz = X.biz.filter(function (x) { return x.id !== id; }); }
+      S.busy = false; S.mvsrc = null; closeSheet(); render();
+      toast(mvRo(sp.name) + ' 옮겼습니다');
+    } catch (er) {
+      /* 새로 만든 것은 되돌림 — 두 번 남지 않게 */
+      try { if (made && made.book) { await syncOp('book', made.book.id, null, true); X.book = X.book.filter(function (x) { return x.id !== made.book.id; }); } if (made && made.biz) await sb.from('biz_entries').delete().eq('id', made.biz); } catch (eR) {}
+      S.busy = false; btn.disabled = false; btn.removeAttribute('data-ok');
+      toast((er && er.message && /[가-힣]/.test(er.message)) ? er.message : '옮기지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다');
+    }
+  }
   async function shareTo(pid, ids) {
     var rc = await sb.from('biz_categories').select('id,kind,name,archived').eq('profile_id', pid); if (rc.error) throw rc.error;
     var cs = (rc.data || []).filter(function (c) { return !c.archived; }), pf = X.profiles.filter(function (p) { return p.id === pid; })[0];
@@ -2505,7 +2581,7 @@
       + F('fMemo', '메모', '<input id="fMemo" type="text" maxlength="80" autocomplete="off" value="' + esc(r.memo || '') + '">')
       + payFields(r.kind, r)
       + (function () { var ls = planLinked(r.id); if (!ls.length) return ''; var pn = ls.map(function (i) { var p = X.proj.filter(function (x) { return x.id === i.proj_id; })[0]; return p ? p.title : ''; }).filter(Boolean); return '<div class="note"><span>계획 「' + esc(pn.join(' · ')) + '」에 불러온 지출입니다. 고치면 계획에도 함께 바뀌고, 삭제하면 계획에서도 빠집니다.</span></div>'; })()
-      + '<button type="button" class="btn" data-upd="book">저장</button>' + (spaces().some(function (x) { return ledOf(x); }) ? '<button type="button" class="pill" data-shareone="' + esc(r.id) + '" data-ds-new="2026-11-20" style="align-self:center">가족 · 모임 · 사업 공간에 공유</button>' : '') + (r.kind === 'expense' ? '<button type="button" class="pill" data-toasset="1" style="align-self:center">이 지출을 물건으로 남기기</button>' : '') + DEL('book'));
+      + '<button type="button" class="btn" data-upd="book">저장</button>' + (spaces().some(function (x) { return ledOf(x); }) ? '<button type="button" class="pill" data-shareone="' + esc(r.id) + '" data-ds-new="2026-11-20" style="align-self:center">가족 · 모임 · 사업 공간에 공유</button>' : '') + (r.kind === 'expense' ? '<button type="button" class="pill" data-toasset="1" style="align-self:center">이 지출을 물건으로 남기기</button>' : '') + (spaces().some(function (x) { return !x.all && ledOf(x); }) ? mvBtn('book:' + r.id) : '') + DEL('book'));
   }
   /* ---------- 금액 내역(날짜별로 쌓기) — 옛 가계부 앱 AmountHistoryPanel 과 같은 규칙(2026-11-20 대표 「변동 고정비 누적 기록 모듈이 없어졌네」) ----------
      · 매월 금액이 바뀌는 고정비(관리비 · 가스비 등)는 낸 금액을 날짜별로 쌓고, 그 달의 가장 늦은 값이 그 달 금액, 가장 최근 값이 지금 금액.
@@ -2670,7 +2746,7 @@
       + F('fCat', '분류', '<select id="fCat" class="sel">' + cats.map(function (c) { return '<option value="' + c.id + '"' + (c.id === e.category_id ? ' selected' : '') + '>' + KN[c.kind] + ' · ' + esc(c.name) + '</option>'; }).join('') + '</select>')
       + '<div class="grid2">' + F('fAmt', '금액', numIn('fAmt', e.amount)) + F('fDate', '날짜', '<input id="fDate" type="date" value="' + esc(e.entry_date) + '">') + '</div>'
       + F('fMemo', '메모', '<input id="fMemo" type="text" maxlength="200" value="' + esc(e.memo || '') + '">')
-      + '<button type="button" class="btn" data-upd="biz">저장</button>' + DEL('biz'));
+      + '<button type="button" class="btn" data-upd="biz">저장</button>' + mvBtn('biz:' + e.id) + DEL('biz'));
   }
   function editItem(id) {
     var it = X.items.filter(function (x) { return x.id === id; })[0]; if (!it) return; S.edit = id;
@@ -4511,6 +4587,8 @@
     if (b.hasAttribute('data-fxselx')) { S.fxsel = null; return render(); }
     if (b.hasAttribute('data-fxsel')) { var fxi = b.getAttribute('data-fxsel'); if (S.fxsel) { if (S.fxsel[fxi]) delete S.fxsel[fxi]; else S.fxsel[fxi] = 1; } return render(); }
     if (b.hasAttribute('data-fxseldel')) return delFixed(b);
+    if (b.hasAttribute('data-mvrec')) return mvSheet(b.getAttribute('data-mvrec'));
+    if (b.hasAttribute('data-mvrecto')) return mvDo(b.getAttribute('data-mvrecto'), b);
     if (b.hasAttribute('data-mvopen')) return moveSheet(b.getAttribute('data-mvopen'));
     if (b.hasAttribute('data-mvto')) return moveTo(b.getAttribute('data-mvto'), b);
     if (b.hasAttribute('data-bselon')) { S.bsel = {}; return render(); }
