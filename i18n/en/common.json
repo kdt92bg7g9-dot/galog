@@ -5897,5 +5897,6 @@
  "이어폰 처분": "sold earphones",
  "<details class=\"sg-ev\"><summary>근거 보기</summary><ul>": "<details class=\"sg-ev\"><summary>See details</summary><ul>",
  "<span class=\"sg-fb\"><button type=\"button\" data-sgfb=\"up\" aria-label=\"도움이 됐습니다\" title=\"도움이 됐습니다\">": "<span class=\"sg-fb\"><button type=\"button\" data-sgfb=\"up\" aria-label=\"This was helpful\" title=\"This was helpful\">",
- "<button type=\"button\" data-sgfb=\"off\" aria-label=\"이런 안내 그만 받기\" title=\"이런 안내 그만 받기\">": "<button type=\"button\" data-sgfb=\"off\" aria-label=\"Stop these tips\" title=\"Stop these tips\">"
+ "<button type=\"button\" data-sgfb=\"off\" aria-label=\"이런 안내 그만 받기\" title=\"이런 안내 그만 받기\">": "<button type=\"button\" data-sgfb=\"off\" aria-label=\"Stop these tips\" title=\"Stop these tips\">",
+ "장부에 가족이 아닌 사람과 함께 쓰는 「모임」 공간과, 가족 · 모임 공간에서 회비 등을 함께 모으고 누가 냈는지 서로 보는 「함께 모으기」가 생겼습니다": "Ledger now has “Group” spaces you share with people who aren’t family, and “Saving together” in family and group spaces to pool dues and see who has paid"
 }
