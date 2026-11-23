@@ -103,7 +103,7 @@
     return h;
   }
   function paint() { var el = document.getElementById('wwCard'); if (el) { var s = inner(); el.innerHTML = s; el.hidden = !s; } }
-  function cardHtml() { var s = inner(); kick(); return '<div id="wwCard" style="margin-top:12px"' + (s ? '' : ' hidden') + '>' + s + '</div>'; }
+  function cardHtml() { kick(); var s = inner(); return '<div id="wwCard" style="margin-top:12px"' + (s ? '' : ' hidden') + '>' + s + '</div>'; }
 
   function getJson(q) { return fetch(base() + q, { method: 'GET' }).then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); }); }
   /* 서버 함수가 살아 있는지 한 번 확인(브라우저를 닫을 때까지 기억) */

@@ -18,6 +18,8 @@ with sync_playwright() as p:
         pg.goto(URL[svc], wait_until='commit'); pg.wait_for_timeout(3500)
         if svc == 'baby' and pg.evaluate("!!document.querySelector('[data-newkid=baby]')"):
             pg.click('[data-newkid=baby]'); pg.wait_for_timeout(300); pg.fill('#fName', '(예시) 콩이'); pg.fill('#fBirth', '2026-08-01'); pg.click('[data-savekid]'); pg.wait_for_timeout(900)
+            try: pg.fill('#ds-qa-in', '분유 120'); pg.keyboard.press('Enter'); pg.wait_for_timeout(900); pg.click('[data-save="1"]'); pg.wait_for_timeout(900)
+            except Exception: pass
         pg.evaluate("(id) => window.DS_HELP_CTX.tour(id)", fid); pg.wait_for_timeout(600)
         for _ in range(20):
             st = pg.evaluate("() => window.DS_HELP_CTX.tourState()")
@@ -30,5 +32,11 @@ with sync_playwright() as p:
             r = pg.evaluate(STEP, {'id': fid, 'k': k})
             print(' %d. %s\n    → %s' % (k + 1, s[:90], (r.get('tag', '') + ' ' + r.get('txt', '')) if r.get('found') else '못 찾음  화면: ' + pg.evaluate(VIS)[:900]))
             if r.get('found') and not r['input'] and not DANGER.search(r['txt']) and k < len(how) - 1:
-                pg.evaluate(CLICK, {'id': fid, 'k': k}); pg.wait_for_timeout(800)
+                for _h in range(3):
+                    fp0 = pg.evaluate(FP); pg.evaluate(CLICK, {'id': fid, 'k': k}); pg.wait_for_timeout(800)
+                    r2 = pg.evaluate(STEP, {'id': fid, 'k': k})
+                    if not r2.get('found') or r2['input'] or DANGER.search(r2['txt']) or (r2['tag'], r2['txt']) == (r['tag'], r['txt']):
+                        if _h == 0 and r2.get('found') and (r2['tag'], r2['txt']) == (r['tag'], r['txt']) and not r2['input'] and (pg.evaluate(FP) == fp0 or r2.get('tab')): pg.wait_for_timeout(900); continue  # 화면이 아직 준비 중이라 안 넘어갔으면 한 번 더
+                        break
+                    print('      → 이어서 ' + r2['tag'] + ' ' + r2['txt']); r = r2
     b.close()

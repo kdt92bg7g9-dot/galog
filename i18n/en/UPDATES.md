@@ -1,3 +1,8 @@
+## v3.53.444 — The ? guide now points at every step (2026-11-23)
+
+- Tap ? next to a feature to see each field and button highlighted on the real screen, start to finish. It never taps buttons that save or change your records for you.
+- The Pets visit screen now shows “+ Visit” and “Paste a report” buttons, and the pre-walk weather card appears right away when you come back.
+
 ## v3.53.443 — Repayment reminders (2026-11-23)
 
 - If you set a repayment plan for money you borrowed or lent, you'll get a note in the notification center 3 days before and on each due date.

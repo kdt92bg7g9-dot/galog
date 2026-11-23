@@ -2356,6 +2356,10 @@ function viewVisits() {
     <div class="s"><div class="k">최근 내원</div><div class="v" style="font-size:15px">${last ? esc(last.date || '—') : '—'}</div><div class="d">${last ? esc(last.hospital || '') : '기록 없음'}</div></div>
   </div>
 
+  <div class="visit-add" data-ds-new="2026-11-23" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px">
+    <button class="btn btn-primary btn-sm" data-act="add-visit">＋ 내원 기록</button>
+    <button class="btn btn-line btn-sm" data-act="visits-bulk">검사지·기록 붙여넣기</button>
+  </div>
   <div class="sec-head"><h2>내원 기록</h2><span class="rule"></span><span class="side">${list.length}건${VISIT_FILTER ? ' · 필터 적용' : ''} · 최신순</span></div>
   <div class="vf-chips">
     <button class="vf-chip ${VISIT_FILTER ? '' : 'on'}" data-act="visit-filter" data-f="">전체 ${all.length}</button>

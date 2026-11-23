@@ -57,7 +57,7 @@
         next: ['editBook', 'note', 'spend', 'report'], links: [['expense', '여기서도 「+ 지출」 · 「+ 수입」으로 바로 기록합니다.']],
         go: [{ b: { 'data-mgo': 'book' } }], at: [{ s: '#view .card > b', txt: '최근 기록' }] },
       fixInc: { t: '고정 수입', d: '월급처럼 매달 들어오는 돈을 한 번만 등록하면, 받는 날이 지난 달마다 수입으로 셉니다. 목표 · 예산 · 남은 돈 계산이 정확해집니다.',
-        how: ['「기록 › 장부 기록」의 「고정 수입」 카드에서 「+ 고정 수입」을 누릅니다.', '분류 · 이름 · 매달 받는 금액 · 받는 날을 넣고 저장합니다.', '그 달에 같은 분류 수입을 직접 기록하면 그 달은 직접 기록한 금액으로 셉니다(겹치지 않음).', '그만 받으면 수정에서 「이번 달부터 그만 받음」을 누릅니다(지난 달 수입은 그대로).'],
+        how: ['「기록 › 장부 기록」의 「고정 수입」 카드에서 「+ 등록」을 누릅니다.', '분류 · 이름 · 매달 받는 금액 · 받는 날을 넣고 저장합니다.', '그 달에 같은 분류 수입을 직접 기록하면 그 달은 직접 기록한 금액으로 셉니다(겹치지 않음).', '그만 받으면 수정에서 「이번 달부터 그만 받음」을 누릅니다(지난 달 수입은 그대로).'],
         fields: [['분류', '급여 · 부수입 · 사업소득 · 용돈 · 이자·배당 · 지원금·수당 · 기타 수입'], ['이름', '지원금·수당은 꼭 입력(예: 부모급여)'], ['매달 받는 금액 · 받는 날', '예: 2,500,000 · 25일']],
         trouble: [['부모급여 · 아동수당을 함께 받습니다', '「지원금·수당」으로 이름을 붙여 하나씩 등록합니다. 그달에 그 이름이 메모에 든 수입을 직접 기록하면, 그 줄만 직접 기록한 금액으로 셉니다.']],
         next: ['goal', 'budget'], go: [{ b: { 'data-mgo': 'book' } }], at: [{ s: '#view .card .row > b', txt: '고정 수입' }, SH('고정 수입 등록'), SH('고정 수입 수정')] },
@@ -195,7 +195,7 @@
         trouble: [['확인하기에서 오류가 납니다', 'AI가 돌려준 결과 전체를 빠짐없이 붙여 넣었는지 보시길 바랍니다.']],
         go: [{ b: { 'data-bulk': '1' } }], at: [{ s: '#view .quick [data-bulk]', m: 'c' }, SH('AI로 한 번에 입력')] },
       spaces: { t: '공간 만들기 · 관리', d: '나 · 가족 · 모임 · 사업 공간을 최대 5개까지 만들고 이름 · 순서를 정합니다. 공간마다 장부가 따로 모입니다.',
-        how: ['맨 위 공간 줄 끝의 「＋」를 누릅니다.', '「+ 가족」 · 「+ 모임」 · 「+ 사업」 가운데 하나를 누르고 이름을 입력합니다.', '공간 줄을 꾹 누른 채 위아래로 옮겨 순서를 바꿉니다.'],
+        how: ['맨 위 공간 줄 끝의 「＋」를 누릅니다.', '공간 줄을 꾹 누른 채 위아래로 옮겨 순서를 바꿉니다.', '새로 만들려면 「+ 가족」 · 「+ 모임」 · 「+ 사업」 가운데 하나를 누르고 이름을 입력합니다.'],
         cond: '모임 공간은 가족 공간과 같은 방식으로 함께 씁니다. 친구 · 동호회처럼 가족이 아닌 사람과 쓸 때 고릅니다. 공간을 만든 사람은 「수정」에서 가족 · 모임을 바꿀 수 있습니다.',
         next: ['spaceSwitch', 'famStart', 'bizSales'], go: [{ b: { 'data-spmanage': '1' } }], at: [SH('공간 관리')] },
       spaceSwitch: { t: '공간 바꾸기', d: '맨 위 줄에서 전체 · 나 · 가족 · 사업을 고르면 그 공간의 기록만 봅니다. 「전체」는 공간을 한눈에 모아 봅니다.',
@@ -241,7 +241,7 @@
         how: ['공간을 고르고 「설정」을 누릅니다.', '그림 · 색을 고릅니다(내 계정에 저장되어 모든 기기에서 같게 보입니다).', '「분류 동그라미 꾸미기」에서 글자를 두 자까지 바꿉니다.'],
         next: ['spaceSwitch'], go: me.concat([{ b: { 'data-tab': 'settings' } }]) },
       backup: { t: '백업 받기', d: '내 기록을 파일로 받아 두거나, 가입한 메일로 백업 파일을 받습니다.', url: '/account.html#backup-card',
-        how: ['오른쪽 위 동그라미 › 「계정 설정」으로 갑니다.', '「백업」에서 파일로 받거나 메일로 받기를 누릅니다.'],
+        how: ['오른쪽 위 내 계정 동그라미를 누릅니다.', '「계정 설정」을 누른 뒤, 「백업」에서 파일로 받거나 메일로 받기를 누릅니다.'],
         go: [{ f: '#backup-card' }] }
     }
   };
@@ -252,27 +252,30 @@
   var D = window.DS_HELP_DATA && window.DS_HELP_DATA.ledger; if (!D) return;
   var FORM = '#sheet input:not([type=hidden]):not([type=checkbox]), #sheet select, #sheet textarea';
   var T = {
-    qa: { 0: { s: '#ds-qa-in, #ds-qa input' }, 2: { none: 1 } },
+    qa: { 0: { s: '#ds-qa-in, #ds-qa input' }, 1: { s: '#ds-qa button, #ds-qa-slot button', x: '기록', only: 1, nt: 1 }, 2: { none: 1 } },
     quick: { 0: { s: '#view .quick' }, 1: { s: '#view .quick button' }, 2: { s: '.ds-chi' } },
     bookList: { 2: { s: '#view [data-ebook]' }, 4: { none: 1 } },
-    fixInc: { 1: { s: FORM }, 2: { none: 1 } },
+    fixInc: { 0: { s: '#view [data-fixinc]' }, 1: { s: FORM }, 2: { none: 1 }, 3: { none: 1 } },
     dupRec: { 1: { s: '#view .card', x: '중복으로 보이는' }, 2: { s: '#view .card', x: '중복으로 보이는' } },
-    editBook: { 1: { s: FORM } },
-    moveRec: { 1: { s: '#sheet button', x: '옮기기' }, 2: { s: '#sheet button', x: '옮기기' } },
+    editBook: { 0: { s: '#view [data-ebook]' }, 1: { s: FORM }, 2: { s: '#sheet [data-del]', nt: 1 } },
+    moveRec: { 0: { s: '#view [data-ebook]' }, 1: { s: '#sheet [data-mvrec]' }, 2: { s: '#sheet [data-mvrecto]', nt: 1 } },
     toAsset: { 2: { s: FORM } },
     note: { 0: { s: '#view .nbub, #view [data-note]' }, 2: { s: '#sheet, .nsheet' } },
-    shareRec: { 2: { s: FORM + ', #sheet .segx' } },
+    shareRec: { 0: { s: '#view [data-ebook]' }, 1: { s: '#sheet [data-shareone]' }, 2: { s: '#sheet [data-shto]', nt: 1 } },
     spend: { 0: { s: '#view .card, #view button', x: '쓴 돈' } },
-    taxcard: { 2: { s: '#view .card', x: '연말정산' }, 3: { none: 1 } },
+    taxcard: { 1: { s: '#taxGross' }, 2: { s: '#view .card', x: '연말정산' }, 3: { none: 1 } },
     report: { 1: { s: '#view .bar, #view .card' } },
     assetList: { 2: { s: '#view [data-easset], #view [data-asset], #view .li' } },
     assetValue: { 0: { s: '#view [data-easset], #view [data-asset], #view .li' } },
     give: { 1: { s: '#view .chips, #view .segx' } },
-    cal: { 1: { s: '#view [data-calsp]' }, 2: { s: '#view [data-cal], #view .cal button' } },
+    dispose: { 0: { s: '#view [data-dispose]' }, 1: { s: '#sheet #dIn' }, 2: { s: '#sheet label.ck' }, 3: { s: '#sheet [data-dodispose]', nt: 1 } },
+    giveAdd: { 0: { s: ['#view [data-addgive]', '#view [data-give="1"]'] }, 1: { s: '#sheet [data-gtype]' }, 2: { s: '#sheet #fPerson' }, 3: { none: 1 } },
+    planView: { 0: { s: '#view [data-plan]' }, 1: { s: '#view [data-task]', nt: 1 }, 3: { s: '#view [data-newtask]' } },
+    cal: { 0: { s: '#view [data-cal="1"]' }, 1: { s: '#view [data-con]' }, 2: { s: '#view [data-day]' } },
     plan: { 2: { s: '#view [data-eplan], #view .card', x: '' } },
-    planPeople: { 0: { s: '#view [data-padd], #sheet [data-padd]' }, 1: { s: FORM }, 2: { none: 1 } },
+    planPeople: { 0: { s: '#view [data-ppeople]' }, 1: { s: FORM }, 2: { none: 1 } },
     bulk: { 1: { none: 1 }, 3: { s: '#sheet textarea, #sheet button' } },
-    spaces: { 0: { s: '.spmode button, .spmode [data-spmanage], [data-spmanage]', x: '' }, 2: { s: '#sheet .spmv, [data-spmv]' } },
+    spaces: { 0: { s: '[data-spmanage]' }, 1: { s: '#sheet .spgrip, #sheet .sprow', nt: 1 }, 2: { s: '#sheet [data-spnew]' } },
     spaceSwitch: { 0: { s: '.spmode button' }, 1: { s: '.spchips button, .spmode button' } },
     famStart: { 1: { s: '[data-famstart], #view .card', x: '' } },
     famInvite: { 2: { none: 1 } },
@@ -281,7 +284,7 @@
     bizDash: { 2: { s: '#view .card' } },
     bizStaff: { 2: { s: '#view .card, #set-staff' } },
     settings: { 1: { s: '#view [data-color], #view [data-icon], #view .card', x: '' } },
-    backup: { 0: { s: '#acBtn, .ac-btn, [aria-label^="내 계정"]' }, 1: { s: '#ds-acsh a, #ds-acsh button', x: '계정 설정' } }
+    backup: { 0: { s: '#acBtn, .ac-btn, [aria-label^="내 계정"]' }, 1: { s: '#ds-acsh a, #ds-acsh button, .ac-list a[href*="account"]', x: '계정 설정' } }
   };
   Object.keys(T).forEach(function (k) { var n = D.nodes[k]; if (!n) return; n.tour = n.tour || []; Object.keys(T[k]).forEach(function (i) { n.tour[+i] = T[k][i]; }); });
 })();

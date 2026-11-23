@@ -17,7 +17,7 @@ MOCK = (ROOT / 'scripts' / 'qa-crud' / 'mock-crud.js').read_text()
 # 가족 · 모임 공간(장부 있음) · 함께 모으기도 보이게 예시를 더함
 MOCK = MOCK.replace("biz_profiles:[{id:'p1',name:'하루 꽃방 (예시)',user_id:UID}]", "biz_profiles:[{id:'p1',name:'하루 꽃방 (예시)',user_id:UID},{id:'p2',name:'(예시) 우리 가족',user_id:UID,template_key:'family',link_settings:{}}]")
 MOCK = MOCK.replace("var entries={};", "var entries={}; entries['prefs/ledger-spaces']={revision:1,value:{list:[{id:'me',kind:'me',name:'나'},{id:'s1',kind:'fam',name:'(예시) 우리 가족',led:'p2'},{id:'store',kind:'store',name:'내 사업',biz:'p1'}]}};")
-MOCK = MOCK.replace("var RPC={", "var RPC={ds_pool_list:{owner:true,members:[{uid:UID,name:'나',owner:true},{uid:'u-fam',name:'(예시) 가족',owner:false}],pools:[{id:'pl1',name:'(예시) 모임 회비',per:30000,day:25,goal:600000,start:'2026-09',ended:false}],paid:[]},ds_pool_save:{ok:true,id:'pl1'},ds_pool_check:{ok:true,on:true},")
+MOCK = MOCK.replace("var RPC={", "var RPC={ds_proj_members_list:{me:'owner',owner:'나',members:[]},ds_link_list:[],ds_pool_list:{owner:true,members:[{uid:UID,name:'나',owner:true},{uid:'u-fam',name:'(예시) 가족',owner:false}],pools:[{id:'pl1',name:'(예시) 모임 회비',per:30000,day:25,goal:600000,start:'2026-09',ended:false}],paid:[]},ds_pool_save:{ok:true,id:'pl1'},ds_pool_check:{ok:true,on:true},")
 CHROME = os.environ.get('CHROME', '/usr/bin/google-chrome')
 CT = {'.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.webmanifest': 'application/json', '.woff2': 'font/woff2'}
 URL = {'ledger': 'https://galog.kr/ledger/', 'pet': 'https://galog.kr/pet/?preview=1', 'baby': 'https://galog.kr/baby/'}
@@ -28,6 +28,7 @@ DANGER = re.compile(r'삭제|지우기|탈퇴|로그아웃|내려받|보내기|�
 def handler(route):
     u = route.request.url
     if 'supabase' in u and u.endswith('.js'): return route.fulfill(body=MOCK, content_type='application/javascript')
+    if 'walk-weather' in u: return route.fulfill(status=200, body='{"ok":true}', content_type='application/json', headers={'access-control-allow-origin': '*'})
     if '.supabase.co' in u: return route.fulfill(status=200, body='[]', content_type='application/json', headers={'access-control-allow-origin': '*'})
     if u.startswith('https://galog.kr/'):
         p = re.sub(r'[?#].*$', '', u[len('https://galog.kr/'):]) or 'index.html'; f = ROOT / p
@@ -38,8 +39,9 @@ def handler(route):
 STEP = """(a) => { const C = window.DS_HELP_CTX, n = C.node(a.id); if (!n) return {err: 'no node'};
   if (n.tour && n.tour[a.k] && n.tour[a.k].none) return {found: true, tag: '말풍선만', txt: '', input: true};
   const e = C.stepTarget(n, a.k); if (!e) return {found: false};
-  const r = e.getBoundingClientRect(); return {found: true, tag: e.tagName, txt: (e.innerText || e.placeholder || e.getAttribute('aria-label') || '').trim().slice(0, 30), input: /INPUT|TEXTAREA|SELECT/.test(e.tagName)}; }"""
-CLICK = """(a) => { const C = window.DS_HELP_CTX, n = C.node(a.id), e = C.stepTarget(n, a.k); if (e) { e.scrollIntoView({block:'center'}); e.click(); } }"""
+  const r = e.getBoundingClientRect(); return {found: true, tab: e.matches('[role=tab],[data-t],[data-tab]'), tag: e.tagName, txt: (e.innerText || e.placeholder || e.getAttribute('aria-label') || '').trim().slice(0, 30), input: /INPUT|TEXTAREA|SELECT/.test(e.tagName) || !!(n.tour && n.tour[a.k] && n.tour[a.k].nt) || /바로 저장|저장됩니다|시작/.test(((n.how || []).filter(Boolean))[a.k] || '') || (/^(기록|저장|저장하기|기록 저장|기록하기|확인|완료|등록)$/.test((e.innerText || '').trim()) && !e.matches('[role=tab],[data-t],[data-tab],[data-chip]'))}; }"""
+FP = "() => document.body.innerText.length + ':' + document.querySelectorAll('*').length"   # 눌러서 화면이 바뀌었는지 보는 지문
+CLICK = """(a) => { const C = window.DS_HELP_CTX, n = C.node(a.id), e = C.stepTarget(n, a.k); if (e) { e.scrollIntoView({block:'center'}); if (e.click) e.click(); else e.dispatchEvent(new MouseEvent('click', {bubbles: true})); } }"""
 def main():
     want = sys.argv[1:] or ['ledger', 'pet', 'baby']
     bad = {}; total = 0; okc = 0; skipped = []
@@ -54,9 +56,14 @@ def main():
             pg.goto(URL[svc], wait_until='commit'); pg.wait_for_timeout(4500)
             if svc == 'baby' and pg.evaluate("!!document.querySelector('[data-newkid=baby]')"):
                 pg.click('[data-newkid=baby]'); pg.wait_for_timeout(300); pg.fill('#fName', '(예시) 콩이'); pg.fill('#fBirth', '2026-08-01'); pg.click('[data-savekid]'); pg.wait_for_timeout(900)
+                try: pg.fill('#ds-qa-in', '분유 120'); pg.keyboard.press('Enter'); pg.wait_for_timeout(900); pg.click('[data-save="1"]'); pg.wait_for_timeout(900)
+                except Exception: pass
             ids = [one] if one else pg.evaluate("(s) => Object.keys((window.DS_HELP_DATA[s]||{}).nodes||{})", svc)
             for nid in ids:
-                pg.goto(URL[svc], wait_until='commit'); pg.wait_for_timeout(3000)
+                for _t in range(3):   # 앞 항목이 화면을 옮기던 중이면 잠깐 기다렸다 다시 엶
+                    try: pg.goto(URL[svc], wait_until='commit'); break
+                    except Exception: pg.wait_for_timeout(1500)
+                pg.wait_for_timeout(3000)
                 pg.evaluate("(function(){['ds-hi','ds-sigw','ds-gd','ds-help-intro'].forEach(function(i){var x=document.getElementById(i);x&&x.remove()})})()")
                 fid = svc + ':' + nid
                 info = pg.evaluate("(id) => { const n = window.DS_HELP_CTX.node(id); if (!n) return null; return {how: (n.how||[]).filter(Boolean), need: [].concat(n.need||[])}; }", fid)
@@ -67,15 +74,28 @@ def main():
                     st = pg.evaluate("() => window.DS_HELP_CTX.tourState()")
                     if not st or not st['moving']: break
                     pg.wait_for_timeout(300)
+                k0 = (st or {}).get('k', 0) or 0   # 화면을 옮기며 이미 마친 단계는 건너뜀(화면의 ? 안내와 같게)
                 pg.evaluate("() => window.DS_HELP_CTX.tourEnd()")
                 for k, step in enumerate(info['how']):
                     total += 1
+                    if k < k0: okc += 1; continue
                     r = pg.evaluate(STEP, {'id': fid, 'k': k})
+                    for _ in range(6):  # 창이 늦게 열리는 때(기기가 바쁠 때)는 조금 기다렸다 다시 봄
+                        if r.get('found'): break
+                        pg.wait_for_timeout(400); r = pg.evaluate(STEP, {'id': fid, 'k': k})
+                    if os.environ.get('QT_DEBUG'): print('   [%d]' % (k + 1), r)
                     if r.get('found'):
                         okc += 1
                         if not r['input'] and not DANGER.search(r['txt']) and k < len(info['how']) - 1:
-                            try: pg.evaluate(CLICK, {'id': fid, 'k': k}); pg.wait_for_timeout(800)
-                            except Exception: pass
+                            for _h in range(3):  # 화면의 ? 안내처럼: 누른 뒤 같은 단계의 새 자리가 보이면 그것도 누름
+                                try: fp0 = pg.evaluate(FP); pg.evaluate(CLICK, {'id': fid, 'k': k}); pg.wait_for_timeout(800)
+                                except Exception: break
+                                r2 = pg.evaluate(STEP, {'id': fid, 'k': k})
+                                if not r2.get('found') or r2['input'] or DANGER.search(r2['txt']) or (r2['tag'], r2['txt']) == (r['tag'], r['txt']):
+                                    if _h == 0 and r2.get('found') and (r2['tag'], r2['txt']) == (r['tag'], r['txt']) and not r2['input'] and (pg.evaluate(FP) == fp0 or r2.get('tab')): pg.wait_for_timeout(900); continue  # 화면이 아직 준비 중이라 안 넘어갔으면 한 번 더
+                                    break
+                                if os.environ.get('QT_DEBUG'): print('      →', r2)
+                                r = r2
                     elif need:
                         okc += 1; skipped.append(fid)
                     else:

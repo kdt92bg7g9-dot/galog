@@ -404,7 +404,8 @@
   function stepTarget(n, k, strict) {
     var H = (n.how || []).filter(Boolean), t = (n.tour || [])[k] || {}, step = H[k] || '', scope = topLayer(), el = null;
     if (t.none) return null;   /* 화면 한 곳이 아니라 말풍선으로만 알려 주는 단계 */
-    if (t.s) { el = $$(t.s).filter(function (e) { return seen(e) && (!t.x || (e.innerText || '').indexOf(t.x) >= 0); })[0] || null; if (el || t.only) return el; }
+    /* s 가 목록이면 앞의 것(더 안쪽 화면)부터 봅니다 — 예: [안쪽 단추, 그 화면으로 가는 단추] */
+    if (t.s) { [].concat(t.s).some(function (sel) { el = $$(sel).filter(function (e) { return seen(e) && (!t.x || (e.innerText || e.getAttribute('aria-label') || '').indexOf(t.x) >= 0); })[0] || null; return !!el; }); if (el || !t.fb) return el; }   /* 정해 둔 자리가 없으면 다른 글자로 짐작하지 않습니다(fb: 짐작 허용) */
     var q = [], m, re = /「([^」]{1,40})」/g; while ((m = re.exec(step))) q.push(m[1]);
     var segs = []; q.forEach(function (x) { x.split(/\s*›\s*/).forEach(function (y) { if (y) segs.push(y); }); });
     for (var i = segs.length - 1; i >= 0 && !el; i--) el = byText(segs[i], scope);
@@ -462,19 +463,23 @@
     }
     TR.draw = draw; TR.iv = setInterval(function () { if (!TR) return; if (!TR.el || !document.body.contains(TR.el) || !seen(TR.el)) { var e2 = stepTarget(n, TR.k); if (e2 !== TR.el) { TR.el = e2; draw(); } } else draw(); }, 700);
     /* 「다음」: 짚은 곳이 화면을 여는 단추면 대신 눌러 다음 화면으로 갑니다. 저장 · 지우기 · 기록처럼 기록이 바뀌는 단추와 입력 칸은 누르지 않습니다 */
-    var KEEP = /^(기록|저장|저장하기|넣기|만들기|추가|확인|완료|등록|보내기|이대로 저장|수정 저장|마치기)$/, HARM = /삭제|지우|탈퇴|로그아웃|내려받|초기화|끊기|나가기/;
+    var KEEP = /^(기록|기록하기|기록 저장|저장|저장하기|넣기|만들기|추가|확인|완료|등록|보내기|이대로 저장|수정 저장|마치기)$/, HARM = /삭제|지우|탈퇴|로그아웃|내려받|초기화|끊기|나가기/;
     function nextTap() {
+      /* 마지막 단계 · 누르면 기록이 바뀌는 자리(nt)는 대신 누르지 않습니다 */
+      if (TR.k >= H.length - 1 || ((n.tour || [])[TR.k] || {}).nt || /바로 저장|저장됩니다|시작/.test(H[TR.k] || '')) return go(1);
       var el = TR.el, tx = el ? (el.innerText || el.getAttribute('aria-label') || '').trim() : '';
-      if (el && seen(el) && !/INPUT|TEXTAREA|SELECT/.test(el.tagName) && !KEEP.test(tx) && !HARM.test(tx) && !el.closest('#sheet .btn:last-child')) { var k0 = TR.k; try { el.click(); } catch (e) {} setTimeout(function () { if (TR && TR.k === k0) go(1); }, 650); return; }
+      if (el && seen(el) && !/INPUT|TEXTAREA|SELECT/.test(el.tagName) && (!KEEP.test(tx) || el.matches('[role=tab],[data-t],[data-tab],[data-chip]')) && !HARM.test(tx) && !el.closest('#sheet .btn:last-child')) { var k0 = TR.k; try { el.click(); } catch (e) {} setTimeout(function () { stay(k0, el); }, 650); return; }
       go(1);
     }
+    /* 누른 뒤에도 같은 단계의 다음 자리(예: 「기록 › 산책·활동」의 산책·활동)가 새로 보이면 그 자리를 짚고, 아니면 다음 단계로 */
+    function stay(k0, was) { if (!TR || TR.k !== k0) return; var e3 = stepTarget(n, k0); if (e3 && e3 !== was && seen(e3) && (TR.hop = (TR.hop || 0) + 1) < 4) { TR.el = e3; draw(); } else { TR.hop = 0; go(1); } }
     function go(d) { var k = TR.k + d; if (k >= H.length) return tourEnd(); if (k < 0) k = 0; TR.k = k; show(); }
     TR.onClk = function (e) {
       if (!TR) return; var t = e.target;
       if (t.closest('#ds-tr .bb')) { e.preventDefault(); e.stopPropagation();
         if (t.closest('[data-tq]')) return tourEnd(); if (t.closest('[data-tn]')) return nextTap(); if (t.closest('[data-tp]')) return go(-1);
         if (t.closest('[data-tm]')) { var f = TR.fid; tourEnd(); return open(f); } return; }
-      if (TR.el && (TR.el === t || TR.el.contains(t)) && !/INPUT|TEXTAREA|SELECT/.test(TR.el.tagName)) { var k0 = TR.k; setTimeout(function () { if (!TR || TR.k !== k0) return; var e3 = stepTarget(n, k0); if (e3 && e3 !== TR.el && seen(e3)) { TR.el = e3; draw(); } else go(1); }, 650); }
+      if (TR.el && (TR.el === t || TR.el.contains(t)) && !/INPUT|TEXTAREA|SELECT/.test(TR.el.tagName)) { var k0 = TR.k, was = TR.el; setTimeout(function () { stay(k0, was); }, 650); }
     };
     TR.onKey = function (e) { if (e.key === 'Escape') tourEnd(); };
     document.addEventListener('click', TR.onClk, true); document.addEventListener('keydown', TR.onKey, true);
@@ -483,7 +488,9 @@
     if (!m0 && n.go && split(fid)[0] === SVC && !stepTarget(n, 0, true)) {
       $('.bb', w).innerHTML = '<small>' + esc(n.t) + '</small><b>그 기능이 있는 화면으로 옮기는 중입니다</b>';
       TR.moving = true;
-      untilReady(6000).then(function () { return steps(n.go.filter(function (x) { return !x.f; })); }).then(function () { if (TR) { TR.moving = false; show(); } });
+      untilReady(6000).then(function () { return steps(n.go.filter(function (x) { return !x.f; })); }).then(function () { if (!TR) return; TR.moving = false;
+        /* 옮기면서 첫 단계를 이미 마쳤으면(그 자리가 이제 없고 다음 자리가 보이면) 다음 단계부터 짚습니다 */
+        if (H.length > 1 && !stepTarget(n, 0, true) && !((n.tour || [])[1] || {}).none && stepTarget(n, 1, true)) TR.k = 1; show(); });
     } else show();
   }
   function tourPlan(id) { var n = node(full(id)); return n ? (n.how || []).filter(Boolean).length : 0; }
