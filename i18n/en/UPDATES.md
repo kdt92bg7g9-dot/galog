@@ -1,3 +1,7 @@
+## v3.53.408 — Menu cleanup (2026-11-23)
+
+- We removed an outdated item from the account menu.
+
 ## v3.53.407 — Delete outings and see your outing route (2026-11-23)
 
 - Tap a pet outing to delete it with "Delete this outing" (tap twice to confirm).

@@ -1277,7 +1277,7 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
       + '<button type="button" class="x" data-x="1" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
       + row('/account.html', 'gear', '계정 설정', '이메일 · 글자 크기 · 백업 · 함께 쓰기')
       + (window.DS_GUIDE ? row('#ds-guide', 'help', '사용법', '처음 쓰는 법부터 단계별 안내') : '')
-      + row('/closed-test/', 'phone', 'Android 앱 비공개 테스트', '참여 신청 · 테스트 안내')   /* 2026-11-20 대표 「공지 올려」 — 신청 화면으로 가는 길 */
+      /* Android 비공개 테스트 줄은 2026-11-23 대표 「이거 이제 없애야겠다」로 뺌 — 신청 화면(/closed-test/)과 받은 신청은 그대로 둠 */
       + row('/account.html#pw-card', 'user', '비밀번호 바꾸기', '가록 로그인 비밀번호')
       + row('/account.html#notif', 'bell', '알림 설정', '받을 알림 선택')
       + row('/support.html', 'help', '문의하기', 'hello@galog.kr')
