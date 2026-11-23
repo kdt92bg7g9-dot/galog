@@ -47,6 +47,10 @@
     + 'html[data-ds-brand] .ds-fold-dock button[aria-pressed=true]::after{transform:rotate(45deg)}'
     + 'html[data-ds-brand] .ds-fold-dock button>em{width:38px!important;height:38px!important;border-radius:11px!important;border:0!important;background:var(--u-soft,rgba(127,127,127,.12))!important}'
     /* 안쪽 그림(em.ds-mi)까지 위 규칙에 걸려 그림이 옅은 바탕색으로 칠해지던 것(2026-11-23 대표 「흐릿하다」) — 그림은 서비스 색으로 또렷하게 */
+    /* 기록 분석 목록도 줄마다 다른 색(2026-11-23 대표 「컬러풀하게」 — 자주 찾는 단추판과 같은 색 줄기) */
+    + 'html[data-ds-brand] .ds-fold-dock button:nth-child(8n+1)>em{--qc:#8C4A5E}html[data-ds-brand] .ds-fold-dock button:nth-child(8n+2)>em{--qc:#3F7A6A}html[data-ds-brand] .ds-fold-dock button:nth-child(8n+3)>em{--qc:#94506A}html[data-ds-brand] .ds-fold-dock button:nth-child(8n+4)>em{--qc:#A8432F}'
+    + 'html[data-ds-brand] .ds-fold-dock button:nth-child(8n+5)>em{--qc:#3C5A73}html[data-ds-brand] .ds-fold-dock button:nth-child(8n+6)>em{--qc:#8A6416}html[data-ds-brand] .ds-fold-dock button:nth-child(8n+7)>em{--qc:#6E58B8}html[data-ds-brand] .ds-fold-dock button:nth-child(8n+8)>em{--qc:#3B4699}'
+    + 'html[data-ds-brand] .ds-fold-dock button>em[aria-hidden]{color:var(--qc,var(--u-acc))!important;background:color-mix(in srgb,var(--qc,var(--u-acc)) 12%,transparent)!important}'
     + 'html[data-ds-brand] .ds-fold-dock em .ds-mi{width:22px!important;height:22px!important;border-radius:0!important;background:currentColor!important}'
     + 'html[data-ds-brand] .ds-fold-dock b{margin:0!important;font-size:15.5px!important;font-weight:700;max-width:none!important;text-align:left!important;opacity:1}'
     + 'html[data-ds-brand] .ds-fold-dock b::after{display:none}'

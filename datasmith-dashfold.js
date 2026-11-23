@@ -32,9 +32,39 @@
     + '.dsdf:not(.dsdf-open)>:not(.dsdf-h){display:none!important}'
     + '.dsdf:not(.dsdf-open){gap:0!important}'
     + '.dsdf-bar{display:flex;justify-content:flex-end;gap:6px;margin:2px 0 -4px}.dsdf-bar button{font:inherit;font-size:12.5px;font-weight:600;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--u-hair2,rgba(31,27,22,.28));background:var(--u-surf,#FBF8F2);color:var(--u-ink2,#3D362E);cursor:pointer}'
+    + '.dsdf-t{display:inline-flex!important;align-items:center;gap:10px}'
+    + '.dsdf-ic{flex:none;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:11px;color:var(--qc);background:color-mix(in srgb,var(--qc) 13%,transparent)}'
+    + '.dsdf-ic svg{display:block}'
     + '@media (prefers-reduced-motion:reduce){.dsdf-h::after{transition:none}}';
   var sEl = document.createElement('style'); sEl.textContent = css; (document.head || document.documentElement).appendChild(sEl);
 
+  /* 접힌 카드 제목 앞 색 그림(2026-11-23 대표 「더 예쁘게 · 컬러풀하게」): 제목 낱말로 그림 · 색을 고름 — 「자주 찾는」 단추판과 같은 색 줄기 */
+  var IC = {
+    flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>', cal: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    loop: '<path d="M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4"/>', card: '<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M6 15h4"/>',
+    box: '<path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/>', list: '<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
+    won: '<circle cx="12" cy="12" r="9"/><path d="M7.5 9l1.5 6 1.5-4.5h3l1.5 4.5 1.5-6M7 12h10"/>', gift: '<rect x="3" y="8" width="18" height="13" rx="1.5"/><path d="M3 12h18M12 8v13M12 8S10 3 7.5 4.5 9 8 12 8zm0 0s2-5 4.5-3.5S15 8 12 8z"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>', shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/>',
+    chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', heart: '<path d="M12 20s-8-4.6-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.4 12 20 12 20z"/>',
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M3 20v-1a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v1M16 4.6a3.5 3.5 0 0 1 0 6.8M21 20v-1a4 4 0 0 0-3-3.9"/>', dot: '<circle cx="12" cy="12" r="4"/>'
+  };
+  var PICK = [[/목표|저축|모으/, 'flag', '#8A6416'], [/다가오|일정|캘린더/, 'cal', '#2B4C7E'], [/고정비/, 'loop', '#94506A'], [/할부|카드/, 'card', '#6E58B8'],
+    [/자산|물건/, 'box', '#3B4699'], [/최근 기록|기록 모두|오늘 기록|기록$/, 'list', '#3F7A6A'], [/지출|쓴 돈|예산|매출|수입/, 'won', '#A8432F'], [/주고받|경조/, 'gift', '#94506A'],
+    [/오늘|하루/, 'sun', '#8A5F10'], [/백업|보관|보호/, 'shield', '#3C5A73'], [/분석|흐름|통계|요약/, 'chart', '#6E58B8'], [/건강|몸|진료|병원|접종/, 'heart', '#8C4A5E'],
+    [/함께|가족|구성원|사람/, 'users', '#2B4C7E'], [/할 일|계획|준비/, 'flag', '#3B4699']];
+  function badgeFor(title) {
+    var hit = null; for (var i = 0; i < PICK.length && !hit; i++) if (PICK[i][0].test(title)) hit = PICK[i];
+    if (!hit) return '';   /* 맞는 낱말이 없으면(아이 · 기록장 이름 같은 카드) 그림을 붙이지 않음 */
+    return '<span class="dsdf-ic" aria-hidden="true" style="--qc:' + hit[2] + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + IC[hit[1]] + '</svg></span>';
+  }
+  function deco(h) {
+    if (h.querySelector('.dsdf-ic')) return;
+    var t = h.matches('b,h2,h3,strong') ? h : (h.querySelector('b,h2,h3,strong,.k') || h.firstElementChild || h);
+    var title = String(t.textContent || '').trim(), bd = badgeFor(title);
+    if (!bd || h.querySelector('img,.av,.bb-av,[class*=avatar]')) return;
+    t.insertAdjacentHTML('afterbegin', bd);
+    t.classList.add('dsdf-t');
+  }
   function cards(view) { return [].slice.call(view.querySelectorAll('.card')).filter(function (c) { return !c.parentElement.closest('.card') && !c.closest('#sheetWrap,.sheet,[role=dialog]'); }); }
   function apply() {
     var view = document.getElementById('view'); if (!view) return;
@@ -46,7 +76,7 @@
       if (!h || c.children.length < 2 || keep(c) || /^(BUTTON|A|INPUT|SELECT|DETAILS)$/.test(h.tagName) || h.classList.contains('ds-fold-h')) return;
       var k = keyOf(h); if (!k.replace(SVC + '|', '')) return;
       c.classList.add('dsdf'); if (S[k]) c.classList.add('dsdf-open');
-      h.classList.add('dsdf-h'); h.setAttribute('role', 'button'); h.setAttribute('tabindex', '0'); h.setAttribute('aria-expanded', S[k] ? 'true' : 'false'); h.setAttribute('data-dsdf', k);
+      h.classList.add('dsdf-h'); deco(h); h.setAttribute('role', 'button'); h.setAttribute('tabindex', '0'); h.setAttribute('aria-expanded', S[k] ? 'true' : 'false'); h.setAttribute('data-dsdf', k);
       any = true;
     });
     /* 막대는 첫 접힌 카드 바로 앞(묶음 안일 수 있음)에 하나만 — 예전에는 view 바로 아래만 찾아서 묶음 안에 계속 새로 붙었음(2026-11-23 「모두 펼치기」가 수십 줄) */

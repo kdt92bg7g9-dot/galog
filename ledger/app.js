@@ -862,19 +862,22 @@
         : sp.kind === 'fam' ? (sp.led ? '이 공간 장부의 이번 달 지출' : '아직 이 공간 장부를 만들지 않았습니다')
         : (sp.biz || X.pid) ? ((sp.biz && sp.biz !== X.pid) ? '사업 비용' : '매출 ' + W(bizRev()) + ' · 사업 비용') : '연결된 사업장이 없습니다', sp]; });
     var mx = Math.max.apply(null, rows.map(function (r) { return r[1]; }).concat([1]));
-    return '<div class="card"><div style="display:flex;align-items:center;gap:16px">' + donut([['나', me, 'var(--s-me)'], [famGroupName() === '가족' ? '우리 가족' : famGroupName(), fo, 'var(--s-fam)'], ['내 사업', st, 'var(--s-store)']])
+    return '<div class="card" data-no-fold><div style="display:flex;align-items:center;gap:16px">' + donut([['나', me, 'var(--s-me)'], [famGroupName() === '가족' ? '우리 가족' : famGroupName(), fo, 'var(--s-fam)'], ['내 사업', st, 'var(--s-store)']])
       + '<div style="display:flex;flex-direction:column;gap:4px;min-width:0;flex:1"><span class="k">' + mLabel(YM) + ' 전체 지출</span><b class="big" style="font-size:clamp(21px,6.4vw,27px);white-space:nowrap">' + W(tot) + '</b><span class="sub">나 · ' + famGroupName() + ' · 사업 합계 (중복 제외)</span></div></div>'
       /* 2026-11-22 대표 지시 「눌러서 들어가면 세 개가 보이게」: 나 · 가족 · 사업 몫을 한 줄씩 — 누르면 그 공간으로 */
       + '<div data-ds-new="2026-11-22" style="margin-top:6px;display:flex;flex-direction:column">' + [['me', '나', me, 'var(--s-me)'], ['fam', famGroupName(), fo, 'var(--s-fam)'], ['store', '사업', st, 'var(--s-store)']].filter(function (x) { return x[0] === 'me' || spaces().some(function (y) { return y.kind === x[0]; }); }).map(function (x, xi) {
           return '<button type="button" data-sp="' + x[0] + '" style="border:0;' + (xi ? 'border-top:1px solid var(--u-hair);' : '') + 'background:none;width:100%;display:flex;align-items:center;gap:10px;padding:11px 0;cursor:pointer;color:inherit;font:inherit;text-align:left"><i class="dot" style="background:' + x[3] + ';width:10px;height:10px;border-radius:50%;flex:none"></i><b style="flex:1">' + x[1] + '</b><span class="sub">' + PCT(x[2], tot || 1) + '%</span><b>' + W(x[2]) + '</b><span class="sub" aria-hidden="true">›</span></button>'; }).join('') + '</div>'
       + (fo || st ? '' : '<span class="sub">가족 · 모임 · 사업 공간에 「내 장부에서 공유」한 기록은 「나」에 들어 있어 두 번 세지 않습니다.</span>') + '</div>'
-      + rows.map(function (r, i) { var c = SP[r[0]], sp = r[3], bd = X.bud[sp.id] || 0, pc = bd ? Math.round(r[1] / bd * 100) : 0, over = bd && r[1] > bd;
-        /* 공간별 한 달 예산(2026-11-19 대표 지시): 예산을 정하면 막대가 「예산의 몇 %」를 보여 줍니다. 정하지 않으면 예전처럼 세 공간 가운데 비중 */
-        return '<div class="card" style="gap:10px"><button type="button" data-sp="' + r[0] + '" data-spid="' + esc(sp.id) + '" aria-label="' + esc(sp.name) + ' 공간 열기" style="border:0;background:none;padding:0;margin:0;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit;display:flex;flex-direction:column;gap:10px"><div class="row"><span class="mid" style="display:flex;align-items:center;gap:8px">' + avatar(r[0], 24, sp.id) + esc(sp.name) + '</span><b class="mid">' + W(r[1]) + '</b></div>'
+      /* 공간별 예산(2026-11-23 대표 「꼭 있어야 할까 → 한 카드로 줄이기」): 공간마다 큰 카드 대신 한 카드 안에 색 막대 한 줄씩. 줄을 누르면 그 공간, 오른쪽 작은 단추는 예산 */
+      + '<div class="card allb" style="gap:0" data-no-fold data-ds-new="2026-11-23"><div class="row" style="margin-bottom:4px"><b style="font-size:15px">공간별 이번 달</b><span class="sub">예산 대비</span></div>'
+      + rows.map(function (r, i) { var c = SP[r[0]], sp = r[3], bd = X.bud[sp.id] || 0, pc = bd ? Math.round(r[1] / bd * 100) : 0, over = bd && r[1] > bd, lk = lookOf(r[0], sp.id);
+        return '<div class="allb-r"' + (i ? ' style="border-top:1px solid var(--u-hair)"' : '') + '>'
+          + '<button type="button" class="allb-go" data-sp="' + r[0] + '" data-spid="' + esc(sp.id) + '" aria-label="' + esc(sp.name) + ' 공간 열기">'
+          + ((lk.photo || lk.icon) ? avatar(r[0], 28, sp.id) : '<span class="spm" style="background:' + c.s + ';color:' + c.c + '">' + SPKIND[r[0]] + '</span>')
+          + '<span class="allb-n">' + esc(sp.name) + '</span><b class="allb-v">' + W(r[1]) + '</b></button>'
           + '<div class="bar"' + (bd ? ' role="img" aria-label="예산의 ' + pc + '퍼센트 사용"' : '') + '><i style="width:' + (bd ? Math.min(100, pc) : PCT(r[1], mx)) + '%;background:' + (over ? 'var(--u-err)' : c.c) + ';animation-delay:' + (i * 0.1) + 's"></i></div>'
-          + (bd ? '<div class="row" style="font-size:13.5px"><span>예산 <b>' + W(bd) + '</b> 중 <b' + (over ? ' class="neg"' : '') + '>' + pc + '%</b> 사용</span><span class="' + (over ? 'neg' : 'sub') + '" style="font-weight:700">' + (over ? W(r[1] - bd) + ' 초과' : W(bd - r[1]) + ' 남음') + '</span></div>' : '')
-          + '<span class="sub">' + esc(r[2]) + '</span></button>'
-          + '<button type="button" class="lnk" data-spbud="' + esc(sp.id) + '" style="align-self:flex-start">' + (bd ? '예산 수정' : '+ 한 달 예산 정하기') + '</button></div>'; }).join('')
+          + '<div class="allb-s"><span class="' + (over ? 'neg' : 'sub') + '">' + (bd ? pc + '% 사용 · ' + (over ? W(r[1] - bd) + ' 초과' : W(bd - r[1]) + ' 남음') : '예산 없음') + '</span>'
+          + '<button type="button" class="lnk" data-spbud="' + esc(sp.id) + '">' + (bd ? '예산 수정' : '+ 예산') + '</button></div></div>'; }).join('') + '</div>'
       + upcoming() + errNote(['book', 'shared', 'biz', 'env', 'proj', 'cal']);
   }
   /* 이번 달 육아비(2026-11-20 대표 지시 「장부 · 캘린더 · 계획이 서로 이어져야」): 분류 「육아」 지출이 있는 달에만 보입니다. 누르면 육아 화면으로 */

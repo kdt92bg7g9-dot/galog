@@ -381,3 +381,12 @@ html[data-semteo][data-ds-theme="dark"] .fab{color:#141019}
 .whr{display:grid;grid-template-columns:72px 1fr 96px;gap:10px;align-items:center;font-size:13.5px;padding:3px 0}
 .whr i{display:block;height:10px;border-radius:999px;background:var(--u-hair);overflow:hidden}.whr i em{display:block;height:100%;border-radius:999px}
 .whr b{font-weight:800;white-space:nowrap;text-align:right}
+
+/* 전체 › 공간별 이번 달(2026-11-23): 한 카드 안에 공간마다 한 줄 */
+.allb-r{display:flex;flex-direction:column;gap:7px;padding:12px 0}
+.allb-go{display:flex;align-items:center;gap:10px;width:100%;padding:0;margin:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:32px}
+.allb-go .spm{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;font-size:11px;font-weight:800}
+.allb-n{flex:1;min-width:0;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.allb-v{flex:none;font-size:15.5px;font-weight:800;font-variant-numeric:tabular-nums}
+.allb-s{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px}
+.allb-s .lnk{font-size:12.5px;min-height:30px;padding:0 12px}

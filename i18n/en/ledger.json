@@ -402,8 +402,8 @@
  "<div class=\"row\" style=\"font-size:13.5px\"><span>예산 <b>": "",
  "</b> 중 <b": "",
  "%</b> 사용</span><span class=\"": "",
- " 초과": "",
- " 남음": "",
+ " 초과": " over",
+ " 남음": " left",
  "예산 수정": "",
  "+ 한 달 예산 정하기": "",
  " 육아비</span><b style=\"font-size:20px\">": "",
@@ -2184,5 +2184,9 @@
  " 이상)입니다.": "",
  "」인 날": "",
  "그렇지 않은 날": "",
- "기록을 바탕으로 한 참고입니다. 기록이 늦거나 빠지면 결과가 달라질 수 있습니다.": ""
+ "기록을 바탕으로 한 참고입니다. 기록이 늦거나 빠지면 결과가 달라질 수 있습니다.": "",
+ "<div class=\"card allb\" style=\"gap:0\" data-no-fold data-ds-new=\"2026-11-23\"><div class=\"row\" style=\"margin-bottom:4px\"><b style=\"font-size:15px\">공간별 이번 달</b><span class=\"sub\">예산 대비</span></div>": "<div class=\"card allb\" style=\"gap:0\" data-no-fold data-ds-new=\"2026-11-23\"><div class=\"row\" style=\"margin-bottom:4px\"><b style=\"font-size:15px\">This month by space</b><span class=\"sub\">vs. budget</span></div>",
+ "% 사용 · ": "% used · ",
+ "예산 없음": "No budget",
+ "+ 예산": "+ Budget"
 }

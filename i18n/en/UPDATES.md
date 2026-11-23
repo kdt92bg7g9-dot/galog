@@ -1,3 +1,6 @@
+## v3.53.428 — A dashboard you can read at a glance (2026-11-23)
+
+- Each dashboard card title now has a color icon. In the ledger's “All” view, budgets for every space are shown together in one card, one row per space.
 ## v3.53.427 — Benefits & allowances category (2026-11-23)
 
 - Ledger income now has a “Benefits & allowances” category, so government payments such as child benefits are tracked on their own. Quick entry fills it in when you type a phrase like “child benefit $300”.
