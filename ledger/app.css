@@ -368,3 +368,16 @@ html[data-semteo][data-ds-theme="dark"] .fab{color:#141019}
 .hero-c span{font-size:11.5px;color:var(--u-mid)}
 .hero-c b{font-size:14.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 @media (max-width:340px){.quick{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* 기록 탭 「날마다 쓴 돈」(2026-11-23) */
+.dbar{gap:8px}
+.dbar-g{display:flex;align-items:flex-end;gap:2px;height:64px}
+.dbar-g button{flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;padding:0;border:0;background:none;cursor:pointer}
+.dbar-g i{display:block;width:100%;border-radius:3px 3px 0 0;background:color-mix(in srgb,var(--u-acc) 30%,var(--u-surf))}
+.dbar-g .hi i{background:var(--u-acc)}
+.dbar-g .f i{background:var(--u-hair)}
+.dbar-x{display:flex;justify-content:space-between;font-size:11px;color:var(--u-mid)}
+/* 통계 「어디에 썼나」 */
+.whr{display:grid;grid-template-columns:72px 1fr 96px;gap:10px;align-items:center;font-size:13.5px;padding:3px 0}
+.whr i{display:block;height:10px;border-radius:999px;background:var(--u-hair);overflow:hidden}.whr i em{display:block;height:100%;border-radius:999px}
+.whr b{font-weight:800;white-space:nowrap;text-align:right}

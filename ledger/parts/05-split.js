@@ -625,6 +625,18 @@
       + (un ? '<span class="sub">「구분 안 함」은 카드 종류를 고르지 않은 기록입니다. 기록을 열어 신용 · 체크를 고를 수 있습니다.</span>' : '')
       + '<div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" data-taxedit>총급여 바꾸기</button></div></div>';
   }
+  /* 통계 「어디에 썼나」(2026-11-23): 「나」의 고른 달 지출을 분류별 막대로. 누르면 「내 지출 자세히」 */
+  function whereCard() {
+    if (S.sp !== 'me') return '';
+    var by = {};
+    X.book.forEach(function (r) { if (r.kind === 'expense' && !NOSPEND[r.category] && inYM(r.date)) by[r.category] = (by[r.category] || 0) + +r.amount; });
+    var fxs = fixedSum(); if (fxs) by.fixed = fxs;
+    var ks = Object.keys(by).sort(function (a, b) { return by[b] - by[a]; }); if (!ks.length) return '';
+    var mx = by[ks[0]] || 1, tot = ks.reduce(function (t, k) { return t + by[k]; }, 0);
+    return '<div class="card" data-no-report data-ds-new="2026-11-23"><button type="button" class="sdopen" data-sd="me" aria-label="' + mLabel(YM) + ' 분류별 지출 자세히 보기" style="gap:6px"><div class="row"><b style="font-size:15px">' + mLabel(YM) + ' 어디에 썼나</b><span class="sub">' + W(tot) + '</span></div>'
+      + ks.slice(0, 6).map(function (k, i) { var c = CATC[i] || CATC[4]; return '<div class="whr"><span>' + esc(CATN[k] || k) + '</span><i><em style="width:' + Math.max(3, Math.round(by[k] / mx * 100)) + '%;background:' + c + '"></em></i><b>' + W(by[k]) + '</b></div>'; }).join('')
+      + (ks.length > 6 ? '<span class="sub">외 ' + (ks.length - 6) + '가지 분류</span>' : '') + '</button></div>';
+  }
   function vReport() {
     var ms = []; for (var i = 5; i >= 0; i--) ms.push(monthStart(YM, i).slice(0, 7));
     /* 2026-11-23 대표 「이게 왜 리즈네랑 탄비네에도 보이는 걸까」: 가족 공간 보고서가 예전 방식(내 장부 + 가족이 보여 준 장부)으로 셈 → 어느 공간이든 내 지출이 똑같이 보였음.
@@ -634,11 +646,14 @@
     var val2 = function (ym) { return S.sp === 'store' ? bizRev(ym) : S.sp === 'me' ? myIncome(ym) : 0; };
     var mx = Math.max.apply(null, ms.map(function (m) { return Math.max(val1(m), val2(m)); }).concat([1]));
     var l1 = S.sp === 'store' ? '비용' : '지출', l2 = S.sp === 'store' ? '매출' : S.sp === 'me' ? '수입' : '';
-    return flowCard() + taxCard() + benefitCard() + '<div class="card"><b style="font-size:15px">최근 6개월 ' + (S.sp === 'store' ? '매출과 비용' : l2 ? '지출과 수입' : esc(spc ? spc.name : '가족') + ' 지출') + '</b>'
+    var CHART = '<div class="card"><b style="font-size:15px">최근 6개월 ' + (S.sp === 'store' ? '매출과 비용' : l2 ? '지출과 수입' : esc(spc ? spc.name : '가족') + ' 지출') + '</b>'
       + '<div role="img" aria-label="최근 6개월 비교" style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end;height:140px;border-bottom:1px solid var(--u-hair);padding:0 4px">'
       + ms.map(function (m) { return '<div style="display:flex;gap:3px;align-items:flex-end;justify-content:center;height:100%"><span style="width:12px;height:' + PCT(val1(m), mx) + '%;background:var(--sp);border-radius:4px 4px 0 0"></span>' + (l2 ? '<span style="width:12px;height:' + PCT(val2(m), mx) + '%;background:var(--sp-soft);border:1px solid var(--sp);border-bottom:0;border-radius:4px 4px 0 0;box-sizing:border-box"></span>' : '') + '</div>'; }).join('') + '</div>'
       + '<div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));font-size:12px;color:var(--u-ink2);text-align:center">' + ms.map(function (m) { return '<span>' + mLabel(m) + '</span>'; }).join('') + '</div>'
       + '<div class="legend" style="grid-template-columns:auto auto;justify-content:start;gap:4px 14px"><span><b style="background:var(--sp)"></b>' + l1 + '</span>' + (l2 ? '<span><b style="background:var(--sp-soft);border:1px solid var(--sp)"></b>' + l2 + '</span>' : '') + '</div></div>'
+    ;
+    /* 2026-11-23 UI 개선(통계): 6개월 막대 · 어디에 썼나를 맨 위로, 기록으로 본 흐름 · 세금 · 혜택은 그 아래 */
+    return CHART + whereCard() + flowCard() + taxCard() + benefitCard()
       + '<div class="list rpl">' + ms.slice().reverse().map(function (m, i, arr) {
           var v1 = val1(m), v2 = l2 ? val2(m) : 0, pm = arr[i + 1], pv = pm ? val1(pm) : 0, df = pm && pv ? Math.round((v1 - pv) / pv * 100) : null;
           return '<button type="button" class="rpm" data-sd="' + (S.sp === 'me' ? 'me' : 'sp') + '" data-sdym="' + m + '" aria-label="' + (+m.slice(5, 7)) + '월 ' + l1 + ' 자세히 보기"><div class="row"><b>' + (+m.slice(5, 7)) + '월 <span class="sub">' + m.slice(0, 4) + '</span></b>' + (df == null || !isFinite(df) || df === 0 ? '' : '<span class="rpd ' + (df > 0 ? 'up' : df < 0 ? 'dn' : '') + '">' + (df > 0 ? '▲ ' : df < 0 ? '▼ ' : '') + Math.abs(df) + '%</span>') + '</div>'

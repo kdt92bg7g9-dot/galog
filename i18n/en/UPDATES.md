@@ -1,3 +1,8 @@
+## v3.53.422 — Ledger stats · records (2026-11-23)
+
+- Stats now opens with your 6-month trend and where this month's money went, as bar charts.
+- The Records tab shows a bar for each day's spending. Tap a bar to jump to that day.
+
 ## v3.53.421 — Every button at a glance (2026-11-23)
 
 - The Frequently used buttons on the dashboard are now all visible without sliding. In pet care, today's to-dos and recent records start expanded.

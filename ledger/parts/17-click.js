@@ -20,6 +20,7 @@
   document.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) { if (e.target === $('sheetWrap')) closeSheet(); return; }
     if (b.disabled) return;
+    if (b.hasAttribute('data-dbar')) { var dh = document.querySelector('[data-dayh="' + b.getAttribute('data-dbar') + '"]'); if (dh) { dh.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; } return toast('이날은 기록이 없습니다'); }
     if (b.id === 'spBtn') return sheetSpaces();
     if (b.id === 'acBtn') return sheetAccount();
     if (b.id === 'svBtn') return sheetSvc();

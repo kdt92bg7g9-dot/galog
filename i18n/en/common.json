@@ -5894,5 +5894,8 @@
  "물 200ml": "water 200ml",
  "점심 9,000": "lunch 9,000",
  "노트북 구매": "bought a laptop",
- "이어폰 처분": "sold earphones"
+ "이어폰 처분": "sold earphones",
+ "<details class=\"sg-ev\"><summary>근거 보기</summary><ul>": "<details class=\"sg-ev\"><summary>See details</summary><ul>",
+ "<span class=\"sg-fb\"><button type=\"button\" data-sgfb=\"up\" aria-label=\"도움이 됐습니다\" title=\"도움이 됐습니다\">": "<span class=\"sg-fb\"><button type=\"button\" data-sgfb=\"up\" aria-label=\"This was helpful\" title=\"This was helpful\">",
+ "<button type=\"button\" data-sgfb=\"off\" aria-label=\"이런 안내 그만 받기\" title=\"이런 안내 그만 받기\">": "<button type=\"button\" data-sgfb=\"off\" aria-label=\"Stop these tips\" title=\"Stop these tips\">"
 }

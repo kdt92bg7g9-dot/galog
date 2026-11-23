@@ -62,15 +62,18 @@
     return '<div class="sg-st" role="img" aria-label="' + esc((t.la || '해당하는 날') + ' ' + Math.round(t.a * 100) + '퍼센트, ' + (t.lb || '그렇지 않은 날') + ' ' + Math.round(t.b * 100) + '퍼센트') + '">'
       + row(t.a, t.la || '해당하는 날', true) + row(t.b, t.lb || '그렇지 않은 날', false) + '</div>';
   }
+  var FB_UP = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 11v9H4v-9zM7 11l4-7c1.5 0 2.5 1 2.2 2.6L12.6 10H19a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 17.8 20H7"/></svg>';
+  var FB_OFF = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 9.5-4.9M18 11v5l2 2H8M10 20a2 2 0 0 0 4 0M3 3l18 18"/></svg>';
   function itemHtml(s, i, full) {
     var ev = (s.ev || []).filter(Boolean);
     return '<div class="sg-it' + (s.level === 'a' ? ' a' : '') + '" data-sgk="' + esc(s.key) + '">'
       + '<p class="sg-t"><b>' + esc(s.who || '') + '</b>' + (s.who ? ' · ' : '') + hiNum(esc(s.title)) + '</p>'
       + statHtml(s.stat)
-      + (s.body ? '<p class="sg-sub">' + (s.stat ? esc(s.body) : hiNum(esc(s.body))) + '</p>' : '')
-      + (ev.length ? '<details class="sg-ev"' + (full ? '' : '') + '><summary>근거 보기</summary><ul>' + ev.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>' : '')
+      /* 막대가 있는 카드는 설명 문장을 「근거 보기」 안으로(2026-11-23 UI 개선 — 공통 법칙 1: 숫자 · 막대가 먼저) */
+      + (s.body && !s.stat ? '<p class="sg-sub">' + hiNum(esc(s.body)) + '</p>' : '')
+      + (ev.length || (s.body && s.stat) ? '<details class="sg-ev"><summary>근거 보기</summary><ul>' + (s.body && s.stat ? '<li>' + esc(s.body) + '</li>' : '') + ev.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>' : '')
       + '<div class="sg-act">' + (s.act || []).map(function (a, j) { return a.href ? '<a class="sg-b" href="' + esc(a.href) + '" data-sga="' + i + ':' + j + '">' + esc(a.label) + '</a>' : '<button type="button" class="sg-b" data-sga="' + i + ':' + j + '">' + esc(a.label) + '</button>'; }).join('')
-      + '<span class="sg-fb"><button type="button" data-sgfb="up" aria-label="도움이 됐습니다">도움이 됐습니다</button>' + (s.pri > 0 ? '' : '<button type="button" data-sgfb="off">이런 안내 그만 받기</button>') + '</span></div></div>';
+      + '<span class="sg-fb"><button type="button" data-sgfb="up" aria-label="도움이 됐습니다" title="도움이 됐습니다">' + FB_UP + '</button>' + (s.pri > 0 ? '' : '<button type="button" data-sgfb="off" aria-label="이런 안내 그만 받기" title="이런 안내 그만 받기">' + FB_OFF + '</button>') + '</span></div></div>';
   }
   var CSS = '#ds-sigw{position:fixed;inset:0;z-index:2147482990;background:rgba(31,27,22,.38);display:flex;align-items:flex-end;justify-content:center;animation:sgIn .2s ease}'
     + '#ds-sigw .sg-box{width:min(480px,100vw);max-height:86vh;overflow:auto;box-sizing:border-box;background:var(--u-surf,#FBF8F2);color:var(--u-ink,#1F1B16);border-radius:22px 22px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom,0px))}'
@@ -95,7 +98,7 @@
     + '.sg-act{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}'
     + '.sg-b{all:unset;box-sizing:border-box;cursor:pointer;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--u-hair2,rgba(31,27,22,.25));background:var(--u-surf,#FBF8F2);font-size:13px;font-weight:700;color:var(--u-ink,#1F1B16);display:inline-flex;align-items:center}'
     + '.sg-b:focus-visible,.sg-fb button:focus-visible,#ds-sigw .sg-x:focus-visible{outline:2px solid var(--u-acc,#A8432F);outline-offset:2px}'
-    + '.sg-fb{display:flex;gap:10px;margin-left:auto}.sg-fb button{all:unset;cursor:pointer;font-size:12px;color:var(--u-mid,#6B6359);text-decoration:underline;text-underline-offset:3px;min-height:32px;display:inline-flex;align-items:center}'
+    + '.sg-fb{display:flex;gap:6px;margin-left:auto}.sg-fb button{all:unset;box-sizing:border-box;cursor:pointer;width:36px;height:36px;border-radius:50%;border:1px solid var(--u-hair2,rgba(31,27,22,.25));background:var(--u-surf,#FBF8F2);color:var(--u-mid,#6B6359);display:inline-grid;place-items:center}'
     + '.sg-note{font-size:12.5px;line-height:1.6;color:var(--u-mid,#6B6359);margin:8px 0 0}'
     + '#ds-sigw .sg-foot{display:flex;gap:8px;margin-top:12px}#ds-sigw .sg-foot button{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-height:46px;border-radius:999px;text-align:center;font-size:14.5px;font-weight:800;border:1px solid var(--u-hair2,rgba(31,27,22,.25));color:var(--u-ink,#1F1B16)}'
     + '#ds-sigw .sg-foot .p{background:var(--u-acc,#A8432F);border-color:var(--u-acc,#A8432F);color:var(--u-on,#fff)}'

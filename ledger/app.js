@@ -350,10 +350,12 @@
   function fixIncSum(ym) { return fixIncLines(ym).reduce(function (t, f) { return t + (+f.amount || 0); }, 0); }
   function fixIncCard() {
     var L = X.fixinc || [];
+    /* 등록한 것이 없으면 한 줄만(2026-11-23 UI 개선 — 공통 법칙 1) */
+    if (!L.length) return '<div class="card" style="flex-direction:row;align-items:center;gap:10px;padding:12px 16px"><b style="font-size:14.5px;flex:1">고정 수입 <span class="sub" style="font-weight:500">· 월급처럼 매달 들어오는 돈</span></b><button type="button" class="lnk" data-fixinc="">+ 등록</button></div>';
     return '<div class="card" style="gap:8px" data-ds-new="2026-11-23"><div class="row"><b style="font-size:15px">고정 수입</b><button type="button" class="lnk" data-fixinc="">+ 고정 수입</button></div>'
       + (L.length ? '<div class="list">' + L.map(function (f) { var ended = f.end && f.end < YM;
           return editBtn('data-fixinc', f.id, esc(f.name || CATN[f.cat] || '고정 수입'), (CATN[f.cat] || '수입') + ' · 매달 ' + (+f.day || 1) + '일' + (ended ? ' · ' + (+f.end.slice(5, 7)) + '월까지' : fixIncLines(YM).indexOf(f) >= 0 ? ' · 이번 달 반영' : X.book.some(function (r) { return r.kind === 'income' && r.category === f.cat && inYM(r.date, YM); }) ? ' · 이번 달은 직접 기록한 수입으로 셈' : f.start > YM ? '' : ' · 받는 날 전'), '<b class="pos" style="flex:none">+' + W(+f.amount || 0) + '</b>'); }).join('') + '</div>'
-        + '<span class="sub">받는 날이 지나면 그 달 수입으로 셉니다. 그 달에 같은 분류 수입을 직접 기록하면 겹치지 않게 고정 수입은 빼고 셉니다.</span>'
+        + '<span class="sub">받는 날이 지나면 그 달 수입으로 셉니다.</span>'
         : '<span class="sub">월급처럼 매달 들어오는 돈을 한 번만 등록하면 달마다 수입으로 셉니다. 목표 · 예산 계산이 더 정확해집니다.</span>')
       + '</div>';
   }
@@ -574,6 +576,20 @@
         : '<span class="sub">앞으로 ' + nd + '일 안에 등록한 일정이 없습니다.</span>') + '</div>';
   }
 
+  /* 날마다 쓴 돈 막대(2026-11-23 대표 「UI 개선안 — 다 해줘」): 기록 탭 달 요약 아래. 장부에 적은 지출만(고정비 · 저축 제외), 가장 많이 쓴 3일은 진하게. 막대를 누르면 그날 줄로 */
+  function dayBars(ym) {
+    var y = +ym.slice(0, 4), m = +ym.slice(5, 7), n = new Date(y, m, 0).getDate(), v = [];
+    for (var d = 1; d <= n; d++) v.push(0);
+    X.book.forEach(function (r) { if (r.kind === 'expense' && !NOSPEND[r.category] && String(r.date || '').slice(0, 7) === ym) { var dd = +String(r.date).slice(8, 10); if (dd >= 1 && dd <= n) v[dd - 1] += +r.amount || 0; } });
+    var mx = Math.max.apply(null, v.concat([1])), top = v.slice().sort(function (a, b) { return b - a; })[2] || 0, tot = v.reduce(function (a, b) { return a + b; }, 0);
+    if (!tot) return '';
+    var fut = ym === YM ? +TODAY.slice(8, 10) : n + 1;
+    return '<div class="card dbar" data-no-report data-ds-new="2026-11-23"><div class="row"><b style="font-size:14px">날마다 쓴 돈</b><span class="sub">하루 평균 ' + W(Math.round(tot / Math.min(n, fut))) + '</span></div>'
+      + '<div class="dbar-g" role="img" aria-label="' + (+ym.slice(5, 7)) + '월 날마다 쓴 돈 막대">' + v.map(function (x, i) {
+          var dk2 = ym + '-' + String(i + 1).padStart(2, '0');
+          return '<button type="button" data-dbar="' + dk2 + '" aria-label="' + (i + 1) + '일 ' + W(x) + '" class="' + (i + 1 > fut ? 'f' : x && x >= top ? 'hi' : '') + '"><i style="height:' + (x ? Math.max(6, Math.round(x / mx * 100)) : 3) + '%"></i></button>'; }).join('') + '</div>'
+      + '<div class="dbar-x"><span>1일</span><span>' + Math.ceil(n / 2) + '일</span><span>' + n + '일</span></div></div>';
+  }
   /* 줄 앞머리 동그라미: 분류(또는 이름)의 첫 글자와 색 — 목록이 글만 이어지지 않게(2026-11-19 대표 지시) */
   /* 분류 동그라미 꾸미기(2026-11-19 대표 지시 「이런 것도 사용자가 직접 꾸밀 수 있게」): 분류마다 글자(이모지 가능) · 색. 내 계정 설정(prefs/ledger-badges)에 저장 */
   var CLOOK = {};
@@ -1942,6 +1958,18 @@
       + (un ? '<span class="sub">「구분 안 함」은 카드 종류를 고르지 않은 기록입니다. 기록을 열어 신용 · 체크를 고를 수 있습니다.</span>' : '')
       + '<div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" data-taxedit>총급여 바꾸기</button></div></div>';
   }
+  /* 통계 「어디에 썼나」(2026-11-23): 「나」의 고른 달 지출을 분류별 막대로. 누르면 「내 지출 자세히」 */
+  function whereCard() {
+    if (S.sp !== 'me') return '';
+    var by = {};
+    X.book.forEach(function (r) { if (r.kind === 'expense' && !NOSPEND[r.category] && inYM(r.date)) by[r.category] = (by[r.category] || 0) + +r.amount; });
+    var fxs = fixedSum(); if (fxs) by.fixed = fxs;
+    var ks = Object.keys(by).sort(function (a, b) { return by[b] - by[a]; }); if (!ks.length) return '';
+    var mx = by[ks[0]] || 1, tot = ks.reduce(function (t, k) { return t + by[k]; }, 0);
+    return '<div class="card" data-no-report data-ds-new="2026-11-23"><button type="button" class="sdopen" data-sd="me" aria-label="' + mLabel(YM) + ' 분류별 지출 자세히 보기" style="gap:6px"><div class="row"><b style="font-size:15px">' + mLabel(YM) + ' 어디에 썼나</b><span class="sub">' + W(tot) + '</span></div>'
+      + ks.slice(0, 6).map(function (k, i) { var c = CATC[i] || CATC[4]; return '<div class="whr"><span>' + esc(CATN[k] || k) + '</span><i><em style="width:' + Math.max(3, Math.round(by[k] / mx * 100)) + '%;background:' + c + '"></em></i><b>' + W(by[k]) + '</b></div>'; }).join('')
+      + (ks.length > 6 ? '<span class="sub">외 ' + (ks.length - 6) + '가지 분류</span>' : '') + '</button></div>';
+  }
   function vReport() {
     var ms = []; for (var i = 5; i >= 0; i--) ms.push(monthStart(YM, i).slice(0, 7));
     /* 2026-11-23 대표 「이게 왜 리즈네랑 탄비네에도 보이는 걸까」: 가족 공간 보고서가 예전 방식(내 장부 + 가족이 보여 준 장부)으로 셈 → 어느 공간이든 내 지출이 똑같이 보였음.
@@ -1951,11 +1979,14 @@
     var val2 = function (ym) { return S.sp === 'store' ? bizRev(ym) : S.sp === 'me' ? myIncome(ym) : 0; };
     var mx = Math.max.apply(null, ms.map(function (m) { return Math.max(val1(m), val2(m)); }).concat([1]));
     var l1 = S.sp === 'store' ? '비용' : '지출', l2 = S.sp === 'store' ? '매출' : S.sp === 'me' ? '수입' : '';
-    return flowCard() + taxCard() + benefitCard() + '<div class="card"><b style="font-size:15px">최근 6개월 ' + (S.sp === 'store' ? '매출과 비용' : l2 ? '지출과 수입' : esc(spc ? spc.name : '가족') + ' 지출') + '</b>'
+    var CHART = '<div class="card"><b style="font-size:15px">최근 6개월 ' + (S.sp === 'store' ? '매출과 비용' : l2 ? '지출과 수입' : esc(spc ? spc.name : '가족') + ' 지출') + '</b>'
       + '<div role="img" aria-label="최근 6개월 비교" style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end;height:140px;border-bottom:1px solid var(--u-hair);padding:0 4px">'
       + ms.map(function (m) { return '<div style="display:flex;gap:3px;align-items:flex-end;justify-content:center;height:100%"><span style="width:12px;height:' + PCT(val1(m), mx) + '%;background:var(--sp);border-radius:4px 4px 0 0"></span>' + (l2 ? '<span style="width:12px;height:' + PCT(val2(m), mx) + '%;background:var(--sp-soft);border:1px solid var(--sp);border-bottom:0;border-radius:4px 4px 0 0;box-sizing:border-box"></span>' : '') + '</div>'; }).join('') + '</div>'
       + '<div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));font-size:12px;color:var(--u-ink2);text-align:center">' + ms.map(function (m) { return '<span>' + mLabel(m) + '</span>'; }).join('') + '</div>'
       + '<div class="legend" style="grid-template-columns:auto auto;justify-content:start;gap:4px 14px"><span><b style="background:var(--sp)"></b>' + l1 + '</span>' + (l2 ? '<span><b style="background:var(--sp-soft);border:1px solid var(--sp)"></b>' + l2 + '</span>' : '') + '</div></div>'
+    ;
+    /* 2026-11-23 UI 개선(통계): 6개월 막대 · 어디에 썼나를 맨 위로, 기록으로 본 흐름 · 세금 · 혜택은 그 아래 */
+    return CHART + whereCard() + flowCard() + taxCard() + benefitCard()
       + '<div class="list rpl">' + ms.slice().reverse().map(function (m, i, arr) {
           var v1 = val1(m), v2 = l2 ? val2(m) : 0, pm = arr[i + 1], pv = pm ? val1(pm) : 0, df = pm && pv ? Math.round((v1 - pv) / pv * 100) : null;
           return '<button type="button" class="rpm" data-sd="' + (S.sp === 'me' ? 'me' : 'sp') + '" data-sdym="' + m + '" aria-label="' + (+m.slice(5, 7)) + '월 ' + l1 + ' 자세히 보기"><div class="row"><b>' + (+m.slice(5, 7)) + '월 <span class="sub">' + m.slice(0, 4) + '</span></b>' + (df == null || !isFinite(df) || df === 0 ? '' : '<span class="rpd ' + (df > 0 ? 'up' : df < 0 ? 'dn' : '') + '">' + (df > 0 ? '▲ ' : df < 0 ? '▼ ' : '') + Math.abs(df) + '%</span>') + '</div>'
@@ -2342,6 +2373,7 @@
       var rows = X.book.filter(function (r) { return inYM(r.date, S.mym); }).sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (a.createdAt < b.createdAt ? 1 : -1); });
       var sp = mySpend(S.mym), inc = myIncome(S.mym);
       body = monthNav() + '<div class="grid2"><div class="card" style="gap:2px"><span class="sub">지출 (고정비 포함)</span><b class="mid">' + W(sp) + '</b>' + (mySaving(S.mym) ? '<span class="sub">저축 ' + W(mySaving(S.mym)) + '은 제외하고 계산</span>' : '') + '</div><div class="card" style="gap:2px"><span class="sub">수입' + (fixIncSum(S.mym) ? ' (고정 수입 포함)' : '') + '</span><b class="mid pos">' + W(inc) + '</b></div></div>' + fixIncCard()
+        + dayBars(S.mym)
         + (function () {
             /* 선택 · 일괄 변경(2026-11-22 대표 지시 「이미 기록해 둔 사람을 위해 — 선택 › 일괄 변경 › 결제 수단」). 이용자가 고른 줄만, 「바꾸기」를 눌렀을 때만 저장 */
             var on = !!S.bsel, n = on ? Object.keys(S.bsel).length : 0;
@@ -2355,7 +2387,7 @@
             return days.map(function (d) {
               var rs = by[d], out = 0, inn = 0; rs.forEach(function (r) { if (r.kind === 'income') inn += +r.amount || 0; else out += +r.amount || 0; });
               var wd = '일월화수목금토'.charAt(new Date(d + 'T12:00:00').getDay());
-              return '<div class="dayh"><b>' + dLabel(d) + ' <span>' + wd + '</span></b><span class="sub">' + (out ? W(out) : '') + (inn ? (out ? ' · ' : '') + '<span class="pos">+' + W(inn) + '</span>' : '') + '</span></div><div class="list">'
+              return '<div class="dayh" data-dayh="' + esc(d) + '"><b>' + dLabel(d) + ' <span>' + wd + '</span></b><span class="sub">' + (out ? W(out) : '') + (inn ? (out ? ' · ' : '') + '<span class="pos">+' + W(inn) + '</span>' : '') + '</span></div><div class="list">'
                 + rs.map(function (r) { var inc2 = r.kind === 'income';
                   if (S.bsel) { var yy = !!S.bsel[r.id]; return editBtn('aria-pressed="' + yy + '" data-bsel', r.id, esc(r.memo || CATN[r.category] || '기록'), esc(CATN[r.category] || r.category) + (r.pay ? ' · ' + esc(payLabel(r.pay, r.cardKind)) : ' · 결제 수단 없음'), '<b class="' + (inc2 ? 'pos' : '') + '" style="flex:none">' + (inc2 ? '+' : '') + W(r.amount) + '</b>', '<span class="bdg" aria-hidden="true" style="' + (yy ? 'background:var(--u-ink);color:var(--u-on)' : 'background:none;border:2px solid var(--u-hair2)') + '">' + (yy ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>' : '') + '</span>'); }
                   return noteWrap(noteBtn('book', UID, null, r.id, r.memo || CATN[r.category]), editBtn('data-ebook', r.id, esc(r.memo || CATN[r.category] || '기록'), esc(CATN[r.category] || r.category) + (r.pay ? ' · ' + esc(r.payFrom || payLabel(r.pay, r.cardKind)) : '') + (r.link ? ' · 내 사업에서' : ''), '<b class="' + (inc2 ? 'pos' : '') + '" style="flex:none">' + (inc2 ? '+' : '') + W(r.amount) + '</b>', badge(CATN[r.category] || r.category, r.category))); }).join('') + '</div>';
@@ -4316,6 +4348,7 @@
   document.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) { if (e.target === $('sheetWrap')) closeSheet(); return; }
     if (b.disabled) return;
+    if (b.hasAttribute('data-dbar')) { var dh = document.querySelector('[data-dayh="' + b.getAttribute('data-dbar') + '"]'); if (dh) { dh.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; } return toast('이날은 기록이 없습니다'); }
     if (b.id === 'spBtn') return sheetSpaces();
     if (b.id === 'acBtn') return sheetAccount();
     if (b.id === 'svBtn') return sheetSvc();

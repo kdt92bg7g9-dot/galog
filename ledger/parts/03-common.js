@@ -122,6 +122,20 @@
         : '<span class="sub">앞으로 ' + nd + '일 안에 등록한 일정이 없습니다.</span>') + '</div>';
   }
 
+  /* 날마다 쓴 돈 막대(2026-11-23 대표 「UI 개선안 — 다 해줘」): 기록 탭 달 요약 아래. 장부에 적은 지출만(고정비 · 저축 제외), 가장 많이 쓴 3일은 진하게. 막대를 누르면 그날 줄로 */
+  function dayBars(ym) {
+    var y = +ym.slice(0, 4), m = +ym.slice(5, 7), n = new Date(y, m, 0).getDate(), v = [];
+    for (var d = 1; d <= n; d++) v.push(0);
+    X.book.forEach(function (r) { if (r.kind === 'expense' && !NOSPEND[r.category] && String(r.date || '').slice(0, 7) === ym) { var dd = +String(r.date).slice(8, 10); if (dd >= 1 && dd <= n) v[dd - 1] += +r.amount || 0; } });
+    var mx = Math.max.apply(null, v.concat([1])), top = v.slice().sort(function (a, b) { return b - a; })[2] || 0, tot = v.reduce(function (a, b) { return a + b; }, 0);
+    if (!tot) return '';
+    var fut = ym === YM ? +TODAY.slice(8, 10) : n + 1;
+    return '<div class="card dbar" data-no-report data-ds-new="2026-11-23"><div class="row"><b style="font-size:14px">날마다 쓴 돈</b><span class="sub">하루 평균 ' + W(Math.round(tot / Math.min(n, fut))) + '</span></div>'
+      + '<div class="dbar-g" role="img" aria-label="' + (+ym.slice(5, 7)) + '월 날마다 쓴 돈 막대">' + v.map(function (x, i) {
+          var dk2 = ym + '-' + String(i + 1).padStart(2, '0');
+          return '<button type="button" data-dbar="' + dk2 + '" aria-label="' + (i + 1) + '일 ' + W(x) + '" class="' + (i + 1 > fut ? 'f' : x && x >= top ? 'hi' : '') + '"><i style="height:' + (x ? Math.max(6, Math.round(x / mx * 100)) : 3) + '%"></i></button>'; }).join('') + '</div>'
+      + '<div class="dbar-x"><span>1일</span><span>' + Math.ceil(n / 2) + '일</span><span>' + n + '일</span></div></div>';
+  }
   /* 줄 앞머리 동그라미: 분류(또는 이름)의 첫 글자와 색 — 목록이 글만 이어지지 않게(2026-11-19 대표 지시) */
   /* 분류 동그라미 꾸미기(2026-11-19 대표 지시 「이런 것도 사용자가 직접 꾸밀 수 있게」): 분류마다 글자(이모지 가능) · 색. 내 계정 설정(prefs/ledger-badges)에 저장 */
   var CLOOK = {};
