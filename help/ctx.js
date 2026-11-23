@@ -165,7 +165,7 @@
         $$(a.s).forEach(function (el) {
           if (a.txt && (el.textContent || '').indexOf(a.txt) < 0) return;
           if (a.eq && (el.textContent || '').replace(/\s+/g, ' ').trim() !== a.eq) return;
-          if (el.closest('#ds-hp,.ds-chi,[data-no-help],.quick,.sf-do-g,.sf-rows')) return;   // 체크리스트처럼 다른 기능 단추를 모아 둔 곳에는 그 기능의 ⓘ 를 달지 않음
+          if (el.closest('#ds-hp,.ds-chi,[data-no-help],.quick,.sf-do-g,.sf-rows,.spmode,.sf-petbar')) return;   // 맨 위 고르기 줄의 ＋ 단추에 ⓘ 가 겹쳐 보임(2026-11-23 화면 점검)   // 체크리스트처럼 다른 기능 단추를 모아 둔 곳에는 그 기능의 ⓘ 를 달지 않음
           if (el.hasAttribute('data-chi-done')) {   // 한 요소에 하나만 — 화면이 글만 다시 그려 ⓘ 가 사라졌으면 다시 답니다
             var had = el.getAttribute('data-chi-done'), ok = el.querySelector(':scope > .ds-chi') || (el.nextElementSibling && el.nextElementSibling.classList.contains('ds-chi'));
             if (ok || had !== k) return;

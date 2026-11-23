@@ -1,3 +1,7 @@
+## v3.53.425 — Sharper and more colorful (2026-11-23)
+
+- Frequently used buttons in pet care and childcare now each have their own color. Faded icons and misaligned tables and tabs are fixed, and the “Feedback” text on each card is now a small icon button.
+
 ## v3.53.424 — Link foods in one tap (2026-11-23)
 
 - Feeding logs with the same name as a saved food can now be linked all at once with “Link all”. Logs with the same name are grouped into one row.

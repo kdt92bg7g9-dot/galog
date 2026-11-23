@@ -97,6 +97,7 @@
       });
       /* 하단·상단 탭 */
       document.querySelectorAll('.tabs button:not(.hasmi),.ds-tabs button:not(.hasmi)').forEach(function (btn) {
+        if (btn.closest('#view')) return;   /* 돌봄 화면 안의 작은 탭 줄(접종 · 체중 등)은 그대로 — 그림을 붙이면 줄이 깨짐(2026-11-23) */
         var label = (btn.textContent || '').trim(); if (!label || btn.querySelector('.ds-mi')) return;
         var g = glyph(pick(label)); g.className += ' tab'; btn.insertBefore(g, btn.firstChild); btn.classList.add('hasmi'); if (label === '입력') btn.classList.add('tab-input'); if (!btn.title) btn.title = label; if (!btn.getAttribute('aria-label')) btn.setAttribute('aria-label', label);
       });

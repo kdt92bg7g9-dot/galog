@@ -27,3 +27,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   #app{max-width:560px}
   .sheet-wrap .sheet{max-width:560px}
 }
+/* 2026-11-23 대표 「누르면 파란 테두리」: 마우스 · 손가락으로 누른 뒤에는 테두리를 남기지 않음(키보드로 옮길 때만 보임) */
+:focus:not(:focus-visible){outline:none}
+summary:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none;box-shadow:none}

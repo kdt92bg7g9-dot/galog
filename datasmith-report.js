@@ -116,7 +116,7 @@
       '#ds-rp-ov .ds-rp-ph{margin:10px 0 4px;display:flex;flex-direction:column;gap:6px}#ds-rp-ov .ds-rp-pick{align-self:flex-start;display:inline-flex;align-items:center;min-height:42px;padding:0 14px;border-radius:12px;border:1.5px dashed var(--u-hair2,rgba(127,127,127,.5));font-size:14px;font-weight:700;cursor:pointer}#ds-rp-ov .ds-rp-ht{font-size:12.5px;line-height:1.55;opacity:.75}#ds-rp-ov .ds-rp-th{display:flex;gap:8px;flex-wrap:wrap}#ds-rp-ov .ds-rp-th span{position:relative}#ds-rp-ov .ds-rp-th img{width:72px;height:72px;object-fit:cover;border-radius:10px;border:1px solid var(--u-hair,rgba(127,127,127,.3))}#ds-rp-ov .ds-rp-th button{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;border:0;background:var(--u-ink,#1F1B16);color:var(--u-surf,#FBF8F2);font-size:14px;line-height:1;cursor:pointer}' +
       '#ds-rp-ov textarea{width:100%;box-sizing:border-box;border:1.5px solid rgba(127,127,127,.45);border-radius:12px;padding:10px 12px;font-family:inherit;font-size:15px;line-height:1.55;background:transparent;color:inherit;margin:0 0 10px;resize:vertical}' +
       '#ds-rp-ov .ds-rp-pv{font-size:12px;opacity:.8}' +
-      '.ds-fb{align-self:flex-end;display:block;max-width:100%;box-sizing:border-box;margin:6px 0 0 auto;padding:4px 2px;border:0;background:none;color:var(--u-mid,var(--mid,#777));font-family:inherit;font-size:12.5px;font-weight:600;line-height:1.3;white-space:nowrap;text-decoration:underline;text-underline-offset:3px;cursor:pointer;opacity:.75;min-height:32px}.ds-fb:hover{opacity:1}' +
+      '.ds-fb{align-self:flex-end;display:grid;place-items:center;width:28px;height:24px;margin:2px -6px -6px auto;padding:0;border:0;border-radius:8px;background:none;color:var(--u-mid,var(--mid,#777));opacity:.55;cursor:pointer}.ds-fb:hover,.ds-fb:focus-visible{opacity:1;background:rgba(127,127,127,.12)}.ds-fb svg{display:block}' +
       '@media print{.ds-rp-btn,#ds-rp-chip,#ds-rp-ov,.ds-fb{display:none!important}}';
     document.head.appendChild(s);
   }
@@ -201,7 +201,8 @@
         if (cd.querySelector(':scope > .ds-fb')) continue;
         if (/^(BUTTON|A|LABEL|SUMMARY)$/.test(cd.tagName) || cd.getAttribute('role') === 'button') continue;   /* 누르는 카드 안에 단추를 또 넣지 않습니다(단추 속 단추 — 2026-11-20 QA) */
         if (cd.offsetHeight && cd.offsetHeight < 90) continue;
-        var b = document.createElement('button'); b.type = 'button'; b.className = 'ds-fb'; b.textContent = '의견 · 오류 보내기';
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'ds-fb'; b.title = '의견 · 오류 보내기'; b.setAttribute('aria-label', '의견 · 오류 보내기');   /* 글자 대신 작은 말풍선 그림(2026-11-23 대표 「더 예쁘게」 — 카드마다 글자가 붙어 어수선함) */
+        b.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/><path d="M12 8v4M12 15.5v.01"/></svg>';
         b.onclick = (function (k) { return function (e) { e.preventDefault(); e.stopPropagation(); open('', k); }; })(cd);
         cd.appendChild(b);
       }

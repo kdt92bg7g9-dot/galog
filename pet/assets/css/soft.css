@@ -369,3 +369,11 @@ details[open]>summary .ar-i{opacity:1;color:var(--u-acc,#A8432F)}
 .sf-do .sf-big .sf-ico{width:46px;height:46px}
 .sf-do .sf-bt b,.sf-do .sf-big-main .sf-bt b{font-size:12.5px;text-align:center}
 @media (max-width:340px){.sf-do{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* 2026-11-23 대표 「나머지도 컬러풀한 게 좋다」: 자주 찾는 단추 그림을 장부처럼 단추마다 다른 색으로(장부 공간 색과 같은 줄기) */
+:root{--q-gold:#8A6416;--q-blue:#3C5A73;--q-plum:#8C4A5E;--q-ochre:#8A5F10;--q-violet:#6E58B8;--q-rose:#94506A;--q-indigo:#3B4699;--q-navy:#2B4C7E;--q-teal:#3F7A6A;--q-red:var(--u-acc,#A8432F)}
+.sf-do .sf-big .sf-ico{color:var(--qc,var(--u-acc));background:color-mix(in srgb,var(--qc,var(--u-acc)) 12%,transparent)}
+.sf-do .sf-big[data-rsic=bowl]{--qc:var(--q-gold)}.sf-do .sf-big[data-rsic=drop]{--qc:var(--q-blue)}.sf-do .sf-big[data-rsic=leaf]{--qc:var(--q-plum)}
+.sf-do .sf-big[data-rsic=pee]{--qc:var(--q-ochre)}.sf-do .sf-big[data-rsic=paw]{--qc:var(--q-violet)}.sf-do .sf-big[data-rsic=pill]{--qc:var(--q-rose)}
+.sf-do .sf-big[data-rsic=comb]{--qc:var(--q-indigo)}.sf-do .sf-big[data-rsic=needle]{--qc:var(--q-navy)}.sf-do .sf-big[data-rsic=hosp]{--qc:var(--q-teal)}
+.sf-do .sf-big[data-rsic=hosp][data-act^=act-]{--qc:var(--q-violet)}
+.sf-do .sf-big-main .sf-ico,.sf-do .sf-big[data-rsic=walk] .sf-ico{background:var(--u-acc,var(--accent));color:var(--u-on,#fff)}

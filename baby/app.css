@@ -187,10 +187,20 @@ html.bk-on { overflow: hidden; }
 /* 관리 하위 메뉴 · 보고서 7일 표 (2026-11-20) */
 .bb-sub{margin:2px 0 -2px}
 .bb-week{display:flex;flex-direction:column;gap:6px}
-.bb-week .r{display:grid;grid-template-columns:58px 34px 54px 42px 1fr 50px;align-items:center;gap:6px;font-size:13px;color:var(--u-ink2)}
+.bb-week .r{display:grid;grid-template-columns:68px 36px 56px 44px 1fr 52px;align-items:center;gap:6px;font-size:13px;color:var(--u-ink2)}
+.bb-week .r>span{white-space:nowrap;min-width:0}
+.bb-week .r.h>span:nth-child(5){text-align:center}
 .bb-week .d{font-weight:700;color:var(--u-ink)}
 .bb-week .n{text-align:right;font-variant-numeric:tabular-nums}
 .bb-week .bar{height:8px;border-radius:999px;background:var(--u-hair);overflow:hidden}
 .bb-week .bar i{display:block;height:100%;background:var(--sp);border-radius:999px}
 .bb-week .r.h{font-size:11.5px;color:var(--u-mid)}
 #kidbar[hidden] { display: none; }
+/* 2026-11-23 대표 「나머지도 컬러풀한 게 좋다」: 자주 찾는 단추 그림을 단추마다 다른 색으로(장부 · 반려동물과 같은 줄기) */
+html[data-semteo]{--q-gold:#8A6416;--q-blue:#3C5A73;--q-plum:#8C4A5E;--q-ochre:#8A5F10;--q-violet:#6E58B8;--q-rose:#94506A;--q-indigo:#3B4699;--q-navy:#2B4C7E;--q-teal:#3F7A6A;--q-red:var(--u-acc)}
+.bb-quick button .qi{color:var(--qc,var(--sp));background:color-mix(in srgb,var(--qc,var(--sp)) 12%,transparent)}
+.bb-quick [data-q=feed]{--qc:var(--q-gold)}.bb-quick [data-q=diaper]{--qc:var(--q-plum)}.bb-quick [data-q=sleep]{--qc:var(--q-indigo)}.bb-quick [data-q=temp]{--qc:var(--q-red)}
+.bb-quick [data-q=med]{--qc:var(--q-rose)}.bb-quick [data-q=clinic],.bb-quick [data-q=visit]{--qc:var(--q-teal)}.bb-quick [data-q=vax]{--qc:var(--q-navy)}
+.bb-quick [data-q=grow],.bb-quick [data-q=weight]{--qc:var(--q-violet)}.bb-quick [data-q=diary],.bb-quick [data-q=bump],.bb-quick [data-q=scan]{--qc:var(--q-blue)}
+.bb-quick [data-q=mom],.bb-quick [data-q=body]{--qc:var(--q-rose)}.bb-quick [data-q=album],.bb-quick [data-q=plan]{--qc:var(--q-ochre)}.bb-quick [data-q=bulk]{--qc:var(--q-red)}
+.bb-quick button.conv .qi{background:var(--sp);color:var(--u-on)}

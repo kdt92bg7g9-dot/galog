@@ -45,7 +45,9 @@
     + 'html[data-ds-brand] .ds-fold-dock button:not(.ord){flex-direction:row;gap:12px;min-height:58px;padding:8px 14px;border-radius:14px;border:1.5px solid var(--u-hair2,rgba(127,127,127,.3));background:var(--u-surf,transparent);text-align:left}'
     + 'html[data-ds-brand] .ds-fold-dock button:not(.ord)::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);opacity:.5}'
     + 'html[data-ds-brand] .ds-fold-dock button[aria-pressed=true]::after{transform:rotate(45deg)}'
-    + 'html[data-ds-brand] .ds-fold-dock em{width:38px!important;height:38px!important;border-radius:11px!important;border:0!important;background:var(--u-soft,rgba(127,127,127,.12))!important}'
+    + 'html[data-ds-brand] .ds-fold-dock button>em{width:38px!important;height:38px!important;border-radius:11px!important;border:0!important;background:var(--u-soft,rgba(127,127,127,.12))!important}'
+    /* 안쪽 그림(em.ds-mi)까지 위 규칙에 걸려 그림이 옅은 바탕색으로 칠해지던 것(2026-11-23 대표 「흐릿하다」) — 그림은 서비스 색으로 또렷하게 */
+    + 'html[data-ds-brand] .ds-fold-dock em .ds-mi{width:22px!important;height:22px!important;border-radius:0!important;background:currentColor!important}'
     + 'html[data-ds-brand] .ds-fold-dock b{margin:0!important;font-size:15.5px!important;font-weight:700;max-width:none!important;text-align:left!important;opacity:1}'
     + 'html[data-ds-brand] .ds-fold-dock b::after{display:none}'
     + 'html[data-ds-brand] .ds-fold-dock button[aria-pressed=true]{border-color:var(--u-acc,var(--accent))}'
