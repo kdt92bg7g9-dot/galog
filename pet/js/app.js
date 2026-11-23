@@ -1039,8 +1039,12 @@ function feedAiPrompt(type) {
     '- 양: 숫자만 (모르면 비움)',
     '- 단위: ' + FEED_UNITS.join(' / ') + ' 가운데 하나 (모르면 비움)',
     '- 메모: 먹은 뒤 반응 · 남긴 양 같은 덧붙일 말 (없으면 비움)',
+    '- 제조사: 포장에 적힌 회사 · 브랜드 이름 (없으면 비움)',
+    '- 원재료: 포장 성분표의 원재료명을 적힌 순서 그대로 쉼표로 이어서 (괄호 속 함량 표기도 그대로, 없으면 비움)',
+    '- 총중량: 포장 전체 무게, g 숫자만 (kg이면 g으로 바꿔서, 없으면 비움)',
+    '- 칼로리: 포장에 적힌 1kg당 칼로리, kcal/kg 숫자만 (100g당이면 10을 곱해서, 없으면 비움)',
     '',
-    '[예시] [{"급여시간":"2026-11-20 15:30","급여항목":"(예시) 닭가슴살 육포","종류":"간식","양":2,"단위":"개","메모":"산책 뒤"}]',
+    '[예시] [{"급여시간":"2026-11-20 15:30","급여항목":"(예시) 닭가슴살 육포","종류":"간식","양":2,"단위":"개","메모":"산책 뒤","제조사":"","원재료":"닭가슴살, 글리세린","총중량":100,"칼로리":3200}]',
     '',
     '[주의] 이름 · 전화번호 · 주소 같은 개인정보는 넣지 않습니다. 약은 먹인 기록만 옮기고, 양을 새로 권하지 않습니다.'
   ].join('\n');
@@ -1060,8 +1064,15 @@ function feedAiRead() {
     let type = pick(o, ['종류', 'type', 'kind']); if (FEED_TYPES.indexOf(type) < 0) type = sheetType;
     let unit = pick(o, ['단위', 'unit']); if (FEED_UNITS.indexOf(unit) < 0) unit = 'g';
     const amtS = pick(o, ['양', '급여량', 'amount']).replace(/[^\d.]/g, '');
-    const rec = { id: uid(), ts: d.toISOString(), type, name, brand: '', amount: amtS ? Number(amtS) : 0, unit, ingredients: '', note: pick(o, ['메모', 'memo', 'note']), reaction: [], risk: 0 };
-    const an = analyzeIngredients(name); rec.risk = Math.round(an.pct * 0.9);
+    const ing = pick(o, ['원재료', '성분', '원재료명', 'ingredients']), maker = pick(o, ['제조사', '브랜드', 'brand', 'maker']);
+    const rec = { id: uid(), ts: d.toISOString(), type, name, brand: maker, amount: amtS ? Number(amtS) : 0, unit, ingredients: ing, note: pick(o, ['메모', 'memo', 'note']), reaction: [], risk: 0 };
+    const an = analyzeIngredients(ing || name); rec.risk = Math.round(an.pct * 0.9);
+    /* 처음 보는 사료 · 간식: 포장 정보(원재료 · 총중량 · 칼로리)가 있으면 「사료 정보」에도 등록할지 미리보기에서 묻습니다(기본 켬, 이용자가 끌 수 있음) */
+    const num = v => { const x = Number(String(v || '').replace(/[^\d.]/g, '')); return x > 0 ? x : 0; };
+    const tg = num(pick(o, ['총중량', 'totalG'])), kk = num(pick(o, ['칼로리', 'kcal', 'kcal/kg']));
+    const known = (S.foods || []).some(f => String(f.name || '').trim() === name);
+    const pg = tg && kk ? Math.round(kk / 1000 * 100) / 100 : 0;
+    if (!known && pg) rec._food = { name, maker, ingredients: ing, type: type === '습식' ? '습식' : type === '간식' ? '간식' : type === '사료' ? '건식' : '기타', totalG: tg, totalKcal: Math.round(tg * kk / 1000), perG: pg, moisture: null, memo: '' };
     const k = dtLocal(d).replace('T', ' ').slice(0, 16);
     rec._dup = !!have[d.toISOString().slice(0, 16) + '|' + name];
     rec._when = k;
@@ -1071,15 +1082,18 @@ function feedAiRead() {
   if (!feedAiRows.length) { box.innerHTML = '<p class="tiny" style="margin:10px 0 0;color:var(--warn,var(--ink-2))">읽을 수 있는 기록이 없습니다. AI가 돌려준 결과를 그대로 붙여 넣었는지 확인해 주시길 바랍니다.</p>'; return; }
   const n = feedAiRows.filter(r => !r._dup).length;
   box.innerHTML = '<div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px">'
-    + feedAiRows.map((r, i) => `<label style="display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:13px;line-height:1.5"><input type="checkbox" data-fa="${i}" ${r._dup ? '' : 'checked'} style="margin-top:3px;accent-color:var(--ink)"><span><b>${esc(r.name)}</b> · ${esc(r.type)}${r.amount ? ' · ' + r.amount + esc(r.unit) : ''}<br><span style="color:var(--ink-3);font-family:var(--mono);font-size:12px">${esc(r._when)}${r._dup ? ' · 이미 있는 기록' : ''}${r.note ? ' · ' + esc(r.note) : ''}</span></span></label>`).join('')
+    + feedAiRows.map((r, i) => `<label style="display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:13px;line-height:1.5"><input type="checkbox" data-fa="${i}" ${r._dup ? '' : 'checked'} style="margin-top:3px;accent-color:var(--ink)"><span><b>${esc(r.name)}</b> · ${esc(r.type)}${r.amount ? ' · ' + r.amount + esc(r.unit) : ''}<br><span style="color:var(--ink-3);font-family:var(--mono);font-size:12px">${esc(r._when)}${r._dup ? ' · 이미 있는 기록' : ''}${r.note ? ' · ' + esc(r.note) : ''}</span>${r.ingredients ? '<br><span style="color:var(--ink-3);font-size:12px">원재료 ' + esc(r.ingredients.length > 60 ? r.ingredients.slice(0, 60) + '…' : r.ingredients) + '</span>' : ''}</span></label>${r._food ? `<label style="display:flex;gap:8px;align-items:center;padding:0 0 6px 28px;font-size:12.5px;color:var(--ink-2)"><input type="checkbox" data-faf="${i}" checked style="accent-color:var(--ink)">사료 정보에도 등록 · 1g당 ${r._food.perG}kcal</label>` : ''}`).join('')
     + `<button class="btn btn-primary" style="width:100%;margin-top:10px" data-act="feed-ai-save">이대로 저장 (${n}건)</button></div>`;
 }
 function feedAiSave() {
   const picks = $$('#ql-ai-prev [data-fa]').filter(b => b.checked).map(b => feedAiRows[+b.dataset.fa]).filter(Boolean);
   if (!picks.length) { toast('저장할 기록을 골라 주시길 바랍니다'); return; }
-  picks.forEach(r => { const rec = Object.assign({}, r); delete rec._dup; delete rec._when; try { if (window.DS_PET_INTAKE) window.DS_PET_INTAKE.linkLog(rec); } catch (e) {} S.logs.push(rec); });
+  const foodOn = {}; $$('#ql-ai-prev [data-faf]').forEach(b => { if (b.checked) foodOn[b.dataset.faf] = 1; });
+  let nf = 0;
+  feedAiRows.forEach((r, i) => { if (!r._food || !foodOn[i]) return; S.foods = S.foods || []; if (S.foods.some(f => String(f.name || '').trim() === r._food.name)) return; S.foods.push(Object.assign({ id: uid() }, r._food)); nf++; });
+  picks.forEach(r => { const rec = Object.assign({}, r); delete rec._dup; delete rec._when; delete rec._food; try { if (window.DS_PET_INTAKE) window.DS_PET_INTAKE.linkLog(rec); } catch (e) {} S.logs.push(rec); });
   lastSavedId = null; feedAiRows = [];
-  closeSheet(); render(); toast(picks.length + '건을 기록했습니다');
+  closeSheet(); render(); toast(picks.length + '건을 기록했습니다' + (nf ? ' · 사료 정보 ' + nf + '개 등록' : ''));
 }
 
 function humanError(m) {

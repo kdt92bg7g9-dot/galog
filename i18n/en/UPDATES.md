@@ -1,3 +1,7 @@
+## v3.53.417 — Add a new food from one photo (2026-11-23)
+
+- Send a photo of the food bag's ingredient label with the AI prompt and paste the result: the ingredients are saved with the feeding log, and you can add the food to your food list too.
+
 ## v3.53.416 — Notifications · feeding records (2026-11-23)
 
 - On the Ledger and Baby screens, tapping the bell now shows notifications right where you are.
