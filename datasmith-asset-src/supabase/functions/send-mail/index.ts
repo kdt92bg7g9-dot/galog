@@ -12,6 +12,7 @@ import nodemailer from 'npm:nodemailer@6.9.13';
 const HOST = Deno.env.get('SMTP_HOST') || 'smtppro.zoho.com';
 const PORT = Number(Deno.env.get('SMTP_PORT') || 465);
 const USER = Deno.env.get('SMTP_USER') || '';
+const FROM_ADDR = Deno.env.get('SMTP_FROM') || USER; /* 보내는 주소(2026-11-23 Zoho → 보내기 전용 서비스): SMTP_USER 가 메일 주소가 아닐 수 있어(예: resend) 보내는 주소는 SMTP_FROM 으로 따로 둠 */
 const PASS = Deno.env.get('SMTP_PASS') || '';
 const EM = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const mask = (v: string) => String(v).replace(/^(.).*(@.*)$/, '$1***$2');
@@ -186,7 +187,7 @@ Deno.serve(async (req: Request) => {
     const reqMail = String(p.requester_email || '').trim();
     const profMail = String(p.owner_email || '').trim();
     const forceList = String(Deno.env.get('ADMIN_NOTIFY_TO') || '').split(',').map((x) => x.trim()).filter(Boolean);
-    const ownerMail = forceList[0] || (EM.test(profMail) ? profMail : '') || USER;
+    const ownerMail = forceList[0] || (EM.test(profMail) ? profMail : '') || FROM_ADDR;
 
     const seen = new Set<string>(); const recipients: string[] = [];
     const push = (m: string) => { const v = String(m || '').trim(); if (EM.test(v) && !seen.has(v.toLowerCase())) { recipients.push(v); seen.add(v.toLowerCase()); } };
@@ -199,7 +200,7 @@ Deno.serve(async (req: Request) => {
     const mail = buildMail(kind, p);
     const fromName = kind === 'consult' ? 'DATASMITH 컨설팅' : (kind === 'bug' ? 'DATASMITH 알림' : (Deno.env.get('MAIL_FROM_NAME') || 'DATASMITH CV'));
     const replyTo = (kind === 'admin' || kind === 'bug' || kind === 'consult') && EM.test(reqMail) ? reqMail : undefined;
-    await transport().sendMail({ from: fromName + ' <' + USER + '>', to: recipients, replyTo, subject: mail.subject, html: mail.html, ...((mail as { text?: string }).text ? { text: (mail as { text?: string }).text } : {}) });
+    await transport().sendMail({ from: fromName + ' <' + FROM_ADDR + '>', to: recipients, replyTo, subject: mail.subject, html: mail.html, ...((mail as { text?: string }).text ? { text: (mail as { text?: string }).text } : {}) });
     return reply({ ok: true });
   } catch (err) {
     console.error('send-mail error:', (err as Error)?.stack || (err as Error)?.message || err);

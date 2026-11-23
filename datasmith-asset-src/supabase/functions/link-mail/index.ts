@@ -9,6 +9,7 @@ import nodemailer from 'npm:nodemailer@6.9.13';
 const HOST = Deno.env.get('SMTP_HOST') || 'smtppro.zoho.com';
 const PORT = Number(Deno.env.get('SMTP_PORT') || 465);
 const USER = Deno.env.get('SMTP_USER') || '';
+const FROM_ADDR = Deno.env.get('SMTP_FROM') || USER; /* 보내는 주소(2026-11-23 Zoho → 보내기 전용 서비스): SMTP_USER 가 메일 주소가 아닐 수 있어(예: resend) 보내는 주소는 SMTP_FROM 으로 따로 둠 */
 const PASS = Deno.env.get('SMTP_PASS') || '';
 const SB_URL = Deno.env.get('SUPABASE_URL') || '';
 const SB_ANON = Deno.env.get('SUPABASE_ANON_KEY') || '';
@@ -71,7 +72,7 @@ Deno.serve(async (req: Request) => {
       '<p style="margin:0;font-size:12px;color:#6B6359;">이 메일은 가록 회원님께 다른 회원의 요청을 알려 드리는 안내 메일입니다. 광고 메일이 아닙니다. 문의 hello@galog.kr</p>' +
       '</div></div>';
     const t = nodemailer.createTransport({ host: HOST, port: PORT, secure: PORT === 465, auth: { user: USER, pass: PASS } });
-    await t.sendMail({ from: '가록 <' + USER + '>', to: [d.email], subject: '[가록] ' + line, html,
+    await t.sendMail({ from: '가록 <' + FROM_ADDR + '>', to: [d.email], subject: '[가록] ' + line, html,
       text: line + '\n수락하기 전에는 아무것도 공유되지 않습니다. 가록 「내 계정 › 함께 쓰기」에서 수락하거나 거절하실 수 있습니다.\n' + link + '\n\n요청한 분을 모르시면 이 메일을 무시해 주시길 바랍니다.' });
     return reply({ ok: true });
   } catch (err) {

@@ -8,6 +8,7 @@ import nodemailer from 'npm:nodemailer@6.9.13';
 const HOST = Deno.env.get('SMTP_HOST') || 'smtppro.zoho.com';
 const PORT = Number(Deno.env.get('SMTP_PORT') || 465);
 const USER = Deno.env.get('SMTP_USER') || '';
+const FROM_ADDR = Deno.env.get('SMTP_FROM') || USER; /* 보내는 주소(2026-11-23 Zoho → 보내기 전용 서비스): SMTP_USER 가 메일 주소가 아닐 수 있어(예: resend) 보내는 주소는 SMTP_FROM 으로 따로 둠 */
 const PASS = Deno.env.get('SMTP_PASS') || '';
 const SB_URL = Deno.env.get('SUPABASE_URL') || '';
 const SB_ANON = Deno.env.get('SUPABASE_ANON_KEY') || '';
@@ -58,7 +59,7 @@ Deno.serve(async (req: Request) => {
     const ref = id.slice(0, 8);
     const body = '「의견 · 오류 보내기」 보고(' + ref + ')에 붙은 화면 사진입니다.\n\n서비스: ' + String(r.service || '') + '\n화면: ' + String(r.page || '') + '\n버전: ' + String(r.version || '') + '\n내용: ' + String(r.message || '').slice(0, 300) + '\n계정: ' + String(ud.id).slice(0, 8) + '\n\n사진에는 개인정보가 담길 수 있습니다. 확인 뒤 필요 없으면 메일을 지워 주시길 바랍니다.';
     const t = nodemailer.createTransport({ host: HOST, port: PORT, secure: PORT === 465, auth: { user: USER, pass: PASS } });
-    await t.sendMail({ from: { name: '가록 보고', address: USER }, to: [TO], subject: '[가록 보고 사진] ' + ref + ' · ' + String(r.message || '').replace(/[\r\n]+/g, ' ').slice(0, 40), text: body, attachments: shots.map((s) => ({ filename: s.name, content: s.data, encoding: 'base64', contentType: s.type })) });
+    await t.sendMail({ from: { name: '가록 보고', address: FROM_ADDR }, to: [TO], subject: '[가록 보고 사진] ' + ref + ' · ' + String(r.message || '').replace(/[\r\n]+/g, ' ').slice(0, 40), text: body, attachments: shots.map((s) => ({ filename: s.name, content: s.data, encoding: 'base64', contentType: s.type })) });
     try { t.close(); } catch (_) { /* 무시 */ }
     return reply({ ok: true, n: shots.length });
   } catch (err) {

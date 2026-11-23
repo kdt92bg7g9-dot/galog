@@ -9,6 +9,7 @@ import nodemailer from 'npm:nodemailer@6.9.13';
 const HOST = Deno.env.get('SMTP_HOST') || 'smtppro.zoho.com';
 const PORT = Number(Deno.env.get('SMTP_PORT') || 465);
 const USER = Deno.env.get('SMTP_USER') || '';
+const FROM_ADDR = Deno.env.get('SMTP_FROM') || USER; /* 보내는 주소(2026-11-23 Zoho → 보내기 전용 서비스): SMTP_USER 가 메일 주소가 아닐 수 있어(예: resend) 보내는 주소는 SMTP_FROM 으로 따로 둠 */
 const PASS = Deno.env.get('SMTP_PASS') || '';
 const SB_URL = Deno.env.get('SUPABASE_URL') || '';
 const SB_ANON = Deno.env.get('SUPABASE_ANON_KEY') || '';
@@ -84,7 +85,7 @@ Deno.serve(async (req: Request) => {
     const text = '가록 통합 백업 파일입니다.\n\n요청하신 백업 파일(' + fname + ')을 첨부했습니다. 내 계정의 「통합 백업 파일 올리기」로 다시 불러올 수 있습니다.\n이 기기에만 있는 장부 사진 · 산책 코스 · 스포츠 코스는 메일 백업에 담기지 않습니다.\n\n백업 파일에는 개인 기록이 들어 있습니다. 내려받아 보관하신 뒤 이 메일은 지우셔도 됩니다. 요청하지 않으셨다면 비밀번호를 바꾸시고 hello@galog.kr 로 알려 주시길 바랍니다.';
     try {
       const t = nodemailer.createTransport({ host: HOST, port: PORT, secure: PORT === 465, auth: { user: USER, pass: PASS } });
-      await t.sendMail({ from: { name: '가록', address: USER }, replyTo: 'hello@galog.kr', to: [to], subject: '[가록] 요청하신 통합 백업 파일', html, text, attachments: [{ filename: fname, content: json, contentType: 'application/json' }] });
+      await t.sendMail({ from: { name: '가록', address: FROM_ADDR }, replyTo: 'hello@galog.kr', to: [to], subject: '[가록] 요청하신 통합 백업 파일', html, text, attachments: [{ filename: fname, content: json, contentType: 'application/json' }] });
       try { t.close(); } catch (_) { /* 무시 */ }
     } catch (e) {
       console.error('backup-mail send failed:', (e as Error)?.message || e);

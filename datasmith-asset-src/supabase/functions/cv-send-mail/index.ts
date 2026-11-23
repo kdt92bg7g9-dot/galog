@@ -9,6 +9,7 @@ import nodemailer from 'npm:nodemailer@6.9.13';
 const HOST = Deno.env.get('SMTP_HOST') || 'smtppro.zoho.com';
 const PORT = Number(Deno.env.get('SMTP_PORT') || 465);
 const USER = Deno.env.get('SMTP_USER') || '';
+const FROM_ADDR = Deno.env.get('SMTP_FROM') || USER; /* 보내는 주소(2026-11-23 Zoho → 보내기 전용 서비스): SMTP_USER 가 메일 주소가 아닐 수 있어(예: resend) 보내는 주소는 SMTP_FROM 으로 따로 둠 */
 const PASS = Deno.env.get('SMTP_PASS') || '';
 const SB_URL = Deno.env.get('SUPABASE_URL') || '';
 const SB_ANON = Deno.env.get('SUPABASE_ANON_KEY') || '';
@@ -125,7 +126,7 @@ Deno.serve(async (req: Request) => {
     for (const a of to) {
       try {
         await t.sendMail({
-          from: { name: name + ' (DATASMITH CV)', address: USER },
+          from: { name: name + ' (DATASMITH CV)', address: FROM_ADDR },
           ...(replyTo ? { replyTo: { name, address: replyTo } } : {}),
           to: [a], subject, html, text: plain, attachments,
         });

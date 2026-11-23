@@ -8,6 +8,7 @@ import nodemailer from 'npm:nodemailer@6.9.13';
 const HOST = Deno.env.get('SMTP_HOST') || 'smtppro.zoho.com';
 const PORT = Number(Deno.env.get('SMTP_PORT') || 465);
 const USER = Deno.env.get('SMTP_USER') || '';
+const FROM_ADDR = Deno.env.get('SMTP_FROM') || USER; /* 보내는 주소(2026-11-23 Zoho → 보내기 전용 서비스): SMTP_USER 가 메일 주소가 아닐 수 있어(예: resend) 보내는 주소는 SMTP_FROM 으로 따로 둠 */
 const PASS = Deno.env.get('SMTP_PASS') || '';
 const SB_URL = Deno.env.get('SUPABASE_URL') || '';
 const SB_ANON = Deno.env.get('SUPABASE_ANON_KEY') || '';
@@ -82,7 +83,7 @@ Deno.serve(async (req: Request) => {
       '</div></div>';
     const t = nodemailer.createTransport({ host: HOST, port: PORT, secure: PORT === 465, auth: { user: USER, pass: PASS } });
     await t.sendMail({
-      from: '가록 <' + USER + '>', to: [d.email],
+      from: '가록 <' + FROM_ADDR + '>', to: [d.email],
       subject: '[가록] ' + wp + ' ' + what + '에 초대되었습니다',
       html: body,
       text: line + '\n이 메일 주소로 가록에 가입하거나 로그인한 뒤 장부를 열면 참여됩니다.\n' + link + '\n\n초대는 30일 동안 유효합니다. 초대한 분을 모르시면 이 메일을 무시해 주시길 바랍니다.',

@@ -14,6 +14,7 @@ const SB_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
 const SMTP_HOST = Deno.env.get('SMTP_HOST') || 'smtppro.zoho.com';
 const SMTP_PORT = Number(Deno.env.get('SMTP_PORT') || 465);
 const SMTP_USER = Deno.env.get('SMTP_USER') || '';
+const SMTP_FROM = Deno.env.get('SMTP_FROM') || SMTP_USER; /* 보내는 주소(2026-11-23 Zoho → 보내기 전용 서비스): SMTP_USER 가 메일 주소가 아닐 수 있어(예: resend) 보내는 주소는 SMTP_FROM 으로 따로 둠 */
 const SMTP_PASS = Deno.env.get('SMTP_PASS') || '';
 const MAIL_FROM = Deno.env.get('MAIL_FROM_NAME') || 'DATASMITH';
 /* 공개 키는 화면(datasmith-webpush.js)의 VAPID 와 같은 값이어야 합니다 */
@@ -126,7 +127,7 @@ Deno.serve(async (req: Request) => {
             if (mail && !skipMkt) {
               const t = nodemailer.createTransport({ host: SMTP_HOST, port: SMTP_PORT, secure: true, auth: { user: SMTP_USER, pass: SMTP_PASS } });
               const m = notifMail(n, svc, unsub);
-              await t.sendMail({ from: MAIL_FROM + " <" + SMTP_USER + ">", to: mail, subject: m.subject, text: m.text, html: m.html,
+              await t.sendMail({ from: MAIL_FROM + " <" + SMTP_FROM + ">", to: mail, subject: m.subject, text: m.text, html: m.html,
                 headers: unsub ? { "List-Unsubscribe": "<" + unsub + ">" } : undefined });
               patch.emailed_at = new Date().toISOString(); summary.email++;
             }
