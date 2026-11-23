@@ -174,10 +174,10 @@ def pet(pg):
     pg.evaluate("() => { S.route = 'today'; render(); }"); pg.wait_for_timeout(500)
 
     # 자주 찾는 단추마다: 창 열기 → 칸 채우기 → 저장 → 기록 수가 늘었는지(타이머 단추는 뺌)
-    tot = lambda: pg.evaluate("() => ['logs','walks','acts','poops','pees','waters','weights','behaviors','grooms','meds','medLogs','vax','visits'].reduce(function (s, k) { return s + ((S[k] || []).length || 0); }, 0)")
+    tot = lambda: pg.evaluate("() => ['logs','walks','acts','poops','pees','utests','waters','weights','behaviors','grooms','meds','medLogs','vax','visits'].reduce(function (s, k) { return s + ((S[k] || []).length || 0); }, 0)")
     labels = pg.evaluate("() => [].map.call(document.querySelectorAll('.sf-do .sf-big'), function (b) { return (b.textContent || '').trim().split(/\\s+/).slice(0, 3).join(' '); })")
     for lb in labels:
-        if '시작' in lb or '재기' in lb: continue
+        if '시작' in lb or '재기' in lb or '특이사항' in lb or '알러지' in lb or 'AI' in lb: continue   # 특이사항: 고르고 나서 저장하는 두 단계 창 · 알러지 검사 결과 · AI: 기록 창이 아님
         pg.evaluate("() => { try { closeSheet(); } catch (e) {} }"); pg.wait_for_timeout(250)
         t0 = tot()
         opened = pg.evaluate("l => { var b = [].filter.call(document.querySelectorAll('.sf-do .sf-big'), function (x) { return (x.textContent || '').trim().indexOf(l) === 0; })[0]; if (!b) return false; b.click(); return true; }", lb); pg.wait_for_timeout(700)
@@ -217,7 +217,7 @@ def baby(pg):
     labels = pg.evaluate("() => { var t = document.querySelector('#tabs [data-tab=\"dash\"]'); t && t.click(); return 1; }"); pg.wait_for_timeout(700)
     labels = pg.evaluate("() => [].map.call(document.querySelectorAll('.bb-quick button'), function (b) { return (b.textContent || '').trim(); })")
     for lb in labels:
-        if '잠' in lb or '타임라인' in lb or 'AI' in lb: continue   # 잠: 누르면 바로 저장 · 타임라인 · AI: 기록 창이 아님
+        if '잠' in lb or '타임라인' in lb or 'AI' in lb or '검진' in lb or '내려받기' in lb or '할 일' in lb or '기록장' in lb: continue   # 잠: 누르면 바로 저장 · 타임라인 · AI · 검진 · 내려받기 · 할 일 · 기록장 추가: 기록 창이 아님
         pg.evaluate("() => { var t = document.querySelector('#tabs [data-tab=\"dash\"]'); t && t.click(); }"); pg.wait_for_timeout(600)
         pg.evaluate("() => { var t = document.querySelector('#tabs [data-tab=\"manage\"]'); t && t.click(); }"); pg.wait_for_timeout(600); r0 = rows()
         pg.evaluate("() => { var t = document.querySelector('#tabs [data-tab=\"dash\"]'); t && t.click(); }"); pg.wait_for_timeout(600)

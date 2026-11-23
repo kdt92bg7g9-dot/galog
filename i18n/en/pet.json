@@ -6935,5 +6935,12 @@
  "\">특이사항 더 기록하기</button></div>": "\">Add another note</button></div>",
  "하루 기록": "Daily log",
  "산책 · 외출": "Walks and outings",
- "돌봄 · 행동": "Care and behavior"
+ "돌봄 · 행동": "Care and behavior",
+ "지난 산책 입력": "Log a past walk",
+ "시간 · 거리 직접": "Time and distance",
+ "절음 · 주워 먹음": "Limping, scavenging",
+ "시험지 · 기기 값": "Strip or device value",
+ "알러지 검사 결과": "Allergy test results",
+ "새 검사 등록": "Add a new test",
+ "여러 기록 한 번에": "Many records at once"
 }

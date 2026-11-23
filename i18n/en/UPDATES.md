@@ -1,3 +1,7 @@
+## v3.53.441 — Filling the shortcut gaps (2026-11-23)
+
+- Pets now has shortcuts for logging a past walk, walk notes, urine pH tests, allergy test results and adding many records at once. Baby adds checkups, download, after-birth to-dos and adding a record book.
+
 ## v3.53.440 — Shortcuts in groups (2026-11-23)
 
 - Shortcuts in Ledger, Pets and Baby are now grouped by what they do. Buttons stay in place, and only reorder by use within their group.

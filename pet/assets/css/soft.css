@@ -395,3 +395,4 @@ html[data-ds-service="pet"] #view > .hero{display:none!important}
 .sf-dmore>summary::-webkit-details-marker{display:none}
 .sf-dmore[open]>summary{margin-bottom:8px}
 .sf-dmore[open]>summary .sf-chev{transform:rotate(-135deg);margin-bottom:-3px;animation:none}
+.sf-do .sf-big[data-rsic=pen]{--qc:var(--q-red,var(--u-acc))}.sf-do .sf-big[data-rsic=alert]{--qc:var(--q-ochre,#8A5F10)}.sf-do .sf-big[data-rsic=ph]{--qc:var(--q-teal,#3F7A6A)}.sf-do .sf-big[data-rsic=shield]{--qc:var(--q-rose,#94506A)}.sf-do .sf-big[data-rsic=spark]{--qc:var(--q-red,var(--u-acc))}
