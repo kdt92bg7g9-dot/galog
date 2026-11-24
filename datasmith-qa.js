@@ -160,6 +160,11 @@
 
   /* ---------- 2) 돈 · 날짜·시각 읽기 ---------- */
   function moneyM(t) {
+    /* 기본 통화가 원화가 아니면(내 계정 「기본 통화」, datasmith-fx.js) 원 · 만 · 천 · 억이 없는 숫자는 그 통화 금액으로 읽고 원화로 바꿔 돌려줌(2026-11-24) */
+    if (window.DS_FX && DS_FX.on() && !/\d\s*(원|만|천|억)/.test(t)) {
+      var fm = /(?:^|[^\d.])(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)(?![\d,.])\s*(?!(?:ml|g|kg|km|m\b|분|초|회|개|세트|보|칼로리|kcal|시|일|월|번|잔|마리|살|%))/i.exec(t);
+      if (fm) { var fv = parseFloat(fm[1].replace(/,/g, '')); if (fv > 0) return { v: DS_FX.toKrw(fv), raw: fm[1] }; }
+    }
     var m = /(\d+(?:\.\d+)?)\s*억(?:\s*(\d+)\s*만)?\s*원?/.exec(t); if (m) return { v: Math.round(parseFloat(m[1]) * 1e8) + (m[2] ? parseInt(m[2], 10) * 1e4 : 0), raw: m[0] };
     m = /(\d+(?:\.\d+)?)\s*만(?:\s*(\d+)\s*천)?\s*원?/.exec(t); if (m) return { v: Math.round(parseFloat(m[1]) * 10000) + (m[2] ? parseInt(m[2], 10) * 1000 : 0), raw: m[0] };
     m = /(\d+)\s*천\s*원?/.exec(t); if (m) return { v: parseInt(m[1], 10) * 1000, raw: m[0] };

@@ -26,9 +26,10 @@
       if (!/금액|돈|매출|비용|가격|값|예산/.test(t) && inp.id !== 'fAmt') return;
       var w = document.createElement('div'); w.className = 'amtw'; inp.parentNode.insertBefore(w, inp); w.appendChild(inp); w.insertAdjacentHTML('afterbegin', '<i aria-hidden="true">₩</i>');
       var q = document.createElement('div'); q.className = 'qchips'; q.setAttribute('aria-label', '빠른 입력');
-      [['+1천', 1000], ['+1만', 10000], ['+5만', 50000], ['+10만', 100000]].forEach(function (x) { var b = document.createElement('button'); b.type = 'button'; b.textContent = x[0]; b.addEventListener('click', function (ev) { ev.stopPropagation(); var cur = +String(inp.value || '').replace(/[^0-9]/g, '') || 0; inp.value = String(cur + x[1]); inp.dispatchEvent(new Event('input', { bubbles: true })); }); q.appendChild(b); });
+      var fxq = window.DS_FX && DS_FX.on(); (fxq ? [['+1', 1], ['+10', 10], ['+50', 50], ['+100', 100]] : [['+1천', 1000], ['+1만', 10000], ['+5만', 50000], ['+10만', 100000]]).forEach(function (x) { var b = document.createElement('button'); b.type = 'button'; b.textContent = x[0]; b.addEventListener('click', function (ev) { ev.stopPropagation(); var cur = inp.dataset.fx === '1' ? (parseFloat(String(inp.value || '').replace(/[^0-9.]/g, '')) || 0) : (+String(inp.value || '').replace(/[^0-9]/g, '') || 0); var nv = cur + x[1]; inp.value = String(inp.dataset.fx === '1' ? Math.round(nv * 100) / 100 : nv); inp.dispatchEvent(new Event('input', { bubbles: true })); }); q.appendChild(b); });
       w.parentNode.insertBefore(q, w.nextSibling); commaIn(inp);
     });
+    sh.querySelectorAll('.amtw input').forEach(function (inp) { fxPrep(inp); commaIn(inp); });   /* 기본 통화(2026-11-24) */
     sh.querySelectorAll('input[type=date]').forEach(function (inp) {
       if (inp.dataset.dq) return; inp.dataset.dq = '1';
       var q = document.createElement('div'); q.className = 'qchips';

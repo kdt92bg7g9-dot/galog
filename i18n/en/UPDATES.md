@@ -1,3 +1,7 @@
+## v3.53.454 — Choose your default currency (2026-11-24)
+
+- You can now choose a default currency in My account. If it is not KRW, ledger amounts are shown in that currency along with the KRW equivalent. Rates are daily reference rates.
+
 ## v3.53.453 — Notification settings fixes (2026-11-24)
 
 - Fixed an issue where turning on browser alerts in My account notification settings did not deliver alerts. If you turned them on before, please turn them on again.

@@ -300,7 +300,7 @@
   }
   var pmChip = function (attr, v, on, label) { return '<button type="button" ' + attr + '="' + v + '"' + (on ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + label + '</button>'; };
   var pmGrp = function (label, inner, sub) { return '<div class="fld"><span style="font-size:14.5px;font-weight:700">' + label + '</span>' + (sub ? '<span class="sub">' + sub + '</span>' : '') + '<div class="chips pays" role="group" aria-label="' + label + '" style="flex-wrap:wrap;overflow:visible;margin-top:6px">' + inner + '</div></div>'; };
-  var pmAmt = function (id, label, v, ph) { return F(id, label, '<input id="' + id + '" type="text" inputmode="numeric" autocomplete="off" data-cm placeholder="' + (ph || '') + '" value="' + (v ? commaStr(String(v)) : '') + '">'); };
+  var pmAmt = function (id, label, v, ph) { return F(id, label, '<input id="' + id + '" type="text" inputmode="numeric" autocomplete="off" data-cm data-krw placeholder="' + (ph || '') + '" value="' + (v ? commaStr(String(v)) : '') + '">'); };   /* 카드 혜택 금액은 국내 카드라 원화 그대로(data-krw) */
   /* AI로 혜택 한 번에 입력(2026-11-22 대표 지시 「카드 혜택 스샷을 AI 도구로 JSON 으로 뽑아 붙여 넣으면 바로 반영」): 아래 요청문을 복사해 AI 도구에 카드 혜택 화면과 함께 넣고,
      돌려받은 JSON 을 붙여 넣으면 이 창의 혜택 칸을 채웁니다. 저장은 이용자가 「저장」을 누를 때만. 가록은 사진을 받지 않고 글만 읽습니다 */
   var PMAI_CATS = EXP.filter(function (c) { return c[0] !== 'bizexp'; });
@@ -586,7 +586,7 @@
     var head = '<div class="row"><span class="dsq-row" style="flex:1;min-width:0"><b style="font-size:15px">' + Y + '년 연말정산 카드 사용</b>' + '<details class="dsq"><summary aria-label="설명 보기">?</summary><div>총급여(세전 연봉 − 비과세 급여)를 넣으면 올해 카드로 쓴 금액이 공제 기준선(총급여의 25%)까지 얼마 남았는지 보여 드립니다. 총급여는 ' + (psyncOn() ? '이 기기와 내 계정(본인만)에 저장합니다.' : '이 기기에만 저장하고 서버로 보내지 않습니다.') + '</div></details>' + '</span><span class="sub">참고용</span></div>';
     if (!g || S.taxEdit) return '<div class="card" style="gap:10px" data-ds-new="2026-11-22">' + head
       + '<span class="sub">총급여를 넣으면 기준선까지 남은 돈을 봅니다.</span>'   /* 2026-11-23 대표 「이쁘게」: 설명은 제목 옆 ? 안으로, 칸과 저장 단추를 한 줄로 */
-      + '<div class="taxrow"><span class="amtw"><input id="taxGross" type="text" inputmode="numeric" autocomplete="off" data-cm placeholder="올해 총급여 예: 40,000,000" aria-label="올해 총급여" value="' + (g ? commaStr(String(g)) : '') + '"></span><button type="button" class="btn sp" data-taxsave>저장</button></div>'
+      + '<div class="taxrow"><span class="amtw"><input id="taxGross" data-krw type="text" inputmode="numeric" autocomplete="off" data-cm placeholder="올해 총급여 예: 40,000,000" aria-label="올해 총급여" value="' + (g ? commaStr(String(g)) : '') + '"></span><button type="button" class="btn sp" data-taxsave>저장</button></div>'
       + (g ? '<button type="button" class="lnk" data-taxcancel style="align-self:flex-end">취소</button>' : '') + '</div>';
     var th = Math.round(g * 0.25), tot = cr + ch + un, pc = th ? Math.min(100, Math.round(tot / th * 100)) : 0, over = tot - th;
     var seg = function (v, col) { return v > 0 ? '<i style="width:' + (tot ? v / Math.max(tot, th) * 100 : 0) + '%;background:' + col + '"></i>' : ''; };

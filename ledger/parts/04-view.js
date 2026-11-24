@@ -51,7 +51,7 @@
     var n = X.book.filter(function (r) { return inYM(r.date); }).length, left = inc - sp;
     var cell = function (k, v, cls, at) { return '<button type="button" class="hero-c"' + (at || '') + '><span>' + k + '</span><b' + (cls ? ' class="' + cls + '"' : '') + '>' + v + '</b></button>'; };
     return '<div class="card hero" data-no-fold data-no-report data-ds-new="2026-11-23"><button type="button" class="sdopen" data-sd="me" aria-label="' + mLabel(YM) + ' 쓴 돈 자세히 보기">'
-      + '<div class="row"><span class="k">' + mLabel(YM) + ' 쓴 돈</span>' + cmp + '</div><b class="big">' + W(sp) + '</b>'
+      + '<div class="row"><span class="k">' + mLabel(YM) + ' 쓴 돈</span>' + cmp + '</div><b class="big">' + W(sp) + '</b>' + WK(sp)
       + (sp ? stack(parts, sp) + legend(parts.slice(0, 3)) : '<span class="sub">이번 달 지출 기록이 없습니다.</span>') + '</button>'
       + '<div class="hero-cs">' + (cur ? cell('오늘', W(td), '', ' data-mgo="book"') : cell('기록', n + '줄', '', ' data-mgo="book"'))
       + cell('들어온 돈', W(inc), 'pos', ' data-mgo="book"') + cell('남은 돈', W(left), left < 0 ? 'neg' : '', ' data-mgo="book"') + '</div></div>';

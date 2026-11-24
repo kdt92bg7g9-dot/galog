@@ -10,7 +10,9 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var W = function (n) { n = Math.round(n || 0); return (n < 0 ? '−' : '') + '₩' + Math.abs(n).toLocaleString('ko-KR'); };
+  /* 금액 표시: 기록은 원화(₩)로 저장 · 계산하고, 내 계정 「기본 통화」가 원화가 아니면 그 통화로 보여 줌(datasmith-fx.js, 2026-11-24) */
+  var W = function (n) { if (window.DS_FX && DS_FX.on()) return DS_FX.fmt(n); n = Math.round(n || 0); return (n < 0 ? '−' : '') + '₩' + Math.abs(n).toLocaleString('ko-KR'); };
+  var WK = function (n) { return window.DS_FX && DS_FX.on() ? '<span class="fxk">≈ ' + DS_FX.krw(n) + '</span>' : ''; };   /* 큰 숫자 아래 원화 환산 */
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var PCT = function (a, b) { return b > 0 ? Math.max(0, Math.min(100, Math.round(a / b * 100))) : 0; };
   var pad = function (n) { return ('0' + n).slice(-2); };
@@ -903,7 +905,7 @@
     var n = X.book.filter(function (r) { return inYM(r.date); }).length, left = inc - sp;
     var cell = function (k, v, cls, at) { return '<button type="button" class="hero-c"' + (at || '') + '><span>' + k + '</span><b' + (cls ? ' class="' + cls + '"' : '') + '>' + v + '</b></button>'; };
     return '<div class="card hero" data-no-fold data-no-report data-ds-new="2026-11-23"><button type="button" class="sdopen" data-sd="me" aria-label="' + mLabel(YM) + ' 쓴 돈 자세히 보기">'
-      + '<div class="row"><span class="k">' + mLabel(YM) + ' 쓴 돈</span>' + cmp + '</div><b class="big">' + W(sp) + '</b>'
+      + '<div class="row"><span class="k">' + mLabel(YM) + ' 쓴 돈</span>' + cmp + '</div><b class="big">' + W(sp) + '</b>' + WK(sp)
       + (sp ? stack(parts, sp) + legend(parts.slice(0, 3)) : '<span class="sub">이번 달 지출 기록이 없습니다.</span>') + '</button>'
       + '<div class="hero-cs">' + (cur ? cell('오늘', W(td), '', ' data-mgo="book"') : cell('기록', n + '줄', '', ' data-mgo="book"'))
       + cell('들어온 돈', W(inc), 'pos', ' data-mgo="book"') + cell('남은 돈', W(left), left < 0 ? 'neg' : '', ' data-mgo="book"') + '</div></div>';
@@ -1740,7 +1742,7 @@
   }
   var pmChip = function (attr, v, on, label) { return '<button type="button" ' + attr + '="' + v + '"' + (on ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + label + '</button>'; };
   var pmGrp = function (label, inner, sub) { return '<div class="fld"><span style="font-size:14.5px;font-weight:700">' + label + '</span>' + (sub ? '<span class="sub">' + sub + '</span>' : '') + '<div class="chips pays" role="group" aria-label="' + label + '" style="flex-wrap:wrap;overflow:visible;margin-top:6px">' + inner + '</div></div>'; };
-  var pmAmt = function (id, label, v, ph) { return F(id, label, '<input id="' + id + '" type="text" inputmode="numeric" autocomplete="off" data-cm placeholder="' + (ph || '') + '" value="' + (v ? commaStr(String(v)) : '') + '">'); };
+  var pmAmt = function (id, label, v, ph) { return F(id, label, '<input id="' + id + '" type="text" inputmode="numeric" autocomplete="off" data-cm data-krw placeholder="' + (ph || '') + '" value="' + (v ? commaStr(String(v)) : '') + '">'); };   /* 카드 혜택 금액은 국내 카드라 원화 그대로(data-krw) */
   /* AI로 혜택 한 번에 입력(2026-11-22 대표 지시 「카드 혜택 스샷을 AI 도구로 JSON 으로 뽑아 붙여 넣으면 바로 반영」): 아래 요청문을 복사해 AI 도구에 카드 혜택 화면과 함께 넣고,
      돌려받은 JSON 을 붙여 넣으면 이 창의 혜택 칸을 채웁니다. 저장은 이용자가 「저장」을 누를 때만. 가록은 사진을 받지 않고 글만 읽습니다 */
   var PMAI_CATS = EXP.filter(function (c) { return c[0] !== 'bizexp'; });
@@ -2026,7 +2028,7 @@
     var head = '<div class="row"><span class="dsq-row" style="flex:1;min-width:0"><b style="font-size:15px">' + Y + '년 연말정산 카드 사용</b>' + '<details class="dsq"><summary aria-label="설명 보기">?</summary><div>총급여(세전 연봉 − 비과세 급여)를 넣으면 올해 카드로 쓴 금액이 공제 기준선(총급여의 25%)까지 얼마 남았는지 보여 드립니다. 총급여는 ' + (psyncOn() ? '이 기기와 내 계정(본인만)에 저장합니다.' : '이 기기에만 저장하고 서버로 보내지 않습니다.') + '</div></details>' + '</span><span class="sub">참고용</span></div>';
     if (!g || S.taxEdit) return '<div class="card" style="gap:10px" data-ds-new="2026-11-22">' + head
       + '<span class="sub">총급여를 넣으면 기준선까지 남은 돈을 봅니다.</span>'   /* 2026-11-23 대표 「이쁘게」: 설명은 제목 옆 ? 안으로, 칸과 저장 단추를 한 줄로 */
-      + '<div class="taxrow"><span class="amtw"><input id="taxGross" type="text" inputmode="numeric" autocomplete="off" data-cm placeholder="올해 총급여 예: 40,000,000" aria-label="올해 총급여" value="' + (g ? commaStr(String(g)) : '') + '"></span><button type="button" class="btn sp" data-taxsave>저장</button></div>'
+      + '<div class="taxrow"><span class="amtw"><input id="taxGross" data-krw type="text" inputmode="numeric" autocomplete="off" data-cm placeholder="올해 총급여 예: 40,000,000" aria-label="올해 총급여" value="' + (g ? commaStr(String(g)) : '') + '"></span><button type="button" class="btn sp" data-taxsave>저장</button></div>'
       + (g ? '<button type="button" class="lnk" data-taxcancel style="align-self:flex-end">취소</button>' : '') + '</div>';
     var th = Math.round(g * 0.25), tot = cr + ch + un, pc = th ? Math.min(100, Math.round(tot / th * 100)) : 0, over = tot - th;
     var seg = function (v, col) { return v > 0 ? '<i style="width:' + (tot ? v / Math.max(tot, th) * 100 : 0) + '%;background:' + col + '"></i>' : ''; };
@@ -3631,9 +3633,10 @@
       if (!/금액|돈|매출|비용|가격|값|예산/.test(t) && inp.id !== 'fAmt') return;
       var w = document.createElement('div'); w.className = 'amtw'; inp.parentNode.insertBefore(w, inp); w.appendChild(inp); w.insertAdjacentHTML('afterbegin', '<i aria-hidden="true">₩</i>');
       var q = document.createElement('div'); q.className = 'qchips'; q.setAttribute('aria-label', '빠른 입력');
-      [['+1천', 1000], ['+1만', 10000], ['+5만', 50000], ['+10만', 100000]].forEach(function (x) { var b = document.createElement('button'); b.type = 'button'; b.textContent = x[0]; b.addEventListener('click', function (ev) { ev.stopPropagation(); var cur = +String(inp.value || '').replace(/[^0-9]/g, '') || 0; inp.value = String(cur + x[1]); inp.dispatchEvent(new Event('input', { bubbles: true })); }); q.appendChild(b); });
+      var fxq = window.DS_FX && DS_FX.on(); (fxq ? [['+1', 1], ['+10', 10], ['+50', 50], ['+100', 100]] : [['+1천', 1000], ['+1만', 10000], ['+5만', 50000], ['+10만', 100000]]).forEach(function (x) { var b = document.createElement('button'); b.type = 'button'; b.textContent = x[0]; b.addEventListener('click', function (ev) { ev.stopPropagation(); var cur = inp.dataset.fx === '1' ? (parseFloat(String(inp.value || '').replace(/[^0-9.]/g, '')) || 0) : (+String(inp.value || '').replace(/[^0-9]/g, '') || 0); var nv = cur + x[1]; inp.value = String(inp.dataset.fx === '1' ? Math.round(nv * 100) / 100 : nv); inp.dispatchEvent(new Event('input', { bubbles: true })); }); q.appendChild(b); });
       w.parentNode.insertBefore(q, w.nextSibling); commaIn(inp);
     });
+    sh.querySelectorAll('.amtw input').forEach(function (inp) { fxPrep(inp); commaIn(inp); });   /* 기본 통화(2026-11-24) */
     sh.querySelectorAll('input[type=date]').forEach(function (inp) {
       if (inp.dataset.dq) return; inp.dataset.dq = '1';
       var q = document.createElement('div'); q.className = 'qchips';
@@ -4157,9 +4160,22 @@
 
   /* ---------- 한 줄 기록(2026-11-19 대표 지시: 장부의 모든 기능을 한 줄로) ----------
      datasmith-qa.js 가 읽은 결과(o)를 받아, 장부의 그 입력 창을 칸을 채운 채로 엽니다. 저장은 이용자가 그 창에서 누릅니다. */
-  function fillV(id, v) { var e = $(id); if (!e || v == null || v === '') return; if (e.tagName === 'SELECT') { if ([].some.call(e.options, function (o) { return o.value === String(v); })) e.value = String(v); } else { e.value = String(v); commaIn(e); } }
-  function commaStr(v) { var d = String(v == null ? '' : v).replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, ''); return d.replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
-  function commaIn(e) { if (!e || !e.closest || !(e.closest('.amtw') || e.hasAttribute('data-cm'))) return; var c = commaStr(e.value); if (c !== e.value) e.value = c; }
+  function fillV(id, v) { var e = $(id); if (!e || v == null || v === '') return; if (e.tagName === 'SELECT') { if ([].some.call(e.options, function (o) { return o.value === String(v); })) e.value = String(v); } else if (e.dataset && e.dataset.fx === '1' && window.DS_FX && DS_FX.on() && /^-?[\d,.]+$/.test(String(v))) { e.value = String(DS_FX.fromKrw(+String(v).replace(/,/g, ''))); commaIn(e); e.dispatchEvent(new Event('input', { bubbles: true })); } else { e.value = String(v); commaIn(e); } }
+  function commaStr(v, fx) {
+    if (fx && window.DS_FX && DS_FX.dec() > 0) { var t = String(v == null ? '' : v).replace(/[^0-9.]/g, ''), k = t.indexOf('.'), ip = (k < 0 ? t : t.slice(0, k)).replace(/^0+(?=\d)/, ''), fp = k < 0 ? null : t.slice(k + 1).replace(/\./g, '').slice(0, DS_FX.dec()); return ip.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (fp == null ? '' : '.' + fp); }
+    var d = String(v == null ? '' : v).replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, ''); return d.replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function fxIn(e) { return !!(e && e.dataset && e.dataset.fx === '1' && window.DS_FX && DS_FX.on()); }
+  /* 금액 칸을 기본 통화 칸으로(원화 값 → 그 통화, 아래에 원화 환산 한 줄). 이미 바꾼 칸 · 원화 전용 칸(data-krw)은 그대로 */
+  function fxPrep(inp) {
+    if (!inp || !window.DS_FX || !DS_FX.on() || inp.dataset.fx === '1' || inp.hasAttribute('data-krw')) return;
+    var raw = String(inp.value || '').replace(/[^0-9]/g, ''); inp.dataset.fx = '1'; inp.value = raw ? String(DS_FX.fromKrw(+raw)) : '';
+    if (DS_FX.dec() > 0) inp.setAttribute('inputmode', 'decimal');
+    var w = inp.closest('.amtw'), ic = w && w.querySelector('i'), sy = DS_FX.sym(); if (ic) ic.textContent = sy; inp.style.setProperty('--fxw', String(sy.length));
+    var h = document.createElement('div'); h.className = 'fxk fxk-in'; h.setAttribute('aria-live', 'polite');
+    (w || inp).insertAdjacentElement('afterend', h); var upd = function () { var f = parseFloat(String(inp.value || '').replace(/[^0-9.]/g, '')); h.textContent = isFinite(f) && f > 0 ? '≈ ' + DS_FX.krw(DS_FX.toKrw(f)) : ''; };
+    inp.addEventListener('input', upd); upd();
+  }
+  function commaIn(e) { if (!e || !e.closest || !(e.closest('.amtw') || e.hasAttribute('data-cm'))) return; var c = commaStr(e.value, fxIn(e)); if (c !== e.value) e.value = c; }
   document.addEventListener('input', function (ev) { var e = ev.target; if (e && e.matches && e.matches('.amtw input,input[data-cm]')) commaIn(e); }, true);
   function setSel(id, v) { var e = $(id); if (!e || v == null || v === '') return; var b = e.nextElementSibling && e.nextElementSibling.classList.contains('segx') ? e.nextElementSibling.querySelector('[data-v="' + String(v).replace(/"/g, '') + '"]') : null; if (b) b.click(); else fillV(id, v); }
   function qaFill(o) {
@@ -4242,7 +4258,7 @@
   /* 함께 쓰는 사람 · 분류 · (사업) 구성원은 「설정」에 있음(2026-11-23) — 그 자리로 */
   function setGo(mg) { if (['people', 'cats', 'staff'].indexOf(mg) < 0) return false; tabOn('settings'); go('settings'); setTimeout(function () { var el = document.getElementById('set-' + mg) || document.getElementById('set-people'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 120); return true; }
   function lcManage(mg) { var spx = { book: 'me', fixed: 'me', asset: 'me', people: 'fam', give: 'fam', biz: 'store', cats: 'store', staff: 'store' }[mg]; closeSheet(); if (S.sp !== spx) setSpace(spx); if (setGo(mg)) return; S.mtab = mg; tabOn('manage'); go('manage'); }
-  function lcAmt(t) { var m = /(\d[\d,]*(?:\.\d+)?)\s*(억|천만|백만|만|천)?\s*원?/.exec(t); if (!m) return 0; var n = parseFloat(m[1].replace(/,/g, '')); var u = { '억': 1e8, '천만': 1e7, '백만': 1e6, '만': 1e4, '천': 1e3 }[m[2]] || 1; n = Math.round(n * u); return (m[2] || /원/.test(m[0]) || n >= 100) ? n : 0; }
+  function lcAmt(t) { var m = /(\d[\d,]*(?:\.\d+)?)\s*(억|천만|백만|만|천)?\s*원?/.exec(t); if (!m) return 0; var n = parseFloat(m[1].replace(/,/g, '')); var u = { '억': 1e8, '천만': 1e7, '백만': 1e6, '만': 1e4, '천': 1e3 }[m[2]] || 1; if (window.DS_FX && DS_FX.on() && !m[2] && !/원/.test(m[0])) return n > 0 ? DS_FX.toKrw(n) : 0; n = Math.round(n * u); return (m[2] || /원/.test(m[0]) || n >= 100) ? n : 0; }
   function lcNorm(x) { return String(x || '').toLowerCase().replace(/\s+/g, ''); }
   /* 글 안에 들어 있는 내 기록 이름 찾기 — 가장 긴 이름을 고릅니다 */
   function lcFind(t) {
@@ -4413,7 +4429,7 @@
   }
 
   /* ---------- 저장 (새 기록만 더함) ---------- */
-  function val(id) { var e = $(id); return e ? String(e.value || '').trim() : ''; }
+  function val(id) { var e = $(id); if (!e) return ''; var s = String(e.value || '').trim(); if (e.dataset && e.dataset.fx === '1' && window.DS_FX && DS_FX.on()) { var f = parseFloat(s.replace(/[^0-9.]/g, '')); return isFinite(f) ? String(DS_FX.toKrw(f)) : ''; } return s; }   /* 기본 통화 금액 칸은 원화로(2026-11-24) */
   function amt() { var n = Number(val('fAmt').replace(/[^0-9]/g, '')); return Number.isSafeInteger(n) && n > 0 ? n : 0; }
   function okDate(d) { return /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= '1990-01-01' && d <= '2100-12-31'; }
   /* 연결이 끊겨도 기록이 사라지지 않게(2026-11-23 대표 「개선 다」): 새 장부 기록을 보낼 때 인터넷이 끊겨 있으면 이 기기에 잠시 담아 두고(계정마다 localStorage),
@@ -4629,7 +4645,7 @@
     if (b.hasAttribute('data-plancost')) return formPlanCost(b.getAttribute('data-plancost'));
     if (b.hasAttribute('data-newplan')) return sheetNewPlan(S.sp);
     if (b.hasAttribute('data-psp')) { [].forEach.call(b.parentNode.children, function (x) { x.classList.toggle('on', x === b); }); $('fSp').value = b.getAttribute('data-psp'); return; }
-    if (b.hasAttribute('data-addgive')) { var t = b.getAttribute('data-addgive'); formGive(t === '1' ? (S.giveType === '전체' ? '경조사' : S.giveType) : t, b.getAttribute('data-person'), b.getAttribute('data-setdir')); var pa = b.getAttribute('data-amt'); if (pa && $('fAmt')) $('fAmt').value = commaStr(pa); lpPreview(); return; }
+    if (b.hasAttribute('data-addgive')) { var t = b.getAttribute('data-addgive'); formGive(t === '1' ? (S.giveType === '전체' ? '경조사' : S.giveType) : t, b.getAttribute('data-person'), b.getAttribute('data-setdir')); var pa = b.getAttribute('data-amt'); if (pa && $('fAmt')) fillV('fAmt', pa); lpPreview(); return; }
     if (b.hasAttribute('data-gtype')) return formGive(b.getAttribute('data-gtype'), val('fPerson'));
     if (b.hasAttribute('data-dir')) { $('fDir').value = b.getAttribute('data-dir'); [].forEach.call(b.parentNode.children, function (x) { x.classList.toggle('on', x === b); }); lpToggle(); var bk = $('fBook'); if (bk && val('fType') === '경조사') bk.checked = b.getAttribute('data-dir') === 'out'; return; }
     if (b.hasAttribute('data-form')) { var f = b.getAttribute('data-form'); if (f === 'book:expense') return formBook('expense'); if (f === 'book:income') return formBook('income'); if (f === 'give') return formGive(S.giveType !== '전체' ? S.giveType : '경조사'); if (f === 'plancost') return formPlanCost(S.view === 'plan' ? S.plan : null); if (f === 'biz') return formBiz(); return; }
@@ -4769,7 +4785,7 @@
     if (b.hasAttribute('data-goaldep')) { S.gdep = null; return sheetGoalDep(b.getAttribute('data-goaldep')); }
     if (b.hasAttribute('data-gdepm')) { S.gdep.ym = b.getAttribute('data-gdepm'); return sheetGoalDep(S.gdep.id); }
     if (b.hasAttribute('data-gdepsave')) return goalDepSave(b);
-    if (b.hasAttribute('data-gdepfill')) { var gi = $('gDep'); if (gi) { gi.value = (+b.getAttribute('data-gdepfill')).toLocaleString('ko-KR'); gi.focus(); } return; }
+    if (b.hasAttribute('data-gdepfill')) { var gi = $('gDep'); if (gi) { fillV('gDep', b.getAttribute('data-gdepfill')); gi.focus(); } return; }
     if (b.hasAttribute('data-goalsave')) return goalSave(b);
     if (b.hasAttribute('data-goaldel')) return goalDel(b);
     if (b.hasAttribute('data-trash')) return sheetTrash();
@@ -4926,6 +4942,7 @@
       var u = s.data.session.user || {}, md = u.user_metadata || {};
       UID = u.id; ME.email = u.email || ''; ME.name = String(md.display_name || md.full_name || md.name || ME.email.split('@')[0] || '');
       $('acBtn').textContent = initial();
+      try { if (window.DS_FX) { window.addEventListener('ds-fx', function () { try { render(); } catch (e) {} }); DS_FX.pull(sb).then(function () { return DS_FX.load(); }); } } catch (e) {}   /* 기본 통화(2026-11-24) */
       try { if (window.DS_EARLY) { window.addEventListener('ds-early', function () { try { render(); } catch (e) {} }); DS_EARLY.check(sb); } } catch (e) {}   /* 12월 기능 시험 계정(2026-11-24) */
       /* 빨간 점은 화면에 보이는 안 읽은 알림만 셉니다 — 감춘 예전 알림(체험 · 플랜 등)까지 세어 점만 뜨고 목록은 비던 것(2026-11-20 대표 지적, global-nav POP_OLD 와 같은 기준) */
       try { sb.rpc('my_notifications').then(function (r) { if ((r && !r.error ? (r.data || []) : []).filter(function (n) { return !n.read_at && !/칭호|크레딧|공방|챌린지|이용 권한이 추가됐습니다|무료 체험|체험이 (시작|끝)|DATASMITH에 오신 것을 환영|플랜/.test(String(n.title || '')) && !/^\/(workshop|community)(\/|$)/.test(String(n.href || '')); }).length > 0) $('bellDot').hidden = false; }, function () {}); } catch (e2) {}

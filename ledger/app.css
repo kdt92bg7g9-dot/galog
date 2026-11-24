@@ -424,3 +424,7 @@ html[data-semteo][data-ds-theme="dark"] .fab{color:#141019}
 .shact.del span small.shsub{color:var(--u-mid)}
 /* 자주 찾는 단추 묶음(2026-11-23 대표 승인 시안 — 4묶음 × 3개) */
 .quick.qg{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+/* 기본 통화 — 원화 환산 한 줄(2026-11-24) */
+.fxk{display:block;font-size:12px;font-weight:500;color:var(--u-mid);letter-spacing:0;margin-top:2px}.fxk-in{margin:4px 2px 0}
+.sheet .amtw input[data-fx="1"]{padding-left:calc(26px + var(--fxw,1) * 0.62em)}

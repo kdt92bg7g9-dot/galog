@@ -10,7 +10,9 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var W = function (n) { n = Math.round(n || 0); return (n < 0 ? '−' : '') + '₩' + Math.abs(n).toLocaleString('ko-KR'); };
+  /* 금액 표시: 기록은 원화(₩)로 저장 · 계산하고, 내 계정 「기본 통화」가 원화가 아니면 그 통화로 보여 줌(datasmith-fx.js, 2026-11-24) */
+  var W = function (n) { if (window.DS_FX && DS_FX.on()) return DS_FX.fmt(n); n = Math.round(n || 0); return (n < 0 ? '−' : '') + '₩' + Math.abs(n).toLocaleString('ko-KR'); };
+  var WK = function (n) { return window.DS_FX && DS_FX.on() ? '<span class="fxk">≈ ' + DS_FX.krw(n) + '</span>' : ''; };   /* 큰 숫자 아래 원화 환산 */
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var PCT = function (a, b) { return b > 0 ? Math.max(0, Math.min(100, Math.round(a / b * 100))) : 0; };
   var pad = function (n) { return ('0' + n).slice(-2); };

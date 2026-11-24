@@ -392,7 +392,28 @@ def ledger_more(pg):
     pg.evaluate("() => { var b = document.querySelector('[data-cashmode=\"ask\"]'); b && b.click(); }"); pg.wait_for_timeout(1000)
     ok(S, '설정에서 「매번 묻기」로 되돌림', (surp() or {}).get('deduct') == 'ask')
 
-RUN = {'ledger': ledger, 'ledger_more': ledger_more, 'pet': pet, 'pet_live': pet_live, 'baby': baby}
+def ledger_fx(pg):
+    """기본 통화(2026-11-24): 스위스 프랑으로 고르면 입력은 프랑, 저장은 원화, 보이는 금액은 프랑 + 원화 환산"""
+    S = 'ledger_fx'
+    pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
+    pg.evaluate("(function(){var b=document.querySelector('.spmode [data-sp=\"me\"]');b&&b.click();return 1})()"); pg.wait_for_timeout(700)
+    ok(S, '기본 통화 프랑으로 켜짐', pg.evaluate("() => !!(window.DS_FX && DS_FX.on() && DS_FX.cur() === 'CHF')"))
+    ok(S, '큰 숫자가 프랑 · 아래 원화 환산', pg.evaluate("() => { var b = document.querySelector('.hero .big'); return !!b && /^−?CHF /.test(b.textContent) && !!document.querySelector('.hero .fxk'); }"))
+    ok(S, '지출 창 열기', click_text(pg, 'button', '지출 기록')); pg.wait_for_timeout(700)
+    ok(S, '금액 칸이 프랑 칸(아래 원화 환산 줄)', pg.evaluate("() => { var i = document.getElementById('fAmt'); return !!i && i.dataset.fx === '1' && !!document.querySelector('.fxk-in'); }"))
+    pg.fill('#fAmt', '12.5'); pg.dispatch_event('#fAmt', 'input'); pg.fill('#fMemo', '(시험) 프랑 지출')
+    ok(S, '입력하면 원화 환산이 보임(12.5 × 1600 = ₩20,000)', pg.evaluate("() => /₩20,000/.test(document.querySelector('.fxk-in').textContent)"))
+    pg.click('[data-save="book"]'); pg.wait_for_timeout(1500)
+    nid = pg.evaluate("() => { var k = Object.keys(window.__ENT).filter(function(k){ var e = window.__ENT[k]; return e.value && e.value.memo === '(시험) 프랑 지출'; })[0]; return k ? k.split('/')[1] : null; }")
+    ok(S, '저장은 원화(₩20,000)', bool(nid) and pg.evaluate("id => window.__ENT['book/' + id].value.amount === 20000", nid))
+    pg.evaluate("id => { var b = document.querySelector('[data-ebook=\"' + id + '\"]'); b && b.click(); }", nid); pg.wait_for_timeout(700)
+    ok(S, '수정 창에는 프랑으로(12.5)', pg.evaluate("() => { var i = document.getElementById('fAmt'); return !!i && parseFloat(i.value.replace(/,/g, '')) === 12.5; }"))
+    pg.fill('#fAmt', '20'); pg.click('[data-upd="book"]'); pg.wait_for_timeout(1300)
+    ok(S, '프랑으로 고치면 원화로 저장(₩32,000)', pg.evaluate("id => window.__ENT['book/' + id].value.amount === 32000", nid))
+    pg.evaluate("() => { localStorage.setItem('ds.fx.v1', JSON.stringify({ cur: 'KRW' })); }")
+
+RUN = {'ledger': ledger, 'ledger_more': ledger_more, 'ledger_fx': ledger_fx, 'pet': pet, 'pet_live': pet_live, 'baby': baby}
+FX_INIT = "\ntry { localStorage.setItem('ds.fx.v1', JSON.stringify({ cur: 'CHF' })); localStorage.setItem('ds.fx.rates.v1', JSON.stringify({ krw: { CHF: 1600 }, date: '2026-11-24', at: Date.now() })); } catch (e) {}"
 if __name__ == '__main__':
     which = sys.argv[1:] or list(RUN)
     errs_all = []
@@ -400,7 +421,7 @@ if __name__ == '__main__':
         b = p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
         for svc in which:
             print(svc, flush=True)
-            c = b.new_context(viewport={'width': 390, 'height': 844}, locale='ko-KR', service_workers='block'); c.add_init_script(INIT + ('\ntry { localStorage.setItem("pet.v1.u-demo", ' + json.dumps(json.dumps(PET_SEED, ensure_ascii=False)) + '); } catch (e) {}' if svc == 'pet_live' else '')); c.route('**/*', handler)
+            c = b.new_context(viewport={'width': 390, 'height': 844}, locale='ko-KR', service_workers='block'); c.add_init_script(INIT + (FX_INIT if svc == 'ledger_fx' else '') + ('\ntry { localStorage.setItem("pet.v1.u-demo", ' + json.dumps(json.dumps(PET_SEED, ensure_ascii=False)) + '); } catch (e) {}' if svc == 'pet_live' else '')); c.route('**/*', handler)
             pg = c.new_page(); errs = []
             pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
             try: RUN[svc](pg)

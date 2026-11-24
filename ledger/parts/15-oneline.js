@@ -1,8 +1,21 @@
   /* ---------- 한 줄 기록(2026-11-19 대표 지시: 장부의 모든 기능을 한 줄로) ----------
      datasmith-qa.js 가 읽은 결과(o)를 받아, 장부의 그 입력 창을 칸을 채운 채로 엽니다. 저장은 이용자가 그 창에서 누릅니다. */
-  function fillV(id, v) { var e = $(id); if (!e || v == null || v === '') return; if (e.tagName === 'SELECT') { if ([].some.call(e.options, function (o) { return o.value === String(v); })) e.value = String(v); } else { e.value = String(v); commaIn(e); } }
-  function commaStr(v) { var d = String(v == null ? '' : v).replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, ''); return d.replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
-  function commaIn(e) { if (!e || !e.closest || !(e.closest('.amtw') || e.hasAttribute('data-cm'))) return; var c = commaStr(e.value); if (c !== e.value) e.value = c; }
+  function fillV(id, v) { var e = $(id); if (!e || v == null || v === '') return; if (e.tagName === 'SELECT') { if ([].some.call(e.options, function (o) { return o.value === String(v); })) e.value = String(v); } else if (e.dataset && e.dataset.fx === '1' && window.DS_FX && DS_FX.on() && /^-?[\d,.]+$/.test(String(v))) { e.value = String(DS_FX.fromKrw(+String(v).replace(/,/g, ''))); commaIn(e); e.dispatchEvent(new Event('input', { bubbles: true })); } else { e.value = String(v); commaIn(e); } }
+  function commaStr(v, fx) {
+    if (fx && window.DS_FX && DS_FX.dec() > 0) { var t = String(v == null ? '' : v).replace(/[^0-9.]/g, ''), k = t.indexOf('.'), ip = (k < 0 ? t : t.slice(0, k)).replace(/^0+(?=\d)/, ''), fp = k < 0 ? null : t.slice(k + 1).replace(/\./g, '').slice(0, DS_FX.dec()); return ip.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (fp == null ? '' : '.' + fp); }
+    var d = String(v == null ? '' : v).replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, ''); return d.replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function fxIn(e) { return !!(e && e.dataset && e.dataset.fx === '1' && window.DS_FX && DS_FX.on()); }
+  /* 금액 칸을 기본 통화 칸으로(원화 값 → 그 통화, 아래에 원화 환산 한 줄). 이미 바꾼 칸 · 원화 전용 칸(data-krw)은 그대로 */
+  function fxPrep(inp) {
+    if (!inp || !window.DS_FX || !DS_FX.on() || inp.dataset.fx === '1' || inp.hasAttribute('data-krw')) return;
+    var raw = String(inp.value || '').replace(/[^0-9]/g, ''); inp.dataset.fx = '1'; inp.value = raw ? String(DS_FX.fromKrw(+raw)) : '';
+    if (DS_FX.dec() > 0) inp.setAttribute('inputmode', 'decimal');
+    var w = inp.closest('.amtw'), ic = w && w.querySelector('i'), sy = DS_FX.sym(); if (ic) ic.textContent = sy; inp.style.setProperty('--fxw', String(sy.length));
+    var h = document.createElement('div'); h.className = 'fxk fxk-in'; h.setAttribute('aria-live', 'polite');
+    (w || inp).insertAdjacentElement('afterend', h); var upd = function () { var f = parseFloat(String(inp.value || '').replace(/[^0-9.]/g, '')); h.textContent = isFinite(f) && f > 0 ? '≈ ' + DS_FX.krw(DS_FX.toKrw(f)) : ''; };
+    inp.addEventListener('input', upd); upd();
+  }
+  function commaIn(e) { if (!e || !e.closest || !(e.closest('.amtw') || e.hasAttribute('data-cm'))) return; var c = commaStr(e.value, fxIn(e)); if (c !== e.value) e.value = c; }
   document.addEventListener('input', function (ev) { var e = ev.target; if (e && e.matches && e.matches('.amtw input,input[data-cm]')) commaIn(e); }, true);
   function setSel(id, v) { var e = $(id); if (!e || v == null || v === '') return; var b = e.nextElementSibling && e.nextElementSibling.classList.contains('segx') ? e.nextElementSibling.querySelector('[data-v="' + String(v).replace(/"/g, '') + '"]') : null; if (b) b.click(); else fillV(id, v); }
   function qaFill(o) {
@@ -85,7 +98,7 @@
   /* 함께 쓰는 사람 · 분류 · (사업) 구성원은 「설정」에 있음(2026-11-23) — 그 자리로 */
   function setGo(mg) { if (['people', 'cats', 'staff'].indexOf(mg) < 0) return false; tabOn('settings'); go('settings'); setTimeout(function () { var el = document.getElementById('set-' + mg) || document.getElementById('set-people'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 120); return true; }
   function lcManage(mg) { var spx = { book: 'me', fixed: 'me', asset: 'me', people: 'fam', give: 'fam', biz: 'store', cats: 'store', staff: 'store' }[mg]; closeSheet(); if (S.sp !== spx) setSpace(spx); if (setGo(mg)) return; S.mtab = mg; tabOn('manage'); go('manage'); }
-  function lcAmt(t) { var m = /(\d[\d,]*(?:\.\d+)?)\s*(억|천만|백만|만|천)?\s*원?/.exec(t); if (!m) return 0; var n = parseFloat(m[1].replace(/,/g, '')); var u = { '억': 1e8, '천만': 1e7, '백만': 1e6, '만': 1e4, '천': 1e3 }[m[2]] || 1; n = Math.round(n * u); return (m[2] || /원/.test(m[0]) || n >= 100) ? n : 0; }
+  function lcAmt(t) { var m = /(\d[\d,]*(?:\.\d+)?)\s*(억|천만|백만|만|천)?\s*원?/.exec(t); if (!m) return 0; var n = parseFloat(m[1].replace(/,/g, '')); var u = { '억': 1e8, '천만': 1e7, '백만': 1e6, '만': 1e4, '천': 1e3 }[m[2]] || 1; if (window.DS_FX && DS_FX.on() && !m[2] && !/원/.test(m[0])) return n > 0 ? DS_FX.toKrw(n) : 0; n = Math.round(n * u); return (m[2] || /원/.test(m[0]) || n >= 100) ? n : 0; }
   function lcNorm(x) { return String(x || '').toLowerCase().replace(/\s+/g, ''); }
   /* 글 안에 들어 있는 내 기록 이름 찾기 — 가장 긴 이름을 고릅니다 */
   function lcFind(t) {
