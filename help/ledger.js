@@ -247,7 +247,12 @@
         next: ['spaceSwitch'], go: me.concat([{ b: { 'data-tab': 'settings' } }]) },
       backup: { t: '백업 받기', d: '내 기록을 파일로 받아 두거나, 가입한 메일로 백업 파일을 받습니다.', url: '/account.html#backup-card',
         how: ['오른쪽 위 내 계정 동그라미를 누릅니다.', '「계정 설정」을 누른 뒤, 「백업」에서 파일로 받거나 메일로 받기를 누릅니다.'],
-        go: [{ f: '#backup-card' }] }
+        go: [{ f: '#backup-card' }] },
+      fx: { t: '기본 통화', d: '장부의 금액을 고른 통화로 보여 드립니다. 원화가 아니면 원화 환산 금액도 함께 보입니다.', url: '/account.html#fx-card',
+        when: '원화가 아닌 돈으로 장부를 보고 싶을 때 씁니다. 장부에 처음 들어오면 한 번 묻습니다.',
+        how: ['오른쪽 위 내 계정 동그라미를 누릅니다.', '「계정 설정」을 누른 뒤, 「기본 통화」에서 통화를 고릅니다. 고르면 바로 저장되고, 이미 적은 기록은 그대로입니다.'],
+        cond: '환율은 하루 한 번 바뀌며 실제 거래 환율과 다를 수 있습니다.',
+        go: [{ f: '#fx-card' }] }
     }
   };
 })();
@@ -257,7 +262,8 @@
   var D = window.DS_HELP_DATA && window.DS_HELP_DATA.ledger; if (!D) return;
   var FORM = '#sheet input:not([type=hidden]):not([type=checkbox]), #sheet select, #sheet textarea';
   var T = {
-    qa: { 0: { s: '#ds-qa-in, #ds-qa input' }, 1: { s: '#ds-qa button, #ds-qa-slot button', x: '기록', only: 1, nt: 1 }, 2: { none: 1 } },
+    qa: { 0: { s: '#ds-qa-in, #ds-qa input' }, 1: { s: '#ds-qa button, #ds-qa-slot button', x: '기록', only: 1, nt: 1 }, 2: { none: 1 }, 4: { s: '#ds-qa-in, #ds-qa input' } },
+    surplus: { 3: { none: 1 } },
     quick: { 0: { s: '#view .quick' }, 1: { s: '#view .quick button' }, 2: { s: '.ds-chi' } },
     bookList: { 2: { s: '#view [data-ebook]' }, 4: { none: 1 } },
     fixInc: { 0: { s: '#view [data-fixinc]' }, 1: { s: FORM }, 2: { none: 1 }, 3: { none: 1 } },
@@ -289,7 +295,8 @@
     bizDash: { 2: { s: '#view .card' } },
     bizStaff: { 2: { s: '#view .card, #set-staff' } },
     settings: { 1: { s: '#view [data-color], #view [data-icon], #view .card', x: '' } },
-    backup: { 0: { s: '#acBtn, .ac-btn, [aria-label^="내 계정"]' }, 1: { s: '#ds-acsh a, #ds-acsh button, .ac-list a[href*="account"]', x: '계정 설정' } }
+    backup: { 0: { s: '#acBtn, .ac-btn, [aria-label^="내 계정"]' }, 1: { s: '#ds-acsh a, #ds-acsh button, .ac-list a[href*="account"]', x: '계정 설정' } },
+    fx: { 0: { s: '#acBtn, .ac-btn, [aria-label^="내 계정"]' }, 1: { s: '#ds-acsh a, #ds-acsh button, .ac-list a[href*="account"]', x: '계정 설정' } }
   };
   Object.keys(T).forEach(function (k) { var n = D.nodes[k]; if (!n) return; n.tour = n.tour || []; Object.keys(T[k]).forEach(function (i) { n.tour[+i] = T[k][i]; }); });
 })();
