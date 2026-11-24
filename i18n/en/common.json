@@ -5934,7 +5934,6 @@
  "분기 ": "quarterly ",
  "매주 ": "weekly ",
  " — 고정비 칸을 채웁니다": " — fills in the fixed cost form",
- "고정비 넷플릭스 17,000원 매달 15일": "=",
  "고정비 추가 창 — 이름 · 금액 · 결제일을 채워 둡니다": "Fixed cost form — fills in the name, amount and billing day",
  "매달 나가는 돈은 고정비로(캘린더 반복 일정도 고를 수 있음)": "Monthly bills become fixed costs (a repeating calendar event is also offered)",
  "휴대폰으로 받기를 껐습니다.": "Turned off phone alerts.",
@@ -5983,5 +5982,6 @@
  "이스라엘 셰켈": "Israeli shekel",
  "수단": "=",
  "혜택": "=",
- "추천": "Suggestions"
+ "추천": "Suggestions",
+ "고정비 동영상 구독 17,000원 매달 15일": "Video subscription 17,000 KRW every month on the 15th"
 }

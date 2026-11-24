@@ -1171,7 +1171,7 @@
       ["점심 9,000원 카드", "lunch $12 card", "카드 · 현금 · 이체를 붙이면 지출 기록 창에서 결제 수단도 골라 둡니다", "asset", "expense"],
       ["양파 3,000원", "onions $3", "품목 이름만 입력해도 분류(식비)를 선택해 둡니다", "asset", "expense"],
       ["운동화 30만원 3개월 할부", "sneakers $300 over 3 months", "무이자 할부 — 총액을 달마다 나눠 기록합니다", "asset", "expense"],
-      ["고정비 넷플릭스 17,000원 매달 15일", "Netflix $15.49 every month", "고정비 추가 창 — 이름 · 금액 · 결제일을 채워 둡니다", "asset", "fixed"],
+      ["고정비 동영상 구독 17,000원 매달 15일", "video subscription $15.49 every month", "고정비 추가 창 — 이름 · 금액 · 결제일을 채워 둡니다", "asset", "fixed"],
       ["매달 25일 월세 50만원", "rent $1,450 every month", "매달 나가는 돈은 고정비로(캘린더 반복 일정도 고를 수 있음)", "asset", "fixed"],
       ["월급 300만원 들어옴", "salary $4,200", "「들어옴·받음」은 수입으로 기록합니다", "asset", "income"],
       ["용돈 5만원 받음", "got paid $300 freelance", "수입으로 기록합니다", "asset", "income"],
