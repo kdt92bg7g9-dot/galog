@@ -5,7 +5,7 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const SKIP = new Set(['node_modules', 'attic', '.git', '.next', 'out', '_site', '_staging', 'datasmith-asset', 'datasmith-asset-src', 'vendor', 'intro-media', 'sql', 'docs', 'policies', 'scripts']);
-const ALLOW = new Set(['pet/js/walkgps.js', 'workout/flows.js']);
+const ALLOW = new Set(['pet/js/walkgps.js', 'workout/flows.js', 'pet/js/walkweather.js']);   /* walkweather: 산책 날씨 — 이용자가 「위치 허용하고 날씨 보기」를 누른 때만, 기기 안에서 가장 가까운 도시만 찾음(좌표 저장 · 전송 없음, 2026-11-24 대표 결정) */
 const SINK = /(fetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket|\.rpc\s*\(|\.insert\s*\(|\.upsert\s*\(|\.update\s*\(|\.from\s*\()/;
 const COORD = /(\.coords\b|\blatitude\b|\blongitude\b|\bpt\.lat\b|\bpt\.lon\b|\b(?:a|b)\.lat\b|\b(?:a|b)\.lon\b|\bLAT\b|\bLNG\b)/;
 const bad = [];

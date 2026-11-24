@@ -1,3 +1,8 @@
+## v3.53.450 — Walk weather only when you allow location (2026-11-24)
+
+- Tap "Allow location and show weather" once to see the weather for the nearest city before walks. You won't need to choose again.
+- Your location is only used to find the city and is never stored or sent. Turn it off any time with "Change › Stop using location".
+
 ## v3.53.449 — Fixed costs in one line, walk bar fixed (2026-11-24)
 
 - Type something like "Netflix $15.49 every month on the 15th" and the fixed cost form opens with the name, amount and billing day filled in.

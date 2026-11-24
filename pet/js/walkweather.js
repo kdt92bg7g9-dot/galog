@@ -1,11 +1,14 @@
 /* Pet · 산책 전 날씨 (2026-11-17 대표 지시)
    - 위치를 모으지 않습니다. 이용자가 목록에서 동네(도시)를 직접 고르고, 그 선택은 이 기기에만 저장합니다(서버·계정에 저장하지 않음).
+   - 2026-11-24 대표 지시 「위치 기반으로, 한 번만」: 「내 위치로 맞추기」를 한 번 누르면 기기 위치로 목록에서 가장 가까운 도시를 이 기기 안에서 찾아 저장합니다.
+     좌표는 저장하거나 보내지 않고, 서버에는 지금처럼 그 도시의 대표 좌표만 보냅니다. 같은 날 대표 결정 「허용할 때만」: 이용자가 「위치 허용하고 날씨 보기」를
+     직접 누른 경우에만 위치를 쓰고(동의 때를 이 기기에 기억), 그 뒤로 권한이 살아 있으면 화면을 열 때 조용히 다시 맞춥니다. 「위치 사용 끄기」로 언제든 멈춥니다.
    - 날씨는 우리 서버 함수(walk-weather)가 대신 받아 옵니다. 보내는 것은 고른 도시의 대표 좌표뿐입니다.
    - 날씨 자료: MET Norway(무료, CC BY 4.0 — 출처 표시 필수).
    - 생활 정보입니다. 진단·의료 안내가 아니며, 예보는 실제와 다를 수 있습니다.
    - 서버 함수가 응답하지 않으면 카드는 아예 보이지 않습니다(작동하지 않는 기능은 보이지 않게). */
 (function () {
-  var KEY = 'pet.walkplace', CKEY = 'pet.walkweather', PKEY = 'pet.walkweather.ok';
+  var KEY = 'pet.walkplace', CKEY = 'pet.walkweather', PKEY = 'pet.walkweather.ok', AKEY = 'pet.walkplace.auto', GKEY = 'pet.walkweather.geo';   /* GKEY: 이용자가 「위치 허용하고 날씨 보기」를 눌러 동의한 때(이 기기에만) */
   var CARE = !!window.EW_CARE_LITE;   /* 영어판 돌봄 기록만 세계 도시 목록 — 한국어판은 Pet 과 같은 국내 목록 */
   /* 국내 목록 — [이름, 위도, 경도] */
   var KR = [
@@ -89,7 +92,7 @@
     if (st.ok !== true) return '';
     var p = place();
     var h = '<div class="sec-head" data-ds-new="2026-11-17"><h2 data-fold-label="산책 날씨">산책 전 날씨</h2><span class="rule"></span>' + (p ? '<button type="button" class="side" data-ww="pick" style="background:none;border:0;cursor:pointer;color:inherit;font:inherit">' + esc(p.name) + ' · 바꾸기</button>' : '') + '</div><div class="card card-pad">';
-    if (!p) return h + '<p class="tiny muted" style="margin:0 0 10px;line-height:1.6">동네를 선택하면 산책 전에 날씨와 챙길 것을 알려 드립니다. 위치는 모으지 않습니다.</p><button type="button" class="btn btn-line btn-sm" data-ww="pick">동네 선택</button></div>';
+    if (!p) return h + '<p class="tiny muted" style="margin:0 0 10px;line-height:1.6">' + (geo.busy ? '가까운 도시를 찾고 있습니다.' : '위치를 허용하면 산책 전에 날씨와 챙길 것을 알려 드립니다. 위치는 가장 가까운 도시를 찾는 데만 쓰고, 저장하거나 보내지 않습니다.') + '</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="btn btn-primary btn-sm" data-ww="geo"' + (geo.busy ? ' disabled' : '') + '>위치 허용하고 날씨 보기</button><button type="button" class="lnk" data-ww="pick" style="background:none;border:0;cursor:pointer;color:var(--ink-3,inherit);font:inherit;font-size:12.5px;text-decoration:underline">동네 직접 고르기</button></div></div>';
     var d = st.data;
     if (!d || !d.hours || !d.hours.length) return h + '<p class="tiny muted" style="margin:0;line-height:1.6">' + (st.fail ? '지금은 날씨를 불러오지 못했습니다. 잠시 뒤에 다시 열어 보시길 바랍니다.' : '날씨를 불러오고 있습니다.') + '</p></div>';
     var a = advice(d.hours), now = d.hours[0];
@@ -116,12 +119,12 @@
         st.loading = true;
         getJson('?ping=1').then(function (j) { st.ok = !!(j && j.ok); }).catch(function () { st.ok = false; }).then(function () {
           st.loading = false; try { sessionStorage.setItem(PKEY, st.ok ? '1' : '0'); } catch (e) {}
-          if (st.ok) { paint(); load(); }
+          if (st.ok) { paint(); autoGeo(); load(); }
         });
         return;
       }
     }
-    if (st.ok === true) load();
+    if (st.ok === true) { autoGeo(); load(); }
   }
   function load(force) {
     var p = place(); if (!p || st.loading) return;
@@ -140,18 +143,55 @@
     }).catch(function () { st.data = null; st.fail = true; }).then(function () { st.loading = false; paint(); });
   }
 
+  /* 내 위치로 맞추기: 가장 가까운 도시(목록)를 기기 안에서 찾아 저장 — 좌표는 저장 · 전송하지 않음 */
+  var geo = { busy: false, tried: false };
+  function nearest(lat, lon) {
+    var best = null, bd = 1e9, k = Math.cos(lat * Math.PI / 180);
+    LIST.forEach(function (g) { g[1].forEach(function (c) { var dx = (c[2] - lon) * k, dy = c[1] - lat, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = c; } }); });
+    return best;
+  }
+  function locate(quiet) {
+    if (geo.busy || !navigator.geolocation) { if (!quiet) pick(); return; }
+    geo.busy = true; paint();
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      geo.busy = false;
+      var c = nearest(pos.coords.latitude, pos.coords.longitude);
+      if (!c) { paint(); return; }
+      var cur = place(), same = cur && cur.lat === c[1] && cur.lon === c[2];
+      try { localStorage.setItem(KEY, JSON.stringify({ lat: c[1], lon: c[2] })); localStorage.setItem(AKEY, '1'); if (!quiet) localStorage.setItem(GKEY, new Date().toISOString()); } catch (e) {}
+      if (!same) st.data = null;
+      if (typeof closeModal === 'function' && !quiet) closeModal();
+      paint(); load(!same);
+      if (!quiet && typeof toast === 'function') toast(c[0] + ' 날씨로 맞췄습니다');
+    }, function () {
+      geo.busy = false; paint();
+      if (!quiet) { if (typeof toast === 'function') toast('위치를 받지 못했습니다. 동네를 직접 골라 주시길 바랍니다'); pick(); }
+    }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 30 * 60 * 1000 });
+  }
+  /* 위치 권한을 이미 허락했으면 묻지 않고 저절로(한 번 맞춘 뒤로는 화면을 열 때 한 번만 조용히 다시 맞춤 — 다른 도시로 옮겼을 때) */
+  function autoGeo() {
+    if (geo.tried) return; geo.tried = true;
+    var auto = null, ok = null; try { auto = localStorage.getItem(AKEY); ok = localStorage.getItem(GKEY); } catch (e) {}
+    if (!ok) return;   /* 「위치 허용하고 날씨 보기」를 직접 눌러 동의한 경우에만(2026-11-24 대표 「허용할 때만」) */
+    if (place() && auto !== '1') return;   /* 직접 고른 동네는 그대로 */
+    try {
+      if (navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: 'geolocation' }).then(function (r) { if (r && r.state === 'granted') locate(true); }).catch(function () {});
+    } catch (e) {}
+  }
+
   /* 동네 고르기 */
   function pick() {
     var cur = place();
     var h = '<div class="m-head"><div><h3>동네 선택</h3></div><button class="icon-btn x" data-ww="close" aria-label="닫기">✕</button></div><div class="m-body">' +
-      '<p class="tiny muted" style="margin:0 0 10px;line-height:1.6">가까운 곳을 골라 주시길 바랍니다. 고른 동네는 이 기기에만 저장하며, 위치 정보는 모으지 않습니다.</p>';
+      '<button type="button" class="btn btn-primary" style="width:100%" data-ww="geo">위치 허용하고 날씨 보기</button>' +
+      '<p class="tiny muted" style="margin:8px 0 10px;line-height:1.6">기기 위치로 가장 가까운 도시를 찾아 이 기기에만 저장합니다. 위치는 저장하거나 보내지 않습니다. 직접 고르셔도 됩니다.</p>';
     LIST.forEach(function (g) {
       h += '<div class="tiny" style="margin:12px 0 6px;color:var(--ink-3);font-weight:600">' + esc(g[0]) + '</div><div class="chip-wrap">' + g[1].map(function (c) {
         var on = cur && cur.lat === c[1] && cur.lon === c[2];
         return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-ww="set" data-lat="' + c[1] + '" data-lon="' + c[2] + '">' + esc(c[0]) + '</button>';
       }).join('') + '</div>';
     });
-    if (cur) h += '<div style="margin-top:16px"><button type="button" class="btn btn-line btn-sm" data-ww="clear">고른 동네 삭제</button></div>';
+    if (cur) h += '<div style="margin-top:16px"><button type="button" class="btn btn-line btn-sm" data-ww="clear">' + (function () { try { return localStorage.getItem(GKEY) ? '위치 사용 끄기 · 동네 삭제' : '고른 동네 삭제'; } catch (e) { return '고른 동네 삭제'; } })() + '</button></div>';
     h += '</div>';
     if (typeof openModal === 'function') openModal(h);
   }
@@ -159,15 +199,16 @@
     var el = e.target && e.target.closest ? e.target.closest('[data-ww]') : null; if (!el) return;
     var a = el.getAttribute('data-ww');
     if (a === 'pick') { e.preventDefault(); pick(); }
+    else if (a === 'geo') { e.preventDefault(); locate(false); }
     else if (a === 'close') { e.preventDefault(); if (typeof closeModal === 'function') closeModal(); }
     else if (a === 'set') {
       e.preventDefault();
-      try { localStorage.setItem(KEY, JSON.stringify({ lat: Number(el.getAttribute('data-lat')), lon: Number(el.getAttribute('data-lon')) })); } catch (e2) {}
+      try { localStorage.setItem(KEY, JSON.stringify({ lat: Number(el.getAttribute('data-lat')), lon: Number(el.getAttribute('data-lon')) })); localStorage.removeItem(AKEY); } catch (e2) {}
       st.data = null; if (typeof closeModal === 'function') closeModal(); paint(); load(true);
     }
     else if (a === 'clear') {
       e.preventDefault();
-      try { localStorage.removeItem(KEY); localStorage.removeItem(CKEY); } catch (e3) {}
+      try { localStorage.removeItem(KEY); localStorage.removeItem(CKEY); localStorage.removeItem(AKEY); localStorage.removeItem(GKEY); } catch (e3) {}
       st.data = null; if (typeof closeModal === 'function') closeModal(); paint();
     }
   });
