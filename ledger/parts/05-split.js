@@ -200,7 +200,7 @@
   /* 다른 기기에서도 보기(선택, 2026-11-22 대표 지시 「다른 기기에도 — 사용자 편의 극대화」): 처리방침 12월 16일판 3-3 시행일(PSYNC_FROM)부터,
      이용자가 동의 창에서 「동의하고 켜기」를 누른 경우에만 결제 수단 · 카드 혜택 · 총급여 · 자녀 수를 내 계정(prefs/ledger-private, 본인만)에 저장. 끄면 계정 사본을 지우고 이 기기 것은 둠 */
   var PSYNC_FROM = '2026-12-23';
-  function psyncOpen() { return TODAY >= PSYNC_FROM; }
+  function psyncOpen() { return TODAY >= PSYNC_FROM || !!(window.DS_EARLY && DS_EARLY.on()); }   /* 시험 계정은 날짜 전에도(2026-11-24, datasmith-early.js) */
   function psyncOn() { try { return psyncOpen() && localStorage.getItem('semteo.psync') === '1'; } catch (e) { return false; } }
   function privAdopt(v) {
     if (!psyncOpen()) return;

@@ -95,7 +95,7 @@
   /* 6. 서버 알림을 휴대폰으로(APNs — 2026-11-24 대표 「테스트 기준에서 알림받기 활성화」)
      · 알림 센터에 오는 알림(투약 · 일정 · 함께 쓰기 등)을 휴대폰 알림으로도 받는다. 이용자가 「휴대폰으로도 받기」를 켰을 때만.
      · 휴대폰이 준 알림 토큰만 datasmith_push_subs 에 'apns:토큰' 으로 저장(브라우저 알림과 같은 표 · 같은 「본인 구독만」 규칙). 끄면 지운다. 탈퇴하면 함께 지워짐.
-     · 처리방침 12월 16일판(휴대폰 알림 토큰, 12월 23일부터) 전까지는 시험 계정(최고관리자 · 심사 계정)에만 보인다 — PUSH_ALL 날짜부터 모두. */
+     · 처리방침 12월 16일판(휴대폰 알림 토큰, 12월 23일부터) 전까지는 시험 계정(최고관리자 · 심사 계정 · sql/1247 시험 계정 표)에만 보인다 — PUSH_ALL 날짜부터 모두. */
   var PUSH_ALL = '2026-12-23', REVIEW_H = '639c86ea499f9fb0138bf247efaab18db2415bb6d2afa44fca605301afaaccc3';
   function sbc() { if (window.__dsSb) return window.__dsSb; if (window.sb && window.sb.auth) return window.sb; if (!window.__dsnSb && window.supabase && window.supabase.createClient) { try { window.__dsnSb = window.supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co', 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-'); } catch (e) {} } return window.__dsnSb || null; }
   async function me() { var c = sbc(); if (!c) return null; try { var r = await c.auth.getUser(); return (r && r.data && r.data.user) || null; } catch (e) { return null; } }
@@ -104,6 +104,7 @@
     if (!u) return false;
     var kd = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); if (kd >= PUSH_ALL) return true;
     if ((await sha(String(u.email || '').toLowerCase())) === REVIEW_H) return true;
+    if (window.DS_EARLY) { try { if (await DS_EARLY.check(sbc())) return true; } catch (e) {} }   /* 시험 계정 표(sql/1247) */
     try { var r = await sbc().rpc('datasmith_is_super_admin'); return !!(r && !r.error && r.data === true); } catch (e) { return false; }
   }
   var tokWait = null;
@@ -128,7 +129,7 @@
     var PN = P('PushNotifications'); if (!PN) return 'none';
     var u = await me(); if (!(await pushAllowed(u))) return 'none';
     try { var pr = await PN.requestPermissions(); if (!pr || pr.receive !== 'granted') return 'denied'; } catch (e) { return 'error'; }
-    var tok = await getToken(PN); if (!tok) return 'error';
+    var tok = await getToken(PN); if (!tok) return 'notoken';
     return (await pushSave(u, tok)) ? 'ok' : 'error';
   }
   async function pushOff() {
@@ -152,12 +153,15 @@
     var row = card && card.querySelector('#nt-push-row'), box = card && card.querySelector('#nt-push'), msg = card && card.querySelector('#nt-msg');
     if (!row || !box || !P('PushNotifications')) return;
     var u = await me(); if (!(await pushAllowed(u))) return;
-    box.checked = !!nGet().push; row.hidden = false;
+    var more = card.querySelector('#nt-push-more');
+    function sync() { if (more) more.hidden = !box.checked; }
+    if (more) more.onclick = function () { try { if (window.DS_NOTIF_OPEN) window.DS_NOTIF_OPEN(); } catch (e) {} };
+    box.checked = !!nGet().push; row.hidden = false; sync();
     box.onchange = async function () {
       box.disabled = true;
-      if (box.checked) { var r = await pushOn(); if (r !== 'ok') box.checked = false; msg.textContent = r === 'ok' ? '켰습니다. 알림 센터의 새 알림을 이 휴대폰으로도 보내 드립니다.' : r === 'denied' ? '휴대폰 설정에서 가록 알림을 허용해 주시길 바랍니다.' : '켜지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다.'; }
+      if (box.checked) { msg.textContent = '휴대폰 알림을 켜는 중입니다.'; var r = await pushOn(); if (r !== 'ok') box.checked = false; msg.textContent = r === 'ok' ? '켰습니다. 알림 센터의 새 알림을 이 휴대폰으로도 보내 드립니다.' : r === 'denied' ? '휴대폰 설정에서 가록 알림을 허용해 주시길 바랍니다.' : r === 'notoken' ? '켜지 못했습니다. 앱을 최신 판으로 업데이트한 뒤 다시 해 주시길 바랍니다.' : '켜지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다.'; }
       else { await pushOff(); msg.textContent = '휴대폰으로 받기를 껐습니다.'; }
-      box.disabled = false;
+      box.disabled = false; sync();
     };
   }
   window.DS_NATIVE.mountPush = mountPush;

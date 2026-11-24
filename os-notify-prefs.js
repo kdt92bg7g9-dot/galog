@@ -8,7 +8,8 @@
   "use strict";
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
   var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
-  var VAPID_PUBLIC = 'BHB0raJJKss_mwywRSTJrTFRQUX_LY1vbKGlwRgOoPavLgAm6JIw__MIF3Ttb-YVkwAEBJIfNkis9u8xOxWY5J4';
+  var VAPID_PUBLIC = 'BK9fhbfED2DhYQlpg_WBb63ClvY-aOzhc37drsww_k8MEE0_z-toV9aBVqF0uwBDetSHQvKtRiDyk5AULdOUhZo';   /* 2026-11-24: 2026-11-12 에 바뀐 새 키로 맞춤(예전 키로 켜면 알림이 오지 않았음 — datasmith-webpush.js · notify-run 과 같은 값) */
+  var APP = /GalogApp\//.test(navigator.userAgent || '');   /* 아이폰 · 안드로이드 앱: 브라우저 푸시 대신 「휴대폰 알림」 카드 */
   var SVC_NAME = { asset: '장부', pet: '돌봄', cv: '이력서', workout: '스포츠', envelope: '경조사 (Envelope)', business: '매출·손익 (Business)', project: '계획서 (Project)', os: '공통' };
   /* 2026-11-17 대표 지시: 알림 종류가 늘어도 화면이 길어지지 않게 — 서비스마다 상자 하나, 누르면 펼침. 순서는 A·P·C·W·E·B → 계획서 → 공통 */
   var SVC_ORDER = ['asset', 'pet', 'cv', 'workout', 'envelope', 'business', 'project', 'os'];
@@ -126,8 +127,10 @@
     var h = '<section style="border:1px solid rgba(244,243,239,.16);border-radius:14px;background:#121214;color:#F4F3EF;padding:0;margin:18px 0;font-family:\'Pretendard Variable\',Pretendard,system-ui,sans-serif">'
       + '<details id="np-sec"' + (secOpen ? ' open' : '') + '><summary class="np-sum"><span><b>알림 받기 설정</b><small>받고 싶은 알림만 고릅니다 · 바꾸면 바로 저장됩니다 <span id="np-status" style="margin-left:4px"></span></small></span><i aria-hidden="true">›</i></summary>'
       + '<div class="np-body">'
-      + '<div class="np-push"><div><b>브라우저 푸시</b><small>푸시·이메일은 아래에서 알림별로 켠 경우에만 보냅니다.</small></div>'
-      + '<button id="np-push" type="button">푸시 켜기</button></div><div class="np-grid">';
+      + (APP ? '<div class="np-push"><div><b>휴대폰 알림</b><small>위 「휴대폰 알림」 카드에서 켠 뒤, 아래에서 알림별로 「푸시」를 고릅니다.</small></div>'
+        + '<button id="np-goapp" type="button">켜는 곳</button></div><div class="np-grid">'
+      : '<div class="np-push"><div><b>브라우저 푸시</b><small>푸시·이메일은 아래에서 알림별로 켠 경우에만 보냅니다.</small></div>'
+      + '<button id="np-push" type="button">푸시 켜기</button></div><div class="np-grid">');
     svcs.forEach(function (s) {
       var on = svcOn(s);
       var cats = [], seenC = {};
@@ -184,6 +187,9 @@
         saveMany(keys).then(render);
       });
     });
+    var ga = document.getElementById('np-goapp');
+    if (ga) ga.addEventListener('click', function () { var c = document.getElementById('notify-card'); if (c) try { c.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {} });
+    window.DS_NOTIF_OPEN = function () { secOpen = true; var d = document.getElementById('np-sec'); if (d) d.open = true; try { root.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {} };
     var pb = document.getElementById('np-push');
     if (pb) pb.addEventListener('click', async function () {
       if (!('serviceWorker' in navigator) || !('PushManager' in window)) { alert('이 브라우저는 푸시를 지원하지 않습니다. 서비스 안 알림은 그대로 받을 수 있습니다.'); return; }

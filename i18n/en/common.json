@@ -5937,5 +5937,10 @@
  "고정비 넷플릭스 17,000원 매달 15일": "=",
  "고정비 추가 창 — 이름 · 금액 · 결제일을 채워 둡니다": "Fixed cost form — fills in the name, amount and billing day",
  "매달 나가는 돈은 고정비로(캘린더 반복 일정도 고를 수 있음)": "Monthly bills become fixed costs (a repeating calendar event is also offered)",
- "휴대폰으로 받기를 껐습니다.": "Turned off phone alerts."
+ "휴대폰으로 받기를 껐습니다.": "Turned off phone alerts.",
+ "받을 알림 고르기 ›": "Choose which alerts ›",
+ "휴대폰 알림을 켜는 중입니다.": "Turning on phone alerts.",
+ "켜지 못했습니다. 앱을 최신 판으로 업데이트한 뒤 다시 해 주시길 바랍니다.": "Couldn't turn it on. Please update the app to the latest version and try again.",
+ "<div class=\"np-push\"><div><b>휴대폰 알림</b><small>위 「휴대폰 알림」 카드에서 켠 뒤, 아래에서 알림별로 「푸시」를 고릅니다.</small></div>": "<div class=\"np-push\"><div><b>Phone alerts</b><small>Turn them on in the Phone alerts card above, then pick Push for each alert below.</small></div>",
+ "<button id=\"np-goapp\" type=\"button\">켜는 곳</button></div><div class=\"np-grid\">": "<button id=\"np-goapp\" type=\"button\">Turn on</button></div><div class=\"np-grid\">"
 }

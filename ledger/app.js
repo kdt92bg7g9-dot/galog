@@ -1640,7 +1640,7 @@
   /* 다른 기기에서도 보기(선택, 2026-11-22 대표 지시 「다른 기기에도 — 사용자 편의 극대화」): 처리방침 12월 16일판 3-3 시행일(PSYNC_FROM)부터,
      이용자가 동의 창에서 「동의하고 켜기」를 누른 경우에만 결제 수단 · 카드 혜택 · 총급여 · 자녀 수를 내 계정(prefs/ledger-private, 본인만)에 저장. 끄면 계정 사본을 지우고 이 기기 것은 둠 */
   var PSYNC_FROM = '2026-12-23';
-  function psyncOpen() { return TODAY >= PSYNC_FROM; }
+  function psyncOpen() { return TODAY >= PSYNC_FROM || !!(window.DS_EARLY && DS_EARLY.on()); }   /* 시험 계정은 날짜 전에도(2026-11-24, datasmith-early.js) */
   function psyncOn() { try { return psyncOpen() && localStorage.getItem('semteo.psync') === '1'; } catch (e) { return false; } }
   function privAdopt(v) {
     if (!psyncOpen()) return;
@@ -4926,6 +4926,7 @@
       var u = s.data.session.user || {}, md = u.user_metadata || {};
       UID = u.id; ME.email = u.email || ''; ME.name = String(md.display_name || md.full_name || md.name || ME.email.split('@')[0] || '');
       $('acBtn').textContent = initial();
+      try { if (window.DS_EARLY) { window.addEventListener('ds-early', function () { try { render(); } catch (e) {} }); DS_EARLY.check(sb); } } catch (e) {}   /* 12월 기능 시험 계정(2026-11-24) */
       /* 빨간 점은 화면에 보이는 안 읽은 알림만 셉니다 — 감춘 예전 알림(체험 · 플랜 등)까지 세어 점만 뜨고 목록은 비던 것(2026-11-20 대표 지적, global-nav POP_OLD 와 같은 기준) */
       try { sb.rpc('my_notifications').then(function (r) { if ((r && !r.error ? (r.data || []) : []).filter(function (n) { return !n.read_at && !/칭호|크레딧|공방|챌린지|이용 권한이 추가됐습니다|무료 체험|체험이 (시작|끝)|DATASMITH에 오신 것을 환영|플랜/.test(String(n.title || '')) && !/^\/(workshop|community)(\/|$)/.test(String(n.href || '')); }).length > 0) $('bellDot').hidden = false; }, function () {}); } catch (e2) {}
       applyColors();

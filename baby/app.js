@@ -643,7 +643,10 @@
      · 각자 자기 줄에만 쓰고, 받는 쪽이 합칩니다. 내 기록장에 대한 상대의 수정은 내가 「함께 기록」을 준 사람 것만 받습니다.
      · 끄면 계정에 저장된 내 육아 기록을 지우고(처리방침대로), 이 기기의 기록은 그대로 둡니다. */
   var SYNC_FROM = '2026-12-20', CONSENT_V = 'baby-2026-12-16';
-  function syncOpen() { return TODAY >= SYNC_FROM; }
+  /* 시험 계정은 날짜 전에도(2026-11-24 대표 — datasmith-early.js · sql/1247, 서버도 같은 기준으로 막음) */
+  function syncOpen() { return TODAY >= SYNC_FROM || !!(window.DS_EARLY && DS_EARLY.on()); }
+  window.addEventListener('ds-early', function () { try { render(); syncBoot(); } catch (e) {} });
+  setTimeout(function () { try { if (window.DS_EARLY && sb()) DS_EARLY.check(sb()); } catch (e) {} }, 1500);
   var LASTH = null, SY = { up: null, busy: false, partners: [], links: null, err: '' };
   function hk(o) { var c = {}; for (var k in o) if (k !== 'u' && k !== 'photo' && k !== 'mode' && k !== 'ownName') c[k] = o[k]; return JSON.stringify(c); }
   function rebase() { LASTH = {}; D.ev.forEach(function (e) { LASTH['e:' + e.id] = hk(e); }); D.kids.forEach(function (k) { LASTH['k:' + k.id] = hk(k); }); }
@@ -712,8 +715,9 @@
     } catch (e) { SY.err = ERRMSG(e, '함께 쓰는 기록을 불러오지 못했습니다'); }
     SY.busy = false;
   }
+  var SYBOOT = false;
   function syncBoot() {
-    if (!syncOpen() || !(D.sync && D.sync.on)) return;
+    if (SYBOOT || !syncOpen() || !(D.sync && D.sync.on)) return; SYBOOT = true;
     syncPull(true); setInterval(function () { if (!document.hidden) syncPull(true); }, 60000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) syncPull(true); });
   }

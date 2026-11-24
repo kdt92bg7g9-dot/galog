@@ -1,3 +1,7 @@
+## v3.53.453 — Notification settings fixes (2026-11-24)
+
+- Fixed an issue where turning on browser alerts in My account notification settings did not deliver alerts. If you turned them on before, please turn them on again.
+
 ## v3.53.452 — Getting iPhone app alerts ready (2026-11-24)
 
 - We are getting ready to deliver Notification Center alerts as phone notifications in the iPhone app.
