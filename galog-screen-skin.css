@@ -1,0 +1,101 @@
+/* Galog visual refresh only. Existing markup, state, handlers and storage remain untouched. */
+:root {
+  --galog-card-shadow: 0 5px 18px rgba(48, 35, 24, .045), 0 16px 32px -26px rgba(48, 35, 24, .18);
+  --galog-card-radius: 18px;
+  --galog-control-radius: 12px;
+}
+
+/* Shared surfaces across the service screens. Each service keeps its existing accent token. */
+/* This file is linked only by the active Galog product screens. */
+.card, .panel, .tile, .seccard, .kpi, .post, .cp-wrap a.opt {
+  border-radius: var(--galog-card-radius);
+  border-color: var(--u-hair, var(--hair, rgba(31, 27, 22, .12)));
+  background-color: var(--u-surf, var(--surf, #FBF8F2));
+  box-shadow: var(--galog-card-shadow);
+}
+
+.card, .post, .panel, .tile, .seccard, .kpi {
+  color: var(--u-ink, var(--ink, #1F1B16));
+}
+
+/* Consistent tap size and corners; selectors only change appearance and hit area. */
+.btn, .btn-primary, .btn-line, .btn-ghost, .btn.pri, .btn.sp,
+.ds-btn, .iconb, .icon-btn, .cm-tabs button, .tabs button, .ds-tabs button {
+  border-radius: var(--galog-control-radius);
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color .16s ease, border-color .16s ease, box-shadow .16s ease, transform .12s ease;
+}
+
+.btn, .btn-primary, .btn-line, .btn-ghost, .btn.pri, .btn.sp, .ds-btn {
+  min-height: 46px;
+}
+
+.btn:active, .btn-primary:active, .btn-line:active, .btn-ghost:active,
+.btn.pri:active, .btn.sp:active, .ds-btn:active, .iconb:active, .icon-btn:active {
+  transform: scale(.985);
+}
+
+input:not([type=checkbox]):not([type=radio]), select, textarea,
+.in, .sel, .input, .cm-compose {
+  border-radius: var(--galog-control-radius);
+  font-size: max(16px, 1em);
+}
+
+input:focus-visible, select:focus-visible, textarea:focus-visible,
+.in:focus-visible, .sel:focus-visible, .input:focus-visible, .cm-compose:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--u-acc, var(--gold, #A8432F)) 24%, transparent);
+  outline-offset: 1px;
+  border-color: var(--u-acc, var(--gold, #A8432F));
+}
+
+/* Selected states use the service's own accent. */
+.tabs button[aria-selected="true"], .ds-tabs button[aria-selected="true"],
+.cm-tabs button[aria-selected="true"], .seg button[aria-pressed="true"] {
+  border-color: var(--u-acc, var(--gold, #A8432F));
+  background-color: var(--u-acc, var(--gold, #A8432F));
+  color: var(--u-on, var(--goldink, #FFFDF8));
+}
+
+/* The home service chooser retains its existing choices and handlers. */
+html[data-ds-hfold="1"] #ds-pick button.pk {
+  min-height: 70px;
+  border-radius: 18px;
+  background: var(--u-surf, #FBF8F2);
+  box-shadow: var(--galog-card-shadow);
+}
+html[data-ds-hfold="1"] #ds-pick button.pk:active { transform: scale(.99); }
+html[data-ds-hfold="1"] #ds-pick h1 { letter-spacing: -.045em; }
+
+/* Care entry links keep their current destinations and meaning. */
+.cp-wrap a.opt {
+  min-height: 88px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  color: var(--u-ink, var(--ink, #1F1B16));
+  text-decoration: none;
+}
+
+/* Pet profile and baby profile surfaces use the same spacing and typography scale. */
+html[data-ds-service="pet"] #view .pet-hero,
+html[data-semteo] #app .bb-hero {
+  border-radius: var(--galog-card-radius);
+}
+html[data-ds-service="pet"] #view .pet-hero .nm,
+html[data-semteo] #app .bb-hero b {
+  letter-spacing: -.035em;
+}
+
+@media (max-width: 520px) {
+  .card, .panel, .tile, .seccard, .kpi, .post { border-radius: 16px; }
+  .card, .post, .panel { padding: 15px; }
+  .cm-tabs button { min-height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn, .btn-primary, .btn-line, .btn-ghost, .btn.pri, .btn.sp,
+  .ds-btn, .iconb, .icon-btn, .cm-tabs button, .tabs button, .ds-tabs button {
+    transition: none;
+  }
+}
