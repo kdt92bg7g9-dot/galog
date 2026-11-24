@@ -438,7 +438,7 @@ html[data-ds-service="pet"] #view .sf-actions-content .sf-big { min-height: 72px
 .cp-wrap a.opt:active { transform: scale(.99); }
 .cp-wrap a.opt i { width: 54px !important; height: 54px !important; border-radius: 16px !important; }
 .cp-wrap a.opt b { font-size: 18px !important; letter-spacing: -.025em; }
-.sheet .sh-h { position: sticky; top: -12px; z-index: 2; padding: 6px 0; background: var(--u-surf); }
+.sheet .sh-h { position: sticky; top: -12px; z-index: 2; padding-block: 6px; background: var(--u-surf); }   /* 좌우 여백은 각 화면 것 그대로(2026-11-24 — 장부 창 제목이 왼쪽 끝에 붙던 것) */
 .sheet .sh-f .btn, .sheet > .btn:last-child { min-height: 54px; }
 .sheet .fld { gap: 8px; }
 .sheet .fld label { line-height: 1.45; }

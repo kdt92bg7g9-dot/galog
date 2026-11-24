@@ -1,3 +1,7 @@
+## v3.53.459 — Ledger screen fixes (2026-11-24)
+
+- The one-line box is back at the top of the ledger dashboard, and window titles no longer touch the screen edge.
+
 ## v3.53.458 — App sign-in screen fix (2026-11-24)
 
 - Fixed a button that briefly appeared on the iPhone app sign-in screen.
