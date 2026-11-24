@@ -1,3 +1,7 @@
+## v3.53.460 — Ledger header position (2026-11-24)
+
+- On phones, the ledger logo and buttons no longer sit against the status bar.
+
 ## v3.53.459 — Ledger screen fixes (2026-11-24)
 
 - The one-line box is back at the top of the ledger dashboard, and window titles no longer touch the screen edge.
