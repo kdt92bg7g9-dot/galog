@@ -384,6 +384,35 @@ html[data-ds-service="pet"] #view .sf-todo { padding: 17px; border-radius: 19px;
 html[data-ds-service="pet"] #view .sf-do .sf-big { min-height: 104px; border-radius: 16px; }
 html[data-ds-service="pet"] #view .sf-do .sf-big .sf-ico { border-radius: 14px; }
 html[data-ds-service="pet"] #view .sf-recent ul { border-radius: 16px; }
+html[data-ds-service="pet"] #view .sf-home-actions {
+  display: flex;
+  gap: 10px;
+  margin: 12px 0;
+}
+html[data-ds-service="pet"] #view .sf-home-actions .btn { min-height: 48px; flex: 1; }
+html[data-ds-service="pet"] #view .sf-actions {
+  margin-top: 14px;
+  overflow: hidden;
+  border: 1px solid var(--u-hair);
+  border-radius: var(--galog-card-radius);
+  background: var(--u-surf);
+  box-shadow: var(--galog-card-shadow);
+}
+html[data-ds-service="pet"] #view .sf-actions > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 54px;
+  padding: 0 17px;
+  cursor: pointer;
+  list-style: none;
+}
+html[data-ds-service="pet"] #view .sf-actions > summary::-webkit-details-marker { display: none; }
+html[data-ds-service="pet"] #view .sf-actions > summary b { font-size: 15px; }
+html[data-ds-service="pet"] #view .sf-actions[open] > summary { border-bottom: 1px solid var(--u-hair); }
+html[data-ds-service="pet"] #view .sf-actions-content { padding: 12px 14px 14px; }
+html[data-ds-service="pet"] #view .sf-actions-content .sf-do { gap: 9px; }
+html[data-ds-service="pet"] #view .sf-actions-content .sf-big { min-height: 72px; border-radius: 14px; }
 
 /* Care landing and record sheets: clear choices, labels and one-hand save targets. */
 .cp-wrap {
