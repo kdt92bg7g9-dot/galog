@@ -1,3 +1,7 @@
+## v3.53.452 — Getting iPhone app alerts ready (2026-11-24)
+
+- We are getting ready to deliver Notification Center alerts as phone notifications in the iPhone app.
+
 ## v3.53.451 — Sort out leftover money (2026-11-24)
 
 - Move what's left after last month's income and spending into cash, investments or savings, or leave it as is.

@@ -4,7 +4,7 @@
    · 가록 밖 주소(다른 사이트 · 메일 · 전화 말고 http 링크)는 앱 안에서 열지 않고 휴대폰 기본 브라우저(Safari 등)로 연다(Browser)
    · 공유 단추가 휴대폰 공유 창을 쓰도록 navigator.share 가 없을 때 채움(Share)
    · 단추를 길게 눌렀을 때 뜨는 글자 선택 · 미리보기 메뉴를 막아 앱처럼 동작
-   서버로 보내는 것은 없다(처리방침 변경 없음). */
+   서버로 보내는 것은 6번(휴대폰 알림 토큰 — 이용자가 켰을 때만)뿐이다. */
 (function () {
   'use strict';
   if (window.DS_NATIVE || !/GalogApp\//.test(navigator.userAgent || '')) return;
@@ -91,6 +91,76 @@
     d.onchange = apply; md.onchange = apply; at.onchange = function () { if (d.checked) apply(); };
   }
   window.DS_NATIVE.mountNotify = mountNotify; window.DS_NATIVE.resync = resync;
+
+  /* 6. 서버 알림을 휴대폰으로(APNs — 2026-11-24 대표 「테스트 기준에서 알림받기 활성화」)
+     · 알림 센터에 오는 알림(투약 · 일정 · 함께 쓰기 등)을 휴대폰 알림으로도 받는다. 이용자가 「휴대폰으로도 받기」를 켰을 때만.
+     · 휴대폰이 준 알림 토큰만 datasmith_push_subs 에 'apns:토큰' 으로 저장(브라우저 알림과 같은 표 · 같은 「본인 구독만」 규칙). 끄면 지운다. 탈퇴하면 함께 지워짐.
+     · 처리방침 12월 16일판(휴대폰 알림 토큰, 12월 23일부터) 전까지는 시험 계정(최고관리자 · 심사 계정)에만 보인다 — PUSH_ALL 날짜부터 모두. */
+  var PUSH_ALL = '2026-12-23', REVIEW_H = '639c86ea499f9fb0138bf247efaab18db2415bb6d2afa44fca605301afaaccc3';
+  function sbc() { if (window.__dsSb) return window.__dsSb; if (window.sb && window.sb.auth) return window.sb; if (!window.__dsnSb && window.supabase && window.supabase.createClient) { try { window.__dsnSb = window.supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co', 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-'); } catch (e) {} } return window.__dsnSb || null; }
+  async function me() { var c = sbc(); if (!c) return null; try { var r = await c.auth.getUser(); return (r && r.data && r.data.user) || null; } catch (e) { return null; } }
+  async function sha(t) { try { var b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [].map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); } catch (e) { return ''; } }
+  async function pushAllowed(u) {
+    if (!u) return false;
+    var kd = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); if (kd >= PUSH_ALL) return true;
+    if ((await sha(String(u.email || '').toLowerCase())) === REVIEW_H) return true;
+    try { var r = await sbc().rpc('datasmith_is_super_admin'); return !!(r && !r.error && r.data === true); } catch (e) { return false; }
+  }
+  var tokWait = null;
+  function getToken(PN) {
+    return new Promise(function (res) {
+      var done = false, hs = [];
+      function fin(v) { if (done) return; done = true; hs.forEach(function (h) { try { h.remove(); } catch (e) {} }); res(v); }
+      try { Promise.resolve(PN.addListener('registration', function (t) { fin(t && t.value); })).then(function (h) { hs.push(h); }); } catch (e) {}
+      try { Promise.resolve(PN.addListener('registrationError', function () { fin(null); })).then(function (h) { hs.push(h); }); } catch (e) {}
+      setTimeout(function () { try { PN.register(); } catch (e) { fin(null); } }, 50);
+      setTimeout(function () { fin(null); }, 15000);
+    });
+  }
+  async function pushSave(u, tok) {
+    var c = sbc(); if (!c || !u || !tok) return false;
+    var r = await c.from('datasmith_push_subs').upsert({ user_id: u.id, endpoint: 'apns:' + tok, p256dh: 'ios', auth_key: null });
+    if (r.error) return false;
+    try { await c.from('datasmith_notif_prefs').upsert(['os', 'asset', 'pet', 'cv', 'business', 'workout', 'envelope'].map(function (sv) { return { user_id: u.id, service: sv, category: '*', event_key: '*', in_app_enabled: true, push_enabled: true, email_enabled: false }; }), { onConflict: 'user_id,service,category,event_key', ignoreDuplicates: true }); } catch (e) {}
+    var o = nGet(); o.push = true; o.pushTok = tok; o.pushUid = u.id; nSet(o); return true;
+  }
+  async function pushOn() {
+    var PN = P('PushNotifications'); if (!PN) return 'none';
+    var u = await me(); if (!(await pushAllowed(u))) return 'none';
+    try { var pr = await PN.requestPermissions(); if (!pr || pr.receive !== 'granted') return 'denied'; } catch (e) { return 'error'; }
+    var tok = await getToken(PN); if (!tok) return 'error';
+    return (await pushSave(u, tok)) ? 'ok' : 'error';
+  }
+  async function pushOff() {
+    var o = nGet(), c = sbc();
+    if (o.pushTok && c) { try { await c.from('datasmith_push_subs').delete().eq('endpoint', 'apns:' + o.pushTok); } catch (e) {} }
+    o.push = false; delete o.pushTok; delete o.pushUid; nSet(o);
+    try { var PN = P('PushNotifications'); if (PN && PN.unregister) await PN.unregister(); } catch (e) {}
+  }
+  /* 알림을 누르면 그 화면으로(가록 안 주소만) */
+  try { var PN0 = P('PushNotifications'); if (PN0 && PN0.addListener) PN0.addListener('pushNotificationActionPerformed', function (ev) { var d = (ev && ev.notification && ev.notification.data) || {}, g = String(d.go || ''); if (/^\/[a-z]/i.test(g) && !/^\/\//.test(g)) location.href = g; }); } catch (e) {}
+  /* 켜 둔 휴대폰이면 앱을 열 때 토큰을 다시 받아 맞춤(토큰이 바뀌거나 다른 계정으로 로그인한 경우) */
+  setTimeout(async function () {
+    var o = nGet(), PN = P('PushNotifications'); if (!o.push || !PN) return;
+    try { var ps = await PN.checkPermissions(); if (!ps || ps.receive !== 'granted') return; } catch (e) { return; }
+    var u = await me(); if (!u) return;
+    if (!(await pushAllowed(u))) return;
+    var tok = await getToken(PN); if (!tok) return;
+    if (tok !== o.pushTok || u.id !== o.pushUid) { var c = sbc(); if (o.pushTok && c && tok !== o.pushTok) { try { await c.from('datasmith_push_subs').delete().eq('endpoint', 'apns:' + o.pushTok); } catch (e) {} } await pushSave(u, tok); }
+  }, 6000);
+  async function mountPush(card) {
+    var row = card && card.querySelector('#nt-push-row'), box = card && card.querySelector('#nt-push'), msg = card && card.querySelector('#nt-msg');
+    if (!row || !box || !P('PushNotifications')) return;
+    var u = await me(); if (!(await pushAllowed(u))) return;
+    box.checked = !!nGet().push; row.hidden = false;
+    box.onchange = async function () {
+      box.disabled = true;
+      if (box.checked) { var r = await pushOn(); if (r !== 'ok') box.checked = false; msg.textContent = r === 'ok' ? '켰습니다. 알림 센터의 새 알림을 이 휴대폰으로도 보내 드립니다.' : r === 'denied' ? '휴대폰 설정에서 가록 알림을 허용해 주시길 바랍니다.' : '켜지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다.'; }
+      else { await pushOff(); msg.textContent = '휴대폰으로 받기를 껐습니다.'; }
+      box.disabled = false;
+    };
+  }
+  window.DS_NATIVE.mountPush = mountPush;
 
   /* 4. 단추 길게 누르기 메뉴 막기(입력 칸 · 글은 그대로) */
   try { var s = document.createElement('style'); s.textContent = 'button,a,[role=button],.chip,.pill,.btn{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}'; (document.head || document.documentElement).appendChild(s); } catch (e) {}

@@ -1,3 +1,8 @@
+## v3.53.452 (2026-11-24)
+- 아이폰 앱 서버 알림(APNs, 대표 「테스트 기준에서 알림받기 활성화」): 내 계정 「휴대폰 알림」 카드에 「알림 센터 알림도 휴대폰으로 받기」(시험 계정 — 최고관리자 · 심사 계정만, 2026-12-23 부터 모두 · 처리방침 12월 16일판 「휴대폰 알림 토큰」과 맞춤). 켜면 휴대폰 알림 권한 → 토큰을 datasmith_push_subs 에 'apns:토큰'(p256dh='ios')으로 저장(새 SQL 없음 · 기존 「본인 구독만」 규칙), 끄면 삭제, 앱을 열 때 토큰이 바뀌었으면 다시 맞춤. 알림을 누르면 그 화면(go)으로.
+- 앱 껍데기: AppDelegate 토큰 넘기기 · App.entitlements(aps-environment production) · CODE_SIGN_ENTITLEMENTS. 새 빌드(Codemagic)가 있어야 동작.
+- 서버 notify-run(운영 배포 v13): 'apns:' 줄은 Apple 로 보냄(ES256 토큰 · 운영 주소, BadDeviceToken 이면 시험 주소), 410 · Unregistered 는 줄 삭제. 비밀값 APNS_KEY_P8(대표가 직접 넣음) 없으면 앱 알림만 건너뜀.
+
 ## v3.53.451 (2026-11-24, 대표 「수입 · 지출 차액을 어떻게 할지 묻기(현금 · 투자) · 그 뒤 지출은 현금에서 뺄지 묻고 다음부터 묻지 않기 체크 · 설정에서 해제」)
 - 장부(06-goal.js 끝): 남은 돈 정리 — 지난달 「나」의 myIncome − mySpend(고정 수입 · 고정비 포함)가 남고 아직 정하지 않았으면 대시보드 「○월 남은 돈」 카드(surCard), 설정 「남은 돈 정리」(surSetCard). 창: 금액 · 현금으로 모으기 / 투자로 옮기기 / 저축(예금)으로 옮기기 / 그대로 두기 · 넣을 자산(있는 것 또는 새로) → 「이대로 저장」. prefs/ledger-surplus {done, cash, deduct}.
 - 지출 저장 때(할부 제외) 모아 둔 현금이 있으면 「이 지출을 뺄까요?」(빼기 · 빼지 않기 · 「다음부터 묻지 않기」 → deduct always/never), 설정에서 매번 묻기 · 늘 빼기 · 빼지 않기. 뺀 지출은 book.cashFrom 으로 이어 두고, 그 지출을 지우면 현금에 되돌림. help/ledger.js surplus · qa-crud ledger_more 8단계(통과 29/29).

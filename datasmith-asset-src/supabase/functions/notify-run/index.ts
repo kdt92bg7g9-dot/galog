@@ -20,6 +20,44 @@ const MAIL_FROM = Deno.env.get('MAIL_FROM_NAME') || 'DATASMITH';
 /* 공개 키는 화면(datasmith-webpush.js)의 VAPID 와 같은 값이어야 합니다 */
 const VAPID_PUB = 'BK9fhbfED2DhYQlpg_WBb63ClvY-aOzhc37drsww_k8MEE0_z-toV9aBVqF0uwBDetSHQvKtRiDyk5AULdOUhZo';
 const VAPID_SUBJ = 'mailto:admin@datasmith.co.kr';
+/* 휴대폰 앱 알림(APNs, 2026-11-24): datasmith_push_subs 의 endpoint 가 'apns:토큰' 인 줄은 Apple 로 보냅니다.
+   · 비밀값 APNS_KEY_P8 = Apple 개발자 화면에서 받은 .p8 파일 내용 전체(대표가 Supabase 비밀값 화면에 직접 넣음 — 저장소 · 대화에 적지 않음). 없으면 앱 알림만 건너뜀.
+   · 키 ID · 팀 ID 는 비밀이 아니라 기본값으로 둠(바꾸면 APNS_KEY_ID · APNS_TEAM_ID 비밀값으로). 시험 빌드(TestFlight)는 운영 주소로 가고, 운영에서 BadDeviceToken 이면 시험 주소(sandbox)로 한 번 더 */
+const APNS_P8 = (Deno.env.get('APNS_KEY_P8') || '').trim();
+const APNS_KID = Deno.env.get('APNS_KEY_ID') || 'YMFHZ6M5Z9';
+const APNS_TEAM = Deno.env.get('APNS_TEAM_ID') || '7DY9HSLH73';
+const APNS_TOPIC = 'kr.galog.app';
+let apnsJwt = '', apnsAt = 0, apnsKey = null;
+const b64u = (buf) => { let t = ''; const a = new Uint8Array(buf); for (let i = 0; i < a.length; i++) t += String.fromCharCode(a[i]); return btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+async function apnsToken() {
+  if (apnsJwt && Date.now() - apnsAt < 40 * 60e3) return apnsJwt;
+  if (!apnsKey) {
+    const pem = APNS_P8.replace(/-----[^-]+-----/g, '').replace(/\s+/g, '');
+    const der = Uint8Array.from(atob(pem), (c) => c.charCodeAt(0));
+    apnsKey = await crypto.subtle.importKey('pkcs8', der, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  }
+  const enc = new TextEncoder();
+  const data = b64u(enc.encode(JSON.stringify({ alg: 'ES256', kid: APNS_KID }))) + '.' + b64u(enc.encode(JSON.stringify({ iss: APNS_TEAM, iat: Math.floor(Date.now() / 1000) })));
+  const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, apnsKey, enc.encode(data));
+  apnsJwt = data + '.' + b64u(sig); apnsAt = Date.now(); return apnsJwt;
+}
+/* 반환: 'ok' | 'gone'(토큰이 더 이상 쓰이지 않음 — 줄 삭제) | 'err:사유' */
+async function apnsSend(token, msg) {
+  const body = JSON.stringify({ aps: { alert: { title: msg.title, body: msg.body }, sound: 'default' }, go: msg.url });
+  for (const host of ['api.push.apple.com', 'api.sandbox.push.apple.com']) {
+    const r = await fetch('https://' + host + '/3/device/' + token, { method: 'POST', body, headers: {
+      authorization: 'bearer ' + (await apnsToken()), 'apns-topic': APNS_TOPIC, 'apns-push-type': 'alert', 'apns-priority': '10',
+      'apns-expiration': String(Math.floor(Date.now() / 1000) + 6 * 3600) } });
+    if (r.ok) return 'ok';
+    const j = await r.json().catch(() => ({}));
+    const why = String((j && j.reason) || r.status);
+    if (r.status === 400 && why === 'BadDeviceToken' && host === 'api.push.apple.com') continue;
+    if (r.status === 410 || why === 'BadDeviceToken' || why === 'Unregistered') return 'gone';
+    if (r.status === 403) apnsJwt = '';
+    return 'err:' + why;
+  }
+  return 'gone';
+}
 
 // ── 알림 메일 양식: 서비스·종류에 맞는 제목과 본문 ──
 const SVC_LABEL = { asset: "Asset", pet: "Pet", cv: "CV", business: "Business", workout: "Workout", envelope: "Envelope", os: "내 계정" };
@@ -149,9 +187,22 @@ Deno.serve(async (req: Request) => {
             if (!agreed) { send = false; patch.pushed_at = new Date().toISOString(); summary.push_mkt_skipped = (summary.push_mkt_skipped || 0) + 1; }
             else if (kh >= 21 || kh < 8) { send = false; summary.push_night_deferred = (summary.push_night_deferred || 0) + 1; }
           }
-          if (send && VAPID_PRIV) {
+          if (send && (VAPID_PRIV || APNS_P8)) {
             const { data: subs } = await sb.from((P + "push_subs")).select("*").eq("user_id", n.user_id);
             for (const s of subs || []) {
+              if (String(s.endpoint).indexOf("apns:") === 0) {   /* 휴대폰 앱 알림 */
+                if (!APNS_P8) { summary.apns_nokey = true; continue; }
+                try {
+                  const mk = !!MARKETING[svc + ":" + evt];
+                  const u0 = n.url || n.href || "/";
+                  const r = await apnsSend(String(s.endpoint).slice(5), { title: (mk ? "(광고) " : "") + (n.title || "가록"), body: (n.body || "") + (mk ? "\n수신 거부: 내 계정 › 알림 설정" : ""), url: /^\//.test(u0) ? u0 : "/" });
+                  if (r === "ok") summary.apns_sent = (summary.apns_sent || 0) + 1;
+                  else if (r === "gone") { await sb.from((P + "push_subs")).delete().eq("endpoint", s.endpoint); summary.apns_gone = (summary.apns_gone || 0) + 1; }
+                  else { summary.apns_err = (summary.apns_err || 0) + 1; summary.apns_err_code = r.slice(0, 60); }
+                } catch (e) { summary.apns_err = (summary.apns_err || 0) + 1; summary.apns_err_code = String((e && e.message) || e).slice(0, 80); }
+                continue;
+              }
+              if (!VAPID_PRIV) continue;
               try {
                 await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth_key } }, JSON.stringify(MARKETING[svc + ":" + evt] ? { title: "(광고) " + (n.title || "DATASMITH"), body: (n.body || "") + "\n수신 거부: DATASMITH 내 계정 › 알림 설정", url: n.url || n.href || "/" } : { title: n.title || "DATASMITH", body: n.body || "", url: n.url || n.href || "/" }), { TTL: 6 * 3600 });
                 summary.push_sent = (summary.push_sent || 0) + 1;
@@ -161,7 +212,7 @@ Deno.serve(async (req: Request) => {
               }
             }
             patch.pushed_at = new Date().toISOString(); summary.push++;
-          } else if (send && !VAPID_PRIV) summary.push_nokey = true;
+          } else if (send) summary.push_nokey = true;
         } catch (e) { summary.fail++; summary.push_setup_err = String((e && e.message) || e).slice(0, 120); }
       }
       if (Object.keys(patch).length) await sb.from((P + "notifications")).update(patch).eq("id", n.id);
