@@ -51,7 +51,7 @@
   }
   /* 이미 아는 낱말(분류에 쓰는 모든 낱말)은 오타로 고치지 않습니다 — 「주유」를 「우유」로 바꾸는 식의 잘못 고침 방지(v3.50.0) */
   /* 그대로 두는 낱말(고칠 대상도 아니고, 다른 낱말로 고치지도 않음) — 「배달」→「매달」, 「사기」→「사과」, 「보리」→「보기」 같은 잘못 고침 방지 */
-  var KEEP = ['추가', '구독', '구독료', '고정비', '구청', '시청', '군청', '도청', '주민센터', '케이스', '숙박', '해지', '의자', '해약', '취소', '공유', '초대', '입고', '출고', '폐기', '사용', '소진', '알러지', '알레르기', '검사', '고정비', '엑셀', '주소록', '번역', '영어', '영문', '청첩장', '공동', '이전', '주사', '백일해', '출산', '출생', '육아', '아기', '예방', '신고', '준비', '계획', '계획서', '배달', '배송', '택배', '발달', '매장', '매일', '피곤', '배당', '계단', '개발', '대출', '매출', '택시', '배터리', '배추', '배우', '배구', '개업', '계약', '세탁', '미팅', '회의', '회식', '일정', '이번', '내일', '모레', '주말', '청소', '장보기', '편의점', '관리비', '보험료', '수리', '안경', '우유', '라면', '김밥', '사기', '사러', '사옴', '샀음', '가기', '하기', '보기', '먹기', '찾기', '넣기', '빼기', '쓰기', '읽기', '두부'];
+  var KEEP = ['수단', '결제', '혜택', '추가', '구독', '구독료', '고정비', '구청', '시청', '군청', '도청', '주민센터', '케이스', '숙박', '해지', '의자', '해약', '취소', '공유', '초대', '입고', '출고', '폐기', '사용', '소진', '알러지', '알레르기', '검사', '고정비', '엑셀', '주소록', '번역', '영어', '영문', '청첩장', '공동', '이전', '주사', '백일해', '출산', '출생', '육아', '아기', '예방', '신고', '준비', '계획', '계획서', '배달', '배송', '택배', '발달', '매장', '매일', '피곤', '배당', '계단', '개발', '대출', '매출', '택시', '배터리', '배추', '배우', '배구', '개업', '계약', '세탁', '미팅', '회의', '회식', '일정', '이번', '내일', '모레', '주말', '청소', '장보기', '편의점', '관리비', '보험료', '수리', '안경', '우유', '라면', '김밥', '사기', '사러', '사옴', '샀음', '가기', '하기', '보기', '먹기', '찾기', '넣기', '빼기', '쓰기', '읽기', '두부'];
   var KNOWN = null;
   var KTGT = null;
   function known() {
@@ -1515,8 +1515,42 @@
       inp.value = b.getAttribute('data-rc'); preview(inp.value); try { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } catch (er) {}
     });
     rcPaint();
-    f.addEventListener('submit', function (e) { e.preventDefault(); clearTimeout(pt); go(inp.value); });
-    inp.addEventListener('input', function () { clearTimeout(pt); pt = setTimeout(function () { if (!busy) preview(inp.value); }, 180); });
+    /* 자동 완성(2026-11-24 대표 지시 「지출만 입력해도 지출에 관한 갈 수 있는 말을 모두 추천」): 화면이 알려 준 바로 가기 말(window.DS_QA_SUG)과
+       내 기록 이름 + 할 수 있는 일(「풀리오 환불」)을 입력한 글로 걸러 6개까지 보여 줌. 누르면 그 말로 바로 실행 — 창을 여는 것까지만이고 저장 · 삭제는 창에서 이용자가 누름 */
+    var sg = document.createElement('div'); sg.id = 'ds-qa-sug'; sg.hidden = true; sg.setAttribute('role', 'listbox'); sg.setAttribute('aria-label', '추천'); sg.setAttribute('data-ds-new', '2026-11-24');
+    f.parentNode.insertBefore(sg, f.nextSibling); if (MNT && MNT.splice) MNT.splice(MNT.indexOf(f) + 1, 0, sg);
+    if (!document.getElementById('ds-qa-sug-css')) { var sgc = document.createElement('style'); sgc.id = 'ds-qa-sug-css';
+      sgc.textContent = '#ds-qa-sug{display:flex;flex-direction:column;margin:8px 0 0;border:1px solid var(--u-hair2,rgba(0,0,0,.12));border-radius:14px;background:var(--u-surf,#fff);overflow:hidden;text-align:left}#ds-qa-sug[hidden]{display:none}#ds-qa-sug button{display:flex;align-items:baseline;gap:8px;width:100%;min-height:44px;padding:10px 14px;border:0;border-top:1px solid var(--u-hair,rgba(0,0,0,.08));background:transparent;color:var(--u-ink,#222);font:inherit;font-size:15px;text-align:left;cursor:pointer}#ds-qa-sug button:first-child{border-top:0}#ds-qa-sug button:active,#ds-qa-sug button:focus-visible{background:var(--u-soft,rgba(0,0,0,.05))}#ds-qa-sug b{font-weight:700;flex:none}#ds-qa-sug b mark{background:none;color:var(--u-acc,#A8432F)}#ds-qa-sug span{font-size:12.5px;color:var(--u-mid,#777);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}';
+      document.head.appendChild(sgc); }
+    function sugList(q) {
+      var nq = String(q || '').replace(/\s+/g, ''), src = null; if (!nq || nq.length > 20 || /\d/.test(nq)) return [];
+      try { src = window.DS_QA_SUG ? window.DS_QA_SUG() : null; } catch (e) { src = null; }
+      var cand = [];
+      if (src) {
+        (src.base || []).forEach(function (p) { cand.push(p); });
+        (src.names || []).forEach(function (n) { var k = n[0].replace(/\s+/g, ''); if (k.indexOf(nq) === 0 || nq.indexOf(k) === 0) n[1].forEach(function (v) { cand.push(n[0] + ' ' + v); }); });
+      } else {
+        var care = /^\/(?:kr\/|en\/)?(?:care\/)?(?:pet|baby)(\/|$)/.test(location.pathname);
+        CMDS.forEach(function (g) { if (care && g[0] !== 'pet' && g[0] !== 'cal') return; (g[2] || []).forEach(function (x) { cand.push(x[0]); }); });
+      }
+      var seen = {}, pre = [], mid = [];
+      cand.forEach(function (c) { var k = c.replace(/\s+/g, ''); if (seen[k] || k === nq) return; seen[k] = 1; var i = k.indexOf(nq); if (i === 0) pre.push(c); else if (i > 0) mid.push(c); });
+      return pre.concat(mid).slice(0, 6).map(function (c) { var d = ''; try { d = window.DS_LOCAL_CMD ? (window.DS_LOCAL_CMD(c, true) || '') : ''; } catch (e) { d = ''; } return [c, typeof d === 'string' && d ? d : ((src && src.desc && src.desc[c]) || '')]; });
+    }
+    function sugPaint() {
+      var q = inp.value, L = sugList(q); if (!L.length) { sg.hidden = true; sg.innerHTML = ''; return; }
+      var hl = function (c) { var t = esc(c), qq = esc(String(q).trim()); var i = qq ? t.indexOf(qq) : -1; return i < 0 ? t : t.slice(0, i) + '<mark>' + qq + '</mark>' + t.slice(i + qq.length); };
+      sg.innerHTML = L.map(function (x) { return '<button type="button" role="option" data-sug="' + esc(x[0]) + '"><b>' + hl(x[0]) + '</b>' + (x[1] ? '<span>' + esc(x[1]) + '</span>' : '') + '</button>'; }).join('');
+      sg.hidden = false;
+    }
+    sg.addEventListener('mousedown', function (e) { e.preventDefault(); });   /* 누르는 동안 입력 칸이 포커스를 잃어 목록이 사라지지 않게 */
+    /* 화면이 바로 가기 말을 알려 준 곳(장부)은 누르면 바로 실행(창 열기까지), 그 밖의 곳은 예시를 칸에 채우기만(저장은 「기록」을 눌러야) */
+    sg.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-sug]'); if (!b) return; var t = b.getAttribute('data-sug'); sg.hidden = true; inp.value = t; clearTimeout(pt); if (window.DS_QA_SUG) go(t); else { preview(t); try { inp.focus(); inp.setSelectionRange(t.length, t.length); } catch (er) {} } });
+    inp.addEventListener('blur', function () { setTimeout(function () { sg.hidden = true; }, 150); });
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Escape') sg.hidden = true; if (e.key === 'ArrowDown' && !sg.hidden) { var b0 = sg.querySelector('button'); if (b0) { e.preventDefault(); b0.focus(); } } });
+    sg.addEventListener('keydown', function (e) { var bs = [].slice.call(sg.querySelectorAll('button')), i = bs.indexOf(document.activeElement); if (e.key === 'ArrowDown' && i < bs.length - 1) { e.preventDefault(); bs[i + 1].focus(); } else if (e.key === 'ArrowUp') { e.preventDefault(); (i > 0 ? bs[i - 1] : inp).focus(); } else if (e.key === 'Escape') { sg.hidden = true; inp.focus(); } });
+    f.addEventListener('submit', function (e) { e.preventDefault(); clearTimeout(pt); sg.hidden = true; go(inp.value); });
+    inp.addEventListener('input', function () { clearTimeout(pt); pt = setTimeout(function () { if (!busy) { preview(inp.value); sugPaint(); } }, 180); });
     inp.addEventListener('focus', function () { if (!ls('ds.qa.tut')) demo(true); });
     f.addEventListener('click', function (e) {
       var mb = e.target.closest('[data-qa-mic]'); if (mb) { mic(mb, inp); return; }

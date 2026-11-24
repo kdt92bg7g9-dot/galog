@@ -67,6 +67,12 @@
      · 이름은 이 계정에 실제로 있는 기록(물건 · 고정비 · 사람 · 계획 · 할 일 · 일정 · 가게 기록 · 가계부 메모)에서 찾습니다.
      · peek 가 true 면 무엇을 할지 글로만 돌려줍니다(미리 보기). */
   var LC_NAV = [
+    /* 기록 창 · 설정 바로 가기(2026-11-24 대표 「지출만 입력해도 갈 수 있는 곳을 추천」 — 자동 완성과 짝) */
+    [/^지출\s*(?:기록|입력|적기|쓰기)$/, '지출 기록 창', function () { formBook('expense'); }],
+    [/^수입\s*(?:기록|입력|적기)$/, '수입 기록 창', function () { formBook('income'); }],
+    [/결제\s*수단\s*(?:추가|등록|만들)|카드\s*(?:추가|등록)/, '결제 수단 추가 창', function () { pmSheet(''); }],
+    [/결제\s*수단|카드\s*혜택|내\s*카드/, '내 결제 수단(설정)', function () { if (S.sp !== 'me') setSpace('me'); tabOn('settings'); go('settings'); }],
+    [/남은\s*돈/, '남은 돈 정리 창', function () { if (S.sp !== 'me') setSpace('me'); sheetSurplus(); }],
     [/^(?:전체|모두|전체\s*공간|장부)$/, '전체 보기', function () { setSpace('all'); tabOn('dash'); go('dash'); }],
     [/^(?:나|내\s*공간|내\s*장부|나\s*공간)$/, '「나」 공간', function () { setSpace('me'); }],
     [/^(?:우리\s*가족|가족|가족\s*공간)$/, '「우리 가족」 공간', function () { setSpace('fam'); }],
@@ -110,7 +116,7 @@
     X.cal.forEach(function (c) { tryOne('cal', c.id, c.title, '일정'); });
     X.env.forEach(function (r) { tryOne('give', r.id, r.person, '주고받은 돈'); });
     X.biz.forEach(function (b) { if (b.memo) tryOne('biz', b.id, b.memo, '사업 기록'); });
-    X.book.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 400).forEach(function (b) { if (b.memo) tryOne('book', b.id, b.memo, '장부 기록'); });
+    X.book.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 400).forEach(function (b) { if (!b.memo) return; tryOne('book', b.id, b.memo, '장부 기록'); var w0 = String(b.memo).trim().split(/[\s(]+/)[0]; if (w0 && w0 !== String(b.memo).trim()) tryOne('book', b.id, w0, '장부 기록'); });   /* 메모 첫 낱말로도(「풀리오 (환불 …)」 → 「풀리오 삭제」) */
     return best;
   }
   function lcOpenRec(f, how) {
@@ -123,21 +129,43 @@
     else if (f.kind === 'biz') { lcManage('biz'); editBiz(f.id); }
     else if (f.kind === 'book') { lcManage('book'); editBook(f.id); }
     else if (f.kind === 'cal') { var c = X.cal.filter(function (x) { return x.id === f.id; })[0]; if (c) { var d = new Date(c.day + 'T12:00:00'); C.y = d.getFullYear(); C.m = d.getMonth(); C.sel = c.day; } C.on = { me: true, fam: true, store: true }; go('cal'); if (how === 'del') tail = ' 그 일정 오른쪽의 「삭제」를 누르면 삭제됩니다'; else if (how === 'edit') tail = ' 일정은 삭제한 뒤 다시 등록하는 방식입니다'; }
+    if (how === 'del') { setTimeout(function () { var db = document.querySelector('#sheet [data-del]'); if (db && !db.getAttribute('data-sure')) { db.click(); try { db.scrollIntoView({ block: 'center', behavior: 'smooth' }); db.focus({ preventScroll: true }); } catch (e) {} tail = ' 「한 번 더 누르면 삭제」를 누르면 삭제됩니다'; } toast('「' + f.name + '」' + tail); }, 120); return; }
     if (tail) toast('「' + f.name + '」' + tail);
   }
   var LC_DMETH = [[/중고|팔|판매|매각/, 'sell'], [/양도|물려|줬/, 'private_transfer'], [/기부|기증/, 'donation'], [/보상/, 'trade_in'], [/대여|빌려\s*줬|임대/, 'lend'], [/재활용/, 'recycle'], [/버리|버렸|폐기/, 'discard'], [/반품|환불/, 'return_refund']];
+  /* 한 줄 기록 자동 완성(datasmith-qa.js 가 부름, 2026-11-24): 이 화면에서 바로 갈 수 있는 말 · 내 기록 이름 + 할 수 있는 일 */
+  window.DS_QA_SUG = function () {
+    var base = ['지출 기록', '지출 내역', '지출 수정', '지출 삭제', '수입 기록', '수입 내역', '고정비 추가', '고정비 목록', '구독 해지', '물건 등록', '자산 목록', '물건 처분', '예산 정하기', '캘린더', '일정 추가', '계획 만들기', '계획 열기', '주고받은 돈', '빌린 돈', '빌려준 돈', '경조사', '통계', '설정', '결제 수단 추가', '내 결제 수단', '카드 혜택', '남은 돈 정리', 'AI로 한꺼번에', '내 계정', '매출 내역', '함께 쓰는 사람', '대시보드'];
+    var names = [], seen = {};
+    function nm(n, verbs) { n = String(n || '').trim().split(/[\s(]+/)[0]; if (n.length < 2 || /^\d/.test(n) || seen[n]) return; seen[n] = 1; names.push([n, verbs]); }
+    if (X.loaded) {
+      X.book.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 200).forEach(function (b) { nm(b.memo, b.kind === 'expense' ? ['수정', '삭제', '환불'] : ['수정', '삭제']); });
+      X.assets.forEach(function (a) { nm(a.name, isFixed(a) ? ['수정', '해지'] : ['처분', '환불', '수정']); });
+      X.proj.forEach(function (pj) { nm(pj.title, ['열기', '수정']); });
+    }
+    return { base: base, names: names, desc: { '지출 내역': '장부 기록 목록 열기', '수입 내역': '장부 기록 목록 열기', '예산 정하기': '가계부 예산 정하기 열기' } };
+  };
   window.DS_LOCAL_CMD = function (raw, peek) {
     if (!X.loaded) return false;
     var t = String(raw || '').trim(); if (!t || t.length > 60) return false;
     var hasAmt = lcAmt(t) > 0;
-    var vDel = /지우|지워|삭제|없애|취소\s*해|빼\s*줘|빼기/.test(t), vEdit = /고치|고쳐|수정|바꾸|바꿔|변경|편집/.test(t), vNew = /추가|등록|새\s|새로|만들|적기|적어|넣기|넣어|기록\s*하|초대|\+/.test(t), vOpen = /열기|열어|보기|보여|가기|이동|확인|목록|내역|화면|어디/.test(t), vDisp = /처분|중고로?\s*(?:팔|판매)|팔았|팔기|판매|매각|양도|기부|기증|버리|버렸|폐기|잃어버|분실|반품/.test(t), vEnd = /해지|끊|종료|그만/.test(t);
+    var vDel = /지우|지워|삭제|없애|취소\s*해|빼\s*줘|빼기/.test(t), vEdit = /고치|고쳐|수정|바꾸|바꿔|변경|편집/.test(t), vNew = /추가|등록|새\s|새로|만들|적기|적어|넣기|넣어|기록\s*하|초대|\+/.test(t), vOpen = /열기|열어|보기|보여|가기|이동|확인|목록|내역|화면|어디/.test(t), vDisp = /처분|중고로?\s*(?:팔|판매)|팔았|팔기|판매|매각|양도|기부|기증|버리|버렸|폐기|잃어버|분실|반품|환불/.test(t), vEnd = /해지|끊|종료|그만/.test(t);
     function ok(label, fn) { if (peek) return label; try { fn(); } catch (e) { toast('열지 못했습니다. 아래 단추로 직접 해 주시길 바랍니다'); } return label; }
     var f = lcFind(t);
+    /* 0) 장부 기록 환불(2026-11-24 대표 지시 「풀리오 환불 · 삭제 같은 명령어로 그 내역의 기능이 바로」): 전액이면 그 지출을 지우는 창(삭제 한 번 눌러 둠), 금액이 있으면 그만큼 줄이는 수정 창 — 저장 · 삭제는 이용자가 누름 */
+    if (/환불|반품/.test(t) && f && f.kind === 'book') {
+      var rbk = X.book.filter(function (x) { return x.id === f.id; })[0];
+      if (rbk && rbk.kind === 'expense') {
+        var rfa = lcAmt(t), orig = +rbk.amount || 0;
+        if (rfa > 0 && rfa < orig) return ok('「' + f.name + '」 일부 환불 — 지출을 ' + W(orig - rfa) + '로 줄이기', function () { lcOpenRec(f, 'edit'); setTimeout(function () { fillV('fAmt', String(orig - rfa)); var mm = $('fMemo'); if (mm && !/환불/.test(mm.value)) mm.value = (mm.value + ' (환불 ' + W(rfa) + ')').trim(); toast('금액을 확인하고 저장을 누르시길 바랍니다'); }, 120); });
+        return ok('「' + f.name + '」 전액 환불 — 이 지출 삭제', function () { lcOpenRec(f, 'del'); });
+      }
+    }
     /* 1) 물건 처분 */
     if (vDisp && !(f && f.kind !== 'asset' && f.kind !== 'fixed')) {
       var as = X.assets.filter(function (a) { return !isFixed(a) && held(a); });
       var tg = f && f.kind === 'asset' ? f : (as.length === 1 ? { id: as[0].id, name: as[0].name } : null);
-      if (tg) { var dm = 'sell'; LC_DMETH.forEach(function (m) { if (m[0].test(t) && DMETH.some(function (x) { return x[0] === m[1]; })) dm = m[1]; }); return ok('「' + tg.name + '」 처분 창 열기', function () { S.asset = tg.id; go('asset'); sheetDispose(dm); var a1 = lcAmt(t); if (a1) fillV('dIn', String(a1)); }); }
+      if (tg) { var dm = 'sell'; LC_DMETH.forEach(function (m) { if (m[0].test(t) && DMETH.some(function (x) { return x[0] === m[1]; })) dm = m[1]; }); return ok('「' + tg.name + '」 처분 창 열기', function () { S.asset = tg.id; go('asset'); sheetDispose(dm); var a1 = lcAmt(t); if (dm === 'return_refund') { var ra1 = X.assets.filter(function (a) { return a.id === tg.id; })[0]; fillV('dRef', String(a1 || (ra1 && +ra1.purchasePrice) || '')); } else if (a1) fillV('dIn', String(a1)); }); }
       return ok('자산 목록 열기 — 처분할 물건을 누르시길 바랍니다', function () { lcManage('asset'); toast(as.length ? '처분할 물건을 누른 뒤 「처분하기」를 누르시길 바랍니다' : '등록한 물건이 아직 없습니다'); });
     }
     /* 1-1) 다시 산 물건: 「지갑 재구매」「건전지 또 샀음 5천원」 → 이름이 가장 비슷한 내 물건의 반복 구매 칸(2026-11-20 대표 지시) */

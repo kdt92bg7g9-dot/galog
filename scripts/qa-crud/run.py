@@ -392,6 +392,37 @@ def ledger_more(pg):
     pg.evaluate("() => { var b = document.querySelector('[data-cashmode=\"ask\"]'); b && b.click(); }"); pg.wait_for_timeout(1000)
     ok(S, '설정에서 「매번 묻기」로 되돌림', (surp() or {}).get('deduct') == 'ask')
 
+def ledger_cmd(pg):
+    """한 줄 기록으로 그 기록 바로 다루기(2026-11-24 대표 「풀리오 환불 · 삭제」)"""
+    S = 'ledger_cmd'
+    pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
+    pg.evaluate("(function(){var b=document.querySelector('.spmode [data-sp=\"me\"]');b&&b.click();return 1})()"); pg.wait_for_timeout(700)
+    def add(amt, memo):
+        pg.evaluate("() => { var w = document.getElementById('sheetWrap'); if (w) w.hidden = true; var b = document.createElement('button'); b.setAttribute('data-form', 'book:expense'); document.getElementById('app').appendChild(b); b.click(); b.remove(); }"); pg.wait_for_timeout(700)
+        pg.fill('#fAmt', amt); pg.fill('#fMemo', memo); pg.click('[data-save="book"]'); pg.wait_for_timeout(1300)
+        return pg.evaluate("m => { var k = Object.keys(window.__ENT).filter(function(k){ var e = window.__ENT[k]; return !e.deleted && e.value && e.value.memo === m; })[0]; return k ? k.split('/')[1] : null; }", memo)
+    def cmd(t):
+        pg.evaluate("() => { var w = document.getElementById('sheetWrap'); if (w) w.hidden = true; }")
+        return pg.evaluate("t => window.DS_LOCAL_CMD(t, false)", t)
+    a = add('50000', '풀리오'); pg.wait_for_timeout(300)
+    lab = cmd('풀리오 환불 2만원'); pg.wait_for_timeout(600)
+    ok(S, '「풀리오 환불 2만원」 → 그 기록 수정 창 · 금액 30,000', bool(lab) and pg.evaluate("() => { var i = document.getElementById('fAmt'); return !!i && i.value.replace(/,/g, '') === '30000' && !!document.querySelector('[data-upd=\"book\"]'); }"), str(lab))
+    pg.click('[data-upd="book"]'); pg.wait_for_timeout(1300)
+    ok(S, '저장을 누르면 30,000 으로', pg.evaluate("id => window.__ENT['book/' + id].value.amount === 30000", a))
+    lab = cmd('풀리오 삭제'); pg.wait_for_timeout(700)
+    ok(S, '「풀리오 삭제」 → 그 기록 창 · 삭제가 한 번 눌려 있음(아직 안 지움)', bool(lab) and pg.evaluate("id => { var d = document.querySelector('#sheet [data-del]'); return !!d && d.getAttribute('data-sure') === '1' && !window.__ENT['book/' + id].deleted; }", a), str(lab))
+    pg.evaluate("() => document.querySelector('#sheet [data-del]').click()"); pg.wait_for_timeout(1300)
+    ok(S, '한 번 더 누르면 삭제', pg.evaluate("id => !!window.__ENT['book/' + id].deleted", a))
+    b = add('40000', '풀리오2호')
+    lab = cmd('풀리오2호 환불'); pg.wait_for_timeout(700)
+    ok(S, '「○○ 환불」(금액 없음) → 전액 환불 · 삭제 한 번 눌려 있음', bool(lab) and '전액' in str(lab) and pg.evaluate("() => { var d = document.querySelector('#sheet [data-del]'); return !!d && d.getAttribute('data-sure') === '1'; }"), str(lab))
+    pg.evaluate("() => { var w = document.getElementById('sheetWrap'); if (w) w.hidden = true; }")
+    pg.evaluate("() => window.DS_LOCAL_CMD('대시보드', false)"); pg.wait_for_timeout(700)
+    pg.fill('#ds-qa-in', ''); pg.type('#ds-qa-in', '지출', delay=30); pg.wait_for_timeout(500)
+    ok(S, '자동 완성 · 「지출」 → 지출 기록 · 지출 내역 추천', pg.evaluate("() => { var t = [...document.querySelectorAll('#ds-qa-sug button')].map(function (b) { return b.getAttribute('data-sug'); }); return t.indexOf('지출 기록') >= 0 && t.indexOf('지출 내역') >= 0; }"))
+    pg.click('#ds-qa-sug [data-sug="지출 기록"]'); pg.wait_for_timeout(800)
+    ok(S, '추천을 누르면 지출 기록 창이 열림(저장은 안 됨)', pg.evaluate("() => !document.getElementById('sheetWrap').hidden && !!document.querySelector('[data-save=\"book\"][data-kind=\"expense\"]')"))
+
 def ledger_fx(pg):
     """기본 통화(2026-11-24): 스위스 프랑으로 고르면 입력은 프랑, 저장은 원화, 보이는 금액은 프랑 + 원화 환산"""
     S = 'ledger_fx'
@@ -425,7 +456,7 @@ def ledger_fxask(pg):
     pg.reload(wait_until='commit'); pg.wait_for_timeout(6000)
     ok(S, '다시 열어도 또 묻지 않음', pg.evaluate("() => !document.getElementById('fxFirst')"))
 
-RUN = {'ledger': ledger, 'ledger_more': ledger_more, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'pet': pet, 'pet_live': pet_live, 'baby': baby}
+RUN = {'ledger': ledger, 'ledger_more': ledger_more, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'pet': pet, 'pet_live': pet_live, 'baby': baby}
 FX_INIT = "\ntry { localStorage.setItem('ds.fx.v1', JSON.stringify({ cur: 'CHF', skip: 1 })); localStorage.setItem('ds.fx.rates.v1', JSON.stringify({ krw: { CHF: 1600 }, date: '2026-11-24', at: Date.now() })); } catch (e) {}"
 if __name__ == '__main__':
     which = sys.argv[1:] or list(RUN)

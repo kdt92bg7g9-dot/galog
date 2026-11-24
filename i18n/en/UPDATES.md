@@ -1,3 +1,8 @@
+## v3.53.457 — One-line suggestions and quick actions (2026-11-24)
+
+- The one-line box now suggests where you can go as you type. For example, typing "expense" shows options like recording or viewing expenses.
+- Writing a record name with "delete" or "refund" opens that record right away. You still confirm saving or deleting in the window.
+
 ## v3.53.456 — Admin tools update (2026-11-24)
 
 - We improved our internal admin tools. Nothing changes in the screens you use.
