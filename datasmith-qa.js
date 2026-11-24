@@ -1516,7 +1516,7 @@
     });
     rcPaint();
     /* 자동 완성(2026-11-24 대표 지시 「지출만 입력해도 지출에 관한 갈 수 있는 말을 모두 추천」): 화면이 알려 준 바로 가기 말(window.DS_QA_SUG)과
-       내 기록 이름 + 할 수 있는 일(「풀리오 환불」)을 입력한 글로 걸러 6개까지 보여 줌. 누르면 그 말로 바로 실행 — 창을 여는 것까지만이고 저장 · 삭제는 창에서 이용자가 누름 */
+       내 기록 이름 + 할 수 있는 일(「이어폰 환불」)을 입력한 글로 걸러 6개까지 보여 줌. 누르면 그 말로 바로 실행 — 창을 여는 것까지만이고 저장 · 삭제는 창에서 이용자가 누름 */
     var sg = document.createElement('div'); sg.id = 'ds-qa-sug'; sg.hidden = true; sg.setAttribute('role', 'listbox'); sg.setAttribute('aria-label', '추천'); sg.setAttribute('data-ds-new', '2026-11-24');
     f.parentNode.insertBefore(sg, f.nextSibling); if (MNT && MNT.splice) MNT.splice(MNT.indexOf(f) + 1, 0, sg);
     if (!document.getElementById('ds-qa-sug-css')) { var sgc = document.createElement('style'); sgc.id = 'ds-qa-sug-css';

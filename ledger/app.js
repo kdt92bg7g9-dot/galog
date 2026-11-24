@@ -4309,7 +4309,7 @@
     X.cal.forEach(function (c) { tryOne('cal', c.id, c.title, '일정'); });
     X.env.forEach(function (r) { tryOne('give', r.id, r.person, '주고받은 돈'); });
     X.biz.forEach(function (b) { if (b.memo) tryOne('biz', b.id, b.memo, '사업 기록'); });
-    X.book.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 400).forEach(function (b) { if (!b.memo) return; tryOne('book', b.id, b.memo, '장부 기록'); var w0 = String(b.memo).trim().split(/[\s(]+/)[0]; if (w0 && w0 !== String(b.memo).trim()) tryOne('book', b.id, w0, '장부 기록'); });   /* 메모 첫 낱말로도(「풀리오 (환불 …)」 → 「풀리오 삭제」) */
+    X.book.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 400).forEach(function (b) { if (!b.memo) return; tryOne('book', b.id, b.memo, '장부 기록'); var w0 = String(b.memo).trim().split(/[\s(]+/)[0]; if (w0 && w0 !== String(b.memo).trim()) tryOne('book', b.id, w0, '장부 기록'); });   /* 메모 첫 낱말로도(「이어폰 (환불 …)」 → 「이어폰 삭제」) */
     return best;
   }
   function lcOpenRec(f, how) {
@@ -4345,7 +4345,7 @@
     var vDel = /지우|지워|삭제|없애|취소\s*해|빼\s*줘|빼기/.test(t), vEdit = /고치|고쳐|수정|바꾸|바꿔|변경|편집/.test(t), vNew = /추가|등록|새\s|새로|만들|적기|적어|넣기|넣어|기록\s*하|초대|\+/.test(t), vOpen = /열기|열어|보기|보여|가기|이동|확인|목록|내역|화면|어디/.test(t), vDisp = /처분|중고로?\s*(?:팔|판매)|팔았|팔기|판매|매각|양도|기부|기증|버리|버렸|폐기|잃어버|분실|반품|환불/.test(t), vEnd = /해지|끊|종료|그만/.test(t);
     function ok(label, fn) { if (peek) return label; try { fn(); } catch (e) { toast('열지 못했습니다. 아래 단추로 직접 해 주시길 바랍니다'); } return label; }
     var f = lcFind(t);
-    /* 0) 장부 기록 환불(2026-11-24 대표 지시 「풀리오 환불 · 삭제 같은 명령어로 그 내역의 기능이 바로」): 전액이면 그 지출을 지우는 창(삭제 한 번 눌러 둠), 금액이 있으면 그만큼 줄이는 수정 창 — 저장 · 삭제는 이용자가 누름 */
+    /* 0) 장부 기록 환불(2026-11-24 대표 지시 「이어폰 환불 · 삭제 같은 명령어로 그 내역의 기능이 바로」): 전액이면 그 지출을 지우는 창(삭제 한 번 눌러 둠), 금액이 있으면 그만큼 줄이는 수정 창 — 저장 · 삭제는 이용자가 누름 */
     if (/환불|반품/.test(t) && f && f.kind === 'book') {
       var rbk = X.book.filter(function (x) { return x.id === f.id; })[0];
       if (rbk && rbk.kind === 'expense') {
