@@ -1,3 +1,8 @@
+## v3.53.451 — Sort out leftover money (2026-11-24)
+
+- Move what's left after last month's income and spending into cash, investments or savings, or leave it as is.
+- Once you set cash aside, new expenses ask whether to take them from it. Choose "Don't ask again" or change it in settings.
+
 ## v3.53.450 — Walk weather only when you allow location (2026-11-24)
 
 - Tap "Allow location and show weather" once to see the weather for the nearest city before walks. You won't need to choose again.

@@ -364,6 +364,33 @@ def ledger_more(pg):
         ok(S, '계획 이름 수정', row('ds_proj', 'title', '(시험) 가족 여행'))
         tap('data-eplan', pj['id']); pg.wait_for_timeout(700); del2('plan')
         ok(S, '계획 삭제(두 번)', not row('ds_proj', 'id', pj['id']))
+    # 남은 돈 정리 · 모아 둔 현금에서 빼기(2026-11-24): 설정에서 정리 → 「모아 둔 현금」 자산 생김 → 지출 저장 때 묻기 → 「다음부터 묻지 않기」 기억 → 지출 삭제 때 되돌림
+    cashv = lambda: pg.evaluate("() => { var k = Object.keys(window.__ENT).filter(function (k) { var e = window.__ENT[k]; return k.indexOf('assets/') === 0 && !e.deleted && e.value && e.value.name === '모아 둔 현금'; })[0]; return k ? window.__ENT[k].value.purchasePrice : null; }")
+    surp = lambda: pg.evaluate("() => { var e = window.__ENT['prefs/ledger-surplus']; return e && e.value ? e.value : null; }")
+    pg.evaluate("() => { var b = [...document.querySelectorAll('button')].filter(function (x) { return x.offsetParent && x.innerText.trim() === '설정'; })[0]; b && b.click(); }"); pg.wait_for_timeout(800)
+    ok(S, '설정에 남은 돈 정리 카드', has('[data-cashmode]') and has('.card [data-sur]'))
+    pg.evaluate("() => document.querySelector('.card [data-sur]').click()"); pg.wait_for_timeout(600)
+    ok(S, '남은 돈 정리 창(현금 · 투자 · 저축 · 그대로)', pg.evaluate("() => document.querySelectorAll('[data-surto]').length === 4"))
+    pg.fill('#fAmt', '300000'); pg.click('[data-sursave]'); pg.wait_for_timeout(1300)
+    ok(S, '남은 돈을 현금으로 저장(자산 생김)', cashv() == 300000 and (surp() or {}).get('cash'))
+    def exp(v):
+        pg.evaluate("() => { var b = document.createElement('button'); b.setAttribute('data-form', 'book:expense'); document.getElementById('app').appendChild(b); b.click(); b.remove(); }"); pg.wait_for_timeout(700)
+        pg.fill('#fAmt', v); pg.fill('#fMemo', '(시험) 현금 지출 ' + v); pg.click('[data-save="book"]'); pg.wait_for_timeout(900)
+    exp('12000')
+    ok(S, '지출 저장 때 현금에서 뺄지 묻기', has('#cashAsk'))
+    pg.check('#cashRem'); pg.click('[data-cashpick="1"]'); pg.wait_for_timeout(1500)
+    ok(S, '「빼기」 → 현금 잔액 줄어듦 · 다음부터 묻지 않기 기억', cashv() == 288000 and (surp() or {}).get('deduct') == 'always')
+    exp('5000')
+    ok(S, '다음 지출은 묻지 않고 뺌', not has('#cashAsk') and cashv() == 283000)
+    bid = pg.evaluate("() => { var k = Object.keys(window.__ENT).filter(function (k) { var e = window.__ENT[k]; return k.indexOf('book/') === 0 && !e.deleted && e.value && e.value.memo === '(시험) 현금 지출 5000'; })[0]; return k ? k.slice(5) : null; }")
+    if bid:
+        pg.evaluate("id => { var b = document.createElement('button'); b.setAttribute('data-ebook', id); document.getElementById('app').appendChild(b); b.click(); b.remove(); }", bid); pg.wait_for_timeout(700)
+        pg.evaluate("() => { var b = document.querySelector('[data-del]'); b && b.click(); }"); pg.wait_for_timeout(400)
+        pg.evaluate("() => { var b = document.querySelector('[data-del]'); b && b.click(); }"); pg.wait_for_timeout(1300)
+    ok(S, '현금에서 뺀 지출을 지우면 되돌림', cashv() == 288000)
+    pg.evaluate("() => { var b = [...document.querySelectorAll('button')].filter(function (x) { return x.offsetParent && x.innerText.trim() === '설정'; })[0]; b && b.click(); }"); pg.wait_for_timeout(700)
+    pg.evaluate("() => { var b = document.querySelector('[data-cashmode=\"ask\"]'); b && b.click(); }"); pg.wait_for_timeout(1000)
+    ok(S, '설정에서 「매번 묻기」로 되돌림', (surp() or {}).get('deduct') == 'ask')
 
 RUN = {'ledger': ledger, 'ledger_more': ledger_more, 'pet': pet, 'pet_live': pet_live, 'baby': baby}
 if __name__ == '__main__':

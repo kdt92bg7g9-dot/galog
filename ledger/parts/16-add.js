@@ -30,7 +30,7 @@
   async function addBook(kind, date, amount, category, memo, extra) {
     var id = 'bk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
     var row = { id: id, type: 'entry', kind: kind, date: date, amount: Math.round(amount), category: category, createdAt: new Date().toISOString() };
-    if (extra && extra.pay) row.pay = extra.pay; if (extra && extra.payFrom) row.payFrom = extra.payFrom; if (extra && extra.pay === 'card' && ckName(extra.cardKind)) row.cardKind = extra.cardKind; if (extra && extra.fromAsset) row.fromAsset = String(extra.fromAsset).slice(0, 100);
+    if (extra && extra.pay) row.pay = extra.pay; if (extra && extra.payFrom) row.payFrom = extra.payFrom; if (extra && extra.pay === 'card' && ckName(extra.cardKind)) row.cardKind = extra.cardKind; if (extra && extra.fromAsset) row.fromAsset = String(extra.fromAsset).slice(0, 100); if (extra && extra.cashFrom) row.cashFrom = String(extra.cashFrom).slice(0, 100);
     memo = (memo || '').slice(0, 80); if (memo) row.memo = memo;
     var r;
     try { r = await AS().rpc('sync_account_changes', { ops: [{ collection: 'book', id: id, value: row, deleted: false, base: 0, change_id: uuid() }] }); }
@@ -56,6 +56,9 @@
         if (bkMv && !bkTo.length) throw new Error('기록할 장부를 하나 이상 선택해 주시길 바랍니다');
         if (document.querySelector('[data-bkto]')) { try { localStorage.setItem('semteo.bkto.last', JSON.stringify(bkTo)); localStorage.setItem('semteo.bkto.mode', bkMv ? 'move' : 'copy'); } catch (e) {} }
         if (btn.getAttribute('data-kind') === 'expense' && btn.getAttribute('data-benok') !== '1') { var bq = benNeedAsk(Object.assign({ category: val('fCat'), memo: val('fMemo') }, $('fPay') ? payOf() : {})); if (bq) { S.benQ = bq; S.benBtn = btn; var ob = $('benAsk'); if (ob) ob.remove(); (btn.closest('.sh-f') || btn).insertAdjacentHTML('beforebegin', benAskBox(bq)); S.busy = false; btn.disabled = false; btn.setAttribute('data-benok', '1'); btn.textContent = '이대로 저장'; try { $('benAsk').scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} return; } }
+        /* 모아 둔 현금에서 뺄지(2026-11-24 대표 지시 — 할부는 빼지 않음) */
+        var ipNow = $('ipOn') && $('ipOn').checked && $('ipBox').getAttribute('data-off') !== '1';
+        if (btn.getAttribute('data-kind') === 'expense' && !ipNow && btn.getAttribute('data-cashok') !== '1') { var cq = cashNeed(); if (cq && cq.m === 'always') btn.setAttribute('data-cashuse', '1'); else if (cq) { S.cashBtn = btn; var oc = $('cashAsk'); if (oc) oc.remove(); (btn.closest('.sh-f') || btn).insertAdjacentHTML('beforebegin', cashAskBox(cq.a)); S.busy = false; btn.disabled = false; btn.textContent = '저장'; try { $('cashAsk').scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} return; } }
         /* 같은 할부를 또 저장하려 할 때 한 번 묻기(2026-11-23 — 오류 알림 뒤 다시 눌러 같은 할부가 4개 생김) */
         if ($('ipOn') && $('ipOn').checked && $('ipBox').getAttribute('data-off') !== '1' && btn.getAttribute('data-kind') === 'expense' && btn.getAttribute('data-ipdupok') !== '1') {
           var nm0 = (val('fMemo') || CATN[val('fCat')] || '할부').replace(INST_TAG, '').slice(0, 60), dupG = Object.keys(X.iplan || {}).filter(function (g0) { var P0 = X.iplan[g0]; return P0 && P0.name === nm0 && +P0.p === Math.round(a) && P0.buy === d; });
@@ -65,7 +68,8 @@
         }
         var savedG = '', savedId = '';
         if ($('ipOn') && $('ipOn').checked && $('ipBox').getAttribute('data-off') !== '1' && btn.getAttribute('data-kind') === 'expense') { var nI = await ipSave(a, d, val('fCat'), val('fMemo'), bkTo, bkMv); note = nI.n + '개월 할부로 저장했습니다 · ' + (nI.now ? '지난 회차 ' + nI.now + '건은 바로, ' : '') + '나머지는 결제일에 장부에 기록합니다'; savedG = nI.g; }
-        else { var ex0 = $('fPay') ? payOf() : {}; if (btn.getAttribute('data-from-asset')) ex0.fromAsset = btn.getAttribute('data-from-asset'); var rw0 = await addBook(btn.getAttribute('data-kind'), d, a, val('fCat'), val('fMemo'), ex0); savedId = rw0 && rw0.id; }
+        else { var ex0 = $('fPay') ? payOf() : {}; if (btn.getAttribute('data-from-asset')) ex0.fromAsset = btn.getAttribute('data-from-asset'); var cu = btn.getAttribute('data-kind') === 'expense' && btn.getAttribute('data-cashuse') === '1' ? surCash() : null; if (cu) ex0.cashFrom = cu.id; var rw0 = await addBook(btn.getAttribute('data-kind'), d, a, val('fCat'), val('fMemo'), ex0); savedId = rw0 && rw0.id;
+          if (cu && savedId) { try { await cashMove(cu.id, -a); note = note + ' · 「' + cu.name + '」에서 ' + W(a) + '을 뺐습니다'; } catch (eC) { note = note + ' · 「' + cu.name + '」에서는 빼지 못했습니다'; } } }
         if ($('fPay')) { try { localStorage.setItem('semteo.pay.last', val('fPay')); } catch (e) {} }
         if (bkTo.length) {
           var bkNew = X.book.filter(function (x) { return !bkHad[x.id]; }).map(function (x) { return x.id; }), bkOk = [], bkNg = [];

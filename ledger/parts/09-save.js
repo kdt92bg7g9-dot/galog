@@ -167,7 +167,9 @@
     if (!btn.getAttribute('data-sure')) { btn.setAttribute('data-sure', '1'); btn.textContent = '한 번 더 누르면 삭제합니다'; return; }
     if (S.busy) return; S.busy = true; btn.disabled = true;
     try {
-      if (kind === 'book') { var tb0 = X.book.filter(function (x) { return x.id === S.edit; }); await syncOp('book', S.edit, null, true); trashPut('book', tb0); X.book = X.book.filter(function (x) { return x.id !== S.edit; }); await shareFollow(S.edit, null, true); }
+      if (kind === 'book') { var tb0 = X.book.filter(function (x) { return x.id === S.edit; }); await syncOp('book', S.edit, null, true); trashPut('book', tb0); X.book = X.book.filter(function (x) { return x.id !== S.edit; }); await shareFollow(S.edit, null, true);
+        /* 모아 둔 현금에서 뺐던 지출을 지우면 그 돈을 되돌림(2026-11-24) */
+        if (tb0[0] && tb0[0].cashFrom) { try { if (await cashMove(tb0[0].cashFrom, +tb0[0].amount || 0)) S.cashBack = W(+tb0[0].amount || 0); } catch (eB) {} } }
       else if (kind === 'asset') { var aid = S.edit, ta0 = X.assets.filter(function (x) { return x.id === aid; }); await syncOp('assets', aid, null, true); trashPut('asset', ta0); await spShare('asset', aid, null, null); X.assets = X.assets.filter(function (x) { return x.id !== aid; }); S.busy = false; closeSheet(); if (S.view === 'asset') { lcManage('asset'); } else render(); toast('삭제했습니다'); return; }
       else if (kind === 'give') { var tg0 = X.env.filter(function (x) { return x.id === S.edit; }); var r1 = await sb.from('envelope_entries').delete().eq('id', S.edit).select('id'); if (r1.error) throw r1.error; if (r1.data && r1.data.length) trashPut('give', tg0); if (r1.data && r1.data.length && X.lplan && X.lplan[S.edit]) { delete X.lplan[S.edit]; try { await syncOp('prefs', 'ledger-loanplan', { map: X.lplan }); } catch (eLp) {} } if (!r1.data || !r1.data.length) throw new Error('삭제하지 못했습니다'); X.env = X.env.filter(function (x) { return x.id !== S.edit; }); }
       else if (kind === 'biz') { var tz0 = X.biz.filter(function (x) { return x.id === S.edit; }); var r2 = await sb.from('biz_entries').delete().eq('id', S.edit).select('id'); if (r2.error) throw r2.error; if (!r2.data || !r2.data.length) throw new Error('삭제하지 못했습니다. 권한을 확인해 주시길 바랍니다'); trashPut('biz', tz0, curSpace() ? curSpace().name : '', X.pid); var gz = S.edit; X.biz = X.biz.filter(function (x) { return x.id !== gz; }); await itemFollow('biz:' + gz, null, true); }
@@ -182,7 +184,7 @@
           } catch (eL) {} }
         S.busy = false; closeSheet(); tabOn('dash'); go('dash'); toast(withLed ? (ledN === LR.length ? '계획과 이어진 장부 기록 ' + ledN + '건을 삭제했습니다' : '계획은 삭제했지만 장부 기록 ' + (LR.length - ledN) + '건은 남았습니다. 장부에서 확인해 주시길 바랍니다') : '계획을 삭제했습니다'); return; }
       else if (kind === 'cal') { var tc0 = X.cal.filter(function (x) { return x.id === S.edit; }); var r4 = await sb.from('ds_calendar_items').delete().eq('id', S.edit).select('id'); if (r4.error) throw r4.error; if (r4.data && r4.data.length) trashPut('cal', tc0); await spShare('event', S.edit, null, null); X.cal = X.cal.filter(function (x) { return x.id !== S.edit; }); }
-      S.busy = false; closeSheet(); render(); toast('삭제했습니다');
+      S.busy = false; closeSheet(); render(); toast('삭제했습니다' + (S.cashBack ? ' · 모아 둔 현금에 ' + S.cashBack + '을 되돌렸습니다' : '')); S.cashBack = '';
     } catch (er) { S.busy = false; btn.disabled = false; toast((er && er.message && /[가-힣]/.test(er.message)) ? er.message : '삭제하지 못했습니다'); }
   }
   /* 고른 자산 · 고정비를 한꺼번에 다른 공간으로(2026-11-22): 공간을 고르면 ledgerSpace 를 바꿈(「나」를 고르면 비움). 물건은 장부를 만든 공간이면 함께 쓰는 사람에게도 보이게(spShare) */

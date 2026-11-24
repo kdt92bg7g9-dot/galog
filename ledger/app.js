@@ -65,7 +65,7 @@
     var r = await AS().from('account_sync_state').select('entries').eq('user_id', UID).maybeSingle();
     if (r.error) throw r.error;
     var e = (r.data && r.data.entries) || {}, out = [], as = [], mk = [], dsp = [], txs = []; X.bud = {};
-    Object.keys(e).forEach(function (k) { var v = e[k]; if (v && v.revision) X.rev[k] = v.revision; if (k.indexOf('workspace/') === 0 && v && v.value && v.value.id) X.wsId = v.value.id; if (!v || v.deleted || !v.value) return; if (k === 'prefs/ledger-badges' && v.value.map && typeof v.value.map === 'object') CLOOK = v.value.map; else if (k === 'prefs/ledger-loanplan' && v.value.map && typeof v.value.map === 'object') X.lplan = v.value.map; else if (k === 'prefs/ledger-calspace' && v.value.map && typeof v.value.map === 'object') X.calsp = v.value.map; else if (k === 'prefs/ledger-instplan' && v.value.map && typeof v.value.map === 'object') X.iplan = v.value.map; else if (k === 'prefs/ledger-looks' && v.value.map && typeof v.value.map === 'object') X.looksSrv = v.value.map; else if (k === 'prefs/ledger-goals' && v.value.map && typeof v.value.map === 'object') X.goals = v.value.map; else if (k === 'prefs/ledger-fixinc' && Array.isArray(v.value.list)) X.fixinc = v.value.list.filter(function (f) { return f && f.id && +f.amount > 0; }).slice(0, 20); else if (k === 'prefs/ledger-private' && v.value.consentAt) privAdopt(v.value); else if (k === 'prefs/ledger-spaces' && Array.isArray(v.value.list)) X.spaces = v.value.list.filter(spOk).slice(0, SPMAX); else if (k.indexOf('book/') === 0 && v.value.type === 'entry') out.push(v.value); else if (k.indexOf('book/spbudget:') === 0 && v.value.type === 'spacebudget' && typeof v.value.space === 'string' && v.value.space.length < 40 && +v.value.amount > 0) X.bud[v.value.space] = Math.round(+v.value.amount); else if (k.indexOf('assets/') === 0 && v.value.id) as.push(v.value); else if (k.indexOf('market/') === 0) mk.push(v.value); else if (k.indexOf('disposals/') === 0) dsp.push(v.value); else if (k.indexOf('tx/') === 0) txs.push(v.value); });
+    Object.keys(e).forEach(function (k) { var v = e[k]; if (v && v.revision) X.rev[k] = v.revision; if (k.indexOf('workspace/') === 0 && v && v.value && v.value.id) X.wsId = v.value.id; if (!v || v.deleted || !v.value) return; if (k === 'prefs/ledger-badges' && v.value.map && typeof v.value.map === 'object') CLOOK = v.value.map; else if (k === 'prefs/ledger-loanplan' && v.value.map && typeof v.value.map === 'object') X.lplan = v.value.map; else if (k === 'prefs/ledger-calspace' && v.value.map && typeof v.value.map === 'object') X.calsp = v.value.map; else if (k === 'prefs/ledger-instplan' && v.value.map && typeof v.value.map === 'object') X.iplan = v.value.map; else if (k === 'prefs/ledger-looks' && v.value.map && typeof v.value.map === 'object') X.looksSrv = v.value.map; else if (k === 'prefs/ledger-goals' && v.value.map && typeof v.value.map === 'object') X.goals = v.value.map; else if (k === 'prefs/ledger-surplus' && v.value.done && typeof v.value.done === 'object') X.sur = v.value; else if (k === 'prefs/ledger-fixinc' && Array.isArray(v.value.list)) X.fixinc = v.value.list.filter(function (f) { return f && f.id && +f.amount > 0; }).slice(0, 20); else if (k === 'prefs/ledger-private' && v.value.consentAt) privAdopt(v.value); else if (k === 'prefs/ledger-spaces' && Array.isArray(v.value.list)) X.spaces = v.value.list.filter(spOk).slice(0, SPMAX); else if (k.indexOf('book/') === 0 && v.value.type === 'entry') out.push(v.value); else if (k.indexOf('book/spbudget:') === 0 && v.value.type === 'spacebudget' && typeof v.value.space === 'string' && v.value.space.length < 40 && +v.value.amount > 0) X.bud[v.value.space] = Math.round(+v.value.amount); else if (k.indexOf('assets/') === 0 && v.value.id) as.push(v.value); else if (k.indexOf('market/') === 0) mk.push(v.value); else if (k.indexOf('disposals/') === 0) dsp.push(v.value); else if (k.indexOf('tx/') === 0) txs.push(v.value); });
     X.book = out; X.assets = as; X.market = mk; X.disp = dsp; X.tx = txs; if (!X.spacesLoaded) X.spacesLoaded = true;
   }
   async function loadShared() {
@@ -1599,7 +1599,7 @@
       + '<span style="display:flex;flex-direction:column;gap:8px"><span class="dsq-row"><b style="font-size:16px">' + c.name + ' 공간 그림</b>' + '<details class="dsq"><summary aria-label="설명 보기">?</summary><div>공간 그림과 색은 내 계정에 저장되어 휴대폰 · 컴퓨터에서 같게 보입니다. 함께 쓰는 사람에게는 보이지 않습니다.</div></details>' + '</span><span style="display:flex;gap:6px;flex-wrap:wrap"><label class="pill">사진 선택<input type="file" id="photoIn" accept="image/*" hidden></label>' + (L.photo ? '<button type="button" class="pill" data-nophoto="1">사진 빼기</button>' : '') + '</span></span></div>'
       + '<div style="display:flex;gap:8px;flex-wrap:wrap">' + icons + '</div></div>'
       + '<div class="card" style="gap:12px"><div class="row"><b style="font-size:16px">공간 색</b><span class="sub">막대 · 단추 · 캘린더 점</span></div><div style="display:flex;flex-wrap:wrap;gap:10px">' + sw + '</div>'
-      + (L.color ? '<button type="button" class="lnk" data-color="" style="align-self:flex-start;min-height:36px;padding:4px 0">처음 색으로</button>' : '') + '</div>' + mem + (k === 'me' || k === 'all' ? pmCard() : '') + trashCard() + (window.DS_THEME && DS_THEME.mountFs ? (setTimeout(function () { var fe = document.getElementById('ledFs'); if (fe && !fe.firstChild) DS_THEME.mountFs(fe); }, 0), '<div class="card" id="ledFs" data-ds-new="2026-11-23" style="gap:8px"></div>') : '')
+      + (L.color ? '<button type="button" class="lnk" data-color="" style="align-self:flex-start;min-height:36px;padding:4px 0">처음 색으로</button>' : '') + '</div>' + mem + (k === 'me' ? surSetCard() : '') + (k === 'me' || k === 'all' ? pmCard() : '') + trashCard() + (window.DS_THEME && DS_THEME.mountFs ? (setTimeout(function () { var fe = document.getElementById('ledFs'); if (fe && !fe.firstChild) DS_THEME.mountFs(fe); }, 0), '<div class="card" id="ledFs" data-ds-new="2026-11-23" style="gap:8px"></div>') : '')
       + '<button type="button" class="card link" data-bdgset="1" data-ds-new="2026-11-19" style="flex-direction:row;align-items:center;gap:12px">' + badge('식비', 'food') + badge('교통', 'transport') + badge('전자기기', 'electronics') + '<span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16px">분류 동그라미 꾸미기</b><span class="sub">목록 앞 동그라미의 글자 · 색을 분류마다 정합니다</span></span><span aria-hidden="true" style="color:var(--u-mid)">›</span></button>';
   }
   function sheetBadges() {
@@ -2139,7 +2139,7 @@
     var addm = '';
     /* 공간 고르기는 탭 줄 위(2026-11-20 대표 「프로필이 가장 위, 그다음 대시보드 — 그래야 안 헷갈림」) — #spbar 에 따로 그립니다 */
     TOPBAR = mode + (chips ? '<div class="spchips" role="group" aria-label="' + esc(SP[S.sp].name) + ' 공간 선택">' + chips + '</div>' : '');
-    return obCard() + finvBox() + addm + (S.sp === 'me' ? meHero() : '') + '<div id="ds-qa-slot" data-ds-new="2026-11-19"></div>'
+    return obCard() + finvBox() + addm + (S.sp === 'me' ? meHero() + surCard() : '') + '<div id="ds-qa-slot" data-ds-new="2026-11-19"></div>'
       + (window.DS_QUICK ? (DS_QUICK.head2 ? DS_QUICK.head2('semteo.quick.use') : DS_QUICK.head()) : '')
       + (function () {   /* 2026-11-23 대표 「카테고리별로 정리」 · 「기본값 + 묶음마다 고르기 · 한 줄당 3개」: 묶음 차례 · 자리는 고정, 묶음 안에서만 자주 누른 순. 편집 단추로 묶음마다 고름(DS_QUICK.picked · 이 기기) */
           var QG = [['기록하기', 'var(--s-me)', ['data-form="book:expense"', 'data-form="book:income"', 'data-bulk="1"'], ['data-addgive="1"', 'data-fixinc=""']],
@@ -2393,6 +2393,90 @@
     $('fab').hidden = S.view !== 'dash';
   }
 
+  /* ---------- 남은 돈 정리(2026-11-24 대표 지시 「수입과 지출에 차액이 있으면 나머지를 어떻게 할지 묻기 — 현금 · 투자 등. 그 뒤 지출이 생기면 현금에서 뺄지 묻고, 「다음부터 묻지 않기」 · 설정에서 바꾸기」) ----------
+     · 지난달 「나」의 들어온 돈 − 쓴 돈(고정 수입 · 고정비 포함)이 남았고 아직 정하지 않았으면, 대시보드에 「○월 남은 돈 어떻게 할까요?」 한 줄.
+     · 고르기: 현금으로 모으기 · 투자로 옮기기 · 저축(예금)으로 옮기기 · 그대로 두기. 금액 · 넣을 자산을 확인하고 「이대로 저장」을 눌러야 저장합니다(저절로 저장하지 않음).
+     · 현금으로 모은 뒤 지출을 기록하면 「모아 둔 현금에서 뺄까요?」를 묻고, 「다음부터 묻지 않기」를 체크하면 그 선택을 기억합니다(설정 「남은 돈 정리」에서 다시 바꿈).
+     · 저장: 내 계정 동기화 칸 prefs/ledger-surplus { done: {YYYY-MM: {to, amt, asset, at}}, cash: 모아 둔 현금 자산 번호, deduct: 'ask' | 'always' | 'never' } — 나만 봅니다. */
+  var SUR_TO = [['cash', '현금으로 모으기', '현금 · 예금 자산에 더합니다'], ['invest', '투자로 옮기기', '투자자산에 더합니다'], ['save', '저축(예금)으로 옮기기', '예금 자산에 더합니다'], ['keep', '그대로 두기', '기록만 하고 자산은 바꾸지 않습니다']];
+  function surP() { var P = X.sur && typeof X.sur === 'object' ? X.sur : {}; return { done: Object.assign({}, P.done || {}), cash: P.cash || '', deduct: P.deduct || 'ask' }; }
+  function surPrev() { var d = new Date(TODAY.slice(0, 7) + '-15T12:00:00'); d.setMonth(d.getMonth() - 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+  function surLeft(ym) { return Math.round(myIncome(ym) - mySpend(ym)); }
+  function surCash() { var P = surP(); if (!P.cash) return null; var a = X.assets.filter(function (x) { return x.id === P.cash; })[0]; return a && a.status !== 'disposed' ? a : null; }
+  function surCard() {
+    if (S.sp !== 'me' || !X.loaded) return '';
+    var ym = surPrev(), left = surLeft(ym), P = surP();
+    if (left <= 0 || P.done[ym] || !X.book.some(function (r) { return inYM(r.date, ym); })) return '';
+    return '<button type="button" class="card link" data-sur="' + ym + '" data-ds-new="2026-11-24" style="flex-direction:row;align-items:center;gap:12px"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span class="k">' + mLabel(ym) + ' 남은 돈</span><b style="font-size:20px">' + W(left) + '</b><span class="sub">어떻게 할까요? 현금 · 투자 · 저축으로 옮길 수 있습니다</span></span><span class="sub" aria-hidden="true">›</span></button>';
+  }
+  function sheetSurplus(ym) {
+    ym = ym || surPrev(); var P = surP(), d0 = P.done[ym], left = surLeft(ym);
+    S.surTo = d0 ? d0.to : 'cash'; S.surYm = ym;
+    openSheet('<span class="grip"></span><div class="sh-h"><b>' + mLabel(ym) + ' 남은 돈 정리</b>' + XB + '</div>'
+      + '<div class="row"><span class="sub">들어온 돈 ' + W(myIncome(ym)) + ' − 쓴 돈 ' + W(mySpend(ym)) + '</span><b>' + W(left) + '</b></div>'
+      + F('fAmt', '옮길 금액', numIn('fAmt', d0 ? d0.amt : Math.max(0, left)))
+      + '<div class="chips pays" role="group" aria-label="남은 돈을 어떻게 할까요" style="flex-wrap:wrap;overflow:visible">' + SUR_TO.map(function (t) { var on = S.surTo === t[0]; return '<button type="button" data-surto="' + t[0] + '" aria-pressed="' + on + '"' + (on ? ' class="on"' : '') + '>' + t[1] + '</button>'; }).join('') + '</div>'
+      + '<div id="surA">' + surAssetPick() + '</div>'
+      + '<button type="button" class="btn" data-sursave="' + ym + '">이대로 저장</button>');
+  }
+  function surAssetPick() {
+    var to = S.surTo, t = SUR_TO.filter(function (x) { return x[0] === to; })[0];
+    if (to === 'keep') return '<span class="sub">' + t[2] + '.</span>';
+    var cat = to === 'invest' ? 'investment' : 'cash', P = surP();
+    var L = X.assets.filter(function (a) { return a.category === cat && a.status !== 'disposed'; });
+    var def = to === 'cash' && P.cash && L.some(function (a) { return a.id === P.cash; }) ? P.cash : (L[0] ? L[0].id : 'new');
+    return F('fSurA', '넣을 자산', sel('fSurA', L.map(function (a) { return [a.id, a.name + ' · ' + W(+a.purchasePrice || 0)]; }).concat([['new', '새로 만들기 — ' + (to === 'invest' ? '투자 (남은 돈)' : to === 'save' ? '예금 (남은 돈)' : '모아 둔 현금')]]), def))
+      + '<span class="sub">' + t[2] + '.' + (to === 'cash' ? ' 이 돈은 지출을 기록할 때 빼 쓸 수 있습니다.' : '') + '</span>';
+  }
+  async function surSave(btn) {
+    if (S.busy) return; var ym = btn.getAttribute('data-sursave'), to = S.surTo || 'cash', a = numv('fAmt') || 0, now = new Date().toISOString();
+    if (to !== 'keep' && !(a > 0)) return toast('옮길 금액을 입력해 주시길 바랍니다');
+    S.busy = true; btn.disabled = true; var P = surP(), aid = null, nm = '';
+    try {
+      if (to !== 'keep') {
+        var cat = to === 'invest' ? 'investment' : 'cash', pick = val('fSurA'), o = pick && pick !== 'new' ? X.assets.filter(function (x) { return x.id === pick; })[0] : null, v;
+        if (o) { v = JSON.parse(JSON.stringify(o)); v.purchasePrice = Math.round((+v.purchasePrice || 0) + a); if (cat === 'investment' && v.marketValue != null) { v.marketValue = Math.round(+v.marketValue + a); v.marketValueAt = TODAY; } v.updatedAt = now; v.updatedBy = UID; }
+        else v = { id: 'asset_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8), workspaceId: wsId(), quantity: 1, status: 'in_use', isPackage: false, createdAt: now, createdBy: UID, updatedAt: now, updatedBy: UID,
+          name: to === 'invest' ? '투자 (남은 돈)' : to === 'save' ? '예금 (남은 돈)' : '모아 둔 현금', category: cat, purchasePrice: Math.round(a), purchaseDate: TODAY };
+        await syncOp('assets', v.id, v); if (o) { Object.keys(o).forEach(function (k) { delete o[k]; }); Object.assign(o, v); } else X.assets.push(v);
+        aid = v.id; nm = v.name; if (to === 'cash') P.cash = v.id;
+      }
+      P.done[ym] = { to: to, amt: Math.round(a), asset: aid, at: now };
+      await syncOp('prefs', 'ledger-surplus', P); X.sur = P; S.busy = false; closeSheet(); render();
+      toast(to === 'keep' ? mLabel(ym) + ' 남은 돈은 그대로 두었습니다' : '「' + nm + '」에 ' + W(a) + '을 더했습니다');
+    } catch (e) { S.busy = false; btn.disabled = false; toast((e && e.message) || '저장하지 못했습니다'); }
+  }
+  /* 지출을 기록할 때: 모아 둔 현금에서 뺄지(설정 'ask'면 묻고, 'always'면 빼고, 'never'면 안 뺌) */
+  function cashNeed() { var c = surCash(); if (!c || !(+c.purchasePrice > 0)) return null; var m = surP().deduct; return m === 'never' ? null : { a: c, m: m }; }
+  function cashAskBox(c) {
+    return '<div id="cashAsk" class="note" style="flex-direction:column;align-items:stretch;gap:8px" data-ds-new="2026-11-24"><b style="font-size:14.5px">「' + esc(c.name) + '」에서 이 지출을 뺄까요?</b>'
+      + '<span class="sub">지금 ' + W(+c.purchasePrice || 0) + ' 남아 있습니다.</span>'
+      + '<div class="chips pays" role="group" aria-label="모아 둔 현금에서 빼기" style="flex-wrap:wrap;overflow:visible"><button type="button" data-cashpick="1" aria-pressed="false">빼기</button><button type="button" data-cashpick="0" aria-pressed="false">빼지 않기</button></div>'
+      + '<label class="chk" style="display:flex;gap:8px;align-items:center;font-size:13.5px"><input type="checkbox" id="cashRem"> 다음부터 묻지 않기 <span class="sub">(설정 › 남은 돈 정리에서 바꿈)</span></label></div>';
+  }
+  function cashPick(b) {
+    var btn = S.cashBtn; if (!btn) return; var use = b.getAttribute('data-cashpick') === '1';
+    if ($('cashRem') && $('cashRem').checked) { var P = surP(); P.deduct = use ? 'always' : 'never'; X.sur = P; syncOp('prefs', 'ledger-surplus', P).catch(function () { toast('「다음부터 묻지 않기」를 저장하지 못했습니다'); }); }
+    var box = $('cashAsk'); if (box) box.remove(); btn.setAttribute('data-cashok', '1'); btn.setAttribute('data-cashuse', use ? '1' : '0'); S.cashBtn = null; btn.click();
+  }
+  /* 모아 둔 현금 잔액 바꾸기(+더하기 / −빼기) */
+  async function cashMove(id, delta) {
+    var o = X.assets.filter(function (x) { return x.id === id; })[0]; if (!o) return false;
+    var v = JSON.parse(JSON.stringify(o)); v.purchasePrice = Math.max(0, Math.round((+v.purchasePrice || 0) + delta)); v.updatedAt = new Date().toISOString(); v.updatedBy = UID;
+    await syncOp('assets', v.id, v); Object.keys(o).forEach(function (k) { delete o[k]; }); Object.assign(o, v); return true;
+  }
+  /* 설정 「남은 돈 정리」 */
+  function surSetCard() {
+    var P = surP(), c = surCash(), ym = surPrev();
+    var M = [['ask', '매번 묻기'], ['always', '늘 빼기'], ['never', '빼지 않기']];
+    return '<div class="card" style="gap:10px" data-ds-new="2026-11-24"><div class="row"><b style="font-size:16px">남은 돈 정리</b><button type="button" class="lnk" data-sur="' + ym + '">' + mLabel(ym) + ' 정리하기</button></div>'
+      + '<span class="sub">지출을 기록할 때 ' + (c ? '「' + esc(c.name) + '」(' + W(+c.purchasePrice || 0) + ')' : '모아 둔 현금') + '에서 빼기</span>'
+      + '<div class="chips pays" role="group" aria-label="모아 둔 현금에서 빼기" style="flex-wrap:wrap;overflow:visible">' + M.map(function (m) { var on = P.deduct === m[0]; return '<button type="button" data-cashmode="' + m[0] + '" aria-pressed="' + on + '"' + (on ? ' class="on"' : '') + '>' + m[1] + '</button>'; }).join('') + '</div></div>';
+  }
+  async function cashMode(b) {
+    var P = surP(); P.deduct = b.getAttribute('data-cashmode'); var keep = X.sur; X.sur = P; render();
+    try { await syncOp('prefs', 'ledger-surplus', P); toast('바꿨습니다'); } catch (e) { X.sur = keep; render(); toast('저장하지 못했습니다'); }
+  }
   /* ---------- 관리 (2026-11-19 대표 지시: 다른 화면으로 보내지 않고 셈터 안에서) ---------- */
   /* 「기록」 탭(2026-11-23 대표 「관리 > 기록(기록 내역에 관한 모든 것)」): 기록 목록만. 함께 쓰는 사람 · 분류는 「설정」으로 옮김(mBody 를 vSet 이 함께 씀) */
   var MT = { me: [['book', '장부 기록'], ['fixed', '고정비'], ['asset', '자산']], fam: [['biz', '장부 기록'], ['give', '주고받은 돈']], store: [['biz', '매출 · 비용'], ['give', '주고받은 돈']] };
@@ -3176,7 +3260,9 @@
     if (!btn.getAttribute('data-sure')) { btn.setAttribute('data-sure', '1'); btn.textContent = '한 번 더 누르면 삭제합니다'; return; }
     if (S.busy) return; S.busy = true; btn.disabled = true;
     try {
-      if (kind === 'book') { var tb0 = X.book.filter(function (x) { return x.id === S.edit; }); await syncOp('book', S.edit, null, true); trashPut('book', tb0); X.book = X.book.filter(function (x) { return x.id !== S.edit; }); await shareFollow(S.edit, null, true); }
+      if (kind === 'book') { var tb0 = X.book.filter(function (x) { return x.id === S.edit; }); await syncOp('book', S.edit, null, true); trashPut('book', tb0); X.book = X.book.filter(function (x) { return x.id !== S.edit; }); await shareFollow(S.edit, null, true);
+        /* 모아 둔 현금에서 뺐던 지출을 지우면 그 돈을 되돌림(2026-11-24) */
+        if (tb0[0] && tb0[0].cashFrom) { try { if (await cashMove(tb0[0].cashFrom, +tb0[0].amount || 0)) S.cashBack = W(+tb0[0].amount || 0); } catch (eB) {} } }
       else if (kind === 'asset') { var aid = S.edit, ta0 = X.assets.filter(function (x) { return x.id === aid; }); await syncOp('assets', aid, null, true); trashPut('asset', ta0); await spShare('asset', aid, null, null); X.assets = X.assets.filter(function (x) { return x.id !== aid; }); S.busy = false; closeSheet(); if (S.view === 'asset') { lcManage('asset'); } else render(); toast('삭제했습니다'); return; }
       else if (kind === 'give') { var tg0 = X.env.filter(function (x) { return x.id === S.edit; }); var r1 = await sb.from('envelope_entries').delete().eq('id', S.edit).select('id'); if (r1.error) throw r1.error; if (r1.data && r1.data.length) trashPut('give', tg0); if (r1.data && r1.data.length && X.lplan && X.lplan[S.edit]) { delete X.lplan[S.edit]; try { await syncOp('prefs', 'ledger-loanplan', { map: X.lplan }); } catch (eLp) {} } if (!r1.data || !r1.data.length) throw new Error('삭제하지 못했습니다'); X.env = X.env.filter(function (x) { return x.id !== S.edit; }); }
       else if (kind === 'biz') { var tz0 = X.biz.filter(function (x) { return x.id === S.edit; }); var r2 = await sb.from('biz_entries').delete().eq('id', S.edit).select('id'); if (r2.error) throw r2.error; if (!r2.data || !r2.data.length) throw new Error('삭제하지 못했습니다. 권한을 확인해 주시길 바랍니다'); trashPut('biz', tz0, curSpace() ? curSpace().name : '', X.pid); var gz = S.edit; X.biz = X.biz.filter(function (x) { return x.id !== gz; }); await itemFollow('biz:' + gz, null, true); }
@@ -3191,7 +3277,7 @@
           } catch (eL) {} }
         S.busy = false; closeSheet(); tabOn('dash'); go('dash'); toast(withLed ? (ledN === LR.length ? '계획과 이어진 장부 기록 ' + ledN + '건을 삭제했습니다' : '계획은 삭제했지만 장부 기록 ' + (LR.length - ledN) + '건은 남았습니다. 장부에서 확인해 주시길 바랍니다') : '계획을 삭제했습니다'); return; }
       else if (kind === 'cal') { var tc0 = X.cal.filter(function (x) { return x.id === S.edit; }); var r4 = await sb.from('ds_calendar_items').delete().eq('id', S.edit).select('id'); if (r4.error) throw r4.error; if (r4.data && r4.data.length) trashPut('cal', tc0); await spShare('event', S.edit, null, null); X.cal = X.cal.filter(function (x) { return x.id !== S.edit; }); }
-      S.busy = false; closeSheet(); render(); toast('삭제했습니다');
+      S.busy = false; closeSheet(); render(); toast('삭제했습니다' + (S.cashBack ? ' · 모아 둔 현금에 ' + S.cashBack + '을 되돌렸습니다' : '')); S.cashBack = '';
     } catch (er) { S.busy = false; btn.disabled = false; toast((er && er.message && /[가-힣]/.test(er.message)) ? er.message : '삭제하지 못했습니다'); }
   }
   /* 고른 자산 · 고정비를 한꺼번에 다른 공간으로(2026-11-22): 공간을 고르면 ledgerSpace 를 바꿈(「나」를 고르면 비움). 물건은 장부를 만든 공간이면 함께 쓰는 사람에게도 보이게(spShare) */
@@ -4358,7 +4444,7 @@
   async function addBook(kind, date, amount, category, memo, extra) {
     var id = 'bk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
     var row = { id: id, type: 'entry', kind: kind, date: date, amount: Math.round(amount), category: category, createdAt: new Date().toISOString() };
-    if (extra && extra.pay) row.pay = extra.pay; if (extra && extra.payFrom) row.payFrom = extra.payFrom; if (extra && extra.pay === 'card' && ckName(extra.cardKind)) row.cardKind = extra.cardKind; if (extra && extra.fromAsset) row.fromAsset = String(extra.fromAsset).slice(0, 100);
+    if (extra && extra.pay) row.pay = extra.pay; if (extra && extra.payFrom) row.payFrom = extra.payFrom; if (extra && extra.pay === 'card' && ckName(extra.cardKind)) row.cardKind = extra.cardKind; if (extra && extra.fromAsset) row.fromAsset = String(extra.fromAsset).slice(0, 100); if (extra && extra.cashFrom) row.cashFrom = String(extra.cashFrom).slice(0, 100);
     memo = (memo || '').slice(0, 80); if (memo) row.memo = memo;
     var r;
     try { r = await AS().rpc('sync_account_changes', { ops: [{ collection: 'book', id: id, value: row, deleted: false, base: 0, change_id: uuid() }] }); }
@@ -4384,6 +4470,9 @@
         if (bkMv && !bkTo.length) throw new Error('기록할 장부를 하나 이상 선택해 주시길 바랍니다');
         if (document.querySelector('[data-bkto]')) { try { localStorage.setItem('semteo.bkto.last', JSON.stringify(bkTo)); localStorage.setItem('semteo.bkto.mode', bkMv ? 'move' : 'copy'); } catch (e) {} }
         if (btn.getAttribute('data-kind') === 'expense' && btn.getAttribute('data-benok') !== '1') { var bq = benNeedAsk(Object.assign({ category: val('fCat'), memo: val('fMemo') }, $('fPay') ? payOf() : {})); if (bq) { S.benQ = bq; S.benBtn = btn; var ob = $('benAsk'); if (ob) ob.remove(); (btn.closest('.sh-f') || btn).insertAdjacentHTML('beforebegin', benAskBox(bq)); S.busy = false; btn.disabled = false; btn.setAttribute('data-benok', '1'); btn.textContent = '이대로 저장'; try { $('benAsk').scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} return; } }
+        /* 모아 둔 현금에서 뺄지(2026-11-24 대표 지시 — 할부는 빼지 않음) */
+        var ipNow = $('ipOn') && $('ipOn').checked && $('ipBox').getAttribute('data-off') !== '1';
+        if (btn.getAttribute('data-kind') === 'expense' && !ipNow && btn.getAttribute('data-cashok') !== '1') { var cq = cashNeed(); if (cq && cq.m === 'always') btn.setAttribute('data-cashuse', '1'); else if (cq) { S.cashBtn = btn; var oc = $('cashAsk'); if (oc) oc.remove(); (btn.closest('.sh-f') || btn).insertAdjacentHTML('beforebegin', cashAskBox(cq.a)); S.busy = false; btn.disabled = false; btn.textContent = '저장'; try { $('cashAsk').scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} return; } }
         /* 같은 할부를 또 저장하려 할 때 한 번 묻기(2026-11-23 — 오류 알림 뒤 다시 눌러 같은 할부가 4개 생김) */
         if ($('ipOn') && $('ipOn').checked && $('ipBox').getAttribute('data-off') !== '1' && btn.getAttribute('data-kind') === 'expense' && btn.getAttribute('data-ipdupok') !== '1') {
           var nm0 = (val('fMemo') || CATN[val('fCat')] || '할부').replace(INST_TAG, '').slice(0, 60), dupG = Object.keys(X.iplan || {}).filter(function (g0) { var P0 = X.iplan[g0]; return P0 && P0.name === nm0 && +P0.p === Math.round(a) && P0.buy === d; });
@@ -4393,7 +4482,8 @@
         }
         var savedG = '', savedId = '';
         if ($('ipOn') && $('ipOn').checked && $('ipBox').getAttribute('data-off') !== '1' && btn.getAttribute('data-kind') === 'expense') { var nI = await ipSave(a, d, val('fCat'), val('fMemo'), bkTo, bkMv); note = nI.n + '개월 할부로 저장했습니다 · ' + (nI.now ? '지난 회차 ' + nI.now + '건은 바로, ' : '') + '나머지는 결제일에 장부에 기록합니다'; savedG = nI.g; }
-        else { var ex0 = $('fPay') ? payOf() : {}; if (btn.getAttribute('data-from-asset')) ex0.fromAsset = btn.getAttribute('data-from-asset'); var rw0 = await addBook(btn.getAttribute('data-kind'), d, a, val('fCat'), val('fMemo'), ex0); savedId = rw0 && rw0.id; }
+        else { var ex0 = $('fPay') ? payOf() : {}; if (btn.getAttribute('data-from-asset')) ex0.fromAsset = btn.getAttribute('data-from-asset'); var cu = btn.getAttribute('data-kind') === 'expense' && btn.getAttribute('data-cashuse') === '1' ? surCash() : null; if (cu) ex0.cashFrom = cu.id; var rw0 = await addBook(btn.getAttribute('data-kind'), d, a, val('fCat'), val('fMemo'), ex0); savedId = rw0 && rw0.id;
+          if (cu && savedId) { try { await cashMove(cu.id, -a); note = note + ' · 「' + cu.name + '」에서 ' + W(a) + '을 뺐습니다'; } catch (eC) { note = note + ' · 「' + cu.name + '」에서는 빼지 못했습니다'; } } }
         if ($('fPay')) { try { localStorage.setItem('semteo.pay.last', val('fPay')); } catch (e) {} }
         if (bkTo.length) {
           var bkNew = X.book.filter(function (x) { return !bkHad[x.id]; }).map(function (x) { return x.id; }), bkOk = [], bkNg = [];
@@ -4687,6 +4777,11 @@
     if (b.hasAttribute('data-fpermv')) { S.fperm.lv = b.getAttribute('data-fpermv'); [].forEach.call(b.parentNode.querySelectorAll('[data-fpermv]'), function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); }); return; }
     if (b.hasAttribute('data-fpermsave')) return famPermSave(b);
     if (b.hasAttribute('data-benpick')) return benPick(b);
+    if (b.hasAttribute('data-cashpick')) return cashPick(b);
+    if (b.hasAttribute('data-cashmode')) return cashMode(b);
+    if (b.hasAttribute('data-sur')) return sheetSurplus(b.getAttribute('data-sur'));
+    if (b.hasAttribute('data-sursave')) return surSave(b);
+    if (b.hasAttribute('data-surto')) { S.surTo = b.getAttribute('data-surto'); document.querySelectorAll('[data-surto]').forEach(function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); var sa = $('surA'); if (sa) sa.innerHTML = surAssetPick(); return; }
     if (b.hasAttribute('data-obgo')) return obFlush();
     if (b.hasAttribute('data-fxhgo')) return fxHintGo(b.getAttribute('data-fxhgo'));
     if (b.hasAttribute('data-fxhno')) { var fi0 = {}; try { fi0 = JSON.parse(localStorage.getItem(fxHintIgnKey()) || '{}') || {}; } catch (e) {} fi0[b.getAttribute('data-fxhno')] = 1; try { localStorage.setItem(fxHintIgnKey(), JSON.stringify(fi0)); } catch (e) {} render(); return toast('다시 묻지 않습니다'); }

@@ -225,6 +225,11 @@
     if (b.hasAttribute('data-fpermv')) { S.fperm.lv = b.getAttribute('data-fpermv'); [].forEach.call(b.parentNode.querySelectorAll('[data-fpermv]'), function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); }); return; }
     if (b.hasAttribute('data-fpermsave')) return famPermSave(b);
     if (b.hasAttribute('data-benpick')) return benPick(b);
+    if (b.hasAttribute('data-cashpick')) return cashPick(b);
+    if (b.hasAttribute('data-cashmode')) return cashMode(b);
+    if (b.hasAttribute('data-sur')) return sheetSurplus(b.getAttribute('data-sur'));
+    if (b.hasAttribute('data-sursave')) return surSave(b);
+    if (b.hasAttribute('data-surto')) { S.surTo = b.getAttribute('data-surto'); document.querySelectorAll('[data-surto]').forEach(function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); var sa = $('surA'); if (sa) sa.innerHTML = surAssetPick(); return; }
     if (b.hasAttribute('data-obgo')) return obFlush();
     if (b.hasAttribute('data-fxhgo')) return fxHintGo(b.getAttribute('data-fxhgo'));
     if (b.hasAttribute('data-fxhno')) { var fi0 = {}; try { fi0 = JSON.parse(localStorage.getItem(fxHintIgnKey()) || '{}') || {}; } catch (e) {} fi0[b.getAttribute('data-fxhno')] = 1; try { localStorage.setItem(fxHintIgnKey(), JSON.stringify(fi0)); } catch (e) {} render(); return toast('다시 묻지 않습니다'); }
