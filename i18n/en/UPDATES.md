@@ -1,3 +1,7 @@
+## v3.53.456 — Admin tools update (2026-11-24)
+
+- We improved our internal admin tools. Nothing changes in the screens you use.
+
 ## v3.53.455 — Choose your currency on first visit (2026-11-24)
 
 - The ledger now asks once for your default currency. You can change it any time in My account.

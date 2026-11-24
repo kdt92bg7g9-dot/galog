@@ -73,6 +73,10 @@ button:disabled{opacity:.45;cursor:default}
   <div id="app" style="display:none">
     <div class="card">
       <h2 id="form-title">새 공지 작성</h2>
+      <div id="f-aud-w" data-ds-new="2026-11-24" style="display:none">
+        <label for="f-aud">받는 사람</label>
+        <select id="f-aud"><option value="all">모든 회원</option><option value="testers">테스터만 (회원 관리에서 지정한 테스터 · 비공개 테스트 신청자)</option></select>
+      </div>
       <label>제목</label>
       <input id="f-title" maxlength="80" placeholder="예: 서비스 업데이트 안내">
       <label>내용</label>
@@ -134,8 +138,14 @@ async function load(){
   if (SAMPLE_MODE){ render(); return; }
   var r = await sb.from('announcements').select('*').order('published_at',{ascending:false,nullsFirst:false});
   if(r.error){ $('a-msg').className='msg bad'; $('a-msg').textContent='목록을 불러오지 못했습니다 — '+r.error.message; return; }
-  items = r.data || []; render();
+  items = r.data || [];
+  /* 받는 사람 칸(SQL 1249)이 있을 때만 보임 */
+  if(items.length) HAS_AUD = Object.prototype.hasOwnProperty.call(items[0], 'audience');
+  else { try { var t = await sb.from('announcements').select('audience').limit(1); HAS_AUD = !t.error; } catch(e) { HAS_AUD = false; } }
+  $('f-aud-w').style.display = HAS_AUD ? '' : 'none';
+  render();
 }
+var HAS_AUD = false;
 function render(){
   var act = items.filter(function(a){ return a.is_active; });
   var past = items.filter(function(a){ return !a.is_active; });
@@ -150,7 +160,7 @@ function render(){
 }
 function card(a){
   return '<div class="mcard" data-card="'+a.id+'">'
-    + '<div class="mrow"><span class="ntt">'+esc(a.title)+'</span><span class="badge '+(a.is_active?'active':'')+'">● '+(a.is_active?'게시 중':'중지')+'</span></div>'
+    + '<div class="mrow"><span class="ntt">'+esc(a.title)+'</span>' + (a.audience==='testers'?'<span class="badge" style="margin-left:auto;margin-right:6px">테스터만</span>':'') + '<span class="badge '+(a.is_active?'active':'')+'">● '+(a.is_active?'게시 중':'중지')+'</span></div>'
     + '<div class="nbody"></div>'
     + '<div class="uses" style="margin-top:8px">게시일 '+fmtD(a.published_at)+'</div>'
     + '<div class="mrow" style="margin-top:12px">'
@@ -169,6 +179,7 @@ function wire(){
       editingId = a.id;
       $('f-title').value = a.title || '';
       $('f-body').value = a.message || '';
+      if(HAS_AUD) $('f-aud').value = a.audience || 'all';
       $('form-title').textContent = '공지 수정';
       $('f-save').textContent = '수정 저장';
       $('f-cancel').style.display = '';
@@ -208,7 +219,7 @@ function wire(){
 function updPrev(){ $('f-preview').innerHTML = window.datasmithMd ? window.datasmithMd($('f-body').value) : ''; }
 function resetForm(){
   editingId = null;
-  $('f-title').value = ''; $('f-body').value = '';
+  $('f-title').value = ''; $('f-body').value = ''; $('f-aud').value = 'all';
   $('form-title').textContent = '새 공지 작성';
   $('f-save').textContent = '게시';
   $('f-cancel').style.display = 'none';
@@ -224,11 +235,11 @@ $('f-save').onclick = async function(){
   box.className='msg'; box.textContent = editingId ? '수정을 저장하는 중입니다' : '게시하는 중입니다';
   $('f-save').disabled = true;
   var r = editingId
-    ? await sb.from('announcements').update({ title:t, message:m, updated_at:new Date().toISOString() }).eq('id', editingId)
-    : await sb.from('announcements').insert({ title:t, message:m, is_active:true, published_at:new Date().toISOString(), created_by:uid });
+    ? await sb.from('announcements').update(Object.assign({ title:t, message:m, updated_at:new Date().toISOString() }, HAS_AUD ? { audience:$('f-aud').value } : {})).eq('id', editingId)
+    : await sb.from('announcements').insert(Object.assign({ title:t, message:m, is_active:true, published_at:new Date().toISOString(), created_by:uid }, HAS_AUD ? { audience:$('f-aud').value } : {}));
   $('f-save').disabled = false;
   if(r.error){ box.className='msg bad'; box.textContent = (editingId?'저장하지 못했습니다':'게시하지 못했습니다')+' — '+r.error.message; return; }
-  box.className='msg ok'; box.textContent = editingId ? '수정됐습니다.' : '게시됐습니다. 홈 화면에 표시됩니다.';
+  box.className='msg ok'; box.textContent = editingId ? '수정됐습니다.' : (HAS_AUD && $('f-aud').value === 'testers' ? '게시됐습니다. 테스터에게만 보입니다.' : '게시됐습니다. 홈 화면에 표시됩니다.');
   resetForm();
   load();
 };
