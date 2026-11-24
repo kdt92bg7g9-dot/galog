@@ -11,7 +11,7 @@
         : sp.kind === 'fam' ? (sp.led ? '이 공간 장부의 이번 달 지출' : '아직 이 공간 장부를 만들지 않았습니다')
         : (sp.biz || X.pid) ? ((sp.biz && sp.biz !== X.pid) ? '사업 비용' : '매출 ' + W(bizRev()) + ' · 사업 비용') : '연결된 사업장이 없습니다', sp]; });
     var mx = Math.max.apply(null, rows.map(function (r) { return r[1]; }).concat([1]));
-    return '<div class="card" data-no-fold><div style="display:flex;align-items:center;gap:16px">' + donut([['나', me, 'var(--s-me)'], [famGroupName() === '가족' ? '우리 가족' : famGroupName(), fo, 'var(--s-fam)'], ['내 사업', st, 'var(--s-store)']])
+    return '<div class="card all-total" data-no-fold><div style="display:flex;align-items:center;gap:16px">' + donut([['나', me, 'var(--s-me)'], [famGroupName() === '가족' ? '우리 가족' : famGroupName(), fo, 'var(--s-fam)'], ['내 사업', st, 'var(--s-store)']])
       + '<div style="display:flex;flex-direction:column;gap:4px;min-width:0;flex:1"><span class="k">' + mLabel(YM) + ' 전체 지출</span><b class="big" style="font-size:clamp(21px,6.4vw,27px);white-space:nowrap">' + W(tot) + '</b><span class="sub">나 · ' + famGroupName() + ' · 사업 합계 (중복 제외)</span></div></div>'
       /* 2026-11-22 대표 지시 「눌러서 들어가면 세 개가 보이게」: 나 · 가족 · 사업 몫을 한 줄씩 — 누르면 그 공간으로 */
       + '<div data-ds-new="2026-11-22" style="margin-top:6px;display:flex;flex-direction:column">' + [['me', '나', me, 'var(--s-me)'], ['fam', famGroupName(), fo, 'var(--s-fam)'], ['store', '사업', st, 'var(--s-store)']].filter(function (x) { return x[0] === 'me' || spaces().some(function (y) { return y.kind === x[0]; }); }).map(function (x, xi) {

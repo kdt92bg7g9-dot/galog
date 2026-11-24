@@ -156,6 +156,9 @@ html[data-semteo] #app .bb-hero b {
 .sp-m { margin: 22px 0 10px; }
 .ec { min-height: 68px; border-radius: var(--ds-r-lg, 16px); box-shadow: var(--galog-soft-shadow); }
 .bb { box-shadow: var(--galog-card-shadow); }
+#view .all-total { gap: 14px; padding: 18px; }
+#view .all-total .big { font-size: clamp(28px, 7.5vw, 36px) !important; letter-spacing: -.04em; }
+#view .all-total [data-sp] { min-height: 48px; }
 
 /* Workout cards and progress panels share the same calm surface depth. */
 #app .hero, #app .rec, #app .dt, #app .prog { border-radius: var(--galog-card-radius); }
