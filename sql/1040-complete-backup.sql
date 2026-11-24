@@ -18,7 +18,7 @@ declare
   acct jsonb; files jsonb := '[]'::jsonb; key text;
   -- [EXCLUDED] 운영자 설정·타인 정보·시스템 (사용자 개인 기록이 아님)
   ex_names text[] := array[
-    'public.site_controls','public.ds_i18n_server','public.ds_i18n_missing','public.livera_services','public.livera_storage_plans','public.livera_storage_sources',
+    'public.site_controls','public.ds_signup_blocklist','public.ds_i18n_server','public.ds_i18n_missing','public.livera_services','public.livera_storage_plans','public.livera_storage_sources',
     'public.ds_dormancy_config','public.ds_feedback_config','public.livera_redeem_codes','public.livera_admin_grants',
     'public.community_audit','public.announcements','public.biz_invite_attempts','public.ds_link_attempts',
     'livfolio.account_deletions','public.livera_admin_audit','public.livera_payment_config','public.livera_plan_prices','public.livera_payment_events','public.livera_client_errors','public.ds_traffic_hourly','public.ds_traffic_visit','public.ds_traffic_exit','public.ds_event_daily',
