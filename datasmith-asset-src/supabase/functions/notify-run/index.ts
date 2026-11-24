@@ -107,6 +107,17 @@ Deno.serve(async (req: Request) => {
   if (!want || got.length !== want.length || got !== want) return reply({ error: '허용되지 않은 요청입니다.' }, 403);
   const VAPID_PRIV = String((sec.data && sec.data.vapid) || '').trim();
   if (VAPID_PRIV) { try { webpush.setVapidDetails(VAPID_SUBJ, VAPID_PUB, VAPID_PRIV); } catch (e) { return reply({ error: 'push key: ' + String((e && e.message) || e).slice(0, 80) }, 500); } }
+  /* 앱 알림 열쇠 점검(2026-11-24): 비밀 머리글 + {"apnsCheck":true} 이면 가짜 토큰으로 Apple 에 물어 열쇠가 맞는지만 봅니다(알림은 아무에게도 가지 않음). BadDeviceToken = 열쇠 정상 */
+  let body0 = null; try { body0 = await req.json(); } catch (e) {}
+  if (body0 && body0.apnsCheck) {
+    if (!APNS_P8) return reply({ apns: 'no_key' });
+    try {
+      const r = await fetch('https://api.sandbox.push.apple.com/3/device/' + '0'.repeat(64), { method: 'POST', body: JSON.stringify({ aps: { alert: 'check' } }), headers: {
+        authorization: 'bearer ' + (await apnsToken()), 'apns-topic': APNS_TOPIC, 'apns-push-type': 'alert' } });
+      const j = await r.json().catch(() => ({}));
+      return reply({ apns: r.status, reason: (j && j.reason) || '', key_ok: (j && j.reason) === 'BadDeviceToken' });
+    } catch (e) { return reply({ apns: 'error', reason: String((e && e.message) || e).slice(0, 120) }); }
+  }
   const P = 'datasmith_';
   const summary: Record<string, unknown> = { email: 0, push: 0, fail: 0 };
   try {
