@@ -214,7 +214,7 @@ window.DS_LOGO = (function () {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 } catch (e) {} })();
 /* v3.12.1 ADMINLINK: 최고관리자에게만 맨 위 왼쪽에 「ADMIN CONSOLE」 바로가기 — 되돌리기: 아래 한 줄 삭제 */
-(function () { try { if (!/^\/(admin-|login|signup|policies\/|reset|auth|dormant)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-al-js')) { var al = document.createElement('script'); al.id = 'ds-al-js'; al.src = '/datasmith-adminlink.js?v=55a60f9252'; al.defer = true; document.head.appendChild(al); } } catch (e) {} })();
+(function () { try { if (!/^\/(admin-|login|signup|policies\/|reset|auth|dormant)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-al-js')) { var al = document.createElement('script'); al.id = 'ds-al-js'; al.src = '/datasmith-adminlink.js?v=f2dcf22fd0'; al.defer = true; document.head.appendChild(al); } } catch (e) {} })();
 /* v3.9.1 RESTRICT: 부정 이용 감시로 제한된 계정은 관리자가 풀기 전까지 화면 이용 불가(SQL 1086 이 있을 때만 동작) — 되돌리기: 아래 한 줄 삭제 */
 (function () { try { if (!/^\/admin-/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-rs-js')) { var rs = document.createElement('script'); rs.id = 'ds-rs-js'; rs.src = '/datasmith-restrict.js?v=f383970184'; rs.defer = true; document.head.appendChild(rs); } } catch (e) {} })();
 /* v3.9.0 TRIAL-END: 7일 무료 체험 종료 → 설문 → 플랜 추천 → 이용 코드 자동 발급(SQL 1085 가 있을 때만 동작) — 되돌리기: 아래 한 줄 삭제 */

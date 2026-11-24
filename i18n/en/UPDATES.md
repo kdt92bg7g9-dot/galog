@@ -1,3 +1,7 @@
+## v3.53.461 — App screen cleanup (2026-11-24)
+
+- Removed an unneeded line at the top of the app.
+
 ## v3.53.460 — Ledger header position (2026-11-24)
 
 - On phones, the ledger logo and buttons no longer sit against the status bar.
