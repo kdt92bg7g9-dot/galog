@@ -5921,5 +5921,16 @@
  "순서 바꾸기 손잡이, 위 · 아래 방향키로 옮깁니다": "Reorder handle — use the up and down arrow keys to move",
  "{n}번째로 옮겼습니다": "Moved to position {n}",
  "맨 위입니다": "Already at the top",
- "맨 아래입니다": "Already at the bottom"
+ "맨 아래입니다": "Already at the bottom",
+ "구독": "=",
+ "구독료": "=",
+ "고정비 등록 · ": "Fixed cost · ",
+ "매달 ": "monthly ",
+ "매년 ": "yearly ",
+ "분기 ": "quarterly ",
+ "매주 ": "weekly ",
+ " — 고정비 칸을 채웁니다": " — fills in the fixed cost form",
+ "고정비 넷플릭스 17,000원 매달 15일": "=",
+ "고정비 추가 창 — 이름 · 금액 · 결제일을 채워 둡니다": "Fixed cost form — fills in the name, amount and billing day",
+ "매달 나가는 돈은 고정비로(캘린더 반복 일정도 고를 수 있음)": "Monthly bills become fixed costs (a repeating calendar event is also offered)"
 }

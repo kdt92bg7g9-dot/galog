@@ -6,7 +6,7 @@
   {"t": "taxi $23.40", "e": {"svc": "asset", "amt": 23.4, "cat": "transport"}},
   {"t": "groceries $86", "e": {"svc": "asset", "amt": 86, "cat": "food"}},
   {"t": "gas $45", "e": {"svc": "asset", "amt": 45, "cat": "transport"}},
-  {"t": "rent $1,450 every month", "e": {"svc": "cal"}},
+  {"t": "rent $1,450 every month", "e": {"svc": "asset"}},
   {"t": "salary $4,200", "e": {"svc": "asset", "act": "income", "amt": 4200, "cat": "salary"}},
   {"t": "child benefit $300", "e": {"svc": "asset", "act": "income", "amt": 300, "cat": "support"}},
   {"t": "allowance $50", "e": {"svc": "asset", "act": "income", "amt": 50, "cat": "allowance"}},

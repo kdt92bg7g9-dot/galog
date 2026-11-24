@@ -4089,6 +4089,7 @@
     var a = o.act || '';
     try {
       if (o.svc === 'asset') {
+        if (a === 'fixed') { lcManage('fixed'); editFixed(null, /대출|할부/.test(String(o.t || '')) ? 'loan' : 'fixedcost'); fillV('fName', String(o.name || o.memo || '').slice(0, 60)); fillV('fAmt', o.amt ? String(Math.round(o.amt)) : ''); if (o.day) fillV('fDay', String(o.day)); if (o.cyc) fillV('fCycle', o.cyc); return; }   /* 고정비 한 줄 기록(2026-11-24) */
         if (a === 'item') { editAsset(null); fillV('fName', String(o.memo || o.name || '').slice(0, 60)); fillV('fAmt', o.amt ? String(Math.round(o.amt)) : ''); fillV('fCatA', 'other'); return; }
         var pmq = a === 'income' ? null : pmInText(String(o.t || '') + ' ' + String(o.memo || ''));
         if (pmq && o.memo) { var nmr = new RegExp(pmq.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s*') + '(으로|로)?', 'g'); o.memo = String(o.memo).replace(nmr, ' ').replace(/\s+/g, ' ').trim(); }

@@ -51,7 +51,7 @@
   }
   /* 이미 아는 낱말(분류에 쓰는 모든 낱말)은 오타로 고치지 않습니다 — 「주유」를 「우유」로 바꾸는 식의 잘못 고침 방지(v3.50.0) */
   /* 그대로 두는 낱말(고칠 대상도 아니고, 다른 낱말로 고치지도 않음) — 「배달」→「매달」, 「사기」→「사과」, 「보리」→「보기」 같은 잘못 고침 방지 */
-  var KEEP = ['구청', '시청', '군청', '도청', '주민센터', '케이스', '숙박', '해지', '의자', '해약', '취소', '공유', '초대', '입고', '출고', '폐기', '사용', '소진', '알러지', '알레르기', '검사', '고정비', '엑셀', '주소록', '번역', '영어', '영문', '청첩장', '공동', '이전', '주사', '백일해', '출산', '출생', '육아', '아기', '예방', '신고', '준비', '계획', '계획서', '배달', '배송', '택배', '발달', '매장', '매일', '피곤', '배당', '계단', '개발', '대출', '매출', '택시', '배터리', '배추', '배우', '배구', '개업', '계약', '세탁', '미팅', '회의', '회식', '일정', '이번', '내일', '모레', '주말', '청소', '장보기', '편의점', '관리비', '보험료', '수리', '안경', '우유', '라면', '김밥', '사기', '사러', '사옴', '샀음', '가기', '하기', '보기', '먹기', '찾기', '넣기', '빼기', '쓰기', '읽기', '두부'];
+  var KEEP = ['추가', '구독', '구독료', '고정비', '구청', '시청', '군청', '도청', '주민센터', '케이스', '숙박', '해지', '의자', '해약', '취소', '공유', '초대', '입고', '출고', '폐기', '사용', '소진', '알러지', '알레르기', '검사', '고정비', '엑셀', '주소록', '번역', '영어', '영문', '청첩장', '공동', '이전', '주사', '백일해', '출산', '출생', '육아', '아기', '예방', '신고', '준비', '계획', '계획서', '배달', '배송', '택배', '발달', '매장', '매일', '피곤', '배당', '계단', '개발', '대출', '매출', '택시', '배터리', '배추', '배우', '배구', '개업', '계약', '세탁', '미팅', '회의', '회식', '일정', '이번', '내일', '모레', '주말', '청소', '장보기', '편의점', '관리비', '보험료', '수리', '안경', '우유', '라면', '김밥', '사기', '사러', '사옴', '샀음', '가기', '하기', '보기', '먹기', '찾기', '넣기', '빼기', '쓰기', '읽기', '두부'];
   var KNOWN = null;
   var KTGT = null;
   function known() {
@@ -391,12 +391,13 @@
       if (/가계부|자산|물건|지출|수입|모든\s*기록|전체/.test(t)) return nav('/account.html#backup-card', '통합 백업 · 내 기록 내려받기');
     }
     /* 고정비 추가: 가게 고정비(매출·손익을 쓰는 회원)와 내 고정 지출(가계부 매달 반복) */
-    if (/고정비|매달\s*나가는/.test(t) && amt) {
-      var fn = strip(t, moneyM(t).raw).replace(/고정비|매달\s*나가는\s*돈?|추가|등록|넣어\s*줘?|매달|매월/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
-      var fa = { svc: 'asset', act: 'expense', amt: amt, cat: ((catHit(fn)) || ['housing'])[0], memo: fn, rep: 12, conf: 2, label: '내 고정 지출 ' + amt.toLocaleString('ko-KR') + '원' + (fn ? ' · ' + fn : '') + ' — 매달 12번, 장부 칸을 채웁니다' };
-      var bz = false; try { bz = !!((window.DS_HOME || {}).access || {}).business; } catch (e) {}
-      if (!bz) return fa;
-      return { list: [scr('business', 'fix', '가게 고정비 · ' + (fn || '이름은 직접') + ' ' + amt.toLocaleString('ko-KR') + '원 — 고정비 칸을 채웁니다', { fill: { '#f-name': fn, '#f-amt': amt.toLocaleString('ko-KR') }, scren: 'business fixed cost', scrnote: '고정비 칸을 채웠습니다. 항목을 고르고 「등록」을 누르시길 바랍니다.' }), fa], ambiguous: true, q: '가게 고정비입니까, 내 고정 지출입니까?' };
+    if (/고정비|매달\s*나가는|구독\s*료?|정기\s*결제/.test(t) && amt) {
+      var fd = /(?:매달|매월|달마다)?\s*(\d{1,2})\s*일(?!\s*(?:간|동안|치))/.exec(strip(t, moneyM(t).raw)), fcy = /매년|해마다|연\s*결제/.test(t) ? 'yearly' : /분기/.test(t) ? 'quarterly' : /매주|주마다/.test(t) ? 'weekly' : 'monthly';
+      var fn = strip(t, moneyM(t).raw).replace(/(?:매달|매월|달마다)?\s*\d{1,2}\s*일(?!\s*(?:간|동안|치))/, ' ').replace(/고정비|매달\s*나가는\s*돈?|정기\s*결제|추가|등록|넣어\s*줘?|매달|매월|달마다|매년|해마다|분기마다|분기|매주|주마다|결제일|(?:으로|로)(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
+      if (!fn && /구독/.test(t)) fn = '구독';
+      /* 고정비 한 줄 기록(2026-11-24 대표 「고정비는 한 줄 기록이 안 된다」): 장부 「고정비 추가」 창을 이름 · 금액 · 결제일 · 주기를 채운 채로 엽니다(저장은 이용자) */
+      var fa = { svc: 'asset', act: 'fixed', amt: amt, name: fn, memo: fn, day: fd && +fd[1] >= 1 && +fd[1] <= 31 ? +fd[1] : null, cyc: fcy, conf: 2, label: '고정비 등록 · ' + (fn ? fn + ' ' : '') + amt.toLocaleString('ko-KR') + '원' + (fd ? ' · ' + ({ monthly: '매달 ', yearly: '매년 ', quarterly: '분기 ', weekly: '매주 ' }[fcy]) + fd[1] + '일' : '') + ' — 고정비 칸을 채웁니다' };
+      return fa;   /* 예전 매출 · 손익 화면의 「가게 고정비」는 닫혔으므로(2026-11-20) 장부 고정비로만 */
     }
     /* 새 계획 만들기(종류별 틀) */
     if ((m = /(여행|이사|출산|이직|취업|결혼|웨딩)\s*(?:준비\s*)?(?:계획서?|플랜|준비)\s*(?:새로\s*)?(?:만들|시작|세우|짜|쓰|작성)/.exec(t)) || /(?:새|새로운)\s*계획(?:서)?\s*(?:만들|시작|세우|짜|쓰)/.test(t.trim())) {
@@ -791,8 +792,10 @@
       var sd = recurStart(R), tm = W && W.clock ? hhmm(W.at) : null;
       out = out.filter(function (o) { return o.svc !== 'cal' && !(o.svc === 'memo' && o.act === 'remind'); });
       out.unshift({ svc: 'cal', act: 'repeat', rp: R.rp, n: R.n, day: ymd(sd), at_time: tm, title: rt.slice(0, 80), conf: 2, t: raw, fixed: f.notes, label: R.label + ' 캘린더 일정 — 「' + rt.slice(0, 20) + '」 ' + ((sd.getMonth() + 1) + '월 ' + sd.getDate() + '일부터') });
-      if (amt && R.rp === 'm') out.forEach(function (o) { if (o.svc === 'asset') { o.rep = 12; o.date = ymd(sd); o.label = o.label.replace(' — 장부 칸을 채웁니다', ' — 매달 12번, 장부 칸을 채웁니다'); o.conf = 2; } });
-      out.forEach(function (o) { if (o.svc === 'business') { o.act = 'fix'; o.auto = false; o.label = '사업 고정비 등록 화면'; } });
+      /* 매달 · 매년 나가는 돈은 장부 「고정비」로(2026-11-24 대표 지시 — 예전에는 지출 창만 열려 반복이 남지 않았음) */
+      if (amt && (R.rp === 'm' || R.rp === 'y')) out.forEach(function (o) { if (o.svc === 'asset' && o.act === 'expense') { o.act = 'fixed'; o.name = rt.slice(0, 40); o.memo = o.name; o.day = R.dom || null; o.cyc = R.rp === 'y' ? 'yearly' : 'monthly'; o.label = '고정비 등록 · ' + o.name + ' ' + amt.toLocaleString('ko-KR') + '원 · ' + (R.rp === 'y' ? '매년' : '매달' + (R.dom ? ' ' + R.dom + '일' : '')) + ' — 고정비 칸을 채웁니다'; o.conf = 2; } });
+      { var fx0 = out.filter(function (o) { return o.svc === 'asset' && o.act === 'fixed'; })[0]; if (fx0) { out.splice(out.indexOf(fx0), 1); out.unshift(fx0); } }   /* 돈이 있으면 고정비를 먼저, 캘린더 반복 일정은 고를 수 있게 */
+      /* 사업 고정비 화면은 닫혔으므로(2026-11-20) 사업 쪽은 그대로 비용 기록으로 둡니다(2026-11-24) */
     }
     /* 지난 날짜: 그날 기록으로(가계부·사업·경조사·반려동물 행동) */
     if (P) out.forEach(function (o) {
@@ -1163,6 +1166,8 @@
       ["점심 9,000원 카드", "lunch $12 card", "카드 · 현금 · 이체를 붙이면 지출 기록 창에서 결제 수단도 골라 둡니다", "asset", "expense"],
       ["양파 3,000원", "onions $3", "품목 이름만 입력해도 분류(식비)를 선택해 둡니다", "asset", "expense"],
       ["운동화 30만원 3개월 할부", "sneakers $300 over 3 months", "무이자 할부 — 총액을 달마다 나눠 기록합니다", "asset", "expense"],
+      ["고정비 넷플릭스 17,000원 매달 15일", "Netflix $15.49 every month", "고정비 추가 창 — 이름 · 금액 · 결제일을 채워 둡니다", "asset", "fixed"],
+      ["매달 25일 월세 50만원", "rent $1,450 every month", "매달 나가는 돈은 고정비로(캘린더 반복 일정도 고를 수 있음)", "asset", "fixed"],
       ["월급 300만원 들어옴", "salary $4,200", "「들어옴·받음」은 수입으로 기록합니다", "asset", "income"],
       ["용돈 5만원 받음", "got paid $300 freelance", "수입으로 기록합니다", "asset", "income"],
       ["노트북 자산 등록", "add laptop to assets", "보유 물건(자산)으로 등록합니다", "asset", "item"],
@@ -1192,7 +1197,6 @@
       ["내일 3시 치과", "dentist tomorrow 3pm", "일정으로 넣을지 알림 메모로 남길지 묻습니다", null, ""],
       ["30분 뒤 빨래 꺼내기", "remind me in 30 min to take out laundry", "그때 알림이 오는 메모", null, ""],
       ["매주 월요일 PT", "PT every monday", "매주 반복 일정", "cal", "repeat"],
-      ["매달 25일 월세 50만원", "rent $1,450 every month", "매달 반복 일정", "cal", "repeat"],
       ["우유 사기", "buy milk", "오늘 캘린더에 메모로 남깁니다", "memo", ""]]],
     ["rec", "내 기록 수정 · 덧붙이기", [
       ["노트북 처분", "sell laptop", "내가 등록한 물건 이름 + 처분 — 그 물건의 처분 화면", null, ""],

@@ -18,7 +18,7 @@
     var all = document.body ? document.body.getElementsByTagName('*') : [];
     var out = [], H = window.innerHeight;
     for (var i = 0; i < all.length && i < 4000; i++) {
-      var e = all[i]; if (e.id === 'ds-fab' || e.closest && e.closest('#ds-fab,#os-dock,#os-bar,#ds-cbar,[role=dialog],[aria-modal=true],.modal,.sheet,.overlay')) continue;
+      var e = all[i]; if (e.id === 'ds-fab' || e.closest && e.closest('#ds-fab,#ds-live,#os-dock,#os-bar,#ds-cbar,[role=dialog],[aria-modal=true],.modal,.sheet,.overlay')) continue;   /* 진행 중 띠(산책 · 운동)는 늘 누를 수 있게 — 숨기지 않음(2026-11-24 대표 「산책 중 다른 화면에서 아래 띠가 작동 안 됨」) */
       var cs; try { cs = getComputedStyle(e); } catch (x) { continue; }
       if (cs.position !== 'fixed' || cs.display === 'none') continue;
       var r = e.getBoundingClientRect();
