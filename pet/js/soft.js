@@ -122,6 +122,7 @@ window.PetSoft = (function () {
       void chips; void vax;   /* 접종 지남 칩은 아래 알림 카드와 겹쳐 뺌(2026-11-23 UX 점검 — 같은 경고는 한 곳에만) */
        /* 아이 칩은 탭 줄 위 #sf-petbar 로 옮김(2026-11-20) */
       return `
+  ${quick()}
   <section class="sf-sum" aria-label="오늘 한눈에">
     ${donut}
     <div class="sf-st"><span class="sf-sk">${esc(S.pet.name)}의 오늘 기록${sub ? ' · ' + sub : ''}</span><b class="sf-sb">${total}<small>건</small></b>
@@ -137,11 +138,7 @@ window.PetSoft = (function () {
     ${row('data-act="route" data-v="activity"', 'walk', 'c3', '산책', wk.toFixed(1), 'km', pct(wk, wk7), '오늘 ' + wkN + '번 · 최근 7일 ' + sum7(wk7).toFixed(1) + 'km')}
     ${row('data-act="route" data-v="excreta"', 'leaf', 'c4', '배변', pN, '번', pct(pN, p7), '대변 ' + poN + '번 · 소변 ' + peN + '번')}
   </div>
-  ${rest.trim() ? `<section class="sf-hero" aria-label="최근 기록과 챙길 일">${rest}</section>` : ''}
-  <details class="sf-actions">
-    <summary><b>기록 · 관리 바로가기</b><i class="sf-chev" aria-hidden="true"></i></summary>
-    <div class="sf-actions-content">${quick()}</div>
-  </details>`;
+  ${rest.trim() ? `<section class="sf-hero" aria-label="최근 기록과 챙길 일">${rest}</section>` : ''}`;
     } catch (e) { try { console.warn('[care-home]', e && e.message); } catch (x) {} return ''; }
   }
   /* 자세한 분석 카드는 접어 두고, 필요할 때만 펼쳐요(펼침 상태는 이 기기에 기억) */

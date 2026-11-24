@@ -674,15 +674,15 @@ function viewToday() {
       <div class="eyebrow">${new Date().getFullYear()}.${pad(new Date().getMonth() + 1)}.${pad(new Date().getDate())} ${DOW[new Date().getDay()]}요일 · ${esc(S.pet.name)}</div>
       <h1>${heroHeadline()}</h1>
     </div>
+    <div class="ph-right">
+      <button class="btn btn-line" data-act="quick-menu">빠른 등록</button>
+      <button class="btn btn-primary" data-act="quick-add">＋ 급여 기록</button>
+    </div>
   </div>
 
-  ${window.PetSoft ? window.PetSoft.hero() : ''}
-  <div class="ph-right sf-home-actions">
-    <button class="btn btn-line" data-act="quick-menu">빠른 등록</button>
-    <button class="btn btn-primary" data-act="quick-add">＋ 급여 기록</button>
-  </div>
   <div id="ds-qa-slot" data-ds-new="2026-11-19"></div>
   ${window.PetSoft ? window.PetSoft.guide() : ''}
+  ${window.PetSoft ? window.PetSoft.hero() : ''}
   ${risky.length ? `<div class="alert r" style="margin-top:12px">
     <span class="ai">▲</span>
     <div><b>오늘 알러지 노출 ${risky.length}건.</b> ${exposedList(today).map(e => esc(e.name)).join(', ') || '위험 성분'}이(가) 든 기록이 있습니다.

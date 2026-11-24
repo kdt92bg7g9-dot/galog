@@ -1,3 +1,7 @@
+## v3.53.462 — Top of screen tidy-up (2026-11-24)
+
+- The top bar now stays in place while scrolling in the ledger and baby screens, and the one-line box is back at the top of the pet dashboard.
+
 ## v3.53.461 — App screen cleanup (2026-11-24)
 
 - Removed an unneeded line at the top of the app.
