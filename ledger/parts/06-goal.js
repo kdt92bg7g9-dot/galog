@@ -321,3 +321,26 @@
     var P = surP(); P.deduct = b.getAttribute('data-cashmode'); var keep = X.sur; X.sur = P; render();
     try { await syncOp('prefs', 'ledger-surplus', P); toast('바꿨습니다'); } catch (e) { X.sur = keep; render(); toast('저장하지 못했습니다'); }
   }
+
+  /* ---------- 기본 통화 처음 한 번 묻기(2026-11-24 대표 지시 「모든 이용자에게 최초 1회 — 저장하면 계정 설정에서 바꿀 수 있다고 알리고 3초 뒤 사라지게」) ----------
+     · 계정에 고른 통화가 없을 때만, 다른 창이 떠 있지 않을 때 한 번. 「이 통화로 시작」을 눌러야 저장(내 계정 「기본 통화」와 같은 값).
+     · 닫으면 이 기기에서는 다시 묻지 않고 원화 그대로(저장하지 않음). */
+  function fxAsk() {
+    try {
+      if (!window.DS_FX || !DS_FX.needAsk() || !UID) return;
+      if (!$('sheetWrap').hidden || document.querySelector('.ds-help-intro,#ds-help-intro,.dsq[open]')) return setTimeout(fxAsk, 4000);
+      DS_FX.skip();   /* 이 기기에서는 한 번만 묻기(닫아도 다시 묻지 않음) */
+      var opts = DS_FX.list.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === 'KRW' ? ' selected' : '') + '>' + esc(x[1]) + ' (' + x[0] + ')</option>'; }).join('');
+      openSheet('<span class="grip"></span><div class="sh-h"><b>기본 통화 고르기</b>' + XB + '</div>'
+        + '<span class="sub">장부의 금액을 이 통화로 보여 드립니다. 원화가 아니면 원화 환산 금액도 함께 보입니다.</span>'
+        + '<div class="fld"><select id="fxFirst" class="fxsel" aria-label="기본 통화" style="width:100%;min-height:48px;font:inherit;font-size:16px;padding:0 12px;border-radius:12px;border:1px solid var(--u-hair2);background:var(--u-surf);color:var(--u-ink)">' + opts + '</select></div>'
+        + '<button type="button" class="btn" data-fxfirst="1">이 통화로 시작</button>');
+    } catch (e) {}
+  }
+  function fxFirstSave() {
+    var c = val('fxFirst') || 'KRW', b = document.querySelector('[data-fxfirst]'); if (b) b.disabled = true;
+    DS_FX.save(sb, c).then(function () {
+      closeSheet(); render();
+      var t = $('toast'); t.textContent = '통화는 내 계정 › 기본 통화에서 언제든 바꿀 수 있습니다'; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(function () { t.classList.remove('on'); }, 3000);
+    }).catch(function () { if (b) b.disabled = false; toast('저장하지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다'); });
+  }

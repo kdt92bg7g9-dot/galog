@@ -47,7 +47,7 @@
     try {
       var s = await sb.auth.getSession(); var u = s && s.data && s.data.session && s.data.session.user; if (!u) return cur();
       var r = await sb.from('datasmith_user_prefs').select('prefs').eq('user_id', u.id).maybeSingle();
-      var c = r && r.data && r.data.prefs && r.data.prefs.currency; if (c) setLocal(c);
+      var c = r && r.data && r.data.prefs && r.data.prefs.currency; if (c) { setLocal(c); st.chosen = 1; put(K, st); } else if (r && !r.error) { st.chosen = 0; put(K, st); }
     } catch (e) {}
     return cur();
   }
@@ -57,9 +57,11 @@
     var p = Object.assign({}, (r && r.data && r.data.prefs) || {}); p.currency = c;
     var w = await sb.from('datasmith_user_prefs').upsert({ user_id: u.id, prefs: p, updated_at: new Date().toISOString() });
     if (w.error) throw w.error;
-    setLocal(c); if (c !== 'KRW') await load(true);
+    st.chosen = 1; put(K, st); setLocal(c); if (c !== 'KRW') await load(true);
     return true;
   }
-  window.DS_FX = { list: LIST, cur: cur, rate: rate, on: on, dec: dec, sym: sym, fmt: fmt, krw: krwStr, fromKrw: fromKrw, toKrw: toKrw, load: load, pull: pull, save: save, info: function () { return rates ? { date: rates.date } : null; } };
+  window.DS_FX = { list: LIST, cur: cur, rate: rate, on: on, dec: dec, sym: sym, fmt: fmt, krw: krwStr, fromKrw: fromKrw, toKrw: toKrw, load: load, pull: pull, save: save, info: function () { return rates ? { date: rates.date } : null; },
+    /* 처음 한 번 묻기: 계정에 고른 통화가 없고(chosen === 0), 이 기기에서 닫은 적도 없을 때 */
+    needAsk: function () { return st.chosen === 0 && !st.skip; }, skip: function () { st.skip = 1; put(K, st); } };
   if (cur() !== 'KRW') load();
 })();

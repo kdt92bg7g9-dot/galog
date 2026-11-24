@@ -217,6 +217,7 @@
     if (b.hasAttribute('data-goaldep')) { S.gdep = null; return sheetGoalDep(b.getAttribute('data-goaldep')); }
     if (b.hasAttribute('data-gdepm')) { S.gdep.ym = b.getAttribute('data-gdepm'); return sheetGoalDep(S.gdep.id); }
     if (b.hasAttribute('data-gdepsave')) return goalDepSave(b);
+    if (b.hasAttribute('data-fxfirst')) return fxFirstSave();
     if (b.hasAttribute('data-gdepfill')) { var gi = $('gDep'); if (gi) { fillV('gDep', b.getAttribute('data-gdepfill')); gi.focus(); } return; }
     if (b.hasAttribute('data-goalsave')) return goalSave(b);
     if (b.hasAttribute('data-goaldel')) return goalDel(b);
@@ -374,7 +375,7 @@
       var u = s.data.session.user || {}, md = u.user_metadata || {};
       UID = u.id; ME.email = u.email || ''; ME.name = String(md.display_name || md.full_name || md.name || ME.email.split('@')[0] || '');
       $('acBtn').textContent = initial();
-      try { if (window.DS_FX) { window.addEventListener('ds-fx', function () { try { render(); } catch (e) {} }); DS_FX.pull(sb).then(function () { return DS_FX.load(); }); } } catch (e) {}   /* 기본 통화(2026-11-24) */
+      try { if (window.DS_FX) { window.addEventListener('ds-fx', function () { try { render(); } catch (e) {} }); DS_FX.pull(sb).then(function () { setTimeout(fxAsk, 1800); return DS_FX.load(); }); } } catch (e) {}   /* 기본 통화(2026-11-24) */
       try { if (window.DS_EARLY) { window.addEventListener('ds-early', function () { try { render(); } catch (e) {} }); DS_EARLY.check(sb); } } catch (e) {}   /* 12월 기능 시험 계정(2026-11-24) */
       /* 빨간 점은 화면에 보이는 안 읽은 알림만 셉니다 — 감춘 예전 알림(체험 · 플랜 등)까지 세어 점만 뜨고 목록은 비던 것(2026-11-20 대표 지적, global-nav POP_OLD 와 같은 기준) */
       try { sb.rpc('my_notifications').then(function (r) { if ((r && !r.error ? (r.data || []) : []).filter(function (n) { return !n.read_at && !/칭호|크레딧|공방|챌린지|이용 권한이 추가됐습니다|무료 체험|체험이 (시작|끝)|DATASMITH에 오신 것을 환영|플랜/.test(String(n.title || '')) && !/^\/(workshop|community)(\/|$)/.test(String(n.href || '')); }).length > 0) $('bellDot').hidden = false; }, function () {}); } catch (e2) {}

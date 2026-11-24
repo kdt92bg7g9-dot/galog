@@ -1,3 +1,7 @@
+## v3.53.455 — Choose your currency on first visit (2026-11-24)
+
+- The ledger now asks once for your default currency. You can change it any time in My account.
+
 ## v3.53.454 — Choose your default currency (2026-11-24)
 
 - You can now choose a default currency in My account. If it is not KRW, ledger amounts are shown in that currency along with the KRW equivalent. Rates are daily reference rates.

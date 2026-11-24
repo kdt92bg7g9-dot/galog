@@ -25,7 +25,7 @@ def handler(route):
         return route.fulfill(status=404, body='')
     return route.abort()
 
-INIT = """try { localStorage.setItem('ds.help.intro','1'); localStorage.setItem('ds.qa.first','done'); ['asset','semteo','pet','ledger','care'].forEach(function(k){localStorage.setItem('ds-a2hs2:'+k,JSON.stringify({never:1,n:9,t:Date.now()}))}); localStorage.setItem('ds-a2hs','never'); localStorage.setItem('sb-rnyfvhttbqkuaixotloc-auth-token', JSON.stringify({user:{id:'u-demo'}})); } catch(e){}
+INIT = """try { if (!localStorage.getItem('ds.fx.v1')) localStorage.setItem('ds.fx.v1', JSON.stringify({ skip: 1 })); localStorage.setItem('ds.help.intro','1'); localStorage.setItem('ds.qa.first','done'); ['asset','semteo','pet','ledger','care'].forEach(function(k){localStorage.setItem('ds-a2hs2:'+k,JSON.stringify({never:1,n:9,t:Date.now()}))}); localStorage.setItem('ds-a2hs','never'); localStorage.setItem('sb-rnyfvhttbqkuaixotloc-auth-token', JSON.stringify({user:{id:'u-demo'}})); } catch(e){}
 document.addEventListener('DOMContentLoaded',function(){var s=document.createElement('style');s.textContent='#ds-chat-btn,#ds-chat,#ds-cs,#previewBar,#ds-beta-pill,#ds-beta-bub,.ds-beta-note,#ds-ia,[id^=ds-a2hs],.ds-a2hs,#ds-sigw,#ds-hi,#ds-help-intro{display:none!important}';document.head.appendChild(s);});"""
 
 R = []
@@ -412,8 +412,21 @@ def ledger_fx(pg):
     ok(S, '프랑으로 고치면 원화로 저장(₩32,000)', pg.evaluate("id => window.__ENT['book/' + id].value.amount === 32000", nid))
     pg.evaluate("() => { localStorage.setItem('ds.fx.v1', JSON.stringify({ cur: 'KRW' })); }")
 
-RUN = {'ledger': ledger, 'ledger_more': ledger_more, 'ledger_fx': ledger_fx, 'pet': pet, 'pet_live': pet_live, 'baby': baby}
-FX_INIT = "\ntry { localStorage.setItem('ds.fx.v1', JSON.stringify({ cur: 'CHF' })); localStorage.setItem('ds.fx.rates.v1', JSON.stringify({ krw: { CHF: 1600 }, date: '2026-11-24', at: Date.now() })); } catch (e) {}"
+def ledger_fxask(pg):
+    """기본 통화 처음 한 번 묻기(2026-11-24)"""
+    S = 'ledger_fxask'
+    pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(6500); clean(pg)
+    ok(S, '처음 들어오면 기본 통화 창', pg.evaluate("() => !!document.getElementById('fxFirst') && !document.getElementById('sheetWrap').hidden"))
+    pg.select_option('#fxFirst', 'CHF'); pg.click('[data-fxfirst]'); pg.wait_for_timeout(1500)
+    ok(S, '저장하면 계정 설정에 CHF', pg.evaluate("() => ((window.__T.datasmith_user_prefs || [])[0] || {}).prefs && window.__T.datasmith_user_prefs.slice(-1)[0].prefs.currency === 'CHF'"))
+    ok(S, '창이 닫히고 「내 계정에서 바꿀 수 있다」 알림', pg.evaluate("() => document.getElementById('sheetWrap').hidden && /내 계정 › 기본 통화/.test(document.getElementById('toast').textContent) && document.getElementById('toast').classList.contains('on')"))
+    pg.wait_for_timeout(3300)
+    ok(S, '알림은 3초 뒤 사라짐', pg.evaluate("() => !document.getElementById('toast').classList.contains('on')"))
+    pg.reload(wait_until='commit'); pg.wait_for_timeout(6000)
+    ok(S, '다시 열어도 또 묻지 않음', pg.evaluate("() => !document.getElementById('fxFirst')"))
+
+RUN = {'ledger': ledger, 'ledger_more': ledger_more, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'pet': pet, 'pet_live': pet_live, 'baby': baby}
+FX_INIT = "\ntry { localStorage.setItem('ds.fx.v1', JSON.stringify({ cur: 'CHF', skip: 1 })); localStorage.setItem('ds.fx.rates.v1', JSON.stringify({ krw: { CHF: 1600 }, date: '2026-11-24', at: Date.now() })); } catch (e) {}"
 if __name__ == '__main__':
     which = sys.argv[1:] or list(RUN)
     errs_all = []
@@ -421,7 +434,7 @@ if __name__ == '__main__':
         b = p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
         for svc in which:
             print(svc, flush=True)
-            c = b.new_context(viewport={'width': 390, 'height': 844}, locale='ko-KR', service_workers='block'); c.add_init_script(INIT + (FX_INIT if svc == 'ledger_fx' else '') + ('\ntry { localStorage.setItem("pet.v1.u-demo", ' + json.dumps(json.dumps(PET_SEED, ensure_ascii=False)) + '); } catch (e) {}' if svc == 'pet_live' else '')); c.route('**/*', handler)
+            c = b.new_context(viewport={'width': 390, 'height': 844}, locale='ko-KR', service_workers='block'); c.add_init_script(("try { if (!localStorage.getItem('ds.fx.v1')) localStorage.setItem('ds.fx.v1', JSON.stringify({ chosen: 0 })); } catch (e) {}\n" if svc == 'ledger_fxask' else '') + INIT + (FX_INIT if svc == 'ledger_fx' else '') + ('\ntry { localStorage.setItem("pet.v1.u-demo", ' + json.dumps(json.dumps(PET_SEED, ensure_ascii=False)) + '); } catch (e) {}' if svc == 'pet_live' else '')); c.route('**/*', handler)
             pg = c.new_page(); errs = []
             pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
             try: RUN[svc](pg)

@@ -2479,6 +2479,29 @@
     var P = surP(); P.deduct = b.getAttribute('data-cashmode'); var keep = X.sur; X.sur = P; render();
     try { await syncOp('prefs', 'ledger-surplus', P); toast('바꿨습니다'); } catch (e) { X.sur = keep; render(); toast('저장하지 못했습니다'); }
   }
+
+  /* ---------- 기본 통화 처음 한 번 묻기(2026-11-24 대표 지시 「모든 이용자에게 최초 1회 — 저장하면 계정 설정에서 바꿀 수 있다고 알리고 3초 뒤 사라지게」) ----------
+     · 계정에 고른 통화가 없을 때만, 다른 창이 떠 있지 않을 때 한 번. 「이 통화로 시작」을 눌러야 저장(내 계정 「기본 통화」와 같은 값).
+     · 닫으면 이 기기에서는 다시 묻지 않고 원화 그대로(저장하지 않음). */
+  function fxAsk() {
+    try {
+      if (!window.DS_FX || !DS_FX.needAsk() || !UID) return;
+      if (!$('sheetWrap').hidden || document.querySelector('.ds-help-intro,#ds-help-intro,.dsq[open]')) return setTimeout(fxAsk, 4000);
+      DS_FX.skip();   /* 이 기기에서는 한 번만 묻기(닫아도 다시 묻지 않음) */
+      var opts = DS_FX.list.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === 'KRW' ? ' selected' : '') + '>' + esc(x[1]) + ' (' + x[0] + ')</option>'; }).join('');
+      openSheet('<span class="grip"></span><div class="sh-h"><b>기본 통화 고르기</b>' + XB + '</div>'
+        + '<span class="sub">장부의 금액을 이 통화로 보여 드립니다. 원화가 아니면 원화 환산 금액도 함께 보입니다.</span>'
+        + '<div class="fld"><select id="fxFirst" class="fxsel" aria-label="기본 통화" style="width:100%;min-height:48px;font:inherit;font-size:16px;padding:0 12px;border-radius:12px;border:1px solid var(--u-hair2);background:var(--u-surf);color:var(--u-ink)">' + opts + '</select></div>'
+        + '<button type="button" class="btn" data-fxfirst="1">이 통화로 시작</button>');
+    } catch (e) {}
+  }
+  function fxFirstSave() {
+    var c = val('fxFirst') || 'KRW', b = document.querySelector('[data-fxfirst]'); if (b) b.disabled = true;
+    DS_FX.save(sb, c).then(function () {
+      closeSheet(); render();
+      var t = $('toast'); t.textContent = '통화는 내 계정 › 기본 통화에서 언제든 바꿀 수 있습니다'; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(function () { t.classList.remove('on'); }, 3000);
+    }).catch(function () { if (b) b.disabled = false; toast('저장하지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다'); });
+  }
   /* ---------- 관리 (2026-11-19 대표 지시: 다른 화면으로 보내지 않고 셈터 안에서) ---------- */
   /* 「기록」 탭(2026-11-23 대표 「관리 > 기록(기록 내역에 관한 모든 것)」): 기록 목록만. 함께 쓰는 사람 · 분류는 「설정」으로 옮김(mBody 를 vSet 이 함께 씀) */
   var MT = { me: [['book', '장부 기록'], ['fixed', '고정비'], ['asset', '자산']], fam: [['biz', '장부 기록'], ['give', '주고받은 돈']], store: [['biz', '매출 · 비용'], ['give', '주고받은 돈']] };
@@ -4785,6 +4808,7 @@
     if (b.hasAttribute('data-goaldep')) { S.gdep = null; return sheetGoalDep(b.getAttribute('data-goaldep')); }
     if (b.hasAttribute('data-gdepm')) { S.gdep.ym = b.getAttribute('data-gdepm'); return sheetGoalDep(S.gdep.id); }
     if (b.hasAttribute('data-gdepsave')) return goalDepSave(b);
+    if (b.hasAttribute('data-fxfirst')) return fxFirstSave();
     if (b.hasAttribute('data-gdepfill')) { var gi = $('gDep'); if (gi) { fillV('gDep', b.getAttribute('data-gdepfill')); gi.focus(); } return; }
     if (b.hasAttribute('data-goalsave')) return goalSave(b);
     if (b.hasAttribute('data-goaldel')) return goalDel(b);
@@ -4942,7 +4966,7 @@
       var u = s.data.session.user || {}, md = u.user_metadata || {};
       UID = u.id; ME.email = u.email || ''; ME.name = String(md.display_name || md.full_name || md.name || ME.email.split('@')[0] || '');
       $('acBtn').textContent = initial();
-      try { if (window.DS_FX) { window.addEventListener('ds-fx', function () { try { render(); } catch (e) {} }); DS_FX.pull(sb).then(function () { return DS_FX.load(); }); } } catch (e) {}   /* 기본 통화(2026-11-24) */
+      try { if (window.DS_FX) { window.addEventListener('ds-fx', function () { try { render(); } catch (e) {} }); DS_FX.pull(sb).then(function () { setTimeout(fxAsk, 1800); return DS_FX.load(); }); } } catch (e) {}   /* 기본 통화(2026-11-24) */
       try { if (window.DS_EARLY) { window.addEventListener('ds-early', function () { try { render(); } catch (e) {} }); DS_EARLY.check(sb); } } catch (e) {}   /* 12월 기능 시험 계정(2026-11-24) */
       /* 빨간 점은 화면에 보이는 안 읽은 알림만 셉니다 — 감춘 예전 알림(체험 · 플랜 등)까지 세어 점만 뜨고 목록은 비던 것(2026-11-20 대표 지적, global-nav POP_OLD 와 같은 기준) */
       try { sb.rpc('my_notifications').then(function (r) { if ((r && !r.error ? (r.data || []) : []).filter(function (n) { return !n.read_at && !/칭호|크레딧|공방|챌린지|이용 권한이 추가됐습니다|무료 체험|체험이 (시작|끝)|DATASMITH에 오신 것을 환영|플랜/.test(String(n.title || '')) && !/^\/(workshop|community)(\/|$)/.test(String(n.href || '')); }).length > 0) $('bellDot').hidden = false; }, function () {}); } catch (e2) {}
