@@ -393,7 +393,7 @@ def ledger_more(pg):
     ok(S, '설정에서 「매번 묻기」로 되돌림', (surp() or {}).get('deduct') == 'ask')
 
 def ledger_cmd(pg):
-    """한 줄 기록으로 그 기록 바로 다루기(2026-11-24 대표 「풀리오 환불 · 삭제」)"""
+    """한 줄 기록으로 그 기록 바로 다루기(2026-11-24 대표 「이어폰 환불 · 삭제」)"""
     S = 'ledger_cmd'
     pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
     pg.evaluate("(function(){var b=document.querySelector('.spmode [data-sp=\"me\"]');b&&b.click();return 1})()"); pg.wait_for_timeout(700)
@@ -404,17 +404,17 @@ def ledger_cmd(pg):
     def cmd(t):
         pg.evaluate("() => { var w = document.getElementById('sheetWrap'); if (w) w.hidden = true; }")
         return pg.evaluate("t => window.DS_LOCAL_CMD(t, false)", t)
-    a = add('50000', '풀리오'); pg.wait_for_timeout(300)
-    lab = cmd('풀리오 환불 2만원'); pg.wait_for_timeout(600)
-    ok(S, '「풀리오 환불 2만원」 → 그 기록 수정 창 · 금액 30,000', bool(lab) and pg.evaluate("() => { var i = document.getElementById('fAmt'); return !!i && i.value.replace(/,/g, '') === '30000' && !!document.querySelector('[data-upd=\"book\"]'); }"), str(lab))
+    a = add('50000', '이어폰'); pg.wait_for_timeout(300)
+    lab = cmd('이어폰 환불 2만원'); pg.wait_for_timeout(600)
+    ok(S, '「이어폰 환불 2만원」 → 그 기록 수정 창 · 금액 30,000', bool(lab) and pg.evaluate("() => { var i = document.getElementById('fAmt'); return !!i && i.value.replace(/,/g, '') === '30000' && !!document.querySelector('[data-upd=\"book\"]'); }"), str(lab))
     pg.click('[data-upd="book"]'); pg.wait_for_timeout(1300)
     ok(S, '저장을 누르면 30,000 으로', pg.evaluate("id => window.__ENT['book/' + id].value.amount === 30000", a))
-    lab = cmd('풀리오 삭제'); pg.wait_for_timeout(700)
-    ok(S, '「풀리오 삭제」 → 그 기록 창 · 삭제가 한 번 눌려 있음(아직 안 지움)', bool(lab) and pg.evaluate("id => { var d = document.querySelector('#sheet [data-del]'); return !!d && d.getAttribute('data-sure') === '1' && !window.__ENT['book/' + id].deleted; }", a), str(lab))
+    lab = cmd('이어폰 삭제'); pg.wait_for_timeout(700)
+    ok(S, '「이어폰 삭제」 → 그 기록 창 · 삭제가 한 번 눌려 있음(아직 안 지움)', bool(lab) and pg.evaluate("id => { var d = document.querySelector('#sheet [data-del]'); return !!d && d.getAttribute('data-sure') === '1' && !window.__ENT['book/' + id].deleted; }", a), str(lab))
     pg.evaluate("() => document.querySelector('#sheet [data-del]').click()"); pg.wait_for_timeout(1300)
     ok(S, '한 번 더 누르면 삭제', pg.evaluate("id => !!window.__ENT['book/' + id].deleted", a))
-    b = add('40000', '풀리오2호')
-    lab = cmd('풀리오2호 환불'); pg.wait_for_timeout(700)
+    b = add('40000', '이어폰2호')
+    lab = cmd('이어폰2호 환불'); pg.wait_for_timeout(700)
     ok(S, '「○○ 환불」(금액 없음) → 전액 환불 · 삭제 한 번 눌려 있음', bool(lab) and '전액' in str(lab) and pg.evaluate("() => { var d = document.querySelector('#sheet [data-del]'); return !!d && d.getAttribute('data-sure') === '1'; }"), str(lab))
     pg.evaluate("() => { var w = document.getElementById('sheetWrap'); if (w) w.hidden = true; }")
     pg.evaluate("() => window.DS_LOCAL_CMD('대시보드', false)"); pg.wait_for_timeout(700)
