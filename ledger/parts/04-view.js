@@ -29,6 +29,13 @@
           + '<button type="button" class="lnk" data-spbud="' + esc(sp.id) + '">' + (bd ? '예산 수정' : '+ 예산') + '</button></div></div>'; }).join('') + '</div>'
       + upcoming() + errNote(['book', 'shared', 'biz', 'env', 'proj', 'cal']);
   }
+  /* 전체 공간의 최근 내 기록 — 기존 장부 목록·수정 동작(entryRow)을 그대로 씁니다. */
+  function allRecentCard() {
+    var recent = recentSort(X.book, 'date', 4);
+    if (!recent.length) return '';
+    return '<div class="card all-recent" data-no-fold><div class="row"><b style="font-size:16px">최근 기록</b><button type="button" class="lnk" data-mgo="book">더 보기 ›</button></div>'
+      + recent.map(function (r) { return entryRow(r); }).join('') + '</div>';
+  }
   /* 이번 달 육아비(2026-11-20 대표 지시 「장부 · 캘린더 · 계획이 서로 이어져야」): 분류 「육아」 지출이 있는 달에만 보입니다. 누르면 육아 화면으로 */
   function babyCard(v) {
     if (!v) return '';

@@ -883,6 +883,13 @@
           + '<button type="button" class="lnk" data-spbud="' + esc(sp.id) + '">' + (bd ? '예산 수정' : '+ 예산') + '</button></div></div>'; }).join('') + '</div>'
       + upcoming() + errNote(['book', 'shared', 'biz', 'env', 'proj', 'cal']);
   }
+  /* 전체 공간의 최근 내 기록 — 기존 장부 목록·수정 동작(entryRow)을 그대로 씁니다. */
+  function allRecentCard() {
+    var recent = recentSort(X.book, 'date', 4);
+    if (!recent.length) return '';
+    return '<div class="card all-recent" data-no-fold><div class="row"><b style="font-size:16px">최근 기록</b><button type="button" class="lnk" data-mgo="book">더 보기 ›</button></div>'
+      + recent.map(function (r) { return entryRow(r); }).join('') + '</div>';
+  }
   /* 이번 달 육아비(2026-11-20 대표 지시 「장부 · 캘린더 · 계획이 서로 이어져야」): 분류 「육아」 지출이 있는 달에만 보입니다. 누르면 육아 화면으로 */
   function babyCard(v) {
     if (!v) return '';
@@ -2115,7 +2122,7 @@
       + (list.length ? '<div class="list">' + list.slice(0, 8).map(function (a) { var cn = nameIn(ASSET_CATS, a.category === 'clothing' ? 'fashion' : a.category); var sub0 = esc(cn) + (a.purchaseDate ? ' · ' + esc(String(a.purchaseDate).replace(/-/g, '.')) : '') + (a._o ? ' · ' + esc(a._o) + '의 물건' : ''); return a._o ? '<div class="li">' + badge(cn || '기타', a.category) + '<span class="t"><b style="font-size:15px">' + esc(a.name) + '</b><span class="sub">' + sub0 + '</span></span><b style="flex:none">' + W(a.purchasePrice || 0) + '</b></div>' : editBtn('data-vasset', a.id, esc(a.name), sub0, '<b style="flex:none">' + W(a.purchasePrice || 0) + '</b>', badge(cn || '기타', a.category)); }).join('') + '</div>' + (list.length > 8 ? '<span class="sub">나머지 ' + (list.length - 8) + '개는 「나 › 기록 › 자산」에서 공간을 골라 보실 수 있습니다.</span>' : '')
         : '<span class="sub">내 물건을 열어 「어느 공간의 물건입니까?」에서 이 공간을 고르면 여기에 모입니다. 장부를 만든 공간이면 함께 쓰는 사람에게도 보입니다.</span>') + '</div>';
   }
-  var TOPBAR = '';
+  var TOPBAR = '', QUICKINPUT = '', QUICKMENU = '';
   function topVisual() {
     /* 어느 공간인지 헷갈리지 않게(2026-11-20 대표 「지금 어느 모드인지 헷갈려 — 모드별로 선택 후 해당 페이지」): 첫 줄은 형태(전체 · 나 · 가족 · 사업) 고르기,
        둘째 줄은 고른 형태의 공간들(하나여도 이름이 보이게). 공간 그림은 공간마다 따로 */
@@ -2141,9 +2148,9 @@
     var addm = '';
     /* 공간 고르기는 탭 줄 위(2026-11-20 대표 「프로필이 가장 위, 그다음 대시보드 — 그래야 안 헷갈림」) — #spbar 에 따로 그립니다 */
     TOPBAR = mode + (chips ? '<div class="spchips" role="group" aria-label="' + esc(SP[S.sp].name) + ' 공간 선택">' + chips + '</div>' : '');
-    return obCard() + finvBox() + addm + (S.sp === 'me' ? meHero() + surCard() : '') + '<div id="ds-qa-slot" data-ds-new="2026-11-19"></div>'
-      + (window.DS_QUICK ? (DS_QUICK.head2 ? DS_QUICK.head2('semteo.quick.use') : DS_QUICK.head()) : '')
-      + (function () {   /* 2026-11-23 대표 「카테고리별로 정리」 · 「기본값 + 묶음마다 고르기 · 한 줄당 3개」: 묶음 차례 · 자리는 고정, 묶음 안에서만 자주 누른 순. 편집 단추로 묶음마다 고름(DS_QUICK.picked · 이 기기) */
+    QUICKINPUT = '<div id="ds-qa-slot" data-ds-new="2026-11-19"></div>'
+      + (window.DS_QUICK ? (DS_QUICK.head2 ? DS_QUICK.head2('semteo.quick.use') : DS_QUICK.head()) : '');
+    QUICKMENU = (function () {   /* 2026-11-23 대표 「카테고리별로 정리」 · 「기본값 + 묶음마다 고르기 · 한 줄당 3개」: 묶음 차례 · 자리는 고정, 묶음 안에서만 자주 누른 순. 편집 단추로 묶음마다 고름(DS_QUICK.picked · 이 기기) */
           var QG = [['기록하기', 'var(--s-me)', ['data-form="book:expense"', 'data-form="book:income"', 'data-bulk="1"'], ['data-addgive="1"', 'data-fixinc=""']],
             ['고정비 · 물건', 'var(--s-plan)', ['data-mgo="fixed"', 'data-newasset="1"', 'data-mgo="asset"'], ['data-newfixed="fixedcost"', 'data-pmed=""']],
             ['계획 · 일정', 'var(--s-store)', ['data-newplan="1"', 'data-form="plancost"', 'data-cal="1"'], ['data-newcal="1"', 'data-goalnew="1"']],
@@ -2155,6 +2162,7 @@
           return GR.map(function (g) { var L = g.items.map(function (x) { var y = x.slice(); y[3] = g.color; y[4] = SOFT[g.color]; return y; });
             return (DS_QUICK.gh ? DS_QUICK.gh(g.name, g.color) : '') + '<div class="quick qg" role="group" aria-label="' + g.name + '">' + L.map(one).join('') + '</div>'; }).join('');
         })();
+    return obCard() + finvBox() + addm + (S.sp === 'me' ? meHero() + surCard() : '');
   }
   /* ---------- 목표(2026-11-20 대표 「예산 정하기 전에 목표 — 내 집 마련 · 여행 … · 직접 입력, 금액 · 기간을 넣으면 수입 대비 지출을 보고 달마다 모을 돈 · 줄이면 좋을 지출을 추천」
      「사업 목표는 다르게 — 지점 늘리기 · 이익 극대화 등 사업자가 좋아할 것으로」)
@@ -2387,8 +2395,9 @@
     else if (S.view === 'settings') v = vSet();
     else if (S.view === 'manage') v = vManage();
     else if (S.view === 'report') v = vReport();
-    else if (S.sp === 'all') v = topVisual() + vAll() + goalCard() + spThings();
-    else v = topVisual() + goalCard() + ({ me: vMe, fam: vFam, store: vStore })[S.sp]() + spThings();
+    else if (S.sp === 'all') v = topVisual() + vAll() + allRecentCard() + QUICKINPUT
+      + '<details class="card galog-actions"><summary><b>기록 · 관리 바로가기</b><span aria-hidden="true">⌄</span></summary>' + QUICKMENU + '</details>' + goalCard() + spThings();
+    else v = topVisual() + QUICKINPUT + QUICKMENU + goalCard() + ({ me: vMe, fam: vFam, store: vStore })[S.sp]() + spThings();
     if (X.loaded && S.view === 'dash') { /* topVisual 이 TOPBAR 를 채움 */ } else if (X.loaded && ['manage', 'report', 'settings'].indexOf(S.view) >= 0) topVisual();
     var sb0 = $('spbar'), showBar = X.loaded && ['dash', 'manage', 'report', 'settings'].indexOf(S.view) >= 0;
     if (sb0) { sb0.innerHTML = showBar ? TOPBAR : ''; sb0.hidden = !showBar; }

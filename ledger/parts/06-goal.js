@@ -229,8 +229,9 @@
     else if (S.view === 'settings') v = vSet();
     else if (S.view === 'manage') v = vManage();
     else if (S.view === 'report') v = vReport();
-    else if (S.sp === 'all') v = topVisual() + vAll() + goalCard() + spThings();
-    else v = topVisual() + goalCard() + ({ me: vMe, fam: vFam, store: vStore })[S.sp]() + spThings();
+    else if (S.sp === 'all') v = topVisual() + vAll() + allRecentCard() + QUICKINPUT
+      + '<details class="card galog-actions"><summary><b>기록 · 관리 바로가기</b><span aria-hidden="true">⌄</span></summary>' + QUICKMENU + '</details>' + goalCard() + spThings();
+    else v = topVisual() + QUICKINPUT + QUICKMENU + goalCard() + ({ me: vMe, fam: vFam, store: vStore })[S.sp]() + spThings();
     if (X.loaded && S.view === 'dash') { /* topVisual 이 TOPBAR 를 채움 */ } else if (X.loaded && ['manage', 'report', 'settings'].indexOf(S.view) >= 0) topVisual();
     var sb0 = $('spbar'), showBar = X.loaded && ['dash', 'manage', 'report', 'settings'].indexOf(S.view) >= 0;
     if (sb0) { sb0.innerHTML = showBar ? TOPBAR : ''; sb0.hidden = !showBar; }
