@@ -1,3 +1,7 @@
+## v3.53.458 — App sign-in screen fix (2026-11-24)
+
+- Fixed a button that briefly appeared on the iPhone app sign-in screen.
+
 ## v3.53.457 — One-line suggestions and quick actions (2026-11-24)
 
 - The one-line box now suggests where you can go as you type. For example, typing "expense" shows options like recording or viewing expenses.
