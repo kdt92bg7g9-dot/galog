@@ -1,14 +1,46 @@
 /* Galog visual refresh only. Existing markup, state, handlers and storage remain untouched. */
 :root {
-  --galog-card-shadow: 0 5px 18px rgba(48, 35, 24, .045), 0 16px 32px -26px rgba(48, 35, 24, .18);
-  --galog-card-radius: 18px;
-  --galog-control-radius: 12px;
+  --galog-card-shadow: var(--ds-shadow-sm, 0 1px 2px color-mix(in srgb, var(--u-ink, var(--ink)) 5%, transparent), 0 12px 28px -18px color-mix(in srgb, var(--u-ink, var(--ink)) 18%, transparent));
+  --galog-soft-shadow: var(--ds-shadow-xs, 0 1px 2px color-mix(in srgb, var(--u-ink, var(--ink)) 6%, transparent));
+  --galog-card-radius: var(--ds-r-lg, 16px);
+  --galog-control-radius: var(--ds-r-md, 12px);
 }
 
 /* Shared surfaces gain depth while their original semantic colors stay intact. */
 .card, .panel, .tile, .seccard, .kpi, .post, .cp-wrap a.opt {
   border-radius: var(--galog-card-radius);
   box-shadow: var(--galog-card-shadow);
+}
+
+/* Bring the shared navigation into the same quiet light surface as the app. */
+html #ds-cbar::before {
+  background: var(--u-surf, var(--surf)) !important;
+  border: 1px solid var(--u-hair, var(--hair));
+  box-shadow: var(--galog-soft-shadow) !important;
+}
+html #ds-cbar .cb-ic,
+html #ds-cbar .cb-brand {
+  color: var(--u-ink, var(--ink)) !important;
+}
+
+/* Clear type hierarchy without changing service copy or actions. */
+#app h1, #app h2, #app h3,
+.view h1, .view h2, .view h3,
+.cp-wrap h1, .cp-wrap h2 {
+  letter-spacing: -.025em;
+  text-wrap: pretty;
+}
+#app h1, .view h1 { line-height: 1.32; }
+#app h2, .view h2, .cp-wrap h2 { line-height: 1.4; }
+
+/* Stateful tabs keep their existing service accent and underline behavior. */
+.tabs button.on {
+  color: var(--sp, var(--u-acc, var(--gold, var(--accent))));
+  border-bottom-color: var(--sp, var(--u-acc, var(--gold, var(--accent))));
+}
+.ds-tabs button[aria-selected="true"],
+.cm-tabs button[aria-selected="true"] {
+  box-shadow: var(--galog-soft-shadow);
 }
 
 /* Consistent tap size and corners; selectors only change appearance and hit area. */
@@ -20,7 +52,7 @@
 }
 
 .btn, .btn-primary, .btn-line, .btn-ghost, .btn.pri, .btn.sp, .ds-btn {
-  min-height: 46px;
+  min-height: var(--ds-btn-h, 46px);
 }
 
 .btn:active, .btn-primary:active, .btn-line:active, .btn-ghost:active,
@@ -36,28 +68,33 @@ input:not([type=checkbox]):not([type=radio]), select, textarea,
 
 input:focus-visible, select:focus-visible, textarea:focus-visible,
 .in:focus-visible, .sel:focus-visible, .input:focus-visible, .cm-compose:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--u-acc, var(--gold, #A8432F)) 24%, transparent);
+  outline: 2px solid color-mix(in srgb, var(--u-acc, var(--gold, var(--accent))) 24%, transparent);
   outline-offset: 1px;
-  border-color: var(--u-acc, var(--gold, #A8432F));
+  border-color: var(--u-acc, var(--gold, var(--accent)));
 }
 
 /* Selected states use the service's own accent. */
 .tabs button[aria-selected="true"], .ds-tabs button[aria-selected="true"],
 .cm-tabs button[aria-selected="true"], .seg button[aria-pressed="true"] {
-  border-color: var(--u-acc, var(--gold, #A8432F));
-  background-color: var(--u-acc, var(--gold, #A8432F));
-  color: var(--u-on, var(--goldink, #FFFDF8));
+  border-color: var(--u-acc, var(--gold, var(--accent)));
+  background-color: var(--u-acc, var(--gold, var(--accent)));
+  color: var(--u-on, var(--goldink, var(--on)));
 }
 
 /* The home service chooser retains its existing choices and handlers. */
 html[data-ds-hfold="1"] #ds-pick button.pk {
-  min-height: 70px;
-  border-radius: 18px;
-  background: var(--u-surf, #FBF8F2);
+  min-height: 78px;
+  padding: 16px 18px;
+  border-radius: var(--galog-card-radius);
+  background: var(--u-surf, var(--surf));
+  border-color: var(--u-hair, var(--hair));
   box-shadow: var(--galog-card-shadow);
 }
 html[data-ds-hfold="1"] #ds-pick button.pk:active { transform: scale(.99); }
-html[data-ds-hfold="1"] #ds-pick h1 { letter-spacing: -.045em; }
+html[data-ds-hfold="1"] #ds-pick h1 { letter-spacing: -.04em; }
+html[data-ds-hfold="1"] #ds-pick b { font-size: 21px; font-weight: 800; }
+html[data-ds-hfold="1"] #ds-pick .ic { border-radius: var(--ds-r-lg, 16px); }
+html[data-ds-hfold="1"] #ds-pick .ch { opacity: .72; }
 
 /* Care entry links keep their current destinations and meaning. */
 .cp-wrap a.opt {
@@ -66,7 +103,7 @@ html[data-ds-hfold="1"] #ds-pick h1 { letter-spacing: -.045em; }
   align-items: center;
   gap: 14px;
   padding: 16px;
-  color: var(--u-ink, var(--ink, #1F1B16));
+  color: var(--u-ink, var(--ink));
   text-decoration: none;
 }
 
@@ -80,10 +117,73 @@ html[data-semteo] #app .bb-hero b {
   letter-spacing: -.035em;
 }
 
+/* Family and year summaries use the same card rhythm as the main services. */
+.fm-p, .yr-hero, .yr-c, .yr-share, .bb-last > div,
+.sf-hero, .sf-todo, .sf-row, .sf-sum {
+  border-radius: var(--galog-card-radius);
+  box-shadow: var(--galog-card-shadow);
+}
+.fm-p, .yr-c, .yr-share { padding: 16px; }
+.fm-p h2, .yr-c h2, .yr-share h2 { letter-spacing: -.02em; }
+.fm-chips a, .fm-chips span { min-height: 44px; }
+
+/* Pet dashboard: the existing summary, care tasks and recent records read as three clear groups. */
+.sf-sum { padding: 18px; }
+.sf-rows { gap: 10px; }
+.sf-rows .sf-row { min-height: 76px; padding: 14px; }
+.sf-do .sf-big, .sf-do .sf-do-g .sf-big {
+  border-radius: var(--ds-r-lg, 16px);
+  box-shadow: var(--galog-soft-shadow);
+}
+.sf-todo { padding: 16px; }
+.sf-td { min-height: 54px; }
+.sf-recent, .sf-hero .sf-recent { border-radius: var(--ds-r-lg, 16px); }
+.sf-rcf > summary { min-height: 48px; }
+
+/* Record entry: larger field rhythm, stable labels, and easier one-hand targets. */
+.fld input:not([type=checkbox]):not([type=radio]),
+.fld select, .fld textarea,
+.in, .sel, .input, .cm-compose {
+  min-height: max(44px, var(--ds-input-h, 46px));
+}
+.fld textarea, textarea.in, .cm-compose { min-height: 96px; }
+.bb-big button { min-height: 92px; }
+.bb-big button, .bb-last > div { border-radius: var(--ds-r-lg, 16px); }
+.bb-row { min-height: 60px; }
+.bb-tot { row-gap: 12px; }
+
+/* The give-and-take ledger timeline remains two-sided but gets more breathing room. */
+.sp-m { margin: 22px 0 10px; }
+.ec { min-height: 68px; border-radius: var(--ds-r-lg, 16px); box-shadow: var(--galog-soft-shadow); }
+.bb { box-shadow: var(--galog-card-shadow); }
+
+/* Workout cards and progress panels share the same calm surface depth. */
+#app .hero, #app .rec, #app .dt, #app .prog { border-radius: var(--galog-card-radius); }
+#app .hero { box-shadow: var(--galog-card-shadow); }
+#app .rec { padding: 14px; }
+
+/* Transaction entry sheets keep their existing order and fixed save row. */
+.sheet-wrap { background: color-mix(in srgb, var(--u-ink, var(--ink)) 38%, transparent); }
+.sheet {
+  border: 1px solid var(--u-hair, var(--hair));
+  box-shadow: var(--galog-card-shadow);
+}
+.sheet .sh-h b { letter-spacing: -.025em; }
+.sheet .fld { gap: 8px; }
+.sheet .fld label { color: var(--u-ink2, var(--u-mid, var(--mid))); }
+.sheet .sh-f .btn { min-height: 54px; }
+
 @media (max-width: 520px) {
-  .card, .panel, .tile, .seccard, .kpi, .post { border-radius: 16px; }
+  .card, .panel, .tile, .seccard, .kpi, .post { border-radius: var(--galog-card-radius); }
   .card, .post, .panel { padding: 15px; }
   .cm-tabs button { min-height: 44px; }
+  #app h1, .view h1 { font-size: clamp(20px, 5.4vw, 24px); }
+  .sheet { padding-bottom: max(26px, env(safe-area-inset-bottom)); }
+  .fm-p, .yr-c, .yr-share, .sf-todo, .sf-sum { padding: 15px; }
+  .sf-rows .sf-row { padding: 12px; }
+  html[data-ds-hfold="1"] #ds-pick { gap: 10px; }
+  html[data-ds-hfold="1"] #ds-pick button.pk { min-height: 74px; padding: 14px 16px; }
+  html[data-ds-hfold="1"] #ds-pick b { font-size: 20px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -95,4 +195,37 @@ html[data-semteo] #app .bb-hero b {
   .btn.pri:active, .btn.sp:active, .ds-btn:active, .iconb:active, .icon-btn:active {
     transform: none;
   }
+}
+
+/* Welcome page: keep its original ivory and terracotta palette, refine only spacing and surfaces. */
+.welcome-page .hero {
+  gap: clamp(28px, 5vw, 56px);
+  padding-top: clamp(24px, 4.5vw, 52px);
+}
+.welcome-page .ph, .welcome-page .svc, .welcome-page .fl,
+.welcome-page .trio span, .welcome-page .three > div {
+  box-shadow: var(--galog-card-shadow);
+}
+.welcome-page .ph { border-radius: var(--ds-r-lg, 16px); }
+.welcome-page .svc, .welcome-page .fl { border-radius: var(--ds-r-lg, 16px); }
+.welcome-page .btn {
+  min-height: var(--ds-btn-h, 46px);
+  border-radius: var(--ds-r-md, 12px);
+  transition: transform .16s ease, box-shadow .16s ease, background-color .16s ease;
+}
+.welcome-page .btn.p { background: var(--acc); color: var(--on); }
+.welcome-page .btn.g { background: var(--surf); color: var(--ink); }
+.welcome-page #ds-beta-pill { bottom: calc(12px + env(safe-area-inset-bottom)) !important; }
+.welcome-page .btn:focus-visible,
+.welcome-page .nav a:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--acc) 30%, transparent);
+  outline-offset: 3px;
+}
+@media (max-width: 720px) {
+  .welcome-page .hero { padding-top: 16px; padding-bottom: 48px; gap: 30px; }
+  .welcome-page .hero .t { gap: 16px; }
+  .welcome-page .svc, .welcome-page .fl { border-radius: var(--ds-r-lg, 16px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .welcome-page .btn { transition: none; }
 }
