@@ -5,17 +5,10 @@
   --galog-control-radius: 12px;
 }
 
-/* Shared surfaces across the service screens. Each service keeps its existing accent token. */
-/* This file is linked only by the active Galog product screens. */
+/* Shared surfaces gain depth while their original semantic colors stay intact. */
 .card, .panel, .tile, .seccard, .kpi, .post, .cp-wrap a.opt {
   border-radius: var(--galog-card-radius);
-  border-color: var(--u-hair, var(--hair, rgba(31, 27, 22, .12)));
-  background-color: var(--u-surf, var(--surf, #FBF8F2));
   box-shadow: var(--galog-card-shadow);
-}
-
-.card, .post, .panel, .tile, .seccard, .kpi {
-  color: var(--u-ink, var(--ink, #1F1B16));
 }
 
 /* Consistent tap size and corners; selectors only change appearance and hit area. */
@@ -97,5 +90,9 @@ html[data-semteo] #app .bb-hero b {
   .btn, .btn-primary, .btn-line, .btn-ghost, .btn.pri, .btn.sp,
   .ds-btn, .iconb, .icon-btn, .cm-tabs button, .tabs button, .ds-tabs button {
     transition: none;
+  }
+  .btn:active, .btn-primary:active, .btn-line:active, .btn-ghost:active,
+  .btn.pri:active, .btn.sp:active, .ds-btn:active, .iconb:active, .icon-btn:active {
+    transform: none;
   }
 }
