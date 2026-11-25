@@ -12,6 +12,9 @@ for (const f of walk(ROOT, [])) {
   const s = fs.readFileSync(f, 'utf8'), r = path.relative(ROOT, f);
   for (const m of s.matchAll(/\.rpc\(\s*['"]([a-z0-9_]+)['"]/g)) (found.rpc[m[1]] = found.rpc[m[1]] || []).push(r);
   for (const m of s.matchAll(/\.from\(\s*['"]([a-z0-9_]+)['"]\s*\)/g)) (found.table[m[1]] = found.table[m[1]] || []).push(r);
+  for (const m of s.matchAll(/\/rest\/v1\/rpc\/([a-z0-9_]+)/g)) (found.rpc[m[1]] = found.rpc[m[1]] || []).push(r);   /* 주소로 부르는 함수(반려동물 등) */
+  for (const m of s.matchAll(/\/rest\/v1\/(?!rpc\/)([a-z0-9_]+)[?'"\/]/g)) (found.table[m[1]] = found.table[m[1]] || []).push(r);
+  for (const m of s.matchAll(/\/functions\/v1\/([a-z0-9_-]+)/g)) (found.rpc['fn:' + m[1]] = found.rpc['fn:' + m[1]] || []).push(r);   /* 서버 함수(Edge Function) */
 }
 function scanNative(dir) { if (!fs.existsSync(dir)) return; (function w(d) { for (const n of fs.readdirSync(d)) { const p = path.join(d, n); if (/node_modules|Pods|build/.test(p)) continue; const st = fs.statSync(p);
   if (st.isDirectory()) { if (/\.appex$|Widget|Extension$/.test(n)) found.ext[n] = [path.relative(ROOT, p)]; w(p); }
