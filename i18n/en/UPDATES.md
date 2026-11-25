@@ -1,3 +1,7 @@
+## v3.53.496 — Tidier error alerts (2026-11-26)
+
+- Brief connection drops unrelated to your records are no longer reported as errors.
+
 ## v3.53.495 — Help update (2026-11-26)
 
 - Added how to use “View all” to the vaccination help (?) in Pets and Baby.

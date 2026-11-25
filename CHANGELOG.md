@@ -1,3 +1,7 @@
+## v3.53.496 (2026-11-26, 대표 「이거 hello@galog.kr 로 변경한 거 아니었어?」)
+- 저장 실패 자동 보고 메일(send-mail kind=bug)이 ADMIN_NOTIFY_TO(admin@datasmith.co.kr)로 가던 것 → hello@galog.kr(BUG_NOTIFY_TO 로 바꿀 수 있음, notify-run 오류 · 의견과 같은 곳). 보내는 이름 · 머리 · 꼬리 글의 DATASMITH → 가록. 운영 배포(send-mail v17, JWT 검증 끔 그대로). 컨설팅 · 이력서 메일은 그대로.
+- datasmith-saveguard: 화면 열람 · 사용 횟수 세기(ds_event_hit · ds_touch 등)의 끊김은 저장 실패로 알리지 않음(로그인 화면 ds_event_hit 「Failed to fetch」가 메일로 오던 것). 「서비스: 가록 가록」 두 번 나오던 것.
+
 ## v3.53.495 (2026-11-26, 매일 「가록 ? 안내 점검」)
 - ? 안내: 접종 「모아 보기」(v3.53.475)를 반려동물 · 육아 접종 항목에 더함(설명 · how 마지막 단계 · 육아 입력 항목 「접종한 곳 · 증명서 · 수첩 사진」). 반려동물 5단계는 기록 창이 단추를 덮어 말풍선만(none). 영어 번역 6줄. qa-tour ledger pet baby 475단계 중 못 찾음 1 → 0.
 

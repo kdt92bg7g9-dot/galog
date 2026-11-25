@@ -24,6 +24,8 @@
     var isRpc = path.indexOf('/rest/v1/rpc/') === 0;
     /* 조회용 함수(내 플랜·안 읽은 알림 수·상태 확인 등)는 「저장」이 아니므로 실패해도 알리지 않음 */
     if (isRpc && /^(my_|is_|can_|get_|list_|check_|search_|has_|datasmith_my_|ds_feedback_my_)|(_count|_state|_status|_export|_list|_me|_info|_summary)$/.test(path.slice(13))) return null;
+    /* 화면 열람 · 사용 횟수 세기(이용자가 남긴 기록이 아님)는 끊겨도 알리지 않음 — 로그인 화면의 ds_event_hit 끊김이 오류 메일로 오던 것(2026-11-26) */
+    if (isRpc && /^(ds_event_hit|ds_touch|ds_track|ew_track|ds_page_hit)$/.test(path.slice(13))) return null;
     var target = isRpc ? '함수 ' + path.slice(13) : (isStore ? '파일 저장소' : '표 ' + path.slice(9));
     if (netErr && (document.visibilityState === 'hidden' || unloading)) return null;   // 화면을 떠나거나 앱을 전환하는 중의 끊김은 알리지 않음
     if (netErr) return { kind: 'net', target: target, status: 0, detail: String(netErr) };
@@ -99,7 +101,7 @@
   }
   function payload(c, mail) {
     var why = WHY[c.kind] || '';
-    var lines = ['서비스: 가록 ' + svc(), '시각: ' + new Date().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }) + ' (KST)', '화면: ' + location.pathname + location.hash, '저장 대상: ' + c.target,
+    var lines = ['서비스: ' + (svc() === '가록' ? '가록' : '가록 ' + svc()), '시각: ' + new Date().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }) + ' (KST)', '화면: ' + location.pathname + location.hash, '저장 대상: ' + c.target,
       '종류: ' + c.kind + (c.status ? ' (HTTP ' + c.status + ')' : ''), '오류 내용: ' + c.detail, '원인 안내: ' + why, '앱 버전: ' + (window.DATASMITH_VERSION || '-'), '브라우저: ' + navigator.userAgent.slice(0, 160), '온라인 상태: ' + (navigator.onLine ? '온라인' : '오프라인'), '계정: ' + (mail || '(확인 안 됨)')];
     return { kind: 'bug', item_title: '[저장 실패] ' + svc() + ' · ' + c.target + (c.status ? ' · ' + c.status : ''), message: lines.join('\n'), requester_email: mail || '', owner_email: TO };
   }

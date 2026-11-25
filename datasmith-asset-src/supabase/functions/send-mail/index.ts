@@ -108,17 +108,17 @@ function buildMail(kind: string, p: any) {
     const bodyHtml =
       '<div style="margin:0;padding:28px 12px;background:#F4F3EF;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,\'Malgun Gothic\',sans-serif;">' +
       '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#FFFFFF;border:1px solid #E7E2D3;border-radius:16px;overflow:hidden;">' +
-      '<tr><td style="padding:24px 28px 20px;background:#15130E;"><div style="font-size:11px;letter-spacing:.3em;color:#E3C98F;font-weight:700;">DATASMITH 오류 알림</div>' +
+      '<tr><td style="padding:24px 28px 20px;background:#15130E;"><div style="font-size:11px;letter-spacing:.3em;color:#E3C98F;font-weight:700;">가록 오류 알림</div>' +
       '<div style="margin-top:10px;font-size:20px;line-height:1.4;color:#F4F3EF;font-weight:700;">저장 실패가 접수되었습니다</div>' +
-      '<div style="margin-top:6px;font-size:12.5px;color:#B9B3A2;">' + esc(when) + ' (KST) 접수 · ' + esc(pick('서비스') || 'DATASMITH') + '</div></td></tr>' +
+      '<div style="margin-top:6px;font-size:12.5px;color:#B9B3A2;">' + esc(when) + ' (KST) 접수 · ' + esc(pick('서비스') || '가록') + '</div></td></tr>' +
       '<tr><td style="padding:8px 28px 4px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">' +
       row('이용자', p.requester_email || '(로그인 정보 없음)') + rows.map((r) => row(r[0], r[1])).join('') + '</table></td></tr>' +
       '<tr><td style="padding:18px 28px 24px;"><div style="padding:14px 16px;border-radius:12px;background:#FBF6E8;border:1px solid #EBDDB4;font-size:12.5px;line-height:1.8;color:#6B4E0E;"><b>처리 안내</b><br>일시적인 인터넷 끊김이면 이용자 화면에서 자동으로 다시 저장됩니다. 같은 오류가 반복될 때만 확인해 주시길 바랍니다. 이 메일에 <b>회신</b>하면 이용자(' + who + ')에게 전달됩니다.</div></td></tr>' +
-      '<tr><td style="padding:14px 28px;background:#FAF8F3;border-top:1px solid #EEE9DC;font-size:11px;color:#8A8576;line-height:1.7;">DATASMITH 저장 실패 자동 보고에서 발송된 메일입니다.</td></tr></table></div>';
+      '<tr><td style="padding:14px 28px;background:#FAF8F3;border-top:1px solid #EEE9DC;font-size:11px;color:#8A8576;line-height:1.7;">가록 저장 실패 자동 보고에서 발송된 메일입니다.</td></tr></table></div>';
     return {
-      subject: item || '[저장 실패] DATASMITH',
+      subject: item || '[저장 실패] 가록',
       html: bodyHtml,
-      text: '[DATASMITH 저장 실패]\n' + when + ' (KST)\n이용자: ' + (p.requester_email || '') + '\n\n' + msg,
+      text: '[가록 저장 실패]\n' + when + ' (KST)\n이용자: ' + (p.requester_email || '') + '\n\n' + msg,
     };
   }
   if (kind === 'admin') {
@@ -191,14 +191,16 @@ Deno.serve(async (req: Request) => {
 
     const seen = new Set<string>(); const recipients: string[] = [];
     const push = (m: string) => { const v = String(m || '').trim(); if (EM.test(v) && !seen.has(v.toLowerCase())) { recipients.push(v); seen.add(v.toLowerCase()); } };
-    if (kind === 'admin' || kind === 'bug' || kind === 'consult') push(ownerMail); else { push(reqMail); push(ownerMail); }
+    /* 저장 실패 보고는 오류 · 의견 보내기와 같은 운영 문의함 hello@galog.kr 로(2026-11-26 대표 「hello@galog.kr 로 바꾼 거 아니었어?」 — notify-run report.error 와 같게) */
+    if (kind === 'bug') push(Deno.env.get('BUG_NOTIFY_TO') || 'hello@galog.kr');
+    else if (kind === 'admin' || kind === 'consult') push(ownerMail); else { push(reqMail); push(ownerMail); }
     if (!recipients.length) return reply({ error: '수신자 이메일이 올바르지 않습니다.' }, 400);
     // 같은 받는 사람에게 1시간에 5통까지만
     for (const r of recipients) if (limited('to:' + r.toLowerCase(), 5, 60 * 60_000)) return reply({ error: '같은 받는 사람에게 짧은 시간에 너무 많이 발송되었습니다.' }, 429);
 
     if (kind === 'consult' && !EM.test(reqMail)) return reply({ error: '회신받을 이메일을 정확히 입력해 주시길 바랍니다.' }, 400);
     const mail = buildMail(kind, p);
-    const fromName = kind === 'consult' ? 'DATASMITH 컨설팅' : (kind === 'bug' ? 'DATASMITH 알림' : (Deno.env.get('MAIL_FROM_NAME') || 'DATASMITH CV'));
+    const fromName = kind === 'consult' ? 'DATASMITH 컨설팅' : (kind === 'bug' ? '가록 알림' : (Deno.env.get('MAIL_FROM_NAME') || 'DATASMITH CV'));
     const replyTo = (kind === 'admin' || kind === 'bug' || kind === 'consult') && EM.test(reqMail) ? reqMail : undefined;
     await transport().sendMail({ from: fromName + ' <' + FROM_ADDR + '>', to: recipients, replyTo, subject: mail.subject, html: mail.html, ...((mail as { text?: string }).text ? { text: (mail as { text?: string }).text } : {}) });
     return reply({ ok: true });
