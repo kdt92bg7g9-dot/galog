@@ -7026,5 +7026,7 @@
  "반려동물 접종 · 동물등록 확인은 접종한 동물병원이 발급한 증명서로 하시길 바랍니다.": "For pet vaccinations and registration, please check a certificate issued by the veterinary clinic.",
  "모아 보기": "View all",
  "증명이 필요하면 접종한 동물병원에서 증명서를 받으시길 바랍니다.": "If you need proof, please get a certificate from the veterinary clinic that gave the vaccination.",
- "접종 증명서 사진 (선택 · 본인 보관용)": "Vaccination certificate photo (optional · for your own records)"
+ "접종 증명서 사진 (선택 · 본인 보관용)": "Vaccination certificate photo (optional · for your own records)",
+ "-:기록한 시각(본인 참고)": "-:recorded time (own reference)",
+ "-:수정 횟수": "-:edit count"
 }
