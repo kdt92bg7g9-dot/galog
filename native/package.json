@@ -4,9 +4,11 @@
   "version": "1.0.0",
   "description": "가록 아이폰 · 안드로이드 앱 껍데기(Capacitor). 화면은 https://galog.kr 을 그대로 쓰고, 앱에서만 되는 기능(알림 · 위젯 · Face ID 등)을 더함",
   "scripts": {
-    "sync": "cap sync ios"
+    "sync": "cap sync ios",
+    "postinstall": "node patch-admob.js"
   },
   "dependencies": {
+    "@capacitor-community/admob": "8.4.2",
     "@capacitor-community/apple-sign-in": "^7.1.0",
     "@capacitor-community/background-geolocation": "^1.3.2",
     "@capacitor/android": "^8.6.2",

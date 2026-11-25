@@ -1,3 +1,7 @@
+## v3.53.493 — Preparing in-app ads (2026-11-26)
+
+- As announced, we prepared ads that may appear in places such as the app's Settings screen from December 27, 2026. No ads appear before then.
+
 ## v3.53.492 — In-app ads notice update (2026-11-26)
 
 - We added that, from December 27, 2026, a full-screen ad may appear up to once a day when you open the app. It is not shown during the first 7 days after installing or while you are entering a record.
