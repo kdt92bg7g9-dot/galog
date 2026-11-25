@@ -1,3 +1,8 @@
+## v3.53.474 — Dads can start too (2026-11-25)
+
+- Either parent can start a baby record book, and there is now an expecting-dad book.
+- Once shared records open, we'll suggest connecting with your co-parent when you visit, if you haven't yet.
+
 ## v3.53.473 — Overview opens first (2026-11-25)
 
 - When you open the app or the website, Overview now appears first, with today's spending, pets, baby and schedule plus what's coming up.
