@@ -141,6 +141,7 @@
       + F('fPerson', '상대방', '<input id="fPerson" type="text" maxlength="30" value="' + esc(r.person) + '">')
       + '<div class="grid2">' + F('fAmt', '금액', numIn('fAmt', r.amount)) + F('fDate', '날짜', '<input id="fDate" type="date" value="' + esc(r.event_date) + '">') + '</div>'
       + F('fMemo', '메모', '<input id="fMemo" type="text" maxlength="200" value="' + esc(r.memo || '') + '">')
+      + (g === '경조사' ? (function () { var lp = giveLinkOf(r.id)[0]; return pgSelect(lp ? lp.proj_id : '') + (lp ? '<button type="button" class="lnk" data-plan="' + esc(lp.proj_id) + '" style="align-self:flex-start;min-height:36px">이어진 계획 보기 ›</button>' : ''); })() : '')
       + lpFields(g, r.direction, r)
       + '<input type="hidden" id="fDir" value="' + r.direction + '"><input type="hidden" id="fType" value="' + esc(g) + '">'
       + '<button type="button" class="btn" data-upd="give">저장</button>' + DEL('give'));

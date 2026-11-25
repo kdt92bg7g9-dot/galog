@@ -77,10 +77,14 @@
       + F('fPerson', '상대방', '<input id="fPerson" type="text" maxlength="30" autocomplete="off" placeholder="이름 또는 모임 이름" value="' + esc(person || '') + '" aria-controls="pList" aria-autocomplete="list"><div id="pList" class="plist" role="listbox" aria-label="기존 기록이 있는 사람"></div><div id="pSum" class="sub" style="margin-top:6px"></div>')
       + '<div class="grid2">' + F('fAmt', '금액', amountIn()) + F('fDate', '날짜', dateIn()) + '</div>'
       + F('fMemo', '메모 (선택)', '<input id="fMemo" type="text" maxlength="200" autocomplete="off">')
+      + (type === '경조사' ? pgSelect(S.gPlan || '') : '')
       + lpFields(type, dir, null)
       + '<label class="ck"><input type="checkbox" id="fBook"' + (type === '경조사' && dir === 'out' ? ' checked' : '') + '> 내 장부에도 남기기</label>'
       + '<input type="hidden" id="fType" value="' + esc(type) + '"><input type="hidden" id="fDir" value="' + dir + '"><input type="hidden" id="fPeer" value="">'
       + '<button type="button" class="btn" data-save="give">저장</button><span class="sub" style="text-align:center">경조사 장부에 저장됩니다.</span>');
+    /* 계획에서 「+ 받은 마음 기록」으로 열었으면 종류 · 날짜를 그 행사에 맞춰 채움(바꿀 수 있음) */
+    var gp = S.gPlan && X.proj.filter(function (x) { return x.id === S.gPlan; })[0];
+    if (gp && type === '경조사' && !S.gPlanFilled) { S.gPlanFilled = 1; setTimeout(function () { setSel('fKind', evKind(gp)); if (gp.due_on && okDate(gp.due_on)) fillV('fDate', gp.due_on); }, 0); }
   }
   /* 「누구와」: 기존 기록이 있는 사람을 펼침 목록으로(2026-11-19 대표 지시 — 같은 이름으로 쌓이게). 고르면 이름이 그대로 들어가고, 그 사람과의 지난 기록 요약을 보여 줍니다 */
   function givePeople() { var m = {}; X.env.forEach(function (r) { var k = String(r.person || '').trim(); if (!k) return; var o = m[k] = m[k] || { n: 0, out: 0, inn: 0, last: '' }; o.n++; if (r.direction === 'in') o.inn += +r.amount || 0; else o.out += +r.amount || 0; if ((r.event_date || '') > o.last) o.last = r.event_date || ''; }); return m; }

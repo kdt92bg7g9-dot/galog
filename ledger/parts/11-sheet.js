@@ -68,7 +68,7 @@
   function closeSheet(all) {
     var w = $('sheetWrap'), st = S.stk && S.stk.length && !all ? S.stk.pop() : null;
     if (all) S.stk = [];
-    if (!st) { w.hidden = true; return; }
+    if (!st) { w.hidden = true; S.gPlan = null; S.gPlanFilled = 0; return; }
     var sh = $('sheet'); sh.innerHTML = ''; sh.appendChild(st.fr); w.classList.toggle('top', !!st.top); w.hidden = false; S.edit = st.edit;
     if (S.retPm) { var pf = document.getElementById('fPayFrom'); if (pf) { pf.value = S.retPm; var cb = sh.querySelector('[data-pay="card"]'); if (cb && !cb.classList.contains('on')) cb.click(); } S.retPm = ''; }
     sh.scrollTop = st.y || 0;

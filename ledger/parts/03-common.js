@@ -160,9 +160,10 @@
     return '<div class="card" style="gap:8px"><div class="fxbar" role="img" aria-label="' + la + ' ' + pa + '퍼센트, ' + lb + ' ' + (100 - pa) + '퍼센트">' + (a ? '<i style="flex:' + a + ';background:' + ca + '"></i>' : '') + (b ? '<i style="flex:' + b + ';background:' + cb + '"></i>' : '') + '</div>'
       + '<div class="row" style="font-size:13px"><span><i class="dot" style="background:' + ca + '"></i> ' + la + ' <b>' + W(a) + '</b></span><span><i class="dot" style="background:' + cb + '"></i> ' + lb + ' <b>' + W(b) + '</b></span></div></div>';
   }
-  function giveRowBtn(r) { var g = gType(r), kn = g === '경조사' ? eKindName(r) : g;
+  function giveRowBtn(r, inPlan) { var g = gType(r), kn = g === '경조사' ? eKindName(r) : g;
     var lk = r._sh ? ' · ' + esc(r._sh) + ' 님 기록 · 보기 전용' : (function () { var ps = (X.glinks || []).filter(function (l) { return l.entry_id === r.id && l.status !== 'declined'; }); return ps.length ? ' · ' + ps.map(function (l) { return esc(l.peer_name) + (l.status === 'pending' ? ' 승인 대기' : ' 함께 봄'); }).join(', ') : ''; })();
-    return editBtn('data-egive', r.id, esc(r.person), esc(kn) + ' · ' + (DIRN[g] || DIRN['경조사'])[r.direction === 'in' ? 0 : 1] + lk, '<b class="' + (r.direction === 'in' ? 'pos' : '') + '" style="flex:none">' + (r.direction === 'in' ? '+' : '−') + W(r.amount) + '</b>', badge(r.person, r.person)); }
+    var lpn = (function () { var l = (X.items || []).filter(function (i) { return i.link_svc === 'envelope' && i.note === 'give:' + r.id; })[0], p = l && l.proj_id !== inPlan && (X.proj || []).filter(function (x) { return x.id === l.proj_id; })[0]; return p ? ' · ' + esc(p.title) : ''; })();
+    return editBtn('data-egive', r.id, esc(r.person), esc(kn) + ' · ' + (DIRN[g] || DIRN['경조사'])[r.direction === 'in' ? 0 : 1] + lpn + lk, '<b class="' + (r.direction === 'in' ? 'pos' : '') + '" style="flex:none">' + (r.direction === 'in' ? '+' : '−') + W(r.amount) + '</b>', badge(r.person, r.person)); }
   function giveSum(rs) { var o = 0, i = 0; rs.forEach(function (r) { if (r.direction === 'in') i += +r.amount || 0; else o += +r.amount || 0; }); return inOut(o, i); }
   function giveSplit(rs) { var o = 0, i = 0; rs.forEach(function (r) { if (r.direction === 'in') i += +r.amount || 0; else o += +r.amount || 0; }); return splitBar(i, o, '받은 돈', '보낸 돈', 'var(--u-ok)', 'var(--s-give)'); }
   function entryRow(r, who, owner) {
@@ -299,7 +300,7 @@
   function planTile(p) {
     var sp = planSpent(p.id), its = planItems(p.id).filter(function (i) { return i.type === 'task'; }), dn = its.filter(function (i) { return i.done; }).length, dd = p.due_on ? dayDiff(p.due_on) : null;
     var pc = p.budget ? PCT(sp, +p.budget) : PCT(dn, its.length);
-    return '<button type="button" class="tile" data-plan="' + p.id + '">' + ring(pc, 48, 'var(--s-plan)', p.budget ? '예산 ' + pc + '퍼센트 사용' : '할 일 ' + pc + '퍼센트') + '<span style="display:flex;flex-direction:column;min-width:0"><b style="font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(p.title) + '</b><span class="sub">' + (dd != null ? (dd >= 0 ? 'D-' + dd : '경과') + ' · ' : '') + (p.budget ? '예산 ' + pc + '%' : '할 일 ' + dn + '/' + its.length) + '</span></span></button>';
+    return '<button type="button" class="tile" data-plan="' + p.id + '"' + (evPlan(p) ? ' data-ev="1"' : '') + '>' + ring(pc, 48, 'var(--s-plan)', p.budget ? '예산 ' + pc + '퍼센트 사용' : '할 일 ' + pc + '퍼센트') + '<span style="display:flex;flex-direction:column;min-width:0"><b style="font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(p.title) + '</b><span class="sub">' + (dd != null ? (dd >= 0 ? 'D-' + dd : '경과') + ' · ' : '') + (p.budget ? '예산 ' + pc + '%' : '할 일 ' + dn + '/' + its.length) + '</span></span></button>';
   }
 
   /* ---------- 계획 함께하기(2026-11-20 대표 지시 「계획 함께 관리 · 계획 말풍선 구현」 — 서버 함수는 sql/1181 · 1183 그대로) ---------- */

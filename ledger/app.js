@@ -627,9 +627,10 @@
     return '<div class="card" style="gap:8px"><div class="fxbar" role="img" aria-label="' + la + ' ' + pa + '퍼센트, ' + lb + ' ' + (100 - pa) + '퍼센트">' + (a ? '<i style="flex:' + a + ';background:' + ca + '"></i>' : '') + (b ? '<i style="flex:' + b + ';background:' + cb + '"></i>' : '') + '</div>'
       + '<div class="row" style="font-size:13px"><span><i class="dot" style="background:' + ca + '"></i> ' + la + ' <b>' + W(a) + '</b></span><span><i class="dot" style="background:' + cb + '"></i> ' + lb + ' <b>' + W(b) + '</b></span></div></div>';
   }
-  function giveRowBtn(r) { var g = gType(r), kn = g === '경조사' ? eKindName(r) : g;
+  function giveRowBtn(r, inPlan) { var g = gType(r), kn = g === '경조사' ? eKindName(r) : g;
     var lk = r._sh ? ' · ' + esc(r._sh) + ' 님 기록 · 보기 전용' : (function () { var ps = (X.glinks || []).filter(function (l) { return l.entry_id === r.id && l.status !== 'declined'; }); return ps.length ? ' · ' + ps.map(function (l) { return esc(l.peer_name) + (l.status === 'pending' ? ' 승인 대기' : ' 함께 봄'); }).join(', ') : ''; })();
-    return editBtn('data-egive', r.id, esc(r.person), esc(kn) + ' · ' + (DIRN[g] || DIRN['경조사'])[r.direction === 'in' ? 0 : 1] + lk, '<b class="' + (r.direction === 'in' ? 'pos' : '') + '" style="flex:none">' + (r.direction === 'in' ? '+' : '−') + W(r.amount) + '</b>', badge(r.person, r.person)); }
+    var lpn = (function () { var l = (X.items || []).filter(function (i) { return i.link_svc === 'envelope' && i.note === 'give:' + r.id; })[0], p = l && l.proj_id !== inPlan && (X.proj || []).filter(function (x) { return x.id === l.proj_id; })[0]; return p ? ' · ' + esc(p.title) : ''; })();
+    return editBtn('data-egive', r.id, esc(r.person), esc(kn) + ' · ' + (DIRN[g] || DIRN['경조사'])[r.direction === 'in' ? 0 : 1] + lpn + lk, '<b class="' + (r.direction === 'in' ? 'pos' : '') + '" style="flex:none">' + (r.direction === 'in' ? '+' : '−') + W(r.amount) + '</b>', badge(r.person, r.person)); }
   function giveSum(rs) { var o = 0, i = 0; rs.forEach(function (r) { if (r.direction === 'in') i += +r.amount || 0; else o += +r.amount || 0; }); return inOut(o, i); }
   function giveSplit(rs) { var o = 0, i = 0; rs.forEach(function (r) { if (r.direction === 'in') i += +r.amount || 0; else o += +r.amount || 0; }); return splitBar(i, o, '받은 돈', '보낸 돈', 'var(--u-ok)', 'var(--s-give)'); }
   function entryRow(r, who, owner) {
@@ -766,7 +767,7 @@
   function planTile(p) {
     var sp = planSpent(p.id), its = planItems(p.id).filter(function (i) { return i.type === 'task'; }), dn = its.filter(function (i) { return i.done; }).length, dd = p.due_on ? dayDiff(p.due_on) : null;
     var pc = p.budget ? PCT(sp, +p.budget) : PCT(dn, its.length);
-    return '<button type="button" class="tile" data-plan="' + p.id + '">' + ring(pc, 48, 'var(--s-plan)', p.budget ? '예산 ' + pc + '퍼센트 사용' : '할 일 ' + pc + '퍼센트') + '<span style="display:flex;flex-direction:column;min-width:0"><b style="font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(p.title) + '</b><span class="sub">' + (dd != null ? (dd >= 0 ? 'D-' + dd : '경과') + ' · ' : '') + (p.budget ? '예산 ' + pc + '%' : '할 일 ' + dn + '/' + its.length) + '</span></span></button>';
+    return '<button type="button" class="tile" data-plan="' + p.id + '"' + (evPlan(p) ? ' data-ev="1"' : '') + '>' + ring(pc, 48, 'var(--s-plan)', p.budget ? '예산 ' + pc + '퍼센트 사용' : '할 일 ' + pc + '퍼센트') + '<span style="display:flex;flex-direction:column;min-width:0"><b style="font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(p.title) + '</b><span class="sub">' + (dd != null ? (dd >= 0 ? 'D-' + dd : '경과') + ' · ' : '') + (p.budget ? '예산 ' + pc + '%' : '할 일 ' + dn + '/' + its.length) + '</span></span></button>';
   }
 
   /* ---------- 계획 함께하기(2026-11-20 대표 지시 「계획 함께 관리 · 계획 말풍선 구현」 — 서버 함수는 sql/1181 · 1183 그대로) ---------- */
@@ -1555,6 +1556,7 @@
       + pmemBox(p)
       + '<div class="card"><div class="row"><b style="font-size:15px">' + (p.budget ? '예산' : '지출') + '</b><span style="font-size:14px"><b>' + W(spent) + '</b>' + (p.budget ? ' / ' + W(p.budget) : '') + '</span></div>' + (parts.length ? stack(parts, Math.max(+p.budget || 0, spent)) + legend(parts) : '<span class="sub">아직 지출이 없습니다.</span>')
       + (p.budget ? '<div class="row" style="font-size:13.5px"><span class="sub">예산의 ' + Math.round(spent / p.budget * 100) + '%</span><b class="' + (spent > p.budget ? 'neg' : 'sub') + '">' + (spent > p.budget ? W(spent - p.budget) + ' 넘음' : W(p.budget - spent) + ' 남음') + '</b></div>' : '') + '</div>'
+      + giveCard(p)
       /* 할 일과 지출을 한 목록으로(2026-11-19 대표 지적 「같이 쌓여야 하는 거 아니야?」): 날짜순으로 섞어 보이고, 할 일은 동그라미로 완료, 지출은 ₩ 동그라미 */
       + (tasks.length + costs.length ? '<div class="list">' + tasks.concat(costs).slice().sort(function (a, b) { var da = a.due_on || String(a.created_at || '').slice(0, 10) || '9999', db = b.due_on || String(b.created_at || '').slice(0, 10) || '9999'; return (a.type === 'task' && a.done ? 1 : 0) - (b.type === 'task' && b.done ? 1 : 0) || (da < db ? -1 : da > db ? 1 : 0); }).map(function (x) {
         if (x.type === 'cost') return pnw(x, '<div class="li"><span class="ckb" aria-hidden="true" style="cursor:default"><span style="width:22px;height:22px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;' + (x.paid ? 'background:var(--s-plan);color:var(--u-on)' : 'border:2px dashed var(--s-plan);color:var(--s-plan)') + '">₩</span></span>'
@@ -2224,6 +2226,76 @@
             return (DS_QUICK.gh ? DS_QUICK.gh(g.name, g.color) : '') + '<div class="quick qg" role="group" aria-label="' + g.name + '">' + L.map(one).join('') + '</div>'; }).join('');
         })();
     return obCard() + finvBox() + addm + (S.sp === 'me' ? meHero() + surCard() : '');
+  }
+  /* 경조사 계획 ↔ 주고받은 돈(2026-11-25 대표 「감사한 마음은 잊지 않고 · 경조사는 경조사 기능으로 바로 이어지고 서로 연동」):
+     계획 줄(ds_proj_items) type 'note' · link_svc 'envelope' · note 'give:기록번호' 로 잇습니다 — 새 표 없음.
+     금액 · 상대는 기록한 사람만 봅니다(다른 참여자의 연결은 건수만). 주고받은 돈을 지워도 연결 줄은 남고 화면에서 빠집니다(휴지통에서 되살리면 다시 보임). */
+  var EVRX = /돌|백일|결혼|웨딩|약혼|상견례|장례|칠순|팔순|환갑|회갑|생신|집들이|개업|잔치|경조/;
+  function pgLinks(pid) { return X.items.filter(function (i) { return i.proj_id === pid && i.link_svc === 'envelope' && /^give:/.test(i.note || ''); }); }
+  function pgMine(pid) { var seen = {}; return pgLinks(pid).map(function (i) { var id = i.note.slice(5); if (seen[id]) return null; seen[id] = 1; return X.env.filter(function (r) { return r.id === id; })[0] || null; }).filter(Boolean); }
+  function pgOthers(pid) { return pgLinks(pid).filter(function (i) { return UID && i.user_id && i.user_id !== UID; }).length; }
+  function giveLinkOf(gid) { return X.items.filter(function (i) { return i.link_svc === 'envelope' && i.note === 'give:' + gid && (!i.user_id || i.user_id === UID); }); }
+  function evPlan(p) { return !!p && (p.kind === 'wedding' || p.kind === 'baby' || EVRX.test(p.title || '') || pgLinks(p.id).length > 0); }
+  function evKind(p) { var t = (p && p.title) || ''; if (/장례/.test(t)) return 'funeral'; if (/생신|환갑|회갑|칠순|팔순/.test(t)) return 'birthday'; if (/집들이|개업/.test(t)) return 'housewarm'; if (/돌|백일|출산/.test(t)) return 'baby'; if (/결혼|웨딩|약혼|상견례/.test(t)) return 'wedding'; return p && (p.kind === 'wedding' || p.kind === 'baby') ? p.kind : 'etc'; }
+  function giveCard(p) {
+    if (!evPlan(p)) return '';
+    var rs = pgMine(p.id), oth = pgOthers(p.id), inn = 0, out = 0, ni = 0, no = 0, ro = !!((S.PMEM || {})[p.id] && S.PMEM[p.id].me === 'view');
+    rs.forEach(function (r) { if (r.direction === 'in') { inn += +r.amount || 0; ni++; } else { out += +r.amount || 0; no++; } });
+    var spent = planSpent(p.id);
+    return '<div class="card" style="gap:12px" data-ds-new="2026-11-25"><div class="row"><b style="font-size:15px">주고받은 마음</b><button type="button" class="lnk" data-give="1" style="min-height:36px">주고받은 돈 ›</button></div>'
+      + '<div class="grid2"><div style="background:var(--u-soft);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:2px"><span class="sub">받은 마음 · ' + ni + '명</span><b class="pos" style="font-size:20px">' + W(inn) + '</b></div>'
+      + '<div style="background:var(--u-hair);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:2px"><span class="sub">보낸 마음 · ' + no + '명</span><b style="font-size:20px">' + W(out) + '</b></div></div>'
+      + (inn && spent ? '<div class="fxbar" role="img" aria-label="행사 지출 가운데 받은 마음 ' + Math.min(100, Math.round(inn / spent * 100)) + '퍼센트"><i style="flex:' + Math.min(inn, spent) + ';background:var(--s-give)"></i>' + (spent > inn ? '<i style="flex:' + (spent - inn) + ';background:var(--u-hair2)"></i>' : '') + '</div><span class="sub">이 계획 지출 ' + W(spent) + ' 가운데 ' + Math.min(100, Math.round(inn / spent * 100)) + '%를 받은 마음으로 채웠습니다.</span>' : '')
+      + (rs.length ? '<div class="list">' + rs.slice().sort(function (a, b) { return (+b.amount || 0) - (+a.amount || 0); }).slice(0, 5).map(function (r) { return giveRowBtn(r, p.id); }).join('') + '</div>' + (rs.length > 5 ? '<button type="button" class="lnk" data-pgivelist="' + p.id + '" style="align-self:center">' + rs.length + '명 모두 보기 ›</button>' : '') : '<span class="sub">받은 마음을 기록해 두면 잊지 않고 돌려드릴 수 있습니다.</span>')
+      + (oth ? '<span class="sub">다른 참여자가 이은 기록 ' + oth + '건(금액은 기록한 분만 봅니다)</span>' : '')
+      + (ro ? '' : '<div class="grid2"><button type="button" class="btn" style="background:var(--s-give);color:var(--u-on)" data-pgiveadd="' + p.id + '">+ 받은 마음 기록</button><button type="button" class="btn ghost" data-pgiveimp="' + p.id + '">기록 불러오기</button></div>')
+      + '</div>';
+  }
+  function pgList(pid) {
+    var p = X.proj.filter(function (x) { return x.id === pid; })[0], rs = pgMine(pid).slice().sort(function (a, b) { return a.person < b.person ? -1 : 1; }); if (!p) return;
+    openSheet('<span class="grip"></span><div class="sh-h"><b>' + esc(p.title) + ' · 주고받은 마음</b>' + XB + '</div>' + '<div class="list">' + rs.map(function (r) { return giveRowBtn(r, pid); }).join('') + '</div><span class="sub">줄을 누르면 수정 · 삭제입니다.</span>');
+  }
+  /* 주고받은 돈에서 불러오기: 내 경조사 기록 가운데 아직 이 계획과 잇지 않은 것을, 계획 날짜와 가까운 순서로 */
+  function pgImp(pid) {
+    var p = X.proj.filter(function (x) { return x.id === pid; })[0]; if (!p) return;
+    var have = {}; pgLinks(pid).forEach(function (i) { have[i.note.slice(5)] = 1; });
+    var ref = p.due_on || TODAY, dist = function (d) { return Math.abs(dayDiff(d || TODAY) - dayDiff(ref)); };
+    var rows = X.env.filter(function (r) { return !r._sh && gType(r) === '경조사'; }).sort(function (a, b) { return dist(a.event_date) - dist(b.event_date); }).slice(0, 200);
+    S.pgimp = { pid: pid, sel: {} };
+    openSheet('<span class="grip"></span><div class="sh-h"><b>주고받은 돈에서 불러오기</b>' + XB + '</div>'
+      + '<span class="sub">이미 기록한 경조사를 골라 이 계획에 잇습니다. 기록을 새로 만들지 않습니다.</span>'
+      + '<input id="pgQ" type="search" placeholder="검색 — 이름 · 메모" aria-label="불러올 기록 검색" style="width:100%;min-height:46px;border-radius:14px;border:1px solid var(--u-hair2);padding:0 14px;background:var(--u-surf);color:var(--u-ink);font:inherit;font-size:16px">'
+      + '<div class="list">' + (rows.length ? rows.map(function (r) { var on = have[r.id];
+          return '<button type="button" class="li" data-pgpick="' + esc(r.id) + '" data-q="' + esc(((r.person || '') + ' ' + (r.memo || '')).toLowerCase()) + '" aria-pressed="false"' + (on ? ' disabled' : '') + ' style="border:0;background:none;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit' + (on ? ';opacity:.55' : '') + '"><span class="bdg shck" aria-hidden="true" style="background:none;border:2px solid var(--u-hair2)"></span><span class="t"><b>' + esc(r.person) + '</b><span class="sub">' + esc(eKindName(r)) + ' · ' + (r.direction === 'in' ? '받음' : '보냄') + ' · ' + esc(r.event_date || '') + (on ? ' · 이미 이어짐' : '') + '</span></span><b class="' + (r.direction === 'in' ? 'pos' : '') + '">' + W(r.amount) + '</b></button>'; }).join('') : '<span class="sub">경조사 기록이 아직 없습니다.</span>') + '</div>'
+      + '<button type="button" class="btn" data-pggo="1" disabled>선택한 기록 잇기</button>', true);
+  }
+  function pgImpPaint() {
+    var n = Object.keys(S.pgimp.sel).length, b = document.querySelector('[data-pggo]'); if (b) { b.disabled = !n; b.textContent = n ? '고른 ' + n + '건 잇기' : '선택한 기록 잇기'; }
+    [].forEach.call(document.querySelectorAll('[data-pgpick]'), function (x) { var on = !!S.pgimp.sel[x.getAttribute('data-pgpick')], ck = x.querySelector('.shck'); x.setAttribute('aria-pressed', on);
+      if (ck) { ck.style.cssText = on ? 'background:var(--u-ink);color:var(--u-on);display:grid;place-items:center' : 'background:none;border:2px solid var(--u-hair2)'; ck.innerHTML = on ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>' : ''; } });
+  }
+  document.addEventListener('input', function (e) { if (e.target && e.target.id === 'pgQ') { var q = (e.target.value || '').trim().toLowerCase(); [].forEach.call(document.querySelectorAll('[data-pgpick]'), function (x) { x.hidden = !!q && x.getAttribute('data-q').indexOf(q) < 0; }); } }, true);
+  async function pgLink(pid, gids) {
+    var base = planItems(pid).length, rows = gids.map(function (id, i) { return { proj_id: pid, type: 'note', title: '주고받은 돈 연결', link_svc: 'envelope', note: 'give:' + id, sort: base + i }; });
+    if (!rows.length) return 0;
+    var ri = await sb.from('ds_proj_items').insert(rows).select(); if (ri.error) throw ri.error; (ri.data || []).forEach(function (x) { X.items.push(x); }); return rows.length;
+  }
+  async function pgUnlink(gid) {
+    var ls = giveLinkOf(gid); for (var i = 0; i < ls.length; i++) { var r = await sb.from('ds_proj_items').delete().eq('id', ls[i].id).select('id'); if (r.error) throw r.error; }
+    var ids = ls.map(function (x) { return x.id; }); X.items = X.items.filter(function (x) { return ids.indexOf(x.id) < 0; });
+  }
+  /* 기록 창의 「계획에 잇기」 칸: 경조사일 때만. 경조사로 보이는 계획을 앞에 */
+  function pgSelect(cur) {
+    var ps = X.proj.filter(function (p) { return p.status !== 'archived'; }); if (!ps.length) return '';
+    ps = ps.slice().sort(function (a, b) { return (evPlan(b) ? 1 : 0) - (evPlan(a) ? 1 : 0); });
+    return F('fGPlan', '계획에 잇기 (선택)', '<select id="fGPlan" class="sel"><option value="">잇지 않음</option>' + ps.map(function (p) { return '<option value="' + esc(p.id) + '"' + (p.id === cur ? ' selected' : '') + '>' + esc(p.title) + (p.due_on ? ' · ' + esc(p.due_on) : '') + '</option>'; }).join('') + '</select>');
+  }
+  async function pgSync(gid, want) {   /* 기록 창에서 고른 계획으로 맞춤(바뀐 때만) */
+    var cur = giveLinkOf(gid).map(function (i) { return i.proj_id; });
+    if (want && cur.length === 1 && cur[0] === want) return '';
+    if (!want && !cur.length) return '';
+    await pgUnlink(gid); if (want) { await pgLink(want, [gid]); var p = X.proj.filter(function (x) { return x.id === want; })[0]; return p ? '「' + p.title + '」 계획에도 이었습니다' : ''; }
+    return '계획과의 연결을 끊었습니다';
   }
   /* ---------- 목표(2026-11-20 대표 「예산 정하기 전에 목표 — 내 집 마련 · 여행 … · 직접 입력, 금액 · 기간을 넣으면 수입 대비 지출을 보고 달마다 모을 돈 · 줄이면 좋을 지출을 추천」
      「사업 목표는 다르게 — 지점 늘리기 · 이익 극대화 등 사업자가 좋아할 것으로」)
@@ -2963,6 +3035,7 @@
       + F('fPerson', '상대방', '<input id="fPerson" type="text" maxlength="30" value="' + esc(r.person) + '">')
       + '<div class="grid2">' + F('fAmt', '금액', numIn('fAmt', r.amount)) + F('fDate', '날짜', '<input id="fDate" type="date" value="' + esc(r.event_date) + '">') + '</div>'
       + F('fMemo', '메모', '<input id="fMemo" type="text" maxlength="200" value="' + esc(r.memo || '') + '">')
+      + (g === '경조사' ? (function () { var lp = giveLinkOf(r.id)[0]; return pgSelect(lp ? lp.proj_id : '') + (lp ? '<button type="button" class="lnk" data-plan="' + esc(lp.proj_id) + '" style="align-self:flex-start;min-height:36px">이어진 계획 보기 ›</button>' : ''); })() : '')
       + lpFields(g, r.direction, r)
       + '<input type="hidden" id="fDir" value="' + r.direction + '"><input type="hidden" id="fType" value="' + esc(g) + '">'
       + '<button type="button" class="btn" data-upd="give">저장</button>' + DEL('give'));
@@ -3261,6 +3334,7 @@
         if (!a2) throw new Error('금액을 숫자로 입력해 주시길 바랍니다'); if (!okDate(d2)) throw new Error('날짜를 선택해 주시길 바랍니다'); if (!ps) throw new Error('상대방을 입력해 주시길 바랍니다');
         var ch = { direction: val('fDir'), person: ps.slice(0, 30), amount: a2, event_date: d2, memo: val('fMemo') || null };
         var rg = await sb.from('envelope_entries').update(ch).eq('id', g.id).select().single(); if (rg.error) throw rg.error; Object.assign(g, rg.data); await lpSave(g.id);
+        if ($('fGPlan')) { try { await pgSync(g.id, val('fGPlan') || ''); } catch (eP) { toast('수정은 저장했지만 계획 연결은 바꾸지 못했습니다'); } }
       } else if (kind === 'biz') {
         var e = X.biz.filter(function (x) { return x.id === S.edit; })[0], a3 = amt(), d3 = val('fDate');
         if (!a3) throw new Error('금액을 숫자로 입력해 주시길 바랍니다'); if (!okDate(d3)) throw new Error('날짜를 선택해 주시길 바랍니다');
@@ -3775,7 +3849,7 @@
   function closeSheet(all) {
     var w = $('sheetWrap'), st = S.stk && S.stk.length && !all ? S.stk.pop() : null;
     if (all) S.stk = [];
-    if (!st) { w.hidden = true; return; }
+    if (!st) { w.hidden = true; S.gPlan = null; S.gPlanFilled = 0; return; }
     var sh = $('sheet'); sh.innerHTML = ''; sh.appendChild(st.fr); w.classList.toggle('top', !!st.top); w.hidden = false; S.edit = st.edit;
     if (S.retPm) { var pf = document.getElementById('fPayFrom'); if (pf) { pf.value = S.retPm; var cb = sh.querySelector('[data-pay="card"]'); if (cb && !cb.classList.contains('on')) cb.click(); } S.retPm = ''; }
     sh.scrollTop = st.y || 0;
@@ -4076,10 +4150,14 @@
       + F('fPerson', '상대방', '<input id="fPerson" type="text" maxlength="30" autocomplete="off" placeholder="이름 또는 모임 이름" value="' + esc(person || '') + '" aria-controls="pList" aria-autocomplete="list"><div id="pList" class="plist" role="listbox" aria-label="기존 기록이 있는 사람"></div><div id="pSum" class="sub" style="margin-top:6px"></div>')
       + '<div class="grid2">' + F('fAmt', '금액', amountIn()) + F('fDate', '날짜', dateIn()) + '</div>'
       + F('fMemo', '메모 (선택)', '<input id="fMemo" type="text" maxlength="200" autocomplete="off">')
+      + (type === '경조사' ? pgSelect(S.gPlan || '') : '')
       + lpFields(type, dir, null)
       + '<label class="ck"><input type="checkbox" id="fBook"' + (type === '경조사' && dir === 'out' ? ' checked' : '') + '> 내 장부에도 남기기</label>'
       + '<input type="hidden" id="fType" value="' + esc(type) + '"><input type="hidden" id="fDir" value="' + dir + '"><input type="hidden" id="fPeer" value="">'
       + '<button type="button" class="btn" data-save="give">저장</button><span class="sub" style="text-align:center">경조사 장부에 저장됩니다.</span>');
+    /* 계획에서 「+ 받은 마음 기록」으로 열었으면 종류 · 날짜를 그 행사에 맞춰 채움(바꿀 수 있음) */
+    var gp = S.gPlan && X.proj.filter(function (x) { return x.id === S.gPlan; })[0];
+    if (gp && type === '경조사' && !S.gPlanFilled) { S.gPlanFilled = 1; setTimeout(function () { setSel('fKind', evKind(gp)); if (gp.due_on && okDate(gp.due_on)) fillV('fDate', gp.due_on); }, 0); }
   }
   /* 「누구와」: 기존 기록이 있는 사람을 펼침 목록으로(2026-11-19 대표 지시 — 같은 이름으로 쌓이게). 고르면 이름이 그대로 들어가고, 그 사람과의 지난 기록 요약을 보여 줍니다 */
   function givePeople() { var m = {}; X.env.forEach(function (r) { var k = String(r.person || '').trim(); if (!k) return; var o = m[k] = m[k] || { n: 0, out: 0, inn: 0, last: '' }; o.n++; if (r.direction === 'in') o.inn += +r.amount || 0; else o.out += +r.amount || 0; if ((r.event_date || '') > o.last) o.last = r.event_date || ''; }); return m; }
@@ -4715,6 +4793,8 @@
         var row = { direction: dir, kind: type === '경조사' ? (val('fKind') || 'wedding') : 'etc', event_date: d, person: person.slice(0, 30), relation: 'etc', amount: a, gift: 'cash', attended: true, memo: val('fMemo') || null, kind_label: type === '경조사' ? null : type };
         var r = await sb.from('envelope_entries').insert(row).select().single(); if (r.error) throw r.error; X.env.unshift(r.data);
         try { await lpSave(r.data.id); } catch (eL) { note = '기록은 저장했지만 나눠 갚기 계획은 저장하지 못했습니다: ' + (eL && eL.message || ''); }
+        var gpv = $('fGPlan') ? val('fGPlan') : ''; S.gPlan = null; S.gPlanFilled = 0;
+        if (gpv) { try { var pgN = await pgSync(r.data.id, gpv); if (pgN) note = '저장했습니다 · ' + pgN; } catch (eP) { note = '저장했지만 계획에 잇지 못했습니다'; } }
         var peer = val('fPeer'), pn = (X.gpeople || []).filter(function (p) { return p.uid === peer; })[0];
         if (peer && pn) { try { var rs = await sb.rpc('ds_give_share', { p_entry: r.data.id, p_peer: peer }); if (rs.error) throw rs.error; (X.glinks = X.glinks || []).unshift({ entry_id: r.data.id, peer_id: peer, peer_name: pn.name, status: 'pending' }); note = pn.name + ' 님에게 함께 보기를 요청했습니다'; } catch (e3) { note = '저장했지만 ' + pn.name + ' 님에게 알리지 못했습니다'; } }
         if ($('fBook') && $('fBook').checked) {
@@ -4861,6 +4941,12 @@
     if (b.hasAttribute('data-vasset')) { S.asset = b.getAttribute('data-vasset'); return go('asset'); }
     if (b.hasAttribute('data-iprate')) { $('ipR').value = b.getAttribute('data-iprate'); [].forEach.call(b.parentNode.children, function (x) { x.classList.toggle('on', x === b); }); return ipPreview(); }
     if (b.hasAttribute('data-planimp')) return planImp(b.getAttribute('data-planimp'));
+    if (b.hasAttribute('data-pgiveadd')) { S.gPlan = b.getAttribute('data-pgiveadd'); S.gPlanFilled = 0; return formGive('경조사', '', 'in'); }
+    if (b.hasAttribute('data-pgiveimp')) return pgImp(b.getAttribute('data-pgiveimp'));
+    if (b.hasAttribute('data-pgivelist')) return pgList(b.getAttribute('data-pgivelist'));
+    if (b.hasAttribute('data-pgpick')) { var gk = b.getAttribute('data-pgpick'); if (S.pgimp.sel[gk]) delete S.pgimp.sel[gk]; else S.pgimp.sel[gk] = 1; return pgImpPaint(); }
+    if (b.hasAttribute('data-pggo')) { if (S.busy) return; S.busy = true; b.disabled = true; var gpid = S.pgimp.pid;
+      return pgLink(gpid, Object.keys(S.pgimp.sel)).then(function (n) { S.busy = false; closeSheet(); render(); toast(n + '건을 이 계획에 이었습니다'); }, function (er) { S.busy = false; b.disabled = false; toast(/row-level|permission|42501/.test((er && er.message) || '') ? '이 계획에 더할 권한이 없습니다' : '잇지 못했습니다'); }); }
     if (b.hasAttribute('data-pipick') && S.pimp) { var pk = b.getAttribute('data-pipick'); if (S.pimp.sel[pk]) delete S.pimp.sel[pk]; else S.pimp.sel[pk] = 1; return planImpPaint(); }
     if (b.hasAttribute('data-pigo') && S.pimp) return planImpGo(b);
     if (b.hasAttribute('data-taxsave')) { var gv = +String(val('taxGross') || '').replace(/[^0-9]/g, ''); if (!(gv >= 1000000)) { toast('총급여를 원 단위로 입력해 주시길 바랍니다'); return; } try { localStorage.setItem(TAXK, String(gv)); } catch (e) {} S.taxEdit = 0; privPush(); render(); toast(psyncOn() ? '저장했습니다' : '이 기기에 저장했습니다'); return; }
@@ -5079,7 +5165,7 @@
      · 매출·손익 · 경조사 · 계획서는 그 서비스를 쓸 수 있는 계정에만 적는 길을 보여 줍니다(ACC). */
   var ACC = { asset: true, business: true, envelope: true, project: true };
   /* 기능 도움말(help/ctx.js)이 읽기만 하는 창 — 지금 공간 · 화면 · 권한 · 기록 수(2026-11-20) */
-  window.DS_LEDGER = { ready: function () { return !!X.loaded && !$('app').hidden; }, sp: function () { return S.sp; }, view: function () { return S.view; }, acc: function () { return ACC; },
+  window.DS_LEDGER = { ready: function () { return !!X.loaded && !$('app').hidden; }, evPlans: function () { return (X.proj || []).filter(evPlan).length; }, sp: function () { return S.sp; }, view: function () { return S.view; }, acc: function () { return ACC; },
     n: function (k) { return ({ book: X.book.length, assets: X.assets.length, proj: X.proj.length, biz: X.biz.length, give: X.env.length, cal: X.cal.length })[k] || 0; },
     spaces: function () { try { return spaces().map(function (x) { return { id: x.id, kind: x.kind, led: !!ledOf(x) }; }); } catch (e) { return []; } },
     /* 기록 신호(ledger/signals.js)가 읽기만 하는 창 — 나의 장부 줄 · 이번 달 고정비(이름 · 금액 · 결제일) · 분류 이름 */

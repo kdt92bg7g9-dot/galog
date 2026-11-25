@@ -103,6 +103,7 @@
       + pmemBox(p)
       + '<div class="card"><div class="row"><b style="font-size:15px">' + (p.budget ? '예산' : '지출') + '</b><span style="font-size:14px"><b>' + W(spent) + '</b>' + (p.budget ? ' / ' + W(p.budget) : '') + '</span></div>' + (parts.length ? stack(parts, Math.max(+p.budget || 0, spent)) + legend(parts) : '<span class="sub">아직 지출이 없습니다.</span>')
       + (p.budget ? '<div class="row" style="font-size:13.5px"><span class="sub">예산의 ' + Math.round(spent / p.budget * 100) + '%</span><b class="' + (spent > p.budget ? 'neg' : 'sub') + '">' + (spent > p.budget ? W(spent - p.budget) + ' 넘음' : W(p.budget - spent) + ' 남음') + '</b></div>' : '') + '</div>'
+      + giveCard(p)
       /* 할 일과 지출을 한 목록으로(2026-11-19 대표 지적 「같이 쌓여야 하는 거 아니야?」): 날짜순으로 섞어 보이고, 할 일은 동그라미로 완료, 지출은 ₩ 동그라미 */
       + (tasks.length + costs.length ? '<div class="list">' + tasks.concat(costs).slice().sort(function (a, b) { var da = a.due_on || String(a.created_at || '').slice(0, 10) || '9999', db = b.due_on || String(b.created_at || '').slice(0, 10) || '9999'; return (a.type === 'task' && a.done ? 1 : 0) - (b.type === 'task' && b.done ? 1 : 0) || (da < db ? -1 : da > db ? 1 : 0); }).map(function (x) {
         if (x.type === 'cost') return pnw(x, '<div class="li"><span class="ckb" aria-hidden="true" style="cursor:default"><span style="width:22px;height:22px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;' + (x.paid ? 'background:var(--s-plan);color:var(--u-on)' : 'border:2px dashed var(--s-plan);color:var(--s-plan)') + '">₩</span></span>'
@@ -772,4 +773,74 @@
             return (DS_QUICK.gh ? DS_QUICK.gh(g.name, g.color) : '') + '<div class="quick qg" role="group" aria-label="' + g.name + '">' + L.map(one).join('') + '</div>'; }).join('');
         })();
     return obCard() + finvBox() + addm + (S.sp === 'me' ? meHero() + surCard() : '');
+  }
+  /* 경조사 계획 ↔ 주고받은 돈(2026-11-25 대표 「감사한 마음은 잊지 않고 · 경조사는 경조사 기능으로 바로 이어지고 서로 연동」):
+     계획 줄(ds_proj_items) type 'note' · link_svc 'envelope' · note 'give:기록번호' 로 잇습니다 — 새 표 없음.
+     금액 · 상대는 기록한 사람만 봅니다(다른 참여자의 연결은 건수만). 주고받은 돈을 지워도 연결 줄은 남고 화면에서 빠집니다(휴지통에서 되살리면 다시 보임). */
+  var EVRX = /돌|백일|결혼|웨딩|약혼|상견례|장례|칠순|팔순|환갑|회갑|생신|집들이|개업|잔치|경조/;
+  function pgLinks(pid) { return X.items.filter(function (i) { return i.proj_id === pid && i.link_svc === 'envelope' && /^give:/.test(i.note || ''); }); }
+  function pgMine(pid) { var seen = {}; return pgLinks(pid).map(function (i) { var id = i.note.slice(5); if (seen[id]) return null; seen[id] = 1; return X.env.filter(function (r) { return r.id === id; })[0] || null; }).filter(Boolean); }
+  function pgOthers(pid) { return pgLinks(pid).filter(function (i) { return UID && i.user_id && i.user_id !== UID; }).length; }
+  function giveLinkOf(gid) { return X.items.filter(function (i) { return i.link_svc === 'envelope' && i.note === 'give:' + gid && (!i.user_id || i.user_id === UID); }); }
+  function evPlan(p) { return !!p && (p.kind === 'wedding' || p.kind === 'baby' || EVRX.test(p.title || '') || pgLinks(p.id).length > 0); }
+  function evKind(p) { var t = (p && p.title) || ''; if (/장례/.test(t)) return 'funeral'; if (/생신|환갑|회갑|칠순|팔순/.test(t)) return 'birthday'; if (/집들이|개업/.test(t)) return 'housewarm'; if (/돌|백일|출산/.test(t)) return 'baby'; if (/결혼|웨딩|약혼|상견례/.test(t)) return 'wedding'; return p && (p.kind === 'wedding' || p.kind === 'baby') ? p.kind : 'etc'; }
+  function giveCard(p) {
+    if (!evPlan(p)) return '';
+    var rs = pgMine(p.id), oth = pgOthers(p.id), inn = 0, out = 0, ni = 0, no = 0, ro = !!((S.PMEM || {})[p.id] && S.PMEM[p.id].me === 'view');
+    rs.forEach(function (r) { if (r.direction === 'in') { inn += +r.amount || 0; ni++; } else { out += +r.amount || 0; no++; } });
+    var spent = planSpent(p.id);
+    return '<div class="card" style="gap:12px" data-ds-new="2026-11-25"><div class="row"><b style="font-size:15px">주고받은 마음</b><button type="button" class="lnk" data-give="1" style="min-height:36px">주고받은 돈 ›</button></div>'
+      + '<div class="grid2"><div style="background:var(--u-soft);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:2px"><span class="sub">받은 마음 · ' + ni + '명</span><b class="pos" style="font-size:20px">' + W(inn) + '</b></div>'
+      + '<div style="background:var(--u-hair);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:2px"><span class="sub">보낸 마음 · ' + no + '명</span><b style="font-size:20px">' + W(out) + '</b></div></div>'
+      + (inn && spent ? '<div class="fxbar" role="img" aria-label="행사 지출 가운데 받은 마음 ' + Math.min(100, Math.round(inn / spent * 100)) + '퍼센트"><i style="flex:' + Math.min(inn, spent) + ';background:var(--s-give)"></i>' + (spent > inn ? '<i style="flex:' + (spent - inn) + ';background:var(--u-hair2)"></i>' : '') + '</div><span class="sub">이 계획 지출 ' + W(spent) + ' 가운데 ' + Math.min(100, Math.round(inn / spent * 100)) + '%를 받은 마음으로 채웠습니다.</span>' : '')
+      + (rs.length ? '<div class="list">' + rs.slice().sort(function (a, b) { return (+b.amount || 0) - (+a.amount || 0); }).slice(0, 5).map(function (r) { return giveRowBtn(r, p.id); }).join('') + '</div>' + (rs.length > 5 ? '<button type="button" class="lnk" data-pgivelist="' + p.id + '" style="align-self:center">' + rs.length + '명 모두 보기 ›</button>' : '') : '<span class="sub">받은 마음을 기록해 두면 잊지 않고 돌려드릴 수 있습니다.</span>')
+      + (oth ? '<span class="sub">다른 참여자가 이은 기록 ' + oth + '건(금액은 기록한 분만 봅니다)</span>' : '')
+      + (ro ? '' : '<div class="grid2"><button type="button" class="btn" style="background:var(--s-give);color:var(--u-on)" data-pgiveadd="' + p.id + '">+ 받은 마음 기록</button><button type="button" class="btn ghost" data-pgiveimp="' + p.id + '">기록 불러오기</button></div>')
+      + '</div>';
+  }
+  function pgList(pid) {
+    var p = X.proj.filter(function (x) { return x.id === pid; })[0], rs = pgMine(pid).slice().sort(function (a, b) { return a.person < b.person ? -1 : 1; }); if (!p) return;
+    openSheet('<span class="grip"></span><div class="sh-h"><b>' + esc(p.title) + ' · 주고받은 마음</b>' + XB + '</div>' + '<div class="list">' + rs.map(function (r) { return giveRowBtn(r, pid); }).join('') + '</div><span class="sub">줄을 누르면 수정 · 삭제입니다.</span>');
+  }
+  /* 주고받은 돈에서 불러오기: 내 경조사 기록 가운데 아직 이 계획과 잇지 않은 것을, 계획 날짜와 가까운 순서로 */
+  function pgImp(pid) {
+    var p = X.proj.filter(function (x) { return x.id === pid; })[0]; if (!p) return;
+    var have = {}; pgLinks(pid).forEach(function (i) { have[i.note.slice(5)] = 1; });
+    var ref = p.due_on || TODAY, dist = function (d) { return Math.abs(dayDiff(d || TODAY) - dayDiff(ref)); };
+    var rows = X.env.filter(function (r) { return !r._sh && gType(r) === '경조사'; }).sort(function (a, b) { return dist(a.event_date) - dist(b.event_date); }).slice(0, 200);
+    S.pgimp = { pid: pid, sel: {} };
+    openSheet('<span class="grip"></span><div class="sh-h"><b>주고받은 돈에서 불러오기</b>' + XB + '</div>'
+      + '<span class="sub">이미 기록한 경조사를 골라 이 계획에 잇습니다. 기록을 새로 만들지 않습니다.</span>'
+      + '<input id="pgQ" type="search" placeholder="검색 — 이름 · 메모" aria-label="불러올 기록 검색" style="width:100%;min-height:46px;border-radius:14px;border:1px solid var(--u-hair2);padding:0 14px;background:var(--u-surf);color:var(--u-ink);font:inherit;font-size:16px">'
+      + '<div class="list">' + (rows.length ? rows.map(function (r) { var on = have[r.id];
+          return '<button type="button" class="li" data-pgpick="' + esc(r.id) + '" data-q="' + esc(((r.person || '') + ' ' + (r.memo || '')).toLowerCase()) + '" aria-pressed="false"' + (on ? ' disabled' : '') + ' style="border:0;background:none;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit' + (on ? ';opacity:.55' : '') + '"><span class="bdg shck" aria-hidden="true" style="background:none;border:2px solid var(--u-hair2)"></span><span class="t"><b>' + esc(r.person) + '</b><span class="sub">' + esc(eKindName(r)) + ' · ' + (r.direction === 'in' ? '받음' : '보냄') + ' · ' + esc(r.event_date || '') + (on ? ' · 이미 이어짐' : '') + '</span></span><b class="' + (r.direction === 'in' ? 'pos' : '') + '">' + W(r.amount) + '</b></button>'; }).join('') : '<span class="sub">경조사 기록이 아직 없습니다.</span>') + '</div>'
+      + '<button type="button" class="btn" data-pggo="1" disabled>선택한 기록 잇기</button>', true);
+  }
+  function pgImpPaint() {
+    var n = Object.keys(S.pgimp.sel).length, b = document.querySelector('[data-pggo]'); if (b) { b.disabled = !n; b.textContent = n ? '고른 ' + n + '건 잇기' : '선택한 기록 잇기'; }
+    [].forEach.call(document.querySelectorAll('[data-pgpick]'), function (x) { var on = !!S.pgimp.sel[x.getAttribute('data-pgpick')], ck = x.querySelector('.shck'); x.setAttribute('aria-pressed', on);
+      if (ck) { ck.style.cssText = on ? 'background:var(--u-ink);color:var(--u-on);display:grid;place-items:center' : 'background:none;border:2px solid var(--u-hair2)'; ck.innerHTML = on ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>' : ''; } });
+  }
+  document.addEventListener('input', function (e) { if (e.target && e.target.id === 'pgQ') { var q = (e.target.value || '').trim().toLowerCase(); [].forEach.call(document.querySelectorAll('[data-pgpick]'), function (x) { x.hidden = !!q && x.getAttribute('data-q').indexOf(q) < 0; }); } }, true);
+  async function pgLink(pid, gids) {
+    var base = planItems(pid).length, rows = gids.map(function (id, i) { return { proj_id: pid, type: 'note', title: '주고받은 돈 연결', link_svc: 'envelope', note: 'give:' + id, sort: base + i }; });
+    if (!rows.length) return 0;
+    var ri = await sb.from('ds_proj_items').insert(rows).select(); if (ri.error) throw ri.error; (ri.data || []).forEach(function (x) { X.items.push(x); }); return rows.length;
+  }
+  async function pgUnlink(gid) {
+    var ls = giveLinkOf(gid); for (var i = 0; i < ls.length; i++) { var r = await sb.from('ds_proj_items').delete().eq('id', ls[i].id).select('id'); if (r.error) throw r.error; }
+    var ids = ls.map(function (x) { return x.id; }); X.items = X.items.filter(function (x) { return ids.indexOf(x.id) < 0; });
+  }
+  /* 기록 창의 「계획에 잇기」 칸: 경조사일 때만. 경조사로 보이는 계획을 앞에 */
+  function pgSelect(cur) {
+    var ps = X.proj.filter(function (p) { return p.status !== 'archived'; }); if (!ps.length) return '';
+    ps = ps.slice().sort(function (a, b) { return (evPlan(b) ? 1 : 0) - (evPlan(a) ? 1 : 0); });
+    return F('fGPlan', '계획에 잇기 (선택)', '<select id="fGPlan" class="sel"><option value="">잇지 않음</option>' + ps.map(function (p) { return '<option value="' + esc(p.id) + '"' + (p.id === cur ? ' selected' : '') + '>' + esc(p.title) + (p.due_on ? ' · ' + esc(p.due_on) : '') + '</option>'; }).join('') + '</select>');
+  }
+  async function pgSync(gid, want) {   /* 기록 창에서 고른 계획으로 맞춤(바뀐 때만) */
+    var cur = giveLinkOf(gid).map(function (i) { return i.proj_id; });
+    if (want && cur.length === 1 && cur[0] === want) return '';
+    if (!want && !cur.length) return '';
+    await pgUnlink(gid); if (want) { await pgLink(want, [gid]); var p = X.proj.filter(function (x) { return x.id === want; })[0]; return p ? '「' + p.title + '」 계획에도 이었습니다' : ''; }
+    return '계획과의 연결을 끊었습니다';
   }

@@ -17,6 +17,8 @@ MOCK = (ROOT / 'scripts' / 'qa-crud' / 'mock-crud.js').read_text()
 # 가족 · 모임 공간(장부 있음) · 함께 모으기도 보이게 예시를 더함
 MOCK = MOCK.replace("biz_profiles:[{id:'p1',name:'하루 꽃방 (예시)',user_id:UID}]", "biz_profiles:[{id:'p1',name:'하루 꽃방 (예시)',user_id:UID},{id:'p2',name:'(예시) 우리 가족',user_id:UID,template_key:'family',link_settings:{}}]")
 MOCK = MOCK.replace("var entries={};", "var entries={}; entries['prefs/ledger-spaces']={revision:1,value:{list:[{id:'me',kind:'me',name:'나'},{id:'s1',kind:'fam',name:'(예시) 우리 가족',led:'p2'},{id:'store',kind:'store',name:'내 사업',biz:'p1'}]}};")
+MOCK = MOCK.replace("ds_proj:[{id:'pj1',", "ds_proj:[{id:'pj2',title:'(예시) 봄이 돌잔치',kind:'baby',status:'on',due_on:fwd(60),budget:2000000,user_id:UID,created_at:day(5)},{id:'pj1',")
+MOCK = MOCK.replace("ds_proj_items:[", "ds_proj_items:[{id:'it9',proj_id:'pj2',type:'task',title:'(예시) 장소 예약',done:false,sort:1},")
 MOCK = MOCK.replace("var RPC={", "var RPC={ds_proj_members_list:{me:'owner',owner:'나',members:[]},ds_link_list:[],ds_pool_list:{owner:true,members:[{uid:UID,name:'나',owner:true},{uid:'u-fam',name:'(예시) 가족',owner:false}],pools:[{id:'pl1',name:'(예시) 모임 회비',per:30000,day:25,goal:600000,start:'2026-09',ended:false}],paid:[]},ds_pool_save:{ok:true,id:'pl1'},ds_pool_check:{ok:true,on:true},")
 CHROME = os.environ.get('CHROME', '/usr/bin/google-chrome')
 CT = {'.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.webmanifest': 'application/json', '.woff2': 'font/woff2'}

@@ -1,3 +1,8 @@
+## v3.53.471 — Link family events and gifts (2026-11-25)
+
+- Plans for family events such as a first birthday, wedding or funeral now show a "Gifts" card. Gifts you record there are also saved to Money given & received.
+- You can also link a gift to a plan from the Money given & received form, so the two stay connected either way.
+
 ## v3.53.470 — At a glance (2026-11-25)
 
 - Tap the logo to find At a glance: today's spending, pets, baby and events, plus what's coming up and the calendar, on one screen.

@@ -103,6 +103,12 @@
     if (b.hasAttribute('data-vasset')) { S.asset = b.getAttribute('data-vasset'); return go('asset'); }
     if (b.hasAttribute('data-iprate')) { $('ipR').value = b.getAttribute('data-iprate'); [].forEach.call(b.parentNode.children, function (x) { x.classList.toggle('on', x === b); }); return ipPreview(); }
     if (b.hasAttribute('data-planimp')) return planImp(b.getAttribute('data-planimp'));
+    if (b.hasAttribute('data-pgiveadd')) { S.gPlan = b.getAttribute('data-pgiveadd'); S.gPlanFilled = 0; return formGive('경조사', '', 'in'); }
+    if (b.hasAttribute('data-pgiveimp')) return pgImp(b.getAttribute('data-pgiveimp'));
+    if (b.hasAttribute('data-pgivelist')) return pgList(b.getAttribute('data-pgivelist'));
+    if (b.hasAttribute('data-pgpick')) { var gk = b.getAttribute('data-pgpick'); if (S.pgimp.sel[gk]) delete S.pgimp.sel[gk]; else S.pgimp.sel[gk] = 1; return pgImpPaint(); }
+    if (b.hasAttribute('data-pggo')) { if (S.busy) return; S.busy = true; b.disabled = true; var gpid = S.pgimp.pid;
+      return pgLink(gpid, Object.keys(S.pgimp.sel)).then(function (n) { S.busy = false; closeSheet(); render(); toast(n + '건을 이 계획에 이었습니다'); }, function (er) { S.busy = false; b.disabled = false; toast(/row-level|permission|42501/.test((er && er.message) || '') ? '이 계획에 더할 권한이 없습니다' : '잇지 못했습니다'); }); }
     if (b.hasAttribute('data-pipick') && S.pimp) { var pk = b.getAttribute('data-pipick'); if (S.pimp.sel[pk]) delete S.pimp.sel[pk]; else S.pimp.sel[pk] = 1; return planImpPaint(); }
     if (b.hasAttribute('data-pigo') && S.pimp) return planImpGo(b);
     if (b.hasAttribute('data-taxsave')) { var gv = +String(val('taxGross') || '').replace(/[^0-9]/g, ''); if (!(gv >= 1000000)) { toast('총급여를 원 단위로 입력해 주시길 바랍니다'); return; } try { localStorage.setItem(TAXK, String(gv)); } catch (e) {} S.taxEdit = 0; privPush(); render(); toast(psyncOn() ? '저장했습니다' : '이 기기에 저장했습니다'); return; }
@@ -321,7 +327,7 @@
      · 매출·손익 · 경조사 · 계획서는 그 서비스를 쓸 수 있는 계정에만 적는 길을 보여 줍니다(ACC). */
   var ACC = { asset: true, business: true, envelope: true, project: true };
   /* 기능 도움말(help/ctx.js)이 읽기만 하는 창 — 지금 공간 · 화면 · 권한 · 기록 수(2026-11-20) */
-  window.DS_LEDGER = { ready: function () { return !!X.loaded && !$('app').hidden; }, sp: function () { return S.sp; }, view: function () { return S.view; }, acc: function () { return ACC; },
+  window.DS_LEDGER = { ready: function () { return !!X.loaded && !$('app').hidden; }, evPlans: function () { return (X.proj || []).filter(evPlan).length; }, sp: function () { return S.sp; }, view: function () { return S.view; }, acc: function () { return ACC; },
     n: function (k) { return ({ book: X.book.length, assets: X.assets.length, proj: X.proj.length, biz: X.biz.length, give: X.env.length, cal: X.cal.length })[k] || 0; },
     spaces: function () { try { return spaces().map(function (x) { return { id: x.id, kind: x.kind, led: !!ledOf(x) }; }); } catch (e) { return []; } },
     /* 기록 신호(ledger/signals.js)가 읽기만 하는 창 — 나의 장부 줄 · 이번 달 고정비(이름 · 금액 · 결제일) · 분류 이름 */
