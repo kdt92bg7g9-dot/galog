@@ -71,10 +71,30 @@
 <script>
 (function () {
   'use strict';
-  var CAT = 'closed_test', $ = function (i) { return document.getElementById(i); }, sb = null, ME = '', MINE = null;
+  var TV = 'test-2026-11-25', CAT = 'closed_test', $ = function (i) { return document.getElementById(i); }, sb = null, ME = '', MINE = null;
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var okMail = function (e) { return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e) && e.length >= 5 && e.length <= 200; };
   function msg(t, bad) { var m = $('ctMsg'); m.textContent = t || ''; m.className = 'ct-msg' + (bad ? ' bad' : ''); }
+  /* 테스트 참여 동의(2026-11-25) — 테스트 기간의 변경 안내 방식. 요금 · 개인정보 · 크게 불리한 변경은 약관 제12조의2 그대로 미리 안내 */
+  function terms(id) {
+    return '<div class="ct-agree"><b style="font-size:14.5px">비공개 테스트 참여 동의 (필수)</b><ul style="margin:0;padding-left:18px;line-height:1.65;font-size:14px">'
+      + '<li>테스트 기간에는 기능 · 화면과 약관 · 개인정보 처리방침의 문구가 수시로 바뀔 수 있으며, 원활한 출시를 위해 앱에 바로 반영합니다.</li>'
+      + '<li>바뀐 내용은 앱 화면 · 알림 · 카카오톡 오픈채팅방으로 알려 드립니다.</li>'
+      + '<li>요금이 생기거나 오르는 변경, 개인정보를 새로 모으거나 다른 곳에 제공하는 변경, 그 밖에 이용자의 권리를 줄이는 중요한 변경은 지금처럼 30일 전에 알리고 다시 동의를 받습니다.</li>'
+      + '<li>테스트 중에는 오류가 생길 수 있습니다. 중요한 기록은 내 계정의 통합 백업으로 내려받아 두시길 바랍니다.</li></ul>'
+      + '<label class="ck"><input type="checkbox" id="' + id + '"> 위 내용을 확인했고 동의합니다</label></div>';
+  }
+  function askTerms() {
+    $('ctBox').innerHTML = '<b style="font-size:16px">테스트 참여 안내가 추가되었습니다</b><span class="sub">신청은 그대로 유지됩니다. 아래 내용을 확인해 주시길 바랍니다.</span>' + terms('ctTerms')
+      + '<button type="button" class="ct-btn" id="ctTermsGo">확인했습니다</button><button type="button" class="ct-lnk" id="ctCancel" style="align-self:center">신청 취소</button>';
+    $('ctTermsGo').onclick = async function () {
+      if (!$('ctTerms').checked) { msg('테스트에 참여하시려면 참여 안내에 동의해 주시길 바랍니다', true); return; }
+      var b = this; b.disabled = true; msg('');
+      try { var r = await sb.rpc('ds_submission_terms', { p_category: CAT, p_version: TV }); if (r.error) throw r.error; MINE.terms_v = TV; done(); msg('확인했습니다. 함께해 주셔서 감사합니다'); }
+      catch (er) { b.disabled = false; msg('저장하지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다', true); }
+    };
+    $('ctCancel').onclick = cancel;
+  }
   function form(val) {
     $('ctBox').innerHTML = '<div class="ct-fld"><label for="ctMail">Google 계정 메일 주소</label><input id="ctMail" type="email" inputmode="email" autocomplete="email" maxlength="200" placeholder="예: name@example.com" value="' + esc(val) + '">'
       + '<span class="sub">Play 스토어에 로그인하는 Google 계정의 메일 주소를 적어 주시길 바랍니다. Gmail 이 아니어도 됩니다.</span></div>'
@@ -84,6 +104,7 @@
       + '<dt>보관 기간</dt><dd>비공개 테스트가 끝나면 지체 없이 지웁니다. 회원 탈퇴 때도 함께 지웁니다.</dd></dl>'
       + '<span class="sub">동의하지 않으셔도 가록을 쓰시는 데 아무 제한이 없습니다. 신청은 이 화면에서 언제든 취소하실 수 있습니다.</span>'
       + '<label class="ck"><input type="checkbox" id="ctOk"> 위 내용에 동의합니다</label></div>'
+      + terms('ctTerms')
       + '<button type="button" class="ct-btn" id="ctGo">신청하기</button>'
       + (MINE ? '<button type="button" class="ct-lnk" id="ctBack" style="align-self:center">바꾸지 않고 돌아가기</button>' : '');
     $('ctGo').onclick = send; if ($('ctBack')) $('ctBack').onclick = done;
@@ -98,9 +119,11 @@
     var e = String($('ctMail').value || '').trim().toLowerCase();
     if (!okMail(e)) { msg('메일 주소를 다시 확인해 주시길 바랍니다', true); $('ctMail').focus(); return; }
     if (!$('ctOk').checked) { msg('신청하시려면 메일 주소 수집 · 이용에 동의해 주시길 바랍니다', true); return; }
+    if (!$('ctTerms').checked) { msg('신청하시려면 비공개 테스트 참여 안내에 동의해 주시길 바랍니다', true); return; }
     var b = $('ctGo'); b.disabled = true; msg('');
     try { var r = await sb.rpc('ds_submission_add', { p_category: CAT, p_email: e }); if (r.error) throw r.error;
-      MINE = { email: e }; done(); msg('신청을 받았습니다. 함께해 주셔서 감사합니다');
+      var t = await sb.rpc('ds_submission_terms', { p_category: CAT, p_version: TV }); if (t.error) throw t.error;
+      MINE = { email: e, terms_v: TV }; done(); msg('신청을 받았습니다. 함께해 주셔서 감사합니다');
     } catch (er) { b.disabled = false; msg(/INVALID_EMAIL/.test((er && er.message) || '') ? '메일 주소를 다시 확인해 주시길 바랍니다' : '신청하지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다', true); }
   }
   async function cancel() {
@@ -120,7 +143,7 @@
       var r = await sb.rpc('ds_submission_mine', { p_category: CAT });
       if (r.error) throw r.error;
       MINE = r.data && r.data.email ? r.data : null;
-      if (MINE) done(); else form(ME);
+      if (MINE && MINE.terms_v !== TV) askTerms(); else if (MINE) done(); else form(ME);
     } catch (e) { $('ctBox').innerHTML = '<span class="sub">신청 화면을 불러오지 못했습니다. 잠시 뒤 다시 열어 주시길 바랍니다.</span>'; }
   })();
 })();

@@ -1,3 +1,8 @@
+## v3.53.478 — Closed test notice (2026-11-25)
+
+- The closed test sign-up page now explains how changes are announced during the test and asks for your consent.
+- The privacy policy now lists the closed test sign-up.
+
 ## v3.53.477 — Shared living-expense withdrawals (2026-11-25)
 
 - When you record a living-expense withdrawal in a business space, turn on “Show to people in this business space” to let them see its date and amount. Turn it off or delete it to hide it right away.
