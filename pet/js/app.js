@@ -413,14 +413,29 @@ function userIsEditing() {
   return false;
 }
 
+/* 창에서 다른 창으로 갔다가 돌아오기(2026-11-25 대표 「타고>타고 들어가면 타고<타고로」): 창 안의 단추로 다른 창을 열면 지금 창을 노드째 쌓아 두고,
+   그 창을 저장하거나 닫으면 쌓아 둔 창으로 돌아옵니다. 저장 · 닫기 · 삭제 · 이동 단추는 쌓지 않습니다. */
+let _mStk = [], _mRet = false;
+document.addEventListener('click', function (e) {
+  const b = e.target && e.target.closest && e.target.closest('#modalIn [data-act]');
+  _mRet = !!(b && (b.hasAttribute('data-ret') || !/close|save|del|remove|ok|done|confirm|commit|apply|route|step|next|prev|back|tab|toggle|pick|period|chip|sel|copy|clear|reset|undo|more|fold|sort|filter|page|share|dl|export|import|run|start|stop|end|finish|send/i.test(b.getAttribute('data-act') || '')));
+  if (b) setTimeout(function () { _mRet = false; }, 0);
+}, true);
 function openModal(html, wide) {
   { const sh0 = $('#sheet'); if (sh0) sh0.className = 'sheet'; }   /* 아래에서 올라온 시트가 열려 있으면 먼저 닫아요(두 창이 겹쳐 보이지 않게) */
-  $('#modalIn').innerHTML = html;
+  const mi = $('#modalIn'), open = $('#modal').classList.contains('on');
+  if (!open) _mStk = [];
+  else if (_mRet) { const fr = document.createDocumentFragment(); while (mi.firstChild) fr.appendChild(mi.firstChild); _mStk.push({ fr: fr, wide: $('#modal').classList.contains('wide'), y: mi.scrollTop }); }
+  _mRet = false;
+  mi.innerHTML = html;
   $('#modal').className = 'modal on' + (wide ? ' wide' : '');
   $('#overlay').className = 'overlay on';
   document.body.style.overflow = 'hidden';
 }
-function closeModal() {
+function closeModal(all) {
+  const st = !all && _mStk.length ? _mStk.pop() : null;
+  if (all) _mStk = [];
+  if (st) { const mi = $('#modalIn'); mi.innerHTML = ''; mi.appendChild(st.fr); $('#modal').className = 'modal on' + (st.wide ? ' wide' : ''); mi.scrollTop = st.y || 0; return; }
   $('#modal').className = 'modal' + ($('#modal').classList.contains('wide') ? ' wide' : '');
   $('#overlay').className = 'overlay';
   document.body.style.overflow = '';
@@ -2851,7 +2866,7 @@ document.addEventListener('click', (e) => {
   const v = el.dataset.v;
 
   switch (act) {
-    case 'route': { S.route = v; render(); paintScan(); closeModal();
+    case 'route': { S.route = v; render(); paintScan(); closeModal(true);
       /* 타일이 화면 안의 한 칸을 가리키면 그 칸까지 내려 줍니다(예: 배변 → 리포트의 대변 기록, 2026-11-13) */
       const an = el.dataset.anchor; if (an) setTimeout(() => { const t = document.getElementById(an); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80);
       break; }

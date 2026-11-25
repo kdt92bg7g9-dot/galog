@@ -558,8 +558,14 @@
 
   /* ---------- 창(시트) ---------- */
   var XB = '<button type="button" class="x" data-close="1" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
-  function openSheet(title, body) { $('sheet').innerHTML = '<div class="sh-h"><b>' + title + '</b>' + XB + '</div>' + body; $('sheetWrap').hidden = false; $('sheet').scrollTop = 0; }
-  function closeSheet() { $('sheetWrap').hidden = true; S.edit = null; if (S.pb) { S.pb.rows.forEach(function (r) { if (r.url) try { URL.revokeObjectURL(r.url); } catch (e) {} }); S.pb = null; } }
+  /* 창에서 다른 창으로 갔다가 돌아오기(2026-11-25 대표): 창 안의 기록 · 기록장 단추로 다른 창을 열면 지금 창을 노드째 쌓아 두고, 저장 · 닫기 때 돌아옵니다 */
+  var STK = [], RET = false;
+  document.addEventListener('click', function (e) { var b = e.target && e.target.closest && e.target.closest('#sheet button, #sheet a'); RET = !!(b && b.matches('[data-ret],[data-q],[data-newkid],[data-editkid],[data-bulk]')); if (b) setTimeout(function () { RET = false; }, 0); }, true);
+  function openSheet(title, body) { var sh = $('sheet'), w = $('sheetWrap');
+    if (w.hidden) STK = []; else if (RET) { var fr = document.createDocumentFragment(); while (sh.firstChild) fr.appendChild(sh.firstChild); STK.push({ fr: fr, edit: S.edit, y: sh.scrollTop }); }
+    RET = false; sh.innerHTML = '<div class="sh-h"><b>' + title + '</b>' + XB + '</div>' + body; w.hidden = false; sh.scrollTop = 0; }
+  function closeSheet(all) { if (all) STK = []; var st = STK.length ? STK.pop() : null; if (st) { var sh = $('sheet'); sh.innerHTML = ''; sh.appendChild(st.fr); S.edit = st.edit; sh.scrollTop = st.y || 0; return; }
+    $('sheetWrap').hidden = true; S.edit = null; if (S.pb) { S.pb.rows.forEach(function (r) { if (r.url) try { URL.revokeObjectURL(r.url); } catch (e) {} }); S.pb = null; } }
   var F = function (id, label, input) { return '<div class="fld"><label for="' + id + '">' + label + '</label>' + input + '</div>'; };
   function nowIn(t) { var d = t ? new Date(t) : new Date(); return '<div class="grid2">' + F('fD', '날짜', '<input id="fD" type="date" value="' + dk(d) + '">') + F('fT', '시각', '<input id="fT" type="time" value="' + tm(d) + '">') + '</div>'; }
   function whenOf() { var d = $('fD') && $('fD').value, t = $('fT') && $('fT').value; if (!d) return Date.now(); var x = new Date(d + 'T' + (t || '12:00') + ':00'); return isNaN(x) ? Date.now() : x.getTime(); }

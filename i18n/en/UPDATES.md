@@ -1,3 +1,8 @@
+## v3.53.472 — Motion (2026-11-25)
+
+- Moving between ledger, pets and baby now fills the screen with that service's color. Buttons ripple when tapped, and cards rise in when you switch tabs.
+- In pets and baby, opening a form from another form returns you to the first one when you save or close.
+
 ## v3.53.471 — Link family events and gifts (2026-11-25)
 
 - Plans for family events such as a first birthday, wedding or funeral now show a "Gifts" card. Gifts you record there are also saved to Money given & received.
