@@ -1,3 +1,7 @@
+## v3.53.485 — Smoother English (2026-11-25)
+
+- Reworded on-screen messages in the English version so they read more naturally.
+
 ## v3.53.484 — Log grooming after a walk (2026-11-25)
 
 - When you finish a walk, you can log a bath, brushing, nail trim and other grooming right away.
