@@ -25,7 +25,7 @@ begin
       continue when exists (select 1 from public.datasmith_notifications where dedupe_key = eid);
       begin
         insert into public.datasmith_notifications (user_id, svc, notification_type, title, body, href, important, category, event_id, dedupe_key)
-        values (u, 'asset', 'event', '해결되지 않은 말풍선이 있습니다', left(r.body, 80), '/ledger/', false, '공유 및 협업', eid, eid)
+        values (u, 'asset', 'event', '해결되지 않은 댓글이 있습니다', left(r.body, 80), '/ledger/', false, '공유 및 협업', eid, eid)
         on conflict do nothing;
         n := n + 1;
       exception when others then null;
