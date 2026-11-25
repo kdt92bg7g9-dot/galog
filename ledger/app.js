@@ -620,7 +620,7 @@
   var CLOOK = {};
   function badge(label, seed) {
     var t = String(label || '').trim() || '·', k = String(seed || t), n = 0; for (var i = 0; i < k.length; i++) n = (n * 31 + k.charCodeAt(i)) >>> 0;
-    var lk = CLOOK[k] || {}, c = /^#[0-9a-f]{6}$/i.test(lk.c || '') ? lk.c : SWATCH[n % SWATCH.length], tx = lk.t ? Array.from(lk.t).slice(0, 2).join('') : Array.from(t)[0];
+    var lk = CLOOK[k] || {}, c = /^#[0-9a-f]{6}$/i.test(lk.c || '') ? lk.c : SWATCH[n % SWATCH.length], tx = lk.t ? Array.from(lk.t).slice(0, 2).join('') : Array.from(t.replace(/^\s*\(예시\)\s*/, '').replace(/^[^0-9A-Za-z가-힣]+/, '') || t)[0];   /* 2026-11-25: 「(예시) 동생」 「(주)○○」처럼 괄호로 시작하면 동그라미에 「(」만 보이던 것 */
     return '<span class="bdg" aria-hidden="true" style="color:' + c + ';background:color-mix(in srgb,' + c + ' 14%,transparent)' + (lk.t && Array.from(lk.t).length > 1 ? ';font-size:13px' : '') + '">' + esc(tx) + '</span>';
   }
   /* 날짜 묶음: 같은 날의 줄을 모으고 그날 합계를 머리에 — 장부 · 주고받은 돈 · 사업 목록이 같은 모양(2026-11-19 대표 지시 「같은 모양으로」) */
@@ -2572,8 +2572,8 @@
     if (sb0) { sb0.innerHTML = showBar ? TOPBAR : ''; sb0.hidden = !showBar; }
     $('view').innerHTML = v;
     $('fab').hidden = S.view !== 'dash';
-    /* 홈(한눈에 보기)에서는 로고도 「家 | 홈.」(2026-11-25 대표 「홈은 로고도 홈이어야」) */
-    try { var nm = document.querySelector('#svBtn .gl-nm'), gl = document.querySelector('#svBtn .glogo'), home = S.view === 'glance'; if (nm) nm.textContent = home ? '홈' : '장부'; if (gl) gl.style.setProperty('--gl-c', home ? '#2B2622' : ''); document.documentElement.setAttribute('data-gl-home', home ? '1' : '0'); $('svBtn').setAttribute('aria-label', (home ? '홈' : '장부') + ' — 다른 서비스로 바꾸기'); } catch (e) {}
+    /* 홈(한눈에 보기)에서는 가로형 로고 「家 | LOG」(2026-11-25 대표 — 「家 | 홈.」에서 바꿈) */
+    try { var nm = document.querySelector('#svBtn .gl-nm'), gl = document.querySelector('#svBtn .glogo'), home = S.view === 'glance'; if (nm) nm.textContent = home ? '홈' : '장부'; if (!document.querySelector('#svBtn .gl-full')) { var im = document.createElement('img'); im.className = 'gl-full'; im.src = '/brand/datasmith-on-light.svg'; im.alt = ''; im.setAttribute('aria-hidden', 'true'); $('svBtn').appendChild(im); } if (gl) gl.style.setProperty('--gl-c', home ? '#2B2622' : ''); document.documentElement.setAttribute('data-gl-home', home ? '1' : '0'); $('svBtn').setAttribute('aria-label', (home ? '가록' : '장부') + ' — 다른 서비스로 바꾸기'); } catch (e) {}
   }
 
   /* ---------- 남은 돈 정리(2026-11-24 대표 지시 「수입과 지출에 차액이 있으면 나머지를 어떻게 할지 묻기 — 현금 · 투자 등. 그 뒤 지출이 생기면 현금에서 뺄지 묻고, 「다음부터 묻지 않기」 · 설정에서 바꾸기」) ----------

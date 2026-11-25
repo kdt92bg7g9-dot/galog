@@ -347,7 +347,8 @@
   var TABS = ['대시보드', '기록', '통계', '설정'];
   function nrm(s) { return String(s || '').replace(/[\s＋+›>·「」]/g, '').replace(/[()]/g, '').toLowerCase(); }
   function topLayer() {
-    var c = $$('#sheetWrap:not([hidden]) #sheet, .modal.on, .sheet.on, #modal.on, .sheet-wrap.on, [role=dialog]:not(#ds-hp):not(#ds-tr)').filter(seen);
+    /* 2026-11-25: 아래쪽 「홈 화면에 추가」 띠(.lvi-wrap)처럼 작은 안내 창을 화면 층으로 보면 짚을 곳을 못 찾아 어두운 화면만 남았음 */
+    var c = $$('#sheetWrap:not([hidden]) #sheet, .modal.on, .sheet.on, #modal.on, .sheet-wrap.on, [role=dialog]:not(#ds-hp):not(#ds-tr):not(.lvi-wrap)').filter(function (e) { return seen(e) && (!e.matches('[role=dialog]') || e.matches('#sheet,.sheet,.modal') || e.getBoundingClientRect().height >= 200); });
     return c.length ? c[c.length - 1] : document;
   }
   var CLICK = 'button,a[href],[role=button],[role=tab],summary,label,select,input[type=checkbox],input[type=radio],[data-act],[data-tab],[data-t],[tabindex="0"]';
@@ -437,7 +438,7 @@
     var H = (n.how || []).filter(Boolean); if (!H.length) return open(id);
     var m0 = needMsg(n, split(fid)[0]);
     var w = document.createElement('div'); w.id = 'ds-tr'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', n.t + ' 안내');
-    w.innerHTML = '<svg aria-hidden="true"><defs><mask id="ds-tr-m"><rect width="100%" height="100%" fill="#fff"/><circle cx="-99" cy="-99" r="0" fill="#000"/></mask></defs><rect width="100%" height="100%" fill="rgba(20,16,12,.5)" mask="url(#ds-tr-m)"/></svg><div class="rg" hidden></div><div class="bb" aria-live="polite"></div>';
+    w.innerHTML = '<svg aria-hidden="true"><defs><mask id="ds-tr-m"><rect width="100%" height="100%" fill="#fff"/><circle cx="-99" cy="-99" r="0" fill="#000"/></mask></defs><rect class="dm" width="100%" height="100%" fill="rgba(20,16,12,.5)" mask="url(#ds-tr-m)"/></svg><div class="rg" hidden></div><div class="bb" aria-live="polite"></div>';
     document.body.appendChild(w);
     TR = { fid: fid, n: n, k: 0, el: null };
     function show() {
@@ -451,6 +452,7 @@
     function draw() {
       if (!TR) return; var bb = $('.bb', w), rg = $('.rg', w), c = $('circle', w), el = TR.el;
       if (el && !document.body.contains(el)) { el = TR.el = stepTarget(n, TR.k); }
+      var dm = $('.dm', w); if (dm) dm.setAttribute('fill', el && seen(el) ? 'rgba(20,16,12,.5)' : 'rgba(20,16,12,.18)');   /* 짚을 자리가 없을 때(말풍선만)는 화면을 거의 가리지 않음(2026-11-25) */
       if (!el || !seen(el)) { rg.hidden = true; c.setAttribute('r', 0); bb.style.top = ''; bb.style.bottom = 'calc(24px + env(safe-area-inset-bottom,0px))'; return; }
       var r = el.getBoundingClientRect(), small = r.width < 160 && r.height < 90;
       var cx = r.left + r.width / 2, cy = r.top + r.height / 2, R = small ? Math.max(28, Math.max(r.width, r.height) / 2 + 12) : Math.max(28, r.height / 2 + 12);
@@ -461,7 +463,7 @@
       var below = cy < innerHeight * 0.55;
       if (below) { bb.style.bottom = ''; bb.style.top = Math.min(innerHeight - 190, (small ? cy + R : r.bottom) + 20) + 'px'; } else { bb.style.top = ''; bb.style.bottom = Math.min(innerHeight - 190, innerHeight - (small ? cy - R : r.top) + 20) + 'px'; }
     }
-    TR.draw = draw; TR.iv = setInterval(function () { if (!TR) return; if (!TR.el || !document.body.contains(TR.el) || !seen(TR.el)) { var e2 = stepTarget(n, TR.k); if (e2 !== TR.el) { TR.el = e2; draw(); } } else draw(); }, 700);
+    TR.draw = draw; TR.iv = setInterval(function () { if (!TR) return; if (!TR.el || !document.body.contains(TR.el) || !seen(TR.el)) { var e2 = stepTarget(n, TR.k); if (e2 !== TR.el) { TR.el = e2; draw(); } } else draw(); }, 300);
     /* 「다음」: 짚은 곳이 화면을 여는 단추면 대신 눌러 다음 화면으로 갑니다. 저장 · 지우기 · 기록처럼 기록이 바뀌는 단추와 입력 칸은 누르지 않습니다 */
     var KEEP = /^(기록|기록하기|기록 저장|저장|저장하기|넣기|만들기|추가|확인|완료|등록|보내기|이대로 저장|수정 저장|마치기)$/, HARM = /삭제|지우|탈퇴|로그아웃|내려받|초기화|끊기|나가기/;
     function nextTap() {

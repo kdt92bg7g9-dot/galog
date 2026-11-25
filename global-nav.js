@@ -897,7 +897,7 @@ function __dsMountCbar() {
   var POP_KO = { os: '공통', asset: '장부', pet: '돌봄', cv: '이력서', workout: '스포츠' };
   /* 2026-11-19 대표 지적(알림 센터가 다른 화면과 다름): 밝은 바탕 · 서비스는 「이름 + 색 점」으로 고르기. 주고받은 돈 · 매출 · 계획 알림은 가계부로 묶어 보여 줍니다(저장된 알림은 그대로) */
   var POP_OLD = /칭호|크레딧|공방|챌린지|이용 권한이 추가됐습니다|무료 체험|체험이 (시작|끝)|DATASMITH에 오신 것을 환영|플랜/;   /* datasmith-os.js N_OLD 와 같게 */
-  var POP_IN = { envelope: 'asset', business: 'asset', project: 'asset' };
+  var POP_IN = { envelope: 'asset', business: 'asset', project: 'asset', ledger: 'asset', baby: 'pet' };   /* 2026-11-25: 기기 안 신호(장부 · 육아)가 「공통」으로 묶이던 것 바로잡음 */
   function popKey(n) { var k = POP_IN[n.svc] || n.svc; return POP_KO[k] && k !== 'os' ? k : 'os'; }
   function popCol(k) { var x = (window.DS_SERVICES || []).filter(function (v) { return v.key === k; })[0]; return (x && x.light) || '#1A1A1D'; }
   var POP_TRASH = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';

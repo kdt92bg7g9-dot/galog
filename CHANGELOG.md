@@ -1,3 +1,12 @@
+## v3.53.479 (2026-11-25, 대표 「로고 넣어 줘」 · 미뤄 둔 앱 수정 다섯 가지)
+- 한눈에 보기(홈) 머리줄을 가로형 로고 「家 | LOG」(brand/datasmith-on-light.svg)로 — ledger/parts/06-goal.js(.gl-full, data-gl-home) · galog-redesign.css. 이름표는 「가록 — 다른 서비스로 바꾸기」.
+- ? 안내: 아래쪽 「홈 화면에 추가」 띠(.lvi-wrap, role=dialog)를 화면 층으로 잘못 보아 짚을 곳을 못 찾고 어두운 화면만 남던 문제 — topLayer 가 작은 안내 창을 빼고 봄. 짚을 곳이 없으면 화면을 옅게만 가림, 자리 다시 찾기 700ms → 300ms. (가려진 자리를 빼는 더 엄격한 검사는 qa-tour 30단계를 못 찾게 해 넣지 않음)
+- 장부: 이름이 「(예시) 동생」 「(주)○○」처럼 괄호로 시작하면 동그라미에 「(」만 보이던 것(badge).
+- 육아 타임라인: 「분유 · 분유 140ml」처럼 이름이 두 번 나오던 것.
+- 알림 센터: 이 기기 안 신호(장부 · 육아)가 「공통」으로 묶이던 것 — POP_IN 에 ledger → 장부 · baby → 돌봄(global-nav.js · datasmith-notif.js).
+- 오늘 요약 4칸과 타임라인 사이 간격(.gr-sum4 margin-bottom), 반려동물 기록 칩 줄 줄바꿈 · 가운데, 장부 ? 안내 「자주 찾는」 단계 nt.
+- 점검: check-* · security-scan 통과, qa-crud 173 통과, qa-tour 앞서 못 찾던 23개 항목 95단계 모두 찾음.
+
 ## v3.53.478 (2026-11-25, 대표 「테스터에게 변경 안내 방식 따로 동의 · ㅇㅋ 실행해」)
 - closed-test/index.html: 「비공개 테스트 참여 동의(필수)」 — 테스트 기간 기능 · 화면 · 약관/처리방침 문구는 바로 반영, 요금 · 개인정보 새 수집/제공 · 권리를 줄이는 중요한 변경은 약관 제12조의2 · 제3조대로 30일 전 안내 · 다시 동의. 새 신청은 동의해야 신청, 이미 신청한 분은 다시 들어오면 한 번 동의(TV='test-2026-11-25').
 - sql/1252-test-terms.sql(운영 실행 완료): ds_submissions terms_at · terms_v 칸, ds_submission_terms 함수, ds_submission_mine 이 동의 판도 돌려줌. 되돌리기 1252-test-terms-rollback.sql.

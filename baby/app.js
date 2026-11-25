@@ -311,7 +311,7 @@
       { n: '수면', v: sl ? dur(sl) : '0분', i: 'moon', c: GRC.sleep, attrs: 'data-sub="log"' }, { n: '체온', v: tp ? tp.c + '℃' : '-', i: 'temp', c: GRC.temp, attrs: 'data-sub="health"' }]);
     var L = l.slice().sort(function (a, b) { return b.t - a.t; }).slice(0, 12).map(function (e) {
       var d = e.type === 'sleep' && !e.run && e.end ? Math.min(100, (e.end - e.t) / (3 * 3600000) * 100) : 0;
-      return { t: tm(e.t), ms: e.t, i: GRI[e.type] || 'note', c: GRC[e.type] || 'var(--sp)', title: (TYPES[e.type] || [''])[0] + (evText(e) ? ' · ' + evText(e) : ''), sub: e.type === 'bottle' && ml ? '오늘 누적 ' + ml + 'ml' : '', dur: d, attrs: 'data-ev="' + esc(e.id) + '"' };
+      return { t: tm(e.t), ms: e.t, i: GRI[e.type] || 'note', c: GRC[e.type] || 'var(--sp)', title: (function (n, x) { return !x ? n : x.indexOf(n) === 0 ? x : n + ' · ' + x; })((TYPES[e.type] || [''])[0], evText(e)), sub: e.type === 'bottle' && ml ? '오늘 누적 ' + ml + 'ml' : '', dur: d, attrs: 'data-ev="' + esc(e.id) + '"' };
     });
     return GR.card('오늘 · ' + dl(TODAY), '기록 ' + l.length + '건', sm + GR.tl(L));
   }

@@ -281,7 +281,7 @@
   var T = {
     qa: { 0: { s: '#ds-qa-in, #ds-qa input' }, 1: { s: '#ds-qa button, #ds-qa-slot button', x: '기록', only: 1, nt: 1 }, 2: { none: 1 }, 4: { s: '#ds-qa-in, #ds-qa input' } },
     surplus: { 3: { none: 1 } },
-    quick: { 0: { s: '#view .quick' }, 1: { s: '#view .quick button' }, 2: { s: '.ds-chi' } },
+    quick: { 0: { s: '#view .quick', nt: 1 }, 1: { s: '#view .quick button' }, 2: { s: '.ds-chi' } },
     bookList: { 2: { s: '#view [data-ebook]' }, 4: { none: 1 } },
     fixInc: { 0: { s: '#view [data-fixinc]' }, 1: { s: FORM }, 2: { none: 1 }, 3: { none: 1 } },
     dupRec: { 1: { s: '#view .card', x: '중복으로 보이는' }, 2: { s: '#view .card', x: '중복으로 보이는' } },

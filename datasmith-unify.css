@@ -372,10 +372,10 @@ html[data-ds-service="cv"][data-ds-theme="dark"] .itemrow:active{background:var(
 /* <<< GENERATED */
 
 /* 돌봄 관리 · 입력: 장부처럼 위쪽 알약 줄(2026-11-19) */
-.ds-chiprow{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 6px;margin:0 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.ds-chiprow{display:flex;flex-wrap:wrap;gap:8px;overflow-x:visible;padding:14px 2px 6px;margin:0 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .ds-chiprow::-webkit-scrollbar{display:none}
 /* 알약 줄은 탭 줄과 같은 너비 안에서 가운데(2026-11-19 대표 지시 「버튼 중간 정렬」) — 넘치면 왼쪽부터 밀어 보기 */
-.ds-chiprow button:first-child{margin-left:auto}.ds-chiprow button:last-child{margin-right:auto}
+.ds-chiprow{justify-content:center}   /* 2026-11-23: 옆으로 밀지 않고 줄을 바꿔 모두 보이게, 줄마다 가운데 */
 .ds-chiprow button{display:inline-flex;align-items:center;justify-content:center}
 .ds-chiprow button{flex:none;min-height:42px;padding:0 18px;border-radius:999px;border:1.5px solid var(--u-hair2);background:var(--u-surf);color:var(--u-ink);font:inherit;font-size:15px;font-weight:600;white-space:nowrap;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
 .ds-chiprow button.on{background:var(--u-ink);color:var(--u-surf);border-color:var(--u-ink);font-weight:800}

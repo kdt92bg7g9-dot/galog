@@ -1,3 +1,8 @@
+## v3.53.479 — Home logo · small fixes (2026-11-25)
+
+- The Galog logo now appears at the top of the At a glance screen.
+- Fixed the ? guide sometimes showing only a dark screen, baby record names appearing twice, and more.
+
 ## v3.53.478 — Closed test notice (2026-11-25)
 
 - The closed test sign-up page now explains how changes are announced during the test and asks for your consent.
