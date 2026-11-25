@@ -30,6 +30,8 @@
     if (b.hasAttribute('data-close')) return closeSheet();
     /* 창 안에서 다른 기록 창을 열면 지금 창을 쌓아 두었다가, 그 창을 저장하거나 닫으면 돌아옵니다(2026-11-25 대표) */
     if (b.closest('#sheet') && (b.hasAttribute('data-ret') || b.matches('[data-pmed],[data-newasset],[data-newplan],[data-newcal],[data-fixinc],[data-newfixed],[data-goalnew]'))) sheetPush();
+    if (b.hasAttribute('data-href')) { location.href = b.getAttribute('data-href'); return; }
+    if (b.hasAttribute('data-glance')) { closeSheet(true); C.sel = TODAY; C.on = { me: true, fam: true, store: true }; return go('glance'); }
     if (b.hasAttribute('data-allbud') && window.__allbHtml) return openSheet('<span class="grip"></span><div class="sh-h"><b>공간별 이번 달 · 예산</b>' + XB + '</div>' + window.__allbHtml());
     if (b.hasAttribute('data-sp')) { closeSheet(); return setSpace(b.getAttribute('data-sp'), b.getAttribute('data-spid')); }
     if (b.hasAttribute('data-note')) return sheetNote(b.getAttribute('data-note'), b.getAttribute('data-nlabel'));

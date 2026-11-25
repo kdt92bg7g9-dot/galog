@@ -1,3 +1,7 @@
+## v3.53.470 — At a glance (2026-11-25)
+
+- Tap the logo to find At a glance: today's spending, pets, baby and events, plus what's coming up and the calendar, on one screen.
+
 ## v3.53.469 — Polish (2026-11-25)
 
 - Add a card right from the expense form, then return to the form you were filling in.

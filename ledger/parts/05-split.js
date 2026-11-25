@@ -114,6 +114,22 @@
       + (viewOnly ? '' : '<div class="row" style="justify-content:center;gap:16px"><button type="button" class="lnk" data-newtask="' + p.id + '">+ 할 일</button>' + (p.user_id === UID ? '<button type="button" class="lnk" data-eplan="' + p.id + '">계획 수정</button>' : '') + (p.user_id === UID ? '<button type="button" class="lnk" data-delplan="' + p.id + '" data-ds-new="2026-11-20" style="color:var(--u-err)">계획 삭제</button>' : '') + '</div>')
       + (p.user_id === UID ? '' : '<span class="sub" style="text-align:center">함께 쓰는 계획입니다. 계획 이름 · 목표일 · 예산은 만든 사람만 고칠 수 있습니다.</span>');
   }
+  /* 한눈에 보기(2026-11-25 대표 「맨 위에 한눈에 보기 — 캘린더랑 중요한 내용을 한 화면에」): 오늘 네 칸(장부 · 반려동물 · 육아 · 일정) + 다가오는 일 + 달력.
+     반려동물 · 육아 숫자는 그 화면이 이 기기에 남긴 하루 요약(DS_CROSS — 숫자만)에서 읽습니다. 저장하는 것은 없습니다. */
+  function vGlance() {
+    var cr = {}; try { cr = JSON.parse(localStorage.getItem('ds.cross.v1') || '{}') || {}; } catch (e) {}
+    var sum = function (svc, k) { var m = cr[svc] || {}, t = 0, any = false; Object.keys(m).forEach(function (id) { var d = ((m[id] || {}).days || {})[TODAY]; if (d && d[k] != null) { t += +d[k] || 0; any = true; } }); return any ? t : null; };
+    var spent = X.book.filter(function (r) { return r.date === TODAY && r.kind !== 'income'; }).reduce(function (a, r) { return a + (+r.amount || 0); }, 0);
+    var todayEv = events().filter(function (e) { return e.d === TODAY; }).length;
+    var pw = sum('pet', 'w'), pn = sum('pet', 'n'), bf = sum('baby', 'f'), bn = sum('baby', 'n');
+    var tiles = [
+      { n: '오늘 지출', v: W(spent), i: 'card', c: '#A8432F', attrs: 'data-sp="me"' },
+      { n: '반려동물', v: pw != null ? pw + '분 산책' : pn != null ? pn + '건' : '—', i: 'paw', c: '#3C5A73', attrs: 'data-href="/pet/"' },
+      { n: '육아', v: bf != null ? bf + '회 수유' : bn != null ? bn + '건' : '—', i: 'baby', c: '#8C4A5E', attrs: 'data-href="/baby/"' },
+      { n: '오늘 일정', v: todayEv + '건', i: 'cal', c: '#5F6E1E', attrs: 'data-calday="' + TODAY + '"' }];
+    var head = '<div class="gl-h"><b>한눈에 보기</b><span class="sub">' + (+TODAY.slice(5, 7)) + '월 ' + (+TODAY.slice(8, 10)) + '일 · 장부 · 반려동물 · 육아 · 일정</span></div>';
+    return head + (window.GR ? GR.sum4(tiles) : '') + upcoming() + vCal();
+  }
   function vCal() {
     var first = new Date(C.y, C.m, 1), days = new Date(C.y, C.m + 1, 0).getDate(), pd = first.getDay(), ev = events().filter(function (e) { return C.on[e.sp]; });
     var key = function (d) { return C.y + '-' + pad(C.m + 1) + '-' + pad(d); }, cells = '';

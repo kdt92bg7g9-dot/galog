@@ -289,3 +289,6 @@ html[data-ds-service="pet"] .row.wrap{padding-left:0!important;padding-right:0!i
 /* 문구 복사 단추도 아래 단추들처럼 오른쪽에(2026-11-25 대표) */
 .sg-prompt{display:flex;flex-direction:column}.sg-prompt>.btn{align-self:flex-end}
 .pm-addlink{align-self:flex-start;margin-top:8px;min-height:38px;padding:0 14px;border-radius:999px;border:1px dashed var(--u-hair2);background:transparent;color:var(--u-acc);font:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
+/* 한눈에 보기(2026-11-25) */
+.opt.gsw-glance{margin-bottom:6px;background:color-mix(in srgb,#2B2622 5%,var(--u-surf))!important}
+.gl-h{display:flex;flex-direction:column;gap:2px;padding:6px 2px 2px}.gl-h b{font-size:22px;letter-spacing:-.03em}

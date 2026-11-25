@@ -226,6 +226,7 @@
     else if (S.view === 'plan') v = vPlan();
     else if (S.view === 'asset') v = vAsset();
     else if (S.view === 'cal') v = vCal();
+    else if (S.view === 'glance') v = vGlance();
     else if (S.view === 'settings') v = vSet();
     else if (S.view === 'manage') v = vManage();
     else if (S.view === 'report') v = vReport();
