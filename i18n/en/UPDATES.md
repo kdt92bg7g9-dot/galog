@@ -1,3 +1,7 @@
+## v3.53.486 — Getting home screen widgets ready (2026-11-25)
+
+- We prepared home screen widgets that can show today's numbers for Ledger, Pets, and Baby. You'll be able to use them in the next app update.
+
 ## v3.53.485 — Smoother English (2026-11-25)
 
 - Reworded on-screen messages in the English version so they read more naturally.

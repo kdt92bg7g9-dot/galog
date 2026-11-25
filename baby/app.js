@@ -73,7 +73,24 @@
     b.innerHTML = DS_PICKBAR.card({ av: k.photo ? '<img src="' + esc(k.photo) + '" alt="">' : (window.GR ? GR.icon(k.kind === 'preg' ? 'heart' : 'baby', 28) : ''), name: k.name, sub: kLabel(k) + ' · ' + ageText(k), tags: tg, edit: own ? { attrs: 'data-editkid="1"', aria: k.name + ' 정보 수정 · 삭제' } : null, bar: bar0 });
   }
   function localNote() { var n = $('bbLocal'); if (!n) return; if (D.sync && D.sync.on) n.textContent = '육아 기록은 이 기기와 계정에 함께 저장됩니다. 사진은 함께 보기를 켠 것만 계정에 올립니다.'; }
-  function render() { try { localNote(); } catch (e) {}
+  /* 홈 화면 위젯 요약(2026-11-25, datasmith-widget.js — 앱 안에서만): 지금 고른 기록장의 마지막 수유 시각 · 종류 · 오늘 기저귀 횟수 · 다가오는 검진 기간 · 접종 예정일.
+     이 휴대폰 안(앱 · 위젯)에만 둠 — 서버로 보내지 않음(육아 기록은 기기 안 원칙 그대로). 증상 · 약 이름은 넣지 않음 */
+  function babyWidgetSnap() {
+    if (!window.DS_WIDGET) { if (!babyWidgetSnap.w) { babyWidgetSnap.w = 1; setTimeout(babyWidgetSnap, 2000); } return; }
+    if (!DS_WIDGET.on()) return;
+    var k = kid(); if (!k) return DS_WIDGET.put('baby', { none: 1 });
+    if (k.kind === 'preg' || !k.birth) return DS_WIDGET.put('baby', { name: k.name || '', mom: 1 });
+    var t0 = new Date(); t0.setHours(0, 0, 0, 0);
+    var fd = D.ev.filter(function (e) { return e.kid === k.id && /^(breast|bottle|solid)$/.test(e.type) && !e.run; }).sort(function (a, b) { return b.t - a.t; })[0];
+    var dp = D.ev.filter(function (e) { return e.kid === k.id && e.type === 'diaper' && e.t >= t0.getTime(); }).length;
+    var up = [];
+    CHECK.forEach(function (c) { var st = c[1] ? addMonths(k.birth, c[1]) : addDays(k.birth, c[2]), en = c[3] ? addDays(addMonths(k.birth, c[3] + 1), -1) : addDays(k.birth, c[4]);
+      if (en >= TODAY) up.push({ dd: DS_WIDGET.dday(st), end: en, t: '영유아 검진 ' + c[0], go: 'baby' }); });
+    evs('vax').forEach(function (e) { if (e.next && e.next >= TODAY) up.push({ dd: DS_WIDGET.dday(e.next), t: (e.nextName || '다음 접종') + ' 예정', go: 'baby' }); });
+    up.sort(function (a, b) { return a.dd - b.dd; });
+    DS_WIDGET.put('baby', { name: k.name || '', lastFeed: fd ? fd.t : 0, feedTxt: fd ? feedText(fd) : '', diaper: dp, up: up.slice(0, 2) });
+  }
+  function render() { try { localNote(); } catch (e) {} try { babyWidgetSnap(); } catch (e) {}
     clearInterval(S.tick); S.tick = null;
     kidbar();
     var k = kid(), v = $('view');

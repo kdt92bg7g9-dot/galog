@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="110dp" android:minHeight="110dp" android:targetCellWidth="4" android:targetCellHeight="2"
+    android:minResizeWidth="110dp" android:minResizeHeight="110dp" android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="0" android:initialLayout="@layout/widget_quick" android:previewLayout="@layout/widget_quick"
+    android:configure="kr.galog.app.WidgetConfigActivity" android:widgetFeatures="reconfigurable"
+    android:description="@string/w_quick_desc" android:widgetCategory="home_screen"/>

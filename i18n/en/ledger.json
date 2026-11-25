@@ -2562,5 +2562,6 @@
   "병원": "Clinic"
  },
  "<span class=\"sub\">「내 계정 › 연동」에서 서로 연결한 계정이 아직 없습니다. 먼저 연결하시길 바랍니다.</span>": "<span class=\"sub\">No connected accounts yet in “My account › Connections”. Connect first.</span>",
- "<div class=\"card\" id=\"pplS\" style=\"gap:8px\"><b style=\"font-size:15px\">연결된 계정에서 추가</b>": "<div class=\"card\" id=\"pplS\" style=\"gap:8px\"><b style=\"font-size:15px\">Add from connected accounts</b>"
+ "<div class=\"card\" id=\"pplS\" style=\"gap:8px\"><b style=\"font-size:15px\">연결된 계정에서 추가</b>": "<div class=\"card\" id=\"pplS\" style=\"gap:8px\"><b style=\"font-size:15px\">Add from connected accounts</b>",
+ "」 모으는 날": "” contribution day"
 }

@@ -1,0 +1,25 @@
+# 안드로이드 앱(native/android) 코드가 만들어지는지만 확인 — 서명 · 올리기 없음(2026-11-25 위젯 코드 확인용).
+# native/android 가 바뀔 때만 돌고(한 번 약 5분), 플레이용 파일은 지금처럼 Codemagic 「android-play」에서 만든다.
+name: android-check
+on:
+  push:
+    branches: [main]
+    paths: ['native/android/**', 'native/package.json', '.github/workflows/android-check.yml']
+  workflow_dispatch:
+concurrency: { group: android-check, cancel-in-progress: true }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: 앱 껍데기 준비
+        working-directory: native
+        run: npm ci && npx cap sync android
+      - name: 만들어 보기(디버그)
+        working-directory: native/android
+        run: chmod +x gradlew && ./gradlew --no-daemon :app:assembleDebug

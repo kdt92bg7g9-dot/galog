@@ -2552,6 +2552,24 @@
       if (newest) toast(newest.t);
     }, 800);
   }
+  /* 홈 화면 위젯 요약(2026-11-25, datasmith-widget.js — 앱 안에서만): 「나」 장부의 이번 달 지출 · 전월 · 최근 7일 · 다가오는 갚을 날 · 모으는 날. 숫자 · 날짜만 */
+  function widgetSnap() {
+    if (!window.DS_WIDGET) { if (!widgetSnap.w) { widgetSnap.w = 1; setTimeout(widgetSnap, 2000); } return; }   /* 화면이 위젯 다리(datasmith-widget.js)보다 먼저 그려졌을 때 한 번 더 */
+    if (!DS_WIDGET.on()) return;
+    try {
+      var cym = TODAY.slice(0, 7), pd = new Date(cym + '-15T12:00:00'); pd.setMonth(pd.getMonth() - 1);
+      var pym = pd.getFullYear() + '-' + String(pd.getMonth() + 1).padStart(2, '0'), days = [];
+      for (var i = 6; i >= 0; i--) { var d = new Date(TODAY + 'T12:00:00'); d.setDate(d.getDate() - i); var k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        days.push(X.book.reduce(function (t, r) { return t + (r.kind === 'expense' && !NOSPEND[r.category] && r.date === k ? +r.amount || 0 : 0); }, 0)); }
+      var up = [];
+      ((window.DS_LEDGER && DS_LEDGER.sig && DS_LEDGER.sig().loans) || []).forEach(function (l) { up.push({ dd: DS_WIDGET.dday(l.d), t: '「' + l.p + '」 ' + l.g + ' ' + l.k + '/' + l.n + '회', amt: l.amt, go: 'give' }); });
+      Object.keys(X.pool || {}).forEach(function (pid) { ((X.pool[pid] || {}).pools || []).forEach(function (p) { if (p.ended || !p.day) return;
+        var t = new Date(TODAY + 'T12:00:00'), y = t.getFullYear(), m = t.getMonth() + (t.getDate() > p.day ? 1 : 0), due = new Date(y, m, Math.min(p.day, new Date(y, m + 1, 0).getDate()), 12);
+        up.push({ dd: Math.round((due - t) / 864e5), t: '「' + p.name + '」 모으는 날', amt: +p.per || 0, go: 'ledger' }); }); });
+      up = up.filter(function (u) { return u.dd >= -7 && u.dd <= 60; }).sort(function (a, b) { return a.dd - b.dd; }).slice(0, 3);
+      DS_WIDGET.put('ledger', { month: +cym.slice(5), spend: mySpend(cym), prev: mySpend(pym), days: days, up: up });
+    } catch (e) {}
+  }
   function render() {
     var v;
     budCheck();
@@ -2571,6 +2589,7 @@
     if (sb0) { sb0.innerHTML = showBar ? TOPBAR : ''; sb0.hidden = !showBar; }
     $('view').innerHTML = v;
     $('fab').hidden = S.view !== 'dash';
+    if (X.loaded) widgetSnap();
     /* 홈(한눈에 보기)에서는 가로형 로고 「家 | LOG」(2026-11-25 대표 — 「家 | 홈.」에서 바꿈) */
     try { var nm = document.querySelector('#svBtn .gl-nm'), gl = document.querySelector('#svBtn .glogo'), home = S.view === 'glance'; if (nm) nm.textContent = home ? '홈' : '장부'; if (!document.querySelector('#svBtn .gl-full')) { var im = document.createElement('img'); im.className = 'gl-full'; im.src = '/brand/datasmith-on-light.svg'; im.alt = ''; im.setAttribute('aria-hidden', 'true'); $('svBtn').appendChild(im); } if (gl) gl.style.setProperty('--gl-c', home ? '#2B2622' : ''); document.documentElement.setAttribute('data-gl-home', home ? '1' : '0'); $('svBtn').setAttribute('aria-label', (home ? '가록' : '장부') + ' — 다른 서비스로 바꾸기'); } catch (e) {}
   }

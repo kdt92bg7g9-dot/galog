@@ -12,14 +12,15 @@ end
 app = proj.targets.find { |t| t.name == 'App' } or abort('App 대상을 찾지 못했습니다')
 app_cfg = app.build_configurations.first.build_settings
 
-widget = proj.new_target(:app_extension, 'GalogWidget', :ios, '15.0')
+widget = proj.new_target(:app_extension, 'GalogWidget', :ios, '17.0')   # 위젯 편집에서 서비스 고르기(App Intents) — iOS 17 부터. 앱은 그대로 15 부터(2026-11-25)
 group = proj.main_group.find_subpath('GalogWidget', true)
 group.set_source_tree('<group>')
 group.set_path('GalogWidget')
 swift = group.new_reference('GalogWidget.swift')
 group.new_reference('Info.plist')
+group.new_reference('GalogWidget.entitlements')
 widget.add_file_references([swift])
-%w[WidgetKit SwiftUI].each do |fw|
+%w[WidgetKit SwiftUI AppIntents].each do |fw|
   ref = proj.frameworks_group.new_file("System/Library/Frameworks/#{fw}.framework", :sdk_root)
   widget.frameworks_build_phase.add_file_reference(ref, true)
 end
@@ -31,7 +32,8 @@ widget.build_configurations.each do |c|
   s['INFOPLIST_FILE'] = 'GalogWidget/Info.plist'
   s['GENERATE_INFOPLIST_FILE'] = 'NO'
   s['SWIFT_VERSION'] = '5.0'
-  s['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+  s['IPHONEOS_DEPLOYMENT_TARGET'] = '17.0'
+  s['CODE_SIGN_ENTITLEMENTS'] = 'GalogWidget/GalogWidget.entitlements'   # 앱과 함께 쓰는 공간(group.kr.galog.app)
   s['TARGETED_DEVICE_FAMILY'] = app_cfg['TARGETED_DEVICE_FAMILY'] || '1,2'
   s['MARKETING_VERSION'] = app_cfg['MARKETING_VERSION'] || '1.0'
   s['CURRENT_PROJECT_VERSION'] = app_cfg['CURRENT_PROJECT_VERSION'] || '1'

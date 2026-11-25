@@ -1,6 +1,7 @@
 import UIKit
 import Capacitor
 import AppIntents
+import WidgetKit
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -95,5 +96,31 @@ struct GalogShortcuts: AppShortcutsProvider {
         AppShortcut(intent: GalogExpenseIntent(), phrases: ["\(.applicationName)에 지출 기록", "\(.applicationName) 지출 기록"])
         AppShortcut(intent: GalogOneLineIntent(), phrases: ["\(.applicationName) 한 줄 기록", "\(.applicationName)에 한 줄 기록"])
         AppShortcut(intent: GalogWalkIntent(), phrases: ["\(.applicationName) 산책 기록", "\(.applicationName)에서 산책 시작"])
+    }
+}
+
+// MARK: - 홈 화면 위젯에 넘길 요약(2026-11-25 — datasmith-widget.js 가 부름)
+// 화면이 만든 숫자 · 날짜 요약(JSON)을 앱과 위젯만 함께 쓰는 이 휴대폰 안 공간(App Group)에 두고 위젯을 새로 그림. 서버로 보내지 않음.
+
+@objc(GalogWidgetPlugin)
+public class GalogWidgetPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "GalogWidgetPlugin"
+    public let jsName = "GalogWidget"
+    public let pluginMethods: [CAPPluginMethod] = [CAPPluginMethod(name: "save", returnType: CAPPluginReturnPromise)]
+
+    @objc func save(_ call: CAPPluginCall) {
+        guard let svc = call.getString("svc"), ["ledger", "pet", "baby"].contains(svc),
+              let json = call.getString("json"), json.count < 20000 else { call.reject("bad"); return }
+        guard let ud = UserDefaults(suiteName: "group.kr.galog.app") else { call.reject("no group"); return }
+        ud.set(json, forKey: "snap." + svc)
+        WidgetCenter.shared.reloadAllTimelines()
+        call.resolve()
+    }
+}
+
+/// 가록 화면(Capacitor) — 위젯 요약 기능을 붙임
+class GalogBridgeViewController: CAPBridgeViewController {
+    override open func capacitorDidLoad() {
+        bridge?.registerPluginInstance(GalogWidgetPlugin())
     }
 }

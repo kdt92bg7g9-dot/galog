@@ -565,7 +565,29 @@ def links(pg):
         ok(S, '육아 ?add=' + a + ' → ' + t + ' 창 · 잠 타이머 안 켬', pg.evaluate("t => { var w = document.getElementById('sheetWrap'); return !!(w && !w.hidden && document.getElementById('sheet').innerText.indexOf(t) >= 0); }", t) and pg.evaluate("() => !/잠 종료/.test(document.body.innerText)"))
 
 
-RUN = {'ledger': ledger, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'pet': pet, 'pet_live': pet_live, 'baby': baby, 'links': links}
+WIDGET_INIT = "\nwindow.Capacitor = { isNativePlatform: function () { return true; }, getPlatform: function () { return 'ios'; }, Plugins: { GalogWidget: { save: function (o) { (window.__w = window.__w || []).push(o); return Promise.resolve(); } } } };"
+
+
+def widget(pg):
+    """홈 화면 위젯 요약(2026-11-25): 앱 안에서 장부 · 반려동물 · 육아가 숫자 · 날짜만 넘기는지(가짜 앱 기능으로)"""
+    S = 'widget'
+    got = lambda svc: pg.evaluate("s => { var a = (window.__w || []).filter(function (o) { return o.svc === s; }); return a.length ? JSON.parse(a[a.length - 1].json) : null; }", svc)
+    pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(5200)
+    L = got('ledger')
+    ok(S, '장부 → 이번 달 지출 · 전월 · 7일 막대', bool(L) and isinstance(L.get('spend'), (int, float)) and len(L.get('days') or []) == 7 and 'up' in L)
+    pg.goto('https://galog.kr/pet/', wait_until='commit'); pg.wait_for_timeout(3500)
+    pg.evaluate("() => { startSession({ id: 'u-demo', email: 'demo@example.com' }); }"); pg.wait_for_timeout(2600)
+    P = got('pet')
+    ok(S, '반려동물 → 오늘 밥 · 산책 · 대변 횟수', bool(P) and all(k in P for k in ('meal', 'walk', 'poop', 'up')))
+    pg.goto('https://galog.kr/baby/', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
+    if pg.evaluate("!!document.querySelector('[data-newkid=baby]')"):
+        pg.click('[data-newkid=baby]'); pg.wait_for_timeout(300); pg.fill('#fName', '(예시) 콩이'); pg.fill('#fBirth', '2026-08-01'); pg.click('[data-savekid]'); pg.wait_for_timeout(2600)
+    B = got('baby')
+    ok(S, '육아 → 마지막 수유 · 기저귀 · 검진 기간', bool(B) and 'diaper' in B and 'lastFeed' in B and any('검진' in (u.get('t') or '') for u in (B.get('up') or [])))
+    ok(S, '보내는 내용에 메모 · 증상 · 약 이름 칸 없음', not any(k in (L or {}) or k in (P or {}) or k in (B or {}) for k in ('memo', 'note', 'symptom', 'med', 'drug')))
+
+
+RUN = {'ledger': ledger, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'pet': pet, 'pet_live': pet_live, 'baby': baby, 'links': links, 'widget': widget}
 FX_INIT = "\ntry { localStorage.setItem('ds.fx.v1', JSON.stringify({ cur: 'CHF', skip: 1 })); localStorage.setItem('ds.fx.rates.v1', JSON.stringify({ krw: { CHF: 1600 }, date: '2026-11-24', at: Date.now() })); } catch (e) {}"
 if __name__ == '__main__':
     which = sys.argv[1:] or list(RUN)
@@ -574,7 +596,7 @@ if __name__ == '__main__':
         b = p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
         for svc in which:
             print(svc, flush=True)
-            c = b.new_context(viewport={'width': 390, 'height': 844}, locale='ko-KR', service_workers='block'); c.add_init_script(("try { if (!localStorage.getItem('ds.fx.v1')) localStorage.setItem('ds.fx.v1', JSON.stringify({ chosen: 0 })); } catch (e) {}\n" if svc == 'ledger_fxask' else '') + INIT + (FX_INIT if svc == 'ledger_fx' else '') + ('\ntry { localStorage.setItem("pet.v1.u-demo", ' + json.dumps(json.dumps(PET_SEED, ensure_ascii=False)) + '); } catch (e) {}' if svc in ('pet_live', 'links') else '')); c.route('**/*', handler)
+            c = b.new_context(viewport={'width': 390, 'height': 844}, locale='ko-KR', service_workers='block'); c.add_init_script(("try { if (!localStorage.getItem('ds.fx.v1')) localStorage.setItem('ds.fx.v1', JSON.stringify({ chosen: 0 })); } catch (e) {}\n" if svc == 'ledger_fxask' else '') + INIT + (FX_INIT if svc == 'ledger_fx' else '') + ('\ntry { localStorage.setItem("pet.v1.u-demo", ' + json.dumps(json.dumps(PET_SEED, ensure_ascii=False)) + '); } catch (e) {}' if svc in ('pet_live', 'links', 'widget') else '') + (WIDGET_INIT if svc == 'widget' else '')); c.route('**/*', handler)
             pg = c.new_page(); errs = []
             pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
             try: RUN[svc](pg)

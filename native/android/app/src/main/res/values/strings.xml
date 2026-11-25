@@ -7,4 +7,11 @@
     <string name="capacitor_background_geolocation_notification_icon">drawable/ic_notification</string>
     <string name="capacitor_background_geolocation_notification_color">#B8452F</string>
     <string name="capacitor_background_geolocation_notification_channel_name">산책 기록</string>
+    <!-- 홈 화면 위젯(2026-11-25) -->
+    <string name="w_quick_name">바로 기록</string>
+    <string name="w_quick_desc">누르면 고른 서비스의 기록 창이 바로 열립니다.</string>
+    <string name="w_today_name">오늘 한눈에</string>
+    <string name="w_today_desc">이번 달 지출, 오늘 돌봄 기록을 숫자로 봅니다. 숫자는 처음에 가려져 있습니다.</string>
+    <string name="w_up_name">다가오는 일</string>
+    <string name="w_up_desc">갚을 날 · 접종 · 검진처럼 다가오는 날을 봅니다. 처음에 가려져 있습니다.</string>
 </resources>

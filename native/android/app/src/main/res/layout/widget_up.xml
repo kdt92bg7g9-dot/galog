@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 가록 위젯 ④ 다가오는 일(중간) — 가까운 날 두 줄. 처음에는 숨김 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="12dp" android:background="@drawable/w_bg_paper">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:id="@+id/w_ga" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="家" android:textSize="15sp" android:textStyle="bold" android:fontFamily="serif" android:textColor="#FF1F1B16"/>
+        <TextView android:id="@+id/w_name" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:textSize="12sp" android:textStyle="bold" android:textColor="#FF1F1B16"/>
+        <ImageView android:id="@+id/w_dot" android:layout_width="5dp" android:layout_height="5dp" android:layout_marginStart="3dp" android:src="@drawable/w_dot"/>
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"/>
+        <TextView android:id="@+id/w_right" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp" android:textStyle="bold" android:textColor="#8C1F1B16"/>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/r1" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:orientation="horizontal" android:gravity="center_vertical" android:padding="8dp" android:background="@drawable/w_white" android:visibility="gone">
+        <TextView android:id="@+id/dd1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="44dp" android:gravity="center" android:paddingTop="3dp" android:paddingBottom="3dp" android:textSize="11sp" android:textStyle="bold" android:textColor="#FFFFFFFF"/>
+        <TextView android:id="@+id/ut1" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="8dp" android:textSize="12sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:textColor="#FF1F1B16"/>
+        <TextView android:id="@+id/ua1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:textSize="11sp" android:textStyle="bold" android:textColor="#FF6B6B6E"/>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/r2" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:orientation="horizontal" android:gravity="center_vertical" android:padding="8dp" android:background="@drawable/w_white" android:visibility="gone">
+        <TextView android:id="@+id/dd2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="44dp" android:gravity="center" android:paddingTop="3dp" android:paddingBottom="3dp" android:textSize="11sp" android:textStyle="bold" android:textColor="#FFFFFFFF"/>
+        <TextView android:id="@+id/ut2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="8dp" android:textSize="12sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:textColor="#FF1F1B16"/>
+        <TextView android:id="@+id/ua2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:textSize="11sp" android:textStyle="bold" android:textColor="#FF6B6B6E"/>
+    </LinearLayout>
+    <TextView android:id="@+id/u_empty" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:textSize="11sp" android:textStyle="bold" android:textColor="#FF6B6B6E"/>
+</LinearLayout>

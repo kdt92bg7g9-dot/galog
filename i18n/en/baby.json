@@ -834,5 +834,8 @@
   "병원": "Clinic",
   "약": "Medicine"
  },
- " 기록 달력": " record calendar"
+ " 기록 달력": " record calendar",
+ "영유아 검진 ": "Infant checkup ",
+ "다음 접종": "Next vaccine",
+ " 예정": " due"
 }

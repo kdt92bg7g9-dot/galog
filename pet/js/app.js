@@ -531,6 +531,20 @@ function renderTopbar() {
 }
 
 let lastRenderRoute = null;
+/* 홈 화면 위젯 요약(2026-11-25, datasmith-widget.js — 앱 안에서만): 지금 고른 아이의 오늘 밥 · 산책 · 대변 횟수와 다가오는 접종. 숫자 · 날짜 · 아이 이름 · 접종 이름만 */
+function petWidgetSnap() {
+  if (!window.DS_WIDGET) { if (!petWidgetSnap.w) { petWidgetSnap.w = 1; setTimeout(petWidgetSnap, 2000); } return; }
+  if (!DS_WIDGET.on() || PREVIEW || !S || !S.onboarded || !S.pet) return;
+  const t0 = new Date(); t0.setHours(0, 0, 0, 0);
+  const today = x => { const d = new Date(x); return !isNaN(d) && d >= t0; };
+  const meal = (S.logs || []).filter(l => today(l.ts) && /^(사료|습식|수제)$/.test(l.type || '사료')).length;
+  const walk = (S.walks || []).filter(w => today(w.start || w.ts)).length;
+  const poop = (S.poops || []).filter(p => today(p.ts)).length;
+  const up = [];
+  (S.vax || []).forEach(v => { try { const st = vaxStatus(v); if (st.days <= 60) up.push({ dd: st.days, t: (S.pet.name ? S.pet.name + ' ' : '') + v.name + ' 접종', go: 'pet' }); } catch (e) {} });
+  up.sort((a, b) => a.dd - b.dd);
+  DS_WIDGET.put('pet', { name: S.pet.name || '', meal, walk, poop, up: up.slice(0, 3) });
+}
 function render() {
   try { ensurePets(); } catch (e) {}
   const keepY = window.scrollY || 0, sameRoute = lastRenderRoute === S.route; lastRenderRoute = S.route;   // 저장·불러오기 뒤 다시 그려도 보던 자리를 지켜요(화면을 옮길 때만 맨 위로)
@@ -558,6 +572,7 @@ function render() {
   else v.innerHTML = (window.PetSoft && PetSoft.grSet ? PetSoft.grSet() : '') + viewProfile();   /* 2026-11-25 리디자인: 설정 맨 위 그림 카드 */
   v.classList.remove('fade-in'); void v.offsetWidth; v.classList.add('fade-in');
   window.scrollTo({ top: sameRoute ? keepY : 0, behavior: 'instant' });
+  try { petWidgetSnap(); } catch (e) {}
   if (window.WalkParty && document.getElementById('wpFeed')) window.WalkParty.mountFeed();
   if (window.WalkGps) window.WalkGps.tick();
   save();
