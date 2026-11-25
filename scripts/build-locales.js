@@ -302,6 +302,8 @@ fs.copyFileSync(path.join(ROOT, 'manifest.webmanifest'), path.join(SITE, 'manife
 fs.writeFileSync(path.join(SITE, 'robots.txt'), 'User-agent: *\nAllow: /\n');
 // 광고 계정 확인용(사이트 주인 확인) — 쿠키 · 바깥 코드 없음. 광고 코드는 처리방침 개정 시행 뒤에만 넣는다
 fs.writeFileSync(path.join(SITE, 'ads.txt'), 'google.com, pub-5981177792420710, DIRECT, f08c47fec0942fa0\n');
+// 앱 광고(AdMob) 확인용 — 장터에 적은 개발자 사이트(galog.kr) 맨 위에 있어야 함(2026-11-26)
+fs.writeFileSync(path.join(SITE, 'app-ads.txt'), 'google.com, pub-5981177792420710, DIRECT, f08c47fec0942fa0\n');
 
 /* ---------- 4) /en 에 한글이 남았는지 ---------- */
 const left = [];
