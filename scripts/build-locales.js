@@ -208,7 +208,7 @@ for (const f of walk(EN)) {
     if (v == null) { (missing[rel] = missing[rel] || []).push(s.raw); out += s.raw; continue; }
     if (s.kind === 'js-str' || s.kind === 'css-str') v = fitQuote(v, s.quote);
     else if (s.kind === 'js-q' && s.quote && s.quote !== '`') { let o = 0; v = fitQuote(v.replace(/"/g, () => (o++ % 2 ? '\u201D' : '\u201C')), s.quote); } // 긴 문자열 조각: 안쪽이 JSON 일 수 있어 곧은 큰따옴표는 둥근 따옴표로
-    else if (s.kind === 'js-tpl' || s.kind === 'js-q') v = fitQuote(v, '`');
+    else if (s.kind === 'js-tpl' || s.kind === 'js-q') { if (!/(^|[^\\])`/.test(s.raw)) v = fitQuote(v, '`'); }   // 조각 안에 겹친 템플릿의 ` 가 이미 있으면(코드) 번역에서도 그대로 둠(2026-11-25 — 막으면 문법이 깨짐)
     else if (s.kind === 'html-attr') v = v.replace(/"/g, '&quot;');
     out += v;
     applied++;

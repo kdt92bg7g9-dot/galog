@@ -1,3 +1,7 @@
+## v3.53.481 — A fresh welcome page (2026-11-25)
+
+- The Galog welcome page has a new look, showing how ledger, pets, and baby records come together as one home's day.
+
 ## v3.53.480 — English screens (2026-11-25)
 
 - The ledger, pets, baby, and help are now available in English. On your first visit we ask once, “Korean · English,” and you can change it anytime in Account.

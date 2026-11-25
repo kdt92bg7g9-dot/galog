@@ -5,216 +5,125 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="google-adsense-account" content="ca-pub-5981177792420710">
-<title>가록 — 우리 집 살림과 아이의 하루를 한곳에</title>
-<meta name="description" content="돈은 장부에, 반려동물과 아기의 하루는 돌봄에. 따로 보이던 기록이 한 계정 안에서 이어집니다. 가족과는 필요한 만큼만 함께 씁니다.">
+<title>가록 — 우리 집 하루를 한곳에</title>
+<meta name="description" content="돈 쓴 일도, 반려동물과 아이를 돌본 일도. 한 줄만 쓰면 가록이 기억하고 알려 드립니다. 가족과는 필요한 만큼만 함께 씁니다.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="가록">
-<meta property="og:title" content="가록 — 우리 집 살림과 아이의 하루를 한곳에">
+<meta property="og:title" content="가록 — 우리 집 하루를 한곳에">
 <meta property="og:description" content="돈은 장부에, 반려동물과 아기의 하루는 돌봄에. 따로 보이던 기록이 한 계정 안에서 이어집니다.">
 <meta property="og:image" content="/og.png">
 <meta name="theme-color" content="#F3EEE3">
 <link rel="icon" href="/favicon.ico?v=b5bffeae9e">
 <link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.min.css?v=80e2dfd22f">
 <style>
-/* 가록 소개 첫 화면(2026-11-20 대표 「저 사이트를 메인으로」) — 로그인 전 첫 화면. 색은 장부와 같은 한지 · 먹 · 인주 */
-:root{--bg:#F3EEE3;--surf:#FBF8F2;--ink:#1F1B16;--ink2:#3A332B;--mid:#685F56;--hair:rgba(31,27,22,.12);--hair2:rgba(31,27,22,.28);--acc:#A8432F;--acc-d:#8C3524;--on:#FFFDF8;--fam:#3C5A73;--store:#8A6416;--care:#A8432F;--give:#8C4A5E}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;-webkit-font-smoothing:antialiased;word-break:keep-all}
-/* 글꼴은 하나(Pretendard)로 통일(2026-11-20 대표 「미니멀하고 깔끔한 걸로 하나로」) — 제목도 같은 글꼴, 굵기 · 자간으로만 구분. 로고는 글자가 아니라 로고 그림 */
-a{color:var(--acc)}a:hover{color:var(--acc-d)}
-.wrap{max-width:1180px;margin:0 auto;padding-left:24px;padding-right:24px}
-.serif{font-family:inherit;font-weight:700;letter-spacing:-.03em}
-button,input,select,textarea{font:inherit}
-.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:22px;padding-bottom:22px}
-.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
-.mark{display:block;height:34px;width:auto}
-.brand b{font-size:20px;letter-spacing:-.3px}
-.nav{display:flex;align-items:center;gap:24px;flex-wrap:wrap;font-size:15px}
-.nav a{color:var(--ink2);text-decoration:none}
-.nav a.go{background:var(--ink);color:var(--surf);padding:12px 20px;border-radius:999px;font-weight:700;min-height:44px;display:inline-flex;align-items:center}
-.hero{display:flex;flex-wrap:wrap;align-items:center;gap:56px;padding-top:48px;padding-bottom:88px}
-.hero .t{flex:999 1 480px;min-width:0;display:flex;flex-direction:column;gap:22px}
-.chip{align-self:flex-start;font-size:14px;font-weight:700;color:var(--acc);background:rgba(168,67,47,.10);padding:7px 14px;border-radius:999px}
-h1{margin:0;font-weight:700;font-size:clamp(36px,5vw,60px);line-height:1.22;letter-spacing:-1.2px}
-.lead{margin:0;font-size:18px;line-height:1.75;color:var(--ink2);max-width:520px}
-.btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
-.btn{text-decoration:none;padding:16px 28px;border-radius:16px;font-weight:700;font-size:17px;min-height:52px;display:inline-flex;align-items:center}
-.btn.p{background:var(--acc);color:var(--on)}.btn.p:hover{background:var(--acc-d);color:var(--on)}
-.btn.g{background:var(--surf);color:var(--ink);border:1px solid var(--hair2)}
-.phone{flex:1 1 340px;min-width:0;display:flex;justify-content:center}
-.ph{width:340px;max-width:100%;background:var(--surf);border-radius:34px;border:1px solid var(--hair);box-shadow:0 30px 60px -30px rgba(31,27,22,.35);padding:22px 18px;display:flex;flex-direction:column;gap:14px}
-.row{display:flex;justify-content:space-between;align-items:center}
-.logo2{font-weight:800;font-size:22px;letter-spacing:2px}
-.seg{display:flex;gap:4px;background:rgba(168,67,47,.06);border:1px solid var(--hair);border-radius:14px;padding:4px;font-size:13px;font-weight:700}
-.seg span{flex:1;text-align:center;padding:8px 0;color:var(--mid)}
-.seg span.on{background:var(--surf);color:var(--ink);border-radius:10px;box-shadow:inset 0 0 0 1.5px var(--acc)}
-.sum{background:var(--bg);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
-.sum .k{font-size:13px;color:var(--mid)}.sum b{font-size:30px;letter-spacing:-.5px}
-.bar{display:flex;height:10px;border-radius:6px;overflow:hidden}
-.leg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;font-size:12px;color:var(--ink2)}
-.li{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--hair)}.li:last-child{border-bottom:0}
-.bd{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
-.li .x{flex:1;display:flex;flex-direction:column;min-width:0}.li .x b{font-size:14px}.li .x span{font-size:12px;color:var(--mid)}
-.dark{background:var(--ink);color:var(--surf)}
-.one{display:flex;flex-wrap:wrap;gap:48px;align-items:center;padding-top:80px;padding-bottom:80px}
-.one .a{flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:16px}
-.one .b{flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:12px}
-.kick{font-size:14px;font-weight:700;letter-spacing:1px}
-h2{margin:0;font-size:clamp(28px,3.6vw,42px);line-height:1.3}
-.dark p{margin:0;font-size:17px;line-height:1.75;color:rgba(251,248,242,.78)}
-.inp{display:flex;align-items:center;gap:10px;background:var(--surf);color:var(--ink);border-radius:20px;padding:8px 8px 8px 20px}
-.inp span{flex:1;font-size:18px}.inp b{background:var(--acc);color:var(--on);border-radius:14px;padding:12px 20px}
-.fill{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.fill div{background:rgba(251,248,242,.08);border:1px solid rgba(251,248,242,.18);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:4px}
-.fill span{font-size:12px;color:rgba(251,248,242,.6)}.fill b{font-size:18px}
-.ex{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;color:rgba(251,248,242,.85)}
-.ex span{border:1px solid rgba(251,248,242,.25);border-radius:999px;padding:8px 14px}
-.mid{text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:96px;padding-bottom:40px}
-.two{display:flex;flex-wrap:wrap;gap:24px;padding-top:24px;padding-bottom:96px}
-.svc{flex:1 1 440px;min-width:0;background:var(--surf);border:1px solid var(--hair);border-radius:28px;padding:36px;display:flex;flex-direction:column;gap:18px}
-.svc h3{margin:0;font-size:26px;line-height:1.35;letter-spacing:-.4px}
-.tag{font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px}
-.svc ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.svc li{background:var(--bg);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:4px}
-.svc li span{font-size:14px;color:var(--mid)}
-.svc .grp{font-size:13px;font-weight:800;letter-spacing:.06em;color:var(--care);margin-bottom:-6px}
-.book{display:flex;flex-wrap:wrap;align-items:center;gap:48px}.book .t{flex:1 1 360px;display:flex;flex-direction:column;gap:14px}.book .t p{margin:0;font-size:17px;line-height:1.75;color:var(--ink2)}
-.pages{flex:1 1 360px;display:flex;justify-content:center;gap:0;perspective:900px}.pg{width:150px;height:212px;background:var(--surf);border:1px solid var(--hair);border-radius:6px;box-shadow:0 22px 40px -26px rgba(31,27,22,.45);padding:16px 14px;display:flex;flex-direction:column;gap:8px;font-size:10px;color:var(--mid)}
-.pg:nth-child(1){transform:rotate(-5deg) translateX(18px)}.pg:nth-child(2){transform:translateY(-10px);z-index:1}.pg:nth-child(3){transform:rotate(5deg) translateX(-18px)}
-@media (max-width:720px){.pages{flex-basis:100%}.pg{width:30%;max-width:118px;height:auto;aspect-ratio:148/210;padding:10px 9px;font-size:8.5px;gap:5px}.pg b{font-size:11px!important}.pg:nth-child(1){transform:rotate(-5deg) translateX(10px)}.pg:nth-child(3){transform:rotate(5deg) translateX(-10px)}}
-.pg b{font-size:13px;color:var(--ink)}.pg i{display:block;flex:1;border-radius:4px;background:linear-gradient(160deg,rgba(168,67,47,.14),rgba(60,90,115,.14))}.pg .d{color:var(--acc);font-weight:800;letter-spacing:.04em}
-.tog{background:var(--surf);border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
-.tog .in{padding-top:88px;padding-bottom:88px;display:flex;flex-direction:column;gap:40px}
-.tog p{margin:0;font-size:17px;line-height:1.75;color:var(--ink2)}
-.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-.three div{border-radius:24px;padding:28px;background:var(--bg);display:flex;flex-direction:column;gap:10px}
-.three .h{display:flex;align-items:center;gap:8px;font-weight:700}.three .h i{width:10px;height:10px;border-radius:50%}
-.three b{font-size:20px}.three span.d{font-size:15px;line-height:1.7;color:var(--ink2)}
-.end{display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center;padding-top:104px;padding-bottom:104px}
-.end .mark{height:72px}
-.end p{margin:0;font-size:17px;color:var(--ink2);line-height:1.7}
-.foot{border-top:1px solid var(--hair)}
-.foot .in{padding-top:32px;padding-bottom:44px;display:flex;flex-wrap:wrap;gap:16px 28px;justify-content:space-between;font-size:14px;color:var(--mid)}
-.foot a{color:var(--mid)}.foot .ls{display:flex;gap:20px;flex-wrap:wrap}
-@media (max-width:720px){.three{grid-template-columns:1fr}.fill{grid-template-columns:repeat(3,minmax(0,1fr))}.svc{padding:26px}.svc ul{grid-template-columns:1fr 1fr}.nav{gap:16px}.nav a:not(.go){display:none}.hero{padding-top:20px;gap:40px}}
-
-/* 장부 · 돌봄 이어짐(2026-11-20 대표 「연동되어 있다는 걸 표현하는 란」) */
-.lnk{padding-top:8px;padding-bottom:96px;display:flex;flex-direction:column;gap:28px}
-.lnk .hd{display:flex;flex-direction:column;gap:12px;text-align:center;align-items:center}
-.lnk .hd p{margin:0;font-size:17px;line-height:1.75;color:var(--ink2);max-width:620px;word-break:keep-all}
-.flows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.fl{background:var(--surf);border:1px solid var(--hair);border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:14px}
-.fl .ends{display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr);align-items:center;gap:8px}
-.fl .end2{background:var(--bg);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
-.fl .end2 small{font-size:12px;font-weight:800;letter-spacing:.04em}
-.fl .end2 b{font-size:15px;line-height:1.4;word-break:keep-all}
-.fl .end2 span{font-size:13px;color:var(--mid);word-break:keep-all}
-.fl .ar{position:relative;height:2px;background:var(--hair2);border-radius:2px}
-.fl .ar::after{content:"";position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left:7px solid var(--hair2)}
-.fl .ar i{position:absolute;top:-3px;left:0;width:8px;height:8px;border-radius:50%;background:var(--acc);animation:flow 2.2s cubic-bezier(.5,0,.5,1) infinite}
-@keyframes flow{0%{transform:translateX(0);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateX(44px);opacity:0}}
-.fl p{margin:0;font-size:14.5px;line-height:1.65;color:var(--ink2);word-break:keep-all}
-.lnk .nt{margin:0;text-align:center;font-size:14px;color:var(--mid);line-height:1.7;word-break:keep-all}
-@media (max-width:720px){.flows{grid-template-columns:1fr}.fl{padding:18px}.fl .ends{grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr);gap:6px}.fl .end2{padding:11px 12px}.fl .end2 b{font-size:14.5px}.fl .end2 span{font-size:12.5px}@keyframes flow{0%{transform:translateX(0);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateX(24px);opacity:0}}}
-@media (prefers-reduced-motion:reduce){.fl .ar i{animation:none;left:40%}}
-/* ── 움직임(2026-11-20 대표 「애니메이션 효과도 기깔나게」) — translate · scale · opacity 만, 「동작 줄이기」면 모두 끔 ── */
-@keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
-@keyframes floaty{0%,100%{transform:translateY(0) rotate(-1.2deg)}50%{transform:translateY(-14px) rotate(.6deg)}}
-@keyframes pop{0%{opacity:0;transform:scale(.6)}70%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
-@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@keyframes blink{50%{opacity:0}}
-@keyframes marq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-@keyframes inkdot{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
-@keyframes sheen{from{transform:translateX(-120%) skewX(-18deg)}to{transform:translateX(220%) skewX(-18deg)}}
-.js .rv{opacity:0;transform:translateY(34px);transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1)}
-.js .rv.on-v{opacity:1;transform:none}
-.js .rv.d1{transition-delay:.08s}.js .rv.d2{transition-delay:.16s}.js .rv.d3{transition-delay:.24s}.js .rv.d4{transition-delay:.32s}.js .rv.d5{transition-delay:.4s}.js .rv.d6{transition-delay:.48s}
-.js .hero .t>*{opacity:0;animation:rise .95s cubic-bezier(.2,.8,.2,1) forwards}
-.js .hero .t>*:nth-child(1){animation-delay:.05s}.js .hero .t>*:nth-child(2){animation-delay:.18s}.js .hero .t>*:nth-child(3){animation-delay:.36s}.js .hero .t>*:nth-child(4){animation-delay:.52s}
-.js .ph{opacity:0;animation:rise 1.1s .3s cubic-bezier(.2,.8,.2,1) forwards}
-.ph-float{animation:floaty 7s ease-in-out 1.4s infinite}
-.bar span{transform-origin:left;transform:scaleX(0)}
-.bar.go span{animation:grow .9s cubic-bezier(.2,.8,.2,1) forwards}
-.bar.go span:nth-child(2){animation-delay:.12s}.bar.go span:nth-child(3){animation-delay:.24s}.bar.go span:nth-child(4){animation-delay:.36s}
-.js .ph .li{opacity:0;transform:translateX(24px);transition:opacity .6s,transform .6s cubic-bezier(.2,.8,.2,1)}
-.js .ph .li.on-v{opacity:1;transform:none}
-.seg span.on{transition:transform .3s}
-.caret{display:inline-block;width:2px;height:1.1em;background:var(--acc);vertical-align:-3px;margin-left:2px;animation:blink 1s steps(1) infinite}
-.js .fill div{opacity:.25;transform:translateY(10px) scale(.96);transition:opacity .45s,transform .5s cubic-bezier(.2,.8,.2,1),background .5s}
-.js .fill div.on{opacity:1;transform:none;background:rgba(232,183,169,.16)}
-.inp b{transition:transform .2s}.inp b.press{transform:scale(.92)}
-.ex{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-.ex .tr{display:flex;gap:8px;width:max-content;animation:marq 22s linear infinite}
-.ex .tr span{white-space:nowrap}
-.svc,.three div{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
-.svc:hover{transform:translateY(-6px);box-shadow:0 28px 50px -30px rgba(31,27,22,.35)}
-.three div:hover{transform:translateY(-4px)}
-.svc li{transition:transform .25s}.svc li:hover{transform:scale(1.03)}
-.three .h i{animation:inkdot 2.4s ease-in-out infinite}
-.btn{position:relative;overflow:hidden;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
-.btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.97)}
-.btn.p::after{content:"";position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);transform:translateX(-120%) skewX(-18deg);animation:sheen 3.6s 2s ease-in-out infinite}
-.js .end .mark{opacity:0}.js .end.on-v .mark{animation:pop .9s cubic-bezier(.2,.8,.2,1) forwards}
-.topbar{position:sticky;top:0;z-index:5;transition:background .3s,box-shadow .3s}
-.topbar.scr{background:rgba(243,238,227,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 1px 0 var(--hair)}
-.prog{position:fixed;left:0;top:0;height:3px;width:100%;background:var(--acc);transform-origin:left;transform:scaleX(0);z-index:9}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js .rv,.js .hero .t>*,.js .ph,.js .ph .li,.js .fill div,.js .end .mark{opacity:1!important;transform:none!important}.bar span{transform:none!important}.ex .tr{animation:none}}
-
-/* 2026-11-20 대표 「글씨가 많아서 시각화 · 모바일 최적화」: 글 대신 그림 칸, 휴대폰 맞춤 */
-.topbar{background:var(--bg)}
-.ic{width:24px;height:24px;flex:none}
-.js .hero .t>*:nth-child(5){animation-delay:.66s}
-.trio{display:flex;align-items:stretch;gap:6px;margin-top:2px;max-width:560px}
-.trio span{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 6px;border-radius:18px;background:var(--surf);border:1px solid var(--hair);text-align:center}
-.trio span .ic{color:var(--acc);width:26px;height:26px}.trio span:nth-child(3) .ic{color:var(--give)}.trio span:nth-child(5) .ic{color:var(--fam)}
-.trio b{font-size:15px}.trio small{font-size:12px;color:var(--mid);word-break:keep-all}
-.trio>i{align-self:center;width:10px;height:2px;background:var(--hair2);border-radius:2px;flex:none}
-.svc ul.tl{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.svc ul.tl li{align-items:center;text-align:center;gap:8px;padding:16px 8px}
-.svc ul.tl li .ic{width:30px;height:30px;padding:9px;box-sizing:content-box;border-radius:50%;background:var(--surf);color:var(--acc)}
-.svc ul.tl li b{font-size:14px;line-height:1.35;word-break:keep-all}
-#care ul.tl li .ic{color:var(--care)}
-.steps{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.steps span{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;background:var(--surf);border:1px solid var(--hair);font-size:14px}
-.steps span .ic{color:var(--acc);width:20px;height:20px}
-.steps>i{width:14px;height:2px;background:var(--hair2);border-radius:2px}
-.lnk .nt .ic{width:16px;height:16px;color:var(--mid);vertical-align:-3px;margin-right:6px}
-h1,h2{word-break:keep-all;text-wrap:balance}
-.svc ul.tl.q4{grid-template-columns:repeat(4,minmax(0,1fr))}
-.three div{align-items:flex-start}
-.three .av{display:grid;place-items:center;width:52px;height:52px;border-radius:16px}.three .av .ic{width:26px;height:26px}
-.three .who{display:flex;gap:4px;margin-top:2px}.three .who em{width:14px;height:14px;border-radius:50%;opacity:.75;border:2px solid var(--bg)}
-@media (max-width:720px){
-  .wrap{padding-left:20px;padding-right:20px}
-  .top{padding-top:12px;padding-bottom:12px}
-  .mark{height:28px}.end .mark{height:56px}.brand b{font-size:18px}
-  .nav a.go{padding:10px 16px;min-height:42px;font-size:14px}
-  .hero{padding-top:12px;padding-bottom:56px;gap:36px}
-  .hero .t{gap:16px}
-  h1{font-size:clamp(30px,8.6vw,40px);letter-spacing:-1px}
-  .lead{font-size:16.5px;line-height:1.65}
-  .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
-  .btn{justify-content:center;padding:14px 10px;font-size:16px;text-align:center;word-break:keep-all}
-  .one{padding-top:56px;padding-bottom:56px;gap:28px}
-  .dark p{font-size:16px}
-  .mid{padding-top:64px;padding-bottom:20px}
-  h2{font-size:clamp(25px,7vw,32px)}
-  .two{padding-bottom:56px;gap:16px}
-  .svc{padding:22px 16px;border-radius:24px;gap:14px}.svc h3{font-size:21px}
-  .svc ul.tl{gap:8px}.svc ul.tl.q4{grid-template-columns:repeat(2,minmax(0,1fr))}.svc ul.tl li{padding:14px 4px}.svc ul.tl li b{font-size:13px}
-  .lnk{padding-bottom:56px;gap:18px}
-  .book{gap:28px}#book{padding-top:56px!important}
-  .steps>i{display:none}.steps{gap:8px}.steps span{padding:9px 12px;font-size:13.5px}
-  .tog .in{padding-top:56px;padding-bottom:56px;gap:24px}
-  .three{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-  .three div{padding:16px 10px;border-radius:18px;align-items:center;text-align:center;gap:8px}
-  .three .h{font-size:13px}.three b{font-size:14px;line-height:1.35;word-break:keep-all}
-  .three .av{width:44px;height:44px;border-radius:14px}
-  .end{padding-top:64px;padding-bottom:64px;gap:16px}
-  .end .btn{width:100%;max-width:340px}
-}
-@media (max-width:380px){.trio small{display:none}.btns{grid-template-columns:1fr}}
+/* 가록 소개 첫 화면 — 2026-11-25 리디자인(가록 리디자인 시안 모양: 한지 바탕 · 그림 먼저 · 서비스 색 칸 · 큰 숫자 · 흐름 그래프 · 순위 막대 · 오늘 요약 4칸 + 타임라인) */
+:root{--bg:#F3EEE3;--surf:#FBF8F2;--ink:#1F1B16;--ink2:#3A332B;--mid:#685F56;--hair:rgba(31,27,22,.10);--hair2:rgba(31,27,22,.22);--acc:#A8432F;--acc-d:#8C3524;--soft:#F0E2DB;--pet:#3C5A73;--baby:#8A4A5C;--plan:#7A6A1E;--ok:#2F6B4F;--on:#FFFDF8}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;-webkit-font-smoothing:antialiased;word-break:keep-all;letter-spacing:-.015em}
+a{color:inherit}.wrap{max-width:1160px;margin:0 auto;padding-left:22px;padding-right:22px}
+.ic{width:22px;height:22px;flex:none}
+.topbar{position:sticky;top:0;z-index:20;transition:background .2s,box-shadow .2s}.topbar.scr{background:rgba(243,238,227,.92);backdrop-filter:blur(10px);box-shadow:0 1px 0 var(--hair)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:16px;padding-bottom:16px}
+.brand{display:flex;align-items:center;text-decoration:none}.brand img{height:34px;width:auto;display:block}
+.nav{display:flex;align-items:center;gap:22px;font-size:15px}.nav a{text-decoration:none;color:var(--ink2)}
+.go{background:var(--ink);color:var(--on)!important;padding:11px 20px;border-radius:999px;font-weight:700;min-height:44px;display:inline-flex;align-items:center}
+.prog{position:fixed;left:0;top:0;height:3px;width:100%;background:var(--acc);transform-origin:0 50%;transform:scaleX(0);z-index:30}
+h1,h2,h3{margin:0;letter-spacing:-.035em}
+.kick{display:inline-flex;align-self:flex-start;gap:8px;align-items:center;font-size:14px;font-weight:800;color:var(--acc);background:var(--soft);padding:7px 14px;border-radius:999px}
+.kick i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.sec{padding-top:88px;padding-bottom:20px}.sec>.hd{display:flex;flex-direction:column;gap:14px;margin-bottom:30px;max-width:640px}
+.sec h2{font-size:clamp(30px,4.2vw,46px);font-weight:800;line-height:1.2}.sec h2 em{font-style:normal;color:var(--acc)}
+.sec .hd p{margin:0;font-size:17px;color:var(--mid);line-height:1.6}
+.card{background:var(--surf);border-radius:26px;box-shadow:0 1px 2px rgba(31,27,22,.05),0 16px 36px -22px rgba(31,27,22,.25)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 26px;border-radius:999px;font-weight:800;font-size:17px;text-decoration:none}
+.btn.p{background:var(--acc);color:var(--on)}.btn.p:hover{background:var(--acc-d)}.btn.g{background:var(--surf);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--hair2)}
+/* 첫 화면 */
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;padding-top:28px;padding-bottom:40px}
+.hero .t{display:flex;flex-direction:column;gap:22px}
+.hero h1{font-size:clamp(38px,5.4vw,64px);font-weight:800;line-height:1.16}.hero h1 em{font-style:normal;color:var(--acc)}
+.lead{margin:0;font-size:18px;line-height:1.65;color:var(--ink2);max-width:500px}
+.svc3{display:flex;gap:10px;flex-wrap:wrap}.svc3 span{display:inline-flex;align-items:center;gap:9px;padding:8px 14px 8px 8px;border-radius:999px;background:var(--surf);font-weight:800;font-size:15px;box-shadow:0 1px 2px rgba(31,27,22,.06)}
+.svc3 b{width:32px;height:32px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;color:var(--on)}.svc3 b .ic{width:18px;height:18px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.phone{justify-self:center;width:min(380px,100%);background:var(--ink);border-radius:46px;padding:10px;box-shadow:0 40px 80px -40px rgba(31,27,22,.55)}
+.scr{background:var(--bg);border-radius:37px;padding:20px 16px 18px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.scr .hd2{display:flex;justify-content:space-between;align-items:center}.scr .hd2 img{height:24px}.scr .hd2 i{width:30px;height:30px;border-radius:50%;background:var(--surf);box-shadow:inset 0 0 0 1.5px var(--hair2)}
+.scr h4{margin:2px 0 0;font-size:19px;letter-spacing:-.03em}.scr .sub{font-size:12px;color:var(--mid)}
+.t4{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.t4 div{border-radius:14px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;background:color-mix(in srgb,var(--c) 14%,var(--surf))}
+.t4 .ic{width:17px;height:17px;color:var(--c)}.t4 b{font-size:14px;color:var(--c);white-space:nowrap}.t4 small{font-size:10.5px;color:var(--mid)}
+.up{background:var(--surf);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.up .r{display:flex;align-items:center;gap:8px;font-size:12.5px}.up .r span:nth-child(2){flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.up .r em{font-style:normal;color:var(--mid);font-size:11px}
+.dd{font-size:10.5px;font-weight:800;color:var(--acc);background:var(--soft);border-radius:7px;padding:3px 7px;min-width:36px;text-align:center}
+.ql{background:var(--acc);border-radius:20px;padding:13px;display:flex;flex-direction:column;gap:9px;color:var(--on)}
+.ql .in{display:flex;gap:6px;background:var(--surf);border-radius:13px;padding:5px}.ql .in span{flex:1;color:var(--ink);font-size:14px;padding:9px 8px}.ql .in b{background:var(--ink);color:var(--on);border-radius:9px;padding:0 14px;display:flex;align-items:center;font-size:13px}
+/* 세 가지 기록 */
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.svc{padding:26px;display:flex;flex-direction:column;gap:16px}
+.svc .h{display:flex;align-items:center;gap:12px}.svc .h b{width:48px;height:48px;border-radius:16px;display:flex;align-items:center;justify-content:center;color:var(--on)}.svc .h b .ic{width:24px;height:24px}
+.svc h3{font-size:22px;font-weight:800}.svc p{margin:0;color:var(--mid);font-size:15px;line-height:1.55}
+.chips{display:flex;flex-wrap:wrap;gap:7px}.chips span{font-size:13.5px;font-weight:700;padding:7px 12px;border-radius:999px;background:color-mix(in srgb,var(--c) 10%,var(--surf));color:var(--c)}
+/* 한 줄 기록 */
+.one{background:var(--acc);color:var(--on);border-radius:34px;padding:44px;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.one h2{font-size:clamp(30px,4vw,44px);font-weight:800;line-height:1.2}.one p{margin:14px 0 0;font-size:17px;line-height:1.6;opacity:.9}
+.demo{display:flex;flex-direction:column;gap:12px}
+.inp{display:flex;gap:8px;background:var(--surf);border-radius:18px;padding:7px}.inp>span{flex:1;color:var(--ink);font-size:18px;padding:12px 12px;display:flex;align-items:center}
+.inp>b{background:var(--ink);color:var(--on);border-radius:13px;padding:0 22px;display:flex;align-items:center;font-size:16px;transition:transform .15s}.inp>b.press{transform:scale(.92)}
+.caret{display:inline-block;width:2px;height:20px;background:var(--acc);margin-left:2px;animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
+.fill{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.fill div{background:rgba(255,253,248,.14);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;transition:background .3s,transform .3s}
+.fill div span{font-size:12px;opacity:.8}.fill div b{font-size:19px}.fill div.on{background:var(--surf);color:var(--ink);transform:translateY(-2px)}
+.ways{display:flex;flex-wrap:wrap;gap:8px}.ways span{font-size:13.5px;font-weight:700;background:rgba(255,253,248,.16);padding:8px 13px;border-radius:999px}
+/* 그림으로 */
+.vis{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:16px}
+.vc{padding:24px;display:flex;flex-direction:column;gap:12px}.vc .k{font-size:14px;color:var(--mid);font-weight:700}
+.big{font-size:38px;font-weight:800;letter-spacing:-.04em}.tag{align-self:flex-start;font-size:12.5px;font-weight:800;color:var(--acc);background:var(--soft);padding:5px 10px;border-radius:9px}
+.rk{display:flex;flex-direction:column;gap:12px}.rk div{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;font-size:14px;font-weight:700}
+.rk i{grid-column:2/4;height:9px;border-radius:9px;background:#EEE7DB;overflow:hidden}.rk i u{display:block;height:100%;border-radius:9px;background:var(--c);width:0;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.on-v .rk i u{width:var(--w)}
+.hm{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.hm i{aspect-ratio:1;border-radius:7px;background:color-mix(in srgb,var(--acc) var(--p),#EEE7DB)}
+.ring{display:flex;align-items:center;gap:16px}.ring svg{width:92px;height:92px;flex:none}.ring b{font-size:24px}
+/* 돌봄 */
+.care{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tl{display:flex;flex-direction:column;gap:9px}.tl .e{display:grid;grid-template-columns:44px 30px 1fr;gap:8px;align-items:center}
+.tl .e small{font-size:12px;color:var(--mid);text-align:right}.tl .e i{width:30px;height:30px;border-radius:50%;background:var(--c);display:flex;align-items:center;justify-content:center;color:var(--on)}.tl .e i .ic{width:15px;height:15px}
+.tl .e span{background:color-mix(in srgb,var(--c) 9%,var(--surf));border-radius:13px;padding:10px 12px;font-size:14px;font-weight:700}.tl .e span em{display:block;font-style:normal;font-weight:500;font-size:12px;color:var(--mid);margin-top:2px}
+/* 함께 · 큰일 */
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.bar{height:12px;border-radius:12px;background:#EEE7DB;overflow:hidden}.bar u{display:block;height:100%;background:var(--c);width:0;border-radius:12px;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}.on-v .bar u{width:var(--w)}
+.dots{display:flex;gap:6px}.dots i{width:16px;height:16px;border-radius:50%;background:#DED6C9}.dots i.y{background:var(--ok)}.dots i.n{background:var(--acc)}
+.who{display:flex;flex-direction:column;gap:8px}.who div{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700}.who div b{margin-left:auto;color:var(--ok)}
+.av{width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;background:var(--soft);color:var(--acc)}
+/* 알림 */
+.nt{display:flex;flex-direction:column;gap:10px;max-width:640px}
+.nt div{display:flex;gap:12px;align-items:flex-start;padding:16px 18px}.nt div i{width:9px;height:9px;border-radius:50%;background:var(--c);margin-top:7px;flex:none}
+.nt b{font-size:15.5px;line-height:1.45}.nt small{display:block;color:var(--mid);font-size:13px;margin-top:4px}
+.ntw{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.tour{position:relative;padding:22px;overflow:hidden}.tour .dim{position:absolute;inset:0;background:rgba(20,16,12,.42)}
+.tour .ring2{position:absolute;width:86px;height:86px;border-radius:50%;border:3px solid var(--acc);box-shadow:0 0 0 6px rgba(168,67,47,.25);right:18px;top:40px;animation:pu 1.6s ease-in-out infinite}@keyframes pu{50%{transform:scale(1.08)}}
+.tour .bb{position:relative;margin-top:96px;background:var(--surf);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px}.tour .bb small{color:var(--acc);font-weight:800;font-size:12px}.tour .bb b{font-size:15px}
+.tour .bb div{display:flex;gap:8px;justify-content:flex-end}.tour .bb div span{font-size:13px;font-weight:700;padding:7px 12px;border-radius:999px;background:var(--bg)}.tour .bb div span.n{background:var(--acc);color:var(--on)}
+/* 이어짐 */
+.flows{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.fl{padding:18px 20px;display:grid;grid-template-columns:1fr 24px 1fr;gap:10px;align-items:center}
+.fl small{display:block;font-size:12px;font-weight:800;color:var(--c)}.fl b{display:block;font-size:15px;margin-top:3px}.fl span{display:block;font-size:12.5px;color:var(--mid);margin-top:2px}
+.fl .ar{height:2px;background:var(--hair2);position:relative}.fl .ar:after{content:"";position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left-color:var(--mid)}
+.nt2{display:flex;gap:10px;align-items:center;margin-top:16px;color:var(--mid);font-size:14px}
+/* 수첩 */
+.book{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.pages{display:flex;gap:12px}.pg{flex:1;aspect-ratio:3/4;background:var(--surf);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 14px 30px -18px rgba(31,27,22,.35);font-size:12px;color:var(--mid)}
+.pg .d{font-size:11px;font-weight:800;color:var(--acc)}.pg b{font-size:15px;color:var(--ink)}.pg i{height:44%;border-radius:10px;background:linear-gradient(135deg,#EADFCF,#DCCDB8)}
+.pg:nth-child(1){transform:rotate(-3deg)}.pg:nth-child(3){transform:rotate(3deg)}
+/* 끝 */
+.end{text-align:center;display:flex;flex-direction:column;align-items:center;gap:18px;padding-top:96px;padding-bottom:84px}
+.end img{height:58px}.end h2{font-size:clamp(30px,4vw,44px);font-weight:800;line-height:1.22}.end p{margin:0;color:var(--mid);font-size:15px;line-height:1.6}
+.stores{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.stores span{font-size:14px;font-weight:800;border:1.5px solid var(--ink);border-radius:12px;padding:8px 14px}
+.foot{border-top:1px solid var(--hair);padding:26px 0 40px;font-size:14px;color:var(--mid)}.foot .in{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}.foot .ls{display:flex;gap:18px;flex-wrap:wrap}.foot a{text-decoration:none}
+/* 움직임 */
+.js .rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}.js .rv.on-v{opacity:1;transform:none}
+.js .rv.d1{transition-delay:.08s}.js .rv.d2{transition-delay:.16s}.js .rv.d3{transition-delay:.24s}
+@media (prefers-reduced-motion:reduce){.js .rv{opacity:1;transform:none;transition:none}.caret,.tour .ring2{animation:none}.rk i u,.bar u{transition:none}}
+@media (max-width:900px){.hero,.one,.ntw,.book,.care{grid-template-columns:1fr}.three,.trio,.vis{grid-template-columns:1fr}.flows{grid-template-columns:1fr}.nav a:not(.go){display:none}.one{padding:30px 22px}.sec{padding-top:64px}.phone{width:min(360px,100%)}}
+@media (max-width:420px){.fill{grid-template-columns:1fr 1fr 1fr}.fill div b{font-size:16px}.t4 b{font-size:13px}.big{font-size:32px}.end h2{font-size:28px}}
 </style>
 <!-- BETA-REMOVABLE: 베타 표시(정식 오픈 때 이 줄 삭제 — docs/BETA-REMOVAL.md) --><script id="ds-beta-js" src="/datasmith-beta.js?v=12d7468f81" defer></script>
 <link rel="stylesheet" href="/galog-screen-skin.css?v=90f246ba5d">
@@ -223,129 +132,141 @@ h1,h2{word-break:keep-all;text-wrap:balance}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-won" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l3 10 3-8 2 6 2-6 3 8 3-10"/><path d="M3 11h18"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9a7 7 0 0 1 12-4l2 2"/><path d="M18 3v4h-4"/><path d="M20 15a7 7 0 0 1-12 4l-2-2"/><path d="M6 21v-4h4"/></symbol><symbol id="i-gauge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/></symbol><symbol id="i-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0"/></symbol><symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10"/></symbol><symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></symbol><symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/></symbol><symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></symbol><symbol id="i-store" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l2-5h12l2 5M4 9h16v11H4zM9 20v-6h6v6"/></symbol><symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4M6 4h11l-2 4 2 4H6"/></symbol><symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></symbol><symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></symbol><symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol><symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></symbol><symbol id="i-paw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="11" r="1.8"/><circle cx="10" cy="6.8" r="1.8"/><circle cx="14" cy="6.8" r="1.8"/><circle cx="17.5" cy="11" r="1.8"/><path d="M12 12.5c-2.8 0-5 2.2-5 4.2 0 1.6 1.3 2.3 2.8 2.3.9 0 1.5-.4 2.2-.4s1.3.4 2.2.4c1.5 0 2.8-.7 2.8-2.3 0-2-2.2-4.2-5-4.2z"/></symbol><symbol id="i-bowl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M8 7c0-1.2 1-1.6 1-2.8M12 7c0-1.2 1-1.6 1-2.8M16 7c0-1.2 1-1.6 1-2.8"/></symbol><symbol id="i-leaf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14"/><path d="M5 19c3-4 6-7 10-9"/></symbol><symbol id="i-pill" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 14.5l9-9a3.5 3.5 0 0 1 5 5l-9 9a3.5 3.5 0 0 1-5-5zM10 10l4 4"/></symbol><symbol id="i-hosp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V8l8-4 8 4v12zM12 10v6M9 13h6"/></symbol><symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></symbol><symbol id="i-bottle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3h4v3l2 3v11H8V9l2-3z"/><path d="M8 13h8"/></symbol><symbol id="i-thermo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z"/><path d="M12 9v7"/></symbol><symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></symbol><symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16H5z"/><path d="M8 9l2 2 4-4M8 15h8"/></symbol><symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol><symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 13.5a6.5 6.5 0 0 1 4 6.5"/></symbol><symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/></symbol><symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></symbol><symbol id="i-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6M7 17H4V9h16v8h-3"/><path d="M7 14h10v7H7z"/></symbol></defs></svg>
 <div class="prog" aria-hidden="true"></div>
 <div class="topbar"><header class="wrap top">
-  <a class="brand" href="#top" aria-label="가록 처음으로"><img class="mark" src="/brand/datasmith-on-light.svg?v=a3cd412454" alt="" aria-hidden="true" width="100" height="34"><b>가록</b></a>
-  <nav class="nav" aria-label="소개 메뉴">
-    <a href="#ledger">장부</a><a href="#care">돌봄</a><a href="#book">수첩</a><a href="#together">함께 쓰기</a>
-    <a class="go" href="/login.html" data-cta>시작하기</a>
-  </nav>
+  <a class="brand" href="#top" aria-label="가록 처음으로"><img src="/brand/datasmith-on-light.svg?v=a3cd412454" alt="가록" width="100" height="34"></a>
+  <nav class="nav" aria-label="소개 메뉴"><a href="#one">한 줄 기록</a><a href="#care">돌봄</a><a href="#together">함께 쓰기</a><a class="go" href="/login.html" data-cta>시작하기</a></nav>
 </header></div>
 
 <main id="top">
 <section class="wrap hero">
   <div class="t">
-    <h1 class="serif">우리 집 살림과<br>아이의 하루를<br>한곳에 기록합니다</h1>
-    <p class="lead">돈은 장부에, 아이의 하루는 돌봄에.<br>한 계정 안에서 이어집니다.</p>
-    <div class="trio" aria-label="가록의 세 가지 기록"><span><svg class="ic" aria-hidden="true"><use href="#i-won"/></svg><b>장부</b><small>돈 · 일정</small></span><i aria-hidden="true"></i><span><svg class="ic" aria-hidden="true"><use href="#i-paw"/></svg><b>반려동물</b><small>산책 · 밥 · 병원</small></span><i aria-hidden="true"></i><span><svg class="ic" aria-hidden="true"><use href="#i-bottle"/></svg><b>육아</b><small>수유 · 성장 · 사진</small></span></div>
-    <div class="btns"><a class="btn p" href="/login.html" data-cta>가록 시작하기</a><a class="btn g" href="#oneline">어떻게 쓰는지 보기</a></div>
+    <div class="svc3" aria-label="가록의 세 가지 기록"><span><b style="background:var(--acc)"><svg class="ic" aria-hidden="true"><use href="#i-won"/></svg></b>장부</span><span><b style="background:var(--pet)"><svg class="ic" aria-hidden="true"><use href="#i-paw"/></svg></b>반려동물</span><span><b style="background:var(--baby)"><svg class="ic" aria-hidden="true"><use href="#i-bottle"/></svg></b>육아</span></div>
+    <h1>우리 집 하루를<br><em>한곳에</em> 기록합니다</h1>
+    <p class="lead">돈 쓴 일도, 아이를 돌본 일도.<br>한 줄만 쓰면 가록이 기억하고 알려 드립니다.</p>
+    <div class="btns"><a class="btn p" href="/login.html" data-cta>가록 시작하기</a><a class="btn g" href="#one">어떻게 쓰는지 보기</a></div>
   </div>
-  <div class="phone" role="img" aria-label="장부 화면 예시: 이번 달 지출과 최근 기록">
-    <div class="ph-float"><div class="ph" aria-hidden="true">
-      <div class="row"><span class="logo2">ㅈㅂ<span style="color:var(--acc)">.</span></span><span style="font-size:12px;color:var(--mid)">11월</span></div>
-      <div class="seg"><span>전체</span><span class="on">나</span><span>가족</span><span>사업</span></div>
-      <div class="sum"><span class="k">11월 내 지출</span><b data-count="1284300">₩1,284,300</b>
-        <div class="bar"><span style="width:46%;background:var(--acc)"></span><span style="width:22%;background:var(--fam)"></span><span style="width:18%;background:var(--store)"></span><span style="width:14%;background:var(--give)"></span></div>
-        <div class="leg"><span>● 고정비 ₩590,000</span><span>● 식비 ₩284,600</span><span>● 생활용품 ₩231,700</span><span>● 카페 ₩178,000</span></div>
-      </div>
-      <div>
-        <div class="li"><span class="bd" style="background:rgba(168,67,47,.12);color:var(--acc)">식</span><span class="x"><b>점심</b><span>오늘 · 식비 · 카드</span></span><b style="font-size:14px">₩9,000</b></div>
-        <div class="li"><span class="bd" style="background:rgba(60,90,115,.12);color:var(--fam)">생</span><span class="x"><b>(예시) 청소기 · 할부 1/6</b><span>어제 · 생활용품 · 카드</span></span><b style="font-size:14px">₩50,000</b></div>
-        <div class="li"><span class="bd" style="background:rgba(168,67,47,.12);color:var(--care)">반</span><span class="x"><b>사료</b><span>11/18 · 반려동물 · 계좌이체</span></span><b style="font-size:14px">₩42,000</b></div>
-      </div>
-    </div></div>
+  <div class="phone" role="img" aria-label="한눈에 보기 화면 예시: 오늘 지출 · 산책 · 수유 · 일정과 다가오는 일">
+    <div class="scr" aria-hidden="true">
+      <div class="hd2"><img src="/brand/datasmith-on-light.svg?v=a3cd412454" alt=""><span style="display:flex;gap:6px"><i></i><i></i></span></div>
+      <div><h4>한눈에 보기</h4><span class="sub">오늘 · 장부 · 반려동물 · 육아 · 일정</span></div>
+      <div class="t4"><div style="--c:var(--acc)"><svg class="ic" aria-hidden="true"><use href="#i-won"/></svg><b>₩12,000</b><small>오늘 지출</small></div><div style="--c:var(--pet)"><svg class="ic" aria-hidden="true"><use href="#i-paw"/></svg><b>42분</b><small>산책</small></div><div style="--c:var(--baby)"><svg class="ic" aria-hidden="true"><use href="#i-bottle"/></svg><b>6회</b><small>수유</small></div><div style="--c:var(--plan)"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><b>2건</b><small>오늘 일정</small></div></div>
+      <div class="ql"><b style="font-size:13px">한 줄 기록</b><div class="in"><span>점심 9,000</span><b>기록</b></div></div>
+      <div class="up"><b style="font-size:13px">다가오는 일</b>
+        <div class="r"><span class="dd">오늘</span><span>(예시) 봄이 병원 예약</span><em>일정</em></div>
+        <div class="r"><span class="dd">D-3</span><span>(예시) 대학 친구 결혼</span><em>주고받은 돈</em></div>
+        <div class="r"><span class="dd">D-10</span><span>관리비 내는 날</span><em>고정비</em></div></div>
+    </div>
   </div>
 </section>
 
-<section id="oneline" class="dark">
-  <div class="wrap one">
-    <div class="a rv">
-      <span class="kick" style="color:#E8B7A9">한 줄 기록</span>
-      <h2 class="serif">메뉴를 찾지 않아도<br>한 줄이면 됩니다</h2>
-      <p>말하듯 쓰면 알맞은 칸이 채워집니다. 저장은 확인한 뒤에 합니다.</p>
-    </div>
-    <div class="b rv d2" role="img" aria-label="한 줄 기록 예시: 점심 9,000 카드를 적으면 금액 · 분류 · 결제 수단이 채워집니다">
-      <div class="inp" aria-hidden="true"><span><span data-type>점심 9,000 카드</span><i class="caret"></i></span><b>기록</b></div>
+<section class="wrap sec">
+  <div class="hd rv"><span class="kick"><i></i>세 가지 기록</span><h2>따로 쓰던 기록이<br><em>한 집의 하루</em>로 이어집니다</h2></div>
+  <div class="three">
+    <article class="card svc rv d1" style="--c:var(--acc)"><div class="h"><b style="background:var(--acc)"><svg class="ic" aria-hidden="true"><use href="#i-won"/></svg></b><h3>장부</h3></div><p>쓴 돈부터 갚을 돈까지, 집안의 돈 흐름을 한 장부에.</p><div class="chips"><span>지출 · 수입</span><span>고정비</span><span>목표</span><span>계획</span><span>주고받은 돈</span><span>캘린더</span></div></article>
+    <article class="card svc rv d2" style="--c:var(--pet)"><div class="h"><b style="background:var(--pet)"><svg class="ic" aria-hidden="true"><use href="#i-paw"/></svg></b><h3>반려동물</h3></div><p>말하지 못하는 아이의 하루를 대신 기억해 둡니다.</p><div class="chips"><span>산책</span><span>밥 · 물</span><span>배변</span><span>투약</span><span>접종</span><span>건강 보고서</span></div></article>
+    <article class="card svc rv d3" style="--c:var(--baby)"><div class="h"><b style="background:var(--baby)"><svg class="ic" aria-hidden="true"><use href="#i-bottle"/></svg></b><h3>육아</h3></div><p>임신부터 첫걸음까지, 한 기록장에 남깁니다.</p><div class="chips"><span>수유 · 기저귀</span><span>수면</span><span>체온</span><span>성장</span><span>임신 주차</span><span>수첩</span></div></article>
+  </div>
+</section>
+
+<section id="one" class="wrap sec">
+  <div class="one rv">
+    <div><span class="kick" style="background:rgba(255,253,248,.18);color:var(--on)"><i></i>한 줄 기록</span>
+      <h2 style="margin-top:16px">메뉴를 찾지 않아도<br>한 줄이면 됩니다</h2>
+      <p>말하듯 쓰면 금액 · 분류가 채워지고, 쉼표는 저절로 붙습니다. 저장은 확인한 뒤에 합니다.</p></div>
+    <div class="demo" role="img" aria-label="한 줄 기록 예시: 점심 9천을 쓰면 금액 ₩9,000 · 분류 식비 · 결제 수단이 채워집니다">
+      <div class="inp" aria-hidden="true"><span><span data-type>점심 9천 카드</span><i class="caret"></i></span><b>기록</b></div>
       <div class="fill" aria-hidden="true"><div><span>금액</span><b>₩9,000</b></div><div><span>분류</span><b>식비</b></div><div><span>결제 수단</span><b>카드</b></div></div>
-      <div class="ex" aria-hidden="true"><div class="tr"><span>밥 40g</span><span>택시 12,000 현금</span><span>노트북 구매</span><span>치과 금요일로</span><span>산책 30분</span><span>기저귀 32,000</span><span>관리비 230,000</span><span>밥 40g</span><span>택시 12,000 현금</span><span>노트북 구매</span><span>치과 금요일로</span><span>산책 30분</span><span>기저귀 32,000</span><span>관리비 230,000</span></div></div>
+      <div class="ways" aria-hidden="true"><span>낱말 하나로 할 일 고르기</span><span>카드 알림 붙여 넣기</span><span>옛 기록 한 번에 넣기</span></div>
     </div>
   </div>
 </section>
 
-<section class="wrap mid rv">
-  <span class="kick" style="color:var(--acc)">두 가지 기록</span>
-  <h2 class="serif">돈 쓰는 일도,<br>아이를 돌보는 일도<br>한 집의 하루입니다</h2>
+<section class="wrap sec">
+  <div class="hd rv"><span class="kick"><i></i>통계</span><h2>어디에 썼는지,<br><em>그림으로</em> 봅니다</h2></div>
+  <div class="vis">
+    <div class="card vc rv d1"><span class="k">11월 지출</span><span class="big" data-count="756500">₩756,500</span><span class="tag">▲ 전월 대비</span>
+      <svg viewBox="0 0 300 90" style="width:100%;height:auto" aria-hidden="true"><defs><linearGradient id="ga" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#A8432F" stop-opacity=".28"/><stop offset="1" stop-color="#A8432F" stop-opacity="0"/></linearGradient></defs><path d="M0 74 L50 70 L100 66 L150 69 L200 58 L250 44 L300 14 L300 90 L0 90Z" fill="url(#ga)"/><path d="M0 74 L50 70 L100 66 L150 69 L200 58 L250 44 L300 14" fill="none" stroke="#A8432F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="300" cy="14" r="5" fill="#A8432F"/></svg></div>
+    <div class="card vc rv d2"><span class="k">분류별 지출</span><div class="rk">
+      <div style="--c:var(--acc)"><span>1</span><span>생활용품</span><span>₩356,000</span><i><u style="--w:100%"></u></i></div>
+      <div style="--c:#8EA0C8"><span>2</span><span>교육</span><span>₩120,000</span><i><u style="--w:34%"></u></i></div>
+      <div style="--c:var(--pet)"><span>3</span><span>식비</span><span>₩92,000</span><i><u style="--w:26%"></u></i></div></div></div>
+    <div class="card vc rv d3"><span class="k">목표 · 내 집 마련</span><div class="ring"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="#EEE7DB" stroke-width="5"/><circle cx="18" cy="18" r="15" fill="none" stroke="#2F6B4F" stroke-width="5" stroke-dasharray="94.2" stroke-dashoffset="70" stroke-linecap="round" transform="rotate(-90 18 18)"/></svg><div><span class="k">달마다</span><br><b>₩650,000</b></div></div>
+      <span class="k">지출 기록 달력</span><div class="hm" aria-hidden="true"><i style="--p:10%"></i><i style="--p:30%"></i><i style="--p:0%"></i><i style="--p:60%"></i><i style="--p:20%"></i><i style="--p:80%"></i><i style="--p:40%"></i><i style="--p:30%"></i><i style="--p:90%"></i><i style="--p:10%"></i><i style="--p:50%"></i><i style="--p:0%"></i><i style="--p:70%"></i><i style="--p:20%"></i></div></div>
+  </div>
 </section>
 
-<section class="wrap two">
-  <article id="ledger" class="svc rv">
-    <div class="row"><span class="logo2" style="font-size:26px">ㅈㅂ<span style="color:var(--acc)">.</span></span><span class="tag" style="color:var(--acc);background:rgba(168,67,47,.10)">장부</span></div>
-    <h3>쓴 돈부터 갚을 돈까지,<br>집안의 돈 흐름을 한 장부에</h3>
-    <span class="grp">나 · 우리 집</span>
-    <ul class="tl"><li><svg class="ic" aria-hidden="true"><use href="#i-won"/></svg><b>지출 · 수입</b></li><li><svg class="ic" aria-hidden="true"><use href="#i-repeat"/></svg><b>고정비</b></li><li><svg class="ic" aria-hidden="true"><use href="#i-gauge"/></svg><b>한 달 예산</b></li><li><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg><b>주고받은 돈</b></li><li><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg><b>내 물건</b></li><li><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><b>캘린더</b></li></ul>
-    <span class="grp" data-ds-new="2026-11-20">가족 · 사업 공간</span>
-    <ul class="tl q4"><li><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><b>가족 공간</b></li><li><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><b>기록 말풍선</b></li><li><svg class="ic" aria-hidden="true"><use href="#i-store"/></svg><b>매출 · 손익</b></li><li><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg><b>계획</b></li></ul>
-    <span class="grp">빠르게 · 한눈에</span>
-    <ul class="tl q4"><li><svg class="ic" aria-hidden="true"><use href="#i-pen"/></svg><b>한 줄 기록</b></li><li><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg><b>AI로 한꺼번에</b></li><li><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg><b>보고서</b></li><li><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg><b>목표</b></li></ul>
-  </article>
-  <article id="care" class="svc rv d2">
-    <div class="row"><span class="logo2" style="font-size:26px">ㄷㅂ<span style="color:var(--care)">.</span></span><span class="tag" style="color:var(--care);background:rgba(168,67,47,.10)">돌봄</span></div>
-    <h3>말하지 못하는 아이의 하루를<br>대신 기억해 둡니다</h3>
-    <span class="grp">반려동물</span>
-    <ul class="tl"><li><svg class="ic" aria-hidden="true"><use href="#i-paw"/></svg><b>산책</b></li><li><svg class="ic" aria-hidden="true"><use href="#i-bowl"/></svg><b>밥 · 물</b></li><li><svg class="ic" aria-hidden="true"><use href="#i-leaf"/></svg><b>대변 · 소변</b></li><li><svg class="ic" aria-hidden="true"><use href="#i-pill"/></svg><b>약 · 접종</b></li><li><svg class="ic" aria-hidden="true"><use href="#i-hosp"/></svg><b>병원</b></li><li><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg><b>함께 나타난 일</b></li></ul>
-    <span class="grp" data-ds-new="2026-11-20">육아 · 예비 엄마</span>
-    <ul class="tl"><li><svg class="ic" aria-hidden="true"><use href="#i-bottle"/></svg><b>수유 · 기저귀 · 잠</b></li><li><svg class="ic" aria-hidden="true"><use href="#i-thermo"/></svg><b>체온 · 투약</b></li><li><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg><b>임신 주차</b></li><li><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg><b>만삭 · 태아 사진</b></li><li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><b>출산 준비 계획</b></li><li><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg><b>성장 · 첫 순간</b></li></ul>
-  </article>
+<section id="care" class="wrap sec">
+  <div class="hd rv"><span class="kick" style="color:var(--pet);background:color-mix(in srgb,var(--pet) 12%,var(--surf))"><i></i>돌봄</span><h2>오늘 하루가<br><em>한눈에</em> 보입니다</h2></div>
+  <div class="care">
+    <div class="card vc rv d1"><span class="k">(예시) 콩이 · 오늘</span>
+      <div class="t4"><div style="--c:#8A6A1E"><svg class="ic" aria-hidden="true"><use href="#i-bowl"/></svg><b>2회</b><small>밥 · 간식</small></div><div style="--c:var(--acc)"><svg class="ic" aria-hidden="true"><use href="#i-paw"/></svg><b>32분</b><small>산책</small></div><div style="--c:var(--pet)"><svg class="ic" aria-hidden="true"><use href="#i-leaf"/></svg><b>200ml</b><small>물</small></div><div style="--c:var(--baby)"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><b>2회</b><small>배변</small></div></div>
+      <div class="tl"><div class="e" style="--c:#8A6A1E"><small>12:20</small><i><svg class="ic" aria-hidden="true"><use href="#i-bowl"/></svg></i><span>밥 · 간식<em>(예시) 사료 · 42g</em></span></div><div class="e" style="--c:var(--acc)"><small>07:20</small><i><svg class="ic" aria-hidden="true"><use href="#i-paw"/></svg></i><span>산책<em>32분 · 2.1km</em></span></div></div></div>
+    <div class="card vc rv d2"><span class="k">(예시) 봄이 · 오늘</span>
+      <div class="t4"><div style="--c:var(--acc)"><svg class="ic" aria-hidden="true"><use href="#i-bottle"/></svg><b>3회</b><small>수유</small></div><div style="--c:#8A6A1E"><svg class="ic" aria-hidden="true"><use href="#i-leaf"/></svg><b>2회</b><small>기저귀</small></div><div style="--c:var(--pet)"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg><b>3시간</b><small>수면</small></div><div style="--c:var(--baby)"><svg class="ic" aria-hidden="true"><use href="#i-thermo"/></svg><b>36.8℃</b><small>체온</small></div></div>
+      <div class="tl"><div class="e" style="--c:var(--pet)"><small>13:30</small><i><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></i><span>수면 · 1시간 30분</span></div><div class="e" style="--c:var(--acc)"><small>12:40</small><i><svg class="ic" aria-hidden="true"><use href="#i-bottle"/></svg></i><span>분유 140ml<em>오늘 누적 260ml</em></span></div></div></div>
+  </div>
 </section>
 
-<section id="link" class="wrap lnk" data-ds-new="2026-11-20">
-  <div class="hd rv"><span class="kick" style="color:var(--acc)">이어지는 기록</span>
-    <h2 class="serif">돌봄에 남긴 일이<br>장부로 이어집니다</h2>
-    <p>한쪽에 남기면, 다른 쪽에서 다시 적지 않습니다.</p></div>
+<section id="book" class="wrap sec">
+  <div class="book">
+    <div class="hd rv" style="margin:0"><span class="kick" style="color:var(--baby);background:color-mix(in srgb,var(--baby) 12%,var(--surf))"><i></i>타임라인 · 수첩</span>
+      <h2>기다림부터 자람까지,<br><em>한 권의 수첩</em>으로</h2>
+      <p>임신 기간 기록이 출산 뒤에도 그대로 이어지고, 사진과 일기는 수첩(PDF)으로 만들 수 있습니다.</p>
+      <p style="font-size:14px" data-until="2026-12-20">육아 기록과 사진은 지금 쓰는 기기에만 저장되며, 수첩도 그 기기에서 만듭니다.</p>
+      <p style="font-size:14px" data-from="2026-12-20" hidden>육아 기록은 기본으로 지금 쓰는 기기에 저장됩니다. 따로 동의하시면 계정에도 저장되어 여러 기기와 초대한 가족이 함께 보실 수 있습니다(사진은 기기에만).</p>
+      <script>(function(){var on=Date.now()>=Date.parse("2026-12-20T00:00:00+09:00");document.querySelectorAll("[data-from='2026-12-20']").forEach(function(e){e.hidden=!on});document.querySelectorAll("[data-until='2026-12-20']").forEach(function(e){e.hidden=on})})();</script></div>
+    <div class="pages rv d2" role="img" aria-label="수첩 예시: 표지, 사진 한 쪽, 일기 한 쪽"><div class="pg" aria-hidden="true"><span class="d">기다림과 자람의 기록</span><b>(예시) 봄이의 기록</b><i></i></div><div class="pg" aria-hidden="true"><span class="d">임신 24주</span><b>정밀 초음파</b><i></i><span>손가락을 꼼지락거렸다.</span></div><div class="pg" aria-hidden="true"><span class="d">D+15</span><b>첫 미소</b><span>자면서 웃었다.</span></div></div>
+  </div>
+</section>
+
+<section id="together" class="wrap sec">
+  <div class="hd rv"><span class="kick" style="color:var(--plan);background:color-mix(in srgb,var(--plan) 12%,var(--surf))"><i></i>함께 쓰기</span><h2>큰일은 함께 준비하고,<br><em>고마운 마음</em>은 잊지 않게</h2></div>
+  <div class="trio">
+    <div class="card vc rv d1" style="--c:var(--plan)"><span class="k">계획 · (예시) 봄이 돌잔치</span><span class="big" style="font-size:30px">D-60</span><span class="k" style="font-weight:600">할 일 · 예산 · 함께 준비하는 가족</span><div class="bar"><u style="--w:40%"></u></div></div>
+    <div class="card vc rv d2"><span class="k">주고받은 마음</span><div class="who"><div><span class="av">이</span>(예시) 이모<b>+₩100,000</b></div><div><span class="av">대</span>(예시) 대학 친구<b>+₩70,000</b></div><div><span class="av">회</span>(예시) 회사 동료<b>+₩50,000</b></div></div></div>
+    <div class="card vc rv d3" style="--c:var(--ok)"><span class="k">함께 모으기 · 이번 달</span><span class="big" style="font-size:30px">3 / 4명</span><div class="bar"><u style="--w:75%"></u></div><span class="k" style="font-weight:600">같은 화면을 보니 따로 묻지 않아도 됩니다</span></div>
+  </div>
+  <div class="trio" style="margin-top:16px">
+    <div class="card vc rv d1"><span class="k">나눠 받기 · (예시) 동생</span><div class="dots" aria-label="6회 가운데 3회 받음"><i class="y"></i><i class="y"></i><i class="y"></i><i class="n"></i><i></i><i></i></div><span class="k" style="font-weight:600">받을 날이 되면 알려 드립니다</span></div>
+    <div class="card vc rv d2"><span class="k">공간마다 따로</span><div class="chips" style="--c:var(--ink2)"><span>나 · 나만 봅니다</span><span>가족 · 초대한 가족과</span><span>사업 · 함께 일하는 분과</span></div></div>
+    <div class="card vc rv d3"><span class="k">권한도 사람마다</span><div class="chips" style="--c:var(--pet)"><span>보기</span><span>추가</span><span>수정</span><span>삭제</span></div></div>
+  </div>
+</section>
+
+<section class="wrap sec">
+  <div class="ntw">
+    <div><div class="hd rv"><span class="kick"><i></i>알려 드림</span><h2>잊기 쉬운 일도,<br><em>달라진 흐름</em>도 알려 드립니다</h2><p>기록을 바탕으로 한 참고이며, 판단은 하지 않습니다.</p></div>
+      <div class="nt">
+        <div class="card rv d1" style="--c:var(--pet)"><i></i><span><b>(예시) 콩이 · 최근 3일 동안 무른 변을 3번 기록하셨습니다.</b><small>이어진다면 동물병원에 문의해 보시길 권합니다.</small></span></div>
+        <div class="card rv d2" style="--c:var(--baby)"><i></i><span><b>(예시) 봄이 · 다음 진료일이 이틀 남았습니다.</b><small>물어볼 것을 미리 챙겨 두시길 권합니다.</small></span></div>
+        <div class="card rv d3" style="--c:var(--acc)"><i></i><span><b>이번 달 식비가 지난 석 달 평균보다 많습니다.</b><small>기록을 살펴보시길 권합니다.</small></span></div>
+      </div></div>
+    <div class="card tour rv d2" role="img" aria-label="? 안내 예시: 실제 화면의 입력 칸을 빨간 동그라미로 짚어 줍니다">
+      <div class="ql" aria-hidden="true"><b style="font-size:13px">한 줄 기록 ?</b><div class="in"><span>예: 점심 9,000</span><b>기록</b></div></div>
+      <div class="dim" aria-hidden="true"></div><div class="ring2" aria-hidden="true"></div>
+      <div class="bb" aria-hidden="true"><small>한 줄 기록 · 2 / 5</small><b>「기록」을 누릅니다.</b><div><span>이전</span><span class="n">다음</span></div></div>
+      <p style="position:relative;margin:14px 0 0;color:var(--on);font-weight:700;font-size:15px">처음이어도 괜찮습니다. ? 를 누르면 실제 화면에서 짚어 드립니다.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap sec">
+  <div class="hd rv"><span class="kick"><i></i>이어지는 기록</span><h2>한쪽에 남기면,<br>다른 쪽에서 <em>다시 적지 않습니다</em></h2></div>
   <div class="flows">
-    <div class="fl rv d1"><div class="ends"><div class="end2"><small style="color:var(--care)">돌봄 · 반려동물</small><b>병원 다녀온 기록</b><span>진료비 45,000원</span></div><div class="ar" aria-hidden="true"><i></i></div><div class="end2"><small style="color:var(--fam)">장부</small><b>지출</b><span>분류 「반려동물」</span></div></div></div>
-    <div class="fl rv d2"><div class="ends"><div class="end2"><small style="color:var(--care)">돌봄 · 육아</small><b>출산 준비 할 일</b><span>카시트 준비</span></div><div class="ar" aria-hidden="true"><i></i></div><div class="end2"><small style="color:var(--fam)">장부</small><b>계획 · 지출</b><span>분류 「육아」</span></div></div></div>
-    <div class="fl rv d3"><div class="ends"><div class="end2"><small style="color:var(--care)">돌봄 · 육아</small><b>날짜가 있는 일</b><span>출산 예정일 · 병원 예약</span></div><div class="ar" aria-hidden="true"><i></i></div><div class="end2"><small style="color:var(--fam)">장부</small><b>캘린더</b><span>결제일과 한 달력에</span></div></div></div>
-    <div class="fl rv d4"><div class="ends"><div class="end2"><small style="color:var(--fam)">장부</small><b>이번 달 육아비</b><span>지출 분류 「육아」</span></div><div class="ar" aria-hidden="true"><i></i></div><div class="end2"><small style="color:var(--care)">돌봄 · 육아</small><b>육아 기록 열기</b><span>바로 이동</span></div></div></div>
+    <div class="card fl rv d1"><div style="--c:var(--pet)"><small>반려동물</small><b>병원 다녀온 기록</b><span>진료비 45,000원</span></div><div class="ar" aria-hidden="true"></div><div style="--c:var(--acc)"><small>장부</small><b>지출로 남기기</b><span>고를 때만</span></div></div>
+    <div class="card fl rv d2"><div style="--c:var(--baby)"><small>육아</small><b>출산 준비 할 일</b><span>체크 · 예산</span></div><div class="ar" aria-hidden="true"></div><div style="--c:var(--plan)"><small>장부</small><b>계획</b><span>함께 준비</span></div></div>
+    <div class="card fl rv d1"><div style="--c:var(--baby)"><small>육아</small><b>날짜가 있는 일</b><span>병원 예약</span></div><div class="ar" aria-hidden="true"></div><div style="--c:var(--acc)"><small>장부</small><b>캘린더</b><span>다가오는 일</span></div></div>
+    <div class="card fl rv d2"><div style="--c:var(--acc)"><small>장부</small><b>주고받은 돈</b><span>경조사 · 나눠 받기</span></div><div class="ar" aria-hidden="true"></div><div style="--c:var(--plan)"><small>장부</small><b>계획 · 캘린더</b><span>서로 이어짐</span></div></div>
   </div>
-  <p class="nt rv"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>고를 때만 · 돈 · 날짜 · 이름만 넘깁니다. 진료 내용은 넘기지 않습니다.</p>
-</section>
-
-<section id="book" class="wrap book" style="padding-top:96px;padding-bottom:24px" data-ds-new="2026-11-20">
-  <div class="t rv">
-    <span class="kick" style="color:var(--acc)">타임라인 · 수첩</span>
-    <h2 class="serif">기다림부터 자람까지,<br>한 권의 수첩으로</h2>
-    <p>사진과 일기가 날짜순으로 이어지고, 수첩으로 만들어집니다.</p>
-    <div class="steps" aria-label="수첩이 되는 순서"><span><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg><b>사진 · 일기</b></span><i aria-hidden="true"></i><span><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><b>날짜순 타임라인</b></span><i aria-hidden="true"></i><span><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><b>A5 · A4 수첩</b></span><i aria-hidden="true"></i><span><svg class="ic" aria-hidden="true"><use href="#i-print"/></svg><b>PDF · 인쇄</b></span></div>
-    <p style="font-size:14px;color:var(--mid)" data-until="2026-12-20">육아 기록과 사진은 지금 쓰는 기기에만 저장되며, 수첩도 그 기기에서 만듭니다.</p>
-    <p style="font-size:14px;color:var(--mid)" data-from="2026-12-20" hidden>육아 기록은 기본으로 지금 쓰는 기기에 저장됩니다. 따로 동의하시면 계정에도 저장되어 여러 기기와 초대한 가족이 함께 보실 수 있습니다. 수첩은 지금처럼 기기에서 만듭니다.</p>
-    <script>(function(){var on=Date.now()>=Date.parse("2026-12-20T00:00:00+09:00");document.querySelectorAll("[data-from='2026-12-20']").forEach(function(e){e.hidden=!on});document.querySelectorAll("[data-until='2026-12-20']").forEach(function(e){e.hidden=on})})();</script>
-  </div>
-  <div class="pages rv d2" role="img" aria-label="수첩 예시: 표지, 사진 한 쪽, 일기 한 쪽">
-    <div class="pg" aria-hidden="true"><span class="d">기다림과 자람의 기록</span><b>(예시) 콩이의 기록</b><i></i><span>3월 25일 — 11월 18일</span></div>
-    <div class="pg" aria-hidden="true"><span class="d">임신 22주</span><b>입체 초음파</b><i></i><span>코가 아빠를 닮았다고 다들 웃었다.</span></div>
-    <div class="pg" aria-hidden="true"><span class="d">D+15</span><b>첫 미소</b><span style="line-height:1.6">자면서 웃었다. 배냇짓이라지만 우리는 믿기로 했다.</span></div>
-  </div>
-</section>
-
-<section id="together" class="tog">
-  <div class="wrap in">
-    <div class="rv" style="display:flex;flex-direction:column;gap:14px;max-width:640px">
-      <span class="kick" style="color:var(--fam)">함께 쓰기</span>
-      <h2 class="serif">보여 주고 싶은 만큼만<br>가족과 나눕니다</h2>
-      <p>공간마다 함께 보는 사람이 다릅니다. 누군가 기록을 남기면 함께 쓰는 사람에게 알림이 갑니다.</p>
-    </div>
-    <div class="three">
-      <div class="rv d1"><span class="av" style="color:var(--acc);background:rgba(168,67,47,.10)"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg></span><span class="h"><i style="background:var(--acc)"></i>나</span><b>나만 봅니다</b><span class="who"><em style="background:var(--acc)"></em></span></div>
-      <div class="rv d2"><span class="av" style="color:var(--fam);background:rgba(60,90,115,.10)"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg></span><span class="h"><i style="background:var(--fam)"></i>가족</span><b>초대한 가족과</b><span class="who"><em style="background:var(--fam)"></em><em style="background:var(--fam)"></em><em style="background:var(--fam)"></em></span></div>
-      <div class="rv d3"><span class="av" style="color:var(--store);background:rgba(138,100,22,.12)"><svg class="ic" aria-hidden="true"><use href="#i-store"/></svg></span><span class="h"><i style="background:var(--store)"></i>사업</span><b>함께 일하는 사람과</b><span class="who"><em style="background:var(--store)"></em><em style="background:var(--store)"></em></span></div>
-    </div>
-  </div>
+  <p class="nt2 rv"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>고를 때만 · 돈 · 날짜 · 이름만 넘깁니다. 진료 내용은 넘기지 않습니다.</p>
 </section>
 
 <section class="wrap end rv">
-  <img class="mark" src="/brand/datasmith-on-light.svg?v=a3cd412454" alt="가록 家 | LOG" width="212" height="72">
-  <h2 class="serif">오늘의 기록부터<br>시작해 보시길 바랍니다</h2>
-  <p>지금은 베타 기간입니다. 기능과 조건은 바뀔 수 있습니다.</p>
-  <a class="btn p" href="/login.html" data-cta style="font-size:18px;padding:18px 34px">가록 시작하기</a>
+  <img src="/brand/datasmith-on-light.svg?v=a3cd412454" alt="가록 家 | LOG" width="170" height="58">
+  <h2>오늘의 기록부터<br>시작해 보시길 바랍니다</h2>
+  <a class="btn p" href="/login.html" data-cta style="font-size:18px;padding:0 34px">가록 시작하기</a>
+  <p>지금은 휴대폰 · PC 웹에서 쓸 수 있습니다. 곧 앱으로도 만나요.</p>
+  <div class="stores"><span>App Store</span><span>Google Play</span></div>
+  <p style="font-size:13px">앱 출시 일정은 바뀔 수 있습니다. 지금은 베타 기간이며 기능과 조건은 바뀔 수 있습니다.</p>
 </section>
 </main>
 
@@ -361,31 +282,24 @@ h1,h2{word-break:keep-all;text-wrap:balance}
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduce || !('IntersectionObserver' in window)) return;
   document.documentElement.classList.add('js');
-  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('on-v'); io.unobserve(e.target); } }); }, { threshold: .18, rootMargin: '0px 0px -6% 0px' });
+  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('on-v'); io.unobserve(e.target);
+    var n = e.target.querySelector('[data-count]'); if (n) { var to = +n.getAttribute('data-count'), t0 = performance.now(), d = 1300; (function step(t) { var k = Math.min(1, (t - t0) / d), v = Math.round(to * (1 - Math.pow(1 - k, 3))); n.textContent = '₩' + v.toLocaleString('ko-KR'); if (k < 1) requestAnimationFrame(step); })(t0); } } }); }, { threshold: .16, rootMargin: '0px 0px -6% 0px' });
   [].forEach.call(document.querySelectorAll('.rv'), function (el) { io.observe(el); });
-  /* 첫 화면 휴대폰: 막대 · 숫자 · 기록 줄이 차례로 */
-  setTimeout(function () {
-    var bar = document.querySelector('.ph .bar'); if (bar) bar.classList.add('go');
-    var n = document.querySelector('[data-count]');
-    if (n) { var to = +n.getAttribute('data-count'), t0 = performance.now(), d = 1400; (function step(t) { var k = Math.min(1, (t - t0) / d), v = Math.round(to * (1 - Math.pow(1 - k, 3))); n.textContent = '₩' + v.toLocaleString('ko-KR'); if (k < 1) requestAnimationFrame(step); })(t0); }
-    [].forEach.call(document.querySelectorAll('.ph .li'), function (li, i) { setTimeout(function () { li.classList.add('on-v'); }, 700 + i * 180); });
-  }, 900);
   /* 한 줄 기록: 글자가 하나씩 → 「기록」 눌림 → 칸이 하나씩 채워짐, 문장을 바꿔 가며 되풀이 */
-  var SAY = [['점심 9,000 카드', '₩9,000', '식비', '카드'], ['택시 12,000 현금', '₩12,000', '교통', '현금'], ['관리비 230,000 이체', '₩230,000', '주거·관리', '계좌이체']];
-  var typ = document.querySelector('[data-type]'), box = document.querySelector('.one .b'), cells = [].slice.call(document.querySelectorAll('.fill div')), btn = document.querySelector('.inp b'), started = false, si = 0;
+  var SAY = [['점심 9천 카드', '₩9,000', '식비', '카드'], ['택시 12,000 현금', '₩12,000', '교통', '현금'], ['관리비 230,000 이체', '₩230,000', '주거·관리', '계좌이체']];
+  var typ = document.querySelector('[data-type]'), box = document.querySelector('.demo'), cells = [].slice.call(document.querySelectorAll('.fill div')), btn = document.querySelector('.inp b'), started = false, si = 0;
   function play() {
     var s = SAY[si % SAY.length], k = 0; si++;
     cells.forEach(function (c) { c.classList.remove('on'); });
     typ.textContent = '';
     (function tick() {
-      if (k <= s[0].length) { typ.textContent = s[0].slice(0, k++); return setTimeout(tick, 70 + Math.random() * 60); }
+      if (k <= s[0].length) { typ.textContent = s[0].slice(0, k++); return setTimeout(tick, 80 + Math.random() * 60); }
       setTimeout(function () { btn.classList.add('press'); setTimeout(function () { btn.classList.remove('press'); }, 180);
         cells.forEach(function (c, i) { setTimeout(function () { c.querySelector('b').textContent = s[i + 1]; c.classList.add('on'); }, 250 + i * 260); });
         setTimeout(play, 3600); }, 380);
     })();
   }
   if (typ && box) new IntersectionObserver(function (es, o) { if (es[0].isIntersecting && !started) { started = true; o.disconnect(); play(); } }, { threshold: .4 }).observe(box);
-  /* 위쪽 줄은 내리면 반투명 바탕, 맨 위 가는 막대는 읽은 만큼 */
   var top = document.querySelector('.topbar'), prog = document.querySelector('.prog'), q = 0;
   window.addEventListener('scroll', function () { if (q) return; q = requestAnimationFrame(function () { q = 0; var y = window.scrollY, h = document.documentElement.scrollHeight - innerHeight; top.classList.toggle('scr', y > 12); prog.style.transform = 'scaleX(' + (h > 0 ? Math.min(1, y / h) : 0) + ')'; }); }, { passive: true });
 })();
