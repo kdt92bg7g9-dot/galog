@@ -3951,6 +3951,7 @@ function viewHealth() {
     <div class="ph-right">
       <button class="btn btn-line" data-act="bulk-vax">일괄 등록</button>
       <button class="btn btn-line" data-act="add-weight">체중 기록</button>
+      <button class="btn btn-line" data-act="vax-show">모아 보기</button>
       <button class="btn btn-primary" data-act="add-vax">＋ 접종 기록</button>
     </div>
   </div>
@@ -4527,7 +4528,7 @@ function vaxModal(preset) {
 
       <div style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px">
         <div class="row" style="justify-content:space-between;margin-bottom:8px">
-          <span class="eyebrow">접종 증명서 사진</span>
+          <span class="eyebrow">접종 증명서 사진 (선택 · 본인 보관용)</span>
           
         </div>
         <label class="photo-drop" for="vaxPhoto">
@@ -4785,6 +4786,14 @@ document.addEventListener('click', (e) => {
     }
     case 'bulk-close': closeSheet(); closeModal(); render(); break;
     case 'add-vax': vaxModal({ key: v }); break;
+    case 'vax-show': {   /* 접종 기록 보여 주기(2026-11-25 대표) — 보호자가 직접 입력한 기록임을 늘 위에 표시 */
+      if (!window.DS_PROOF) break;
+      const sp0 = (typeof sp === 'function' ? sp() : {}) || {};
+      DS_PROOF.open({ who: S.pet.name, sub: [sp0.label, S.pet.breed].filter(Boolean).join(' · '), photo: S.pet.photo || '',
+        rows: (S.vax || []).map(x => ({ name: x.name, dose: x.dose, date: x.date, place: x.hospital, photo: x.photo, recAt: x.at || null, edits: x.ec || 0, note: x.note })),
+        foot: '증명이 필요하면 접종한 동물병원에서 증명서를 받으시길 바랍니다.' });
+      break;
+    }
     case 'vax-ics': vaxToCalendar(); break;
     case 'open-vax': openVax(id); break;
     case 'aftercare': aftercareModal(id); break;
@@ -4991,7 +5000,7 @@ document.addEventListener('click', (e) => {
         id: uid(), key, name, date, months,
         nextDue: $('#vaxNext').value || dkey(addMonths(dparse(date), months)),
         hospital: $('#vaxHosp').value.trim(), vet: '', dose: Number($('#vaxDose').value) || 1,
-        note: $('#vaxNote').value.trim(), by: '나', photo: vaxPhotoData
+        note: $('#vaxNote').value.trim(), by: '나', photo: vaxPhotoData, at: Date.now()
       };
       S.vax = S.vax || []; S.vax.push(rec);
       closeModal(); render(); toast(`${name} 접종을 기록했습니다`);

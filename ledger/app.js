@@ -3062,6 +3062,7 @@
       + (g === '경조사' ? (function () { var lp = giveLinkOf(r.id)[0]; return pgSelect(lp ? lp.proj_id : '') + (lp ? '<button type="button" class="lnk" data-plan="' + esc(lp.proj_id) + '" style="align-self:flex-start;min-height:36px">이어진 계획 보기 ›</button>' : ''); })() : '')
       + lpFields(g, r.direction, r)
       + '<input type="hidden" id="fDir" value="' + r.direction + '"><input type="hidden" id="fType" value="' + esc(g) + '">'
+      + (LOANG.indexOf(g) >= 0 ? '<span class="sub" data-ds-new="2026-11-25">본인 기록용입니다. 빌리고 갚은 사실을 증명하는 자료(차용증 · 이체 내역)를 대신하지 않습니다.</span>' : '')   /* 2026-11-25 대표 「민감한 기록은 본인 기록용임을」 */
       + '<button type="button" class="btn" data-upd="give">저장</button>' + DEL('give'));
     lpPreview();
   }

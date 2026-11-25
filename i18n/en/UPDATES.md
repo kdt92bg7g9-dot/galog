@@ -1,3 +1,8 @@
+## v3.53.475 — Vaccination overview (2026-11-25)
+
+- View all pet and baby vaccination records on one screen and tap an item for details. These are for your own records and are not certificates.
+- Baby vaccination records can now include where it was given and an optional certificate or booklet photo.
+
 ## v3.53.474 — Dads can start too (2026-11-25)
 
 - Either parent can start a baby record book, and there is now an expecting-dad book.
