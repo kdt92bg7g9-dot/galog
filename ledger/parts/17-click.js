@@ -72,6 +72,7 @@
     if (b.hasAttribute('data-finv')) return finvAnswer(b.getAttribute('data-finv'), b.getAttribute('data-ok') === '1');
     if (b.hasAttribute('data-pinv')) return pinvAnswer(b.getAttribute('data-pinv'), b.getAttribute('data-ok') === '1');
     if (b.hasAttribute('data-ppeople')) { pmemLoad(b.getAttribute('data-ppeople')); return sheetPlanPeople(b.getAttribute('data-ppeople')); }
+    if (b.hasAttribute('data-paddask')) { var pid0 = b.getAttribute('data-paddask'), box0 = b.parentNode; box0.innerHTML = '<button type="button" class="pill" data-padd="' + esc(pid0) + '" data-role="view">보기만</button><button type="button" class="pill on" data-padd="' + esc(pid0) + '" data-role="edit">함께 수정</button>'; return; }   /* 「+ 추가」 → 권한 고르기(2026-11-26) */
     if (b.hasAttribute('data-padd')) return pmemRun(sb.rpc('ds_proj_add_linked', { p_proj: S.ppl, p_user: b.getAttribute('data-padd'), p_role: b.getAttribute('data-role') }), '계획에 참여했습니다. 상대에게 알림을 보냈습니다', S.ppl);
     if (b.hasAttribute('data-prole')) return pmemRun(sb.rpc('ds_proj_member_set', { p_id: b.getAttribute('data-prole'), p_role: b.getAttribute('data-v') }), '권한을 바꿨습니다', S.ppl);
     if (b.hasAttribute('data-pout')) { if (!window.confirm('이 사람을 계획에서 빼시겠습니까? 그 사람이 남긴 할 일과 지출은 그대로 남습니다.')) return; return pmemRun(sb.rpc('ds_proj_member_set', { p_id: b.getAttribute('data-pout'), p_role: null }), '계획에서 뺐습니다', S.ppl); }

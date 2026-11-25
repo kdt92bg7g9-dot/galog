@@ -1212,5 +1212,7 @@
  "접종": "Vaccinations",
  "알러지 체크리스트": "Allergy checklist",
  "지난 검사": "Past tests",
- "「산책 시작」을 누르면 시간을 재고, 끝나면 거리 · 만난 친구 · 특이사항 · 목욕 같은 그루밍을 남깁니다. 지난 산책은 직접 입력합니다.": "Tap “Start walk” to time it. When you're done, add distance, friends you met, anything unusual, and grooming like a bath. Log past walks by hand."
+ "「산책 시작」을 누르면 시간을 재고, 끝나면 거리 · 만난 친구 · 특이사항 · 목욕 같은 그루밍을 남깁니다. 지난 산책은 직접 입력합니다.": "Tap “Start walk” to time it. When you're done, add distance, friends you met, anything unusual, and grooming like a bath. Log past walks by hand.",
+ "「아직 참여 안 함」에 있는 사람 옆 「+ 추가」를 누르고 「보기만」 또는 「함께 수정」을 고릅니다.": "Under “Not joined yet”, tap “+ Add” next to a person, then choose “View only” or “Can edit”.",
+ "받은 사람이 「참여」를 누르면 「참여 중」으로 옮겨 갑니다.": "Once they tap “Join”, they move to “Joined”."
 }

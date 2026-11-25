@@ -125,6 +125,9 @@ html[data-semteo][data-ds-theme="dark"] .fab{color:#141019}
 .cchip.on{border-color:var(--c);background:var(--cs);color:var(--u-ink)} .cchip.on svg{color:var(--c)}
 /* 공간 꾸미기 */
 .pill{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;border:1.5px solid var(--u-ink);background:var(--u-surf);color:var(--u-ink);font-size:13.5px;font-weight:700;cursor:pointer}
+/* 함께할 사람: 권한은 두 칸 단추(지금 값이 채워짐) — 2026-11-26 */
+.ppl-act{display:flex;justify-content:flex-end;padding:0 0 10px 50px;margin-top:-4px}.ppl-act>span{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.ppl-seg{display:inline-flex;border:1.5px solid var(--u-ink);border-radius:999px;overflow:hidden}.ppl-seg .pill{border:0;border-radius:0;min-height:34px}.ppl-seg .pill.on,.ppl-add .pill.on{background:var(--u-ink);color:var(--u-surf);opacity:1}.ppl-seg .pill[disabled]{cursor:default}
 .ib{width:46px;height:46px;border-radius:12px;border:1.5px solid var(--u-hair2);background:var(--u-surf);color:var(--u-ink2);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .ib.on{border:2px solid var(--sp);background:var(--sp-soft);color:var(--sp)}
 .sw{width:36px;height:36px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative}

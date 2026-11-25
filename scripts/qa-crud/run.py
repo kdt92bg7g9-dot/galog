@@ -609,7 +609,20 @@ def ledger_pm(pg):
     ok(S, '돌아온 지출 창에 금액 그대로', pg.evaluate("() => { var a = document.getElementById('fAmt'); return !!a && a.value.replace(/\\D/g, '') === '6080'; }"))
     ok(S, '새 카드가 칩으로 보이고 골라짐', pg.evaluate("() => { var c = [].filter.call(document.querySelectorAll('[data-pmpick]'), function (x) { return /생활비 카드/.test(x.textContent); })[0]; return !!c && c.classList.contains('on') && document.getElementById('fPayFrom').value === '(시험) 생활비 카드'; }"))
 
-RUN = {'ledger': ledger, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'pet': pet, 'pet_live': pet_live, 'baby': baby, 'links': links, 'widget': widget}
+def ledger_ppl(pg):
+    # 계획 「함께할 사람」: 참여 중 · 아직 참여 안 함 두 묶음, 권한은 두 칸 단추, 「+ 추가」 → 권한 고르기(2026-11-26)
+    S = 'ledger'
+    pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
+    fire = "a => { var b = document.createElement('button'); b.setAttribute(a[0], a[1]); document.body.appendChild(b); b.click(); b.remove(); }"
+    pg.evaluate(fire, ['data-plan', 'pj1']); pg.wait_for_timeout(1200)
+    pg.evaluate(fire, ['data-ppeople', 'pj1']); pg.wait_for_timeout(1500)
+    ok(S, '함께할 사람 창: 참여 중 · 아직 참여 안 함', pg.evaluate("() => { var t = (document.getElementById('sheet') || {}).innerText || ''; return /참여 중/.test(t) && /아직 참여 안 함/.test(t) && /동생/.test(t); }"))
+    ok(S, '지금 권한이 켜진 칸으로 보임', pg.evaluate("() => !!document.querySelector('.ppl-seg .pill.on')"))
+    pg.evaluate("() => { var t = document.querySelector('[data-paddask]'); t && t.click(); }"); pg.wait_for_timeout(300)
+    ok(S, '「+ 추가」 → 보기만 · 함께 수정 고르기', pg.evaluate("() => document.querySelectorAll('.ppl-add [data-padd]').length === 2"))
+    pg.screenshot(path='/tmp/ppl.png')
+
+RUN = {'ledger': ledger, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'pet': pet, 'pet_live': pet_live, 'baby': baby, 'links': links, 'widget': widget}
 FX_INIT = "\ntry { localStorage.setItem('ds.fx.v1', JSON.stringify({ cur: 'CHF', skip: 1 })); localStorage.setItem('ds.fx.rates.v1', JSON.stringify({ krw: { CHF: 1600 }, date: '2026-11-24', at: Date.now() })); } catch (e) {}"
 if __name__ == '__main__':
     which = sys.argv[1:] or list(RUN)

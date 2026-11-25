@@ -2563,5 +2563,19 @@
  },
  "<span class=\"sub\">「내 계정 › 연동」에서 서로 연결한 계정이 아직 없습니다. 먼저 연결하시길 바랍니다.</span>": "<span class=\"sub\">No connected accounts yet in “My account › Connections”. Connect first.</span>",
  "<div class=\"card\" id=\"pplS\" style=\"gap:8px\"><b style=\"font-size:15px\">연결된 계정에서 추가</b>": "<div class=\"card\" id=\"pplS\" style=\"gap:8px\"><b style=\"font-size:15px\">Add from connected accounts</b>",
- "」 모으는 날": "” contribution day"
+ "」 모으는 날": "” contribution day",
+ "<span class=\"ppl-seg\" role=\"group\" aria-label=\"권한\">": "<span class=\"ppl-seg\" role=\"group\" aria-label=\"Permission\">",
+ "답 기다리는 중": "Awaiting reply",
+ "참여 중": "Joined",
+ "보기만 합니다": "Can view",
+ "할 일 · 지출을 함께 고칩니다": "Edits tasks and spending together",
+ "<div class=\"card\" id=\"pplS\" style=\"gap:2px\"><div class=\"row\"><b style=\"font-size:15px\">참여 중</b><span class=\"sub\">": "<div class=\"card\" id=\"pplS\" style=\"gap:2px\"><div class=\"row\"><b style=\"font-size:15px\">Joined</b><span class=\"sub\">",
+ "명</span></div>": "</span></div>",
+ "<div class=\"card\" style=\"gap:2px\"><div class=\"row\"><b style=\"font-size:15px\">아직 참여 안 함</b><span class=\"sub\">연결된 계정 ": "<div class=\"card\" style=\"gap:2px\"><div class=\"row\"><b style=\"font-size:15px\">Not joined yet</b><span class=\"sub\">Connected accounts: ",
+ "<span class=\"sub\">서로 연결한 계정이 아직 없습니다. <a href=\"/account.html#share\" style=\"color:inherit;text-decoration:underline\">내 계정 › 함께 쓰기</a>에서 먼저 연결하시길 바랍니다.</span>": "<span class=\"sub\">You haven't connected with anyone yet. Connect first in <a href=\"/account.html#share\" style=\"color:inherit;text-decoration:underline\">My account › Sharing</a>.</span>",
+ "참여 안 함": "Not joined",
+ "\" style=\"font-weight:700\">+ 추가</button></span>": "\" style=\"font-weight:700\">+ Add</button></span>",
+ "<span class=\"sub\">연결된 계정은 모두 이 계획에 함께하고 있습니다.</span>": "<span class=\"sub\">Everyone you're connected with is already in this plan.</span>",
+ "\" data-role=\"view\">보기만</button><button type=\"button\" class=\"pill on\" data-padd=\"": "\" data-role=\"view\">View only</button><button type=\"button\" class=\"pill on\" data-padd=\"",
+ "\" data-role=\"edit\">함께 수정</button>": "\" data-role=\"edit\">Can edit</button>"
 }

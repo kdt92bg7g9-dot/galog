@@ -359,14 +359,21 @@
     S.ppl = pid; var M = (S.PMEM || {})[pid] || {}, L = M.members || [], inP = {};
     L.forEach(function (m) { if (m.uid) inP[m.uid] = 1; });
     if (!S.LINK) { S.LINK = []; sb.rpc('ds_link_list').then(function (r) { S.LINK = ((r && !r.error && r.data) || []).filter(function (x) { return x.status === 'accepted' && x.other_id; }).map(function (x) { return { id: x.other_id, name: x.name || '연결된 계정' }; }); if (pplOpen(pid)) sheetPlanPeople(pid); }, function () {}); }
-    var cand = (S.LINK || []).filter(function (x) { return !inP[x.id]; });
+    var cand = (S.LINK || []).filter(function (x) { return !inP[x.id]; }), own = M.me === 'owner';
+    /* 2026-11-26 대표 「누가 연결된 거고 안 된 건지 모르겠다 — 직관적이지 않다」: 두 묶음을 「참여 중」 · 「아직 참여 안 함」으로 나누고,
+       사람마다 동그라미 · 이름 · 상태 딱지(공통 DS_PEOPLE.row). 권한은 지금 값이 켜진 두 칸 단추로, 추가는 「+ 추가」 하나 → 누르면 권한 고르기 */
+    var seg = function (m) { return '<span class="ppl-seg" role="group" aria-label="권한">' + [['view', '보기만'], ['edit', '함께 수정']].map(function (r) { var on = (m.role === 'view' ? 'view' : 'edit') === r[0]; return '<button type="button" class="pill' + (on ? ' on' : '') + '"' + (on ? ' aria-pressed="true" disabled' : ' data-prole="' + esc(m.id) + '" data-v="' + r[0] + '"') + '>' + r[1] + '</button>'; }).join('') + '</span>'; };
+    var pr = function (o) { var r = o.right; o.right = ''; return '<div class="ppl-r">' + (window.DS_PEOPLE ? DS_PEOPLE.row(o) : '<div class="row"><b>' + esc(o.name) + '</b></div>') + (r ? '<div class="ppl-act">' + r + '</div>' : '') + '</div>'; };   /* 단추는 이름 아래 줄로(좁은 화면에서 이름이 세로로 깨지지 않게) */
+    var inRows = (M.owner ? [pr({ name: M.owner, me: own, tag: '만든 사람', tone: 'acc' })] : []).concat(L.map(function (m) {
+      var wait = m.status === 'pending';
+      return pr({ name: m.name, me: !!m.self, tag: wait ? '답 기다리는 중' : '참여 중', tone: wait ? 'mid' : 'ok', sub: wait ? '' : (m.role === 'view' ? '보기만 합니다' : '할 일 · 지출을 함께 고칩니다'),
+        right: own ? '<span style="display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end">' + (wait ? '' : seg(m)) + '<button type="button" class="pill" data-pout="' + esc(m.id) + '">' + (wait ? '초대 취소' : '빼기') + '</button></span>' : '' }); }));
     openSheet('<span class="grip"></span><div class="sh-h"><b>함께할 사람</b>' + XB + '</div>'
-      + '<div class="card" id="pplS" style="gap:8px"><b style="font-size:15px">연결된 계정에서 추가</b>' + (!(S.LINK || []).length ? '<span class="sub">「내 계정 › 연동」에서 서로 연결한 계정이 아직 없습니다. 먼저 연결하시길 바랍니다.</span>'
-        : cand.length ? cand.map(function (x) { return '<div class="row"><b>' + esc(x.name) + '</b><span style="display:flex;gap:6px"><button type="button" class="pill" data-padd="' + esc(x.id) + '" data-role="view">보기만</button><button type="button" class="pill" data-padd="' + esc(x.id) + '" data-role="edit">함께 수정</button></span></div>'; }).join('') : '<span class="sub">연결된 계정은 모두 이 계획에 있습니다.</span>') + '</div>'
-      + (L.length ? '<div class="card" style="gap:8px"><b style="font-size:15px">현재 참여자</b>' + L.map(function (m) {
-          return '<div class="row"><span style="display:flex;flex-direction:column"><b>' + esc(m.name) + '</b><span class="sub">' + (m.status === 'pending' ? '답을 기다리는 중' : m.role === 'view' ? '보기만' : '함께 수정') + '</span></span><span style="display:flex;gap:6px">'
-            + (m.status === 'pending' ? '' : '<button type="button" class="pill" data-prole="' + esc(m.id) + '" data-v="' + (m.role === 'view' ? 'edit' : 'view') + '">' + (m.role === 'view' ? '수정 권한으로 변경' : '보기 전용으로 변경') + '</button>')
-            + '<button type="button" class="pill" data-pout="' + esc(m.id) + '">' + (m.status === 'pending' ? '초대 취소' : '빼기') + '</button></span></div>'; }).join('') + '</div>' : ''));
+      + '<div class="card" id="pplS" style="gap:2px"><div class="row"><b style="font-size:15px">참여 중</b><span class="sub">' + inRows.length + '명</span></div>' + inRows.join('') + '</div>'
+      + (own ? '<div class="card" style="gap:2px"><div class="row"><b style="font-size:15px">아직 참여 안 함</b><span class="sub">연결된 계정 ' + cand.length + '명</span></div>'
+        + (!(S.LINK || []).length ? '<span class="sub">서로 연결한 계정이 아직 없습니다. <a href="/account.html#share" style="color:inherit;text-decoration:underline">내 계정 › 함께 쓰기</a>에서 먼저 연결하시길 바랍니다.</span>'
+          : cand.length ? cand.map(function (x) { return pr({ name: x.name, tag: '참여 안 함', tone: 'mid', right: '<span class="ppl-add" style="display:flex;gap:6px"><button type="button" class="pill" data-paddask="' + esc(x.id) + '" style="font-weight:700">+ 추가</button></span>' }); }).join('')
+          : '<span class="sub">연결된 계정은 모두 이 계획에 함께하고 있습니다.</span>') + '</div>' : ''));
   }
   async function pmemRun(q, okMsg, pid) {
     if (S.busy) return; S.busy = true; var r = await q; S.busy = false;

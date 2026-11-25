@@ -1,3 +1,7 @@
+## v3.53.489 — Clearer plan members (2026-11-26)
+
+- “People in this plan” now shows who has joined and who hasn't at a glance.
+
 ## v3.53.488 — Quick entry and card setup fixes (2026-11-26)
 
 - Food names like cold spicy noodles are now read as food spending.
