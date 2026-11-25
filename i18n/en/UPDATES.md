@@ -1,3 +1,7 @@
+## v3.53.492 — In-app ads notice update (2026-11-26)
+
+- We added that, from December 27, 2026, a full-screen ad may appear up to once a day when you open the app. It is not shown during the first 7 days after installing or while you are entering a record.
+
 ## v3.53.491 — Advance notice of in-app ads (2026-11-26)
 
 - To keep Galog free, from December 27, 2026, ads may appear in the app in places other than record screens, such as Settings. These ads are not personalized, and your records are never used for ads. See the December 16 Privacy Policy for details.
