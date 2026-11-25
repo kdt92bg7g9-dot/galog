@@ -25,7 +25,8 @@ def handler(route):
         return route.fulfill(status=404, body='')
     return route.abort()
 
-INIT = """try { (function () { var d = new Date(); localStorage.setItem('ds.baby.bknote', d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')); })(); if (!localStorage.getItem('ds.fx.v1')) localStorage.setItem('ds.fx.v1', JSON.stringify({ skip: 1 })); localStorage.setItem('ds.help.intro','1'); localStorage.setItem('ds.qa.first','done'); ['asset','semteo','pet','ledger','care'].forEach(function(k){localStorage.setItem('ds-a2hs2:'+k,JSON.stringify({never:1,n:9,t:Date.now()}))}); localStorage.setItem('ds-a2hs','never'); localStorage.setItem('sb-rnyfvhttbqkuaixotloc-auth-token', JSON.stringify({user:{id:'u-demo'}})); } catch(e){}
+INIT = """try { if (!sessionStorage.getItem('ds.glance.keep')) sessionStorage.setItem('ds.glance.s', '1'); } catch (e) {}
+try { (function () { var d = new Date(); localStorage.setItem('ds.baby.bknote', d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')); })(); if (!localStorage.getItem('ds.fx.v1')) localStorage.setItem('ds.fx.v1', JSON.stringify({ skip: 1 })); localStorage.setItem('ds.help.intro','1'); localStorage.setItem('ds.qa.first','done'); ['asset','semteo','pet','ledger','care'].forEach(function(k){localStorage.setItem('ds-a2hs2:'+k,JSON.stringify({never:1,n:9,t:Date.now()}))}); localStorage.setItem('ds-a2hs','never'); localStorage.setItem('sb-rnyfvhttbqkuaixotloc-auth-token', JSON.stringify({user:{id:'u-demo'}})); } catch(e){}
 document.addEventListener('DOMContentLoaded',function(){var s=document.createElement('style');s.textContent='#ds-chat-btn,#ds-chat,#ds-cs,#previewBar,#ds-beta-pill,#ds-beta-bub,.ds-beta-note,#ds-ia,[id^=ds-a2hs],.ds-a2hs,#ds-sigw,#ds-hi,#ds-help-intro{display:none!important}';document.head.appendChild(s);});"""
 
 R = []
@@ -497,6 +498,15 @@ def ledger_fxask(pg):
     ok(S, '다시 열어도 또 묻지 않음', pg.evaluate("() => !document.getElementById('fxFirst')"))
 
 def links(pg):
+    # 첫 화면은 한눈에 보기(2026-11-25): 이번 창에서 처음 연 장부 → 한눈에 보기, 그 뒤로는 대시보드
+    S0 = 'first'
+    pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(1500)
+    pg.evaluate("() => { sessionStorage.setItem('ds.glance.keep', '1'); sessionStorage.removeItem('ds.glance.s'); }")
+    pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(4200)
+    ok(S0, '처음 연 장부는 한눈에 보기', pg.evaluate("() => !!document.querySelector('.gl-h') && /한눈에 보기/.test(document.querySelector('.gl-h').innerText)"))
+    pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(4200)
+    ok(S0, '같은 창에서 다시 열면 대시보드', pg.evaluate("() => !document.querySelector('.gl-h')"))
+    pg.evaluate("() => { sessionStorage.removeItem('ds.glance.keep'); sessionStorage.setItem('ds.glance.s', '1'); }")
     """홈 화면 위젯 · 바로가기가 여는 주소(2026-11-25): 창만 열리고 저절로 저장되지 않는지"""
     S = 'links'
     pg.goto('https://galog.kr/ledger/?add=income', wait_until='commit'); pg.wait_for_timeout(4200)

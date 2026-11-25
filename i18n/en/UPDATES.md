@@ -1,3 +1,7 @@
+## v3.53.473 — Overview opens first (2026-11-25)
+
+- When you open the app or the website, Overview now appears first, with today's spending, pets, baby and schedule plus what's coming up.
+
 ## v3.53.472 — Motion (2026-11-25)
 
 - Moving between ledger, pets and baby now fills the screen with that service's color. Buttons ripple when tapped, and cards rise in when you switch tabs.
