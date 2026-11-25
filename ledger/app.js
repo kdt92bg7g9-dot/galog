@@ -1587,7 +1587,20 @@
     /* 해야 할 일(2026-11-25 대표 「홈에 해야 할 일 같은 걸 보여 줘도 좋겠다」): 오늘 · 내일의 일정 · 결제일 · 계획 할 일 + 이 기기 알림 센터에 쌓인 반려동물 · 육아 · 장부 살펴볼 내용(안 읽은 것) */
     var tmr = dk(new Date(Date.now() + 864e5)), IK = { '일정': 'cal', '계획': 'spark', '할 일': 'note', '고정비': 'card' };
     var todo = events().filter(function (e) { return e.d === TODAY || e.d === tmr; }).slice(0, 6).map(function (e) { return { i: IK[e.k] || 'cal', c: e.d === TODAY ? '#A8432F' : '#6B6359', t: e.t, sub: (e.d === TODAY ? '오늘' : '내일') + (e.when ? ' · ' + e.when : ''), attrs: 'data-calday="' + e.d + '"' }; });
+    /* 2026-11-25 대표 「해결 안 된 말풍선 · 하지 않았는데 기록해야 하는 것 모두」: 지난 할 일 · 안 푼 말풍선 · 오늘 아직 없는 기록 */
+    events().filter(function (e) { return e.k === '할 일' && e.d < TODAY; }).slice(0, 4).forEach(function (e) { todo.unshift({ i: 'note', c: '#B5473A', t: e.t, sub: '지난 할 일 · ' + (+e.d.slice(5, 7)) + '.' + (+e.d.slice(8, 10)) + ' 까지', attrs: 'data-calday="' + e.d + '"' }); });
+    try { Object.keys(NOTE.cnt || {}).forEach(function (key) { var a = key.split(':'), m = NOTE.cnt[key] || {}; Object.keys(m).forEach(function (rec) { if (!(m[rec] && m[rec].open > 0)) return;
+      var r = a[0] === 'book' ? (X.book.filter(function (x) { return x.id === rec; })[0] || (X.sharedAll || []).reduce(function (f, o) { return f || ((o.rows || []).filter(function (x) { return x.id === rec; })[0]); }, null)) : a[0] === 'biz' ? X.biz.filter(function (x) { return x.id === rec; })[0] : null;
+      var lab = r ? ((r.memo || r.category || r.title || '기록') + (r.amount ? ' · ' + W(r.amount) : '')) : (a[0] === 'proj' ? '계획' : '기록');
+      todo.unshift({ i: 'note', c: '#7A5BA8', t: '해결되지 않은 댓글 ' + m[rec].open + '건', sub: lab, attrs: 'data-href="' + esc(nHref({ scope: a[0], owner: a[1] || null, profile: a[2] || null, rec: rec })) + '"' }); }); }); } catch (e) {}
+    try { var hr = new Date().getHours(), cr2 = cr || {};
+      var fresh = function (svc) { var m = cr2[svc] || {}; return Object.keys(m).some(function (id) { return m[id] && m[id].at && Date.now() - m[id].at < 14 * 864e5; }); };
+      if (hr >= 12 && fresh('pet') && !(pn > 0) && !(pw > 0)) todo.push({ i: 'paw', c: '#3C5A73', t: '반려동물 오늘 기록이 아직 없습니다', sub: '밥 · 산책 · 배변을 남겨 두시길 바랍니다', attrs: 'data-href="/pet/"' });
+      if (hr >= 12 && fresh('baby') && !(bn > 0) && !(bf > 0)) todo.push({ i: 'baby', c: '#8C4A5E', t: '육아 오늘 기록이 아직 없습니다', sub: '수유 · 기저귀 · 수면을 남겨 두시길 바랍니다', attrs: 'data-href="/baby/"' });
+      if (hr >= 18 && !X.book.some(function (r) { return r.date === TODAY; })) todo.push({ i: 'card', c: '#A8432F', t: '오늘 장부 기록이 아직 없습니다', sub: '지출이 있으면 한 줄로 남기시길 바랍니다', attrs: 'data-form="book:expense"' });
+    } catch (e) {}
     try { if (window.DS_SIGNALS && DS_SIGNALS.inbox) DS_SIGNALS.inbox().filter(function (n) { return !n.read_at; }).slice(0, 3).forEach(function (n) { todo.push({ i: n.svc === 'pet' ? 'paw' : n.svc === 'baby' ? 'baby' : 'spark', c: n.svc === 'pet' ? '#3C5A73' : n.svc === 'baby' ? '#8C4A5E' : '#A8432F', t: n.title, sub: '살펴볼 내용', attrs: 'data-href="' + esc(n.href || '') + '"' }); }); } catch (e) {}
+    todo = todo.slice(0, 10);
     var todoCard = '<div class="card gl-todo"><div class="row"><b style="font-size:15px">해야 할 일</b><span class="sub">' + (todo.length ? todo.length + '건' : '') + '</span></div>'
       + (todo.length ? todo.map(function (o) { return '<button type="button" class="gl-tr" ' + o.attrs + ' style="--c:' + o.c + '"><span class="ic">' + (window.GR ? GR.icon(o.i, 16) : '') + '</span><span class="tx"><b>' + esc(o.t) + '</b><small>' + esc(o.sub) + '</small></span><span class="go" aria-hidden="true">›</span></button>'; }).join('')
         : '<span class="sub">오늘 · 내일 챙길 일이 없습니다. 달력에서 날짜를 눌러 일정을 더할 수 있습니다.</span>') + '</div>';
