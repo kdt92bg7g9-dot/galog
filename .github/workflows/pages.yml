@@ -40,6 +40,8 @@ jobs:
         run: node scripts/check-help.js
       - name: 기록 신호 말투 점검
         run: node scripts/check-signals.js
+      - name: 약관 · 처리방침 함께 고치기 점검
+        run: node scripts/check-policy-map.js
       - name: 장부 계산 자동 시험
         run: node scripts/check-ledger.js
       - name: 장부 코드 나누기 점검 (ledger/parts = ledger/app.js)
