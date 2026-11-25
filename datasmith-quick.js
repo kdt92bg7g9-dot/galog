@@ -41,9 +41,22 @@
     (list || []).forEach(function (x) { var k = keyOf(x); C.forEach(function (c, j) { if (c.indexOf(k) >= 0 && !out[j].items.some(function (y) { return keyOf(y) === k; })) out[j].items.push(x); }); });
     return out.filter(function (g) { return g.items.length; });
   }
+  /* 대표 기능 4개(2026-11-24 대표 「편집 버튼으로 사용자마다 원하는 대표 기능 4가지」 — 리디자인 시안): 묶음 머리 없이 한 줄 4칸.
+     고른 것은 이 기기에만(store + '.pick4' — 키 목록). 고른 적 없으면 서비스가 정한 기본 4개(D4). 반환: [{ x: 단추, color: 그 단추 묶음의 색 }] */
+  var FOUR = 4;
+  function pick4Get(store) { try { var v = JSON.parse(localStorage.getItem(store + '.pick4') || 'null'); return Array.isArray(v) ? v : null; } catch (e) { return null; } }
+  function pick4Set(store, v) { try { if (v) localStorage.setItem(store + '.pick4', JSON.stringify(v)); else localStorage.removeItem(store + '.pick4'); } catch (e) {} }
+  function four(store, list, G, keyOf, D4) {
+    keyOf = keyOf || function (x) { return x[0]; };
+    var byKey = {}; (list || []).forEach(function (x) { byKey[keyOf(x)] = x; });
+    var colOf = function (k) { var c = ''; G.forEach(function (g) { if (!c && g[2].concat(g[3] || []).indexOf(k) >= 0) c = g[1]; }); return c || (G[0] && G[0][1]) || 'var(--u-acc)'; };
+    var P = pick4Get(store), keys = (P || D4 || G.map(function (g) { return g[2][0]; })).filter(function (k) { return byKey[k]; });
+    if (!keys.length) keys = (D4 || []).filter(function (k) { return byKey[k]; });
+    return keys.slice(0, FOUR).map(function (k) { return { x: byKey[k], color: colOf(k), key: k }; });
+  }
   function reg(store, o) { REG[store] = o; }
   function head2(store, cls) {
-    var b = '<button type="button" class="qedit" data-qedit="' + store + '" aria-label="자주 찾는 단추 고르기">편집</button>';
+    var b = '<button type="button" class="qedit" data-qedit="' + store + '" aria-label="자주 찾는 대표 기능 선택">편집</button>';
     return cls ? '<div class="' + cls + ' qhead"><b>자주 찾는</b>' + b + '</div>' : '<div class="row qhead" style="margin:2px 2px -2px"><b style="font-size:14px">자주 찾는</b>' + b + '</div>';
   }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -51,12 +64,22 @@
     var R = REG[store]; if (!R) return;
     var G = R.G(), list = R.list(), keyOf = R.keyOf || function (x) { return x[0]; }, lab = R.label || function (x) { return x[2]; };
     var byKey = {}; list.forEach(function (x) { byKey[keyOf(x)] = x; });
+    var F4 = !!R.four, P4 = F4 ? four(store, list, G, keyOf, R.D4).map(function (o) { return o.key; }) : null;
     var C = chosen(store, G).map(function (c) { return c.slice(); });
     var old = document.getElementById('dsq-ed'); if (old) old.remove();
     var w = document.createElement('div'); w.id = 'dsq-ed'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', '자주 찾는 단추 고르기');
     function draw() {
-      w.innerHTML = '<div class="dsq-bg" data-qx="1"></div><div class="dsq-card"><div class="dsq-h"><b>자주 찾는 단추 고르기</b><button type="button" class="dsq-x" data-qx="1" aria-label="닫기">✕</button></div>'
-        + '<p class="dsq-s">묶음마다 ' + MAX + '개까지 고릅니다. 이 기기에만 저장됩니다.</p>'
+      w.innerHTML = '<div class="dsq-bg" data-qx="1"></div><div class="dsq-card"><div class="dsq-h"><b>' + (F4 ? '대표 기능 선택' : '자주 찾는 단추 고르기') + '</b><button type="button" class="dsq-x" data-qx="1" aria-label="닫기">✕</button></div>'
+        + (F4 ? '<p class="dsq-s">대표 기능을 ' + FOUR + '개까지 선택합니다(' + P4.length + ' / ' + FOUR + '). 선택한 차례대로 보이며, 이 기기에만 저장됩니다.</p>'
+          + G.map(function (g) {
+            var all = g[2].concat(g[3] || []).filter(function (k) { return byKey[k]; });
+            if (!all.length) return '';
+            return '<div class="dsq-g"><div class="dsq-gh"><i style="background:' + g[1] + '"></i>' + esc(g[0]) + '</div><div class="dsq-c">'
+              + all.map(function (k) { var i = P4.indexOf(k), on = i >= 0; return '<button type="button" class="dsq-o' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-q4="' + esc(k) + '">' + (on ? (i + 1) + ' · ' : '') + esc(lab(byKey[k])) + '</button>'; }).join('')
+              + '</div></div>';
+          }).join('')
+          + '<div class="dsq-f"><button type="button" class="dsq-r" data-qreset="1">처음대로</button><button type="button" class="dsq-ok" data-qok="1">저장</button></div></div>' : '')
+        + (F4 ? '' : '<p class="dsq-s">묶음마다 ' + MAX + '개까지 고릅니다. 이 기기에만 저장됩니다.</p>'
         + G.map(function (g, j) {
           var all = g[2].concat(g[3] || []).filter(function (k) { return byKey[k]; });
           if (!all.length) return '';
@@ -64,12 +87,18 @@
             + all.map(function (k) { var on = C[j].indexOf(k) >= 0; return '<button type="button" class="dsq-o' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-qg="' + j + '" data-qk="' + esc(k) + '">' + (on ? '✓ ' : '') + esc(lab(byKey[k])) + '</button>'; }).join('')
             + '</div></div>';
         }).join('')
-        + '<div class="dsq-f"><button type="button" class="dsq-r" data-qreset="1">처음대로</button><button type="button" class="dsq-ok" data-qok="1">저장</button></div></div>';
+        + '<div class="dsq-f"><button type="button" class="dsq-r" data-qreset="1">처음대로</button><button type="button" class="dsq-ok" data-qok="1">저장</button></div></div>');
     }
     w.addEventListener('click', function (e) {
       var t = e.target.closest ? e.target.closest('button,[data-qx]') : null; if (!t) return;
       if (t.hasAttribute('data-qx')) { w.remove(); return; }
-      if (t.hasAttribute('data-qreset')) { C = G.map(function (g) { return g[2].slice(); }); draw(); return; }
+      if (t.hasAttribute('data-qreset')) { if (F4) { pick4Set(store, null); P4 = four(store, list, G, keyOf, R.D4).map(function (o) { return o.key; }); } else C = G.map(function (g) { return g[2].slice(); }); draw(); return; }
+      if (F4 && t.hasAttribute('data-qok')) { pick4Set(store, P4.slice()); w.remove(); try { R.redraw && R.redraw(); } catch (x) {} return; }
+      if (t.hasAttribute('data-q4')) {
+        var k4 = t.getAttribute('data-q4'), i4 = P4.indexOf(k4);
+        if (i4 >= 0) P4.splice(i4, 1); else if (P4.length >= FOUR) { t.classList.add('dsq-full'); setTimeout(function () { t.classList.remove('dsq-full'); }, 500); var s4 = w.querySelector('.dsq-s'); if (s4) s4.textContent = FOUR + '개까지 선택할 수 있습니다. 하나를 해제한 뒤 선택하시길 바랍니다.'; return; } else P4.push(k4);
+        draw(); return;
+      }
       if (t.hasAttribute('data-qok')) { var v = {}; G.forEach(function (g, j) { v[g[0]] = C[j]; }); pickSet(store, v); w.remove(); try { R.redraw && R.redraw(); } catch (x) {} return; }
       if (t.hasAttribute('data-qk')) {
         var j = +t.getAttribute('data-qg'), k = t.getAttribute('data-qk'), i = C[j].indexOf(k);
@@ -80,5 +109,5 @@
     draw(); document.body.appendChild(w);
   }
   document.addEventListener('click', function (e) { var b = e.target && e.target.closest && e.target.closest('[data-qedit]'); if (!b) return; e.preventDefault(); e.stopPropagation(); editor(b.getAttribute('data-qedit')); }, true);
-  window.DS_QUICK = { order: order, bump: bump, bind: bind, head: head, head2: head2, get: get, groups: groups, picked: picked, reg: reg, gh: gh, editor: editor, MAX: MAX };
+  window.DS_QUICK = { four: four, FOUR: FOUR, order: order, bump: bump, bind: bind, head: head, head2: head2, get: get, groups: groups, picked: picked, reg: reg, gh: gh, editor: editor, MAX: MAX };
 })();

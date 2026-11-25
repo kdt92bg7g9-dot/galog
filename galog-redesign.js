@@ -1,0 +1,80 @@
+/* 가록 리디자인 그림 부품(2026-11-25 — 시안 「가록 리디자인 시안」 · 프로젝트 문서 galog-visual-style.md).
+   장부 · 반려동물 · 육아가 같은 모양으로 그리도록 HTML 조각만 만든다(저장 · 계산은 각 서비스가 한다). 색은 토큰 · CSS 변수만.
+   누를 수 있는 칸은 서비스가 넘긴 attrs(data-…)를 그대로 단추에 붙인다 — 누르면 그 서비스가 걸러진 기록을 연다. */
+(function () {
+  if (window.GR) return;
+  var uid = 0;
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function ic(d, s) { return '<svg width="' + (s || 18) + '" height="' + (s || 18) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
+  var I = {
+    card: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/>', in: '<circle cx="12" cy="12" r="8"/><path d="M12 8v8M9 11l3-3 3 3"/>', note: '<path d="M5 4h14v16H5z"/><path d="M8 9h8M8 13h8M8 17h5"/>', chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    tag: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.2"/>', bowl: '<path d="M3 12h18a9 6 0 0 1-18 0z"/><path d="M9 8c0-1 1-1.5 1-2.5M13 8c0-1 1-1.5 1-2.5"/>', walk: '<circle cx="13" cy="4" r="2"/><path d="M9 21l3-7 3 3v5M8 12l3-4 4 2 2 3"/>',
+    pill: '<rect x="3" y="9" width="18" height="6" rx="3" transform="rotate(-35 12 12)"/>', drop: '<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>', moon: '<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>', bottle: '<path d="M9 3h6M10 3v3l-2 3v11h8V9l-2-3V3"/><path d="M8 13h8"/>',
+    temp: '<path d="M10 4a2 2 0 0 1 4 0v10a4 4 0 1 1-4 0z"/>', heart: '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>', hosp: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M12 9v7M8.5 12.5h7"/>', paw: '<circle cx="7" cy="9" r="2"/><circle cx="17" cy="9" r="2"/><circle cx="10" cy="5" r="1.7"/><circle cx="14" cy="5" r="1.7"/><path d="M8 16c0-2.5 1.8-4 4-4s4 1.5 4 4-1.8 3-4 3-4-.5-4-3z"/>',
+    ruler: '<rect x="3" y="8" width="18" height="8" rx="1"/><path d="M7 8v3M11 8v4M15 8v3M19 8v4"/>', cal: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>', spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', chev: '<path d="M9 6l6 6-6 6"/>'
+  };
+  function icon(k, s) { return ic(I[k] || I.note, s); }
+  /* 흐름 그래프(선 아래를 옅게 채움) */
+  function area(vals, color, labels, h) {
+    h = h || 96; var w = 320, n = vals.length, id = 'gra' + (++uid);
+    if (!n) return '';
+    var mx = Math.max.apply(null, vals.concat([1])), mn = Math.min.apply(null, vals); mn = mn > 0 ? mn * 0.75 : 0; if (mx === mn) mx = mn + 1;
+    var pts = vals.map(function (v, i) { return [n === 1 ? w / 2 : 10 + i * (w - 20) / (n - 1), h - 8 - (v - mn) / (mx - mn) * (h - 26)]; });
+    var line = pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' '), last = pts[n - 1];
+    return '<svg class="gr-area" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" role="img" aria-label="흐름 그래프" style="color:' + color + '"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".28"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>'
+      + '<path d="' + line + ' L' + last[0].toFixed(1) + ' ' + h + ' L' + pts[0][0].toFixed(1) + ' ' + h + ' Z" fill="url(#' + id + ')"/><path d="' + line + '" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'
+      + '<circle cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="5" fill="currentColor" stroke="var(--u-surf)" stroke-width="2.5"/></svg>'
+      + (labels && labels.length ? '<div class="gr-axis">' + labels.map(function (l) { return '<span>' + esc(l) + '</span>'; }).join('') + '</div>' : '');
+  }
+  function ring(p, color, label, size) {
+    size = size || 62; var w = 8, r = (size - w) / 2, C = 2 * Math.PI * r, v = Math.max(0, Math.min(100, p || 0));
+    return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" aria-hidden="true" style="color:' + color + '"><circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="currentColor" stroke-opacity=".15" stroke-width="' + w + '"/>'
+      + '<circle class="v" cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="currentColor" stroke-width="' + w + '" stroke-linecap="round" stroke-dasharray="' + (C * v / 100).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 ' + size / 2 + ' ' + size / 2 + ')"/>'
+      + '<text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-size="' + Math.round(size / 4.6) + '" font-weight="800" fill="var(--u-ink)">' + esc(label == null ? Math.round(v) + '%' : label) + '</text></svg>';
+  }
+  /* 대표 숫자 카드: { k, v, chip, chipC, chart, attrs } */
+  function hero(o) {
+    return '<button type="button" class="gr-hero"' + (o.attrs ? ' ' + o.attrs : '') + '><span class="gr-sec"><span class="gr-k">' + esc(o.k) + '</span><span aria-hidden="true">' + icon('chev', 14) + '</span></span>'
+      + '<span class="gr-row"><b class="gr-v">' + esc(o.v) + '</b>' + (o.chip ? '<span class="gr-chip" style="--c:' + (o.chipC || 'var(--u-acc)') + '">' + esc(o.chip) + '</span>' : '') + '</span>' + (o.chart || '') + '</button>';
+  }
+  /* 원형 진행 3개: [{ n, p, c, s, label, attrs }] */
+  function rings(L) { return '<div class="gr-rings">' + L.map(function (o) { return '<button type="button" class="gr-ring"' + (o.attrs ? ' ' + o.attrs : '') + '>' + ring(o.p, o.c, o.label) + '<b>' + esc(o.n) + '</b><small>' + esc(o.s || '') + '</small></button>'; }).join('') + '</div>'; }
+  /* 순위 막대: title, right, [{ n, v, t, c, attrs }] */
+  function rank(title, right, L) {
+    if (!L.length) return '';
+    var mx = Math.max.apply(null, L.map(function (o) { return o.v; }).concat([1]));
+    return '<div class="card gr-card"><div class="gr-sec"><b>' + esc(title) + '</b><span>' + esc(right || '') + '</span></div><div class="gr-rank">'
+      + L.map(function (o, i) { return '<button type="button"' + (o.attrs ? ' ' + o.attrs : '') + ' style="--c:' + (o.c || 'var(--u-acc)') + '"><span class="n">' + (i + 1) + '</span><span class="t"><span><span>' + esc(o.n) + '</span><b>' + esc(o.t) + '</b></span><i><em style="width:' + Math.max(4, Math.round(o.v / mx * 100)) + '%"></em></i></span></button>'; }).join('')
+      + '</div></div>';
+  }
+  /* 이번 달 기록 달력: ym 'YYYY-MM', count(day 'YYYY-MM-DD') → 숫자, color, attrsOf(day) */
+  function heat(title, ym, count, color, attrsOf) {
+    var y = +ym.slice(0, 4), m = +ym.slice(5, 7), first = new Date(y, m - 1, 1), days = new Date(y, m, 0).getDate(), lead = (first.getDay() + 6) % 7;
+    var vals = []; for (var d = 1; d <= days; d++) vals.push(count(ym + '-' + String(d).padStart(2, '0')) || 0);
+    var mx = Math.max.apply(null, vals.concat([1])), cells = '';
+    for (var i = 0; i < lead; i++) cells += '<i style="visibility:hidden" aria-hidden="true"></i>';
+    vals.forEach(function (v, k) { var day = ym + '-' + String(k + 1).padStart(2, '0'), op = v ? (0.22 + 0.78 * v / mx) : 0.07;
+      cells += '<button type="button" aria-label="' + (k + 1) + '일 기록 ' + v + '건"' + (attrsOf ? ' ' + attrsOf(day) : '') + ' style="opacity:' + op.toFixed(2) + '"></button>'; });
+    return '<div class="card gr-card"><div class="gr-sec"><b>' + esc(title) + '</b><span>진할수록 많음</span></div><div class="gr-heat" style="--c:' + color + '">'
+      + ['월', '화', '수', '목', '금', '토', '일'].map(function (w) { return '<i class="w">' + w + '</i>'; }).join('') + cells + '</div></div>';
+  }
+  /* 흐름 카드: [{ i, c, t, attrs }] */
+  function ins(L) { if (!L.length) return ''; return '<div style="display:flex;flex-direction:column;gap:8px">' + L.map(function (o) { return '<button type="button" class="gr-ins"' + (o.attrs ? ' ' + o.attrs : '') + ' style="--c:' + (o.c || 'var(--u-acc)') + '"><span class="ic">' + icon(o.i, 17) + '</span><span>' + esc(o.t) + '</span>' + icon('chev', 14) + '</button>'; }).join('') + '</div>'; }
+  /* 오늘 요약 4칸: [{ n, v, i, c, attrs }] */
+  function sum4(L) { return '<div class="gr-sum4">' + L.map(function (o) { return '<button type="button"' + (o.attrs ? ' ' + o.attrs : '') + ' style="--c:' + o.c + '">' + icon(o.i, 18) + '<b>' + esc(o.v) + '</b><small>' + esc(o.n) + '</small></button>'; }).join('') + '</div>'; }
+  /* 하루 타임라인: [{ t: 'HH:MM', ms: 시각(정렬 · 간격용), i, c, title, sub, amt, amtC, dur(0~100), attrs }] — 늦은 것부터 */
+  function gapText(ms) { var m = Math.round(ms / 60000); if (m < 1) return ''; var h = Math.floor(m / 60), r = m % 60; return (h ? h + '시간 ' : '') + (r ? r + '분' : '').trim() + ' 간격'; }
+  function tl(L) {
+    if (!L.length) return '';
+    return '<div class="gr-tl">' + L.map(function (o, k) {
+      var g = k && L[k - 1].ms && o.ms ? gapText(L[k - 1].ms - o.ms) : '';
+      return (g ? '<div class="gap" aria-hidden="true">' + g.replace(/ +간격/, ' 간격') + '</div>' : '')
+        + '<button type="button" class="ev"' + (o.attrs ? ' ' + o.attrs : '') + ' style="--c:' + o.c + '"><span class="tm">' + esc(o.t || '') + '</span><span class="ln"><span class="dot">' + icon(o.i, 16) + '</span></span>'
+        + '<span class="bx"><span style="flex:1;min-width:0"><b>' + esc(o.title) + '</b>' + (o.sub ? '<small>' + esc(o.sub) + '</small>' : '')
+        + (o.dur ? '<i style="display:block;margin-top:6px;height:6px;border-radius:999px;background:color-mix(in srgb,var(--c) 18%,transparent);overflow:hidden"><em style="display:block;height:100%;width:' + Math.round(o.dur) + '%;background:var(--c)"></em></i>' : '')
+        + '</span>' + (o.amt ? '<b style="white-space:nowrap;color:' + (o.amtC || 'var(--u-ink)') + '">' + esc(o.amt) + '</b>' : '') + '</span></button>';
+    }).join('') + '</div>';
+  }
+  function card(head, right, inner) { return '<div class="card gr-card"><div class="gr-sec"><b>' + esc(head) + '</b><span>' + esc(right || '') + '</span></div>' + inner + '</div>'; }
+  window.GR = { esc: esc, icon: icon, area: area, ring: ring, hero: hero, rings: rings, rank: rank, heat: heat, ins: ins, sum4: sum4, tl: tl, card: card };
+})();

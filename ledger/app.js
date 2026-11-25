@@ -2101,13 +2101,33 @@
       + '<div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));font-size:12px;color:var(--u-ink2);text-align:center">' + ms.map(function (m) { return '<span>' + mLabel(m) + '</span>'; }).join('') + '</div>'
       + '<div class="legend" style="grid-template-columns:auto auto;justify-content:start;gap:4px 14px"><span><b style="background:var(--sp)"></b>' + l1 + '</span>' + (l2 ? '<span><b style="background:var(--sp-soft);border:1px solid var(--sp)"></b>' + l2 + '</span>' : '') + '</div></div>'
     ;
+    /* 2026-11-25 리디자인(시안 「통계」): 대표 숫자 + 6개월 흐름 그래프 → 분류 순위 막대 → 기록 달력 → 흐름 · 세금 · 혜택. 칸을 누르면 그 달 자세히(data-sd) */
+    if (window.GR) {
+      var cur = val1(YM), prev = ms.slice(0, 5).map(val1).filter(function (v) { return v > 0; }), avg = prev.length ? prev.reduce(function (t, v) { return t + v; }, 0) / prev.length : 0, dif = Math.round(cur - avg);
+      var sdA = 'data-sd="' + (S.sp === 'me' ? 'me' : 'sp') + '" data-sdym="' + YM + '"';
+      CHART = GR.hero({ k: mLabel(YM) + ' ' + l1, v: W(cur), chip: avg ? (dif >= 0 ? '▲ ' : '▼ ') + W(Math.abs(dif)) + ' · 6개월 평균 대비' : '', chipC: dif >= 0 ? 'var(--s-me)' : 'var(--u-ok)', chart: GR.area(ms.map(val1), 'var(--sp)', ms.map(mLabel)), attrs: sdA });
+      if (S.sp === 'me') {
+        var by = {}; X.book.forEach(function (r) { if (r.kind === 'expense' && !NOSPEND[r.category] && inYM(r.date)) by[r.category] = (by[r.category] || 0) + +r.amount; });
+        var fxs = fixedSum(); if (fxs) by.fixed = fxs;
+        var ks = Object.keys(by).sort(function (a, b) { return by[b] - by[a]; }).slice(0, 6), tot = Object.keys(by).reduce(function (t, k) { return t + by[k]; }, 0);
+        var cnt = {}; X.book.forEach(function (r) { if (r.kind === 'expense' && inYM(r.date)) cnt[r.date] = (cnt[r.date] || 0) + 1; });
+        return CHART + GR.rank(mLabel(YM) + ' 분류별 지출', W(tot), ks.map(function (k, i) { return { n: CATN[k] || k, v: by[k], t: W(by[k]), c: CATC[i] || CATC[4], attrs: sdA }; }))
+          + GR.heat(mLabel(YM) + ' 지출 기록 달력', YM, function (d) { return cnt[d] || 0; }, 'var(--sp)', function () { return sdA; })
+          + flowCard() + taxCard() + benefitCard()
+          + '<div class="list rpl">' + ms.slice().reverse().map(function (m, i, arr) {
+          var v1 = val1(m), v2 = l2 ? val2(m) : 0, pm = arr[i + 1], pv = pm ? val1(pm) : 0, df = pm && pv ? Math.round((v1 - pv) / pv * 100) : null;
+          return RPM(m, v1, v2, df);
+        }).join('') + '</div>';
+      }
+    }
     /* 2026-11-23 UI 개선(통계): 6개월 막대 · 어디에 썼나를 맨 위로, 기록으로 본 흐름 · 세금 · 혜택은 그 아래 */
+    function RPM(m, v1, v2, df) { return '<button type="button" class="rpm" data-sd="' + (S.sp === 'me' ? 'me' : 'sp') + '" data-sdym="' + m + '" aria-label="' + (+m.slice(5, 7)) + '월 ' + l1 + ' 자세히 보기"><div class="row"><b>' + (+m.slice(5, 7)) + '월 <span class="sub">' + m.slice(0, 4) + '</span></b>' + (df == null || !isFinite(df) || df === 0 ? '' : '<span class="rpd ' + (df > 0 ? 'up' : df < 0 ? 'dn' : '') + '">' + (df > 0 ? '▲ ' : df < 0 ? '▼ ' : '') + Math.abs(df) + '%</span>') + '</div>'
+            + '<div class="rpb"><span>' + l1 + '</span><i><em style="width:' + Math.max(v1 ? 3 : 0, PCT(v1, mx)) + '%;background:var(--sp)"></em></i><b>' + W(v1) + '</b></div>'
+            + (l2 ? '<div class="rpb"><span>' + l2 + '</span><i><em style="width:' + Math.max(v2 ? 3 : 0, PCT(v2, mx)) + '%;background:var(--u-ok)"></em></i><b class="pos">' + W(v2) + '</b></div>' : '') + '<span class="sub" style="display:block;text-align:right;font-size:12.5px;margin-top:2px">자세히 ›</span></button>'; }
     return CHART + whereCard() + flowCard() + taxCard() + benefitCard()
       + '<div class="list rpl">' + ms.slice().reverse().map(function (m, i, arr) {
           var v1 = val1(m), v2 = l2 ? val2(m) : 0, pm = arr[i + 1], pv = pm ? val1(pm) : 0, df = pm && pv ? Math.round((v1 - pv) / pv * 100) : null;
-          return '<button type="button" class="rpm" data-sd="' + (S.sp === 'me' ? 'me' : 'sp') + '" data-sdym="' + m + '" aria-label="' + (+m.slice(5, 7)) + '월 ' + l1 + ' 자세히 보기"><div class="row"><b>' + (+m.slice(5, 7)) + '월 <span class="sub">' + m.slice(0, 4) + '</span></b>' + (df == null || !isFinite(df) || df === 0 ? '' : '<span class="rpd ' + (df > 0 ? 'up' : df < 0 ? 'dn' : '') + '">' + (df > 0 ? '▲ ' : df < 0 ? '▼ ' : '') + Math.abs(df) + '%</span>') + '</div>'
-            + '<div class="rpb"><span>' + l1 + '</span><i><em style="width:' + Math.max(v1 ? 3 : 0, PCT(v1, mx)) + '%;background:var(--sp)"></em></i><b>' + W(v1) + '</b></div>'
-            + (l2 ? '<div class="rpb"><span>' + l2 + '</span><i><em style="width:' + Math.max(v2 ? 3 : 0, PCT(v2, mx)) + '%;background:var(--u-ok)"></em></i><b class="pos">' + W(v2) + '</b></div>' : '') + '<span class="sub" style="display:block;text-align:right;font-size:12.5px;margin-top:2px">자세히 ›</span></button>';
+          return RPM(m, v1, v2, df);
         }).join('') + '</div>';
   }
   /* 위쪽 그림 요소(2026-11-19 대표 지적 「시각적인 요소가 다 빠졌더라」 — 처음 시안의 공간 칩 줄과 그림 단추 넷을 되살림) */
@@ -2158,6 +2178,10 @@
           var SOFT = { 'var(--s-me)': 'var(--s-me-soft)', 'var(--s-plan)': 'var(--s-plan-soft)', 'var(--s-store)': 'var(--s-store-soft)', 'var(--s-fam)': 'var(--s-fam-soft)' };
           var one = function (x) { return '<button type="button" data-qu="' + esc(qKey(x)) + '" ' + x[0] + '><span class="qi" style="background:' + x[4] + ';color:' + x[3] + '"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + QIC[x[1]] + '</svg></span><b>' + x[2] + '</b></button>'; };
           if (window.DS_QUICK && DS_QUICK.reg) DS_QUICK.reg('semteo.quick.use', { G: function () { return QG; }, list: function () { return q; }, keyOf: qKey, redraw: function () { render(); } });
+          /* 2026-11-25 리디자인(대표 「사용자마다 원하는 대표 기능 4가지」): 묶음 머리 없이 한 줄 4칸, 「편집」으로 4개 선택(DS_QUICK.four · 이 기기) */
+          var D4 = ['data-form="book:expense"', 'data-form="book:income"', 'data-mgo="fixed"', 'data-cal="1"'];
+          if (window.DS_QUICK && DS_QUICK.four) { DS_QUICK.reg('semteo.quick.use', { G: function () { return QG; }, list: function () { return q; }, keyOf: qKey, four: true, D4: D4, redraw: function () { render(); } });
+            return '<div class="quick qg gq4" role="group" aria-label="자주 찾는 대표 기능">' + DS_QUICK.four('semteo.quick.use', q, QG, qKey, D4).map(function (o) { var y = o.x.slice(); y[3] = o.color; y[4] = SOFT[o.color] || 'var(--u-soft)'; return one(y); }).join('') + '</div>'; }
           var GR = window.DS_QUICK && DS_QUICK.picked ? DS_QUICK.picked('semteo.quick.use', q, QG, qKey) : QG.map(function (g) { return { name: g[0], color: g[1], items: q.filter(function (x) { return g[2].indexOf(qKey(x)) >= 0; }) }; });
           return GR.map(function (g) { var L = g.items.map(function (x) { var y = x.slice(); y[3] = g.color; y[4] = SOFT[g.color]; return y; });
             return (DS_QUICK.gh ? DS_QUICK.gh(g.name, g.color) : '') + '<div class="quick qg" role="group" aria-label="' + g.name + '">' + L.map(one).join('') + '</div>'; }).join('');

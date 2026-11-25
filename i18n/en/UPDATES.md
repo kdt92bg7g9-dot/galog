@@ -1,3 +1,8 @@
+## v3.53.464 — New look, part 1 (2026-11-25)
+
+- The logo, one-line box and shortcuts in the ledger, pet and baby screens have a new look. Pick your four shortcuts with Edit.
+- Stats and records now show trend charts, a record calendar and today's timeline.
+
 ## v3.53.463 — Help guide update (2026-11-25)
 
 - The ledger's ? guide now shows how to change your default currency, and the one-line entry guide matches the screen more closely.

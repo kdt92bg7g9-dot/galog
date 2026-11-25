@@ -156,6 +156,11 @@
           var ST = 'baby.quick.use' + (preg ? '.preg' : '');
           if (DS_QUICK.reg) DS_QUICK.reg(ST, { G: function () { return G; }, list: function () { return list; }, redraw: function () { render(); } });   /* 2026-11-23 대표 「빈칸 채울 만한 것 · 겹치지 않는 걸로」: 체온은 하루 기록으로, 이미 있던 기능 넷(검진 · 출생 뒤 할 일 · 내려받기 · 기록장 추가)을 단추로 */
           if (!(window.DS_QUICK && DS_QUICK.groups)) return '<div class="quick bb-quick" role="group" aria-label="자주 찾는 단추">' + list.map(one).join('') + '</div>';
+          if (DS_QUICK.four) {   /* 2026-11-25 리디자인: 대표 기능 4개 한 줄(「편집」으로 선택) */
+            var D4 = preg ? ['body', 'weight', 'visit', 'diary'] : ['feed', 'diaper', 'sleep', 'temp'];
+            DS_QUICK.reg(ST, { G: function () { return G; }, list: function () { return list; }, four: true, D4: D4, redraw: function () { render(); } });
+            return '<div class="quick bb-quick gq4" role="group" aria-label="자주 찾는 대표 기능">' + DS_QUICK.four(ST, list, G, null, D4).map(function (o) { return one(o.x).replace(/^<button /, '<button style="--qc:' + o.color + '" '); }).join('') + '</div>';
+          }
           return (DS_QUICK.picked ? DS_QUICK.picked(ST, list, G) : DS_QUICK.groups(list, G)).map(function (g) { return DS_QUICK.gh(g.name, g.color) + '<div class="quick bb-quick bb-qg" role="group" aria-label="' + g.name + '" style="--qc:' + g.color + '">' + g.items.map(one).join('') + '</div>'; }).join('');
         })();
   }
@@ -280,12 +285,42 @@
     var m = evs('med').filter(function (e) { return e.every > 0 && Date.now() - e.t < e.every * 3600000 * 3; }).slice(0, 2); if (!m.length) return '';
     return '<div class="card" style="gap:6px"><b style="font-size:15px">투약</b>' + m.map(function (e) { return '<div class="row"><span>' + esc(e.name || '약') + ' · ' + tm(e.t) + '</span><span class="sub" data-next="' + (e.t + e.every * 3600000) + '"></span></div>'; }).join('') + '<span class="bb-note">간격은 약 상자 · 처방대로 직접 적은 값입니다. 가록은 약의 양이나 간격을 권하지 않습니다.</span></div>';
   }
+
+  /* ---------- 리디자인 그림(2026-11-25 — 시안 「가록 리디자인 시안」): 오늘 요약 4칸 + 하루 타임라인, 통계 대표 숫자 · 흐름 그래프 · 기록 달력. 판단은 말하지 않음 ---------- */
+  var GRC = { breast: 'var(--sp)', bottle: 'var(--sp)', pump: 'var(--sp)', solid: 'var(--sp)', diaper: 'var(--q-gold,#8A6416)', sleep: 'var(--q-blue,#3F4F86)', temp: 'var(--q-plum,#8C4A5E)', med: 'var(--q-plum,#8C4A5E)', clinic: 'var(--q-plum,#8C4A5E)', vax: 'var(--q-plum,#8C4A5E)', grow: 'var(--s-fam,#3C5A73)' };
+  var GRI = { breast: 'heart', bottle: 'bottle', pump: 'bottle', solid: 'bowl', diaper: 'drop', sleep: 'moon', temp: 'temp', med: 'pill', clinic: 'hosp', vax: 'hosp', grow: 'ruler', diary: 'note', body: 'heart', visit: 'hosp', bump: 'note', scan: 'note', mom: 'heart', kick: 'heart', contr: 'heart' };
+  function grDay(d) { return evs().filter(function (e) { return dk(new Date(e.t)) === d; }); }
+  function grToday(k) {
+    if (!window.GR || !k || k.kind === 'preg') return '';
+    var l = grDay(TODAY); if (!l.length) return '';
+    var fd = l.filter(function (e) { return /^(breast|bottle|solid)$/.test(e.type) && !e.run; }), ml = l.filter(function (e) { return e.type === 'bottle' || e.type === 'pump'; }).reduce(function (a, e) { return a + (+e.ml || 0); }, 0);
+    var sl = l.filter(function (e) { return e.type === 'sleep' && !e.run; }).reduce(function (a, e) { return a + ((e.end || e.t) - e.t); }, 0), tp = l.filter(function (e) { return e.type === 'temp'; })[0];
+    var sm = GR.sum4([{ n: '수유', v: fd.length + '회', i: 'bottle', c: GRC.bottle, attrs: 'data-sub="log"' }, { n: '기저귀', v: l.filter(function (e) { return e.type === 'diaper'; }).length + '회', i: 'drop', c: GRC.diaper, attrs: 'data-sub="log"' },
+      { n: '수면', v: sl ? dur(sl) : '0분', i: 'moon', c: GRC.sleep, attrs: 'data-sub="log"' }, { n: '체온', v: tp ? tp.c + '℃' : '-', i: 'temp', c: GRC.temp, attrs: 'data-sub="health"' }]);
+    var L = l.slice().sort(function (a, b) { return b.t - a.t; }).slice(0, 12).map(function (e) {
+      var d = e.type === 'sleep' && !e.run && e.end ? Math.min(100, (e.end - e.t) / (3 * 3600000) * 100) : 0;
+      return { t: tm(e.t), ms: e.t, i: GRI[e.type] || 'note', c: GRC[e.type] || 'var(--sp)', title: (TYPES[e.type] || [''])[0] + (evText(e) ? ' · ' + evText(e) : ''), sub: e.type === 'bottle' && ml ? '오늘 누적 ' + ml + 'ml' : '', dur: d, attrs: 'data-ev="' + esc(e.id) + '"' };
+    });
+    return GR.card('오늘 · ' + dl(TODAY), '기록 ' + l.length + '건', sm + GR.tl(L));
+  }
+  function grReport(k) {
+    if (!window.GR || !k || k.kind === 'preg') return '';
+    var days = []; for (var i = 6; i >= 0; i--) days.push(addDays(TODAY, -i));
+    var ml = days.map(function (d) { return grDay(d).filter(function (e) { return e.type === 'bottle' || e.type === 'pump'; }).reduce(function (a, e) { return a + (+e.ml || 0); }, 0); });
+    var fc = days.map(function (d) { return grDay(d).filter(function (e) { return /^(breast|bottle|solid)$/.test(e.type) && !e.run; }).length; });
+    var avg = function (L) { var n = L.filter(function (v) { return v > 0; }); return n.length ? Math.round(n.reduce(function (a, v) { return a + v; }, 0) / n.length) : 0; };
+    var WD = ['일', '월', '화', '수', '목', '금', '토'], lab = days.map(function (d) { return WD[new Date(d + 'T12:00:00').getDay()]; });
+    var useMl = ml.some(function (v) { return v > 0; });
+    var h = GR.hero({ k: useMl ? '최근 7일 하루 평균 분유 · 유축' : '최근 7일 하루 평균 수유', v: useMl ? avg(ml) + 'ml' : avg(fc) + '회', chip: '기록한 날 ' + days.filter(function (d) { return grDay(d).length; }).length + ' / 7', chipC: 'var(--sp)', chart: (useMl ? ml : fc).some(function (v) { return v > 0; }) ? GR.area(useMl ? ml : fc, 'var(--sp)', lab) : '', attrs: 'data-tab="manage"' });
+    var ym = TODAY.slice(0, 7), cnt = {}; evs().forEach(function (e) { var d = dk(new Date(e.t)); if (d.slice(0, 7) === ym) cnt[d] = (cnt[d] || 0) + 1; });
+    return h + GR.heat(+ym.slice(5, 7) + '월 기록 달력', ym, function (d) { return cnt[d] || 0; }, 'var(--sp)', function () { return 'data-tab="manage"'; });
+  }
   function vLog() {
     var k = kid(), all = evs(), by = {};
     all.forEach(function (e) { var d = dk(new Date(e.t)); (by[d] = by[d] || []).push(e); });
-    var days = Object.keys(by).sort().reverse().slice(0, 30);
-    return '<div class="card" style="gap:6px"><div class="row"><b style="font-size:15px">AI로 한 번에 입력</b><button type="button" class="lnk" data-bulk="1">열기</button></div><span class="sub">엑셀 · 메모에 남겨 둔 기록을 한 번에 옮깁니다. ' + (D.sync && D.sync.on ? '이 기기와 계정에 저장됩니다.' : '이 기기에만 저장됩니다.') + '</span></div>'
-      + (days.length ? days.map(function (d) { return '<div class="card" style="gap:2px"><div class="row"><b style="font-size:15px">' + dl(d) + '</b><span class="sub">' + by[d].length + '건</span></div>' + by[d].map(row).join('') + '</div>'; }).join('') : '<div class="card"><span class="sub">아직 기록이 없습니다.</span></div>')
+    var gt = grToday(k), days = Object.keys(by).sort().reverse().filter(function (d) { return !gt || d !== TODAY; }).slice(0, 30);
+    return gt + '<div class="card" style="gap:6px"><div class="row"><b style="font-size:15px">AI로 한 번에 입력</b><button type="button" class="lnk" data-bulk="1">열기</button></div><span class="sub">엑셀 · 메모에 남겨 둔 기록을 한 번에 옮깁니다. ' + (D.sync && D.sync.on ? '이 기기와 계정에 저장됩니다.' : '이 기기에만 저장됩니다.') + '</span></div>'
+      + (days.length ? days.map(function (d) { return '<div class="card" style="gap:2px"><div class="row"><b style="font-size:15px">' + dl(d) + '</b><span class="sub">' + by[d].length + '건</span></div>' + by[d].map(row).join('') + '</div>'; }).join('') : gt ? '' : '<div class="card"><span class="sub">아직 기록이 없습니다.</span></div>')
       + '<span class="bb-note" style="text-align:center">기록을 누르면 수정하거나 삭제할 수 있습니다. 최근 30일까지 보입니다.</span>' + (k ? '' : '');
   }
   /* 영유아 건강검진(국민건강보험공단 기준 1~8차 월령) — 생일로 기간을 계산해 보여 줍니다 */
@@ -363,7 +398,7 @@
         + '<div class="card"><div class="bb-tot"><div><b>' + evs('visit').length + '</b><span>진료</span></div><div><b>' + b.length + '</b><span>몸 상태</span></div><div><b>' + evs('diary').length + '</b><span>일기</span></div><div><b>' + (evs('bump').length + evs('scan').length) + '</b><span>사진</span></div></div></div>';
     }
     var g = evs('grow');
-    return flowCard() + weekCard(k)
+    return grReport(k) + flowCard() + weekCard(k)
       + '<div class="card" style="gap:8px"><b style="font-size:15px">성장</b><span class="sub" style="font-weight:700">몸무게</span>' + chart(g, 'kg', 'kg') + '<span class="sub" style="font-weight:700">키</span>' + chart(g, 'cm', 'cm') + '<span class="sub" style="font-weight:700">머리둘레</span>' + chart(g, 'head', 'cm')
       + '<span class="bb-note">성장 속도는 아기마다 다릅니다. 걱정되는 점은 영유아 건강검진이나 다니는 병원에서 상담하시길 바랍니다.</span></div>'
       + '<div class="card" style="gap:8px"><b style="font-size:15px">체온</b>' + chart(evs('temp'), 'c', '℃') + '<span class="bb-note">집에서 잰 값의 기록입니다. 열이 나거나 걱정되면 병원에 문의하시길 바랍니다.</span></div>'

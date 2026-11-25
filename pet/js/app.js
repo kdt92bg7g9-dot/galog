@@ -523,9 +523,9 @@ function render() {
   renderRail(); renderTopbar();
   const v = $('#view');
   if (S.route === 'today') v.innerHTML = viewToday();
-  else if (S.route === 'health') v.innerHTML = viewHealth();
+  else if (S.route === 'health') v.innerHTML = (window.PetSoft && PetSoft.grToday ? PetSoft.grToday() : '') + viewHealth();   /* 2026-11-25 리디자인: 기록 탭 첫 화면 맨 위에 오늘 요약 · 타임라인 */
   else if (S.route === 'excreta') v.innerHTML = window.DS_PET_HEALTH ? window.DS_PET_HEALTH.viewExcreta() : '';
-  else if (S.route === 'report') v.innerHTML = (window.DS_PET_HEALTH ? window.DS_PET_HEALTH.viewReport() : '') + (window.DS_PET_MEDS ? window.DS_PET_MEDS.reportHtml(30) : '');
+  else if (S.route === 'report') v.innerHTML = (window.PetSoft && PetSoft.grReport ? PetSoft.grReport() : '') + (window.DS_PET_HEALTH ? window.DS_PET_HEALTH.viewReport() : '') + (window.DS_PET_MEDS ? window.DS_PET_MEDS.reportHtml(30) : '');
   else if (S.route === 'visits') v.innerHTML = viewVisits();
   else if (S.route === 'activity') v.innerHTML = viewActivity();
   else if (S.route === 'share') v.innerHTML = viewShare();

@@ -268,6 +268,11 @@ window.PetSoft = (function () {
           ['돌봄 · 행동', 'var(--sf-c2,#3C5A73)', ['data-bh="open"', 'data-act="route" data-v="groom"', 'data-act="route" data-v="bulk"'], ['data-act="allergy-newver"', 'data-act="log-advice"']]];
         if (window.DS_QUICK && DS_QUICK.reg) DS_QUICK.reg('care.quick.use', { G: () => G, list: () => sorted, keyOf: (x) => k(x[0]), redraw: () => { try { render(); } catch (e) {} } });
         const paint = (g) => (h) => h.replace(/^<button /, `<button style="--qc:${g.color}" `);
+        const D4 = ['data-act="quick-add"', 'data-act="walk-start"', 'data-act="route" data-v="meds"', 'data-act="h-poop-add"'];
+        if (window.DS_QUICK && DS_QUICK.four) {   /* 2026-11-25 리디자인: 대표 기능 4개 한 줄(「편집」으로 선택) */
+          DS_QUICK.reg('care.quick.use', { G: () => G, list: () => sorted, keyOf: (x) => k(x[0]), four: true, D4, redraw: () => { try { render(); } catch (e) {} } });
+          return `<div class="sf-do-g gq4">${DS_QUICK.four('care.quick.use', sorted, G, (x) => k(x[0]), D4).map((o) => paint({ color: o.color })(one(o.x))).join('')}</div>`;
+        }
         return window.DS_QUICK && DS_QUICK.picked ? DS_QUICK.picked('care.quick.use', sorted, G, (x) => k(x[0])).map((g) => DS_QUICK.gh(g.name, g.color) + `<div class="sf-do-g">${g.items.map((x) => paint(g)(one(x))).join('')}</div>`).join('') : `<div class="sf-do-g">${sorted.map(one).join('')}</div>`;
       })()}</div>`;
   }
@@ -312,7 +317,46 @@ window.PetSoft = (function () {
     try { localStorage.setItem(BKS, String(Date.now() + 7 * 864e5)); } catch (x) {}
     if (typeof render === 'function') render();
   });
-  return { hero, fold, quick, guide };
+  /* 리디자인 그림(2026-11-25 — 시안 「가록 리디자인 시안」): 기록 탭 맨 위 「오늘 요약 4칸 + 하루 타임라인」, 통계 맨 위 「대표 숫자 + 흐름 그래프 + 기록 달력」.
+     이미 있는 기록만 읽고, 줄을 누르면 그 기록의 예전 수정 동작을 그대로 부릅니다(새 저장 없음). 판단은 말하지 않습니다. */
+  const GC = { bowl: 'var(--sf-c1,#8A6416)', drop: 'var(--s-fam,#3C5A73)', walk: 'var(--sf-c3,#A8432F)', leaf: 'var(--sf-c4,#8C4A5E)', paw: 'var(--sf-c2,#3C5A73)' };
+  const GI = { bowl: 'bowl', drop: 'drop', walk: 'walk', leaf: 'drop', paw: 'paw' };
+  function dayItems(k) {
+    const R = [], tm = (x) => new Date(x).getTime(), on = (x) => day(new Date(x)) === k;
+    (S.logs || []).forEach(l => { if (on(l.ts)) R.push({ ms: tm(l.ts), k: 'bowl', title: l.type === '약' || l.type === '영양제' ? l.type : '밥·간식', sub: [l.name, l.amount ? l.amount + (l.unit || '') : '', l.grams ? l.grams + 'g' : ''].filter(Boolean).join(' · '), attrs: `data-act="edit-log" data-id="${l.id}"` }); });
+    (S.waters || []).forEach(w => { if (on(w.ts)) R.push({ ms: tm(w.ts), k: 'drop', title: '물', sub: (Number(w.ml) || 0) + 'ml', attrs: `data-iact="w-edit" data-v="${w.id}"` }); });
+    (S.walks || []).forEach(w => { const t = w.start || w.end; if (on(t)) R.push({ ms: tm(t), k: 'walk', title: '산책', sub: [w.durationMin ? Math.round(w.durationMin) + '분' : '', w.distanceKm ? Number(w.distanceKm).toFixed(1) + 'km' : ''].filter(Boolean).join(' · '), dur: w.durationMin ? Math.min(100, w.durationMin / 60 * 100) : 0, attrs: `data-act="walk-note" data-v="${w.id}"` }); });
+    (S.poops || []).forEach(x => { if (on(x.ts)) R.push({ ms: tm(x.ts), k: 'leaf', title: '대변', sub: x.color || '', attrs: `data-act="h-poop-edit" data-v="${x.id}"` }); });
+    (S.pees || []).forEach(x => { if (on(x.ts)) R.push({ ms: tm(x.ts), k: 'drop', title: '소변', sub: x.color || '', attrs: `data-act="h-pee-edit" data-v="${x.id}"` }); });
+    (S.behaviors || []).forEach(b => { if (on(b.ts)) R.push({ ms: tm(b.ts), k: 'paw', title: '행동', sub: [b.kind, (b.parts || []).join('·')].filter(Boolean).join(' · '), attrs: 'data-bh="history"' }); });
+    return R.sort((a, b) => b.ms - a.ms);
+  }
+  function grToday() {
+    try {
+      if (!window.GR || !window.S || !S.pet) return '';
+      const k = day(), L = dayItems(k); if (!L.length) return '';
+      const n = (key) => L.filter(x => x.k === key).length, wm = (S.walks || []).filter(w => day(new Date(w.start || w.end)) === k).reduce((a, w) => a + (Number(w.durationMin) || 0), 0);
+      const hm = (ms) => { const d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+      const sm = GR.sum4([{ n: '밥·간식', v: n('bowl') + '회', i: 'bowl', c: GC.bowl, attrs: 'data-act="route" data-v="log"' }, { n: '산책', v: wm ? Math.round(wm) + '분' : n('walk') + '회', i: 'walk', c: GC.walk, attrs: 'data-act="route" data-v="activity"' },
+        { n: '물', v: (S.waters || []).filter(w => day(new Date(w.ts)) === k).reduce((a, w) => a + (Number(w.ml) || 0), 0) + 'ml', i: 'drop', c: GC.drop, attrs: 'data-act="route" data-v="water"' }, { n: '배변', v: n('leaf') + L.filter(x => x.title === '소변').length + '회', i: 'drop', c: GC.leaf, attrs: 'data-act="route" data-v="excreta"' }]);
+      return `<div style="margin:0 0 14px">${GR.card('오늘 · ' + (new Date().getMonth() + 1) + '월 ' + new Date().getDate() + '일', '기록 ' + L.length + '건', sm + GR.tl(L.slice(0, 12).map(x => ({ t: hm(x.ms), ms: x.ms, i: GI[x.k], c: GC[x.k], title: x.title, sub: x.sub, dur: x.dur, attrs: x.attrs }))))}</div>`;
+    } catch (e) { return ''; }
+  }
+  function grReport() {
+    try {
+      if (!window.GR || !window.S || !S.pet) return '';
+      const days = []; for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push(d); }
+      const wm = days.map(d => (S.walks || []).filter(w => day(new Date(w.start || w.end)) === day(d)).reduce((a, w) => a + (Number(w.durationMin) || 0), 0));
+      const tot = wm.reduce((a, v) => a + v, 0), WD = ['일', '월', '화', '수', '목', '금', '토'];
+      const hrs = Math.floor(tot / 60), mins = Math.round(tot % 60);
+      const h = GR.hero({ k: '최근 7일 산책', v: tot ? (hrs ? hrs + '시간 ' : '') + (mins ? mins + '분' : '') : '기록 없음', chip: tot ? '하루 평균 ' + Math.round(tot / 7) + '분' : '', chipC: GC.walk, chart: tot ? GR.area(wm, GC.walk, days.map(d => WD[d.getDay()])) : '', attrs: 'data-act="route" data-v="activity"' });
+      const now = new Date(), ym = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0'), cnt = {};
+      const add = (t) => { const k = day(new Date(t)); if (k.slice(0, 7) === ym) cnt[k] = (cnt[k] || 0) + 1; };
+      (S.logs || []).forEach(l => add(l.ts)); (S.waters || []).forEach(w => add(w.ts)); (S.walks || []).forEach(w => add(w.start || w.end)); (S.poops || []).forEach(x => add(x.ts)); (S.pees || []).forEach(x => add(x.ts));
+      return `<div style="display:flex;flex-direction:column;gap:12px;margin:0 0 14px">${h}${GR.heat((now.getMonth() + 1) + '월 기록 달력', ym, (d) => cnt[d] || 0, 'var(--u-acc)', () => 'data-act="route" data-v="health"')}</div>`;
+    } catch (e) { return ''; }
+  }
+  return { hero, fold, quick, guide, grToday, grReport };
 })();
 
 /* 처음 열 때 app.js 가 이 파일보다 먼저 첫 화면을 그리면 「오늘 한눈에」 카드가 빠진 대시보드가 보였습니다(2026-11-19 점검) — 이 파일이 준비된 뒤 한 번만 다시 그립니다 */
