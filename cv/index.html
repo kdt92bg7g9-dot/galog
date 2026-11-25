@@ -4013,8 +4013,10 @@ function confirmModal(title, body, okLabel, fn, danger, second) {
 }
 
 /* 본문 사진(2026-11-23 대표 지시 「주요 성과 아래에 사진 · 정사각형 말고」): 원래 비율 그대로, 항목마다 최대 4장. 긴 쪽 1280px 로 줄여 저장. */
-const PHOTO_MAX = 4;
+const PHOTO_MAX = 4, SHOW_BODY_PHOTO = false;
 function bodyPhotoField() {
+  /* 감춤(2026-11-25): 서버 칸(sql/1245)을 열지 않음 — 이력서는 12월 19일 종료라 새 기능을 넣지 않고, 처리방침에도 없는 사진 저장이라. 저장한 적 없는 칸이라 지울 기록도 없음 */
+  if (!SHOW_BODY_PHOTO) return '';
   const ph = admin.itemPhotos || [];
   return '<div class="field" id="bphoto"><label>본문 사진 (선택 · 최대 ' + PHOTO_MAX + '장)</label><div class="bph">' +
     ph.map((u, i) => '<figure class="bph__it"><img src="' + esc(u) + '" alt="" /><div class="bph__acts">' +
