@@ -596,7 +596,20 @@ def widget(pg):
     ok(S, '보내는 내용에 메모 · 증상 · 약 이름 칸 없음', not any(k in (L or {}) or k in (P or {}) or k in (B or {}) for k in ('memo', 'note', 'symptom', 'med', 'drug')))
 
 
-RUN = {'ledger': ledger, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'pet': pet, 'pet_live': pet_live, 'baby': baby, 'links': links, 'widget': widget}
+def ledger_pm(pg):
+    # 지출 창 → 「+ 내 카드 · 통장 등록」 → 저장하면 지출 창으로 돌아와 그 카드가 칩으로 바로 보이고 골라져 있음(2026-11-26)
+    S = 'ledger'
+    pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
+    pg.evaluate("(function(){var b=document.querySelector('.spmode [data-sp=me]');b&&b.click();return 1})()"); pg.wait_for_timeout(600)
+    ok(S, '지출 창 열기(카드 등록 흐름)', click_text(pg, 'button', '지출 기록')); pg.wait_for_timeout(700)
+    pg.fill('#fAmt', '6080')
+    pg.evaluate("() => { var a = document.querySelector('.pm-addlink'); a && a.click(); }"); pg.wait_for_timeout(600)
+    ok(S, '카드 · 통장 등록 창', pg.evaluate("() => !!document.getElementById('pmName')"))
+    pg.fill('#pmName', '(시험) 생활비 카드'); pg.evaluate("() => document.querySelector('[data-pmsave]').click()"); pg.wait_for_timeout(900)
+    ok(S, '돌아온 지출 창에 금액 그대로', pg.evaluate("() => { var a = document.getElementById('fAmt'); return !!a && a.value.replace(/\\D/g, '') === '6080'; }"))
+    ok(S, '새 카드가 칩으로 보이고 골라짐', pg.evaluate("() => { var c = [].filter.call(document.querySelectorAll('[data-pmpick]'), function (x) { return /생활비 카드/.test(x.textContent); })[0]; return !!c && c.classList.contains('on') && document.getElementById('fPayFrom').value === '(시험) 생활비 카드'; }"))
+
+RUN = {'ledger': ledger, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'pet': pet, 'pet_live': pet_live, 'baby': baby, 'links': links, 'widget': widget}
 FX_INIT = "\ntry { localStorage.setItem('ds.fx.v1', JSON.stringify({ cur: 'CHF', skip: 1 })); localStorage.setItem('ds.fx.rates.v1', JSON.stringify({ krw: { CHF: 1600 }, date: '2026-11-24', at: Date.now() })); } catch (e) {}"
 if __name__ == '__main__':
     which = sys.argv[1:] or list(RUN)

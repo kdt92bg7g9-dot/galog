@@ -70,8 +70,25 @@
     if (all) S.stk = [];
     if (!st) { w.hidden = true; S.gPlan = null; S.gPlanFilled = 0; return; }
     var sh = $('sheet'); sh.innerHTML = ''; sh.appendChild(st.fr); w.classList.toggle('top', !!st.top); w.hidden = false; S.edit = st.edit;
-    if (S.retPm) { var pf = document.getElementById('fPayFrom'); if (pf) { pf.value = S.retPm; var cb = sh.querySelector('[data-pay="card"]'); if (cb && !cb.classList.contains('on')) cb.click(); } S.retPm = ''; }
+    if (S.retPm) { pmReturn(sh, S.retPm); S.retPm = ''; }
     sh.scrollTop = st.y || 0;
+  }
+  /* 새로 등록한 카드 · 통장을 돌아온 창에 바로 보이게(2026-11-26 대표 「저장한 카드가 바로 안 뜸」): 쌓아 둔 창은 열 때의 결제 수단 줄을 그대로 갖고 있어
+     「내 결제 수단」 칩이 없었음 — 결제 수단 묶음을 지금 목록으로 다시 그리고, 새 카드를 골라 둡니다(입력한 금액 · 메모는 그대로) */
+  function pmReturn(sh, name) {
+    var pf = sh.querySelector('#fPayFrom'), payBtn = sh.querySelector('[data-pay]');
+    if (!pf || !payBtn) return;
+    var end = pf.closest('.fld'), start = sh.querySelector('[data-pmpick]'), st = start ? start.closest('.fld') : payBtn.closest('.fld');
+    if (end && st && st.parentNode === end.parentNode) {
+      var kind = sh.querySelector('[data-save="income"],[data-upd="income"]') ? 'income' : 'expense', tmp = document.createElement('div'); tmp.innerHTML = payFields(kind, null);
+      var par = end.parentNode, n = st, nx; while (n) { nx = n.nextSibling; var last = n === end; n.parentNode.removeChild(n); if (last) break; n = nx; }
+      var frag = document.createDocumentFragment(); while (tmp.firstChild) frag.appendChild(tmp.firstChild);
+      if (nx && nx.parentNode === par) par.insertBefore(frag, nx); else par.appendChild(frag);
+    }
+    var m = pmByName(name), pk = m && sh.querySelector('[data-pmpick="' + m.id + '"]');
+    if (pk) { if (!pk.classList.contains('on')) pk.click(); }
+    else { var pf2 = sh.querySelector('#fPayFrom'); if (pf2) pf2.value = name; var pb = sh.querySelector('[data-pay="' + ((m && m.pay) || 'card') + '"]'); if (pb && !pb.classList.contains('on')) pb.click(); }
+    var f2 = sh.querySelector('#fPayFrom'); if (f2 && !f2.value) f2.value = name;
   }
   function sheetSpaces() {
     var rows = [['all', mySpend() + othersSpend() + bizCost(), '세 공간을 합쳐서'], ['me', mySpend(), '나만 봅니다'], ['fam', othersSpend(), hasFam() ? (famPeople().length + 1) + '명이 함께 씁니다' : '가족 초대 전'], ['store', bizCost(), X.pid ? Math.max(1, X.bizMem.length) + '명이 함께 씁니다' : '사업장 없음']];

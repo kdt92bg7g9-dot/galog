@@ -899,6 +899,31 @@
     "act": "fixed",
     "amt": 720000
    }
+  },
+  {
+   "t": "쿠팡 비빔면 6080원",
+   "e": {
+    "svc": "asset",
+    "act": "expense",
+    "amt": 6080,
+    "cat": "food"
+   }
+  },
+  {
+   "t": "비빔밥 9000원",
+   "e": {
+    "svc": "asset",
+    "act": "expense",
+    "amt": 9000,
+    "cat": "food"
+   }
+  },
+  {
+   "t": "보리 얼굴 비빔",
+   "e": {
+    "svc": "pet",
+    "act": "behavior"
+   }
   }
  ],
  "held": [

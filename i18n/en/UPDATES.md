@@ -1,3 +1,8 @@
+## v3.53.488 — Quick entry and card setup fixes (2026-11-26)
+
+- Food names like cold spicy noodles are now read as food spending.
+- When you add a new card or account while logging, it's selected right away when you return.
+
 ## v3.53.487 — Walk start fix (2026-11-26)
 
 - In the app, a single tap on “Start walk” now starts the walk right away.
