@@ -72,7 +72,8 @@
     var tg = []; if (k.kind !== 'preg' && k.birth) tg.push('태어난 지 ' + (dayDiff(k.birth, TODAY) + 1).toLocaleString('ko-KR') + '일'); if (g) tg.push([g.cm ? g.cm + 'cm' : '', g.kg ? g.kg + 'kg' : ''].filter(Boolean).join(' · '));
     b.innerHTML = DS_PICKBAR.card({ av: k.photo ? '<img src="' + esc(k.photo) + '" alt="">' : (window.GR ? GR.icon(k.kind === 'preg' ? 'heart' : 'baby', 28) : ''), name: k.name, sub: kLabel(k) + ' · ' + ageText(k), tags: tg, edit: own ? { attrs: 'data-editkid="1"', aria: k.name + ' 정보 수정 · 삭제' } : null, bar: bar0 });
   }
-  function render() {
+  function localNote() { var n = $('bbLocal'); if (!n) return; if (D.sync && D.sync.on) n.textContent = '육아 기록은 이 기기와 계정에 함께 저장됩니다. 사진은 함께 보기를 켠 것만 계정에 올립니다.'; }
+  function render() { try { localNote(); } catch (e) {}
     clearInterval(S.tick); S.tick = null;
     kidbar();
     var k = kid(), v = $('view');
@@ -127,6 +128,7 @@
     visit: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg>'
   };
   function backupCard() {
+    if (D.sync && D.sync.on) return '';   /* 계정 저장을 켠 분께는 「이 기기에만 저장」 백업 권유를 띄우지 않습니다(2026-11-25 대표 지적) */
     var last = +D.lastExport || 0; if (Date.now() - last < 7 * 864e5) return '';
     return '<div class="card bb-backup" style="gap:8px"><b style="font-size:15px">백업해 두시길 권합니다</b><span class="sub">육아 기록은 지금 이 기기에만 저장되어, 휴대폰을 바꾸거나 브라우저 기록을 지우면 사라질 수 있습니다. 파일로 내려받아 두시고, 다른 기기에서는 「파일에서 불러오기」로 옮기시길 바랍니다(지금 있는 기록과 합쳐지며 지워지지 않습니다). 2026년 12월 20일부터는 따로 동의하시면 계정에도 저장되어, 여러 기기와 초대한 가족이 함께 보실 수 있습니다.' + (last ? ' 마지막 백업: ' + esc(dl(dk(new Date(last)))) : '') + '</span><div class="grid2"><label class="btn ghost bb-up" data-ds-new="2026-11-20"><input id="fImport" type="file" accept="application/json,.json">파일에서 불러오기</label><button type="button" class="btn sp" data-export="1">파일로 내려받기</button></div></div>';
   }
