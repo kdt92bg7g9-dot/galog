@@ -1581,7 +1581,9 @@
       { n: '반려동물', v: pw != null ? pw + '분 산책' : pn != null ? pn + '건' : '—', i: 'paw', c: '#3C5A73', attrs: 'data-href="/pet/"' },
       { n: '육아', v: bf != null ? bf + '회 수유' : bn != null ? bn + '건' : '—', i: 'baby', c: '#8C4A5E', attrs: 'data-href="/baby/"' },
       { n: '오늘 일정', v: todayEv + '건', i: 'cal', c: '#5F6E1E', attrs: 'data-calday="' + TODAY + '"' }];
-    var head = '<div class="gl-h"><b>한눈에 보기</b><span class="sub">' + (+TODAY.slice(5, 7)) + '월 ' + (+TODAY.slice(8, 10)) + '일 · 장부 · 반려동물 · 육아 · 일정</span></div>';
+    /* 2026-11-25 대표 「한눈에 보기 = 홈」: 이름을 「홈」으로, 맨 위에 서비스 세 칸(홈 화면과 같은 서비스 색) */
+    var svc = '<div class="gl-svc">' + [['ledger', '장부', '#A8432F', 'card', 'data-sp="me"'], ['pet', '반려동물', '#3C5A73', 'paw', 'data-href="/pet/"'], ['baby', '육아', '#8C4A5E', 'baby', 'data-href="/baby/"']].map(function (x) { return '<button type="button" ' + x[4] + ' style="--c:' + x[2] + '"><span class="ic">' + (window.GR ? GR.icon(x[3], 20) : '') + '</span><b>' + x[1] + '</b></button>'; }).join('') + '</div>';
+    var head = svc + '<div class="gl-h"><b>오늘</b><span class="sub">' + (+TODAY.slice(5, 7)) + '월 ' + (+TODAY.slice(8, 10)) + '일 · 장부 · 반려동물 · 육아 · 일정</span></div>';
     return head + (window.GR ? GR.sum4(tiles) : '') + upcoming() + vCal();
   }
   function vCal() {
@@ -3864,7 +3866,7 @@
   /* 서비스 바꾸기(2026-11-19 대표 지시: 위쪽 「가계부 by 가록」을 누르면 다른 서비스로) */
   function sheetSvc() {
     var o = [['', '장부', '지금 보고 있는 화면', 'var(--s-me)', 'ㅈㅂ'], ['/pet/', '돌봄 · 반려동물', '건강 · 산책 · 투약 기록', 'var(--u-acc)', 'ㄷㅂ', '반려동물'], ['/baby/', '돌봄 · 육아', '아기 · 예비 엄마 기록', 'var(--u-acc)', 'ㄷㅂ', '육아'], ['/cv/#/admin', '이력서', '경력 · 포트폴리오 기록', '#5F6E1E', 'ㅇㄹㅅ'], ['/workout/', '스포츠', '운동 · 식사 · 몸 상태 기록', '#9A3D2B', 'ㅅㅍㅊ']];
-    openSheet('<span class="grip"></span><div class="sh-h"><b>어디로 가시겠습니까?</b>' + XB + '</div>' + (window.GR && GR.svc ? '<button type="button" class="opt gsw-glance" data-glance="1">' + GR.svc('glance', '한눈에 보기', '오늘 요약 · 다가오는 일 · 달력', false) + '</button>' : '') + o.filter(function (x) { var em = /^\/(cv|workout)\//.exec(x[0]); return !(em && ((Date.now() >= Date.parse('2026-12-19T00:00:00+09:00')) || !(window.DS_ENDING && window.DS_ENDING.ok(em[1])))); }).map(function (x) {
+    openSheet('<span class="grip"></span><div class="sh-h"><b>어디로 가시겠습니까?</b>' + XB + '</div>' + (window.GR && GR.svc ? '<button type="button" class="opt gsw-glance" data-glance="1">' + GR.svc('glance', '홈', '오늘 요약 · 다가오는 일 · 달력', false) + '</button>' : '') + o.filter(function (x) { var em = /^\/(cv|workout)\//.exec(x[0]); return !(em && ((Date.now() >= Date.parse('2026-12-19T00:00:00+09:00')) || !(window.DS_ENDING && window.DS_ENDING.ok(em[1])))); }).map(function (x) {
       var gk = x[0] === '' ? 'asset' : /pet/.test(x[0]) ? 'pet' : /baby/.test(x[0]) ? 'baby' : /cv/.test(x[0]) ? 'cv' : 'workout';   /* 2026-11-25 대표 「여기 디자인도 이쁘게」 */
       var inner = window.GR && GR.svc ? GR.svc(gk, x[5] || x[1], x[2], !x[0]) : '<span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16.5px">' + x[1] + '</b><span class="sub">' + x[2] + '</span></span>';
       return (/^\/cv\//.test(x[0]) ? '<p class="sub" style="margin:8px 2px -2px;font-weight:700">종료 예정 서비스 · 2026년 12월 19일</p>' : '') + (x[0] ? '<a class="opt" data-care-direct="1" href="' + x[0] + '" style="text-decoration:none;color:inherit">' + inner + '</a>' : '<button type="button" class="opt" data-close="1" aria-current="page">' + inner + '</button>'); }).join(''));

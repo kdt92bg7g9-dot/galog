@@ -128,7 +128,9 @@
       { n: '반려동물', v: pw != null ? pw + '분 산책' : pn != null ? pn + '건' : '—', i: 'paw', c: '#3C5A73', attrs: 'data-href="/pet/"' },
       { n: '육아', v: bf != null ? bf + '회 수유' : bn != null ? bn + '건' : '—', i: 'baby', c: '#8C4A5E', attrs: 'data-href="/baby/"' },
       { n: '오늘 일정', v: todayEv + '건', i: 'cal', c: '#5F6E1E', attrs: 'data-calday="' + TODAY + '"' }];
-    var head = '<div class="gl-h"><b>한눈에 보기</b><span class="sub">' + (+TODAY.slice(5, 7)) + '월 ' + (+TODAY.slice(8, 10)) + '일 · 장부 · 반려동물 · 육아 · 일정</span></div>';
+    /* 2026-11-25 대표 「한눈에 보기 = 홈」: 이름을 「홈」으로, 맨 위에 서비스 세 칸(홈 화면과 같은 서비스 색) */
+    var svc = '<div class="gl-svc">' + [['ledger', '장부', '#A8432F', 'card', 'data-sp="me"'], ['pet', '반려동물', '#3C5A73', 'paw', 'data-href="/pet/"'], ['baby', '육아', '#8C4A5E', 'baby', 'data-href="/baby/"']].map(function (x) { return '<button type="button" ' + x[4] + ' style="--c:' + x[2] + '"><span class="ic">' + (window.GR ? GR.icon(x[3], 20) : '') + '</span><b>' + x[1] + '</b></button>'; }).join('') + '</div>';
+    var head = svc + '<div class="gl-h"><b>오늘</b><span class="sub">' + (+TODAY.slice(5, 7)) + '월 ' + (+TODAY.slice(8, 10)) + '일 · 장부 · 반려동물 · 육아 · 일정</span></div>';
     return head + (window.GR ? GR.sum4(tiles) : '') + upcoming() + vCal();
   }
   function vCal() {
