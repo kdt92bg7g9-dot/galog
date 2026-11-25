@@ -98,12 +98,18 @@
     var t = mtabs();
     return t + mBody(S.mtab) + errNote(['book', 'env', 'biz', 'house']);
   }
+  /* 리디자인(2026-11-25 — 시안 「기록」): 이 달 요약 4칸(지출 · 수입 · 건수 · 고정비). 칸을 누르면 그 달 자세히 */
+  function bookSum4(sp, inc, rows) {
+    var sdA = 'data-sd="me" data-sdym="' + S.mym + '"';
+    return GR.sum4([{ n: '지출', v: W(sp), i: 'card', c: 'var(--s-me)', attrs: sdA }, { n: '수입', v: W(inc), i: 'in', c: 'var(--u-ok,#3C7A5A)', attrs: sdA },
+      { n: '기록', v: rows.length + '건', i: 'note', c: 'var(--s-plan)', attrs: sdA }, { n: '고정비', v: W(fixedSum(S.mym)), i: 'cal', c: 'var(--s-store)', attrs: 'data-mgo="fixed"' }]);
+  }
   function mBody(tab) {
     var body = '';
     if (tab === 'book') {
       var rows = X.book.filter(function (r) { return inYM(r.date, S.mym); }).sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (a.createdAt < b.createdAt ? 1 : -1); });
       var sp = mySpend(S.mym), inc = myIncome(S.mym);
-      body = monthNav() + '<div class="grid2"><div class="card" style="gap:2px"><span class="sub">지출 (고정비 포함)</span><b class="mid">' + W(sp) + '</b>' + (mySaving(S.mym) ? '<span class="sub">저축 ' + W(mySaving(S.mym)) + '은 제외하고 계산</span>' : '') + '</div><div class="card" style="gap:2px"><span class="sub">수입' + (fixIncSum(S.mym) ? ' (고정 수입 포함)' : '') + '</span><b class="mid pos">' + W(inc) + '</b></div></div>' + fixIncCard()
+      body = monthNav() + (window.GR ? bookSum4(sp, inc, rows) : '<div class="grid2"><div class="card" style="gap:2px"><span class="sub">지출 (고정비 포함)</span><b class="mid">' + W(sp) + '</b>' + (mySaving(S.mym) ? '<span class="sub">저축 ' + W(mySaving(S.mym)) + '은 제외하고 계산</span>' : '') + '</div><div class="card" style="gap:2px"><span class="sub">수입' + (fixIncSum(S.mym) ? ' (고정 수입 포함)' : '') + '</span><b class="mid pos">' + W(inc) + '</b></div></div>') + fixIncCard()
         + dayBars(S.mym)
         + (function () {
             /* 선택 · 일괄 변경(2026-11-22 대표 지시 「이미 기록해 둔 사람을 위해 — 선택 › 일괄 변경 › 결제 수단」). 이용자가 고른 줄만, 「바꾸기」를 눌렀을 때만 저장 */

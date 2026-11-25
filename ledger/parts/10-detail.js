@@ -80,7 +80,7 @@
     for (var i = 1; i < g.length; i++) if (g[i].purchaseDate && g[i - 1].purchaseDate) gaps.push(dayDiffFrom(g[i - 1].purchaseDate, g[i].purchaseDate) / 30.44);
     var avg = gaps.length ? gaps.reduce(function (s, x) { return s + x; }, 0) / gaps.length : 0, cur = g.filter(function (x) { return held(x); }).pop(), nx = cur && cur.repeatCycleMonths && cur.purchaseDate ? addMonths(cur.purchaseDate, cur.repeatCycleMonths) : '';
     return '<div class="card" style="gap:8px" data-ds-new="2026-11-20" data-no-report><b style="font-size:15px">구매 이력 · ' + g.length + '번</b>'
-      + '<div class="row"><span>지금까지 쓴 돈</span><b>' + W(tot) + '</b></div>'
+      + '<div class="row"><span>지금까지 지출</span><b>' + W(tot) + '</b></div>'
       + (avg ? '<div class="row"><span>평균 교체 간격</span><b>약 ' + (Math.round(avg * 10) / 10) + '개월</b></div>' : '')
       + (nx ? '<div class="row"><span>다음 교체 예정</span><b>' + esc(nx) + '</b></div>' : '')
       + g.slice().reverse().map(function (x) { var on = x.id === a.id; return '<button type="button" class="row" data-rgo="' + esc(x.id) + '" style="border:0;border-top:1px solid var(--u-hair);background:none;padding:8px 0 2px;font:inherit;color:inherit;text-align:left;width:100%;cursor:pointer"><span>' + (+x.repeatIndex || '') + (x.repeatIndex ? '번째 · ' : '') + esc(x.purchaseDate || '-') + (held(x) ? ' · 사용 중' : '') + '</span><b' + (on ? ' style="color:var(--u-acc)"' : '') + '>' + (x.purchasePrice ? W(x.purchasePrice) : '-') + '</b></button>'; }).join('')

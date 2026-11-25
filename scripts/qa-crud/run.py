@@ -423,6 +423,17 @@ def ledger_cmd(pg):
     pg.click('#ds-qa-sug [data-sug="지출 기록"]'); pg.wait_for_timeout(800)
     ok(S, '추천을 누르면 지출 기록 창이 열림(저장은 안 됨)', pg.evaluate("() => !document.getElementById('sheetWrap').hidden && !!document.querySelector('[data-save=\"book\"][data-kind=\"expense\"]')"))
 
+    # 결제 · 입금 알림 붙여넣기(2026-11-25): 여러 건 → 고르는 창 → 고른 건으로 칸을 채운 지출 창(저장은 이용자)
+    try: pg.evaluate("() => { try { closeSheet(); } catch (e) {} }")
+    except Exception: pass
+    ok(S, '붙여넣기 단추 보임', pg.evaluate("() => !!document.querySelector('[data-qa-paste]')"))
+    n0 = pg.evaluate("() => Object.keys(window.__ENT).filter(function(k){return k.indexOf('book/')===0 && !window.__ENT[k].deleted}).length")
+    pg.evaluate("() => window.DS_LEDGER_PASTE('가나카드 승인 홍*동 120,000원 03개월 11/22 15:00 다다전자\\n가나카드 승인 홍*동 4,500원 일시불 11/22 16:10 골목카페')"); pg.wait_for_timeout(700)
+    ok(S, '알림 2건 → 고르는 창', pg.evaluate("() => document.querySelectorAll('[data-pst]').length === 2"))
+    pg.evaluate("() => { var b = document.querySelector('[data-pst=\"1\"]'); b && b.click(); }"); pg.wait_for_timeout(800)
+    ok(S, '고른 건으로 금액 · 내용 · 날짜 채움(저장 안 됨)', pg.evaluate("n => { var a = document.getElementById('fAmt'), m = document.getElementById('fMemo'), d = document.getElementById('fDate'); return a && a.value === '4,500' && m && m.value === '골목카페' && d && /-11-22$/.test(d.value) && Object.keys(window.__ENT).filter(function(k){return k.indexOf('book/')===0 && !window.__ENT[k].deleted}).length === n; }", n0))
+    pg.evaluate("() => { try { closeSheet(); } catch (e) {} }")
+
 def ledger_fx(pg):
     """기본 통화(2026-11-24): 스위스 프랑으로 고르면 입력은 프랑, 저장은 원화, 보이는 금액은 프랑 + 원화 환산"""
     S = 'ledger_fx'

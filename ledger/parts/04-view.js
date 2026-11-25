@@ -52,16 +52,16 @@
     var rest = ks.slice(4).reduce(function (s, k) { return s + by[k]; }, 0); if (rest) parts.push(['기타', rest, CATC[4]]);
     var pd = new Date(YM + '-15T12:00:00'); pd.setMonth(pd.getMonth() - 1);
     var pym = pd.getFullYear() + '-' + String(pd.getMonth() + 1).padStart(2, '0'), prev = mySpend(pym), df = sp - prev;
-    var cmp = prev && sp ? '<span class="hero-cmp ' + (df > 0 ? 'up' : 'dn') + '" aria-label="지난달보다 ' + W(Math.abs(df)) + (df > 0 ? ' 많이' : ' 적게') + ' 썼습니다">'
-      + '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="' + (df > 0 ? 'M12 19V5M6 11l6-6 6 6' : 'M12 5v14M6 13l6 6 6-6') + '"/></svg>지난달보다 ' + W(Math.abs(df)) + '</span>' : '';
+    var cmp = prev && sp ? '<span class="hero-cmp ' + (df > 0 ? 'up' : 'dn') + '" aria-label="전월 대비 ' + W(Math.abs(df)) + (df > 0 ? ' 많이' : ' 적게') + ' 지출했습니다">'
+      + '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="' + (df > 0 ? 'M12 19V5M6 11l6-6 6 6' : 'M12 5v14M6 13l6 6 6-6') + '"/></svg>전월 대비 ' + W(Math.abs(df)) + '</span>' : '';
     var cur = YM === TODAY.slice(0, 7), td = X.book.reduce(function (t, r) { return t + (r.kind === 'expense' && !NOSPEND[r.category] && r.date === TODAY ? +r.amount || 0 : 0); }, 0);
     var n = X.book.filter(function (r) { return inYM(r.date); }).length, left = inc - sp;
     var cell = function (k, v, cls, at) { return '<button type="button" class="hero-c"' + (at || '') + '><span>' + k + '</span><b' + (cls ? ' class="' + cls + '"' : '') + '>' + v + '</b></button>'; };
-    return '<div class="card hero" data-no-fold data-no-report data-ds-new="2026-11-23"><button type="button" class="sdopen" data-sd="me" aria-label="' + mLabel(YM) + ' 쓴 돈 자세히 보기">'
-      + '<div class="row"><span class="k">' + mLabel(YM) + ' 쓴 돈</span>' + cmp + '</div><b class="big">' + W(sp) + '</b>' + WK(sp)
+    return '<div class="card hero" data-no-fold data-no-report data-ds-new="2026-11-23" data-fold-label="이번 달 지출"><button type="button" class="sdopen" data-sd="me" aria-label="' + mLabel(YM) + ' 지출 자세히 보기">'
+      + '<div class="row"><span class="k">' + mLabel(YM) + ' 지출</span>' + cmp + '</div><b class="big">' + W(sp) + '</b>' + WK(sp)
       + (sp ? stack(parts, sp) + legend(parts.slice(0, 3)) : '<span class="sub">이번 달 지출 기록이 없습니다.</span>') + '</button>'
       + '<div class="hero-cs">' + (cur ? cell('오늘', W(td), '', ' data-mgo="book"') : cell('기록', n + '줄', '', ' data-mgo="book"'))
-      + cell('들어온 돈', W(inc), 'pos', ' data-mgo="book"') + cell('남은 돈', W(left), left < 0 ? 'neg' : '', ' data-mgo="book"') + '</div></div>';
+      + cell('수입', W(inc), 'pos', ' data-mgo="book"') + cell('남은 돈', W(left), left < 0 ? 'neg' : '', ' data-mgo="book"') + '</div></div>';
   }
   function vMe() {
     var sp = mySpend(), inc = myIncome(), by = {};
@@ -80,7 +80,7 @@
     var cnt = X.assets.filter(function (a) { return isFixed(a) && held(a); }).length;
     if (!cnt) return '<div class="card"><div class="row"><b style="font-size:15px">고정비</b><button type="button" class="lnk" data-newfixed="fixedcost">+ 고정비</button></div><span class="sub">통신비 · 관리비 · 구독 · 대출처럼 매달 나가는 금액을 등록하면, 이번 달 지출에 함께 들어갑니다.</span></div>';
     return '<div class="card" style="gap:6px"><div class="row"><b style="font-size:15px">' + mLabel(YM) + ' 고정비</b><b>' + W(total) + '</b></div>'
-      + (fx.length ? fx.slice(0, 6).map(function (l) { return '<button type="button" class="row" data-efixed="' + esc(l.a.id) + '" aria-label="' + esc(l.name) + ' 자세히 보기" style="border-left:0;border-right:0;border-bottom:0;background:none;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit;border-top:1px solid var(--u-hair);padding-top:8px;padding-bottom:1px"><span class="fxd sm" style="color:' + (l.loan ? 'var(--s-fam)' : 'var(--s-me)') + ';border-color:' + (l.loan ? 'var(--s-fam)' : 'var(--s-me)') + '">' + (l.a.billingDay ? '<b>' + esc(l.a.billingDay) + '</b><small>일</small>' : '<small>' + (l.loan ? '대출' : '매달') + '</small>') + '</span><span style="display:flex;flex-direction:column;min-width:0;flex:1"><b style="font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(l.name) + '</b><span class="sub">' + (l.loan ? '대출 · 월 상환액' : (l.a.billingDay ? '매달 ' + l.a.billingDay + '일' : '고정비')) + '</span></span><b style="font-size:14.5px;flex:none">' + W(l.amount) + '</b></button>'; }).join('') + (fx.length > 6 ? '<button type="button" class="lnk" data-mgo="fixed" style="align-self:flex-start">외 ' + (fx.length - 6) + '개 모두 보기 ›</button>' : '') : '<span class="sub">이번 달 금액을 입력한 고정비가 없습니다.</span>')
+      + (fx.length ? fx.slice(0, 6).map(function (l) { return '<button type="button" class="row" data-efixed="' + esc(l.a.id) + '" aria-label="' + esc(l.name) + ' 자세히 보기" style="border-left:0;border-right:0;border-bottom:0;background:none;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit;border-top:1px solid var(--u-hair);padding-top:8px;padding-bottom:1px"><span class="fxd sm" style="color:' + (l.loan ? 'var(--s-fam)' : 'var(--s-me)') + ';border-color:' + (l.loan ? 'var(--s-fam)' : 'var(--s-me)') + '">' + (l.a.billingDay ? '<b>' + esc(l.a.billingDay) + '</b><small>일</small>' : '<small>' + (l.loan ? '대출' : '매달') + '</small>') + '</span><span style="display:flex;flex-direction:column;min-width:0;flex:1"><b style="font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(l.name) + '</b><span class="sub">' + (l.loan ? '대출 · 월 상환액' : (l.a.billingDay ? '매달 ' + l.a.billingDay + '일' : '고정비')) + '</span></span><b style="font-size:14.5px;flex:none">' + W(l.amount) + '</b></button>'; }).join('') + (fx.length > 6 ? '<button type="button" class="lnk" data-mgo="fixed" style="align-self:flex-start">외 ' + (fx.length - 6) + '개 전체 보기 ›</button>' : '') : '<span class="sub">이번 달 금액을 입력한 고정비가 없습니다.</span>')
       + '<div class="row"><span class="sub">위 지출 합계에 들어 있습니다</span><button type="button" class="lnk" data-mgo="fixed">고정비 관리 ›</button></div></div>';
   }
   function assetCard() {
@@ -155,7 +155,7 @@
     return '<div class="card" style="gap:0"><div class="row" style="padding-bottom:8px"><b style="font-size:15px;display:inline-flex;align-items:center;gap:6px">' + esc(sp.name) + ' · 함께 쓰는 사람 ' + mem.length + '명' + SHTIP_BTN + '</b>' + (owner ? '<button type="button" class="pill" data-addmem="fam" data-ds-new="2026-11-20">+ 추가하기</button>' : '') + '</div>'
       + mem.map(function (m) { return DS_PEOPLE.row({ name: m.n, me: m.uid === UID && m.n !== '나', tag: m.uid === prof.user_id ? '만든 사람' : (m.mid ? FAMLV[m.lv] : ''), tone: m.uid === prof.user_id ? 'acc' : (m.lv === 'edit' ? 'ok' : 'mid'), right: owner && m.mid ? '<button type="button" class="pill" data-famperm="' + esc(m.mid) + '" data-ds-new="2026-11-23">권한</button>' : '' }); }).join('')   /* 사람 줄 모양은 장부 · 돌봄 공통(datasmith-people.js) */
       + (owner ? pendRows() : '')
-      + (mem.length < 2 && !(owner && pendList().length) ? '<span class="sub" style="padding:8px 0;border-top:1px solid var(--u-hair)">아직 나 혼자 쓰는 공간입니다.</span>' : '')
+      + (mem.length < 2 && !(owner && pendList().length) ? '<span class="sub" style="padding:8px 0;border-top:1px solid var(--u-hair)">아직 나만 쓰는 개인 공간입니다.</span>' : '')
       + '<span class="sub" style="padding-top:8px;border-top:1px solid var(--u-hair)">여기 있는 사람만 「' + esc(sp.name) + '」 장부를 함께 봅니다. 다른 공간과 사람이 섞이지 않습니다. 장부 함께 쓰기를 켜 둔 연결된 사람은 바로 추가되고, 그 외의 분은 장부에서 「수락」을 누르면 참여합니다.</span></div>';
   }
   function famStartCard(sp) {
@@ -575,7 +575,7 @@
       + '<div role="img" aria-label="주별 매출과 비용" style="display:grid;grid-template-columns:repeat(' + wk.length + ',minmax(0,1fr));gap:10px;align-items:end;height:110px;border-bottom:1px solid var(--u-hair);padding:0 6px">' + bars + '</div>'
       + '<div style="display:grid;grid-template-columns:repeat(' + wk.length + ',minmax(0,1fr));font-size:12px;color:var(--u-ink2);text-align:center">' + wk.map(function (w, i) { return '<span>' + (i + 1) + '주</span>'; }).join('') + '</div>'
       + '<div class="legend" style="grid-template-columns:auto auto;justify-content:start;gap:4px 14px"><span><b style="background:var(--s-store)"></b>매출</span><span><b style="background:var(--s-store-2)"></b>비용</span></div>'
-      + '<button type="button" class="lnk" data-mgo="biz" style="align-self:flex-start">기록 모두 보기 ›</button></div>' + profitCard()
+      + '<button type="button" class="lnk" data-mgo="biz" style="align-self:flex-start">기록 전체 보기 ›</button></div>' + profitCard()
       + (function () { var dl = drawList(YM);   /* 인출은 할 때마다 한 줄씩 쌓입니다(2026-11-20 대표 「인출 내역도 쌓이는 거 맞지」) */
         return '<div class="card"><b class="mid">생활비 인출</b><div class="row"><span>이번 달 내 장부 반영액</span><b>' + W(taken) + '</b></div>'
           + (dl.length ? '<div class="list" data-ds-new="2026-11-20">' + dl.map(function (r) { return '<button type="button" class="li" data-drawed="' + esc(r.id) + '" style="border:0;background:none;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit"><span class="t"><span style="font-size:15px">' + esc(dLabel(r.date)) + ' 인출</span><span class="sub">내 장부 수입 · 사업소득</span></span><b>' + W(r.amount) + '</b></button>'; }).join('') + '</div>' : '')

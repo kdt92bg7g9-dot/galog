@@ -12,6 +12,15 @@
       return '<button type="button"' + (tab ? ' role="tab" aria-selected="' + !!it.on + '"' : ' aria-pressed="' + !!it.on + '"') + ' ' + (it.attrs || '') + (cls ? ' class="' + cls + '"' : '') + (it.color ? ' style="--sp:' + it.color + '"' : '') + '><i aria-hidden="true"></i>' + (o.wrap ? '<span>' + esc(it.label) + '</span>' : esc(it.label)) + (it.extra || '') + '</button>';
     }).join('') + (o.add ? '<button type="button"' + (o.add.cls ? ' class="' + esc(o.add.cls) + '"' : '') + ' ' + (o.add.attrs || '') + ' aria-label="' + esc(o.add.aria || '추가') + '"' + (o.add.style ? ' style="' + esc(o.add.style) + '"' : '') + '>＋</button>' : '');
   }
+  /* 프로필 카드(2026-11-25 리디자인 — 시안 「프로필 카드」, 대표 「네 탭 모두 같은 자리 · 2개 이상이면 전환 · 수정 · 추가 · 삭제」):
+     위에 그림 · 이름 · 한 줄 소개 · 「수정」, 그 아래 딱지, 맨 아래 고르기 줄(html 과 같은 단추 · 같은 속성 — 누르는 동작은 서비스 것 그대로).
+     DS_PICKBAR.card({ av, avColor, name, sub, tags: [], edit: { attrs, aria }, bar: html({...}) 결과 }) */
+  function card(o) {
+    return '<div class="gpc"' + (o.color ? ' style="--gpc:' + o.color + '"' : '') + '><div class="gpc-top"><span class="gpc-av" aria-hidden="true">' + (o.av || '') + '</span><span class="gpc-tx"><b>' + esc(o.name || '') + '</b>' + (o.sub ? '<small>' + esc(o.sub) + '</small>' : '') + '</span>'
+      + (o.edit ? '<button type="button" class="gpc-ed" ' + (o.edit.attrs || '') + ' aria-label="' + esc(o.edit.aria || '수정') + '" data-gpc-edit="1">수정</button>' : '') + '</div>'
+      + (o.tags && o.tags.length ? '<div class="gpc-tags">' + o.tags.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>' : '')
+      + (o.bar ? '<div class="gpc-bar">' + o.bar + '</div>' : '') + '</div>';
+  }
   var last = {};
   function place(id, cls, aria, h) {
     var tabs = document.getElementById('ds-tabs'), bar = document.getElementById(id);
@@ -21,5 +30,5 @@
     bar.hidden = false; if (last[id] !== h) { bar.innerHTML = h; last[id] = h; }
     return bar;
   }
-  window.DS_PICKBAR = { html: html, place: place, esc: esc };
+  window.DS_PICKBAR = { html: html, place: place, esc: esc, card: card };
 })();

@@ -55,7 +55,7 @@
     var nx = P.next, head = nx ? (P.late.length ? '<b class="neg">지난 회차 ' + P.late.length + '건 · ' + W(P.late.reduce(function (s0, i) { return s0 + i.amt; }, 0)) + '</b>' : '다음 ' + (+nx.d.slice(5, 7)) + '/' + (+nx.d.slice(8, 10)) + ' · <b>' + W(nx.amt) + '</b> · ' + (dayDiff(nx.d) === 0 ? '오늘' : 'D-' + dayDiff(nx.d))) : '<b class="pos">모든 회차를 ' + (give ? '갚았습니다' : '받았습니다') + '</b>';
     return '<div class="lpc"><div class="row" style="font-size:14px"><span>나눠 ' + (give ? '갚기' : '받기') + ' <b>' + P.doneN + '/' + P.inst.length + '회</b></span><span>' + head + '</span></div>'
       + '<div class="lpdots" aria-hidden="true">' + P.inst.map(function (i) { return '<i style="background:' + (i.st === 'done' ? 'var(--u-ok)' : i.st === 'late' ? 'var(--u-err)' : 'var(--u-hair2)') + '"></i>'; }).join('') + '</div>'
-      + '<details class="lpd"><summary>회차 모두 보기</summary>' + P.inst.map(function (i) { var t = tagC[i.st]; return '<div class="row" style="font-size:14px;border-top:1px solid var(--u-hair);padding:8px 0"><span>' + i.k + '회차 · ' + i.d.slice(0, 4) + '.' + (+i.d.slice(5, 7)) + '.' + (+i.d.slice(8, 10)) + '</span><span style="display:flex;gap:8px;align-items:center"><b>' + W(i.amt) + '</b><span class="tag" style="color:' + t[1] + ';background:var(--u-soft)">' + t[0] + '</span></span></div>'; }).join('')
+      + '<details class="lpd"><summary>회차 전체 보기</summary>' + P.inst.map(function (i) { var t = tagC[i.st]; return '<div class="row" style="font-size:14px;border-top:1px solid var(--u-hair);padding:8px 0"><span>' + i.k + '회차 · ' + i.d.slice(0, 4) + '.' + (+i.d.slice(5, 7)) + '.' + (+i.d.slice(8, 10)) + '</span><span style="display:flex;gap:8px;align-items:center"><b>' + W(i.amt) + '</b><span class="tag" style="color:' + t[1] + ';background:var(--u-soft)">' + t[0] + '</span></span></div>'; }).join('')
       + '<span class="sub">회차는 「' + (give ? '갚음' : '돌려받음') + '」 기록의 합계로 앞에서부터 채워 셉니다. 한 번에 여러 회차를 ' + (give ? '갚아도' : '받아도') + ' 됩니다.</span></details></div>';
   }
   function giveBalance() {
@@ -138,6 +138,15 @@
       + '<button type="button" class="btn" data-newcal="1">+ 일정 추가</button><div class="note"><span>일정 · 주고받은 돈 · 계획 · 고정비 결제일을 모아 보여 줍니다.</span></div>' + errNote(['cal', 'env', 'proj']);
   }
   function memAv(t) { return '<span style="width:38px;height:38px;border-radius:50%;background:var(--sp-soft);color:var(--sp);font-weight:800;display:flex;align-items:center;justify-content:center;flex:none">' + esc(t) + '</span>'; }
+  /* 리디자인(2026-11-25 — 시안 「설정」): 맨 위 2칸 그림 카드 — 누르면 그 설정 창(예전 동작 그대로) */
+  function setTiles(k) {
+    if (!window.GR) return '';
+    var L = [{ i: 'tag', c: 'var(--s-me)', t: '분류 동그라미', v: (EXP.length + INC.length) + '개', sub: '지출 · 수입 분류', attrs: 'data-bdgset="1"' },
+      { i: 'card', c: 'var(--s-fam)', t: '결제 수단', v: pmList().length + '개', sub: '카드 · 계좌 · 혜택', attrs: 'data-pmed=""' }];
+    if (k === 'me') L.push({ i: 'cal', c: 'var(--s-plan)', t: '고정비', v: W(fixedSum()), sub: '매달 나가는 돈', attrs: 'data-mgo="fixed"' });
+    L.push({ i: 'paw', c: 'var(--s-store)', t: '공간', v: spaces().length + '개', sub: '만들기 · 이름 · 순서', attrs: 'data-spmanage="1"' });
+    return GR.head('장부 구성') + GR.tiles(L);
+  }
   function vSet() {
     var k = S.sp, c = SP[k], L = curLook();
     var icons = Object.keys(ICONS).map(function (n) { return '<button type="button" class="ib' + (!L.photo && L.icon === n ? ' on' : '') + '" data-icon="' + n + '" aria-label="그림 ' + ICON_NAME[n] + '"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + ICONS[n] + '"/></svg></button>'; }).join('')
@@ -155,7 +164,7 @@
     } else {
       mem = X.pid ? '<div id="set-staff" style="display:flex;flex-direction:column;gap:12px">' + mBody('staff') + '</div><div id="set-cats" style="display:flex;flex-direction:column;gap:12px">' + mBody('cats') + '</div>' : '';
     }
-    return '<div class="card" style="gap:12px"><div class="row" style="justify-content:flex-start;gap:14px">' + avatar(k, 72)
+    return setTiles(k) + '<div class="card" style="gap:12px"><div class="row" style="justify-content:flex-start;gap:14px">' + avatar(k, 72)
       + '<span style="display:flex;flex-direction:column;gap:8px"><span class="dsq-row"><b style="font-size:16px">' + c.name + ' 공간 그림</b>' + '<details class="dsq"><summary aria-label="설명 보기">?</summary><div>공간 그림과 색은 내 계정에 저장되어 휴대폰 · 컴퓨터에서 같게 보입니다. 함께 쓰는 사람에게는 보이지 않습니다.</div></details>' + '</span><span style="display:flex;gap:6px;flex-wrap:wrap"><label class="pill">사진 선택<input type="file" id="photoIn" accept="image/*" hidden></label>' + (L.photo ? '<button type="button" class="pill" data-nophoto="1">사진 빼기</button>' : '') + '</span></span></div>'
       + '<div style="display:flex;gap:8px;flex-wrap:wrap">' + icons + '</div></div>'
       + '<div class="card" style="gap:12px"><div class="row"><b style="font-size:16px">공간 색</b><span class="sub">막대 · 단추 · 캘린더 점</span></div><div style="display:flex;flex-wrap:wrap;gap:10px">' + sw + '</div>'
@@ -719,6 +728,13 @@
     var addm = '';
     /* 공간 고르기는 탭 줄 위(2026-11-20 대표 「프로필이 가장 위, 그다음 대시보드 — 그래야 안 헷갈림」) — #spbar 에 따로 그립니다 */
     TOPBAR = mode + (chips ? '<div class="spchips" role="group" aria-label="' + esc(SP[S.sp].name) + ' 공간 선택">' + chips + '</div>' : '');
+    /* 2026-11-25 리디자인: 프로필 카드(그림 · 이름 · 소개 · 수정 + 아래 고르기 줄) — 네 탭 같은 자리. 「수정」은 공간 관리(만들기 · 이름 · 순서 · 구성원 · 삭제) */
+    if (window.DS_PICKBAR && DS_PICKBAR.card) {
+      var csp = S.sp === 'all' ? null : curSpace(), nmP = S.sp === 'all' ? '전체' : (csp ? csp.name : SP[S.sp].name);
+      var subP = S.sp === 'all' ? '나 · 가족 · 사업 합계' : S.sp === 'me' ? '개인 장부' : S.sp === 'fam' ? '가족 장부' + (csp && csp.members ? ' · 구성원 ' + csp.members.length + '명' : '') : '사업 장부';
+      var tgP = []; if (S.sp === 'me') tgP.push(mLabel(YM) + ' 지출 ' + W(mySpend(YM))); tgP.push('공간 ' + SPL.length + '개');
+      TOPBAR = DS_PICKBAR.card({ av: S.sp === 'all' ? '<b style="font-size:20px">' + SPL.length + '</b>' : avatar(S.sp, 56), color: S.sp === 'all' ? 'var(--u-ink)' : SP[S.sp].c, name: nmP, sub: subP, tags: tgP, edit: { attrs: 'data-spmanage="1"', aria: '공간 수정 · 추가 · 삭제' }, bar: TOPBAR });
+    }
     QUICKINPUT = '<div id="ds-qa-slot" data-ds-new="2026-11-19"></div>'
       + (window.DS_QUICK ? (DS_QUICK.head2 ? DS_QUICK.head2('semteo.quick.use') : DS_QUICK.head()) : '');
     QUICKMENU = (function () {   /* 2026-11-23 대표 「카테고리별로 정리」 · 「기본값 + 묶음마다 고르기 · 한 줄당 3개」: 묶음 차례 · 자리는 고정, 묶음 안에서만 자주 누른 순. 편집 단추로 묶음마다 고름(DS_QUICK.picked · 이 기기) */
@@ -732,7 +748,9 @@
           /* 2026-11-25 리디자인(대표 「사용자마다 원하는 대표 기능 4가지」): 묶음 머리 없이 한 줄 4칸, 「편집」으로 4개 선택(DS_QUICK.four · 이 기기) */
           var D4 = ['data-form="book:expense"', 'data-form="book:income"', 'data-mgo="fixed"', 'data-cal="1"'];
           if (window.DS_QUICK && DS_QUICK.four) { DS_QUICK.reg('semteo.quick.use', { G: function () { return QG; }, list: function () { return q; }, keyOf: qKey, four: true, D4: D4, redraw: function () { render(); } });
-            return '<div class="quick qg gq4" role="group" aria-label="자주 찾는 대표 기능">' + DS_QUICK.four('semteo.quick.use', q, QG, qKey, D4).map(function (o) { var y = o.x.slice(); y[3] = o.color; y[4] = SOFT[o.color] || 'var(--u-soft)'; return one(y); }).join('') + '</div>'; }
+            var F4 = DS_QUICK.four('semteo.quick.use', q, QG, qKey, D4);
+            return '<div class="quick qg gq4" role="group" aria-label="자주 찾는 대표 기능">' + F4.map(function (o) { var y = o.x.slice(); y[3] = o.color; y[4] = SOFT[o.color] || 'var(--u-soft)'; return one(y); }).join('') + '</div>'
+              + (DS_QUICK.moreBtn ? DS_QUICK.moreBtn('semteo.quick.use') + DS_QUICK.hidden('semteo.quick.use', F4.map(function (o) { return o.key; })) : ''); }
           var GR = window.DS_QUICK && DS_QUICK.picked ? DS_QUICK.picked('semteo.quick.use', q, QG, qKey) : QG.map(function (g) { return { name: g[0], color: g[1], items: q.filter(function (x) { return g[2].indexOf(qKey(x)) >= 0; }) }; });
           return GR.map(function (g) { var L = g.items.map(function (x) { var y = x.slice(); y[3] = g.color; y[4] = SOFT[g.color]; return y; });
             return (DS_QUICK.gh ? DS_QUICK.gh(g.name, g.color) : '') + '<div class="quick qg" role="group" aria-label="' + g.name + '">' + L.map(one).join('') + '</div>'; }).join('');

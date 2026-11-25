@@ -539,7 +539,7 @@ function render() {
   else if (S.route === 'food') v.innerHTML = (window.DS_PET_INTAKE ? window.DS_PET_INTAKE.viewFood() : '');
   else if (S.route === 'community') v.innerHTML = viewCommunity();
   else if (S.route === 'party') v.innerHTML = (window.WalkParty ? window.WalkParty.view() : '');
-  else v.innerHTML = viewProfile();
+  else v.innerHTML = (window.PetSoft && PetSoft.grSet ? PetSoft.grSet() : '') + viewProfile();   /* 2026-11-25 리디자인: 설정 맨 위 그림 카드 */
   v.classList.remove('fade-in'); void v.offsetWidth; v.classList.add('fade-in');
   window.scrollTo({ top: sameRoute ? keepY : 0, behavior: 'instant' });
   if (window.WalkParty && document.getElementById('wpFeed')) window.WalkParty.mountFeed();

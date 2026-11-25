@@ -210,7 +210,7 @@
           if (pc < st) return; var key = 'budget:' + sp.id + ':' + YM + ':' + st; if (S.budSeen[key]) return; S.budSeen[key] = 1;
           var seenL = lsGet('semteo.bud.seen', {}) || {}, first = !seenL[key]; seenL[key] = 1; Object.keys(seenL).forEach(function (k) { if (k.indexOf(':' + YM + ':') < 0) delete seenL[k]; }); lsSet('semteo.bud.seen', seenL);
           var title = sp.name + ' · ' + mLabel(YM) + ' 예산의 ' + st + '%' + (st >= 100 ? '를 넘었습니다' : '에 이르렀습니다');
-          var body = '쓴 돈 ' + W(spent) + ' / 예산 ' + W(bd) + (st >= 100 ? ' · ' + W(spent - bd) + ' 넘음' : ' · 남은 예산 ' + W(Math.max(0, bd - spent)));
+          var body = '지출 ' + W(spent) + ' / 예산 ' + W(bd) + (st >= 100 ? ' · ' + W(spent - bd) + ' 넘음' : ' · 남은 예산 ' + W(Math.max(0, bd - spent)));
           sb.rpc('push_service_notification', { p_svc: 'asset', p_type: 'budget', p_title: title, p_body: body, p_href: '/ledger/', p_dedupe: key, p_important: st >= 100 }).then(function () {}, function () {});
           if (first && (!newest || st > newest.st)) newest = { st: st, t: title };
         });
@@ -258,7 +258,7 @@
     ym = ym || surPrev(); var P = surP(), d0 = P.done[ym], left = surLeft(ym);
     S.surTo = d0 ? d0.to : 'cash'; S.surYm = ym;
     openSheet('<span class="grip"></span><div class="sh-h"><b>' + mLabel(ym) + ' 남은 돈 정리</b>' + XB + '</div>'
-      + '<div class="row"><span class="sub">들어온 돈 ' + W(myIncome(ym)) + ' − 쓴 돈 ' + W(mySpend(ym)) + '</span><b>' + W(left) + '</b></div>'
+      + '<div class="row"><span class="sub">수입 ' + W(myIncome(ym)) + ' − 지출 ' + W(mySpend(ym)) + '</span><b>' + W(left) + '</b></div>'
       + F('fAmt', '옮길 금액', numIn('fAmt', d0 ? d0.amt : Math.max(0, left)))
       + '<div class="chips pays" role="group" aria-label="남은 돈을 어떻게 할까요" style="flex-wrap:wrap;overflow:visible">' + SUR_TO.map(function (t) { var on = S.surTo === t[0]; return '<button type="button" data-surto="' + t[0] + '" aria-pressed="' + on + '"' + (on ? ' class="on"' : '') + '>' + t[1] + '</button>'; }).join('') + '</div>'
       + '<div id="surA">' + surAssetPick() + '</div>'

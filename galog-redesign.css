@@ -102,3 +102,68 @@
 .gq4>.sf-big-main{color:var(--u-ink)!important;margin:0!important}
 .gq4>.sf-big-main .sf-bt b{font-size:12.5px!important;color:var(--u-ink)!important}
 .gr-sum4 b{font-size:clamp(12px,3.6vw,16px)!important}
+.gr-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.gr-tile{display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:18px;border:0;background:var(--u-surf);font:inherit;color:var(--u-ink);text-align:left;cursor:pointer;min-width:0;box-shadow:0 1px 2px color-mix(in srgb,var(--u-ink) 6%,transparent)}
+.gr-tile .ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--c);color:var(--u-surf)}
+.gr-tile .k{font-size:13px;color:var(--u-mid)}.gr-tile b{font-size:18px;letter-spacing:-.02em;margin-top:-4px;overflow-wrap:anywhere}.gr-tile small{font-size:12px;color:var(--u-mid)}
+.gr-h{display:block;font-size:15px;padding:4px 4px 0}
+
+/* 9. 프로필 카드(DS_PICKBAR.card) — 장부 · 반려동물 · 육아 네 탭 같은 자리 */
+.gpc{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:24px;background:var(--u-surf);box-shadow:0 1px 2px color-mix(in srgb,var(--u-ink) 6%,transparent),0 10px 24px -20px color-mix(in srgb,var(--u-ink) 30%,transparent)}
+.gpc-top{display:flex;align-items:center;gap:14px}
+.gpc-av{width:56px;height:56px;flex:none;border-radius:18px;display:grid;place-items:center;overflow:hidden;background:color-mix(in srgb,var(--gpc,var(--u-acc)) 16%,var(--u-surf));color:var(--gpc,var(--u-acc));font-weight:800;font-size:20px}
+.gpc-av img{width:100%;height:100%;object-fit:cover}.gpc-av svg{width:28px;height:28px}
+.gpc-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.gpc-tx b{font-size:20px;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gpc-tx small{font-size:13px;color:var(--u-mid)}
+.gpc-ed{flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--u-hair2);background:transparent;font:inherit;font-size:13px;color:var(--u-ink);cursor:pointer}
+.gpc-tags{display:flex;gap:6px;flex-wrap:wrap}.gpc-tags span{font-size:12px;padding:3px 10px;border-radius:999px;background:var(--u-bg);color:var(--u-ink2)}
+.gpc-bar{padding-top:12px;border-top:1px solid var(--u-hair)}
+.gpc-bar .spmode,.gpc-bar>div{background:transparent!important;padding:0!important;border:0!important;box-shadow:none!important}
+.gpc-bar button{border-radius:999px!important}
+#spbar:has(.gpc),#kidbar:has(.gpc),.sf-petbar:has(.gpc){display:block!important;background:none!important;padding:0!important;border:0!important;box-shadow:none!important;margin:8px 0 6px!important}
+.gpc .av{width:56px!important;height:56px!important}
+.gpc-av:has(.av){background:none!important}
+
+/* 10. 기록 창 — 금액 칸은 서비스 색 카드, 분류는 많이 쓴 4개 + 더 보기 */
+.sheet .fld:has(.amtw){padding:16px;border-radius:22px;background:var(--sp,var(--u-acc));color:var(--u-on,#FFFDF8);box-shadow:0 12px 24px -16px var(--sp,var(--u-acc))}
+.sheet .fld:has(.amtw)>label{color:color-mix(in srgb,var(--u-on,#FFFDF8) 85%,transparent)!important}
+.sheet .fld:has(.amtw) .amtw{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+.sheet .fld:has(.amtw) .amtw i{color:var(--u-on,#FFFDF8)!important;font-size:26px!important;font-style:normal}
+.sheet .fld:has(.amtw) .amtw input{background:transparent!important;border:0!important;color:var(--u-on,#FFFDF8)!important;font-size:32px!important;font-weight:800!important;letter-spacing:-.03em;min-height:52px!important;box-shadow:none!important;outline:0!important}
+.sheet .fld:has(.amtw) .amtw input::placeholder{color:color-mix(in srgb,var(--u-on,#FFFDF8) 55%,transparent)!important}
+.sheet .fld:has(.amtw) .qchips button{border:0!important;background:color-mix(in srgb,var(--u-on,#FFFDF8) 18%,transparent)!important;color:var(--u-on,#FFFDF8)!important}
+.sheet .fld:has(.amtw) .fxk,.sheet .fld:has(.amtw) .sub{color:color-mix(in srgb,var(--u-on,#FFFDF8) 85%,transparent)!important}
+.segx>button.gr-more{display:none!important}.segx.gr-open>button.gr-more{display:inline-flex!important}
+.gr-morebtn{display:block;width:100%;min-height:38px;margin-top:6px;border:0;background:transparent;color:var(--u-mid);font:inherit;font-size:13.5px;cursor:pointer}
+.sheet .fld:has(.amtw) .amtw{position:relative;display:flex;align-items:center}
+.sheet .fld:has(.amtw) .amtw i{position:static!important;transform:none!important;margin-right:6px;flex:none}
+.sheet .fld:has(.amtw) .amtw input{padding-left:0!important;flex:1;min-width:0}
+
+/* 11. 대시보드 편집(datasmith-dashedit.js) */
+.gr-edit-wrap{margin-top:6px}
+.gde-intro{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border-radius:18px;background:var(--u-surf);border:1.5px dashed var(--u-acc);margin:0 0 4px}
+.gde-intro b{font-size:15px}.gde-intro span{font-size:13px;color:var(--u-ink2);line-height:1.6}
+.gde-intro div{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
+.gde-intro button{min-height:40px;padding:0 16px;border-radius:12px;border:1px solid var(--u-hair2);background:transparent;font:inherit;font-size:14px;color:var(--u-ink);cursor:pointer}
+.gde-intro button.pri{background:var(--u-ink);color:var(--u-surf);border-color:var(--u-ink)}
+#gde-ed{position:fixed;inset:0;z-index:2147482000;display:flex;align-items:flex-end;justify-content:center}
+#gde-ed .gde-bg{position:absolute;inset:0;background:rgba(31,27,22,.45)}
+#gde-ed .gde-card{position:relative;width:100%;max-width:480px;max-height:86vh;overflow:auto;background:var(--u-surf);color:var(--u-ink);border-radius:26px 26px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+#gde-ed .gde-h{display:flex;justify-content:space-between;align-items:center}#gde-ed .gde-h b{font-size:19px}
+#gde-ed .gde-x{width:40px;height:40px;border-radius:50%;border:1px solid var(--u-hair2);background:transparent;font-size:16px;color:var(--u-ink);cursor:pointer}
+#gde-ed .gde-s{font-size:13px;color:var(--u-mid);margin:8px 0 12px;line-height:1.6}
+#gde-ed .gde-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--u-hair)}
+#gde-ed .gde-row span{flex:1;min-width:0;font-size:15px;font-weight:600}
+#gde-ed .gde-row.off span{color:var(--u-mid);text-decoration:line-through}
+#gde-ed .gde-sw{position:relative;width:46px;height:28px;flex:none;border-radius:999px;border:0;background:var(--u-acc);cursor:pointer}
+#gde-ed .gde-sw i{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:var(--u-surf)}
+#gde-ed .gde-sw[aria-checked=false]{background:color-mix(in srgb,var(--u-ink) 20%,transparent)}#gde-ed .gde-sw[aria-checked=false] i{right:auto;left:3px}
+#gde-ed .gde-mv{width:36px;height:36px;border-radius:10px;border:1px solid var(--u-hair2);background:transparent;color:var(--u-ink);font-size:12px;cursor:pointer}
+#gde-ed .gde-mv[disabled]{opacity:.3}
+#gde-ed .gde-f{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:14px}
+#gde-ed .gde-f button{min-height:50px;border-radius:14px;font:inherit;font-weight:700;cursor:pointer}
+#gde-ed .gde-r{border:1px solid var(--u-hair2);background:transparent;color:var(--u-ink)}#gde-ed .gde-ok{border:0;background:var(--u-ink);color:var(--u-surf)}
+.gq-all{display:block;margin:8px auto 0;min-height:36px;padding:0 14px;border:0;background:transparent;color:var(--u-mid);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.gq-hide{display:none!important}
+#dsq-all{position:fixed;inset:0;z-index:2147482000;display:flex;align-items:flex-end;justify-content:center}
+#dsq-all .dsq-bg{position:absolute;inset:0;background:rgba(31,27,22,.45)}
+#dsq-all .dsq-card{position:relative;width:100%;max-width:480px;max-height:86vh;overflow:auto;background:var(--u-surf);color:var(--u-ink);border-radius:26px 26px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}

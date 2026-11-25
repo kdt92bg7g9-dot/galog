@@ -19,6 +19,18 @@
       Array.prototype.forEach.call(se.options, function (o) { var b = document.createElement('button'); b.type = 'button'; b.textContent = o.textContent; b.setAttribute('role', 'radio'); b.dataset.v = o.value; if (o.value === se.value) { b.className = 'on'; b.setAttribute('aria-checked', 'true'); } else b.setAttribute('aria-checked', 'false');
         b.addEventListener('click', function (ev) { ev.stopPropagation(); se.value = o.value; g.querySelectorAll('button').forEach(function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', on ? 'true' : 'false'); }); se.dispatchEvent(new Event('change', { bubbles: true })); se.dispatchEvent(new Event('input', { bubbles: true })); }); g.appendChild(b); });
       se.style.display = 'none'; se.parentNode.insertBefore(g, se.nextSibling);
+      /* 리디자인(2026-11-25 — 대표 「분류는 아래 더 보기 해서 펼칠 수 있게」): 분류가 8개를 넘으면 많이 쓴 4개(+ 지금 고른 것)만 먼저, 나머지는 「분류 더 보기」 */
+      var lb0 = se.closest('.fld') && se.closest('.fld').querySelector('label');
+      if (se.options.length > 8 && lb0 && /분류/.test(lb0.textContent)) {
+        var use = {}; (X.book || []).forEach(function (r) { if (r.category) use[r.category] = (use[r.category] || 0) + 1; });
+        var bs = Array.prototype.slice.call(g.querySelectorAll('button')).map(function (b, i) { return [b, i]; });
+        bs.sort(function (a, b) { return ((use[b[0].dataset.v] || 0) - (use[a[0].dataset.v] || 0)) || (a[1] - b[1]); });
+        bs.forEach(function (x, i) { g.appendChild(x[0]); if (i >= 4 && !x[0].classList.contains('on')) x[0].classList.add('gr-more'); });
+        var hid = g.querySelectorAll('.gr-more').length;
+        if (hid) { var mb = document.createElement('button'); mb.type = 'button'; mb.className = 'gr-morebtn'; mb.setAttribute('aria-expanded', 'false'); mb.textContent = '분류 더 보기 (' + hid + '개) ▾';
+          mb.addEventListener('click', function (ev) { ev.stopPropagation(); var op = g.classList.toggle('gr-open'); mb.setAttribute('aria-expanded', op ? 'true' : 'false'); mb.textContent = op ? '접기 ▴' : '분류 더 보기 (' + hid + '개) ▾'; });
+          g.parentNode.insertBefore(mb, g.nextSibling); }
+      }
     });
     sh.querySelectorAll('input[inputmode=numeric]').forEach(function (inp) {
       if (inp.closest('.amtw')) return;

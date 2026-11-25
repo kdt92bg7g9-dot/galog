@@ -130,8 +130,8 @@
     var mx = Math.max.apply(null, v.concat([1])), top = v.slice().sort(function (a, b) { return b - a; })[2] || 0, tot = v.reduce(function (a, b) { return a + b; }, 0);
     if (!tot) return '';
     var fut = ym === YM ? +TODAY.slice(8, 10) : n + 1;
-    return '<div class="card dbar" data-no-report data-ds-new="2026-11-23"><div class="row"><b style="font-size:14px">날마다 쓴 돈</b><span class="sub">하루 평균 ' + W(Math.round(tot / Math.min(n, fut))) + '</span></div>'
-      + '<div class="dbar-g" role="img" aria-label="' + (+ym.slice(5, 7)) + '월 날마다 쓴 돈 막대">' + v.map(function (x, i) {
+    return '<div class="card dbar" data-no-report data-ds-new="2026-11-23"><div class="row"><b style="font-size:14px">일별 지출</b><span class="sub">하루 평균 ' + W(Math.round(tot / Math.min(n, fut))) + '</span></div>'
+      + '<div class="dbar-g" role="img" aria-label="' + (+ym.slice(5, 7)) + '월 일별 지출 막대">' + v.map(function (x, i) {
           var dk2 = ym + '-' + String(i + 1).padStart(2, '0');
           return '<button type="button" data-dbar="' + dk2 + '" aria-label="' + (i + 1) + '일 ' + W(x) + '" class="' + (i + 1 > fut ? 'f' : x && x >= top ? 'hi' : '') + '"><i style="height:' + (x ? Math.max(6, Math.round(x / mx * 100)) : 3) + '%"></i></button>'; }).join('') + '</div>'
       + '<div class="dbar-x"><span>1일</span><span>' + Math.ceil(n / 2) + '일</span><span>' + n + '일</span></div></div>';

@@ -123,7 +123,7 @@ window.PetSoft = (function () {
        /* 아이 칩은 탭 줄 위 #sf-petbar 로 옮김(2026-11-20) */
       return `
   ${quick()}
-  <section class="sf-sum" aria-label="오늘 한눈에">
+  <section class="sf-sum" aria-label="오늘 한눈에" data-fold-label="오늘 요약">
     ${donut}
     <div class="sf-st"><span class="sf-sk">${esc(S.pet.name)}의 오늘 기록${sub ? ' · ' + sub : ''}</span><b class="sf-sb">${total}<small>건</small></b>
       ${(st.hits && st.hits.length) ? `<details class="sf-stx"><summary class="sf-state ${st.tone}">${ic(st.icon)}<span><b>${st.label}</b>${st.why ? ' · ' + esc(st.why) : ''} <u>성분 보기</u></span></summary>
@@ -271,7 +271,8 @@ window.PetSoft = (function () {
         const D4 = ['data-act="quick-add"', 'data-act="walk-start"', 'data-act="route" data-v="meds"', 'data-act="h-poop-add"'];
         if (window.DS_QUICK && DS_QUICK.four) {   /* 2026-11-25 리디자인: 대표 기능 4개 한 줄(「편집」으로 선택) */
           DS_QUICK.reg('care.quick.use', { G: () => G, list: () => sorted, keyOf: (x) => k(x[0]), four: true, D4, redraw: () => { try { render(); } catch (e) {} } });
-          return `<div class="sf-do-g gq4">${DS_QUICK.four('care.quick.use', sorted, G, (x) => k(x[0]), D4).map((o) => paint({ color: o.color })(one(o.x))).join('')}</div>`;
+          const F4 = DS_QUICK.four('care.quick.use', sorted, G, (x) => k(x[0]), D4);
+          return `<div class="sf-do-g gq4">${F4.map((o) => paint({ color: o.color })(one(o.x))).join('')}</div>${DS_QUICK.moreBtn ? DS_QUICK.moreBtn('care.quick.use') + DS_QUICK.hidden('care.quick.use', F4.map((o) => o.key)) : ''}`;
         }
         return window.DS_QUICK && DS_QUICK.picked ? DS_QUICK.picked('care.quick.use', sorted, G, (x) => k(x[0])).map((g) => DS_QUICK.gh(g.name, g.color) + `<div class="sf-do-g">${g.items.map((x) => paint(g)(one(x))).join('')}</div>`).join('') : `<div class="sf-do-g">${sorted.map(one).join('')}</div>`;
       })()}</div>`;
@@ -356,7 +357,19 @@ window.PetSoft = (function () {
       return `<div style="display:flex;flex-direction:column;gap:12px;margin:0 0 14px">${h}${GR.heat((now.getMonth() + 1) + '월 기록 달력', ym, (d) => cnt[d] || 0, 'var(--u-acc)', () => 'data-act="route" data-v="health"')}</div>`;
     } catch (e) { return ''; }
   }
-  return { hero, fold, quick, guide, grToday, grReport };
+  function grSet() {
+    try {
+      if (!window.GR || !window.S || !S.pet) return '';
+      const al = (S.pet.allergies || []).length, meds = (S.meds || []).filter(m => !m.end || new Date(m.end) >= new Date()).length, vis = (S.visits || []).length, fd = (S.foods || []).length;
+      const ws = (S.weights || []).slice().sort((a, b) => (dparse(b.date) - dparse(a.date)))[0];
+      return `<div style="display:flex;flex-direction:column;gap:10px;margin:0 0 14px">${GR.head('건강 · 돌봄')}${GR.tiles([
+        { i: 'heart', c: GC.walk, t: '알러지 · 주의 성분', v: al + '개', sub: al ? (S.pet.allergies || []).slice(0, 2).map(a => typeof a === 'string' ? a : (a && (a.name || a.label || a.k)) || '').filter(Boolean).join(' · ') : '등록하면 성분 분석에 반영', attrs: 'data-act="route" data-v="scan"' },
+        { i: 'pill', c: 'var(--s-plan,#3F4F86)', t: '약', v: meds + '개', sub: '투약 시각 · 기록', attrs: 'data-act="route" data-v="meds"' },
+        { i: 'hosp', c: GC.leaf, t: '병원 기록', v: vis + '건', sub: '진료 · 비용', attrs: 'data-act="route" data-v="visits"' },
+        { i: 'bowl', c: GC.bowl, t: '사료 · 간식', v: fd + '개', sub: ws ? '몸무게 ' + ws.kg + 'kg' : '칼로리 계산', attrs: 'data-act="route" data-v="food"' }])}</div>`;
+    } catch (e) { return ''; }
+  }
+  return { hero, fold, quick, guide, grToday, grReport, grSet };
 })();
 
 /* 처음 열 때 app.js 가 이 파일보다 먼저 첫 화면을 그리면 「오늘 한눈에」 카드가 빠진 대시보드가 보였습니다(2026-11-19 점검) — 이 파일이 준비된 뒤 한 번만 다시 그립니다 */
@@ -377,7 +390,16 @@ window.PetSoft = (function () {
       if (typeof S === 'undefined' || !S.pets || !S.pets.length) return '';
       const pets = (typeof visPets === 'function' ? visPets() : S.pets) || [];
       /* 고르기 줄 단추 모양은 장부 · 돌봄 공통(datasmith-pickbar.js) */
-      return window.DS_PICKBAR.html({ itemCls: 'sf-pc', wrap: true, items: pets.map((p) => ({ label: p.name || '', on: p.id === S.activePetId, attrs: `data-act="pet-switch" data-v="${esc(p.id)}"` })), add: { cls: 'sf-pc sf-pc-m', attrs: 'data-act="pet-picker"', aria: '프로필 추가 · 관리' } });
+      const bar = window.DS_PICKBAR.html({ itemCls: 'sf-pc', wrap: true, items: pets.map((p) => ({ label: p.name || '', on: p.id === S.activePetId, attrs: `data-act="pet-switch" data-v="${esc(p.id)}"` })), add: { cls: 'sf-pc sf-pc-m', attrs: 'data-act="pet-picker"', aria: '프로필 추가 · 관리' } });
+      if (!window.DS_PICKBAR.card) return bar;
+      /* 2026-11-25 리디자인: 프로필 카드(그림 · 이름 · 소개 · 수정 + 아래 고르기 줄) — 네 탭 같은 자리 */
+      const p = S.pet || {}, b = p.birth ? new Date(p.birth) : null, now = new Date();
+      let age = ''; if (b && !isNaN(b)) { const m = (now.getFullYear() - b.getFullYear()) * 12 + now.getMonth() - b.getMonth(); age = m >= 24 ? Math.floor(m / 12) + '살' : Math.max(0, m) + '개월'; }
+      const kind = { dog: '강아지', cat: '고양이' }[p.species] || '';
+      const w = (S.weights || []).slice().sort((x, y) => (String(y.date) > String(x.date) ? 1 : -1))[0];
+      const av = p.photo ? `<img src="${esc(p.photo)}" alt="">` : (window.GR ? GR.icon('paw', 28) : '');
+      const days = b && !isNaN(b) ? Math.floor((now - b) / 864e5) : 0;
+      return window.DS_PICKBAR.card({ av, name: p.name || '', sub: [kind, p.breed && p.breed !== kind ? p.breed : '', age, w ? w.kg + 'kg' : (p.weight ? p.weight + 'kg' : '')].filter(Boolean).join(' · '), tags: days > 0 ? [`함께한 지 ${days.toLocaleString('ko-KR')}일째`] : [], edit: { attrs: 'data-act="route" data-v="profile"', aria: (p.name || '') + ' 프로필 수정 · 삭제' }, bar });
     } catch (e) { return ''; }
   }
   let last = null;

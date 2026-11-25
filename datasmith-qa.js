@@ -1495,8 +1495,13 @@
     if (slot) {
       var hd = document.createElement('p'); hd.id = 'ds-qa-head'; var onCare = /^\/pet(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''));   /* 서비스마다 그 서비스의 예시만(2026-11-19 대표 지시) */
       /* 예시는 누르면 입력 칸에 채워지는 칩(2026-11-23 대표 「UI 개선안 — 글은 줄이고」): 저장은 이용자가 「기록」을 눌러야 */
-      hd.innerHTML = '<b>한 줄 기록</b><span class="ex" role="group" aria-label="예시 — 누르면 입력 칸에 채워집니다">' + (onCare ? ['밥 40g', '물 200ml', '대변'] : ['점심 9,000', '노트북 구매', '이어폰 처분']).map(function (x) { return '<button type="button" data-qa-ex="' + x + '">' + x + '</button>'; }).join('') + '</span>';
-      hd.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-qa-ex]'); if (!b) return; var i0 = f.querySelector('#ds-qa-in'); if (!i0) return; i0.value = b.getAttribute('data-qa-ex'); try { preview(i0.value); } catch (eP) {} try { i0.focus(); } catch (eF) {} });   /* 2026-11-23 대표 「앱 출시 — 전문성 있는 말로」: 제목은 기능 이름 그대로 */
+      hd.innerHTML = '<b>한 줄 기록</b><span class="ex" role="group" aria-label="예시 — 누르면 입력 칸에 채워집니다">' + (onCare ? ['밥 40g', '물 200ml', '대변'] : ['점심 9,000', '노트북 구매', '이어폰 처분']).map(function (x) { return '<button type="button" data-qa-ex="' + x + '">' + x + '</button>'; }).join('') + (onCare || !/^\/(?:ledger|semteo)(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) ? '' : '<button type="button" class="gq-paste" data-qa-paste="1" data-ds-new="2026-11-25" aria-label="복사한 결제 · 입금 알림 붙여넣기">붙여넣기</button>') + '</span>';
+      hd.addEventListener('click', function (e) {
+        /* 결제 · 입금 알림 붙여넣기(2026-11-25): 누를 때만 복사한 글을 읽음(아이폰은 「붙여넣기 허용」 창). 읽지 못하면 직접 붙여 넣는 창 */
+        var pb = e.target.closest && e.target.closest('[data-qa-paste]');
+        if (pb) { var go2 = function (t) { if (window.DS_LEDGER_PASTE) window.DS_LEDGER_PASTE(t || ''); };
+          try { if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(go2, function () { go2(''); }); else go2(''); } catch (eC) { go2(''); } return; }
+        var b = e.target.closest && e.target.closest('[data-qa-ex]'); if (!b) return; var i0 = f.querySelector('#ds-qa-in'); if (!i0) return; i0.value = b.getAttribute('data-qa-ex'); try { preview(i0.value); } catch (eP) {} try { i0.focus(); } catch (eF) {} });   /* 2026-11-23 대표 「앱 출시 — 전문성 있는 말로」: 제목은 기능 이름 그대로 */
       var in0 = f.querySelector('#ds-qa-in'); if (in0) in0.setAttribute('placeholder', onCare ? '예: 밥 40g' : '예: 점심 9,000');
       slot.appendChild(hd); slot.appendChild(f); slot.appendChild(msg); slot.appendChild(dm); MNT = [hd, f, msg, dm];
     } else { lede.parentNode.insertBefore(dm, lede.nextSibling); lede.parentNode.insertBefore(msg, lede.nextSibling); lede.parentNode.insertBefore(f, lede.nextSibling); }

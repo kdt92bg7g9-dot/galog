@@ -60,7 +60,7 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
       e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation();
       tb.click(); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (x) { window.scrollTo(0, 0); }
     }, true);
-    window.DS_QADD('asset', function () { return [['수입·지출 기록', 'book/?add=1', '쓴 돈·들어온 돈'], ['물건 기록', 'assets/new/', '보유 물건과 현재 가치'], ['물건 여러 개 한꺼번에', 'assets/bulk/', '목록으로 한 번에']]; },
+    window.DS_QADD('asset', function () { return [['수입·지출 기록', 'book/?add=1', '지출·수입'], ['물건 기록', 'assets/new/', '보유 물건과 현재 가치'], ['물건 여러 개 한꺼번에', 'assets/bulk/', '목록으로 한 번에']]; },
       function (v) { location.href = '/asset/' + v; },
       function () { return /^\/asset\/?(index\.html)?$/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')); },
       function () { return document.getElementById('ds-tabs'); });
@@ -82,7 +82,7 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
       items: [['운동 기록', 'input', '오늘 한 운동'], ['식사 기록', 'diet', '먹은 것과 영양'], ['몸 상태 기록', 'set', '체중·체성분']],
       go: function (v) { if (v === 'diet') { act('tab', { v: 'diet' }); setTimeout(function () { act('mealAdd'); }, 200); } else { act('tab', { v: v }); window.scrollTo(0, 0); } } },
     business: { label: '기록 추가', ready: function () { return !!tabBtn('입력') && !q('.skel'); },
-      items: [['매출·비용 기록', 'entry', '그날 매출과 쓴 돈'], ['받을 돈·줄 돈 기록', 'ar', '거래처 미수·미지급'], ['재고 기록', 'inv', '들어오고 나간 물건'], ['고정비 기록', 'fix', '월 고정 지출'], ['사업 자산 기록', 'asset', '장비·비품'], ['월 목표 정하기', 'goal', '이번 달 매출 목표']],
+      items: [['매출·비용 기록', 'entry', '그날 매출과 지출'], ['받을 돈·줄 돈 기록', 'ar', '거래처 미수·미지급'], ['재고 기록', 'inv', '들어오고 나간 물건'], ['고정비 기록', 'fix', '월 고정 지출'], ['사업 자산 기록', 'asset', '장비·비품'], ['월 목표 정하기', 'goal', '이번 달 매출 목표']],
       ok: function (k) { try { return !window.__BIZ_OK || window.__BIZ_OK(k); } catch (e) { return true; } },
       go: function (v) { act('tab', { v: v }); window.scrollTo(0, 0); } },
     project: { label: '계획 추가', ready: function () { return !!q('#app .tabs') && !q('.skel'); },

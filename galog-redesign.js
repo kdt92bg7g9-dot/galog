@@ -11,7 +11,7 @@
     tag: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.2"/>', bowl: '<path d="M3 12h18a9 6 0 0 1-18 0z"/><path d="M9 8c0-1 1-1.5 1-2.5M13 8c0-1 1-1.5 1-2.5"/>', walk: '<circle cx="13" cy="4" r="2"/><path d="M9 21l3-7 3 3v5M8 12l3-4 4 2 2 3"/>',
     pill: '<rect x="3" y="9" width="18" height="6" rx="3" transform="rotate(-35 12 12)"/>', drop: '<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>', moon: '<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>', bottle: '<path d="M9 3h6M10 3v3l-2 3v11h8V9l-2-3V3"/><path d="M8 13h8"/>',
     temp: '<path d="M10 4a2 2 0 0 1 4 0v10a4 4 0 1 1-4 0z"/>', heart: '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>', hosp: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M12 9v7M8.5 12.5h7"/>', paw: '<circle cx="7" cy="9" r="2"/><circle cx="17" cy="9" r="2"/><circle cx="10" cy="5" r="1.7"/><circle cx="14" cy="5" r="1.7"/><path d="M8 16c0-2.5 1.8-4 4-4s4 1.5 4 4-1.8 3-4 3-4-.5-4-3z"/>',
-    ruler: '<rect x="3" y="8" width="18" height="8" rx="1"/><path d="M7 8v3M11 8v4M15 8v3M19 8v4"/>', cal: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>', spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', chev: '<path d="M9 6l6 6-6 6"/>'
+    baby: '<circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/>', ruler: '<rect x="3" y="8" width="18" height="8" rx="1"/><path d="M7 8v3M11 8v4M15 8v3M19 8v4"/>', cal: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>', spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', chev: '<path d="M9 6l6 6-6 6"/>'
   };
   function icon(k, s) { return ic(I[k] || I.note, s); }
   /* 흐름 그래프(선 아래를 옅게 채움) */
@@ -75,6 +75,9 @@
         + '</span>' + (o.amt ? '<b style="white-space:nowrap;color:' + (o.amtC || 'var(--u-ink)') + '">' + esc(o.amt) + '</b>' : '') + '</span></button>';
     }).join('') + '</div>';
   }
+  /* 설정 그림 카드 2칸: [{ i, c, t, v, sub, attrs }] */
+  function tiles(L) { return '<div class="gr-tiles">' + L.map(function (o) { return '<button type="button" class="gr-tile"' + (o.attrs ? ' ' + o.attrs : '') + ' style="--c:' + o.c + '"><span class="gr-sec"><span class="ic">' + icon(o.i, 18) + '</span>' + icon('chev', 14) + '</span><span class="k">' + esc(o.t) + '</span><b>' + esc(o.v) + '</b>' + (o.sub ? '<small>' + esc(o.sub) + '</small>' : '') + '</button>'; }).join('') + '</div>'; }
+  function head(t) { return '<b class="gr-h">' + esc(t) + '</b>'; }
   function card(head, right, inner) { return '<div class="card gr-card"><div class="gr-sec"><b>' + esc(head) + '</b><span>' + esc(right || '') + '</span></div>' + inner + '</div>'; }
-  window.GR = { esc: esc, icon: icon, area: area, ring: ring, hero: hero, rings: rings, rank: rank, heat: heat, ins: ins, sum4: sum4, tl: tl, card: card };
+  window.GR = { tiles: tiles, head: head, esc: esc, icon: icon, area: area, ring: ring, hero: hero, rings: rings, rank: rank, heat: heat, ins: ins, sum4: sum4, tl: tl, card: card };
 })();

@@ -26,6 +26,36 @@
   var QPAY = [['card', /(신용카드|체크카드|카드)(?!값|대금|비|론)/], ['cash', /현금/], ['transfer', /계좌\s*이체|이체|송금/], ['easy', /간편\s*결제|[가-힣A-Za-z]+페이/]];
   function qaPay(t) { for (var i = 0; i < QPAY.length; i++) if (QPAY[i][1].test(t)) return { k: QPAY[i][0], ck: QPAY[i][0] === 'card' ? (/체크\s*카드/.test(t) ? 'check' : /신용\s*카드/.test(t) ? 'credit' : '') : '' }; return { k: '', ck: '' }; }
   function qaPayStrip(m) { return m.replace(/\s*(신용카드|체크카드|카드(?!값|대금|비|론)|현금|계좌\s*이체|이체|송금|간편\s*결제)(로|으로)?\s*/g, ' ').replace(/\s*·\s*$/, '').replace(/\s+/g, ' ').trim(); }
+  /* 결제 · 입금 알림 글 붙여넣기(2026-11-25 대표 「문자 · 카카오톡 내역 복사 → 붙여넣으면 지출 내역으로」): datasmith-paste.js 가 읽고,
+     한 건이면 칸을 채운 지출(환불 · 입금은 수입) 창을 열고, 여러 건이면 고르는 창. 저장은 이용자가 그 창에서 누릅니다. 글은 이 기기 안에서만 읽습니다. */
+  function pasteOpen(p) {
+    var memo = [p.shop, p.memo].filter(Boolean).join(' · ');
+    var cat = window.DS_QA && DS_QA.guessCat ? DS_QA.guessCat(p.shop || '') : '';
+    window.DS_LEDGER_QA({ svc: 'asset', act: p.kind === 'income' ? 'income' : 'expense', amt: p.amt, date: p.date, memo: memo, cat: p.kind === 'income' ? '' : cat, t: p.src });
+    if (p.refund) toast('승인 취소는 수입(환불)으로 채웠습니다. 원래 지출을 지우려면 그 기록을 열어 삭제하시길 바랍니다');
+  }
+  var PASTED = [];
+  window.DS_LEDGER_PASTE = function (text) {
+    if (!X.loaded) return;
+    var L = window.DS_PASTE ? DS_PASTE.parse(text) : [];
+    if (!L.length) { pasteSheet(text); return; }
+    if (S.sp === 'all') setSpace('me');
+    if (L.length === 1) return pasteOpen(L[0]);
+    PASTED = L;
+    openSheet('<span class="grip"></span><div class="sh-h"><b>붙여넣은 알림 ' + L.length + '건</b>' + XB + '</div><span class="sub">기록할 건을 선택하시길 바랍니다. 칸을 채운 창이 열리고, 저장은 그 창에서 누릅니다.</span>'
+      + '<div class="list">' + L.map(function (p, i) { return '<button type="button" class="li" data-pst="' + i + '" style="border:0;background:none;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit">' + badge(p.kind === 'income' ? (p.refund ? '환불' : '수입') : '지출', p.kind === 'income' ? 'salary' : 'food') + '<span class="t"><b style="font-size:15px">' + esc(p.shop || '내용 없음') + '</b><span class="sub">' + esc(dLabel(p.date) + (p.time ? ' ' + p.time : '') + (p.memo ? ' · ' + p.memo : '')) + '</span></span><b style="flex:none" class="' + (p.kind === 'income' ? 'pos' : '') + '">' + (p.kind === 'income' ? '+' : '') + W(p.amt) + '</b></button>'; }).join('') + '</div>');
+  };
+  function pasteSheet(text) {
+    openSheet('<span class="grip"></span><div class="sh-h"><b>알림 글 붙여넣기</b>' + XB + '</div><span class="sub">결제 · 입금 알림 글을 길게 눌러 붙여 넣은 뒤 「읽기」를 누르시길 바랍니다. 글은 이 기기 안에서만 읽습니다.</span>'
+      + '<textarea id="pstIn" rows="6" style="width:100%;box-sizing:border-box;padding:12px;border-radius:14px;border:1.5px solid var(--u-hair2);background:var(--u-surf);color:var(--u-ink);font:inherit;font-size:15px">' + esc(text || '') + '</textarea>'
+      + (text ? '<span class="sub" style="color:var(--s-me)">금액(「…원」)이 든 결제 · 입금 알림을 찾지 못했습니다.</span>' : '')
+      + '<button type="button" class="btn" data-pstread="1">읽기</button>');
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest && e.target.closest('[data-pst],[data-pstread]'); if (!b) return;
+    if (b.hasAttribute('data-pstread')) { var t = ($('pstIn') || {}).value || ''; closeSheet(); return window.DS_LEDGER_PASTE(t); }
+    var p = PASTED[+b.getAttribute('data-pst')]; if (!p) return; closeSheet(); pasteOpen(p);
+  });
   window.DS_LEDGER_QA = function (o) {
     if (!o || !X.loaded) return;
     var a = o.act || '';

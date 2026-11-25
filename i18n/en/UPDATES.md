@@ -1,3 +1,9 @@
+## v3.53.465 — New look, part 2 (2026-11-25)
+
+- Switch and edit spaces or profiles from the card at the top, and use Edit dashboard to hide or reorder cards.
+- Paste a copied payment or deposit alert into the ledger's one-line box to fill in a record. You still tap Save yourself.
+- Home, record forms and settings have a new look.
+
 ## v3.53.464 — New look, part 1 (2026-11-25)
 
 - The logo, one-line box and shortcuts in the ledger, pet and baby screens have a new look. Pick your four shortcuts with Edit.
