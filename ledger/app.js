@@ -833,18 +833,15 @@
       + (L.length ? '<span class="sub">참여자는 이 계획의 할 일 · 지출 · 댓글을 함께 봅니다.</span>' : (own ? '<span class="sub">가족 · 모임처럼 함께 준비하는 사람을 부르면 할 일과 지출을 같이 챙길 수 있습니다.</span>' : ''))
       + (!own && mine ? '<button type="button" class="lnk" data-pleave="' + esc(mine.id) + '" style="align-self:flex-start;color:var(--u-mid)">이 계획에서 나가기</button>' : '') + '</div>';
   }
-  function pplOpen(pid) { var w = $('sheetWrap'); return S.ppl === pid && w && !w.hidden && !!$('pEm'); }
+  function pplOpen(pid) { var w = $('sheetWrap'); return S.ppl === pid && w && !w.hidden && !!$('pplS'); }
   function sheetPlanPeople(pid) {
     S.ppl = pid; var M = (S.PMEM || {})[pid] || {}, L = M.members || [], inP = {};
     L.forEach(function (m) { if (m.uid) inP[m.uid] = 1; });
     if (!S.LINK) { S.LINK = []; sb.rpc('ds_link_list').then(function (r) { S.LINK = ((r && !r.error && r.data) || []).filter(function (x) { return x.status === 'accepted' && x.other_id; }).map(function (x) { return { id: x.other_id, name: x.name || '연결된 계정' }; }); if (pplOpen(pid)) sheetPlanPeople(pid); }, function () {}); }
     var cand = (S.LINK || []).filter(function (x) { return !inP[x.id]; });
     openSheet('<span class="grip"></span><div class="sh-h"><b>함께할 사람</b>' + XB + '</div>'
-      + '<div class="card" style="gap:8px"><b style="font-size:15px">연결된 계정에서 추가</b>' + (!(S.LINK || []).length ? '<span class="sub">「내 계정 › 연동」에서 서로 연결한 계정이 아직 없습니다. 아래에서 메일로 부를 수 있습니다.</span>'
+      + '<div class="card" id="pplS" style="gap:8px"><b style="font-size:15px">연결된 계정에서 추가</b>' + (!(S.LINK || []).length ? '<span class="sub">「내 계정 › 연동」에서 서로 연결한 계정이 아직 없습니다. 먼저 연결하시길 바랍니다.</span>'
         : cand.length ? cand.map(function (x) { return '<div class="row"><b>' + esc(x.name) + '</b><span style="display:flex;gap:6px"><button type="button" class="pill" data-padd="' + esc(x.id) + '" data-role="view">보기만</button><button type="button" class="pill" data-padd="' + esc(x.id) + '" data-role="edit">함께 수정</button></span></div>'; }).join('') : '<span class="sub">연결된 계정은 모두 이 계획에 있습니다.</span>') + '</div>'
-      + '<div class="card" style="gap:8px"><b style="font-size:15px">메일로 초대</b><input id="pEm" type="email" autocomplete="off" placeholder="예: family@example.com" aria-label="알릴 사람의 메일 주소" style="width:100%;min-height:46px;border-radius:14px;border:1px solid var(--u-hair2);padding:0 14px;background:var(--u-surf);color:var(--u-ink);font:inherit;font-size:16px">'
-      + '<div class="grid2"><button type="button" class="btn ghost" data-pinvite="' + pid + '" data-role="view">보기 전용으로 초대</button><button type="button" class="btn" style="background:var(--s-plan);color:var(--u-on)" data-pinvite="' + pid + '" data-role="edit">수정 권한으로 초대</button></div>'
-      + '<span class="sub">받은 사람이 「참여」를 눌러야 함께 봅니다. 그 메일로 가입한 계정이 있는지는 알려 드리지 않습니다.</span></div>'
       + (L.length ? '<div class="card" style="gap:8px"><b style="font-size:15px">현재 참여자</b>' + L.map(function (m) {
           return '<div class="row"><span style="display:flex;flex-direction:column"><b>' + esc(m.name) + '</b><span class="sub">' + (m.status === 'pending' ? '답을 기다리는 중' : m.role === 'view' ? '보기만' : '함께 수정') + '</span></span><span style="display:flex;gap:6px">'
             + (m.status === 'pending' ? '' : '<button type="button" class="pill" data-prole="' + esc(m.id) + '" data-v="' + (m.role === 'view' ? 'edit' : 'view') + '">' + (m.role === 'view' ? '수정 권한으로 변경' : '보기 전용으로 변경') + '</button>')
@@ -4958,7 +4955,6 @@
     if (b.hasAttribute('data-pinv')) return pinvAnswer(b.getAttribute('data-pinv'), b.getAttribute('data-ok') === '1');
     if (b.hasAttribute('data-ppeople')) { pmemLoad(b.getAttribute('data-ppeople')); return sheetPlanPeople(b.getAttribute('data-ppeople')); }
     if (b.hasAttribute('data-padd')) return pmemRun(sb.rpc('ds_proj_add_linked', { p_proj: S.ppl, p_user: b.getAttribute('data-padd'), p_role: b.getAttribute('data-role') }), '계획에 참여했습니다. 상대에게 알림을 보냈습니다', S.ppl);
-    if (b.hasAttribute('data-pinvite')) { var pem = String(($('pEm') || {}).value || '').trim(); if (!pem) { toast('메일 주소를 입력하시길 바랍니다'); return; } return pmemRun(sb.rpc('ds_proj_invite', { p_proj: b.getAttribute('data-pinvite'), p_email: pem, p_role: b.getAttribute('data-role') }), '참여 요청을 보냈습니다. 상대가 「참여」를 누르면 함께 봅니다', b.getAttribute('data-pinvite')).then(function (ok) { if (ok && $('pEm')) $('pEm').value = ''; }); }
     if (b.hasAttribute('data-prole')) return pmemRun(sb.rpc('ds_proj_member_set', { p_id: b.getAttribute('data-prole'), p_role: b.getAttribute('data-v') }), '권한을 바꿨습니다', S.ppl);
     if (b.hasAttribute('data-pout')) { if (!window.confirm('이 사람을 계획에서 빼시겠습니까? 그 사람이 남긴 할 일과 지출은 그대로 남습니다.')) return; return pmemRun(sb.rpc('ds_proj_member_set', { p_id: b.getAttribute('data-pout'), p_role: null }), '계획에서 뺐습니다', S.ppl); }
     if (b.hasAttribute('data-pleave')) { if (!window.confirm('이 계획에서 나오시겠습니까? 내가 남긴 할 일과 지출은 계획에 그대로 남습니다.')) return; return pmemRun(sb.rpc('ds_proj_member_set', { p_id: b.getAttribute('data-pleave'), p_role: null }), '계획에서 나왔습니다', null).then(function (ok) { if (ok) { load(['proj']).then(function () { go('dash'); }); } }); }

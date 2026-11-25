@@ -1,3 +1,7 @@
+## v3.53.483 (2026-11-25, 대표 「메일로 초대 기능을 없애고」)
+- 장부 계획 「함께할 사람」 창에서 「메일로 초대」 칸(#pEm · data-pinvite → ds_proj_invite)을 뺌 — 처리방침에 「연결한 계정 가운데」로만 적혀 있어 가입하지 않은 분의 메일이 저장되는 길이 빠져 있었음(정보통신망법 · 비회원 이메일 검토 필요 항목). 이제 「내 계정 › 연동」으로 연결한 계정에서만 추가. 운영 ds_proj_members 에 회원이 아닌 줄 0건(읽기만 확인). 서버 함수는 남김(부르는 화면 없음, 이미 받은 초대 답하기는 그대로).
+- pplOpen 은 #pplS 로 확인, 빈 안내 문구 바꿈(영어 함께), policy-map 메모 정리.
+
 ## v3.53.482 (2026-11-25, 대표 「파일 새로 만들어도 되니까 산책 기능은 지금 테스트 · 안드로이드도 같이」)
 - 앱 1.1: 산책 중 다른 앱으로 옮겨도 위치(@capacitor-community/background-geolocation 1.3.2). pet/js/walkgps.js — 앱이면 addWatcher(backgroundTitle 「가록 · 산책 기록 중」, distanceFilter 5), 끝내면 removeWatcher, 돌아와도 다시 켜지 않음, 실패하면 예전 방식. 안내 글은 앱에서만 「다른 앱으로 옮겨도 코스는 이어서 기록됩니다」, walkKeepNotice 는 앱에서 건너뜀.
 - 안드로이드 앱을 크롬 창 방식(scripts/android-twa — 되돌릴 때 쓰려고 둠)에서 아이폰과 같은 Capacitor(native/android)로: 같은 패키지 kr.galog.app · 같은 서명 · 빌드 번호 규칙(+100), 아이콘 · 스플래시는 예전 것, galog.kr 링크 · galog:// 돌아오기, 백업 끔, 정확한 알람 권한 뺌, 푸시는 안드로이드에서 끔(FCM 없음). codemagic android-play 를 native/android 로(java 21). 아이폰: UIBackgroundModes location · 위치 설명 두 줄.

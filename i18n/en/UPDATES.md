@@ -1,3 +1,7 @@
+## v3.53.483 — Plan sharing tidy-up (2026-11-25)
+
+- People to share a plan with are now chosen from accounts you have connected in “My account › Connections”. The field for inviting by email address has been removed.
+
 ## v3.53.482 — Walk recording in the app (2026-11-25)
 
 - In the Galog app, once a walk starts, the route keeps recording even if you switch apps or the screen turns off (from the new app version). On Android, “Recording walk” shows in the notification bar meanwhile.
