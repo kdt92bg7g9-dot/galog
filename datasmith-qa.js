@@ -1114,7 +1114,7 @@
     if (!L.length) RCE = false;
     bx.hidden = !L.length;
     var X = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-    bx.innerHTML = L.length ? '<span class="lh"><span class="lb">최근 기록</span><button type="button" class="ed" data-rc-edit="1" aria-pressed="' + RCE + '">' + (RCE ? '완료' : '수정') + '</button></span>'
+    bx.innerHTML = L.length ? '<span class="lh"><span class="lb">최근 기록</span><button type="button" class="ed" data-rc-edit="1" aria-pressed="' + RCE + '">' + (RCE ? '완료' : '<span>수정</span>') + '</button></span>'
       + (RCE ? '<span class="sub2">문구를 누르면 입력 칸에서 수정할 수 있고, ✕ 를 누르면 삭제합니다.</span>' : '')
       + '<span class="cs">' + L.map(function (t) { return RCE ? '<span class="ch"><button type="button" data-rc-fix="' + esc(t) + '">' + esc(t) + '</button><button type="button" class="x" data-rc-del="' + esc(t) + '" aria-label="「' + esc(t) + '」 삭제">' + X + '</button></span>' : '<button type="button" data-rc="' + esc(t) + '">' + esc(t) + '</button>'; }).join('')
       + (RCE ? '<button type="button" class="cl" data-rc-clear="1" aria-label="최근 기록 모두 삭제">모두 삭제</button>' : '') + '</span>' : '';

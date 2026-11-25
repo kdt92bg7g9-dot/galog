@@ -48,6 +48,8 @@
       + '</div></div>';
   }
   /* 이번 달 기록 달력: ym 'YYYY-MM', count(day 'YYYY-MM-DD') → 숫자, color, attrsOf(day) */
+  /* 달 이름: 한국어 「11월」, 영어 「Nov」(2026-11-25 — 영어판에 숫자만 남던 것) */
+  function mon(m) { m = +m; return window.DS_LANG === 'en' ? 'JanFebMarAprMayJunJulAugSepOctNovDec'.substr((m - 1) * 3, 3) : m + '월'; }
   function heat(title, ym, count, color, attrsOf) {
     var y = +ym.slice(0, 4), m = +ym.slice(5, 7), first = new Date(y, m - 1, 1), days = new Date(y, m, 0).getDate(), lead = (first.getDay() + 6) % 7;
     var vals = []; for (var d = 1; d <= days; d++) vals.push(count(ym + '-' + String(d).padStart(2, '0')) || 0);
@@ -57,7 +59,7 @@
       cells += '<button type="button" class="' + (op >= 55 ? 'hi' : v ? 'lo' : 'no') + '" aria-label="' + (k + 1) + '일 기록 ' + v + '건"' + (attrsOf ? ' ' + attrsOf(day) : '') + ' style="--o:' + op + '%">' + (k + 1) + '</button>'; });
     /* 2026-11-25 대표 「끄트머리에 있다」: 달력은 가운데 알맞은 크기로, 범례는 달력 바로 아래 「적음 ▢▢▢ 많음」 */
     return '<div class="card gr-card"><div class="gr-sec"><b>' + esc(title) + '</b></div><div class="gr-heatw"><div class="gr-heat" style="--c:' + color + '">'
-      + ['월', '화', '수', '목', '금', '토', '일'].map(function (w) { return '<i class="w">' + w + '</i>'; }).join('') + cells + '</div>'
+      + (window.DS_LANG === 'en' ? 'Mon Tue Wed Thu Fri Sat Sun'.split(' ') : ['월', '화', '수', '목', '금', '토', '일']).map(function (w) { return '<i class="w">' + w + '</i>'; }).join('') + cells + '</div>'
       + '<div class="gr-hl" style="--c:' + color + '" aria-hidden="true">적음' + [0, 30, 55, 80, 100].map(function (o) { return '<i style="--o:' + o + '%"></i>'; }).join('') + '많음</div></div></div>';
   }
   /* 흐름 카드: [{ i, c, t, attrs }] */
@@ -85,5 +87,5 @@
   var SVC = { glance: ['#2B2622', 'home'], asset: ['#A8432F', 'card'], pet: ['#3C5A73', 'paw'], baby: ['#8C4A5E', 'baby'], cv: ['#5F6E1E', 'note'], workout: ['#9A3D2B', 'walk'] };
   function svc(k, title, sub, cur) { var c = SVC[k] || ['var(--u-acc)', 'note'];
     return '<span class="gsw" style="--c:' + c[0] + '"><span class="gsw-ic" aria-hidden="true">' + icon(c[1], 22) + '</span><span class="gsw-tx"><b>' + esc(title) + '</b><small>' + esc(sub) + '</small></span>' + (cur ? '<em class="gsw-now">지금 화면</em>' : '<span class="gsw-go" aria-hidden="true">' + icon('chev', 16) + '</span>') + '</span>'; }
-  window.GR = { tiles: tiles, head: head, esc: esc, icon: icon, area: area, ring: ring, hero: hero, rings: rings, rank: rank, heat: heat, ins: ins, sum4: sum4, tl: tl, card: card, svc: svc };
+  window.GR = { tiles: tiles, head: head, esc: esc, icon: icon, area: area, ring: ring, hero: hero, rings: rings, rank: rank, heat: heat, ins: ins, sum4: sum4, tl: tl, card: card, svc: svc, mon: mon };
 })();

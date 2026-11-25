@@ -180,6 +180,10 @@ window.DS_PET_HEALTH = (function () {
         ${(() => { const np = (S.poops || []).filter(x => x.walkId === w.id).length, nu = (S.pees || []).filter(x => x.walkId === w.id).length; return (np || nu) ? `<div class="tiny" style="margin-top:8px;color:var(--green)">이번 산책에 기록했습니다: 대변 ${np}번 · 소변 ${nu}번. 더 있으면 이어서 기록하고, 다 했으면 아래 「저장」을 눌러 주시길 바랍니다.</div>` : '<div class="tiny muted" style="margin-top:8px">여러 번 기록할 수 있습니다. 기록한 뒤 이 창으로 돌아옵니다.</div>'; })()}
       </div>
       ${window.PetWalkSigns ? window.PetWalkSigns.endField(w.id) : ''}
+      ${window.DS_PET_GROOM && DS_PET_GROOM.open ? `<div class="field" style="margin-top:12px" data-ds-new="2026-11-25"><label>목욕 · 그루밍 — 선택</label>
+        <div class="chip-wrap">${['bath', 'brush', 'nail', 'cut', 'teeth'].map(k => `<button class="chip" data-act="h-end-groom" data-k="${k}" data-v="${w.id}">${DS_PET_GROOM.label(k)}</button>`).join('')}</div>
+        ${(() => { const g = (S.grooms || []).filter(x => x.walkId === w.id); return g.length ? `<div class="tiny" style="margin-top:8px;color:var(--green)">이번 산책에 기록했습니다 · ${g.map(x => esc(DS_PET_GROOM.label(x.kind))).join(', ')}</div>` : ''; })()}
+      </div>` : ''}
       <div class="field" style="margin-top:12px"><label>메모</label><input class="input" id="hwNote" value="${esc(w.note || '')}" placeholder="예: 공원에서 배변 1회"></div>
     </div>
     <div class="m-foot"><button class="btn btn-line" data-act="close-modal">건너뛰기</button>
@@ -576,7 +580,7 @@ window.DS_PET_HEALTH = (function () {
   document.addEventListener('click', (e) => {
     const el = e.target.closest('[data-act]'); if (!el) return;
     const act = el.dataset.act, v = el.dataset.v;
-    if (act === 'close-modal' && window.__hEndBack) { if (ph('hpTs') || ph('huTs')) backToWalk(); else { window.__hEndBack = null; window.__hEndKg = null; } }
+    if (act === 'close-modal' && window.__hEndBack) { if (ph('hpTs') || ph('huTs') || ph('gr-ts')) backToWalk(); else { window.__hEndBack = null; window.__hEndKg = null; } }
     if (act === 'close-modal' && window.__hBackWalk) { if (ph('hpTs') || ph('huTs')) backToWalk(); else window.__hBackWalk = null; }
     if (act === 'walk-start' || act === 'add-weight') { try { closeModal(); } catch (e2) {} }
     switch (act) {
@@ -620,6 +624,15 @@ window.DS_PET_HEALTH = (function () {
         if (!wa.id) { wa.id = uid(); save(); }
         window.__hEndBack = null;
         (act === 'h-live-pee' ? peeModal : poopModal)('', { ts: new Date().toISOString(), walkId: wa.id });
+        break;
+      }
+      case 'h-end-groom': {
+        const w = (S.walks || []).find(x => x.id === v);
+        window.__hEndKg = ((ph('hwKg') || {}).value || '');
+        if (w) { w.note = ((ph('hwNote') || {}).value || '').trim() || w.note || ''; save(); }
+        window.__hEndBack = w ? v : null;
+        closeModal();
+        DS_PET_GROOM.open(el.dataset.k, w ? v : '');
         break;
       }
       case 'h-end-poop':

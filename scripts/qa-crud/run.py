@@ -294,6 +294,21 @@ def pet_live(pg):
     pg.evaluate("() => { var m = document.getElementById('wkMin'); if (m) m.value = '30'; }"); act('save-walk'); pg.wait_for_timeout(700); pg.evaluate("() => { try { closeModal(); } catch (e) {} }")
     ids = st('walks'); ok(S, '산책 직접 입력 → 기기에 남음', len(ids) == n0 + 1, '%s→%s' % (n0, len(ids)))
     if ids: act('walk-del', v=ids[-1]); pg.wait_for_timeout(600); ok(S, '산책 삭제 → 기기에서도 빠짐', len(st('walks')) == n0)
+    # 산책 종료 창 → 목욕 기록 → 저장하면 산책 종료 창으로 돌아옴(2026-11-25)
+    n0 = len(st('walks')); act('add-walk'); pg.wait_for_timeout(500)
+    pg.evaluate("() => { var m = document.getElementById('wkMin'); if (m) m.value = '20'; }"); act('save-walk'); pg.wait_for_timeout(700); pg.evaluate("() => { try { closeModal(); } catch (e) {} }")
+    wids = st('walks')
+    if len(wids) == n0 + 1:
+        g0 = len(st('grooms')); pg.evaluate("v => DS_PET_HEALTH.walkEndModal(v)", wids[-1]); pg.wait_for_timeout(500)
+        ok(S, '산책 종료 창에 목욕 · 그루밍 단추', pg.evaluate("() => !!document.querySelector('[data-act=\"h-end-groom\"][data-k=\"bath\"]')"))
+        pg.evaluate("() => document.querySelector('[data-act=\"h-end-groom\"][data-k=\"bath\"]').click()"); pg.wait_for_timeout(500)
+        pg.evaluate("() => { var p = [].filter.call(document.querySelectorAll('[data-gact=\"pick\"][data-n=\"how\"]'), function (x) { return x.offsetParent !== null; })[0]; p && p.click(); }"); pg.wait_for_timeout(200)
+        pg.evaluate("() => { var b = document.createElement('button'); b.setAttribute('data-gact', 'save'); document.body.appendChild(b); b.click(); b.remove(); }"); pg.wait_for_timeout(800)
+        gids = st('grooms'); ok(S, '산책 뒤 목욕 저장 → 기기에 남음', len(gids) == g0 + 1, '%s→%s' % (g0, len(gids)))
+        ok(S, '저장 뒤 산책 종료 창으로 돌아옴 · 「이번 산책에 기록」', pg.evaluate("() => !!document.getElementById('hwKg') && /이번 산책에 기록했습니다/.test(document.body.innerText)"))
+        pg.evaluate("() => { try { closeModal(); } catch (e) {} }")
+        if gids: pg.evaluate("v => { var b = document.createElement('button'); b.setAttribute('data-gact', 'del'); b.setAttribute('data-v', v); document.body.appendChild(b); b.click(); b.remove(); }", gids[-1]); pg.wait_for_timeout(500)
+        act('walk-del', v=wids[-1]); pg.wait_for_timeout(500)
 
 
 def ledger_more(pg):

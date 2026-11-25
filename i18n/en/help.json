@@ -1211,5 +1211,6 @@
  "#view [data-act*=\"edit\"], #view [aria-label*=\"수정\"], #view [aria-label*=\"고치\"]": "#view [data-act*=\"edit\"], #view [aria-label*=\"Edit\"], #view [aria-label*=\"edit\"]",
  "접종": "Vaccinations",
  "알러지 체크리스트": "Allergy checklist",
- "지난 검사": "Past tests"
+ "지난 검사": "Past tests",
+ "「산책 시작」을 누르면 시간을 재고, 끝나면 거리 · 만난 친구 · 특이사항 · 목욕 같은 그루밍을 남깁니다. 지난 산책은 직접 입력합니다.": "Tap “Start walk” to time it. When you're done, add distance, friends you met, anything unusual, and grooming like a bath. Log past walks by hand."
 }

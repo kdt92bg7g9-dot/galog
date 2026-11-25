@@ -318,3 +318,7 @@ html[data-gl-home="1"] #svBtn .glogo{display:none}
 /* 2026-11-25 영어판: 긴 공간 이름에서 색 점이 눌려 사라지지 않게 */
 .spmode button i,.sf-petbar button i{flex:none}
 .spmode button{white-space:nowrap}
+/* 영어판: 고르기 줄 글자가 길어 「Family」가 옆과 겹쳤음(2026-11-25) — 글자만큼 넓히고 넘치면 옆으로 밀기 */
+html[lang=en] .spmode,html[lang=en] .sf-petbar{overflow-x:auto;scrollbar-width:none}
+html[lang=en] .spmode::-webkit-scrollbar,html[lang=en] .sf-petbar::-webkit-scrollbar{display:none}
+html[lang=en] .spmode button,html[lang=en] .sf-petbar button{flex:1 0 auto;padding:0 10px;font-size:14.5px}

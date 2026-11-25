@@ -50,7 +50,7 @@
     var L = lookOf(k, id || (k === S.sp ? S.spid : null)), c = SP[k], r = Math.round(size * 0.28);
     if (L.photo) return '<span class="av" style="width:' + size + 'px;height:' + size + 'px;border-radius:' + r + 'px;background:center/cover no-repeat url(' + L.photo + ');flex:none" aria-hidden="true"></span>';
     var inner = L.icon ? '<svg width="' + Math.round(size * 0.52) + '" height="' + Math.round(size * 0.52) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + ICONS[L.icon] + '"/></svg>'
-      : '<span style="font-size:' + Math.max(11, Math.round(size * 0.32)) + 'px">' + ((k === 'fam' && spClub(spaces().filter(function (x) { return x.id === (id || (k === S.sp ? S.spid : null)); })[0])) ? '모임' : SPKIND[k] || c.name.slice(-2)) + '</span>';
+      : '<span style="font-size:' + Math.max(11, Math.round(size * 0.32)) + 'px">' + (spAbbr(k, k === 'fam' && spClub(spaces().filter(function (x) { return x.id === (id || (k === S.sp ? S.spid : null)); })[0])) || c.name.slice(-2)) + '</span>';
     return '<span class="av" style="width:' + size + 'px;height:' + size + 'px;border-radius:' + r + 'px;background:' + c.s + ';color:' + c.c + ';display:flex;align-items:center;justify-content:center;font-weight:800;flex:none" aria-hidden="true">' + inner + '</span>';
   }
   function topMark() {

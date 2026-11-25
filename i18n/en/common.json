@@ -2979,7 +2979,8 @@
   "분 전": "m ago",
   "시간 전": "h ago",
   "일 전": "d ago",
-  "가록 인스타그램 열기": "ledger/index.html"
+  "가록 인스타그램 열기": "ledger/index.html",
+  "육아": "Baby"
  },
  "@login.html": {
   "이용할 서비스를 ": "Choose ",
@@ -6175,5 +6176,6 @@
  "<small>장부</small><b>계획 · 캘린더</b><span>서로 이어짐</span>": "<small>Ledger</small><b>Plan · Calendar</b><span>Linked both ways</span>",
  "지금은 휴대폰 · PC 웹에서 쓸 수 있습니다. 곧 앱으로도 만나요.": "Available now on phone and desktop web. Apps coming soon.",
  "앱 출시 일정은 바뀔 수 있습니다. 지금은 베타 기간이며 기능과 조건은 바뀔 수 있습니다.": "App release dates may change. We're currently in beta, and features and terms may change.",
- "점심 9천 카드": "Lunch 9k card"
+ "점심 9천 카드": "Lunch 9k card",
+ "<span>수정</span>": "<span>Edit</span>"
 }

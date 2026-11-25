@@ -12,7 +12,7 @@
   var DAY = 864e5, KW = ['야근', '회식', '피곤', '스트레스', '비', '늦게', '배달', '선물', '병원', '여행'];
   var WD = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
   function L() { return window.DS_LEDGER; }
-  function W(n) { return Math.round(n).toLocaleString('ko-KR') + '원'; }
+  function W(n) { return window.DS_LANG === 'en' ? '₩' + Math.round(n).toLocaleString('en-US') : Math.round(n).toLocaleString('ko-KR') + '원'; }   /* 영어판은 ₩ 앞(2026-11-25) */
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function ymOf(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1); }
   function tab(v) { var b = document.querySelector('[data-tab="' + v + '"]'); if (b) b.click(); }

@@ -147,6 +147,7 @@ window.DS_PET_GROOM = (function () {
       cost: paid ? (+f.cost || 0) : 0, products: f.products.slice(0, 12), prodText: (f.prodText || '').trim().slice(0, 60),
       withs: f.kind === 'bath' || f.kind === 'cut' ? f.withs.slice(0, 12) : [], skin: f.kind === 'bath' || f.kind === 'brush' || f.kind === 'cut' ? f.skin.slice(0, 8) : [], tartar: f.kind === 'teeth' ? f.tartar : '', gum: f.kind === 'teeth' ? f.gum.slice(0, 8) : [],
       note: (f.note || '').trim().slice(0, 300), by: who() };
+    if (f.walkId) rec.walkId = f.walkId; else if (f.id) { var o0 = list().filter(function (x) { return x.id === f.id; })[0]; if (o0 && o0.walkId) rec.walkId = o0.walkId; }   /* 산책 종료 창에서 기록한 것(그 산책과 함께 보이게) */
     if (f.kind === 'brush') { rec.tangle = f.tangle; rec.shed = f.shed || ''; rec.eyeGunk = f.eyeGunk || ''; rec.tear = f.tear || ''; rec.ear = f.ear.slice(0, 8); }
     if (f.kind === 'nail') { rec.paws = f.paws.slice(0, 4); rec.nailLen = f.nailLen || ''; rec.bleed = f.bleed || ''; rec.pad = f.pad.slice(0, 6); rec.toes = f.toes.slice(0, 6); }
     var arr = list(), i = arr.findIndex(function (x) { return x.id === rec.id; }), oldCost = i >= 0 ? (+arr[i].cost || 0) : 0;
@@ -154,6 +155,7 @@ window.DS_PET_GROOM = (function () {
     /* 비용이 새로 생기면 장부에도 지출로 남길지 묻기(저장은 장부에서 이용자가 누름 — crossrec.js) */
     try { if (rec.cost > 0 && !oldCost && window.PetCross && window.PetCross.offerCost) window.PetCross.offerCost({ key: 'groom', amt: rec.cost, memo: ((rec.shop ? rec.shop + ' ' : '') + label(rec.kind) + (S.pet && S.pet.name ? ' · ' + S.pet.name : '')).slice(0, 60), date: dayKey(rec.ts), what: label(rec.kind) + ' 비용' }); } catch (e) {}
     F = null; closeModal(); save(); render(); toast(label(rec.kind) + ' 기록을 ' + (f.id ? '수정했습니다' : '저장했습니다'));
+    try { if (window.PetHealthBack) window.PetHealthBack(); } catch (eB) {}
   }
   function row(g) {
     var bits = [];
@@ -253,6 +255,9 @@ window.DS_PET_GROOM = (function () {
     }
   });
 
+  /* 산책 종료 창에서 바로 그루밍 기록(2026-11-25 대표 「여기 그루밍 목욕 이런 것도」) — 저장 · 취소 뒤 산책 종료 창으로 돌아감(health.js backToWalk) */
+  G.open = function (kind, walkId) { open(KINDS.indexOf(kind) >= 0 ? kind : 'bath'); if (F && walkId) F.walkId = walkId; };
+  G.label = label; G.KINDS = KINDS;
   G.view = view; G.heroHtml = heroHtml; G.due = function () { try { return KINDS.filter(function (k) { return status(k).due; }).map(function (k) { return { k: k, label: label(k), txt: status(k).txt }; }); } catch (e) { return []; } }; G.insights = insights; G.status = status;
   return G;
 })();

@@ -325,7 +325,7 @@
     var useMl = ml.some(function (v) { return v > 0; });
     var h = GR.hero({ k: useMl ? '최근 7일 하루 평균 분유 · 유축' : '최근 7일 하루 평균 수유', v: useMl ? avg(ml) + 'ml' : avg(fc) + '회', chip: '기록한 날 ' + days.filter(function (d) { return grDay(d).length; }).length + ' / 7', chipC: 'var(--sp)', chart: (useMl ? ml : fc).some(function (v) { return v > 0; }) ? GR.area(useMl ? ml : fc, 'var(--sp)', lab) : '', attrs: 'data-tab="manage"' });
     var ym = TODAY.slice(0, 7), cnt = {}; evs().forEach(function (e) { var d = dk(new Date(e.t)); if (d.slice(0, 7) === ym) cnt[d] = (cnt[d] || 0) + 1; });
-    return h + GR.heat(+ym.slice(5, 7) + '월 기록 달력', ym, function (d) { return cnt[d] || 0; }, 'var(--sp)', function () { return 'data-tab="manage"'; });
+    return h + GR.heat(GR.mon(ym.slice(5, 7)) + ' 기록 달력', ym, function (d) { return cnt[d] || 0; }, 'var(--sp)', function () { return 'data-tab="manage"'; });
   }
   function vLog() {
     var k = kid(), all = evs(), by = {};

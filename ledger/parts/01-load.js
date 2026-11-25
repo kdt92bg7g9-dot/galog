@@ -75,6 +75,8 @@
      · 사업 공간은 사업장 하나와 이어집니다.
      · 목록을 한 번도 저장하지 않은 회원은 지금 쓰는 모습 그대로(나 + 가족이 있으면 가족 + 사업장이 있으면 사업)를 보여 줄 뿐 저장하지 않습니다. 새 회원은 「나」만. */
   var SPMAX = 5, SPKIND = { me: '나', fam: '가족', store: '사업' };
+  /* 공간 동그라미에 넣는 짧은 글자 — 영어판은 Business 가 넘쳐 「usines」로 잘렸음(2026-11-25) */
+  function spAbbr(k, club) { return window.DS_LANG === 'en' ? (club ? 'Club' : { me: 'Me', fam: 'Fam', store: 'Biz' }[k] || '') : (club ? '모임' : SPKIND[k]); }
   function spOk(x) { return x && typeof x.id === 'string' && x.id.length < 40 && SPKIND[x.kind] && typeof x.name === 'string'; }
   /* ---------- 공간마다 따로 쓰는 장부(2026-11-20 대표 지시 「각 공간은 완전히 새로운 가계부 · 초대해서 수락하면 공동으로 · 내 장부에서 고른 건만 공유」) ----------
      · 가족 공간도 사업 공간과 같은 서버 장부(biz_profiles · template_key 'family')를 씁니다. 공간 목록의 led 가 그 장부 번호.

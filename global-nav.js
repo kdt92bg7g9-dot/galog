@@ -190,7 +190,7 @@ window.DS_LOGO = (function () {
 (function () { try { if (!document.getElementById('ds-ia-js')) { var ia = document.createElement('script'); ia.id = 'ds-ia-js'; ia.src = '/datasmith-inapp.js?v=f6f5ba6bac'; document.head.appendChild(ia); } } catch (e) {} })();
 /* 이탈 줄이기(v3.16.13): 홈 「이어서 하기」 · 로그인 도움 · 플랜 화면 도움 — 되돌리기: 이 한 줄 삭제 */
 /* v3.33.0 홈 「한 줄로 바로 적기」(본체 /datasmith-qa.js · 되돌리기: 이 줄 삭제) */
-(function () { try { if (/^\/((index\.html)?|(pet|care)\/.*)$/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-qa-js')) { var qj = document.createElement('script'); qj.id = 'ds-qa-js'; qj.src = '/datasmith-qa.js?v=be78b081d2'; qj.defer = true; document.head.appendChild(qj); } } catch (e) {} })();
+(function () { try { if (/^\/((index\.html)?|(pet|care)\/.*)$/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-qa-js')) { var qj = document.createElement('script'); qj.id = 'ds-qa-js'; qj.src = '/datasmith-qa.js?v=d2b62f95fb'; qj.defer = true; document.head.appendChild(qj); } } catch (e) {} })();
 (function () { try { if (!document.getElementById('ds-nudge-js')) { var nd = document.createElement('script'); nd.id = 'ds-nudge-js'; nd.src = '/datasmith-nudge.js?v=4f10220f4b'; nd.defer = true; document.head.appendChild(nd); } } catch (e) {} })();
 /* 공유 기록 실시간 반영(v3.16.12): 연결된 사람이 공유 기록을 바꾸면 새로고침 없이 반영 — 되돌리기: 이 한 줄 삭제 */
 (function () { try { if (!document.getElementById('ds-sync-js')) { var sy = document.createElement('script'); sy.id = 'ds-sync-js'; sy.src = '/datasmith-sync.js?v=ac64b35e26'; sy.defer = true; document.head.appendChild(sy); } } catch (e) {} })();
@@ -1011,8 +1011,8 @@ function __dsMountCbar() {
   var popCss = document.createElement('style');
   popCss.textContent = [
     '#ds-cnpop{display:none;position:fixed;z-index:1001;right:8px;top:calc(var(--ds-cbar-h,44px) + var(--ds-banner-h,0px) + env(safe-area-inset-top) + 8px);width:min(420px,calc(100vw - 16px));max-height:min(74dvh,620px);display:flex;flex-direction:column;background:var(--u-surf,#fff);color:var(--u-ink,#1A1A1D);border:1px solid var(--u-hair,rgba(10,10,11,.12));border-radius:22px;box-shadow:0 24px 60px -24px rgba(10,10,11,.35);overflow:hidden;font-family:inherit}',
-    '#ds-cnpop .cnp-head{display:flex;align-items:center;gap:8px;padding:16px 16px 10px;flex:0 0 auto}',
-    '#ds-cnpop .cnp-head b{flex:1 1 auto;font-size:17px;font-weight:800}',
+    '#ds-cnpop .cnp-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:16px 16px 10px;flex:0 0 auto}',
+    '#ds-cnpop .cnp-head b{flex:1 0 auto;font-size:17px;font-weight:800;white-space:nowrap}',   /* 영어판에서 제목이 한 글자씩 세로로 깨지던 것(2026-11-25) — 단추가 길면 다음 줄로 */
     '#ds-cnpop .cnp-all{display:inline-flex;align-items:center;border:1px solid var(--u-hair,rgba(10,10,11,.14));background:none;color:var(--u-ink,#1A1A1D);font:inherit;font-size:12.5px;font-weight:600;min-height:36px;padding:0 14px;border-radius:999px;cursor:pointer;white-space:nowrap}',
     '#ds-cnpop .cnp-x{display:grid;place-items:center;border:1px solid var(--u-hair,rgba(10,10,11,.14));background:none;color:var(--u-ink,#1A1A1D);width:36px;height:36px;border-radius:50%;cursor:pointer;flex:0 0 auto}',
     '#ds-cnpop .cnp-filter{display:flex;gap:6px;padding:4px 14px 10px;overflow-x:auto;flex:0 0 auto;scrollbar-width:none}#ds-cnpop .cnp-filter:empty{display:none}#ds-cnpop .cnp-filter::-webkit-scrollbar{display:none}',

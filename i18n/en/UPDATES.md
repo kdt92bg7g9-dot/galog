@@ -1,3 +1,8 @@
+## v3.53.484 — Log grooming after a walk (2026-11-25)
+
+- When you finish a walk, you can log a bath, brushing, nail trim and other grooming right away.
+- Fixed spots in the English version where text overlapped or Korean was left over.
+
 ## v3.53.483 — Plan sharing tidy-up (2026-11-25)
 
 - People to share a plan with are now chosen from accounts you have connected in “My account › Connections”. The field for inviting by email address has been removed.

@@ -26,7 +26,7 @@
       + rows.map(function (r, i) { var c = SP[r[0]], sp = r[3], bd = X.bud[sp.id] || 0, pc = bd ? Math.round(r[1] / bd * 100) : 0, over = bd && r[1] > bd, lk = lookOf(r[0], sp.id);
         return '<div class="allb-r"' + (i ? ' style="border-top:1px solid var(--u-hair)"' : '') + '>'
           + '<button type="button" class="allb-go" data-sp="' + r[0] + '" data-spid="' + esc(sp.id) + '" aria-label="' + esc(sp.name) + ' 공간 열기">'
-          + ((lk.photo || lk.icon) ? avatar(r[0], 28, sp.id) : '<span class="spm" style="background:' + c.s + ';color:' + c.c + '">' + SPKIND[r[0]] + '</span>')
+          + ((lk.photo || lk.icon) ? avatar(r[0], 28, sp.id) : '<span class="spm" style="background:' + c.s + ';color:' + c.c + '">' + spAbbr(r[0]) + '</span>')
           + '<span class="allb-n">' + esc(sp.name) + '</span><b class="allb-v">' + W(r[1]) + '</b></button>'
           + '<div class="bar"' + (bd ? ' role="img" aria-label="예산의 ' + pc + '퍼센트 사용"' : '') + '><i style="width:' + (bd ? Math.min(100, pc) : PCT(r[1], mx)) + '%;background:' + (over ? 'var(--u-err)' : c.c) + ';animation-delay:' + (i * 0.1) + 's"></i></div>'
           + '<div class="allb-s"><span class="' + (over ? 'neg' : 'sub') + '">' + (bd ? pc + '% 사용 · ' + (over ? W(r[1] - bd) + ' 초과' : W(bd - r[1]) + ' 남음') : '예산 없음') + '</span>'

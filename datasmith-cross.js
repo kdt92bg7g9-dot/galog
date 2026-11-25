@@ -20,7 +20,7 @@
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function dk(t) { var d = new Date(t); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
   function md(d) { return +d.slice(5, 7) + '.' + +d.slice(8, 10); }
-  function W(n) { return Math.round(n).toLocaleString('ko-KR') + '원'; }
+  function W(n) { return window.DS_LANG === 'en' ? '₩' + Math.round(n).toLocaleString('en-US') : Math.round(n).toLocaleString('ko-KR') + '원'; }   /* 영어판은 ₩ 앞(2026-11-25) */
   function put(svc, id, rec) {
     try {
       var o = load(), cut = dk(Date.now() - KEEP * DAY), days = {};

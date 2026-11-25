@@ -833,5 +833,6 @@
  "@baby/app.js": {
   "병원": "Clinic",
   "약": "Medicine"
- }
+ },
+ " 기록 달력": " record calendar"
 }

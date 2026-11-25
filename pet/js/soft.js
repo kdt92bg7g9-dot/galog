@@ -354,7 +354,7 @@ window.PetSoft = (function () {
       const now = new Date(), ym = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0'), cnt = {};
       const add = (t) => { const k = day(new Date(t)); if (k.slice(0, 7) === ym) cnt[k] = (cnt[k] || 0) + 1; };
       (S.logs || []).forEach(l => add(l.ts)); (S.waters || []).forEach(w => add(w.ts)); (S.walks || []).forEach(w => add(w.start || w.end)); (S.poops || []).forEach(x => add(x.ts)); (S.pees || []).forEach(x => add(x.ts));
-      return `<div style="display:flex;flex-direction:column;gap:12px;margin:0 0 14px">${h}${GR.heat((now.getMonth() + 1) + '월 기록 달력', ym, (d) => cnt[d] || 0, 'var(--u-acc)', () => 'data-act="route" data-v="health"')}</div>`;
+      return `<div style="display:flex;flex-direction:column;gap:12px;margin:0 0 14px">${h}${GR.heat(GR.mon(now.getMonth() + 1) + ' 기록 달력', ym, (d) => cnt[d] || 0, 'var(--u-acc)', () => 'data-act="route" data-v="health"')}</div>`;
     } catch (e) { return ''; }
   }
   function grSet() {
