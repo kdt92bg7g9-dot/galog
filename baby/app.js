@@ -995,8 +995,8 @@
   /* ---------- 서비스 바꾸기 ---------- */
   function sheetSvc() {
     openSheet('어디로 가시겠습니까?', [['/ledger/', '장부', '수입 · 지출 · 일정 기록', 'ㅈㅂ'], ['/pet/', '돌봄 · 반려동물', '건강 · 산책 · 투약 기록', 'ㄷㅂ', '반려동물'], ['', '돌봄 · 육아', '지금 보고 있는 화면', 'ㄷㅂ', '육아']].map(function (x) {
-      var gn = x[4] || x[1], gc = { '장부': '#A8432F', '반려동물': '#3C5A73', '육아': '#8C4A5E' }[gn];   /* 2026-11-25 대표: 서비스 바꾸기 창도 「家 | 이름.」 로고 */
-      var inner = '<span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16.5px">' + x[1] + '</b><span class="sub">' + x[2] + '</span></span>' + '<span class="glogo gl-s" aria-hidden="true" style="--gl-c:' + gc + '">家<span class="gl-bar">|</span><span class="gl-nm">' + gn + '</span><span class="gl-dot">.</span></span>';
+      var gk = /ledger/.test(x[0]) ? 'asset' : /pet/.test(x[0]) ? 'pet' : 'baby';   /* 2026-11-25 대표 「여기 디자인도 이쁘게」 */
+      var inner = window.GR && GR.svc ? GR.svc(gk, x[4] || x[1], x[2], !x[0]) : '<span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16.5px">' + x[1] + '</b><span class="sub">' + x[2] + '</span></span>';
       return x[0] ? '<a class="opt" href="' + x[0] + '" style="text-decoration:none;color:inherit">' + inner + '</a>' : '<div class="opt on">' + inner + '</div>'; }).join('')
       + '<button type="button" class="btn ghost" data-settings="1">육아 설정 · 내려받기</button>');
   }

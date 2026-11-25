@@ -356,7 +356,7 @@ html[data-semteo="1"] .fab {
 }
 
 /* Care and pet: profile information leads, followed by today's care and history. */
-html[data-ds-service="pet"] .wrap {
+html[data-ds-service="pet"] .wrap:not(.row) {
   width: min(100%, 920px);
   margin-inline: auto;
   padding: 16px var(--galog-page-gutter) calc(112px + env(safe-area-inset-bottom));
@@ -454,7 +454,7 @@ html[data-ds-service="pet"] #view .sf-actions-content .sf-big { min-height: 72px
   html[data-semteo="1"] .hero-cs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   html[data-semteo="1"] .hero-c { min-width: 0; padding-inline: 8px; }
   html[data-semteo="1"] .hero-c b { font-size: 14px; }
-  html[data-ds-service="pet"] .wrap { padding-top: 10px; }
+  html[data-ds-service="pet"] .wrap:not(.row) { padding-top: 10px; }
   html[data-ds-service="pet"] #view .sf-do { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
   .cp-wrap { min-height: calc(100svh - 62px); }
 }

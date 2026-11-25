@@ -1,3 +1,7 @@
+## v3.53.468 — Polish (2026-11-25)
+
+- The service switcher now uses colored service icons. Tidied the empty space in the pet dashboard's Today card.
+
 ## v3.53.467 — Polish (2026-11-25)
 
 - Pet stats now show walks, weight, stool and urine as visual tiles, and health insights as icon cards. Ingredient analysis fits on wide screens too.

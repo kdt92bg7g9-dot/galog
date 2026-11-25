@@ -217,3 +217,26 @@ html[data-ds-skin] .scan-grid>*{min-width:0}
 .gk-dots{display:flex;gap:4px}.gk-dots i{flex:1;height:8px;border-radius:4px;background:color-mix(in srgb,var(--c) 14%,transparent)}.gk-dots i.on{background:var(--c)}
 .gk-sp{width:100%;height:28px;color:var(--c);display:block}
 .h-card.h-ins .gr-ins{margin:0}
+/* 반려동물 「오늘 상태」 카드(2026-11-25 대표 제보) — 흰 바탕 · 넓은 빈칸 대신 다른 카드와 같은 바탕 · 제목 */
+html[data-ds-skin] .hero{background:var(--u-surf)!important;border:1px solid var(--u-hair)!important;border-radius:22px!important}
+html[data-ds-skin] .hero-side{background:transparent!important;border-top:1px solid var(--u-hair)}
+html[data-ds-skin] .hero-main{border-bottom:0!important;justify-content:flex-start!important}
+html[data-ds-skin] .hero .eyebrow{font-size:15px;font-weight:800;letter-spacing:-.02em;color:var(--u-ink);text-transform:none}
+html[data-ds-skin] .hero .lede{font-size:13.5px!important;color:var(--u-ink2)!important}
+/* 반려동물: 줄(.row.wrap)이 바깥 틀(.wrap) 여백 · 가운데 정렬을 함께 받아 칩이 안쪽으로 밀리고 단추가 가운데로 가던 것(2026-11-25) */
+html[data-ds-service="pet"] .row.wrap{padding-left:0!important;padding-right:0!important;padding-bottom:0!important;margin-left:0!important;margin-right:0!important;max-width:none!important}
+/* 서비스 바꾸기 창(2026-11-25 대표 「여기 디자인도 이쁘게」) — 서비스 색 아이콘 칸 · 이름 · 한 줄 · 지금 화면 */
+.opt:has(>.gsw){display:flex!important;align-items:center;padding:12px 14px!important;min-height:76px;border-radius:20px!important;border:1px solid var(--u-hair)!important;background:var(--u-surf)!important;box-shadow:none!important;text-decoration:none!important;color:var(--u-ink)!important;outline:0}
+.opt:has(>.gsw):active{transform:scale(.985)}
+.opt:has(>.gsw)[aria-current],.opt.on:has(>.gsw){background:color-mix(in srgb,var(--c,var(--u-acc)) 6%,var(--u-surf))!important}
+.gsw{flex:1;min-width:0;display:flex!important;flex-direction:row!important;align-items:center;gap:14px}
+.gsw-ic{width:48px;height:48px;flex:none;border-radius:15px;display:grid!important;place-items:center;background:var(--c);color:#fff}
+.gsw-ic svg{stroke:#fff}
+.gsw-tx{flex:1;min-width:0;display:flex!important;flex-direction:column!important;gap:2px;text-align:left}
+.gsw-tx b{font-size:17px;font-weight:800;letter-spacing:-.02em;color:var(--u-ink)}
+.gsw-tx small{font-size:13px;color:var(--u-mid);font-weight:500}
+.gsw-now{flex:none;font-style:normal;font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent)}
+.gsw-go{flex:none;display:grid!important;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--u-bg);color:var(--u-mid)}
+#ds-skin-sh .opt:has(>.gsw)>*{pointer-events:none}
+#ds-skin-sh .opt .gsw{flex:1}#ds-skin-sh .opt .gsw-ic,#ds-skin-sh .opt .gsw-go{flex:none!important;display:grid!important}#ds-skin-sh .opt .gsw-tx{flex:1!important}
+#ds-skin-sh .opt:focus-visible{outline:2px solid var(--u-acc);outline-offset:2px}#ds-skin-sh .x:focus:not(:focus-visible){outline:0}
