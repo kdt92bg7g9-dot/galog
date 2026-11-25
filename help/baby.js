@@ -77,7 +77,7 @@
         next: ['album', 'book'], go: [T('dash'), Q('diary')], at: [{ s: '.bb-quick [data-q="diary"]', m: 'c' }, SH('일기')] },
       mom: { how: ['「자주 찾는」의 「전체 기능 보기」에서 「엄마」를 누릅니다.', '몸 · 기분 · 잔 시간을 고릅니다.', '「저장」을 누릅니다.'], t: '엄마 몸 상태', d: '출산 뒤 엄마의 몸 · 기분 · 잔 시간을 남깁니다.', need: ['baby', 'own'],
         cond: '평소와 다른 증상이나 힘든 마음이 이어지면 다니는 병원이나 가까운 사람에게 꼭 이야기하시길 바랍니다.',
-        next: ['log'], go: [T('dash'), Q('mom')], at: [{ s: '.bb-quick [data-q="mom"]', m: 'c' }, SH('엄마 몸 상태')] },
+        next: ['log'], go: [T('dash'), Q('mom')], at: [{ s: '.bb-quick [data-q="mom"]', m: 'c' }, SH('엄마 몸 상태')], tour: [0, { none: 1 }, { none: 1, nt: 1 }] },
       album: { how: ['「기록」을 누릅니다.', '「타임라인 · 수첩」을 누릅니다.', '기간 · 사진만으로 거르고 「수첩 PDF 만들기」를 누릅니다.'], t: '타임라인 · 수첩', d: '사진 · 일기를 날짜순으로 모아 보고, 기간 · 사진만으로 거르고, PDF 수첩으로 만듭니다.', need: 'kid',
         next: ['book', 'photoBulk', 'diary'], go: [T('manage'), SUB('album')], at: [{ s: '.bb-quick [data-q="album"]', m: 'c' }] },
       book: { t: '수첩 PDF 만들기', d: '제목 · 기간 · 담을 것(만삭 · 태아 사진 · 일기 · 성장 표) · 종이 크기(A5 · A4)를 정해 미리 본 뒤 PDF로 저장 · 인쇄합니다. 사진과 글은 이 기기 밖으로 나가지 않습니다.', need: 'kid',

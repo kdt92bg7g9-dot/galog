@@ -10,7 +10,7 @@ OUT = pathlib.Path(sys.argv[sys.argv.index('--out') + 1] if '--out' in sys.argv 
 args = [a for a in sys.argv[1:] if not a.startswith('--') and a != str(OUT)]
 TABS = {'ledger': ('https://galog.kr/ledger/', "#tabs [data-tab='%s']", ['dash', 'manage', 'report', 'settings']),
         'pet': ('https://galog.kr/pet/?preview=1', None, ['today', 'manage', 'rep', 'set']),
-        'baby': ('https://galog.kr/baby/', None, ['dash', 'manage', 'report', 'settings'])}
+        'baby': ('https://galog.kr/baby/', None, ['dash', 'manage', 'report', 'set'])}
 def tab(pg, svc, t):
     if svc == 'ledger': pg.evaluate("t => { var b = document.querySelector('#tabs [data-tab=\"' + t + '\"]'); b && b.click(); }", t)
     elif svc == 'pet': pg.evaluate("t => { var b = document.querySelector('#ds-tabs [data-t=\"' + t + '\"]'); b && b.click(); }", 'dash' if t == 'today' else t)
