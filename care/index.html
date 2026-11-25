@@ -17,6 +17,19 @@
 .cp-wrap h1 { font-size: 24px; margin: 8px 2px 4px; }
 .cp-wrap a.opt { text-decoration: none; color: inherit; padding: 20px 16px; }
 .cp-wrap a.opt i { flex: none; width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: var(--u-soft); color: var(--u-acc); font-style: normal; }
+/* 2026-11-25 대표 「홈 화면이랑 같은 디자인으로」: 서비스 색으로 꽉 채운 큰 칸 두 개 */
+.cp-wrap .cpg { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.cp-wrap a.cpk { position: relative; overflow: hidden; display: flex !important; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 18px; min-height: 200px; padding: 20px !important; border: 0 !important; border-radius: 22px !important; background: var(--c) !important; color: var(--u-surf, #FBF8F2) !important; box-shadow: 0 12px 26px -16px var(--c) !important; }
+.cp-wrap a.cpk::after { content: ""; position: absolute; right: -30px; bottom: -30px; width: 140px; height: 140px; border-radius: 50%; background: color-mix(in srgb, var(--u-surf, #FBF8F2) 12%, transparent); }
+.cp-wrap a.cpk i { background: color-mix(in srgb, var(--u-surf, #FBF8F2) 20%, transparent) !important; color: var(--u-surf, #FBF8F2) !important; }
+.cp-wrap a.cpk b { font-size: 26px !important; color: var(--u-surf, #FBF8F2); }
+.cp-wrap a.cpk .sub { color: color-mix(in srgb, var(--u-surf, #FBF8F2) 85%, transparent) !important; }
+.cp-wrap a.cpk:active { transform: scale(.98); }
+html .cp-wrap { justify-content: flex-start !important; min-height: 0 !important; padding-top: 28px !important; }
+.cp-wrap a.cpk { align-items: flex-start !important; text-align: left; min-height: 200px !important; }
+.cp-wrap a.cpk > span { flex: 0 0 auto !important; align-items: flex-start; position: relative; z-index: 1; }
+.cp-wrap a.cpk i { position: relative; z-index: 1; }
+.cp-wrap a.cpk b { font-size: 24px !important; }
 </style>
 <script src="/datasmith-authgate.js?v=762412c8b1"></script>
 <link rel="stylesheet" href="/datasmith-fit.css">
@@ -27,8 +40,10 @@
 <header class="top"><a class="logo has-glogo" href="/ledger/" aria-label="장부로" style="text-decoration:none"><span class="glogo" aria-hidden="true">家<span class="gl-bar">|</span><span class="gl-nm">돌봄</span><span class="gl-dot">.</span></span></a><span class="tr"><a class="bell-btn" href="/account.html" aria-label="내 계정"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a></span></header>
 <main class="cp-wrap">
   <h1>누구를 돌보시나요?</h1>
-  <a class="opt" href="/pet/"><i><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="10" r="2"/><circle cx="9" cy="5" r="2"/><circle cx="15" cy="5" r="2"/><circle cx="19" cy="10" r="2"/><path d="M12 12c-3 0-5 3-5 5.5S9 21 12 19c3 2 5 0 5-1.5S15 12 12 12z"/></svg></i><span style="flex:1;display:flex;flex-direction:column"><b style="font-size:17px">반려동물</b><span class="sub">건강 · 산책 · 투약 기록</span></span></a>
-  <a class="opt" href="/baby/"><i><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M10 9h.01M14 9h.01M10.5 11.5c.9.7 2.1.7 3 0M6 21c1-3.5 3.3-5 6-5s5 1.5 6 5"/></svg></i><span style="flex:1;display:flex;flex-direction:column"><b style="font-size:17px">육아</b><span class="sub">아기 · 예비 엄마 기록</span></span></a>
+  <div class="cpg">
+  <a class="opt cpk" href="/pet/" style="--c:#3C5A73"><i><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="10" r="2"/><circle cx="9" cy="5" r="2"/><circle cx="15" cy="5" r="2"/><circle cx="19" cy="10" r="2"/><path d="M12 12c-3 0-5 3-5 5.5S9 21 12 19c3 2 5 0 5-1.5S15 12 12 12z"/></svg></i><span style="flex:1;display:flex;flex-direction:column"><b style="font-size:17px">반려동물</b><span class="sub">건강 · 산책 · 투약 기록</span></span></a>
+  <a class="opt cpk" href="/baby/" style="--c:#8C4A5E"><i><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M10 9h.01M14 9h.01M10.5 11.5c.9.7 2.1.7 3 0M6 21c1-3.5 3.3-5 6-5s5 1.5 6 5"/></svg></i><span style="flex:1;display:flex;flex-direction:column"><b style="font-size:17px">육아</b><span class="sub">아기 · 예비 엄마 기록</span></span></a>
+  </div>
 </main>
 <!-- BETA-REMOVABLE: 베타 표시(정식 오픈 때 이 줄 삭제 — docs/BETA-REMOVAL.md) --><script id="ds-beta-js" src="/datasmith-beta.js?v=12d7468f81" defer></script>
 <script src="/ds-traffic.js?v=f8326e3a6b" defer></script>
