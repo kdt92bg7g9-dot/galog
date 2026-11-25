@@ -1,3 +1,7 @@
+## (앱만, 2026-11-25) 안드로이드: GPS · 터치 화면을 「필수 아님」으로
+- 산책 플러그인(background-geolocation)이 android.hardware.location.gps 를 필수로 적어, Play 비공개 테스트 102판에서 태블릿 2,400 · 크롬북 77 · TV 등 기기 2,702개가 빠진다는 오류. 앱 매니페스트에서 required=false 로 덮음(위치는 와이파이 · 통신망으로도 읽음). 사이트 변경 없음.
+- Play 업로드 열쇠: 처음 올린 열쇠(앱 포장 사이트 zip 의 signing.keystore, SHA1 E6:00…)가 등록돼 있었음. 열쇠 B(galog-upload.jks) 로 바꾸는 신청을 했다가 취소 — Codemagic 의 galog_upload 를 열쇠 A 로 바꿔야 함.
+
 ## v3.53.486 (2026-11-25, 위젯 코드 완성 — 대표 「위젯 코드 완성을 해놔야지」 · 확정 디자인 widget-design-v2)
 
 - 웹: `datasmith-widget.js`(앱 안에서만) — 장부(06-goal.js widgetSnap: 이번 달 · 전월 · 최근 7일 · 갚을 날 · 모으는 날) · 반려동물(petWidgetSnap: 오늘 밥 · 산책 · 대변, 접종 D-) · 육아(babyWidgetSnap: 마지막 수유 시각 · 종류, 오늘 기저귀, 검진 기간 · 접종 예정)를 숫자 · 날짜만 앱에 넘김. 메모 · 증상 · 약 이름 없음, 서버 전송 없음. 같은 내용은 다시 안 보냄(1.5초 모음).
