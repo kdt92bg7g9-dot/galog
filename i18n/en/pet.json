@@ -7017,5 +7017,9 @@
  "\">사료/간식 연결</button></span></div>": "\">Link food/treat</button></span></div>",
  "같은 이름의 사료가 이미 있습니다. 「사료/간식 연결」로 이어 주시길 바랍니다": "A food with the same name already exists. Please use 「Link food/treat」.",
  "<h3 style=\"font-size:15px;font-weight:700\">사료/간식 연결 · 칼로리 계산</h3>": "<h3 style=\"font-size:15px;font-weight:700\">Link food/treat · calorie calculation</h3>",
- "사료/간식으로 등록하고 급여 기록 ": "Added as food/treat and calculated calories for feeding logs: "
+ "사료/간식으로 등록하고 급여 기록 ": "Added as food/treat and calculated calories for feeding logs: ",
+ "<button class=\"btn btn-line btn-sm\" data-act=\"allergy-hist\">지난 검사 ${h.length}회 보기</button>": "<button class=\"btn btn-line btn-sm\" data-act=\"allergy-hist\">View ${h.length} past tests</button>",
+ "확인할 일": "To check",
+ "알러지 직접 입력": "Add an allergen",
+ "엑셀 기능을 불러오는 중입니다": "Loading the Excel tool"
 }

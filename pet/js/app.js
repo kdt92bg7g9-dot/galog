@@ -103,10 +103,10 @@ function allergyDayLabel(d) { return d ? d.replace(/-/g, '.') + ' 검사' : '검
 function allergyVerRow() {
   const h = S.pet.allergyHist || [], has = petAllergens().length;
   if (!has && !h.length) return '';
-  return `<div class="row" data-ds-new="2026-11-22" style="margin-top:12px;gap:8px;flex-wrap:wrap;align-items:center">
-    <span class="tag n">지금 기준 · ${esc(allergyDayLabel(S.pet.allergyAt))}</span>
-    <button class="btn btn-line btn-sm" style="height:36px" data-act="allergy-newver">새 검사 결과 등록</button>
-    ${h.length ? `<button class="btn btn-line btn-sm" style="height:36px" data-act="allergy-hist">지난 검사 ${h.length}회 보기</button>` : ''}
+  return `<div class="pal-ver">
+    <span class="pal-k">지금 기준 · ${esc(allergyDayLabel(S.pet.allergyAt))}</span>
+    <button class="btn btn-line btn-sm" data-act="allergy-newver">새 검사 결과 등록</button>
+    ${h.length ? `<button class="btn btn-line btn-sm" data-act="allergy-hist">지난 검사 ${h.length}회 보기</button>` : ''}
   </div>`;
 }
 function allergyNewVerModal() {
@@ -689,11 +689,9 @@ function viewToday() {
     <span class="linkbtn" style="margin-left:4px" data-act="route" data-v="log">일지에서 보기</span></div>
   </div>` : ''}
 
-  ${alerts.map(a => `<div class="alert ${a.t}" style="margin-top:8px">
-    <span class="ai">${a.t === 'r' ? '▲' : '!'}</span>
-    <div><b>${esc(a.title)}.</b> ${a.body}
-    <span class="linkbtn" style="margin-left:4px" data-act="route" data-v="${a.route}">확인</span></div>
-  </div>`).join('')}
+  ${alerts.length ? `<div class="pa-list" role="list" aria-label="확인할 일">${alerts.map(a => `<button type="button" class="pa-row ${a.t}" role="listitem" data-act="route" data-v="${a.route}">
+    <span class="pa-ic" aria-hidden="true">${a.t === 'r' ? '!' : 'i'}</span>
+    <span class="pa-tx"><b>${esc(a.title)}</b><small>${a.body}</small></span><span class="pa-go" aria-hidden="true">›</span></button>`).join('')}</div>` : ''}
   ${(() => { const h = (window.DS_PET_HEALTH && window.DS_PET_HEALTH.homeCard()) || ''; return /class="alert r"/.test(h) ? h : ''; })()}
   ${(() => { /* 2026-11-23 UX 점검(「첫 화면은 핵심만 · 필요할 때 단계적으로」): 아래 분석 카드는 한 번에 접어 둡니다. 확인을 기다리는 알림은 위에 그대로 */ let o = false; try { o = localStorage.getItem('pet.fold.more') === '1'; } catch (e) {} return `<details class="sf-dmore" data-fold="more"${o ? ' open' : ''}><summary><span>분석 · 투약 · 칼로리 더 보기</span><i class="sf-chev" aria-hidden="true"></i></summary>`; })()}
   ${impactCard()}
@@ -2573,9 +2571,9 @@ function viewProfile() {
           </div>
         </div>
 
-        <div class="grid3" style="margin-top:14px">
+        <div class="grid2" style="margin-top:14px">
           <div class="field"><label>체중 (kg)</label><input class="input" id="pWeight" type="number" step="0.1" value="${esc(p.weight || '')}" style="font-family:var(--mono)"></div>
-          <div class="field" style="grid-column:span 2"><label>성별</label>
+          <div class="field"><label>성별</label>
             <select class="select" id="pSex">${sexOptionsHtml(p)}</select>
           </div>
         </div>
@@ -2594,11 +2592,11 @@ function viewProfile() {
           </div>`).join('')}
         ${customAll.length ? `<div class="allerg-group"><div class="ag-h"><span class="t">직접 등록</span><span class="c">${customAll.length}</span></div>
           <div class="chip-wrap">${customAll.map(c => `<button class="chip sig on" data-act="toggle-allergen" data-v="${esc(c)}">${esc(c)} ${pctTag(c)}</button>`).join('')}</div></div>` : ''}
-        <div class="row" style="margin-top:14px;gap:6px">
-          <input class="input" id="customAllergy" placeholder="목록에 없으면 직접 입력 (예: 오리)" style="height:36px">
-          <button class="btn btn-line btn-sm" style="height:36px" data-act="allergy-bulk">검사지 붙여넣기</button>
-          <button class="btn btn-line btn-sm" style="height:36px" data-act="add-allergy">추가</button>
+        <div class="pal-add">
+          <input class="input" id="customAllergy" placeholder="목록에 없으면 직접 입력 (예: 오리)" aria-label="알러지 직접 입력">
+          <button class="btn btn-primary btn-sm" data-act="add-allergy">추가</button>
         </div>
+        <div class="pal-sub"><button class="btn btn-line btn-sm" data-act="allergy-bulk">검사지 붙여넣기</button></div>
         ${allergyVerRow()}
       </div>
 

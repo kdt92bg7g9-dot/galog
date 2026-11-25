@@ -561,7 +561,12 @@ window.DS_PET_BULK = (function () {
   }
   function csvCell(v) { const s = String(v == null ? '' : v); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
   function hasXlsx() { return typeof ExcelJS !== 'undefined'; }
-  function downloadXlsx(type) {
+  /* 엑셀 도구(약 1MB)는 처음 화면에서 받지 않고, 엑셀을 쓸 때 한 번 받습니다(2026-11-25 대표 「로딩이 느리다」) */
+  let xlsxP = null; const XBASE = ((document.currentScript && document.currentScript.src) || '').replace(/bulk\.js[^/]*$/, '');
+  function needXlsx(fn) { return function () { const a = arguments, self = this; if (hasXlsx()) return fn.apply(self, a);
+    if (!xlsxP) xlsxP = new Promise(function (ok, no) { const sc = document.createElement('script'); sc.src = XBASE + 'vendor/exceljs.min.js'; sc.onload = ok; sc.onerror = function () { xlsxP = null; no(); }; document.head.appendChild(sc); });
+    toast('엑셀 기능을 불러오는 중입니다'); xlsxP.then(function () { fn.apply(self, a); }, function () { fn.apply(self, a); }); }; }
+  const downloadXlsx = needXlsx(function downloadXlsx_(type) {
     if (!hasXlsx()) { toast('엑셀 기능을 불러오지 못했습니다. CSV 템플릿을 이용해 주시길 바랍니다'); return; }
     const t = TYPES[type], wb = new ExcelJS.Workbook();
     const ws = wb.addWorksheet('데이터-' + type);
@@ -573,8 +578,8 @@ window.DS_PET_BULK = (function () {
     const guide = wb.addWorksheet('안내');
     [['Pet 일괄 편집 파일 안내'], ['1. 데이터 시트의 기존 행을 고치면 그 기록이 바뀝니다 (ID 기준).'], ['2. 새 행을 추가하면 신규 기록으로 등록됩니다 (ID는 비워 두시길 바랍니다).'], ['3. 삭제는 데이터 시트의 삭제 열에 "예"라고 입력한 행만 처리됩니다. 행만 삭제해서는 기록이 삭제되지 않습니다.'], ['4. ID는 임의로 바꾸거나 지우지 마시길 바랍니다.'], ['5. 강아지 열에 지금 선택한 강아지가 아닌 이름을 입력하면 그 강아지의 기록으로 연결합니다.'], ['6. 재지 않은 값은 비워 두시길 바랍니다. 빈 값은 추정하지 않습니다.'], ['7. 반영 전에 미리보기에서 검증 결과를 확인하고 승인해야 저장됩니다.'], ['생성: ' + new Date().toISOString().slice(0, 10) + ' · 스키마 ' + SCHEMA_VERSION]].forEach(r => guide.addRow(r));
     wb.xlsx.writeBuffer().then(buf => dlBlob('datasmith-pet-' + type + '-' + new Date().toISOString().slice(0, 10) + '.xlsx', new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })));
-  }
-  function readXlsx(file, typeHint) {
+  });
+  const readXlsx = needXlsx(function readXlsx_(file, typeHint) {
     if (!hasXlsx()) { toast('엑셀 기능을 불러오지 못했습니다. CSV로 해 주시길 바랍니다'); return; }
     file.arrayBuffer().then(function (buf) { return wb.xlsx.load(buf); }).then(function () {
       let ws = wb.worksheets.find(w => /^데이터-/.test(w.name)) || wb.worksheets[0];
@@ -591,7 +596,7 @@ window.DS_PET_BULK = (function () {
       if (!objects.length) { toast('읽을 데이터가 없습니다'); return; }
       classify(type, objects, file.name, 'XLSX 업로드'); renderPreview();
     }).catch(e => toast('엑셀을 읽지 못했습니다. ' + (e && e.message || '')));
-  }
+  });
   function fmtExcelDate(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + (d.getHours() + d.getMinutes() ? ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) : ''); }
   function buildPrompt(type) {
     const t = TYPES[type];
@@ -838,7 +843,7 @@ window.DS_PET_BULK = (function () {
   });
   document.addEventListener('paste', function (e) { const el = e.target; if (el && el.id === 'bAll') setTimeout(function () { if (el.value.trim()) runAll(el.value); }, 60); });
   function curType() { const s = document.getElementById('bTypeSel'); return (s && s.value) || 'walks'; }
-  function downloadAllXlsx() {
+  const downloadAllXlsx = needXlsx(function downloadAllXlsx_() {
     if (!hasXlsx()) { toast('엑셀 기능을 불러오지 못했습니다. CSV 템플릿을 이용해 주시길 바랍니다'); return; }
     const wb = new ExcelJS.Workbook();
     TYPE_ORDER.forEach(function (type) {
@@ -849,7 +854,7 @@ window.DS_PET_BULK = (function () {
     const code = wb.addWorksheet('코드·선택값'); code.addRow(['기록 유형', '필드', '허용값 / 형식']);
     TYPE_ORDER.forEach(k => TYPES[k].fields.forEach(f => code.addRow([TYPES[k].label, f.header, f.type === 'select' ? (f.options || []).join(' / ') : '...'])));
     wb.xlsx.writeBuffer().then(buf => dlBlob('datasmith-pet-all-' + new Date().toISOString().slice(0, 10) + '.xlsx', new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })));
-  }
+  });
 
   H.parseInput = parseInput; H.classify = classify; H.TYPES = TYPES; H.TYPE_ORDER = TYPE_ORDER; H.SCHEMA_VERSION = SCHEMA_VERSION;
   H.plan = () => PLAN;

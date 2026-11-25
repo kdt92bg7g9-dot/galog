@@ -167,7 +167,7 @@ body>.card{max-width:720px!important;width:100%;border-radius:22px!important;box
 <script src="/datasmith-mecolor.js?v=deefb52d5d"></script>
 <link rel="stylesheet" href="/garok-colors.css?v=6f87bb0889" data-garok-colors="1"><link rel="stylesheet" href="/datasmith-fit.css">
 <link rel="stylesheet" href="/galog-screen-skin.css?v=90f246ba5d">
-<link rel="stylesheet" href="/galog-redesign.css?v=35bd93d7b9">
+<link rel="stylesheet" href="/galog-redesign.css?v=2f043621a1">
 </head>
 <body>
 <a class="brand rise" href="/" aria-label="가록 홈"><span class="ds-logo lg-dk k-mark" style="--h:20px"><img src="/brand/mark.svg?v=e29b7a0b7f" alt="가록"></span><span class="ds-logo lg-lt k-mark" style="--h:20px"><img src="/brand/mark.svg?v=e29b7a0b7f" alt="가록"></span></a>
@@ -526,7 +526,7 @@ $('btn-del').onclick=async function(){
   <h2>통합 백업 · 복원</h2>
   <p class="sub">연결된 모든 서비스의 데이터를 백업 파일 하나로 내려받고, 한 번에 복원할 수 있습니다. 이 기기에 있는 장부 사진과 돌봄 산책 코스·스포츠 코스도 함께 담깁니다. 복원하면 현재 데이터가 백업했을 때의 내용으로 바뀝니다. 백업 파일에는 서비스별 전체 데이터와 함께 일괄 등록·수정 처리 이력, 이전 데이터 변환 정보(출처·변환 방식·스키마 버전)도 들어 있고, 복원할 때 같이 돌아옵니다.<br><span style="color:#E45B5B">*단, CV의 데이터 복원은 <a href="mailto:hello@galog.kr?subject=%5BCV%20%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EB%B3%B5%EC%9B%90%20%EC%9A%94%EC%B2%AD%5D&amp;body=CV%20%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EB%B3%B5%EC%9B%90%EC%9D%84%20%EC%9A%94%EC%B2%AD%ED%95%A9%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EB%B3%B5%EC%9B%90%EC%9D%B4%20%ED%95%84%EC%9A%94%ED%95%9C%20%EB%82%B4%EC%9A%A9%3A%20%0A%E2%80%94%20%EB%B0%B1%EC%97%85%20%ED%8C%8C%EC%9D%BC%20%EB%B3%B4%EC%9C%A0%20%EC%97%AC%EB%B6%80%3A%20" style="color:#E45B5B;font-weight:700;text-decoration:underline">관리팀</a>에 문의해 주시길 바랍니다.</span></p>
   <div class="bk-row"><button id="btn-allexp" class="bk-btn">통합 백업 파일 내려받기</button><label for="file-allimp" id="lbl-allimp" class="bk-btn">통합 백업 파일 올리기 (복원)</label><input type="file" id="file-allimp" accept="application/json,.json" style="display:none"></div>
-  <div data-ds-bkwrap="1" style="margin-top:10px"><button type="button" class="bk-btn" data-ds-bkmail="1" data-ds-new="2026-11-20">가입한 메일로 백업 파일 받기</button><p class="sub" style="margin-top:6px">계정에 등록된 메일로만 보내며, 하루에 한 번 받을 수 있습니다. 이 기기에만 있는 사진 · 코스는 메일 백업에 담기지 않습니다.</p><span data-ds-bkmsg="1" role="status" style="display:block;font-size:13px;line-height:1.6"></span></div>
+  <div data-ds-bkwrap="1" style="margin-top:10px"><button type="button" class="bk-btn" data-ds-bkmail="1" data-ds-new="2026-11-20" style="width:100%;display:flex;justify-content:center">가입한 메일로 백업 파일 받기</button><p class="sub" style="margin-top:6px">계정에 등록된 메일로만 보내며, 하루에 한 번 받을 수 있습니다. 이 기기에만 있는 사진 · 코스는 메일 백업에 담기지 않습니다.</p><span data-ds-bkmsg="1" role="status" style="display:block;font-size:13px;line-height:1.6"></span></div>
 <script src="/datasmith-backupmail.js?v=db0076c57e" defer></script>
   <p id="allio-msg" style="font-size:12px;line-height:1.8;margin-top:10px;color:#8FE3B0;white-space:pre-wrap"></p>
 </div>
@@ -606,7 +606,7 @@ $('btn-del').onclick=async function(){
 })();
 </script>
 <style>/* 위 카드들(body>.card: 최대 720px, 모서리 22px)과 같은 크기로 맞춥니다 */#notif-prefs-root{width:100%;max-width:720px;box-sizing:border-box;margin-left:auto;margin-right:auto}#notif-prefs-root section{margin:14px 0 0!important;border-radius:22px!important;width:100%;box-sizing:border-box}</style>
-<div id="notif-prefs-root"></div>
+<style>/* 2026-11-25 대표 「박스 크기 · 상하좌우 · 글자 크기 위 카드들과 같게」 */#notif-prefs-root section{padding:15px!important}#notif-prefs-root .np-sum{padding:4px 0!important;min-height:44px}#notif-prefs-root .np-sum b{font-size:16px!important;font-weight:700!important}#notif-prefs-root .np-sum small{font-size:12.5px!important;color:var(--u-mid,#6B6359)!important}#notif-prefs-root .np-body{padding:8px 0 0!important}</style><div id="notif-prefs-root"></div>
 <footer style="margin-top:36px;font-size:11px;color:var(--mid);display:flex;gap:18px;align-items:center;flex-wrap:wrap" data-ds-links><a href="/brand.html" style="color:inherit">BI/CI 소개</a><a href="/policies/privacy.html" style="color:inherit">개인정보 처리방침</a><a href="/policies/terms.html" style="color:inherit">이용약관</a><a href="/policies/community.html" style="color:inherit">커뮤니티 정책</a><a href="/version.html" style="color:inherit">버전 관리</a><span style="letter-spacing:.1em">© 가록</span></footer>
 <div class="ds-biz" style="margin-top:10px;font-size:11px;line-height:1.8;color:var(--mid);word-break:keep-all">이메일 : <a href="mailto:hello@galog.kr?subject=%5B%EA%B0%80%EB%A1%9D%20%EB%AC%B8%EC%9D%98%5D&amp;body=%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%EC%9D%84%20%EC%A0%81%EC%96%B4%20%EC%A3%BC%EC%84%B8%EC%9A%94.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EC%9D%B4%EC%9A%A9%20%EC%A4%91%EC%9D%B8%20%EC%84%9C%EB%B9%84%EC%8A%A4%3A%20" style="color:inherit!important;text-decoration:underline;font:inherit!important;display:inline!important;padding:0!important;margin:0!important;min-height:0!important;width:auto!important;border:0!important;letter-spacing:inherit!important">hello@galog.kr</a><br>대표자 : 현기범<b style="display:block;margin-top:.8em;font-weight:700;color:var(--white,var(--ink,#F4F3EF))">가록은 현재 무료로 제공 중이며, 사업자등록·통신판매업 신고를 마치면 사업자 정보를 이곳에 기재합니다.</b></div>
 <script src="/ds-mfa.js?v=4a8fc0bc6d"></script>

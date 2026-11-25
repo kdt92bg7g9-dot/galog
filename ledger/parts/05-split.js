@@ -466,7 +466,7 @@
     var out = { id: m.id || ('pm_' + Date.now().toString(36)), name: nm, pay: m.pay, ck: m.pay === 'card' ? (m.ck || '') : '', def: !!m.def, ben: ben };
     al = al.filter(function (x) { return x !== nm; }).slice(-5); if (al.length) out.alias = al;
     var L = pmList().filter(function (x) { return x.id !== out.id; }); if (out.def) L.forEach(function (x) { x.def = false; });
-    L.push(out); pmSave(L); privPush(); S.pm = null; closeSheet(); render(); toast(psyncOn() ? '저장했습니다' : '이 기기에 저장했습니다');
+    L.push(out); pmSave(L); privPush(); S.pm = null; if (S.stk && S.stk.length) S.retPm = out.name; closeSheet(); render(); toast(psyncOn() ? '저장했습니다' : '이 기기에 저장했습니다');
   }
   /* 카드 혜택 확인(2026-11-23 대표 「메모 키워드로 유추 · 안 보고 저장할 때 한 번 더 묻기」 · 「최대한 자동화하되 최종 등록 전 한 번 확인」):
      카드 지출을 저장할 때, 그 카드의 혜택 줄(분류 · 낱말)에 하나도 걸리지 않으면 저장 전에 한 번 묻습니다 — 짐작한 혜택 줄을 먼저 보여 주고,

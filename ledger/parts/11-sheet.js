@@ -1,6 +1,6 @@
   /* ---------- 창 ---------- */
   var XB = '<button type="button" class="x" data-close="1" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
-  function openSheet(html, top) { $('sheet').innerHTML = html; var w = $('sheetWrap'); w.classList.toggle('top', !!top); w.hidden = false; var sh = $('sheet');
+  function openSheet(html, top) { if ($('sheetWrap').hidden) S.stk = []; $('sheet').innerHTML = html; var w = $('sheetWrap'); w.classList.toggle('top', !!top); w.hidden = false; var sh = $('sheet');
     /* 닫기가 늘 보이게(2026-11-19 대표 지적 「뒤로가기 또는 닫기가 없다」): 머리줄이 없는 창에는 닫기 줄을 넣고, 머리줄은 스크롤해도 위에 붙어 있습니다(app.css .sh-h). 열 때 맨 위에서 시작합니다 */
     if (!sh.querySelector('.sh-h')) sh.insertAdjacentHTML('afterbegin', '<div class="sh-h"><b></b>' + XB + '</div>');
     var f = sh.querySelector('input:not([type=hidden]),select'); if (f && !top && !(window.matchMedia && matchMedia('(pointer:coarse)').matches)) { try { f.focus({ preventScroll: true }); } catch (e) { f.focus(); } }
@@ -58,7 +58,21 @@
       var nx = f.nextElementSibling; if (nx && nx.classList.contains('sub')) { f.parentNode.insertBefore(nx, f); }
     }
   }
-  function closeSheet() { $('sheetWrap').hidden = true; }
+  /* 타고 들어간 창에서 돌아오기(2026-11-25 대표 「타고>타고 들어가면 타고<타고로 돌아가게」): data-ret 단추로 다른 창을 열면 지금 창(입력한 값 포함)을 쌓아 두고,
+     그 창을 저장하거나 닫으면 쌓아 둔 창으로 돌아옵니다. 맨 처음 창을 닫으면 그대로 닫힙니다. */
+  function sheetPush() {
+    var sh = $('sheet'), w = $('sheetWrap'); if (!sh || !w || w.hidden) return;
+    var fr = document.createDocumentFragment(); while (sh.firstChild) fr.appendChild(sh.firstChild);   /* 노드를 그대로 옮겨 두어 입력값 · 단추 동작이 그대로 남습니다 */
+    (S.stk = S.stk || []).push({ fr: fr, edit: S.edit, top: w.classList.contains('top'), y: sh.scrollTop });
+  }
+  function closeSheet(all) {
+    var w = $('sheetWrap'), st = S.stk && S.stk.length && !all ? S.stk.pop() : null;
+    if (all) S.stk = [];
+    if (!st) { w.hidden = true; return; }
+    var sh = $('sheet'); sh.innerHTML = ''; sh.appendChild(st.fr); w.classList.toggle('top', !!st.top); w.hidden = false; S.edit = st.edit;
+    if (S.retPm) { var pf = document.getElementById('fPayFrom'); if (pf) { pf.value = S.retPm; var cb = sh.querySelector('[data-pay="card"]'); if (cb && !cb.classList.contains('on')) cb.click(); } S.retPm = ''; }
+    sh.scrollTop = st.y || 0;
+  }
   function sheetSpaces() {
     var rows = [['all', mySpend() + othersSpend() + bizCost(), '세 공간을 합쳐서'], ['me', mySpend(), '나만 봅니다'], ['fam', othersSpend(), hasFam() ? (famPeople().length + 1) + '명이 함께 씁니다' : '가족 초대 전'], ['store', bizCost(), X.pid ? Math.max(1, X.bizMem.length) + '명이 함께 씁니다' : '사업장 없음']];
     openSheet('<div class="sh-h"><b>어느 공간을 보시겠습니까?</b>' + XB + '</div>' + rows.map(function (r) { var c = SP[r[0]];

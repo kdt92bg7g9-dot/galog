@@ -6025,5 +6025,7 @@
  "\" aria-hidden=\"true\">적음": "\" aria-hidden=\"true\">Less",
  "많음</div></div></div>": "More</div></div></div>",
  "<p class=\"gde-s\">줄을 꾹 누른 채 위아래로 옮겨 순서를 바꿉니다. 카드를 숨겨도 기록은 그대로이며, 이 기기에 저장됩니다.</p><div class=\"gde-list\">": "<p class=\"gde-s\">Press and hold a row, then drag up or down to reorder. Hiding a card keeps your records; this is saved on this device.</p><div class=\"gde-list\">",
- "<em class=\"gsw-now\">지금 화면</em>": "<em class=\"gsw-now\">Current</em>"
+ "<em class=\"gsw-now\">지금 화면</em>": "<em class=\"gsw-now\">Current</em>",
+ "복사한 결제 · 입금 알림 붙여넣기": "Paste a copied payment or deposit alert",
+ "알림 붙여넣기": "Paste alert"
 }

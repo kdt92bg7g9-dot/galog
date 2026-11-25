@@ -327,7 +327,7 @@
     var k = kid(), all = evs(), by = {};
     all.forEach(function (e) { var d = dk(new Date(e.t)); (by[d] = by[d] || []).push(e); });
     var gt = grToday(k), days = Object.keys(by).sort().reverse().filter(function (d) { return !gt || d !== TODAY; }).slice(0, 30);
-    return gt + '<div class="card" style="gap:6px"><div class="row"><b style="font-size:15px">AI로 한 번에 입력</b><button type="button" class="lnk" data-bulk="1">열기</button></div><span class="sub">엑셀 · 메모에 남겨 둔 기록을 한 번에 옮깁니다. ' + (D.sync && D.sync.on ? '이 기기와 계정에 저장됩니다.' : '이 기기에만 저장됩니다.') + '</span></div>'
+    return gt + '<button type="button" class="card bs-cta" data-bulk="1" data-fold-label="AI로 한 번에 입력"><span class="bs-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/></svg></span><span class="bs-tx"><b>AI로 한 번에 입력</b><small>엑셀 · 메모에 남긴 기록을 한 번에 옮깁니다</small></span><span class="bs-go" aria-hidden="true">›</span></button>'
       + (days.length ? days.map(function (d) { return '<div class="card" style="gap:2px"><div class="row"><b style="font-size:15px">' + dl(d) + '</b><span class="sub">' + by[d].length + '건</span></div>' + by[d].map(row).join('') + '</div>'; }).join('') : gt ? '' : '<div class="card"><span class="sub">아직 기록이 없습니다.</span></div>')
       + '<span class="bb-note" style="text-align:center">기록을 누르면 수정하거나 삭제할 수 있습니다. 최근 30일까지 보입니다.</span>' + (k ? '' : '');
   }
@@ -424,15 +424,16 @@
   }
   function vSet(k) {
     var own = !(roKid(k) || (k.own && k.own !== UID));
-    var h = grSet(k) + '<div class="card" style="gap:8px"><b style="font-size:15px">기록장</b><span class="sub">' + esc(k.name) + ' · ' + (k.kind === 'preg' ? '예비 엄마' : '아기') + '</span>'
-      + (own ? '<button type="button" class="btn ghost" data-editkid="1">이름 · 날짜 · 사진 수정</button>' : '<span class="sub">함께 쓰는 분의 기록장이라 이 기기에서 고칠 수 없습니다.</span>')
-      + '<button type="button" class="btn ghost" data-newkid="1">기록장 더하기</button></div>'
-      + '<div class="card" style="gap:8px"><b style="font-size:15px">기록 보관</b><span class="sub">' + (D.sync && D.sync.on ? '육아 기록은 이 기기와 계정에 저장됩니다(사진은 함께 보기를 켠 것만). 가끔 파일로도 내려받아 보관하시길 바랍니다.' : '육아 기록은 이 기기에만 저장됩니다. 휴대폰을 바꾸거나 브라우저 기록을 지우면 사라질 수 있으니, 가끔 파일로 내려받아 보관하시길 바랍니다.') + '</span>'
-      + '<button type="button" class="btn sp" data-export="1">파일로 내려받기</button>'
-      + fileIn('fImport', '내려받은 파일 불러오기', '', 'application/json,.json', '파일 고르기')
-      + '<span class="sub">다른 기기에서 내려받은 파일을 고르면 이 기기의 기록에 더해집니다. 지금 있는 기록은 지워지지 않습니다.</span></div>'
-      + syncSettings()
-      + '<a class="btn ghost" href="/pet/" style="text-decoration:none">돌봄 · 반려동물로 가기</a>';
+    /* 2026-11-25 대표 「버튼 크기 · 눈에 안 들어온다 · 이 버튼은 필요 없다」: 설정 목록 줄 · 보관 두 칸 · 반려동물로 가기 단추는 뺌(서비스 바꾸기는 로고에서) */
+    var IC = function (d) { return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
+    var LR = function (attr, ic, t, sub) { return '<button type="button" class="bs-row" ' + attr + '><span class="bs-ic">' + IC(ic) + '</span><span class="bs-tx"><b>' + t + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span><span class="bs-go" aria-hidden="true">›</span></button>'; };
+    var h = grSet(k) + '<div class="card bs-card"><b class="bs-h">기록장</b>'
+      + (own ? LR('data-editkid="1"', '<path d="M4 20h4L19 9l-4-4L4 16z"/>', '이름 · 날짜 · 사진 수정', esc(k.name) + ' · ' + (k.kind === 'preg' ? '예비 엄마' : '아기')) : '<span class="sub">함께 쓰는 분의 기록장이라 이 기기에서 고칠 수 없습니다.</span>')
+      + LR('data-newkid="1"', '<path d="M12 5v14M5 12h14"/>', '기록장 더하기', '다른 아기 · 예비 엄마 기록장') + '</div>'
+      + '<div class="card bs-card"><b class="bs-h">기록 보관</b><span class="sub">' + (D.sync && D.sync.on ? '육아 기록은 이 기기와 계정에 저장됩니다(사진은 함께 보기를 켠 것만). 가끔 파일로도 내려받아 보관하시길 바랍니다.' : '육아 기록은 이 기기에만 저장됩니다. 휴대폰을 바꾸거나 브라우저 기록을 지우면 사라질 수 있으니, 가끔 파일로 내려받아 보관하시길 바랍니다.') + '</span>'
+      + '<div class="bs-two"><button type="button" class="bs-tile on" data-export="1">' + IC('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>') + '<b>파일로 내려받기</b><small>지금 기록을 파일 하나로</small></button>'
+      + '<label class="bs-tile"><input id="fImport" type="file" accept="application/json,.json" hidden>' + IC('<path d="M12 20V9M7 14l5-5 5 5M5 4h14"/>') + '<b>파일 불러오기</b><small>지금 기록은 지워지지 않음</small></label></div></div>'
+      + syncSettings();
     if (D.sync && D.sync.on) setTimeout(shareLoad, 0);
     return h;
   }

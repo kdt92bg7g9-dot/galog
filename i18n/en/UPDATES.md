@@ -1,3 +1,9 @@
+## v3.53.469 — Polish (2026-11-25)
+
+- Add a card right from the expense form, then return to the form you were filling in.
+- Tap the ledger donut chart to see budgets by space. Tidied buttons and boxes in pet, baby and account screens.
+- The pet screen opens faster: the Excel tool now loads only when you use it.
+
 ## v3.53.468 — Polish (2026-11-25)
 
 - The service switcher now uses colored service icons. Tidied the empty space in the pet dashboard's Today card.

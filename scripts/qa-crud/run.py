@@ -15,7 +15,7 @@ IGN = ('ResizeObserver', 'Failed to fetch', 'NetworkError', 'Load failed', 'net:
 
 def handler(route):
     u = route.request.url
-    if 'supabase' in u and u.endswith('.js'): return route.fulfill(body=MOCK, content_type='application/javascript')
+    if 'supabase' in u and u.split('?')[0].endswith('.js'): return route.fulfill(body=MOCK, content_type='application/javascript')
     if '.supabase.co' in u: return route.fulfill(status=200, body='[]', content_type='application/json', headers={'access-control-allow-origin': '*'})
     if u.startswith('https://galog.kr/'):
         p = re.sub(r'[?#].*$', '', u[len('https://galog.kr/'):]) or 'index.html'

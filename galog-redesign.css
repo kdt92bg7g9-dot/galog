@@ -240,3 +240,52 @@ html[data-ds-service="pet"] .row.wrap{padding-left:0!important;padding-right:0!i
 #ds-skin-sh .opt:has(>.gsw)>*{pointer-events:none}
 #ds-skin-sh .opt .gsw{flex:1}#ds-skin-sh .opt .gsw-ic,#ds-skin-sh .opt .gsw-go{flex:none!important;display:grid!important}#ds-skin-sh .opt .gsw-tx{flex:1!important}
 #ds-skin-sh .opt:focus-visible{outline:2px solid var(--u-acc);outline-offset:2px}#ds-skin-sh .x:focus:not(:focus-visible){outline:0}
+
+/* 한 줄 기록: 「알림 붙여넣기」 · 「사용법 보기」를 예시 · 최근 기록 칩과 다른 모양으로(2026-11-25 대표 「과거 기록이랑 묻혔다」) */
+#ds-qa-slot #ds-qa-head .ex .gq-paste,#ds-qa-slot .gq-paste{background:var(--u-surf,#FBF8F2)!important;color:var(--gq-c,var(--u-acc))!important;border:0!important;font-weight:800!important;box-shadow:0 2px 8px -4px rgba(0,0,0,.35)}
+#ds-qa-slot .gq-paste svg{stroke:currentColor}
+#ds-qa-slot .ds-qa-how{background:transparent!important;border:0!important;padding:0 2px!important;min-height:32px;text-decoration:underline;text-underline-offset:3px;font-weight:700}
+/* 장부 전체: 도넛 그래프를 누르면 공간별 예산 창(2026-11-25) — 가운데 작은 「예산 ›」 표시 */
+.allb-tap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:12px;font-weight:800;color:var(--u-ink2);padding:4px 9px;border-radius:999px;background:var(--u-bg);white-space:nowrap}
+.allb-tap::after{content:" ›"}
+[data-allbud]:focus-visible{outline:2px solid var(--u-acc);outline-offset:3px}
+/* 반려동물 대시보드 「확인할 일」(2026-11-25 대표 「안 읽을 것 같다 — 읽기 쉽게」): 긴 글 상자 대신 한 줄 제목 + 두 줄 요약, 줄 전체를 눌러 확인 */
+.pa-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.pa-row{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:18px;background:var(--u-surf);border:1px solid var(--u-hair)}
+.pa-row:focus-visible{outline:2px solid var(--u-acc);outline-offset:2px}.pa-row:active{transform:scale(.99)}
+.pa-ic{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-weight:900;font-size:16px;color:#fff;background:#B7862C}
+.pa-row.r .pa-ic{background:#B5473A}
+.pa-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pa-tx b{font-size:15px;font-weight:800;line-height:1.35;color:var(--u-ink)}
+.pa-tx small{font-size:12.5px;line-height:1.45;color:var(--u-mid);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pa-tx small b{font-size:inherit;font-weight:700;color:var(--u-ink2)}
+.pa-go{flex:none;font-size:20px;color:var(--u-mid)}
+/* 반려동물 설정 알러지 입력 정리(2026-11-25) */
+.pal-add{display:flex;gap:8px;margin-top:14px}.pal-add .input{flex:1;min-width:0;height:46px}.pal-add .btn{flex:none;height:46px!important;padding:0 18px!important}
+.pal-sub{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--u-hair)}
+.pal-ver{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+.pal-k{flex:1 1 100%;font-size:12.5px;color:var(--u-mid)}
+.pal-sub .btn,.pal-ver .btn{height:38px!important;border-radius:999px!important}
+/* 기록 달력: 서비스마다 단추 기본 모양(둥근 알약 · 작은 칸)에 덮여 육아만 달라 보이던 것(2026-11-25 대표 「왜 또 달라」) */
+#view .gr-heatw .gr-heat{gap:5px!important}
+#view .gr-heatw .gr-heat button{all:unset;box-sizing:border-box;aspect-ratio:1;width:100%;display:grid;place-items:center;border-radius:8px;cursor:pointer;font:inherit;font-size:11.5px;font-weight:700;background:color-mix(in srgb,var(--c,var(--u-acc)) var(--o),var(--u-bg,#F3EEE3));color:var(--u-ink2,#3D362E)}
+#view .gr-heatw .gr-heat button.no{color:var(--u-mid)}#view .gr-heatw .gr-heat button.hi{color:var(--u-on,#fff)}
+#view .gr-heatw .gr-heat button:focus-visible{outline:2px solid var(--u-ink);outline-offset:1px}
+/* 육아 설정: 목록 줄 · 보관 두 칸(2026-11-25) */
+.bs-card{gap:6px!important}.bs-h{font-size:15px;margin-bottom:2px}
+.bs-row{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--u-hair)}
+.bs-row:first-of-type{border-top:0}.bs-row:focus-visible{outline:2px solid var(--u-acc);outline-offset:2px;border-radius:10px}
+.bs-ic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--sp,var(--u-acc)) 13%,transparent);color:var(--sp,var(--u-acc))}
+.bs-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.bs-tx b{font-size:15px;font-weight:700}.bs-tx small{font-size:12.5px;color:var(--u-mid)}
+.bs-go{flex:none;font-size:20px;color:var(--u-mid)}
+.bs-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.bs-tile{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px;border-radius:16px;border:1px solid var(--u-hair2);background:var(--u-surf);color:var(--u-ink)}
+.bs-tile b{font-size:14.5px;font-weight:800}.bs-tile small{font-size:12px;color:var(--u-mid);line-height:1.4}
+.bs-tile.on{background:var(--sp,var(--u-acc));border-color:transparent;color:var(--u-on,#fff)}.bs-tile.on small{color:color-mix(in srgb,#fff 82%,transparent)}
+.bs-tile:focus-within,.bs-tile:focus-visible{outline:2px solid var(--u-ink);outline-offset:2px}
+.card.bs-cta{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;padding:15px 16px;border-radius:22px;background:var(--u-surf);border:1px solid var(--u-hair);box-shadow:0 1px 2px rgba(31,27,22,.05)}
+.card.bs-cta .bs-ic{background:var(--sp,var(--u-acc));color:#fff}
+.card.bs-cta:active{transform:scale(.99)}.card.bs-cta:focus-visible{outline:2px solid var(--u-acc);outline-offset:2px}
+/* 문구 복사 단추도 아래 단추들처럼 오른쪽에(2026-11-25 대표) */
+.sg-prompt{display:flex;flex-direction:column}.sg-prompt>.btn{align-self:flex-end}
+.pm-addlink{align-self:flex-start;margin-top:8px;min-height:38px;padding:0 14px;border-radius:999px;border:1px dashed var(--u-hair2);background:transparent;color:var(--u-acc);font:inherit;font-size:13.5px;font-weight:800;cursor:pointer}

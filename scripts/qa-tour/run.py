@@ -27,7 +27,7 @@ SEED = """try{ if(!localStorage.getItem('qt.seed')){ localStorage.setItem('qt.se
 DANGER = re.compile(r'삭제|지우기|탈퇴|로그아웃|내려받|보내기|초기화|끊기|나가기|그만 쓰기|복원')
 def handler(route):
     u = route.request.url
-    if 'supabase' in u and u.endswith('.js'): return route.fulfill(body=MOCK, content_type='application/javascript')
+    if 'supabase' in u and u.split('?')[0].endswith('.js'): return route.fulfill(body=MOCK, content_type='application/javascript')
     if 'walk-weather' in u: return route.fulfill(status=200, body='{"ok":true}', content_type='application/json', headers={'access-control-allow-origin': '*'})
     if '.supabase.co' in u: return route.fulfill(status=200, body='[]', content_type='application/json', headers={'access-control-allow-origin': '*'})
     if u.startswith('https://galog.kr/'):
