@@ -18,7 +18,7 @@
   var START = new Date('2026-12-27T00:00:00+09:00').getTime(), WEEK = 7 * 864e5;
   var IDS = {
     ios: { banner: 'ca-app-pub-5981177792420710/3113909497', open: 'ca-app-pub-5981177792420710/8038933113' },
-    android: { banner: '', open: 'ca-app-pub-5981177792420710/9679317849' }   /* 안드로이드 배너 ID 는 아직 받지 않음 — 비어 있으면 배너만 건너뜀 */
+    android: { banner: 'ca-app-pub-5981177792420710/2978178128', open: 'ca-app-pub-5981177792420710/9679317849' }
   };
   var TEST = { ios: { banner: 'ca-app-pub-3940256099942544/2934735716', open: 'ca-app-pub-3940256099942544/5575463023' }, android: { banner: 'ca-app-pub-3940256099942544/6300978111', open: 'ca-app-pub-3940256099942544/9257395921' } };
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }

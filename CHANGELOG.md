@@ -3,7 +3,8 @@
 - 앱 광고 코드: native 에 @capacitor-community/admob 8.4.2(고정) · cap sync(아이폰 SPM · 안드로이드 gradle). 앱 ID — 아이폰 ~6917423133(Info.plist GADApplicationIdentifier + Google 공식 SKAdNetwork 50개), 안드로이드 ~8741319893(Manifest meta-data · strings admob_app_id). 「추적 허용」 문구 · 요청 없음.
 - native/patch-admob.js(npm postinstall): 이 판의 앱 열기 광고는 npa 를 받지 않아 설치 때마다 npa=1 을 넣음 — 고칠 자리를 못 찾으면 설치를 멈춤(조용히 맞춤형으로 나가지 않게).
 - datasmith-ads.js(장부 · 반려동물 · 육아 화면에 실음, 앱 안에서만): 2026-12-27 전에는 광고를 부르지 않음. 배너는 설정 탭 · 알림 센터 · 내 계정 창이 보이고 다른 창 · 입력 중이 아닐 때만 맨 아래(그동안 화면 아래 여백), 앱 열기 광고는 하루 한 번 · 처음 본 날로부터 7일 뒤 · 위젯/알림/초대 주소로 들어올 때 · 잠금 중 · 입력 중 · 3.5초 안에 못 받으면 없음. 유럽 등은 Google 동의 창. 시험은 localStorage ds.ads.test=1(Google 시험용 광고, 날짜 규칙 없음).
-- 안드로이드 배너 ID 는 아직 못 받음(대표가 앱 ID 를 두 번 붙임) — 비어 있으면 안드로이드 배너만 건너뜀. app-ads.txt 배포 · policy-map ext AdMob.
+- 안드로이드 배너 ID 는 같은 날 받아 넣음(/2978178128).
+- 웹 애드센스(자동 광고): welcome.html 에만, 2026-12-19 부터 저절로 불러옴(앱 안에서는 안 부름) · CSP 에 광고 주소 허용. 업데이트 소식 화면은 닫혀 있어 소개 화면 하나뿐. app-ads.txt 배포 · policy-map ext AdMob.
 - 아직: 업데이트 소식 화면의 배너(주소 /updates 일 때만 — 앱 안 화면이 생기면), 실제 기기 시험(TestFlight · 안드로이드 빌드), 애플 앱 개인정보 · 플레이 「광고 있음」 · 데이터 보안 · 광고 ID 신고, AdMob 민감 분야 차단 설정.
 
 ## v3.53.492 (2026-11-26, 대표 「배너 네 곳 + 전면 광고 한 번 넣어 보자」)
