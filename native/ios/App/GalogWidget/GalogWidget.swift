@@ -171,6 +171,7 @@ struct QuickView: View {
             Text(e.svc == .all ? "장부 · 반려동물 · 육아" : "누르면 바로 열립니다").font(.system(size: 10)).opacity(0.8).padding(.top, 2)
         }
         .foregroundColor(.white)
+        .padding(16)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .containerBackground(for: .widget) { a.1 }
         .widgetURL(link(a.0.key))
@@ -195,6 +196,7 @@ struct QuickView: View {
                 }
             }
         }
+        .padding(.horizontal, 12).padding(.top, 12).padding(.bottom, 12)
         .containerBackground(for: .widget) { paper }
     }
 }

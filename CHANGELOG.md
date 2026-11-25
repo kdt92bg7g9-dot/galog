@@ -5,6 +5,7 @@
 - 안드로이드: 위젯 3가지(바로 기록 작은 · 중간 / 오늘 한눈에 / 다가오는 일 — 안드로이드는 잠금 화면 위젯 없음), 놓을 때 · 길게 눌러 고르는 창(WidgetConfigActivity), GalogWidgetPlugin(앱 전용 저장), MainActivity 가 galog://go/… 를 화면 주소로 엶. 코드 확인용 GitHub 작업 android-check(서명 · 올리기 없음).
 - 처리방침 12월 16일판 제9조 위젯 설명을 실제와 맞춤(숫자 = 앱이 휴대폰 안에만 남긴 요약, 키체인 · 서버 읽기 문장 뺌, 안드로이드 포함) + 영어 · policy-map.
 - 시험: qa-crud 「widget」(가짜 앱 기능으로 세 서비스 요약 · 개인 메모 칸 없음) — 전체 통과.
+- 고침(같은 날, 대표 TestFlight 화면 「위젯 상태가 왜이래」): 「바로 기록」은 contentMarginsDisabled 인데 안쪽 여백이 없어 글자 · 그림이 둥근 모서리에 잘림 → 작은 크기 16 · 중간 12 여백.
 
 ## v3.53.485 (2026-11-25, 대표 「영어 버전도 최적화 — 한영 그대로 번역해서 부자연스러운 게 많다」 1차)
 - 영어 문구 다듬기 1차: 「~시길 바랍니다」를 옮긴 「Please …」 320곳을 앱에서 흔히 쓰는 짧은 명령형으로(「Please wait」는 그대로), 「Refresh.」는 「Refresh the page.」. 「Space 3」→「3 spaces」, 「Me · family · business total」→「Me, Family and Business combined」, 「Days recorded 0 / 7」→「Logged 0 / 7」. 다음 차례: 화면별로 어색한 문장을 읽어 가며 고침.
