@@ -10,6 +10,17 @@ enum GalogLink {
         case "expense": return URL(string: base + "/ledger/?add=expense")
         case "oneline": return URL(string: base + "/ledger/?add=oneline")
         case "walk": return URL(string: base + "/care/pet/?route=activity")
+        /* 홈 화면 위젯(2026-11-25 — 장부 · 반려동물 · 육아 고르게) */
+        case "income": return URL(string: base + "/ledger/?add=income")
+        case "give": return URL(string: base + "/ledger/?go=give")
+        case "ledger": return URL(string: base + "/ledger/")
+        case "food": return URL(string: base + "/care/pet/?add=food")
+        case "poop": return URL(string: base + "/care/pet/?add=poop")
+        case "pet": return URL(string: base + "/care/pet/")
+        case "feed": return URL(string: base + "/care/baby/?add=feed")
+        case "diaper": return URL(string: base + "/care/baby/?add=diaper")
+        case "sleep": return URL(string: base + "/care/baby/?add=sleep")
+        case "baby": return URL(string: base + "/care/baby/")
         default: return nil
         }
     }

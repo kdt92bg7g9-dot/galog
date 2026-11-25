@@ -1,3 +1,13 @@
+## v3.53.466 (2026-11-25, 아이폰 위젯 준비 1단계 — 대표 「위젯 · 장부 · 반려동물 · 육아 고르게」)
+
+- 위젯이 열 화면 주소를 사이트에 먼저 만듦(창만 열고 저장은 이용자 — 저절로 저장 · 잠 타이머 시작 없음):
+  - 장부 `?add=income`(수입 기록 창) · `?go=give`(나 공간의 주고받은 돈) — ledger/parts/15-oneline.js
+  - 반려동물 `?add=food`(급여 기록 창) · `?add=poop`(대변 기록 창) — pet/js/app.js startSession, 아이가 있을 때만
+  - 육아 `?add=feed`(수유) · `?add=diaper`(기저귀) · `?add=sleep`(수면 창 — 타이머는 켜지 않음) — baby/app.js widgetAdd, 보기 전용 기록장은 안내만
+- 아이폰 앱 GalogLink(SceneDelegate.swift)에 위 주소 키 추가(income · give · ledger · food · poop · pet · feed · diaper · sleep · baby) — 다음 빌드부터.
+- 시험: qa-crud 「links」 8단계(창이 열리고 기록 수 그대로 · 잠 타이머 안 켬).
+- 위젯 계획 · 디자인 확정은 docs/IOS-APP.md · 프로젝트 문서 widget-plan. 대표 설정(App Group group.kr.galog.app · 위젯 프로필 · Codemagic 받아 오기) 끝남.
+
 ## v3.53.465 (2026-11-25)
 - 전체 리디자인 2단계: 프로필 카드(DS_PICKBAR.card — 장부 공간 · 반려동물 · 육아 기록장, 네 탭 같은 자리, 아래 줄에서 바꾸기 · ＋ 추가, 「수정」은 공간 관리 · 반려동물 설정 · 기록장 수정(삭제 포함)). 육아 대시보드의 옛 이름 카드는 프로필 카드로 합침.
 - 대시보드 편집(datasmith-dashedit.js): 한 줄 기록 · 자주 찾는 · 프로필은 고정, 그 아래 카드 보이기/숨기기 · 순서 · 처음 구성으로(이 기기). 처음 들어올 때 안내 카드 한 번(「확인」 · 「지금 편집」).

@@ -467,7 +467,26 @@ def ledger_fxask(pg):
     pg.reload(wait_until='commit'); pg.wait_for_timeout(6000)
     ok(S, '다시 열어도 또 묻지 않음', pg.evaluate("() => !document.getElementById('fxFirst')"))
 
-RUN = {'ledger': ledger, 'ledger_more': ledger_more, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'pet': pet, 'pet_live': pet_live, 'baby': baby}
+def links(pg):
+    """홈 화면 위젯 · 바로가기가 여는 주소(2026-11-25): 창만 열리고 저절로 저장되지 않는지"""
+    S = 'links'
+    pg.goto('https://galog.kr/ledger/?add=income', wait_until='commit'); pg.wait_for_timeout(4200)
+    ok(S, '장부 ?add=income → 수입 기록 창', pg.evaluate("() => !!document.querySelector('[data-save=\"book\"][data-kind=\"income\"]')"))
+    pg.goto('https://galog.kr/ledger/?go=give', wait_until='commit'); pg.wait_for_timeout(4200)
+    ok(S, '장부 ?go=give → 주고받은 돈', pg.evaluate("() => /주고받은 돈/.test((document.getElementById('view') || document.body).innerText.slice(0, 600))"))
+    for a, chk in (('food', "() => /급여 기록/.test((document.querySelector('.sheet.on') || {}).innerText || '')"), ('poop', "() => !!document.getElementById('hpTs')")):
+        pg.goto('https://galog.kr/pet/?add=' + a, wait_until='commit'); pg.wait_for_timeout(3500)
+        n0 = pg.evaluate("() => { startSession({ id: 'u-demo', email: 'demo@example.com' }); return (S.logs || []).length + (S.poops || []).length; }"); pg.wait_for_timeout(1200)
+        ok(S, '반려동물 ?add=' + a + ' → 기록 창 · 저절로 저장 안 함', pg.evaluate(chk) and pg.evaluate("() => (S.logs || []).length + (S.poops || []).length") == n0)
+    pg.goto('https://galog.kr/baby/', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
+    if pg.evaluate("!!document.querySelector('[data-newkid=baby]')"):
+        pg.click('[data-newkid=baby]'); pg.wait_for_timeout(300); pg.fill('#fName', '(예시) 콩이'); pg.fill('#fBirth', '2026-08-01'); pg.click('[data-savekid]'); pg.wait_for_timeout(900)
+    for a, t in (('feed', '수유'), ('diaper', '기저귀'), ('sleep', '수면')):
+        pg.goto('https://galog.kr/baby/?add=' + a, wait_until='commit'); pg.wait_for_timeout(4200)
+        ok(S, '육아 ?add=' + a + ' → ' + t + ' 창 · 잠 타이머 안 켬', pg.evaluate("t => { var w = document.getElementById('sheetWrap'); return !!(w && !w.hidden && document.getElementById('sheet').innerText.indexOf(t) >= 0); }", t) and pg.evaluate("() => !/잠 종료/.test(document.body.innerText)"))
+
+
+RUN = {'ledger': ledger, 'ledger_more': ledger_more, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'pet': pet, 'pet_live': pet_live, 'baby': baby, 'links': links}
 FX_INIT = "\ntry { localStorage.setItem('ds.fx.v1', JSON.stringify({ cur: 'CHF', skip: 1 })); localStorage.setItem('ds.fx.rates.v1', JSON.stringify({ krw: { CHF: 1600 }, date: '2026-11-24', at: Date.now() })); } catch (e) {}"
 if __name__ == '__main__':
     which = sys.argv[1:] or list(RUN)
@@ -476,7 +495,7 @@ if __name__ == '__main__':
         b = p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
         for svc in which:
             print(svc, flush=True)
-            c = b.new_context(viewport={'width': 390, 'height': 844}, locale='ko-KR', service_workers='block'); c.add_init_script(("try { if (!localStorage.getItem('ds.fx.v1')) localStorage.setItem('ds.fx.v1', JSON.stringify({ chosen: 0 })); } catch (e) {}\n" if svc == 'ledger_fxask' else '') + INIT + (FX_INIT if svc == 'ledger_fx' else '') + ('\ntry { localStorage.setItem("pet.v1.u-demo", ' + json.dumps(json.dumps(PET_SEED, ensure_ascii=False)) + '); } catch (e) {}' if svc == 'pet_live' else '')); c.route('**/*', handler)
+            c = b.new_context(viewport={'width': 390, 'height': 844}, locale='ko-KR', service_workers='block'); c.add_init_script(("try { if (!localStorage.getItem('ds.fx.v1')) localStorage.setItem('ds.fx.v1', JSON.stringify({ chosen: 0 })); } catch (e) {}\n" if svc == 'ledger_fxask' else '') + INIT + (FX_INIT if svc == 'ledger_fx' else '') + ('\ntry { localStorage.setItem("pet.v1.u-demo", ' + json.dumps(json.dumps(PET_SEED, ensure_ascii=False)) + '); } catch (e) {}' if svc in ('pet_live', 'links') else '')); c.route('**/*', handler)
             pg = c.new_page(); errs = []
             pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
             try: RUN[svc](pg)

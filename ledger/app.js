@@ -4521,8 +4521,10 @@
     /* 앱 아이콘 바로가기 · Siri 단축어(2026-11-23 앱 심사 대비): ?add=expense → 지출 기록 창, ?add=oneline → 한 줄 기록 칸에 커서 */
     /* 함께 모으기 알림(sql/1243): /ledger/?go=pool&p=장부 번호 — 그 공간으로 옮겨 모으기 창을 엽니다 */
     if (q && q.get('go') === 'pool') { var pp = q.get('p') || ''; try { history.replaceState(null, '', location.pathname); } catch (e) {} var psp = spaces().filter(function (x) { return x.kind === 'fam' && x.led === pp; })[0]; if (psp) { S.poolOpen = true; setSpace('fam', psp.id); } return; }
-    if (q && (q.get('add') === 'expense' || q.get('add') === 'oneline')) { var ak = q.get('add'); try { history.replaceState(null, '', location.pathname); } catch (e) {}
-      if (ak === 'expense') return formBook('expense');
+    /* 홈 화면 위젯(2026-11-25): ?add=income → 수입 기록 창, ?go=give → 주고받은 돈 */
+    if (q && q.get('go') === 'give') { try { history.replaceState(null, '', location.pathname); } catch (e) {} if (S.sp !== 'me') setSpace('me'); S.giveType = '전체'; return go('give'); }
+    if (q && (q.get('add') === 'expense' || q.get('add') === 'income' || q.get('add') === 'oneline')) { var ak = q.get('add'); try { history.replaceState(null, '', location.pathname); } catch (e) {}
+      if (ak === 'expense' || ak === 'income') return formBook(ak);
       return setTimeout(function () { var i = document.getElementById('ds-qa-in'); if (i) { try { i.scrollIntoView({ block: 'center' }); } catch (e) {} i.focus(); } }, 600); }
     if (!q || q.get('add') !== 'plancost') return;
     var pid = q.get('pid') || '', t = String(q.get('title') || '').slice(0, 120);

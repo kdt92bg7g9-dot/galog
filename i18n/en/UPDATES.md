@@ -1,3 +1,7 @@
+## v3.53.466 — Quick open for record forms (2026-11-25)
+
+- Added quick ways to open the income, feeding, poop, nursing, diaper, and sleep forms. The form only opens—you still tap Save yourself.
+
 ## v3.53.465 — New look, part 2 (2026-11-25)
 
 - Switch and edit spaces or profiles from the card at the top, and use Edit dashboard to hide or reorder cards.

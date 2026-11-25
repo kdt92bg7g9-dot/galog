@@ -3583,6 +3583,12 @@ function startSession(acc) {
   render();
   paintScan();
   document.body.classList.remove('locked');
+  /* 홈 화면 위젯 · 바로가기(2026-11-25): ?add=food → 급여 기록 창, ?add=poop → 대변 기록 창 — 창만 열고 저장은 이용자 */
+  const qAdd = q.get('add');
+  if ((qAdd === 'food' || qAdd === 'poop') && hasPet) {
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    setTimeout(() => { if (qAdd === 'food') logSheet(); else { const b = document.createElement('button'); b.setAttribute('data-act', 'h-poop-add'); b.hidden = true; document.body.appendChild(b); b.click(); b.remove(); } }, 400);
+  }
   const gate = $('#auth'); if (gate) { gate.hidden = true; gate.innerHTML = ''; }
   if (window.Cloud) {
     Cloud.init(acc.id, acc.petId);

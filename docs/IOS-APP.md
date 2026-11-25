@@ -42,3 +42,9 @@
 - Xcode 대상은 저장소에서 손으로 붙이지 않고 Codemagic 「위젯 붙이기」 단계가 native/ios/add-widget.rb(xcodeproj)로 붙임. kr.galog.app.widget 프로필이 Codemagic 에 없으면 건너뜀.
 - 대표가 할 일: Apple 개발자 › Identifiers 에 kr.galog.app.widget 등록 → Profiles 에 App Store 프로필(같은 배포 인증서) → Codemagic Code signing identities 「Fetch profiles」.
 - 다음 판(이번 달 지출 숫자 위젯)은 App Group(group.kr.galog.app) + 웹 → 앱 저장 다리가 필요.
+
+## 위젯 1.1 계획 (2026-11-25 대표 확정 — 프로젝트 문서 widget-plan)
+- 1.1 은 서버 저장이 열린 뒤(12월 20일 이후) 낸다. 위젯 4가지(바로 기록 · 잠금 화면 · 오늘 한눈에 · 다가오는 일) × 장부 · 반려동물 · 육아 — 이용자가 「위젯 편집」에서 고름(iOS 17+).
+- 디자인: 「家 + 서비스 이름 + 색 점」, 한지 바탕, 서비스 색 칸 + 흰 그림, 첫 단추만 꽉 채움. 숫자 위젯은 처음 숨김.
+- 대표 설정 끝(2026-11-25): Identifiers kr.galog.app.widget · App Group group.kr.galog.app 두 번호에 연결 · App Store 프로필 두 개 · Codemagic galog_app_1125 · galog_widget_1125.
+- 위젯이 여는 주소(v3.53.466): galog://go/{expense · oneline · income · give · ledger · walk · food · poop · pet · feed · diaper · sleep · baby}.
