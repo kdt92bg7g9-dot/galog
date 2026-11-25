@@ -1,3 +1,7 @@
+## v3.53.490 — Group space labels (2026-11-26)
+
+- Group spaces now show “Group” on their badge and description.
+
 ## v3.53.489 — Clearer plan members (2026-11-26)
 
 - “People in this plan” now shows who has joined and who hasn't at a glance.
