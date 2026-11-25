@@ -60,13 +60,21 @@
     T.km += d / 1000; T.pts.push(pt); persist(); live();
   }
   function onErr(e) { T.err = e && e.code; if (e && e.code === 1) { stopWatch(); toast('위치 사용이 거부돼서 시간 기준으로 기록합니다'); } live(); }
-  function stopWatch() { if (T.id != null) { try { navigator.geolocation.clearWatch(T.id); } catch (e) {} T.id = null; } T.on = false; releaseWake(); }
+  /* 앱(아이폰 · 안드로이드)에서는 산책 중 다른 앱으로 옮겨도 위치를 받는다(2026-11-25 대표 지시 — 앱 1.1 부터, 부품 BackgroundGeolocation).
+     산책 중에만 켜고 끝내면 바로 끈다. 위치 · 경로는 지금처럼 이 기기에만. 안드로이드는 알림줄에 「산책 기록 중」이 보인다. 웹은 예전 그대로 */
+  function BG() { try { var C = window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() && !T.nobg && C.Plugins && C.Plugins.BackgroundGeolocation || null; } catch (e) { return null; } }
+  window.DS_WALK_BG = function () { return !!BG(); };
+  function stopWatch() {
+    if (T.bid != null) { var bg = BG(), id = T.bid; T.bid = null; try { if (bg && id !== 'pending') bg.removeWatcher({ id: id }); } catch (e) {} T.id = null; }
+    if (T.id != null) { try { navigator.geolocation.clearWatch(T.id); } catch (e) {} T.id = null; } T.on = false; releaseWake();
+  }
   function wake() { try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { T.wake = l; }).catch(function () {}); } catch (e) {} }
   function releaseWake() { try { if (T.wake) T.wake.release(); } catch (e) {} T.wake = null; }
   /* 산책 앱으로 돌아오면: 멈췄을 수 있는 위치 추적을 다시 켜고 바로 한 번 읽어서 끊긴 구간을 이어 붙임(웹은 다른 앱을 쓰는 동안 위치를 못 읽습니다) */
   function resume() {
     if (typeof S === 'undefined' || !S.walkActive || !S.walkActive.gps || !supported()) return;
     adopt();
+    if (T.bid != null) { live(); return; }   /* 앱에서는 뒤에서도 받고 있으므로 다시 켜지 않음 */
     stopWatch(); watch();
     try { navigator.geolocation.getCurrentPosition(onPos, function () {}, { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }); } catch (e) {}
   }
@@ -75,6 +83,16 @@
   function watch() {
     if (!supported() || T.id != null) return;
     T.on = true; wake();
+    var bg = BG();
+    if (bg) {
+      T.id = 'bg'; T.bid = 'pending';
+      bg.addWatcher({ backgroundTitle: '가록 · 산책 기록 중', backgroundMessage: '산책을 마치면 위치를 더 읽지 않습니다', requestPermissions: true, stale: false, distanceFilter: 5 }, function (loc, err) {
+        if (err) { if (err.code === 'NOT_AUTHORIZED') onErr({ code: 1 }); return; }
+        if (!loc) return;
+        onPos({ coords: { latitude: loc.latitude, longitude: loc.longitude, accuracy: loc.accuracy }, timestamp: loc.time || Date.now() });
+      }).then(function (id) { if (T.bid === 'pending') T.bid = id; else { try { bg.removeWatcher({ id: id }); } catch (e) {} } }, function () { T.nobg = true; T.bid = null; T.id = null; T.on = false; watch(); });
+      return;
+    }
     T.id = navigator.geolocation.watchPosition(onPos, onErr, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
   }
   function live() {
@@ -83,7 +101,7 @@
   function liveInner() {
     if (!T.on) return '';
     var q = !T.last ? '위치를 찾는 중…' : (T.last.acc <= 20 ? '신호 좋음' : T.last.acc <= 40 ? '신호 보통' : '신호 약함');
-    return '<b>' + T.km.toFixed(2) + 'km</b> 이동 · 위치 ' + q + (T.gap >= 60 ? ' · 위치가 끊긴 시간 ' + Math.round(T.gap / 60) + '분' : '') + '<br><span style="display:block;margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--u-soft,rgba(127,209,185,.12));color:var(--u-ink,inherit);font-size:13px;font-weight:600;line-height:1.6">' + ((typeof S !== 'undefined' && S.actActive && S.actActive.gps && !S.walkActive) ? '다녀오는 동안에는' : '산책하는 동안에는') + ' 이 화면을 켜 둔 채, 잠시 아이에게만 집중해 보시길 바랍니다.<span style="display:block;font-weight:400;font-size:12px;color:var(--u-mid,inherit);margin-top:2px">다른 앱으로 옮기면 그동안의 코스는 기록되지 않습니다.' + (window.DS_WAKE && DS_WAKE.active ? ' 산책 중에는 화면이 저절로 꺼지지 않게 해 두었습니다.' : '') + '</span></span>';
+    return '<b>' + T.km.toFixed(2) + 'km</b> 이동 · 위치 ' + q + (T.gap >= 60 ? ' · 위치가 끊긴 시간 ' + Math.round(T.gap / 60) + '분' : '') + '<br><span style="display:block;margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--u-soft,rgba(127,209,185,.12));color:var(--u-ink,inherit);font-size:13px;font-weight:600;line-height:1.6">' + ((typeof S !== 'undefined' && S.actActive && S.actActive.gps && !S.walkActive) ? '다녀오는 동안에는' : '산책하는 동안에는') + ' 이 화면을 켜 둔 채, 잠시 아이에게만 집중해 보시길 바랍니다.<span style="display:block;font-weight:400;font-size:12px;color:var(--u-mid,inherit);margin-top:2px">' + (T.bid != null ? '다른 앱으로 옮겨도 코스는 이어서 기록됩니다.' : '다른 앱으로 옮기면 그동안의 코스는 기록되지 않습니다.') + (window.DS_WAKE && DS_WAKE.active ? ' 산책 중에는 화면이 저절로 꺼지지 않게 해 두었습니다.' : '') + '</span></span>';
   }
   function liveHtml() { return T.on ? '<div class="tiny muted" id="walkGpsLive" style="margin-top:4px">' + liveInner() + '</div>' : ''; }
 
@@ -96,7 +114,7 @@
     if (p === 'off') { go(false); return; }
     openModal('<div class="m-head"><div><h3>' + W0 + ' 위치 기록</h3><div class="s">걸은 거리와 경로를 위치(GPS)로 정확하게 기록할 수 있습니다</div></div><button class="icon-btn x" data-act="close-modal">✕</button></div>' +
       '<div class="m-body"><div class="alert" style="margin:0 0 12px"><span class="ai">i</span><div>' + (OUT ? '위치는 <b>' + W0 + ' 중에만</b> 읽고, 이동 경로와 코스 그림은 <b>이 기기에만 저장</b>됩니다. 서버나 지도 서비스로 보내지 않고, 계정에는 시간만 남습니다. 코스 그림은 지도 없이 이동선만 그립니다.</div></div>' : '') + (OUT ? '' : '위치는 <b>' + W0 + ' 중에만</b> 읽고, 이동 경로 좌표는 <b>이 기기에만 저장</b>됩니다. 서버로 보내지 않고, 계정에는 거리·시간과 완성된 코스 이미지(나만 볼 수 있습니다)만 남습니다. 산책을 마치면 코스 그림을 만들려고 OpenStreetMap 지도 조각을 내려받아요(정확한 위치·경로는 보내지 않습니다). 다음에 브라우저의 위치 허용 창이 한 번 더 나올 수 있습니다.</div></div>') +
-      '<div class="tiny muted" style="line-height:1.7">· 화면이 꺼지거나 다른 앱으로 이동하면 기록이 끊길 수 있어, ' + W0 + ' 중에는 화면을 켜 두도록 요청합니다 (지원 기기).<br>· 건물 안·터널 등 신호가 약한 곳은 거리가 정확하지 않을 수 있습니다.<br>· 이동하면서 휴대폰을 보는 것은 조심해 주시길 바랍니다.</div>' +
+      '<div class="tiny muted" style="line-height:1.7">' + (BG() ? '· ' + W0 + ' 중에는 다른 앱으로 옮기거나 화면이 꺼져도 위치를 받아 코스를 이어서 기록합니다. 마치면 위치를 더 읽지 않습니다.' + (/android/i.test(navigator.userAgent) ? ' 그동안 알림줄에 「가록 · 산책 기록 중」이 보입니다.' : '') + '<br>' : '· 화면이 꺼지거나 다른 앱으로 이동하면 기록이 끊길 수 있어, ' + W0 + ' 중에는 화면을 켜 두도록 요청합니다 (지원 기기).<br>') + '· 건물 안·터널 등 신호가 약한 곳은 거리가 정확하지 않을 수 있습니다.<br>· 이동하면서 휴대폰을 보는 것은 조심해 주시길 바랍니다.</div>' +
       (OUT ? '' : '<label class="tiny" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="wgRemember"> 이번 선택을 다음에도 사용 (나중에 언제든 해제할 수 있습니다)</label>') + '</div>' +
       '<div class="m-foot"><button class="btn btn-line" data-wg="no">위치 없이 시작</button><button class="btn btn-primary" data-wg="yes">허용하고 시작</button></div>');
     T.go = go;

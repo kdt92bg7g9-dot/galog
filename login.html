@@ -200,7 +200,7 @@ button.primary{border-radius:999px!important;letter-spacing:0!important;text-ind
 <style>/* 로그인 화면에는 위쪽 검은 띠(공통 머리줄)를 두지 않습니다(2026-11-19 대표 지시) */#ds-cbar{display:none!important}html{--ds-cbar-h:0px!important}</style>
 <link rel="stylesheet" href="/garok-colors.css?v=6f87bb0889" data-garok-colors="1"><link rel="stylesheet" href="/galog-screen-skin.css?v=90f246ba5d">
 <script>/* 아이폰 앱(2026-11-24 대표 「앱을 켤 때 로그인 화면에 구글 로그인이 잠깐 뜬다」): 화면을 그리기 전에 표시를 붙여, 12월 16일 전에는 구글 단추 · 안내가 한 순간도 보이지 않게 */
-try{if(/GalogApp\//.test(navigator.userAgent||'')&&Date.now()<new Date('2026-12-16T00:00:00+09:00').getTime())document.documentElement.classList.add('app-nogoogle')}catch(e){}</script>
+try{if(/GalogApp\//.test(navigator.userAgent||'')&&!/Android/i.test(navigator.userAgent||'')&&Date.now()<new Date('2026-12-16T00:00:00+09:00').getTime())document.documentElement.classList.add('app-nogoogle')}catch(e){}</script>
 <style>.app-nogoogle [data-sso="google"],.app-nogoogle #up-sso-tip{display:none!important}</style>
 </head>
 <body>
@@ -539,7 +539,7 @@ var SSO=[
 /* Apple 로그인은 처리방침 12월 16일판에 적고 공지한 뒤 그날 0시부터 저절로 보임(2026-11-23 대표 「그렇게 해」). 아이폰 앱은 그 전까지 구글도 감춤 —
    App Store 는 다른 회사 로그인이 있으면 Apple 로그인도 함께 두라고 하므로, 두 단추가 같은 날 함께 나타나게 함 */
 var APPLE_FROM=new Date('2026-12-16T00:00:00+09:00').getTime();
-function ssoOn(s){var on=Date.now()>=APPLE_FROM||(location.hostname==='localhost'&&/[?&]apple-preview=1/.test(location.search));if(s.k==='apple')return on;if(s.k==='google'&&/GalogApp\//.test(navigator.userAgent||''))return on;return true}
+function ssoOn(s){var on=Date.now()>=APPLE_FROM||(location.hostname==='localhost'&&/[?&]apple-preview=1/.test(location.search));if(s.k==='apple')return on;if(s.k==='google'&&/GalogApp\//.test(navigator.userAgent||'')&&!/Android/i.test(navigator.userAgent||''))return on;/* 구글만 있는 상태를 막는 애플 기준(4.8)은 아이폰 앱만 — 안드로이드 앱은 구글 로그인 그대로(2026-11-25) */return true}
 function buildSso(){
   var tip=$('up-sso-tip');if(tip){var g=SSO.filter(ssoOn).map(function(x){return x.k});tip.style.display=g.indexOf('google')<0?'none':'';if(g.indexOf('apple')>=0)tip.textContent='구글이나 Apple로 가입하면 메일 인증 없이 바로 시작합니다.'}
   ['in','up'].forEach(function(m){

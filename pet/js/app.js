@@ -37,6 +37,7 @@ try { window.addEventListener('load', function () { setTimeout(function () { try
 /* 산책을 위치 기록으로 시작할 때 한 번: 코스는 이 화면을 열어 둔 동안만 기록된다는 점을 분명히 알립니다(2026-11-12 대표 지시).
    위치 좌표를 서버로 보내지 않기 때문에(개인정보 보호) 다른 브라우저나 다른 앱을 쓰는 동안에는 이어서 기록할 수 없습니다. */
 function walkKeepNotice() {
+  if (window.DS_WALK_BG && window.DS_WALK_BG()) return;   /* 앱 1.1(2026-11-25)은 다른 앱으로 옮겨도 코스를 이어서 기록 — 이 안내가 맞지 않음 */
   openModal(`<div class="m-head"><div><h3>산책 코스 기록 안내</h3><div class="s">시작하기 전에 한 번만 확인해 주시길 바랍니다</div></div><button class="icon-btn x" data-act="close-modal">✕</button></div>
     <div class="m-body">
       <div class="alert a"><span class="ai">!</span><div><b>이 화면을 열어 둔 동안에만 코스가 기록됩니다.</b><br>다른 브라우저로 옮기거나, 다른 앱을 쓰거나, 이 페이지를 나가면 그 동안의 코스는 기록되지 않습니다.</div></div>

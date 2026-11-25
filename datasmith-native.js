@@ -8,7 +8,8 @@
 (function () {
   'use strict';
   if (window.DS_NATIVE || !/GalogApp\//.test(navigator.userAgent || '')) return;
-  function P(n) { try { return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins[n]) || null; } catch (e) { return null; } }
+  function P(n) { try { if (n === 'PushNotifications' && window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'android') return null;   /* 안드로이드 앱(1.1, 2026-11-25)은 푸시 열쇠(FCM)가 아직 없어 끔 — 기기 안 알림은 그대로 */
+    return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins[n]) || null; } catch (e) { return null; } }
   var last = 0;
   function tap(kind) {
     var h = P('Haptics'); if (!h) return; var now = Date.now(); if (now - last < 400) return; last = now;

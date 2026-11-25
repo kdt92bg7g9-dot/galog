@@ -1,3 +1,7 @@
+## v3.53.482 — Walk recording in the app (2026-11-25)
+
+- In the Galog app, once a walk starts, the route keeps recording even if you switch apps or the screen turns off (from the new app version). On Android, “Recording walk” shows in the notification bar meanwhile.
+
 ## v3.53.481 — A fresh welcome page (2026-11-25)
 
 - The Galog welcome page has a new look, showing how ledger, pets, and baby records come together as one home's day.

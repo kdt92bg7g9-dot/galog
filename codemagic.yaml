@@ -49,29 +49,33 @@ workflows:
         auth: integration
         submit_to_testflight: true
 
-  # 가록 안드로이드 앱(구글 플레이) — 2026-11-25 대표 「지금 하자」. 앱 코드는 scripts/android-twa(TWA).
+  # 가록 안드로이드 앱(구글 플레이) — 2026-11-25 대표 「지금 하자」 · 같은 날 「안드로이드도 같이」로 아이폰과 같은 Capacitor 앱(native/android)으로 바꿈
+  #   (산책 중 다른 앱으로 옮겨도 코스 기록 — 예전 크롬 창 방식 scripts/android-twa 는 되돌릴 때를 위해 그대로 둠).
   # 처음 한 번: User settings › Code signing identities › Android keystores 에 galog-upload.jks 올리기
   #   (Reference name galog_upload · 비밀번호 · 별칭 galog-upload — 열쇠는 저장소 · 채팅에 두지 않음)
-  # 결과: 서명된 galog-*.aab → 대표가 플레이 콘솔에 올림(저절로 올리지 않음)
+  # 결과: 서명된 galog-*.aab → 대표가 플레이 콘솔에 올림(저절로 올리지 않음). 빌드 번호 규칙은 예전과 같아(번호 + 100) 업데이트로 올라감.
   android-play:
     name: 가록 Android → 플레이용 앱 파일
-    max_build_duration: 30
+    max_build_duration: 40
     instance_type: mac_mini_m2
     triggering:
       events: []            # 저절로 돌지 않음 — 「Start new build」를 눌렀을 때만
     environment:
       android_signing:
         - galog_upload
-      java: 17
+      java: 21
+      node: 22
     scripts:
-      - name: Gradle 준비
+      - name: 앱 껍데기 준비
         script: |
-          curl -sSL -o /tmp/gradle.zip https://services.gradle.org/distributions/gradle-8.11.1-bin.zip
-          unzip -q /tmp/gradle.zip -d /tmp
+          cd native
+          npm ci
+          npx cap sync android
       - name: 앱 파일(aab) 만들기 · 서명
         script: |
-          cd scripts/android-twa
-          /tmp/gradle-8.11.1/bin/gradle --no-daemon :app:bundleRelease
+          cd native/android
+          chmod +x gradlew
+          ./gradlew --no-daemon :app:bundleRelease
           mkdir -p $CM_BUILD_DIR/out
           cp app/build/outputs/bundle/release/*.aab $CM_BUILD_DIR/out/galog-$((BUILD_NUMBER + 100)).aab
     artifacts:

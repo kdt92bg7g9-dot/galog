@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">가록</string>
+    <string name="title_activity_main">가록</string>
+    <string name="package_name">kr.galog.app</string>
+    <string name="custom_url_scheme">galog</string>
+    <string name="capacitor_background_geolocation_notification_icon">drawable/ic_notification</string>
+    <string name="capacitor_background_geolocation_notification_color">#B8452F</string>
+    <string name="capacitor_background_geolocation_notification_channel_name">산책 기록</string>
+</resources>
