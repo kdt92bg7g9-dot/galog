@@ -1,3 +1,6 @@
+## v3.53.487 (2026-11-26, 대표 「왜 타이머를 두 번 눌러야 시작돼」)
+- 앱(아이폰 · 안드로이드)에서 「산책 시작」을 한 번 누르면 시간은 가는데 화면이 「산책 시작」 그대로라 두 번 눌러야 했던 것. 원인: 앱 기본 연결의 콜백 방식 함수(BackgroundGeolocation.addWatcher)는 약속이 아니라 번호를 바로 돌려주는데 .then 을 붙여 오류로 멈춤 → render 전에 끊김. walkgps.js 가 두 경우 모두 받게, app.js 는 위치 쪽 오류가 나도 화면을 바꾸게. qa-crud pet_live 「앱 산책 시작 한 번에」(고치기 전 실패 확인). 사이트 배포만으로 앱에도 바로 반영.
+
 ## (앱만, 2026-11-25) 안드로이드: GPS · 터치 화면을 「필수 아님」으로
 - 산책 플러그인(background-geolocation)이 android.hardware.location.gps 를 필수로 적어, Play 비공개 테스트 102판에서 태블릿 2,400 · 크롬북 77 · TV 등 기기 2,702개가 빠진다는 오류. 앱 매니페스트에서 required=false 로 덮음(위치는 와이파이 · 통신망으로도 읽음). 사이트 변경 없음.
 - Play 업로드 열쇠: 처음 올린 열쇠(앱 포장 사이트 zip 의 signing.keystore, SHA1 E6:00…)가 등록돼 있었음. 열쇠 B(galog-upload.jks) 로 바꾸는 신청을 했다가 취소 — Codemagic 의 galog_upload 를 열쇠 A 로 바꿔야 함.

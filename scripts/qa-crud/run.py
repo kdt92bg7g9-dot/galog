@@ -294,6 +294,15 @@ def pet_live(pg):
     pg.evaluate("() => { var m = document.getElementById('wkMin'); if (m) m.value = '30'; }"); act('save-walk'); pg.wait_for_timeout(700); pg.evaluate("() => { try { closeModal(); } catch (e) {} }")
     ids = st('walks'); ok(S, '산책 직접 입력 → 기기에 남음', len(ids) == n0 + 1, '%s→%s' % (n0, len(ids)))
     if ids: act('walk-del', v=ids[-1]); pg.wait_for_timeout(600); ok(S, '산책 삭제 → 기기에서도 빠짐', len(st('walks')) == n0)
+    # 앱(네이티브) 산책 시작 한 번에 「산책 중」으로 — 콜백 방식 함수가 번호를 바로 돌려줘도 멈추지 않게(2026-11-25)
+    pg.evaluate("""() => { window.__bgw = 0; window.Capacitor = { isNativePlatform: () => true, Plugins: { BackgroundGeolocation: { addWatcher: (o, cb) => { window.__bgw++; return 'cb-1'; }, removeWatcher: () => Promise.resolve() } } };
+      try { localStorage.setItem('ds.walkgps.pref', 'on'); } catch (e) {} }""")
+    has_ws = pg.evaluate("() => !!(window.WalkGps && window.WalkGps.getPref && window.WalkGps.getPref())")
+    if has_ws:
+        act('walk-start'); pg.wait_for_timeout(600)
+        ok(S, '앱 산책 시작 한 번에 「산책 중」(콜백 번호 방식)', pg.evaluate("() => !!document.querySelector('[data-act=\"walk-stop\"]') && window.__bgw === 1"), pg.evaluate("() => String(window.__bgw)"))
+        pg.evaluate("() => { if (!window.confirm.__qa) { window.confirm = () => true; } }"); act('walk-cancel'); pg.wait_for_timeout(400)
+    pg.evaluate("() => { delete window.Capacitor; }")
     # 산책 종료 창 → 목욕 기록 → 저장하면 산책 종료 창으로 돌아옴(2026-11-25)
     n0 = len(st('walks')); act('add-walk'); pg.wait_for_timeout(500)
     pg.evaluate("() => { var m = document.getElementById('wkMin'); if (m) m.value = '20'; }"); act('save-walk'); pg.wait_for_timeout(700); pg.evaluate("() => { try { closeModal(); } catch (e) {} }")

@@ -1,3 +1,7 @@
+## v3.53.487 — Walk start fix (2026-11-26)
+
+- In the app, a single tap on “Start walk” now starts the walk right away.
+
 ## v3.53.486 — Getting home screen widgets ready (2026-11-25)
 
 - We prepared home screen widgets that can show today's numbers for Ledger, Pets, and Baby. You'll be able to use them in the next app update.

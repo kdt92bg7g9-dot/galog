@@ -86,11 +86,19 @@
     var bg = BG();
     if (bg) {
       T.id = 'bg'; T.bid = 'pending';
-      bg.addWatcher({ backgroundTitle: '가록 · 산책 기록 중', backgroundMessage: '산책을 마치면 위치를 더 읽지 않습니다', requestPermissions: true, stale: false, distanceFilter: 5 }, function (loc, err) {
+      var cb = function (loc, err) {
         if (err) { if (err.code === 'NOT_AUTHORIZED') onErr({ code: 1 }); return; }
         if (!loc) return;
         onPos({ coords: { latitude: loc.latitude, longitude: loc.longitude, accuracy: loc.accuracy }, timestamp: loc.time || Date.now() });
-      }).then(function (id) { if (T.bid === 'pending') T.bid = id; else { try { bg.removeWatcher({ id: id }); } catch (e) {} } }, function () { T.nobg = true; T.bid = null; T.id = null; T.on = false; watch(); });
+      };
+      /* 앱의 기본 연결은 「콜백 방식」 함수에서 약속(Promise)이 아니라 번호를 바로 돌려준다 — 예전처럼 .then 을 붙이면 오류로 멈춰
+         첫 「산책 시작」이 화면에 안 나타나고 두 번 눌러야 했다(2026-11-25 대표 「왜 두 번 눌러야 시작돼」) */
+      var gotId = function (id) { if (T.bid === 'pending') T.bid = id; else { try { bg.removeWatcher({ id: id }); } catch (e) {} } };
+      var fallback = function () { T.nobg = true; T.bid = null; T.id = null; T.on = false; watch(); };
+      try {
+        var r = bg.addWatcher({ backgroundTitle: '가록 · 산책 기록 중', backgroundMessage: '산책을 마치면 위치를 더 읽지 않습니다', requestPermissions: true, stale: false, distanceFilter: 5 }, cb);
+        if (r && typeof r.then === 'function') r.then(gotId, fallback); else if (r != null) gotId(r); else fallback();
+      } catch (e) { fallback(); }
       return;
     }
     T.id = navigator.geolocation.watchPosition(onPos, onErr, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });

@@ -4974,7 +4974,7 @@ document.addEventListener('click', (e) => {
       const aty = el.dataset.v || '기타';
       const goA = (useGps) => {
         S.actActive = { id: uid(), type: aty, start: new Date().toISOString(), gps: !!(useGps && window.WalkGps) };
-        if (S.actActive.gps) { window.WalkGps.start(); try { if (window.DS_WAKE) DS_WAKE.keep(function () { return !!(S.actActive && S.actActive.gps); }); } catch (e) {} }
+        if (S.actActive.gps) { try { window.WalkGps.start(); } catch (e) {} try { if (window.DS_WAKE) DS_WAKE.keep(function () { return !!(S.actActive && S.actActive.gps); }); } catch (e) {} }
         try { closeSheet(); closeModal(); } catch (e) {} save(); actTab = 'out'; S.route = 'activity'; render(); toast(aty + ' 시작' + (S.actActive.gps ? ' · 위치 기록 중' : '') + ' — 돌아오면 「끝내기」를 누르시길 바랍니다');
       };
       if (window.WalkGps && !(S.walkActive && S.walkActive.gps)) window.WalkGps.ask(goA, '외부 활동'); else goA(false);
@@ -5077,7 +5077,7 @@ document.addEventListener('click', (e) => {
         try { if (window.WalkMulti && WalkMulti.defaults && Array.isArray(S.pets) && S.pets.length >= 2) S.walkActive.petIds = WalkMulti.defaults(); } catch (e) {}
         const pw = window.__partyWalk; window.__partyWalk = null;
         if (pw) { S.walkActive.party = { id: pw.id, title: pw.title }; if (pw.petIds && pw.petIds.length) S.walkActive.petIds = pw.petIds; }
-        if (useGps && window.WalkGps) window.WalkGps.start();
+        if (useGps && window.WalkGps) { try { window.WalkGps.start(); } catch (e) { console.warn('walkgps', e); } }   /* 위치 쪽 오류가 나도 화면은 「산책 중」으로 바뀌게 */
         closeSheet(); S.route = 'activity'; actTab = 'walk'; render(); toast(useGps ? '산책을 시작합니다 · 위치 기록 중' : '산책을 시작합니다');
         if (useGps) setTimeout(() => { try { walkKeepNotice(); } catch (e) {} }, 600);
       };
