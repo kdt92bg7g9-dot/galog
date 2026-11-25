@@ -2558,6 +2558,8 @@
     if (sb0) { sb0.innerHTML = showBar ? TOPBAR : ''; sb0.hidden = !showBar; }
     $('view').innerHTML = v;
     $('fab').hidden = S.view !== 'dash';
+    /* 홈(한눈에 보기)에서는 로고도 「家 | 홈.」(2026-11-25 대표 「홈은 로고도 홈이어야」) */
+    try { var nm = document.querySelector('#svBtn .gl-nm'), gl = document.querySelector('#svBtn .glogo'), home = S.view === 'glance'; if (nm) nm.textContent = home ? '홈' : '장부'; if (gl) gl.style.setProperty('--gl-c', home ? '#2B2622' : ''); document.documentElement.setAttribute('data-gl-home', home ? '1' : '0'); $('svBtn').setAttribute('aria-label', (home ? '홈' : '장부') + ' — 다른 서비스로 바꾸기'); } catch (e) {}
   }
 
   /* ---------- 남은 돈 정리(2026-11-24 대표 지시 「수입과 지출에 차액이 있으면 나머지를 어떻게 할지 묻기 — 현금 · 투자 등. 그 뒤 지출이 생기면 현금에서 뺄지 묻고, 「다음부터 묻지 않기」 · 설정에서 바꾸기」) ----------
