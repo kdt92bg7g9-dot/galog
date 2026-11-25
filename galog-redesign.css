@@ -292,3 +292,6 @@ html[data-ds-service="pet"] .row.wrap{padding-left:0!important;padding-right:0!i
 /* 한눈에 보기(2026-11-25) */
 .opt.gsw-glance{margin-bottom:6px;background:color-mix(in srgb,#2B2622 5%,var(--u-surf))!important}
 .gl-h{display:flex;flex-direction:column;gap:2px;padding:6px 2px 2px}.gl-h b{font-size:22px;letter-spacing:-.03em}
+/* 성분 분석: 문구 · 원재료 입력 칸 글씨가 주변보다 크게 보이던 것(입력 칸 공통 16px 규칙) — 주변 글씨에 맞춤(2026-11-25 대표) */
+html #view .sg-prompt textarea#scanAiPrompt{font-size:13px!important;line-height:1.6!important}
+html #view textarea#ingText{font-size:14px!important;line-height:1.65!important}
