@@ -1,3 +1,7 @@
+## v3.53.495 — Help update (2026-11-26)
+
+- Added how to use “View all” to the vaccination help (?) in Pets and Baby.
+
 ## v3.53.494 — Cleaner home (2026-11-26)
 
 - Removed the Ledger menu bar from the top of the home screen for a cleaner look.
