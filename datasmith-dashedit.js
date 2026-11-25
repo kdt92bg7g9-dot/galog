@@ -70,10 +70,11 @@
     var w = document.createElement('div'); w.id = 'gde-ed'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', '대시보드 편집');
     function draw() {
       w.innerHTML = '<div class="gde-bg" data-gde-x="1"></div><div class="gde-card"><div class="gde-h"><b>대시보드 편집</b><button type="button" class="gde-x" data-gde-x="1" aria-label="닫기">✕</button></div>'
-        + '<p class="gde-s">한 줄 기록 · 자주 찾는은 맨 위에 고정됩니다. 카드를 숨겨도 기록은 그대로입니다. 이 기기에 저장됩니다.</p><div class="gde-list">'
+        + '<p class="gde-s">줄을 꾹 누른 채 위아래로 옮겨 순서를 바꿉니다. 카드를 숨겨도 기록은 그대로이며, 이 기기에 저장됩니다.</p><div class="gde-list">'
         + ord.map(function (k, i) { var on = hid.indexOf(k) < 0;
-          return '<div class="gde-row' + (on ? '' : ' off') + '"><button type="button" class="gde-sw" role="switch" aria-checked="' + on + '" data-gde-tg="' + esc(k) + '" aria-label="' + esc(k) + (on ? ' 숨기기' : ' 보이기') + '"><i></i></button><span>' + esc(k) + '</span>'
-            + '<button type="button" class="gde-mv" data-gde-up="' + i + '" aria-label="' + esc(k) + ' 위로"' + (i ? '' : ' disabled') + '>▲</button><button type="button" class="gde-mv" data-gde-dn="' + i + '" aria-label="' + esc(k) + ' 아래로"' + (i < ord.length - 1 ? '' : ' disabled') + '>▼</button></div>'; }).join('')
+          return '<div class="gde-row' + (on ? '' : ' off') + '" data-gk="' + esc(k) + '"><button type="button" class="gde-sw" role="switch" aria-checked="' + on + '" data-gde-tg="' + esc(k) + '" aria-label="' + esc(k) + (on ? ' 숨기기' : ' 보이기') + '"><i></i></button><span>' + esc(k) + '</span>'
+            + '<button type="button" class="gde-mv gde-sr" data-gde-up="' + i + '" aria-label="' + esc(k) + ' 위로"' + (i ? '' : ' disabled') + '>▲</button><button type="button" class="gde-mv gde-sr" data-gde-dn="' + i + '" aria-label="' + esc(k) + ' 아래로"' + (i < ord.length - 1 ? '' : ' disabled') + '>▼</button>'
+            + '<span class="gde-grip" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 8h14M5 12h14M5 16h14"/></svg></span></div>'; }).join('')
         + '</div><div class="gde-f"><button type="button" class="gde-r" data-gde-reset="1">처음 구성으로</button><button type="button" class="gde-ok" data-gde-save="1">저장</button></div></div>';
     }
     w.addEventListener('click', function (e) {
@@ -86,6 +87,29 @@
       if (u != null) { var a = +u; if (a > 0) { var x = ord[a - 1]; ord[a - 1] = ord[a]; ord[a] = x; } draw(); return; }
       if (d != null) { var z = +d; if (z < ord.length - 1) { var y = ord[z + 1]; ord[z + 1] = ord[z]; ord[z] = y; } draw(); return; }
     });
+    /* 꾹 눌러 위아래로 옮기기(2026-11-25 대표 「화살표 대신 꾹 눌러서 위아래 배치」) — 화살표는 화면 읽기 · 키보드용으로 숨겨 둠 */
+    var D = null, T = null, sx = 0, sy = 0, eat = false;
+    function rws() { return [].slice.call(w.querySelectorAll('.gde-list > .gde-row')); }
+    function dEnd(ok) { clearTimeout(T); T = null; if (!D) return; var d = D; D = null; d.row.classList.remove('gde-drag'); d.row.style.transform = ''; if (ok) { ord = rws().map(function (r) { return r.getAttribute('data-gk'); }); } draw(); }
+    w.addEventListener('pointerdown', function (e) {
+      var row = e.target.closest && e.target.closest('.gde-row'); if (!row || e.button > 0 || e.target.closest('.gde-sw')) return;
+      sx = e.clientX; sy = e.clientY; clearTimeout(T);
+      T = setTimeout(function () { D = { row: row, y0: sy }; row.classList.add('gde-drag'); eat = true; try { navigator.vibrate && navigator.vibrate(12); } catch (x) {} }, e.target.closest('.gde-grip') ? 120 : 350);
+    });
+    w.addEventListener('pointermove', function (e) {
+      if (T && !D && (Math.abs(e.clientX - sx) > 8 || Math.abs(e.clientY - sy) > 8)) { clearTimeout(T); T = null; return; }
+      if (!D) return; e.preventDefault();
+      var R = rws(), i = R.indexOf(D.row), L = D.row.parentNode; D.row.style.transform = 'translateY(' + (e.clientY - D.y0) + 'px)';
+      var r = D.row.getBoundingClientRect(), mid = r.top + r.height / 2, pv = R[i - 1], nx = R[i + 1];
+      if (pv) { var pr = pv.getBoundingClientRect(); if (mid < pr.top + pr.height / 2) { L.insertBefore(D.row, pv); D.y0 -= pr.height; } }
+      if (nx) { var nr = nx.getBoundingClientRect(); if (mid > nr.top + nr.height / 2) { L.insertBefore(nx, D.row); D.y0 += nr.height; } }
+      D.row.style.transform = 'translateY(' + (e.clientY - D.y0) + 'px)';
+    });
+    w.addEventListener('touchmove', function (e) { if (D) e.preventDefault(); }, { passive: false });
+    w.addEventListener('pointerup', function () { if (T && !D) { clearTimeout(T); T = null; } dEnd(true); if (eat) setTimeout(function () { eat = false; }, 80); });
+    w.addEventListener('pointercancel', function () { dEnd(false); });
+    w.addEventListener('contextmenu', function (e) { if (e.target.closest && e.target.closest('.gde-row')) e.preventDefault(); });
+    w.addEventListener('click', function (e) { if (eat) { eat = false; e.preventDefault(); e.stopPropagation(); } }, true);
     draw(); document.body.appendChild(w);
   }
   /* 저장 · 되돌리기 뒤: 서비스가 다시 그리게 하고(순서를 처음부터), 그 뒤 적용 */

@@ -122,15 +122,15 @@ window.DS_PET_HEALTH = (function () {
   /* ---------- 차트 (SVG · 실측값만) ---------- */
   function lineChart(pts, unit, color) {
     if (!pts || pts.length < 2) return `<div class="h-empty">기록이 적어서 그래프를 그리지 않았습니다. 실측 기록이 2회 이상 쌓이면 보여 드립니다.</div>`;
-    const W = 640, Hh = 180, P = 28;
+    const W = 360, Hh = 170, P = 24;   /* 2026-11-25 대표 「통계 아래 시각화」: 휴대폰에서 글자가 읽히는 크기 */
     const ys = pts.map(p => p.y), ymin = Math.min(...ys), ymax = Math.max(...ys), span = (ymax - ymin) || 1;
     const X = i => P + i * (W - P * 2) / (pts.length - 1);
     const Y = v => Hh - P - (v - ymin) / span * (Hh - P * 2);
     const poly = pts.map((p, i) => `${X(i).toFixed(1)},${Y(p.y).toFixed(1)}`).join(' ');
     return `<svg viewBox="0 0 ${W} ${Hh}" style="width:100%;height:auto;display:block">
       <line x1="${P}" y1="${Hh - P}" x2="${W - P}" y2="${Hh - P}" stroke="#D8E0DA" stroke-width="1"/>
-      ${pts.map((p, i) => `<circle cx="${X(i)}" cy="${Y(p.y)}" r="3.2" fill="${color || '#A8432F'}"/><text x="${X(i)}" y="${Y(p.y) - 9}" font-size="10" text-anchor="middle" fill="#42544E">${p.label || p.y}</text>${i % Math.ceil(pts.length / 6) === 0 || i === pts.length - 1 ? `<text x="${X(i)}" y="${Hh - 8}" font-size="9.5" text-anchor="middle" fill="#8A9A93">${p.x.slice(5)}</text>` : ''}`).join('')}
-      <polyline points="${poly}" fill="none" stroke="${color || '#A8432F'}" stroke-width="1.6"/>
+      ${pts.map((p, i) => `<circle cx="${X(i)}" cy="${Y(p.y)}" r="4" fill="${color || '#A8432F'}"/><text x="${X(i)}" y="${Y(p.y) - 10}" font-size="11.5" font-weight="700" text-anchor="middle" fill="var(--u-ink2,#3D362E)">${p.label || p.y}</text>${i % Math.ceil(pts.length / 6) === 0 || i === pts.length - 1 ? `<text x="${X(i)}" y="${Hh - 8}" font-size="10.5" text-anchor="middle" fill="var(--u-mid,#6B6359)">${p.x.slice(5).replace('-', '.')}</text>` : ''}`).join('')}
+      <polygon points="${X(0).toFixed(1)},${Hh - P} ${poly} ${X(pts.length - 1).toFixed(1)},${Hh - P}" fill="${color || '#A8432F'}" opacity=".1"/><polyline points="${poly}" fill="none" stroke="${color || '#A8432F'}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
     </svg>`;
   }
   function barChart(data, unit) {
@@ -275,6 +275,22 @@ window.DS_PET_HEALTH = (function () {
       <button class="btn btn-primary" style="flex:1" data-act="h-save-utest" data-v="${editId || ''}">저장</button></div>`, true);
   }
 
+
+  /* 통계 맨 위 네 칸(2026-11-25 대표 「반려동물 통계 아래쪽 시각화」): 아이콘 칸 · 큰 숫자 · 작은 그림(7일 점 · 몸무게 흐름) — 누르면 그 기록으로 */
+  function grTiles(w, wst, pst, pe, wm, wmPrev, series) {
+    const dif = wm.n && wmPrev.n ? wm.min - wmPrev.min : null;
+    const chip = (t, c) => `<em class="gk-chip" style="--c:${c}">${t}</em>`;
+    const dots = (list, k) => { let o = ''; for (let i = 6; i >= 0; i--) { const d = dts(ago(i).toISOString()), n = list.filter(x => dts(x[k]) === d).length; o += `<i class="${n ? 'on' : ''}" title="${n}"></i>`; } return `<span class="gk-dots">${o}</span>`; };
+    const spark = () => { const p = series.slice(-6); if (p.length < 2) return ''; const ys = p.map(x => x.y), mn = Math.min(...ys), mx = Math.max(...ys), sp = (mx - mn) || 1; return `<svg class="gk-sp" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="${p.map((x, i) => (i * 100 / (p.length - 1)).toFixed(1) + ',' + (24 - (x.y - mn) / sp * 20).toFixed(1)).join(' ')}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`; };
+    const T = (c, ic, k, v, u, sub, extra, go) => `<button type="button" class="gk" style="--c:${c}" data-act="route" data-v="${go}"><span class="gk-h"><span class="gk-ic">${GR.icon(ic, 17)}</span><span class="gk-k">${k}</span></span><b class="gk-v">${v}<small>${u}</small></b><span class="gk-s">${sub}</span>${extra}</button>`;
+    return `<div class="gk4">`
+      + T('#4F7A5A', 'walk', '산책 · ' + (PERIOD === 0 ? '전체' : PERIOD + '일'), w.n ? w.min : '0', '분', w.n ? `${w.n}회 · ${w.km.toFixed(1)}km` : '기록 없음', dif === null ? dots(S.walks || [], 'start') : chip((dif >= 0 ? '▲ ' : '▼ ') + Math.abs(dif) + '분 · 전주 대비', dif >= 0 ? '#4F7A5A' : '#B7862C'), 'activity')
+      + T('#3C5A73', 'ruler', '몸무게', wst.cur ? wst.cur.kg : '—', wst.cur ? 'kg' : '', wst.delta !== null ? `이전 ${wst.prev.kg}kg 대비 ${wst.delta > 0 ? '+' : ''}${wst.delta}kg` : '실측 2회부터 비교', spark(), 'health')
+      + T('#8A5A3C', 'paw', '대변 · 7일', pst.n7, '회', pst.last ? shapeOf(pst.last.shape).t : '기록 없음', pst.softRun >= 2 ? chip('무른 변 반복', '#B5473A') : pst.hardRun >= 2 ? chip('딱딱한 변 반복', '#B7862C') : dots(S.poops || [], 'ts'), 'excreta')
+      + T('#B7862C', 'drop', '소변 · pH', pe.phCur ? pe.phCur.ph : '—', pe.phCur ? 'pH' : '', pe.last ? esc([pe.last.color, pe.last.status].filter(Boolean).join(' · ')) : '기록 없음', pe.phCur && pe.phPrev ? chip('이전 ' + pe.phPrev.ph, '#B7862C') : dots(S.pees || [], 'ts'), 'excreta')
+      + `</div>`;
+  }
+
   /* ---------- 상세 보고서 ---------- */
   function viewReport() {
     const days = PERIOD === 0 ? 0 : PERIOD;
@@ -298,7 +314,7 @@ window.DS_PET_HEALTH = (function () {
         <button class="btn btn-primary" data-act="h-add-menu">＋ 기록 추가</button>
       </div></div>
 
-    <div class="card h-card" style="margin-top:12px"><div class="h-grid">
+    ${window.GR ? grTiles(w, wst, pst, pe, wm, wmPrev, series) : `<div class="card h-card" style="margin-top:12px"><div class="h-grid">
       <div class="h-cell"><div class="k">활동량 (${PERIOD === 0 ? '전체' : '최근 ' + PERIOD + '일'})</div><div class="v">${w.n ? `${w.n}회 · ${w.min}분 · ${w.km.toFixed(1)}km` : '아직 기록이 없습니다'}</div>
         <div class="tiny" style="color:var(--ink-3);margin-top:4px">${wm.n && wmPrev.n ? (wm.min > wmPrev.min ? '이전 주보다 산책 시간이 증가했습니다.' : wm.min < wmPrev.min ? '이전 주보다 산책 시간이 줄었습니다.' : '이전 주와 비슷합니다.') : ''}</div></div>
       <div class="h-cell"><div class="k">몸무게</div><div class="v">${wst.cur ? `${wst.cur.kg}kg` : '아직 기록이 없습니다'}</div>
@@ -307,7 +323,7 @@ window.DS_PET_HEALTH = (function () {
         <div class="tiny" style="color:var(--ink-3);margin-top:4px">${pst.softRun >= 2 ? '무른 변이 반복되고 있습니다' : pst.hardRun >= 2 ? '딱딱한 변이 반복되고 있습니다' : '형태가 비교적 일정하게 유지되고 있습니다'}</div></div>
       <div class="h-cell"><div class="k">소변 · pH</div><div class="v">${pe.last ? `${esc(pe.last.color || '')} · ${esc(pe.last.status || '')}` : '아직 기록이 없습니다'}</div>
         <div class="tiny" style="color:var(--ink-3);margin-top:4px">${pe.phCur ? `최근 pH ${pe.phCur.ph}${pe.phPrev ? ` · 이전 ${pe.phPrev.ph}` : ''} (${dts(pe.phCur.ts)})` : 'pH 측정 기록이 없습니다'}</div></div>
-    </div></div>
+    </div></div>`}
 
     <div class="sec-head" id="h-flow" style="scroll-margin-top:70px" data-ds-new="2026-11-21"><h2>기록으로 본 흐름</h2><span class="rule"></span></div>
     ${window.DS_SIGNALS ? DS_SIGNALS.cardHtml('pet', window.PetInsight ? '<div style="margin-top:12px">' + PetInsight.html() + '</div>' : '') : ''}
@@ -322,7 +338,7 @@ window.DS_PET_HEALTH = (function () {
     <div class="card">${lineChart(phPts, 'pH', '#42544E')}</div>
 
     <div class="sec-head"><h2>건강 인사이트</h2><span class="rule"></span></div>
-    <div class="card h-card h-ins">${ins.map(i => `<div class="alert ${i.t === 'r' ? 'r' : i.t === 'a' ? 'a' : i.t === 'g' ? 'g' : 'n'}" style="margin-bottom:8px"><span class="ai">${i.t === 'r' ? '▲' : i.t === 'a' ? '!' : 'i'}</span><div>${esc(i.m)}</div></div>`).join('') || '<div class="h-empty">기록이 더 쌓이면 건강 분석을 보여 드립니다.</div>'}
+    <div class="card h-card h-ins">${window.GR && ins.length ? GR.ins(ins.map(i => ({ t: i.m, c: { r: '#B5473A', a: '#B7862C', g: '#4F7A5A' }[i.t] || '#3C5A73', i: /산책|활동/.test(i.m) ? 'walk' : /몸무게|체중/.test(i.m) ? 'ruler' : /소변|pH/.test(i.m) ? 'drop' : /대변|배변/.test(i.m) ? 'paw' : /급여|사료|칼로리/.test(i.m) ? 'bowl' : /약|투약/.test(i.m) ? 'pill' : 'heart', attrs: 'data-act="route" data-v="' + (/산책|활동/.test(i.m) ? 'activity' : /대변|배변|소변|pH/.test(i.m) ? 'excreta' : 'health') + '"' }))) : ins.map(i => `<div class="alert ${i.t === 'r' ? 'r' : i.t === 'a' ? 'a' : i.t === 'g' ? 'g' : 'n'}" style="margin-bottom:8px"><span class="ai">${i.t === 'r' ? '▲' : i.t === 'a' ? '!' : 'i'}</span><div>${esc(i.m)}</div></div>`).join('') || '<div class="h-empty">기록이 더 쌓이면 건강 분석을 보여 드립니다.</div>'}
       <div class="tiny" style="color:var(--ink-3);margin-top:6px">${esc(DISCLAIMER)} 품종·나이·체형 정보가 부족해서 적정 체중이나 비만인지는 판단하지 않습니다.</div></div>
     <p class="tiny" style="color:var(--ink-3);margin:14px 2px 0">대변 · 소변 · pH 기록 목록은 <button class="linkbtn" data-act="route" data-v="excreta">기록 › 배변 기록</button>에서 고치고 지웁니다.</p>`;
   }

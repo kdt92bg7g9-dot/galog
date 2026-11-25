@@ -418,7 +418,7 @@ window.DS_PET_INTAKE = (function () {
         : '<div class="empty" style="padding:22px"><p>칼로리가 계산된 급여 기록이 없습니다.</p></div>') +
         ((sameN || unlinked.length) ? '<div style="border-top:2px solid var(--line)">' +
           (sameN ? '<div class="act-row"><div class="act-ic">' + petIc('kcal') + '</div><div style="flex:1"><div style="font-size:13px;font-weight:600">등록한 사료와 이름이 같은 기록 ' + sameN + '개</div><div class="tiny" style="color:var(--ink-3)">사료를 등록하기 전에 남긴 기록입니다</div></div><span class="mi-acts"><button class="linkbtn" data-iact="l-linkall" data-ds-new="2026-11-23">한 번에 연결</button></span></div>' : '') +
-          unlinked.map((x) => '<div class="act-row"><div class="act-ic">' + petIc('unknown') + '</div><div style="flex:1"><div style="font-size:13px;font-weight:600">' + esc(x.l.name) + '</div><div class="tiny" style="color:var(--ink-3)">' + (x.n > 1 ? '기록 ' + x.n + '번 · 최근 ' + esc(fmtLong(x.l.ts)) : esc(fmtLong(x.l.ts)) + ' · ' + x.l.amount + 'g') + '</div></div><span class="mi-acts"><button class="linkbtn" data-iact="f-fromlog" data-v="' + x.l.id + '">사료로 등록</button><button class="linkbtn" data-iact="l-attach" data-v="' + x.l.id + '">사료 연결</button></span></div>').join('') + '</div>' : '') + '</div>' +
+          unlinked.map((x) => '<div class="act-row"><div class="act-ic">' + petIc('unknown') + '</div><div style="flex:1"><div style="font-size:13px;font-weight:600">' + esc(x.l.name) + '</div><div class="tiny" style="color:var(--ink-3)">' + (x.n > 1 ? '기록 ' + x.n + '번 · 최근 ' + esc(fmtLong(x.l.ts)) : esc(fmtLong(x.l.ts)) + ' · ' + x.l.amount + 'g') + '</div></div><span class="mi-acts"><button class="linkbtn" data-iact="f-fromlog" data-v="' + x.l.id + '">사료/간식 등록</button><button class="linkbtn" data-iact="l-attach" data-v="' + x.l.id + '">사료/간식 연결</button></span></div>').join('') + '</div>' : '') + '</div>' +
       '<div class="sec-head"><h2>사료 목록</h2><span class="rule"></span><span class="side"><button class="linkbtn" data-iact="f-add">＋ 추가</button></span></div>' +
       '<div class="card mi-list">' + (foods().length ? foods().map((f) =>
         '<div class="act-row"><div class="act-ic">' + petIc('food') + '</div><div style="flex:1"><div style="font-size:13px;font-weight:600">' + esc(f.name) + (f.maker ? ' <span class="tiny" style="color:var(--ink-3)">· ' + esc(f.maker) + '</span>' : '') + '</div><div class="tiny" style="color:var(--ink-3)">' + esc(f.type || '') + ' · 총 ' + f.totalG + 'g / ' + f.totalKcal + 'kcal → <b>1g당 ' + f.perG + 'kcal</b>' + (f.moisture != null && f.moisture !== '' ? ' · 수분 ' + f.moisture + '%' : '') + '</div></div><button class="linkbtn" data-iact="f-edit" data-v="' + f.id + '">수정</button><button class="linkbtn" data-iact="f-del" data-v="' + f.id + '">삭제</button></div>').join('')
@@ -449,14 +449,14 @@ window.DS_PET_INTAKE = (function () {
       '<div class="tiny" style="margin-top:8px;color:var(--ink-3)">하루에 여러 번 나눠 기록하면 자동으로 합쳐집니다. 재지 않은 양은 임의로 채우지 않습니다.</div>' +
       '<div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn btn-line btn-sm" data-iact="close">취소</button><button class="btn btn-primary btn-sm" data-iact="w-save" data-v="' + (e ? e.id : '') + '">저장</button></div>');
   }
-  /* 급여 기록에서 「사료로 등록」(2026-11-23 대표 「먼저 기록해 둔 걸 사료로 전환하는 단추」): 그 기록의 이름 · 제조사 · 원재료를 채우고, 이름에 적힌 무게(예: 1.3kg)는 총중량으로 */
+  /* 급여 기록에서 「사료/간식 등록」(2026-11-23 대표 「먼저 기록해 둔 걸 사료로 전환하는 단추」): 그 기록의 이름 · 제조사 · 원재료를 채우고, 이름에 적힌 무게(예: 1.3kg)는 총중량으로 */
   let fromLog = null;
   function sameLogs(name) { return (S.logs || []).filter((l) => String(l.name || '').trim() === String(name || '').trim() && !l.foodId); }
   function foodFromLog(logId) {
     const l = (S.logs || []).filter((x) => x.id === logId)[0];
     if (!l) return;
     const ex = foods().filter((f) => String(f.name || '').trim() === String(l.name || '').trim())[0];
-    if (ex) { toast('같은 이름의 사료가 이미 있습니다. 「사료 연결」로 이어 주시길 바랍니다'); attachModal(logId); return; }
+    if (ex) { toast('같은 이름의 사료가 이미 있습니다. 「사료/간식 연결」로 이어 주시길 바랍니다'); attachModal(logId); return; }
     const m = String(l.name || '').match(/(\d+(?:[.,]\d+)?)\s*(kg|g)\b/i);
     const g = m ? Math.round(Number(m[1].replace(',', '.')) * (/kg/i.test(m[2]) ? 1000 : 1)) : 0;
     fromLog = { name: String(l.name || '').trim(), maker: l.brand || '', totalG: g, ingredients: l.ingredients || '', type: l.type === '습식' ? '습식' : l.type === '간식' ? '간식' : '건식' };
@@ -486,7 +486,7 @@ window.DS_PET_INTAKE = (function () {
     if (!l) return;
     if (!foods().length) { toast('먼저 사료를 등록해 주시길 바랍니다'); foodModal(); return; }
     openStd('' +
-      '<h3 style="font-size:15px;font-weight:700">사료 연결 · 칼로리 계산</h3>' +
+      '<h3 style="font-size:15px;font-weight:700">사료/간식 연결 · 칼로리 계산</h3>' +
       '<div class="tiny" style="margin-top:6px;color:var(--ink-3)">' + esc(fmtLong(l.ts)) + ' · ' + esc(l.name) + '</div>' +
       '<div class="field" style="margin-top:10px"><label>사료</label><select class="input" id="ia-food">' + foods().map((f) => '<option value="' + f.id + '">' + esc(f.name) + ' (1g당 ' + f.perG + 'kcal)</option>').join('') + '</select></div>' +
       '<div class="field" style="margin-top:10px"><label>급여량 (g)</label><input class="input" id="ia-g" type="number" min="1" inputmode="numeric" value="' + (l.unit === 'g' && l.amount > 0 ? l.amount : '') + '"></div>' +
@@ -543,7 +543,7 @@ window.DS_PET_INTAKE = (function () {
       if (fromLog && lk && lk.checked) sameLogs(fromLog.name).forEach((l) => { if (l.unit === 'g' && l.amount > 0) { l.foodId = nf.id; l.grams = l.amount; l.perG = nf.perG; l.kcal = kcalFor(l.amount, nf.perG); nl++; } });
     }
     fromLog = null;
-    save(); closeModal(); render(); toast(nl ? '사료로 등록하고 급여 기록 ' + nl + '개의 칼로리를 계산했습니다' : '사료 정보를 저장했습니다. 지난 기록의 계산값은 그대로입니다');
+    save(); closeModal(); render(); toast(nl ? '사료/간식으로 등록하고 급여 기록 ' + nl + '개의 칼로리를 계산했습니다' : '사료 정보를 저장했습니다. 지난 기록의 계산값은 그대로입니다');
   }
   function saveAttach(logId) {
     const l = (S.logs || []).filter((x) => x.id === logId)[0];

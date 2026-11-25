@@ -377,8 +377,8 @@
   }
   function plansBlock(sp) {
     var ps = plansOf(sp);
-    return pinvBox() + '<div class="row" style="margin-top:2px"><b style="font-size:15px">계획</b><button type="button" class="lnk" data-newplan="1">새 계획</button></div>'
-      + (ps.length ? '<div class="grid2">' + ps.slice(0, 6).map(planTile).join('') + '</div>' : '<span class="sub">이 공간의 계획이 없습니다. 「새 계획」으로 만들 수 있습니다.</span>');
+    return pinvBox() + '<div class="plansb" data-fold-label="계획" style="display:flex;flex-direction:column;gap:10px"><div class="row" style="margin-top:2px"><b style="font-size:15px">계획</b><button type="button" class="lnk" data-newplan="1">새 계획</button></div>'
+      + (ps.length ? '<div class="grid2">' + ps.slice(0, 6).map(planTile).join('') + '</div>' : '<span class="sub">이 공간의 계획이 없습니다. 「새 계획」으로 만들 수 있습니다.</span>') + '</div>';
   }
   function giveTile() {
     var n = X.env.filter(function (r) { return r.event_date >= TODAY; }).length, b = giveBalance();

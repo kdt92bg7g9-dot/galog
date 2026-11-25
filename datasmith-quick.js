@@ -96,7 +96,7 @@
             var all = g[2].concat(g[3] || []).filter(function (k) { return byKey[k]; });
             if (!all.length) return '';
             return '<div class="dsq-g"><div class="dsq-gh"><i style="background:' + g[1] + '"></i>' + esc(g[0]) + '</div><div class="dsq-c">'
-              + all.map(function (k) { var i = P4.indexOf(k), on = i >= 0; return '<button type="button" class="dsq-o' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-q4="' + esc(k) + '">' + (on ? (i + 1) + ' · ' : '') + esc(lab(byKey[k])) + '</button>'; }).join('')
+              + all.map(function (k) { var i = P4.indexOf(k), on = i >= 0; return '<button type="button" class="dsq-o' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-q4="' + esc(k) + '">' + (on ? '<i class="dsq-n" aria-label="' + (i + 1) + '번째">' + (i + 1) + '</i>' : '') + esc(lab(byKey[k])) + '</button>'; }).join('')
               + '</div></div>';
           }).join('')
           + '<div class="dsq-f"><button type="button" class="dsq-r" data-qreset="1">처음대로</button><button type="button" class="dsq-ok" data-qok="1">저장</button></div></div>' : '')

@@ -53,10 +53,12 @@
     var vals = []; for (var d = 1; d <= days; d++) vals.push(count(ym + '-' + String(d).padStart(2, '0')) || 0);
     var mx = Math.max.apply(null, vals.concat([1])), cells = '';
     for (var i = 0; i < lead; i++) cells += '<i style="visibility:hidden" aria-hidden="true"></i>';
-    vals.forEach(function (v, k) { var day = ym + '-' + String(k + 1).padStart(2, '0'), op = v ? (0.22 + 0.78 * v / mx) : 0.07;
-      cells += '<button type="button" aria-label="' + (k + 1) + '일 기록 ' + v + '건"' + (attrsOf ? ' ' + attrsOf(day) : '') + ' style="opacity:' + op.toFixed(2) + '"></button>'; });
-    return '<div class="card gr-card"><div class="gr-sec"><b>' + esc(title) + '</b><span>진할수록 많음</span></div><div class="gr-heat" style="--c:' + color + '">'
-      + ['월', '화', '수', '목', '금', '토', '일'].map(function (w) { return '<i class="w">' + w + '</i>'; }).join('') + cells + '</div></div>';
+    vals.forEach(function (v, k) { var day = ym + '-' + String(k + 1).padStart(2, '0'), op = v ? Math.round(22 + 78 * v / mx) : 0;
+      cells += '<button type="button" class="' + (op >= 55 ? 'hi' : v ? 'lo' : 'no') + '" aria-label="' + (k + 1) + '일 기록 ' + v + '건"' + (attrsOf ? ' ' + attrsOf(day) : '') + ' style="--o:' + op + '%">' + (k + 1) + '</button>'; });
+    /* 2026-11-25 대표 「끄트머리에 있다」: 달력은 가운데 알맞은 크기로, 범례는 달력 바로 아래 「적음 ▢▢▢ 많음」 */
+    return '<div class="card gr-card"><div class="gr-sec"><b>' + esc(title) + '</b></div><div class="gr-heatw"><div class="gr-heat" style="--c:' + color + '">'
+      + ['월', '화', '수', '목', '금', '토', '일'].map(function (w) { return '<i class="w">' + w + '</i>'; }).join('') + cells + '</div>'
+      + '<div class="gr-hl" style="--c:' + color + '" aria-hidden="true">적음' + [0, 30, 55, 80, 100].map(function (o) { return '<i style="--o:' + o + '%"></i>'; }).join('') + '많음</div></div></div>';
   }
   /* 흐름 카드: [{ i, c, t, attrs }] */
   function ins(L) { if (!L.length) return ''; return '<div style="display:flex;flex-direction:column;gap:8px">' + L.map(function (o) { return '<button type="button" class="gr-ins"' + (o.attrs ? ' ' + o.attrs : '') + ' style="--c:' + (o.c || 'var(--u-acc)') + '"><span class="ic">' + icon(o.i, 17) + '</span><span>' + esc(o.t) + '</span>' + icon('chev', 14) + '</button>'; }).join('') + '</div>'; }

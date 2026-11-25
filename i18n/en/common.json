@@ -6020,5 +6020,9 @@
  "\">전체 기능 보기 <span aria-hidden=\"true\">›</span></button>": "\">All features <span aria-hidden=\"true\">›</span></button>",
  "전체 기능": "All features",
  "<div class=\"dsq-bg\" data-qx=\"1\"></div><div class=\"dsq-card\"><div class=\"dsq-h\"><b>전체 기능</b><button type=\"button\" class=\"dsq-x\" data-qx=\"1\" aria-label=\"닫기\">✕</button></div>": "<div class=\"dsq-bg\" data-qx=\"1\"></div><div class=\"dsq-card\"><div class=\"dsq-h\"><b>All features</b><button type=\"button\" class=\"dsq-x\" data-qx=\"1\" aria-label=\"Close\">✕</button></div>",
- "\" data-qx=\"1\">대표 기능 편집</button><button type=\"button\" class=\"dsq-ok\" data-qx=\"1\">닫기</button></div></div>": "\" data-qx=\"1\">Edit shortcuts</button><button type=\"button\" class=\"dsq-ok\" data-qx=\"1\">Close</button></div></div>"
+ "\" data-qx=\"1\">대표 기능 편집</button><button type=\"button\" class=\"dsq-ok\" data-qx=\"1\">닫기</button></div></div>": "\" data-qx=\"1\">Edit shortcuts</button><button type=\"button\" class=\"dsq-ok\" data-qx=\"1\">Close</button></div></div>",
+ "번째\">": "\">",
+ "\" aria-hidden=\"true\">적음": "\" aria-hidden=\"true\">Less",
+ "많음</div></div></div>": "More</div></div></div>",
+ "<p class=\"gde-s\">줄을 꾹 누른 채 위아래로 옮겨 순서를 바꿉니다. 카드를 숨겨도 기록은 그대로이며, 이 기기에 저장됩니다.</p><div class=\"gde-list\">": "<p class=\"gde-s\">Press and hold a row, then drag up or down to reorder. Hiding a card keeps your records; this is saved on this device.</p><div class=\"gde-list\">"
 }

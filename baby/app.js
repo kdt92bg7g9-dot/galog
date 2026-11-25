@@ -968,6 +968,16 @@
   }
 
   /* ---------- 내려받기 · 불러오기 · 설정 ---------- */
+  /* 서버 저장 전 백업 안내(2026-11-25 대표 「육아에 들어가면 메시지 하나 — 12월 20일 당일 자동으로 없애 줘」):
+     2026-12-19 까지 하루 한 번 창으로 알리고, 12월 20일(SYNC_FROM)부터는 저절로 띄우지 않습니다. 「확인」은 그날만 다시 띄우지 않음(이 기기). */
+  function syncNotice() {
+    if (TODAY >= SYNC_FROM || !$('sheetWrap') || !$('sheetWrap').hidden) return;
+    try { if (localStorage.getItem('ds.baby.bknote') === TODAY) return; } catch (e) {}
+    openSheet('기록을 꼭 백업해 두시길 바랍니다', '<div class="card bb-bknote" style="gap:10px"><span style="font-size:15px;line-height:1.6">육아 기록은 <b>2026년 12월 19일까지 이 기기에만</b> 저장됩니다. 기기나 브라우저가 바뀌면 기록이 보이지 않고 처음 시작 화면으로 이동할 수 있습니다.</span>'
+      + '<span class="sub">12월 20일부터는 동의하시면 계정에도 저장되어 다른 기기에서도 이어서 쓰실 수 있습니다.</span></div>'
+      + '<div class="grid2"><button type="button" class="btn ghost" data-bknote="1">확인</button><button type="button" class="btn sp" data-export="1" data-bknote="1">파일로 내려받기</button></div>');
+  }
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-bknote]'); if (!b) return; try { localStorage.setItem('ds.baby.bknote', TODAY); } catch (x) {} if (!b.hasAttribute('data-export')) closeSheet(); });
   function doExport() {
     var blob = new Blob([JSON.stringify({ app: 'galog-baby', v: 1, at: new Date().toISOString(), data: noTmp(D) })], { type: 'application/json' });
     var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'galog-육아-' + TODAY + '.json'; D.lastExport = Date.now(); save(); setTimeout(render, 300); document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); toast('파일로 내려받았습니다');
@@ -985,7 +995,8 @@
   /* ---------- 서비스 바꾸기 ---------- */
   function sheetSvc() {
     openSheet('어디로 가시겠습니까?', [['/ledger/', '장부', '수입 · 지출 · 일정 기록', 'ㅈㅂ'], ['/pet/', '돌봄 · 반려동물', '건강 · 산책 · 투약 기록', 'ㄷㅂ', '반려동물'], ['', '돌봄 · 육아', '지금 보고 있는 화면', 'ㄷㅂ', '육아']].map(function (x) {
-      var inner = '<span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16.5px">' + x[1] + '</b><span class="sub">' + x[2] + '</span></span><span class="logo" aria-hidden="true" style="font-size:24px;padding:0;pointer-events:none">' + x[3] + '<i></i>' + (x[4] ? '<small class="lgt" style="display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;background:var(--u-soft,rgba(168,67,47,.1));color:var(--u-acc,#A8432F);font-size:11px;font-weight:800;letter-spacing:0;line-height:1.5;vertical-align:middle">' + x[4] + '</small>' : '') + '</span>';
+      var gn = x[4] || x[1], gc = { '장부': '#A8432F', '반려동물': '#3C5A73', '육아': '#8C4A5E' }[gn];   /* 2026-11-25 대표: 서비스 바꾸기 창도 「家 | 이름.」 로고 */
+      var inner = '<span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16.5px">' + x[1] + '</b><span class="sub">' + x[2] + '</span></span>' + '<span class="glogo gl-s" aria-hidden="true" style="--gl-c:' + gc + '">家<span class="gl-bar">|</span><span class="gl-nm">' + gn + '</span><span class="gl-dot">.</span></span>';
       return x[0] ? '<a class="opt" href="' + x[0] + '" style="text-decoration:none;color:inherit">' + inner + '</a>' : '<div class="opt on">' + inner + '</div>'; }).join('')
       + '<button type="button" class="btn ghost" data-settings="1">육아 설정 · 내려받기</button>');
   }
@@ -1230,7 +1241,7 @@
   setTimeout(function () { try { var c = sb(); if (c) c.rpc('my_notifications').then(function (r) { if ((r && !r.error ? (r.data || []) : []).filter(function (n) { return !n.read_at && !/칭호|크레딧|공방|챌린지|이용 권한이 추가됐습니다|무료 체험|체험이 (시작|끝)|DATASMITH에 오신 것을 환영|플랜/.test(String(n.title || '')) && !/^\/(workshop|community)(\/|$)/.test(String(n.href || '')); }).length > 0 && $('bellDot')) $('bellDot').hidden = false; }, function () {});   /* 보이는 안 읽은 알림만(2026-11-20) */ } catch (e) {} }, 1200);
   /* ---------- 시작 ---------- */
   iget().then(function (v) { if (v && Array.isArray(v.kids)) { D = v; D.cur = v.cur || ''; D.ev = Array.isArray(v.ev) ? v.ev : []; D.lastExport = v.lastExport || 0; } }, function () {})
-    .then(function () { if (D.kids.length && !kid()) D.cur = D.kids[0].id; rebase(); $('gate').hidden = true; $('app').hidden = false; render(); syncBoot(); widgetAdd(); });
+    .then(function () { if (D.kids.length && !kid()) D.cur = D.kids[0].id; rebase(); $('gate').hidden = true; $('app').hidden = false; render(); syncBoot(); widgetAdd(); setTimeout(syncNotice, 600); });
   /* 홈 화면 위젯 · 바로가기(2026-11-25): ?add=feed · diaper · sleep → 그 기록 창만 엶(잠 타이머를 저절로 켜지 않음, 저장은 이용자) */
   function widgetAdd() {
     var a = ''; try { a = new URLSearchParams(location.search).get('add') || ''; } catch (e) {}

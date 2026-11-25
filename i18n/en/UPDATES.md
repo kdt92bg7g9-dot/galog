@@ -1,3 +1,9 @@
+## v3.53.467 — Polish (2026-11-25)
+
+- Pet stats now show walks, weight, stool and urine as visual tiles, and health insights as icon cards. Ingredient analysis fits on wide screens too.
+- Press and hold a row in Edit dashboard to reorder it. The service switcher uses the new logo.
+- The baby screen reminds you to back up until December 19.
+
 ## v3.53.466 — Quick open for record forms (2026-11-25)
 
 - Added quick ways to open the income, feeding, poop, nursing, diaper, and sleep forms. The form only opens—you still tap Save yourself.

@@ -7002,5 +7002,20 @@
  "살": " yrs",
  "함께한 지 ": "Together for ",
  " 프로필 수정 · 삭제": " — edit or delete profile",
- "함께한 지 ${days.toLocaleString('ko-KR')}일째": "Day ${days.toLocaleString('ko-KR')} together"
+ "함께한 지 ${days.toLocaleString('ko-KR')}일째": "Day ${days.toLocaleString('ko-KR')} together",
+ "<button class=\"btn btn-line btn-sm\" data-iact=\"f-fromlog\" data-v=\"${l.id}\" data-ds-new=\"2026-11-23\">사료/간식 등록</button>": "<button class=\"btn btn-line btn-sm\" data-iact=\"f-fromlog\" data-v=\"${l.id}\" data-ds-new=\"2026-11-23\">Add as food/treat</button>",
+ "산책 · ": "Walks · ",
+ "${w.n}회 · ${w.km.toFixed(1)}km": "${w.n} walks · ${w.km.toFixed(1)}km",
+ "분 · 전주 대비": " min · vs last week",
+ "이전 ${wst.prev.kg}kg 대비 ${wst.delta > 0 ? '+' : ''}${wst.delta}kg": "vs previous ${wst.prev.kg}kg: ${wst.delta > 0 ? '+' : ''}${wst.delta}kg",
+ "실측 2회부터 비교": "Compare after 2 weigh-ins",
+ "대변 · 7일": "Stool · 7 days",
+ "무른 변 반복": "Soft stool repeating",
+ "딱딱한 변 반복": "Hard stool repeating",
+ "이전 ": "Previous ",
+ "\">사료/간식 등록</button><button class=\"linkbtn\" data-iact=\"l-attach\" data-v=\"": "\">Add as food/treat</button><button class=\"linkbtn\" data-iact=\"l-attach\" data-v=\"",
+ "\">사료/간식 연결</button></span></div>": "\">Link food/treat</button></span></div>",
+ "같은 이름의 사료가 이미 있습니다. 「사료/간식 연결」로 이어 주시길 바랍니다": "A food with the same name already exists. Please use 「Link food/treat」.",
+ "<h3 style=\"font-size:15px;font-weight:700\">사료/간식 연결 · 칼로리 계산</h3>": "<h3 style=\"font-size:15px;font-weight:700\">Link food/treat · calorie calculation</h3>",
+ "사료/간식으로 등록하고 급여 기록 ": "Added as food/treat and calculated calories for feeding logs: "
 }

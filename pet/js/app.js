@@ -810,7 +810,7 @@ function ledRow(l) {
         ${l.ingredients ? `<div class="tiny" style="color:var(--ink-3);font-size:11px;line-height:1.7"><b style="color:var(--ink-2)">성분</b> · ${esc(l.ingredients)}</div>` : '<div class="tiny muted">성분 미입력</div>'}
         <div class="row" style="margin-top:8px;gap:6px">
           <button class="btn btn-line btn-sm" data-act="edit-log" data-id="${l.id}">수정</button>
-          ${!l.foodId && !(S.foods || []).some(f => String(f.name || '').trim() === String(l.name || '').trim()) ? `<button class="btn btn-line btn-sm" data-iact="f-fromlog" data-v="${l.id}" data-ds-new="2026-11-23">사료로 등록</button>` : ''}
+          ${!l.foodId && !(S.foods || []).some(f => String(f.name || '').trim() === String(l.name || '').trim()) ? `<button class="btn btn-line btn-sm" data-iact="f-fromlog" data-v="${l.id}" data-ds-new="2026-11-23">사료/간식 등록</button>` : ''}
           <button class="btn btn-line btn-sm" data-act="del-log" data-id="${l.id}" style="color:var(--signal);border-color:#EFC9CD">삭제</button>
         </div>
       </div>
@@ -2991,7 +2991,7 @@ document.addEventListener('click', (e) => {
     case 'sel-day': selDay = el.dataset.k; render(); break;
     case 'filter': filterType = v; render(); break;
     case 'toggle-led': {
-      if (e && e.target && e.target.closest && e.target.closest('[data-iact]')) break;   /* 「사료로 등록」 단추는 접지 않고 창만 엶 */
+      if (e && e.target && e.target.closest && e.target.closest('[data-iact]')) break;   /* 「사료/간식 등록」 단추는 접지 않고 창만 엶 */
       const row = el.closest('.led'); if (!row) break;
       const det = row.querySelector('.led-detail'); if (!det) break;
       det.style.display = det.style.display === 'none' ? 'block' : 'none';
