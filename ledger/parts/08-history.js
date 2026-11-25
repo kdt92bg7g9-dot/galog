@@ -361,7 +361,7 @@
     var id = btn.getAttribute('data-drawdel'); if (S.busy) return;
     if (btn.getAttribute('data-armed') !== '1') { btn.setAttribute('data-armed', '1'); btn.textContent = '한 번 더 누르면 이 인출 기록을 삭제합니다'; return; }
     S.busy = true; btn.disabled = true;
-    try { var tw0 = X.book.filter(function (r) { return r.id === id; }); await syncOp('book', id, null, true); trashPut('book', tw0); X.book = X.book.filter(function (r) { return r.id !== id; }); S.busy = false; closeSheet(); render(); toast('인출 기록을 삭제했습니다'); }
+    try { var tw0 = X.book.filter(function (r) { return r.id === id; }); await syncOp('book', id, null, true); trashPut('book', tw0); X.book = X.book.filter(function (r) { return r.id !== id; }); await drawShare(id, null); S.busy = false; closeSheet(); render(); toast('인출 기록을 삭제했습니다'); }
     catch (e) { S.busy = false; btn.disabled = false; toast('삭제하지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다'); }
   }
   function sheetDraw(id) {
@@ -370,6 +370,7 @@
     openSheet('<span class="grip"></span><div class="sh-h"><b>' + mLabel(ym) + ' 생활비 인출</b>' + XB + '</div>'
       + F('fAmt', '금액', numIn('fAmt', ex && ex.amount)) + F('fDate', '날짜', '<input id="fDate" type="date" value="' + esc(ex ? ex.date : TODAY) + '">')
       + '<span class="sub">사업 비용으로 세지 않고, 내 장부 수입(사업소득)으로 한 번만 남깁니다. 기록만 남기며, 실제 계좌에서 돈이 빠져나가지 않습니다.' + (ex ? ' 이 인출 기록을 수정합니다.' : ' 인출할 때마다 한 줄씩 쌓입니다.') + '</span>'
+      + (X.spshOk && drawMates() ? '<label class="fld" data-ds-new="2026-11-25" style="display:flex;gap:10px;align-items:center;flex-direction:row;min-height:44px;cursor:pointer"><input type="checkbox" id="fDrawSh"' + ((ex ? drawShared(ex.id) : lsGet('semteo.drawsh.' + X.pid, 0) === 1) ? ' checked' : '') + ' style="width:22px;height:22px;flex:none;accent-color:var(--s-store)"><span style="display:flex;flex-direction:column"><b style="font-size:14.5px">이 사업 공간 사람과 함께 보기</b><span class="sub">날짜 · 금액만 보이고, 끄면 바로 안 보입니다.</span></span></label>' : '')
       + '<button type="button" class="btn" data-upd="draw">저장</button>' + (ex ? '<button type="button" class="lnk" data-drawdel="' + esc(ex.id) + '" style="align-self:center;color:var(--u-err);min-height:40px">이 인출 기록 삭제</button>' : ''));
   }
 

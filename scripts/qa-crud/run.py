@@ -422,6 +422,31 @@ def ledger_more(pg):
     pg.evaluate("() => { var b = document.querySelector('[data-cashmode=\"ask\"]'); b && b.click(); }"); pg.wait_for_timeout(1000)
     ok(S, '설정에서 「매번 묻기」로 되돌림', (surp() or {}).get('deduct') == 'ask')
 
+def ledger_draw(pg):
+    """사업 생활비 인출 함께 보기(2026-11-25, sql/1251): 켜고 저장 → 사본 올라감 · 함께 쓰는 사람 인출이 보임 → 끄고 저장 → 사본 지움 → 삭제"""
+    S = 'ledger-draw'
+    pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
+    pg.evaluate("(function(){var b=document.querySelector('.spmode [data-sp=\"store\"]');b&&b.click();return 1})()"); pg.wait_for_timeout(900)
+    has = lambda sel: pg.evaluate("s => !!document.querySelector(s)", sel)
+    mine = lambda: pg.evaluate("() => (window.__T.ds_space_share || []).filter(function (r) { return r.kind === 'draw' && r.owner_id !== 'u-biz'; })")
+    ok(S, '함께 쓰는 사람의 인출이 보임', pg.evaluate("() => { var t = (document.getElementById('view') || document.body).textContent; return t.indexOf('함께 쓰는 사람의 인출') >= 0 && t.indexOf('(예시) 동업자') >= 0; }"), pg.evaluate("() => (document.getElementById('view') || document.body).textContent.slice(0, 300)"))
+    pg.evaluate("() => { var b = document.createElement('button'); b.setAttribute('data-draw', '1'); document.getElementById('app').appendChild(b); b.click(); b.remove(); }"); pg.wait_for_timeout(700)
+    ok(S, '인출 창에 함께 보기 칸', has('#fDrawSh'))
+    pg.fill('#fAmt', '500000'); pg.check('#fDrawSh'); pg.click('[data-upd="draw"]'); pg.wait_for_timeout(1500)
+    m = mine(); ok(S, '함께 보기 켜고 저장 → 날짜 · 금액 사본', len(m) == 1 and m[0]['data']['a'] == 500000, str(m)[:120])
+    bid = m[0]['ref_id'] if m else None
+    if bid:
+        pg.evaluate("id => { var b = document.createElement('button'); b.setAttribute('data-drawed', id); document.getElementById('app').appendChild(b); b.click(); b.remove(); }", bid); pg.wait_for_timeout(700)
+        ok(S, '고칠 때 함께 보기가 켜져 있음', pg.evaluate("() => { var c = document.getElementById('fDrawSh'); return !!(c && c.checked); }"))
+        pg.uncheck('#fDrawSh'); pg.click('[data-upd="draw"]'); pg.wait_for_timeout(1500)
+        ok(S, '함께 보기 끄고 저장 → 사본 지움(원본은 그대로)', len(mine()) == 0 and pg.evaluate("id => !!(window.__ENT['book/' + id] && !window.__ENT['book/' + id].deleted)", bid))
+        pg.evaluate("id => { var b = document.createElement('button'); b.setAttribute('data-drawed', id); document.getElementById('app').appendChild(b); b.click(); b.remove(); }", bid); pg.wait_for_timeout(700)
+        pg.check('#fDrawSh'); pg.click('[data-upd="draw"]'); pg.wait_for_timeout(1500)
+        pg.evaluate("id => { var b = document.createElement('button'); b.setAttribute('data-drawed', id); document.getElementById('app').appendChild(b); b.click(); b.remove(); }", bid); pg.wait_for_timeout(700)
+        pg.evaluate("() => { var b = document.querySelector('[data-drawdel]'); b && b.click(); }"); pg.wait_for_timeout(300)
+        pg.evaluate("() => { var b = document.querySelector('[data-drawdel]'); b && b.click(); }"); pg.wait_for_timeout(1500)
+        ok(S, '인출 삭제(두 번) → 사본도 지움', len(mine()) == 0 and pg.evaluate("id => !!(window.__ENT['book/' + id] && window.__ENT['book/' + id].deleted)", bid))
+
 def ledger_cmd(pg):
     """한 줄 기록으로 그 기록 바로 다루기(2026-11-24 대표 「이어폰 환불 · 삭제」)"""
     S = 'ledger_cmd'
@@ -525,7 +550,7 @@ def links(pg):
         ok(S, '육아 ?add=' + a + ' → ' + t + ' 창 · 잠 타이머 안 켬', pg.evaluate("t => { var w = document.getElementById('sheetWrap'); return !!(w && !w.hidden && document.getElementById('sheet').innerText.indexOf(t) >= 0); }", t) and pg.evaluate("() => !/잠 종료/.test(document.body.innerText)"))
 
 
-RUN = {'ledger': ledger, 'ledger_more': ledger_more, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'pet': pet, 'pet_live': pet_live, 'baby': baby, 'links': links}
+RUN = {'ledger': ledger, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'pet': pet, 'pet_live': pet_live, 'baby': baby, 'links': links}
 FX_INIT = "\ntry { localStorage.setItem('ds.fx.v1', JSON.stringify({ cur: 'CHF', skip: 1 })); localStorage.setItem('ds.fx.rates.v1', JSON.stringify({ krw: { CHF: 1600 }, date: '2026-11-24', at: Date.now() })); } catch (e) {}"
 if __name__ == '__main__':
     which = sys.argv[1:] or list(RUN)

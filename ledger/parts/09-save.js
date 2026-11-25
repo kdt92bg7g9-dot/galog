@@ -113,6 +113,7 @@
         var rcat = await sb.from('biz_categories').insert({ user_id: prof ? prof.user_id : UID, profile_id: X.pid, kind: val('fKindC'), name: nc.slice(0, 40), sort: X.cats.length }).select('id,kind,name,archived,sort').single(); if (rcat.error) throw rcat.error; X.cats.push(rcat.data); if (S.catBack) S.catNew = rcat.data.id;
       } else if (kind === 'draw') {
         var a5 = amt(), d5 = val('fDate'); if (!a5) throw new Error('금액을 숫자로 입력해 주시길 바랍니다'); if (!okDate(d5)) throw new Error('날짜를 선택해 주시길 바랍니다');
+        var sh5 = document.getElementById('fDrawSh'), shOn = sh5 ? sh5.checked : null;
         var link5 = 'biz:' + X.pid + ':' + d5.slice(0, 7) + ':draw';   /* 인출한 달 기준 · 같은 표식으로 한 줄씩 쌓임(기록 번호로 구분 — 장부 앱의 표식 형식 그대로) */
         if (S.edit) { var ex = X.book.filter(function (x) { return x.id === S.edit; })[0], nv5 = Object.assign({}, ex, { amount: a5, date: d5, updatedAt: now }); if (!ex.link || ex.link.indexOf('biz:' + X.pid + ':' + d5.slice(0, 7) + ':draw') !== 0) nv5.link = link5;   /* 날짜를 다른 달로 옮기면 그 달 인출로 */ await syncOp('book', ex.id, nv5); Object.assign(ex, nv5); }
         else {
@@ -120,6 +121,9 @@
           if (!row5.link) delete row5.link;
           await syncOp('book', id5, row5); X.book.push(row5);
         }
+        var did5 = S.edit || id5;
+        if (shOn !== null) { lsSet('semteo.drawsh.' + X.pid, shOn ? 1 : 0); await drawShare(did5, shOn ? { a: a5, d: d5 } : null); }
+        else if (drawShared(did5)) await drawShare(did5, { a: a5, d: d5 });   /* 함께 쓰는 사람이 없어져 칸이 안 보여도, 이미 올린 사본은 고친 값으로 맞춤 */
       }
       S.busy = false; closeSheet(); render(); toast(msg);
       if (kind === 'fixed' && v && v.id) { try { var fr2 = document.querySelector('.fxr[data-efixed="' + v.id + '"]'); if (fr2) { fr2.scrollIntoView({ block: 'center' }); fr2.classList.add('ds-saved'); } } catch (e) {} }

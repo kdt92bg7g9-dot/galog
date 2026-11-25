@@ -178,6 +178,18 @@
       }
     } catch (e) { toast('이 공간 사람에게 보이게 하지 못했습니다. 잠시 뒤 다시 옮겨 주시길 바랍니다'); }
   }
+  /* 생활비 인출 함께 보기(sql/1251, 2026-11-25 대표 「진행해」): 이용자가 인출 창에서 「함께 보기」를 고른 인출만 그 사업 공간 사람에게 날짜 · 금액 사본을 올림. 원본은 내 장부 그대로 */
+  function drawShared(id) { return (X.spsh || []).some(function (r) { return r.owner_id === UID && r.kind === 'draw' && r.ref_id === String(id); }); }
+  function drawOthers(ym) { return (X.spsh || []).filter(function (r) { return r.kind === 'draw' && r.profile_id === X.pid && r.owner_id !== UID && r.data && String(r.data.d || '').slice(0, 7) === (ym || YM); }).sort(function (a, b) { return a.data.d < b.data.d ? 1 : -1; }); }
+  function drawMates() { return (X.bizMem || []).some(function (m) { return m.user_id && m.user_id !== UID; }) || ((X.profiles.filter(function (p) { return p.id === X.pid; })[0] || {}).user_id || UID) !== UID; }
+  async function drawShare(id, v) {
+    if (!X.spshOk) return true;
+    try {
+      if (!v) { if (!drawShared(id)) return true; var d = await sb.from('ds_space_share').delete().eq('owner_id', UID).eq('kind', 'draw').eq('ref_id', String(id)); if (d.error) throw d.error; X.spsh = X.spsh.filter(function (r) { return !(r.owner_id === UID && r.kind === 'draw' && r.ref_id === String(id)); }); return true; }
+      var r = await sb.from('ds_space_share').upsert({ profile_id: X.pid, owner_id: UID, kind: 'draw', ref_id: String(id), data: { a: Math.round(+v.a || 0), d: v.d }, updated_at: new Date().toISOString() }, { onConflict: 'profile_id,owner_id,kind,ref_id' }).select().single();
+      if (r.error) throw r.error; X.spsh = X.spsh.filter(function (x) { return !(x.owner_id === UID && x.kind === 'draw' && x.ref_id === String(id)); }); X.spsh.push(r.data); return true;
+    } catch (e) { toast('함께 쓰는 사람에게 보이게 하지 못했습니다. 잠시 뒤 다시 저장해 주시길 바랍니다'); return false; }
+  }
   async function loadSpsh() { var r = await sb.from('ds_space_share').select('id,profile_id,owner_id,kind,ref_id,data,updated_at').limit(2000); if (r.error) { X.spshOk = false; X.spsh = []; return; } X.spshOk = true; X.spsh = r.data || []; }
   function memName(uid) { var m = (X.bizMem || []).filter(function (x) { return x.user_id === uid; })[0]; return (m && m.display_name) || '함께 쓰는 사람'; }
   function spOthers(kind, sid) { var sp = sid ? spById(sid) : null, pid = sp ? ledOf(sp) : null; if (!pid) return []; return (X.spsh || []).filter(function (r) { return r.kind === kind && r.profile_id === pid && r.owner_id !== UID; }); }
