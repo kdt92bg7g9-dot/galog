@@ -1,5 +1,11 @@
 # 가록 아이폰 앱 (2026-11-23 대표 「해 보자 · 결제할게」)
 
+## App Store Connect 바로 가는 링크 (앱 번호 6838152404)
+- 1.1 버전 화면: https://appstoreconnect.apple.com/apps/6838152404/distribution/ios/version/inflight
+- 앱 개인정보 보호: https://appstoreconnect.apple.com/apps/6838152404/distribution/privacy
+- 앱 정보(이름 · 부제 · 분류): https://appstoreconnect.apple.com/apps/6838152404/distribution/info
+- TestFlight: https://appstoreconnect.apple.com/apps/6838152404/testflight/ios
+
 ## 구조
 - `native/` — Capacitor 8 앱 껍데기. 화면은 https://galog.kr/kr/ledger/ 를 그대로 열고(`server.url`), 앱에서만 되는 기능을 더한다.
 - 앱 번호(번들 ID) `kr.galog.app` — 안드로이드 앱과 같은 이름. 아이폰 전용(아이패드는 호환 모드로만).
