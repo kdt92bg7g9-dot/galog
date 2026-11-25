@@ -2594,6 +2594,8 @@
     if (X.loaded && S.view === 'dash') { /* topVisual 이 TOPBAR 를 채움 */ } else if (X.loaded && ['manage', 'report', 'settings'].indexOf(S.view) >= 0) topVisual();
     var sb0 = $('spbar'), showBar = X.loaded && ['dash', 'manage', 'report', 'settings'].indexOf(S.view) >= 0;
     if (sb0) { sb0.innerHTML = showBar ? TOPBAR : ''; sb0.hidden = !showBar; }
+    /* 홈(한눈에 보기)에는 장부의 탭 줄(대시보드 · 기록 · 통계 · 설정)을 두지 않음 — 홈은 장부 화면이 아니라서, 「통계」가 켜진 채 보이던 것(2026-11-26 대표 「홈 화면에 이게 필요할까?」) */
+    try { $('tabs').hidden = S.sp === 'all' || S.view === 'glance'; if (S.view !== 'glance') tabOn(S.view); } catch (e) {}
     $('view').innerHTML = v;
     $('fab').hidden = S.view !== 'dash';
     if (X.loaded) widgetSnap();

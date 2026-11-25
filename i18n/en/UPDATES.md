@@ -1,3 +1,7 @@
+## v3.53.494 — Cleaner home (2026-11-26)
+
+- Removed the Ledger menu bar from the top of the home screen for a cleaner look.
+
 ## v3.53.493 — Preparing in-app ads (2026-11-26)
 
 - As announced, we prepared ads that may appear in places such as the app's Settings screen from December 27, 2026. No ads appear before then.

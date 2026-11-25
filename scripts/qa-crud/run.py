@@ -621,6 +621,11 @@ def ledger_ppl(pg):
     pg.evaluate("() => { var t = document.querySelector('[data-paddask]'); t && t.click(); }"); pg.wait_for_timeout(300)
     ok(S, '「+ 추가」 → 보기만 · 함께 수정 고르기', pg.evaluate("() => document.querySelectorAll('.ppl-add [data-padd]').length === 2"))
     pg.screenshot(path='/tmp/ppl.png')
+    # 홈(한눈에 보기)에는 탭 줄이 없음, 장부로 가면 다시 보임(2026-11-26)
+    pg.goto('https://galog.kr/ledger/?go=glance', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
+    ok(S, '홈에는 탭 줄 없음', pg.evaluate("() => document.getElementById('tabs').hidden === true && !!document.querySelector('.gl-svc')"))
+    pg.evaluate(fire, ['data-sp', 'me']); pg.wait_for_timeout(800)
+    ok(S, '장부로 가면 탭 줄 보임', pg.evaluate("() => document.getElementById('tabs').hidden === false"))
 
 RUN = {'ledger': ledger, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'pet': pet, 'pet_live': pet_live, 'baby': baby, 'links': links, 'widget': widget}
 FX_INIT = "\ntry { localStorage.setItem('ds.fx.v1', JSON.stringify({ cur: 'CHF', skip: 1 })); localStorage.setItem('ds.fx.rates.v1', JSON.stringify({ krw: { CHF: 1600 }, date: '2026-11-24', at: Date.now() })); } catch (e) {}"
