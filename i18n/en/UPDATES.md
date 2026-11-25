@@ -1,3 +1,7 @@
+## v3.53.480 — English screens (2026-11-25)
+
+- The ledger, pets, baby, and help are now available in English. On your first visit we ask once, “Korean · English,” and you can change it anytime in Account.
+
 ## v3.53.479 — Home logo · small fixes (2026-11-25)
 
 - The Galog logo now appears at the top of the At a glance screen.

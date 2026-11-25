@@ -1,3 +1,9 @@
+## v3.53.480 (2026-11-25, 대표 「영어판과 처음 한 번 언어 고르기 · 실행해」)
+- 영어판 다시 엶: datasmith-lang.js EN_OPEN · build-locales EN_PUBLIC true, KR_ONLY 는 closed-test 만(장부 · 육아 · 돌봄 고르기 · 도움말 번역 약 4,000문장 — i18n/en ledger · baby · help). hreflang 주소 galog.kr. 영어판 가입은 그대로 한국 거주 · 만 14세 이상 · 광고 메일 동의 없음.
+- 처음 한 번 언어 고르기(datasmith-lang.js askOnce — ds-lang-pick 이 없으면 한 번, 관리자 · 약관 · 앱 로그인 중간 화면 제외). 장부 · 육아 · 돌봄 고르기 화면에도 datasmith-lang.js 를 실음. 내 계정 창(global-nav · 장부)에 「Language · 언어」 줄.
+- 도움말(?)을 영어판에도 켬(help/ctx.js). 장부 범위 번역 고침(월 · 나 · 개 · 급여 등), 공간 색 점이 긴 영어 이름에서 사라지던 것(galog-redesign.css).
+- 반려동물 영어판 스크립트 오류 고침: 템플릿 안의 템플릿 3곳을 문자열 잇기로(pet/js/app.js) — 영어 빌드에서 ` 가 \` 로 바뀌어 화면이 멈추던 예전 문제.
+
 ## v3.53.479 (2026-11-25, 대표 「로고 넣어 줘」 · 미뤄 둔 앱 수정 다섯 가지)
 - 한눈에 보기(홈) 머리줄을 가로형 로고 「家 | LOG」(brand/datasmith-on-light.svg)로 — ledger/parts/06-goal.js(.gl-full, data-gl-home) · galog-redesign.css. 이름표는 「가록 — 다른 서비스로 바꾸기」.
 - ? 안내: 아래쪽 「홈 화면에 추가」 띠(.lvi-wrap, role=dialog)를 화면 층으로 잘못 보아 짚을 곳을 못 찾고 어두운 화면만 남던 문제 — topLayer 가 작은 안내 창을 빼고 봄. 짚을 곳이 없으면 화면을 옅게만 가림, 자리 다시 찾기 700ms → 300ms. (가려진 자리를 빼는 더 엄격한 검사는 qa-tour 30단계를 못 찾게 해 넣지 않음)

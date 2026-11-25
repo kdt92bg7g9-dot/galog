@@ -1754,7 +1754,7 @@ function allergenDetailModal(name) {
       <button class="icon-btn x" data-act="close-modal">✕</button></div>
     <div class="m-body">
       <div class="apct-v" style="margin-bottom:10px"><b style="font-size:28px">${v}%</b><span class="tiny" style="margin-left:8px;color:var(--ink-3)">등록한 알러지 중 비중 ${Math.round(v / tot * 100)}%</span></div>
-      ${keys.length ? `<div class="tiny" style="color:var(--ink-3);margin:12px 0 6px">원료명에 이런 이름으로 적혀 있을 수 있습니다</div><div class="chip-wrap">${keys.map(x => `<span class="tag n">${esc(x)}</span>`).join('')}</div>` : ''}
+      ${keys.length ? `<div class="tiny" style="color:var(--ink-3);margin:12px 0 6px">원료명에 이런 이름으로 적혀 있을 수 있습니다</div><div class="chip-wrap">${keys.map(x => '<span class="tag n">' + esc(x) + '</span>').join('')}</div>` : ''}
       <p class="tiny" style="color:var(--ink-3);margin-top:12px">${used ? `최근 급여 기록 중 이름에 「${esc(name)}」이 들어간 기록이 ${used}건 있습니다.` : `급여 기록에서 「${esc(name)}」이 들어간 기록은 아직 없습니다.`}</p>
     </div>
     <div class="m-foot"><button class="btn btn-line" data-act="close-modal">닫기</button>
@@ -2500,12 +2500,12 @@ function visitBulkResult(res) {
       <button class="icon-btn x" data-act="close-modal">✕</button></div>
     <div class="m-body">
       ${okN ? `<div class="vb-sec"><div class="vb-h ok">등록됨 ${okN}건</div>
-        <div class="bulk-list">${res.ok.map(r => `<div class="bulk-row"><span>${esc((r.date || '').replace(/-/g, '.'))} · ${esc(r.hospital)}</span><span class="vb-sub">${esc(r.reason)}</span></div>`).join('')}</div></div>` : ''}
+        <div class="bulk-list">${res.ok.map(r => '<div class="bulk-row"><span>' + esc((r.date || '').replace(/-/g, '.')) + ' · ' + esc(r.hospital) + '</span><span class="vb-sub">' + esc(r.reason) + '</span></div>').join('')}</div></div>` : ''}
       ${dupN ? `<div class="vb-sec"><div class="vb-h warn">중복 ${dupN}건 — 등록하지 않았습니다</div>
         <div class="bulk-list">${res.dup.map(d => `<div class="bulk-row"><span>${esc((d.rec.date || '').replace(/-/g, '.'))} · ${esc(d.rec.hospital)}</span><span class="vb-sub">${esc(d.rec.reason)}</span></div>`).join('')}</div>
         <div class="vb-note">같은 날짜·병원·이유의 기록이 이미 있습니다. 새 값으로 덮어쓰려면 아래 <b>덮어쓰기 승인</b>을 눌러 주시길 바랍니다.</div></div>` : ''}
       ${failN ? `<div class="vb-sec"><div class="vb-h bad">실패 ${failN}건</div>
-        <div class="bulk-list">${res.fail.map(f => `<div class="bulk-row"><span class="vb-line">${esc(f.line.slice(0, 44))}</span><span class="vb-why">${esc(f.reason)}</span></div>`).join('')}</div></div>` : ''}
+        <div class="bulk-list">${res.fail.map(f => '<div class="bulk-row"><span class="vb-line">' + esc(f.line.slice(0, 44)) + '</span><span class="vb-why">' + esc(f.reason) + '</span></div>').join('')}</div></div>` : ''}
       ${!okN && !dupN && !failN ? '<p class="tiny muted">읽은 줄이 없습니다.</p>' : ''}
     </div>
     <div class="m-foot" style="flex-wrap:wrap">
@@ -4196,7 +4196,7 @@ function viewActivity() {
         ${S.actActive
           ? `<button class="btn btn-sig walk-main" data-act="act-stop">■ ${esc(S.actActive.type)} 끝내고 기록하기</button>
              <button class="walk-cancel" data-act="act-cancel">멈추기 (기록하지 않음)</button>`
-          : `<div class="chip-wrap" style="justify-content:center">${ACT_TYPES.map(t => `<button class="chip" data-act="act-start" data-v="${t}">▶ ${t}</button>`).join('')}</div>
+          : `<div class="chip-wrap" style="justify-content:center">${ACT_TYPES.map(t => '<button class="chip" data-act="act-start" data-v="' + t + '">▶ ' + t + '</button>').join('')}</div>
              <button class="btn btn-line" data-act="add-act">지난 외부 활동 직접 입력</button>`}
       </div>
     </div>

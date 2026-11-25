@@ -8,7 +8,7 @@
   'use strict';
   if (window.DS_HELP_CTX) return;
   var path = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '');
-  if (/^\/en(\/|$)/.test(location.pathname) || (document.documentElement.lang || 'ko').indexOf('ko') !== 0) return;
+  /* 2026-11-25: 영어판에도 엶(번역 끝) */
   var SVC = /^\/(semteo|ledger)(\/|$)/.test(path) ? 'ledger' : /^\/(pet|care\/pet)(\/|$)/.test(path) ? 'pet' : /^\/(baby|care\/baby)(\/|$)/.test(path) ? 'baby' : '';
   var GUEST = !SVC && /^\/account(\.html)?$/.test(path);   /* 내 계정 화면: 가이드에서 「백업」 등으로 왔을 때 돌아가기 단추만 */
   if (!SVC && !GUEST) return;

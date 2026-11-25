@@ -224,7 +224,7 @@ window.DS_LOGO = (function () {
 (function () { try { if (!window.DS_RATELIMIT && !document.getElementById('ds-rl-js')) { var rl = document.createElement('script'); rl.id = 'ds-rl-js'; rl.src = '/datasmith-ratelimit.js?v=054122c7f2'; document.head.appendChild(rl); } } catch (e) {} })();
 (function () { try { if (!window.DS_SAVEGUARD && !document.getElementById('ds-sg-js')) { var sg = document.createElement('script'); sg.id = 'ds-sg-js'; sg.src = '/datasmith-saveguard.js?v=a95c779330'; document.head.appendChild(sg); } } catch (e) {} })();
 (function () { try { if (!window.DS_LEGAL_LINKS && !document.getElementById('ds-links-js')) { var lk = document.createElement('script'); lk.id = 'ds-links-js'; lk.src = '/datasmith-links.js?v=927a4d0321'; document.head.appendChild(lk); } } catch (e) {} })();
-(function () { try { if (!window.DS_LANG_READY && !document.getElementById('ds-lang-js')) { var lg = document.createElement('script'); lg.id = 'ds-lang-js'; lg.src = '/datasmith-lang.js?v=c1f5e04352'; document.head.appendChild(lg); } } catch (e) {} })();   /* KR / EN 전환 (2026-11-16) */
+(function () { try { if (!window.DS_LANG_READY && !document.getElementById('ds-lang-js')) { var lg = document.createElement('script'); lg.id = 'ds-lang-js'; lg.src = '/datasmith-lang.js?v=4ccb104497'; document.head.appendChild(lg); } } catch (e) {} })();   /* KR / EN 전환 (2026-11-16) */
 (function () { try { if (!window.DS_THEME && !document.getElementById('ds-theme-js')) { var th = document.createElement('script'); th.id = 'ds-theme-js'; th.src = '/datasmith-theme.js?v=961e5af9ee'; document.head.appendChild(th); } } catch (e) {} })();
 (function () { try { return;   /* 2026-11-19 대표 지시: 튜토리얼을 없앰 — 서비스 안내(service-tour.js)를 불러오지 않습니다 */
   if (document.getElementById('ds-st-js') || window.DS_SVCTOUR) return; var t = document.createElement('script'); t.id = 'ds-st-js'; t.src = '/service-tour.js?v=1228e879af'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
@@ -1283,6 +1283,7 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
       /* Android 비공개 테스트 줄은 2026-11-23 대표 「이거 이제 없애야겠다」로 뺌 — 신청 화면(/closed-test/)과 받은 신청은 그대로 둠 */
       + row('/account.html#pw-card', 'user', '비밀번호 변경', '가록 로그인 비밀번호')
       + row('/account.html#notif', 'bell', '알림 설정', '받을 알림 선택')
+      + (window.DS_EN_OPEN ? (function () { var en = window.DS_LANG === 'en'; return '<a class="row" href="#" data-ds-lang-to="' + (en ? 'kr' : 'en') + '" data-ds-new="2026-11-25">' + ic('gear') + '<span class="t"><b>Language \u00b7 \uc5b8\uc5b4</b><small>' + (en ? 'English \u2192 \ud55c\uad6d\uc5b4' : '\ud55c\uad6d\uc5b4 \u2192 English') + '</small></span><span aria-hidden="true">›</span></a>'; })() : '')   /* 2026-11-25 언어 바꾸기 */
       + row('/support.html', 'help', '문의하기', 'hello@galog.kr')
       + row('/policies/terms.html', 'doc', '이용약관')
       + row('/policies/privacy.html', 'doc', '개인정보 처리방침')

@@ -315,3 +315,6 @@ html #view textarea#ingText{font-size:14px!important;line-height:1.65!important}
 #svBtn .gl-full{display:none;height:30px;width:auto}
 html[data-gl-home="1"] #svBtn .gl-full{display:block}
 html[data-gl-home="1"] #svBtn .glogo{display:none}
+/* 2026-11-25 영어판: 긴 공간 이름에서 색 점이 눌려 사라지지 않게 */
+.spmode button i,.sf-petbar button i{flex:none}
+.spmode button{white-space:nowrap}

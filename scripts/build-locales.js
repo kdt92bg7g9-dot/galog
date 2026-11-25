@@ -22,7 +22,7 @@ const SITE = path.resolve(process.argv[2] || '_site');
 const STRICT = !process.argv.includes('--loose');      // --loose: 한글이 남아도 멈추지 않음(작업 중 미리보기용)
 const LANGS = ['kr', 'en'];
 /* 영어판 공개 여부(2026-11-16 대표 지시: 숨겨 두고 남겨 둠). false 면 /en 을 지금처럼 만들고 한글 점검까지 한 뒤, 배포 묶음에서는 뺍니다. 다시 열 때 datasmith-lang.js 의 EN_OPEN 도 true 로. */
-const EN_PUBLIC = false;
+const EN_PUBLIC = true;   /* 2026-11-25 대표 지시로 다시 엶 */
 const NOTE = '<div id="ds-tr-note" role="status" style="position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 74px);transform:translateX(-50%);z-index:9999;display:none;align-items:center;gap:10px;max-width:calc(100vw - 28px);padding:8px 8px 8px 14px;border-radius:999px;background:rgba(20,20,24,.92);color:#F4F3EF;font:500 12px/1.4 -apple-system,BlinkMacSystemFont,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.25)">'
   + '<span>We\'re still translating some screens into English. Thank you for your patience.</span>'
   + '<button type="button" aria-label="Close" style="border:0;background:none;color:inherit;font-size:16px;line-height:1;padding:2px 6px;cursor:pointer">&times;</button></div>'
@@ -114,7 +114,7 @@ function rewritePaths(dir, lang, only) {
 const EN = path.join(SITE, 'en');
 copyDir(KR, EN);
 // 한국어판에만 있는 서비스(2026-11-16 대표 지시: 계획은 한국어판 먼저) — 영어판에서는 빼고, 옛 주소로 오면 안내 한 장
-const KR_ONLY = ['ledger', 'baby', 'care', 'closed-test', 'help'];   /* help: 기능 도움말(한국어판 먼저, 2026-11-20) */   /* 계획서는 영어판에도 엽니다. ledger(장부): 최고관리자 전용 미리 보기(한국어만) */
+const KR_ONLY = ['closed-test'];   /* 2026-11-25: 장부 · 육아 · 돌봄 고르기 · 도움말도 영어판에 엶(번역 끝) */   /* help: 기능 도움말(한국어판 먼저, 2026-11-20) */   /* 계획서는 영어판에도 엽니다. ledger(장부): 최고관리자 전용 미리 보기(한국어만) */
 for (const d of KR_ONLY) {
   rmrf(path.join(EN, d)); fs.mkdirSync(path.join(EN, d), { recursive: true });
   fs.writeFileSync(path.join(EN, d, 'index.html'), '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>DATASMITH</title>'
@@ -271,8 +271,8 @@ for (const [lang, dir] of [['kr', KR], ['en', EN]]) {
     let s = fs.readFileSync(f, 'utf8');
     let t = s.replace(/<html\b([^>]*)>/i, (m, a) => /data-ds-lang=/.test(a) ? m : '<html' + a + ' data-ds-lang="' + lang + '">');
     const head = '<script>try{localStorage.setItem("ds-lang-last","' + lang + '")}catch(e){}</script>'
-      + '<link rel="alternate" hreflang="ko" href="https://datasmith.co.kr/kr' + urlPath + '">'
-      + (EN_PUBLIC ? '<link rel="alternate" hreflang="en" href="https://datasmith.co.kr/en' + urlPath + '">' : '');
+      + '<link rel="alternate" hreflang="ko" href="https://galog.kr/kr' + urlPath + '">'
+      + (EN_PUBLIC ? '<link rel="alternate" hreflang="en" href="https://galog.kr/en' + urlPath + '">' : '');
     if (!/ds-lang-last"/.test(t)) t = t.replace(/<head\b[^>]*>/i, m => m + head);
     // 번역 중(--loose)인 영어판: 화면 아래에 작은 안내(닫으면 이 기기에서 다시 안 보임)
     if (lang === 'en' && !STRICT && !/id="ds-tr-note"/.test(t)) t = t.replace(/<\/body>/i, NOTE + '</body>');

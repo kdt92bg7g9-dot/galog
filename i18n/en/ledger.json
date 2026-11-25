@@ -118,7 +118,22 @@
  "에도 등록했지만 내 장부에서 제외하지 못했습니다": " as well, but couldn't remove it from my ledger",
  "계획에 참여했습니다. 상대에게 알림을 보냈습니다": "You joined the plan. The other person has been notified",
  "참여 요청을 보냈습니다. 상대가 「참여」를 누르면 함께 봅니다": "Invitation sent. You'll see it together once they tap “Join”",
- "@ledger/app.js": {},
+ "@ledger/app.js": {
+  "월": "⁠",
+  "나": "Me",
+  "급여": "Salary",
+  "개": "⁠",
+  "선택": "Select",
+  "번": " times",
+  "자산": "Assets",
+  "통계": "Stats",
+  "매출": "Revenue",
+  "비용": "Costs",
+  "직접 입력": "Custom",
+  "일정": "Event",
+  "계획 만들기": "Create plan",
+  "공유": "Share"
+ },
  "우리 가족": "Our family",
  "육아": "Childcare",
  "사업 경비": "Business expenses",
@@ -2543,5 +2558,8 @@
  "갚았으면 「상환 기록」을": "If you repaid, record a “Repayment”",
  "받았으면 「받은 돈 기록」을": "If you received it, record “Money received”",
  " 남기시길 바랍니다. 정해 둔 나눠 ": ". This date is calculated from your split ",
- " 계획으로 셈한 날입니다.": " plan."
+ " 계획으로 셈한 날입니다.": " plan.",
+ "@ledger/signals.js": {
+  "병원": "Clinic"
+ }
 }

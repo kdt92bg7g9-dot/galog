@@ -829,5 +829,9 @@
  "<div class=\"grid2\"><button type=\"button\" class=\"btn ghost\" data-bknote=\"1\">확인</button><button type=\"button\" class=\"btn sp\" data-export=\"1\" data-bknote=\"1\">파일로 내려받기</button></div>": "<div class=\"grid2\"><button type=\"button\" class=\"btn ghost\" data-bknote=\"1\">OK</button><button type=\"button\" class=\"btn sp\" data-export=\"1\" data-bknote=\"1\">Download as file</button></div>",
  "증명이 필요하면 질병관리청 예방접종도우미에서 공식 증명서를 받으실 수 있습니다.": "If you need proof, you can get an official certificate from the national immunization helper.",
  "예방접종도우미 열기": "Open immunization helper",
- "家<span class=\"gl-bar\">|</span><span class=\"gl-nm\">육아</span><span class=\"gl-dot\">.</span>": "家<span class=\"gl-bar\">|</span><span class=\"gl-nm\">Baby</span><span class=\"gl-dot\">.</span>"
+ "家<span class=\"gl-bar\">|</span><span class=\"gl-nm\">육아</span><span class=\"gl-dot\">.</span>": "家<span class=\"gl-bar\">|</span><span class=\"gl-nm\">Baby</span><span class=\"gl-dot\">.</span>",
+ "@baby/app.js": {
+  "병원": "Clinic",
+  "약": "Medicine"
+ }
 }

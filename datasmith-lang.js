@@ -7,7 +7,7 @@
   if (window.DS_LANG_READY) return; window.DS_LANG_READY = 1;
   /* 영어판 잠시 닫음(2026-11-16 대표 지시 「영어 버전 숨겨 두자 — 남겨는 두고, 글로벌 확장 때 쓴다」).
      다시 열 때: 여기 EN_OPEN 과 scripts/build-locales.js 의 EN_PUBLIC 을 true 로. 번역(i18n/en)은 지금도 함께 갱신합니다. */
-  var EN_OPEN = false;
+  var EN_OPEN = true;   /* 2026-11-25 대표 지시로 다시 엶(장부 · 육아 · 도움말까지 번역 끝, 처음 한 번 언어 고르기) */
   window.DS_EN_OPEN = EN_OPEN;
   if (!EN_OPEN) {
     if (/^\/en(?=\/|$)/.test(location.pathname)) { location.replace('/kr' + (location.pathname.replace(/^\/en/, '') || '/') + location.search + location.hash); return; }
@@ -117,6 +117,20 @@
     var tries = 0, iv = setInterval(function () { mountRegion(); noMkt(); if (++tries > 40) clearInterval(iv); }, 500);
     if (document.readyState !== 'loading') mountRegion(); else document.addEventListener('DOMContentLoaded', mountRegion);
   }
+  /* 처음 한 번 언어 고르기(2026-11-25 대표 지시): 이 기기에서 KR/EN 을 고른 적이 없으면 한 번만 묻습니다. 고른 값은 이 기기에만(ds-lang-pick). 관리자 · 약관 화면 · 앱 로그인 중간 화면에서는 묻지 않음 */
+  function askOnce() {
+    if (!EN_OPEN) return;
+    try { if (localStorage.getItem('ds-lang-pick')) return; } catch (e) { return; }
+    var p = location.pathname.replace(/^\/(kr|en)(?=\/|$)/, '');
+    if (/^\/(admin-|policies\/|app-auth|unsubscribe|delete-account)/.test(p) || document.getElementById('ds-langask')) return;
+    var w = document.createElement('div'); w.id = 'ds-langask'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', '\uc5b8\uc5b4 \uace0\ub974\uae30 · Choose language');
+    w.innerHTML = '<div class="la-c"><b>\uc5b8\uc5b4\ub97c \uace0\ub974\uc2dc\uae38 \ubc14\ub78d\ub2c8\ub2e4</b><span>Choose your language</span><div class="la-b"><button type="button" data-la="kr">\ud55c\uad6d\uc5b4</button><button type="button" data-la="en">English</button></div><small>\ub0b4 \uacc4\uc815\uc5d0\uc11c \uc5b8\uc81c\ub4e0 \ubc14\uafc0 \uc218 \uc788\uc2b5\ub2c8\ub2e4 · You can change this anytime in Account.</small></div>';
+    var st = document.createElement('style');
+    st.textContent = '#ds-langask{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:20px;background:rgba(20,18,14,.42)}#ds-langask .la-c{width:min(360px,100%);background:var(--u-surf,#fffdf8);color:var(--u-ink,#1d1b17);border-radius:22px;padding:24px 20px 18px;display:flex;flex-direction:column;gap:6px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.18)}#ds-langask b{font-size:18px}#ds-langask span{font-size:14px;color:var(--u-mid,#6b665c)}#ds-langask .la-b{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 6px}#ds-langask button{min-height:52px;border-radius:14px;border:1px solid var(--u-hair2,#d9d2c3);background:var(--u-bg,#f3eee3);color:inherit;font:inherit;font-size:16px;font-weight:700;cursor:pointer}#ds-langask button[data-la="' + cur + '"]{background:var(--u-acc,#b8452f);color:var(--u-on,#fff);border-color:transparent}#ds-langask small{font-size:12px;color:var(--u-mid,#6b665c);line-height:1.5}';
+    document.head.appendChild(st); document.body.appendChild(w);
+    w.addEventListener('click', function (e) { var b = e.target.closest('[data-la]'); if (!b) return; var to = b.getAttribute('data-la'); w.remove(); window.DS_switchLang(to); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(askOnce, 600); }); else setTimeout(askOnce, 600);
   mark();
   var raf = 0;
   try { new MutationObserver(function () { if (!raf) raf = (window.requestAnimationFrame || setTimeout)(function () { raf = 0; mark(); }, 60); }).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}

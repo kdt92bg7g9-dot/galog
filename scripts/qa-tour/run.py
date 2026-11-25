@@ -52,7 +52,7 @@ def main():
         for w in want:
             svc, one = (w.split(':') + [None])[:2]
             c = b.new_context(viewport={'width': 390, 'height': 844}, locale='ko-KR'); c.route('**/*', handler); c.add_init_script(INIT)
-            c.add_init_script("try{localStorage.setItem('ds.help.intro','1')}catch(e){}")
+            c.add_init_script("try{localStorage.setItem('ds.help.intro','1');localStorage.setItem('ds-lang-pick','kr')}catch(e){}")
             c.add_init_script(SEED)
             pg = c.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:160]))
             pg.goto(URL[svc], wait_until='commit'); pg.wait_for_timeout(4500)

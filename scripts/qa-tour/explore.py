@@ -11,7 +11,7 @@ VIS = """() => { const sc = (window.DS_HELP_CTX && document.querySelector('#shee
    .map(e => (e.tagName[0] + ':' + ((e.innerText || e.placeholder || e.getAttribute('aria-label') || e.id || '').trim().replace(/\\s+/g, ' ').slice(0, 22)))).filter((x, i, a) => x.length > 2 && a.indexOf(x) === i).slice(0, 70).join(' | '); }"""
 with sync_playwright() as p:
     b = p.chromium.launch(); c = b.new_context(viewport={'width': 390, 'height': 844}, locale='ko-KR'); c.route('**/*', handler); c.add_init_script(INIT)
-    c.add_init_script("try{localStorage.setItem('ds.help.intro','1')}catch(e){}"); c.add_init_script(SEED)
+    c.add_init_script("try{localStorage.setItem('ds.help.intro','1');localStorage.setItem('ds-lang-pick','kr')}catch(e){}"); c.add_init_script(SEED)
     pg = c.new_page()
     for fid in sys.argv[1:]:
         svc = fid.split(':')[0]
