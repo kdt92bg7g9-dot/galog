@@ -503,7 +503,7 @@ def links(pg):
     pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(1500)
     pg.evaluate("() => { sessionStorage.setItem('ds.glance.keep', '1'); sessionStorage.removeItem('ds.glance.s'); }")
     pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(4200)
-    ok(S0, '처음 연 장부는 한눈에 보기', pg.evaluate("() => !!document.querySelector('.gl-h') && /한눈에 보기/.test(document.querySelector('.gl-h').innerText)"))
+    ok(S0, '처음 연 장부는 홈(한눈에 보기)', pg.evaluate("() => !!document.querySelector('.gl-h') && !!document.querySelector('.gl-svc')"))
     pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(4200)
     ok(S0, '같은 창에서 다시 열면 대시보드', pg.evaluate("() => !document.querySelector('.gl-h')"))
     pg.evaluate("() => { sessionStorage.removeItem('ds.glance.keep'); sessionStorage.setItem('ds.glance.s', '1'); }")
