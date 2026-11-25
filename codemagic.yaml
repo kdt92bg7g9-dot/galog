@@ -48,3 +48,31 @@ workflows:
       app_store_connect:
         auth: integration
         submit_to_testflight: true
+
+  # 가록 안드로이드 앱(구글 플레이) — 2026-11-25 대표 「지금 하자」. 앱 코드는 scripts/android-twa(TWA).
+  # 처음 한 번: User settings › Code signing identities › Android keystores 에 galog-upload.jks 올리기
+  #   (Reference name galog_upload · 비밀번호 · 별칭 galog-upload — 열쇠는 저장소 · 채팅에 두지 않음)
+  # 결과: 서명된 galog-*.aab → 대표가 플레이 콘솔에 올림(저절로 올리지 않음)
+  android-play:
+    name: 가록 Android → 플레이용 앱 파일
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+    triggering:
+      events: []            # 저절로 돌지 않음 — 「Start new build」를 눌렀을 때만
+    environment:
+      android_signing:
+        - galog_upload
+      java: 17
+    scripts:
+      - name: Gradle 준비
+        script: |
+          curl -sSL -o /tmp/gradle.zip https://services.gradle.org/distributions/gradle-8.11.1-bin.zip
+          unzip -q /tmp/gradle.zip -d /tmp
+      - name: 앱 파일(aab) 만들기 · 서명
+        script: |
+          cd scripts/android-twa
+          /tmp/gradle-8.11.1/bin/gradle --no-daemon :app:bundleRelease
+          mkdir -p $CM_BUILD_DIR/out
+          cp app/build/outputs/bundle/release/*.aab $CM_BUILD_DIR/out/galog-$((BUILD_NUMBER + 100)).aab
+    artifacts:
+      - out/*.aab

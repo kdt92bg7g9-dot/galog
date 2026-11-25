@@ -6,10 +6,22 @@ android {
         applicationId 'kr.galog.app'
         minSdk 23
         targetSdk 36
-        versionCode 1
+        /* Codemagic 에서 만들 때는 빌드 번호 + 100(플레이에 이미 올린 번호보다 늘 크게), 그 밖에는 1 */
+        versionCode System.getenv('BUILD_NUMBER') ? (System.getenv('BUILD_NUMBER') as Integer) + 100 : 1
         versionName '1.0.0'
     }
-    buildTypes { release { minifyEnabled false } }
+    /* 서명(2026-11-25): Codemagic 「Android keystores」 galog_upload 가 넣어 주는 값으로만 — 열쇠를 저장소에 두지 않음 */
+    signingConfigs {
+        upload {
+            if (System.getenv('CM_KEYSTORE_PATH')) {
+                storeFile file(System.getenv('CM_KEYSTORE_PATH'))
+                storePassword System.getenv('CM_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('CM_KEY_ALIAS')
+                keyPassword System.getenv('CM_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes { release { minifyEnabled false; if (System.getenv('CM_KEYSTORE_PATH')) signingConfig signingConfigs.upload } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0' }
