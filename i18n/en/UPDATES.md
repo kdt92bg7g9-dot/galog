@@ -1,3 +1,7 @@
+## v3.53.476 — Terms supplement (2026-11-25)
+
+- The December 16 Terms now state that records you keep are reference material for your own use and are not certified by Galog, and that records must not be forged, altered and submitted or used to mislead others. These two points take effect on December 26, 2026.
+
 ## v3.53.475 — Vaccination overview (2026-11-25)
 
 - View all pet and baby vaccination records on one screen and tap an item for details. These are for your own records and are not certificates.
