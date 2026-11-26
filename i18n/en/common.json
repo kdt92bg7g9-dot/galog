@@ -4850,6 +4850,7 @@
  "말로 적기는 이 브라우저의 음성 인식 기능으로 말을 글자로 바꿉니다. 가록은 말소리를 받거나 저장하지 않으며, 음성 인식은 브라우저 제공자의 방식에 따라 처리됩니다. <button type=\"button\" class=\"ds-qa-how\" data-mic-ok=\"1\">알겠습니다, 시작하기</button>": "Voice input uses this browser's speech recognition to turn speech into text. Galog doesn't receive or store your voice, and speech recognition is handled by your browser provider. <button type=\"button\" class=\"ds-qa-how\" data-mic-ok=\"1\">Got it, start</button>",
  "가록팀에 보고하기": "Report to the Galog team",
  "<span>문제가 계속됩니까?</span><button type=\"button\" class=\"go\">가록팀에 보고하기</button><button type=\"button\" class=\"x\" aria-label=\"닫기\">×</button>": "",
+ "서비스: 가록 ": "",
  "%c이 화면의 코드·디자인은 가록의 저작물입니다. 무단 복제·배포·재사용은 이용약관 제17조와 저작권법에 따라 금지됩니다.\\n누군가 여기에 무언가를 붙여 넣으라고 했다면 계정을 빼앗으려는 시도일 수 있습니다. 붙여 넣지 마시길 바랍니다.": "%cThe code and design on this screen are Galog's work. Unauthorized copying, distribution or reuse is prohibited under Article 17 of the Terms of Service and copyright law.\\nIf someone told you to paste something here, it may be an attempt to take over your account. Don't paste it.",
  "</div><div class=\"ds-th-s\">모든 가록 화면의 글자와 단추를 함께 키웁니다. 이 기기에만 적용됩니다.</div>": "",
  " 모든 가록 서비스에 똑같이 적용됩니다.</div>": "",
@@ -6203,6 +6204,7 @@
  "남기지 못했습니다": "Couldn't add",
  "함께 남기기 ": "Added to ",
  "곳 · 못 남김 ": " · failed ",
+ "곳": " places",
  "함께 남겼습니다 · ": "Added to ",
  "</b><button type=\"button\" class=\"dsc-x\" data-r=\"close\" aria-label=\"닫기\">✕</button></div>": "</b><button type=\"button\" class=\"dsc-x\" data-r=\"close\" aria-label=\"Close\">✕</button></div>",
  "되돌렸습니다": "Undone",
@@ -6211,6 +6213,5 @@
  "<small class=\"dsc-rf\">되돌리면 그곳에 남긴 것만 지웁니다. ": "<small class=\"dsc-rf\">Undo removes only what was added there. The ",
  "원래 기록": "original record",
  "은 그대로입니다.</small>": " stays as it is.</small>",
- "되돌리지 못했습니다. 그곳에서 직접 삭제해 주시길 바랍니다": "Couldn't undo. Please delete it there",
- "곳": " places"
+ "되돌리지 못했습니다. 그곳에서 직접 삭제해 주시길 바랍니다": "Couldn't undo. Please delete it there"
 }
