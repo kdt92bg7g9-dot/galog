@@ -905,7 +905,29 @@ def pet_vaxprev(pg):
     ok(S, '저장된 기록은 짐작으로 안 바꿈(1년 그대로 · 단추는 보임)', pg.evaluate("() => document.getElementById('vaxMonths').value === '12' && document.getElementById('vaxNext').value === '2027-09-25' && !document.getElementById('vaxPrev').hidden"))
     pg.evaluate("() => closeModal()")
 
-RUN = {'ledger': ledger, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_vaxprev': pet_vaxprev, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget}
+def pet_medx(pg):
+    # 추가 투약(2026-11-26): 정해 둔 칸과 따로 · 투약률에 안 넣음 · 보고서 「추가 투약 n번」 · 취소
+    S = 'pet-추가투약'
+    pg.on('dialog', lambda d: d.accept())
+    pg.goto('https://galog.kr/pet/', wait_until='commit'); pg.wait_for_timeout(3500)
+    pg.evaluate("() => { startSession({ id: 'u-demo', email: 'demo@example.com' }); var t = new Date(); var k = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); S.meds = [{ id: 'm1', name: '(예시) 피부약', dose: '1정', times: ['00:00', '23:59'], start: k }, { id: 'm2', name: '(예시) 눈약', dose: '1방울', times: ['00:01'], start: k }]; S.medLogs = []; save(); S.route = 'meds'; render(); }"); pg.wait_for_timeout(900); clean(pg)
+    left0 = pg.evaluate("() => DS_PET_MEDS.today().filter(function (x) { return !x.done; }).length")
+    ok(S, '「추가 투약 기록」 단추', pg.evaluate("() => !!document.querySelector('[data-act=med-extra]')"))
+    pg.evaluate("() => document.querySelector('[data-act=med-extra]').click()"); pg.wait_for_timeout(500)
+    ok(S, '창 · 약 두 개 중 첫 번째 골라 둠', pg.evaluate("() => document.querySelectorAll('#mdxMed .chip').length === 2 && document.querySelector('#mdxMed .chip.on').getAttribute('data-mdx') === 'm1'"))
+    pg.evaluate("() => document.querySelector('[data-mdx=m2]').click()"); pg.evaluate("() => document.querySelector('[data-mdxw=\"수의사 지시\"]').click()")
+    pg.fill('#mdxTime', '00:05'); pg.fill('#mdxMemo', '반 방울 더')
+    ok(S, '저장 전 기록 없음', pg.evaluate("() => S.medLogs.length === 0"))
+    pg.evaluate("() => document.querySelector('[data-act=med-extra-save]').click()"); pg.wait_for_timeout(700)
+    ok(S, '저장 → 추가 투약 1건(눈약 · 이유)', pg.evaluate("() => S.medLogs.length === 1 && S.medLogs[0].extra && S.medLogs[0].medId === 'm2' && /수의사 지시 · 반 방울 더/.test(S.medLogs[0].why)"))
+    ok(S, '정해 둔 칸은 그대로(남은 횟수 같음)', pg.evaluate("() => DS_PET_MEDS.today().filter(function (x) { return !x.done; }).length") == left0)
+    ok(S, '오늘 목록에 「추가 투약」 줄', pg.evaluate("() => !!document.querySelector('.md-row.md-x') && /눈약/.test(document.querySelector('.md-row.md-x').textContent)"))
+    ok(S, '투약률에 넣지 않음', pg.evaluate("() => DS_PET_MEDS.adherence(1).given === 0"))
+    ok(S, '보고서에 「추가 투약 1번」', pg.evaluate("() => /추가 투약 1번/.test(DS_PET_MEDS.reportHtml(30))"))
+    pg.evaluate("() => document.querySelector('.md-row.md-x [data-act=med-undo]').click()"); pg.wait_for_timeout(600)
+    ok(S, '취소 → 지움', pg.evaluate("() => S.medLogs.length === 0"))
+
+RUN = {'ledger': ledger, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget}
 FX_INIT = "\ntry { localStorage.setItem('ds.fx.v1', JSON.stringify({ cur: 'CHF', skip: 1 })); localStorage.setItem('ds.fx.rates.v1', JSON.stringify({ krw: { CHF: 1600 }, date: '2026-11-24', at: Date.now() })); } catch (e) {}"
 if __name__ == '__main__':
     which = sys.argv[1:] or list(RUN)
@@ -914,7 +936,7 @@ if __name__ == '__main__':
         b = p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
         for svc in which:
             print(svc, flush=True)
-            c = b.new_context(viewport={'width': 390, 'height': 844}, locale='ko-KR', service_workers='block'); c.add_init_script(("try { if (!localStorage.getItem('ds.fx.v1')) localStorage.setItem('ds.fx.v1', JSON.stringify({ chosen: 0 })); } catch (e) {}\n" if svc == 'ledger_fxask' else '') + INIT + (FX_INIT if svc == 'ledger_fx' else '') + ('\ntry { localStorage.setItem("pet.v1.u-demo", ' + json.dumps(json.dumps(PET_SEED, ensure_ascii=False)) + '); } catch (e) {}' if svc in ('pet_live', 'links', 'widget', 'pet_checkup') else '') + (WIDGET_INIT if svc == 'widget' else '')); c.route('**/*', handler)
+            c = b.new_context(viewport={'width': 390, 'height': 844}, locale='ko-KR', service_workers='block'); c.add_init_script(("try { if (!localStorage.getItem('ds.fx.v1')) localStorage.setItem('ds.fx.v1', JSON.stringify({ chosen: 0 })); } catch (e) {}\n" if svc == 'ledger_fxask' else '') + INIT + (FX_INIT if svc == 'ledger_fx' else '') + ('\ntry { localStorage.setItem("pet.v1.u-demo", ' + json.dumps(json.dumps(PET_SEED, ensure_ascii=False)) + '); } catch (e) {}' if svc in ('pet_live', 'links', 'widget', 'pet_checkup', 'pet_medx') else '') + (WIDGET_INIT if svc == 'widget' else '')); c.route('**/*', handler)
             pg = c.new_page(); errs = []
             pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
             try: RUN[svc](pg)

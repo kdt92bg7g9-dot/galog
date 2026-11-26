@@ -24,7 +24,7 @@ window.DS_PET_MEDS = (function () {
     return out.sort(function (a, b) { return a.t < b.t ? -1 : a.t > b.t ? 1 : 0; });
   }
   function logOf(medId, day, t) {   /* 그 칸의 투약 기록. 시각을 바꿔 칸 이름이 맞지 않는 기록이 그날 있으면, 그날 기록을 먹인 순서대로 칸에 다시 짝지어 보여 줍니다(기록은 바꾸지 않음, 2026-11-19 대표 지적 「수정하니 이전 기록이 날아갔다」) */
-    var mine = logs().filter(function (l) { return l.medId === medId && l.day === day; });
+    var mine = logs().filter(function (l) { return l.medId === medId && l.day === day && !l.extra; });   /* 추가 투약은 정해 둔 칸과 짝짓지 않음 */
     var exact = mine.filter(function (l) { return l.slot === t; })[0] || null;
     var m = meds().filter(function (x) { return x.id === medId; })[0]; if (!m) return exact;
     var ts = timesOn(m, day).slice().sort(), given = mine.filter(function (l) { return l.st === 'given'; });
@@ -88,7 +88,7 @@ window.DS_PET_MEDS = (function () {
     var day = dayKey(), sl = slotsOn(day), now = new Date(), nowHM = p2(now.getHours()) + ':' + p2(now.getMinutes());
     var head = '<div class="sec-head"><h2>투약</h2><span class="rule"></span><span class="side"><button class="linkbtn" data-act="med-list">약 관리</button></span></div>';
     if (!meds().length) return head + '<div class="card md-card"><p class="md-empty">약을 먹는 아이라면 약과 투약 시각을 등록해 두시길 바랍니다. 시각마다 투약 여부를 한눈에 확인할 수 있습니다.</p><button class="btn btn-line" data-act="med-add">＋ 약 추가</button></div>';
-    if (!sl.length) return head + '<div class="card md-card"><p class="md-empty">오늘 먹일 약이 없습니다.</p><button class="btn btn-line" data-act="med-add">＋ 약 추가</button></div>';
+    if (!sl.length) return head + '<div class="card md-card"><p class="md-empty">오늘 먹일 약이 없습니다.</p>' + extraRows(day) + '<button class="btn btn-line" data-act="med-add">＋ 약 추가</button>' + extraBtn() + '</div>';
     var left = 0, rows = sl.map(function (s) {
       var l = logOf(s.m.id, day, s.t), done = l && l.st === 'given', late = !done && s.t < nowHM;
       if (!done) left++;
@@ -100,15 +100,58 @@ window.DS_PET_MEDS = (function () {
       var tsl = slotsOn(addDays(day, 1)); if (tsl.length) nx = '<small class="md-next">' + '다음 투약 · 내일 ' + tLabel(tsl[0].t) + '</small>';
     }
     return head + '<div class="card md-card"><div class="md-sum">' + (left ? '오늘 남은 투약 <b style="font-size:28px;line-height:1;margin:0 2px;color:var(--u-acc,#A8432F)">' + left + '</b>번' : '오늘 투약을 모두 마쳤습니다') + nx + '</div>' + rows
-      + '</div>';
+      + extraRows(day) + extraBtn() + '</div>';
   }
+  /* ---------- 추가 투약(2026-11-26 대표 「하루 2번으로 정해도 추가로 먹이는 경우가 있으니 아래 단추」) ----------
+     정해 둔 시각 밖에서 더 먹인 것을 따로 남깁니다(medLogs · extra: true). 정해 둔 칸과 짝짓지 않고 투약률에도 넣지 않으며, 보고서에 「추가 투약 n번」으로만 보입니다.
+     약이나 양을 권하지 않습니다 — 기록만. 저장은 이용자가 창에서 누를 때만. */
+  function extraRows(day) {
+    var ex = logs().filter(function (l) { return l.extra && l.day === day && l.st === 'given'; }).sort(function (a, b) { return a.ts < b.ts ? -1 : 1; });
+    return ex.map(function (l) {
+      var m = meds().filter(function (x) { return x.id === l.medId; })[0];
+      return '<div class="md-row done md-x"><div class="md-t">' + tLabel(hm(l.ts)) + '</div><div class="md-n"><b>' + esc(m ? m.name : '약') + '</b><span class="md-xt">추가 투약</span>'
+        + '<small>추가 투약 · ' + hm(l.ts) + ' · ' + esc(l.by || '') + (l.why ? ' · ' + esc(l.why) : '') + '</small></div><button class="btn btn-line btn-sm" data-act="med-undo" data-v="' + l.id + '">취소</button></div>';
+    }).join('');
+  }
+  function extraBtn() { return meds().length ? '<button type="button" class="btn btn-line md-xbtn" data-act="med-extra" data-ds-new="2026-11-26">＋ 추가 투약 기록</button>' : ''; }
+  var WHY = ['수의사 지시', '증상이 심해서', '먹다 흘려서 다시', '기타'];
+  function extraModal() {
+    var today = dayKey(), list = meds().filter(function (m) { return activeOn(m, today); }); if (!list.length) list = meds().slice();
+    var now = new Date(), t = p2(now.getHours()) + ':' + p2(now.getMinutes());
+    openModal('<div class="m-head"><div><h3>추가 투약 기록</h3><div class="s">정해 둔 시각 말고 더 먹였을 때</div></div><button class="icon-btn x" data-act="close-modal" aria-label="닫기">✕</button></div><div class="m-body">'
+      + '<div class="field"><label>약</label><div class="chip-wrap" id="mdxMed">' + list.map(function (m, i) { return '<button type="button" class="chip' + (i === 0 ? ' on' : '') + '" data-mdx="' + m.id + '" aria-pressed="' + (i === 0) + '">' + esc(m.name) + '</button>'; }).join('') + '</div></div>'
+      + '<div class="grid2" style="margin-top:12px"><div class="field" style="min-width:0"><label for="mdxDay">날짜</label><input class="input" type="date" id="mdxDay" value="' + today + '" max="' + today + '" style="width:100%;min-width:0"></div>'
+      + '<div class="field" style="min-width:0"><label for="mdxTime">먹인 시각</label><input class="input" type="time" id="mdxTime" value="' + t + '" style="width:100%;min-width:0"></div></div>'
+      + '<div class="field" style="margin-top:12px"><label>이유 <span class="tiny muted">(선택)</span></label><div class="chip-wrap" id="mdxWhy">' + WHY.map(function (w) { return '<button type="button" class="chip" data-mdxw="' + w + '" aria-pressed="false">' + w + '</button>'; }).join('') + '</div></div>'
+      + '<div class="field" style="margin-top:10px"><label for="mdxMemo">메모 <span class="tiny muted">(선택)</span></label><input class="input" id="mdxMemo" maxlength="80" placeholder="예: 저녁에 반 알 더"></div>'
+      + '<p class="tiny muted" style="margin-top:10px">약과 양은 수의사 지시에 따르시길 바랍니다.</p>'
+      + '</div><div class="m-foot"><button class="btn btn-line" data-act="close-modal">취소</button><button class="btn btn-primary" style="flex:1" data-act="med-extra-save">저장</button></div>', true);
+  }
+  function extraSave() {
+    var mb = document.querySelector('#mdxMed .chip.on'), medId = mb && mb.getAttribute('data-mdx'); if (!medId) { toast('약을 고르시길 바랍니다'); return; }
+    var day = (document.getElementById('mdxDay') || {}).value || dayKey(), t = (document.getElementById('mdxTime') || {}).value || '';
+    if (!/^\d{4}-\d\d-\d\d$/.test(day) || !/^\d\d:\d\d$/.test(t)) { toast('날짜와 시각을 확인하시길 바랍니다'); return; }
+    var ts = new Date(day + 'T' + t + ':00'); if (ts > new Date(Date.now() + 60000)) { toast('앞으로의 시각은 기록할 수 없습니다'); return; }
+    var wb = document.querySelector('#mdxWhy .chip.on'), memo = ((document.getElementById('mdxMemo') || {}).value || '').trim().slice(0, 80);
+    var why = [wb ? wb.getAttribute('data-mdxw') : '', memo].filter(Boolean).join(' · ');
+    logs().push({ id: uid(), medId: medId, day: day, slot: 'x' + t, ts: ts.toISOString(), by: who(), st: 'given', extra: true, why: why });
+    if (S.medLogs.length > 6000) S.medLogs = S.medLogs.slice(-6000);
+    try { closeModal(); } catch (e) {} save(); render(); toast('추가 투약을 기록했습니다');
+  }
+  document.addEventListener('click', function (e) {
+    var c = e.target.closest && e.target.closest('[data-mdx],[data-mdxw]'); if (!c) return;
+    var box = c.parentNode, multi = c.hasAttribute('data-mdxw'), was = c.classList.contains('on');
+    [].forEach.call(box.querySelectorAll('.chip'), function (x) { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); });
+    if (!(multi && was)) { c.classList.add('on'); c.setAttribute('aria-pressed', 'true'); }
+  });
 
   /* ---------- 건강 보고서 구역 ---------- */
   function reportHtml(days) {
     if (!meds().length) return '';
     var n = days || 30, a = adherence(n), rows = meds().map(function (m) {
       var hist = (m.hist || []).slice().sort(function (x, y) { return x.d < y.d ? 1 : -1; }).slice(0, 4).map(function (h) { var d = new Date(h.d + 'T00:00:00'); return '<li>' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일까지: ' + esc(h.dose || '-') + ' · ' + (h.times || []).map(tLabel).join(', ') + '</li>'; }).join('');
-      return '<div class="md-rep"><b>' + esc(m.name) + '</b> <span class="md-st">' + (activeOn(m, dayKey()) ? '먹이는 중' : '끝냄') + '</span><div class="tiny">지금: ' + esc(m.dose || '-') + ' · ' + (m.times || []).map(tLabel).join(', ') + (m.start ? ' · ' + m.start + ' 시작' : '') + (m.end ? ' · ' + m.end + ' 끝' : '') + '</div>' + (hist ? '<ul class="md-hist">' + hist + '</ul>' : '') + '</div>';
+      var xn = logs().filter(function (l) { return l.extra && l.medId === m.id && l.st === 'given' && l.day >= addDays(dayKey(), -(n - 1)); }).length;
+      return '<div class="md-rep"><b>' + esc(m.name) + '</b> <span class="md-st">' + (activeOn(m, dayKey()) ? '먹이는 중' : '끝냄') + '</span>' + (xn ? ' <span class="md-st">추가 투약 ' + xn + '번</span>' : '') + '<div class="tiny">지금: ' + esc(m.dose || '-') + ' · ' + (m.times || []).map(tLabel).join(', ') + (m.start ? ' · ' + m.start + ' 시작' : '') + (m.end ? ' · ' + m.end + ' 끝' : '') + '</div>' + (hist ? '<ul class="md-hist">' + hist + '</ul>' : '') + '</div>';
     }).join('');
     return '<div class="sec-head" style="margin-top:22px"><h2>투약</h2><span class="rule"></span></div><div class="card md-card"><div class="md-sum">' + (a.exp ? '최근 ' + n + '일 투약 <b>' + a.given + '/' + a.exp + '</b>회 · ' + a.pct + '%' : '아직 투약 기록이 없습니다') + '</div>' + rows
       + '<p class="md-note">참고용이며 약의 효과나 양을 판단하지 않습니다.</p></div>';
@@ -243,6 +286,8 @@ window.DS_PET_MEDS = (function () {
     else if (a === 'med-gap-ok') gapOk();
     else if (a === 'med-cnt') { var box = document.getElementById('mdTimes'), cur = [].slice.call(box.querySelectorAll('.md-time')).map(function (x) { return x.value; }), n = +v, base = PRESET[n], next = []; for (var i = 0; i < n; i++) next.push(cur[i] || base[i]); box.innerHTML = timesHtml(next); [].forEach.call(document.querySelectorAll('#mdCnt .chip'), function (c) { c.classList.toggle('on', c === el); }); }
     else if (a === 'med-give') give(v, el.dataset.t);
+    else if (a === 'med-extra') { try { closeModal(); } catch (er) {} extraModal(); }
+    else if (a === 'med-extra-save') extraSave();
     else if (a === 'med-undo') { if (!window.confirm('투약 기록을 취소하시겠습니까?')) return; S.medLogs = logs().filter(function (l) { return l.id !== v; }); save(); render(); toast('기록을 취소했습니다'); }
     else if (a === 'med-end') { if (!window.confirm('이 약을 오늘까지만 먹이는 것으로 끝내시겠습니까?\n지금까지의 기록은 그대로 남습니다.')) return; var m = meds().filter(function (x) { return x.id === v; })[0]; if (m) { m.end = dayKey(); save(); render(); if (S.route !== 'meds') listModal(); toast('오늘까지로 끝냈습니다'); } }
     else if (a === 'med-del') { if (!window.confirm('이 약과 먹인 기록을 모두 삭제하시겠습니까?\n삭제하면 되돌릴 수 없습니다. 그만 먹이는 것이라면 「끝내기」를 쓰면 기록이 남습니다.')) return; S.meds = meds().filter(function (x) { return x.id !== v; }); S.medLogs = logs().filter(function (l) { return l.medId !== v; }); closeModal(); save(); render(); toast('삭제했습니다'); }

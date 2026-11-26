@@ -1,3 +1,7 @@
+## v3.53.522 — Log extra doses (2026-11-26)
+
+- When you give medicine outside the set times, log it with “＋ Log an extra dose”. It is counted separately from the schedule.
+
 ## v3.53.521 — Picture menus for records (2026-11-26)
 
 - The pet records menu is now grouped into Body · health / Food · water / Living with icons. The ledger and baby care menus match.

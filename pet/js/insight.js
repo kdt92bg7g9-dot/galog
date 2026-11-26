@@ -17,7 +17,7 @@
     weights: { date: '날짜', kg: '몸무게 변화', bcs: '체형 점수', memo: '메모 낱말', id: '-', by: '-' },
     vax: { date: '접종 뒤 3일', key: '접종 종류', name: '접종 이름', months: '-:주기', nextDue: '-:다음 날짜', hospital: '-:병원 이름', vet: '-', dose: '-:회차', note: '메모 낱말', photo: '-:사진', at: '-:기록한 시각(본인 참고)', ec: '-:수정 횟수', id: '-', by: '-' },
     meds: { name: '약 이름', dose: '-:용량 글', times: '-:시각', start: '-', end: '-', memo: '메모 낱말', hist: '-', id: '-', dayTimes: '-', follow: '-' },
-    medLogs: { ts: '투약한 날', day: '투약한 날', medId: '약 이름', slot: '-:시각', st: '먹임', id: '-', by: '-' },
+    medLogs: { ts: '투약한 날', day: '투약한 날', medId: '약 이름', slot: '-:시각', st: '먹임', id: '-', by: '-', extra: '-:추가 투약 표시 — 먹인 날로 함께 셈', why: '-:추가 투약 이유 글' },
     grooms: { walkId: '-:어느 산책 뒤에 했는지 묶어 보여 주는 표시(날짜는 ts 로 이미 분석)', ts: '날짜', kind: '목욕·미용·빗질·양치·발톱', how: '집·미용실', tangle: '털 엉킴', shed: '털 빠짐(결과)', eyeGunk: '눈곱(결과)', tear: '눈물 자국(결과)', ear: '귀 상태(결과)', paws: '-:어느 발을 정리했는지(발마다 다르지 않아 날 단위로만 씀)', nailLen: '발톱이 길었음', bleed: '발톱 피(결과)', pad: '발바닥 상태(결과)', toes: '발가락 사이 상태(결과)', shop: '-:가게 이름', cost: '-:비용', products: '사용 제품 종류', prodText: '-:제품 이름', withs: '함께 한 관리', skin: '피부 상태(결과)', tartar: '치석(결과)', gum: '잇몸(결과)', note: '메모 낱말', id: '-', by: '-' },
     visits: { date: '병원 간 날', hospital: '-:병원 이름', reason: '진료 이유 낱말', diagnosis: '진단 낱말', cost: '-:비용', note: '메모 낱말', id: '-' },
     checkups: { date: '-:검진 날짜 — 하루 기록이 아니라 조합 분석에는 쓰지 않음(검진 카드가 몸무게 · 산책 · 물 · 배변과 함께 봄)', hospital: '-:병원 이름', memo: '-:수의사 소견 글', raw: '-:붙여 넣은 원문', items: '-:검진 항목 — 결과지 범위로 검진 카드에서 봄', by: '-', id: '-', _u: '-' },
