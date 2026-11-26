@@ -6653,5 +6653,13 @@
  "잠시 뒤 다시 시도하시길 바랍니다.": "Please try again in a moment.",
  "오늘 만들 수 있는 초대 링크 수를 넘었습니다. 내일 다시 하시길 바랍니다.": "You've reached today's invite link limit. Please try again tomorrow.",
  "초대 링크를 만들지 못했습니다. 잠시 뒤 다시 시도하시길 바랍니다.": "Couldn't create the invite link. Please try again in a moment.",
- "함께 쓰기 설정": "Sharing settings"
+ "함께 쓰기 설정": "Sharing settings",
+ "반려동물 투약 · 부모님 복약 시각 알림<small style=\"display:block;color:var(--mid);font-size:12px;margin-top:2px\">부모님 병원 일정은 하루 전 저녁 7시와 1시간 전에 알려 드립니다</small>": "Pet medication · parent medication time reminders<small style=\"display:block;color:var(--mid);font-size:12px;margin-top:2px\">Parent appointments are reminded at 7 PM the day before and 1 hour before</small>",
+ "복약 시각입니다": "Time for medication",
+ "내일 ": "Tomorrow ",
+ " 병원 일정": " appointment",
+ "1시간 뒤 병원 일정": "Appointment in 1 hour",
+ "식사": "Meals",
+ "부모님 · ": "Parents · ",
+ " 창 열기 — 저장은 부모님 화면에서": " — opens the entry form; save it on the Parents screen"
 }

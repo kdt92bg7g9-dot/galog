@@ -88,5 +88,12 @@ for (const g of win.DS_QA._cmds) for (const r of g[2]) {
   }
   for (const k in REC.ko) delete store[k]; delete win.DS_HOME;
 }
+/* 부모님 한 줄(2026-11-27): 이 기기에 부모님 기록장이 있을 때만 부모님 화면으로 */
+{
+  const SN = [['어머니 혈압 130/85', 'senior'], ['공복 혈당 110', 'senior'], ['어머니 아침 약 드심', 'senior'], ['요양보호사 3시간 방문', 'senior'], ['점심 국수 9000원', 'asset']];
+  store['ds.senior.sum.U1'] = JSON.stringify({ ppl: [{ id: 's1', name: '어머니' }] }); store['pet.v1.check'] = JSON.stringify({ pets: [{ name: '보리' }] });
+  for (const [t, svc] of SN) { n++; const x = win.DS_QA._core(t).top; if (x.svc !== svc) { bad++; console.log('  ✗ [부모님] ' + t + ' → ' + x.svc + ' ' + x.act); } }
+  delete store['ds.senior.sum.U1']; n++; if (win.DS_QA._core('어머니 혈압 130/85').top.svc === 'senior') { bad++; console.log('  ✗ [부모님] 기록장이 없는데 부모님으로 감'); }
+}
 if (bad) { console.log('✗ 한 줄 기록 분류: ' + (n - bad) + '/' + n + ' 맞음'); process.exit(1); }
 console.log('✓ 한 줄 기록 분류: ' + n + '/' + n + ' 맞음');

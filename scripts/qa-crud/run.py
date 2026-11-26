@@ -1105,6 +1105,34 @@ def senior(pg):
     ok(S, '두 번 누르면 삭제', rows() == r0, '%s→%s' % (r0, rows()))
     q("() => document.querySelector('#tabs [data-tab=\"report\"]').click()"); pg.wait_for_timeout(500)
     ok(S, '통계 그림(원형 · 달력)', q("() => !!document.querySelector('.gr-rings') && !!document.querySelector('#view').textContent.match(/기록 달력/)"))
+    # 한 줄 기록(2026-11-27): 칸 채운 창만 열고 저장은 이용자
+    q("() => document.querySelector('#tabs [data-tab=\"dash\"]').click()"); pg.wait_for_timeout(400)
+    ok(S, '한 줄 기록 칸', q("() => !!document.getElementById('ds-qa-in')"))
+    def ql(t):
+        pg.fill('#ds-qa-in', t); q("() => document.querySelector('#ds-qa button[type=submit]').click()"); pg.wait_for_timeout(400)
+    ql('혈압 132/84 맥박 70')
+    ok(S, '한 줄 · 혈압 → 칸 채움(저장 전)', q("() => document.getElementById('fSys').value === '132' && document.getElementById('fDia').value === '84' && document.getElementById('fPulse').value === '70'"))
+    pg.click('#sheet [data-save]'); pg.wait_for_timeout(500)
+    ql('공복 혈당 110'); ok(S, '한 줄 · 혈당 + 공복', q("() => document.getElementById('fMg').value === '110' && document.querySelector('[data-seg=when] .on').dataset.v === '공복'")); pg.click('#sheet [data-close]')
+    ql('아침 약 드심'); ok(S, '한 줄 · 등록한 약 고름', q("() => document.getElementById('fMed') && document.getElementById('fMed').selectedOptions[0].textContent === '아침 약'")); pg.click('#sheet [data-close]')
+    ql('점심 절반 드심'); ok(S, '한 줄 · 식사 끼니 · 양', q("() => document.querySelector('[data-seg=when] .on').dataset.v === '점심' && document.querySelector('[data-seg=amt] .on').dataset.v === '절반'")); pg.click('#sheet [data-close]')
+    ql('내일 오후 2시 내과 진료'); ok(S, '한 줄 · 병원 일정 내일 14:00', q("() => { var d = new Date(); d.setDate(d.getDate() + 1); var k = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); return document.getElementById('fD').value === k && document.getElementById('fT').value === '14:00' && /내과/.test(document.getElementById('fDept').value); }")); pg.click('#sheet [data-close]')
+    ql('정형외과 진료비 15,000원'); ok(S, '한 줄 · 진료비 → 금액 · 마침', q("() => document.getElementById('fCost').value === '15,000' && document.getElementById('fDone').checked")); pg.click('#sheet [data-close]')
+    ql('요양보호사 3시간 방문 목욕'); ok(S, '한 줄 · 방문 사람 · 분 · 한 일', q("() => document.getElementById('fWho').value === '요양보호사' && document.getElementById('fMins').value === '180' && !!document.querySelector('[data-multi=acts] .on')")); pg.click('#sheet [data-close]')
+    ql('7시간 주무심 자주 깸'); ok(S, '한 줄 · 수면', q("() => document.getElementById('fH').value === '7' && document.querySelector('[data-seg=q] .on').dataset.v === '자주 깸'")); pg.click('#sheet [data-close]')
+    # AI로 한 번에 입력
+    q("() => document.querySelector('#tabs [data-tab=\"set\"]').click()"); pg.wait_for_timeout(400)
+    ok(S, '설정 · 복약 알림 카드', q("() => !!document.querySelector('.sn-rem')"))
+    q("() => document.querySelector('[data-bulk]').click()"); pg.wait_for_timeout(300)
+    pg.fill('#snBulk', '```json\n{"혈압 기록":[{"시각":"2026-11-01 08:10","수축기":132,"이완기":84},{"시각":"2026-11-01 08:10","수축기":132,"이완기":84}],"혈당 기록":[{"시각":"2026-11-02 07:00","혈당":105,"측정 때":"공복"}],"병원 일정":[{"날짜":"2026-11-03 10:00","병원":"(예시) 동네 내과","진료비":12000}],"방문 기록":[{"시각":"2026-11-04 14:00","다녀가신 분":"큰딸","한 일":"말벗, 병원 동행"}],"하루 메모":[{"날짜":"2026-11-05"}]}\n```')
+    q("() => document.querySelector('[data-bulkcheck]').click()"); pg.wait_for_timeout(300)
+    ok(S, '한 번에 · 4건(같은 기록 1 · 필수 빠짐 1 제외)', q("() => /넣을 기록 4건/.test(document.getElementById('snBulkSum').textContent) && /이미 있어 뺀 기록 1건/.test(document.getElementById('snBulkSum').textContent) && /필수 칸이 없어 뺀 기록 1건/.test(document.getElementById('snBulkSum').textContent)"))
+    q("() => document.querySelector('#tabs [data-tab=\"manage\"]').click()"); r1 = rows()
+    q("() => document.querySelector('#tabs [data-tab=\"set\"]').click()"); pg.wait_for_timeout(300); q("() => document.querySelector('[data-bulk]').click()"); pg.wait_for_timeout(300)
+    pg.fill('#snBulk', '{"혈압 기록":[{"시각":"2026-11-01 08:10","수축기":132,"이완기":84}],"혈당 기록":[{"시각":"2026-11-02 07:00","혈당":105}]}')
+    q("() => document.querySelector('[data-bulkcheck]').click()"); pg.wait_for_timeout(300); q("() => document.querySelector('[data-bulkput]').click()"); pg.wait_for_timeout(600)
+    ok(S, '한 번에 · 넣기 누르면 저장', q("() => { var st = JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => /^ds\\.senior\\.sum\\./.test(k))) || '{}'); return !!st.ppl; }"))
+    ok(S, '휴대폰 알림용 목록(복약 시각)', q("() => { var k = Object.keys(localStorage).find(k => /^ds\\.senior\\.remind\\./.test(k)); var r = k && JSON.parse(localStorage.getItem(k)); return !!r && r.meds.length === 2 && r.meds[0].t === '08:00'; }"))
 
 
 def baby_std(pg):
@@ -1261,7 +1289,20 @@ def care_first(pg):
     pg.evaluate("() => { var b = document.createElement('button'); b.setAttribute('data-spmanage', '1'); b.hidden = true; document.getElementById('view').appendChild(b); b.click(); }"); pg.wait_for_timeout(500)
     ok(S, '사업을 쓰던 회원도 「+ 사업」 없음(2026-11-27 대표) · 있던 사업 안내 한 줄', pg.evaluate("() => !document.querySelector('#sheet [data-spnew=\"store\"]') && /새 사업 공간은 더 만들 수 없으며/.test(document.querySelector('#sheet').innerText)"))
 
-RUN = {'ledger': ledger, 'senior': senior, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'ledger_thing': ledger_thing, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget, 'family': family, 'baby_std': baby_std, 'care_first': care_first, 'care_pick': care_pick, 'parent': parent, 'parent_sync': parent_sync, 'care_center': care_center}
+def pickbar(pg):
+    # 고르기 줄: 다른 서비스 대상 종류 이름이 다음 이름과 겹치지 않게(2026-11-27 대표 화면 지적)
+    S = 'pickbar'
+    pg.goto('https://galog.kr/baby/', wait_until='commit'); pg.wait_for_timeout(1200)
+    pg.evaluate("""() => new Promise(function (ok) { localStorage.setItem('ds.cross.v1', JSON.stringify({ pet: { p1: { name: '리즈', lab: '강아지', at: Date.now(), days: {} }, p2: { name: '탄', lab: '고양이', at: Date.now(), days: {} }, p3: { name: '비키', at: Date.now(), days: {} } } }));
+      var st = { kids: [{ id: 'k1', kind: 'preg', name: '보리', due: '2027-01-20', who: 'dad' }], cur: 'k1', ev: [] };
+      var r = indexedDB.open('galog-baby', 1); r.onupgradeneeded = function () { r.result.createObjectStore('kv'); }; r.onsuccess = function () { var tx = r.result.transaction('kv', 'readwrite'); tx.objectStore('kv').put(st, 'state:u-demo'); tx.oncomplete = function () { ok(); }; }; })""")
+    pg.goto('https://galog.kr/baby/', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
+    pg.screenshot(path='/tmp/pickbar.png')
+    ov = pg.evaluate("""() => { var b = [].slice.call(document.querySelectorAll('.gpc-bar button')); if (b.length < 4) return 'few ' + b.length; for (var i = 1; i < b.length; i++) { var a = b[i - 1].getBoundingClientRect(), c = b[i].getBoundingClientRect(); if (a.right > c.left + 1 && a.top === c.top) return 'overlap ' + i; var sm = b[i - 1].querySelector('small'); if (sm && sm.getBoundingClientRect().right > a.right + 1) return 'label out ' + i; } return ''; }""")
+    ok(S, '이름 · 종류가 겹치지 않음', not ov, ov)
+    ok(S, '종류 이름(강아지 · 고양이) · 모르면 비움', pg.evaluate("() => /강아지/.test(document.querySelector('.gpc-bar').textContent) && !/반려동물/.test(document.querySelector('.gpc-bar').textContent)"))
+
+RUN = {'pickbar': pickbar, 'ledger': ledger, 'senior': senior, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'ledger_thing': ledger_thing, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget, 'family': family, 'baby_std': baby_std, 'care_first': care_first, 'care_pick': care_pick, 'parent': parent, 'parent_sync': parent_sync, 'care_center': care_center}
 FX_INIT = "\ntry { localStorage.setItem('ds.fx.v1', JSON.stringify({ cur: 'CHF', skip: 1 })); localStorage.setItem('ds.fx.rates.v1', JSON.stringify({ krw: { CHF: 1600 }, date: '2026-11-24', at: Date.now() })); } catch (e) {}"
 if __name__ == '__main__':
     which = sys.argv[1:] or list(RUN)

@@ -1,3 +1,9 @@
+## v3.53.542 — Parents: one-line entry, bulk import, medication reminders (2026-11-27)
+
+- The Parents screen now has one-line entry. Type "BP 130/85", "took morning meds" or "clinic tomorrow 2 PM" to open a pre-filled form. It also works from the Today screen.
+- Use Settings › Bulk import with AI to move parent records from notebooks or spreadsheets in one go.
+- Medication times and appointments you enter are now reminded through phone notifications in the app and on-screen alerts.
+
 ## v3.53.541 — Family invites, Parents shortcut, backup reminders (2026-11-27)
 
 - Tap "Invite family" on Today or in Account › Sharing to create a link and share it right away. When they sign up, they join your family.

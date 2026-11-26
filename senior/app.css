@@ -35,3 +35,12 @@ html[data-semteo]{--sp:var(--q-sage,#5E7A4C)}
 .sn-mrow small{font-size:13px;color:var(--u-mid,#6F6A60)}
 .fm{display:flex;flex-direction:column;gap:12px}
 .fm .lbl{font-size:14.5px;font-weight:700}
+
+/* 복약 시각 지남 · 알림 카드(2026-11-27) */
+.sn-med.due{border-color:var(--u-acc,#A8432F);background:var(--u-soft,#F0E2DB)}
+.sn-med em.due{font-style:normal;font-size:12px;font-weight:800;color:var(--u-acc,#A8432F)}
+.sn-rem{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.sn-rem span{display:flex;flex-direction:column;gap:2px;padding:10px;border-radius:12px;border:1px solid var(--u-hair,#E4DCCD);background:var(--u-bg,#F3EEE3)}
+.sn-rem span b{font-size:13px}.sn-rem span small{font-size:11.5px;color:var(--u-mid,#6F6A60);line-height:1.4}
+.sn-rem span.on{border-color:var(--sp,#5E7A4C)}.sn-rem span.on b::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--sp,#5E7A4C);margin-right:5px;vertical-align:middle}
+@media (max-width:380px){.sn-rem{grid-template-columns:1fr}}

@@ -37,7 +37,7 @@
     var other = svc === 'pet' ? 'baby' : 'pet', m = o[other] || {};
     return Object.keys(m).filter(function (id) { var r = m[id]; return r && r.name && r.at && Date.now() - r.at < 60 * 864e5; }).map(function (id) {
       var url = other === 'baby' ? '/baby/?kid=' + encodeURIComponent(id) : '/pet/?pet=' + encodeURIComponent(id);
-      return { label: m[id].name, on: false, color: other === 'baby' ? '#8C4A5E' : '#3C5A73', attrs: 'data-care-go="' + esc(url) + '" title="' + esc(other === 'baby' ? '육아 화면으로' : '반려동물 화면으로') + '"', extra: '<small style="font-size:11px;opacity:.7;margin-left:4px">' + esc(m[id].lab || (other === 'baby' ? '아기' : '반려동물')) + '</small>' };   /* 2026-11-27 대표: 「반려 · 육아」 대신 강아지 · 고양이 · 아기처럼 */
+      return { label: m[id].name, on: false, color: other === 'baby' ? '#8C4A5E' : '#3C5A73', attrs: 'data-care-go="' + esc(url) + '" title="' + esc(other === 'baby' ? '육아 화면으로' : '반려동물 화면으로') + '"', extra: m[id].lab ? '<small class="gpb-lab">' + esc(m[id].lab) + '</small>' : '' };   /* 2026-11-27 대표: 「반려 · 육아」 대신 강아지 · 고양이 · 아기처럼 */
     });
   }
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-care-go]'); if (!b) return; e.preventDefault(); e.stopPropagation(); var u = b.getAttribute('data-care-go'); if (/^\/(pet|baby)\/\?(pet|kid)=/.test(u)) location.href = u; }, true);

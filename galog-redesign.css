@@ -132,7 +132,9 @@
 .gpc-tags{display:flex;gap:6px;flex-wrap:wrap}.gpc-tags span{font-size:12px;padding:3px 10px;border-radius:999px;background:var(--u-bg);color:var(--u-ink2)}
 .gpc-bar{padding-top:12px;border-top:1px solid var(--u-hair)}
 .gpc-bar .spmode,.gpc-bar>div{background:transparent!important;padding:0!important;border:0!important;box-shadow:none!important}
-.gpc-bar button{border-radius:999px!important}
+.gpc-bar button{border-radius:999px!important;flex:none!important;width:auto!important;max-width:none!important;white-space:nowrap!important;overflow:visible!important}
+.gpc-bar>div{display:flex!important;flex-wrap:nowrap!important;gap:6px!important;overflow-x:auto;scrollbar-width:none}.gpc-bar>div::-webkit-scrollbar{display:none}
+.gpc-bar .gpb-lab{font-size:11px;opacity:.7;margin-left:4px;font-weight:600}   /* 2026-11-27 대표: 종류 이름이 다음 이름과 겹치지 않게 */
 #spbar:has(.gpc),#kidbar:has(.gpc),.sf-petbar:has(.gpc){display:block!important;background:none!important;padding:0!important;border:0!important;box-shadow:none!important;margin:8px 0 6px!important}
 /* 프로필 카드 좌우 폭을 아래 카드들과 같게(2026-11-25 대표 「옆폭 맞춰 줘」) */
 #spbar:has(.gpc),#kidbar:has(.gpc){margin:8px var(--galog-page-gutter,17px) 6px!important}

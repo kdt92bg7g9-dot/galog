@@ -64,12 +64,22 @@
     } catch (e) {}
     return out.slice(0, 40);
   }
+  /* 부모님 복약 시각 · 병원 일정(2026-11-27 대표 「부모님 투약 시간 알림 잘 가게」): 부모님 화면이 이 기기에 남긴 작은 목록(ds.senior.remind.<계정>)만 읽음 */
+  function seniorAll() {
+    var o = { meds: [], clinic: [] };
+    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (!/^ds\.senior\.remind\./.test(k)) continue; var r = JSON.parse(localStorage.getItem(k) || 'null'); if (!r) continue; o.meds = o.meds.concat(r.meds || []); o.clinic = o.clinic.concat(r.clinic || []); } } catch (e) {}
+    return o;
+  }
   async function resync() {
     var L = P('LocalNotifications'); if (!L) return false;
     var o = nGet(), list = [];
     try { var pend = await L.getPending(); var ids = ((pend && pend.notifications) || []).map(function (n) { return { id: n.id }; }).filter(function (n) { return n.id >= 7000 && n.id < 9000; }); if (ids.length) await L.cancel({ notifications: ids }); } catch (e) {}
     if (o.daily) { var hm = String(o.dailyAt || '21:00').split(':'); list.push({ id: 7001, title: '가록', body: '오늘의 지출과 돌봄 기록을 남겨 두시길 바랍니다', schedule: { on: { hour: +hm[0] || 21, minute: +hm[1] || 0 }, allowWhileIdle: true }, extra: { go: '/kr/ledger/?add=oneline' } }); }
     if (o.meds) medsAll().forEach(function (m, i) { var hm = m.t.split(':'); list.push({ id: 8000 + i, title: '투약 시각입니다', body: (m.pet ? m.pet + ' · ' : '') + m.name + ' · ' + m.t, schedule: { on: { hour: +hm[0], minute: +hm[1] }, allowWhileIdle: true }, extra: { go: '/kr/care/pet/' } }); });
+    if (o.meds) { var SN = seniorAll(), now = Date.now();
+      SN.meds.slice(0, 40).forEach(function (m, i) { var hm = m.t.split(':'); list.push({ id: 8100 + i, title: '복약 시각입니다', body: m.who + ' · ' + m.name + ' · ' + m.t, schedule: { on: { hour: +hm[0], minute: +hm[1] }, allowWhileIdle: true }, extra: { go: '/kr/care/senior/?p=' + encodeURIComponent(m.p || '') } }); });
+      var ci = 0; SN.clinic.forEach(function (c) { var d = new Date(c.at), eve = new Date(d); eve.setDate(eve.getDate() - 1); eve.setHours(19, 0, 0, 0); var hr = new Date(c.at - 3600000), hm2 = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+        [[eve, '내일 ' + hm2 + ' 병원 일정'], [hr, '1시간 뒤 병원 일정']].forEach(function (x) { if (x[0].getTime() > now + 60000 && ci < 40) list.push({ id: 7100 + (ci++), title: x[1], body: c.who + ' · ' + c.t, schedule: { at: x[0], allowWhileIdle: true }, extra: { go: '/kr/care/senior/?p=' + encodeURIComponent(c.p || '') } }); }); }); }
     if (list.length) { try { await L.schedule({ notifications: list }); } catch (e) { return false; } }
     return true;
   }
