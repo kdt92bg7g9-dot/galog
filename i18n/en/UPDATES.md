@@ -1,3 +1,7 @@
+## v3.53.527 — Faster screens (2026-11-27)
+
+- Screen files are now kept on your device after the first visit, so Ledger, Pet and Baby open faster next time.
+
 ## v3.53.527 — Pet settings and stats, tidied (2026-11-27)
 
 - Pet allergies now sit in one card in Settings, and basic info folds into a single line. Tap Edit on the profile to open it.

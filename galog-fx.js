@@ -6,6 +6,8 @@
    기기의 「동작 줄이기」를 켜면 모두 끕니다. 저장 · 기록은 건드리지 않습니다. */
 (function () {
   if (window.__galogFx) return; window.__galogFx = 1;
+  /* 화면 빨리 켜지게(2026-11-27 대표): 판 번호가 붙은 화면 코드 · 모양 파일을 기기에 담아 두는 /sw.js 를 모든 화면에서 켭니다(이용자 기록 · 서버 요청은 담지 않음) */
+  try { if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEventListener('load', function () { setTimeout(function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); }, 1500); }); } catch (e) {}
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var SV = {
     home: { c: '#2B2622', n: '홈', i: '<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>' },

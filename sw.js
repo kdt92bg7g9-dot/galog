@@ -23,15 +23,15 @@ self.addEventListener('notificationclick', function (e) {
 });
 
 /* 판 번호가 붙은 같은 사이트의 .js · .css 만 기기에 담아 두고 다음부터 바로 씀(판이 바뀌면 주소가 바뀌어 새로 받음). 화면(html) · 서버 요청 · 이용자 기록은 담지 않음 */
-var DS_STATIC = 'ds-static-v1';
+var DS_STATIC = 'ds-static-v2';   /* 2026-11-27 「화면 빨리 켜지게」: 담아 둔 파일을 바로 쓰고, 뒤에서 새 파일을 받아 다음 번에 씀(판 번호를 깜빡 안 올려도 한 번 뒤엔 새것) */
+self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return /^ds-static-/.test(k) && k !== DS_STATIC; }).map(function (k) { return caches.delete(k); })); })); });
 self.addEventListener('fetch', function (e) {
   var q = e.request; if (q.method !== 'GET') return;
   var u; try { u = new URL(q.url); } catch (er) { return; }
   if (u.origin !== self.location.origin || !/(^|&)v=/.test(u.search.slice(1)) || !/\.(js|css)$/.test(u.pathname)) return;
   e.respondWith(caches.open(DS_STATIC).then(function (c) {
     return c.match(q).then(function (hit) {
-      if (hit) return hit;
-      return fetch(q).then(function (res) {
+      var net = fetch(q).then(function (res) {
         if (res && res.ok && res.type === 'basic') {
           var keep = res.clone();
           c.keys().then(function (ks) { ks.forEach(function (k) { try { var ku = new URL(k.url); if (ku.pathname === u.pathname && ku.search !== u.search) c.delete(k); } catch (er) {} }); });
@@ -39,6 +39,8 @@ self.addEventListener('fetch', function (e) {
         }
         return res;
       });
+      if (hit) { net.catch(function () {}); return hit; }
+      return net;
     });
   }).catch(function () { return fetch(q); }));
 });

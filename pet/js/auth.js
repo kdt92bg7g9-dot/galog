@@ -209,9 +209,13 @@
     },
 
     async buildAccount(id, email, name) {
-    if (await this.mfaPending()) { try { sessionStorage.removeItem('pet.portalLoop'); } catch (e) {} this.showMfaWait(); return { redirect: true, mfa: true }; }
+    /* 화면 빨리 켜지게(2026-11-27 대표): 서로 기다릴 필요 없는 확인 네 가지(2단계 인증 · 탈퇴 여부 · 프로필 · 반려동물)를 한꺼번에 보내고, 결과는 예전과 같은 차례로 봅니다 */
+    const pMfa = this.mfaPending().catch(() => false), pRe = this.reentryState(email),
+      pProf = this.rest('/rest/v1/profiles?id=eq.' + id + '&select=id,display_name,invite_code').then(r => r, () => null),
+      pPets = this.rest('/rest/v1/pets?select=id,name&order=created_at.asc&limit=1').then(r => r, () => null);
+    if (await pMfa) { try { sessionStorage.removeItem('pet.portalLoop'); } catch (e) {} this.showMfaWait(); return { redirect: true, mfa: true }; }
     try {
-      const st = await this.reentryState(email);
+      const st = await pRe;
       if (st && st.locked) {
         this.clearSession();
         const d = st.until ? new Date(st.until) : null;
@@ -223,7 +227,7 @@
          돌봄 → 로그인 → 돌봄 이 끝없이 새로고침됩니다(2026-11-20 QA). */
       let profile = null;
       try {
-        const rows = await this.rest('/rest/v1/profiles?id=eq.' + id + '&select=id,display_name,invite_code');
+        const rows = await pProf;
         profile = rows && rows[0];
       } catch (e) {}
       if (!profile) {
@@ -238,7 +242,7 @@
       if (!profile) throw new Error('계정 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주시길 바랍니다.');
       let pet = null;
       try {
-        const pets = await this.rest('/rest/v1/pets?select=id,name&order=created_at.asc&limit=1');
+        const pets = await pPets;
         pet = pets && pets[0];
       } catch (e) {}
       this.account = {
