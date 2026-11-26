@@ -1,3 +1,7 @@
+## v3.53.530 — Log several skills at once (2026-11-27)
+
+- In training records you can now pick several skills you practiced and save them in one go.
+
 ## v3.53.529 — Lock screen calendar (2026-11-27)
 
 - From the Ledger calendar, make and save an image of this month, upcoming events and the next 4 weeks for your phone's lock screen. You can show dots instead of event names.

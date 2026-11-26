@@ -34,7 +34,7 @@ window.PetTrain = (function () {
 
   function stats() {
     var now = Date.now(), wk = now - 7 * 864e5, L = arr().slice().sort(function (a, b) { return T(b.ts) - T(a.ts); });
-    var week = L.filter(function (r) { return T(r.ts) >= wk; }), min = week.reduce(function (s, r) { return s + (+r.mins || 0); }, 0);
+    var week0 = L.filter(function (r) { return T(r.ts) >= wk; }), seen = {}, week = week0.filter(function (r) { var g = r.grp || r.id; if (seen[g]) return false; seen[g] = 1; return true; }), min = week.reduce(function (s, r) { return s + (+r.mins || 0); }, 0);   /* 여러 훈련을 한 번에 기록하면 같은 grp — 횟수 · 시간은 한 번으로 셈(2026-11-27) */
     var days = {}; L.forEach(function (r) { days[dk(T(r.ts))] = 1; });
     var streak = 0, d = new Date(); if (!days[dk(d.getTime())]) d.setDate(d.getDate() - 1);
     while (days[dk(d.getTime())]) { streak++; d.setDate(d.getDate() - 1); }
@@ -80,7 +80,7 @@ window.PetTrain = (function () {
     var now = r ? new Date(T(r.ts)) : new Date(), dv = dk(now.getTime()), tv = p2(now.getHours()) + ':' + p2(now.getMinutes());
     var mins = r ? +r.mins || 0 : 5, res = r ? r.result || '' : '', rew = r ? (r.rew || []) : [];
     openModal('<div class="m-head"><div><h3>' + (r ? '훈련 기록 수정' : '훈련 기록') + '</h3><div class="s">' + esc((S.pet && S.pet.name) || '') + '</div></div><button class="icon-btn x" data-act="close-modal" aria-label="닫기">✕</button></div><div class="m-body">'
-      + '<div class="field"><label>무엇을 연습했나요</label><div class="tr-pick" id="trSk">' + SK.map(function (x) { return '<button type="button" class="tr-pk' + (x[0] === key ? ' on' : '') + '" data-trk="' + x[0] + '" aria-pressed="' + (x[0] === key) + '">' + icon(x[0], 30) + '<span>' + x[1] + '</span></button>'; }).join('') + '</div>'
+      + '<div class="field"><label>무엇을 연습했나요 <small style="font-weight:400;color:var(--u-mid,#6E655B)">여러 개 고를 수 있습니다</small></label><div class="tr-pick" id="trSk">' + SK.map(function (x) { return '<button type="button" class="tr-pk' + (x[0] === key ? ' on' : '') + '" data-trk="' + x[0] + '" aria-pressed="' + (x[0] === key) + '">' + icon(x[0], 30) + '<span>' + x[1] + '</span></button>'; }).join('') + '</div>'
       + '<input class="input" id="trName" maxlength="20" style="margin-top:8px" placeholder="목록에 없으면 직접 입력(예: 빵 하면 눕기)" value="' + esc(custom) + '"></div>'
       + '<div class="field" style="margin-top:12px"><label>어떻게 됐나요</label><div class="tr-res" id="trRes">' + RES.map(function (x) { return '<button type="button" class="tr-rb' + (x[0] === res ? ' on' : '') + '" data-trr="' + x[0] + '" style="--c:' + x[2] + '" aria-pressed="' + (x[0] === res) + '">' + x[1] + '</button>'; }).join('') + '</div></div>'
       + '<div class="field" style="margin-top:12px"><label>몇 분</label><div class="chip-wrap" id="trMin">' + MINS.map(function (m) { return '<button type="button" class="chip' + (m === mins ? ' on' : '') + '" data-trm="' + m + '" aria-pressed="' + (m === mins) + '">' + m + '분</button>'; }).join('') + '<input class="input" id="trMinIn" type="number" inputmode="numeric" min="0" max="240" value="' + (MINS.indexOf(mins) < 0 && mins ? mins : '') + '" placeholder="직접" style="width:76px;min-height:40px"></div></div>'
@@ -93,23 +93,30 @@ window.PetTrain = (function () {
   }
   function pick(box, sel) { [].forEach.call(document.querySelectorAll('#' + box + ' ' + sel), function (x) { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); }); }
   function saveRec() {
-    var kb = document.querySelector('#trSk .tr-pk.on'), nm = ((document.getElementById('trName') || {}).value || '').trim().slice(0, 20);
-    var key = kb ? kb.getAttribute('data-trk') : '';
-    if (!key && !nm) { toast('무엇을 연습했는지 고르시길 바랍니다'); return; }
+    /* 여러 개 고르기(2026-11-27 대표 「중복 선택 가능해야지」): 고른 훈련마다 한 줄씩 · 직접 입력한 이름도 한 줄 · 같은 grp 로 묶음 */
+    var keys = [].map.call(document.querySelectorAll('#trSk .tr-pk.on'), function (b) { return b.getAttribute('data-trk'); }), nm = ((document.getElementById('trName') || {}).value || '').trim().slice(0, 20);
+    if (!keys.length && !nm) { toast('무엇을 연습했는지 고르시길 바랍니다'); return; }
+    var items = keys.map(function (k) { return { skill: k, skillName: '' }; }); if (nm) items.push({ skill: '', skillName: nm });
     var rb = document.querySelector('#trRes .tr-rb.on');
     var mi = parseInt((document.getElementById('trMinIn') || {}).value, 10), mb = document.querySelector('#trMin .chip.on'), mins = mi > 0 ? Math.min(240, mi) : mb ? +mb.getAttribute('data-trm') : 0;
     var day = (document.getElementById('trDay') || {}).value, tm = (document.getElementById('trTime') || {}).value || '12:00';
     var ts = new Date((day || dk(Date.now())) + 'T' + tm + ':00'); if (!isFinite(ts.getTime())) ts = new Date();
     if (ts.getTime() > Date.now() + 60000) { toast('앞으로의 시각은 기록할 수 없습니다'); return; }
     var reps = parseInt((document.getElementById('trReps') || {}).value, 10);
-    var rec = { id: D && D.id ? D.id : 'tr' + uid(), ts: ts.toISOString(), skill: key && !nm ? key : (key && nm ? key : ''), skillName: nm && !key ? nm : '', result: rb ? rb.getAttribute('data-trr') : '', mins: mins || 0,
+    var L = arr(), old = D && D.id ? L.filter(function (x) { return x.id === D.id; })[0] : null;
+    var grp = items.length > 1 ? (old && old.grp) || 'tg' + uid() : (old && old.grp) || '';
+    var base = { ts: ts.toISOString(), result: rb ? rb.getAttribute('data-trr') : '', mins: mins || 0,
       reps: reps > 0 ? Math.min(500, reps) : 0, rew: [].map.call(document.querySelectorAll('#trRew .chip.on'), function (x) { return x.getAttribute('data-trw'); }),
       place: ((document.getElementById('trPlace') || {}).value || '').trim().slice(0, 20), memo: ((document.getElementById('trMemo') || {}).value || '').trim().slice(0, 120), by: who(), _u: Date.now() };
-    if (key && nm) rec.memo = [nm, rec.memo].filter(Boolean).join(' · ');   /* 둘 다 넣었으면 고른 훈련으로 · 직접 쓴 글은 메모로 */
-    var L = arr(), i = L.findIndex(function (x) { return x.id === rec.id; });
-    if (i >= 0) L[i] = rec; else L.push(rec);
+    var edited = false;
+    items.forEach(function (it, n) {
+      var rec = Object.assign({ id: n === 0 && old ? old.id : 'tr' + uid() }, base, it); if (grp) rec.grp = grp;
+      var i = L.findIndex(function (x) { return x.id === rec.id; });
+      if (i >= 0) { L[i] = rec; edited = true; } else L.push(rec);
+    });
     if (L.length > 5000) S.trains = L.slice(-5000);
-    try { closeModal(); } catch (e) {} if (typeof window.save === 'function') window.save(); render(); toast(i >= 0 ? '수정했습니다' : '훈련을 기록했습니다');
+    try { closeModal(); } catch (e) {} if (typeof window.save === 'function') window.save(); render();
+    toast(edited ? (items.length > 1 ? '수정하고 ' + (items.length - 1) + '개를 더 기록했습니다' : '수정했습니다') : (items.length > 1 ? '훈련 ' + items.length + '개를 한 번에 기록했습니다' : '훈련을 기록했습니다'));
   }
   function del() {
     if (!D || !D.id) return; var b = document.querySelector('[data-tr="del"]');
@@ -119,7 +126,7 @@ window.PetTrain = (function () {
   }
   document.addEventListener('click', function (e) {
     var t = e.target.closest && e.target.closest('[data-tr],[data-trk],[data-trr],[data-trm],[data-trw]'); if (!t) return;
-    if (t.hasAttribute('data-trk')) { var was = t.classList.contains('on'); pick('trSk', '.tr-pk'); if (!was) { t.classList.add('on'); t.setAttribute('aria-pressed', 'true'); var n = document.getElementById('trName'); if (n) n.value = ''; } return; }
+    if (t.hasAttribute('data-trk')) { var on1 = !t.classList.contains('on'); t.classList.toggle('on', on1); t.setAttribute('aria-pressed', String(on1)); return; }   /* 여러 개 고르기 */
     if (t.hasAttribute('data-trr')) { var w2 = t.classList.contains('on'); pick('trRes', '.tr-rb'); if (!w2) { t.classList.add('on'); t.setAttribute('aria-pressed', 'true'); } return; }
     if (t.hasAttribute('data-trm')) { pick('trMin', '.chip'); t.classList.add('on'); t.setAttribute('aria-pressed', 'true'); var mi = document.getElementById('trMinIn'); if (mi) mi.value = ''; return; }
     if (t.hasAttribute('data-trw')) { var on = !t.classList.contains('on'); t.classList.toggle('on', on); t.setAttribute('aria-pressed', String(on)); return; }
@@ -130,7 +137,6 @@ window.PetTrain = (function () {
     if (a === 'del') return del();
   });
   document.addEventListener('input', function (e) {
-    if (e.target && e.target.id === 'trName' && e.target.value.trim()) pick('trSk', '.tr-pk');
     if (e.target && e.target.id === 'trMinIn' && e.target.value) pick('trMin', '.chip');
   });
 
