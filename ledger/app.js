@@ -1680,7 +1680,7 @@
     var fc = ''; try { fc = window.DS_PARENT ? DS_PARENT.familyCard() : ''; } catch (e) { fc = ''; }
     /* 홈 편집(datasmith-dashedit.js — ds.dashedit.home)이 카드를 이름으로 찾도록 맨 앞 태그에 이름표를 붙임 */
     var LB = function (h, n) { return h ? String(h).replace(/^(\s*<[a-zA-Z0-9]+)/, '$1 data-fold-label="' + n + '"') : ''; };
-    return head + ql + (FM && FM.easy() ? LB(FM.newsCard(), '가족 소식') : LB(strip, '돌봄 대상')) + LB(todoCard, '해야 할 일') + LB(hc, '가족 건강 수첩') + LB(fc, '우리 가족') + LB(careCost(), '이번 달 돌봄 비용') + LB(yc, '한 해 돌아보기') + LB(upcoming(), '다가오는 일') + '<div class="gl-wrap" data-fold-label="달력">' + vCal() + '</div>';
+    return head + ql + (FM && FM.easy() ? LB(FM.newsCard(), '가족 소식') : LB(strip, '돌봄 대상')) + LB(todoCard, '해야 할 일') + LB(hc, '가족 건강 수첩') + LB(fc, '우리 가족') + (function () { try { return window.DS_FAMHALL ? DS_FAMHALL.card() : ''; } catch (eH) { return ''; } })() + LB(careCost(), '이번 달 돌봄 비용') + LB(yc, '한 해 돌아보기') + LB(upcoming(), '다가오는 일') + '<div class="gl-wrap" data-fold-label="달력">' + vCal() + '</div>';
   }
   /* 이번 달 돌봄 비용(2026-11-27): 「나」 살림의 반려동물 · 육아 · 의료·건강 지출 합계와 이번 달 지출 전체. 누르면 살림 대시보드 */
   function careCost() {

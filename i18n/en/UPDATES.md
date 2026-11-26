@@ -1,3 +1,8 @@
+## v3.53.545 — Family hall · App store badges (2026-11-27)
+
+- Today now has a family hall. From December 28, 2026, share household, parenting, parent care and pet stories with your connected family in posts, photos and comments.
+- The welcome page now shows App Store and Google Play badges. The apps are coming soon.
+
 ## v3.53.544 — Language switch · Parent reminders in the notification center (2026-11-27)
 
 - Screens without a header, such as sign-in, now have a Korean · English switch at the top right. If your phone uses Korean or a Korean time zone, the site opens in Korean.

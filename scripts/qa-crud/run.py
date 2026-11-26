@@ -1348,7 +1348,44 @@ def stores(pg):
     pg.locator('.stores').scroll_into_view_if_needed(); pg.wait_for_timeout(1500); pg.evaluate("() => document.querySelectorAll('.rv').forEach(e => e.classList.add('on-v'))"); pg.wait_for_timeout(900); pg.screenshot(path='/tmp/stores.png')
     ok(S, '주소를 넣으면 링크 · 출시 예정 사라짐', pg.evaluate("() => { var a = document.querySelector('[data-store=ios]'); return a.getAttribute('href') === 'https://apps.apple.com/kr/app/id000' && a.querySelector('.st-soon').hidden; }"))
 
-RUN = {'stores': stores, 'langfl': langfl, 'homeprof': homeprof, 'pickbar': pickbar, 'ledger': ledger, 'senior': senior, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'ledger_thing': ledger_thing, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget, 'family': family, 'baby_std': baby_std, 'care_first': care_first, 'care_pick': care_pick, 'parent': parent, 'parent_sync': parent_sync, 'care_center': care_center}
+def famhall(pg):
+    # 가족관(2026-11-27 대표): 만들기(동의) → 초대 → 글 · 사진 · 분류 → 말풍선 → 수정 → 지우기 두 번
+    S = 'famhall'
+    pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(800)
+    pg.evaluate("() => { localStorage.setItem('qa.fam', '1'); localStorage.setItem('ds.home.prof', JSON.stringify({ roles: ['couple', 'kid', 'pet', 'parent'], at: 1 })); }")
+    pg.goto('https://galog.kr/ledger/?go=glance', wait_until='commit'); pg.wait_for_timeout(5500); clean(pg)
+    ok(S, '「오늘」에 가족관 카드 · 만들기', pg.evaluate("() => !!document.querySelector('#fam-hall [data-fh-new]')"))
+    pg.evaluate("() => document.querySelector('#fam-hall [data-fh-new]').click()"); pg.wait_for_timeout(300)
+    pg.evaluate("() => document.querySelector('[data-fh-ok]').click()"); pg.wait_for_timeout(300)
+    ok(S, '동의 없이 못 만듦', pg.evaluate("() => !window.__FAM.FR.length"))
+    pg.fill('#fhNew', '(예시) 우리 집'); pg.evaluate("() => { document.querySelectorAll('[data-fh-c]').forEach(x => x.checked = true); document.querySelector('[data-fh-ok]').click(); }"); pg.wait_for_timeout(1200)
+    ok(S, '만들고 설정 화면 · 연결한 가족 초대 목록', pg.evaluate("() => window.__FAM.FR.length === 1 && document.querySelectorAll('[data-fh-invite]').length === 2"))
+    pg.evaluate("() => document.querySelector('[data-fh-invite]').click()"); pg.wait_for_timeout(800)
+    ok(S, '초대 → 동의 기다림', pg.evaluate("() => /동의 기다림/.test(document.getElementById('fh').textContent)"))
+    pg.evaluate("() => document.querySelector('[data-fh-back]').click()"); pg.wait_for_timeout(500)
+    pg.fill('#fhBody', '(예시) 오늘 콩이 산책 다녀왔습니다')
+    pg.evaluate("() => document.querySelector('[data-fh-svc=pet]').click()"); pg.wait_for_timeout(200)
+    ok(S, '분류 고른 뒤에도 글 남음', pg.evaluate("() => document.getElementById('fhBody').value.indexOf('산책') >= 0"))
+    pg.set_input_files('#fhFile', files=[{'name': 'a.png', 'mimeType': 'image/png', 'buffer': bytes.fromhex('89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c6360000002000154a24f5d0000000049454e44ae426082')}]); pg.wait_for_timeout(500)
+    ok(S, '사진 미리 보기 1장', pg.evaluate("() => document.querySelectorAll('.fh-thumbs img').length === 1"))
+    pg.evaluate("() => document.querySelector('[data-fh-post]').click()"); pg.wait_for_timeout(1500)
+    ok(S, '올리기 → 글 · 사진(내 칸 경로) · 반려동물 딱지', pg.evaluate("() => { var p = window.__FAM.FP()[0]; return !!p && p.svc === 'pet' && p.photos.length === 1 && /^r[a-z0-9]+\\/u-demo\\/[a-z0-9]+\\.jpg$/.test(p.photos[0]) && !!document.querySelector('.fh-post .fh-grid img'); }"), pg.evaluate("() => JSON.stringify(window.__FAM.FP()[0] || null)"))
+    pg.evaluate("() => document.querySelector('[data-fh-cm]').click()"); pg.wait_for_timeout(400)
+    pg.fill('.fh-cin input', '(예시) 잘했네요'); pg.evaluate("() => document.querySelector('.fh-cin button').click()"); pg.wait_for_timeout(800)
+    ok(S, '말풍선 남김 · 개수 1', pg.evaluate("() => document.querySelectorAll('.fh-bub').length === 1 && /말풍선 1/.test(document.querySelector('[data-fh-cm]').textContent)"))
+    pg.screenshot(path='/tmp/famhall.png')
+    pg.evaluate("() => document.querySelector('[data-fh-edit]').click()"); pg.wait_for_timeout(200)
+    pg.fill('.fh-ed textarea', '(예시) 오늘 콩이 산책 40분'); pg.evaluate("() => document.querySelector('.fh-ed button').click()"); pg.wait_for_timeout(700)
+    ok(S, '수정', pg.evaluate("() => /40분/.test(document.querySelector('.fh-txt').textContent)"))
+    pg.evaluate("() => document.querySelector('[data-fh-pdel]').click()"); pg.wait_for_timeout(300)
+    ok(S, '한 번 눌러서는 안 지움', pg.evaluate("() => window.__FAM.FP().length === 1"))
+    pg.evaluate("() => document.querySelector('[data-fh-pdel]').click()"); pg.wait_for_timeout(900)
+    ok(S, '두 번 → 글 지움 · 사진 저장소에서도 지움', pg.evaluate("() => window.__FAM.FP().length === 0 && (window.__RM || []).length === 1"))
+    pg.evaluate("() => document.querySelector('[data-fh-close]').click()"); pg.wait_for_timeout(500)
+    ok(S, '닫으면 「오늘」 카드에 가족관 이름', pg.evaluate("() => /우리 집/.test(document.getElementById('fam-hall').textContent)"))
+    pg.evaluate("() => localStorage.removeItem('qa.fam')")
+
+RUN = {'famhall': famhall, 'stores': stores, 'langfl': langfl, 'homeprof': homeprof, 'pickbar': pickbar, 'ledger': ledger, 'senior': senior, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'ledger_thing': ledger_thing, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget, 'family': family, 'baby_std': baby_std, 'care_first': care_first, 'care_pick': care_pick, 'parent': parent, 'parent_sync': parent_sync, 'care_center': care_center}
 FX_INIT = "\ntry { localStorage.setItem('ds.fx.v1', JSON.stringify({ cur: 'CHF', skip: 1 })); localStorage.setItem('ds.fx.rates.v1', JSON.stringify({ krw: { CHF: 1600 }, date: '2026-11-24', at: Date.now() })); } catch (e) {}"
 if __name__ == '__main__':
     which = sys.argv[1:] or list(RUN)

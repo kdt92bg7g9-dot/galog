@@ -43,6 +43,17 @@ Deno.serve(async(req:Request)=>{
     for(let i=0;i<files.length;i+=100){const removed=await admin.storage.from(bucket).remove(files.slice(i,i+100));if(removed.error)throw Error('storage_remove');}
    }
   }
+  // 가족관 사진(fam-board: 방 번호/올린 분/파일, 2026-11-27) — 내가 올린 사진과 내가 만든 가족방의 사진을 지운 뒤 계정을 지움(글 · 댓글 · 방은 계정과 함께 cascade)
+  if(buckets.data.some(x=>x.id==='fam-board')){
+   const mem=await admin.from('ds_fam_members').select('room_id').eq('user_id',uid);if(mem.error)throw Error('fam_list');
+   const own=await admin.from('ds_fam_rooms').select('id').eq('owner_id',uid);if(own.error)throw Error('fam_list');
+   const pfx=new Set<string>();for(const m of mem.data)pfx.add(`${m.room_id}/${uid}`);
+   for(const r of own.data){const subs=await admin.storage.from('fam-board').list(r.id,{limit:1000});if(subs.error)throw Error('storage_list');for(const it of subs.data)if(!it.id)pfx.add(`${r.id}/${it.name}`);}
+   for(const prefix of pfx){const files:string[]=[];let offset=0;
+    for(;;){const listing=await admin.storage.from('fam-board').list(prefix,{limit:100,offset,sortBy:{column:'name',order:'asc'}});if(listing.error)throw Error('storage_list');for(const it of listing.data)if(it.id)files.push(`${prefix}/${it.name}`);if(listing.data.length<100)break;offset+=100;if(offset>100000)throw Error('storage_limit');}
+    for(let i=0;i<files.length;i+=100){const removed=await admin.storage.from('fam-board').remove(files.slice(i,i+100));if(removed.error)throw Error('storage_remove');}
+   }
+  }
   const ownAudit=await admin.from('audit_logs').delete().eq('actor_id',uid);if(ownAudit.error)throw Error('audit_delete');
   if(workspaces.data.length){const spaceAudit=await admin.from('audit_logs').delete().in('workspace_id',workspaces.data.map(w=>w.id));if(spaceAudit.error)throw Error('audit_delete');}
   const deleted=await admin.auth.admin.deleteUser(uid);if(deleted.error)throw Error('auth_delete');

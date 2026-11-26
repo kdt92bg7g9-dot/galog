@@ -1478,5 +1478,12 @@
  "해당하는 것을 모두 고릅니다.": "Choose all that apply.",
  "「이대로 홈 구성」을 누릅니다.": "Tap \"Set up my home\".",
  "카드를 직접 바꾸려면 「홈 편집」을 누릅니다.": "To change cards yourself, tap \"Edit home\".",
- "처음 「오늘」에 들어오면 한 번 여쭙니다. 기록은 바뀌지 않으며, 설정은 이 기기에 저장됩니다.": "We ask once the first time you open Today. Your records don't change, and the setting is saved on this device."
+ "처음 「오늘」에 들어오면 한 번 여쭙니다. 기록은 바뀌지 않으며, 설정은 이 기기에 저장됩니다.": "We ask once the first time you open Today. Your records don't change, and the setting is saved on this device.",
+ "가족관": "Family hall",
+ "연결한 가족과 살림 · 육아 · 부모님 · 반려동물 이야기를 글 · 사진 · 말풍선으로 나눕니다. 2026년 12월 28일부터 열립니다.": "Share household, parenting, parent care and pet stories with your connected family in posts, photos and comments. Opens December 28, 2026.",
+ "「오늘」의 「가족관」 카드에서 「가족관 만들기」를 누릅니다.": "Tap “Create a family hall” on the Family hall card in Today.",
+ "이름을 넣고 확인 항목에 동의합니다.": "Enter a name and agree to the items.",
+ "설정에서 연결한 가족을 「초대」합니다.": "Invite connected family from settings.",
+ "「글쓰기」로 글 · 사진을 올리고, 「말풍선」으로 이야기를 나눕니다.": "Post text and photos with Write, and talk in Comments.",
+ "이미 연결한 가족만 초대할 수 있고, 초대받은 분이 동의하고 들어와야 글이 보입니다. 사진은 올리기 전에 위치 등 사진 속 정보를 지웁니다.": "You can only invite family you've already connected, and posts show once they agree and join. Location and other photo metadata are removed before upload."
 }
