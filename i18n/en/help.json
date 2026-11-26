@@ -1485,5 +1485,12 @@
  "이름을 넣고 확인 항목에 동의합니다.": "Enter a name and agree to the items.",
  "설정에서 연결한 가족을 「초대」합니다.": "Invite connected family from settings.",
  "「글쓰기」로 글 · 사진을 올리고, 「말풍선」으로 이야기를 나눕니다.": "Post text and photos with Write, and talk in Comments.",
- "이미 연결한 가족만 초대할 수 있고, 초대받은 분이 동의하고 들어와야 글이 보입니다. 사진은 올리기 전에 위치 등 사진 속 정보를 지웁니다.": "You can only invite family you've already connected, and posts show once they agree and join. Location and other photo metadata are removed before upload."
+ "이미 연결한 가족만 초대할 수 있고, 초대받은 분이 동의하고 들어와야 글이 보입니다. 사진은 올리기 전에 위치 등 사진 속 정보를 지웁니다.": "You can only invite family you've already connected, and posts show once they agree and join. Location and other photo metadata are removed before upload.",
+ "지병과 기록": "Conditions and records",
+ "지병을 고르면 관련된 기록을 그 아이의 평소와 견줘 달라진 흐름 · 기록 공백 · 복약 체크 빠짐을 통계에서 참고로 보여 드립니다. 진단하지 않습니다.": "Choose conditions to see, for reference in Stats, how related records differ from the child's usual pattern, gaps in records, and missed medication checks. This isn't a diagnosis.",
+ "「설정」에서 「이름 · 날짜 · 사진 수정」을 누릅니다.": "In Settings, tap \"Edit name · date · photo\".",
+ "「지병 고르기」에서 해당하는 것을 고르고 「저장」을 누릅니다.": "In Choose conditions, pick what applies and tap Save.",
+ "「통계」에서 「지병과 기록 · 참고」를 봅니다.": "See \"Conditions and records · reference\" in Stats.",
+ "공개된 질병 분류(사람은 한국표준질병사인분류 · 국가건강정보포털, 반려동물은 수의학 분류)에서 고르고, 없으면 직접 적습니다.": "Choose from public disease classifications (Korean Standard Classification of Diseases and the National Health Information Portal for people, veterinary classifications for pets), or type your own.",
+ "「보고서」에서 「지병과 기록 · 참고」를 봅니다.": "See \"Conditions and records · reference\" in the report."
 }

@@ -102,8 +102,30 @@
         });
       }
     } catch (e) {}
+    /* 지병과 기록(2026-11-27 대표 「지병 데이터 반려동물에도 · 로직 동일」 — /datasmith-conditions.js) */
+    try { var cr = condRes(); if (cr) cr.sig.forEach(function (x) { x.act = [report(), VET]; add(x); }); } catch (e) {}
     return out;
   }
+  function condData() {
+    var R = { weight: [], water: [], walk: [], urine: [], cough: [], itch: [], vomit: [], seize: [], stool: [] };
+    A('weights').forEach(function (w) { var t = T(w.date); if (isFinite(t) && +w.kg > 0) R.weight.push({ t: t, v: +w.kg }); });
+    A('waters').forEach(function (w) { var t = T(w.ts); if (isFinite(t) && +w.ml > 0) R.water.push({ t: t, v: +w.ml }); });
+    A('walks').forEach(function (w) { var t = T(w.end || w.start); if (isFinite(t)) R.walk.push({ t: t, v: +w.durationMin || 0 }); });
+    A('pees').forEach(function (p) { var t = T(p.ts); if (isFinite(t)) R.urine.push(t); });
+    A('poops').forEach(function (p) { var t = T(p.ts); if (isFinite(t) && (Number(p.shape) >= 6 || p.diarrhea)) R.stool.push(t); });
+    A('behaviors').forEach(function (b) { var t = T(b.ts), k = b.kind || ''; if (!isFinite(t)) return; if (/기침/.test(k)) R.cough.push(t); else if (/긁기|핥기|깨물기|비비기/.test(k)) R.itch.push(t); else if (/구토/.test(k)) R.vomit.push(t); else if (k === '경련·쓰러짐') R.seize.push(t); });
+    var plan = 0; A('meds').forEach(function (m) { if (!m || m.off || (m.gap > 1)) return; plan += (m.times || []).length; });
+    var days = {}; A('medLogs').forEach(function (l) { if (l.st !== 'given' || l.extra) return; var t = T(l.ts); if (isFinite(t)) { var k = dk(t); days[k] = (days[k] || 0) + 1; } });
+    R.med = { plan: plan, days: days };
+    return R;
+  }
+  function condRes() { try { var c = (S.pet && S.pet.conditions) || []; return window.DS_COND && c.length ? DS_COND.analyze('pet', c, condData(), name()) : null; } catch (e) { return null; } }
+  window.PetCond = { res: condRes, html: function () { var r = condRes(); return r && window.DS_COND ? DS_COND.cardHtml(r, 'pet') : ''; } };
+  /* 프로필 「지병 고르기」 */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-pet-cond]'); if (!b || !window.DS_COND) return; e.preventDefault();
+    DS_COND.picker('pet', (S.pet && S.pet.conditions) || [], function (L) { S.pet.conditions = L.slice(0, 30); try { save(); } catch (e2) {} try { render(); } catch (e3) {} try { toast('지병을 저장했습니다'); } catch (e4) {} });
+  });
   window.DS_SIGNALS.register('pet', rules);
   /* 화면이 준비되고 반려동물이 등록돼 있을 때만 */
   window.DS_SIGNALS.start('pet', {

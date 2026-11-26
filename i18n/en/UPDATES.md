@@ -1,3 +1,8 @@
+## v3.53.546 — Conditions and records (2026-11-27)
+
+- You can now choose chronic conditions in parent, pet and child profiles, from public disease classifications or by typing your own.
+- Stats shows, for reference, how records related to those conditions (blood pressure, blood sugar, weight, water intake, medication and more) differ from the usual. It isn't a diagnosis.
+
 ## v3.53.545 — Family hall · App store badges (2026-11-27)
 
 - Today now has a family hall. From December 28, 2026, share household, parenting, parent care and pet stories with your connected family in posts, photos and comments.

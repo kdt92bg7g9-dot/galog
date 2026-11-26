@@ -490,7 +490,7 @@
         + '<div class="card"><div class="bb-tot"><div><b>' + evs('visit').length + '</b><span>진료</span></div><div><b>' + b.length + '</b><span>몸 상태</span></div><div><b>' + evs('diary').length + '</b><span>일기</span></div><div><b>' + (evs('bump').length + evs('scan').length) + '</b><span>사진</span></div></div></div>';
     }
     var g = evs('grow');
-    return grReport(k) + flowCard() + weekCard(k)
+    return grReport(k) + (window.DS_BABY_COND ? DS_BABY_COND.html() : '') + flowCard() + weekCard(k)
       + '<div class="card" style="gap:8px"><b style="font-size:15px">성장</b><span class="sub" style="font-weight:700">몸무게</span>' + chart(g, 'kg', 'kg') + '<span class="sub" style="font-weight:700">키</span>' + chart(g, 'cm', 'cm') + '<span class="sub" style="font-weight:700">머리둘레</span>' + chart(g, 'head', 'cm')
       + '<span class="bb-note">성장 속도는 아기마다 다릅니다. 걱정되는 점은 영유아 건강검진이나 다니는 병원에서 상담하시길 바랍니다.</span></div>'
       + stdCard(k)
@@ -826,15 +826,17 @@
           + F('fKnew', '임신 확인한 날 (선택)', '<input id="fKnew" type="date" value="' + esc(k && k.knew || '') + '">')
         : F('fBirth', '태어난 날', '<input id="fBirth" type="date" value="' + esc(k && k.birth || '') + '">'))
       + fileIn('fPhoto', '사진 (선택)', k && k.photo) + (k ? phBtn(k, 'kid:' + k.id) : '')
+      + (kind === 'preg' ? '' : '<div class="fld"><span style="font-size:14.5px;font-weight:700">지병 (선택)</span><div class="dc-chips" id="kConds">' + kcondChips(S.condTmp = (k && k.conds || []).slice()) + '</div><button type="button" class="btn ghost" data-kcond="1">지병 고르기</button><span class="bb-note">고른 지병과 관련된 기록의 흐름을 통계에서 참고로 보여 드립니다. 진단하지 않습니다.</span></div>')
       + (D.sync && D.sync.on ? '<span class="bb-note">계정 저장이 켜져 있어 이 기기와 계정에 함께 저장됩니다. 사진은 함께 보기를 켠 것만 올립니다.</span>' : '<span class="bb-note">이 정보와 기록은 지금 이 기기에만 저장됩니다. 가록 서버로 보내지 않습니다.</span>')
       + '<button type="button" class="btn sp" data-savekid="1">' + (k ? '저장' : '시작하기') + '</button>' + (k ? '<button type="button" class="bb-del" data-delkid="1">이 기록장 삭제</button>' : ''));
   }
+  function kcondChips(L) { return (L || []).length ? L.map(function (n) { return '<span>' + esc(n) + '</span>'; }).join('') : '<span style="background:transparent;color:var(--u-mid);font-weight:500;padding:0">고른 지병이 없습니다</span>'; }
   async function saveKid() {
     var ed = S.edit, name = ($('fName').value || '').trim(); if (!name) return toast('이름을 적어 주시길 바랍니다');
     var k = ed.kid ? D.kids.filter(function (x) { return x.id === ed.kid; })[0] : { id: uid0(), kind: ed.kind };
     k.name = name.slice(0, 20); k.who = segv('who') === 'dad' ? 'dad' : 'mom';
     if (ed.kind === 'preg') { var dv = $('fDue').value || '', base = segv('base') || 'due'; if (base === 'lmp' && dv) { k.lmp = dv; k.due = addDays(dv, 280); k.dueSet = false; } else { k.due = dv; k.dueSet = true; } k.knew = $('fKnew').value || ''; }
-    else k.birth = $('fBirth').value || '';
+    else { k.birth = $('fBirth').value || ''; k.conds = (S.condTmp || []).slice(0, 30); }
     var f = $('fPhoto').files && $('fPhoto').files[0]; if (f) k.photo = await compress(f);
     if (!ed.kid) D.kids.push(k); D.cur = k.id; save(); closeSheet(); S.tab = 'dash'; S.sub = ''; render(); toast(ed.kid ? '저장했습니다' : '기록장을 만들었습니다');
   }
@@ -1189,6 +1191,7 @@
     if (b.hasAttribute('data-kid')) { D.cur = b.getAttribute('data-kid'); save(); S.tab = 'dash'; S.sub = ''; return render(); }
     if (b.hasAttribute('data-newkid')) { var nk = b.getAttribute('data-newkid'); if (nk === '1') return openSheet('누구의 기록장을 추가하시겠습니까?', '<button type="button" class="opt" data-newkid="baby"><i class="dot" style="background:var(--sp)"></i><b style="font-size:16px;flex:1">아기</b></button><button type="button" class="opt" data-newkid="preg"><i class="dot" style="background:var(--u-acc)"></i><b style="font-size:16px;flex:1">예비 엄마</b></button><button type="button" class="opt" data-newkid="pregdad"><i class="dot" style="background:var(--s-store,#8C6A2E)"></i><b style="font-size:16px;flex:1">예비 아빠</b></button>'); return nk === 'pregdad' ? kidForm('preg', null, 'dad') : kidForm(nk); }
     if (b.hasAttribute('data-editkid')) return kidForm(null, kid());
+    if (b.hasAttribute('data-kcond')) { if (window.DS_COND) DS_COND.picker('child', S.condTmp || [], function (L) { S.condTmp = L; var c = $('kConds'); if (c) c.innerHTML = kcondChips(L); }); return; }
     if (b.hasAttribute('data-savekid')) return saveKid();
     if (b.hasAttribute('data-gsex')) { sexSet(kid().id, b.getAttribute('data-gsex')); return render(); }
     if (b.hasAttribute('data-gstd')) { S.gstd = b.getAttribute('data-gstd'); return render(); }

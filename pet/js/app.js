@@ -2671,6 +2671,9 @@ function viewProfile() {
           </div>
         </div>
         ${(() => { /* 2026-11-23 대표 「긴 설명은 ? 안으로」: 첫 문장(계수)만 보이고 근거 · 설명은 ? */ const t = sexNeuterSummary(p), i = t.indexOf('. '); const a = i > 0 ? t.slice(0, i + 1) : t, b = i > 0 ? t.slice(i + 2) : ''; return `<div class="tiny" style="color:var(--ink-3);margin-top:10px;line-height:1.55">${esc(a)} ${b ? `<details class="dsq"><summary aria-label="설명 보기">?</summary><div>${esc(b)}</div></details>` : ''}</div>`; })()}
+        <div class="field" style="margin-top:14px"><label>지병 <span style="font-weight:400;color:var(--ink-3);font-size:11px">— 고르면 관련 기록의 흐름을 보고서에서 참고로 보여 드립니다(진단 아님)</span></label>
+          <div class="dc-chips" style="margin:4px 0 8px">${(p.conditions || []).length ? (p.conditions || []).map(c => '<span>' + esc(c) + '</span>').join('') : '<span style="background:transparent;color:var(--ink-3);font-weight:500;padding:0">고른 지병이 없습니다</span>'}</div>
+          <button class="btn btn-line btn-sm" type="button" data-pet-cond="1">지병 고르기</button></div>
         <button class="btn btn-primary btn-block" data-act="save-profile" style="margin-top:12px">저장하기</button>
       </div></details>
 

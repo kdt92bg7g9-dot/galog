@@ -100,6 +100,17 @@
       title: '최근 2일 분유 기록이 하루 평균 ' + Math.round(b2.avg) + 'ml로, 그 전 7일(' + Math.round(b7.avg) + 'ml)보다 적었습니다.', body: '기록이 빠졌을 수도 있습니다. 잘 먹지 않는 모습이 이어진다면 병원에 문의해 보시길 권합니다.', act: [REPORT] });
     return out;
   }
+  /* 지병과 기록(2026-11-27 대표 「육아도 없으면 로직 추가」 — /datasmith-conditions.js 'child'): 아기 기록장에서 고른 지병과 관련된 기록 흐름만 참고로 */
+  function condData() {
+    var R = { weight: [], fever: [], sleep: [] };
+    evs('grow').forEach(function (e) { if (+e.kg > 0) R.weight.push({ t: e.t, v: +e.kg }); });
+    evs('temp').forEach(function (e) { if (+e.c >= 38) R.fever.push(e.t); });
+    R.med = { plan: 0, days: {} };
+    return R;
+  }
+  function condRes() { var k = kid(); return k && k.kind !== 'preg' && window.DS_COND && (k.conds || []).length ? DS_COND.analyze('child', k.conds, condData(), k.name) : null; }
+  window.DS_BABY_COND = { res: condRes, html: function () { var r = condRes(); return r ? DS_COND.cardHtml(r, 'child') : ''; } };
+  var rules0 = rules; rules = function () { var out = rules0() || [], k = kid(), r = condRes(); if (r && k) r.sig.forEach(function (x) { x.svc = 'pet'; x.who = k.name; x.key = 'baby:' + k.id + ':' + x.key; x.href = location.pathname; x.act = [REPORT]; out.push(x); }); return out; };
   window.DS_SIGNALS.register('baby', rules);
   window.DS_SIGNALS.start('baby', {
     ready: function () { var b = B(); return !!(b && b.ready() && b.has()); },

@@ -3,7 +3,7 @@
    datasmith-signals.js 와 서비스별 신호 파일(…/signals.js)의 글에 단정 · 진단하는 말이 있으면 멈춥니다. */
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
-const FILES = ['datasmith-signals.js', 'datasmith-cross.js'].concat(['pet/js/signals.js', 'baby/signals.js', 'ledger/signals.js'].filter(f => fs.existsSync(path.join(ROOT, f))));
+const FILES = ['datasmith-signals.js', 'datasmith-cross.js', 'datasmith-conditions.js'].concat(['pet/js/signals.js', 'baby/signals.js', 'ledger/signals.js'].filter(f => fs.existsSync(path.join(ROOT, f))));
 const BAN = [
   [/때문입니다|때문에\s*(생겼|나타났|그렇)/, '원인 단정(때문)'],
   [/원인입니다|원인이\s*됩니다|원인으로\s*보입니다/, '원인 단정'],
