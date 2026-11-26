@@ -599,6 +599,22 @@
   var MSYM = ['상처 통증', '젖몸살', '허리 · 손목 통증', '잠 부족', '피로', '부기', '우울함'];
   /* 다음 일정을 장부 캘린더에도(2026-11-20, 고를 때만): 일정 이름은 뭉뚱그린 말만 보냅니다 — 진료 내용 · 접종 이름은 서버로 보내지 않습니다 */
   var CALCK = function (nm) { return '<label class="ck" data-ds-new="2026-11-20"><input type="checkbox" id="fCal"> 다음 날짜를 장부 캘린더에도 넣기 (일정 이름: 「' + nm + '」)</label>'; };
+  /* 한 번에 등록(2026-11-26 대표 지시 · /datasmith-chain.js): 새 병원 · 접종 · 예비 엄마 진료 기록에서 장부 지출 · 캘린더 일정을 함께 남깁니다.
+     장부 · 캘린더로는 금액 · 날짜 · 뭉뚱그린 이름만(진료 내용 · 접종 이름은 넘기지 않음), 육아 기록 자체는 지금처럼 이 기기에만 */
+  var CHN = { clinic: { cal: '아기 병원 일정', memo: '아기 병원비', next: true }, vax: { cal: '아기 병원 일정', memo: '아기 예방접종' }, visit: { cal: '병원 예약', memo: '병원비' } };
+  function chainRows(type) {
+    var D = window.DS_CHAIN, c = CHN[type], payN = function (k) { var p = D.PAYS.filter(function (x) { return x[0] === k; })[0]; return p ? p[1] : '결제 수단 고르기'; };
+    var dayOf = function (v) { if (!c.next) { var n = $('fNext'); return n ? String(n.value || '') : ''; } var b = $('fD'); return D.nextDay(v, (b && b.value) || TODAY); };
+    return [
+      { k: 'ledger', ic: '장', color: '#A8432F', on: false, noKeep: true, def: { pay: 'card' }, keepV: ['pay'],
+        t: function (v) { var a = D.num(v.amt); return '장부 · 지출' + (a ? ' ' + D.won(a) : ''); }, s: function (v) { return '분류 「의료·건강」 · ' + payN(v.pay); },
+        more: function (v) { return D.label('금액', D.input('amt', v.amt || '', 'type="text" inputmode="numeric" maxlength="13" placeholder="예: 15,000" data-dsc-comma')) + D.chips('ledger', 'pay', D.PAYS, v.pay || 'card'); } },
+      { k: 'cal', ic: '캘', color: '#6B7A3A', on: !c.next, def: { after: '7' }, keepV: ['after'],
+        need: c.next ? null : function () { var n = $('fNext'); return !!(n && /^\d{4}-\d{2}-\d{2}$/.test(n.value || '')); },
+        t: function (v) { var d = dayOf(v); return '캘린더 · ' + (d ? D.mdLabel(d) : '날짜 고르기'); }, s: '「' + c.cal + '」으로 남깁니다',
+        more: c.next ? function (v) { var b = $('fD'); return D.nextPick('cal', v, (b && b.value) || TODAY); } : null, day: dayOf }
+    ];
+  }
   var SYM = ['입덧 · 메스꺼움', '두통', '부종', '허리 통증', '변비', '속쓰림', '잠 못 듦', '피로', '배 뭉침', '다리 저림'];
   function form(type, e, pre) {
     S.edit = { type: type, id: e ? e.id : null };
@@ -636,6 +652,7 @@
       + '<div class="grid2">' + F('fSleepH', '잔 시간 (선택)', '<input id="fSleepH" type="number" step="0.5" inputmode="decimal" placeholder="예: 4" value="' + esc(e && e.sleepH || '') + '">') + '<div class="fld"><span style="font-size:14.5px;font-weight:700">기분</span>' + seg('mood', [['좋음', '좋음'], ['보통', '보통'], ['힘듦', '힘듦']], e ? e.mood : '') + '</div></div>'
       + F('fMemo', '메모 (선택)', '<input id="fMemo" type="text" maxlength="120" value="' + esc(e && e.memo || '') + '">') + nowIn(t) + '<span class="bb-note">출산 뒤 엄마의 몸과 마음을 남기는 기록입니다. 평소와 다른 증상이나 힘든 마음이 이어지면 다니는 병원이나 가까운 사람에게 꼭 이야기하시길 바랍니다.</span>';
     else if (type === 'kick') h = F('fN', '횟수', '<input id="fN" type="number" inputmode="numeric" value="' + esc(e ? e.n || 0 : '') + '">') + nowIn(t);
+    if (!e && CHN[type] && window.DS_CHAIN && !roKid()) { h = h.replace(CALCK(CHN[type].cal), ''); DS_CHAIN.setSb(sb); DS_CHAIN.start('baby.' + type, chainRows(type)); h += DS_CHAIN.block('baby.' + type); S.chain = type; } else S.chain = null;
     openSheet((e ? '수정 · ' : '') + (pre === 'weight' ? '몸무게' : type === 'mom' ? '엄마 몸 상태' : TYPES[type][0]), h + (type === 'breast' && !e ? '<div class="grid2"><button type="button" class="btn ghost" data-save="timer">타이머로 재기</button><button type="button" class="btn sp" data-save="1">지금 기록</button></div>' : '<button type="button" class="btn sp" data-save="1">저장</button>') + DEL(e));
   }
   function compress(file) {
@@ -664,8 +681,20 @@
     else if (type === 'contr') { var sec = num(v('fSec')); e.t = t; e.end = t + Math.max(0, sec || 0) * 1000; e.run = false; }
     else if (type === 'mom') { e.sym = multiv('msym'); var sh = num(v('fSleepH')); e.sleepH = sh > 0 && sh <= 24 ? sh : null; e.mood = segv('mood'); e.memo = v('fMemo'); e.t = t; if (!e.sym.length && !e.sleepH && !e.mood && !e.memo) return toast('하나 이상 골라 주시길 바랍니다'); }
     else if (type === 'kick') { e.n = Math.max(0, Math.round(num(v('fN')) || 0)); e.t = t; if (e.end && e.end < e.t) e.end = e.t; }
+    var chP = null;   /* 함께 처리하기: 빈칸 확인과 날짜는 창이 닫히기 전에 */
+    if (isNew && S.chain === type && CHN[type] && window.DS_CHAIN) {
+      chP = DS_CHAIN.collect('baby.' + type);
+      if (chP.ledger && !DS_CHAIN.num(chP.ledger.amt)) return toast('장부에 남길 금액을 입력해 주시길 바랍니다');
+      if (chP.cal) { if (chP.cal.after === 'day' && CHN[type].next && !/^\d{4}-\d{2}-\d{2}$/.test(chP.cal.day || '')) return toast('캘린더에 넣을 날짜를 골라 주시길 바랍니다'); var rc = chainRows(type)[1]; chP.cal._day = rc.day(chP.cal); }
+    }
     var calOn = $('fCal') && $('fCal').checked && e.next, calNm = type === 'visit' ? '병원 예약' : '아기 병원 일정';
     if (isNew) addEv(e); else save();
+    if (chP) {
+      var DC = DS_CHAIN, c0 = CHN[type], day0 = dk(new Date(e.t || Date.now())), T = [];
+      if (chP.ledger) { var am = DC.num(chP.ledger.amt), pay = chP.ledger.pay; T.push({ ic: '장', color: '#A8432F', label: '장부 지출 ' + DC.won(am), go: function () { return DC.ledger({ date: day0, amount: am, cat: 'health', memo: c0.memo, pay: pay }); } }); }
+      if (chP.cal && chP.cal._day) { var cd = chP.cal._day; T.push({ ic: '캘', color: '#6B7A3A', label: '캘린더 ' + DC.mdLabel(cd), go: function () { return DC.calendar({ day: cd, title: c0.cal }); } }); }
+      DC.run(T, { src: '육아 기록' }); S.chain = null;
+    }
     if (calOn) calAdd(e.next, calNm).then(function (ok) { if (ok) toastLink('캘린더에도 넣었습니다', '캘린더에서 보기', CALGO(e.next)); else toast('캘린더에는 넣지 못했습니다. 장부를 한 번 연 뒤 다시 해 주시길 바랍니다'); });
     closeSheet(); render(); toast(isNew ? (type === 'breast' && e.run ? '수유 타이머를 시작했습니다. 끝나면 「수유」를 다시 누르시길 바랍니다' : '기록했습니다') : '수정했습니다');
   }

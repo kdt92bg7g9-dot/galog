@@ -37,6 +37,7 @@
   function Q(table,isRpc,name){this.t=table;this.rpc=isRpc;this.n=name;this.one=false;this.ins=null}
   ['select','neq','gte','lte','order','limit','is','not','gt','lt','or','match','range','filter','ilike','like','contains'].forEach(function(m){Q.prototype[m]=function(){return this}});
   Q.prototype.eq=function(c,v){(this.f=this.f||[]).push([c,function(x){return String(x)===String(v)}]);return this};
+  Q.prototype.neq=function(c,v){(this.f=this.f||[]).push([c,function(x){return String(x)!==String(v)}]);return this};
   Q.prototype.in=function(c,arr){(this.f=this.f||[]).push([c,function(x){return arr.map(String).indexOf(String(x))>=0}]);return this};
   function hit(q,r){return !(q.f||[]).some(function(p){return r[p[0]]!==undefined && !p[1](r[p[0]])})}
   window.__OPS=[];window.__ENT=entries;window.__T=T;

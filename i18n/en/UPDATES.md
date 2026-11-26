@@ -1,3 +1,8 @@
+## v3.53.500 — Add everywhere at once (2026-11-26)
+
+- Pet vet visits, vaccinations and grooming, and Baby clinic and vaccination logs now have “Also add to”.
+- Save to the places you check — Ledger expense, next visit on the Calendar, medication reminder, weight, Plan task — in one go, with undo for each.
+
 ## v3.53.499 — Contact address update (2026-11-26)
 
 - Consulting inquiries and error reports now all go to hello@galog.kr.

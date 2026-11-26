@@ -642,7 +642,91 @@ def ledger_ppl(pg):
     pg.evaluate(fire, ['data-sp', 'me']); pg.wait_for_timeout(800)
     ok(S, '장부로 가면 탭 줄 보임', pg.evaluate("() => document.getElementById('tabs').hidden === false"))
 
-RUN = {'ledger': ledger, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'pet': pet, 'pet_live': pet_live, 'baby': baby, 'links': links, 'widget': widget}
+def pet_chain(pg):
+    # 한 번에 등록(2026-11-26): 진료 기록 창의 「함께 처리하기」 → 장부 · 캘린더 · 투약 · 몸무게 · 계획에 함께, 되돌리기, 기억, 미용 · 육아
+    S = 'pet-한번에'
+    pg.goto('https://galog.kr/pet/', wait_until='commit'); pg.wait_for_timeout(3500)
+    pg.evaluate("() => { localStorage.removeItem('ds.chain.v1'); startSession({ id: 'u-demo', email: 'demo@example.com' }); render(); }"); pg.wait_for_timeout(1200); clean(pg)
+    act = lambda a, **kw: pg.evaluate("o => { var b = document.createElement('button'); Object.keys(o).forEach(function (k) { b.setAttribute(k, o[k]); }); document.body.appendChild(b); b.click(); b.remove(); }", dict({'data-act': a}, **{('data-' + k): v for k, v in kw.items()}))
+    pg.on('dialog', lambda d: d.accept())
+    act('add-visit'); pg.wait_for_timeout(500)
+    ok(S, '새 진료 창에 함께 처리하기', pg.evaluate("() => !!document.querySelector('.dsc[data-dsc-flow=\"pet.visit\"]')"))
+    ok(S, '진료비가 없으면 장부 줄 안 보임', pg.evaluate("() => !document.querySelector('[data-dsc-row=ledger]')"))
+    pg.fill('#viDate', '2026-11-20'); pg.fill('#viReason', '(시험) 피부 진료'); pg.fill('#viHospital', '○○동물병원'); pg.fill('#viCost', '85000'); pg.wait_for_timeout(400)
+    ok(S, '진료비를 적으면 장부 줄이 켜진 채로', pg.evaluate("() => { var r = document.querySelector('[data-dsc-row=ledger]'); return !!r && r.classList.contains('on') && /85,000원/.test(r.textContent); }"))
+    for k in ['cal', 'med', 'kg', 'plan']:
+        pg.evaluate("k => document.querySelector('[data-dsc=' + k + ']').click()", k); pg.wait_for_timeout(150)
+    ok(S, '고른 줄이 펼쳐짐', pg.evaluate("() => !!document.querySelector('[data-dsc-row=med] [data-dsc-v=name]') && !!document.querySelector('[data-dsc-row=kg] [data-dsc-v=kg]')"))
+    act('save-visit'); pg.wait_for_timeout(500)
+    ok(S, '약 이름이 비면 저장 막음', pg.evaluate("() => (S.visits || []).every(function (v) { return v.reason !== '(시험) 피부 진료'; }) && !!document.querySelector('.dsc')"))
+    pg.fill('[data-dsc-row=med] [data-dsc-v=name]', '(시험) 연고')
+    pg.fill('[data-dsc-row=kg] [data-dsc-v=kg]', '4.2')
+    pg.evaluate("() => document.querySelector('[data-dsc-set=\"med:n:2\"]').click()"); pg.wait_for_timeout(150)
+    act('save-visit'); pg.wait_for_timeout(1800)
+    ok(S, '진료 기록 저장', pg.evaluate("() => (S.visits || []).some(function (v) { return v.reason === '(시험) 피부 진료'; })"))
+    bk = pg.evaluate("() => (window.__OPS || []).filter(function (o) { return o.collection === 'book' && o.value && o.value.amount === 85000; }).map(function (o) { return o.value; })")
+    ok(S, '장부에 지출 85,000원 · 반려동물 · 진료 내용 없음', len(bk) == 1 and bk[0]['category'] == 'pet' and bk[0]['date'] == '2026-11-20' and '피부' not in bk[0].get('memo', ''), str(bk))
+    cal = pg.evaluate("() => ((window.__T || {}).ds_calendar_items || []).filter(function (c) { return /병원 예약/.test(c.title); })")
+    ok(S, '캘린더 1주 뒤 「병원 예약」', len(cal) == 1 and cal[0]['day'] == '2026-11-27', str(cal))
+    ok(S, '투약 알림 하루 2번', pg.evaluate("() => (S.meds || []).some(function (m) { return m.name === '(시험) 연고' && m.times.length === 2; })"))
+    ok(S, '몸무게 4.2kg', pg.evaluate("() => (S.weights || []).some(function (w) { return w.kg === 4.2 && w.date === '2026-11-20'; })"))
+    ok(S, '계획 할 일 「다음 진료 준비」', pg.evaluate("() => ((window.__T || {}).ds_proj_items || []).some(function (i) { return /다음 진료 준비/.test(i.title) && i.due_on === '2026-11-26'; })"))
+    ok(S, '결과 카드 5곳', pg.evaluate("() => { var r = document.getElementById('dsc-res'); return !!r && r.querySelectorAll('.dsc-rr').length === 5 && /5곳/.test(r.textContent); }"))
+    pg.screenshot(path='/tmp/chain_res.png')
+    pg.evaluate("() => { var b = document.querySelector('#dsc-res [data-r=undo][data-i=\"0\"]'); b && b.click(); }"); pg.wait_for_timeout(600)
+    ok(S, '장부 되돌리기 → 삭제 요청', pg.evaluate("() => (window.__OPS || []).some(function (o) { return o.collection === 'book' && o.deleted; })"))
+    pg.evaluate("() => { var b = document.querySelector('#dsc-res [data-r=undo][data-i=\"2\"]'); b && b.click(); }"); pg.wait_for_timeout(500)
+    ok(S, '투약 되돌리기 → 약 빠짐', pg.evaluate("() => !(S.meds || []).some(function (m) { return m.name === '(시험) 연고'; })"))
+    pg.evaluate("() => { var b = document.querySelector('#dsc-res [data-r=close]'); b && b.click(); }")
+    act('add-visit'); pg.wait_for_timeout(500)
+    ok(S, '다음에는 지난번 고른 대로(빈칸을 채우는 줄은 꺼진 채로)', pg.evaluate("() => { var c = document.querySelector('[data-dsc-row=cal]'), m = document.querySelector('[data-dsc-row=med]'); return !!c && c.classList.contains('on') && !!m && !m.classList.contains('on'); }"))
+    pg.fill('#viCost', '85000'); pg.wait_for_timeout(300)
+    pg.evaluate("() => { var d = document.querySelector('.dsc'); var w = document.createElement('div'); w.id = 'dscShot'; w.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:var(--u-surf,#fff);padding:16px;overflow:auto'; w.appendChild(d.cloneNode(true)); document.body.appendChild(w); }")
+    pg.screenshot(path='/tmp/chain_form.png'); pg.evaluate("() => document.getElementById('dscShot').remove()")
+    pg.evaluate("() => { try { closeModal(); } catch (e) {} }")
+    # 수정 창에는 없음
+    vid = pg.evaluate("() => ((S.visits || [])[0] || {}).id")
+    act('edit-visit', v=vid); pg.wait_for_timeout(400)
+    ok(S, '수정 창에는 함께 처리하기 없음', pg.evaluate("() => !document.querySelector('.dsc')"))
+    pg.evaluate("() => { try { closeModal(); } catch (e) {} }")
+    # 미용
+    pg.evaluate("() => DS_PET_GROOM.open('cut')"); pg.wait_for_timeout(500)
+    pg.fill('#gr-cost', '30000'); pg.wait_for_timeout(400)
+    ok(S, '미용비 → 장부 줄', pg.evaluate("() => { var r = document.querySelector('[data-dsc-row=ledger]'); return !!r && /30,000원/.test(r.textContent); }"))
+    pg.evaluate("() => { var b = document.querySelector('[data-gact=save]'); b && b.click(); }"); pg.wait_for_timeout(1200)
+    ok(S, '미용비 장부에', pg.evaluate("() => (window.__OPS || []).some(function (o) { return o.collection === 'book' && o.value && o.value.amount === 30000 && o.value.category === 'pet'; })"))
+    # 접종
+    act('add-vax'); pg.wait_for_timeout(500)
+    pg.fill('#vaxName', '(시험) 종합백신'); pg.wait_for_timeout(200)
+    ok(S, '접종: 다음 접종일 캘린더 줄 켜짐', pg.evaluate("() => { var r = document.querySelector('[data-dsc-row=cal]'); return !!r && r.classList.contains('on'); }"))
+    nxt = pg.evaluate("() => document.getElementById('vaxNext').value")
+    act('save-vax'); pg.wait_for_timeout(1200); pg.evaluate("() => { try { closeModal(); } catch (e) {} }")
+    ok(S, '접종 → 캘린더 「예방접종」', pg.evaluate("d => ((window.__T || {}).ds_calendar_items || []).some(function (c) { return /예방접종/.test(c.title) && c.day === d; })", nxt))
+
+def baby_chain(pg):
+    S = 'baby-한번에'
+    pg.goto('https://galog.kr/baby/', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
+    pg.evaluate("() => localStorage.removeItem('ds.chain.v1')")
+    if pg.evaluate("!!document.querySelector('[data-newkid=baby]')"):
+        pg.click('[data-newkid=baby]'); pg.wait_for_timeout(300); pg.fill('#fName', '(예시) 콩이'); pg.fill('#fBirth', '2026-08-01'); pg.click('[data-savekid]'); pg.wait_for_timeout(900)
+    ok(S, '병원 창 열기', pg.evaluate("() => { var b = document.querySelector('[data-q=clinic]'); if (!b) { b = document.createElement('button'); b.setAttribute('data-q', 'clinic'); document.getElementById('view').appendChild(b); } b.click(); return true; }")); pg.wait_for_timeout(700)
+    ok(S, '함께 처리하기 보임', pg.evaluate("() => !!document.querySelector('.dsc[data-dsc-flow=\"baby.clinic\"]')"))
+    pg.evaluate("() => { document.querySelector('[data-dsc=ledger]').click(); }"); pg.wait_for_timeout(100); pg.evaluate("() => { document.querySelector('[data-dsc=cal]').click(); }"); pg.wait_for_timeout(200)
+    pg.click('[data-save="1"]'); pg.wait_for_timeout(500)
+    ok(S, '금액이 비면 막음', pg.evaluate("() => !!document.querySelector('.dsc')"))
+    pg.fill('[data-dsc-row=ledger] [data-dsc-v=amt]', '15000'); pg.fill('#fMemo', '(시험) 감기')
+    pg.click('[data-save="1"]'); pg.wait_for_timeout(1500)
+    bk = pg.evaluate("() => (window.__OPS || []).filter(function (o) { return o.collection === 'book' && o.value && o.value.amount === 15000; }).map(function (o) { return o.value; })")
+    ok(S, '장부 의료·건강 15,000원 · 진료 내용 없음', len(bk) == 1 and bk[0]['category'] == 'health' and '감기' not in bk[0].get('memo', ''), str(bk))
+    ok(S, '캘린더 「아기 병원 일정」', pg.evaluate("() => ((window.__T || {}).ds_calendar_items || []).some(function (c) { return c.title === '아기 병원 일정'; })"))
+    pg.evaluate("() => { var r = document.getElementById('dsc-res'); r && r.remove(); var b = document.createElement('button'); b.setAttribute('data-q', 'vax'); document.getElementById('view').appendChild(b); b.click(); b.remove(); }"); pg.wait_for_timeout(700)
+    ok(S, '접종: 다음 날짜가 없으면 캘린더 줄 숨김 · 옛 체크칸 없음', pg.evaluate("() => !document.querySelector('[data-dsc-row=cal]') && !document.getElementById('fCal')"))
+    pg.fill('#fName', '(시험) 접종'); pg.fill('#fNext', '2027-01-15'); pg.wait_for_timeout(400)
+    ok(S, '접종: 다음 날짜를 적으면 캘린더 줄', pg.evaluate("() => { var r = document.querySelector('[data-dsc-row=cal]'); return !!r && r.classList.contains('on'); }"))
+    pg.click('[data-save="1"]'); pg.wait_for_timeout(1400)
+    ok(S, '접종 → 캘린더 2027-01-15', pg.evaluate("() => ((window.__T || {}).ds_calendar_items || []).some(function (c) { return c.title === '아기 병원 일정' && c.day === '2027-01-15'; })"))
+
+RUN = {'ledger': ledger, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'baby_chain': baby_chain, 'baby': baby, 'links': links, 'widget': widget}
 FX_INIT = "\ntry { localStorage.setItem('ds.fx.v1', JSON.stringify({ cur: 'CHF', skip: 1 })); localStorage.setItem('ds.fx.rates.v1', JSON.stringify({ krw: { CHF: 1600 }, date: '2026-11-24', at: Date.now() })); } catch (e) {}"
 if __name__ == '__main__':
     which = sys.argv[1:] or list(RUN)

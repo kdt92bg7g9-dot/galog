@@ -2424,6 +2424,7 @@ function visitModal(id) {
       <div class="field" style="margin-top:12px"><label>진료 이유 <b style="color:#C0453B;font-weight:600">필수</b></label><input class="input" id="viReason" value="${esc(v ? v.reason : '')}" placeholder="예: 예방접종, 피부 발진, 정기검진"></div>
       <div class="field" style="margin-top:12px"><label>진단 · 처치</label><input class="input" id="viDiag" value="${esc(v ? v.diagnosis : '')}" placeholder="예: 심장사상충 예방 1차"></div>
       <div class="field" style="margin-top:12px"><label>메모</label><textarea class="input" id="viNote" rows="3" style="height:auto;font-family:inherit;line-height:1.6;padding:10px" placeholder="처방약, 다음 내원일, 특이사항">${esc(v ? v.note || '' : '')}</textarea></div>
+      ${v ? '' : (window.PetChain ? PetChain.block('pet.visit') : '')}
     </div>
     <div class="m-foot"><button class="btn btn-line" data-act="close-modal">취소</button>
       <button class="btn btn-primary" style="flex:1" data-act="save-visit" data-v="${v ? v.id : ''}">저장</button></div>`, true);
@@ -4559,6 +4560,7 @@ function vaxModal(preset) {
         <textarea class="textarea" id="vaxText" placeholder="접종 내역을 붙여넣어도 자동으로 채워 줍니다. 예) 2026.03.18 종합백신 6차 ○○24시동물병원" style="margin-top:8px;min-height:56px;font-size:12px"></textarea>
         <button class="linkbtn" style="margin-top:6px" data-act="vax-parse">텍스트에서 자동 입력</button>
       </div>
+      ${window.PetChain ? PetChain.block('pet.vax') : ''}
     </div>
     <div class="m-foot">
       <button class="btn btn-line" data-act="close-modal">취소</button>
@@ -4854,6 +4856,8 @@ document.addEventListener('click', (e) => {
         note: ($('#viNote') ? $('#viNote').value.trim() : '')
       };
       if (!rec.reason) { toast('진료 이유를 입력해 주시길 바랍니다'); const rf = $('#viReason'); if (rf) rf.focus(); break; }
+      const chV = !id && window.PetChain ? PetChain.check('pet.visit') : null;   /* 2026-11-26 한 번에 등록: 고른 곳의 빈칸 확인 */
+      if (chV && chV.err) { toast(chV.err); break; }
       S.visits = S.visits || [];
       if (id) { const i = S.visits.findIndex(x => x.id === id); if (i >= 0) S.visits[i] = rec; }
       else {
@@ -4866,7 +4870,8 @@ document.addEventListener('click', (e) => {
         S.visits.push(rec);
       }
       closeModal(); save(); render(); toast('내원 기록을 저장했습니다');
-      try { if (!id && window.PetCross) window.PetCross.offerVet(rec); } catch (e) {}   /* v3.49.0 새 진료비는 가계부에도 남길지 묻기 */
+      if (chV) { try { PetChain.go('pet.visit', chV.picks, { date: rec.date, amount: rec.cost, memo: ((rec.hospital || '동물병원') + ' 진료비 · ' + ((S.pet && S.pet.name) || '')).slice(0, 60), src: '내원 기록', kgMemo: '진료 때 잰 몸무게' }); } catch (e) {} }
+      else { try { if (!id && window.PetCross) window.PetCross.offerVet(rec); } catch (e) {} }   /* 함께 처리하기가 없을 때만 예전처럼 장부에 남길지 묻기 */
       break;
     }
     case 'visit-del': {
@@ -5010,6 +5015,8 @@ document.addEventListener('click', (e) => {
       const def = defs.find(d => d.key === key);
       const name = ($('#vaxName').value || '').trim() || (def ? def.name : '');
       if (!name) { toast('백신 이름을 입력해 주시길 바랍니다'); break; }
+      const chX = window.PetChain ? PetChain.check('pet.vax') : null;
+      if (chX && chX.err) { toast(chX.err); break; }
       const date = $('#vaxDate').value || dkey();
       const months = Number($('#vaxMonths').value) || 12;
       const rec = {
@@ -5020,6 +5027,7 @@ document.addEventListener('click', (e) => {
       };
       S.vax = S.vax || []; S.vax.push(rec);
       closeModal(); render(); toast(`${name} 접종을 기록했습니다`);
+      if (chX) { try { PetChain.go('pet.vax', chX.picks, { date: rec.date, calDay: rec.nextDue, calTitle: '예방접종', memo: ((rec.hospital || '동물병원') + ' 예방접종 · ' + ((S.pet && S.pet.name) || '')).slice(0, 60), src: '접종 기록', kgMemo: '접종 때 잰 몸무게' }); } catch (e) {} }
       if (Math.abs(Date.now() - dparse(rec.date).getTime()) < 72 * 36e5) setTimeout(() => aftercareModal(rec.id), 320);
       break;
     }

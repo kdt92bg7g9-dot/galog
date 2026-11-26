@@ -106,6 +106,7 @@ window.DS_PET_GROOM = (function () {
       h += fld('사용한 제품', chips('products', TEETH_PROD, f.products, true) + '<input class="input" id="gr-prod" maxlength="60" placeholder="제품 이름을 직접 입력해도 됩니다" style="margin-top:8px" value="' + esc(f.prodText) + '">', true);
     }
     h += fld('특이사항', '<textarea class="input" id="gr-note" rows="2" maxlength="300" placeholder="' + NOTE_PH[f.kind] + '" style="height:auto;padding:10px 12px">' + esc(f.note) + '</textarea>', true);
+    if (f.chain && (f.kind === 'cut' || f.kind === 'bath') && window.PetChain) h += PetChain.html('pet.groom');   /* 2026-11-26 한 번에 등록 */
     return h;
   }
   function pull() {   /* 다시 그리기 전에 지금 적어 둔 글을 값에 담아 둡니다 */
@@ -125,6 +126,7 @@ window.DS_PET_GROOM = (function () {
       tartar: g ? (g.tartar || '') : '', gum: g ? (g.gum || []).slice() : [], note: g ? (g.note || '') : '',
       tangle: g ? (g.tangle || '') : '', shed: g ? (g.shed || '') : '', eyeGunk: g ? (g.eyeGunk || '') : '', tear: g ? (g.tear || '') : '', ear: g ? (g.ear || []).slice() : [],
       paws: g ? (g.paws || []).slice() : [], nailLen: g ? (g.nailLen || '') : '', bleed: g ? (g.bleed || '') : '', pad: g ? (g.pad || []).slice() : [], toes: g ? (g.toes || []).slice() : [] };
+    if (!g && (kind === 'cut' || kind === 'bath') && window.PetChain) { F.chain = true; PetChain.start('pet.groom'); }
     draw();
   }
   function draw() {
@@ -150,10 +152,13 @@ window.DS_PET_GROOM = (function () {
     if (f.walkId) rec.walkId = f.walkId; else if (f.id) { var o0 = list().filter(function (x) { return x.id === f.id; })[0]; if (o0 && o0.walkId) rec.walkId = o0.walkId; }   /* 산책 종료 창에서 기록한 것(그 산책과 함께 보이게) */
     if (f.kind === 'brush') { rec.tangle = f.tangle; rec.shed = f.shed || ''; rec.eyeGunk = f.eyeGunk || ''; rec.tear = f.tear || ''; rec.ear = f.ear.slice(0, 8); }
     if (f.kind === 'nail') { rec.paws = f.paws.slice(0, 4); rec.nailLen = f.nailLen || ''; rec.bleed = f.bleed || ''; rec.pad = f.pad.slice(0, 6); rec.toes = f.toes.slice(0, 6); }
+    var chG = f.chain && window.PetChain ? PetChain.check('pet.groom') : null;   /* 2026-11-26 한 번에 등록: 고른 곳의 빈칸 확인 */
+    if (chG && chG.err) { toast(chG.err); return; }
     var arr = list(), i = arr.findIndex(function (x) { return x.id === rec.id; }), oldCost = i >= 0 ? (+arr[i].cost || 0) : 0;
     if (i >= 0) arr[i] = rec; else arr.push(rec);
     /* 비용이 새로 생기면 장부에도 지출로 남길지 묻기(저장은 장부에서 이용자가 누름 — crossrec.js) */
-    try { if (rec.cost > 0 && !oldCost && window.PetCross && window.PetCross.offerCost) window.PetCross.offerCost({ key: 'groom', amt: rec.cost, memo: ((rec.shop ? rec.shop + ' ' : '') + label(rec.kind) + (S.pet && S.pet.name ? ' · ' + S.pet.name : '')).slice(0, 60), date: dayKey(rec.ts), what: label(rec.kind) + ' 비용' }); } catch (e) {}
+    if (chG) { try { PetChain.go('pet.groom', chG.picks, { date: String(f.ts || '').slice(0, 10), amount: rec.cost, calTitle: '미용실 예약', memo: ((rec.shop ? rec.shop + ' ' : '') + label(rec.kind) + (S.pet && S.pet.name ? ' · ' + S.pet.name : '')).slice(0, 60), src: label(rec.kind) + ' 기록' }); } catch (e) {} }
+    else try { if (rec.cost > 0 && !oldCost && window.PetCross && window.PetCross.offerCost) window.PetCross.offerCost({ key: 'groom', amt: rec.cost, memo: ((rec.shop ? rec.shop + ' ' : '') + label(rec.kind) + (S.pet && S.pet.name ? ' · ' + S.pet.name : '')).slice(0, 60), date: dayKey(rec.ts), what: label(rec.kind) + ' 비용' }); } catch (e) {}
     F = null; closeModal(); save(); render(); toast(label(rec.kind) + ' 기록을 ' + (f.id ? '수정했습니다' : '저장했습니다'));
     try { if (window.PetHealthBack) window.PetHealthBack(); } catch (eB) {}
   }
