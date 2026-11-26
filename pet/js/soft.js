@@ -359,16 +359,28 @@ window.PetSoft = (function () {
       const now = new Date(), ym = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0'), cnt = {};
       const add = (t) => { const k = day(new Date(t)); if (k.slice(0, 7) === ym) cnt[k] = (cnt[k] || 0) + 1; };
       (S.logs || []).forEach(l => add(l.ts)); (S.waters || []).forEach(w => add(w.ts)); (S.walks || []).forEach(w => add(w.start || w.end)); (S.poops || []).forEach(x => add(x.ts)); (S.pees || []).forEach(x => add(x.ts));
-      return `<div style="display:flex;flex-direction:column;gap:12px;margin:0 0 14px">${h}${GR.heat(GR.mon(now.getMonth() + 1) + ' 기록 달력', ym, (d) => cnt[d] || 0, 'var(--u-acc)', () => 'data-act="route" data-v="health"')}</div>`;
+      /* 2026-11-26 시안 「통계」: 원형 진행 3개(기록에 있는 날 수만 — 판단 없음) + 자주 먹은 것 순위 */
+      const dset = (arr, f) => new Set((arr || []).map(f).filter(Boolean));
+      const d7 = new Set(days.map(day)), today = now.getDate();
+      const walkD = [...dset(S.walks, w => day(new Date(w.start || w.end)))].filter(k => d7.has(k)).length;
+      const poopD = [...new Set([...dset(S.poops, x => day(new Date(x.ts))), ...dset(S.pees, x => day(new Date(x.ts)))])].filter(k => d7.has(k)).length;
+      const recD = Object.keys(cnt).length;
+      const rg = GR.rings([
+        { n: '기록한 날', p: Math.round(recD / today * 100), c: 'var(--u-acc)', label: recD + '/' + today, s: '이번 달', attrs: 'data-act="route" data-v="log"' },
+        { n: '산책한 날', p: Math.round(walkD / 7 * 100), c: GC.walk, label: walkD + '/7', s: '최근 7일', attrs: 'data-act="route" data-v="activity"' },
+        { n: '배변 기록', p: Math.round(poopD / 7 * 100), c: GC.leaf, label: poopD + '/7', s: '최근 7일', attrs: 'data-act="route" data-v="health"' }]);
+      const fc = {}; (S.logs || []).forEach(l => { const nm = String(l.name || '').trim(); if (!nm || day(new Date(l.ts)).slice(0, 7) !== ym) return; fc[nm] = (fc[nm] || 0) + 1; });
+      const rk = GR.rank('자주 먹은 것', GR.mon(now.getMonth() + 1), Object.keys(fc).sort((a, b) => fc[b] - fc[a]).slice(0, 3).map((nm, i) => ({ n: nm, v: fc[nm], t: fc[nm] + '회', c: [GC.bowl, 'var(--u-acc)', GC.drop][i], attrs: 'data-act="route" data-v="log"' })));
+      return `<div style="display:flex;flex-direction:column;gap:12px;margin:0 0 14px">${h}${rg}${rk}${GR.heat(GR.mon(now.getMonth() + 1) + ' 기록 달력', ym, (d) => cnt[d] || 0, 'var(--u-acc)', () => 'data-act="route" data-v="health"')}</div>`;
     } catch (e) { return ''; }
   }
   function grSet() {
     try {
       if (!window.GR || !window.S || !S.pet) return '';
-      const al = (S.pet.allergies || []).length, meds = (S.meds || []).filter(m => !m.end || new Date(m.end) >= new Date()).length, vis = (S.visits || []).length, fd = (S.foods || []).length;
+      const alL = (typeof petAllergens === 'function' ? petAllergens() : (S.pet.allergies || [])).filter(a => typeof allergyPct !== 'function' || allergyPct(a) > 0).sort((a, b) => (typeof allergyPct === 'function' ? allergyPct(b) - allergyPct(a) : 0)), al = alL.length, meds = (S.meds || []).filter(m => !m.end || new Date(m.end) >= new Date()).length, vis = (S.visits || []).length, fd = (S.foods || []).length;
       const ws = (S.weights || []).slice().sort((a, b) => (dparse(b.date) - dparse(a.date)))[0];
       return `<div style="display:flex;flex-direction:column;gap:10px;margin:0 0 14px">${GR.head('건강 · 돌봄')}${GR.tiles([
-        { i: 'heart', c: GC.walk, t: '알러지 · 주의 성분', v: al + '개', sub: al ? (S.pet.allergies || []).slice(0, 2).map(a => typeof a === 'string' ? a : (a && (a.name || a.label || a.k)) || '').filter(Boolean).join(' · ') : '등록하면 성분 분석에 반영', attrs: 'data-act="route" data-v="scan"' },
+        { i: 'heart', c: GC.walk, t: '알러지 · 주의 성분', v: al + '개', sub: al ? alL.slice(0, 2).map(a => typeof a === 'string' ? a : (a && (a.name || a.label || a.k)) || '').filter(Boolean).join(' · ') : '등록하면 성분 분석에 반영', attrs: 'data-act="route" data-v="scan"' },
         { i: 'pill', c: 'var(--s-plan,#3F4F86)', t: '약', v: meds + '개', sub: '투약 시각 · 기록', attrs: 'data-act="route" data-v="meds"' },
         { i: 'hosp', c: GC.leaf, t: '병원 기록', v: vis + '건', sub: '진료 · 비용', attrs: 'data-act="route" data-v="visits"' },
         { i: 'bowl', c: GC.bowl, t: '사료 · 간식', v: fd + '개', sub: ws ? '몸무게 ' + ws.kg + 'kg' : '칼로리 계산', attrs: 'data-act="route" data-v="food"' }])}</div>`;

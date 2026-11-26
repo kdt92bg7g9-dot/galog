@@ -1,3 +1,8 @@
+## v3.53.527 — Pet settings and stats, tidied (2026-11-27)
+
+- Pet allergies now sit in one card in Settings, and basic info folds into a single line. Tap Edit on the profile to open it.
+- Stats adds rings for days recorded and days walked, plus a most-eaten ranking. Long explanations became bars and a Details link.
+
 ## v3.53.526 — Language button at the top (2026-11-27)
 
 - An EN · KR button now sits at the top right. Tap it to switch between English and Korean.

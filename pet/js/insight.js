@@ -149,10 +149,12 @@
     R.forEach(function (r) { h += '<div class="alert ' + r.t + '" style="margin:8px 0"><span class="ai">!</span><div><b>' + esc(r.title) + '</b><br>' + esc(r.body) + '</div></div>'; });
     if (!A.rows.length) return h + '<p class="tiny muted" style="margin:6px 0 0;line-height:1.6">기록한 날 ' + nd + '일 · 더 쌓이면 비교합니다.</p>';
     h += '<p class="tiny muted" style="margin:4px 0 8px;line-height:1.6">최근 ' + SPAN + '일 · 기록 ' + Object.keys(B.meta).length + '가지 비교</p><div class="ars">';
-    h += A.rows.slice(0, 5).map(function (r) {
+    /* 2026-11-26 시안 정리: 위 2개만 보이고 나머지는 접음(글 줄이기) */
+    var one = function (r) {
       var col = r.level === 2 ? 'var(--signal,#d4472a)' : '#C2600F';
       return arowLite(r.labels.join(' + '), r.olabel, Math.round(r.ra * 100), Math.round(r.rb * 100), col, r.level === 2 ? '비교적 뚜렷' : '참고', I.sentence(r));
-    }).join('') + '</div>';
+    }, top = A.rows.slice(0, 5);
+    h += top.slice(0, 2).map(one).join('') + (top.length > 2 ? '<details class="ar-more"><summary>' + (top.length - 2) + '개 더 보기</summary>' + top.slice(2).map(one).join('') + '</details>' : '') + '</div>';
     return h;
   }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }

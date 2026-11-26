@@ -7616,5 +7616,11 @@
  "이미 기록에 있습니다": "Already in your records",
  " 기록을 복원했습니다": " record restored",
  "한 번 더 누르면 비웁니다 · 되살릴 수 없습니다": "Tap again to empty · cannot be undone",
- "휴지통을 비웠습니다": "Trash emptied"
+ "휴지통을 비웠습니다": "Trash emptied",
+ "가수분해 전": "Before hydrolysis",
+ "반영": "Applied",
+ "<div class=\"alb\"><div class=\"alb-h\" style=\"margin-bottom:10px\"><b>알러지</b></div><button class=\"btn btn-primary btn-block\" data-ae=\"open\">알러지 추가 · 수정</button></div>": "<div class=\"alb\"><div class=\"alb-h\" style=\"margin-bottom:10px\"><b>Allergies</b></div><button class=\"btn btn-primary btn-block\" data-ae=\"open\">Add · Edit allergies</button></div>",
+ "개 더 보기</summary>": " more</summary>",
+ "이번 달": "This month",
+ "자주 먹은 것": "Most eaten"
 }

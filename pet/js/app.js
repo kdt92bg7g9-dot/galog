@@ -911,18 +911,19 @@ function viewLog() {
     <div class="ph-right"><button class="btn btn-primary" data-act="quick-add">＋ 한 끼 기록</button></div>
   </div>
 
-  <div class="stat-tiles" style="margin-bottom:14px">
+  <div class="stat-tiles st3" style="margin-bottom:14px">
     <div class="tile"><div class="k">최근 7일 급여</div><div class="v">${week.length}<small>건</small></div><div class="d">하루 평균 ${(week.length / 7).toFixed(1)}건</div></div>
     <div class="tile"><div class="k">간식 비중</div><div class="v" style="color:${treatPct > 20 ? 'var(--amber)' : 'var(--ink)'}">${treatPct}<small>%</small></div><div class="d">10% 이하 권장</div></div>
-    <div class="tile"><div class="k">알러지 노출</div><div class="v" style="color:${riskN ? 'var(--signal)' : 'var(--ok)'}">${riskN}<small>건</small></div><div class="d">최근 7일 · 위험 40% 이상</div></div>
+    <div class="tile"><div class="k">알러지 노출</div><div class="v" style="color:${riskN ? 'var(--signal)' : 'var(--ok)'}">${riskN}<small>건</small></div><div class="d">최근 7일</div></div>
   </div>
 
   <div class="card card-pad" style="padding:16px 18px 14px;margin-bottom:16px">
     <div class="row" style="gap:8px;flex-wrap:nowrap">
       <input class="input" id="quickInput" placeholder="급여한 음식 이름 · Enter로 기록" style="height:42px;flex:1 1 auto;min-width:0" enterkeyhint="done">
+      <details class="dsq" style="align-self:center"><summary aria-label="설명 보기">?</summary><div>전에 기록한 이름이면 그때의 종류·양·브랜드로 바로 기록하고, 처음 기록하는 이름이면 종류와 양을 고르는 창이 열립니다.</div></details>
       <button class="btn btn-primary" style="height:42px;flex:none;white-space:nowrap" data-act="quick-save">기록</button>
     </div>
-    <p class="tiny muted" style="margin:8px 2px 0">전에 기록한 이름이면 그때의 종류·양·브랜드로 바로 기록하고, 처음 기록하는 이름이면 종류와 양을 선택하는 창이 열립니다.</p>
+
     <div class="quick-chips" style="margin-top:10px">
       <span class="tiny muted" style="white-space:nowrap;padding-top:6px">자주 급여한 음식</span>
       ${recent.map(l => `<button class="qc" data-act="chip-save" data-id="${l.id}">
@@ -1376,20 +1377,19 @@ function hydroCard(res) {
     const lv = hydroLevel(h.kind);
     const raw = Math.min(98, Math.round(h.pct / (h.formF || 1)));
     const note = (typeof HYDRO_NOTES !== 'undefined' && HYDRO_NOTES[h.key]) || `${h.label} 단백질을 잘게 쪼갠 원료입니다.`;
+    /* 2026-11-26 시안 정리: 문장 대신 「가수분해 전 → 반영」 막대 두 줄, 설명은 「자세히」 안으로 */
+    const bar = (v, c) => `<i style="flex:1;height:8px;border-radius:8px;background:var(--line);overflow:hidden;display:block"><u style="display:block;height:100%;width:${Math.max(3, Math.min(100, v))}%;background:${c};border-radius:8px"></u></i>`;
     return `<div style="padding:12px 0;border-top:1px solid var(--line)">
       <div class="row" style="justify-content:space-between;gap:8px;align-items:center">
         <div style="font-size:13px;font-weight:600">가수분해 ${esc(h.label)} <span class="tiny muted">· ${esc(h.raw)}</span></div>
         <span class="tag a" style="font-size:10px;white-space:nowrap">${lv.label}</span>
       </div>
-      <div class="tiny" style="margin-top:6px;line-height:1.65;color:var(--ink-2)">
-        <b>알러지 가능성</b> — 가수분해 전 형태라면 약 ${raw}%로 계산되지만, 가수분해로 낮아져 약 <b>${h.pct}%</b>로 반영했습니다.<br>
-        <b>위험도</b> — ${esc(lv.text)}<br>
-        <b>이 원료는</b> — ${esc(note)}
-      </div></div>`;
+      <div class="hyb"><span>가수분해 전</span>${bar(raw, 'var(--ink-3)')}<b>${raw}%</b></div>
+      <div class="hyb"><span>반영</span>${bar(h.pct, 'var(--signal)')}<b style="color:var(--signal)">${h.pct}%</b></div>
+      <details class="hyd"><summary>자세히</summary><div class="tiny" style="line-height:1.65;color:var(--ink-2)"><b>위험도</b> — ${esc(lv.text)}<br><b>이 원료는</b> — ${esc(note)}</div></details></div>`;
   }).join('');
   return `<div style="padding:0 22px 14px">
-    <div class="eyebrow" style="margin-bottom:6px">가수분해 원료 안내</div>
-    <div class="tiny" style="line-height:1.7;color:var(--ink-2)">가수분해 원료는 단백질을 효소 등으로 아주 잘게 쪼갠 것(보통 1만 달톤 이하)이라 면역계가 알러지 원인으로 알아보기 어려워 <b>반응할 가능성이 낮아집니다.</b> 다만 분해 정도가 제품마다 달라 <b>완전히 막지는 못하고</b>, 아주 민감한 아이는 반응할 수 있습니다. 또 삼투압이 높아져 <b>일시적으로 구토·설사</b>가 날 수 있고, 같은 사료의 다른 원료(탄수화물·첨가물)가 원인일 수도 있어서 전체 성분표를 함께 확인해 주시길 바랍니다.</div>
+    <div class="eyebrow" style="margin-bottom:6px;display:flex;align-items:center;gap:6px">가수분해 원료 안내 <details class="dsq"><summary aria-label="설명 보기">?</summary><div>가수분해 원료는 단백질을 효소 등으로 아주 잘게 쪼갠 것(보통 1만 달톤 이하)이라 면역계가 알러지 원인으로 알아보기 어려워 <b>반응할 가능성이 낮아집니다.</b> 다만 분해 정도가 제품마다 달라 <b>완전히 막지는 못하고</b>, 아주 민감한 아이는 반응할 수 있습니다. 또 삼투압이 높아져 <b>일시적으로 구토·설사</b>가 날 수 있고, 같은 사료의 다른 원료(탄수화물·첨가물)가 원인일 수도 있어서 전체 성분표를 함께 확인해 주시길 바랍니다.</div></details></div>
     ${rows}
     <div class="tiny muted" style="margin-top:6px">참고용 안내입니다. 수의사의 진단·처방을 대신하지 않습니다.</div>
   </div>`;
@@ -2572,6 +2572,11 @@ function visitBulkResult(res) {
     </div>`, true);
 }
 
+/* 프로필 카드 「수정」으로 들어오면 접어 둔 「기본 정보」를 펼쳐 보여 줌(2026-11-26 시안 정리 — 설정에는 2칸 그림 카드만 먼저) */
+let PS_OPEN = false, PS_KEEP = false;
+document.addEventListener('toggle', (e) => { if (e.target && e.target.classList && e.target.classList.contains('ps-basic')) PS_KEEP = e.target.open; }, true);
+function psOpen() { const o = PS_OPEN; PS_OPEN = false; if (o) PS_KEEP = true; if (o) setTimeout(() => { const d = document.querySelector('.ps-basic'); if (d) try { d.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {} }, 80); return o || PS_KEEP; }
+document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-gpc-edit]')) PS_OPEN = true; }, true);
 function viewProfile() {
   const p = S.pet, s = sp();
   const groups = {};
@@ -2595,28 +2600,34 @@ function viewProfile() {
     <div class="ph-right"><button class="btn btn-primary" data-act="save-profile">변경 저장</button></div>
   </div>
 
-  <div class="card" style="margin-bottom:16px">
-    <div class="pet-hero">
-      <div class="av">${ICON[p.species] || ICON.other}</div>
-      <div style="flex:1">
-        <div class="nm">${esc(p.name)}</div>
-        <div class="meta">${[s.label, p.breed || '품종 미입력', p.sex === '없음' ? '성별 선택 안함' : (p.sex || ''), p.neutered ? '중성화' : ''].filter(Boolean).map(esc).join(' · ')}</div>
-        ${petAllergens().length ? '' : '<div class="chip-wrap" style="margin-top:8px"><span class="tag n">알러지 미등록</span></div>'}
-      </div>
-      <div style="text-align:right">
-        ${p.weight ? `<div class="mono" style="font-size:24px;font-weight:600;letter-spacing:-.04em">${esc(p.weight)}<small style="font-size:11px;color:var(--ink-3)">kg</small></div>` : `<div class="tiny muted">체중 미입력</div>`}
-        <div class="tiny muted">${p.birth ? new Date(p.birth).toLocaleDateString('ko-KR').replace(/\. /g, '.').replace(/\.$/, '') + ' 출생' : '생년월일 미입력'}</div>
-      </div>
+  <div class="card ps-alg" style="margin-bottom:16px">
+    ${allergyBoard() || '<div class="alb"><div class="alb-h" style="margin-bottom:10px"><b>알러지</b></div><button class="btn btn-primary btn-block" data-ae="open">알러지 추가 · 수정</button></div>'}
+    <div class="ps-alg-more">
+<details class="allerg-all" style="margin-top:10px"><summary style="cursor:pointer;font-size:13px;font-weight:700;padding:8px 0">전체 목록에서 고르기</summary>
+        ${Object.keys(groups).map(g => `
+          <div class="allerg-group">
+            <div class="ag-h"><span class="t">${esc(g)}</span><span class="c">${groups[g].length}</span></div>
+            <div class="chip-wrap">
+              ${groups[g].map(m => { const on = (p.allergies || []).includes(m); return `<button class="chip sig ${on ? 'on' : ''}" data-act="toggle-allergen" data-v="${esc(m)}">${esc(m)}${on ? ' ' + pctTag(m) : ''}</button>`; }).join('')}
+            </div>
+          </div>`).join('')}
+        ${customAll.length ? `<div class="allerg-group"><div class="ag-h"><span class="t">직접 등록</span><span class="c">${customAll.length}</span></div>
+          <div class="chip-wrap">${customAll.map(c => `<button class="chip sig on" data-act="toggle-allergen" data-v="${esc(c)}">${esc(c)} ${pctTag(c)}</button>`).join('')}</div></div>` : ''}
+        <div class="pal-add">
+          <input class="input" id="customAllergy" placeholder="목록에 없으면 직접 입력 (예: 오리)" aria-label="알러지 직접 입력">
+          <button class="btn btn-primary btn-sm" data-act="add-allergy">추가</button>
+        </div>
+        <div class="pal-sub"><button class="btn btn-line btn-sm" data-act="allergy-bulk">검사지 붙여넣기</button></div>
+        </details>
+        ${allergyVerRow()}
     </div>
-    ${allergyBoard()}
   </div>
 
-  ${allergyDonutCard()}
 
   <div class="dash-grid">
     <div>
-      <div class="sec-head"><h2>기본 정보</h2><span class="rule"></span></div>
-      <div class="card card-pad">
+      <details class="card ps-basic"${psOpen() ? ' open' : ''}><summary class="ps-sum"><span class="ps-ic">${ICON[p.species] || ICON.other}</span><span class="ps-t"><b>기본 정보</b><small>${[p.name, s.label, p.breed, p.birth ? p.birth.replace(/-/g, '.') : '', p.weight ? p.weight + 'kg' : ''].filter(Boolean).map(esc).join(' · ')}</small></span><span class="ps-c" aria-hidden="true">›</span></summary>
+      <div class="card-pad" style="padding-top:4px">
         <div class="field"><label>이름</label><input class="input" id="pName" value="${esc(p.name)}" placeholder="아이 이름"></div>
 
         <div class="field" style="margin-top:16px">
@@ -2651,30 +2662,8 @@ function viewProfile() {
         </div>
         ${(() => { /* 2026-11-23 대표 「긴 설명은 ? 안으로」: 첫 문장(계수)만 보이고 근거 · 설명은 ? */ const t = sexNeuterSummary(p), i = t.indexOf('. '); const a = i > 0 ? t.slice(0, i + 1) : t, b = i > 0 ? t.slice(i + 2) : ''; return `<div class="tiny" style="color:var(--ink-3);margin-top:10px;line-height:1.55">${esc(a)} ${b ? `<details class="dsq"><summary aria-label="설명 보기">?</summary><div>${esc(b)}</div></details>` : ''}</div>`; })()}
         <button class="btn btn-primary btn-block" data-act="save-profile" style="margin-top:12px">저장하기</button>
-      </div>
+      </div></details>
 
-      <div class="sec-head"><h2>알러지</h2><span class="rule"></span><span class="side">${petAllergens().length}개 등록</span></div>
-      <div class="card card-pad" style="padding-top:12px">
-        <button class="btn btn-primary btn-block" data-ae="open" data-ds-new="2026-11-26">알러지 추가 · 수정</button>
-        <div class="tiny" style="color:var(--ink-3);margin:8px 2px 0;line-height:1.6">이름으로 찾아 추가하고, 줄을 눌러 민감도(%)를 바꿉니다. 0%는 검사 음성으로 분석에서 뺍니다.</div>
-        <details class="allerg-all" style="margin-top:10px"><summary style="cursor:pointer;font-size:13px;font-weight:700;padding:8px 0">전체 목록에서 고르기</summary>
-        ${Object.keys(groups).map(g => `
-          <div class="allerg-group">
-            <div class="ag-h"><span class="t">${esc(g)}</span><span class="c">${groups[g].length}</span></div>
-            <div class="chip-wrap">
-              ${groups[g].map(m => { const on = (p.allergies || []).includes(m); return `<button class="chip sig ${on ? 'on' : ''}" data-act="toggle-allergen" data-v="${esc(m)}">${esc(m)}${on ? ' ' + pctTag(m) : ''}</button>`; }).join('')}
-            </div>
-          </div>`).join('')}
-        ${customAll.length ? `<div class="allerg-group"><div class="ag-h"><span class="t">직접 등록</span><span class="c">${customAll.length}</span></div>
-          <div class="chip-wrap">${customAll.map(c => `<button class="chip sig on" data-act="toggle-allergen" data-v="${esc(c)}">${esc(c)} ${pctTag(c)}</button>`).join('')}</div></div>` : ''}
-        <div class="pal-add">
-          <input class="input" id="customAllergy" placeholder="목록에 없으면 직접 입력 (예: 오리)" aria-label="알러지 직접 입력">
-          <button class="btn btn-primary btn-sm" data-act="add-allergy">추가</button>
-        </div>
-        <div class="pal-sub"><button class="btn btn-line btn-sm" data-act="allergy-bulk">검사지 붙여넣기</button></div>
-        </details>
-        ${allergyVerRow()}
-      </div>
 
       <div class="sec-head"><h2>${esc(s.label)} 맞춤 케어 메뉴</h2><span class="rule"></span><span class="side">${careItems().length}개 사용</span></div>
       <div class="card card-pad" style="padding-top:6px;padding-bottom:8px">
