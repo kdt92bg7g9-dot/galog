@@ -1,3 +1,7 @@
+## v3.53.536 — Expense and item at once (2026-11-27)
+
+- When recording an expense, turn on “Also save as an item” to add it to your items too. In a family or business space, it becomes that space's item.
+
 ## v3.53.535 — Intro page polish (2026-11-27)
 
 - On the intro page, the highlight circle in the guide example is now centered on the button.

@@ -1056,7 +1056,22 @@ def pet_vaxlist(pg):
     ok(S, '기록 줄 → 그 기록 창', pg.evaluate("() => !!document.querySelector('#modal.on') && !document.querySelector('.vx-own')"))
     pg.screenshot(path='/tmp/vx2.png')
 
-RUN = {'ledger': ledger, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget}
+def ledger_thing(pg):
+    # 산 물건으로도 남기기(2026-11-27): 지출 창 체크 → 지출 1건 + 같은 이름 · 금액 · 날짜의 물건 1개(지출과 이어짐) · 체크 안 하면 물건 안 생김
+    S = '장부-물건으로도'
+    pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
+    pg.evaluate("(function(){var b=document.querySelector('.spmode [data-sp=\"me\"]');b&&b.click();return 1})()"); pg.wait_for_timeout(700)
+    things = lambda: pg.evaluate("() => Object.keys(window.__ENT).filter(function(k){ var e = window.__ENT[k]; return k.indexOf('assets/')===0 && !e.deleted && e.value && e.value.name === '(시험) 이어폰'; }).map(function(k){ return window.__ENT[k].value; })")
+    ok(S, '지출 창에 「산 물건으로도 남기기」', click_text(pg, 'button', '지출 기록') and pg.wait_for_timeout(700) is None and pg.evaluate("() => !!document.querySelector('#fThing') && !document.querySelector('#fThing').checked"))
+    pg.fill('#fAmt', '89000'); pg.fill('#fMemo', '(시험) 이어폰'); pg.evaluate("() => document.querySelector('#fThing').click()")
+    pg.click('[data-save="book"]'); pg.wait_for_timeout(1800)
+    bid = pg.evaluate("() => { var k = Object.keys(window.__ENT).filter(function(k){ var e = window.__ENT[k]; return k.indexOf('book/')===0 && e.value && e.value.memo === '(시험) 이어폰'; })[0]; return k ? k.split('/')[1] : ''; }")
+    t = things()
+    ok(S, '지출 1건 + 물건 1개(89,000 · 오늘 · 지출과 이어짐)', bool(bid) and len(t) == 1 and t[0].get('purchasePrice') == 89000 and t[0].get('srcBook') == bid, str(t)[:200])
+    pg.evaluate("() => { var b = document.createElement('button'); b.setAttribute('data-form', 'book:income'); document.body.appendChild(b); b.click(); b.remove(); }"); pg.wait_for_timeout(700)
+    ok(S, '수입 창에는 없음', pg.evaluate("() => /수입 기록/.test(document.querySelector('#sheet').textContent) && !document.querySelector('#fThing')"))
+
+RUN = {'ledger': ledger, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'ledger_thing': ledger_thing, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget}
 FX_INIT = "\ntry { localStorage.setItem('ds.fx.v1', JSON.stringify({ cur: 'CHF', skip: 1 })); localStorage.setItem('ds.fx.rates.v1', JSON.stringify({ krw: { CHF: 1600 }, date: '2026-11-24', at: Date.now() })); } catch (e) {}"
 if __name__ == '__main__':
     which = sys.argv[1:] or list(RUN)

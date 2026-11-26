@@ -67,6 +67,7 @@
         if (a > 100000000000) throw new Error('금액이 너무 큽니다');
         var bkTo = bookToSel(), bkHad = {}; X.book.forEach(function (x) { bkHad[x.id] = 1; });
         var bkMv = bookToMode() === 'move';
+        var wantThing = btn.getAttribute('data-kind') === 'expense' && $('fThing') && $('fThing').checked && !btn.getAttribute('data-from-asset'), thingBiz = null;   /* 산 물건으로도 남기기(2026-11-27) */
         if (bkMv && !bkTo.length) throw new Error('기록할 장부를 하나 이상 선택해 주시길 바랍니다');
         if (document.querySelector('[data-bkto]')) { try { localStorage.setItem('semteo.bkto.last', JSON.stringify(bkTo)); localStorage.setItem('semteo.bkto.mode', bkMv ? 'move' : 'copy'); } catch (e) {} }
         if (btn.getAttribute('data-kind') === 'expense' && btn.getAttribute('data-benok') !== '1') { var bq = benNeedAsk(Object.assign({ category: val('fCat'), memo: val('fMemo') }, $('fPay') ? payOf() : {})); if (bq) { S.benQ = bq; S.benBtn = btn; var ob = $('benAsk'); if (ob) ob.remove(); (btn.closest('.sh-f') || btn).insertAdjacentHTML('beforebegin', benAskBox(bq)); S.busy = false; btn.disabled = false; btn.setAttribute('data-benok', '1'); btn.textContent = '이대로 저장'; try { $('benAsk').scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} return; } }
@@ -90,11 +91,24 @@
           /* 할부라 지금 기록된 회차가 없으면 공간에 올릴 것도 없음 — 결제일에 기록할 때 그 공간에도 함께 기록(ipDue). 예전엔 빈 목록을 올리다 「등록하지 못했습니다」가 떴음 */
           if (!bkNew.length) { var bkNm = bkTo.map(function (pid) { var x0 = spaces().filter(function (x) { return ledOf(x) === pid; })[0]; return x0 ? x0.name : '공간'; }); note = note + ' · 결제일마다 ' + bkNm.join(' · ') + '에도 ' + (bkMv ? '옮겨 ' : '') + '기록합니다'; bkTo = []; }
           for (var bi = 0; bi < bkTo.length; bi++) { var bsp = spaces().filter(function (x) { return ledOf(x) === bkTo[bi]; })[0]; try { await shareTo(bkTo[bi], bkNew); bkOk.push(bsp ? bsp.name : '공간'); } catch (eS) { bkNg.push(bsp ? bsp.name : '공간'); } }
+          if (wantThing && bkMv && bkOk.length && bkNew.length) { try { var qT = await sb.from('biz_entries').select('id,profile_id').in('profile_id', bkTo).eq('created_by', UID).eq('source_ref', 'book:' + bkNew[0]).limit(1); if (qT.data && qT.data[0]) thingBiz = qT.data[0]; } catch (eT) {} }   /* 이 공간 지출과 물건을 잇는 번호(옮기기 전에 찾음) */
           /* 이전: 고른 공간에 다 올린 뒤 내 장부의 줄을 뺍니다(첫 공간 기준 — 여러 공간이면 각 공간에 따로 남음) */
           if (bkMv && bkOk.length) { var bkLeft = bkNew.slice(); for (var bj = 0; bj < bkTo.length; bj++) { try { await sb.from('biz_entries').update({ source_ref: null }).eq('profile_id', bkTo[bj]).eq('created_by', UID).in('source_ref', bkLeft.map(function (id) { return 'book:' + id; })); } catch (eU) {} }
             try { await syncOps(bkLeft.map(function (id) { return ['book', id, null, true]; })); X.book = X.book.filter(function (r) { return bkLeft.indexOf(r.id) < 0; }); X.biz.forEach(function (e) { if (e.source_ref && bkLeft.indexOf(e.source_ref.slice(5)) >= 0 && e.created_by === UID) e.source_ref = null; }); note = bkOk.join(' · ') + '에 저장했습니다(내 장부에는 남기지 않음)'; } catch (eM) { note = note + ' · ' + bkOk.join(' · ') + '에도 등록했지만 내 장부에서 제외하지 못했습니다'; } }
           else if (bkOk.length) note = note + ' · ' + bkOk.join(' · ') + '에도 등록했습니다';
           if (bkNg.length) note = note + ' · ' + bkNg.join(' · ') + '에는 등록하지 못했습니다(내 장부에는 저장됨)';
+        }
+        /* 산 물건으로도 남기기(2026-11-27 대표 「물건으로 전환 같은 걸 한 번에 기록」): 지출을 저장한 뒤 같은 이름 · 금액(할부면 총금액) · 날짜로 물건 하나.
+           공간으로 옮겨 기록했으면 그 공간의 물건으로(함께 쓰는 사람에게도 보이게), 아니면 내 물건으로. 지출과 이어 두어 나중에 같은 물건을 또 만들지 않게 합니다 */
+        if (wantThing) {
+          try {
+            var nowT = new Date().toISOString(), tsp = thingBiz ? spaces().filter(function (x) { return ledOf(x) === thingBiz.profile_id; })[0] : null;
+            var tv = { id: 'asset_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8), workspaceId: wsId(), name: (val('fMemo') || CATN[val('fCat')] || '물건').replace(INST_TAG, '').slice(0, 60), category: 'other', quantity: 1, status: 'in_use', isPackage: false, purchasePrice: a, purchaseDate: d, createdAt: nowT, updatedAt: nowT, createdBy: UID, updatedBy: UID };
+            if (tsp) { tv.ledgerSpace = tsp.id; tv.srcBiz = thingBiz.id; } else if (savedId) tv.srcBook = savedId;
+            await syncOps([['assets', tv.id, tv]]); X.assets.push(tv);
+            if (tsp) { try { await spShare('asset', tv.id, tsp.id, { n: tv.name, c: tv.category, d: tv.purchaseDate, p: tv.purchasePrice }); } catch (eSh) {} }
+            note = note + ' · 물건으로도 남겼습니다' + (tsp ? '(' + tsp.name + ')' : '');
+          } catch (eTh) { note = note + ' · 물건으로는 남기지 못했습니다'; }
         }
         /* 기록한 뒤 그 기록이 있는 목록으로(2026-11-23 대표 「기록하고 나서 내가 기록한 목록으로 — 어디 등록돼 있는지 한참 찾았네」): 내 장부 「관리 › 장부 기록」의 그 달, 그 줄을 잠깐 표시 */
         if (!(bkMv && bkTo.length) && (savedId ? X.book.some(function (r) { return r.id === savedId; }) : savedG)) {
