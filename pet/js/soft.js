@@ -210,6 +210,8 @@ window.PetSoft = (function () {
       const a = AUTO[c.k], auto = a && a[0] > 0, done = !!st[c.k] || auto;
       R.push([done, c.label, auto ? '오늘 ' + a[1] + ' 기록이 있습니다' : (c.hint || (c.custom || /^c/.test(c.k) ? '직접 추가한 항목' : '')), auto ? '' : `data-act="toggle-care" data-k="${esc(c.k)}"`, 'shield']);
     });
+    /* 장부 홈 「해야 할 일」에 남은 것을 종류별 개수로만 알림(이 기기에만 · 약 이름 없음, 2026-11-26 대표 지시) */
+    safe(() => { if (window.DS_CROSS && DS_CROSS.todo) { const left = {}; R.forEach(r => { if (!r[0]) left[r[4]] = (left[r[4]] || 0) + 1; }); DS_CROSS.todo('pet', S.activePetId || (S.pet && S.pet.id) || 'p', { d: k, left: left, name: S.pet.name || '' }); } }, 0);
     if (!R.length) return '';
     const done = R.filter(r => r[0]).length, pct = Math.round(done / R.length * 100);
     let open = true; try { open = localStorage.getItem('pet.fold.todo') !== '0'; } catch (e) {}   /* 처음엔 펼쳐 둠(2026-11-23 대표 「기능이 숨어 있다」) — 접으면 이 기기에 기억 */

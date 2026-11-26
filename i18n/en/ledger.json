@@ -2587,5 +2587,10 @@
  "을 채운 내원 기록 창을 엽니다. 진료 이유를 입력하고 저장하시길 바랍니다.": ". Enter the reason for the visit and save.",
  "남기기": "Add",
  "장부에 남긴 날짜 · 진료비를 채웠습니다. 진료 이유를 입력하고 저장하시길 바랍니다.": "Filled in the date and bill from your Ledger. Enter the reason for the visit and save.",
- "<div class=\"row\" style=\"border-top:1px solid var(--u-hair);padding-top:10px\"><span class=\"sub\">2026년 12월 23일부터는 동의하시면 이 정보를 계정에도 저장해 다른 기기에서도 볼 수 있습니다(개인정보 처리방침 개정). 지금은 이 기기에만 저장합니다.</span></div>": "<div class=\"row\" style=\"border-top:1px solid var(--u-hair);padding-top:10px\"><span class=\"sub\">From December 23, 2026, if you agree, this info can also be saved to your account so you can see it on other devices (Privacy Policy update). For now it stays on this device only.</span></div>"
+ "<div class=\"row\" style=\"border-top:1px solid var(--u-hair);padding-top:10px\"><span class=\"sub\">2026년 12월 23일부터는 동의하시면 이 정보를 계정에도 저장해 다른 기기에서도 볼 수 있습니다(개인정보 처리방침 개정). 지금은 이 기기에만 저장합니다.</span></div>": "<div class=\"row\" style=\"border-top:1px solid var(--u-hair);padding-top:10px\"><span class=\"sub\">From December 23, 2026, if you agree, this info can also be saved to your account so you can see it on other devices (Privacy Policy update). For now it stays on this device only.</span></div>",
+ "투약": "Meds",
+ "그루밍": "Grooming",
+ "맞춤 케어": "Custom care",
+ "반려동물 ": "Pet ",
+ "오늘 할 일 ": "To-do today: "
 }

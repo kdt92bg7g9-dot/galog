@@ -25,10 +25,12 @@
     try {
       var o = load(), cut = dk(Date.now() - KEEP * DAY), days = {};
       Object.keys(rec.days || {}).forEach(function (d) { if (d >= cut) days[d] = rec.days[d]; });
-      o[svc] = o[svc] || {}; o[svc][id || 'me'] = { name: rec.name || '', kind: rec.kind || '', at: Date.now(), days: days };
+      o[svc] = o[svc] || {}; var pv = o[svc][id || 'me'] || {}; o[svc][id || 'me'] = { name: rec.name || '', kind: rec.kind || '', at: Date.now(), days: days, todo: pv.todo };
       localStorage.setItem(KEY, JSON.stringify(o));
     } catch (e) {}
   }
+  /* 오늘 남은 할 일(2026-11-26 대표 「왜 투약 같은 건 홈 해야 할 일에 없어」): 종류별 남은 개수만(약 이름 · 글 없음). 장부 홈 「해야 할 일」이 읽습니다. */
+  function todo(svc, id, t) { try { var o = load(); o[svc] = o[svc] || {}; var r = o[svc][id || 'me'] = o[svc][id || 'me'] || { name: '', days: {} }; if (t && t.name) r.name = t.name; r.todo = { d: t.d, left: t.left || {}, at: Date.now() }; if (!r.at) r.at = Date.now(); localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
   function drop(svc, id) { try { var o = load(); if (o[svc] && o[svc][id]) { delete o[svc][id]; localStorage.setItem(KEY, JSON.stringify(o)); } } catch (e) {} }
   function fresh(r) { return r && r.at && Date.now() - r.at < FRESH * DAY; }
   function list(o, svc) { var m = o[svc] || {}; return Object.keys(m).map(function (k) { var r = m[k]; r.id = k; return r; }).filter(fresh); }
@@ -111,6 +113,6 @@
       ev: lines.concat(['기록한 것만 모았습니다. 빠지거나 늦게 넣은 기록이 있으면 실제와 다를 수 있습니다.']), act: [] });
     return out;
   }
-  window.DS_CROSS = { put: put, drop: drop, rules: rules, KEYS: KEYS, dk: dk };
+  window.DS_CROSS = { put: put, todo: todo, drop: drop, rules: rules, KEYS: KEYS, dk: dk };
   if (window.DS_SIGNALS && window.DS_SIGNALS.register) window.DS_SIGNALS.register('cross', rules);
 })();

@@ -1,3 +1,7 @@
+## v3.53.506 — Pet to-dos on Home (2026-11-26)
+
+- Home “To do” in Ledger now also shows what is left on your pet’s list today, like meds, meals and walks.
+
 ## v3.53.505 — Stability improvements (2026-11-26)
 
 - When you switch between accounts on one device, screens now match the account you are signed in to.

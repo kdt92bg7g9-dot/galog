@@ -307,6 +307,8 @@ def pet_live(pg):
     ok(S, '주기 화면: 횟수 · 간격 · 요약 단추', pg.evaluate("() => { var t = document.body.innerText; return /경련·쓰러짐 주기/.test(t) && /최근 30일/.test(t) && /평균 간격/.test(t) && /1~3분/.test(t) && !!document.querySelector('[data-bh=\"cyclecopy\"]'); }"))
     pg.evaluate("() => { try { closeModal(); } catch (e) {} }")
     pg.evaluate("() => { S.behaviors = (S.behaviors || []).filter(function (b) { return b.kind !== '경련·쓰러짐'; }); try { save(); } catch (e) {} }")
+    # 반려동물 오늘 할 일 → 장부 홈 「해야 할 일」에 종류별 개수로(2026-11-26)
+    ok(S, '오늘 할 일 남은 개수를 이 기기 요약에 남김(약 이름 없이)', pg.evaluate("() => { var o = JSON.parse(localStorage.getItem('ds.cross.v1') || '{}').pet || {}; return Object.keys(o).some(function (k) { var t = o[k].todo; return t && t.left && Object.keys(t.left).every(function (x) { return /^[a-z]+$/.test(x) && typeof t.left[x] === 'number'; }); }); }"))
     # 앱(네이티브) 산책 시작 한 번에 「산책 중」으로 — 콜백 방식 함수가 번호를 바로 돌려줘도 멈추지 않게(2026-11-25)
     pg.evaluate("""() => { window.__bgw = 0; window.Capacitor = { isNativePlatform: () => true, Plugins: { BackgroundGeolocation: { addWatcher: (o, cb) => { window.__bgw++; return 'cb-1'; }, removeWatcher: () => Promise.resolve() } } };
       window.__earlyBk = window.DS_EARLY; window.DS_EARLY = { on: () => true, check: () => Promise.resolve(true) };
@@ -567,7 +569,11 @@ def links(pg):
     S0 = 'first'
     pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(1500)
     pg.evaluate("() => { sessionStorage.setItem('ds.glance.keep', '1'); sessionStorage.removeItem('ds.glance.s'); }")
+    pg.evaluate("""() => { var d = new Date(), k = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2), o = JSON.parse(localStorage.getItem('ds.cross.v1') || '{}');
+      o.pet = o.pet || {}; o.pet.qa = { name: '보리', at: Date.now(), days: {}, todo: { d: k, left: { pill: 2, drop: 1 }, at: Date.now() } }; localStorage.setItem('ds.cross.v1', JSON.stringify(o)); }""")
     pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(4200)
+    ok(S0, '홈 해야 할 일에 반려동물 투약 · 할 일 개수', pg.evaluate("() => { var t = (document.querySelector('.gl-todo') || {}).innerText || ''; return /보리 오늘 할 일 3개/.test(t) && /투약 2/.test(t); }"), pg.evaluate("() => ((document.querySelector('.gl-todo') || {}).innerText || '').slice(0, 200)"))
+    pg.evaluate("() => { var o = JSON.parse(localStorage.getItem('ds.cross.v1') || '{}'); if (o.pet) delete o.pet.qa; localStorage.setItem('ds.cross.v1', JSON.stringify(o)); }")
     ok(S0, '처음 연 장부는 홈(한눈에 보기)', pg.evaluate("() => !!document.querySelector('.gl-h') && !!document.querySelector('.gl-svc')"))
     pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(4200)
     ok(S0, '같은 창에서 다시 열면 대시보드', pg.evaluate("() => !document.querySelector('.gl-h')"))
