@@ -3,7 +3,7 @@
 // GitHub Pages 는 서버 코드를 실행하지 못하므로 메일 발송만 Supabase 에서 처리합니다.
 //
 // Secrets (Supabase 대시보드 ▸ Edge Functions ▸ Secrets):
-//   SMTP_HOST (예: smtppro.zoho.com)  SMTP_PORT (465)  SMTP_USER (admin@datasmith.co.kr)  SMTP_PASS (앱 비밀번호)
+//   SMTP_HOST (예: smtppro.zoho.com)  SMTP_PORT (465)  SMTP_USER (resend)  SMTP_PASS (앱 비밀번호)
 //   MAIL_FROM_NAME (선택, 기본 "DATASMITH CV")  ADMIN_NOTIFY_TO (선택, 쉼표 구분 — 관리자 알림 수신자 고정)
 // 배포: supabase functions deploy send-mail --no-verify-jwt   (config.toml 에 verify_jwt=false 지정됨)
 //   · 열람자는 로그인하지 않으므로 JWT 검증을 끕니다. ADMIN_NOTIFY_TO 를 설정하면 수신자를 서버 값으로 고정해 악용을 막습니다.
@@ -12,6 +12,8 @@ import nodemailer from 'npm:nodemailer@6.9.13';
 const HOST = Deno.env.get('SMTP_HOST') || 'smtppro.zoho.com';
 const PORT = Number(Deno.env.get('SMTP_PORT') || 465);
 const USER = Deno.env.get('SMTP_USER') || '';
+/* 2026-11-26 대표 「admin@datasmith.co.kr 지우려 함」: 받는 주소에 옛 주소가 남아 있으면 hello@galog.kr 로 바꿔 받음 */
+const NOTIFY_TO = String(Deno.env.get('ADMIN_NOTIFY_TO') || '').split(',').map((x) => x.trim()).filter(Boolean).map((x) => /@datasmith\.co\.kr$/i.test(x) ? 'hello@galog.kr' : x).filter((x, i, a) => a.indexOf(x) === i).join(',');
 const FROM_ADDR = Deno.env.get('SMTP_FROM') || USER; /* 보내는 주소(2026-11-23 Zoho → 보내기 전용 서비스): SMTP_USER 가 메일 주소가 아닐 수 있어(예: resend) 보내는 주소는 SMTP_FROM 으로 따로 둠 */
 const PASS = Deno.env.get('SMTP_PASS') || '';
 const EM = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -68,7 +70,7 @@ function consultMail(p: any, item: string) {
     '<div style="margin:0;padding:28px 12px;background:#F4F3EF;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,\'Malgun Gothic\',sans-serif;">' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#FFFFFF;border:1px solid #E7E2D3;border-radius:16px;overflow:hidden;">' +
     '<tr><td style="padding:26px 28px 22px;background:#15130E;">' +
-      '<div style="font-size:11px;letter-spacing:.3em;color:#E3C98F;font-weight:700;">DATASMITH CONSULTING</div>' +
+      '<div style="font-size:11px;letter-spacing:.04em;color:#E3C98F;font-weight:700;">가록 컨설팅</div>' +
       '<div style="margin-top:10px;font-size:22px;line-height:1.35;color:#F4F3EF;font-weight:700;">컨설팅 문의가 접수되었습니다</div>' +
       '<div style="margin-top:6px;font-size:12.5px;color:#B9B3A2;">' + esc(when) + ' (KST) 접수</div></td></tr>' +
     '<tr><td style="padding:8px 28px 4px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">' +
@@ -80,9 +82,9 @@ function consultMail(p: any, item: string) {
       '<div style="padding:16px 18px;border-radius:12px;background:#FAF8F3;border:1px solid #EEE9DC;font-size:14px;line-height:1.8;color:#1A1A1D;white-space:pre-wrap;">' + esc(p.message || '') + '</div></td></tr>' +
     '<tr><td style="padding:20px 28px 26px;"><div style="padding:14px 16px;border-radius:12px;background:#FBF6E8;border:1px solid #EBDDB4;font-size:12.5px;line-height:1.8;color:#6B4E0E;">' +
       '<b>처리 안내</b><br>이 메일에 <b>회신</b>하면 문의자(' + mail + ')에게 전달됩니다. 컨설팅은 전문 인력이 1:1로 진행하며, 범위·일정·비용은 소통 과정에서 안내합니다.</div></td></tr>' +
-    '<tr><td style="padding:14px 28px;background:#FAF8F3;border-top:1px solid #EEE9DC;font-size:11px;color:#8A8576;line-height:1.7;">DATASMITH 컨설팅 문의 화면에서 자동 발송된 메일입니다. 문의 내용은 서비스 데이터베이스에 저장되지 않습니다.</td></tr>' +
+    '<tr><td style="padding:14px 28px;background:#FAF8F3;border-top:1px solid #EEE9DC;font-size:11px;color:#8A8576;line-height:1.7;">가록 컨설팅 문의 화면에서 자동 발송된 메일입니다. 문의 내용은 서비스 데이터베이스에 저장되지 않습니다.</td></tr>' +
     '</table></div>';
-  const text = '[DATASMITH 컨설팅 문의 접수]\n접수: ' + when + ' (KST)\n회신 이메일: ' + (p.requester_email || '') + '\n컨설팅 서비스: ' + (p.services || '') + '\n제목: ' + item + '\n\n문의 내용\n' + (p.message || '') + '\n\n이 메일에 회신하면 문의자에게 전달됩니다.';
+  const text = '[가록 컨설팅 문의 접수]\n접수: ' + when + ' (KST)\n회신 이메일: ' + (p.requester_email || '') + '\n컨설팅 서비스: ' + (p.services || '') + '\n제목: ' + item + '\n\n문의 내용\n' + (p.message || '') + '\n\n이 메일에 회신하면 문의자에게 전달됩니다.';
   return { subject: '[컨설팅 문의] ' + (item || '제목 없음'), html: body, text };
 }
 
@@ -152,7 +154,7 @@ Deno.serve(async (req: Request) => {
 
   // 상태 점검(GET): 실제 SMTP 로그인까지 검증
   if (req.method === 'GET') {
-    const admin = Deno.env.get('ADMIN_NOTIFY_TO') || '';
+    const admin = NOTIFY_TO;
     const info: Record<string, unknown> = {
       ok: configured, smtp: configured,
       user: USER ? mask(USER) : null,
@@ -186,7 +188,7 @@ Deno.serve(async (req: Request) => {
     // 받는 사람 = 요청자 + 이력서 주인. 이력서 주인: ① ADMIN_NOTIFY_TO ② 프로필 메일(owner_email) ③ SMTP_USER
     const reqMail = String(p.requester_email || '').trim();
     const profMail = String(p.owner_email || '').trim();
-    const forceList = String(Deno.env.get('ADMIN_NOTIFY_TO') || '').split(',').map((x) => x.trim()).filter(Boolean);
+    const forceList = String(NOTIFY_TO).split(',').map((x) => x.trim()).filter(Boolean);
     const ownerMail = forceList[0] || (EM.test(profMail) ? profMail : '') || FROM_ADDR;
 
     const seen = new Set<string>(); const recipients: string[] = [];
@@ -200,7 +202,7 @@ Deno.serve(async (req: Request) => {
 
     if (kind === 'consult' && !EM.test(reqMail)) return reply({ error: '회신받을 이메일을 정확히 입력해 주시길 바랍니다.' }, 400);
     const mail = buildMail(kind, p);
-    const fromName = kind === 'consult' ? 'DATASMITH 컨설팅' : (kind === 'bug' ? '가록 알림' : (Deno.env.get('MAIL_FROM_NAME') || 'DATASMITH CV'));
+    const fromName = kind === 'consult' ? '가록 컨설팅' : (kind === 'bug' ? '가록 알림' : (Deno.env.get('MAIL_FROM_NAME') || 'DATASMITH CV'));
     const replyTo = (kind === 'admin' || kind === 'bug' || kind === 'consult') && EM.test(reqMail) ? reqMail : undefined;
     await transport().sendMail({ from: fromName + ' <' + FROM_ADDR + '>', to: recipients, replyTo, subject: mail.subject, html: mail.html, ...((mail as { text?: string }).text ? { text: (mail as { text?: string }).text } : {}) });
     return reply({ ok: true });

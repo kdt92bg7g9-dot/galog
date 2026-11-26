@@ -1,3 +1,7 @@
+## v3.53.499 — Contact address update (2026-11-26)
+
+- Consulting inquiries and error reports now all go to hello@galog.kr.
+
 ## v3.53.498 — Home logo (2026-11-26)
 
 - The logo at the top of Home now reads “家 | LOG”.

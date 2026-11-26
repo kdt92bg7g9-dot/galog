@@ -1,3 +1,8 @@
+## v3.53.499 (2026-11-26, 대표 「admin@datasmith.co.kr 는 필요 없지 않아? 지우려 하는데」)
+- send-mail v18: ADMIN_NOTIFY_TO 에 @datasmith.co.kr 주소가 있으면 hello@galog.kr 로 바꿔 받음(컨설팅 문의 · 이력서 요청 · 관리자 알림). 컨설팅 메일 이름 · 머리 DATASMITH → 가록. 서버 비밀값은 그대로(대표가 나중에 ADMIN_NOTIFY_TO 를 hello@galog.kr 로 바꾸면 깔끔).
+- 처리방침(지금 판 · 12/16판) · 컨설팅 화면 · saveguard 주석의 관리팀 메일 admin@datasmith.co.kr → hello@galog.kr(받는 곳만 바뀜, 바뀐 점 「관리팀 메일 주소 정리」 26일 보완 한 줄). 영어. CLAUDE.md 문의 주소 항목.
+- 남은 곳(메일함을 지워도 문제 없음): walk-weather 날씨 자료 요청 머리글의 연락처 · 종료 예정 이력서 메일 안내 문장 · 옛 netlify 코드 · 예전 판 약관 보관본.
+
 ## v3.53.498 (2026-11-26, 대표 「이거 혹시 홈에 넣어줄래? 이걸로」 — 먹색 「家 | LOG」 그림)
 - 홈(한눈에 보기) 머리줄 로고: 빨간 가로형 그림 파일(gl-full) 대신 장부 · 돌봄과 같은 글씨 로고(glogo)에 이름 「LOG」(Cormorant Garamond 600, 점 없음, 먹색). 06-goal render · galog-redesign.css. qa-crud ledger_ppl 1단계.
 

@@ -6182,5 +6182,7 @@
  "2026년 12월 27일부터 가록 앱의 설정 화면처럼 기록 화면이 아닌 곳에 광고(맞춤형 아님)가 표시될 수 있습니다. 입력하신 기록은 광고에 쓰거나 Google에 제공하지 않습니다": "From December 27, 2026, ads (not personalized) may appear in the Galog app in places other than record screens, such as the Settings screen. We never use your records for ads or share them with Google",
  "2026년 12월 27일부터 가록 앱의 설정 화면처럼 기록 화면이 아닌 곳에 광고(맞춤형 아님)가 표시될 수 있고, 앱을 열 때 하루 한 번까지 화면 전체 광고가 표시될 수 있습니다(설치 뒤 7일 동안은 없음). 입력하신 기록은 광고에 쓰거나 Google에 제공하지 않습니다": "From December 27, 2026, ads (not personalized) may appear in the Galog app in places other than record screens, such as the Settings screen, and a full-screen ad may appear up to once a day when you open the app (none during the first 7 days after installing). We never use your records for ads or share them with Google",
  "서비스: ": "Service: ",
- "경련·쓰러짐": "="
+ "경련·쓰러짐": "=",
+ "문의 답변을 위해 위 이메일과 적은 내용을 <b>관리팀(hello@galog.kr)에 전달</b>하는 데 동의합니다. 답변·상담 목적으로만 쓰고, 가록 서비스 데이터베이스에는 저장하지 않습니다.": "I agree that the email above and what I wrote will be <b>forwarded to our team (hello@galog.kr)</b> to answer this inquiry. It's used only for replies and consultation and isn't stored in the Galog service database.",
+ "「문의 보내기」를 누르면 문의 내용이 관리팀 메일(hello@galog.kr)로 바로 전달되고, 입력한 이메일로 답변드립니다. 개인정보나 민감한 자료(주민번호·계좌·비밀번호 등)는 적지 말고, 상담하면서 안내받은 방법으로 전달해 주세요. 전송이 안 되면 메일 앱으로 보내는 방법이 함께 나옵니다.": "When you tap “Send inquiry”, your message goes straight to our team's email (hello@galog.kr), and we'll reply to the email you entered. Don't include personal or sensitive information (ID numbers, account numbers, passwords, etc.); share it in the way we explain during consultation. If sending fails, an option to send with your mail app appears."
 }
