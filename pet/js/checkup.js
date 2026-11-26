@@ -345,8 +345,8 @@ window.PetCheckup = (function () {
   function card() {
     css();
     var ls = list(), c = ls[0];
-    var head = '<div class="sec-head"><h2 data-fold-label="검진">종합검진' + qh('결과지에 적힌 참고 범위로 높음 · 낮음을 표시합니다. 범위는 검사 기계 · 검사실마다 달라 결과지 값을 그대로 씁니다. 진단이 아니며, 결과의 뜻은 수의사와 상담하시길 바랍니다.') + '</h2><span class="rule"></span><span class="side"><button class="btn btn-primary btn-sm" data-ck="add">＋ 결과 넣기</button></span></div>';
-    if (!c) return head + '<div class="card ck-card ck-empty"><div class="ck-ei">' + svg(G.exam[2], '#fff', 24) + '</div><div><b>결과지를 붙여 넣으면 정리해 드립니다</b><span>혈액 · 소변 · 신체 · 영상 검사</span></div><button class="btn btn-line btn-sm" data-ck="add">시작</button></div>';
+    var head = '<div class="sec-head"><h2 data-fold-label="검진">종합검진</h2><span class="rule"></span><span class="side"><button class="btn btn-primary btn-sm" data-ck="add">＋ 결과 넣기</button></span></div>';
+    if (!c) return head + '<button type="button" class="card ck-card ck-empty" data-ck="add" data-no-report><span class="ck-ei">' + svg(G.exam[2], '#fff', 24) + '</span><span class="ck-et"><b>결과지를 붙여 넣으면 정리해 드립니다</b><span>혈액 · 소변 · 신체 · 영상 검사</span></span><span class="ck-chev" aria-hidden="true">›</span></button>';
     var A = analyze(c), gs = GROUP_ORDER.filter(function (g) { return A.groups[g]; });
     var outN = A.out.length, okN = A.items.filter(function (x) { return x.st === 'ok'; }).length;
     var h = head + '<div class="card ck-card">'
@@ -385,7 +385,7 @@ window.PetCheckup = (function () {
     DRAFT = { id: c ? c.id : null, del: 0 };
     openModal('<div class="m-head"><div><h3>' + (c ? '종합검진 수정' : '종합검진 결과 넣기') + '</h3><div class="s">' + esc((S.pet && S.pet.name) || '') + '</div></div><button class="icon-btn x" data-act="close-modal" aria-label="닫기">✕</button></div>'
       + '<div class="m-body">'
-      + '<div class="grid2"><div class="field"><label for="ck-date">검사일</label><input class="input" id="ck-date" type="date" value="' + esc(c ? c.date : dkey()) + '"></div>'
+      + '<div class="ck-2"><div class="field"><label for="ck-date">검사일</label><input class="input" id="ck-date" type="date" value="' + esc(c ? c.date : dkey()) + '"></div>'
       + '<div class="field"><label for="ck-hosp">병원 <span class="tiny muted">(선택)</span></label><input class="input" id="ck-hosp" maxlength="40" value="' + esc(c ? c.hospital || '' : '') + '" placeholder="예: ○○동물병원"></div></div>'
       + '<details class="scan-guide" style="margin-top:12px"><summary class="sg-h" style="cursor:pointer;list-style:none"><b>사진 · PDF로 옮기기 ›</b><span>3단계</span></summary>'
       + '<ol class="sg-steps"><li><i>1</i><span>결과지를 사진으로 찍거나 PDF를 준비합니다.</span></li><li><i>2</i><span>AI 도구에 올리고 <b>아래 문구</b>를 보냅니다.</span></li><li><i>3</i><span>답을 아래 칸에 붙여 넣습니다.</span></li></ol>'
@@ -456,7 +456,7 @@ window.PetCheckup = (function () {
   function css() {
     if (CSS_ON) return; CSS_ON = true;
     var s = document.createElement('style'); s.id = 'ck-css';
-    s.textContent = '.ck-card{padding:16px 16px 12px}.ck-empty{display:flex;align-items:center;gap:12px}.ck-empty>div:nth-child(2){flex:1;display:flex;flex-direction:column;gap:2px}.ck-empty span{font-size:12.5px;color:var(--u-mid,#6E655B)}.ck-ei{width:46px;height:46px;border-radius:15px;background:#5F6E1E;display:flex;align-items:center;justify-content:center;flex:none}'
+    s.textContent = '.ck-card{padding:16px 16px 12px}.ck-empty{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:14px;cursor:pointer;background:var(--u-surf,#fff);border:1px solid var(--u-hair,rgba(127,127,127,.18));border-radius:22px;padding:16px}.ck-empty:focus-visible{outline:2px solid var(--u-acc,#A8432F)}.ck-et{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.ck-et b{font-size:15px;line-height:1.4;word-break:keep-all}.ck-et span{font-size:12.5px;color:var(--u-mid,#6E655B)}.ck-chev{flex:none;font-size:22px;color:var(--u-mid,#6E655B)}.ck-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.ck-2 .field{min-width:0}.ck-2 .input{width:100%;min-width:0;max-width:100%;box-sizing:border-box}.ck-2 label{display:flex;align-items:center;gap:4px;min-height:22px;margin-bottom:6px;line-height:1.2}.ck-2 label .tiny{font-size:12px}.ck-2 .input{height:52px;min-height:52px;padding-top:0;padding-bottom:0}.ck-2 input[type=date]{-webkit-appearance:none;appearance:none;text-align:left;display:flex;align-items:center}.ck-ei{width:46px;height:46px;border-radius:15px;background:#5F6E1E;display:flex;align-items:center;justify-content:center;flex:none}'
       + '.ck-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.ck-date{font-size:12.5px;color:var(--u-mid,#6E655B)}.ck-big{display:flex;align-items:baseline;gap:8px;margin-top:2px}.ck-big b{font-size:38px;line-height:1.05;color:var(--u-acc,#A8432F)}.ck-big span{font-size:13px;color:var(--u-ink2,#4a433c)}'
       + '.ck-ring{--p:0;flex:none;width:76px;height:76px;border-radius:50%;background:conic-gradient(#5F6E1E calc(var(--p)*1%),var(--u-hair,rgba(127,127,127,.18)) 0);display:flex;align-items:center;justify-content:center}.ck-ring span{width:58px;height:58px;border-radius:50%;background:var(--u-surf,#fff);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:18px;font-weight:800;line-height:1.1}.ck-ring small{font-size:10.5px;font-weight:600;color:var(--u-mid,#6E655B)}'
       + '.ck-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:14px 0 4px}.ck-g{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 2px 8px;border-radius:14px;cursor:pointer;text-align:center}.ck-g:focus-visible{outline:2px solid var(--u-acc,#A8432F)}.ck-g.bad{background:var(--u-soft,rgba(168,67,47,.08))}'

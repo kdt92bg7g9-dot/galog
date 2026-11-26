@@ -1,3 +1,7 @@
+## v3.53.518 — Health checkup polish (2026-11-26)
+
+- Tap the empty checkup card to start, and the fields in the entry window now fit on phone screens.
+
 ## v3.53.517 — Pet health checkup summary (2026-11-26)
 
 - Paste a checkup report to see blood, urine, physical and imaging results sorted by group, with high and low marked by the report's own reference ranges.
