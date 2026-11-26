@@ -780,7 +780,44 @@ def baby_chain(pg):
     pg.evaluate("() => { var r = document.getElementById('dsc-res'); r && r.remove(); var b = document.createElement('button'); b.setAttribute('data-chkdone', '2차'); document.getElementById('view').appendChild(b); b.click(); b.remove(); }"); pg.wait_for_timeout(700)
     ok(S, '검진 「받았습니다」 → 병원 창 · 검진 이름 · 함께 처리하기', pg.evaluate("() => /영유아 건강검진 2차/.test((document.getElementById('fMemo') || {}).value || '') && !!document.querySelector('.dsc[data-dsc-flow=\"baby.clinic\"]')"))
 
-RUN = {'ledger': ledger, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'baby_chain': baby_chain, 'baby': baby, 'links': links, 'widget': widget}
+def pet_allergy(pg):
+    # 알러지 쉽게 관리(2026-11-26): 0% 는 분석에서 뺌 · 성분을 눌러 추가/수정 · 한 창에서 찾기·추가·민감도·빼기
+    S = 'pet-알러지'
+    pg.goto('https://galog.kr/pet/', wait_until='commit'); pg.wait_for_timeout(3500)
+    pg.evaluate("() => { startSession({ id: 'u-demo', email: 'demo@example.com' }); S.pet.allergies = ['소고기', '닭고기', '계란']; S.pet.custom = ['당근']; S.pet.allergyPct = { '소고기': 100, '닭고기': 30, '계란': 15, '당근': 0 }; save(); render(); }"); pg.wait_for_timeout(1000); clean(pg)
+    pg.evaluate("() => { S.route = 'scan'; scanText = '소고기, 당근, 완두전분, 계란분말'; scanState = null; render(); paintScan(); }"); pg.wait_for_timeout(600)
+    ok(S, '0%(검사 음성) 당근은 분석에서 뺌', pg.evaluate("() => !!document.querySelector('.ing.safe[data-v=\"당근\"]') && !document.querySelector('.ing.hit[data-v=\"당근\"]')"))
+    ok(S, '요약 문장이 일치 성분과 맞음', pg.evaluate("() => /같은 성분이 2개/.test(document.getElementById('scanResult').textContent)"), pg.evaluate("() => document.getElementById('scanResult').textContent.slice(0, 300)"))
+    ok(S, '분석 기준: 반응 있음 · 음성 제외', pg.evaluate("() => /반응 있음 3개 · 음성 1개 제외/.test(document.body.textContent)"))
+    pg.evaluate("() => document.querySelector('.ing.safe[data-v=\"완두전분\"]').click()"); pg.wait_for_timeout(500)
+    ok(S, '성분을 누르면 그 이름으로 추가 창', pg.evaluate("() => !!document.querySelector('#aeQ') && document.getElementById('aeQ').value === '완두전분' && !!document.querySelector('[data-ae=add][data-v=\"완두전분\"]')"))
+    pg.evaluate("() => { var d = document.getElementById('modalIn'); var w = document.createElement('div'); w.id = 'aeShot'; w.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:var(--card,#fff);overflow:auto'; w.appendChild(d.cloneNode(true)); document.body.appendChild(w); }"); pg.screenshot(path='/tmp/ae_add.png'); pg.evaluate("() => document.getElementById('aeShot').remove()")
+    pg.evaluate("() => document.querySelector('.ae-addb').click()"); pg.wait_for_timeout(500)
+    ok(S, '추가 → 100% · 분석 다시 계산', pg.evaluate("() => (S.pet.custom || []).indexOf('완두전분') >= 0 && allergyPct('완두전분') === 100 && !!document.querySelector('.ing.hit[data-v=\"완두전분\"]')"))
+    pg.evaluate("() => { var b = document.querySelector('[data-ae=pct][data-v=\"소고기\"][data-p=\"0\"]'); if (!b) { document.querySelector('[data-ae=toggle][data-v=\"소고기\"]').click(); } }"); pg.wait_for_timeout(200)
+    pg.evaluate("() => document.querySelector('[data-ae=pct][data-v=\"소고기\"][data-p=\"0\"]').click()"); pg.wait_for_timeout(500)
+    ok(S, '민감도 0% → 분석에서 빠짐 · 음성 묶음으로', pg.evaluate("() => allergyPct('소고기') === 0 && !document.querySelector('.ing.hit[data-p], .ing.hit[data-v=\"소고기\"]') && document.getElementById('aeBody').textContent.indexOf('검사 음성(0%) 2개') >= 0"))
+    pg.evaluate("() => { var d = document.getElementById('modalIn'); var w = document.createElement('div'); w.id = 'aeShot'; w.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:var(--card,#fff);overflow:auto'; w.appendChild(d.cloneNode(true)); document.body.appendChild(w); }"); pg.screenshot(path='/tmp/ae_list.png'); pg.evaluate("() => document.getElementById('aeShot').remove()")
+    pg.evaluate("() => { document.querySelector('[data-ae=toggle][data-v=\"닭고기\"]').click(); }"); pg.wait_for_timeout(200)
+    pg.evaluate("() => document.querySelector('[data-ae=del][data-v=\"닭고기\"]').click()"); pg.wait_for_timeout(400)
+    ok(S, '목록에서 빼기', pg.evaluate("() => petAllergens().indexOf('닭고기') < 0"))
+    pg.evaluate("() => { var i = document.getElementById('aeQ'); i.value = '오리'; i.dispatchEvent(new Event('input', { bubbles: true })); }"); pg.wait_for_timeout(200)
+    ok(S, '찾기: 목록에 있는 이름 제안', pg.evaluate("() => !!document.querySelector('.ae-sug [data-ae=add]') || !!document.querySelector('.ae-addb')"))
+    # 사료 목록의 원재료가 모든 급여 기록의 기준
+    pg.evaluate("() => { try { closeModal(true); } catch (e) {} S.pet.allergyPct['계란'] = 100; S.logs = S.logs || []; S.logs.push({ id: 'lgT', ts: new Date().toISOString(), type: '사료', name: '(시험) 사료A', amount: 10, unit: 'g', ingredients: '', reaction: [], note: '', risk: 0 }); save(); }")
+    pg.evaluate("() => { var b = document.createElement('button'); b.setAttribute('data-iact', 'f-add'); document.body.appendChild(b); b.click(); b.remove(); }"); pg.wait_for_timeout(400)
+    ok(S, '사료 등록 창에 원재료 칸', pg.evaluate("() => !!document.getElementById('if-ing')"))
+    pg.fill('#if-name', '(시험) 사료A'); pg.fill('#if-g', '1000'); pg.fill('#if-k', '3500'); pg.fill('#if-ing', '계란, 쌀'); pg.wait_for_timeout(300)
+    ok(S, '원재료를 넣으면 알러지 겹침 미리 보기', pg.evaluate("() => /계란/.test(document.getElementById('if-ing-hit').textContent)"))
+    pg.evaluate("() => document.querySelector('[data-iact=f-save]').click()"); pg.wait_for_timeout(500)
+    ok(S, '성분 없는 급여 기록도 사료 원재료로 분석', pg.evaluate("() => logRisk(S.logs.find(function (l) { return l.id === 'lgT'; })) >= 40"))
+    pg.evaluate("() => { var f = S.foods.find(function (x) { return x.name === '(시험) 사료A'; }); var b = document.createElement('button'); b.setAttribute('data-iact', 'f-edit'); b.setAttribute('data-v', f.id); document.body.appendChild(b); b.click(); b.remove(); }"); pg.wait_for_timeout(400)
+    pg.fill('#if-ing', '쌀, 감자'); pg.evaluate("() => document.querySelector('[data-iact=f-save]').click()"); pg.wait_for_timeout(500)
+    ok(S, '사료 원재료를 고치면 지난 기록 분석도 따라감(기록은 그대로)', pg.evaluate("() => { var l = S.logs.find(function (x) { return x.id === 'lgT'; }); return logRisk(l) < 40 && l.ingredients === '' && l.risk === 0; }"))
+    pg.evaluate("() => { try { closeModal(true); } catch (e) {} S.route = 'profile'; render(); }"); pg.wait_for_timeout(500)
+    ok(S, '설정: 알러지 추가 · 수정 단추 · 전체 목록은 접힘', pg.evaluate("() => !!document.querySelector('#view [data-ae=open]') && !!document.querySelector('details.allerg-all:not([open])')"))
+
+RUN = {'ledger': ledger, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'baby_chain': baby_chain, 'baby': baby, 'links': links, 'widget': widget}
 FX_INIT = "\ntry { localStorage.setItem('ds.fx.v1', JSON.stringify({ cur: 'CHF', skip: 1 })); localStorage.setItem('ds.fx.rates.v1', JSON.stringify({ krw: { CHF: 1600 }, date: '2026-11-24', at: Date.now() })); } catch (e) {}"
 if __name__ == '__main__':
     which = sys.argv[1:] or list(RUN)

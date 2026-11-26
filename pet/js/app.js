@@ -203,9 +203,9 @@ function allergyBoard() {
   if (!list.length) return '';
   const lv = v => v >= 70 ? 'hi' : v >= 40 ? 'md' : v > 0 ? 'lo' : 'zero';
   const top = list.filter(x => x.v > 0).slice(0, 6), rest = list.filter(x => top.indexOf(x) < 0), zero = rest.filter(x => x.v === 0).length;
-  const row = x => `<div class="alb-r ${lv(x.v)}"><span class="alb-n">${esc(x.n)}</span><i><u style="width:${Math.max(4, Math.min(100, x.v))}%"></u></i><b>${x.v}%</b></div>`;
+  const row = x => `<button type="button" class="alb-r ${lv(x.v)}" data-ae="focus" data-v="${esc(x.n)}" style="width:100%;background:none;border:0;padding:2px 0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer"><span class="alb-n">${esc(x.n)}</span><i><u style="width:${Math.max(4, Math.min(100, x.v))}%"></u></i><b>${x.v}%</b></button>`;
   return `<div class="alb">
-    <div class="alb-h"><b>알러지 민감도</b><span>${S.pet.allergyAt ? esc(S.pet.allergyAt.replace(/-/g, '.')) + ' 검사 기준 · ' : ''}${list.length}개 등록${top.length ? ' · 높은 순' : ''}</span></div>
+    <div class="alb-h"><b>알러지 민감도</b><button type="button" class="linkbtn" data-ae="open" data-ds-new="2026-11-26" style="margin-left:auto;font-size:12.5px">추가 · 수정 ›</button><span style="flex-basis:100%">${S.pet.allergyAt ? esc(S.pet.allergyAt.replace(/-/g, '.')) + ' 검사 기준 · ' : ''}${list.length}개 등록${top.length ? ' · 높은 순' : ''}</span></div>
     ${top.length ? `<div class="alb-g">${top.map(row).join('')}</div>` : ''}
     ${rest.length ? `<details class="alb-d"${top.length ? '' : ' open'}><summary>나머지 ${rest.length}개${zero ? ` <small>0% ${zero}개</small>` : ''}</summary><div class="alb-c">${rest.map(x => `<span class="${lv(x.v)}">${esc(x.n)}<em>${x.v}%</em></span>`).join('')}</div></details>` : ''}
   </div>`;
@@ -588,13 +588,13 @@ function render() {
    VIEW · 오늘
    ========================================================= */
 const logsOfDay = k => S.logs.filter(l => dkey(new Date(l.ts)) === k).sort((a, b) => new Date(b.ts) - new Date(a.ts));
-const logTopLabel = l => { try { const r = analyzeIngredients(l.ingredients || l.name || ''); return r.hits[0] ? r.hits[0].label : null; } catch (e) { return null; } };
+const logTopLabel = l => { try { const r = analyzeIngredients(logIng(l) || l.name || ''); return r.hits[0] ? r.hits[0].label : null; } catch (e) { return null; } };
 
 function exposedList(logs) {
   const m = {};
   (logs || []).forEach(l => {
     let an = null;
-    try { an = analyzeIngredients(l.ingredients || l.name || ''); } catch (e) { return; }
+    try { an = analyzeIngredients(logIng(l) || l.name || ''); } catch (e) { return; }
     (an.hits || []).forEach(h => {
       const nm = h.petLabel || h.name;
       if (!nm) return;
@@ -608,7 +608,7 @@ function exposedList(logs) {
 
 function heroHeadline() {
   const today = logsOfDay(dkey());
-  const risky = today.filter(l => l.risk >= 40);
+  const risky = today.filter(l => logRisk(l) >= 40);
   const name = esc(S.pet.name);
   if (!today.length) return `${name} · 오늘 <span class="hl">첫 끼니 전</span>`;
   const ex = exposedList(today);
@@ -649,7 +649,7 @@ function chart7() {
   for (let i = 6; i >= 0; i--) {
     const d = daysAgo(i);
     const ls = logsOfDay(dkey(d));
-    days.push({ d, n: ls.length, r: ls.filter(l => l.risk >= 40).length });
+    days.push({ d, n: ls.length, r: ls.filter(l => logRisk(l) >= 40).length });
   }
   const max = Math.max(3, ...days.map(x => x.n));
   return `
@@ -676,10 +676,10 @@ function chart7() {
 
 function viewToday() {
   const today = logsOfDay(dkey());
-  const risky = today.filter(l => l.risk >= 40);
+  const risky = today.filter(l => logRisk(l) >= 40);
   const al = petAllergens();
   const week = S.logs.filter(l => new Date(l.ts) >= daysAgo(7));
-  const weekRisk = week.filter(l => l.risk >= 40).length;
+  const weekRisk = week.filter(l => logRisk(l) >= 40).length;
   const treatPct = week.length ? Math.round(week.filter(l => l.type === '간식').length / week.length * 100) : 0;
   const wToday = (S.walks || []).filter(w => dkey(new Date(w.start)) === dkey());
   const kmToday = wToday.reduce((s, w) => s + (w.distanceKm || 0), 0);
@@ -823,14 +823,14 @@ function viewToday() {
 
 function ledRow(l) {
   const d = new Date(l.ts);
-  const hit = l.ingredients ? analyzeIngredients(l.ingredients) : null;
+  const hit = logIng(l) ? analyzeIngredients(logIng(l)) : null;
   const h = hit && hit.hits[0];
   return `
   <div class="led" data-act="toggle-led">
     <div class="t"><b>${hhmm(d)}</b></div>
     <div class="body">
       <div class="nm">${esc(l.name)}
-        <span class="tag ${l.risk >= 70 ? 'r' : l.risk >= 40 ? 'a' : 'n'}">${l.type}</span>
+        <span class="tag ${logRisk(l) >= 70 ? 'r' : logRisk(l) >= 40 ? 'a' : 'n'}">${l.type}</span>
         ${h ? `<span class="tag r" style="font-weight:500">${esc(h.label)} ${h.pct}%</span>` : ''}
       </div>
       <div class="meta">${l.brand ? `<span>${esc(l.brand)}</span><span class="d">/</span>` : ''}<span>${l.amount}${esc(l.unit)}</span>
@@ -890,7 +890,7 @@ function viewLog() {
   const list = filterType === '전체' ? all : all.filter(l => l.type === filterType);
   const week = S.logs.filter(l => new Date(l.ts) >= daysAgo(7));
   const treatPct = week.length ? Math.round(week.filter(l => l.type === '간식').length / week.length * 100) : 0;
-  const riskN = week.filter(l => l.risk >= 40).length;
+  const riskN = week.filter(l => logRisk(l) >= 40).length;
   const types = ['전체', '사료', '간식', '습식', '수제', '영양제', '약'];
   const recent = [];
   S.logs.slice().sort((a, b) => new Date(b.ts) - new Date(a.ts)).forEach(l => {
@@ -923,7 +923,7 @@ function viewLog() {
     <div class="quick-chips" style="margin-top:10px">
       <span class="tiny muted" style="white-space:nowrap;padding-top:6px">자주 급여한 음식</span>
       ${recent.map(l => `<button class="qc" data-act="chip-save" data-id="${l.id}">
-        ${l.risk >= 40 ? '<span class="r"></span>' : ''}${esc(l.name)}</button>`).join('')}
+        ${logRisk(l) >= 40 ? '<span class="r"></span>' : ''}${esc(l.name)}</button>`).join('')}
       <button class="qc" data-act="quick-add" style="border-style:dashed">＋ 직접 입력</button>
     </div>
   </div>
@@ -1052,7 +1052,7 @@ function recentFeedHtml(type) {
   const regHtml = reg.length ? `<div class="tiny" style="color:var(--ink-3);margin:${list.length ? 10 : 0}px 0 6px">등록한 ${esc(type)}</div><div class="quick-chips">` + reg.map(f => `<button class="qc" data-act="fill-food" data-v="${esc(f.id)}">${esc(f.name)}</button>`).join('') + '</div>' : '';
   if (!list.length) return regHtml || `<div class="tiny" style="color:var(--ink-3)">최근에 준 ${esc(type)} 기록이 아직 없습니다. 한 번 기록하면 여기에서 바로 고를 수 있습니다.</div>`;
   return `<div class="tiny" style="color:var(--ink-3);margin-bottom:6px">최근에 준 ${esc(type)}</div><div class="quick-chips">`
-    + list.map(l => `<button class="qc" data-act="fill" data-id="${l.id}">${l.risk >= 40 ? '<span class="r"></span>' : ''}${esc(l.name)}</button>`).join('') + '</div>' + regHtml;
+    + list.map(l => `<button class="qc" data-act="fill" data-id="${l.id}">${logRisk(l) >= 40 ? '<span class="r"></span>' : ''}${esc(l.name)}</button>`).join('') + '</div>' + regHtml;
 }
 
 /* 급여 기록 창 — AI 명령어로 사료 · 간식 등록(2026-11-23 대표 지시 「새로 등록하기 위해서 AI 명령어로 등록」, 2026-11-24 대표 「이거 AI 명령어로 사료 등록 아니야?」로 급여 기록 → 사료 정보 등록으로 바꿈).
@@ -1188,10 +1188,26 @@ function toastUndo(msg, risky) {
 /* 한 번 넣은 원재료는 다시 묻지 않음(2026-11-23 대표 「처음 먹이는 사료만 한 번 입력」): 같은 이름의 가장 최근 기록 · 사료 정보에 원재료가 있으면 그대로 씀 */
 function knownIng(name) {
   const k = String(name || '').trim(); if (!k) return null;
+  const f = (S.foods || []).filter(x => String(x.name || '').trim() === k && x.ingredients)[0];   /* 사료 목록의 성분이 기준 */
+  if (f) return { ingredients: f.ingredients, brand: f.maker || '' };
   const l = (S.logs || []).filter(x => String(x.name || '').trim() === k && x.ingredients).sort((a, b) => new Date(b.ts) - new Date(a.ts))[0];
-  if (l) return { ingredients: l.ingredients, brand: l.brand || '' };
-  const f = (S.foods || []).filter(x => String(x.name || '').trim() === k && x.ingredients)[0];
-  return f ? { ingredients: f.ingredients, brand: f.maker || '' } : null;
+  return l ? { ingredients: l.ingredients, brand: l.brand || '' } : null;
+}
+/* 2026-11-26 대표 「사료 목록에 입력한 성분이 모든 기록의 성분 기준」: 기록의 성분은 연결된 사료(foodId) → 같은 이름의 사료 → 그 기록에 적은 성분 순으로 봅니다.
+   위험도도 저장된 값이 아니라 지금 알러지 목록 · 사료 성분으로 그때그때 셉니다(기록 자체는 바꾸지 않음 — 알러지 · 성분을 고치면 지난 기록 표시도 같이 맞춰짐). */
+function foodOf(l) {
+  if (!l) return null; const fs = S.foods || [];
+  return (l.foodId && fs.find(f => f.id === l.foodId && String(f.ingredients || '').trim())) || fs.find(f => String(f.name || '').trim() === String(l.name || '').trim() && String(f.ingredients || '').trim()) || null;
+}
+function logIng(l) { const f = foodOf(l); return f ? f.ingredients : (l && l.ingredients) || ''; }
+let _riskSig = '', _riskMemo = {};
+function logRisk(l) {
+  if (!l) return 0;
+  const sig = JSON.stringify([petAllergens(), S.pet && S.pet.allergyPct || {}]);
+  if (sig !== _riskSig) { _riskSig = sig; _riskMemo = {}; }
+  const ing = logIng(l), key = (ing ? 'i:' + ing : 'n:' + (l.name || ''));
+  if (_riskMemo[key] == null) { try { const an = analyzeIngredients(ing || l.name || ''); _riskMemo[key] = ing ? an.pct : Math.round(an.pct * 0.9); } catch (e) { _riskMemo[key] = Number(l.risk) || 0; } }
+  return _riskMemo[key];
 }
 function quickSave(name, type, amount, unit, ingredients, brand) {
   if (!ingredients) { const kn = knownIng(name); if (kn) { ingredients = kn.ingredients; brand = brand || kn.brand; } }
@@ -1315,15 +1331,17 @@ function viewScan() {
 
     <div>
       <div class="card">
-        <div class="card-head"><h3>분석 기준</h3><span class="side">${al.length}개 알러지</span></div>
+        ${(() => { const pos = al.map(a => ({ n: a, v: allergyPct(a) })).filter(x => x.v > 0).sort((a, b) => b.v - a.v), neg = al.length - pos.length;
+          return `<div class="card-head"><h3>분석 기준</h3><span class="side">반응 있음 ${pos.length}개${neg ? ' · 음성 ' + neg + '개 제외' : ''}</span></div>
         <div class="card-pad" style="padding:14px 16px">
           <div class="chip-wrap">
-            ${al.length ? al.map(a => `<button class="tag r tag-btn" data-act="scan-focus" data-v="${esc(a)}">${esc(a)}</button>`).join('') : `<span class="tag n">등록한 알러지가 없습니다</span>`}
+            ${pos.length ? pos.slice(0, 8).map(x => `<button class="tag r tag-btn" data-ae="focus" data-v="${esc(x.n)}">${esc(x.n)} ${x.v}%</button>`).join('') + (pos.length > 8 ? `<button class="tag n tag-btn" data-ae="open">외 ${pos.length - 8}개 ›</button>` : '') : `<span class="tag n">${al.length ? '반응 있는 알러지가 없습니다' : '등록한 알러지가 없습니다'}</span>`}
           </div>
+          <button class="btn btn-primary btn-sm btn-block" data-ae="open" style="margin-top:12px" data-ds-new="2026-11-26">알러지 추가 · 수정</button>`; })()}
           <div class="tiny" style="color:var(--ink-3);margin-top:12px;line-height:1.65">
             등록된 알러지와 <b>일치</b>하는 성분, <b>교차 반응</b>이 알려진 성분, <b>가수분해·정제 유지</b> 같은 가공 형태를 함께 계산합니다.
           </div>
-          <div style="margin-top:12px"><button class="linkbtn" data-act="route" data-v="profile">알러지 수정</button></div>
+          <div class="tiny" style="color:var(--ink-3);margin-top:6px">0%(검사 음성)인 항목은 분석에서 뺍니다.</div>
         </div>
       </div>
       <div class="card" style="margin-top:12px">
@@ -1388,10 +1406,12 @@ function scanResultHTML(res, text) {
     else { const g = gmap.get(k); g.nums.push(h.num); g.count++; g.maxPct = Math.max(g.maxPct, h.pct); }
   });
   const groups = [...gmap.values()].sort((a, b) => b.maxPct - a.maxPct);
-  const sentence = res.pct >= 40
-    ? `등록한 알러지와 같은 성분이 <b>${hitN}개</b> 들어 있습니다. 먹이기 전에 <b>수의사와 상의해 보시길 바랍니다.</b>`
-    : res.pct >= 15
-      ? `같은 성분은 없지만 비슷하게 반응할 수 있는 성분이 <b>${hitN}개</b> 있습니다. 먹인 뒤 잘 지켜봐 주시길 바랍니다.`
+  /* 2026-11-26: 문장은 겹친 종류(같은 성분 · 비슷한 성분)를 세어 고릅니다 — 예전엔 위험도 %만 보고 「같은 성분은 없지만」이라고 해 아래 「일치 성분」 목록과 어긋났음 */
+  const dirN = groups.filter(g => g.kind !== 'cross').length, crsN = groups.filter(g => g.kind === 'cross').length;
+  const sentence = dirN
+    ? `등록한 알러지와 같은 성분이 <b>${dirN}개</b>${crsN ? `, 비슷하게 반응할 수 있는 성분이 <b>${crsN}개</b>` : ''} 있습니다. ${res.pct >= 40 ? '먹이기 전에 <b>수의사와 상의해 보시길 바랍니다.</b>' : '민감도가 낮은 항목이라 위험도는 낮게 계산됩니다. 먹인 뒤 잘 지켜봐 주시길 바랍니다.'}`
+    : crsN
+      ? `같은 성분은 없지만 비슷하게 반응할 수 있는 성분이 <b>${crsN}개</b> 있습니다. 먹인 뒤 잘 지켜봐 주시길 바랍니다.`
       : `등록한 알러지와 겹치는 성분은 없습니다. 다만 처음 먹는 단백질은 조금씩 먹여 보시길 바랍니다.`;
 
   return `
@@ -1421,13 +1441,13 @@ function scanResultHTML(res, text) {
     <div style="padding:18px 22px">
       <div class="row" style="justify-content:space-between;margin-bottom:10px">
         <div class="eyebrow">원료 표기</div>
-        <div class="tiny muted">형광 표시 = 내 알러지 연관</div>
+        <div class="tiny muted">형광 표시 = 내 알러지 연관 · 성분을 누르면 알러지 추가 · 수정</div>
       </div>
       <div class="label-sheet">
         <div class="ls-head"><span class="t">Ingredient list</span><span class="t">${res.total} items</span></div>
         <div class="items">${res.tokens.map((t, i) => t.hit
-          ? `<span class="ing hit ${t.hit.pct >= 70 ? 'hi' : ''}">${esc(t.raw)}<sup>${t.hit.num}</sup></span>`
-          : `<span class="ing safe">${esc(t.raw)}</span>`).join(', ')}</div>
+          ? `<button type="button" class="ing hit tap ${t.hit.pct >= 70 ? 'hi' : ''}" data-ae="focus" data-v="${esc(t.hit.petLabel)}" title="${esc(t.hit.petLabel)} 민감도 바꾸기">${esc(t.raw)}<sup>${t.hit.num}</sup></button>`
+          : `<button type="button" class="ing safe tap" data-ae="scanadd" data-v="${esc(String(t.raw).replace(/[0-9.]+\s*%/g, '').trim())}" title="알러지로 추가">${esc(t.raw)}</button>`).join(', ')}</div>
         <div class="foot">家.LOG · SCAN ENGINE v1 · REFERENCE ONLY</div>
       </div>
       <div class="row wrap" style="gap:14px;margin-top:9px;font-size:10.5px;color:var(--ink-3)">
@@ -1459,7 +1479,7 @@ function scanResultHTML(res, text) {
               </div>
               <div class="bar-mini"><i style="width:${g.maxPct}%"></i></div>
             </div>
-            <div class="pct">${g.maxPct}<small>%</small></div>
+            <div class="pct">${g.maxPct}<small>%</small><button type="button" class="linkbtn" data-ae="focus" data-v="${esc(g.petLabel)}" style="display:block;font-size:11px;margin-top:4px">민감도 ${allergyPct(g.petLabel)}% ›</button></div>
           </div>`).join('')}
       </div>
       ${res.unknown ? `<div class="tiny" style="color:var(--ink-3);margin-top:10px">나머지 ${res.unknown}개 성분은 등록한 알러지와 관련이 낮습니다.</div>` : ''}
@@ -1500,7 +1520,7 @@ function computeSnapshot() {
   const treatPct = week.length ? Math.round(week.filter(l => l.type === '간식').length / week.length * 100) : 0;
   const prots = new Set();
   week.forEach(l => {
-    const r = analyzeIngredients(l.ingredients || l.name);
+    const r = analyzeIngredients(logIng(l) || l.name);
     r.hits.forEach(h => { if (['단백질'].includes(ALLERGENS[h.key] ? ALLERGENS[h.key].group : '') || h.kind === 'direct') prots.add(h.label); });
   });
   const first = S.logs.length ? Math.min(...S.logs.map(l => new Date(l.ts).getTime())) : Date.now();
@@ -1509,7 +1529,7 @@ function computeSnapshot() {
     portionG: avgPortion || 40,
     treatPct: treatPct || 0,
     proteinCount: Math.max(1, Math.min(6, prots.size || 2)),
-    exposureWeek: week.filter(l => l.risk >= 40).length,
+    exposureWeek: week.filter(l => logRisk(l) >= 40).length,
     observeDays: Math.max(7, Math.round((Date.now() - first) / 86400000))
   };
 }
@@ -1953,7 +1973,7 @@ function allergyImpact(days) {
   petAllergens().forEach(n => { map[n] = { name: n, best: 0, sum: 0, count: 0, sens: allergyPct(n) }; });
   logs.forEach(l => {
     let an = null;
-    try { an = analyzeIngredients(l.ingredients || l.name || ''); } catch (e) { return; }
+    try { an = analyzeIngredients(logIng(l) || l.name || ''); } catch (e) { return; }
     (an.hits || []).forEach(h => {
       const nm = h.petLabel || h.name;
       if (!nm) return;
@@ -2629,8 +2649,11 @@ function viewProfile() {
         <button class="btn btn-primary btn-block" data-act="save-profile" style="margin-top:12px">저장하기</button>
       </div>
 
-      <div class="sec-head"><h2>알러지 체크리스트</h2><span class="rule"></span><span class="side">${petAllergens().length}개 선택</span></div>
-      <div class="card card-pad" style="padding-top:4px">
+      <div class="sec-head"><h2>알러지</h2><span class="rule"></span><span class="side">${petAllergens().length}개 등록</span></div>
+      <div class="card card-pad" style="padding-top:12px">
+        <button class="btn btn-primary btn-block" data-ae="open" data-ds-new="2026-11-26">알러지 추가 · 수정</button>
+        <div class="tiny" style="color:var(--ink-3);margin:8px 2px 0;line-height:1.6">이름으로 찾아 추가하고, 줄을 눌러 민감도(%)를 바꿉니다. 0%는 검사 음성으로 분석에서 뺍니다.</div>
+        <details class="allerg-all" style="margin-top:10px"><summary style="cursor:pointer;font-size:13px;font-weight:700;padding:8px 0">전체 목록에서 고르기</summary>
         ${Object.keys(groups).map(g => `
           <div class="allerg-group">
             <div class="ag-h"><span class="t">${esc(g)}</span><span class="c">${groups[g].length}</span></div>
@@ -2645,6 +2668,7 @@ function viewProfile() {
           <button class="btn btn-primary btn-sm" data-act="add-allergy">추가</button>
         </div>
         <div class="pal-sub"><button class="btn btn-line btn-sm" data-act="allergy-bulk">검사지 붙여넣기</button></div>
+        </details>
         ${allergyVerRow()}
       </div>
 

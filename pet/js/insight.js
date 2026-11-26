@@ -58,7 +58,7 @@
       if (nm && (firstSeen[nm] === undefined || t < firstSeen[nm])) firstSeen[nm] = t;
       if (/간식|수제/.test(l.type || '')) flag(t, 'treat');
       var g = Number(l.amount) || 0; if (g && /^(g|그램)?$/.test(l.unit || 'g')) add(t, 'feedG', g);
-      if ((Number(l.risk) || 0) >= 40) flag(t, 'riskFood');
+      if ((typeof logRisk === 'function' ? logRisk(l) : (Number(l.risk) || 0)) >= 40) flag(t, 'riskFood');
       if ((l.reaction || []).some(function (x) { return x && x !== '없음'; })) out(t, 'react');
       env(t, l.note);
     });

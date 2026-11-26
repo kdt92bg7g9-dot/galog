@@ -421,7 +421,7 @@ window.DS_PET_INTAKE = (function () {
           unlinked.map((x) => '<div class="act-row"><div class="act-ic">' + petIc('unknown') + '</div><div style="flex:1"><div style="font-size:13px;font-weight:600">' + esc(x.l.name) + '</div><div class="tiny" style="color:var(--ink-3)">' + (x.n > 1 ? '기록 ' + x.n + '번 · 최근 ' + esc(fmtLong(x.l.ts)) : esc(fmtLong(x.l.ts)) + ' · ' + x.l.amount + 'g') + '</div></div><span class="mi-acts"><button class="linkbtn" data-iact="f-fromlog" data-v="' + x.l.id + '">사료/간식 등록</button><button class="linkbtn" data-iact="l-attach" data-v="' + x.l.id + '">사료/간식 연결</button></span></div>').join('') + '</div>' : '') + '</div>' +
       '<div class="sec-head"><h2>사료 목록</h2><span class="rule"></span><span class="side"><button class="linkbtn" data-iact="f-add">＋ 추가</button></span></div>' +
       '<div class="card mi-list">' + (foods().length ? foods().map((f) =>
-        '<div class="act-row"><div class="act-ic">' + petIc('food') + '</div><div style="flex:1"><div style="font-size:13px;font-weight:600">' + esc(f.name) + (f.maker ? ' <span class="tiny" style="color:var(--ink-3)">· ' + esc(f.maker) + '</span>' : '') + '</div><div class="tiny" style="color:var(--ink-3)">' + esc(f.type || '') + ' · 총 ' + f.totalG + 'g / ' + f.totalKcal + 'kcal → <b>1g당 ' + f.perG + 'kcal</b>' + (f.moisture != null && f.moisture !== '' ? ' · 수분 ' + f.moisture + '%' : '') + '</div></div><button class="linkbtn" data-iact="f-edit" data-v="' + f.id + '">수정</button><button class="linkbtn" data-iact="f-del" data-v="' + f.id + '">삭제</button></div>').join('')
+        '<div class="act-row"><div class="act-ic">' + petIc('food') + '</div><div style="flex:1"><div style="font-size:13px;font-weight:600">' + esc(f.name) + (f.maker ? ' <span class="tiny" style="color:var(--ink-3)">· ' + esc(f.maker) + '</span>' : '') + '</div><div class="tiny" style="color:var(--ink-3)">' + esc(f.type || '') + ' · 총 ' + f.totalG + 'g / ' + f.totalKcal + 'kcal → <b>1g당 ' + f.perG + 'kcal</b>' + (f.moisture != null && f.moisture !== '' ? ' · 수분 ' + f.moisture + '%' : '') + '</div>' + ingLine(f) + '</div><button class="linkbtn" data-iact="f-edit" data-v="' + f.id + '">수정</button><button class="linkbtn" data-iact="f-del" data-v="' + f.id + '">삭제</button></div>').join('')
         : '<div class="empty" style="padding:22px"><p>등록한 사료가 없습니다.<br>총중량과 총칼로리를 넣으면 1g당 칼로리를 자동으로 계산해 드립니다.</p></div>') + '</div>';
   }
 
@@ -476,11 +476,14 @@ window.DS_PET_INTAKE = (function () {
       '<div class="field"><label>총칼로리 (kcal)</label><input class="input" id="if-k" type="text" maxlength="9" data-comma inputmode="numeric" value="' + (e && e.totalKcal ? Number(e.totalKcal).toLocaleString('ko-KR') : '') + '" placeholder="예: 7,600"></div></div>' +
       '<div class="statline"><span class="k">1g당 칼로리</span><span class="v" id="if-perg">' + (editId && e ? e.perG + '<small>kcal</small>' : '—') + '</span></div>' +
       '<div class="field" style="margin-top:10px"><label>수분 함량 % (선택 — 아는 경우만)</label><input class="input" id="if-mo" type="number" min="0" max="100" inputmode="numeric" value="' + (e && e.moisture != null ? e.moisture : '') + '" placeholder="예: 10 (건식) / 80 (습식)"></div>' +
+      /* 2026-11-26 대표 「여기 입력한 성분이 모든 기록의 성분 기준 — 성분 입력란이 없어」: 원재료를 여기서 넣고 고치면, 이 사료로 남긴 모든 급여 기록의 알러지 분석이 이 성분을 따릅니다 */
+      '<div class="field" style="margin-top:10px" data-ds-new="2026-11-26"><label>원재료 · 성분 <span style="font-weight:400;color:var(--ink-3);font-size:11px">— 이 사료로 남긴 모든 급여 기록의 알러지 분석 기준</span></label><textarea class="textarea" id="if-ing" rows="3" maxlength="3000" placeholder="성분표의 원재료를 쉼표로 붙여넣으시길 바랍니다" style="font-size:12.5px;line-height:1.6">' + esc((e && e.ingredients) || (pre && pre.ingredients) || '') + '</textarea><div class="tiny" id="if-ing-hit" style="margin-top:6px"></div></div>' +
       '<div class="field" style="margin-top:10px"><label>메모</label><input class="input" id="if-memo" value="' + (e ? esc(e.memo || '') : '') + '"></div>' +
       (nSame ? '<label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13px;cursor:pointer"><input type="checkbox" id="if-link" checked style="width:18px;height:18px;accent-color:var(--ink)">같은 이름의 급여 기록 ' + nSame + '개도 이 사료로 칼로리 계산</label>' : '') +
       (!editId && window.PetChain ? PetChain.block('pet.food') : '') +   /* 2026-11-26 한 번에 등록: 사료 구입비 → 장부 · 다시 살 날 → 캘린더 */
       '<div class="tiny" style="margin-top:8px;color:var(--ink-3)">급여 기록의 이름을 사료명과 똑같이 쓰면 급여량(g)에 맞춰 칼로리를 자동으로 계산합니다. 사료 정보를 수정해도 지난 기록의 계산값은 그대로입니다.</div>' +
       '<div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn btn-line btn-sm" data-iact="close">취소</button><button class="btn btn-primary btn-sm" data-iact="f-save" data-v="' + (editId && e ? e.id : '') + '">저장</button></div>');
+    setTimeout(ingHit, 30);
   }
   function attachModal(logId) {
     const l = (S.logs || []).filter((x) => x.id === logId)[0];
@@ -533,14 +536,15 @@ window.DS_PET_INTAKE = (function () {
       name, maker: ((document.getElementById('if-maker') || {}).value || '').trim(), type: typeBtn ? typeBtn.dataset.v : '건식',
       totalG: g, totalKcal: k, perG: pg,
       moisture: (document.getElementById('if-mo') || {}).value === '' ? null : Number(document.getElementById('if-mo').value),
-      memo: ((document.getElementById('if-memo') || {}).value || '').trim()
+      memo: ((document.getElementById('if-memo') || {}).value || '').trim(),
+      ingredients: String((document.getElementById('if-ing') || {}).value || '').trim().slice(0, 3000)
     };
     const chF = !editId && window.PetChain && document.querySelector('.dsc[data-dsc-flow="pet.food"]') ? PetChain.check('pet.food') : null;
     if (chF && chF.err) { toast(chF.err); return; }
     let nl = 0;
     if (editId) { const f = foods().filter((x) => x.id === editId)[0]; if (f) Object.assign(f, vals); }
     else {
-      const nf = Object.assign({ id: uid() }, vals, fromLog && fromLog.ingredients ? { ingredients: fromLog.ingredients } : {});
+      const nf = Object.assign({ id: uid() }, vals, !vals.ingredients && fromLog && fromLog.ingredients ? { ingredients: fromLog.ingredients } : {});
       foods().push(nf);
       const lk = document.getElementById('if-link');
       if (fromLog && lk && lk.checked) sameLogs(fromLog.name).forEach((l) => { if (l.unit === 'g' && l.amount > 0) { l.foodId = nf.id; l.grams = l.amount; l.perG = nf.perG; l.kcal = kcalFor(l.amount, nf.perG); nl++; } });
@@ -609,7 +613,17 @@ window.DS_PET_INTAKE = (function () {
   document.addEventListener('input', (e) => {
     if (['if-g', 'if-k'].indexOf(e.target.id) >= 0) updFood();
     if (['ia-g', 'ia-food'].indexOf(e.target.id) >= 0) updAttach();
+    if (e.target.id === 'if-ing') ingHit();
   });
+  /* 사료 목록 줄: 원재료가 있으면 알러지 겹침을 한 줄로, 없으면 「원재료 넣기」(눌러 바로 수정 창) */
+  function ingLine(f) {
+    const ing = String(f.ingredients || '').trim();
+    if (!ing) return '<button type="button" class="linkbtn" data-iact="f-edit" data-v="' + f.id + '" style="font-size:12px;margin-top:3px">원재료 넣기 — 알러지 분석 기준 ›</button>';
+    let an = null; try { an = analyzeIngredients(ing); } catch (e) { return ''; }
+    const labs = []; (an.hits || []).forEach((h) => { if (labs.indexOf(h.petLabel) < 0) labs.push(h.petLabel); });
+    return '<div class="tiny" style="margin-top:3px;color:' + (labs.length ? 'var(--signal)' : 'var(--ok,var(--ink-3))') + '">' + (labs.length ? '알러지 겹침 · ' + labs.slice(0, 4).map(esc).join(', ') + (labs.length > 4 ? ' 외 ' + (labs.length - 4) + '개' : '') : '원재료 ' + an.total + '개 · 등록한 알러지와 겹침 없음') + '</div>';
+  }
+  function ingHit() { const el = document.getElementById('if-ing-hit'), v = String((document.getElementById('if-ing') || {}).value || '').trim(); if (!el) return; try { el.innerHTML = v && typeof feedAiHits === 'function' ? feedAiHits(v).replace(/^<br>/, '') : ''; } catch (e) { el.innerHTML = ''; } }
 
   /* ---------- 실이벤트 알림 (하루 1회 · 로그인 시에만 · 중복 키 서버 처리) ---------- */
   let notified = false, waitTries = 0;

@@ -54,13 +54,13 @@
   var cache = { sig: '', foods: [] };
   function foods() {
     /* 기록을 고쳤을 때(시간·성분 수정)도 다시 계산하도록, 개수뿐 아니라 각 기록의 id·시각·이름·성분 글자 수까지 서명에 넣습니다 */
-    var sg = 0; (S.logs || []).forEach(function (l) { sg = (sg * 31 + String(l.id).length + String(l.ts || '').length * 7 + new Date(l.ts).getTime() % 100003 + String(l.name || '').length * 13 + String(l.ingredients || '').length * 17 + String(l.type || '').length) % 2147483647; });
-    var sig = (S.logs || []).length + ':' + sg + ':' + petAllergens().join(',');
+    var sg = 0; (S.logs || []).forEach(function (l) { sg = (sg * 31 + String(l.id).length + String(l.ts || '').length * 7 + new Date(l.ts).getTime() % 100003 + String(l.name || '').length * 13 + String(l.ingredients || '').length * 17 + String(l.type || '').length) % 2147483647; }); (S.foods || []).forEach(function (f) { sg = (sg * 31 + String(f.id || '').length + String(f.ingredients || '').length * 19) % 2147483647; });   /* 사료 성분이 바뀌면 다시 셈(2026-11-26) */
+    var sig = (S.logs || []).length + ':' + sg + ':' + petAllergens().join(',') + ':' + JSON.stringify((S.pet && S.pet.allergyPct) || {});
     if (cache.sig === sig) return cache.foods;
     var out = [];
     (S.logs || []).forEach(function (l) {
       var t = new Date(l.ts).getTime(); if (!isFinite(t)) return;
-      var text = (l.ingredients || '') + ',' + (l.name || '');
+      var text = ((typeof logIng === 'function' ? logIng(l) : l.ingredients) || '') + ',' + (l.name || '');
       var keys = {}, plain = {};
       try {
         tokenize(text).forEach(function (tk) {

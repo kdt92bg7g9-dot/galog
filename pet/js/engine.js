@@ -64,8 +64,10 @@ function bestMatch(t, keys) {
 function analyzeIngredients(text) {
   const tokens = tokenize(text);
   const n = tokens.length || 1;
-  const owned = petAllergens().map(m => ({ name: m, key: MEMBER_KEY[m] || null })).filter(x => x.key);
-  const customNames = petAllergens().filter(m => !MEMBER_KEY[m]);
+  /* 2026-11-26 대표 「오늘 검사에서 당근이 0% 나왔는데 왜 있다고 나와?」: 민감도 0%(검사 음성)는 분석에서 뺍니다 */
+  const act = petAllergens().filter(m => (typeof allergyPct === 'function' ? allergyPct(m) : 100) > 0);
+  const owned = act.map(m => ({ name: m, key: MEMBER_KEY[m] || null })).filter(x => x.key);
+  const customNames = act.filter(m => !MEMBER_KEY[m]);
 
   const hits = [];
   const tokenInfo = tokens.map((tk, i) => {

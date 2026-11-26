@@ -39,7 +39,7 @@ window.PetSoft = (function () {
     let level = 0, why = '';
     try {
       const today = logsOfDay(dkey());
-      const risky = today.filter(l => l.risk >= 40);
+      const risky = today.filter(l => (typeof logRisk === 'function' ? logRisk(l) : l.risk) >= 40);
       const ex = exposedList(today);
       const al = careAlerts();
       const over = (Array.isArray(al) ? al : []).some(a => a.t === 'r');
@@ -52,7 +52,7 @@ window.PetSoft = (function () {
     try {
       const m = {};
       logsOfDay(dkey()).forEach(l => {
-        let an = null; try { an = analyzeIngredients(l.ingredients || l.name || ''); } catch (e) { return; }
+        let an = null; try { an = analyzeIngredients((typeof logIng === 'function' ? logIng(l) : l.ingredients) || l.name || ''); } catch (e) { return; }
         (an.hits || []).forEach(h => { const nm = h.petLabel || h.name; if (!nm) return; const r = m[nm] || (m[nm] = { name: nm, pct: 0, recs: [] }); r.pct = Math.max(r.pct, Number(h.pct) || 0); const rn = l.name || l.type || '기록'; if (r.recs.indexOf(rn) < 0) r.recs.push(rn); });
       });
       hits = /알러지 성분/.test(why) ? Object.values(m).sort((a, b) => b.pct - a.pct) : [];

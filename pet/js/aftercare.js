@@ -86,7 +86,7 @@ function careKeyFor(vax) {
 }
 
 function foodVerdict(l) {
-  const ing = `${l.ingredients || ''} ${l.name || ''}`;
+  const ing = `${(typeof logIng === 'function' ? logIng(l) : l.ingredients) || ''} ${l.name || ''}`;
   let an = null;
   try { an = analyzeIngredients(ing); } catch (e) {}
   if (an && an.pct >= 40 && an.hits.length) {

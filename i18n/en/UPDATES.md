@@ -1,3 +1,9 @@
+## v3.53.510 — Easier allergies and food ingredients (2026-11-26)
+
+- Search, add and change allergy sensitivity in one window. Tap an ingredient in the check result to add or edit it right away.
+- Items that tested at 0% are left out of the check.
+- Ingredients saved in your food list become the allergy basis for every feeding record of that food.
+
 ## v3.53.509 — Check your saved foods (2026-11-26)
 
 - In the ingredient check, tap a saved food to compare it with your pet’s allergies right away. The result shows which food it is based on.
