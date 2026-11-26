@@ -1,3 +1,7 @@
+## v3.53.520 — Choose a preventive interval (2026-11-26)
+
+- When logging preventives such as heartworm or deworming, pick the interval (monthly · 3 months · 1 year) with one tap. Monthly is set first by default.
+
 ## v3.53.519 — Ledger amount tiles (2026-11-26)
 
 - Long amounts on the dashboard no longer get cut off in their tiles.

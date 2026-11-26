@@ -888,7 +888,24 @@ def pet_checkup(pg):
     pg.evaluate("() => document.querySelector('[data-ck=del]').click()"); pg.wait_for_timeout(700)
     ok(S, '두 번 → 삭제', pg.evaluate("() => S.checkups.length === 0"))
 
-RUN = {'ledger': ledger, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget}
+def pet_vaxprev(pg):
+    # 예방약 주기 고르기(2026-11-26): 이름에 심장사상충 → 매월로 짐작 · 단추로 바꿈 · 저장된 기록은 짐작으로 안 바꿈
+    S = 'pet-예방약주기'
+    pg.goto('https://galog.kr/pet/', wait_until='commit'); pg.wait_for_timeout(3500)
+    pg.evaluate("() => { startSession({ id: 'u-demo', email: 'demo@example.com' }); render(); }"); pg.wait_for_timeout(800); clean(pg)
+    pg.evaluate("() => vaxModal({ key: 'custom' })"); pg.wait_for_timeout(400)
+    ok(S, '처음엔 숨김', pg.evaluate("() => document.getElementById('vaxPrev').hidden"))
+    pg.fill('#vaxName', '심장사상충 예방'); pg.wait_for_timeout(300)
+    ok(S, '이름 입력 → 단추 · 매월로 짐작', pg.evaluate("() => !document.getElementById('vaxPrev').hidden && document.getElementById('vaxMonths').value === '1' && document.querySelector('[data-vaxm=\"1\"]').classList.contains('on')"))
+    ok(S, '다음 예정일 한 달 뒤', pg.evaluate("() => { var d = new Date(document.getElementById('vaxDate').value), n = new Date(document.getElementById('vaxNext').value); return (n - d) / 864e5 >= 28 && (n - d) / 864e5 <= 31; }"))
+    pg.evaluate("() => document.querySelector('[data-vaxm=\"3\"]').click()"); pg.wait_for_timeout(200)
+    ok(S, '3개월 고르면 바뀜', pg.evaluate("() => document.getElementById('vaxMonths').value === '3'"))
+    pg.evaluate("() => closeModal()"); pg.wait_for_timeout(200)
+    pg.evaluate("() => vaxModal({ id: 'old1', key: 'custom', name: '심장사상충예방', date: '2026-09-25', months: 12, nextDue: '2027-09-25' })"); pg.wait_for_timeout(400)
+    ok(S, '저장된 기록은 짐작으로 안 바꿈(1년 그대로 · 단추는 보임)', pg.evaluate("() => document.getElementById('vaxMonths').value === '12' && document.getElementById('vaxNext').value === '2027-09-25' && !document.getElementById('vaxPrev').hidden"))
+    pg.evaluate("() => closeModal()")
+
+RUN = {'ledger': ledger, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_vaxprev': pet_vaxprev, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget}
 FX_INIT = "\ntry { localStorage.setItem('ds.fx.v1', JSON.stringify({ cur: 'CHF', skip: 1 })); localStorage.setItem('ds.fx.rates.v1', JSON.stringify({ krw: { CHF: 1600 }, date: '2026-11-24', at: Date.now() })); } catch (e) {}"
 if __name__ == '__main__':
     which = sys.argv[1:] or list(RUN)

@@ -4559,6 +4559,7 @@ function vaxModal(preset) {
   const months = p.months || def.months || 12;
   const nextDue = p.nextDue || dkey(addMonths(dparse(date), months));
   vaxPhotoData = p.photo || null;
+  vaxMT = false; vaxOld = !!(p.id || p.nextDue); setTimeout(() => vaxPrevPaint(true), 0);
   openModal(`
     <div class="m-head">
       <div><h3>접종 기록</h3><div class="s">사진을 붙이면 알아서 채워 줍니다 · 직접 입력도 됩니다</div></div>
@@ -4577,6 +4578,7 @@ function vaxModal(preset) {
       <div class="field" style="margin-top:10px"><label>백신 이름 (직접 입력)</label>
         <input class="input" id="vaxName" value="${esc(p.name || (key === 'custom' ? '' : def.name))}" placeholder="예: 광견병">
       </div>
+      <div id="vaxPrev" class="vax-prev" hidden data-ds-new="2026-11-26"></div>
 
       <div class="grid2" style="margin-top:10px">
         <div class="field"><label>접종일</label><input class="input" type="date" id="vaxDate" value="${date}" style="font-family:var(--mono)"></div>
@@ -5255,6 +5257,30 @@ document.addEventListener('input', (e) => {
     if (e.target.id !== 'vaxNext') syncVaxNext();
   }
 });
+
+/* 예방약(심장사상충 · 구충 · 진드기 · 벼룩) 주기 고르기(2026-11-26 대표 「보통 한 달이지만 아이마다 다르니 선택권을」):
+   이름에 그런 말이 있으면 주기 단추(매월 · 3개월 · 1년)를 보여 주고, 새 기록이고 주기를 아직 손대지 않았으면 「매월」로 짐작해 둡니다.
+   이미 저장된 기록을 고칠 때는 짐작으로 바꾸지 않고 단추만 보여 줍니다. 저장은 이용자가 누를 때만. */
+const VAX_PREV = /심장\s*사상충|사상충|구충|내부\s*기생충|외부\s*기생충|기생충\s*예방|진드기|벼룩/;
+let vaxMT = false, vaxOld = false;
+function vaxPrevPaint(guess) {
+  const box = $('#vaxPrev'), nm = $('#vaxName'), m = $('#vaxMonths'); if (!box || !nm || !m) return;
+  const on = VAX_PREV.test(nm.value || '');
+  box.hidden = !on; if (!on) return;
+  if (guess && !vaxMT && !vaxOld && m.value === '12') { m.value = '1'; syncVaxNext(); }
+  const cur = m.value;
+  box.innerHTML = '<span class="vp-t">예방약 주기</span>' + [['1', '매월'], ['3', '3개월'], ['12', '1년']].map(([v, t]) => `<button type="button" class="vp-b${cur === v ? ' on' : ''}" data-vaxm="${v}" aria-pressed="${cur === v}">${t}</button>`).join('') + '<span class="vp-s">보통 매월 · 아이마다 다를 수 있습니다</span>';
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('[data-vaxm]'); if (!b) return;
+  const m = $('#vaxMonths'); if (!m) return;
+  m.value = b.getAttribute('data-vaxm'); vaxMT = true; syncVaxNext(); vaxPrevPaint(false);
+});
+document.addEventListener('input', (e) => {
+  if (e.target.id === 'vaxName') vaxPrevPaint(true);
+  if (e.target.id === 'vaxMonths') { vaxMT = true; vaxPrevPaint(false); }
+});
+document.addEventListener('change', (e) => { if (e.target.id === 'vaxMonths') { vaxMT = true; vaxPrevPaint(false); } });
 
 function syncVaxNext() {
   const d = $('#vaxDate'), m = $('#vaxMonths'), n = $('#vaxNext');
