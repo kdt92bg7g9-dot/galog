@@ -921,5 +921,8 @@
  "아기 약값": "Baby medicine",
  "돌봄 소식 · 할 일 · 건강 수첩": "Care news · to-dos · health book",
  "돌봄 비용 · 수입 · 지출 · 일정": "Care costs · income · spending · schedule",
- "돌봄 · 부모님": "Care · Parents"
+ "돌봄 · 부모님": "Care · Parents",
+ "육아 기록은 이 기기와 계정에 저장됩니다(사진은 함께 보기를 켠 것만). 파일로도 정기적으로 백업하시길 바랍니다.": "Baby records are saved on this device and in your account (photos only when sharing is on). Please also back up to a file regularly.",
+ "육아 기록은 이 기기에만 저장됩니다. 기기를 바꾸거나 브라우저 기록을 삭제하면 복구할 수 없으므로, 정기적으로 파일로 내려받아 백업하시길 바랍니다.": "Baby records are saved only on this device. They can't be recovered if you change devices or clear browser data, so please download a backup file regularly.",
+ "육아 기록은 이 기기에만 저장됩니다. 2026년 12월 20일부터는 별도 동의 후 계정에도 저장하여 여러 기기와 초대한 가족이 함께 보실 수 있습니다. 그 전까지는 기기를 바꾸거나 브라우저 기록을 삭제하면 복구할 수 없으므로, 「파일로 내려받기」로 정기적으로 백업하시길 바랍니다.": "Baby records are saved only on this device. From December 20, 2026, with separate consent, they can also be saved to your account so several devices and invited family can view them. Until then, records can't be recovered if you change devices or clear browser data, so please back up regularly with Download as a file."
 }

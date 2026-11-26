@@ -88,7 +88,8 @@
     var bar = D.ppl.length > 1 || true ? DS_PICKBAR.html({ items: D.ppl.map(function (x) { return { label: x.name, on: x.id === p.id, attrs: 'data-pp="' + esc(x.id) + '"' }; }), add: { attrs: 'data-newp="1"', aria: '모실 분 추가' } }) : '';
     b.innerHTML = DS_PICKBAR.card ? DS_PICKBAR.card({ av: window.GR ? GR.icon('heart', 28) : '', name: p.name, sub: (p.rel || '부모님') + (p.note ? ' · ' + p.note : ''), tags: tg, edit: { attrs: 'data-editp="1"', aria: '프로필 수정' }, bar: '<div class="spmode" role="group" aria-label="누구의 기록인지">' + bar + '</div>' }) : bar;
   }
-  function render() {
+  function localNote() { var n = $('bbLocal'); if (n) n.hidden = !!(window.DS_SENIOR_SYNC && DS_SENIOR_SYNC.on && DS_SENIOR_SYNC.on()); }   /* 계정에 저장하는 분께는 「이 기기에만」 안내를 보이지 않음(2026-11-27 대표) */
+  function render() { try { localNote(); } catch (eL) {}
     pbar();
     var p = who(), v = $('view');
     $('tabs').hidden = !p;
@@ -131,6 +132,12 @@
     return '<button type="button" class="card sn-next" data-ev="' + esc(nx.id) + '"><span class="sn-dd">' + (dd ? 'D-' + dd : 'D-DAY') + '</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left"><b>다가오는 병원 일정</b><small>' + esc(dl(dk(new Date(nx.t))) + ' ' + tm(nx.t) + (nx.place ? ' · ' + nx.place : '') + (nx.dept ? ' · ' + nx.dept : '')) + '</small></span><span aria-hidden="true">›</span></button>';
   }
   function last(type) { return evs(type).filter(function (e) { return e.type !== 'clinic'; })[0]; }
+  /* 백업 권유(2026-11-27 대표 「일반 사용자들은 육아와 동일하게 파일로 내려받기 매번 잘 보여 줘야」): 기록이 있고 7일 넘게 내려받지 않았으면 대시보드에 보임. 계정에 저장하는 분께는 보이지 않음 */
+  function backupCard() {
+    if (!D.ev.length) return ''; try { if (window.DS_SENIOR_SYNC && DS_SENIOR_SYNC.on && DS_SENIOR_SYNC.on()) return ''; } catch (e) {}
+    var last = +D.lastExport || 0; if (Date.now() - last < 7 * 864e5) return '';
+    return '<div class="card bb-backup" style="gap:8px" data-no-fold="1"><b style="font-size:15px">기록 백업을 권합니다</b><span class="sub">부모님 기록은 이 기기에만 저장됩니다(2026년 12월 28일부터 동의 후 계정 저장 · 가족과 함께 쓰기 가능). 기기 변경에 대비하여 정기적으로 백업하시길 바랍니다.' + (last ? ' 마지막 백업: ' + esc(dl(dk(new Date(last)))) : ' 아직 백업한 기록이 없습니다.') + '</span><div class="grid2"><button type="button" class="btn sp" data-export="1">파일로 내려받기</button><button type="button" class="btn ghost" data-import="1">파일 불러오기</button></div><input type="file" id="impFile" accept="application/json,.json" hidden></div>';
+  }
   function vDash() {
     var p = who(), td = dayEv(TODAY), L = medSlots(p), bp = last('bp'), sg = last('sugar');
     var sm = window.GR ? GR.sum4([
@@ -139,7 +146,7 @@
       { n: '혈당', v: sg ? sg.mg + '' : '-', i: 'drop', c: C.sugar, attrs: 'data-f="num"' },
       { n: '방문', v: td.filter(function (e) { return e.type === 'visit'; }).length + '회', i: 'home', c: C.visit, attrs: 'data-f="visit"' }]) : '';
     var tl = window.GR ? GR.tl(td.slice().sort(function (a, b) { return b.t - a.t; }).slice(0, 12).map(function (e) { return { t: tm(e.t), ms: e.t, i: TYPES[e.type][1], c: C[e.type], title: TYPES[e.type][0] + ' · ' + evText(e), sub: '', dur: 0, attrs: 'data-ev="' + esc(e.id) + '"' }; })) : '';
-    return quickBtns() + clinicCard() + medCard(p)
+    return quickBtns() + backupCard() + clinicCard() + medCard(p)
       + (window.GR ? GR.card('오늘 · ' + dl(TODAY), '기록 ' + td.length + '건', sm + (td.length ? tl : '<span class="sub" style="padding:4px 2px">아직 오늘 기록이 없습니다. 위 단추로 기록하시길 바랍니다.</span>')) : '');
   }
   function row(e) { return '<button type="button" class="bb-row sn-row" data-ev="' + esc(e.id) + '"><span class="ic" aria-hidden="true" style="color:' + C[e.type] + '">' + ic(e.type, 18) + '</span><span class="t"><b>' + TYPES[e.type][0] + '</b><span>' + esc(evText(e)) + '</span></span><span class="tm">' + tm(e.t) + '</span></button>'; }
@@ -177,7 +184,7 @@
     return '<div class="sn-tiles">'
       + tile('pill', C.med, '복용 약', M.length + '가지', M.slice(0, 2).map(function (m) { return m.name; }).join(' · ') || '시각별 체크', 'data-medset="1"')
       + tile('heart', C.bp, '프로필', esc(p.name), esc(p.rel || '관계 미입력'), 'data-editp="1"')
-      + tile('in', C.weight, '파일로 내려받기', '보관', '이 기기 기록 전체', 'data-export="1"')
+      + tile('in', C.weight, '파일로 내려받기', '백업', D.lastExport ? '마지막 ' + esc(dl(dk(new Date(D.lastExport)))) : '아직 없음', 'data-export="1"')
       + tile('note', C.note, '파일 불러오기', '복원', '내려받은 파일로', 'data-import="1"')
       + '</div>'
       + '<div class="card" style="gap:8px"><b style="font-size:15px">모실 분 추가</b><span class="sub">부모님 두 분처럼 여러 분을 따로 기록할 수 있습니다.</span><button type="button" class="btn ghost" data-newp="1">모실 분 추가</button></div>'
@@ -309,7 +316,7 @@
   /* 내려받기 · 불러오기(이 기기 기록 전체 — 파일은 이용자 기기에만) */
   function doExport() {
     var blob = new Blob([JSON.stringify({ app: 'galog-senior', v: 1, at: new Date().toISOString(), data: D }, null, 1)], { type: 'application/json' });
-    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'galog-senior-' + TODAY + '.json'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 800); toast('파일로 내려받았습니다');
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'galog-senior-' + TODAY + '.json'; D.lastExport = Date.now(); save(); setTimeout(render, 300); document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 800); toast('파일로 내려받았습니다');
   }
   function doImport(file) {
     var r = new FileReader(); r.onload = function () {
@@ -320,9 +327,9 @@
       } catch (e) { toast('가록 부모님 돌봄에서 내려받은 파일이 아닙니다.'); } };
     r.readAsText(file);
   }
-  function sheetSvc() {
-    var L = [['/ledger/', '살림', '수입 · 지출 · 일정 기록', 'asset'], ['/pet/', '돌봄 · 반려동물', '건강 · 산책 · 투약 기록', 'pet'], ['/baby/', '돌봄 · 육아', '수유 · 수면 · 성장 기록', 'baby'], ['', '돌봄 · 부모님', '지금 보고 있는 화면', 'pet']];
-    openSheet('어디로 가시겠습니까?', L.map(function (x) {
+  function sheetSvc() {   /* 2026-11-27 대표 「메뉴 디자인 통일」: 살림 · 육아 · 반려동물 화면과 같은 차례 · 같은 모양 */
+    var L = [['/pet/', '반려동물', '건강 · 산책 · 투약 기록', 'pet'], ['/baby/', '육아', '아기 · 예비 엄마 기록', 'baby'], ['', '부모님', '지금 보고 있는 화면', 'senior'], ['/ledger/', '살림', '돌봄 비용 · 수입 · 지출 · 일정', 'asset']];
+    openSheet('어디로 가시겠습니까?', (window.GR && GR.svc ? '<a class="opt gsw-glance" href="/ledger/?go=glance" style="text-decoration:none;color:inherit">' + GR.svc('glance', '오늘', '돌봄 소식 · 할 일 · 건강 수첩', false) + '</a>' : '') + L.map(function (x) {
       var inner = window.GR && GR.svc ? GR.svc(x[3], x[1], x[2], !x[0]) : '<span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16.5px">' + x[1] + '</b><span class="sub">' + x[2] + '</span></span>';
       return x[0] ? '<a class="opt" href="' + x[0] + '" style="text-decoration:none;color:inherit">' + inner + '</a>' : '<div class="opt on">' + inner + '</div>';
     }).join(''));
@@ -360,7 +367,7 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('sheetWrap').hidden) closeSheet(); });
 
   /* ---------- 시작 ---------- */
-  iget().then(function (v) { if (v && Array.isArray(v.ppl)) D = { ppl: v.ppl, cur: v.cur || '', ev: Array.isArray(v.ev) ? v.ev : [] }; })
+  iget().then(function (v) { if (v && Array.isArray(v.ppl)) D = { ppl: v.ppl, cur: v.cur || '', ev: Array.isArray(v.ev) ? v.ev : [], lastExport: +v.lastExport || 0 }; })
     .catch(function () { toast('이 기기 저장 공간을 열지 못했습니다. 개인 정보 보호 모드인지 확인하시길 바랍니다.'); })
     .then(function () { try { var qp = new URLSearchParams(location.search).get('p'); if (qp && D.ppl.some(function (x) { return x.id === qp; })) D.cur = qp; if (qp) history.replaceState(null, '', location.pathname); } catch (eQ) {}   /* 「오늘」 돌봄 줄에서 그 분으로 바로(?p=) */
       if (D.ppl.length && !who()) D.cur = D.ppl[0].id; if (!D.cur && D.ppl[0]) D.cur = D.ppl[0].id; $('gate').hidden = true; $('app').hidden = false; sumPut(); render(); try { if (window.DS_SENIOR_SYNC) DS_SENIOR_SYNC.boot(); } catch (eB) {} });

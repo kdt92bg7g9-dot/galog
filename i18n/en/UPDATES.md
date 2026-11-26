@@ -1,3 +1,9 @@
+## v3.53.541 — Family invites, Parents shortcut, backup reminders (2026-11-27)
+
+- Tap "Invite family" on Today or in Account › Sharing to create a link and share it right away. When they sign up, they join your family.
+- Parents now appears on the home service row and in the service switcher, and every switcher uses the same order and layout.
+- If your records are saved on this device only, you'll see regular backup reminders along with the date account saving begins.
+
 ## v3.53.540 — Parent care · Our family · Care Center Hub coming soon (2026-11-27)
 
 - Care “Senior” is now called “Parents.” The care row at the top of “Today” and the family health log show your parents’ latest blood pressure, visits, and appointments. Records are saved only on your device; from December 28, 2026, with separate consent, you can save them to your account and share them with family.

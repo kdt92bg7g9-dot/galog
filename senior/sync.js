@@ -158,5 +158,5 @@
     if (v === 'off') { if (b.getAttribute('data-arm') !== '1') { b.setAttribute('data-arm', '1'); b.textContent = '한 번 더 누르면 끕니다'; return; } return disable(); }
   }, true);
 
-  window.DS_SENIOR_SYNC = { box: box, changed: changed, boot: boot, open: open };
+  window.DS_SENIOR_SYNC = { box: box, changed: changed, boot: boot, open: open, on: on };
 })();

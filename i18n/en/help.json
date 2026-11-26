@@ -1469,5 +1469,7 @@
  "초대 링크는 한 사람이 30일 동안 쓸 수 있습니다. 연결해도 서로 고른 기록만 보입니다. 아이는 2026년 12월 20일, 부모님은 12월 28일부터 따로 동의한 뒤 함께 쓸 수 있습니다.": "One person can use an invite link within 30 days. Even when connected, only records you both choose are shared. Kids can be shared from December 20, 2026, and parents from December 28, after separate consent.",
  "연결한 가족과 함께 쓰는 기록이 보입니다.": "See the family you're connected with and what you share.",
  "기록할 종류를 누릅니다. 처음이면 부모님을 먼저 추가합니다.": "Tap the type to log. The first time, add a parent first.",
- "돌봄 · 부모님": "Care · Parents"
+ "돌봄 · 부모님": "Care · Parents",
+ "기록은 이 기기에만 저장됩니다. 「파일로 내려받기」로 정기적으로 백업하시길 바랍니다.": "Records are saved only on this device. Please back up regularly with Download as a file.",
+ "기록은 이 기기에만 저장되므로, 정기적으로 파일로 내려받아 두고 다른 기기에서는 「파일 고르기」로 불러옵니다.": "Records are saved only on this device, so download a file regularly and import it on another device with Choose file."
 }

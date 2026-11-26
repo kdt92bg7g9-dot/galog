@@ -72,11 +72,11 @@
     var tg = []; if (k.kind !== 'preg' && k.birth) tg.push('태어난 지 ' + (dayDiff(k.birth, TODAY) + 1).toLocaleString('ko-KR') + '일'); if (g) tg.push([g.cm ? g.cm + 'cm' : '', g.kg ? g.kg + 'kg' : ''].filter(Boolean).join(' · '));
     b.innerHTML = DS_PICKBAR.card({ av: k.photo ? '<img src="' + esc(k.photo) + '" alt="">' : (window.GR ? GR.icon(k.kind === 'preg' ? 'heart' : 'baby', 28) : ''), name: k.name, sub: kLabel(k) + ' · ' + ageText(k), tags: tg, edit: own ? { attrs: 'data-editkid="1"', aria: k.name + ' 정보 수정 · 삭제' } : null, bar: bar0 });
   }
-  function localNote() { var n = $('bbLocal'); if (!n) return; if (D.sync && D.sync.on) n.textContent = '육아 기록은 이 기기와 계정에 함께 저장됩니다. 사진은 함께 보기를 켠 것만 계정에 올립니다.'; }
+  function localNote() { var n = $('bbLocal'); if (!n) return; n.hidden = !!(D.sync && D.sync.on); }   /* 계정에 저장하는 분께는 「이 기기에만」 안내를 보이지 않음(2026-11-27 대표) */
   /* 가족 건강 수첩 · 가족 소식(2026-11-27 대표 지시): 지금 고른 기록장의 다가오는 검진 기간 · 접종 · 진료 예정과 사진 작은 그림을 이 기기 안 요약(DS_CROSS)에 남깁니다.
      홈(/datasmith-family.js)이 읽습니다. 서버로 보내지 않습니다. 접종 · 검진 이름만 — 진료 내용 · 증상 · 약 이름은 넣지 않습니다(진료는 「병원 진료」로만). */
   function babyFamSnap() {
-    if (!window.DS_CROSS || !DS_CROSS.hb) return; var k = kid(); if (!k) return;
+    if (!window.DS_CROSS || !DS_CROSS.hb) return; try { if (DS_CROSS.keep && D.kids.length) DS_CROSS.keep('baby', D.kids.map(function (x) { return x.id; })); } catch (e) {} var k = kid(); if (!k) return;
     var L = [];
     if (k.kind !== 'preg' && k.birth) CHECK.forEach(function (c) { var st = c[1] ? addMonths(k.birth, c[1]) : addDays(k.birth, c[2]), en = c[3] ? addDays(addMonths(k.birth, c[3] + 1), -1) : addDays(k.birth, c[4]);
       if (en >= TODAY && L.filter(function (x) { return x.k === 'check'; }).length < 1) L.push({ d: st, e: en, k: 'check', t: '영유아 건강검진 ' + c[0] }); });
@@ -549,7 +549,7 @@
     var h = grSet(k) + '<div class="card bs-card"><b class="bs-h">기록장</b>'
       + (own ? LR('data-editkid="1"', '<path d="M4 20h4L19 9l-4-4L4 16z"/>', '이름 · 날짜 · 사진 수정', esc(k.name) + ' · ' + kLabel(k)) : '<span class="sub">함께 쓰는 분의 기록장이라 이 기기에서 고칠 수 없습니다.</span>')
       + LR('data-newkid="1"', '<path d="M12 5v14M5 12h14"/>', '기록장 더하기', '다른 아기 · 예비 엄마 · 예비 아빠 기록장') + '</div>'
-      + '<div class="card bs-card"><b class="bs-h">기록 보관</b><span class="sub">' + (D.sync && D.sync.on ? '육아 기록은 이 기기와 계정에 저장됩니다(사진은 함께 보기를 켠 것만). 가끔 파일로도 내려받아 보관하시길 바랍니다.' : '육아 기록은 이 기기에만 저장됩니다. 휴대폰을 바꾸거나 브라우저 기록을 지우면 사라질 수 있으니, 가끔 파일로 내려받아 보관하시길 바랍니다.') + '</span>'
+      + '<div class="card bs-card"><b class="bs-h">기록 보관</b><span class="sub">' + (D.sync && D.sync.on ? '육아 기록은 이 기기와 계정에 저장됩니다(사진은 함께 보기를 켠 것만). 파일로도 정기적으로 백업하시길 바랍니다.' : '육아 기록은 이 기기에만 저장됩니다. 기기를 바꾸거나 브라우저 기록을 삭제하면 복구할 수 없으므로, 정기적으로 파일로 내려받아 백업하시길 바랍니다.') + '</span>'
       + '<div class="bs-two"><button type="button" class="bs-tile on" data-export="1">' + IC('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>') + '<b>파일로 내려받기</b><small>지금 기록을 파일 하나로</small></button>'
       + '<label class="bs-tile"><input id="fImport" type="file" accept="application/json,.json" hidden>' + IC('<path d="M12 20V9M7 14l5-5 5 5M5 4h14"/>') + '<b>파일 불러오기</b><small>지금 기록은 지워지지 않음</small></label></div></div>'
       + syncSettings() + trashCard() + (window.DS_CHAIN && own ? DS_CHAIN.settingsHtml() : '');
@@ -1170,7 +1170,7 @@
   /* ---------- 서비스 바꾸기 ---------- */
   function sheetSvc() {
     openSheet('어디로 가시겠습니까?', (window.GR && GR.svc ? '<a class="opt gsw-glance" href="/ledger/?go=glance" style="text-decoration:none;color:inherit">' + GR.svc('glance', '오늘', '돌봄 소식 · 할 일 · 건강 수첩', false) + '</a>' : '') + [['/pet/', '돌봄 · 반려동물', '건강 · 산책 · 투약 기록', 'ㄷㅂ', '반려동물'], ['', '돌봄 · 육아', '지금 보고 있는 화면', 'ㄷㅂ', '육아'], ['/senior/', '돌봄 · 부모님', '복약 · 혈압 · 방문 기록', 'ㄷㅂ', '부모님'], ['/ledger/', '살림', '돌봄 비용 · 수입 · 지출 · 일정', 'ㅅㄹ']].map(function (x) {
-      var gk = /ledger/.test(x[0]) ? 'asset' : /pet/.test(x[0]) ? 'pet' : 'baby';   /* 2026-11-25 대표 「여기 디자인도 이쁘게」 */
+      var gk = /ledger/.test(x[0]) ? 'asset' : /pet/.test(x[0]) ? 'pet' : /senior/.test(x[0]) ? 'senior' : 'baby';   /* 2026-11-25 대표 「여기 디자인도 이쁘게」 */
       var inner = window.GR && GR.svc ? GR.svc(gk, x[4] || x[1], x[2], !x[0]) : '<span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16.5px">' + x[1] + '</b><span class="sub">' + x[2] + '</span></span>';
       return x[0] ? '<a class="opt" href="' + x[0] + '" style="text-decoration:none;color:inherit">' + inner + '</a>' : '<div class="opt on">' + inner + '</div>'; }).join('')
       + '<button type="button" class="btn ghost" data-settings="1">육아 설정 · 내려받기</button>');

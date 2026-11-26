@@ -37,7 +37,7 @@
         if (e.type === 'clinic' || e.type === 'visit') x.cl = 1;
         if (e.type === 'temp' && +e.c >= 38) x.hot = 1;
         if ((e.type === 'body' || e.type === 'mom') && (e.mood === '힘듦' || (e.sym && e.sym.length))) x.mh = 1; });
-      window.DS_CROSS.put('baby', k.id, { name: who, kind: k.kind, days: cd });
+      window.DS_CROSS.put('baby', k.id, { name: who, kind: k.kind, days: cd, lab: k.kind === 'preg' ? (k.who === 'dad' ? '예비 아빠' : '예비 엄마') : '아기' });
     }
 
     /* 엄마 몸 상태(예비 엄마 「몸 상태」 · 출산 뒤 「엄마」 기록): 7일 안 서로 다른 3일 이상 「힘듦」 또는 증상 */

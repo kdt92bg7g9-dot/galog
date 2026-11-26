@@ -84,7 +84,7 @@
   function head(t) { return '<b class="gr-h">' + esc(t) + '</b>'; }
   function card(head, right, inner) { return '<div class="card gr-card"><div class="gr-sec"><b>' + esc(head) + '</b><span>' + esc(right || '') + '</span></div>' + inner + '</div>'; }
   /* 서비스 바꾸기 창의 한 줄(2026-11-25 대표 「여기 디자인도 이쁘게」): 서비스 색 아이콘 칸 · 이름 · 한 줄 · 지금 화면 표시 또는 › */
-  var SVC = { glance: ['#2B2622', 'home'], asset: ['#A8432F', 'card'], pet: ['#3C5A73', 'paw'], baby: ['#8C4A5E', 'baby'], cv: ['#5F6E1E', 'note'], workout: ['#9A3D2B', 'walk'] };
+  var SVC = { glance: ['#2B2622', 'home'], asset: ['#A8432F', 'card'], pet: ['#3C5A73', 'paw'], baby: ['#8C4A5E', 'baby'], senior: ['#5E7A4C', 'heart'], cv: ['#5F6E1E', 'note'], workout: ['#9A3D2B', 'walk'] };
   function svc(k, title, sub, cur) { var c = SVC[k] || ['var(--u-acc)', 'note'];
     return '<span class="gsw" style="--c:' + c[0] + '"><span class="gsw-ic" aria-hidden="true">' + icon(c[1], 22) + '</span><span class="gsw-tx"><b>' + esc(title) + '</b><small>' + esc(sub) + '</small></span>' + (cur ? '<em class="gsw-now">지금 화면</em>' : '<span class="gsw-go" aria-hidden="true">' + icon('chev', 16) + '</span>') + '</span>'; }
   window.GR = { tiles: tiles, head: head, esc: esc, icon: icon, area: area, ring: ring, hero: hero, rings: rings, rank: rank, heat: heat, ins: ins, sum4: sum4, tl: tl, card: card, svc: svc, mon: mon };

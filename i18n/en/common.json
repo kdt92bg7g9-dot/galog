@@ -6641,5 +6641,17 @@
  "방문 · 돌봄 일지<em>(예시) 식사 도움 · 말벗</em>": "Visit · care journal<em>(Sample) Meal help · companionship</em>",
  "<i></i><span><b>(예시) 어머니 · 병원 일정이 사흘 남았습니다.</b><small>정확한 일정은 다니시는 병원에서 확인하시길 바랍니다.</small></span>": "<i></i><span><b>(Sample) Mom · doctor appointment in 3 days.</b><small>Please confirm the exact schedule with her clinic.</small></span>",
  "<small>부모님</small><b>병원 일정</b><span>진료비</span>": "<small>Parents</small><b>Doctor appointment</b><span>Medical cost</span>",
- "<small>건강 수첩 · 살림</small><b>가족 일정 · 지출</b><span>고를 때만</span>": "<small>Health log · Home</small><b>Family schedule · expense</b><span>Only when you choose</span>"
+ "<small>건강 수첩 · 살림</small><b>가족 일정 · 지출</b><span>고를 때만</span>": "<small>Health log · Home</small><b>Family schedule · expense</b><span>Only when you choose</span>",
+ "가족 초대하기": "Invite family",
+ "링크를 문자 · 메신저로 보내면, 받은 분이 가입과 동시에 연결됩니다.": "Send the link by text or messenger. Your family member is connected as soon as they sign up.",
+ "가록에서 가족으로 함께 기록하고자 초대합니다. 이 링크로 가입하시면 바로 연결됩니다.": "You're invited to keep family records together on Galog. Sign up with this link and you'll be connected right away.",
+ "초대 링크를 복사했습니다. 문자나 메신저에 붙여 넣어 보내시길 바랍니다.": "Invite link copied. Paste it into a text or messenger to send.",
+ "<div class=\"c\"><div class=\"h\"><b>가족 초대 링크</b><button type=\"button\" class=\"x\" data-x=\"1\" aria-label=\"닫기\">✕</button></div>": "<div class=\"c\"><div class=\"h\"><b>Family invite link</b><button type=\"button\" class=\"x\" data-x=\"1\" aria-label=\"Close\">✕</button></div>",
+ "<button type=\"button\" class=\"p\" data-sh=\"1\">보내기</button>": "<button type=\"button\" class=\"p\" data-sh=\"1\">Send</button>",
+ ">링크 복사</button></div>": ">Copy link</button></div>",
+ "<span class=\"s\">한 분만 30일 동안 쓸 수 있습니다. 연결한 뒤에도 함께 쓸 서비스는 서로 고릅니다.</span></div>": "<span class=\"s\">One person can use it within 30 days. After connecting, you both choose which services to share.</span></div>",
+ "잠시 뒤 다시 시도하시길 바랍니다.": "Please try again in a moment.",
+ "오늘 만들 수 있는 초대 링크 수를 넘었습니다. 내일 다시 하시길 바랍니다.": "You've reached today's invite link limit. Please try again tomorrow.",
+ "초대 링크를 만들지 못했습니다. 잠시 뒤 다시 시도하시길 바랍니다.": "Couldn't create the invite link. Please try again in a moment.",
+ "함께 쓰기 설정": "Sharing settings"
 }

@@ -62,7 +62,7 @@
       return '<a class="fam-pp" href="/account.html#share"><span class="av">' + esc(String(x.name || '가').slice(0, 1)) + '</span><span class="tx"><b>' + esc(x.name || '연결한 사람') + '</b><span class="ch">' + (on.length ? on.map(function (v) { return '<i style="--c:' + v[2] + '">' + v[1] + '</i>'; }).join('') : '<small>함께 쓰는 기록 없음</small>') + '</span></span><span class="go" aria-hidden="true">›</span></a>'; }).join('') + '</div>';
     return '<div class="card fam-card" id="fam-people" data-ds-new="2026-11-27"><div class="row"><b style="font-size:15px">우리 가족</b>' + (ok.length ? '<span class="sub">' + ok.length + '명</span>' : '') + '</div>' + body
       + (wait ? '<a class="btn ghost" href="/account.html#share" style="text-align:center">받은 연결 요청 ' + wait + '건 ›</a>' : '')
-      + '<div class="fam-act"><button type="button" class="btn ghost" data-fam-inv="1">+ 가족 초대</button><a class="btn ghost" href="/account.html#share" style="display:inline-flex;align-items:center;justify-content:center">함께 쓰기 설정</a></div><div id="fam-invout"></div></div>';
+      + '<div class="fam-act"><button type="button" class="btn" data-fam-inv="1" data-ds-new="2026-11-27" style="background:var(--u-acc,#A8432F);color:var(--u-on,#fff);border-color:transparent">가족 초대하기</button><a class="btn ghost" href="/account.html#share" style="display:inline-flex;align-items:center;justify-content:center">함께 쓰기 설정</a></div><div id="fam-invout"></div></div>';
   }
   async function famLoad() {
     var c = sb(); if (!c || FAM.busy) return; FAM.busy = true;
@@ -78,6 +78,8 @@
       out.innerHTML = '<p class="sub" style="overflow-wrap:anywhere;margin:4px 0">' + esc(url) + '</p><div class="fam-act"><button type="button" class="btn ghost" id="famInvCp">링크 복사</button>' + (navigator.share ? '<button type="button" class="btn ghost" id="famInvSh">보내기</button>' : '') + '</div><span class="sub">받은 분이 이 링크로 가입 · 로그인하면 연결됩니다. 함께 쓸 기록은 서로 고른 것만 보입니다. 링크는 한 사람이 30일 동안 쓸 수 있습니다.</span>';
       document.getElementById('famInvCp').onclick = function () { try { navigator.clipboard.writeText(url).then(function () { toast('초대 링크를 복사했습니다'); }, function () { toast(url); }); } catch (e) { toast(url); } };
       var sh = document.getElementById('famInvSh'); if (sh) sh.onclick = function () { navigator.share({ title: '가록 가족 초대', text: '가록에서 함께 기록하려고 초대합니다. 이 링크로 가입하면 바로 연결됩니다.', url: url }).catch(function () {}); };
+      /* 링크를 만들자마자 휴대폰 공유 창을 엶(2026-11-27 대표 「링크 생성과 동시에 다른 어플로 공유」) — 막히거나 닫으면 위 「보내기 · 링크 복사」로 다시 */
+      if (navigator.share) navigator.share({ title: '가록 가족 초대', text: '가록에서 함께 기록하려고 초대합니다. 이 링크로 가입하면 바로 연결됩니다.', url: url }).catch(function () {});
     } catch (e) { btn.disabled = false; toast('초대 링크를 만들지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다'); }
   }
 

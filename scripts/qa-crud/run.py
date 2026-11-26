@@ -1245,7 +1245,7 @@ def care_first(pg):
     pg.goto('https://galog.kr/ledger/?go=glance', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
     ok(S, '「오늘」 맨 위 돌봄 대상 두 칸 + 더하기', pg.evaluate("() => document.querySelectorAll('.fam-strip .fam-sc').length === 3"))
     ok(S, '대상 칸 → 그 아이 주소', pg.evaluate("() => !!document.querySelector('.fam-sc[data-href=\"/baby/?kid=k1\"]') && !!document.querySelector('.fam-sc[data-href=\"/pet/?pet=p9\"]')"))
-    ok(S, '서비스 줄 순서 반려동물 → 육아 → 살림', pg.evaluate("() => [].map.call(document.querySelectorAll('.gl-svc button b'), function (b) { return b.textContent; }).join(',') === '반려동물,육아,살림'"))
+    ok(S, '서비스 줄 순서 반려동물 → 육아 → 부모님 → 살림', pg.evaluate("() => [].map.call(document.querySelectorAll('.gl-svc button b'), function (b) { return b.textContent; }).join(',') === '반려동물,육아,부모님,살림'"))
     ok(S, '살림 · 이번 달 돌봄 비용 카드', pg.evaluate("() => /이번 달 돌봄 비용/.test((document.querySelector('.gl-cost') || {}).textContent || '')"))
     ok(S, '화면 글에 「장부」 서비스 이름 없음', pg.evaluate("() => !/(^|[^업임조기])장부/.test(document.getElementById('view').innerText.replace(/사업 장부|모임 장부|경조사 장부|수기 장부/g, ''))"))
     pg.evaluate("() => { var b = document.getElementById('svBtn') || document.querySelector('.logo'); b && b.click(); }"); pg.wait_for_timeout(500)
@@ -1259,7 +1259,7 @@ def care_first(pg):
     pg.evaluate("() => localStorage.removeItem('qa.nobiz')")
     pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
     pg.evaluate("() => { var b = document.createElement('button'); b.setAttribute('data-spmanage', '1'); b.hidden = true; document.getElementById('view').appendChild(b); b.click(); }"); pg.wait_for_timeout(500)
-    ok(S, '사업을 쓰던 회원 → 「+ 사업」 그대로', pg.evaluate("() => !!document.querySelector('#sheet [data-spnew=\"store\"]')"))
+    ok(S, '사업을 쓰던 회원도 「+ 사업」 없음(2026-11-27 대표) · 있던 사업 안내 한 줄', pg.evaluate("() => !document.querySelector('#sheet [data-spnew=\"store\"]') && /새 사업 공간은 더 만들 수 없으며/.test(document.querySelector('#sheet').innerText)"))
 
 RUN = {'ledger': ledger, 'senior': senior, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'ledger_thing': ledger_thing, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget, 'family': family, 'baby_std': baby_std, 'care_first': care_first, 'care_pick': care_pick, 'parent': parent, 'parent_sync': parent_sync, 'care_center': care_center}
 FX_INIT = "\ntry { localStorage.setItem('ds.fx.v1', JSON.stringify({ cur: 'CHF', skip: 1 })); localStorage.setItem('ds.fx.rates.v1', JSON.stringify({ krw: { CHF: 1600 }, date: '2026-11-24', at: Date.now() })); } catch (e) {}"

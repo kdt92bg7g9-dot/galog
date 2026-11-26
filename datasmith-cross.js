@@ -25,7 +25,7 @@
     try {
       var o = load(), cut = dk(Date.now() - KEEP * DAY), days = {};
       Object.keys(rec.days || {}).forEach(function (d) { if (d >= cut) days[d] = rec.days[d]; });
-      o[svc] = o[svc] || {}; var pv = o[svc][id || 'me'] || {}; o[svc][id || 'me'] = { name: rec.name || '', kind: rec.kind || '', at: Date.now(), days: days, todo: pv.todo, hb: pv.hb, pic: pv.pic, ps: pv.ps, lp: pv.lp, ls: pv.ls, lpd: pv.lpd, own: rec.own != null ? rec.own : pv.own };
+      o[svc] = o[svc] || {}; var pv = o[svc][id || 'me'] || {}; o[svc][id || 'me'] = { name: rec.name || '', kind: rec.kind || '', at: Date.now(), days: days, todo: pv.todo, hb: pv.hb, pic: pv.pic, ps: pv.ps, lp: pv.lp, ls: pv.ls, lpd: pv.lpd, own: rec.own != null ? rec.own : pv.own, lab: rec.lab || pv.lab || '' };
       localStorage.setItem(KEY, JSON.stringify(o));
     } catch (e) {}
   }
@@ -51,6 +51,8 @@
     Promise.all(jobs).then(function (L) { try { var o = load(); o[svc] = o[svc] || {}; var r = o[svc][id] = o[svc][id] || { name: '', days: {} }; L.forEach(function (x) { r[x[0]] = x[1]; r[x[2]] = x[3]; }); r.lpd = P.lpd || ''; localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} });
   }
   function all() { return load(); }
+  /* 지운 아이 · 기록장은 요약에서도 뺌(2026-11-27 대표 「내가 지운 애들 프로필까지 뜬다」): 그 서비스에 지금 있는 id 만 남김 */
+  function keep(svc, ids) { try { if (!Array.isArray(ids) || !ids.length) return; var o = load(), m = o[svc]; if (!m) return; var ch = false; Object.keys(m).forEach(function (id) { if (ids.indexOf(id) < 0) { delete m[id]; ch = true; } }); if (ch) localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
   function drop(svc, id) { try { var o = load(); if (o[svc] && o[svc][id]) { delete o[svc][id]; localStorage.setItem(KEY, JSON.stringify(o)); } } catch (e) {} }
   function fresh(r) { return r && r.at && Date.now() - r.at < FRESH * DAY; }
   function list(o, svc) { var m = o[svc] || {}; return Object.keys(m).map(function (k) { var r = m[k]; r.id = k; return r; }).filter(fresh); }
@@ -133,6 +135,6 @@
       ev: lines.concat(['기록한 것만 모았습니다. 빠지거나 늦게 넣은 기록이 있으면 실제와 다를 수 있습니다.']), act: [] });
     return out;
   }
-  window.DS_CROSS = { put: put, todo: todo, drop: drop, rules: rules, KEYS: KEYS, dk: dk, hb: hb, pics: pics, all: all, fresh: fresh };
+  window.DS_CROSS = { put: put, keep: keep, todo: todo, drop: drop, rules: rules, KEYS: KEYS, dk: dk, hb: hb, pics: pics, all: all, fresh: fresh };
   if (window.DS_SIGNALS && window.DS_SIGNALS.register) window.DS_SIGNALS.register('cross', rules);
 })();
