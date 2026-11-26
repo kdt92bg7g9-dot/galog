@@ -1,3 +1,7 @@
+## v3.53.508 — New tab icon (2026-11-26)
+
+- The browser tab icon now shows the new 家 logo.
+
 ## v3.53.507 — Tidier ingredient check (2026-11-26)
 
 - In the food ingredient check, an ingredient listed many times no longer stretches the number column down the page.
