@@ -121,7 +121,7 @@ window.DS_LOGO = (function () {
   var R = { home: 8.92, asset: 14.88, pet: 12.8, cv: 11.8, business: 17.44, workout: 17.28, envelope: 18.16 };      // SVG 가로 로고의 글자 영역 가로/세로 비
   var PNG = {};                                                    // PNG 로고 없음 — 모든 서비스가 SVG 키트 사용
   // 로고 파일은 브라우저에 30일 캐시됩니다. 로고 색·모양을 바꾸면 LOGO_REV 를 올려 새 파일을 받게 합니다.
-  var LOGO_REV = '20261112a';
+  var LOGO_REV = '20261126a';
   function file(k, theme) { return '/brand/' + (k === 'home' ? 'datasmith' : k) + '-' + theme + (PNG[k] ? '.png' : '.svg') + '?v=' + LOGO_REV; }
   /* 서비스 로고: 「가록 Pet」 가로 로고 대신 정사각형 마크(P/ 등) + 서비스 이름. 홈(home)만 가록 가로 로고를 씁니다 */
   /* 서비스 마크: 「/」(서비스 색) + 그림 기호(금고·발바닥·이력서·아령·봉투·가게). 2026-11-12 대표 결정 — 글자(A/ P/ …)는 알아보기 어렵다는 의견.

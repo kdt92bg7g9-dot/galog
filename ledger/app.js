@@ -2610,7 +2610,17 @@
     $('fab').hidden = S.view !== 'dash';
     if (X.loaded) widgetSnap();
     /* 홈(한눈에 보기)에서는 가로형 로고 「家 | LOG」(2026-11-25 대표 — 「家 | 홈.」에서 바꿈) */
-    try { var nm = document.querySelector('#svBtn .gl-nm'), gl = document.querySelector('#svBtn .glogo'), home = S.view === 'glance'; if (nm) nm.textContent = home ? 'LOG' : '장부'; if (!document.querySelector('#svBtn .gl-full')) { var im = document.createElement('img'); im.className = 'gl-full'; im.src = '/brand/datasmith-on-light.svg'; im.alt = ''; im.setAttribute('aria-hidden', 'true'); $('svBtn').appendChild(im); } if (gl) gl.style.setProperty('--gl-c', home ? '#2B2622' : ''); document.documentElement.setAttribute('data-gl-home', home ? '1' : '0'); $('svBtn').setAttribute('aria-label', (home ? '가록' : '장부') + ' — 다른 서비스로 바꾸기'); } catch (e) {}
+    try { var nm = document.querySelector('#svBtn .gl-nm'), gl = document.querySelector('#svBtn .glogo'), home = S.view === 'glance'; var wasHome = document.documentElement.getAttribute('data-gl-home') === '1'; if (nm && (home ? nm.textContent !== 'LOG' || !nm.querySelector('.gl-l') : nm.textContent !== '장부')) nm.innerHTML = home ? '<span class="gl-l">L</span><span class="gl-l">O</span><span class="gl-l">G</span>' : '장부'; if (home && !wasHome) logoPlay(); if (!document.querySelector('#svBtn .gl-full')) { var im = document.createElement('img'); im.className = 'gl-full'; im.src = '/brand/datasmith-on-light.svg'; im.alt = ''; im.setAttribute('aria-hidden', 'true'); $('svBtn').appendChild(im); } if (gl) gl.style.setProperty('--gl-c', home ? '#2B2622' : ''); document.documentElement.setAttribute('data-gl-home', home ? '1' : '0'); $('svBtn').setAttribute('aria-label', (home ? '가록' : '장부') + ' — 다른 서비스로 바꾸기'); } catch (e) {}
+  }
+
+  /* 홈 로고 움직임(2026-11-26 대표 「홈페이지에 가록 로고 애니메이션 효과」): 홈으로 들어올 때 한 번 — 家 가 도장처럼 찍히고(인주색 테두리가 퍼짐) · 가운데 줄이 자라고 · L O G 가 차례로 떠오릅니다.
+     galog-redesign.css 「홈 로고 움직임」. 기기의 「동작 줄이기」면 하지 않습니다. 글자 · 자리는 그대로라 누르는 곳은 바뀌지 않습니다. */
+  function logoPlay() {
+    try {
+      if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var h = document.documentElement; h.classList.remove('gl-play'); void h.offsetWidth; h.classList.add('gl-play');
+      clearTimeout(logoPlay.t); logoPlay.t = setTimeout(function () { h.classList.remove('gl-play'); }, 2200);
+    } catch (e) {}
   }
 
   /* ---------- 남은 돈 정리(2026-11-24 대표 지시 「수입과 지출에 차액이 있으면 나머지를 어떻게 할지 묻기 — 현금 · 투자 등. 그 뒤 지출이 생기면 현금에서 뺄지 묻고, 「다음부터 묻지 않기」 · 설정에서 바꾸기」) ----------

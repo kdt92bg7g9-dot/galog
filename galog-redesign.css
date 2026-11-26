@@ -316,6 +316,22 @@ html #view textarea#ingText{font-size:14px!important;line-height:1.65!important}
 /* 2026-11-26 대표: 홈 로고는 「家 | LOG」 글씨(먹색, 빨간 그림 파일 대신) */
 html[data-gl-home="1"] #svBtn .glogo .gl-nm{font-family:"Cormorant Garamond",Georgia,"Times New Roman",serif;font-size:24px;font-weight:600;letter-spacing:.04em}
 html[data-gl-home="1"] #svBtn .glogo .gl-dot{display:none}
+/* 홈 로고 움직임(2026-11-26 대표 「홈페이지에 가록 로고 애니메이션」) — ledger/parts/06-goal.js logoPlay 가 홈에 들어올 때 html 에 gl-play 를 잠깐 붙임. translate · scale · opacity 만 */
+#svBtn .gl-ka,#svBtn .gl-bar,#svBtn .gl-nm .gl-l{display:inline-block}
+#svBtn .gl-ka{position:relative}
+#svBtn .gl-ka::after{content:"";position:absolute;left:-.14em;right:-.14em;top:.02em;bottom:-.1em;border:2px solid var(--u-acc,#A8432F);border-radius:.2em;opacity:0;pointer-events:none}
+html.gl-play #svBtn .gl-ka{animation:glKa .6s cubic-bezier(.25,1.5,.45,1) .12s both}
+html.gl-play #svBtn .gl-ka::after{animation:glSeal .8s cubic-bezier(.2,.7,.3,1) .42s forwards}
+html.gl-play #svBtn .gl-bar{animation:glBar .38s cubic-bezier(.3,.8,.3,1) .62s both;transform-origin:50% 60%}
+html.gl-play #svBtn .gl-nm .gl-l{animation:glL .5s cubic-bezier(.2,.9,.25,1) both}
+html.gl-play #svBtn .gl-nm .gl-l:nth-child(1){animation-delay:.8s}
+html.gl-play #svBtn .gl-nm .gl-l:nth-child(2){animation-delay:.9s}
+html.gl-play #svBtn .gl-nm .gl-l:nth-child(3){animation-delay:1s}
+@keyframes glKa{0%{opacity:0;transform:scale(1.9) rotate(-10deg)}55%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes glSeal{0%{opacity:.85;transform:scale(.7)}100%{opacity:0;transform:scale(1.45)}}
+@keyframes glBar{0%{opacity:0;transform:scaleY(0)}100%{opacity:1;transform:none}}
+@keyframes glL{0%{opacity:0;transform:translateY(.5em)}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){html.gl-play #svBtn .gl-ka,html.gl-play #svBtn .gl-ka::after,html.gl-play #svBtn .gl-bar,html.gl-play #svBtn .gl-nm .gl-l{animation:none}}
 /* 2026-11-25 영어판: 긴 공간 이름에서 색 점이 눌려 사라지지 않게 */
 .spmode button i,.sf-petbar button i{flex:none}
 .spmode button{white-space:nowrap}

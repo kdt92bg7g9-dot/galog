@@ -1,3 +1,8 @@
+## v3.53.524 — Home logo animation · new icon (2026-11-26)
+
+- When you open Home, the “家 | LOG” logo appears like a stamp.
+- The sign-in screen and home-screen shortcut icons now match the app icon.
+
 ## v3.53.523 — Training log (2026-11-26)
 
 - Under Records › Living › Training, log what your pet practised — sit, stay, potty training and more — with time and result. Each skill shows its recent results as a bar.
