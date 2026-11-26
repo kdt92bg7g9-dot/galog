@@ -116,7 +116,7 @@ h1,h2,h3{margin:0;letter-spacing:-.035em}
 /* 끝 */
 .end{text-align:center;display:flex;flex-direction:column;align-items:center;gap:18px;padding-top:96px;padding-bottom:84px}
 .end img{height:58px}.end h2{font-size:clamp(30px,4vw,44px);font-weight:800;line-height:1.22}.end p{margin:0;color:var(--mid);font-size:15px;line-height:1.6}
-.stores{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.stores span{font-size:14px;font-weight:800;border:1.5px solid var(--ink);border-radius:12px;padding:8px 14px}
+.stores{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.stores a{position:relative;display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 16px 0 14px;border-radius:14px;background:var(--ink);color:var(--surf);text-decoration:none;cursor:default}.stores a.live{cursor:pointer}.stores a span{display:flex;flex-direction:column;align-items:flex-start;font-size:16px;font-weight:800;line-height:1.1}.stores a small{font-size:10px;font-weight:600;letter-spacing:.02em;opacity:.8}.stores a[aria-disabled]>svg,.stores a[aria-disabled]>span{opacity:.6}.stores .st-soon{position:absolute;top:-9px;right:-6px;font-style:normal;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--acc);color:var(--on)}.stores a[hidden],.stores .st-soon[hidden]{display:none}
 .foot{border-top:1px solid var(--hair);padding:26px 0 40px;font-size:14px;color:var(--mid)}.foot .in{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}.foot .ls{display:flex;gap:18px;flex-wrap:wrap}.foot a{text-decoration:none}
 /* 움직임 */
 .js .rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}.js .rv.on-v{opacity:1;transform:none}
@@ -280,9 +280,9 @@ h1,h2,h3{margin:0;letter-spacing:-.035em}
   <img src="/brand/datasmith-on-light.svg?v=a3cd412454" alt="가록 家 | LOG" width="170" height="58">
   <h2>오늘의 기록부터<br>시작해 보시길 바랍니다</h2>
   <a class="btn p" href="/login.html" data-cta style="font-size:18px;padding:0 34px">가록 시작하기</a>
-  <p>지금은 휴대폰 · PC 웹에서 쓸 수 있습니다. 앱도 곧 선보일 예정입니다.</p>
-  <div class="stores"><span>App Store</span><span>Google Play</span></div>
-  <p style="font-size:13px">앱 출시 일정은 바뀔 수 있습니다. 지금은 베타 기간이며 기능과 조건은 바뀔 수 있습니다.</p>
+  <p>지금은 휴대폰 · PC 웹에서 쓸 수 있습니다. 앱은 출시 예정입니다.</p>
+  <div class="stores"><a data-store="ios" aria-disabled="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><span><small>iPhone</small>App Store</span><em class="st-soon">출시 예정</em></a><a data-store="android" aria-disabled="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><span><small>Android</small>Google Play</span><em class="st-soon">출시 예정</em></a></div>
+  <p style="font-size:13px">앱 출시 일정은 바뀔 수 있으며, 출시되면 이 자리에서 바로 받으실 수 있습니다.</p>
 </section>
 </main>
 
@@ -325,5 +325,6 @@ h1,h2,h3{margin:0;letter-spacing:-.035em}
 (function () { try { var on = false; for (var i = 0; i < localStorage.length; i++) { if (/^sb-.*-auth-token$/.test(localStorage.key(i))) { on = true; break; } } if (!on) return;
   [].forEach.call(document.querySelectorAll('[data-cta]'), function (a) { a.setAttribute('href', '/'); a.textContent = a.classList.contains('go') ? '가록 열기' : '가록 열기'; }); } catch (e) {} })();
 </script>
+<script src="/galog-stores.js"></script>
 </body>
 </html>

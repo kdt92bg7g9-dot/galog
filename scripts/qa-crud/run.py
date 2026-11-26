@@ -1338,7 +1338,17 @@ def langfl(pg):
     ok(S, '로그인 화면 맨 위 한국어 · English', p2.evaluate("() => { var w = document.getElementById('ds-langfl'); return !!w && w.querySelectorAll('[data-ds-lang-to]').length === 2 && w.getBoundingClientRect().top < 60; }"))
     c2.close()
 
-RUN = {'langfl': langfl, 'homeprof': homeprof, 'pickbar': pickbar, 'ledger': ledger, 'senior': senior, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'ledger_thing': ledger_thing, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget, 'family': family, 'baby_std': baby_std, 'care_first': care_first, 'care_pick': care_pick, 'parent': parent, 'parent_sync': parent_sync, 'care_center': care_center}
+def stores(pg):
+    # 앱 장터 단추(2026-11-27 대표 「주소 나오면 바로 적용 · 지금은 출시 예정」): galog-stores.js 비었으면 출시 예정, 넣으면 링크
+    S = 'stores'
+    pg.goto('https://galog.kr/welcome.html', wait_until='commit'); pg.wait_for_timeout(2500)
+    ok(S, '두 단추 · 출시 예정 · 링크 없음', pg.evaluate("() => { var a = document.querySelectorAll('[data-store]'); return a.length === 2 && [].every.call(a, x => !x.getAttribute('href') && !x.querySelector('.st-soon').hidden); }"))
+    pg.evaluate("() => { GALOG_STORE.ios = 'https://apps.apple.com/kr/app/id000'; GALOG_STORE_PAINT(); }")
+    pg.wait_for_timeout(600)
+    pg.locator('.stores').scroll_into_view_if_needed(); pg.wait_for_timeout(1500); pg.evaluate("() => document.querySelectorAll('.rv').forEach(e => e.classList.add('on-v'))"); pg.wait_for_timeout(900); pg.screenshot(path='/tmp/stores.png')
+    ok(S, '주소를 넣으면 링크 · 출시 예정 사라짐', pg.evaluate("() => { var a = document.querySelector('[data-store=ios]'); return a.getAttribute('href') === 'https://apps.apple.com/kr/app/id000' && a.querySelector('.st-soon').hidden; }"))
+
+RUN = {'stores': stores, 'langfl': langfl, 'homeprof': homeprof, 'pickbar': pickbar, 'ledger': ledger, 'senior': senior, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'ledger_thing': ledger_thing, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget, 'family': family, 'baby_std': baby_std, 'care_first': care_first, 'care_pick': care_pick, 'parent': parent, 'parent_sync': parent_sync, 'care_center': care_center}
 FX_INIT = "\ntry { localStorage.setItem('ds.fx.v1', JSON.stringify({ cur: 'CHF', skip: 1 })); localStorage.setItem('ds.fx.rates.v1', JSON.stringify({ krw: { CHF: 1600 }, date: '2026-11-24', at: Date.now() })); } catch (e) {}"
 if __name__ == '__main__':
     which = sys.argv[1:] or list(RUN)
