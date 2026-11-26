@@ -7634,5 +7634,14 @@
  "수정하고 ": "Updated and added ",
  "개를 더 기록했습니다": " more",
  "훈련 ": "Saved ",
- "개를 한 번에 기록했습니다": " skills at once"
+ "개를 한 번에 기록했습니다": " skills at once",
+ "무엇을 기록할까요": "What would you like to record?",
+ "훈련 기록 창 열기": "Open training record",
+ " — 훈련을 골라 둠": " — skill picked",
+ " 메뉴에서 빼기\">×</button></span>": " remove from menu\">×</button></span>",
+ "<div class=\"tr-add\"><input class=\"input\" id=\"trName\" maxlength=\"20\" placeholder=\"새 훈련 이름(예: 빵 하면 눕기)\" value=\"\"><button type=\"button\" class=\"btn btn-line\" data-trn=\"1\">＋ 메뉴에 등록</button></div></div>": "<div class=\"tr-add\"><input class=\"input\" id=\"trName\" maxlength=\"20\" placeholder=\"New skill name (e.g. play dead)\" value=\"\"><button type=\"button\" class=\"btn btn-line\" data-trn=\"1\">+ Add to menu</button></div></div>",
+ "이미 있는 훈련이라 그 단추를 골랐습니다": "That skill already exists, so its button is picked",
+ "」을 메뉴에 등록했습니다": "” added to the menu",
+ "」을 메뉴에서 뺐습니다. 지난 기록은 그대로입니다": "” removed from the menu. Past records stay.",
+ "새 훈련 이름을 입력해 주시길 바랍니다": "Please type a name for the new skill"
 }

@@ -42,6 +42,7 @@
     [/\b(nails?\s*(trim\w*|clip\w*)?|trim(med)?\s+nails?)\b/i, K(' 발톱 ')],
     [/\b(ear\s+clean\w*|clean(ed)?\s+(his|her|their)?\s*ears?)\b/i, K(' 귀 청소 ')],
     [/\b(groom(er|ing|ed)?)\b/i, K(' 미용 ')],
+    [/\b(train(ed|ing)?|practic(e|ed|ing)\s+(sit|stay|down|tricks?))\b/i, K(' 훈련 ')],
     [/\b(vet(erinarian)?|animal\s+hospital)\b/i, K(' 동물병원 ')],
     [/\b(scratch(ed|es|ing)?)\b/i, K(' 긁음 ')],
     [/\b(lick(ed|s|ing)?)\b/i, K(' 핥음 ')],
@@ -226,7 +227,7 @@
     return t.replace(/\s+/g, ' ').replace(/^[\s,.\-:]+|[\s,.\-:]+$/g, '').trim();
   }
   var ACT_EN = { 'walk-start': 'Start walk timer', 'walk-stop': 'Finish walk', utest: 'Urine pH test', allergy: 'Add allergy', walk: 'Walk record', water: 'Water intake', meds: 'Medication', food: 'Food & treats', weight: 'Weight', poop: 'Bowel movement', pee: 'Urination',
-    view: 'Open history', vax: 'Vaccination', groom: 'Grooming', visit: 'Vet visit', outing: 'Outing', menu: 'Choose record type', behavior: 'Behavior record' };
+    view: 'Open history', vax: 'Vaccination', groom: 'Grooming', train: 'Training', visit: 'Vet visit', outing: 'Outing', menu: 'Choose record type', behavior: 'Behavior record' };
   var CAT_EN = { pet: 'Pets', cafe: 'Coffee & snacks', food: 'Food', transport: 'Transport', health: 'Health', leisure: 'Leisure', beauty: 'Clothing & beauty', housing: 'Housing & bills', living: 'Household', education: 'Education', event: 'Gifts', etc: 'Other',
     salary: 'Salary', allowance: 'Allowance', support: 'Benefits & allowances', finance: 'Interest & dividends', side: 'Other income', biz: 'Business income', bizexp: 'Business expense (personal funds)' };
   var EX_EN = {}; [['벤치', 'Bench press'], ['스쿼트', 'Squat'], ['데드', 'Deadlift'], ['풀업', 'Pull-up'], ['푸시업', 'Push-up'], ['런지', 'Lunge'], ['플랭크', 'Plank']].forEach(function (x) { EX_EN[K(x[0])] = x[1]; });

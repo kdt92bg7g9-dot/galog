@@ -187,6 +187,13 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
           if (a === 'view') { busy(false); fireA('data-act', 'route', qa.view || 'health'); note((qa.pet ? qa.pet + ' · ' : '') + '내역을 열었습니다. 줄을 누르면 수정하거나 삭제할 수 있습니다.'); return; }
           if (a === 'walk-start') { busy(false); fireA('data-act', 'walk-start'); return; }
           if (a === 'walk-stop') { busy(false); var wa = false; try { wa = !!S.walkActive; } catch (e) {} if (wa) fireA('data-act', 'walk-stop'); else { fireA('data-act', 'route', 'activity'); note('지금 시간을 재는 산책이 없습니다. 지난 산책은 「지난 산책 직접 입력」으로 적을 수 있습니다.'); } return; }
+          if (a === 'train' && window.PetTrain && PetTrain.open) {   /* 2026-11-27 「리즈 훈련 앉아 10분」 → 훈련 기록 창(훈련 · 시간을 채움, 저장은 이용자) */
+            busy(false); var tt = String(qa.t || ''), tk = '', tn = '';
+            try { (PetTrain.SK || []).forEach(function (x) { if (!tk && tt.indexOf(x[1]) >= 0) tk = x[0]; }); ((st && st.pet && st.pet.trainSk) || []).forEach(function (n) { if (!tk && !tn && tt.indexOf(n) >= 0) tn = n; }); } catch (e) {}
+            PetTrain.open(null, tk, tn);
+            var tm = /(\d+)\s*분/.exec(tt); if (tm) setTimeout(function () { var mi = document.getElementById('trMinIn'); if (mi) { setV(mi, tm[1]); } }, 200);
+            note('홈에서 입력한 내용: ' + qa.t + (tk || tn ? ' — 훈련을 골라 두었습니다.' : '')); return;
+          }
           if (a === 'utest') { busy(false); fireA('data-act', 'h-utest-add'); note('홈에서 입력한 내용: ' + qa.t); return; }
           if (a === 'allergy') { busy(false); fireA('data-act', 'route', 'profile'); setTimeout(function () { var ai = document.getElementById('customAllergy'); if (ai && qa.allergen) { setV(ai, String(qa.allergen).slice(0, 30)); try { ai.scrollIntoView({ block: 'center' }); ai.focus(); } catch (e) {} note('「' + qa.allergen + '」을 채웠습니다. 옆의 「추가」를 누르시길 바랍니다.'); } else note('프로필의 알레르기 칸에서 고르시길 바랍니다.'); }, 450); return; }
           if (a === 'walk') {   /* 「어제 보리 산책 30분」(2026-11-17): 지난 산책 직접 입력 창에 날짜·시간을 채웁니다(저장은 이용자가 누름) */

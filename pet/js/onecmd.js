@@ -61,6 +61,11 @@
     if (/약\s*(?:추가|등록|먹|줬|줌|먹임|먹였)|투약|복약|영양제\s*(?:추가|등록)/.test(body) && !vOpen) return ok(who + (/추가|등록/.test(body) ? '약 추가 창 열기' : '투약 화면 열기 — 「투약 완료」를 누르시길 바랍니다'), function () { sw(); later(function () { route('meds'); if (/추가|등록/.test(body)) setTimeout(function () { fire('data-act', 'med-add'); }, 300); }); });
     if (/병원|내원|진료|수술|검진/.test(body) && !vOpen) return ok(who + '내원 기록 입력 창 열기', function () { sw(); later(function () { route('visits'); setTimeout(function () { fire('data-act', 'add-visit'); }, 300); }); });
     if (/미용|목욕|양치|빗질|발톱|귀\s*청소|그루밍/.test(body) && !vOpen) return ok(who + '그루밍 화면 열기', function () { sw(); later(function () { route('groom'); }); });
+    if (/훈련|트레이닝|개인기/.test(body) && !vOpen && !/(?:기록|내역|목록)$/.test(body) && window.PetTrain) {   /* 2026-11-27 훈련 기록 창(고른 훈련 · 시간을 채움) */
+      var tk = '', tn = ''; (PetTrain.SK || []).forEach(function (x) { if (!tk && body.indexOf(x[1]) >= 0) tk = x[0]; }); ((s0.pet && s0.pet.trainSk) || []).forEach(function (x) { if (!tk && !tn && body.indexOf(x) >= 0) tn = x; });
+      var tmin = /(\d+)\s*분/.exec(body);
+      return ok(who + '훈련 기록 창 열기' + (tk || tn ? ' — 훈련을 골라 둠' : ''), function () { sw(); later(function () { PetTrain.open(null, tk, tn); if (tmin) setTimeout(function () { var mi = document.getElementById('trMinIn'); if (mi) { mi.value = tmin[1]; mi.dispatchEvent(new Event('input', { bubbles: true })); } }, 150); }); });
+    }
     if (/알레르기|알러지/.test(body) && vNew) { var al = body.replace(/알레르기|알러지|추가|등록|새로|넣기|적기|기록|하기|\s+/g, ' ').trim(); return ok(who + '알레르기 추가' + (al ? ' — 「' + al + '」' : ''), function () { sw(); later(function () { hand({ act: 'allergy', allergen: al }, t); }); }); }
     if (/(?:아이|반려동물|프로필|강아지|고양이)\s*(?:추가|등록|만들)|새\s*(?:아이|프로필|반려동물)/.test(body)) return ok('새 프로필 만들기 창 열기', function () { fire('data-act', 'pet-add'); });
     if (/프로필\s*(?:바꾸|고르|전환)|아이\s*(?:바꾸|고르)/.test(body)) return ok('프로필 고르기 창 열기', function () { fire('data-act', 'pet-picker'); });

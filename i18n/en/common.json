@@ -6241,5 +6241,9 @@
  "먹고 마시기": "Food · water",
  "훈련": "Training",
  "연습한 훈련과 결과 기록": "Training sessions and results",
- "<a class=\"cb-ic cb-lflip\" href=\"#\" data-ds-lang-flip aria-label=\"언어 바꾸기 · Language\"><span class=\"lf-en\">EN</span><span class=\"lf-kr\">KR</span></a>": "<a class=\"cb-ic cb-lflip\" href=\"#\" data-ds-lang-flip aria-label=\"Language\"><span class=\"lf-en\">EN</span><span class=\"lf-kr\">KR</span></a>"
+ "<a class=\"cb-ic cb-lflip\" href=\"#\" data-ds-lang-flip aria-label=\"언어 바꾸기 · Language\"><span class=\"lf-en\">EN</span><span class=\"lf-kr\">KR</span></a>": "<a class=\"cb-ic cb-lflip\" href=\"#\" data-ds-lang-flip aria-label=\"Language\"><span class=\"lf-en\">EN</span><span class=\"lf-kr\">KR</span></a>",
+ " — 훈련을 골라 두었습니다.": " — the skill is picked for you.",
+ "훈련 기록": "Training record",
+ "보리 훈련 앉아 10분": "Bori training sit 10 min",
+ "훈련 기록(고른 훈련 · 시간을 채움)": "Training record (fills in the skill and time)"
 }

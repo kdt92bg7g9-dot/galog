@@ -4795,24 +4795,35 @@ function actModal(id, after) {
       <button class="btn btn-primary" style="flex:1" data-act="save-act" data-v="${a ? esc(a.id) : ''}">저장</button></div>`);
 }
 
+/* 기록 유형 선택(2026-11-27 대표 「더 이쁘게 · 기록 탭(2번)처럼」): 기록 탭과 같은 묶음 · 색 동그라미 아이콘 알약(datasmith-fit.css .ds-ip*) */
+const QM = [
+  ['몸 · 건강', [
+    ['data-act="h-poop-add"', '대변', '#8A5A3C', 'M5 19c0-8 6-14 14-14 0 8-6 14-14 14zM5 19l7-7'],
+    ['data-act="h-pee-add"', '소변', '#2F6F8F', 'M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z'],
+    ['data-act="add-weight"', '체중', '#4F7A6A', 'M4 6h16v14H4zM8.5 11a3.5 3.5 0 0 1 7 0M12 11l1.5-2'],
+    ['data-act="route" data-v="meds"', '투약', '#8C4A5E', 'M10.5 3.5a5 5 0 0 1 7 7l-7 7a5 5 0 0 1-7-7zM7 10l7 7'],
+    ['data-act="add-vax"', '접종', '#A8432F', 'M18 3l3 3M16 5l3 3M14.5 6.5l3 3-9 9H5.5v-3zM9 12l3 3']]],
+  ['먹고 마시기', [
+    ['data-act="quick-add"', '급여', '#B7862C', 'M4 11h16a8 8 0 0 1-16 0zM9 7c0-1 1-2 2-2M13 7c0-1 1-2 2-2'],
+    ['data-act="route" data-v="scan"', '성분 분석', '#7A5BA8', 'M3 12s3-6 9-6 9 6 9 6-3 6-9 6-9-6-9-6zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z']]],
+  ['생활', [
+    ['data-act="walk-start"', '산책 시작', '#5F6E1E', 'M13 3.5a1.6 1.6 0 1 0 0 .01M10 21l2-6 3 3v3M8 11l4-3 3 3 3 1M12 8l-1 5'],
+    ['data-act="add-act"', '외부 활동', '#3C5A73', 'M12 21s-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5'],
+    ['data-bh="open"', '행동', '#7A5BA8', 'M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6'],
+    ['data-act="route" data-v="groom"', '그루밍', '#4F7A6A', 'M6 7a2.5 2.5 0 1 0 0 .01M6 17a2.5 2.5 0 1 0 0 .01M8 8l12 9M8 16l12-9'],
+    ['data-tr="add"', '훈련', '#B7862C', 'M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z']]]
+];
 function quickMenu() {
+  const pill = (x) => '<button type="button" class="ds-ip qm-b" ' + x[0] + '><span class="ds-ipi" style="background:' + x[2] + '"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + x[3] + '"/></svg></span>' + x[1] + '</button>';
   openSheet(`
     <div class="sheet-grab"></div>
-    <div class="sheet-head"><div class="t">기록 유형 선택</div><button class="icon-btn" style="margin-left:auto" data-act="close-sheet">✕</button></div>
-    <div class="sheet-body" style="padding-bottom:18px">
-      <div class="quick-grid">
-        <button class="qbtn" data-act="quick-add"><div class="t">급여</div><div class="d">사료·간식·수제</div></button>
-        <button class="qbtn" data-bh="open"><div class="t">행동</div><div class="d">긁기·핥기 · 부위</div></button>
-        <button class="qbtn" data-act="walk-start"><div class="t">산책 시작</div><div class="d">타이머 자동 기록</div></button>
-        <button class="qbtn" data-act="add-weight"><div class="t">체중</div><div class="d">kg · BCS</div></button>
-        <button class="qbtn" data-act="h-poop-add"><div class="t">대변</div><div class="d">형태 7단계 · 색상</div></button>
-        <button class="qbtn" data-act="h-pee-add"><div class="t">소변</div><div class="d">색상 · 상태 · pH</div></button>
-        <button class="qbtn" data-act="add-vax"><div class="t">접종</div><div class="d">사진 인식 · 직접 입력</div></button>
-        <button class="qbtn" data-act="add-act"><div class="t">외부 활동</div><div class="d">병원·미용·놀이터</div></button>
-        <button class="qbtn" data-act="route" data-v="scan"><div class="t">성분 분석</div><div class="d">알러지 위험도</div></button>
-      </div>
+    <div class="sheet-head"><div class="t">무엇을 기록할까요</div><button class="icon-btn" style="margin-left:auto" data-act="close-sheet" aria-label="닫기">✕</button></div>
+    <div class="sheet-body" style="padding-bottom:20px">
+      <div class="ds-ipm qm-grid" style="margin-top:2px">${QM.map(g => '<div class="ds-ipg"><div class="ds-ipg-h"><span>' + g[0] + '</span></div><div class="ds-ipr">' + g[1].map(pill).join('') + '</div></div>').join('')}</div>
     </div>`);
 }
+/* 이 창의 단추가 다른 창을 열지 않고 화면만 옮기면 창을 닫음 */
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('#sheet .qm-b'); if (!b) return; setTimeout(() => { const g = document.querySelector('#sheetIn .qm-grid'); if (g && $('#sheet').classList.contains('on')) closeSheet(); }, 0); });
 
 /* ---------- 이벤트 ---------- */
 document.addEventListener('click', (e) => {

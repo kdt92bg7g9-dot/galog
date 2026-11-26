@@ -1,3 +1,9 @@
+## v3.53.531 — Record picker and your own training menu (2026-11-27)
+
+- The pet “What would you like to record?” sheet now matches the Records tab and adds meds, grooming and training.
+- In training records, add a new skill to the menu so you can pick it next time.
+- Type “Bori training sit 10 min” in the one-line box to open a filled-in training record.
+
 ## v3.53.530 — Log several skills at once (2026-11-27)
 
 - In training records you can now pick several skills you practiced and save them in one go.

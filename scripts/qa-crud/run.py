@@ -938,6 +938,21 @@ def pet_medx(pg):
     pg.evaluate("() => document.querySelector('.md-row.md-x [data-act=med-undo]').click()"); pg.wait_for_timeout(600)
     ok(S, '취소 → 지움', pg.evaluate("() => S.medLogs.length === 0"))
 
+def pet_quickmenu(pg):
+    # 기록 유형 선택(2026-11-27 대표 「기록 탭처럼」): 묶음 3개 · 색 동그라미 알약 12개 · 누르면 그 창/화면 · 화면만 옮기면 창 닫힘
+    S = 'pet-기록유형'
+    pg.goto('https://galog.kr/pet/', wait_until='commit'); pg.wait_for_timeout(3500)
+    pg.evaluate("() => { startSession({ id: 'u-demo', email: 'demo@example.com' }); S.route = 'home'; render(); }"); pg.wait_for_timeout(1200); clean(pg)
+    pg.evaluate("() => { S.pet = Object.assign(S.pet || {}, { name: '보리', species: 'dog' }); var o = document.getElementById('onb'); if (o) o.className = 'onb'; quickMenu(); }"); pg.wait_for_timeout(500)
+    ok(S, '묶음 3개 · 알약 12개 · 색 아이콘', pg.evaluate("() => document.querySelectorAll('#sheet .ds-ipg').length === 3 && document.querySelectorAll('#sheet .qm-b').length === 12 && document.querySelectorAll('#sheet .qm-b .ds-ipi svg').length === 12"))
+    pg.wait_for_timeout(400); pg.locator('#sheet').screenshot(path='/tmp/qm.png')
+    pg.evaluate("() => [].filter.call(document.querySelectorAll('#sheet .qm-b'), function (b) { return /성분 분석/.test(b.textContent); })[0].click()"); pg.wait_for_timeout(400)
+    ok(S, '화면만 옮기는 단추 → 창 닫힘 · 성분 분석', pg.evaluate("() => S.route === 'scan' && !document.getElementById('sheet').classList.contains('on')"))
+    pg.evaluate("() => { S.route = 'home'; render(); quickMenu(); }"); pg.wait_for_timeout(300)
+    pg.evaluate("() => [].filter.call(document.querySelectorAll('#sheet .qm-b'), function (b) { return /체중/.test(b.textContent); })[0].click()"); pg.wait_for_timeout(400)
+    ok(S, '창을 여는 단추 → 체중 기록 창', pg.evaluate("() => document.getElementById('modal').classList.contains('on')"))
+    pg.evaluate("() => { try { closeModal(); } catch (e) {} }")
+
 def pet_train(pg):
     # 훈련 기록(2026-11-26): 고르기 · 결과 · 시간 → 저장(기기에도) · 훈련별 카드 · 줄 누르면 수정 · 직접 입력 · 삭제 두 번
     S = 'pet-훈련'
@@ -971,6 +986,20 @@ def pet_train(pg):
     ok(S, '삭제 한 번 → 아직 안 지움', pg.evaluate("() => S.trains.length === 2"))
     pg.evaluate("() => document.querySelector('[data-tr=del]').click()"); pg.wait_for_timeout(500)
     ok(S, '두 번 → 삭제', pg.evaluate("() => S.trains.length === 1"))
+    # 내 훈련 메뉴 등록(2026-11-27 대표 「메뉴 등록 가능하게」) · 한 줄 기록 「훈련 앉아 10분」
+    pg.evaluate("() => document.querySelector('#view [data-tr=add]').click()"); pg.wait_for_timeout(400)
+    pg.fill('#trName', '(예시) 빵 하면 눕기2'); pg.evaluate("() => document.querySelector('[data-trn]').click()"); pg.wait_for_timeout(200)
+    ok(S, '「메뉴에 등록」 → 단추가 생기고 골라짐', pg.evaluate("() => { var b = document.querySelector('#trSk .tr-pc.on[data-trc=\"(예시) 빵 하면 눕기2\"]'); return !!b && (S.pet.trainSk || []).indexOf('(예시) 빵 하면 눕기2') >= 0 && !document.getElementById('trName').value; }"))
+    pg.evaluate("() => { document.querySelector('[data-trr=ok]').click(); document.querySelector('[data-tr=save]').click(); }"); pg.wait_for_timeout(600)
+    ok(S, '등록한 훈련으로 저장', pg.evaluate("() => S.trains.some(function (r) { return r.skillName === '(예시) 빵 하면 눕기2' && r.result === 'ok'; })"))
+    pg.evaluate("() => document.querySelector('#view [data-tr=add]').click()"); pg.wait_for_timeout(400)
+    ok(S, '다음에 열어도 내 훈련 단추가 그대로', pg.evaluate("() => !!document.querySelector('#trSk [data-trc=\"(예시) 빵 하면 눕기2\"]')"))
+    pg.evaluate("() => document.querySelector('#trSk [data-trx=\"(예시) 빵 하면 눕기2\"]').click()"); pg.wait_for_timeout(200)
+    ok(S, '× → 메뉴에서만 빠지고 기록은 그대로', pg.evaluate("() => !document.querySelector('#trSk [data-trc=\"(예시) 빵 하면 눕기2\"]') && (S.pet.trainSk || []).indexOf('(예시) 빵 하면 눕기2') < 0 && S.trains.some(function (r) { return r.skillName === '(예시) 빵 하면 눕기2'; })"))
+    pg.evaluate("() => { try { closeModal(); } catch (e) {} }"); pg.wait_for_timeout(200)
+    pg.evaluate("() => window.DS_LOCAL_CMD('훈련 앉아 10분')"); pg.wait_for_timeout(500)
+    ok(S, '한 줄 「훈련 앉아 10분」 → 훈련 창 · 앉아 · 10분', pg.evaluate("() => !!document.querySelector('#trSk [data-trk=sit].on') && (document.getElementById('trMinIn') || {}).value === '10'"))
+    pg.evaluate("() => { try { closeModal(); } catch (e) {} }")
     ok(S, '조합 분석 FIELDS 에 훈련', pg.evaluate("() => { var B = PetInsight.build(); return !!B && Object.keys(B.days).some(function (k) { return B.days[k].f.train; }); }"))
 
 def pet_trash(pg):
@@ -1011,7 +1040,7 @@ def ledger_lock(pg):
     pg.evaluate("() => document.querySelector('[data-lkset=th][data-v=light]').click()"); pg.wait_for_timeout(600)
     ok(S, '「밝게」 기억 · 저장 단추', pg.evaluate("() => JSON.parse(localStorage.getItem('semteo.lockcal')).th === 'light' && !!document.querySelector('[data-lksave]')"))
 
-RUN = {'ledger': ledger, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_train': pet_train, 'pet_trash': pet_trash, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget}
+RUN = {'ledger': ledger, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget}
 FX_INIT = "\ntry { localStorage.setItem('ds.fx.v1', JSON.stringify({ cur: 'CHF', skip: 1 })); localStorage.setItem('ds.fx.rates.v1', JSON.stringify({ krw: { CHF: 1600 }, date: '2026-11-24', at: Date.now() })); } catch (e) {}"
 if __name__ == '__main__':
     which = sys.argv[1:] or list(RUN)
