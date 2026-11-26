@@ -79,6 +79,13 @@
     document.documentElement.setAttribute('data-ds-hub', '1'); paint(tab, '', true);
   }
 
+  /* 그림 알약 아이콘 · 기록 묶음(2026-11-26 대표 메뉴 시안 「B」) */
+  var PICO = { health: ['#A8432F', 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'], excreta: ['#8A5A3C', 'M5 19c0-8 6-14 14-14 0 8-6 14-14 14zM5 19l7-7'], visits: ['#3C5A73', 'M4 20V9l8-5 8 5v11zM12 10v6M9 13h6'],
+    activity: ['#5F6E1E', 'M13 3.5a1.6 1.6 0 1 0 0 .01M10 21l2-6 3 3v3M8 11l4-3 3 3 3 1M12 8l-1 5'], log: ['#B7862C', 'M4 11h16a8 8 0 0 1-16 0zM9 7c0-1 1-2 2-2M13 7c0-1 1-2 2-2'], behavior: ['#7A5BA8', 'M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6'],
+    water: ['#2F6F8F', 'M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z'], meds: ['#8C4A5E', 'M10.5 3.5a5 5 0 0 1 7 7l-7 7a5 5 0 0 1-7-7zM7 10l7 7'], groom: ['#4F7A6A', 'M6 7a2.5 2.5 0 1 0 0 .01M6 17a2.5 2.5 0 1 0 0 .01M8 8l12 9M8 16l12-9'],
+    bulk: ['#6E655B', 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5'], report: ['#A8432F', 'M5 20V10M12 20V4M19 20v-7'], scan: ['#7A5BA8', 'M3 12s3-6 9-6 9 6 9 6-3 6-9 6-9-6-9-6zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'], food: ['#B7862C', 'M4 11h16a8 8 0 0 1-16 0zM9 7c0-1 1-2 2-2M13 7c0-1 1-2 2-2'],
+    profile: ['#3C5A73', 'M8 9.5a1.5 1.5 0 1 0 0 .01M16 9.5a1.5 1.5 0 1 0 0 .01M5 13a1.5 1.5 0 1 0 0 .01M19 13a1.5 1.5 0 1 0 0 .01M12 14c-3 0-5 2.5-5 4.5 0 1 1 1.5 2 1.5h6c1 0 2-.5 2-1.5 0-2-2-4.5-5-4.5z'], share: ['#5F6E1E', 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM17 11a3 3 0 1 0 0-6M3 20c0-3 3-5 6-5s6 2 6 5M15 15c3 0 6 2 6 5'] };
+  var PGRP = [['몸 · 건강', ['health', 'visits', 'meds', 'excreta']], ['먹고 마시기', ['log', 'water']], ['생활', ['activity', 'behavior', 'groom']]];
   function listOf(tab) { return tab === 'rep' && REG.repL ? REG.repL : tab === 'set' && REG.setL ? REG.setL : REG[tab]; }
   function paint(tab, sub, hub) {
     var bar = document.getElementById('ds-tabs'); if (!bar) return;
@@ -87,7 +94,15 @@
     if (cr) cr.remove();
     /* 돌봄(2026-11-19 대표 지시 「장부처럼 보기 좋게」): 관리 · 입력은 카드 목록 대신 위쪽 알약 줄 + 바로 첫 화면(장부의 「가계부 기록 · 고정비 · 자산」과 같은 모양) */
     if (SVC === 'pet' && sub && !hub && (tab === 'input' || tab === 'manage' || ((tab === 'rep' || tab === 'set') && REG.repL))) {
-      var row = el('<div id="ds-crumb" class="ds-chiprow" role="tablist">' + listOf(tab).map(function (it) { return '<button type="button" role="tab" data-chip="' + esc(it[0]) + '" class="' + (it[1] === sub ? 'on' : '') + '" aria-selected="' + (it[1] === sub) + '">' + esc(it[1]) + '</button>'; }).join('') + '</div>');
+      /* 2026-11-26 대표 메뉴 시안 「B」: 색 동그라미 아이콘 알약, 기록 탭은 몸 · 건강 / 먹고 마시기 / 생활 묶음 + 일괄 관리는 오른쪽 위 작은 단추(datasmith-fit.css .ds-ip*) */
+      var pill = function (it) { var ic = PICO[it[0]] || ['#6E655B', 'M5 12h14']; return '<button type="button" role="tab" data-chip="' + esc(it[0]) + '" class="ds-ip' + (it[1] === sub ? ' on' : '') + '" aria-selected="' + (it[1] === sub) + '"><span class="ds-ipi" style="background:' + ic[0] + '"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + ic[1] + '"/></svg></span>' + esc(it[1]) + '</button>'; };
+      var L0 = listOf(tab), byK = {}; L0.forEach(function (it) { byK[it[0]] = it; });
+      var inner = tab === 'manage' ? PGRP.map(function (g, gi) {
+          var its = g[1].map(function (k) { return byK[k]; }).filter(Boolean); if (!its.length) return '';
+          return '<div class="ds-ipg"><div class="ds-ipg-h"><span>' + g[0] + '</span>' + (gi === 0 && byK.bulk ? '<button type="button" data-chip="bulk"' + (byK.bulk[1] === sub ? ' aria-current="true"' : '') + '><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></svg>' + esc(byK.bulk[1]) + '</button>' : '') + '</div><div class="ds-ipr">' + its.map(pill).join('') + '</div></div>';
+        }).join('') + (function () { var used = {}; PGRP.forEach(function (g) { g[1].forEach(function (k) { used[k] = 1; }); }); used.bulk = 1; var rest = L0.filter(function (it) { return !used[it[0]]; }); return rest.length ? '<div class="ds-ipg"><div class="ds-ipr">' + rest.map(pill).join('') + '</div></div>' : ''; })()
+        : '<div class="ds-ipg"><div class="ds-ipr">' + L0.map(pill).join('') + '</div></div>';
+      var row = el('<div id="ds-crumb" class="ds-chiprow ds-ipm" role="tablist">' + inner + '</div>');
       row.addEventListener('click', function (e) { var b = e.target.closest('[data-chip]'); if (b) go(b.getAttribute('data-chip')); });
       bar.parentNode.insertBefore(row, bar.nextSibling);
       try { var on = row.querySelector('.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e2) {}

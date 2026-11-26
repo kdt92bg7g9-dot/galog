@@ -857,5 +857,6 @@
  "\" data-ds-new=\"2026-11-26\" style=\"font-size:12.5px\">받았습니다</button>": "\" data-ds-new=\"2026-11-26\" style=\"font-size:12.5px\">Done</button>",
  "영유아 건강검진 ": "Infant health checkup ",
  "먼저 기록장을 만들어 주시길 바랍니다. 「": "Please create a record book first. You can log “",
- "」은 그 뒤에 다시 기록하시면 됩니다": "” again after that"
+ "」은 그 뒤에 다시 기록하시면 됩니다": "” again after that",
+ "<div class=\"ds-ipm bb-sub\"><div class=\"ds-ipr\" role=\"group\" aria-label=\"관리 메뉴\">": "<div class=\"ds-ipm bb-sub\"><div class=\"ds-ipr\" role=\"group\" aria-label=\"Records menu\">"
 }

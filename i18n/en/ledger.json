@@ -2592,5 +2592,6 @@
  "그루밍": "Grooming",
  "맞춤 케어": "Custom care",
  "반려동물 ": "Pet ",
- "오늘 할 일 ": "To-do today: "
+ "오늘 할 일 ": "To-do today: ",
+ "<div class=\"ds-ipm\"><div class=\"ds-ipr\" role=\"group\" aria-label=\"기록 메뉴\">": "<div class=\"ds-ipm\"><div class=\"ds-ipr\" role=\"group\" aria-label=\"Records menu\">"
 }

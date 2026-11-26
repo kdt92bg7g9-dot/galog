@@ -7,8 +7,12 @@
   var nameIn = function (arr, k) { for (var i = 0; i < arr.length; i++) if (arr[i][0] === k) return arr[i][1]; return k || ''; };
   function mtabs() {
     var list = (MT[S.sp] || []).slice(); if (!list.some(function (t) { return t[0] === S.mtab; })) S.mtab = list[0] && list[0][0];
-    return '<div class="chips">' + list.map(function (t) { return '<button type="button" data-mtab="' + t[0] + '"' + (t[0] === S.mtab ? ' class="on"' : '') + '>' + t[1] + '</button>'; }).join('') + '</div>';
+    /* 2026-11-26 대표 메뉴 시안 「B」(반려동물 · 육아와 같은 그림 알약 — datasmith-fit.css .ds-ip) */
+    return '<div class="ds-ipm"><div class="ds-ipr" role="group" aria-label="기록 메뉴">' + list.map(function (t) { return ipill(t[0], t[1], t[0] === S.mtab, 'data-mtab="' + t[0] + '"'); }).join('') + '</div></div>';
   }
+  var IPI = { book: ['#A8432F', 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11'], fixed: ['#3C5A73', 'M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4'], asset: ['#5F6E1E', 'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8'],
+    biz: ['#B7862C', 'M5 20V10M12 20V4M19 20v-7'], give: ['#8C4A5E', 'M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-2-4-6-3-6-1s4 1 6 1c2 0 6 1 6-1s-4-3-6 1'] };
+  function ipill(k, label, on, attr) { var ic = IPI[k] || ['#6E655B', 'M5 12h14']; return '<button type="button" class="ds-ip' + (on ? ' on' : '') + '" ' + attr + ' aria-pressed="' + !!on + '"><span class="ds-ipi" style="background:' + ic[0] + '"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + ic[1] + '"/></svg></span>' + label + '</button>'; }
   /* ---------- 지출 자세히(2026-11-20 대표 지시 「저거 누르면 상세 필터링해서 볼 수 있게」) ----------
      · 내 지출 · 가족 지출 카드를 누르면 열림. 달 · 사람(가족) · 분류 · 고정비 포함 · 검색 · 정렬로 걸러 봅니다.
      · 읽기만 합니다. 내 기록 줄을 누르면 그 기록 창(수정 · 삭제)이 열립니다. 가족 기록은 보기만. */

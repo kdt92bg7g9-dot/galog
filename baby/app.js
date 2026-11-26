@@ -399,10 +399,14 @@
       + '<div class="card" style="gap:8px"><div class="row"><b style="font-size:15px">일기</b><button type="button" class="lnk" data-q="diary">+ 일기</button></div><span class="sub">초음파 사진 · 처음 느낀 태동 같은 순간을 남겨 보시길 바랍니다.</span>' + evs('diary').slice(0, 10).map(row).join('') + '</div>';
   }
   /* 관리: 상위 이름 「관리」 아래 기록 종류별로 나눕니다(아기 — 기록 · 건강 · 성장 · 타임라인 / 예비 엄마 — 기록 · 몸 상태 · 진료 · 타임라인) */
+  var IPI = { log: ['#8C4A5E', 'M7 4h10v16H7zM10 8h4M10 12h4M10 16h2'], health: ['#A8432F', 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'], grow: ['#5F6E1E', 'M5 20V10M12 20V4M19 20v-7'],
+    album: ['#3C5A73', 'M4 5h16v14H4zM8 13l3-3 3 3 2-2 4 4'], body: ['#B7862C', 'M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10zM9 12h6'], visit: ['#2F6F8F', 'M4 20V9l8-5 8 5v11zM12 10v6M9 13h6'] };
+  function ipill(k, label, on, attr) { var ic = IPI[k] || ['#6E655B', 'M5 12h14']; return '<button type="button" class="ds-ip' + (on ? ' on' : '') + '" ' + attr + ' aria-pressed="' + !!on + '"><span class="ds-ipi" style="background:' + ic[0] + '"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + ic[1] + '"/></svg></span>' + label + '</button>'; }
   function vManage(k) {
     var L = k.kind === 'preg' ? [['log', '전체 기록'], ['body', '몸 상태'], ['visit', '진료'], ['album', '타임라인 · 수첩']] : [['log', '전체 기록'], ['health', '건강'], ['grow', '성장'], ['album', '타임라인 · 수첩']];
     if (!L.some(function (x) { return x[0] === S.sub; })) S.sub = 'log';
-    var bar = '<div class="chips bb-sub" role="group" aria-label="관리 메뉴">' + L.map(function (x) { return '<button type="button" data-sub="' + x[0] + '"' + (S.sub === x[0] ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + x[1] + '</button>'; }).join('') + '</div>';
+    /* 2026-11-26 대표 메뉴 시안 「B」(장부 · 반려동물과 같은 그림 알약 — datasmith-fit.css .ds-ip) */
+    var bar = '<div class="ds-ipm bb-sub"><div class="ds-ipr" role="group" aria-label="관리 메뉴">' + L.map(function (x) { return ipill(x[0], x[1], S.sub === x[0], 'data-sub="' + x[0] + '"'); }).join('') + '</div></div>';
     var m = S.sub === 'album' ? vAlbum() : S.sub === 'health' ? vHealth() : S.sub === 'grow' ? vGrow() : S.sub === 'body' ? vBody() : S.sub === 'visit' ? vVisit() : vLog();
     return bar + m;
   }

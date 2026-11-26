@@ -74,3 +74,19 @@ details.dsq>summary::before{width:12px;height:12px}
 .dsq-f{display:flex;gap:8px;margin-top:18px}
 .dsq-r{flex:1;min-height:50px;border-radius:14px;border:1px solid var(--u-hair2,rgba(31,27,22,.18));background:var(--u-surf,#FBF8F2);color:var(--u-ink,#1F1B16);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 .dsq-ok{flex:2;min-height:50px;border-radius:14px;border:0;background:var(--u-acc,#A8432F);color:var(--u-on,#fff);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+/* 그림 알약 메뉴(2026-11-26 대표 메뉴 시안 「B」 — 장부 · 반려동물 · 육아 공통): 색 동그라미 아이콘 + 이름, 고른 것은 먹색으로 꽉 채움, 묶음 이름은 작은 회색 글씨 */
+.ds-ipm{display:flex;flex-direction:column;gap:10px;margin:14px 0 6px}
+.ds-ipg{display:flex;flex-direction:column;gap:6px}
+.ds-ipg-h{display:flex;align-items:center;justify-content:space-between;min-height:28px;font-size:12.5px;font-weight:800;color:var(--u-mid,#6E655B)}
+.ds-ipg-h button{border:0;background:none;color:var(--u-acc,#A8432F);font:inherit;font-size:12.5px;font-weight:800;min-height:36px;padding:0 2px;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+.ds-ipr{display:flex;flex-wrap:wrap;gap:8px}
+.ds-ip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 6px;border-radius:999px;border:1.5px solid var(--u-hair2,rgba(127,127,127,.3));background:var(--u-surf,#fff);color:var(--u-ink,#2B2622);font:inherit;font-size:14px;font-weight:700;cursor:pointer;flex:none}
+.ds-ip .ds-ipi{width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.ds-ip .ds-ipi svg{width:16px;height:16px}
+.ds-ip.on{background:var(--u-ink,#2B2622);border-color:var(--u-ink,#2B2622);color:var(--u-surf,#fff);font-weight:800}
+.ds-ip:focus-visible{outline:2px solid var(--u-acc,#A8432F);outline-offset:2px}
+.ds-chiprow.ds-ipm{flex-direction:column;flex-wrap:nowrap;justify-content:flex-start;gap:10px}
+.ds-chiprow.ds-ipm .ds-ipr{justify-content:flex-start}
+.ds-chiprow.ds-ipm button.ds-ip{min-height:44px;padding:0 14px 0 6px;border-radius:999px;border:1.5px solid var(--u-hair2,rgba(127,127,127,.3));background:var(--u-surf,#fff);color:var(--u-ink,#2B2622);font-size:14px;font-weight:700;justify-content:flex-start}
+.ds-chiprow.ds-ipm button.ds-ip.on{background:var(--u-ink,#2B2622);border-color:var(--u-ink,#2B2622);color:var(--u-surf,#fff);font-weight:800}
+.ds-chiprow.ds-ipm .ds-ipg-h button{min-height:36px;padding:0 2px;border:0;border-radius:0;background:none;color:var(--u-acc,#A8432F);font-size:12.5px;font-weight:800}
