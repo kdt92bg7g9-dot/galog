@@ -883,7 +883,7 @@ function viewBehavior() {
   </div>
   ${B.quickRow()}
   ${B.homeCard()}
-  <div class="row" style="gap:10px;margin-top:14px;flex-wrap:wrap"><button class="btn btn-line" data-bh="history">전체 기록 보기</button><button class="btn btn-line" data-act="route" data-v="log">급여 기록으로 가기</button></div>`;
+  <div class="row" style="gap:10px;margin-top:14px;flex-wrap:wrap"><button class="btn btn-line" data-bh="history">전체 기록 보기 ›</button></div>`;
 }
 function viewLog() {
   const all = logsOfDay(selDay);
@@ -2417,8 +2417,8 @@ function viewVisits() {
   </div>
 
   <div class="stat4" style="margin-bottom:16px">
-    <div class="s"><div class="k">올해 내원</div><div class="v">${thisYear.length}<small>회</small></div><div class="d">${y}년</div></div>
-    <div class="s"><div class="k">올해 진료비</div><div class="v">${cost.toLocaleString()}<small>원</small></div><div class="d">기록한 금액 합계</div></div>
+    <div class="s"><div class="k">올해 내원</div><div class="v">${thisYear.length}<small>회</small></div></div>
+    <div class="s"><div class="k">올해 진료비</div><div class="v">${cost.toLocaleString()}<small>원</small></div></div>
     <div class="s"><div class="k">최근 내원</div><div class="v" style="font-size:15px">${last ? esc(last.date || '—') : '—'}</div><div class="d">${last ? esc(last.hospital || '') : '기록 없음'}</div></div>
   </div>
 
@@ -2443,17 +2443,14 @@ function viewVisits() {
     ${list.length ? list.map(v => `
       <div class="visit-row ${VISIT_SEL.has(v.id) ? 'sel' : ''}">
         <label class="vcheck-wrap"><input type="checkbox" class="vcheck" data-act="visit-check" data-v="${v.id}" ${VISIT_SEL.has(v.id) ? 'checked' : ''}><span></span></label>
-        <div class="vr-date"><b>${esc((v.date || '').replace(/-/g, '.'))}</b><span>${esc(v.hospital || '병원')}</span></div>
-        <div class="vr-main">
+        <div class="vr-date" data-act="edit-visit" data-v="${v.id}" style="cursor:pointer"><b>${esc((v.date || '').replace(/-/g, '.'))}</b><span>${esc(v.hospital || '병원')}</span></div>
+        <div class="vr-main" data-act="edit-visit" data-v="${v.id}" style="cursor:pointer">
           <div class="vr-t">${esc(v.reason || '진료')}${v.diagnosis ? ` <span class="tag n" style="margin-left:4px">${esc(v.diagnosis)}</span>` : ''}</div>
           ${v.note ? `<div class="vr-n">${esc(v.note)}</div>` : ''}
         </div>
         <div class="vr-cost mono">${v.cost ? Number(v.cost).toLocaleString() + '원' : '—'}</div>
-        <div class="visit-acts">
-          <button class="wk-btn" data-act="edit-visit" data-v="${v.id}">수정</button>
-          <button class="wk-btn del" data-act="visit-del" data-v="${v.id}">삭제</button>
-        </div>
-      </div>`).join('') : `<div class="empty"><div class="ic">＋</div><p>아직 내원 기록이 없습니다.<br>병원에 다녀오면 진료 이유와 처방을 남겨 두시길 바랍니다.</p></div>`}
+        <div class="visit-acts"><button class="wk-btn" data-act="edit-visit" data-v="${v.id}" aria-label="${esc(v.reason || '진료')} 열기 · 수정 · 삭제" style="min-width:40px">›</button></div>
+      </div>`).join('') : `<div class="empty"><div class="ic">＋</div><p>아직 내원 기록이 없습니다.</p></div>`}
   </div>`;
 }
 

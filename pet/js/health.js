@@ -367,7 +367,7 @@ window.DS_PET_HEALTH = (function () {
     </div></span></div>
     <div class="row" style="justify-content:space-between;align-items:center;margin:0 2px 6px"><label class="h-check"><input type="checkbox" id="hSelAll" data-act="h-sel-all"> 전체 선택</label>
       <span class="row" style="gap:10px"><button class="linkbtn" data-act="b-open" data-v="poops">대변 일괄 관리</button><button class="linkbtn" data-act="b-open" data-v="pees">소변 일괄 관리</button></span></div>
-    <div class="card h-list">${merged.length ? `<div class="h-rows">${merged.map(x => rowHtml(x.k, x.r, true)).join('')}</div>` : '<div class="h-empty">이 기간의 기록이 없습니다. 위 단추로 첫 기록을 남기시길 바랍니다.</div>'}</div>`;
+    <div class="card h-list">${merged.length ? `<div class="h-rows">${merged.map(x => rowHtml(x.k, x.r, true)).join('')}</div>` : '<div class="h-empty">기록 없음</div>'}</div>`;
   }
   function rowHtml(kind, r, selOn) {
     const d = dt(r.ts);

@@ -1,3 +1,8 @@
+## v3.53.515 — Less text on pet screens (2026-11-26)
+
+- Long explanations on the water, food, medicine, vet and behavior screens moved behind a ? next to each title, leaving numbers and buttons up front.
+- Tap a vet record to edit or delete it.
+
 ## v3.53.514 — Clearer ingredient check (2026-11-26)
 
 - The ingredient check now shows “My foods” and “New list” separately. You can save a newly checked list as a food right from the result.

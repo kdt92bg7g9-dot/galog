@@ -158,7 +158,7 @@
     var week = ev.filter(function (e) { return Date.now() - new Date(e.ts) < 7 * DAY; });
     var h = '<div class="sec-head"><h2 data-fold-label="행동 분석">행동 기록 · 알러지 분석</h2><span class="rule"></span><span class="side"><button class="linkbtn" data-bh="open">＋ 행동 기록</button></span></div><div class="card" style="padding:16px 18px">' + (cycleRow() ? cycleRow().replace('margin-top:10px', 'margin:0 0 12px') : '');
     if (!ev.length) {
-      return h + '<div class="empty" style="padding:18px"><p>긁거나 핥는 모습을 보면 버튼 한 번으로 시간을 남겨 두시길 바랍니다.<br>급여 기록과 함께 보고 어떤 성분이 의심되는지 알려 드립니다.</p>' +
+      return h + '<div class="empty" style="padding:18px"><p>보이면 단추 한 번으로 남기시길 바랍니다.</p>' +
         '<button class="btn btn-primary btn-sm" style="margin-top:10px" data-bh="open">행동 기록하기</button></div></div>';
     }
     var byKind = {}; week.forEach(function (e) { byKind[e.kind] = (byKind[e.kind] || 0) + 1; });

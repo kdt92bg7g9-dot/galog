@@ -99,8 +99,8 @@ window.DS_PET_MEDS = (function () {
     var nx = ''; if (!left) {   /* 시각을 맞춰 다음 투약이 자정을 넘긴 경우에도 다음 시각이 보이게(2026-11-19 대표 지적 「하루 2번인데 1번으로 계산」) */
       var tsl = slotsOn(addDays(day, 1)); if (tsl.length) nx = '<small class="md-next">' + '다음 투약 · 내일 ' + tLabel(tsl[0].t) + '</small>';
     }
-    return head + '<div class="card md-card"><div class="md-sum">' + (left ? '오늘 남은 투약 <b>' + left + '</b>번' : '오늘 정한 투약을 모두 마쳤습니다') + nx + '</div>' + rows
-      + '<p class="md-note">약과 양은 수의사 처방대로 입력해 주시길 바랍니다. 함께 쓰는 보호자가 누르면 누가 몇 시에 투약했는지 여기에 보입니다.</p></div>';
+    return head + '<div class="card md-card"><div class="md-sum">' + (left ? '오늘 남은 투약 <b style="font-size:28px;line-height:1;margin:0 2px;color:var(--u-acc,#A8432F)">' + left + '</b>번' : '오늘 투약을 모두 마쳤습니다') + nx + '</div>' + rows
+      + '</div>';
   }
 
   /* ---------- 건강 보고서 구역 ---------- */
@@ -111,7 +111,7 @@ window.DS_PET_MEDS = (function () {
       return '<div class="md-rep"><b>' + esc(m.name) + '</b> <span class="md-st">' + (activeOn(m, dayKey()) ? '먹이는 중' : '끝냄') + '</span><div class="tiny">지금: ' + esc(m.dose || '-') + ' · ' + (m.times || []).map(tLabel).join(', ') + (m.start ? ' · ' + m.start + ' 시작' : '') + (m.end ? ' · ' + m.end + ' 끝' : '') + '</div>' + (hist ? '<ul class="md-hist">' + hist + '</ul>' : '') + '</div>';
     }).join('');
     return '<div class="sec-head" style="margin-top:22px"><h2>투약</h2><span class="rule"></span></div><div class="card md-card"><div class="md-sum">' + (a.exp ? '최근 ' + n + '일 투약 <b>' + a.given + '/' + a.exp + '</b>회 · ' + a.pct + '%' : '아직 투약 기록이 없습니다') + '</div>' + rows
-      + '<p class="md-note">먹인 비율과 바뀐 내역은 기록을 바탕으로 한 참고용이며, 약의 효과나 양을 판단하지 않습니다. 약을 바꾸거나 끊을 때는 수의사와 상담하시길 바랍니다.</p></div>';
+      + '<p class="md-note">참고용이며 약의 효과나 양을 판단하지 않습니다.</p></div>';
   }
 
   /* ---------- 약 추가·수정 ---------- */
