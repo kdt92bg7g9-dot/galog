@@ -1,3 +1,7 @@
+## v3.53.503 — Tidier “Also save to” fields (2026-11-26)
+
+- In pet records, the medicine name and weight fields under “Also save to” no longer spill outside the card.
+
 ## v3.53.502 — More add-at-once (2026-11-26)
 
 - When adding a new pet food, you can also save the cost (Ledger) and when to buy again (Calendar).
