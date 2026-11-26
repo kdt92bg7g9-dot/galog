@@ -1,3 +1,7 @@
+## v3.53.509 — Check your saved foods (2026-11-26)
+
+- In the ingredient check, tap a saved food to compare it with your pet’s allergies right away. The result shows which food it is based on.
+
 ## v3.53.508 — New tab icon (2026-11-26)
 
 - The browser tab icon now shows the new 家 logo.

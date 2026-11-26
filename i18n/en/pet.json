@@ -7152,5 +7152,12 @@
  "사료 정보": "food info",
  "<li><b>2026년 12월 16일부터</b>는 가록 앱에서 위치를 「항상 허용」하시면 다른 앱으로 옮기거나 화면이 꺼져도 코스를 이어서 기록합니다(개인정보 처리방침 개정 · 경로는 그대로 이 기기에만).</li>": "<li><b>From December 16, 2026</b>, if you set location to \"Always Allow\" in the Galog app, your route keeps recording even when you switch apps or the screen turns off (Privacy Policy update · the route still stays on this device only).</li>",
  "2026년 12월 16일부터는 허용하시면 다른 앱으로 옮기거나 화면이 꺼져도 코스를 이어서 기록합니다(개인정보 처리방침 개정).": "From December 16, 2026, if you allow it, your route keeps recording even when you switch apps or the screen turns off (Privacy Policy update).",
- " 12월 16일부터는 허용하시면 이어서 기록합니다.": " From December 16, if you allow it, recording continues."
+ " 12월 16일부터는 허용하시면 이어서 기록합니다.": " From December 16, if you allow it, recording continues.",
+ "예시 성분표": "Sample list",
+ "직접 넣은 성분표": "List you entered",
+ "<div class=\"scan-foods\"><div class=\"scf-h\"><b>내 사료로 분석</b><span>누르면 ${esc(S.pet.name)}의 알러지와 바로 비교합니다</span></div><div class=\"scf-l\">": "<div class=\"scan-foods\"><div class=\"scf-h\"><b>Check my foods</b><span>Tap one to compare it with ${esc(S.pet.name)}'s allergies</span></div><div class=\"scf-l\">",
+ "<small>원재료 없음</small>": "<small>No ingredients</small>",
+ "사료 ": "Food ",
+ "이 사료에는 원재료가 저장돼 있지 않습니다. 봉투의 원재료를 붙여 넣고 분석하시길 바랍니다": "No ingredients are saved for this food. Paste the ingredients from the bag and check again.",
+ "${scanText.split(/[,，、\\n]/).filter(s => s.trim()).length}개 항목": "${scanText.split(/[,，、\\n]/).filter(s => s.trim()).length} items"
 }

@@ -142,6 +142,14 @@ def pet(pg):
     pg.fill('#ql-name', '(시험) 새 사료'); pg.fill('#ql-amt', '20'); pg.click('[data-act="save-log"]'); pg.wait_for_timeout(900)
     ok(S, '같은 사료를 이름만으로 다시 기록 · 원재료를 다시 넣지 않아도 남음', pg.evaluate("() => S.logs.filter(function (l) { return l.name === '(시험) 새 사료' && /닭고기/.test(l.ingredients || ''); }).length === 2"))
 
+    # 성분 분석: 저장한 사료를 누르면 그 사료 기준으로 분석하고 결과 위에 사료 이름(2026-11-26)
+    pg.evaluate("() => { try { closeSheet(); closeModal(); } catch (e) {} S.route = 'scan'; render(); paintScan(); }"); pg.wait_for_timeout(500)
+    pg.evaluate("() => { var f = (S.foods || []).filter(function (x) { return x.name === '(시험) 새 사료'; })[0]; var b = f && document.querySelector('.scf-c[data-v=\"' + f.id + '\"]'); if (b) b.click(); }"); pg.wait_for_timeout(500)
+    ok(S, '성분 분석 · 저장한 사료를 누르면 그 사료 기준', pg.evaluate("() => { var e = document.querySelector('.scan-src'); return !!e && /[(]시험[)] 새 사료/.test(e.innerText) && /닭고기/.test((document.getElementById('ingText') || {}).value || '') && !!document.querySelector('.scf-c.on'); }"), pg.evaluate("() => ((document.querySelector('.scan-src') || {}).innerText || 'none')"))
+    pg.evaluate("() => { window.scrollTo(0, 0); var e = document.querySelector('.scan-foods'); e && e.scrollIntoView({ block: 'start' }); }"); pg.wait_for_timeout(200); pg.screenshot(path='/tmp/scanfood.png')
+    pg.evaluate("() => { var e = document.querySelector('.scan-src'); e && e.scrollIntoView({ block: 'start' }); }"); pg.wait_for_timeout(200); pg.screenshot(path='/tmp/scanfood2.png')
+    pg.evaluate("() => { S.route = 'home'; render(); }"); pg.wait_for_timeout(300)
+
     # 먼저 남긴 급여 기록을 「사료로 등록」(이름의 1.3kg → 총중량 1,300g, 같은 이름 기록 칼로리 계산)(2026-11-23)
     pg.evaluate("() => { try { closeSheet(); } catch (e) {} logSheet({}); }"); pg.wait_for_timeout(600)
     pg.fill('#ql-name', '(시험) 봉투 사료 1.3kg'); pg.fill('#ql-amt', '30'); pg.evaluate("() => { var u = document.getElementById('ql-unit'); if (u) u.value = 'g'; }"); pg.click('[data-act="save-log"]'); pg.wait_for_timeout(900)

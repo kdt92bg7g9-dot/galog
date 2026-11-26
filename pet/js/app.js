@@ -1213,6 +1213,20 @@ function quickSave(name, type, amount, unit, ingredients, brand) {
 const SAMPLE = '옥수수전분,가수분해닭고기(닭간),가수분해닭고기,피칸껍질,분말셀룰로오스,아마씨,건조사탕무박,천연착향료(가수분해닭고기향),대두유,건조감귤박,제이인산칼슘,젖산,코코넛오일,어유,탄산칼슘,크랜베리,글리세릴모노스테아레이트,DL-메치오닌,염화칼륨,가공소금,비타민류합제(비타민E,비타민C),L-트립토판,염화콜린,미량광물질류합제(황산제일철,산화아연),산화마그네슘,d-토코페롤(혼합형),천연착향료,베타카로틴';
 let scanState = null;
 let scanText = SAMPLE;
+let scanFoodId = null;   /* 저장한 사료를 눌러 분석한 경우 그 사료(2026-11-26 대표 「어떤 사료 기준인지 안 보인다 · 저장한 사료를 눌러 분석」) */
+function scanFoods() { return (S.foods || []).filter(f => f && String(f.name || '').trim()); }
+function scanSrcLabel() {
+  const f = scanFoodId && scanFoods().find(x => x.id === scanFoodId);
+  if (f && String(f.ingredients || '').trim() === String(scanText || '').trim()) return { food: f, t: f.name };
+  return { food: null, t: String(scanText || '').trim() === SAMPLE.trim() ? '예시 성분표' : '직접 넣은 성분표' };
+}
+function scanFoodsHTML() {
+  const fs = scanFoods(); if (!fs.length) return '';
+  const cur = scanSrcLabel().food;
+  return `<div class="scan-foods"><div class="scf-h"><b>내 사료로 분석</b><span>누르면 ${esc(S.pet.name)}의 알러지와 바로 비교합니다</span></div><div class="scf-l">`
+    + fs.map(f => { const has = !!String(f.ingredients || '').trim(); return '<button type="button" class="scf-c' + (cur && cur.id === f.id ? ' on' : '') + (has ? '' : ' no') + '" data-act="scan-food" data-v="' + esc(f.id) + '">' + esc(f.name) + (has ? '' : '<small>원재료 없음</small>') + '</button>'; }).join('')
+    + '</div></div>';
+}
 
 let SCAN_FOCUS = null;
 function focusAliases(name) {
@@ -1266,6 +1280,7 @@ function viewScan() {
   <div class="scan-grid">
     <div>
       <div class="card card-pad" style="padding:16px">
+        ${scanFoodsHTML()}
         <div class="scan-guide">
           <div class="sg-h"><b>사진으로 성분표 읽기</b><span>3단계</span></div>
           <ol class="sg-steps">
@@ -1285,7 +1300,7 @@ function viewScan() {
           <div class="paste-foot">
             <span class="mono" id="ingCount">${scanText.length}자</span>
             <span class="mono" style="color:var(--line-2)">|</span>
-            <span class="mono">${scanText.split(/[,，、\n]/).filter(s => s.trim()).length}개 항목</span>
+            <span class="mono" id="ingItems">${scanText.split(/[,，、\n]/).filter(s => s.trim()).length}개 항목</span>
             <div style="margin-left:auto;display:flex;gap:6px">
               <button class="btn btn-line btn-sm" data-act="sample">예시</button>
               <button class="btn btn-line btn-sm" data-act="clear">삭제</button>
@@ -1383,7 +1398,7 @@ function scanResultHTML(res, text) {
   <div class="card fade-in" style="overflow:hidden">
     <div style="padding:20px 22px 18px;border-bottom:1px solid var(--line)">
       <div class="row" style="justify-content:space-between;align-items:flex-start">
-        <div class="eyebrow">분석 결과 · ${res.total}개 항목</div>
+        <div><div class="eyebrow">분석 결과 · ${res.total}개 항목</div><div class="scan-src">${scanSrcLabel().food ? '사료 ' : ''}<b>${esc(scanSrcLabel().t)}</b> 기준</div></div>
         <div class="row" style="gap:6px">
           <span class="tag ${res.pct >= 70 ? 'r' : res.pct >= 40 ? 'a' : res.pct >= 15 ? 'a' : 'g'}">${lv.label}</span>
         </div>
@@ -1466,7 +1481,7 @@ function runScan(text, silent) {
   scanState = res;
   const box = $('#scanResult');
   if (box) box.innerHTML = scanResultHTML(res, src);
-  S.scans.push({ ts: new Date().toISOString(), pct: res.pct, hits: res.hits.length, title: res.hits.length ? res.hits[0].label + ' 외 ' + (res.hits.length - 1) + '개' : '일치 없음' });
+  S.scans.push({ ts: new Date().toISOString(), pct: res.pct, hits: res.hits.length, food: scanSrcLabel().food ? scanSrcLabel().t : '', title: (scanSrcLabel().food ? scanSrcLabel().t + ' · ' : '') + (res.hits.length ? res.hits[0].label + ' 외 ' + (res.hits.length - 1) + '개' : '일치 없음') });
   S.scans = S.scans.slice(-8);
   save(); renderRail();
   if (!silent) toast(res.pct >= 40 ? `위험도 ${res.pct}%(참고용) · 먹이기 전에 수의사와 상의해 보시길 바랍니다` : `성분표를 확인했습니다 · 위험도 ${res.pct}%`, res.pct >= 40 ? 'sig' : '');
@@ -3067,7 +3082,16 @@ document.addEventListener('click', (e) => {
       const b = $('#scanResult'); if (b) b.innerHTML = `<div class="card"><div class="empty"><div class="ic">⌫</div><p>성분표를 붙여넣고 <b>분석하기</b>를 눌러 주시길 바랍니다.</p></div></div>`;
       break;
     }
-    case 'use-scan': logSheet({ ingredients: scanText, type: '사료', name: '' }); break;
+    case 'use-scan': { const sf = scanSrcLabel().food; logSheet({ ingredients: scanText, type: '사료', name: sf ? sf.name : '' }); break; }
+    case 'scan-food': {
+      const f = scanFoods().find(x => x.id === v); if (!f) break;
+      const ing = String(f.ingredients || '').trim();
+      if (!ing) { toast('이 사료에는 원재료가 저장돼 있지 않습니다. 봉투의 원재료를 붙여 넣고 분석하시길 바랍니다'); const t = $('#ingText'); if (t) { t.value = ''; scanText = ''; t.focus(); } scanFoodId = null; break; }
+      scanFoodId = f.id; scanText = ing; const t = $('#ingText'); if (t) { t.value = ing; t.dispatchEvent(new Event('input', { bubbles: true })); } scanState = null;
+      document.querySelectorAll('.scf-c').forEach(b => b.classList.toggle('on', b.getAttribute('data-v') === f.id));
+      runScan(ing); const rb = $('#scanResult'); if (rb) rb.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      break;
+    }
     case 'scan-advice': {
       S.route = 'community'; render(); askAdvice();
       break;
@@ -3411,6 +3435,7 @@ document.addEventListener('input', (e) => {
     scanText = e.target.value;
     const c = $('#ingCount');
     if (c) c.textContent = `${scanText.length}자`;
+    const ci = $('#ingItems'); if (ci) ci.textContent = `${scanText.split(/[,，、\n]/).filter(s => s.trim()).length}개 항목`;
   }
   if (e.target.classList && e.target.classList.contains('plan-in')) {
     const btn = $('[data-act="submit-answer"]');
