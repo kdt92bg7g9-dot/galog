@@ -1328,7 +1328,17 @@ def homeprof(pg):
     ok(S, '부모님만 → 부모님 크게 · 건강 수첩 위쪽', pg.evaluate("() => [].map.call(document.querySelectorAll('.gl-svc button b'), b => b.textContent).join(',') === '부모님' && (() => { var L = [].map.call(document.querySelectorAll('#view [data-fold-label]'), e => e.style.display === 'none' ? '' : e.getAttribute('data-fold-label')).filter(Boolean); return L.indexOf('가족 건강 수첩') >= 0 && L.indexOf('가족 건강 수첩') < L.indexOf('달력'); })()"))
     pg.screenshot(path='/tmp/hp_parent.png', full_page=True)
 
-RUN = {'homeprof': homeprof, 'pickbar': pickbar, 'ledger': ledger, 'senior': senior, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'ledger_thing': ledger_thing, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget, 'family': family, 'baby_std': baby_std, 'care_first': care_first, 'care_pick': care_pick, 'parent': parent, 'parent_sync': parent_sync, 'care_center': care_center}
+def langfl(pg):
+    # 머리줄 없는 화면(로그인)에도 맨 위 한국어 · English(2026-11-27 대표 「인스타로 들어가면 영어 — 상단에서 바꿀 수 있게」) — 로그인 안 한 새 창
+    S = 'langfl'
+    c2 = pg.context.browser.new_context(viewport={'width': 390, 'height': 844}, locale='en-US', service_workers='block'); c2.route('**/*', handler)
+    p2 = c2.new_page(); p2.add_init_script("try { localStorage.setItem('ds-lang-pick', 'kr'); } catch (e) {}")
+    p2.goto('https://galog.kr/login.html', wait_until='commit'); p2.wait_for_timeout(3500)
+    p2.screenshot(path='/tmp/langfl.png')
+    ok(S, '로그인 화면 맨 위 한국어 · English', p2.evaluate("() => { var w = document.getElementById('ds-langfl'); return !!w && w.querySelectorAll('[data-ds-lang-to]').length === 2 && w.getBoundingClientRect().top < 60; }"))
+    c2.close()
+
+RUN = {'langfl': langfl, 'homeprof': homeprof, 'pickbar': pickbar, 'ledger': ledger, 'senior': senior, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'ledger_thing': ledger_thing, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget, 'family': family, 'baby_std': baby_std, 'care_first': care_first, 'care_pick': care_pick, 'parent': parent, 'parent_sync': parent_sync, 'care_center': care_center}
 FX_INIT = "\ntry { localStorage.setItem('ds.fx.v1', JSON.stringify({ cur: 'CHF', skip: 1 })); localStorage.setItem('ds.fx.rates.v1', JSON.stringify({ krw: { CHF: 1600 }, date: '2026-11-24', at: Date.now() })); } catch (e) {}"
 if __name__ == '__main__':
     which = sys.argv[1:] or list(RUN)

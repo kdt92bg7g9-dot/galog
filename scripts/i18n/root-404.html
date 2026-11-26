@@ -41,8 +41,9 @@
   var EN_OPEN = /*__EN_OPEN__*/false;   /* 영어판 닫힘(2026-11-16): /en/… 으로 들어오면 같은 한국어 화면으로 */
   if (!EN_OPEN) { pref = 'kr'; if (/^\/en(\/|$)/.test(p)) return go('/kr' + (p.replace(/^\/en/, '') || '/')); }
   if (pref !== 'kr' && pref !== 'en') {
-    var bl = (navigator.languages && navigator.languages[0]) || navigator.language || '';
-    pref = !bl ? 'kr' : (/^ko\b/i.test(bl) ? 'kr' : 'en');
+    var bls = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || '']).filter(Boolean), tz0 = '';
+    try { tz0 = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    pref = !bls.length || bls.some(function (x) { return /^ko\b/i.test(x); }) || /^Asia\/Seoul$/.test(tz0) ? 'kr' : 'en';   /* 인스타그램 앱 안 브라우저 대비(2026-11-27) */
   }
 
   m = p.match(/^\/(kr|en)(\/.*)?$/);

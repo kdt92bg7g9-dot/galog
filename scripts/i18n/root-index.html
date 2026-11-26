@@ -20,8 +20,9 @@
   } catch (e) {}
   if (lang !== 'kr' && lang !== 'en') {
     var ls = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || '']).filter(Boolean);
-    if (ls.length) lang = /^ko\b/i.test(ls[0]) ? 'kr' : 'en';
-    else { var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {} lang = /^Asia\/Seoul$/.test(tz) ? 'kr' : 'en'; }
+    /* 인스타그램 · 페이스북 앱 안 브라우저는 휴대폰이 한국어여도 영어로 알려 주는 일이 있어, 언어 목록 어디에든 한국어가 있거나 한국 시간대이면 한국어로(2026-11-27 대표) */
+    var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    lang = ls.some(function (x) { return /^ko\b/i.test(x); }) || /^Asia\/Seoul$/.test(tz) ? 'kr' : 'en';
   }
   location.replace('/' + lang + '/' + location.search + location.hash);
 })();

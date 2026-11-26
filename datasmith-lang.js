@@ -134,6 +134,20 @@
     document.head.appendChild(st); document.body.appendChild(w);
     w.addEventListener('click', function (e) { var b = e.target.closest('[data-la]'); if (!b) return; var to = b.getAttribute('data-la'); w.remove(); window.DS_switchLang(to); });
   }
+  /* 머리줄이 없는 화면(로그인 · 소개 등)에도 맨 위 오른쪽에 한국어 · English 고르기(2026-11-27 대표 「인스타로 들어가면 영어로 켜짐 — 상단에서 바꿀 수 있게」) */
+  function floatSw() {
+    if (!EN_OPEN || document.getElementById('ds-langfl')) return;
+    var p = location.pathname.replace(/^\/(kr|en)(?=\/|$)/, '');
+    if (/^\/(admin-|app-auth)/.test(p)) return;
+    var vis = [].some.call(document.querySelectorAll('[data-ds-lang-flip],[data-ds-lang-to]'), function (el) { return el.offsetParent !== null; });
+    if (vis) return;
+    var w = document.createElement('div'); w.id = 'ds-langfl'; w.setAttribute('role', 'group'); w.setAttribute('aria-label', 'Language');
+    w.innerHTML = '<a href="#" data-ds-lang-to="kr" lang="ko"' + (cur === 'kr' ? ' aria-current="true"' : '') + '>\ud55c\uad6d\uc5b4</a><a href="#" data-ds-lang-to="en" lang="en"' + (cur === 'en' ? ' aria-current="true"' : '') + '>English</a>';
+    var st = document.createElement('style');
+    st.textContent = '#ds-langfl{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:2147483600;display:flex;padding:3px;border-radius:999px;background:var(--u-surf,#fffdf8);border:1px solid var(--u-hair2,rgba(0,0,0,.18));box-shadow:0 6px 16px -10px rgba(0,0,0,.35)}#ds-langfl a{display:grid!important;place-items:center;min-height:34px;padding:0 12px;border-radius:999px;font:700 13px/1 Pretendard,system-ui,sans-serif;color:var(--u-mid,#6b6359);text-decoration:none}#ds-langfl a[aria-current]{background:var(--u-ink,#1d1b17);color:var(--u-surf,#fffdf8)}';
+    document.head.appendChild(st); document.body.appendChild(w);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(floatSw, 400); }); else setTimeout(floatSw, 400);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(askOnce, 600); }); else setTimeout(askOnce, 600);
   mark();
   var raf = 0;

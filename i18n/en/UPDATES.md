@@ -1,3 +1,8 @@
+## v3.53.544 — Language switch · Parent reminders in the notification center (2026-11-27)
+
+- Screens without a header, such as sign-in, now have a Korean · English switch at the top right. If your phone uses Korean or a Korean time zone, the site opens in Korean.
+- If you save parent records to your account, medication times and next-day appointments are also sent to the notification center.
+
 ## v3.53.543 — Today tailored to your family · Edit home (2026-11-27)
 
 - The first time you open Today, we ask who you care for (partner, child, pet, parents, grandchildren) and feature those services at the top.

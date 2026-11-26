@@ -1,3 +1,8 @@
+## v3.53.544 (2026-11-27, 대표 「인스타로 들어가면 영어로 켜짐 — 상단에서 한 · 영 설정」 「실행해」)
+- datasmith-lang.js floatSw: 머리줄 한 · 영 단추가 안 보이는 화면에 맨 위 오른쪽 「한국어 · English」(관리자 · 앱 로그인 중간 화면 제외).
+- 처음 언어 짐작(root-index · root-404): 첫 번째 언어만 보던 것을 → 언어 목록 어디든 한국어가 있거나 Asia/Seoul 시간대면 한국어(인스타그램 앱 안 브라우저가 en-US 로 알려 주는 경우).
+- sql/1258 운영 적용(대표 「실행해」): ds_parent_med_due_notifications · 예약 작업 ds-parent-med-due 5분마다 확인. qa-crud langfl.
+
 ## v3.53.543 (2026-11-27, 대표 「처음 1회 가족 구성을 물어 홈 구성을 다르게 · 강강약약 · 나중에 변경」 「홈도 대시보드 편집처럼 직접 편집」)
 - datasmith-homeprof.js(DS_HOMEPROF): 처음 「오늘」에서 한 번(이 기기 — ds.home.prof) 다섯 가지 중 여러 개 고르기(살림 부부 · 아이 엄마 아빠 · 반려동물 보호자 · 부모님 돌보는 자녀 · 손주 둔 조부모). 서비스 칸은 고른 것만 크게(1 · 2 · 3칸 모양), 나머지 「다른 서비스」 작은 줄(차례 그대로). 카드 순서 · 숨김을 계산해 ds.dashedit.home 에 저장(layout — 16가지 조합 + 조부모, 조부모는 큰 글씨 보기 선택). 「나중에」는 지금 구성 그대로.
 - datasmith-dashedit.js: 「오늘」도 홈 편집(저장 칸 home, 이름 「홈 편집」, 맨 아래 「우리 가족 구성」 단추). ledger render 가 #view data-ldv · DS_LEDGER_RERENDER 를 남김.
