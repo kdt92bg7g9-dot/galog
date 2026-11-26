@@ -1,3 +1,8 @@
+## v3.53.517 — Pet health checkup summary (2026-11-26)
+
+- Paste a checkup report to see blood, urine, physical and imaging results sorted by group, with high and low marked by the report's own reference ranges.
+- See points alongside weight, walk, water and stool records, and how far you are from the walk and weight goals set with your vet. It is a reference record, not a diagnosis.
+
 ## v3.53.516 — Less text on pet reports and settings (2026-11-26)
 
 - Long explanations on Ingredient check, Bulk tools, Sharing and the health report are now folded or behind a ?.

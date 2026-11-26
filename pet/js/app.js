@@ -212,7 +212,7 @@ function allergyBoard() {
 }
 
 /* ---------- 멀티 프로필 ---------- */
-const PET_KEYS = ['logs','walks','acts','poops','pees','utests','vax','weights','posts','members','checks','care','scans','visits','waters','behaviors','meds','medLogs','grooms','signs'];
+const PET_KEYS = ['logs','walks','acts','poops','pees','utests','vax','weights','posts','members','checks','care','scans','visits','waters','behaviors','meds','medLogs','grooms','signs','checkups'];
 function ensurePets() {
   if (!Array.isArray(S.pets)) S.pets = [];
   if (!S.pets.length) {
@@ -556,7 +556,7 @@ function render() {
   if (S.route === 'today') v.innerHTML = viewToday();
   else if (S.route === 'health') v.innerHTML = (window.PetSoft && PetSoft.grToday ? PetSoft.grToday() : '') + viewHealth();   /* 2026-11-25 리디자인: 기록 탭 첫 화면 맨 위에 오늘 요약 · 타임라인 */
   else if (S.route === 'excreta') v.innerHTML = window.DS_PET_HEALTH ? window.DS_PET_HEALTH.viewExcreta() : '';
-  else if (S.route === 'report') v.innerHTML = (window.PetSoft && PetSoft.grReport ? PetSoft.grReport() : '') + (window.DS_PET_HEALTH ? window.DS_PET_HEALTH.viewReport() : '') + (window.DS_PET_MEDS ? window.DS_PET_MEDS.reportHtml(30) : '');
+  else if (S.route === 'report') v.innerHTML = (window.PetSoft && PetSoft.grReport ? PetSoft.grReport() : '') + (window.PetCheckup ? PetCheckup.card() : '') + (window.DS_PET_HEALTH ? window.DS_PET_HEALTH.viewReport() : '') + (window.DS_PET_MEDS ? window.DS_PET_MEDS.reportHtml(30) : '');
   else if (S.route === 'visits') v.innerHTML = viewVisits();
   else if (S.route === 'activity') v.innerHTML = viewActivity();
   else if (S.route === 'share') v.innerHTML = viewShare();
@@ -2130,7 +2130,7 @@ function addVisitTombstones(items) {
 
 function mergeShared(mine, owner) {
   /* 함께 쓰기 — 주 보호자 스냅샷(owner)을 기준으로 내 기록(mine)을 id 기반 무손실 유니온 병합 */
-  const LISTS = ['logs', 'walks', 'acts', 'poops', 'pees', 'utests', 'vax', 'weights', 'waters', 'foods', 'scans', 'posts', 'behaviors', 'meds', 'medLogs', 'grooms', 'signs'];
+  const LISTS = ['logs', 'walks', 'acts', 'poops', 'pees', 'utests', 'vax', 'weights', 'waters', 'foods', 'scans', 'posts', 'behaviors', 'meds', 'medLogs', 'grooms', 'signs', 'checkups'];
   const cp = (o) => JSON.parse(JSON.stringify(o || {}));
   const next = cp(owner);
   LISTS.forEach(k => {
@@ -2162,7 +2162,7 @@ function mergeShared(mine, owner) {
    - 기록마다 수정 시각(_u)을 남기고, 지운 기록은 삭제표시(S.tomb)로 남겨 되살아나지 않게 합니다.
    - 서버 함수(sql/990)가 없거나 연결된 보호자가 없으면 아무 일도 하지 않습니다.
    ========================================================= */
-const HH_LISTS = ['logs', 'walks', 'acts', 'poops', 'pees', 'utests', 'vax', 'weights', 'posts', 'scans', 'visits', 'waters', 'behaviors', 'meds', 'medLogs', 'grooms', 'signs'];
+const HH_LISTS = ['logs', 'walks', 'acts', 'poops', 'pees', 'utests', 'vax', 'weights', 'posts', 'scans', 'visits', 'waters', 'behaviors', 'meds', 'medLogs', 'grooms', 'signs', 'checkups'];
 const HH_OBJS = ['care', 'checks'];
 let HH_SIG = null;
 const hhClone = (o) => JSON.parse(JSON.stringify(o));
@@ -2409,6 +2409,7 @@ function viewVisits() {
 
   <div class="visit-add" data-ds-new="2026-11-23" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px">
     <button class="btn btn-primary btn-sm" data-act="add-visit">＋ 내원 기록</button>
+    <button class="btn btn-line btn-sm" data-ck="add" data-ds-new="2026-11-26">＋ 종합검진 결과</button>
     <button class="btn btn-line btn-sm" data-act="visits-bulk">검사지·기록 붙여넣기</button>
   </div>
   <div class="sec-head"><h2>내원 기록</h2><span class="rule"></span><span class="side">${list.length}건${VISIT_FILTER ? ' · 필터 적용' : ''} · 최신순</span></div>

@@ -1255,5 +1255,20 @@
  "오늘 지출 · 반려동물 · 육아 · 일정 숫자와 다가오는 일, 달력을 한 화면에 모아 봅니다. 한 줄 기록으로 장부 · 반려동물 · 육아를 한곳에서 기록합니다.": "See today's spending, pet care, baby care and schedule numbers, upcoming items and the calendar on one screen. Log spending, pet care and baby care in one line from the same place.",
  "「한 줄 기록」 칸에 「점심 9,000」 · 「밥 40g」 · 「분유 120」처럼 입력하고 「기록」을 누릅니다. 장부는 이 화면에서, 반려동물 · 육아는 그 화면에서 칸을 채운 창이 열립니다. 저장은 창에서 직접 누릅니다.": "Type something like “Lunch 9,000”, “Food 40g” or “Formula 120” in the One-line entry box and tap “Log”. Spending opens here, while pet care and baby care open a filled-in form on their own screen. You tap save in the form yourself.",
  "새로 붙여 넣은 성분표는 결과 아래 「사료로 등록하기」로 저장하면 「내 사료로 분석」에 늘 보입니다.": "Save a newly pasted list with “Save as food” under the result, and it will always appear in “Check my foods”.",
- "「사진으로 성분표 읽기 ›」를 눌러 「문구 복사」를 누르고, 원재료 사진과 함께 AI에 보냅니다.": "Tap “Read the label from a photo ›”, tap “Copy text”, and send it to an AI tool with a photo of the ingredients."
+ "「사진으로 성분표 읽기 ›」를 눌러 「문구 복사」를 누르고, 원재료 사진과 함께 AI에 보냅니다.": "Tap “Read the label from a photo ›”, tap “Copy text”, and send it to an AI tool with a photo of the ingredients.",
+ "종합검진 결과": "Health checkup results",
+ "결과지의 혈액 · 소변 · 신체 · 영상 검사를 붙여 넣으면 묶음별로 정리하고, 결과지에 적힌 참고 범위로 높음 · 낮음을 표시합니다. 지난 검진과 견주고 몸무게 · 산책 · 물 · 배변 기록과 함께 볼 점을 보여 줍니다. 진단이 아닙니다.": "Paste blood, urine, physical and imaging results from the report to see them sorted by group, with high and low marked using the report's own reference ranges. Compare with past checkups and see points alongside weight, walk, water and stool records. Not a diagnosis.",
+ "동물병원에서 건강검진 결과지를 받았을 때 씁니다.": "Use it when you get a checkup report from the vet.",
+ "「통계 › 건강 보고서」의 「＋ 결과 넣기」를 누릅니다.": "Tap “＋ Add results” in “Reports › Health report”.",
+ "「사진 · PDF로 옮기기 ›」를 눌러 「문구 복사」 뒤 결과지와 함께 AI 도구에 보냅니다.": "Tap “Copy from a photo · PDF ›”, then “Copy text”, and send it to an AI tool with the report.",
+ "답을 「결과 붙여 넣기」 칸에 붙여 넣고, 읽은 항목을 확인한 뒤 「저장」을 누릅니다.": "Paste the answer into “Paste results”, check the items read, and tap “Save”.",
+ "「기록과 함께 본 점」에 수의사와 정한 하루 산책 · 목표 몸무게를 넣으면 남은 양을 셉니다.": "In “Seen with your records”, enter the daily walk and goal weight set with your vet to see what's left.",
+ "검사일": "Test date",
+ "결과지의 검사 날짜": "The test date on the report",
+ "「항목 | 결과 | 단위 | 참고 범위 | 판정」 한 줄씩": "One “Item | Result | Unit | Reference range | Flag” per line",
+ "수의사 소견": "Vet's notes",
+ "범위가 안 보입니다": "The range doesn't show",
+ "결과지에 참고 범위가 없는 항목은 값만 보여 드립니다.": "Items without a reference range on the report show the value only.",
+ "처음 보는 이름입니다": "An unfamiliar name",
+ "사전에 없는 이름도 그대로 저장하고 「기타」에 둡니다.": "Names not in the dictionary are saved as is under “Other”."
 }

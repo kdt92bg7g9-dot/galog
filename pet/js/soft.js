@@ -248,6 +248,7 @@ window.PetSoft = (function () {
       ['data-act="add-walk"', 'pen', '지난 산책 입력', '시간 · 거리 직접'],
       ['data-ws="open"', 'alert', '산책 중 특이사항', '절음 · 주워 먹음'],
       ['data-act="h-utest-add"', 'ph', '소변 pH 검사', '시험지 · 기기 값'],
+      ['data-ck="add" data-ds-new="2026-11-26"', 'chart', '종합검진 결과', '결과지 붙여 넣기'],
       ['data-act="allergy-newver"', 'shield', '알러지 검사 결과', '새 검사 등록'],
       ['data-act="route" data-v="bulk"', 'spark', 'AI로 한꺼번에', '여러 기록 한 번에'],
       /* 고를 수 있는 다른 기능(2026-11-23 대표 「있는 기능을 묶음별로 고르게」) — 「편집」에서 고름 */
@@ -266,7 +267,7 @@ window.PetSoft = (function () {
         const k = (a) => a.replace(/ data-ds-new="[^"]*"/, '').replace('data-act="act-open"', 'data-act="act-pick"');
         const G = [['하루 기록', 'var(--sf-c1,#8A6416)', ['data-act="quick-add"', 'data-act="h-poop-add"', 'data-act="h-pee-add"'], ['data-iact="w-quick"', 'data-act="route" data-v="food"', 'data-act="route" data-v="scan"', 'data-act="route" data-v="excreta"']],
           ['산책 · 외출', 'var(--sf-c3,#A8432F)', ['data-act="walk-start"', 'data-act="act-pick"', 'data-act="add-walk"'], ['data-ws="open"', 'data-act="route" data-v="activity"']],
-          ['건강', 'var(--sf-c4,#8C4A5E)', ['data-act="route" data-v="meds"', 'data-act="route" data-v="health"', 'data-act="route" data-v="visits"'], ['data-act="h-utest-add"', 'data-act="route" data-v="report"', 'data-act="add-weight"']],
+          ['건강', 'var(--sf-c4,#8C4A5E)', ['data-act="route" data-v="meds"', 'data-act="route" data-v="health"', 'data-act="route" data-v="visits"'], ['data-act="h-utest-add"', 'data-ck="add"', 'data-act="route" data-v="report"', 'data-act="add-weight"']],
           ['돌봄 · 행동', 'var(--sf-c2,#3C5A73)', ['data-bh="open"', 'data-act="route" data-v="groom"', 'data-act="route" data-v="bulk"'], ['data-act="allergy-newver"', 'data-act="log-advice"']]];
         if (window.DS_QUICK && DS_QUICK.reg) DS_QUICK.reg('care.quick.use', { G: () => G, list: () => sorted, keyOf: (x) => k(x[0]), redraw: () => { try { render(); } catch (e) {} } });
         const paint = (g) => (h) => h.replace(/^<button /, `<button style="--qc:${g.color}" `);
