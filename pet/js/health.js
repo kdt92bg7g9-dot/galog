@@ -121,7 +121,7 @@ window.DS_PET_HEALTH = (function () {
 
   /* ---------- 차트 (SVG · 실측값만) ---------- */
   function lineChart(pts, unit, color) {
-    if (!pts || pts.length < 2) return `<div class="h-empty">기록이 적어서 그래프를 그리지 않았습니다. 실측 기록이 2회 이상 쌓이면 보여 드립니다.</div>`;
+    if (!pts || pts.length < 2) return `<div class="h-empty">기록 2회부터 그래프를 그립니다.</div>`;
     const W = 360, Hh = 170, P = 24;   /* 2026-11-25 대표 「통계 아래 시각화」: 휴대폰에서 글자가 읽히는 크기 */
     const ys = pts.map(p => p.y), ymin = Math.min(...ys), ymax = Math.max(...ys), span = (ymax - ymin) || 1;
     const X = i => P + i * (W - P * 2) / (pts.length - 1);
@@ -343,7 +343,7 @@ window.DS_PET_HEALTH = (function () {
 
     <div class="sec-head"><h2>건강 인사이트</h2><span class="rule"></span></div>
     <div class="card h-card h-ins">${window.GR && ins.length ? GR.ins(ins.map(i => ({ t: i.m, c: { r: '#B5473A', a: '#B7862C', g: '#4F7A5A' }[i.t] || '#3C5A73', i: /산책|활동/.test(i.m) ? 'walk' : /몸무게|체중/.test(i.m) ? 'ruler' : /소변|pH/.test(i.m) ? 'drop' : /대변|배변/.test(i.m) ? 'paw' : /급여|사료|칼로리/.test(i.m) ? 'bowl' : /약|투약/.test(i.m) ? 'pill' : 'heart', attrs: 'data-act="route" data-v="' + (/산책|활동/.test(i.m) ? 'activity' : /대변|배변|소변|pH/.test(i.m) ? 'excreta' : 'health') + '"' }))) : ins.map(i => `<div class="alert ${i.t === 'r' ? 'r' : i.t === 'a' ? 'a' : i.t === 'g' ? 'g' : 'n'}" style="margin-bottom:8px"><span class="ai">${i.t === 'r' ? '▲' : i.t === 'a' ? '!' : 'i'}</span><div>${esc(i.m)}</div></div>`).join('') || '<div class="h-empty">기록이 더 쌓이면 건강 분석을 보여 드립니다.</div>'}
-      <div class="tiny" style="color:var(--ink-3);margin-top:6px">${esc(DISCLAIMER)} 품종·나이·체형 정보가 부족해서 적정 체중이나 비만인지는 판단하지 않습니다.</div></div>
+      <div class="tiny" style="color:var(--ink-3);margin-top:6px">${esc(DISCLAIMER)}</div></div>
     <p class="tiny" style="color:var(--ink-3);margin:14px 2px 0">대변 · 소변 · pH 기록 목록은 <button class="linkbtn" data-act="route" data-v="excreta">기록 › 배변 기록</button>에서 고치고 지웁니다.</p>`;
   }
 

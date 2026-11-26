@@ -1308,8 +1308,8 @@ function viewScan() {
       ${scanFoodsHTML() ? '<div class="card card-pad" style="padding:16px;margin-bottom:14px">' + scanFoodsHTML() + '</div>' : ''}
       <div class="card card-pad" style="padding:16px">
         <div class="scf-h scn-h"><b>새 성분표 분석</b><span>등록하지 않은 사료 · 간식을 붙여 넣어 봅니다</span></div>
-        <div class="scan-guide">
-          <div class="sg-h"><b>사진으로 성분표 읽기</b><span>3단계</span></div>
+        <details class="scan-guide">
+          <summary class="sg-h" style="cursor:pointer;list-style:none"><b>사진으로 성분표 읽기 ›</b><span>3단계</span></summary>
           <ol class="sg-steps">
             <li><i>1</i><span>사료 봉투의 <b>원재료 목록</b>을 사진으로 찍습니다.</span></li>
             <li><i>2</i><span>AI 도구에 사진을 올리고 <b>아래 문구</b>를 그대로 보냅니다.</span></li>
@@ -1321,7 +1321,7 @@ function viewScan() {
 예: 닭고기, 옥수수, 밀, 대두박, 닭지방, 비타민E</textarea>
             <button class="btn btn-line btn-sm" data-act="copy-scan-prompt">문구 복사</button>
           </div>
-        </div>
+        </details>
         <div class="paste-box">
           <textarea class="textarea" id="ingText" spellcheck="false" placeholder="사료 봉투 원재료명 입력 · 쉼표·줄바꿈 모두 인식">${esc(scanText)}</textarea>
           <div class="paste-foot">
@@ -1343,27 +1343,12 @@ function viewScan() {
     <div>
       <div class="card">
         ${(() => { const pos = al.map(a => ({ n: a, v: allergyPct(a) })).filter(x => x.v > 0).sort((a, b) => b.v - a.v), neg = al.length - pos.length;
-          return `<div class="card-head"><h3>분석 기준</h3><span class="side">반응 있음 ${pos.length}개${neg ? ' · 음성 ' + neg + '개 제외' : ''}</span></div>
+          return `<div class="card-head"><h3>분석 기준 <details class="dsq"><summary aria-label="설명 보기">?</summary><div>등록된 알러지와 일치하는 성분, 교차 반응이 알려진 성분, 가수분해 · 정제 유지 같은 가공 형태를 함께 계산합니다. 0%(검사 음성)인 항목은 분석에서 뺍니다.<br>계산 순서: ① 원료명을 쉼표 · 괄호 단위로 나눔 ② 알러지 사전(동의어 60여 개)과 대조 ③ 표기 순서 · 가공 형태 · 교차 반응 가중 ④ 성분별 확률을 더해 종합 위험도 산출</div></details></h3><span class="side">반응 있음 ${pos.length}개${neg ? ' · 음성 ' + neg + '개 제외' : ''}</span></div>
         <div class="card-pad" style="padding:14px 16px">
           <div class="chip-wrap">
             ${pos.length ? pos.slice(0, 8).map(x => `<button class="tag r tag-btn" data-ae="focus" data-v="${esc(x.n)}">${esc(x.n)} ${x.v}%</button>`).join('') + (pos.length > 8 ? `<button class="tag n tag-btn" data-ae="open">외 ${pos.length - 8}개 ›</button>` : '') : `<span class="tag n">${al.length ? '반응 있는 알러지가 없습니다' : '등록한 알러지가 없습니다'}</span>`}
           </div>
           <button class="btn btn-primary btn-sm btn-block" data-ae="open" style="margin-top:12px" data-ds-new="2026-11-26">알러지 추가 · 수정</button>`; })()}
-          <div class="tiny" style="color:var(--ink-3);margin-top:12px;line-height:1.65">
-            등록된 알러지와 <b>일치</b>하는 성분, <b>교차 반응</b>이 알려진 성분, <b>가수분해·정제 유지</b> 같은 가공 형태를 함께 계산합니다.
-          </div>
-          <div class="tiny" style="color:var(--ink-3);margin-top:6px">0%(검사 음성)인 항목은 분석에서 뺍니다.</div>
-        </div>
-      </div>
-      <div class="card" style="margin-top:12px">
-        <div class="card-head"><h3>계산 방식</h3></div>
-        <div class="card-pad" style="padding:14px 16px">
-          <div class="tiny" style="color:var(--ink-2);line-height:1.85">
-            <div class="row" style="align-items:flex-start;gap:8px"><span class="mono" style="color:var(--signal)">01</span><span>원료명을 쉼표·괄호 단위로 분해</span></div>
-            <div class="row" style="align-items:flex-start;gap:8px"><span class="mono" style="color:var(--signal)">02</span><span>알러지 사전(동의어 60여 개)과 대조</span></div>
-            <div class="row" style="align-items:flex-start;gap:8px"><span class="mono" style="color:var(--signal)">03</span><span>표기 순서·가공 형태·교차 반응 가중</span></div>
-            <div class="row" style="align-items:flex-start;gap:8px"><span class="mono" style="color:var(--signal)">04</span><span>성분별 확률을 합산해 종합 위험도 산출</span></div>
-          </div>
         </div>
       </div>
       <div class="alert a" style="margin-top:12px">
@@ -4309,8 +4294,8 @@ function viewActivity() {
 function activityFeed(n) {
   const items = [];
   (S.behaviors || []).forEach(b => items.push({ ts: b.ts, who: b.by || '나', what: '행동', detail: `${b.kind}${(b.parts || []).length ? ' · ' + b.parts.join('·') : ''}`, tab: 'behavior' }));
-  (S.logs || []).forEach(l => items.push({ ts: l.ts, who: l.by || '나', what: '급여', detail: `${l.name} ${l.amount}${l.unit}`, tab: 'log' }));
-  (S.walks || []).forEach(w => items.push({ ts: w.start, who: w.by || '나', what: '산책', detail: `${w.distanceKm}km · ${w.durationMin}분`, tab: 'activity' }));
+  (S.logs || []).forEach(l => items.push({ ts: l.ts, who: l.by || '나', what: '급여', detail: `${l.name || ''}${l.amount != null && l.amount !== '' ? ' ' + l.amount + (l.unit || '') : l.grams ? ' ' + l.grams + 'g' : ''}`, tab: 'log' }));
+  (S.walks || []).forEach(w => items.push({ ts: w.start, who: w.by || '나', what: '산책', detail: [w.distanceKm ? w.distanceKm + 'km' : '', w.durationMin ? Math.round(w.durationMin) + '분' : ''].filter(Boolean).join(' · '), tab: 'activity' }));
   (S.vax || []).forEach(v => items.push({ ts: dparse(v.date).toISOString(), who: v.by || '나', what: '접종', detail: v.name, tab: 'health' }));
   (S.weights || []).forEach(w => items.push({ ts: dparse(w.date).toISOString(), who: w.by || '나', what: '체중', detail: `${w.kg}kg`, tab: 'health' }));
   (S.acts || []).forEach(a => items.push({ ts: a.ts, who: a.by || '나', what: a.type, detail: a.title, tab: 'activity' }));
@@ -4390,8 +4375,7 @@ function viewShare() {
     <div>
       <div class="sec-head"><h2>함께 쓰기 설정</h2><span class="rule"></span><span class="side">내 계정에서 관리</span></div>
       <div class="card card-pad">
-        <div style="font-size:14px;font-weight:600;line-height:1.5">함께 쓸 사람과 서비스 공유는 한곳에서 관리합니다</div>
-        <div class="tiny" style="color:var(--ink-3);margin-top:8px;line-height:1.7">가록 내 계정 &gt; 함께 쓰기에서 상대를 추가하고, 돌봄 공유를 켜고 끌 수 있습니다. 두 사람이 모두 돌봄 공유를 켜면 서로의 반려동물 기록이 자동으로 함께 반영됩니다.</div>
+        <div style="font-size:14px;font-weight:600;line-height:1.5">함께 쓸 사람은 내 계정에서 정합니다 <details class="dsq"><summary aria-label="설명 보기">?</summary><div>내 계정 › 함께 쓰기에서 상대를 추가하고 돌봄 공유를 켜고 끕니다. 두 사람이 모두 켜면 서로의 반려동물 기록이 함께 반영됩니다.</div></details></div>
         <a class="btn btn-primary btn-block" href="/account.html#share" style="margin-top:12px;text-decoration:none;text-align:center">내 계정에서 설정하기</a>
       </div>
 

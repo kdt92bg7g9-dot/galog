@@ -7258,5 +7258,17 @@
  "<div class=\"empty\" style=\"padding:22px\"><p>등록한 사료가 없습니다.</p></div>": "<div class=\"empty\" style=\"padding:22px\"><p>No foods added.</p></div>",
  "\" style=\"font-size:12px;margin-top:3px\">원재료 넣기 ›</button>": "\" style=\"font-size:12px;margin-top:3px\">Add ingredients ›</button>",
  "오늘 남은 투약 <b style=\"font-size:28px;line-height:1;margin:0 2px;color:var(--u-acc,#A8432F)\">": "Doses left today <b style=\"font-size:28px;line-height:1;margin:0 2px;color:var(--u-acc,#A8432F)\">",
- "<p class=\"md-note\">참고용이며 약의 효과나 양을 판단하지 않습니다.</p></div>": "<p class=\"md-note\">For reference only. It does not judge a medicine's effect or dose.</p></div>"
+ "<p class=\"md-note\">참고용이며 약의 효과나 양을 판단하지 않습니다.</p></div>": "<p class=\"md-note\">For reference only. It does not judge a medicine's effect or dose.</p></div>",
+ "사진으로 성분표 읽기 ›": "Read the label from a photo ›",
+ "등록된 알러지와 일치하는 성분, 교차 반응이 알려진 성분, 가수분해 · 정제 유지 같은 가공 형태를 함께 계산합니다. 0%(검사 음성)인 항목은 분석에서 뺍니다.": "It checks ingredients that match a saved allergy, ingredients known to cross-react, and processed forms such as hydrolyzed or refined. Items at 0% (tested negative) are left out.",
+ "계산 순서: ① 원료명을 쉼표 · 괄호 단위로 나눔 ② 알러지 사전(동의어 60여 개)과 대조 ③ 표기 순서 · 가공 형태 · 교차 반응 가중 ④ 성분별 확률을 더해 종합 위험도 산출": "Order: ① split ingredient names at commas and brackets ② match against an allergy dictionary (about 60 synonyms) ③ weight by label order, processing and cross-reactions ④ add each ingredient's likelihood into an overall risk",
+ "함께 쓸 사람은 내 계정에서 정합니다": "Choose who you share with in My account ",
+ "내 계정 › 함께 쓰기에서 상대를 추가하고 돌봄 공유를 켜고 끕니다. 두 사람이 모두 켜면 서로의 반려동물 기록이 함께 반영됩니다.": "In My account › Sharing, add a person and turn pet sharing on or off. When both of you turn it on, your pet records are shared both ways.",
+ "<ol class=\"bp-steps\"><li><b>명령어 복사</b></li><li><b>AI 도구에 파일과 함께 첨부</b></li><li><b>결과 붙여 넣기</b></li></ol>": "<ol class=\"bp-steps\"><li><b>Copy the prompt</b></li><li><b>Attach it with your files in an AI tool</b></li><li><b>Paste the result</b></li></ol>",
+ "파일은 내가 고른 AI 서비스로 보내집니다": "Your files go to the AI service you choose ",
+ "붙여 넣으면 종류마다 나눠 보여 주고, 「넣기」를 눌러야 저장됩니다. 있던 기록은 수정 · 삭제하지 않고, 같은 기록이 이미 있으면 빼고 넣습니다. 복사한 명령어와 올린 파일은 가록이 아니라 내가 고른 AI 서비스로 보내지며 그 서비스의 정책을 따릅니다. 이름 · 연락처 · 주소는 지우고 올리시길 바랍니다.": "After you paste, entries are split by type and saved only when you tap “Add”. Existing records are never edited or deleted, and duplicates are skipped. The prompt and files you upload go to the AI service you chose, not to Galog, and follow that service's policies. Please remove names, contact details and addresses before uploading.",
+ "<div class=\"h-empty\">기록 2회부터 그래프를 그립니다.</div>": "<div class=\"h-empty\">The chart appears from 2 records.</div>",
+ "일 · 더 쌓이면 비교합니다.</p>": " days · more records needed to compare.</p>",
+ "일 · 기록 ": " days · ",
+ "가지 비교</p><div class=\"ars\">": " types of records compared</p><div class=\"ars\">"
 }

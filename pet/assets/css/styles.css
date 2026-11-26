@@ -1073,6 +1073,7 @@ h1,h2,h3,h4{text-wrap:balance}
 
 /* ---------- 성분표 사진 안내 ---------- */
 .scan-guide{background:#fff;border:1px solid var(--line,#E2E2DA);border-left:3px solid var(--mint,#5F8B6E);border-radius:10px;padding:14px 16px;margin-bottom:12px}
+.scan-guide>summary::-webkit-details-marker{display:none}.scan-guide>summary{display:flex;justify-content:space-between;align-items:center;min-height:32px}.scan-guide:not([open])>summary{margin:0}
 .sg-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .sg-h b{font-size:12.5px;letter-spacing:-.02em}
 .sg-h span{font-family:var(--mono);font-size:11px;color:var(--ink-3);border:1px solid var(--line,#E2E2DA);border-radius:99px;padding:1px 6px}

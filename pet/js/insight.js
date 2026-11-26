@@ -137,8 +137,8 @@
     var nd = Object.keys(B.days).length, R = rules(B), A = I.analyze(B.days, B.meta, { outcomes: OUT });
     var h = '<div class="ar-sec" data-ds-new="2026-11-15">기록 조합 분석</div>';
     R.forEach(function (r) { h += '<div class="alert ' + r.t + '" style="margin:8px 0"><span class="ai">!</span><div><b>' + esc(r.title) + '</b><br>' + esc(r.body) + '</div></div>'; });
-    if (!A.rows.length) return h + '<p class="tiny muted" style="margin:6px 0 0;line-height:1.6">기록한 날 ' + nd + '일. 산책·급여·물·행동·배변 기록이 함께 쌓이면, 여러 기록이 겹친 날과 증상을 비교해 드립니다.</p>';
-    h += '<p class="tiny muted" style="margin:4px 0 8px;line-height:1.6">최근 ' + SPAN + '일, 기록 ' + Object.keys(B.meta).length + '가지를 하나·둘·셋씩 묶어 증상과 비교했습니다. 우연일 수 있는 것은 걸렀습니다.</p><div class="ars">';
+    if (!A.rows.length) return h + '<p class="tiny muted" style="margin:6px 0 0;line-height:1.6">기록한 날 ' + nd + '일 · 더 쌓이면 비교합니다.</p>';
+    h += '<p class="tiny muted" style="margin:4px 0 8px;line-height:1.6">최근 ' + SPAN + '일 · 기록 ' + Object.keys(B.meta).length + '가지 비교</p><div class="ars">';
     h += A.rows.slice(0, 5).map(function (r) {
       var col = r.level === 2 ? 'var(--signal,#d4472a)' : '#C2600F';
       return arowLite(r.labels.join(' + '), r.olabel, Math.round(r.ra * 100), Math.round(r.rb * 100), col, r.level === 2 ? '비교적 뚜렷' : '참고', I.sentence(r));

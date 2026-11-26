@@ -1,3 +1,7 @@
+## v3.53.516 — Less text on pet reports and settings (2026-11-26)
+
+- Long explanations on Ingredient check, Bulk tools, Sharing and the health report are now folded or behind a ?.
+
 ## v3.53.515 — Less text on pet screens (2026-11-26)
 
 - Long explanations on the water, food, medicine, vet and behavior screens moved behind a ? next to each title, leaving numbers and buttons up front.

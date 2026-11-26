@@ -1254,5 +1254,6 @@
  "이름으로 찾아 추가하고, 줄을 눌러 민감도(%)를 고릅니다.": "Search a name to add it, and tap a row to pick its sensitivity (%).",
  "오늘 지출 · 반려동물 · 육아 · 일정 숫자와 다가오는 일, 달력을 한 화면에 모아 봅니다. 한 줄 기록으로 장부 · 반려동물 · 육아를 한곳에서 기록합니다.": "See today's spending, pet care, baby care and schedule numbers, upcoming items and the calendar on one screen. Log spending, pet care and baby care in one line from the same place.",
  "「한 줄 기록」 칸에 「점심 9,000」 · 「밥 40g」 · 「분유 120」처럼 입력하고 「기록」을 누릅니다. 장부는 이 화면에서, 반려동물 · 육아는 그 화면에서 칸을 채운 창이 열립니다. 저장은 창에서 직접 누릅니다.": "Type something like “Lunch 9,000”, “Food 40g” or “Formula 120” in the One-line entry box and tap “Log”. Spending opens here, while pet care and baby care open a filled-in form on their own screen. You tap save in the form yourself.",
- "새로 붙여 넣은 성분표는 결과 아래 「사료로 등록하기」로 저장하면 「내 사료로 분석」에 늘 보입니다.": "Save a newly pasted list with “Save as food” under the result, and it will always appear in “Check my foods”."
+ "새로 붙여 넣은 성분표는 결과 아래 「사료로 등록하기」로 저장하면 「내 사료로 분석」에 늘 보입니다.": "Save a newly pasted list with “Save as food” under the result, and it will always appear in “Check my foods”.",
+ "「사진으로 성분표 읽기 ›」를 눌러 「문구 복사」를 누르고, 원재료 사진과 함께 AI에 보냅니다.": "Tap “Read the label from a photo ›”, tap “Copy text”, and send it to an AI tool with a photo of the ingredients."
 }
