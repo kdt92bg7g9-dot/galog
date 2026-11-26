@@ -242,6 +242,7 @@ window.PetSoft = (function () {
       ['data-bh="open" data-ds-new="2026-11-15"', 'paw', '행동 기록', '긁기·핥기·문지르기'],
       ['data-act="route" data-v="meds"', 'pill', '약 기록', '투약 확인'],
       ['data-act="route" data-v="groom"', 'comb', '그루밍 기록', '목욕·양치·빗질·발톱'],
+      ['data-tr="add" data-ds-new="2026-11-26"', 'paw', '훈련 기록', '앉아 · 기다려 · 배변'],
       ['data-act="route" data-v="health"', 'needle', '접종·몸무게', '일정과 기록'],
       ['data-act="route" data-v="visits"', 'hosp', '병원 기록', '다녀온 병원'],
       /* 2026-11-23 대표 「빈칸 채울 만한 것 · 겹치지 않는 걸로」: 화면 안쪽에만 있던 기능 다섯을 단추로 */
@@ -258,7 +259,8 @@ window.PetSoft = (function () {
       ['data-act="route" data-v="activity"', 'list', '산책 기록', '지난 산책 · 코스'],
       ['data-act="route" data-v="report"', 'chart', '건강 보고서', '흐름 그래프'],
       ['data-act="add-weight"', 'scale', '몸무게 기록', '체중'],
-      ['data-act="log-advice"', 'eye', '내 기록 점검', '조언 받기']
+      ['data-act="log-advice"', 'eye', '내 기록 점검', '조언 받기'],
+      ['data-act="route" data-v="train"', 'list', '훈련 기록 목록', '훈련별 결과']
     ];
     const sorted = window.DS_QUICK ? DS_QUICK.order('care.quick.use', L) : L;   /* 장부 · 돌봄 공통(datasmith-quick.js) */
     const one = (x) => x[4] ? `<button class="sf-big sf-big-main" data-qu="${esc(x[0])}" ${x[0]} data-rsic="${x[1]}"><span class="sf-ico">${ic(x[1])}</span><span class="sf-bt"><b>${x[2]}</b><small>${x[3]}</small></span></button>` : B(`data-qu="${esc(x[0])}" ` + x[0], x[1], x[2], x[3]);
@@ -268,7 +270,7 @@ window.PetSoft = (function () {
         const G = [['하루 기록', 'var(--sf-c1,#8A6416)', ['data-act="quick-add"', 'data-act="h-poop-add"', 'data-act="h-pee-add"'], ['data-iact="w-quick"', 'data-act="route" data-v="food"', 'data-act="route" data-v="scan"', 'data-act="route" data-v="excreta"']],
           ['산책 · 외출', 'var(--sf-c3,#A8432F)', ['data-act="walk-start"', 'data-act="act-pick"', 'data-act="add-walk"'], ['data-ws="open"', 'data-act="route" data-v="activity"']],
           ['건강', 'var(--sf-c4,#8C4A5E)', ['data-act="route" data-v="meds"', 'data-act="route" data-v="health"', 'data-act="route" data-v="visits"'], ['data-act="h-utest-add"', 'data-ck="add"', 'data-act="route" data-v="report"', 'data-act="add-weight"']],
-          ['돌봄 · 행동', 'var(--sf-c2,#3C5A73)', ['data-bh="open"', 'data-act="route" data-v="groom"', 'data-act="route" data-v="bulk"'], ['data-act="allergy-newver"', 'data-act="log-advice"']]];
+          ['돌봄 · 행동', 'var(--sf-c2,#3C5A73)', ['data-bh="open"', 'data-act="route" data-v="groom"', 'data-act="route" data-v="bulk"'], ['data-tr="add"', 'data-act="route" data-v="train"', 'data-act="allergy-newver"', 'data-act="log-advice"']]];
         if (window.DS_QUICK && DS_QUICK.reg) DS_QUICK.reg('care.quick.use', { G: () => G, list: () => sorted, keyOf: (x) => k(x[0]), redraw: () => { try { render(); } catch (e) {} } });
         const paint = (g) => (h) => h.replace(/^<button /, `<button style="--qc:${g.color}" `);
         const D4 = ['data-act="quick-add"', 'data-act="walk-start"', 'data-act="route" data-v="meds"', 'data-act="h-poop-add"'];

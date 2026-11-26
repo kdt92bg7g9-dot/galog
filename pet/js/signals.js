@@ -23,7 +23,7 @@
     var out = [], who = name(), P = pid();
     if (window.DS_CROSS) {   /* 서비스 넘나들기 · 주간 요약용 하루 요약(이 기기에만, 횟수 · 분 · 비용만) */
       var cd = {}, CK = window.DS_CROSS.dk; function cx(t) { if (!isFinite(t)) return null; var d = CK(t); return cd[d] = cd[d] || { n: 0 }; }
-      ['acts', 'behaviors', 'checkups', 'grooms', 'logs', 'medLogs', 'pees', 'poops', 'signs', 'utests', 'vax', 'visits', 'walks', 'waters', 'weights'].forEach(function (k) { A(k).forEach(function (r) { var x = cx(T(r.ts || r.end || r.start || r.date)); if (x) x.n++; }); });
+      ['acts', 'behaviors', 'checkups', 'grooms', 'logs', 'medLogs', 'pees', 'poops', 'signs', 'trains', 'utests', 'vax', 'visits', 'walks', 'waters', 'weights'].forEach(function (k) { A(k).forEach(function (r) { var x = cx(T(r.ts || r.end || r.start || r.date)); if (x) x.n++; }); });
       A('walks').forEach(function (w) { var x = cx(T(w.end || w.start)); if (x) { x.wn = (x.wn || 0) + 1; x.w = (x.w || 0) + (+w.durationMin || 0); } });
       A('visits').forEach(function (v) { var x = cx(T(v.date)); if (x) { x.v = (x.v || 0) + 1; if (+v.cost > 0) x.vc = (x.vc || 0) + +v.cost; } });
       A('poops').forEach(function (p) { if (Number(p.shape) >= 6 || p.diarrhea) { var x = cx(T(p.ts)); if (x) x.sy = 1; } });

@@ -21,6 +21,7 @@
     grooms: { walkId: '-:어느 산책 뒤에 했는지 묶어 보여 주는 표시(날짜는 ts 로 이미 분석)', ts: '날짜', kind: '목욕·미용·빗질·양치·발톱', how: '집·미용실', tangle: '털 엉킴', shed: '털 빠짐(결과)', eyeGunk: '눈곱(결과)', tear: '눈물 자국(결과)', ear: '귀 상태(결과)', paws: '-:어느 발을 정리했는지(발마다 다르지 않아 날 단위로만 씀)', nailLen: '발톱이 길었음', bleed: '발톱 피(결과)', pad: '발바닥 상태(결과)', toes: '발가락 사이 상태(결과)', shop: '-:가게 이름', cost: '-:비용', products: '사용 제품 종류', prodText: '-:제품 이름', withs: '함께 한 관리', skin: '피부 상태(결과)', tartar: '치석(결과)', gum: '잇몸(결과)', note: '메모 낱말', id: '-', by: '-' },
     visits: { date: '병원 간 날', hospital: '-:병원 이름', reason: '진료 이유 낱말', diagnosis: '진단 낱말', cost: '-:비용', note: '메모 낱말', id: '-' },
     checkups: { date: '-:검진 날짜 — 하루 기록이 아니라 조합 분석에는 쓰지 않음(검진 카드가 몸무게 · 산책 · 물 · 배변과 함께 봄)', hospital: '-:병원 이름', memo: '-:수의사 소견 글', raw: '-:붙여 넣은 원문', items: '-:검진 항목 — 결과지 범위로 검진 카드에서 봄', by: '-', id: '-', _u: '-' },
+    trains: { ts: '날짜', skill: '훈련 종류', skillName: '직접 적은 훈련 이름', result: '훈련 결과(잘함 · 다시)', mins: '훈련 시간', reps: '연습 횟수', rew: '보상 종류', place: '장소 낱말', memo: '메모 낱말', by: '-', id: '-', _u: '-' },
     acts: { ts: '날짜', type: '외부 활동 종류', title: '-:제목', place: '장소 낱말', durationMin: '외부 활동 시간', distanceKm: '외부 활동 거리', note: '메모 낱말', id: '-', by: '-' }
   };
   /* 메모·장소에서 읽는 환경 낱말(실제 가게·제품 이름은 쓰지 않음) */
@@ -45,6 +46,7 @@
       phHigh: { label: '소변 pH 7.5 이상' }, wUp: { label: '몸무게가 늘어난 기록' }, wDown: { label: '몸무게가 줄어든 기록' }, bcsHigh: { label: '체형 점수 높음' },
       vax3: { label: '접종 뒤 3일 안' }, med: { label: '투약한 날', streak: true },
       bath: { label: '목욕한 날' }, cut: { label: '미용한 날' }, nail: { label: '발톱 정리한 날' }, nailLong: { label: '발톱이 길었던 날' }, tangle: { label: '털이 많이 엉킨 날' }, brush: { label: '빗질한 날' }, teeth: { label: '양치한 날' }, salon: { label: '미용실 방문' },
+      train: { label: '훈련한 날', streak: true }, trainMin: { label: '훈련 시간', kind: 'num', unit: '분', sum: true }, trainReps: { label: '훈련 연습 횟수', kind: 'num', unit: '번', sum: true }, trainGood: { label: '훈련을 잘한 날' },
       visit: { label: '병원 간 날' }, act: { label: '외부 활동이 있던 날' }, actMin: { label: '외부 활동 시간', kind: 'num', unit: '분' }, actKm: { label: '외부 활동 거리', kind: 'num', unit: 'km' }
     };
     arr('walks').forEach(function (w) {
@@ -112,6 +114,13 @@
       if ((g.pad || []).some(function (s) { return s && !/이상 없음/.test(s); }) || (g.toes || []).some(function (s) { return s && !/이상 없음/.test(s); })) { out(t, 'paw'); out(t, 'skin'); }
       env(t, g.note);
     });
+    arr('trains').forEach(function (r) {   /* 훈련 기록(2026-11-26) */
+      var t = T(r.ts); if (!isFinite(t)) return; flag(t, 'train'); add(t, 'trainMin', Number(r.mins) || 0); add(t, 'trainReps', Number(r.reps) || 0);
+      var nm = r.skill || r.skillName; if (nm) { var key = 'tr:' + nm; meta[key] = meta[key] || { label: ((window.PetTrain && PetTrain.SK.filter(function (x) { return x[0] === r.skill; })[0] || [0, r.skillName || nm])[1]) + ' 훈련한 날' }; flag(t, key); }
+      (r.rew || []).forEach(function (w) { var key = 'trw:' + w; meta[key] = meta[key] || { label: '보상으로 ' + w }; flag(t, key); });
+      if (r.result === 'good') flag(t, 'trainGood'); if (r.result === 'try') out(t, 'trainHard');
+      env(t, (r.place || '') + ' ' + (r.memo || ''));
+    });
     arr('visits').forEach(function (v) { var t = T(v.date); flag(t, 'visit'); if (/피부|습진|발|가려/.test((v.reason || '') + (v.diagnosis || ''))) out(t, 'skin'); env(t, v.note); });
     arr('acts').forEach(function (a) { var t = T(a.ts); flag(t, 'act'); add(t, 'actMin', Number(a.durationMin) || 0); if (+a.distanceKm > 0) add(t, 'actKm', +a.distanceKm); if (a.type) { var key = 'act:' + a.type; meta[key] = meta[key] || { label: a.type + ' 다녀온 날' }; flag(t, key); } env(t, (a.place || '') + ' ' + (a.note || '')); });
     ENV.forEach(function (e) { meta['env:' + e[0]] = { label: '메모·장소에 ' + e[0] }; });
@@ -122,7 +131,7 @@
   var OUT = {
     walkOdd: { label: '산책 중 특이사항', lag: 1 }, gait: { label: '절음·걷는 모습 변화', lag: 1 }, lowEnergy: { label: '처짐·호흡 변화', lag: 1 },
     paw: { label: '발 핥기·긁기', lag: 2 }, itch: { label: '가려움 행동(핥기·긁기·비비기)', lag: 1 }, vomit: { label: '구토', lag: 1 }, stool: { label: '이상 배변', lag: 1 },
-    urine: { label: '소변 이상', lag: 1 }, skin: { label: '피부 이상', lag: 2 }, cough: { label: '기침·재채기', lag: 1 }, react: { label: '급여 뒤 반응', lag: 0 }, severe: { label: '심한 증상', lag: 1 }, teethIssue: { label: '치아·잇몸 이상', lag: 3 }, coat: { label: '털 빠짐', lag: 3 }, eye: { label: '눈곱·눈물', lag: 1 }, ear: { label: '귀 이상', lag: 2 }
+    urine: { label: '소변 이상', lag: 1 }, skin: { label: '피부 이상', lag: 2 }, cough: { label: '기침·재채기', lag: 1 }, react: { label: '급여 뒤 반응', lag: 0 }, severe: { label: '심한 증상', lag: 1 }, teethIssue: { label: '치아·잇몸 이상', lag: 3 }, coat: { label: '털 빠짐', lag: 3 }, eye: { label: '눈곱·눈물', lag: 1 }, ear: { label: '귀 이상', lag: 2 }, trainHard: { label: '훈련이 잘 안 된 날', lag: 0 }
   };
 
   /* 이어 붙인 조건 규칙: 산책 중 같은 특이사항이 최근 14일에 3번 이상 적혔으면 알려 줍니다(신발 규칙은 2026-11-17 대표 지시로 내림) */

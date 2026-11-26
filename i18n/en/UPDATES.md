@@ -1,3 +1,7 @@
+## v3.53.523 — Training log (2026-11-26)
+
+- Under Records › Living › Training, log what your pet practised — sit, stay, potty training and more — with time and result. Each skill shows its recent results as a bar.
+
 ## v3.53.522 — Log extra doses (2026-11-26)
 
 - When you give medicine outside the set times, log it with “＋ Log an extra dose”. It is counted separately from the schedule.

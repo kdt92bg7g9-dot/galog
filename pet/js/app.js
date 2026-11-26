@@ -69,6 +69,7 @@ const save = () => {
   try { if (S.activePetId) capturePet(); hhStamp(); localStorage.setItem(KEY + '.' + (S.accountId || 'guest'), JSON.stringify(S)); } catch (e) {}
   if (window.Cloud) Cloud.schedule(S);
 };
+try { window.save = save; } catch (e) {}   /* 따로 떨어진 기능 파일(검진 · 훈련)이 자기 save 이름과 겹쳐도 저장을 부를 수 있게 */
 
 const sp = () => SPECIES[S.pet.species] || SPECIES.other;
 const petAllergens = () => [...(S.pet.allergies || []), ...(S.pet.custom || [])];
@@ -212,7 +213,7 @@ function allergyBoard() {
 }
 
 /* ---------- 멀티 프로필 ---------- */
-const PET_KEYS = ['logs','walks','acts','poops','pees','utests','vax','weights','posts','members','checks','care','scans','visits','waters','behaviors','meds','medLogs','grooms','signs','checkups'];
+const PET_KEYS = ['logs','walks','acts','poops','pees','utests','vax','weights','posts','members','checks','care','scans','visits','waters','behaviors','meds','medLogs','grooms','signs','checkups','trains'];
 function ensurePets() {
   if (!Array.isArray(S.pets)) S.pets = [];
   if (!S.pets.length) {
@@ -472,6 +473,7 @@ const NAV = [
   { k: 'water', label: '음수량', en: 'WATER' },
   { k: 'meds', label: '투약', en: 'MEDS' },
   { k: 'groom', label: '그루밍', en: 'GROOM' },
+  { k: 'train', label: '훈련', en: 'TRAIN' },
   { k: 'food', label: '급여·칼로리', en: 'FOOD' },
   { k: 'bulk', label: '일괄 관리', en: 'BULK' }
 ];
@@ -490,11 +492,11 @@ function renderRail() {
     share: (S.members || []).length || '', profile: '',
     visits: (S.visits || []).length || ''
   };
-  const NAV_IC = {"today": "M3 10.5 10 4l7 6.5V17a1 1 0 0 1-1 1h-4v-5H8v5H4a1 1 0 0 1-1-1z", "health": "M3 10h3l2-4 3 8 2-4h4", "visits": "M4 4h12v12H4zM10 7v6M7 10h6", "excreta": "M10 3c3 4 5 6 5 9a5 5 0 0 1-10 0c0-3 2-5 5-9z", "activity": "M3 14l4-5 3 3 4-6 3 4", "log": "M3 10h14a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM7 6c0-1 1-1 1-2M12 6c0-1 1-1 1-2", "behavior": "M10 16.500c-3 0-5-1.700-5-3.800 0-2 2.200-3.700 5-3.700s5 1.700 5 3.700c0 2.100-2 3.800-5 3.800zM5.500 7.500a1.300 1.600 0 1 0 0-3.200 1.300 1.600 0 0 0 0 3.200zM14.500 7.500a1.300 1.600 0 1 0 0-3.200 1.300 1.600 0 0 0 0 3.200zM8.500 5a1.300 1.600 0 1 0 0-3.200A1.300 1.600 0 0 0 8.500 5zM11.500 5a1.300 1.600 0 1 0 0-3.200 1.300 1.600 0 0 0 0 3.200z", "water": "M10 3s5 5.5 5 9a5 5 0 0 1-10 0c0-3.5 5-9 5-9z", "meds": "M5.5 14.5l9-9a3 3 0 0 1 4.2 4.2l-9 9a3 3 0 0 1-4.2-4.2zM9.8 10.2l4.2 4.2", "groom": "M3 4h9a1.5 1.5 0 0 1 1.5 1.5v3A1.5 1.5 0 0 1 12 10H3a1.5 1.5 0 0 1-1.5-1.5v-3A1.5 1.5 0 0 1 3 4zM3.5 10v2M6 10v2M8.5 10v2M11 10v2M12.5 9l4.5 7.5", "report": "M4 16v-6m6 6V4m6 12v-4", "scan": "M9 3a6 6 0 1 0 0 12A6 6 0 0 0 9 3zM13.5 13.5 17 17", "food": "M10 3c1 3 4 4 4 8a4 4 0 0 1-8 0c0-2 1-3 2-4 0 1 1 2 2 2 0-2-1-3 0-6z", "community": "M4 5h12v8H9l-3 3v-3H4z", "party": "M6 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM14 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM1.5 16c0-2.8 2-4.5 4.5-4.5s4.5 1.7 4.5 4.5M9.5 16c0-2.8 2-4.5 4.5-4.5s4.5 1.7 4.5 4.5", "share": "M7.5 9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM2.5 16c0-3 2.2-4.5 5-4.5s5 1.5 5 4.5M14 8.5a2 2 0 1 0 0-4M14.5 11.8c2 .3 3 1.6 3 4.2", "profile": "M10 16s-6-3.6-6-8a3.2 3.2 0 0 1 6-1.5A3.2 3.2 0 0 1 16 8c0 4.4-6 8-6 8z", "bulk": "M10 3l7 3.5-7 3.5-7-3.5zM3 10l7 3.5 7-3.5M3 13.5 10 17l7-3.5"};
+  const NAV_IC = {"today": "M3 10.5 10 4l7 6.5V17a1 1 0 0 1-1 1h-4v-5H8v5H4a1 1 0 0 1-1-1z", "health": "M3 10h3l2-4 3 8 2-4h4", "visits": "M4 4h12v12H4zM10 7v6M7 10h6", "excreta": "M10 3c3 4 5 6 5 9a5 5 0 0 1-10 0c0-3 2-5 5-9z", "activity": "M3 14l4-5 3 3 4-6 3 4", "log": "M3 10h14a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM7 6c0-1 1-1 1-2M12 6c0-1 1-1 1-2", "behavior": "M10 16.500c-3 0-5-1.700-5-3.800 0-2 2.200-3.700 5-3.700s5 1.700 5 3.700c0 2.100-2 3.800-5 3.800zM5.500 7.500a1.300 1.600 0 1 0 0-3.200 1.300 1.600 0 0 0 0 3.200zM14.500 7.500a1.300 1.600 0 1 0 0-3.200 1.300 1.600 0 0 0 0 3.200zM8.500 5a1.300 1.600 0 1 0 0-3.200A1.300 1.600 0 0 0 8.500 5zM11.500 5a1.300 1.600 0 1 0 0-3.200 1.300 1.600 0 0 0 0 3.200z", "water": "M10 3s5 5.5 5 9a5 5 0 0 1-10 0c0-3.5 5-9 5-9z", "meds": "M5.5 14.5l9-9a3 3 0 0 1 4.2 4.2l-9 9a3 3 0 0 1-4.2-4.2zM9.8 10.2l4.2 4.2", "train": "M10 2.5l2.2 4.6 5 .6-3.7 3.4 1 5-4.5-2.5-4.5 2.5 1-5L2.8 7.7l5-.6z", "groom": "M3 4h9a1.5 1.5 0 0 1 1.5 1.5v3A1.5 1.5 0 0 1 12 10H3a1.5 1.5 0 0 1-1.5-1.5v-3A1.5 1.5 0 0 1 3 4zM3.5 10v2M6 10v2M8.5 10v2M11 10v2M12.5 9l4.5 7.5", "report": "M4 16v-6m6 6V4m6 12v-4", "scan": "M9 3a6 6 0 1 0 0 12A6 6 0 0 0 9 3zM13.5 13.5 17 17", "food": "M10 3c1 3 4 4 4 8a4 4 0 0 1-8 0c0-2 1-3 2-4 0 1 1 2 2 2 0-2-1-3 0-6z", "community": "M4 5h12v8H9l-3 3v-3H4z", "party": "M6 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM14 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM1.5 16c0-2.8 2-4.5 4.5-4.5s4.5 1.7 4.5 4.5M9.5 16c0-2.8 2-4.5 4.5-4.5s4.5 1.7 4.5 4.5", "share": "M7.5 9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM2.5 16c0-3 2.2-4.5 5-4.5s5 1.5 5 4.5M14 8.5a2 2 0 1 0 0-4M14.5 11.8c2 .3 3 1.6 3 4.2", "profile": "M10 16s-6-3.6-6-8a3.2 3.2 0 0 1 6-1.5A3.2 3.2 0 0 1 16 8c0 4.4-6 8-6 8z", "bulk": "M10 3l7 3.5-7 3.5-7-3.5zM3 10l7 3.5 7-3.5M3 13.5 10 17l7-3.5"};
   const navIcon = k => `<svg class="nav-ic" width="19" height="19" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="${NAV_IC[k] || ''}" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const NAV_GROUPS = [
     ['Overview', ['today']],
-    ['Records', ['health', 'excreta', 'visits', 'activity', 'log', 'behavior', 'water', 'meds', 'groom']],
+    ['Records', ['health', 'excreta', 'visits', 'activity', 'log', 'behavior', 'water', 'meds', 'groom', 'train']],
     ['Insight', ['report', 'scan', 'food']],
     ['Sharing', ['share']],   /* 2026-11-19 대표 지시: 커뮤니티 기능을 모두 내림(기록은 그대로 보관) — 커뮤니티 · 산책 파티 메뉴를 뺌, 함께 관리는 그대로 */
     ['System', ['profile', 'bulk']]
@@ -567,6 +569,7 @@ function render() {
   else if (S.route === 'water') v.innerHTML = (window.DS_PET_INTAKE ? window.DS_PET_INTAKE.viewWater() : '');
   else if (S.route === 'meds') v.innerHTML = (window.DS_PET_MEDS ? window.DS_PET_MEDS.view() : '');
   else if (S.route === 'groom') v.innerHTML = (window.DS_PET_GROOM ? window.DS_PET_GROOM.view() : '');
+  else if (S.route === 'train') v.innerHTML = (window.PetTrain ? window.PetTrain.view() : '');
   else if (S.route === 'food') v.innerHTML = (window.DS_PET_INTAKE ? window.DS_PET_INTAKE.viewFood() : '');
   else if (S.route === 'community') v.innerHTML = viewCommunity();
   else if (S.route === 'party') v.innerHTML = (window.WalkParty ? window.WalkParty.view() : '');
@@ -2130,7 +2133,7 @@ function addVisitTombstones(items) {
 
 function mergeShared(mine, owner) {
   /* 함께 쓰기 — 주 보호자 스냅샷(owner)을 기준으로 내 기록(mine)을 id 기반 무손실 유니온 병합 */
-  const LISTS = ['logs', 'walks', 'acts', 'poops', 'pees', 'utests', 'vax', 'weights', 'waters', 'foods', 'scans', 'posts', 'behaviors', 'meds', 'medLogs', 'grooms', 'signs', 'checkups'];
+  const LISTS = ['logs', 'walks', 'acts', 'poops', 'pees', 'utests', 'vax', 'weights', 'waters', 'foods', 'scans', 'posts', 'behaviors', 'meds', 'medLogs', 'grooms', 'signs', 'checkups', 'trains'];
   const cp = (o) => JSON.parse(JSON.stringify(o || {}));
   const next = cp(owner);
   LISTS.forEach(k => {
@@ -2162,7 +2165,7 @@ function mergeShared(mine, owner) {
    - 기록마다 수정 시각(_u)을 남기고, 지운 기록은 삭제표시(S.tomb)로 남겨 되살아나지 않게 합니다.
    - 서버 함수(sql/990)가 없거나 연결된 보호자가 없으면 아무 일도 하지 않습니다.
    ========================================================= */
-const HH_LISTS = ['logs', 'walks', 'acts', 'poops', 'pees', 'utests', 'vax', 'weights', 'posts', 'scans', 'visits', 'waters', 'behaviors', 'meds', 'medLogs', 'grooms', 'signs', 'checkups'];
+const HH_LISTS = ['logs', 'walks', 'acts', 'poops', 'pees', 'utests', 'vax', 'weights', 'posts', 'scans', 'visits', 'waters', 'behaviors', 'meds', 'medLogs', 'grooms', 'signs', 'checkups', 'trains'];
 const HH_OBJS = ['care', 'checks'];
 let HH_SIG = null;
 const hhClone = (o) => JSON.parse(JSON.stringify(o));
