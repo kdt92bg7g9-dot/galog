@@ -1,7 +1,7 @@
 ## v3.53.541 — Family invites, Parents shortcut, backup reminders (2026-11-27)
 
 - Tap "Invite family" on Today or in Account › Sharing to create a link and share it right away. When they sign up, they join your family.
-- Parents now appears on the home service row and in the service switcher, and every switcher uses the same order and layout.
+- Parents now appears on the home service row and in the service switcher, and every switcher uses the same order and layout. The Account page logo now matches the service logos.
 - If your records are saved on this device only, you'll see regular backup reminders along with the date account saving begins.
 
 ## v3.53.540 — Parent care · Our family · Care Center Hub coming soon (2026-11-27)

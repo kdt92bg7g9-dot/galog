@@ -1222,7 +1222,7 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
       if (!bar) { if (++n < 120) setTimeout(mount, 100); return; }
       if (bar.querySelector('.cb-logo')) return;
       var b = document.createElement('button'); b.type = 'button'; b.className = 'cb-logo'; b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-label', ME[1] + ' — 다른 서비스로 바꾸기');
-      b.style.setProperty('--sk-c', col(KEY)); var GLN = { asset: '살림', pet: '반려동물', baby: '육아' }[KEY];
+      b.style.setProperty('--sk-c', col(KEY)); var GLN = { asset: '살림', pet: '반려동물', baby: '육아', senior: '부모님', account: '내 계정' }[KEY];
       /* 2026-11-25 리디자인: 장부 · 돌봄 머리줄 로고는 「家 | 이름.」(점은 서비스 색) — 이력서 · 스포츠는 예전 그대로 */
       if (GLN) { b.classList.add('has-glogo'); b.innerHTML = '<span class="glogo" aria-hidden="true" style="--gl-c:' + col(KEY) + '">家<span class="gl-bar">|</span><span class="gl-nm">' + GLN + '</span><span class="gl-dot">.</span></span>'; } else b.innerHTML = '<span aria-hidden="true">' + (JM[KEY] || ME[1]) + '</span><i aria-hidden="true"></i>' + jmTag(KEY);   /* 2026-11-19 대표 지시: 머리줄 로고만 첫소리 글자로(ㄱㄱㅂ. ㅇㄹㅅ.) — 읽어 주는 이름(aria-label)과 다른 곳의 서비스 이름은 그대로 */
       b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); sheet(); });
