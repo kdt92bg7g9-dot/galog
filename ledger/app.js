@@ -3930,7 +3930,7 @@
   function pmReturn(sh, name) {
     var pf = sh.querySelector('#fPayFrom'), payBtn = sh.querySelector('[data-pay]');
     if (!pf || !payBtn) return;
-    var end = pf.closest('.fld'), start = sh.querySelector('[data-pmpick]'), st = start ? start.closest('.fld') : payBtn.closest('.fld');
+    var end = sh.querySelector('#pfWrap') || pf.closest('.fld'), start = sh.querySelector('[data-pmpick]'), st = start ? start.closest('.fld') : payBtn.closest('.fld');
     if (end && st && st.parentNode === end.parentNode) {
       var kind = sh.querySelector('[data-save="income"],[data-upd="income"]') ? 'income' : 'expense', tmp = document.createElement('div'); tmp.innerHTML = payFields(kind, null);
       var par = end.parentNode, n = st, nx; while (n) { nx = n.nextSibling; var last = n === end; n.parentNode.removeChild(n); if (last) break; n = nx; }
@@ -4175,13 +4175,16 @@
     var cur = r ? (r.pay || '') : (dpm ? dpm.pay : payLast()), froms = {};
     X.book.forEach(function (x) { if (x.payFrom) froms[x.payFrom] = 1; });
     var label = kind === 'income' ? '받은 방법' : '결제 수단';
+    var pfCur = r ? (r.payFrom || '') : '', pfFold = !!PM.length && (!pfCur || PM.some(function (m) { return pmMatch(m, pfCur); }));   /* 등록한 것 가운데서 고르면 입력 칸은 접어 둠 */
     var pmRow = PM.length ? '<div class="fld" data-ds-new="2026-11-22"><span style="font-size:14.5px;font-weight:700">내 결제 수단</span><span class="sub" id="pmHint" data-ds-new="2026-11-23" style="order:9">' + esc(pmWordHint(r ? pmByName(r.payFrom) : dpm)) + '</span><div id="pmPrev" data-ds-new="2026-11-23" style="order:10;display:none;margin-top:8px;padding:10px 14px;border-radius:14px;background:var(--u-soft);color:var(--u-ink);font-size:14px;font-weight:700;line-height:1.45"><span></span></div><div class="chips pays" role="group" aria-label="내 결제 수단" style="flex-wrap:wrap;overflow:visible;margin-top:6px">' + PM.map(function (m) { var on = r ? pmMatch(m, r.payFrom) : !!(dpm && dpm.id === m.id); return '<button type="button" data-pmpick="' + esc(m.id) + '"' + (on ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + esc(m.name) + '</button>'; }).join('') + '</div></div>' : '';
     return pmRow + '<div class="fld"><span style="font-size:14.5px;font-weight:700">' + label + '</span><div class="chips pays" role="group" aria-label="' + label + '" style="flex-wrap:wrap;overflow:visible;margin-top:6px">' + PAYS.map(function (p) { return '<button type="button"' + (p[0] === cur ? ' class="on"' : '') + ' data-pay="' + p[0] + '" aria-pressed="' + (p[0] === cur) + '">' + p[1] + '</button>'; }).join('') + '</div></div>'
       + (kind === 'income' ? '' : (function () { var ck = r ? (r.cardKind || '') : (dpm && dpm.ck ? dpm.ck : ckLast()); return '<div class="fld" id="ckRow" data-ds-new="2026-11-22"' + (cur === 'card' ? '' : ' style="display:none"') + '><span style="font-size:14.5px;font-weight:700">카드 종류</span><div class="chips pays" role="group" aria-label="카드 종류" style="flex-wrap:wrap;overflow:visible;margin-top:6px">' + CKIND.map(function (c) { return '<button type="button"' + (c[0] === ck ? ' class="on"' : '') + ' data-ckind="' + c[0] + '" aria-pressed="' + (c[0] === ck) + '">' + c[1] + '</button>'; }).join('') + '</div><span class="sub">연말정산 카드 사용(통계)에 쓰입니다</span></div><input type="hidden" id="fCardKind" value="' + esc(ck) + '">'; })())
       + '<input type="hidden" id="fPay" value="' + esc(cur) + '">'
-      + F('fPayFrom', kind === 'income' ? '받은 통장 (선택)' : '어느 카드 · 통장 (선택)', '<input id="fPayFrom" type="text" maxlength="30" autocomplete="off" list="payFromList" placeholder="예: 생활비 카드" value="' + esc(r ? (r.payFrom || '') : (dpm ? dpm.name : '')) + '"><datalist id="payFromList">' + Object.keys(froms).slice(0, 20).map(function (f) { return '<option value="' + esc(f) + '">'; }).join('') + '</datalist>'
+      /* 2026-11-26 대표 「등록한 건 선택하게 — 왜 입력 칸으로?」: 등록한 카드 · 통장이 있으면 위 「내 결제 수단」에서 고르고, 직접 입력 칸은 「목록에 없는 카드 · 통장 입력」을 누를 때만 펼칩니다 */
+      + (pfFold ? '<div class="fld pm-more" data-ds-new="2026-11-26"><div class="chips" style="flex-wrap:wrap;overflow:visible"><button type="button" class="pm-addlink" data-pfopen="1">목록에 없는 카드 · 통장 입력</button><button type="button" class="pm-addlink" data-pmed="" data-ret="1">+ 카드 · 통장 추가</button></div></div>' : '')
+      + '<div id="pfWrap"' + (pfFold ? ' hidden' : '') + '>' + F('fPayFrom', kind === 'income' ? '받은 통장 (선택)' : '어느 카드 · 통장 (선택)', '<input id="fPayFrom" type="text" maxlength="30" autocomplete="off" list="payFromList" placeholder="예: 생활비 카드" value="' + esc(r ? (r.payFrom || '') : (dpm ? dpm.name : '')) + '"><datalist id="payFromList">' + Object.keys(froms).slice(0, 20).map(function (f) { return '<option value="' + esc(f) + '">'; }).join('') + '</datalist>'
         /* 2026-11-25 대표 「카드가 없으면 바로 등록하러 가는 단추 — 등록하고 원래 창으로」 */
-        + (kind === 'income' ? '' : '<button type="button" class="pm-addlink" data-pmed="" data-ret="1">' + (PM.length ? '+ 카드 · 통장 추가' : '+ 내 카드 · 통장 등록') + '</button>'));
+        + (kind === 'income' || pfFold ? '' : '<button type="button" class="pm-addlink" data-pmed="" data-ret="1">' + (PM.length ? '+ 카드 · 통장 추가' : '+ 내 카드 · 통장 등록') + '</button>')) + '</div>';
   }
   function payOf() { var p = val('fPay'), f = (val('fPayFrom') || '').trim().slice(0, 30), ck = val('fCardKind'); return { pay: payName(p) ? p : '', payFrom: f, cardKind: p === 'card' && ckName(ck) ? ck : '' }; }
   /* 2026-11-22 대표 지시: 가족 · 사업 공간이 있으면 지출 · 수입 창 맨 위에서 「○○에도 등록」을 켜고 끔 — 마지막 선택을 이 기기에 기억. 저장할 때 내 장부에 남기고 고른 공간에 공유(shareTo — 「내 장부에서 공유」와 같은 방식) */
@@ -4829,6 +4832,20 @@
     try { var e0 = r.data && r.data.entries && r.data.entries['book/' + id]; if (e0) X.rev['book/' + id] = e0.revision; } catch (e) {}   /* 바로 이전 · 삭제할 때 충돌이 나지 않게 */
     X.book.push(row); return row;
   }
+  /* 장부 → 반려동물 진료 기록(2026-11-26 한 번에 등록): 분류 「반려동물」 지출 메모에 병원 · 진료 · 접종 같은 말이 있으면 한 번 묻고,
+     「남기기」를 누르면 반려동물 내원 기록 창에 날짜 · 진료비를 채워 엽니다(저장은 이용자가). 그 창의 「장부에 남기기」 줄은 꺼 둡니다(두 번 남지 않게) */
+  function petOffer(o) {
+    if (!window.DS_CHAIN || !o || !/병원|진료|접종|검진|수술|입원|처방|약값/.test(String(o.memo || ''))) return;
+    setTimeout(function () {
+      DS_CHAIN.offer('ledger.pet', '반려동물 진료 기록으로도 남기시겠습니까?', '날짜와 진료비 ' + W(o.amt) + '을 채운 내원 기록 창을 엽니다. 진료 이유를 입력하고 저장하시길 바랍니다.', '남기기', function () {
+        try {
+          localStorage.setItem('ds.chain.skip', JSON.stringify({ k: 'ledger', amt: o.amt, at: Date.now() }));
+          localStorage.setItem('ds.qa', JSON.stringify({ v: 2, svc: 'pet', act: 'screen', scr: 'visits>add-visit', fill: { '#viDate': o.date, '#viCost': Number(o.amt).toLocaleString('ko-KR') }, scrname: '내원 기록', scrnote: '장부에 남긴 날짜 · 진료비를 채웠습니다. 진료 이유를 입력하고 저장하시길 바랍니다.', t: String(o.memo || ''), at: Date.now() }));
+        } catch (e) {}
+        location.href = '/pet/';
+      });
+    }, 700);
+  }
   function fail(btn, e) { btn.disabled = false; btn.textContent = '저장'; toast((e && e.message && /[가-힣]/.test(e.message)) ? e.message : '저장하지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다'); }
   async function save(kind, btn) {
     if (S.busy) return;
@@ -4873,9 +4890,10 @@
         }
         /* 기록한 뒤 그 기록이 있는 목록으로(2026-11-23 대표 「기록하고 나서 내가 기록한 목록으로 — 어디 등록돼 있는지 한참 찾았네」): 내 장부 「관리 › 장부 기록」의 그 달, 그 줄을 잠깐 표시 */
         if (!(bkMv && bkTo.length) && (savedId ? X.book.some(function (r) { return r.id === savedId; }) : savedG)) {
+          var pOff = btn.getAttribute('data-kind') === 'expense' && val('fCat') === 'pet' ? { memo: val('fMemo'), amt: a, date: d } : null;   /* 2026-11-26 한 번에 등록: 반려동물 병원비면 진료 기록으로도 이어 쓸지 묻기 */
           S.busy = false; closeSheet(); if (S.sp !== 'me') setSpace('me'); S.mtab = 'book'; S.mym = d.slice(0, 7); tabOn('manage'); go('manage');
           setTimeout(function () { try { var el = document.querySelector(savedId ? '[data-ebook="' + savedId + '"]' : '[data-ipg="' + savedG + '"]'); if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.add('ds-saved'); setTimeout(function () { el.classList.remove('ds-saved'); }, 2600); } } catch (e) {} }, 120);
-          toast(note); return;
+          toast(note); if (pOff) petOffer(pOff); return;
         }
       } else if (kind === 'give') {
         var type = val('fType'), dir = val('fDir'), person = val('fPerson');
@@ -5075,6 +5093,10 @@
     if (b.hasAttribute('data-prdel')) { if (!b.getAttribute('data-sure')) { b.setAttribute('data-sure', '1'); b.textContent = '한 번 더 누르면 삭제'; return; } S.pm.ben.rules.splice(S.pmr, 1); S.pmr = -1; return pmDraw(); }
     if (b.hasAttribute('data-pmsave')) return pmCommit();
     if (b.hasAttribute('data-pmdel')) { if (!b.getAttribute('data-sure')) { b.setAttribute('data-sure', '1'); b.textContent = '한 번 더 누르면 삭제'; return; } var di = b.getAttribute('data-pmdel'); pmSave(pmList().filter(function (x) { return x.id !== di; })); privPush(); S.pm = null; closeSheet(); render(); toast('삭제했습니다'); return; }
+    if (b.hasAttribute('data-pfopen')) { var pw = $('pfWrap'); if (pw) { pw.hidden = false; var pfi = $('fPayFrom'); if (pfi) { var onp = document.querySelector('[data-pmpick].on'); if (onp) { onp.classList.remove('on'); onp.setAttribute('aria-pressed', 'false'); pfi.value = ''; } try { pfi.focus(); } catch (e) {} } } var pfr = b.closest('.pm-more'); if (pfr) b.remove(); return; }
+    if (b.hasAttribute('data-pmpick') && b.classList.contains('on') && $('pfWrap') && $('pfWrap').hidden) { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); if ($('fPayFrom')) $('fPayFrom').value = ''; if ($('pmHint')) $('pmHint').textContent = ''; return; }   /* 고른 카드를 다시 누르면 선택 해제 */
+    if (b.hasAttribute('data-pfopen')) { var pw = $('pfWrap'); if (pw) { pw.hidden = false; var onp = document.querySelector('[data-pmpick].on'); if (onp) { onp.classList.remove('on'); onp.setAttribute('aria-pressed', 'false'); } var pfi = $('fPayFrom'); if (pfi) { pfi.value = ''; try { pfi.focus(); } catch (e) {} } } b.remove(); return; }   /* 2026-11-26 목록에 없는 카드 · 통장만 직접 입력 */
+    if (b.hasAttribute('data-pmpick') && b.classList.contains('on') && $('pfWrap') && $('pfWrap').hidden) { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); if ($('fPayFrom')) $('fPayFrom').value = ''; if ($('pmHint')) $('pmHint').textContent = ''; return; }   /* 고른 카드를 다시 누르면 선택 해제 */
     if (b.hasAttribute('data-pmpick')) { var pm0 = pmList().filter(function (x) { return x.id === b.getAttribute('data-pmpick'); })[0]; if (pm0) { var pb0 = document.querySelector('[data-pay="' + pm0.pay + '"]'); if (pb0) { pb0.setAttribute('data-pmsync', '1'); pb0.click(); pb0.removeAttribute('data-pmsync'); } if (pm0.pay === 'card' && pm0.ck) { var cb0 = document.querySelector('[data-ckind="' + pm0.ck + '"]'); if (cb0) cb0.click(); } if ($('fPayFrom')) $('fPayFrom').value = pm0.name; if ($('pmHint')) $('pmHint').textContent = pmWordHint(pm0); [].forEach.call(b.parentNode.children, function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); } return; }
     if (b.hasAttribute('data-taxkids')) { try { localStorage.setItem('semteo.taxkids', b.getAttribute('data-taxkids')); } catch (e) {} privPush(); return render(); }
     if (b.hasAttribute('data-taxedit')) { S.taxEdit = 1; render(); return; }

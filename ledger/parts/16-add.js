@@ -40,6 +40,20 @@
     try { var e0 = r.data && r.data.entries && r.data.entries['book/' + id]; if (e0) X.rev['book/' + id] = e0.revision; } catch (e) {}   /* 바로 이전 · 삭제할 때 충돌이 나지 않게 */
     X.book.push(row); return row;
   }
+  /* 장부 → 반려동물 진료 기록(2026-11-26 한 번에 등록): 분류 「반려동물」 지출 메모에 병원 · 진료 · 접종 같은 말이 있으면 한 번 묻고,
+     「남기기」를 누르면 반려동물 내원 기록 창에 날짜 · 진료비를 채워 엽니다(저장은 이용자가). 그 창의 「장부에 남기기」 줄은 꺼 둡니다(두 번 남지 않게) */
+  function petOffer(o) {
+    if (!window.DS_CHAIN || !o || !/병원|진료|접종|검진|수술|입원|처방|약값/.test(String(o.memo || ''))) return;
+    setTimeout(function () {
+      DS_CHAIN.offer('ledger.pet', '반려동물 진료 기록으로도 남기시겠습니까?', '날짜와 진료비 ' + W(o.amt) + '을 채운 내원 기록 창을 엽니다. 진료 이유를 입력하고 저장하시길 바랍니다.', '남기기', function () {
+        try {
+          localStorage.setItem('ds.chain.skip', JSON.stringify({ k: 'ledger', amt: o.amt, at: Date.now() }));
+          localStorage.setItem('ds.qa', JSON.stringify({ v: 2, svc: 'pet', act: 'screen', scr: 'visits>add-visit', fill: { '#viDate': o.date, '#viCost': Number(o.amt).toLocaleString('ko-KR') }, scrname: '내원 기록', scrnote: '장부에 남긴 날짜 · 진료비를 채웠습니다. 진료 이유를 입력하고 저장하시길 바랍니다.', t: String(o.memo || ''), at: Date.now() }));
+        } catch (e) {}
+        location.href = '/pet/';
+      });
+    }, 700);
+  }
   function fail(btn, e) { btn.disabled = false; btn.textContent = '저장'; toast((e && e.message && /[가-힣]/.test(e.message)) ? e.message : '저장하지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다'); }
   async function save(kind, btn) {
     if (S.busy) return;
@@ -84,9 +98,10 @@
         }
         /* 기록한 뒤 그 기록이 있는 목록으로(2026-11-23 대표 「기록하고 나서 내가 기록한 목록으로 — 어디 등록돼 있는지 한참 찾았네」): 내 장부 「관리 › 장부 기록」의 그 달, 그 줄을 잠깐 표시 */
         if (!(bkMv && bkTo.length) && (savedId ? X.book.some(function (r) { return r.id === savedId; }) : savedG)) {
+          var pOff = btn.getAttribute('data-kind') === 'expense' && val('fCat') === 'pet' ? { memo: val('fMemo'), amt: a, date: d } : null;   /* 2026-11-26 한 번에 등록: 반려동물 병원비면 진료 기록으로도 이어 쓸지 묻기 */
           S.busy = false; closeSheet(); if (S.sp !== 'me') setSpace('me'); S.mtab = 'book'; S.mym = d.slice(0, 7); tabOn('manage'); go('manage');
           setTimeout(function () { try { var el = document.querySelector(savedId ? '[data-ebook="' + savedId + '"]' : '[data-ipg="' + savedG + '"]'); if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.add('ds-saved'); setTimeout(function () { el.classList.remove('ds-saved'); }, 2600); } } catch (e) {} }, 120);
-          toast(note); return;
+          toast(note); if (pOff) petOffer(pOff); return;
         }
       } else if (kind === 'give') {
         var type = val('fType'), dir = val('fDir'), person = val('fPerson');

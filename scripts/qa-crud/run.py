@@ -621,6 +621,20 @@ def ledger_pm(pg):
     pg.fill('#pmName', '(시험) 생활비 카드'); pg.evaluate("() => document.querySelector('[data-pmsave]').click()"); pg.wait_for_timeout(900)
     ok(S, '돌아온 지출 창에 금액 그대로', pg.evaluate("() => { var a = document.getElementById('fAmt'); return !!a && a.value.replace(/\\D/g, '') === '6080'; }"))
     ok(S, '새 카드가 칩으로 보이고 골라짐', pg.evaluate("() => { var c = [].filter.call(document.querySelectorAll('[data-pmpick]'), function (x) { return /생활비 카드/.test(x.textContent); })[0]; return !!c && c.classList.contains('on') && document.getElementById('fPayFrom').value === '(시험) 생활비 카드'; }"))
+    # 등록한 카드가 있으면 「어느 카드 · 통장」 입력 칸은 접고 칩으로 고름(2026-11-26 대표 「등록한 건 선택하게」)
+    ok(S, '입력 칸은 접혀 있음', pg.evaluate("() => { var w = document.getElementById('pfWrap'); return !!w && w.hidden && /생활비 카드/.test(document.getElementById('fPayFrom').value); }"))
+    pg.evaluate("() => { var e = document.querySelector('[data-pmpick]'); e && e.scrollIntoView({ block: 'start' }); }"); pg.wait_for_timeout(200); pg.screenshot(path='/tmp/pm_fold.png')
+    pg.evaluate("() => { var c = document.querySelector('[data-pmpick].on'); c && c.click(); }"); pg.wait_for_timeout(200)
+    ok(S, '고른 카드를 다시 누르면 해제', pg.evaluate("() => !document.querySelector('[data-pmpick].on') && document.getElementById('fPayFrom').value === ''"))
+    pg.evaluate("() => { var b = document.querySelector('[data-pfopen]'); b && b.click(); }"); pg.wait_for_timeout(200)
+    ok(S, '「목록에 없는 카드 · 통장 입력」 → 칸 펼침', pg.evaluate("() => !document.getElementById('pfWrap').hidden"))
+    # 장부 → 반려동물 진료 기록(2026-11-26 한 번에 등록)
+    pg.evaluate("() => { var c = document.getElementById('fCat'); if (c) { c.value = 'pet'; c.dispatchEvent(new Event('change', { bubbles: true })); } }")
+    pg.fill('#fMemo', '(시험) 동물병원 진료'); pg.evaluate("() => localStorage.removeItem('ds.chain.v1')")
+    pg.click('[data-save="book"]'); pg.wait_for_timeout(1800)
+    ok(S, '반려동물 병원비 → 진료 기록으로도 남길지 묻기', pg.evaluate("() => { var r = document.getElementById('dsc-res'); return !!r && /진료 기록으로도/.test(r.textContent); }"))
+    pg.evaluate("() => { var b = document.querySelector('#dsc-res [data-o=yes]'); b && b.click(); }"); pg.wait_for_timeout(150)
+    ok(S, '남기기 → 반려동물 내원 기록 창으로 넘김', pg.evaluate("() => { try { var q = JSON.parse(localStorage.getItem('ds.qa') || 'null'), k = JSON.parse(localStorage.getItem('ds.chain.skip') || 'null'); return !!q && q.svc === 'pet' && q.scr === 'visits>add-visit' && q.fill['#viCost'] === '6,080' && !!k && k.amt === 6080; } catch (e) { return false; } }"))
 
 def ledger_ppl(pg):
     # 계획 「함께할 사람」: 참여 중 · 아직 참여 안 함 두 묶음, 권한은 두 칸 단추, 「+ 추가」 → 권한 고르기(2026-11-26)
@@ -689,6 +703,16 @@ def pet_chain(pg):
     act('edit-visit', v=vid); pg.wait_for_timeout(400)
     ok(S, '수정 창에는 함께 처리하기 없음', pg.evaluate("() => !document.querySelector('.dsc')"))
     pg.evaluate("() => { try { closeModal(); } catch (e) {} }")
+    # 장부에서 넘어온 진료비면 장부 줄 감춤
+    pg.evaluate("() => localStorage.setItem('ds.chain.skip', JSON.stringify({ k: 'ledger', amt: 6080, at: Date.now() }))")
+    act('add-visit'); pg.wait_for_timeout(500); pg.fill('#viCost', '6080'); pg.wait_for_timeout(400)
+    ok(S, '장부에서 넘어온 진료비 → 장부 줄 감춤', pg.evaluate("() => !!document.querySelector('.dsc') && !document.querySelector('[data-dsc-row=ledger]')"))
+    pg.evaluate("() => { try { closeModal(); } catch (e) {} localStorage.removeItem('ds.chain.skip'); }")
+    # 설정: 처음 고를 때
+    pg.evaluate("() => { var b = document.createElement('div'); b.innerHTML = DS_CHAIN.settingsHtml(); document.body.appendChild(b); b.querySelector('[data-dsc-mode=none]').click(); }"); pg.wait_for_timeout(200)
+    act('add-visit'); pg.wait_for_timeout(500); pg.fill('#viCost', '1000'); pg.wait_for_timeout(400)
+    ok(S, '설정 「아무것도 고르지 않기」 → 모두 꺼진 채로', pg.evaluate("() => !!document.querySelector('.dsc') && !document.querySelector('.dsc-row.on')"))
+    pg.evaluate("() => { try { closeModal(); } catch (e) {} var c = document.querySelector('[data-dsc-mode=last]'); c && c.click(); }")
     # 미용
     pg.evaluate("() => DS_PET_GROOM.open('cut')"); pg.wait_for_timeout(500)
     pg.fill('#gr-cost', '30000'); pg.wait_for_timeout(400)

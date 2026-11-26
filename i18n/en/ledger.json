@@ -2580,5 +2580,11 @@
  "\" data-role=\"edit\">함께 수정</button>": "\" data-role=\"edit\">Can edit</button>",
  "나 · 모임 · 사업 합계": "Me, Group and Business combined",
  "나 · 가족 · 모임 · 사업 합계": "Me, Family, Group and Business combined",
- "모임 장부": "Group ledger"
+ "모임 장부": "Group ledger",
+ "<div class=\"fld pm-more\" data-ds-new=\"2026-11-26\"><div class=\"chips\" style=\"flex-wrap:wrap;overflow:visible\"><button type=\"button\" class=\"pm-addlink\" data-pfopen=\"1\">목록에 없는 카드 · 통장 입력</button><button type=\"button\" class=\"pm-addlink\" data-pmed=\"\" data-ret=\"1\">+ 카드 · 통장 추가</button></div></div>": "<div class=\"fld pm-more\" data-ds-new=\"2026-11-26\"><div class=\"chips\" style=\"flex-wrap:wrap;overflow:visible\"><button type=\"button\" class=\"pm-addlink\" data-pfopen=\"1\">Enter a card or account not listed</button><button type=\"button\" class=\"pm-addlink\" data-pmed=\"\" data-ret=\"1\">+ Add card or account</button></div></div>",
+ "반려동물 진료 기록으로도 남기시겠습니까?": "Add a pet vet record too?",
+ "날짜와 진료비 ": "Opens a vet visit record filled in with the date and the bill of ",
+ "을 채운 내원 기록 창을 엽니다. 진료 이유를 입력하고 저장하시길 바랍니다.": ". Enter the reason for the visit and save.",
+ "남기기": "Add",
+ "장부에 남긴 날짜 · 진료비를 채웠습니다. 진료 이유를 입력하고 저장하시길 바랍니다.": "Filled in the date and bill from your Ledger. Enter the reason for the visit and save."
 }

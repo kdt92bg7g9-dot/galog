@@ -78,7 +78,7 @@
   function pmReturn(sh, name) {
     var pf = sh.querySelector('#fPayFrom'), payBtn = sh.querySelector('[data-pay]');
     if (!pf || !payBtn) return;
-    var end = pf.closest('.fld'), start = sh.querySelector('[data-pmpick]'), st = start ? start.closest('.fld') : payBtn.closest('.fld');
+    var end = sh.querySelector('#pfWrap') || pf.closest('.fld'), start = sh.querySelector('[data-pmpick]'), st = start ? start.closest('.fld') : payBtn.closest('.fld');
     if (end && st && st.parentNode === end.parentNode) {
       var kind = sh.querySelector('[data-save="income"],[data-upd="income"]') ? 'income' : 'expense', tmp = document.createElement('div'); tmp.innerHTML = payFields(kind, null);
       var par = end.parentNode, n = st, nx; while (n) { nx = n.nextSibling; var last = n === end; n.parentNode.removeChild(n); if (last) break; n = nx; }

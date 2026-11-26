@@ -2655,6 +2655,7 @@ function viewProfile() {
 
       <!-- 「데이터」 카드(건수·백업 불러오기·계정·함께 쓰기)는 뺐습니다(2026-11-12 대표 지시). 백업·복원은 내 계정의 통합 백업, 함께 쓰기는 내 계정에서 합니다.
            내 기록을 직접 지우는 길은 남겨야 해서 「내 기록 초기화」만 맨 아래에 둡니다. -->
+      ${window.DS_CHAIN ? DS_CHAIN.settingsHtml() : ''}
       <button class="btn btn-line btn-sm btn-block" data-act="reset-demo" style="color:var(--signal);border-color:#EFC9CD;margin-top:14px">내 기록 초기화</button>
     </div>
   </div>`;

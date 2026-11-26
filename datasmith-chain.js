@@ -28,9 +28,10 @@
        more(체크했을 때 펼쳐지는 칸의 HTML — 함수, 받는 값: 지금 값 v), def(처음 값 v), keepV(기억할 값 이름), noKeep(빈칸을 채워야 하는 줄 — 켬/끔을 기억하지 않음) } */
   function start(flow, rows) {
     spec[flow] = rows || [];
-    var m = mem(), pick = (m.f && m.f[flow]) || null, st = {};
+    var m = mem(), mode = m.mode || 'last', pick = (m.f && m.f[flow]) || null, st = {};
     spec[flow].forEach(function (r) {
-      var on = pick && typeof pick[r.k] === 'boolean' ? pick[r.k] : !!r.on;
+      /* 처음 고를 때(설정): last = 지난번 고른 대로(처음엔 기본값) · none = 모두 끈 채로 · all = 빈칸이 없는 곳은 모두 켠 채로 */
+      var on = mode === 'none' ? false : mode === 'all' ? !r.noKeep : (pick && typeof pick[r.k] === 'boolean' ? pick[r.k] : !!r.on);
       var v = Object.assign({}, r.def || {}, (m.v && m.v[flow + '.' + r.k]) || {});
       st[r.k] = { on: on, v: v };
     });
@@ -218,6 +219,35 @@
     });
   }
 
+  /* ---------- 저장한 뒤 한 번 묻기(다른 서비스에서 이어 쓰기) — key 마다 「괜찮습니다」 세 번이면 30일 쉼 ---------- */
+  function offer(key, title, sub, yesTxt, onYes) {
+    var m = mem(); m.no = m.no || {}; var nk = m.no[key] || {}; if (nk.until && Date.now() < nk.until) return;
+    css(); var old = document.getElementById('dsc-res'); if (old) old.remove();
+    var el = document.createElement('div'); el.id = 'dsc-res'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', title);
+    el.innerHTML = '<div class="dsc-rh"><b>' + esc(title) + '</b></div><small class="dsc-rf" style="padding:0 0 10px">' + esc(sub) + '</small><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="dsc-ob" data-o="no">괜찮습니다</button><button type="button" class="dsc-ob y" data-o="yes">' + esc(yesTxt) + '</button></div>';
+    document.body.appendChild(el);
+    var tm = setTimeout(function () { if (el.isConnected) el.remove(); }, 20000);
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-o]'); if (!b) return; clearTimeout(tm); el.remove();
+      var m2 = mem(); m2.no = m2.no || {}; var n2 = m2.no[key] || {};
+      if (b.getAttribute('data-o') === 'no') { n2.n = (n2.n || 0) + 1; if (n2.n >= 3) { n2 = { until: Date.now() + 30 * 864e5 }; } m2.no[key] = n2; memSet(m2); return; }
+      delete m2.no[key]; memSet(m2); try { onYes(); } catch (er) {}
+    });
+  }
+  /* ---------- 설정 카드(반려동물 · 육아 설정 화면) ---------- */
+  var MODES = [['last', '지난번 선택 그대로', '기록마다 마지막에 고른 대로 체크해 둡니다'], ['none', '아무것도 고르지 않기', '기록만 저장하고, 필요할 때 직접 고릅니다'], ['all', '모두 골라 두기', '빈칸을 채울 필요가 없는 곳은 모두 체크해 둡니다']];
+  function settingsHtml() {
+    css(); var m = mem(), mode = m.mode || 'last', n = Object.keys(m.f || {}).length;
+    return '<div class="card dsc-set" data-dsc-set-card="1" data-ds-new="2026-11-26"><b class="dsc-set-h">한 번에 등록 · 처음 고를 때</b>'
+      + MODES.map(function (x) { var on = x[0] === mode; return '<button type="button" class="dsc-mode" data-dsc-mode="' + x[0] + '" aria-pressed="' + on + '"><span class="dsc-rd' + (on ? ' on' : '') + '" aria-hidden="true"></span><span class="dsc-tx"><b>' + x[1] + '</b><small>' + x[2] + '</small></span></button>'; }).join('')
+      + (n ? '<button type="button" class="dsc-forget" data-dsc-forget="1">기억한 선택 지우기 · ' + n + '종류</button>' : '') + '</div>';
+  }
+  function paintSet() { document.querySelectorAll('[data-dsc-set-card]').forEach(function (c) { var t = document.createElement('div'); t.innerHTML = settingsHtml(); c.replaceWith(t.firstChild); }); }
+  document.addEventListener('click', function (e) {
+    var md = e.target.closest && e.target.closest('[data-dsc-mode]'), fg = e.target.closest && e.target.closest('[data-dsc-forget]');
+    if (md) { e.preventDefault(); var m = mem(); m.mode = md.getAttribute('data-dsc-mode'); memSet(m); paintSet(); msg('「' + (MODES.filter(function (x) { return x[0] === m.mode; })[0] || MODES[0])[1] + '」으로 바꿨습니다'); }
+    else if (fg) { e.preventDefault(); var m2 = mem(); delete m2.f; delete m2.v; memSet(m2); paintSet(); msg('기억한 선택을 지웠습니다'); }
+  });
   function css() {
     if (document.getElementById('dsc-css')) return;
     var s = document.createElement('style'); s.id = 'dsc-css';
@@ -239,10 +269,14 @@
       + '.dsc-rh{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}.dsc-rh b{font-size:15px}.dsc-x{width:34px;height:34px;border-radius:50%;border:1px solid var(--u-hair2,rgba(127,127,127,.3));background:none;color:inherit;font-size:14px;cursor:pointer}'
       + '.dsc-rr{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--u-hair,rgba(127,127,127,.15))}.dsc-rr.off .dsc-tx{opacity:.6}'
       + '.dsc-rr button,.dsc-rr a{flex:none;font:inherit;font-size:12px;font-weight:700;min-height:32px;padding:0 10px;border-radius:999px;border:1px solid var(--u-hair2,rgba(127,127,127,.3));background:none;color:var(--u-ink);text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}.dsc-rr a{border:0;padding:0 4px}'
-      + '.dsc-rf{display:block;font-size:11.5px;color:var(--u-mid);padding-top:6px}';
+      + '.dsc-rf{display:block;font-size:11.5px;color:var(--u-mid);padding-top:6px}'
+      + '.dsc-ob{font:inherit;font-size:14px;font-weight:700;min-height:42px;padding:0 16px;border-radius:12px;border:1px solid var(--u-hair2,rgba(127,127,127,.3));background:none;color:var(--u-ink);cursor:pointer}.dsc-ob.y{border:0;background:var(--u-ink);color:var(--u-surf)}'
+      + '.dsc-set{display:flex;flex-direction:column;gap:2px;margin-top:14px}.dsc-set-h{font-size:15px;margin-bottom:4px}.dsc-mode{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:11px;padding:10px 2px;min-height:50px;border-top:1px solid var(--u-hair,rgba(127,127,127,.18));cursor:pointer}'
+      + '.dsc-rd{flex:none;width:20px;height:20px;border-radius:50%;box-sizing:border-box;border:2px solid var(--u-hair2,rgba(127,127,127,.4));display:flex;align-items:center;justify-content:center}.dsc-rd.on{border-color:var(--u-ink)}.dsc-rd.on::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--u-ink)}'
+      + '.dsc-forget{align-self:flex-start;margin-top:6px;font:inherit;font-size:12.5px;font-weight:700;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--u-hair2,rgba(127,127,127,.3));background:none;color:var(--u-ink);cursor:pointer}';
     document.head.appendChild(s);
   }
 
-  window.DS_CHAIN = { start: start, block: block, refresh: refresh, collect: collect, end: end, run: run, ledger: ledger, calendar: calendar, plan: plan,
+  window.DS_CHAIN = { offer: offer, settingsHtml: settingsHtml, start: start, block: block, refresh: refresh, collect: collect, end: end, run: run, ledger: ledger, calendar: calendar, plan: plan,
     chips: chips, input: input, label: label, nextPick: nextPick, nextDay: nextDay, PAYS: PAYS, num: num, won: won, mdLabel: mdLabel, addDays: addDays, ymd: ymd, setSb: function (f) { if (typeof f === 'function') getSb = f; } };
 })();

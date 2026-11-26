@@ -13,10 +13,12 @@ window.PetChain = (function () {
   var GROOM_NEXT = [['14', '2주 뒤'], ['28', '4주 뒤'], ['42', '6주 뒤'], ['56', '8주 뒤'], ['day', '직접']];
 
   /* ---------- 줄 ---------- */
+  /* 장부에서 넘어온 진료비(이미 장부에 있음)면 장부 줄을 감춥니다 — 10분 안 · 같은 금액 */
+  function skipped(a) { try { var k = JSON.parse(localStorage.getItem('ds.chain.skip') || 'null'); return !!(k && k.k === 'ledger' && Date.now() - k.at < 6e5 && +k.amt === +a); } catch (e) { return false; } }
   function rLedger(amtSel, withAmt) {
     var D = C();
     return { k: 'ledger', ic: '장', color: '#A8432F', on: !withAmt, noKeep: !!withAmt, def: { pay: 'card' }, keepV: ['pay'],
-      need: withAmt ? null : function () { return cost(amtSel) > 0; },
+      need: withAmt ? null : function () { var c = cost(amtSel); return c > 0 && !skipped(c); },
       t: function (v) { var a = withAmt ? D.num(v.amt) : cost(amtSel); return '장부 · 지출' + (a ? ' ' + D.won(a) : ''); },
       s: function (v) { return '분류 「반려동물」 · ' + payName(v.pay); },
       more: function (v) { return (withAmt ? D.label('금액', D.input('amt', v.amt || '', 'type="text" inputmode="numeric" maxlength="13" placeholder="예: 30,000" data-dsc-comma')) : '') + D.chips('ledger', 'pay', D.PAYS, v.pay || 'card'); } };
@@ -65,6 +67,7 @@ window.PetChain = (function () {
   function check(flow) {
     if (!C()) return { picks: {} };
     var p = C().collect(flow), D = C();
+    try { localStorage.removeItem('ds.chain.skip'); } catch (e) {}
     if (p.med && !String(p.med.name || '').trim()) return { err: '투약 알림의 약 이름을 입력해 주시길 바랍니다' };
     if (p.kg && !(+p.kg.kg > 0 && +p.kg.kg < 200)) return { err: '몸무게를 다시 확인해 주시길 바랍니다' };
     if (p.ledger && flow === 'pet.vax' && !D.num(p.ledger.amt)) return { err: '장부에 남길 접종비를 입력해 주시길 바랍니다' };

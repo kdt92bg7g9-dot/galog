@@ -1241,5 +1241,6 @@
  "1주 · 2주 · 한 달 뒤 · 직접": "1 week · 2 weeks · a month · custom",
  "투약 알림": "Medication reminder",
  "약 이름 · 하루 횟수 · 기간": "Medicine name · times a day · duration",
- "몸무게 · 계획": "Weight · Plan"
+ "몸무게 · 계획": "Weight · Plan",
+ "등록한 카드 · 통장은 「내 결제 수단」에서 고릅니다. 다시 누르면 선택이 풀리고, 목록에 없는 것만 「목록에 없는 카드 · 통장 입력」으로 직접 입력합니다.": "Pick a saved card or account under “My payment methods”. Tap it again to unselect. Type a name only for one that isn't on the list, using “Enter a card or account not listed”."
 }

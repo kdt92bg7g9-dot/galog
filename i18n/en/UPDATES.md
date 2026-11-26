@@ -1,3 +1,9 @@
+## v3.53.501 — Add-at-once updates · picking payment methods (2026-11-26)
+
+- When you log a pet vet bill in the Ledger, you can carry it over to a pet vet record.
+- In Pet and Baby settings, choose how “Also add to” starts out.
+- In expenses, saved cards and accounts are picked from a list instead of typed.
+
 ## v3.53.500 — Add everywhere at once (2026-11-26)
 
 - Pet vet visits, vaccinations and grooming, and Baby clinic and vaccination logs now have “Also add to”.

@@ -6213,5 +6213,17 @@
  "<small class=\"dsc-rf\">되돌리면 그곳에 남긴 것만 지웁니다. ": "<small class=\"dsc-rf\">Undo removes only what was added there. The ",
  "원래 기록": "original record",
  "은 그대로입니다.</small>": " stays as it is.</small>",
- "되돌리지 못했습니다. 그곳에서 직접 삭제해 주시길 바랍니다": "Couldn't undo. Please delete it there"
+ "되돌리지 못했습니다. 그곳에서 직접 삭제해 주시길 바랍니다": "Couldn't undo. Please delete it there",
+ "</small><div style=\"display:flex;gap:8px;justify-content:flex-end\"><button type=\"button\" class=\"dsc-ob\" data-o=\"no\">괜찮습니다</button><button type=\"button\" class=\"dsc-ob y\" data-o=\"yes\">": "</small><div style=\"display:flex;gap:8px;justify-content:flex-end\"><button type=\"button\" class=\"dsc-ob\" data-o=\"no\">No thanks</button><button type=\"button\" class=\"dsc-ob y\" data-o=\"yes\">",
+ "지난번 선택 그대로": "Same as last time",
+ "기록마다 마지막에 고른 대로 체크해 둡니다": "Checks what you chose last time for each record",
+ "아무것도 고르지 않기": "Choose nothing",
+ "기록만 저장하고, 필요할 때 직접 고릅니다": "Save just the record and pick when needed",
+ "모두 골라 두기": "Choose everything",
+ "빈칸을 채울 필요가 없는 곳은 모두 체크해 둡니다": "Checks every place that needs nothing filled in",
+ "<div class=\"card dsc-set\" data-dsc-set-card=\"1\" data-ds-new=\"2026-11-26\"><b class=\"dsc-set-h\">한 번에 등록 · 처음 고를 때</b>": "<div class=\"card dsc-set\" data-dsc-set-card=\"1\" data-ds-new=\"2026-11-26\"><b class=\"dsc-set-h\">Add everywhere at once · starting choices</b>",
+ "<button type=\"button\" class=\"dsc-forget\" data-dsc-forget=\"1\">기억한 선택 지우기 · ": "<button type=\"button\" class=\"dsc-forget\" data-dsc-forget=\"1\">Clear saved choices · ",
+ "종류</button>": " types</button>",
+ "」으로 바꿨습니다": "”",
+ "기억한 선택을 지웠습니다": "Saved choices cleared"
 }
