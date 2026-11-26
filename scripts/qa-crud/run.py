@@ -230,6 +230,15 @@ def baby(pg):
     ok(S, '삭제는 한 번 눌러서는 안 지움', pg.evaluate("() => !!document.querySelector('[data-del=\"1\"][data-armed=\"1\"]')"))
     pg.click('[data-del="1"]'); pg.wait_for_timeout(900)
     ok(S, '두 번 누르면 삭제', rows() == r1 - 1, '%s→%s' % (r1, rows()))
+    # 휴지통(2026-11-26): 설정 탭 카드 → 복원 → 목록에 다시
+    pg.evaluate("() => { var t = document.querySelector('#tabs [data-tab=\"set\"]'); t && t.click(); }"); pg.wait_for_timeout(800)
+    ok(S, '휴지통 카드(지운 기록 1건)', pg.evaluate("() => /지운 기록 1건/.test((document.querySelector('[data-btrash=open]') || {}).textContent || '')"))
+    pg.evaluate("() => document.querySelector('[data-btrash=open]').click()"); pg.wait_for_timeout(500)
+    pg.evaluate("() => document.querySelector('[data-btrash=back]').click()"); pg.wait_for_timeout(900)
+    pg.evaluate("() => { var x = document.querySelector('#sheetWrap [data-x], #sheetWrap .x, #sheetWrap [aria-label=\"닫기\"]'); x && x.click(); var t = document.querySelector('#tabs [data-tab=\"manage\"]'); t && t.click(); }"); pg.wait_for_timeout(900)
+    ok(S, '복원 → 목록에 다시 보임', rows() == r1, '%s→%s' % (r1, rows()))
+    pg.evaluate("() => { var b = document.querySelector('[data-ev]'); b && b.click(); }"); pg.wait_for_timeout(700)
+    pg.click('[data-del="1"]'); pg.wait_for_timeout(300); pg.click('[data-del="1"]'); pg.wait_for_timeout(900)
 
     # 자주 찾는 단추마다(잠 단추는 누르면 바로 저장이라 뺌): 저장 → 목록 +1 → 두 번 눌러 삭제 → 원래대로
     labels = pg.evaluate("() => { var t = document.querySelector('#tabs [data-tab=\"dash\"]'); t && t.click(); return 1; }"); pg.wait_for_timeout(700)
@@ -955,7 +964,31 @@ def pet_train(pg):
     ok(S, '두 번 → 삭제', pg.evaluate("() => S.trains.length === 1"))
     ok(S, '조합 분석 FIELDS 에 훈련', pg.evaluate("() => { var B = PetInsight.build(); return !!B && Object.keys(B.days).some(function (k) { return B.days[k].f.train; }); }"))
 
-RUN = {'ledger': ledger, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_train': pet_train, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget}
+def pet_trash(pg):
+    # 휴지통(2026-11-26): 어느 화면에서 지워도 휴지통으로 · 설정에 카드 · 복원 · 30일 지난 것 저절로 지움 · 비우기 두 번
+    S = 'pet-휴지통'
+    pg.goto('https://galog.kr/pet/', wait_until='commit'); pg.wait_for_timeout(3500)
+    pg.evaluate("() => { startSession({ id: 'u-demo', email: 'demo@example.com' }); localStorage.removeItem('pet.trash.' + S.accountId); S.trains = [{ id: 'trx1', ts: new Date().toISOString(), skill: 'sit', result: 'good', mins: 5 }]; save(); S.route = 'train'; render(); }"); pg.wait_for_timeout(900); clean(pg)
+    pg.evaluate("() => document.querySelector('.tr-row').click()"); pg.wait_for_timeout(400)
+    pg.evaluate("() => document.querySelector('[data-tr=del]').click()"); pg.evaluate("() => document.querySelector('[data-tr=del]').click()"); pg.wait_for_timeout(600)
+    ok(S, '훈련 기록 삭제 → 휴지통 1건', pg.evaluate("() => S.trains.length === 0 && PetTrash.count() === 1"))
+    pg.evaluate("() => { S.route = 'profile'; render(); }"); pg.wait_for_timeout(600)
+    ok(S, '설정에 휴지통 카드', pg.evaluate("() => /지운 기록 1건/.test((document.querySelector('[data-ptr=open]') || {}).textContent || '')"))
+    pg.evaluate("() => document.querySelector('[data-ptr=open]').click()"); pg.wait_for_timeout(400)
+    pg.evaluate("() => document.querySelector('[data-ptr=back]').click()"); pg.wait_for_timeout(700)
+    ok(S, '복원 → 기록에 다시 · 휴지통 0건', pg.evaluate("() => S.trains.length === 1 && S.trains[0].id === 'trx1' && PetTrash.count() === 0"))
+    ok(S, '복원한 기록은 지운 표시가 걷힘', pg.evaluate("() => !(S.tomb || {})['trains:trx1']"))
+    pg.evaluate("() => { var k = 'pet.trash.' + S.accountId; localStorage.setItem(k, JSON.stringify([{ k: 'trains', pid: S.activePetId, v: { id: 'old1' }, at: Date.now() - 31 * 864e5 }])); }")
+    ok(S, '30일 지난 사본은 저절로 지움', pg.evaluate("() => PetTrash.count() === 0 && (localStorage.getItem('pet.trash.' + S.accountId) || '') === '[]'"))
+    pg.evaluate("() => { S.trains = []; save(); }")
+    ok(S, '다른 길로 지워도 휴지통으로', pg.evaluate("() => PetTrash.count() === 1"))
+    pg.evaluate("() => { try { closeModal(); } catch (e) {} S.route = 'profile'; render(); document.querySelector('[data-ptr=open]').click(); }"); pg.wait_for_timeout(400)
+    pg.evaluate("() => document.querySelector('[data-ptr=clear]').click()"); pg.wait_for_timeout(200)
+    ok(S, '비우기 한 번 → 아직 그대로', pg.evaluate("() => PetTrash.count() === 1"))
+    pg.evaluate("() => document.querySelector('[data-ptr=clear]').click()"); pg.wait_for_timeout(400)
+    ok(S, '두 번 → 비움', pg.evaluate("() => PetTrash.count() === 0"))
+
+RUN = {'ledger': ledger, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_train': pet_train, 'pet_trash': pet_trash, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget}
 FX_INIT = "\ntry { localStorage.setItem('ds.fx.v1', JSON.stringify({ cur: 'CHF', skip: 1 })); localStorage.setItem('ds.fx.rates.v1', JSON.stringify({ krw: { CHF: 1600 }, date: '2026-11-24', at: Date.now() })); } catch (e) {}"
 if __name__ == '__main__':
     which = sys.argv[1:] or list(RUN)
@@ -964,7 +997,7 @@ if __name__ == '__main__':
         b = p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
         for svc in which:
             print(svc, flush=True)
-            c = b.new_context(viewport={'width': 390, 'height': 844}, locale='ko-KR', service_workers='block'); c.add_init_script(("try { if (!localStorage.getItem('ds.fx.v1')) localStorage.setItem('ds.fx.v1', JSON.stringify({ chosen: 0 })); } catch (e) {}\n" if svc == 'ledger_fxask' else '') + INIT + (FX_INIT if svc == 'ledger_fx' else '') + ('\ntry { localStorage.setItem("pet.v1.u-demo", ' + json.dumps(json.dumps(PET_SEED, ensure_ascii=False)) + '); } catch (e) {}' if svc in ('pet_live', 'links', 'widget', 'pet_checkup', 'pet_medx', 'pet_train') else '') + (WIDGET_INIT if svc == 'widget' else '')); c.route('**/*', handler)
+            c = b.new_context(viewport={'width': 390, 'height': 844}, locale='ko-KR', service_workers='block'); c.add_init_script(("try { if (!localStorage.getItem('ds.fx.v1')) localStorage.setItem('ds.fx.v1', JSON.stringify({ chosen: 0 })); } catch (e) {}\n" if svc == 'ledger_fxask' else '') + INIT + (FX_INIT if svc == 'ledger_fx' else '') + ('\ntry { localStorage.setItem("pet.v1.u-demo", ' + json.dumps(json.dumps(PET_SEED, ensure_ascii=False)) + '); } catch (e) {}' if svc in ('pet_live', 'links', 'widget', 'pet_checkup', 'pet_medx', 'pet_train', 'pet_trash') else '') + (WIDGET_INIT if svc == 'widget' else '')); c.route('**/*', handler)
             pg = c.new_page(); errs = []
             pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
             try: RUN[svc](pg)

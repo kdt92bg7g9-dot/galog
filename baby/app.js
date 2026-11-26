@@ -447,6 +447,40 @@
     L.push({ i: 'chart', c: 'var(--q-blue,#3F4F86)', t: '전체 기록', v: all.length + '건', sub: '기록 탭에서 보기', attrs: 'data-sub="log"' });
     return GR.head('기록장 한눈에') + GR.tiles(L) + (k.kind === 'preg' ? '' : '<button type="button" class="gr-edit" data-q="grow">+ 성장 기록 (키 · 몸무게 · 머리둘레)</button>');
   }
+  /* 휴지통(2026-11-26 대표 「지운 내역 30일 뒤에 삭제」 — 장부 · 반려동물과 같은 규칙): 지운 기록의 사본을 이 기기(D.trash)에만 30일 보관 · 지난 것은 저절로 지움 ·
+     「복원」은 이용자가 누를 때만, 비우기는 두 번. 서버 · 파일 내려받기에는 넣지 않습니다. 기록장을 통째로 지운 경우(기록장이 없음)는 넣지 않습니다. */
+  var TR_DAYS = 30;
+  function trashList() { var L = Array.isArray(D.trash) ? D.trash : [], lim = Date.now() - TR_DAYS * 864e5, K = L.filter(function (x) { return x && x.at > lim && x.v && TYPES[x.v.type]; }); if (K.length !== L.length) D.trash = K; return K; }
+  function trashPut(list) {
+    list = (list || []).filter(function (e) { return e && e.kid && D.kids.some(function (k) { return k.id === e.kid; }); }); if (!list.length) return;
+    var at = Date.now(), L = trashList(); list.forEach(function (e) { var c = (typeof PH !== 'undefined' && PH.tmp && PH.tmp[e.id]) ? strip(e) : e; try { L.unshift({ v: JSON.parse(JSON.stringify(c)), at: at }); } catch (x) {} }); D.trash = L.slice(0, 300);
+  }
+  function trashCard() {
+    var n = trashList().length; if (!n) return '';
+    return '<div class="card bs-card"><b class="bs-h">휴지통</b><button type="button" class="bs-row" data-btrash="open"><span class="bs-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span><span class="bs-tx"><b>지운 기록 ' + n + '건</b><small>' + TR_DAYS + '일 동안 되살릴 수 있습니다</small></span><span class="bs-go" aria-hidden="true">›</span></button></div>';
+  }
+  function trashSheet() {
+    var L = trashList();
+    openSheet('휴지통', '<span class="sub">이 기기에서 지운 기록을 ' + TR_DAYS + '일 동안 보관합니다. 「복원」을 누르면 삭제하기 전 그대로 다시 저장합니다.</span>'
+      + (L.length ? L.map(function (x, i) { var e = x.v, k = D.kids.filter(function (y) { return y.id === e.kid; })[0], left = Math.max(1, Math.ceil((x.at + TR_DAYS * 864e5 - Date.now()) / 864e5));
+          return '<div class="bb-row" style="cursor:default"><span class="ic" aria-hidden="true">' + TYPES[e.type][1] + '</span><span class="t"><b>' + TYPES[e.type][0] + '</b><span>' + esc([k ? k.name : '', dl(dk(new Date(e.t))), evText(e), left + '일 남음'].filter(Boolean).join(' · ')) + '</span></span><button type="button" class="btn ghost" style="flex:none;min-height:40px;padding:0 14px" data-btrash="back" data-i="' + i + '">복원</button></div>'; }).join('')
+        + '<button type="button" class="lnk" data-btrash="clear" style="align-self:center;color:var(--u-err,#B5473A);margin-top:8px">휴지통 비우기(이 기기)</button>'
+        : '<span class="sub">비어 있습니다.</span>'));
+  }
+  function trashBack(i) {
+    var L = trashList(), x = L[i]; if (!x) return; var e = JSON.parse(JSON.stringify(x.v));
+    if (!D.kids.some(function (k) { return k.id === e.kid; })) { toast('그 기록장이 없어 복원할 수 없습니다'); return; }
+    L.splice(i, 1); D.trash = L;
+    if (D.ev.some(function (y) { return y.id === e.id; })) { toast('이미 기록에 있습니다'); save(); trashSheet(); return; }
+    delete e.u; D.ev.push(e); if (D.del) delete D.del[e.id];
+    save(); render(); trashSheet(); toast(TYPES[e.type][0] + ' 기록을 복원했습니다');
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-btrash]'); if (!b) return; var a = b.getAttribute('data-btrash');
+    if (a === 'open') return trashSheet();
+    if (a === 'back') return trashBack(+b.getAttribute('data-i'));
+    if (a === 'clear') { if (b.getAttribute('data-armed') !== '1') { b.setAttribute('data-armed', '1'); b.textContent = '한 번 더 누르면 비웁니다 · 되살릴 수 없습니다'; return; } D.trash = []; save(); closeSheet(true); render(); toast('휴지통을 비웠습니다'); }
+  });
   function vSet(k) {
     var own = !(roKid(k) || (k.own && k.own !== UID));
     /* 2026-11-25 대표 「버튼 크기 · 눈에 안 들어온다 · 이 버튼은 필요 없다」: 설정 목록 줄 · 보관 두 칸 · 반려동물로 가기 단추는 뺌(서비스 바꾸기는 로고에서) */
@@ -458,7 +492,7 @@
       + '<div class="card bs-card"><b class="bs-h">기록 보관</b><span class="sub">' + (D.sync && D.sync.on ? '육아 기록은 이 기기와 계정에 저장됩니다(사진은 함께 보기를 켠 것만). 가끔 파일로도 내려받아 보관하시길 바랍니다.' : '육아 기록은 이 기기에만 저장됩니다. 휴대폰을 바꾸거나 브라우저 기록을 지우면 사라질 수 있으니, 가끔 파일로 내려받아 보관하시길 바랍니다.') + '</span>'
       + '<div class="bs-two"><button type="button" class="bs-tile on" data-export="1">' + IC('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>') + '<b>파일로 내려받기</b><small>지금 기록을 파일 하나로</small></button>'
       + '<label class="bs-tile"><input id="fImport" type="file" accept="application/json,.json" hidden>' + IC('<path d="M12 20V9M7 14l5-5 5 5M5 4h14"/>') + '<b>파일 불러오기</b><small>지금 기록은 지워지지 않음</small></label></div></div>'
-      + syncSettings() + (window.DS_CHAIN && own ? DS_CHAIN.settingsHtml() : '');
+      + syncSettings() + trashCard() + (window.DS_CHAIN && own ? DS_CHAIN.settingsHtml() : '');
     if (D.sync && D.sync.on) setTimeout(shareLoad, 0);
     return h;
   }
@@ -762,14 +796,18 @@
   setTimeout(function () { try { if (window.DS_EARLY && sb()) DS_EARLY.check(sb()); } catch (e) {} }, 1500);
   var LASTH = null, SY = { up: null, busy: false, partners: [], links: null, err: '' };
   function hk(o) { var c = {}; for (var k in o) if (k !== 'u' && k !== 'photo' && k !== 'mode' && k !== 'ownName') c[k] = o[k]; return JSON.stringify(c); }
-  function rebase() { LASTH = {}; D.ev.forEach(function (e) { LASTH['e:' + e.id] = hk(e); }); D.kids.forEach(function (k) { LASTH['k:' + k.id] = hk(k); }); }
+  var EVO = {};   /* 휴지통(2026-11-26): 지난 저장 때의 기록 — 지운 기록을 휴지통에 넣으려고 기억 */
+  function evoMap() { EVO = {}; D.ev.forEach(function (e) { EVO[e.id] = e; }); }
+  function rebase() { evoMap(); LASTH = {}; D.ev.forEach(function (e) { LASTH['e:' + e.id] = hk(e); }); D.kids.forEach(function (k) { LASTH['k:' + k.id] = hk(k); }); }
   /* 저장할 때마다 바뀐 기록에 시각(u)을 찍고, 사라진 기록은 지운 표시(del · delk)로 남깁니다 — 다른 기기 · 함께 쓰는 사람에게 같은 결과가 가도록 */
   function stamp() {
     if (!LASTH) return rebase();
     var now = Date.now(), seen = {}; D.del = D.del || {}; D.delk = D.delk || {};
     D.ev.forEach(function (e) { var key = 'e:' + e.id, h = hk(e); if (LASTH[key] !== h) { e.u = now; LASTH[key] = h; } seen[key] = 1; });
     D.kids.forEach(function (k) { var key = 'k:' + k.id, h = hk(k); if (LASTH[key] !== h) { k.u = now; LASTH[key] = h; } seen[key] = 1; });
-    Object.keys(LASTH).forEach(function (key) { if (seen[key]) return; var id = key.slice(2); if (key.charAt(0) === 'e') D.del[id] = now; else D.delk[id] = now; delete LASTH[key]; });
+    var gone = [];
+    Object.keys(LASTH).forEach(function (key) { if (seen[key]) return; var id = key.slice(2); if (key.charAt(0) === 'e') { D.del[id] = now; if (EVO[id]) gone.push(EVO[id]); } else D.delk[id] = now; delete LASTH[key]; });
+    try { trashPut(gone); } catch (e) {} evoMap();
     var old = now - 120 * 864e5; ['del', 'delk'].forEach(function (f) { Object.keys(D[f]).forEach(function (id) { if (D[f][id] < old) delete D[f][id]; }); });
   }
   function roKid(k) { k = k || kid(); return !!(k && k.own && k.own !== UID && k.mode !== 'edit'); }
@@ -1056,7 +1094,7 @@
   }
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-bknote]'); if (!b) return; try { localStorage.setItem('ds.baby.bknote', TODAY); } catch (x) {} if (!b.hasAttribute('data-export')) closeSheet(); });
   function doExport() {
-    var blob = new Blob([JSON.stringify({ app: 'galog-baby', v: 1, at: new Date().toISOString(), data: noTmp(D) })], { type: 'application/json' });
+    var blob = new Blob([JSON.stringify({ app: 'galog-baby', v: 1, at: new Date().toISOString(), data: (function (x) { x = Object.assign({}, x); delete x.trash; return x; })(noTmp(D)) })], { type: 'application/json' });
     var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'galog-육아-' + TODAY + '.json'; D.lastExport = Date.now(); save(); setTimeout(render, 300); document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); toast('파일로 내려받았습니다');
   }
   function doImport(file) {

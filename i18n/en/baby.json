@@ -858,5 +858,20 @@
  "영유아 건강검진 ": "Infant health checkup ",
  "먼저 기록장을 만들어 주시길 바랍니다. 「": "Please create a record book first. You can log “",
  "」은 그 뒤에 다시 기록하시면 됩니다": "” again after that",
- "<div class=\"ds-ipm bb-sub\"><div class=\"ds-ipr\" role=\"group\" aria-label=\"관리 메뉴\">": "<div class=\"ds-ipm bb-sub\"><div class=\"ds-ipr\" role=\"group\" aria-label=\"Records menu\">"
+ "<div class=\"ds-ipm bb-sub\"><div class=\"ds-ipr\" role=\"group\" aria-label=\"관리 메뉴\">": "<div class=\"ds-ipm bb-sub\"><div class=\"ds-ipr\" role=\"group\" aria-label=\"Records menu\">",
+ "휴지통": "Trash",
+ "지운 기록": "Deleted records: ",
+ "건</b><small>": "</b><small>Can be restored for ",
+ "일 동안 되살릴 수 있습니다</small></span><span class=\"bs-go\" aria-hidden=\"true\">›</span></button></div>": " days</small></span><span class=\"bs-go\" aria-hidden=\"true\">›</span></button></div>",
+ "<span class=\"sub\">이 기기에서 지운 기록을 ": "<span class=\"sub\">Records deleted on this device are kept for ",
+ "일 동안 보관합니다. 「복원」을 누르면 삭제하기 전 그대로 다시 저장합니다.</span>": " days. Tap “Restore” to save them again exactly as they were before deletion.</span>",
+ "일 남음": " days left",
+ "\">복원</button></div>": "\">Restore</button></div>",
+ "<button type=\"button\" class=\"lnk\" data-btrash=\"clear\" style=\"align-self:center;color:var(--u-err,#B5473A);margin-top:8px\">휴지통 비우기(이 기기)</button>": "<button type=\"button\" class=\"lnk\" data-btrash=\"clear\" style=\"align-self:center;color:var(--u-err,#B5473A);margin-top:8px\">Empty trash (this device)</button>",
+ "<span class=\"sub\">비어 있습니다.</span>": "<span class=\"sub\">Empty.</span>",
+ "그 기록장이 없어 복원할 수 없습니다": "That journal no longer exists, so this cannot be restored",
+ "이미 기록에 있습니다": "Already in your records",
+ " 기록을 복원했습니다": " record restored",
+ "한 번 더 누르면 비웁니다 · 되살릴 수 없습니다": "Tap again to empty · cannot be undone",
+ "휴지통을 비웠습니다": "Trash emptied"
 }

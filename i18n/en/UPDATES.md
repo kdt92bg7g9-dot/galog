@@ -1,3 +1,7 @@
+## v3.53.525 — Trash for Pet and Baby (2026-11-26)
+
+- Like the Ledger, records you delete in Pet and Baby can now be restored from the trash for 30 days. Find it in the Settings tab.
+
 ## v3.53.524 — Home logo animation · new icon (2026-11-26)
 
 - When you open Home, the “家 | LOG” logo appears like a stamp.

@@ -573,7 +573,7 @@ function render() {
   else if (S.route === 'food') v.innerHTML = (window.DS_PET_INTAKE ? window.DS_PET_INTAKE.viewFood() : '');
   else if (S.route === 'community') v.innerHTML = viewCommunity();
   else if (S.route === 'party') v.innerHTML = (window.WalkParty ? window.WalkParty.view() : '');
-  else v.innerHTML = (window.PetSoft && PetSoft.grSet ? PetSoft.grSet() : '') + viewProfile();   /* 2026-11-25 리디자인: 설정 맨 위 그림 카드 */
+  else v.innerHTML = (window.PetSoft && PetSoft.grSet ? PetSoft.grSet() : '') + viewProfile() + (window.PetTrash ? PetTrash.card() : '');   /* 휴지통(2026-11-26) — 지운 기록이 있을 때만 */   /* 2026-11-25 리디자인: 설정 맨 위 그림 카드 */
   v.classList.remove('fade-in'); void v.offsetWidth; v.classList.add('fade-in');
   window.scrollTo({ top: sameRoute ? keepY : 0, behavior: 'instant' });
   try { petWidgetSnap(); } catch (e) {}
@@ -2167,7 +2167,12 @@ function mergeShared(mine, owner) {
    ========================================================= */
 const HH_LISTS = ['logs', 'walks', 'acts', 'poops', 'pees', 'utests', 'vax', 'weights', 'posts', 'scans', 'visits', 'waters', 'behaviors', 'meds', 'medLogs', 'grooms', 'signs', 'checkups', 'trains'];
 const HH_OBJS = ['care', 'checks'];
-let HH_SIG = null;
+let HH_SIG = null, HH_OBJ = {}, HH_PID = {};
+/* 휴지통(2026-11-26 대표 「지운 내역 30일 뒤 삭제」 — 장부와 같게): 지울 때 기록 자체를 기억해 두었다가 pet/js/trash.js 에 넘깁니다 */
+function hhObjMap() {
+  HH_OBJ = {}; HH_PID = {};
+  (S.pets || []).forEach(p => { if (!p || !p.id) return; const b = (S.store && S.store[p.id]) || {}; HH_LISTS.forEach(k => (b[k] || []).forEach(x => { if (x && x.id) { HH_OBJ[k + ':' + x.id] = x; HH_PID[k + ':' + x.id] = p.id; } })); });
+}
 const hhClone = (o) => JSON.parse(JSON.stringify(o));
 function hhJson(o) {
   return JSON.stringify(o, function (k, v) { return (typeof v === 'string' && v.length > 1000) ? v.length + ':' + v.slice(0, 64) + v.slice(-64) : v; });
@@ -2201,7 +2206,7 @@ function hhSigOf(state) {
   return cur;
 }
 function hhResetSig() {
-  try { ensurePets(); capturePet(); HH_SIG = hhSigOf(S); } catch (e) { HH_SIG = null; }
+  try { ensurePets(); capturePet(); HH_SIG = hhSigOf(S); hhObjMap(); } catch (e) { HH_SIG = null; }
 }
 /* save() 가 호출: 바뀐 기록에 수정 시각을 남기고, 사라진 기록은 삭제표시 */
 function hhStamp() {
@@ -2219,8 +2224,10 @@ function hhStamp() {
     const b = (S.store && S.store[p.id]) || {};
     HH_LISTS.forEach(k => (b[k] || []).forEach(x => { if (x && x.id) touch(k + ':' + x.id, x); }));
   });
-  Object.keys(HH_SIG).forEach(key => { if (!(key in cur) && key.indexOf('pets:') !== 0) S.tomb[key] = now; });
+  const gone = [];
+  Object.keys(HH_SIG).forEach(key => { if (!(key in cur) && key.indexOf('pets:') !== 0) { S.tomb[key] = now; const pid = HH_PID[key]; if (HH_OBJ[key] && pid && (S.pets || []).some(p => p && p.id === pid)) gone.push([key.slice(0, key.indexOf(':')), pid, HH_OBJ[key]]); } });
   HH_SIG = cur;
+  try { hhObjMap(); if (gone.length && window.PetTrash) PetTrash.put(gone); } catch (e) {}
   const ks = Object.keys(S.tomb);
   if (ks.length > 5000) ks.sort((a, b) => S.tomb[a] - S.tomb[b]).slice(0, ks.length - 5000).forEach(k => { delete S.tomb[k]; });
 }

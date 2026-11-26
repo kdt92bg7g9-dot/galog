@@ -135,7 +135,7 @@
      서버에는 따로 남기지 않음(처리방침의 「삭제하면 바로 지움」 그대로). 복원는 이용자가 누를 때만 — 같은 값으로 다시 저장 */
   var TRASH_DAYS = 30, TRASH_MAX = 200;
   function trashKey() { return 'semteo.trash.' + (UID || 'x'); }
-  function trashList() { var L = []; try { L = JSON.parse(localStorage.getItem(trashKey()) || '[]') || []; } catch (e) {} var lim = Date.now() - TRASH_DAYS * 864e5; return L.filter(function (x) { return x && x.at > lim && x.v; }); }
+  function trashList() { var L = []; try { L = JSON.parse(localStorage.getItem(trashKey()) || '[]') || []; } catch (e) {} var lim = Date.now() - TRASH_DAYS * 864e5, K = L.filter(function (x) { return x && x.at > lim && x.v; }); if (K.length !== L.length) trashSave(K); return K; }   /* 30일 지난 사본은 이 기기에서 바로 지움(2026-11-26) */
   function trashSave(L) { try { localStorage.setItem(trashKey(), JSON.stringify(L.slice(0, TRASH_MAX))); } catch (e) { try { localStorage.setItem(trashKey(), JSON.stringify(L.slice(0, 40))); } catch (e2) {} } }
   function trashPut(k, rows, ctx, pid) { rows = (rows || []).filter(Boolean); if (!rows.length) return; var at = Date.now(), L = trashList(); rows.forEach(function (v) { L.unshift({ k: k, v: JSON.parse(JSON.stringify(v)), at: at, ctx: ctx || '', pid: pid || null }); }); trashSave(L); }
   var TRASH_KN = { book: '내 장부', asset: '자산 · 고정비', give: '주고받은 돈', biz: '공간 장부', cal: '캘린더' };

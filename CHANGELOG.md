@@ -1,3 +1,9 @@
+## v3.53.525 (2026-11-26, 대표 「지운 내역 30일 뒤에 삭제되는 거는?」 → 「ㄱㄱ」)
+- 반려동물 휴지통 pet/js/trash.js(PetTrash): 지우는 길이 모두 지나는 app.js hhStamp 에서 사라진 기록(HH_OBJ — 지난 저장 때의 기록 참조, HH_PID — 어느 아이)을 넘겨받아 이 기기 localStorage(pet.trash.<계정>)에 30일 · 300건 보관. 사진처럼 20KB 넘는 글자는 뺌. 아이 프로필을 통째로 지운 기록 · 함께 쓰는 분 쪽에서 지워져 합쳐진 기록(hhMerge 뒤 hhResetSig)은 넣지 않음. 설정(profile) 아래 「휴지통」 카드(있을 때만) → 창에서 「복원」(같은 아이 목록에 되넣고, 급여 · 병원의 지운 표시 deletedLogKeys · deletedVisitKeys 도 걷음, tomb 은 hhStamp 가 걷음) · 「휴지통 비우기」 두 번.
+- 육아 휴지통 baby/app.js: stamp() 에서 지운 기록(EVO)을 D.trash(IndexedDB, 이 기기)에 30일 · 300건. 기록장을 통째로 지운 경우는 넣지 않음. 설정 탭 「휴지통」 카드 · 복원 시 D.del 표시 걷음 · 파일 내려받기 · 서버 동기화에는 넣지 않음.
+- 장부 휴지통: 30일 지난 사본이 다음 삭제 때까지 기기에 남던 것을 휴지통을 읽을 때 바로 지우게 고침.
+- 처리방침(지금 판 · 12월 16일판) 「지운 기록 휴지통」 한 줄 + 11월 26일 보완 이력(기기에만 · 30일 · 서버로 보내지 않음). 영어 번역. qa-crud pet_trash 9단계 · baby 휴지통 2단계.
+
 ## v3.53.524 (2026-11-26, 대표 「홈페이지에 가록 로고 애니메이션 효과」 · 「여기 로고 업데이트 안 되었네 앱 아이콘」)
 - 홈(장부 한눈에 보기) 머리줄 로고: 홈에 들어올 때 한 번 — 家 가 도장처럼 찍히고(인주색 테두리 퍼짐) · 가운데 줄이 자라고 · L O G 가 차례로 떠오름(약 1.5초). ledger/parts/06-goal.js logoPlay(html.gl-play), galog-redesign.css 「홈 로고 움직임」. translate · scale · opacity 만, 「동작 줄이기」면 끔. 家 를 .gl-ka 로 감쌈(ledger/index.html).
 - 아이콘: brand/mark.svg 를 앱 아이콘(인주 바탕 · 크게 넘치는 家 — 750591c)과 같은 그림으로(같은 家 글꼴 모양을 앱 아이콘 자리에 맞춤, 앱 아이콘과 차이 1% 미만). 옛 세로판(家 · 줄 · LOG)은 brand/mark-log.svg 로 보관. icon-192 · icon-512 · icon-maskable · apple-touch-icon 도 같은 그림. 매니페스트 아이콘에 ?v, global-nav LOGO_REV 올림.
