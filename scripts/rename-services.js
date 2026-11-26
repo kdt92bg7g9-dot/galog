@@ -14,7 +14,8 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const SITE = path.resolve(process.argv[2] || '_site');
-const MAP = { pet: 'care/pet', baby: 'care/baby' };   /* 2026-11-20 대표 지시: 돌봄 아래에 반려동물 · 육아 — /kr/care/pet · /kr/care/baby, /kr/care/ 는 고르는 화면(care/index.html) */
+const MAP = { pet: 'care/pet', baby: 'care/baby', senior: 'care/senior' };   /* 2026-11-27: 돌봄 세 번째 갈래 시니어 */
+   /* 2026-11-20 대표 지시: 돌봄 아래에 반려동물 · 육아 — /kr/care/pet · /kr/care/baby, /kr/care/ 는 고르는 화면(care/index.html) */
 const OLD = Object.keys(MAP).join('|'), NEW = Object.keys(MAP).map(k => MAP[k].replace(/\//g, '\\/')).join('|');
 const TEXT = /\.(html?|js|mjs|css|json|webmanifest|xml|txt|md|svg)$/i;
 const LANG_RE = new RegExp('/(kr|en)/(' + OLD + ')(?![\\w\\-.])', 'g');

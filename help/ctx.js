@@ -9,11 +9,11 @@
   if (window.DS_HELP_CTX) return;
   var path = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '');
   /* 2026-11-25: 영어판에도 엶(번역 끝) */
-  var SVC = /^\/(semteo|ledger)(\/|$)/.test(path) ? 'ledger' : /^\/(pet|care\/pet)(\/|$)/.test(path) ? 'pet' : /^\/(baby|care\/baby)(\/|$)/.test(path) ? 'baby' : '';
+  var SVC = /^\/(semteo|ledger)(\/|$)/.test(path) ? 'ledger' : /^\/(pet|care\/pet)(\/|$)/.test(path) ? 'pet' : /^\/(baby|care\/baby)(\/|$)/.test(path) ? 'baby' : /^\/(senior|care\/senior)(\/|$)/.test(path) ? 'senior' : '';
   var GUEST = !SVC && /^\/account(\.html)?$/.test(path);   /* 내 계정 화면: 가이드에서 「백업」 등으로 왔을 때 돌아가기 단추만 */
   if (!SVC && !GUEST) return;
-  var NAME = { ledger: '장부', pet: '돌봄 · 반려동물', baby: '돌봄 · 육아' };
-  var PAGE = { ledger: '/ledger/', pet: '/pet/', baby: '/baby/' };
+  var NAME = { ledger: '장부', pet: '돌봄 · 반려동물', baby: '돌봄 · 육아', senior: '돌봄 · 시니어' };
+  var PAGE = { ledger: '/ledger/', pet: '/pet/', baby: '/baby/', senior: '/senior/' };
   var DATA = window.DS_HELP_DATA = window.DS_HELP_DATA || {};
   var RET = 'ds.help.ret', PEND = 'ds.help.pend';
   /* 다른 서비스 내용 파일은 이 파일과 같은 폴더 · 같은 판(?v=)에서 읽습니다(배포 때 /kr/help/ 로 바뀌어도 맞게) */

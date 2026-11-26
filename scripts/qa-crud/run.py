@@ -1071,7 +1071,43 @@ def ledger_thing(pg):
     pg.evaluate("() => { var b = document.createElement('button'); b.setAttribute('data-form', 'book:income'); document.body.appendChild(b); b.click(); b.remove(); }"); pg.wait_for_timeout(700)
     ok(S, '수입 창에는 없음', pg.evaluate("() => /수입 기록/.test(document.querySelector('#sheet').textContent) && !document.querySelector('#fThing')"))
 
-RUN = {'ledger': ledger, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'ledger_thing': ledger_thing, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget}
+def senior(pg):
+    """시니어(2026-11-27): 모실 분 등록 → 복용 약 → 복약 체크 → 혈압 저장 · 수정 · 삭제 두 번 → 새로 열어도 남음"""
+    S = 'senior'
+    pg.goto('https://galog.kr/senior/', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
+    q = lambda js: pg.evaluate(js)
+    if q("!!document.querySelector('#view [data-newp]')"):
+        pg.click('#view [data-newp]'); pg.wait_for_timeout(300); pg.fill('#pName', '(예시) 어머니'); pg.click('[data-psave]'); pg.wait_for_timeout(800)
+    ok(S, '모실 분 등록', q("() => DS_SENIOR.has()"))
+    q("() => document.querySelector('#tabs [data-tab=\"set\"]').click()"); pg.wait_for_timeout(500)
+    pg.click('.sn-tile[data-medset]'); pg.wait_for_timeout(300); pg.fill('#mName', '아침 약'); pg.fill('#mTimes', '8, 20'); pg.click('[data-madd]'); pg.wait_for_timeout(500)
+    ok(S, '복용 약 추가(시각 08:00 · 20:00)', q("() => /08:00 · 20:00/.test(document.querySelector('#sheet').textContent)"))
+    pg.click('#sheet [data-close]'); q("() => document.querySelector('#tabs [data-tab=\"dash\"]').click()"); pg.wait_for_timeout(500)
+    ok(S, '오늘 복약 줄 2개', q("() => document.querySelectorAll('.sn-med').length") == 2)
+    pg.click('.sn-med'); pg.wait_for_timeout(500)
+    ok(S, '복약 체크', q("() => document.querySelectorAll('.sn-med.on').length") == 1)
+    rows = lambda: q("() => document.querySelectorAll('#view [data-ev]').length")
+    q("() => document.querySelector('#tabs [data-tab=\"manage\"]').click()"); pg.wait_for_timeout(400); r0 = rows()
+    q("() => document.querySelector('#tabs [data-tab=\"dash\"]').click()"); pg.wait_for_timeout(400)
+    pg.click('.sn-quick [data-q="bp"]'); pg.wait_for_timeout(300); pg.fill('#fSys', '128'); pg.fill('#fDia', '82'); pg.click('#sheet [data-save]'); pg.wait_for_timeout(600)
+    q("() => document.querySelector('#tabs [data-tab=\"manage\"]').click()"); pg.wait_for_timeout(400)
+    ok(S, '혈압 저장 → 기록 목록에 보임', rows() == r0 + 1, '%s→%s' % (r0, rows()))
+    q("() => [...document.querySelectorAll('#view [data-ev]')].find(b => /혈압/.test(b.textContent)).click()"); pg.wait_for_timeout(400)
+    pg.fill('#fSys', '130'); pg.click('#sheet [data-save]'); pg.wait_for_timeout(500)
+    ok(S, '수정 뒤 값 바뀜 · 수 그대로', rows() == r0 + 1 and q("() => /130\/82/.test(document.querySelector('#view').textContent)"))
+    pg.goto('https://galog.kr/senior/', wait_until='commit'); pg.wait_for_timeout(3500); clean(pg)
+    q("() => document.querySelector('#tabs [data-tab=\"manage\"]').click()"); pg.wait_for_timeout(400)
+    ok(S, '새로 열어도 기록 남음(이 기기 저장)', rows() == r0 + 1, 'rows %s' % rows())
+    q("() => [...document.querySelectorAll('#view [data-ev]')].find(b => /혈압/.test(b.textContent)).click()"); pg.wait_for_timeout(400)
+    pg.click('#sheet [data-del]'); pg.wait_for_timeout(300)
+    ok(S, '삭제는 한 번 눌러서는 안 지움', rows() == r0 + 1)
+    pg.click('#sheet [data-del]'); pg.wait_for_timeout(600)
+    ok(S, '두 번 누르면 삭제', rows() == r0, '%s→%s' % (r0, rows()))
+    q("() => document.querySelector('#tabs [data-tab=\"report\"]').click()"); pg.wait_for_timeout(500)
+    ok(S, '통계 그림(원형 · 달력)', q("() => !!document.querySelector('.gr-rings') && !!document.querySelector('#view').textContent.match(/기록 달력/)"))
+
+
+RUN = {'ledger': ledger, 'senior': senior, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'ledger_thing': ledger_thing, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget}
 FX_INIT = "\ntry { localStorage.setItem('ds.fx.v1', JSON.stringify({ cur: 'CHF', skip: 1 })); localStorage.setItem('ds.fx.rates.v1', JSON.stringify({ krw: { CHF: 1600 }, date: '2026-11-24', at: Date.now() })); } catch (e) {}"
 if __name__ == '__main__':
     which = sys.argv[1:] or list(RUN)

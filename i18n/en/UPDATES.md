@@ -1,3 +1,8 @@
+## v3.53.537 — Senior care (2026-11-27)
+
+- Care now includes Senior, currently in the Korean version. Track medication, appointments, blood pressure, glucose, weight, meals, sleep, notes and visits in one place.
+- Records stay on this device, and Stats shows trends and a record calendar.
+
 ## v3.53.536 — Expense and item at once (2026-11-27)
 
 - When recording an expense, turn on “Also save as an item” to add it to your items too. In a family or business space, it becomes that space's item.

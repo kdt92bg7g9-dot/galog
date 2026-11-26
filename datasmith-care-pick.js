@@ -3,7 +3,7 @@
   'use strict';
   if (window.__dsCarePick) return; window.__dsCarePick = 1;
   var here = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '');
-  if (/^\/(pet|care|baby)(\/|$)/.test(here)) return;
+  if (/^\/(pet|care|baby|senior)(\/|$)/.test(here)) return;
   var PFX = /^\/(kr|en)(\/|$)/.test(location.pathname) ? location.pathname.slice(0, 3) : '';
   function isCare(a) { try { var u = new URL(a.href, location.href); if (u.origin !== location.origin) return false; var p = u.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''); return /^\/(pet|care|care\/pet)\/?(index\.html)?$/.test(p) && !u.hash && !u.search; } catch (e) { return false; } }
   function css() {
@@ -22,7 +22,8 @@
     css(); var sw = document.getElementById('sheetWrap'); if (sw) sw.hidden = true; var o = document.createElement('div'); o.id = 'ds-cp'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', '돌봄 — 누구를 돌보시나요');
     o.innerHTML = '<div class="c"><div class="h"><b>누구를 돌보시나요?</b><button type="button" class="x" data-x="1" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
       + '<a href="' + petHref + '"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="10" r="2"/><circle cx="9" cy="5" r="2"/><circle cx="15" cy="5" r="2"/><circle cx="19" cy="10" r="2"/><path d="M12 12c-3 0-5 3-5 5.5S9 21 12 19c3 2 5 0 5-1.5S15 12 12 12z"/></svg></i><span><b>반려동물</b><span>건강 · 산책 · 투약 기록</span></span></a>'
-      + '<a href="' + PFX + '/baby/" data-ds-new="2026-11-20"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M10 9h.01M14 9h.01M10.5 11.5c.9.7 2.1.7 3 0M6 21c1-3.5 3.3-5 6-5s5 1.5 6 5"/></svg></i><span><b>육아</b><span>아기 · 예비 엄마 기록</span></span></a></div>';
+      + '<a href="' + PFX + '/baby/" data-ds-new="2026-11-20"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M10 9h.01M14 9h.01M10.5 11.5c.9.7 2.1.7 3 0M6 21c1-3.5 3.3-5 6-5s5 1.5 6 5"/></svg></i><span><b>육아</b><span>아기 · 예비 엄마 기록</span></span></a>'
+      + '<a href="' + PFX + '/senior/" data-ds-new="2026-11-27"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 19s-6.5-3.9-6.5-8.4A3.5 3.5 0 0 1 12 8.9a3.5 3.5 0 0 1 6.5 1.7C18.5 15.1 12 19 12 19z"/><path d="M3.5 17c1.6 2.4 4.4 4 8.5 4s6.9-1.6 8.5-4"/></svg></i><span><b>시니어</b><span>복약 · 혈압 · 방문 기록</span></span></a></div>';
     document.body.appendChild(o);
     o.addEventListener('click', function (e) { if (e.target === o || e.target.closest('[data-x]')) o.remove(); });
     document.addEventListener('keydown', function k(e) { if (e.key === 'Escape') { o.remove(); document.removeEventListener('keydown', k); } });

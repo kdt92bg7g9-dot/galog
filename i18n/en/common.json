@@ -6246,5 +6246,7 @@
  "훈련 기록": "Training record",
  "보리 훈련 앉아 10분": "Bori training sit 10 min",
  "훈련 기록(고른 훈련 · 시간을 채움)": "Training record (fills in the skill and time)",
- "<span>예: 점심 9,000</span><b>기록<i class=\"ring2\"></i></b>": "<span>e.g. Lunch 9,000</span><b>Save<i class=\"ring2\"></i></b>"
+ "<span>예: 점심 9,000</span><b>기록<i class=\"ring2\"></i></b>": "<span>e.g. Lunch 9,000</span><b>Save<i class=\"ring2\"></i></b>",
+ "시니어": "Senior",
+ "복약 · 혈압 · 방문 기록": "Medication · blood pressure · visits"
 }

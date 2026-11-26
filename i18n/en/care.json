@@ -6,5 +6,6 @@
  "누구를 돌보시나요?": "",
  "<b style=\"font-size:17px\">반려동물</b><span class=\"sub\">건강 · 산책 · 투약 기록</span>": "<b style=\"font-size:17px\">Pets</b><span class=\"sub\">Health · walks · medication</span>",
  "<b style=\"font-size:17px\">육아</b><span class=\"sub\">아기 · 예비 엄마 기록</span>": "<b style=\"font-size:17px\">Baby</b><span class=\"sub\">Baby · expecting mom</span>",
- "家<span class=\"gl-bar\">|</span><span class=\"gl-nm\">돌봄</span><span class=\"gl-dot\">.</span>": "家<span class=\"gl-bar\">|</span><span class=\"gl-nm\">Care</span><span class=\"gl-dot\">.</span>"
+ "家<span class=\"gl-bar\">|</span><span class=\"gl-nm\">돌봄</span><span class=\"gl-dot\">.</span>": "家<span class=\"gl-bar\">|</span><span class=\"gl-nm\">Care</span><span class=\"gl-dot\">.</span>",
+ "<b style=\"font-size:17px\">시니어</b><span class=\"sub\">복약 · 혈압 · 혈당 · 방문 기록</span>": "<b style=\"font-size:17px\">Senior</b><span class=\"sub\">Medication · blood pressure · glucose · visits</span>"
 }

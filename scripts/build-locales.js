@@ -114,7 +114,7 @@ function rewritePaths(dir, lang, only) {
 const EN = path.join(SITE, 'en');
 copyDir(KR, EN);
 // 한국어판에만 있는 서비스(2026-11-16 대표 지시: 계획은 한국어판 먼저) — 영어판에서는 빼고, 옛 주소로 오면 안내 한 장
-const KR_ONLY = ['closed-test'];   /* 2026-11-25: 장부 · 육아 · 돌봄 고르기 · 도움말도 영어판에 엶(번역 끝) */   /* help: 기능 도움말(한국어판 먼저, 2026-11-20) */   /* 계획서는 영어판에도 엽니다. ledger(장부): 최고관리자 전용 미리 보기(한국어만) */
+const KR_ONLY = ['closed-test', 'senior'];   /* 2026-11-27 시니어: 한국어판 먼저 */   /* 2026-11-25: 장부 · 육아 · 돌봄 고르기 · 도움말도 영어판에 엶(번역 끝) */   /* help: 기능 도움말(한국어판 먼저, 2026-11-20) */   /* 계획서는 영어판에도 엽니다. ledger(장부): 최고관리자 전용 미리 보기(한국어만) */
 for (const d of KR_ONLY) {
   rmrf(path.join(EN, d)); fs.mkdirSync(path.join(EN, d), { recursive: true });
   fs.writeFileSync(path.join(EN, d, 'index.html'), '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>DATASMITH</title>'
