@@ -556,7 +556,7 @@
     ['housing', /한국\s*전력|한전|도시\s*가스|skt|에스케이\s*텔레콤|(^|[^a-z])kt([^a-z]|$)|케이티|lg\s*u|유플러스|알뜰\s*폰/i]
   ];
   function catHit(s) { s = String(s || '').replace(/스마트/g, '스맛'); return CAT.filter(function (x) { return x[1].test(s); })[0] || SHOP.filter(function (x) { return x[1].test(s); })[0]; }   /* 「스마트폰」의 「마트」를 식비로 읽지 않게 */
-  var SVC_KO = { undo: '방금 기록', cal: '캘린더', diary: '다이어리', nav: '화면', asset: '장부', pet: '돌봄', cv: '이력서', workout: '스포츠', envelope: '경조사', business: '매출·손익', memo: '캘린더 메모', project: '계획서' };
+  var SVC_KO = { undo: '방금 기록', cal: '캘린더', diary: '다이어리', nav: '화면', asset: '장부', pet: '돌봄', cv: '이력서', workout: '스포츠', envelope: '경조사', business: '매출·손익', memo: '캘린더 메모', project: '계획서', baby: '육아' };
 
   function hhmm(d) { return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
   function calCand(W, title, raw, notes, conf) {
@@ -624,7 +624,31 @@
   function classify(raw, o) {   /* 할부 말은 먼저 떼고 읽습니다 — 「3개월」이 횟수로, 「무이자」가 이자 수입으로 읽히지 않게 */
     var n = instOf(raw), r = classify0(n ? String(raw).replace(INST_RE, ' ').replace(/무이자/g, ' ').replace(/\s+/g, ' ').trim() : raw, o);
     if (n && r && r.list) r.list.forEach(function (x) { if (x) x.t = raw; });
-    return instPost(r, n);
+    return babyPost(instPost(r, n), raw);
+  }
+  /* 육아 한 줄(2026-11-26 대표 「홈 한 줄 기록 — 장부 · 반려동물 · 육아 모두」): 수유 · 기저귀 · 수면 · 체온 같은 말은 육아 화면으로 넘깁니다.
+     육아 기록은 이 기기에만 있으므로 여기서는 종류만 짐작하고, 칸 채우기는 육아 화면의 한 줄 읽기가 합니다. 저장은 이용자가 그 창에서 누릅니다. */
+  var BABY_STRONG = /수유|분유|모유|직수|유축|이유식|기저귀|젖병|신생아|(?:아기|애기)(?!\s*(?:고양이|강아지|냥|댕|새))|입덧|초음파|만삭|산부인과|태아/;
+  var BABY_WEAK = /체온|미열|(?<!해)열(?!심)|낮잠|수면|잠들|재웠|소변|대변|응가|쉬\s|해열제|시럽|예방\s*접종|접종|소아과|머리\s*둘레|키\s*\d/;
+  var BABY_KIND = [[/수유|분유|모유|직수|유축|이유식|젖병/, '수유'], [/기저귀|소변|대변|응가|쉬\s/, '기저귀'], [/잠|수면|낮잠|재웠/, '수면'], [/체온|열/, '체온'], [/약|시럽|해열제/, '투약'],
+    [/접종/, '예방접종'], [/소아과|병원|진료|검진|산부인과|초음파/, '병원'], [/키|몸무게|체중|머리\s*둘레/, '성장'], [/입덧|만삭/, '몸 상태']];
+  function babyKnown() { try { var c = JSON.parse(localStorage.getItem('ds.cross.v1') || '{}') || {}; return !!(c.baby && Object.keys(c.baby).length); } catch (e) { return false; } }
+  function babyPost(r, raw) {
+    try {
+      if (!r || !r.top || /^(undo|nav|set|help|tip|fold)$/.test(r.top.svc) || r.top.act === 'view' || r.top.svc === 'baby') return r;
+      var t = String(raw || ''), strong = BABY_STRONG.test(t), weak = !strong && BABY_WEAK.test(t);
+      if (!strong && !weak) return r;
+      var money = /\d\s*(?:원|만\s*원?|천\s*원?)/.test(t) || /(?:^|\s)\d{1,3}(?:,\d{3})+(?!\s*(?:ml|g|cc|kg))/.test(t) || /(?:^|\s)\d{4,}(?!\s*(?:ml|g|cc|kg|미리|그램))/.test(t);
+      var names = petNames(), petIn = names.some(function (n) { return n && t.indexOf(n) >= 0; });
+      if (weak && (!babyKnown() || petIn || money)) return r;
+      var k = BABY_KIND.filter(function (x) { return x[0].test(t); })[0];
+      var bo = { svc: 'baby', act: 'ql', conf: 2, t: raw, fixed: r.fixed || [], label: '육아 · ' + (k ? k[1] : '기록') + ' 창 열기 — 저장은 육아 화면에서' };
+      var list = (r.list || []).filter(function (o) { return o && o.svc !== 'baby'; });
+      if (money || petIn) { bo.conf = 1; list.push(bo); return Object.assign({}, r, { list: list, ambiguous: petIn ? true : r.ambiguous }); }
+      if (weak && names.length) { list.forEach(function (o) { if (o.svc === 'memo') o.conf = 0; }); list.unshift(bo); return Object.assign({}, r, { top: bo, list: list, ambiguous: list.some(function (o) { return o !== bo && o.conf === 2; }) }); }
+      list.forEach(function (o) { if (o.svc !== 'memo') o.conf = Math.min(o.conf || 0, 1); });
+      list.unshift(bo); return Object.assign({}, r, { top: bo, list: list, ambiguous: false });
+    } catch (e) { return r; }
   }
   function classify0(raw, o) {
     var names = (o && o.fresh) ? [] : petNames(),  /* fresh: 둘러보기처럼 이 기기에 저장된 개인 정보(반려동물 이름)를 쓰지 않음 */ f = fix(normNum(String(raw || '').trim()), names, (o && o.fresh) ? null : userWords(names)), t = f.t, mm = moneyM(t), amt = mm.v, W = when(t), out = [];
@@ -1027,6 +1051,11 @@
     if (o.svc === 'fold') { try { if (window.DS_HFOLD && DS_HFOLD.show) { DS_HFOLD.show(o.v); var fe = document.getElementById(o.v); if (fe) fe.scrollIntoView({ block: 'start', behavior: 'smooth' }); say(esc(o.label || '')); return; } } catch (e) {} location.href = '/'; return; }
     if (o.svc === 'help') { helpSheet(HINP || document.querySelector('#ds-qa input')); return; }
     if (o.svc === 'undo') return undoLast(o);
+    if (o.svc === 'baby') {   /* 육아 화면이 한 줄을 읽어 칸을 채운 창을 엽니다(2분 안에만) */
+      setBusy(true); if (o.act !== 'open') ls('ds.baby.ql', JSON.stringify({ t: String(o.t || '').slice(0, 80), at: Date.now() }));
+      var bi = document.getElementById('ds-qa-in'); if (bi) bi.value = '';
+      setTimeout(function () { location.href = '/baby/'; }, 60); return;
+    }
     if (o.svc !== 'memo' && o.svc !== 'cal' && o.svc !== 'nav') remember({ kind: 'svc', svc: o.svc, label: (SVC_KO[o.svc] || '') + ' · ' + String(o.label || o.t).slice(0, 30) });
     /* 장부 · 돌봄 안에서 바로(2026-11-19 대표 지시 「장부와 돌봄의 모든 기능을 한 줄로」): 가계부 · 주고받은 돈 · 가게 · 계획(· 홈 밖의 일정 · 메모)은 장부 화면이,
        반려동물은 돌봄 화면이 그 자리에서 칸을 채운 입력 창을 엽니다. 저장은 이용자가 그 창에서 누릅니다. 다른 화면에 있으면 그 화면으로 넘깁니다(ds.qa 2분). */
@@ -1063,7 +1092,7 @@
     var lkTag = function (o) { return locked(o) ? ' <span class="lk">지금 플랜에 없음</span>' : ''; };
     if (top.conf) h += '<button type="button" class="pri" data-i="-1"><b>' + esc(bt(top)) + lkTag(top) + '</b><small>' + esc(top.label) + '</small></button>';
     others.forEach(function (o, i) { h += '<button type="button" data-i="' + i + '"' + (!top.conf && o.svc === 'memo' ? ' class="pri"' : '') + '><b>' + esc(bt(o)) + lkTag(o) + '</b><small>' + esc(o.label) + '</small></button>'; });
-    h += '</div><details class="more"><summary>다른 서비스에서 직접 기록</summary><div class="g">' + ['asset', 'pet', 'envelope', 'business'].concat(['project']).map(function (s) { return '<button type="button" data-s="' + s + '">' + SVC_KO[s] + '</button>'; }).join('') + '</div></details>'
+    h += '</div><details class="more"><summary>다른 서비스에서 직접 기록</summary><div class="g">' + ['asset', 'pet', 'baby', 'envelope', 'business'].concat(['project']).map(function (s) { return '<button type="button" data-s="' + s + '">' + SVC_KO[s] + '</button>'; }).join('') + '</div></details>'
       /* 서비스 제안하기(v3.48.4, 대표 지시): 「이런 것도 기록하고 싶다」를 바로 보냅니다 — 상담 창(ds_chat_start, 주제 「제안」)으로 접수, 답변은 오른쪽 아래 상담 창에서 */
       + '<div class="sg" data-ds-new="2026-11-16"><button type="button" class="sgb" data-sg="1" aria-expanded="false"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/></svg>서비스 제안하기</button>'
       + '<form class="sgf" hidden><label for="ds-qa-sg">어떤 기록이나 기능이 있으면 좋겠습니까?</label><textarea id="ds-qa-sg" maxlength="1000" rows="3">' + esc(top.t) + '</textarea><div class="sgr"><span class="sgm" role="status"></span><button type="submit">보내기</button></div></form></div></div>';
@@ -1444,10 +1473,19 @@
   window.addEventListener('ds:write', function () { setTimeout(todayMap, 1200); });
 
   var MNT = null;
+  /* 예시 칩: 홈(장부 「홈」 — data-ex="mix")은 장부 · 반려동물 · 육아를 섞어서 */
+  function exList(sl, onCare) { return (sl && sl.getAttribute('data-ex') === 'mix') ? ['점심 9,000', '밥 40g', '분유 120'] : onCare ? ['밥 40g', '물 200ml', '대변'] : ['점심 9,000', '노트북 구매', '이어폰 처분']; }
+  function exSync(sl) {
+    try { var ex = MNT && MNT[0] && MNT[0].querySelector('.ex'); if (!ex) return; var want = exList(sl, false).join('|'), now = [].map.call(ex.querySelectorAll('[data-qa-ex]'), function (b) { return b.getAttribute('data-qa-ex'); }).join('|');
+      if (want === now || /^\/(pet|care)(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''))) return;
+      [].forEach.call(ex.querySelectorAll('[data-qa-ex]'), function (b) { b.remove(); });
+      ex.insertAdjacentHTML('afterbegin', exList(sl, false).map(function (x) { return '<button type="button" data-qa-ex="' + x + '">' + x + '</button>'; }).join(''));
+      var i0 = MNT[1] && MNT[1].querySelector('#ds-qa-in'); if (i0) i0.setAttribute('placeholder', '예: ' + exList(sl, false)[0]); } catch (e) {}
+  }
   function mount() {
     /* 장부 · 돌봄 첫 화면의 자리(#ds-qa-slot)가 있으면 거기에, 없으면 예전처럼 홈 소개 글 아래에 둡니다. 화면이 다시 그려져도 같은 입력칸을 그 자리로 옮겨 씁니다 */
     var slot = document.getElementById('ds-qa-slot');
-    if (slot && MNT) { if (!slot.contains(MNT[1])) MNT.forEach(function (e) { slot.appendChild(e); }); return true; }   /* 다시 그려진 자리에 같은 입력칸(적던 글 그대로)을 옮김 */
+    if (slot && MNT) { if (!slot.contains(MNT[1])) MNT.forEach(function (e) { slot.appendChild(e); }); exSync(slot); return true; }   /* 다시 그려진 자리에 같은 입력칸(적던 글 그대로)을 옮김 */
     var lede = slot || document.getElementById('os-lede'); if (!lede) return false;
     var old = document.getElementById('ds-qa'), oldMsg = document.getElementById('ds-qa-msg');
     if (old && old.getAttribute('data-v') === '2') {
@@ -1495,7 +1533,7 @@
     if (slot) {
       var hd = document.createElement('p'); hd.id = 'ds-qa-head'; var onCare = /^\/pet(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''));   /* 서비스마다 그 서비스의 예시만(2026-11-19 대표 지시) */
       /* 예시는 누르면 입력 칸에 채워지는 칩(2026-11-23 대표 「UI 개선안 — 글은 줄이고」): 저장은 이용자가 「기록」을 눌러야 */
-      hd.innerHTML = '<b>한 줄 기록</b><span class="ex" role="group" aria-label="예시 — 누르면 입력 칸에 채워집니다">' + (onCare ? ['밥 40g', '물 200ml', '대변'] : ['점심 9,000', '노트북 구매', '이어폰 처분']).map(function (x) { return '<button type="button" data-qa-ex="' + x + '">' + x + '</button>'; }).join('') + (onCare || !/^\/(?:ledger|semteo)(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) ? '' : '<button type="button" class="gq-paste" data-qa-paste="1" aria-label="복사한 결제 · 입금 알림 붙여넣기"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/></svg>알림 붙여넣기</button>') + '</span>';
+      hd.innerHTML = '<b>한 줄 기록</b><span class="ex" role="group" aria-label="예시 — 누르면 입력 칸에 채워집니다">' + exList(slot, onCare).map(function (x) { return '<button type="button" data-qa-ex="' + x + '">' + x + '</button>'; }).join('') + (onCare || !/^\/(?:ledger|semteo)(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) ? '' : '<button type="button" class="gq-paste" data-qa-paste="1" aria-label="복사한 결제 · 입금 알림 붙여넣기"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/></svg>알림 붙여넣기</button>') + '</span>';
       hd.addEventListener('click', function (e) {
         /* 결제 · 입금 알림 붙여넣기(2026-11-25): 누를 때만 복사한 글을 읽음(아이폰은 「붙여넣기 허용」 창). 읽지 못하면 직접 붙여 넣는 창 */
         var pb = e.target.closest && e.target.closest('[data-qa-paste]');

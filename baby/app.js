@@ -1318,7 +1318,19 @@
   setTimeout(function () { try { var c = sb(); if (c) c.rpc('my_notifications').then(function (r) { if ((r && !r.error ? (r.data || []) : []).filter(function (n) { return !n.read_at && !/칭호|크레딧|공방|챌린지|이용 권한이 추가됐습니다|무료 체험|체험이 (시작|끝)|DATASMITH에 오신 것을 환영|플랜/.test(String(n.title || '')) && !/^\/(workshop|community)(\/|$)/.test(String(n.href || '')); }).length > 0 && $('bellDot')) $('bellDot').hidden = false; }, function () {});   /* 보이는 안 읽은 알림만(2026-11-20) */ } catch (e) {} }, 1200);
   /* ---------- 시작 ---------- */
   iget().then(function (v) { if (v && Array.isArray(v.kids)) { D = v; D.cur = v.cur || ''; D.ev = Array.isArray(v.ev) ? v.ev : []; D.lastExport = v.lastExport || 0; } }, function () {})
-    .then(function () { if (D.kids.length && !kid()) D.cur = D.kids[0].id; rebase(); $('gate').hidden = true; $('app').hidden = false; render(); syncBoot(); widgetAdd(); setTimeout(syncNotice, 600); });
+    .then(function () { if (D.kids.length && !kid()) D.cur = D.kids[0].id; rebase(); $('gate').hidden = true; $('app').hidden = false; render(); syncBoot(); widgetAdd(); homeQl(); setTimeout(syncNotice, 600); });
+  /* 홈(장부 「홈」) 한 줄 기록에서 넘어온 글(2026-11-26 대표 「홈 한 줄 — 장부 · 반려동물 · 육아 모두」): 2분 안의 글만, 한 번만 읽고 지웁니다.
+     칸을 채운 창만 열고 저장은 이용자가 누릅니다. 잠 시작처럼 누르면 바로 기록되는 것은 입력 칸에만 채워 둡니다. */
+  function homeQl() {
+    var v = null; try { v = JSON.parse(localStorage.getItem('ds.baby.ql') || 'null'); localStorage.removeItem('ds.baby.ql'); } catch (e) {}
+    if (!v || !v.t || !(Date.now() - (+v.at || 0) < 120000)) return;
+    if (!kid()) return toast('먼저 기록장을 만들어 주시길 바랍니다. 「' + String(v.t).slice(0, 30) + '」은 그 뒤에 다시 기록하시면 됩니다');
+    if (roKid()) return toast('보기 전용 기록장입니다. 기록은 이 기록장을 만든 분이 남길 수 있습니다');
+    setTimeout(function () {
+      var inp = $('ds-qa-in'); if (!inp) return; inp.value = String(v.t).slice(0, 80); qlPreview(inp.value);
+      var o = qlParse(inp.value); if (o && !o.quick) qlGo(); else { try { inp.focus(); } catch (e) {} if (!o) toast('무엇을 기록할지 알아보지 못했습니다. 아래 큰 단추로 기록하시길 바랍니다'); }
+    }, 300);
+  }
   /* 홈 화면 위젯 · 바로가기(2026-11-25): ?add=feed · diaper · sleep → 그 기록 창만 엶(잠 타이머를 저절로 켜지 않음, 저장은 이용자) */
   function widgetAdd() {
     var a = ''; try { a = new URLSearchParams(location.search).get('add') || ''; } catch (e) {}

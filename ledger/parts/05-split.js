@@ -159,7 +159,9 @@
     var todoCard = '<div class="card gl-todo"><div class="row"><b style="font-size:15px">해야 할 일</b><span class="sub">' + (todo.length ? todo.length + '건' : '') + '</span></div>'
       + (todo.length ? todo.map(function (o) { return '<button type="button" class="gl-tr" ' + o.attrs + ' style="--c:' + o.c + '"><span class="ic">' + (window.GR ? GR.icon(o.i, 16) : '') + '</span><span class="tx"><b>' + esc(o.t) + '</b><small>' + esc(o.sub) + '</small></span><span class="go" aria-hidden="true">›</span></button>'; }).join('')
         : '<span class="sub">오늘 · 내일 챙길 일이 없습니다. 달력에서 날짜를 눌러 일정을 더할 수 있습니다.</span>') + '</div>';
-    return head + (window.GR ? GR.sum4(tiles) : '') + todoCard + upcoming() + vCal();
+    /* 한 줄 기록(2026-11-26 대표 「여기도 한 줄 기록 — 장부 · 반려동물 · 육아 모두」): 같은 입력 칸(datasmith-qa.js)이 이 자리로 옮겨 옵니다. 장부는 이 화면에서, 반려동물 · 육아는 그 화면의 입력 창으로 */
+    var ql = '<div id="ds-qa-slot" data-ex="mix" data-ds-new="2026-11-26"></div>';
+    return head + ql + (window.GR ? GR.sum4(tiles) : '') + todoCard + upcoming() + vCal();
   }
   function vCal() {
     var first = new Date(C.y, C.m, 1), days = new Date(C.y, C.m + 1, 0).getDate(), pd = first.getDay(), ev = events().filter(function (e) { return C.on[e.sp]; });

@@ -1507,7 +1507,7 @@
  "백자에 푸른 그림을 올리던 안료의 색입니다. 선명한 원칙으로 선을 긋는 사람.": "The color of the pigment once used to paint blue on white porcelain. Someone who draws lines with clear principles.",
  "<span>색을 누르면 그 색에 담긴 장인의 이야기가 보입니다.</span>": "",
  "건강": "Health",
- "투약": "",
+ "투약": "Medicine",
  "커뮤니티": "Community",
  "항목": "Item",
  "설정": "Settings",
@@ -6230,5 +6230,11 @@
  " (지난 날짜)": " (past date)",
  "날짜 고르기": "Pick a date",
  "캘린더 날짜(": "The calendar date (",
- ")가 이미 지났습니다. 날짜를 다시 고르거나 캘린더 줄을 꺼 주시길 바랍니다": ") has already passed. Pick another date or turn off the calendar row."
+ ")가 이미 지났습니다. 날짜를 다시 고르거나 캘린더 줄을 꺼 주시길 바랍니다": ") has already passed. Pick another date or turn off the calendar row.",
+ "성장": "Growth",
+ "몸 상태": "How you feel",
+ "육아 · ": "Baby care · ",
+ " 창 열기 — 저장은 육아 화면에서": " — opens the form, save on the baby care screen",
+ "분유 120": "Formula 120",
+ "예: ": "e.g. "
 }

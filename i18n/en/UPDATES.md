@@ -1,3 +1,7 @@
+## v3.53.512 — One-line entry on Home (2026-11-26)
+
+- Log spending, pet care and baby care in one line from Today on Home.
+- Pet and baby entries open a filled-in form on that screen. You tap save yourself.
 ## v3.53.511 — “Also save to” improvements (2026-11-26)
 
 - You now get a heads-up before something is added to the calendar on a date that has already passed.
