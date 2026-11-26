@@ -6226,5 +6226,9 @@
  "종류</button>": " types</button>",
  "」으로 바꿨습니다": "”",
  "기억한 선택을 지웠습니다": "Saved choices cleared",
- "2026년 12월 23일부터는 허용하시면 알림 센터 알림을 휴대폰 알림으로도 받을 수 있습니다(개인정보 처리방침 개정).": "From December 23, 2026, if you allow it, you can also get Notification Center alerts as phone notifications (Privacy Policy update)."
+ "2026년 12월 23일부터는 허용하시면 알림 센터 알림을 휴대폰 알림으로도 받을 수 있습니다(개인정보 처리방침 개정).": "From December 23, 2026, if you allow it, you can also get Notification Center alerts as phone notifications (Privacy Policy update).",
+ " (지난 날짜)": " (past date)",
+ "날짜 고르기": "Pick a date",
+ "캘린더 날짜(": "The calendar date (",
+ ")가 이미 지났습니다. 날짜를 다시 고르거나 캘린더 줄을 꺼 주시길 바랍니다": ") has already passed. Pick another date or turn off the calendar row."
 }

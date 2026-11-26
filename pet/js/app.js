@@ -4917,11 +4917,13 @@ document.addEventListener('click', (e) => {
         if (same) {
           if (!window.confirm('같은 날짜·병원·이유의 기록이 이미 있습니다.\n새 내용으로 덮어쓰시겠습니까?')) { closeModal(); break; }
           S.visits = S.visits.filter(x => x.id !== same.id);
+          if (chV) { chV.over = true; }   /* 덮어쓰기면 장부 · 캘린더에 두 번 남지 않게 함께 처리하기를 건너뜀(2026-11-26 검토) */
         }
         S.visits.push(rec);
       }
       closeModal(); save(); render(); toast('내원 기록을 저장했습니다');
-      if (chV) { try { PetChain.go('pet.visit', chV.picks, { date: rec.date, amount: rec.cost, memo: ((rec.hospital || '동물병원') + ' 진료비 · ' + ((S.pet && S.pet.name) || '')).slice(0, 60), src: '내원 기록', kgMemo: '진료 때 잰 몸무게' }); } catch (e) {} }
+      if (chV && chV.over) toast('같은 기록을 고쳐 쓴 것이라 장부 · 캘린더에는 다시 남기지 않았습니다');
+      else if (chV) { try { PetChain.go('pet.visit', chV.picks, { date: rec.date, amount: rec.cost, memo: ((rec.hospital || '동물병원') + ' 진료비 · ' + ((S.pet && S.pet.name) || '')).slice(0, 60), src: '내원 기록', kgMemo: '진료 때 잰 몸무게' }); } catch (e) {} }
       else { try { if (!id && window.PetCross) window.PetCross.offerVet(rec); } catch (e) {} }   /* 함께 처리하기가 없을 때만 예전처럼 장부에 남길지 묻기 */
       break;
     }

@@ -1,3 +1,9 @@
+## v3.53.511 — “Also save to” improvements (2026-11-26)
+
+- You now get a heads-up before something is added to the calendar on a date that has already passed.
+- Updating the same vet visit no longer adds the cost to Ledger twice.
+- If something could not be saved elsewhere, the result stays open so you can tap “Try again”.
+
 ## v3.53.510 — Easier allergies and food ingredients (2026-11-26)
 
 - Search, add and change allergy sensitivity in one window. Tap an ingredient in the check result to add or edit it right away.

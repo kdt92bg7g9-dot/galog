@@ -611,7 +611,7 @@
         more: function (v) { return D.label('금액', D.input('amt', v.amt || '', 'type="text" inputmode="numeric" maxlength="13" placeholder="예: 15,000" data-dsc-comma')) + D.chips('ledger', 'pay', D.PAYS, v.pay || 'card'); } },
       { k: 'cal', ic: '캘', color: '#6B7A3A', on: !c.next, def: { after: '7' }, keepV: ['after'],
         need: c.next ? null : function () { var n = $('fNext'); return !!(n && /^\d{4}-\d{2}-\d{2}$/.test(n.value || '')); },
-        t: function (v) { var d = dayOf(v); return '캘린더 · ' + (d ? D.mdLabel(d) : '날짜 고르기'); }, s: '「' + c.cal + '」으로 남깁니다',
+        t: function (v) { return D.calTitle(dayOf(v)); }, s: '「' + c.cal + '」으로 남깁니다',
         more: c.next ? function (v) { var b = $('fD'); return D.nextPick('cal', v, (b && b.value) || TODAY); } : null, day: dayOf }
     ];
   }
@@ -685,7 +685,7 @@
     if (isNew && S.chain === type && CHN[type] && window.DS_CHAIN) {
       chP = DS_CHAIN.collect('baby.' + type);
       if (chP.ledger && !DS_CHAIN.num(chP.ledger.amt)) return toast('장부에 남길 금액을 입력해 주시길 바랍니다');
-      if (chP.cal) { if (chP.cal.after === 'day' && CHN[type].next && !/^\d{4}-\d{2}-\d{2}$/.test(chP.cal.day || '')) return toast('캘린더에 넣을 날짜를 골라 주시길 바랍니다'); var rc = chainRows(type)[1]; chP.cal._day = rc.day(chP.cal); }
+      if (chP.cal) { if (chP.cal.after === 'day' && CHN[type].next && !/^\d{4}-\d{2}-\d{2}$/.test(chP.cal.day || '')) return toast('캘린더에 넣을 날짜를 골라 주시길 바랍니다'); var rc = chainRows(type)[1]; chP.cal._day = rc.day(chP.cal); if (DS_CHAIN.pastErr(chP.cal._day)) return toast(DS_CHAIN.pastErr(chP.cal._day)); }
     }
     var calOn = $('fCal') && $('fCal').checked && e.next, calNm = type === 'visit' ? '병원 예약' : '아기 병원 일정';
     if (isNew) addEv(e); else save();

@@ -7204,6 +7204,7 @@
  "알러지 겹침 · ": "Allergy overlap · ",
  "원재료 ": "Ingredients ",
  "개 · 등록한 알러지와 겹침 없음": " · no overlap with your pet's allergies",
+"같은 기록을 고쳐 쓴 것이라 장부 · 캘린더에는 다시 남기지 않았습니다": "This updated an existing record, so nothing was added again to Ledger or Calendar.",
  "@pet/js/allergy-easy.js": {
   "닭고기": "Chicken",
   "소고기": "Beef",

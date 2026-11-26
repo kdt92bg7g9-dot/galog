@@ -28,7 +28,7 @@ window.PetChain = (function () {
     var dayOf = function (v) { if (fixedSel) return val(fixedSel); return D.nextDay(v, val(baseSel).slice(0, 10) || D.ymd(new Date())); };
     return { k: 'cal', ic: '캘', color: '#6B7A3A', on: !!onDef, def: { after: (list || [['7']])[0][0] }, keepV: ['after'],
       need: fixedSel ? function () { return /^\d{4}-\d{2}-\d{2}$/.test(val(fixedSel)); } : null,
-      t: function (v) { var d = dayOf(v); return '캘린더 · ' + (d ? D.mdLabel(d) : '날짜 고르기'); },
+      t: function (v) { return D.calTitle(dayOf(v)); },
       s: function () { return '「' + pet() + ' ' + title + '」으로 남깁니다'; },
       more: fixedSel ? null : function (v) { return D.nextPick('cal', v, val(baseSel).slice(0, 10), list); },
       day: dayOf };
@@ -75,6 +75,7 @@ window.PetChain = (function () {
     if (p.ledger && flow === 'pet.food' && !D.num(p.ledger.amt)) return { err: '장부에 남길 구입비를 입력해 주시길 바랍니다' };
     if (p.cal && p.cal.after === 'day' && !/^\d{4}-\d{2}-\d{2}$/.test(p.cal.day || '')) return { err: '캘린더에 넣을 날짜를 골라 주시길 바랍니다' };
     if (p.cal) { var rc = rowsOf(flow).filter(function (r) { return r.k === 'cal'; })[0]; p.cal._day = rc && rc.day ? rc.day(p.cal) : ''; }   /* 창이 닫히기 전에 날짜를 정해 둡니다 */
+    if (p.cal && D.pastErr(p.cal._day)) return { err: D.pastErr(p.cal._day) };
     return { picks: p };
   }
   /* 원래 기록을 저장한 뒤: 고른 곳에 남깁니다. ctx = { date, amount, memo, base, calDay } */

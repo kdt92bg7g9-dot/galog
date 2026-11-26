@@ -129,6 +129,10 @@
     var L = list || NEXT;
     return chips(k, 'after', L, v.after || L[0][0]) + (v.after === 'day' ? label('날짜', input('day', v.day || '', 'type="date"')) : '');
   }
+  /* 고른 날짜가 오늘보다 앞이면(지난 기록을 늦게 남길 때) 캘린더 줄 제목에 알리고, 저장 전에 막습니다(2026-11-26 검토) */
+  function past(day) { return /^\d{4}-\d{2}-\d{2}$/.test(day || '') && day < ymd(new Date()); }
+  function calTitle(day) { return '캘린더 · ' + (day ? mdLabel(day) + (past(day) ? ' (지난 날짜)' : '') : '날짜 고르기'); }
+  function pastErr(day) { return past(day) ? '캘린더 날짜(' + mdLabel(day) + ')가 이미 지났습니다. 날짜를 다시 고르거나 캘린더 줄을 꺼 주시길 바랍니다' : ''; }
   function nextDay(v, base) {
     if (v.after === 'day') return /^\d{4}-\d{2}-\d{2}$/.test(v.day || '') ? v.day : '';
     var n = +(v.after || NEXT[0][0]); return n > 0 ? addDays(base, n) : '';
@@ -207,7 +211,7 @@
         }).join('') + '<small class="dsc-rf">되돌리면 그곳에 남긴 것만 지웁니다. ' + esc(opts.src || '원래 기록') + '은 그대로입니다.</small>';
     };
     draw(); document.body.appendChild(el);
-    var timer = setTimeout(function () { if (el.isConnected && !el.matches(':hover')) el.remove(); }, 25000);
+    var timer = res.some(function (r) { return !r.ok; }) ? null : setTimeout(function () { if (el.isConnected && !el.matches(':hover')) el.remove(); }, 25000);   /* 못 남긴 곳이 있으면 「다시 남기기」를 누를 수 있게 저절로 닫지 않음(2026-11-26 검토) */
     el.addEventListener('click', async function (e) {
       var b = e.target.closest('[data-r]'); if (!b) return;
       var act = b.getAttribute('data-r'), r = res[+b.getAttribute('data-i')];
@@ -278,5 +282,5 @@
   }
 
   window.DS_CHAIN = { offer: offer, settingsHtml: settingsHtml, start: start, block: block, refresh: refresh, collect: collect, end: end, run: run, ledger: ledger, calendar: calendar, plan: plan,
-    chips: chips, input: input, label: label, nextPick: nextPick, nextDay: nextDay, PAYS: PAYS, num: num, won: won, mdLabel: mdLabel, addDays: addDays, ymd: ymd, setSb: function (f) { if (typeof f === 'function') getSb = f; } };
+    chips: chips, input: input, label: label, nextPick: nextPick, nextDay: nextDay, past: past, calTitle: calTitle, pastErr: pastErr, PAYS: PAYS, num: num, won: won, mdLabel: mdLabel, addDays: addDays, ymd: ymd, setSb: function (f) { if (typeof f === 'function') getSb = f; } };
 })();
