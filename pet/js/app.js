@@ -1428,7 +1428,7 @@ function scanResultHTML(res, text) {
       <div class="match-list">
         ${groups.map(g => `
           <div class="match">
-            <div class="idx">${g.nums.map(n => String(n).padStart(2, '0')).join('·')}</div>
+            <div class="idx">${String(g.nums[0]).padStart(2, '0') + (g.nums.length > 1 ? '<small class="idx-more">+' + (g.nums.length - 1) + '</small>' : '')}</div>
             <div>
               <div class="what">${esc(g.label)}
                 ${g.kind === 'cross' ? `<span class="tag a" style="margin-left:4px;font-size:9.5px">비슷한 반응</span>` : ''}

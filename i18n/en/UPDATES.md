@@ -1,3 +1,7 @@
+## v3.53.507 — Tidier ingredient check (2026-11-26)
+
+- In the food ingredient check, an ingredient listed many times no longer stretches the number column down the page.
+
 ## v3.53.506 — Pet to-dos on Home (2026-11-26)
 
 - Home “To do” in Ledger now also shows what is left on your pet’s list today, like meds, meals and walks.

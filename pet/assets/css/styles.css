@@ -293,6 +293,7 @@ img{display:block;max-width:100%}
 .match{display:grid;grid-template-columns:22px 1fr auto;gap:10px;padding:12px 0;border-bottom:1px dashed var(--line);align-items:start}
 .match:last-child{border-bottom:0}
 .match .idx{font-family:var(--mono);font-size:11px;color:var(--signal);font-weight:600;padding-top:2px}
+.match .idx .idx-more{display:block;margin-top:3px;font-size:10px;font-weight:600;opacity:.7;white-space:nowrap}
 .match .what{font-size:13px;font-weight:600;letter-spacing:-.01em;display:flex;align-items:center;flex-wrap:wrap;gap:4px 5px}
 .match .why{font-size:11.5px;color:var(--ink-3);line-height:1.55;margin-top:3px}
 .match .pct{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--signal);white-space:nowrap}
