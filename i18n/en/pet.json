@@ -7622,5 +7622,12 @@
  "<div class=\"alb\"><div class=\"alb-h\" style=\"margin-bottom:10px\"><b>알러지</b></div><button class=\"btn btn-primary btn-block\" data-ae=\"open\">알러지 추가 · 수정</button></div>": "<div class=\"alb\"><div class=\"alb-h\" style=\"margin-bottom:10px\"><b>Allergies</b></div><button class=\"btn btn-primary btn-block\" data-ae=\"open\">Add · Edit allergies</button></div>",
  "개 더 보기</summary>": " more</summary>",
  "이번 달": "This month",
- "자주 먹은 것": "Most eaten"
+ "자주 먹은 것": "Most eaten",
+ "<span class=\"tag g\">주기 안</span>": "<span class=\"tag g\">Within cycle</span>",
+ "회차까지": " doses so far",
+ "· 다음 접종(참고)": "· Next shot (reference)",
+ "다음 접종(참고) ·": "Next shot (reference) ·",
+ "보호자가 기록한 내용 기준 · 참고용": "Based on what you recorded · for reference",
+ "접종일 · 백신 이름은 보호자가 직접 기록한 내용입니다. 「다음 접종」은 마지막 기록에 권장 주기(WSAVA 2024 가이드라인 · 제품 라벨 기준 참고 값)를 더한 날짜이고, 「주기 안」은 그 날짜가 아직 지나지 않았다는 뜻일 뿐 면역이 유지된다는 뜻이 아닙니다. 실제 접종 시기와 백신 종류는 동물병원에서 확인하시길 바랍니다.": "Vaccination dates and names are what you recorded. “Next shot” adds the recommended interval (reference values based on the WSAVA 2024 guidelines and product labels) to your latest record. “Within cycle” only means that date has not passed yet, not that immunity is maintained. Please check actual timing and vaccine types with your vet.",
+ "주기 안": "Within cycle"
 }

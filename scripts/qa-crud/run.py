@@ -279,6 +279,7 @@ def pet_live(pg):
     n0 = len(st('vax')); act('add-vax'); pg.wait_for_timeout(500)
     pg.fill('#vaxName', '(시험) 종합백신'); act('save-vax'); pg.wait_for_timeout(700); pg.evaluate("() => { try { closeModal(); } catch (e) {} }")
     ids = st('vax'); ok(S, '접종 저장 → 기기에 남음', len(ids) == n0 + 1, '%s→%s' % (n0, len(ids)))
+    ok(S, '접종 이력: 「보호자 기록 · 참고용」 안내 · 「유효」 대신 「주기 안」', pg.evaluate("() => { var h = healthVax(); return /보호자가 기록한 내용 기준/.test(h) && !/>유효</.test(h) && /다음 접종\\(참고\\)/.test(h); }"))
     if ids: act('del-vax', id=ids[-1]); pg.wait_for_timeout(600); ok(S, '접종 삭제 → 기기에서도 빠짐', len(st('vax')) == n0)
     # 병원
     n0 = len(st('visits')); act('add-visit'); pg.wait_for_timeout(500)

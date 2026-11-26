@@ -3983,7 +3983,7 @@ function vaxCardHtml(item) {
   const rows = (item.rows || item.list || []).slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
   const dates = rows.map(r => r.date).filter(Boolean);
   const dose = Math.max(dates.length || 0, last.dose || 0, item.count || 1);
-  const badge = st.state === 'overdue' ? `<span class="tag r">지연 ${-st.days}일</span>` : st.state === 'soon' ? `<span class="tag a">D-${st.days}</span>` : `<span class="tag g">유효</span>`;
+  const badge = st.state === 'overdue' ? `<span class="tag r">지연 ${-st.days}일</span>` : st.state === 'soon' ? `<span class="tag a">D-${st.days}</span>` : `<span class="tag g">주기 안</span>`;
   const total = Math.min(Math.max(dose + 1, (def && def.series) || 1), 8);
   let steps = '';
   for (let i = 1; i <= total; i++) {
@@ -3998,7 +3998,7 @@ function vaxCardHtml(item) {
     <div class="vc-head">
       <div style="flex:1;min-width:0">
         <div class="vc-name">${esc(last.name)} ${badge}</div>
-        <div class="vc-meta">총 <b>${item.count}</b>회 접종 · 다음 접종 <b>${fmtLong(st.next)}</b> · ${esc(last.hospital || '병원 미입력')}</div>
+        <div class="vc-meta">기록 <b>${item.count}</b>회${dose > item.count ? ' · ' + dose + '회차까지' : ''} · 다음 접종(참고) <b>${fmtLong(st.next)}</b> · ${esc(last.hospital || '병원 미입력')}</div>
       </div>
       <button class="icon-btn" data-act="open-vax" data-id="${last.id}" title="상세">⋯</button>
     </div>
@@ -4048,7 +4048,7 @@ function healthVax() {
           ${nxSt.state === 'overdue' ? '+' + (-nxSt.days) : nxSt.days}<small style="display:block;font-size:10px;letter-spacing:.1em;color:var(--ink-3);margin-top:4px;font-family:var(--mono)">${nxSt.state === 'overdue' ? 'DAYS OVER' : 'DAYS LEFT'}</small>
         </div>
         <div style="flex:1;min-width:200px">
-          <div class="vh-t">다음 접종 · ${esc(nx.v.name)}</div>
+          <div class="vh-t">다음 접종(참고) · ${esc(nx.v.name)}</div>
           <div class="vh-s">${vaxMsg(nx.v)}</div>
         </div>
         <div class="vh-right">
@@ -4068,6 +4068,7 @@ function healthVax() {
     </div>` : `<div class="card card-pad" style="text-align:center"><div class="tiny" style="color:var(--ink-3)">아직 접종 기록이 없습니다. 첫 접종을 기록하면 다음 주기를 계산해 알려 드립니다.</div><button class="btn btn-primary btn-sm" style="margin-top:12px" data-act="add-vax">첫 접종 기록</button></div>`}
 
     <div class="sec-head"><h2>백신별 이력</h2><span class="rule"></span><span class="side">${cards.length}종</span></div>
+    <div class="vax-note">보호자가 기록한 내용 기준 · 참고용 <details class="dsq"><summary aria-label="설명 보기">?</summary><div>접종일 · 백신 이름은 보호자가 직접 기록한 내용입니다. 「다음 접종」은 마지막 기록에 권장 주기(WSAVA 2024 가이드라인 · 제품 라벨 기준 참고 값)를 더한 날짜이고, 「주기 안」은 그 날짜가 아직 지나지 않았다는 뜻일 뿐 면역이 유지된다는 뜻이 아닙니다. 실제 접종 시기와 백신 종류는 동물병원에서 확인하시길 바랍니다.</div></details></div>
     ${cards.map(vaxCardHtml).join('')}
 
     ${missing.length ? `<div class="sec-head"><h2>기록 없는 권장 백신</h2><span class="rule"></span><span class="side">${esc(sp().label)} 기준</span></div>
@@ -4627,7 +4628,7 @@ function openVax(id) {
       <button class="icon-btn x" data-act="close-modal">✕</button></div>
     <div class="m-body">
       <div class="row" style="gap:8px;margin-bottom:12px">
-        <span class="tag ${st.state === 'overdue' ? 'r' : st.state === 'soon' ? 'a' : 'g'}">${st.state === 'overdue' ? '지연 ' + (-st.days) + '일' : st.state === 'soon' ? 'D-' + st.days : '유효'}</span>
+        <span class="tag ${st.state === 'overdue' ? 'r' : st.state === 'soon' ? 'a' : 'g'}">${st.state === 'overdue' ? '지연 ' + (-st.days) + '일' : st.state === 'soon' ? 'D-' + st.days : '주기 안'}</span>
         <span class="tag line">${v.dose || 1}회차</span>
         <span class="tag line">주기 ${st.months}개월</span>
       </div>

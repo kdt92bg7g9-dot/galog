@@ -1,3 +1,7 @@
+## v3.53.528 — Vaccination history note (2026-11-27)
+
+- Vaccination history now always notes that dates are for reference, based on what you recorded.
+
 ## v3.53.527 — Faster screens (2026-11-27)
 
 - Screen files are now kept on your device after the first visit, so Ledger, Pet and Baby open faster next time.
