@@ -12,7 +12,8 @@ async function list(prefix) {
   const r = await fetch(`${U}/storage/v1/object/list/${B}`, { method: 'POST', headers: { ...H, 'Content-Type': 'application/json' }, body: JSON.stringify({ prefix, limit: 1000 }) });
   return r.ok ? r.json() : [];
 }
-for (const d of readdirSync('media').filter(n => DAY.test(n)).sort()) {
+import { existsSync } from 'node:fs';
+for (const d of (existsSync('media') ? readdirSync('media') : []).filter(n => DAY.test(n)).sort()) {
   if (d < cut) continue;
   const done = new Map((await list(d + '/')).map(o => [o.name, o.metadata && o.metadata.size]));
   for (const f of readdirSync(join('media', d))) {
