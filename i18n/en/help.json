@@ -1220,5 +1220,11 @@
  "접종한 곳 · 증명서 · 수첩 사진(선택)": "Where it was given · certificate or booklet photo (optional)",
  "사진은 본인 보관용입니다.": "Photos are for your own records.",
  "백신 · 차수 · 접종일 · 권장 주기를 남기면 다음 예정일을 계산하고, 캘린더 파일로 내보냅니다. 증명서 사진으로 채울 수도 있고, 「모아 보기」로 한 장에 모아 봅니다.": "Log the vaccine, dose, date and recommended interval to get the next due date, and export it as a calendar file. You can fill it in from a certificate photo, and see them all on one page with “View all”.",
- "「모아 보기」를 누르면 접종 기록을 한 장으로 모아 봅니다(본인 기록용 · 증명서 아님).": "Tap “View all” to see every vaccination on one page (for your own records — not a certificate)."
+ "「모아 보기」를 누르면 접종 기록을 한 장으로 모아 봅니다(본인 기록용 · 증명서 아님).": "Tap “View all” to see every vaccination on one page (for your own records — not a certificate).",
+ "「＋ 행동 기록」에서 「경련·쓰러짐」을 누릅니다.": "In “+ Behavior”, tap “Seizure / collapse”.",
+ "얼마나 이어졌는지 고르고, 메모를 남긴 뒤 「완료」를 누릅니다.": "Pick how long it lasted, add a note, then tap “Done”.",
+ "행동 카드의 「경련·쓰러짐 ○회」를 누르면 주기 화면이 열립니다.": "Tap “Seizure / collapse ○ times” on the behavior card to open the pattern view.",
+ "「병원에 보여 줄 요약 복사」로 기록을 진료 때 보여 줄 수 있습니다.": "Use “Copy summary for the vet” to show the records at the appointment.",
+ "경련·쓰러짐 주기": "Seizure / collapse pattern",
+ "몸이 굳거나 떨리거나 쓰러진 때를 남기면, 횟수 · 간격 · 이어진 시간을 모아 동물병원에 갈 때 보여 줄 수 있게 합니다. 진단하지 않으며, 길게 이어지거나 되풀이되면 바로 동물병원에 연락하시길 바랍니다.": "Log each time your pet went stiff, shook or collapsed. Counts, gaps and durations are gathered so you can show them at the vet. This is not a diagnosis. If an episode runs long or repeats, contact a vet right away."
 }

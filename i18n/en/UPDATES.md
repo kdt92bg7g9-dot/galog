@@ -1,3 +1,8 @@
+## v3.53.497 — Seizure / collapse log for pets (2026-11-26)
+
+- Pet behavior logs now include “Seizure / collapse”, with how long it lasted.
+- A pattern view gathers counts and gaps, with a summary you can copy for the vet.
+
 ## v3.53.496 — Tidier error alerts (2026-11-26)
 
 - Brief connection drops unrelated to your records are no longer reported as errors.

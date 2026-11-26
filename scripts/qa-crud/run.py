@@ -294,6 +294,19 @@ def pet_live(pg):
     pg.evaluate("() => { var m = document.getElementById('wkMin'); if (m) m.value = '30'; }"); act('save-walk'); pg.wait_for_timeout(700); pg.evaluate("() => { try { closeModal(); } catch (e) {} }")
     ids = st('walks'); ok(S, '산책 직접 입력 → 기기에 남음', len(ids) == n0 + 1, '%s→%s' % (n0, len(ids)))
     if ids: act('walk-del', v=ids[-1]); pg.wait_for_timeout(600); ok(S, '산책 삭제 → 기기에서도 빠짐', len(st('walks')) == n0)
+    # 경련·쓰러짐: 기록 → 이어진 시간 고르기 → 완료 → 주기 화면(간격 · 요약 복사)(2026-11-26)
+    fireb = "a => { var b = document.createElement('button'); for (var k in a) b.setAttribute(k, a[k]); document.body.appendChild(b); b.click(); b.remove(); }"
+    b0 = len(st('behaviors'))
+    for i in range(2):
+        pg.evaluate(fireb, {'data-bh': 'kind', 'data-k': '경련·쓰러짐'}); pg.wait_for_timeout(400)
+        if i == 0: ok(S, '경련·쓰러짐 → 이어진 시간 고르기 창', pg.evaluate("() => document.querySelectorAll('[data-bh=\"dur\"]').length === 5"))
+        pg.evaluate(fireb, {'data-bh': 'dur', 'data-v': '1~3분'}); pg.wait_for_timeout(200)
+        pg.evaluate(fireb, {'data-bh': 'done'}); pg.wait_for_timeout(400)
+    ok(S, '경련·쓰러짐 2건 기기에 남음', len(st('behaviors')) == b0 + 2)
+    pg.evaluate(fireb, {'data-bh': 'cycle'}); pg.wait_for_timeout(500)
+    ok(S, '주기 화면: 횟수 · 간격 · 요약 단추', pg.evaluate("() => { var t = document.body.innerText; return /경련·쓰러짐 주기/.test(t) && /최근 30일/.test(t) && /평균 간격/.test(t) && /1~3분/.test(t) && !!document.querySelector('[data-bh=\"cyclecopy\"]'); }"))
+    pg.evaluate("() => { try { closeModal(); } catch (e) {} }")
+    pg.evaluate("() => { S.behaviors = (S.behaviors || []).filter(function (b) { return b.kind !== '경련·쓰러짐'; }); try { save(); } catch (e) {} }")
     # 앱(네이티브) 산책 시작 한 번에 「산책 중」으로 — 콜백 방식 함수가 번호를 바로 돌려줘도 멈추지 않게(2026-11-25)
     pg.evaluate("""() => { window.__bgw = 0; window.Capacitor = { isNativePlatform: () => true, Plugins: { BackgroundGeolocation: { addWatcher: (o, cb) => { window.__bgw++; return 'cb-1'; }, removeWatcher: () => Promise.resolve() } } };
       try { localStorage.setItem('ds.walkgps.pref', 'on'); } catch (e) {} }""")

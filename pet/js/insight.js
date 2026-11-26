@@ -10,7 +10,7 @@
     logs: { ts: '날짜', type: '간식·수제', name: '처음 급여한 제품', brand: '-:제품 회사(이름은 분석에 쓰지 않음)', amount: '급여량', unit: '급여량 단위', ingredients: '성분', reaction: '급여 뒤 반응(결과)', note: '메모 낱말', risk: '주의 성분 높은 급여', id: '-' },
     waters: { ts: '날짜', ml: '음수량', id: '-', by: '-' },
     signs: { ts: '날짜', kind: '산책 중 특이사항(결과)', code: '특이사항 종류(결과)', detail: '어느 다리·부위(결과)', note: '메모 낱말', walkId: '-:산책 연결', photo: '-:사진', id: '-', by: '-' },
-    behaviors: { ts: '날짜', kind: '행동 종류(결과)', parts: '부위(결과)', level: '심하게(결과)', note: '메모 낱말(습진·짓무름)', id: '-', by: '-' },
+    behaviors: { ts: '날짜', kind: '행동 종류(결과)', parts: '부위(결과)', level: '심하게(결과)', dur: '-:경련·쓰러짐이 이어진 시간 — 주기 화면 · 병원 요약에만 씀(조합 분석은 종류 · 횟수로 봄)', note: '메모 낱말(습진·짓무름)', id: '-', by: '-' },
     poops: { ts: '날짜', shape: '무른 변(결과)', color: '색 이상(결과)', mucus: '점액(결과)', blood: '혈변(결과)', straining: '힘줌(결과)', diarrhea: '설사(결과)', memo: '메모 낱말', photo: '-:사진', walkId: '산책 중 배변', id: '-', by: '-' },
     pees: { ts: '날짜', color: '붉은 소변(결과)', status: '배뇨 상태(결과)', amount: '소변량', discomfort: '불편(결과)', memo: '메모 낱말', walkId: '산책 중 배뇨', id: '-', by: '-' },
     utests: { ts: '날짜', ph: '소변 pH', method: '-:검사 방법', kit: '-:키트 이름', memo: '메모 낱말', id: '-', by: '-' },

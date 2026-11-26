@@ -51,6 +51,12 @@
     if (vo.length >= 2) add({ key: 'vomit:' + dk(Math.max.apply(null, vo)), type: 'pet.vomit', kind: 'watch', level: 'a', notify: true,
       title: '최근 3일 동안 구토를 ' + vo.length + '번 기록하셨습니다.', body: '이어진다면 동물병원에 한 번 문의해 보시길 권합니다.', ev: times(vo).map(function (d) { return d + ' 구토 기록'; }), act: [VET, CAL] });
 
+    /* 3-1) 경련·쓰러짐: 기록이 있으면 늘 주기를 볼 수 있게, 30일 안에 2번 이상이면 알림(2026-11-26 — 진단 없이 기록된 횟수와 간격만) */
+    var sz = A('behaviors').filter(function (b) { return b.kind === '경련·쓰러짐' && T(b.ts) >= since(30); }).map(function (b) { return T(b.ts); });
+    if (sz.length >= 2) add({ key: 'seize:' + dk(Math.max.apply(null, sz)), type: 'pet.seize', kind: 'watch', level: 'a', notify: true,
+      title: '최근 30일 동안 경련·쓰러짐을 ' + sz.length + '번 기록하셨습니다.', body: '간격과 걸린 시간을 모아 두었습니다. 동물병원에 갈 때 함께 보여 주시길 권합니다.', ev: times(sz).map(function (d) { return d + ' 경련·쓰러짐 기록'; }),
+      act: [{ label: '주기 보기', run: function () { if (window.PetBehavior && PetBehavior.cycle) PetBehavior.cycle(); } }, VET] });
+
     /* 4) 소변 불편 · 양 적음: 3일 안에 2번 이상 */
     var ur = A('pees').filter(function (p) { return (p.discomfort || /힘을 줌|불편|적음/.test((p.status || '') + (p.amount || ''))) && T(p.ts) >= since(3); }).map(function (p) { return T(p.ts); });
     if (ur.length >= 2) add({ key: 'pee:' + dk(Math.max.apply(null, ur)), type: 'pet.urine', kind: 'watch', level: 'a', notify: true,

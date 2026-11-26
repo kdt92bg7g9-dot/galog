@@ -13,7 +13,7 @@ window.DS_PET_BULK = (function () {
   const WATER_METHODS = ['물그릇', '급수기', '기타'];
   const SPECIES_KEYS = [['dog', '강아지'], ['cat', '고양이'], ['bird', '조류'], ['rabbit', '토끼'], ['hamster', '햄스터'], ['reptile', '파충류'], ['fish', '물고기'], ['other', '기타']];
   const SCHEMA_VERSION = 'bulk-1';
-  const BEHAV_KINDS = ['긁기', '핥기', '깨물기', '문지르기', '귀 털기', '눈 비비기', '구토', '재채기·기침'];
+  const BEHAV_KINDS = ['긁기', '핥기', '깨물기', '문지르기', '귀 털기', '눈 비비기', '구토', '재채기·기침', '경련·쓰러짐'];
   const GROOM_KEY = { '목욕': 'bath', '미용': 'cut', '양치': 'teeth', '빗질': 'brush', '발톱 정리': 'nail' }, GROOM_NAME = { bath: '목욕', cut: '미용', teeth: '양치', brush: '빗질', nail: '발톱 정리' };
 
   /* ---------- 레지스트리: 기록 유형별 필드 정의 ---------- */

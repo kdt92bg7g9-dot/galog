@@ -5,8 +5,12 @@
   var KINDS = [
     { k: '긁기', itch: true, parts: true }, { k: '핥기', itch: true, parts: true }, { k: '깨물기', itch: true, parts: true },
     { k: '문지르기', itch: true, parts: true, hint: '바닥·가구에 몸을 비빔' }, { k: '귀 털기', itch: true, parts: false },
-    { k: '눈 비비기', itch: true, parts: false }, { k: '구토', itch: false, parts: false }, { k: '재채기·기침', itch: false, parts: false }
+    { k: '눈 비비기', itch: true, parts: false }, { k: '구토', itch: false, parts: false }, { k: '재채기·기침', itch: false, parts: false },
+    /* 2026-11-26 대표 「발작 · 기절도 기록 — 병원 가기 전에 주기를 살펴볼 수 있게」: 이름은 순화한 말로. 진단하지 않고 기록된 사실(시각 · 걸린 시간 · 간격)만 보여 줌 */
+    { k: '경련·쓰러짐', itch: false, parts: false, ep: true, hint: '몸이 굳거나 떨림 · 쓰러짐' }
   ];
+  var DURS = ['1분 안', '1~3분', '3~5분', '5분 넘게', '잘 모름'];
+  var EPK = '경련·쓰러짐';
   var PART_GROUPS = [
     ['머리', ['귀', '얼굴·눈', '입·턱']],
     ['몸', ['목', '가슴·배', '옆구리', '등']],
@@ -152,7 +156,7 @@
   function homeCard() {
     var a = analyze(), ev = a.ev;
     var week = ev.filter(function (e) { return Date.now() - new Date(e.ts) < 7 * DAY; });
-    var h = '<div class="sec-head"><h2 data-fold-label="행동 분석">행동 기록 · 알러지 분석</h2><span class="rule"></span><span class="side"><button class="linkbtn" data-bh="open">＋ 행동 기록</button></span></div><div class="card" style="padding:16px 18px">';
+    var h = '<div class="sec-head"><h2 data-fold-label="행동 분석">행동 기록 · 알러지 분석</h2><span class="rule"></span><span class="side"><button class="linkbtn" data-bh="open">＋ 행동 기록</button></span></div><div class="card" style="padding:16px 18px">' + (cycleRow() ? cycleRow().replace('margin-top:10px', 'margin:0 0 12px') : '');
     if (!ev.length) {
       return h + '<div class="empty" style="padding:18px"><p>긁거나 핥는 모습을 보면 버튼 한 번으로 시간을 남겨 두시길 바랍니다.<br>급여 기록과 함께 보고 어떤 성분이 의심되는지 알려 드립니다.</p>' +
         '<button class="btn btn-primary btn-sm" style="margin-top:10px" data-bh="open">행동 기록하기</button></div></div>';
@@ -199,7 +203,7 @@
     var today = list().filter(function (e) { return sameDay(new Date(e.ts), new Date()); }).sort(function (a, b) { return new Date(b.ts) - new Date(a.ts); });
     var h = '<div class="card card-pad" style="padding:14px 18px;margin-bottom:16px"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px"><b style="font-size:14px">행동 기록</b><span class="tiny muted">누르면 지금 시각으로 바로 저장</span></div>' +
       '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">' +
-      KINDS.map(function (x) { return '<button type="button" class="btn btn-line" style="min-height:44px" data-bh="kind" data-k="' + esc(x.k) + '">' + esc(x.k) + '</button>'; }).join('') + '</div>';
+      KINDS.map(function (x) { return '<button type="button" class="btn btn-line" style="min-height:44px" data-bh="kind" data-k="' + esc(x.k) + '">' + esc(x.k) + '</button>'; }).join('') + '</div>' + cycleRow();
     if (today.length) {
       h += '<div class="tiny muted" style="margin-top:12px">오늘 ' + today.length + '건</div>' + today.slice(0, 5).map(function (e) {
         return '<div style="font-size:12.5px;margin-top:4px">' + clock(new Date(e.ts)) + ' · ' + esc(e.kind) + ((e.parts || []).length ? ' · ' + esc(e.parts.join('·')) : '') + '</div>';
@@ -228,21 +232,68 @@
           g[1].map(function (p) { return chip(p, (r.parts || []).indexOf(p) >= 0, 'data-bh="part" data-p="' + p + '"'); }).join('') + '</div>';
       });
     }
+    if (K.ep) {
+      h += '<div class="alert" style="margin:0 0 10px"><span class="ai">!</span><div>길게 이어지거나 짧은 사이에 되풀이되면 바로 동물병원에 연락하시길 바랍니다. 가능하면 그 모습을 영상으로 남겨 두시면 진료 때 도움이 됩니다.</div></div>';
+      h += '<div class="tiny" style="margin:4px 0 4px;color:var(--ink-3)">얼마나 이어졌습니까?</div><div style="display:flex;flex-wrap:wrap;gap:6px">' + DURS.map(function (x) { return chip(x, r.dur === x, 'data-bh="dur" data-v="' + x + '"'); }).join('') + '</div>';
+    }
     h += '<div class="tiny" style="margin:12px 0 4px;color:var(--ink-3)">정도</div><div style="display:flex;gap:6px">' + LEVELS.map(function (l) { return chip(l, (r.level || '보통') === l, 'data-bh="level" data-l="' + l + '"'); }).join('') + '</div>';
     h += '<div class="tiny" style="margin:12px 0 4px;color:var(--ink-3)">시각이 달랐다면</div><div style="display:flex;flex-wrap:wrap;gap:6px">' +
       [[10, '10분 전'], [30, '30분 전'], [60, '1시간 전'], [180, '3시간 전']].map(function (m) { return chip(m[1], false, 'data-bh="shift" data-m="' + m[0] + '"'); }).join('') + '</div>';
-    h += '<input class="input" id="bhNote" style="margin-top:12px" maxlength="80" placeholder="메모 (선택) 예: 산책 다녀온 직후" value="' + esc(r.note || '') + '">';
+    h += '<input class="input" id="bhNote" style="margin-top:12px" maxlength="80" placeholder="' + (K.ep ? '메모 (선택) 예: 깬 뒤 잠시 비틀거림' : '메모 (선택) 예: 산책 다녀온 직후') + '" value="' + esc(r.note || '') + '">';
     h += '<div class="row" style="gap:8px;margin-top:14px"><button class="btn btn-primary" style="flex:1" data-bh="done">완료</button><button class="btn btn-line" data-bh="cancel">기록 취소</button></div></div>';
     openSheet(h);
   }
   function rec() { return list().filter(function (x) { return x.id === cur; })[0]; }
+
+  /* ---------------- 경련·쓰러짐 주기(병원 가기 전에 보는 화면) ---------------- */
+  function eps() { return list().filter(function (x) { return x.kind === EPK; }).slice().sort(function (a, b) { return new Date(a.ts) - new Date(b.ts); }); }
+  function cycleStat() {
+    var L = eps(); if (!L.length) return null;
+    var gaps = []; for (var i = 1; i < L.length; i++) gaps.push((new Date(L[i].ts) - new Date(L[i - 1].ts)) / DAY);
+    var now = Date.now(), last = new Date(L[L.length - 1].ts).getTime();
+    var avg = gaps.length ? gaps.reduce(function (a, b) { return a + b; }, 0) / gaps.length : null;
+    return { L: L, gaps: gaps, n: L.length, lastAgo: (now - last) / DAY, avg: avg, min: gaps.length ? Math.min.apply(null, gaps) : null,
+      d30: L.filter(function (e) { return now - new Date(e.ts) < 30 * DAY; }).length, d90: L.filter(function (e) { return now - new Date(e.ts) < 90 * DAY; }).length };
+  }
+  function dnum(x) { return x < 1 ? Math.max(1, Math.round(x * 24)) + '시간' : (Math.round(x * 10) / 10).toString().replace(/\.0$/, '') + '일'; }
+  function ymd(d) { return d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate(); }
+  function cycleText() {
+    var c = cycleStat(), nm = (window.S && S.profile && S.profile.name) || '';
+    if (!c) return '';
+    var t = [(nm ? nm + ' · ' : '') + '경련·쓰러짐 기록 ' + c.n + '회', '최근 30일 ' + c.d30 + '회 · 90일 ' + c.d90 + '회' + (c.avg != null ? ' · 평균 간격 ' + dnum(c.avg) + ' · 가장 짧은 간격 ' + dnum(c.min) : ''), ''];
+    c.L.slice().reverse().forEach(function (e, i, R) { var d = new Date(e.ts), prev = R[i + 1]; t.push(ymd(d) + ' ' + clock(d) + (e.dur ? ' · ' + e.dur : '') + (e.level ? ' · ' + e.level : '') + (prev ? ' · 앞 기록에서 ' + dnum((d - new Date(prev.ts)) / DAY) : '') + (e.note ? ' · ' + e.note : '')); });
+    t.push('', '보호자가 남긴 기록을 모은 것입니다. 진단이 아닙니다.');
+    return t.join('\n');
+  }
+  function cycleModal() {
+    var c = cycleStat();
+    if (!c) return openModal('<div class="m-head"><div><h3>경련·쓰러짐 주기</h3></div><button class="icon-btn x" data-act="close-modal">✕</button></div><div class="m-body"><div class="empty"><p>아직 기록이 없습니다. 「경련·쓰러짐」을 기록하면 간격이 여기에 모입니다.</p></div></div>');
+    var now = Date.now(), W = 90, dots = '';
+    c.L.forEach(function (e) { var ago = (now - new Date(e.ts)) / DAY; if (ago <= W) dots += '<i style="position:absolute;top:50%;left:' + Math.min(97, Math.max(3, 100 - ago / W * 100)).toFixed(1) + '%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--u-acc)"></i>'; });
+    var tile = function (v, l) { return '<div style="flex:1;min-width:0;padding:10px 6px;border-radius:12px;background:var(--u-soft);text-align:center"><div style="font-size:18px;font-weight:800">' + v + '</div><div class="tiny muted">' + l + '</div></div>'; };
+    var rows = c.L.slice().reverse().map(function (e, i, R) {
+      var d = new Date(e.ts), prev = R[i + 1], g = prev ? (d - new Date(prev.ts)) / DAY : null;
+      return '<div class="act-row" style="padding:10px 14px"><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:13.5px">' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + clock(d) + (e.dur ? ' · ' + esc(e.dur) : '') + '</div>'
+        + '<div class="tiny muted">' + (g != null ? '앞 기록에서 ' + dnum(g) : '첫 기록') + (e.level ? ' · ' + esc(e.level) : '') + (e.note ? ' · ' + esc(e.note) : '') + '</div></div></div>';
+    }).join('');
+    openModal('<div class="m-head"><div><h3>경련·쓰러짐 주기</h3><div class="s">기록 ' + c.n + '회 · 마지막 ' + dnum(c.lastAgo) + ' 전</div></div><button class="icon-btn x" data-act="close-modal">✕</button></div><div class="m-body">'
+      + '<div style="display:flex;gap:8px">' + tile(c.d30 + '회', '최근 30일') + tile(c.d90 + '회', '최근 90일') + tile(c.avg != null ? dnum(c.avg) : '—', '평균 간격') + tile(c.min != null ? dnum(c.min) : '—', '가장 짧은 간격') + '</div>'
+      + '<div class="tiny muted" style="margin:14px 0 6px">최근 90일</div><div style="position:relative;height:22px;border-radius:999px;background:var(--u-soft)">' + dots + '</div><div class="tiny muted" style="display:flex;justify-content:space-between;margin-top:4px"><span>90일 전</span><span>오늘</span></div>'
+      + '<div class="card" style="margin-top:12px">' + rows + '</div>'
+      + '<button class="btn btn-primary btn-block" style="margin-top:12px" data-bh="cyclecopy">병원에 보여 줄 요약 복사</button>'
+      + '<p class="tiny muted" style="margin-top:8px;line-height:1.6">보호자가 남긴 기록을 모아 보여 드립니다. 진단이 아니며, 간격이 짧아지거나 길게 이어지면 동물병원에 문의하시길 권합니다.</p></div>');
+  }
+  function cycleRow() {
+    var c = cycleStat(); if (!c) return '';
+    return '<button type="button" class="act-row" data-bh="cycle" style="width:100%;margin-top:10px;padding:10px 12px;border:1px solid var(--u-hair);border-radius:12px;background:none;text-align:left;color:inherit"><div style="flex:1"><b style="font-size:13.5px">경련·쓰러짐 ' + c.n + '회</b><div class="tiny muted">마지막 ' + dnum(c.lastAgo) + ' 전' + (c.avg != null ? ' · 평균 ' + dnum(c.avg) + ' 간격' : '') + '</div></div><span aria-hidden="true">›</span></button>';
+  }
 
   function historyModal() {
     var ev = list().slice().sort(function (a, b) { return new Date(b.ts) - new Date(a.ts); }).slice(0, 60);
     openModal('<div class="m-head"><div><h3>행동 기록</h3><div class="s">최근 ' + ev.length + '건</div></div><button class="icon-btn x" data-act="close-modal">✕</button></div><div class="m-body">' +
       (ev.length ? '<div class="card">' + ev.map(function (e) {
         var d = new Date(e.ts);
-        return '<div class="act-row" style="padding:10px 14px"><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:13.5px">' + esc(e.kind) + ((e.parts || []).length ? ' · ' + esc(e.parts.join('·')) : '') + ' <span class="tag n">' + esc(e.level || '보통') + '</span></div>' +
+        return '<div class="act-row" style="padding:10px 14px"><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:13.5px">' + esc(e.kind) + ((e.parts || []).length ? ' · ' + esc(e.parts.join('·')) : '') + (e.dur ? ' · ' + esc(e.dur) : '') + ' <span class="tag n">' + esc(e.level || '보통') + '</span></div>' +
           '<div class="tiny muted">' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + clock(d) + (e.note ? ' · ' + esc(e.note) : '') + '</div></div><button class="wk-btn del" data-bh="del" data-id="' + e.id + '">✕</button></div>';
       }).join('') + '</div>' : '<div class="empty"><p>아직 기록이 없습니다.</p></div>') + '</div>');
   }
@@ -267,10 +318,13 @@
       var K = kindOf(el.dataset.k);
       var r = { id: uid(), ts: new Date().toISOString(), kind: K.k, parts: [], level: '보통', note: '', by: (S.user && S.user.name) || '나' };
       list().push(r); cur = r.id;
-      if (K.parts) detailSheet(); else { closeSheet(); render(); toast(K.k + ' 기록했습니다 · ' + clock(new Date())); }
-      if (K.parts) render();
+      if (K.parts || K.ep) detailSheet(); else { closeSheet(); render(); toast(K.k + ' 기록했습니다 · ' + clock(new Date())); }
+      if (K.parts || K.ep) render();
     }
     else if (a === 'part') { var r1 = rec(); if (!r1) return; var p = el.dataset.p; r1.parts = r1.parts || []; var i = r1.parts.indexOf(p); if (i >= 0) r1.parts.splice(i, 1); else r1.parts.push(p); detailSheet(); }
+    else if (a === 'dur') { var rd = rec(); if (rd) { rd.dur = rd.dur === el.dataset.v ? '' : el.dataset.v; detailSheet(); } }
+    else if (a === 'cycle') cycleModal();
+    else if (a === 'cyclecopy') { var tx = cycleText(); try { navigator.clipboard.writeText(tx).then(function () { toast('요약을 복사했습니다'); }, function () { window.prompt('아래 글을 복사하시길 바랍니다', tx); }); } catch (e2) { window.prompt('아래 글을 복사하시길 바랍니다', tx); } }
     else if (a === 'level') { var r2 = rec(); if (r2) { r2.level = el.dataset.l; detailSheet(); } }
     else if (a === 'shift') { var r3 = rec(); if (r3) { r3.ts = new Date(Date.now() - Number(el.dataset.m) * 60000).toISOString(); detailSheet(); } }
     else if (a === 'done') { var r4 = rec(); if (r4) { var n = document.getElementById('bhNote'); if (n) r4.note = n.value.trim(); } closeSheet(); cur = null; render(); toast('행동 기록을 저장했습니다'); }
@@ -287,5 +341,5 @@
     var r = { id: uid(), ts: new Date(Date.now() - (Number(minsAgo) > 0 ? Number(minsAgo) * 60000 : 0)).toISOString(), kind: K.k, parts: K.parts ? (parts || []).filter(function (p) { return PART_GROUPS.some(function (g) { return g[1].indexOf(p) >= 0; }); }) : [], level: LEVELS.indexOf(level) >= 0 ? level : '보통', note: '', by: (S.user && S.user.name) || '나' };
     list().push(r); cur = r.id; render(); detailSheet(); return true;
   }
-  window.PetBehavior = { open: kindSheet, start: start, quickRow: quickRow, homeCard: homeCard, analyze: analyze, _tw: tw, _foods: foods };
+  window.PetBehavior = { cycle: cycleModal, cycleRow: cycleRow, cycleStat: cycleStat, open: kindSheet, start: start, quickRow: quickRow, homeCard: homeCard, analyze: analyze, _tw: tw, _foods: foods };
 })();

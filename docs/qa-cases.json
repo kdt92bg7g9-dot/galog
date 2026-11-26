@@ -924,6 +924,20 @@
     "svc": "pet",
     "act": "behavior"
    }
+  },
+  {
+   "t": "보리 경련 2분",
+   "e": {
+    "svc": "pet",
+    "act": "behavior"
+   }
+  },
+  {
+   "t": "보리 갑자기 쓰러짐",
+   "e": {
+    "svc": "pet",
+    "act": "behavior"
+   }
   }
  ],
  "held": [
