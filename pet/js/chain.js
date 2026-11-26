@@ -57,6 +57,7 @@ window.PetChain = (function () {
   var FLOWS = {
     'pet.visit': function () { return [rLedger('#viCost'), rCal('병원 예약', '#viDate', null, false), rMed(), rWeight(), rPlan()]; },
     'pet.vax': function () { return [rCal('예방접종', null, null, true, '#vaxNext'), rLedger(null, true), rWeight()]; },
+    'pet.food': function () { var l = rLedger(null, true); l.s = function (v) { return '분류 「반려동물」 · 사료 구입비 · ' + payName(v.pay); }; var c = rCal('사료 구매', null, GROOM_NEXT, false); c.t = function (v) { var d = c.day(v); return '캘린더 · 다시 살 날 ' + (d ? C().mdLabel(d) : ''); }; return [l, c]; },
     'pet.groom': function () { var c = rCal('미용실 예약', '#gr-ts', GROOM_NEXT, false); c.need = function () { return !!document.getElementById('gr-shop'); }; return [rLedger('#gr-cost'), c]; }
   };
   function block(flow) { if (!C()) return ''; C().start(flow, FLOWS[flow]()); return C().block(flow); }
@@ -71,6 +72,7 @@ window.PetChain = (function () {
     if (p.med && !String(p.med.name || '').trim()) return { err: '투약 알림의 약 이름을 입력해 주시길 바랍니다' };
     if (p.kg && !(+p.kg.kg > 0 && +p.kg.kg < 200)) return { err: '몸무게를 다시 확인해 주시길 바랍니다' };
     if (p.ledger && flow === 'pet.vax' && !D.num(p.ledger.amt)) return { err: '장부에 남길 접종비를 입력해 주시길 바랍니다' };
+    if (p.ledger && flow === 'pet.food' && !D.num(p.ledger.amt)) return { err: '장부에 남길 구입비를 입력해 주시길 바랍니다' };
     if (p.cal && p.cal.after === 'day' && !/^\d{4}-\d{2}-\d{2}$/.test(p.cal.day || '')) return { err: '캘린더에 넣을 날짜를 골라 주시길 바랍니다' };
     if (p.cal) { var rc = rowsOf(flow).filter(function (r) { return r.k === 'cal'; })[0]; p.cal._day = rc && rc.day ? rc.day(p.cal) : ''; }   /* 창이 닫히기 전에 날짜를 정해 둡니다 */
     return { picks: p };

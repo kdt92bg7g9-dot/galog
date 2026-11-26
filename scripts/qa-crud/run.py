@@ -703,6 +703,17 @@ def pet_chain(pg):
     act('edit-visit', v=vid); pg.wait_for_timeout(400)
     ok(S, '수정 창에는 함께 처리하기 없음', pg.evaluate("() => !document.querySelector('.dsc')"))
     pg.evaluate("() => { try { closeModal(); } catch (e) {} }")
+    # 사료 등록 → 장부 구입비 · 다시 살 날
+    pg.evaluate("() => { var b = document.createElement('button'); b.setAttribute('data-iact', 'f-add'); document.body.appendChild(b); b.click(); b.remove(); }"); pg.wait_for_timeout(500)
+    ok(S, '사료 등록 창에 함께 처리하기', pg.evaluate("() => !!document.querySelector('.dsc[data-dsc-flow=\"pet.food\"]')"))
+    pg.fill('#if-name', '(시험) 사료'); pg.fill('#if-g', '2000'); pg.fill('#if-k', '7000')
+    pg.evaluate("() => { document.querySelector('[data-dsc=ledger]').click(); }"); pg.wait_for_timeout(150)
+    pg.evaluate("() => { document.querySelector('[data-dsc=cal]').click(); }"); pg.wait_for_timeout(150)
+    pg.fill('[data-dsc-row=ledger] [data-dsc-v=amt]', '32000')
+    pg.evaluate("() => { var b = document.querySelector('[data-iact=f-save]'); b && b.click(); }"); pg.wait_for_timeout(1300)
+    ok(S, '사료 저장 + 장부 구입비 32,000원', pg.evaluate("() => (S.foods || []).some(function (f) { return f.name === '(시험) 사료'; }) && (window.__OPS || []).some(function (o) { return o.collection === 'book' && o.value && o.value.amount === 32000 && /사료 구입/.test(o.value.memo); })"))
+    ok(S, '캘린더 「사료 구매」', pg.evaluate("() => ((window.__T || {}).ds_calendar_items || []).some(function (c) { return /사료 구매/.test(c.title); })"))
+    pg.evaluate("() => { var r = document.getElementById('dsc-res'); r && r.remove(); }")
     # 장부에서 넘어온 진료비면 장부 줄 감춤
     pg.evaluate("() => localStorage.setItem('ds.chain.skip', JSON.stringify({ k: 'ledger', amt: 6080, at: Date.now() }))")
     act('add-visit'); pg.wait_for_timeout(500); pg.fill('#viCost', '6080'); pg.wait_for_timeout(400)
@@ -749,6 +760,8 @@ def baby_chain(pg):
     ok(S, '접종: 다음 날짜를 적으면 캘린더 줄', pg.evaluate("() => { var r = document.querySelector('[data-dsc-row=cal]'); return !!r && r.classList.contains('on'); }"))
     pg.click('[data-save="1"]'); pg.wait_for_timeout(1400)
     ok(S, '접종 → 캘린더 2027-01-15', pg.evaluate("() => ((window.__T || {}).ds_calendar_items || []).some(function (c) { return c.title === '아기 병원 일정' && c.day === '2027-01-15'; })"))
+    pg.evaluate("() => { var r = document.getElementById('dsc-res'); r && r.remove(); var b = document.createElement('button'); b.setAttribute('data-chkdone', '2차'); document.getElementById('view').appendChild(b); b.click(); b.remove(); }"); pg.wait_for_timeout(700)
+    ok(S, '검진 「받았습니다」 → 병원 창 · 검진 이름 · 함께 처리하기', pg.evaluate("() => /영유아 건강검진 2차/.test((document.getElementById('fMemo') || {}).value || '') && !!document.querySelector('.dsc[data-dsc-flow=\"baby.clinic\"]')"))
 
 RUN = {'ledger': ledger, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'baby_chain': baby_chain, 'baby': baby, 'links': links, 'widget': widget}
 FX_INIT = "\ntry { localStorage.setItem('ds.fx.v1', JSON.stringify({ cur: 'CHF', skip: 1 })); localStorage.setItem('ds.fx.rates.v1', JSON.stringify({ krw: { CHF: 1600 }, date: '2026-11-24', at: Date.now() })); } catch (e) {}"

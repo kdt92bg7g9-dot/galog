@@ -184,7 +184,7 @@
     var res = [];
     for (var i = 0; i < tasks.length; i++) {
       var t = tasks[i], r = { t: t, ok: false };
-      try { var out = await t.go(); r.ok = true; r.undo = out && out.undo; r.href = out && out.href; }
+      try { var out = await t.go(); r.ok = true; r.undo = out && out.undo; r.href = out && out.href; r.note = out && out.note; }
       catch (e) { r.err = (e && e.message && /[가-힣]/.test(e.message)) ? e.message : '남기지 못했습니다'; }
       res.push(r);
     }
@@ -199,7 +199,7 @@
       var okN = res.filter(function (r) { return r.ok && !r.undone; }).length, bad = res.filter(function (r) { return !r.ok; }).length;
       el.innerHTML = '<div class="dsc-rh"><b>' + (bad ? '함께 남기기 ' + okN + '곳 · 못 남김 ' + bad + '곳' : '함께 남겼습니다 · ' + okN + '곳') + '</b><button type="button" class="dsc-x" data-r="close" aria-label="닫기">✕</button></div>'
         + res.map(function (r, i) {
-          var st = r.undone ? '되돌렸습니다' : r.ok ? '' : r.err;
+          var st = r.undone ? '되돌렸습니다' : r.ok ? (r.note || '') : r.err;
           return '<div class="dsc-rr' + (r.ok && !r.undone ? '' : ' off') + '"><span class="dsc-ic sm" style="background:' + esc(r.t.color || 'var(--u-acc)') + '" aria-hidden="true">' + esc(r.t.ic || '') + '</span>'
             + '<span class="dsc-tx"><b>' + esc(r.t.label) + '</b>' + (st ? '<small>' + esc(st) + '</small>' : '') + '</span>'
             + (r.ok && !r.undone ? (r.undo ? '<button type="button" data-r="undo" data-i="' + i + '">되돌리기</button>' : '') + (r.href ? '<a href="' + esc(r.href) + '">보기 ›</a>' : '')

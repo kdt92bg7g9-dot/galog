@@ -478,6 +478,7 @@ window.DS_PET_INTAKE = (function () {
       '<div class="field" style="margin-top:10px"><label>수분 함량 % (선택 — 아는 경우만)</label><input class="input" id="if-mo" type="number" min="0" max="100" inputmode="numeric" value="' + (e && e.moisture != null ? e.moisture : '') + '" placeholder="예: 10 (건식) / 80 (습식)"></div>' +
       '<div class="field" style="margin-top:10px"><label>메모</label><input class="input" id="if-memo" value="' + (e ? esc(e.memo || '') : '') + '"></div>' +
       (nSame ? '<label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13px;cursor:pointer"><input type="checkbox" id="if-link" checked style="width:18px;height:18px;accent-color:var(--ink)">같은 이름의 급여 기록 ' + nSame + '개도 이 사료로 칼로리 계산</label>' : '') +
+      (!editId && window.PetChain ? PetChain.block('pet.food') : '') +   /* 2026-11-26 한 번에 등록: 사료 구입비 → 장부 · 다시 살 날 → 캘린더 */
       '<div class="tiny" style="margin-top:8px;color:var(--ink-3)">급여 기록의 이름을 사료명과 똑같이 쓰면 급여량(g)에 맞춰 칼로리를 자동으로 계산합니다. 사료 정보를 수정해도 지난 기록의 계산값은 그대로입니다.</div>' +
       '<div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn btn-line btn-sm" data-iact="close">취소</button><button class="btn btn-primary btn-sm" data-iact="f-save" data-v="' + (editId && e ? e.id : '') + '">저장</button></div>');
   }
@@ -534,6 +535,8 @@ window.DS_PET_INTAKE = (function () {
       moisture: (document.getElementById('if-mo') || {}).value === '' ? null : Number(document.getElementById('if-mo').value),
       memo: ((document.getElementById('if-memo') || {}).value || '').trim()
     };
+    const chF = !editId && window.PetChain && document.querySelector('.dsc[data-dsc-flow="pet.food"]') ? PetChain.check('pet.food') : null;
+    if (chF && chF.err) { toast(chF.err); return; }
     let nl = 0;
     if (editId) { const f = foods().filter((x) => x.id === editId)[0]; if (f) Object.assign(f, vals); }
     else {
@@ -543,6 +546,7 @@ window.DS_PET_INTAKE = (function () {
       if (fromLog && lk && lk.checked) sameLogs(fromLog.name).forEach((l) => { if (l.unit === 'g' && l.amount > 0) { l.foodId = nf.id; l.grams = l.amount; l.perG = nf.perG; l.kcal = kcalFor(l.amount, nf.perG); nl++; } });
     }
     fromLog = null;
+    if (chF) { try { const td = new Date(), dk0 = td.getFullYear() + '-' + String(td.getMonth() + 1).padStart(2, '0') + '-' + String(td.getDate()).padStart(2, '0'); PetChain.go('pet.food', chF.picks, { date: dk0, calTitle: '사료 구매', memo: ('사료 구입 · ' + name).slice(0, 60), src: '사료 정보' }); } catch (e) {} }
     save(); closeModal(); render(); toast(nl ? '사료/간식으로 등록하고 급여 기록 ' + nl + '개의 칼로리를 계산했습니다' : '사료 정보를 저장했습니다. 지난 기록의 계산값은 그대로입니다');
   }
   function saveAttach(logId) {

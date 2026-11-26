@@ -1242,5 +1242,7 @@
  "투약 알림": "Medication reminder",
  "약 이름 · 하루 횟수 · 기간": "Medicine name · times a day · duration",
  "몸무게 · 계획": "Weight · Plan",
- "등록한 카드 · 통장은 「내 결제 수단」에서 고릅니다. 다시 누르면 선택이 풀리고, 목록에 없는 것만 「목록에 없는 카드 · 통장 입력」으로 직접 입력합니다.": "Pick a saved card or account under “My payment methods”. Tap it again to unselect. Type a name only for one that isn't on the list, using “Enter a card or account not listed”."
+ "등록한 카드 · 통장은 「내 결제 수단」에서 고릅니다. 다시 누르면 선택이 풀리고, 목록에 없는 것만 「목록에 없는 카드 · 통장 입력」으로 직접 입력합니다.": "Pick a saved card or account under “My payment methods”. Tap it again to unselect. Type a name only for one that isn't on the list, using “Enter a card or account not listed”.",
+ "태어난 날로 차수별 검진 기간을 계산한 참고 기간을 보여 주고, 「캘린더에」로 첫날을 장부 캘린더에 넣습니다. 지금 받을 차수에서 「받았습니다」를 누르면 병원 기록 창이 열려 검진비(장부)와 다음 일정(캘린더)을 함께 남길 수 있습니다.": "Shows reference checkup windows for each round based on the birth date, and “Add to calendar” puts the first day on the Ledger calendar. Tap “Done” on the round that's due now to open a clinic record and also save the cost (Ledger) and the next appointment (Calendar).",
+ "「＋ 사료 등록」에서 사료 이름 · 총중량 · 총칼로리를 넣습니다. 새로 산 사료면 「함께 처리하기」로 구입비(장부)와 다시 살 날(캘린더)도 함께 남깁니다.": "In “+ Add food”, enter the food name, total weight and total calories. For food you just bought, “Also add to” can save the cost (Ledger) and when to buy again (Calendar) too."
 }

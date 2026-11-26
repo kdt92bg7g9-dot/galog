@@ -358,7 +358,7 @@
     var k = kid(), rows = '';
     if (k.birth) rows = CHECK.map(function (c) { var s = c[1] ? addMonths(k.birth, c[1]) : addDays(k.birth, c[2]), e = c[3] ? addDays(addMonths(k.birth, c[3] + 1), -1) : addDays(k.birth, c[4]);
       var st = TODAY > e ? ['지남', ''] : TODAY >= s ? ['지금 받을 때', 'now'] : ['예정', ''];
-      return '<div class="r"><span>' + c[0] + ' · ' + s.slice(2, 4) + '년 ' + dl(s) + ' ~ ' + (e.slice(0, 4) !== s.slice(0, 4) ? e.slice(2, 4) + '년 ' : '') + dl(e) + '</span><span style="display:flex;align-items:center;gap:6px">' + (st[0] === '지남' ? '' : '<button type="button" class="lnk" data-calchk="' + (s >= TODAY ? s : TODAY) + '" data-ds-new="2026-11-20" style="font-size:12.5px">캘린더에</button>') + '<span class="bb-tag ' + st[1] + '">' + st[0] + '</span></span></div>'; }).join('');
+      return '<div class="r"><span>' + c[0] + ' · ' + s.slice(2, 4) + '년 ' + dl(s) + ' ~ ' + (e.slice(0, 4) !== s.slice(0, 4) ? e.slice(2, 4) + '년 ' : '') + dl(e) + '</span><span style="display:flex;align-items:center;gap:6px">' + (st[1] === 'now' && !roKid() ? '<button type="button" class="lnk" data-chkdone="' + c[0] + '" data-ds-new="2026-11-26" style="font-size:12.5px">받았습니다</button>' : '') + (st[0] === '지남' ? '' : '<button type="button" class="lnk" data-calchk="' + (s >= TODAY ? s : TODAY) + '" data-ds-new="2026-11-20" style="font-size:12.5px">캘린더에</button>') + '<span class="bb-tag ' + st[1] + '">' + st[0] + '</span></span></div>'; }).join('');
     var vx = evs('vax'), nx = vx.filter(function (e) { return e.next && e.next >= TODAY; }).sort(function (a, b) { return a.next < b.next ? -1 : 1; })[0];
     return '<div class="bb-big"><button type="button" data-q="temp"><i>' + ICON.temp + '</i>체온</button><button type="button" data-q="med"><i>' + ICON.med + '</i>투약</button><button type="button" data-q="clinic"><i>' + ICON.visit + '</i>병원</button></div>'
       + medCard(k)
@@ -1121,6 +1121,7 @@
     if (b.hasAttribute('data-bookmake')) return bookMake();
     if (b.hasAttribute('data-bookprint')) { try { window.print(); } catch (e) {} return; }
     if (b.hasAttribute('data-bookclose')) return bookClose();
+    if (b.hasAttribute('data-chkdone')) { form('clinic'); var fm = $('fMemo'); if (fm) fm.value = '영유아 건강검진 ' + b.getAttribute('data-chkdone'); return; }   /* 2026-11-26 한 번에 등록: 검진을 받았으면 병원 기록 창(함께 처리하기 — 장부 · 다음 일정)으로 */
     if (b.hasAttribute('data-calchk')) { var cb = b; cb.disabled = true; var cday = cb.getAttribute('data-calchk'); calAdd(cday, '아기 병원 일정').then(function (ok) { if (ok) { var a = document.createElement('a'); a.className = 'lnk'; a.href = CALGO(cday); a.textContent = '캘린더에서 보기 ›'; a.style.fontSize = '12.5px'; cb.replaceWith(a); return; } cb.textContent = '넣지 못했습니다'; if (!ok) { cb.disabled = false; toast('로그인이 끝났거나 2단계 인증이 필요합니다. 장부를 한 번 연 뒤 다시 해 주시길 바랍니다'); } }); return; }
     if (b.hasAttribute('data-ql')) return qlGo();
     if (b.hasAttribute('data-qhow')) return qlHow();

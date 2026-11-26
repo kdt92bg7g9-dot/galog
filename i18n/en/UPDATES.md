@@ -1,3 +1,8 @@
+## v3.53.502 — More add-at-once (2026-11-26)
+
+- When adding a new pet food, you can also save the cost (Ledger) and when to buy again (Calendar).
+- In Baby checkups, tap “Done” to log the visit along with the cost and next appointment.
+
 ## v3.53.501 — Add-at-once updates · picking payment methods (2026-11-26)
 
 - When you log a pet vet bill in the Ledger, you can carry it over to a pet vet record.
