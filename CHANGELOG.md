@@ -1,3 +1,6 @@
+## v3.53.526 (2026-11-27, 대표 「한영 버튼은 위에 놔도 좋을듯」)
+- 머리줄 오른쪽 맨 앞(인스타그램 왼쪽)에 한 · 영 단추: 장부 · 육아(ledger/baby index.html .lang-flip) · 반려동물 등 공통 머리줄(global-nav cbar .cb-lflip). 한국어 화면은 EN, 영어 화면은 KR 만 보이고 누르면 다른 언어판으로(datasmith-lang.js [data-ds-lang-flip], 영어판을 닫으면 함께 숨김). 360px 폭에서도 로고와 겹치지 않음 확인. 내 계정 창의 언어 줄은 그대로 둠. CLAUDE.md 머리줄 규칙에 한 · 영 단추 더함.
+
 ## v3.53.525 (2026-11-26, 대표 「지운 내역 30일 뒤에 삭제되는 거는?」 → 「ㄱㄱ」)
 - 반려동물 휴지통 pet/js/trash.js(PetTrash): 지우는 길이 모두 지나는 app.js hhStamp 에서 사라진 기록(HH_OBJ — 지난 저장 때의 기록 참조, HH_PID — 어느 아이)을 넘겨받아 이 기기 localStorage(pet.trash.<계정>)에 30일 · 300건 보관. 사진처럼 20KB 넘는 글자는 뺌. 아이 프로필을 통째로 지운 기록 · 함께 쓰는 분 쪽에서 지워져 합쳐진 기록(hhMerge 뒤 hhResetSig)은 넣지 않음. 설정(profile) 아래 「휴지통」 카드(있을 때만) → 창에서 「복원」(같은 아이 목록에 되넣고, 급여 · 병원의 지운 표시 deletedLogKeys · deletedVisitKeys 도 걷음, tomb 은 hhStamp 가 걷음) · 「휴지통 비우기」 두 번.
 - 육아 휴지통 baby/app.js: stamp() 에서 지운 기록(EVO)을 D.trash(IndexedDB, 이 기기)에 30일 · 300건. 기록장을 통째로 지운 경우는 넣지 않음. 설정 탭 「휴지통」 카드 · 복원 시 D.del 표시 걷음 · 파일 내려받기 · 서버 동기화에는 넣지 않음.

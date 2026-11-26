@@ -2594,5 +2594,6 @@
  "반려동물 ": "Pet ",
  "오늘 할 일 ": "To-do today: ",
  "<div class=\"ds-ipm\"><div class=\"ds-ipr\" role=\"group\" aria-label=\"기록 메뉴\">": "<div class=\"ds-ipm\"><div class=\"ds-ipr\" role=\"group\" aria-label=\"Records menu\">",
- "<span class=\"gl-ka\">家</span><span class=\"gl-bar\">|</span><span class=\"gl-nm\">장부</span><span class=\"gl-dot\">.</span>": "<span class=\"gl-ka\">家</span><span class=\"gl-bar\">|</span><span class=\"gl-nm\">Ledger</span><span class=\"gl-dot\">.</span>"
+ "<span class=\"gl-ka\">家</span><span class=\"gl-bar\">|</span><span class=\"gl-nm\">장부</span><span class=\"gl-dot\">.</span>": "<span class=\"gl-ka\">家</span><span class=\"gl-bar\">|</span><span class=\"gl-nm\">Ledger</span><span class=\"gl-dot\">.</span>",
+ "언어 바꾸기 · Language": "Language"
 }

@@ -12,7 +12,7 @@
   if (!EN_OPEN) {
     if (/^\/en(?=\/|$)/.test(location.pathname)) { location.replace('/kr' + (location.pathname.replace(/^\/en/, '') || '/') + location.search + location.hash); return; }
     try { if (localStorage.getItem('ds-lang-pick') === 'en') localStorage.removeItem('ds-lang-pick'); if (localStorage.getItem('ds-lang-last') === 'en') localStorage.setItem('ds-lang-last', 'kr'); } catch (e) {}
-    var hs = document.createElement('style'); hs.textContent = '.cb-lang,.langsw,[data-ds-lang-to]{display:none!important}'; (document.head || document.documentElement).appendChild(hs);
+    var hs = document.createElement('style'); hs.textContent = '.cb-lang,.langsw,[data-ds-lang-to],[data-ds-lang-flip]{display:none!important}'; (document.head || document.documentElement).appendChild(hs);
   }
   var m = location.pathname.match(/^\/(kr|en)(?=\/|$)/);
   var cur = m ? m[1] : (document.documentElement.getAttribute('data-ds-lang') || 'kr');
@@ -32,7 +32,11 @@
       if (on) a[i].setAttribute('aria-current', 'true'); else a[i].removeAttribute('aria-current');
     }
   }
+  /* 머리줄 한 · 영 단추(2026-11-27 대표 「한영 버튼은 위에」): [data-ds-lang-flip] — 한국어 화면에서는 EN, 영어 화면에서는 KR 이 보이고 누르면 다른 언어로 */
+  try { var fs = document.createElement('style'); fs.textContent = '[data-ds-lang-flip] .lf-' + (cur === 'en' ? 'en' : 'kr') + '{display:none}[data-ds-lang-flip]{font-weight:800;letter-spacing:.04em;text-decoration:none}'; (document.head || document.documentElement).appendChild(fs); } catch (e) {}
   document.addEventListener('click', function (e) {
+    var f = e.target && e.target.closest && e.target.closest('[data-ds-lang-flip]');
+    if (f) { e.preventDefault(); window.DS_switchLang(cur === 'en' ? 'kr' : 'en'); return; }
     var a = e.target && e.target.closest && e.target.closest('[data-ds-lang-to]');
     if (!a) return;
     e.preventDefault();

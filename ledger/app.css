@@ -205,6 +205,7 @@ html[data-semteo][data-ds-theme="dark"] .fab{color:#141019}
 
 /* 머리줄의 알림 단추(2026-11-19) */
 .tr{display:inline-flex;align-items:center;gap:8px}
+.lang-flip{font-size:13px;color:var(--u-ink)}
 .bell-btn{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--u-hair2);background:var(--u-surf);color:var(--u-ink);text-decoration:none}
 .bell-btn i{position:absolute;top:9px;right:10px;width:9px;height:9px;border-radius:50%;background:var(--u-err);box-shadow:0 0 0 2px var(--u-surf)}
 .bell-btn i[hidden]{display:none}

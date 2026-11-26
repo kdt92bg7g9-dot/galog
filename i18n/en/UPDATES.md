@@ -1,3 +1,7 @@
+## v3.53.526 — Language button at the top (2026-11-27)
+
+- An EN · KR button now sits at the top right. Tap it to switch between English and Korean.
+
 ## v3.53.525 — Trash for Pet and Baby (2026-11-26)
 
 - Like the Ledger, records you delete in Pet and Baby can now be restored from the trash for 30 days. Find it in the Settings tab.
