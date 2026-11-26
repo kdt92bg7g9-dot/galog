@@ -1425,7 +1425,40 @@ def conds(pg):
     pg.evaluate("() => { var b = document.querySelector('[data-tab=report]'); b && b.click(); }"); pg.wait_for_timeout(700)
     ok(S, '육아 · 열성 경련(이력) → 38℃ 이상 기록 참고', pg.evaluate("() => { var c = document.querySelector('.dc-rep'); return !!c && /38℃ 이상 체온/.test(c.textContent); }"), pg.evaluate("() => (document.querySelector('.dc-rep') || {}).textContent || 'none'"))
 
-RUN = {'conds': conds, 'famhall': famhall, 'stores': stores, 'langfl': langfl, 'homeprof': homeprof, 'pickbar': pickbar, 'ledger': ledger, 'senior': senior, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'ledger_thing': ledger_thing, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget, 'family': family, 'baby_std': baby_std, 'care_first': care_first, 'care_pick': care_pick, 'parent': parent, 'parent_sync': parent_sync, 'care_center': care_center}
+def shots(pg):
+    # 화면 그림 모으기(디자인 점검용 — 시험 아님)
+    S = 'shots'
+    pg.goto('https://galog.kr/baby/', wait_until='commit'); pg.wait_for_timeout(1000)
+    pg.evaluate("""() => new Promise(function (ok) { var n = Date.now(), D = 864e5, H = 36e5, ev = [];
+      for (var i = 0; i < 14; i++) { for (var j = 0; j < 6; j++) ev.push({ id: 'f' + i + j, kid: 'k1', type: 'bottle', t: n - i * D - j * 3 * H, ml: 120 + (j % 3) * 20 }); ev.push({ id: 'd' + i, kid: 'k1', type: 'diaper', t: n - i * D - 2 * H, kindD: 'pee' }); ev.push({ id: 's' + i, kid: 'k1', type: 'sleep', t: n - i * D - 10 * H, end: n - i * D - 4 * H, run: false }); }
+      ev.push({ id: 'g1', kid: 'k1', type: 'grow', t: n - 20 * D, cm: 62, kg: 6.4 }); ev.push({ id: 'g2', kid: 'k1', type: 'grow', t: n - 2 * D, cm: 64, kg: 6.9 });
+      var st = { kids: [{ id: 'k1', kind: 'baby', name: '(예시) 봄이', birth: new Date(n - 128 * D).toISOString().slice(0, 10), who: 'mom', sex: 'f' }], cur: 'k1', ev: ev };
+      var r = indexedDB.open('galog-baby', 1); r.onupgradeneeded = function () { r.result.createObjectStore('kv'); }; r.onsuccess = function () { var tx = r.result.transaction('kv', 'readwrite'); tx.objectStore('kv').put(st, 'state:u-demo'); tx.oncomplete = function () { ok(); }; }; })""")
+    pg.goto('https://galog.kr/baby/', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
+    for t in ['report', 'set', 'manage']:
+        pg.evaluate("t => { var b = document.querySelector('[data-tab=' + t + ']'); b && b.click(); }", t); pg.wait_for_timeout(800)
+        pg.screenshot(path='/tmp/shot_baby_%s.png' % t, full_page=True)
+    pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(4500); clean(pg)
+    for t in ['report', 'settings']:
+        pg.evaluate("t => { var b = document.querySelector('#tabs [data-tab=' + t + ']'); b && b.click(); }", t); pg.wait_for_timeout(1000)
+        pg.screenshot(path='/tmp/shot_ledger_%s.png' % t, full_page=True)
+    pg.evaluate("() => { var b = document.getElementById('acBtn') || document.querySelector('.ac-btn,[data-account]'); b && b.click(); }"); pg.wait_for_timeout(800)
+    pg.screenshot(path='/tmp/shot_account.png')
+    pg.evaluate("() => { document.querySelectorAll('[data-close],.x').forEach(x => { try { x.click(); } catch (e) {} }); var b = document.getElementById('bellBtn') || document.querySelector('[data-bell],#cb-bell'); b && b.click(); }"); pg.wait_for_timeout(1000)
+    pg.screenshot(path='/tmp/shot_notif.png')
+    pg.goto('https://galog.kr/senior/', wait_until='commit'); pg.wait_for_timeout(1000)
+    pg.evaluate("""() => new Promise(function (ok) { var D = 864e5, n = Date.now(), ev = [];
+      for (var i = 0; i < 20; i++) { ev.push({ id: 'b' + i, p: 'p1', type: 'bp', t: n - i * D, sys: 120 + (i % 5) * 3, dia: 78 }); ev.push({ id: 'm' + i, p: 'p1', type: 'meal', t: n - i * D, when: '점심', amt: i % 4 ? '다 드심' : '절반' }); if (i % 2) ev.push({ id: 'k' + i, p: 'p1', type: 'med', t: n - i * D, medId: 'md1', name: '아침 약', slot: '08:00' }); }
+      ev.push({ id: 'v1', p: 'p1', type: 'visit', t: n - 3600e3, who: '큰딸', mins: 60, acts: ['말벗'] }); ev.push({ id: 'c1', p: 'p1', type: 'clinic', t: n + 3 * D, place: '(예시) 동네 내과', dept: '정기 진료' });
+      var st = { ppl: [{ id: 'p1', name: '(예시) 어머니', rel: '어머니', birth: '1952-01-01', meds: [{ id: 'md1', name: '아침 약', times: ['08:00', '20:00'] }], conds: ['고혈압'] }], cur: 'p1', ev: ev };
+      var r = indexedDB.open('galog-senior', 1); r.onupgradeneeded = function () { r.result.createObjectStore('kv'); }; r.onsuccess = function () { var tx = r.result.transaction('kv', 'readwrite'); tx.objectStore('kv').put(st, 'state:u-demo'); tx.oncomplete = function () { ok(); }; }; })""")
+    pg.goto('https://galog.kr/senior/', wait_until='commit'); pg.wait_for_timeout(4000); clean(pg)
+    pg.screenshot(path='/tmp/shot_senior_dash.png', full_page=True)
+    for t in ['manage', 'report', 'set']:
+        pg.evaluate("t => { var b = document.querySelector('#tabs [data-tab=' + t + ']'); b && b.click(); }", t); pg.wait_for_timeout(700)
+        pg.screenshot(path='/tmp/shot_senior_%s.png' % t, full_page=True)
+
+RUN = {'shots': shots, 'conds': conds, 'famhall': famhall, 'stores': stores, 'langfl': langfl, 'homeprof': homeprof, 'pickbar': pickbar, 'ledger': ledger, 'senior': senior, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'ledger_thing': ledger_thing, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget, 'family': family, 'baby_std': baby_std, 'care_first': care_first, 'care_pick': care_pick, 'parent': parent, 'parent_sync': parent_sync, 'care_center': care_center}
 FX_INIT = "\ntry { localStorage.setItem('ds.fx.v1', JSON.stringify({ cur: 'CHF', skip: 1 })); localStorage.setItem('ds.fx.rates.v1', JSON.stringify({ krw: { CHF: 1600 }, date: '2026-11-24', at: Date.now() })); } catch (e) {}"
 if __name__ == '__main__':
     which = sys.argv[1:] or list(RUN)

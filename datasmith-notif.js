@@ -71,9 +71,16 @@
     else {
       var list = popItems.filter(function (n) { return popMatch(n, popFilter); });
       if (!list.length) { box.innerHTML = '<p class="cnp-empty">' + (popItems.length ? '이 서비스의 알림은 없습니다.' : '아직 알림이 없습니다.') + '</p>'; return; }
+      /* 시안 「알림 센터」(2026-11-27): 오늘 · 어제 · 이번 주 · 이전으로 묶고, 줄마다 서비스 색 그림 칸 · 안 읽은 줄은 왼쪽 띠 */
+      var POPIC = { card: 'M3 6h18v12H3zM3 10h18', paw: 'M7 9a2 2 0 1 0 0 .01M17 9a2 2 0 1 0 0 .01M10 5a1.7 1.7 0 1 0 0 .01M14 5a1.7 1.7 0 1 0 0 .01M8 16c0-2.5 1.8-4 4-4s4 1.5 4 4-1.8 3-4 3-4-.5-4-3z', pill: 'M5 15l10-10a3.5 3.5 0 0 1 5 5L10 20a3.5 3.5 0 0 1-5-5zM9 11l4 4', hosp: 'M4 5h16v15H4zM12 9v7M8.5 12.5h7', chat: 'M4 5h16v11H9l-5 4zM8 9h8M8 12h5', bell: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0', chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2', heart: 'M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z' };
+      var popIco = function (n, k) { var t = String(n.title || '') + ' ' + String(n.body || ''); var i = /가족관|댓글|말풍선/.test(t) ? 'chat' : /복약|투약|약 시간/.test(t) ? 'pill' : /병원|진료|접종|검진/.test(t) ? 'hosp' : /요약|흐름|평균/.test(t) ? 'chart' : /부모님/.test(t) ? 'heart' : k === 'asset' ? 'card' : k === 'pet' ? 'paw' : 'bell';
+        return '<span class="cnp-ic" style="--c:' + popCol(k) + '" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + POPIC[i] + '"/></svg></span>'; };
+      var d0 = new Date(); d0.setHours(0, 0, 0, 0); var T0 = d0.getTime(), gLast = '';
+      var popGrp = function (iso) { var t = new Date(iso).getTime(); return t >= T0 ? '오늘' : t >= T0 - 864e5 ? '어제' : t >= T0 - 6 * 864e5 ? '이번 주' : '이전'; };
       box.innerHTML = '<ul class="cnp-list">' + list.map(function (n) {
         var unread = !n.read_at, k = popKey(n), full = String(FIX(n.body || '')), one = popFirst(full), more = one.length < full.trim().length, op = !!popOpenBody[n.id];
-        return '<li class="cnp-li"><button type="button" class="cnp-item" data-nid="' + popEsc(n.id) + '" data-href="' + popEsc(n.href || '/') + '">'
+        var g = popGrp(n.created_at), gh = g !== gLast ? '<li class="cnp-gh">' + g + '</li>' : ''; gLast = g;
+        return gh + '<li class="cnp-li' + (unread ? ' un' : '') + '" style="--c:' + popCol(k) + '">' + popIco(n, k) + '<button type="button" class="cnp-item" data-nid="' + popEsc(n.id) + '" data-href="' + popEsc(n.href || '/') + '">'
           + '<span class="cnp-title' + (unread ? ' unread' : '') + '">' + popEsc(FIX(n.title)) + '</span>'
           + (full ? '<span class="cnp-body">' + popEsc(op || !more ? full : one) + (more ? ' <span class="cnp-more" data-more="' + popEsc(n.id) + '">' + (op ? '접기' : '더 보기') + '</span>' : '') + '</span>' : '')
           + '<span class="cnp-meta">' + popMark(k) + POP_KO[k] + '<span class="cnp-time">' + popWhen(n.created_at) + ' · ' + popAgo(n.created_at) + '</span></span></button>'
@@ -189,6 +196,9 @@
     '#ds-cnpop .cnp-time{margin-left:6px}',
     '#ds-cnpop .cnp-del{flex:0 0 auto;display:grid;place-items:center;width:36px;height:36px;margin-top:9px;border-radius:50%;border:0;background:rgba(127,127,127,.12);color:var(--u-mid,#6B6B6E);cursor:pointer}',
     '#ds-cnpop .cnp-del:hover{background:rgba(200,68,43,.14);color:#C8442B}',
+    '#ds-cnpop .cnp-gh{font-size:12px;font-weight:700;color:var(--u-mid,#6B6B6E);padding:12px 2px 2px;border:0}',
+    '#ds-cnpop .cnp-li{position:relative;gap:12px}#ds-cnpop .cnp-li.un::before{content:"";position:absolute;left:-16px;top:10px;bottom:10px;width:3px;border-radius:2px;background:var(--c)}',
+    '#ds-cnpop .cnp-ic{flex:0 0 auto;width:38px;height:38px;margin-top:12px;border-radius:12px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 12%,var(--u-surf,#fff))}',
     '#ds-cnpop .cnp-foot{flex:0 0 auto;display:flex;align-items:center;justify-content:center;min-height:46px;border-top:1px solid var(--u-hair,rgba(10,10,11,.12));color:var(--u-ink,#1A1A1D);font-size:13px;font-weight:700;text-decoration:none}',
     '@media (max-width:560px){#ds-cnpop{left:8px;right:8px;width:auto;top:calc(var(--ds-cbar-h,40px) + var(--ds-banner-h,0px) + env(safe-area-inset-top) + 6px);max-height:74dvh}}'
   ].join('\n');

@@ -463,10 +463,16 @@
   /* 리디자인(2026-11-25 — 시안 「설정」): 맨 위 2칸 그림 카드 — 누르면 그 설정 창(예전 동작 그대로) */
   function setTiles(k) {
     if (!window.GR) return '';
-    var L = [{ i: 'tag', c: 'var(--s-me)', t: '분류 동그라미', v: (EXP.length + INC.length) + '개', sub: '지출 · 수입 분류', attrs: 'data-bdgset="1"' },
-      { i: 'card', c: 'var(--s-fam)', t: '결제 수단', v: pmList().length + '개', sub: '카드 · 계좌 · 혜택', attrs: 'data-pmed=""' }];
-    if (k === 'me') L.push({ i: 'cal', c: 'var(--s-plan)', t: '고정비', v: W(fixedSum()), sub: '매달 나가는 돈', attrs: 'data-mgo="fixed"' });
-    L.push({ i: 'paw', c: 'var(--s-store)', t: '공간', v: spaces().length + '개', sub: '만들기 · 이름 · 순서', attrs: 'data-spmanage="1"' });
+    /* 시안 「설정」: 칸마다 작은 그림(분류 색 점 · 카드 겹침 · 최근 6개월 고정비 막대 · 공간 색 점) — 2026-11-27 */
+    var dots = function (cs) { return '<span class="gr-viz" aria-hidden="true">' + cs.map(function (c) { return '<i style="--c:' + c + '"></i>'; }).join('') + '</span>'; };
+    var PMC = ['#1F1B16', '#A8432F', '#3C5A73'], pms = pmList();
+    var pmViz = pms.length ? '<span class="gr-viz cards" aria-hidden="true">' + pms.slice(0, 3).map(function (x, i) { return '<i style="--c:' + PMC[i] + ';background:' + PMC[i] + ';left:' + (i * 16) + 'px;top:' + (i * 2) + 'px"></i>'; }).join('') + '</span>' : '';
+    var fxM = []; for (var fi = 5; fi >= 0; fi--) fxM.push(fixedSum(monthStart(YM, fi).slice(0, 7)) || 0); var fxMx = Math.max.apply(null, fxM.concat([1]));
+    var SPC = { me: 'var(--s-me)', fam: 'var(--s-fam)', grp: 'var(--s-plan)', store: 'var(--s-store)' };
+    var L = [{ i: 'tag', c: 'var(--s-me)', t: '분류 동그라미', v: (EXP.length + INC.length) + '개', sub: '지출 ' + EXP.length + ' · 수입 ' + INC.length, attrs: 'data-bdgset="1"', viz: dots(CATC.slice(0, 5)) },
+      { i: 'card', c: 'var(--s-fam)', t: '결제 수단', v: pms.length + '개', sub: '카드 · 계좌 · 혜택', attrs: 'data-pmed=""', viz: pmViz }];
+    if (k === 'me') L.push({ i: 'cal', c: 'var(--s-plan)', t: '고정비', v: W(fixedSum()), sub: '매달 나가는 돈', attrs: 'data-mgo="fixed"', viz: fxM.some(function (v) { return v > 0; }) ? '<span class="gr-viz bars" aria-hidden="true">' + fxM.map(function (v) { return '<i style="--c:var(--s-plan);--h:' + Math.max(12, Math.round(v / fxMx * 100)) + '%"></i>'; }).join('') + '</span>' : '' });
+    L.push({ i: 'paw', c: 'var(--s-store)', t: '공간', v: spaces().length + '개', sub: '만들기 · 이름 · 순서', attrs: 'data-spmanage="1"', viz: dots(spaces().slice(0, 6).map(function (x) { return SPC[x.kind] || 'var(--s-fam)'; })) });
     return GR.head('살림 구성') + GR.tiles(L);
   }
   function vSet() {
@@ -1007,7 +1013,16 @@
     function RPM(m, v1, v2, df) { return '<button type="button" class="rpm" data-sd="' + (S.sp === 'me' ? 'me' : 'sp') + '" data-sdym="' + m + '" aria-label="' + (+m.slice(5, 7)) + '월 ' + l1 + ' 자세히 보기"><div class="row"><b>' + mLabel(m) + ' <span class="sub">' + m.slice(0, 4) + '</span></b>' + (df == null || !isFinite(df) || df === 0 ? '' : '<span class="rpd ' + (df > 0 ? 'up' : df < 0 ? 'dn' : '') + '">' + (df > 0 ? '▲ ' : df < 0 ? '▼ ' : '') + Math.abs(df) + '%</span>') + '</div>'
             + '<div class="rpb"><span>' + l1 + '</span><i><em style="width:' + Math.max(v1 ? 3 : 0, PCT(v1, mx)) + '%;background:var(--sp)"></em></i><b>' + W(v1) + '</b></div>'
             + (l2 ? '<div class="rpb"><span>' + l2 + '</span><i><em style="width:' + Math.max(v2 ? 3 : 0, PCT(v2, mx)) + '%;background:var(--u-ok)"></em></i><b class="pos">' + W(v2) + '</b></div>' : '') + '<span class="sub" style="display:block;text-align:right;font-size:12.5px;margin-top:2px">자세히 ›</span></button>'; }
-    return CHART + whereCard() + flowCard() + taxCard() + benefitCard()
+    /* 시안 「통계」(2026-11-27 대표 「시안대로」): 「전체」는 공간별 몫 원형, 공간은 이번 달 기록 달력 — 숫자는 대시보드와 같은 셈(spSpend · bizSum) */
+    var EXTRA = '';
+    try { if (window.GR && X.loaded) {
+      if (S.sp === 'all') { var SPR = spaces().map(function (sp) { return [sp, spSpend(sp)]; }), TT = SPR.reduce(function (t, r) { return t + r[1]; }, 0) || 1;
+        SPR.sort(function (a, b) { return b[1] - a[1]; });
+        EXTRA = GR.rings(SPR.slice(0, 3).map(function (r) { var k = r[0].kind; return { n: r[0].name || (k === 'me' ? '나' : k === 'store' ? '사업' : '가족'), p: Math.round(r[1] / TT * 100), c: k === 'me' ? 'var(--s-me)' : k === 'store' ? 'var(--s-store,#8A6416)' : 'var(--s-fam)', label: Math.round(r[1] / TT * 100) + '%', s: W(r[1]), attrs: 'data-sp="' + k + '"' + (r[0].id ? ' data-spid="' + esc(r[0].id) + '"' : '') }; })); }
+      var hc = {}; (S.sp === 'all' || S.sp === 'me' ? X.book.filter(function (r) { return r.kind === 'expense' && inYM(r.date); }).map(function (r) { return r.date; }) : X.biz.filter(function (e) { return inYM(e.entry_date); }).map(function (e) { return e.entry_date; })).forEach(function (d) { hc[d] = (hc[d] || 0) + 1; });
+      if (S.sp !== 'me') EXTRA += GR.heat(mLabel(YM) + ' 기록 달력', YM, function (d) { return hc[d] || 0; }, 'var(--sp)', function () { return 'data-sd="sp" data-sdym="' + YM + '"'; });
+    } } catch (eX) { EXTRA = ''; }
+    return CHART + EXTRA + whereCard() + flowCard() + taxCard() + benefitCard()
       + '<div class="list rpl">' + ms.slice().reverse().map(function (m, i, arr) {
           var v1 = val1(m), v2 = l2 ? val2(m) : 0, pm = arr[i + 1], pv = pm ? val1(pm) : 0, df = pm && pv ? Math.round((v1 - pv) / pv * 100) : null;
           return RPM(m, v1, v2, df);

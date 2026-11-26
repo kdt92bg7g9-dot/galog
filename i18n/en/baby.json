@@ -927,5 +927,7 @@
  "육아 기록은 이 기기에만 저장됩니다. 2026년 12월 20일부터는 별도 동의 후 계정에도 저장하여 여러 기기와 초대한 가족이 함께 보실 수 있습니다. 그 전까지는 기기를 바꾸거나 브라우저 기록을 삭제하면 복구할 수 없으므로, 「파일로 내려받기」로 정기적으로 백업하시길 바랍니다.": "Baby records are saved only on this device. From December 20, 2026, with separate consent, they can also be saved to your account so several devices and invited family can view them. Until then, records can't be recovered if you change devices or clear browser data, so please back up regularly with Download as a file.",
  "<div class=\"fld\"><span style=\"font-size:14.5px;font-weight:700\">지병 (선택)</span><div class=\"dc-chips\" id=\"kConds\">": "<div class=\"fld\"><span style=\"font-size:14.5px;font-weight:700\">Chronic conditions (optional)</span><div class=\"dc-chips\" id=\"kConds\">",
  "</div><button type=\"button\" class=\"btn ghost\" data-kcond=\"1\">지병 고르기</button><span class=\"bb-note\">고른 지병과 관련된 기록의 흐름을 통계에서 참고로 보여 드립니다. 진단하지 않습니다.</span></div>": "</div><button type=\"button\" class=\"btn ghost\" data-kcond=\"1\">Choose conditions</button><span class=\"bb-note\">We show trends in records related to the chosen conditions in Stats for reference. This isn't a diagnosis.</span></div>",
- "<span style=\"background:transparent;color:var(--u-mid);font-weight:500;padding:0\">고른 지병이 없습니다</span>": "<span style=\"background:transparent;color:var(--u-mid);font-weight:500;padding:0\">No conditions chosen</span>"
+ "<span style=\"background:transparent;color:var(--u-mid);font-weight:500;padding:0\">고른 지병이 없습니다</span>": "<span style=\"background:transparent;color:var(--u-mid);font-weight:500;padding:0\">No conditions chosen</span>",
+ " · 전주 대비": " · vs last week",
+ "하루 평균 ": "Daily avg "
 }

@@ -1,5 +1,6 @@
   /* ---------- 상태 ---------- */
   var sb = null, UID = null, ME = { name: '', email: '' };
+  window.DS_SIGNOUT = function () { var out = function () { location.replace('/login.html'); }; try { sb.auth.signOut().then(out, out); } catch (x) { out(); } };
   var S = { sp: 'all', spid: null, view: 'dash', giveType: '전체', plan: null, busy: false, mtab: null, mym: null, edit: null };
   var X = { spsh: [], iplan: {}, calsp: {}, bud: {}, spaces: null, sharedAll: [], bizCostBy: {}, market: [], disp: [], tx: [], rev: {}, shares: [], wsId: null, assets: [], book: [], shared: [], house: { members: [], joined: [] }, env: [], proj: [], items: [], profiles: [], pid: null, cats: [], biz: [], bizMem: [], cal: [], err: {}, loaded: false };
   var C = { y: NOW.getFullYear(), m: NOW.getMonth(), sel: TODAY, on: { me: true, fam: true, store: true } };

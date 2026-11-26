@@ -355,8 +355,20 @@
     var WD = ['일', '월', '화', '수', '목', '금', '토'], lab = days.map(function (d) { return WD[new Date(d + 'T12:00:00').getDay()]; });
     var useMl = ml.some(function (v) { return v > 0; });
     var h = GR.hero({ k: useMl ? '최근 7일 하루 평균 분유 · 유축' : '최근 7일 하루 평균 수유', v: useMl ? avg(ml) + 'ml' : avg(fc) + '회', chip: '기록한 날 ' + days.filter(function (d) { return grDay(d).length; }).length + ' / 7', chipC: 'var(--sp)', chart: (useMl ? ml : fc).some(function (v) { return v > 0; }) ? GR.area(useMl ? ml : fc, 'var(--sp)', lab) : '', attrs: 'data-tab="manage"' });
+    /* 시안 「육아 통계」: 전주 대비 딱지 · 종류별 원형(기록한 날 · 하루 평균) — 판단 없이 기록한 숫자만(2026-11-27) */
+    try { var pdays = []; for (var pi = 13; pi >= 7; pi--) pdays.push(addDays(TODAY, -pi));
+      var pv = useMl ? avg(pdays.map(function (d) { return grDay(d).filter(function (e) { return e.type === 'bottle' || e.type === 'pump'; }).reduce(function (a, e) { return a + (+e.ml || 0); }, 0); })) : avg(pdays.map(function (d) { return grDay(d).filter(function (e) { return /^(breast|bottle|solid)$/.test(e.type) && !e.run; }).length; }));
+      var cv = useMl ? avg(ml) : avg(fc), dd = cv - pv;
+      if (pv > 0 && dd) h = h.replace(/(<span[^>]*class="[^"]*gr-chip[^"]*"[^>]*>)[^<]*/, '$1' + (dd > 0 ? '▲ ' : '▼ ') + Math.abs(dd) + (useMl ? 'ml' : '회') + ' · 전주 대비'); } catch (eD) {}
+    var dayHas = function (re) { return days.filter(function (d) { return grDay(d).some(function (e) { return re.test(e.type); }); }).length; };
+    var slH = days.map(function (d) { return grDay(d).filter(function (e) { return e.type === 'sleep' && e.end; }).reduce(function (a, e) { return a + Math.max(0, (e.end - e.t) / 36e5); }, 0); });
+    var dpN = days.map(function (d) { return grDay(d).filter(function (e) { return e.type === 'diaper'; }).length; });
+    var rg = GR.rings([
+      { n: '수유', p: Math.round(dayHas(/^(breast|bottle|solid)$/) / 7 * 100), c: '#8C4A5E', label: dayHas(/^(breast|bottle|solid)$/) + '/7', s: '하루 평균 ' + avg(fc) + '회', attrs: 'data-tab="manage"' },
+      { n: '수면', p: Math.round(dayHas(/^sleep$/) / 7 * 100), c: '#3F4F86', label: dayHas(/^sleep$/) + '/7', s: '하루 평균 ' + (Math.round(avg(slH.map(function (v) { return Math.round(v * 10); })) ) / 10) + '시간', attrs: 'data-tab="manage"' },
+      { n: '기저귀', p: Math.round(dayHas(/^diaper$/) / 7 * 100), c: '#8A6416', label: dayHas(/^diaper$/) + '/7', s: '하루 평균 ' + avg(dpN) + '회', attrs: 'data-tab="manage"' }]);
     var ym = TODAY.slice(0, 7), cnt = {}; evs().forEach(function (e) { var d = dk(new Date(e.t)); if (d.slice(0, 7) === ym) cnt[d] = (cnt[d] || 0) + 1; });
-    return h + GR.heat(GR.mon(ym.slice(5, 7)) + ' 기록 달력', ym, function (d) { return cnt[d] || 0; }, 'var(--sp)', function () { return 'data-tab="manage"'; });
+    return h + rg + GR.heat(GR.mon(ym.slice(5, 7)) + ' 기록 달력', ym, function (d) { return cnt[d] || 0; }, 'var(--sp)', function () { return 'data-tab="manage"'; });
   }
   function vLog() {
     var k = kid(), all = evs(), by = {};
@@ -1183,7 +1195,7 @@
     var b = ev.target.closest('button,a'); if (!b) { if (ev.target.id === 'sheetWrap') closeSheet(); return; }
     if (b.hasAttribute('data-close')) return closeSheet();
     if (b.id === 'svBtn') return sheetSvc();
-    if (b.id === 'acBtn') { location.href = '/account.html'; return; }
+    if (b.id === 'acBtn') { if (window.DS_ACCOUNT_SHEET) DS_ACCOUNT_SHEET(); else location.href = '/account.html'; return; }
     if (b.hasAttribute('data-settings')) { closeSheet(); S.tab = 'set'; window.scrollTo(0, 0); return render(); }
     if (b.hasAttribute('data-export')) return doExport();
     if (b.hasAttribute('data-tab')) { S.tab = b.getAttribute('data-tab'); window.scrollTo(0, 0); return render(); }

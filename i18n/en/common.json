@@ -7090,5 +7090,11 @@
  "<p class=\"dc-ok\">관련 기록에서 평소와 크게 달라진 흐름은 보이지 않았습니다.</p>": "<p class=\"dc-ok\">No notable change from usual in the related records.</p>",
  "<p class=\"dc-note\">고른 지병과 관련된 기록을 그 ": "<p class=\"dc-note\">This compares records related to the chosen conditions with ",
  "의 평소와 견준 참고이며 진단이 아닙니다. 기록이 늦거나 빠지면 결과가 달라질 수 있습니다. 건강 상태는 ": "'s usual pattern for reference and isn't a diagnosis. Late or missing records can change the results. Please talk with ",
- "과 상의하시길 바랍니다.</p></div>": " about health concerns.</p></div>"
+ "과 상의하시길 바랍니다.</p></div>": " about health concerns.</p></div>",
+ "<div class=\"sh\"><span class=\"grab\" aria-hidden=\"true\"></span><div class=\"hd\"><b>내 계정</b>": "<div class=\"sh\"><span class=\"grab\" aria-hidden=\"true\"></span><div class=\"hd\"><b>My account</b>",
+ "이메일 · 글자 크기": "Email · text size",
+ "연결한 가족 · 초대": "Connected family · invites",
+ "통합 백업": "Full backup",
+ "전체 기록 내려받기": "Download all records",
+ "<span class=\"t\"><b>우리 가족 구성</b><small>「오늘」에 크게 보일 서비스 고르기</small></span><span aria-hidden=\"true\">›</span></a>": "<span class=\"t\"><b>Family setup</b><small>Choose services to feature in Today</small></span><span aria-hidden=\"true\">›</span></a>"
 }

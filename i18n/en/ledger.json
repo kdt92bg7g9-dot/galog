@@ -2923,5 +2923,7 @@
  "돌봄 대상": "Care recipients",
  "해야 할 일": "To do",
  "이번 달 돌봄 비용": "Care costs this month",
- "<div class=\"gl-wrap\" data-fold-label=\"달력\">": "<div class=\"gl-wrap\" data-fold-label=\"Calendar\">"
+ "<div class=\"gl-wrap\" data-fold-label=\"달력\">": "<div class=\"gl-wrap\" data-fold-label=\"Calendar\">",
+ " · 수입 ": " · Income ",
+ " 기록 달력": " records calendar"
 }

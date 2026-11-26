@@ -81,7 +81,7 @@
     }).join('') + '</div>';
   }
   /* 설정 그림 카드 2칸: [{ i, c, t, v, sub, attrs }] */
-  function tiles(L) { return '<div class="gr-tiles">' + L.map(function (o) { return '<button type="button" class="gr-tile"' + (o.attrs ? ' ' + o.attrs : '') + ' style="--c:' + o.c + '"><span class="gr-sec"><span class="ic">' + icon(o.i, 18) + '</span>' + icon('chev', 14) + '</span><span class="k">' + esc(o.t) + '</span><b>' + esc(o.v) + '</b>' + (o.sub ? '<small>' + esc(o.sub) + '</small>' : '') + '</button>'; }).join('') + '</div>'; }
+  function tiles(L) { return '<div class="gr-tiles">' + L.map(function (o) { return '<button type="button" class="gr-tile"' + (o.attrs ? ' ' + o.attrs : '') + ' style="--c:' + o.c + '"><span class="gr-sec"><span class="ic">' + icon(o.i, 18) + '</span>' + icon('chev', 14) + '</span><span class="k">' + esc(o.t) + '</span><b>' + esc(o.v) + '</b>' + (o.sub ? '<small>' + esc(o.sub) + '</small>' : '') + (o.viz || '') + '</button>'; }).join('') + '</div>'; }
   function head(t) { return '<b class="gr-h">' + esc(t) + '</b>'; }
   function card(head, right, inner) { return '<div class="card gr-card"><div class="gr-sec"><b>' + esc(head) + '</b><span>' + esc(right || '') + '</span></div>' + inner + '</div>'; }
   /* 서비스 바꾸기 창의 한 줄(2026-11-25 대표 「여기 디자인도 이쁘게」): 서비스 색 아이콘 칸 · 이름 · 한 줄 · 지금 화면 표시 또는 › */

@@ -917,9 +917,16 @@ function __dsMountCbar() {
     else {
       var list = popItems.filter(function (n) { return popMatch(n, popFilter); });
       if (!list.length) { box.innerHTML = '<p class="cnp-empty">' + (popItems.length ? '이 서비스의 알림은 없습니다.' : '아직 알림이 없습니다.') + '</p>'; return; }
+      /* 시안 「알림 센터」(2026-11-27): 오늘 · 어제 · 이번 주 · 이전으로 묶고, 줄마다 서비스 색 그림 칸 · 안 읽은 줄은 왼쪽 띠 */
+      var POPIC = { card: 'M3 6h18v12H3zM3 10h18', paw: 'M7 9a2 2 0 1 0 0 .01M17 9a2 2 0 1 0 0 .01M10 5a1.7 1.7 0 1 0 0 .01M14 5a1.7 1.7 0 1 0 0 .01M8 16c0-2.5 1.8-4 4-4s4 1.5 4 4-1.8 3-4 3-4-.5-4-3z', pill: 'M5 15l10-10a3.5 3.5 0 0 1 5 5L10 20a3.5 3.5 0 0 1-5-5zM9 11l4 4', hosp: 'M4 5h16v15H4zM12 9v7M8.5 12.5h7', chat: 'M4 5h16v11H9l-5 4zM8 9h8M8 12h5', bell: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0', chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2', heart: 'M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z' };
+      var popIco = function (n, k) { var t = String(n.title || '') + ' ' + String(n.body || ''); var i = /가족관|댓글|말풍선/.test(t) ? 'chat' : /복약|투약|약 시간/.test(t) ? 'pill' : /병원|진료|접종|검진/.test(t) ? 'hosp' : /요약|흐름|평균/.test(t) ? 'chart' : /부모님/.test(t) ? 'heart' : k === 'asset' ? 'card' : k === 'pet' ? 'paw' : 'bell';
+        return '<span class="cnp-ic" style="--c:' + popCol(k) + '" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + POPIC[i] + '"/></svg></span>'; };
+      var d0 = new Date(); d0.setHours(0, 0, 0, 0); var T0 = d0.getTime(), gLast = '';
+      var popGrp = function (iso) { var t = new Date(iso).getTime(); return t >= T0 ? '오늘' : t >= T0 - 864e5 ? '어제' : t >= T0 - 6 * 864e5 ? '이번 주' : '이전'; };
       box.innerHTML = '<ul class="cnp-list">' + list.map(function (n) {
         var unread = !n.read_at, k = popKey(n), full = String(window.DS_NAME_FIX(n.body || '')), one = popFirst(full), more = one.length < full.trim().length, op = !!popOpenBody[n.id];
-        return '<li class="cnp-li"><button type="button" class="cnp-item" data-nid="' + popEsc(n.id) + '" data-href="' + popEsc(n.href || '/') + '">'
+        var g = popGrp(n.created_at), gh = g !== gLast ? '<li class="cnp-gh">' + g + '</li>' : ''; gLast = g;
+        return gh + '<li class="cnp-li' + (unread ? ' un' : '') + '" style="--c:' + popCol(k) + '">' + popIco(n, k) + '<button type="button" class="cnp-item" data-nid="' + popEsc(n.id) + '" data-href="' + popEsc(n.href || '/') + '">'
           + '<span class="cnp-title' + (unread ? ' unread' : '') + '">' + popEsc(window.DS_NAME_FIX(n.title)) + '</span>'
           + (full ? '<span class="cnp-body">' + popEsc(op || !more ? full : one) + (more ? ' <span class="cnp-more" data-more="' + popEsc(n.id) + '">' + (op ? '접기' : '더 보기') + '</span>' : '') + '</span>' : '')
           + '<span class="cnp-meta">' + popMark(k) + POP_KO[k] + '<span class="cnp-time">' + popWhen(n.created_at) + ' · ' + popAgo(n.created_at) + '</span></span></button>'
@@ -1034,6 +1041,9 @@ function __dsMountCbar() {
     '#ds-cnpop .cnp-time{margin-left:6px}',
     '#ds-cnpop .cnp-del{flex:0 0 auto;display:grid;place-items:center;width:36px;height:36px;margin-top:9px;border-radius:50%;border:0;background:rgba(127,127,127,.12);color:var(--u-mid,#6B6B6E);cursor:pointer}',
     '#ds-cnpop .cnp-del:hover{background:rgba(200,68,43,.14);color:#C8442B}',
+    '#ds-cnpop .cnp-gh{font-size:12px;font-weight:700;color:var(--u-mid,#6B6B6E);padding:12px 2px 2px;border:0}',
+    '#ds-cnpop .cnp-li{position:relative;gap:12px}#ds-cnpop .cnp-li.un::before{content:"";position:absolute;left:-16px;top:10px;bottom:10px;width:3px;border-radius:2px;background:var(--c)}',
+    '#ds-cnpop .cnp-ic{flex:0 0 auto;width:38px;height:38px;margin-top:12px;border-radius:12px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 12%,var(--u-surf,#fff))}',
     '#ds-cnpop .cnp-foot{flex:0 0 auto;display:flex;align-items:center;justify-content:center;min-height:46px;border-top:1px solid var(--u-hair,rgba(10,10,11,.12));color:var(--u-ink,#1A1A1D);font-size:13px;font-weight:700;text-decoration:none}',
     '@media (max-width:560px){#ds-cnpop{left:8px;right:8px;width:auto;top:calc(var(--ds-cbar-h,40px) + var(--ds-banner-h,0px) + env(safe-area-inset-top) + 6px);max-height:74dvh}}'
   ].join('\n');
@@ -1265,11 +1275,15 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
       + '#ds-acsh .row{display:flex;align-items:center;gap:12px;min-height:56px;padding:12px 4px;border-top:1px solid var(--u-hair,rgba(10,10,11,.1));color:var(--u-ink,#1A1A1D);text-decoration:none;font-size:15.5px}'
       + '#ds-acsh .row .t{flex:1;display:flex;flex-direction:column;min-width:0}#ds-acsh .row b{font-weight:700}#ds-acsh .row small{font-size:13px;color:var(--u-mid,#6B6B6E)}'
       + '#ds-acsh .out{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin-top:14px;border-radius:12px;border:1.5px solid rgba(10,10,11,.22);background:var(--u-surf,#fff);color:var(--u-ink,#1A1A1D);font:inherit;font-size:16px;font-weight:700;cursor:pointer}'
-      + '#ds-acsh :is(a,button):focus-visible{outline:2px solid var(--u-ink,#1A1A1D);outline-offset:2px}';
+      + '#ds-acsh :is(a,button):focus-visible{outline:2px solid var(--u-ink,#1A1A1D);outline-offset:2px}'
+      /* 시안 「내 계정 창」(2026-11-27): 제목 줄 · 프로필 칸 · 아이콘 칸 · 아래 손잡이 */
+      + '#ds-acsh .grab{display:block;width:44px;height:5px;border-radius:3px;background:var(--u-hair2,rgba(10,10,11,.18));margin:10px auto 0}#ds-acsh .hd{align-items:center;padding:12px 0 12px}#ds-acsh .hd > b{font-size:19px;font-weight:800}'
+      + '#ds-acsh .who{padding:14px;border-radius:18px;background:var(--u-bg,#F3EEE3);margin-bottom:8px}#ds-acsh .x{border:1px solid var(--u-hair2,rgba(10,10,11,.18));border-radius:50%}'
+      + '#ds-acsh .row > svg{flex:none;box-sizing:content-box;padding:8px;border-radius:10px;background:var(--u-bg,#F3EEE3)}#ds-acsh .row:first-of-type{border-top:0}#ds-acsh .grp{font-size:12px;font-weight:800;color:var(--u-mid,#6B6B6E);margin:14px 4px 2px}'
       + '#ds-acsh{padding-top:env(safe-area-inset-top,0px)}#ds-acsh .info{margin-top:18px;padding:14px 4px 0;border-top:1px solid var(--u-hair,rgba(10,10,11,.1));font-size:12.5px;line-height:1.7;color:var(--u-mid,#6B6B6E);word-break:keep-all}#ds-acsh .info b{color:var(--u-ink2,#3A3632);font-weight:700}#ds-acsh .info p{margin:0 0 6px}';
     document.head.appendChild(st);
   }
-  var IC = { phone: 'M7 2h10v20H7zM11 18h2', user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0', card: 'M3 6h18v12H3zM3 10h18', bell: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0', help: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01', doc: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6', out: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10', gear: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z' };
+  var IC = { phone: 'M7 2h10v20H7zM11 18h2', user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0', card: 'M3 6h18v12H3zM3 10h18', bell: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0', help: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01', doc: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6', out: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10', share: 'M6 12a2.5 2.5 0 1 0 0 .01M18 6a2.5 2.5 0 1 0 0 .01M18 18a2.5 2.5 0 1 0 0 .01M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6', down: 'M12 4v11M7 10l5 5 5-5M5 20h14', gear: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z' };
   function ic(k) { return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + IC[k] + '"/></svg>'; }
   function row(href, k, t, sub) { return '<a class="row" href="' + href + '">' + ic(k) + '<span class="t"><b>' + t + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span><span aria-hidden="true">›</span></a>'; }
   function close() { var w = document.getElementById('ds-acsh'); if (w) w.remove(); }
@@ -1278,9 +1292,13 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
     css();
     var u = me(), ini = (u.name || u.email || '나').trim().charAt(0).toUpperCase();
     var w = document.createElement('div'); w.id = 'ds-acsh'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', '내 계정');
-    w.innerHTML = '<div class="sh"><div class="hd"><span class="who"><span class="av" aria-hidden="true">' + esc(ini) + '</span><span class="nm"><b>' + esc(u.name || '이름 없음') + '</b><span>' + esc(u.email) + '</span>' + (isSuper() ? '<span class="tag">최고관리자</span>' : '') + '</span></span>'
+    w.innerHTML = '<div class="sh"><span class="grab" aria-hidden="true"></span><div class="hd"><b>내 계정</b>'
       + '<button type="button" class="x" data-x="1" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
-      + row('/account.html', 'gear', '계정 설정', '이메일 · 글자 크기 · 백업 · 함께 쓰기')
+      + '<a class="who" href="/account.html" style="text-decoration:none;color:inherit"><span class="av" aria-hidden="true">' + esc(ini) + '</span><span class="nm"><b>' + esc(u.name || '이름 없음') + '</b><span>' + esc(u.email) + '</span>' + (isSuper() ? '<span class="tag">최고관리자</span>' : '') + '</span></a>'
+      + row('/account.html', 'gear', '계정 설정', '이메일 · 글자 크기')
+      + row('/account.html#share', 'share', '함께 쓰기', '연결한 가족 · 초대')
+      + row('/account.html#backup-card', 'down', '통합 백업', '전체 기록 내려받기')
+      + (window.DS_HOMEPROF ? '<a class="row" href="#" data-hp-open="1">' + ic('user') + '<span class="t"><b>우리 가족 구성</b><small>「오늘」에 크게 보일 서비스 고르기</small></span><span aria-hidden="true">›</span></a>' : '')
       + (window.DS_GUIDE ? row('#ds-guide', 'help', '사용법', '처음 쓰는 법부터 단계별 안내') : '')
       /* Android 비공개 테스트 줄은 2026-11-23 대표 「이거 이제 없애야겠다」로 뺌 — 신청 화면(/closed-test/)과 받은 신청은 그대로 둠 */
       + row('/account.html#pw-card', 'user', '비밀번호 변경', '가록 로그인 비밀번호')
@@ -1296,6 +1314,7 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
     w.addEventListener('click', function (e) {
       var t = e.target;
       if (t === w || (t.closest && t.closest('[data-x]'))) return close();
+      if (t.closest && t.closest('[data-hp-open]')) { e.preventDefault(); close(); return; }
       var a = t.closest && t.closest('a.row');
       if (a) {
         /* 지금 화면이 내 계정이면: 주소 뒤 자리 이름만 바꾸고 다시 읽어, 그 화면이 원래 하던 대로 그 자리를 엽니다 */
@@ -1305,7 +1324,7 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
       }
       if (t.closest && t.closest('[data-out]')) {
         var b = document.getElementById('cb-out') || document.getElementById('os-logout');
-        close(); if (b) b.click(); else location.href = '/account.html';
+        close(); if (b) b.click(); else if (window.DS_SIGNOUT) window.DS_SIGNOUT(); else location.href = '/account.html';
       }
     });
     document.addEventListener('keydown', function k(e) { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', k); } });

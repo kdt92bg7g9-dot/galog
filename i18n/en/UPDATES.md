@@ -1,3 +1,9 @@
+## v3.53.547 — Design polish (2026-11-27)
+
+- Parenting stats now show change vs last week and feeding, sleep and diaper rings; Household stats add each space's share and a records calendar.
+- Household settings tiles get small visuals, and the Account sheet and notification center are grouped by date with service-colored icons.
+- Parents settings now include a Conditions tile.
+
 ## v3.53.546 — Conditions and records (2026-11-27)
 
 - You can now choose chronic conditions in parent, pet and child profiles, from public disease classifications or by typing your own.

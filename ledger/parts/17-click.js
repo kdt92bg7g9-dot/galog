@@ -23,7 +23,7 @@
     if (b.disabled) return;
     if (b.hasAttribute('data-dbar')) { var dh = document.querySelector('[data-dayh="' + b.getAttribute('data-dbar') + '"]'); if (dh) { dh.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; } return toast('이날은 기록이 없습니다'); }
     if (b.id === 'spBtn') return sheetSpaces();
-    if (b.id === 'acBtn') return sheetAccount();
+    if (b.id === 'acBtn') return window.DS_ACCOUNT_SHEET ? DS_ACCOUNT_SHEET() : sheetAccount();   /* 2026-11-27 시안 「내 계정 창」 — 공통 창(datasmith-acsheet.js) */
     if (b.id === 'svBtn') return sheetSvc();
     if (b.id === 'fab') return sheetAdd();
     if (b.id === 'logoutBtn') { b.disabled = true; b.textContent = '로그아웃하는 중입니다'; var out = function () { location.replace('/login.html'); };   /* 닫음(2026-11-19): 다시 열 때 /welcome.html */ try { sb.auth.signOut().then(out, out); } catch (x) { out(); } return; }

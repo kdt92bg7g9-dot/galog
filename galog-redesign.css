@@ -362,3 +362,4 @@ html[lang=en] .spmode button,html[lang=en] .sf-petbar button{flex:1 0 auto;paddi
 #gde-ed.hp-ed .hp-ez{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px;font-weight:600}#gde-ed.hp-ed .hp-ez input{width:20px;height:20px;accent-color:var(--u-acc)}
 #gde-ed.hp-ed .gde-ok[disabled]{opacity:.45}
 .gl-wrap{display:flex;flex-direction:column;gap:14px}.gl-wrap>*{margin-top:0}
+.gr-viz{display:flex;align-items:center;gap:4px;margin-top:6px;min-height:14px}.gr-viz i{width:10px;height:10px;border-radius:50%;background:var(--c)}.gr-viz.cards{position:relative;height:30px}.gr-viz.cards i{position:absolute;width:44px;height:28px;border-radius:6px;box-shadow:0 2px 6px -3px rgba(0,0,0,.4)}.gr-viz.bars{align-items:flex-end;gap:3px;height:22px}.gr-viz.bars i{width:auto;flex:1;border-radius:3px;height:var(--h);background:color-mix(in srgb,var(--c) 45%,transparent)}.gr-viz.bars i:last-child{background:var(--c)}

@@ -218,7 +218,8 @@
       + tile('heart', C.bp, '프로필', esc(p.name), esc(p.rel || '관계 미입력'), 'data-editp="1"')
       + tile('in', C.weight, '파일로 내려받기', '백업', D.lastExport ? '마지막 ' + esc(dl(dk(new Date(D.lastExport)))) : '아직 없음', 'data-export="1"')
       + tile('note', C.note, '파일 불러오기', '복원', '내려받은 파일로', 'data-import="1"')
-      + tile('note', C.visit, 'AI로 한 번에 입력', '옮기기', '엑셀 · 수첩 · 메모', 'data-bulk="1" data-ds-new="2026-11-27"')
+      + tile('spark', C.visit, 'AI로 한 번에 입력', '옮기기', '엑셀 · 수첩 · 메모', 'data-bulk="1" data-ds-new="2026-11-27"')
+      + tile('hosp', C.clinic, '지병', (p.conds || []).length + '가지', esc((p.conds || []).slice(0, 2).join(' · ') || '고르면 통계에서 참고'), 'data-editp="1" data-ds-new="2026-11-27"')
       + '</div>'
       + remCard()
       + '<div class="card" style="gap:8px"><b style="font-size:15px">모실 분 추가</b><span class="sub">부모님 두 분처럼 여러 분을 따로 기록할 수 있습니다.</span><button type="button" class="btn ghost" data-newp="1">모실 분 추가</button></div>'
@@ -601,6 +602,7 @@
     var b = ev.target.closest && ev.target.closest('button, a'); if (!b) return;
     var g = function (a) { return b.getAttribute(a); };
     if (b.id === 'svBtn') return sheetSvc();
+    if (b.id === 'acBtn') { if (window.DS_ACCOUNT_SHEET) DS_ACCOUNT_SHEET(); else location.href = '/account.html'; return; }
     if (g('data-tl') && $('toast')._act) { var f = $('toast')._act; $('toast')._act = null; $('toast').classList.remove('on'); return f(); }
     if (g('data-close')) return closeSheet();
     if (b.closest('#tabs') && g('data-tab')) { S.tab = g('data-tab'); render(); scrollTo(0, 0); return; }
