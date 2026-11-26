@@ -1740,7 +1740,7 @@
   }
   function privWhere() { return psyncOn() ? '이 기기와 내 계정에 저장합니다(본인만 봄).' : '이 기기에만 저장합니다.'; }
   function psyncRow() {
-    if (!psyncOpen()) return '';   /* 안내는 「내 결제 수단」 ? 안으로(2026-11-23) */
+    if (!psyncOpen()) return '<div class="row" style="border-top:1px solid var(--u-hair);padding-top:10px"><span class="sub">2026년 12월 23일부터는 동의하시면 이 정보를 계정에도 저장해 다른 기기에서도 볼 수 있습니다(개인정보 처리방침 개정). 지금은 이 기기에만 저장합니다.</span></div>';   /* 날짜 전 안내(2026-11-26 대표 「개편 전에 받는 분도 알 수 있게」) */
     return '<div class="row" style="border-top:1px solid var(--u-hair);padding-top:10px"><span style="display:flex;flex-direction:column"><b style="font-size:14.5px">다른 기기에서도 보기</b><span class="sub">' + (psyncOn() ? '켜짐 · 내 계정에 저장 중' : '꺼짐 · 이 기기에만 저장') + '</span></span><button type="button" class="pill" data-psync="' + (psyncOn() ? 'off' : 'on') + '">' + (psyncOn() ? '끄기' : '켜기') + '</button></div>';
   }
   function psyncSheet() {

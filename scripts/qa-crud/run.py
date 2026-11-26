@@ -309,13 +309,16 @@ def pet_live(pg):
     pg.evaluate("() => { S.behaviors = (S.behaviors || []).filter(function (b) { return b.kind !== '경련·쓰러짐'; }); try { save(); } catch (e) {} }")
     # 앱(네이티브) 산책 시작 한 번에 「산책 중」으로 — 콜백 방식 함수가 번호를 바로 돌려줘도 멈추지 않게(2026-11-25)
     pg.evaluate("""() => { window.__bgw = 0; window.Capacitor = { isNativePlatform: () => true, Plugins: { BackgroundGeolocation: { addWatcher: (o, cb) => { window.__bgw++; return 'cb-1'; }, removeWatcher: () => Promise.resolve() } } };
+      window.__earlyBk = window.DS_EARLY; window.DS_EARLY = { on: () => true, check: () => Promise.resolve(true) };
       try { localStorage.setItem('ds.walkgps.pref', 'on'); } catch (e) {} }""")
+    # 12월 16일 전: 일반 회원은 뒤에서 이어 기록하기가 꺼져 있고 날짜 안내가 나옴(2026-11-26) — 시험 계정은 먼저
+    ok(S, '뒤에서 이어 기록: 날짜 전 일반 회원은 꺼짐 · 시험 계정은 켜짐', pg.evaluate("() => { var t = window.DS_WALK_BG(); window.DS_EARLY = { on: () => false, check: () => Promise.resolve(false) }; var n = window.DS_WALK_BG(), soon = window.DS_WALK_BG_SOON(); window.DS_EARLY = { on: () => true, check: () => Promise.resolve(true) }; var past = Date.now() >= Date.parse('2026-12-16T00:00:00+09:00'); return t === true && (past ? n === true : (n === false && soon === true)); }"))
     has_ws = pg.evaluate("() => !!(window.WalkGps && window.WalkGps.getPref && window.WalkGps.getPref())")
     if has_ws:
         act('walk-start'); pg.wait_for_timeout(600)
         ok(S, '앱 산책 시작 한 번에 「산책 중」(콜백 번호 방식)', pg.evaluate("() => !!document.querySelector('[data-act=\"walk-stop\"]') && window.__bgw === 1"), pg.evaluate("() => String(window.__bgw)"))
         pg.evaluate("() => { if (!window.confirm.__qa) { window.confirm = () => true; } }"); act('walk-cancel'); pg.wait_for_timeout(400)
-    pg.evaluate("() => { delete window.Capacitor; }")
+    pg.evaluate("() => { delete window.Capacitor; window.DS_EARLY = window.__earlyBk; }")
     # 산책 종료 창 → 목욕 기록 → 저장하면 산책 종료 창으로 돌아옴(2026-11-25)
     n0 = len(st('walks')); act('add-walk'); pg.wait_for_timeout(500)
     pg.evaluate("() => { var m = document.getElementById('wkMin'); if (m) m.value = '20'; }"); act('save-walk'); pg.wait_for_timeout(700); pg.evaluate("() => { try { closeModal(); } catch (e) {} }")

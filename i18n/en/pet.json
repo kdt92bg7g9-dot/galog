@@ -7149,5 +7149,8 @@
  "캘린더 · 다시 살 날 ": "Calendar · buy again on ",
  "장부에 남길 구입비를 입력해 주시길 바랍니다": "Enter the cost to add to the Ledger",
  "사료 구입 · ": "Food purchase · ",
- "사료 정보": "food info"
+ "사료 정보": "food info",
+ "<li><b>2026년 12월 16일부터</b>는 가록 앱에서 위치를 「항상 허용」하시면 다른 앱으로 옮기거나 화면이 꺼져도 코스를 이어서 기록합니다(개인정보 처리방침 개정 · 경로는 그대로 이 기기에만).</li>": "<li><b>From December 16, 2026</b>, if you set location to \"Always Allow\" in the Galog app, your route keeps recording even when you switch apps or the screen turns off (Privacy Policy update · the route still stays on this device only).</li>",
+ "2026년 12월 16일부터는 허용하시면 다른 앱으로 옮기거나 화면이 꺼져도 코스를 이어서 기록합니다(개인정보 처리방침 개정).": "From December 16, 2026, if you allow it, your route keeps recording even when you switch apps or the screen turns off (Privacy Policy update).",
+ " 12월 16일부터는 허용하시면 이어서 기록합니다.": " From December 16, if you allow it, recording continues."
 }

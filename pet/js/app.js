@@ -45,6 +45,7 @@ function walkKeepNotice() {
         <li>걸은 <b>시간과 거리 숫자</b>는 다른 브라우저·기기에서도 이어집니다.</li>
         <li><b>코스 그림</b>은 산책을 끝낸 화면에서 기록한 구간만 남습니다.</li>
         <li>이유: 지나간 위치(좌표)는 개인정보 보호를 위해 이 기기에만 두고 서버로 보내지 않기 때문입니다.</li>
+      ${window.DS_WALK_BG_SOON && window.DS_WALK_BG_SOON() ? '<li><b>2026년 12월 16일부터</b>는 가록 앱에서 위치를 「항상 허용」하시면 다른 앱으로 옮기거나 화면이 꺼져도 코스를 이어서 기록합니다(개인정보 처리방침 개정 · 경로는 그대로 이 기기에만).</li>' : ''}
       </ul>
     </div>
     <div class="m-foot"><button class="btn btn-primary" style="flex:1" data-act="close-modal">확인했습니다</button></div>`, true);

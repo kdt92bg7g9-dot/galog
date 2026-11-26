@@ -153,7 +153,11 @@
   async function mountPush(card) {
     var row = card && card.querySelector('#nt-push-row'), box = card && card.querySelector('#nt-push'), msg = card && card.querySelector('#nt-msg');
     if (!row || !box || !P('PushNotifications')) return;
-    var u = await me(); if (!(await pushAllowed(u))) return;
+    var u = await me(); if (!(await pushAllowed(u))) {
+      /* 날짜 전(개편 전에 앱을 받은 분): 켜는 칸 대신 언제부터 되는지만 알립니다(2026-11-26 대표 지시) */
+      if (u && !card.querySelector('#nt-push-soon')) { var n = document.createElement('p'); n.id = 'nt-push-soon'; n.style.cssText = 'margin:12px 0 0;font-size:13px;line-height:1.6;color:var(--mid,inherit)'; n.textContent = '2026년 12월 23일부터는 허용하시면 알림 센터 알림을 휴대폰 알림으로도 받을 수 있습니다(개인정보 처리방침 개정).'; row.parentNode.insertBefore(n, row.nextSibling); }
+      return;
+    }
     var more = card.querySelector('#nt-push-more');
     function sync() { if (more) more.hidden = !box.checked; }
     if (more) more.onclick = function () { try { if (window.DS_NOTIF_OPEN) window.DS_NOTIF_OPEN(); } catch (e) {} };

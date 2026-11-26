@@ -1,3 +1,7 @@
+## v3.53.504 — December update dates (2026-11-26)
+
+- The screens now tell you ahead of time: walk recording that continues when you switch apps starts December 16, 2026, and phone notifications and viewing Ledger info on other devices start December 23.
+
 ## v3.53.503 — Tidier “Also save to” fields (2026-11-26)
 
 - In pet records, the medicine name and weight fields under “Also save to” no longer spill outside the card.
