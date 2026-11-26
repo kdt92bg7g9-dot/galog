@@ -1,3 +1,7 @@
+## v3.53.513 — Food risk at a glance (2026-11-26)
+
+- In the ingredient check, each saved food now shows its allergy risk for your pet as a bar and a number.
+
 ## v3.53.512 — One-line entry on Home (2026-11-26)
 
 - Log spending, pet care and baby care in one line from Today on Home.

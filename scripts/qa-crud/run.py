@@ -146,6 +146,7 @@ def pet(pg):
     pg.evaluate("() => { try { closeSheet(); closeModal(); } catch (e) {} S.route = 'scan'; render(); paintScan(); }"); pg.wait_for_timeout(500)
     pg.evaluate("() => { var f = (S.foods || []).filter(function (x) { return x.name === '(시험) 새 사료'; })[0]; var b = f && document.querySelector('.scf-c[data-v=\"' + f.id + '\"]'); if (b) b.click(); }"); pg.wait_for_timeout(500)
     ok(S, '성분 분석 · 저장한 사료를 누르면 그 사료 기준', pg.evaluate("() => { var e = document.querySelector('.scan-src'); return !!e && /[(]시험[)] 새 사료/.test(e.innerText) && /닭고기/.test((document.getElementById('ingText') || {}).value || '') && !!document.querySelector('.scf-c.on'); }"), pg.evaluate("() => ((document.querySelector('.scan-src') || {}).innerText || 'none')"))
+    ok(S, '내 사료 목록에 사료마다 위험도 % · 막대', pg.evaluate("() => { var b = document.querySelector('.scf-c:not(.no)'); return !!b && /\\d+%/.test(b.textContent) && !!b.querySelector('.scf-bar i'); }"))
     pg.evaluate("() => { window.scrollTo(0, 0); var e = document.querySelector('.scan-foods'); e && e.scrollIntoView({ block: 'start' }); }"); pg.wait_for_timeout(200); pg.screenshot(path='/tmp/scanfood.png')
     pg.evaluate("() => { var e = document.querySelector('.scan-src'); e && e.scrollIntoView({ block: 'start' }); }"); pg.wait_for_timeout(200); pg.screenshot(path='/tmp/scanfood2.png')
     pg.evaluate("() => { S.route = 'home'; render(); }"); pg.wait_for_timeout(300)

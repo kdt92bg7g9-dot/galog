@@ -7204,7 +7204,7 @@
  "알러지 겹침 · ": "Allergy overlap · ",
  "원재료 ": "Ingredients ",
  "개 · 등록한 알러지와 겹침 없음": " · no overlap with your pet's allergies",
-"같은 기록을 고쳐 쓴 것이라 장부 · 캘린더에는 다시 남기지 않았습니다": "This updated an existing record, so nothing was added again to Ledger or Calendar.",
+ "같은 기록을 고쳐 쓴 것이라 장부 · 캘린더에는 다시 남기지 않았습니다": "This updated an existing record, so nothing was added again to Ledger or Calendar.",
  "@pet/js/allergy-easy.js": {
   "닭고기": "Chicken",
   "소고기": "Beef",
@@ -7213,5 +7213,8 @@
   "계란": "Egg",
   "생선": "Fish",
   "첨가물": "Additives"
- }
+ },
+ "<div class=\"scan-foods\"><div class=\"scf-h\"><b>내 사료로 분석</b><span>${esc(S.pet.name)}의 알러지 기준 위험도 · 누르면 자세히</span></div><div class=\"scf-l\">": "<div class=\"scan-foods\"><div class=\"scf-h\"><b>Check my foods</b><span>Risk based on ${esc(S.pet.name)}'s allergies · tap for details</span></div><div class=\"scf-l\">",
+ " · 겹치는 성분 ": " · overlapping ingredients: ",
+ "<small class=\"scf-lv\">원재료 없음 · 누르면 붙여 넣기</small>": "<small class=\"scf-lv\">No ingredients · tap to paste</small>"
 }

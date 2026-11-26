@@ -1179,15 +1179,20 @@ h1,h2,h3,h4{text-wrap:balance}
 .walk-acts:has(.route){opacity:1}
 .wk-btn.route{color:var(--u-acc,var(--accent,#2f6f4f));border-color:var(--u-acc,var(--accent,#2f6f4f));font-weight:700}
 @media (max-width:760px){.walk-ctl{width:100%;margin-left:0;min-width:0}.walk-ctl .btn{flex:1 1 auto}.walk-ctl.run .walk-main{min-height:54px;font-size:16px}}
-/* 내 사료로 분석(2026-11-26) */
+/* 내 사료로 분석(2026-11-26) — 사료마다 위험도 막대 */
 .scan-foods{margin:0 0 14px;padding:0 0 14px;border-bottom:1px dashed var(--line)}
 .scan-foods .scf-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:10px}
 .scan-foods .scf-h b{font-size:14.5px}
 .scan-foods .scf-h span{font-size:12.5px;color:var(--ink-3)}
-.scan-foods .scf-l{display:flex;flex-wrap:wrap;gap:8px}
-.scan-foods .scf-c{display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:40px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line-2,var(--line));background:var(--paper,#fff);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-align:left}
-.scan-foods .scf-c small{font-size:11px;font-weight:500;color:var(--ink-3)}
-.scan-foods .scf-c.on{background:var(--signal);border-color:var(--signal);color:#fff}
-.scan-foods .scf-c.no{opacity:.7;border-style:dashed}
+.scan-foods .scf-l{display:flex;flex-direction:column;gap:8px}
+.scan-foods .scf-c{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12px;width:100%;box-sizing:border-box;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--paper,#fff);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.scan-foods .scf-n{font-size:14px;font-weight:700;line-height:1.35;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scan-foods .scf-p{font-size:12px;font-weight:700;color:var(--c)}
+.scan-foods .scf-p b{font-size:20px;letter-spacing:-.02em}
+.scan-foods .scf-bar{grid-column:1/-1;height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.scan-foods .scf-bar i{display:block;height:100%;border-radius:99px;background:var(--c)}
+.scan-foods .scf-lv{grid-column:1/-1;font-size:11.5px;color:var(--ink-3)}
+.scan-foods .scf-c.on{border-color:var(--c);box-shadow:0 0 0 2px var(--c) inset}
+.scan-foods .scf-c.no{border-style:dashed;opacity:.75}
 .scan-src{margin-top:4px;font-size:13.5px;color:var(--ink-2,var(--ink))}
 .scan-src b{color:var(--ink)}

@@ -1239,8 +1239,17 @@ function scanSrcLabel() {
 function scanFoodsHTML() {
   const fs = scanFoods(); if (!fs.length) return '';
   const cur = scanSrcLabel().food;
-  return `<div class="scan-foods"><div class="scf-h"><b>내 사료로 분석</b><span>누르면 ${esc(S.pet.name)}의 알러지와 바로 비교합니다</span></div><div class="scf-l">`
-    + fs.map(f => { const has = !!String(f.ingredients || '').trim(); return '<button type="button" class="scf-c' + (cur && cur.id === f.id ? ' on' : '') + (has ? '' : ' no') + '" data-act="scan-food" data-v="' + esc(f.id) + '">' + esc(f.name) + (has ? '' : '<small>원재료 없음</small>') + '</button>'; }).join('')
+  /* 2026-11-26 대표 「%를 미리 볼 수 있게 시각화」: 사료마다 위험도를 미리 계산해 막대 + 숫자로(누르면 자세히) — 높은 순 */
+  const rows = fs.map(f => { const ing = String(f.ingredients || '').trim(); let r = null; if (ing) { try { r = analyzeIngredients(ing); } catch (e) {} } return { f, r }; })
+    .sort((a, b) => (b.r ? b.r.pct : -1) - (a.r ? a.r.pct : -1));
+  return `<div class="scan-foods"><div class="scf-h"><b>내 사료로 분석</b><span>${esc(S.pet.name)}의 알러지 기준 위험도 · 누르면 자세히</span></div><div class="scf-l">`
+    + rows.map(({ f, r }) => {
+      const on = cur && cur.id === f.id, pct = r ? r.pct : 0, col = r ? r.lv.color : 'var(--line-2,var(--line))';
+      return '<button type="button" class="scf-c' + (on ? ' on' : '') + (r ? '' : ' no') + '" data-act="scan-food" data-v="' + esc(f.id) + '" style="--c:' + col + '">'
+        + '<span class="scf-n">' + esc(f.name) + '</span>'
+        + (r ? '<span class="scf-p"><b>' + pct + '</b>%</span><span class="scf-bar" aria-hidden="true"><i style="width:' + Math.max(pct, 2) + '%"></i></span><small class="scf-lv">' + esc(r.lv.label) + (r.hits.length ? ' · 겹치는 성분 ' + r.hits.length + '개' : '') + '</small>'
+          : '<small class="scf-lv">원재료 없음 · 누르면 붙여 넣기</small>') + '</button>';
+    }).join('')
     + '</div></div>';
 }
 
