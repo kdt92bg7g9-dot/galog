@@ -184,8 +184,87 @@
         return '<div class="row" style="border-top:1px solid var(--u-hair);padding-top:10px;gap:12px"><span style="width:4px;align-self:stretch;border-radius:4px;background:' + c.c + '"></span><' + (e.cal ? 'button type="button" data-vcal="' + esc(e.cal) + '" aria-label="' + esc(e.t) + ' 자세히 · 공간 옮기기" style="border:0;background:none;padding:0;text-align:left;cursor:pointer;color:inherit;font:inherit;' : 'span style="') + 'flex:1;display:flex;flex-direction:column;gap:2px;min-width:0"><b style="font-size:15px">' + esc(e.t) + '</b><span class="sub">' + esc(e.when) + ' · <b style="color:' + c.c + '">' + esc((e.spid && spById(e.spid) && spById(e.spid).name !== c.name ? spById(e.spid).name : c.name) + ' · ' + e.k) + '</b>' + (e.cal ? ' · 옮기기 ›' : '') + '</span></' + (e.cal ? 'button' : 'span') + '>'
           + (e.cal ? '<button type="button" class="tag" data-delcal="' + e.cal + '" style="border:0;cursor:pointer;min-height:36px;padding:0 12px;color:var(--u-err);background:var(--u-soft)">삭제</button>' : e.plan ? '<button type="button" class="tag" data-plan="' + e.plan + '" style="border:0;cursor:pointer;min-height:36px;padding:0 12px;color:' + c.c + ';background:' + c.s + '">열기</button>' : e.give ? '<button type="button" class="tag" data-give="1" style="border:0;cursor:pointer;min-height:36px;padding:0 12px;color:' + c.c + ';background:' + c.s + '">열기</button>' : '') + '</div>'; }).join('')
         : '<span class="sub">선택한 공간에는 이날 일정이 없습니다.</span>') + '</div>'
-      + '<button type="button" class="btn" data-newcal="1">+ 일정 추가</button><div class="note"><span>일정 · 주고받은 돈 · 계획 · 고정비 결제일을 모아 보여 줍니다.</span></div>' + errNote(['cal', 'env', 'proj']);
+      + '<button type="button" class="btn" data-newcal="1">+ 일정 추가</button><button type="button" class="btn ghost" data-lockcal="1" data-ds-new="2026-11-27">잠금 화면 달력 만들기</button><div class="note"><span>일정 · 주고받은 돈 · 계획 · 고정비 결제일을 모아 보여 줍니다.</span></div>' + errNote(['cal', 'env', 'proj']);
   }
+  /* 잠금 화면 달력(2026-11-27 대표 「아이폰 · 갤럭시 잠금 화면에 이런 달력」): 이번 달 작은 달력 · 다가오는 일정 · 올해 지난 정도 · 4주 달력을 한 장의 그림으로 이 기기에서 그립니다.
+     · 위쪽 약 4분의 1은 휴대폰 시계 자리로 비워 둡니다. 그림은 이 기기에서만 만들고 서버로 보내지 않습니다 — 저장 · 배경화면 설정은 이용자가 합니다.
+     · 잠금 화면은 누구나 볼 수 있어, 돈이 오가는 일정(주고받은 돈 · 고정비 · 할부)은 기본으로 넣지 않고, 「점만」을 고르면 일정 이름 대신 색 점만 그립니다. */
+  var LK = { th: 'dark', nm: 1, money: 0 };
+  try { var lk0 = JSON.parse(localStorage.getItem('semteo.lockcal') || 'null'); if (lk0) LK = Object.assign(LK, lk0); } catch (e) {}
+  function lkEvents() {
+    var MONEY = { '일정': 0, '할 일': 0, '계획': 0 };
+    return events().filter(function (e) { return C.on[e.sp] !== false && e.d && (LK.money || (e.k in MONEY)); });
+  }
+  function lkDraw() {
+    var cv = document.createElement('canvas'), dpr = window.devicePixelRatio || 2, sw = screen.width || 390, shh = screen.height || 844;
+    if (sw > shh) { var tt = sw; sw = shh; shh = tt; }
+    var r = shh / sw; if (!(r > 1.5 && r < 2.4)) r = 2.165;
+    var W = Math.min(1290, Math.max(1080, Math.round(sw * dpr))), H = Math.round(W * r), u = W / 390, L = 390, Hl = H / u;
+    cv.width = W; cv.height = H; var g = cv.getContext('2d'); g.scale(u, u);
+    var cs = getComputedStyle(document.documentElement), col = function (v, d) { var x = (cs.getPropertyValue(v) || '').trim(); return x || d; };
+    var dark = LK.th === 'dark', BG = dark ? '#2B2622' : '#F3EEE3', INK = dark ? '#F3EEE3' : '#2B2622', MID = dark ? 'rgba(243,238,227,.62)' : 'rgba(43,38,34,.58)', CARD = dark ? 'rgba(255,255,255,.08)' : 'rgba(255,255,255,.72)', LINE = dark ? 'rgba(255,255,255,.12)' : 'rgba(43,38,34,.10)';
+    var ACC = col('--u-acc', '#A8432F'), SC = { me: col('--s-me', '#A8432F'), fam: col('--s-fam', '#3C5A73'), store: col('--s-store', '#5F6E1E') };
+    var F = '"Pretendard Variable",Pretendard,"Apple SD Gothic Neo",system-ui,sans-serif';
+    var gr = g.createLinearGradient(0, 0, 0, Hl); gr.addColorStop(0, BG); gr.addColorStop(1, dark ? '#1E1A17' : '#EAE3D4'); g.fillStyle = gr; g.fillRect(0, 0, L, Hl);
+    function rr(x, y, w, h, rad, fill) { g.beginPath(); g.moveTo(x + rad, y); g.arcTo(x + w, y, x + w, y + h, rad); g.arcTo(x + w, y + h, x, y + h, rad); g.arcTo(x, y + h, x, y, rad); g.arcTo(x, y, x + w, y, rad); g.closePath(); g.fillStyle = fill; g.fill(); }
+    function tx(s, x, y, size, color, wt, al, maxW) { g.font = (wt || 500) + ' ' + size + 'px ' + F; g.fillStyle = color; g.textAlign = al || 'left'; g.textBaseline = 'middle'; var o = String(s), t = o; if (maxW && g.measureText(t).width > maxW) { while (t.length > 1 && g.measureText(t + '…').width > maxW) t = t.slice(0, -1); t += '…'; } g.fillText(t, x, y); }
+    var ev = lkEvents(), byDay = {}; ev.forEach(function (e) { (byDay[e.d] = byDay[e.d] || []).push(e); });
+    var now = new Date(), LG = document.documentElement.lang || 'ko', WD = [0, 1, 2, 3, 4, 5, 6].map(function (i) { return new Date(2026, 0, 4 + i).toLocaleDateString(LG, { weekday: 'narrow' }); }), MD = function (d) { return d.toLocaleDateString(LG, { month: 'short', day: 'numeric' }); }, pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
+    var y0 = Math.round(Hl * 0.27), M = 14, CW = L - M * 2;
+    /* ① 이번 달 작은 달력 + 다가오는 일정 */
+    var h1 = 132; rr(M, y0, CW, h1, 22, CARD);
+    var mx = M + 14, my = y0 + 18, cw = 23, rh = 17, f1 = new Date(now.getFullYear(), now.getMonth(), 1), pd = f1.getDay(), nd = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    tx(now.toLocaleDateString(LG, { month: 'long' }), mx, my, 12, INK, 800);
+    for (var i = 0; i < 7; i++) tx(WD[i], mx + i * cw + 8, my + 18, 8.5, i === 0 ? ACC : MID, 600, 'center');
+    for (var d = 1; d <= nd; d++) { var ix = (pd + d - 1), cx = mx + (ix % 7) * cw + 8, cy = my + 34 + Math.floor(ix / 7) * rh * .82; var isT = d === now.getDate();
+      if (isT) { g.beginPath(); g.arc(cx, cy, 7.5, 0, Math.PI * 2); g.fillStyle = ACC; g.fill(); }
+      tx(d, cx, cy, 9, isT ? '#fff' : INK, isT ? 800 : 500, 'center');
+      if (!isT && byDay[dk(new Date(now.getFullYear(), now.getMonth(), d))]) { g.beginPath(); g.arc(cx, cy + 6.5, 1.3, 0, Math.PI * 2); g.fillStyle = ACC; g.fill(); } }
+    var tx0 = M + CW * 0.52, today = dk(now), up = ev.filter(function (e) { return e.d >= today; }).sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; }).slice(0, 5);
+    tx('다가오는 일정', tx0, my, 12, INK, 800);
+    if (!up.length) tx('예정된 일정이 없습니다', tx0, my + 26, 10.5, MID, 500);
+    up.forEach(function (e, k) { var yy = my + 24 + k * 20; g.beginPath(); g.arc(tx0 + 4, yy, 4, 0, Math.PI * 2); g.fillStyle = SC[e.sp] || ACC; g.fill();
+      tx(LK.nm ? e.t : '일정', tx0 + 14, yy, 10.5, INK, 600, 'left', CW * 0.30); tx(+e.d.slice(5, 7) + '/' + +e.d.slice(8, 10), M + CW - 14, yy, 10, MID, 600, 'right'); });
+    /* ② 올해 지난 정도 */
+    var y2 = y0 + h1 + 10, h2 = 62; rr(M, y2, CW, h2, 22, CARD);
+    var ys = new Date(now.getFullYear(), 0, 1), ye = new Date(now.getFullYear() + 1, 0, 1), pr = (now - ys) / (ye - ys), pc = Math.floor(pr * 100), left = Math.ceil((ye - now) / 864e5);
+    tx(now.getFullYear(), M + 16, y2 + 18, 17, INK, 800); tx(pc + '%', M + CW - 16, y2 + 18, 17, INK, 800, 'right');
+    rr(M + 16, y2 + 32, CW - 32, 5, 2.5, LINE); rr(M + 16, y2 + 32, Math.max(5, (CW - 32) * pr), 5, 2.5, ACC);
+    tx(pc + '%가 지났습니다', M + 16, y2 + 49, 9.5, MID, 500); tx(left + '일 남음', M + CW - 16, y2 + 49, 9.5, MID, 500, 'right');
+    /* ③ 4주 달력(이번 주 일요일부터) */
+    var y3 = y2 + h2 + 10, h3 = Math.min(300, Hl * 0.905 - y3); rr(M, y3, CW, h3, 22, CARD);
+    var s0 = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay()), s1 = new Date(s0.getFullYear(), s0.getMonth(), s0.getDate() + 27);
+    tx(MD(s0) + ' – ' + MD(s1), M + 16, y3 + 18, 12.5, INK, 800);
+    var gx = M + 8, gw = (CW - 16) / 7, gy = y3 + 36, rH = (h3 - 46) / 4;
+    for (i = 0; i < 7; i++) tx(WD[i], gx + gw * i + gw / 2, gy, 8.5, i === 0 ? ACC : MID, 600, 'center');
+    for (var w = 0; w < 4; w++) { var ry = gy + 10 + w * rH; g.fillStyle = LINE; g.fillRect(gx, ry, CW - 16, 0.6);
+      for (i = 0; i < 7; i++) { var dd = new Date(s0.getFullYear(), s0.getMonth(), s0.getDate() + w * 7 + i), key = dk(dd), cx2 = gx + gw * i, isT2 = key === today, list = byDay[key] || [];
+        if (isT2) { g.beginPath(); g.arc(cx2 + gw / 2, ry + 11, 8, 0, Math.PI * 2); g.fillStyle = ACC; g.fill(); }
+        tx(dd.getDate(), cx2 + gw / 2, ry + 11, 9.5, isT2 ? '#fff' : (i === 0 ? ACC : INK), isT2 ? 800 : 600, 'center');
+        if (LK.nm) { var fit = Math.max(1, Math.floor((rH - 24) / 12)); list.slice(0, list.length > fit ? fit - 1 : fit).forEach(function (e, k) { var cy3 = ry + 22 + k * 12; rr(cx2 + 1.5, cy3, gw - 3, 10.5, 3, SC[e.sp] || ACC); tx(e.t, cx2 + 3.5, cy3 + 5.4, 7, '#fff', 600, 'left', gw - 6); });
+          if (list.length > fit) tx('+' + (list.length - fit + 1), cx2 + gw / 2, ry + 22 + (fit - 1) * 12 + 5, 7.5, MID, 700, 'center'); }
+        else list.slice(0, 4).forEach(function (e, k) { g.beginPath(); g.arc(cx2 + gw / 2 - 9 + k * 6, ry + 24, 2.2, 0, Math.PI * 2); g.fillStyle = SC[e.sp] || ACC; g.fill(); }); } }
+    return cv;
+  }
+  function lockOpen() {
+    var cv = lkDraw(), url = cv.toDataURL('image/jpeg', 0.92);
+    var seg = function (k, a, b, la, lb) { return '<div class="segx" role="group" style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' + [[a, la], [b, lb]].map(function (x) { var on = LK[k] === x[0]; return '<button type="button" class="pill' + (on ? ' on' : '') + '" data-lkset="' + k + '" data-v="' + x[0] + '" aria-pressed="' + on + '" style="justify-content:center;min-height:44px">' + x[1] + '</button>'; }).join('') + '</div>'; };
+    openSheet('<span class="grip"></span><div class="sh-h"><b>잠금 화면 달력</b>' + XB + '</div>'
+      + '<div style="display:flex;justify-content:center"><img src="' + url + '" alt="잠금 화면 달력 미리 보기" style="width:min(62vw,240px);border-radius:22px;box-shadow:0 10px 30px -12px rgba(0,0,0,.35)"></div>'
+      + seg('th', 'dark', 'light', '어둡게', '밝게') + seg('nm', 1, 0, '일정 이름', '점만')
+      + '<label class="ck" style="align-self:flex-start"><input type="checkbox" data-lkmoney="1"' + (LK.money ? ' checked' : '') + '> 돈이 오가는 일정도 넣기</label>'
+      + '<span class="sub">잠금 화면은 누구나 볼 수 있습니다. 넣을 내용을 확인하시길 바랍니다. <details class="dsq"><summary aria-label="설명 보기">?</summary><div>그림을 사진에 저장한 뒤 배경화면으로 설정합니다. 아이폰: 사진 앱에서 그림 → 공유 → 「배경화면으로 사용」. 갤럭시: 갤러리에서 그림 → 더보기 → 「배경화면으로 설정」 → 「잠금 화면」. 위쪽은 시계 자리로 비워 두었습니다. 일정이 바뀌면 다시 만들어 저장하시길 바랍니다. 그림은 이 기기에서만 만들고 서버로 보내지 않습니다.</div></details></span>'
+      + '<button type="button" class="btn" data-lksave="1">그림 저장</button>');
+  }
+  function lockSave() {
+    var cv = lkDraw(), nm = 'galog-lockscreen-' + TODAY + '.png';
+    cv.toBlob(function (b) {
+      if (!b) { toast('그림을 만들지 못했습니다'); return; }
+      try { var f = new File([b], nm, { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f] }).catch(function () {}); return; } } catch (e) {}
+      var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = nm; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 800); toast('그림을 저장했습니다');
+    }, 'image/png');
+  }
+  function lockSet(k, v) { LK[k] = v; try { localStorage.setItem('semteo.lockcal', JSON.stringify(LK)); } catch (e) {} lockOpen(); }
   function memAv(t) { return '<span style="width:38px;height:38px;border-radius:50%;background:var(--sp-soft);color:var(--sp);font-weight:800;display:flex;align-items:center;justify-content:center;flex:none">' + esc(t) + '</span>'; }
   /* 리디자인(2026-11-25 — 시안 「설정」): 맨 위 2칸 그림 카드 — 누르면 그 설정 창(예전 동작 그대로) */
   function setTiles(k) {

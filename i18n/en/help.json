@@ -1282,5 +1282,12 @@
  "결과": "Result",
  "보상 · 연습 횟수 · 장소 · 메모(선택)": "Reward · reps · place · note (optional)",
  "목록에 없는 훈련 — 아래 칸에 이름을 직접 적으면 따로 묶입니다.": "Skill not in the list — type its name in the box below and it gets its own group.",
- "잘못 남긴 기록 — 목록에서 그 줄을 누르고 「삭제」를 두 번 누릅니다.": "Logged by mistake — tap that row and tap “Delete” twice."
+ "잘못 남긴 기록 — 목록에서 그 줄을 누르고 「삭제」를 두 번 누릅니다.": "Logged by mistake — tap that row and tap “Delete” twice.",
+ "잠금 화면 달력": "Lock screen calendar",
+ "이번 달 달력 · 다가오는 일정 · 올해 지난 정도 · 4주 일정을 휴대폰 잠금 화면용 그림 한 장으로 만듭니다. 그림은 이 기기에서만 만듭니다.": "Turns this month's calendar, upcoming events, how much of the year has passed and the next 4 weeks into one image for your phone's lock screen. The image is made only on this device.",
+ "「캘린더」 아래 「잠금 화면 달력 만들기」를 누릅니다.": "Under “Calendar”, tap “Make a lock screen calendar”.",
+ "「어둡게」 · 「밝게」와 「일정 이름」 · 「점만」을 고릅니다.": "Choose “Dark” or “Light” and “Event names” or “Dots only”.",
+ "「그림 저장」을 누른 뒤 사진에서 배경화면으로 설정합니다.": "Tap “Save image”, then set it as your wallpaper from your photos.",
+ "일정이 바뀌었는데 그림이 그대로 — 그림은 저장한 때의 일정입니다. 다시 만들어 저장하시길 바랍니다.": "Events changed but the image did not — the image shows events as of when you saved it. Please make and save it again.",
+ "잠금 화면에 보이기 싫은 일정 — 「점만」을 고르면 이름 대신 색 점만 보입니다.": "Events you do not want on the lock screen — choose “Dots only” to show colored dots instead of names."
 }

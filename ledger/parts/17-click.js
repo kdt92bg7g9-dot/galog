@@ -267,6 +267,9 @@
     if (b.hasAttribute('data-eplan')) return editPlan(b.getAttribute('data-eplan'));
     if (b.hasAttribute('data-planstatus')) return planStatus(b.getAttribute('data-planstatus'));
     if (b.hasAttribute('data-newcal')) return newCal();
+    if (b.hasAttribute('data-lockcal')) return lockOpen();
+    if (b.hasAttribute('data-lksave')) return lockSave();
+    if (b.hasAttribute('data-lkset')) { var lv = b.getAttribute('data-v'); return lockSet(b.getAttribute('data-lkset'), /^\d+$/.test(lv) ? +lv : lv); }
     if (b.hasAttribute('data-vcal')) return viewCal(b.getAttribute('data-vcal'));
     if (b.hasAttribute('data-calsp')) { var cid = S.edit, sid = b.getAttribute('data-calsp'); b.disabled = true; calMove(cid, sid).then(function () { var cc = X.cal.filter(function (x) { return x.id === cid; })[0]; if (cc && C.on) C.on[calSpace(cc)] = true; closeSheet(); toast(spName(sid) + ' 공간의 일정으로 옮겼습니다'); render(); }).catch(function () { b.disabled = false; toast('옮기지 못했습니다. 잠시 뒤 다시 시도해 주시길 바랍니다'); }); return; }
     if (b.hasAttribute('data-newcalsp')) { $('fCalSp').value = b.getAttribute('data-newcalsp'); [].forEach.call(b.parentNode.children, function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); return; }
@@ -312,6 +315,7 @@
   document.addEventListener('paste', function (e) { if (e.target && e.target.id === 'bkText') setTimeout(function () { if (val('bkText')) bulkCheck(); }, 60); });
   document.addEventListener('change', function (e) {
     var t = e.target;
+    if (t.hasAttribute && t.hasAttribute('data-lkmoney')) { lockSet('money', t.checked ? 1 : 0); return; }
     if (t.id === 'bkFile' && t.files && t.files[0]) { var f0 = t.files[0]; t.value = ''; f0.text().then(function (tx) { $('bkText').value = tx; bulkCheck(); }); return; }
     if (t.id === 'photoIn' && t.files && t.files[0]) {
       if (!/^image\//.test(t.files[0].type)) return toast('그림 파일만 고를 수 있습니다');

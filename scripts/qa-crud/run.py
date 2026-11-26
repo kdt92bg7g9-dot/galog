@@ -989,7 +989,21 @@ def pet_trash(pg):
     pg.evaluate("() => document.querySelector('[data-ptr=clear]').click()"); pg.wait_for_timeout(400)
     ok(S, '두 번 → 비움', pg.evaluate("() => PetTrash.count() === 0"))
 
-RUN = {'ledger': ledger, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_train': pet_train, 'pet_trash': pet_trash, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget}
+def ledger_lock(pg):
+    # 잠금 화면 달력(2026-11-27): 캘린더 → 그림 미리 보기 · 어둡게/밝게 · 이름/점만 · 돈 일정 기본 제외 · 저장 단추(그림은 기기에서만)
+    S = '장부-잠금화면'
+    pg.goto('https://galog.kr/ledger/?go=cal', wait_until='commit'); pg.wait_for_timeout(5000); clean(pg)
+    ok(S, '캘린더에 「잠금 화면 달력 만들기」', pg.evaluate("() => !!document.querySelector('[data-lockcal]')"))
+    pg.evaluate("() => { localStorage.removeItem('semteo.lockcal'); document.querySelector('[data-lockcal]').click(); }"); pg.wait_for_timeout(800)
+    ok(S, '미리 보기 그림(세로)', pg.evaluate("() => { var i = document.querySelector('#sheet img'); return !!i && /^data:image/.test(i.src) && i.naturalHeight > i.naturalWidth * 1.6; }"))
+    ok(S, '돈 일정은 기본으로 안 넣음', pg.evaluate("() => !document.querySelector('[data-lkmoney]').checked"))
+    a = pg.evaluate("() => document.querySelector('#sheet img').src.length")
+    pg.evaluate("() => document.querySelector('[data-lkset=nm][data-v=\"0\"]').click()"); pg.wait_for_timeout(600)
+    ok(S, '「점만」 → 그림 바뀜 · 기억', pg.evaluate("() => JSON.parse(localStorage.getItem('semteo.lockcal')).nm === 0") and pg.evaluate("() => document.querySelector('#sheet img').src.length") != a)
+    pg.evaluate("() => document.querySelector('[data-lkset=th][data-v=light]').click()"); pg.wait_for_timeout(600)
+    ok(S, '「밝게」 기억 · 저장 단추', pg.evaluate("() => JSON.parse(localStorage.getItem('semteo.lockcal')).th === 'light' && !!document.querySelector('[data-lksave]')"))
+
+RUN = {'ledger': ledger, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_train': pet_train, 'pet_trash': pet_trash, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget}
 FX_INIT = "\ntry { localStorage.setItem('ds.fx.v1', JSON.stringify({ cur: 'CHF', skip: 1 })); localStorage.setItem('ds.fx.rates.v1', JSON.stringify({ krw: { CHF: 1600 }, date: '2026-11-24', at: Date.now() })); } catch (e) {}"
 if __name__ == '__main__':
     which = sys.argv[1:] or list(RUN)

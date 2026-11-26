@@ -2595,5 +2595,21 @@
  "오늘 할 일 ": "To-do today: ",
  "<div class=\"ds-ipm\"><div class=\"ds-ipr\" role=\"group\" aria-label=\"기록 메뉴\">": "<div class=\"ds-ipm\"><div class=\"ds-ipr\" role=\"group\" aria-label=\"Records menu\">",
  "<span class=\"gl-ka\">家</span><span class=\"gl-bar\">|</span><span class=\"gl-nm\">장부</span><span class=\"gl-dot\">.</span>": "<span class=\"gl-ka\">家</span><span class=\"gl-bar\">|</span><span class=\"gl-nm\">Ledger</span><span class=\"gl-dot\">.</span>",
- "언어 바꾸기 · Language": "Language"
+ "언어 바꾸기 · Language": "Language",
+ "<button type=\"button\" class=\"btn\" data-newcal=\"1\">+ 일정 추가</button><button type=\"button\" class=\"btn ghost\" data-lockcal=\"1\" data-ds-new=\"2026-11-27\">잠금 화면 달력 만들기</button><div class=\"note\"><span>일정 · 주고받은 돈 · 계획 · 고정비 결제일을 모아 보여 줍니다.</span></div>": "<button type=\"button\" class=\"btn\" data-newcal=\"1\">+ Add event</button><button type=\"button\" class=\"btn ghost\" data-lockcal=\"1\" data-ds-new=\"2026-11-27\">Make a lock screen calendar</button><div class=\"note\"><span>Shows events, money given and received, plans and fixed-cost payment days together.</span></div>",
+ "다가오는 일정": "Coming up",
+ "예정된 일정이 없습니다": "No upcoming events",
+ "%가 지났습니다": "% of the year has passed",
+ "일 남음": " days left",
+ "일 – ": " – ",
+ "<span class=\"grip\"></span><div class=\"sh-h\"><b>잠금 화면 달력</b>": "<span class=\"grip\"></span><div class=\"sh-h\"><b>Lock screen calendar</b>",
+ "\" alt=\"잠금 화면 달력 미리 보기\" style=\"width:min(62vw,240px);border-radius:22px;box-shadow:0 10px 30px -12px rgba(0,0,0,.35)\"></div>": "\" alt=\"Lock screen calendar preview\" style=\"width:min(62vw,240px);border-radius:22px;box-shadow:0 10px 30px -12px rgba(0,0,0,.35)\"></div>",
+ "일정 이름": "Event names",
+ "점만": "Dots only",
+ "> 돈이 오가는 일정도 넣기</label>": "> Include money-related events</label>",
+ "잠금 화면은 누구나 볼 수 있습니다. 넣을 내용을 확인하시길 바랍니다.": "Anyone can see your lock screen. Please check what will be shown.",
+ "그림을 사진에 저장한 뒤 배경화면으로 설정합니다. 아이폰: 사진 앱에서 그림 → 공유 → 「배경화면으로 사용」. 갤럭시: 갤러리에서 그림 → 더보기 → 「배경화면으로 설정」 → 「잠금 화면」. 위쪽은 시계 자리로 비워 두었습니다. 일정이 바뀌면 다시 만들어 저장하시길 바랍니다. 그림은 이 기기에서만 만들고 서버로 보내지 않습니다.": "Save the image to your photos, then set it as your wallpaper. iPhone: open the image in Photos → Share → “Use as Wallpaper”. Galaxy: open it in Gallery → More → “Set as wallpaper” → “Lock screen”. The top is left empty for the clock. When your events change, make and save it again. The image is made only on this device and never sent to the server.",
+ "<button type=\"button\" class=\"btn\" data-lksave=\"1\">그림 저장</button>": "<button type=\"button\" class=\"btn\" data-lksave=\"1\">Save image</button>",
+ "그림을 만들지 못했습니다": "Could not make the image",
+ "그림을 저장했습니다": "Image saved"
 }
