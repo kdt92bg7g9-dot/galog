@@ -1,3 +1,8 @@
+## v3.53.543 — Today tailored to your family · Edit home (2026-11-27)
+
+- The first time you open Today, we ask who you care for (partner, child, pet, parents, grandchildren) and feature those services at the top.
+- Change it anytime from Family setup at the bottom of Today, and use Edit home to show, hide or move cards.
+
 ## v3.53.542 — Parents: one-line entry, bulk import, medication reminders (2026-11-27)
 
 - The Parents screen now has one-line entry. Type "BP 130/85", "took morning meds" or "clinic tomorrow 2 PM" to open a pre-filled form. It also works from the Today screen.

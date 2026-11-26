@@ -1471,5 +1471,12 @@
  "기록할 종류를 누릅니다. 처음이면 부모님을 먼저 추가합니다.": "Tap the type to log. The first time, add a parent first.",
  "돌봄 · 부모님": "Care · Parents",
  "기록은 이 기기에만 저장됩니다. 「파일로 내려받기」로 정기적으로 백업하시길 바랍니다.": "Records are saved only on this device. Please back up regularly with Download as a file.",
- "기록은 이 기기에만 저장되므로, 정기적으로 파일로 내려받아 두고 다른 기기에서는 「파일 고르기」로 불러옵니다.": "Records are saved only on this device, so download a file regularly and import it on another device with Choose file."
+ "기록은 이 기기에만 저장되므로, 정기적으로 파일로 내려받아 두고 다른 기기에서는 「파일 고르기」로 불러옵니다.": "Records are saved only on this device, so download a file regularly and import it on another device with Choose file.",
+ "우리 가족 구성 · 홈 편집": "Family setup · Edit home",
+ "누구를 돌보는지 고르면 「오늘」 맨 위에 그 서비스를 크게, 나머지는 작은 줄로 보여 드리고 카드 순서도 맞춥니다. 「홈 편집」으로 카드를 직접 켜고 끄고 옮깁니다.": "Choose who you care for and we'll show those services large at the top of Today, the rest in a small row, and arrange the cards to match. Use Edit home to show, hide or move cards yourself.",
+ "「오늘」 맨 아래 「우리 가족 구성」을 누릅니다.": "Tap \"Family setup\" at the bottom of Today.",
+ "해당하는 것을 모두 고릅니다.": "Choose all that apply.",
+ "「이대로 홈 구성」을 누릅니다.": "Tap \"Set up my home\".",
+ "카드를 직접 바꾸려면 「홈 편집」을 누릅니다.": "To change cards yourself, tap \"Edit home\".",
+ "처음 「오늘」에 들어오면 한 번 여쭙니다. 기록은 바뀌지 않으며, 설정은 이 기기에 저장됩니다.": "We ask once the first time you open Today. Your records don't change, and the setting is saved on this device."
 }

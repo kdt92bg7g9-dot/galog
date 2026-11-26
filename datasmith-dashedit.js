@@ -8,17 +8,22 @@
   var P = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '');
   var SVC = /^\/(ledger|semteo)(\/|$)/.test(P) ? 'ledger' : /^\/(pet|care\/pet)(\/|$)/.test(P) ? 'pet' : /^\/(baby|care\/baby)(\/|$)/.test(P) ? 'baby' : '';
   if (!SVC) return;
-  var KEY = 'ds.dashedit.' + SVC, INTRO = 'ds.dashedit.intro.' + SVC;
+  /* 「오늘」(살림 화면의 홈)도 같은 편집(2026-11-27 대표 「홈 화면도 다른 서비스 대시보드 편집처럼」) — 저장 칸은 ds.dashedit.home */
+  function home() { var v = document.getElementById('view'); return SVC === 'ledger' && !!v && v.getAttribute('data-ldv') === 'glance'; }
+  function K() { return 'ds.dashedit.' + (home() ? 'home' : SVC); }
+  var KEY = '', INTRO = '';
+  function keys() { KEY = K(); INTRO = 'ds.dashedit.intro.' + (home() ? 'home' : SVC); }
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
-  function cfg() { try { var c = JSON.parse(ls(KEY) || 'null'); return c && typeof c === 'object' ? { order: c.order || [], hide: c.hide || [] } : { order: [], hide: [] }; } catch (e) { return { order: [], hide: [] }; } }
-  function save(c) { ls(KEY, c ? JSON.stringify(c) : null); }
+  function cfg() { keys(); try { var c = JSON.parse(ls(KEY) || 'null'); return c && typeof c === 'object' ? { order: c.order || [], hide: c.hide || [] } : { order: [], hide: [] }; } catch (e) { return { order: [], hide: [] }; } }
+  function save(c) { keys(); ls(KEY, c ? JSON.stringify(c) : null); }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function isDash() {
+    if (home()) return true;
     if (SVC === 'ledger') { var t = document.querySelector('#tabs [data-tab="dash"]'), tabs = document.getElementById('tabs'); return !!(window.S && S.view === 'dash') || (!!t && t.classList.contains('on') && !!tabs && !tabs.hidden); }
     if (SVC === 'pet') return !!(window.S && S.route === 'today');
     var b = document.querySelector('#tabs [data-tab="dash"]'); return !!(b && b.classList.contains('on'));
   }
-  var FIXED = '#ds-qa-slot,.dsdf-bar,.gpc,.quick,.qhead,.qgh,.sf-qh,.sf-do,.bb-quick,.page-head,.gr-edit-wrap,#gde-intro,.ph-right,.sf-home-actions,script,style';
+  var FIXED = '.gl-svc,.gl-svc-lo,.gl-h,#hp-ask,#ds-qa-slot,.dsdf-bar,.gpc,.quick,.qhead,.qgh,.sf-qh,.sf-do,.bb-quick,.page-head,.gr-edit-wrap,#gde-intro,.ph-right,.sf-home-actions,script,style';
   function txt(n) { if (!n) return ''; var c = n.cloneNode(true); [].forEach.call(c.querySelectorAll('details,summary,.dsq,small,.sub,svg,[aria-hidden="true"]'), function (x) { x.remove(); }); return (c.textContent || '').replace(/\?/g, '').replace(/\s+/g, ' ').trim(); }
   function label(el) {
     var f = el.getAttribute('data-fold-label') || (el.querySelector('[data-fold-label]') && el.querySelector('[data-fold-label]').getAttribute('data-fold-label'));
@@ -47,15 +52,17 @@
         var same = sorted.every(function (o, i) { return o === L[i]; });
         if (!same) { var frag = document.createDocumentFragment(); sorted.forEach(function (o) { frag.appendChild(o.el); }); if (anchorPrev && anchorPrev.parentNode === b) b.insertBefore(frag, anchorPrev.nextSibling); else b.insertBefore(frag, b.firstChild); }
       }
+      var f0 = document.getElementById('gde-foot'); if (f0 && f0.getAttribute('data-home') !== String(home())) { f0.remove(); }
       if (!document.getElementById('gde-foot')) {
-        var f = document.createElement('div'); f.id = 'gde-foot'; f.className = 'gr-edit-wrap'; f.setAttribute('data-no-report', '');
-        f.innerHTML = '<button type="button" class="gr-edit" data-gde-open="1" data-ds-new="2026-11-25"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>대시보드 편집' + (hid.length ? ' · 숨긴 카드 ' + hid.length + '개' : '') + '</button>';
+        var f = document.createElement('div'); f.id = 'gde-foot'; f.className = 'gr-edit-wrap'; f.setAttribute('data-home', String(home())); f.setAttribute('data-no-report', '');
+        f.innerHTML = (home() ? '<button type="button" class="gr-edit" data-hp-open="1" data-ds-new="2026-11-27"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 19c.8-3 3.2-5 6-5s5.2 2 6 5M14.5 14.5c2.3-.3 4.6 1.2 5.5 4"/></svg>우리 가족 구성</button>' : '') + '<button type="button" class="gr-edit" data-gde-open="1" data-ds-new="2026-11-25"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>' + (home() ? '홈 편집' : '대시보드 편집') + (hid.length ? ' · 숨긴 카드 ' + hid.length + '개' : '') + '</button>';
         b.appendChild(f);
       } else if (document.getElementById('gde-foot').parentNode !== b || document.getElementById('gde-foot').nextElementSibling) b.appendChild(document.getElementById('gde-foot'));
       intro(b);
     } finally { busy = false; }
   }
   function intro(b) {
+    keys(); if (home()) return;   /* 홈은 처음 「누구를 돌보시나요?」(datasmith-homeprof.js)가 안내를 대신함 */
     if (ls(INTRO) || document.getElementById('gde-intro') || document.querySelector('.sheet-wrap:not([hidden]),#dsq-ed,#gde-ed')) return;
     var slot = b.querySelector('#ds-qa-slot'); if (!slot) return;
     var d = document.createElement('div'); d.id = 'gde-intro'; d.className = 'gde-intro'; d.setAttribute('role', 'status'); d.setAttribute('data-no-report', '');
@@ -67,9 +74,9 @@
     var ord = c.order.filter(function (k) { return keys.indexOf(k) >= 0; }); keys.forEach(function (k) { if (ord.indexOf(k) < 0) ord.push(k); });
     var hid = c.hide.slice();
     var old = document.getElementById('gde-ed'); if (old) old.remove();
-    var w = document.createElement('div'); w.id = 'gde-ed'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', '대시보드 편집');
+    var w = document.createElement('div'); w.id = 'gde-ed'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', home() ? '홈 편집' : '대시보드 편집');
     function draw() {
-      w.innerHTML = '<div class="gde-bg" data-gde-x="1"></div><div class="gde-card"><div class="gde-h"><b>대시보드 편집</b><button type="button" class="gde-x" data-gde-x="1" aria-label="닫기">✕</button></div>'
+      w.innerHTML = '<div class="gde-bg" data-gde-x="1"></div><div class="gde-card"><div class="gde-h"><b>' + (home() ? '홈 편집' : '대시보드 편집') + '</b><button type="button" class="gde-x" data-gde-x="1" aria-label="닫기">✕</button></div>'
         + '<p class="gde-s">줄을 꾹 누른 채 위아래로 옮겨 순서를 바꿉니다. 카드를 숨겨도 기록은 그대로이며, 이 기기에 저장됩니다.</p><div class="gde-list">'
         + ord.map(function (k, i) { var on = hid.indexOf(k) < 0;
           return '<div class="gde-row' + (on ? '' : ' off') + '" data-gk="' + esc(k) + '"><button type="button" class="gde-sw" role="switch" aria-checked="' + on + '" data-gde-tg="' + esc(k) + '" aria-label="' + esc(k) + (on ? ' 숨기기' : ' 보이기') + '"><i></i></button><span>' + esc(k) + '</span>'
@@ -116,7 +123,8 @@
   function restore() {
     var f = document.getElementById('gde-foot'); if (f) f.remove();
     try {
-      if (SVC === 'pet' && typeof window.render === 'function') window.render();
+      if (home() && window.DS_LEDGER_RERENDER) window.DS_LEDGER_RERENDER();
+      else if (SVC === 'pet' && typeof window.render === 'function') window.render();
       else { var q = SVC === 'ledger' ? (document.querySelector('#tabs:not([hidden]) [data-tab="dash"]') || document.querySelector('.spmode [data-sp].on, .spmode [aria-selected="true"]')) : document.querySelector('#tabs [data-tab="dash"]'); if (q) q.click(); }
     } catch (e) {}
     var b = box(); if (b) [].forEach.call(b.querySelectorAll('[data-gde-hidden]'), function (el) { el.removeAttribute('data-gde-hidden'); el.style.display = ''; });
@@ -131,5 +139,5 @@
   function sched() { clearTimeout(tmr); tmr = setTimeout(apply, 60); }
   function start() { var b = box(); if (!b) return setTimeout(start, 400); new MutationObserver(function (m) { if (busy) return; if (m.some(function (r) { return r.target === b || r.target === document.body; })) sched(); }).observe(b, { childList: true }); sched(); setInterval(function () { if (!document.getElementById('gde-foot') && isDash()) apply(); }, 1500); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
-  window.DS_DASHEDIT = { apply: apply, editor: editor, cfg: cfg };
+  window.DS_DASHEDIT = { apply: apply, editor: editor, cfg: cfg, restore: restore, labels: function () { var b = box(); return b ? cards(b).map(function (o) { return o.k; }) : []; } };
 })();

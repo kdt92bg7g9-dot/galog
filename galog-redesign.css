@@ -344,3 +344,21 @@ html[lang=en] .spmode button,html[lang=en] .sf-petbar button{flex:1 0 auto;paddi
 
 /* 오늘 맨 위 서비스 칸 4개(반려동물 · 육아 · 부모님 · 살림, 2026-11-27) */
 .gl-svc:has(> button:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}.gl-svc:has(> button:nth-child(4)) button{padding:12px 10px;min-height:88px;gap:12px}.gl-svc:has(> button:nth-child(4)) b{font-size:14.5px;white-space:nowrap}
+
+/* 우리 가족 구성 · 강강약약(2026-11-27, datasmith-homeprof.js) */
+.gl-svc.gl-svc-n1{grid-template-columns:1fr}.gl-svc.gl-svc-n1 button{min-height:104px;flex-direction:row;align-items:center}.gl-svc.gl-svc-n1 b{font-size:20px}
+.gl-svc.gl-svc-n2{grid-template-columns:repeat(2,minmax(0,1fr))}.gl-svc.gl-svc-n2 button{min-height:104px}.gl-svc.gl-svc-n2 b{font-size:18px}
+.gl-svc-lo{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
+.gl-svc-lo span{font-size:12px;color:var(--u-mid);margin-right:2px}
+.gl-svc-lo button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--u-hair2);background:var(--u-surf);font-size:13px;font-weight:700;color:var(--u-ink2)}
+.gl-svc-lo button i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.gl-svc-lo button:focus-visible{outline:2px solid var(--u-ink);outline-offset:2px}
+#gde-ed.hp-ed .hp-list{display:flex;flex-direction:column;gap:8px}
+#gde-ed.hp-ed .hp-op{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border-radius:16px;border:1.5px solid var(--u-hair2);background:var(--u-bg);font:inherit;color:inherit;text-align:left;cursor:pointer;min-height:64px}
+#gde-ed.hp-ed .hp-op .ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--c)}#gde-ed.hp-ed .hp-op .ic svg{stroke:#fff}
+#gde-ed.hp-ed .hp-op .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}#gde-ed.hp-ed .hp-op .tx b{font-size:15.5px}#gde-ed.hp-ed .hp-op .tx small{font-size:12.5px;color:var(--u-mid)}
+#gde-ed.hp-ed .hp-op i{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--u-hair2);display:grid;place-items:center;font-style:normal;font-weight:800;color:#fff}
+#gde-ed.hp-ed .hp-op.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 8%,var(--u-surf))}#gde-ed.hp-ed .hp-op.on i{background:var(--c);border-color:var(--c)}
+#gde-ed.hp-ed .hp-ez{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px;font-weight:600}#gde-ed.hp-ed .hp-ez input{width:20px;height:20px;accent-color:var(--u-acc)}
+#gde-ed.hp-ed .gde-ok[disabled]{opacity:.45}
+.gl-wrap{display:flex;flex-direction:column;gap:14px}.gl-wrap>*{margin-top:0}

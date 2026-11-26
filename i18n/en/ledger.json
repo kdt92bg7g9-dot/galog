@@ -2917,5 +2917,11 @@
  "돌봄 · 부모님": "Care · Parents",
  "개까지 만들 수 있습니다. 「나」는 하나이고, 가족 · 모임 공간은 여러 개 둘 수 있습니다(예: 본가 · 독서 모임).": " spaces. There is one \"Me\", and you can have several Family and Group spaces (e.g. Parents' home, Book club).",
  " 새 사업 공간은 더 만들 수 없으며, 지금 있는 사업 공간과 기록은 그대로 쓰실 수 있습니다.": " New business spaces can no longer be created; your existing business spaces and records stay as they are.",
- "불러오는 중": "Loading"
+ "불러오는 중": "Loading",
+ "<div class=\"gl-svc-lo\"><span>다른 서비스</span>": "<div class=\"gl-svc-lo\"><span>Other services</span>",
+ "가족 소식": "Family news",
+ "돌봄 대상": "Care recipients",
+ "해야 할 일": "To do",
+ "이번 달 돌봄 비용": "Care costs this month",
+ "<div class=\"gl-wrap\" data-fold-label=\"달력\">": "<div class=\"gl-wrap\" data-fold-label=\"Calendar\">"
 }

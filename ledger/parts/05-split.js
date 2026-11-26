@@ -150,7 +150,12 @@
       { n: '육아', v: bf != null ? bf + '회 수유' : bn != null ? bn + '건' : '—', i: 'baby', c: '#8C4A5E', attrs: 'data-href="/baby/"' },
       { n: '오늘 일정', v: todayEv + '건', i: 'cal', c: '#5F6E1E', attrs: 'data-calday="' + TODAY + '"' }];
     /* 2026-11-25 대표 「한눈에 보기 = 홈」: 이름을 「홈」으로, 맨 위에 서비스 세 칸(홈 화면과 같은 서비스 색) */
-    var svc = '<div class="gl-svc">' + [['pet', '반려동물', '#3C5A73', 'paw', 'data-href="/pet/"'], ['baby', '육아', '#8C4A5E', 'baby', 'data-href="/baby/"'], ['senior', '부모님', '#5E7A4C', 'heart', 'data-href="/senior/" data-ds-new="2026-11-27"'], ['ledger', '살림', '#A8432F', 'card', 'data-sp="me"']].map(function (x) { return '<button type="button" ' + x[4] + ' style="--c:' + x[2] + '"><span class="ic">' + (window.GR ? GR.icon(x[3], 20) : '') + '</span><b>' + x[1] + '</b></button>'; }).join('') + '</div>';
+    /* 우리 가족 구성(2026-11-27 대표 「강강약약」, /datasmith-homeprof.js): 고른 서비스는 크게, 나머지는 아래 작은 줄로 — 차례는 늘 반려동물 → 육아 → 부모님 → 살림 */
+    var SV4 = [['pet', '반려동물', '#3C5A73', 'paw', 'data-href="/pet/"'], ['baby', '육아', '#8C4A5E', 'baby', 'data-href="/baby/"'], ['senior', '부모님', '#5E7A4C', 'heart', 'data-href="/senior/" data-ds-new="2026-11-27"'], ['ledger', '살림', '#A8432F', 'card', 'data-sp="me"']];
+    var FOC = null; try { FOC = window.DS_HOMEPROF ? DS_HOMEPROF.focus() : null; } catch (eF) { FOC = null; }
+    var svBtn = function (x) { return '<button type="button" ' + x[4] + ' style="--c:' + x[2] + '"><span class="ic">' + (window.GR ? GR.icon(x[3], 20) : '') + '</span><b>' + x[1] + '</b></button>'; };
+    var svc = '<div class="gl-svc' + (FOC ? ' gl-svc-n' + Object.keys(FOC).length : '') + '">' + SV4.filter(function (x) { return !FOC || FOC[x[0]]; }).map(svBtn).join('') + '</div>'
+      + (FOC ? '<div class="gl-svc-lo"><span>다른 서비스</span>' + SV4.filter(function (x) { return !FOC[x[0]]; }).map(function (x) { return '<button type="button" ' + x[4] + ' style="--c:' + x[2] + '"><i aria-hidden="true"></i>' + x[1] + '</button>'; }).join('') + '</div>' : '');
     var head = svc + '<div class="gl-h"><b>오늘</b><span class="sub">' + (+TODAY.slice(5, 7)) + '월 ' + (+TODAY.slice(8, 10)) + '일 · 돌봄 소식 · 할 일 · 건강 수첩</span></div>';
     /* 해야 할 일(2026-11-25 대표 「홈에 해야 할 일 같은 걸 보여 줘도 좋겠다」): 오늘 · 내일의 일정 · 결제일 · 계획 할 일 + 이 기기 알림 센터에 쌓인 반려동물 · 육아 · 장부 살펴볼 내용(안 읽은 것) */
     var tmr = dk(new Date(Date.now() + 864e5)), IK = { '일정': 'cal', '계획': 'spark', '할 일': 'note', '고정비': 'card' };
@@ -190,7 +195,9 @@
     var strip = ''; try { strip = FM && FM.careStrip ? FM.careStrip() : (window.GR ? GR.sum4(tiles) : ''); } catch (e) { strip = window.GR ? GR.sum4(tiles) : ''; }
     /* 우리 가족(2026-11-27 대표 「홈 기준으로 가족 공간 — 반려동물 · 아이 · 부모님 모두 함께」): 연결한 가족과 함께 쓰는 것 · 초대 — /datasmith-parent.js */
     var fc = ''; try { fc = window.DS_PARENT ? DS_PARENT.familyCard() : ''; } catch (e) { fc = ''; }
-    return head + (FM && FM.easy() ? FM.newsCard() : strip) + ql + todoCard + hc + fc + careCost() + yc + upcoming() + vCal();
+    /* 홈 편집(datasmith-dashedit.js — ds.dashedit.home)이 카드를 이름으로 찾도록 맨 앞 태그에 이름표를 붙임 */
+    var LB = function (h, n) { return h ? String(h).replace(/^(\s*<[a-zA-Z0-9]+)/, '$1 data-fold-label="' + n + '"') : ''; };
+    return head + ql + (FM && FM.easy() ? LB(FM.newsCard(), '가족 소식') : LB(strip, '돌봄 대상')) + LB(todoCard, '해야 할 일') + LB(hc, '가족 건강 수첩') + LB(fc, '우리 가족') + LB(careCost(), '이번 달 돌봄 비용') + LB(yc, '한 해 돌아보기') + LB(upcoming(), '다가오는 일') + '<div class="gl-wrap" data-fold-label="달력">' + vCal() + '</div>';
   }
   /* 이번 달 돌봄 비용(2026-11-27): 「나」 살림의 반려동물 · 육아 · 의료·건강 지출 합계와 이번 달 지출 전체. 누르면 살림 대시보드 */
   function careCost() {
