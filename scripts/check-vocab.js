@@ -11,7 +11,7 @@ const ROOT = path.join(__dirname, '..');
 const ACTIVE = /^(ledger\/|pet\/js\/|pet\/index\.html|account\.html|login\.html|global-nav\.js|datasmith-(?:qa|fab|os|calendar|back|nudge|consent|chat|reco|fax)\.js)/;
 const BANNED = [
   [/리포트|레포트/, '보고서'],
-  [/가져오기|가져올 |가져온 /, '불러오기'],
+  [/가져오기|가져올 |가져온 /, '불러오기', /「최근 사진 가져오기」/],   /* 예외: 아이폰 「단축어」 앱의 실제 동작 이름(잠금 화면 달력 안내, 2026-11-27) */
   [/저장 완료|저장되었습니다|성공적으로/, '저장했습니다 / 저장됨'],
   [/\bLoading\b|로딩 중/, '불러오는 중입니다'],
   [/오류가 발생했습니다/, '~하지 못했습니다 + 다음에 할 일'],

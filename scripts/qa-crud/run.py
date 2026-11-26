@@ -1039,6 +1039,9 @@ def ledger_lock(pg):
     ok(S, '「점만」 → 그림 바뀜 · 기억', pg.evaluate("() => JSON.parse(localStorage.getItem('semteo.lockcal')).nm === 0") and pg.evaluate("() => document.querySelector('#sheet img').src.length") != a)
     pg.evaluate("() => document.querySelector('[data-lkset=th][data-v=light]').click()"); pg.wait_for_timeout(600)
     ok(S, '「밝게」 기억 · 저장 단추', pg.evaluate("() => JSON.parse(localStorage.getItem('semteo.lockcal')).th === 'light' && !!document.querySelector('[data-lksave]')"))
+    ok(S, '배경화면 넣는 법 — 아이폰 단축어 안내', pg.evaluate("() => !document.querySelector('[data-lkos-b=ios]').hidden && /단축어/.test(document.querySelector('[data-lkos-b=ios]').textContent)"))
+    pg.evaluate("() => document.querySelector('[data-lkos=and]').click()"); pg.wait_for_timeout(300)
+    ok(S, '갤럭시 탭으로 바뀜', pg.evaluate("() => document.querySelector('[data-lkos-b=ios]').hidden && /배경화면으로 설정/.test(document.querySelector('[data-lkos-b=and]').textContent)"))
 
 RUN = {'ledger': ledger, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget}
 FX_INIT = "\ntry { localStorage.setItem('ds.fx.v1', JSON.stringify({ cur: 'CHF', skip: 1 })); localStorage.setItem('ds.fx.rates.v1', JSON.stringify({ krw: { CHF: 1600 }, date: '2026-11-24', at: Date.now() })); } catch (e) {}"

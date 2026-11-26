@@ -251,14 +251,30 @@
       + '<div style="display:flex;justify-content:center"><img src="' + url + '" alt="잠금 화면 달력 미리 보기" style="width:min(62vw,240px);border-radius:22px;box-shadow:0 10px 30px -12px rgba(0,0,0,.35)"></div>'
       + seg('th', 'dark', 'light', '어둡게', '밝게') + seg('nm', 1, 0, '일정 이름', '점만')
       + '<label class="ck" style="align-self:flex-start"><input type="checkbox" data-lkmoney="1"' + (LK.money ? ' checked' : '') + '> 돈이 오가는 일정도 넣기</label>'
-      + '<span class="sub">잠금 화면은 누구나 볼 수 있습니다. 넣을 내용을 확인하시길 바랍니다. <details class="dsq"><summary aria-label="설명 보기">?</summary><div>그림을 사진에 저장한 뒤 배경화면으로 설정합니다. 아이폰: 사진 앱에서 그림 → 공유 → 「배경화면으로 사용」. 갤럭시: 갤러리에서 그림 → 더보기 → 「배경화면으로 설정」 → 「잠금 화면」. 위쪽은 시계 자리로 비워 두었습니다. 일정이 바뀌면 다시 만들어 저장하시길 바랍니다. 그림은 이 기기에서만 만들고 서버로 보내지 않습니다.</div></details></span>'
-      + '<button type="button" class="btn" data-lksave="1">그림 저장</button>');
+      + '<span class="sub">잠금 화면은 누구나 볼 수 있습니다. 넣을 내용을 확인하시길 바랍니다.</span>'
+      + '<button type="button" class="btn" data-lksave="1">그림 저장</button>'
+      + lkGuide()
+      );
   }
+  /* 배경화면으로 넣는 법 — 아이폰 · 갤럭시 차례대로(2026-11-27 대표 「단축어 실행하고 하는 거 iOS · 안드로이드 기준으로 가이드」). 화면 이름은 OS 판에 따라 조금 다를 수 있습니다 */
+  var LKOS = /Android/i.test(navigator.userAgent) ? 'and' : 'ios';
+  function lkGuide() {
+    var st = function (L) { return '<ol class="lk-st">' + L.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>'; };
+    var ios = '<b class="lk-h">처음 한 번 — 「가록 잠금 화면」 단축어 만들기</b>' + st(['「단축어」 앱을 열고 오른쪽 위 「＋」를 누릅니다.', '「동작 추가」 검색 칸에 「최근 사진」을 넣고 「최근 사진 가져오기」를 고릅니다. 개수는 1, 「스크린샷 포함」은 끕니다.', '다시 검색 칸에 「배경화면」을 넣고, 사진을 배경화면으로 설정하는 동작을 고릅니다. 위치는 「잠금 화면」, 「미리보기 보기」는 끕니다.', '이름을 「가록 잠금 화면」으로 바꾸고 「완료」를 누릅니다.'])
+      + '<b class="lk-h">그다음부터 — 일정이 바뀔 때마다</b>' + st(['여기서 「그림 저장」 → 「이미지 저장」을 누릅니다.', '「가록 잠금 화면」 단축어를 실행합니다(홈 화면 위젯 · Siri 「가록 잠금 화면」).', '처음 실행할 때 사진 접근 허용을 묻습니다. 「허용」을 누르시길 바랍니다.'])
+      + '<span class="sub">단축어는 가장 최근 사진을 씁니다. 저장한 뒤 다른 사진을 찍기 전에 실행하시길 바랍니다.</span>';
+    var and = '<b class="lk-h">갤럭시 · 안드로이드</b>' + st(['여기서 「그림 저장」을 누르면 그림이 「다운로드」에 저장됩니다.', '「갤러리」 앱에서 그 그림을 엽니다(앨범 「다운로드」).', '오른쪽 아래 「⋮」 → 「배경화면으로 설정」 → 「잠금 화면」 → 「완료」를 누릅니다.'])
+      + '<span class="sub">일정이 바뀌면 다시 만들어 같은 순서로 바꾸시길 바랍니다.</span>';
+    return '<div class="card lk-g" style="gap:10px"><div class="segx" role="group" style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' + [['ios', '아이폰'], ['and', '갤럭시 · 안드로이드']].map(function (x) { var on = LKOS === x[0]; return '<button type="button" class="pill' + (on ? ' on' : '') + '" data-lkos="' + x[0] + '" aria-pressed="' + on + '" style="justify-content:center;min-height:44px">' + x[1] + '</button>'; }).join('') + '</div>'
+      + '<div data-lkos-b="ios"' + (LKOS === 'ios' ? '' : ' hidden') + ' style="display:flex;flex-direction:column;gap:8px">' + ios + '</div><div data-lkos-b="and"' + (LKOS === 'and' ? '' : ' hidden') + ' style="display:flex;flex-direction:column;gap:8px">' + and + '</div>'
+      + '<style>.lk-g [hidden]{display:none!important}.lk-h{font-size:14.5px}.lk-st{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.5}</style></div>';
+  }
+  function lkOs(v) { LKOS = v; document.querySelectorAll('[data-lkos]').forEach(function (b) { var on = b.getAttribute('data-lkos') === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); document.querySelectorAll('[data-lkos-b]').forEach(function (d) { d.hidden = d.getAttribute('data-lkos-b') !== v; }); }
   function lockSave() {
     var cv = lkDraw(), nm = 'galog-lockscreen-' + TODAY + '.png';
     cv.toBlob(function (b) {
       if (!b) { toast('그림을 만들지 못했습니다'); return; }
-      try { var f = new File([b], nm, { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f] }).catch(function () {}); return; } } catch (e) {}
+      try { var f = new File([b], nm, { type: 'image/png' }); if (!/Android/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f] }).catch(function () {}); return; } } catch (e) {}
       var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = nm; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 800); toast('그림을 저장했습니다');
     }, 'image/png');
   }

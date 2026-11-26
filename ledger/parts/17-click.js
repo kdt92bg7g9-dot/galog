@@ -269,6 +269,7 @@
     if (b.hasAttribute('data-newcal')) return newCal();
     if (b.hasAttribute('data-lockcal')) return lockOpen();
     if (b.hasAttribute('data-lksave')) return lockSave();
+    if (b.hasAttribute('data-lkos')) return lkOs(b.getAttribute('data-lkos'));
     if (b.hasAttribute('data-lkset')) { var lv = b.getAttribute('data-v'); return lockSet(b.getAttribute('data-lkset'), /^\d+$/.test(lv) ? +lv : lv); }
     if (b.hasAttribute('data-vcal')) return viewCal(b.getAttribute('data-vcal'));
     if (b.hasAttribute('data-calsp')) { var cid = S.edit, sid = b.getAttribute('data-calsp'); b.disabled = true; calMove(cid, sid).then(function () { var cc = X.cal.filter(function (x) { return x.id === cid; })[0]; if (cc && C.on) C.on[calSpace(cc)] = true; closeSheet(); toast(spName(sid) + ' 공간의 일정으로 옮겼습니다'); render(); }).catch(function () { b.disabled = false; toast('옮기지 못했습니다. 잠시 뒤 다시 시도해 주시길 바랍니다'); }); return; }

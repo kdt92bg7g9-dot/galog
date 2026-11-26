@@ -1,3 +1,7 @@
+## v3.53.533 — How to set the lock screen (2026-11-27)
+
+- The lock screen calendar now has step-by-step guides for iPhone (one-tap update with Shortcuts) and Galaxy.
+
 ## v3.53.532 — New lock screen calendar look (2026-11-27)
 
 - The lock screen calendar now shows a week strip, upcoming events with D-day, and rings for the month and year.
