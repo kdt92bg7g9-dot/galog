@@ -1,3 +1,7 @@
+## v3.53.535 — Intro page polish (2026-11-27)
+
+- On the intro page, the highlight circle in the guide example is now centered on the button.
+
 ## v3.53.534 — Simpler vaccine history (2026-11-27)
 
 - Vaccine history now lists names only; tap one to see doses and records. The detail always notes that this is information you recorded yourself.

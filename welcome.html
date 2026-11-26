@@ -99,8 +99,8 @@ h1,h2,h3{margin:0;letter-spacing:-.035em}
 .nt b{font-size:15.5px;line-height:1.45}.nt small{display:block;color:var(--mid);font-size:13px;margin-top:4px}
 .ntw{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
 .tour{position:relative;padding:22px;overflow:hidden}.tour .dim{position:absolute;inset:0;background:rgba(20,16,12,.42)}
-.tour .ring2{position:absolute;width:86px;height:86px;border-radius:50%;border:3px solid var(--acc);box-shadow:0 0 0 6px rgba(168,67,47,.25);right:18px;top:40px;animation:pu 1.6s ease-in-out infinite}@keyframes pu{50%{transform:scale(1.08)}}
-.tour .bb{position:relative;margin-top:96px;background:var(--surf);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px}.tour .bb small{color:var(--acc);font-weight:800;font-size:12px}.tour .bb b{font-size:15px}
+.tour .ql .in b{position:relative;z-index:2}.tour .ring2{position:absolute;width:76px;height:76px;left:50%;top:50%;margin:-38px 0 0 -38px;border-radius:50%;border:3px solid var(--acc);box-shadow:0 0 0 6px rgba(168,67,47,.25);pointer-events:none;animation:pu 1.6s ease-in-out infinite}@keyframes pu{50%{transform:scale(1.08)}}
+.tour .bb{position:relative;margin-top:44px;background:var(--surf);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px}.tour .bb small{color:var(--acc);font-weight:800;font-size:12px}.tour .bb b{font-size:15px}
 .tour .bb div{display:flex;gap:8px;justify-content:flex-end}.tour .bb div span{font-size:13px;font-weight:700;padding:7px 12px;border-radius:999px;background:var(--bg)}.tour .bb div span.n{background:var(--acc);color:var(--on)}
 /* 이어짐 */
 .flows{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
@@ -250,8 +250,8 @@ h1,h2,h3{margin:0;letter-spacing:-.035em}
         <div class="card rv d3" style="--c:var(--acc)"><i></i><span><b>이번 달 식비가 지난 석 달 평균보다 많습니다.</b><small>기록을 살펴보시길 권합니다.</small></span></div>
       </div></div>
     <div class="card tour rv d2" role="img" aria-label="? 안내 예시: 실제 화면의 입력 칸을 빨간 동그라미로 짚어 줍니다">
-      <div class="ql" aria-hidden="true"><b style="font-size:13px">한 줄 기록 ?</b><div class="in"><span>예: 점심 9,000</span><b>기록</b></div></div>
-      <div class="dim" aria-hidden="true"></div><div class="ring2" aria-hidden="true"></div>
+      <div class="ql" aria-hidden="true"><b style="font-size:13px">한 줄 기록 ?</b><div class="in"><span>예: 점심 9,000</span><b>기록<i class="ring2"></i></b></div></div>
+      <div class="dim" aria-hidden="true"></div>
       <div class="bb" aria-hidden="true"><small>한 줄 기록 · 2 / 5</small><b>「기록」을 누릅니다.</b><div><span>이전</span><span class="n">다음</span></div></div>
       <p style="position:relative;margin:14px 0 0;color:var(--on);font-weight:700;font-size:15px">처음이어도 괜찮습니다. ? 를 누르면 실제 화면에서 짚어 드립니다.</p>
     </div>
