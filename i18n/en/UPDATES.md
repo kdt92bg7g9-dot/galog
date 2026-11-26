@@ -1,3 +1,7 @@
+## v3.53.532 — New lock screen calendar look (2026-11-27)
+
+- The lock screen calendar now shows a week strip, upcoming events with D-day, and rings for the month and year.
+
 ## v3.53.531 — Record picker and your own training menu (2026-11-27)
 
 - The pet “What would you like to record?” sheet now matches the Records tab and adds meds, grooming and training.
@@ -10,7 +14,7 @@
 
 ## v3.53.529 — Lock screen calendar (2026-11-27)
 
-- From the Ledger calendar, make and save an image of this month, upcoming events and the next 4 weeks for your phone's lock screen. You can show dots instead of event names.
+- From the Ledger calendar, make and save an image of this week, upcoming events and how far the month and year have gone, for your phone's lock screen. You can show dots instead of event names.
 
 ## v3.53.528 — Vaccination history note (2026-11-27)
 

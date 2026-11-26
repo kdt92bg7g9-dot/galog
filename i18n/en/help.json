@@ -1294,5 +1294,6 @@
  "목록에 없는 훈련 — 아래 칸에 이름을 직접 적으면 따로 묶입니다. 고른 훈련과 함께 남길 수도 있습니다.": "A skill not on the list — type its name in the box below and it is grouped on its own. You can save it together with the skills you picked.",
  "여러 개를 한 번에 고르면 훈련마다 한 줄씩 남고, 이번 주 횟수 · 시간은 한 번으로 셉니다.": "If you pick several at once, each skill gets its own line, and this week’s count and time count the session once.",
  "훈련(목록 · 내가 등록한 훈련 · 여러 개)": "Skill (from the list, your own, several)",
- "목록에 없는 훈련 — 아래 칸에 이름을 적고 「＋ 메뉴에 등록」을 누르면 단추로 남아 다음부터 바로 고를 수 있습니다. 단추 위 ×는 메뉴에서만 빼고 지난 기록은 그대로 둡니다.": "A skill not on the list — type its name and tap “+ Add to menu”. It stays as a button you can pick next time. The × on a button only removes it from the menu; past records stay."
+ "목록에 없는 훈련 — 아래 칸에 이름을 적고 「＋ 메뉴에 등록」을 누르면 단추로 남아 다음부터 바로 고를 수 있습니다. 단추 위 ×는 메뉴에서만 빼고 지난 기록은 그대로 둡니다.": "A skill not on the list — type its name and tap “+ Add to menu”. It stays as a button you can pick next time. The × on a button only removes it from the menu; past records stay.",
+ "이번 주 · 다가오는 일정 · 이번 달과 올해가 지난 정도를 휴대폰 잠금 화면용 그림 한 장으로 만듭니다. 그림은 이 기기에서만 만듭니다.": "Turns this week, upcoming events and how far the month and year have gone into one image for your phone's lock screen. The image is made only on this device."
 }

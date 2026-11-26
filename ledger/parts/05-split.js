@@ -186,7 +186,7 @@
         : '<span class="sub">선택한 공간에는 이날 일정이 없습니다.</span>') + '</div>'
       + '<button type="button" class="btn" data-newcal="1">+ 일정 추가</button><button type="button" class="btn ghost" data-lockcal="1" data-ds-new="2026-11-27">잠금 화면 달력 만들기</button><div class="note"><span>일정 · 주고받은 돈 · 계획 · 고정비 결제일을 모아 보여 줍니다.</span></div>' + errNote(['cal', 'env', 'proj']);
   }
-  /* 잠금 화면 달력(2026-11-27 대표 「아이폰 · 갤럭시 잠금 화면에 이런 달력」): 이번 달 작은 달력 · 다가오는 일정 · 올해 지난 정도 · 4주 달력을 한 장의 그림으로 이 기기에서 그립니다.
+  /* 잠금 화면 달력(2026-11-27 대표 「아이폰 · 갤럭시 잠금 화면에 이런 달력」 → 같은 날 「너무 따라 한 것 같다」로 가록 모양으로 새로): 이번 주 띠 · 다가오는 일정 타임라인(D-day) · 이번 달 · 올해 원형 진행 · 家 도장을 한 장의 그림으로 이 기기에서 그립니다.
      · 위쪽 약 4분의 1은 휴대폰 시계 자리로 비워 둡니다. 그림은 이 기기에서만 만들고 서버로 보내지 않습니다 — 저장 · 배경화면 설정은 이용자가 합니다.
      · 잠금 화면은 누구나 볼 수 있어, 돈이 오가는 일정(주고받은 돈 · 고정비 · 할부)은 기본으로 넣지 않고, 「점만」을 고르면 일정 이름 대신 색 점만 그립니다. */
   var LK = { th: 'dark', nm: 1, money: 0 };
@@ -211,39 +211,37 @@
     var ev = lkEvents(), byDay = {}; ev.forEach(function (e) { (byDay[e.d] = byDay[e.d] || []).push(e); });
     var now = new Date(), LG = document.documentElement.lang || 'ko', WD = [0, 1, 2, 3, 4, 5, 6].map(function (i) { return new Date(2026, 0, 4 + i).toLocaleDateString(LG, { weekday: 'narrow' }); }), MD = function (d) { return d.toLocaleDateString(LG, { month: 'short', day: 'numeric' }); }, pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
     var y0 = Math.round(Hl * 0.27), M = 14, CW = L - M * 2;
-    /* ① 이번 달 작은 달력 + 다가오는 일정 */
-    var h1 = 132; rr(M, y0, CW, h1, 22, CARD);
-    var mx = M + 14, my = y0 + 18, cw = 23, rh = 17, f1 = new Date(now.getFullYear(), now.getMonth(), 1), pd = f1.getDay(), nd = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-    tx(now.toLocaleDateString(LG, { month: 'long' }), mx, my, 12, INK, 800);
-    for (var i = 0; i < 7; i++) tx(WD[i], mx + i * cw + 8, my + 18, 8.5, i === 0 ? ACC : MID, 600, 'center');
-    for (var d = 1; d <= nd; d++) { var ix = (pd + d - 1), cx = mx + (ix % 7) * cw + 8, cy = my + 34 + Math.floor(ix / 7) * rh * .82; var isT = d === now.getDate();
-      if (isT) { g.beginPath(); g.arc(cx, cy, 7.5, 0, Math.PI * 2); g.fillStyle = ACC; g.fill(); }
-      tx(d, cx, cy, 9, isT ? '#fff' : INK, isT ? 800 : 500, 'center');
-      if (!isT && byDay[dk(new Date(now.getFullYear(), now.getMonth(), d))]) { g.beginPath(); g.arc(cx, cy + 6.5, 1.3, 0, Math.PI * 2); g.fillStyle = ACC; g.fill(); } }
-    var tx0 = M + CW * 0.52, today = dk(now), up = ev.filter(function (e) { return e.d >= today; }).sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; }).slice(0, 5);
-    tx('다가오는 일정', tx0, my, 12, INK, 800);
-    if (!up.length) tx('예정된 일정이 없습니다', tx0, my + 26, 10.5, MID, 500);
-    up.forEach(function (e, k) { var yy = my + 24 + k * 20; g.beginPath(); g.arc(tx0 + 4, yy, 4, 0, Math.PI * 2); g.fillStyle = SC[e.sp] || ACC; g.fill();
-      tx(LK.nm ? e.t : '일정', tx0 + 14, yy, 10.5, INK, 600, 'left', CW * 0.30); tx(+e.d.slice(5, 7) + '/' + +e.d.slice(8, 10), M + CW - 14, yy, 10, MID, 600, 'right'); });
-    /* ② 올해 지난 정도 */
-    var y2 = y0 + h1 + 10, h2 = 62; rr(M, y2, CW, h2, 22, CARD);
-    var ys = new Date(now.getFullYear(), 0, 1), ye = new Date(now.getFullYear() + 1, 0, 1), pr = (now - ys) / (ye - ys), pc = Math.floor(pr * 100), left = Math.ceil((ye - now) / 864e5);
-    tx(now.getFullYear(), M + 16, y2 + 18, 17, INK, 800); tx(pc + '%', M + CW - 16, y2 + 18, 17, INK, 800, 'right');
-    rr(M + 16, y2 + 32, CW - 32, 5, 2.5, LINE); rr(M + 16, y2 + 32, Math.max(5, (CW - 32) * pr), 5, 2.5, ACC);
-    tx(pc + '%가 지났습니다', M + 16, y2 + 49, 9.5, MID, 500); tx(left + '일 남음', M + CW - 16, y2 + 49, 9.5, MID, 500, 'right');
-    /* ③ 4주 달력(이번 주 일요일부터) */
-    var y3 = y2 + h2 + 10, h3 = Math.min(300, Hl * 0.905 - y3); rr(M, y3, CW, h3, 22, CARD);
-    var s0 = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay()), s1 = new Date(s0.getFullYear(), s0.getMonth(), s0.getDate() + 27);
-    tx(MD(s0) + ' – ' + MD(s1), M + 16, y3 + 18, 12.5, INK, 800);
-    var gx = M + 8, gw = (CW - 16) / 7, gy = y3 + 36, rH = (h3 - 46) / 4;
-    for (i = 0; i < 7; i++) tx(WD[i], gx + gw * i + gw / 2, gy, 8.5, i === 0 ? ACC : MID, 600, 'center');
-    for (var w = 0; w < 4; w++) { var ry = gy + 10 + w * rH; g.fillStyle = LINE; g.fillRect(gx, ry, CW - 16, 0.6);
-      for (i = 0; i < 7; i++) { var dd = new Date(s0.getFullYear(), s0.getMonth(), s0.getDate() + w * 7 + i), key = dk(dd), cx2 = gx + gw * i, isT2 = key === today, list = byDay[key] || [];
-        if (isT2) { g.beginPath(); g.arc(cx2 + gw / 2, ry + 11, 8, 0, Math.PI * 2); g.fillStyle = ACC; g.fill(); }
-        tx(dd.getDate(), cx2 + gw / 2, ry + 11, 9.5, isT2 ? '#fff' : (i === 0 ? ACC : INK), isT2 ? 800 : 600, 'center');
-        if (LK.nm) { var fit = Math.max(1, Math.floor((rH - 24) / 12)); list.slice(0, list.length > fit ? fit - 1 : fit).forEach(function (e, k) { var cy3 = ry + 22 + k * 12; rr(cx2 + 1.5, cy3, gw - 3, 10.5, 3, SC[e.sp] || ACC); tx(e.t, cx2 + 3.5, cy3 + 5.4, 7, '#fff', 600, 'left', gw - 6); });
-          if (list.length > fit) tx('+' + (list.length - fit + 1), cx2 + gw / 2, ry + 22 + (fit - 1) * 12 + 5, 7.5, MID, 700, 'center'); }
-        else list.slice(0, 4).forEach(function (e, k) { g.beginPath(); g.arc(cx2 + gw / 2 - 9 + k * 6, ry + 24, 2.2, 0, Math.PI * 2); g.fillStyle = SC[e.sp] || ACC; g.fill(); }); } }
+    /* ① 이번 주 띠: 요일마다 세로 알약, 오늘은 인주색으로 채움, 일정은 아래 색 점 */
+    var hA = 104; rr(M, y0, CW, hA, 24, CARD);
+    var s0 = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay()), today = dk(now);
+    tx('이번 주', M + 16, y0 + 17, 12.5, INK, 800); tx(MD(s0) + ' – ' + MD(new Date(s0.getFullYear(), s0.getMonth(), s0.getDate() + 6)), M + CW - 16, y0 + 17, 10, MID, 600, 'right');
+    var pw = (CW - 32 - 6 * 6) / 7;
+    for (var i = 0; i < 7; i++) { var dd = new Date(s0.getFullYear(), s0.getMonth(), s0.getDate() + i), key = dk(dd), isT = key === today, px = M + 16 + i * (pw + 6), py = y0 + 30, list = byDay[key] || [];
+      rr(px, py, pw, 62, pw / 2, isT ? ACC : (dark ? 'rgba(255,255,255,.06)' : 'rgba(43,38,34,.05)'));
+      tx(WD[i], px + pw / 2, py + 13, 8.5, isT ? 'rgba(255,255,255,.85)' : (i === 0 ? ACC : MID), 700, 'center');
+      tx(dd.getDate(), px + pw / 2, py + 31, 15, isT ? '#fff' : INK, 800, 'center');
+      list.slice(0, 3).forEach(function (e, k) { var n = Math.min(3, list.length); g.beginPath(); g.arc(px + pw / 2 + (k - (n - 1) / 2) * 6, py + 49, 2.1, 0, Math.PI * 2); g.fillStyle = isT ? '#fff' : (SC[e.sp] || ACC); g.fill(); }); }
+    /* ② 다가오는 일정 — 세로 줄 타임라인, 왼쪽에 D-day */
+    var up = ev.filter(function (e) { return e.d >= today; }).sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; }).slice(0, 5);
+    var yB = y0 + hA + 10, hB = 34 + Math.max(1, up.length) * 30; rr(M, yB, CW, hB, 24, CARD);
+    tx('다가오는 일정', M + 16, yB + 18, 12.5, INK, 800);
+    if (!up.length) tx('예정된 일정이 없습니다', M + 16, yB + 44, 10.5, MID, 500);
+    else { g.fillStyle = LINE; g.fillRect(M + 66, yB + 40, 1.4, (up.length - 1) * 30 + 0.1); }
+    up.forEach(function (e, k) { var yy = yB + 40 + k * 30, dd2 = Math.round((new Date(e.d + 'T12:00:00') - new Date(today + 'T12:00:00')) / 864e5), lab = dd2 === 0 ? '오늘' : 'D-' + dd2;
+      tx(lab, M + 16, yy, 10, dd2 === 0 ? ACC : MID, 800);
+      g.beginPath(); g.arc(M + 66.7, yy, 4.2, 0, Math.PI * 2); g.fillStyle = SC[e.sp] || ACC; g.fill();
+      tx(LK.nm ? e.t : '일정', M + 80, yy, 11.5, INK, 650, 'left', CW - 140); tx(MD(new Date(e.d + 'T12:00:00')), M + CW - 16, yy, 9.5, MID, 600, 'right'); });
+    /* ③ 이번 달 · 올해 — 원형 진행 두 개 */
+    var yC = yB + hB + 10, hC = 92; rr(M, yC, CW, hC, 24, CARD);
+    var ms = new Date(now.getFullYear(), now.getMonth(), 1), me2 = new Date(now.getFullYear(), now.getMonth() + 1, 1), ys = new Date(now.getFullYear(), 0, 1), ye = new Date(now.getFullYear() + 1, 0, 1);
+    [[(now - ms) / (me2 - ms), now.toLocaleDateString(LG, { month: 'long' }), Math.ceil((me2 - now) / 864e5)], [(now - ys) / (ye - ys), String(now.getFullYear()), Math.ceil((ye - now) / 864e5)]].forEach(function (z, k) {
+      var cx = M + 52 + k * (CW / 2), cy = yC + hC / 2, R = 26;
+      g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.strokeStyle = LINE; g.stroke();
+      g.beginPath(); g.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * z[0]); g.strokeStyle = k ? (SC.fam || ACC) : ACC; g.stroke();
+      tx(Math.floor(z[0] * 100) + '%', cx, cy, 11, INK, 800, 'center');
+      tx(z[1], cx + 40, cy - 9, 12, INK, 800); tx(z[2] + '일 남음', cx + 40, cy + 9, 9.5, MID, 600); });
+    /* 가록 도장 — 오른쪽 아래 작은 家 */
+    var sx = M + CW - 22, sy = yC + hC + 26; rr(sx - 14, sy - 14, 28, 28, 7, ACC); tx('家', sx, sy + 0.5, 15, '#fff', 700, 'center');
     return cv;
   }
   function lockOpen() {
