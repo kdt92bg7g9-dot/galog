@@ -59,7 +59,7 @@
       + '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="' + (df > 0 ? 'M12 19V5M6 11l6-6 6 6' : 'M12 5v14M6 13l6 6 6-6') + '"/></svg>전월 대비 ' + W(Math.abs(df)) + '</span>' : '';
     var cur = YM === TODAY.slice(0, 7), td = X.book.reduce(function (t, r) { return t + (r.kind === 'expense' && !NOSPEND[r.category] && r.date === TODAY ? +r.amount || 0 : 0); }, 0);
     var n = X.book.filter(function (r) { return inYM(r.date); }).length, left = inc - sp;
-    var cell = function (k, v, cls, at) { return '<button type="button" class="hero-c"' + (at || '') + '><span>' + k + '</span><b' + (cls ? ' class="' + cls + '"' : '') + '>' + v + '</b></button>'; };
+    var cell = function (k, v, cls, at) { cls = ((cls || '') + (String(v).length > 9 ? ' long' : '')).trim(); return '<button type="button" class="hero-c"' + (at || '') + '><span>' + k + '</span><b' + (cls ? ' class="' + cls + '"' : '') + ' title="' + v + '">' + v + '</b></button>'; };   /* 긴 금액(−₩2,091,182 등)은 글자를 줄여 잘리지 않게(2026-11-26 실제 기록 점검) */
     return '<div class="card hero" data-no-fold data-no-report data-ds-new="2026-11-23" data-fold-label="이번 달 지출"><button type="button" class="sdopen" data-sd="me" aria-label="' + mLabel(YM) + ' 지출 자세히 보기">'
       + '<div class="row"><span class="k">' + mLabel(YM) + ' 지출</span>' + cmp + '</div><b class="big">' + W(sp) + '</b>' + WK(sp)
       + (sp ? stack(parts, sp) + legend(parts.slice(0, 3)) : '<span class="sub">이번 달 지출 기록이 없습니다.</span>') + '</button>'

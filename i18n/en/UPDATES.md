@@ -1,3 +1,7 @@
+## v3.53.519 — Ledger amount tiles (2026-11-26)
+
+- Long amounts on the dashboard no longer get cut off in their tiles.
+
 ## v3.53.518 — Health checkup polish (2026-11-26)
 
 - Tap the empty checkup card to start, and the fields in the entry window now fit on phone screens.
