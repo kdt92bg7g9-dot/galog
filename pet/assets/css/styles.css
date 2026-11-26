@@ -1180,7 +1180,7 @@ h1,h2,h3,h4{text-wrap:balance}
 .wk-btn.route{color:var(--u-acc,var(--accent,#2f6f4f));border-color:var(--u-acc,var(--accent,#2f6f4f));font-weight:700}
 @media (max-width:760px){.walk-ctl{width:100%;margin-left:0;min-width:0}.walk-ctl .btn{flex:1 1 auto}.walk-ctl.run .walk-main{min-height:54px;font-size:16px}}
 /* 내 사료로 분석(2026-11-26) — 사료마다 위험도 막대 */
-.scan-foods{margin:0 0 14px;padding:0 0 14px;border-bottom:1px dashed var(--line)}
+.scan-foods{margin:0;padding:0}
 .scan-foods .scf-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:10px}
 .scan-foods .scf-h b{font-size:14.5px}
 .scan-foods .scf-h span{font-size:12.5px;color:var(--ink-3)}
@@ -1196,3 +1196,6 @@ h1,h2,h3,h4{text-wrap:balance}
 .scan-foods .scf-c.no{border-style:dashed;opacity:.75}
 .scan-src{margin-top:4px;font-size:13.5px;color:var(--ink-2,var(--ink))}
 .scan-src b{color:var(--ink)}
+.scn-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 12px}
+.scn-h b{font-size:14.5px}
+.scn-h span{font-size:12.5px;color:var(--ink-3)}

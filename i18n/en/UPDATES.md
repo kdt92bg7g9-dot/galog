@@ -1,3 +1,7 @@
+## v3.53.514 — Clearer ingredient check (2026-11-26)
+
+- The ingredient check now shows “My foods” and “New list” separately. You can save a newly checked list as a food right from the result.
+
 ## v3.53.513 — Food risk at a glance (2026-11-26)
 
 - In the ingredient check, each saved food now shows its allergy risk for your pet as a bar and a number.

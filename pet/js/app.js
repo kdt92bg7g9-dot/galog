@@ -1232,8 +1232,9 @@ let scanText = SAMPLE;
 let scanFoodId = null;   /* 저장한 사료를 눌러 분석한 경우 그 사료(2026-11-26 대표 「어떤 사료 기준인지 안 보인다 · 저장한 사료를 눌러 분석」) */
 function scanFoods() { return (S.foods || []).filter(f => f && String(f.name || '').trim()); }
 function scanSrcLabel() {
-  const f = scanFoodId && scanFoods().find(x => x.id === scanFoodId);
-  if (f && String(f.ingredients || '').trim() === String(scanText || '').trim()) return { food: f, t: f.name };
+  const t0 = String(scanText || '').trim();
+  const f = (scanFoodId && scanFoods().find(x => x.id === scanFoodId && String(x.ingredients || '').trim() === t0)) || (t0 && scanFoods().find(x => String(x.ingredients || '').trim() === t0));
+  if (f) return { food: f, t: f.name };
   return { food: null, t: String(scanText || '').trim() === SAMPLE.trim() ? '예시 성분표' : '직접 넣은 성분표' };
 }
 function scanFoodsHTML() {
@@ -1304,8 +1305,9 @@ function viewScan() {
 
   <div class="scan-grid">
     <div>
+      ${scanFoodsHTML() ? '<div class="card card-pad" style="padding:16px;margin-bottom:14px">' + scanFoodsHTML() + '</div>' : ''}
       <div class="card card-pad" style="padding:16px">
-        ${scanFoodsHTML()}
+        <div class="scf-h scn-h"><b>새 성분표 분석</b><span>등록하지 않은 사료 · 간식을 붙여 넣어 봅니다</span></div>
         <div class="scan-guide">
           <div class="sg-h"><b>사진으로 성분표 읽기</b><span>3단계</span></div>
           <ol class="sg-steps">
@@ -1495,7 +1497,7 @@ function scanResultHTML(res, text) {
     </div>` : ''}
 
     <div style="padding:14px 22px;border-top:1px solid var(--line);background:#FAFBF7;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-      <button class="btn btn-primary btn-sm" data-act="use-scan">이 성분표로 급여 기록</button>
+      ${!scanSrcLabel().food && String(scanText || '').trim() !== SAMPLE.trim() ? '<button class="btn btn-primary btn-sm" data-act="scan-newfood">사료로 등록하기</button><button class="btn btn-line btn-sm" data-act="use-scan">급여 기록만</button>' : '<button class="btn btn-primary btn-sm" data-act="use-scan">이 성분표로 급여 기록</button>'}
       <span class="tiny muted" style="margin-left:auto">${new Date().toLocaleDateString('ko-KR').replace(/\. /g, '.').replace(/\.$/, '')} 분석</span>
     </div>
   </div>`;
@@ -3116,6 +3118,11 @@ document.addEventListener('click', (e) => {
       break;
     }
     case 'use-scan': { const sf = scanSrcLabel().food; logSheet({ ingredients: scanText, type: '사료', name: sf ? sf.name : '' }); break; }
+    case 'scan-newfood': {   /* 분석한 성분표를 사료로 등록(2026-11-26 대표 지시) — 원재료를 채운 사료 등록 창, 저장은 이용자 */
+      const ing = String(scanText || '').trim(); if (!ing) break;
+      if (window.DS_PET_INTAKE && DS_PET_INTAKE.newFood) DS_PET_INTAKE.newFood(ing);
+      break;
+    }
     case 'scan-food': {
       const f = scanFoods().find(x => x.id === v); if (!f) break;
       const ing = String(f.ingredients || '').trim();

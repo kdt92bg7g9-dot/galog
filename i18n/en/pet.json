@@ -7216,5 +7216,9 @@
  },
  "<div class=\"scan-foods\"><div class=\"scf-h\"><b>내 사료로 분석</b><span>${esc(S.pet.name)}의 알러지 기준 위험도 · 누르면 자세히</span></div><div class=\"scf-l\">": "<div class=\"scan-foods\"><div class=\"scf-h\"><b>Check my foods</b><span>Risk based on ${esc(S.pet.name)}'s allergies · tap for details</span></div><div class=\"scf-l\">",
  " · 겹치는 성분 ": " · overlapping ingredients: ",
- "<small class=\"scf-lv\">원재료 없음 · 누르면 붙여 넣기</small>": "<small class=\"scf-lv\">No ingredients · tap to paste</small>"
+ "<small class=\"scf-lv\">원재료 없음 · 누르면 붙여 넣기</small>": "<small class=\"scf-lv\">No ingredients · tap to paste</small>",
+ "새 성분표 분석": "Check a new ingredient list",
+ "등록하지 않은 사료 · 간식을 붙여 넣어 봅니다": "Paste a food or treat you haven't saved",
+ "<button class=\"btn btn-primary btn-sm\" data-act=\"scan-newfood\">사료로 등록하기</button><button class=\"btn btn-line btn-sm\" data-act=\"use-scan\">급여 기록만</button>": "<button class=\"btn btn-primary btn-sm\" data-act=\"scan-newfood\">Save as food</button><button class=\"btn btn-line btn-sm\" data-act=\"use-scan\">Log feeding only</button>",
+ "<button class=\"btn btn-primary btn-sm\" data-act=\"use-scan\">이 성분표로 급여 기록</button>": "<button class=\"btn btn-primary btn-sm\" data-act=\"use-scan\">Log feeding with this list</button>"
 }
