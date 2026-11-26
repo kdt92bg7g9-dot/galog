@@ -1,3 +1,7 @@
+## v3.53.498 — Home logo (2026-11-26)
+
+- The logo at the top of Home now reads “家 | LOG”.
+
 ## v3.53.497 — Seizure / collapse log for pets (2026-11-26)
 
 - Pet behavior logs now include “Seizure / collapse”, with how long it lasted.

@@ -637,6 +637,8 @@ def ledger_ppl(pg):
     # 홈(한눈에 보기)에는 탭 줄이 없음, 장부로 가면 다시 보임(2026-11-26)
     pg.goto('https://galog.kr/ledger/?go=glance', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
     ok(S, '홈에는 탭 줄 없음', pg.evaluate("() => document.getElementById('tabs').hidden === true && !!document.querySelector('.gl-svc')"))
+    ok(S, '홈 로고는 「家 | LOG」 글씨', pg.evaluate("() => { var g = document.querySelector('#svBtn .glogo'); return !!g && getComputedStyle(g).display !== 'none' && g.querySelector('.gl-nm').textContent === 'LOG'; }"))
+    pg.screenshot(path='/tmp/homelogo.png', clip={'x': 0, 'y': 0, 'width': 390, 'height': 90})
     pg.evaluate(fire, ['data-sp', 'me']); pg.wait_for_timeout(800)
     ok(S, '장부로 가면 탭 줄 보임', pg.evaluate("() => document.getElementById('tabs').hidden === false"))
 

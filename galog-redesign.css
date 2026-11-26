@@ -312,9 +312,10 @@ html #view textarea#ingText{font-size:14px!important;line-height:1.65!important}
 .gl-tr:focus-visible{outline:2px solid var(--u-acc);outline-offset:2px;border-radius:10px}
 
 /* 한눈에 보기(홈) 머리줄은 가로형 로고 家 | LOG (2026-11-25 대표) */
-#svBtn .gl-full{display:none;height:30px;width:auto}
-html[data-gl-home="1"] #svBtn .gl-full{display:block}
-html[data-gl-home="1"] #svBtn .glogo{display:none}
+#svBtn .gl-full{display:none!important}
+/* 2026-11-26 대표: 홈 로고는 「家 | LOG」 글씨(먹색, 빨간 그림 파일 대신) */
+html[data-gl-home="1"] #svBtn .glogo .gl-nm{font-family:"Cormorant Garamond",Georgia,"Times New Roman",serif;font-size:24px;font-weight:600;letter-spacing:.04em}
+html[data-gl-home="1"] #svBtn .glogo .gl-dot{display:none}
 /* 2026-11-25 영어판: 긴 공간 이름에서 색 점이 눌려 사라지지 않게 */
 .spmode button i,.sf-petbar button i{flex:none}
 .spmode button{white-space:nowrap}
