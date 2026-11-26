@@ -1,6 +1,6 @@
   /* ---------- 관리 (2026-11-19 대표 지시: 다른 화면으로 보내지 않고 셈터 안에서) ---------- */
   /* 「기록」 탭(2026-11-23 대표 「관리 > 기록(기록 내역에 관한 모든 것)」): 기록 목록만. 함께 쓰는 사람 · 분류는 「설정」으로 옮김(mBody 를 vSet 이 함께 씀) */
-  var MT = { me: [['book', '장부 기록'], ['fixed', '고정비'], ['asset', '자산']], fam: [['biz', '장부 기록'], ['give', '주고받은 돈']], store: [['biz', '매출 · 비용'], ['give', '주고받은 돈']] };
+  var MT = { me: [['book', '살림 기록'], ['fixed', '고정비'], ['asset', '자산']], fam: [['biz', '살림 기록'], ['give', '주고받은 돈']], store: [['biz', '매출 · 비용'], ['give', '주고받은 돈']] };
   var ASSET_CATS = [['electronics', '전자기기'], ['fashion', '패션잡화'], ['appliance', '가전제품'], ['furniture', '가구'], ['cash', '현금·예금'], ['investment', '투자자산'], ['stationery', '문구류'], ['other', '기타']];
   var STATUS = [['in_use', '사용 중'], ['stored', '보관 중'], ['repairing', '수리 중'], ['lent', '대여 중'], ['selling', '판매 준비'], ['sold', '판매 완료'], ['gifted', '증여'], ['disposed', '폐기']];
   var CYCLES = [['monthly', '매월'], ['quarterly', '분기'], ['yearly', '매년'], ['weekly', '매주']];
@@ -87,7 +87,7 @@
   function sdWord() { var sp = curSpace(); return sp && sp.kind === 'store' ? ' 비용' : ' 지출'; }
   function sheetSpend(scope, ym) {
     if (scope !== 'me') scope = 'sp';
-    if (scope === 'sp' && (!curSpace() || ledOf(curSpace()) !== X.pid)) return toast(curSpace() && ledOf(curSpace()) ? '이 공간 장부를 불러오는 중입니다. 잠시 뒤 다시 눌러 주시길 바랍니다' : '아직 이 공간 장부가 없습니다');
+    if (scope === 'sp' && (!curSpace() || ledOf(curSpace()) !== X.pid)) return toast(curSpace() && ledOf(curSpace()) ? '이 공간 살림을 불러오는 중입니다. 잠시 뒤 다시 눌러 주시길 바랍니다' : '아직 이 공간 살림이 없습니다');
     S.sd = { scope: scope, ym: (ym && /^\d{4}-\d{2}$/.test(ym)) ? ym : (S.mym || YM), who: 'all', cat: '', pay: '', q: '', sort: 'date', fixed: true };
     openSheet('<span class="grip"></span><div class="sh-h"><b>' + (scope === 'sp' ? sdName() + sdWord() + ' 자세히' : '내 지출 자세히') + '</b>' + XB + '</div>'
       + '<input id="sdQ" type="search" maxlength="40" autocomplete="off" placeholder="검색 — 메모 · 분류' + (scope === 'sp' ? ' · 이름' : '') + '" aria-label="지출 검색" style="width:100%;min-height:46px;border-radius:14px;border:1px solid var(--u-hair2);padding:0 14px;background:var(--u-surf);color:var(--u-ink);font:inherit;font-size:16px">'
@@ -98,7 +98,7 @@
   function monthNav() { return '<div class="row"><button type="button" class="x" data-mym="-1" aria-label="지난달" style="font-size:22px">‹</button><b style="font-size:16px">' + S.mym.slice(0, 4) + '년 ' + mLabel(S.mym) + '</b><button type="button" class="x" data-mym="1" aria-label="다음 달" style="font-size:22px">›</button></div>'; }
   var editBtn = function (attr, id, inner, sub, right, lead) { return '<button type="button" class="li" ' + attr + '="' + esc(id) + '" style="border:0;background:none;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit">' + (lead || '') + '<span class="t"><b style="font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + inner + '</b>' + (sub ? '<span class="sub">' + sub + '</span>' : '') + '</span>' + (right || '') + '<span aria-hidden="true" style="color:var(--u-mid)">›</span></button>'; };
   function vManage() {
-    if (S.sp === 'all') return '<div class="card"><b style="font-size:16px">어느 공간을 관리하시겠습니까?</b>' + ['me', 'fam', 'store'].map(function (k) { return '<button type="button" class="opt" data-go="' + k + '">' + avatar(k, 36) + '<b style="flex:1">' + SP[k].name + '</b><span aria-hidden="true">›</span></button>'; }).join('') + '</div>';
+    if (S.sp === 'all') return '<div class="card"><b style="font-size:16px">어느 공간을 관리하시겠습니까?</b>' + ['me', 'fam'].concat(bizOn() ? ['store'] : []).map(function (k) { return '<button type="button" class="opt" data-go="' + k + '">' + avatar(k, 36) + '<b style="flex:1">' + SP[k].name + '</b><span aria-hidden="true">›</span></button>'; }).join('') + '</div>';
     var t = mtabs();
     return t + mBody(S.mtab) + errNote(['book', 'env', 'biz', 'house']);
   }
@@ -188,10 +188,10 @@
       var mine = X.house.members, joined = X.house.joined, on = {}; (X.shares || []).forEach(function (id) { on[id] = 1; });
       body = '<div class="card" style="gap:0"><div class="row" style="padding-bottom:8px"><b style="font-size:16px">연결한 사람 · 예전 방식</b></div><span class="sub" style="padding-bottom:8px">공간이 생기기 전에 연결한 사람입니다. 새로 함께 쓰려면 가족 · 모임 공간에서 초대하시길 바랍니다.</span>'
         + '<div class="row" style="border-top:1px solid var(--u-hair);padding:10px 0;gap:12px">' + memAv(initial()) + '<span style="flex:1;display:flex;flex-direction:column;min-width:0"><b>' + esc(ME.name || '나') + '</b><span class="sub" style="overflow-wrap:anywhere">' + esc(ME.email) + '</span></span></div>'
-        + mine.map(function (p) { return '<div class="row" style="border-top:1px solid var(--u-hair);padding:10px 0;gap:12px">' + memAv(nameOfEmail(p.email).charAt(0).toUpperCase()) + '<span style="flex:1;display:flex;flex-direction:column;min-width:0"><b>' + esc(nameOfEmail(p.email)) + '</b><span class="sub" style="overflow-wrap:anywhere">' + esc(p.email) + ' · 내가 초대함</span><label class="ck" style="font-size:14px;min-height:40px"><input type="checkbox" data-share="' + esc(p.member_id) + '"' + (on[p.member_id] ? ' checked' : '') + '> 내 장부 보여 주기</label></span></div>'; }).join('')
-        + joined.map(function (p) { var sh = X.shared.some(function (o) { return o.id === p.owner_id; }); return '<div class="row" style="border-top:1px solid var(--u-hair);padding:10px 0;gap:12px">' + memAv(nameOfEmail(p.email).charAt(0).toUpperCase()) + '<span style="flex:1;display:flex;flex-direction:column;min-width:0"><b>' + esc(nameOfEmail(p.email)) + '</b><span class="sub" style="overflow-wrap:anywhere">' + esc(p.email) + ' · 나를 초대함</span></span><span class="chip" style="background:var(--u-hair);color:var(--u-ink2)">' + (sh ? '장부를 보여 줌' : '장부 안 보여 줌') + '</span></div>'; }).join('')
+        + mine.map(function (p) { return '<div class="row" style="border-top:1px solid var(--u-hair);padding:10px 0;gap:12px">' + memAv(nameOfEmail(p.email).charAt(0).toUpperCase()) + '<span style="flex:1;display:flex;flex-direction:column;min-width:0"><b>' + esc(nameOfEmail(p.email)) + '</b><span class="sub" style="overflow-wrap:anywhere">' + esc(p.email) + ' · 내가 초대함</span><label class="ck" style="font-size:14px;min-height:40px"><input type="checkbox" data-share="' + esc(p.member_id) + '"' + (on[p.member_id] ? ' checked' : '') + '> 내 살림 보여 주기</label></span></div>'; }).join('')
+        + joined.map(function (p) { var sh = X.shared.some(function (o) { return o.id === p.owner_id; }); return '<div class="row" style="border-top:1px solid var(--u-hair);padding:10px 0;gap:12px">' + memAv(nameOfEmail(p.email).charAt(0).toUpperCase()) + '<span style="flex:1;display:flex;flex-direction:column;min-width:0"><b>' + esc(nameOfEmail(p.email)) + '</b><span class="sub" style="overflow-wrap:anywhere">' + esc(p.email) + ' · 나를 초대함</span></span><span class="chip" style="background:var(--u-hair);color:var(--u-ink2)">' + (sh ? '살림을 보여 줌' : '살림 안 보여 줌') + '</span></div>'; }).join('')
         + (mine.length + joined.length ? '' : '<span class="sub" style="padding:8px 0">아직 함께 쓰는 사람이 없습니다.</span>') + '</div>'
-        + '<div class="note"><span>장부는 각자 「내 장부 보여 주기」를 켠 사람의 것만 보이고, 남의 장부는 보기만 합니다. 언제든 끌 수 있습니다.</span></div>';
+        + '<div class="note"><span>살림은 각자 「내 살림 보여 주기」를 켠 사람의 것만 보이고, 남의 살림은 보기만 합니다. 언제든 끌 수 있습니다.</span></div>';
     } else if (tab === 'give') {
       var gs = X.env.filter(function (r) { return inYM(r.event_date, S.mym); });
       /* 2026-11-22 대표 지적 「가족 공간 B 것인데 왜 가족 공간 A에도 보여?」: 주고받은 돈은 내 개인 기록이라, 가족 · 사업 공간에서는 이 공간에 공유한 것(「[종류] 이름」 줄이 이 공간 장부에 있는 것)만 보입니다 */
@@ -204,7 +204,7 @@
     } else if (tab === 'biz') {
       var FM = S.sp === 'fam', fsp = FM ? curSpace() : null;
       if (FM && fsp && !fsp.led) return famStartCard(fsp);
-      if (FM && fsp && fsp.led !== X.pid) return '<div class="card" style="align-items:center;padding:28px"><span class="sub">' + esc(fsp.name) + ' 장부를 불러오는 중입니다</span></div>';
+      if (FM && fsp && fsp.led !== X.pid) return '<div class="card" style="align-items:center;padding:28px"><span class="sub">' + esc(fsp.name) + ' 살림을 불러오는 중입니다</span></div>';
       if (!X.pid) return noBiz();
       var es = X.biz.filter(function (e) { return inYM(e.entry_date, S.mym); }).sort(function (a, b) { return a.entry_date < b.entry_date ? 1 : -1; });
       var L1 = FM ? '수입' : '매출', L2 = FM ? '지출' : '비용', c2 = FM ? 'var(--s-fam)' : 'var(--s-store)';

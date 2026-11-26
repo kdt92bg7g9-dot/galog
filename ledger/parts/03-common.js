@@ -249,7 +249,7 @@
     S.note.list = L0;
     openSheet('<span class="grip"></span><div class="sh-h"><b>' + esc(S.note.label) + '</b>' + XB + '</div>' + html
       + '<div class="card" style="gap:8px"><b style="font-size:15px">새 댓글</b>'
-      + (ppl.length ? '<div class="chips" role="group" aria-label="알릴 사람">' + ppl.map(function (p) { return '<button type="button" data-nmen="' + p.id + '" aria-pressed="false">@' + esc(p.label) + '</button>'; }).join('') + '</div>' : '<span class="sub">' + (t.scope === 'proj' ? '나만 보는 메모로 남습니다. 계획에 참여자를 초대하면 @로 알릴 수 있습니다.' : '나만 보는 메모로 남습니다. 함께 쓰는 사람에게 장부를 보여 주면 @로 알릴 수 있습니다.') + '</span>')
+      + (ppl.length ? '<div class="chips" role="group" aria-label="알릴 사람">' + ppl.map(function (p) { return '<button type="button" data-nmen="' + p.id + '" aria-pressed="false">@' + esc(p.label) + '</button>'; }).join('') + '</div>' : '<span class="sub">' + (t.scope === 'proj' ? '나만 보는 메모로 남습니다. 계획에 참여자를 초대하면 @로 알릴 수 있습니다.' : '나만 보는 메모로 남습니다. 함께 쓰는 사람에게 살림을 보여 주면 @로 알릴 수 있습니다.') + '</span>')
       + '<textarea id="nNew" maxlength="500" rows="3" placeholder="' + (S.note.pool ? '예: 이번 달은 15일에 내겠습니다' : ppl.length ? '예: @' + esc(ppl[0].label) + ' 이 지출 내용을 확인 부탁드립니다' : '예: 친구 생일 선물로 산 것') + '" style="width:100%;border-radius:14px;border:1px solid var(--u-hair2);padding:12px;background:var(--u-surf);color:var(--u-ink);font:inherit;font-size:15px;resize:vertical"></textarea>'
       + '<button type="button" class="btn" data-nsend="new">남기기</button><span class="sub">이 기록을 볼 수 있는 사람만 댓글을 봅니다. @로 지정한 사람에게 알림이 갑니다.</span></div>');
   }
@@ -262,7 +262,7 @@
     var box = old || document.createElement('div'); box.id = 'nSug'; box.setAttribute('role', 'listbox'); box.setAttribute('aria-label', '알릴 사람');
     box.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-radius:14px;border:1px solid var(--u-hair2);background:var(--u-bg)';
     box.innerHTML = hit.length ? hit.map(function (p) { return '<button type="button" class="pill" role="option" data-nsug="' + esc(p.label) + '">@' + esc(p.label) + '</button>'; }).join('')
-      : '<span class="sub" style="margin:0">' + (ppl.length ? '「' + esc(m[2]) + '」에 맞는 사람이 없습니다.' : (S.note.t.scope === 'proj' ? '이 계획을 함께 쓰는 사람이 없어 알릴 사람이 없습니다. 계획에 사람을 초대하면 @로 알릴 수 있습니다.' : '이 장부를 함께 보는 사람이 없어 알릴 사람이 없습니다. 가족 · 모임 공간에 사람을 초대하면 @로 알릴 수 있습니다.')) + '</span>';
+      : '<span class="sub" style="margin:0">' + (ppl.length ? '「' + esc(m[2]) + '」에 맞는 사람이 없습니다.' : (S.note.t.scope === 'proj' ? '이 계획을 함께 쓰는 사람이 없어 알릴 사람이 없습니다. 계획에 사람을 초대하면 @로 알릴 수 있습니다.' : '이 살림을 함께 보는 사람이 없어 알릴 사람이 없습니다. 가족 · 모임 공간에 사람을 초대하면 @로 알릴 수 있습니다.')) + '</span>';
     box._inp = inp; if (!old) inp.insertAdjacentElement('afterend', box);
   }
   document.addEventListener('input', function (e) { var t = e.target; if (t && (t.id === 'nNew' || (t.hasAttribute && t.hasAttribute('data-nreply')))) noteAtBox(t); });
@@ -297,7 +297,13 @@
     var r = await sb.rpc('ds_note_delete', { p_id: btn.getAttribute('data-ndel') }); S.busy = false;
     if (r.error) { toast('삭제하지 못했습니다'); return; } await noteCounts(true); sheetNote(t.scope + '|' + (t.owner || '') + '|' + (t.profile || '') + '|' + t.rec); render();
   }
+  /* 장보기 · 할 일 목록(2026-11-27 대표 지시 「가족 공동 장보기 · 할 일 목록」): 계획 하나를 「목록」으로 씁니다.
+     계획 줄 가운데 숨은 표식 줄(type 'note', note 'list:shop' | 'list:todo') 하나로 구분합니다 — 새 표 · 새 서버 함수 없음, 함께 쓰는 사람 · 권한 · 말풍선은 계획 그대로 */
+  function listKind(pid) { var m = (X.items || []).filter(function (i) { return i.proj_id === pid && i.type === 'note' && /^list:(shop|todo)$/.test(i.note || ''); })[0]; return m ? m.note.slice(5) : ''; }
   function planTile(p) {
+    var lk0 = listKind(p.id);
+    if (lk0) { var li = planItems(p.id).filter(function (i) { return i.type === 'task'; }), ln = li.filter(function (i) { return !i.done; }).length;
+      return '<button type="button" class="tile" data-plan="' + p.id + '">' + ring(PCT(li.length - ln, li.length), 48, 'var(--s-plan)', (lk0 === 'shop' ? '장보기 ' : '할 일 ') + '남은 ' + ln + '개') + '<span style="display:flex;flex-direction:column;min-width:0"><b style="font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(p.title) + '</b><span class="sub">' + (lk0 === 'shop' ? '살 것 ' : '남은 일 ') + ln + '개</span></span></button>'; }
     var sp = planSpent(p.id), its = planItems(p.id).filter(function (i) { return i.type === 'task'; }), dn = its.filter(function (i) { return i.done; }).length, dd = p.due_on ? dayDiff(p.due_on) : null;
     var pc = p.budget ? PCT(sp, +p.budget) : PCT(dn, its.length);
     return '<button type="button" class="tile" data-plan="' + p.id + '"' + (evPlan(p) ? ' data-ev="1"' : '') + '>' + ring(pc, 48, 'var(--s-plan)', p.budget ? '예산 ' + pc + '퍼센트 사용' : '할 일 ' + pc + '퍼센트') + '<span style="display:flex;flex-direction:column;min-width:0"><b style="font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(p.title) + '</b><span class="sub">' + (dd != null ? (dd >= 0 ? 'D-' + dd : '경과') + ' · ' : '') + (p.budget ? '예산 ' + pc + '%' : '할 일 ' + dn + '/' + its.length) + '</span></span></button>';
@@ -309,7 +315,7 @@
     return '<div class="card hl" style="gap:10px" data-ds-new="2026-11-20"><b style="font-size:15px">' + (L.every(function (x) { return x.kind === 'store'; }) ? '사업 공간 초대' : L.some(function (x) { return x.kind === 'store'; }) ? '공간 초대' : '공간 초대') + '</b>' + L.map(function (x) {
       return '<div style="display:flex;flex-direction:column;gap:6px"><span><b>' + esc(x.name || (x.kind === 'store' ? '사업 공간' : '함께 쓰는 공간')) + '</b>' + (x.kind === 'store' ? ' <span class="chip" style="background:var(--s-store-soft);color:var(--s-store)">사업</span>' : '') + '</span><span class="sub">' + esc(x.from || '구성원') + ' 님이 초대했습니다' + (x.at ? ' · ' + esc(String(x.at).slice(0, 10).replace(/-/g, '.')) : '') + '</span>'
         + '<div class="grid2"><button type="button" class="btn ghost" data-finv="' + esc(x.id) + '" data-ok="0">거절</button><button type="button" class="btn" style="background:var(--s-fam);color:var(--u-on)" data-finv="' + esc(x.id) + '" data-ok="1">수락</button></div></div>';
-    }).join('') + '<span class="sub">수락하면 그 공간의 장부를 함께 씁니다. 내 장부는 「내 장부에서 공유」로 고른 건만 올라갑니다.</span></div>';
+    }).join('') + '<span class="sub">수락하면 그 공간의 살림을 함께 씁니다. 내 살림은 「내 살림에서 공유」로 고른 건만 올라갑니다.</span></div>';
   }
   async function finvAnswer(id, ok) {
     if (S.busy) return; S.busy = true;
@@ -382,7 +388,7 @@
   }
   function plansBlock(sp) {
     var ps = plansOf(sp);
-    return pinvBox() + '<div class="plansb" data-fold-label="계획" style="display:flex;flex-direction:column;gap:10px"><div class="row" style="margin-top:2px"><b style="font-size:15px">계획</b><button type="button" class="lnk" data-newplan="1">새 계획</button></div>'
+    return pinvBox() + '<div class="plansb" data-fold-label="계획" style="display:flex;flex-direction:column;gap:10px"><div class="row" style="margin-top:2px"><b style="font-size:15px">계획</b><span style="display:flex;gap:4px"><button type="button" class="lnk" data-newplan="shop" data-ds-new="2026-11-27">장보기 · 할 일</button><button type="button" class="lnk" data-newplan="1">새 계획</button></span></div>'
       + (ps.length ? '<div class="grid2">' + ps.slice(0, 6).map(planTile).join('') + '</div>' : '<span class="sub">이 공간의 계획이 없습니다. 「새 계획」으로 만들 수 있습니다.</span>') + '</div>';
   }
   function giveTile() {

@@ -10,7 +10,7 @@
   var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
   var VAPID_PUBLIC = 'BK9fhbfED2DhYQlpg_WBb63ClvY-aOzhc37drsww_k8MEE0_z-toV9aBVqF0uwBDetSHQvKtRiDyk5AULdOUhZo';   /* 2026-11-24: 2026-11-12 에 바뀐 새 키로 맞춤(예전 키로 켜면 알림이 오지 않았음 — datasmith-webpush.js · notify-run 과 같은 값) */
   var APP = /GalogApp\//.test(navigator.userAgent || '');   /* 아이폰 · 안드로이드 앱: 브라우저 푸시 대신 「휴대폰 알림」 카드 */
-  var SVC_NAME = { asset: '장부', pet: '돌봄', cv: '이력서', workout: '스포츠', envelope: '경조사 (Envelope)', business: '매출·손익 (Business)', project: '계획서 (Project)', os: '공통' };
+  var SVC_NAME = { asset: '살림', pet: '돌봄', cv: '이력서', workout: '스포츠', envelope: '경조사 (Envelope)', business: '매출·손익 (Business)', project: '계획서 (Project)', os: '공통' };
   /* 2026-11-17 대표 지시: 알림 종류가 늘어도 화면이 길어지지 않게 — 서비스마다 상자 하나, 누르면 펼침. 순서는 A·P·C·W·E·B → 계획서 → 공통 */
   var SVC_ORDER = ['asset', 'pet', 'cv', 'workout', 'envelope', 'business', 'project', 'os'];
   var SVC_DOT = { asset: '#A8432F', pet: '#A8432F', cv: '#8E857B', workout: '#8E857B', envelope: '#8C4A5E', business: '#8A6416', project: '#3F4F86', os: '#685F56' };

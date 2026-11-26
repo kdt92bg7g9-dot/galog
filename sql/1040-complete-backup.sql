@@ -18,6 +18,7 @@ declare
   acct jsonb; files jsonb := '[]'::jsonb; key text;
   -- [EXCLUDED] 운영자 설정·타인 정보·시스템 (사용자 개인 기록이 아님)
   ex_names text[] := array[
+    'public.ds_care_centers',   -- 케어센터 전용관(1257): 기관 정보 · 개인 기록 아님(2026-11-27)
     'public.site_controls','public.ds_signup_blocklist','public.ds_i18n_server','public.ds_i18n_missing','public.livera_services','public.livera_storage_plans','public.livera_storage_sources',
     'public.ds_dormancy_config','public.ds_feedback_config','public.livera_redeem_codes','public.livera_admin_grants',
     'public.community_audit','public.announcements','public.biz_invite_attempts','public.ds_link_attempts',

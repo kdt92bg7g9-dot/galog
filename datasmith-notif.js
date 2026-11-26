@@ -29,7 +29,7 @@
     pop.style.top = (r ? Math.max(8, Math.round(r.bottom + 8)) : 64) + 'px';
   }
   var pop = null, popOpen = false, popItems = null, popLoaded = false;
-  function popSvc(s) { return ({ asset: '장부', pet: '돌봄', cv: '이력서', workout: '스포츠', business: '매출·손익 (Business)', envelope: '경조사 (Envelope)', os: '가록' })[s] || '가록'; }
+  function popSvc(s) { return ({ asset: '살림', pet: '돌봄', cv: '이력서', workout: '스포츠', business: '매출·손익 (Business)', envelope: '경조사 (Envelope)', os: '가록' })[s] || '가록'; }
   function popEsc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -49,7 +49,7 @@
   function closePop() { popOpen = false; if (pop && pop.parentNode) pop.parentNode.removeChild(pop); var b = document.getElementById('bellBtn'); if (b) b.setAttribute('aria-expanded', 'false'); }
   /* 서비스 화면의 알림창 = 홈 「알림 센터」와 같은 모양(2026-11-12 대표 지시): 서비스 마크로 고르기 · 첫 문장 + 더 보기 · 마크+한글 이름 · 지우기 */
   var popFilter = 'all', popOpenBody = {};
-  var POP_KO = { os: '공통', asset: '장부', pet: '돌봄', cv: '이력서', workout: '스포츠' };
+  var POP_KO = { os: '공통', asset: '살림', pet: '돌봄', cv: '이력서', workout: '스포츠' };
   /* 2026-11-19 대표 지적(알림 센터가 다른 화면과 다름): 밝은 바탕 · 서비스는 「이름 + 색 점」으로 고르기. 주고받은 돈 · 매출 · 계획 알림은 가계부로 묶어 보여 줍니다(저장된 알림은 그대로) */
   var POP_OLD = /칭호|크레딧|공방|챌린지|이용 권한이 추가됐습니다|무료 체험|체험이 (시작|끝)|DATASMITH에 오신 것을 환영|플랜/;   /* datasmith-os.js N_OLD 와 같게 */
   var POP_IN = { envelope: 'asset', business: 'asset', project: 'asset', ledger: 'asset', baby: 'pet' };   /* 2026-11-25: 기기 안 신호(장부 · 육아)가 「공통」으로 묶이던 것 바로잡음 */

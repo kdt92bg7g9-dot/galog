@@ -30,5 +30,16 @@
     bar.hidden = false; if (last[id] !== h) { bar.innerHTML = h; last[id] = h; }
     return bar;
   }
-  window.DS_PICKBAR = { html: html, place: place, esc: esc, card: card };
+  /* 돌봄 하나로(2026-11-27 대표 결정 「돌봄 위주 서비스」 2단계): 반려동물 화면 고르기 줄에 아이를, 육아 화면 고르기 줄에 반려동물을 함께 보입니다.
+     각 화면이 이 기기에 남긴 요약(DS_CROSS — 이름 · 사진 작은 그림만)을 읽고, 누르면 그 화면의 그 대상으로 갑니다(?kid= · ?pet=). 기록은 섞지 않습니다. */
+  function others(svc) {
+    var o = {}; try { o = (window.DS_CROSS && DS_CROSS.all) ? DS_CROSS.all() : JSON.parse(localStorage.getItem('ds.cross.v1') || '{}') || {}; } catch (e) { o = {}; }
+    var other = svc === 'pet' ? 'baby' : 'pet', m = o[other] || {};
+    return Object.keys(m).filter(function (id) { var r = m[id]; return r && r.name && r.at && Date.now() - r.at < 60 * 864e5; }).map(function (id) {
+      var url = other === 'baby' ? '/baby/?kid=' + encodeURIComponent(id) : '/pet/?pet=' + encodeURIComponent(id);
+      return { label: m[id].name, on: false, color: other === 'baby' ? '#8C4A5E' : '#3C5A73', attrs: 'data-care-go="' + esc(url) + '" title="' + esc(other === 'baby' ? '육아 화면으로' : '반려동물 화면으로') + '"', extra: '<small style="font-size:11px;opacity:.7;margin-left:4px">' + (other === 'baby' ? '육아' : '반려') + '</small>' };
+    });
+  }
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-care-go]'); if (!b) return; e.preventDefault(); e.stopPropagation(); var u = b.getAttribute('data-care-go'); if (/^\/(pet|baby)\/\?(pet|kid)=/.test(u)) location.href = u; }, true);
+  window.DS_PICKBAR = { html: html, place: place, esc: esc, card: card, others: others };
 })();

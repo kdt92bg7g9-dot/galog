@@ -103,15 +103,15 @@
     [/결제\s*수단\s*(?:추가|등록|만들)|카드\s*(?:추가|등록)/, '결제 수단 추가 창', function () { pmSheet(''); }],
     [/결제\s*수단|카드\s*혜택|내\s*카드/, '내 결제 수단(설정)', function () { if (S.sp !== 'me') setSpace('me'); tabOn('settings'); go('settings'); }],
     [/남은\s*돈/, '남은 돈 정리 창', function () { if (S.sp !== 'me') setSpace('me'); sheetSurplus(); }],
-    [/^(?:전체|모두|전체\s*공간|장부)$/, '전체 보기', function () { setSpace('all'); tabOn('dash'); go('dash'); }],
-    [/^(?:나|내\s*공간|내\s*장부|나\s*공간)$/, '「나」 공간', function () { setSpace('me'); }],
+    [/^(?:전체|모두|전체\s*공간|장부|살림)$/, '전체 보기', function () { setSpace('all'); tabOn('dash'); go('dash'); }],
+    [/^(?:나|내\s*공간|내\s*(?:장부|살림)|나\s*공간)$/, '「나」 공간', function () { setSpace('me'); }],
     [/^(?:우리\s*가족|가족|가족\s*공간)$/, '「우리 가족」 공간', function () { setSpace('fam'); }],
     [/^(?:내\s*가게|내\s*사업|가게|가게\s*공간|사업장?)$/, '「내 사업」 공간', function () { setSpace('store'); }],
     [/대시\s*보드|첫\s*화면|요약/, '대시보드', function () { tabOn('dash'); go('dash'); }],
     [/보고서|리포트|통계|분석/, '통계', function () { tabOn('report'); go('report'); }],
     [/공간\s*(?:꾸미|그림|색|사진|아이콘)|꾸미기/, '공간 꾸미기', function () { if (S.sp === 'all') setSpace('fam'); tabOn('settings'); go('settings'); }],
     [/설정|환경\s*설정/, '설정', function () { if (S.sp === 'all') setSpace('me'); tabOn('settings'); go('settings'); }],
-    [/가계부\s*(?:기록|내역|목록)?|지출\s*(?:내역|목록|기록)|수입\s*(?:내역|목록|기록)|쓴\s*돈\s*(?:내역|목록)/, '장부 기록', function () { lcManage('book'); }],
+    [/가계부\s*(?:기록|내역|목록)?|지출\s*(?:내역|목록|기록)|수입\s*(?:내역|목록|기록)|쓴\s*돈\s*(?:내역|목록)/, '살림 기록', function () { lcManage('book'); }],
     [/고정비|구독|정기\s*결제|매달\s*나가는\s*돈|대출/, '고정비', function () { lcManage('fixed'); }],
     [/자산|물건|내\s*물건|가진\s*것/, '자산 · 물건 목록', function () { lcManage('asset'); }],
     [/함께\s*쓰는\s*사람|가족\s*(?:목록|구성원|관리)|구성원/, '함께 쓰는 사람', function () { lcManage('people'); }],
@@ -146,7 +146,7 @@
     X.cal.forEach(function (c) { tryOne('cal', c.id, c.title, '일정'); });
     X.env.forEach(function (r) { tryOne('give', r.id, r.person, '주고받은 돈'); });
     X.biz.forEach(function (b) { if (b.memo) tryOne('biz', b.id, b.memo, '사업 기록'); });
-    X.book.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 400).forEach(function (b) { if (!b.memo) return; tryOne('book', b.id, b.memo, '장부 기록'); var w0 = String(b.memo).trim().split(/[\s(]+/)[0]; if (w0 && w0 !== String(b.memo).trim()) tryOne('book', b.id, w0, '장부 기록'); });   /* 메모 첫 낱말로도(「이어폰 (환불 …)」 → 「이어폰 삭제」) */
+    X.book.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 400).forEach(function (b) { if (!b.memo) return; tryOne('book', b.id, b.memo, '살림 기록'); var w0 = String(b.memo).trim().split(/[\s(]+/)[0]; if (w0 && w0 !== String(b.memo).trim()) tryOne('book', b.id, w0, '살림 기록'); });   /* 메모 첫 낱말로도(「이어폰 (환불 …)」 → 「이어폰 삭제」) */
     return best;
   }
   function lcOpenRec(f, how) {
@@ -173,7 +173,7 @@
       X.assets.forEach(function (a) { nm(a.name, isFixed(a) ? ['수정', '해지'] : ['처분', '환불', '수정']); });
       X.proj.forEach(function (pj) { nm(pj.title, ['열기', '수정']); });
     }
-    return { base: base, names: names, desc: { '지출 내역': '장부 기록 목록 열기', '수입 내역': '장부 기록 목록 열기', '예산 정하기': '가계부 예산 정하기 열기' } };
+    return { base: base, names: names, desc: { '지출 내역': '살림 기록 목록 열기', '수입 내역': '살림 기록 목록 열기', '예산 정하기': '가계부 예산 정하기 열기' } };
   };
   window.DS_LOCAL_CMD = function (raw, peek) {
     if (!X.loaded) return false;
@@ -225,7 +225,7 @@
     }
     /* 4) 이름 없이 「○○ 삭제 · 수정」 → 그 목록으로 */
     if ((vDel || vEdit) && !hasAmt) {
-      var L = [[/물건|자산/, 'asset', '자산 목록'], [/고정비|구독|대출/, 'fixed', '고정비 목록'], [/매출|비용|가게/, 'biz', '매출 · 비용 목록'], [/분류/, 'cats', '분류 목록'], [/지출|수입|가계부|기록/, 'book', '장부 기록']];
+      var L = [[/물건|자산/, 'asset', '자산 목록'], [/고정비|구독|대출/, 'fixed', '고정비 목록'], [/매출|비용|가게/, 'biz', '매출 · 비용 목록'], [/분류/, 'cats', '분류 목록'], [/지출|수입|가계부|기록/, 'book', '살림 기록']];
       for (var i = 0; i < L.length; i++) if (L[i][0].test(t)) { var li = L[i]; return ok(li[2] + ' 열기 — ' + (vDel ? '지울' : '고칠') + ' 줄을 누르시길 바랍니다', function () { lcManage(li[1]); toast((vDel ? '지울' : '고칠') + ' 줄을 누르시길 바랍니다'); }); }
       if (/일정|캘린더/.test(t)) return ok('캘린더 열기 — 날짜를 눌러 일정을 선택하시길 바랍니다', function () { C.on = { me: true, fam: true, store: true }; go('cal'); });
       if (/계획|할\s*일/.test(t)) return ok('계획 열기', function () { LC_NAV.filter(function (n) { return n[1] === '계획'; })[0][2](); });
@@ -243,7 +243,7 @@
       if (/계획에\s*쓴|계획\s*(?:비용|지출)/.test(t)) return ok('계획 지출 기록 창 열기', function () { formPlanCost(f && f.kind === 'plan' ? f.id : null); });
       if (/계획|프로젝트/.test(t)) return ok('새 계획 만들기 창 열기', function () { sheetNewPlan(S.sp === 'all' ? 'me' : S.sp); });
       if (/일정|약속|캘린더/.test(t)) return ok('일정 추가 창 열기', function () { C.on = { me: true, fam: true, store: true }; go('cal'); newCal(); });
-      if (/가족|식구/.test(t) && /초대|추가/.test(t)) return ok('가족 추가 창 열기', function () { lcManage('people'); if (S.sp === 'fam' && curSpace() && curSpace().led) sheetAddMember(); else toast('그 공간에서 「이 공간 장부 만들기」를 먼저 누르시길 바랍니다'); });
+      if (/가족|식구/.test(t) && /초대|추가/.test(t)) return ok('가족 추가 창 열기', function () { lcManage('people'); if (S.sp === 'fam' && curSpace() && curSpace().led) sheetAddMember(); else toast('그 공간에서 「이 공간 살림 만들기」를 먼저 누르시길 바랍니다'); });
       if (/직원|동료/.test(t)) return ok('사업을 함께 쓰는 사람 화면 열기', function () { lcManage('staff'); });
       if (/분류|카테고리/.test(t)) return ok(X.pid ? '분류 추가 창 열기' : '사업장 만들기 창 열기', function () { lcManage('cats'); X.pid ? sheetNewCat() : sheetNewBiz(); });
       if (/사업장|가게\s*(?:만들|등록|추가)/.test(t)) return ok('사업장 만들기 창 열기', function () { setSpace('store'); sheetNewBiz(); });
@@ -268,6 +268,9 @@
     /* 첫 화면은 한눈에 보기(2026-11-25 대표 「어플 · 웹을 켜면 한눈에 보기가 첫 페이지」): 앱을 켜거나 주소 · 즐겨찾기로 처음 들어온 때(이번 창에서 처음, 다른 가록 화면에서 넘어온 것이 아닐 때)만 */
     var fresh = !location.search && !location.hash && (function () { try { if (sessionStorage.getItem('ds.glance.s')) return false; sessionStorage.setItem('ds.glance.s', '1'); var r = document.referrer; if (!r) return true; var u = new URL(r); return u.origin !== location.origin || /\/login\.html$|^\/((kr|en)\/?)?$/.test(u.pathname); } catch (e) { return false; } })();
     if (fresh) { C.sel = TODAY; C.on = { me: true, fam: true, store: true }; return go('glance'); }
+    if (q && q.get('go') === 'year') { try { history.replaceState(null, '', location.pathname); } catch (e) {} YR.from = 'glance'; return go('year'); }   /* 우리 가족 올해 결산(2026-11-27) — 옛 /year/ 도 여기로 */
+    if (q && q.get('go') === 'health') { try { history.replaceState(null, '', location.pathname); } catch (e) {} C.sel = TODAY; C.on = { me: true, fam: true, store: true }; go('glance'); return setTimeout(function () { var h = document.getElementById('fam-health'); if (h) try { h.scrollIntoView({ block: 'start' }); window.scrollBy(0, -80); } catch (e) {} }, 400); }   /* 가족 건강 수첩(2026-11-27) */
+    if (q && q.get('go') === 'parent') { try { history.replaceState(null, '', location.pathname); } catch (e) {} C.sel = TODAY; C.on = { me: true, fam: true, store: true }; return location.replace('/senior/'); }   /* 부모님 돌봄은 /senior/ 로 합침(2026-11-27) */
     if (q && q.get('go') === 'glance') { try { history.replaceState(null, '', location.pathname); } catch (e) {} C.sel = TODAY; C.on = { me: true, fam: true, store: true }; return go('glance'); }   /* 한눈에 보기(2026-11-25) */
     if (q && q.get('go') === 'cal') { var cd = q.get('day') || ''; try { history.replaceState(null, '', location.pathname); } catch (e) {} if (okDate(cd)) { C.sel = cd; C.y = +cd.slice(0, 4); C.m = +cd.slice(5, 7) - 1; } C.on = { me: true, fam: true, store: true }; return go('cal'); }   /* 육아 화면의 「캘린더에서 보기」(2026-11-20) */
     /* 앱 아이콘 바로가기 · Siri 단축어(2026-11-23 앱 심사 대비): ?add=expense → 지출 기록 창, ?add=oneline → 한 줄 기록 칸에 커서 */
@@ -309,7 +312,7 @@
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
     if (!/^[a-z0-9]{16,128}$/i.test(code)) { toast('초대 링크가 올바르지 않습니다. 받은 링크를 다시 확인해 주시길 바랍니다'); return; }
     openSheet('<span class="grip"></span><div class="sh-h"><b>공간 초대</b>' + XB + '</div>'
-      + '<p class="sub">함께 쓰자는 공간 초대를 받았습니다. 받으면 보낸 분이 함께 쓰기로 한 기록이 이 장부의 공간에 보입니다. 내 기록은 내가 함께 쓰기로 한 것만 보입니다.</p>'
+      + '<p class="sub">함께 쓰자는 공간 초대를 받았습니다. 받으면 보낸 분이 함께 쓰기로 한 기록이 이 살림의 공간에 보입니다. 내 기록은 내가 함께 쓰기로 한 것만 보입니다.</p>'
       + '<p class="sub" id="invMsg" role="status"></p><div class="row" style="gap:8px"><button type="button" class="btn ghost" data-close="1">나중에</button><button type="button" class="btn sp" id="invOk">초대 받기</button></div>');
     var b = $('invOk'); if (!b) return;
     b.onclick = async function () {

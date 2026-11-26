@@ -81,7 +81,7 @@ window.DS_PET_GROOM = (function () {
       h += fld('피부 상태', chips('skin', SKIN, f.skin, true), true);
     } else if (f.kind === 'cut') {
       h += fld('어디서 했습니까', chips('how', CUT_WHERE, f.howPick));
-      if (f.howPick !== '보호자가 직접') h += fld('미용실', '<input class="input" id="gr-shop" maxlength="40" placeholder="가게 이름" value="' + esc(f.shop) + '"><input class="input" id="gr-cost" inputmode="numeric" maxlength="11" data-comma placeholder="비용(원) 예: 50,000" style="margin-top:8px" value="' + (f.cost ? Number(f.cost).toLocaleString('ko-KR') : '') + '"><div class="tiny muted" style="margin-top:6px">비용을 적으면 저장한 뒤 장부에도 지출로 남길지 여쭙니다.</div>', true);
+      if (f.howPick !== '보호자가 직접') h += fld('미용실', '<input class="input" id="gr-shop" maxlength="40" placeholder="가게 이름" value="' + esc(f.shop) + '"><input class="input" id="gr-cost" inputmode="numeric" maxlength="11" data-comma placeholder="비용(원) 예: 50,000" style="margin-top:8px" value="' + (f.cost ? Number(f.cost).toLocaleString('ko-KR') : '') + '"><div class="tiny muted" style="margin-top:6px">비용을 적으면 저장한 뒤 살림에도 지출로 남길지 여쭙니다.</div>', true);
       h += fld('한 것', chips('withs', CUT_DID, f.withs, true), true);
       h += fld('피부 상태', chips('skin', SKIN, f.skin, true), true);
     } else if (f.kind === 'brush') {

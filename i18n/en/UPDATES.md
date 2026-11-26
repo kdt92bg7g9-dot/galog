@@ -1,3 +1,21 @@
+## v3.53.540 — Parent care · Our family · Care Center Hub coming soon (2026-11-27)
+
+- Care “Senior” is now called “Parents.” The care row at the top of “Today” and the family health log show your parents’ latest blood pressure, visits, and appointments. Records are saved only on your device; from December 28, 2026, with separate consent, you can save them to your account and share them with family.
+- “Our family” on “Today” shows the family you're connected with and what you share, and lets you invite family with a link.
+- We're preparing a hub for professional care centers that look after children, pets, and parents. To register a care center, please contact the Galog team.
+
+## v3.53.539 — Care-first “Today” screen (2026-11-27)
+
+- The first screen is now called “Today”. Today's news for your kids and pets sits at the top — tap one to jump straight to their screen.
+- “Today” also shows this month's care costs at a glance. The Ledger keeps all its features and records.
+- The picker at the top of Pet and Baby now lets you jump between your pets and kids. Baby medicine costs can also be saved as Ledger spending.
+
+## v3.53.538 — Family health book · Year in review · Shopping lists (2026-11-27)
+
+- Home now has a “Family health book”: upcoming vaccines and checkups for kids and pets, plus adult health appointments, in one place by date.
+- Under Ledger “Stats”, “Family year in review” gathers your year of records on one page and lets you keep it as an image.
+- Create shopping and to-do lists under Ledger “Plans” and check them off together with family.
+- Under Baby “Stats”, compare height, weight and head size with peers. “Account settings” now has a “Grandparent view” that shows family news first in large type.
 ## v3.53.537 — Senior care (2026-11-27)
 
 - Care now includes Senior, currently in the Korean version. Track medication, appointments, blood pressure, glucose, weight, meals, sleep, notes and visits in one place.

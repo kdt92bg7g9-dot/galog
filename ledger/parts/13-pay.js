@@ -34,17 +34,17 @@
     var mvm = ''; try { mvm = localStorage.getItem('semteo.bkto.mode') || 'copy'; } catch (e) { mvm = 'copy'; }
     var meOn = mvm !== 'move';
     /* 2026-11-23 대표 지적(「공유 · 이전」이 직관적이지 않음): 「기록할 장부」 하나로 — 내 장부 · 공간을 고르면 됨. 내 장부를 켜면 공유(내 장부에도 남김), 끄면 이전(고른 공간에만) */
-    return '<div class="fld" data-ds-new="2026-11-23"><span style="font-size:14.5px;font-weight:700">기록할 장부</span><div class="chips" style="flex-wrap:wrap;overflow:visible" role="group" aria-label="기록할 장부">'
-      + '<button type="button" data-bkto="me" aria-pressed="' + meOn + '"' + (meOn ? ' class="on"' : '') + '>' + (meOn ? '✓ ' : '') + '내 장부</button>'
+    return '<div class="fld" data-ds-new="2026-11-23"><span style="font-size:14.5px;font-weight:700">기록할 살림</span><div class="chips" style="flex-wrap:wrap;overflow:visible" role="group" aria-label="기록할 살림">'
+      + '<button type="button" data-bkto="me" aria-pressed="' + meOn + '"' + (meOn ? ' class="on"' : '') + '>' + (meOn ? '✓ ' : '') + '내 살림</button>'
       + T.map(function (x) { var pid = ledOf(x), on = last.indexOf(pid) >= 0; return '<button type="button" data-bkto="' + esc(pid) + '" aria-pressed="' + on + '"' + (on ? ' class="on"' : '') + '>' + (on ? '✓ ' : '') + esc(x.name) + '</button>'; }).join('')
       + '</div><span class="sub" id="bkHint">' + esc(bkHintText(meOn, T.filter(function (x) { return last.indexOf(ledOf(x)) >= 0; }).map(function (x) { return x.name; }))) + '</span></div>';
   }
   function bkHintText(me, names) {
     var n = names.join(' · ');
-    if (!me && !names.length) return '기록할 장부를 하나 이상 선택해 주시길 바랍니다.';
+    if (!me && !names.length) return '기록할 살림을 하나 이상 선택해 주시길 바랍니다.';
     if (!names.length) return '';   /* 내 장부만이면 설명 없음(공통 법칙 1) */
-    if (me) return '내 장부와 ' + n + '에 함께 기록합니다.';
-    return n + '에만 기록합니다(내 장부 제외).';
+    if (me) return '내 살림과 ' + n + '에 함께 기록합니다.';
+    return n + '에만 기록합니다(내 살림 제외).';
   }
   function bkHintPaint() {
     var h = $('bkHint'); if (!h) return;
@@ -68,7 +68,7 @@
       + (kind === 'income' ? supNote('bk', cats[0][0]) : '')
       + payFields(kind) + (kind === 'income' ? '' : ipFields())
       + (kind === 'income' ? '' : '<label class="ck" data-ds-new="2026-11-27" style="align-self:flex-start"><input type="checkbox" id="fThing"> 산 물건으로도 남기기</label>')   /* 2026-11-27 대표 「물건으로 전환 같은 걸 한 번에 기록」 */
-      + '<button type="button" class="btn" data-save="book" data-kind="' + kind + '">저장</button><span class="sub" style="text-align:center">내 장부에 저장됩니다.</span>');
+      + '<button type="button" class="btn" data-save="book" data-kind="' + kind + '">저장</button><span class="sub" style="text-align:center">내 살림에 저장됩니다.</span>');
     if (kind !== 'income') ipPreview();
   }
   function formGive(type, person, dir) {
@@ -83,7 +83,7 @@
       + F('fMemo', '메모 (선택)', '<input id="fMemo" type="text" maxlength="200" autocomplete="off">')
       + (type === '경조사' ? pgSelect(S.gPlan || '') : '')
       + lpFields(type, dir, null)
-      + '<label class="ck"><input type="checkbox" id="fBook"' + (type === '경조사' && dir === 'out' ? ' checked' : '') + '> 내 장부에도 남기기</label>'
+      + '<label class="ck"><input type="checkbox" id="fBook"' + (type === '경조사' && dir === 'out' ? ' checked' : '') + '> 내 살림에도 남기기</label>'
       + '<input type="hidden" id="fType" value="' + esc(type) + '"><input type="hidden" id="fDir" value="' + dir + '"><input type="hidden" id="fPeer" value="">'
       + '<button type="button" class="btn" data-save="give">저장</button><span class="sub" style="text-align:center">경조사 장부에 저장됩니다.</span>');
     /* 계획에서 「+ 받은 마음 기록」으로 열었으면 종류 · 날짜를 그 행사에 맞춰 채움(바꿀 수 있음) */
@@ -116,7 +116,7 @@
       + '<button type="button" class="pill" data-newplan="1" data-ds-new="2026-11-19" style="align-self:flex-start;margin-top:-4px">+ 계획 추가</button>'
       + F('fTitle', '지출 항목', '<input id="fTitle" type="text" maxlength="120" autocomplete="off" placeholder="예: 숙소 예약">')
       + '<div class="grid2">' + F('fAmt', '금액', amountIn()) + F('fDate', '날짜', dateIn()) + '</div>'
-      + '<label class="ck"><input type="checkbox" id="fBook" checked> 내 장부에도 지출로 남기기</label>'
+      + '<label class="ck"><input type="checkbox" id="fBook" checked> 내 살림에도 지출로 남기기</label>'
       + '<button type="button" class="btn" data-save="plancost">저장</button>');
   }
   function formBiz() {
@@ -130,14 +130,18 @@
       + F('fMemo', '메모 (선택)', '<input id="fMemo" type="text" maxlength="200" autocomplete="off">')
       + '<button type="button" class="btn" data-save="biz">저장</button><span class="sub" style="text-align:center">사업 장부에 저장됩니다.</span>');
   }
-  function sheetNewPlan(sp) {
+  function sheetNewPlan(sp, lkind) {
     S.tpl = null;   /* 출산 준비 계획 표시는 tplOpen 이 이 창을 연 다음에만 붙임 */
     var cur = sp && sp !== 'all' && sp === S.sp && S.spid ? S.spid : (firstSp(sp && sp !== 'all' ? sp : 'me') || { id: 'me' }).id; sp = cur;
     var seg = spaces().map(function (x) { var k = x.kind; return '<button type="button" data-psp="' + esc(x.id) + '"' + (x.id === cur ? ' class="on"' : '') + ' style="--c:' + SP[k].c + ';--cs:' + SP[k].s + '"><i class="dot" style="background:' + SP[k].c + '"></i><b style="font-size:15px">' + esc(x.name) + '</b></button>'; }).join('');
-    openSheet('<span class="grip"></span><div class="sh-h"><b>새 계획</b>' + XB + '</div>'
-      + '<div class="fld"><span style="font-size:14.5px;font-weight:700">어느 공간의 계획입니까?</span><div class="seg">' + seg + '</div></div>'
-      + F('fTitle', '어떤 계획입니까?', '<input id="fTitle" type="text" maxlength="60" autocomplete="off" placeholder="계획 이름을 직접 입력합니다">')
-      + '<div class="grid2">' + F('fDue', '목표일 (선택)', '<input id="fDue" type="date">') + F('fAmt', '예산 (선택)', amountIn()) + '</div>'
-      + '<input type="hidden" id="fSp" value="' + sp + '"><button type="button" class="btn" data-save="plan">계획 만들기</button><span class="sub" style="text-align:center">할 일은 만든 뒤 계획 안에서 추가합니다.</span>');
+    var lk = lkind === 'shop' || lkind === 'todo' ? lkind : 'plan';
+    /* 장보기 · 할 일 목록(2026-11-27): 맨 위에서 형식을 고름 — 목록은 목표일 · 예산 없이 이름만 */
+    var PK = [['plan', '계획'], ['shop', '장보기 목록'], ['todo', '할 일 목록']];
+    openSheet('<span class="grip"></span><div class="sh-h"><b>' + (lk === 'plan' ? '새 계획' : '새 목록') + '</b>' + XB + '</div>'
+      + '<div class="seg" role="group" aria-label="형식" data-ds-new="2026-11-27">' + PK.map(function (x) { return '<button type="button" data-pk="' + x[0] + '"' + (x[0] === lk ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '><b style="font-size:15px">' + x[1] + '</b></button>'; }).join('') + '</div>'
+      + '<div class="fld"><span style="font-size:14.5px;font-weight:700">어느 공간의 ' + (lk === 'plan' ? '계획' : '목록') + '입니까?</span><div class="seg">' + seg + '</div></div>'
+      + F('fTitle', lk === 'plan' ? '어떤 계획입니까?' : '목록 이름', '<input id="fTitle" type="text" maxlength="60" autocomplete="off" placeholder="' + (lk === 'plan' ? '계획 이름을 직접 입력합니다' : '이름을 입력합니다') + '" value="' + (lk === 'shop' ? '장보기' : lk === 'todo' ? '우리 집 할 일' : '') + '">')
+      + '<div class="grid2" id="fPlanMore"' + (lk === 'plan' ? '' : ' hidden') + '>' + F('fDue', '목표일 (선택)', '<input id="fDue" type="date">') + F('fAmt', '예산 (선택)', amountIn()) + '</div>'
+      + '<input type="hidden" id="fSp" value="' + sp + '"><input type="hidden" id="fPk" value="' + lk + '"><button type="button" class="btn" data-save="plan">' + (lk === 'plan' ? '계획 만들기' : '목록 만들기') + '</button><span class="sub" style="text-align:center">' + (lk === 'plan' ? '할 일은 만든 뒤 계획 안에서 추가합니다.' : '가족 공간에 만들면 함께 쓰는 사람과 같이 체크합니다.') + '</span>');
   }
 

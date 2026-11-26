@@ -407,7 +407,7 @@ window.PetSoft = (function () {
       if (typeof S === 'undefined' || !S.pets || !S.pets.length) return '';
       const pets = (typeof visPets === 'function' ? visPets() : S.pets) || [];
       /* 고르기 줄 단추 모양은 장부 · 돌봄 공통(datasmith-pickbar.js) */
-      const bar = window.DS_PICKBAR.html({ itemCls: 'sf-pc', wrap: true, items: pets.map((p) => ({ label: p.name || '', on: p.id === S.activePetId, attrs: `data-act="pet-switch" data-v="${esc(p.id)}"` })), add: { cls: 'sf-pc sf-pc-m', attrs: 'data-act="pet-picker"', aria: '프로필 추가 · 관리' } });
+      const bar = window.DS_PICKBAR.html({ itemCls: 'sf-pc', wrap: true, items: pets.map((p) => ({ label: p.name || '', on: p.id === S.activePetId, attrs: `data-act="pet-switch" data-v="${esc(p.id)}"` })).concat(window.DS_PICKBAR.others ? window.DS_PICKBAR.others('pet') : []), add: { cls: 'sf-pc sf-pc-m', attrs: 'data-act="pet-picker"', aria: '프로필 추가 · 관리' } });
       if (!window.DS_PICKBAR.card) return bar;
       /* 2026-11-25 리디자인: 프로필 카드(그림 · 이름 · 소개 · 수정 + 아래 고르기 줄) — 네 탭 같은 자리 */
       const p = S.pet || {}, b = p.birth ? new Date(p.birth) : null, now = new Date();

@@ -61,6 +61,15 @@
   fsApply();
   window.DS_THEME.fontSize = function (v) { if (v === undefined) return fsGet(); try { if (v === '1') localStorage.removeItem(FKEY); else localStorage.setItem(FKEY, FS[v] ? v : '1'); } catch (e) {} fsApply(); try { document.dispatchEvent(new CustomEvent('ds:fs', { detail: { size: fsGet() } })); } catch (e) {} };
   window.addEventListener('storage', function (e) { if (e.key === FKEY) fsApply(); });
+  /* 조부모 보기 모드(2026-11-27 대표 지시): 켜면 글자를 「아주 크게」로 바꾸고, 홈 맨 위에 가족 소식(사진 · 오늘 숫자) · 건강 수첩만 먼저 보입니다(/datasmith-family.js).
+     끄면 켜기 전 글자 크기로 돌아갑니다. 이 기기에만 저장합니다(ds.easy). */
+  window.DS_THEME.easy = function (on) {
+    var EZ = 'ds.easy', EZF = 'ds.easy.fs';
+    if (on === undefined) { try { return localStorage.getItem(EZ) === '1'; } catch (e) { return false; } }
+    try { if (on) { if (localStorage.getItem(EZ) !== '1') localStorage.setItem(EZF, fsGet()); localStorage.setItem(EZ, '1'); window.DS_THEME.fontSize('3'); }
+      else { var f = localStorage.getItem(EZF) || '1'; localStorage.removeItem(EZ); localStorage.removeItem(EZF); window.DS_THEME.fontSize(FS[f] ? f : '1'); } } catch (e) {}
+    try { document.dispatchEvent(new CustomEvent('ds:easy', { detail: { on: !!on } })); } catch (e) {}
+  };
   /* 글자 크기 선택 상자 — DS_THEME.mountFs(요소) */
   window.DS_THEME.mountFs = function (el) {
     if (!el) return;
@@ -69,10 +78,13 @@
       var v = fsGet();
       el.innerHTML = '<div class="ds-th-t">글자 크기</div><div class="ds-th-seg" role="radiogroup" aria-label="글자 크기">'
         + L.map(function (x, i) { return '<button type="button" role="radio" aria-checked="' + (v === x[0]) + '" data-fs="' + x[0] + '" style="white-space:nowrap;font-size:' + (13 + i) + 'px">' + x[1] + '</button>'; }).join('')
-        + '</div><div class="ds-th-s">모든 가록 화면의 글자와 단추를 함께 키웁니다. 이 기기에만 적용됩니다.</div>';
+        + '</div><div class="ds-th-s">모든 가록 화면의 글자와 단추를 함께 키웁니다. 이 기기에만 적용됩니다.</div>'
+        + (function () { var on = window.DS_THEME.easy(); return '<button type="button" data-ds-easy="1" role="switch" aria-checked="' + on + '" data-ds-new="2026-11-27" style="display:flex;align-items:center;gap:12px;width:100%;min-height:60px;margin-top:12px;padding:10px 14px;border-radius:14px;border:1.5px solid ' + (on ? 'var(--u-acc,#A8432F)' : 'var(--u-hair2,rgba(31,27,22,.25))') + ';background:var(--u-surf,#FBF8F2);color:var(--u-ink,#1F1B16);font:inherit;text-align:left;cursor:pointer">'
+          + '<span style="flex:1;display:flex;flex-direction:column;gap:2px"><b style="font-size:15.5px">조부모 보기 모드</b><small style="font-size:13px;color:var(--u-mid,#6B6359)">아주 큰 글씨 · 「오늘」에 가족 소식과 건강 수첩 먼저</small></span>'
+          + '<span aria-hidden="true" style="flex:none;width:46px;height:28px;border-radius:999px;position:relative;background:' + (on ? 'var(--u-acc,#A8432F)' : 'var(--u-hair2,rgba(31,27,22,.25))') + '"><i style="position:absolute;top:3px;' + (on ? 'right:3px' : 'left:3px') + ';width:22px;height:22px;border-radius:50%;background:#fff"></i></span></button>'; })();
     }
     draw();
-    el.addEventListener('click', function (e) { var b = e.target.closest('button[data-fs]'); if (!b) return; window.DS_THEME.fontSize(b.getAttribute('data-fs')); draw(); });
+    el.addEventListener('click', function (e) { var z = e.target.closest('button[data-ds-easy]'); if (z) { window.DS_THEME.easy(!window.DS_THEME.easy()); return draw(); } var b = e.target.closest('button[data-fs]'); if (!b) return; window.DS_THEME.fontSize(b.getAttribute('data-fs')); draw(); });
   };
   /* Asset(Next.js)는 화면을 다시 그리며 <html> 속성을 지울 수 있어 즉시 복원합니다 */
   try {

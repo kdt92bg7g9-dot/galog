@@ -432,3 +432,18 @@ html[data-semteo][data-ds-theme="dark"] .fab{color:#141019}
 /* 기본 통화 — 원화 환산 한 줄(2026-11-24) */
 .fxk{display:block;font-size:12px;font-weight:500;color:var(--u-mid);letter-spacing:0;margin-top:2px}.fxk-in{margin:4px 2px 0}
 .sheet .amtw input[data-fx="1"]{padding-left:calc(26px + var(--fxw,1) * 0.62em)}
+
+/* 우리 가족 올해 결산 · 홈 입구(2026-11-27) */
+.gl-year{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border-radius:20px;background:var(--u-surf);border:1.5px solid var(--s-me,#A8432F)}
+.gl-year .ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--s-me,#A8432F);color:#fff}.gl-year .ic svg{stroke:#fff}
+.gl-year .tx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.gl-year .tx b{font-size:15.5px;font-weight:800}.gl-year .tx small{font-size:13px;color:var(--u-mid)}.gl-year .go{font-size:20px;color:var(--u-mid)}
+.yr-hero{gap:10px}.yr-big{display:flex;align-items:baseline;gap:8px;font-size:17px;font-weight:700;color:var(--u-ink2)}.yr-big b{font-size:64px;line-height:1;font-weight:800;letter-spacing:-.03em;color:var(--u-ink);font-variant-numeric:tabular-nums}
+.yr-3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.yr-3>span{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 4px;border-radius:14px;background:var(--s-me-soft,#F0E2DB)}.yr-3 b{font-size:20px;font-weight:800;color:var(--s-me,#A8432F)}.yr-3 small{font-size:12px;color:var(--u-ink2);text-align:center}
+.yr-share{gap:10px}.yr-img{display:block;width:100%;max-width:360px;margin:0 auto;border-radius:14px;border:1px solid var(--u-hair)}
+
+/* 오늘 · 이번 달 돌봄 비용(2026-11-27) */
+.gl-cost{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:10px;width:100%;padding:16px;border-radius:20px;background:var(--u-surf);border:1px solid var(--u-hair)}
+.gl-cost .go{font-size:20px;color:var(--u-mid)}.gl-cv{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.gl-cv b{font-size:28px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.gl-cv small{font-size:13px;color:var(--u-mid)}
+.gl-cbar{display:flex;gap:3px;height:10px;border-radius:999px;overflow:hidden}.gl-cbar i{display:block;min-width:6px}
+.gl-clg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--u-ink2)}.gl-clg span{display:inline-flex;align-items:center;gap:6px}.gl-clg i{width:8px;height:8px;border-radius:50%}
+.gl-cost:focus-visible{outline:2px solid var(--u-ink);outline-offset:2px}

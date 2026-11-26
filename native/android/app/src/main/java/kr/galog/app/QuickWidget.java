@@ -24,7 +24,7 @@ public class QuickWidget extends AppWidgetProvider {
             WidgetData.head(v, svc, 0xFFFFFFFF);
             v.setImageViewResource(R.id.s_icon, (int) f[2]);
             v.setTextViewText(R.id.s_label, (String) f[1]);
-            v.setTextViewText(R.id.s_sub, "all".equals(svc) ? "장부 · 반려동물 · 육아" : "누르면 바로 열립니다");
+            v.setTextViewText(R.id.s_sub, "all".equals(svc) ? "살림 · 반려동물 · 육아" : "누르면 바로 열립니다");
             v.setOnClickPendingIntent(R.id.w_root, WidgetData.open(c, (String) f[0], id * 10));
         } else {
             v = new RemoteViews(c.getPackageName(), R.layout.widget_quick);

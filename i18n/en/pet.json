@@ -7651,5 +7651,16 @@
  "<div class=\"vx-own\" role=\"note\"><b>보호자가 직접 기록한 정보입니다.</b> 다음 접종일은 마지막 기록에 권장 주기를 더한 참고 날짜입니다. 접종 여부와 일정은 담당 수의사에게 확인하시길 바랍니다.</div>": "<div class=\"vx-own\" role=\"note\"><b>This is information you recorded yourself.</b> The next vaccination date is a reference date calculated by adding the recommended interval to the last record. Please confirm whether and when to vaccinate with your vet.</div>",
  "<div class=\"vx-recs\"><b class=\"vx-rh\">접종 기록</b>": "<div class=\"vx-recs\"><b class=\"vx-rh\">Vaccination records</b>",
  "</div><div class=\"m-foot\"><button class=\"btn btn-line\" data-act=\"close-modal\">닫기</button><button class=\"btn btn-primary\" style=\"flex:1\" data-act=\"add-vax\" data-v=\"": "</div><div class=\"m-foot\"><button class=\"btn btn-line\" data-act=\"close-modal\">Close</button><button class=\"btn btn-primary\" style=\"flex:1\" data-act=\"add-vax\" data-v=\"",
- "\">＋ 이 백신 기록</button></div>": "\">＋ Log this vaccine</button></div>"
+ "\">＋ 이 백신 기록</button></div>": "\">＋ Log this vaccine</button></div>",
+ "살림으로 가기": "Go to Ledger",
+ "살림에도 지출로 남기시겠습니까?": "Add this to Ledger as an expense too?",
+ "원을 살림 「반려동물」 지출 칸에 채워 드립니다. 저장은 살림 화면에서 확인한 뒤 누르시면 됩니다.": " will be filled into a Pets expense in Ledger. Check it on the Ledger screen, then save.",
+ "살림에 채우기": "Fill in Ledger",
+ "\"><div class=\"tiny muted\" style=\"margin-top:6px\">비용을 적으면 저장한 뒤 살림에도 지출로 남길지 여쭙니다.</div>": "\"><div class=\"tiny muted\" style=\"margin-top:6px\">If you enter a cost, we will ask whether to also add it to Ledger as an expense after saving.</div>",
+ "살림 · 지출": "Ledger · Expense",
+ "살림 「계획」의 「": "As a task in the Ledger Plan “",
+ "살림에 남길 접종비를 입력해 주시길 바랍니다": "Enter the vaccination cost for the Ledger",
+ "살림 지출 ": "Ledger expense ",
+ "살림에 남길 구입비를 입력해 주시길 바랍니다": "Enter the cost to add to the Ledger",
+ "같은 기록을 고쳐 쓴 것이라 살림 · 캘린더에는 다시 남기지 않았습니다": "This updated an existing record, so nothing was added again to Ledger or Calendar."
 }

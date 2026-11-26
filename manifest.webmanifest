@@ -27,8 +27,8 @@
   ],
   "shortcuts": [
     {
-      "name": "장부",
-      "url": "/ledger/",
+      "name": "돌봄",
+      "url": "/pet/",
       "icons": [
         {
           "src": "/icon-192.png?v=20261126",
@@ -38,8 +38,8 @@
       ]
     },
     {
-      "name": "돌봄",
-      "url": "/pet/",
+      "name": "살림",
+      "url": "/ledger/",
       "icons": [
         {
           "src": "/icon-192.png?v=20261126",
@@ -60,7 +60,7 @@
       ]
     }
   ],
-  "description": "돈은 장부에, 반려동물은 돌봄에. 우리 집 기록을 한곳에 남깁니다.",
+  "description": "아이 · 반려동물을 돌보는 기록과 우리 집 살림을 한곳에 남깁니다.",
   "lang": "ko",
   "categories": [
     "finance",

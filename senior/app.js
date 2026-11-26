@@ -31,7 +31,20 @@
   function iput(v) { return idb().then(function (d) { return new Promise(function (ok, no) { var tx = d.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, KEY); tx.oncomplete = function () { ok(); }; tx.onerror = function () { no(tx.error); }; }); }); }
   var D = { ppl: [], cur: '', ev: [] };   /* ppl: {id,name,rel,birth,note,meds:[{id,name,times:['08:00']}]}  ev: {id,p,t,type,...} */
   var saveT = null;
-  function save() { clearTimeout(saveT); saveT = setTimeout(function () { iput(JSON.parse(JSON.stringify(D))).catch(function () { toast('이 기기에 저장하지 못했습니다. 저장 공간을 확인하시길 바랍니다.'); }); }, 120); }
+  function save() { sumPut(); try { if (window.DS_SENIOR_SYNC) DS_SENIOR_SYNC.changed(); } catch (eS) {} clearTimeout(saveT); saveT = setTimeout(function () { iput(JSON.parse(JSON.stringify(D))).catch(function () { toast('이 기기에 저장하지 못했습니다. 저장 공간을 확인하시길 바랍니다.'); }); }, 120); }
+  /* 「오늘」(살림 첫 화면) 돌봄 줄 · 가족 건강 수첩이 읽는 작은 요약(2026-11-27 — 부모님 돌봄 하나로 합침). 이름 · 숫자만, 이 기기에만(localStorage ds.senior.sum.<계정>) */
+  function sumPut() {
+    try {
+      var T0 = new Date(TODAY + 'T00:00:00').getTime(), w0 = T0 - 6 * 864e5;
+      var L = D.ppl.map(function (p) {
+        var E = D.ev.filter(function (e) { return e.p === p.id; }).sort(function (a, b) { return b.t - a.t; });
+        var v = E.filter(function (e) { return e.type === 'visit' && e.t < T0 + 864e5; })[0], bp = E.filter(function (e) { return e.type === 'bp' && e.sys && e.t < T0 + 864e5; })[0];
+        var nx = E.filter(function (e) { return e.type === 'clinic' && !e.done && e.t >= T0; }).map(function (e) { return { id: e.id, d: dk(new Date(e.t)), t: [e.place, e.dept].filter(Boolean).join(' · ') }; }).sort(function (a, b) { return a.d < b.d ? -1 : 1; }).slice(0, 5);
+        return { id: p.id, name: p.name || '부모님', visit: v ? dk(new Date(v.t)) : '', bp: bp ? bp.sys + '/' + bp.dia : '', wk: E.filter(function (e) { return e.t >= w0 && e.t < T0 + 864e5; }).length, next: nx, own: p.own && p.own !== UID ? 1 : 0 };
+      });
+      localStorage.setItem('ds.senior.sum.' + UID, JSON.stringify({ at: Date.now(), ppl: L }));
+    } catch (e) {}
+  }
   function who() { return D.ppl.filter(function (x) { return x.id === D.cur; })[0] || D.ppl[0] || null; }
   function evs(type) { var p = who(); return D.ev.filter(function (e) { return p && e.p === p.id && (!type || e.type === type); }).sort(function (a, b) { return b.t - a.t; }); }
   function dayEv(d) { return evs().filter(function (e) { return dk(new Date(e.t)) === d; }); }
@@ -61,6 +74,8 @@
 
   /* ---------- 상태 · 도움말 창 ---------- */
   var S = { tab: 'dash', f: 'all', edit: null };
+  /* 계정 저장 · 함께 쓰기(senior/sync.js, 2026-12-28부터)가 쓰는 연결 고리 */
+  window.DS_SENIOR_HOOK = { D: function () { return D; }, uid: function () { return UID; }, commit: function () { save(); render(); }, quiet: function () { sumPut(); iput(JSON.parse(JSON.stringify(D))).catch(function () {}); }, sheet: function (t, b) { openSheet(t, b); }, close: function () { closeSheet(); }, toast: function (m) { toast(m); }, render: function () { render(); } };
   window.DS_SENIOR = { ready: function () { return !!$('view'); }, has: function () { return !!who(); }, tab: function () { return S.tab; }, meds: function () { var p = who(); return p ? (p.meds || []).length : 0; } };
 
   /* ---------- 화면 ---------- */
@@ -71,7 +86,7 @@
     var age = p.birth ? (new Date().getFullYear() - +p.birth.slice(0, 4)) : 0, m = (p.meds || []).length, w = evs('weight')[0];
     var tg = []; if (age > 0) tg.push(age + '세'); if (m) tg.push('복용 약 ' + m + '가지'); if (w) tg.push(w.kg + 'kg');
     var bar = D.ppl.length > 1 || true ? DS_PICKBAR.html({ items: D.ppl.map(function (x) { return { label: x.name, on: x.id === p.id, attrs: 'data-pp="' + esc(x.id) + '"' }; }), add: { attrs: 'data-newp="1"', aria: '모실 분 추가' } }) : '';
-    b.innerHTML = DS_PICKBAR.card ? DS_PICKBAR.card({ av: window.GR ? GR.icon('heart', 28) : '', name: p.name, sub: (p.rel || '시니어') + (p.note ? ' · ' + p.note : ''), tags: tg, edit: { attrs: 'data-editp="1"', aria: '프로필 수정' }, bar: '<div class="spmode" role="group" aria-label="누구의 기록인지">' + bar + '</div>' }) : bar;
+    b.innerHTML = DS_PICKBAR.card ? DS_PICKBAR.card({ av: window.GR ? GR.icon('heart', 28) : '', name: p.name, sub: (p.rel || '부모님') + (p.note ? ' · ' + p.note : ''), tags: tg, edit: { attrs: 'data-editp="1"', aria: '프로필 수정' }, bar: '<div class="spmode" role="group" aria-label="누구의 기록인지">' + bar + '</div>' }) : bar;
   }
   function render() {
     pbar();
@@ -166,7 +181,7 @@
       + tile('note', C.note, '파일 불러오기', '복원', '내려받은 파일로', 'data-import="1"')
       + '</div>'
       + '<div class="card" style="gap:8px"><b style="font-size:15px">모실 분 추가</b><span class="sub">부모님 두 분처럼 여러 분을 따로 기록할 수 있습니다.</span><button type="button" class="btn ghost" data-newp="1">모실 분 추가</button></div>'
-      + '<span class="bb-note" style="padding:0 4px">시니어 기록은 이 기기에만 저장되며 서버로 보내지 않습니다. 가족과 함께 보기는 별도 동의 절차를 마련한 뒤 제공해 드리겠습니다.</span>'
+      + (window.DS_SENIOR_SYNC ? DS_SENIOR_SYNC.box() : '<span class="bb-note" style="padding:0 4px">부모님 기록은 이 기기에만 저장되며 서버로 보내지 않습니다.</span>')
       + '<input type="file" id="impFile" accept="application/json,.json" hidden>';
   }
 
@@ -302,11 +317,11 @@
         var have = {}; D.ppl.forEach(function (p) { have[p.id] = 1; }); var hev = {}; D.ev.forEach(function (e) { hev[e.id] = 1; });
         var np = 0, ne = 0; j.data.ppl.forEach(function (p) { if (!have[p.id]) { D.ppl.push(p); np++; } }); (j.data.ev || []).forEach(function (e) { if (!hev[e.id]) { D.ev.push(e); ne++; } });
         if (!D.cur && D.ppl[0]) D.cur = D.ppl[0].id; save(); render(); toast('불러왔습니다 · 모실 분 ' + np + ' · 기록 ' + ne + '건 추가');
-      } catch (e) { toast('가록 시니어에서 내려받은 파일이 아닙니다.'); } };
+      } catch (e) { toast('가록 부모님 돌봄에서 내려받은 파일이 아닙니다.'); } };
     r.readAsText(file);
   }
   function sheetSvc() {
-    var L = [['/ledger/', '살림', '수입 · 지출 · 일정 기록', 'asset'], ['/pet/', '돌봄 · 반려동물', '건강 · 산책 · 투약 기록', 'pet'], ['/baby/', '돌봄 · 육아', '수유 · 수면 · 성장 기록', 'baby'], ['', '돌봄 · 시니어', '지금 보고 있는 화면', 'pet']];
+    var L = [['/ledger/', '살림', '수입 · 지출 · 일정 기록', 'asset'], ['/pet/', '돌봄 · 반려동물', '건강 · 산책 · 투약 기록', 'pet'], ['/baby/', '돌봄 · 육아', '수유 · 수면 · 성장 기록', 'baby'], ['', '돌봄 · 부모님', '지금 보고 있는 화면', 'pet']];
     openSheet('어디로 가시겠습니까?', L.map(function (x) {
       var inner = window.GR && GR.svc ? GR.svc(x[3], x[1], x[2], !x[0]) : '<span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16.5px">' + x[1] + '</b><span class="sub">' + x[2] + '</span></span>';
       return x[0] ? '<a class="opt" href="' + x[0] + '" style="text-decoration:none;color:inherit">' + inner + '</a>' : '<div class="opt on">' + inner + '</div>';
@@ -347,5 +362,6 @@
   /* ---------- 시작 ---------- */
   iget().then(function (v) { if (v && Array.isArray(v.ppl)) D = { ppl: v.ppl, cur: v.cur || '', ev: Array.isArray(v.ev) ? v.ev : [] }; })
     .catch(function () { toast('이 기기 저장 공간을 열지 못했습니다. 개인 정보 보호 모드인지 확인하시길 바랍니다.'); })
-    .then(function () { if (D.ppl.length && !who()) D.cur = D.ppl[0].id; if (!D.cur && D.ppl[0]) D.cur = D.ppl[0].id; $('gate').hidden = true; $('app').hidden = false; render(); });
+    .then(function () { try { var qp = new URLSearchParams(location.search).get('p'); if (qp && D.ppl.some(function (x) { return x.id === qp; })) D.cur = qp; if (qp) history.replaceState(null, '', location.pathname); } catch (eQ) {}   /* 「오늘」 돌봄 줄에서 그 분으로 바로(?p=) */
+      if (D.ppl.length && !who()) D.cur = D.ppl[0].id; if (!D.cur && D.ppl[0]) D.cur = D.ppl[0].id; $('gate').hidden = true; $('app').hidden = false; sumPut(); render(); try { if (window.DS_SENIOR_SYNC) DS_SENIOR_SYNC.boot(); } catch (eB) {} });
 })();

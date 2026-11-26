@@ -1,6 +1,6 @@
 {
-  "name": "장부 | 가록",
-  "short_name": "장부",
+  "name": "살림 | 가록",
+  "short_name": "살림",
   "id": "/ledger/",
   "start_url": "/ledger/",
   "scope": "/ledger/",

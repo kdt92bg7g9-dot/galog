@@ -97,7 +97,7 @@ label.tiny{font-size:11px;color:var(--mid)}input[type=number]{font:inherit;font-
 "use strict";
 var sb=supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-');
 var $=function(i){return document.getElementById(i)};
-var SVC={asset:'장부',pet:'돌봄',cv:'이력서',workout:'스포츠',business:'Business',envelope:'Envelope'};
+var SVC={asset:'살림',pet:'돌봄',cv:'이력서',workout:'스포츠',business:'Business',envelope:'Envelope'};
 var BAND={free:'무료로만 쓰고 싶습니다',p1:'3천원 이하',p2:'3천~5천원',p3:'5천~1만원',p4:'1만~2만원',p5:'2만원 초과',custom:'직접 입력'};
 var INT={yes:'계속 쓸 것 같습니다',maybe:'고민됩니다',no:'어려울 것 같습니다'};
 var SUM=null;
@@ -132,9 +132,9 @@ function draw(){
   h+='<div class="card"><h2>별점 분포</h2>'+bars(d.stars||{},['5','4','3','2','1'],{5:'★5',4:'★4',3:'★3',2:'★2',1:'★1'})+'</div>';
   /* 닫음(2026-11-19): 플랜을 끝내 유료 의향 · 희망 구독료 카드는 보이지 않습니다 */ if(0)h+='<div class="card"><h2>유료가 되어도 계속 쓸 의향</h2>'+bars(d.intent||{},['yes','maybe','no'],INT)+'</div>';
   if(0)h+='<div class="card"><h2>희망 월 구독료 구간</h2>'+bars(d.bands||{},['free','p1','p2','p3','p4','p5','custom'],BAND)+'<p class="sub" style="margin-top:8px">직접 입력한 금액 평균 '+won(d.price_avg)+' · 중앙값 '+won(d.price_median)+'</p></div>';
-  /* 2026-11-20 대표 지시: 서비스별은 장부 · 돌봄만(종료 · 묶은 서비스의 응답은 위 전체 집계와 내려받기에만 남음) */
+  /* 2026-11-20 대표 지시: 서비스별은 살림 · 돌봄만(종료 · 묶은 서비스의 응답은 위 전체 집계와 내려받기에만 남음) */
   var BY={};(d.by_service||[]).forEach(function(x){BY[x.service]=x});
-  h+='<div class="card"><h2>서비스별</h2><div class="tw"><table><tr><th>서비스</th><th>평가 수</th><th>평균 별점</th><th>나중에</th><th>다시 안 봄</th></tr>'+['asset','pet'].map(function(k){var x=BY[k]||{n:0,avg_stars:null,later:0,never:0};return '<tr><td>'+esc(SVC[k])+'</td><td>'+x.n+'</td><td>'+(x.avg_stars==null?'—':x.avg_stars)+'</td><td>'+x.later+'</td><td>'+x.never+'</td></tr>'}).join('')+'</table></div><p class="sub" style="margin-top:8px">평가 카드는 장부 · 돌봄(반려동물 · 육아) 화면에만 나옵니다. 위 전체 숫자에는 예전 서비스의 응답도 들어 있습니다.</p></div>';
+  h+='<div class="card"><h2>서비스별</h2><div class="tw"><table><tr><th>서비스</th><th>평가 수</th><th>평균 별점</th><th>나중에</th><th>다시 안 봄</th></tr>'+['asset','pet'].map(function(k){var x=BY[k]||{n:0,avg_stars:null,later:0,never:0};return '<tr><td>'+esc(SVC[k])+'</td><td>'+x.n+'</td><td>'+(x.avg_stars==null?'—':x.avg_stars)+'</td><td>'+x.later+'</td><td>'+x.never+'</td></tr>'}).join('')+'</table></div><p class="sub" style="margin-top:8px">평가 카드는 살림 · 돌봄(반려동물 · 육아) 화면에만 나옵니다. 위 전체 숫자에는 예전 서비스의 응답도 들어 있습니다.</p></div>';
   $('box').innerHTML=h;
   var sel=$('svc');if(sel.options.length<2)(d.by_service||[]).filter(function(x){return x.service==='asset'||x.service==='pet'}).forEach(function(x){var o=document.createElement('option');o.value=x.service;o.textContent=SVC[x.service]||x.service;sel.appendChild(o)});
   var c=d.config||{};CUR=d.phase||'early';$('c-min').value=Math.round(c.min_seconds/60*10)/10;$('c-vis').value=c.min_visits;$('c-cool').value=c.cooldown_days;$('c-max').value=c.max_prompts;

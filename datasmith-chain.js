@@ -55,7 +55,7 @@
       + '<button type="button" class="dsc-all" data-dsc-all="1">' + (all ? '모두 해제' : '모두 선택') + '</button></div>'
       + R.map(function (r) { return rowHtml(flow, r); }).join('')
       + '<div class="dsc-foot"><button type="button" class="dsc-keep" data-dsc-keep="1" aria-pressed="' + keep + '"><span class="dsc-ck sm" aria-hidden="true"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>다음에도 이대로 고르기</button>'
-      + '<small>장부 · 캘린더에는 금액 · 날짜 · 「병원 예약」 같은 이름만 넘어갑니다</small></div>';
+      + '<small>살림 · 캘린더에는 금액 · 날짜 · 「병원 예약」 같은 이름만 넘어갑니다</small></div>';
   }
   /* 창 안에 넣을 자리. 값이 바뀌면 refresh(flow) 로 다시 그립니다 */
   function block(flow) { css(); return '<div class="dsc" data-dsc-flow="' + esc(flow) + '" data-ds-new="2026-11-26">' + (cur[flow] ? inner(flow) : '') + '</div>'; }
@@ -152,9 +152,9 @@
     var AS = c.schema('datasmith_asset');
     var r = await AS.rpc('sync_account_changes', { ops: [{ collection: 'book', id: id, value: row, deleted: false, base: 0, change_id: uuid() }] });
     if (r.error) throw r.error;
-    if (r.data && r.data.conflicts && r.data.conflicts.length) throw new Error('장부에 같은 기록이 있어 남기지 않았습니다');
+    if (r.data && r.data.conflicts && r.data.conflicts.length) throw new Error('살림에 같은 기록이 있어 남기지 않았습니다');
     var rev = 0; try { rev = r.data.entries['book/' + id].revision || 0; } catch (e) {}
-    return { href: '/ledger/', undo: async function () { var u = await AS.rpc('sync_account_changes', { ops: [{ collection: 'book', id: id, value: null, deleted: true, base: rev, change_id: uuid() }] }); if (u.error) throw u.error; if (u.data && u.data.conflicts && u.data.conflicts.length) throw new Error('장부에서 이미 바뀌어 되돌리지 못했습니다. 장부에서 직접 삭제해 주시길 바랍니다'); } };
+    return { href: '/ledger/', undo: async function () { var u = await AS.rpc('sync_account_changes', { ops: [{ collection: 'book', id: id, value: null, deleted: true, base: rev, change_id: uuid() }] }); if (u.error) throw u.error; if (u.data && u.data.conflicts && u.data.conflicts.length) throw new Error('살림에서 이미 바뀌어 되돌리지 못했습니다. 살림에서 직접 삭제해 주시길 바랍니다'); } };
   }
   /* 캘린더 일정 하나 */
   async function calendar(o) {

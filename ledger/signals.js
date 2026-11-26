@@ -23,9 +23,9 @@
     var L0 = L(); if (!L0 || !L0.sig) return [];
     var D = L0.sig(), book = (D.book || []).filter(function (r) { return r && r.date && +r.amount > 0 && r.category !== 'bizexp' && r.category !== 'saving'; });
     var out = [], now = new Date(), today = now.getDate(), ym = ymOf(now);
-    function add(o) { o.svc = 'asset'; o.who = '장부'; o.key = 'ledger:' + o.key; o.href = location.pathname; out.push(o); }
+    function add(o) { o.svc = 'asset'; o.who = '살림'; o.key = 'ledger:' + o.key; o.href = location.pathname; out.push(o); }
     var exp = book.filter(function (r) { return r.kind === 'expense'; });
-    if (window.DS_CROSS) { var cd = {}; exp.forEach(function (r) { var d = r.date.slice(0, 10), x = cd[d] = cd[d] || { s: 0 }, a = +r.amount; x.s += a; if (r.category === 'pet') x.p = (x.p || 0) + a; if (r.category === 'health') x.h = (x.h || 0) + a; if (r.category === 'baby') x.b = (x.b || 0) + a; }); window.DS_CROSS.put('ledger', 'me', { name: '장부', days: cd }); }   /* 서비스 넘나들기 · 주간 요약용 하루 합계(이 기기에만) */
+    if (window.DS_CROSS) { var cd = {}; exp.forEach(function (r) { var d = r.date.slice(0, 10), x = cd[d] = cd[d] || { s: 0 }, a = +r.amount; x.s += a; if (r.category === 'pet') x.p = (x.p || 0) + a; if (r.category === 'health') x.h = (x.h || 0) + a; if (r.category === 'baby') x.b = (x.b || 0) + a; }); window.DS_CROSS.put('ledger', 'me', { name: '살림', days: cd }); }   /* 서비스 넘나들기 · 주간 요약용 하루 합계(이 기기에만) */
 
     /* 1) 결제 예정 — 고정비 결제일이 오늘 · 내일 · 모레 */
     (D.fixed || []).forEach(function (f) {
@@ -55,7 +55,7 @@
       if (!c.next || c.next - c.cur <= 0 || c.next - c.cur > c.next * 0.3) return;
       add({ key: 'cardtier:' + c.name + ':' + ym + ':' + c.next, type: 'ledger.cardtier', kind: 'trend', level: 'n', notify: true,
         title: '「' + c.name + '」 이번 달 실적이 ' + W(c.cur) + '입니다. 다음 구간(' + W(c.next) + ')까지 ' + W(c.next - c.cur) + ' 남았습니다.',
-        body: '장부에 이 카드로 기록한 결제로 셈한 참고입니다. 카드사가 실적에서 빼는 결제가 있을 수 있어, 정확한 실적은 카드사에서 확인하시길 바랍니다.', act: [REPORT] });
+        body: '살림에 이 카드로 기록한 결제로 셈한 참고입니다. 카드사가 실적에서 빼는 결제가 있을 수 있어, 정확한 실적은 카드사에서 확인하시길 바랍니다.', act: [REPORT] });
     });
 
     /* 2) 분류별 흐름 — 이번 달 오늘까지가 지난 석 달의 같은 날짜까지 평균의 1.5배 넘고, 5만 원 넘게 많을 때 */

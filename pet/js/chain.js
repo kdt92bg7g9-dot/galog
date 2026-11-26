@@ -19,7 +19,7 @@ window.PetChain = (function () {
     var D = C();
     return { k: 'ledger', ic: '장', color: '#A8432F', on: !withAmt, noKeep: !!withAmt, def: { pay: 'card' }, keepV: ['pay'],
       need: withAmt ? null : function () { var c = cost(amtSel); return c > 0 && !skipped(c); },
-      t: function (v) { var a = withAmt ? D.num(v.amt) : cost(amtSel); return '장부 · 지출' + (a ? ' ' + D.won(a) : ''); },
+      t: function (v) { var a = withAmt ? D.num(v.amt) : cost(amtSel); return '살림 · 지출' + (a ? ' ' + D.won(a) : ''); },
       s: function (v) { return '분류 「반려동물」 · ' + payName(v.pay); },
       more: function (v) { return (withAmt ? D.label('금액', D.input('amt', v.amt || '', 'type="text" inputmode="numeric" maxlength="13" placeholder="예: 30,000" data-dsc-comma')) : '') + D.chips('ledger', 'pay', D.PAYS, v.pay || 'card'); } };
   }
@@ -50,7 +50,7 @@ window.PetChain = (function () {
   function rPlan(calRow) {
     return { k: 'plan', ic: '계', color: '#5B5196', on: false,
       t: '계획 · 다음 진료 준비',
-      s: function () { return '장부 「계획」의 「' + pet() + ' 병원」에 할 일로'; } };
+      s: function () { return '살림 「계획」의 「' + pet() + ' 병원」에 할 일로'; } };
   }
 
   /* ---------- 창마다 ---------- */
@@ -71,8 +71,8 @@ window.PetChain = (function () {
     try { localStorage.removeItem('ds.chain.skip'); } catch (e) {}
     if (p.med && !String(p.med.name || '').trim()) return { err: '투약 알림의 약 이름을 입력해 주시길 바랍니다' };
     if (p.kg && !(+p.kg.kg > 0 && +p.kg.kg < 200)) return { err: '몸무게를 다시 확인해 주시길 바랍니다' };
-    if (p.ledger && flow === 'pet.vax' && !D.num(p.ledger.amt)) return { err: '장부에 남길 접종비를 입력해 주시길 바랍니다' };
-    if (p.ledger && flow === 'pet.food' && !D.num(p.ledger.amt)) return { err: '장부에 남길 구입비를 입력해 주시길 바랍니다' };
+    if (p.ledger && flow === 'pet.vax' && !D.num(p.ledger.amt)) return { err: '살림에 남길 접종비를 입력해 주시길 바랍니다' };
+    if (p.ledger && flow === 'pet.food' && !D.num(p.ledger.amt)) return { err: '살림에 남길 구입비를 입력해 주시길 바랍니다' };
     if (p.cal && p.cal.after === 'day' && !/^\d{4}-\d{2}-\d{2}$/.test(p.cal.day || '')) return { err: '캘린더에 넣을 날짜를 골라 주시길 바랍니다' };
     if (p.cal) { var rc = rowsOf(flow).filter(function (r) { return r.k === 'cal'; })[0]; p.cal._day = rc && rc.day ? rc.day(p.cal) : ''; }   /* 창이 닫히기 전에 날짜를 정해 둡니다 */
     if (p.cal && D.pastErr(p.cal._day)) return { err: D.pastErr(p.cal._day) };
@@ -84,7 +84,7 @@ window.PetChain = (function () {
     var R = {}; rowsOf(flow).forEach(function (r) { R[r.k] = r; });
     var nm = pet(), T = [], calDay = '';
     if (picks.cal) { calDay = ctx.calDay || picks.cal._day || ''; }
-    if (picks.ledger) { var amt = ctx.amount || D.num(picks.ledger.amt); T.push({ k: 'ledger', ic: '장', color: '#A8432F', label: '장부 지출 ' + D.won(amt), go: function () { return D.ledger({ date: ctx.date, amount: amt, cat: 'pet', memo: ctx.memo, pay: picks.ledger.pay }); } }); }
+    if (picks.ledger) { var amt = ctx.amount || D.num(picks.ledger.amt); T.push({ k: 'ledger', ic: '장', color: '#A8432F', label: '살림 지출 ' + D.won(amt), go: function () { return D.ledger({ date: ctx.date, amount: amt, cat: 'pet', memo: ctx.memo, pay: picks.ledger.pay }); } }); }
     if (picks.cal && calDay) { var title = nm + ' ' + (ctx.calTitle || '병원 예약'); T.push({ k: 'cal', ic: '캘', color: '#6B7A3A', label: '캘린더 ' + D.mdLabel(calDay), go: function () { return D.calendar({ day: calDay, title: title }); } }); }
     if (picks.med) {
       var mv = picks.med; T.push({ k: 'med', ic: '약', color: '#3C5A73', label: '투약 알림 · ' + String(mv.name).slice(0, 20), go: function () {

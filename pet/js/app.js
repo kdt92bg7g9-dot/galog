@@ -534,6 +534,16 @@ function renderTopbar() {
 }
 
 let lastRenderRoute = null;
+/* 가족 건강 수첩 · 가족 소식(2026-11-27 대표 지시): 지금 고른 아이의 다가오는 접종(접종 이름 · 예정일)과 프로필 사진 작은 그림을 이 기기 안 요약(DS_CROSS)에 남깁니다.
+   홈(/datasmith-family.js)이 읽습니다. 서버로 보내지 않습니다. 진료 내용 · 증상 · 약 이름은 넣지 않습니다. */
+function petFamSnap() {
+  if (!window.DS_CROSS || !DS_CROSS.hb || PREVIEW || !S || !S.pet) return;
+  const id = S.activePetId || S.pet.id || 'p', L = [];
+  (S.vax || []).forEach(v => { try { const st = vaxStatus(v); if (st.days >= -30 && st.days <= 400) { const n = st.next, z = x => String(x).padStart(2, '0'); L.push({ d: n.getFullYear() + '-' + z(n.getMonth() + 1) + '-' + z(n.getDate()), k: 'vax', t: (v.name || '접종') }); } } catch (e) {} });
+  L.sort((a, b) => a.d < b.d ? -1 : 1);
+  DS_CROSS.hb('pet', id, L);
+  DS_CROSS.pics('pet', id, { pic: S.pet.photo || '' });
+}
 /* 홈 화면 위젯 요약(2026-11-25, datasmith-widget.js — 앱 안에서만): 지금 고른 아이의 오늘 밥 · 산책 · 대변 횟수와 다가오는 접종. 숫자 · 날짜 · 아이 이름 · 접종 이름만 */
 function petWidgetSnap() {
   if (!window.DS_WIDGET) { if (!petWidgetSnap.w) { petWidgetSnap.w = 1; setTimeout(petWidgetSnap, 2000); } return; }
@@ -576,7 +586,7 @@ function render() {
   else v.innerHTML = (window.PetSoft && PetSoft.grSet ? PetSoft.grSet() : '') + viewProfile() + (window.PetTrash ? PetTrash.card() : '');   /* 휴지통(2026-11-26) — 지운 기록이 있을 때만 */   /* 2026-11-25 리디자인: 설정 맨 위 그림 카드 */
   v.classList.remove('fade-in'); void v.offsetWidth; v.classList.add('fade-in');
   window.scrollTo({ top: sameRoute ? keepY : 0, behavior: 'instant' });
-  try { petWidgetSnap(); } catch (e) {}
+  try { petWidgetSnap(); } catch (e) {} try { petFamSnap(); } catch (e) {}
   if (window.WalkParty && document.getElementById('wpFeed')) window.WalkParty.mountFeed();
   if (window.WalkGps) window.WalkGps.tick();
   save();
@@ -3654,6 +3664,7 @@ function startSession(acc) {
   hhResetSig();
   const q = new URLSearchParams(location.search);
   if (q.get('route')) S.route = q.get('route');
+  try { const qp = q.get('pet'); if (qp && Array.isArray(S.pets) && S.pets.some(x => x && x.id === qp) && qp !== S.activePetId) { switchPet(qp); history.replaceState(null, '', location.pathname + location.hash); } } catch (e) {}   /* ?pet= : 「오늘」 · 육아 고르기 줄에서 이 아이로 바로(2026-11-27) */
   const hasPet = !!(S.pet && String(S.pet.name || '').trim()) || (Array.isArray(S.pets) && S.pets.some(x => x && String(x.name || '').trim()));
   const hasData = hasPet || (S.logs || []).length > 0 || (S.walks || []).length > 0;
   const needOnboard = !hasPet;   /* 이름 있는 아이가 없으면 언제든 먼저 이름 · 종류를 받습니다(2026-11-20 대표 지적 — 「첫 등록 완료」 표시만 남고 빈 아이로 시작되던 것) */
@@ -4952,7 +4963,7 @@ document.addEventListener('click', (e) => {
         S.visits.push(rec);
       }
       closeModal(); save(); render(); toast('내원 기록을 저장했습니다');
-      if (chV && chV.over) toast('같은 기록을 고쳐 쓴 것이라 장부 · 캘린더에는 다시 남기지 않았습니다');
+      if (chV && chV.over) toast('같은 기록을 고쳐 쓴 것이라 살림 · 캘린더에는 다시 남기지 않았습니다');
       else if (chV) { try { PetChain.go('pet.visit', chV.picks, { date: rec.date, amount: rec.cost, memo: ((rec.hospital || '동물병원') + ' 진료비 · ' + ((S.pet && S.pet.name) || '')).slice(0, 60), src: '내원 기록', kgMemo: '진료 때 잰 몸무게' }); } catch (e) {} }
       else { try { if (!id && window.PetCross) window.PetCross.offerVet(rec); } catch (e) {} }   /* 함께 처리하기가 없을 때만 예전처럼 장부에 남길지 묻기 */
       break;

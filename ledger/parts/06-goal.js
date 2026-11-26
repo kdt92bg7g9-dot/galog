@@ -62,7 +62,7 @@
   /* 목표 하나의 계획(글 줄 · 추천 예산) */
   function goalPlan(sp, g) {
     var st = goalStats(sp), biz = sp.kind === 'store', el = monthsSince(g.start), mLeft = Math.max(1, (+g.months || 1) - el), lines = [], budget = 0, need = 0, got = 0;
-    if (!st) { need = r1k(Math.max(0, (+g.target || 0) - goalBefore(g)) / mLeft); return { lines: ['이 공간 장부를 열면 지난 기록으로 계획을 계산합니다.'], st: null, mLeft: mLeft, need: need, got: goalDep(g, YM) }; }
+    if (!st) { need = r1k(Math.max(0, (+g.target || 0) - goalBefore(g)) / mLeft); return { lines: ['이 공간 살림을 열면 지난 기록으로 계획을 계산합니다.'], st: null, mLeft: mLeft, need: need, got: goalDep(g, YM) }; }
     var basis = '지난 ' + st.n + '달 평균 ' + (biz ? '매출 ' + W(st.inc) + ' · 비용 ' + W(st.spend) + ' · 이익 ' + W(st.inc - st.spend) : '수입 ' + W(st.inc) + ' · 지출 ' + W(st.spend)) + ' 기준';
     var surplus = st.inc - st.spend;
     if (!biz || g.kind === 'branch' || g.kind === 'reserve' || g.kind === 'custom') {
@@ -121,8 +121,8 @@
     var ym = S.gdep.ym, pl = goalPlan(sp, g), mo = function (y) { return (+y.slice(5, 7)) + '월'; };
     var hint = '';
     var svb = sp.kind === 'me' ? mySaving(ym) : 0;
-    if (svb > 0) hint += '<span class="sub">장부에 「저축」 분류로 기록한 ' + mo(ym) + ' 금액: ' + W(svb) + '</span><button type="button" class="pill" data-gdepfill="' + svb + '" style="align-self:flex-start">' + W(svb) + ' 그대로 입력</button>';
-    if (sp.kind === 'me' && ym === YM) { var inc = myIncome(YM), sp0 = mySpend(YM); if (inc > 0) hint += '<span class="sub">참고: 이번 달 장부의 수입 ' + W(inc) + ' − 지출 ' + W(sp0) + ' = 남은 금액 ' + W(inc - sp0) + '</span>' + (inc - sp0 > 0 ? '<button type="button" class="pill" data-gdepfill="' + (inc - sp0) + '" style="align-self:flex-start">남은 금액 ' + W(inc - sp0) + ' 그대로 입력</button>' : ''); }
+    if (svb > 0) hint += '<span class="sub">살림에 「저축」 분류로 기록한 ' + mo(ym) + ' 금액: ' + W(svb) + '</span><button type="button" class="pill" data-gdepfill="' + svb + '" style="align-self:flex-start">' + W(svb) + ' 그대로 입력</button>';
+    if (sp.kind === 'me' && ym === YM) { var inc = myIncome(YM), sp0 = mySpend(YM); if (inc > 0) hint += '<span class="sub">참고: 이번 달 살림의 수입 ' + W(inc) + ' − 지출 ' + W(sp0) + ' = 남은 금액 ' + W(inc - sp0) + '</span>' + (inc - sp0 > 0 ? '<button type="button" class="pill" data-gdepfill="' + (inc - sp0) + '" style="align-self:flex-start">남은 금액 ' + W(inc - sp0) + ' 그대로 입력</button>' : ''); }
     openSheet('<span class="grip"></span><div class="sh-h"><b>' + esc(goalName(sp, g)) + ' · 실제 저축</b>' + XB + '</div>'
       + (canPrev ? '<div class="chips" role="group" aria-label="어느 달">' + [YM, pm].map(function (y) { return '<button type="button" data-gdepm="' + y + '"' + (y === ym ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + (y === YM ? '이번 달' : '지난달') + '(' + mo(y) + ')</button>'; }).join('') + '</div>' : '')
       + F('gDep', mo(ym) + '에 이 목표로 실제로 모은 돈', numIn('gDep', goalDep(g, ym) || '', '예: 2,723,000'))
@@ -245,6 +245,7 @@
     else if (S.view === 'asset') v = vAsset();
     else if (S.view === 'cal') v = vCal();
     else if (S.view === 'glance') v = vGlance();
+    else if (S.view === 'year') v = vYear();
     else if (S.view === 'settings') v = vSet();
     else if (S.view === 'manage') v = vManage();
     else if (S.view === 'report') v = vReport();
@@ -254,12 +255,12 @@
     var sb0 = $('spbar'), showBar = X.loaded && ['dash', 'manage', 'report', 'settings'].indexOf(S.view) >= 0;
     if (sb0) { sb0.innerHTML = showBar ? TOPBAR : ''; sb0.hidden = !showBar; }
     /* 홈(한눈에 보기)에는 장부의 탭 줄(대시보드 · 기록 · 통계 · 설정)을 두지 않음 — 홈은 장부 화면이 아니라서, 「통계」가 켜진 채 보이던 것(2026-11-26 대표 「홈 화면에 이게 필요할까?」) */
-    try { $('tabs').hidden = S.sp === 'all' || S.view === 'glance'; if (S.view !== 'glance') tabOn(S.view); } catch (e) {}
+    try { $('tabs').hidden = S.sp === 'all' || S.view === 'glance' || S.view === 'year'; if (S.view !== 'glance' && S.view !== 'year') tabOn(S.view); } catch (e) {}
     $('view').innerHTML = v;
     $('fab').hidden = S.view !== 'dash';
     if (X.loaded) widgetSnap();
     /* 홈(한눈에 보기)에서는 가로형 로고 「家 | LOG」(2026-11-25 대표 — 「家 | 홈.」에서 바꿈) */
-    try { var nm = document.querySelector('#svBtn .gl-nm'), gl = document.querySelector('#svBtn .glogo'), home = S.view === 'glance'; var wasHome = document.documentElement.getAttribute('data-gl-home') === '1'; if (nm && (home ? nm.textContent !== 'LOG' || !nm.querySelector('.gl-l') : nm.textContent !== '장부')) nm.innerHTML = home ? '<span class="gl-l">L</span><span class="gl-l">O</span><span class="gl-l">G</span>' : '장부'; if (home && !wasHome) logoPlay(); if (!document.querySelector('#svBtn .gl-full')) { var im = document.createElement('img'); im.className = 'gl-full'; im.src = '/brand/datasmith-on-light.svg'; im.alt = ''; im.setAttribute('aria-hidden', 'true'); $('svBtn').appendChild(im); } if (gl) gl.style.setProperty('--gl-c', home ? '#2B2622' : ''); document.documentElement.setAttribute('data-gl-home', home ? '1' : '0'); $('svBtn').setAttribute('aria-label', (home ? '가록' : '장부') + ' — 다른 서비스로 바꾸기'); } catch (e) {}
+    try { var nm = document.querySelector('#svBtn .gl-nm'), gl = document.querySelector('#svBtn .glogo'), home = S.view === 'glance'; var wasHome = document.documentElement.getAttribute('data-gl-home') === '1'; if (nm && (home ? nm.textContent !== 'LOG' || !nm.querySelector('.gl-l') : nm.textContent !== '살림')) nm.innerHTML = home ? '<span class="gl-l">L</span><span class="gl-l">O</span><span class="gl-l">G</span>' : '살림'; if (home && !wasHome) logoPlay(); if (!document.querySelector('#svBtn .gl-full')) { var im = document.createElement('img'); im.className = 'gl-full'; im.src = '/brand/datasmith-on-light.svg'; im.alt = ''; im.setAttribute('aria-hidden', 'true'); $('svBtn').appendChild(im); } if (gl) gl.style.setProperty('--gl-c', home ? '#2B2622' : ''); document.documentElement.setAttribute('data-gl-home', home ? '1' : '0'); $('svBtn').setAttribute('aria-label', (home ? '가록' : '살림') + ' — 다른 서비스로 바꾸기'); } catch (e) {}
   }
 
   /* 홈 로고 움직임(2026-11-26 대표 「홈페이지에 가록 로고 애니메이션 효과」): 홈으로 들어올 때 한 번 — 家 가 도장처럼 찍히고(인주색 테두리가 퍼짐) · 가운데 줄이 자라고 · L O G 가 차례로 떠오릅니다.
@@ -367,7 +368,7 @@
       DS_FX.skip();   /* 이 기기에서는 한 번만 묻기(닫아도 다시 묻지 않음) */
       var opts = DS_FX.list.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === 'KRW' ? ' selected' : '') + '>' + esc(x[1]) + ' (' + x[0] + ')</option>'; }).join('');
       openSheet('<span class="grip"></span><div class="sh-h"><b>기본 통화 고르기</b>' + XB + '</div>'
-        + '<span class="sub">장부의 금액을 이 통화로 보여 드립니다. 원화가 아니면 원화 환산 금액도 함께 보입니다.</span>'
+        + '<span class="sub">살림의 금액을 이 통화로 보여 드립니다. 원화가 아니면 원화 환산 금액도 함께 보입니다.</span>'
         + '<div class="fld"><select id="fxFirst" class="fxsel" aria-label="기본 통화" style="width:100%;min-height:48px;font:inherit;font-size:16px;padding:0 12px;border-radius:12px;border:1px solid var(--u-hair2);background:var(--u-surf);color:var(--u-ink)">' + opts + '</select></div>'
         + '<button type="button" class="btn" data-fxfirst="1">이 통화로 시작</button>');
     } catch (e) {}

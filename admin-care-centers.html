@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://rnyfvhttbqkuaixotloc.supabase.co wss://rnyfvhttbqkuaixotloc.supabase.co https://cdn.jsdelivr.net https://api.emailjs.com https://api.mymemory.translated.net; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>가록 케어센터 권한</title>
+<style>
+:root{--bg:#F3EEE3;--coal:#FBF8F2;--white:#1F1B16;--mid:#685F56;--hair:rgba(31,27,22,.12);--hair2:rgba(31,27,22,.28);--ok:#1F6B45;--bad:#B3261E;--gold:#A8432F}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--white);font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:14px;line-height:1.7}
+.wrap{max-width:980px;margin:0 auto;padding:28px 16px 60px}
+.tag{font-size:10px;letter-spacing:.3em;color:var(--mid);text-transform:uppercase}
+h1{font-size:21px;font-weight:700;margin:10px 0 4px}h2{font-size:15px;font-weight:600;margin-bottom:12px}
+.sub{font-size:12px;color:var(--mid)}
+.card{background:var(--coal);border:1px solid var(--hair);padding:20px;margin-top:16px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.kpi{background:var(--coal);border:1px solid var(--hair);padding:14px}.kpi small{display:block;font-size:11px;color:var(--mid)}.kpi b{font-size:22px;font-weight:700}
+.bar{display:grid;grid-template-columns:44px 1fr 44px;gap:10px;align-items:center;font-size:12px;margin:6px 0}
+.bar i{display:block;height:10px;background:var(--gold);min-width:2px}.bar span:last-child{text-align:right;color:var(--mid)}
+button,select{font:inherit;font-size:12px;font-weight:600;padding:10px 16px;border:1px solid var(--hair);background:transparent;color:var(--white);cursor:pointer;border-radius:0}
+select option{background:var(--coal)}button:hover{border-color:var(--white)}button.primary{background:var(--white);color:#FFFDF8;border-color:var(--white)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}th,td{border:1px solid var(--hair);padding:8px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#FBF8F2;font-size:11px;color:var(--mid)}
+.tw{overflow-x:auto}.msg{font-size:12px;margin-top:10px;min-height:1em}.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
+#blocked{display:none;text-align:center;padding:60px 20px}
+@media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpis{grid-template-columns:repeat(5,1fr)}@media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.pb{height:6px;background:rgba(31,27,22,.1);margin-top:4px}.pb i{display:block;height:100%;background:var(--gold)}.pb.hi i{background:var(--bad)}
+input{font:inherit;font-size:12px;background:transparent;color:var(--white);border:1px solid var(--hair);padding:8px 10px;border-radius:0;min-width:0}
+.ed{display:none;margin-top:8px;padding:10px;border:1px dashed var(--hair)}.ed.on{display:block}.ed label{font-size:11px;color:var(--mid);display:inline-flex;flex-direction:column;gap:3px;margin-right:8px}
+.ed input{width:92px}.ed input.nt{width:180px}small.m{color:var(--mid)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:90vw;padding:12px 18px;border:1px solid var(--hair2);background:#FBF8F2;color:var(--white);font-size:13px;z-index:50;display:none}#toast.ok{border-color:var(--ok)}#toast.bad{border-color:var(--bad);color:var(--bad)}
+.pl input{width:100px}.pl td{vertical-align:middle}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.chips button{border-radius:999px;padding:8px 14px}.chips button.on{background:var(--white);color:#FFFDF8;border-color:var(--white)}
+.danger{color:var(--bad);border-color:var(--bad)}
+</style>
+<script src="/ds-mfa.js?v=4a8fc0bc6d"></script>
+<script>if(location.hash==="#embed"&&window.top!==window.self){document.documentElement.classList.add("embed");document.write("<style>.embed .tag{display:none}.embed .wrap{padding-top:6px}</style>")}</script>
+<link rel="stylesheet" href="/admin-ui.css?v=7ba11fc21f">
+</head>
+<body>
+<div class="wrap" id="app" style="display:none">
+  <div class="tag">가록 관리자</div>
+  <h1>케어센터 권한</h1>
+  <p class="sub">케어센터 전용관은 준비 중입니다. 이용자에게는 「접근 권한 없음 · 팀에 문의」만 보이고, 여기서 권한을 준 시험 계정만 미리 써 볼 수 있습니다. 센터를 이용자에게 열려면 처리방침 · 약관(기관용 조건 · 위탁)을 먼저 고친 뒤 새 SQL 로 엽니다.</p>
+  <p class="msg" id="msg" role="status"></p>
+  <div class="card"><h2>새 케어센터</h2>
+    <div class="row"><input id="nName" placeholder="센터 이름 (예: (예시) 하늘 돌봄센터)" maxlength="60" style="flex:1;min-width:200px"><input id="nMemo" placeholder="메모 (선택 · 담당자 · 문의 경로)" maxlength="300" style="flex:1;min-width:200px"></div>
+    <div class="row" id="nKinds"></div>
+    <div class="row"><button class="primary" id="nSave">센터 만들기</button></div></div>
+  <div id="list"><div class="card">불러오는 중입니다</div></div>
+</div>
+<div id="blocked"><h1>접근 권한이 없습니다</h1><p class="sub">최고관리자만 볼 수 있는 화면입니다.</p></div>
+<div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
+<script>
+"use strict";
+/* 케어센터 권한(2026-11-27 대표 지시 「슈퍼어드민 권한 설정에 케어센터 권한 — 아이 · 반려동물 · 부모님 중 전문 케어센터 · 수정 등록 보기 권한」). 서버: sql/1257 */
+var sb=supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-');
+var $=function(i){return document.getElementById(i)};
+var KN={pet:'반려동물',baby:'아이',parent:'부모님'},KO=['pet','baby','parent'],ROWS=[];
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function msg(t,bad){var m=$('msg');m.textContent=t||'';m.className='msg '+(bad?'bad':'ok')}
+function nice(e){var m=String(e&&e.message||e||'');return /does not exist|Could not find/.test(m)?'SQL 1257 을 먼저 실행해야 합니다.':/NO_USER/.test(m)?'그 이메일로 가입한 회원이 없습니다.':/HAS_DATA/.test(m)?'기록이 있는 센터는 지울 수 없습니다.':/INVALID_KIND/.test(m)?'이 센터가 돌보지 않는 종류입니다.':/INVALID_KINDS/.test(m)?'돌봄 종류를 하나 이상 골라 주시길 바랍니다.':m}
+function kindBoxes(id,on){return KO.map(function(k){return '<label style="display:inline-flex;align-items:center;gap:6px;font-size:13px"><input type="checkbox" data-kb="'+id+'" value="'+k+'"'+(on.indexOf(k)>=0?' checked':'')+'> '+KN[k]+' 전문</label>'}).join('')}
+function picked(id){return [].map.call(document.querySelectorAll('[data-kb="'+id+'"]:checked'),function(x){return x.value})}
+async function boot(){
+  var s=await sb.auth.getSession();
+  if(!(s&&s.data&&s.data.session)){location.replace('/login.html?next='+encodeURIComponent('/admin-care-centers.html'));return}
+  if(window.DSMFA){try{await DSMFA.ensure(sb)}catch(e){}} var ia=await sb.rpc('datasmith_is_super_admin');
+  if(!(ia&&ia.data===true)){$('blocked').style.display='block';return}
+  $('app').style.display='block'; $('nKinds').innerHTML=kindBoxes('new',[]);
+  $('nSave').onclick=async function(){var n=$('nName').value.trim(),ks=picked('new');if(!n){msg('센터 이름을 입력해 주시길 바랍니다',true);return}if(!ks.length){msg('돌봄 종류를 하나 이상 골라 주시길 바랍니다',true);return}
+    var r=await sb.rpc('admin_care_center_save',{p_id:null,p_name:n,p_kinds:ks,p_memo:$('nMemo').value.trim()});if(r.error){msg(nice(r.error),true);return}$('nName').value='';$('nMemo').value='';$('nKinds').innerHTML=kindBoxes('new',[]);msg('센터를 만들었습니다. 아래에서 권한을 줄 회원을 넣으시길 바랍니다.');load()};
+  document.addEventListener('click',act);load();
+}
+async function load(){var r=await sb.rpc('admin_care_centers');if(r.error){$('list').innerHTML='<div class="card"><p class="sub">'+esc(nice(r.error))+'</p></div>';return}ROWS=r.data||[];draw()}
+function draw(){
+  if(!ROWS.length){$('list').innerHTML='<div class="card"><p class="sub">아직 케어센터가 없습니다.</p></div>';return}
+  $('list').innerHTML=ROWS.map(function(c){
+    return '<div class="card"><h2>'+esc(c.name)+' <small class="m">· 준비 중 · 돌봄 대상 '+(c.people||0)+'명</small></h2>'+(c.memo?'<p class="sub">'+esc(c.memo)+'</p>':'')
+      +'<div class="row">'+kindBoxes(c.id,c.kinds)+'<button data-ksave="'+c.id+'">돌봄 종류 저장</button><button class="danger" data-cdel="'+c.id+'">센터 지우기</button></div>'
+      +'<div class="tw"><table><tr><th>회원 이메일</th><th>종류</th><th>보기</th><th>등록</th><th>수정</th><th></th></tr>'
+      +(c.staff||[]).map(function(s){return '<tr><td>'+esc(s.email)+'</td><td>'+KN[s.kind]+'</td><td>'+(s.v?'○':'—')+'</td><td>'+(s.a?'○':'—')+'</td><td>'+(s.e?'○':'—')+'</td><td><button data-sedit="'+c.id+'" data-em="'+esc(s.email)+'" data-k="'+s.kind+'" data-v="'+(s.v?1:0)+'" data-a="'+(s.a?1:0)+'" data-e="'+(s.e?1:0)+'">바꾸기</button> <button class="danger" data-soff="'+c.id+'" data-em="'+esc(s.email)+'" data-k="'+s.kind+'">거두기</button></td></tr>'}).join('')
+      +'</table></div>'
+      +'<div class="row" style="align-items:center"><input id="em-'+c.id+'" type="email" placeholder="회원 이메일" style="min-width:200px"><select id="k-'+c.id+'">'+c.kinds.map(function(k){return '<option value="'+k+'">'+KN[k]+'</option>'}).join('')+'</select>'
+      +'<label><input type="checkbox" id="v-'+c.id+'" checked> 보기</label><label><input type="checkbox" id="a-'+c.id+'"> 등록</label><label><input type="checkbox" id="e-'+c.id+'"> 수정</label><button class="primary" data-sset="'+c.id+'">권한 주기 · 저장</button></div>'
+      +'<p class="sub">등록 · 수정을 주면 보기도 함께 켜집니다. 세 칸을 모두 끄고 저장하면 권한을 거둡니다. 수정 권한에는 기록 삭제가 들어갑니다.</p></div>'}).join('');
+}
+async function act(e){
+  var b=e.target.closest('button');if(!b)return;
+  if(b.hasAttribute('data-ksave')){var id=b.getAttribute('data-ksave'),c=ROWS.filter(function(x){return x.id===id})[0],ks=picked(id);var r=await sb.rpc('admin_care_center_save',{p_id:id,p_name:c.name,p_kinds:ks,p_memo:c.memo||''});if(r.error)msg(nice(r.error),true);else{msg('돌봄 종류를 저장했습니다. 빠진 종류의 권한은 거뒀습니다(기록은 그대로).');load()}return}
+  if(b.hasAttribute('data-cdel')){if(b.getAttribute('data-armed')!=='1'){b.setAttribute('data-armed','1');b.textContent='한 번 더 누르면 지웁니다';return}var r2=await sb.rpc('admin_care_center_delete',{p_id:b.getAttribute('data-cdel')});if(r2.error)msg(nice(r2.error),true);else{msg('센터를 지웠습니다');load()}return}
+  if(b.hasAttribute('data-sedit')){var cid=b.getAttribute('data-sedit');$('em-'+cid).value=b.getAttribute('data-em');$('k-'+cid).value=b.getAttribute('data-k');$('v-'+cid).checked=b.getAttribute('data-v')==='1';$('a-'+cid).checked=b.getAttribute('data-a')==='1';$('e-'+cid).checked=b.getAttribute('data-e')==='1';$('em-'+cid).focus();return}
+  if(b.hasAttribute('data-sset')||b.hasAttribute('data-soff')){var off=b.hasAttribute('data-soff'),cid2=b.getAttribute(off?'data-soff':'data-sset');
+    var em=off?b.getAttribute('data-em'):$('em-'+cid2).value.trim(),k=off?b.getAttribute('data-k'):$('k-'+cid2).value;if(!em){msg('회원 이메일을 입력해 주시길 바랍니다',true);return}
+    var r3=await sb.rpc('admin_care_staff_set',{p_center:cid2,p_email:em,p_kind:k,p_view:off?false:$('v-'+cid2).checked,p_add:off?false:$('a-'+cid2).checked,p_edit:off?false:$('e-'+cid2).checked});
+    if(r3.error)msg(nice(r3.error),true);else{msg(r3.data&&r3.data.removed?'권한을 거뒀습니다':'권한을 저장했습니다');load()}}
+}
+boot();
+</script>
+</body>
+</html>

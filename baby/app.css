@@ -209,3 +209,11 @@ html[data-semteo]{--q-gold:#8A6416;--q-blue:#3C5A73;--q-plum:#8C4A5E;--q-ochre:#
 /* 2026-11-23 대표 「한 줄당 3개 · 묶음마다 색」(장부와 같이) */
 .bb-quick.bb-qg{grid-template-columns:repeat(3,minmax(0,1fr))}
 .bb-quick.bb-qg>button{--qc:inherit!important}
+
+/* 또래 기준과 견주기 범례(2026-11-27) */
+.bb-stdlg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--u-mid)}
+.bb-stdlg span{display:inline-flex;align-items:center;gap:6px}
+.bb-stdlg i{display:inline-block;flex:none}
+.bb-stdlg .bd{width:16px;height:10px;border-radius:3px;background:currentColor;opacity:.18}
+.bb-stdlg .md{width:16px;height:0;border-top:1.5px dashed currentColor;opacity:.6}
+.bb-stdlg .pt{width:9px;height:9px;border-radius:50%;background:currentColor}

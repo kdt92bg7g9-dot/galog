@@ -6,7 +6,7 @@
   'use strict';
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
   var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
-  var SV = [['asset', '장부', '#8FBFE3'], ['pet', '돌봄', '#7FD1B9'], ['cv', '이력서', '#C0CE7A'], ['workout', '스포츠', '#F0A58F'], ['envelope', '경조사', '#D79AAE'], ['business', '매출·손익', '#E8B04B'], ['project', '계획서', '#9AA6F2']];
+  var SV = [['asset', '살림', '#8FBFE3'], ['pet', '돌봄', '#7FD1B9'], ['cv', '이력서', '#C0CE7A'], ['workout', '스포츠', '#F0A58F'], ['envelope', '경조사', '#D79AAE'], ['business', '매출·손익', '#E8B04B'], ['project', '계획서', '#9AA6F2']];
   var NM = { project: '계획서' }; SV.forEach(function (s) { NM[s[0]] = s[1]; });
   var S = { sb: null, y: new Date().getFullYear(), W: null, img: null };
   var $ = function (id) { return document.getElementById(id); };
