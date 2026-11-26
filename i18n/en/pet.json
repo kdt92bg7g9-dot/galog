@@ -7643,5 +7643,13 @@
  "이미 있는 훈련이라 그 단추를 골랐습니다": "That skill already exists, so its button is picked",
  "」을 메뉴에 등록했습니다": "” added to the menu",
  "」을 메뉴에서 뺐습니다. 지난 기록은 그대로입니다": "” removed from the menu. Past records stay.",
- "새 훈련 이름을 입력해 주시길 바랍니다": "Please type a name for the new skill"
+ "새 훈련 이름을 입력해 주시길 바랍니다": "Please type a name for the new skill",
+ "<em class=\"r\">지연 ": "<em class=\"r\">",
+ "일</em>": " days late</em>",
+ "</h3><div class=\"s\">기록 ": "</h3><div class=\"s\">",
+ "회</div></div><button class=\"icon-btn x\" data-act=\"close-modal\" aria-label=\"닫기\">✕</button></div><div class=\"m-body\">": " records</div></div><button class=\"icon-btn x\" data-act=\"close-modal\" aria-label=\"Close\">✕</button></div><div class=\"m-body\">",
+ "<div class=\"vx-own\" role=\"note\"><b>보호자가 직접 기록한 정보입니다.</b> 다음 접종일은 마지막 기록에 권장 주기를 더한 참고 날짜입니다. 접종 여부와 일정은 담당 수의사에게 확인하시길 바랍니다.</div>": "<div class=\"vx-own\" role=\"note\"><b>This is information you recorded yourself.</b> The next vaccination date is a reference date calculated by adding the recommended interval to the last record. Please confirm whether and when to vaccinate with your vet.</div>",
+ "<div class=\"vx-recs\"><b class=\"vx-rh\">접종 기록</b>": "<div class=\"vx-recs\"><b class=\"vx-rh\">Vaccination records</b>",
+ "</div><div class=\"m-foot\"><button class=\"btn btn-line\" data-act=\"close-modal\">닫기</button><button class=\"btn btn-primary\" style=\"flex:1\" data-act=\"add-vax\" data-v=\"": "</div><div class=\"m-foot\"><button class=\"btn btn-line\" data-act=\"close-modal\">Close</button><button class=\"btn btn-primary\" style=\"flex:1\" data-act=\"add-vax\" data-v=\"",
+ "\">＋ 이 백신 기록</button></div>": "\">＋ Log this vaccine</button></div>"
 }

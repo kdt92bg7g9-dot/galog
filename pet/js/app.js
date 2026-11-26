@@ -4006,6 +4006,24 @@ function vaxCardHtml(item) {
   </div>`;
 }
 
+/* 백신별 이력은 목록에는 이름만(2026-11-27 대표 「목록에서는 백신 이름만 · 누르면 상세 · 사용자가 직접 기록한 정보라는 사라지지 않는 안내와 함께」) */
+function vaxListHtml(cards) {
+  if (!cards.length) return '';
+  return '<div class="card vx-list">' + cards.map(c => {
+    const st = c.st, tag = st.state === 'overdue' ? '<em class="r">지연 ' + (-st.days) + '일</em>' : st.state === 'soon' ? '<em class="a">D-' + st.days + '</em>' : '';
+    return '<button type="button" class="vx-row" data-act="vax-detail" data-v="' + esc(c.key) + '"><span class="vx-dot ' + (st.state === 'overdue' ? 'r' : st.state === 'soon' ? 'a' : 'g') + '" aria-hidden="true"></span><b>' + esc(c.last.name) + '</b>' + tag + '<span class="vx-chev" aria-hidden="true">›</span></button>';
+  }).join('') + '</div>';
+}
+function vaxDetail(key) {
+  const arr = (S.vax || []).filter(x => x.key === key).sort((a, b) => dparse(a.date) - dparse(b.date));
+  if (!arr.length) return;
+  const last = arr[arr.length - 1], item = { key, last, count: arr.length, rows: arr, st: vaxStatus(last) };
+  openModal('<div class="m-head"><div><h3>' + esc(last.name) + '</h3><div class="s">기록 ' + arr.length + '회</div></div><button class="icon-btn x" data-act="close-modal" aria-label="닫기">✕</button></div><div class="m-body">'
+    + '<div class="vx-own" role="note"><b>보호자가 직접 기록한 정보입니다.</b> 다음 접종일은 마지막 기록에 권장 주기를 더한 참고 날짜입니다. 접종 여부와 일정은 담당 수의사에게 확인하시길 바랍니다.</div>'
+    + vaxCardHtml(item)
+    + '<div class="vx-recs"><b class="vx-rh">접종 기록</b>' + arr.slice().reverse().map(x => '<button type="button" class="vx-rec" data-act="open-vax" data-id="' + esc(x.id) + '"><span><b>' + fmtLong(x.date) + '</b><small>' + [x.dose ? x.dose + '회차' : '', x.hospital || '병원 미입력', x.by ? '기록 ' + x.by : ''].filter(Boolean).map(esc).join(' · ') + '</small></span><span aria-hidden="true">›</span></button>').join('') + '</div>'
+    + '</div><div class="m-foot"><button class="btn btn-line" data-act="close-modal">닫기</button><button class="btn btn-primary" style="flex:1" data-act="add-vax" data-v="' + esc(key) + '">＋ 이 백신 기록</button></div>', true);
+}
 function viewHealth() {
   return `
   <div class="page-head">
@@ -4033,7 +4051,7 @@ function healthVax() {
   (S.vax || []).forEach(v => { (byKey[v.key] = byKey[v.key] || []).push(v); });
   const cards = Object.keys(byKey).map(k => {
     const arr = byKey[k].slice().sort((a, b) => dparse(a.date) - dparse(b.date));
-    return { key: k, last: arr[arr.length - 1], count: arr.length, st: vaxStatus(arr[arr.length - 1]) };
+    return { key: k, last: arr[arr.length - 1], count: arr.length, rows: arr, st: vaxStatus(arr[arr.length - 1]) };
   }).sort((a, b) => a.st.next - b.st.next);
 
   const nx = vaxNext();
@@ -4069,7 +4087,7 @@ function healthVax() {
 
     <div class="sec-head"><h2>백신별 이력</h2><span class="rule"></span><span class="side">${cards.length}종</span></div>
     <div class="vax-note">보호자가 기록한 내용 기준 · 참고용 <details class="dsq"><summary aria-label="설명 보기">?</summary><div>접종일 · 백신 이름은 보호자가 직접 기록한 내용입니다. 「다음 접종」은 마지막 기록에 권장 주기(WSAVA 2024 가이드라인 · 제품 라벨 기준 참고 값)를 더한 날짜이고, 「주기 안」은 그 날짜가 아직 지나지 않았다는 뜻일 뿐 면역이 유지된다는 뜻이 아닙니다. 실제 접종 시기와 백신 종류는 동물병원에서 확인하시길 바랍니다.</div></details></div>
-    ${cards.map(vaxCardHtml).join('')}
+    ${vaxListHtml(cards)}
 
     ${missing.length ? `<div class="sec-head"><h2>기록 없는 권장 백신</h2><span class="rule"></span><span class="side">${esc(sp().label)} 기준</span></div>
     <div class="card card-pad" style="padding:14px 16px">
@@ -4866,6 +4884,7 @@ document.addEventListener('click', (e) => {
     }
     case 'bulk-close': closeSheet(); closeModal(); render(); break;
     case 'add-vax': vaxModal({ key: v }); break;
+    case 'vax-detail': vaxDetail(v); break;
     case 'vax-show': {   /* 접종 기록 보여 주기(2026-11-25 대표) — 보호자가 직접 입력한 기록임을 늘 위에 표시 */
       if (!window.DS_PROOF) break;
       const sp0 = (typeof sp === 'function' ? sp() : {}) || {};

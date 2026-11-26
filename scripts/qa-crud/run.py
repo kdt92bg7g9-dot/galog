@@ -1043,7 +1043,20 @@ def ledger_lock(pg):
     pg.evaluate("() => document.querySelector('[data-lkos=and]').click()"); pg.wait_for_timeout(300)
     ok(S, '갤럭시 탭으로 바뀜', pg.evaluate("() => document.querySelector('[data-lkos-b=ios]').hidden && /배경화면으로 설정/.test(document.querySelector('[data-lkos-b=and]').textContent)"))
 
-RUN = {'ledger': ledger, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget}
+def pet_vaxlist(pg):
+    # 백신별 이력(2026-11-27): 목록엔 이름만 → 누르면 상세 창 · 「보호자가 직접 기록한 정보입니다」 늘 보임 · 회차 날짜 · 기록 줄 누르면 그 기록
+    S = 'pet-백신목록'
+    pg.goto('https://galog.kr/pet/', wait_until='commit'); pg.wait_for_timeout(3500)
+    pg.evaluate("() => { startSession({ id: 'u-demo', email: 'demo@example.com' }); S.vax = [{ id: 'v1', key: 'dhpp', name: '종합백신', date: '2026-01-10', dose: 1 }, { id: 'v2', key: 'dhpp', name: '종합백신', date: '2026-02-10', dose: 2, hospital: '○○동물병원' }, { id: 'v3', key: 'rabies', name: '광견병', date: '2026-03-18', dose: 1 }]; save(); S.route = 'health'; render(); }"); pg.wait_for_timeout(900); clean(pg)
+    ok(S, '목록은 이름 줄 2개 · 회차 칸 없음', pg.evaluate("() => document.querySelectorAll('#view .vx-row').length === 2 && !document.querySelector('#view .vx-list .vax-steps')"))
+    pg.evaluate("() => document.querySelector('#view .vx-row[data-v=dhpp]').click()"); pg.wait_for_timeout(500)
+    ok(S, '상세 창 · 직접 기록 안내', pg.evaluate("() => /보호자가 직접 기록한 정보입니다/.test(document.querySelector('.vx-own').textContent)"))
+    ok(S, '회차 날짜가 비지 않음 · 기록 2줄', pg.evaluate("() => document.querySelectorAll('.vx-rec').length === 2 && /26\\.01\\.10/.test(document.querySelector('.vax-steps').textContent)"))
+    pg.evaluate("() => document.querySelector('.vx-rec').click()"); pg.wait_for_timeout(500)
+    ok(S, '기록 줄 → 그 기록 창', pg.evaluate("() => !!document.querySelector('#modal.on') && !document.querySelector('.vx-own')"))
+    pg.screenshot(path='/tmp/vx2.png')
+
+RUN = {'ledger': ledger, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget}
 FX_INIT = "\ntry { localStorage.setItem('ds.fx.v1', JSON.stringify({ cur: 'CHF', skip: 1 })); localStorage.setItem('ds.fx.rates.v1', JSON.stringify({ krw: { CHF: 1600 }, date: '2026-11-24', at: Date.now() })); } catch (e) {}"
 if __name__ == '__main__':
     which = sys.argv[1:] or list(RUN)
@@ -1052,7 +1065,7 @@ if __name__ == '__main__':
         b = p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
         for svc in which:
             print(svc, flush=True)
-            c = b.new_context(viewport={'width': 390, 'height': 844}, locale='ko-KR', service_workers='block'); c.add_init_script(("try { if (!localStorage.getItem('ds.fx.v1')) localStorage.setItem('ds.fx.v1', JSON.stringify({ chosen: 0 })); } catch (e) {}\n" if svc == 'ledger_fxask' else '') + INIT + (FX_INIT if svc == 'ledger_fx' else '') + ('\ntry { localStorage.setItem("pet.v1.u-demo", ' + json.dumps(json.dumps(PET_SEED, ensure_ascii=False)) + '); } catch (e) {}' if svc in ('pet_live', 'links', 'widget', 'pet_checkup', 'pet_medx', 'pet_train', 'pet_trash') else '') + (WIDGET_INIT if svc == 'widget' else '')); c.route('**/*', handler)
+            c = b.new_context(viewport={'width': 390, 'height': 844}, locale='ko-KR', service_workers='block'); c.add_init_script(("try { if (!localStorage.getItem('ds.fx.v1')) localStorage.setItem('ds.fx.v1', JSON.stringify({ chosen: 0 })); } catch (e) {}\n" if svc == 'ledger_fxask' else '') + INIT + (FX_INIT if svc == 'ledger_fx' else '') + ('\ntry { localStorage.setItem("pet.v1.u-demo", ' + json.dumps(json.dumps(PET_SEED, ensure_ascii=False)) + '); } catch (e) {}' if svc in ('pet_live', 'links', 'widget', 'pet_checkup', 'pet_medx', 'pet_train', 'pet_trash', 'pet_vaxlist') else '') + (WIDGET_INIT if svc == 'widget' else '')); c.route('**/*', handler)
             pg = c.new_page(); errs = []
             pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
             try: RUN[svc](pg)

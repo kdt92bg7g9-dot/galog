@@ -1,3 +1,7 @@
+## v3.53.534 — Simpler vaccine history (2026-11-27)
+
+- Vaccine history now lists names only; tap one to see doses and records. The detail always notes that this is information you recorded yourself.
+
 ## v3.53.533 — How to set the lock screen (2026-11-27)
 
 - The lock screen calendar now has step-by-step guides for iPhone (one-tap update with Shortcuts) and Galaxy.
