@@ -1,3 +1,7 @@
+## v3.53.505 — Stability improvements (2026-11-26)
+
+- When you switch between accounts on one device, screens now match the account you are signed in to.
+
 ## v3.53.504 — December update dates (2026-11-26)
 
 - The screens now tell you ahead of time: walk recording that continues when you switch apps starts December 16, 2026, and phone notifications and viewing Ledger info on other devices start December 23.

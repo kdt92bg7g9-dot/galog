@@ -200,7 +200,7 @@ button.primary{border-radius:999px!important;letter-spacing:0!important;text-ind
 <style>/* 로그인 화면에는 위쪽 검은 띠(공통 머리줄)를 두지 않습니다(2026-11-19 대표 지시) */#ds-cbar{display:none!important}html{--ds-cbar-h:0px!important}</style>
 <link rel="stylesheet" href="/garok-colors.css?v=6f87bb0889" data-garok-colors="1"><link rel="stylesheet" href="/galog-screen-skin.css?v=90f246ba5d">
 <script>/* 아이폰 앱(2026-11-24 대표 「앱을 켤 때 로그인 화면에 구글 로그인이 잠깐 뜬다」): 화면을 그리기 전에 표시를 붙여, 12월 16일 전에는 구글 단추 · 안내가 한 순간도 보이지 않게 */
-try{if(/GalogApp\//.test(navigator.userAgent||'')&&!/Android/i.test(navigator.userAgent||'')&&Date.now()<new Date('2026-12-16T00:00:00+09:00').getTime())document.documentElement.classList.add('app-nogoogle')}catch(e){}</script>
+try{localStorage.removeItem('ds.early.v1')}catch(e){}/* 로그인 화면에 오면 「시험 계정」 기억을 지움 — 다른 계정으로 로그인해도 12월 기능이 미리 보이지 않게(2026-11-26) */try{if(/GalogApp\//.test(navigator.userAgent||'')&&!/Android/i.test(navigator.userAgent||'')&&Date.now()<new Date('2026-12-16T00:00:00+09:00').getTime())document.documentElement.classList.add('app-nogoogle')}catch(e){}</script>
 <style>.app-nogoogle [data-sso="google"],.app-nogoogle #up-sso-tip{display:none!important}</style>
 </head>
 <body>

@@ -73,7 +73,7 @@
   var BG_SOON = '2026년 12월 16일부터는 허용하시면 다른 앱으로 옮기거나 화면이 꺼져도 코스를 이어서 기록합니다(개인정보 처리방침 개정).';
   setTimeout(function () {
     try {
-      if (!BGP() || !window.DS_EARLY || bgOpen()) return;
+      if (!BGP() || !window.DS_EARLY || kday() >= BG_FROM) return;   /* 이 기기에 기억된 값이 있어도 열 때마다 다시 확인(다른 계정으로 로그인한 경우) */
       var C = window.DATASMITH_CONFIG || {}, c = window.__dsGateSb || (window.supabase && window.supabase.createClient && C.supabaseUrl ? (window.__dsGateSb = window.supabase.createClient(C.supabaseUrl.replace(/\/$/, ''), C.supabaseAnonKey)) : null);
       if (c) DS_EARLY.check(c);
     } catch (e) {}
