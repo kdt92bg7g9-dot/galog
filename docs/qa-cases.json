@@ -1009,6 +1009,25 @@
     "svc": "pet",
     "act": "train"
    }
+  },
+  {
+   "t": "쿠팡에서 화장실 용품 30,000원 카드로 샀어",
+   "e": {
+    "svc": "asset",
+    "act": "expense",
+    "amt": 30000,
+    "cat": "living",
+    "amb": false
+   }
+  },
+  {
+   "t": "화장실 휴지 샀어 12000원",
+   "e": {
+    "svc": "asset",
+    "act": "expense",
+    "amt": 12000,
+    "cat": "living"
+   }
   }
  ],
  "held": [

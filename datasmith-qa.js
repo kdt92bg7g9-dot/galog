@@ -874,7 +874,7 @@
       } }
     /* 물건을 샀다(「노트북 120만원에 샀음」, 2026-11-17): 가계부 지출과 함께 「물건으로 등록」도 고르게 — 오래 쓰는 물건만 */
     var ax = out.filter(function (o) { return o.svc === 'asset' && o.act === 'expense'; })[0];
-    if (ax && amt >= 30000 && /샀|사\s*왔|구매|구입|장만|질렀|들였/.test(t) && !/^(food|cafe|transport|housing|health|education|event|pet)$/.test(ax.cat || '') && !(R && R.rp)) {
+    if (ax && amt >= 30000 && /샀|사\s*왔|구매|구입|장만|질렀|들였/.test(t) && !/^(food|cafe|transport|housing|health|education|event|pet)$/.test(ax.cat || '') && !(R && R.rp) && !(/용품|휴지|물티슈|세제|샴푸|치약|기저귀|분유|사료|간식|식재료|장보기|마트|반찬|생필품|소모품|화장품|건전지|봉투/.test(t) && !/노트북|컴퓨터|휴대폰|핸드폰|태블릿|모니터|카메라|TV|가구|소파|침대|책상|냉장고|세탁기|청소기|에어컨|자전거|유모차|카시트/i.test(t))) {   /* 쓰고 없어지는 용품은 물건 등록을 묻지 않고 지출로(2026-11-27) */
       var inm = strip(t, mm.raw).replace(/샀(?:음|어|다|어요)?|사\s*왔(?:음|어|다)?|구매(?:함|했음|했다)?|구입(?:함|했음|했다)?|장만(?:함|했음)?|질렀(?:음|다)?|들였(?:음|다)?|에|으로|로|오늘|어제|새로|새/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
       if (inm && P) inm = inm.replace(P.raw, ' ').trim();
       if (inm) { ax.conf = 2; add({ svc: 'nav', href: '/asset/assets/new/?qa=1&name=' + encodeURIComponent(inm) + '&price=' + amt + (P ? '&date=' + P.day : ''), conf: 2, label: '「' + inm + '」 물건으로 등록(구입가 ' + amt.toLocaleString('ko-KR') + '원) — 처분·가치 계산까지 이어집니다' }); }

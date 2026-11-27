@@ -1,3 +1,8 @@
+## v3.53.553 — Add, edit and delete by voice (2026-11-27)
+
+- Tap the microphone button on the middle right and say something like "Riz walk 30 min" or "Bathroom supplies $30 by card." We fill in the fields and show "Here's how we understood your command" — tap or say "Add" or "Cancel."
+- Purchases of everyday supplies are now recorded as expenses instead of items, and spoken endings are trimmed from the memo.
+
 ## v3.53.552 — Go back or end a walk (2026-11-27)
 
 - During a walk or outing, the bar at the bottom of other screens now has both “Go back” and “End walk.” It also appears on the Household, Baby and Parents screens.

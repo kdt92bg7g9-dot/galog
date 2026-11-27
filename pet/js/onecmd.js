@@ -10,7 +10,7 @@
   function st() { try { return S; } catch (e) { return null; } }
   function fire(attr, a, v) { var b = document.createElement('button'); b.type = 'button'; b.hidden = true; b.setAttribute(attr, a); if (v) b.setAttribute('data-v', v); document.body.appendChild(b); b.click(); b.remove(); }
   function route(v) { fire('data-act', 'route', v); try { window.scrollTo(0, 0); } catch (e) {} }
-  function hand(o, raw) { o.svc = 'pet'; o.t = raw; o.at = Date.now(); try { localStorage.setItem('ds.qa', JSON.stringify(o)); } catch (e) {} if (window.DS_FAB_HANDOFF) window.DS_FAB_HANDOFF(); }
+  function hand(o, raw) { o.svc = 'pet'; o.t = raw; o.at = Date.now(); if (!o.v) o.v = 2; try { localStorage.setItem('ds.qa', JSON.stringify(o)); } catch (e) {} if (window.DS_FAB_HANDOFF) window.DS_FAB_HANDOFF(); }
   var NAV = [
     [/대시\s*보드|첫\s*화면|^오늘$|요약/, '대시보드', 'today'], [/성분|원재료/, '성분 분석', 'scan'], [/건강\s*보고서|보고서|리포트|분석|통계/, '건강 보고서', 'report'], [/건강\s*기록|건강/, '건강 기록', 'health'],
     [/내원|병원\s*기록|진료/, '내원 기록', 'visits'], [/산책\s*(?:기록|내역|목록)?|활동/, '산책 · 활동', 'activity'], [/급여\s*·?\s*칼로리|칼로리|급여량/, '급여 · 칼로리', 'food'],

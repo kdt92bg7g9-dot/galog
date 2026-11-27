@@ -1522,7 +1522,44 @@ def shots(pg):
         pg.evaluate("t => { var b = document.querySelector('#tabs [data-tab=' + t + ']'); b && b.click(); }", t); pg.wait_for_timeout(700)
         pg.screenshot(path='/tmp/shot_senior_%s.png' % t, full_page=True)
 
-RUN = {'shots': shots, 'conds': conds, 'famhall': famhall, 'stores': stores, 'langfl': langfl, 'homeprof': homeprof, 'pickbar': pickbar, 'ledger': ledger, 'senior': senior, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'ledger_thing': ledger_thing, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'pet_gpsask': pet_gpsask, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget, 'family': family, 'baby_std': baby_std, 'care_first': care_first, 'care_pick': care_pick, 'parent': parent, 'parent_sync': parent_sync, 'care_center': care_center}
+def voice(pg):
+    # 말로 명령하기(2026-11-27 대표): 들은 글 → 한 줄 기록 → 채운 창 → 「다음과 같이 읽었습니다」 확인 → 등록 · 취소 · 삭제
+    S = 'voice'
+    pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(600)
+    pg.evaluate("() => { localStorage.setItem('ds.home.prof', JSON.stringify({ roles: ['pet','couple'], at: 1 })); localStorage.setItem('ds.voice.ok', '1'); }")
+    pg.goto('https://galog.kr/ledger/?go=glance', wait_until='commit'); pg.wait_for_timeout(4500); clean(pg)
+    ok(S, '마이크 단추(오른쪽 가운데)', pg.evaluate("() => { var b = document.getElementById('ds-vfab'); if (!b) return !window.DS_VOICE || !window.DS_VOICE.can(); var r = b.getBoundingClientRect(); return r.right > innerWidth - 80 && Math.abs((r.top + r.height / 2) - innerHeight / 2) < 40; }"))
+    n0 = pg.evaluate("() => Object.keys(window.__ENT || {}).length")
+    pg.evaluate("() => DS_VOICE.run('쿠팡에서 화장실 용품 30,000원 카드로 샀어')"); pg.wait_for_timeout(2600)
+    ok(S, '확인 창 · 읽은 칸(금액 · 메모 · 분류)', pg.evaluate("() => { var o = document.querySelector('.dsv-ov'); return !!o && /다음과 같이 읽었습니다/.test(o.textContent) && /30,000/.test(o.textContent) && /화장실 용품/.test(o.textContent) && /생활용품/.test(o.textContent) && /등록하시겠습니까/.test(o.textContent); }"))
+    pg.screenshot(path='/tmp/voice_confirm.png')
+    pg.evaluate("() => document.querySelector('.dsv-ov [data-v=no]').click()"); pg.wait_for_timeout(700)
+    ok(S, '취소 → 창 닫힘 · 저장 안 됨', pg.evaluate("n => !document.querySelector('.dsv-ov') && document.getElementById('sheetWrap').hidden && Object.keys(window.__ENT || {}).length === n", n0))
+    pg.evaluate("() => DS_VOICE.run('커피 4500원')"); pg.wait_for_timeout(2600)
+    pg.evaluate("() => document.querySelector('.dsv-ov [data-v=yes]').click()"); pg.wait_for_timeout(1500)
+    ok(S, '등록 → 저장됨', pg.evaluate("() => /저장/.test((document.getElementById('toast') || {}).textContent || '') && document.getElementById('sheetWrap').hidden"))
+    pg.evaluate("() => DS_VOICE.run('커피 지워줘')"); pg.wait_for_timeout(2600)
+    ok(S, '삭제 명령 → 「삭제하시겠습니까」', pg.evaluate("() => { var o = document.querySelector('.dsv-ov'); return !!o && /삭제하시겠습니까/.test(o.textContent); }"))
+    pg.evaluate("() => document.querySelector('.dsv-ov [data-v=no]').click()"); pg.wait_for_timeout(500)
+    pg.goto('https://galog.kr/pet/?preview=1', wait_until='commit'); pg.wait_for_timeout(4500); clean(pg)
+    nm = pg.evaluate("() => (S.pets && S.pets[0] && S.pets[0].name) || ''")
+    for t in [nm + ' 산책 30분 기록해줘', nm + ' 대변 기록해줘', nm + ' 사료 40g']:
+        pg.evaluate("t => DS_VOICE.run(t)", t); pg.wait_for_timeout(5000)
+        print('   ', t, '→', pg.evaluate("() => { var o = document.querySelector('.dsv-ov'); var r = o ? o.textContent.replace(/\\s+/g, ' ').slice(0, 220) : ('창 없음 · ' + ((document.getElementById('ds-qa-msg') || {}).textContent || '') + ' / ' + ((document.getElementById('toast') || {}).textContent || '')); if (o) document.querySelector('.dsv-ov [data-v=no]').click(); return r; }"))
+        pg.wait_for_timeout(600)
+    pg.goto('https://galog.kr/senior/', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
+    if pg.evaluate("!!document.querySelector('#view [data-newp]')"):
+        pg.click('#view [data-newp]'); pg.wait_for_timeout(300); pg.fill('#pName', '(예시) 어머니'); pg.click('[data-psave]'); pg.wait_for_timeout(800)
+    pg.goto('https://galog.kr/baby/', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
+    if pg.evaluate("!!document.querySelector('[data-newkid=baby]')"):
+        pg.click('[data-newkid=baby]'); pg.wait_for_timeout(300); pg.fill('#fName', '(예시) 콩이'); pg.fill('#fBirth', '2026-08-01'); pg.click('[data-savekid]'); pg.wait_for_timeout(900)
+    for url, t in [('https://galog.kr/baby/', '분유 120 먹였어'), ('https://galog.kr/baby/', '기저귀 대변'), ('https://galog.kr/senior/', '혈압 130/85'), ('https://galog.kr/senior/', '아침 약 드셨어')]:
+        pg.goto(url, wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
+        pg.evaluate("t => DS_VOICE.run(t)", t); pg.wait_for_timeout(5000)
+        r = pg.evaluate("() => { var o = document.querySelector('.dsv-ov'); var r = o ? o.textContent.replace(/\\s+/g, ' ').slice(0, 200) : ('창 없음 · ' + ((document.getElementById('ds-qa-msg') || {}).textContent || '')); return r; }")
+        print('   ', t, '→', r)
+        ok(S, '「' + t + '」 확인 창', '다음과 같이 읽었습니다' in r)
+
 def livebar(pg):
     # 산책 중 다른 화면 아래 띠(2026-11-27 대표 「돌아가기 · 종료하기 둘 다」): 살림 화면에서 띠 · 두 단추 · 종료 주소
     S = 'livebar'
@@ -1534,7 +1571,7 @@ def livebar(pg):
     pg.evaluate("() => document.querySelectorAll('body *').forEach(d => { if (!d.closest('#ds-live') && getComputedStyle(d).zIndex === '2147483000') d.style.display = 'none'; })"); pg.wait_for_timeout(300); pg.locator('#ds-live').screenshot(path='/tmp/livebar.png')
     pg.evaluate("() => localStorage.removeItem('ds-live-pet')")
 
-RUN = {'livebar': livebar, 'shots': shots, 'conds': conds, 'famhall': famhall, 'stores': stores, 'langfl': langfl, 'homeprof': homeprof, 'pickbar': pickbar, 'ledger': ledger, 'senior': senior, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'ledger_thing': ledger_thing, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget, 'family': family, 'baby_std': baby_std, 'care_first': care_first, 'care_pick': care_pick, 'parent': parent, 'parent_sync': parent_sync, 'care_center': care_center}
+RUN = {'voice': voice, 'shots': shots, 'conds': conds, 'famhall': famhall, 'stores': stores, 'langfl': langfl, 'homeprof': homeprof, 'pickbar': pickbar, 'ledger': ledger, 'senior': senior, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'ledger_thing': ledger_thing, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'pet_gpsask': pet_gpsask, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget, 'family': family, 'baby_std': baby_std, 'care_first': care_first, 'care_pick': care_pick, 'parent': parent, 'parent_sync': parent_sync, 'care_center': care_center, 'livebar': livebar}
 FX_INIT = "\ntry { localStorage.setItem('ds.fx.v1', JSON.stringify({ cur: 'CHF', skip: 1 })); localStorage.setItem('ds.fx.rates.v1', JSON.stringify({ krw: { CHF: 1600 }, date: '2026-11-24', at: Date.now() })); } catch (e) {}"
 if __name__ == '__main__':
     which = sys.argv[1:] or list(RUN)

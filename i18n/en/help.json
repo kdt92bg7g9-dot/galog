@@ -1498,5 +1498,17 @@
  "이미 연결한 가족만 초대할 수 있고, 초대받은 분이 동의하고 들어와야 글이 보입니다. 사진은 올리기 전에 위치 등 사진 속 정보를 지웁니다. 아이 · 부모님의 건강 관련 기록은 「건강 정보 나누기」에 따로 동의한 뒤 올릴 수 있습니다.": "Only family members you have already connected can be invited, and posts are visible only after they consent and join. Location data is removed from photos before upload. Child and parent health records can be posted after separate consent in Share health information.",
  "누구를 돌보는지 고르면 「오늘」의 카드를 그에 맞게 보여 드리고 카드 순서도 맞춥니다. 「홈 편집」으로 카드를 직접 켜고 끄고 옮깁니다.": "Choose who you care for and we arrange the cards in “Today” to match, in a fitting order. Use Edit home to show, hide or move cards yourself.",
  "기록은 기본으로 이 기기에 저장됩니다. 계정에 저장하지 않았다면 「파일로 내려받기」로 정기적으로 백업하시길 바랍니다.": "Records are saved on this device by default. If you haven't saved them to your account, please back up regularly with “Download as file.”",
- "안내를 읽고 「다음」을 누른 뒤 기기의 위치 허용 창에서 고릅니다. 허용하지 않아도 시간은 잽니다.": "Read the notice, tap “Next,” then choose in your device's location prompt. The time is measured even if you don't allow it."
+ "안내를 읽고 「다음」을 누른 뒤 기기의 위치 허용 창에서 고릅니다. 허용하지 않아도 시간은 잽니다.": "Read the notice, tap “Next,” then choose in your device's location prompt. The time is measured even if you don't allow it.",
+ "화면 오른쪽 가운데 마이크 단추를 누르고 「리즈 산책 30분」 · 「쿠팡에서 화장실 용품 30,000원 카드」 · 「어제 커피 지워 줘」처럼 말하면 한 줄 기록처럼 읽어 칸을 채웁니다.": "Tap the microphone button on the middle right and say something like \"Riz walk 30 min,\" \"Bathroom supplies $30 by card\" or \"Delete yesterday's coffee\" — we read it like a one-line entry and fill in the fields.",
+ "손을 쓰기 어렵거나 메뉴를 찾지 않고 바로 기록 · 수정 · 삭제하고 싶을 때 씁니다.": "Use it when your hands are busy or you want to add, edit or delete without looking for menus.",
+ "화면 오른쪽 가운데 마이크 단추를 누릅니다.": "Tap the microphone button on the middle right of the screen.",
+ "하고 싶은 일을 한 문장으로 말합니다. 말을 마치면 잠시 뒤 저절로 읽습니다.": "Say what you want in one sentence. We'll read it automatically shortly after you finish.",
+ "「명령어를 다음과 같이 읽었습니다」 창에서 읽은 칸을 확인합니다.": "Check the fields in the \"Here's how we understood your command\" window.",
+ "「등록」(지울 때는 「삭제」) 또는 「취소」를 누르거나 그대로 말합니다.": "Tap or say \"Add\" (or \"Delete\" when deleting) or \"Cancel.\"",
+ "말": "Speech",
+ "무엇 + 금액 · 시간 · 양. 내 반려동물 · 아이 · 모실 분 이름을 앞에 붙이면 그 기록장에 남깁니다.": "What + amount · time · quantity. Put your pet's, child's or parent's name first to save it to their log.",
+ "「점심 12,000원으로 수정」 · 「커피 지워 줘」처럼 기록 이름 + 할 일을 말합니다.": "Say the record name + action, like \"Change lunch to $12\" or \"Delete coffee.\"",
+ "마이크 단추를 누른 동안만 휴대폰 · 브라우저의 음성 인식이 말을 글자로 바꿉니다. 가록은 말소리를 받거나 저장하지 않습니다. 확인 없이 저장 · 삭제하지 않습니다.": "Only while you press the microphone button, your phone's or browser's speech recognition turns your words into text. Galog does not receive or store your voice. Nothing is saved or deleted without your confirmation.",
+ "말 대신 글로 입력하려면 한 줄 기록을 씁니다.": "To type instead of speaking, use one-line entry.",
+ "마이크 단추는 음성 인식을 쓸 수 있는 브라우저와 가록 앱(다음 업데이트부터)에서 보입니다.": "The microphone button appears in browsers that support speech recognition and in the Galog app (from the next update)."
 }

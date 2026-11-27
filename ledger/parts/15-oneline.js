@@ -56,6 +56,13 @@
     if (b.hasAttribute('data-pstread')) { var t = ($('pstIn') || {}).value || ''; closeSheet(); return window.DS_LEDGER_PASTE(t); }
     var p = PASTED[+b.getAttribute('data-pst')]; if (!p) return; closeSheet(); pasteOpen(p);
   });
+  function qaMemoClean(m) {
+    var s = ' ' + m + ' ';
+    s = s.replace(/(?:기록|등록|저장|입력|추가)\s*(?:해\s*줘|해\s*주세요|해\s*줄래|해|하기|함)?|(?:해\s*줘|해\s*주세요|좀)(?=\s)|(?:샀|구매했|구입했|결제했|썼|냈|지출했|계산했)(?:어요|어|음|다|습니다)?(?=\s)|(?:지출|결제)(?=\s)|(?:을|를)(?=\s)/g, ' ');
+    s = s.replace(/(\S+?)에서(?=\s)/, '$1 ·');
+    s = s.replace(/\s+/g, ' ').replace(/\s*·\s*$/, '').trim();
+    return s.slice(0, 80) || m;
+  }
   window.DS_LEDGER_QA = function (o) {
     if (!o || !X.loaded) return;
     var a = o.act || '';
@@ -66,6 +73,7 @@
         var pmq = a === 'income' ? null : pmInText(String(o.t || '') + ' ' + String(o.memo || ''));
         if (pmq && o.memo) { var nmr = new RegExp(pmq.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s*') + '(으로|로)?', 'g'); o.memo = String(o.memo).replace(nmr, ' ').replace(/\s+/g, ' ').trim(); }
         var pq = pmq ? { k: '', ck: '' } : qaPay(String(o.memo || '') + ' ' + String(o.t || '')); if (pq.k && o.memo) o.memo = qaPayStrip(String(o.memo));
+        if (o.memo) o.memo = qaMemoClean(String(o.memo));   /* 「쿠팡에서 화장실 용품 샀어」 → 「쿠팡 · 화장실 용품」(말로 한 끝말 · 조사를 덜어냄, 2026-11-27) */
         formBook(a === 'income' ? 'income' : 'expense'); qaFill(o); setSel('fCat', o.cat); supNoteShow('bk', val('fCat'));
         if (pmq) { var pmb = document.querySelector('[data-pmpick="' + pmq.id + '"]'); if (pmb) pmb.click(); }
         if (pq.k) { var pb = document.querySelector('[data-pay="' + pq.k + '"]'); if (pb) pb.click(); }
@@ -212,7 +220,9 @@
       if (fx && fx.amountVariability === 'variable') { var famt = lcAmt(t); return ok('「' + f.name + '」 낸 금액 내역에 ' + famt.toLocaleString('ko-KR') + '원 쌓기', function () { editFixed(fx.id); setTimeout(function () { fillV('hAmt', String(famt)); var e = $('hAmt'); if (e) { e.scrollIntoView({ block: 'center' }); e.focus(); } toast('날짜를 확인하고 「이번 금액 추가」를 누르면 쌓입니다'); }, 60); }); }
     }
     /* 1-2) 물건을 샀을 때: 「노트북 구매」「이어폰 15만원 샀음」 → 물건 등록 창(이름 · 산 값 채움) */
-    if (/구매|구입|샀|장만/.test(t)) {
+    /* 2026-11-27 대표 「쿠팡에서 화장실 용품 30,000원 샀어」가 물건 등록으로 감: 쓰고 없어지는 것(용품 · 휴지 · 세제 · 식비 등)은 지출로, 오래 쓰는 물건이거나 10만 원 이상일 때만 물건 등록 */
+    var LC_USE = /용품|휴지|물티슈|세제|샴푸|린스|치약|칫솔|기저귀|분유|사료|간식|식재료|장보기|장\s*봤|마트|반찬|과일|채소|고기|우유|커피|음료|점심|저녁|아침|배달|약국|약값|화장품|소모품|생필품|건전지|쓰레기|봉투/, LC_DUR = /노트북|컴퓨터|이어폰|헤드폰|휴대폰|핸드폰|스마트폰|태블릿|모니터|카메라|TV|텔레비전|시계|스피커|키보드|마우스|가구|소파|침대|책상|의자|냉장고|세탁기|건조기|청소기|에어컨|공기청정기|자전거|유모차|카시트|자동차|오토바이/i;
+    if (/구매|구입|샀|장만/.test(t) && !(LC_USE.test(t) && !LC_DUR.test(t)) && (LC_DUR.test(t) || lcAmt(t) >= 100000 || !hasAmt)) {
       var nm0 = t.replace(/(\d[\d,]*(?:\.\d+)?)\s*(억|천만|백만|만|천)?\s*원?/, ' ').replace(/구매(?:함|했음|했다|했어)?|구입(?:함|했음|했다)?|샀음|샀다|샀어|샀|장만(?:함|했음)?|(?:을|를)(?=\s|$)|새로/g, ' ').replace(/\s+/g, ' ').trim();
       return ok((nm0 ? '「' + nm0 + '」 ' : '') + '물건 등록 창 열기', function () { editAsset(null); if (nm0) fillV('fName', nm0.slice(0, 60)); var a2 = lcAmt(t); if (a2) fillV('fAmt', String(a2)); fillV('fCatA', /노트북|컴퓨터|이어폰|헤드폰|휴대폰|핸드폰|폰|태블릿|모니터|카메라|TV|텔레비전|시계|스피커|키보드|마우스/i.test(t) ? 'electronics' : /소파|책상|의자|침대|식탁|옷장|서랍|가구/.test(t) ? 'furniture' : /냉장고|세탁기|건조기|청소기|에어컨|전자레인지|밥솥/.test(t) ? 'appliance' : 'other'); });
     }

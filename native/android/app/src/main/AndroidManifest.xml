@@ -69,9 +69,18 @@
         </provider>
     </application>
 
+    <!-- 휴대폰 음성 인식 서비스 찾기(안드로이드 11 이상) -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
+
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 말로 기록(마이크 단추를 누른 동안만 — 말소리는 휴대폰 음성 인식만 쓰고 가록은 받지 않음, 2026-11-27) -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- 알림(기록 알림 · 투약 시각, 산책 중 표시) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- 산책 위치(이용자가 「허용하고 시작」을 누른 산책 중에만, 경로는 이 기기에만 — 처리방침 Pet 산책 위치 기록). 「항상 허용」(ACCESS_BACKGROUND_LOCATION)은 받지 않음 -->

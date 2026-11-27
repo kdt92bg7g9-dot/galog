@@ -10,6 +10,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(GalogWidgetPlugin.class);   // 홈 화면 위젯 요약(2026-11-25)
+        registerPlugin(GalogSpeechPlugin.class);   // 말로 기록(2026-11-27)
         super.onCreate(savedInstanceState);
         openFromWidget(getIntent());
     }

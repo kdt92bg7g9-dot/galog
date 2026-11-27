@@ -2,6 +2,8 @@ import UIKit
 import Capacitor
 import AppIntents
 import WidgetKit
+import Speech
+import AVFoundation
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -118,9 +120,92 @@ public class GalogWidgetPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 }
 
+// MARK: - 말로 기록(2026-11-27 — datasmith-voice.js 가 부름)
+// 마이크 단추를 누른 동안만 휴대폰의 음성 인식(SFSpeechRecognizer)으로 말을 글자로 바꿔 화면에 넘김. 되면 기기 안에서만 처리.
+// 가록은 말소리를 받거나 저장하지 않음(처리방침 「말로 적기」). 글자는 화면이 한 줄 기록처럼 읽고, 저장은 이용자가 확인한 뒤에만.
+
+@objc(GalogSpeechPlugin)
+public class GalogSpeechPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "GalogSpeechPlugin"
+    public let jsName = "GalogSpeech"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "available", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "start", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "stop", returnType: CAPPluginReturnPromise)
+    ]
+    private let engine = AVAudioEngine()
+    private var request: SFSpeechAudioBufferRecognitionRequest?
+    private var task: SFSpeechRecognitionTask?
+    private var last = ""
+
+    @objc func available(_ call: CAPPluginCall) {
+        let r = SFSpeechRecognizer(locale: Locale(identifier: "ko-KR"))
+        call.resolve(["available": r?.isAvailable ?? false])
+    }
+
+    @objc func start(_ call: CAPPluginCall) {
+        let lang = call.getString("lang") ?? "ko-KR"
+        SFSpeechRecognizer.requestAuthorization { st in
+            guard st == .authorized else { DispatchQueue.main.async { call.reject("not-allowed") }; return }
+            AVAudioSession.sharedInstance().requestRecordPermission { ok in
+                DispatchQueue.main.async {
+                    guard ok else { call.reject("not-allowed"); return }
+                    do { try self.begin(lang); call.resolve() } catch { self.finish(); call.reject("start") }
+                }
+            }
+        }
+    }
+
+    private func begin(_ lang: String) throws {
+        finish()
+        guard let rec = SFSpeechRecognizer(locale: Locale(identifier: lang)), rec.isAvailable else { throw NSError(domain: "galog", code: 1) }
+        let s = AVAudioSession.sharedInstance()
+        try s.setCategory(.record, mode: .measurement, options: .duckOthers)
+        try s.setActive(true, options: .notifyOthersOnDeactivation)
+        let req = SFSpeechAudioBufferRecognitionRequest()
+        req.shouldReportPartialResults = true
+        if rec.supportsOnDeviceRecognition { req.requiresOnDeviceRecognition = true }
+        request = req; last = ""
+        let input = engine.inputNode
+        let fmt = input.outputFormat(forBus: 0)
+        input.removeTap(onBus: 0)
+        input.installTap(onBus: 0, bufferSize: 1024, format: fmt) { [weak self] buf, _ in self?.request?.append(buf) }
+        engine.prepare()
+        try engine.start()
+        task = rec.recognitionTask(with: req) { [weak self] result, error in
+            guard let self = self else { return }
+            if let r = result {
+                self.last = r.bestTranscription.formattedString
+                self.notifyListeners("partial", data: ["text": self.last])
+                if r.isFinal { self.notifyListeners("final", data: ["text": self.last]); self.finish() }
+            } else if error != nil {
+                if self.last.isEmpty { self.notifyListeners("error", data: ["code": "no-speech"]) } else { self.notifyListeners("final", data: ["text": self.last]) }
+                self.finish()
+            }
+        }
+    }
+
+    @objc func stop(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            if self.engine.isRunning { self.engine.stop(); self.engine.inputNode.removeTap(onBus: 0) }
+            self.request?.endAudio()
+            call.resolve()
+        }
+    }
+
+    private func finish() {
+        if engine.isRunning { engine.stop() }
+        engine.inputNode.removeTap(onBus: 0)
+        request?.endAudio(); request = nil
+        task?.cancel(); task = nil
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+    }
+}
+
 /// 가록 화면(Capacitor) — 위젯 요약 기능을 붙임
 class GalogBridgeViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(GalogWidgetPlugin())
+        bridge?.registerPluginInstance(GalogSpeechPlugin())
     }
 }

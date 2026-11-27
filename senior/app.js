@@ -460,7 +460,7 @@
       var acts = VACT.filter(function (a) { return a.split(' · ').some(function (k) { return r.indexOf(k) >= 0; }) || (a === '병원 동행' && /동행/.test(r)) || (a === '말벗' && /이야기|대화/.test(r)) || (a === '외출 · 산책' && /외출|산책/.test(r)) || (a === '식사 도움' && /식사/.test(r)) || (a === '복약 확인' && /약/.test(r)); });
       if (acts.length) o.multi.acts = acts; return o; }
     if (/약|복약|복용/.test(r)) { o.type = 'med'; var p = wp ? wp.p : who(), hitM = (p.meds || []).filter(function (m) { return m.name && r.indexOf(m.name) >= 0; })[0];
-      if (hitM) o.fill.fMed = hitM.id; else { var mn = r.replace(/드심|드셨(?:어요|음|다)?|먹었(?:어|음|다)?|복용|복약|챙겨\s*드림/g, ' ').replace(/\s+/g, ' ').trim(); if (mn) { o.fill.fName = mn; o.fill.fMed = ''; } }
+      if (hitM) o.fill.fMed = hitM.id; else { var mn = r.replace(/드심|드셨(?:어요|어|음|다|습니다)?|먹었(?:어요|어|음|다)?|드렸(?:어|음|다)?|(?:기록|체크)\s*(?:해\s*줘|해\s*주세요|해)?|해\s*줘|복용|복약|챙겨\s*드림/g, ' ').replace(/\s+/g, ' ').trim(); if (mn) { o.fill.fName = mn; o.fill.fMed = ''; } }
       if (w && w.h != null) o.fill.fSlot = pad(new Date(w.at).getHours()) + ':' + pad(new Date(w.at).getMinutes()); return o; }
     if (/식사|드심|드셨|아침|점심|저녁|간식|죽|밥|끼니/.test(r) && !/주무|잠|수면/.test(r)) { o.type = 'meal';
       var mw = /아침/.test(r) ? '아침' : /점심/.test(r) ? '점심' : /저녁/.test(r) ? '저녁' : /간식/.test(r) ? '간식' : ''; if (mw) o.seg.when = mw;
