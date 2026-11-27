@@ -7332,5 +7332,15 @@
  "가족 이야기에 들어왔습니다": "You've joined Family stories",
  "가족 이야기에서 나왔습니다": "You left Family stories",
  "가족 이야기를 지웠습니다": "Family stories deleted",
- "내 글을 지우고 가족 이야기에서 나왔습니다": "Your posts were deleted and you left Family stories"
+ "내 글을 지우고 가족 이야기에서 나왔습니다": "Your posts were deleted and you left Family stories",
+ "예비 엄마 · 아빠": "Expecting parent",
+ "오늘 수유 ": "Feeds today ",
+ "회 · 잠 ": " · sleep ",
+ "오늘 산책 ": "Walk today ",
+ "최근 혈압 ": "Latest BP ",
+ "최근 7일 기록 ": "Entries in last 7 days ",
+ "복약 · 병원 일정 · 건강 수치": "Meds · appointments · health readings",
+ "<div class=\"spmode\" role=\"group\" aria-label=\"돌볼 가족 고르기\">": "<div class=\"spmode\" role=\"group\" aria-label=\"Choose a family member\">",
+ "돌볼 가족 추가": "Add a family member",
+ " 화면 열기": " — open screen"
 }

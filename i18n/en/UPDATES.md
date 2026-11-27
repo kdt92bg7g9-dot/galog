@@ -1,3 +1,8 @@
+## v3.53.565 — Family card at the top of Today (2026-11-28)
+
+- The top of Today now uses the same family card as the pet, kid and parent screens. Pick someone below and tap “Open” to go to their screen.
+- You can now leave comments on pet records too.
+
 ## v3.53.564 — Large buttons · dashboards at a glance (2026-11-28)
 
 - Dashboard, Records, Stats and Settings are now large buttons with icons.

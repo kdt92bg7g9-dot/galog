@@ -17,7 +17,7 @@
      DS_PICKBAR.card({ av, avColor, name, sub, tags: [], edit: { attrs, aria }, bar: html({...}) 결과 }) */
   function card(o) {
     return '<div class="gpc"' + (o.color ? ' style="--gpc:' + o.color + '"' : '') + '><div class="gpc-top"><span class="gpc-av" aria-hidden="true">' + (o.av || '') + '</span><span class="gpc-tx"><b>' + esc(o.name || '') + '</b>' + (o.sub ? '<small>' + esc(o.sub) + '</small>' : '') + '</span>'
-      + (o.edit ? '<button type="button" class="gpc-ed" ' + (o.edit.attrs || '') + ' aria-label="' + esc(o.edit.aria || '수정') + '" data-gpc-edit="1">수정</button>' : '') + '</div>'
+      + (o.edit ? '<button type="button" class="gpc-ed" ' + (o.edit.attrs || '') + ' aria-label="' + esc(o.edit.aria || '수정') + '" data-gpc-edit="1">' + esc(o.edit.label || '수정') + '</button>' : '') + '</div>'
       + (o.tags && o.tags.length ? '<div class="gpc-tags">' + o.tags.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>' : '')
       + (o.bar ? '<div class="gpc-bar">' + o.bar + '</div>' : '') + '</div>';
   }
@@ -38,7 +38,8 @@
     try {
       if (window.DS_PARENT && DS_PARENT.list) L = DS_PARENT.list();
       else {
-        var uid = ''; Object.keys(localStorage).forEach(function (k) { if (!uid && /^sb-.*-auth-token$/.test(k)) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); uid = (t && t.user && t.user.id) || ''; } catch (e) {} } });
+        /* 로그인 정보는 user 또는 currentSession.user 에 있습니다(부모님 화면과 같은 방식 — 2026-11-28 대표 「어른도 안 나와 있고」: user 만 보던 탓에 부모님이 빠지던 것) */
+        var uid = ''; Object.keys(localStorage).forEach(function (k) { if (!uid && /^sb-.*-auth-token$/.test(k)) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'), u = t && (t.user || (t.currentSession && t.currentSession.user)); uid = (u && u.id) || ''; } catch (e) {} } });
         var o = JSON.parse(localStorage.getItem('ds.senior.sum.' + (uid || 'guest')) || 'null'); L = o && Array.isArray(o.ppl) ? o.ppl : [];
       }
     } catch (e) { L = []; }

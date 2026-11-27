@@ -102,8 +102,30 @@
 
   /* 「오늘」 맨 위 돌봄 대상 줄(2026-11-27 대표 결정 「돌봄 위주 서비스」): 아이 · 반려동물마다 사진 · 이름 · 오늘 숫자 한 줄, 누르면 그 대상 화면.
      각 화면이 이 기기에 남긴 요약(DS_CROSS)만 읽습니다. 대상이 없으면 무엇 · 왜 · 첫 행동을 보여 줍니다. */
+  /* 맨 위는 반려동물 · 육아 · 부모님 화면과 같은 프로필 칸(2026-11-28 대표 「이 모듈 디폴트로」 — DS_PICKBAR.card):
+     고른 가족의 그림 · 이름 · 오늘 한 줄 + 「열기」, 아래 줄에서 아이 · 반려동물 · 부모님을 고름(이 기기에 기억), ＋ 로 가족 추가 */
+  function members() {
+    var o = cross(), T = today(), L = [];
+    ['baby', 'pet'].forEach(function (svc) { var m = o[svc] || {}; Object.keys(m).forEach(function (id) { var r = m[id]; if (!r || !r.at || Date.now() - r.at > 30 * DAY) return;
+      var d = (r.days || {})[T] || {}, nm = r.name || (svc === 'pet' ? '반려동물' : '아기');
+      L.push({ key: svc + ':' + id, svc: svc, name: nm, pic: r.pic || '', kind: svc === 'baby' ? (r.kind === 'preg' ? '예비 엄마 · 아빠' : '아이') : (r.lab || '반려동물'),
+        line: svc === 'baby' ? (r.kind === 'preg' ? '오늘 기록 ' + (d.n || 0) + '건' : '오늘 수유 ' + (d.f || 0) + '회 · 잠 ' + (d.sl || 0) + '시간') : '오늘 산책 ' + (d.w || 0) + '분 · 기록 ' + (d.n || 0) + '건',
+        href: svc === 'baby' ? '/baby/?kid=' + encodeURIComponent(id) : '/pet/?pet=' + encodeURIComponent(id) }); }); });
+    try { if (window.DS_PARENT) DS_PARENT.list().forEach(function (p) { L.push({ key: 'parent:' + p.id, svc: 'parent', name: p.name || '부모님', pic: '', kind: '부모님',
+      line: p.bp ? '최근 혈압 ' + p.bp : p.wk ? '최근 7일 기록 ' + p.wk + '건' : '복약 · 병원 일정 · 건강 수치', href: '/senior/?p=' + encodeURIComponent(p.id) }); }); } catch (e) {}
+    return L;
+  }
+  function profileCard(M) {
+    var k0 = ''; try { k0 = localStorage.getItem('ds.today.who') || ''; } catch (e) {}
+    var cur = M.filter(function (m) { return m.key === k0; })[0] || M[0], c = C[cur.svc] || C.pet;
+    var bar = '<div class="spmode" role="group" aria-label="돌볼 가족 고르기">' + DS_PICKBAR.html({ items: M.map(function (m) { return { label: m.name, on: m.key === cur.key, color: (C[m.svc] || C.pet)[0], attrs: 'data-fam-pick="' + esc(m.key) + '"' }; }),
+      add: { attrs: window.DS_PARENT ? 'data-fam-who="1"' : 'data-href="/care/"', aria: '돌볼 가족 추가' } }) + '</div>';
+    return '<div class="fam-prof" data-no-fold="1">' + DS_PICKBAR.card({ color: c[0], av: cur.pic ? '<img src="' + esc(cur.pic) + '" alt="">' : icon(c[1], 28), name: cur.name, sub: cur.kind + ' · ' + cur.line,
+      edit: { attrs: 'data-href="' + esc(cur.href) + '"', aria: cur.name + ' 화면 열기', label: '열기' }, bar: bar }) + '</div>';
+  }
   function careStrip() {
     css();
+    try { if (window.DS_PICKBAR && DS_PICKBAR.card) { var M0 = members(); if (M0.length) return profileCard(M0); } } catch (eP) {}
     var o = cross(), T = today(), L = [];
     ['baby', 'pet'].forEach(function (svc) { var m = o[svc] || {}; Object.keys(m).forEach(function (id) { var r = m[id]; if (!r || !r.at || Date.now() - r.at > 30 * DAY) return; L.push({ svc: svc, id: id, r: r }); }); });
     var PT = ''; try { PT = window.DS_PARENT ? DS_PARENT.stripTiles() : ''; } catch (e) { PT = ''; }
@@ -177,11 +199,12 @@
   function redraw() { try { if (typeof DS_FAMILY.onChange === 'function') DS_FAMILY.onChange(); } catch (e) {} }
 
   document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('[data-fam-go],[data-fam-add],[data-fam-all],[data-fam-ed],[data-fam-x],[data-fam-save],[data-fam-done],[data-fam-del],[data-fam-seg] button,#fam-sh');
+    var b = e.target.closest && e.target.closest('[data-fam-pick],[data-fam-go],[data-fam-add],[data-fam-all],[data-fam-ed],[data-fam-x],[data-fam-save],[data-fam-done],[data-fam-del],[data-fam-seg] button,#fam-sh');
     if (!b) return;
     if (b.id === 'fam-sh') { if (e.target === b) close(); return; }
     e.stopPropagation();
     if (b.hasAttribute('data-fam-x')) return close();
+    if (b.hasAttribute('data-fam-pick')) { try { localStorage.setItem('ds.today.who', b.getAttribute('data-fam-pick')); } catch (x) {} return redraw(); }
     if (b.hasAttribute('data-fam-go')) { var to = b.getAttribute('data-fam-go'); close(); location.href = to; return; }
     if (b.hasAttribute('data-fam-add')) return form('');
     if (b.hasAttribute('data-fam-all')) return all();

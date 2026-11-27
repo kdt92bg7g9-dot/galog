@@ -1750,7 +1750,7 @@
     /* 펼친 카드는 그 칸이 있는 줄 바로 아래(눌러도 화면이 멀리 뛰지 않게) — 홈 편집으로 칸 순서를 바꾸면 datasmith-dashedit.js 가 다시 맞춤 */
     var wg = '<div class="gl-wg" data-no-fold="1" data-ds-new="2026-11-28">' + WG.map(function (w, i) { var on = S.glOpen === w[0];
       return '<button type="button" class="gl-w' + (on ? ' on' : '') + (i === WG.length - 1 && WG.length % 2 ? ' wide' : '') + '" data-glw="' + w[0] + '" data-fold-label="' + w[7] + '" aria-expanded="' + on + '" style="--c:' + w[3] + '"><span class="h"><span class="ic">' + (window.GR ? GR.icon(w[2], 16) : '') + '</span><b>' + w[1] + '</b><span class="go" aria-hidden="true">' + (on ? '⌃' : '›') + '</span></span><span class="v">' + esc(w[4]) + '</span><small>' + esc(w[5]) + '</small></button>' + (i === rowEnd ? panel : ''); }).join('') + '</div>';
-    return head + (stripEmpty ? LB(strip, '돌봄 대상') : '') + ql + (FM && FM.easy() ? LB(FM.newsCard(), '가족 소식') : (stripEmpty ? '' : LB(strip, '돌봄 대상'))) + wg + LB(yc, '한 해 돌아보기');
+    return head + LB(strip, '돌봄 대상') + ql + (FM && FM.easy() ? LB(FM.newsCard(), '가족 소식') : '') + wg   /* 프로필 칸이 맨 위 — 반려동물 · 육아 · 부모님 화면과 같은 순서(2026-11-28) */ + LB(yc, '한 해 돌아보기');
   }
   /* 이번 달 돌봄 비용(2026-11-27): 「나」 살림의 반려동물 · 육아 · 의료·건강 지출 합계와 이번 달 지출 전체. 누르면 살림 대시보드 */
   function careSum() {
