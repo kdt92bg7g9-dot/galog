@@ -2999,5 +2999,9 @@
  "메모 남기기": "Add a note",
  "\" aria-label=\"메시지\"></textarea><button type=\"button\" class=\"nsend\" data-nsend=\"": "\" aria-label=\"Message\"></textarea><button type=\"button\" class=\"nsend\" data-nsend=\"",
  "\" aria-label=\"보내기\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h13M13 6l6 6-6 6\"/></svg></button></div>": "\" aria-label=\"Send\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h13M13 6l6 6-6 6\"/></svg></button></div>",
- "돌봄 비용 · 가계 · 기록": "Care costs · household · records"
+ "돌봄 비용 · 가계 · 기록": "Care costs · household · records",
+ "<div class=\"card\"><b style=\"font-size:15px\">참여자</b>": "<div class=\"card\"><b style=\"font-size:15px\">Participants</b>",
+ "<div class=\"card bk-cat\" data-ds-new=\"2026-11-28\" style=\"gap:12px\"><div class=\"row\"><b style=\"font-size:15px\">분류별 지출</b>": "<div class=\"card bk-cat\" data-ds-new=\"2026-11-28\" style=\"gap:12px\"><div class=\"row\"><b style=\"font-size:15px\">Spending by category</b>",
+ "<button type=\"button\" class=\"pill\" data-bcat=\"\">전체 보기</button>": "<button type=\"button\" class=\"pill\" data-bcat=\"\">Show all</button>",
+ "개 분류 · 누르면 골라 보기</span>": " categories · Tap to filter</span>"
 }

@@ -108,17 +108,29 @@
     return GR.sum4([{ n: '지출', v: W(sp), i: 'card', c: 'var(--s-me)', attrs: sdA }, { n: '수입', v: W(inc), i: 'in', c: 'var(--u-ok,#3C7A5A)', attrs: sdA },
       { n: '기록', v: rows.length + '건', i: 'note', c: 'var(--s-plan)', attrs: sdA }, { n: '고정비', v: W(fixedSum(S.mym)), i: 'cal', c: 'var(--s-store)', attrs: 'data-mgo="fixed"' }]);
   }
+  /* 분류별 지출(2026-11-28 대표 디자인 메모 「이것도 더 시각화」): 이 달 지출을 분류 색 막대 하나로 + 분류 칩(색 점 · 비중 % · 금액). 칩을 누르면 그 분류 줄만 보임(S.bcat), 다시 누르면 전체 */
+  function catCard(rows) {
+    var by = {}, tot = 0; rows.forEach(function (r) { if (r.kind !== 'expense' || NOSPEND[r.category]) return; var a = +r.amount || 0; by[r.category] = (by[r.category] || 0) + a; tot += a; });
+    var ks = Object.keys(by).sort(function (a, b) { return by[b] - by[a]; }); if (!tot) return '';
+    var pc = function (k) { return Math.max(1, Math.round(by[k] / tot * 100)); };
+    return '<div class="card bk-cat" data-ds-new="2026-11-28" style="gap:12px"><div class="row"><b style="font-size:15px">분류별 지출</b>' + (S.bcat ? '<button type="button" class="pill" data-bcat="">전체 보기</button>' : '<span class="sub">' + ks.length + '개 분류 · 누르면 골라 보기</span>') + '</div>'
+      + '<span class="bk-cbar" aria-hidden="true">' + ks.map(function (k) { return '<i style="flex:' + by[k] + ';background:' + badgeCol(k) + (S.bcat && S.bcat !== k ? ';opacity:.25' : '') + '"></i>'; }).join('') + '</span>'
+      + '<div class="bk-cchips">' + ks.map(function (k) { var on = S.bcat === k;
+          return '<button type="button" class="bk-cc' + (on ? ' on' : '') + '" data-bcat="' + esc(k) + '" aria-pressed="' + on + '" style="--c:' + badgeCol(k) + '"><i aria-hidden="true"></i><span>' + esc(CATN[k] || k) + '</span><b>' + pc(k) + '%</b><small>' + W(by[k]) + '</small></button>'; }).join('') + '</div></div>';
+  }
   function mBody(tab) {
     var body = '';
     if (tab === 'book') {
       var rows = X.book.filter(function (r) { return inYM(r.date, S.mym); }).sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (a.createdAt < b.createdAt ? 1 : -1); });
-      var sp = mySpend(S.mym), inc = myIncome(S.mym);
+      var sp = mySpend(S.mym), inc = myIncome(S.mym), allRows = rows;
+      if (S.bcat) { rows = rows.filter(function (r) { return r.category === S.bcat; }); if (!rows.length) { S.bcat = ''; rows = allRows; } }
+      var dmax = 0, dsum = {}; rows.forEach(function (r) { if (r.kind === 'expense') { dsum[r.date] = (dsum[r.date] || 0) + (+r.amount || 0); if (dsum[r.date] > dmax) dmax = dsum[r.date]; } });
       body = monthNav() + (window.GR ? bookSum4(sp, inc, rows) : '<div class="grid2"><div class="card" style="gap:2px"><span class="sub">지출 (고정비 포함)</span><b class="mid">' + W(sp) + '</b>' + (mySaving(S.mym) ? '<span class="sub">저축 ' + W(mySaving(S.mym)) + '은 제외하고 계산</span>' : '') + '</div><div class="card" style="gap:2px"><span class="sub">수입' + (fixIncSum(S.mym) ? ' (고정 수입 포함)' : '') + '</span><b class="mid pos">' + W(inc) + '</b></div></div>') + fixIncCard()
-        + dayBars(S.mym)
+        + dayBars(S.mym) + catCard(allRows)
         + (function () {
             /* 선택 · 일괄 변경(2026-11-22 대표 지시 「이미 기록해 둔 사람을 위해 — 선택 › 일괄 변경 › 결제 수단」). 이용자가 고른 줄만, 「바꾸기」를 눌렀을 때만 저장 */
             var on = !!S.bsel, n = on ? Object.keys(S.bsel).length : 0;
-            return '<div class="row"><b style="font-size:15px">' + (on ? n + '줄 선택' : rows.length + '줄') + '</b><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">'
+            return '<div class="row"><b style="font-size:15px">' + (on ? n + '줄 선택' : (S.bcat ? esc(CATN[S.bcat] || S.bcat) + ' ' : '') + rows.length + '줄')+ '</b><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">'
               + (on ? '<button type="button" class="pill" data-bselx="1">취소</button><button type="button" class="pill" data-bselall="1">이 달 모두</button><button type="button" class="pill" data-bbulk="1"' + (n ? '' : ' disabled style="opacity:.45"') + '>일괄 변경</button>'
                     : (rows.length ? '<button type="button" class="pill" data-bselon="1" data-ds-new="2026-11-22">선택</button>' : '') + '<button type="button" class="pill" data-form="book:expense">+ 지출</button><button type="button" class="pill" data-form="book:income">+ 수입</button>') + '</span></div>'
               + (on ? '<span class="sub">줄을 고른 뒤 「일괄 변경」에서 결제 수단 · 분류를 한꺼번에 바꿀 수 있습니다.</span>' : '');
@@ -128,7 +140,8 @@
             return days.map(function (d) {
               var rs = by[d], out = 0, inn = 0; rs.forEach(function (r) { if (r.kind === 'income') inn += +r.amount || 0; else out += +r.amount || 0; });
               var wd = '일월화수목금토'.charAt(new Date(d + 'T12:00:00').getDay());
-              return '<div class="dayh" data-dayh="' + esc(d) + '"><b>' + dLabel(d) + ' <span>' + wd + '</span></b><span class="sub">' + (out ? W(out) : '') + (inn ? (out ? ' · ' : '') + '<span class="pos">+' + W(inn) + '</span>' : '') + '</span></div><div class="list">'
+              return '<div class="dayh" data-dayh="' + esc(d) + '"><b>' + dLabel(d) + ' <span>' + wd + '</span></b><span class="sub">' + (out ? W(out) : '') + (inn ? (out ? ' · ' : '') + '<span class="pos">+' + W(inn) + '</span>' : '') + '</span></div>'
+                + (out && dmax ? '<span class="bk-dbar" aria-hidden="true"><i style="width:' + Math.max(3, Math.round(out / dmax * 100)) + '%"></i></span>' : '') + '<div class="list">'
                 + rs.map(function (r) { var inc2 = r.kind === 'income';
                   if (S.bsel) { var yy = !!S.bsel[r.id]; return editBtn('aria-pressed="' + yy + '" data-bsel', r.id, esc(r.memo || CATN[r.category] || '기록'), esc(CATN[r.category] || r.category) + (r.pay ? ' · ' + esc(payLabel(r.pay, r.cardKind)) : ' · 결제 수단 없음'), '<b class="' + (inc2 ? 'pos' : '') + '" style="flex:none">' + (inc2 ? '+' : '') + W(r.amount) + '</b>', '<span class="bdg" aria-hidden="true" style="' + (yy ? 'background:var(--u-ink);color:var(--u-on)' : 'background:none;border:2px solid var(--u-hair2)') + '">' + (yy ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>' : '') + '</span>'); }
                   return noteWrap(noteBtn('book', UID, null, r.id, r.memo || CATN[r.category]), editBtn('data-ebook', r.id, esc(r.memo || CATN[r.category] || '기록'), esc(CATN[r.category] || r.category) + (r.pay ? ' · ' + esc(r.payFrom || payLabel(r.pay, r.cardKind)) : '') + (r.link ? ' · 내 사업에서' : ''), '<b class="' + (inc2 ? 'pos' : '') + '" style="flex:none">' + (inc2 ? '+' : '') + W(r.amount) + '</b>', badge(CATN[r.category] || r.category, r.category))); }).join('') + '</div>';
@@ -205,7 +218,7 @@
     } else if (tab === 'biz') {
       var FM = S.sp === 'fam', fsp = FM ? curSpace() : null;
       if (FM && fsp && !fsp.led) return famStartCard(fsp);
-      if (FM && fsp && fsp.led !== X.pid) return '<div class="card" style="align-items:center;padding:28px"><span class="sub">' + esc(fsp.name) + ' 살림을 불러오는 중입니다</span></div>';
+      if (FM && fsp && fsp.led !== X.pid) return '<div class="card" style="padding:20px">' + (window.DS_LOADER ? DS_LOADER.lines(3) : '<span class="sub">불러오는 중입니다</span>') + '</div>';
       if (!X.pid) return noBiz();
       var es = X.biz.filter(function (e) { return inYM(e.entry_date, S.mym); }).sort(function (a, b) { return a.entry_date < b.entry_date ? 1 : -1; });
       var L1 = FM ? '수입' : '매출', L2 = FM ? '지출' : '비용', c2 = FM ? 'var(--s-fam)' : 'var(--s-store)';
