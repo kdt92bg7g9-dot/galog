@@ -1644,7 +1644,8 @@
     var svBtn = function (x) { return '<button type="button" ' + x[4] + ' style="--c:' + x[2] + '"><span class="ic">' + (window.GR ? GR.icon(x[3], 20) : '') + '</span><b>' + x[1] + '</b></button>'; };
     /* 2026-11-27 대표 「이 메뉴는 살려 줬으면」: 서비스 네 칸은 가족 구성과 상관없이 늘 같은 크기로 모두 — 가족 구성은 아래 카드 순서 · 보이기만 정함 */
     var svc = '<div class="gl-svc">' + SV4.map(svBtn).join('') + '</div>';
-    var head = svc + '<div class="gl-h"><b>오늘</b><span class="sub">' + (+TODAY.slice(5, 7)) + '월 ' + (+TODAY.slice(8, 10)) + '일 · 돌봄 소식 · 할 일 · 건강 수첩</span></div>';
+    /* 2026-11-28 대표 「저 메뉴 지우자 — 아래 내가 저장한 프로필이 있잖아」: 서비스 네 칸 · 「오늘」 제목을 뺌(서비스는 돌봄 대상 줄 · 머리줄 로고에서) */
+    var head = '';
     /* 해야 할 일(2026-11-25 대표 「홈에 해야 할 일 같은 걸 보여 줘도 좋겠다」): 오늘 · 내일의 일정 · 결제일 · 계획 할 일 + 이 기기 알림 센터에 쌓인 반려동물 · 육아 · 장부 살펴볼 내용(안 읽은 것) */
     var tmr = dk(new Date(Date.now() + 864e5)), IK = { '일정': 'cal', '계획': 'spark', '할 일': 'note', '고정비': 'card' };
     var todo = events().filter(function (e) { return e.d === TODAY || e.d === tmr; }).slice(0, 6).map(function (e) { return { i: IK[e.k] || 'cal', c: e.d === TODAY ? '#A8432F' : '#6B6359', t: e.t, sub: (e.d === TODAY ? '오늘' : '내일') + (e.when ? ' · ' + e.when : ''), attrs: 'data-calday="' + e.d + '"' }; });
@@ -1685,7 +1686,8 @@
     var fc = ''; try { fc = window.DS_PARENT ? DS_PARENT.familyCard() : ''; } catch (e) { fc = ''; }
     /* 홈 편집(datasmith-dashedit.js — ds.dashedit.home)이 카드를 이름으로 찾도록 맨 앞 태그에 이름표를 붙임 */
     var LB = function (h, n) { return h ? String(h).replace(/^(\s*<[a-zA-Z0-9]+)/, '$1 data-fold-label="' + n + '"') : ''; };
-    return head + ql + (FM && FM.easy() ? LB(FM.newsCard(), '가족 소식') : LB(strip, '돌봄 대상')) + LB(todoCard, '해야 할 일') + LB(hc, '가족 건강 수첩') + LB(fc, '우리 가족') + (function () { try { return window.DS_FAMHALL ? DS_FAMHALL.card() : ''; } catch (eH) { return ''; } })() + LB(careCost(), '이번 달 돌봄 비용') + LB(yc, '한 해 돌아보기') + LB(upcoming(), '다가오는 일') + '<div class="gl-wrap" data-fold-label="달력">' + vCal() + '</div>';
+    var stripEmpty = /fam-empty/.test(strip);   /* 돌볼 가족이 아직 없으면 그 안내를 맨 위에(2026-11-28 대표 「프로필 하나라도 만들게」) */
+    return head + (stripEmpty ? LB(strip, '돌봄 대상') : '') + ql + (FM && FM.easy() ? LB(FM.newsCard(), '가족 소식') : (stripEmpty ? '' : LB(strip, '돌봄 대상'))) + LB(todoCard, '해야 할 일') + LB(hc, '가족 건강 수첩') + LB(fc, '우리 가족') + (function () { try { return window.DS_FAMHALL ? DS_FAMHALL.card() : ''; } catch (eH) { return ''; } })() + LB(careCost(), '이번 달 돌봄 비용') + LB(yc, '한 해 돌아보기') + LB(upcoming(), '다가오는 일') + '<div class="gl-wrap" data-fold-label="달력">' + vCal() + '</div>';
   }
   /* 이번 달 돌봄 비용(2026-11-27): 「나」 살림의 반려동물 · 육아 · 의료·건강 지출 합계와 이번 달 지출 전체. 누르면 살림 대시보드 */
   function careCost() {

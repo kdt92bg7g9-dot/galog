@@ -68,10 +68,14 @@
   }
   function toast(m) { var t = document.getElementById('toast'); if (!t) return; t.textContent = m; t.classList.add('on'); clearTimeout(t._hp); t._hp = setTimeout(function () { t.classList.remove('on'); }, 2600); }
   /* 처음 한 번: 「오늘」이 그려졌고 다른 창이 없을 때 */
+  /* 2026-11-28 대표 「맨 처음에 질문하는 거(신혼부부냐) 없애 줘 · 프로필 없는 계정은 바로 프로필 하나라도 만들게」:
+     가족 구성 질문은 처음에 저절로 묻지 않음(내 계정 창 「우리 가족 구성」에서만). 돌볼 가족이 하나도 없으면 「누구를 돌보시나요?」 창을 이 기기에서 한 번 저절로 엶 */
   function maybeAsk() {
-    var v = document.getElementById('view'); if (!v || v.getAttribute('data-ldv') !== 'glance' || get()) return;
-    if (document.querySelector('#gde-ed,.sheet-wrap:not([hidden]),#sheetWrap:not([hidden])')) return;
-    ask(true);
+    var v = document.getElementById('view'); if (!v || v.getAttribute('data-ldv') !== 'glance') return;
+    if (document.querySelector('#gde-ed,.sheet-wrap:not([hidden]),#sheetWrap:not([hidden]),#fam-sh,#ds-hp')) return;
+    if (!v.querySelector('.fam-empty')) return;
+    try { if (localStorage.getItem('ds.fam.firstask')) return; localStorage.setItem('ds.fam.firstask', String(Date.now())); } catch (e) { return; }
+    var b = document.createElement('button'); b.type = 'button'; b.hidden = true; b.setAttribute(window.DS_PARENT ? 'data-fam-who' : 'data-href', window.DS_PARENT ? '1' : '/care/'); document.body.appendChild(b); try { b.click(); } catch (e) {} b.remove();
   }
   setInterval(maybeAsk, 1500);
   document.addEventListener('click', function (e) { var t = e.target && e.target.closest && e.target.closest('[data-hp-open]'); if (!t) return; e.preventDefault(); ask(false); }, true);

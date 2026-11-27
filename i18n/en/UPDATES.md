@@ -1,3 +1,8 @@
+## v3.53.560 — A simpler home screen (2026-11-28)
+
+- The home screen is simpler. Tap a family member you care for to go straight to their screen.
+- You can now jump to the Parents screen from the top row in Pets and Baby.
+
 ## v3.53.559 — Household features streamlined (2026-11-28)
 
 - To focus on family care, we retired market prices, item disposal, leftover-money sorting, year-end tax card tracking, card benefits, and business books.

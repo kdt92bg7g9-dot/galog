@@ -32,14 +32,26 @@
   }
   /* 돌봄 하나로(2026-11-27 대표 결정 「돌봄 위주 서비스」 2단계): 반려동물 화면 고르기 줄에 아이를, 육아 화면 고르기 줄에 반려동물을 함께 보입니다.
      각 화면이 이 기기에 남긴 요약(DS_CROSS — 이름 · 사진 작은 그림만)을 읽고, 누르면 그 화면의 그 대상으로 갑니다(?kid= · ?pet=). 기록은 섞지 않습니다. */
+  /* 부모님(어른)도 함께(2026-11-28 대표 「여기 어른도 추가하는 게 맞지 않을까」): 부모님 화면이 이 기기에 남긴 요약(ds.senior.sum.<계정> — 이름만)을 읽어 누르면 부모님 화면으로 */
+  function parents() {
+    var L = [];
+    try {
+      if (window.DS_PARENT && DS_PARENT.list) L = DS_PARENT.list();
+      else {
+        var uid = ''; Object.keys(localStorage).forEach(function (k) { if (!uid && /^sb-.*-auth-token$/.test(k)) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); uid = (t && t.user && t.user.id) || ''; } catch (e) {} } });
+        var o = JSON.parse(localStorage.getItem('ds.senior.sum.' + (uid || 'guest')) || 'null'); L = o && Array.isArray(o.ppl) ? o.ppl : [];
+      }
+    } catch (e) { L = []; }
+    return L.filter(function (p) { return p && p.id; }).map(function (p) { var url = '/senior/?p=' + encodeURIComponent(p.id); return { label: p.name || '부모님', on: false, color: '#5E7A4C', attrs: 'data-care-go="' + esc(url) + '" title="부모님 화면으로"', extra: '<small class="gpb-lab">부모님</small>' }; });
+  }
   function others(svc) {
     var o = {}; try { o = (window.DS_CROSS && DS_CROSS.all) ? DS_CROSS.all() : JSON.parse(localStorage.getItem('ds.cross.v1') || '{}') || {}; } catch (e) { o = {}; }
     var other = svc === 'pet' ? 'baby' : 'pet', m = o[other] || {};
     return Object.keys(m).filter(function (id) { var r = m[id]; return r && r.name && r.at && Date.now() - r.at < 60 * 864e5; }).map(function (id) {
       var url = other === 'baby' ? '/baby/?kid=' + encodeURIComponent(id) : '/pet/?pet=' + encodeURIComponent(id);
       return { label: m[id].name, on: false, color: other === 'baby' ? '#8C4A5E' : '#3C5A73', attrs: 'data-care-go="' + esc(url) + '" title="' + esc(other === 'baby' ? '육아 화면으로' : '반려동물 화면으로') + '"', extra: m[id].lab ? '<small class="gpb-lab">' + esc(m[id].lab) + '</small>' : '' };   /* 2026-11-27 대표: 「반려 · 육아」 대신 강아지 · 고양이 · 아기처럼 */
-    });
+    }).concat(parents());
   }
-  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-care-go]'); if (!b) return; e.preventDefault(); e.stopPropagation(); var u = b.getAttribute('data-care-go'); if (/^\/(pet|baby)\/\?(pet|kid)=/.test(u)) location.href = u; }, true);
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-care-go]'); if (!b) return; e.preventDefault(); e.stopPropagation(); var u = b.getAttribute('data-care-go'); if (/^\/(pet|baby|senior)\/\?(pet|kid|p)=/.test(u)) location.href = u; }, true);
   window.DS_PICKBAR = { html: html, place: place, esc: esc, card: card, others: others };
 })();
