@@ -1528,7 +1528,7 @@ def voice(pg):
     pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(600)
     pg.evaluate("() => { localStorage.setItem('ds.home.prof', JSON.stringify({ roles: ['pet','couple'], at: 1 })); localStorage.setItem('ds.voice.ok', '1'); }")
     pg.goto('https://galog.kr/ledger/?go=glance', wait_until='commit'); pg.wait_for_timeout(4500); clean(pg)
-    ok(S, '마이크 단추(오른쪽 가운데)', pg.evaluate("() => { var b = document.getElementById('ds-vfab'); if (!b) return !window.DS_VOICE || !window.DS_VOICE.can(); var r = b.getBoundingClientRect(); return r.right > innerWidth - 80 && Math.abs((r.top + r.height / 2) - innerHeight / 2) < 40; }"))
+    ok(S, '마이크 단추(오른쪽 가운데)', pg.evaluate("() => { var b = document.getElementById('ds-vfab'); if (!b) return !window.DS_VOICE || !window.DS_VOICE.can(); var r = b.getBoundingClientRect(); return r.right >= innerWidth - 1 && r.top > innerHeight * 0.2 && r.bottom < innerHeight * 0.85; }"))
     n0 = pg.evaluate("() => Object.keys(window.__ENT || {}).length")
     pg.evaluate("() => DS_VOICE.run('쿠팡에서 화장실 용품 30,000원 카드로 샀어')"); pg.wait_for_timeout(2600)
     ok(S, '확인 창 · 읽은 칸(금액 · 메모 · 분류)', pg.evaluate("() => { var o = document.querySelector('.dsv-ov'); return !!o && /다음과 같이 읽었습니다/.test(o.textContent) && /30,000/.test(o.textContent) && /화장실 용품/.test(o.textContent) && /생활용품/.test(o.textContent) && /등록하시겠습니까/.test(o.textContent); }"))
@@ -1563,6 +1563,48 @@ def voice(pg):
         print('   ', t, '→', r)
         ok(S, '「' + t + '」 확인 창', '다음과 같이 읽었습니다' in r)
 
+def lastval(pg):
+    # 새 기록 창을 최근 입력 값으로(2026-11-27 대표): 저장 → 새 창 다시 열면 이름 · 양 · 고른 단추가 채워짐, 금액 · 날짜 · 메모는 비움, 건강 수치는 흐린 힌트
+    S = 'lastval'
+    fire = "a => { var b = document.createElement('button'); b.setAttribute(a[0], a[1]); (document.getElementById('app') || document.body).appendChild(b); b.click(); b.remove(); }"
+    pg.goto('https://galog.kr/pet/?preview=1', wait_until='commit'); pg.wait_for_timeout(4500); clean(pg)
+    pg.evaluate("() => logSheet({})"); pg.wait_for_timeout(900)
+    pg.evaluate("() => { var b = document.querySelector('#ql-seg [data-v=\"간식\"]'); if (b) b.click(); }"); pg.wait_for_timeout(200)
+    pg.fill('#ql-name', '(시험) 간식 A'); pg.fill('#ql-amt', '30'); pg.click('[data-act="save-log"]'); pg.wait_for_timeout(900)
+    pg.evaluate("() => logSheet({})"); pg.wait_for_timeout(1200)
+    r = pg.evaluate("() => ({ name: document.getElementById('ql-name').value, amt: document.getElementById('ql-amt').value, type: document.getElementById('ql-type-val').value, bar: !!document.querySelector('.ds-lastbar') })")
+    ok(S, '반려동물 밥 창: 이름 · 양 · 간식 채움 + 알림 줄', r['name'] == '(시험) 간식 A' and r['amt'] == '30' and r['type'] == '간식' and r['bar'], str(r))
+    pg.evaluate("() => document.querySelector('.ds-lastbar button').click()"); pg.wait_for_timeout(200)
+    ok(S, '「비우기」 → 이름 칸 비움', pg.evaluate("() => !document.getElementById('ql-name').value"))
+    pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(4500); clean(pg)
+    pg.evaluate(fire, ['data-form', 'book:expense']); pg.wait_for_timeout(800)
+    cat0 = pg.evaluate("() => { var s = document.getElementById('fCat'); var o = [...s.options].map(x => x.value).filter(v => v && v !== s.value)[1]; s.value = o; s.dispatchEvent(new Event('change', {bubbles:true})); return o; }")
+    pg.fill('#fAmt', '7777'); pg.fill('#fMemo', '(시험) 최근 값'); pg.click('[data-save="book"]'); pg.wait_for_timeout(1500)
+    pg.evaluate(fire, ['data-form', 'book:expense']); pg.wait_for_timeout(1300)
+    r = pg.evaluate("() => ({ cat: document.getElementById('fCat').value, amt: document.getElementById('fAmt').value, memo: document.getElementById('fMemo').value })")
+    ok(S, '살림 지출 창: 분류 그림 단추도 같은 것으로', pg.evaluate("c => { var s = document.getElementById('fCat'); var t = s.options[s.selectedIndex].textContent.trim(); var on = [...document.querySelectorAll('#sheet .on, #sheet [aria-pressed=true]')].map(x => x.textContent.trim()); return on.some(x => x.indexOf(t) >= 0) || !document.querySelector('#sheet .fld select + *'); }", cat0))
+    ok(S, '살림 지출 창: 분류는 최근 값 · 금액 · 메모는 비움', r['cat'] == cat0 and not r['amt'] and not r['memo'], str(r) + ' / ' + str(cat0))
+    pg.goto('https://galog.kr/senior/', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
+    if pg.evaluate("!!document.querySelector('#view [data-newp]')"):
+        pg.click('#view [data-newp]'); pg.wait_for_timeout(300); pg.fill('#pName', '(예시) 어머니'); pg.click('[data-psave]'); pg.wait_for_timeout(800)
+    op = "() => { var b = document.querySelector('[data-q=bp]'); if (!b) { b = document.createElement('button'); b.setAttribute('data-q', 'bp'); document.body.appendChild(b); } b.click(); }"
+    pg.evaluate(op); pg.wait_for_timeout(800)
+    pg.fill('#fSys', '131'); pg.fill('#fDia', '86'); pg.evaluate("() => { var b = [...document.querySelectorAll('#sheet button')].filter(x => /^저장$/.test(x.textContent.trim()))[0]; b.click(); }"); pg.wait_for_timeout(900)
+    pg.evaluate(op); pg.wait_for_timeout(1300)
+    r = pg.evaluate("() => ({ v: document.getElementById('fSys').value, ph: document.getElementById('fSys').placeholder })")
+    ok(S, '부모님 혈압: 값은 비우고 흐린 「최근 131」', not r['v'] and '최근 131' in r['ph'], str(r))
+
+def qacard(pg):
+    # 한 줄 기록 카드 안에 엉뚱한 단추가 없는지(2026-11-27 대표 지적 — 입력 칸 옆 빈 「?」 단추)
+    S = 'qacard'
+    pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(600)
+    pg.evaluate("() => localStorage.setItem('ds.home.prof', JSON.stringify({ roles: ['pet','couple'], at: 1 }))")
+    pg.goto('https://galog.kr/ledger/?go=glance', wait_until='commit'); pg.wait_for_timeout(5000); clean(pg)
+    ok(S, '입력 칸 줄에는 입력 칸과 「기록」 단추만', pg.evaluate("() => { var f = document.getElementById('ds-qa'); if (!f) return false; var bad = [...f.querySelectorAll('button, details, summary')].filter(b => b.offsetParent && !/기록|사진|말|마이크/.test((b.textContent || '') + (b.getAttribute('aria-label') || ''))); return bad.length === 0; }"))
+    pg.evaluate("() => { var s = document.getElementById('ds-qa-slot'); var r = s.getBoundingClientRect(); window.scrollBy(0, r.top + r.height / 2 - innerHeight / 2); }"); pg.wait_for_timeout(1500)
+    ok(S, '마이크 단추가 「기록」 단추를 가리지 않음', pg.evaluate("() => { var b = document.getElementById('ds-vfab'); if (!b || b.hidden) return true; var r = b.getBoundingClientRect(); return ![...document.querySelectorAll('#ds-qa button, #ds-qa input')].some(x => { var q = x.getBoundingClientRect(); return q.width && !(q.right <= r.left || q.left >= r.right || q.bottom <= r.top || q.top >= r.bottom); }); }"))
+    pg.screenshot(path='/tmp/qacard.png')
+
 def livebar(pg):
     # 산책 중 다른 화면 아래 띠(2026-11-27 대표 「돌아가기 · 종료하기 둘 다」): 살림 화면에서 띠 · 두 단추 · 종료 주소
     S = 'livebar'
@@ -1574,7 +1616,7 @@ def livebar(pg):
     pg.evaluate("() => document.querySelectorAll('body *').forEach(d => { if (!d.closest('#ds-live') && getComputedStyle(d).zIndex === '2147483000') d.style.display = 'none'; })"); pg.wait_for_timeout(300); pg.locator('#ds-live').screenshot(path='/tmp/livebar.png')
     pg.evaluate("() => localStorage.removeItem('ds-live-pet')")
 
-RUN = {'voice': voice, 'shots': shots, 'conds': conds, 'famhall': famhall, 'stores': stores, 'langfl': langfl, 'homeprof': homeprof, 'pickbar': pickbar, 'ledger': ledger, 'senior': senior, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'ledger_thing': ledger_thing, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'pet_gpsask': pet_gpsask, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget, 'family': family, 'baby_std': baby_std, 'care_first': care_first, 'care_pick': care_pick, 'parent': parent, 'parent_sync': parent_sync, 'care_center': care_center, 'livebar': livebar}
+RUN = {'qacard': qacard, 'lastval': lastval, 'voice': voice, 'shots': shots, 'conds': conds, 'famhall': famhall, 'stores': stores, 'langfl': langfl, 'homeprof': homeprof, 'pickbar': pickbar, 'ledger': ledger, 'senior': senior, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'ledger_thing': ledger_thing, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'pet_gpsask': pet_gpsask, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget, 'family': family, 'baby_std': baby_std, 'care_first': care_first, 'care_pick': care_pick, 'parent': parent, 'parent_sync': parent_sync, 'care_center': care_center, 'livebar': livebar}
 FX_INIT = "\ntry { localStorage.setItem('ds.fx.v1', JSON.stringify({ cur: 'CHF', skip: 1 })); localStorage.setItem('ds.fx.rates.v1', JSON.stringify({ krw: { CHF: 1600 }, date: '2026-11-24', at: Date.now() })); } catch (e) {}"
 if __name__ == '__main__':
     which = sys.argv[1:] or list(RUN)

@@ -21,8 +21,9 @@
   function css() {
     if (document.getElementById('ds-voice-css')) return;
     var s = document.createElement('style'); s.id = 'ds-voice-css';
-    s.textContent = '#ds-vfab{position:fixed;right:max(12px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);z-index:2147483050;width:54px;height:54px;border-radius:50%;border:0;display:grid;place-items:center;background:var(--u-acc,#A8432F);color:#fff;box-shadow:0 10px 26px -10px rgba(168,67,47,.75);cursor:pointer;-webkit-tap-highlight-color:transparent}'
-      + '#ds-vfab:active{transform:translateY(-50%) scale(.94)}#ds-vfab[hidden]{display:none}'
+    s.textContent = '#ds-vfab{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:2147483050;width:46px;height:58px;border-radius:18px 0 0 18px;border:0;padding:0 0 0 4px;display:grid;place-items:center;background:var(--u-acc,#A8432F);color:#fff;box-shadow:-6px 8px 22px -10px rgba(31,27,22,.45),inset 0 0 0 1px rgba(255,255,255,.18);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:top .25s ease,opacity .2s ease}'
+      + '#ds-vfab::before{content:"";position:absolute;left:7px;top:50%;width:3px;height:18px;margin-top:-9px;border-radius:2px;background:rgba(255,255,255,.35)}'
+      + '#ds-vfab:active{width:52px}#ds-vfab[hidden]{display:none}@media (min-width:900px){#ds-vfab{width:50px;height:62px}}'
       + '.dsv-ov{position:fixed;inset:0;z-index:2147483200;display:flex;align-items:flex-end;justify-content:center;background:rgba(31,27,22,.38);font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif}'
       + '.dsv-card{width:min(480px,100%);background:var(--u-surf,#FBF8F2);color:var(--u-ink,#1F1B16);border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;box-shadow:0 -12px 34px -18px rgba(31,27,22,.5)}'
       + '@media (min-width:700px){.dsv-ov{align-items:center}.dsv-card{border-radius:22px}}'
@@ -156,6 +157,7 @@
   function run(text) {
     var inp = document.getElementById('ds-qa-in'), form = document.getElementById('ds-qa');
     var before = openDialog(), msg = document.getElementById('ds-qa-msg');
+    window.__dsQaAt = Date.now();   /* 최근 값 채우기(datasmith-lastval.js)가 말로 채운 창을 건드리지 않게 */
     if (inp && form) {
       inp.value = text; try { inp.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
       try { if (form.requestSubmit) form.requestSubmit(); else form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true })); } catch (e) {}
@@ -212,9 +214,23 @@
     b.addEventListener('click', function (e) { e.preventDefault(); start(); });
     document.body.appendChild(b);
   }
-  function sync() { var b = document.getElementById('ds-vfab'); if (!b) return mount(); b.hidden = !hasQa() || !!openDialog() || !!ov; }
+  var TOPS = [50, 58, 42, 66, 34, 74, 28];
+  function blocked(b, pct) {   /* 단추가 놓일 자리 바로 아래(왼쪽 가장자리 쪽)에 누르는 것이 있으면 피함 */
+    var y = innerHeight * pct / 100;
+    for (var dy = -30; dy <= 30; dy += 10) for (var dx = 6; dx <= 46; dx += 20) {
+      var els = document.elementsFromPoint ? document.elementsFromPoint(innerWidth - dx, y + dy) : [];
+      for (var i = 0; i < els.length; i++) { var e = els[i]; if (e === b || b.contains(e)) continue; if (e.closest && e.closest('button, a, input, select, textarea, form, [role=button], .qc, summary, #ds-qa-slot')) return true; break; }
+    }
+    return false;
+  }
+  function place(b) {
+    if (b.hidden) return; var cur = +(b.getAttribute('data-top') || 50);
+    if (!blocked(b, cur)) return;
+    for (var i = 0; i < TOPS.length; i++) if (TOPS[i] !== cur && !blocked(b, TOPS[i])) { b.style.top = TOPS[i] + '%'; b.setAttribute('data-top', TOPS[i]); return; }
+  }
+  function sync() { var b = document.getElementById('ds-vfab'); if (!b) return mount(); b.hidden = !hasQa() || !!openDialog() || !!ov; place(b); }
   function hasQa() { return !!(document.getElementById('ds-qa') || window.DS_LOCAL_CMD); }
   window.DS_VOICE = { start: start, run: run, can: can };
-  function boot() { mount(); setInterval(sync, 1200); }
+  function boot() { mount(); setInterval(sync, 700); window.addEventListener('scroll', function () { clearTimeout(boot.t); boot.t = setTimeout(sync, 120); }, { passive: true }); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

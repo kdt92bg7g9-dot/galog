@@ -1,3 +1,8 @@
+## v3.53.554 — Fill in your last entries (2026-11-27)
+
+- New record windows now fill in the name, quantity and category you last saved there. Amounts, dates and memos stay empty, and "Clear" removes the filled values at once.
+- The microphone in the one-line entry box now opens voice entry too, and the side microphone button moves so it doesn't cover other buttons.
+
 ## v3.53.553 — Add, edit and delete by voice (2026-11-27)
 
 - Tap the microphone button on the middle right and say something like "Riz walk 30 min" or "Bathroom supplies $30 by card." We fill in the fields and show "Here's how we understood your command" — tap or say "Add" or "Cancel."

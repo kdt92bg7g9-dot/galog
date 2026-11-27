@@ -1310,6 +1310,8 @@
      · 사진: 기기 안에서 글자를 읽어(datasmith-ocr.js, 서버로 보내지 않음) 영수증·사료 봉투·청첩장·부고를 알아보고 어디에 적을지 고르게 합니다. 저장은 이용자가 누릅니다.
      · 말: 브라우저의 음성 인식 기능으로 말을 글자로 바꿔 입력칸에 넣습니다. 자동으로 저장하지 않고, 「적기」는 이용자가 누릅니다. 지원하지 않는 브라우저에서는 버튼을 숨깁니다. */
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null, rec = null;
+  /* 가록 앱 안(아이폰 WKWebView)은 웹 음성 인식이 보이기만 하고 돌지 않음 — 앱 자체 음성 기능(GalogSpeech, 다음 빌드)이 있을 때만 마이크를 보임(2026-11-27) */
+  function micOk() { var C = window.Capacitor, nat = C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.GalogSpeech; if (/GalogApp\//.test(navigator.userAgent || '')) return !!nat; return !!SR || !!nat; }
   function md2(d) { return (+d.slice(5, 7)) + '월 ' + (+d.slice(8, 10)) + '일'; }
   function aheadDate(s) {   /* 청첩장·부고의 날짜(앞날도 됨)와 시각 */
     var now = new Date(), y = now.getFullYear(), m, mo, d, yy = null;
@@ -1554,7 +1556,7 @@
     if (old) old.remove(); if (oldMsg) oldMsg.remove();
     var f = document.createElement('form'); f.id = 'ds-qa'; f.setAttribute('data-v', '2'); f.setAttribute('role', 'search'); f.setAttribute('aria-label', '한 줄로 바로 기록');
     f.innerHTML = '<input id="ds-qa-in" type="text" maxlength="400" autocomplete="off" enterkeyhint="done" placeholder="예: 점심 9,000원" aria-label="한 줄로 바로 기록" aria-describedby="ds-qa-msg">'
-      + (SR ? '<button type="button" class="ic" data-qa-mic="1" aria-pressed="false" aria-label="말로 기록" title="말로 기록">' + IC_MIC + '</button>' : '')
+      + (micOk() ? '<button type="button" class="ic" data-qa-mic="1" aria-pressed="false" aria-label="말로 기록" title="말로 기록">' + IC_MIC + '</button>' : '')
       + '<button type="button" class="ic" data-qa-help="1" aria-label="한 줄 기록 사용법" title="한 줄 기록 사용법" data-ds-new="2026-11-16"><b aria-hidden="true">?</b></button><button type="submit">기록</button>';   /* 사진으로 적기는 뺐습니다(2026-11-16 대표 지시 — 글자를 잘 읽지 못함). 말로 적기는 그대로 */
     var msg = document.createElement('p'); msg.id = 'ds-qa-msg'; msg.setAttribute('role', 'status'); msg.setAttribute('aria-live', 'polite'); msg.innerHTML = base();
     var dm = document.createElement('section'); dm.id = 'ds-qa-demo'; dm.hidden = true; dm.setAttribute('data-ds-new', '2026-11-15'); dm.setAttribute('aria-label', '한 줄로 바로 기록 사용법');
@@ -1625,7 +1627,7 @@
     inp.addEventListener('input', function () { clearTimeout(pt); pt = setTimeout(function () { if (!busy) { preview(inp.value); sugPaint(); } }, 180); });
     inp.addEventListener('focus', function () { if (!ls('ds.qa.tut')) demo(true); });
     f.addEventListener('click', function (e) {
-      var mb = e.target.closest('[data-qa-mic]'); if (mb) { mic(mb, inp); return; }
+      var mb = e.target.closest('[data-qa-mic]'); if (mb) { if (window.DS_VOICE && window.DS_VOICE.can()) { window.DS_VOICE.start(); return; } mic(mb, inp); return; }   /* 입력 칸의 마이크도 말로 명령하기(확인 창까지)로 — 2026-11-27 대표 「저게 원래 마이크가 되는 거 아냐」 */
       if (e.target.closest('[data-qa-help]')) { micStop(); helpSheet(inp); }
     });
     msg.addEventListener('click', function (e) {
