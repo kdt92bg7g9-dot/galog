@@ -33,7 +33,23 @@
   var saveT = null;
   function save() { sumPut(); try { if (window.DS_SENIOR_SYNC) DS_SENIOR_SYNC.changed(); } catch (eS) {} clearTimeout(saveT); saveT = setTimeout(function () { iput(JSON.parse(JSON.stringify(D))).catch(function () { toast('이 기기에 저장하지 못했습니다. 저장 공간을 확인하시길 바랍니다.'); }); }, 120); }
   /* 「오늘」(살림 첫 화면) 돌봄 줄 · 가족 건강 수첩이 읽는 작은 요약(2026-11-27 — 부모님 돌봄 하나로 합침). 이름 · 숫자만, 이 기기에만(localStorage ds.senior.sum.<계정>) */
+  /* 홈 화면 위젯 요약(2026-11-27 대표 「부모님 위젯」 · datasmith-widget.js): 이 휴대폰 안(앱 · 위젯 공간)에만 — 서버로 보내지 않음.
+     오늘 복약 체크 수 · 최근 혈압 숫자 · 다가오는 병원 일정 날짜만(병원 이름 · 약 이름은 넣지 않음). 위젯은 숫자를 처음에 가림. */
+  function widgetSnap() {
+    try {
+      if (!window.DS_WIDGET || !DS_WIDGET.on()) return;
+      var p = who(); if (!p) return DS_WIDGET.put('senior', { none: 1 });
+      var L = medSlots(p), done = L.filter(function (x) { return x.ev; }).length;
+      var E = D.ev.filter(function (e) { return e.p === p.id; }).sort(function (a, b) { return b.t - a.t; });
+      var bp = E.filter(function (e) { return e.type === 'bp' && e.sys; })[0];
+      var T0 = new Date(TODAY + 'T00:00:00').getTime();
+      var up = E.filter(function (e) { return e.type === 'clinic' && !e.done && e.t >= T0 && e.t < T0 + 60 * 864e5; }).sort(function (a, b) { return a.t - b.t; }).slice(0, 2)
+        .map(function (e) { return { dd: DS_WIDGET.dday(dk(new Date(e.t))), t: (p.name || '부모님') + ' 병원 일정', go: 'senior' }; });
+      DS_WIDGET.put('senior', { name: p.name || '부모님', medDone: done, medTotal: L.length, bp: bp ? bp.sys + '/' + bp.dia : '', bpAt: bp ? bp.t : 0, up: up });
+    } catch (e) {}
+  }
   function sumPut() {
+    widgetSnap();
     try {
       var T0 = new Date(TODAY + 'T00:00:00').getTime(), w0 = T0 - 6 * 864e5;
       var L = D.ppl.map(function (p) {
@@ -643,6 +659,9 @@
   /* ---------- 시작 ---------- */
   iget().then(function (v) { if (v && Array.isArray(v.ppl)) D = { ppl: v.ppl, cur: v.cur || '', ev: Array.isArray(v.ev) ? v.ev : [], lastExport: +v.lastExport || 0 }; })
     .catch(function () { toast('이 기기 저장 공간을 열지 못했습니다. 개인 정보 보호 모드인지 확인하시길 바랍니다.'); })
-    .then(function () { try { var qp = new URLSearchParams(location.search).get('p'); if (qp && D.ppl.some(function (x) { return x.id === qp; })) D.cur = qp; if (qp) history.replaceState(null, '', location.pathname); } catch (eQ) {}   /* 「오늘」 돌봄 줄에서 그 분으로 바로(?p=) */
-      if (D.ppl.length && !who()) D.cur = D.ppl[0].id; if (!D.cur && D.ppl[0]) D.cur = D.ppl[0].id; $('gate').hidden = true; $('app').hidden = false; sumPut(); render(); try { if (window.DS_SENIOR_SYNC) DS_SENIOR_SYNC.boot(); } catch (eB) {} homeQl(); });
+    .then(function () { try { var qp = new URLSearchParams(location.search).get('p'); if (qp && D.ppl.some(function (x) { return x.id === qp; })) D.cur = qp; if (qp && !new URLSearchParams(location.search).get('add')) history.replaceState(null, '', location.pathname); } catch (eQ) {}   /* 「오늘」 돌봄 줄에서 그 분으로 바로(?p=) */
+      if (D.ppl.length && !who()) D.cur = D.ppl[0].id; if (!D.cur && D.ppl[0]) D.cur = D.ppl[0].id; $('gate').hidden = true; $('app').hidden = false; sumPut(); render(); try { if (window.DS_SENIOR_SYNC) DS_SENIOR_SYNC.boot(); } catch (eB) {} homeQl();
+      /* 위젯 · 바로가기에서 기록 창 바로 열기(?add=med|bp|clinic) — 저장은 이용자가 창에서 */
+      try { var qa = new URLSearchParams(location.search).get('add'); if (qa && /^(med|bp|clinic)$/.test(qa)) { history.replaceState(null, '', location.pathname); if (who()) form(qa); } } catch (eA) {}
+      setTimeout(widgetSnap, 2500); });
 })();

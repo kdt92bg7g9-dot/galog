@@ -14,7 +14,7 @@ public class GalogWidgetPlugin extends Plugin {
     @PluginMethod
     public void save(PluginCall call) {
         String svc = call.getString("svc"), json = call.getString("json");
-        if (svc == null || json == null || json.length() > 20000 || !(svc.equals("ledger") || svc.equals("pet") || svc.equals("baby"))) {
+        if (svc == null || json == null || json.length() > 20000 || !(svc.equals("ledger") || svc.equals("pet") || svc.equals("baby") || svc.equals("senior"))) {
             call.reject("bad");
             return;
         }

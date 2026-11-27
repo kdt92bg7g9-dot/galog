@@ -25,11 +25,11 @@ public final class WidgetData {
     private WidgetData() {}
 
     static final int INK = 0xFF1F1B16, MID = 0xFF6B6B6E, PAPER = 0xFFF9F6F1, SEAL = 0xFFA8432F;
-    static final int LEDGER = 0xFF6E58B8, PET = 0xFF1F7A64, BABY = 0xFF94506A;
+    static final int LEDGER = 0xFF6E58B8, PET = 0xFF1F7A64, BABY = 0xFF94506A, SENIOR = 0xFF5E7A4C;
 
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences("galog_widget", Context.MODE_PRIVATE); }
 
-    /** 서비스: all(처음 모양) · ledger · pet · baby */
+    /** 서비스: all(처음 모양) · ledger · pet · baby · senior(부모님, 2026-11-27) */
     static String svc(Context c, int id, String def) { return prefs(c).getString("w" + id + ".svc", def); }
     static boolean show(Context c, int id) { return prefs(c).getBoolean("w" + id + ".show", false); }
     static void setConf(Context c, int id, String svc, boolean show) { prefs(c).edit().putString("w" + id + ".svc", svc).putBoolean("w" + id + ".show", show).apply(); }
@@ -42,18 +42,19 @@ public final class WidgetData {
     }
 
     static String name(String svc) {
-        switch (svc) { case "ledger": return "살림"; case "pet": return "반려동물"; case "baby": return "육아"; default: return "바로 기록"; }
+        switch (svc) { case "ledger": return "살림"; case "pet": return "반려동물"; case "baby": return "육아"; case "senior": return "부모님"; default: return "바로 기록"; }
     }
     static int color(String svc) {
-        switch (svc) { case "ledger": return LEDGER; case "pet": return PET; case "baby": return BABY; default: return SEAL; }
+        switch (svc) { case "ledger": return LEDGER; case "pet": return PET; case "baby": return BABY; case "senior": return SENIOR; default: return SEAL; }
     }
     static int fillRes(int color) {
         if (color == LEDGER) return R.drawable.w_fill_ledger;
         if (color == PET) return R.drawable.w_fill_pet;
         if (color == BABY) return R.drawable.w_fill_baby;
+        if (color == SENIOR) return R.drawable.w_fill_senior;
         return R.drawable.w_fill_seal;
     }
-    static String home(String svc) { return "pet".equals(svc) ? "pet" : "baby".equals(svc) ? "baby" : "ledger"; }
+    static String home(String svc) { return "pet".equals(svc) ? "pet" : "baby".equals(svc) ? "baby" : "senior".equals(svc) ? "senior" : "ledger"; }
 
     /** 기록 단추 3개: {열쇠, 이름, 그림, 색} */
     static Object[][] acts(String svc) {
@@ -61,6 +62,7 @@ public final class WidgetData {
             case "ledger": return new Object[][]{{"oneline", "한 줄 기록", R.drawable.w_ic_pen, SEAL}, {"expense", "지출 기록", R.drawable.w_ic_won, LEDGER}, {"income", "수입 기록", R.drawable.w_ic_in, LEDGER}};
             case "pet": return new Object[][]{{"walk", "산책 기록", R.drawable.w_ic_paw, PET}, {"food", "밥 기록", R.drawable.w_ic_bowl, PET}, {"poop", "대변 기록", R.drawable.w_ic_dot, PET}};
             case "baby": return new Object[][]{{"feed", "수유 기록", R.drawable.w_ic_bottle, BABY}, {"diaper", "기저귀", R.drawable.w_ic_drop, BABY}, {"sleep", "수면 기록", R.drawable.w_ic_moon, BABY}};
+            case "senior": return new Object[][]{{"med", "복약 체크", R.drawable.w_ic_pill, SENIOR}, {"bp", "혈압 기록", R.drawable.w_ic_heart, SENIOR}, {"clinic", "병원 일정", R.drawable.w_ic_cal, SENIOR}};
             default: return new Object[][]{{"expense", "지출 기록", R.drawable.w_ic_won, LEDGER}, {"walk", "산책 기록", R.drawable.w_ic_paw, PET}, {"feed", "수유 기록", R.drawable.w_ic_bottle, BABY}};
         }
     }
@@ -83,6 +85,10 @@ public final class WidgetData {
             case "diaper": return b + "/care/baby/?add=diaper";
             case "sleep": return b + "/care/baby/?add=sleep";
             case "baby": return b + "/care/baby/";
+            case "med": return b + "/care/senior/?add=med";
+            case "bp": return b + "/care/senior/?add=bp";
+            case "clinic": return b + "/care/senior/?add=clinic";
+            case "senior": return b + "/care/senior/";
             default: return null;
         }
     }

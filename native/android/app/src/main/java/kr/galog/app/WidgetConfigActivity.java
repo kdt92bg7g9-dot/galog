@@ -43,7 +43,7 @@ public class WidgetConfigActivity extends Activity {
         t.setTextSize(19); t.setTypeface(Typeface.DEFAULT_BOLD); t.setTextColor(WidgetData.INK);
         root.addView(t);
 
-        final String[] keys = quick ? new String[]{"all", "ledger", "pet", "baby"} : new String[]{"ledger", "pet", "baby"};
+        final String[] keys = quick ? new String[]{"all", "ledger", "pet", "baby", "senior"} : new String[]{"ledger", "pet", "baby", "senior"};
         final Button[] bs = new Button[keys.length];
         for (int i = 0; i < keys.length; i++) {
             final String k = keys[i];

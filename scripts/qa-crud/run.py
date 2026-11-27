@@ -641,7 +641,18 @@ def widget(pg):
         pg.click('[data-newkid=baby]'); pg.wait_for_timeout(300); pg.fill('#fName', '(예시) 콩이'); pg.fill('#fBirth', '2026-08-01'); pg.click('[data-savekid]'); pg.wait_for_timeout(2600)
     B = got('baby')
     ok(S, '육아 → 마지막 수유 · 기저귀 · 검진 기간', bool(B) and 'diaper' in B and 'lastFeed' in B and any('검진' in (u.get('t') or '') for u in (B.get('up') or [])))
-    ok(S, '보내는 내용에 메모 · 증상 · 약 이름 칸 없음', not any(k in (L or {}) or k in (P or {}) or k in (B or {}) for k in ('memo', 'note', 'symptom', 'med', 'drug')))
+    # 부모님(2026-11-27 대표 「부모님 위젯」): 오늘 복약 체크 수 · 최근 혈압 · 병원 일정 날짜만(병원 · 약 이름 없음)
+    pg.goto('https://galog.kr/senior/', wait_until='commit'); pg.wait_for_timeout(800)
+    pg.evaluate("""() => new Promise(function (ok) { var D = 864e5, n = Date.now(), d = new Date(), k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      var ev = [{ id: 'b1', p: 'p1', type: 'bp', t: n - 3600e3, sys: 128, dia: 82 }, { id: 'm1', p: 'p1', type: 'med', t: n - 1800e3, medId: 'md1', name: '아침 약', slot: '08:00' }, { id: 'c1', p: 'p1', type: 'clinic', t: n + 3 * D, place: '(예시) 동네 내과', dept: '정기 진료' }];
+      var st = { ppl: [{ id: 'p1', name: '(예시) 어머니', meds: [{ id: 'md1', name: '아침 약', times: ['08:00', '20:00'] }] }], cur: 'p1', ev: ev };
+      var r = indexedDB.open('galog-senior', 1); r.onupgradeneeded = function () { r.result.createObjectStore('kv'); }; r.onsuccess = function () { var tx = r.result.transaction('kv', 'readwrite'); tx.objectStore('kv').put(st, 'state:u-demo'); tx.oncomplete = function () { ok(); }; }; })""")
+    pg.goto('https://galog.kr/senior/?add=bp', wait_until='commit'); pg.wait_for_timeout(5000)
+    N = got('senior')
+    ok(S, '부모님 → 오늘 복약 1/2 · 최근 혈압 · 병원 일정 D-3', bool(N) and N.get('medDone') == 1 and N.get('medTotal') == 2 and N.get('bp') == '128/82' and (N.get('up') or [{}])[0].get('dd') == 3, json.dumps(N, ensure_ascii=False))
+    ok(S, '부모님 요약에 병원 · 약 이름 없음', bool(N) and '내과' not in json.dumps(N, ensure_ascii=False) and '아침 약' not in json.dumps(N, ensure_ascii=False))
+    ok(S, '위젯 주소 ?add=bp → 혈압 기록 창', pg.evaluate("() => !!document.getElementById('fSys') || /수축기/.test((document.getElementById('sheetWrap') || {}).textContent || '')"))
+    ok(S, '보내는 내용에 메모 · 증상 · 약 이름 칸 없음', not any(k in (L or {}) or k in (P or {}) or k in (B or {}) or k in (N or {}) for k in ('memo', 'note', 'symptom', 'med', 'drug')))
 
 
 def ledger_pm(pg):

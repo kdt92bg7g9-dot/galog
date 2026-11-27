@@ -53,7 +53,7 @@
 - 1.1 은 서버 저장이 열린 뒤(12월 20일 이후) 낸다. 위젯 4가지(바로 기록 · 잠금 화면 · 오늘 한눈에 · 다가오는 일) × 장부 · 반려동물 · 육아 — 이용자가 「위젯 편집」에서 고름(iOS 17+).
 - 디자인: 「家 + 서비스 이름 + 색 점」, 한지 바탕, 서비스 색 칸 + 흰 그림, 첫 단추만 꽉 채움. 숫자 위젯은 처음 숨김.
 - 대표 설정 끝(2026-11-25): Identifiers kr.galog.app.widget · App Group group.kr.galog.app 두 번호에 연결 · App Store 프로필 두 개 · Codemagic galog_app_1125 · galog_widget_1125.
-- 위젯이 여는 주소(v3.53.466): galog://go/{expense · oneline · income · give · ledger · walk · food · poop · pet · feed · diaper · sleep · baby}.
+- 위젯이 여는 주소(v3.53.466): galog://go/{expense · oneline · income · give · ledger · walk · food · poop · pet · feed · diaper · sleep · baby} + 부모님(v3.53.549 — 1.1 빌드에 넣음) med · bp · clinic · senior.
 
 ## 장터 개인정보 신고 (2026-11-26 — 앱 광고 AdMob 반영)
 - 애플 「앱 개인정보 보호」 19개: 기존 + 타사 광고(기기 ID · 제품 상호 작용 · 기타 진단 데이터에 용도 추가, 대략적인 위치 · 광고 데이터 · 실적 데이터 새로 — 신원 연결 아니요). 추적 모두 아니요(ATT 없음).

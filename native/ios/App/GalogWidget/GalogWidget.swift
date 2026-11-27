@@ -3,7 +3,7 @@ import SwiftUI
 import AppIntents
 
 /// 가록 홈 화면 · 잠금 화면 위젯(2026-11-25 대표 확정 디자인 — 프로젝트 문서 widget-plan)
-/// · 위젯 4가지: ① 바로 기록 ② 잠금 화면 ③ 오늘 한눈에 ④ 다가오는 일 — 「위젯 편집」에서 장부 · 반려동물 · 육아를 고름(iOS 17+).
+/// · 위젯 4가지: ① 바로 기록 ② 잠금 화면 ③ 오늘 한눈에 ④ 다가오는 일 — 「위젯 편집」에서 살림 · 반려동물 · 육아 · 부모님을 고름(iOS 17+, 부모님은 2026-11-27).
 /// · 누르면 galog://go/… 로 앱을 열고, 앱(SceneDelegate · GalogLink)이 그 기록 창을 엶 — 저장은 늘 이용자가 화면에서.
 /// · 숫자는 앱이 화면을 그릴 때 이 휴대폰 안 공간(App Group group.kr.galog.app)에 남긴 요약(datasmith-widget.js)만 읽음 — 서버로 보내지 않음.
 /// · ③ · ④ 숫자는 처음에 숨김(「숫자 보이기」를 켜야 보임) — 잠금 화면 · 홈 화면에서 남에게 보일 수 있어서.
@@ -16,25 +16,26 @@ private let seal = Color(red: 0.659, green: 0.263, blue: 0.184)
 private let cLedger = Color(red: 0.431, green: 0.345, blue: 0.722)
 private let cPet = Color(red: 0.122, green: 0.478, blue: 0.392)
 private let cBaby = Color(red: 0.580, green: 0.314, blue: 0.416)
+private let cSenior = Color(red: 0.369, green: 0.478, blue: 0.298)
 
 // MARK: - 서비스 고르기
 
 enum GalogSvc: String, AppEnum {
-    case all, ledger, pet, baby
+    case all, ledger, pet, baby, senior
     static var typeDisplayRepresentation: TypeDisplayRepresentation = "서비스"
     static var caseDisplayRepresentations: [GalogSvc: DisplayRepresentation] = [
-        .all: "모두(처음 모양)", .ledger: "살림", .pet: "반려동물", .baby: "육아"
+        .all: "모두(처음 모양)", .ledger: "살림", .pet: "반려동물", .baby: "육아", .senior: "부모님"
     ]
-    var name: String { switch self { case .all: return "바로 기록"; case .ledger: return "살림"; case .pet: return "반려동물"; case .baby: return "육아" } }
-    var color: Color { switch self { case .all: return seal; case .ledger: return cLedger; case .pet: return cPet; case .baby: return cBaby } }
-    var home: String { switch self { case .all, .ledger: return "ledger"; case .pet: return "pet"; case .baby: return "baby" } }
+    var name: String { switch self { case .all: return "바로 기록"; case .ledger: return "살림"; case .pet: return "반려동물"; case .baby: return "육아"; case .senior: return "부모님" } }
+    var color: Color { switch self { case .all: return seal; case .ledger: return cLedger; case .pet: return cPet; case .baby: return cBaby; case .senior: return cSenior } }
+    var home: String { switch self { case .all, .ledger: return "ledger"; case .pet: return "pet"; case .baby: return "baby"; case .senior: return "senior" } }
 }
 
 enum GalogDataSvc: String, AppEnum {
-    case ledger, pet, baby
+    case ledger, pet, baby, senior
     static var typeDisplayRepresentation: TypeDisplayRepresentation = "서비스"
-    static var caseDisplayRepresentations: [GalogDataSvc: DisplayRepresentation] = [.ledger: "살림", .pet: "반려동물", .baby: "육아"]
-    var svc: GalogSvc { switch self { case .ledger: return .ledger; case .pet: return .pet; case .baby: return .baby } }
+    static var caseDisplayRepresentations: [GalogDataSvc: DisplayRepresentation] = [.ledger: "살림", .pet: "반려동물", .baby: "육아", .senior: "부모님"]
+    var svc: GalogSvc { switch self { case .ledger: return .ledger; case .pet: return .pet; case .baby: return .baby; case .senior: return .senior } }
 }
 
 struct QuickIntent: WidgetConfigurationIntent {
@@ -86,6 +87,7 @@ private func acts(_ s: GalogSvc) -> [(Act, Color)] {
     case .ledger: return [(Act(key: "oneline", label: "한 줄 기록", icon: "pencil.line"), seal), (Act(key: "expense", label: "지출 기록", icon: "wonsign.circle"), cLedger), (Act(key: "income", label: "수입 기록", icon: "arrow.down.to.line"), cLedger)]
     case .pet: return [(Act(key: "walk", label: "산책 기록", icon: "pawprint"), cPet), (Act(key: "food", label: "밥 기록", icon: "fork.knife"), cPet), (Act(key: "poop", label: "대변 기록", icon: "circle.dotted"), cPet)]
     case .baby: return [(Act(key: "feed", label: "수유 기록", icon: "waterbottle"), cBaby), (Act(key: "diaper", label: "기저귀", icon: "drop"), cBaby), (Act(key: "sleep", label: "수면 기록", icon: "moon.zzz"), cBaby)]
+    case .senior: return [(Act(key: "med", label: "복약 체크", icon: "pills"), cSenior), (Act(key: "bp", label: "혈압 기록", icon: "heart.text.square"), cSenior), (Act(key: "clinic", label: "병원 일정", icon: "cross.case"), cSenior)]
     }
 }
 
@@ -168,7 +170,7 @@ struct QuickView: View {
             Spacer(minLength: 0)
             Image(systemName: a.0.icon).font(.system(size: 24, weight: .semibold))
             Text(a.0.label).font(.system(size: 16, weight: .heavy)).padding(.top, 6)
-            Text(e.svc == .all ? "살림 · 반려동물 · 육아" : "누르면 바로 열립니다").font(.system(size: 10)).opacity(0.8).padding(.top, 2)
+            Text(e.svc == .all ? "살림 · 반려동물 · 육아 · 부모님" : "누르면 바로 열립니다").font(.system(size: 10)).opacity(0.8).lineLimit(1).minimumScaleFactor(0.7).padding(.top, 2)
         }
         .foregroundColor(.white)
         .padding(16)
@@ -247,6 +249,21 @@ struct TodayView: View {
                 Text((s.str("name").isEmpty ? "" : s.str("name") + " · ") + "오늘 ›").font(.system(size: 11, weight: .bold)).foregroundColor(mid).lineLimit(1)
                 HStack(spacing: 0) {
                     ring(s.num("meal"), "밥"); Spacer(minLength: 0); ring(s.num("walk"), "산책"); Spacer(minLength: 0); ring(s.num("poop"), "대변")
+                }
+            }
+        case .senior:
+            if s.num("none") > 0 {
+                Empty(text: "부모님을 추가하면 오늘 복약 체크가 보입니다.")
+            } else {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text((s.str("name").isEmpty ? "" : s.str("name") + " · ") + "오늘 복약 ›").font(.system(size: 11, weight: .bold)).foregroundColor(mid).lineLimit(1)
+                    if s.num("medTotal") > 0 {
+                        HStack(alignment: .firstTextBaseline, spacing: 1) {
+                            Text("\(Int(s.num("medDone")))").font(.system(size: 26, weight: .black)).foregroundColor(ink)
+                            Text(" / \(Int(s.num("medTotal")))").font(.system(size: 14, weight: .heavy)).foregroundColor(mid)
+                        }
+                    } else { Text("복용 약 없음").font(.system(size: 18, weight: .black)).foregroundColor(ink) }
+                    if !s.str("bp").isEmpty { tag("최근 혈압 " + s.str("bp")) }
                 }
             }
         case .baby:
@@ -367,7 +384,7 @@ struct GalogTodayWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: "GalogToday", intent: DataIntent.self, provider: DataProvider()) { TodayView(e: $0) }
             .configurationDisplayName("오늘 한눈에")
-            .description("이번 달 지출, 오늘 돌봄 기록을 숫자로 봅니다. 숫자는 처음에 가려져 있습니다.")
+            .description("이번 달 지출, 오늘 돌봄 · 복약 기록을 숫자로 봅니다. 숫자는 처음에 가려져 있습니다.")
             .supportedFamilies([.systemSmall])
     }
 }
@@ -376,7 +393,7 @@ struct GalogUpWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: "GalogUp", intent: DataIntent.self, provider: DataProvider()) { UpView(e: $0) }
             .configurationDisplayName("다가오는 일")
-            .description("갚을 날 · 접종 · 검진처럼 다가오는 날을 봅니다. 처음에 가려져 있습니다.")
+            .description("갚을 날 · 접종 · 검진 · 병원 일정처럼 다가오는 날을 봅니다. 처음에 가려져 있습니다.")
             .supportedFamilies([.systemMedium])
     }
 }

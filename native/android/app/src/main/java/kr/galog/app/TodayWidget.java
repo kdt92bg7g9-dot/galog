@@ -41,6 +41,20 @@ public class TodayWidget extends AppWidgetProvider {
             v.setTextViewText(R.id.p1n, String.valueOf(s.optInt("meal")));
             v.setTextViewText(R.id.p2n, String.valueOf(s.optInt("walk")));
             v.setTextViewText(R.id.p3n, String.valueOf(s.optInt("poop")));
+        } else if ("senior".equals(svc)) {
+            if (s.optInt("none") > 0) {
+                v.setTextViewText(R.id.d_label, "");
+                v.setTextViewText(R.id.d_num, "");
+                v.setTextViewText(R.id.d_sub, "부모님을 추가하면 오늘 복약 체크가 보입니다.");
+            } else {
+                String nm = s.optString("name", "");
+                int tot = s.optInt("medTotal");
+                v.setTextViewText(R.id.d_label, (nm.isEmpty() ? "" : nm + " · ") + "오늘 복약 ›");
+                v.setTextViewText(R.id.d_num, tot > 0 ? s.optInt("medDone") + " / " + tot : "복용 약 없음");
+                v.setTextViewText(R.id.d_sub, "");
+                String bp = s.optString("bp", "");
+                if (!bp.isEmpty()) tag(v, "최근 혈압 " + bp, WidgetData.SENIOR);
+            }
         } else if ("baby".equals(svc)) {
             if (s.optInt("mom") > 0 || s.optInt("none") > 0) {
                 v.setTextViewText(R.id.d_label, "");

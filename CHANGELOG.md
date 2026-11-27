@@ -1,3 +1,9 @@
+## v3.53.549 (2026-11-27, 대표 「부모님 관련 위젯」 → 「1번(1.1 빌드에 넣기)」)
+- 아이폰 GalogWidget.swift: GalogSvc · GalogDataSvc 에 senior(부모님, #5E7A4C) — 바로 기록(복약 체크 · 혈압 기록 · 병원 일정), 잠금 화면, 오늘 한눈에(오늘 복약 n/m · 최근 혈압 딱지), 다가오는 일(병원 일정 D-day). AppDelegate 저장 허용 senior, SceneDelegate galog://go/med · bp · clinic · senior → /kr/care/senior/?add=…
+- 안드로이드 WidgetData · TodayWidget · WidgetConfigActivity · GalogWidgetPlugin · QuickWidget 같은 내용, 그림 w_fill_senior · w_ic_pill · w_ic_heart · w_ic_cal.
+- senior/app.js widgetSnap(sumPut 때 · 앱 안에서만): 이름 · 오늘 복약 체크 수 · 최근 혈압 · 60일 안 병원 일정 dd(병원 · 약 이름 없음). ?add=med|bp|clinic 로 기록 창 열기. datasmith-widget.js senior 허용.
+- 처리방침 12월 16일판 위젯 항목에 부모님 복약 체크 수 · 최근 혈압 · 병원 일정, 「병원 이름은 넣지 않음」. qa-crud widget 3. 장터 사진 9번 위젯에 부모님.
+
 ## v3.53.548 (2026-11-27, 대표 「⑤ 법률 검토 — 최고의 변호사로서 전혀 문제 안 되게 보완」 「가족관이 텅텅 · 등록한 정보 불러오기 · 서비스 연계 편의 · 글 올리기 단추 직관적으로」)
 - sql/1260 운영 적용(롤백 트랜잭션 시험 통과 뒤): ds_fam_posts card(4KB) · flags · hidden_* , members sens_at. ds_fam_post_add2(사진 → photo_ok, 아이 카드 → child_ok, 부모님 카드 → parent_ok, 건강 카드 → 민감정보 별도 동의 sens_at 없으면 NEED_SENS), 옛 post_add 는 add2 로(사진 있으면 막힘), ds_fam_me · sens_set(동의 · 철회), post_hide(누구나 · 쓴 분 · 만든 분 알림) · unhide(만든 분 · 가린 분), purge_mine(나가기 전 내 글 지우기), posts 는 가려진 글을 쓴 분 · 만든 분 · 가린 분에게만. 되돌리기 파일.
 - datasmith-famhall.js: 피드 위 큰 글쓰기 상자 + 사진 · 내 기록 · 글 세 단추, 아래 고정 「글 쓰기」, 「바로 나누기」(이 기기 오늘 기록 제안). 글쓰기 화면(아래 가득 「올리기」 · 사진 · 기록 불러오기 · 분류 · 올리기 전 확인 · 건강 정보 안내). 기록 불러오기: DS_CROSS(반려동물 · 아이 오늘 · 최근 7일 · 다가오는 일정 · 최근 사진) · 부모님 요약(방문 · 혈압 · 병원 일정 — 병원 이름은 넣지 않음) · 살림 이번 달 돌봄 비용 → 카드(이름 · 숫자 · 날짜만). 글 속 기록 카드(내 글은 「내 기록에서 보기」). 민감정보 별도 동의 화면(항목 · 목적 · 보유 기간 · 거부 권리 · 철회). 글 속 건강 낱말이 있으면 동의 뒤에만. 가리기(이유 4가지) · 다시 보이기. 나가기 때 「내 글도 지우기」(기본 켬). 동의 판 fam-2026-12-28b · 들어갈 때 (선택) 민감정보 동의.

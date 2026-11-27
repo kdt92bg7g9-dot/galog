@@ -21,6 +21,10 @@ enum GalogLink {
         case "diaper": return URL(string: base + "/care/baby/?add=diaper")
         case "sleep": return URL(string: base + "/care/baby/?add=sleep")
         case "baby": return URL(string: base + "/care/baby/")
+        case "med": return URL(string: base + "/care/senior/?add=med")
+        case "bp": return URL(string: base + "/care/senior/?add=bp")
+        case "clinic": return URL(string: base + "/care/senior/?add=clinic")
+        case "senior": return URL(string: base + "/care/senior/")
         default: return nil
         }
     }

@@ -1,3 +1,8 @@
+## v3.53.549 — Parents widget (2026-11-27)
+
+- You can now choose “Parents” in Galog app widgets: open medication check, blood pressure and clinic visit records directly, and see today's medication checks and upcoming clinic visits.
+- Numbers are hidden at first and become available after the app update.
+
 ## v3.53.548 — Family hall record sharing · safeguards (2026-11-27)
 
 - Writing in the family hall now starts from a large box at the top and a Write button at the bottom.
