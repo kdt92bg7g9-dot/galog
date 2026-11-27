@@ -8,6 +8,9 @@
   /* 영어판 잠시 닫음(2026-11-16 대표 지시 「영어 버전 숨겨 두자 — 남겨는 두고, 글로벌 확장 때 쓴다」).
      다시 열 때: 여기 EN_OPEN 과 scripts/build-locales.js 의 EN_PUBLIC 을 true 로. 번역(i18n/en)은 지금도 함께 갱신합니다. */
   var EN_OPEN = true;   /* 2026-11-25 대표 지시로 다시 엶(장부 · 육아 · 도움말까지 번역 끝, 처음 한 번 언어 고르기) */
+  /* 가록 앱(아이폰 · 안드로이드) 안에서는 한국어만(2026-11-27 대표 「심사관이 외국인인데 영어 버전 있으면 꼬투리」): 앱은 한국에서만 내고 장터 글도 한국어라,
+     앱 안에서는 언어 고르기 · 한영 단추를 감추고 /en 주소는 /kr 로 보냅니다. 웹은 그대로 두 언어. */
+  if (/GalogApp\//.test(navigator.userAgent || '')) EN_OPEN = false;
   window.DS_EN_OPEN = EN_OPEN;
   if (!EN_OPEN) {
     if (/^\/en(?=\/|$)/.test(location.pathname)) { location.replace('/kr' + (location.pathname.replace(/^\/en/, '') || '/') + location.search + location.hash); return; }

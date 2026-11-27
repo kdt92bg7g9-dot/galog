@@ -117,9 +117,9 @@ copyDir(KR, EN);
 const KR_ONLY = ['closed-test', 'senior'];   /* 2026-11-27 시니어: 한국어판 먼저 */   /* 2026-11-25: 장부 · 육아 · 돌봄 고르기 · 도움말도 영어판에 엶(번역 끝) */   /* help: 기능 도움말(한국어판 먼저, 2026-11-20) */   /* 계획서는 영어판에도 엽니다. ledger(장부): 최고관리자 전용 미리 보기(한국어만) */
 for (const d of KR_ONLY) {
   rmrf(path.join(EN, d)); fs.mkdirSync(path.join(EN, d), { recursive: true });
-  fs.writeFileSync(path.join(EN, d, 'index.html'), '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>DATASMITH</title>'
-    + '<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0A0A0B;color:#F4F3EF;font-family:system-ui,sans-serif;text-align:center;padding:24px}a{color:#C3B4F2;font-weight:700}p{color:#9C9B97;line-height:1.6}</style></head>'
-    + '<body><div><h1 style="font-size:22px">Coming soon in English</h1><p>This feature is currently available only in the Korean version.</p><p><a href="/en/">Go to home</a></p></div></body></html>');
+  fs.writeFileSync(path.join(EN, d, 'index.html'), '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Galog</title>'
+    + '<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#F3EEE3;color:#1F1B16;font-family:system-ui,sans-serif;text-align:center;padding:24px}a{display:inline-block;margin:6px;padding:12px 20px;border-radius:14px;font-weight:700;text-decoration:none}a.p{background:#A8432F;color:#fff}a.g{border:1.5px solid #DED6C8;color:#1F1B16}p{color:#6B6359;line-height:1.6}</style></head>'
+    + '<body><div><h1 style="font-size:22px">Available in Korean</h1><p>This page is currently provided in Korean only.</p><p><a class="p" href="/kr/' + d + '/">Open in Korean</a><a class="g" href="/en/">Back</a></p></div></body></html>');
 }
 
 // 영어판 업데이트 소식은 영어로 쓴 별도 파일(i18n/en/UPDATES.md)을 씁니다 — 한국어 소식이 영어판에 섞이지 않도록.
