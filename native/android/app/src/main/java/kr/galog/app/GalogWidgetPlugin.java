@@ -28,7 +28,12 @@ public class GalogWidgetPlugin extends Plugin {
     @PluginMethod
     public void fcmReady(PluginCall call) {
         boolean ok = false;
-        try { ok = !com.google.firebase.FirebaseApp.getApps(getContext()).isEmpty(); } catch (Throwable t) { ok = false; }
+        /* Firebase 는 알림 기능(플러그인) 안에만 들어 있어 앱 코드에서 바로 부를 수 없음 — 이름으로 찾아 부름(없으면 false) */
+        try {
+            Class<?> fa = Class.forName("com.google.firebase.FirebaseApp");
+            Object list = fa.getMethod("getApps", android.content.Context.class).invoke(null, getContext());
+            ok = list instanceof java.util.List && !((java.util.List<?>) list).isEmpty();
+        } catch (Throwable t) { ok = false; }
         JSObject r = new JSObject(); r.put("ok", ok); call.resolve(r);
     }
 }
