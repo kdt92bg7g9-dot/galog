@@ -1312,7 +1312,7 @@ def homeprof(pg):
     pg.screenshot(path='/tmp/hp_ask.png')
     pg.evaluate("() => { document.querySelector('[data-hp-r=couple]').click(); document.querySelector('[data-hp-r=pet]').click(); }"); pg.wait_for_timeout(200)
     pg.evaluate("() => document.querySelector('[data-hp-save]').click()"); pg.wait_for_timeout(1500)
-    ok(S, '신혼부부 + 반려동물 → 크게 둘 · 나머지 작은 줄', pg.evaluate("() => [].map.call(document.querySelectorAll('.gl-svc button b'), b => b.textContent).join(',') === '반려동물,살림' && [].map.call(document.querySelectorAll('.gl-svc-lo button'), b => b.textContent).join(',') === '육아,부모님'"))
+    ok(S, '신혼부부 + 반려동물 → 서비스 네 칸은 그대로', pg.evaluate("() => [].map.call(document.querySelectorAll('.gl-svc button b'), b => b.textContent).join(',') === '반려동물,육아,부모님,살림' && !document.querySelector('.gl-svc-lo')"))
     ok(S, '건강 수첩 숨김 · 돌봄 비용 보임', pg.evaluate("() => { var h = document.querySelector('[data-fold-label=\"가족 건강 수첩\"]'), c = document.querySelector('[data-fold-label=\"이번 달 돌봄 비용\"]'); return (!h || h.style.display === 'none') && !!c && c.style.display !== 'none'; }"))
     pg.screenshot(path='/tmp/hp_couple_pet.png', full_page=True)
     ok(S, '맨 아래 「우리 가족 구성」 · 「홈 편집」', pg.evaluate("() => !!document.querySelector('#gde-foot [data-hp-open]') && /홈 편집/.test(document.getElementById('gde-foot').textContent)"), pg.evaluate("() => { var f = document.getElementById('gde-foot'); return f ? f.textContent + ' / ' + f.getAttribute('data-home') : 'none'; }"))
@@ -1325,7 +1325,7 @@ def homeprof(pg):
     ok(S, '바꿔도 다시 묻지 않음', pg.evaluate("() => !document.querySelector('#gde-ed.hp-ed')"))
     pg.evaluate("() => document.querySelector('#gde-foot [data-hp-open]').click()"); pg.wait_for_timeout(400)
     pg.evaluate("() => { ['kid','pet','parent','couple'].forEach(r => document.querySelector('[data-hp-r=' + r + ']').click()); document.querySelector('[data-hp-r=parent]').click(); document.querySelector('[data-hp-save]').click(); }"); pg.wait_for_timeout(1500)
-    ok(S, '부모님만 → 부모님 크게 · 건강 수첩 위쪽', pg.evaluate("() => [].map.call(document.querySelectorAll('.gl-svc button b'), b => b.textContent).join(',') === '부모님' && (() => { var L = [].map.call(document.querySelectorAll('#view [data-fold-label]'), e => e.style.display === 'none' ? '' : e.getAttribute('data-fold-label')).filter(Boolean); return L.indexOf('가족 건강 수첩') >= 0 && L.indexOf('가족 건강 수첩') < L.indexOf('달력'); })()"))
+    ok(S, '부모님만 → 네 칸 그대로 · 건강 수첩 위쪽', pg.evaluate("() => [].map.call(document.querySelectorAll('.gl-svc button b'), b => b.textContent).join(',') === '반려동물,육아,부모님,살림' && (() => { var L = [].map.call(document.querySelectorAll('#view [data-fold-label]'), e => e.style.display === 'none' ? '' : e.getAttribute('data-fold-label')).filter(Boolean); return L.indexOf('가족 건강 수첩') >= 0 && L.indexOf('가족 건강 수첩') < L.indexOf('달력'); })()"))
     pg.screenshot(path='/tmp/hp_parent.png', full_page=True)
 
 def langfl(pg):

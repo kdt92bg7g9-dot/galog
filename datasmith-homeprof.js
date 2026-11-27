@@ -1,6 +1,6 @@
 /* 우리 가족 구성 → 「오늘」(홈) 구성(2026-11-27 대표 「처음 1회 신혼부부 · 아이 엄마 아빠 · 할머니 할아버지 · 반려동물 보호자를 물어 홈 구성을 다르게 · 나중에 바꿀 수 있게 · 강강약약」)
    · 처음 「오늘」에 들어오면 한 번 묻습니다(새 회원 · 지금 회원 모두, 이 기기에 한 번). 여러 개를 고를 수 있고, 「나중에」를 누르면 지금 구성 그대로 둡니다.
-   · 고른 것으로 ① 맨 위 서비스 칸: 고른 서비스는 크게, 나머지는 아래 작은 줄로(기능은 지우지 않음) ② 아래 카드의 순서 · 숨김(홈 편집 — datasmith-dashedit.js 의 ds.dashedit.home)을 계산해 둡니다.
+   · 고른 것으로 ① 맨 위 서비스 네 칸은 늘 그대로(2026-11-27 대표) ② 아래 카드의 순서 · 숨김(홈 편집 — datasmith-dashedit.js 의 ds.dashedit.home)을 계산해 둡니다.
    · 언제든 「오늘」 맨 아래 「우리 가족 구성」에서 다시 고르고, 「홈 편집」으로 카드를 직접 켜고 끄고 옮길 수 있습니다. 기록은 바꾸지 않습니다. 설정은 이 기기에만(ds.home.prof). */
 (function () {
   if (window.DS_HOMEPROF) return;
@@ -51,7 +51,7 @@
     function draw() {
       var n = Object.keys(sel).length;
       w.innerHTML = '<div class="gde-bg"' + (first ? '' : ' data-hp-x="1"') + '></div><div class="gde-card"><div class="gde-h"><b>누구를 돌보시나요?</b><button type="button" class="gde-x" data-hp-x="1" aria-label="닫기">✕</button></div>'
-        + '<p class="gde-s">해당하는 것을 모두 고르시길 바랍니다. 고른 것을 「오늘」 맨 위에 크게 보여 드립니다.</p><div class="hp-list">'
+        + '<p class="gde-s">해당하는 것을 모두 고르시길 바랍니다. 고른 것에 맞게 「오늘」의 카드를 놓아 드립니다.</p><div class="hp-list">'
         + ROLES.map(function (r) { var on = !!sel[r[0]]; return '<button type="button" class="hp-op' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-hp-r="' + r[0] + '" style="--c:' + r[3] + '"><span class="ic">' + icon(r[4]) + '</span><span class="tx"><b>' + esc(r[1]) + '</b><small>' + esc(r[2]) + '</small></span><i aria-hidden="true">' + (on ? '✓' : '') + '</i></button>'; }).join('')
         + '</div>' + (sel.grand ? '<label class="hp-ez"><input type="checkbox" id="hpEasy"' + (easy ? ' checked' : '') + '> 큰 글씨로 가족 소식 · 건강 수첩 먼저 보기</label>' : '')
         + '<div class="gde-f"><button type="button" class="gde-r" data-hp-skip="1">' + (first ? '나중에' : '닫기') + '</button><button type="button" class="gde-ok" data-hp-save="1"' + (n ? '' : ' disabled') + '>' + (n ? '이대로 홈 구성' : '하나 이상 고르시길 바랍니다') + '</button></div>'
