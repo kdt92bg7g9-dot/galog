@@ -7,7 +7,7 @@
  */
 (function () {
   'use strict';
-  var BETA_ON = true;                 /* ← 정식 오픈 때 false (또는 파일 삭제) */
+  var BETA_ON = false;                /* 2026-11-27 대표 「베타테스터 없애자 — ㄱㄱ」: App Store 출시로 화면의 베타 표시(BETA 알약 · 안내 · 이름표)만 끔. 약관 제12조의2 베타 조항은 그대로(정식 오픈은 따로 결정) */
   var LABEL = '베타테스터';            /* 이름 앞에 붙는 라벨 */
   if (!BETA_ON || window.DS_BETA_LOADED) return;
   if (/GalogApp\//.test(navigator.userAgent || '')) return;   /* 앱스토어 앱 안에서는 베타 표시를 하지 않음(2026-11-23 — 애플 심사 기준: 화면에 베타 문구 금지) */
