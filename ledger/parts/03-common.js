@@ -139,6 +139,7 @@
   /* 줄 앞머리 동그라미: 분류(또는 이름)의 첫 글자와 색 — 목록이 글만 이어지지 않게(2026-11-19 대표 지시) */
   /* 분류 동그라미 꾸미기(2026-11-19 대표 지시 「이런 것도 사용자가 직접 꾸밀 수 있게」): 분류마다 글자(이모지 가능) · 색. 내 계정 설정(prefs/ledger-badges)에 저장 */
   var CLOOK = {};
+  function badgeCol(seed) { var k = String(seed || ''), n = 0; for (var i = 0; i < k.length; i++) n = (n * 31 + k.charCodeAt(i)) >>> 0; var lk = CLOOK[k] || {}; return /^#[0-9a-f]{6}$/i.test(lk.c || '') ? lk.c : SWATCH[n % SWATCH.length]; }
   function badge(label, seed) {
     var t = String(label || '').trim() || '·', k = String(seed || t), n = 0; for (var i = 0; i < k.length; i++) n = (n * 31 + k.charCodeAt(i)) >>> 0;
     var lk = CLOOK[k] || {}, c = /^#[0-9a-f]{6}$/i.test(lk.c || '') ? lk.c : SWATCH[n % SWATCH.length], tx = lk.t ? Array.from(lk.t).slice(0, 2).join('') : Array.from(t.replace(/^\s*\(예시\)\s*/, '').replace(/^[^0-9A-Za-z가-힣]+/, '') || t)[0];   /* 2026-11-25: 「(예시) 동생」 「(주)○○」처럼 괄호로 시작하면 동그라미에 「(」만 보이던 것 */
@@ -232,7 +233,7 @@
   async function sheetNote(v, label) {
     var t = nParse(v); if (!t.rec) return; var isPool = /^pool:/.test(t.rec), pl = isPool && typeof poolOf === 'function' ? poolOf(t.rec.slice(5)) : null;   /* 함께 모으기 말풍선(2026-11-23) — 알림으로 열면 이름이 없어 모으기 이름을 씀 */
     S.note = { t: t, v: v, label: label || (pl && pl.name) || S.note && S.note.label || '기록', men: [], pool: isPool };
-    openSheet('<span class="grip"></span><div class="sh-h"><b>댓글</b>' + XB + '</div><span class="sub">불러오는 중입니다</span>');
+    openSheet('<span class="grip"></span><div class="sh-h"><b>댓글</b>' + XB + '</div>' + (window.DS_LOADER ? DS_LOADER.lines(3) : '<span class="sub">불러오는 중입니다</span>'));
     var q = await Promise.all([sb.rpc('ds_note_list', { p_scope: t.scope, p_owner: t.owner, p_profile: t.profile, p_record: t.rec }), sb.rpc('ds_note_people', { p_scope: t.scope, p_owner: t.owner, p_profile: t.profile })]);
     if (q[0].error) { closeSheet(); toast('댓글을 불러오지 못했습니다'); return; }
     var L0 = q[0].data || [], blk = noteBlocked(), L = L0.filter(function (n) { return n.mine || blk.indexOf(String(n.author)) < 0; }), hidN = L0.length - L.length, ppl = (q[1].data || []).filter(function (p) { return !p.me; }); S.note.ppl = ppl;   /* 차단한 사람의 댓글은 이 기기에서 숨김(2026-11-23 앱 심사 1.2 — 신고 · 차단) */
@@ -364,7 +365,7 @@
   function pmemBox(p) {
     pmemLoad(p.id); var M = S.PMEM[p.id];
     if (!M || M.err) return '';
-    if (M.wait) return '<div class="card"><b style="font-size:15px">참여자</b><span class="sub">불러오는 중입니다</span></div>';
+    if (M.wait) return '<div class="card"><b style="font-size:15px">참여자</b>' + (window.DS_LOADER ? DS_LOADER.lines(3) : '<span class="sub">불러오는 중입니다</span>') + '</div>';
     var own = M.me === 'owner', L = (M.members || []), mine = L.filter(function (m) { return m.self; })[0];
     var chip = function (name, sub) { return '<span class="chip" style="display:inline-flex;flex-direction:column;align-items:flex-start;gap:0;padding:8px 12px;background:var(--s-plan-soft);color:var(--u-ink)"><b style="font-size:14px">' + esc(name) + '</b><span class="sub" style="font-size:12px">' + sub + '</span></span>'; };
     return '<div class="card" style="gap:10px" data-ds-new="2026-11-20"><div class="row"><b style="font-size:15px">참여자</b>' + (own ? '<button type="button" class="lnk" data-ppeople="' + p.id + '">+ 참여자 추가</button>' : '') + '</div>'

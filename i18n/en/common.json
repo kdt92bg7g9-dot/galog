@@ -7342,5 +7342,7 @@
  "복약 · 병원 일정 · 건강 수치": "Meds · appointments · health readings",
  "<div class=\"spmode\" role=\"group\" aria-label=\"돌볼 가족 고르기\">": "<div class=\"spmode\" role=\"group\" aria-label=\"Choose a family member\">",
  "돌볼 가족 추가": "Add a family member",
- " 화면 열기": " — open screen"
+ " 화면 열기": " — open screen",
+ "가록 불러오는 중": "Loading Galog",
+ "<div class=\"ds-skl\" role=\"status\" aria-label=\"불러오는 중\">": "<div class=\"ds-skl\" role=\"status\" aria-label=\"Loading\">"
 }

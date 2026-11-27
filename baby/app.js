@@ -261,7 +261,7 @@
     var body;
     if (!id) body = '<span class="sub">' + (slot === 'birth' ? '출산 가방 · 카시트 · 아기 용품 · 출생신고 같은 할 일 ' + P.tpl.length + '개를 출산 예정일에 맞춰 넣은 계획을 만듭니다.' : '출생신고 · 지원금 신청 · 첫 검진 같은 할 일 ' + P.tpl.length + '개를 태어난 날에 맞춰 넣은 계획을 만듭니다.') + ' 계획은 살림의 「계획」과 같은 것이라, 할 일마다 「지출」을 누르면 지출도 함께 모입니다. 살림에 이미 만든 계획이 있으면 불러와 이어 쓸 수 있습니다.</span><div class="grid2"><button type="button" class="btn ghost" data-pickplan="' + slot + '" data-ds-new="2026-11-20">기존 계획 불러오기</button><button type="button" class="btn sp" data-newplan="' + slot + '">새 계획 만들기</button></div>';
     else if (st.err) body = '<span class="sub">' + esc(st.err) + '</span><button type="button" class="btn ghost" data-pickplan="' + slot + '">다른 계획 불러오기</button>';
-    else if (!st.items) body = '<span class="sub">불러오는 중입니다</span>';
+    else if (!st.items) body = (window.DS_LOADER ? DS_LOADER.lines(3) : '<span class="sub">불러오는 중입니다</span>');
     else { var done = st.items.filter(function (x) { return x.done; }).length;
       body = '<div class="row"><span class="sub">' + done + '/' + st.items.length + ' 완료</span><span style="display:flex;align-items:center;gap:12px"><button type="button" class="lnk" data-pickplan="' + slot + '" style="display:inline-flex;align-items:center;line-height:1.2;padding:0;margin:0">바꾸기</button><a class="lnk" href="/ledger/?plan=' + encodeURIComponent(id) + '" style="display:inline-flex;align-items:center;line-height:1.2;text-decoration:none">살림에서 자세히</a></span></div>'
         + '<div class="bar" aria-hidden="true"><i style="width:' + (st.items.length ? Math.round(done / st.items.length * 100) : 0) + '%;background:var(--sp)"></i></div>'
@@ -285,7 +285,7 @@
   /* 기존 계획 불러오기(2026-11-20 대표 지시 「이미 존재하는 계획이 있을 수 있으니」): 장부에서 볼 수 있는 계획(보관한 것 제외) 가운데 하나를 이 기록장에 잇습니다. 계획 자체는 바꾸지 않습니다 */
   async function pickPlan(slot) {
     var P = PL[slot], k = kid(), c = sb(); S.edit = { pick: slot };
-    openSheet('계획 불러오기', '<span class="sub">불러오는 중입니다</span>');
+    openSheet('계획 불러오기', (window.DS_LOADER ? DS_LOADER.lines(3) : '<span class="sub">불러오는 중입니다</span>'));
     if (!c) return openSheet('계획 불러오기', '<span class="sub">지금은 불러올 수 없습니다. 잠시 뒤 다시 해 주시길 바랍니다.</span>');
     var list = [], err = '';
     try { var r = await c.from('ds_proj').select('id,title,due_on,status,created_at').neq('status', 'archived').order('created_at', { ascending: false }).limit(50); if (r.error) throw r.error; list = r.data || []; } catch (e) { err = ERRMSG(e, '계획을 불러오지 못했습니다'); }

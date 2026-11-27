@@ -131,7 +131,7 @@
     var sp = curSpace();
     if (!sp || sp.kind !== 'fam') return '';
     if (!sp.led) return famStartCard(sp) + plansBlock('fam') + upcoming('fam') + errNote(['biz', 'proj']);
-    if (sp.led !== X.pid) return '<div class="card" style="align-items:center;padding:28px"><span class="sub">' + esc(sp.name) + ' 살림을 불러오는 중입니다</span></div>';
+    if (sp.led !== X.pid) return '<div class="card" style="padding:20px">' + (window.DS_LOADER ? DS_LOADER.lines(3) : '<span class="sub">불러오는 중입니다</span>') + '</div>';
     var prof = X.profiles.filter(function (p) { return p.id === X.pid; })[0] || {}, owner = prof.user_id === UID;
     var cats = {}; X.cats.forEach(function (c) { cats[c.id] = c; });
     var mon = X.biz.filter(function (e) { return inYM(e.entry_date); }), out = 0, inn = 0, by = {};
@@ -184,7 +184,7 @@
   function famMemCard(sp) {
     if (!sp || sp.kind !== 'fam') return '';
     if (!sp.led) return '<div class="card" style="gap:6px"><b style="font-size:16px">' + esc(sp.name) + ' · 함께 쓰는 사람</b><span class="sub">이 공간의 살림을 먼저 만들면 사람을 초대할 수 있습니다. 대시보드에서 「살림 만들기」를 누르시길 바랍니다.</span></div>';
-    if (sp.led !== X.pid) return '<div class="card" style="align-items:center;padding:20px"><span class="sub">' + esc(sp.name) + '의 사람을 불러오는 중입니다</span></div>';
+    if (sp.led !== X.pid) return '<div class="card" style="padding:20px">' + (window.DS_LOADER ? DS_LOADER.lines(3) : '<span class="sub">불러오는 중입니다</span>') + '</div>';
     var prof = X.profiles.filter(function (p) { return p.id === X.pid; })[0] || {}, owner = prof.user_id === UID;
     var mem = [{ uid: prof.user_id, n: prof.user_id === UID ? (ME.name || '나') : '만든 분' }].concat((X.bizMem || []).filter(function (m) { return m.user_id && m.user_id !== prof.user_id; }).map(function (m) { return { uid: m.user_id, n: m.display_name || '구성원', mid: m.id, lv: famLv(m) }; }));
     return '<div class="card" style="gap:0"><div class="row" style="padding-bottom:8px"><b style="font-size:15px;display:inline-flex;align-items:center;gap:6px">' + esc(sp.name) + ' · 함께 쓰는 사람 ' + mem.length + '명' + SHTIP_BTN + '</b>' + (owner ? '<button type="button" class="pill" data-addmem="fam" data-ds-new="2026-11-20">+ 추가하기</button>' : '') + '</div>'

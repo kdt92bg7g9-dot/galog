@@ -207,8 +207,8 @@
     names = names || Object.keys(LOADERS);
     await Promise.all(names.map(function (n) { return LOADERS[n]().then(function () { delete X.err[n]; }, function (e) { X.err[n] = (e && e.message) || '불러오지 못했습니다'; }); }));
     X.loaded = true;
-    /* 앱을 처음 열 때 머리줄 대신 가록 로고 화면(bootSplash)을 보이다가, 기록을 다 불러오면 걷음(2026-11-27 대표) */
-    setTimeout(function () { var bs = document.getElementById('bootSplash'); if (bs) { bs.classList.add('out'); setTimeout(function () { bs.remove(); }, 320); } }, 60);
+    /* 앱을 처음 열 때 머리줄 대신 스켈레톤 화면(datasmith-loader.js — 2026-11-28 로고 그림에서 바꿈)을 보이다가, 기록을 다 불러오면 걷음(2026-11-27 대표) */
+    setTimeout(function () { try { if (window.DS_LOADER) DS_LOADER.hide(); } catch (e) {} }, 60);
     if (names.indexOf('book') >= 0 && !X.err.book) { obMerge(); setTimeout(obFlush, 1500); }
     if (names.indexOf('book') >= 0 && !X.err.book && !X.lookPulled) { X.lookPulled = true; lookPull(); }
     if (names.indexOf('book') >= 0 && !X.err.book && !X.ipDueRan) { X.ipDueRan = true; ipDue().then(function (n) { if (n) { render(); toast('결제일이 된 할부 ' + n + '회차를 살림에 기록했습니다'); } }, function () { X.ipDueRan = false; }); }

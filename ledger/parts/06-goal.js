@@ -240,7 +240,7 @@
     var v;
     if (SLIM && S.sp === 'store') { S.sp = 'me'; S.spid = 'me'; }   /* 사업 공간은 화면에서 뺌(살림 정리) — 저장된 곳이 사업이면 「나」로 */
     budCheck();
-    if (!X.loaded) v = '<div class="card" style="align-items:center;padding:28px"><span class="sub">기록을 불러오는 중입니다</span></div>';
+    if (!X.loaded) v = '<div class="card" style="padding:20px">' + (window.DS_LOADER ? DS_LOADER.lines(3) : '<span class="sub">불러오는 중입니다</span>') + '</div><div class="card" style="padding:20px">' + (window.DS_LOADER ? DS_LOADER.lines(3) : '<span class="sub">불러오는 중입니다</span>') + '</div>';
     else if (S.view === 'give') v = vGive();
     else if (S.view === 'plan') v = vPlan();
     else if (S.view === 'asset') v = vAsset();

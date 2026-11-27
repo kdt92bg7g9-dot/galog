@@ -1,3 +1,8 @@
+## v3.53.566 — Loading screens · Household records (2026-11-28)
+
+- While a screen loads, a soft outline of the screen appears first.
+- Household records now show spending by category; tap a category to see only those records.
+
 ## v3.53.565 — Family card at the top of Today (2026-11-28)
 
 - The top of Today now uses the same family card as the pet, kid and parent screens. Pick someone below and tap “Open” to go to their screen.
