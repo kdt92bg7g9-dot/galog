@@ -177,7 +177,7 @@
         ['vax', 'vax', '예방접종'], ['grow', 'grow', '키 · 몸무게'], ['diary', 'camera', '사진 · 일기'], ['mom', 'body', '엄마'], ['album', 'book', '타임라인 · 수첩'], ['bulk', 'more', 'AI로 한꺼번에'],
         ['checkup', 'check', '영유아 검진'], ['after', 'plan', '출생 뒤 할 일'], ['export', 'down', '내려받기'], ['newkid', 'addkid', '기록장 추가'],
         ['solid', 'solid', '이유식'], ['pump', 'bottle', '유축']])
-      + hero(k)
+      + hero(k) + (window.DS_WHO && k && k.id ? DS_WHO.costCard('baby:' + k.id) : '')   /* 이번 달 이 아이에게 쓴 돈(2026-11-28 — /datasmith-who.js, 살림 기록 기준 · 이 기기 요약) */
       + '<div class="bb-last">' + last('마지막 수유', feed, feedText) + last('마지막 기저귀', dp, function (e) { return diaperText(e); }) + (sr ? '<div style="border-color:var(--sp)"><span>자는 중</span><b data-live="' + sr.t + '" data-clock="1"></b><span>' + tm(sr.t) + '부터</span></div>' : last('마지막 잠 깸', sl, function (e) { return dur((e.end || e.t) - e.t) + ' 잠'; })) + '</div>'
       + dayBand(k)
       + '<div class="card"><b style="font-size:15px">오늘</b><div class="bb-tot"><div><b>' + feeds + '</b><span>수유</span></div><div><b>' + ml + '</b><span>분유 · 유축 ml</span></div><div><b>' + dpc + '</b><span>기저귀</span></div><div><b>' + (slm ? dur(slm) : '0') + '</b><span>잠</span></div></div></div>'
@@ -214,7 +214,7 @@
     return bornAsk(k) + qlCard() + quickRow([
         ['body', 'body', '몸 상태'], ['weight', 'grow', '몸무게'], ['visit', 'visit', '진료'], ['bump', 'camera', '만삭 사진'], ['scan', 'scan', '태아 사진'], ['diary', 'diary', '일기'],
         ['plan', 'plan', '출산 준비'], ['album', 'book', '타임라인 · 수첩'], ['bulk', 'more', 'AI로 한꺼번에'], ['born', 'baby', '출산 · 육아 전환', '', false, 'conv']])
-      + hero(k) + pregBar(k)
+      + hero(k) + pregBar(k) + (window.DS_WHO && k && k.id ? DS_WHO.costCard('baby:' + k.id) : '')
       + (lastBody ? '<div class="card"><div class="row"><b style="font-size:15px">최근 몸 상태</b><span class="sub">' + esc(dl(dk(new Date(lastBody.t)))) + '</span></div><span class="sub">' + esc(bodyText(lastBody)) + '</span></div>' : '')
       + planCard(k, 'birth') + syncCard() + backupCard()
       + '<div class="card"><span class="bb-note">임신 주차는 출산 예정일(또는 마지막 생리 시작일)로 계산한 참고 값입니다. 평소와 다른 증상이 있으면 다니는 병원에 바로 문의하시길 바랍니다.</span></div>'
@@ -806,7 +806,7 @@
     if (isNew) addEv(e); else save();
     if (chP) {
       var DC = DS_CHAIN, c0 = CHN[type], day0 = dk(new Date(e.t || Date.now())), T = [];
-      if (chP.ledger) { var am = DC.num(chP.ledger.amt), pay = chP.ledger.pay; T.push({ ic: '장', color: '#A8432F', label: '살림 지출 ' + DC.won(am), go: function () { return DC.ledger({ date: day0, amount: am, cat: 'health', memo: c0.memo, pay: pay }); } }); }
+      if (chP.ledger) { var am = DC.num(chP.ledger.amt), pay = chP.ledger.pay; T.push({ ic: '장', color: '#A8432F', label: '살림 지출 ' + DC.won(am), go: function () { return DC.ledger({ date: day0, amount: am, cat: 'health', memo: c0.memo, pay: pay, who: e.kid ? 'baby:' + e.kid : '' }); } }); }
       if (chP.cal && chP.cal._day) { var cd = chP.cal._day; T.push({ ic: '캘', color: '#6B7A3A', label: '캘린더 ' + DC.mdLabel(cd), go: function () { return DC.calendar({ day: cd, title: c0.cal }); } }); }
       DC.run(T, { src: '육아 기록' }); S.chain = null;
     }
@@ -1188,7 +1188,7 @@
 
   /* ---------- 서비스 바꾸기 ---------- */
   function sheetSvc() {
-    openSheet('어디로 가시겠습니까?', (window.GR && GR.svc ? '<a class="opt gsw-glance" href="/ledger/?go=glance" style="text-decoration:none;color:inherit">' + GR.svc('glance', '오늘', '돌봄 소식 · 할 일 · 건강 수첩', false) + '</a>' : '') + [['/pet/', '돌봄 · 반려동물', '건강 · 산책 · 투약 기록', 'ㄷㅂ', '반려동물'], ['', '돌봄 · 육아', '지금 보고 있는 화면', 'ㄷㅂ', '육아'], ['/senior/', '돌봄 · 부모님', '복약 · 혈압 · 방문 기록', 'ㄷㅂ', '부모님'], ['/ledger/', '살림', '돌봄 비용 · 수입 · 지출 · 일정', 'ㅅㄹ']].map(function (x) {
+    openSheet('어디로 가시겠습니까?', (window.GR && GR.svc ? '<a class="opt gsw-glance" href="/ledger/?go=glance" style="text-decoration:none;color:inherit">' + GR.svc('glance', '오늘', '돌봄 소식 · 할 일 · 건강 수첩', false) + '</a>' : '') + [['/pet/', '돌봄 · 반려동물', '건강 · 산책 · 투약 기록', 'ㄷㅂ', '반려동물'], ['', '돌봄 · 육아', '지금 보고 있는 화면', 'ㄷㅂ', '육아'], ['/senior/', '돌봄 · 부모님', '복약 · 혈압 · 방문 기록', 'ㄷㅂ', '부모님'], ['/ledger/', '살림', '돌봄 비용 · 수입 · 지출 · 일정', 'ㅅㄹ']].filter(function (x) { return !(x[0] === '/ledger/' && window.DS_WHO && DS_WHO.salimHidden()); }).map(function (x) {
       var gk = /ledger/.test(x[0]) ? 'asset' : /pet/.test(x[0]) ? 'pet' : /senior/.test(x[0]) ? 'senior' : 'baby';   /* 2026-11-25 대표 「여기 디자인도 이쁘게」 */
       var inner = window.GR && GR.svc ? GR.svc(gk, x[4] || x[1], x[2], !x[0]) : '<span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16.5px">' + x[1] + '</b><span class="sub">' + x[2] + '</span></span>';
       return x[0] ? '<a class="opt" href="' + x[0] + '" style="text-decoration:none;color:inherit">' + inner + '</a>' : '<div class="opt on">' + inner + '</div>'; }).join('')

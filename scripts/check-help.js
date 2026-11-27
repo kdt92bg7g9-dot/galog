@@ -9,7 +9,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.join(__dirname, '..');
 const rd = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const SRC = {
-  ledger: ['ledger/app.js', 'ledger/index.html', 'datasmith-qa.js', 'account.html', 'datasmith-family.js', 'datasmith-parent.js'],
+  ledger: ['ledger/app.js', 'ledger/index.html', 'datasmith-qa.js', 'account.html', 'datasmith-family.js', 'datasmith-parent.js', 'datasmith-who.js'],
   pet: ['pet/index.html', 'datasmith-unify.js', 'datasmith-qa.js', 'account.html', 'datasmith-insight.js'].concat(fs.readdirSync(path.join(ROOT, 'pet/js')).filter((f) => /\.js$/.test(f)).map((f) => 'pet/js/' + f)),
   baby: ['baby/app.js', 'baby/index.html', 'datasmith-qa.js', 'account.html']
 };

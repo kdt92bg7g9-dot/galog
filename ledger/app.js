@@ -954,6 +954,31 @@
       + '<div class="hero-cs">' + (cur ? cell('오늘', W(td), '', ' data-mgo="book"') : cell('기록', n + '줄', '', ' data-mgo="book"'))
       + cell('수입', W(inc), 'pos', ' data-mgo="book"') + cell('남은 돈', W(left), left < 0 ? 'neg' : '', ' data-mgo="book"') + '</div></div>';
   }
+  /* 살림을 이미 쓰는 회원인지(기록 10건 이상 · 자산 · 고정비 · 사업 공간) — 이 기기에 남겨 다른 화면의 서비스 바꾸기 창이 살림 줄을 그대로 보이게(DS_WHO.salimUsed) */
+  function salimMark() {
+    try { if (!window.DS_WHO) return true; if (DS_WHO.salimUsed()) return true;
+      var n = X.book.filter(function (r) { return r && (r.kind === 'expense' || r.kind === 'income'); }).length;
+      if (n >= 10 || (X.assets || []).length > 0 || bizOn()) { DS_WHO.salimUsed(true); return true; } } catch (e) {}
+    return false;
+  }
+  /* 「이번 달 돌봄 비용 · 대상별」 카드(2026-11-28): 대상마다 막대 · 금액, 누르면 그 대상의 이번 달 지출 목록 */
+  function whoCard() {
+    var s; try { s = DS_WHO.publish(X.book); } catch (e) { return ''; }
+    var tot = Object.keys(s.by).reduce(function (t, k) { return t + s.by[k]; }, 0) + s.un;
+    return '<div class="card" data-ds-new="2026-11-28" data-fold-label="돌봄 비용" data-no-fold style="gap:10px"><div class="row"><b style="font-size:15px">' + mLabel(YM) + ' 돌봄 비용</b><span class="sub">대상별</span></div>'
+      + (tot ? '<b style="font-size:24px;letter-spacing:-.02em">' + W(tot) + '</b>' + DS_WHO.bars(s)
+        : '<span class="sub">지출을 기록할 때 「누구를 위한 지출」을 고르면 반려동물 · 아이 · 부모님별로 모입니다.</span><button type="button" class="pill" data-form="book:expense" style="align-self:flex-start">＋ 지출 기록</button>') + '</div>';
+  }
+  /* 대상의 이번 달 지출 목록(줄을 누르면 수정 창 — 대상도 그 창에서 바꿈) */
+  function whoSheet(k) {
+    if (!window.DS_WHO) return; k = k || '';
+    var L = DS_WHO.rows(X.book, k).sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; }), sum = L.reduce(function (t, r) { return t + (+r.amount || 0); }, 0);
+    var nm = k ? (DS_WHO.nameOf(k) || '돌봄 대상') : '대상을 고르지 않은 돌봄 지출';
+    openSheet('<span class="grip"></span><div class="sh-h"><b>' + esc(nm) + ' · ' + mLabel(TODAY.slice(0, 7)) + '</b>' + XB + '</div>'
+      + '<b style="font-size:24px;letter-spacing:-.02em">' + W(sum) + '</b><span class="sub">' + (k ? L.length + '건 · 줄을 누르면 고치거나 대상을 바꿀 수 있습니다.' : '반려동물 · 육아 · 의료·건강 분류에서 대상을 고르지 않은 지출입니다. 줄을 눌러 대상을 고를 수 있습니다.') + '</span>'
+      + (L.length ? '<div class="list">' + L.map(function (r) { return entryRow(r); }).join('') + '</div>' : '<span class="sub">이번 달 기록이 없습니다.</span>')
+      + (k ? '<button type="button" class="btn" data-whoadd="' + esc(k) + '">＋ ' + esc(nm) + ' 지출 기록</button>' : ''));
+  }
   function vMe() {
     var sp = mySpend(), inc = myIncome(), by = {};
     X.book.forEach(function (r) { if (r.kind === 'expense' && !NOSPEND[r.category] && inYM(r.date)) by[r.category] = (by[r.category] || 0) + +r.amount; });
@@ -962,8 +987,14 @@
     var rest = ks.slice(4).reduce(function (s, k) { return s + by[k]; }, 0); if (rest) parts.push(['기타', rest, CATC[4]]);
     var recent = recentSort(X.book, 'date', 5);
     /* 「이번 달 쓴 돈」은 대시보드 맨 위 큰 숫자 카드(meHero, 2026-11-23)로 옮겼습니다 */
-    return upcoming('me')   /* 「곧 나갈 돈」(다가오는 일 — 고정비 D-day)을 위로 */
-      + fixedCard(fx, fxs) + babyCard(by.baby || 0) + ipCard() + assetCard()
+    /* 돌봄 중심 살림(2026-11-28 대표 결정 — /datasmith-who.js): 대상별 돌봄 비용을 맨 위에. 살림을 아직 많이 쓰지 않는 회원은 고정비 · 최근 기록 · 계획(장보기)을 먼저,
+       할부 · 자산은 아래로(기능은 그대로 — 보이는 순서만). 12월 16일부터 모두, 그 전에는 시험 계정만 */
+    var WO = !!(window.DS_WHO && DS_WHO.open());
+    if (WO && !salimMark()) return whoCard() + upcoming('me') + fixedCard(fx, fxs)
+      + (recent.length ? '<div class="card" style="gap:4px"><b style="font-size:15px">최근 기록</b>' + recentChips() + recent.map(function (r) { return entryRow(r); }).join('') + '</div>' : '')
+      + plansBlock('me') + '<div class="grid2">' + giveTile() + '</div>' + ipCard() + assetCard() + errNote(['book', 'proj']);
+    return (WO ? whoCard() : '') + upcoming('me')   /* 「곧 나갈 돈」(다가오는 일 — 고정비 D-day)을 위로 */
+      + fixedCard(fx, fxs) + (WO ? '' : babyCard(by.baby || 0)) + ipCard() + assetCard()
       + (recent.length ? '<div class="card" style="gap:4px"><b style="font-size:15px">최근 기록</b>' + recentChips() + recent.map(function (r) { return entryRow(r); }).join('') + '</div>' : '')
       + plansBlock('me') + '<div class="grid2">' + giveTile() + '</div>' + errNote(['book', 'proj']);
   }
@@ -1716,6 +1747,11 @@
   }
   function careCost() {
     var cs = careSum(), K = cs.K, by = cs.by, all = cs.all, care = cs.care;
+    /* 대상별(2026-11-28 — /datasmith-who.js): 지출에 고른 대상이 있으면 콩이 · 하늘이 · 어머니 · 우리 집처럼 대상별 막대로. 고르지 않은 돌봄 분류 지출은 한 줄로 */
+    var WS = null; try { salimMark(); if (window.DS_WHO && DS_WHO.open()) { WS = DS_WHO.publish(X.book); if (!Object.keys(WS.by).length) WS = null; } } catch (eW) { WS = null; }
+    if (WS) { var wt = Object.keys(WS.by).reduce(function (t, k) { return t + WS.by[k]; }, 0) + WS.un;
+      return '<div class="card gl-cost" data-ds-new="2026-11-28"><button type="button" class="row" data-sp="me" style="all:unset;display:flex;align-items:center;justify-content:space-between;cursor:pointer"><b style="font-size:15px">살림 · 이번 달 돌봄 비용</b><span class="go" aria-hidden="true">›</span></button>'
+        + '<span class="gl-cv"><b>' + W(wt) + '</b><small>이번 달 지출 ' + W(all) + '</small></span>' + DS_WHO.bars(WS) + '</div>'; }
     return '<button type="button" class="card gl-cost" data-sp="me" data-ds-new="2026-11-27"><span class="row"><b style="font-size:15px">살림 · 이번 달 돌봄 비용</b><span class="go" aria-hidden="true">›</span></span>'
       + '<span class="gl-cv"><b>' + W(care) + '</b><small>이번 달 지출 ' + W(all) + '</small></span>'
       + (care ? '<span class="gl-cbar" aria-hidden="true">' + K.filter(function (k) { return by[k[0]]; }).map(function (k) { return '<i style="flex:' + by[k[0]] + ';background:' + k[2] + '"></i>'; }).join('') + '</span><span class="gl-clg">' + K.filter(function (k) { return by[k[0]]; }).map(function (k) { return '<span><i style="background:' + k[2] + '"></i>' + k[1] + ' ' + W(by[k[0]]) + '</span>'; }).join('') + '</span>'
@@ -3310,7 +3346,7 @@
     openSheet('<span class="grip"></span><div class="sh-h"><b>' + (r.kind === 'income' ? '수입' : '지출') + ' 수정</b>' + XB + '</div>'
       + F('fAmt', '금액', numIn('fAmt', r.amount)) + '<div class="grid2">' + F('fDate', '날짜', '<input id="fDate" type="date" value="' + esc(r.date) + '">') + F('fCat', '분류', sel('fCat', cats, r.category)) + '</div>'
       + F('fMemo', '메모', '<input id="fMemo" type="text" maxlength="80" autocomplete="off" value="' + esc(r.memo || '') + '">')
-      + (r.kind === 'income' ? supNote('bk', r.category) : '')
+      + (r.kind === 'income' ? supNote('bk', r.category) : (window.DS_WHO ? DS_WHO.chips(DS_WHO.get(r.id), true) : ''))
       + payFields(r.kind, r)
       + (function () { var ls = planLinked(r.id); if (!ls.length) return ''; var pn = ls.map(function (i) { var p = X.proj.filter(function (x) { return x.id === i.proj_id; })[0]; return p ? p.title : ''; }).filter(Boolean); return '<div class="note"><span>계획 「' + esc(pn.join(' · ')) + '」에 불러온 지출입니다. 고치면 계획에도 함께 바뀌고, 삭제하면 계획에서도 빠집니다.</span></div>'; })()
       + '<button type="button" class="btn" data-upd="book">저장</button>' + (spaces().some(function (x) { return ledOf(x); }) ? '<div class="shrow"><button type="button" class="shact" data-shareone="' + esc(r.id) + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="12" r="2.5"/><circle cx="17" cy="6" r="2.5"/><circle cx="17" cy="18" r="2.5"/><path d="M9.2 10.8l5.6-3.4M9.2 13.2l5.6 3.4"/></svg><span>가족 · 모임 · 사업 공간에 공유</span><i aria-hidden="true">›</i></button></div>' : '') + (r.kind === 'expense' ? '<div class="shrow"><button type="button" class="shact" data-toasset="1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8l8-4 8 4-8 4z"/><path d="M4 8v8l8 4 8-4V8M12 12v8"/></svg><span>이 지출을 물건으로 남기기</span><i aria-hidden="true">›</i></button></div>' : '') + (spaces().some(function (x) { return !x.all && ledOf(x); }) ? mvBtn('book:' + r.id) : '') + DEL('book'));
@@ -3715,7 +3751,7 @@
         if (!r) { load(['book']); throw new Error('고치던 기록을 찾지 못했습니다. 목록을 새로 불러왔으니 다시 열어 고쳐 주시길 바랍니다'); }
         if (!a) throw new Error('금액을 숫자로 입력해 주시길 바랍니다'); if (!okDate(d)) throw new Error('날짜를 선택해 주시길 바랍니다');
         var nv = Object.assign({}, r, { amount: a, date: d, category: val('fCat'), updatedAt: now }); var mm = val('fMemo').slice(0, 80); if (mm) nv.memo = mm; else delete nv.memo; var py = payOf(); if (py.pay) nv.pay = py.pay; else delete nv.pay; if (py.payFrom) nv.payFrom = py.payFrom; else delete nv.payFrom; if (py.cardKind) nv.cardKind = py.cardKind; else delete nv.cardKind;
-        await syncOp('book', r.id, nv); Object.assign(r, nv); if (!mm) delete r.memo; if (!nv.pay) delete r.pay; if (!nv.payFrom) delete r.payFrom; await shareFollow(r.id, r, false);
+        await syncOp('book', r.id, nv); try { var pw = window.DS_WHO && DS_WHO.picked(); if (pw && pw.touched) DS_WHO.set(r.id, pw.k); } catch (eW) {} Object.assign(r, nv); if (!mm) delete r.memo; if (!nv.pay) delete r.pay; if (!nv.payFrom) delete r.payFrom; await shareFollow(r.id, r, false);
       } else if (kind === 'fixed' || kind === 'asset') {
         var old0 = S.edit ? X.assets.filter(function (x) { return x.id === S.edit; })[0] : null, nm = val('fName');
         if (!nm) throw new Error('이름을 입력해 주시길 바랍니다');
@@ -4321,7 +4357,7 @@
   /* 서비스 바꾸기(2026-11-19 대표 지시: 위쪽 「가계부 by 가록」을 누르면 다른 서비스로) */
   function sheetSvc() {
     var o = [['/pet/', '돌봄 · 반려동물', '건강 · 산책 · 투약 기록', 'var(--u-acc)', 'ㄷㅂ', '반려동물'], ['/baby/', '돌봄 · 육아', '아기 · 예비 엄마 기록', 'var(--u-acc)', 'ㄷㅂ', '육아'], ['/senior/', '돌봄 · 부모님', '복약 · 혈압 · 방문 기록', 'var(--u-acc)', 'ㄷㅂ', '부모님'], ['', '살림', '지금 보고 있는 화면 · 돌봄 비용 · 가계', 'var(--s-me)', 'ㅅㄹ'], ['/cv/#/admin', '이력서', '경력 · 포트폴리오 기록', '#5F6E1E', 'ㅇㄹㅅ'], ['/workout/', '스포츠', '운동 · 식사 · 몸 상태 기록', '#9A3D2B', 'ㅅㅍㅊ']];
-    openSheet('<span class="grip"></span><div class="sh-h"><b>어디로 가시겠습니까?</b>' + XB + '</div>' + (window.GR && GR.svc ? '<button type="button" class="opt gsw-glance" data-glance="1">' + GR.svc('glance', '오늘', '돌봄 소식 · 할 일 · 건강 수첩', false) + '</button>' : '') + o.filter(function (x) { var em = /^\/(cv|workout)\//.exec(x[0]); return !(em && ((Date.now() >= Date.parse('2026-12-19T00:00:00+09:00')) || !(window.DS_ENDING && window.DS_ENDING.ok(em[1])))); }).map(function (x) {
+    openSheet('<span class="grip"></span><div class="sh-h"><b>어디로 가시겠습니까?</b>' + XB + '</div>' + (window.GR && GR.svc ? '<button type="button" class="opt gsw-glance" data-glance="1">' + GR.svc('glance', '오늘', '돌봄 소식 · 할 일 · 건강 수첩', false) + '</button>' : '') + o.filter(function (x) { if (x[0] === '' && S.view === 'glance' && window.DS_WHO && DS_WHO.salimHidden()) return false; var em = /^\/(cv|workout)\//.exec(x[0]); return !(em && ((Date.now() >= Date.parse('2026-12-19T00:00:00+09:00')) || !(window.DS_ENDING && window.DS_ENDING.ok(em[1])))); }).map(function (x) {
       var gk = x[0] === '' ? 'asset' : /pet/.test(x[0]) ? 'pet' : /baby/.test(x[0]) ? 'baby' : /senior/.test(x[0]) ? 'senior' : /cv/.test(x[0]) ? 'cv' : 'workout';   /* 2026-11-25 대표 「여기 디자인도 이쁘게」 */
       var inner = window.GR && GR.svc ? GR.svc(gk, x[5] || x[1], x[2], !x[0]) : '<span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16.5px">' + x[1] + '</b><span class="sub">' + x[2] + '</span></span>';
       return (/^\/cv\//.test(x[0]) ? '<p class="sub" style="margin:8px 2px -2px;font-weight:700">종료 예정 서비스 · 2026년 12월 19일</p>' : '') + (x[0] ? '<a class="opt" data-care-direct="1" href="' + x[0] + '" style="text-decoration:none;color:inherit">' + inner + '</a>' : '<button type="button" class="opt" data-close="1" aria-current="page">' + inner + '</button>'); }).join(''));
@@ -4664,11 +4700,12 @@
       + bookToRow() + recallRow(kind)
       + F('fAmt', '금액', amountIn()) + '<div class="grid2">' + F('fDate', '날짜', dateIn()) + F('fCat', '분류', '<select id="fCat" class="sel">' + cats.map(function (c) { return '<option value="' + c[0] + '">' + c[1] + '</option>'; }).join('') + '</select>') + '</div>'
       + F('fMemo', '메모 (선택)', '<input id="fMemo" type="text" maxlength="80" autocomplete="off" list="memoList" placeholder="' + (kind === 'income' ? '예: 이번 달 월급' : '예: 동네 마트 장보기') + '">' + memoList(kind))
-      + (kind === 'income' ? supNote('bk', cats[0][0]) : '')
+      + (kind === 'income' ? supNote('bk', cats[0][0]) : (window.DS_WHO ? DS_WHO.chips('') : ''))   /* 누구를 위한 지출(2026-11-28 — /datasmith-who.js, 이 기기에만) */
       + payFields(kind) + (kind === 'income' ? '' : ipFields())
       + (kind === 'income' ? '' : '<label class="ck" data-ds-new="2026-11-27" style="align-self:flex-start"><input type="checkbox" id="fThing"> 산 물건으로도 남기기</label>')   /* 2026-11-27 대표 「물건으로 전환 같은 걸 한 번에 기록」 */
       + '<button type="button" class="btn" data-save="book" data-kind="' + kind + '">저장</button><span class="sub" style="text-align:center">내 살림에 저장됩니다.</span>');
     if (kind !== 'income') ipPreview();
+    if (kind !== 'income' && window.DS_WHO) setTimeout(function () { try { DS_WHO.refill(); } catch (e) {} }, 0);   /* 한 줄 기록 · 지난 기록으로 메모가 채워진 뒤 짐작 */
   }
   function formGive(type, person, dir) {
     type = GTYPES.indexOf(type) >= 0 ? type : '경조사'; dir = dir || (type === '빌린 돈' ? 'in' : 'out');
@@ -5197,6 +5234,12 @@
     /* 함께 모으기 알림(sql/1243): /ledger/?go=pool&p=장부 번호 — 그 공간으로 옮겨 모으기 창을 엽니다 */
     if (q && q.get('go') === 'pool') { var pp = q.get('p') || ''; try { history.replaceState(null, '', location.pathname); } catch (e) {} var psp = spaces().filter(function (x) { return x.kind === 'fam' && x.led === pp; })[0]; if (psp) { S.poolOpen = true; setSpace('fam', psp.id); } return; }
     /* 홈 화면 위젯(2026-11-25): ?add=income → 수입 기록 창, ?go=give → 주고받은 돈 */
+    /* 살림 전체 보기 · 대상별 돌봄 비용(2026-11-28 — /datasmith-who.js): ?go=salim → 살림 대시보드, ?go=who&t=대상[&add=1] → 그 대상의 이번 달 지출 목록(또는 지출 기록 창에 대상을 골라 둠) */
+    if (q && q.get('go') === 'salim') { try { history.replaceState(null, '', location.pathname); } catch (e) {} if (S.sp !== 'me') setSpace('me'); tabOn('dash'); return go('dash'); }
+    if (q && q.get('go') === 'who') { var wk = String(q.get('t') || ''), wadd = q.get('add') === '1'; try { history.replaceState(null, '', location.pathname); } catch (e) {} if (S.sp !== 'me') setSpace('me'); tabOn('dash'); go('dash');
+      if (!/^(home|(pet|baby|parent):[A-Za-z0-9_-]{1,80})$/.test(wk)) return;
+      if (wadd) { formBook('expense'); return setTimeout(function () { try { DS_WHO.pickSet(wk, true); } catch (e) {} }, 30); }
+      return setTimeout(function () { whoSheet(wk); }, 60); }
     if (q && q.get('go') === 'give') { try { history.replaceState(null, '', location.pathname); } catch (e) {} if (S.sp !== 'me') setSpace('me'); S.giveType = '전체'; return go('give'); }
     if (q && (q.get('add') === 'expense' || q.get('add') === 'income' || q.get('add') === 'oneline' || q.get('add') === 'voice')) { var ak = q.get('add'); try { history.replaceState(null, '', location.pathname); } catch (e) {}
       if (ak === 'expense' || ak === 'income') return formBook(ak);
@@ -5250,7 +5293,7 @@
   function qaHandoff() {
     /* 다른 화면의 한 줄 기록이 「장부에서 할 일」을 글로 넘긴 경우(ds.qa.cmd, 2분) — 장부가 그 글을 알아듣고 화면 · 창을 엽니다 */
     var cm = null; try { cm = JSON.parse(localStorage.getItem('ds.qa.cmd') || 'null'); localStorage.removeItem('ds.qa.cmd'); } catch (e) {}
-    if (cm && cm.t && Date.now() - (+cm.at || 0) < 120000 && window.DS_LOCAL_CMD) { setTimeout(function () { try { window.DS_LOCAL_CMD(String(cm.t), false); } catch (e) {} }, 80); return; }
+    if (cm && cm.t && Date.now() - (+cm.at || 0) < 120000 && window.DS_LOCAL_CMD) { setTimeout(function () { try { window.DS_LOCAL_CMD(String(cm.t), false); } catch (e) {} if (cm.who && window.DS_WHO) setTimeout(function () { try { DS_WHO.pickSet(String(cm.who), true); } catch (e2) {} }, 120); }, 80); return; }   /* cm.who: 부모님 화면 진료비 → 그 부모님(2026-11-28) */
     var q = null; try { q = JSON.parse(localStorage.getItem('ds.qa') || 'null'); } catch (e) {}
     if (!q || Date.now() - (+q.at || 0) > 120000 || ['asset', 'envelope', 'business', 'project', 'memo', 'cal'].indexOf(q.svc) < 0) return;
     try { localStorage.removeItem('ds.qa'); } catch (e) {}
@@ -5357,7 +5400,7 @@
         }
         var savedG = '', savedId = '';
         if ($('ipOn') && $('ipOn').checked && $('ipBox').getAttribute('data-off') !== '1' && btn.getAttribute('data-kind') === 'expense') { var nI = await ipSave(a, d, val('fCat'), val('fMemo'), bkTo, bkMv); note = nI.n + '개월 할부로 저장했습니다 · ' + (nI.now ? '지난 회차 ' + nI.now + '건은 바로, ' : '') + '나머지는 결제일에 살림에 기록합니다'; savedG = nI.g; }
-        else { var ex0 = $('fPay') ? payOf() : {}; if (btn.getAttribute('data-from-asset')) ex0.fromAsset = btn.getAttribute('data-from-asset'); var cu = btn.getAttribute('data-kind') === 'expense' && btn.getAttribute('data-cashuse') === '1' ? surCash() : null; if (cu) ex0.cashFrom = cu.id; var rw0 = await addBook(btn.getAttribute('data-kind'), d, a, val('fCat'), val('fMemo'), ex0); savedId = rw0 && rw0.id;
+        else { var ex0 = $('fPay') ? payOf() : {}; if (btn.getAttribute('data-from-asset')) ex0.fromAsset = btn.getAttribute('data-from-asset'); var cu = btn.getAttribute('data-kind') === 'expense' && btn.getAttribute('data-cashuse') === '1' ? surCash() : null; if (cu) ex0.cashFrom = cu.id; var rw0 = await addBook(btn.getAttribute('data-kind'), d, a, val('fCat'), val('fMemo'), ex0); savedId = rw0 && rw0.id; try { var pw0 = window.DS_WHO ? DS_WHO.picked() : null; if (savedId && pw0 && pw0.k) DS_WHO.set(savedId, pw0.k); } catch (eW) {}
           if (cu && savedId) { try { await cashMove(cu.id, -a); note = note + ' · 「' + cu.name + '」에서 ' + W(a) + '을 뺐습니다'; } catch (eC) { note = note + ' · 「' + cu.name + '」에서는 빼지 못했습니다'; } } }
         if ($('fPay')) { try { localStorage.setItem('semteo.pay.last', val('fPay')); } catch (e) {} }
         if (bkTo.length) {
@@ -5570,6 +5613,8 @@
     if (b.hasAttribute('data-mym')) { var dm = new Date(+S.mym.slice(0, 4), +S.mym.slice(5, 7) - 1 + +b.getAttribute('data-mym'), 1); S.mym = dk(dm).slice(0, 7); return render(); }
     if (b.hasAttribute('data-mgo')) { var mg = b.getAttribute('data-mgo'), spx = { book: 'me', fixed: 'me', asset: 'me', people: 'fam', give: 'fam', biz: 'store', cats: 'store', staff: 'store' }[mg]; closeSheet(); if (S.sp !== spx) setSpace(spx); if (setGo(mg)) return; S.mtab = mg; tabOn('manage'); return go('manage'); }
     if (b.hasAttribute('data-ebook')) return editBook(b.getAttribute('data-ebook'));
+    if (b.hasAttribute('data-whosh')) return whoSheet(b.getAttribute('data-whosh'));
+    if (b.hasAttribute('data-whoadd')) { var wa = b.getAttribute('data-whoadd'); closeSheet(); formBook('expense'); return setTimeout(function () { try { DS_WHO.pickSet(wa, true); } catch (e) {} }, 30); }
     if (b.hasAttribute('data-efixed')) return editFixed(b.getAttribute('data-efixed'));
     if (b.hasAttribute('data-newfixed')) return editFixed(null, b.getAttribute('data-newfixed'));
     if (b.hasAttribute('data-easset')) return editAsset(b.getAttribute('data-easset'));

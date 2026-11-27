@@ -17,7 +17,7 @@
         if (!r) { load(['book']); throw new Error('고치던 기록을 찾지 못했습니다. 목록을 새로 불러왔으니 다시 열어 고쳐 주시길 바랍니다'); }
         if (!a) throw new Error('금액을 숫자로 입력해 주시길 바랍니다'); if (!okDate(d)) throw new Error('날짜를 선택해 주시길 바랍니다');
         var nv = Object.assign({}, r, { amount: a, date: d, category: val('fCat'), updatedAt: now }); var mm = val('fMemo').slice(0, 80); if (mm) nv.memo = mm; else delete nv.memo; var py = payOf(); if (py.pay) nv.pay = py.pay; else delete nv.pay; if (py.payFrom) nv.payFrom = py.payFrom; else delete nv.payFrom; if (py.cardKind) nv.cardKind = py.cardKind; else delete nv.cardKind;
-        await syncOp('book', r.id, nv); Object.assign(r, nv); if (!mm) delete r.memo; if (!nv.pay) delete r.pay; if (!nv.payFrom) delete r.payFrom; await shareFollow(r.id, r, false);
+        await syncOp('book', r.id, nv); try { var pw = window.DS_WHO && DS_WHO.picked(); if (pw && pw.touched) DS_WHO.set(r.id, pw.k); } catch (eW) {} Object.assign(r, nv); if (!mm) delete r.memo; if (!nv.pay) delete r.pay; if (!nv.payFrom) delete r.payFrom; await shareFollow(r.id, r, false);
       } else if (kind === 'fixed' || kind === 'asset') {
         var old0 = S.edit ? X.assets.filter(function (x) { return x.id === S.edit; })[0] : null, nm = val('fName');
         if (!nm) throw new Error('이름을 입력해 주시길 바랍니다');

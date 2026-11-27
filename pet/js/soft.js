@@ -132,6 +132,7 @@ window.PetSoft = (function () {
         : `<span class="sf-state ${st.tone}">${ic(st.icon)}<span><b>${st.why ? esc(st.why) : st.label}</b></span></span>`}</div>
   </section>
   ${safe(todo, '')}
+  ${safe(() => (window.DS_WHO && S.activePetId) ? window.DS_WHO.costCard('pet:' + S.activePetId) : '', '')}
   <div class="sf-rows">
     ${row('data-act="route" data-v="food"', 'bowl', 'c1', '밥·간식', feedN, '번', pct(feedN, feed7), ts.kcal != null ? '오늘 ' + ts.kcal + 'kcal · 최근 7일 ' + sum7(feed7) + '번' : '최근 7일 ' + sum7(feed7) + '번')}
     ${row('data-act="route" data-v="water"', 'drop', 'c2', '물', ts.has ? wMl : 0, 'ml', ts.goal ? Math.max(wMl > 0 ? 6 : 0, Math.min(100, wPct)) : pct(wMl, w7), ts.goal ? '하루 목표 ' + ts.goal + 'ml 가운데 ' + wPct + '%' : '물 목표를 정하면 얼마나 마셨는지 함께 보여 드립니다')}

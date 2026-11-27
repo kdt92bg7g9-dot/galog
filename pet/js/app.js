@@ -975,7 +975,7 @@ function logSheet(preset) {
   const edit = p.edit || null;
   sheetType = p.type || (edit ? edit.type : '사료');
   /* 양 · 단위는 같은 종류로 마지막에 준 것부터(2026-11-28 — 약 「1」이 사료 양으로 들어가던 문제), 없으면 마지막 기록 */
-  const logsT = S.logs.slice().sort((a, b) => new Date(b.ts) - new Date(a.ts)), lastLog = logsT.find(l => (l.type || '사료') === sheetType && l.amount != null) || logsT[0];
+  const nowL = Date.now() + 60000, logsT = S.logs.filter(l => !(new Date(l.ts) > nowL)).sort((a, b) => new Date(b.ts) - new Date(a.ts)), lastLog = logsT.find(l => (l.type || '사료') === sheetType && l.amount != null) || logsT[0];
   const amt = p.amount != null ? p.amount : (edit ? edit.amount : (lastLog ? lastLog.amount : 40));
   const unit = p.unit || (edit ? edit.unit : (lastLog ? lastLog.unit : 'g'));
   const nm = p.name || (edit ? edit.name : '');
@@ -1061,8 +1061,9 @@ function logSheet(preset) {
 /* 급여 기록 창 — 「최근 준 ○○」(2026-11-23 대표 지적 「최근 급여한 간식 목록이 없네」): 고른 종류의 최근 기록 이름을 8개까지, 종류를 바꾸면 함께 바뀜 */
 function recentFeedHtml(type) {
   const seen = {}, list = [];
+  const nowT = Date.now() + 60000;
   (S.logs || []).slice().sort((a, b) => new Date(b.ts) - new Date(a.ts)).forEach(l => {
-    if ((l.type || '사료') !== type || !l.name) return;
+    if ((l.type || '사료') !== type || !l.name || new Date(l.ts) > nowT) return;   /* 앞으로의 시각으로 적은 기록은 「최근에 준」에서 뺌(2026-11-28) */
     const k = String(l.name).trim(); if (seen[k] || list.length >= 8) return; seen[k] = 1; list.push(l);
   });
   /* 등록한 사료 · 간식(2026-11-24): 아직 준 적 없는 것도 바로 고르게 — 같은 종류만, 이미 최근 목록에 있는 이름은 뺌 */

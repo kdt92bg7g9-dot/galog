@@ -154,6 +154,7 @@
     if (r.error) throw r.error;
     if (r.data && r.data.conflicts && r.data.conflicts.length) throw new Error('살림에 같은 기록이 있어 남기지 않았습니다');
     var rev = 0; try { rev = r.data.entries['book/' + id].revision || 0; } catch (e) {}
+    try { if (o.who && window.DS_WHO) DS_WHO.set(id, o.who); } catch (e) {}   /* 누구를 위한 지출(2026-11-28 — 이 기기에만) */
     return { href: '/ledger/', undo: async function () { var u = await AS.rpc('sync_account_changes', { ops: [{ collection: 'book', id: id, value: null, deleted: true, base: rev, change_id: uuid() }] }); if (u.error) throw u.error; if (u.data && u.data.conflicts && u.data.conflicts.length) throw new Error('살림에서 이미 바뀌어 되돌리지 못했습니다. 살림에서 직접 삭제해 주시길 바랍니다'); } };
   }
   /* 캘린더 일정 하나 */

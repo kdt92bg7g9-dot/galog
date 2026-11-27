@@ -212,7 +212,7 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
             if (/^(?:간식|사료|밥|습식|캔|영양제|수제|간식\s*기록|사료\s*기록|기록|기록\s*해\s*줘?)$/.test(fname)) fname = '';   /* 「리즈 간식」처럼 종류만 말하면 이름 칸은 비우고 최근에 준 간식을 바로 고르게(2026-11-27 대표) */
             /* 종류(2026-11-27 대표 「리즈 밥인데 왜 간식이 선택되는지」): 말한 낱말 → 같은 이름으로 준 내 지난 기록 · 등록한 사료의 종류 → 이름이 있으면 간식, 없으면 사료 */
             var ftype = /영양제|유산균|오메가/.test(fq) ? '영양제' : /캔|습식|파우치/.test(fq) ? '습식' : /수제|직접\s*만/.test(fq) ? '수제' : /간식|츄르|트릿|져키|육포|개껌|껌|덴탈|과자|비스킷/.test(fq) ? '간식' : /사료|밥|식사|끼니/.test(fq) ? '사료' : '';
-            var logs0 = []; try { logs0 = ((st && st.logs) || []).slice().sort(function (x, y) { return new Date(y.ts) - new Date(x.ts); }); } catch (e) {}
+            var logs0 = []; try { var nowF = Date.now() + 60000; logs0 = ((st && st.logs) || []).filter(function (x) { return !(new Date(x.ts) > nowF); }).sort(function (x, y) { return new Date(y.ts) - new Date(x.ts); }); } catch (e) {}
             if (!ftype && fname) {
               var hl = logs0.filter(function (l) { return l && l.name && String(l.name).trim() === fname; })[0];
               if (hl) ftype = hl.type || '사료';

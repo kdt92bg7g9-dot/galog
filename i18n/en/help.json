@@ -1546,5 +1546,17 @@
  "누르면 아이 · 부모님 · 반려동물 일정이 날짜순으로 펼쳐집니다.": "Tap to open kid, parent and pet appointments by date.",
  "등록한 프로필만 고를 수 있습니다. 프로필이 없으면 먼저 추가합니다.": "Only saved profiles can be chosen. If there are none, add one first.",
  "「오늘」에서 「우리 가족」 칸을 누릅니다.": "On Today, tap the “Our family” tile.",
- "누르면 연결한 가족과 함께 쓰는 기록이 펼쳐집니다.": "Tap to open your connected family and shared records."
+ "누르면 연결한 가족과 함께 쓰는 기록이 펼쳐집니다.": "Tap to open your connected family and shared records.",
+ "「누구를 위한 지출」은 2026년 12월 16일부터 쓸 수 있습니다.": "\"Who is this spending for\" is available from December 16, 2026.",
+ "누구를 위한 지출": "Who is this spending for",
+ "살림 지출에 반려동물 · 아이 · 부모님 · 우리 집 가운데 대상을 고르면 대상별 이번 달 돌봄 비용으로 모이고, 각 돌봄 화면에 「이번 달 ○○에게 쓴 돈」이 보입니다. 고른 대상은 이 기기에만 저장합니다.": "When you choose a person for Household spending — a pet, child, parent or the household — it is grouped into this month's care costs by person, and each care screen shows \"Spent on … this month\". Your choice is saved on this device only.",
+ "반려동물 · 아이 · 부모님에게 이번 달 얼마를 썼는지 따로 보고 싶을 때 씁니다.": "Use it when you want to see separately how much you spent this month on a pet, child or parent.",
+ "금액과 메모를 입력합니다. 메모에 돌봄 대상의 이름이 있으면 그 대상을 미리 골라 둡니다.": "Enter the amount and a memo. If the memo contains the name of someone you care for, that person is selected in advance.",
+ "「누구를 위한 지출입니까?」에서 대상을 확인하거나 바꿉니다. 한 번 더 누르면 고르지 않은 상태가 됩니다.": "Check or change the person under \"Who is this spending for?\". Tap it again to clear the selection.",
+ "누구를 위한 지출(선택)": "Who is this spending for (optional)",
+ "반려동물 · 아이 · 부모님은 각 돌봄 화면에 등록한 이름으로 보입니다. 「우리 집」은 집안 공동 지출입니다. 이 기기에만 저장하며 서버 · 함께 쓰는 사람에게는 보내지 않습니다.": "Pets, children and parents appear with the names you registered on each care screen. \"Household\" is shared household spending. Saved on this device only and never sent to the server or to people you share with.",
+ "다른 기기에서 대상이 안 보입니다": "The person doesn't show on another device",
+ "고른 대상은 그 기기에만 저장됩니다. 다른 기기에서는 지출 줄을 눌러 다시 고를 수 있습니다.": "Your choice is saved only on that device. On another device, tap the spending row to choose again.",
+ "대상 목록에 아이가 없습니다": "My child isn't in the list",
+ "반려동물 · 육아 · 부모님 화면을 이 기기에서 한 번 열면 목록에 나타납니다.": "Open the Pets, Childcare or Parents screen once on this device and they will appear in the list."
 }

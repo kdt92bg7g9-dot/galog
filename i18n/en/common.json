@@ -7251,5 +7251,21 @@
  "부모님 · 병원 일정": "Parent · Clinic appointment",
  "<p class=\"note\">등록한 프로필만 고를 수 있습니다. 새 가족은 「오늘」 맨 위 「추가」에서 등록합니다.</p>": "<p class=\"note\">Only saved profiles can be chosen. Add new family members from “Add” at the top of Today.</p>",
  "<div class=\"fld\"><span>누구</span><b style=\"font-size:16px\">": "<div class=\"fld\"><span>Who</span><b style=\"font-size:16px\">",
- "<button type=\"button\" class=\"btn ghost\" data-fam-add=\"1\">+ 일정 추가</button><p class=\"note\">일정은 등록한 프로필 화면에서 기록 · 고칩니다. 줄을 누르면 그 화면으로 갑니다.</p>": "<button type=\"button\" class=\"btn ghost\" data-fam-add=\"1\">+ Add appointment</button><p class=\"note\">Appointments are recorded and edited on each profile's screen. Tap a row to go there.</p>"
+ "<button type=\"button\" class=\"btn ghost\" data-fam-add=\"1\">+ 일정 추가</button><p class=\"note\">일정은 등록한 프로필 화면에서 기록 · 고칩니다. 줄을 누르면 그 화면으로 갑니다.</p>": "<button type=\"button\" class=\"btn ghost\" data-fam-add=\"1\">+ Add appointment</button><p class=\"note\">Appointments are recorded and edited on each profile's screen. Tap a row to go there.</p>",
+ "살림 전체 보기": "View all of Household",
+ "수입 · 지출 · 고정비 · 자산": "Income · Spending · Fixed costs · Assets",
+ "우리 집": "Household",
+ "><span class=\"dsw-l\">누구를 위한 지출입니까? <small>(선택)</small></span>": "><span class=\"dsw-l\">Who is this spending for? <small>(optional)</small></span>",
+ "<div class=\"dsw-chips\" role=\"group\" aria-label=\"누구를 위한 지출\">": "<div class=\"dsw-chips\" role=\"group\" aria-label=\"Who this spending is for\">",
+ "\"><small class=\"dsw-h\">이 기기에만 저장합니다 · 돌봄 화면에 대상별 비용으로 모입니다</small></div>": "\"><small class=\"dsw-h\">Saved on this device only · Collected as costs per person on your care screens</small></div>",
+ "대상을 고르지 않은 돌봄 지출": "Care spending without a person selected",
+ "<div class=\"dsw-card\" data-ds-new=\"2026-11-28\" data-fold-label=\"돌봄 비용\" style=\"--c:": "<div class=\"dsw-card\" data-ds-new=\"2026-11-28\" data-fold-label=\"Care costs\" style=\"--c:",
+ "<span class=\"dsw-tx\"><small>이번 달 ": "<span class=\"dsw-tx\"><small>Spent this month on ",
+ " 쓴 돈</small><b>": "</small><b>",
+ "<span class=\"dsw-e\">살림에 지출을 기록할 때 「": "<span class=\"dsw-e\">When you record spending in Household, choose \"",
+ "대상": "them",
+ "」을 고르면 여기에 모입니다.</span>": "\" and it will appear here.</span>",
+ "\">＋ 지출 기록</a></div>": "\">＋ Record spending</a></div>",
+ "이번 달 ": "Spent on ",
+ "에게 쓴 돈": " this month"
 }

@@ -98,7 +98,7 @@
         }
         var savedG = '', savedId = '';
         if ($('ipOn') && $('ipOn').checked && $('ipBox').getAttribute('data-off') !== '1' && btn.getAttribute('data-kind') === 'expense') { var nI = await ipSave(a, d, val('fCat'), val('fMemo'), bkTo, bkMv); note = nI.n + '개월 할부로 저장했습니다 · ' + (nI.now ? '지난 회차 ' + nI.now + '건은 바로, ' : '') + '나머지는 결제일에 살림에 기록합니다'; savedG = nI.g; }
-        else { var ex0 = $('fPay') ? payOf() : {}; if (btn.getAttribute('data-from-asset')) ex0.fromAsset = btn.getAttribute('data-from-asset'); var cu = btn.getAttribute('data-kind') === 'expense' && btn.getAttribute('data-cashuse') === '1' ? surCash() : null; if (cu) ex0.cashFrom = cu.id; var rw0 = await addBook(btn.getAttribute('data-kind'), d, a, val('fCat'), val('fMemo'), ex0); savedId = rw0 && rw0.id;
+        else { var ex0 = $('fPay') ? payOf() : {}; if (btn.getAttribute('data-from-asset')) ex0.fromAsset = btn.getAttribute('data-from-asset'); var cu = btn.getAttribute('data-kind') === 'expense' && btn.getAttribute('data-cashuse') === '1' ? surCash() : null; if (cu) ex0.cashFrom = cu.id; var rw0 = await addBook(btn.getAttribute('data-kind'), d, a, val('fCat'), val('fMemo'), ex0); savedId = rw0 && rw0.id; try { var pw0 = window.DS_WHO ? DS_WHO.picked() : null; if (savedId && pw0 && pw0.k) DS_WHO.set(savedId, pw0.k); } catch (eW) {}
           if (cu && savedId) { try { await cashMove(cu.id, -a); note = note + ' · 「' + cu.name + '」에서 ' + W(a) + '을 뺐습니다'; } catch (eC) { note = note + ' · 「' + cu.name + '」에서는 빼지 못했습니다'; } } }
         if ($('fPay')) { try { localStorage.setItem('semteo.pay.last', val('fPay')); } catch (e) {} }
         if (bkTo.length) {

@@ -84,7 +84,7 @@ window.PetChain = (function () {
     var R = {}; rowsOf(flow).forEach(function (r) { R[r.k] = r; });
     var nm = pet(), T = [], calDay = '';
     if (picks.cal) { calDay = ctx.calDay || picks.cal._day || ''; }
-    if (picks.ledger) { var amt = ctx.amount || D.num(picks.ledger.amt); T.push({ k: 'ledger', ic: '장', color: '#A8432F', label: '살림 지출 ' + D.won(amt), go: function () { return D.ledger({ date: ctx.date, amount: amt, cat: 'pet', memo: ctx.memo, pay: picks.ledger.pay }); } }); }
+    if (picks.ledger) { var amt = ctx.amount || D.num(picks.ledger.amt); T.push({ k: 'ledger', ic: '장', color: '#A8432F', label: '살림 지출 ' + D.won(amt), go: function () { return D.ledger({ date: ctx.date, amount: amt, cat: 'pet', memo: ctx.memo, pay: picks.ledger.pay, who: (typeof S !== 'undefined' && S && S.activePetId) ? 'pet:' + S.activePetId : '' }); } }); }
     if (picks.cal && calDay) { var title = nm + ' ' + (ctx.calTitle || '병원 예약'); T.push({ k: 'cal', ic: '캘', color: '#6B7A3A', label: '캘린더 ' + D.mdLabel(calDay), go: function () { return D.calendar({ day: calDay, title: title }); } }); }
     if (picks.med) {
       var mv = picks.med; T.push({ k: 'med', ic: '약', color: '#3C5A73', label: '투약 알림 · ' + String(mv.name).slice(0, 20), go: function () {

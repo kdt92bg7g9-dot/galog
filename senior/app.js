@@ -192,7 +192,7 @@
       { n: '혈당', v: sg ? sg.mg + '' : '-', i: 'drop', c: C.sugar, attrs: 'data-f="num"' },
       { n: '방문', v: td.filter(function (e) { return e.type === 'visit'; }).length + '회', i: 'home', c: C.visit, attrs: 'data-f="visit"' }]) : '';
     var tl = window.GR ? GR.tl(td.slice().sort(function (a, b) { return b.t - a.t; }).slice(0, 12).map(function (e) { return { t: tm(e.t), ms: e.t, i: TYPES[e.type][1], c: C[e.type], title: TYPES[e.type][0] + ' · ' + evText(e), sub: '', dur: 0, attrs: 'data-ev="' + esc(e.id) + '"' }; })) : '';
-    return qlCard() + quickBtns() + backupCard() + clinicCard() + medCard(p)
+    return qlCard() + quickBtns() + backupCard() + clinicCard() + (window.DS_WHO && p && p.id ? DS_WHO.costCard('parent:' + p.id) : '') + medCard(p)
       + (window.GR ? GR.card('오늘 · ' + dl(TODAY), '기록 ' + td.length + '건', sm + (td.length ? tl : '<span class="sub" style="padding:4px 2px">아직 오늘 기록이 없습니다. 위 단추로 기록하시길 바랍니다.</span>')) : '');
   }
   function row(e) { return '<button type="button" class="bb-row sn-row" data-ev="' + esc(e.id) + '"><span class="ic" aria-hidden="true" style="color:' + C[e.type] + '">' + ic(e.type, 18) + '</span><span class="t"><b>' + TYPES[e.type][0] + '</b><span>' + esc(evText(e)) + '</span></span><span class="tm">' + tm(e.t) + '</span></button>'; }
@@ -317,7 +317,7 @@
     else toast(prev ? '수정했습니다' : '저장했습니다');
   }
   /* 살림(장부)으로: 진료비 금액만 한 줄로 넘김 — 장부가 입력 창을 열고, 저장은 이용자가 확인 */
-  function goLedger(o, ref) { try { localStorage.setItem('ds.qa.cmd', JSON.stringify({ t: '병원비 ' + won(o.cost) + '원', at: Date.now() })); } catch (e) {} if (ref) { ref.sentAt = Date.now(); save(); } location.href = '/ledger/'; }
+  function goLedger(o, ref) { try { var wp = o && o.p ? { id: o.p } : who(); localStorage.setItem('ds.qa.cmd', JSON.stringify({ t: '병원비 ' + won(o.cost) + '원', at: Date.now(), who: wp && wp.id ? 'parent:' + wp.id : '' })); } catch (e) {} if (ref) { ref.sentAt = Date.now(); save(); } location.href = '/ledger/'; }
   function doDel() {
     var id = S.edit && S.edit.id; if (!id) return;
     var b = document.querySelector('#sheet [data-del]');
@@ -385,7 +385,7 @@
   }
   function sheetSvc() {   /* 2026-11-27 대표 「메뉴 디자인 통일」: 살림 · 육아 · 반려동물 화면과 같은 차례 · 같은 모양 */
     var L = [['/pet/', '반려동물', '건강 · 산책 · 투약 기록', 'pet'], ['/baby/', '육아', '아기 · 예비 엄마 기록', 'baby'], ['', '부모님', '지금 보고 있는 화면', 'senior'], ['/ledger/', '살림', '돌봄 비용 · 수입 · 지출 · 일정', 'asset']];
-    openSheet('어디로 가시겠습니까?', (window.GR && GR.svc ? '<a class="opt gsw-glance" href="/ledger/?go=glance" style="text-decoration:none;color:inherit">' + GR.svc('glance', '오늘', '돌봄 소식 · 할 일 · 건강 수첩', false) + '</a>' : '') + L.map(function (x) {
+    openSheet('어디로 가시겠습니까?', (window.GR && GR.svc ? '<a class="opt gsw-glance" href="/ledger/?go=glance" style="text-decoration:none;color:inherit">' + GR.svc('glance', '오늘', '돌봄 소식 · 할 일 · 건강 수첩', false) + '</a>' : '') + L.filter(function (x) { return !(x[3] === 'asset' && window.DS_WHO && DS_WHO.salimHidden()); }).map(function (x) {
       var inner = window.GR && GR.svc ? GR.svc(x[3], x[1], x[2], !x[0]) : '<span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16.5px">' + x[1] + '</b><span class="sub">' + x[2] + '</span></span>';
       return x[0] ? '<a class="opt" href="' + x[0] + '" style="text-decoration:none;color:inherit">' + inner + '</a>' : '<div class="opt on">' + inner + '</div>';
     }).join(''));

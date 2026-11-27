@@ -295,6 +295,12 @@
     /* 함께 모으기 알림(sql/1243): /ledger/?go=pool&p=장부 번호 — 그 공간으로 옮겨 모으기 창을 엽니다 */
     if (q && q.get('go') === 'pool') { var pp = q.get('p') || ''; try { history.replaceState(null, '', location.pathname); } catch (e) {} var psp = spaces().filter(function (x) { return x.kind === 'fam' && x.led === pp; })[0]; if (psp) { S.poolOpen = true; setSpace('fam', psp.id); } return; }
     /* 홈 화면 위젯(2026-11-25): ?add=income → 수입 기록 창, ?go=give → 주고받은 돈 */
+    /* 살림 전체 보기 · 대상별 돌봄 비용(2026-11-28 — /datasmith-who.js): ?go=salim → 살림 대시보드, ?go=who&t=대상[&add=1] → 그 대상의 이번 달 지출 목록(또는 지출 기록 창에 대상을 골라 둠) */
+    if (q && q.get('go') === 'salim') { try { history.replaceState(null, '', location.pathname); } catch (e) {} if (S.sp !== 'me') setSpace('me'); tabOn('dash'); return go('dash'); }
+    if (q && q.get('go') === 'who') { var wk = String(q.get('t') || ''), wadd = q.get('add') === '1'; try { history.replaceState(null, '', location.pathname); } catch (e) {} if (S.sp !== 'me') setSpace('me'); tabOn('dash'); go('dash');
+      if (!/^(home|(pet|baby|parent):[A-Za-z0-9_-]{1,80})$/.test(wk)) return;
+      if (wadd) { formBook('expense'); return setTimeout(function () { try { DS_WHO.pickSet(wk, true); } catch (e) {} }, 30); }
+      return setTimeout(function () { whoSheet(wk); }, 60); }
     if (q && q.get('go') === 'give') { try { history.replaceState(null, '', location.pathname); } catch (e) {} if (S.sp !== 'me') setSpace('me'); S.giveType = '전체'; return go('give'); }
     if (q && (q.get('add') === 'expense' || q.get('add') === 'income' || q.get('add') === 'oneline' || q.get('add') === 'voice')) { var ak = q.get('add'); try { history.replaceState(null, '', location.pathname); } catch (e) {}
       if (ak === 'expense' || ak === 'income') return formBook(ak);
@@ -348,7 +354,7 @@
   function qaHandoff() {
     /* 다른 화면의 한 줄 기록이 「장부에서 할 일」을 글로 넘긴 경우(ds.qa.cmd, 2분) — 장부가 그 글을 알아듣고 화면 · 창을 엽니다 */
     var cm = null; try { cm = JSON.parse(localStorage.getItem('ds.qa.cmd') || 'null'); localStorage.removeItem('ds.qa.cmd'); } catch (e) {}
-    if (cm && cm.t && Date.now() - (+cm.at || 0) < 120000 && window.DS_LOCAL_CMD) { setTimeout(function () { try { window.DS_LOCAL_CMD(String(cm.t), false); } catch (e) {} }, 80); return; }
+    if (cm && cm.t && Date.now() - (+cm.at || 0) < 120000 && window.DS_LOCAL_CMD) { setTimeout(function () { try { window.DS_LOCAL_CMD(String(cm.t), false); } catch (e) {} if (cm.who && window.DS_WHO) setTimeout(function () { try { DS_WHO.pickSet(String(cm.who), true); } catch (e2) {} }, 120); }, 80); return; }   /* cm.who: 부모님 화면 진료비 → 그 부모님(2026-11-28) */
     var q = null; try { q = JSON.parse(localStorage.getItem('ds.qa') || 'null'); } catch (e) {}
     if (!q || Date.now() - (+q.at || 0) > 120000 || ['asset', 'envelope', 'business', 'project', 'memo', 'cal'].indexOf(q.svc) < 0) return;
     try { localStorage.removeItem('ds.qa'); } catch (e) {}

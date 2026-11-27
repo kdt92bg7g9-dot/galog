@@ -1,3 +1,7 @@
+## v3.53.563 — Connecting Household and care (2026-11-28)
+
+- From December 16, you can choose a pet, child or parent for Household spending and see on each care screen how much you spent on them this month.
+
 ## v3.53.562 — Today at a glance (2026-11-28)
 
 - To-dos, upcoming events, calendar, family health book, care costs and family are now tiles. Tap a tile to see details right below it.

@@ -2973,5 +2973,15 @@
  "예정된 접종 · 진료 없음": "No upcoming vaccinations or visits",
  "이번 달 · 지출 ": "This month · spent ",
  "함께 쓰기 · 가족 이야기": "Sharing · family stories",
- "가족을 초대해 함께 기록": "Invite family to record together"
+ "가족을 초대해 함께 기록": "Invite family to record together",
+ "<div class=\"card\" data-ds-new=\"2026-11-28\" data-fold-label=\"돌봄 비용\" style=\"gap:10px\"><div class=\"row\"><b style=\"font-size:15px\">": "<div class=\"card\" data-ds-new=\"2026-11-28\" data-fold-label=\"Care costs\" style=\"gap:10px\"><div class=\"row\"><b style=\"font-size:15px\">",
+ " 돌봄 비용</b><span class=\"sub\">대상별</span></div>": " care costs</b><span class=\"sub\">By person</span></div>",
+ "<span class=\"sub\">지출을 기록할 때 「누구를 위한 지출」을 고르면 반려동물 · 아이 · 부모님별로 모입니다.</span><button type=\"button\" class=\"pill\" data-form=\"book:expense\" style=\"align-self:flex-start\">＋ 지출 기록</button>": "<span class=\"sub\">Choose \"Who is this spending for\" when you record spending, and it will be grouped by pet, child and parent.</span><button type=\"button\" class=\"pill\" data-form=\"book:expense\" style=\"align-self:flex-start\">＋ Record spending</button>",
+ "대상을 고르지 않은 돌봄 지출": "Care spending without a person selected",
+ "건 · 줄을 누르면 고치거나 대상을 바꿀 수 있습니다.": " entries · Tap a row to edit it or change the person.",
+ "반려동물 · 육아 · 의료·건강 분류에서 대상을 고르지 않은 지출입니다. 줄을 눌러 대상을 고를 수 있습니다.": "Spending in the Pets, Childcare and Medical · Health categories with no person selected. Tap a row to choose one.",
+ "<span class=\"sub\">이번 달 기록이 없습니다.</span>": "<span class=\"sub\">No records this month.</span>",
+ " 지출 기록</button>": " spending</button>",
+ "<div class=\"card gl-cost\" data-ds-new=\"2026-11-28\"><button type=\"button\" class=\"row\" data-sp=\"me\" style=\"all:unset;display:flex;align-items:center;justify-content:space-between;cursor:pointer\"><b style=\"font-size:15px\">살림 · 이번 달 돌봄 비용</b><span class=\"go\" aria-hidden=\"true\">›</span></button>": "<div class=\"card gl-cost\" data-ds-new=\"2026-11-28\"><button type=\"button\" class=\"row\" data-sp=\"me\" style=\"all:unset;display:flex;align-items:center;justify-content:space-between;cursor:pointer\"><b style=\"font-size:15px\">Household · Care costs this month</b><span class=\"go\" aria-hidden=\"true\">›</span></button>",
+ "<div class=\"card\" data-ds-new=\"2026-11-28\" data-fold-label=\"돌봄 비용\" data-no-fold style=\"gap:10px\"><div class=\"row\"><b style=\"font-size:15px\">": "<div class=\"card\" data-ds-new=\"2026-11-28\" data-fold-label=\"Care costs\" data-no-fold style=\"gap:10px\"><div class=\"row\"><b style=\"font-size:15px\">"
 }

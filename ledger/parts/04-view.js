@@ -67,6 +67,31 @@
       + '<div class="hero-cs">' + (cur ? cell('오늘', W(td), '', ' data-mgo="book"') : cell('기록', n + '줄', '', ' data-mgo="book"'))
       + cell('수입', W(inc), 'pos', ' data-mgo="book"') + cell('남은 돈', W(left), left < 0 ? 'neg' : '', ' data-mgo="book"') + '</div></div>';
   }
+  /* 살림을 이미 쓰는 회원인지(기록 10건 이상 · 자산 · 고정비 · 사업 공간) — 이 기기에 남겨 다른 화면의 서비스 바꾸기 창이 살림 줄을 그대로 보이게(DS_WHO.salimUsed) */
+  function salimMark() {
+    try { if (!window.DS_WHO) return true; if (DS_WHO.salimUsed()) return true;
+      var n = X.book.filter(function (r) { return r && (r.kind === 'expense' || r.kind === 'income'); }).length;
+      if (n >= 10 || (X.assets || []).length > 0 || bizOn()) { DS_WHO.salimUsed(true); return true; } } catch (e) {}
+    return false;
+  }
+  /* 「이번 달 돌봄 비용 · 대상별」 카드(2026-11-28): 대상마다 막대 · 금액, 누르면 그 대상의 이번 달 지출 목록 */
+  function whoCard() {
+    var s; try { s = DS_WHO.publish(X.book); } catch (e) { return ''; }
+    var tot = Object.keys(s.by).reduce(function (t, k) { return t + s.by[k]; }, 0) + s.un;
+    return '<div class="card" data-ds-new="2026-11-28" data-fold-label="돌봄 비용" data-no-fold style="gap:10px"><div class="row"><b style="font-size:15px">' + mLabel(YM) + ' 돌봄 비용</b><span class="sub">대상별</span></div>'
+      + (tot ? '<b style="font-size:24px;letter-spacing:-.02em">' + W(tot) + '</b>' + DS_WHO.bars(s)
+        : '<span class="sub">지출을 기록할 때 「누구를 위한 지출」을 고르면 반려동물 · 아이 · 부모님별로 모입니다.</span><button type="button" class="pill" data-form="book:expense" style="align-self:flex-start">＋ 지출 기록</button>') + '</div>';
+  }
+  /* 대상의 이번 달 지출 목록(줄을 누르면 수정 창 — 대상도 그 창에서 바꿈) */
+  function whoSheet(k) {
+    if (!window.DS_WHO) return; k = k || '';
+    var L = DS_WHO.rows(X.book, k).sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; }), sum = L.reduce(function (t, r) { return t + (+r.amount || 0); }, 0);
+    var nm = k ? (DS_WHO.nameOf(k) || '돌봄 대상') : '대상을 고르지 않은 돌봄 지출';
+    openSheet('<span class="grip"></span><div class="sh-h"><b>' + esc(nm) + ' · ' + mLabel(TODAY.slice(0, 7)) + '</b>' + XB + '</div>'
+      + '<b style="font-size:24px;letter-spacing:-.02em">' + W(sum) + '</b><span class="sub">' + (k ? L.length + '건 · 줄을 누르면 고치거나 대상을 바꿀 수 있습니다.' : '반려동물 · 육아 · 의료·건강 분류에서 대상을 고르지 않은 지출입니다. 줄을 눌러 대상을 고를 수 있습니다.') + '</span>'
+      + (L.length ? '<div class="list">' + L.map(function (r) { return entryRow(r); }).join('') + '</div>' : '<span class="sub">이번 달 기록이 없습니다.</span>')
+      + (k ? '<button type="button" class="btn" data-whoadd="' + esc(k) + '">＋ ' + esc(nm) + ' 지출 기록</button>' : ''));
+  }
   function vMe() {
     var sp = mySpend(), inc = myIncome(), by = {};
     X.book.forEach(function (r) { if (r.kind === 'expense' && !NOSPEND[r.category] && inYM(r.date)) by[r.category] = (by[r.category] || 0) + +r.amount; });
@@ -75,8 +100,14 @@
     var rest = ks.slice(4).reduce(function (s, k) { return s + by[k]; }, 0); if (rest) parts.push(['기타', rest, CATC[4]]);
     var recent = recentSort(X.book, 'date', 5);
     /* 「이번 달 쓴 돈」은 대시보드 맨 위 큰 숫자 카드(meHero, 2026-11-23)로 옮겼습니다 */
-    return upcoming('me')   /* 「곧 나갈 돈」(다가오는 일 — 고정비 D-day)을 위로 */
-      + fixedCard(fx, fxs) + babyCard(by.baby || 0) + ipCard() + assetCard()
+    /* 돌봄 중심 살림(2026-11-28 대표 결정 — /datasmith-who.js): 대상별 돌봄 비용을 맨 위에. 살림을 아직 많이 쓰지 않는 회원은 고정비 · 최근 기록 · 계획(장보기)을 먼저,
+       할부 · 자산은 아래로(기능은 그대로 — 보이는 순서만). 12월 16일부터 모두, 그 전에는 시험 계정만 */
+    var WO = !!(window.DS_WHO && DS_WHO.open());
+    if (WO && !salimMark()) return whoCard() + upcoming('me') + fixedCard(fx, fxs)
+      + (recent.length ? '<div class="card" style="gap:4px"><b style="font-size:15px">최근 기록</b>' + recentChips() + recent.map(function (r) { return entryRow(r); }).join('') + '</div>' : '')
+      + plansBlock('me') + '<div class="grid2">' + giveTile() + '</div>' + ipCard() + assetCard() + errNote(['book', 'proj']);
+    return (WO ? whoCard() : '') + upcoming('me')   /* 「곧 나갈 돈」(다가오는 일 — 고정비 D-day)을 위로 */
+      + fixedCard(fx, fxs) + (WO ? '' : babyCard(by.baby || 0)) + ipCard() + assetCard()
       + (recent.length ? '<div class="card" style="gap:4px"><b style="font-size:15px">최근 기록</b>' + recentChips() + recent.map(function (r) { return entryRow(r); }).join('') + '</div>' : '')
       + plansBlock('me') + '<div class="grid2">' + giveTile() + '</div>' + errNote(['book', 'proj']);
   }
