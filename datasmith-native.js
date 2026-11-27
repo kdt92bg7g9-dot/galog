@@ -8,7 +8,10 @@
 (function () {
   'use strict';
   if (window.DS_NATIVE || !/GalogApp\//.test(navigator.userAgent || '')) return;
-  function P(n) { try { if (n === 'PushNotifications' && window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'android') return null;   /* 안드로이드 앱(1.1, 2026-11-25)은 푸시 열쇠(FCM)가 아직 없어 끔 — 기기 안 알림은 그대로 */
+  var AND = !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'android'), FCM_OK = false, fcmP = Promise.resolve();
+  /* 안드로이드 서버 알림(FCM, 2026-11-27): Firebase 설정이 들어간 앱 판에서만(GalogWidget.fcmReady) — 없는 판에서 알림 등록을 부르면 앱이 멈춤. 확인 전 · 옛 판은 지금처럼 끔(기기 안 알림은 그대로) */
+  try { if (AND && window.Capacitor.Plugins && window.Capacitor.Plugins.GalogWidget && window.Capacitor.Plugins.GalogWidget.fcmReady) fcmP = Promise.resolve(window.Capacitor.Plugins.GalogWidget.fcmReady()).then(function (r) { FCM_OK = !!(r && r.ok); if (FCM_OK) actL(); }, function () {}); } catch (e) {}
+  function P(n) { try { if (n === 'PushNotifications' && AND && !FCM_OK) return null;   /* 안드로이드 앱(1.1, 2026-11-25)은 푸시 열쇠(FCM)가 아직 없어 끔 — 기기 안 알림은 그대로 */
     return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins[n]) || null; } catch (e) { return null; } }
   var last = 0;
   function tap(kind) {
@@ -118,6 +121,7 @@
     if (window.DS_EARLY) { try { if (await DS_EARLY.check(sbc())) return true; } catch (e) {} }   /* 시험 계정 표(sql/1247) */
     try { var r = await sbc().rpc('datasmith_is_super_admin'); return !!(r && !r.error && r.data === true); } catch (e) { return false; }
   }
+  function PFX() { return AND ? 'fcm:' : 'apns:'; }   /* 아이폰 'apns:' · 안드로이드 'fcm:' — 서버 notify-run 이 앞머리로 보낼 곳을 고름 */
   var tokWait = null;
   function getToken(PN) {
     return new Promise(function (res) {
@@ -131,7 +135,7 @@
   }
   async function pushSave(u, tok) {
     var c = sbc(); if (!c || !u || !tok) return false;
-    var r = await c.from('datasmith_push_subs').upsert({ user_id: u.id, endpoint: 'apns:' + tok, p256dh: 'ios', auth_key: null });
+    var r = await c.from('datasmith_push_subs').upsert({ user_id: u.id, endpoint: PFX() + tok, p256dh: AND ? 'android' : 'ios', auth_key: null });
     if (r.error) return false;
     try { await c.from('datasmith_notif_prefs').upsert(['os', 'asset', 'pet', 'cv', 'business', 'workout', 'envelope'].map(function (sv) { return { user_id: u.id, service: sv, category: '*', event_key: '*', in_app_enabled: true, push_enabled: true, email_enabled: false }; }), { onConflict: 'user_id,service,category,event_key', ignoreDuplicates: true }); } catch (e) {}
     var o = nGet(); o.push = true; o.pushTok = tok; o.pushUid = u.id; nSet(o); return true;
@@ -145,23 +149,24 @@
   }
   async function pushOff() {
     var o = nGet(), c = sbc();
-    if (o.pushTok && c) { try { await c.from('datasmith_push_subs').delete().eq('endpoint', 'apns:' + o.pushTok); } catch (e) {} }
+    if (o.pushTok && c) { try { await c.from('datasmith_push_subs').delete().eq('endpoint', PFX() + o.pushTok); } catch (e) {} }
     o.push = false; delete o.pushTok; delete o.pushUid; nSet(o);
     try { var PN = P('PushNotifications'); if (PN && PN.unregister) await PN.unregister(); } catch (e) {}
   }
   /* 알림을 누르면 그 화면으로(가록 안 주소만) */
-  try { var PN0 = P('PushNotifications'); if (PN0 && PN0.addListener) PN0.addListener('pushNotificationActionPerformed', function (ev) { var d = (ev && ev.notification && ev.notification.data) || {}, g = String(d.go || ''); if (/^\/[a-z]/i.test(g) && !/^\/\//.test(g)) location.href = g; }); } catch (e) {}
+  function actL() { try { var PN0 = P('PushNotifications'); if (PN0 && PN0.addListener && !actL.on) { actL.on = 1; PN0.addListener('pushNotificationActionPerformed', function (ev) { var d = (ev && ev.notification && ev.notification.data) || {}, g = String(d.go || ''); if (/^\/[a-z]/i.test(g) && !/^\/\//.test(g)) location.href = g; }); } } catch (e) {} }
+  actL();
   /* 켜 둔 휴대폰이면 앱을 열 때 토큰을 다시 받아 맞춤(토큰이 바뀌거나 다른 계정으로 로그인한 경우) */
   setTimeout(async function () {
-    var o = nGet(), PN = P('PushNotifications'); if (!o.push || !PN) return;
+    await fcmP; var o = nGet(), PN = P('PushNotifications'); if (!o.push || !PN) return;
     try { var ps = await PN.checkPermissions(); if (!ps || ps.receive !== 'granted') return; } catch (e) { return; }
     var u = await me(); if (!u) return;
     if (!(await pushAllowed(u))) return;
     var tok = await getToken(PN); if (!tok) return;
-    if (tok !== o.pushTok || u.id !== o.pushUid) { var c = sbc(); if (o.pushTok && c && tok !== o.pushTok) { try { await c.from('datasmith_push_subs').delete().eq('endpoint', 'apns:' + o.pushTok); } catch (e) {} } await pushSave(u, tok); }
+    if (tok !== o.pushTok || u.id !== o.pushUid) { var c = sbc(); if (o.pushTok && c && tok !== o.pushTok) { try { await c.from('datasmith_push_subs').delete().eq('endpoint', PFX() + o.pushTok); } catch (e) {} } await pushSave(u, tok); }
   }, 6000);
   async function mountPush(card) {
-    var row = card && card.querySelector('#nt-push-row'), box = card && card.querySelector('#nt-push'), msg = card && card.querySelector('#nt-msg');
+    await fcmP; var row = card && card.querySelector('#nt-push-row'), box = card && card.querySelector('#nt-push'), msg = card && card.querySelector('#nt-msg');
     if (!row || !box || !P('PushNotifications')) return;
     var u = await me(); if (!(await pushAllowed(u))) {
       /* 날짜 전(개편 전에 앱을 받은 분): 켜는 칸 대신 언제부터 되는지만 알립니다(2026-11-26 대표 지시) */

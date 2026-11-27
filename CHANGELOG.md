@@ -1,3 +1,7 @@
+## v3.53.558 (2026-11-27, 대표 Firebase 프로젝트 galog-d217f 생성 — 안드로이드 서버 알림 준비)
+- notify-run(운영 v17 배포): 'fcm:토큰' 줄은 FCM HTTP v1 로 보냄(서비스 계정 RS256 → 접근 토큰 45분 재사용), UNREGISTERED · 잘못된 토큰은 줄 삭제, {"fcmCheck":true} 는 validate_only 로 열쇠만 확인. 비밀값 FCM_SA_JSON(대표가 Supabase 비밀값에 직접) 없으면 안드로이드 알림만 건너뜀. 배포 뒤 apnsCheck 정상 · fcmCheck no_key 확인.
+- datasmith-native.js: 안드로이드는 GalogWidget.fcmReady()(Firebase 설정이 든 앱 판에서만 true)일 때만 알림 등록 — 옛 판에서 부르면 앱이 멈춤. 토큰 앞머리 아이폰 'apns:' · 안드로이드 'fcm:'. 알림을 누르면 그 화면으로(안드로이드도). 모두에게 여는 날은 아이폰과 같은 12월 23일(처리방침 12월 16일판 · 11월 23일 공지).
+- GalogWidgetPlugin.java fcmReady 더함. google-services.json 은 대표가 Firebase 에서 받아 주면 native/android/app/ 에 넣음(저장소는 비공개).
 ## v3.53.557 (2026-11-27, 대표 「리즈 밥인데 왜 간식 · 한 번 더 눌러야 최근 목록 · 웹에 EN 이 아직 · 위젯에 말로 한 줄 기록」)
 - datasmith-fab.js 급여 넘기기: 「밥 · 사료 · 식사 · 끼니」 → 사료, 「간식 · 츄르 · 껌 …」 → 간식, 그 밖의 이름은 같은 이름으로 준 내 지난 기록 · 등록한 사료의 종류, 그래도 없으면 이름이 있으면 간식 · 없으면 사료(예전: 「사료」라는 낱말이 없으면 늘 간식). 반려동물 이름은 사료 이름에서 뺌. 종류만 말하면 그 종류로 마지막에 준 것(이름 · 양 · 단위)을 채우고 「지난번 사료(…)로 채웠습니다」.
 - pet/js/app.js logSheet: 기록을 불러오는 중에 창이 열려도 「최근에 준 …」 목록을 4초 동안 다시 그려 한 번 더 누르지 않아도 보이게.

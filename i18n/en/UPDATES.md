@@ -1,3 +1,7 @@
+## v3.53.558 — Preparing Android app notifications (2026-11-27)
+
+- We are preparing to deliver Notification Center alerts as phone notifications in the Android app. We will announce when this becomes available.
+
 ## v3.53.557 — Voice meal entries and a voice widget (2026-11-27)
 
 - Saying “meal” now opens the food entry as regular food, with the food you gave last time already filled in.

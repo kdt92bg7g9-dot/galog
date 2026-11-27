@@ -59,6 +59,38 @@ async function apnsSend(token, msg) {
   return 'gone';
 }
 
+/* 안드로이드 앱 알림(FCM HTTP v1, 2026-11-27): endpoint 가 'fcm:토큰' 인 줄은 Google(Firebase)로 보냅니다.
+   · 비밀값 FCM_SA_JSON = Firebase 「서비스 계정」에서 받은 비공개 키 JSON 파일 내용 전체(대표가 Supabase 비밀값 화면에 직접 넣음 — 저장소 · 대화에 적지 않음). 없으면 안드로이드 앱 알림만 건너뜀. */
+let FCM_SA = null; try { const raw = (Deno.env.get('FCM_SA_JSON') || '').trim(); if (raw) FCM_SA = JSON.parse(raw); } catch (e) { FCM_SA = null; }
+let fcmTok = '', fcmAt = 0, fcmKey = null;
+async function fcmAccess() {
+  if (fcmTok && Date.now() - fcmAt < 45 * 60e3) return fcmTok;
+  if (!fcmKey) {
+    const pem = String(FCM_SA.private_key || '').replace(/-----[^-]+-----/g, '').replace(/\s+/g, '');
+    const der = Uint8Array.from(atob(pem), (c) => c.charCodeAt(0));
+    fcmKey = await crypto.subtle.importKey('pkcs8', der, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign']);
+  }
+  const enc = new TextEncoder(), now = Math.floor(Date.now() / 1000);
+  const data = b64u(enc.encode(JSON.stringify({ alg: 'RS256', typ: 'JWT' }))) + '.' + b64u(enc.encode(JSON.stringify({ iss: FCM_SA.client_email, scope: 'https://www.googleapis.com/auth/firebase.messaging', aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 })));
+  const sig = await crypto.subtle.sign({ name: 'RSASSA-PKCS1-v1_5' }, fcmKey, enc.encode(data));
+  const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=' + encodeURIComponent('urn:ietf:params:oauth:grant-type:jwt-bearer') + '&assertion=' + data + '.' + b64u(sig) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.access_token) throw new Error('fcm auth ' + r.status + ' ' + String(j.error || '').slice(0, 40));
+  fcmTok = j.access_token; fcmAt = Date.now(); return fcmTok;
+}
+/* 반환: 'ok' | 'gone'(토큰이 더 이상 쓰이지 않음 — 줄 삭제) | 'err:사유'. dry = 보내지 않고 확인만 */
+async function fcmSend(token, msg, dry = false) {
+  const body = JSON.stringify({ validate_only: dry, message: { token, notification: { title: msg.title, body: msg.body }, data: { go: String(msg.url || '/') }, android: { priority: 'HIGH', ttl: '21600s' } } });
+  const r = await fetch('https://fcm.googleapis.com/v1/projects/' + FCM_SA.project_id + '/messages:send', { method: 'POST', body, headers: { authorization: 'Bearer ' + (await fcmAccess()), 'Content-Type': 'application/json' } });
+  if (r.ok) return 'ok';
+  const j = await r.json().catch(() => ({}));
+  const st = String((j && j.error && j.error.status) || r.status), det = JSON.stringify((j && j.error && j.error.details) || []);
+  if (r.status === 404 || st === 'NOT_FOUND' || /UNREGISTERED/.test(det)) return 'gone';
+  if (r.status === 400 && /INVALID_ARGUMENT/.test(det + st) && /token/i.test(String((j && j.error && j.error.message) || ''))) return 'gone';
+  if (r.status === 401) fcmTok = '';
+  return 'err:' + st;
+}
+
 // ── 알림 메일 양식: 서비스·종류에 맞는 제목과 본문 ──
 const SVC_LABEL = { asset: "장부", ledger: "장부", pet: "돌봄", baby: "돌봄", cv: "이력서", business: "장부", workout: "스포츠", envelope: "장부", os: "내 계정" };
 const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -117,6 +149,12 @@ Deno.serve(async (req: Request) => {
       const j = await r.json().catch(() => ({}));
       return reply({ apns: r.status, reason: (j && j.reason) || '', key_ok: (j && j.reason) === 'BadDeviceToken' });
     } catch (e) { return reply({ apns: 'error', reason: String((e && e.message) || e).slice(0, 120) }); }
+  }
+  /* 안드로이드 앱 알림 열쇠 점검(2026-11-27): {"fcmCheck":true} 이면 가짜 토큰으로 「보내지 않고 확인만」(validate_only) — 인증이 되고 토큰만 틀리면 열쇠 정상 */
+  if (body0 && body0.fcmCheck) {
+    if (!FCM_SA) return reply({ fcm: 'no_key' });
+    try { const r = await fcmSend('x'.repeat(40), { title: 'check', body: 'check', url: '/' }, true); return reply({ fcm: r, project: FCM_SA.project_id, key_ok: r === 'gone' || r === 'err:INVALID_ARGUMENT' }); }
+    catch (e) { return reply({ fcm: 'error', reason: String((e && e.message) || e).slice(0, 120) }); }
   }
   const P = 'datasmith_';
   const summary: Record<string, unknown> = { email: 0, push: 0, fail: 0 };
@@ -198,7 +236,7 @@ Deno.serve(async (req: Request) => {
             if (!agreed) { send = false; patch.pushed_at = new Date().toISOString(); summary.push_mkt_skipped = (summary.push_mkt_skipped || 0) + 1; }
             else if (kh >= 21 || kh < 8) { send = false; summary.push_night_deferred = (summary.push_night_deferred || 0) + 1; }
           }
-          if (send && (VAPID_PRIV || APNS_P8)) {
+          if (send && (VAPID_PRIV || APNS_P8 || FCM_SA)) {
             const { data: subs } = await sb.from((P + "push_subs")).select("*").eq("user_id", n.user_id);
             for (const s of subs || []) {
               if (String(s.endpoint).indexOf("apns:") === 0) {   /* 휴대폰 앱 알림 */
@@ -211,6 +249,18 @@ Deno.serve(async (req: Request) => {
                   else if (r === "gone") { await sb.from((P + "push_subs")).delete().eq("endpoint", s.endpoint); summary.apns_gone = (summary.apns_gone || 0) + 1; }
                   else { summary.apns_err = (summary.apns_err || 0) + 1; summary.apns_err_code = r.slice(0, 60); }
                 } catch (e) { summary.apns_err = (summary.apns_err || 0) + 1; summary.apns_err_code = String((e && e.message) || e).slice(0, 80); }
+                continue;
+              }
+              if (String(s.endpoint).indexOf("fcm:") === 0) {   /* 안드로이드 앱 알림 */
+                if (!FCM_SA) { summary.fcm_nokey = true; continue; }
+                try {
+                  const mk = !!MARKETING[svc + ":" + evt];
+                  const u0 = n.url || n.href || "/";
+                  const r = await fcmSend(String(s.endpoint).slice(4), { title: (mk ? "(광고) " : "") + (n.title || "가록"), body: (n.body || "") + (mk ? "\n수신 거부: 내 계정 › 알림 설정" : ""), url: /^\//.test(u0) ? u0 : "/" });
+                  if (r === "ok") summary.fcm_sent = (summary.fcm_sent || 0) + 1;
+                  else if (r === "gone") { await sb.from((P + "push_subs")).delete().eq("endpoint", s.endpoint); summary.fcm_gone = (summary.fcm_gone || 0) + 1; }
+                  else { summary.fcm_err = (summary.fcm_err || 0) + 1; summary.fcm_err_code = r.slice(0, 60); }
+                } catch (e) { summary.fcm_err = (summary.fcm_err || 0) + 1; summary.fcm_err_code = String((e && e.message) || e).slice(0, 80); }
                 continue;
               }
               if (!VAPID_PRIV) continue;

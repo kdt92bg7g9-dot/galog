@@ -1,5 +1,6 @@
 package kr.galog.app;
 
+import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
@@ -21,5 +22,13 @@ public class GalogWidgetPlugin extends Plugin {
         WidgetData.prefs(getContext()).edit().putString("snap." + svc, json).apply();
         WidgetData.refreshAll(getContext());
         call.resolve();
+    }
+
+    /** 서버 알림(FCM)을 받을 준비가 됐는지(2026-11-27): 앱 파일에 Firebase 설정(google-services.json)이 들어간 판에서만 true — 없는 판에서 알림 등록을 부르면 앱이 멈추므로 화면이 먼저 물어봄 */
+    @PluginMethod
+    public void fcmReady(PluginCall call) {
+        boolean ok = false;
+        try { ok = !com.google.firebase.FirebaseApp.getApps(getContext()).isEmpty(); } catch (Throwable t) { ok = false; }
+        JSObject r = new JSObject(); r.put("ok", ok); call.resolve(r);
     }
 }
