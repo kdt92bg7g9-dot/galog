@@ -352,7 +352,7 @@
       evs.forEach(function (e) { sps[e.sp] = 1; });
       cells += '<button type="button" class="cd' + (k === C.sel ? ' sel' : k === TODAY ? ' today' : '') + (dow === 0 ? ' sun' : dow === 6 ? ' sat' : '') + '" data-day="' + k + '" aria-label="' + (C.m + 1) + '월 ' + d + '일' + (evs.length ? ', 일정 ' + evs.length + '건' : '') + '"><span class="n">' + d + '</span><span class="ds">' + Object.keys(sps).map(function (s) { return '<i style="background:' + SP[s].c + '"></i>'; }).join('') + '</span></button>';
     }
-    var chips = ['me', 'fam', 'store'].map(function (k) {
+    var chips = ['me', 'fam'].concat(SLIM ? [] : ['store']).map(function (k) {
       return '<button type="button" class="cchip' + (C.on[k] ? ' on' : '') + '" data-con="' + k + '" aria-pressed="' + C.on[k] + '" style="--c:' + SP[k].c + ';--cs:' + SP[k].s + '">' + (C.on[k] ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>' : '<i class="dot" style="background:' + SP[k].c + '"></i>') + SP[k].name + '</button>';
     }).join('');
     var sd = new Date(C.sel + 'T12:00:00'), list = ev.filter(function (e) { return e.d === C.sel; }), mo = key(1).slice(0, 7), cnt = ev.filter(function (e) { return e.d.slice(0, 7) === mo; }).length;
@@ -724,9 +724,9 @@
     openSheet('<span class="grip"></span><div class="sh-h"><b>' + (m.id ? '결제 수단 수정' : '결제 수단 추가') + '</b>' + XB + '</div>'
       + F('pmName', '이름', '<input id="pmName" type="text" maxlength="30" autocomplete="off" placeholder="예: 생활비 카드" value="' + esc(m.name) + '">')
       + pmGrp('종류', PAYS.filter(function (p) { return p[0] !== 'etc'; }).map(function (p) { return pmChip('data-pmpay', p[0], m.pay === p[0], p[1]); }).join(''))
-      + (m.pay === 'card' ? pmGrp('카드 종류', CKIND.map(function (c) { return pmChip('data-pmck', c[0], m.ck === c[0], c[1]); }).join('')) : '')
+      + (m.pay === 'card' && !SLIM ? pmGrp('카드 종류', CKIND.map(function (c) { return pmChip('data-pmck', c[0], m.ck === c[0], c[1]); }).join('')) : '')
       + '<label class="fld" style="flex-direction:row;align-items:center;gap:10px"><input type="checkbox" id="pmDef"' + (m.def ? ' checked' : '') + '> <span>지출을 기록할 때 기본으로 고르기</span></label>'
-      + (m.pay === 'card' ? pmGrp('카드 혜택', pmChip('data-pmben', '', !b.type, '없음') + pmChip('data-pmben', 'discount', b.type === 'discount', '할인형') + pmChip('data-pmben', 'point', b.type === 'point', '적립형 · 캐시백'))
+      + (m.pay === 'card' && !SLIM ? pmGrp('카드 혜택', pmChip('data-pmben', '', !b.type, '없음') + pmChip('data-pmben', 'discount', b.type === 'discount', '할인형') + pmChip('data-pmben', 'point', b.type === 'point', '적립형 · 캐시백'))
           + '<button type="button" class="btn ghost" data-pmai="1" data-ds-new="2026-11-22">AI로 혜택 한 번에 입력</button>'
           + (b.type ? '<div class="fld"><span style="font-size:14.5px;font-weight:700">혜택 줄</span><span class="sub">카드 설명서의 서비스마다 한 줄씩 넣습니다. 한 결제에 여러 줄이 맞으면 혜택이 가장 큰 한 줄만 셉니다.</span>'
               + (b.rules.length ? '<div class="list" style="margin-top:6px">' + b.rules.map(function (r, i) { return editBtn('data-pmrule', String(i), esc(r.label || ('혜택 ' + (i + 1))), esc(ruleText(Object.assign({}, r, { label: '' }))), '', ''); }).join('') + '</div>' : '')
@@ -807,6 +807,7 @@
     return (r.cats || []).indexOf(x.category) >= 0 || (r.words || []).some(function (w) { return low(x.memo).indexOf(low(w)) >= 0 || benSyn(w, x.memo); });
   }
   function benNeedAsk(x) {
+    if (SLIM) return null;   /* 카드 혜택은 살림 정리로 뺌 */
     if (x.pay !== 'card') return null; var m = pmByName(x.payFrom); if (!m) return null; var b = pmNorm(m.ben); if (!b || !b.rules.length) return null;
     var R = b.rules.filter(function (r) { return r.match === 'cats' || r.match === 'words'; }); if (!R.length || b.rules.some(function (r) { return r.match === 'all'; })) return null;
     var t = benTok(x.memo); if (t && m.learn && m.learn[t]) return null;
@@ -879,7 +880,7 @@
   }
   /* 카드 혜택 현황(보고서, 이번 달) — 카드사 기준과 다를 수 있음 */
   function benefitCard() {
-    if (S.sp === 'fam' || S.sp === 'store') return '';
+    if (SLIM || S.sp === 'fam' || S.sp === 'store') return '';   /* 카드 혜택은 살림 정리로 뺌(SLIM) */
     var L = pmList().filter(function (m) { var b = pmNorm(m.ben); return b && b.rules.length; }); if (!L.length) return '';
     var ym = S.mym || YM;
     return '<div class="card" style="gap:12px" data-ds-new="2026-11-22"><div class="row"><b style="font-size:15px">' + mLabel(ym) + ' 카드 혜택 현황</b><span class="sub">참고용</span></div>'
@@ -917,7 +918,7 @@
   function taxKids() { try { return Math.min(2, +(localStorage.getItem('semteo.taxkids') || 0) || 0); } catch (e) { return 0; } }
   function taxGross() { try { return +(localStorage.getItem(TAXK) || 0) || 0; } catch (e) { return 0; } }
   function taxCard() {
-    if (S.sp === 'fam' || S.sp === 'store') return '';
+    if (SLIM || S.sp === 'fam' || S.sp === 'store') return '';   /* 연말정산 카드 사용은 살림 정리로 뺌(SLIM) */
     var Y = String(new Date().getFullYear()), g = taxGross(), cr = 0, ch = 0, un = 0, skip = { housing: 1, bizexp: 1, fixed: 1 };
     X.book.forEach(function (r) { if (r.kind !== 'expense' || r.pay !== 'card' || skip[r.category] || String(r.date || '').slice(0, 4) !== Y) return; var a = +r.amount || 0; if (r.cardKind === 'credit') cr += a; else if (r.cardKind === 'check') ch += a; else un += a; });
     var head = '<div class="row"><span class="dsq-row" style="flex:1;min-width:0"><b style="font-size:15px">' + Y + '년 연말정산 카드 사용</b>' + '<details class="dsq"><summary aria-label="설명 보기">?</summary><div>총급여(세전 연봉 − 비과세 급여)를 넣으면 올해 카드로 쓴 금액이 공제 기준선(총급여의 25%)까지 얼마 남았는지 보여 드립니다. 총급여는 ' + (psyncOn() ? '이 기기와 내 계정(본인만)에 저장합니다.' : '이 기기에만 저장하고 서버로 보내지 않습니다.') + '</div></details>' + '</span><span class="sub">참고용</span></div>';
@@ -1044,14 +1045,14 @@
   function topVisual() {
     /* 어느 공간인지 헷갈리지 않게(2026-11-20 대표 「지금 어느 모드인지 헷갈려 — 모드별로 선택 후 해당 페이지」): 첫 줄은 형태(전체 · 나 · 가족 · 사업) 고르기,
        둘째 줄은 고른 형태의 공간들(하나여도 이름이 보이게). 공간 그림은 공간마다 따로 */
-    var SPL = spaces(), MODES = [['all', '전체'], ['me', '나'], ['fam', '가족'], ['store', '사업']].filter(function (m) { return m[0] === 'all' || SPL.some(function (x) { return x.kind === m[0]; }); });
+    var SPL = spaces(), MODES = [['all', '전체'], ['me', '나'], ['fam', '가족'], ['store', '사업']].filter(function (m) { return m[0] === 'all' || ((!SLIM || m[0] !== 'store') && SPL.some(function (x) { return x.kind === m[0]; })); });
     /* 고르기 줄 단추 모양은 장부 · 돌봄 공통(datasmith-pickbar.js) */
     var mode = '<div class="spmode" role="tablist" aria-label="공간 형태">' + DS_PICKBAR.html({ role: 'tab', items: MODES.map(function (m) { return { label: m[1], on: S.sp === m[0], attrs: 'data-sp="' + m[0] + '"', color: SP[m[0]].c }; }), add: { cls: 'spadd', attrs: 'data-spmanage="1"', aria: '공간 관리 — 만들기 · 이름 · 순서 · 구성원' } }) + '</div>';
     var mine = S.sp === 'all' || S.sp === 'me' ? [] : SPL.filter(function (x) { return x.kind === S.sp; });
     var chips = mine.map(function (x) { var k = x.kind, c = SP[k], on = curSpace() && curSpace().id === x.id, lk = lookOf(k, x.id);
       return '<button type="button" data-sp="' + k + '" data-spid="' + esc(x.id) + '"' + (on ? ' class="on" aria-current="true"' : '') + ' style="--sp:' + c.c + ';--sp-soft:' + c.s + '">' + ((lk.photo || lk.icon) ? avatar(k, 30, x.id) : '<span class="spm" style="background:var(--sp-soft);color:var(--sp)">' + spAbbr(k, spClub(x)) + '</span>') + '<span>' + esc(x.name) + '</span>' + (on && mine.length > 1 ? '<span class="spnow">보는 중</span>' : '') + '</button>'; }).join('');
     var famL = S.sp === 'fam' && curSpace() && curSpace().led && curSpace().led === X.pid;
-    var q = [famL ? ['data-famrec="expense"', 'pen', '지출 기록', 'var(--s-me)', 'var(--s-me-soft)', true] : ['data-form="book:expense"', 'pen', '지출 기록', 'var(--s-me)', 'var(--s-me-soft)', true], ['data-give="1"', 'gift', '주고받은 돈', 'var(--s-give)', 'var(--s-give-soft,var(--u-soft))', ACC.envelope], ['data-cal="1"', 'cal', '캘린더', 'var(--s-plan)', 'var(--s-plan-soft)', true], ['data-newplan="1"', 'flag', '새 계획', 'var(--s-store)', 'var(--s-store-soft)', ACC.project], ['data-newplan="shop"', 'list', '장보기 목록', 'var(--s-store)', 'var(--s-store-soft)', ACC.project], ['data-form="book:income"', 'coin', '수입 기록', 'var(--s-me)', 'var(--s-me-soft)', true], ['data-newasset="1"', 'box', '물건 등록', 'var(--s-plan)', 'var(--s-plan-soft)', true], ['data-form="plancost"', 'flag', '계획 지출', 'var(--s-plan)', 'var(--s-plan-soft)', ACC.project], ['data-form="biz"', 'shop', '사업 매출', 'var(--s-store)', 'var(--s-store-soft)', ACC.business], ['data-bulk="1"', 'spark', 'AI로 한꺼번에', 'var(--u-acc)', 'var(--u-soft)', true], ['data-sd="me"', 'list', '지출 자세히', 'var(--s-me)', 'var(--s-me-soft)', true], ['data-mgo="fixed"', 'repeat', '고정비', 'var(--s-me)', 'var(--s-me-soft)', true], ['data-mgo="asset"', 'box', '내 물건', 'var(--s-plan)', 'var(--s-plan-soft)', true],
+    var q = [famL ? ['data-famrec="expense"', 'pen', '지출 기록', 'var(--s-me)', 'var(--s-me-soft)', true] : ['data-form="book:expense"', 'pen', '지출 기록', 'var(--s-me)', 'var(--s-me-soft)', true], ['data-give="1"', 'gift', '주고받은 돈', 'var(--s-give)', 'var(--s-give-soft,var(--u-soft))', ACC.envelope], ['data-cal="1"', 'cal', '캘린더', 'var(--s-plan)', 'var(--s-plan-soft)', true], ['data-newplan="1"', 'flag', '새 계획', 'var(--s-store)', 'var(--s-store-soft)', ACC.project], ['data-newplan="shop"', 'list', '장보기 목록', 'var(--s-store)', 'var(--s-store-soft)', ACC.project], ['data-form="book:income"', 'coin', '수입 기록', 'var(--s-me)', 'var(--s-me-soft)', true], ['data-newasset="1"', 'box', '물건 등록', 'var(--s-plan)', 'var(--s-plan-soft)', true], ['data-form="plancost"', 'flag', '계획 지출', 'var(--s-plan)', 'var(--s-plan-soft)', ACC.project], ['data-form="biz"', 'shop', '사업 매출', 'var(--s-store)', 'var(--s-store-soft)', ACC.business && !SLIM], ['data-bulk="1"', 'spark', 'AI로 한꺼번에', 'var(--u-acc)', 'var(--u-soft)', true], ['data-sd="me"', 'list', '지출 자세히', 'var(--s-me)', 'var(--s-me-soft)', true], ['data-mgo="fixed"', 'repeat', '고정비', 'var(--s-me)', 'var(--s-me-soft)', true], ['data-mgo="asset"', 'box', '내 물건', 'var(--s-plan)', 'var(--s-plan-soft)', true],
       /* 고를 수 있는 다른 기능(2026-11-23 대표 「있는 기능을 묶음별로 고르게」) — 기본값에는 없음 */
       ['data-addgive="1"', 'gift', '주고받은 돈 기록', 'var(--s-me)', 'var(--s-me-soft)', ACC.envelope], ['data-fixinc=""', 'coin', '고정 수입 등록', 'var(--s-me)', 'var(--s-me-soft)', true],
       ['data-newfixed="fixedcost"', 'repeat', '고정비 등록', 'var(--s-plan)', 'var(--s-plan-soft)', true], ['data-pmed=""', 'list', '결제 수단 추가', 'var(--s-plan)', 'var(--s-plan-soft)', true],

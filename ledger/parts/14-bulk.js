@@ -12,8 +12,8 @@
     L.push('  "expense": [ { "date": "2026-11-01", "amount": 12000, "category": "식비", "memo": "마트 장보기" } ],');
     L.push('  "income":  [ { "date": "2026-11-25", "amount": 3000000, "category": "급여", "memo": "11월 월급" } ],');
     L.push('  "give":    [ { "date": "2026-11-08", "amount": 100000, "type": "경조사", "event": "결혼", "direction": "보냄", "person": "(예시) 친구", "memo": "" } ],');
-    L.push('  "asset":   [ { "name": "노트북", "date": "2025-03-02", "price": 1500000, "category": "전자기기" } ],');
-    L.push('  "store":   [ { "date": "2026-11-01", "amount": 450000, "kind": "매출", "category": "카드 매출", "memo": "" } ]');
+    L.push('  "asset":   [ { "name": "노트북", "date": "2025-03-02", "price": 1500000, "category": "전자기기" } ]' + (SLIM ? '' : ','));
+    if (!SLIM) L.push('  "store":   [ { "date": "2026-11-01", "amount": 450000, "kind": "매출", "category": "카드 매출", "memo": "" } ]');
     L.push('}');
     L.push('');
     L.push('[칸 설명]');
@@ -21,7 +21,7 @@
     L.push('- income(수입) category: ' + INC.map(function (c) { return c[1]; }).join(' / ') + ' 중 하나');
     L.push('- give(주고받은 돈) type: ' + GTYPES.join(' / ') + ' 중 하나. event(경조사일 때만): ' + EKIND.map(function (k) { return k[1]; }).join(' / ') + '. direction: 내가 낸 돈이면 "보냄", 내가 받은 돈이면 "받음". person: 상대 이름 또는 모임 이름');
     L.push('- asset(보유 물건 · 자산) category: ' + ASSET_CATS.map(function (c) { return c[1]; }).join(' / ') + ' 중 하나. date: 구매일, price: 구매 가격');
-    L.push('- store(사업 장부) kind: 매출 / 원가 / 비용 중 하나. category: 그 안의 분류 이름(예: 카드 매출 · 재료비 · 임대료)');
+    if (!SLIM) L.push('- store(사업 장부) kind: 매출 / 원가 / 비용 중 하나. category: 그 안의 분류 이름(예: 카드 매출 · 재료비 · 임대료)');
     L.push('');
     L.push('[규칙]');
     L.push('1. 자료에 실제로 있는 기록만 옮깁니다. 없는 값을 짐작해서 채우지 않습니다.');
@@ -84,7 +84,7 @@
   function sheetBulk(text) {
     BK.groups = null;
     openSheet('<span class="grip"></span><div class="sh-h"><b>AI로 한 번에 입력</b>' + XB + '</div>'
-      + '<span class="sub">지출 · 수입 · 주고받은 돈 · 물건 · 사업 매출 · 비용을 한 번에 넣습니다.</span>'
+      + '<span class="sub">지출 · 수입 · 주고받은 돈 · 물건' + (SLIM ? '' : ' · 사업 매출 · 비용') + '을 한 번에 넣습니다.</span>'
       + '<ol class="bk-steps"><li><b>명령어 복사</b><span>아래 단추를 누릅니다</span></li><li><b>AI 도구에 첨부</b><span>가지고 있는 파일(엑셀 · 카드 내역 · 사진 · 메모)과 복사한 명령어를 함께 AI 도구에 첨부합니다</span></li><li><b>결과 붙여 넣기</b><span>AI가 돌려준 결과(.json)를 붙여 넣고 「등록」을 누르면 완료됩니다</span></li></ol>'
       + '<div class="grid2"><button type="button" class="btn ghost" data-bkcopy="1">명령어 복사</button><button type="button" class="btn" data-bkfile="1">결과 파일 선택</button></div><input type="file" id="bkFile" accept=".json,.txt,application/json,text/plain" hidden>'
       + '<textarea id="bkText" rows="5" placeholder="AI가 돌려준 결과를 여기에 붙여 넣습니다" style="font-family:ui-monospace,Menlo,monospace;font-size:12.5px">' + esc(text || '') + '</textarea>'
@@ -96,8 +96,9 @@
   function bulkCheck() {
     var p = bulkParse(val('bkText')), out = $('bkOut'); if (!out) return;
     if (!p) { out.innerHTML = '<div class="note"><span>AI의 답에서 JSON을 찾지 못했습니다. 답 전체를 복사해 붙여 넣어 주시길 바랍니다.</span></div>'; return; }
+    if (SLIM && p.G) p.G.store = [];   /* 사업 매출 · 비용은 넣지 않음(살림 정리) */
     BK.groups = p.G; var total = 0;
-    var html = BKIND.map(function (k) {
+    var html = BKIND.filter(function (k) { return !SLIM || k[0] !== 'store'; }).map(function (k) {
       var rows = p.G[k[0]]; if (!rows.length) return '';
       var ok = rows.filter(function (r) { return !r.err && !r.dup; }), dup = rows.filter(function (r) { return !r.err && r.dup; }).length, bad = rows.filter(function (r) { return r.err; });
       total += ok.length; var sum = ok.reduce(function (s, r) { return s + (r.amount || 0); }, 0);

@@ -238,6 +238,7 @@
   }
   function render() {
     var v;
+    if (SLIM && S.sp === 'store') { S.sp = 'me'; S.spid = 'me'; }   /* 사업 공간은 화면에서 뺌(살림 정리) — 저장된 곳이 사업이면 「나」로 */
     budCheck();
     if (!X.loaded) v = '<div class="card" style="align-items:center;padding:28px"><span class="sub">기록을 불러오는 중입니다</span></div>';
     else if (S.view === 'give') v = vGive();
@@ -285,7 +286,7 @@
   function surLeft(ym) { return Math.round(myIncome(ym) - mySpend(ym)); }
   function surCash() { var P = surP(); if (!P.cash) return null; var a = X.assets.filter(function (x) { return x.id === P.cash; })[0]; return a && a.status !== 'disposed' ? a : null; }
   function surCard() {
-    if (S.sp !== 'me' || !X.loaded) return '';
+    if (SLIM || S.sp !== 'me' || !X.loaded) return '';   /* 남은 돈 정리는 살림 정리로 뺌(SLIM) — 모아 둔 현금에서 빼기 물음은 이미 쓰던 분만 그대로 */
     var ym = surPrev(), left = surLeft(ym), P = surP();
     if (left <= 0 || P.done[ym] || !X.book.some(function (r) { return inYM(r.date, ym); })) return '';
     return '<button type="button" class="card link" data-sur="' + ym + '" data-ds-new="2026-11-24" style="flex-direction:row;align-items:center;gap:12px"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span class="k">' + mLabel(ym) + ' 남은 돈</span><b style="font-size:20px">' + W(left) + '</b><span class="sub">어떻게 할까요? 현금 · 투자 · 저축으로 옮길 수 있습니다</span></span><span class="sub" aria-hidden="true">›</span></button>';
@@ -348,6 +349,7 @@
   }
   /* 설정 「남은 돈 정리」 */
   function surSetCard() {
+    if (SLIM && !surCash()) return '';
     var P = surP(), c = surCash(), ym = surPrev();
     var M = [['ask', '매번 묻기'], ['always', '늘 빼기'], ['never', '빼지 않기']];
     return '<div class="card" style="gap:10px" data-ds-new="2026-11-24"><div class="row"><b style="font-size:16px">남은 돈 정리</b><button type="button" class="lnk" data-sur="' + ym + '">' + mLabel(ym) + ' 정리하기</button></div>'

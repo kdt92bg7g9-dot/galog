@@ -1505,7 +1505,7 @@
 
   var MNT = null;
   /* 예시 칩: 홈(장부 「홈」 — data-ex="mix")은 장부 · 반려동물 · 육아를 섞어서 */
-  function exList(sl, onCare) { return (sl && sl.getAttribute('data-ex') === 'mix') ? ['점심 9,000', '밥 40g', '분유 120'] : onCare ? ['밥 40g', '물 200ml', '대변'] : ['점심 9,000', '노트북 구매', '이어폰 처분']; }
+  function exList(sl, onCare) { return (sl && sl.getAttribute('data-ex') === 'mix') ? ['점심 9,000', '밥 40g', '분유 120'] : onCare ? ['밥 40g', '물 200ml', '대변'] : ['점심 9,000', '밥 40g', '분유 120']; }
   function exSync(sl) {
     try { var ex = MNT && MNT[0] && MNT[0].querySelector('.ex'); if (!ex) return; var want = exList(sl, false).join('|'), now = [].map.call(ex.querySelectorAll('[data-qa-ex]'), function (b) { return b.getAttribute('data-qa-ex'); }).join('|');
       if (want === now || /^\/(pet|care)(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''))) return;

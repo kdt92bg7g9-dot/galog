@@ -26,7 +26,7 @@
       + '<div class="card" style="gap:4px"><span class="sub">' + esc(nameIn(ASSET_CATS, a.category === 'clothing' ? 'fashion' : a.category)) + ' · ' + esc(nameIn(STATUS, a.status) || a.status) + (a.purchaseDate ? ' · ' + esc(a.purchaseDate) : '') + '</span>'
       + '<div class="row"><span>구매 가격' + (Math.max(1, +a.quantity || 1) > 1 ? ' (' + a.quantity + '개)' : '') + '</span><b>' + (a.purchasePrice ? W(a.purchasePrice) : '-') + '</b></div>' + (a.brand || a.model ? '<span class="sub">' + esc([a.brand, a.model].filter(Boolean).join(' · ')) + '</span>' : '') + '</div>'
       + repHist(a) + assetSpendCard(a, money);
-    if (!money) {
+    if (!money && !SLIM) {   /* 현재 가치 · 감가는 살림 정리로 뺌(SLIM) */
       if (dp.ok) {
         var proj = [[182, '6개월 후'], [365, '1년 후'], [730, '2년 후']].map(function (p) { var d2 = depOf(a, addDays(TODAY, p[0])); return [p[1], d2.ok ? d2.value : 0]; });
         out += '<div class="card" style="gap:8px"><span class="sub">' + (dp.m === 'manual' ? '직접 입력한 시세' : dp.m === 'rate' ? '현재 가치 (정률법)' : '현재 가치 (정액법)') + '</span><b class="big">' + W(dp.value) + '</b>'
@@ -44,14 +44,14 @@
         + (a.repeatCycleMonths && a.purchaseDate ? '<span class="sub">다음 교체 예정: ' + esc(addMonths(a.purchaseDate, a.repeatCycleMonths)) + '</span>' : '')
         + '<button type="button" class="btn" data-repeat="1">새 구매 내역 만들기 · 현재 기록은 사용 완료</button></div>';
       var q = searchQ(a), ms = marketOf(a.id), md = median(ms.map(function (s) { return +s.price; }));
-      out += '<div class="card" style="gap:8px"><div class="row"><b style="font-size:15px">중고 시세</b><span class="sub">' + ms.length + '건 기록</span></div>'
+      if (!SLIM) out += '<div class="card" style="gap:8px"><div class="row"><b style="font-size:15px">중고 시세</b><span class="sub">' + ms.length + '건 기록</span></div>'
         + (ms.length ? '<div class="row"><span>기록한 시세의 중앙값</span><b>' + W(md) + '</b></div>' : '')
         + '<div class="mk">' + MARKETS.map(function (m) { return '<a href="' + m[2] + encodeURIComponent(q) + '" target="_blank" rel="noopener noreferrer"><b>' + m[0] + '</b><span>' + m[1] + '</span></a>'; }).join('') + '</div>'
         + '<span class="sub">검색어: ' + esc(q) + ' · 새 창으로 열립니다</span>'
         + '<div class="grid2">' + F('mPrice', '확인한 시세', numIn('mPrice', '', '예: 150,000')) + F('mSrc', '출처', '<input id="mSrc" type="text" maxlength="30" placeholder="예: 중고 앱">') + '</div>'
         + '<button type="button" class="pill" data-market="1" style="align-self:flex-start">+ 시세 기록</button>'
         + (ms.length ? ms.slice(-5).reverse().map(function (s) { return '<div class="row" style="border-top:1px solid var(--u-hair);padding-top:6px;font-size:14px"><span>' + esc(s.sourceLabel) + ' · ' + esc((s.collectedAt || '').slice(0, 10)) + '</span><b>' + W(s.price) + '</b></div>'; }).join('') : '') + '</div>';
-      out += '<div class="card" style="gap:8px"><b style="font-size:15px">처분</b><span class="sub">판매 · 양도 · 기부 · 보상판매 · 대여 · 재활용 · 폐기 · 반품의 8가지 방법으로 정리할 수 있습니다.</span><button type="button" class="btn" data-dispose="1">처분하기</button></div>';
+      if (!SLIM) out += '<div class="card" style="gap:8px"><b style="font-size:15px">처분</b><span class="sub">판매 · 양도 · 기부 · 보상판매 · 대여 · 재활용 · 폐기 · 반품의 8가지 방법으로 정리할 수 있습니다.</span><button type="button" class="btn" data-dispose="1">처분하기</button></div>';
     }
     if (ds.length) out += '<div class="card" style="gap:6px"><b style="font-size:15px">처분 기록</b>' + ds.map(function (d) { var t = txs.filter(function (x) { return x.disposalId === d.id; })[0], mt = DMETH.filter(function (m) { return m[0] === d.method; })[0]; return '<div class="row" style="border-top:1px solid var(--u-hair);padding-top:6px;font-size:14px"><span>' + esc(mt ? mt[1] : d.method) + ' · ' + esc((d.completedAt || d.createdAt || '').slice(0, 10)) + (d.stage !== 'complete' ? ' · 진행 중' : '') + '</span><b>' + (t ? (t.realizedKind === 'gain' ? '이익 ' : t.realizedKind === 'loss' ? '손실 ' : '') + W(Math.abs(t.realizedAmount != null ? t.realizedAmount : t.net)) : '-') + '</b></div>'; }).join('') + '</div>';
     return out;

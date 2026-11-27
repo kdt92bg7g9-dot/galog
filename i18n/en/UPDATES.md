@@ -1,3 +1,8 @@
+## v3.53.559 — Household features streamlined (2026-11-28)
+
+- To focus on family care, we retired market prices, item disposal, leftover-money sorting, year-end tax card tracking, card benefits, and business books.
+- Records you already saved were not deleted, and you can download them from your account backup.
+
 ## v3.53.558 — Preparing Android app notifications (2026-11-27)
 
 - We are preparing to deliver Notification Center alerts as phone notifications in the Android app. We will announce when this becomes available.

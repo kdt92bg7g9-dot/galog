@@ -1521,5 +1521,16 @@
  "[data-bh=\"kind\"][data-k=\"경련·쓰러짐\"]": "=",
  "자주 쓰는 기록": "Frequent entries",
  "같은 메모로 두 번 넘게 남긴 기록입니다. 누르면 지난번 금액 · 분류 · 결제 수단이 채워집니다. 메모만 같게 써도 비어 있는 칸이 채워집니다. 저장은 직접 누릅니다.": "Entries you've saved two or more times with the same memo. Tap one to fill in the last amount, category and payment method. Typing the same memo also fills in empty fields. You still tap Save yourself.",
- "매달 같은 날 나가는 돈은 고정비로 등록하면 저절로 셉니다. 같은 메모 · 같은 금액이 지난 두 달에도 있으면 저장한 뒤 고정비 등록을 권합니다.": "Money that goes out on the same day every month counts automatically once you register it as a fixed cost. If the same memo and amount also appeared in each of the last two months, we suggest registering it as a fixed cost after you save."
+ "매달 같은 날 나가는 돈은 고정비로 등록하면 저절로 셉니다. 같은 메모 · 같은 금액이 지난 두 달에도 있으면 저장한 뒤 고정비 등록을 권합니다.": "Money that goes out on the same day every month counts automatically once you register it as a fixed cost. If the same memo and amount also appeared in each of the last two months, we suggest registering it as a fixed cost after you save.",
+ "서비스 정리로 이 기능은 더 제공하지 않습니다(2026년 11월 28일). 이미 남긴 기록은 지우지 않았으며, 설정 「백업 받기」로 내려받을 수 있습니다.": "This feature was retired as part of a service cleanup (November 28, 2026). Records you already saved were not deleted, and you can download them from Settings → “Download backup.”",
+ "유모차 · 가전처럼 오래 쓰는 물건을 산 지출을 물건으로 넘겨, 구매 기록과 상태를 이어 봅니다.": "Move a purchase of something you’ll use for a long time—like a stroller or an appliance—into Items to keep its purchase record and status together.",
+ "자주 쓰는 카드 · 통장을 적어 두면 지출을 기록할 때 기본으로 먼저 골라 둡니다.": "Save the cards and accounts you use often, and they’ll be preselected when you log an expense.",
+ "유모차 · 가전처럼 오래 쓰는 물건을 등록해 구매 가격 · 구매일 · 상태를 함께 관리합니다.": "Register long-lasting items like a stroller or appliances to manage purchase price, purchase date, and status together.",
+ "「선택」으로 여러 개를 골라 「공간으로 이전」하면 가족 공간의 물건으로 한꺼번에 옮깁니다.": "Tap “Select,” pick several items, then “Move to space” to move them into a family space at once.",
+ "분류는 전자기기 · 가전제품 · 가구 · 패션잡화 등. 상태는 사용 중 · 보관 중 · 판매 완료 · 폐기 등 — 정리한 물건은 상태만 바꾸면 됩니다.": "Categories include electronics, appliances, furniture, and fashion. Status includes in use, in storage, sold, and discarded—just change the status when you part with an item.",
+ "구매 가격": "Purchase price",
+ "물건 추가": "Add item",
+ "물건 화면(반복 구매)": "Item details (repeat purchases)",
+ "물건 하나의 구매 기록과 같은 물건을 다시 산 기록(반복 구매)을 봅니다.": "See an item’s purchase record and when you bought the same item again (repeat purchases).",
+ "카드 내역 · 엑셀 · 사진을 AI로 정리해 지출 · 수입 · 주고받은 돈 · 물건을 한 번에 넣습니다.": "Use AI to organize card statements, spreadsheets, or photos and add expenses, income, money given and received, and items at once."
 }

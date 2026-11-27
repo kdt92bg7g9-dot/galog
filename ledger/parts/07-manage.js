@@ -145,7 +145,8 @@
         + '<span class="sub">종료된 고정비는 수정에서 「종료」를 선택하면 합계에서 제외되고 기록은 남습니다.</span>';
     } else if (tab === 'asset') {
       var as = X.assets.filter(function (a) { return !isFixed(a); }).sort(function (a, b) { return held(b) - held(a); }), h = holdings();
-      body = '<div class="grid2"><div class="card" style="gap:2px"><span class="sub">현금 · 예금 · 투자</span><b class="mid">' + W(h.cash + h.invest) + '</b></div><div class="card" style="gap:2px"><span class="sub">물건 ' + h.things + '개 · 구매 가격</span><b class="mid">' + W(h.thingsCost) + '</b></div></div>'
+      body = (SLIM && !(h.cash + h.invest) ? '<div class="card" style="gap:2px"><span class="sub">물건 ' + h.things + '개 · 구매 가격</span><b class="mid">' + W(h.thingsCost) + '</b></div>'
+        : '<div class="grid2"><div class="card" style="gap:2px"><span class="sub">현금 · 예금 · 투자</span><b class="mid">' + W(h.cash + h.invest) + '</b></div><div class="card" style="gap:2px"><span class="sub">물건 ' + h.things + '개 · 구매 가격</span><b class="mid">' + W(h.thingsCost) + '</b></div></div>')
         + (function () {
             /* 선택 · 삭제(2026-11-19 대표 지시): 「선택」을 누르면 줄마다 동그라미가 생기고, 고른 줄을 한꺼번에 삭제합니다. 삭제는 「삭제」를 두 번 눌렀을 때만 */
             var on = !!S.asel, n = on ? Object.keys(S.asel).length : 0;
@@ -180,7 +181,7 @@
                     + G.filter(function (g) { return g[1].length; }).map(function (g) { var sum = g[1].reduce(function (t, a) { return t + vOf(a); }, 0);
                         return '<div class="dayh"><b>' + g[0] + ' <span>' + g[1].length + '개</span></b><span class="sub">' + W(sum) + '</span></div><div class="list">' + g[1].slice().sort(cmp).map(row1).join('') + '</div>'; }).join('');
                 })()
-                : empty('등록한 자산이 없습니다', '통장 · 투자 · 보유 물건을 등록하면 「나」 화면에 모입니다.'));
+                : (SLIM ? empty('등록한 물건이 없습니다', '유모차 · 가전처럼 오래 쓰는 물건을 등록하면 「나」 화면에 모입니다.') : empty('등록한 자산이 없습니다', '통장 · 투자 · 보유 물건을 등록하면 「나」 화면에 모입니다.')));
           })();
     } else if (tab === 'people' && S.sp === 'fam') {
       body = famMemCard(curSpace());

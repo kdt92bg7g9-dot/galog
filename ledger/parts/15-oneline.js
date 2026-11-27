@@ -88,6 +88,7 @@
         formGive('경조사', o.who || '', a === 'recin' ? 'in' : 'out'); qaFill(o); return;
       }
       if (o.svc === 'business') {
+        if (SLIM) { var bk = a === 'revenue' || a === 'entry' ? 'income' : 'expense'; formBook(bk); qaFill(o); toast('사업 매출 · 비용 기록은 더 제공하지 않아 ' + (bk === 'income' ? '수입' : '지출') + ' 창으로 열었습니다. 확인한 뒤 저장하시길 바랍니다'); return; }   /* 살림 정리 */
         if (!X.pid || a === 'rec') { setSpace('store'); S.mtab = 'biz'; tabOn('manage'); go('manage'); toast(X.pid ? '매출 · 비용 목록에서 그 기록을 눌러 수정하시길 바랍니다' : '먼저 사업장을 만드시길 바랍니다'); return; }
         formBiz(); qaFill(o);
         var kd = a === 'revenue' || a === 'entry' ? 'revenue' : a === 'cogs' ? 'cogs' : 'expense', c = X.cats.filter(function (x) { return !x.archived && x.kind === kd; })[0];
@@ -113,7 +114,7 @@
     [/^수입\s*(?:기록|입력|적기)$/, '수입 기록 창', function () { formBook('income'); }],
     [/결제\s*수단\s*(?:추가|등록|만들)|카드\s*(?:추가|등록)/, '결제 수단 추가 창', function () { pmSheet(''); }],
     [/결제\s*수단|카드\s*혜택|내\s*카드/, '내 결제 수단(설정)', function () { if (S.sp !== 'me') setSpace('me'); tabOn('settings'); go('settings'); }],
-    [/남은\s*돈/, '남은 돈 정리 창', function () { if (S.sp !== 'me') setSpace('me'); sheetSurplus(); }],
+    [/남은\s*돈/, '남은 돈 정리 창', function () { if (SLIM) return toast('남은 돈 정리는 더 제공하지 않습니다'); if (S.sp !== 'me') setSpace('me'); sheetSurplus(); }],
     [/^(?:전체|모두|전체\s*공간|장부|살림)$/, '전체 보기', function () { setSpace('all'); tabOn('dash'); go('dash'); }],
     [/^(?:나|내\s*공간|내\s*(?:장부|살림)|나\s*공간)$/, '「나」 공간', function () { setSpace('me'); }],
     [/^(?:우리\s*가족|가족|가족\s*공간)$/, '「우리 가족」 공간', function () { setSpace('fam'); }],
@@ -128,7 +129,7 @@
     [/함께\s*쓰는\s*사람|가족\s*(?:목록|구성원|관리)|구성원/, '함께 쓰는 사람', function () { lcManage('people'); }],
     [/직원|동료|가게\s*사람/, '사업을 함께 쓰는 사람', function () { lcManage('staff'); }],
     [/분류|카테고리|항목\s*관리/, '사업 분류', function () { lcManage('cats'); }],
-    [/매출|손익|가게\s*(?:기록|장부|비용)|영업이익/, '매출 · 비용', function () { lcManage('biz'); }],
+    [/매출|손익|가게\s*(?:기록|장부|비용)|영업이익/, '매출 · 비용', function () { if (SLIM) return toast('사업 매출 · 비용 기록은 더 제공하지 않습니다'); lcManage('biz'); }],
     [/빌린\s*돈/, '주고받은 돈 · 빌린 돈', function () { S.giveType = '빌린 돈'; go('give'); }],
     [/빌려\s*준\s*돈/, '주고받은 돈 · 빌려준 돈', function () { S.giveType = '빌려준 돈'; go('give'); }],
     [/대신\s*낸\s*돈/, '주고받은 돈 · 대신 낸 돈', function () { S.giveType = '대신 낸 돈'; go('give'); }],
@@ -177,6 +178,7 @@
   /* 한 줄 기록 자동 완성(datasmith-qa.js 가 부름, 2026-11-24): 이 화면에서 바로 갈 수 있는 말 · 내 기록 이름 + 할 수 있는 일 */
   window.DS_QA_SUG = function () {
     var base = ['지출 기록', '지출 내역', '지출 수정', '지출 삭제', '수입 기록', '수입 내역', '고정비 추가', '고정비 목록', '구독 해지', '물건 등록', '자산 목록', '물건 처분', '예산 정하기', '캘린더', '일정 추가', '계획 만들기', '계획 열기', '주고받은 돈', '빌린 돈', '빌려준 돈', '경조사', '통계', '설정', '결제 수단 추가', '내 결제 수단', '카드 혜택', '남은 돈 정리', 'AI로 한꺼번에', '내 계정', '매출 내역', '함께 쓰는 사람', '대시보드'];
+    if (SLIM) base = base.filter(function (x) { return ['물건 처분', '카드 혜택', '남은 돈 정리', '매출 내역'].indexOf(x) < 0; });   /* 살림 정리로 뺀 기능 */
     var names = [], seen = {};
     function nm(n, verbs) { n = String(n || '').trim().split(/[\s(]+/)[0]; if (n.length < 2 || /^\d/.test(n) || seen[n]) return; seen[n] = 1; names.push([n, verbs]); }
     if (X.loaded) {
@@ -202,8 +204,9 @@
         return ok('「' + f.name + '」 전액 환불 — 이 지출 삭제', function () { lcOpenRec(f, 'del'); });
       }
     }
-    /* 1) 물건 처분 */
-    if (vDisp && !(f && f.kind !== 'asset' && f.kind !== 'fixed')) {
+    /* 1) 물건 처분 — 살림 정리(SLIM)로 뺌: 물건을 정리했으면 그 물건 수정에서 상태를 바꿈 */
+    if (vDisp && SLIM && !(f && f.kind === 'fixed')) { var tgS = f && f.kind === 'asset' ? f : null; return ok(tgS ? '「' + tgS.name + '」 수정 창 열기 — 상태를 바꾸시길 바랍니다' : '물건 목록 열기', function () { if (tgS) editAsset(tgS.id); else lcManage('asset'); toast('처분 기능은 더 제공하지 않습니다. 물건 수정에서 상태(판매 · 양도 · 폐기 등)를 바꾸시길 바랍니다'); }); }
+    if (vDisp && !SLIM && !(f && f.kind !== 'asset' && f.kind !== 'fixed')) {
       var as = X.assets.filter(function (a) { return !isFixed(a) && held(a); });
       var tg = f && f.kind === 'asset' ? f : (as.length === 1 ? { id: as[0].id, name: as[0].name } : null);
       if (tg) { var dm = 'sell'; LC_DMETH.forEach(function (m) { if (m[0].test(t) && DMETH.some(function (x) { return x[0] === m[1]; })) dm = m[1]; }); return ok('「' + tg.name + '」 처분 창 열기', function () { S.asset = tg.id; go('asset'); sheetDispose(dm); var a1 = lcAmt(t); if (dm === 'return_refund') { var ra1 = X.assets.filter(function (a) { return a.id === tg.id; })[0]; fillV('dRef', String(a1 || (ra1 && +ra1.purchasePrice) || '')); } else if (a1) fillV('dIn', String(a1)); }); }
@@ -239,6 +242,7 @@
     /* 4) 이름 없이 「○○ 삭제 · 수정」 → 그 목록으로 */
     if ((vDel || vEdit) && !hasAmt) {
       var L = [[/물건|자산/, 'asset', '자산 목록'], [/고정비|구독|대출/, 'fixed', '고정비 목록'], [/매출|비용|가게/, 'biz', '매출 · 비용 목록'], [/분류/, 'cats', '분류 목록'], [/지출|수입|가계부|기록/, 'book', '살림 기록']];
+      if (SLIM) L = L.filter(function (x) { return x[1] !== 'biz'; });   /* 살림 정리 */
       for (var i = 0; i < L.length; i++) if (L[i][0].test(t)) { var li = L[i]; return ok(li[2] + ' 열기 — ' + (vDel ? '지울' : '고칠') + ' 줄을 누르시길 바랍니다', function () { lcManage(li[1]); toast((vDel ? '지울' : '고칠') + ' 줄을 누르시길 바랍니다'); }); }
       if (/일정|캘린더/.test(t)) return ok('캘린더 열기 — 날짜를 눌러 일정을 선택하시길 바랍니다', function () { C.on = { me: true, fam: true, store: true }; go('cal'); });
       if (/계획|할\s*일/.test(t)) return ok('계획 열기', function () { LC_NAV.filter(function (n) { return n[1] === '계획'; })[0][2](); });
@@ -259,6 +263,7 @@
       if (/가족|식구/.test(t) && /초대|추가/.test(t)) return ok('가족 추가 창 열기', function () { lcManage('people'); if (S.sp === 'fam' && curSpace() && curSpace().led) sheetAddMember(); else toast('그 공간에서 「이 공간 살림 만들기」를 먼저 누르시길 바랍니다'); });
       if (/직원|동료/.test(t)) return ok('사업을 함께 쓰는 사람 화면 열기', function () { lcManage('staff'); });
       if (/분류|카테고리/.test(t)) return ok(X.pid ? '분류 추가 창 열기' : '사업장 만들기 창 열기', function () { lcManage('cats'); X.pid ? sheetNewCat() : sheetNewBiz(); });
+      if (SLIM && /사업장|가게\s*(?:만들|등록|추가|수입|비용|지출)|매출|원가|재료비|가져간\s*돈|생활비로/.test(t)) return ok('사업 기록은 더 제공하지 않습니다', function () { toast('사업 매출 · 비용 기록은 더 제공하지 않습니다. 지출 · 수입으로 기록하시길 바랍니다'); });
       if (/사업장|가게\s*(?:만들|등록|추가)/.test(t)) return ok('사업장 만들기 창 열기', function () { setSpace('store'); sheetNewBiz(); });
       if (/매출|가게\s*(?:수입|비용|지출)|원가|재료비/.test(t)) return ok(X.pid ? '사업 매출 · 비용 기록 창 열기' : '사업장 만들기 창 열기', function () { if (!X.pid) { setSpace('store'); return sheetNewBiz(); } formBiz(); });
       if (/가져간\s*돈|생활비로/.test(t)) return ok('사업 인출 기록 창 열기', function () { setSpace('store'); sheetDraw(); });

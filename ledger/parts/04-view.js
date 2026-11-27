@@ -4,19 +4,20 @@
     var pc = function (p) { if (p.id === X.pid) return isFamP(p) ? X.biz.reduce(function (t, e) { var c = X.cats.filter(function (x) { return x.id === e.category_id; })[0]; return t + (inYM(e.entry_date) && c && c.kind !== 'revenue' && !(e.source_ref && e.created_by === UID) ? +e.amount || 0 : 0); }, 0) : bizCost(); return X.bizCostBy[p.id] || 0; };
     var me = mySpend(), fo = 0, st = 0; X.profiles.forEach(function (p) { if (isFamP(p)) fo += pc(p); else st += pc(p); });
     spaces().forEach(function (x) { if (x.kind === 'fam') fo += fixedSum(YM, x.id); else if (x.kind === 'store') st += fixedSum(YM, x.id); });   /* 공간으로 옮긴 고정비 */
+    if (SLIM) st = 0;   /* 사업 공간은 화면에서 뺌(살림 정리) */
     var tot = me + fo + st;
     /* 공간마다 한 장(공간이 여럿이면 그만큼 — 2026-11-19) */
-    var rows = spaces().map(function (sp) { var v = spSpend(sp);
+    var rows = spaces().filter(function (sp) { return !SLIM || sp.kind !== 'store'; }).map(function (sp) { var v = spSpend(sp);
       return [sp.kind, v, sp.kind === 'me' ? '내 살림 ' + X.book.filter(function (r) { return inYM(r.date); }).length + '줄' + (fixedSum() ? ' · 고정비 ' + W(fixedSum()) + ' 포함' : '')
         : sp.kind === 'fam' ? (sp.led ? '이 공간 살림의 이번 달 지출' : '아직 이 공간 살림을 만들지 않았습니다')
         : (sp.biz || X.pid) ? ((sp.biz && sp.biz !== X.pid) ? '사업 비용' : '매출 ' + W(bizRev()) + ' · 사업 비용') : '연결된 사업장이 없습니다', sp]; });
     var mx = Math.max.apply(null, rows.map(function (r) { return r[1]; }).concat([1]));
     /* 2026-11-25 대표 「파이 그래프를 누르면 상세가 뜨게 — 겹치는 내용」: 공간별 예산 카드는 그래프를 누르면 창으로(대시보드에서는 뺌) */
     window.__allbHtml = function () { return allbHtml(rows, mx); };
-    return '<div class="card all-total" data-no-fold><div style="display:flex;align-items:center;gap:16px"><button type="button" data-allbud="1" aria-label="공간별 이번 달 · 예산 보기" style="all:unset;cursor:pointer;flex:none;position:relative;border-radius:50%">' + donut([['나', me, 'var(--s-me)'], [famGroupName() === '가족' ? '우리 가족' : famGroupName(), fo, 'var(--s-fam)'], ['내 사업', st, 'var(--s-store)']]) + '<span class="allb-tap" aria-hidden="true">예산</span></button>'
-      + '<div style="display:flex;flex-direction:column;gap:4px;min-width:0;flex:1"><span class="k">' + mLabel(YM) + ' 전체 지출</span><b class="big" style="font-size:clamp(21px,6.4vw,27px);white-space:nowrap">' + W(tot) + '</b><span class="sub">나 · ' + famGroupName() + ' · 사업 합계 (중복 제외)</span></div></div>'
+    return '<div class="card all-total" data-no-fold><div style="display:flex;align-items:center;gap:16px"><button type="button" data-allbud="1" aria-label="공간별 이번 달 · 예산 보기" style="all:unset;cursor:pointer;flex:none;position:relative;border-radius:50%">' + donut([['나', me, 'var(--s-me)'], [famGroupName() === '가족' ? '우리 가족' : famGroupName(), fo, 'var(--s-fam)']].concat(SLIM ? [] : [['내 사업', st, 'var(--s-store)']])) + '<span class="allb-tap" aria-hidden="true">예산</span></button>'
+      + '<div style="display:flex;flex-direction:column;gap:4px;min-width:0;flex:1"><span class="k">' + mLabel(YM) + ' 전체 지출</span><b class="big" style="font-size:clamp(21px,6.4vw,27px);white-space:nowrap">' + W(tot) + '</b><span class="sub">나 · ' + famGroupName() + (SLIM ? '' : ' · 사업') + ' 합계 (중복 제외)</span></div></div>'
       /* 2026-11-22 대표 지시 「눌러서 들어가면 세 개가 보이게」: 나 · 가족 · 사업 몫을 한 줄씩 — 누르면 그 공간으로 */
-      + '<div data-ds-new="2026-11-22" style="margin-top:6px;display:flex;flex-direction:column">' + [['me', '나', me, 'var(--s-me)'], ['fam', famGroupName(), fo, 'var(--s-fam)'], ['store', '사업', st, 'var(--s-store)']].filter(function (x) { return x[0] === 'me' || spaces().some(function (y) { return y.kind === x[0]; }); }).map(function (x, xi) {
+      + '<div data-ds-new="2026-11-22" style="margin-top:6px;display:flex;flex-direction:column">' + [['me', '나', me, 'var(--s-me)'], ['fam', famGroupName(), fo, 'var(--s-fam)'], ['store', '사업', st, 'var(--s-store)']].filter(function (x) { return x[0] === 'me' || ((!SLIM || x[0] !== 'store') && spaces().some(function (y) { return y.kind === x[0]; })); }).map(function (x, xi) {
           return '<button type="button" data-sp="' + x[0] + '" style="border:0;' + (xi ? 'border-top:1px solid var(--u-hair);' : '') + 'background:none;width:100%;display:flex;align-items:center;gap:10px;padding:11px 0;cursor:pointer;color:inherit;font:inherit;text-align:left"><i class="dot" style="background:' + x[3] + ';width:10px;height:10px;border-radius:50%;flex:none"></i><b style="flex:1">' + x[1] + '</b><span class="sub">' + PCT(x[2], tot || 1) + '%</span><b>' + W(x[2]) + '</b><span class="sub" aria-hidden="true">›</span></button>'; }).join('') + '</div>'
       + (fo || st ? '' : '<span class="sub">가족 · 모임 · 사업 공간에 「내 살림에서 공유」한 기록은 「나」에 들어 있어 두 번 세지 않습니다.</span>') + '</div>'
       + upcoming() + errNote(['book', 'shared', 'biz', 'env', 'proj', 'cal']);
@@ -88,12 +89,12 @@
   }
   function assetCard() {
     var h = holdings(), rows = [['현금 · 예금', h.cash, 'var(--u-ok)'], ['투자', h.invest, 'var(--s-plan)'], ['물건 ' + h.things + '개 · 구매 가격', h.thingsCost, 'var(--s-me)']].filter(function (r) { return r[1] > 0; });
-    if (!X.assets.length) return '<div class="card"><div class="row"><b style="font-size:15px">내 자산</b><button type="button" class="lnk" data-newasset="1">+ 자산</button></div><span class="sub">통장 · 투자 · 보유 물건을 등록하면 여기에 모입니다.</span></div>';
+    if (!X.assets.length) return '<div class="card"><div class="row"><b style="font-size:15px">' + (SLIM ? '내 물건' : '내 자산') + '</b><button type="button" class="lnk" data-newasset="1">+ ' + (SLIM ? '물건' : '자산') + '</button></div><span class="sub">' + (SLIM ? '오래 쓰는 물건(유모차 · 가전 등)을 등록하면 여기에 모입니다.' : '통장 · 투자 · 보유 물건을 등록하면 여기에 모입니다.') + '</span></div>';
     var tot = rows.reduce(function (s, r) { return s + r[1]; }, 0);
-    return '<div class="card" style="gap:8px"><div class="row"><b style="font-size:15px">내 자산</b><button type="button" class="lnk" data-mgo="asset">자산 관리 ›</button></div>'
+    return '<div class="card" style="gap:8px"><div class="row"><b style="font-size:15px">' + (SLIM && !(h.cash || h.invest) ? '내 물건' : '내 자산') + '</b><button type="button" class="lnk" data-mgo="asset">' + (SLIM ? '물건' : '자산') + ' 관리 ›</button></div>'
       + (rows.length ? stack(rows, tot) + legend(rows) : '<span class="sub">금액을 입력한 자산이 없습니다.</span>')
       + (h.loans ? '<div class="row" style="font-size:14px"><span>갚을 대출</span><b class="neg">' + W(h.loans) + '</b></div>' : '')
-      + '<span class="sub">물건은 구매 가격 기준입니다(감가상각은 빼지 않음).</span></div>';
+      + '<span class="sub">물건은 구매 가격 기준입니다' + (SLIM ? '.' : '(감가상각은 빼지 않음).') + '</span></div>';
   }
   function vFam() {
     var sp = curSpace();

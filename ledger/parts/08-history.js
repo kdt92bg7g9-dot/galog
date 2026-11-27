@@ -117,16 +117,21 @@
   }
   function editAsset(id) {
     var a = id ? X.assets.filter(function (x) { return x.id === id; })[0] : null; if (id && !a) return; S.edit = id || null;
-    var cat = a ? (a.category === 'clothing' ? 'fashion' : a.category) : 'cash';
-    openSheet('<span class="grip"></span><div class="sh-h"><b>자산 ' + (a ? '수정' : '추가') + '</b>' + XB + '</div>'
-      + F('fName', '이름', '<input id="fName" type="text" maxlength="60" value="' + esc(a ? a.name : '') + '" placeholder="예: 월급 통장">')
-      + '<div class="grid2">' + F('fCatA', '분류', sel('fCatA', ASSET_CATS, cat)) + F('fStatus', '상태', sel('fStatus', STATUS, a ? a.status : 'in_use')) + '</div>'
-      + '<div class="grid2">' + F('fAmt', '금액 (구매 가격 · 잔액)', numIn('fAmt', a && a.purchasePrice)) + F('fMv', '현재 시세 (투자자산)', numIn('fMv', a && a.marketValue, '선택')) + '</div>'
+    var cat = a ? (a.category === 'clothing' ? 'fashion' : a.category) : (SLIM ? 'other' : 'cash');
+    /* 살림 정리(SLIM): 현금 · 예금 · 투자 분류와 현재 시세 · 감가 칸은 새로 고르지 않음 — 이미 그 분류인 물건을 고칠 때만 분류가 보이고, 숨긴 칸의 값은 그대로 저장됨 */
+    var catL = SLIM ? ASSET_CATS.filter(function (c) { return (c[0] !== 'cash' && c[0] !== 'investment') || c[0] === cat; }) : ASSET_CATS, valA = !!(a && (a.category === 'cash' || a.category === 'investment'));
+    openSheet('<span class="grip"></span><div class="sh-h"><b>' + (SLIM ? '물건 ' : '자산 ') + (a ? '수정' : '추가') + '</b>' + XB + '</div>'
+      + F('fName', '이름', '<input id="fName" type="text" maxlength="60" value="' + esc(a ? a.name : '') + '" placeholder="' + (SLIM ? '예: 유모차' : '예: 월급 통장') + '">')
+      + '<div class="grid2">' + F('fCatA', '분류', sel('fCatA', catL, cat)) + F('fStatus', '상태', sel('fStatus', STATUS, a ? a.status : 'in_use')) + '</div>'
+      + (SLIM && !valA ? F('fAmt', '구매 가격', numIn('fAmt', a && a.purchasePrice)) + '<div hidden>' + F('fMv', '현재 시세', numIn('fMv', a && a.marketValue, '선택')) + '</div>'
+        : '<div class="grid2">' + F('fAmt', '금액 (구매 가격 · 잔액)', numIn('fAmt', a && a.purchasePrice)) + F('fMv', '현재 시세 (투자자산)', numIn('fMv', a && a.marketValue, '선택')) + '</div>')
       + F('fStart', '구매일 · 시작일 (선택)', '<input id="fStart" type="date" value="' + esc(a && a.purchaseDate || '') + '">')
       + '<div class="grid2">' + F('fBrand', '브랜드 (선택)', '<input id="fBrand" type="text" maxlength="40" value="' + esc(a && a.brand || '') + '">') + F('fModel', '모델명 (선택)', '<input id="fModel" type="text" maxlength="60" value="' + esc(a && a.model || '') + '">') + '</div>'
+      + (SLIM ? '<div hidden>' : '')
       + '<div class="grid2">' + F('fLife', '내용연수 (년)', numIn('fLife', a && a.usefulLifeYears, '예: 5')) + F('fResid', '잔존가치', numIn('fResid', a && a.residualValue, '예: 0')) + '</div>'
       + F('fDep', '감가상각 방식', sel('fDep', [['straight', '정액법 · 매년 같은 금액 감가'], ['rate', '정률법 · 매년 같은 비율 감가'], ['manual', '직접 입력 · 현재 시세 입력']], a && a.depMethod || 'straight'))
       + F('fRate2', '연 감가율(%) · 정률법', '<input id="fRate2" type="text" inputmode="decimal" value="' + (a && a.depRate != null ? a.depRate : '') + '">')
+      + (SLIM ? '</div>' : '')
       + (function () { var cur = a && a.ledgerSpace && spById(a.ledgerSpace) ? a.ledgerSpace : (!a && S.sp !== 'all' && S.spid ? S.spid : (firstSp('me') || {}).id || ''); return '<div class="fld"><span style="font-size:14.5px;font-weight:700">어느 공간의 물건입니까?</span>' + spPick('data-aspace', cur) + '<input type="hidden" id="fASp" value="' + esc(cur) + '"><span class="sub">고른 공간의 대시보드에 이 물건이 보이고, 살림을 만든 공간이면 함께 쓰는 사람에게도 이름 · 분류 · 구매일 · 가격이 보입니다. 금액은 지금처럼 내 자산 합계에 들어갑니다.</span></div>'; })()
       + (a && isValAsset(a) ? histBox(a) : '')
       + '<button type="button" class="btn" data-upd="asset">저장</button>' + (a ? '<span class="sub" style="text-align:center">팔았거나 정리했으면 상태를 바꿔 주시길 바랍니다. 기록은 남습니다.</span>' + (isFixed(a) ? '' : DEL('asset')) : ''));

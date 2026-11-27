@@ -971,9 +971,10 @@ function logSheet(preset) {
   const p = preset || {};
   /* 최근에 준 목록(2026-11-27 대표 「아직도 한 번 더 눌러야 등록한 것들이 뜬다」): 기록을 불러오는 중에 창이 열렸으면, 불러온 뒤 저절로 다시 그림(4초까지) */
   if (!p.edit) { let n = 0; const t = setInterval(() => { const rc = $('#ql-recent'); if (!rc || ++n > 16) return clearInterval(t); const h = recentFeedHtml(sheetType); if (rc.innerHTML !== h) rc.innerHTML = h; }, 250); }
-  const lastLog = S.logs.slice().sort((a, b) => new Date(b.ts) - new Date(a.ts))[0];
   const edit = p.edit || null;
   sheetType = p.type || (edit ? edit.type : '사료');
+  /* 양 · 단위는 같은 종류로 마지막에 준 것부터(2026-11-28 — 약 「1」이 사료 양으로 들어가던 문제), 없으면 마지막 기록 */
+  const logsT = S.logs.slice().sort((a, b) => new Date(b.ts) - new Date(a.ts)), lastLog = logsT.find(l => (l.type || '사료') === sheetType && l.amount != null) || logsT[0];
   const amt = p.amount != null ? p.amount : (edit ? edit.amount : (lastLog ? lastLog.amount : 40));
   const unit = p.unit || (edit ? edit.unit : (lastLog ? lastLog.unit : 'g'));
   const nm = p.name || (edit ? edit.name : '');
@@ -1006,7 +1007,7 @@ function logSheet(preset) {
         <div class="row" style="gap:6px">
           <div class="stepper">
             <button data-act="step" data-d="-1">−</button>
-            <input id="ql-amt" value="${amt}" inputmode="decimal">
+            <input id="ql-amt" value="${amt}" inputmode="decimal"${p.amount == null && !edit ? ' data-auto="1"' : ''} oninput="this.removeAttribute('data-auto')">
             <button data-act="step" data-d="1">＋</button>
           </div>
           <select class="select" id="ql-unit" style="width:78px;padding-left:10px">
@@ -3010,6 +3011,7 @@ document.addEventListener('click', (e) => {
       sheetType = v; const h = $('#ql-type-val'); if (h) h.value = v;
       $$('#ql-seg button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
       { const rc = $('#ql-recent'); if (rc) rc.innerHTML = recentFeedHtml(v); }
+      { const qa = $('#ql-amt'); if (qa && qa.hasAttribute('data-auto')) { const ll = S.logs.filter(l => (l.type || '사료') === v && l.amount != null).sort((a, b) => new Date(b.ts) - new Date(a.ts))[0]; if (ll) { qa.value = ll.amount; const qu = $('#ql-unit'); if (qu && ll.unit) qu.value = ll.unit; } } }   /* 종류를 바꾸면 그 종류의 지난번 양(직접 고친 양은 그대로) */
       break;
     }
     case 'feed-ai-toggle': { const d = $('#ql-ai'); if (d) d.style.display = d.style.display === 'none' ? 'block' : 'none'; break; }
