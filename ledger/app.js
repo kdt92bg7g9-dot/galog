@@ -3274,7 +3274,7 @@
   var numIn = function (id, v, ph) { var cm = !NOCM[id], n = (v != null && v !== '') ? Math.round(v) : ''; return '<input id="' + id + '" type="text" inputmode="numeric" autocomplete="off"' + (cm ? ' data-cm="1"' : '') + ' placeholder="' + (ph || '') + '" value="' + (cm && n !== '' ? commaStr(n) : n) + '">'; };
   function editBook(id) {
     var r = X.book.filter(function (x) { return x.id === id; })[0]; if (!r) return;
-    var cats = r.kind === 'income' ? INC : EXP; S.edit = id;
+    var cats = r.kind === 'income' ? INC : EXP; S.edit = id; S.editRow = r;
     openSheet('<span class="grip"></span><div class="sh-h"><b>' + (r.kind === 'income' ? '수입' : '지출') + ' 수정</b>' + XB + '</div>'
       + F('fAmt', '금액', numIn('fAmt', r.amount)) + '<div class="grid2">' + F('fDate', '날짜', '<input id="fDate" type="date" value="' + esc(r.date) + '">') + F('fCat', '분류', sel('fCat', cats, r.category)) + '</div>'
       + F('fMemo', '메모', '<input id="fMemo" type="text" maxlength="80" autocomplete="off" value="' + esc(r.memo || '') + '">')
@@ -3442,7 +3442,7 @@
       return openSheet('<span class="grip"></span><div class="sh-h"><b>공유된 기록</b>' + XB + '</div><div class="card" style="gap:4px"><b>' + esc(e.memo || '기록') + '</b><span class="sub">' + dLabel(String(e.entry_date).slice(0, 10)) + ' · ' + W(+e.amount || 0) + '</span></div>'
         + '<div class="note"><span>' + esc(e.created_by === UID ? '나' : memName(e.created_by)) + '의 살림에서 공유한 기록입니다. 그 살림에서 고치거나 지우면 이 공간에도 함께 바뀝니다.</span></div>');
     }
-    S.edit = id;
+    S.edit = id; S.editRow = e;   /* 창을 연 동안 목록을 새로 불러와도 고치던 줄을 잃지 않게(2026-11-27 「매출 · 비용 수정」 저장 오류) */
     var KN = { revenue: '매출', cogs: '원가', expense: '비용' }, cats = X.cats.filter(function (c) { return !c.archived || c.id === e.category_id; });
     openSheet('<span class="grip"></span><div class="sh-h"><b>매출 · 비용 수정</b>' + XB + '</div>'
       + F('fCat', '분류', '<select id="fCat" class="sel">' + cats.map(function (c) { return '<option value="' + c.id + '"' + (c.id === e.category_id ? ' selected' : '') + '>' + KN[c.kind] + ' · ' + esc(c.name) + '</option>'; }).join('') + '</select>')
@@ -3674,7 +3674,8 @@
     var now = new Date().toISOString(), msg = '저장했습니다';
     try {
       if (kind === 'book') {
-        var r = X.book.filter(function (x) { return x.id === S.edit; })[0], a = amt(), d = val('fDate');
+        var r = X.book.filter(function (x) { return x.id === S.edit; })[0] || (S.editRow && S.editRow.id === S.edit ? S.editRow : null), a = amt(), d = val('fDate');
+        if (!r) { load(['book']); throw new Error('고치던 기록을 찾지 못했습니다. 목록을 새로 불러왔으니 다시 열어 고쳐 주시길 바랍니다'); }
         if (!a) throw new Error('금액을 숫자로 입력해 주시길 바랍니다'); if (!okDate(d)) throw new Error('날짜를 선택해 주시길 바랍니다');
         var nv = Object.assign({}, r, { amount: a, date: d, category: val('fCat'), updatedAt: now }); var mm = val('fMemo').slice(0, 80); if (mm) nv.memo = mm; else delete nv.memo; var py = payOf(); if (py.pay) nv.pay = py.pay; else delete nv.pay; if (py.payFrom) nv.payFrom = py.payFrom; else delete nv.payFrom; if (py.cardKind) nv.cardKind = py.cardKind; else delete nv.cardKind;
         await syncOp('book', r.id, nv); Object.assign(r, nv); if (!mm) delete r.memo; if (!nv.pay) delete r.pay; if (!nv.payFrom) delete r.payFrom; await shareFollow(r.id, r, false);
@@ -3729,9 +3730,10 @@
         var rg = await sb.from('envelope_entries').update(ch).eq('id', g.id).select().single(); if (rg.error) throw rg.error; Object.assign(g, rg.data); await lpSave(g.id);
         if ($('fGPlan')) { try { await pgSync(g.id, val('fGPlan') || ''); } catch (eP) { toast('수정은 저장했지만 계획 연결은 바꾸지 못했습니다'); } }
       } else if (kind === 'biz') {
-        var e = X.biz.filter(function (x) { return x.id === S.edit; })[0], a3 = amt(), d3 = val('fDate');
+        var e = X.biz.filter(function (x) { return x.id === S.edit; })[0] || (S.editRow && S.editRow.id === S.edit ? S.editRow : null), a3 = amt(), d3 = val('fDate');
+        if (!e) { load(['biz']); throw new Error('고치던 기록을 찾지 못했습니다. 목록을 새로 불러왔으니 다시 열어 고쳐 주시길 바랍니다'); }
         if (!a3) throw new Error('금액을 숫자로 입력해 주시길 바랍니다'); if (!okDate(d3)) throw new Error('날짜를 선택해 주시길 바랍니다');
-        var rb = await sb.from('biz_entries').update({ category_id: val('fCat'), amount: a3, entry_date: d3, memo: val('fMemo') || null }).eq('id', e.id).select('id,category_id,entry_date,amount,memo').single(); if (rb.error) throw rb.error; Object.assign(e, rb.data); await itemFollow('biz:' + e.id, { amount: e.amount, date: String(e.entry_date).slice(0, 10) });
+        var rb = await sb.from('biz_entries').update({ category_id: val('fCat'), amount: a3, entry_date: d3, memo: val('fMemo') || null }).eq('id', e.id).select('id,category_id,entry_date,amount,memo').maybeSingle(); if (rb.error) throw rb.error; if (!rb.data) throw new Error('고칠 권한이 없거나 이미 지워진 기록입니다. 목록을 새로 불러온 뒤 다시 해 주시길 바랍니다'); if (X.biz.indexOf(e) < 0) X.biz.push(e); Object.assign(e, rb.data); await itemFollow('biz:' + e.id, { amount: e.amount, date: String(e.entry_date).slice(0, 10) });
       } else if (kind === 'item') {
         var it = X.items.filter(function (x) { return x.id === S.edit; })[0], t1 = val('fTitle'), du = val('fDue');
         if (!t1) throw new Error('이름을 입력해 주시길 바랍니다'); if (du && !okDate(du)) throw new Error('날짜를 다시 선택해 주시길 바랍니다');
@@ -3789,7 +3791,10 @@
       S.busy = false; closeSheet(); render(); toast(msg);
       if (kind === 'fixed' && v && v.id) { try { var fr2 = document.querySelector('.fxr[data-efixed="' + v.id + '"]'); if (fr2) { fr2.scrollIntoView({ block: 'center' }); fr2.classList.add('ds-saved'); } } catch (e) {} }
       if (kind === 'newcat' && S.catBack) { var nid = S.catNew; S.catBack = false; S.catNew = null; formBiz(); if (nid) fillV('fCat', nid); }   /* 매출 · 비용을 적다가 분류를 만들었으면 그 창으로 돌아가 새 분류를 골라 둡니다 */
-    } catch (er) { S.busy = false; btn.disabled = false; btn.textContent = old; toast((er && er.message && /[가-힣]/.test(er.message)) ? er.message : '저장하지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다'); }
+    } catch (er) { S.busy = false; btn.disabled = false; btn.textContent = old; var em = String((er && (er.message || er.details)) || er || '');
+      /* 한글 안내가 아닌 오류는 원인을 남겨 다음에 바로 고칠 수 있게(오류 알림 · 의견 보내기가 함께 받음 — 2026-11-27) */
+      if (!/[가-힣]/.test(em)) { try { window.dispatchEvent(new ErrorEvent('error', { message: 'ledger save(' + kind + '): ' + em.slice(0, 160), error: er instanceof Error ? er : new Error(em) })); } catch (eR) {} }
+      toast(/[가-힣]/.test(em) ? em : /failed to fetch|load failed|network|timeout|aborted/i.test(em) ? '인터넷 연결이 불안정해 저장하지 못했습니다. 연결을 확인한 뒤 다시 해 주시길 바랍니다' : '저장하지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다'); }
   }
   /* 삭제 · 끝내기: 이용자가 「삭제」를 두 번 눌렀을 때만 */
   /* 휴지통(2026-11-23 대표 「개선 필요한 건 다」 — 지운 기록을 되살릴 길): 이 기기에서 지운 기록의 사본을 이 기기에만 30일 보관(localStorage, 계정마다 따로).

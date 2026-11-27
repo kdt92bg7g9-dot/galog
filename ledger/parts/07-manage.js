@@ -240,7 +240,7 @@
   var numIn = function (id, v, ph) { var cm = !NOCM[id], n = (v != null && v !== '') ? Math.round(v) : ''; return '<input id="' + id + '" type="text" inputmode="numeric" autocomplete="off"' + (cm ? ' data-cm="1"' : '') + ' placeholder="' + (ph || '') + '" value="' + (cm && n !== '' ? commaStr(n) : n) + '">'; };
   function editBook(id) {
     var r = X.book.filter(function (x) { return x.id === id; })[0]; if (!r) return;
-    var cats = r.kind === 'income' ? INC : EXP; S.edit = id;
+    var cats = r.kind === 'income' ? INC : EXP; S.edit = id; S.editRow = r;
     openSheet('<span class="grip"></span><div class="sh-h"><b>' + (r.kind === 'income' ? '수입' : '지출') + ' 수정</b>' + XB + '</div>'
       + F('fAmt', '금액', numIn('fAmt', r.amount)) + '<div class="grid2">' + F('fDate', '날짜', '<input id="fDate" type="date" value="' + esc(r.date) + '">') + F('fCat', '분류', sel('fCat', cats, r.category)) + '</div>'
       + F('fMemo', '메모', '<input id="fMemo" type="text" maxlength="80" autocomplete="off" value="' + esc(r.memo || '') + '">')

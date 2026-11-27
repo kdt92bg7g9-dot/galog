@@ -7677,5 +7677,6 @@
  " 시간은 기록되고, 위치는 나중에 기기 설정에서 켤 수 있습니다.</div></div>": " time is still recorded, and you can turn on location later in your device settings.</div></div>",
  "><button class=\"btn btn-primary\" style=\"flex:1\" data-wg=\"yes\">다음</button></div>": "><button class=\"btn btn-primary\" style=\"flex:1\" data-wg=\"yes\">Next</button></div>",
  "<div class=\"tiny muted\">이 산책은 코스가 없습니다. 위치를 허용하지 않았거나, 위치가 한 번도 잡히지 않으면 코스가 만들어지지 않습니다. 위치를 허용하고 밖에서 걸으면 지도 위에 코스가 색으로 그려져 저장됩니다.</div></div>": "<div class=\"tiny muted\">This walk has no route. A route isn't created if location wasn't allowed or was never found. Allow location and walk outdoors to save your route drawn in color on a map.</div></div>",
- "코스가 없습니다 — 위치를 허용하지 않았거나 위치가 잡히지 않은 산책입니다": "No route — location wasn't allowed or wasn't found during this walk"
+ "코스가 없습니다 — 위치를 허용하지 않았거나 위치가 잡히지 않은 산책입니다": "No route — location wasn't allowed or wasn't found during this walk",
+ "끝내기": "End"
 }

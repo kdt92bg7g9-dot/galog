@@ -7193,5 +7193,9 @@
  "가록 앱에서 위치를 「항상 허용」하시면 산책 중 화면이 꺼지거나 다른 앱으로 옮겨도 코스를 이어서 기록합니다(산책을 마치면 멈추고, 경로는 기기에만 저장합니다)": "If you set location to “Always allow” in the Galog app, your walk route keeps recording even if the screen turns off or you switch apps (it stops when the walk ends, and the route is saved only on your device)",
  "<span class=\"fh-note\">자세한 내용은 <a href=\"": "<span class=\"fh-note\">For details, see <a href=\"",
  "\">개인정보 처리방침 3-5</a>에 있습니다. 동의하지 않아도 가록의 다른 기능은 그대로 쓰실 수 있습니다.</span>": "\">Privacy Policy 3-5</a>. If you don't agree, you can still use all other Galog features.</span>",
- "부모님 기록은 기본으로 쓰는 기기에 저장됩니다. 따로 동의하시면 계정에도 저장해 가족과 함께 보실 수 있습니다.": "Parents records are saved on the device you use by default. If you agree separately, you can also save them to your account and view them with your family."
+ "부모님 기록은 기본으로 쓰는 기기에 저장됩니다. 따로 동의하시면 계정에도 저장해 가족과 함께 보실 수 있습니다.": "Parents records are saved on the device you use by default. If you agree separately, you can also save them to your account and view them with your family.",
+ "산책 화면을 열어 두어야 코스가 기록됩니다": "Keep the walk screen open to record the route",
+ "운동 종료": "End workout",
+ "종료하기": "End",
+ ">돌아가기</a>": ">Go back</a>"
 }

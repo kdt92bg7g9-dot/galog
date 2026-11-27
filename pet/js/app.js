@@ -31,7 +31,7 @@ function loadState(id){
   return s;
 }
 /* 진행 중인 산책 표시(이 기기에만): 다른 화면·서비스로 넘어가도 아래에 「산책 진행 중」 띠를 보여 주기 위해 시작 시각만 따로 적어 둡니다(datasmith-live.js) */
-function liveMark() { try { if (S && S.walkActive && S.walkActive.start) localStorage.setItem('ds-live-pet', JSON.stringify({ start: S.walkActive.start, gps: !!S.walkActive.gps })); else localStorage.removeItem('ds-live-pet'); } catch (e) {} }
+function liveMark() { try { if (S && S.walkActive && S.walkActive.start) localStorage.setItem('ds-live-pet', JSON.stringify({ start: S.walkActive.start, gps: !!S.walkActive.gps, bg: !!(window.DS_WALK_BG && window.DS_WALK_BG()) })); else localStorage.removeItem('ds-live-pet'); } catch (e) {} }
 function liveMarkAct() { try { if (S && S.actActive && S.actActive.start) localStorage.setItem('ds-live-pet-act', JSON.stringify({ start: S.actActive.start, type: S.actActive.type })); else localStorage.removeItem('ds-live-pet-act'); } catch (e) {} }
 try { window.addEventListener('load', function () { setTimeout(function () { try { if (!PREVIEW) { liveMark(); liveMarkAct(); } } catch (e) {} }, 1500); }); } catch (e) {}
 /* 산책을 위치 기록으로 시작할 때 한 번: 코스는 이 화면을 열어 둔 동안만 기록된다는 점을 분명히 알립니다(2026-11-12 대표 지시).
@@ -56,10 +56,10 @@ window.DS_LIVE_LOCAL = function () {
     if (PREVIEW || !S) return [];
     const out = [];
     /* 외부 활동도 산책처럼 끝낼 때까지 아래 띠로(2026-11-22 대표 지시) */
-    if (S.actActive && S.actActive.start && !(S.route === 'activity' && actTab === 'out')) out.push({ k: 'pet-act', label: S.actActive.type + ' 중', note: '', since: Date.parse(S.actActive.start), color: '#E8B26A', go: function () { actTab = 'out'; S.route = 'activity'; render(); try { window.scrollTo(0, 0); } catch (e) {} } });
+    if (S.actActive && S.actActive.start && !(S.route === 'activity' && actTab === 'out')) out.push({ k: 'pet-act', label: S.actActive.type + ' 중', note: '', since: Date.parse(S.actActive.start), color: '#E8B26A', go: function () { actTab = 'out'; S.route = 'activity'; render(); try { window.scrollTo(0, 0); } catch (e) {} }, endLabel: '끝내기', endFn: function () { actTab = 'out'; S.route = 'activity'; render(); setTimeout(function () { var b = document.querySelector('[data-act="act-stop"]'); if (b) b.click(); }, 120); } });
     if (!S.walkActive || !S.walkActive.start) return out;
     if (S.route === 'activity' && actTab === 'walk') return out;
-    return out.concat([{ k: 'pet', label: '산책 진행 중', note: S.walkActive.gps ? '산책 화면을 열어 둔 동안만 코스가 기록됩니다' : '', since: Date.parse(S.walkActive.start), color: '#7FD1B9', go: function () { actTab = 'walk'; S.route = 'activity'; render(); try { window.scrollTo(0, 0); } catch (e) {} } }]);
+    return out.concat([{ k: 'pet', label: '산책 진행 중', note: (S.walkActive.gps && !(window.DS_WALK_BG && window.DS_WALK_BG())) ? '산책 화면을 열어 둔 동안만 코스가 기록됩니다' : '', since: Date.parse(S.walkActive.start), color: '#7FD1B9', go: function () { actTab = 'walk'; S.route = 'activity'; render(); try { window.scrollTo(0, 0); } catch (e) {} }, endFn: function () { actTab = 'walk'; S.route = 'activity'; render(); setTimeout(function () { var b = document.querySelector('[data-act="walk-stop"]'); if (b) b.click(); }, 120); } }]);   /* 아래 띠의 「산책 종료」(2026-11-27 대표) — 누른 것이 이용자의 확인, 저장 뒤 메모 창은 그대로 */
   } catch (e) { return []; }
 };
 const save = () => {
@@ -3677,6 +3677,9 @@ function startSession(acc) {
   paintScan();
   document.body.classList.remove('locked');
   /* 홈 화면 위젯 · 바로가기(2026-11-25): ?add=food → 급여 기록 창, ?add=poop → 대변 기록 창 — 창만 열고 저장은 이용자 */
+  /* 다른 화면 아래 띠의 「산책 종료」 · 「끝내기」(?walk=end · ?act=end, 2026-11-27): 산책 화면을 열고 종료 단추를 눌러 기록 */
+  const qEnd = q.get('walk') === 'end' ? 'walk-stop' : q.get('act') === 'end' ? 'act-stop' : '';
+  if (qEnd) { try { history.replaceState(null, '', location.pathname); } catch (e) {} if ((qEnd === 'walk-stop' && S.walkActive) || (qEnd === 'act-stop' && S.actActive)) { actTab = qEnd === 'walk-stop' ? 'walk' : 'out'; S.route = 'activity'; setTimeout(() => { render(); setTimeout(() => { const b = document.querySelector('[data-act="' + qEnd + '"]'); if (b) b.click(); }, 200); }, 300); } }
   const qAdd = q.get('add');
   if ((qAdd === 'food' || qAdd === 'poop') && hasPet) {
     try { history.replaceState(null, '', location.pathname); } catch (e) {}

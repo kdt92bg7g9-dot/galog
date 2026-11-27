@@ -1,3 +1,7 @@
+## v3.53.552 — Go back or end a walk (2026-11-27)
+
+- During a walk or outing, the bar at the bottom of other screens now has both “Go back” and “End walk.” It also appears on the Household, Baby and Parents screens.
+- Fixed an issue where editing a sales or expense record sometimes failed to save.
 ## v3.53.551 — Walk location notice update (2026-11-27)
 
 - After reading the walk location notice, tap “Next” to see your device's location prompt. Your walk time is still recorded even if you don't allow location.

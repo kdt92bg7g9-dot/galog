@@ -2925,5 +2925,8 @@
  "이번 달 돌봄 비용": "Care costs this month",
  "<div class=\"gl-wrap\" data-fold-label=\"달력\">": "<div class=\"gl-wrap\" data-fold-label=\"Calendar\">",
  " · 수입 ": " · Income ",
- " 기록 달력": " records calendar"
+ " 기록 달력": " records calendar",
+ "고치던 기록을 찾지 못했습니다. 목록을 새로 불러왔으니 다시 열어 고쳐 주시길 바랍니다": "We couldn't find the record you were editing. The list has been reloaded, so please open it again and edit.",
+ "고칠 권한이 없거나 이미 지워진 기록입니다. 목록을 새로 불러온 뒤 다시 해 주시길 바랍니다": "You don't have permission to edit this record, or it has already been deleted. Please reload the list and try again.",
+ "인터넷 연결이 불안정해 저장하지 못했습니다. 연결을 확인한 뒤 다시 해 주시길 바랍니다": "Your internet connection is unstable, so we couldn't save. Please check your connection and try again."
 }
