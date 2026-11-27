@@ -1,3 +1,8 @@
+## v3.53.555 — Quality check (2026-11-27)
+
+- Last-entry prefill no longer changes fields you choose separately (plans, spaces, payment methods) or values already picked for you. A baby's height and head size now appear only as faint hints.
+- Feature help (?) guides can now be followed to the end for every feature.
+
 ## v3.53.554 — Fill in your last entries (2026-11-27)
 
 - New record windows now fill in the name, quantity and category you last saved there. Amounts, dates and memos stay empty, and "Clear" removes the filled values at once.

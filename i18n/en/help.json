@@ -1510,5 +1510,13 @@
  "「점심 12,000원으로 수정」 · 「커피 지워 줘」처럼 기록 이름 + 할 일을 말합니다.": "Say the record name + action, like \"Change lunch to $12\" or \"Delete coffee.\"",
  "마이크 단추를 누른 동안만 휴대폰 · 브라우저의 음성 인식이 말을 글자로 바꿉니다. 가록은 말소리를 받거나 저장하지 않습니다. 확인 없이 저장 · 삭제하지 않습니다.": "Only while you press the microphone button, your phone's or browser's speech recognition turns your words into text. Galog does not receive or store your voice. Nothing is saved or deleted without your confirmation.",
  "말 대신 글로 입력하려면 한 줄 기록을 씁니다.": "To type instead of speaking, use one-line entry.",
- "마이크 단추는 음성 인식을 쓸 수 있는 브라우저와 가록 앱(다음 업데이트부터)에서 보입니다.": "The microphone button appears in browsers that support speech recognition and in the Galog app (from the next update)."
+ "마이크 단추는 음성 인식을 쓸 수 있는 브라우저와 가록 앱(다음 업데이트부터)에서 보입니다.": "The microphone button appears in browsers that support speech recognition and in the Galog app (from the next update).",
+ "오른쪽 가장자리 마이크 단추(또는 한 줄 기록 칸의 마이크)를 누릅니다.": "Tap the microphone button on the right edge (or the microphone in the one-line entry box).",
+ "「리즈 산책 30분」처럼 한 문장으로 말합니다.": "Say it in one sentence, like \"Riz walk 30 min.\"",
+ "읽은 칸을 보여 드리는 확인 창이 뜹니다.": "A confirmation window shows the fields we read.",
+ "이름을 넣고 확인 항목에 동의한 뒤 누릅니다.": "Enter a name, agree to the checklist, then tap.",
+ "확인 항목을 체크하고 「올리기」를 누릅니다.": "Check the confirmation items and tap \"Post.\"",
+ "「지병 고르기」를 누르고 해당하는 것을 고른 뒤 「저장」을 누릅니다.": "Tap \"Choose conditions,\" pick the ones that apply, then tap \"Save.\"",
+ "지병을 고르면 「보고서」에 「지병과 기록 · 참고」 카드가 생깁니다.": "Once you choose conditions, a \"Conditions & records · reference\" card appears in \"Report.\"",
+ "[data-bh=\"kind\"][data-k=\"경련·쓰러짐\"]": "="
 }

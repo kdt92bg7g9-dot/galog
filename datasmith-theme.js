@@ -1,3 +1,5 @@
+/* 화면 이동 효과(@view-transition)가 빠른 이동으로 중간에 멈출 때 나는 「Transition was aborted」 알림을 조용히 처리(2026-11-27 품질 점검 — 화면 동작에는 영향 없음, 오류 기록만 어지럽힘) */
+(function () { try { ['pagereveal', 'pageswap'].forEach(function (ev) { window.addEventListener(ev, function (e) { var t = e && e.viewTransition; if (!t) return; ['ready', 'finished', 'updateCallbackDone'].forEach(function (k) { try { if (t[k] && t[k].catch) t[k].catch(function () {}); } catch (x) {} }); }); }); } catch (e) {} })();
 /* 가록 화면 모드 (다크 / 라이트 / 시스템) — 모든 서비스 공통 한 가지 설정
    · 저장: 이 기기 브라우저(localStorage 'ds-theme') 에만 저장. 서버·DB 로 보내지 않습니다.
    · 적용: <html data-ds-theme="dark|light"> (실제 적용값), data-ds-mode="system|dark|light" (선택값)

@@ -1170,7 +1170,7 @@ def baby_std(pg):
     pg.evaluate("() => { var b = document.querySelector('[data-tab=report]'); b && b.click(); }"); pg.wait_for_timeout(700)
     ok(S, '성별 고르기 먼저', pg.evaluate("() => !!document.querySelector('[data-gsex=m]')"))
     pg.evaluate("() => document.querySelector('[data-gsex=m]').click()"); pg.wait_for_timeout(600)
-    ok(S, '6개월 남아 키 67.6 · 몸무게 7.9 → 50번째쯤', pg.evaluate("() => { var t = [].map.call(document.querySelectorAll('.gr-ring svg text'), function (x) { return +x.textContent; }); return t.length === 2 && t.every(function (v) { return v >= 47 && v <= 53; }); }"))
+    ok(S, '6개월 남아 키 67.6 · 몸무게 7.9 → 50번째쯤', pg.evaluate("() => { var t = [].map.call(document.querySelectorAll('.gr-ring svg text'), function (x) { return x.textContent; }).filter(function (x) { return /^\\d+$/.test(x); }).map(Number); return t.length === 2 && t.every(function (v) { return v >= 47 && v <= 53; }); }"))
     ok(S, '성별은 이 기기에만(기록장에 넣지 않음)', pg.evaluate("() => JSON.parse(localStorage.getItem('ds.baby.sex') || '{}').k1 === 'm'"))
 
 def family(pg):
