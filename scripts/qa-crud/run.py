@@ -1067,6 +1067,19 @@ def pet_vaxlist(pg):
     ok(S, '기록 줄 → 그 기록 창', pg.evaluate("() => !!document.querySelector('#modal.on') && !document.querySelector('.vx-own')"))
     pg.screenshot(path='/tmp/vx2.png')
 
+def pet_gpsask(pg):
+    # 애플 5.1.1(iv)(2026-11-27): 산책 위치 안내 창은 「다음」 하나 · 건너뛰기/닫기 없음 · 바깥 누름 · Esc 로 안 닫힘 · 「다음」 → 산책 시작(위치 요청)
+    S = 'pet-위치안내'
+    pg.goto('https://galog.kr/pet/', wait_until='commit'); pg.wait_for_timeout(3500)
+    pg.evaluate("() => { startSession({ id: 'u-demo', email: 'demo@example.com' }); try { localStorage.removeItem('ds.walkgps.pref'); } catch (e) {} window.__go = null; WalkGps.ask(function (g) { window.__go = g === true ? 'gps' : 'nogps'; }); }"); pg.wait_for_timeout(600)
+    ok(S, '단추는 「다음」 하나', pg.evaluate("() => { var b = document.querySelectorAll('#modal.on .m-foot button'); return b.length === 1 && b[0].textContent.trim() === '다음'; }"))
+    ok(S, '닫기 · 위치 없이 시작 없음', pg.evaluate("() => !document.querySelector('#modal.on .icon-btn.x') && !/위치 없이 시작|허용하고 시작/.test(document.querySelector('#modal').textContent)"))
+    pg.evaluate("() => { document.getElementById('overlay').click(); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); }"); pg.wait_for_timeout(300)
+    ok(S, '바깥 누름 · Esc 로 안 닫힘', pg.evaluate("() => !!document.querySelector('#modal.on [data-wg=yes]')"))
+    pg.screenshot(path='/tmp/gpsask.png')
+    pg.evaluate("() => document.querySelector('#modal.on [data-wg=yes]').click()"); pg.wait_for_timeout(300)
+    ok(S, '「다음」 → 위치로 시작', pg.evaluate("() => window.__go === 'gps' && !document.querySelector('#modal.on [data-wg=yes]')"))
+
 def ledger_thing(pg):
     # 산 물건으로도 남기기(2026-11-27): 지출 창 체크 → 지출 1건 + 같은 이름 · 금액 · 날짜의 물건 1개(지출과 이어짐) · 체크 안 하면 물건 안 생김
     S = '장부-물건으로도'
@@ -1509,7 +1522,7 @@ def shots(pg):
         pg.evaluate("t => { var b = document.querySelector('#tabs [data-tab=' + t + ']'); b && b.click(); }", t); pg.wait_for_timeout(700)
         pg.screenshot(path='/tmp/shot_senior_%s.png' % t, full_page=True)
 
-RUN = {'shots': shots, 'conds': conds, 'famhall': famhall, 'stores': stores, 'langfl': langfl, 'homeprof': homeprof, 'pickbar': pickbar, 'ledger': ledger, 'senior': senior, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'ledger_thing': ledger_thing, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget, 'family': family, 'baby_std': baby_std, 'care_first': care_first, 'care_pick': care_pick, 'parent': parent, 'parent_sync': parent_sync, 'care_center': care_center}
+RUN = {'shots': shots, 'conds': conds, 'famhall': famhall, 'stores': stores, 'langfl': langfl, 'homeprof': homeprof, 'pickbar': pickbar, 'ledger': ledger, 'senior': senior, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'ledger_thing': ledger_thing, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'pet_gpsask': pet_gpsask, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget, 'family': family, 'baby_std': baby_std, 'care_first': care_first, 'care_pick': care_pick, 'parent': parent, 'parent_sync': parent_sync, 'care_center': care_center}
 FX_INIT = "\ntry { localStorage.setItem('ds.fx.v1', JSON.stringify({ cur: 'CHF', skip: 1 })); localStorage.setItem('ds.fx.rates.v1', JSON.stringify({ krw: { CHF: 1600 }, date: '2026-11-24', at: Date.now() })); } catch (e) {}"
 if __name__ == '__main__':
     which = sys.argv[1:] or list(RUN)
@@ -1518,7 +1531,7 @@ if __name__ == '__main__':
         b = p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
         for svc in which:
             print(svc, flush=True)
-            c = b.new_context(viewport={'width': 390, 'height': 844}, locale='ko-KR', service_workers='block'); c.add_init_script(("try { if (!localStorage.getItem('ds.fx.v1')) localStorage.setItem('ds.fx.v1', JSON.stringify({ chosen: 0 })); } catch (e) {}\n" if svc == 'ledger_fxask' else '') + INIT + (FX_INIT if svc == 'ledger_fx' else '') + ('\ntry { localStorage.setItem("pet.v1.u-demo", ' + json.dumps(json.dumps(PET_SEED, ensure_ascii=False)) + '); } catch (e) {}' if svc in ('pet_live', 'links', 'widget', 'pet_checkup', 'pet_medx', 'pet_train', 'pet_trash', 'pet_vaxlist') else '') + (WIDGET_INIT if svc == 'widget' else '')); c.route('**/*', handler)
+            c = b.new_context(viewport={'width': 390, 'height': 844}, locale='ko-KR', service_workers='block'); c.add_init_script(("try { if (!localStorage.getItem('ds.fx.v1')) localStorage.setItem('ds.fx.v1', JSON.stringify({ chosen: 0 })); } catch (e) {}\n" if svc == 'ledger_fxask' else '') + INIT + (FX_INIT if svc == 'ledger_fx' else '') + ('\ntry { localStorage.setItem("pet.v1.u-demo", ' + json.dumps(json.dumps(PET_SEED, ensure_ascii=False)) + '); } catch (e) {}' if svc in ('pet_live', 'links', 'widget', 'pet_checkup', 'pet_medx', 'pet_train', 'pet_trash', 'pet_vaxlist', 'pet_gpsask') else '') + (WIDGET_INIT if svc == 'widget' else '')); c.route('**/*', handler)
             pg = c.new_page(); errs = []
             pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
             try: RUN[svc](pg)

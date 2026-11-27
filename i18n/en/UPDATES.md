@@ -1,3 +1,7 @@
+## v3.53.551 — Walk location notice update (2026-11-27)
+
+- After reading the walk location notice, tap “Next” to see your device's location prompt. Your walk time is still recorded even if you don't allow location.
+
 ## v3.53.550 — Home and loading screen cleanup (2026-11-27)
 
 - If you're signed in, links with extra parameters (such as from Instagram) now open the Today screen.

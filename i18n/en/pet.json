@@ -7670,5 +7670,12 @@
  "지병을 저장했습니다": "Conditions saved",
  " 잠시 아이에게만 집중해 보시길 바랍니다.": ", take a moment to focus on your pet.",
  " 이 화면을 켜 둔 채, 잠시 아이에게만 집중해 보시길 바랍니다.": ", keep this screen on and take a moment to focus on your pet.",
- "화면을 끄거나 다른 앱으로 옮겨도 코스는 이어서 기록됩니다.": "Your route keeps recording even if you turn off the screen or switch apps."
+ "화면을 끄거나 다른 앱으로 옮겨도 코스는 이어서 기록됩니다.": "Your route keeps recording even if you turn off the screen or switch apps.",
+ "위치를 허용하지 않아 시간 기준으로 기록합니다. 위치는 기기 설정에서 켤 수 있습니다": "Location wasn't allowed, so we'll log by time. You can turn on location in your device settings",
+ " 위치 기록</h3><div class=\"s\">걸은 거리와 경로를 위치(GPS)로 정확하게 기록할 수 있습니다</div></div></div>": " location</h3><div class=\"s\">Record distance and route accurately with location (GPS)</div></div></div>",
+ "<div class=\"tiny muted\" style=\"margin-top:12px;line-height:1.7\">· 「다음」을 누르면 기기의 위치 허용 창이 나옵니다. 허용하지 않아도 ": "<div class=\"tiny muted\" style=\"margin-top:12px;line-height:1.7\">· Tapping “Next” shows your device's location prompt. Even if you don't allow it, the ",
+ " 시간은 기록되고, 위치는 나중에 기기 설정에서 켤 수 있습니다.</div></div>": " time is still recorded, and you can turn on location later in your device settings.</div></div>",
+ "><button class=\"btn btn-primary\" style=\"flex:1\" data-wg=\"yes\">다음</button></div>": "><button class=\"btn btn-primary\" style=\"flex:1\" data-wg=\"yes\">Next</button></div>",
+ "<div class=\"tiny muted\">이 산책은 코스가 없습니다. 위치를 허용하지 않았거나, 위치가 한 번도 잡히지 않으면 코스가 만들어지지 않습니다. 위치를 허용하고 밖에서 걸으면 지도 위에 코스가 색으로 그려져 저장됩니다.</div></div>": "<div class=\"tiny muted\">This walk has no route. A route isn't created if location wasn't allowed or was never found. Allow location and walk outdoors to save your route drawn in color on a map.</div></div>",
+ "코스가 없습니다 — 위치를 허용하지 않았거나 위치가 잡히지 않은 산책입니다": "No route — location wasn't allowed or wasn't found during this walk"
 }

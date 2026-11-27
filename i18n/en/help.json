@@ -1497,5 +1497,6 @@
  "확인 항목을 체크하고 「올리기」를 누릅니다. 「말풍선」으로 이야기를 나누고, 나(또는 내 가족)가 나온 글은 「가리기」로 가립니다.": "Check the confirmation items and tap Post. Talk in comments, and hide posts that show you (or your family) with Hide.",
  "이미 연결한 가족만 초대할 수 있고, 초대받은 분이 동의하고 들어와야 글이 보입니다. 사진은 올리기 전에 위치 등 사진 속 정보를 지웁니다. 아이 · 부모님의 건강 관련 기록은 「건강 정보 나누기」에 따로 동의한 뒤 올릴 수 있습니다.": "Only family members you have already connected can be invited, and posts are visible only after they consent and join. Location data is removed from photos before upload. Child and parent health records can be posted after separate consent in Share health information.",
  "누구를 돌보는지 고르면 「오늘」의 카드를 그에 맞게 보여 드리고 카드 순서도 맞춥니다. 「홈 편집」으로 카드를 직접 켜고 끄고 옮깁니다.": "Choose who you care for and we arrange the cards in “Today” to match, in a fitting order. Use Edit home to show, hide or move cards yourself.",
- "기록은 기본으로 이 기기에 저장됩니다. 계정에 저장하지 않았다면 「파일로 내려받기」로 정기적으로 백업하시길 바랍니다.": "Records are saved on this device by default. If you haven't saved them to your account, please back up regularly with “Download as file.”"
+ "기록은 기본으로 이 기기에 저장됩니다. 계정에 저장하지 않았다면 「파일로 내려받기」로 정기적으로 백업하시길 바랍니다.": "Records are saved on this device by default. If you haven't saved them to your account, please back up regularly with “Download as file.”",
+ "안내를 읽고 「다음」을 누른 뒤 기기의 위치 허용 창에서 고릅니다. 허용하지 않아도 시간은 잽니다.": "Read the notice, tap “Next,” then choose in your device's location prompt. The time is measured even if you don't allow it."
 }

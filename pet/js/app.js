@@ -2923,7 +2923,7 @@ document.addEventListener('click', (e) => {
 
   const el = e.target.closest('[data-act]');
   if (!el) {
-    if (e.target.id === 'overlay') { closeModal(); closeSheet(); }
+    if (e.target.id === 'overlay' && !document.querySelector('#modal.on [data-wg-lock]')) { closeModal(); closeSheet(); }
     return;
   }
   const act = el.dataset.act;
@@ -3482,7 +3482,7 @@ document.addEventListener('input', (e) => {
 });
 
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { closeModal(); closeSheet(); }
+  if (e.key === 'Escape' && !document.querySelector('#modal.on [data-wg-lock]')) { closeModal(); closeSheet(); }
   if (e.key === 'Enter' && e.target.id === 'quickInput') { e.preventDefault(); $('[data-act="quick-save"]').click(); }
 });
 
