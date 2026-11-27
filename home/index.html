@@ -1,0 +1,4 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>가록</title><meta name="robots" content="noindex">
+<script>/* 가록 홈 주소(2026-11-27 대표 「홈을 /kr/home/ 으로」): 로그인해 있으면 「오늘」, 아니면 소개 화면. 주소 뒤 값(utm 등)은 버림 */(function(){try{var on=false;for(var i=0;i<localStorage.length;i++){if(/^sb-.*-auth-token$/.test(localStorage.key(i))){on=true;break}}var L=(/^\/(kr|en)(?=\/|$)/.exec(location.pathname)||[''])[0];if(on){try{sessionStorage.setItem('ds.glance.s','1')}catch(e){}location.replace(L+'/ledger/?go=glance')}else location.replace(L+'/welcome.html')}catch(e){location.replace('/ledger/?go=glance')}})()</script>
+</head><body style="background:#F3EEE3"></body></html>

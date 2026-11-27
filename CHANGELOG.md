@@ -4,6 +4,7 @@
 - galog-redesign.css: 모든 머리줄 .glogo(家 | 이름.) → 앱 아이콘(icon-192.png) + 「가록」(마크업은 두고 CSS 로만). EN · KR 단추를 lang.js 를 싣지 않는 화면(반려동물 · 내 계정 등 공통 머리줄)에서도 감춤.
 - datasmith-famhall.js: 살림 카드는 돌봄 비용이 없는 달에도 이번 달 지출이 있으면 만들고, 「바로 나누기」에 살림 자리 하나를 늘 둠.
 - galog-stores.js ios = App Store 주소(id6838152404).
+- home/index.html(새, 대표 「홈을 /kr/home/ 으로」): 가록 홈 주소 — 로그인해 있으면 「오늘」(/ledger/?go=glance), 아니면 소개. 인스타 프로필 링크 등 바깥에 적는 주소로 씀. 주소창까지 /home/ 으로 보이게 하려면 살림 화면을 옮겨야 해서(위젯 · 앱 시작 주소 · 주소로 서비스를 알아보는 코드 다수) 심사 뒤 따로.
 
 ## v3.53.549 (2026-11-27, 대표 「부모님 관련 위젯」 → 「1번(1.1 빌드에 넣기)」)
 - 아이폰 GalogWidget.swift: GalogSvc · GalogDataSvc 에 senior(부모님, #5E7A4C) — 바로 기록(복약 체크 · 혈압 기록 · 병원 일정), 잠금 화면, 오늘 한눈에(오늘 복약 n/m · 최근 혈압 딱지), 다가오는 일(병원 일정 D-day). AppDelegate 저장 허용 senior, SceneDelegate galog://go/med · bp · clinic · senior → /kr/care/senior/?add=…
