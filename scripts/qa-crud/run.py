@@ -1352,7 +1352,13 @@ def famhall(pg):
     # 가족관(2026-11-27 대표): 만들기(동의) → 초대 → 글 · 사진 · 분류 → 말풍선 → 수정 → 지우기 두 번
     S = 'famhall'
     pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(800)
-    pg.evaluate("() => { localStorage.setItem('qa.fam', '1'); localStorage.setItem('ds.home.prof', JSON.stringify({ roles: ['couple', 'kid', 'pet', 'parent'], at: 1 })); }")
+    pg.evaluate("""() => { localStorage.setItem('qa.fam', '1'); localStorage.setItem('ds.home.prof', JSON.stringify({ roles: ['couple', 'kid', 'pet', 'parent'], at: 1 }));
+      var d = new Date(), k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), o = {};
+      o.pet = { p1: { name: '(예시) 콩이', at: Date.now(), days: { [k]: { w: 35, wn: 2, n: 4 } } } };
+      o.baby = { k1: { name: '(예시) 하늘', kind: 'baby', at: Date.now(), days: { [k]: { f: 6, sl: 11, n: 9 } }, hb: [{ d: k, k: 'vax', t: '(예시) 접종' }] } };
+      o.ledger = { me: { name: '', at: Date.now(), days: { [k]: { s: 50000, p: 32000, b: 18000, h: 0 } } } };
+      localStorage.setItem('ds.cross.v1', JSON.stringify(o));
+      localStorage.setItem('ds.senior.sum.u-demo', JSON.stringify({ at: Date.now(), ppl: [{ id: 's1', name: '(예시) 어머니', visit: k, bp: '128/82', wk: 5, next: [] }] })); }""")
     pg.goto('https://galog.kr/ledger/?go=glance', wait_until='commit'); pg.wait_for_timeout(5500); clean(pg)
     ok(S, '「오늘」에 가족관 카드 · 만들기', pg.evaluate("() => !!document.querySelector('#fam-hall [data-fh-new]')"))
     pg.evaluate("() => document.querySelector('#fam-hall [data-fh-new]').click()"); pg.wait_for_timeout(300)
@@ -1363,11 +1369,18 @@ def famhall(pg):
     pg.evaluate("() => document.querySelector('[data-fh-invite]').click()"); pg.wait_for_timeout(800)
     ok(S, '초대 → 동의 기다림', pg.evaluate("() => /동의 기다림/.test(document.getElementById('fh').textContent)"))
     pg.evaluate("() => document.querySelector('[data-fh-back]').click()"); pg.wait_for_timeout(500)
+    ok(S, '피드 위 큰 글쓰기 상자 · 아래 「글 쓰기」 단추', pg.evaluate("() => !!document.querySelector('#fh .fh-sbox') && !!document.querySelector('#fh .fh-foot .fh-fab') && document.querySelectorAll('#fh .fh-sact button').length === 3"))
+    ok(S, '바로 나누기 · 이 기기 기록 제안', pg.evaluate("() => document.querySelectorAll('#fh [data-fh-sug]').length >= 2"))
+    pg.evaluate("() => document.querySelector('#fh .fh-sbox').click()"); pg.wait_for_timeout(300)
+    ok(S, '글쓰기 화면 · 아래 큰 「올리기」', pg.evaluate("() => !!document.querySelector('#fh .fh-foot [data-fh-post]') && !!document.getElementById('fhBody')"))
     pg.fill('#fhBody', '(예시) 오늘 콩이 산책 다녀왔습니다')
     pg.evaluate("() => document.querySelector('[data-fh-svc=pet]').click()"); pg.wait_for_timeout(200)
     ok(S, '분류 고른 뒤에도 글 남음', pg.evaluate("() => document.getElementById('fhBody').value.indexOf('산책') >= 0"))
     pg.set_input_files('#fhFile', files=[{'name': 'a.png', 'mimeType': 'image/png', 'buffer': bytes.fromhex('89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c6360000002000154a24f5d0000000049454e44ae426082')}]); pg.wait_for_timeout(500)
     ok(S, '사진 미리 보기 1장', pg.evaluate("() => document.querySelectorAll('.fh-thumbs img').length === 1"))
+    pg.evaluate("() => document.querySelector('[data-fh-post]').click()"); pg.wait_for_timeout(600)
+    ok(S, '사진 확인 체크 없이는 안 올림', pg.evaluate("() => window.__FAM.FP().length === 0 && !!document.querySelector('[data-fh-k=photo]')"))
+    pg.evaluate("() => document.querySelector('[data-fh-k=photo]').click()"); pg.wait_for_timeout(100)
     pg.evaluate("() => document.querySelector('[data-fh-post]').click()"); pg.wait_for_timeout(1500)
     ok(S, '올리기 → 글 · 사진(내 칸 경로) · 반려동물 딱지', pg.evaluate("() => { var p = window.__FAM.FP()[0]; return !!p && p.svc === 'pet' && p.photos.length === 1 && /^r[a-z0-9]+\\/u-demo\\/[a-z0-9]+\\.jpg$/.test(p.photos[0]) && !!document.querySelector('.fh-post .fh-grid img'); }"), pg.evaluate("() => JSON.stringify(window.__FAM.FP()[0] || null)"))
     pg.evaluate("() => document.querySelector('[data-fh-cm]').click()"); pg.wait_for_timeout(400)
@@ -1381,6 +1394,33 @@ def famhall(pg):
     ok(S, '한 번 눌러서는 안 지움', pg.evaluate("() => window.__FAM.FP().length === 1"))
     pg.evaluate("() => document.querySelector('[data-fh-pdel]').click()"); pg.wait_for_timeout(900)
     ok(S, '두 번 → 글 지움 · 사진 저장소에서도 지움', pg.evaluate("() => window.__FAM.FP().length === 0 && (window.__RM || []).length === 1"))
+    # 기록 불러오기: 반려동물 오늘 기록 → 카드
+    pg.evaluate("() => document.querySelector('[data-fh-write=pick]').click()"); pg.wait_for_timeout(300)
+    ok(S, '기록 불러오기 · 반려동물 · 아이 · 부모님 · 살림', pg.evaluate("() => { var t = document.getElementById('fh').textContent; return /\\(예시\\) 콩이/.test(t) && /\\(예시\\) 하늘/.test(t) && /\\(예시\\) 어머니/.test(t) && /돌봄 비용/.test(t); }"), pg.evaluate("() => document.getElementById('fh').textContent.slice(0, 300)"))
+    pg.screenshot(path='/tmp/famhall_pick.png')
+    pg.evaluate("() => document.querySelector('[data-fh-take=\"0:0\"]').click()"); pg.wait_for_timeout(300)
+    ok(S, '고른 기록이 글쓰기에 카드로 · 분류 자동', pg.evaluate("() => !!document.querySelector('#fh .fh-att .fh-rc') && document.querySelector('[data-fh-svc=pet]').classList.contains('on')"))
+    pg.evaluate("() => document.querySelector('[data-fh-post]').click()"); pg.wait_for_timeout(1200)
+    ok(S, '반려동물 기록 카드 올림(건강 동의 필요 없음)', pg.evaluate("() => { var p = window.__FAM.FP()[0]; return !!p && p.card && p.card.svc === 'pet' && /산책/.test(JSON.stringify(p.card.nums)) && !!document.querySelector('.fh-post .fh-rc'); }"), pg.evaluate("() => JSON.stringify(window.__FAM.FP()[0] || null)"))
+    # 아이 기록 → 민감정보 동의 · 보호자 확인
+    pg.evaluate("() => document.querySelector('[data-fh-write=pick]').click()"); pg.wait_for_timeout(300)
+    pg.evaluate("() => [].filter.call(document.querySelectorAll('[data-fh-take]'), b => /수유/.test(b.textContent))[0].click()"); pg.wait_for_timeout(300)
+    ok(S, '아이 기록 → 보호자 확인 · 건강 동의 안내', pg.evaluate("() => !!document.querySelector('[data-fh-k=child]') && !!document.querySelector('#fh .fh-warn')"))
+    pg.screenshot(path='/tmp/famhall_write.png')
+    pg.evaluate("() => document.querySelector('[data-fh-k=child]').click()"); pg.evaluate("() => document.querySelector('[data-fh-post]').click()"); pg.wait_for_timeout(500)
+    ok(S, '동의 전 올리면 민감정보 동의 화면', pg.evaluate("() => !!document.getElementById('fhSensCk') && window.__FAM.FP().length === 1"))
+    pg.evaluate("() => document.querySelector('[data-fh-sensok]').click()"); pg.wait_for_timeout(300)
+    ok(S, '체크 없이 동의 안 됨', pg.evaluate("() => !window.__FAM.sens()"))
+    pg.evaluate("() => { document.getElementById('fhSensCk').checked = true; document.querySelector('[data-fh-sensok]').click(); }"); pg.wait_for_timeout(600)
+    ok(S, '동의 뒤 글쓰기로 돌아옴 · 카드 그대로', pg.evaluate("() => window.__FAM.sens() && !!document.querySelector('#fh .fh-att .fh-rc') && !document.querySelector('#fh .fh-warn')"))
+    pg.evaluate("() => document.querySelector('[data-fh-post]').click()"); pg.wait_for_timeout(1200)
+    ok(S, '아이 기록 올림(child_ok)', pg.evaluate("() => { var p = window.__FAM.FP()[1]; return !!p && p.card.svc === 'baby' && p.flags.indexOf('child_ok') >= 0; }"))
+    # 다른 가족 글 가리기
+    pg.evaluate("() => { window.__FAM.add({ id: 'px', room: window.__FAM.FR[0].id, svc: 'all', body: '(예시) 가족 글', photos: [], at: new Date().toISOString(), author: '(예시) 가족', mine: false, can_del: true }); document.querySelector('[data-fh-f=all]').click(); }"); pg.wait_for_timeout(700)
+    pg.evaluate("() => document.querySelector('[data-fh-hmenu=px]').click()"); pg.wait_for_timeout(200)
+    pg.evaluate("() => document.querySelector('[data-fh-hide=px][data-r=me]').click()"); pg.wait_for_timeout(700)
+    ok(S, '가리기 → 가려진 글 표시 · 다시 보이기', pg.evaluate("() => !!document.querySelector('.fh-post.is-hid [data-fh-unhide]')"))
+    pg.screenshot(path='/tmp/famhall2.png', full_page=False)
     pg.evaluate("() => document.querySelector('[data-fh-close]').click()"); pg.wait_for_timeout(500)
     ok(S, '닫으면 「오늘」 카드에 가족관 이름', pg.evaluate("() => /우리 집/.test(document.getElementById('fam-hall').textContent)"))
     pg.evaluate("() => localStorage.removeItem('qa.fam')")

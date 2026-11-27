@@ -1,3 +1,9 @@
+## v3.53.548 — Family hall record sharing · safeguards (2026-11-27)
+
+- Writing in the family hall now starts from a large box at the top and a Write button at the bottom.
+- You can attach pet, child, parent and Ledger records to a post as a card.
+- Health information can be posted after separate consent, and posts showing you or your family can be hidden right away.
+
 ## v3.53.547 — Design polish (2026-11-27)
 
 - Parenting stats now show change vs last week and feeding, sleep and diaper rings; Household stats add each space's share and a records calendar.

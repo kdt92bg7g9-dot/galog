@@ -54,19 +54,31 @@
     RPC.ds_fam_room_create = function (a) { var r = { id: fid('r'), name: a.p_name, st: 'active', mem: [{ id: UID, name: '(예시) 나', role: 'owner', status: 'active', me: true }] }; FR.push(r); return r.id; };
     RPC.ds_fam_invite = function (a) { var r = FR.filter(function (x) { return x.id === a.p_room; })[0]; r.mem.push({ id: a.p_user, name: '(예시) 가족', role: 'member', status: 'invited', me: false }); return null; };
     RPC.ds_fam_posts = function (a) { return FP.filter(function (p) { return p.room === a.p_room && (!a.p_svc || p.svc === a.p_svc); }).slice().reverse().map(function (p) { return Object.assign({}, p, { comments: FC.filter(function (c) { return c.post === p.id; }).length }); }); };
-    RPC.ds_fam_post_add = function (a) { var p = { id: fid('p'), room: a.p_room, svc: a.p_svc, body: a.p_body, photos: a.p_photos || [], at: new Date().toISOString(), author: '(예시) 나', mine: true, can_del: true }; FP.push(p); return p.id; };
+    var SENS = false;
+    RPC.ds_fam_post_add2 = function (a) { var fl = a.p_flags || [], c = a.p_card, ph = a.p_photos || [];   /* 서버(sql/1260)와 같은 규칙 */
+      if (ph.length && fl.indexOf('photo_ok') < 0) throw Error('NEED_CONFIRM');
+      if (c && (c.health || c.svc === 'baby' || c.svc === 'senior') && !SENS) throw Error('NEED_SENS');
+      if (c && c.svc === 'senior' && fl.indexOf('parent_ok') < 0) throw Error('NEED_CONFIRM');
+      if (c && c.svc === 'baby' && fl.indexOf('child_ok') < 0) throw Error('NEED_CONFIRM');
+      var p = { id: fid('p'), room: a.p_room, svc: a.p_svc, body: a.p_body, photos: ph, card: c || null, flags: fl, at: new Date().toISOString(), author: '(예시) 나', mine: true, can_del: true }; FP.push(p); return p.id; };
+    RPC.ds_fam_post_add = function (a) { return RPC.ds_fam_post_add2(Object.assign({ p_card: null, p_flags: [] }, a)); };
+    RPC.ds_fam_me = function () { return { sens: SENS }; };
+    RPC.ds_fam_sens_set = function (a) { SENS = !!a.p_on; return null; };
+    RPC.ds_fam_post_hide = function (a) { FP.forEach(function (p) { if (p.id === a.p_post) { p.hidden = true; p.hide_reason = a.p_reason; p.hidden_by = '(예시) 나'; p.can_unhide = true; } }); return null; };
+    RPC.ds_fam_post_unhide = function (a) { FP.forEach(function (p) { if (p.id === a.p_post) p.hidden = false; }); return null; };
+    RPC.ds_fam_purge_mine = function (a) { var ph = []; FP = FP.filter(function (p) { if (p.room === a.p_room && p.mine) { ph = ph.concat(p.photos); return false; } return true; }); return ph; };
     RPC.ds_fam_post_edit = function (a) { FP.forEach(function (p) { if (p.id === a.p_post) p.body = a.p_body; }); return null; };
     RPC.ds_fam_post_del = function (a) { var p = FP.filter(function (x) { return x.id === a.p_post; })[0]; FP = FP.filter(function (x) { return x.id !== a.p_post; }); return p ? p.photos : []; };
     RPC.ds_fam_comments = function (a) { return FC.filter(function (c) { return c.post === a.p_post; }); };
     RPC.ds_fam_comment_add = function (a) { FC.push({ id: fid('c'), post: a.p_post, body: a.p_body, at: new Date().toISOString(), author: '(예시) 나', mine: true, can_del: true }); return 'c'; };
     RPC.ds_fam_comment_del = function (a) { FC = FC.filter(function (c) { return c.id !== a.p_comment; }); return null; };
     RPC.ds_fam_room_photos = function () { return []; }; RPC.ds_fam_room_delete = function (a) { FR = FR.filter(function (x) { return x.id !== a.p_room; }); return []; };
-    window.__FAM = { FR: FR, FP: function () { return FP; } }; } } catch (e) {}
+    window.__FAM = { FR: FR, FP: function () { return FP; }, add: function (p) { FP.push(p); }, sens: function () { return SENS; } }; } } catch (e) {}
   Q.prototype.update=function(v){this.upd=v;return this};Q.prototype.delete=function(){this.del=1;return this};
   Q.prototype.single=function(){this.one=true;return this};Q.prototype.maybeSingle=Q.prototype.single;
   Q.prototype.then=function(res,rej){var d,q=this;
     if(this.rpc&&this.n==='sync_account_changes'){var out={};(this.args&&this.args.ops||[]).forEach(function(o){var k=o.collection+'/'+o.id,old=entries[k];entries[k]={revision:(old?old.revision:0)+1,value:o.deleted?null:o.value,deleted:!!o.deleted};out[k]=entries[k];window.__OPS.push(o)});d={entries:out,conflicts:[]}}
-    else if(this.rpc){d=RPC[this.n];if(typeof d==='function')d=d(this.args||{});if(d===undefined)d=null}
+    else if(this.rpc){d=RPC[this.n];if(typeof d==='function'){try{d=d(this.args||{})}catch(x){return Promise.resolve({data:null,error:{message:String(x&&x.message||x)}}).then(res,rej)}}if(d===undefined)d=null}
     else if(this.del){var keep=[],gone=[];(T[this.t]||[]).forEach(function(r){(hit(q,r)?gone:keep).push(r)});T[this.t]=keep;d=gone;window.__OPS.push({t:this.t,del:gone.length})}
     else if(this.t==='account_sync_state'){var live={};Object.keys(entries).forEach(function(k){if(!entries[k].deleted)live[k]=entries[k]});d={entries:live}}
     else if(this.ins){var DEF={ds_proj:{status:'on',user_id:UID}};var rows=this.ins.map(function(r){return Object.assign({id:'n'+Math.random().toString(36).slice(2)},DEF[q.t]||{},r)});(T[this.t]=T[this.t]||[]).push.apply(T[this.t],rows);d=this.one?rows[0]:rows}
