@@ -1,3 +1,8 @@
+## v3.53.561 — Schedules and records tidied (2026-11-28)
+
+- In the family health book, appointments are now added by choosing one of your saved family profiles.
+- The “Records” menu now looks the same for pets, kids and parents.
+
 ## v3.53.560 — A simpler home screen (2026-11-28)
 
 - The home screen is simpler. Tap a family member you care for to go straight to their screen.

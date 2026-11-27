@@ -477,7 +477,9 @@
     var L = k.kind === 'preg' ? [['log', '전체 기록'], ['body', '몸 상태'], ['visit', '진료'], ['album', '타임라인 · 수첩']] : [['log', '전체 기록'], ['health', '건강'], ['grow', '성장'], ['album', '타임라인 · 수첩']];
     if (!L.some(function (x) { return x[0] === S.sub; })) S.sub = 'log';
     /* 2026-11-26 대표 메뉴 시안 「B」(장부 · 반려동물과 같은 그림 알약 — datasmith-fit.css .ds-ip) */
-    var bar = '<div class="ds-ipm bb-sub"><div class="ds-ipr" role="group" aria-label="관리 메뉴">' + L.map(function (x) { return ipill(x[0], x[1], S.sub === x[0], 'data-sub="' + x[0] + '"'); }).join('') + '</div></div>';
+    /* 2026-11-28 대표 「반려동물처럼 맞춰 줘」: 묶음 머리를 붙임 */
+    var P = function (x) { return ipill(x[0], x[1], S.sub === x[0], 'data-sub="' + x[0] + '"'); };
+    var bar = '<div class="ds-ipm bb-sub">' + [[k.kind === 'preg' ? '몸 · 진료' : '몸 · 건강', L.slice(0, 3)], ['모아 보기', L.slice(3)]].map(function (g) { return '<div class="ds-ipg"><div class="ds-ipg-h"><span>' + g[0] + '</span></div><div class="ds-ipr" role="group" aria-label="' + g[0] + '">' + g[1].map(P).join('') + '</div></div>'; }).join('') + '</div>';
     var m = S.sub === 'album' ? vAlbum() : S.sub === 'health' ? vHealth() : S.sub === 'grow' ? vGrow() : S.sub === 'body' ? vBody() : S.sub === 'visit' ? vVisit() : vLog();
     return bar + m;
   }
@@ -1439,6 +1441,7 @@
   try { for (var li = 0; li < localStorage.length; li++) { var lk = localStorage.key(li); if (/^sb-.*-auth-token$/.test(lk)) { var lv = JSON.parse(localStorage.getItem(lk) || 'null'), lu = lv && (lv.user || (lv.currentSession && lv.currentSession.user)); if (lu) { var md = lu.user_metadata || {}, nm = String(md.display_name || md.full_name || md.name || (lu.email || '').split('@')[0] || '·'); $('acBtn').textContent = nm.charAt(0).toUpperCase(); } } } } catch (e) {}
   setTimeout(function () { try { var c = sb(); if (c) c.rpc('my_notifications').then(function (r) { if ((r && !r.error ? (r.data || []) : []).filter(function (n) { return !n.read_at && !/칭호|크레딧|공방|챌린지|이용 권한이 추가됐습니다|무료 체험|체험이 (시작|끝)|DATASMITH에 오신 것을 환영|플랜/.test(String(n.title || '')) && !/^\/(workshop|community)(\/|$)/.test(String(n.href || '')); }).length > 0 && $('bellDot')) $('bellDot').hidden = false; }, function () {});   /* 보이는 안 읽은 알림만(2026-11-20) */ } catch (e) {} }, 1200);
   /* ---------- 시작 ---------- */
+  var ADD0 = ''; try { ADD0 = new URLSearchParams(location.search).get('add') || ''; } catch (e) {}   /* ?kid= 처리가 주소를 지우기 전에 읽어 둠 */
   iget().then(function (v) { if (v && Array.isArray(v.kids)) { D = v; D.cur = v.cur || ''; D.ev = Array.isArray(v.ev) ? v.ev : []; D.lastExport = v.lastExport || 0; } }, function () {})
     .then(function () { try { var qk = new URLSearchParams(location.search).get('kid'); if (qk && D.kids.some(function (x) { return x.id === qk; })) { D.cur = qk; history.replaceState(null, '', location.pathname + location.hash); } } catch (e) {}   /* ?kid= : 「오늘」 · 반려동물 고르기 줄에서 이 아이로 바로(2026-11-27) */
       if (D.kids.length && !kid()) D.cur = D.kids[0].id; rebase(); $('gate').hidden = true; $('app').hidden = false; render(); syncBoot(); widgetAdd(); homeQl(); setTimeout(syncNotice, 600); });
@@ -1456,11 +1459,11 @@
   }
   /* 홈 화면 위젯 · 바로가기(2026-11-25): ?add=feed · diaper · sleep → 그 기록 창만 엶(잠 타이머를 저절로 켜지 않음, 저장은 이용자) */
   function widgetAdd() {
-    var a = ''; try { a = new URLSearchParams(location.search).get('add') || ''; } catch (e) {}
-    if (!/^(feed|diaper|sleep)$/.test(a)) return;
+    var a = ADD0; try { a = new URLSearchParams(location.search).get('add') || ADD0; } catch (e) {}
+    if (!/^(feed|diaper|sleep|clinic)$/.test(a)) return;
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
     if (!kid()) return;
     if (roKid()) return toast('보기 전용 기록장입니다. 기록은 이 기록장을 만든 분이 남길 수 있습니다');
-    setTimeout(function () { if (a === 'feed') quick('feed'); else form(a); }, 300);
+    setTimeout(function () { if (a === 'feed') quick('feed'); else if (a === 'clinic') form(kid().kind === 'preg' || kid().kind === 'pregdad' ? 'visit' : 'clinic'); else form(a); }, 300);   /* clinic: 「오늘」 가족 건강 수첩 「+ 일정 추가」(2026-11-28) */
   }
 })();

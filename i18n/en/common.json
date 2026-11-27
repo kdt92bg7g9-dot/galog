@@ -7242,5 +7242,14 @@
  "지난번 ": "Filled in with your last ",
  ")로 채웠습니다. 확인하고 저장하시길 바랍니다.": "). Please check before saving.",
  "\" title=\"부모님 화면으로\"": "\" title=\"Go to Parents\"",
- "<small class=\"gpb-lab\">부모님</small>": "<small class=\"gpb-lab\">Parent</small>"
+ "<small class=\"gpb-lab\">부모님</small>": "<small class=\"gpb-lab\">Parent</small>",
+ "<div class=\"fam-act\"><button type=\"button\" class=\"btn ghost\" data-fam-add=\"1\">+ 일정 추가</button>": "<div class=\"fam-act\"><button type=\"button\" class=\"btn ghost\" data-fam-add=\"1\">+ Add appointment</button>",
+ "먼저 돌볼 가족의 프로필을 추가해 주시길 바랍니다": "Please add a family profile first",
+ "누구의 일정인가요?": "Whose appointment is this?",
+ "반려동물 · 병원 기록": "Pet · Vet record",
+ "아이 · 병원 기록": "Kid · Clinic record",
+ "부모님 · 병원 일정": "Parent · Clinic appointment",
+ "<p class=\"note\">등록한 프로필만 고를 수 있습니다. 새 가족은 「오늘」 맨 위 「추가」에서 등록합니다.</p>": "<p class=\"note\">Only saved profiles can be chosen. Add new family members from “Add” at the top of Today.</p>",
+ "<div class=\"fld\"><span>누구</span><b style=\"font-size:16px\">": "<div class=\"fld\"><span>Who</span><b style=\"font-size:16px\">",
+ "<button type=\"button\" class=\"btn ghost\" data-fam-add=\"1\">+ 일정 추가</button><p class=\"note\">일정은 등록한 프로필 화면에서 기록 · 고칩니다. 줄을 누르면 그 화면으로 갑니다.</p>": "<button type=\"button\" class=\"btn ghost\" data-fam-add=\"1\">+ Add appointment</button><p class=\"note\">Appointments are recorded and edited on each profile's screen. Tap a row to go there.</p>"
 }

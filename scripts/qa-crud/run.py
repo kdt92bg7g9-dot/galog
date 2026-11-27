@@ -1042,21 +1042,12 @@ def pet_trash(pg):
     ok(S, '두 번 → 비움', pg.evaluate("() => PetTrash.count() === 0"))
 
 def ledger_lock(pg):
-    # 잠금 화면 달력(2026-11-27): 캘린더 → 그림 미리 보기 · 어둡게/밝게 · 이름/점만 · 돈 일정 기본 제외 · 저장 단추(그림은 기기에서만)
+    # 잠금 화면 달력 · 「오늘」 결산 카드는 2026-11-28 대표 「지우자」로 화면에서 뺌(SLIM — 코드 · 이 기기 설정은 그대로)
     S = '장부-잠금화면'
     pg.goto('https://galog.kr/ledger/?go=cal', wait_until='commit'); pg.wait_for_timeout(5000); clean(pg)
-    ok(S, '캘린더에 「잠금 화면 달력 만들기」', pg.evaluate("() => !!document.querySelector('[data-lockcal]')"))
-    pg.evaluate("() => { localStorage.removeItem('semteo.lockcal'); document.querySelector('[data-lockcal]').click(); }"); pg.wait_for_timeout(800)
-    ok(S, '미리 보기 그림(세로)', pg.evaluate("() => { var i = document.querySelector('#sheet img'); return !!i && /^data:image/.test(i.src) && i.naturalHeight > i.naturalWidth * 1.6; }"))
-    ok(S, '돈 일정은 기본으로 안 넣음', pg.evaluate("() => !document.querySelector('[data-lkmoney]').checked"))
-    a = pg.evaluate("() => document.querySelector('#sheet img').src.length")
-    pg.evaluate("() => document.querySelector('[data-lkset=nm][data-v=\"0\"]').click()"); pg.wait_for_timeout(600)
-    ok(S, '「점만」 → 그림 바뀜 · 기억', pg.evaluate("() => JSON.parse(localStorage.getItem('semteo.lockcal')).nm === 0") and pg.evaluate("() => document.querySelector('#sheet img').src.length") != a)
-    pg.evaluate("() => document.querySelector('[data-lkset=th][data-v=light]').click()"); pg.wait_for_timeout(600)
-    ok(S, '「밝게」 기억 · 저장 단추', pg.evaluate("() => JSON.parse(localStorage.getItem('semteo.lockcal')).th === 'light' && !!document.querySelector('[data-lksave]')"))
-    ok(S, '배경화면 넣는 법 — 아이폰 단축어 안내', pg.evaluate("() => !document.querySelector('[data-lkos-b=ios]').hidden && /단축어/.test(document.querySelector('[data-lkos-b=ios]').textContent)"))
-    pg.evaluate("() => document.querySelector('[data-lkos=and]').click()"); pg.wait_for_timeout(300)
-    ok(S, '갤럭시 탭으로 바뀜', pg.evaluate("() => document.querySelector('[data-lkos-b=ios]').hidden && /배경화면으로 설정/.test(document.querySelector('[data-lkos-b=and]').textContent)"))
+    ok(S, '캘린더에 「잠금 화면 달력 만들기」 없음 · 「+ 일정 추가」는 그대로', pg.evaluate("() => !document.querySelector('[data-lockcal]') && !!document.querySelector('[data-newcal]')"))
+    pg.goto('https://galog.kr/ledger/?go=glance', wait_until='commit'); pg.wait_for_timeout(4500); clean(pg)
+    ok(S, '「오늘」에 결산 카드 없음', pg.evaluate("() => !document.querySelector('.gl-year')"))
 
 def pet_vaxlist(pg):
     # 백신별 이력(2026-11-27): 목록엔 이름만 → 누르면 상세 창 · 「보호자가 직접 기록한 정보입니다」 늘 보임 · 회차 날짜 · 기록 줄 누르면 그 기록
@@ -1259,10 +1250,12 @@ def family(pg):
     pg.goto('https://galog.kr/ledger/?go=health', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
     ok(S, '홈에 가족 건강 수첩 · 육아 예정 접종', pg.evaluate("() => /예시. 접종/.test((document.getElementById('fam-health') || {}).innerText || '')"))
     pg.evaluate("() => document.querySelector('#fam-health [data-fam-add]').click()"); pg.wait_for_timeout(400)
-    pg.click('#fam-sh [data-fam-save]'); pg.wait_for_timeout(300)
-    ok(S, '날짜 없이 저장 안 됨', pg.evaluate("() => !localStorage.getItem('ds.hb.adult.u-demo') && !!document.getElementById('fam-sh')"))
-    pg.fill('#famD', '2030-01-05'); pg.click('#fam-sh [data-fam-save]'); pg.wait_for_timeout(600)
-    ok(S, '어른 일정 저장 → 이 기기에만', pg.evaluate("() => JSON.parse(localStorage.getItem('ds.hb.adult.u-demo') || '[]').length === 1"))
+    ok(S, '「+ 일정 추가」 → 등록한 프로필만(이름을 새로 적는 칸 없음)', pg.evaluate("() => { var g = [].map.call(document.querySelectorAll('#fam-sh [data-fam-go]'), function (x) { return x.getAttribute('data-fam-go'); }); return g.length === 1 && /^\\/baby\\/\\?kid=k1&add=clinic$/.test(g[0]) && !document.getElementById('famWho'); }"))
+    pg.evaluate("() => document.querySelector('#fam-sh [data-fam-x]').click()")
+    # 예전에 적어 둔 어른 일정은 그대로 보이고 고치기 · 지우기 가능
+    pg.evaluate("() => { localStorage.setItem('ds.hb.adult.u-demo', JSON.stringify([{ id: 'a1', who: '나', k: 'check', d: '2030-01-05', at: Date.now() }])); }")
+    pg.goto('https://galog.kr/ledger/?go=health', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
+    ok(S, '예전 어른 일정 → 이 기기에만 그대로', pg.evaluate("() => JSON.parse(localStorage.getItem('ds.hb.adult.u-demo') || '[]').length === 1"))
     pg.evaluate("() => { var b = document.querySelector('[data-fam-all]'); if (b) b.click(); else { var r = [].filter.call(document.querySelectorAll('#fam-health [data-fam-ed]'), function (x) { return 1; })[0]; r && r.click(); } }"); pg.wait_for_timeout(400)
     pg.evaluate("() => { var r = document.querySelector('#fam-sh [data-fam-ed]') || document.querySelector('#fam-health [data-fam-ed]'); r && r.click(); }"); pg.wait_for_timeout(400)
     pg.evaluate("() => document.querySelector('#fam-sh [data-fam-del]').click()"); pg.wait_for_timeout(200)

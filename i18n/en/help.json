@@ -1532,5 +1532,14 @@
  "물건 추가": "Add item",
  "물건 화면(반복 구매)": "Item details (repeat purchases)",
  "물건 하나의 구매 기록과 같은 물건을 다시 산 기록(반복 구매)을 봅니다.": "See an item’s purchase record and when you bought the same item again (repeat purchases).",
- "카드 내역 · 엑셀 · 사진을 AI로 정리해 지출 · 수입 · 주고받은 돈 · 물건을 한 번에 넣습니다.": "Use AI to organize card statements, spreadsheets, or photos and add expenses, income, money given and received, and items at once."
+ "카드 내역 · 엑셀 · 사진을 AI로 정리해 지출 · 수입 · 주고받은 돈 · 물건을 한 번에 넣습니다.": "Use AI to organize card statements, spreadsheets, or photos and add expenses, income, money given and received, and items at once.",
+ "아이 · 부모님 · 반려동물 화면에 기록한 접종 · 검진 · 진료 예정일을 「오늘」에서 날짜순으로 모아 봅니다.": "See upcoming vaccinations, checkups and visits recorded for kids, parents and pets, by date, on Today.",
+ "「+ 일정 추가」를 누릅니다.": "Tap “+ Add appointment”.",
+ "등록한 프로필 가운데 누구의 일정인지 고릅니다.": "Choose whose appointment it is from your saved profiles.",
+ "그 화면의 병원 기록 창에서 날짜를 넣고 저장합니다.": "Enter the date in that screen's clinic record and save.",
+ "등록한 프로필(반려동물 · 아이 · 부모님) 가운데서 고름": "Choose from saved profiles (pet · kid · parent)",
+ "예전에 적어 둔 어른 일정은 이 기기에만 저장되어 있으며 그대로 보입니다. 접종 일정은 기록한 예정일만 보여 주며, 정확한 일정은 예방접종도우미 · 다니는 병원 · 동물병원에서 확인하시길 바랍니다.": "Adult appointments you added earlier are stored only on this device and still appear. Vaccination dates show only what you recorded; please confirm exact schedules with your clinic or vet.",
+ "아이 · 부모님 · 반려동물 일정이 날짜순으로 모입니다.": "Kid, parent and pet appointments gather here by date.",
+ "등록한 프로필만 고를 수 있습니다.": "Only saved profiles can be chosen.",
+ "살림 「통계」의 「우리 가족 결산」을 누릅니다.": "Tap “Family year in review” in Household “Stats”."
 }

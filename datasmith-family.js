@@ -40,7 +40,7 @@
 
   /* ---------- 모으기 ---------- */
   function cross() { try { return (window.DS_CROSS && DS_CROSS.all) ? DS_CROSS.all() : JSON.parse(localStorage.getItem('ds.cross.v1') || '{}') || {}; } catch (e) { return {}; } }
-  function freshRec(r) { return r && r.at && Date.now() - r.at < 60 * DAY; }
+  function freshRec(r) { var t = r ? Math.max(+r.at || 0, +r.hbAt || 0) : 0; return t && Date.now() - t < 60 * DAY; }
   /* 다가오는 건강 일정: 지난 30일 ~ 앞으로 400일, 가까운 순. 기간(영유아 검진)은 끝나기 전까지 */
   function items(withDone) {
     var o = cross(), T = today(), L = [];
@@ -73,11 +73,11 @@
     css();
     var L = items(false), show = L.slice(0, 5), n = { baby: 0, pet: 0, parent: 0, adult: 0 };
     L.forEach(function (x) { n[x.src]++; });
-    var who = [['baby', '아이'], ['parent', '부모님'], ['pet', '반려동물'], ['adult', '어른']].filter(function (w) { return w[0] !== 'parent' || n.parent; }).map(function (w) { return '<span style="--c:' + C[w[0]][0] + '"><i></i>' + w[1] + ' ' + n[w[0]] + '</span>'; }).join('');
+    var who = [['baby', '아이'], ['parent', '부모님'], ['pet', '반려동물'], ['adult', '어른']].filter(function (w) { return (w[0] !== 'parent' && w[0] !== 'adult') || n[w[0]]; }).map(function (w) { return '<span style="--c:' + C[w[0]][0] + '"><i></i>' + w[1] + ' ' + n[w[0]] + '</span>'; }).join('');
     return '<div class="card fam-card" id="fam-health" data-ds-new="2026-11-27"><div class="row"><b style="font-size:15px">가족 건강 수첩</b></div>'
       + (L.length ? '<div class="fam-who" aria-hidden="true">' + who + '</div><div class="fam-list">' + show.map(row).join('') + '</div>'
         : '<span class="sub">아이 · 부모님 · 반려동물의 접종 · 검진 · 병원 예정일이 여기에 모입니다.</span>')
-      + '<div class="fam-act"><button type="button" class="btn ghost" data-fam-add="1">+ 어른 일정</button>' + (L.length > 5 || adults().some(function (a) { return a.done; }) ? '<button type="button" class="btn ghost" data-fam-all="1">모두 보기 ' + L.length + '</button>' : '') + '</div></div>';
+      + '<div class="fam-act"><button type="button" class="btn ghost" data-fam-add="1">+ 일정 추가</button>' + (L.length > 5 || adults().some(function (a) { return a.done; }) ? '<button type="button" class="btn ghost" data-fam-all="1">모두 보기 ' + L.length + '</button>' : '') + '</div></div>';
   }
   /* 조부모 보기의 「가족 소식」: 아이 · 반려동물마다 사진 · 오늘 숫자를 크게 */
   function newsCard() {
@@ -124,13 +124,27 @@
     document.body.appendChild(w);
     var f = w.querySelector('input,button'); if (f) try { f.focus(); } catch (e) {}
   }
-  var WHO = ['나', '배우자', '어머니', '아버지'];
+  /* 「+ 일정 추가」(2026-11-28 대표 「존재하는 프로필만 고를 수 있게 — 충돌되잖아」): 이름을 새로 적지 않고 등록한 프로필(반려동물 · 아이 · 부모님) 가운데서만 고릅니다.
+     고르면 그 프로필 화면의 병원 · 진료 기록 창을 엽니다(저장은 이용자가 그 창에서). 예전에 이 기기에 적어 둔 어른 일정은 그대로 보이고 고치거나 지울 수 있습니다. */
+  function profiles() {
+    var o = cross(), L = [];
+    ['pet', 'baby'].forEach(function (svc) { var m = o[svc] || {}; Object.keys(m).forEach(function (id) { var r = m[id]; if (!r || !r.at || Date.now() - r.at > 120 * DAY) return;
+      L.push({ svc: svc, name: r.name || (svc === 'pet' ? '반려동물' : '아기'), pic: r.pic || '', href: svc === 'pet' ? '/pet/?pet=' + encodeURIComponent(id) + '&add=visit' : '/baby/?kid=' + encodeURIComponent(id) + '&add=clinic' }); }); });
+    try { if (window.DS_PARENT) DS_PARENT.list().forEach(function (p) { L.push({ svc: 'parent', name: p.name || '부모님', pic: '', href: '/senior/?p=' + encodeURIComponent(p.id) + '&add=clinic' }); }); } catch (e) {}
+    return L;
+  }
+  function pick() {
+    var L = profiles();
+    if (!L.length) { close(); if (window.DS_PARENT && DS_PARENT.choose) { toast('먼저 돌볼 가족의 프로필을 추가해 주시길 바랍니다'); return DS_PARENT.choose(); } return toast('먼저 돌볼 가족의 프로필을 추가해 주시길 바랍니다'); }
+    sheet('누구의 일정인가요?', '<div class="fam-list">' + L.map(function (x) { var c = C[x.svc];
+      return '<button type="button" class="fam-r" data-fam-go="' + esc(x.href) + '" style="--c:' + c[0] + '"><span class="ic">' + (x.pic ? '<img src="' + esc(x.pic) + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">' : icon(c[1], 17)) + '</span><span class="tx"><b>' + esc(x.name) + '</b><small>' + (x.svc === 'pet' ? '반려동물 · 병원 기록' : x.svc === 'baby' ? '아이 · 병원 기록' : '부모님 · 병원 일정') + '</small></span><span class="dd" aria-hidden="true">›</span></button>'; }).join('') + '</div>'
+      + '<p class="note">등록한 프로필만 고를 수 있습니다. 새 가족은 「오늘」 맨 위 「추가」에서 등록합니다.</p>');
+  }
   function form(id) {
-    var a = id ? adults().filter(function (x) { return x.id === id; })[0] : null; ED = { id: a ? a.id : '', k: a ? a.k : 'check', who: a ? a.who : '나', del: false };
-    var whoOther = a && WHO.indexOf(a.who) < 0;
+    var a = id ? adults().filter(function (x) { return x.id === id; })[0] : null;
+    if (!a) return pick(); ED = { id: a ? a.id : '', k: a ? a.k : 'check', who: a ? a.who : '나', del: false };
     sheet(a ? '어른 일정 수정' : '어른 건강 일정',
-      '<div class="fld"><span>누구</span><div class="seg" data-fam-seg="who">' + WHO.map(function (w) { return '<button type="button" data-v="' + w + '"' + (ED.who === w ? ' class="on"' : '') + '>' + w + '</button>'; }).join('') + '<button type="button" data-v="*"' + (whoOther ? ' class="on"' : '') + '>직접 입력</button></div>'
-      + '<input id="famWho" type="text" maxlength="10" placeholder="예: 할머니" value="' + esc(whoOther ? a.who : '') + '"' + (whoOther ? '' : ' hidden') + '></div>'
+      '<div class="fld"><span>누구</span><b style="font-size:16px">' + esc(ED.who) + '</b></div>'
       + '<div class="fld"><span>종류</span><div class="seg" data-fam-seg="k">' + ['check', 'vax', 'visit', 'etc'].map(function (k) { return '<button type="button" data-v="' + k + '"' + (ED.k === k ? ' class="on"' : '') + '>' + KIND[k] + '</button>'; }).join('') + '</div></div>'
       + '<label class="fld"><span>이름 (선택)</span><input id="famName" type="text" maxlength="40" placeholder="예: 국가건강검진" value="' + esc(a && a.name || '') + '"></label>'
       + '<label class="fld"><span>날짜</span><input id="famD" type="date" value="' + esc(a ? a.d : '') + '"></label>'
@@ -142,12 +156,12 @@
   function all() {
     var L = items(true);
     sheet('가족 건강 수첩', (L.length ? '<div class="fam-list">' + L.map(row).join('') + '</div>' : '<p class="note">아직 모인 일정이 없습니다.</p>')
-      + '<button type="button" class="btn ghost" data-fam-add="1">+ 어른 일정</button><p class="note">아이 · 반려동물 일정은 그 화면에서 기록 · 고칩니다. 줄을 누르면 그 화면으로 갑니다.</p>');
+      + '<button type="button" class="btn ghost" data-fam-add="1">+ 일정 추가</button><p class="note">일정은 등록한 프로필 화면에서 기록 · 고칩니다. 줄을 누르면 그 화면으로 갑니다.</p>');
   }
   function save() {
     var d = (document.getElementById('famD') || {}).value || '', nm = String((document.getElementById('famName') || {}).value || '').trim().slice(0, 40);
-    var who = ED.who === '*' ? String((document.getElementById('famWho') || {}).value || '').trim().slice(0, 10) : ED.who;
-    if (!who) return toast('누구의 일정인지 입력해 주시길 바랍니다');
+    var who = ED.who;
+    if (!ED.id) return;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return toast('날짜를 골라 주시길 바랍니다');
     var a = adults(), cur = ED.id ? a.filter(function (x) { return x.id === ED.id; })[0] : null;
     if (cur) { cur.who = who; cur.k = ED.k; cur.name = nm; cur.d = d; cur.at = Date.now(); }
@@ -161,17 +175,18 @@
   function redraw() { try { if (typeof DS_FAMILY.onChange === 'function') DS_FAMILY.onChange(); } catch (e) {} }
 
   document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('[data-fam-add],[data-fam-all],[data-fam-ed],[data-fam-x],[data-fam-save],[data-fam-done],[data-fam-del],[data-fam-seg] button,#fam-sh');
+    var b = e.target.closest && e.target.closest('[data-fam-go],[data-fam-add],[data-fam-all],[data-fam-ed],[data-fam-x],[data-fam-save],[data-fam-done],[data-fam-del],[data-fam-seg] button,#fam-sh');
     if (!b) return;
     if (b.id === 'fam-sh') { if (e.target === b) close(); return; }
     e.stopPropagation();
     if (b.hasAttribute('data-fam-x')) return close();
+    if (b.hasAttribute('data-fam-go')) { var to = b.getAttribute('data-fam-go'); close(); location.href = to; return; }
     if (b.hasAttribute('data-fam-add')) return form('');
     if (b.hasAttribute('data-fam-all')) return all();
     if (b.hasAttribute('data-fam-ed')) return form(b.getAttribute('data-fam-ed'));
     if (b.hasAttribute('data-fam-save')) return save();
     var sg = b.parentNode && b.parentNode.getAttribute && b.parentNode.getAttribute('data-fam-seg');
-    if (sg && ED) { [].forEach.call(b.parentNode.children, function (x) { x.classList.toggle('on', x === b); }); ED[sg] = b.getAttribute('data-v'); if (sg === 'who') { var wi = document.getElementById('famWho'); if (wi) { wi.hidden = ED.who !== '*'; if (!wi.hidden) wi.focus(); } }
+    if (sg && ED) { [].forEach.call(b.parentNode.children, function (x) { x.classList.toggle('on', x === b); }); ED[sg] = b.getAttribute('data-v'); 
       if (sg === 'k') { var sm = document.querySelector('#fam-sh .ck small'); if (sm) sm.textContent = '(「' + KIND[ED.k] + '」 이름과 날짜만)'; } return; }
     if (b.hasAttribute('data-fam-done') && ED) { var a = adults(), x = a.filter(function (y) { return y.id === ED.id; })[0]; if (x) { x.done = !x.done; adultsSave(a); } close(); toast(x && x.done ? '다녀옴으로 표시했습니다' : '다시 예정으로 돌렸습니다'); return redraw(); }
     if (b.hasAttribute('data-fam-del') && ED) {

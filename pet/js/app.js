@@ -538,10 +538,11 @@ let lastRenderRoute = null;
    홈(/datasmith-family.js)이 읽습니다. 서버로 보내지 않습니다. 진료 내용 · 증상 · 약 이름은 넣지 않습니다. */
 function petFamSnap() {
   if (!window.DS_CROSS || !DS_CROSS.hb || PREVIEW || !S || !S.pet) return;
-  const id = S.activePetId || S.pet.id || 'p', L = [];
-  (S.vax || []).forEach(v => { try { const st = vaxStatus(v); if (st.days >= -30 && st.days <= 400) { const n = st.next, z = x => String(x).padStart(2, '0'); L.push({ d: n.getFullYear() + '-' + z(n.getMonth() + 1) + '-' + z(n.getDate()), k: 'vax', t: (v.name || '접종') }); } } catch (e) {} });
-  L.sort((a, b) => a.d < b.d ? -1 : 1);
-  DS_CROSS.hb('pet', id, L);
+  const id = S.activePetId || S.pet.id || 'p';
+  /* 2026-11-28 대표 「왜 뜰 때도 있고 안 뜰 때도 있어」: 지금 고른 아이만 남기던 것을 모든 아이(다른 아이는 S.store 의 접종)로 — 어느 아이를 보고 나왔든 「오늘」에 같은 목록 */
+  const one = (vax) => { const L = []; (vax || []).forEach(v => { try { const st = vaxStatus(v); if (st.days >= -30 && st.days <= 400) { const n = st.next, z = x => String(x).padStart(2, '0'); L.push({ d: n.getFullYear() + '-' + z(n.getMonth() + 1) + '-' + z(n.getDate()), k: 'vax', t: (v.name || '접종') }); } } catch (e) {} }); return L.sort((a, b) => a.d < b.d ? -1 : 1); };
+  const pets = Array.isArray(S.pets) && S.pets.length ? S.pets : [S.pet];
+  pets.forEach(p => { if (!p || !String(p.name || '').trim()) return; if (window.PetVis && !window.PetVis.on(p)) return; const pid = p.id || id; DS_CROSS.hb('pet', pid, one(pid === id ? S.vax : ((S.store || {})[pid] || {}).vax), p.name); });
   DS_CROSS.pics('pet', id, { pic: S.pet.photo || '' });
 }
 /* 홈 화면 위젯 요약(2026-11-25, datasmith-widget.js — 앱 안에서만): 지금 고른 아이의 오늘 밥 · 산책 · 대변 횟수와 다가오는 접종. 숫자 · 날짜 · 아이 이름 · 접종 이름만 */
@@ -3685,9 +3686,9 @@ function startSession(acc) {
   const qEnd = q.get('walk') === 'end' ? 'walk-stop' : q.get('act') === 'end' ? 'act-stop' : '';
   if (qEnd) { try { history.replaceState(null, '', location.pathname); } catch (e) {} if ((qEnd === 'walk-stop' && S.walkActive) || (qEnd === 'act-stop' && S.actActive)) { actTab = qEnd === 'walk-stop' ? 'walk' : 'out'; S.route = 'activity'; setTimeout(() => { render(); setTimeout(() => { const b = document.querySelector('[data-act="' + qEnd + '"]'); if (b) b.click(); }, 200); }, 300); } }
   const qAdd = q.get('add');
-  if ((qAdd === 'food' || qAdd === 'poop') && hasPet) {
+  if ((qAdd === 'food' || qAdd === 'poop' || qAdd === 'visit') && hasPet) {   /* visit: 「오늘」 가족 건강 수첩 「+ 일정 추가」에서 고른 아이의 병원 기록 창(2026-11-28) */
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
-    setTimeout(() => { if (qAdd === 'food') logSheet(); else { const b = document.createElement('button'); b.setAttribute('data-act', 'h-poop-add'); b.hidden = true; document.body.appendChild(b); b.click(); b.remove(); } }, 400);
+    setTimeout(() => { if (qAdd === 'food') logSheet(); else if (qAdd === 'visit') visitModal(); else { const b = document.createElement('button'); b.setAttribute('data-act', 'h-poop-add'); b.hidden = true; document.body.appendChild(b); b.click(); b.remove(); } }, 400);
   }
   const gate = $('#auth'); if (gate) { gate.hidden = true; gate.innerHTML = ''; }
   if (window.Cloud) {

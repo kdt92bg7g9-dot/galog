@@ -2963,5 +2963,8 @@
  "물건 목록 열기": "Open item list",
  "처분 기능은 더 제공하지 않습니다. 물건 수정에서 상태(판매 · 양도 · 폐기 등)를 바꾸시길 바랍니다": "The disposal feature is no longer offered. Change the status (sold, given away, discarded, etc.) in the item’s edit form",
  "사업 기록은 더 제공하지 않습니다": "Business records are no longer offered",
- "사업 매출 · 비용 기록은 더 제공하지 않습니다. 지출 · 수입으로 기록하시길 바랍니다": "Business sales and cost records are no longer offered. Please log them as expenses or income"
+ "사업 매출 · 비용 기록은 더 제공하지 않습니다. 지출 · 수입으로 기록하시길 바랍니다": "Business sales and cost records are no longer offered. Please log them as expenses or income",
+ "<button type=\"button\" class=\"btn\" data-newcal=\"1\">+ 일정 추가</button>": "<button type=\"button\" class=\"btn\" data-newcal=\"1\">+ Add event</button>",
+ "<button type=\"button\" class=\"btn ghost\" data-lockcal=\"1\" data-ds-new=\"2026-11-27\">잠금 화면 달력 만들기</button>": "<button type=\"button\" class=\"btn ghost\" data-lockcal=\"1\" data-ds-new=\"2026-11-27\">Make lock screen calendar</button>",
+ "<div class=\"note\"><span>일정 · 주고받은 돈 · 계획 · 고정비 결제일을 모아 보여 줍니다.</span></div>": "<div class=\"note\"><span>Shows events, money given and received, plans and fixed-cost due dates together.</span></div>"
 }

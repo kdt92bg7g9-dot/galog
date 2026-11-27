@@ -34,7 +34,7 @@
   /* 건강 일정 · 사진(2026-11-27 대표 지시 「가족 건강 · 예방접종 수첩」 「조부모 보기 모드」) — 이 기기에만, 홈의 가족 건강 수첩 · 가족 소식(/datasmith-family.js)이 읽습니다.
      hb: 다가오는 건강 일정 [{ d:'YYYY-MM-DD'(또는 기간 끝 e), k:'vax'|'check'|'visit'|'med', t:'접종 이름 · 「영유아 건강검진 3차」처럼 짧은 이름' }] — 진료 내용 · 증상 · 약 이름은 넣지 않습니다.
      pic: 프로필 사진 작은 그림(96px), lp: 최근 사진(일기 등) 작은 그림(480px) + lpd 날짜. 원본이 같으면 다시 만들지 않습니다(ps · ls 표식). */
-  function hb(svc, id, list) { try { var o = load(); o[svc] = o[svc] || {}; var r = o[svc][id || 'me'] = o[svc][id || 'me'] || { name: '', days: {} }; r.hb = (list || []).filter(function (x) { return x && /^\d{4}-\d{2}-\d{2}$/.test(x.d || ''); }).slice(0, 12).map(function (x) { return { d: x.d, e: x.e || '', k: x.k || 'etc', t: String(x.t || '').slice(0, 40) }; }); localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
+  function hb(svc, id, list, name) { try { var o = load(); o[svc] = o[svc] || {}; var r = o[svc][id || 'me'] = o[svc][id || 'me'] || { name: '', days: {} }; if (name) r.name = String(name).slice(0, 30); if (!r.at) r.at = Date.now(); r.hbAt = Date.now(); r.hb = (list || []).filter(function (x) { return x && /^\d{4}-\d{2}-\d{2}$/.test(x.d || ''); }).slice(0, 12).map(function (x) { return { d: x.d, e: x.e || '', k: x.k || 'etc', t: String(x.t || '').slice(0, 40) }; }); localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
   function sig(src) { src = String(src || ''); return src ? src.length + ':' + src.slice(-32) : ''; }
   function shrink(src, w, q) {
     return new Promise(function (ok) {

@@ -198,7 +198,10 @@
   function row(e) { return '<button type="button" class="bb-row sn-row" data-ev="' + esc(e.id) + '"><span class="ic" aria-hidden="true" style="color:' + C[e.type] + '">' + ic(e.type, 18) + '</span><span class="t"><b>' + TYPES[e.type][0] + '</b><span>' + esc(evText(e)) + '</span></span><span class="tm">' + tm(e.t) + '</span></button>'; }
   function vManage() {
     var g = GROUP[S.f] || GROUP.all, L = evs().filter(function (e) { return !g[1] || g[1].indexOf(e.type) >= 0; });
-    var chips = '<div class="sn-chips" role="tablist">' + Object.keys(GROUP).map(function (k) { return '<button type="button" role="tab" data-f="' + k + '"' + (S.f === k ? ' class="on" aria-selected="true"' : ' aria-selected="false"') + '>' + GROUP[k][0] + '</button>'; }).join('') + '</div>';
+    /* 2026-11-28 대표 「반려동물처럼 맞춰 줘 — 카테고리 디자인」: 묶음 머리 + 색 동그라미 그림 알약(datasmith-fit.css .ds-ip, 반려동물 · 육아와 같은 모양) */
+    var GI = { all: ['#6E655B', 'note', '전체 기록'], med: ['#A8432F', 'pill'], num: ['#3F4F86', 'heart'], clinic: ['#8C4A5E', 'hosp'], life: ['#5E7A4C', 'bowl'], visit: ['#3C5A73', 'home'] };
+    var pill = function (k) { var gi = GI[k]; return '<button type="button" class="ds-ip' + (S.f === k ? ' on' : '') + '" data-f="' + k + '" aria-pressed="' + (S.f === k) + '"><span class="ds-ipi" style="background:' + gi[0] + ';color:#fff">' + (window.GR ? GR.icon(gi[1], 16) : '') + '</span>' + (gi[2] || GROUP[k][0]) + '</button>'; };
+    var chips = '<div class="ds-ipm sn-sub">' + [['몸 · 건강', ['all', 'med', 'num', 'clinic']], ['생활', ['life', 'visit']]].map(function (g) { return '<div class="ds-ipg"><div class="ds-ipg-h"><span>' + g[0] + '</span></div><div class="ds-ipr" role="group" aria-label="' + g[0] + '">' + g[1].map(pill).join('') + '</div></div>'; }).join('') + '</div>';
     var by = {}, days = []; L.forEach(function (e) { var d = dk(new Date(e.t)); if (!by[d]) { by[d] = []; days.push(d); } by[d].push(e); });
     var body = days.length ? days.slice(0, 60).map(function (d) { return '<div class="dayh">' + esc(dl(d)) + (d === TODAY ? ' · 오늘' : '') + '<span>' + by[d].length + '건</span></div>' + by[d].map(row).join(''); }).join('') : '<span class="sub" style="padding:8px 2px">이 묶음에 기록이 없습니다.</span>';
     return chips + '<div class="card" style="gap:2px">' + body + '</div>';
