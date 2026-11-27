@@ -25,7 +25,12 @@
     return '<svg class="gr-area" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" role="img" aria-label="흐름 그래프" style="color:' + color + '"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".28"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>'
       + '<path d="' + line + ' L' + last[0].toFixed(1) + ' ' + h + ' L' + pts[0][0].toFixed(1) + ' ' + h + ' Z" fill="url(#' + id + ')"/><path d="' + line + '" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'
       + '<circle cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="5" fill="currentColor" stroke="var(--u-surf)" stroke-width="2.5"/></svg>'
-      + (labels && labels.length ? '<div class="gr-axis">' + labels.map(function (l) { return '<span>' + esc(l) + '</span>'; }).join('') + '</div>' : '');
+      + (labels && labels.length ? '<div class="gr-axis">' + axisPick(labels).map(function (l) { return '<span>' + esc(l) + '</span>'; }).join('') + '</div>' : '');
+  }
+  /* 축 글자는 7개까지만(처음 · 끝 포함 고르게) — 기록이 많을 때 글자가 겹치지 않게(2026-11-27) */
+  function axisPick(L) {
+    if (L.length <= 7) return L;
+    var out = [], k = 6; for (var i = 0; i <= k; i++) out.push(L[Math.round(i * (L.length - 1) / k)]); return out;
   }
   function ring(p, color, label, size) {
     size = size || 62; var w = 8, r = (size - w) / 2, C = 2 * Math.PI * r, v = Math.max(0, Math.min(100, p || 0));
