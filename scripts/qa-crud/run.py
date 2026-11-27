@@ -1346,7 +1346,7 @@ def langfl(pg):
     p2 = c2.new_page(); p2.add_init_script("try { localStorage.setItem('ds-lang-pick', 'kr'); } catch (e) {}")
     p2.goto('https://galog.kr/login.html', wait_until='commit'); p2.wait_for_timeout(3500)
     p2.screenshot(path='/tmp/langfl.png')
-    ok(S, '로그인 화면 맨 위 한국어 · English', p2.evaluate("() => { var w = document.getElementById('ds-langfl'); return !!w && w.querySelectorAll('[data-ds-lang-to]').length === 2 && w.getBoundingClientRect().top < 60; }"))
+    ok(S, '영어판 닫힘(2026-11-27 대표 「영어 일단 닫아 놔 — 전체에」) — 한국어 · English 단추 · 언어 고르기 창 없음', p2.evaluate("() => !document.getElementById('ds-langfl') && !document.getElementById('ds-langask') && ![].some.call(document.querySelectorAll('[data-ds-lang-flip],[data-ds-lang-to]'), e => e.offsetParent !== null)"))
     c2.close()
 
 def stores(pg):
