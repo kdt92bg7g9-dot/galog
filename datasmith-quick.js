@@ -4,7 +4,89 @@
 (function () {
   if (window.DS_QUICK) return;
   function get(store) { try { return JSON.parse(localStorage.getItem(store) || '{}') || {}; } catch (e) { return {}; } }
-  function bump(store, key) { if (!key) return; try { var Q = get(store); Q[key] = (+Q[key] || 0) + 1; localStorage.setItem(store, JSON.stringify(Q)); } catch (e) {} }
+  function bump(store, key) { if (!key) return; try { var Q = get(store); Q[key] = (+Q[key] || 0) + 1; localStorage.setItem(store, JSON.stringify(Q)); } catch (e) {} try { learn(store, key); } catch (e) {} }
+  /* ---------- 편의 장치(2026-11-27 대표 「AI 없이 · 사용자 편의를 촘촘하게」) — 모두 이 기기에만, 서버로 보내지 않음 ----------
+     ① 시간대 기억: 누른 단추를 시간대(새벽 · 아침 · 낮 · 저녁 · 밤)별로 세어, 「지금 자주」 줄에 이 시간에 자주 누른 단추를 보여 줌(store + '.tb')
+     ② 이어서 기록: 기록을 저장한 뒤 이어서 누른 단추를 세어(store + '.nx'), 다음에 같은 기록을 저장하면 이어 할 기록 단추를 아래에 잠깐 보여 줌.
+        처음에는 서비스가 정한 기본 짝(NEXT_DEF)을 씀. 누르는 것은 언제나 이용자 — 창을 열기만 하고 저장하지 않음. 「그만 보기」면 그 서비스는 안 보임(store + '.nxoff') */
+  var BUCKETS = [[0, 5, '새벽'], [6, 10, '아침'], [11, 16, '낮'], [17, 21, '저녁'], [22, 23, '밤']];
+  function bucket(d) { var h = (d || new Date()).getHours(); for (var i = 0; i < BUCKETS.length; i++) if (h >= BUCKETS[i][0] && h <= BUCKETS[i][1]) return BUCKETS[i][2]; return '낮'; }
+  function jget(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v && typeof v === 'object' ? v : d; } catch (e) { return d; } }
+  function jset(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  var NEXT_DEF = {
+    'care.quick.use': { 'data-act="quick-add"': ['data-iact="w-quick"', 'data-act="h-poop-add"'], 'data-act="walk-start"': ['data-act="h-poop-add"', 'data-iact="w-quick"'], 'data-act="h-poop-add"': ['data-act="h-pee-add"'], 'data-act="h-pee-add"': ['data-act="h-poop-add"'], 'data-iact="w-quick"': ['data-act="quick-add"'], 'data-act="route" data-v="groom"': ['data-act="add-weight"'] },
+    'baby.quick.use': { feed: ['diaper'], diaper: ['feed'], sleep: ['diaper', 'feed'], solid: ['diaper'], pump: ['feed'], temp: ['med'] }
+  };
+  function regOf(store) { if (REG[store]) return { R: REG[store], st: store }; for (var k in REG) if (k.indexOf(store + '.') === 0) return { R: REG[k], st: k }; return null; }
+  function bkOf(R, x) { return R.bk ? R.bk(x) : (R.keyOf ? R.keyOf(x) : x[0]); }
+  function itemOf(R, key) { var keyOf = R.keyOf || function (x) { return x[0]; }, L = R.list() || []; for (var i = 0; i < L.length; i++) if (keyOf(L[i]) === key || bkOf(R, L[i]) === key || L[i][0] === key) return L[i]; return null; }
+  function canon(store, key) { var o = regOf(store); if (!o) return key; var x = itemOf(o.R, key); return x ? (o.R.keyOf || function (y) { return y[0]; })(x) : key; }
+  var SAVED = null;   /* 방금 저장한 기록 { store, key, t } */
+  function learn(store, key) {
+    var now = Date.now(), ck = canon(store, key);
+    var T = jget(store + '.tb', {}), b = bucket(); T[b] = T[b] || {}; T[b][ck] = (+T[b][ck] || 0) + 1; jset(store + '.tb', T);
+    if (SAVED && SAVED.store === store && now - SAVED.t < 3600000 && SAVED.key !== ck) { var N = jget(store + '.nx', {}); N[SAVED.key] = N[SAVED.key] || {}; N[SAVED.key][ck] = (+N[SAVED.key][ck] || 0) + 1; jset(store + '.nx', N); SAVED = null; }
+    jset('ds.quick.last', { store: store, key: ck, t: now });
+  }
+  function labelOf(R, x) { return R.label ? R.label(x) : String(x[2] || '').replace(/<[^>]*>/g, ''); }
+  function btnOf(st, R, x, cls) { return '<button type="button" class="' + cls + '" data-nxq="' + esc(st) + '|' + esc(bkOf(R, x)) + '" ' + attrsOf(R, x) + '>' + esc(labelOf(R, x)) + '</button>'; }
+  /* 「지금 자주」 줄: 이 시간대에 3번 넘게 누른 단추 가운데 대표 4개에 없는 것 두 개까지 */
+  function now(store, shownKeys) {
+    var o = regOf(store); if (!o) return ''; var R = o.R, keyOf = R.keyOf || function (x) { return x[0]; };
+    var T = jget(store.replace(/\.preg$/, '') + '.tb', {})[bucket()] || {}, out = [];
+    Object.keys(T).filter(function (k) { return (+T[k] || 0) >= 3 && (shownKeys || []).indexOf(k) < 0; }).sort(function (a, b) { return T[b] - T[a]; }).forEach(function (k) { var x = itemOf(R, k); if (x && out.length < 2 && !out.some(function (y) { return keyOf(y) === keyOf(x); }) && (shownKeys || []).indexOf(keyOf(x)) < 0) out.push(x); });
+    if (!out.length) return '';
+    return '<div class="gq-now" data-ds-new="2026-11-27"><span>' + bucket() + '에 자주</span>' + out.map(function (x) { return btnOf(store.replace(/\.preg$/, ''), R, x, 'gq-nb'); }).join('') + '</div>';
+  }
+  function nextFor(store, key) {
+    var o = regOf(store); if (!o) return []; var R = o.R, keyOf = R.keyOf || function (x) { return x[0]; };
+    var N = (jget(store + '.nx', {})[key]) || {}, learned = Object.keys(N).filter(function (k) { return N[k] >= 2; }).sort(function (a, b) { return N[b] - N[a]; });
+    var cand = learned.concat(((NEXT_DEF[store] || {})[key]) || []), out = [];
+    cand.forEach(function (k) { if (out.length >= 2 || k === key) return; var x = itemOf(R, k); if (x && !out.some(function (y) { return keyOf(y) === keyOf(x); })) out.push(x); });
+    return out;
+  }
+  function busy() { return !!document.querySelector('#sheetWrap:not([hidden]), #modal.on, #sheet.on, #dsq-all, #dsq-ed, .walk-live.on'); }
+  function showNext(store, key, tries) {
+    if (jget(store + '.nxoff', null)) return;
+    if (busy()) { if ((tries || 0) < 40) setTimeout(function () { showNext(store, key, (tries || 0) + 1); }, 500); return; }
+    var o = regOf(store); if (!o) return; var L = nextFor(store, key); if (!L.length) return;
+    var old = document.getElementById('gq-next'); if (old) old.remove();
+    var w = document.createElement('div'); w.id = 'gq-next'; w.setAttribute('role', 'status');
+    w.innerHTML = '<span class="gq-nt">이어서 기록</span>' + L.map(function (x) { return btnOf(store, o.R, x, 'gq-nb'); }).join('') + '<button type="button" class="gq-nx" data-nxoff="' + esc(store) + '">그만 보기</button><button type="button" class="gq-nc" aria-label="닫기">✕</button>';
+    document.body.appendChild(w);
+    clearTimeout(showNext._t); showNext._t = setTimeout(function () { var n = document.getElementById('gq-next'); if (n) n.remove(); }, 15000);
+  }
+  /* 저장 알림(#toast)을 보고 「방금 저장함」을 알아챔 — 서비스 코드를 고치지 않고 장부 · 반려동물 · 육아 모두 */
+  var SAVE_RX = /(기록|저장|등록|추가)했습니다/, NOT_RX = /못했|삭제|해제|취소|복사/;
+  function onToast(txt) {
+    if (!SAVE_RX.test(txt) || NOT_RX.test(txt)) return;
+    var L = jget('ds.quick.last', null); if (!L || !L.store || Date.now() - (+L.t || 0) > 3 * 3600000 || L.used || !regOf(L.store)) return;
+    L.used = 1; jset('ds.quick.last', L);
+    SAVED = { store: L.store, key: L.key, t: Date.now() };
+    setTimeout(function () { showNext(L.store, L.key); }, 400);
+  }
+  function watchToast() {
+    var t = document.getElementById('toast'); if (!t || t._dsq) return !!t; t._dsq = 1;
+    try { new MutationObserver(function () { if (/\bon\b/.test(t.className) || t.textContent) onToast(t.textContent || ''); }).observe(t, { childList: true, characterData: true, subtree: true }); } catch (e) {}
+    return true;
+  }
+  (function wt(n) { if (!watchToast() && n < 40) setTimeout(function () { wt(n + 1); }, 500); })(0);
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest; if (!t) return;
+    var nb = e.target.closest('[data-nxq]');
+    if (nb) { var p = nb.getAttribute('data-nxq').split('|'), st = p.shift(); bump(st, p.join('|')); var n0 = document.getElementById('gq-next'); if (n0 && n0.contains(nb)) setTimeout(function () { n0.remove(); }, 0); return; }
+    var off = e.target.closest('[data-nxoff]'); if (off) { jset(off.getAttribute('data-nxoff') + '.nxoff', { t: Date.now() }); var n1 = document.getElementById('gq-next'); if (n1) n1.remove(); return; }
+    if (e.target.closest('.gq-nc')) { var n2 = document.getElementById('gq-next'); if (n2) n2.remove(); }
+  }, true);
+  (function css() {
+    var st = document.createElement('style'); st.id = 'gq-css';
+    st.textContent = '.gq-now{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 2px 0;font-size:13px;color:var(--u-mid,inherit)}.gq-now>span{font-weight:700;margin-right:2px}'
+      + '.gq-nb{flex:0 0 auto;white-space:nowrap;min-height:36px;padding:0 14px;border-radius:999px;border:1.5px solid var(--u-hair2,var(--u-hair,rgba(0,0,0,.12)));background:var(--u-surf,transparent);color:var(--u-ink,inherit);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}'
+      + '#gq-next{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 150px);z-index:60;display:flex;flex-wrap:nowrap;overflow-x:auto;align-items:center;gap:6px;width:max-content;max-width:calc(100vw - 24px);white-space:nowrap;box-sizing:border-box;padding:10px 12px;border-radius:18px;background:var(--u-surf,#fff);color:var(--u-ink,inherit);border:1px solid var(--u-hair,rgba(0,0,0,.1));box-shadow:0 8px 28px rgba(0,0,0,.14);font-size:13px}'
+      + '#gq-next .gq-nt{font-weight:800;margin-right:2px}#gq-next .gq-nx{border:0;background:none;color:var(--u-mid,inherit);font:inherit;font-size:12.5px;cursor:pointer;min-height:36px;padding:0 6px}#gq-next .gq-nc{border:0;background:none;color:var(--u-mid,inherit);font-size:15px;min-width:36px;min-height:36px;cursor:pointer}'
+      + '@media (prefers-reduced-motion:no-preference){#gq-next{animation:gqUp .25s ease-out}@keyframes gqUp{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}}';
+    (document.head || document.documentElement).appendChild(st);
+  })();
   function order(store, list, keyOf) {
     var U = get(store); keyOf = keyOf || function (x) { return x[0]; };
     return (list || []).map(function (x, i) { return [x, i]; }).sort(function (a, b) { return ((+U[keyOf(b[0])] || 0) - (+U[keyOf(a[0])] || 0)) || (a[1] - b[1]); }).map(function (x) { return x[0]; });
@@ -130,5 +212,5 @@
     draw(); document.body.appendChild(w);
   }
   document.addEventListener('click', function (e) { var b = e.target && e.target.closest && e.target.closest('[data-qedit]'); if (!b) return; e.preventDefault(); e.stopPropagation(); editor(b.getAttribute('data-qedit')); }, true);
-  window.DS_QUICK = { moreBtn: moreBtn, hidden: hidden, all: all, four: four, FOUR: FOUR, order: order, bump: bump, bind: bind, head: head, head2: head2, get: get, groups: groups, picked: picked, reg: reg, gh: gh, editor: editor, MAX: MAX };
+  window.DS_QUICK = { now: now, nextFor: nextFor, bucket: bucket, moreBtn: moreBtn, hidden: hidden, all: all, four: four, FOUR: FOUR, order: order, bump: bump, bind: bind, head: head, head2: head2, get: get, groups: groups, picked: picked, reg: reg, gh: gh, editor: editor, MAX: MAX };
 })();

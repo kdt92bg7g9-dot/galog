@@ -930,5 +930,6 @@
  "<span style=\"background:transparent;color:var(--u-mid);font-weight:500;padding:0\">고른 지병이 없습니다</span>": "<span style=\"background:transparent;color:var(--u-mid);font-weight:500;padding:0\">No conditions chosen</span>",
  " · 전주 대비": " · vs last week",
  "하루 평균 ": "Daily avg ",
- "육아 기록은 지금 이 기기에만 저장되어 있습니다. 설정에서 따로 동의하시면 계정에도 저장해 여러 기기와 초대한 가족이 함께 보실 수 있습니다. 그 전까지는 「파일로 내려받기」로 정기적으로 백업하시길 바랍니다.": "Baby records are currently saved only on this device. If you agree separately in Settings, you can also save them to your account so they're available on multiple devices and to family you invite. Until then, please back up regularly with “Download as file.”"
+ "육아 기록은 지금 이 기기에만 저장되어 있습니다. 설정에서 따로 동의하시면 계정에도 저장해 여러 기기와 초대한 가족이 함께 보실 수 있습니다. 그 전까지는 「파일로 내려받기」로 정기적으로 백업하시길 바랍니다.": "Baby records are currently saved only on this device. If you agree separately in Settings, you can also save them to your account so they're available on multiple devices and to family you invite. Until then, please back up regularly with “Download as file.”",
+ ">지난번 양으로 채웠습니다. 확인한 뒤 저장하시길 바랍니다.</span>": ">Filled in with the last amount. Please check before saving.</span>"
 }

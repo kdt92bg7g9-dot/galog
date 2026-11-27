@@ -42,6 +42,21 @@
   }
   /* 장부 → 반려동물 진료 기록(2026-11-26 한 번에 등록): 분류 「반려동물」 지출 메모에 병원 · 진료 · 접종 같은 말이 있으면 한 번 묻고,
      「남기기」를 누르면 반려동물 내원 기록 창에 날짜 · 진료비를 채워 엽니다(저장은 이용자가). 그 창의 「장부에 남기기」 줄은 꺼 둡니다(두 번 남지 않게) */
+  /* 매달 나가는 돈 알아보기(2026-11-27 대표 「AI 없이 사용자 편의를 촘촘하게」): 같은 메모 · 같은 금액이 지난 두 달에도 있고 같은 이름의 고정비가 없으면
+     「고정비로 등록할까요?」를 한 번 물음(DS_CHAIN.offer — 「괜찮습니다」면 한동안 안 물음). 누르면 이름 · 금액 · 결제일을 채운 고정비 창만 열고, 저장은 이용자. 이 기기 화면에서만 셈 */
+  function fixOffer(o) {
+    if (!window.DS_CHAIN || !o || !o.memo || !(o.amt > 0) || !okDate(o.date)) return;
+    var k = memoKey(o.memo); if (!k) return;
+    if ((X.assets || []).some(function (x) { return isFixed(x) && memoKey(x.name) === k; })) return;
+    var ym = function (n) { var d = new Date(o.date.slice(0, 7) + '-15T12:00:00'); d.setMonth(d.getMonth() - n); return dk(d).slice(0, 7); };
+    var has = function (m) { return (X.book || []).some(function (r) { return r.kind === 'expense' && r.date && r.date.slice(0, 7) === m && Math.round(+r.amount) === Math.round(o.amt) && memoKey(r.memo) === k; }); };
+    if (!has(ym(1)) || !has(ym(2))) return;
+    setTimeout(function () {
+      DS_CHAIN.offer('ledger.fixed', '매달 나가는 돈으로 보입니다', '「' + String(o.memo).slice(0, 20) + '」 ' + W(o.amt) + '이 지난 두 달에도 있었습니다. 고정비로 등록하면 매달 직접 기록하지 않아도 지출에 들어갑니다. 등록한 뒤에는 같은 돈을 따로 기록하지 않으시길 바랍니다.', '고정비로 등록', function () {
+        try { if (S.sp !== 'me') setSpace('me'); lcManage('fixed'); editFixed(null, 'fixedcost'); fillV('fName', String(o.memo).replace(INST_TAG, '').slice(0, 60)); fillV('fAmt', String(Math.round(o.amt))); fillV('fDay', String(+o.date.slice(8, 10))); fillV('fStart', o.date); toast('이름 · 금액 · 결제일을 채웠습니다. 확인한 뒤 저장하시길 바랍니다'); } catch (e) {}
+      });
+    }, 900);
+  }
   function petOffer(o) {
     if (!window.DS_CHAIN || !o || !/병원|진료|접종|검진|수술|입원|처방|약값/.test(String(o.memo || ''))) return;
     setTimeout(function () {
@@ -115,7 +130,8 @@
           var pOff = btn.getAttribute('data-kind') === 'expense' && val('fCat') === 'pet' ? { memo: val('fMemo'), amt: a, date: d } : null;   /* 2026-11-26 한 번에 등록: 반려동물 병원비면 진료 기록으로도 이어 쓸지 묻기 */
           S.busy = false; closeSheet(); if (S.sp !== 'me') setSpace('me'); S.mtab = 'book'; S.mym = d.slice(0, 7); tabOn('manage'); go('manage');
           setTimeout(function () { try { var el = document.querySelector(savedId ? '[data-ebook="' + savedId + '"]' : '[data-ipg="' + savedG + '"]'); if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.add('ds-saved'); setTimeout(function () { el.classList.remove('ds-saved'); }, 2600); } } catch (e) {} }, 120);
-          toast(note); if (pOff) petOffer(pOff); return;
+          var fOff = !pOff && savedId && btn.getAttribute('data-kind') === 'expense' ? { memo: val('fMemo'), amt: a, date: d, cat: val('fCat') } : null;
+          toast(note); if (pOff) petOffer(pOff); else if (fOff) fixOffer(fOff); return;
         }
       } else if (kind === 'give') {
         var type = val('fType'), dir = val('fDir'), person = val('fPerson');

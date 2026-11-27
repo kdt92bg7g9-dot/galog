@@ -2928,5 +2928,14 @@
  " 기록 달력": " records calendar",
  "고치던 기록을 찾지 못했습니다. 목록을 새로 불러왔으니 다시 열어 고쳐 주시길 바랍니다": "We couldn't find the record you were editing. The list has been reloaded, so please open it again and edit.",
  "고칠 권한이 없거나 이미 지워진 기록입니다. 목록을 새로 불러온 뒤 다시 해 주시길 바랍니다": "You don't have permission to edit this record, or it has already been deleted. Please reload the list and try again.",
- "인터넷 연결이 불안정해 저장하지 못했습니다. 연결을 확인한 뒤 다시 해 주시길 바랍니다": "Your internet connection is unstable, so we couldn't save. Please check your connection and try again."
+ "인터넷 연결이 불안정해 저장하지 못했습니다. 연결을 확인한 뒤 다시 해 주시길 바랍니다": "Your internet connection is unstable, so we couldn't save. Please check your connection and try again.",
+ "<div class=\"fld\" id=\"rclRow\" data-ds-new=\"2026-11-27\"><span style=\"font-size:14.5px;font-weight:700\">자주 쓰는 기록</span><div class=\"chips\" style=\"flex-wrap:wrap;overflow:visible;margin-top:6px\">": "<div class=\"fld\" id=\"rclRow\" data-ds-new=\"2026-11-27\"><span style=\"font-size:14.5px;font-weight:700\">Frequent entries</span><div class=\"chips\" style=\"flex-wrap:wrap;overflow:visible;margin-top:6px\">",
+ "를": "⁠",
+ "지난 「": "From your last “",
+ "」 기록으로 ": "” entry, filled in ",
+ " 채웠습니다. 확인한 뒤 저장하시길 바랍니다.": ". Please check before saving.",
+ "매달 나가는 돈으로 보입니다": "This looks like a monthly payment",
+ "이 지난 두 달에도 있었습니다. 고정비로 등록하면 매달 직접 기록하지 않아도 지출에 들어갑니다. 등록한 뒤에는 같은 돈을 따로 기록하지 않으시길 바랍니다.": " also appeared in each of the last two months. Register it as a fixed cost and it will count toward your spending every month without logging it. After registering, please don’t log the same payment separately.",
+ "고정비로 등록": "Register as fixed cost",
+ "이름 · 금액 · 결제일을 채웠습니다. 확인한 뒤 저장하시길 바랍니다": "Filled in the name, amount and payment day. Please check before saving"
 }

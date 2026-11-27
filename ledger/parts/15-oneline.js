@@ -75,6 +75,9 @@
         var pq = pmq ? { k: '', ck: '' } : qaPay(String(o.memo || '') + ' ' + String(o.t || '')); if (pq.k && o.memo) o.memo = qaPayStrip(String(o.memo));
         if (o.memo) o.memo = qaMemoClean(String(o.memo));   /* 「쿠팡에서 화장실 용품 샀어」 → 「쿠팡 · 화장실 용품」(말로 한 끝말 · 조사를 덜어냄, 2026-11-27) */
         formBook(a === 'income' ? 'income' : 'expense'); qaFill(o); setSel('fCat', o.cat); supNoteShow('bk', val('fCat'));
+        /* 내 지난 기록으로 한 번 더 알아듣기(2026-11-27): 같은 메모를 늘 다른 분류로 남겼다면 그 분류, 금액이 없으면 지난번 금액, 결제 수단을 말하지 않았으면 지난번 수단 */
+        try { var rcO = o.memo ? bookRecall(a === 'income' ? 'income' : 'expense')[memoKey(o.memo)] : null;
+          if (rcO) rclApply(rcO, { amt: !o.amt, cat: !!recallCat(rcO), pay: !pmq && !(pq && pq.k) }); } catch (eR) {}
         if (pmq) { var pmb = document.querySelector('[data-pmpick="' + pmq.id + '"]'); if (pmb) pmb.click(); }
         if (pq.k) { var pb = document.querySelector('[data-pay="' + pq.k + '"]'); if (pb) pb.click(); }
         if (pq.ck) { var cb = document.querySelector('[data-ckind="' + pq.ck + '"]'); if (cb) cb.click(); }

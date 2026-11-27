@@ -271,13 +271,13 @@ window.PetSoft = (function () {
           ['산책 · 외출', 'var(--sf-c3,#A8432F)', ['data-act="walk-start"', 'data-act="act-pick"', 'data-act="add-walk"'], ['data-ws="open"', 'data-act="route" data-v="activity"']],
           ['건강', 'var(--sf-c4,#8C4A5E)', ['data-act="route" data-v="meds"', 'data-act="route" data-v="health"', 'data-act="route" data-v="visits"'], ['data-act="h-utest-add"', 'data-ck="add"', 'data-act="route" data-v="report"', 'data-act="add-weight"']],
           ['돌봄 · 행동', 'var(--sf-c2,#3C5A73)', ['data-bh="open"', 'data-act="route" data-v="groom"', 'data-act="route" data-v="bulk"'], ['data-tr="add"', 'data-act="route" data-v="train"', 'data-act="allergy-newver"', 'data-act="log-advice"']]];
-        if (window.DS_QUICK && DS_QUICK.reg) DS_QUICK.reg('care.quick.use', { G: () => G, list: () => sorted, keyOf: (x) => k(x[0]), redraw: () => { try { render(); } catch (e) {} } });
+        if (window.DS_QUICK && DS_QUICK.reg) DS_QUICK.reg('care.quick.use', { G: () => G, list: () => sorted, keyOf: (x) => k(x[0]), bk: (x) => x[0], redraw: () => { try { render(); } catch (e) {} } });
         const paint = (g) => (h) => h.replace(/^<button /, `<button style="--qc:${g.color}" `);
         const D4 = ['data-act="quick-add"', 'data-act="walk-start"', 'data-act="route" data-v="meds"', 'data-act="h-poop-add"'];
         if (window.DS_QUICK && DS_QUICK.four) {   /* 2026-11-25 리디자인: 대표 기능 4개 한 줄(「편집」으로 선택) */
-          DS_QUICK.reg('care.quick.use', { G: () => G, list: () => sorted, keyOf: (x) => k(x[0]), four: true, D4, redraw: () => { try { render(); } catch (e) {} } });
+          DS_QUICK.reg('care.quick.use', { G: () => G, list: () => sorted, keyOf: (x) => k(x[0]), bk: (x) => x[0], four: true, D4, redraw: () => { try { render(); } catch (e) {} } });
           const F4 = DS_QUICK.four('care.quick.use', sorted, G, (x) => k(x[0]), D4);
-          return `<div class="sf-do-g gq4">${F4.map((o) => paint({ color: o.color })(one(o.x))).join('')}</div>${DS_QUICK.moreBtn ? DS_QUICK.moreBtn('care.quick.use') + DS_QUICK.hidden('care.quick.use', F4.map((o) => o.key)) : ''}`;
+          return `<div class="sf-do-g gq4">${F4.map((o) => paint({ color: o.color })(one(o.x))).join('')}</div>${DS_QUICK.moreBtn ? DS_QUICK.moreBtn('care.quick.use') + DS_QUICK.hidden('care.quick.use', F4.map((o) => o.key)) : ''}${DS_QUICK.now ? DS_QUICK.now('care.quick.use', F4.map((o) => o.key)) : ''}`;
         }
         return window.DS_QUICK && DS_QUICK.picked ? DS_QUICK.picked('care.quick.use', sorted, G, (x) => k(x[0])).map((g) => DS_QUICK.gh(g.name, g.color) + `<div class="sf-do-g">${g.items.map((x) => paint(g)(one(x))).join('')}</div>`).join('') : `<div class="sf-do-g">${sorted.map(one).join('')}</div>`;
       })()}</div>`;

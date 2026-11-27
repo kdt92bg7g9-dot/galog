@@ -1,3 +1,8 @@
+## v3.53.556 — Frequent entries and log-next suggestions (2026-11-27)
+
+- The expense form now shows “Frequent entries.” Tap one to fill in the last amount, category and payment method; you still tap Save yourself.
+- After you save a record, buttons for what you usually log next appear briefly. Records you often log at this time of day also appear first.
+- When the same payment repeats every month, we suggest registering it as a fixed cost, and formula and solid-food amounts start from your last amount.
 ## v3.53.555 — Quality check (2026-11-27)
 
 - Last-entry prefill no longer changes fields you choose separately (plans, spaces, payment methods) or values already picked for you. A baby's height and head size now appear only as faint hints.
