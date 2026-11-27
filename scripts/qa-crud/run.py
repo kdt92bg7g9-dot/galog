@@ -1120,6 +1120,7 @@ def care_next(pg):
     S = '돌봄-이어서'
     pg.goto('https://galog.kr/pet/', wait_until='commit'); pg.wait_for_timeout(3500)
     pg.evaluate("() => { startSession({ id: 'u-demo', email: 'demo@example.com' }); var tb = {}; tb[DS_QUICK.bucket()] = { 'data-act=\"route\" data-v=\"groom\"': 5 }; localStorage.setItem('care.quick.use.tb', JSON.stringify(tb)); S.route = 'today'; render(); }"); pg.wait_for_timeout(900); clean(pg)
+    ok(S, '영어판을 닫은 동안 머리줄 EN 단추 안 보임', pg.evaluate("() => ![].some.call(document.querySelectorAll('[data-ds-lang-flip]'), function (b) { return b.offsetParent !== null; })"))
     ok(S, '「지금 자주」 줄(대표 4개 밖 · 그루밍)', pg.evaluate("() => !!document.querySelector('.gq-now [data-nxq]') && /그루밍/.test(document.querySelector('.gq-now').textContent)"))
     pg.evaluate("() => document.querySelector('[data-qu*=\"quick-add\"]').click()"); pg.wait_for_timeout(600)
     pg.evaluate("() => { var x = document.querySelector('[data-act=\"close-sheet\"]'); x && x.click(); toast('기록했습니다 · (예시) 사료 40g'); }"); pg.wait_for_timeout(1400)
@@ -1617,6 +1618,11 @@ def voice(pg):
     nm = pg.evaluate("() => (S.pets && S.pets[0] && S.pets[0].name) || ''")
     pg.evaluate("t => { var i = document.getElementById('ds-qa-in'); if (i) { i.value = t; document.getElementById('ds-qa').requestSubmit(); } else DS_LOCAL_CMD(t, false); }", nm + ' 간식'); pg.wait_for_timeout(1500)
     ok(S, '「이름 간식」 → 간식 칸 · 최근에 준 간식 바로', pg.evaluate("() => { var v = document.getElementById('ql-type-val'), r = document.getElementById('ql-recent'); return !!v && v.value === '간식' && !!r && /간식/.test(r.textContent); }"))
+    pg.evaluate("() => { try { closeSheet && closeSheet(); } catch (e) {} try { closeModal && closeModal(true); } catch (e) {} }"); pg.wait_for_timeout(400)
+    # 2026-11-27 대표 「리즈 밥인데 왜 간식이 선택되는지」: 「이름 밥」 → 사료 칸 · 지난번 사료 이름이 채워짐 · 최근에 준 사료가 바로 보임(한 번 더 누르지 않아도)
+    pg.evaluate("() => { S.logs = (S.logs || []).concat([{ id: 'qa-f1', type: '사료', name: '(예시) 연어 사료', amount: 45, unit: 'g', ts: new Date(Date.now() - 3600000).toISOString() }]); }")
+    pg.evaluate("t => { var i = document.getElementById('ds-qa-in'); if (i) { i.value = t; document.getElementById('ds-qa').requestSubmit(); } else DS_LOCAL_CMD(t, false); }", nm + ' 밥'); pg.wait_for_timeout(1500)
+    ok(S, '「이름 밥」 → 사료 칸 · 지난번 사료 이름 · 최근에 준 사료', pg.evaluate("() => { var v = document.getElementById('ql-type-val'), r = document.getElementById('ql-recent'), n = document.getElementById('ql-name'); return !!v && v.value === '사료' && !!r && /연어 사료/.test(r.textContent) && !!n && n.value === '(예시) 연어 사료'; }"))
     pg.evaluate("() => { try { closeSheet && closeSheet(); } catch (e) {} try { closeModal && closeModal(true); } catch (e) {} }"); pg.wait_for_timeout(400)
     for t in [nm + ' 산책 30분 기록해줘', nm + ' 대변 기록해줘', nm + ' 사료 40g']:
         pg.evaluate("t => DS_VOICE.run(t)", t); pg.wait_for_timeout(5000)

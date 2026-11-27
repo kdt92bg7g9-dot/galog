@@ -1,3 +1,8 @@
+## v3.53.557 — Voice meal entries and a voice widget (2026-11-27)
+
+- Saying “meal” now opens the food entry as regular food, with the food you gave last time already filled in.
+- You can add a “Voice entry” widget to your home screen or lock screen (from the next app update).
+
 ## v3.53.556 — Frequent entries and log-next suggestions (2026-11-27)
 
 - The expense form now shows “Frequent entries.” Tap one to fill in the last amount, category and payment method; you still tap Save yourself.

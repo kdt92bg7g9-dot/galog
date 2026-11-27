@@ -7238,5 +7238,7 @@
  "밤": "Night",
  "에 자주</span>": " favorites</span>",
  "<span class=\"gq-nt\">이어서 기록</span>": "<span class=\"gq-nt\">Log next</span>",
- "\">그만 보기</button><button type=\"button\" class=\"gq-nc\" aria-label=\"닫기\">✕</button>": "\">Don’t show again</button><button type=\"button\" class=\"gq-nc\" aria-label=\"Close\">✕</button>"
+ "\">그만 보기</button><button type=\"button\" class=\"gq-nc\" aria-label=\"닫기\">✕</button>": "\">Don’t show again</button><button type=\"button\" class=\"gq-nc\" aria-label=\"Close\">✕</button>",
+ "지난번 ": "Filled in with your last ",
+ ")로 채웠습니다. 확인하고 저장하시길 바랍니다.": "). Please check before saving."
 }

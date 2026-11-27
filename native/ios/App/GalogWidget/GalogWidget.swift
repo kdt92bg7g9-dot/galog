@@ -359,6 +359,48 @@ struct UpView: View {
     }
 }
 
+// MARK: - ⑤ 말로 기록(2026-11-27 대표 「위젯에 한 줄 기록을 음성 인식으로 바로」)
+// 누르면 앱이 열리면서 바로 듣기 시작 — 들은 말은 한 줄 기록으로 읽고, 저장 전 「다음과 같이 읽었습니다」 확인. 기록을 읽지 않음.
+
+struct VoiceEntry: TimelineEntry { let date: Date }
+struct VoiceProvider: TimelineProvider {
+    func placeholder(in context: Context) -> VoiceEntry { VoiceEntry(date: Date()) }
+    func getSnapshot(in context: Context, completion: @escaping (VoiceEntry) -> Void) { completion(VoiceEntry(date: Date())) }
+    func getTimeline(in context: Context, completion: @escaping (Timeline<VoiceEntry>) -> Void) { completion(Timeline(entries: [VoiceEntry(date: Date())], policy: .never)) }
+}
+
+struct VoiceView: View {
+    @Environment(\.widgetFamily) var family
+    let e: VoiceEntry
+    var body: some View {
+        Group {
+            if family == .accessoryCircular {
+                ZStack { AccessoryWidgetBackground(); Image(systemName: "mic.fill").font(.system(size: 22, weight: .semibold)) }
+                    .containerBackground(for: .widget) { Color.clear }
+            } else if family == .accessoryRectangular {
+                VStack(alignment: .leading, spacing: 2) {
+                    Label("말로 기록", systemImage: "mic.fill").font(.system(size: 15, weight: .bold))
+                    Text("가록 · 말하면 한 줄 기록").font(.system(size: 12)).opacity(0.75)
+                }.frame(maxWidth: .infinity, alignment: .leading)
+                .containerBackground(for: .widget) { Color.clear }
+            } else {
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(spacing: 4) { Text("家").font(.system(size: 15, weight: .semibold, design: .serif)); Text("가록").font(.system(size: 12, weight: .heavy)) }
+                    Spacer(minLength: 0)
+                    ZStack { Circle().fill(Color.white.opacity(0.2)); Image(systemName: "mic.fill").font(.system(size: 22, weight: .semibold)) }.frame(width: 44, height: 44)
+                    Text("말로 기록").font(.system(size: 16, weight: .heavy)).padding(.top, 8)
+                    Text("「밥 40g」처럼 말합니다").font(.system(size: 10)).opacity(0.85).lineLimit(1).minimumScaleFactor(0.7).padding(.top, 2)
+                }
+                .foregroundColor(.white)
+                .padding(16)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                .containerBackground(for: .widget) { seal }
+            }
+        }
+        .widgetURL(link("voice"))
+    }
+}
+
 // MARK: - 위젯 묶음
 
 struct GalogQuickWidget: Widget {
@@ -398,6 +440,16 @@ struct GalogUpWidget: Widget {
     }
 }
 
+struct GalogVoiceWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "GalogVoice", provider: VoiceProvider()) { VoiceView(e: $0) }
+            .configurationDisplayName("말로 기록")
+            .description("누르면 바로 듣고, 들은 말을 한 줄 기록으로 읽습니다. 저장 전에 확인합니다.")
+            .supportedFamilies([.systemSmall, .accessoryCircular, .accessoryRectangular])
+            .contentMarginsDisabled()
+    }
+}
+
 @main
 struct GalogWidgets: WidgetBundle {
     var body: some Widget {
@@ -405,5 +457,6 @@ struct GalogWidgets: WidgetBundle {
         GalogLockWidget()
         GalogTodayWidget()
         GalogUpWidget()
+        GalogVoiceWidget()
     }
 }

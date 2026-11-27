@@ -74,6 +74,7 @@ public final class WidgetData {
         switch (key) {
             case "expense": return b + "/ledger/?add=expense";
             case "oneline": return b + "/ledger/?add=oneline";
+            case "voice": return b + "/ledger/?add=voice";
             case "income": return b + "/ledger/?add=income";
             case "give": return b + "/ledger/?go=give";
             case "ledger": return b + "/ledger/";

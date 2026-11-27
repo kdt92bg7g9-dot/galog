@@ -207,12 +207,22 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
           /* 급여·체중·대변·소변·외부 활동: 「기록 유형 선택」을 거치지 않고 그 기록 화면을 바로 엽니다(2026-11-15 대표 지시: 클릭 수 줄이기) */
           if (a === 'food') {
             busy(false);
-            var fq = String(qa.t || ''); if (qa.pet) fq = fq.split(qa.pet).join(' ');
+            var fq = String(qa.t || ''); if (qa.pet) fq = fq.split(qa.pet).join(' '); try { ((st && st.pets) || []).forEach(function (x) { if (x && x.name && String(x.name).length >= 1) fq = fq.split(String(x.name)).join(' '); }); } catch (e) {}   /* 반려동물 이름은 사료 이름이 아님 */
             var fname = fq.replace(/(\d+(?:\.\d+)?)\s*(g|그램|ml|개|스푼|캡슐|컵|kg|킬로)?/gi, ' ').replace(/먹였(어|음|다|어요)?|먹임|먹음|먹었(어|음|다|어요)?|먹여|먹이(기|를)?|급여(함|했음|했다|했어)?|줬(어|음|다)?|줌|주기|드렸(어|음|다)?|함|했음|했다|오늘|어제|아침|저녁|점심|방금|아까|\s+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
             if (/^(?:간식|사료|밥|습식|캔|영양제|수제|간식\s*기록|사료\s*기록|기록|기록\s*해\s*줘?)$/.test(fname)) fname = '';   /* 「리즈 간식」처럼 종류만 말하면 이름 칸은 비우고 최근에 준 간식을 바로 고르게(2026-11-27 대표) */
-            var ftype = /영양제|유산균|오메가/.test(fq) ? '영양제' : /캔|습식|파우치/.test(fq) ? '습식' : /수제|직접\s*만/.test(fq) ? '수제' : /사료/.test(fq) ? '사료' : '간식';
-            var fu = /ml|밀리/i.test(qa.unit || '') ? 'ml' : 'g', fa = (qa.num && /^(g|그램|ml)?$/i.test(qa.unit || '')) ? +qa.num : null;
-            try { logSheet({ name: fname, type: ftype, amount: fa, unit: fu }); note('홈에서 입력한 내용을 채웠습니다. 양을 확인하고 저장하시길 바랍니다.'); } catch (e) { fireA('data-act', 'quick-add'); note('홈에서 입력한 내용: ' + qa.t); }
+            /* 종류(2026-11-27 대표 「리즈 밥인데 왜 간식이 선택되는지」): 말한 낱말 → 같은 이름으로 준 내 지난 기록 · 등록한 사료의 종류 → 이름이 있으면 간식, 없으면 사료 */
+            var ftype = /영양제|유산균|오메가/.test(fq) ? '영양제' : /캔|습식|파우치/.test(fq) ? '습식' : /수제|직접\s*만/.test(fq) ? '수제' : /간식|츄르|트릿|져키|육포|개껌|껌|덴탈|과자|비스킷/.test(fq) ? '간식' : /사료|밥|식사|끼니/.test(fq) ? '사료' : '';
+            var logs0 = []; try { logs0 = ((st && st.logs) || []).slice().sort(function (x, y) { return new Date(y.ts) - new Date(x.ts); }); } catch (e) {}
+            if (!ftype && fname) {
+              var hl = logs0.filter(function (l) { return l && l.name && String(l.name).trim() === fname; })[0];
+              if (hl) ftype = hl.type || '사료';
+              else { var hf = ((st && st.foods) || []).filter(function (f) { return f && f.name && String(f.name).trim() === fname; })[0]; if (hf) ftype = hf.type === '건식' ? '사료' : hf.type === '습식' ? '습식' : hf.type === '간식' ? '간식' : ''; }
+            }
+            if (!ftype) ftype = fname ? '간식' : '사료';
+            var fu = /ml|밀리/i.test(qa.unit || '') ? 'ml' : 'g', fa = (qa.num && /^(g|그램|ml)?$/i.test(qa.unit || '')) ? +qa.num : null, fnote = '홈에서 입력한 내용을 채웠습니다. 양을 확인하고 저장하시길 바랍니다.';
+            /* 이름 없이 종류만 말하면 그 종류로 마지막에 준 것을 채움(이름 · 양 · 단위) — 저장은 이용자 */
+            if (!fname) { var ll = logs0.filter(function (l) { return l && l.name && (l.type || '사료') === ftype; })[0]; if (ll) { fname = String(ll.name).slice(0, 40); if (fa == null && +ll.amount) { fa = +ll.amount; fu = ll.unit || fu; } fnote = '지난번 ' + ftype + '(' + fname + ')로 채웠습니다. 확인하고 저장하시길 바랍니다.'; } }
+            try { logSheet({ name: fname, type: ftype, amount: fa, unit: fu }); note(fnote); } catch (e) { fireA('data-act', 'quick-add'); note('홈에서 입력한 내용: ' + qa.t); }
             return;
           }
           if (a === 'weight') { fireA('data-act', 'add-weight'); if (qa.num && /^(kg|킬로)?$/i.test(qa.unit || '')) setTimeout(function () { setV(document.getElementById('wtKg'), qa.num); note('체중 ' + qa.num + 'kg을 채웠습니다. 확인하고 저장하시길 바랍니다.'); }, 300); else note('홈에서 입력한 내용: ' + qa.t); return; }

@@ -969,6 +969,8 @@ function viewLog() {
 let sheetType = '사료';
 function logSheet(preset) {
   const p = preset || {};
+  /* 최근에 준 목록(2026-11-27 대표 「아직도 한 번 더 눌러야 등록한 것들이 뜬다」): 기록을 불러오는 중에 창이 열렸으면, 불러온 뒤 저절로 다시 그림(4초까지) */
+  if (!p.edit) { let n = 0; const t = setInterval(() => { const rc = $('#ql-recent'); if (!rc || ++n > 16) return clearInterval(t); const h = recentFeedHtml(sheetType); if (rc.innerHTML !== h) rc.innerHTML = h; }, 250); }
   const lastLog = S.logs.slice().sort((a, b) => new Date(b.ts) - new Date(a.ts))[0];
   const edit = p.edit || null;
   sheetType = p.type || (edit ? edit.type : '사료');

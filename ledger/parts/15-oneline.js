@@ -291,8 +291,10 @@
     if (q && q.get('go') === 'pool') { var pp = q.get('p') || ''; try { history.replaceState(null, '', location.pathname); } catch (e) {} var psp = spaces().filter(function (x) { return x.kind === 'fam' && x.led === pp; })[0]; if (psp) { S.poolOpen = true; setSpace('fam', psp.id); } return; }
     /* 홈 화면 위젯(2026-11-25): ?add=income → 수입 기록 창, ?go=give → 주고받은 돈 */
     if (q && q.get('go') === 'give') { try { history.replaceState(null, '', location.pathname); } catch (e) {} if (S.sp !== 'me') setSpace('me'); S.giveType = '전체'; return go('give'); }
-    if (q && (q.get('add') === 'expense' || q.get('add') === 'income' || q.get('add') === 'oneline')) { var ak = q.get('add'); try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    if (q && (q.get('add') === 'expense' || q.get('add') === 'income' || q.get('add') === 'oneline' || q.get('add') === 'voice')) { var ak = q.get('add'); try { history.replaceState(null, '', location.pathname); } catch (e) {}
       if (ak === 'expense' || ak === 'income') return formBook(ak);
+      /* 「말로 기록」 위젯 · Siri(2026-11-27 대표 「위젯에 한 줄 기록을 음성 인식으로 바로」): 누르면 바로 듣기 시작 — 들은 말은 한 줄 기록으로 읽고, 저장 전 「다음과 같이 읽었습니다」 확인(datasmith-voice.js). 음성 인식이 없는 판이면 한 줄 기록 칸에 커서 */
+      if (ak === 'voice') { var vn = 0; return (function vgo() { if (window.DS_VOICE && DS_VOICE.can && DS_VOICE.can()) { try { DS_VOICE.start(); return; } catch (e) {} } if (++vn < 20) return setTimeout(vgo, 200); var i = document.getElementById('ds-qa-in'); if (i) { try { i.scrollIntoView({ block: 'center' }); } catch (e) {} i.focus(); } })(); }
       return setTimeout(function () { var i = document.getElementById('ds-qa-in'); if (i) { try { i.scrollIntoView({ block: 'center' }); } catch (e) {} i.focus(); } }, 600); }
     if (!q || q.get('add') !== 'plancost') return;
     var pid = q.get('pid') || '', t = String(q.get('title') || '').slice(0, 120);

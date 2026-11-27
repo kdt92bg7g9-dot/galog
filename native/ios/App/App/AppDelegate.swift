@@ -82,6 +82,17 @@ struct GalogOneLineIntent: AppIntent {
 }
 
 @available(iOS 16.0, *)
+struct GalogVoiceIntent: AppIntent {
+    static let title: LocalizedStringResource = "말로 기록"
+    static let description = IntentDescription("가록을 열고 바로 말을 듣습니다. 들은 말은 한 줄 기록으로 읽고, 저장 전에 확인합니다.")
+    static let openAppWhenRun: Bool = true
+    @MainActor func perform() async throws -> some IntentResult {
+        GalogLink.request("voice")
+        return .result()
+    }
+}
+
+@available(iOS 16.0, *)
 struct GalogWalkIntent: AppIntent {
     static let title: LocalizedStringResource = "산책 기록"
     static let description = IntentDescription("가록 돌봄의 산책 화면을 엽니다.")
@@ -97,6 +108,7 @@ struct GalogShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(intent: GalogExpenseIntent(), phrases: ["\(.applicationName)에 지출 기록", "\(.applicationName) 지출 기록"])
         AppShortcut(intent: GalogOneLineIntent(), phrases: ["\(.applicationName) 한 줄 기록", "\(.applicationName)에 한 줄 기록"])
+        AppShortcut(intent: GalogVoiceIntent(), phrases: ["\(.applicationName) 말로 기록", "\(.applicationName)에 말로 기록"])
         AppShortcut(intent: GalogWalkIntent(), phrases: ["\(.applicationName) 산책 기록", "\(.applicationName)에서 산책 시작"])
     }
 }
