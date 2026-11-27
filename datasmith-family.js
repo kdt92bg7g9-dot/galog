@@ -68,6 +68,8 @@
       + '<span class="ic">' + icon(c[1], 17) + '</span><span class="tx"><b>' + esc(x.who) + ' · ' + esc(x.t) + '</b><small>' + esc(when) + '</small></span>'
       + '<span class="dd' + (hot ? ' hot' : '') + '">' + esc(dd) + '</span></button>';
   }
+  /* 「오늘」 위젯 칸(2026-11-28): 건수 · 가장 가까운 일정 하나 */
+  function healthSum() { var L = items(false); return { n: L.length, first: L[0] ? { t: L[0].who + ' · ' + L[0].t, dd: ddText(L[0]) } : null }; }
   /* 홈의 「가족 건강 수첩」 카드 */
   function healthCard() {
     css();
@@ -238,5 +240,5 @@
     document.head.appendChild(st);
   }
 
-  window.DS_FAMILY = { _ui: { sheet: sheet, close: close, toast: toast }, sb: null, careStrip: careStrip, easy: easy, setEasy: setEasy, healthCard: healthCard, newsCard: newsCard, items: items, adults: adults, openAll: all, openAdd: function () { form(''); }, calHook: null, onChange: null };
+  window.DS_FAMILY = { _ui: { sheet: sheet, close: close, toast: toast }, sb: null, careStrip: careStrip, easy: easy, setEasy: setEasy, healthCard: healthCard, healthSum: healthSum, newsCard: newsCard, items: items, adults: adults, openAll: all, openAdd: function () { form(''); }, calHook: null, onChange: null };
 })();

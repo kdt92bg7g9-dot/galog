@@ -1541,5 +1541,10 @@
  "예전에 적어 둔 어른 일정은 이 기기에만 저장되어 있으며 그대로 보입니다. 접종 일정은 기록한 예정일만 보여 주며, 정확한 일정은 예방접종도우미 · 다니는 병원 · 동물병원에서 확인하시길 바랍니다.": "Adult appointments you added earlier are stored only on this device and still appear. Vaccination dates show only what you recorded; please confirm exact schedules with your clinic or vet.",
  "아이 · 부모님 · 반려동물 일정이 날짜순으로 모입니다.": "Kid, parent and pet appointments gather here by date.",
  "등록한 프로필만 고를 수 있습니다.": "Only saved profiles can be chosen.",
- "살림 「통계」의 「우리 가족 결산」을 누릅니다.": "Tap “Family year in review” in Household “Stats”."
+ "살림 「통계」의 「우리 가족 결산」을 누릅니다.": "Tap “Family year in review” in Household “Stats”.",
+ "「오늘」에서 「가족 건강 수첩」 칸을 누릅니다.": "On Today, tap the “Family health book” tile.",
+ "누르면 아이 · 부모님 · 반려동물 일정이 날짜순으로 펼쳐집니다.": "Tap to open kid, parent and pet appointments by date.",
+ "등록한 프로필만 고를 수 있습니다. 프로필이 없으면 먼저 추가합니다.": "Only saved profiles can be chosen. If there are none, add one first.",
+ "「오늘」에서 「우리 가족」 칸을 누릅니다.": "On Today, tap the “Our family” tile.",
+ "누르면 연결한 가족과 함께 쓰는 기록이 펼쳐집니다.": "Tap to open your connected family and shared records."
 }

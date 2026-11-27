@@ -2966,5 +2966,12 @@
  "사업 매출 · 비용 기록은 더 제공하지 않습니다. 지출 · 수입으로 기록하시길 바랍니다": "Business sales and cost records are no longer offered. Please log them as expenses or income",
  "<button type=\"button\" class=\"btn\" data-newcal=\"1\">+ 일정 추가</button>": "<button type=\"button\" class=\"btn\" data-newcal=\"1\">+ Add event</button>",
  "<button type=\"button\" class=\"btn ghost\" data-lockcal=\"1\" data-ds-new=\"2026-11-27\">잠금 화면 달력 만들기</button>": "<button type=\"button\" class=\"btn ghost\" data-lockcal=\"1\" data-ds-new=\"2026-11-27\">Make lock screen calendar</button>",
- "<div class=\"note\"><span>일정 · 주고받은 돈 · 계획 · 고정비 결제일을 모아 보여 줍니다.</span></div>": "<div class=\"note\"><span>Shows events, money given and received, plans and fixed-cost due dates together.</span></div>"
+ "<div class=\"note\"><span>일정 · 주고받은 돈 · 계획 · 고정비 결제일을 모아 보여 줍니다.</span></div>": "<div class=\"note\"><span>Shows events, money given and received, plans and fixed-cost due dates together.</span></div>",
+ "오늘 · 내일 챙길 일 없음": "Nothing for today or tomorrow",
+ "30일 안 일정 없음": "No events in the next 30 days",
+ "이번 달 일정 ": "Events this month ",
+ "예정된 접종 · 진료 없음": "No upcoming vaccinations or visits",
+ "이번 달 · 지출 ": "This month · spent ",
+ "함께 쓰기 · 가족 이야기": "Sharing · family stories",
+ "가족을 초대해 함께 기록": "Invite family to record together"
 }

@@ -1,3 +1,8 @@
+## v3.53.562 — Today at a glance (2026-11-28)
+
+- To-dos, upcoming events, calendar, family health book, care costs and family are now tiles. Tap a tile to see details right below it.
+- One-line record is now a simple search-style bar. Tap the microphone on the right to record by voice.
+
 ## v3.53.561 — Schedules and records tidied (2026-11-28)
 
 - In the family health book, appointments are now added by choosing one of your saved family profiles.

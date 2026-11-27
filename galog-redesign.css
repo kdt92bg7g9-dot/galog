@@ -373,3 +373,29 @@ html[lang=en] .spmode button,html[lang=en] .sf-petbar button{flex:1 0 auto;paddi
 
 /* 영어판 닫힘(2026-11-27 대표 「영어 일단 닫아 놔 — 전체에」 · 같은 날 「EN 단추도 가려야지」): datasmith-lang.js 를 싣지 않는 화면(반려동물 · 내 계정 등 공통 머리줄)에서도 EN · KR 단추를 감춤. 영어를 다시 열 때 이 줄 삭제 */
 .cb-lang,.cb-lflip,.langsw,[data-ds-lang-to],[data-ds-lang-flip]{display:none!important}
+/* 한 줄 기록 — 간소한 검색창 위젯(2026-11-28 대표 「한 줄 기록 로직은 살리되 디자인 최소화 · 마이크도 위젯처럼 · 간소한 검색창 하나」)
+   보이는 것은 입력 줄 하나 + 오른쪽 둥근 마이크. 글을 쓰면 마이크 자리에 「기록」. 예시 · 붙여넣기 · 최근 기록은 칸을 누른 동안에만(아래로) */
+#ds-qa-slot{display:flex!important;flex-direction:column;background:transparent!important;box-shadow:none!important;padding:0!important;border-radius:0!important;margin:0 0 12px!important;color:var(--u-ink)!important}
+#ds-qa-slot #ds-qa{order:0;margin:0!important;padding:6px 6px 6px 16px!important;min-height:60px;border-radius:999px!important;border:1.5px solid var(--u-hair2,rgba(31,27,22,.16))!important;background:var(--u-surf)!important;box-shadow:0 10px 24px -18px rgba(31,27,22,.55)!important;gap:6px!important}
+#ds-qa-slot #ds-qa:focus-within{border-color:var(--gq-c,var(--u-acc))!important}
+#ds-qa-slot #ds-qa::before{content:"";flex:none;width:18px;height:18px;background:var(--u-mid,#6B6359);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M16 16l4 4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M16 16l4 4'/%3E%3C/svg%3E") center/contain no-repeat}
+#ds-qa-slot #ds-qa #ds-qa-in{min-height:46px!important;font-size:16px!important;padding:0 4px!important;color:var(--u-ink)!important}
+#ds-qa-slot #ds-qa button.ic[data-qa-mic]{display:grid!important;place-items:center;flex:none;width:48px!important;min-width:48px!important;height:48px;border-radius:50%!important;border:0!important;background:var(--gq-c,var(--u-acc))!important;color:#fff!important;cursor:pointer;padding:0!important}
+#ds-qa-slot #ds-qa button.ic[data-qa-mic] svg{width:22px;height:22px;stroke-width:2.2}
+#ds-qa-slot #ds-qa button[type=submit]{min-height:48px;border-radius:999px!important;padding:0 18px!important;font-weight:800}
+#ds-qa-slot #ds-qa:has([data-qa-mic]):has(#ds-qa-in:placeholder-shown) button[type=submit]{display:none!important}
+#ds-qa-slot #ds-qa:has(#ds-qa-in:not(:placeholder-shown)) button.ic[data-qa-mic]{display:none!important}
+#ds-qa-slot #ds-qa-head{order:3;margin-top:10px!important}
+#ds-qa-slot #ds-qa-head>b{display:none!important}
+#ds-qa-slot #ds-qa-head .ex button,#ds-qa-slot #ds-qa-recent .cs>button,#ds-qa-slot #ds-qa-recent .ch>button{color:var(--u-ink)!important;background:var(--u-surf)!important;border:1px solid var(--u-hair2,rgba(31,27,22,.16))!important}
+#ds-qa-slot #ds-qa-head .ex .gq-paste,#ds-qa-slot .gq-paste{background:var(--u-soft,#F1E6DF)!important;color:var(--gq-c,var(--u-acc))!important;box-shadow:none!important}
+#ds-qa-slot #ds-qa-recent .lb,#ds-qa-slot #ds-qa-recent .sub2,#ds-qa-slot #ds-qa-recent .ed,#ds-qa-slot #ds-qa-recent .cl{color:var(--u-mid)!important;border-color:var(--u-hair2,rgba(31,27,22,.16))!important}
+#ds-qa-slot #ds-qa-msg{color:var(--u-mid)!important;margin:8px 6px 0!important}
+#ds-qa-slot #ds-qa-msg b,#ds-qa-slot #ds-qa-msg a{color:var(--u-ink)!important}
+#ds-qa-slot .ds-qa-undo{background:var(--u-soft)!important;color:var(--u-acc)!important}
+#ds-qa-slot #ds-qa-recent{order:4}
+#ds-qa-slot:not(.qa-open) #ds-qa-head,#ds-qa-slot:not(.qa-open) #ds-qa-recent{display:none!important}
+#ds-qa-slot #ds-qa-msg:has(> .ds-qa-how:only-child){display:none!important}
+#ds-qa-slot.qa-open #ds-qa-msg:has(> .ds-qa-how:only-child){display:block!important;order:5}
+#ds-qa-slot #ds-qa-msg .ds-qa-how{color:var(--u-mid)!important}
+#ds-qa-slot [data-ds-new-on="1"]::before{display:none!important}

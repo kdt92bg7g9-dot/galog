@@ -447,3 +447,20 @@ html[data-semteo][data-ds-theme="dark"] .fab{color:#141019}
 .gl-cbar{display:flex;gap:3px;height:10px;border-radius:999px;overflow:hidden}.gl-cbar i{display:block;min-width:6px}
 .gl-clg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--u-ink2)}.gl-clg span{display:inline-flex;align-items:center;gap:6px}.gl-clg i{width:8px;height:8px;border-radius:50%}
 .gl-cost:focus-visible{outline:2px solid var(--u-ink);outline-offset:2px}
+
+/* 「오늘」 위젯(2026-11-28 대표 「위젯 형태로 — 누르면 상세」) */
+.gl-wg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.gl-w{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:112px;padding:14px;border-radius:20px;background:var(--u-surf);border:1.5px solid var(--u-hair);min-width:0}
+.gl-w.wide{grid-column:1 / -1;min-height:0}
+.gl-w .h{display:flex;align-items:center;gap:8px;min-width:0}
+.gl-w .ic{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--c);color:#fff}
+.gl-w .h b{flex:1;min-width:0;font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gl-w .go{color:var(--u-mid);font-size:17px;line-height:1}
+.gl-w .v{font-size:24px;font-weight:800;letter-spacing:-.02em;color:var(--c);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gl-w small{font-size:12.5px;color:var(--u-mid);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gl-w.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 7%,var(--u-surf))}
+.gl-w:focus-visible{outline:2px solid var(--u-ink);outline-offset:2px}
+.gl-wopen{grid-column:1 / -1;display:flex;flex-direction:column;gap:12px;animation:glwIn .18s ease-out}
+@keyframes glwIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.gl-wopen{animation:none}}
+.gl-wopen .gl-wrap > .row:first-child > button:first-child{display:none}   /* 위젯 안 달력: 뒤로 단추 숨김 */

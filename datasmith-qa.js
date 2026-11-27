@@ -1556,7 +1556,7 @@
     if (old) old.remove(); if (oldMsg) oldMsg.remove();
     var f = document.createElement('form'); f.id = 'ds-qa'; f.setAttribute('data-v', '2'); f.setAttribute('role', 'search'); f.setAttribute('aria-label', '한 줄로 바로 기록');
     f.innerHTML = '<input id="ds-qa-in" type="text" maxlength="400" autocomplete="off" enterkeyhint="done" placeholder="예: 점심 9,000원" aria-label="한 줄로 바로 기록" aria-describedby="ds-qa-msg">'
-      + (micOk() ? '<button type="button" class="ic" data-qa-mic="1" aria-pressed="false" aria-label="말로 기록" title="말로 기록">' + IC_MIC + '</button>' : '')
+      + ((micOk() || (window.DS_VOICE && DS_VOICE.can && DS_VOICE.can())) ? '<button type="button" class="ic" data-qa-mic="1" aria-pressed="false" aria-label="말로 기록" title="말로 기록">' + IC_MIC + '</button>' : '')
       + '<button type="button" class="ic" data-qa-help="1" aria-label="한 줄 기록 사용법" title="한 줄 기록 사용법" data-ds-new="2026-11-16"><b aria-hidden="true">?</b></button><button type="submit">기록</button>';   /* 사진으로 적기는 뺐습니다(2026-11-16 대표 지시 — 글자를 잘 읽지 못함). 말로 적기는 그대로 */
     var msg = document.createElement('p'); msg.id = 'ds-qa-msg'; msg.setAttribute('role', 'status'); msg.setAttribute('aria-live', 'polite'); msg.innerHTML = base();
     var dm = document.createElement('section'); dm.id = 'ds-qa-demo'; dm.hidden = true; dm.setAttribute('data-ds-new', '2026-11-15'); dm.setAttribute('aria-label', '한 줄로 바로 기록 사용법');
@@ -1573,6 +1573,10 @@
         var b = e.target.closest && e.target.closest('[data-qa-ex]'); if (!b) return; var i0 = f.querySelector('#ds-qa-in'); if (!i0) return; i0.value = b.getAttribute('data-qa-ex'); try { preview(i0.value); } catch (eP) {} try { i0.focus(); } catch (eF) {} });   /* 2026-11-23 대표 「앱 출시 — 전문성 있는 말로」: 제목은 기능 이름 그대로 */
       var in0 = f.querySelector('#ds-qa-in'); if (in0) in0.setAttribute('placeholder', onCare ? '예: 밥 40g' : '예: 점심 9,000');
       slot.appendChild(hd); slot.appendChild(f); slot.appendChild(msg); slot.appendChild(dm); MNT = [hd, f, msg, dm];
+      /* 간소한 검색창(2026-11-28): 칸을 누른 동안만 예시 · 붙여넣기 · 최근 기록을 펼침 — 자리(slot)가 다시 그려져도 문서에서 한 번만 봄 */
+      if (!window.__dsQaOpenBound) { window.__dsQaOpenBound = 1;
+        document.addEventListener('focusin', function (e) { var s0 = e.target.closest && e.target.closest('#ds-qa-slot'); if (s0 && e.target.id === 'ds-qa-in') s0.classList.add('qa-open'); });
+        document.addEventListener('pointerdown', function (e) { var s0 = document.getElementById('ds-qa-slot'); if (s0 && s0.classList.contains('qa-open') && !s0.contains(e.target)) s0.classList.remove('qa-open'); }, true); }
     } else { lede.parentNode.insertBefore(dm, lede.nextSibling); lede.parentNode.insertBefore(msg, lede.nextSibling); lede.parentNode.insertBefore(f, lede.nextSibling); }
     var inp = f.querySelector('input'); HINP = inp;
     var orc = document.getElementById('ds-qa-recent'); if (orc) orc.remove();
@@ -1625,7 +1629,7 @@
     sg.addEventListener('keydown', function (e) { var bs = [].slice.call(sg.querySelectorAll('button')), i = bs.indexOf(document.activeElement); if (e.key === 'ArrowDown' && i < bs.length - 1) { e.preventDefault(); bs[i + 1].focus(); } else if (e.key === 'ArrowUp') { e.preventDefault(); (i > 0 ? bs[i - 1] : inp).focus(); } else if (e.key === 'Escape') { sg.hidden = true; inp.focus(); } });
     f.addEventListener('submit', function (e) { e.preventDefault(); clearTimeout(pt); sg.hidden = true; go(inp.value); });
     inp.addEventListener('input', function () { clearTimeout(pt); pt = setTimeout(function () { if (!busy) { preview(inp.value); sugPaint(); } }, 180); });
-    inp.addEventListener('focus', function () { if (!ls('ds.qa.tut')) demo(true); });
+    inp.addEventListener('focus', function () { if (!ls('ds.qa.tut') && !inp.closest('#ds-qa-slot')) demo(true); });   /* 간소한 검색창(2026-11-28)에서는 사용법을 저절로 펼치지 않음 — 칸을 누르면 예시 칩만, 사용법은 「사용법 보기」로 */
     f.addEventListener('click', function (e) {
       var mb = e.target.closest('[data-qa-mic]'); if (mb) { if (window.DS_VOICE && window.DS_VOICE.can()) { window.DS_VOICE.start(); return; } mic(mb, inp); return; }   /* 입력 칸의 마이크도 말로 명령하기(확인 창까지)로 — 2026-11-27 대표 「저게 원래 마이크가 되는 거 아냐」 */
       if (e.target.closest('[data-qa-help]')) { micStop(); helpSheet(inp); }

@@ -228,7 +228,9 @@
     if (!blocked(b, cur)) return;
     for (var i = 0; i < TOPS.length; i++) if (TOPS[i] !== cur && !blocked(b, TOPS[i])) { b.style.top = TOPS[i] + '%'; b.setAttribute('data-top', TOPS[i]); return; }
   }
-  function sync() { var b = document.getElementById('ds-vfab'); if (!b) return mount(); b.hidden = !hasQa() || !!openDialog() || !!ov; place(b); }
+  function sync() { var b = document.getElementById('ds-vfab'); if (!b) return mount(); b.hidden = !hasQa() || !!openDialog() || !!ov || slotMic(); place(b); }
+  /* 「오늘」 · 서비스 첫 화면의 검색창에 마이크가 보이는 동안은 옆 단추를 숨김(2026-11-28 대표 「마이크도 위젯처럼」) — 스크롤로 검색창이 가려지면 다시 보임 */
+  function slotMic() { var m = document.querySelector('#ds-qa-slot [data-qa-mic]') && document.querySelector('#ds-qa-slot #ds-qa'); if (!m || !m.offsetParent) return false; var r = m.getBoundingClientRect(); return r.bottom > 60 && r.top < innerHeight - 40; }
   function hasQa() { return !!(document.getElementById('ds-qa') || window.DS_LOCAL_CMD); }
   window.DS_VOICE = { start: start, run: run, can: can };
   function boot() { mount(); setInterval(sync, 700); window.addEventListener('scroll', function () { clearTimeout(boot.t); boot.t = setTimeout(sync, 120); }, { passive: true }); }

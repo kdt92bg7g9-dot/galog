@@ -97,5 +97,6 @@
     document.head.appendChild(st);
   })();
 
-  window.DS_PARENT = { list: list, upcoming: upcoming, choose: whoChoose, stripTiles: tilesForStrip, familyCard: familyCard };
+  function famCount() { if (!FAM.L || Date.now() - FAM.at > 60000) setTimeout(famLoad, 0); return FAM.L ? FAM.L.filter(function (x) { return x.status === 'accepted'; }).length : null; }   /* 「오늘」 우리 가족 위젯 칸(2026-11-28) */
+  window.DS_PARENT = { famCount: famCount, list: list, upcoming: upcoming, choose: whoChoose, stripTiles: tilesForStrip, familyCard: familyCard };
 })();
