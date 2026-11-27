@@ -209,6 +209,7 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
             busy(false);
             var fq = String(qa.t || ''); if (qa.pet) fq = fq.split(qa.pet).join(' ');
             var fname = fq.replace(/(\d+(?:\.\d+)?)\s*(g|그램|ml|개|스푼|캡슐|컵|kg|킬로)?/gi, ' ').replace(/먹였(어|음|다|어요)?|먹임|먹음|먹었(어|음|다|어요)?|먹여|먹이(기|를)?|급여(함|했음|했다|했어)?|줬(어|음|다)?|줌|주기|드렸(어|음|다)?|함|했음|했다|오늘|어제|아침|저녁|점심|방금|아까|\s+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
+            if (/^(?:간식|사료|밥|습식|캔|영양제|수제|간식\s*기록|사료\s*기록|기록|기록\s*해\s*줘?)$/.test(fname)) fname = '';   /* 「리즈 간식」처럼 종류만 말하면 이름 칸은 비우고 최근에 준 간식을 바로 고르게(2026-11-27 대표) */
             var ftype = /영양제|유산균|오메가/.test(fq) ? '영양제' : /캔|습식|파우치/.test(fq) ? '습식' : /수제|직접\s*만/.test(fq) ? '수제' : /사료/.test(fq) ? '사료' : '간식';
             var fu = /ml|밀리/i.test(qa.unit || '') ? 'ml' : 'g', fa = (qa.num && /^(g|그램|ml)?$/i.test(qa.unit || '')) ? +qa.num : null;
             try { logSheet({ name: fname, type: ftype, amount: fa, unit: fu }); note('홈에서 입력한 내용을 채웠습니다. 양을 확인하고 저장하시길 바랍니다.'); } catch (e) { fireA('data-act', 'quick-add'); note('홈에서 입력한 내용: ' + qa.t); }

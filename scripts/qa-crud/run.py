@@ -1543,6 +1543,9 @@ def voice(pg):
     pg.evaluate("() => document.querySelector('.dsv-ov [data-v=no]').click()"); pg.wait_for_timeout(500)
     pg.goto('https://galog.kr/pet/?preview=1', wait_until='commit'); pg.wait_for_timeout(4500); clean(pg)
     nm = pg.evaluate("() => (S.pets && S.pets[0] && S.pets[0].name) || ''")
+    pg.evaluate("t => { var i = document.getElementById('ds-qa-in'); if (i) { i.value = t; document.getElementById('ds-qa').requestSubmit(); } else DS_LOCAL_CMD(t, false); }", nm + ' 간식'); pg.wait_for_timeout(1500)
+    ok(S, '「이름 간식」 → 간식 칸 · 최근에 준 간식 바로', pg.evaluate("() => { var v = document.getElementById('ql-type-val'), r = document.getElementById('ql-recent'); return !!v && v.value === '간식' && !!r && /간식/.test(r.textContent); }"))
+    pg.evaluate("() => { try { closeSheet && closeSheet(); } catch (e) {} try { closeModal && closeModal(true); } catch (e) {} }"); pg.wait_for_timeout(400)
     for t in [nm + ' 산책 30분 기록해줘', nm + ' 대변 기록해줘', nm + ' 사료 40g']:
         pg.evaluate("t => DS_VOICE.run(t)", t); pg.wait_for_timeout(5000)
         print('   ', t, '→', pg.evaluate("() => { var o = document.querySelector('.dsv-ov'); var r = o ? o.textContent.replace(/\\s+/g, ' ').slice(0, 220) : ('창 없음 · ' + ((document.getElementById('ds-qa-msg') || {}).textContent || '') + ' / ' + ((document.getElementById('toast') || {}).textContent || '')); if (o) document.querySelector('.dsv-ov [data-v=no]').click(); return r; }"))
