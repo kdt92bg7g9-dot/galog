@@ -1,9 +1,9 @@
-/* 가족관 — 가족 게시판 · 말풍선(댓글) · 사진(2026-11-27 대표 「홈에 가족관 · 살림 · 육아 · 부모님 · 반려동물 모두 · 말풍선 · 게시판 · 사진 첨부」)
+/* 가족 이야기 — 가족 게시판 · 말풍선(댓글) · 사진(2026-11-27 대표 「홈에 가족 이야기 · 살림 · 육아 · 부모님 · 반려동물 모두 · 말풍선 · 게시판 · 사진 첨부」)
    · 서버: sql/1259(ds_fam_* 함수만 — 표를 직접 읽지 않음), 사진은 비공개 저장소 fam-board(방 번호/올린 분/파일).
    · 2026-12-28 부터(처리방침 12월 16일판 제2조 3-5 · 30일 전 공지). 그 전에는 시험 계정만 — 서버가 날짜로 막고, 화면은 열리는 날을 안내합니다.
    · 가족방에는 이미 연결한 가족(내 계정 「함께 쓰기」)만 초대할 수 있고, 초대받은 분이 동의하고 들어와야 글이 보입니다.
    · 사진은 올리기 전에 이 기기에서 줄이고(긴 변 1600) 위치 같은 사진 속 정보(EXIF)를 지운 뒤 올립니다.
-   · 「오늘」에 카드 하나(DS_FAMHALL.card) — 누르면 가족관 화면이 열립니다. 알림의 주소 #famhall 로도 열립니다. */
+   · 「오늘」에 카드 하나(DS_FAMHALL.card) — 누르면 가족 이야기 화면이 열립니다. 알림의 주소 #famhall 로도 열립니다. */
 (function () {
   if (window.DS_FAMHALL) return;
   var CV = 'fam-2026-12-28b';
@@ -14,7 +14,7 @@
   function ic(n, s) { return window.GR && GR.icon ? GR.icon(n, s || 18) : ''; }
   function toast(m) { var t = document.getElementById('toast'); if (!t) return; t.textContent = m; t.classList.add('on'); clearTimeout(t._fh); t._fh = setTimeout(function () { t.classList.remove('on'); }, 2800); }
   function ago(iso) { var d = (Date.now() - new Date(iso).getTime()) / 1000; if (d < 60) return '방금'; if (d < 3600) return Math.floor(d / 60) + '분 전'; if (d < 86400) return Math.floor(d / 3600) + '시간 전'; var x = new Date(iso); return (x.getMonth() + 1) + '월 ' + x.getDate() + '일'; }
-  var ERR = { NOT_YET: '가족관은 2026년 12월 28일부터 열립니다.', NEED_CONSENT: '동의 항목을 확인해 주시길 바랍니다.', NOT_LINKED: '먼저 내 계정 「함께 쓰기」에서 가족과 연결해 주시길 바랍니다.', TOO_MANY_ROOMS: '가족관은 한 분이 3개까지 만들 수 있습니다.', TOO_MANY_MEMBERS: '한 가족관에는 20명까지 함께할 수 있습니다.', NOT_MEMBER: '이 가족관에 들어온 분만 볼 수 있습니다.', TOO_MANY_REQUESTS: '잠시 뒤 다시 해 주시길 바랍니다.', INVALID_PHOTO: '사진을 올리지 못했습니다.', EMPTY: '글이나 사진을 넣어 주시길 바랍니다.', NEED_CONFIRM: '올리기 전 확인 항목을 체크해 주시길 바랍니다.', NEED_SENS: '건강 정보는 민감정보 동의 뒤에 올릴 수 있습니다.', INVALID_CARD: '기록을 붙이지 못했습니다.', OWNER_CANNOT_LEAVE: '가족관을 만든 분은 나갈 수 없습니다. 지우기를 이용하시길 바랍니다.' };
+  var ERR = { NOT_YET: '가족 이야기는 2026년 12월 28일부터 열립니다.', NEED_CONSENT: '동의 항목을 확인해 주시길 바랍니다.', NOT_LINKED: '먼저 내 계정 「함께 쓰기」에서 가족과 연결해 주시길 바랍니다.', TOO_MANY_ROOMS: '가족 이야기는 한 분이 3개까지 만들 수 있습니다.', TOO_MANY_MEMBERS: '한 가족 이야기에는 20명까지 함께할 수 있습니다.', NOT_MEMBER: '이 가족 이야기에 들어온 분만 볼 수 있습니다.', TOO_MANY_REQUESTS: '잠시 뒤 다시 해 주시길 바랍니다.', INVALID_PHOTO: '사진을 올리지 못했습니다.', EMPTY: '글이나 사진을 넣어 주시길 바랍니다.', NEED_CONFIRM: '올리기 전 확인 항목을 체크해 주시길 바랍니다.', NEED_SENS: '건강 정보는 민감정보 동의 뒤에 올릴 수 있습니다.', INVALID_CARD: '기록을 붙이지 못했습니다.', OWNER_CANNOT_LEAVE: '가족 이야기를 만든 분은 나갈 수 없습니다. 지우기를 이용하시길 바랍니다.' };
   function err(e) { var m = String((e && (e.message || e)) || ''); var k = Object.keys(ERR).filter(function (x) { return m.indexOf(x) >= 0; })[0]; return k ? ERR[k] : '잠시 뒤 다시 해 주시길 바랍니다.'; }
   function ini(n) { var m = /[가-힣A-Za-z0-9]/.exec(String(n || '').replace(/^\(예시\)\s*/, '')); return m ? m[0] : '가'; }
   function room() { return (FH.rooms || []).filter(function (r) { return r.id === FH.cur; })[0] || null; }
@@ -42,28 +42,28 @@
 
   /* ---------- 「오늘」 카드 ---------- */
   function cardInner() {
-    if (!sb()) return '<div class="row"><b style="font-size:15px">가족관</b></div><span class="sub">로그인 정보를 확인하는 중입니다.</span>';
-    if (FH.rooms == null) { setTimeout(function () { load(); }, 0); return '<div class="row"><b style="font-size:15px">가족관</b></div><span class="sub">불러오는 중입니다</span>'; }
-    var head = '<div class="row"><b style="font-size:15px">가족관</b><span class="sub">글 · 사진 · 말풍선</span></div>';
+    if (!sb()) return '<div class="row"><b style="font-size:15px">가족 이야기</b></div><span class="sub">로그인 정보를 확인하는 중입니다.</span>';
+    if (FH.rooms == null) { setTimeout(function () { load(); }, 0); return '<div class="row"><b style="font-size:15px">가족 이야기</b></div><span class="sub">불러오는 중입니다</span>'; }
+    var head = '<div class="row"><b style="font-size:15px">가족 이야기</b><span class="sub">글 · 사진 · 말풍선</span></div>';
     var art = '<div class="fh-art" aria-hidden="true">' + ['ledger', 'baby', 'senior', 'pet'].map(function (k) { return '<i style="--c:' + SVC[k][1] + '">' + ic({ ledger: 'card', baby: 'baby', senior: 'heart', pet: 'paw' }[k], 16) + '</i>'; }).join('') + '<span>' + ic('note', 16) + '</span></div>';
     if (!FH.open) return head + art + '<span class="sub">2026년 12월 28일부터 연결한 가족과 살림 · 육아 · 부모님 · 반려동물 이야기를 글과 사진으로 나눌 수 있습니다.</span>';
     var inv = FH.rooms.filter(function (r) { return r.status === 'invited'; });
     var invH = inv.map(function (r) { return '<button type="button" class="fh-inv" data-fh-join="' + esc(r.id) + '"><b>' + esc(r.invited_by || '가족') + '님이 「' + esc(r.name) + '」에 초대했습니다</b><span>들어가기 ›</span></button>'; }).join('');
     var R = room();
-    if (!R) return head + art + invH + '<span class="sub">가족관을 만들고 연결한 가족을 초대하면 함께 글 · 사진을 나눌 수 있습니다.</span><button type="button" class="btn" data-fh-new="1" style="background:var(--u-acc,#A8432F);color:var(--u-on,#fff);border-color:transparent">가족관 만들기</button>';
+    if (!R) return head + art + invH + '<span class="sub">가족 이야기를 만들고 연결한 가족을 초대하면 함께 글 · 사진을 나눌 수 있습니다.</span><button type="button" class="btn" data-fh-new="1" style="background:var(--u-acc,#A8432F);color:var(--u-on,#fff);border-color:transparent">가족 이야기 만들기</button>';
     var M = (R.members || []).filter(function (m) { return m.status === 'active'; });
     var pv = FH.posts.slice(0, 2).map(function (p) { var ph = (p.photos || [])[0]; return '<button type="button" class="fh-pv" data-fh-open="1">' + (ph && FH.urls[ph] ? '<img src="' + esc(FH.urls[ph]) + '" alt="">' : '<i style="--c:' + SVC[p.svc][1] + '">' + esc(ini(p.author)) + '</i>') + '<span><b>' + esc(p.author || '가족') + ' · ' + ago(p.at) + '</b><small>' + esc(p.body || '사진 ' + (p.photos || []).length + '장') + '</small></span>' + (p.comments ? '<em>' + ic('chat', 13) + p.comments + '</em>' : '') + '</button>'; }).join('');
-    return '<div class="row"><b style="font-size:15px">가족관 · ' + esc(R.name) + '</b><span class="sub">' + M.length + '명</span></div>'
+    return '<div class="row"><b style="font-size:15px">가족 이야기 · ' + esc(R.name) + '</b><span class="sub">' + M.length + '명</span></div>'
       + '<div class="fh-avs">' + M.slice(0, 6).map(function (m) { return '<i title="' + esc(m.name) + '">' + esc(ini(m.name)) + '</i>'; }).join('') + '</div>' + invH
       + (pv || '<span class="sub">아직 글이 없습니다. 오늘 있었던 일을 처음으로 남겨 보시길 바랍니다.</span>')
       + '<div class="fam-act"><button type="button" class="btn" data-fh-write="text" style="background:var(--u-acc,#A8432F);color:var(--u-on,#fff);border-color:transparent">' + ic('chat', 16) + ' 글 쓰기</button><button type="button" class="btn ghost" data-fh-write="pick">' + ic('note', 16) + ' 기록 나누기</button></div>';
   }
-  function card() { return '<div class="card fam-card fh-card" id="fam-hall" data-fold-label="가족관" data-ds-new="2026-11-27">' + cardInner() + '</div>'; }
+  function card() { return '<div class="card fam-card fh-card" id="fam-hall" data-fold-label="가족 이야기" data-ds-new="2026-11-27">' + cardInner() + '</div>'; }
   function paintCard() { var el = document.getElementById('fam-hall'); if (el) el.innerHTML = cardInner(); }
 
   /* ---------- 서비스 기록 불러오기(2026-11-27 대표 「등록한 정보를 불러올 수 있게 · 서비스 연계 편의 기능」) ----------
      각 화면이 이 기기에 남긴 요약(DS_CROSS ds.cross.v1 · 부모님 ds.senior.sum.<계정>)만 읽어 카드로 만듭니다. 이름 · 숫자 · 날짜만 — 진료 내용 · 증상 · 약 이름은 넣지 않습니다.
-     아이 · 부모님 기록과 의료비는 건강 정보라 민감정보 별도 동의(그 가족관) + 올리는 분 확인(보호자 · 부모님께 알림)이 있어야 올라갑니다(서버 sql/1260 도 같은 규칙으로 막음). */
+     아이 · 부모님 기록과 의료비는 건강 정보라 민감정보 별도 동의(그 가족 이야기) + 올리는 분 확인(보호자 · 부모님께 알림)이 있어야 올라갑니다(서버 sql/1260 도 같은 규칙으로 막음). */
   var SVI = { ledger: 'card', baby: 'baby', senior: 'heart', pet: 'paw', all: 'note' };
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function dk(t) { var d = new Date(t); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
@@ -125,10 +125,10 @@
       + (mine && c.href ? '<button type="button" class="fh-rgo" data-href="' + esc(c.href) + '">내 기록에서 보기 ›</button>' : '') + '</div>';
   }
 
-  /* ---------- 가족관 화면 ---------- */
+  /* ---------- 가족 이야기 화면 ---------- */
   function shell() {
     var w = document.getElementById('fh'); if (w) return w;
-    w = document.createElement('div'); w.id = 'fh'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', '가족관');
+    w = document.createElement('div'); w.id = 'fh'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', '가족 이야기');
     document.body.appendChild(w); document.documentElement.classList.add('fh-on'); return w;
   }
   function close() { var w = document.getElementById('fh'); if (w) w.remove(); document.documentElement.classList.remove('fh-on'); if (location.hash === '#famhall') try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} paintCard(); }
@@ -136,7 +136,7 @@
   function paint() {
     var w = shell(), R = room(); FH.view = FH.view || 'feed';
     var rooms = (FH.rooms || []).filter(function (r) { return r.status === 'active'; });
-    var top = topBar(R ? R.name : '가족관', '', R ? '<button type="button" class="fh-x" data-fh-set="1" aria-label="가족관 설정">' + ic('gear', 18) + '</button>' : '');
+    var top = topBar(R ? R.name : '가족 이야기', '', R ? '<button type="button" class="fh-x" data-fh-set="1" aria-label="가족 이야기 설정">' + ic('gear', 18) + '</button>' : '');
     if (!R) { w.innerHTML = '<div class="fh-in">' + top + '<div class="fh-body"><div class="card">' + cardInner() + '</div></div></div>'; return; }
     if (FH.view === 'set') return paintSet(w, top);
     if (FH.view === 'write') return paintWrite(w);
@@ -177,11 +177,11 @@
     var ck = '';
     if (N.photo) ck += '<label class="fh-ck"><input type="checkbox" data-fh-k="photo"' + (C.photo ? ' checked' : '') + '> 사진에 다른 분이 나오면 그분(만 14세 미만 아동은 보호자)의 동의를 받았습니다.</label>';
     if (N.child) ck += '<label class="fh-ck"><input type="checkbox" data-fh-k="child"' + (C.child ? ' checked' : '') + '> 이 아이의 보호자이거나, 보호자의 동의를 받았습니다.</label>';
-    if (N.parent) ck += '<label class="fh-ck"><input type="checkbox" data-fh-k="parent"' + (C.parent ? ' checked' : '') + '> 부모님께 이 기록을 가족관에 나눈다는 것을 알리고 동의를 받았습니다.</label>';
+    if (N.parent) ck += '<label class="fh-ck"><input type="checkbox" data-fh-k="parent"' + (C.parent ? ' checked' : '') + '> 부모님께 이 기록을 가족 이야기에 나눈다는 것을 알리고 동의를 받았습니다.</label>';
     var sens = N.sens && !FH.sens ? '<div class="fh-warn"><b>건강 정보가 담겨 있습니다</b><span>건강 정보는 민감정보라 따로 동의하신 뒤에만 올릴 수 있습니다.</span><button type="button" class="btn ghost" data-fh-sensgo="1">건강 정보 나누기 동의</button></div>' : '';
     w.innerHTML = '<div class="fh-in">' + top + '<div class="fh-body"><div class="card fh-wr"><textarea id="fhBody" rows="5" maxlength="2000" placeholder="가족에게 남길 이야기를 적어 보세요">' + esc(D.body) + '</textarea>' + att + tools + chips + '</div>'
       + (ck || sens ? '<div class="card fh-cks"><b style="font-size:14px">올리기 전에 확인해 주시길 바랍니다</b>' + ck + sens + '</div>' : '')
-      + '<p class="fh-note">이 가족관에 들어온 가족에게만 보입니다. 사진 속 위치 정보는 지우고 올립니다.</p></div>'
+      + '<p class="fh-note">이 가족 이야기에 들어온 가족에게만 보입니다. 사진 속 위치 정보는 지우고 올립니다.</p></div>'
       + '<div class="fh-foot"><button type="button" class="fh-fab" data-fh-post="1"><span>올리기</span></button></div></div>';
   }
   function paintPick(w) {
@@ -197,9 +197,9 @@
   function paintSens(w) {
     var top = topBar('건강 정보 나누기', '<button type="button" class="fh-x" data-fh-back2="1" aria-label="뒤로">‹</button>', '');
     w.innerHTML = '<div class="fh-in">' + top + '<div class="fh-body"><div class="card"><b style="font-size:15px">민감정보 처리 별도 동의(선택)</b>'
-      + '<table class="fh-tb"><tr><th>항목</th><td>가족관에 올리는 아이 · 부모님의 건강 관련 기록(수유 · 잠 · 체온 · 혈압 · 병원 일정 등 숫자와 날짜), 의료비, 글 속 건강 이야기</td></tr>'
-      + '<tr><th>목적</th><td>이 가족관에 들어온 가족에게 보여 주기</td></tr><tr><th>보유 기간</th><td>글을 지우거나 가족관이 지워지거나 탈퇴할 때까지</td></tr></table>'
-      + '<span class="fh-note">동의하지 않아도 가족관과 가록의 다른 기능은 그대로 쓰실 수 있으며, 건강 정보가 담긴 글만 올릴 수 없습니다. 「가족관 설정」에서 언제든 철회할 수 있습니다.</span>'
+      + '<table class="fh-tb"><tr><th>항목</th><td>가족 이야기에 올리는 아이 · 부모님의 건강 관련 기록(수유 · 잠 · 체온 · 혈압 · 병원 일정 등 숫자와 날짜), 의료비, 글 속 건강 이야기</td></tr>'
+      + '<tr><th>목적</th><td>이 가족 이야기에 들어온 가족에게 보여 주기</td></tr><tr><th>보유 기간</th><td>글을 지우거나 가족 이야기가 지워지거나 탈퇴할 때까지</td></tr></table>'
+      + '<span class="fh-note">동의하지 않아도 가족 이야기와 가록의 다른 기능은 그대로 쓰실 수 있으며, 건강 정보가 담긴 글만 올릴 수 없습니다. 「가족 이야기 설정」에서 언제든 철회할 수 있습니다.</span>'
       + '<label class="fh-ck"><input type="checkbox" id="fhSensCk"> 위 민감정보 처리에 동의합니다.</label>'
       + '<button type="button" class="btn" data-fh-sensok="1" style="background:var(--u-acc,#A8432F);color:var(--u-on,#fff);border-color:transparent">동의하기</button></div></div></div>';
   }
@@ -227,23 +227,23 @@
       + (R.owner ? '<div class="card"><b style="font-size:15px">가족 초대</b><span class="sub">내 계정 「함께 쓰기」에서 연결한 가족만 초대할 수 있습니다. 초대받은 분이 동의하고 들어와야 글이 보입니다.</span>'
         + (L.length ? L.map(function (x) { return '<div class="fh-mem"><i>' + esc(ini(x.name)) + '</i><span><b>' + esc(x.name || '연결한 가족') + '</b></span><button type="button" class="on" data-fh-invite="' + esc(x.other_id) + '">초대</button></div>'; }).join('') : '<span class="sub">초대할 수 있는 연결된 가족이 없습니다.</span>')
         + '<button type="button" class="btn ghost" data-fam-inv="1">새 가족 연결하기(초대 링크)</button></div>'
-        + '<div class="card"><b style="font-size:15px">가족관 이름</b><div class="fh-crow"><input id="fhName" maxlength="30" value="' + esc(R.name) + '"><button type="button" class="btn ghost" data-fh-rename="1">바꾸기</button></div></div>' : '')
+        + '<div class="card"><b style="font-size:15px">가족 이야기 이름</b><div class="fh-crow"><input id="fhName" maxlength="30" value="' + esc(R.name) + '"><button type="button" class="btn ghost" data-fh-rename="1">바꾸기</button></div></div>' : '')
       + '<div class="card"><b style="font-size:15px">건강 정보 나누기</b><span class="sub">' + (FH.sens ? '동의함 — 아이 · 부모님 기록과 건강 이야기를 올릴 수 있습니다.' : '동의하지 않음 — 건강 정보가 담긴 글은 올릴 수 없습니다.') + '</span>'
         + (FH.sens ? '<button type="button" class="btn ghost" data-fh-sensoff="1">동의 철회</button>' : '<button type="button" class="btn ghost" data-fh-sensgo="1">동의하기</button>') + '</div>'
-      + '<div class="card"><b style="font-size:15px">' + (R.owner ? '가족관 지우기' : '가족관 나가기') + '</b><span class="sub">' + (R.owner ? '글 · 말풍선 · 사진이 모두 지워지며 되돌릴 수 없습니다.' : '나가면 이 가족관의 글이 보이지 않습니다.') + '</span>'
+      + '<div class="card"><b style="font-size:15px">' + (R.owner ? '가족 이야기 지우기' : '가족 이야기 나가기') + '</b><span class="sub">' + (R.owner ? '글 · 말풍선 · 사진이 모두 지워지며 되돌릴 수 없습니다.' : '나가면 이 가족 이야기의 글이 보이지 않습니다.') + '</span>'
         + (R.owner ? '' : '<label class="fh-ck"><input type="checkbox" id="fhPurge" checked> 내가 쓴 글 · 말풍선 · 사진도 함께 지우기</label>')
-        + '<button type="button" class="bb-del fh-danger" data-fh-' + (R.owner ? 'rdel' : 'leave') + '="1">' + (R.owner ? '가족관 지우기' : '나가기') + '</button></div>'
-      + '<p class="fh-note">가족관의 글 · 사진은 들어온 가족에게만 보이며, 운영자도 열어 보지 않습니다. 광고 · 분석 · AI 학습에 쓰지 않습니다. 나(또는 내 가족)가 나온 글은 글 아래 「가리기」로 바로 가릴 수 있습니다.</p></div></div>';
+        + '<button type="button" class="bb-del fh-danger" data-fh-' + (R.owner ? 'rdel' : 'leave') + '="1">' + (R.owner ? '가족 이야기 지우기' : '나가기') + '</button></div>'
+      + '<p class="fh-note">가족 이야기의 글 · 사진은 들어온 가족에게만 보이며, 운영자도 열어 보지 않습니다. 광고 · 분석 · AI 학습에 쓰지 않습니다. 나(또는 내 가족)가 나온 글은 글 아래 「가리기」로 바로 가릴 수 있습니다.</p></div></div>';
   }
   /* 동의(만들기 · 들어가기) */
   function consent(kind, rid) {
     var w = shell();
-    w.innerHTML = '<div class="fh-in">' + topBar(kind === 'new' ? '가족관 만들기' : '가족관 들어가기') + '<div class="fh-body"><div class="card">'
-      + (kind === 'new' ? '<label class="fh-lbl">가족관 이름<input id="fhNew" maxlength="30" placeholder="(예시) 우리 집"></label>' : '')
+    w.innerHTML = '<div class="fh-in">' + topBar(kind === 'new' ? '가족 이야기 만들기' : '가족 이야기 들어가기') + '<div class="fh-body"><div class="card">'
+      + (kind === 'new' ? '<label class="fh-lbl">가족 이야기 이름<input id="fhNew" maxlength="30" placeholder="(예시) 우리 집"></label>' : '')
       + '<b style="font-size:15px">확인해 주시길 바랍니다</b>'
-      + '<label class="fh-ck"><input type="checkbox" data-fh-c="1"> (필수) 가족관에 남기는 글 · 말풍선 · 사진 · 불러온 기록은 가록 서버에 저장되며, 이 가족관에 들어온 가족에게만 보입니다. 글을 지우거나 가족관이 지워지거나 탈퇴할 때까지 보관합니다.</label>'
+      + '<label class="fh-ck"><input type="checkbox" data-fh-c="1"> (필수) 가족 이야기에 남기는 글 · 말풍선 · 사진 · 불러온 기록은 가록 서버에 저장되며, 이 가족 이야기에 들어온 가족에게만 보입니다. 글을 지우거나 가족 이야기가 지워지거나 탈퇴할 때까지 보관합니다.</label>'
       + '<label class="fh-ck"><input type="checkbox" data-fh-c="1"> (필수) 다른 분이 나온 사진 · 정보는 그분(만 14세 미만 아동은 보호자)의 동의를 받은 경우에만 올리겠습니다. 내가 나온 글은 「가리기」로 가릴 수 있다는 것을 확인했습니다.</label>'
-      + '<label class="fh-ck"><input type="checkbox" id="fhSens1"> (선택) 민감정보 처리 별도 동의 — 아이 · 부모님의 건강 관련 기록과 건강 이야기를 이 가족관 가족에게 보여 주기 위해 처리합니다. 동의하지 않아도 가족관을 쓸 수 있으며, 건강 정보가 담긴 글만 올릴 수 없습니다.</label>'
+      + '<label class="fh-ck"><input type="checkbox" id="fhSens1"> (선택) 민감정보 처리 별도 동의 — 아이 · 부모님의 건강 관련 기록과 건강 이야기를 이 가족 이야기 가족에게 보여 주기 위해 처리합니다. 동의하지 않아도 가족 이야기를 쓸 수 있으며, 건강 정보가 담긴 글만 올릴 수 없습니다.</label>'
       + '<span class="fh-note">자세한 내용은 <a href="' + (Date.now() >= Date.parse('2026-12-16T00:00:00+09:00') ? '/policies/privacy.html#s3-5' : '/policies/upcoming/privacy-2026-12-16.html#s3-5') + '">개인정보 처리방침 3-5</a>에 있습니다. 동의하지 않아도 가록의 다른 기능은 그대로 쓰실 수 있습니다.</span>'
       + '<button type="button" class="btn" data-fh-ok="' + kind + '" data-fh-rid="' + esc(rid || '') + '" style="background:var(--u-acc,#A8432F);color:var(--u-on,#fff);border-color:transparent">' + (kind === 'new' ? '동의하고 만들기' : '동의하고 들어가기') + '</button></div></div></div>';
   }
@@ -327,8 +327,8 @@
       if (!art.querySelector('.fh-ed')) { (tx || art.querySelector('.fh-acts')).insertAdjacentHTML(tx ? 'afterend' : 'beforebegin', '<form class="fh-cin fh-ed" data-fh-eform="' + esc(pe) + '"><textarea maxlength="2000" rows="3">' + esc(P ? P.body : '') + '</textarea><button type="submit">저장</button></form>'); if (tx) tx.hidden = true; } return; }
     if (g('data-fh-zoom')) { var u = FH.urls[g('data-fh-zoom')]; if (!u) return; var z = document.createElement('div'); z.className = 'fh-zoom'; z.innerHTML = '<img src="' + esc(u) + '" alt=""><button type="button" aria-label="닫기">✕</button>'; z.onclick = function () { z.remove(); }; document.body.appendChild(z); return; }
     if (g('data-fh-ok')) { var all = [].every.call(document.querySelectorAll('#fh [data-fh-c]'), function (x) { return x.checked; }); if (!all) return toast('필수 항목에 모두 동의해 주시길 바랍니다.');
-      if (g('data-fh-ok') === 'new') { var nm = ((document.getElementById('fhNew') || {}).value || '').trim(); if (!nm) return toast('가족관 이름을 넣어 주시길 바랍니다.'); var s1 = (document.getElementById('fhSens1') || {}).checked; act('ds_fam_room_create', { p_name: nm, p_consent: CV }, async function (id) { FH.cur = id; if (s1) await act('ds_fam_sens_set', { p_room: id, p_on: true, p_version: 'sens-' + CV }); FH.view = 'set'; await load(true); paint(); toast('가족관을 만들었습니다. 가족을 초대해 보시길 바랍니다'); }); }
-      else { var rid = g('data-fh-rid'); var s2 = (document.getElementById('fhSens1') || {}).checked; act('ds_fam_join', { p_room: rid, p_consent: CV }, async function () { FH.cur = rid; if (s2) await act('ds_fam_sens_set', { p_room: rid, p_on: true, p_version: 'sens-' + CV }); FH.view = 'feed'; await load(true); paint(); toast('가족관에 들어왔습니다'); }); }
+      if (g('data-fh-ok') === 'new') { var nm = ((document.getElementById('fhNew') || {}).value || '').trim(); if (!nm) return toast('가족 이야기 이름을 넣어 주시길 바랍니다.'); var s1 = (document.getElementById('fhSens1') || {}).checked; act('ds_fam_room_create', { p_name: nm, p_consent: CV }, async function (id) { FH.cur = id; if (s1) await act('ds_fam_sens_set', { p_room: id, p_on: true, p_version: 'sens-' + CV }); FH.view = 'set'; await load(true); paint(); toast('가족 이야기를 만들었습니다. 가족을 초대해 보시길 바랍니다'); }); }
+      else { var rid = g('data-fh-rid'); var s2 = (document.getElementById('fhSens1') || {}).checked; act('ds_fam_join', { p_room: rid, p_consent: CV }, async function () { FH.cur = rid; if (s2) await act('ds_fam_sens_set', { p_room: rid, p_on: true, p_version: 'sens-' + CV }); FH.view = 'feed'; await load(true); paint(); toast('가족 이야기에 들어왔습니다'); }); }
       return; }
     if (g('data-fh-invite')) { t.disabled = true; act('ds_fam_invite', { p_room: FH.cur, p_user: g('data-fh-invite') }, async function () { await load(true); paint(); toast('초대했습니다. 그분이 동의하면 함께 보입니다'); }); return; }
     if (g('data-fh-kick')) { if (!t._sure) { t._sure = 1; t.textContent = '한 번 더'; return; } act('ds_fam_leave', { p_room: FH.cur, p_user: g('data-fh-kick') }, async function () { await load(true); paint(); }); return; }
@@ -336,14 +336,14 @@
     if (t.hasAttribute('data-fh-leave')) { if (!t._sure) { t._sure = 1; t.textContent = '한 번 더 누르면 나갑니다'; return; }
       var pg = document.getElementById('fhPurge'), lv = FH.cur;
       if (pg && pg.checked) { await0(lv); return; }
-      act('ds_fam_leave', { p_room: FH.cur, p_user: null }, async function () { FH.cur = ''; FH.view = 'feed'; await load(true); close(); toast('가족관에서 나왔습니다'); }); return; }
+      act('ds_fam_leave', { p_room: FH.cur, p_user: null }, async function () { FH.cur = ''; FH.view = 'feed'; await load(true); close(); toast('가족 이야기에서 나왔습니다'); }); return; }
     if (t.hasAttribute('data-fh-rdel')) { if (!t._sure) { t._sure = 1; t.textContent = '한 번 더 누르면 모두 지웁니다'; return; }
       var rd = FH.cur; act('ds_fam_room_photos', { p_room: rd }, async function (ph) { if (ph && ph.length) { for (var k = 0; k < ph.length; k += 100) try { await sb().storage.from('fam-board').remove(ph.slice(k, k + 100)); } catch (e4) {} }
-        await act('ds_fam_room_delete', { p_room: rd }, async function () { FH.cur = ''; FH.view = 'feed'; await load(true); close(); toast('가족관을 지웠습니다'); }); }); return; }
+        await act('ds_fam_room_delete', { p_room: rd }, async function () { FH.cur = ''; FH.view = 'feed'; await load(true); close(); toast('가족 이야기를 지웠습니다'); }); }); return; }
   });
   async function await0(lv) {   /* 내 글 지우고 나가기 */
     await act('ds_fam_purge_mine', { p_room: lv }, async function (ph) { if (ph && ph.length) { for (var k = 0; k < ph.length; k += 100) try { await sb().storage.from('fam-board').remove(ph.slice(k, k + 100)); } catch (e) {} }
-      await act('ds_fam_leave', { p_room: lv, p_user: null }, async function () { FH.cur = ''; FH.view = 'feed'; await load(true); close(); toast('내 글을 지우고 가족관에서 나왔습니다'); }); });
+      await act('ds_fam_leave', { p_room: lv, p_user: null }, async function () { FH.cur = ''; FH.view = 'feed'; await load(true); close(); toast('내 글을 지우고 가족 이야기에서 나왔습니다'); }); });
   }
   document.addEventListener('submit', function (e) {
     var f = e.target; if (!f || !f.closest || !f.closest('#fh')) return; e.preventDefault();

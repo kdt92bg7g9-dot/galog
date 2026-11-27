@@ -2372,7 +2372,7 @@
  "치석": "",
  "잇몸·입 상태": "Gums · mouth",
  " 기록 수정": "",
- " 기록": "",
+ " 기록": " entry",
  "\" style=\"color:var(--signal)\">삭제</button>": "",
  "<button class=\"btn btn-line\" data-act=\"close-modal\">취소</button>": "<button class=\"btn btn-line\" data-act=\"close-modal\">Cancel</button>",
  "수정 저장": "Save changes",
@@ -7678,5 +7678,15 @@
  "><button class=\"btn btn-primary\" style=\"flex:1\" data-wg=\"yes\">다음</button></div>": "><button class=\"btn btn-primary\" style=\"flex:1\" data-wg=\"yes\">Next</button></div>",
  "<div class=\"tiny muted\">이 산책은 코스가 없습니다. 위치를 허용하지 않았거나, 위치가 한 번도 잡히지 않으면 코스가 만들어지지 않습니다. 위치를 허용하고 밖에서 걸으면 지도 위에 코스가 색으로 그려져 저장됩니다.</div></div>": "<div class=\"tiny muted\">This walk has no route. A route isn't created if location wasn't allowed or was never found. Allow location and walk outdoors to save your route drawn in color on a map.</div></div>",
  "코스가 없습니다 — 위치를 허용하지 않았거나 위치가 잡히지 않은 산책입니다": "No route — location wasn't allowed or wasn't found during this walk",
- "끝내기": "End"
+ "끝내기": "End",
+ "0건": "0 entries",
+ "투약 · 밥 · 산책 체크": "Meds · meals · walk checklist",
+ "살펴볼 것": "To check",
+ "최근 3일 · 누르면 수정": "Last 3 days · tap to edit",
+ "민감도 높은 순": "Highest sensitivity first",
+ "지남": "Overdue",
+ "분석 · 체중 · 접종": "Analysis · weight · vaccines",
+ "7일 흐름 · 케어 · 투약": "7-day trend · care · meds",
+ "이번 달 비용": "This month's costs",
+ "이 아이를 위한 지출": "Spending for this pet"
 }

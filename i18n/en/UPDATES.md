@@ -1,3 +1,9 @@
+## v3.53.564 — Large buttons · dashboards at a glance (2026-11-28)
+
+- Dashboard, Records, Stats and Settings are now large buttons with icons.
+- Pet, kid and parent dashboards now use the same tiles. Tap a tile to see details right below it.
+- Record comments now work like a messenger. “Family hall” is now called “Family stories”.
+
 ## v3.53.563 — Connecting Household and care (2026-11-28)
 
 - From December 16, you can choose a pet, child or parent for Household spending and see on each care screen how much you spent on them this month.

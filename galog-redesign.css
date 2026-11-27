@@ -399,3 +399,20 @@ html[lang=en] .spmode button,html[lang=en] .sf-petbar button{flex:1 0 auto;paddi
 #ds-qa-slot.qa-open #ds-qa-msg:has(> .ds-qa-how:only-child){display:block!important;order:5}
 #ds-qa-slot #ds-qa-msg .ds-qa-how{color:var(--u-mid)!important}
 #ds-qa-slot [data-ds-new-on="1"]::before{display:none!important}
+
+/* 큼직한 메뉴 단추(2026-11-28 대표 「대시보드 · 기록 · 통계 · 설정도 위젯화 — 단순한 큼직한 버튼 위주」): 살림 · 반려동물 · 육아 · 부모님 같은 모양.
+   그림 + 이름의 네 칸, 고른 칸은 서비스 색으로 채움. 코드 속 값(data-tab · data-t)과 누르는 동작은 그대로 */
+#tabs.tabs,#ds-tabs.ds-tabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-flow:row!important;gap:8px!important;padding:4px 16px 8px!important;margin:8px 0 6px!important;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important}
+#ds-tabs.ds-tabs{width:auto!important;max-width:848px!important;margin-left:auto!important;margin-right:auto!important}
+#ds-tabs.ds-tabs > button[data-t="input"]{display:none!important}
+#tabs.tabs > button,#ds-tabs.ds-tabs > button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:6px!important;min-height:68px!important;padding:8px 2px!important;border-radius:18px!important;border:1.5px solid var(--u-hair2,rgba(31,27,22,.14))!important;background:var(--u-surf)!important;color:var(--u-ink2,var(--u-ink))!important;font:inherit;font-size:13.5px!important;font-weight:700!important;white-space:nowrap;cursor:pointer;box-shadow:none!important;border-bottom-width:1.5px!important}
+#tabs.tabs > button::before,#ds-tabs.ds-tabs > button::before{content:"";width:24px;height:24px;background:currentColor;-webkit-mask:var(--tab-i) center/contain no-repeat;mask:var(--tab-i) center/contain no-repeat;opacity:.85}
+#tabs.tabs > button.on,#ds-tabs.ds-tabs > button[aria-selected="true"]{background:var(--sp,var(--u-acc))!important;border-color:var(--sp,var(--u-acc))!important;color:#fff!important;font-weight:800!important}
+#tabs.tabs > button.on::before,#ds-tabs.ds-tabs > button[aria-selected="true"]::before{opacity:1}
+#tabs.tabs > button:focus-visible,#ds-tabs.ds-tabs > button:focus-visible{outline:2px solid var(--u-ink);outline-offset:2px}
+#tabs.tabs > button:active,#ds-tabs.ds-tabs > button:active{transform:scale(.97)}
+#tabs.tabs > button[data-tab="dash"],#ds-tabs.ds-tabs > button[data-t="dash"]{--tab-i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='4' width='7' height='7' rx='2'/%3E%3Crect x='13' y='4' width='7' height='7' rx='2'/%3E%3Crect x='4' y='13' width='7' height='7' rx='2'/%3E%3Crect x='13' y='13' width='7' height='7' rx='2'/%3E%3C/svg%3E")}
+#tabs.tabs > button[data-tab="manage"],#ds-tabs.ds-tabs > button[data-t="manage"]{--tab-i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 6h12M8 12h12M8 18h12'/%3E%3Ccircle cx='4' cy='6' r='1'/%3E%3Ccircle cx='4' cy='12' r='1'/%3E%3Ccircle cx='4' cy='18' r='1'/%3E%3C/svg%3E")}
+#tabs.tabs > button[data-tab="report"],#ds-tabs.ds-tabs > button[data-t="rep"]{--tab-i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 20V11M12 20V5M19 20v-6'/%3E%3C/svg%3E")}
+#tabs.tabs > button[data-tab="settings"],#tabs.tabs > button[data-tab="set"],#ds-tabs.ds-tabs > button[data-t="set"]{--tab-i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h9M17 7h3M4 17h3M11 17h9'/%3E%3Ccircle cx='15' cy='7' r='2'/%3E%3Ccircle cx='9' cy='17' r='2'/%3E%3C/svg%3E")}
+#tabs.tabs[hidden],#ds-tabs.ds-tabs[hidden]{display:none!important}

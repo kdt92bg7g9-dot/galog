@@ -200,7 +200,7 @@
     var LB = function (h, n) { return h ? String(h).replace(/^(\s*<[a-zA-Z0-9]+)/, '$1 data-fold-label="' + n + '"') : ''; };
     var stripEmpty = /fam-empty/.test(strip);   /* 돌볼 가족이 아직 없으면 그 안내를 맨 위에(2026-11-28 대표 「프로필 하나라도 만들게」) */
     var fh = ''; try { fh = window.DS_FAMHALL ? DS_FAMHALL.card() : ''; } catch (eH) { fh = ''; }
-    /* 위젯(2026-11-28 대표 「해야 할 일 · 다가오는 일(캘린더) · 가족 건강 수첩 · 돌봄 비용을 위젯으로 — 누르면 상세, 스크롤을 줄이게」 · 「우리 가족에 가족관을 합치고」):
+    /* 위젯(2026-11-28 대표 「해야 할 일 · 다가오는 일(캘린더) · 가족 건강 수첩 · 돌봄 비용을 위젯으로 — 누르면 상세, 스크롤을 줄이게」 · 「우리 가족에 가족 이야기를 합치고」):
        칸마다 제목 + 큰 숫자 + 한 줄, 누르면 그 칸의 원래 카드가 바로 아래에 펼쳐짐(한 번에 하나, 다시 누르면 접힘). 카드 · 단추 · 기록 흐름은 그대로 */
     var hs = null; try { hs = FM && FM.healthSum ? FM.healthSum() : null; } catch (eS) { hs = null; }
     var up30 = events().filter(function (e) { return e.d >= TODAY && dayDiff(e.d) <= 30; }).sort(function (x, y) { return x.d < y.d ? -1 : 1; });
@@ -210,7 +210,7 @@
       ['up', '다가오는 일', 'clock', '#5F6E1E', up30.length + '건', up30.length ? (dayDiff(up30[0].d) === 0 ? '오늘' : 'D-' + dayDiff(up30[0].d)) + ' ' + up30[0].t : '30일 안 일정 없음', LB(upcoming(), '다가오는 일'), '다가오는 일'],
       ['cal', '캘린더', 'cal', '#3F4F86', (+TODAY.slice(5, 7)) + '월 ' + (+TODAY.slice(8, 10)) + '일', '이번 달 일정 ' + events().filter(function (e) { return e.d.slice(0, 7) === TODAY.slice(0, 7); }).length + '건', '<div class="gl-wrap" data-fold-label="달력">' + vCal() + '</div>', '달력'],
       ['health', '가족 건강 수첩', 'hosp', '#3C5A73', hs ? hs.n + '건' : '—', hs && hs.first ? hs.first.dd + ' ' + hs.first.t : '예정된 접종 · 진료 없음', LB(hc, '가족 건강 수첩'), '가족 건강 수첩'],
-      ['cost', '돌봄 비용', 'card', '#8C4A5E', W(cs.care), '이번 달 · 지출 ' + W(cs.all), LB(careCost(), '이번 달 돌봄 비용'), '이번 달 돌봄 비용'],
+      ['cost', '돌봄 비용', 'card', '#8C4A5E', (function () { try { if (window.DS_WHO && DS_WHO.open()) { var ws = DS_WHO.publish(X.book); if (Object.keys(ws.by).length) return W(Object.keys(ws.by).reduce(function (t, k) { return t + ws.by[k]; }, 0) + ws.un); } } catch (eW) {} return W(cs.care); })(), '이번 달 · 지출 ' + W(cs.all), LB(careCost(), '이번 달 돌봄 비용'), '이번 달 돌봄 비용'],
       ['fam', '우리 가족', 'heart', '#5E7A4C', fn == null ? '—' : fn + '명', fn ? '함께 쓰기 · 가족 이야기' : '가족을 초대해 함께 기록', LB(fc, '우리 가족') + fh, '우리 가족']];
     if (!WG.some(function (w) { return w[0] === S.glOpen; })) S.glOpen = '';
     var open = WG.filter(function (w) { return w[0] === S.glOpen; })[0], oi = open ? WG.indexOf(open) : -1, rowEnd = oi < 0 ? -1 : Math.min(WG.length - 1, oi - oi % 2 + 1);

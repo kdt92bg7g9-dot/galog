@@ -240,18 +240,28 @@
     var when = function (d) { try { var x = new Date(d); return (x.getMonth() + 1) + '.' + x.getDate() + ' ' + pad(x.getHours()) + ':' + pad(x.getMinutes()); } catch (e) { return ''; } };
     var body = function (n) { var tx = esc(n.body); (q[1].data || []).forEach(function (p) { tx = tx.split('@' + esc(p.label)).join('<b style="color:var(--sp)">@' + esc(p.label) + '</b>'); }); return tx; };
     var msg = function (n) { return '<div class="nmsg' + (n.mine ? ' me' : '') + '"><span class="nh"><b>' + esc(n.author_label || '') + '</b><span class="sub">' + when(n.created_at) + '</span>' + (n.mine ? '<button type="button" class="lnk" data-ndel="' + n.id + '" style="min-height:32px;padding:0 4px;color:var(--u-mid);font-size:12.5px">삭제</button>' : '<button type="button" class="lnk" data-nrep="' + n.id + '" style="min-height:32px;padding:0 4px;color:var(--u-mid);font-size:12.5px">신고</button><button type="button" class="lnk" data-nblock="' + esc(String(n.author || '')) + '" data-nbname="' + esc(n.author_label || '') + '" style="min-height:32px;padding:0 4px;color:var(--u-mid);font-size:12.5px">차단</button>') + '</span><span class="nb">' + body(n) + '</span></div>'; };
-    var html = roots.length ? roots.map(function (r) { var rep = L.filter(function (n) { return n.parent === r.id; }), done = !!r.resolved_at;
-        return '<div class="card nthr' + (done ? ' done' : '') + '" style="gap:8px">' + '<div class="row"><span class="tag" style="' + (done ? 'color:var(--u-ok);background:color-mix(in srgb,var(--u-ok) 14%,transparent)' : 'color:var(--sp);background:var(--sp-soft)') + '">' + (done ? '해결됨' : '해결 전') + '</span>'
-          + '<button type="button" class="pill" data-nres="' + r.id + '" data-ndone="' + (done ? '0' : '1') + '">' + (done ? '다시 열기' : '해결') + '</button></div>'
-          + msg(r) + rep.map(msg).join('') + (done ? '<span class="sub">' + esc(r.resolved_by || '') + ' 님이 해결로 표시했습니다</span>' : '<div class="nin"><input type="text" maxlength="500" data-nreply="' + r.id + '" placeholder="답글 남기기" aria-label="답글"><button type="button" class="pill" data-nsend="' + r.id + '">보내기</button></div>') + '</div>'; }).join('')
-      : (S.note.pool ? '<span class="sub">아직 댓글이 없습니다. 구성원끼리 함께 봅니다. @로 부르면 알림이 갑니다.</span>' : '<span class="sub">아직 댓글이 없습니다. 「왜 샀는지」처럼 짧게 남겨 두면 나중에 그때 상황을 다시 볼 수 있습니다. 함께 보는 사람에게 @로 알림을 보낼 수 있습니다.</span>');
+    /* 메신저처럼(2026-11-28 대표 「말풍선을 메신저처럼 — 입력하러 가기가 불편 · 단순하게」): 이 기록의 글을 시간순 말풍선으로, 맨 아래 입력 줄 하나.
+       새 글은 지금 열린 대화(해결 전인 첫 글)의 답글로 이어 붙고, 열린 대화가 없으면 새 대화가 됩니다. 해결 · 다시 열기 · 삭제 · 신고 · 차단은 그대로 */
+    var open = roots.filter(function (r) { return !r.resolved_at; })[0] || null;
+    var all = L.slice().sort(function (a, b) { return a.created_at < b.created_at ? -1 : 1; });
+    var rootOf = {}; roots.forEach(function (r) { rootOf[r.id] = r; });
+    var day0 = '', chat = all.map(function (n) {
+      var d = (function () { try { var x = new Date(n.created_at); return x.getFullYear() + '-' + pad(x.getMonth() + 1) + '-' + pad(x.getDate()); } catch (e) { return ''; } })(), hd = d !== day0 ? '<div class="nday">' + esc((+d.slice(5, 7)) + '월 ' + (+d.slice(8, 10)) + '일') + '</div>' : ''; day0 = d;
+      var r = !n.parent ? n : rootOf[n.parent], endDone = r && r.resolved_at && !n.parent ? '' : '';
+      var act = n.mine ? '<button type="button" class="lnk" data-ndel="' + n.id + '">삭제</button>' : '<button type="button" class="lnk" data-nrep="' + n.id + '">신고</button><button type="button" class="lnk" data-nblock="' + esc(String(n.author || '')) + '" data-nbname="' + esc(n.author_label || '') + '">차단</button>';
+      return hd + '<div class="nbub' + (n.mine ? ' me' : '') + '">' + (n.mine ? '' : '<b class="nwho">' + esc(n.author_label || '') + '</b>') + '<div class="ntx">' + body(n) + '</div><span class="nmeta">' + esc(when(n.created_at).split(' ').pop()) + act + '</span></div>' + endDone;
+    }).join('');
+    var doneN = roots.filter(function (r) { return r.resolved_at; }).length;
+    var head = '<div class="ntop">' + (open ? '<span class="tag" style="color:var(--sp);background:var(--sp-soft)">대화 중</span><button type="button" class="pill" data-nres="' + open.id + '" data-ndone="1">해결로 표시</button>'
+      : (doneN ? '<span class="tag" style="color:var(--u-ok);background:color-mix(in srgb,var(--u-ok) 14%,transparent)">해결됨</span>' + (roots[0] && roots[0].resolved_at ? '<button type="button" class="pill" data-nres="' + roots[0].id + '" data-ndone="0">다시 열기</button>' : '') : '')) + '</div>';
+    var empty = '<div class="nempty">' + (S.note.pool ? '구성원끼리 함께 보는 대화입니다. @로 부르면 알림이 갑니다.' : ppl.length ? '이 기록을 함께 보는 사람과 이야기합니다. @로 부르면 알림이 갑니다.' : '나만 보는 메모로 남습니다. 「왜 샀는지」처럼 짧게 남겨 두시길 바랍니다.') + '</div>';
+    var html = '<div class="nchat" id="nChat">' + (all.length ? chat : empty) + '</div>';
     if (hidN) html += '<div class="row"><span class="sub">차단한 사람의 댓글 ' + hidN + '개를 숨겼습니다</span><button type="button" class="pill" data-nunblock="1">차단 해제</button></div>';
     S.note.list = L0;
-    openSheet('<span class="grip"></span><div class="sh-h"><b>' + esc(S.note.label) + '</b>' + XB + '</div>' + html
-      + '<div class="card" style="gap:8px"><b style="font-size:15px">새 댓글</b>'
-      + (ppl.length ? '<div class="chips" role="group" aria-label="알릴 사람">' + ppl.map(function (p) { return '<button type="button" data-nmen="' + p.id + '" aria-pressed="false">@' + esc(p.label) + '</button>'; }).join('') + '</div>' : '<span class="sub">' + (t.scope === 'proj' ? '나만 보는 메모로 남습니다. 계획에 참여자를 초대하면 @로 알릴 수 있습니다.' : '나만 보는 메모로 남습니다. 함께 쓰는 사람에게 살림을 보여 주면 @로 알릴 수 있습니다.') + '</span>')
-      + '<textarea id="nNew" maxlength="500" rows="3" placeholder="' + (S.note.pool ? '예: 이번 달은 15일에 내겠습니다' : ppl.length ? '예: @' + esc(ppl[0].label) + ' 이 지출 내용을 확인 부탁드립니다' : '예: 친구 생일 선물로 산 것') + '" style="width:100%;border-radius:14px;border:1px solid var(--u-hair2);padding:12px;background:var(--u-surf);color:var(--u-ink);font:inherit;font-size:15px;resize:vertical"></textarea>'
-      + '<button type="button" class="btn" data-nsend="new">남기기</button><span class="sub">이 기록을 볼 수 있는 사람만 댓글을 봅니다. @로 지정한 사람에게 알림이 갑니다.</span></div>');
+    openSheet('<span class="grip"></span><div class="sh-h"><b>' + esc(S.note.label) + '</b>' + XB + '</div>' + (all.length ? head : '') + html
+      + (ppl.length ? '<div class="chips nppl" role="group" aria-label="알릴 사람">' + ppl.map(function (p) { return '<button type="button" data-nmen="' + p.id + '" aria-pressed="false">@' + esc(p.label) + '</button>'; }).join('') + '</div>' : '')
+      + '<div class="nbar"><textarea id="nNew" maxlength="500" rows="1" placeholder="' + (ppl.length ? '메시지 · @로 부르기' : '메모 남기기') + '" aria-label="메시지"></textarea><button type="button" class="nsend" data-nsend="' + (open ? open.id : 'new') + '" aria-label="보내기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></div>');
+    setTimeout(function () { var c = document.getElementById('nChat'); if (c) c.scrollTop = c.scrollHeight; }, 30);
   }
   /* 말풍선 @ 부르기 — 「@」를 치면 부를 수 있는 사람이 바로 아래에 뜹니다(2026-11-20 대표 지적 「아무도 안 떠」). 부를 사람이 없으면 그 까닭을 한 줄로 알립니다. */
   function noteAtBox(inp) {
@@ -263,8 +273,11 @@
     box.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-radius:14px;border:1px solid var(--u-hair2);background:var(--u-bg)';
     box.innerHTML = hit.length ? hit.map(function (p) { return '<button type="button" class="pill" role="option" data-nsug="' + esc(p.label) + '">@' + esc(p.label) + '</button>'; }).join('')
       : '<span class="sub" style="margin:0">' + (ppl.length ? '「' + esc(m[2]) + '」에 맞는 사람이 없습니다.' : (S.note.t.scope === 'proj' ? '이 계획을 함께 쓰는 사람이 없어 알릴 사람이 없습니다. 계획에 사람을 초대하면 @로 알릴 수 있습니다.' : '이 살림을 함께 보는 사람이 없어 알릴 사람이 없습니다. 가족 · 모임 공간에 사람을 초대하면 @로 알릴 수 있습니다.')) + '</span>';
-    box._inp = inp; if (!old) inp.insertAdjacentElement('afterend', box);
+    box._inp = inp; if (!old) { var nb0 = inp.closest && inp.closest('.nbar'); if (nb0) nb0.insertAdjacentElement('beforebegin', box); else inp.insertAdjacentElement('afterend', box); }
   }
+  /* 메신저 입력 줄: 글이 길어지면 칸이 늘고(4줄까지), 엔터는 보내기 · 쉬프트+엔터는 줄 바꿈 */
+  document.addEventListener('input', function (e) { var t = e.target; if (t && t.id === 'nNew' && t.closest('.nbar')) { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 120) + 'px'; } });
+  document.addEventListener('keydown', function (e) { var t = e.target; if (!t || t.id !== 'nNew' || !t.closest('.nbar') || e.key !== 'Enter' || e.shiftKey || e.isComposing || e.keyCode === 229) return; e.preventDefault(); var sb0 = t.closest('.nbar').querySelector('[data-nsend]'); if (sb0) sb0.click(); });
   document.addEventListener('input', function (e) { var t = e.target; if (t && (t.id === 'nNew' || (t.hasAttribute && t.hasAttribute('data-nreply')))) noteAtBox(t); });
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-nsug]'), box = document.getElementById('nSug');
@@ -276,7 +289,7 @@
   });
   async function noteSend(btn) {
     if (S.busy || !S.note) return; var t = S.note.t, pid = btn.getAttribute('data-nsend'), isNew = pid === 'new';
-    var inp = isNew ? $('nNew') : document.querySelector('[data-nreply="' + pid + '"]'), txt = String(inp && inp.value || '').trim();
+    var inp = $('nNew') && btn.closest && btn.closest('.nbar') ? $('nNew') : isNew ? $('nNew') : document.querySelector('[data-nreply="' + pid + '"]'), txt = String(inp && inp.value || '').trim();
     if (!txt) { toast('내용을 입력하시길 바랍니다'); return; }
     var men = (S.note.ppl || []).filter(function (p) { return txt.indexOf('@' + p.label) >= 0; }).map(function (p) { return p.id; });
     S.busy = true; btn.disabled = true;

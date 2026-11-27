@@ -149,9 +149,16 @@
       + '<span class="bb-note">' + (Date.now() >= Date.parse('2026-12-28T00:00:00+09:00') ? '기록은 기본으로 이 기기에 저장됩니다. 따로 동의하시면 계정에도 저장할 수 있습니다.' : '기록은 이 기기에만 저장되며 서버로 보내지 않습니다.') + ' 건강 상태에 대한 판단은 하지 않습니다.</span></div>';   /* 2026-12-28 계정 저장 시작일에 문장이 저절로 바뀜(2026-11-27) */
   }
   function quickBtns() {
-    return '<div class="sn-quick" role="group" aria-label="기록 단추">' + ORDER.map(function (t) {
-      return '<button type="button" data-q="' + t + '" style="--qc:' + C[t] + '"><span class="qi">' + ic(t, 22) + '</span><b>' + TYPES[t][0].replace(' · 돌봄 일지', '') + '</b></button>';
-    }).join('') + '</div>';
+    var one = function (t, col) { return '<button type="button" data-q="' + t + '" style="--qc:' + (col || C[t]) + '"><span class="qi">' + ic(t, 22) + '</span><b>' + TYPES[t][0].replace(' · 돌봄 일지', '') + '</b></button>'; };
+    /* 2026-11-28 대표 「반려동물 · 육아와 평준화 · 큼직한 버튼」: 「자주 찾는」 대표 4개 + 「전체 기능 보기」(datasmith-quick.js — 반려동물 · 육아와 같은 모양, 「편집」으로 고름) */
+    if (!(window.DS_QUICK && DS_QUICK.four && DS_QUICK.reg)) return '<div class="sn-quick" role="group" aria-label="기록 단추">' + ORDER.map(function (t) { return one(t); }).join('') + '</div>';
+    var ST = 'senior.quick.use', list = ORDER.map(function (t) { return [t, t, TYPES[t][0].replace(' · 돌봄 일지', '')]; });
+    var G = [['복약 · 건강 수치', C.med, ['med', 'bp', 'sugar'], ['weight']], ['생활', C.meal, ['meal', 'sleep', 'note'], []], ['병원 · 방문', C.clinic, ['clinic', 'visit'], []]];
+    var D4 = ['med', 'bp', 'meal', 'visit'];
+    DS_QUICK.reg(ST, { G: function () { return G; }, list: function () { return list; }, four: true, D4: D4, redraw: function () { render(); } });
+    var F4 = DS_QUICK.four(ST, list, G, null, D4);
+    return (DS_QUICK.head2 ? DS_QUICK.head2(ST) : '') + '<div class="quick sn-quick gq4" role="group" aria-label="자주 찾는 대표 기능">' + F4.map(function (o) { return one(o.key, o.color); }).join('') + '</div>'
+      + (DS_QUICK.moreBtn ? DS_QUICK.moreBtn(ST) + DS_QUICK.hidden(ST, F4.map(function (o) { return o.key; })) : '');
   }
   /* 오늘 복약 체크(이용자가 「설정 › 복용 약」에 적은 약 · 시각만) */
   function medSlots(p, d) {
@@ -192,8 +199,26 @@
       { n: '혈당', v: sg ? sg.mg + '' : '-', i: 'drop', c: C.sugar, attrs: 'data-f="num"' },
       { n: '방문', v: td.filter(function (e) { return e.type === 'visit'; }).length + '회', i: 'home', c: C.visit, attrs: 'data-f="visit"' }]) : '';
     var tl = window.GR ? GR.tl(td.slice().sort(function (a, b) { return b.t - a.t; }).slice(0, 12).map(function (e) { return { t: tm(e.t), ms: e.t, i: TYPES[e.type][1], c: C[e.type], title: TYPES[e.type][0] + ' · ' + evText(e), sub: '', dur: 0, attrs: 'data-ev="' + esc(e.id) + '"' }; })) : '';
-    return qlCard() + quickBtns() + backupCard() + clinicCard() + (window.DS_WHO && p && p.id ? DS_WHO.costCard('parent:' + p.id) : '') + medCard(p)
-      + (window.GR ? GR.card('오늘 · ' + dl(TODAY), '기록 ' + td.length + '건', sm + (td.length ? tl : '<span class="sub" style="padding:4px 2px">아직 오늘 기록이 없습니다. 위 단추로 기록하시길 바랍니다.</span>')) : '');
+    var todayCard = window.GR ? GR.card('오늘 · ' + dl(TODAY), '기록 ' + td.length + '건', sm + (td.length ? tl : '<span class="sub" style="padding:4px 2px">아직 오늘 기록이 없습니다. 위 단추로 기록하시길 바랍니다.</span>')) : '';
+    if (!window.DS_WG) return qlCard() + quickBtns() + backupCard() + clinicCard() + medCard(p) + todayCard;
+    /* 대시보드 위젯 칸(2026-11-28 대표 「반려동물 · 육아 · 부모님 정보의 질을 평준화 — 부모님은 너무 뭐가 없어」 · 「대시보드 구성 다 위젯화」): 칸을 누르면 그 줄 아래에 자세히 */
+    if (!vDash.on) { vDash.on = 1; DS_WG.on('senior', function () { if (S.tab === 'dash') render(); }); }
+    var nx = evs('clinic').filter(function (e) { return !e.done && e.t >= new Date(TODAY + 'T00:00:00').getTime(); }).sort(function (a, b) { return a.t - b.t; })[0];
+    var ndd = nx ? dayDiff(TODAY, dk(new Date(nx.t))) : null, done = L.filter(function (x) { return x.ev; }).length;
+    var bpL = evs('bp').slice(0, 7), vL = evs('visit'), wk0 = new Date(TODAY + 'T00:00:00').getTime() - 6 * 864e5;
+    var days = []; for (var i = 6; i >= 0; i--) days.push(dk(new Date(new Date(TODAY + 'T12:00:00').getTime() - i * 864e5)));
+    var recD = days.filter(function (d) { return dayEv(d).length; }).length;
+    var list = function (arr, empty, q) { return '<div class="card" style="gap:2px">' + (arr.length ? arr.map(row).join('') : '<span class="sub" style="padding:6px 2px">' + empty + '</span>') + '<button type="button" class="btn ghost" data-q="' + q + '" style="margin-top:8px">+ ' + TYPES[q][0].replace(' · 돌봄 일지', '') + ' 기록</button></div>'; };
+    var W7 = ['일', '월', '화', '수', '목', '금', '토'], cc0 = window.DS_WHO && p && p.id ? DS_WHO.costCard('parent:' + p.id) : '';
+    var wg = DS_WG.grid('senior', [
+      { k: 'med', t: '오늘 복약', i: 'pill', c: C.med, v: L.length ? done + '/' + L.length : '등록', s: L.length ? (L.length - done ? '남은 복약 ' + (L.length - done) + '번' : '오늘 복약 모두 체크') : '복용 약을 등록하면 체크', hot: L.length && done < L.length && L.some(function (x) { return !x.ev && x.slot && x.slot <= tm(Date.now()); }), html: medCard(p) },
+      { k: 'today', t: '오늘 기록', i: 'note', c: C.visit, v: td.length + '건', s: [bp ? '혈압 ' + bp.sys + '/' + bp.dia : '', sg ? '혈당 ' + sg.mg : ''].filter(Boolean).join(' · ') || '혈압 · 식사 · 수면', html: todayCard },
+      { k: 'clinic', t: '병원 일정', i: 'hosp', c: C.clinic, v: nx ? (ndd ? 'D-' + ndd : 'D-DAY') : '없음', s: nx ? dl(dk(new Date(nx.t))) + ([nx.place, nx.dept].filter(Boolean).length ? ' · ' + [nx.place, nx.dept].filter(Boolean).join(' · ') : '') : '다가오는 일정 없음', html: (clinicCard() || '') + list(evs('clinic').slice(0, 5), '등록한 병원 일정이 없습니다.', 'clinic') },
+      { k: 'bp', t: '혈압 기록', i: 'heart', c: C.bp, v: bp ? bp.sys + '/' + bp.dia : '—', s: bpL.length ? '최근 ' + bpL.length + '회 기록' : '아직 기록 없음', html: list(bpL, '아직 혈압 기록이 없습니다.', 'bp') },
+      { k: 'visit', t: '방문 · 돌봄', i: 'home', c: C.visit, v: vL.filter(function (e) { return e.t >= wk0; }).length + '회', s: '최근 7일 방문', html: list(vL.slice(0, 7), '아직 방문 기록이 없습니다.', 'visit') },
+      { k: 'cost', t: '이번 달 비용', i: 'card', c: '#A8432F', v: (cc0.match(/<b>([^<]*)<\/b>/) || ['', ''])[1], s: '이 분을 위한 지출', html: cc0 },
+      { k: 'week', t: '최근 7일', i: 'chart', c: C.sugar, v: recD + '/7', s: '기록한 날', html: window.GR ? GR.hero({ k: '최근 7일 기록', v: days.reduce(function (a, d) { return a + dayEv(d).length; }, 0) + '건', chip: '기록한 날 ' + recD + ' / 7', chipC: C.med, chart: GR.area(days.map(function (d) { return dayEv(d).length; }), C.med, days.map(function (d) { return W7[new Date(d + 'T12:00:00').getDay()]; })), attrs: 'data-f="all"' }) : '' }]);
+    return qlCard() + quickBtns() + wg + backupCard();
   }
   function row(e) { return '<button type="button" class="bb-row sn-row" data-ev="' + esc(e.id) + '"><span class="ic" aria-hidden="true" style="color:' + C[e.type] + '">' + ic(e.type, 18) + '</span><span class="t"><b>' + TYPES[e.type][0] + '</b><span>' + esc(evText(e)) + '</span></span><span class="tm">' + tm(e.t) + '</span></button>'; }
   function vManage() {
@@ -258,7 +283,7 @@
   function multi(name, opts, cur) { cur = cur || []; return '<div class="bb-seg" data-multi="' + name + '">' + opts.map(function (o) { return '<button type="button" data-v="' + esc(o) + '"' + (cur.indexOf(o) >= 0 ? ' class="on"' : '') + '>' + esc(o) + '</button>'; }).join('') + '</div>'; }
   function multiv(name) { return [].map.call(document.querySelectorAll('[data-multi="' + name + '"] .on'), function (b) { return b.getAttribute('data-v'); }); }
   var inp = function (id, v, ph, mode) { return '<input id="' + id + '" value="' + esc(v == null ? '' : v) + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + (mode ? ' inputmode="' + mode + '"' : '') + '>'; };
-  var SAVE = function (e) { return '<button type="button" class="btn sp" data-save="1">' + (e ? '수정 저장' : '저장') + '</button>' + (e ? '<button type="button" class="bb-del" data-del="1">이 기록 삭제</button>' : ''); };
+  var SAVE = function (e) { return '<button type="button" class="btn sp" data-save="1">' + (e ? '수정 저장' : '저장') + '</button>' + (e ? '<button type="button" class="bb-del" data-del="1">이 기록 삭제</button>' : '') + (e && window.DS_CARENOTE && UID ? DS_CARENOTE.btn('parent', UID, e.id, (TYPES[e.type] || ['기록'])[0] + ' 기록', 'btn ghost') : ''); };   /* 말풍선(2026-11-28 — 서버가 허락한 날부터 보임) */
   function form(type, e) {
     S.edit = { type: type, id: e ? e.id : null };
     var p = who(), x = e || {}, b = '';

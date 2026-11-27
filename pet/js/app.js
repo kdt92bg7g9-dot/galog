@@ -566,7 +566,7 @@ function render() {
   if (['community', 'party'].indexOf(S.route) >= 0 || (window.EW_CARE_LITE && S.route === 'share')) S.route = 'today';   /* 2026-11-19 대표 지시: 커뮤니티 기능을 모두 내림(기록은 그대로 보관) */
   renderRail(); renderTopbar();
   const v = $('#view');
-  if (S.route === 'today') v.innerHTML = viewToday();
+  if (S.route === 'today') v.innerHTML = petWg(viewToday());
   else if (S.route === 'health') v.innerHTML = (window.PetSoft && PetSoft.grToday ? PetSoft.grToday() : '') + viewHealth();   /* 2026-11-25 리디자인: 기록 탭 첫 화면 맨 위에 오늘 요약 · 타임라인 */
   else if (S.route === 'excreta') v.innerHTML = window.DS_PET_HEALTH ? window.DS_PET_HEALTH.viewExcreta() : '';
   else if (S.route === 'report') v.innerHTML = (window.PetSoft && PetSoft.grReport ? PetSoft.grReport() : '') + (window.PetCheckup ? PetCheckup.card() : '') + (window.DS_PET_HEALTH ? window.DS_PET_HEALTH.viewReport() : '') + (window.DS_PET_MEDS ? window.DS_PET_MEDS.reportHtml(30) : '');
@@ -688,6 +688,25 @@ function chart7() {
   </div>`;
 }
 
+/* 대시보드 위젯 칸(2026-11-28 대표 「대시보드 안 구성들 다 위젯화 · 큼직한 버튼 위주 · 반려동물은 너무 많아서 뭘 봐야 할지 모르겠다」):
+   그린 화면 글에서 오늘 기록 · 오늘 할 일 · 최근 기록 · 살펴볼 것 · 알러지 · 분석을 떼어 두 칸씩 큰 단추로(datasmith-wg.js). 누르면 그 줄 아래에 원래 내용이 그대로 */
+function petWg(h) {
+  if (!window.DS_WG) return h;
+  if (!petWg.on) { petWg.on = 1; DS_WG.on('pet', () => { if (S.route === 'today') render(); }); }
+  const txt = (e, s) => { const x = e && (s ? e.querySelector(s) : e); return x ? String(x.textContent || '').replace(/\s+/g, ' ').trim() : ''; };
+  try {
+    return DS_WG.fromHtml('pet', h, [
+      { k: 'today', sel: 'section.sf-sum, div.sf-rows', one: false, t: '오늘 기록', i: 'paw', c: '#3C5A73', v: (L) => txt(L[0], '.sf-sb') || '0건', s: (L) => { const r = L[1] ? [].map.call(L[1].querySelectorAll('.sf-row'), b => String(b.getAttribute('aria-label') || '').split(' · ')[0]).filter(Boolean).slice(0, 3) : []; return r.join(' · '); } },
+      { k: 'todo', sel: 'section.sf-todo', t: '오늘 할 일', i: 'note', c: '#5F6E1E', v: (L) => txt(L[0], 'h3 small'), s: () => '투약 · 밥 · 산책 체크' },
+      { k: 'alerts', sel: '.pa-list, .alert.r', one: false, t: '살펴볼 것', i: 'spark', c: '#A8432F', hot: true, v: (L) => L.reduce((a, e) => a + (e.classList.contains('pa-list') ? e.querySelectorAll('.pa-row').length : 1), 0) + '건', s: (L) => txt(L[0], '.pa-tx b') || txt(L[0], 'b') },
+      { k: 'recent', sel: 'section.sf-recent', t: '최근 기록', i: 'chart', c: '#8A6416', v: (L) => txt(L[0], 'h3 small') || '', s: () => '최근 3일 · 누르면 수정' },
+      { k: 'al', sel: '.sf-chips', t: '알러지 주의', i: 'heart', c: '#8C4A5E', v: (L) => (txt(L[0], 'summary').match(/(\d+)개/) || ['', ''])[1] + '개', s: () => '민감도 높은 순' },
+      { k: 'cost', sel: '.dsw-card', t: '이번 달 비용', i: 'card', c: '#A8432F', v: (L) => txt(L[0], '.dsw-tx b'), s: () => '이 아이를 위한 지출' },
+      { k: 'groom', sel: 'section.sf-hero', drop: (L) => !String(L[0].textContent || '').trim(), t: '그루밍', i: 'spark', c: '#4F7A6A', v: (L) => (txt(L[0], '.tiny') ? '지남' : '확인'), s: (L) => txt(L[0], '.sf-med-h span') },
+      { k: 'more', sel: 'details.sf-dmore', inner: true, t: '분석 · 체중 · 접종', i: 'chart', c: '#3F4F86', v: () => '보기', s: () => '7일 흐름 · 케어 · 투약' }
+    ]);
+  } catch (e) { return h; }
+}
 function viewToday() {
   const today = logsOfDay(dkey());
   const risky = today.filter(l => logRisk(l) >= 40);

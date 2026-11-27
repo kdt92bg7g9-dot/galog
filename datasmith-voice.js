@@ -228,7 +228,9 @@
     if (!blocked(b, cur)) return;
     for (var i = 0; i < TOPS.length; i++) if (TOPS[i] !== cur && !blocked(b, TOPS[i])) { b.style.top = TOPS[i] + '%'; b.setAttribute('data-top', TOPS[i]); return; }
   }
-  function sync() { var b = document.getElementById('ds-vfab'); if (!b) return mount(); b.hidden = !hasQa() || !!openDialog() || !!ov || slotMic() || !!document.querySelector('#fam-sh, #ds-acsh, #ds-skin-sh'); place(b); }   /* 가족 · 내 계정 · 서비스 바꾸기 창이 열려 있으면 숨김(2026-11-28) */
+  /* 검색창이 이 파일보다 먼저 그려져 마이크가 빠졌으면 붙임(2026-11-28 — 누르면 말로 기록, 동작은 datasmith-qa.js 의 [data-qa-mic]) */
+  function micIn() { if (!can()) return; var f = document.querySelector('#ds-qa-slot #ds-qa'); if (!f || f.querySelector('[data-qa-mic]')) return; var sb = f.querySelector('button[type=submit]'); var m = document.createElement('button'); m.type = 'button'; m.className = 'ic'; m.setAttribute('data-qa-mic', '1'); m.setAttribute('aria-label', '말로 기록'); m.innerHTML = MIC; f.insertBefore(m, sb || null); }
+  function sync() { try { micIn(); } catch (e) {} var b = document.getElementById('ds-vfab'); if (!b) return mount(); b.hidden = !hasQa() || !!openDialog() || !!ov || slotMic() || !!document.querySelector('#fam-sh, #ds-acsh, #ds-skin-sh'); place(b); }   /* 가족 · 내 계정 · 서비스 바꾸기 창이 열려 있으면 숨김(2026-11-28) */
   /* 「오늘」 · 서비스 첫 화면의 검색창에 마이크가 보이는 동안은 옆 단추를 숨김(2026-11-28 대표 「마이크도 위젯처럼」) — 스크롤로 검색창이 가려지면 다시 보임 */
   function slotMic() { var m = document.querySelector('#ds-qa-slot [data-qa-mic]') && document.querySelector('#ds-qa-slot #ds-qa'); if (!m || !m.offsetParent) return false; var r = m.getBoundingClientRect(); return r.bottom > 60 && r.top < innerHeight - 40; }
   function hasQa() { return !!(document.getElementById('ds-qa') || window.DS_LOCAL_CMD); }

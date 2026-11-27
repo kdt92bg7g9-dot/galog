@@ -2983,5 +2983,21 @@
  "<span class=\"sub\">이번 달 기록이 없습니다.</span>": "<span class=\"sub\">No records this month.</span>",
  " 지출 기록</button>": " spending</button>",
  "<div class=\"card gl-cost\" data-ds-new=\"2026-11-28\"><button type=\"button\" class=\"row\" data-sp=\"me\" style=\"all:unset;display:flex;align-items:center;justify-content:space-between;cursor:pointer\"><b style=\"font-size:15px\">살림 · 이번 달 돌봄 비용</b><span class=\"go\" aria-hidden=\"true\">›</span></button>": "<div class=\"card gl-cost\" data-ds-new=\"2026-11-28\"><button type=\"button\" class=\"row\" data-sp=\"me\" style=\"all:unset;display:flex;align-items:center;justify-content:space-between;cursor:pointer\"><b style=\"font-size:15px\">Household · Care costs this month</b><span class=\"go\" aria-hidden=\"true\">›</span></button>",
- "<div class=\"card\" data-ds-new=\"2026-11-28\" data-fold-label=\"돌봄 비용\" data-no-fold style=\"gap:10px\"><div class=\"row\"><b style=\"font-size:15px\">": "<div class=\"card\" data-ds-new=\"2026-11-28\" data-fold-label=\"Care costs\" data-no-fold style=\"gap:10px\"><div class=\"row\"><b style=\"font-size:15px\">"
+ "<div class=\"card\" data-ds-new=\"2026-11-28\" data-fold-label=\"돌봄 비용\" data-no-fold style=\"gap:10px\"><div class=\"row\"><b style=\"font-size:15px\">": "<div class=\"card\" data-ds-new=\"2026-11-28\" data-fold-label=\"Care costs\" data-no-fold style=\"gap:10px\"><div class=\"row\"><b style=\"font-size:15px\">",
+ "\">삭제</button>": "\">Delete</button>",
+ "\">신고</button><button type=\"button\" class=\"lnk\" data-nblock=\"": "\">Report</button><button type=\"button\" class=\"lnk\" data-nblock=\"",
+ "\">차단</button>": "\">Block</button>",
+ "<span class=\"tag\" style=\"color:var(--sp);background:var(--sp-soft)\">대화 중</span><button type=\"button\" class=\"pill\" data-nres=\"": "<span class=\"tag\" style=\"color:var(--sp);background:var(--sp-soft)\">Open</span><button type=\"button\" class=\"pill\" data-nres=\"",
+ "\" data-ndone=\"1\">해결로 표시</button>": "\" data-ndone=\"1\">Mark resolved</button>",
+ "<span class=\"tag\" style=\"color:var(--u-ok);background:color-mix(in srgb,var(--u-ok) 14%,transparent)\">해결됨</span>": "<span class=\"tag\" style=\"color:var(--u-ok);background:color-mix(in srgb,var(--u-ok) 14%,transparent)\">Resolved</span>",
+ "\" data-ndone=\"0\">다시 열기</button>": "\" data-ndone=\"0\">Reopen</button>",
+ "구성원끼리 함께 보는 대화입니다. @로 부르면 알림이 갑니다.": "A conversation shared by members. Use @ to notify someone.",
+ "이 기록을 함께 보는 사람과 이야기합니다. @로 부르면 알림이 갑니다.": "Talk with people who share this record. Use @ to notify someone.",
+ "나만 보는 메모로 남습니다. 「왜 샀는지」처럼 짧게 남겨 두시길 바랍니다.": "Saved as a private note. Jot down why you bought it, for example.",
+ "<div class=\"chips nppl\" role=\"group\" aria-label=\"알릴 사람\">": "<div class=\"chips nppl\" role=\"group\" aria-label=\"People to notify\">",
+ "메시지 · @로 부르기": "Message · @ to mention",
+ "메모 남기기": "Add a note",
+ "\" aria-label=\"메시지\"></textarea><button type=\"button\" class=\"nsend\" data-nsend=\"": "\" aria-label=\"Message\"></textarea><button type=\"button\" class=\"nsend\" data-nsend=\"",
+ "\" aria-label=\"보내기\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h13M13 6l6 6-6 6\"/></svg></button></div>": "\" aria-label=\"Send\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h13M13 6l6 6-6 6\"/></svg></button></div>",
+ "돌봄 비용 · 가계 · 기록": "Care costs · household · records"
 }

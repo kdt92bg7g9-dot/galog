@@ -179,10 +179,16 @@ def pet(pg):
 
     # 대시보드 최근 기록: 수정 · 삭제는 줄을 눌렀을 때만 · 분석은 「더 보기」에 접힘 · 배변 기록은 「기록 › 배변 기록」(2026-11-23 UX 점검)
     pg.evaluate("() => { var t = new Date().toISOString(); S.poops = (S.poops || []).concat([{ id: 'qa-poop-x', ts: t, shape: 4, color: '갈색(정상)' }]); save(); render(); }"); pg.wait_for_timeout(600)
+    ok(S, '대시보드 위젯 칸(오늘 기록 · 할 일 · 최근 기록 · 분석) — 처음엔 접힘', pg.evaluate("() => !!document.querySelector('.ds-wg [data-wg=today]') && !!document.querySelector('.ds-wg [data-wg=recent]') && !!document.querySelector('.ds-wg [data-wg=more]') && !document.querySelector('.ds-wo')"))
+    pg.evaluate("() => { var b = document.querySelector('[data-wg=today]'); b && b.click(); }"); pg.wait_for_timeout(500)
+    ok(S, '「오늘 기록」 칸 → 바로 아래에 그 칸의 내용(오늘 요약)', pg.evaluate("() => { var o = document.querySelector('.ds-wo'); return !!o && o.getAttribute('data-for') === 'today' && !!o.querySelector('.sf-sum') && !o.querySelector('.sf-todo'); }"))
+    pg.evaluate("() => { var b = document.querySelector('[data-wg=recent]'); b && b.click(); }"); pg.wait_for_timeout(500)
     ok(S, '최근 기록 줄의 수정 · 삭제는 처음엔 감춤', pg.evaluate("() => { var r = document.querySelector('.sf-rc'); return !!r && r.querySelector('.sf-ra').hidden === true; }"))
     pg.evaluate("() => { var b = document.querySelector('.sf-rc [data-rc]'); b && b.click(); }"); pg.wait_for_timeout(200)
     ok(S, '최근 기록 줄을 누르면 수정 · 삭제가 나옴', pg.evaluate("() => { var a = document.querySelector('.sf-rc .sf-ra'); return !!a && !a.hidden && a.offsetParent !== null; }"))
-    ok(S, '분석 카드는 「더 보기」에 접힘 · 알림은 밖에', pg.evaluate("() => { var d = document.querySelector('details.sf-dmore'); return !!d && !d.open && !d.querySelector('.alert[data-route], #view > .alert ~ x') && !!document.querySelector('#view > .alert'); }"))
+    pg.evaluate("() => { var b = document.querySelector('[data-wg=more]'); b && b.click(); }"); pg.wait_for_timeout(500)
+    ok(S, '분석 칸을 누르면 그 아래에 펼침 · 다른 칸은 접힘', pg.evaluate("() => { var o = document.querySelector('.ds-wo'); return !!o && o.getAttribute('data-for') === 'more' && !document.querySelector('.ds-wo .sf-rc'); }"))
+    pg.evaluate("() => { var b = document.querySelector('[data-wg=more]'); b && b.click(); }"); pg.wait_for_timeout(400)
     pg.evaluate("() => { S.route = 'excreta'; render(); }"); pg.wait_for_timeout(500)
     ok(S, '「배변 기록」 목록에 대변 기록', pg.evaluate("() => !!document.querySelector('#view [data-act=h-poop-del][data-v=qa-poop-x]')"))
     pg.evaluate("() => { window.__cf = window.confirm; window.confirm = function () { return true; }; var b = document.querySelector('#view [data-act=h-poop-del][data-v=qa-poop-x]'); b && b.click(); window.confirm = window.__cf; }"); pg.wait_for_timeout(500)
@@ -1176,6 +1182,8 @@ def senior(pg):
     pg.click('.sn-tile[data-medset]'); pg.wait_for_timeout(300); pg.fill('#mName', '아침 약'); pg.fill('#mTimes', '8, 20'); pg.click('[data-madd]'); pg.wait_for_timeout(500)
     ok(S, '복용 약 추가(시각 08:00 · 20:00)', q("() => /08:00 · 20:00/.test(document.querySelector('#sheet').textContent)"))
     pg.click('#sheet [data-close]'); q("() => document.querySelector('#tabs [data-tab=\"dash\"]').click()"); pg.wait_for_timeout(500)
+    ok(S, '대시보드 위젯 칸 · 오늘 복약 0/2', q("() => /0\\/2/.test((document.querySelector('[data-wg=\"med\"]') || {}).textContent || '')"))
+    q("() => { var b = document.querySelector('[data-wg=\"med\"]'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); }"); pg.wait_for_timeout(500)
     ok(S, '오늘 복약 줄 2개', q("() => document.querySelectorAll('.sn-med').length") == 2)
     pg.click('.sn-med'); pg.wait_for_timeout(500)
     ok(S, '복약 체크', q("() => document.querySelectorAll('.sn-med.on').length") == 1)
@@ -1245,6 +1253,17 @@ def baby_std(pg):
 def glw(pg, key):
     # 「오늘」 위젯(2026-11-28): 칸을 눌러 그 카드를 펼침(이미 펼쳐져 있으면 그대로)
     pg.evaluate("(k) => { var b = document.querySelector('[data-glw=\"' + k + '\"]'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); }", key); pg.wait_for_timeout(400)
+
+def notes(pg):
+    # 말풍선 메신저(2026-11-28): 알림 주소로 열기 → 입력 줄 하나 · 엔터로 보내기 → 내 말풍선(오른쪽) → 이어 쓰면 같은 대화의 답글 → 해결로 표시
+    S = 'notes'
+    pg.goto('https://galog.kr/ledger/?note=' + 'book%7Cu-demo%7C%7Crec-qa', wait_until='commit'); pg.wait_for_timeout(5000); clean(pg)
+    ok(S, '메신저 창 · 입력 줄 하나', pg.evaluate("() => !!document.querySelector('.nbar #nNew') && !!document.querySelector('.nbar [data-nsend]')"))
+    pg.fill('#nNew', '(예시) 이 지출 확인 부탁드립니다'); pg.press('#nNew', 'Enter'); pg.wait_for_timeout(1500)
+    ok(S, '엔터로 보내기 → 내 말풍선', pg.evaluate("() => { var b = document.querySelectorAll('.nbub.me'); return b.length === 1 && /확인 부탁/.test(b[0].textContent); }"))
+    ok(S, '열린 대화 → 보내기는 답글로', pg.evaluate("() => { var s = document.querySelector('.nbar [data-nsend]'); return !!s && s.getAttribute('data-nsend') !== 'new' && !!document.querySelector('[data-nres][data-ndone=\"1\"]'); }"))
+    pg.fill('#nNew', '(예시) 하나 더'); pg.click('.nbar [data-nsend]'); pg.wait_for_timeout(1500)
+    ok(S, '두 번째 글도 같은 대화', pg.evaluate("() => document.querySelectorAll('.nbub.me').length === 2"))
 
 def family(pg):
     # 가족 건강 수첩 · 조부모 보기 · 올해 결산 · 장보기 목록 · 또래 기준(2026-11-27 대표 지시)
@@ -1735,7 +1754,7 @@ def who(pg):
     pg.evaluate("() => { localStorage.removeItem('ds.early.v1'); window.DS_EARLY = { on: () => false, check: () => Promise.resolve(false) }; var b = document.createElement('button'); b.setAttribute('data-form', 'book:expense'); document.body.appendChild(b); b.click(); b.remove(); }"); pg.wait_for_timeout(600)
     ok(S, '12월 16일 전 일반 회원에게는 안 보임', pg.evaluate("() => { var past = Date.now() >= Date.parse('2026-12-16T00:00:00+09:00'); var has = !!document.getElementById('fWhoBox'); return past ? has : !has && DS_WHO.costCard('home') === '' && DS_WHO.salimHidden() === false; }"))
 
-RUN = {'who': who, 'qacard': qacard, 'lastval': lastval, 'voice': voice, 'shots': shots, 'conds': conds, 'famhall': famhall, 'stores': stores, 'langfl': langfl, 'homeprof': homeprof, 'pickbar': pickbar, 'ledger': ledger, 'senior': senior, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'ledger_thing': ledger_thing, 'ledger_recall': ledger_recall, 'care_next': care_next, 'baby_last': baby_last, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'pet_gpsask': pet_gpsask, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget, 'family': family, 'baby_std': baby_std, 'care_first': care_first, 'care_pick': care_pick, 'parent': parent, 'parent_sync': parent_sync, 'care_center': care_center, 'livebar': livebar}
+RUN = {'notes': notes, 'who': who, 'qacard': qacard, 'lastval': lastval, 'voice': voice, 'shots': shots, 'conds': conds, 'famhall': famhall, 'stores': stores, 'langfl': langfl, 'homeprof': homeprof, 'pickbar': pickbar, 'ledger': ledger, 'senior': senior, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'ledger_thing': ledger_thing, 'ledger_recall': ledger_recall, 'care_next': care_next, 'baby_last': baby_last, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'pet_gpsask': pet_gpsask, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget, 'family': family, 'baby_std': baby_std, 'care_first': care_first, 'care_pick': care_pick, 'parent': parent, 'parent_sync': parent_sync, 'care_center': care_center, 'livebar': livebar}
 FX_INIT = "\ntry { localStorage.setItem('ds.fx.v1', JSON.stringify({ cur: 'CHF', skip: 1 })); localStorage.setItem('ds.fx.rates.v1', JSON.stringify({ krw: { CHF: 1600 }, date: '2026-11-24', at: Date.now() })); } catch (e) {}"
 if __name__ == '__main__':
     which = sys.argv[1:] or list(RUN)

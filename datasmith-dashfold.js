@@ -21,6 +21,7 @@
   function keyOf(h) { return SVC + '|' + String(h.textContent || '').replace(/[0-9₩,.%·\s]+/g, ' ').trim().slice(0, 24); }
   function keep(c) {
     if (c.hasAttribute('data-no-fold') || c.getAttribute('role') === 'alert') return true;
+    if (c.closest('.ds-wo,.gl-wopen,.ds-wg,.gl-wg')) return true;   /* 위젯 칸 안에서 펼친 카드는 이미 「펼친」 것(2026-11-28) */
     if (c.classList.contains('hl') || c.querySelector('[data-newkid],[data-famstart],[data-savekid],[data-onb],.onb')) return true;   /* 처음 시작 · 강조 카드는 접지 않음 */
     if (c.querySelector('.quick,#ds-qa-slot,#ds-qa,[data-qa-in],textarea,input[type=text],input:not([type])')) return true;
     if (c.id === 'ds-qa-slot' || c.closest('#ds-qa-slot')) return true;
@@ -37,6 +38,18 @@
     + '.dsdf-ic svg{display:block}'
     /* 제목이 길어도 오른쪽 단추 글자는 한 줄로(2026-11-23 대표 「이거 뭐꼬」 — 「+ 추가하기」가 두 줄로 꺾임) */
     + '.dsdf-h button:not(.dsdf-t),.dsdf-h .pill,.dsdf-h .lnk,.dsdf-h a{white-space:nowrap;flex-shrink:0}.dsdf-h .dsdf-t{min-width:0;flex:0 1 auto}'
+    /* 위젯 칸(2026-11-28 대표 「대시보드 안 구성들 다 위젯화 — 단순한 큼직한 버튼 위주」): 접힌 카드는 두 칸씩 나란히 큰 단추(그림 + 이름), 누르면 한 줄을 다 쓰며 펼침 */
+    + '.dsdf-wrap{display:flex!important;flex-wrap:wrap!important;flex-direction:row!important;align-items:stretch;gap:12px!important}.dsdf-wrap>*{flex:1 1 100%;min-width:0;box-sizing:border-box}'
+    + '.dsdf-wrap>.dsdf:not(.dsdf-open){flex:1 1 calc(50% - 6px);max-width:calc(50% - 6px);margin:0!important;min-height:84px;padding:14px!important;display:flex!important;flex-direction:column;justify-content:center;border-radius:20px!important}'
+    + '.dsdf:not(.dsdf-open)>.dsdf-h{display:flex!important;flex-direction:row!important;align-items:center!important;gap:8px!important;margin:0!important;padding:0 18px 0 0!important;min-height:52px;flex-wrap:nowrap!important}'
+    + '.dsdf:not(.dsdf-open)>.dsdf-h{flex-wrap:wrap!important;row-gap:4px!important}'
+    + '.dsdf:not(.dsdf-open)>.dsdf-h>:not(.dsdf-t):not(.dsdf-ic):not(b):not(h2):not(h3):not(strong){display:none!important}'
+    + '.dsdf:not(.dsdf-open)>.dsdf-h>b:not(:first-child):not(.dsdf-t){order:9;flex:1 1 100%!important;font-size:18px!important;font-weight:800!important;color:var(--u-acc,#A8432F);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:2px;letter-spacing:-.02em}'
+    + '.dsdf:not(.dsdf-open)>.dsdf-h .dsdf-t,.dsdf:not(.dsdf-open)>.dsdf-h>b,.dsdf:not(.dsdf-open)>.dsdf-h>h2,.dsdf:not(.dsdf-open)>.dsdf-h>h3{font-size:14.5px!important;font-weight:800!important;line-height:1.3!important;white-space:normal!important;word-break:keep-all;display:flex!important;align-items:center;gap:10px;min-width:0;flex:1 1 auto!important}'
+    + '.dsdf:not(.dsdf-open)>.dsdf-h .ds-chi,.dsdf:not(.dsdf-open)>.dsdf-h .dsq,.dsdf:not(.dsdf-open)>.dsdf-h [data-ds-help]{display:none!important}'
+    + '.dsdf:not(.dsdf-open)>.dsdf-h .dsdf-t .dsq,.dsdf:not(.dsdf-open)>.dsdf-h .dsdf-t small,.dsdf:not(.dsdf-open)>.dsdf-h .dsdf-t .sub{display:none!important}'
+    + '.dsdf:not(.dsdf-open)>.dsdf-h::after{right:2px;transform:rotate(-45deg);margin-top:-4px}'
+    + '.dsdf-wrap>.dsdf-bar{flex:1 1 100%;margin:0!important}'
     + '@media (prefers-reduced-motion:reduce){.dsdf-h::after{transition:none}}';
   var sEl = document.createElement('style'); sEl.textContent = css; (document.head || document.documentElement).appendChild(sEl);
 
@@ -81,6 +94,8 @@
       h.classList.add('dsdf-h'); deco(h); h.setAttribute('role', 'button'); h.setAttribute('tabindex', '0'); h.setAttribute('aria-expanded', S[k] ? 'true' : 'false'); h.setAttribute('data-dsdf', k);
       any = true;
     });
+    [].forEach.call(view.querySelectorAll('.dsdf-wrap'), function (w) { if (!dash || !w.querySelector(':scope>.dsdf')) w.classList.remove('dsdf-wrap'); });
+    if (dash) cards(view).forEach(function (c) { if (c.classList.contains('dsdf') && c.parentElement && !c.parentElement.classList.contains('dsdf-wrap')) c.parentElement.classList.add('dsdf-wrap'); });
     /* 막대는 첫 접힌 카드 바로 앞(묶음 안일 수 있음)에 하나만 — 예전에는 view 바로 아래만 찾아서 묶음 안에 계속 새로 붙었음(2026-11-23 「모두 펼치기」가 수십 줄) */
     var bars = view.querySelectorAll('.dsdf-bar'), bar = bars[0] || null;
     for (var bi = 1; bi < bars.length; bi++) bars[bi].remove();

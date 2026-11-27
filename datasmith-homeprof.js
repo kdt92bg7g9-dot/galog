@@ -27,7 +27,7 @@
     if (R.grand) { put('우리 가족', 1, 1); put('가족 건강 수첩', 1, 1); }
     put('돌봄 대상', care, 1);
     put('해야 할 일', 1, 1);
-    put('가족관', 1, R.grand || R.kid || R.parent || roles.length > 1);
+    put('가족 이야기', 1, R.grand || R.kid || R.parent || roles.length > 1);
     if (!R.grand) put('가족 건강 수첩', health, 1);
     put('이번 달 돌봄 비용', money || care, money);
     put('다가오는 일', 1, money || R.parent);

@@ -44,3 +44,4 @@ html[data-semteo]{--sp:var(--q-sage,#5E7A4C)}
 .sn-rem span b{font-size:13px}.sn-rem span small{font-size:11.5px;color:var(--u-mid,#6F6A60);line-height:1.4}
 .sn-rem span.on{border-color:var(--sp,#5E7A4C)}.sn-rem span.on b::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--sp,#5E7A4C);margin-right:5px;vertical-align:middle}
 @media (max-width:380px){.sn-rem{grid-template-columns:1fr}}
+.sn-quick.gq4>button{color:var(--qc)!important;border:0!important}.sn-quick.gq4>button b{color:var(--u-ink,#1F1B16)!important}   /* 자주 찾는 4칸(2026-11-28 — 반려동물 · 육아와 같은 모양) */

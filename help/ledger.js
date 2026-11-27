@@ -21,7 +21,7 @@
       famLed: function () { return spk('fam', true)() ? '' : '가족 공간의 살림을 아직 만들지 않았습니다. 가족 공간 대시보드에서 「이 공간 살림 만들기」를 먼저 누르시길 바랍니다.'; },
       store: function () { return spk('store')() ? '' : '사업 공간이 아직 없습니다. 「공간 만들기」에서 사업 공간을 먼저 만드시길 바랍니다.'; },
       whoOpen: function () { return window.DS_WHO && DS_WHO.open() ? '' : '「누구를 위한 지출」은 2026년 12월 16일부터 쓸 수 있습니다.'; },
-      famOpen: function () { var on = false; try { on = Date.now() >= Date.parse('2026-12-28T00:00:00+09:00') || (window.DS_EARLY && DS_EARLY.on()) || localStorage.getItem('qa.fam') === '1'; } catch (e) {} return on ? '' : '가족관은 2026년 12월 28일부터 열립니다.'; }
+      famOpen: function () { var on = false; try { on = Date.now() >= Date.parse('2026-12-28T00:00:00+09:00') || (window.DS_EARLY && DS_EARLY.on()) || localStorage.getItem('qa.fam') === '1'; } catch (e) {} return on ? '' : '가족 이야기는 2026년 12월 28일부터 열립니다.'; }
     },
     nodes: {
       voice: { t: '말로 기록', d: '화면 오른쪽 가운데 마이크 단추를 누르고 「리즈 산책 30분」 · 「쿠팡에서 화장실 용품 30,000원 카드」 · 「어제 커피 지워 줘」처럼 말하면 한 줄 기록처럼 읽어 칸을 채웁니다.',
@@ -37,8 +37,8 @@
         next: ['bookList', 'spend', 'cal'], links: [['expense', '칸을 하나씩 채워 기록하려면 지출 기록을 씁니다.'], ['bulk', '여러 줄을 한꺼번에 넣으려면 AI로 한꺼번에를 씁니다.']],
         trouble: [['엉뚱한 분류로 들어갔습니다', '「기록 › 살림 기록」에서 그 줄을 눌러 분류를 바꾸면 됩니다.'], ['금액을 못 읽었다고 나옵니다', '숫자를 띄어 쓰거나 「원」을 붙여 다시 입력해 보시길 바랍니다. 예: 점심 9000원']],
         go: dash.concat([{ f: '#ds-qa' }, { fn: function () { var i = document.getElementById('ds-qa-in'); if (i) i.focus(); } }]), at: { s: '#ds-qa-head > b' } },
-      famHall: { need: 'famOpen', t: '가족관', d: '연결한 가족과 살림 · 육아 · 부모님 · 반려동물 이야기를 글 · 사진 · 말풍선으로 나눕니다. 2026년 12월 28일부터 열립니다.',
-        how: ['「오늘」의 「가족관」 카드에서 「가족관 만들기」를 누릅니다.', '이름을 넣고 확인 항목에 동의합니다.', '설정에서 연결한 가족을 「초대」합니다.', '아래 「글 쓰기」나 「내 기록」을 누릅니다. 「기록 불러오기」에서 반려동물 · 아이 · 부모님 · 살림 기록을 골라 「넣기」를 누르면 글에 카드로 붙습니다.', '확인 항목을 체크하고 「올리기」를 누릅니다. 「말풍선」으로 이야기를 나누고, 나(또는 내 가족)가 나온 글은 「가리기」로 가립니다.'],
+      famHall: { need: 'famOpen', t: '가족 이야기', d: '연결한 가족과 살림 · 육아 · 부모님 · 반려동물 이야기를 글 · 사진 · 말풍선으로 나눕니다. 2026년 12월 28일부터 열립니다.',
+        how: ['「오늘」의 「가족 이야기」 카드에서 「가족 이야기 만들기」를 누릅니다.', '이름을 넣고 확인 항목에 동의합니다.', '설정에서 연결한 가족을 「초대」합니다.', '아래 「글 쓰기」나 「내 기록」을 누릅니다. 「기록 불러오기」에서 반려동물 · 아이 · 부모님 · 살림 기록을 골라 「넣기」를 누르면 글에 카드로 붙습니다.', '확인 항목을 체크하고 「올리기」를 누릅니다. 「말풍선」으로 이야기를 나누고, 나(또는 내 가족)가 나온 글은 「가리기」로 가립니다.'],
         cond: '이미 연결한 가족만 초대할 수 있고, 초대받은 분이 동의하고 들어와야 글이 보입니다. 사진은 올리기 전에 위치 등 사진 속 정보를 지웁니다. 아이 · 부모님의 건강 관련 기록은 「건강 정보 나누기」에 따로 동의한 뒤 올릴 수 있습니다.',
         next: ['familyPeople', 'glance'], go: [{ b: { 'data-glance': '1' } }], at: [], tour: [0, { s: ['[data-fh-ok]', '#fh'], nt: 1, m: '이름을 넣고 확인 항목에 동의한 뒤 누릅니다.' }, 0, 0, { s: ['[data-fh-post]', '#fh .fh-fab', '#fh'], nt: 1, m: '확인 항목을 체크하고 「올리기」를 누릅니다.' }] },
       homeProf: { t: '우리 가족 구성 · 홈 편집', d: '누구를 돌보는지 고르면 「오늘」의 카드를 그에 맞게 보여 드리고 카드 순서도 맞춥니다. 「홈 편집」으로 카드를 직접 켜고 끄고 옮깁니다.',
@@ -338,7 +338,7 @@
   var D = window.DS_HELP_DATA && window.DS_HELP_DATA.ledger; if (!D) return;
   var FORM = '#sheet input:not([type=hidden]):not([type=checkbox]), #sheet select, #sheet textarea';
   var T = {
-    qa: { 0: { s: '#ds-qa-in, #ds-qa input' }, 1: { s: '#ds-qa button, #ds-qa-slot button', x: '기록', only: 1, nt: 1 }, 2: { none: 1 }, 4: { s: '#ds-qa-in, #ds-qa input' } },
+    qa: { 0: { s: '#ds-qa-in, #ds-qa input' }, 1: { s: ['#ds-qa button[type=submit]', '#ds-qa-in'], nt: 1, m: '입력하면 오른쪽 마이크 자리에 「기록」 단추가 나옵니다. 누르면 남깁니다.' }, 2: { none: 1 }, 4: { s: '#ds-qa-in, #ds-qa input' } },
     surplus: { 3: { none: 1 } },
     quick: { 0: { s: '#view .quick', nt: 1 }, 1: { s: '#view .quick button' }, 2: { s: '.ds-chi' } },
     bookList: { 2: { s: '#view [data-ebook]' }, 4: { none: 1 } },
