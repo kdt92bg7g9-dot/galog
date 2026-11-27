@@ -244,7 +244,7 @@
       + '<label class="fh-ck"><input type="checkbox" data-fh-c="1"> (필수) 가족관에 남기는 글 · 말풍선 · 사진 · 불러온 기록은 가록 서버에 저장되며, 이 가족관에 들어온 가족에게만 보입니다. 글을 지우거나 가족관이 지워지거나 탈퇴할 때까지 보관합니다.</label>'
       + '<label class="fh-ck"><input type="checkbox" data-fh-c="1"> (필수) 다른 분이 나온 사진 · 정보는 그분(만 14세 미만 아동은 보호자)의 동의를 받은 경우에만 올리겠습니다. 내가 나온 글은 「가리기」로 가릴 수 있다는 것을 확인했습니다.</label>'
       + '<label class="fh-ck"><input type="checkbox" id="fhSens1"> (선택) 민감정보 처리 별도 동의 — 아이 · 부모님의 건강 관련 기록과 건강 이야기를 이 가족관 가족에게 보여 주기 위해 처리합니다. 동의하지 않아도 가족관을 쓸 수 있으며, 건강 정보가 담긴 글만 올릴 수 없습니다.</label>'
-      + '<span class="fh-note">자세한 내용은 <a href="/policies/upcoming/privacy-2026-12-16.html#s3-5">개인정보 처리방침 3-5</a>에 있습니다. 동의하지 않아도 가록의 다른 기능은 그대로 쓰실 수 있습니다.</span>'
+      + '<span class="fh-note">자세한 내용은 <a href="' + (Date.now() >= Date.parse('2026-12-16T00:00:00+09:00') ? '/policies/privacy.html#s3-5' : '/policies/upcoming/privacy-2026-12-16.html#s3-5') + '">개인정보 처리방침 3-5</a>에 있습니다. 동의하지 않아도 가록의 다른 기능은 그대로 쓰실 수 있습니다.</span>'
       + '<button type="button" class="btn" data-fh-ok="' + kind + '" data-fh-rid="' + esc(rid || '') + '" style="background:var(--u-acc,#A8432F);color:var(--u-on,#fff);border-color:transparent">' + (kind === 'new' ? '동의하고 만들기' : '동의하고 들어가기') + '</button></div></div></div>';
   }
   /* 사진 줄이기(긴 변 1600 · JPEG) — 위치 같은 사진 속 정보는 캔버스로 다시 그리며 빠짐 */

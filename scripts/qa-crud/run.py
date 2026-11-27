@@ -1353,7 +1353,7 @@ def stores(pg):
     # 앱 장터 단추(2026-11-27 대표 「주소 나오면 바로 적용 · 지금은 출시 예정」): galog-stores.js 비었으면 출시 예정, 넣으면 링크
     S = 'stores'
     pg.goto('https://galog.kr/welcome.html', wait_until='commit'); pg.wait_for_timeout(2500)
-    ok(S, '두 단추 · 출시 예정 · 링크 없음', pg.evaluate("() => { var a = document.querySelectorAll('[data-store]'); return a.length === 2 && [].every.call(a, x => !x.getAttribute('href') && !x.querySelector('.st-soon').hidden); }"))
+    ok(S, '두 단추 · App Store 는 실제 주소(2026-11-27 출시) · Google Play 는 출시 예정', pg.evaluate("() => { var a = document.querySelectorAll('[data-store]'), i = document.querySelector('[data-store=ios]'), g = document.querySelector('[data-store=android]'); return a.length === 2 && /^https:\\/\\/apps\\.apple\\.com\\/kr\\/app\\/.*id6838152404$/.test(i.getAttribute('href') || '') && i.querySelector('.st-soon').hidden && !g.getAttribute('href') && !g.querySelector('.st-soon').hidden; }"))
     pg.evaluate("() => { GALOG_STORE.ios = 'https://apps.apple.com/kr/app/id000'; GALOG_STORE_PAINT(); }")
     pg.wait_for_timeout(600)
     pg.locator('.stores').scroll_into_view_if_needed(); pg.wait_for_timeout(1500); pg.evaluate("() => document.querySelectorAll('.rv').forEach(e => e.classList.add('on-v'))"); pg.wait_for_timeout(900); pg.screenshot(path='/tmp/stores.png')

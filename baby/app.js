@@ -72,7 +72,7 @@
     var tg = []; if (k.kind !== 'preg' && k.birth) tg.push('태어난 지 ' + (dayDiff(k.birth, TODAY) + 1).toLocaleString('ko-KR') + '일'); if (g) tg.push([g.cm ? g.cm + 'cm' : '', g.kg ? g.kg + 'kg' : ''].filter(Boolean).join(' · '));
     b.innerHTML = DS_PICKBAR.card({ av: k.photo ? '<img src="' + esc(k.photo) + '" alt="">' : (window.GR ? GR.icon(k.kind === 'preg' ? 'heart' : 'baby', 28) : ''), name: k.name, sub: kLabel(k) + ' · ' + ageText(k), tags: tg, edit: own ? { attrs: 'data-editkid="1"', aria: k.name + ' 정보 수정 · 삭제' } : null, bar: bar0 });
   }
-  function localNote() { var n = $('bbLocal'); if (!n) return; n.hidden = !!(D.sync && D.sync.on); }   /* 계정에 저장하는 분께는 「이 기기에만」 안내를 보이지 않음(2026-11-27 대표) */
+  function localNote() { var n = $('bbLocal'); if (!n) return; if (Date.now() >= Date.parse('2026-12-20T00:00:00+09:00') && !n.getAttribute('data-d')) { n.setAttribute('data-d', '1'); n.textContent = '육아 기록은 지금 이 기기에만 저장되어 있습니다. 설정에서 따로 동의하시면 계정에도 저장해 여러 기기와 초대한 가족이 함께 보실 수 있습니다. 그 전까지는 「파일로 내려받기」로 정기적으로 백업하시길 바랍니다.'; } n.hidden = !!(D.sync && D.sync.on); }   /* 계정에 저장하는 분께는 「이 기기에만」 안내를 보이지 않음(2026-11-27 대표) */
   /* 가족 건강 수첩 · 가족 소식(2026-11-27 대표 지시): 지금 고른 기록장의 다가오는 검진 기간 · 접종 · 진료 예정과 사진 작은 그림을 이 기기 안 요약(DS_CROSS)에 남깁니다.
      홈(/datasmith-family.js)이 읽습니다. 서버로 보내지 않습니다. 접종 · 검진 이름만 — 진료 내용 · 증상 · 약 이름은 넣지 않습니다(진료는 「병원 진료」로만). */
   function babyFamSnap() {

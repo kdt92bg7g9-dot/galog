@@ -133,7 +133,7 @@
     var bar = D.ppl.length > 1 || true ? DS_PICKBAR.html({ items: D.ppl.map(function (x) { return { label: x.name, on: x.id === p.id, attrs: 'data-pp="' + esc(x.id) + '"' }; }), add: { attrs: 'data-newp="1"', aria: '모실 분 추가' } }) : '';
     b.innerHTML = DS_PICKBAR.card ? DS_PICKBAR.card({ av: window.GR ? GR.icon('heart', 28) : '', name: p.name, sub: (p.rel || '부모님') + (p.note ? ' · ' + p.note : ''), tags: tg, edit: { attrs: 'data-editp="1"', aria: '프로필 수정' }, bar: '<div class="spmode" role="group" aria-label="누구의 기록인지">' + bar + '</div>' }) : bar;
   }
-  function localNote() { var n = $('bbLocal'); if (n) n.hidden = !!(window.DS_SENIOR_SYNC && DS_SENIOR_SYNC.on && DS_SENIOR_SYNC.on()); }   /* 계정에 저장하는 분께는 「이 기기에만」 안내를 보이지 않음(2026-11-27 대표) */
+  function localNote() { var n = $('bbLocal'); if (n && Date.now() >= Date.parse('2026-12-28T00:00:00+09:00') && !n.getAttribute('data-d')) { n.setAttribute('data-d', '1'); n.textContent = '부모님 기록은 지금 이 기기에만 저장되어 있습니다. 설정에서 따로 동의하시면 계정에도 저장해 여러 기기와 초대한 가족이 함께 보실 수 있습니다. 그 전까지는 「파일로 내려받기」로 정기적으로 백업하시길 바랍니다.'; } if (n) n.hidden = !!(window.DS_SENIOR_SYNC && DS_SENIOR_SYNC.on && DS_SENIOR_SYNC.on()); }   /* 계정에 저장하는 분께는 「이 기기에만」 안내를 보이지 않음(2026-11-27 대표) */
   function render() { try { localNote(); } catch (eL) {}
     pbar();
     var p = who(), v = $('view');
@@ -146,7 +146,7 @@
   function vStart() {
     return '<div class="card" style="gap:12px"><b style="font-size:20px">어느 분의 기록을 시작하시겠습니까?</b><span class="sub">복약 · 병원 일정 · 혈압 · 혈당 · 식사 · 수면 · 방문 기록을 한곳에서 관리합니다.</span>'
       + '<button type="button" class="btn sp" data-newp="1">모실 분 등록하기</button>'
-      + '<span class="bb-note">기록은 이 기기에만 저장되며 서버로 보내지 않습니다. 건강 상태에 대한 판단은 하지 않습니다.</span></div>';
+      + '<span class="bb-note">' + (Date.now() >= Date.parse('2026-12-28T00:00:00+09:00') ? '기록은 기본으로 이 기기에 저장됩니다. 따로 동의하시면 계정에도 저장할 수 있습니다.' : '기록은 이 기기에만 저장되며 서버로 보내지 않습니다.') + ' 건강 상태에 대한 판단은 하지 않습니다.</span></div>';   /* 2026-12-28 계정 저장 시작일에 문장이 저절로 바뀜(2026-11-27) */
   }
   function quickBtns() {
     return '<div class="sn-quick" role="group" aria-label="기록 단추">' + ORDER.map(function (t) {
