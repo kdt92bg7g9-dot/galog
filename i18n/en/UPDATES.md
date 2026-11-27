@@ -1,3 +1,9 @@
+## v3.53.550 — Home and loading screen cleanup (2026-11-27)
+
+- If you're signed in, links with extra parameters (such as from Instagram) now open the Today screen.
+- While a screen loads, the Galog icon is drawn on screen, and the top logo now shows the Galog icon and name.
+- Family Hall “Share now” now includes this month's household summary.
+
 ## v3.53.549 — Parents widget (2026-11-27)
 
 - You can now choose “Parents” in Galog app widgets: open medication check, blood pressure and clinic visit records directly, and see today's medication checks and upcoming clinic visits.

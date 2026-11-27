@@ -13,6 +13,13 @@
 .glogo.gl-s{font-size:20px;flex:none;pointer-events:none}.glogo.gl-s .gl-nm{font-size:18px}.glogo.gl-s .gl-dot{font-size:24px}
 @media (max-width:360px){.glogo{font-size:21px}.glogo .gl-nm{font-size:20px}}
 
+/* 머리줄 로고 = 앱 아이콘 + 「가록」(2026-11-27 대표 「옛날 로고 말고 지금 앱 아이콘, 옆에 가록」) — 모든 화면의 .glogo 를 여기 한 곳에서 바꿈. 옛 글자 로고(家 | 이름.)는 마크업에 남겨 두고 감춤(되돌리기: 이 묶음 삭제) */
+span.glogo{align-items:center!important;gap:8px!important;font-size:0!important;line-height:1}
+span.glogo>*{display:none!important}
+span.glogo::before{content:"";display:block;flex:none;width:30px;height:30px;border-radius:8px;background:url(/icon-192.png) center/cover no-repeat;box-shadow:0 1px 2px rgba(31,27,22,.12)}
+span.glogo::after{content:"가록";font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo",system-ui,sans-serif;font-size:21px;font-weight:800;letter-spacing:-.04em;color:var(--u-ink,#1F1B16)}
+span.glogo.gl-s::before{width:24px;height:24px;border-radius:6px}span.glogo.gl-s::after{font-size:17px}
+
 /* 2. 한 줄 기록 — 화면에서 가장 진한 카드 하나(서비스 색으로 꽉 채움, 입력 칸은 밝게, 「기록」 단추는 먹색) */
 #ds-qa-slot{background:var(--gq-c,var(--u-acc))!important;color:var(--u-on,#FFFDF8);border-radius:24px!important;padding:18px 16px 14px!important;box-shadow:0 12px 26px -16px var(--gq-c,var(--u-acc))}
 #ds-qa-slot #ds-qa-head b{color:var(--u-on,#FFFDF8)!important}
@@ -363,3 +370,6 @@ html[lang=en] .spmode button,html[lang=en] .sf-petbar button{flex:1 0 auto;paddi
 #gde-ed.hp-ed .gde-ok[disabled]{opacity:.45}
 .gl-wrap{display:flex;flex-direction:column;gap:14px}.gl-wrap>*{margin-top:0}
 .gr-viz{display:flex;align-items:center;gap:4px;margin-top:6px;min-height:14px}.gr-viz i{width:10px;height:10px;border-radius:50%;background:var(--c)}.gr-viz.cards{position:relative;height:30px}.gr-viz.cards i{position:absolute;width:44px;height:28px;border-radius:6px;box-shadow:0 2px 6px -3px rgba(0,0,0,.4)}.gr-viz.bars{align-items:flex-end;gap:3px;height:22px}.gr-viz.bars i{width:auto;flex:1;border-radius:3px;height:var(--h);background:color-mix(in srgb,var(--c) 45%,transparent)}.gr-viz.bars i:last-child{background:var(--c)}
+
+/* 영어판 닫힘(2026-11-27 대표 「영어 일단 닫아 놔 — 전체에」 · 같은 날 「EN 단추도 가려야지」): datasmith-lang.js 를 싣지 않는 화면(반려동물 · 내 계정 등 공통 머리줄)에서도 EN · KR 단추를 감춤. 영어를 다시 열 때 이 줄 삭제 */
+.cb-lang,.cb-lflip,.langsw,[data-ds-lang-to],[data-ds-lang-flip]{display:none!important}

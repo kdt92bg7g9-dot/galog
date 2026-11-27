@@ -103,15 +103,18 @@
     });
     var L = ((o.ledger || {}).me || {}).days || {}, M0 = T.slice(0, 8) + '01', S = { s: 0, p: 0, b: 0, h: 0 };
     Object.keys(L).forEach(function (d) { if (d >= M0 && d <= T) { var x = L[d] || {}; S.s += x.s || 0; S.p += x.p || 0; S.b += x.b || 0; S.h += x.h || 0; } });
-    if (S.p || S.b || S.h) {
+    /* 2026-11-27 대표 「바로 나누기에 왜 살림은 없어?」: 돌봄 비용이 없는 달에도 이번 달 지출이 있으면 살림 카드를 만든다(돌봄 비용은 있으면 함께) */
+    if (S.s || S.p || S.b || S.h) {
       var cn = []; if (S.p) cn.push(['반려동물', won(S.p)]); if (S.b) cn.push(['육아', won(S.b)]); if (S.h) cn.push(['의료 · 건강', won(S.h)]);
-      out.push({ svc: 'ledger', id: 'me', name: '살림', items: [{ k: 'cost', label: '이번 달 돌봄 비용', sub: cn.map(function (q) { return q[0] + ' ' + q[1]; }).join(' · '), card: { svc: 'ledger', k: 'cost', name: '살림', title: (+T.slice(5, 7)) + '월 돌봄 비용', d: T, nums: cn, href: '/ledger/?go=report', health: !!S.h } }] });
+      var care = cn.length, mo = (+T.slice(5, 7)) + '월';
+      if (!care || cn.length < 3) cn.unshift(['이번 달 지출', won(S.s)]);
+      out.push({ svc: 'ledger', id: 'me', name: '살림', items: [{ k: 'cost', label: care ? '이번 달 돌봄 비용' : '이번 달 살림', sub: cn.map(function (q) { return q[0] + ' ' + q[1]; }).join(' · '), card: { svc: 'ledger', k: 'cost', name: '살림', title: care ? mo + ' 돌봄 비용' : mo + ' 살림', d: T, nums: cn.slice(0, 3), href: '/ledger/?go=report', health: !!S.h } }] });
     }
     return out;
   }
   function suggest() {   /* 피드 위 「바로 나누기」 — 오늘 기록이 있는 대상부터 3개 */
-    var L = []; sources().forEach(function (G) { G.items.forEach(function (it, i) { if (it.card && (it.k === 'today' || it.k === 'cost')) L.push({ g: G, it: it, key: G.svc + ':' + G.id + ':' + i }); }); });
-    return L.slice(0, 4);
+    var L = [], Lg = []; sources().forEach(function (G) { G.items.forEach(function (it, i) { if (it.card && (it.k === 'today' || it.k === 'cost')) (G.svc === 'ledger' ? Lg : L).push({ g: G, it: it, key: G.svc + ':' + G.id + ':' + i }); }); });
+    return L.slice(0, Lg.length ? 3 : 4).concat(Lg.slice(0, 1));   /* 살림은 돌봄 대상이 많아도 한 자리를 늘 둠(2026-11-27) */
   }
   function rcard(c, mine) {   /* 글 속 기록 카드 */
     if (!c || !c.svc || !SVC[c.svc]) return '';

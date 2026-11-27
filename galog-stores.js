@@ -4,7 +4,7 @@
    · 앱 안(GalogApp)에서는 장터 단추를 보이지 않습니다. */
 (function () {
   var STORE = {
-    ios: '',       /* 예: https://apps.apple.com/kr/app/아이디 — App Store 주소 */
+    ios: 'https://apps.apple.com/kr/app/%EA%B0%80%EB%A1%9D/id6838152404',   /* App Store(2026-11-27 출시) */
     android: ''    /* 예: https://play.google.com/store/apps/details?id=패키지이름 — Google Play 주소 */
   };
   window.GALOG_STORE = STORE;

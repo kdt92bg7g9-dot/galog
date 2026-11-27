@@ -645,6 +645,10 @@ function __dsMountSvc() {
   if (last === 'other') last = '';
   play(last);
   function play(last) {
+  /* 2026-11-27 대표 「이상한 페이지 말고 우리 애니메이션으로」: 검은 바탕 옛 로고 화면 대신 가록 불러오기 그림(datasmith-loader.js). 그 파일이 없는 화면에서는 아무것도 띄우지 않음. 기록을 불러오는 중(html.ds-boot)이면 그쪽이 이미 보이므로 건드리지 않음. 옛 화면 코드는 아래에 남겨 둠(되돌리기: 이 세 줄 삭제) */
+  if (document.documentElement.classList.contains('ds-boot')) return;
+  if (window.DS_LOADER) { window.DS_LOADER.show(); window.DS_LOADER.hide(1250); }
+  return;
   if (document.getElementById('ds-splash')) return;
   var calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches);   /* 「동작 줄이기」를 켠 기기: 크게 움직이지 않고 부드럽게 바뀌기만 합니다 */
   function logo(x) { return x === 'home' ? (window.DS_PEN ? window.DS_PEN(64) : '<i class="hs"></i>') : window.DS_LOGO.bare(x, 64); }   /* v3.42.0: 홀로그램 대신 홈 로고의 펜 움직임 */

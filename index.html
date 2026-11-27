@@ -18,7 +18,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://galog.kr/">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
-<script>/* 첫 화면은 한눈에 보기(2026-11-25): 로그인해 있으면 홈 대신 한눈에 보기로. 서비스 고르기는 맨 위 로고의 서비스 바꾸기 창 */(function(){try{if(location.search||location.hash)return;for(var i=0;i<localStorage.length;i++){if(/^sb-.*-auth-token$/.test(localStorage.key(i))){sessionStorage.setItem('ds.glance.s','1');location.replace((/^\/(kr|en)(?=\/|$)/.exec(location.pathname)||[''])[0]+'/ledger/?go=glance');return}}}catch(e){}})()</script>
+<script>/* 첫 화면은 「오늘」(2026-11-25): 로그인해 있으면 옛 홈 대신 「오늘」로. 2026-11-27 — 주소 뒤에 무엇이 붙어 와도(알림 전체 보기 · 캘린더 · 그 밖의 값) 옛 홈에 머물지 않게. 통합 검색 · 처음 안내만 이 화면에 둠 */(function(){try{var h=location.hash||'';if(/access_token|error_description|type=recovery/.test(h))return;var q=new URLSearchParams(location.search),p=q.get('panel');if(p==='search'||q.get('onboard'))return;var on=false;for(var i=0;i<localStorage.length;i++){if(/^sb-.*-auth-token$/.test(localStorage.key(i))){on=true;break}}if(!on)return;var L=(/^\/(kr|en)(?=\/|$)/.exec(location.pathname)||[''])[0]+'/ledger/',d=q.get('day')||'';sessionStorage.setItem('ds.glance.s','1');if(q.get('cal')==='1')return location.replace(L+'?go=cal'+(/^\d{4}-\d{2}-\d{2}$/.test(d)?'&day='+d:''));location.replace(L+'?go=glance'+(p==='notif'?'&panel=notif':''))}catch(e){}})()</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.min.css?v=80e2dfd22f">
