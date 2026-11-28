@@ -10,6 +10,7 @@
   function T(x) { var t = new Date(x).getTime(); return isFinite(t) ? t : NaN; }
   function since(days) { return Date.now() - days * DAY; }
   function md(t) { var d = new Date(t); return (d.getMonth() + 1) + '.' + d.getDate(); }
+  function mdk(t) { var d = new Date(t); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; }   /* 문장 속 날짜(숫자와 붙어 읽히지 않게 — 2026-11-29) */
   function dk(t) { var d = new Date(t); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
   function name() { try { return (S.pet && S.pet.name) || '우리 아이'; } catch (e) { return '우리 아이'; } }
   function pid() { try { return S.activePetId || (S.pet && S.pet.id) || 'p'; } catch (e) { return 'p'; } }
@@ -75,7 +76,7 @@
     if (ws.length >= 2) {
       var w0 = ws[0], w1 = ws[ws.length - 1], pc = Math.round((w1.kg - w0.kg) / w0.kg * 1000) / 10;
       if (Math.abs(pc) >= 5) add({ key: 'kg:' + w1.date, type: 'pet.weight', kind: 'trend', level: 'n', notify: true,
-        title: '몸무게가 ' + md(T(w0.date)) + ' ' + w0.kg + 'kg에서 ' + md(T(w1.date)) + ' ' + w1.kg + 'kg으로 ' + (pc > 0 ? '+' : '') + pc + '% 달라졌습니다.', body: '같은 저울 · 같은 때에 다시 재어 보시고, 이어진다면 동물병원과 상의해 보시길 권합니다.', act: [report()] });
+        title: '몸무게가 ' + mdk(T(w0.date)) + ' ' + w0.kg + 'kg에서 ' + mdk(T(w1.date)) + ' ' + w1.kg + 'kg으로 ' + (pc > 0 ? '+' : '') + pc + '% 달라졌습니다.', body: '같은 저울 · 같은 때에 다시 재어 보시고, 이어진다면 동물병원과 상의해 보시길 권합니다.', act: [report()] });
     }
 
     /* 7) 물: 최근 3일 하루 평균이 그 전 14일 평균의 1.5배 이상(양쪽 모두 기록한 날이 충분할 때만) */
@@ -102,6 +103,8 @@
         });
       }
     } catch (e) {}
+    /* 공개 자료 기준과 견줌(2026-11-29 대표 — /datasmith-refs.js: 몸무게 1kg당 물 · 하루 산책 시간) */
+    try { if (window.DS_REFS) DS_REFS.pet(S).forEach(function (x) { x.act = [report()]; add(x); }); } catch (e) {}
     /* 지병과 기록(2026-11-27 대표 「지병 데이터 반려동물에도 · 로직 동일」 — /datasmith-conditions.js) */
     try { var cr = condRes(); if (cr) cr.sig.forEach(function (x) { x.act = [report(), VET]; add(x); }); } catch (e) {}
     return out;

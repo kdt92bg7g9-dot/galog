@@ -26,7 +26,7 @@ S.poops.push({ ts: iso(ago(0, 8)), shape: 7 }, { ts: iso(ago(2, 8)), shape: 6 })
 S.pees.push({ ts: iso(ago(1, 20)), color: '붉은색' }, { ts: iso(ago(0, 12)), discomfort: true }, { ts: iso(ago(2, 12)), status: '힘을 줌' });
 S.behaviors.push({ ts: iso(ago(0, 7)), kind: '구토' }, { ts: iso(ago(1, 22)), kind: '구토' });
 S.behaviors.push({ ts: iso(ago(25, 3)), kind: '경련·쓰러짐' }, { ts: iso(ago(6, 4)), kind: '경련·쓰러짐' });
-S.weights.push({ date: ymd(ago(40)), kg: 10.0 }, { date: ymd(ago(20)), kg: 10.3 }, { date: ymd(ago(1)), kg: 10.6 });
+S.weights.push({ date: ymd(ago(40)), kg: 6.0 }, { date: ymd(ago(20)), kg: 6.1 }, { date: ymd(ago(1)), kg: 6.4 });
 [2, 7, 11].forEach(function (d) { S.signs.push({ ts: iso(ago(d, 19)), kind: '다리를 절뚝거림' }); });
 S.visits.push({ date: ymd(ago(5)), reason: '정기 검진', cost: 85000 });
 
@@ -38,6 +38,7 @@ for (var d2 = 17; d2 >= 0; d2--) {
   for (var g = 0; g < nDiaper; g++) EV.push({ kid: 'k1', type: 'diaper', t: ago(d2, 2 + g * 3) });
   var sh = d2 <= 2 ? 9 : 14; EV.push({ kid: 'k1', type: 'sleep', t: ago(d2, 0), end: ago(d2, 0) + sh * H });
 }
+EV.push({ kid: 'k1', type: 'grow', t: ago(7), kg: 5.0 });
 EV.push({ kid: 'k1', type: 'temp', t: NOW - 2 * H, c: 38.4 }, { kid: 'k1', type: 'temp', t: ago(1, 20), c: 38.2 });
 [0, 2, 4].forEach(function (d) { EV.push({ kid: 'k1', type: 'mom', t: ago(d, 22), mood: '힘듦', sym: ['두통', '우울함'] }); });
 var PREG = { id: 'k2', name: '(예시) 둘째', kind: 'preg', who: 'mom' }, EV2 = [];
@@ -70,6 +71,7 @@ try { localStorage.removeItem('ds.cross.v1'); localStorage.removeItem('ds.signal
 <script src="/datasmith-signals.js"></script>
 <script src="/datasmith-cross.js"></script>
 <script src="/datasmith-conditions.js"></script>
+<script src="/datasmith-refs.js"></script>
 <script src="/pet/js/insight.js"></script>
 <script src="/pet/js/signals.js"></script>
 <script src="/baby/signals.js"></script>

@@ -98,7 +98,10 @@
         if ((f === 'weight' || f === 'bp' || f === 'sugar' || f === 'water' || f === 'walk') && (R[f] || []).length) {
           var val = function (x) { return f === 'bp' ? x.s : x.v; };
           var now = win(R[f], 7, 0).map(val), base = win(R[f], 37, 7).map(val);
-          if (f === 'water' || f === 'walk') { now = [win(R[f], 7, 0).reduce(function (s, x) { return s + (+x.v || 0); }, 0) / 7]; base = [win(R[f], 37, 7).reduce(function (s, x) { return s + (+x.v || 0); }, 0) / 30]; if (!win(R[f], 7, 0).length || win(R[f], 37, 7).length < 5) now = []; }
+          if (f === 'walk') { now = [win(R[f], 7, 0).reduce(function (s, x) { return s + (+x.v || 0); }, 0) / 7]; base = [win(R[f], 37, 7).reduce(function (s, x) { return s + (+x.v || 0); }, 0) / 30]; if (!win(R[f], 7, 0).length || win(R[f], 37, 7).length < 5) now = []; }
+          if (f === 'water') {   /* 물은 기록한 날만으로 하루 평균(2026-11-29 — 기록하지 않은 날을 0ml로 세어 부풀리던 것 고침) */
+            var dd = function (L) { var o = {}; L.forEach(function (x) { var k = new Date(x.t).toDateString(); o[k] = (o[k] || 0) + (+x.v || 0); }); return Object.keys(o).map(function (k) { return o[k]; }); };
+            var nd = dd(win(R[f], 7, 0)), bdd = dd(win(R[f], 37, 7)); now = nd.length >= 3 ? [avg(nd)] : []; base = bdd.length >= 5 ? [avg(bdd)] : []; }
           if (now.length >= (f === 'water' || f === 'walk' ? 1 : 2) && base.length >= 1 && avg(base) > 0) {
             var a = avg(now), b = avg(base), d = a - b, pct = Math.round(d / b * 100);
             var TH = { weight: 3, bp: 0, sugar: 15, water: 25, walk: 30 }[f];
@@ -106,7 +109,7 @@
             if (hit) {
               var unit = { weight: 'kg', bp: 'mmHg', sugar: 'mg/dL', water: 'ml', walk: '분' }[f];
               var txt = f === 'bp' ? '최근 7일 수축기 혈압 평균이 평소(그 전 30일)보다 ' + Math.round(Math.abs(d)) + 'mmHg ' + (d > 0 ? '높게' : '낮게') + ' 기록되었습니다'
-                : '최근 7일 ' + FN[f] + (f === 'water' || f === 'walk' ? ' 하루 평균' : ' 평균') + '이 평소(그 전 30일)보다 ' + Math.abs(pct) + '% ' + (d > 0 ? '늘었습니다' : '줄었습니다') + ' (' + (Math.round(b * 10) / 10) + unit + ' → ' + (Math.round(a * 10) / 10) + unit + ')';
+                : '최근 7일 ' + FN[f] + (f === 'water' ? ' 하루 평균(기록한 날)' : f === 'walk' ? ' 하루 평균' : ' 평균') + '이 평소(그 전 30일)보다 ' + Math.abs(pct) + '% ' + (d > 0 ? '늘었습니다' : '줄었습니다') + ' (' + (Math.round(b * 10) / 10) + unit + ' → ' + (Math.round(a * 10) / 10) + unit + ')';
               o = { t: txt, lv: 'n' };
             }
           }

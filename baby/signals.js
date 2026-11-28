@@ -48,7 +48,8 @@
       act: [{ label: k.kind === 'preg' ? '진료 기록 남기기' : '병원 기록 남기기', run: function () { q(k.kind === 'preg' ? 'visit' : 'clinic'); } }, cal(now)] });
     /* 같은 증상이 7일 안 3일 이상 */
     var symDays = {}; all.forEach(function (e) { if ((e.type === 'body' || e.type === 'mom') && e.t >= now - 7 * DAY) (e.sym || []).forEach(function (s) { (symDays[s] = symDays[s] || {})[dk(e.t)] = 1; }); });
-    Object.keys(symDays).forEach(function (s) { var n = Object.keys(symDays[s]).length; if (n >= 3) add({ key: 'sym:' + s + ':' + dk(now), who: k.kind === 'preg' ? who : '엄마', type: 'baby.mom', kind: 'watch', level: 'n', notify: false,
+    var blue0 = all.filter(function (e) { return e.type === 'mom' && e.t >= now - 14 * DAY && (e.sym || []).indexOf('우울함') >= 0; });
+    Object.keys(symDays).forEach(function (s) { var n = Object.keys(symDays[s]).length; if (s === '우울함' && days(blue0) >= 3) return;   /* 아래 「우울함」 안내와 겹치지 않게(2026-11-29) */ if (n >= 3) add({ key: 'sym:' + s + ':' + dk(now), who: k.kind === 'preg' ? who : '엄마', type: 'baby.mom', kind: 'watch', level: 'n', notify: false,
       title: '「' + s + '」' + eul(s) + ' 최근 7일 가운데 ' + n + '일 기록하셨습니다.', body: '진료 때 이 기록을 보여 주시면 도움이 될 수 있습니다.', act: [REPORT] }); });
     /* 출산 뒤 「우울함」을 14일 안 3일 이상 */
     var blue = all.filter(function (e) { return e.type === 'mom' && e.t >= now - 14 * DAY && (e.sym || []).indexOf('우울함') >= 0; });
@@ -76,6 +77,8 @@
       title: '최근 3일 가운데 ' + days(hot3) + '일, 체온을 38.0℃ 이상으로 기록하셨습니다.', body: '열이 이틀 넘게 이어진다면 진료를 받아 보시길 권합니다.',
       ev: hot3.slice().sort(function (a, b) { return b.t - a.t; }).slice(0, 6).map(function (e) { return md(e.t) + ' ' + e.c + '℃'; }), act: [{ label: '병원 기록 남기기', run: function () { q('clinic'); } }, cal(now)] });
 
+    /* 공개 자료 기준과 견줌(2026-11-29 대표 — /datasmith-refs.js: 나이별 권장 수면 · 몸무게 기준 분유 양) */
+    try { if (window.DS_REFS) DS_REFS.baby(k, evs).forEach(function (x) { x.act = [REPORT]; add(x); }); } catch (e) {}
     if (!enough) return out;   /* 기록이 적으면 평소와 견주지 않음 */
     function per(type, from, to, val) { var o = {}; evs(type).forEach(function (e) { if (e.t >= from && e.t < to && !e.run) o[dk(e.t)] = (o[dk(e.t)] || 0) + (val ? val(e) : 1); }); var ks = Object.keys(o); return { n: ks.length, avg: ks.length ? ks.reduce(function (a, x) { return a + o[x]; }, 0) / ks.length : 0, last: o[dk(now - DAY)] }; }
     /* 기저귀: 어제 하루가 지난 7일 평균의 절반 아래 */

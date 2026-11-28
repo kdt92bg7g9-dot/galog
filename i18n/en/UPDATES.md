@@ -1,3 +1,8 @@
+## v3.54.42 — Compared with published references (2026-11-29)
+
+- “Trends from your records” now also compares your pet’s water and walks, and your baby’s sleep and formula, with typical ranges from veterinary and pediatric references. “See evidence” shows the sources and when they were checked; they’re re-checked monthly.
+- Fixed water trends that looked too high because days without records were counted as zero.
+
 ## v3.54.41 — One-line entry: a single word goes straight to the feature (2026-11-29)
 
 - Typing just "walk" or a pet's name with "walk" now starts a walk right away. Food, treats, stool, brushing, vaccines and training also open without a name.

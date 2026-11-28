@@ -115,21 +115,26 @@
 
     /* ③ 주간 요약 — 지난주 월~일 */
     var td = new Date(); td.setHours(12, 0, 0, 0); var mon = new Date(td.getTime() - ((td.getDay() + 6) % 7) * DAY);
-    var w0 = dk(mon.getTime() - 7 * DAY), w1 = dk(mon.getTime() - DAY), p0 = dk(mon.getTime() - 14 * DAY), p1 = dk(mon.getTime() - 8 * DAY), lines = [];
+    var w0 = dk(mon.getTime() - 7 * DAY), w1 = dk(mon.getTime() - DAY), p0 = dk(mon.getTime() - 14 * DAY), p1 = dk(mon.getTime() - 8 * DAY), lines = [], tag = [];
     function inW(rdays, fn) { var n = 0, s = 0, on = 0; Object.keys(rdays).forEach(function (d) { if (d >= w0 && d <= w1) { var x = rdays[d]; if (+x.n > 0) on++; var v = fn(x); n += v[0] || 0; s += v[1] || 0; } }); return { n: n, s: s, on: on }; }
     if (led && led.at >= new Date(w1 + 'T23:59:59').getTime()) {
       var a = ledSum(w0, w1, 's'), b = ledSum(p0, p1, 's');
-      if (a > 0 || b > 0) lines.push('가계부: 지출 기록 합계 ' + W(a) + (b > 0 ? '(그 전 주 ' + W(b) + ')' : ''));
+      if (a > 0 || b > 0) tag.push('ledger'), lines.push('가계부: 지출 기록 합계 ' + W(a) + (b > 0 ? '(그 전 주 ' + W(b) + ')' : ''));
     }
     pets.forEach(function (p) {
       var r = inW(p.days, function (x) { return [+x.wn || 0, +x.w || 0]; }), v = inW(p.days, function (x) { return [+x.v || 0, 0]; });
-      if (r.on) lines.push((p.name || '반려동물') + ': 기록한 날 ' + r.on + '일 · 산책 ' + r.n + '번' + (r.s ? ' ' + Math.round(r.s) + '분' : '') + (v.n ? ' · 병원 기록 ' + v.n + '번' : ''));
+      if (r.on) tag.push('pet'), lines.push((p.name || '반려동물') + ': 기록한 날 ' + r.on + '일 · 산책 ' + r.n + '번' + (r.s ? ' ' + Math.round(r.s) + '분' : '') + (v.n ? ' · 병원 기록 ' + v.n + '번' : ''));
     });
     kids.forEach(function (k) {
       var f = inW(k.days, function (x) { return [+x.f || 0, 0]; }), s = inW(k.days, function (x) { return [+x.sl > 0 ? 1 : 0, +x.sl || 0]; });
       if (!f.on) return;
-      lines.push((k.name || (k.kind === 'preg' ? '예비 엄마' : '아기')) + ': 기록한 날 ' + f.on + '일' + (f.n ? ' · 수유 하루 평균 ' + (Math.round(f.n / f.on * 10) / 10) + '번' : '') + (s.n ? ' · 잠 기록한 날 평균 ' + (Math.round(s.s / s.n * 10) / 10) + '시간' : ''));
+      tag.push('baby'), lines.push((k.name || (k.kind === 'preg' ? '예비 엄마' : '아기')) + ': 기록한 날 ' + f.on + '일' + (f.n ? ' · 수유 하루 평균 ' + (Math.round(f.n / f.on * 10) / 10) + '번' : '') + (s.n ? ' · 잠 기록한 날 평균 ' + (Math.round(s.s / s.n * 10) / 10) + '시간' : ''));
     });
+    if (lines.length > 1) {   /* 지금 보는 화면의 대상을 먼저(2026-11-29 — 반려동물 화면 첫 줄이 가계부이던 것) */
+      var here = /\/(pet|care\/pet)\//.test(location.pathname) ? 'pet' : /\/(baby|care\/baby)\//.test(location.pathname) ? 'baby' : 'ledger';
+      var ord = lines.map(function (l, i) { return [tag[i] === here ? 0 : 1, i, l]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+      lines = ord.map(function (x) { return x[2]; });
+    }
     if (lines.length) add({ key: 'weekly:' + w0, type: 'cross.weekly', kind: 'trend', level: 'n', notify: true, who: '주간 요약',
       title: '지난주(' + md(w0) + '~' + md(w1) + ') 기록을 모았습니다.', body: lines[0] + (lines.length > 1 ? ' 외 ' + (lines.length - 1) + '가지 — 근거 보기에서 모두 볼 수 있습니다.' : ''),
       ev: lines.concat(['기록한 것만 모았습니다. 빠지거나 늦게 넣은 기록이 있으면 실제와 다를 수 있습니다.']), act: [] });

@@ -80,7 +80,7 @@
       var top = feats.slice().sort(function (x, z) { return single[z].sc - single[x].sc; });
       function push(ks, s) {
         if (!ok2(s)) return; var p = fisher(s.ah, s.a, s.bh, s.b); if (p > 0.2) return;
-        out.push({ outcome: ok, olabel: O.label, when: O.when || '', lag: lag, unit: units ? (opts.unit || '건') : '', keys: ks, labels: ks.map(function (k) { return D.M[k].label; }), a: s.a, ah: s.ah, b: s.b, bh: s.bh, ra: s.ah / s.a, rb: s.bh / s.b, sc: score(s), p: p, level: p < 0.05 ? 2 : 1 });
+        out.push({ outcome: ok, olabel: O.label, when: O.when || '', lag: lag, unit: units ? (opts.unit || '건') : '', keys: ks, labels: ks.map(function (k) { return D.M[k].label; }), a: s.a, ah: s.ah, b: s.b, bh: s.bh, ra: s.ah / s.a, rb: s.bh / s.b, sc: score(s), p: p, level: p < 0.05 && s.a >= 5 ? 2 : 1 });   /* 「비교적 뚜렷」은 해당한 날이 5일 이상일 때만(2026-11-29 — 4일로 뚜렷하다고 하지 않게) */
       }
       top.forEach(function (k) { push([k], single[k]); });
       /* 두 개·세 개 조합: 같은 뿌리끼리는 묶지 않고, 조합이 그 안의 어떤 하나보다도 0.1 이상 높을 때만 */

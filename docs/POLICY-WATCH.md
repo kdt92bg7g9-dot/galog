@@ -17,6 +17,11 @@
 | 돌봄 | pet/js/checkup.js `statusOf` · `isCat` | 체형 점수(BCS 9단계) 이상적 범위 — 개 4~5, 고양이 5 (5단계 3/5 = 9단계 5/9) | WSAVA BCS chart(wsava.org) · MSD Veterinary Manual 「Body Condition Score Scales for Dogs and Cats」 | 2026-11-26 |
 | 장부 | ledger/app.js `TAXR` · `taxCard` · help/ledger.js `taxcard` | 신용카드 등 소득공제 — 문턱 총급여 25% · 신용 15% · 체크/현금영수증 30% · 기본 한도(7,000만 원 이하 300/350/400만, 초과 250/275/300만, 자녀 수별) · 추가 한도(300/200만) · 제외 항목(세금 · 공과금 · 관리비) · 신용카드분부터 문턱을 채움 · 2027년 사용분 개편안(대중교통 우대 폐지 · 추가 한도 200/100만) | 국세청 · 기획재정부 세제개편안 · 정책브리핑 · 국가법령정보센터 조세특례제한법 제126조의2 | 2026-11-23 |
 | 장부 | ledger/app.js `benefitCard` | 카드 혜택 계산은 이용자가 적은 조건만 씀 — 「카드사 기준과 다를 수 있음」 문구 유지 | (정책 아님 · 문구만 확인) | 2026-11-23 |
+| 다이어리 · 반려동물 | datasmith-refs.js `dogWater` · `pet()` | 개 하루 물 — 몸무게 1kg당 40~60ml 일반 범위, 100ml/kg 넘으면 「많이 마심」 | Cornell Riney Canine Health Center(2024) · AKC(코넬 수의사 인용) · Veterinary Specialists 팩트시트 | 2026-11-29 |
+| 다이어리 · 반려동물 | datasmith-refs.js `dogWalk` | 성견 하루 운동 30분~2시간(흔히 인용) — 근거 기반 기준은 아직 없음을 화면에 밝힘 | Pickup 외 J Nutr Sci 2017(PMC5465859) · Ontario SPCA · (새 학회 가이드라인이 나오면 바꿈) | 2026-11-29 |
+| 다이어리 · 반려동물 | datasmith-refs.js `petWeight`(근거 문장) | 설명되지 않는 체중 변화 · 10% 이상 감소를 살펴봄 | WSAVA Nutritional Assessment Guidelines(2011) · AAHA 2021 | 2026-11-29 |
+| 다이어리 · 태아 · 영유아 | datasmith-refs.js `infantSleep` | 나이별 권장 수면 — 0~3개월 14~17시간 · 4~12개월 12~16시간 · 1~2세 11~14시간 | AASM 합의(J Clin Sleep Med 2016, AAP 인정) · 미국 국립수면재단 · (대한소아청소년과학회 · 질병관리청 국가건강정보포털에 다른 기준이 있으면 함께 적음) | 2026-11-29 |
+| 다이어리 · 태아 · 영유아 | datasmith-refs.js `formula` | 분유 하루 안내량 — 몸무게 1kg당 약 165ml(453g당 75ml), 하루 약 960ml 넘기지 않음 | AAP HealthyChildren 두 쪽 · MedlinePlus · (질병관리청 · 대한소아청소년과학회 자료 확인) | 2026-11-29 |
 | 육아 | baby/app.js `CHECK` · 영유아 건강검진 카드 | 영유아 건강검진 차수별 월령(1차 14~35일, 2차 4~6개월 … 8차 66~71개월) | 국민건강보험공단 영유아 건강검진 안내 | 2026-11-23 |
 | 육아 | baby/growstd.js · baby/app.js `stdCard` | 또래 기준과 견주기 — 0~35개월 키 · 몸무게 · 머리둘레 백분위(WHO 성장 기준 월령별 LMS). 질병관리청 「2017 소아청소년 성장도표」가 3세 미만에 이 기준을 씀. 「2027 소아청소년 성장도표」는 2027년 12월 말 공표 예정 — 공표되면 3세 미만 기준이 바뀌는지 확인하고 표를 바꿈 | 질병관리청 성장도표 누리집(knhanes.kdca.go.kr/knhanes/grtcht) · WHO Child Growth Standards(who.int/tools/child-growth-standards) | 2026-11-27 |
 | 육아 | baby/app.js 예방접종 카드 · help/baby.js | 접종 일정은 직접 계산하지 않고 질병관리청 예방접종도우미(nip.kdca.go.kr)로 안내 — 주소 · 이름 확인 | 질병관리청 | 2026-11-23 |
