@@ -7,7 +7,7 @@
 
 - Galog is now organized into Ledger (spending and household budget) and Care (pets and babies).
 - Spending and budget screens are back. Your records are unchanged.
-- Parents (senior) care has ended. Records already on your device were not deleted.
+- Parents care is paused for now. Records already on your phone were not deleted, and we will let you know before it returns.
 
 ## v3.54.12 — Stats that fit care (2026-11-28)
 
