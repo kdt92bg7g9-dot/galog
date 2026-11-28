@@ -198,8 +198,10 @@
       return '<button type="button" class="h4-p' + (on ? ' on' : '') + '" aria-pressed="' + on + '" ' + at + ' style="--c:' + col(m) + '"><i aria-hidden="true">' + face(m) + '</i><b>' + esc(m.name) + '</b><small>' + stat(m) + '</small></button>'; };
     /* 가족 공간의 구성원(사람)도 프로필과 함께(2026-11-29 대표 「왜 구성원이 안 보여」): 이름 첫 글자 동그라미 · 「구성원」, 누르면 그 공간의 구성원 관리 */
     var PP = fam && SS[sel.key] && Array.isArray(SS[sel.key].ppl) ? SS[sel.key].ppl : [], sid = sel ? String(sel.key).slice(7) : '';
-    var hbtn = function (n) { return '<button type="button" class="h4-p h4-hu" ' + (typeof window.DS_LEDGER_SPNEW === 'function' ? 'data-famwho="' + esc(sid) + '"' : 'data-fam-nav="/ledger/?sp=' + encodeURIComponent(sid) + '"') + ' aria-label="' + esc(n) + ' · 구성원" style="--c:var(--u-acc,#A8432F)"><i aria-hidden="true">' + esc(String(n).replace(/^\([^)]*\)\s*/, '').slice(0, 1)) + '</i><b>' + esc(n) + '</b><small>구성원</small></button>'; };
+    var PID = fam && SS[sel.key] && Array.isArray(SS[sel.key].pid) ? SS[sel.key].pid : [];
+    var hbtn = function (n, i) { var hu = String(PID[i] || ''), him = hu && AV.map[hu]; return '<button type="button" class="h4-p h4-hu" ' + (hu ? 'data-uid="' + esc(hu) + '" ' : '') + (typeof window.DS_LEDGER_SPNEW === 'function' ? 'data-famwho="' + esc(sid) + '"' : 'data-fam-nav="/ledger/?sp=' + encodeURIComponent(sid) + '"') + ' aria-label="' + esc(n) + ' · 구성원" style="--c:var(--u-acc,#A8432F)"><i aria-hidden="true">' + (him ? '<img src="' + esc(him) + '" alt="" style="width:100%;height:100%;object-fit:cover;display:block">' : esc(String(n).replace(/^\([^)]*\)\s*/, '').slice(0, 1))) + '</i><b>' + esc(n) + '</b><small>구성원</small></button>'; };
     var MI = meInfo(), mbtn = MI.id ? '<button type="button" class="h4-p h4-hu h4-me" data-fam-me="1" aria-label="' + esc(MI.name) + ' · 내 프로필 수정" style="--c:var(--u-acc,#A8432F)"><i aria-hidden="true">' + meFace(MI) + '</i><b>' + esc(MI.name) + '</b><small>나</small></button>' : '';   /* 맨 앞에 나(2026-11-29) */
+    try { setTimeout(avLoad, 0); } catch (eL) {}
     var addAt = canPick ? 'data-famwho="' + esc(sel.key.slice(7)) + '"' : ((add && add.attrs) || '');
     var famAdd = typeof window.DS_LEDGER_SPNEW === 'function' ? 'data-spnew="fam"' : 'data-fam-nav="/ledger/?spnew=fam"';
     return '<div class="h4">'
@@ -275,24 +277,49 @@
     if (MENM && u && MENM.id === u.id) nm = MENM.nm;   /* 방금 저장한 이름(로그인 정보가 새로 고쳐지기 전까지) */
     if (!nm && u && u.email) nm = String(u.email).split('@')[0].slice(0, 12);
     try { ph = u ? (localStorage.getItem('ds.me.ph.' + u.id) || '') : ''; } catch (e) {}
+    if (!/^data:image\//.test(ph) && u && AV.map[u.id]) ph = AV.map[u.id];   /* 다른 기기에서 올린 내 사진 */
     return { id: u ? u.id : '', name: nm || '나', ph: /^data:image\//.test(ph) ? ph : '' };
   }
   var MECL = null, ME = null;
+  /* 프로필 사진을 연결한 가족에게도(2026-11-29 대표 「프사는 가족 구성원들도 다 볼 수 있게」 — sql/1269, 처리방침 12월 16일판 3-6):
+     이용자가 「가족에게도 보이게 하기」를 켠 사진만 계정에 저장하고, 함께 쓰기로 연결이 수락된 사람끼리만 봄. 2026-12-29 부터(그 전에는 시험 계정). 서버 함수가 없거나 닫혀 있으면 지금처럼 기기에만 */
+  var AV = { open: false, map: {}, at: 0, busy: false };
+  try { var av0 = JSON.parse(sessionStorage.getItem('ds.me.av') || 'null'); if (av0 && av0.map) { AV.map = av0.map; AV.open = !!av0.open; } } catch (eA) {}
+  function avPaint() {
+    try { [].forEach.call(document.querySelectorAll('.h4-hu[data-uid]'), function (b) { var im = AV.map[b.getAttribute('data-uid')], i = b.querySelector('i'); if (im && i && !i.querySelector('img')) i.innerHTML = '<img src="' + esc(im) + '" alt="" style="width:100%;height:100%;object-fit:cover;display:block">'; });
+      var N = meInfo(); [].forEach.call(document.querySelectorAll('.h4-me > i'), function (i) { if (N.ph && !i.querySelector('img')) i.innerHTML = meFace(N); }); } catch (e) {}
+  }
+  function avLoad(force) {
+    if (AV.busy || (!force && AV.at && Date.now() - AV.at < 300000)) return; var c = meClient(); if (!c || !c.rpc || !meUser()) return;
+    AV.busy = true;
+    c.rpc('ds_me_avatars').then(function (r) { AV.busy = false; AV.at = Date.now(); if (!r || r.error || !r.data) return;
+      var m = {}; (r.data.list || []).forEach(function (x) { if (x && x.id && /^data:image\/jpeg;base64,/.test(String(x.img || ''))) m[x.id] = x.img; });
+      AV.map = m; AV.open = !!r.data.open; try { sessionStorage.setItem('ds.me.av', JSON.stringify({ open: AV.open, map: m })); } catch (e) {} avPaint(); }, function () { AV.busy = false; AV.at = Date.now(); });
+  }
   function meClient() { var c = window.DS_FAMILY && DS_FAMILY.sb; if (c && c.auth) return c; if (MECL) return MECL; try { if (window.supabase && window.supabase.createClient) MECL = window.supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co', 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-'); } catch (e) {} return MECL; }
   function meFace(I, big) { return I.ph ? '<img src="' + esc(I.ph) + '" alt="" style="width:100%;height:100%;object-fit:cover;display:block">' : esc(String(I.name).replace(/^\([^)]*\)\s*/, '').slice(0, 1)); }
   function meSheet() {
     var I = meInfo(); if (!I.id) return toast('로그인 정보를 확인하지 못했습니다');
-    if (!ME) ME = { ph: I.ph, name: I.name === '나' ? '' : I.name, busy: false };
+    if (!ME) ME = { ph: I.ph, name: I.name === '나' ? '' : I.name, busy: false, share: !!AV.map[I.id], was: !!AV.map[I.id] };
+    else { var sh0 = document.getElementById('fam-me-sh'); if (sh0) ME.share = sh0.checked; }
     sheet('내 프로필', '<div style="display:flex;flex-direction:column;align-items:center;gap:10px"><span id="fam-me-av" style="width:96px;height:96px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:color-mix(in srgb,var(--u-acc,#A8432F) 14%,#fff);color:var(--u-acc,#A8432F);font-size:34px;font-weight:800">' + meFace({ ph: ME.ph, name: ME.name || I.name }) + '</span>'
       + '<div class="two" style="width:100%"><label class="btn" style="flex:1;display:grid;place-items:center;cursor:pointer">사진 고르기<input type="file" accept="image/*" data-fam-mein="1" hidden></label>' + (ME.ph ? '<button type="button" class="btn del" data-fam-mephdel="1">사진 지우기</button>' : '') + '</div></div>'
       + '<label class="fld"><span>이름</span><input type="text" id="fam-me-nm" maxlength="20" autocomplete="off" placeholder="예: (예시) 엄마" value="' + esc(ME.name) + '"></label>'
-      + '<p class="note">이름은 함께 쓰는 가족에게 보입니다. 사진은 이 기기에만 저장하며 다른 사람에게는 보이지 않습니다.</p>'
+      + (AV.open ? '<label class="ck"><input type="checkbox" id="fam-me-sh"' + (ME.share ? ' checked' : '') + '> 사진을 가족에게도 보이게 하기 <small>(선택)</small></label>'
+          + '<p class="note">켜면 이 사진 1장을 계정에 저장하고, 내 계정 「함께 쓰기」로 연결된 분들에게만 보여 드립니다. 끄거나 탈퇴하면 계정에서 삭제합니다. 켜지 않아도 다른 기능에 제한이 없으며, 자세한 내용은 <a href="/policies/privacy.html" target="_blank" rel="noopener" style="color:var(--u-acc,#A8432F)">개인정보 처리방침</a>을 따릅니다. 이름은 함께 쓰는 가족에게 보입니다.</p>'
+        : '<p class="note">이름은 함께 쓰는 가족에게 보입니다. 사진은 지금은 이 기기에만 저장하며, 2026년 12월 29일부터 원하시면 가족에게도 보이게 할 수 있습니다.</p>')
       + '<button type="button" class="btn pri" data-fam-mesave="1">저장</button>');
   }
   function meSave() {
     if (!ME || ME.busy) return; var I = meInfo(), el = document.getElementById('fam-me-nm'), nm = String(el ? el.value : ME.name).replace(/\s+/g, ' ').trim().slice(0, 20);
     if (!nm) { toast('이름을 입력해 주시길 바랍니다'); if (el) el.focus(); return; }
-    function done() { try { if (ME.ph) localStorage.setItem('ds.me.ph.' + I.id, ME.ph); else localStorage.removeItem('ds.me.ph.' + I.id); } catch (e) { toast('사진이 커서 저장하지 못했습니다. 이름만 저장했습니다'); } ME = null; close(); toast('저장했습니다'); redraw(); try { var N = meInfo(); [].forEach.call(document.querySelectorAll('.h4-me'), function (b) { b.innerHTML = '<i aria-hidden="true">' + meFace(N) + '</i><b>' + esc(N.name) + '</b><small>나</small>'; b.setAttribute('aria-label', N.name + ' · 내 프로필 수정'); }); } catch (e3) {} try { window.dispatchEvent(new Event('ds:me')); } catch (e2) {} }
+    var shEl = document.getElementById('fam-me-sh'), wantShare = !!(AV.open && shEl && shEl.checked && ME.ph), had = !!ME.was, phNow = ME.ph;
+    function shareSync() {   /* 켰으면 올리고, 껐거나 사진을 지웠으면 계정 사본을 지움 — 실패해도 기기 저장은 그대로 */
+      var c2 = meClient(); if (!c2 || !c2.rpc || !AV.open) return;
+      if (wantShare) c2.rpc('ds_me_avatar_set', { p_img: phNow }).then(function (r) { if (r && r.error) return toast('가족에게 보이게 하지 못했습니다. 이 기기에는 저장했습니다'); avLoad(true); }, function () { toast('가족에게 보이게 하지 못했습니다. 이 기기에는 저장했습니다'); });
+      else if (had) c2.rpc('ds_me_avatar_del').then(function () { avLoad(true); }, function () {});
+    }
+    function done() { try { if (ME.ph) localStorage.setItem('ds.me.ph.' + I.id, ME.ph); else localStorage.removeItem('ds.me.ph.' + I.id); } catch (e) { toast('사진이 커서 저장하지 못했습니다. 이름만 저장했습니다'); } shareSync(); ME = null; close(); toast('저장했습니다'); redraw(); try { var N = meInfo(); [].forEach.call(document.querySelectorAll('.h4-me'), function (b) { b.innerHTML = '<i aria-hidden="true">' + meFace(N) + '</i><b>' + esc(N.name) + '</b><small>나</small>'; b.setAttribute('aria-label', N.name + ' · 내 프로필 수정'); }); } catch (e3) {} try { window.dispatchEvent(new Event('ds:me')); } catch (e2) {} }
     if (nm === I.name) return done();
     var c = meClient(); if (!c) return toast('지금은 이름을 바꿀 수 없습니다. 잠시 뒤 다시 해 주시길 바랍니다');
     ME.busy = true;

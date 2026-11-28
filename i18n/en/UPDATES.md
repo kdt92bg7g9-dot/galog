@@ -1,3 +1,8 @@
+## v3.54.45 — Show your profile photo to family (2026-11-29)
+
+- From December 29, 2026 you can choose in "My profile" to show your profile photo to connected family (optional).
+- If you leave it off, it stays on this device only. The upcoming Privacy Policy describes this.
+
 ## v3.54.44 — Family invite link, getting ready (2026-11-29)
 
 - We prepared inviting family members with a single link. "Invite members" will appear in "Edit family" once the server side is ready.

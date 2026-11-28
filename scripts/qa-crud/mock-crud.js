@@ -52,6 +52,8 @@ ds_link_invite_create:'tok-demo',ds_proj_members_list:{me:'owner',owner:'(예시
   function hit(q,r){return !(q.f||[]).some(function(p){return r[p[0]]!==undefined && !p[1](r[p[0]])})}
   window.__OPS=[];window.__ENT=entries;window.__T=T;
   Q.prototype.insert=function(v){this.ins=Array.isArray(v)?v:[v];return this};Q.prototype.upsert=Q.prototype.insert;
+  /* 내 프로필 사진 가족에게 보이기(qa.meav — sql/1269) */
+  try { if (localStorage.getItem('qa.meav') === '1') { var MAV = {}; window.__MAV = MAV; RPC.ds_me_avatars = function () { return { open: true, list: Object.keys(MAV).map(function (k) { return { id: k, img: MAV[k] }; }) }; }; RPC.ds_me_avatar_set = function (a) { MAV[UID] = a.p_img; return true; }; RPC.ds_me_avatar_del = function () { delete MAV[UID]; return true; }; } } catch (eM) {}
   /* 가족관(qa.fam): 방 · 글 · 말풍선을 메모리에 */
   try { if (localStorage.getItem('qa.fam') === '1') { var FR = [], FP = [], FC = [], fid = function (p) { return p + Math.random().toString(36).slice(2, 8); };
     var room = function (r) { return { id: r.id, name: r.name, owner: true, status: r.st, role: 'owner', invited_by: '(예시) 가족', members: r.mem, posts: FP.filter(function (p) { return p.room === r.id; }).length }; };

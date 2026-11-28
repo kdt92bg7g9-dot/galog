@@ -8121,5 +8121,10 @@
  "</b><small>나</small>": "</b><small>Me</small>",
  " · 내 프로필 수정": " · Edit my profile",
  "지금은 이름을 바꿀 수 없습니다. 잠시 뒤 다시 해 주시길 바랍니다": "The name cannot be changed right now. Please try again shortly",
- "이름을 저장하지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다": "The name could not be saved. Please try again shortly"
+ "이름을 저장하지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다": "The name could not be saved. Please try again shortly",
+ "내 프로필 사진을 원하는 분만 켜서 연결된 가족에게 보이게 할 수 있습니다(2026년 12월 29일부터, 선택). 켜지 않으면 지금처럼 이 기기에만 저장됩니다": "You can choose to show your profile photo to connected family (from December 29, 2026, optional). If you leave it off, it stays on this device only, as before",
+ "> 사진을 가족에게도 보이게 하기 <small>(선택)</small></label>": "> Show my photo to family too <small>(optional)</small></label>",
+ "<p class=\"note\">켜면 이 사진 1장을 계정에 저장하고, 내 계정 「함께 쓰기」로 연결된 분들에게만 보여 드립니다. 끄거나 탈퇴하면 계정에서 삭제합니다. 켜지 않아도 다른 기능에 제한이 없으며, 자세한 내용은 <a href=\"/policies/privacy.html\" target=\"_blank\" rel=\"noopener\" style=\"color:var(--u-acc,#A8432F)\">개인정보 처리방침</a>을 따릅니다. 이름은 함께 쓰는 가족에게 보입니다.</p>": "<p class=\"note\">When on, this one photo is saved to your account and shown only to people connected through \"Sharing\" in My Account. It is deleted from your account when you turn this off or delete your account. Leaving it off does not limit any other feature. Details follow the <a href=\"/policies/privacy.html\" target=\"_blank\" rel=\"noopener\" style=\"color:var(--u-acc,#A8432F)\">Privacy Policy</a>. Your name is visible to family you share with.</p>",
+ "<p class=\"note\">이름은 함께 쓰는 가족에게 보입니다. 사진은 지금은 이 기기에만 저장하며, 2026년 12월 29일부터 원하시면 가족에게도 보이게 할 수 있습니다.</p>": "<p class=\"note\">Your name is visible to family you share with. For now the photo is stored on this device only; from December 29, 2026 you can choose to show it to family too.</p>",
+ "가족에게 보이게 하지 못했습니다. 이 기기에는 저장했습니다": "Could not show it to family. It was saved on this device"
 }

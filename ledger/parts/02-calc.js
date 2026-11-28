@@ -150,6 +150,7 @@
   function spPplNames(sp) { var em = {}; famPeople().forEach(function (p) { em[p.id] = p.email; }); X.sharedAll.forEach(function (o) { if (!(o.id in em)) em[o.id] = o.email; });
     var L = sp.all ? Object.keys(em).map(function (u) { return { id: u, name: '' }; }) : (sp.members || []);
     return L.map(function (m) { return String(m.name || nameOfEmail(em[m.id] || '')).slice(0, 20); }).slice(0, 12); }
+  function spPplIds(sp) { try { return (sp.all ? [] : (sp.members || [])).map(function (m) { return String(m.id || ''); }).slice(0, 12); } catch (e) { return []; } }   /* 구성원 계정 번호 — 가족 카드가 그 사람의 프로필 사진을 찾는 데만 씀(이름과 같은 순서) */
   function catKind(id) { for (var i = 0; i < X.cats.length; i++) if (X.cats[i].id === id) return X.cats[i].kind; return null; }
   function bizSum(ym, kinds) { return X.biz.reduce(function (s, e) { return s + (inYM(e.entry_date, ym) && kinds.indexOf(catKind(e.category_id)) >= 0 ? +e.amount : 0); }, 0); }
   function bizRev(ym) { return bizSum(ym, ['revenue']); }
