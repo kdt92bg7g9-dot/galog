@@ -1,3 +1,8 @@
+## v3.54.15 — Diary (2026-11-28)
+
+- Care for pets and babies is now called Diary. Screens, features and records stay the same.
+- The welcome page now reflects the new name: Galog, your family diary, shared.
+
 ## v3.54.14 — Now called Household Budget (2026-11-28)
 
 - Ledger is now called Household Budget. Screens, features and records stay the same.

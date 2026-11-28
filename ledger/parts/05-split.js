@@ -1136,7 +1136,7 @@
     /* 어느 공간인지 헷갈리지 않게(2026-11-20 대표 「지금 어느 모드인지 헷갈려 — 모드별로 선택 후 해당 페이지」): 첫 줄은 형태(전체 · 나 · 가족 · 사업) 고르기,
        둘째 줄은 고른 형태의 공간들(하나여도 이름이 보이게). 공간 그림은 공간마다 따로 */
     var SPL = spaces().filter(function (x) { return !(SLIM && x.kind === 'store'); }), MODES = [['all', '전체'], ['me', '나'], ['fam', '가족'], ['store', '사업']].filter(function (m) { return m[0] === 'all' || ((!SLIM || m[0] !== 'store') && SPL.some(function (x) { return x.kind === m[0]; })); });
-    /* 고르기 줄 단추 모양은 가계부 · 돌봄 공통(datasmith-pickbar.js) */
+    /* 고르기 줄 단추 모양은 가계부 · 다이어리 공통(datasmith-pickbar.js) */
     var mode = '<div class="spmode" role="tablist" aria-label="공간 형태">' + DS_PICKBAR.html({ role: 'tab', items: MODES.map(function (m) { return { label: m[1], on: S.sp === m[0], attrs: 'data-sp="' + m[0] + '"', color: SP[m[0]].c }; }), add: { cls: 'spadd', attrs: 'data-spmanage="1"', aria: '공간 관리 — 만들기 · 이름 · 순서 · 구성원' } }) + '</div>';
     var mine = S.sp === 'all' || S.sp === 'me' ? [] : SPL.filter(function (x) { return x.kind === S.sp; });
     var chips = mine.map(function (x) { var k = x.kind, c = SP[k], on = curSpace() && curSpace().id === x.id, lk = lookOf(k, x.id);
@@ -1152,7 +1152,7 @@
        「지출 자세히 · 고정비 · 내 물건」은 「나」 것이라 다른 공간에서 누르면 「나」로 옮겨 엶(data-mgo 가 원래 그렇게 함). 가족 공간의 「지출 기록」은 이 공간 지출 창을 열되 누른 횟수는 같은 단추로 셈. */
     var qKey = function (x) { return x[0] === 'data-famrec="expense"' ? 'data-form="book:expense"' : x[0]; };
     /* 자주 찾는 순서(2026-11-20 대표 「여기 자주 찾는 넣어 주라」): 이 기기에서 많이 누른 단추가 앞으로(같으면 원래 차례). 누른 횟수는 이 기기에만 */
-    q = window.DS_QUICK ? DS_QUICK.order('semteo.quick.use', q, qKey) : q;   /* 가계부 · 돌봄 공통(datasmith-quick.js) */
+    q = window.DS_QUICK ? DS_QUICK.order('semteo.quick.use', q, qKey) : q;   /* 가계부 · 다이어리 공통(datasmith-quick.js) */
     /* 대시보드 맨 위 「가족 · 사업 구성원 추가」 단추는 없앴습니다(2026-11-20 대표 지시) — 사람 추가는 「함께 쓰는 사람」 카드의 「+ 추가하기」 하나로 */
     var addm = '';
     /* 공간 고르기는 탭 줄 위(2026-11-20 대표 「프로필이 가장 위, 그다음 대시보드 — 그래야 안 헷갈림」) — #spbar 에 따로 그립니다 */

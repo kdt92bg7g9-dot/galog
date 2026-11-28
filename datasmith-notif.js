@@ -29,7 +29,7 @@
     pop.style.top = (r ? Math.max(8, Math.round(r.bottom + 8)) : 64) + 'px';
   }
   var pop = null, popOpen = false, popItems = null, popLoaded = false;
-  function popSvc(s) { return ({ asset: '가계부', pet: '돌봄', cv: '이력서', workout: '스포츠', business: '매출·손익 (Business)', envelope: '경조사 (Envelope)', os: '가록' })[s] || '가록'; }
+  function popSvc(s) { return ({ asset: '가계부', pet: '다이어리', cv: '이력서', workout: '스포츠', business: '매출·손익 (Business)', envelope: '경조사 (Envelope)', os: '가록' })[s] || '가록'; }
   function popEsc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -49,7 +49,7 @@
   function closePop() { popOpen = false; if (pop && pop.parentNode) pop.parentNode.removeChild(pop); var b = document.getElementById('bellBtn'); if (b) b.setAttribute('aria-expanded', 'false'); }
   /* 서비스 화면의 알림창 = 홈 「알림 센터」와 같은 모양(2026-11-12 대표 지시): 서비스 마크로 고르기 · 첫 문장 + 더 보기 · 마크+한글 이름 · 지우기 */
   var popFilter = 'all', popOpenBody = {};
-  /* 알림 묶음은 새 틀에 맞춰 「살펴볼 것 · 다가오는 일 · 가족 · 가록 소식」(2026-11-28 대표 「알림센터 이 명칭이 맞나」 — 예전 공통 · 가계부 · 돌봄). 저장된 알림은 그대로, 묶음만 글로 가름 */
+  /* 알림 묶음은 새 틀에 맞춰 「살펴볼 것 · 다가오는 일 · 가족 · 가록 소식」(2026-11-28 대표 「알림센터 이 명칭이 맞나」 — 예전 공통 · 가계부 · 다이어리). 저장된 알림은 그대로, 묶음만 글로 가름 */
   var POP_KO = { watch: '살펴볼 것', up: '다가오는 일', fam: '가족', os: '가록 소식' };
   var POP_C = { watch: '#B5652E', up: '#3C5A73', fam: '#5E7A4C', os: '#1F1B16' };
   /* 2026-11-19 대표 지적(알림 센터가 다른 화면과 다름): 밝은 바탕 · 서비스는 「이름 + 색 점」으로 고르기. 주고받은 돈 · 매출 · 계획 알림은 가계부로 묶어 보여 줍니다(저장된 알림은 그대로) */

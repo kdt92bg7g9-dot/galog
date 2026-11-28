@@ -1,5 +1,5 @@
 /* 육아(돌봄 안) — 가계부 화면(ledger/app.css)과 같은 모양에 이 화면에만 쓰는 것만 더합니다. 색은 공통 토큰만 */
-html[data-semteo] { --sp: var(--u-acc); --sp-soft: var(--u-soft);   /* 2026-11-20 대표 지시 「색깔 통일」: 돌봄(반려동물)과 같은 색 */ }
+html[data-semteo] { --sp: var(--u-acc); --sp-soft: var(--u-soft);   /* 2026-11-20 대표 지시 「색깔 통일」: 다이어리(반려동물)과 같은 색 */ }
 .logo i { background: var(--sp) !important; }
 .bb-hero { display: flex; align-items: center; gap: 14px; }
 .bb-face { flex: none; width: 56px; height: 56px; border-radius: 18px; background: var(--sp-soft); color: var(--sp); display: grid; place-items: center; font-size: 24px; font-weight: 800; overflow: hidden; }

@@ -1,4 +1,4 @@
-/* 맨 위 고르기 줄 — 가계부(공간 형태 .spmode) · 돌봄(아이 .sf-petbar) 공통(2026-11-23 대표 「가계부 · 돌봄 공통 기능 묶기」).
+/* 맨 위 고르기 줄 — 가계부(공간 형태 .spmode) · 돌봄(아이 .sf-petbar) 공통(2026-11-23 대표 「가계부 · 다이어리 공통 기능 묶기」).
    단추 모양(점 + 이름, 고른 것 표시, 맨 끝 ＋)은 여기 한 곳에서 만들고, 색 · 크기는 서비스마다 지금 CSS(class 이름)를 그대로 씁니다.
    DS_PICKBAR.html({ items: [{ label, on, attrs, color, extra }], itemCls, role, wrap, add: { attrs, aria, cls, style } })
    DS_PICKBAR.place(id, cls, aria, html) — 탭 줄(#ds-tabs) 바로 위에 줄을 두고 내용만 바꿈(같으면 그대로) */

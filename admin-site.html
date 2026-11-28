@@ -103,9 +103,9 @@ var sb = supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_pu
 var $ = function(id){ return document.getElementById(id) };
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 var ITEMS = [
-  /* 2026-11-20 대표 지시: 가계부 · 돌봄만(이력서 · 스포츠는 12월 19일 종료, Envelope · Business 는 가계부로 묶음) */
+  /* 2026-11-20 대표 지시: 가계부 · 다이어리만(이력서 · 스포츠는 12월 19일 종료, Envelope · Business 는 가계부로 묶음) */
   { key:'svc:asset', grp:'svc', name:'가계부', desc:'가계부 화면 전체(가계부 · 계획 · 매출 · 캘린더 · 주고받은 돈)' },
-  { key:'svc:pet',   grp:'svc', name:'돌봄', desc:'돌봄 화면 전체(반려동물 · 육아)' },
+  { key:'svc:pet',   grp:'svc', name:'다이어리', desc:'다이어리 화면 전체(반려동물 · 육아)' },
   { key:'signup',       grp:'signup', name:'신규 회원가입 받기', desc:'이메일 가입과 구글 가입' }
 ];
 var state = {};

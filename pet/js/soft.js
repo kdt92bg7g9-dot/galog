@@ -308,7 +308,7 @@ window.PetSoft = (function () {
       ['data-act="log-advice"', 'eye', '내 기록 점검', '조언 받기'],
       ['data-act="route" data-v="train"', 'list', '훈련 기록 목록', '훈련별 결과']
     ];
-    const sorted = window.DS_QUICK ? DS_QUICK.order('care.quick.use', L) : L;   /* 가계부 · 돌봄 공통(datasmith-quick.js) */
+    const sorted = window.DS_QUICK ? DS_QUICK.order('care.quick.use', L) : L;   /* 가계부 · 다이어리 공통(datasmith-quick.js) */
     const one = (x) => x[4] ? `<button class="sf-big sf-big-main" data-qu="${esc(x[0])}" ${x[0]} data-rsic="${x[1]}"><span class="sf-ico">${ic(x[1])}</span><span class="sf-bt"><b>${x[2]}</b><small>${x[3]}</small></span></button>` : B(`data-qu="${esc(x[0])}" ` + x[0], x[1], x[2], x[3]);
     return `${window.DS_QUICK ? (DS_QUICK.head2 ? DS_QUICK.head2('care.quick.use', 'sf-qh') : DS_QUICK.head('sf-qh')) : ''}<div class="sf-do" data-ds-new="2026-11-13">${rs}<h3 class="sf-do-t">무엇을 기록하시겠습니까?</h3>
       ${(() => {   /* 2026-11-23 대표 「카테고리별로 정리」 · 「기본값 + 묶음마다 고르기 · 한 줄당 3개 · 묶음마다 색」(가계부와 같이): 묶음 차례 · 자리 고정, 묶음 안에서만 자주 누른 순 */
@@ -425,7 +425,7 @@ window.PetSoft = (function () {
       if (!window.GR || !window.S || !S.pet) return '';
       const alL = (typeof petAllergens === 'function' ? petAllergens() : (S.pet.allergies || [])).filter(a => typeof allergyPct !== 'function' || allergyPct(a) > 0).sort((a, b) => (typeof allergyPct === 'function' ? allergyPct(b) - allergyPct(a) : 0)), al = alL.length, meds = (S.meds || []).filter(m => !m.end || new Date(m.end) >= new Date()).length, vis = (S.visits || []).length, fd = (S.foods || []).length;
       const ws = (S.weights || []).slice().sort((a, b) => (dparse(b.date) - dparse(a.date)))[0];
-      return `<div style="display:flex;flex-direction:column;gap:10px;margin:0 0 14px">${GR.head('건강 · 돌봄')}${GR.tiles([
+      return `<div style="display:flex;flex-direction:column;gap:10px;margin:0 0 14px">${GR.head('건강 · 다이어리')}${GR.tiles([
         { i: 'heart', c: GC.walk, t: '알러지 · 주의 성분', v: al + '개', sub: al ? alL.slice(0, 2).map(a => typeof a === 'string' ? a : (a && (a.name || a.label || a.k)) || '').filter(Boolean).join(' · ') : '등록하면 성분 분석에 반영', attrs: 'data-act="route" data-v="scan"' },
         { i: 'pill', c: 'var(--s-plan,#3F4F86)', t: '약', v: meds + '개', sub: '투약 시각 · 기록', attrs: 'data-act="route" data-v="meds"' },
         { i: 'hosp', c: GC.leaf, t: '병원 기록', v: vis + '건', sub: '진료 · 비용', attrs: 'data-act="route" data-v="visits"' },
@@ -453,7 +453,7 @@ window.PetSoft = (function () {
     try {
       if (typeof S === 'undefined' || !S.pets || !S.pets.length) return '';
       const pets = (typeof visPets === 'function' ? visPets() : S.pets) || [];
-      /* 고르기 줄 단추 모양은 가계부 · 돌봄 공통(datasmith-pickbar.js) */
+      /* 고르기 줄 단추 모양은 가계부 · 다이어리 공통(datasmith-pickbar.js) */
       const bar = window.DS_PICKBAR.html({ itemCls: 'sf-pc', wrap: true, items: pets.map((p) => ({ label: p.name || '', on: p.id === S.activePetId, attrs: `data-act="pet-switch" data-v="${esc(p.id)}"` })).concat(window.DS_PICKBAR.others ? window.DS_PICKBAR.others('pet') : []), add: { cls: 'sf-pc sf-pc-m', attrs: 'data-act="pet-picker"', aria: '프로필 추가 · 관리' } });
       if (!window.DS_PICKBAR.card) return bar;
       /* 모든 화면 같은 프로필 모듈(2026-11-28 대표 「이거 하나만 쓸 거야」) — datasmith-family.js topCard. 다른 반려동물은 이 화면 안에서, 다른 가족은 그 화면으로 */

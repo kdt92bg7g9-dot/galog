@@ -95,7 +95,7 @@ struct GalogVoiceIntent: AppIntent {
 @available(iOS 16.0, *)
 struct GalogWalkIntent: AppIntent {
     static let title: LocalizedStringResource = "산책 기록"
-    static let description = IntentDescription("가록 돌봄의 산책 화면을 엽니다.")
+    static let description = IntentDescription("가록 다이어리의 산책 화면을 엽니다.")
     static let openAppWhenRun: Bool = true
     @MainActor func perform() async throws -> some IntentResult {
         GalogLink.request("walk")

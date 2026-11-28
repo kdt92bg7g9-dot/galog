@@ -97,7 +97,7 @@ h2{font-size:18px;margin:34px 0 6px}.sub{color:var(--mid);font-size:13.5px;line-
 <script src="/datasmith-qa.js?v=1ee2129f99" defer></script>
 <script>
 (function(){
-  var NM={asset:'가계부',pet:'돌봄',cv:'이력서',workout:'스포츠',envelope:'경조사',business:'매출·손익',memo:'메모지',cal:'캘린더',diary:'다이어리',project:'계획서',nav:'바로 가기'};
+  var NM={asset:'가계부',pet:'다이어리',cv:'이력서',workout:'스포츠',envelope:'경조사',business:'매출·손익',memo:'메모지',cal:'캘린더',diary:'다이어리',project:'계획서',nav:'바로 가기'};
   var res=document.getElementById('res'),q=document.getElementById('q'),sent=false;
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function evt(n){try{window.dispatchEvent(new CustomEvent('ds:evt',{detail:{name:n}}))}catch(e){}}

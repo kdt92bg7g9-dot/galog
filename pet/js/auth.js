@@ -361,7 +361,7 @@
       host.innerHTML = `
 <div class="auth auth-setup">
   <section class="auth-panel" style="max-width:720px">
-    <div class="auth-brand" style="margin-bottom:24px"><div class="ko">돌봄</div><div class="en">가록</div></div>
+    <div class="auth-brand" style="margin-bottom:24px"><div class="ko">다이어리</div><div class="en">가록</div></div>
     <h1 style="font-size:26px;line-height:1.35;margin:0 0 10px">서버 연결이 필요합니다</h1>
     <p class="auth-lead" style="color:var(--ink-3);max-width:none">Pet은 계정과 기기 간 동기화에 Supabase를 씁니다. 아래 4단계를 마치면 이메일 인증 가입을 바로 쓸 수 있습니다.</p>
     <ol class="setup-steps">
@@ -422,7 +422,7 @@
         host.innerHTML = `
 <div class="auth">
   <section class="auth-side">
-    <div class="auth-brand"><div class="ko">돌봄</div><div class="en">가록</div></div>
+    <div class="auth-brand"><div class="ko">다이어리</div><div class="en">가록</div></div>
     <h1>한 아이의 하루를<br>한곳에 모읍니다.</h1>
     <p class="auth-lead">급여·산책·접종·몸무게·알러지까지. 기록이 쌓이면 조심할 점을 먼저 알려 드립니다.</p>
     <ul class="auth-list">

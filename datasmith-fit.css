@@ -33,7 +33,7 @@ summary:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none;
 /* 2026-11-23 화면 점검: 반 칸에 놓인 날짜 · 시간 칸이 좁은 화면에서 「오후 6」처럼 잘림 → 좁은 화면에서는 한 줄을 다 씀 */
 @media (max-width:480px){.grid2>.field:has(input[type=datetime-local]),.grid2>label:has(input[type=datetime-local]),.grid2>div:has(>input[type=datetime-local]){grid-column:1/-1}}
 /* 긴 설명은 ? 안으로(2026-11-23 대표 「긴 설명을 ? 안으로」 · 공통 법칙 1): <details class="dsq"><summary aria-label="설명 보기">?</summary><div>설명</div></details>
-   제목 줄 옆에 두면 ? 동그라미만 보이고, 누르면 아래에 설명이 펼쳐집니다. 가계부 · 돌봄 · 육아 공통 */
+   제목 줄 옆에 두면 ? 동그라미만 보이고, 누르면 아래에 설명이 펼쳐집니다. 가계부 · 다이어리 · 육아 공통 */
 details.dsq{display:inline-block;vertical-align:middle}
 details.dsq>summary{list-style:none;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.3px solid var(--u-hair2,rgba(31,27,22,.3));color:var(--u-mid,#6B6359);background:var(--u-surf,#FBF8F2);font:800 12px/1 inherit;cursor:pointer;position:relative;vertical-align:middle}
 details.dsq>summary::-webkit-details-marker{display:none}

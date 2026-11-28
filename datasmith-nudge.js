@@ -10,7 +10,7 @@
   if (window.__dsNudge) return; window.__dsNudge = 1;
   try { if (window.top !== window.self) return; } catch (e) { return; }
   var P = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '');
-  var NAME = { asset: '가계부', pet: '돌봄', cv: '이력서', workout: '스포츠', envelope: '경조사', business: '매출·손익' };
+  var NAME = { asset: '가계부', pet: '다이어리', cv: '이력서', workout: '스포츠', envelope: '경조사', business: '매출·손익' };
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function css(t) { var s = document.createElement('style'); s.textContent = t; document.head.appendChild(s); }

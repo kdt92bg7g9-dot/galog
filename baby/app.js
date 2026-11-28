@@ -1,4 +1,4 @@
-/* 육아(돌봄 안의 두 번째 갈래) — 2026-11-20 대표 지시 「돌봄을 누르면 반려동물이랑 육아를 고를 수 있게」 「엄마들이 가장 필요한 기능」 「예비 엄마도」
+/* 육아(돌봄 안의 두 번째 갈래) — 2026-11-20 대표 지시 「다이어리를 누르면 반려동물이랑 육아를 고를 수 있게」 「엄마들이 가장 필요한 기능」 「예비 엄마도」
    · 기록은 이 기기(IndexedDB)에만 저장합니다 — 서버로 보내지 않습니다(대표 결정 「기기에만 저장으로 먼저」). 처리방침 개정 · 별도 동의 뒤에 함께 쓰기 · 동기화를 켭니다.
    · 아기: 수유(모유 좌/우 타이머 · 분유 · 유축 · 이유식) · 기저귀 · 수면 · 체온 · 투약 · 병원 · 접종 · 성장(키 · 몸무게 · 머리둘레) · 일기(사진)
    · 예비 엄마: 임신 주차 · 몸 상태(체중 · 혈압 · 증상 · 기분) · 진료 기록 · 출산 준비 계획(가계부 계획서로 만듦)
@@ -64,7 +64,7 @@
   function kidbar() {
     var b = $('kidbar');
     b.hidden = !D.kids.length; /* 기록장이 없을 때는 아래 「누구의 기록을 시작하시겠습니까?」가 같은 일을 함 — 빈 줄에 ＋ 만 보이던 것(2026-11-21 점검) */
-    /* 고르기 줄 단추 모양은 가계부 · 돌봄 공통(datasmith-pickbar.js) */
+    /* 고르기 줄 단추 모양은 가계부 · 다이어리 공통(datasmith-pickbar.js) */
     var bar0 = '<div class="spmode" role="group" aria-label="누구의 기록인지">' + DS_PICKBAR.html({ items: D.kids.map(function (x) { return { label: x.name, on: !!(kid() && x.id === kid().id), attrs: 'data-kid="' + esc(x.id) + '"', extra: x.own && x.own !== UID ? '<small style="font-size:11px;opacity:.7;margin-left:4px">함께</small>' : '' }; }).concat(DS_PICKBAR.others ? DS_PICKBAR.others('baby') : []), add: { attrs: 'data-newkid="1"', aria: '아기 · 예비 엄마 더하기', style: 'flex:0 0 52px' } }) + '</div>';
     var k = kid();   /* 2026-11-25 리디자인: 프로필 카드(그림 · 이름 · 소개 · 수정 + 아래 고르기 줄) — 네 탭 같은 자리 */
     if (!k || !DS_PICKBAR.card) { b.innerHTML = bar0; return; }
@@ -259,7 +259,7 @@
   function quickRow(list) {
     var k0 = kid(), scL = window.DS_SC && k0 && k0.kind !== 'preg' ? DS_SC.active(k0.sc) : [];   /* 특별한 돌봄(2026-11-28) — 켠 기록장 · 고른 항목만 */
     if (scL.length && !list.some(function (x) { return x[0] === 'body'; })) list = list.concat(scL.map(function (o) { return ['sc:' + o.k, 'sc', o.n]; }));
-    if (window.DS_QUICK) list = DS_QUICK.order('baby.quick.use', list);   /* 가계부 · 돌봄 공통(datasmith-quick.js) */
+    if (window.DS_QUICK) list = DS_QUICK.order('baby.quick.use', list);   /* 가계부 · 다이어리 공통(datasmith-quick.js) */
     var preg0 = list.some(function (x) { return x[0] === 'body'; });
     return (window.DS_QUICK ? (DS_QUICK.head2 ? DS_QUICK.head2('baby.quick.use' + (preg0 ? '.preg' : '')) : DS_QUICK.head()) : '')
       + (function () {   /* 2026-11-23 대표 「카테고리별로 정리」(가계부 · 반려동물과 같이): 묶음 차례 · 자리는 고정, 묶음 안에서만 자주 누른 순 */
@@ -1285,7 +1285,7 @@
 
   /* ---------- 서비스 바꾸기 ---------- */
   function sheetSvc() {
-    openSheet('어디로 가시겠습니까?', (window.GR && GR.svc ? '<a class="opt gsw-glance" href="/ledger/?go=glance" style="text-decoration:none;color:inherit">' + GR.svc('glance', '오늘', '돌봄 소식 · 할 일 · 건강 수첩', false) + '</a>' : '') + [['/pet/', '돌봄 · 반려동물', '건강 · 산책 · 투약 기록', 'ㄷㅂ', '반려동물'], ['', '돌봄 · 육아', '지금 보고 있는 화면', 'ㄷㅂ', '육아'], ['/ledger/', '가계부', '돌봄 비용 · 수입 · 지출 · 일정', 'ㄱㄱㅂ']].filter(function (x) { return !(x[0] === '/ledger/' && window.DS_WHO && DS_WHO.salimHidden()); }).map(function (x) {
+    openSheet('어디로 가시겠습니까?', (window.GR && GR.svc ? '<a class="opt gsw-glance" href="/ledger/?go=glance" style="text-decoration:none;color:inherit">' + GR.svc('glance', '오늘', '돌봄 소식 · 할 일 · 건강 수첩', false) + '</a>' : '') + [['/pet/', '다이어리 · 반려동물', '건강 · 산책 · 투약 기록', 'ㄷㅇㅇㄹ', '반려동물'], ['', '다이어리 · 육아', '지금 보고 있는 화면', 'ㄷㅇㅇㄹ', '육아'], ['/ledger/', '가계부', '돌봄 비용 · 수입 · 지출 · 일정', 'ㄱㄱㅂ']].filter(function (x) { return !(x[0] === '/ledger/' && window.DS_WHO && DS_WHO.salimHidden()); }).map(function (x) {
       var gk = /ledger/.test(x[0]) ? 'asset' : /pet/.test(x[0]) ? 'pet' : /senior/.test(x[0]) ? 'senior' : 'baby';   /* 2026-11-25 대표 「여기 디자인도 이쁘게」 */
       var inner = window.GR && GR.svc ? GR.svc(gk, x[4] || x[1], x[2], !x[0]) : '<span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16.5px">' + x[1] + '</b><span class="sub">' + x[2] + '</span></span>';
       return x[0] ? '<a class="opt" href="' + x[0] + '" style="text-decoration:none;color:inherit">' + inner + '</a>' : '<div class="opt on">' + inner + '</div>'; }).join('')

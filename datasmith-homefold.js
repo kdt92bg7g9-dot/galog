@@ -121,7 +121,7 @@
       var sv = SV.filter(function (v) { return v.key === x[0]; })[0] || {};
       return '<button type="button" class="pk" data-pick="' + x[0] + '" style="--c:' + (({ pet: '#3C5A73', baby: '#8C4A5E' })[x[0]] || (lt ? sv.light : sv.dark) || '#C3B4F2') + '"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + PIC[x[0]] + '</svg></span><span class="tx"><b>' + x[1] + '<i aria-hidden="true"></i></b><small>' + x[2] + '</small></span><svg class="ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>';
     };
-    /* 2026-11-19 대표 결정: 가계부 · 돌봄만 남기고 이력서 · 스포츠는 30일 뒤(12월 19일) 종료 — 홈에는 둘만 놓고, 종료 예정 서비스는 아래에 접어 둠 */
+    /* 2026-11-19 대표 결정: 가계부 · 다이어리만 남기고 이력서 · 스포츠는 30일 뒤(12월 19일) 종료 — 홈에는 둘만 놓고, 종료 예정 서비스는 아래에 접어 둠 */
     var END = { cv: 1, workout: 1 };
     box.innerHTML = head + PICK.filter(function (x) { return !END[x[0]]; }).map(card).join('')
       + ((Date.now() >= Date.parse('2026-12-19T00:00:00+09:00')) ? '<p class="pk-endp" hidden style="margin:14px 2px 0;font-size:13.5px;line-height:1.6;color:var(--u-mid,#685F56)">이력서와 스포츠는 2026년 12월 19일에 종료했습니다. 기록은 2027년 1월 18일까지 <a href="/account.html#backup-card" style="color:inherit;font-weight:700">내 계정의 통합 백업</a>으로 내려받을 수 있습니다.</p>' : '<details class="pk-end" hidden><summary>종료 예정 서비스</summary><p>이력서와 스포츠는 2026년 12월 19일에 종료합니다. 그때까지 지금처럼 쓸 수 있고, 내 계정의 통합 백업으로 기록을 내려받을 수 있습니다.</p>' + PICK.filter(function (x) { return END[x[0]]; }).map(card).join('') + '</details>');

@@ -12,7 +12,7 @@
   var SVC = /^\/(semteo|ledger)(\/|$)/.test(path) ? 'ledger' : /^\/(pet|care\/pet)(\/|$)/.test(path) ? 'pet' : /^\/(baby|care\/baby)(\/|$)/.test(path) ? 'baby' : /^\/(senior|care\/senior)(\/|$)/.test(path) ? 'senior' : '';
   var GUEST = !SVC && /^\/account(\.html)?$/.test(path);   /* 내 계정 화면: 가이드에서 「백업」 등으로 왔을 때 돌아가기 단추만 */
   if (!SVC && !GUEST) return;
-  var NAME = { ledger: '가계부', pet: '돌봄 · 반려동물', baby: '돌봄 · 육아', senior: '돌봄 · 어르신' };
+  var NAME = { ledger: '가계부', pet: '다이어리 · 반려동물', baby: '다이어리 · 육아', senior: '돌봄 · 어르신' };
   var PAGE = { ledger: '/ledger/', pet: '/pet/', baby: '/baby/', senior: '/senior/' };
   var DATA = window.DS_HELP_DATA = window.DS_HELP_DATA || {};
   var RET = 'ds.help.ret', PEND = 'ds.help.pend';
