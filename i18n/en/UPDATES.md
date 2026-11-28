@@ -1,3 +1,6 @@
+## v3.54.22 — A refreshed welcome page (2026-11-29)
+
+- The top of the welcome page now shows three phone screens and puts to-dos, insights, stats and reminders first.
 ## v3.54.21 — Special care is no longer offered (2026-11-29)
 
 - The "Special care" setting and record buttons in baby record books are closed. Records you already made stay on this device, and you can still view and edit them in the list.

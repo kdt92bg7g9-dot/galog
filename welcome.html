@@ -6,11 +6,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="google-adsense-account" content="ca-pub-5981177792420710">
 <title>가록 — 함께 쓰는 우리 집 다이어리</title>
-<meta name="description" content="가계부부터 반려동물과 아이의 하루까지, 가족과 함께 쓰는 우리 집 다이어리 가록입니다.">
+<meta name="description" content="알아서 챙겨 주는 가계부 · 다이어리 가록입니다. 해야 할 일부터 돌봄 · 살림 기록까지 분석 · 통계 · 알림으로 정리해 드립니다.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="가록">
 <meta property="og:title" content="가록 — 함께 쓰는 우리 집 다이어리">
-<meta property="og:description" content="가계부부터 반려동물과 아이의 하루까지, 가족과 함께 쓰는 우리 집 다이어리 가록입니다.">
+<meta property="og:description" content="알아서 챙겨 주는 가계부 · 다이어리 가록입니다. 해야 할 일부터 돌봄 · 살림 기록까지 분석 · 통계 · 알림으로 정리해 드립니다.">
 <meta property="og:image" content="/og.png">
 <meta name="theme-color" content="#F3EEE3">
 <link rel="icon" href="/favicon.ico?v=7e1ca8c212">
@@ -28,8 +28,51 @@ a{color:#1F1B16;text-decoration:none}a:hover{color:#A8432F}
 .ic{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex:none}
 .chip{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:999px;background:#EEE7DA;font-size:13px;color:#4A433A}
 .mono{font-variant-numeric:tabular-nums}
-@media (max-width:760px){.sec{padding:64px 0}.h2{font-size:28px}.wrap{padding:0 20px}.hide-m{display:none !important}.hero-h{font-size:36px !important}}
+@media (max-width:760px){.sec{padding:64px 0}.h2{font-size:28px}.wrap{padding:0 20px}.hide-m{display:none !important}}
 [data-store][aria-disabled="true"]{opacity:.5;pointer-events:none}
+/* 첫 화면 — 2026-11-29 대표 「welcome 반영해」(시안 welcome 첫 화면 · 휴대폰 세 대) */
+.hero{padding:56px 0 88px;background:radial-gradient(1100px 600px at 78% 55%,#EADFCB 0%,#F3EEE3 62%)}
+.hero-g{display:grid;grid-template-columns:minmax(0,480px) minmax(0,1fr);gap:24px;align-items:center}
+.hero-t{display:flex;flex-direction:column;gap:22px;min-width:0}
+.hero-eb{align-self:flex-start;display:inline-flex;align-items:center;height:36px;padding:0 16px;border-radius:999px;background:#A8432F;color:#fff;font-size:14px;font-weight:800;letter-spacing:-.01em}
+.hero-h{font-size:52px;line-height:1.22;font-weight:800;letter-spacing:-.045em;margin:0}
+.hero-l{font-size:18px;line-height:1.7}
+.hf{display:flex;gap:10px}.hf>div{flex:1;min-width:0;background:#FBF8F2;border:1px solid rgba(31,27,22,.10);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.hf span{width:34px;height:34px;border-radius:10px;background:#A8432F;display:flex;align-items:center;justify-content:center}.hf b{font-size:15px}.hf small{font-size:12.5px;color:#6B6358;line-height:1.45}
+.hc{display:flex;gap:8px;flex-wrap:wrap}.hc span{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;background:#FBF8F2;border:1px solid rgba(31,27,22,.10);font-size:13px;font-weight:700}.hc i{width:8px;height:8px;border-radius:50%}
+.hero-p{min-width:0;display:flex;justify-content:center}
+.trio-wrap{position:relative;width:100%;max-width:760px;aspect-ratio:760/700;margin:0 auto;overflow:visible}
+.trio{position:absolute;left:0;top:0;width:760px;height:700px;transform-origin:top left;transform:scale(var(--ts,1))}
+.trio-l,.trio-r{position:absolute;top:70px;opacity:.97}.trio-l{left:0;transform:scale(.86) rotate(-6deg);transform-origin:top left}.trio-r{right:0;transform:scale(.86) rotate(6deg);transform-origin:top right}
+.trio-c{position:absolute;left:50%;top:0;transform:translateX(-50%);z-index:2}
+.pw{width:300px;height:620px;border-radius:46px;background:#1F1B16;padding:10px;box-sizing:border-box;box-shadow:0 30px 60px rgba(31,27,22,.18),0 6px 16px rgba(31,27,22,.10)}
+.pw-in{position:relative;width:100%;height:100%;border-radius:37px;overflow:hidden;background:#F3EEE3;color:#1F1B16}
+.pw-notch{height:30px;display:flex;justify-content:center;align-items:center}.pw-notch span{width:84px;height:22px;border-radius:12px;background:#1F1B16}
+.pw-body{padding:0 14px;display:flex;flex-direction:column;gap:10px}
+.pw-h{display:flex;align-items:center;gap:8px;height:40px}.pw-h b{font-size:17px;letter-spacing:-.03em}
+.pw-m{width:28px;height:28px;border-radius:8px;background:#A8432F;color:#F3EEE3;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:16px}
+.pw-o{width:32px;height:32px;border-radius:50%;border:1px solid rgba(31,27,22,.10);background:#FBF8F2;box-sizing:border-box}.pw-me{width:32px;height:32px;border-radius:50%;background:#1F1B16;color:#F3EEE3;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.pw-s{font-size:11.5px;color:#6B6358;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pw-av{width:44px;height:44px;border-radius:50%;color:#fff;font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;flex:none}
+.pw-g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pw-g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pw-g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pw-c{background:#FBF8F2;border-radius:18px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:4px}.pw-c .pw-s{font-size:11px}.pw-c b{font-size:14.5px;letter-spacing:-.02em}
+.pw-t{background:#FBF8F2;border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}.pw-t b{letter-spacing:-.03em;white-space:nowrap}.pw-t small{font-size:12px;font-weight:700;margin-left:2px}
+.pw-todo{background:#A8432F;border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:10px;color:#fff}
+.pw-td{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.16);border-radius:14px;padding:9px 10px}.pw-td.d{background:rgba(255,255,255,.10);opacity:.62}.pw-td.d .pw-tt{text-decoration:line-through}
+.pw-ck{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid #fff;box-sizing:border-box;display:flex;align-items:center;justify-content:center}.pw-td.d .pw-ck{background:#fff}
+.pw-td i{width:7px;height:7px;border-radius:50%;box-shadow:0 0 0 2px #fff;flex:none}.pw-tt{font-size:13px;font-weight:700;flex:1}
+.pw-pro{background:#FBF8F2;border-radius:22px;padding:14px;display:flex;align-items:center;gap:12px}
+.pw-bb{background:#FBF8F2;border-radius:18px;padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:6px}.pw-bb span{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center}.pw-bb b{font-size:11.5px}
+.pw-list{background:#FBF8F2;border-radius:20px;padding:6px 14px 4px;display:flex;flex-direction:column;gap:8px}
+.pw-tl{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid rgba(31,27,22,.10)}.pw-tl i{width:8px;height:8px;border-radius:50%;flex:none}.pw-tl b{font-size:13px;flex:1}.pw-tl>span:last-child{font-size:12px}
+.pw-list>.pw-tl:first-child{border-top:0}
+.pw-bars{display:flex;gap:6px;align-items:flex-end;height:64px}.pw-bars span{flex:1;border-radius:6px 6px 2px 2px}
+.pw-bar{position:absolute;left:0;right:0;bottom:0;height:68px;padding:10px 6px 0;box-sizing:border-box;background:#FBF8F2;border-top:1px solid rgba(31,27,22,.10);display:flex;align-items:flex-start}
+.pw-bar>span{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px}
+.pw-plus i{width:44px;height:44px;margin-top:-14px;border-radius:50%;background:#A8432F;color:#fff;font-style:normal;font-size:26px;font-weight:500;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(168,67,47,.32)}
+@media (max-width:1000px){.hero-g{grid-template-columns:minmax(0,1fr)}.hero-t{max-width:560px}}
+@media (max-width:760px){.hero{padding:32px 0 56px}.hero-h{font-size:34px !important}.hero-l{font-size:16px}.hero-eb{height:32px;font-size:13px}.hf{gap:8px}.hf>div{padding:12px 10px}.hf span{width:30px;height:30px}.hf small{font-size:11.5px}.hero-g{gap:8px}}
+
 </style>
 <!-- BETA-REMOVABLE: 베타 표시(정식 오픈 때 이 줄 삭제 — docs/BETA-REMOVAL.md) --><script id="ds-beta-js" src="/datasmith-beta.js?v=4cbdc22ca4" defer></script>
 <script>/* 공개 화면 광고(Google AdSense 자동 광고) — 처리방침 12월 16일판 제9조: 2026-12-19 부터 로그인 전 공개 화면에만, 앱 안에서는 불러오지 않음(앱은 datasmith-ads.js 의 AdMob) */
@@ -48,62 +91,32 @@ a{color:#1F1B16;text-decoration:none}a:hover{color:#A8432F}
 <header style="position:relative;z-index:2;border-bottom:1px solid #E4DCCD;background:#F3EEE3">
 <div class="wrap" style="display:flex;align-items:center;justify-content:space-between;height:72px;gap:16px">
 <a href="#top" style="display:flex;align-items:center;gap:10px" aria-label="가록 홈">
-<img src="/icon-192.png" alt="" width="36" height="36" style="width:36px;height:36px;border-radius:10px;display:block">
+<img src="/icon-192.png?v=26b47c79b7" alt="" width="36" height="36" style="width:36px;height:36px;border-radius:10px;display:block">
 <span style="font-size:21px;font-weight:800;letter-spacing:-.04em">가록</span>
 </a>
 <nav class="hide-m" style="display:flex;gap:32px;font-size:15px;font-weight:500">
-<a href="#care">가계부 · 다이어리</a><a href="#oneline">한 줄 기록</a><a href="#family">함께 쓰기</a><a href="#trust">기록 보호</a>
+<a href="#care">가계부 · 다이어리</a><a href="#smart">해야 할 일 · 통계</a><a href="#family">함께 쓰기</a><a href="#trust">기록 보호</a>
 </nav>
 <a href="/login.html" data-cta class="go" style="height:44px;padding:0 20px;border-radius:999px;background:#1F1B16;color:#FBF8F2;font-size:15px;font-weight:700;display:flex;align-items:center">가록 시작하기</a>
 </div>
 </header>
 
-<section id="top" style="padding:72px 0 88px">
-<div class="wrap" style="display:flex;flex-wrap:wrap;align-items:center;gap:56px">
-<div style="flex:1 1 440px;min-width:0">
-<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px">
-<span class="chip" style="background:#F0E2DB;color:#A8432F">가계부</span>
-<span class="chip" style="background:#E3E7EE;color:#43546E">반려동물</span>
-<span class="chip" style="background:#F0E4EC;color:#7E4C6C">영유아</span>
-</div>
-<h1 class="hero-h" style="font-size:56px;line-height:1.2;font-weight:800;letter-spacing:-.04em;margin:0 0 22px">함께 쓰는<br><span style="color:#A8432F">우리 집 다이어리</span></h1>
-<p class="lead" style="font-size:19px;margin-bottom:36px">가계부부터 반려동물과 아이의 하루까지.<br>가족과 함께 한 줄로 기록합니다.</p>
+<section id="top" class="hero">
+<div class="wrap hero-g">
+<div class="hero-t">
+<span class="hero-eb">알아서 챙겨 주는 가계부 · 다이어리</span>
+<h1 class="hero-h">가족을 돌보는 하루,<br>한곳에 기록합니다.</h1>
+<p class="lead hero-l">해야 할 일부터 돌봄 · 살림 기록까지,<br>분석 · 통계 · 알림으로 정리해 드립니다.</p>
 <div style="display:flex;flex-wrap:wrap;gap:12px">
 <a href="/login.html" data-cta style="height:56px;padding:0 28px;border-radius:999px;background:#A8432F;color:#FBF8F2;font-size:17px;font-weight:700;display:flex;align-items:center">가록 시작하기</a>
 <a href="https://apps.apple.com/kr/app/%EA%B0%80%EB%A1%9D/id6838152404" data-store="ios" target="_blank" rel="noopener" style="height:56px;padding:0 24px;border-radius:999px;border:1.5px solid #1F1B16;font-size:16px;font-weight:700;display:flex;align-items:center;gap:10px">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F1B16" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>App Store에서 받기</a>
 </div>
-<p style="font-size:13px;color:#8A8175;margin:18px 0 0">웹(galog.kr)과 iPhone 앱에서 쓸 수 있습니다.</p>
+<div class="hf"><div><span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19l5-6 4 3 7-9"/></svg></span><b>분석</b><small>기록 사이의 흐름</small></div><div><span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></span><b>통계</b><small>지출 · 돌봄 추이</small></div><div><span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg></span><b>알림</b><small>챙길 일정 · 기록</small></div></div>
+<div class="hc"><span><i style="background:#A8432F"></i>가계부</span><span><i style="background:#43546E"></i>반려동물</span><span><i style="background:#8A5A7A"></i>영유아</span><span><i style="background:#7A6A9E"></i>임산부</span></div>
+<p style="font-size:13px;color:#8A8175;margin:0">웹(galog.kr)과 iPhone 앱에서 쓸 수 있습니다.</p>
 </div>
-
-<div style="flex:0 1 360px;display:flex;justify-content:center;min-width:0">
-<div style="width:340px;max-width:100%;border-radius:44px;background:#1F1B16;padding:10px;box-shadow:0 30px 60px rgba(31,27,22,.18)">
-<div style="border-radius:36px;background:#F3EEE3;overflow:hidden;display:flex;flex-direction:column">
-<div style="padding:22px 18px 10px;display:flex;align-items:center;justify-content:space-between">
-<span style="font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-size:20px">家 <span style="color:#8A8175">|</span> <b style="font-family:'Pretendard Variable',Pretendard,system-ui,sans-serif;font-size:17px">가계부</b><b style="color:#A8432F">.</b></span>
-<span style="display:flex;gap:8px"><span style="width:28px;height:28px;border-radius:50%;background:#E4DCCD"></span><span style="width:28px;height:28px;border-radius:50%;background:#1F1B16"></span></span>
-</div>
-<div style="display:flex;gap:8px;padding:4px 18px 12px">
-<div style="flex:1;background:#FBF8F2;border-radius:16px;padding:10px 8px;text-align:center"><div style="width:34px;height:34px;border-radius:50%;background:#43546E;margin:0 auto 6px"></div><div style="font-size:11px;color:#6B6358">(예시) 콩이</div><div class="mono" style="font-size:14px;font-weight:800">42분</div></div>
-<div style="flex:1;background:#FBF8F2;border-radius:16px;padding:10px 8px;text-align:center"><div style="width:34px;height:34px;border-radius:50%;background:#8A5A7A;margin:0 auto 6px"></div><div style="font-size:11px;color:#6B6358">(예시) 봄이</div><div class="mono" style="font-size:14px;font-weight:800">수유 6회</div></div>
-<div style="flex:1;background:#FBF8F2;border-radius:16px;padding:10px 8px;text-align:center"><div style="width:34px;height:34px;border-radius:50%;background:#5E7A4C;margin:0 auto 6px"></div><div style="font-size:11px;color:#6B6358">(예시) 하루</div><div class="mono" style="font-size:14px;font-weight:800">밥 2/2</div></div>
-</div>
-<div style="margin:0 18px 12px;background:#A8432F;border-radius:20px;padding:14px;color:#FBF8F2">
-<div style="font-size:12px;opacity:.85;margin-bottom:8px">한 줄 기록</div>
-<div style="display:flex;gap:8px;align-items:center"><div style="flex:1;height:38px;border-radius:12px;background:rgba(251,248,242,.16);display:flex;align-items:center;padding:0 12px;font-size:13px">콩이 산책 30분</div><span style="width:38px;height:38px;border-radius:50%;background:#FBF8F2;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A8432F" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></span></div>
-</div>
-<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 18px 14px">
-<div style="background:#FBF8F2;border-radius:16px;padding:12px"><div style="font-size:11px;color:#6B6358">해야 할 일</div><div class="mono" style="font-size:22px;font-weight:800">3<span style="font-size:12px;font-weight:500"> 건</span></div></div>
-<div style="background:#FBF8F2;border-radius:16px;padding:12px"><div style="font-size:11px;color:#6B6358">다가오는 일</div><div class="mono" style="font-size:22px;font-weight:800">D-3</div></div>
-<div style="background:#FBF8F2;border-radius:16px;padding:12px"><div style="font-size:11px;color:#6B6358">건강 수첩</div><div class="mono" style="font-size:22px;font-weight:800">2<span style="font-size:12px;font-weight:500"> 건</span></div></div>
-<div style="background:#FBF8F2;border-radius:16px;padding:12px"><div style="font-size:11px;color:#6B6358">지출 · 이번 달</div><div class="mono" style="font-size:18px;font-weight:800;color:#A8432F">₩85,000</div></div>
-</div>
-<div style="display:flex;border-top:1px solid #E4DCCD;background:#FBF8F2;padding:10px 6px 16px;font-size:11px;text-align:center">
-<div style="flex:1;color:#A8432F;font-weight:700"><div style="width:6px;height:6px;border-radius:50%;background:#A8432F;margin:0 auto 5px"></div>대시보드</div><div style="flex:1;color:#8A8175"><div style="height:11px"></div>기록</div><div style="flex:1;color:#8A8175"><div style="height:11px"></div>통계</div><div style="flex:1;color:#8A8175"><div style="height:11px"></div>설정</div>
-</div>
-</div>
-</div>
-</div>
+<div class="hero-p"><div class="trio-wrap" aria-hidden="true"><div class="trio"><div class="trio-l"><div class="pw"><div class="pw-in"><div class="pw-notch"><span></span></div><div class="pw-body"><div class="pw-h"><span class="pw-m">家</span><b>가록</b><span style="flex:1"></span><span class="pw-o"></span><span class="pw-me">나</span></div><div class="pw-pro"><span class="pw-av" style="background:#43546E">콩</span><div style="flex:1;min-width:0"><b style="font-size:16px">(예시) 콩이</b><div class="pw-s">강아지 · 오늘 기록 4건</div></div><div style="position:relative"><svg width="74" height="74" viewBox="0 0 74 74" aria-hidden="true"><circle cx="37" cy="37" r="30" fill="none" stroke="rgba(31,27,22,.10)" stroke-width="8"/><circle cx="37" cy="37" r="30" fill="none" stroke="#43546E" stroke-width="8" stroke-linecap="round" stroke-dasharray="131.9 188.5" transform="rotate(-90 37 37)"/></svg><b class="mono" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:#43546E">42분</b></div></div><div class="pw-g4"><div class="pw-bb"><span style="background:#43546E"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16a8 8 0 0 1-16 0zM8 7c0-1 1-2 1-3M12 7c0-1 1-2 1-3M16 7c0-1 1-2 1-3"/></svg></span><b>밥</b></div><div class="pw-bb"><span style="background:#A8432F"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4a2 2 0 1 0 0-.1M10 21l2-6 3 3v3M7 12l3-3 3 1 2 3"/></svg></span><b>산책</b></div><div class="pw-bb"><span style="background:#8A5A7A"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 3.5l10 10a4 4 0 0 1-5.7 5.7l-10-10a4 4 0 0 1 5.7-5.7zM7.5 9.5l6 6"/></svg></span><b>약</b></div><div class="pw-bb"><span style="background:#8A6A2A"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg></span><b>배변</b></div></div><div class="pw-list"><b style="font-size:13px;display:block;padding:6px 0">오늘 기록</b><div class="pw-tl"><i style="background:#43546E"></i><span class="mono pw-s" style="width:38px">08:10</span><b>밥</b><span class="pw-s">40g</span></div><div class="pw-tl"><i style="background:#A8432F"></i><span class="mono pw-s" style="width:38px">09:30</span><b>산책</b><span class="pw-s">42분</span></div><div class="pw-tl"><i style="background:#8A5A7A"></i><span class="mono pw-s" style="width:38px">12:00</span><b>약</b><span class="pw-s">1회</span></div><div class="pw-tl"><i style="background:#8A6A2A"></i><span class="mono pw-s" style="width:38px">13:20</span><b>배변</b><span class="pw-s">보통</span></div></div></div><div class="pw-bar"><span style="color:#9A9187;font-weight:600"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#9A9187" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/></svg>대시보드</span><span style="color:#A8432F;font-weight:800"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#A8432F" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h10"/></svg>기록</span><span class="pw-plus"><i>+</i></span><span style="color:#9A9187;font-weight:600"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#9A9187" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>통계</span><span style="color:#9A9187;font-weight:600"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#9A9187" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12h2M3 12h2M12 3v2M12 19v2M17 7l1.4-1.4M5.6 18.4 7 17M17 17l1.4 1.4M5.6 5.6 7 7"/></svg>설정</span></div></div></div></div><div class="trio-r"><div class="pw"><div class="pw-in"><div class="pw-notch"><span></span></div><div class="pw-body"><div class="pw-h"><span class="pw-m">家</span><b>가록</b><span style="flex:1"></span><span class="pw-o"></span><span class="pw-me">나</span></div><div class="pw-pro"><span class="pw-av" style="background:#8A5A7A">봄</span><div style="flex:1"><b style="font-size:16px">(예시) 봄이</b><div class="pw-s">생후 128일 · 오늘 기록 9건</div></div></div><div class="pw-g2"><div class="pw-t"><span class="pw-s" style="font-weight:600">수유</span><b class="mono" style="font-size:24px;color:#8A5A7A">6<small>회</small></b><span class="pw-s">마지막 2시간 전</span></div><div class="pw-t"><span class="pw-s" style="font-weight:600">수면</span><b class="mono" style="font-size:24px;color:#8A5A7A">11.5<small>시간</small></b><span class="pw-s">낮잠 3회</span></div></div><div class="pw-list" style="padding:12px 14px"><div style="display:flex;justify-content:space-between"><b style="font-size:13px">7일 수유량</b><span class="pw-s">ml</span></div><div class="pw-bars"><span style="background:rgba(138,90,122,.28);height:34px"></span><span style="background:rgba(138,90,122,.28);height:48px"></span><span style="background:rgba(138,90,122,.28);height:40px"></span><span style="background:rgba(138,90,122,.28);height:56px"></span><span style="background:rgba(138,90,122,.28);height:44px"></span><span style="background:rgba(138,90,122,.28);height:60px"></span><span style="background:#8A5A7A;height:52px"></span></div><div class="pw-s" style="display:flex;justify-content:space-between;font-size:10.5px"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span><span>일</span></div></div><div class="pw-list"><div class="pw-tl"><i style="background:#8A5A7A"></i><span class="mono pw-s" style="width:38px">14:10</span><b>분유</b><span class="pw-s">160ml</span></div><div class="pw-tl"><i style="background:#8A5A7A"></i><span class="mono pw-s" style="width:38px">12:40</span><b>기저귀</b><span class="pw-s">소변</span></div></div></div><div class="pw-bar"><span style="color:#9A9187;font-weight:600"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#9A9187" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/></svg>대시보드</span><span style="color:#9A9187;font-weight:600"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#9A9187" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h10"/></svg>기록</span><span class="pw-plus"><i>+</i></span><span style="color:#A8432F;font-weight:800"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#A8432F" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>통계</span><span style="color:#9A9187;font-weight:600"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#9A9187" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12h2M3 12h2M12 3v2M12 19v2M17 7l1.4-1.4M5.6 18.4 7 17M17 17l1.4 1.4M5.6 5.6 7 7"/></svg>설정</span></div></div></div></div><div class="trio-c"><div class="pw"><div class="pw-in"><div class="pw-notch"><span></span></div><div class="pw-body"><div class="pw-h"><span class="pw-m">家</span><b>가록</b><span style="flex:1"></span><span class="pw-o"></span><span class="pw-me">나</span></div><div class="pw-g3"><div class="pw-c"><span class="pw-av" style="background:#43546E">콩</span><span class="pw-s">(예시) 콩이</span><b class="mono">42분</b></div><div class="pw-c"><span class="pw-av" style="background:#8A5A7A">봄</span><span class="pw-s">(예시) 봄이</span><b class="mono">수유 6회</b></div><div class="pw-c"><span class="pw-av" style="background:#8A6A2A">보</span><span class="pw-s">(예시) 보리</span><b class="mono">밥 2/2</b></div></div><div class="pw-todo"><div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:12.5px;font-weight:700;opacity:.85">해야 할 일</span><span style="flex:1"></span><b class="mono" style="font-size:26px;letter-spacing:-.03em">1<small style="font-size:14px;opacity:.7"> / 3</small></b></div><div class="pw-td d"><span class="pw-ck"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#A8432F" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span><i style="background:#43546E"></i><span class="pw-tt">콩이 아침 밥</span><span class="mono" style="font-size:11px;opacity:.85">08:00</span></div><div class="pw-td"><span class="pw-ck"></span><i style="background:#43546E"></i><span class="pw-tt">콩이 저녁 약</span><span class="mono" style="font-size:11px;opacity:.85">19:00</span></div><div class="pw-td"><span class="pw-ck"></span><i style="background:#A8432F"></i><span class="pw-tt">관리비 납부</span><span class="mono" style="font-size:11px;opacity:.85">25일</span></div></div><div class="pw-g2"><div class="pw-t"><span class="pw-s" style="font-weight:600">다가오는 일</span><b class="mono" style="font-size:24px;color:#1F1B16">D-3</b></div><div class="pw-t"><span class="pw-s" style="font-weight:600">지출 · 이번 달</span><b class="mono" style="font-size:19px;color:#A8432F">₩85,000</b></div></div></div><div class="pw-bar"><span style="color:#A8432F;font-weight:800"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#A8432F" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/></svg>대시보드</span><span style="color:#9A9187;font-weight:600"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#9A9187" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h10"/></svg>기록</span><span class="pw-plus"><i>+</i></span><span style="color:#9A9187;font-weight:600"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#9A9187" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>통계</span><span style="color:#9A9187;font-weight:600"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#9A9187" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12h2M3 12h2M12 3v2M12 19v2M17 7l1.4-1.4M5.6 18.4 7 17M17 17l1.4 1.4M5.6 5.6 7 7"/></svg>설정</span></div></div></div></div></div></div></div>
 </div>
 </section>
 
@@ -111,7 +124,7 @@ a{color:#1F1B16;text-decoration:none}a:hover{color:#A8432F}
 <div class="wrap">
 <p class="eb">가계부 · 다이어리</p>
 <h2 class="h2">돈과 하루의 기록이<br>우리 가족의 하루로 이어집니다</h2>
-<p class="lead" style="margin-bottom:44px">꼭 필요한 기록만 큰 단추로 모았습니다.</p>
+<p class="lead" style="margin-bottom:44px">자주 쓰는 기록은 큰 단추 하나로 시작합니다.</p>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
 <div class="card" style="padding:26px;background:#F3EEE3">
 <div class="ic" style="background:#A8432F;margin-bottom:18px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg></div>
@@ -134,43 +147,32 @@ a{color:#1F1B16;text-decoration:none}a:hover{color:#A8432F}
 <div class="card" style="padding:26px;background:#F3EEE3">
 <div class="ic" style="background:#7A6A9E;margin-bottom:18px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="2"/><path d="M12 7.5c-2 0-3 1.6-3 3.6V21"/><path d="M12 7.5c1.8 0 3 1.8 4.4 4.2a3 3 0 01-2.6 4.6H12"/></svg></div>
 <h3 style="font-size:21px;margin:0 0 6px">임산부</h3>
-<p style="font-size:14px;color:#6B6358;margin:0 0 18px;line-height:1.55">임신 주차와 몸 상태를 기록하고, 출산 뒤 육아로 그대로 잇습니다.</p>
+<p style="font-size:14px;color:#6B6358;margin:0 0 18px;line-height:1.55">임신 주차와 몸 상태를 기록하고, 출산 뒤 영유아 기록으로 그대로 잇습니다.</p>
 <div style="display:flex;flex-wrap:wrap;gap:6px"><span class="chip">임신 주차</span><span class="chip">몸 상태</span><span class="chip">진료</span><span class="chip">일기 · 수첩</span></div>
 </div>
 </div>
 </div>
 </section>
 
-<section id="oneline" class="sec">
+<section id="smart" class="sec">
 <div class="wrap" style="display:flex;flex-wrap:wrap;gap:56px;align-items:center">
 <div style="flex:1 1 400px;min-width:0">
-<p class="eb">한 줄 기록 · 말로 기록</p>
-<h2 class="h2">메뉴를 찾지 않아도<br>말 한마디면 됩니다</h2>
-<p class="lead" style="margin-bottom:28px">쓰거나 말하면 가록이 알맞은 칸을 채웁니다.<br>등록은 확인하신 뒤에만 합니다.</p>
+<p class="eb">해야 할 일 · 통계</p>
+<h2 class="h2">챙길 일은 먼저 보여 드리고,<br>쌓인 기록은 그래프로 정리합니다</h2>
+<p class="lead" style="margin-bottom:28px">따로 계산하지 않으셔도 됩니다.<br>기록이 쌓이는 대로 가록이 정리해 드립니다.</p>
 <div style="display:flex;flex-direction:column;gap:12px">
-<div style="display:flex;gap:14px;align-items:center"><span class="ic" style="background:#F0E2DB;width:40px;height:40px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A8432F" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></span><span style="font-size:16px">음성으로 기록 · 수정 · 삭제</span></div>
-<div style="display:flex;gap:14px;align-items:center"><span class="ic" style="background:#F0E2DB;width:40px;height:40px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A8432F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 108-8"/><path d="M4 4v5h5"/></svg></span><span style="font-size:16px">최근에 입력한 값을 미리 채움</span></div>
-<div style="display:flex;gap:14px;align-items:center"><span class="ic" style="background:#F0E2DB;width:40px;height:40px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A8432F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg></span><span style="font-size:16px">등록 전에 읽은 내용을 한 번 확인</span></div>
+<div style="display:flex;gap:14px;align-items:center"><span class="ic" style="background:#F0E2DB;width:40px;height:40px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A8432F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg></span><span style="font-size:16px">밥 · 약 · 납부처럼 반복되는 일을 체크</span></div>
+<div style="display:flex;gap:14px;align-items:center"><span class="ic" style="background:#F0E2DB;width:40px;height:40px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A8432F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v13H4zM8 3v4M16 3v4M4 11h16"/></svg></span><span style="font-size:16px">다가오는 일정을 D-day로 표시</span></div>
+<div style="display:flex;gap:14px;align-items:center"><span class="ic" style="background:#F0E2DB;width:40px;height:40px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A8432F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></span><span style="font-size:16px">분류별 지출과 돌봄 기록의 추이</span></div>
 </div>
 </div>
-<div style="flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:14px">
-<div class="card" style="padding:18px 20px;display:flex;align-items:center;gap:14px">
-<span style="width:48px;height:48px;border-radius:50%;background:#A8432F;display:flex;align-items:center;justify-content:center;flex:none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FBF8F2" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></span>
-<div><div style="font-size:12px;color:#8A8175">듣는 중</div><div style="font-size:18px;font-weight:700">「콩이 산책 30분 기록해 줘」</div></div>
-</div>
-<div class="card" style="padding:24px">
-<div style="font-size:14px;color:#6B6358;margin-bottom:14px">다음과 같이 읽었습니다</div>
-<div style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px">
-<div style="display:flex;justify-content:space-between;font-size:15px"><span style="color:#6B6358">대상</span><b>(예시) 콩이 · 반려동물</b></div>
-<div style="display:flex;justify-content:space-between;font-size:15px"><span style="color:#6B6358">기록</span><b>산책</b></div>
-<div style="display:flex;justify-content:space-between;font-size:15px"><span style="color:#6B6358">시간</span><b class="mono">30분</b></div>
-</div>
-<div style="font-size:16px;font-weight:700;margin-bottom:16px">등록하시겠습니까?</div>
-<div style="display:flex;gap:10px">
-<button type="button" style="flex:1;height:50px;border-radius:14px;border:1px solid #D8CFBF;background:#FBF8F2;font:inherit;font-size:16px;font-weight:700;color:#1F1B16">취소</button>
-<button type="button" style="flex:1;height:50px;border-radius:14px;border:0;background:#1F1B16;font:inherit;font-size:16px;font-weight:700;color:#FBF8F2">등록</button>
-</div>
-<div style="font-size:12px;color:#8A8175;margin-top:12px;text-align:center">「등록」 또는 「취소」라고 말씀하셔도 됩니다</div>
+<div class="card" style="flex:1 1 420px;min-width:0;padding:26px;display:flex;flex-direction:column;gap:18px">
+<div style="display:flex;align-items:baseline;gap:10px"><span style="font-size:15px;font-weight:700">이번 달 지출</span><span style="flex:1"></span><b class="mono" style="font-size:28px;letter-spacing:-.03em;color:#A8432F">₩1,240,000</b></div>
+<div style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;align-items:center;gap:12px"><span style="width:64px;font-size:14px;color:#6B6358">식비</span><span style="flex:1;height:10px;border-radius:5px;background:#EEE7DA;overflow:hidden"><span class="bar" style="display:block;height:100%;width:42%;border-radius:5px;background:#A8432F"></span></span><b class="mono" style="width:40px;text-align:right;font-size:14px">42%</b></div><div style="display:flex;align-items:center;gap:12px"><span style="width:64px;font-size:14px;color:#6B6358">반려동물</span><span style="flex:1;height:10px;border-radius:5px;background:#EEE7DA;overflow:hidden"><span class="bar" style="display:block;height:100%;width:24%;border-radius:5px;background:#43546E"></span></span><b class="mono" style="width:40px;text-align:right;font-size:14px">24%</b></div><div style="display:flex;align-items:center;gap:12px"><span style="width:64px;font-size:14px;color:#6B6358">영유아</span><span style="flex:1;height:10px;border-radius:5px;background:#EEE7DA;overflow:hidden"><span class="bar" style="display:block;height:100%;width:18%;border-radius:5px;background:#8A5A7A"></span></span><b class="mono" style="width:40px;text-align:right;font-size:14px">18%</b></div><div style="display:flex;align-items:center;gap:12px"><span style="width:64px;font-size:14px;color:#6B6358">생활</span><span style="flex:1;height:10px;border-radius:5px;background:#EEE7DA;overflow:hidden"><span class="bar" style="display:block;height:100%;width:16%;border-radius:5px;background:#8A8175"></span></span><b class="mono" style="width:40px;text-align:right;font-size:14px">16%</b></div></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-top:1px solid #E4DCCD;padding-top:18px">
+<div style="background:#F3EEE3;border-radius:14px;padding:12px;text-align:center"><div class="mono" style="font-size:20px;font-weight:800">2<small style="font-size:12px;font-weight:500"> / 5</small></div><div style="font-size:12px;color:#6B6358">해야 할 일</div></div>
+<div style="background:#F3EEE3;border-radius:14px;padding:12px;text-align:center"><div class="mono" style="font-size:20px;font-weight:800">D-3</div><div style="font-size:12px;color:#6B6358">다가오는 일</div></div>
+<div style="background:#F3EEE3;border-radius:14px;padding:12px;text-align:center"><div class="mono" style="font-size:20px;font-weight:800">68<small style="font-size:12px;font-weight:500">%</small></div><div style="font-size:12px;color:#6B6358">예산 사용</div></div>
 </div>
 </div>
 </div>
@@ -229,7 +231,7 @@ a{color:#1F1B16;text-decoration:none}a:hover{color:#A8432F}
 
 <section class="sec" style="background:#FBF8F2">
 <div class="wrap">
-<p class="eb">알려 드림 · 이어지는 기록</p>
+<p class="eb">알림 · 이어지는 기록</p>
 <h2 class="h2">잊기 쉬운 일은 알려 드리고,<br>한 번 쓴 기록은 다시 쓰지 않습니다</h2>
 <p class="lead" style="margin-bottom:44px">기록을 바탕으로 한 참고이며, 진단이나 판단은 하지 않습니다.</p>
 <div style="display:flex;flex-wrap:wrap;gap:16px">
@@ -239,7 +241,7 @@ a{color:#1F1B16;text-decoration:none}a:hover{color:#A8432F}
 </div>
 <div class="card" style="flex:1 1 340px;min-width:0;padding:26px;background:#F3EEE3;display:flex;flex-direction:column;gap:14px;justify-content:center">
 <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="chip" style="background:#E3E7EE;color:#43546E">반려동물 · 진료비 ₩45,000</span><span style="color:#8A8175">→</span><span class="chip" style="background:#F0E2DB;color:#A8432F">지출 기록</span></div>
-<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="chip" style="background:#F0E4EC;color:#7E4C6C">육아 · 병원 예약</span><span style="color:#8A8175">→</span><span class="chip" style="background:#F0E2DB;color:#A8432F">캘린더 · 다가오는 일</span></div>
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="chip" style="background:#F0E4EC;color:#7E4C6C">영유아 · 병원 예약</span><span style="color:#8A8175">→</span><span class="chip" style="background:#F0E2DB;color:#A8432F">캘린더 · 다가오는 일</span></div>
 <div style="font-size:13px;color:#6B6358;border-top:1px solid #E4DCCD;padding-top:14px">고르실 때만 금액 · 날짜 · 이름을 넘깁니다. 진료 내용은 넘기지 않습니다.</div>
 </div>
 </div>
@@ -251,7 +253,7 @@ a{color:#1F1B16;text-decoration:none}a:hover{color:#A8432F}
 <p class="eb">기록 보호</p>
 <h2 class="h2" style="margin-bottom:40px">돌봄 기록은 가족의 것입니다</h2>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
-<div class="card" style="padding:24px"><div class="ic" style="background:#1F1B16;margin-bottom:16px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBF8F2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="3"/><path d="M11 18h2"/></svg></div><div style="font-size:17px;font-weight:700;margin-bottom:6px">건강 기록은 기기에 먼저</div><div style="font-size:14px;color:#6B6358;line-height:1.55">육아 기록은 따로 동의하신 뒤에만 계정에 저장합니다.</div></div>
+<div class="card" style="padding:24px"><div class="ic" style="background:#1F1B16;margin-bottom:16px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBF8F2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="3"/><path d="M11 18h2"/></svg></div><div style="font-size:17px;font-weight:700;margin-bottom:6px">건강 기록은 기기에 먼저</div><div style="font-size:14px;color:#6B6358;line-height:1.55">영유아 기록은 따로 동의하신 뒤에만 계정에 저장합니다.</div></div>
 <div class="card" style="padding:24px"><div class="ic" style="background:#1F1B16;margin-bottom:16px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBF8F2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4v5c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V7z"/></svg></div><div style="font-size:17px;font-weight:700;margin-bottom:6px">AI 학습에 쓰지 않습니다</div><div style="font-size:14px;color:#6B6358;line-height:1.55">기록을 외부 AI로 보내거나 학습에 쓰지 않습니다.</div></div>
 <div class="card" style="padding:24px"><div class="ic" style="background:#1F1B16;margin-bottom:16px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBF8F2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg></div><div style="font-size:17px;font-weight:700;margin-bottom:6px">등록은 언제나 확인 뒤에</div><div style="font-size:14px;color:#6B6358;line-height:1.55">미리 채운 값도 확인하신 뒤에만 저장합니다.</div></div>
 </div>
@@ -285,7 +287,7 @@ a{color:#1F1B16;text-decoration:none}a:hover{color:#A8432F}
 
 <footer style="border-top:1px solid #E4DCCD;padding:32px 0 48px">
 <div class="wrap" style="display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between;font-size:13px;color:#6B6358">
-<span style="display:flex;align-items:center;gap:8px"><img src="/icon-192.png" alt="" width="24" height="24" style="width:24px;height:24px;border-radius:7px;display:block">© 2026 가록</span>
+<span style="display:flex;align-items:center;gap:8px"><img src="/icon-192.png?v=26b47c79b7" alt="" width="24" height="24" style="width:24px;height:24px;border-radius:7px;display:block">© 2026 가록</span>
 <span style="display:flex;flex-wrap:wrap;gap:20px"><a href="/policies/terms.html" style="color:#6B6358">이용약관</a><a href="/policies/privacy.html" style="color:#6B6358"><b>개인정보 처리방침</b></a><a href="mailto:hello@galog.kr" style="color:#6B6358">hello@galog.kr</a><a href="https://www.instagram.com/galog.kr/" target="_blank" rel="noopener" style="color:#6B6358">인스타그램</a></span>
 </div>
 </footer>
@@ -295,6 +297,12 @@ a{color:#1F1B16;text-decoration:none}a:hover{color:#A8432F}
 /* 이미 로그인해 둔 기기라면 「시작하기」 대신 「가록 열기」로 첫 화면(서비스 고르기)에 보냅니다. 로그인 정보는 읽기만 합니다 */
 (function () { try { var on = false; for (var i = 0; i < localStorage.length; i++) { if (/^sb-.*-auth-token$/.test(localStorage.key(i))) { on = true; break; } } if (!on) return;
   [].forEach.call(document.querySelectorAll('[data-cta]'), function (a) { a.setAttribute('href', '/'); a.textContent = a.classList.contains('go') ? '가록 열기' : '가록 열기'; }); } catch (e) {} })();
+</script>
+<script>
+/* 첫 화면 휴대폰 세 대 — 화면 폭에 맞춰 줄임(가로 넘침 없게) */
+(function () { try { var w = document.querySelector('.trio-wrap'), t = w && w.querySelector('.trio'); if (!w || !t) return;
+  function fit() { t.style.setProperty('--ts', Math.min(1, w.clientWidth / 760)); }
+  fit(); if (window.ResizeObserver) new ResizeObserver(fit).observe(w); else addEventListener('resize', fit); } catch (e) {} })();
 </script>
 <script src="/galog-stores.js?v=eab174669e"></script>
 </body>
