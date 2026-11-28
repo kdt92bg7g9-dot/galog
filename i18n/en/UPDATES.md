@@ -1,3 +1,7 @@
+## v3.54.1 — Instant screen changes (2026-11-28)
+
+- Removed the transition animations when moving between screens so pages open right away.
+
 ## v3.54.0 — New layout: Today · Records · Calendar · Family (2026-11-28)
 
 - The bottom menu is now Today · Records · Calendar · Family with one 「+」 in the middle. Today shows each person or pet you care for, and tapping a number opens that record right away.

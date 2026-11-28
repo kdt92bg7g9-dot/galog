@@ -9,6 +9,8 @@
   /* 화면 빨리 켜지게(2026-11-27 대표): 판 번호가 붙은 화면 코드 · 모양 파일을 기기에 담아 두는 /sw.js 를 모든 화면에서 켭니다(이용자 기록 · 서버 요청은 담지 않음) */
   try { if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEventListener('load', function () { setTimeout(function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); }, 1500); }); } catch (e) {}
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* 화면 이동 효과(색 막 · 탭 바꿀 때 떠오름)는 2026-11-28 대표 「이동할 때 쓰는 애니메이션은 다 없애 줘」로 끔 — 누른 자리 물결(②)만 남김. 다시 켜려면 MOVE 를 true 로 */
+  var MOVE = false;
   var SV = {
     home: { c: '#2B2622', n: '홈', i: '<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>' },
     ledger: { c: '#A8432F', n: '살림', i: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/>' },
@@ -63,7 +65,7 @@
 
   /* ① 새 화면이 열릴 때: 넘어올 때 남긴 색 막을 걷어 냄 */
   var inKey = ''; try { var iv = (sessionStorage.getItem('ds.fx.in') || '').split('|'); sessionStorage.removeItem('ds.fx.in'); if (iv[0] && Date.now() - (+iv[1] || 0) < 8000 && (iv[0] === HERE || iv[0] === 'home')) inKey = iv[0]; } catch (e) {}
-  if (inKey && !RM && SV[inKey]) {
+  if (MOVE && inKey && !RM && SV[inKey]) {
     var d0 = cover(inKey, ''); /* 머리에서 바로 덮어 깜박임이 없게 — 화면이 준비되면 걷음 */
     var start = function () { if (!d0) return; setTimeout(function () { d0.className = 'come'; setTimeout(function () { if (d0.parentNode) d0.remove(); }, 800); }, 60); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
@@ -71,7 +73,7 @@
 
   /* ① 다른 서비스로 가는 링크를 누를 때 */
   document.addEventListener('click', function (e) {
-    if (RM || e.defaultPrevented || e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    if (!MOVE || RM || e.defaultPrevented || e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
     var a = e.target && e.target.closest && e.target.closest('a[href],[data-href],#ds-pick [data-pick]'); if (!a) return;
     if (a.target && a.target !== '_self') return;
     var href = a.getAttribute('href') || a.getAttribute('data-href') || ({ asset: '/ledger/', pet: '/pet/', baby: '/baby/' }[a.getAttribute('data-pick')] || ''), k = keyOf(href);
@@ -84,7 +86,7 @@
   }, true);
   /* 장부 안에서 홈 ↔ 장부를 바꿀 때(같은 화면 안)도 같은 색 막으로 */
   document.addEventListener('click', function (e) {
-    if (RM) return;
+    if (!MOVE || RM) return;
     var b = e.target && e.target.closest && e.target.closest('[data-glance],.gl-svc [data-sp]'); if (!b) return;
     var k = b.hasAttribute('data-glance') ? 'home' : 'ledger'; if (k === here()) return;
     var d = cover(k, 'go', e.clientX || innerWidth / 2, e.clientY || innerHeight / 2); if (!d) return;
@@ -105,7 +107,7 @@
 
   /* ③ 탭을 바꾸면 본문이 차례로 떠오름 */
   document.addEventListener('click', function (e) {
-    if (RM) return;
+    if (!MOVE || RM) return;
     var t = e.target && e.target.closest && e.target.closest('#tabs [data-tab],#ds-tabs [data-t],[role=tab],.subtabs button,.bb-tabs button');
     if (!t) return;
     setTimeout(function () { var v = document.getElementById('view'); if (!v) return; v.classList.remove('gfx-stage'); void v.offsetWidth; v.classList.add('gfx-stage'); setTimeout(function () { v.classList.remove('gfx-stage'); }, 700); }, 30);

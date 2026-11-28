@@ -8,8 +8,8 @@
 @keyframes ds-grow{from{scale:1 0}to{scale:1 1}}
 
 /* 1) 쪽 이동: 같은 사이트 안에서 쪽을 옮길 때 부드럽게 겹쳐 바뀜(지원하는 브라우저만, 나머지는 그대로) */
-@view-transition{navigation:auto}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.22s;animation-timing-function:var(--ds-ease)}
+/* 화면 이동 효과(@view-transition)는 2026-11-28 대표 「이동할 때 쓰는 애니메이션은 다 없애 줘」로 끔 */
+@view-transition{navigation:none}
 
 /* 2) 처음 열 때 카드가 위로 차례로 떠오름(JS 가 열리고 1.6초 동안만 켜 둠) */
 html.ds-m-enter :is(.card,.sec-head,.sf-tile,.mi-bowl,.stat-card,.kpi,.tile){animation:ds-rise var(--ds-dur) var(--ds-ease) backwards;animation-delay:calc(var(--i,0) * 48ms)}
@@ -65,3 +65,9 @@ html.ds-m-enter #ds-fab{animation:ds-nudge 1.1s var(--ds-ease) .7s backwards}
   ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
   .ds-m-wait{opacity:1!important}.ds-m-rip,.ds-m-spk{display:none!important}
 }
+/* 2026-11-28 대표 「이동할 때 쓰는 애니메이션은 다 없애 줘」: 처음 열 때 · 탭을 옮길 때 · 스크롤해 보일 때 떠오르고 차오르는 움직임을 모두 끔(누른 느낌 · 창 열림만 남김) */
+html.ds-m-enter :is(.card,.sec-head,.sf-tile,.mi-bowl,.stat-card,.kpi,.tile),html.ds-m-enter main>*,html.ds-m-enter .mi-bars .mb i,.ds-m-in,
+:is(html.ds-m-enter,.ds-m-in) :is(.bar,.pj-bar,.rbar,.sbar,.prog,.wbar,.mbar,.sportbar,.pj-tl,.tl,.meter,.gauge,.np-bar,[role=progressbar])>*,
+:is(html.ds-m-enter,.ds-m-in) :is(.mbars,.kv-bars,.bars,.chart-bars) *,:is(html.ds-m-enter,.ds-m-in) .pj-ring .f,html.ds-m-enter #ds-fab{animation:none!important}
+.ds-m-wait{opacity:1!important}
+.fade-in,.stagger>*{animation:none!important}
