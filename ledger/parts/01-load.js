@@ -144,7 +144,7 @@
   function famWho(id) { var m = X.famwho || {}; return Array.isArray(m[id]) ? m[id] : null; }
   /* 가족 초대 링크(2026-11-29 대표 「구성원 초대하기 → 가입 링크 공유 → 그 링크로 가입하면 해당 가족 구성원으로 바로 참여 · 같은 링크로 여러 명」, sql/1268):
      가계부를 만든 사람만 링크를 만듦(7일 · 여러 사람). 받은 사람은 가입 · 로그인 뒤 「참여하기」를 눌러야 구성원이 됨. 가록이 메일을 보내지 않고 이용자가 직접 링크를 보냄 */
-  var FAMLINK_ON = false;   /* sql/1268 을 운영에 실행한 뒤 true */
+  var FAMLINK_ON = true;   /* sql/1268 운영 실행함(2026-11-29) */
   var FAMINV_KEY = 'ds.faminv', FAML = null;
   function famOwn(sp) { if (!sp || sp.virt) return false; if (!sp.led) return true; var p = X.profiles.filter(function (q) { return q.id === sp.led; })[0]; return !!p && p.user_id === UID; }
   async function famInvite(id, btn) {

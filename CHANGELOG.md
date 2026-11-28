@@ -1,3 +1,6 @@
+## v3.54.46 (2026-11-29, 대표 「실행해」 — 가족 초대 링크 켬)
+- sql/1268-fam-join-link.sql 운영(rnyfvhttbqkuaixotloc) 실행 · 확인: biz_join_links 표(RLS 켜짐 · 규칙 0 · anon/authenticated 권한 없음 · 0줄), 함수 4개(SECURITY DEFINER · search_path=public · anon 실행 불가 · authenticated 실행 가능). 되돌리기 sql/1268-fam-join-link-rollback.sql.
+- ledger/parts/01-load.js `FAMLINK_ON = true` — 가족을 만든 사람의 「가족 수정」 창에 「구성원 초대하기」. qa-crud famlink 10 · flow_home 9 통과.
 ## v3.54.45 (2026-11-29, 대표 「프사는 가족 구성원들도 다 볼 수 있게 해야지」)
 - sql/1269-me-avatar(+rollback, **아직 운영 실행 전 — 대표 「실행해」 뒤**): 표 ds_me_avatar(본인만, 직접 읽기 없음) · ds_me_avatars(나 + 연결 수락된 사람의 사진) · ds_me_avatar_set · ds_me_avatar_del. 2026-12-29 부터(그 전 시험 계정), 운영자 예외 없음, 탈퇴 때 함께 삭제(cascade).
 - datasmith-family.js: 「내 프로필」 창에 「사진을 가족에게도 보이게 하기(선택)」 — 켜고 저장한 사진만 올림, 끄거나 지우면 계정 사본 삭제. 구성원 칸(.h4-hu data-uid)에 그 사람 사진. 서버 함수가 없거나 닫혀 있으면 기기에만(지금과 같음).

@@ -1,3 +1,7 @@
+## v3.54.46 — Invite members (2026-11-29)
+
+- "Edit family" now has "Invite members". Send the invite link, and anyone who signs up or logs in through it can join as a family member.
+- One link can invite several people, and it stops working after 7 days. You can turn it off right away if needed.
 ## v3.54.45 — Show your profile photo to family (2026-11-29)
 
 - From December 29, 2026 you can choose in "My profile" to show your profile photo to connected family (optional).
