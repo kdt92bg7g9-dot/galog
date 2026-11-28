@@ -7520,5 +7520,11 @@
  "<p class=\"note\" style=\"margin:0\">휴대폰 캘린더의 「가록」 캘린더에 제목 · 날짜 · 시각만 넣습니다.</p>": "<p class=\"note\" style=\"margin:0\">Only the title, date and time go into the “Galog” calendar on your phone.</p>",
  "<div class=\"two\" style=\"display:grid;grid-template-columns:1fr 1fr;gap:8px\"><button type=\"button\" class=\"btn ghost\" data-devcal=\"keep\">일정은 남기고 끄기</button><button type=\"button\" class=\"btn ghost del\" data-devcal=\"rm\">「가록」 캘린더 지우고 끄기</button></div>": "<div class=\"two\" style=\"display:grid;grid-template-columns:1fr 1fr;gap:8px\"><button type=\"button\" class=\"btn ghost\" data-devcal=\"keep\">Turn off, keep events</button><button type=\"button\" class=\"btn ghost del\" data-devcal=\"rm\">Turn off, remove “Galog” calendar</button></div>",
  "살펴볼 것": "To check",
- "가록 소식": "Galog news"
+ "가록 소식": "Galog news",
+ "오늘</a><span class=\"gs-tag\">": "Today</a><span class=\"gs-tag\">",
+ "<div class=\"gs-addrow\"><button type=\"button\" class=\"gs-add\" data-gs-first=\"1\">+ 돌봄 대상 추가</button><button type=\"button\" class=\"gs-add gs-mng\" data-gs-view=\"manage\">수정 · 삭제 · 순서</button></div>": "<div class=\"gs-addrow\"><button type=\"button\" class=\"gs-add\" data-gs-first=\"1\">+ Add a care profile</button><button type=\"button\" class=\"gs-add gs-mng\" data-gs-view=\"manage\">Edit · Delete · Order</button></div>",
+ "\">수정</button><button type=\"button\" class=\"gs-edit\" data-gs-arch=\"": "\">Edit</button><button type=\"button\" class=\"gs-edit\" data-gs-arch=\"",
+ "\">보관 · 삭제</button>": "\">Archive · Delete</button>",
+ "\" style=\"border-top:1px solid var(--u-hair);margin-top:6px;padding-top:12px\">기록까지 지우기 › <small style=\"display:block;font-weight:500;margin-top:4px\">": "\" style=\"border-top:1px solid var(--u-hair);margin-top:6px;padding-top:12px\">Delete records too › <small style=\"display:block;font-weight:500;margin-top:4px\">",
+ " 설정에서 지웁니다(두 번 확인)</small></a>": " — delete in its settings (confirmed twice)</small></a>"
 }

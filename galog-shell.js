@@ -174,6 +174,7 @@
       '.gs-sum{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--u-mid)}.gs-sum>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gs-sum>button{all:unset;font-weight:700;color:var(--u-ink);cursor:pointer;display:inline-flex;align-items:center;gap:2px;white-space:nowrap}',
       '.gs-badge{flex:none;height:22px;padding:0 8px;border-radius:11px;background:#FFF6EC;border:1px solid #E7C9A6;color:#B5652E;font-weight:800;font-size:12.5px;display:inline-flex;align-items:center}',
       '.gs-add{all:unset;box-sizing:border-box;display:block;width:100%;text-align:center;padding:16px;border-radius:18px;border:1.5px dashed var(--u-acc);color:var(--u-acc);font-weight:800;font-size:14.5px;cursor:pointer}',
+      '.gs-addrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}#gs-view .gs-row .gs-edit{padding:0 11px;height:34px}.gs-add.gs-mng{border-style:solid;border-color:var(--u-hair2);color:var(--u-ink2)}',
       '.gs-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}',
       '.gs-card{all:unset;box-sizing:border-box;min-width:0;display:flex;flex-direction:column;gap:4px;padding:14px;border-radius:18px;background:var(--u-surf);border:1px solid var(--u-hair);border-top:5px solid var(--c);cursor:pointer}',
       '.gs-card .tp{display:flex;align-items:center;gap:8px}.gs-card .tp .gs-av{width:32px;height:32px}.gs-card .tp>span{display:flex;flex-direction:column;min-width:0}.gs-card .tp b{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gs-card .tp small{font-size:12.5px;color:var(--c);font-weight:700}',
@@ -303,7 +304,7 @@
     var h = '<div class="gs-th"><b>돌봄 대상 ' + L.length + '</b>' + (L.length > 1 ? '<span class="gs-seg" role="group" aria-label="보는 방식"><button type="button" data-gs-mode="open" class="' + (m === 'open' ? 'on' : '') + '" aria-pressed="' + (m === 'open') + '">펼침</button><button type="button" data-gs-mode="grid" class="' + (m === 'grid' ? 'on' : '') + '" aria-pressed="' + (m === 'grid') + '">격자</button></span>' : '') + '</div>';
     if (m === 'grid' && L.length > 1) h += '<div class="gs-grid">' + L.map(card).join('') + '</div>';
     else { var open = jget('ds.gs.open', null); h += L.map(function (t, i) { return block(t, open ? !!open[t.k] : i === 0); }).join(''); }
-    return h + '<button type="button" class="gs-add" data-gs-first="1">+ 돌봄 대상 추가</button>';
+    return h + '<div class="gs-addrow"><button type="button" class="gs-add" data-gs-first="1">+ 돌봄 대상 추가</button><button type="button" class="gs-add gs-mng" data-gs-view="manage">수정 · 삭제 · 순서</button></div>';
   }
   function head(t) { return '<div class="gs-bh"><span class="gs-av">' + (t.pic ? '<img src="' + esc(t.pic) + '" alt="">' : tic(t.svc)) + '</span><span class="tx"><b>' + esc(t.name) + '</b>' + (t.sub ? '<small>' + esc(t.sub) + '</small>' : '') + '</span><a class="gs-go" href="' + esc(hrefOf(t)) + '">' + esc(nameOf(t)) + ' ›</a></div>'; }
   function alertHtml(t) { return t.alert && t.alert.t ? '<a class="gs-alert" href="' + esc(hrefOf(t, 'gsig=1')) + '"><i>!</i><span><b>살펴볼 것' + (t.alert.n > 1 ? ' ' + t.alert.n : ' 1') + '</b> · ' + esc(t.alert.t) + '</span>' + ic('chev', 16) + '</a>' : ''; }
@@ -404,7 +405,7 @@
   function vManage() {
     var A = arch(), L = targets(true), act = L.filter(function (t) { return !A[t.k]; }), ar = L.filter(function (t) { return A[t.k]; });
     var row = function (t, i, isAr) { var n = (t.feed || []).length; return '<div class="gs-row" style="cursor:default"><span class="av" style="background:' + colOf(t) + '">' + (t.pic ? '<img src="' + esc(t.pic) + '" alt="">' : tic(t.svc)) + '</span><span class="tx"><b>' + esc(t.name) + '</b><small>' + esc(nameOf(t)) + '</small></span>'
-      + (isAr ? '<button type="button" class="gs-edit" data-gs-unarch="' + esc(t.k) + '">다시 꺼내기</button>' : (i > 0 ? '<button type="button" class="gs-edit" data-gs-up="' + esc(t.k) + '" aria-label="' + esc(t.name) + ' 위로">↑</button>' : '') + '<button type="button" class="gs-edit" data-gs-arch="' + esc(t.k) + '">보관</button>') + '</div>'; };
+      + (isAr ? '<button type="button" class="gs-edit" data-gs-unarch="' + esc(t.k) + '">다시 꺼내기</button>' : (i > 0 ? '<button type="button" class="gs-edit" data-gs-up="' + esc(t.k) + '" aria-label="' + esc(t.name) + ' 위로">↑</button>' : '') + '<button type="button" class="gs-edit" data-gs-go="' + esc(hrefOf(t, 'gtab=set')) + '">수정</button><button type="button" class="gs-edit" data-gs-arch="' + esc(t.k) + '">보관 · 삭제</button>') + '</div>'; };
     return '<button type="button" class="gs-back" data-gs-view="fam">' + ic('back', 18) + '가족</button><h1 style="font-size:22px;margin:12px 2px 4px">돌봄 대상 관리</h1><p style="font-size:13.5px;color:var(--u-mid);margin:0 2px 12px">순서를 바꾸거나 보관합니다.</p>'
       + act.map(function (t, i) { return row(t, i, false); }).join('') + '<button type="button" class="gs-add" data-gs-first="1" style="margin:4px 0 8px">+ 돌봄 대상 더하기</button>'
       + (ar.length ? '<div class="gs-dh"><b>보관함</b><span>' + ar.length + '</span></div>' + ar.map(function (t) { return row(t, 0, true); }).join('') : '');
@@ -413,7 +414,7 @@
     var t = targets(true).filter(function (x) { return x.k === k; })[0]; if (!t) return;
     sheet(t.name + ' 보관하기', '<b style="font-size:16px;display:block;margin-bottom:6px">「오늘」에서만 보이지 않습니다</b><p style="font-size:14px;color:var(--u-mid);line-height:1.6;margin:0 0 14px">사진 · 기록 · 통계는 모두 그대로 간직합니다. 언제든 보관함에서 다시 꺼낼 수 있습니다.</p>'
       + '<button type="button" class="gs-add" data-gs-archok="' + esc(k) + '" style="background:var(--u-ink);color:#FBF8F2;border:0">보관하기</button><button type="button" class="gs-more" data-gs-close="1">취소</button>'
-      + '<a class="gs-all" href="' + esc(hrefOf(t, 'gtab=set')) + '" style="border-top:1px solid var(--u-hair);margin-top:6px;padding-top:12px">기록까지 지우기 ›</a>');
+      + '<a class="gs-all" href="' + esc(hrefOf(t, 'gtab=set')) + '" style="border-top:1px solid var(--u-hair);margin-top:6px;padding-top:12px">기록까지 지우기 › <small style="display:block;font-weight:500;margin-top:4px">' + esc(t.name) + ' 설정에서 지웁니다(두 번 확인)</small></a>');
   }
 
   /* ---------- 살림 화면(/ledger/)의 보기 바꾸기 ---------- */
@@ -472,7 +473,7 @@
   }
   function isHome() { var t = svcTab(); return SVC === 'pet' ? /(^|\b)(today|dash)$/.test(t) || !t && !D.querySelector('#view .page-records,#view [data-route="records"]') : t === 'dash' || !t; }
   function topHtml(t) {
-    if (!t) return '';
+    if (!t) return '<div class="gs-nav" style="--c:' + (COL[SVC] || COL.ledger) + '"><a class="gs-back" href="/ledger/">' + ic('back', 18) + '오늘</a><span class="gs-tag">' + esc(NAME[SVC] || '') + '</span></div>';
     var c = colOf(t), home = H.classList.contains('gs-home');
     return '<div class="gs-nav" style="--c:' + c + '">' + (home ? '<a class="gs-back" href="/ledger/">' + ic('back', 18) + '오늘</a>' : '<button type="button" class="gs-back" data-gs-thome="1">' + ic('back', 18) + esc(t.name) + '</button>') + '<span class="gs-tag">' + esc(nameOf(t)) + '</span></div>'
       + (home ? '<div class="gs-prof" style="--c:' + c + '"><span class="gs-av">' + (t.pic ? '<img src="' + esc(t.pic) + '" alt="">' : tic(t.svc)) + '</span><span class="tx"><b>' + esc(t.name) + '</b>' + (t.sub ? '<small>' + esc(t.sub) + '</small>' : '') + '</span><button type="button" class="gs-edit" data-gs-ttab="set">수정</button></div>' + alertHtml(t).replace(/href="[^"]*"/, 'href="#" data-gs-sig="1"') : '');
@@ -497,7 +498,7 @@
   }
   function paintTarget() {
     if (SVC === 'ledger') return;
-    var t = curT(), home = isHome();
+    var t = curT(), home = isHome() && !!t;   /* 아직 등록한 대상이 없으면 서비스의 「처음 시작(등록)」 화면을 그대로 보임(2026-11-28 대표 「어르신 · 육아 등록이 안 돼」) */
     H.classList.add('gs-t'); H.classList.toggle('gs-home', home);
     var view = D.getElementById('view'); if (!view) return;
     var top = D.getElementById('gs-top'); if (!top) { top = D.createElement('div'); top.id = 'gs-top'; }

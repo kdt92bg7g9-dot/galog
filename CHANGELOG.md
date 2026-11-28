@@ -5,6 +5,8 @@
 - 대상 화면 기록 목록 폭을 머리줄과 맞춤(#gs-list). 「여기 화면」은 v3.54.5 에서 고친 「첫 기록 남기기」 되풀이 중의 모습.
 - galog-shell.js: 서비스 창 · 시트가 열리면 하단바 감춤(html.gs-over — 저장 단추 가림 막음). 「첫 기록 남기기」가 같은 화면을 다시 열던 것 → 대상 화면에서는 「기록 종류 모두 보기」(data-qall), 「오늘」 · 기록 탭에서는 ?gall=1.
 - 주소 /kr/ledger/ → /kr/home/: scripts/rename-services.js MAP ledger: home(저장소 폴더 · 코드 속 '/ledger/' 그대로, 옛 주소는 보내는 한 장), root-404 REN ledger · semteo → home, closedTo → /home/, galog-shell U(), native/capacitor.config.json server.url(앱 새 판부터). 예전 /home/ 보내기 한 장은 다락 attic/home-redirect.
+- 대표 「어르신 · 육아 등록이 안 돼」: 대상 화면에서 아직 등록한 대상이 없으면 gs-home 을 걸지 않아 서비스의 「처음 시작(등록)」 화면이 보이게(전에는 숨겨져 빈 화면), 머리줄은 ‹ 오늘 · 서비스 이름만.
+- 대표 「추가 · 수정도 되어야지 · 삭제도」: 「오늘」 맨 아래 「+ 돌봄 대상 추가」 옆에 「수정 · 삭제 · 순서」(돌봄 대상 관리), 관리 줄마다 수정(그 대상 설정) · 보관 · 삭제(보관 창 — 기록까지 지우기는 그 대상 설정에서 두 번 확인).
 ## v3.54.4 (2026-11-28, 대표 「불안정한 디자인들이 좀 많다」 — 화면 두 장)
 - galog-shell.js: 가운데 + 윗부분이 잘려 보이던 것 — 하단바 단추 공통 overflow:hidden 이 튀어나온 동그라미를 자름 → .gs-plus 만 overflow:visible. 홈 화면 추가 카드(.lvi-wrap) · 알림 등 아래에 뜨는 것은 하단바와 + 위로(bottom: --gs-bar + 34px).
 - 「일정」의 다가오는 일(#gs-up): 좁게 가운데 몰리던 것(flex 안 margin auto) → 화면 폭 그대로, 왼쪽 굵은 띠 대신 D-day 둥근 칩 + ›, 같은 대상의 같은 일(매달 예방약)은 가장 가까운 한 번만, 최대 8줄.

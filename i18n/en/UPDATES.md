@@ -2,8 +2,8 @@
 
 - Category choices now line up in equal cells, and income categories and fixed-cost buttons are simpler.
 - Notifications are grouped into To check, Coming up, Family and Galog news.
-- The main address is now galog.kr/kr/home. Old addresses still open the same screen.
-- The bottom menu hides while a record sheet is open, so the save button is never covered.
+- The main address is now galog.kr/kr/home (old addresses still work), and the bottom menu hides while a record sheet is open.
+- Fixed the first sign-up screen for pets, children and seniors being hidden.
 
 ## v3.54.4 — Layout polish (2026-11-28)
 
