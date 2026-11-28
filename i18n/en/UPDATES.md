@@ -1,3 +1,8 @@
+## v3.54.35 — One-minute tour (2026-11-29)
+
+- New members now see a one-minute tour. Pick pets, infants, pregnancy or budget and try to-dos, records, stats and alerts with sample records. Nothing from the tour is saved.
+- You can replay it any time from the account menu.
+
 ## v3.54.34 — Tidying up an unused planned feature (2026-11-29)
 
 - Viewing Ledger settings on other devices (planned for December 23) will not be offered, so it was removed from the upcoming Privacy Policy and in-app notes. That information stays on your device only, as before.
