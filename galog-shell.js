@@ -484,6 +484,7 @@
 
   /* ---------- 살림 화면(/ledger/)의 보기 바꾸기 ---------- */
   function setView(v, keepHash) {
+    var same = VIEW === v, y0 = window.scrollY || 0;   /* 2026-11-28 대표 「스크롤하면 새로고침돼서 불편」: 같은 화면을 다시 그릴 때(새 기록 · 다른 기기 기록 도착)는 보던 자리 그대로 */
     VIEW = v; var host = D.getElementById('gs-view');
     if (!host) { var view = D.getElementById('view'); if (!view) return; host = D.createElement('main'); host.id = 'gs-view'; view.parentNode.insertBefore(host, view.nextSibling); }
     var shell = v === 'today' || v === 'rec' && REC.seg !== 'money' || v === 'fam' || v === 'manage';
@@ -497,7 +498,7 @@
     if (v === 'rec' && REC.seg === 'money') moneyTop();
     else { var mt = D.getElementById('gs-mtop'); if (mt) mt.remove(); }
     if (!keepHash) { try { history.replaceState(null, '', location.pathname + (v === 'today' ? '' : '#' + (v === 'manage' ? 'manage-targets' : v === 'rec' && REC.seg === 'money' ? 'money' : v))); } catch (e) {} }
-    bar(); try { window.scrollTo(0, 0); } catch (e) {}
+    bar(); try { window.scrollTo(0, same ? y0 : 0); } catch (e) {}
   }
   /* 「돈」 보기: 살림 기록 화면 위에 기록 탭 머리(기록 목록 · 통계 · 돈) */
   function moneyTop() {
@@ -571,6 +572,7 @@
   }
   function paintTarget() {
     if (SVC === 'ledger') return;
+    var y0 = window.scrollY || 0; setTimeout(function () { try { if (Math.abs((window.scrollY || 0) - y0) > 4 && y0 > 0) window.scrollTo(0, y0); } catch (e) {} }, 0);   /* 다시 그려도 보던 자리 유지 */
     var t = curT(), home = isHome() && !!t;
     try { if (t && window.DS_QUICK && DS_QUICK.items) { var QI = DS_QUICK.items(qs()).slice(0, 40).map(function (x) { return [String(x.key).slice(0, 120), String(x.label).slice(0, 24)]; }); if (QI.length && JSON.stringify(QI) !== JSON.stringify(t.qk || [])) { var so = store(); if (so.t[SVC] && so.t[SVC][t.id]) { so.t[SVC][t.id].qk = QI; jset(KEY, so); } } } } catch (eQ) {}   /* 「오늘」 칸 고르기 후보(그 서비스의 모든 기록 종류) */   /* 아직 등록한 대상이 없으면 서비스의 「처음 시작(등록)」 화면을 그대로 보임(2026-11-28 대표 「어르신 · 육아 등록이 안 돼」) */
     H.classList.add('gs-t'); H.classList.toggle('gs-home', home);

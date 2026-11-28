@@ -1,3 +1,7 @@
+## v3.54.9 — Keep your place (2026-11-28)
+
+- When new records arrive from you or another device, the screen keeps your scroll position instead of jumping to the top.
+
 ## v3.54.8 — Accurate, faster, your way (2026-11-28)
 
 - Fixed another pet's info showing when you opened a pet; each pet now shows its own records. Today loads the latest records even when you switch between PC and phone.
