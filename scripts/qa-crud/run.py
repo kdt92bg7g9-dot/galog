@@ -1894,7 +1894,46 @@ def senior_split(pg):
     ok(S, '모두 냄으로 수정', q("() => DS_SENIOR_HOOK.D().ev.some(e => e.split && e.split.ppl.every(p => p.paid))"))
     ok(S, '서버 사본에서 빠짐(시행일 전)', q("() => !DS_SPLIT.strip(DS_SENIOR_HOOK.D().ev, false).some(e => e.split)"))
 
-RUN = {'tour1': tour1, 'gs_main': gs_main, 'gs_first': gs_first, 'notes': notes, 'who': who, 'qacard': qacard, 'lastval': lastval, 'voice': voice, 'shots': shots, 'conds': conds, 'famhall': famhall, 'stores': stores, 'langfl': langfl, 'homeprof': homeprof, 'pickbar': pickbar, 'ledger': ledger, 'senior': senior, 'senior_sc': senior_sc, 'baby_sc': baby_sc, 'senior_split': senior_split, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'ledger_thing': ledger_thing, 'ledger_recall': ledger_recall, 'care_next': care_next, 'baby_last': baby_last, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'pet_gpsask': pet_gpsask, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget, 'devcal': devcal, 'family': family, 'baby_std': baby_std, 'care_first': care_first, 'care_pick': care_pick, 'parent': parent, 'parent_sync': parent_sync, 'care_center': care_center, 'livebar': livebar}
+def lost(pg):
+    # 길 잃음 안내(2026-11-29 대표): 기록 없이 서로 다른 단추를 오가면 「혹시 찾으시는 기능이 있나요?」 + 검색 → 결과를 누르면 그 기능 도움말. 저장 · 기록을 누르면 처음부터 다시 셈. 기기 안에서만.
+    S = 'lost'
+    p2 = pg.context.new_page(); p2.add_init_script("window.DS_LOST_TEST = 1; try { localStorage.removeItem('ds.lost.snooze'); localStorage.removeItem('ds.lost.off'); } catch (e) {}")
+    tap = "(L) => { L.forEach(function (t) { var b = document.createElement('button'); b.type = 'button'; b.textContent = t; document.body.appendChild(b); b.click(); b.remove(); }); }"
+    p2.goto('https://galog.kr/ledger/', wait_until='commit'); p2.wait_for_timeout(16000); clean(p2)
+    p2.evaluate("() => document.querySelectorAll('.lvi-wrap').forEach(function (x) { x.remove(); })")   # 즐겨찾기 안내가 떠 있으면 길 잃음 안내는 기다리므로 닫고 시험
+    p2.evaluate(tap, ['메뉴1', '메뉴2', '메뉴3', '저장', '메뉴4', '메뉴5', '메뉴1', '메뉴2']); p2.wait_for_timeout(1500)
+    ok(S, '중간에 저장을 누르면 안 뜸', p2.evaluate("() => !document.getElementById('ds-lost')"))
+    p2.evaluate(tap, ['메뉴1', '메뉴2', '메뉴3', '메뉴4', '메뉴5', '메뉴1', '메뉴2', '메뉴3', '메뉴4']); p2.wait_for_timeout(1500)
+    ok(S, '기록 없이 여러 단추를 오가면 「혹시 찾으시는 기능이 있나요?」', p2.evaluate("() => !!document.querySelector('#ds-lost input') && /찾으시는 기능/.test(document.getElementById('ds-lost').textContent)"))
+    p2.fill('#ds-lost input', '돈'); p2.wait_for_timeout(900)
+    ok(S, '「돈」 → 지출 기록(같은 뜻 다른 말)', p2.evaluate("() => /지출 기록/.test((document.querySelector('#ds-lost li b') || {}).textContent || '')"))
+    p2.fill('#ds-lost input', '자산'); p2.wait_for_timeout(900)
+    ok(S, '걷어낸 기능은 찾기에 없음', p2.evaluate("() => ![].some.call(document.querySelectorAll('#ds-lost li b'), function (b) { return /물건으로 남기기|24시간 띠/.test(b.textContent); })"))
+    p2.fill('#ds-lost input', '고정비'); p2.wait_for_timeout(900)
+    p2.evaluate("() => document.querySelector('#ds-lost li button').click()"); p2.wait_for_timeout(1500)
+    ok(S, '결과를 누르면 그 기능 도움말', p2.evaluate("() => !!document.getElementById('ds-hp') && !document.getElementById('ds-lost')"))
+    p2.reload(wait_until='commit'); p2.wait_for_timeout(4000)
+    ok(S, '「괜찮습니다」 → 3일 동안 묻지 않음(이 기기)', p2.evaluate("() => { DS_LOST.show(); document.querySelector('[data-lost=snooze]').click(); return !document.getElementById('ds-lost') && +localStorage.getItem('ds.lost.snooze') > Date.now() + 2 * 864e5; }"))
+    p2.close()
+
+def freeze(pg):
+    # 먹통 대비 · 정기 점검 안내(2026-11-29 대표): 홀수 날 03:40~06:00 안내 한 번 · 짝수 날 없음 · 그리기 되풀이면 「다시 불러오기」
+    S = 'freeze'
+    p2 = pg.context.new_page(); p2.add_init_script("window.DS_FREEZE_TEST = { now: Date.UTC(2026, 11, 1, 4, 0) }; try { if (!sessionStorage.getItem('qa.mnt')) { sessionStorage.setItem('qa.mnt', '1'); localStorage.removeItem('ds.mnt.seen'); } } catch (e) {}")
+    p2.goto('https://galog.kr/ledger/', wait_until='commit'); p2.wait_for_timeout(5000)
+    ok(S, '점검 시간 · 정기 점검 안내', p2.evaluate("() => !!document.getElementById('ds-mnt') && /정기 점검/.test(document.getElementById('ds-mnt').textContent)"))
+    p2.evaluate("() => document.querySelector('#ds-mnt button').click()"); p2.reload(wait_until='commit'); p2.wait_for_timeout(4000)
+    ok(S, '「확인」 뒤 그날은 다시 안 뜸', p2.evaluate("() => !document.getElementById('ds-mnt')"))
+    p2.evaluate("() => { var t = Date.now(); var h = setInterval(function () { for (var i = 0; i < 300; i++) { var d = document.createElement('i'); document.body.appendChild(d); d.remove(); } if (Date.now() - t > 4500) clearInterval(h); }, 50); }"); p2.wait_for_timeout(5300)
+    ok(S, '그리기 되풀이 → 「다시 불러오기」 안내', p2.evaluate("() => !!document.getElementById('ds-freeze') && /다시 불러오기/.test(document.getElementById('ds-freeze').textContent)"))
+    p2.close()
+    p3 = pg.context.new_page(); p3.add_init_script("window.DS_FREEZE_TEST = { now: Date.UTC(2026, 11, 2, 4, 0) }; try { localStorage.removeItem('ds.mnt.seen'); } catch (e) {}")
+    p3.goto('https://galog.kr/ledger/', wait_until='commit'); p3.wait_for_timeout(4000)
+    ok(S, '짝수 날은 점검 안내 없음', p3.evaluate("() => !document.getElementById('ds-mnt')"))
+    p3.close()
+
+
+RUN = {'lost': lost, 'freeze': freeze, 'tour1': tour1, 'gs_main': gs_main, 'gs_first': gs_first, 'notes': notes, 'who': who, 'qacard': qacard, 'lastval': lastval, 'voice': voice, 'shots': shots, 'conds': conds, 'famhall': famhall, 'stores': stores, 'langfl': langfl, 'homeprof': homeprof, 'pickbar': pickbar, 'ledger': ledger, 'senior': senior, 'senior_sc': senior_sc, 'baby_sc': baby_sc, 'senior_split': senior_split, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'ledger_thing': ledger_thing, 'ledger_recall': ledger_recall, 'care_next': care_next, 'baby_last': baby_last, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'pet_gpsask': pet_gpsask, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget, 'devcal': devcal, 'family': family, 'baby_std': baby_std, 'care_first': care_first, 'care_pick': care_pick, 'parent': parent, 'parent_sync': parent_sync, 'care_center': care_center, 'livebar': livebar}
 
 GS_OFF = "\ntry { localStorage.setItem('ds.gs.off', '1'); } catch (e) {}"   # 예전 단계는 새 틀(galog-shell.js)을 끄고 기능 · 저장만 봄 — 새 틀은 gs_* 단계가 봄
 FX_INIT = "\ntry { localStorage.setItem('ds.fx.v1', JSON.stringify({ cur: 'CHF', skip: 1 })); localStorage.setItem('ds.fx.rates.v1', JSON.stringify({ krw: { CHF: 1600 }, date: '2026-11-24', at: Date.now() })); } catch (e) {}"

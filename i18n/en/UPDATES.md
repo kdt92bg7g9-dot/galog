@@ -1,3 +1,8 @@
+## v3.54.37 — Help finding features (2026-11-29)
+
+- If you move between menus without recording anything, a “Looking for something?” search box appears. Tap a result to see how to use it and jump there.
+- This is decided on your device only; your taps and searches are not stored.
+
 ## v3.54.36 — Suggestions in quick entry (2026-11-29)
 
 - The "+ → Type an entry" sheet now shows suggestions above the input as you type. Tap one to open that entry form.
