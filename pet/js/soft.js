@@ -252,7 +252,6 @@ window.PetSoft = (function () {
       ['data-act="h-utest-add"', 'ph', '소변 pH 검사', '시험지 · 기기 값'],
       ['data-ck="add" data-ds-new="2026-11-26"', 'chart', '종합검진 결과', '결과지 붙여 넣기'],
       ['data-act="allergy-newver"', 'shield', '알러지 검사 결과', '새 검사 등록'],
-      ['data-act="route" data-v="bulk"', 'spark', 'AI로 한꺼번에', '여러 기록 한 번에'],
       /* 고를 수 있는 다른 기능(2026-11-23 대표 「있는 기능을 묶음별로 고르게」) — 「편집」에서 고름 */
       ['data-act="route" data-v="food"', 'bowl', '급여·칼로리', '칼로리 계산'],
       ['data-act="route" data-v="scan"', 'eye', '성분 분석', '사료 · 간식 성분'],
@@ -271,7 +270,7 @@ window.PetSoft = (function () {
         const G = [['하루 기록', 'var(--sf-c1,#8A6416)', ['data-act="quick-add"', 'data-act="h-poop-add"', 'data-act="h-pee-add"'], ['data-iact="w-quick"', 'data-act="route" data-v="food"', 'data-act="route" data-v="scan"', 'data-act="route" data-v="excreta"']],
           ['산책 · 외출', 'var(--sf-c3,#A8432F)', ['data-act="walk-start"', 'data-act="act-pick"', 'data-act="add-walk"'], ['data-ws="open"', 'data-act="route" data-v="activity"']],
           ['건강', 'var(--sf-c4,#8C4A5E)', ['data-act="route" data-v="meds"', 'data-act="route" data-v="health"', 'data-act="route" data-v="visits"'], ['data-act="h-utest-add"', 'data-ck="add"', 'data-act="route" data-v="report"', 'data-act="add-weight"']],
-          ['돌봄 · 행동', 'var(--sf-c2,#3C5A73)', ['data-bh="open"', 'data-act="route" data-v="groom"', 'data-act="route" data-v="bulk"'], ['data-tr="add"', 'data-act="route" data-v="train"', 'data-act="allergy-newver"', 'data-act="log-advice"']]];
+          ['돌봄 · 행동', 'var(--sf-c2,#3C5A73)', ['data-bh="open"', 'data-act="route" data-v="groom"', 'data-tr="add"'], [ 'data-act="route" data-v="train"', 'data-act="allergy-newver"', 'data-act="log-advice"']]];
         if (window.DS_QUICK && DS_QUICK.reg) DS_QUICK.reg('care.quick.use', { G: () => G, list: () => sorted, keyOf: (x) => k(x[0]), bk: (x) => x[0], redraw: () => { try { render(); } catch (e) {} } });
         const paint = (g) => (h) => h.replace(/^<button /, `<button style="--qc:${g.color}" `);
         const D4 = ['data-act="quick-add"', 'data-act="walk-start"', 'data-act="route" data-v="meds"', 'data-act="h-poop-add"'];
@@ -384,7 +383,8 @@ window.PetSoft = (function () {
         { i: 'heart', c: GC.walk, t: '알러지 · 주의 성분', v: al + '개', sub: al ? alL.slice(0, 2).map(a => typeof a === 'string' ? a : (a && (a.name || a.label || a.k)) || '').filter(Boolean).join(' · ') : '등록하면 성분 분석에 반영', attrs: 'data-act="route" data-v="scan"' },
         { i: 'pill', c: 'var(--s-plan,#3F4F86)', t: '약', v: meds + '개', sub: '투약 시각 · 기록', attrs: 'data-act="route" data-v="meds"' },
         { i: 'hosp', c: GC.leaf, t: '병원 기록', v: vis + '건', sub: '진료 · 비용', attrs: 'data-act="route" data-v="visits"' },
-        { i: 'bowl', c: GC.bowl, t: '사료 · 간식', v: fd + '개', sub: ws ? '몸무게 ' + ws.kg + 'kg' : '칼로리 계산', attrs: 'data-act="route" data-v="food"' }])}</div>`;
+        { i: 'bowl', c: GC.bowl, t: '사료 · 간식', v: fd + '개', sub: ws ? '몸무게 ' + ws.kg + 'kg' : '칼로리 계산', attrs: 'data-act="route" data-v="food"' },
+        { i: 'spark', c: 'var(--s-store,#8A6A1A)', t: 'AI로 한 번에 입력', v: '옮기기', sub: '엑셀 · 메모 · 사진', attrs: 'data-act="route" data-v="bulk"' }])}</div>`;   /* 2026-11-28 대표 「덜어내기」: 대시보드 단추에서 설정으로 */
     } catch (e) { return ''; }
   }
   return { hero, fold, quick, guide, grToday, grReport, grSet };

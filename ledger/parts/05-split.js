@@ -17,6 +17,7 @@
     return { inst: inst, doneN: doneN, next: inst.filter(function (i) { return i.st !== 'done'; })[0] || null, late: inst.filter(function (i) { return i.st === 'late'; }) };
   }
   function lpFields(g, dir, r) {
+    if (OFF.lp) return '';   /* 나눠 갚기 걷어냄(2026-11-28) — 상자가 없으면 lpSave 는 계획을 건드리지 않음 */
     if (LOANG.indexOf(g) < 0) return '';
     var p = (r && (X.lplan || {})[r.id]) || null, nm = new Date(NOW.getFullYear(), NOW.getMonth() + 1, 1), give = g === '빌린 돈' ? '갚기' : '받기';
     return '<div id="lpBox" class="card" style="gap:10px" data-ds-new="2026-11-20"' + (dir === lpDir(g) ? '' : ' hidden') + '>'
@@ -50,6 +51,7 @@
   document.addEventListener('input', function (e) { var t = e.target; if (t && /^(fAmt|lpN|lpDay|lpFirst)$/.test(t.id) && $('lpBox')) lpPreview(); }, true);
   document.addEventListener('change', function (e) { var t = e.target; if (t && /^(lpOn|lpFirst)$/.test(t.id)) lpPreview(); }, true);
   function lpCard(x) {
+    if (OFF.lp) return '';
     var P = lpPerson(x.g, x.p); if (!P) return '';
     var give = x.g === '빌린 돈', tagC = { done: ['완료', 'var(--u-ok)'], late: ['지남', 'var(--u-err)'], now: ['이번 달', 'var(--u-acc)'], next: ['예정', 'var(--u-mid)'] };
     var nx = P.next, head = nx ? (P.late.length ? '<b class="neg">지난 회차 ' + P.late.length + '건 · ' + W(P.late.reduce(function (s0, i) { return s0 + i.amt; }, 0)) + '</b>' : '다음 ' + (+nx.d.slice(5, 7)) + '/' + (+nx.d.slice(8, 10)) + ' · <b>' + W(nx.amt) + '</b> · ' + (dayDiff(nx.d) === 0 ? '오늘' : 'D-' + dayDiff(nx.d))) : '<b class="pos">모든 회차를 ' + (give ? '갚았습니다' : '받았습니다') + '</b>';
@@ -508,7 +510,7 @@
     var fxM = []; for (var fi = 5; fi >= 0; fi--) fxM.push(fixedSum(monthStart(YM, fi).slice(0, 7)) || 0); var fxMx = Math.max.apply(null, fxM.concat([1]));
     var SPC = { me: 'var(--s-me)', fam: 'var(--s-fam)', grp: 'var(--s-plan)', store: 'var(--s-store)' };
     var L = [{ i: 'tag', c: 'var(--s-me)', t: '분류 동그라미', v: (EXP.length + INC.length) + '개', sub: '지출 ' + EXP.length + ' · 수입 ' + INC.length, attrs: 'data-bdgset="1"', viz: dots(CATC.slice(0, 5)) },
-      { i: 'card', c: 'var(--s-fam)', t: '결제 수단', v: pms.length + '개', sub: '카드 · 계좌 · 혜택', attrs: 'data-pmed=""', viz: pmViz }];
+      { i: 'card', c: 'var(--s-fam)', t: '결제 수단', v: pms.length + '개', sub: '카드 · 계좌 · 혜택', attrs: 'data-pmed=""', viz: pmViz }].filter(function (x) { return !(OFF.pay && x.i === 'card'); });
     if (k === 'me') L.push({ i: 'cal', c: 'var(--s-plan)', t: '고정비', v: W(fixedSum()), sub: '매달 나가는 돈', attrs: 'data-mgo="fixed"', viz: fxM.some(function (v) { return v > 0; }) ? '<span class="gr-viz bars" aria-hidden="true">' + fxM.map(function (v) { return '<i style="--c:var(--s-plan);--h:' + Math.max(12, Math.round(v / fxMx * 100)) + '%"></i>'; }).join('') + '</span>' : '' });
     L.push({ i: 'paw', c: 'var(--s-store)', t: '공간', v: spaces().filter(function (x) { return !(SLIM && x.kind === 'store'); }).length + '개', sub: '만들기 · 이름 · 순서', attrs: 'data-spmanage="1"', viz: dots(spaces().slice(0, 6).map(function (x) { return SPC[x.kind] || 'var(--s-fam)'; })) });
     return GR.head('살림 구성') + GR.tiles(L);
@@ -660,6 +662,7 @@
     return (r.label ? r.label + ' · ' : '') + tgt + ' ' + v + (ex.length ? ' (' + ex.join(' · ') + ')' : '');
   }
   function pmCard() {
+    if (OFF.pay) return '';
     var L = pmList();
     return '<div class="card" style="gap:10px" data-ds-new="2026-11-22"><div class="row"><span class="dsq-row" style="flex:1;min-width:0"><b style="font-size:16px">내 결제 수단</b>' + '<details class="dsq"><summary aria-label="설명 보기">?</summary><div>자주 쓰는 카드 · 통장을 적어 두면 지출을 기록할 때 「기본」으로 먼저 골라 둡니다. 카드 혜택(할인 · 적립)을 적으면 통계에서 이번 달 혜택 현황을 보여 드립니다.<br>결제 수단과 혜택 정보는 ' + privWhere() + (psyncOpen() ? '' : ' 2026년 12월 23일부터 따로 동의하시면 다른 기기에서도 같은 정보를 볼 수 있습니다.') + '</div></details>' + '</span><button type="button" class="lnk" data-pmed="">+ 결제 수단</button></div>'
       + (L.length ? '<div class="list">' + L.map(function (m) {

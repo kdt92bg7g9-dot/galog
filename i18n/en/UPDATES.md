@@ -1,3 +1,7 @@
+## v3.53.573 — Fewer buttons (2026-11-28)
+
+- Tidied payment methods, split repayments and new plans out of Household, and moved feedback into the account sheet. Your existing records stay as they are.
+
 ## v3.53.572 — Tidier screens (2026-11-28)
 
 - Removed the dashboard edit button and the yearly summary to keep screens simpler.

@@ -436,8 +436,8 @@ def ledger_more(pg):
     pg.evaluate("() => { var w = document.getElementById('sheetWrap'); if (w) w.hidden = true; }")
     tap('data-newplan'); pg.wait_for_timeout(700)
     pg.fill('#fTitle', '(시험) 봄이 돌잔치'); pg.click('[data-save="plan"]'); pg.wait_for_timeout(1500)
-    ev = row('ds_proj', 'title', '(시험) 봄이 돌잔치'); ok(S, '경조사 계획 만들기', ev)
-    if ev:
+    ev = row('ds_proj', 'title', '(시험) 봄이 돌잔치'); ok(S, '새 목록 창 — 장보기 · 할 일만(새 계획 감춤 2026-11-28)', ev)
+    if False and ev:   # 경조사 계획은 「새 계획」 감춤(2026-11-28)으로 만들 수 없음 — 다시 열면 이 줄을 if ev: 로
         tap('data-plan', ev['id']); pg.wait_for_timeout(900)
         ok(S, '경조사 계획에 「주고받은 마음」 카드', has('[data-pgiveadd]') and has('[data-pgiveimp]'))
         tap('data-pgiveadd', ev['id']); pg.wait_for_timeout(700)
@@ -660,31 +660,13 @@ def widget(pg):
 
 
 def ledger_pm(pg):
-    # 지출 창 → 「+ 내 카드 · 통장 등록」 → 저장하면 지출 창으로 돌아와 그 카드가 칩으로 바로 보이고 골라져 있음(2026-11-26)
+    # 결제 수단 걷어냄(2026-11-28): 지출 창에 결제 수단 칸 · 카드 등록 단추가 없고, 숨은 칸만 있음(예전 값 지킴)
     S = 'ledger'
     pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
     pg.evaluate("(function(){var b=document.querySelector('.spmode [data-sp=me]');b&&b.click();return 1})()"); pg.wait_for_timeout(600)
-    ok(S, '지출 창 열기(카드 등록 흐름)', click_text(pg, 'button', '지출 기록')); pg.wait_for_timeout(700)
-    pg.fill('#fAmt', '6080')
-    pg.evaluate("() => { var a = document.querySelector('.pm-addlink'); a && a.click(); }"); pg.wait_for_timeout(600)
-    ok(S, '카드 · 통장 등록 창', pg.evaluate("() => !!document.getElementById('pmName')"))
-    pg.fill('#pmName', '(시험) 생활비 카드'); pg.evaluate("() => document.querySelector('[data-pmsave]').click()"); pg.wait_for_timeout(900)
-    ok(S, '돌아온 지출 창에 금액 그대로', pg.evaluate("() => { var a = document.getElementById('fAmt'); return !!a && a.value.replace(/\\D/g, '') === '6080'; }"))
-    ok(S, '새 카드가 칩으로 보이고 골라짐', pg.evaluate("() => { var c = [].filter.call(document.querySelectorAll('[data-pmpick]'), function (x) { return /생활비 카드/.test(x.textContent); })[0]; return !!c && c.classList.contains('on') && document.getElementById('fPayFrom').value === '(시험) 생활비 카드'; }"))
-    # 등록한 카드가 있으면 「어느 카드 · 통장」 입력 칸은 접고 칩으로 고름(2026-11-26 대표 「등록한 건 선택하게」)
-    ok(S, '입력 칸은 접혀 있음', pg.evaluate("() => { var w = document.getElementById('pfWrap'); return !!w && w.hidden && /생활비 카드/.test(document.getElementById('fPayFrom').value); }"))
-    pg.evaluate("() => { var e = document.querySelector('[data-pmpick]'); e && e.scrollIntoView({ block: 'start' }); }"); pg.wait_for_timeout(200); pg.screenshot(path='/tmp/pm_fold.png')
-    pg.evaluate("() => { var c = document.querySelector('[data-pmpick].on'); c && c.click(); }"); pg.wait_for_timeout(200)
-    ok(S, '고른 카드를 다시 누르면 해제', pg.evaluate("() => !document.querySelector('[data-pmpick].on') && document.getElementById('fPayFrom').value === ''"))
-    pg.evaluate("() => { var b = document.querySelector('[data-pfopen]'); b && b.click(); }"); pg.wait_for_timeout(200)
-    ok(S, '「목록에 없는 카드 · 통장 입력」 → 칸 펼침', pg.evaluate("() => !document.getElementById('pfWrap').hidden"))
-    # 장부 → 반려동물 진료 기록(2026-11-26 한 번에 등록)
-    pg.evaluate("() => { var c = document.getElementById('fCat'); if (c) { c.value = 'pet'; c.dispatchEvent(new Event('change', { bubbles: true })); } }")
-    pg.fill('#fMemo', '(시험) 동물병원 진료'); pg.evaluate("() => localStorage.removeItem('ds.chain.v1')")
-    pg.click('[data-save="book"]'); pg.wait_for_timeout(1800)
-    ok(S, '반려동물 병원비 → 진료 기록으로도 남길지 묻기', pg.evaluate("() => { var r = document.getElementById('dsc-res'); return !!r && /진료 기록으로도/.test(r.textContent); }"))
-    pg.evaluate("() => { var b = document.querySelector('#dsc-res [data-o=yes]'); b && b.click(); }"); pg.wait_for_timeout(150)
-    ok(S, '남기기 → 반려동물 내원 기록 창으로 넘김', pg.evaluate("() => { try { var q = JSON.parse(localStorage.getItem('ds.qa') || 'null'), k = JSON.parse(localStorage.getItem('ds.chain.skip') || 'null'); return !!q && q.svc === 'pet' && q.scr === 'visits>add-visit' && q.fill['#viCost'] === '6,080' && !!k && k.amt === 6080; } catch (e) { return false; } }"))
+    ok(S, '지출 창 열기', click_text(pg, 'button', '지출 기록')); pg.wait_for_timeout(700)
+    ok(S, '결제 수단 칸 · 카드 등록 단추 없음 · 숨은 칸만', pg.evaluate("() => !document.querySelector('#sheetWrap [data-pay], #sheetWrap .pm-addlink, #sheetWrap [data-pmpick]') && !!document.getElementById('fPay') && document.getElementById('fPay').type === 'hidden' && document.getElementById('fPay').value === ''"))
+    ok(S, '설정에 「내 결제 수단」 없음', pg.evaluate("() => !/내 결제 수단/.test(document.body.textContent)"))
 
 def ledger_ppl(pg):
     # 계획 「함께할 사람」: 참여 중 · 아직 참여 안 함 두 묶음, 권한은 두 칸 단추, 「+ 추가」 → 권한 고르기(2026-11-26)
@@ -1096,7 +1078,7 @@ def ledger_recall(pg):
     open_exp()
     ok(S, '같은 메모 2번 → 「자주 쓰는 기록」 칩', pg.evaluate("() => !!document.querySelector('#rclRow [data-rcl]') && /동네 헬스장/.test(document.querySelector('#rclRow').textContent)"))
     pg.evaluate("() => document.querySelector('#rclRow [data-rcl]').click()"); pg.wait_for_timeout(300)
-    ok(S, '칩 → 메모 · 금액 · 분류 · 결제 수단 채움(저장은 안 함)', pg.evaluate("() => document.querySelector('#fMemo').value === '(시험) 동네 헬스장' && /55,000/.test(document.querySelector('#fAmt').value) && document.querySelector('#fCat').value === 'leisure' && document.querySelector('#fPay').value === 'cash' && /채웠습니다/.test((document.querySelector('#rclHint')||{}).textContent||'') && !!document.querySelector('#sheetWrap:not([hidden])')"))
+    ok(S, '칩 → 메모 · 금액 · 분류 채움 · 결제 수단은 걷어내 비움(저장은 안 함)', pg.evaluate("() => document.querySelector('#fMemo').value === '(시험) 동네 헬스장' && /55,000/.test(document.querySelector('#fAmt').value) && document.querySelector('#fCat').value === 'leisure' && document.querySelector('#fPay').value === '' && /채웠습니다/.test((document.querySelector('#rclHint')||{}).textContent||'') && !!document.querySelector('#sheetWrap:not([hidden])')"))
     pg.evaluate("() => { var x = document.querySelector('[data-x]') || document.querySelector('.sh-h button'); x && x.click(); }"); pg.wait_for_timeout(400)
     open_exp(); pg.fill('#fMemo', '(시험) 동네 헬스장'); pg.evaluate("() => document.querySelector('#fMemo').dispatchEvent(new Event('change', { bubbles: true }))"); pg.wait_for_timeout(300)
     ok(S, '메모만 써도 비어 있는 금액 · 분류를 지난번 값으로', pg.evaluate("() => /55,000/.test(document.querySelector('#fAmt').value) && document.querySelector('#fCat').value === 'leisure'"))

@@ -191,6 +191,7 @@
   /* ---------- 카드마다 「의견 · 오류 보내기」 ---------- */
   var CARD = '.card', NOCARD = '.sheet,[role="dialog"],#ds-rp-ov,.ov,.modal,header,nav,.ds-noreport,[data-no-report]';
   function cardBtns(root) {
+    if (!window.DS_REPORT_CARDS) return;   /* 2026-11-28 대표 「덜어내기」: 카드마다 달던 말풍선은 끄고, 「내 계정」 창의 「의견 · 오류 보내기」 한 줄로 받음(지금 보던 화면 · 탭 · 최근 오류는 그대로 함께 보냄) */
     try {
       /* 로그인 전 화면(로그인 · 소개 · 약관 · 탈퇴 · 수신 거부 · 휴면)에는 카드마다 다는 단추를 넣지 않습니다 — 로그인 화면에서 꾸밈 없는 회색 단추로 보였음(2026-11-20 대표 지적) */
       if (/(?:^|\/)(?:login|welcome|delete-account|unsubscribe|dormant|try)\.html$|\/policies\//.test(location.pathname)) return;

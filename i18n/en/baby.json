@@ -950,5 +950,6 @@
  "<span class=\"sub\">아직 진료 기록이 없습니다.</span>": "<span class=\"sub\">No visit entries yet.</span>",
  "<button type=\"button\" class=\"btn ghost\" data-q=\"visit\" style=\"margin-top:8px\">+ 진료 기록</button></div>": "<button type=\"button\" class=\"btn ghost\" data-q=\"visit\" style=\"margin-top:8px\">+ Visit</button></div>",
  "출산 준비 · 진료비": "Birth prep · medical costs",
- "할 일 체크": "To-do checklist"
+ "할 일 체크": "To-do checklist",
+ "엑셀 · 메모에 남긴 기록 옮기기": "Move records kept in a spreadsheet or notes"
 }

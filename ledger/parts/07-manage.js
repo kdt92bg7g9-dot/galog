@@ -44,7 +44,7 @@
     var byWho = all.filter(function (l) { return D.who === 'all' || l.who === D.who; });
     var byPay0 = byWho.filter(function (l) { return D.fixed || !l.fx; });
     var pays = {}; byPay0.forEach(function (l) { var k = l.pay || 'none'; pays[k] = (pays[k] || 0) + l.amt; });
-    if (D.pay && !pays[D.pay]) D.pay = '';
+    if (OFF.pay || (D.pay && !pays[D.pay])) D.pay = '';
     var byFix = byPay0.filter(function (l) { return !D.pay || (l.pay || 'none') === D.pay; });
     var cats = {}; byFix.forEach(function (l) { var k = l.fx ? (l.cn === '대출 상환' ? 'loan' : 'fixed') : l.cat; if (!cats[k]) cats[k] = { n: l.cn, s: 0, c: 0 }; cats[k].s += l.amt; cats[k].c++; });
     var ck = Object.keys(cats).sort(function (a, b) { return cats[b].s - cats[a].s; });
@@ -78,7 +78,7 @@
       + (D.scope === 'sp' ? (function () { var ws = {}; all.forEach(function (l) { ws[l.who] = l.wn; }); var ks = Object.keys(ws); if (ks.length < 2) return '';
           return '<div class="chips" role="group" aria-label="누가 기록했나">' + chip('data-sdwho', 'all', D.who === 'all', '모두') + ks.map(function (k) { return chip('data-sdwho', k, D.who === k, esc(ws[k])); }).join('') + '</div>'; })() : '')
       + (ck.length > 1 ? '<div class="chips" role="group" aria-label="분류">' + chip('data-sdcat', '', !D.cat, '전체') + ck.map(function (k) { return chip('data-sdcat', k, D.cat === k, esc(cats[k].n) + ' ' + cats[k].c); }).join('') + '</div>' : '')
-      + (Object.keys(pays).length > 1 ? '<div class="chips" role="group" aria-label="결제 수단">' + chip('data-sdpay', '', !D.pay, '모든 수단') + PAYS.concat([['none', '미입력']]).filter(function (p) { return pays[p[0]]; }).map(function (p) { return chip('data-sdpay', p[0], D.pay === p[0], p[1] + ' ' + W(pays[p[0]])); }).join('') + '</div>' : '')
+      + (!OFF.pay && Object.keys(pays).length > 1 ? '<div class="chips" role="group" aria-label="결제 수단">' + chip('data-sdpay', '', !D.pay, '모든 수단') + PAYS.concat([['none', '미입력']]).filter(function (p) { return pays[p[0]]; }).map(function (p) { return chip('data-sdpay', p[0], D.pay === p[0], p[1] + ' ' + W(pays[p[0]])); }).join('') + '</div>' : '')
       + '<div class="chips" role="group" aria-label="보기 방식">' + chip('data-sdsort', 'date', D.sort !== 'amt', '날짜순') + chip('data-sdsort', 'amt', D.sort === 'amt', '금액 큰 순') + chip('data-sdfix', D.fixed ? '0' : '1', D.fixed, '고정비 포함') + '</div>'
       + list + (D.scope === 'me' && (D.who === 'all' || D.who === 'me') && !D.pay && !D.cat ? ipPendHtml(D.ym, q) : '')
       + (sdOld(D.ym) ? '<div class="note"><span>6개월보다 앞선 달의 기록은 보기만 할 수 있습니다.</span></div>' : '');

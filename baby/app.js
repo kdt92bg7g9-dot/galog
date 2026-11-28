@@ -184,7 +184,7 @@
     return qlCard() + quickRow([
         ['feed', 'bottle', br ? '모유 중' : '수유', br ? '<span data-live="' + br.t + '" data-clock="1"></span>' : '', !!br],
         ['diaper', 'diaper', '기저귀'], ['sleep', 'sleep', sr ? '잠 종료' : '잠 시작', '', !!sr], ['temp', 'temp', '체온'], ['med', 'med', '투약'], ['clinic', 'visit', '병원'],
-        ['vax', 'vax', '예방접종'], ['grow', 'grow', '키 · 몸무게'], ['diary', 'camera', '사진 · 일기'], ['mom', 'body', '엄마'], ['album', 'book', '타임라인 · 수첩'], ['bulk', 'more', 'AI로 한꺼번에'],
+        ['vax', 'vax', '예방접종'], ['grow', 'grow', '키 · 몸무게'], ['diary', 'camera', '사진 · 일기'], ['mom', 'body', '엄마'], ['album', 'book', '타임라인 · 수첩'],
         ['checkup', 'check', '영유아 검진'], ['after', 'plan', '출생 뒤 할 일'], ['export', 'down', '내려받기'], ['newkid', 'addkid', '기록장 추가'],
         ['solid', 'solid', '이유식'], ['pump', 'bottle', '유축']])
       + hero(k)   /* 이번 달 이 아이에게 쓴 돈(2026-11-28 — /datasmith-who.js, 살림 기록 기준 · 이 기기 요약) */
@@ -216,8 +216,8 @@
           var one = function (x) { return '<button type="button" data-q="' + x[0] + '"' + (x[4] ? ' class="run"' : x[5] ? ' class="' + x[5] + '"' : '') + '><span class="qi">' + (ICON[x[1]] || ICON.more) + '</span><b>' + x[2] + '</b>' + (x[3] ? '<small>' + x[3] + '</small>' : '') + '</button>'; };
           var preg = list.some(function (x) { return x[0] === 'body'; });
           /* 2026-11-23 대표 「기본값 + 묶음마다 고르기 · 한 줄당 3개 · 묶음마다 색」: [이름, 색, 기본 3개, 고를 수 있는 다른 기능] */
-          var G = preg ? [['몸 · 진료', 'var(--sp)', ['body', 'weight', 'visit'], []], ['사진 · 일기', 'var(--q-gold)', ['bump', 'scan', 'diary'], ['album']], ['준비 · 더 하기', 'var(--q-blue)', ['plan', 'born', 'bulk'], []]]
-            : [['하루 기록', 'var(--sp)', ['feed', 'diaper', 'sleep'], ['solid', 'pump']], ['건강', 'var(--q-plum)', ['temp', 'med', 'clinic'], ['vax', 'checkup']], ['성장 · 보관', 'var(--q-gold)', ['grow', 'diary', 'album'], ['export']], ['엄마 · 더 하기', 'var(--q-blue)', ['mom', 'bulk', 'after'], ['newkid']]];
+          var G = preg ? [['몸 · 진료', 'var(--sp)', ['body', 'weight', 'visit'], []], ['사진 · 일기', 'var(--q-gold)', ['bump', 'scan', 'diary'], ['album']], ['준비 · 더 하기', 'var(--q-blue)', ['plan', 'born'], []]]
+            : [['하루 기록', 'var(--sp)', ['feed', 'diaper', 'sleep'], ['solid', 'pump']], ['건강', 'var(--q-plum)', ['temp', 'med', 'clinic'], ['vax', 'checkup']], ['성장 · 보관', 'var(--q-gold)', ['grow', 'diary', 'album'], ['export']], ['엄마 · 더 하기', 'var(--q-blue)', ['mom', 'after'], ['newkid']]];
           var ST = 'baby.quick.use' + (preg ? '.preg' : '');
           if (DS_QUICK.reg) DS_QUICK.reg(ST, { G: function () { return G; }, list: function () { return list; }, redraw: function () { render(); } });   /* 2026-11-23 대표 「빈칸 채울 만한 것 · 겹치지 않는 걸로」: 체온은 하루 기록으로, 이미 있던 기능 넷(검진 · 출생 뒤 할 일 · 내려받기 · 기록장 추가)을 단추로 */
           if (!(window.DS_QUICK && DS_QUICK.groups)) return '<div class="quick bb-quick" role="group" aria-label="자주 찾는 단추">' + list.map(one).join('') + '</div>';
@@ -237,7 +237,7 @@
     var lastBody = evs('body')[0];
     return bornAsk(k) + qlCard() + quickRow([
         ['body', 'body', '몸 상태'], ['weight', 'grow', '몸무게'], ['visit', 'visit', '진료'], ['bump', 'camera', '만삭 사진'], ['scan', 'scan', '태아 사진'], ['diary', 'diary', '일기'],
-        ['plan', 'plan', '출산 준비'], ['album', 'book', '타임라인 · 수첩'], ['bulk', 'more', 'AI로 한꺼번에'], ['born', 'baby', '출산 · 육아 전환', '', false, 'conv']])
+        ['plan', 'plan', '출산 준비'], ['album', 'book', '타임라인 · 수첩'], ['born', 'baby', '출산 · 육아 전환', '', false, 'conv']])
       + hero(k) + pregBar(k)
       + (function () {
         var cc = window.DS_WHO && k && k.id ? DS_WHO.costCard('baby:' + k.id) : '', bodyC = lastBody ? '<div class="card"><div class="row"><b style="font-size:15px">최근 몸 상태</b><span class="sub">' + esc(dl(dk(new Date(lastBody.t)))) + '</span></div><span class="sub">' + esc(bodyText(lastBody)) + '</span></div>' : '', pc = planCard(k, 'birth');
@@ -409,7 +409,7 @@
     var k = kid(), all = evs(), by = {};
     all.forEach(function (e) { var d = dk(new Date(e.t)); (by[d] = by[d] || []).push(e); });
     var gt = grToday(k), days = Object.keys(by).sort().reverse().filter(function (d) { return !gt || d !== TODAY; }).slice(0, 30);
-    return gt + '<button type="button" class="card bs-cta" data-bulk="1" data-fold-label="AI로 한 번에 입력"><span class="bs-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/></svg></span><span class="bs-tx"><b>AI로 한 번에 입력</b><small>엑셀 · 메모에 남긴 기록을 한 번에 옮깁니다</small></span><span class="bs-go" aria-hidden="true">›</span></button>'
+    return gt
       + (days.length ? days.map(function (d) { return '<div class="card" style="gap:2px"><div class="row"><b style="font-size:15px">' + dl(d) + '</b><span class="sub">' + by[d].length + '건</span></div>' + by[d].map(row).join('') + '</div>'; }).join('') : gt ? '' : '<div class="card"><span class="sub">아직 기록이 없습니다.</span></div>')
       + '<span class="bb-note" style="text-align:center">기록을 누르면 수정하거나 삭제할 수 있습니다. 최근 30일까지 보입니다.</span>' + (k ? '' : '');
   }
@@ -597,7 +597,8 @@
     var LR = function (attr, ic, t, sub) { return '<button type="button" class="bs-row" ' + attr + '><span class="bs-ic">' + IC(ic) + '</span><span class="bs-tx"><b>' + t + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span><span class="bs-go" aria-hidden="true">›</span></button>'; };
     var h = grSet(k) + '<div class="card bs-card"><b class="bs-h">기록장</b>'
       + (own ? LR('data-editkid="1"', '<path d="M4 20h4L19 9l-4-4L4 16z"/>', '이름 · 날짜 · 사진 수정', esc(k.name) + ' · ' + kLabel(k)) : '<span class="sub">함께 쓰는 분의 기록장이라 이 기기에서 고칠 수 없습니다.</span>')
-      + LR('data-newkid="1"', '<path d="M12 5v14M5 12h14"/>', '기록장 더하기', '다른 아기 · 예비 엄마 · 예비 아빠 기록장') + '</div>'
+      + LR('data-newkid="1"', '<path d="M12 5v14M5 12h14"/>', '기록장 더하기', '다른 아기 · 예비 엄마 · 예비 아빠 기록장')
+      + LR('data-bulk="1" data-ds-new="2026-11-28"', '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>', 'AI로 한 번에 입력', '엑셀 · 메모에 남긴 기록 옮기기') + '</div>'
       + '<div class="card bs-card"><b class="bs-h">기록 보관</b><span class="sub">' + (D.sync && D.sync.on ? '육아 기록은 이 기기와 계정에 저장됩니다(사진은 함께 보기를 켠 것만). 파일로도 정기적으로 백업하시길 바랍니다.' : '육아 기록은 이 기기에만 저장됩니다. 기기를 바꾸거나 브라우저 기록을 삭제하면 복구할 수 없으므로, 정기적으로 파일로 내려받아 백업하시길 바랍니다.') + '</span>'
       + '<div class="bs-two"><button type="button" class="bs-tile on" data-export="1">' + IC('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>') + '<b>파일로 내려받기</b><small>지금 기록을 파일 하나로</small></button>'
       + '<label class="bs-tile"><input id="fImport" type="file" accept="application/json,.json" hidden>' + IC('<path d="M12 20V9M7 14l5-5 5 5M5 4h14"/>') + '<b>파일 불러오기</b><small>지금 기록은 지워지지 않음</small></label></div></div>'
@@ -631,6 +632,7 @@
   }
   /* 최근 24시간 띠: 잠(칸) · 수유(세로선) · 기저귀(점). 시각만 보여 주고 좋다 · 나쁘다는 말하지 않습니다 */
   function dayBand(k) {
+    return '';   /* 2026-11-28 대표 「덜어내기」: 대시보드의 24시간 띠를 뺌(기록은 그대로 — 다시 보이려면 이 줄만 지움) */
     var now = Date.now(), t0 = now - 864e5, W = 320, X = function (t) { return Math.max(0, Math.min(W, (t - t0) / 864e5 * W)); };
     var list = D.ev.filter(function (e) { return e.kid === k.id && ((e.end || e.t) >= t0) && /^(breast|bottle|solid|pump|sleep|diaper)$/.test(e.type); });
     if (!list.length) return '';

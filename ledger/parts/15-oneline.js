@@ -259,7 +259,7 @@
       if (!OFF.asset && /물건|자산/.test(t)) return ok('물건 · 자산 등록 창 열기', function () { editAsset(null); });
       if (/할\s*일/.test(t)) { var pl = (f && f.kind === 'plan') ? f : (plansOf('all').length === 1 ? { id: plansOf('all')[0].id } : null); if (pl) return ok('할 일 추가 창 열기', function () { S.plan = pl.id; go('plan'); newTask(pl.id); }); return ok('계획 열기 — 계획을 선택한 뒤 할 일을 추가하시길 바랍니다', function () { LC_NAV.filter(function (n) { return n[1] === '계획'; })[0][2](); }); }
       if (/계획에\s*쓴|계획\s*(?:비용|지출)/.test(t)) return ok('계획 지출 기록 창 열기', function () { formPlanCost(f && f.kind === 'plan' ? f.id : null); });
-      if (/계획|프로젝트/.test(t)) return ok('새 계획 만들기 창 열기', function () { sheetNewPlan(S.sp === 'all' ? 'me' : S.sp); });
+      if (!OFF.plan && /계획|프로젝트/.test(t)) return ok('새 계획 만들기 창 열기', function () { sheetNewPlan(S.sp === 'all' ? 'me' : S.sp); });
       if (/일정|약속|캘린더/.test(t)) return ok('일정 추가 창 열기', function () { C.on = { me: true, fam: true, store: true }; go('cal'); newCal(); });
       if (/가족|식구/.test(t) && /초대|추가/.test(t)) return ok('가족 추가 창 열기', function () { lcManage('people'); if (S.sp === 'fam' && curSpace() && curSpace().led) sheetAddMember(); else toast('그 공간에서 「이 공간 살림 만들기」를 먼저 누르시길 바랍니다'); });
       if (/직원|동료/.test(t)) return ok('사업을 함께 쓰는 사람 화면 열기', function () { lcManage('staff'); });
@@ -323,7 +323,7 @@
     if (!q || q.get('tpl') !== 'birth') return;
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
     var due = q.get('due');
-    sheetNewPlan('me'); S.tpl = { kind: 'birth', due: okDate(due) ? due : '' };
+    sheetNewPlan('me', 'birth'); S.tpl = { kind: 'birth', due: okDate(due) ? due : '' };
     var t = $('fTitle'); if (t) t.value = '출산 준비'; var d = $('fDue'); if (d && S.tpl.due) d.value = S.tpl.due;
     var b = document.querySelector('[data-save="plan"]'); if (b) b.insertAdjacentHTML('beforebegin', '<span class="sub">계획을 만들면 출산 가방 · 카시트 · 출생신고 같은 할 일 ' + TPL_BIRTH.length + '개를 예정일에 맞춰 넣어 드립니다. 할 일은 계획 안에서 고치거나 지울 수 있습니다.</span>');
   }

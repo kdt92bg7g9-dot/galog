@@ -10,6 +10,7 @@
   function ckLast() { try { return localStorage.getItem('semteo.ckind.last') || ''; } catch (e) { return ''; } }
   function payLast() { try { return localStorage.getItem('semteo.pay.last') || 'card'; } catch (e) { return 'card'; } }
   function payFields(kind, r) {
+    if (OFF.pay) return '<input type="hidden" id="fPay" value="' + esc(r ? (r.pay || '') : '') + '"><input type="hidden" id="fPayFrom" value="' + esc(r ? (r.payFrom || '') : '') + '"><input type="hidden" id="fCardKind" value="' + esc(r ? (r.cardKind || '') : '') + '">';   /* 결제 수단 걷어냄(2026-11-28) — 고칠 때 예전 값은 그대로 다시 저장 */
     var PM = kind === 'income' ? [] : pmList(), dpm = !r && kind !== 'income' ? pmDef() : null;
     var cur = r ? (r.pay || '') : (dpm ? dpm.pay : payLast()), froms = {};
     X.book.forEach(function (x) { if (x.payFrom) froms[x.payFrom] = 1; });
@@ -87,7 +88,7 @@
   function memoList(kind) { var L = recallTop(kind).slice(0, 30); return L.length ? '<datalist id="memoList">' + L.map(function (o) { return '<option value="' + esc(o.memo) + '">'; }).join('') + '</datalist>' : ''; }
   function rclHint(t) { var h = $('rclHint'); if (!h) { var m = $('fMemo'), f = m && m.closest('.fld'); if (!f) return; f.insertAdjacentHTML('afterend', '<span class="sub" id="rclHint" role="status" style="color:var(--u-acc)"></span>'); h = $('rclHint'); } if (h) h.textContent = t; }
   function rclPay(r) {
-    if (!r || !$('fPay')) return;
+    if (OFF.pay || !r || !$('fPay')) return;
     var pm = r.payFrom ? pmByName(r.payFrom) : null, pmb = pm ? document.querySelector('[data-pmpick="' + pm.id + '"]') : null;
     if (pmb) { if (!pmb.classList.contains('on')) pmb.click(); return; }
     if (r.pay) { var pb = document.querySelector('[data-pay="' + r.pay + '"]'); if (pb && !pb.classList.contains('on')) pb.click(); }
@@ -204,9 +205,10 @@
     S.tpl = null;   /* 출산 준비 계획 표시는 tplOpen 이 이 창을 연 다음에만 붙임 */
     var cur = sp && sp !== 'all' && sp === S.sp && S.spid ? S.spid : (firstSp(sp && sp !== 'all' ? sp : 'me') || { id: 'me' }).id; sp = cur;
     var seg = spaces().map(function (x) { var k = x.kind; return '<button type="button" data-psp="' + esc(x.id) + '"' + (x.id === cur ? ' class="on"' : '') + ' style="--c:' + SP[k].c + ';--cs:' + SP[k].s + '"><i class="dot" style="background:' + SP[k].c + '"></i><b style="font-size:15px">' + esc(x.name) + '</b></button>'; }).join('');
-    var lk = lkind === 'shop' || lkind === 'todo' ? lkind : 'plan';
+    var lk = lkind === 'shop' || lkind === 'todo' ? lkind : 'plan', noPlan = OFF.plan && lkind !== 'birth';   /* 새 계획 감춤(2026-11-28) — 육아의 출산 준비 계획만 그대로 */
+    if (noPlan && lk === 'plan') lk = 'shop';
     /* 장보기 · 할 일 목록(2026-11-27): 맨 위에서 형식을 고름 — 목록은 목표일 · 예산 없이 이름만 */
-    var PK = [['plan', '계획'], ['shop', '장보기 목록'], ['todo', '할 일 목록']];
+    var PK = [['plan', '계획'], ['shop', '장보기 목록'], ['todo', '할 일 목록']].filter(function (x) { return !(noPlan && x[0] === 'plan'); });
     openSheet('<span class="grip"></span><div class="sh-h"><b>' + (lk === 'plan' ? '새 계획' : '새 목록') + '</b>' + XB + '</div>'
       + '<div class="seg" role="group" aria-label="형식" data-ds-new="2026-11-27">' + PK.map(function (x) { return '<button type="button" data-pk="' + x[0] + '"' + (x[0] === lk ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '><b style="font-size:15px">' + x[1] + '</b></button>'; }).join('') + '</div>'
       + '<div class="fld"><span style="font-size:14.5px;font-weight:700">어느 공간의 ' + (lk === 'plan' ? '계획' : '목록') + '입니까?</span><div class="seg">' + seg + '</div></div>'

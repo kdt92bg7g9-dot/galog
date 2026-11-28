@@ -4284,7 +4284,7 @@ function viewActivity() {
              <button class="btn btn-line" data-act="add-walk">지난 산책 직접 입력</button>${window.WalkGps && window.WalkGps.getPref() ? `<button class="walk-cancel" id="wgResetBtn" data-wg="reset" title="저장해 둔 위치 허용·거부 선택을 지우고 다음 산책부터 다시 물어봅니다">위치 허용 설정 해제</button>` : ''}`}
       </div>
     </div>
-    ${window.WalkWeather ? window.WalkWeather.cardHtml() : ''}
+    ${'' /* 산책 전 날씨는 2026-11-28 대표 「덜어내기」로 뺌 — walkweather.js 는 그대로(다시 보이려면 되돌림) */}
 
     <div class="stat4" style="margin-top:12px">
       <div class="s"><div class="k">이번 주 산책</div><div class="v">${week.length}<small>회</small></div></div>

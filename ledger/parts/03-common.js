@@ -403,8 +403,9 @@
   }
   function plansBlock(sp) {
     var ps = plansOf(sp);
-    return pinvBox() + '<div class="plansb" data-fold-label="계획" style="display:flex;flex-direction:column;gap:10px"><div class="row" style="margin-top:2px"><b style="font-size:15px">계획</b><span style="display:flex;gap:4px"><button type="button" class="lnk" data-newplan="shop" data-ds-new="2026-11-27">장보기 · 할 일</button><button type="button" class="lnk" data-newplan="1">새 계획</button></span></div>'
-      + (ps.length ? '<div class="grid2">' + ps.slice(0, 6).map(planTile).join('') + '</div>' : '<span class="sub">이 공간의 계획이 없습니다. 「새 계획」으로 만들 수 있습니다.</span>') + '</div>';
+    if (OFF.plan && !ps.length) return pinvBox();   /* 새 계획 감춤(2026-11-28) — 계획 · 목록이 있는 회원만 이 칸이 보임, 장보기 목록은 「전체 기능 보기」에서 */
+    return pinvBox() + '<div class="plansb" data-fold-label="계획" style="display:flex;flex-direction:column;gap:10px"><div class="row" style="margin-top:2px"><b style="font-size:15px">계획</b><span style="display:flex;gap:4px"><button type="button" class="lnk" data-newplan="shop" data-ds-new="2026-11-27">장보기 · 할 일</button>' + (OFF.plan ? '' : '<button type="button" class="lnk" data-newplan="1">새 계획</button>') + '</span></div>'
+      + (ps.length ? '<div class="grid2">' + ps.slice(0, 6).map(planTile).join('') + '</div>' : '<span class="sub">이 공간의 계획이 없습니다.' + (OFF.plan ? '' : ' 「새 계획」으로 만들 수 있습니다.') + '</span>') + '</div>';
   }
   function giveTile() {
     var n = X.env.filter(function (r) { return r.event_date >= TODAY; }).length, b = giveBalance();

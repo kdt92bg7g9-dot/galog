@@ -3025,5 +3025,10 @@
  "고른 가족의 할 일 · 건강 · 지출": "To-dos, health and spending for this person",
  "할 일 · 건강 · 지출": "To-dos, health and spending",
  "우리 집 공통": "Shared at home",
- "일정 · 캘린더 · 가족": "Plans, calendar and family"
+ "일정 · 캘린더 · 가족": "Plans, calendar and family",
+ "<button type=\"button\" class=\"btn\" data-spnew=\"fam\" style=\"background:var(--s-fam);color:var(--u-on)\">+ 가족</button>": "<button type=\"button\" class=\"btn\" data-spnew=\"fam\" style=\"background:var(--s-fam);color:var(--u-on)\">+ Family</button>",
+ "<div class=\"plansb\" data-fold-label=\"계획\" style=\"display:flex;flex-direction:column;gap:10px\"><div class=\"row\" style=\"margin-top:2px\"><b style=\"font-size:15px\">계획</b><span style=\"display:flex;gap:4px\"><button type=\"button\" class=\"lnk\" data-newplan=\"shop\" data-ds-new=\"2026-11-27\">장보기 · 할 일</button>": "<div class=\"plansb\" data-fold-label=\"Plans\" style=\"display:flex;flex-direction:column;gap:10px\"><div class=\"row\" style=\"margin-top:2px\"><b style=\"font-size:15px\">Plans</b><span style=\"display:flex;gap:4px\"><button type=\"button\" class=\"lnk\" data-newplan=\"shop\" data-ds-new=\"2026-11-27\">Shopping · to-dos</button>",
+ "<button type=\"button\" class=\"lnk\" data-newplan=\"1\">새 계획</button>": "<button type=\"button\" class=\"lnk\" data-newplan=\"1\">New plan</button>",
+ "<span class=\"sub\">이 공간의 계획이 없습니다.": "<span class=\"sub\">This space has no plans.",
+ " 「새 계획」으로 만들 수 있습니다.": " You can create one with “New plan”."
 }
