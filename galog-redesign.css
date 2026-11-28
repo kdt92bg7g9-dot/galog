@@ -424,3 +424,5 @@ nav#tabs.tabs>button.on,#ds-tabs.ds-tabs>button[aria-selected="true"]{background
 nav#tabs.tabs>button:active,#ds-tabs.ds-tabs>button:active{transform:scale(.94)}
 body:has(nav#tabs.tabs:not([hidden])),body:has(#ds-tabs.ds-tabs:not([hidden])){padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))!important}
 .gpc-av.gpc-avb{border:0;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}.gpc-av.gpc-avb:active{transform:scale(.95)}.gpc-av.gpc-avb:focus-visible{outline:2px solid var(--u-ink);outline-offset:2px}
+/* 「오늘」 위젯 두 묶음 머리(2026-11-28 — 고른 가족 · 우리 집 공통) */
+.gl-sec{display:flex;align-items:baseline;gap:8px;padding:14px 4px 0;min-width:0}.gl-sec b{font-size:16px;font-weight:800;color:var(--u-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gl-sec small{font-size:12.5px;color:var(--u-mid);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

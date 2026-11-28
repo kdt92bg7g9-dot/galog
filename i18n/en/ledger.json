@@ -3020,5 +3020,10 @@
  " 지출</b><span class=\"sub\">대상별</span></div>": " spending</b><span class=\"sub\">By person</span></div>",
  "건강 수첩": "Health notes",
  "<div class=\"card gl-cost\" data-ds-new=\"2026-11-28\"><button type=\"button\" class=\"row\" data-sp=\"me\" style=\"all:unset;display:flex;align-items:center;justify-content:space-between;cursor:pointer\"><b style=\"font-size:15px\">살림 · 이번 달 지출</b><span class=\"go\" aria-hidden=\"true\">›</span></button>": "<div class=\"card gl-cost\" data-ds-new=\"2026-11-28\"><button type=\"button\" class=\"row\" data-sp=\"me\" style=\"all:unset;display:flex;align-items:center;justify-content:space-between;cursor:pointer\"><b style=\"font-size:15px\">Household · Spending this month</b><span class=\"go\" aria-hidden=\"true\">›</span></button>",
- "<button type=\"button\" class=\"card gl-cost\" data-sp=\"me\" data-ds-new=\"2026-11-27\"><span class=\"row\"><b style=\"font-size:15px\">살림 · 이번 달 지출</b><span class=\"go\" aria-hidden=\"true\">›</span></span>": "<button type=\"button\" class=\"card gl-cost\" data-sp=\"me\" data-ds-new=\"2026-11-27\"><span class=\"row\"><b style=\"font-size:15px\">Household · Spending this month</b><span class=\"go\" aria-hidden=\"true\">›</span></span>"
+ "<button type=\"button\" class=\"card gl-cost\" data-sp=\"me\" data-ds-new=\"2026-11-27\"><span class=\"row\"><b style=\"font-size:15px\">살림 · 이번 달 지출</b><span class=\"go\" aria-hidden=\"true\">›</span></span>": "<button type=\"button\" class=\"card gl-cost\" data-sp=\"me\" data-ds-new=\"2026-11-27\"><span class=\"row\"><b style=\"font-size:15px\">Household · Spending this month</b><span class=\"go\" aria-hidden=\"true\">›</span></span>",
+ "우리 가족 전체": "Whole family",
+ "고른 가족의 할 일 · 건강 · 지출": "To-dos, health and spending for this person",
+ "할 일 · 건강 · 지출": "To-dos, health and spending",
+ "우리 집 공통": "Shared at home",
+ "일정 · 캘린더 · 가족": "Plans, calendar and family"
 }

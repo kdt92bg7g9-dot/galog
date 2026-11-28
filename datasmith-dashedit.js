@@ -23,7 +23,7 @@
     if (SVC === 'pet') return !!(window.S && S.route === 'today');
     var b = document.querySelector('#tabs [data-tab="dash"]'); return !!(b && b.classList.contains('on'));
   }
-  var FIXED = '.gl-wg,.gl-wopen,.ds-wg,.ds-wo,.gl-svc,.gl-svc-lo,.gl-h,#hp-ask,#ds-qa-slot,.dsdf-bar,.gpc,.quick,.qhead,.qgh,.sf-qh,.sf-do,.bb-quick,.page-head,.gr-edit-wrap,#gde-intro,.ph-right,.sf-home-actions,script,style';
+  var FIXED = '.gl-wg,.gl-sec,.gl-wopen,.ds-wg,.ds-wo,.gl-svc,.gl-svc-lo,.gl-h,#hp-ask,#ds-qa-slot,.dsdf-bar,.gpc,.quick,.qhead,.qgh,.sf-qh,.sf-do,.bb-quick,.page-head,.gr-edit-wrap,#gde-intro,.ph-right,.sf-home-actions,script,style';
   function txt(n) { if (!n) return ''; var c = n.cloneNode(true); [].forEach.call(c.querySelectorAll('details,summary,.dsq,small,.sub,svg,[aria-hidden="true"]'), function (x) { x.remove(); }); return (c.textContent || '').replace(/\?/g, '').replace(/\s+/g, ' ').trim(); }
   function label(el) {
     var f = el.getAttribute('data-fold-label') || (el.querySelector('[data-fold-label]') && el.querySelector('[data-fold-label]').getAttribute('data-fold-label'));
@@ -33,7 +33,8 @@
     return txt(el).slice(0, 24);
   }
   /* 「오늘」 위젯 칸(2026-11-28, ledger vGlance .gl-wg): 칸 하나를 카드 하나로 봄 — 숨김 · 순서는 칸 묶음 안에서 */
-  function tiles(box) { var g = box.querySelector(':scope > .gl-wg, :scope > .ds-wg'); return g ? [].filter.call(g.children, function (el) { return el.nodeType === 1 && el.hasAttribute('data-fold-label'); }).map(function (el) { return { el: el, k: el.getAttribute('data-fold-label'), tile: 1 }; }) : []; }
+  function tiles(box) { var out = []; [].forEach.call(box.querySelectorAll(':scope > .gl-wg, :scope > .ds-wg'), function (g) { out = out.concat(tiles1(g)); }); return out; }   /* 「오늘」은 묶음 둘(고른 가족 · 우리 집 공통) */
+  function tiles1(g) { return g ? [].filter.call(g.children, function (el) { return el.nodeType === 1 && el.hasAttribute('data-fold-label'); }).map(function (el) { return { el: el, k: el.getAttribute('data-fold-label'), tile: 1 }; }) : []; }
   function cards(box) { return tiles(box).concat(cards0(box)); }
   function cards0(box) {
     return [].filter.call(box.children, function (el) { return el.nodeType === 1 && !el.matches(FIXED) && !el.querySelector('#ds-qa-slot') && el.offsetParent !== null || (el.nodeType === 1 && el.hasAttribute('data-gde-hidden')); })
@@ -50,9 +51,12 @@
       var hid = c.hide, ord = c.order;
       L.forEach(function (o) { var h = hid.indexOf(o.k) >= 0; if (h) { o.el.setAttribute('data-gde-hidden', '1'); o.el.style.display = 'none'; } else if (o.el.hasAttribute('data-gde-hidden')) { o.el.removeAttribute('data-gde-hidden'); o.el.style.display = ''; } });
       var T = L.filter(function (o) { return o.tile; }); L = L.filter(function (o) { return !o.tile; });
+      var TG = []; T.forEach(function (o) { var g = TG.filter(function (x) { return x.p === o.el.parentNode; })[0]; if (!g) TG.push(g = { p: o.el.parentNode, L: [] }); g.L.push(o); });
+      TG.forEach(function (grp) { var T = grp.L;
       if (ord.length && T.length) { var gp = T[0].el.parentNode, ts = T.slice().sort(function (a, z) { var ia = ord.indexOf(a.k), iz = ord.indexOf(z.k); return (ia < 0 ? 999 : ia) - (iz < 0 ? 999 : iz); }); if (!ts.every(function (o, i) { return o === T[i]; })) ts.forEach(function (o) { gp.appendChild(o.el); }); }
       if (T.length) { var vt = [].filter.call(T[0].el.parentNode.children, function (e) { return (e.hasAttribute('data-glw') || e.hasAttribute('data-wg')) && e.style.display !== 'none'; }); vt.forEach(function (e, i) { e.classList.toggle('wide', i === vt.length - 1 && vt.length % 2 === 1); }); }
       if (T.length) { var gp2 = T[0].el.parentNode, pn = gp2.querySelector(':scope > .gl-wopen, :scope > .ds-wo'); if (pn) { var vis = T.map(function (o) { return o.el; }).filter(function (e) { return e.style.display !== 'none'; }); vis = [].filter.call(gp2.children, function (e) { return vis.indexOf(e) >= 0; }); var oi = vis.indexOf(gp2.querySelector('[data-glw="' + pn.getAttribute('data-for') + '"],[data-wg="' + pn.getAttribute('data-for') + '"]')); if (oi >= 0) { var re = vis[Math.min(vis.length - 1, oi - oi % 2 + 1)]; if (re.nextSibling !== pn) gp2.insertBefore(pn, re.nextSibling); } } }   /* 펼친 카드를 그 칸 줄 아래로(「오늘」 위젯) */
+      });
       if (ord.length && L.length) {
         var first = L[0].el, anchorPrev = first.previousSibling;
         var sorted = L.slice().sort(function (a, z) { var ia = ord.indexOf(a.k), iz = ord.indexOf(z.k); return (ia < 0 ? 999 : ia) - (iz < 0 ? 999 : iz); });

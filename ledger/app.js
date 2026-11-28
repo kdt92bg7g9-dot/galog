@@ -1759,11 +1759,17 @@
       ['cost', '지출', 'card', '#8C4A5E', (function () { try { if (window.DS_WHO && DS_WHO.open()) { var ws = DS_WHO.publish(X.book); if (FW) return W(ws.by[FW.key] || 0); if (Object.keys(ws.by).length) return W(Object.keys(ws.by).reduce(function (t, k) { return t + ws.by[k]; }, 0) + ws.un); } } catch (eW) {} return W(cs.care); })(), (FW && window.DS_WHO && DS_WHO.open() ? FW.name + ' · 이번 달' : '이번 달 · 지출 ' + W(cs.all)), LB(careCost(), '이번 달 지출'), '이번 달 지출'],
       ['fam', '우리 가족', 'heart', '#5E7A4C', fn == null ? '—' : fn + '명', fn ? '함께 쓰기 · 가족 이야기' : '가족을 초대해 함께 기록', LB(fc, '우리 가족') + fh, '우리 가족']];
     if (!WG.some(function (w) { return w[0] === S.glOpen; })) S.glOpen = '';
-    var open = WG.filter(function (w) { return w[0] === S.glOpen; })[0], oi = open ? WG.indexOf(open) : -1, rowEnd = oi < 0 ? -1 : Math.min(WG.length - 1, oi - oi % 2 + 1);
-    var panel = open ? '<div class="gl-wopen" data-for="' + open[0] + '">' + open[6] + '</div>' : '';
-    /* 펼친 카드는 그 칸이 있는 줄 바로 아래(눌러도 화면이 멀리 뛰지 않게) — 홈 편집으로 칸 순서를 바꾸면 datasmith-dashedit.js 가 다시 맞춤 */
-    var wg = '<div class="gl-wg" data-no-fold="1" data-ds-new="2026-11-28">' + WG.map(function (w, i) { var on = S.glOpen === w[0];
-      return '<button type="button" class="gl-w' + (on ? ' on' : '') + (i === WG.length - 1 && WG.length % 2 ? ' wide' : '') + '" data-glw="' + w[0] + '" data-fold-label="' + w[7] + '" aria-expanded="' + on + '" style="--c:' + w[3] + '"><span class="h"><span class="ic">' + (window.GR ? GR.icon(w[2], 16) : '') + '</span><b>' + w[1] + '</b><span class="go" aria-hidden="true">' + (on ? '⌃' : '›') + '</span></span><span class="v">' + esc(w[4]) + '</span><small>' + esc(w[5]) + '</small></button>' + (i === rowEnd ? panel : ''); }).join('') + '</div>';
+    /* 두 묶음(2026-11-28 대표 「다가오는 일 · 캘린더 · 우리 가족은 공통, 해야 할 일 · 건강 수첩 · 지출은 별개 — 카테고리를 나눠 줘」):
+       고른 사람 묶음(위 프로필 칸에서 고른 사람 기준) · 우리 집 공통 묶음. 펼친 카드는 그 묶음 안, 그 칸 줄 바로 아래 */
+    var grid = function (keys) {
+      var L = WG.filter(function (w) { return keys.indexOf(w[0]) >= 0; }), open = L.filter(function (w) { return w[0] === S.glOpen; })[0], oi = open ? L.indexOf(open) : -1, rowEnd = oi < 0 ? -1 : Math.min(L.length - 1, oi - oi % 2 + 1);
+      var panel = open ? '<div class="gl-wopen" data-for="' + open[0] + '">' + open[6] + '</div>' : '';
+      return '<div class="gl-wg" data-no-fold="1" data-ds-new="2026-11-28">' + L.map(function (w, i) { var on = S.glOpen === w[0];
+        return '<button type="button" class="gl-w' + (on ? ' on' : '') + (i === L.length - 1 && L.length % 2 ? ' wide' : '') + '" data-glw="' + w[0] + '" data-fold-label="' + w[7] + '" aria-expanded="' + on + '" style="--c:' + w[3] + '"><span class="h"><span class="ic">' + (window.GR ? GR.icon(w[2], 16) : '') + '</span><b>' + w[1] + '</b><span class="go" aria-hidden="true">' + (on ? '⌃' : '›') + '</span></span><span class="v">' + esc(w[4]) + '</span><small>' + esc(w[5]) + '</small></button>' + (i === rowEnd ? panel : ''); }).join('') + '</div>';
+    };
+    var sec = function (t, sub) { return '<div class="gl-sec" data-no-fold="1"><b>' + esc(t) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div>'; };
+    var wg = sec(FW ? FW.name : '우리 가족 전체', FW ? '고른 가족의 할 일 · 건강 · 지출' : '할 일 · 건강 · 지출') + grid(['todo', 'health', 'cost'])
+      + sec('우리 집 공통', '일정 · 캘린더 · 가족') + grid(['up', 'cal', 'fam']);
     return head + LB(strip, '돌봄 대상') + ql + (FM && FM.easy() ? LB(FM.newsCard(), '가족 소식') : '') + wg   /* 프로필 칸이 맨 위 — 반려동물 · 육아 · 부모님 화면과 같은 순서(2026-11-28) */ + LB(yc, '한 해 돌아보기');
   }
   /* 이번 달 지출(2026-11-27): 「나」 살림의 반려동물 · 육아 · 의료·건강 지출 합계와 이번 달 지출 전체. 누르면 살림 대시보드 */

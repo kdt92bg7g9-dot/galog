@@ -1,3 +1,7 @@
+## v3.53.571 — Today, grouped (2026-11-28)
+
+- Today now shows the selected person’s to-dos, health notes and spending separately from shared plans, calendar and family.
+
 ## v3.53.570 — Cleaner picker (2026-11-28)
 
 - The family picker at the top now shows names only.
