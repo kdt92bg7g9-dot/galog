@@ -920,7 +920,7 @@
       /* 2026-11-22 대표 지시 「눌러서 들어가면 세 개가 보이게」: 나 · 가족 · 사업 몫을 한 줄씩 — 누르면 그 공간으로 */
       + '<div data-ds-new="2026-11-22" style="margin-top:6px;display:flex;flex-direction:column">' + [['me', '나', me, 'var(--s-me)'], ['fam', famGroupName(), fo, 'var(--s-fam)'], ['store', '사업', st, 'var(--s-store)']].filter(function (x) { return x[0] === 'me' || ((!SLIM || x[0] !== 'store') && spaces().some(function (y) { return y.kind === x[0]; })); }).map(function (x, xi) {
           return '<button type="button" data-sp="' + x[0] + '" style="border:0;' + (xi ? 'border-top:1px solid var(--u-hair);' : '') + 'background:none;width:100%;display:flex;align-items:center;gap:10px;padding:11px 0;cursor:pointer;color:inherit;font:inherit;text-align:left"><i class="dot" style="background:' + x[3] + ';width:10px;height:10px;border-radius:50%;flex:none"></i><b style="flex:1">' + x[1] + '</b><span class="sub">' + PCT(x[2], tot || 1) + '%</span><b>' + W(x[2]) + '</b><span class="sub" aria-hidden="true">›</span></button>'; }).join('') + '</div>'
-      + (fo || st ? '' : '<span class="sub">가족 · 모임 · 사업 공간에 「내 살림에서 공유」한 기록은 「나」에 들어 있어 두 번 세지 않습니다.</span>') + '</div>'
+      + (fo || st ? '' : '<span class="sub">가족 · 모임' + (SLIM ? '' : ' · 사업') + ' 공간에 「내 살림에서 공유」한 기록은 「나」에 들어 있어 두 번 세지 않습니다.</span>') + '</div>'
       + upcoming() + errNote(['book', 'shared', 'biz', 'env', 'proj', 'cal']);
   }
   function allbHtml(rows, mx) {
@@ -2607,7 +2607,7 @@
   function topVisual() {
     /* 어느 공간인지 헷갈리지 않게(2026-11-20 대표 「지금 어느 모드인지 헷갈려 — 모드별로 선택 후 해당 페이지」): 첫 줄은 형태(전체 · 나 · 가족 · 사업) 고르기,
        둘째 줄은 고른 형태의 공간들(하나여도 이름이 보이게). 공간 그림은 공간마다 따로 */
-    var SPL = spaces(), MODES = [['all', '전체'], ['me', '나'], ['fam', '가족'], ['store', '사업']].filter(function (m) { return m[0] === 'all' || ((!SLIM || m[0] !== 'store') && SPL.some(function (x) { return x.kind === m[0]; })); });
+    var SPL = spaces().filter(function (x) { return !(SLIM && x.kind === 'store'); }), MODES = [['all', '전체'], ['me', '나'], ['fam', '가족'], ['store', '사업']].filter(function (m) { return m[0] === 'all' || ((!SLIM || m[0] !== 'store') && SPL.some(function (x) { return x.kind === m[0]; })); });
     /* 고르기 줄 단추 모양은 장부 · 돌봄 공통(datasmith-pickbar.js) */
     var mode = '<div class="spmode" role="tablist" aria-label="공간 형태">' + DS_PICKBAR.html({ role: 'tab', items: MODES.map(function (m) { return { label: m[1], on: S.sp === m[0], attrs: 'data-sp="' + m[0] + '"', color: SP[m[0]].c }; }), add: { cls: 'spadd', attrs: 'data-spmanage="1"', aria: '공간 관리 — 만들기 · 이름 · 순서 · 구성원' } }) + '</div>';
     var mine = S.sp === 'all' || S.sp === 'me' ? [] : SPL.filter(function (x) { return x.kind === S.sp; });
@@ -2632,7 +2632,7 @@
     /* 2026-11-25 리디자인: 프로필 카드(그림 · 이름 · 소개 · 수정 + 아래 고르기 줄) — 네 탭 같은 자리. 「수정」은 공간 관리(만들기 · 이름 · 순서 · 구성원 · 삭제) */
     if (window.DS_PICKBAR && DS_PICKBAR.card) {
       var csp = S.sp === 'all' ? null : curSpace(), nmP = S.sp === 'all' ? '전체' : (csp ? csp.name : SP[S.sp].name);
-      var fgP = famGroupName(), subP = S.sp === 'all' ? (fgP === '모임' ? '나 · 모임 · 사업 합계' : fgP === '가족' ? '나 · 가족 · 사업 합계' : '나 · 가족 · 모임 · 사업 합계') : S.sp === 'me' ? '개인 장부' : S.sp === 'fam' ? (spClub(csp) ? '모임 장부' : '가족 살림') + (csp && csp.members ? ' · 구성원 ' + csp.members.length + '명' : '') : '사업 장부';
+      var fgP = famGroupName(), subP = S.sp === 'all' ? (fgP === '모임' ? '나 · 모임' : fgP === '가족' ? '나 · 가족' : '나 · 가족 · 모임') + (SLIM ? '' : ' · 사업') + ' 합계' : S.sp === 'me' ? '개인 장부' : S.sp === 'fam' ? (spClub(csp) ? '모임 장부' : '가족 살림') + (csp && csp.members ? ' · 구성원 ' + csp.members.length + '명' : '') : '사업 장부';
       var tgP = []; if (S.sp === 'me') tgP.push(mLabel(YM) + ' 지출 ' + W(mySpend(YM))); tgP.push(window.DS_LANG === 'en' ? SPL.length + (SPL.length === 1 ? ' space' : ' spaces') : '공간 ' + SPL.length + '개');   /* 영어판 「Space 3」→「3 spaces」 */
       TOPBAR = DS_PICKBAR.card({ av: S.sp === 'all' ? '<b style="font-size:20px">' + SPL.length + '</b>' : avatar(S.sp, 56), color: S.sp === 'all' ? 'var(--u-ink)' : SP[S.sp].c, name: nmP, sub: subP, tags: tgP, edit: { attrs: 'data-spmanage="1"', aria: '공간 수정 · 추가 · 삭제' }, bar: TOPBAR });
     }
@@ -3561,7 +3561,7 @@
       + (/^(book|inst|biz):/.test(it.note || '') ? '<span class="sub">' + (/^biz:/.test(it.note || '') ? '공간 살림의 지출과 이어진 항목입니다. 그 공간 살림에서 고치거나 지울 수 있습니다.' : '내 지출과 이어진 항목입니다. 살림의 그 지출을 고치거나 지우면 살림에서 바뀝니다.') + '</span>'
         : +it.amount > 0 ? (function () {
             /* 2026-11-22 대표 「내 지출에도 말고 지출에도 기록하기 — 나 · 가족 · 사업 중에 고르게」: 처음 고른 곳은 이 계획의 공간 */
-            var P0 = X.proj.filter(function (x) { return x.id === it.proj_id; })[0], dsp = P0 ? planSpaceId(P0) : '', L0 = spaces().filter(function (x) { return !x.all && (x.kind === 'me' || ledOf(x)); });
+            var P0 = X.proj.filter(function (x) { return x.id === it.proj_id; })[0], dsp = P0 ? planSpaceId(P0) : '', L0 = spaces().filter(function (x) { return !x.all && !(SLIM && x.kind === 'store') && (x.kind === 'me' || ledOf(x)); });
             if (!L0.some(function (x) { return x.id === dsp; })) dsp = (L0[0] || {}).id;
             return '<div class="card" style="gap:8px" data-ds-new="2026-11-22"><b style="font-size:15px">지출에도 기록하기</b><span class="sub">' + W(it.amount) + '을 ' + (okDate(it.due_on) ? dLabel(it.due_on) : '오늘') + ' 날짜로 고른 살림의 지출에 남기고 이 항목과 이어 둡니다' + (it.type === 'task' ? '(이 계획의 지출 합계에도 들어갑니다)' : '') + '. 금액 · 날짜를 바꿨다면 먼저 저장한 뒤 누르시길 바랍니다.</span>'
               + '<div class="chips" style="flex-wrap:wrap;overflow:visible" role="group" aria-label="기록할 살림">' + L0.map(function (x) { return '<button type="button" data-i2bsp="' + esc(x.id) + '"' + (x.id === dsp ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + esc(x.name) + '</button>'; }).join('') + '</div>'
@@ -4620,7 +4620,7 @@
   }
   function payOf() { var p = val('fPay'), f = (val('fPayFrom') || '').trim().slice(0, 30), ck = val('fCardKind'); return { pay: payName(p) ? p : '', payFrom: f, cardKind: p === 'card' && ckName(ck) ? ck : '' }; }
   /* 2026-11-22 대표 지시: 가족 · 사업 공간이 있으면 지출 · 수입 창 맨 위에서 「○○에도 등록」을 켜고 끔 — 마지막 선택을 이 기기에 기억. 저장할 때 내 장부에 남기고 고른 공간에 공유(shareTo — 「내 장부에서 공유」와 같은 방식) */
-  function bookTargets() { if (!X.srcOk) return []; return spaces().filter(function (x) { return (x.kind === 'fam' || x.kind === 'store') && !x.all && ledOf(x); }); }
+  function bookTargets() { if (!X.srcOk) return []; return spaces().filter(function (x) { return (x.kind === 'fam' || (x.kind === 'store' && !SLIM)) && !x.all && ledOf(x); }); }
   function bookToRow() {
     var T = bookTargets(); if (!T.length) return '';
     var last = []; try { last = JSON.parse(localStorage.getItem('semteo.bkto.last') || '[]') || []; } catch (e) {}

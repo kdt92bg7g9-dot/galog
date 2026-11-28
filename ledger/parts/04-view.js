@@ -19,7 +19,7 @@
       /* 2026-11-22 대표 지시 「눌러서 들어가면 세 개가 보이게」: 나 · 가족 · 사업 몫을 한 줄씩 — 누르면 그 공간으로 */
       + '<div data-ds-new="2026-11-22" style="margin-top:6px;display:flex;flex-direction:column">' + [['me', '나', me, 'var(--s-me)'], ['fam', famGroupName(), fo, 'var(--s-fam)'], ['store', '사업', st, 'var(--s-store)']].filter(function (x) { return x[0] === 'me' || ((!SLIM || x[0] !== 'store') && spaces().some(function (y) { return y.kind === x[0]; })); }).map(function (x, xi) {
           return '<button type="button" data-sp="' + x[0] + '" style="border:0;' + (xi ? 'border-top:1px solid var(--u-hair);' : '') + 'background:none;width:100%;display:flex;align-items:center;gap:10px;padding:11px 0;cursor:pointer;color:inherit;font:inherit;text-align:left"><i class="dot" style="background:' + x[3] + ';width:10px;height:10px;border-radius:50%;flex:none"></i><b style="flex:1">' + x[1] + '</b><span class="sub">' + PCT(x[2], tot || 1) + '%</span><b>' + W(x[2]) + '</b><span class="sub" aria-hidden="true">›</span></button>'; }).join('') + '</div>'
-      + (fo || st ? '' : '<span class="sub">가족 · 모임 · 사업 공간에 「내 살림에서 공유」한 기록은 「나」에 들어 있어 두 번 세지 않습니다.</span>') + '</div>'
+      + (fo || st ? '' : '<span class="sub">가족 · 모임' + (SLIM ? '' : ' · 사업') + ' 공간에 「내 살림에서 공유」한 기록은 「나」에 들어 있어 두 번 세지 않습니다.</span>') + '</div>'
       + upcoming() + errNote(['book', 'shared', 'biz', 'env', 'proj', 'cal']);
   }
   function allbHtml(rows, mx) {

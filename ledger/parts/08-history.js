@@ -181,7 +181,7 @@
       + (/^(book|inst|biz):/.test(it.note || '') ? '<span class="sub">' + (/^biz:/.test(it.note || '') ? '공간 살림의 지출과 이어진 항목입니다. 그 공간 살림에서 고치거나 지울 수 있습니다.' : '내 지출과 이어진 항목입니다. 살림의 그 지출을 고치거나 지우면 살림에서 바뀝니다.') + '</span>'
         : +it.amount > 0 ? (function () {
             /* 2026-11-22 대표 「내 지출에도 말고 지출에도 기록하기 — 나 · 가족 · 사업 중에 고르게」: 처음 고른 곳은 이 계획의 공간 */
-            var P0 = X.proj.filter(function (x) { return x.id === it.proj_id; })[0], dsp = P0 ? planSpaceId(P0) : '', L0 = spaces().filter(function (x) { return !x.all && (x.kind === 'me' || ledOf(x)); });
+            var P0 = X.proj.filter(function (x) { return x.id === it.proj_id; })[0], dsp = P0 ? planSpaceId(P0) : '', L0 = spaces().filter(function (x) { return !x.all && !(SLIM && x.kind === 'store') && (x.kind === 'me' || ledOf(x)); });
             if (!L0.some(function (x) { return x.id === dsp; })) dsp = (L0[0] || {}).id;
             return '<div class="card" style="gap:8px" data-ds-new="2026-11-22"><b style="font-size:15px">지출에도 기록하기</b><span class="sub">' + W(it.amount) + '을 ' + (okDate(it.due_on) ? dLabel(it.due_on) : '오늘') + ' 날짜로 고른 살림의 지출에 남기고 이 항목과 이어 둡니다' + (it.type === 'task' ? '(이 계획의 지출 합계에도 들어갑니다)' : '') + '. 금액 · 날짜를 바꿨다면 먼저 저장한 뒤 누르시길 바랍니다.</span>'
               + '<div class="chips" style="flex-wrap:wrap;overflow:visible" role="group" aria-label="기록할 살림">' + L0.map(function (x) { return '<button type="button" data-i2bsp="' + esc(x.id) + '"' + (x.id === dsp ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + esc(x.name) + '</button>'; }).join('') + '</div>'

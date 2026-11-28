@@ -1,7 +1,8 @@
-## v3.53.566 — Loading screens · Household records (2026-11-28)
+## v3.53.566 — Bottom menu · Loading screens · Household records (2026-11-28)
 
 - While a screen loads, a soft outline of the screen appears first.
 - Household records now show spending by category; tap a category to see only those records.
+- Dashboard, Records, Stats and Settings now sit at the bottom of the screen, in the same place everywhere.
 
 ## v3.53.565 — Family card at the top of Today (2026-11-28)
 

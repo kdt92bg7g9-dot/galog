@@ -27,7 +27,7 @@
   }
   function payOf() { var p = val('fPay'), f = (val('fPayFrom') || '').trim().slice(0, 30), ck = val('fCardKind'); return { pay: payName(p) ? p : '', payFrom: f, cardKind: p === 'card' && ckName(ck) ? ck : '' }; }
   /* 2026-11-22 대표 지시: 가족 · 사업 공간이 있으면 지출 · 수입 창 맨 위에서 「○○에도 등록」을 켜고 끔 — 마지막 선택을 이 기기에 기억. 저장할 때 내 장부에 남기고 고른 공간에 공유(shareTo — 「내 장부에서 공유」와 같은 방식) */
-  function bookTargets() { if (!X.srcOk) return []; return spaces().filter(function (x) { return (x.kind === 'fam' || x.kind === 'store') && !x.all && ledOf(x); }); }
+  function bookTargets() { if (!X.srcOk) return []; return spaces().filter(function (x) { return (x.kind === 'fam' || (x.kind === 'store' && !SLIM)) && !x.all && ledOf(x); }); }
   function bookToRow() {
     var T = bookTargets(); if (!T.length) return '';
     var last = []; try { last = JSON.parse(localStorage.getItem('semteo.bkto.last') || '[]') || []; } catch (e) {}

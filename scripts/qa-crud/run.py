@@ -93,7 +93,7 @@ def ledger(pg):
     # 5. 기록할 장부: 아무것도 안 고르면 막힘 · 공간만 고르면 그 공간에만
     form('expense')
     has = pg.evaluate("() => !!document.querySelector('[data-bkto=\"me\"]')")
-    ok(S, '「기록할 장부」 줄이 보임(가족 · 사업 공간이 있을 때)', has)
+    ok(S, '사업 공간만 있으면 「기록할 살림」 줄이 보이지 않음(사업 정리 2026-11-28)', not has)
     if has:
         if pg.evaluate("() => document.querySelector('[data-bkto=\"me\"]').getAttribute('aria-pressed') === 'true'"): pg.click('[data-bkto="me"]')
         pg.evaluate("() => [].forEach.call(document.querySelectorAll('[data-bkto][aria-pressed=\"true\"]'), function (b) { b.click(); })")
