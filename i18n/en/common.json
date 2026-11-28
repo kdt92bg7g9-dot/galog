@@ -7840,5 +7840,16 @@
  "\" data-qx=\"1\">자주 찾는 기능 편집</button><button type=\"button\" class=\"dsq-ok\" data-qx=\"1\">닫기</button></div></div>": "\" data-qx=\"1\">Edit shortcuts</button><button type=\"button\" class=\"dsq-ok\" data-qx=\"1\">Close</button></div></div>",
  "\" aria-label=\"자주 찾는 기능 선택\">편집</button>": "\" aria-label=\"Choose shortcuts\">Edit</button>",
  "자주 찾는 기능 선택": "Choose shortcuts",
- "<p class=\"dsq-s\">자주 찾는 기능을 ": "<p class=\"dsq-s\">Choose up to "
+ "<p class=\"dsq-s\">자주 찾는 기능을 ": "<p class=\"dsq-s\">Choose up to ",
+ "프로필 ": "Profiles ",
+ "이번 달 · 프로필 ": "This month · Profiles ",
+ "내 가계부": "My budget",
+ "가족 가계부": "Family budget",
+ "<div class=\"h4-fams\" role=\"group\" aria-label=\"가족 고르기\">": "<div class=\"h4-fams\" role=\"group\" aria-label=\"Choose a family\">",
+ " aria-label=\"가족 가계부 추가\"><span class=\"h4-plus\" aria-hidden=\"true\">＋</span><b>가족 추가</b><small>가족 가계부 · 프로필을 함께</small></button>": " aria-label=\"Add a family budget\"><span class=\"h4-plus\" aria-hidden=\"true\">＋</span><b>Add a family</b><small>Share a budget and profiles</small></button>",
+ " 프로필</b><span>": " profiles</b><span>",
+ "\">＋ 추가</button></span></div>": "\">＋ Add</button></span></div>",
+ "<div class=\"h4-ps\" role=\"group\" aria-label=\"프로필 고르기\">": "<div class=\"h4-ps\" role=\"group\" aria-label=\"Choose a profile\">",
+ "<span class=\"h4-em\">아직 프로필이 없습니다. 「＋ 추가」로 반려동물 · 아이를 더해 보시길 바랍니다.</span>": "<span class=\"h4-em\">No profiles yet. Use “＋ Add” to add a pet or child.</span>",
+ " aria-label=\"가족 가계부 추가\"><b>＋ 가족 추가</b></button>": " aria-label=\"Add a family budget\"><b>＋ Add a family</b></button>"
 }

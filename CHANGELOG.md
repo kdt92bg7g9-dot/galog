@@ -1,3 +1,8 @@
+## v3.54.28 (2026-11-29, 대표 시안 H4 「저걸로 하자」 — 가족(상위) · 프로필(하위) 고르기)
+- datasmith-family.js groupBar: 다이어리 / 가계부 두 줄 알약 → 가족 카드(나 + 고른 가족, 프로필 사진 겹침 · 이번 달 지출) + 고른 가족의 프로필 패널(큰 사진 동그라미 · 오늘 숫자) + 다른 가족 한 줄 + 가족 추가. 누르는 동작(attrs)은 예전 그대로. 프로필 카드 머리줄(.gpc-top)은 감추고 「수정 · 열기」는 패널 머리로, 고른 프로필 사진을 누르면 사진 창.
+- 가족 판단: 가계부 화면은 지금 공간, 다른 화면은 그 프로필이 든 가족(prefs/ledger-famwho → ds.salim.sp who) · 마지막에 고른 가족(ds.h4.fam, 이 기기). 가족 금액은 그 가족 화면을 열 때 남긴 값(ds.w.fam).
+- CSS galog-redesign.css .fam-h4. qa pickbar · family · care_first · homeprof · ledger · pet · baby · who 126 통과.
+
 ## (판 올림 없음) 2026-11-29 앱 1.3 심사 대비 — 대표 「고치고 메모 초안도 줘」
 - native/ios Info.plist: 마이크 · 음성 인식 권한 문구에서 「한 줄 기록」 뺌, 미리 알림 문구 다듬음. docs/IOS-APP.md 에 1.3 장터 글 · 심사 메모 기준. 사이트 화면 변경 없음.
 

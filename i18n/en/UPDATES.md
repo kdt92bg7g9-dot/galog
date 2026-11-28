@@ -1,3 +1,8 @@
+## v3.54.28 — Family cards and large profile photos (2026-11-29)
+
+- The picker at the top has a new look: families appear as large cards (profile photos and this month's spending), and the chosen family's profiles show large photos with today's numbers.
+- Other families appear in a row below, and "Add a family" adds a family budget.
+
 ## v3.54.27 — Service switcher cleanup (2026-11-29)
 
 - Removed the unused "switch service" one-line command. Use the bottom menu to move between screens.
