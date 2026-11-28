@@ -1,11 +1,11 @@
-/* 누구를 위한 지출(2026-11-28 대표 결정 「살림을 돌봄에 자연스럽게 녹이기」)
-   · 살림 지출에 돌봄 대상(반려동물 · 아이 · 어르신 · 우리 집)을 하나 고르게 합니다. 고른 값은 이 기기에만 저장합니다
+/* 누구를 위한 지출(2026-11-28 대표 결정 「장부를 돌봄에 자연스럽게 녹이기」)
+   · 장부 지출에 돌봄 대상(반려동물 · 아이 · 어르신 · 우리 집)을 하나 고르게 합니다. 고른 값은 이 기기에만 저장합니다
      (localStorage ds.who.<계정> — 기록 번호 → 대상). 서버 · 함께 쓰기로 보내지 않습니다. 대상 이름 · 사진은 각 화면이 이 기기에 남긴 요약(DS_CROSS · 어르신 요약)만 읽습니다.
-   · 살림이 이번 달 대상별 합계를 이 기기에 남기면(ds.who.sum.<계정>), 반려동물 · 육아 · 어르신 화면이 「이번 달 ○○에게 쓴 돈」 카드로 보입니다.
+   · 장부가 이번 달 대상별 합계를 이 기기에 남기면(ds.who.sum.<계정>), 반려동물 · 육아 · 어르신 화면이 「이번 달 ○○에게 쓴 돈」 카드로 보입니다.
    · 짐작(메모에 대상 이름이 있으면 그 대상, 분류가 반려동물 · 육아이고 대상이 하나면 그 대상)은 칸을 채우기까지만 하고, 저장은 이용자가 「저장」을 누를 때만.
    · 2026-12-16(개정 처리방침 시행일)부터 모두에게, 그 전에는 시험 계정(DS_EARLY)에만 보입니다.
-   · 메뉴 정리: 살림을 많이 쓰지 않는 회원에게는 서비스 바꾸기 창에서 살림 줄을 빼고, 「오늘」 카드 · 각 돌봄 화면 카드 · 내 계정 「살림 전체 보기」로 들어가게 합니다(salimHidden).
-     살림을 이미 쓰는 회원(기록 10건 이상 · 자산 · 고정비 · 사업 공간)은 그대로 보입니다 — 살림 화면이 이 기기에 ds.salim.used.<계정> 을 남깁니다. */
+   · 메뉴 정리: 장부를 많이 쓰지 않는 회원에게는 서비스 바꾸기 창에서 장부 줄을 빼고, 「오늘」 카드 · 각 돌봄 화면 카드 · 내 계정 「장부 전체 보기」로 들어가게 합니다(salimHidden).
+     장부를 이미 쓰는 회원(기록 10건 이상 · 자산 · 고정비 · 사업 공간)은 그대로 보입니다 — 장부 화면이 이 기기에 ds.salim.used.<계정> 을 남깁니다. */
 (function () {
   'use strict';
   if (window.DS_WHO) return;
@@ -34,7 +34,7 @@
       Object.keys(m).forEach(function (id) { var r = m[id]; if (!r || !r.name || !r.at || Date.now() - r.at > 60 * DAY) return; L.push({ k: svc + ':' + id, svc: svc, id: id, name: String(r.name).slice(0, 20), pic: r.pic || '' }); });
     });
     var ppl = [];
-    try { ppl = window.DS_PARENT ? DS_PARENT.list() : ((jget('ds.senior.sum.' + (uid() || 'guest'), {}) || {}).ppl || []); } catch (e) { ppl = []; }
+    if (window.DS_SENIOR_OFF !== false) ppl = []; else try { ppl = window.DS_PARENT ? DS_PARENT.list() : ((jget('ds.senior.sum.' + (uid() || 'guest'), {}) || {}).ppl || []); } catch (e) { ppl = []; }
     (Array.isArray(ppl) ? ppl : []).forEach(function (p) { if (p && p.id) L.push({ k: 'parent:' + p.id, svc: 'parent', id: p.id, name: String(p.name || '어르신').slice(0, 20), pic: '' }); });
     L.push({ k: 'home', svc: 'home', id: '', name: '우리 집', pic: '' });
     return L;
@@ -105,7 +105,7 @@
   document.addEventListener('change', function (e) { if (e.target && (e.target.id === 'fCat' || e.target.id === 'fMemo')) refill(); }, true);
 
   /* ---------- 합계 ---------- */
-  var NOSP = { bizexp: 1, saving: 1 };   /* 살림 NOSPEND 와 같게 */
+  var NOSP = { bizexp: 1, saving: 1 };   /* 장부 NOSPEND 와 같게 */
   function sums(book, ym0) {
     var m = map(), by = {}, un = 0; ym0 = ym0 || ym();
     (book || []).forEach(function (r) {
@@ -124,7 +124,7 @@
   function salimUsed(on) { var k = 'ds.salim.used.' + (uid() || 'guest'); try { if (on === true) localStorage.setItem(k, '1'); else if (on === false) localStorage.removeItem(k); return localStorage.getItem(k) === '1'; } catch (e) { return false; } }
   function salimHidden() { return open() && !salimUsed(); }
 
-  /* ---------- 대상별 막대(살림 · 「오늘」) ---------- */
+  /* ---------- 대상별 막대(장부 · 「오늘」) ---------- */
   function bars(s, attr) {
     css();
     var ks = Object.keys(s.by).sort(function (a, b) { return s.by[b] - s.by[a]; }), tot = ks.reduce(function (t, k) { return t + s.by[k]; }, 0) + (s.un || 0), mx = Math.max.apply(null, [1].concat(ks.map(function (k) { return s.by[k]; })).concat([s.un || 0]));
@@ -147,7 +147,7 @@
     return '<div class="dsw-card" data-ds-new="2026-11-28" data-fold-label="지출" style="--c:' + (COL[t.svc] || COL.home) + '">'
       + '<a class="dsw-cm" href="' + esc(go) + '"><span class="dsw-ic" aria-hidden="true">' + (window.GR && GR.icon ? GR.icon('card', 20) : '₩') + '</span>'
       + '<span class="dsw-tx"><small>' + (nm ? '이번 달 ' + esc(nm) + '에게 쓴 돈' : '이번 달 지출') + '</small><b>' + W(a) + '</b></span><span class="dsw-go" aria-hidden="true">›</span></a>'
-      + (a ? '' : '<span class="dsw-e">살림에 지출을 기록할 때 「' + esc(nm || '대상') + '」을 고르면 여기에 모입니다.</span>')
+      + (a ? '' : '<span class="dsw-e">장부에 지출을 기록할 때 「' + esc(nm || '대상') + '」을 고르면 여기에 모입니다.</span>')
       + '<a class="dsw-add" href="' + esc(go + '&add=1') + '">＋ 지출 기록</a></div>';
   }
 

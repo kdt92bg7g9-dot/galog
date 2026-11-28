@@ -2,7 +2,7 @@
    현재는 결제 없음: 유료 플랜(견습/숙련/달인)은 이용 코드로만 활성화됩니다. */
 (function () {
   var ALL = ['asset', 'pet', 'cv', 'workout'];   /* 서버(tier_info)에서 받은 목록으로 자동 갱신됩니다 */
-  var LABEL = { asset: '살림', pet: '돌봄', cv: '이력서', workout: '스포츠', envelope: '경조사 (Envelope)', business: '매출·손익 (Business)', project: '계획서 (Project)' };   /* 2026-11-17 대표 지시: 계획서도 서비스 하나 — 체험에는 포함, 유료 플랜에서는 골라야 씀(서버 목록에 project 가 들어온 뒤부터 고르는 목록에 나옴) */
+  var LABEL = { asset: '장부', pet: '돌봄', cv: '이력서', workout: '스포츠', envelope: '경조사 (Envelope)', business: '매출·손익 (Business)', project: '계획서 (Project)' };   /* 2026-11-17 대표 지시: 계획서도 서비스 하나 — 체험에는 포함, 유료 플랜에서는 골라야 씀(서버 목록에 project 가 들어온 뒤부터 고르는 목록에 나옴) */
   var CAT = {
     asset: '함께 사용하는 가계부',
     pet: '반려동물 라이프 · 케어 기록',
@@ -36,7 +36,7 @@
   function applyInfo(i) {
     if (!i || !i.services) return;
     PJ_SVC = i.services.some(function (x) { return x.key === 'project'; });
-    ALL.length = 0; i.services.forEach(function (x) { ALL.push(x.key); LABEL[x.key] = ({ asset: '살림', pet: '돌봄', cv: '이력서', workout: '스포츠', envelope: '경조사 (Envelope)', business: '매출·손익 (Business)', project: '계획서 (Project)' })[x.key] || x.label; });
+    ALL.length = 0; i.services.forEach(function (x) { ALL.push(x.key); LABEL[x.key] = ({ asset: '장부', pet: '돌봄', cv: '이력서', workout: '스포츠', envelope: '경조사 (Envelope)', business: '매출·손익 (Business)', project: '계획서 (Project)' })[x.key] || x.label; });
     var n = i.n;
     PLANS.plus.svc = i.plus; PLANS.plus.desc = '서비스 ' + i.plus + '개 선택';
     PLANS.premium.svc = i.premium; PLANS.premium.desc = '서비스 ' + i.premium + '개 선택';

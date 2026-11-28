@@ -167,7 +167,7 @@
     if (inp && form) {
       inp.value = text; try { inp.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
       try { if (form.requestSubmit) form.requestSubmit(); else form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true })); } catch (e) {}
-    } else if (window.DS_LOCAL_CMD) {   /* 한 줄 기록 칸이 없는 살림 화면: 살림이 바로 알아듣는 명령으로 */
+    } else if (window.DS_LOCAL_CMD) {   /* 한 줄 기록 칸이 없는 장부 화면: 장부가 바로 알아듣는 명령으로 */
       var lc = false; try { lc = window.DS_LOCAL_CMD(text, false); } catch (e) { lc = false; }
       if (!lc) { try { localStorage.setItem('ds.qa.cmd', JSON.stringify({ t: text, at: Date.now() })); } catch (e) {} location.href = '/ledger/?go=glance'; return; }
     } else return;

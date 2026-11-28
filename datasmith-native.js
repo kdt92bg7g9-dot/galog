@@ -69,6 +69,7 @@
   }
   /* 부모님 복약 시각 · 병원 일정(2026-11-27 대표 「부모님 투약 시간 알림 잘 가게」): 부모님 화면이 이 기기에 남긴 작은 목록(ds.senior.remind.<계정>)만 읽음 */
   function seniorAll() {
+    if (window.DS_SENIOR_OFF !== false) return { meds: [], clinic: [] };   /* 어르신 걷어냄(2026-11-28) — 복약 · 병원 알림도 멈춤 */
     var o = { meds: [], clinic: [] };
     try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (!/^ds\.senior\.remind\./.test(k)) continue; var r = JSON.parse(localStorage.getItem(k) || 'null'); if (!r) continue; o.meds = o.meds.concat(r.meds || []); o.clinic = o.clinic.concat(r.clinic || []); } } catch (e) {}
     return o;

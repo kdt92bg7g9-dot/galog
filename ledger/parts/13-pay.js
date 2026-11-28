@@ -35,17 +35,17 @@
     var mvm = ''; try { mvm = localStorage.getItem('semteo.bkto.mode') || 'copy'; } catch (e) { mvm = 'copy'; }
     var meOn = mvm !== 'move';
     /* 2026-11-23 대표 지적(「공유 · 이전」이 직관적이지 않음): 「기록할 장부」 하나로 — 내 장부 · 공간을 고르면 됨. 내 장부를 켜면 공유(내 장부에도 남김), 끄면 이전(고른 공간에만) */
-    return '<div class="fld" data-ds-new="2026-11-23"><span style="font-size:14.5px;font-weight:700">기록할 살림</span><div class="chips" style="flex-wrap:wrap;overflow:visible" role="group" aria-label="기록할 살림">'
-      + '<button type="button" data-bkto="me" aria-pressed="' + meOn + '"' + (meOn ? ' class="on"' : '') + '>' + (meOn ? '✓ ' : '') + '내 살림</button>'
+    return '<div class="fld" data-ds-new="2026-11-23"><span style="font-size:14.5px;font-weight:700">기록할 장부</span><div class="chips" style="flex-wrap:wrap;overflow:visible" role="group" aria-label="기록할 장부">'
+      + '<button type="button" data-bkto="me" aria-pressed="' + meOn + '"' + (meOn ? ' class="on"' : '') + '>' + (meOn ? '✓ ' : '') + '내 장부</button>'
       + T.map(function (x) { var pid = ledOf(x), on = last.indexOf(pid) >= 0; return '<button type="button" data-bkto="' + esc(pid) + '" aria-pressed="' + on + '"' + (on ? ' class="on"' : '') + '>' + (on ? '✓ ' : '') + esc(x.name) + '</button>'; }).join('')
       + '</div><span class="sub" id="bkHint">' + esc(bkHintText(meOn, T.filter(function (x) { return last.indexOf(ledOf(x)) >= 0; }).map(function (x) { return x.name; }))) + '</span></div>';
   }
   function bkHintText(me, names) {
     var n = names.join(' · ');
-    if (!me && !names.length) return '기록할 살림을 하나 이상 선택해 주시길 바랍니다.';
+    if (!me && !names.length) return '기록할 장부를 하나 이상 선택해 주시길 바랍니다.';
     if (!names.length) return '';   /* 내 장부만이면 설명 없음(공통 법칙 1) */
-    if (me) return '내 살림과 ' + n + '에 함께 기록합니다.';
-    return n + '에만 기록합니다(내 살림 제외).';
+    if (me) return '내 장부와 ' + n + '에 함께 기록합니다.';
+    return n + '에만 기록합니다(내 장부 제외).';
   }
   function bkHintPaint() {
     var h = $('bkHint'); if (!h) return;
@@ -61,7 +61,7 @@
   function supNoteShow(k, cat) { var n = $('supNote_' + k); if (n) n.style.display = cat === 'support' ? '' : 'none'; }
   document.addEventListener('change', function (e) { var t = e.target; if (t && t.id === 'fCat') supNoteShow('bk', t.value); }, true);
   /* ---------- 지난 기록 떠올리기(2026-11-27 대표 「AI 없이 · 사용자 편의를 촘촘하게」) ----------
-     이 계정의 내 살림 기록(화면에 이미 불러온 것)만 이 기기에서 셉니다 — 새로 모으거나 서버로 보내는 것 없음.
+     이 계정의 내 장부 기록(화면에 이미 불러온 것)만 이 기기에서 셉니다 — 새로 모으거나 서버로 보내는 것 없음.
      · 자주 쓰는 기록 칩: 지난 180일에 같은 메모로 2번 넘게 남긴 기록(지금 시간대에 자주 쓴 것 먼저). 누르면 메모 · 금액 · 분류 · 결제 수단을 지난번 값으로 채움(날짜는 오늘). 저장은 이용자.
      · 메모를 쓰면: 지난 기록과 같은 메모면 비어 있는 금액 · 손대지 않은 분류 · 결제 수단을 지난번 값으로 채움.
      · 한 줄 기록: 같은 메모를 늘 같은 분류로 남겼다면(2번 넘게 · 60% 넘게) 그 분류를 먼저 씀(DS_LEDGER_QA). */
@@ -132,7 +132,7 @@
   function formBook(kind) {
     var cats = kind === 'income' ? INC : EXP.filter(function (c) { return c[0] !== 'bizexp'; });
     openSheet('<span class="grip"></span><div class="sh-h"><b>' + (kind === 'income' ? '수입' : '지출') + ' 기록</b>' + XB + '</div>'
-      + recallRow(kind) + (kind === 'income' ? '' : (window.DS_WHO ? DS_WHO.chips('', false, true) : ''))   /* 2026-11-28 대표 「누구를 위한 지출이 저기 가고 필수」: 「기록할 살림」 줄 자리에 — 기록할 살림 고르기(bookToRow)는 화면에서만 뺌, 내 살림에 기록 */
+      + recallRow(kind) + (kind === 'income' ? '' : (window.DS_WHO ? DS_WHO.chips('', false, true) : ''))   /* 2026-11-28 대표 「누구를 위한 지출이 저기 가고 필수」: 「기록할 장부」 줄 자리에 — 기록할 장부 고르기(bookToRow)는 화면에서만 뺌, 내 장부에 기록 */
       + F('fAmt', '금액', amountIn()) + '<div class="grid2">' + F('fDate', '날짜', dateIn()) + F('fCat', '분류', '<select id="fCat" class="sel">' + cats.map(function (c) { return '<option value="' + c[0] + '">' + c[1] + '</option>'; }).join('') + '</select>') + '</div>'
       + F('fMemo', '메모 (선택)', '<input id="fMemo" type="text" maxlength="80" autocomplete="off" list="memoList" placeholder="' + (kind === 'income' ? '예: 이번 달 월급' : '예: 동네 마트 장보기') + '">' + memoList(kind))
       + (kind === 'income' ? supNote('bk', cats[0][0]) : '')
@@ -154,7 +154,7 @@
       + F('fMemo', '메모 (선택)', '<input id="fMemo" type="text" maxlength="200" autocomplete="off">')
       + (type === '경조사' ? pgSelect(S.gPlan || '') : '')
       + lpFields(type, dir, null)
-      + '<label class="ck"><input type="checkbox" id="fBook"' + (type === '경조사' && dir === 'out' ? ' checked' : '') + '> 내 살림에도 남기기</label>'
+      + '<label class="ck"><input type="checkbox" id="fBook"' + (type === '경조사' && dir === 'out' ? ' checked' : '') + '> 내 장부에도 남기기</label>'
       + '<input type="hidden" id="fType" value="' + esc(type) + '"><input type="hidden" id="fDir" value="' + dir + '"><input type="hidden" id="fPeer" value="">'
       + '<button type="button" class="btn" data-save="give">저장</button><span class="sub" style="text-align:center">경조사 장부에 저장됩니다.</span>');
     /* 계획에서 「+ 받은 마음 기록」으로 열었으면 종류 · 날짜를 그 행사에 맞춰 채움(바꿀 수 있음) */
@@ -187,7 +187,7 @@
       + '<button type="button" class="pill" data-newplan="1" data-ds-new="2026-11-19" style="align-self:flex-start;margin-top:-4px">+ 계획 추가</button>'
       + F('fTitle', '지출 항목', '<input id="fTitle" type="text" maxlength="120" autocomplete="off" placeholder="예: 숙소 예약">')
       + '<div class="grid2">' + F('fAmt', '금액', amountIn()) + F('fDate', '날짜', dateIn()) + '</div>'
-      + '<label class="ck"><input type="checkbox" id="fBook" checked> 내 살림에도 지출로 남기기</label>'
+      + '<label class="ck"><input type="checkbox" id="fBook" checked> 내 장부에도 지출로 남기기</label>'
       + '<button type="button" class="btn" data-save="plancost">저장</button>');
   }
   function formBiz() {

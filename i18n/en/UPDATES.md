@@ -1,3 +1,9 @@
+## v3.54.13 — Ledger and Care (2026-11-28)
+
+- Galog is now organized into Ledger (spending and household budget) and Care (pets and babies).
+- Spending and budget screens are back. Your records are unchanged.
+- Parents (senior) care has ended. Records already on your device were not deleted.
+
 ## v3.54.12 — Stats that fit care (2026-11-28)
 
 - Stats in the Records tab now show real numbers for each profile: walks, meals, water, potty and weight for pets; feeds, diapers, sleep and temperature for children; medicine, blood pressure, meals and sleep for seniors — with this week's total, the change from last week and 7-day bars.

@@ -13,7 +13,7 @@
   var MOVE = false;
   var SV = {
     home: { c: '#2B2622', n: '홈', i: '<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>' },
-    ledger: { c: '#A8432F', n: '살림', i: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/>' },
+    ledger: { c: '#A8432F', n: '장부', i: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/>' },
     pet: { c: '#3C5A73', n: '반려동물', i: '<circle cx="7" cy="9" r="2"/><circle cx="17" cy="9" r="2"/><circle cx="10" cy="5" r="1.7"/><circle cx="14" cy="5" r="1.7"/><path d="M8 16c0-2.5 1.8-4 4-4s4 1.5 4 4-1.8 3-4 3-4-.5-4-3z"/>' },
     baby: { c: '#8C4A5E', n: '육아', i: '<circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/>' },
     care: { c: '#6B4F5E', n: '돌봄', i: '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>' }

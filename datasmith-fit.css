@@ -90,6 +90,6 @@ details.dsq>summary::before{width:12px;height:12px}
 .ds-chiprow.ds-ipm button.ds-ip{min-height:44px;padding:0 14px 0 6px;border-radius:999px;border:1.5px solid var(--u-hair2,rgba(127,127,127,.3));background:var(--u-surf,#fff);color:var(--u-ink,#2B2622);font-size:14px;font-weight:700;justify-content:flex-start}
 .ds-chiprow.ds-ipm button.ds-ip.on{background:var(--u-ink,#2B2622);border-color:var(--u-ink,#2B2622);color:var(--u-surf,#fff);font-weight:800}
 .ds-chiprow.ds-ipm .ds-ipg-h button{min-height:36px;padding:0 2px;border:0;border-radius:0;background:none;color:var(--u-acc,#A8432F);font-size:12.5px;font-weight:800}
-/* 기록 종류 알약은 글자만(2026-11-28 대표 「어디는 아이콘이 있고 어디는 없으니까 — 아이콘 다 없애줘」): 반려동물 · 육아 · 어르신 · 살림 모두 같은 모양 */
+/* 기록 종류 알약은 글자만(2026-11-28 대표 「어디는 아이콘이 있고 어디는 없으니까 — 아이콘 다 없애줘」): 반려동물 · 육아 · 어르신 · 장부 모두 같은 모양 */
 .ds-ip .ds-ipi{display:none}
 .ds-ip,.ds-chiprow.ds-ipm button.ds-ip{padding:0 16px;justify-content:center}

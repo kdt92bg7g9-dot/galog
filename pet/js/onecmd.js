@@ -75,7 +75,7 @@
     /* 7) 열기 */
     if (!n && (vOpen || body.replace(/\s+/g, '').length <= 9)) {
       var core = body.replace(/(?:을|를|으로|로|에|좀|화면|창)?\s*(?:열기|열어\s*줘?|보기|보여\s*줘?|가기|가\s*줘|이동|확인|목록|내역)\s*$/, '').trim() || body;
-      if (/^(?:장부|가계부)$/.test(core)) return ok('살림으로 가기', function () { location.href = '/ledger/'; });
+      if (/^(?:장부|가계부)$/.test(core)) return ok('장부로 가기', function () { location.href = '/ledger/'; });
       for (var k = 0; k < NAV.length; k++) if (NAV[k][0].test(core)) { var nv = NAV[k]; return ok(who + nv[1] + ' 열기', function () { sw(); later(function () { route(nv[2]); }); }); }
     }
     return false;

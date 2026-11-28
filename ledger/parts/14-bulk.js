@@ -96,7 +96,7 @@
   function bulkCheck() {
     var p = bulkParse(val('bkText')), out = $('bkOut'); if (!out) return;
     if (!p) { out.innerHTML = '<div class="note"><span>AI의 답에서 JSON을 찾지 못했습니다. 답 전체를 복사해 붙여 넣어 주시길 바랍니다.</span></div>'; return; }
-    if (SLIM && p.G) p.G.store = [];   /* 사업 매출 · 비용은 넣지 않음(살림 정리) */
+    if (SLIM && p.G) p.G.store = [];   /* 사업 매출 · 비용은 넣지 않음(장부 정리) */
     BK.groups = p.G; var total = 0;
     var html = BKIND.filter(function (k) { return !SLIM || k[0] !== 'store'; }).map(function (k) {
       var rows = p.G[k[0]]; if (!rows.length) return '';

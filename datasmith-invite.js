@@ -3,7 +3,7 @@
    · 받은 분이 그 링크로 가입 · 로그인하면 login.html 이 표를 남기고 내 계정 「함께 쓰기」가 연결을 마칩니다(ds_link_invite_accept).
      연결 뒤에도 무엇을 함께 쓸지는 서로 고릅니다(기록이 저절로 공유되지 않음).
    · 가록은 가입하지 않은 분께 메일을 보내지 않습니다 — 링크는 이용자가 직접 보냅니다.
-   쓰는 곳: 살림 홈(data-famadd) · 내 계정 「함께 쓰기」(#sh-fam). DS_INVITE.go(supabase 클라이언트, 누른 단추) */
+   쓰는 곳: 장부 홈(data-famadd) · 내 계정 「함께 쓰기」(#sh-fam). DS_INVITE.go(supabase 클라이언트, 누른 단추) */
 (function () {
   'use strict';
   if (window.DS_INVITE) return;

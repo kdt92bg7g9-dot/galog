@@ -439,7 +439,7 @@
     }
   }
   /* 단계마다 보여 줄 움직이는 그림(datasmith-anim.js) — 단계 순서와 같습니다 */
-  var TKO = { asset: '살림', pet: '돌봄', cv: '이력서', workout: '스포츠', envelope: '경조사', business: '매출·손익', project: '계획서' };   /* 안내 머리글은 한글 이름으로 */
+  var TKO = { asset: '장부', pet: '돌봄', cv: '이력서', workout: '스포츠', envelope: '경조사', business: '매출·손익', project: '계획서' };   /* 안내 머리글은 한글 이름으로 */
   var ANIM = { asset: ['tabs', 'form', 'chart', 'list', 'share'], pet: ['tabs', 'form', 'route', 'donut', 'share'], cv: ['doc', 'form', 'pdf', 'lock', 'bell'],
     business: ['tabs', 'list', 'form', 'list', 'chart', 'share'], workout: ['tabs', 'plus', 'calendar', 'chart', 'form', 'share'], envelope: ['list', 'plus', 'chart', 'list'], project: ['tabs', 'plus', 'list', 'chart'] };
   function paint() {

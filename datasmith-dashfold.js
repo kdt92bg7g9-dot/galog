@@ -9,7 +9,7 @@
   var P = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '');
   var SVC = /^\/(?:care\/)?pet\//.test(P) ? 'pet' : /^\/(?:care\/)?baby\//.test(P) ? 'baby' : /^\/ledger\//.test(P) ? 'ledger' : '';
   if (!SVC) return;
-  if (SVC === 'ledger' && window.DS_TABTILES !== null) return;   /* 살림 대시보드는 위젯 칸(datasmith-tabtiles.js, 2026-11-28 대표 「왜 위젯화 안 했어」) — 접기 대신 칸 */
+  if (SVC === 'ledger' && window.DS_TABTILES !== null) return;   /* 장부 대시보드는 위젯 칸(datasmith-tabtiles.js, 2026-11-28 대표 「왜 위젯화 안 했어」) — 접기 대신 칸 */
   var KEY = 'ds.dashfold.v1';
   function st() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
   function put(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }

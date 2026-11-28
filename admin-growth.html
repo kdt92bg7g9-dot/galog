@@ -46,7 +46,7 @@ body.embed .tag{display:none}
       <div class="kp" id="kp"></div></div>
     <div class="card"><h2>월별 증감 (MoM · QoQ · YoY)</h2><p class="sub">끝난 달·분기끼리 비교해요(진행 중인 달은 제외). MoM = 지난달 대비, QoQ = 지난 분기 대비(분기 합계), YoY = 1년 전 같은 달 대비입니다. 비교할 이전 자료가 없으면 「-」로 보입니다.</p><div class="tw"><table><thead><tr><th>지표</th><th class="n">지난달</th><th class="n">MoM</th><th class="n">지난 분기</th><th class="n">QoQ</th><th class="n">YoY</th></tr></thead><tbody id="trend"></tbody></table></div><div class="tw"><table><thead><tr><th>월</th><th class="n">가입</th><th class="n">기록한 이용자</th><th class="n">화면 열림</th><th class="n">방문</th></tr></thead><tbody id="months"></tbody></table></div><p class="sub" style="margin-top:10px">「기록한 이용자」는 그 달에 한 번이라도 자료를 저장한 이용자 수입니다. 화면 열림·방문은 트래픽 집계(SQL 1061) 이후부터라 이전 달은 0으로 보입니다.</p></div>
     <div class="card" id="active" data-ds-new="2026-11-13"><h2>서비스별 활성 이용자</h2><p class="sub">기간마다 서비스별로 <b>꾸준히 활동한 사람 수</b>를 보여 주고, 괄호 안은 그 기간에 한 번이라도 활동한 사람 수입니다. 활동한 날 = 기록을 저장했거나 화면을 30초 넘게 실제로 본 날. 꾸준히 = 1일은 그날 활동 · 3·7일은 2일 이상 · 14일 이상은 7일씩 나눈 주의 절반 이상에서 활동. 최고관리자는 세지 않습니다.</p><p class="sub" id="act-sub"></p><div class="tw"><table><thead><tr><th>기간</th><th class="n">전체</th><th class="n">가계부</th><th class="n">반려동물</th><th class="n">이력서</th><th class="n">운동</th><th class="n">경조사</th><th class="n">매출·손익</th><th class="n">계획서</th></tr></thead><tbody id="act-rows"><tr><td colspan="8" class="sub">불러오는 중입니다</td></tr></tbody></table></div></div>
-    <div class="card"><h2>가입 후 이어지는 단계</h2><p class="sub">선택한 기간에 가입한 계정 기준입니다. 로그인한 회원은 살림 · 돌봄을 모두 쓰므로 「이용 권한」 단계는 뺐습니다(2026-11-20).</p><div id="funnel"></div></div>
+    <div class="card"><h2>가입 후 이어지는 단계</h2><p class="sub">선택한 기간에 가입한 계정 기준입니다. 로그인한 회원은 장부 · 돌봄을 모두 쓰므로 「이용 권한」 단계는 뺐습니다(2026-11-20).</p><div id="funnel"></div></div>
     <div class="card" id="funnel" data-ds-new="2026-11-16"><h2>방문부터 습관까지 (이탈 구간)</h2><p class="sub">위에서 고른 기간의 숫자입니다. 방문·둘러보기·가입 시작은 화면 횟수, 가입부터는 그 기간에 가입한 계정 수입니다. 둘러보기·가입 시작·7일 도전은 2026-11-16부터 셉니다.</p><div id="fn"></div></div>
     <div class="card"><h2>일별 가입</h2><div class="chart" id="signups"></div></div>
     <div class="card"><h2>다시 찾아오는 비율</h2><p class="sub">처음 기록을 남긴 날을 기준으로, 다음 날 다시 기록했는지와 7일 안에 다시 기록했는지를 봐요(전체 기간 기준).</p><div class="kp" id="ret"></div></div>
@@ -57,7 +57,7 @@ body.embed .tag{display:none}
       <p class="sub" id="xsub"></p><div class="kp" id="xkp"></div>
       <div class="tw"><table><thead><tr><th>서비스</th><th>화면 · 탭</th><th class="n">열림</th><th class="n">나감</th><th class="n">이탈률</th><th class="n">한 화면만</th><th class="n">머문 시간</th></tr></thead><tbody id="xrows"></tbody></table></div></div>
     <div class="card" id="dwell"><h2>화면별 체류 시간 (최소 · 평균 · 최대)</h2><p class="sub">그 화면에서 나갈 때까지 머문 시간이에요(나간 횟수가 있는 화면만). 익명 숫자로만 모으고 계정과 연결하지 않습니다. 최소·최대는 <span id="dwsince">집계가 쌓이는 중입니다</span>.</p>
-      <div class="row" style="margin-top:10px"><select id="dw-svc" aria-label="서비스"><option value="">전체 서비스</option><option value="asset">살림</option><option value="pet">돌봄</option><option value="cv">이력서</option><option value="business">Business</option><option value="workout">스포츠</option><option value="envelope">Envelope</option><option value="project">Project</option><option value="platform">로그인·계정 등</option><option value="home">공통</option></select>
+      <div class="row" style="margin-top:10px"><select id="dw-svc" aria-label="서비스"><option value="">전체 서비스</option><option value="asset">장부</option><option value="pet">돌봄</option><option value="cv">이력서</option><option value="business">Business</option><option value="workout">스포츠</option><option value="envelope">Envelope</option><option value="project">Project</option><option value="platform">로그인·계정 등</option><option value="home">공통</option></select>
         <select id="dw-dev" aria-label="기기"><option value="">전체 기기</option><option value="mobile">휴대폰</option><option value="desktop">컴퓨터</option></select>
         <select id="dw-sort" aria-label="정렬"><option value="avg">평균 긴 순</option><option value="max">최대 긴 순</option><option value="min">최소 긴 순</option><option value="exits">나간 횟수 많은 순</option></select>
         <select id="dw-min" aria-label="최소 나간 횟수"><option value="1">나간 횟수 1회 이상</option><option value="5">5회 이상</option><option value="20">20회 이상</option></select></div>
@@ -105,7 +105,7 @@ if(location.hash==='#embed')document.body.classList.add('embed');
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function num(n){return (+n||0).toLocaleString('ko-KR')}
 function pct(a,b){return b>0?Math.round(a/b*100)+'%':'-'}
-var SVN={pet:'돌봄',cv:'이력서',asset:'살림',workout:'스포츠',business:'Business',envelope:'Envelope',project:'Project',platform:'로그인·계정 등',os:'공통'};
+var SVN={pet:'돌봄',cv:'이력서',asset:'장부',workout:'스포츠',business:'Business',envelope:'Envelope',project:'Project',platform:'로그인·계정 등',os:'공통'};
 function k(l,v,sub){return '<div class="k"><span>'+esc(l)+'</span><b>'+v+'</b>'+(sub?'<span>'+esc(sub)+'</span>':'')+'</div>'}
 function bar(label,v,max,c){return '<div style="display:grid;grid-template-columns:120px 1fr 70px;gap:10px;align-items:center;margin-top:10px"><span>'+esc(label)+'</span><div class="bar" style="--c:'+c+';height:14px"><i style="width:'+(max?Math.round(v/max*100):0)+'%"></i></div><b style="text-align:right">'+num(v)+'</b></div>'}
 async function guard(){

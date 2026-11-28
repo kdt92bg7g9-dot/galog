@@ -8,7 +8,7 @@
   var P = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '');
   var SVC = /^\/(ledger|semteo)(\/|$)/.test(P) ? 'ledger' : /^\/(pet|care\/pet)(\/|$)/.test(P) ? 'pet' : /^\/(baby|care\/baby)(\/|$)/.test(P) ? 'baby' : '';
   if (!SVC) return;
-  /* 「오늘」(살림 화면의 홈)도 같은 편집(2026-11-27 대표 「홈 화면도 다른 서비스 대시보드 편집처럼」) — 저장 칸은 ds.dashedit.home */
+  /* 「오늘」(장부 화면의 홈)도 같은 편집(2026-11-27 대표 「홈 화면도 다른 서비스 대시보드 편집처럼」) — 저장 칸은 ds.dashedit.home */
   function home() { var v = document.getElementById('view'); return SVC === 'ledger' && !!v && v.getAttribute('data-ldv') === 'glance'; }
   function K() { return 'ds.dashedit.' + (home() ? 'home' : SVC); }
   var KEY = '', INTRO = '';

@@ -193,19 +193,19 @@
     if (b.hasAttribute('data-bkmode')) { [].forEach.call(b.parentNode.children, function (x) { x.classList.toggle('on', x === b); }); return; }
     if (b.hasAttribute('data-bkto')) { var bon = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', bon); b.classList.toggle('on', bon); b.textContent = (bon ? '✓ ' : '') + b.textContent.replace(/^✓ /, ''); bkHintPaint(); return; }
     if (b.hasAttribute('data-shmode') && S.share) { S.share.mode = b.getAttribute('data-shmode'); [].forEach.call(b.parentNode.children, function (x) { x.classList.toggle('on', x === b); }); return sharePaint(); }
-    if (b.hasAttribute('data-moveall')) { if (S.busy) return; if (b.getAttribute('data-ok') !== '1') { b.setAttribute('data-ok', '1'); b.textContent = '한 번 더 누르면 이전합니다 (내 살림에서 빠집니다)'; return; }
+    if (b.hasAttribute('data-moveall')) { if (S.busy) return; if (b.getAttribute('data-ok') !== '1') { b.setAttribute('data-ok', '1'); b.textContent = '한 번 더 누르면 이전합니다 (내 장부에서 빠집니다)'; return; }
       var Lm = myShared(b.getAttribute('data-moveall')).map(function (e) { return e.source_ref.slice(5); }); S.busy = true; b.disabled = true;
-      return moveShared(b.getAttribute('data-moveall'), Lm).then(function (n) { S.busy = false; render(); toast(n + '건을 이 공간으로 이전했습니다. 내 살림에서는 빠졌습니다'); }, function (er) { S.busy = false; b.disabled = false; toast((er && er.message && /[가-힣]/.test(er.message)) ? er.message : '이전하지 못했습니다'); }); }
+      return moveShared(b.getAttribute('data-moveall'), Lm).then(function (n) { S.busy = false; render(); toast(n + '건을 이 공간으로 이전했습니다. 내 장부에서는 빠졌습니다'); }, function (er) { S.busy = false; b.disabled = false; toast((er && er.message && /[가-힣]/.test(er.message)) ? er.message : '이전하지 못했습니다'); }); }
     if (b.hasAttribute('data-moveone')) { if (S.busy) return; if (b.getAttribute('data-ok') !== '1') { b.setAttribute('data-ok', '1'); b.textContent = '한 번 더 누르면 이전합니다'; return; }
-      S.busy = true; b.disabled = true; return moveShared(X.pid, [b.getAttribute('data-moveone')]).then(function (n) { S.busy = false; closeSheet(); render(); toast(n ? '이 공간으로 이전했습니다. 내 살림에서는 빠졌습니다' : '이전하지 못했습니다'); }, function (er) { S.busy = false; b.disabled = false; toast('이전하지 못했습니다'); }); }
+      S.busy = true; b.disabled = true; return moveShared(X.pid, [b.getAttribute('data-moveone')]).then(function (n) { S.busy = false; closeSheet(); render(); toast(n ? '이 공간으로 이전했습니다. 내 장부에서는 빠졌습니다' : '이전하지 못했습니다'); }, function (er) { S.busy = false; b.disabled = false; toast('이전하지 못했습니다'); }); }
     if (b.hasAttribute('data-famshare')) return sharePick(X.pid);
     if (b.hasAttribute('data-shpick') && S.share) { var sk = b.getAttribute('data-shpick'); if (S.share.sel[sk]) delete S.share.sel[sk]; else S.share.sel[sk] = 1; return sharePaint(); }
     if (b.hasAttribute('data-shgo') && S.share) { var ids0 = Object.keys(S.share.sel); if (!ids0.length || S.busy) return; S.busy = true; b.disabled = true;
       var mv0 = S.share.mode === 'move', pid0 = S.share.pid;
-      return shareTo(pid0, ids0).then(function (n) { return mv0 ? moveShared(pid0, ids0) : n; }).then(function (n) { S.busy = false; closeSheet(); render(); toast(n ? n + '건을 ' + (mv0 ? '이 공간으로 이전했습니다. 내 살림에서는 빠졌습니다' : '공유했습니다') : '이미 공유한 기록입니다'); }, function (er) { S.busy = false; b.disabled = false; toast((er && er.message && /[가-힣]/.test(er.message)) ? er.message : '공유하지 못했습니다'); }); }
+      return shareTo(pid0, ids0).then(function (n) { return mv0 ? moveShared(pid0, ids0) : n; }).then(function (n) { S.busy = false; closeSheet(); render(); toast(n ? n + '건을 ' + (mv0 ? '이 공간으로 이전했습니다. 내 장부에서는 빠졌습니다' : '공유했습니다') : '이미 공유한 기록입니다'); }, function (er) { S.busy = false; b.disabled = false; toast((er && er.message && /[가-힣]/.test(er.message)) ? er.message : '공유하지 못했습니다'); }); }
     if (b.hasAttribute('data-shareone')) { var rid = b.getAttribute('data-shareone'), Ls = spaces().filter(function (x) { return ledOf(x); });
       if (!X.srcOk) return toast('공유 기능을 준비하고 있습니다. 서버 준비가 끝나면 쓸 수 있습니다');
-      return openSheet('<span class="grip"></span><div class="sh-h"><b>어느 공간에 공유합니까?</b>' + XB + '</div><span class="sub">고른 공간 사람들이 이 기록을 봅니다. 내 살림에서 수정 · 삭제하면 그 공간에서도 함께 바뀝니다.</span>' + Ls.map(function (x) { return '<button type="button" class="opt" data-shto="' + esc(ledOf(x)) + '" data-rid="' + esc(rid) + '">' + avatar(x.kind, 36, x.id) + '<b style="flex:1">' + esc(x.name) + '</b><span aria-hidden="true">›</span></button>'; }).join('')); }
+      return openSheet('<span class="grip"></span><div class="sh-h"><b>어느 공간에 공유합니까?</b>' + XB + '</div><span class="sub">고른 공간 사람들이 이 기록을 봅니다. 내 장부에서 수정 · 삭제하면 그 공간에서도 함께 바뀝니다.</span>' + Ls.map(function (x) { return '<button type="button" class="opt" data-shto="' + esc(ledOf(x)) + '" data-rid="' + esc(rid) + '">' + avatar(x.kind, 36, x.id) + '<b style="flex:1">' + esc(x.name) + '</b><span aria-hidden="true">›</span></button>'; }).join('')); }
     if (b.hasAttribute('data-shto')) { if (S.busy) return; S.busy = true; return shareTo(b.getAttribute('data-shto'), [b.getAttribute('data-rid')]).then(function (n) { S.busy = false; closeSheet(); render(); toast(n ? '공유했습니다' : '이미 공유한 기록입니다'); }, function (er) { S.busy = false; toast((er && er.message && /[가-힣]/.test(er.message)) ? er.message : '공유하지 못했습니다'); }); }
     if (b.hasAttribute('data-sdm') && S.sd) { var sm = new Date(+S.sd.ym.slice(0, 4), +S.sd.ym.slice(5, 7) - 1 + +b.getAttribute('data-sdm'), 1); S.sd.ym = dk(sm).slice(0, 7); return sdPaint(); }
     if (b.hasAttribute('data-sdwho') && S.sd) { S.sd.who = b.getAttribute('data-sdwho'); S.sd.cat = ''; return sdPaint(); }
@@ -303,7 +303,7 @@
     if (b.hasAttribute('data-addok')) return addLinked(b);
     if (b.hasAttribute('data-addinv')) return inviteLinked(b);
     if (b.hasAttribute('data-binvrs')) return invResend(b);
-    if (b.hasAttribute('data-addmem')) { if (b.getAttribute('data-addmem') === 'store' || (S.sp === 'fam' && curSpace() && curSpace().led)) return sheetAddMember(); return toast('먼저 그 공간에서 「이 공간 살림 만들기」를 누르시길 바랍니다'); }
+    if (b.hasAttribute('data-addmem')) { if (b.getAttribute('data-addmem') === 'store' || (S.sp === 'fam' && curSpace() && curSpace().led)) return sheetAddMember(); return toast('먼저 그 공간에서 「이 공간 장부 만들기」를 누르시길 바랍니다'); }
     if (b.hasAttribute('data-newbiz')) return sheetNewBiz();
     if (b.hasAttribute('data-newcat')) { S.catBack = b.getAttribute('data-newcat') === 'back'; return sheetNewCat(); }
     if (b.hasAttribute('data-draw')) return sheetDraw();
@@ -368,7 +368,7 @@
       /* 나눠 갚기 · 나눠 받기의 다음 회차(2026-11-23 대표 「빌린 돈 상환 알림」) — 사람마다 아직 끝나지 않은 가장 이른 회차 하나 */
       loans: (function () { try { if (OFF.lp) return []; var seen = {}, out = []; X.env.forEach(function (r) { var g = gType(r); if (r._sh || !(X.lplan || {})[r.id] || LOANG.indexOf(g) < 0) return; var key = g + '|' + r.person; if (seen[key]) return; seen[key] = 1; var P = lpPerson(g, r.person); if (!P || !P.next) return; out.push({ g: g, p: r.person, k: P.next.k, n: P.next.n, d: P.next.d, amt: +P.next.amt || 0, late: P.next.d < TODAY }); }); return out; } catch (e) { return []; } })() }; },
     goGive: function () { S.giveType = '전체'; S.gKind = ''; go('give'); },
-    /* 새 틀(galog-shell.js): 하단바 「일정」 · 기록 탭 「돈」이 살림 화면을 엶 */
+    /* 새 틀(galog-shell.js): 하단바 「일정」 · 기록 탭 「돈」이 장부 화면을 엶 */
     show: function (v) { if (!X.loaded) return; if (v === 'cal') { C.sel = TODAY; C.on = C.on || { me: true, fam: true, store: true }; return go('cal'); } if (v === 'give') { S.giveType = '전체'; S.gKind = ''; return go('give'); }
       if (v === 'money') v = 'manage'; if (['manage', 'report', 'settings'].indexOf(v) >= 0) { if (S.sp !== 'me') setSpace('me'); tabOn(v); go(v); } },
     catName: function (k) { return nameIn(EXP.concat(INC), k) || k; } };

@@ -92,7 +92,7 @@
     access().then(function (a) {
       if (a.asset !== true) return;
       var amt = Math.round(+rec.cost), memo = ((rec.hospital || '동물병원') + ' 진료비' + (rec.reason ? ' · ' + rec.reason : '')).slice(0, 60);
-      card('살림에도 지출로 남기시겠습니까?', '진료비 ' + amt.toLocaleString('ko-KR') + '원을 살림 「반려동물」 지출 칸에 채워 드립니다. 저장은 살림 화면에서 확인한 뒤 누르시면 됩니다.', '살림에 채우기',
+      card('장부에도 지출로 남기시겠습니까?', '진료비 ' + amt.toLocaleString('ko-KR') + '원을 장부 「반려동물」 지출 칸에 채워 드립니다. 저장은 장부 화면에서 확인한 뒤 누르시면 됩니다.', '장부에 채우기',
         function () {
           yes('vet'); close();
           var d = /^\d{4}-\d{2}-\d{2}$/.test(rec.date || '') ? rec.date : '';
@@ -108,7 +108,7 @@
     access().then(function (a) {
       if (a.asset !== true) return;
       var amt = Math.round(+o.amt), memo = String(o.memo || '반려동물').slice(0, 60);
-      card('살림에도 지출로 남기시겠습니까?', (o.what || '비용') + ' ' + amt.toLocaleString('ko-KR') + '원을 살림 「반려동물」 지출 칸에 채워 드립니다. 저장은 살림 화면에서 확인한 뒤 누르시면 됩니다.', '살림에 채우기',
+      card('장부에도 지출로 남기시겠습니까?', (o.what || '비용') + ' ' + amt.toLocaleString('ko-KR') + '원을 장부 「반려동물」 지출 칸에 채워 드립니다. 저장은 장부 화면에서 확인한 뒤 누르시면 됩니다.', '장부에 채우기',
         function () {
           yes(o.key || 'cost'); close();
           var d = /^\d{4}-\d{2}-\d{2}$/.test(o.date || '') ? o.date : '';

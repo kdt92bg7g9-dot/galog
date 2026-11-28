@@ -40,7 +40,7 @@
       else {
         /* 로그인 정보는 user 또는 currentSession.user 에 있습니다(어르신 화면과 같은 방식 — 2026-11-28 대표 「어른도 안 나와 있고」: user 만 보던 탓에 어르신이 빠지던 것) */
         var uid = ''; Object.keys(localStorage).forEach(function (k) { if (!uid && /^sb-.*-auth-token$/.test(k)) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'), u = t && (t.user || (t.currentSession && t.currentSession.user)); uid = (u && u.id) || ''; } catch (e) {} } });
-        var o = JSON.parse(localStorage.getItem('ds.senior.sum.' + (uid || 'guest')) || 'null'); L = o && Array.isArray(o.ppl) ? o.ppl : [];
+        if (window.DS_SENIOR_OFF !== false) return [];   /* 어르신 걷어냄(2026-11-28) */ var o = JSON.parse(localStorage.getItem('ds.senior.sum.' + (uid || 'guest')) || 'null'); L = o && Array.isArray(o.ppl) ? o.ppl : [];
       }
     } catch (e) { L = []; }
     return L.filter(function (p) { return p && p.id; }).map(function (p) { var url = '/senior/?p=' + encodeURIComponent(p.id); return { label: p.name || '어르신', on: false, color: '#5E7A4C', attrs: 'data-care-go="' + esc(url) + '" title="어르신 화면으로"', extra: '<small class="gpb-lab">어르신</small>' }; });

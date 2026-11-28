@@ -690,9 +690,7 @@ def widget(pg):
       var r = indexedDB.open('galog-senior', 1); r.onupgradeneeded = function () { r.result.createObjectStore('kv'); }; r.onsuccess = function () { var tx = r.result.transaction('kv', 'readwrite'); tx.objectStore('kv').put(st, 'state:u-demo'); tx.oncomplete = function () { ok(); }; }; })""")
     pg.goto('https://galog.kr/senior/?add=bp', wait_until='commit'); pg.wait_for_timeout(5000)
     N = got('senior')
-    ok(S, '부모님 → 오늘 복약 1/2 · 최근 혈압 · 병원 일정 D-3', bool(N) and N.get('medDone') == 1 and N.get('medTotal') == 2 and N.get('bp') == '128/82' and (N.get('up') or [{}])[0].get('dd') == 3, json.dumps(N, ensure_ascii=False))
-    ok(S, '부모님 요약에 병원 · 약 이름 없음', bool(N) and '내과' not in json.dumps(N, ensure_ascii=False) and '아침 약' not in json.dumps(N, ensure_ascii=False))
-    ok(S, '위젯 주소 ?add=bp → 혈압 기록 창', pg.evaluate("() => !!document.getElementById('fSys') || /수축기/.test((document.getElementById('sheetWrap') || {}).textContent || '')"))
+    ok(S, '어르신 화면은 닫힘(2026-11-28 종료 → 장부로)', '/senior/' not in pg.url, pg.url)
     ok(S, '보내는 내용에 메모 · 증상 · 약 이름 칸 없음', not any(k in (L or {}) or k in (P or {}) or k in (B or {}) or k in (N or {}) for k in ('memo', 'note', 'symptom', 'med', 'drug')))
 
 
@@ -1387,7 +1385,7 @@ def care_pick(pg):
     ok(S, '?kid=k2 → 그 아이 기록장', pg.evaluate("() => /여름이/.test((document.querySelector('#kidbar .gpc-tx b') || {}).textContent || '') && !/kid=/.test(location.search)"), pg.evaluate("() => location.search + ' / ' + ((document.getElementById('kidbar') || {}).innerHTML || 'none').slice(0, 600)"))
     ok(S, '육아 고르기 줄에 반려동물도', pg.evaluate("() => !!document.querySelector('#kidbar [data-care-go=\"/pet/?pet=p9\"], #kidbar [data-fam-nav=\"/pet/?pet=p9\"]')"))
     pg.evaluate("() => { var b = document.createElement('button'); b.setAttribute('data-q', 'med'); b.hidden = true; document.body.appendChild(b); b.click(); }"); pg.wait_for_timeout(600)
-    ok(S, '투약 기록 창에 「살림 · 지출」 함께 처리', pg.evaluate("() => /살림 · 지출/.test((document.querySelector('.sheet.on, #sheet') || document.body).innerText)"))
+    ok(S, '투약 기록 창에 「장부 · 지출」 함께 처리', pg.evaluate("() => /장부 · 지출/.test((document.querySelector('.sheet.on, #sheet') || document.body).innerText)"))
 
 def care_first(pg):
     # 돌봄 위주 「오늘」 · 살림 이름 · 서로 보이는 고르기 줄 · 사업 공간 숨김(2026-11-27 대표 결정)
@@ -1515,7 +1513,7 @@ def famhall(pg):
     ok(S, '두 번 → 글 지움 · 사진 저장소에서도 지움', pg.evaluate("() => window.__FAM.FP().length === 0 && (window.__RM || []).length === 1"))
     # 기록 불러오기: 반려동물 오늘 기록 → 카드
     pg.evaluate("() => document.querySelector('[data-fh-write=pick]').click()"); pg.wait_for_timeout(300)
-    ok(S, '기록 불러오기 · 반려동물 · 아이 · 부모님 · 살림', pg.evaluate("() => { var t = document.getElementById('fh').textContent; return /\\(예시\\) 콩이/.test(t) && /\\(예시\\) 하늘/.test(t) && /\\(예시\\) 어머니/.test(t) && /지출/.test(t); }"), pg.evaluate("() => document.getElementById('fh').textContent.slice(0, 300)"))
+    ok(S, '기록 불러오기 · 반려동물 · 아이 · 장부(어르신 없음 — 2026-11-28 종료)', pg.evaluate("() => { var t = document.getElementById('fh').textContent; return /\\(예시\\) 콩이/.test(t) && /\\(예시\\) 하늘/.test(t) && !/\\(예시\\) 어머니/.test(t) && /지출/.test(t); }"), pg.evaluate("() => document.getElementById('fh').textContent.slice(0, 300)"))
     pg.screenshot(path='/tmp/famhall_pick.png')
     pg.evaluate("() => document.querySelector('[data-fh-take=\"0:0\"]').click()"); pg.wait_for_timeout(300)
     ok(S, '고른 기록이 글쓰기에 카드로 · 분류 자동', pg.evaluate("() => !!document.querySelector('#fh .fh-att .fh-rc') && document.querySelector('[data-fh-svc=pet]').classList.contains('on')"))
@@ -1730,7 +1728,7 @@ def who(pg):
     pg.evaluate("() => { DS_CROSS.put('pet', 'qp1', { name: '(시험)콩이', days: {} }); localStorage.setItem('ds.senior.sum.u-demo', JSON.stringify({ at: Date.now(), ppl: [{ id: 'sp1', name: '(시험)어머니' }] })); }")
     pg.evaluate("(function(){var b=document.querySelector('.spmode [data-sp=\"me\"]');b&&b.click();return 1})()"); pg.wait_for_timeout(700)
     pg.evaluate("() => { var b = document.createElement('button'); b.setAttribute('data-form', 'book:expense'); document.body.appendChild(b); b.click(); b.remove(); }"); pg.wait_for_timeout(700)
-    ok(S, '지출 창 맨 위에 대상 고르기(반려동물 · 어르신, 「우리 집」 없음 · 「기록할 살림」 없음)', pg.evaluate("() => { var b = document.getElementById('fWhoBox'); return !!b && b.getAttribute('data-need') === '1' && !!b.querySelector('[data-whopk=\"pet:qp1\"]') && !!b.querySelector('[data-whopk=\"parent:sp1\"]') && !b.querySelector('[data-whopk=\"home\"]') && !document.querySelector('[data-bkto]'); }"))
+    ok(S, '지출 창 맨 위에 대상 고르기(반려동물만 · 어르신 없음(2026-11-28 종료), 「우리 집」 없음 · 「기록할 장부」 없음)', pg.evaluate("() => { var b = document.getElementById('fWhoBox'); return !!b && b.getAttribute('data-need') === '1' && !!b.querySelector('[data-whopk=\"pet:qp1\"]') && !b.querySelector('[data-whopk=\"parent:sp1\"]') && !b.querySelector('[data-whopk=\"home\"]') && !document.querySelector('[data-bkto]'); }"))
     pg.fill('#fAmt', '1000'); pg.click('[data-save="book"]'); pg.wait_for_timeout(500)
     ok(S, '대상을 고르지 않으면 저장하지 않고 알림(필수)', pg.evaluate("() => !document.getElementById('sheetWrap').hidden && document.getElementById('fWhoBox').classList.contains('dsw-miss')"))
     pg.fill('#fAmt', '30000'); pg.fill('#fMemo', '(시험)콩이 사료'); pg.wait_for_timeout(200)
@@ -1745,8 +1743,8 @@ def who(pg):
     ok(S, '누르면 그 대상의 이번 달 목록', pg.evaluate("(id) => /콩이/.test(document.querySelector('#sheet').textContent) && !!document.querySelector('#sheet [data-ebook=\"' + id + '\"]')", bid))
     pg.evaluate("(id) => document.querySelector('#sheet [data-ebook=\"' + id + '\"]').click()", bid); pg.wait_for_timeout(600)
     ok(S, '수정 창에 고른 대상이 켜져 있음', pg.evaluate("() => !!document.querySelector('#fWhoBox [data-whopk=\"pet:qp1\"].on')"))
-    pg.evaluate("() => document.querySelector('#fWhoBox [data-whopk=\"parent:sp1\"]').click()"); pg.click('[data-upd="book"]'); pg.wait_for_timeout(1500)
-    ok(S, '대상을 바꿔 저장 → 어르신', pg.evaluate("(id) => (JSON.parse(localStorage.getItem('ds.who.u-demo') || '{}').m || {})[id] === 'parent:sp1'", bid))
+    pg.evaluate("() => { var x = document.querySelector('#fWhoBox [data-whopk]:not([data-whopk=\"pet:qp1\"])') || document.querySelector('#fWhoBox [data-whopk=\"pet:qp1\"]'); x.click(); }"); pg.click('[data-upd="book"]'); pg.wait_for_timeout(1500)
+    ok(S, '대상을 바꿔 저장(어르신은 고를 수 없음)', pg.evaluate("(id) => (JSON.parse(localStorage.getItem('ds.who.u-demo') || '{}').m || {})[id] !== 'parent:sp1'", bid))
     ok(S, '살림 기록이 많은 회원은 그대로(이 기기에 표시) · 적으면 서비스 바꾸기에서 살림 줄을 뺌', pg.evaluate("() => { var u0 = DS_WHO.salimUsed(); DS_WHO.salimUsed(false); var a = DS_WHO.salimHidden(); DS_WHO.salimUsed(true); var b = DS_WHO.salimHidden(); return u0 === true && a === true && b === false; }"))
     pg.evaluate("() => { localStorage.removeItem('ds.early.v1'); window.DS_EARLY = { on: () => false, check: () => Promise.resolve(false) }; var b = document.createElement('button'); b.setAttribute('data-form', 'book:expense'); document.body.appendChild(b); b.click(); b.remove(); }"); pg.wait_for_timeout(600)
     ok(S, '12월 16일 전 일반 회원에게는 안 보임', pg.evaluate("() => { var past = Date.now() >= Date.parse('2026-12-16T00:00:00+09:00'); var has = !!document.getElementById('fWhoBox'); return past ? has : !has && DS_WHO.costCard('home') === '' && DS_WHO.salimHidden() === false; }"))

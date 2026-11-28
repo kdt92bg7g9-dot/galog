@@ -482,7 +482,7 @@ html[data-semteo][data-ds-theme="dark"] .fab{color:#141019}
 .nbar textarea{flex:1;min-width:0;min-height:40px;max-height:120px;resize:none;border:0;background:transparent;color:var(--u-ink);font:inherit;font-size:16px;line-height:1.45;padding:9px 6px;outline:0}
 .nbar .nsend{flex:none;width:42px;height:42px;border-radius:50%;border:0;display:grid;place-items:center;background:var(--sp,var(--u-acc));color:#fff;cursor:pointer}
 .nbar:focus-within{border-color:var(--sp,var(--u-acc))}
-/* 살림 기록 · 분류별 지출(2026-11-28 대표 디자인 메모 「더 시각화」) */
+/* 장부 기록 · 분류별 지출(2026-11-28 대표 디자인 메모 「더 시각화」) */
 .bk-cbar{display:flex;gap:3px;height:14px;border-radius:8px;overflow:hidden}.bk-cbar i{display:block;min-width:4px;transition:opacity .2s}
 .bk-cchips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .bk-cc{display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:8px;row-gap:2px;min-height:52px;padding:8px 12px;border-radius:14px;border:1.5px solid var(--u-hair,rgba(31,27,22,.1));background:var(--u-surf,#FBF8F2);color:var(--u-ink);font:inherit;text-align:left;cursor:pointer}

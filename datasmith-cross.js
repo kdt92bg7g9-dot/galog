@@ -72,9 +72,9 @@
         var end2 = new Date(shift(d, 2) + 'T23:59:59').getTime(); if (now < end2 || led.at < end2) return;   /* 병원 간 날부터 이틀은 기다림 — 장부에 늦게 넣을 수 있음(2026-11-21 점검) */
         if (ledSum(shift(d, -2), shift(d, 2), 'p') + ledSum(shift(d, -2), shift(d, 2), 'h') > 0) return;
         add({ key: 'vetcost:' + p.id + ':' + d, type: 'cross.vetcost', kind: 'watch', level: 'n', notify: true, who: p.name || '반려동물',
-          title: md(d) + ' 병원 기록에 비용 ' + W(p.days[d].vc) + '이 있는데, 그 무렵 살림에는 반려동물 · 의료 지출 기록이 없습니다.',
-          body: '살림에도 남겨 두시면 한 달 반려동물 비용을 함께 볼 수 있습니다. 이미 다른 분류나 가족 · 사업 공간에 기록하셨다면 지나치셔도 됩니다.',
-          act: [{ label: '살림 열기', href: HREF.ledger }] });
+          title: md(d) + ' 병원 기록에 비용 ' + W(p.days[d].vc) + '이 있는데, 그 무렵 장부에는 반려동물 · 의료 지출 기록이 없습니다.',
+          body: '장부에도 남겨 두시면 한 달 반려동물 비용을 함께 볼 수 있습니다. 이미 다른 분류나 가족 · 사업 공간에 기록하셨다면 지나치셔도 됩니다.',
+          act: [{ label: '장부 열기', href: HREF.ledger }] });
       });
     });
 
@@ -101,12 +101,12 @@
           if (led.days[d] && led.days[d].s >= hi) days[d].o.big = true;
         }
         try {
-          var R = I.analyze(days, meta, { outcomes: { big: { label: '살림에 평소보다 많이 쓴 날', lag: 0 } } });
+          var R = I.analyze(days, meta, { outcomes: { big: { label: '장부에 평소보다 많이 쓴 날', lag: 0 } } });
           (R.rows || []).filter(function (r) { return r.level === 2; }).slice(0, 1).forEach(function (r) {
             add({ key: 'combo:' + r.labels.join('+'), type: 'cross.combo', kind: 'combo', level: 'n', notify: true, who: '서비스 넘나들기',
-              title: '「' + r.labels.join(' + ') + '」에는 살림에 평소보다 많이 쓴 날이 ' + Math.round(r.ra * 100) + '% 함께 나타났습니다(그렇지 않은 날은 ' + Math.round(r.rb * 100) + '%).',
-              body: '돌봄과 살림 기록을 함께 본 것입니다. 함께 나타난 것일 뿐 원인으로 볼 수는 없습니다. 「평소보다 많이 쓴 날」은 최근 120일 하루 지출 가운데 위쪽 25%(' + W(hi) + ' 이상)입니다.',
-              ev: [I.sentence(r)], act: [{ label: '살림 보기', href: HREF.ledger }],
+              title: '「' + r.labels.join(' + ') + '」에는 장부에 평소보다 많이 쓴 날이 ' + Math.round(r.ra * 100) + '% 함께 나타났습니다(그렇지 않은 날은 ' + Math.round(r.rb * 100) + '%).',
+              body: '돌봄과 장부 기록을 함께 본 것입니다. 함께 나타난 것일 뿐 원인으로 볼 수는 없습니다. 「평소보다 많이 쓴 날」은 최근 120일 하루 지출 가운데 위쪽 25%(' + W(hi) + ' 이상)입니다.',
+              ev: [I.sentence(r)], act: [{ label: '장부 보기', href: HREF.ledger }],
               stat: { a: r.ra, b: r.rb, la: '「' + r.labels.join(' + ') + '」인 날', lb: '그렇지 않은 날' } });
           });
         } catch (e) {}
@@ -119,7 +119,7 @@
     function inW(rdays, fn) { var n = 0, s = 0, on = 0; Object.keys(rdays).forEach(function (d) { if (d >= w0 && d <= w1) { var x = rdays[d]; if (+x.n > 0) on++; var v = fn(x); n += v[0] || 0; s += v[1] || 0; } }); return { n: n, s: s, on: on }; }
     if (led && led.at >= new Date(w1 + 'T23:59:59').getTime()) {
       var a = ledSum(w0, w1, 's'), b = ledSum(p0, p1, 's');
-      if (a > 0 || b > 0) lines.push('살림: 지출 기록 합계 ' + W(a) + (b > 0 ? '(그 전 주 ' + W(b) + ')' : ''));
+      if (a > 0 || b > 0) lines.push('장부: 지출 기록 합계 ' + W(a) + (b > 0 ? '(그 전 주 ' + W(b) + ')' : ''));
     }
     pets.forEach(function (p) {
       var r = inW(p.days, function (x) { return [+x.wn || 0, +x.w || 0]; }), v = inW(p.days, function (x) { return [+x.v || 0, 0]; });

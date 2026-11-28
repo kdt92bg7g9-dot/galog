@@ -6,7 +6,7 @@
   'use strict';
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
   var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
-  var SV = [['asset', '살림', '#8FBFE3', '/ledger/'], ['pet', '돌봄', '#7FD1B9', '/pet/'], ['workout', '스포츠', '#F0A58F', '/workout/'], ['business', '매출·손익', '#E8B04B', '/ledger/']];
+  var SV = [['asset', '장부', '#8FBFE3', '/ledger/'], ['pet', '돌봄', '#7FD1B9', '/pet/'], ['workout', '스포츠', '#F0A58F', '/workout/'], ['business', '매출·손익', '#E8B04B', '/ledger/']];
   var WD = ['일', '월', '화', '수', '목', '금', '토'];
   var S = { sb: null, L: null, E: null };
   function $(id) { return document.getElementById(id); }

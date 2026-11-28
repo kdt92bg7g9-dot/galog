@@ -6,11 +6,11 @@
   if (window.DS_HOMEPROF) return;
   var PK = 'ds.home.prof', EK = 'ds.dashedit.home';
   var ROLES = [
-    ['couple', '살림을 함께 꾸리는 부부', '부부 · 가계 · 일정', '#A8432F', 'card'],
+    ['couple', '장부를 함께 꾸리는 부부', '부부 · 가계 · 일정', '#A8432F', 'card'],
     ['kid', '아이를 키우는 엄마 · 아빠', '예비 부모 포함 · 수유 · 성장', '#8C4A5E', 'baby'],
     ['pet', '반려동물 보호자', '강아지 · 고양이 · 건강 · 산책', '#3C5A73', 'paw'],
     ['parent', '부모님을 돌보는 자녀', '복약 · 혈압 · 병원 일정', '#5E7A4C', 'heart'],
-    ['grand', '손주를 둔 할머니 · 할아버지', '가족 소식 · 큰 글씨', '#8A6416', 'home']];
+    ['grand', '손주를 둔 할머니 · 할아버지', '가족 소식 · 큰 글씨', '#8A6416', 'home']].filter(function (r) { return !(r[0] === 'parent' && window.DS_SENIOR_OFF !== false); });
   var SVC = { couple: 'ledger', kid: 'baby', grand: 'baby', pet: 'pet', parent: 'senior' };
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
   function get() { try { var o = JSON.parse(ls(PK) || 'null'); return o && Array.isArray(o.roles) ? o : null; } catch (e) { return null; } }

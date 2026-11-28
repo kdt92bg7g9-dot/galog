@@ -349,7 +349,7 @@ html[lang=en] .spmode,html[lang=en] .sf-petbar{overflow-x:auto;scrollbar-width:n
 html[lang=en] .spmode::-webkit-scrollbar,html[lang=en] .sf-petbar::-webkit-scrollbar{display:none}
 html[lang=en] .spmode button,html[lang=en] .sf-petbar button{flex:1 0 auto;padding:0 10px;font-size:14.5px}
 
-/* 오늘 맨 위 서비스 칸 4개(반려동물 · 육아 · 부모님 · 살림, 2026-11-27) */
+/* 오늘 맨 위 서비스 칸 4개(반려동물 · 육아 · 부모님 · 장부, 2026-11-27) */
 .gl-svc:has(> button:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}.gl-svc:has(> button:nth-child(4)) button{padding:12px 10px;min-height:88px;gap:12px}.gl-svc:has(> button:nth-child(4)) b{font-size:14.5px;white-space:nowrap}
 
 /* 우리 가족 구성 · 강강약약(2026-11-27, datasmith-homeprof.js) */
@@ -400,7 +400,7 @@ html[lang=en] .spmode button,html[lang=en] .sf-petbar button{flex:1 0 auto;paddi
 #ds-qa-slot #ds-qa-msg .ds-qa-how{color:var(--u-mid)!important}
 #ds-qa-slot [data-ds-new-on="1"]::before{display:none!important}
 
-/* 큼직한 메뉴 단추(2026-11-28 대표 「대시보드 · 기록 · 통계 · 설정도 위젯화 — 단순한 큼직한 버튼 위주」): 살림 · 반려동물 · 육아 · 부모님 같은 모양.
+/* 큼직한 메뉴 단추(2026-11-28 대표 「대시보드 · 기록 · 통계 · 설정도 위젯화 — 단순한 큼직한 버튼 위주」): 장부 · 반려동물 · 육아 · 부모님 같은 모양.
    그림 + 이름의 네 칸, 고른 칸은 서비스 색으로 채움. 코드 속 값(data-tab · data-t)과 누르는 동작은 그대로 */
 #tabs.tabs,#ds-tabs.ds-tabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-flow:row!important;gap:8px!important;padding:4px 16px 8px!important;margin:8px 0 6px!important;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important}
 #ds-tabs.ds-tabs{width:auto!important;max-width:848px!important;margin-left:auto!important;margin-right:auto!important}

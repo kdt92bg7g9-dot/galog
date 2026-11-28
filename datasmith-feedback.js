@@ -9,7 +9,7 @@
   /* 2026-11-20 대표 지시: 장부 · 돌봄에만(이력서 · 스포츠는 종료 예정, Envelope · Business · Project 는 장부로 묶음) */
   var m = /^\/(semteo|ledger|asset|pet|baby)(\/|$)/.exec(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')); if (!m) return;
   var SVC = m[1] === 'semteo' || m[1] === 'ledger' || m[1] === 'asset' ? 'asset' : 'pet';
-  var NAME = SVC === 'asset' ? '살림' : '돌봄';
+  var NAME = SVC === 'asset' ? '장부' : '돌봄';
   var VKEY = 'ds.fb.v.' + SVC, TKEY = 'ds.fb.t.' + SVC, SKEY = 'ds.fb.s.' + SVC;
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
   function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) {} return null; }

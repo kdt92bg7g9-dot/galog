@@ -1,4 +1,4 @@
-/* 내 계정 창 — 공통(2026-11-27 시안 「내 계정 창」): 살림 · 육아 · 부모님처럼 공통 머리줄(global-nav)이 없는 화면에서도 같은 창을 씁니다.
+/* 내 계정 창 — 공통(2026-11-27 시안 「내 계정 창」): 장부 · 육아 · 부모님처럼 공통 머리줄(global-nav)이 없는 화면에서도 같은 창을 씁니다.
    global-nav.js 의 같은 묶음과 같은 내용(먼저 읽힌 쪽이 씀). 로그아웃은 화면의 DS_SIGNOUT(있으면) → 없으면 이 기기의 로그인 정보를 지우고 로그인 화면으로. */
 (function () {
   'use strict';
@@ -54,7 +54,7 @@
       + row('/account.html#share', 'share', '함께 쓰기', '연결한 가족 · 초대')
       + row('/ledger/#manage-targets', 'user', '돌봄 대상 관리', '순서 · 보관함')
       + row('/account.html#backup-card', 'down', '통합 백업', '전체 기록 내려받기')
-      + (window.DS_WHO && DS_WHO.salimHidden() ? row('/ledger/?go=salim', 'card', '살림 전체 보기', '수입 · 지출 · 고정비 · 자산') : '')   /* 살림을 서비스 바꾸기 창에서 뺀 회원(2026-11-28 — /datasmith-who.js) */
+      + (window.DS_WHO && DS_WHO.salimHidden() ? row('/ledger/?go=salim', 'card', '장부 전체 보기', '수입 · 지출 · 고정비 · 자산') : '')   /* 장부를 서비스 바꾸기 창에서 뺀 회원(2026-11-28 — /datasmith-who.js) */
       + (false && window.DS_HOMEPROF ? '<a class="row" href="#" data-hp-open="1">' + ic('user') + '<span class="t"><b>우리 가족 구성</b><small>「오늘」에 크게 보일 서비스 고르기</small></span><span aria-hidden="true">›</span></a>' : '')
       + '<a class="row" href="#" data-rp-open="1" data-ds-new="2026-11-28">' + ic('help') + '<span class="t"><b>의견 · 오류 보내기</b><small>지금 보던 화면을 함께 보냄</small></span><span aria-hidden="true">›</span></a>'
       + (window.DS_GUIDE ? row('#ds-guide', 'help', '사용법', '처음 쓰는 법부터 단계별 안내') : '')
