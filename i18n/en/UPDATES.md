@@ -1,3 +1,7 @@
+## v3.54.17 — Terms and Privacy Policy tidy-up (2026-11-29)
+
+- The Terms of Service and Privacy Policy that apply from December 16 now use the current service names (Household Budget · Diary) and no longer describe features we have stopped offering. Records you already made are kept, not deleted.
+
 ## v3.54.16 — A + button in the bottom bar and a new Today (2026-11-29)
 
 - The bottom menu now has a + button in the middle to log right away, and it shows on Today too.
