@@ -1,3 +1,7 @@
+## v3.54.18 — Intro wording (2026-11-29)
+
+- Updated a section name on the intro page.
+
 ## v3.54.17 — Terms and Privacy Policy tidy-up (2026-11-29)
 
 - The Terms of Service and Privacy Policy that apply from December 16 now use the current service names (Household Budget · Diary) and no longer describe features we have stopped offering. Records you already made are kept, not deleted.
