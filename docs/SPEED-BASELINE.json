@@ -1,0 +1,210 @@
+{
+ "measured": "2026-11-28T19:42Z",
+ "version": "3.54.42",
+ "commit": "8e394b7f",
+ "how": "python3 scripts/qa-speed/run.py (시험 화면 · 가짜 서버 · 폭 390 · 화면마다 3번 가운데 값, 시간은 ms)",
+ "note": [],
+ "pages": {
+  "welcome": {
+   "path": "/welcome.html",
+   "time": {
+    "fcp": 196,
+    "ready": 244,
+    "long": 105,
+    "errors": 0
+   },
+   "files": {
+    "doc": {
+     "n": 1,
+     "bytes": 57610
+    },
+    "font": {
+     "n": 14,
+     "bytes": 360928
+    },
+    "image": {
+     "n": 1,
+     "bytes": 9446
+    },
+    "other": {
+     "n": 1,
+     "bytes": 6773
+    },
+    "script": {
+     "n": 2,
+     "bytes": 22635
+    },
+    "style": {
+     "n": 1,
+     "bytes": 55760
+    }
+   },
+   "bytes": 513152
+  },
+  "login": {
+   "path": "/login.html",
+   "time": {
+    "fcp": 180,
+    "ready": 204,
+    "long": 0,
+    "errors": 0
+   },
+   "files": {
+    "doc": {
+     "n": 1,
+     "bytes": 67451
+    },
+    "font": {
+     "n": 9,
+     "bytes": 229992
+    },
+    "image": {
+     "n": 4,
+     "bytes": 29454
+    },
+    "script": {
+     "n": 34,
+     "bytes": 494399
+    },
+    "style": {
+     "n": 6,
+     "bytes": 93371
+    }
+   },
+   "bytes": 914667
+  },
+  "ledger": {
+   "path": "/ledger/",
+   "time": {
+    "fcp": 252,
+    "ready": 595,
+    "long": 133,
+    "errors": 0,
+    "save": 41,
+    "tab_manage": 18,
+    "tab_report": 24,
+    "tab_settings": 23,
+    "tab_dash": 23
+   },
+   "files": {
+    "doc": {
+     "n": 1,
+     "bytes": 8286
+    },
+    "font": {
+     "n": 14,
+     "bytes": 367204
+    },
+    "image": {
+     "n": 4,
+     "bytes": 33729
+    },
+    "script": {
+     "n": 54,
+     "bytes": 2152279
+    },
+    "style": {
+     "n": 6,
+     "bytes": 216385
+    }
+   },
+   "bytes": 2777883
+  },
+  "pet": {
+   "path": "/pet/",
+   "time": {
+    "fcp": 432,
+    "ready": 855,
+    "long": 62,
+    "errors": 0
+   },
+   "files": {
+    "doc": {
+     "n": 3,
+     "bytes": 93277
+    },
+    "font": {
+     "n": 22,
+     "bytes": 567948
+    },
+    "image": {
+     "n": 5,
+     "bytes": 38900
+    },
+    "script": {
+     "n": 144,
+     "bytes": 3807022
+    },
+    "style": {
+     "n": 33,
+     "bytes": 901211
+    }
+   },
+   "bytes": 5408358
+  },
+  "baby": {
+   "path": "/baby/",
+   "time": {
+    "fcp": 104,
+    "ready": 311,
+    "long": 0,
+    "errors": 0
+   },
+   "files": {
+    "doc": {
+     "n": 1,
+     "bytes": 6996
+    },
+    "font": {
+     "n": 9,
+     "bytes": 232628
+    },
+    "image": {
+     "n": 2,
+     "bytes": 16729
+    },
+    "script": {
+     "n": 49,
+     "bytes": 1155279
+    },
+    "style": {
+     "n": 7,
+     "bytes": 239508
+    }
+   },
+   "bytes": 1651140
+  },
+  "account": {
+   "path": "/account.html",
+   "time": {
+    "fcp": 260,
+    "ready": 545,
+    "long": 96,
+    "errors": 0
+   },
+   "files": {
+    "doc": {
+     "n": 1,
+     "bytes": 130614
+    },
+    "font": {
+     "n": 18,
+     "bytes": 482584
+    },
+    "image": {
+     "n": 5,
+     "bytes": 38900
+    },
+    "script": {
+     "n": 52,
+     "bytes": 881006
+    },
+    "style": {
+     "n": 10,
+     "bytes": 229932
+    }
+   },
+   "bytes": 1763036
+  }
+ }
+}
