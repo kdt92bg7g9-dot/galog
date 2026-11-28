@@ -285,7 +285,7 @@ def pet_live(pg):
     pg.on('dialog', lambda d: d.accept())
     # 접종
     n0 = len(st('vax')); act('add-vax'); pg.wait_for_timeout(500)
-    pg.fill('#vaxName', '(시험) 종합백신'); act('save-vax'); pg.wait_for_timeout(700); pg.evaluate("() => { try { closeModal(); } catch (e) {} }")
+    pg.evaluate("() => { const k = document.getElementById('vaxKey'); if (k) { k.value = 'custom'; k.dispatchEvent(new Event('change', { bubbles: true })); } }"); pg.wait_for_timeout(150); pg.fill('#vaxName', '(시험) 종합백신'); act('save-vax'); pg.wait_for_timeout(700); pg.evaluate("() => { try { closeModal(); } catch (e) {} }")
     ids = st('vax'); ok(S, '접종 저장 → 기기에 남음', len(ids) == n0 + 1, '%s→%s' % (n0, len(ids)))
     ok(S, '접종 이력: 「보호자 기록 · 참고용」 안내 · 「유효」 대신 「주기 안」', pg.evaluate("() => { var h = healthVax(); return /보호자가 기록한 내용 기준/.test(h) && !/>유효</.test(h) && /다음 접종\\(참고\\)/.test(h); }"))
     if ids: act('del-vax', id=ids[-1]); pg.wait_for_timeout(600); ok(S, '접종 삭제 → 기기에서도 빠짐', len(st('vax')) == n0)
@@ -820,7 +820,7 @@ def pet_chain(pg):
     ok(S, '미용비 가계부에', pg.evaluate("() => (window.__OPS || []).some(function (o) { return o.collection === 'book' && o.value && o.value.amount === 30000 && o.value.category === 'pet'; })"))
     # 접종
     act('add-vax'); pg.wait_for_timeout(500)
-    pg.fill('#vaxName', '(시험) 종합백신'); pg.wait_for_timeout(200)
+    pg.evaluate("() => { const k = document.getElementById('vaxKey'); if (k) { k.value = 'custom'; k.dispatchEvent(new Event('change', { bubbles: true })); } }"); pg.wait_for_timeout(150); pg.fill('#vaxName', '(시험) 종합백신'); pg.wait_for_timeout(200)
     ok(S, '접종: 다음 접종일 캘린더 줄 켜짐', pg.evaluate("() => { var r = document.querySelector('[data-dsc-row=cal]'); return !!r && r.classList.contains('on'); }"))
     nxt = pg.evaluate("() => document.getElementById('vaxNext').value")
     act('save-vax'); pg.wait_for_timeout(1200); pg.evaluate("() => { try { closeModal(); } catch (e) {} }")
@@ -939,7 +939,7 @@ def pet_vaxprev(pg):
     pg.evaluate("() => { startSession({ id: 'u-demo', email: 'demo@example.com' }); render(); }"); pg.wait_for_timeout(800); clean(pg)
     pg.evaluate("() => vaxModal({ key: 'custom' })"); pg.wait_for_timeout(400)
     ok(S, '처음엔 숨김', pg.evaluate("() => document.getElementById('vaxPrev').hidden"))
-    pg.fill('#vaxName', '심장사상충 예방'); pg.wait_for_timeout(300)
+    pg.evaluate("() => { const k = document.getElementById('vaxKey'); if (k) { k.value = 'custom'; k.dispatchEvent(new Event('change', { bubbles: true })); } }"); pg.wait_for_timeout(150); pg.fill('#vaxName', '심장사상충 예방'); pg.wait_for_timeout(300)
     ok(S, '이름 입력 → 단추 · 매월로 짐작', pg.evaluate("() => !document.getElementById('vaxPrev').hidden && document.getElementById('vaxMonths').value === '1' && document.querySelector('[data-vaxm=\"1\"]').classList.contains('on')"))
     ok(S, '다음 예정일 한 달 뒤', pg.evaluate("() => { var d = new Date(document.getElementById('vaxDate').value), n = new Date(document.getElementById('vaxNext').value); return (n - d) / 864e5 >= 28 && (n - d) / 864e5 <= 31; }"))
     pg.evaluate("() => document.querySelector('[data-vaxm=\"3\"]').click()"); pg.wait_for_timeout(200)

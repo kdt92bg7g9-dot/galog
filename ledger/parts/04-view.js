@@ -139,6 +139,20 @@
       + (h.loans ? '<div class="row" style="font-size:14px"><span>갚을 대출</span><b class="neg">' + W(h.loans) + '</b></div>' : '')
       + '<span class="sub">물건은 구매 가격 기준입니다' + (SLIM ? '.' : '(감가상각은 빼지 않음).') + '</span></div>';
   }
+  /* 가족 이번 달 지출 카드 — 「나」와 같은 자리(대시보드 맨 위) · 같은 모양(2026-11-29 대표 「나 기준으로 가족도 동일한 레이아웃 순서로」) */
+  function famHero(sp) {
+    sp = sp || curSpace(); if (!sp || sp.kind !== 'fam' || !sp.led || sp.led !== X.pid) return '';
+    var cats = {}; X.cats.forEach(function (c) { cats[c.id] = c; });
+    var mon = X.biz.filter(function (e) { return inYM(e.entry_date); }), out = 0, inn = 0, by = {};
+    mon.forEach(function (e) { var c = cats[e.category_id]; if (!c) return; if (c.kind === 'revenue') inn += +e.amount || 0; else { out += +e.amount || 0; by[c.name] = (by[c.name] || 0) + (+e.amount || 0); } });
+    var spFx = fixedSum(YM, sp.id); if (spFx) { out += spFx; by['고정비'] = (by['고정비'] || 0) + spFx; }
+    var ks = Object.keys(by).sort(function (x, y) { return by[y] - by[x]; }), parts = ks.slice(0, 4).map(function (k, i) { return [k, by[k], CATC[i]]; }), rest = ks.slice(4).reduce(function (t, k) { return t + by[k]; }, 0); if (rest) parts.push(['기타', rest, CATC[4]]);
+    var pdF = new Date(YM + '-15T12:00:00'); pdF.setMonth(pdF.getMonth() - 1); var pymF = pdF.getFullYear() + '-' + String(pdF.getMonth() + 1).padStart(2, '0');
+    var prevF = X.biz.reduce(function (t, e) { var c = cats[e.category_id]; return t + (c && c.kind !== 'revenue' && inYM(e.entry_date, pymF) ? +e.amount || 0 : 0); }, 0) + fixedSum(pymF, sp.id);
+    var tdF = X.biz.reduce(function (t, e) { var c = cats[e.category_id]; return t + (c && c.kind !== 'revenue' && e.entry_date === TODAY ? +e.amount || 0 : 0); }, 0), leftF = inn - out;
+        return heroCard({ label: mLabel(YM) + ' 지출', total: out, prev: prevF, parts: parts, open: ' data-fgo="1"', aria: (sp.name || '가족') + ' 기록 보기',
+        cells: [[YM === TODAY.slice(0, 7) ? '오늘' : '기록', YM === TODAY.slice(0, 7) ? W(tdF) : mon.length + '줄', ' data-fgo="1"'], ['수입', W(inn), ' data-fgo="1"', 'pos'], ['남은 돈', W(leftF), ' data-fgo="1"', leftF < 0 ? 'neg' : '']] });
+  }
   function vFam() {
     var sp = curSpace();
     if (!sp || sp.kind !== 'fam') return '';
@@ -153,13 +167,7 @@
     var mem = [{ uid: prof.user_id, n: prof.user_id === UID ? (ME.name || '나') : '만든 분' }].concat((X.bizMem || []).filter(function (m) { return m.user_id && m.user_id !== prof.user_id; }).map(function (m) { return { uid: m.user_id, n: m.display_name || '구성원' }; }));
     var who = function (uid) { if (uid === UID) return '나'; var m = mem.filter(function (x) { return x.uid === uid; })[0]; return m ? m.n : '구성원'; };
     var selOn = !!S.fselOn, recent = selOn ? recentSort(X.biz.filter(function (e) { var c = cats[e.category_id] || {}; return c.kind !== 'revenue'; }), 'entry_date', 40) : recentSort(X.biz, 'entry_date', 8);
-    /* 가족도 「나」와 같은 이번 달 지출 카드(2026-11-29 대표 「나 말고도 가족에 보여 줄 수 있게」) */
-    var pdF = new Date(YM + '-15T12:00:00'); pdF.setMonth(pdF.getMonth() - 1); var pymF = pdF.getFullYear() + '-' + String(pdF.getMonth() + 1).padStart(2, '0');
-    var prevF = X.biz.reduce(function (t, e) { var c = cats[e.category_id]; return t + (c && c.kind !== 'revenue' && inYM(e.entry_date, pymF) ? +e.amount || 0 : 0); }, 0) + fixedSum(pymF, sp.id);
-    var tdF = X.biz.reduce(function (t, e) { var c = cats[e.category_id]; return t + (c && c.kind !== 'revenue' && e.entry_date === TODAY ? +e.amount || 0 : 0); }, 0), leftF = inn - out;
-    return heroCard({ label: mLabel(YM) + ' ' + (sp.name || '가족') + ' 지출', total: out, prev: prevF, sub: '함께 쓰는 사람 ' + mem.length + '명 · 이 공간에 기록한 것만', parts: parts, open: ' data-fgo="1"', aria: (sp.name || '가족') + ' 기록 보기',
-        cells: [[YM === TODAY.slice(0, 7) ? '오늘' : '기록', YM === TODAY.slice(0, 7) ? W(tdF) : mon.length + '줄', ' data-fgo="1"'], ['수입', W(inn), ' data-fgo="1"', 'pos'], ['남은 돈', W(leftF), ' data-fgo="1"', leftF < 0 ? 'neg' : '']] })
-      + '<div class="grid2"><button type="button" class="btn ghost" data-famshare="1" data-ds-new="2026-11-20">내 가계부에서 공유</button><button type="button" class="btn" data-famrec="expense" style="background:var(--s-fam);color:var(--u-on)">+ 이 공간 지출</button></div>'
+    return '<div class="grid2"><button type="button" class="btn ghost" data-famshare="1" data-ds-new="2026-11-20">내 가계부에서 공유</button><button type="button" class="btn" data-famrec="expense" style="background:var(--s-fam);color:var(--u-on)">+ 이 공간 지출</button></div>'
       + poolCard(sp) + moveAllCard() + dupCard()
       + '<div class="card" style="gap:4px"><div class="row"><b style="font-size:15px">최근 기록</b><span style="display:flex;gap:12px"><button type="button" class="lnk" data-fsel="toggle" data-ds-new="2026-11-22">' + (selOn ? '선택 완료' : '자산으로 등록') + '</button>' + (selOn ? '' : '<button type="button" class="lnk" data-famrec="revenue">+ 수입</button>') + '</span></div>' + (selOn ? '<span class="sub">' + esc(sp.name) + '의 물건으로 넘길 지출을 여러 개 고를 수 있습니다. 기록은 그대로 두고 물건만 새로 남깁니다.</span>' : recentChips())
       + (recent.length ? recent.map(function (e) { var c = cats[e.category_id] || {}, inc = c.kind === 'revenue', sh = e.source_ref ? (e.created_by === UID ? '내 가계부에서 공유' : who(e.created_by) + ' 님 가계부에서 공유') : who(e.created_by) + ' 기록';

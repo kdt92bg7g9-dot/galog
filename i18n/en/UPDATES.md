@@ -1,3 +1,8 @@
+## v3.54.25 — Steadier saving across devices, family spending card position (2026-11-29)
+
+- With the same account open on several devices, pet record changes made on one are no longer overwritten by older content from another.
+- The family budget's monthly spending card now sits at the top, in the same place and style as Me.
+
 ## v3.54.24 — Welcome page motion and message (2026-11-29)
 
 - On the welcome page, text and phone screens now appear in sequence, and cards and bars fill in smoothly as you scroll. If your device has Reduce Motion turned on, nothing moves.

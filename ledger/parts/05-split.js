@@ -1213,7 +1213,7 @@
           return GR.map(function (g) { var L = g.items.map(function (x) { var y = x.slice(); y[3] = g.color; y[4] = SOFT[g.color]; return y; });
             return (DS_QUICK.gh ? DS_QUICK.gh(g.name, g.color) : '') + '<div class="quick qg" role="group" aria-label="' + g.name + '">' + L.map(one).join('') + '</div>'; }).join('');
         })();
-    return obCard() + finvBox() + addm + (S.sp === 'me' ? meHero() + surCard() : '');
+    return obCard() + finvBox() + addm + (S.sp === 'me' ? meHero() + surCard() : S.sp === 'fam' ? famHero() : '');
   }
   /* 경조사 계획 ↔ 주고받은 돈(2026-11-25 대표 「감사한 마음은 잊지 않고 · 경조사는 경조사 기능으로 바로 이어지고 서로 연동」):
      계획 줄(ds_proj_items) type 'note' · link_svc 'envelope' · note 'give:기록번호' 로 잇습니다 — 새 표 없음.

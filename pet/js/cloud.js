@@ -57,6 +57,9 @@
 
     async push(state) {
       if (!this.enabled) return false;
+      if (this.premerge && this.mode === 'user') {   /* 서버에 내가 못 본 다른 기기의 판이 있으면 먼저 합침(통째로 덮어쓰지 않게) */
+        try { const t0 = await this.stamp(); if (t0 > 0 && t0 > (this.seen || 0) + 500) { const row = await this.pull(); if (row && row.payload && row.payload._w !== this.lastW) this.premerge(row.payload); if (row && row.updated_at) this.seen = Math.max(this.seen || 0, Date.parse(row.updated_at)); } } catch (e) {}
+      }
       const payload = Object.assign({}, state);
       delete payload.accountId;
       delete payload.lastSavedAt;
@@ -72,6 +75,7 @@
           });
           this.mode = 'user';
           this.lastW = payload._w; state.lastSavedAt = Math.max(state.lastSavedAt || 0, Date.parse(now));
+          this.seen = Math.max(this.seen || 0, Date.parse(now));
           return true;
         } catch (e) { this.lastError = e && e.message; }
       }
@@ -116,6 +120,7 @@
           if (t0 > 0 && t0 <= (st.lastSavedAt || 0) + 800) return;   /* 바뀐 것 없음 — 묶음을 받지 않음 */
           const row = await this.pull();
           const ts = row && row.updated_at ? Date.parse(row.updated_at) : 0;
+          if (ts) this.seen = Math.max(this.seen || 0, ts);
           if (ts && row.payload && row.payload._w && row.payload._w === this.lastW) { st.lastSavedAt = Math.max(st.lastSavedAt || 0, ts); return; }   /* 내가 올린 판 */
           if (ts && ts > (st.lastSavedAt || 0) + 800) applyRemote(row, ts);
         } catch (e) {} finally { this.busy = false; }

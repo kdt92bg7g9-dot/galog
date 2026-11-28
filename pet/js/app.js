@@ -2280,7 +2280,7 @@ function hhStamp() {
   if (ks.length > 5000) ks.sort((a, b) => S.tomb[a] - S.tomb[b]).slice(0, ks.length - 5000).forEach(k => { delete S.tomb[k]; });
 }
 /* 상대 기록(theirs)을 내 기록에 병합. 바뀐 게 있으면 true */
-function hhMerge(theirs, grant, grants) {
+function hhMerge(theirs, grant, grants, self) {
   ensurePets(); capturePet();
   let changed = false;
   /* 권한: grant = 내가 이 보호자에게 준 것, grants = 보호자별 권한(계정 번호 → 권한). 기록에 고친 사람(_by)이 적혀 있으면 그 사람의 권한을 봅니다 */
@@ -2295,7 +2295,7 @@ function hhMerge(theirs, grant, grants) {
   (theirs.pets || []).forEach(tp => {
     if (!tp || !tp.id || !String(tp.name || '').trim()) return;
     const pk = hhPetKey(tp);
-    let lid = keyToId[pk];
+    let lid = self && S.pets.some(p => p.id === tp.id) ? tp.id : keyToId[pk];   /* 내 다른 기기의 판: 같은 번호의 아이로 합침(이름을 바꿔도 둘로 갈라지지 않게) */
     if (!lid) {
       if (mineTomb['pets:' + tp.id] || mineTomb['petk:' + pk]) return;   /* 내가 삭제한 프로필은 다시 들이지 않음 */
       if (gOf(tp).add === false) return;
@@ -3827,6 +3827,9 @@ function startSession(acc) {
       S.activeSession = { d: DS_PET_DEVICE, at: Date.now() };
       S.dirty = true;
       try { await Cloud.push(S); S.dirty = false; } catch (e) {}
+      /* 올리기 전에 합치기(2026-11-29 대표 「알러지가 왜 저장이 안 되지」): 같은 계정을 두 기기에서 열어 두면, 늦게 올린 기기가 예전 판으로 통째로 덮어써서
+         다른 기기에서 고친 내용이 사라졌음. 서버에 내가 못 본 새 판이 있으면 먼저 기록마다 고친 시각(_u)으로 합친 뒤 올립니다 — 지우는 것 없음 */
+      Cloud.premerge = (rp) => { try { if (rp && rp.pets && hhMerge(rp, null, {}, true)) { hhResetSig(); capturePet(); try { render(); } catch (e) {} } } catch (e) {} };
       Cloud.startWatch(() => S, (r, ts) => {
         const rp = r && r.payload;
         if (!rp || !rp.pet) return;
