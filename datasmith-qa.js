@@ -1555,7 +1555,7 @@
     }
     if (old) old.remove(); if (oldMsg) oldMsg.remove();
     var f = document.createElement('form'); f.id = 'ds-qa'; f.setAttribute('data-v', '2'); f.setAttribute('role', 'search'); f.setAttribute('aria-label', '한 줄로 바로 기록');
-    f.innerHTML = '<input id="ds-qa-in" type="text" maxlength="400" autocomplete="off" enterkeyhint="done" placeholder="예: 산책 30분 · 분유 120 · 병원비 30,000원" aria-label="한 줄로 바로 기록" aria-describedby="ds-qa-msg">'
+    f.innerHTML = '<input id="ds-qa-in" type="text" maxlength="400" autocomplete="off" enterkeyhint="done" placeholder="예: 산책 30분 · 분유 120 · 기저귀 대변" aria-label="한 줄로 바로 기록" aria-describedby="ds-qa-msg">'
       + ((micOk() || (window.DS_VOICE && DS_VOICE.can && DS_VOICE.can())) ? '<button type="button" class="ic" data-qa-mic="1" aria-pressed="false" aria-label="말로 기록" title="말로 기록">' + IC_MIC + '</button>' : '')
       + '<button type="button" class="ic" data-qa-help="1" aria-label="한 줄 기록 사용법" title="한 줄 기록 사용법" data-ds-new="2026-11-16"><b aria-hidden="true">?</b></button><button type="submit">기록</button>';   /* 사진으로 적기는 뺐습니다(2026-11-16 대표 지시 — 글자를 잘 읽지 못함). 말로 적기는 그대로 */
     var msg = document.createElement('p'); msg.id = 'ds-qa-msg'; msg.setAttribute('role', 'status'); msg.setAttribute('aria-live', 'polite'); msg.innerHTML = base();

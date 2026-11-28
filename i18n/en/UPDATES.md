@@ -1,3 +1,8 @@
+## v3.54.12 — Stats that fit care (2026-11-28)
+
+- Stats in the Records tab now show real numbers for each profile: walks, meals, water, potty and weight for pets; feeds, diapers, sleep and temperature for children; medicine, blood pressure, meals and sleep for seniors — with this week's total, the change from last week and 7-day bars.
+- Spending and money screens are hidden for a while for maintenance. Your records are kept as they are.
+
 ## v3.54.11 — Walk photos and a lighter app (2026-11-28)
 
 - Add photos right next to the walk route image (up to 2). Walk rows no longer squeeze on PC.

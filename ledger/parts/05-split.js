@@ -418,7 +418,7 @@
     return c.toDataURL('image/png');
   }
   function vCal() {
-    var first = new Date(C.y, C.m, 1), days = new Date(C.y, C.m + 1, 0).getDate(), pd = first.getDay(), ev = events().filter(function (e) { return e.sp !== 'store' || C.on[e.sp]; });   /* 2026-11-28 대표 「나 · 우리 가족 칩은 이제 쓸모없음」: 칩을 감추고 모든 일정을 보임 */
+    var first = new Date(C.y, C.m, 1), days = new Date(C.y, C.m + 1, 0).getDate(), pd = first.getDay(), ev = events().filter(function (e) { return (e.sp !== 'store' || C.on[e.sp]) && !(window.DS_MONEY_OFF && /^(주고받은 돈|할부 결제일|고정비|대출)$/.test(e.k || '')); });   /* 지출 잠시 감춤(2026-11-28) — 돈 일정은 캘린더에서도 감춤 */   /* 2026-11-28 대표 「나 · 우리 가족 칩은 이제 쓸모없음」: 칩을 감추고 모든 일정을 보임 */
     var key = function (d) { return C.y + '-' + pad(C.m + 1) + '-' + pad(d); }, cells = '';
     for (var i = 0; i < pd; i++) cells += '<span></span>';
     for (var d = 1; d <= days; d++) {
@@ -437,7 +437,7 @@
         return '<div class="row" style="border-top:1px solid var(--u-hair);padding-top:10px;gap:12px"><span style="width:4px;align-self:stretch;border-radius:4px;background:' + c.c + '"></span><' + (e.cal ? 'button type="button" data-vcal="' + esc(e.cal) + '" aria-label="' + esc(e.t) + ' 자세히 · 공간 옮기기" style="border:0;background:none;padding:0;text-align:left;cursor:pointer;color:inherit;font:inherit;' : 'span style="') + 'flex:1;display:flex;flex-direction:column;gap:2px;min-width:0"><b style="font-size:15px">' + esc(e.t) + '</b><span class="sub">' + esc(e.when) + ' · <b style="color:' + c.c + '">' + esc((e.spid && spById(e.spid) && spById(e.spid).name !== c.name ? spById(e.spid).name : c.name) + ' · ' + e.k) + '</b>' + (e.cal ? ' · 옮기기 ›' : '') + '</span></' + (e.cal ? 'button' : 'span') + '>'
           + (e.cal ? '<button type="button" class="tag" data-delcal="' + e.cal + '" style="border:0;cursor:pointer;min-height:36px;padding:0 12px;color:var(--u-err);background:var(--u-soft)">삭제</button>' : e.plan ? '<button type="button" class="tag" data-plan="' + e.plan + '" style="border:0;cursor:pointer;min-height:36px;padding:0 12px;color:' + c.c + ';background:' + c.s + '">열기</button>' : e.give ? '<button type="button" class="tag" data-give="1" style="border:0;cursor:pointer;min-height:36px;padding:0 12px;color:' + c.c + ';background:' + c.s + '">열기</button>' : '') + '</div>'; }).join('')
         : '<span class="sub">이날 일정이 없습니다.</span>') + '</div>'
-      + '<button type="button" class="btn" data-newcal="1">+ 일정 추가</button>' + (SLIM ? '' : '<button type="button" class="btn ghost" data-lockcal="1" data-ds-new="2026-11-27">잠금 화면 달력 만들기</button>') + '<div class="note"><span>일정 · 주고받은 돈 · 계획 · 고정비 결제일을 모아 보여 줍니다.</span></div>' + errNote(['cal', 'env', 'proj']);
+      + '<button type="button" class="btn" data-newcal="1">+ 일정 추가</button>' + (SLIM ? '' : '<button type="button" class="btn ghost" data-lockcal="1" data-ds-new="2026-11-27">잠금 화면 달력 만들기</button>') + '<div class="note"><span>' + (window.DS_MONEY_OFF ? '일정 · 계획을 모아 보여 줍니다.' : '일정 · 주고받은 돈 · 계획 · 고정비 결제일을 모아 보여 줍니다.') + '</span></div>' + errNote(['cal', 'env', 'proj']);
   }
   /* 잠금 화면 달력(2026-11-27 대표 「아이폰 · 갤럭시 잠금 화면에 이런 달력」 → 같은 날 「너무 따라 한 것 같다」로 가록 모양으로 새로): 이번 주 띠 · 다가오는 일정 타임라인(D-day) · 이번 달 · 올해 원형 진행 · 家 도장을 한 장의 그림으로 이 기기에서 그립니다.
      · 위쪽 약 4분의 1은 휴대폰 시계 자리로 비워 둡니다. 그림은 이 기기에서만 만들고 서버로 보내지 않습니다 — 저장 · 배경화면 설정은 이용자가 합니다.

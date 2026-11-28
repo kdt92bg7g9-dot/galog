@@ -197,7 +197,14 @@ window.PetSoft = (function () {
       GS.pub('pet', PET.id || S.activePetId, { cur: cur, name: PET.name || (cur && S.pet.name) || '반려동물', sub: [lab, age, wt].filter(Boolean).join(' · '), ro: !!(PET.own && PET.mode === 'view'),
         tiles: [{ l: '산책', v: Math.round(wk.reduce((a, w) => a + (Number(w.durationMin) || 0), 0)) + '분', s: wk.length + '회', q: 'data-act="walk-start"' }, { l: '밥·간식', v: lg.length + '회', s: gr ? gr + 'g' : '', q: 'data-act="quick-add"' },
           { l: '물', v: wa.length + '회', s: ml ? ml + 'ml' : '', q: 'data-iact="w-add"' }, { l: '배변', v: (po.length + pe.length) + '회', s: po.some(x => x.diarrhea || Number(x.shape) >= 6) ? '무른 변 있음' : '대변 ' + po.length + ' · 소변 ' + pe.length, q: 'data-act="h-poop-add"' }],
-        chk, groups: [['e', '먹고 마시기'], ['w', '산책 · 활동'], ['h', '건강'], ['c', '돌봄 · 행동']], feed: F });
+        chk, groups: [['e', '먹고 마시기'], ['w', '산책 · 활동'], ['h', '건강'], ['c', '돌봄 · 행동']], feed: F,
+        stats: GS.days ? [   /* 통계 칸(2026-11-28): 날마다 합 · 그날 마지막 값 — 숫자만 */
+          { l: '산책', u: '분', d: GS.days(D.walks, w => w.start || w.end, w => Number(w.durationMin) || 0) },
+          { l: '밥·간식', u: '회', d: GS.days(D.logs, l => l.ts, () => 1) },
+          { l: '물', u: 'ml', d: GS.days(D.waters, w => w.ts, w => Number(w.ml) || 0) },
+          { l: '배변', u: '회', d: GS.days((D.poops || []).concat(D.pees || []), x => x.ts, () => 1) },
+          { l: '몸무게', u: 'kg', a: 'last', d: GS.days(D.weights, x => x.ts || x.date, x => Number(x.kg) || null, 'last') }
+        ] : undefined });
     }
   }
   function recent() {

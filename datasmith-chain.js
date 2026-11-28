@@ -27,7 +27,7 @@
      { k, ic(글자 1~2), color, t(제목 — 함수면 값으로 계산), s(아래 줄), on(처음 체크), need(보일 조건 함수 — 창의 칸을 읽음),
        more(체크했을 때 펼쳐지는 칸의 HTML — 함수, 받는 값: 지금 값 v), def(처음 값 v), keepV(기억할 값 이름), noKeep(빈칸을 채워야 하는 줄 — 켬/끔을 기억하지 않음) } */
   function start(flow, rows) {
-    spec[flow] = rows || [];
+    spec[flow] = (rows || []).filter(function (r) { return !(window.DS_MONEY_OFF && r && r.k === 'ledger'); });   /* 지출 잠시 감춤(2026-11-28) */
     var m = mem(), mode = m.mode || 'last', pick = (m.f && m.f[flow]) || null, st = {};
     spec[flow].forEach(function (r) {
       /* 처음 고를 때(설정): last = 지난번 고른 대로(처음엔 기본값) · none = 모두 끈 채로 · all = 빈칸이 없는 곳은 모두 켠 채로 */
@@ -185,7 +185,7 @@
   /* ---------- 저장 뒤: 차례로 남기고 결과 카드 ---------- */
   /* tasks: [{ k, label, go: async () => ({ undo, href }) }] — 원래 기록을 저장한 다음에 부릅니다 */
   async function run(tasks, opts) {
-    tasks = (tasks || []).filter(Boolean); if (!tasks.length) return [];
+    tasks = (tasks || []).filter(Boolean).filter(function (t) { return !(window.DS_MONEY_OFF && t.k === 'ledger'); });   /* 지출 잠시 감춤(2026-11-28) — 살림 지출로 넘기기 빼기 */ if (!tasks.length) return [];
     var res = [];
     for (var i = 0; i < tasks.length; i++) {
       var t = tasks[i], r = { t: t, ok: false };

@@ -147,7 +147,16 @@
             { l: '잠', v: sl[0] && sl[0].run ? '자는 중' : Math.floor(slMin / 60) + '시간 ' + Math.round(slMin % 60) + '분', s: '오늘', q: 'sleep' }, { l: '체온', v: tp ? tp.c + '℃' : '—', s: tp ? gsAgo(tp.t) : '', q: 'temp' }];
         }
         var nx = (function () { var vx = E.filter(function (e) { return (e.type === 'vax' || e.type === 'visit') && e.next && e.next >= TODAY; }).sort(function (a, b) { return a.next < b.next ? -1 : 1; })[0]; return vx ? { d: vx.next, t: vx.type === 'vax' ? '다음 예방접종' : '다음 진료' } : null; })();
-        GS.pub('baby', k.id, { cur: cur && k.id === cur.id, name: k.name || (preg ? '태아' : '아기'), kind: k.kind || 'baby', sub: ageText(k), ro: roKid(k) ? 1 : 0, tiles: tiles, next: nx,
+        var gD = GS.days, gT = function (e) { return e.t; }, gC = function () { return 1; }, ofT = function (re) { return E.filter(function (e) { return re.test(e.type); }); };
+        var stats = !gD ? undefined : preg ? [
+          { l: '몸 상태', u: '회', d: gD(ofT(/^body$/), gT, gC) }, { l: '몸무게', u: 'kg', a: 'last', d: gD(E.filter(function (e) { return e.kg; }), gT, function (e) { return +e.kg || null; }, 'last') },
+          { l: '진료', u: '회', d: gD(ofT(/^visit$/), gT, gC) }, { l: '일기', u: '편', d: gD(ofT(/^diary$/), gT, gC) }
+        ] : [
+          { l: '수유', u: '회', d: gD(ofT(/^(breast|bottle|pump|solid)$/), gT, gC) }, { l: '기저귀', u: '회', d: gD(ofT(/^diaper$/), gT, gC) },
+          { l: '잠', u: '분', d: gD(ofT(/^sleep$/).filter(function (e) { return !e.run && e.end; }), gT, function (e) { return Math.round((e.end - e.t) / 6e4); }) },
+          { l: '체온', u: '℃', a: 'last', d: gD(ofT(/^temp$/), gT, function (e) { return +e.c || null; }, 'last') }
+        ];
+        GS.pub('baby', k.id, { stats: stats, cur: cur && k.id === cur.id, name: k.name || (preg ? '태아' : '아기'), kind: k.kind || 'baby', sub: ageText(k), ro: roKid(k) ? 1 : 0, tiles: tiles, next: nx,
           groups: preg ? [['h', '몸 · 진료'], ['g', '사진 · 일기']] : [['f', '먹고 자기'], ['h', '건강'], ['g', '성장 · 추억']],
           feed: E.filter(function (e) { return e.t >= Date.now() - 31 * 864e5; }).slice(0, 160).map(function (e) { return { t: e.t, l: tname(e), v: gsText(e), g: GRP[e.type] || '', a: 'data-ev="' + esc(e.id) + '"' }; }) });
       });

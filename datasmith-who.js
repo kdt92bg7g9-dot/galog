@@ -139,7 +139,7 @@
 
   /* ---------- 돌봄 화면의 「이번 달 ○○에게 쓴 돈」 카드 ---------- */
   function costCard(k) {
-    if (!open() || !k) return '';
+    if (!open() || !k || window.DS_MONEY_OFF) return '';   /* 지출 잠시 감춤(2026-11-28) */
     css();
     var s = jget(skey(), {}) || {}, cur = s.ym === ym(), a = cur && s.by ? +s.by[k] || 0 : 0;
     var t = byKey(k) || { svc: k.split(':')[0], name: (s.nm && s.nm[k]) || '' }, nm = t.name || '';

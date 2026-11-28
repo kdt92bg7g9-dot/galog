@@ -95,7 +95,7 @@
   function exText() {
     var pet = '', kid = ''; try { (window.GS && GS.targets ? GS.targets() : []).forEach(function (t) { if (t.svc === 'pet' && !pet) pet = t.name; if (t.svc === 'baby' && !kid && !/^preg/.test(t.kind || '')) kid = t.name; }); } catch (e) {}
     var esc2 = function (x) { return String(x || '').replace(/[&<>"']/g, ''); };
-    return '예: ' + (pet ? esc2(pet) + ' ' : '') + '산책 30분 · ' + (kid ? esc2(kid) + ' ' : '') + '분유 120 · 병원비 30,000원';
+    return '예: ' + (pet ? esc2(pet) + ' ' : '') + '산책 30분 · ' + (kid ? esc2(kid) + ' ' : '') + '분유 120 · 기저귀 대변';
   }
   function start() {
     if (!hasQa()) return;

@@ -74,7 +74,13 @@
         var bp = E.filter(function (e) { return e.type === 'bp' && e.sys && e.t < T0 + 864e5; })[0], ml = td.filter(function (e) { return e.type === 'meal'; }), vs = E.filter(function (e) { return e.type === 'visit' && e.t < T0 + 864e5; })[0];
         var nx = E.filter(function (e) { return e.type === 'clinic' && !e.done && e.t >= T0; }).sort(function (a, b) { return a.t - b.t; })[0];
         var ago = function (t) { var n = Math.round((T0 - new Date(dk(new Date(t)) + 'T00:00:00').getTime()) / 864e5); return n <= 0 ? '오늘' : n === 1 ? '어제' : n + '일 전'; };
-        GS.pub('senior', p.id, { cur: p.id === (who() || {}).id, name: p.name || '어르신', sub: [p.rel || '어르신', p.note || ''].filter(Boolean).join(' · '), ro: p.own && p.own !== UID && p.mode !== 'edit' ? 1 : 0,
+        var gD = GS.days, gT = function (e) { return e.t; }, gC = function () { return 1; }, ofT = function (t) { return E.filter(function (e) { return e.type === t; }); };
+        var stats = !gD ? undefined : [
+          { l: '복약', u: '회', d: gD(ofT('med'), gT, gC) }, { l: '혈압(수축기)', u: '', a: 'last', d: gD(ofT('bp'), gT, function (e) { return +e.sys || null; }, 'last') },
+          { l: '혈당', u: 'mg/dL', a: 'last', d: gD(ofT('sugar'), gT, function (e) { return +e.mg || null; }, 'last') }, { l: '식사', u: '회', d: gD(ofT('meal'), gT, gC) },
+          { l: '수면', u: '시간', d: gD(ofT('sleep'), gT, function (e) { return +e.h || 0; }) }, { l: '체중', u: 'kg', a: 'last', d: gD(ofT('weight'), gT, function (e) { return +e.kg || null; }, 'last') }
+        ];
+        GS.pub('senior', p.id, { stats: stats, cur: p.id === (who() || {}).id, name: p.name || '어르신', sub: [p.rel || '어르신', p.note || ''].filter(Boolean).join(' · '), ro: p.own && p.own !== UID && p.mode !== 'edit' ? 1 : 0,
           tiles: [{ l: '복약', v: L.length ? L.filter(function (x) { return x.ev; }).length + '/' + L.length : '—', s: L.length ? '오늘' : '약 등록 전', q: 'med' }, { l: '혈압', v: bp ? bp.sys + '/' + bp.dia : '—', s: bp ? ago(bp.t) : '', q: 'bp' }, { l: '식사', v: ml.length + '회', s: ml[0] ? [ml[0].when, ml[0].amt].filter(Boolean).join(' · ') : '', q: 'meal' }, { l: '방문', v: vs ? ago(vs.t) : '—', s: vs && vs.mins ? vs.mins + '분' : '', q: 'visit' }],
           chk: L.filter(function (x) { return !x.ev; }).slice(0, 2).map(function (x) { return { l: (x.slot || '시각 없음') + ' 복약', s: '누르면 드심으로 체크', a: 'data-mck="' + esc(x.m.id) + '|' + esc(x.slot) + '"' }; }),
           next: nx ? { d: dk(new Date(nx.t)), t: nx.dept || '병원 일정', a: nx.id ? 'data-ev="' + esc(nx.id) + '"' : '' } : null,
