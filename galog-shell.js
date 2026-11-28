@@ -123,11 +123,13 @@
       '#gs-bar>a,#gs-bar>button{all:unset;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--u-mid,#685F56);font-size:12.5px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
       '#gs-bar>a.on{color:var(--u-acc,#A8432F);font-weight:800}',
       '#gs-bar>a:focus-visible,#gs-bar>button:focus-visible{outline:2px solid var(--u-ink);outline-offset:-4px;border-radius:12px}',
-      '#gs-bar>.gs-plus{flex:0 0 76px;position:relative}',
+      '#gs-bar>.gs-plus{flex:0 0 76px;position:relative;overflow:visible}',
       '#gs-bar>.gs-plus>span{position:absolute;left:50%;top:-22px;transform:translateX(-50%);width:60px;height:60px;border-radius:50%;background:var(--u-acc,#A8432F);color:#FBF8F2;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 18px -6px rgba(168,67,47,.55),0 0 0 4px var(--u-surf,#FBF8F2);transition:transform .15s}',
       '#gs-bar>.gs-plus:active>span{transform:translateX(-50%) scale(.94)}',
       'html.gs-plus-open #gs-bar>.gs-plus>span{background:var(--u-ink,#1F1B16)}',
       '@media (max-width:340px){#gs-bar>a{font-size:11.5px}#gs-bar>.gs-plus{flex-basis:66px}}',
+      /* 아래에 떠 있는 안내 · 알림(홈 화면 추가 카드 등)은 하단바 · 가운데 + 위로(2026-11-28 대표 「불안정한 디자인」 — + 윗부분이 카드에 가려짐) */
+      'html.gs-on .lvi-wrap,html.gs-on #os-toast,html.gs-on .sync-fail,html.gs-on #h-selbar,html.gs-on #ds-fb,html.gs-on .mac{bottom:calc(var(--gs-bar) + 34px)!important}',
       '@media (max-width:360px){html[data-ds-fs="3"] #gs-bar>a>small{display:none}}',
       /* 창 */
       '#gs-dim{position:fixed;inset:0;z-index:41;background:rgba(31,27,22,.42);display:none}#gs-dim.on{display:block}',
@@ -183,6 +185,7 @@
       '.gs-li{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 12px;border-radius:14px;background:var(--u-surf);border:1px solid var(--u-hair);margin-bottom:8px;cursor:pointer}',
       '.gs-li>time{flex:none;width:44px;font-size:13px;color:var(--u-mid);font-variant-numeric:tabular-nums}.gs-li>i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--c)}.gs-li>.gs-av{width:30px;height:30px}',
       '.gs-li .tx{flex:1;min-width:0;display:flex;flex-direction:column}.gs-li b{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gs-li small{font-size:13px;color:var(--u-mid);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gs-li>em{font-style:normal;color:var(--u-mid)}',
+      '.gs-upr{gap:12px;padding:8px 14px 8px 10px}.gs-li>em.gs-dd{flex:none;min-width:60px;height:30px;padding:0 8px;box-sizing:border-box;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:var(--c);background:color-mix(in srgb,var(--c) 13%,var(--u-surf,#FBF8F2));font-variant-numeric:tabular-nums;white-space:nowrap}',
       '.gs-more{all:unset;display:block;text-align:center;padding:12px;font-size:13.5px;font-weight:700;color:var(--u-mid);cursor:pointer;width:100%}',
       /* 대상 화면 머리 */
       '#gs-top{max-width:600px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 16px 4px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px}',
@@ -444,8 +447,10 @@
     targets().forEach(function (t) { if (t.next && t.next.d >= T) L.push({ d: t.next.d, t: t.next.t, who: t.name, c: colOf(t), href: hrefOf(t) }); });
     try { var c = JSON.parse(localStorage.getItem('ds.cross.v1') || '{}') || {}; ['pet', 'baby'].forEach(function (svc) { Object.keys(c[svc] || {}).forEach(function (id) { var r = c[svc][id]; (r.hb || []).forEach(function (h) { if ((h.e || h.d) >= T && !L.some(function (x) { return x.who === r.name && x.d === h.d; })) L.push({ d: h.d < T ? T : h.d, t: h.t || '건강 일정', who: r.name || '', c: COL[svc], href: HREF[svc] + '?' + IDQ[svc] + '=' + encodeURIComponent(id) }); }); }); }); } catch (e) {}
     L.sort(function (a, b) { return a.d < b.d ? -1 : 1; });
-    return '<section id="gs-up" style="max-width:600px;margin:6px auto 0;padding:0 16px;box-sizing:border-box"><div class="gs-dh"><b>다가오는 일</b><span>' + L.length + '건</span></div>'
-      + (L.length ? L.slice(0, 12).map(function (x) { return '<a class="gs-li" href="' + esc(x.href) + '" style="--c:' + x.c + ';border-left:4px solid ' + x.c + '"><time style="width:auto;min-width:44px;font-weight:800;color:' + x.c + '">' + esc(dd(x.d)) + '</time><span class="tx"><b>' + esc(x.t) + '</b><small>' + esc(x.who + ' · ' + (+x.d.slice(5, 7)) + '월 ' + (+x.d.slice(8)) + '일') + '</small></span></a>'; }).join('') : '<div class="gs-hint">병원 · 접종 · 검진 일정을 기록하면 여기 모입니다</div>') + '</section>';
+    /* 같은 대상의 같은 일(매달 예방약 등)은 가장 가까운 한 번만(2026-11-28 대표 「불안정한 디자인」 — 같은 줄이 D-239 · D-270 · D-301 로 되풀이) */
+    var seen = {}; L = L.filter(function (x) { var k = x.who + '|' + x.t; if (seen[k]) return false; seen[k] = 1; return true; });
+    return '<section id="gs-up" style="width:100%;margin:6px 0 0;padding:0;box-sizing:border-box"><div class="gs-dh"><b>다가오는 일</b><span>' + L.length + '건</span></div>'
+      + (L.length ? L.slice(0, 8).map(function (x) { return '<a class="gs-li gs-upr" href="' + esc(x.href) + '" style="--c:' + x.c + '"><em class="gs-dd">' + esc(dd(x.d)) + '</em><span class="tx"><b>' + esc(x.t) + '</b><small>' + esc(x.who + ' · ' + (+x.d.slice(5, 7)) + '월 ' + (+x.d.slice(8)) + '일') + '</small></span><span aria-hidden="true" style="flex:none;color:var(--u-mid)">›</span></a>'; }).join('') : '<div class="gs-hint">병원 · 접종 · 검진 일정을 기록하면 여기 모입니다</div>') + '</section>';
   }
   function calExtra() {
     var v = D.getElementById('view'); if (!v || VIEW !== 'cal' || !window.DS_LEDGER || DS_LEDGER.view() !== 'cal') { var o = D.getElementById('gs-up'); if (o) o.remove(); return; }

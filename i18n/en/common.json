@@ -7457,7 +7457,7 @@
  "\" style=\"border-top:1px solid var(--u-hair);margin-top:6px;padding-top:12px\">기록까지 지우기 ›</a>": "\" style=\"border-top:1px solid var(--u-hair);margin-top:6px;padding-top:12px\">Delete records too ›</a>",
  "지출 · 고정비": "Spending · Fixed costs",
  "돈 통계": "Money statistics",
- "<section id=\"gs-up\" style=\"max-width:600px;margin:6px auto 0;padding:0 16px;box-sizing:border-box\"><div class=\"gs-dh\"><b>다가오는 일</b><span>": "<section id=\"gs-up\" style=\"max-width:600px;margin:6px auto 0;padding:0 16px;box-sizing:border-box\"><div class=\"gs-dh\"><b>Coming up</b><span>",
+ "<section id=\"gs-up\" style=\"width:100%;margin:6px 0 0;padding:0;box-sizing:border-box\"><div class=\"gs-dh\"><b>다가오는 일</b><span>": "<section id=\"gs-up\" style=\"width:100%;margin:6px 0 0;padding:0;box-sizing:border-box\"><div class=\"gs-dh\"><b>Coming up</b><span>",
  "<div class=\"gs-hint\">병원 · 접종 · 검진 일정을 기록하면 여기 모입니다</div>": "<div class=\"gs-hint\">Clinic, vaccination and check-up dates will gather here</div>",
  "오늘</a>": "Today</a>",
  "</span><button type=\"button\" class=\"gs-edit\" data-gs-ttab=\"set\">수정</button></div>": "</span><button type=\"button\" class=\"gs-edit\" data-gs-ttab=\"set\">Edit</button></div>",

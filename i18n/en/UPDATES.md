@@ -1,3 +1,7 @@
+## v3.54.4 — Layout polish (2026-11-28)
+
+- Fixed the middle 「+」 button being cut off, and tidied the upcoming list in Calendar to fit the screen. Monthly repeats now show only the next one.
+
 ## v3.54.3 — Add to phone calendar (2026-11-28)
 
 - From the next Galog app update, turn it on in Household “Settings” to keep your Household calendar events in your phone calendar. Only the title, date and time are added.
