@@ -71,6 +71,11 @@
     if (b.hasAttribute('data-famwho')) return sheetFamWho(b.getAttribute('data-famwho'));
     if (b.hasAttribute('data-fwhok')) { var fk = b.getAttribute('data-fwhok'); if (S.fwho) { S.fwho.on[fk] = !S.fwho.on[fk]; b.classList.toggle('on', !!S.fwho.on[fk]); b.setAttribute('aria-pressed', String(!!S.fwho.on[fk])); } return; }
     if (b.hasAttribute('data-fwhosave')) return famWhoSave(b);
+    if (b.hasAttribute('data-faminvite')) return famInvite(b.getAttribute('data-faminvite'), b);
+    if (b.hasAttribute('data-famshare')) return famShare();
+    if (b.hasAttribute('data-famcopy')) return famCopy();
+    if (b.hasAttribute('data-famrevoke')) return famRevoke(b);
+    if (b.hasAttribute('data-famjoin')) return famJoinDo(b.getAttribute('data-famjoin') === '1', b);
     if (b.hasAttribute('data-spnew')) return sheetSpaceEdit(null, b.getAttribute('data-spnew'), b.getAttribute('data-sub'));
     if (b.hasAttribute('data-spsub')) { if (S.spEdit) S.spEdit.sub = b.getAttribute('data-spsub'); b.parentNode.querySelectorAll('[data-spsub]').forEach(function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); }); var fn = $('fName'); if (fn) fn.placeholder = S.spEdit && S.spEdit.sub === 'club' ? '예: 독서 모임 · 동창 모임' : '예: 우리 가족 · 본가'; return; }
     if (b.hasAttribute('data-spsave')) return spaceSave(b);
@@ -439,7 +444,7 @@
       var pLoad = load();
       if (!accOk(await pAcc)) return;
       window.DS_HOME.access = ACC;
-      await pLoad; render(); qaHandoff(); tplOpen(); addOpen(); inviteOpen();
+      await pLoad; render(); qaHandoff(); tplOpen(); addOpen(); inviteOpen(); famJoinOpen();
       noteCounts(true).then(function () { if (NOTE.on) render();
         var nq = null; try { nq = new URLSearchParams(location.search).get('note'); } catch (e) {}
         var pq2 = null; try { pq2 = new URLSearchParams(location.search).get('plan'); } catch (e) {}

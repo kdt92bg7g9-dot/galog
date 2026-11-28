@@ -225,14 +225,19 @@
       + '<button type="button" class="btn" data-famstart="1" style="background:var(--s-fam);color:var(--u-on)">이 공간 가계부 만들기</button></div>';
   }
   var FAMCATS = [['expense', '식비'], ['expense', '생활용품'], ['expense', '주거 · 관리비'], ['expense', '공과금'], ['expense', '교통'], ['expense', '의료'], ['expense', '교육 · 육아'], ['expense', '경조사'], ['expense', '여가'], ['expense', '기타'], ['revenue', '수입']];
+  /* 가족 · 모임 공간의 가계부(서버)를 만듦 — 「이 공간 가계부 만들기」와 「구성원 초대하기」가 함께 씀 */
+  async function famLedMake(sp) {
+    var club0 = spClub(sp), rp = await sb.from('biz_profiles').insert(Object.assign({ user_id: UID, name: String(sp.name || (club0 ? '우리 모임' : '우리 가족')).slice(0, 60), template_key: 'family' }, club0 ? { link_settings: { club: true } } : {})).select('id,name,user_id,template_key,link_settings').single(); if (rp.error) throw rp.error;
+    var rc = await sb.from('biz_categories').insert(FAMCATS.map(function (c, i) { return { user_id: UID, profile_id: rp.data.id, kind: c[0], name: c[1], behavior: 'variable', sort: i }; })); if (rc.error) throw rc.error;
+    var L = spaces().filter(function (x) { return !x.virt; }).map(function (x) { return x.id === sp.id ? Object.assign({}, x, { led: rp.data.id, all: undefined }) : x; });
+    await saveSpaces(L);
+    return rp.data;
+  }
   async function famStart(btn) {
     var sp = curSpace(); if (!sp || sp.kind !== 'fam' || sp.led || S.busy) return;
     S.busy = true; btn.disabled = true;
     try {
-      var club0 = spClub(sp), rp = await sb.from('biz_profiles').insert(Object.assign({ user_id: UID, name: String(sp.name || (club0 ? '우리 모임' : '우리 가족')).slice(0, 60), template_key: 'family' }, club0 ? { link_settings: { club: true } } : {})).select('id,name,user_id,template_key,link_settings').single(); if (rp.error) throw rp.error;
-      var rc = await sb.from('biz_categories').insert(FAMCATS.map(function (c, i) { return { user_id: UID, profile_id: rp.data.id, kind: c[0], name: c[1], behavior: 'variable', sort: i }; })); if (rc.error) throw rc.error;
-      var L = spaces().filter(function (x) { return !x.virt; }).map(function (x) { return x.id === sp.id ? Object.assign({}, x, { led: rp.data.id, all: undefined }) : x; });
-      await saveSpaces(L);
+      var rp = { data: await famLedMake(sp) };
       X.profiles.push(rp.data); lsSet('semteo.pid', rp.data.id); await load(['biz']);
       S.busy = false; render(); toast('「' + sp.name + '」 가계부를 만들었습니다. 아래 「+ 추가하기」로 ' + famWho(sp) + '을 더할 수 있습니다');
     } catch (e) { S.busy = false; btn.disabled = false; toast((e && e.message && /[가-힣]/.test(e.message)) ? e.message : '가계부를 만들지 못했습니다'); }

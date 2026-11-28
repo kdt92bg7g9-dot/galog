@@ -142,6 +142,76 @@
   /* 가족 홈으로(2026-11-29 「‹ ○○ 홈」 · 다른 화면의 가족 카드): 맨 위 가족 선택은 datasmith-family 가 이 기기에 적어 둠 */
   window.DS_LEDGER_HOME = function () { try { closeSheet(true); } catch (e) {} C.sel = TODAY; C.on = { me: true, fam: true, store: true }; go('glance'); try { window.scrollTo(0, 0); } catch (e2) {} };
   function famWho(id) { var m = X.famwho || {}; return Array.isArray(m[id]) ? m[id] : null; }
+  /* 가족 초대 링크(2026-11-29 대표 「구성원 초대하기 → 가입 링크 공유 → 그 링크로 가입하면 해당 가족 구성원으로 바로 참여 · 같은 링크로 여러 명」, sql/1268):
+     가계부를 만든 사람만 링크를 만듦(7일 · 여러 사람). 받은 사람은 가입 · 로그인 뒤 「참여하기」를 눌러야 구성원이 됨. 가록이 메일을 보내지 않고 이용자가 직접 링크를 보냄 */
+  var FAMLINK_ON = false;   /* sql/1268 을 운영에 실행한 뒤 true */
+  var FAMINV_KEY = 'ds.faminv', FAML = null;
+  function famOwn(sp) { if (!sp || sp.virt) return false; if (!sp.led) return true; var p = X.profiles.filter(function (q) { return q.id === sp.led; })[0]; return !!p && p.user_id === UID; }
+  async function famInvite(id, btn) {
+    var sp = spaces().filter(function (x) { return x.id === id; })[0]; if (!sp || S.busy || !famOwn(sp)) return;
+    S.busy = true; if (btn) btn.disabled = true;
+    try {
+      var led = sp.led; if (!led) { var mk = await famLedMake(sp); led = mk.id; X.profiles.push(mk); }
+      var pm = {}; ['report', 'entry', 'inv', 'fix', 'asset', 'tax', 'ar', 'goal', 'cats'].forEach(function (k) { pm[k] = 'edit'; });
+      var r = await sb.rpc('biz_join_link_create', { p_profile: led, p_perms: pm }); if (r.error) throw r.error;
+      S.busy = false; FAML = { id: id, led: led, name: sp.name || '가족', url: location.origin + '/login.html?fam=' + encodeURIComponent(r.data) };
+      sheetFamInvite();
+    } catch (e) { S.busy = false; if (btn) btn.disabled = false; var m = (e && e.message) || '';
+      toast(/TOO_MANY_MEMBERS/.test(m) ? '구성원은 30명까지 함께할 수 있습니다' : /TOO_MANY_REQUESTS/.test(m) ? '오늘 만들 수 있는 초대 링크를 모두 만들었습니다. 내일 다시 해 주시길 바랍니다' : /NOT_MASTER/.test(m) ? '이 가족 가계부를 만든 분만 초대할 수 있습니다' : '초대 링크를 만들지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다'); }
+  }
+  function sheetFamInvite() {
+    var F = FAML; if (!F) return;
+    openSheet('<span class="grip"></span><div class="sh-h"><b>구성원 초대하기</b>' + XB + '</div>'
+      + '<span class="sub">이 링크로 가입하거나 로그인한 분이 「참여하기」를 누르면 「' + esc(F.name) + '」의 구성원이 됩니다.</span>'
+      + '<div id="famLinkBox" role="textbox" aria-readonly="true" aria-label="가족 초대 링크" style="padding:12px 14px;border-radius:14px;border:1px solid var(--u-hair2);background:var(--u-bg);font-size:13px;line-height:1.5;word-break:break-all;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all;text-align:left">' + esc(F.url) + '</div>'
+      + '<button type="button" class="btn" data-famshare="1">초대 링크 보내기</button>'
+      + '<button type="button" class="btn ghost" data-famcopy="1">링크 복사</button>'
+      + '<span class="sub">같은 링크로 여러 분이 참여할 수 있고, 7일 동안 쓸 수 있습니다. 링크를 아는 사람은 참여할 수 있으니 가족에게만 보내시길 바랍니다.</span>'
+      + '<span class="sub">참여한 분은 이 가족의 가계부를 함께 기록합니다. 권한은 「가족 수정」에서 구성원을 눌러 바꿉니다.</span>'
+      + '<button type="button" class="lnk" data-famrevoke="1" style="align-self:center;min-height:44px;color:var(--u-mid);text-decoration:underline">이 가족의 초대 링크 모두 끄기</button>');
+  }
+  function famCopy() { var F = FAML; if (!F) return; var done = function () { toast('초대 링크를 복사했습니다'); };
+    try { if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(F.url).then(done, sel); } catch (e) {}
+    sel(); function sel() { var i = $('famLinkBox'); if (!i) return; try { var rg = document.createRange(); rg.selectNodeContents(i); var sl = getSelection(); sl.removeAllRanges(); sl.addRange(rg); } catch (e0) {} try { if (document.execCommand('copy')) done(); else toast('링크를 길게 눌러 복사해 주시길 바랍니다'); } catch (e2) { toast('링크를 길게 눌러 복사해 주시길 바랍니다'); } } }
+  function famShare() { var F = FAML; if (!F) return;
+    if (navigator.share) { try { navigator.share({ title: '가록 가족 초대', text: '가록에서 「' + F.name + '」 가계부를 함께 쓰려고 초대합니다. 아래 링크로 가입하거나 로그인한 뒤 「참여하기」를 눌러 주시길 바랍니다.', url: F.url }).catch(function () {}); return; } catch (e) {} }
+    famCopy(); }
+  async function famRevoke(btn) { var F = FAML; if (!F || S.busy) return;
+    if (!btn._sure) { btn._sure = 1; btn.textContent = '한 번 더 누르면 지금까지 만든 초대 링크가 모두 꺼집니다'; return; }
+    S.busy = true; var r = await sb.rpc('biz_join_link_revoke', { p_profile: F.led }); S.busy = false;
+    if (r.error) return toast('끄지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다');
+    FAML = null; closeSheet(); toast('초대 링크를 모두 껐습니다. 이미 참여한 구성원은 그대로입니다'); }
+  /* 초대 링크로 들어온 분: 로그인 화면이 기기에 남긴 표(ds.faminv)로 어느 가족인지 보여 주고, 「참여하기」를 누를 때만 참여 */
+  var FAMJ = null;
+  function famJoinTok() { var t = ''; try { t = localStorage.getItem(FAMINV_KEY) || ''; } catch (e) {} return /^[A-Za-z0-9]{32,64}$/.test(t) ? t : ''; }
+  function famJoinDrop() { try { localStorage.removeItem(FAMINV_KEY); } catch (e) {} FAMJ = null; }
+  async function famJoinOpen() {
+    var t = famJoinTok(); if (!t || !FAMLINK_ON) return;
+    var r; try { r = await sb.rpc('biz_join_link_info', { p_token: t }); } catch (e) { return; }
+    if (!r || r.error || !r.data) return;   /* 연결이 안 됐을 때는 표를 남겨 두고 다음에 다시 */
+    var d = r.data;
+    if (!d.ok) { famJoinDrop();
+      if (d.why === 'MEMBER') return toast('이미 「' + (d.name || '가족') + '」의 구성원입니다');
+      if (d.why === 'SELF') return;
+      return toast(d.why === 'EXPIRED' ? '초대 링크의 기간(7일)이 지났습니다. 새 링크를 받아 주시길 바랍니다' : d.why === 'REVOKED' ? '초대한 분이 이 링크를 껐습니다. 새 링크를 받아 주시길 바랍니다' : d.why === 'TOO_MANY' ? '잠시 뒤 다시 해 주시길 바랍니다' : '초대 링크를 찾을 수 없습니다. 받은 링크를 다시 확인해 주시길 바랍니다'); }
+    FAMJ = { t: t, name: d.name || '가족', by: d.by || '', edit: !!d.edit };
+    openSheet('<span class="grip"></span><div class="sh-h"><b>「' + esc(FAMJ.name) + '」에 참여하시겠습니까?</b>' + XB + '</div>'
+      + '<span class="sub">' + (FAMJ.by ? esc(FAMJ.by) + ' 님이 초대했습니다. ' : '') + '참여하면 이 가족의 가계부를 함께 ' + (FAMJ.edit ? '기록합니다' : '봅니다') + '.</span>'
+      + '<span class="sub">내 가계부의 기록은 「내 가계부에서 공유」로 고른 건만 이 가족에 올라갑니다. 권한은 초대한 분이 정합니다.</span>'
+      + '<button type="button" class="btn" data-famjoin="1">참여하기</button>'
+      + '<button type="button" class="btn ghost" data-famjoin="0">참여하지 않기</button>');
+  }
+  async function famJoinDo(yes, btn) {
+    var J = FAMJ; if (!J || S.busy) return;
+    if (!yes) { famJoinDrop(); closeSheet(); return toast('참여하지 않았습니다'); }
+    S.busy = true; if (btn) btn.disabled = true;
+    var r = await sb.rpc('biz_join_link_accept', { p_token: J.t }); S.busy = false;
+    if (r.error || !r.data) { if (btn) btn.disabled = false; return toast('참여하지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다'); }
+    var d = r.data; famJoinDrop(); closeSheet();
+    if (!d.ok) return toast(d.why === 'FULL' ? '이 가족은 구성원이 가득 찼습니다(30명)' : d.why === 'EXPIRED' ? '초대 링크의 기간(7일)이 지났습니다' : d.why === 'REVOKED' ? '초대한 분이 이 링크를 껐습니다' : '참여하지 못했습니다. 받은 링크를 다시 확인해 주시길 바랍니다');
+    await load(['biz']); var sp = d.profile ? spaces().filter(function (x) { return ledOf(x) === d.profile; })[0] : null;
+    toast('「' + (d.name || J.name) + '」에 참여했습니다'); if (sp) { try { localStorage.setItem('ds.today.who', 'ledger:' + sp.id); localStorage.setItem('ds.h4.fam', 'ledger:' + sp.id); } catch (e) {} return setSpace(sp.kind, sp.id); } render();
+  }
   function sheetFamWho(id) {
     var sp = spaces().filter(function (x) { return x.id === id; })[0]; if (!sp) return;
     var M = []; try { M = (window.DS_FAMILY && DS_FAMILY.members ? DS_FAMILY.members() : []).filter(function (m) { return m.svc === 'pet' || m.svc === 'baby'; }); } catch (e) { M = []; }
@@ -162,6 +232,7 @@
             return own ? '<button type="button" class="fw-p on" data-famperm="' + esc(m.id) + '" aria-label="' + esc(n) + ' 권한 바꾸기 · 지금 ' + lv + '"><i class="fw-av" style="--c:var(--u-acc)" aria-hidden="true">' + ini(n) + '</i><b>' + esc(n) + '</b><small>' + lv + '</small></button>'
               : '<span class="fw-p on hu"><i class="fw-av" style="--c:var(--u-acc)" aria-hidden="true">' + ini(n) + '</i><b>' + esc(n) + '</b><small>' + lv + '</small></span>'; }).join('') + '</div>' + (own ? '<span class="sub fw-s">구성원을 누르면 권한(함께 기록 · 보기 전용)을 바꿀 수 있습니다.</span>' : '');
           return ppl.length ? '<div class="fw-g" aria-label="이 가족의 구성원">' + ppl.map(function (n) { return '<span class="fw-p on hu"><i class="fw-av" style="--c:var(--u-acc)" aria-hidden="true">' + ini(n) + '</i><b>' + esc(n) + '</b><small>구성원</small></span>'; }).join('') + '</div>' : '<span class="sub fw-s">아직 함께 쓰는 구성원이 없습니다.</span>'; })()
+      + (FAMLINK_ON && sp.kind === 'fam' && !sp.all && famOwn(sp) ? '<button type="button" class="btn ghost" data-faminvite="' + esc(id) + '" data-ds-new="2026-11-29">구성원 초대하기</button><span class="sub fw-s">초대 링크를 보내면, 그 링크로 가입 · 로그인한 분이 이 가족의 구성원으로 참여합니다.</span>' : '')
       + '<button type="button" class="btn ghost" data-spedit="' + esc(id) + '">구성원 넣고 빼기 · 가족 이름</button>'
       + '<button type="button" class="btn" data-fwhosave="1">저장</button>');
   }

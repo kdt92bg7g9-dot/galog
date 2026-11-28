@@ -34,7 +34,7 @@
   /* 시험 계정 흉내(2026-11-27 — 부모님 계정 저장 시험): localStorage qa.early=1 */
   try { if (localStorage.getItem('qa.nobiz') === '1') { T.biz_profiles = []; T.biz_entries = []; T.biz_members = []; T.ds_space_share = []; } } catch (e) {}
   var NOTES=[];   /* 말풍선(메신저) 시험용(2026-11-28) */
-  var RPC={ds_note_counts:function(){return {}},ds_note_people:function(){return [{id:'u-demo',me:true,label:'나'},{id:'u-fam',me:false,label:'(예시) 가족'}]},
+  var RPC={biz_join_link_create:function(a){window.__fjl=(window.__fjl||[]).concat([a]);return 'qa'+'0123456789abcdef0123456789abcdef'},biz_join_link_info:function(a){return /^qa/.test(a.p_token)?{ok:true,name:'(예시) 리즈네',by:'(예시) 가족',edit:true}:{ok:false,why:'INVALID'}},biz_join_link_accept:function(a){window.__fja=(window.__fja||0)+1;return {ok:true,name:'(예시) 리즈네',profile:'p-none'}},biz_join_link_revoke:function(){window.__fjr=1;return 1},ds_note_counts:function(){return {}},ds_note_people:function(){return [{id:'u-demo',me:true,label:'나'},{id:'u-fam',me:false,label:'(예시) 가족'}]},
     ds_note_list:function(a){return NOTES.filter(function(n){return n.rec===a.p_record})},
     ds_note_add:function(a){var n={id:'n'+(NOTES.length+1),rec:a.p_record,parent:a.p_parent||null,body:a.p_body,author:'u-demo',author_label:'나',mine:true,mentions:a.p_mentions||[],resolved_at:null,created_at:new Date(Date.now()+NOTES.length*1000).toISOString()};NOTES.push(n);return {id:n.id}},
     ds_note_resolve:function(a){NOTES.forEach(function(n){if(n.id===a.p_id)n.resolved_at=a.p_done?new Date().toISOString():null});return true},

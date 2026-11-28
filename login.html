@@ -320,8 +320,10 @@ function say(t,ok){msg.textContent=t;msg.className='msg '+(ok?'ok':'bad')}
 var FAMILY=new URLSearchParams(location.search).get('family')==='1';
 /* 함께 쓰기 초대 링크(?link=, sql/1235): 기기에 표를 남기고, 가입 · 로그인 뒤 내 계정 「함께 쓰기」가 연결을 마칩니다 */
 var LINKINV=(function(){var t=new URLSearchParams(location.search).get('link')||'';if(!/^[A-Za-z0-9_-]{16,64}$/.test(t))return false;try{localStorage.setItem('ds.linkinv',t)}catch(e){}return true})();
+/* 가족 초대 링크(?fam=, sql/1268): 기기에 표를 남기고, 가입 · 로그인 뒤 가계부 화면이 어느 가족인지 보여 주고 「참여하기」를 누를 때 참여합니다 */
+var FAMINV=(function(){var t=new URLSearchParams(location.search).get('fam')||'';if(!/^[A-Za-z0-9]{32,64}$/.test(t))return false;try{localStorage.setItem('ds.faminv',t)}catch(e){}return true})();
 function nextPath(){
-  var raw=new URLSearchParams(location.search).get('next')||(LINKINV?'/account.html#share':FAMILY?'/ledger/':'/');
+  var raw=new URLSearchParams(location.search).get('next')||(LINKINV?'/account.html#share':(FAMILY||FAMINV)?'/ledger/':'/');
   if(raw.startsWith('/')&&!raw.startsWith('//')&&!raw.includes('\\'))return raw;
   return '/';
 }

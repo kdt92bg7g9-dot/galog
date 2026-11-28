@@ -1,3 +1,7 @@
+## v3.54.44 — Family invite link, getting ready (2026-11-29)
+
+- We prepared inviting family members with a single link. "Invite members" will appear in "Edit family" once the server side is ready.
+
 ## v3.54.43 — "Me" at the front of the family row (2026-11-29)
 
 - Your own slot now appears first in the family profile row. Tap it to set your name and profile photo.
