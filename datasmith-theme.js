@@ -16,6 +16,24 @@
     if (sessionStorage.getItem('ds.applock.ok') !== '1') { var lk = document.createElement('style'); lk.id = 'ds-lock-pre'; lk.textContent = 'html.ds-locked body{visibility:hidden}'; (document.head || document.documentElement).appendChild(lk); document.documentElement.classList.add('ds-locked'); }
     var me = document.currentScript, ls = document.createElement('script'); ls.src = '/datasmith-applock.js?v=96c3f1291b' + ((me && /\?v=[\w]+/.exec(me.src)) || [''])[0]; (document.head || document.documentElement).appendChild(ls);
   } } catch (e) {}
+  /* 앱을 켠 직후 로고 「도장 찍기」(2026-11-29 대표 시안 1번): 앱 안에서, 앱을 켤 때 한 번만(sessionStorage). 인주색 家 칸이 찍히고 이름이 펼쳐진 뒤 사라짐 — 1.5초 안쪽.
+     화면을 옮길 때의 로딩은 지금처럼 스켈레톤만. 기기의 「동작 줄이기」면 건너뜀. 저장 · 서버 요청 없음. */
+  try { (function () {
+    if (!/GalogApp\//.test(navigator.userAgent || '') || window.top !== window) return;
+    if (sessionStorage.getItem('ds.intro') === '1') return; sessionStorage.setItem('ds.intro', '1');
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    var st = document.createElement('style'); st.id = 'ds-intro-css';
+    st.textContent = '#ds-intro{position:fixed;inset:0;z-index:2147483647;background:#F3EEE3;display:flex;align-items:center;justify-content:center;gap:12px;transition:opacity .28s ease}#ds-intro.out{opacity:0;pointer-events:none}'
+      + '#ds-intro img{width:72px;height:72px;display:block;animation:dsIntS .62s cubic-bezier(.3,1.5,.5,1) both}'
+      + '#ds-intro b{font:900 36px/1.1 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#1F1B16;letter-spacing:-1px;white-space:nowrap;overflow:hidden;max-width:0;opacity:0;animation:dsIntW .42s ease-out .5s both}'
+      + '@keyframes dsIntS{0%{transform:translateY(-46vh) rotate(-14deg) scale(1.5);opacity:0}62%{transform:none;opacity:1}78%{transform:scale(1.12,.86)}100%{transform:none;opacity:1}}'
+      + '@keyframes dsIntW{from{max-width:0;opacity:0}to{max-width:110px;opacity:1}}';
+    var el = document.createElement('div'); el.id = 'ds-intro'; el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = '<img src="/brand/mark.svg" alt="" width="72" height="72"><b>가록</b>';
+    var R = document.documentElement; R.appendChild(st); R.appendChild(el);
+    var gone = function () { el.classList.add('out'); setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); if (st.parentNode) st.parentNode.removeChild(st); }, 320); };
+    setTimeout(gone, 1450);
+  })(); } catch (eI) {}
   /* 앱 안 휴대폰 기능(진동 · 바깥 링크는 Safari · 공유 창, 2026-11-23): 앱 안에서만 datasmith-native.js 를 불러옴 */
   try { if (/GalogApp\//.test(navigator.userAgent || '') && !window.DS_NATIVE) { var me2 = document.currentScript, ns = document.createElement('script'); ns.src = '/datasmith-native.js' + ((me2 && /\?v=[\w]+/.exec(me2.src)) || [''])[0]; ns.defer = true; (document.head || document.documentElement).appendChild(ns); } } catch (e) {}
   var KEY = 'ds-theme', root = document.documentElement, mq = null;

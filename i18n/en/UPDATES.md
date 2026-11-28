@@ -1,3 +1,8 @@
+## v3.54.30 — New logo when the app opens (2026-11-29)
+
+- The new logo now stamps in when you open the app, once per launch.
+- The old logo on the app launch screen is replaced in the next app version.
+
 ## v3.54.29 — Members on the family card (2026-11-29)
 
 - When you pick a family, its ledger members now appear next to the profiles. Tap one to manage members.

@@ -1,3 +1,7 @@
+## v3.54.30 (2026-11-29, 대표 시안 1번 「도장 찍기」 · 「저거 사용해줘」)
+- datasmith-theme.js: 앱(UA GalogApp) 안에서 앱을 켤 때 한 번(sessionStorage ds.intro) #ds-intro — brand/mark.svg 가 찍히고 「가록」이 펼쳐진 뒤 1.45초에 사라짐. 동작 줄이기면 건너뜀. 화면 이동 로딩은 스켈레톤 그대로.
+- 앱 시작 화면 그림(다음 빌드부터): 아이폰 Splash.imageset 3장을 한지 바탕 + 새 로고 칸으로. 안드로이드는 늘어나는 splash.png 11장 대신 drawable/splash.xml(layer-list: @color/splash_bg + 가운데 splash_mark.png).
+
 ## v3.54.29 (2026-11-29, 대표 「리즈네에서 왜 구성원이 안 보여」)
 - groupBar: 가족 공간의 구성원(사람)을 프로필 패널에 함께(.h4-hu, 누르면 data-spedit / 가계부로). 이름은 ledger spPplNames(공간에서 부르는 이름 · 없으면 이메일 앞부분) → ds.salim.sp ppl(이 기기에만).
 
