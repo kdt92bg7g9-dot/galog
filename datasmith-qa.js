@@ -1601,21 +1601,6 @@
     if (!document.getElementById('ds-qa-sug-css')) { var sgc = document.createElement('style'); sgc.id = 'ds-qa-sug-css';
       sgc.textContent = '#ds-qa-sug{display:flex;flex-direction:column;margin:8px 0 0;border:1px solid var(--u-hair2,rgba(0,0,0,.12));border-radius:14px;background:var(--u-surf,#fff);overflow:hidden;text-align:left}#ds-qa-sug[hidden]{display:none}#ds-qa-sug button{display:flex;align-items:baseline;gap:8px;width:100%;min-height:44px;padding:10px 14px;border:0;border-top:1px solid var(--u-hair,rgba(0,0,0,.08));background:transparent;color:var(--u-ink,#222);font:inherit;font-size:15px;text-align:left;cursor:pointer}#ds-qa-sug button:first-child{border-top:0}#ds-qa-sug button:active,#ds-qa-sug button:focus-visible{background:var(--u-soft,rgba(0,0,0,.05))}#ds-qa-sug b{font-weight:700;flex:none}#ds-qa-sug b mark{background:none;color:var(--u-acc,#A8432F)}#ds-qa-sug span{font-size:12.5px;color:var(--u-mid,#777);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}';
       document.head.appendChild(sgc); }
-    function sugList(q) {
-      var nq = String(q || '').replace(/\s+/g, ''), src = null; if (!nq || nq.length > 20 || /\d/.test(nq)) return [];
-      try { src = window.DS_QA_SUG ? window.DS_QA_SUG() : null; } catch (e) { src = null; }
-      var cand = [];
-      if (src) {
-        (src.base || []).forEach(function (p) { cand.push(p); });
-        (src.names || []).forEach(function (n) { var k = n[0].replace(/\s+/g, ''); if (k.indexOf(nq) === 0 || nq.indexOf(k) === 0) n[1].forEach(function (v) { cand.push(n[0] + ' ' + v); }); });
-      } else {
-        var care = /^\/(?:kr\/|en\/)?(?:care\/)?(?:pet|baby)(\/|$)/.test(location.pathname);
-        CMDS.forEach(function (g) { if (care && g[0] !== 'pet' && g[0] !== 'cal') return; (g[2] || []).forEach(function (x) { cand.push(x[0]); }); });
-      }
-      var seen = {}, pre = [], mid = [];
-      cand.forEach(function (c) { var k = c.replace(/\s+/g, ''); if (seen[k] || k === nq) return; seen[k] = 1; var i = k.indexOf(nq); if (i === 0) pre.push(c); else if (i > 0) mid.push(c); });
-      return pre.concat(mid).slice(0, 6).map(function (c) { var d = ''; try { d = window.DS_LOCAL_CMD ? (window.DS_LOCAL_CMD(c, true) || '') : ''; } catch (e) { d = ''; } return [c, typeof d === 'string' && d ? d : ((src && src.desc && src.desc[c]) || '')]; });
-    }
     function sugPaint() {
       var q = inp.value, L = sugList(q); if (!L.length) { sg.hidden = true; sg.innerHTML = ''; return; }
       var hl = function (c) { var t = esc(c), qq = esc(String(q).trim()); var i = qq ? t.indexOf(qq) : -1; return i < 0 ? t : t.slice(0, i) + '<mark>' + qq + '</mark>' + t.slice(i + qq.length); };
@@ -1657,7 +1642,23 @@
     if (window.DS_QA_EN) useEn();
     else { try { var qe = document.createElement('script'); qe.src = '/datasmith-qa-en.js'; qe.onload = useEn; document.head.appendChild(qe); } catch (e) {} }
   }
-  window.DS_QA = { guessCat: function (t) { var h = catHit(t); return h ? h[0] : ''; }, _cmds: CMDS, classify: classify, _core: function (r, o) { return CORE(r, o); }, _useEn: useEn, go: go, mount: mount, _fix: fix, _micText: micText, _when: when, _norm: normNum, _mem: { put: memPut, apply: memApply }, _photo: fromPhoto };
+  /* 추천 목록 만들기 — 한 줄 기록 칸과 「+ → 직접 기록」 창(galog-redesign.js)이 함께 씀(DS_QA.sug, 2026-11-29 대표 「자동완성 모듈 살려놔줘」) */
+  function sugList(q) {
+    var nq = String(q || '').replace(/\s+/g, ''), src = null; if (!nq || nq.length > 20 || /\d/.test(nq)) return [];
+    try { src = window.DS_QA_SUG ? window.DS_QA_SUG() : null; } catch (e) { src = null; }
+    var cand = [];
+    if (src) {
+      (src.base || []).forEach(function (p) { cand.push(p); });
+      (src.names || []).forEach(function (n) { var k = n[0].replace(/\s+/g, ''); if (k.indexOf(nq) === 0 || nq.indexOf(k) === 0) n[1].forEach(function (v) { cand.push(n[0] + ' ' + v); }); });
+    } else {
+      var care = /^\/(?:kr\/|en\/)?(?:care\/)?(?:pet|baby)(\/|$)/.test(location.pathname);
+      CMDS.forEach(function (g) { if (care && g[0] !== 'pet' && g[0] !== 'cal') return; (g[2] || []).forEach(function (x) { cand.push(x[0]); }); });
+    }
+    var seen = {}, pre = [], mid = [];
+    cand.forEach(function (c) { var k = c.replace(/\s+/g, ''); if (seen[k] || k === nq) return; seen[k] = 1; var i = k.indexOf(nq); if (i === 0) pre.push(c); else if (i > 0) mid.push(c); });
+    return pre.concat(mid).slice(0, 6).map(function (c) { var d = ''; try { d = window.DS_LOCAL_CMD ? (window.DS_LOCAL_CMD(c, true) || '') : ''; } catch (e) { d = ''; } return [c, typeof d === 'string' && d ? d : ((src && src.desc && src.desc[c]) || '')]; });
+  }
+  window.DS_QA = { guessCat: function (t) { var h = catHit(t); return h ? h[0] : ''; }, _cmds: CMDS, classify: classify, _core: function (r, o) { return CORE(r, o); }, _useEn: useEn, go: go, mount: mount, sug: sugList, _fix: fix, _micText: micText, _when: when, _norm: normNum, _mem: { put: memPut, apply: memApply }, _photo: fromPhoto };
   function boot() {
     var n = 0; (function t() { if (!mount() && ++n < 60) setTimeout(t, 250); })();
     /* 가계부 · 다이어리는 화면을 자주 다시 그립니다 — 자리가 새로 생기면 입력칸을 그리로 옮깁니다 */

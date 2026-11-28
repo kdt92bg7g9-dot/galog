@@ -138,10 +138,22 @@
     typeShut(); typeCss();
     var EX = SVC === 'pet' ? '예: 산책 30분 · 사료 40g' : SVC === 'baby' ? '예: 분유 120ml · 기저귀 소변' : '예: 점심 12,000 · 산책 30분';
     var o = D.createElement('div'); o.id = 'gr-type'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', '직접 기록');
-    o.innerHTML = '<form class="gt-sh" autocomplete="off"><div class="gt-row"><span class="gt-ic" aria-hidden="true">' + PEN + '</span><input id="gr-type-in" type="text" enterkeyhint="done" maxlength="200" placeholder="' + EX + '" aria-label="한 줄로 기록"><button type="submit" class="gt-go">기록</button></div>'
+    o.innerHTML = '<form class="gt-sh" autocomplete="off"><div id="gr-type-sug" class="gt-sug" role="listbox" aria-label="추천" hidden></div><div class="gt-row"><span class="gt-ic" aria-hidden="true">' + PEN + '</span><input id="gr-type-in" type="text" enterkeyhint="done" maxlength="200" placeholder="' + EX + '" aria-label="한 줄로 기록"><button type="submit" class="gt-go">기록</button></div>'
       + '<button type="button" class="gt-more" data-gt="more">종류 골라서 기록 ›</button></form>';
     o.addEventListener('click', function (e) { if (e.target === o) return typeShut(); var m = e.target.closest && e.target.closest('[data-gt=more]'); if (m) { typeShut(); plus(); } });
     o.querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); var v = String(D.getElementById('gr-type-in').value || '').trim(); if (!v) { D.getElementById('gr-type-in').focus(); return; } typeShut(); typeRun(v); });
+    /* 자동 완성(2026-11-29 대표 「자동완성 모듈 살려놔줘」): 한 줄 기록과 같은 추천(DS_QA.sug)을 입력 칸 위에. 가계부는 누르면 그 말로 바로 열고(창 열기까지), 다른 화면은 칸에 채우기만 — 저장은 이용자 */
+    var gin = o.querySelector('#gr-type-in'), gsg = o.querySelector('#gr-type-sug'), gt = 0;
+    function gEsc(x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    function gPaint() {
+      var q = String(gin.value || '').trim(), L = []; try { L = (window.DS_QA && DS_QA.sug) ? DS_QA.sug(q) : []; } catch (e) { L = []; }
+      if (!L.length) { gsg.hidden = true; gsg.innerHTML = ''; return; }
+      gsg.innerHTML = L.map(function (x) { var t = gEsc(x[0]), qq = gEsc(q), i = qq ? t.indexOf(qq) : -1; return '<button type="button" role="option" data-gsug="' + t + '"><b>' + (i < 0 ? t : t.slice(0, i) + '<mark>' + qq + '</mark>' + t.slice(i + qq.length)) + '</b>' + (x[1] ? '<span>' + gEsc(x[1]) + '</span>' : '') + '</button>'; }).join('');
+      gsg.hidden = false;
+    }
+    gin.addEventListener('input', function () { clearTimeout(gt); gt = setTimeout(gPaint, 160); });
+    gsg.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    gsg.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-gsug]'); if (!b) return; e.stopPropagation(); var t = b.getAttribute('data-gsug'); if (window.DS_QA_SUG) { typeShut(); typeRun(t); return; } gin.value = t; gsg.hidden = true; try { gin.focus(); gin.setSelectionRange(t.length, t.length); } catch (er) {} });
     D.body.appendChild(o);
     try { D.getElementById('gr-type-in').focus(); } catch (e) {}
   }
@@ -154,6 +166,9 @@
       + '#gr-type .gt-row:focus-within{border-color:var(--u-acc,#A8432F)}#gr-type .gt-ic{color:var(--u-mid,#6B6359);display:flex;flex:none}'
       + '#gr-type input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:16.5px;color:var(--u-ink,#1F1B16);outline:none;padding:0}'
       + '#gr-type .gt-go{flex:none;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--u-acc,#A8432F);color:var(--u-on,#fff);font:inherit;font-size:15px;font-weight:800;cursor:pointer}'
+      + '#gr-type .gt-sug{display:flex;flex-direction:column;border:1px solid var(--u-hair2,rgba(31,27,22,.16));border-radius:16px;background:var(--u-surf,#FBF8F2);overflow:hidden;max-height:40vh;overflow-y:auto}#gr-type .gt-sug[hidden]{display:none}'
+      + '#gr-type .gt-sug button{display:flex;align-items:baseline;gap:8px;width:100%;box-sizing:border-box;min-height:44px;padding:10px 14px;border:0;border-top:1px solid var(--u-hair,rgba(31,27,22,.08));background:transparent;color:var(--u-ink,#1F1B16);font:inherit;font-size:15px;text-align:left;cursor:pointer}#gr-type .gt-sug button:first-child{border-top:0}#gr-type .gt-sug button:active{background:var(--u-soft,rgba(31,27,22,.05))}'
+      + '#gr-type .gt-sug b{font-weight:700;flex:none;max-width:100%}#gr-type .gt-sug mark{background:none;color:var(--u-acc,#A8432F)}#gr-type .gt-sug span{font-size:12.5px;color:var(--u-mid,#6B6359);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
       + '#gr-type .gt-more{align-self:center;border:0;background:transparent;font:inherit;font-size:13.5px;color:var(--u-mid,#6B6359);min-height:40px;padding:0 12px;cursor:pointer}'
       + '@keyframes grTypeUp{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}@media (prefers-reduced-motion:reduce){#gr-type .gt-sh{animation:none}}';
     D.head.appendChild(st);

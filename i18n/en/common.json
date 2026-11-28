@@ -8032,5 +8032,6 @@
  "1분 둘러보기 — 예시 화면": "One-minute tour — sample screen",
  "진료비는 고르실 때만 가계부 지출로 이어집니다.": "The bill goes to your budget only when you choose.",
  "이번 달 식비 기록을 살펴보시길 권합니다.": "You may want to review this month's food records.",
- " 누르면 오늘 기록에 바로 남습니다.": " — tap it and it is recorded right away."
+ " 누르면 오늘 기록에 바로 남습니다.": " — tap it and it is recorded right away.",
+ "<form class=\"gt-sh\" autocomplete=\"off\"><div id=\"gr-type-sug\" class=\"gt-sug\" role=\"listbox\" aria-label=\"추천\" hidden></div><div class=\"gt-row\"><span class=\"gt-ic\" aria-hidden=\"true\">": "<form class=\"gt-sh\" autocomplete=\"off\"><div id=\"gr-type-sug\" class=\"gt-sug\" role=\"listbox\" aria-label=\"Suggestions\" hidden></div><div class=\"gt-row\"><span class=\"gt-ic\" aria-hidden=\"true\">"
 }

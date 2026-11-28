@@ -1,3 +1,6 @@
+## v3.54.36 — Suggestions in quick entry (2026-11-29)
+
+- The "+ → Type an entry" sheet now shows suggestions above the input as you type. Tap one to open that entry form.
 ## v3.54.35 — One-minute tour (2026-11-29)
 
 - New members now see a one-minute tour. Pick pets, infants, pregnancy or budget and try to-dos, records, stats and alerts with sample records. Nothing from the tour is saved.
