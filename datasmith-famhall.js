@@ -164,6 +164,81 @@
     var L = [], Lg = []; sources().forEach(function (G) { G.items.forEach(function (it, i) { if (it.card && (it.k === 'today' || it.k === 'cost')) (G.svc === 'ledger' ? Lg : L).push({ g: G, it: it, key: G.svc + ':' + G.id + ':' + i }); }); });
     return L.slice(0, Lg.length ? 3 : 4).concat(Lg.slice(0, 1));   /* 가계부는 돌봄 대상이 많아도 한 자리를 늘 둠(2026-11-27) */
   }
+  /* 기록 하나 고르기(2026-11-29 대표 「시스템 내 존재하는 모든 기록, 단건도 불러올 수 있게」) — 이 기기에 있는 반려동물 · 태아 · 영유아 · 가계부의 낱개 기록을 읽기만 합니다.
+     카드에는 종류 · 날짜 · 시각 · 숫자만 붙습니다(메모 · 일기 글 · 병원 이름 · 진료 내용 · 증상 · 약 이름 · 상품 이름은 넣지 않음). */
+  function hm(t) { var d = new Date(t); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  function tms(v) { if (v == null || v === '') return 0; if (typeof v === 'number') return v; var s = String(v); if (/^\d{4}-\d{2}-\d{2}$/.test(s)) s += 'T12:00:00'; var n = new Date(s).getTime(); return isFinite(n) ? n : 0; }
+  function nn(v) { var n = +v; return isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : 0; }
+  var PET1 = {   /* 종류: [이름, 숫자 칸들] — 숫자만 읽음 */
+    walks: ['산책', function (r) { var a = []; if (nn(r.durationMin)) a.push(['시간', nn(r.durationMin) + '분']); if (nn(r.distanceKm)) a.push(['거리', nn(r.distanceKm) + 'km']); return a; }],
+    acts: ['활동', function (r) { return nn(r.durationMin) ? [['시간', nn(r.durationMin) + '분']] : []; }],
+    logs: ['먹은 것', function (r) { return nn(r.amount) ? [['양', nn(r.amount) + (/^(g|ml|개|kcal)$/.test(r.unit || '') ? r.unit : '')]] : []; }],
+    waters: ['물', function (r) { var v = nn(r.ml || r.amount); return v ? [['양', v + 'ml']] : []; }],
+    weights: ['몸무게', function (r) { return nn(r.kg) ? [['몸무게', nn(r.kg) + 'kg']] : []; }],
+    poops: ['대변', null], pees: ['소변', null], grooms: ['미용', null],
+    trains: ['훈련', function (r) { return nn(r.durationMin || r.min) ? [['시간', nn(r.durationMin || r.min) + '분']] : []; }],
+    vax: ['예방접종', null], visits: ['병원', null], medLogs: ['약 챙김', null], checkups: ['건강검진', null]
+  };
+  var BABY1 = { breast: '모유', bottle: '분유', pump: '유축', solid: '이유식', diaper: '기저귀', sleep: '잠', temp: '체온', med: '투약', clinic: '병원', vax: '예방접종', grow: '성장', diary: '일기', body: '몸 상태', kick: '태동', visit: '진료', mom: '엄마 기록', sc: '특별한 돌봄' };
+  function babyNums(e) {
+    if (e.type === 'bottle' || e.type === 'pump') return nn(e.ml) ? [['양', nn(e.ml) + 'ml']] : [];
+    if (e.type === 'breast' && e.end) return [['시간', Math.round((e.end - e.t) / 6e4) + '분']];
+    if (e.type === 'solid') return nn(e.g) ? [['양', nn(e.g) + 'g']] : [];
+    if (e.type === 'diaper') return [['종류', e.kindD === 'poo' ? '대변' : e.kindD === 'both' ? '소변 · 대변' : '소변']];
+    if (e.type === 'sleep' && e.end) { var m = Math.round((e.end - e.t) / 6e4); return [['잠', m >= 60 ? Math.floor(m / 60) + '시간 ' + (m % 60) + '분' : m + '분']]; }
+    if (e.type === 'temp') return nn(e.c) ? [['체온', nn(e.c) + '℃']] : [];
+    if (e.type === 'grow' || e.type === 'body') { var a = []; if (nn(e.cm)) a.push(['키', nn(e.cm) + 'cm']); if (nn(e.kg)) a.push(['몸무게', nn(e.kg) + 'kg']); if (nn(e.head)) a.push(['머리 둘레', nn(e.head) + 'cm']); return a; }
+    if (e.type === 'kick' && !e.run) return [['횟수', (e.n || 0) + '번']];
+    return [];
+  }
+  function petState() { try { return JSON.parse(localStorage.getItem('pet.v1.' + (uid() || 'guest')) || 'null'); } catch (e) { return null; } }
+  function babyState() {
+    return new Promise(function (ok) {
+      try {
+        var r = indexedDB.open('galog-baby', 1), made = false;
+        r.onupgradeneeded = function () { made = true; try { r.transaction.abort(); } catch (e) {} };   /* 이 기기에 육아 기록이 없으면 새로 만들지 않음 */
+        r.onerror = function () { ok(null); };
+        r.onsuccess = function () { var d = r.result; if (made || !d.objectStoreNames.contains('kv')) { d.close(); return ok(null); } var q = d.transaction('kv').objectStore('kv').get('state:' + uid()); q.onsuccess = function () { d.close(); ok(q.result || null); }; q.onerror = function () { d.close(); ok(null); }; };
+      } catch (e) { ok(null); }
+    });
+  }
+  async function allRecs(svc, id) {
+    var out = [];
+    if (svc === 'pet') {
+      var S = petState(); if (!S) return out;
+      var B = S.activePetId === id ? S : ((S.store || {})[id] || {});
+      Object.keys(PET1).forEach(function (k) { (B[k] || []).forEach(function (r) { if (!r || r.deleted) return; var raw = r.start || r.ts || r.date || r.at || r.t, t = tms(raw); if (!t) return; out.push({ t: t, k: k, label: PET1[k][0], nums: PET1[k][1] ? PET1[k][1](r) : [], day: /^\d{4}-\d{2}-\d{2}$/.test(String(raw)) ? 1 : 0 }); }); });
+    } else if (svc === 'baby') {
+      var D = await babyState(); if (!D) return out;
+      (D.ev || []).forEach(function (e) { if (!e || e.kid !== id || e.run || !BABY1[e.type] || !e.t) return; out.push({ t: e.t, k: e.type, label: BABY1[e.type], nums: babyNums(e), health: true }); });
+    } else if (svc === 'ledger') {
+      var L0 = window.DS_LEDGER, book = []; try { book = (L0 && L0.sig && L0.sig().book) || []; } catch (e) {}
+      book.forEach(function (r) { if (!r || !r.date || !(+r.amount > 0)) return; var cn = (L0.catName && L0.catName(r.category)) || '기타', inc = r.kind === 'income';
+        out.push({ t: tms(String(r.date).slice(0, 10)), k: inc ? 'in' : 'out', label: (inc ? '수입 · ' : '지출 · ') + cn, nums: [[inc ? '수입' : '지출', won(+r.amount)]], health: r.category === 'health', day: 1 }); });
+    }
+    return out.sort(function (a, b) { return b.t - a.t; });
+  }
+  function oneCard(G, x) {
+    var href = G.svc === 'pet' ? '/pet/?pet=' + encodeURIComponent(G.id) : G.svc === 'baby' ? '/baby/?kid=' + encodeURIComponent(G.id) : '/ledger/?go=manage';
+    var nums = (x.nums || []).slice(0, 2); if (!x.day) nums.push(['시각', hm(x.t)]); if (!nums.length) nums.push(['기록', '1건']);
+    return { svc: G.svc, k: 'one', name: G.name, title: x.label, d: dk(x.t), nums: nums.slice(0, 3), href: href, health: !!x.health || G.svc === 'baby' };
+  }
+  function paintOne(w) {
+    var P = FH.p1, top = topBar(P.name + ' 기록 고르기', '<button type="button" class="fh-x" data-fh-oneback="1" aria-label="뒤로">‹</button>', '');
+    var L = P.list;
+    if (!L) { w.innerHTML = '<div class="fh-in">' + top + '<div class="fh-body"><div class="card fh-empty"><span class="sub">기록을 불러오는 중입니다</span></div></div></div>'; return; }
+    var kinds = []; L.forEach(function (x) { if (kinds.indexOf(x.label) < 0) kinds.push(x.label); });
+    var V = P.f ? L.filter(function (x) { return x.label === P.f; }) : L, show = V.slice(0, P.n || 40), lastD = '';
+    var chips = kinds.length > 1 ? '<div class="fh-chips fh-flt" style="--c:' + SVC[P.svc][1] + '"><button type="button" data-fh-onef=""' + (!P.f ? ' class="on"' : '') + '>전체 ' + L.length + '</button>' + kinds.map(function (k) { return '<button type="button" data-fh-onef="' + esc(k) + '"' + (P.f === k ? ' class="on"' : '') + '>' + esc(k) + '</button>'; }).join('') + '</div>' : '';
+    var rows = show.map(function (x, i) {
+      var d = dk(x.t), h = d !== lastD ? '<div class="fh-dayh">' + esc(md(d)) + '</div>' : ''; lastD = d;
+      var sub = (x.nums || []).map(function (q) { return q[1]; }).join(' · ');
+      return h + '<button type="button" class="fh-pi" data-fh-one="' + L.indexOf(x) + '"><span><b>' + esc(x.label) + '</b><small>' + esc((x.day ? '' : hm(x.t)) + (sub ? (x.day ? '' : ' · ') + sub : '')) + '</small></span><em>넣기</em></button>';
+    }).join('');
+    var more = V.length > show.length ? '<button type="button" class="btn ghost" data-fh-onemore="1">' + (V.length - show.length) + '건 더 보기</button>' : '';
+    w.innerHTML = '<div class="fh-in">' + top + '<div class="fh-body"><p class="fh-note">기록의 종류 · 날짜 · 시각 · 숫자만 글에 붙습니다. 메모 · 진료 내용 · 증상 · 약 이름은 붙지 않으며, 원래 기록은 바뀌지 않습니다.</p>' + chips
+      + (L.length ? '<div class="card fh-pk" style="--c:' + SVC[P.svc][1] + '">' + rows + '</div>' + more : '<div class="card fh-empty">' + ic('note', 28) + '<b>이 기기에 낱개 기록이 없습니다</b><span class="sub">' + esc(P.name) + ' 화면에서 기록하면 여기서 하나씩 고를 수 있습니다.</span></div>') + '</div></div>';
+  }
   function rcard(c, mine) {   /* 글 속 기록 카드 */
     if (!c || !c.svc || !SVC[c.svc]) return '';
     var col = SVC[c.svc][1];
@@ -199,14 +274,15 @@
     if (!inl && !document.getElementById('fh') && (FH.view || 'feed') === 'feed' && document.getElementById('fh-line')) { FH.view = 'feed'; return paintLine(); }
     var w = inl ? null : shell(), R = room(); FH.view = FH.view || 'feed';
     var rooms = (FH.rooms || []).filter(function (r) { return r.status === 'active'; });
-    var top = topBar(R ? R.name : '가족 이야기', '', R ? '<button type="button" class="fh-x" data-fh-set="1" aria-label="가족 이야기 설정">' + ic('gear', 18) + '</button>' : '');
+    var top = topBar(R ? (FH.sp ? FH.sp.name + ' 가족 이야기' : R.name) : '가족 이야기', '', R ? '<button type="button" class="fh-x" data-fh-set="1" aria-label="가족 이야기 설정">' + ic('gear', 18) + '</button>' : '');
     if (!R) { if (inl) return '<div class="card">' + cardInner() + '</div>'; w.innerHTML = '<div class="fh-in">' + top + '<div class="fh-body"><div class="card">' + cardInner() + '</div></div></div>'; return; }
     if (inl && FH.view !== 'feed') FH.view = 'feed';
     if (FH.view === 'set') return paintSet(w, top);
     if (FH.view === 'write') return paintWrite(w);
     if (FH.view === 'pick') return paintPick(w);
+    if (FH.view === 'one') return paintOne(w);
     if (FH.view === 'sens') return paintSens(w);
-    var sw = rooms.length > 1 && !(inl && FH.sp) ? '<div class="fh-rooms">' + rooms.map(function (r) { return '<button type="button" data-fh-room="' + esc(r.id) + '"' + (r.id === FH.cur ? ' class="on"' : '') + '>' + esc(r.name) + '</button>'; }).join('') + '</div>' : '';
+    var sw = rooms.length > 1 && !FH.sp ? '<div class="fh-rooms">' + rooms.map(function (r) { return '<button type="button" data-fh-room="' + esc(r.id) + '"' + (r.id === FH.cur ? ' class="on"' : '') + '>' + esc(r.name) + '</button>'; }).join('') + '</div>' : '';
     var me = ((R.members || []).filter(function (m) { return m.me; })[0] || {}).name || '나';
     /* 글쓰기 입구: 눈에 잘 띄는 큰 상자 + 바로 쓰는 세 단추(사진 · 기록 불러오기 · 글) — 오른쪽 위 작은 단추 대신(2026-11-27 대표 「사람들 잘 못 찾을 것 같아」) */
     var start = '<div class="card fh-start"><button type="button" class="fh-sbox" data-fh-write="text"><i class="fh-av" style="--c:var(--u-acc,#A8432F)">' + esc(ini(me)) + '</i><span>가족에게 오늘 소식 남기기</span></button>'
@@ -251,10 +327,12 @@
   }
   function paintPick(w) {
     var G = sources();
+    if (!G.some(function (g) { return g.svc === 'ledger'; })) { var bk = []; try { bk = (window.DS_LEDGER && DS_LEDGER.sig && DS_LEDGER.sig().book) || []; } catch (e) {} if (bk.length) G.push({ svc: 'ledger', id: 'me', name: '가계부', items: [] }); }
     var top = topBar('기록 불러오기', '<button type="button" class="fh-x" data-fh-back2="1" aria-label="뒤로">‹</button>', '');
     var body = G.length ? G.map(function (g, gi) {
       return '<div class="card fh-pk" style="--c:' + SVC[g.svc][1] + '"><span class="fh-rh"><i>' + (g.pic ? '<img src="' + esc(g.pic) + '" alt="">' : ic(SVI[g.svc], 16)) + '</i><b>' + esc(g.name) + '</b><small>' + SVC[g.svc][0] + '</small></span>'
-        + g.items.map(function (it, ii) { return '<button type="button" class="fh-pi" data-fh-take="' + gi + ':' + ii + '">' + (it.photo ? '<img src="' + esc(it.photo) + '" alt="">' : '') + '<span><b>' + esc(it.label) + '</b><small>' + esc(it.sub) + '</small></span><em>' + (it.photo ? '사진 넣기' : '넣기') + '</em></button>'; }).join('') + '</div>';
+        + g.items.map(function (it, ii) { return '<button type="button" class="fh-pi" data-fh-take="' + gi + ':' + ii + '">' + (it.photo ? '<img src="' + esc(it.photo) + '" alt="">' : '') + '<span><b>' + esc(it.label) + '</b><small>' + esc(it.sub) + '</small></span><em>' + (it.photo ? '사진 넣기' : '넣기') + '</em></button>'; }).join('')
+        + '<button type="button" class="fh-pi fh-one" data-fh-onego="' + gi + '"><span><b>기록 하나씩 고르기</b><small>' + esc(g.name) + '의 모든 기록에서 고릅니다</small></span><em>›</em></button></div>';
     }).join('') : '<div class="card fh-empty">' + ic('note', 28) + '<b>불러올 기록이 아직 없습니다</b><span class="sub">반려동물 · 태아 · 영유아 화면에서 기록하면 이 기기에 요약이 남아 여기서 고를 수 있습니다.</span></div>';
     w.innerHTML = '<div class="fh-in">' + top + '<div class="fh-body"><p class="fh-note">이 기기에 있는 내 기록의 이름 · 숫자 · 날짜만 글에 붙습니다. 진료 내용 · 증상 · 약 이름은 붙지 않으며, 원래 기록은 바뀌지 않습니다.</p>' + body + '</div></div>';
     FH._src = G;
@@ -399,7 +477,7 @@
   async function act(fn, args, done, fb) { var c = sb(); try { var r = await c.rpc(fn, args); if (r.error && fb && noFn(r.error)) r = await c.rpc(fb[0], fb[1]); if (r.error) throw r.error; if (done) await done(r.data); } catch (e) { toast(err(e)); } }
 
   document.addEventListener('click', function (e) {
-    var t = e.target.closest && e.target.closest('[data-fh-at],[data-fh-link],[data-fh-open],[data-fh-write],[data-fh-new],[data-fh-join],[data-fh-close],[data-fh-set],[data-fh-back],[data-fh-room],[data-fh-svc],[data-fh-f],[data-fh-post],[data-fh-unpick],[data-fh-cm],[data-fh-pdel],[data-fh-cdel],[data-fh-edit],[data-fh-zoom],[data-fh-ok],[data-fh-invite],[data-fh-kick],[data-fh-rename],[data-fh-leave],[data-fh-rdel],[data-fh-back2],[data-fh-pick],[data-fh-take],[data-fh-sug],[data-fh-uncard],[data-fh-sensgo],[data-fh-sensok],[data-fh-sensoff],[data-fh-hmenu],[data-fh-hide],[data-fh-unhide]');
+    var t = e.target.closest && e.target.closest('[data-fh-at],[data-fh-link],[data-fh-open],[data-fh-write],[data-fh-new],[data-fh-join],[data-fh-close],[data-fh-set],[data-fh-back],[data-fh-room],[data-fh-svc],[data-fh-f],[data-fh-post],[data-fh-unpick],[data-fh-cm],[data-fh-pdel],[data-fh-cdel],[data-fh-edit],[data-fh-zoom],[data-fh-ok],[data-fh-invite],[data-fh-kick],[data-fh-rename],[data-fh-leave],[data-fh-rdel],[data-fh-back2],[data-fh-pick],[data-fh-take],[data-fh-sug],[data-fh-uncard],[data-fh-sensgo],[data-fh-sensok],[data-fh-sensoff],[data-fh-hmenu],[data-fh-hide],[data-fh-unhide],[data-fh-onego],[data-fh-one],[data-fh-onef],[data-fh-onemore],[data-fh-oneback]');
     if (!t) return; var g = function (a) { return t.getAttribute(a); };
     if (t.hasAttribute('data-fh-at')) { var ab = document.getElementById('fhBody'); if (!ab) return; var ps = ab.selectionStart == null ? ab.value.length : ab.selectionStart, pre = ab.value.slice(0, ps); ab.value = pre + (pre && !/\s$/.test(pre) ? ' @' : '@') + ab.value.slice(ps); var np = ab.value.length - (ab.value.length - ps) + (pre && !/\s$/.test(pre) ? 2 : 1); ab.focus(); try { ab.setSelectionRange(np, np); } catch (e1) {} keep(); atPop(ab); return; }
     if (t.hasAttribute('data-fh-link')) { if (FH.sp) { var ML = spMap(); ML[FH.sp.id] = g('data-fh-link'); spMap(ML); pickSp(); paintLine(); } return; }
@@ -407,6 +485,11 @@
     if (t.hasAttribute('data-fh-write')) { e.preventDefault(); var wm = g('data-fh-write'); if (!document.getElementById('fh') || !room()) { FH.view = 'feed'; paint(); load(true); if (!room()) return; } startWrite(wm === '1' ? 'text' : wm); return; }
     if (t.hasAttribute('data-fh-back2')) { FH.view = FH.back || 'feed'; return paint(); }
     if (t.hasAttribute('data-fh-pick')) { keep(); FH.view = 'pick'; FH.back = 'write'; return paint(); }
+    if (t.hasAttribute('data-fh-onego')) { var OG = (FH._src || [])[+g('data-fh-onego')]; if (!OG) return; FH.p1 = { svc: OG.svc, id: OG.id, name: OG.name, f: '', n: 40, list: null }; FH.view = 'one'; paint(); var P1 = FH.p1; allRecs(OG.svc, OG.id).then(function (L) { if (FH.p1 === P1) { P1.list = L; if (FH.view === 'one') paint(); } }, function () { P1.list = []; if (FH.view === 'one') paint(); }); return; }
+    if (t.hasAttribute('data-fh-oneback')) { FH.view = 'pick'; return paint(); }
+    if (t.hasAttribute('data-fh-onef')) { FH.p1.f = g('data-fh-onef'); FH.p1.n = 40; return paint(); }
+    if (t.hasAttribute('data-fh-onemore')) { FH.p1.n = (FH.p1.n || 40) + 60; return paint(); }
+    if (t.hasAttribute('data-fh-one')) { var X1 = FH.p1 && FH.p1.list && FH.p1.list[+g('data-fh-one')]; if (!X1) return; var D1 = FH.draft; D1.card = oneCard(FH.p1, X1); if (D1.svc === 'all') D1.svc = FH.p1.svc; FH.view = 'write'; return paint(); }
     if (g('data-fh-take')) { var q = g('data-fh-take').split(':'), G = (FH._src || [])[+q[0]], it = G && G.items[+q[1]]; if (it) take(it, G.svc); return; }
     if (g('data-fh-sug')) { var sg = suggest().filter(function (x) { return x.key === g('data-fh-sug'); })[0]; if (sg) { FH.draft = { body: '', svc: 'all', files: [], card: null }; FH.ck = {}; take(sg.it, sg.g.svc); } return; }
     if (t.hasAttribute('data-fh-uncard')) { keep(); FH.draft.card = null; return paint(); }
@@ -514,6 +597,7 @@
     '#fh .fh-att{position:relative}#fh .fh-att .fh-rh{padding-right:30px}#fh .fh-attx{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;border:0;background:var(--u-ink);color:var(--u-surf);font-size:11px;cursor:pointer}',
     '#fh .fh-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}#fh .fh-tools>*{min-height:50px;border-radius:12px;border:1.5px dashed var(--u-hair2);background:transparent;font:inherit;font-size:14px;font-weight:700;color:var(--u-ink);display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}#fh .fh-tools svg{stroke:var(--u-acc,#A8432F)}#fh .fh-lab{font-size:12.5px;font-weight:700;color:var(--u-mid)}',
     '#fh .fh-warn{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:12px;background:var(--u-soft,#F0E2DB)}#fh .fh-warn b{font-size:14px;color:var(--u-acc,#A8432F)}#fh .fh-warn span{font-size:13px;line-height:1.5}',
+    '#fh .fh-dayh{font-size:12.5px;font-weight:700;color:var(--u-mid);padding:12px 4px 2px}#fh .fh-one b{color:var(--c,var(--u-acc))}#fh .fh-one em{font-size:18px}' +
     '#fh .fh-pk{gap:6px}#fh .fh-pi{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 4px;border-top:1px solid var(--u-hair)}#fh .fh-pi img{flex:none;width:44px;height:44px;border-radius:10px;object-fit:cover}#fh .fh-pi span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}#fh .fh-pi b{font-size:14px}#fh .fh-pi small{font-size:12.5px;color:var(--u-mid);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#fh .fh-pi em{flex:none;font-style:normal;font-size:12.5px;font-weight:800;padding:6px 12px;border-radius:999px;background:var(--c);color:#fff}',
     '#fh .fh-hid{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:12px;background:var(--u-soft,#F0E2DB);font-size:13px;line-height:1.5}#fh .fh-hid b{color:var(--u-acc,#A8432F)}#fh .fh-hid button{align-self:flex-start;border:0;background:transparent;padding:0;font:inherit;font-weight:800;color:var(--u-acc);cursor:pointer}#fh .is-hid .fh-txt,#fh .is-hid .fh-grid,#fh .is-hid .fh-rc{opacity:.55}',
     '#fh .fh-hm{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:12px;background:var(--u-bg,#F3EEE3)}#fh .fh-hm b{font-size:13px}#fh .fh-hm button{min-height:40px;border-radius:10px;border:1px solid var(--u-hair2);background:var(--u-surf);font:inherit;font-size:13.5px;font-weight:700;text-align:left;padding:0 12px;cursor:pointer;color:var(--u-ink)}',

@@ -1,3 +1,7 @@
+## v3.54.47 (2026-11-29, 대표 「가족당 하나인데 저거는 뭐야? · 시스템 내 존재하는 모든 기록, 단건도 불러올 수 있게」)
+- datasmith-famhall.js: 가족을 고른 전체 화면에서 가족 이야기 칩(.fh-rooms) 숨김 — 예전에는 묶음(inl) 화면에서만 숨겨 전체 화면에서 다른 가족 이야기(초대받은 다른 가족 등)가 칩으로 보였음. 제목 「○○ 가족 이야기」. 가족을 고르지 않고 연 경우(알림 주소 등)만 칩을 둠. 다른 가족 이야기 · 글은 그대로.
+- 기록 하나씩 고르기(FH.view 'one'): 기록 불러오기의 대상마다 「기록 하나씩 고르기」 → 이 기기의 낱개 기록(반려동물 pet.v1.<계정> 15종 · 육아 IndexedDB galog-baby 17종 · 가계부 DS_LEDGER.sig().book) 날짜 묶음 · 종류 칩 · 40건씩 더 보기. 카드 k:'one' 에는 종류 · 날짜 · 시각 · 숫자만(메모 · 일기 · 병원 이름 · 진단 · 약 이름 · 상품 이름 없음), 아이 기록 · 가계부 의료 분류는 건강 동의 그대로. 육아 기록이 없는 기기에서는 DB 를 새로 만들지 않음. 서버 · SQL 바뀜 없음(p_card 크기 검사 그대로).
+- 처리방침 12/16판 3-5 「불러온 기록」 줄 · 11월 29일 보완 줄, help/ledger.js famHall, qa-crud 「fam_one」(10/10), famhall · fam_at 회귀 통과.
 ## v3.54.46 (2026-11-29, 대표 「실행해」 — 가족 초대 링크 켬)
 - sql/1268-fam-join-link.sql 운영(rnyfvhttbqkuaixotloc) 실행 · 확인: biz_join_links 표(RLS 켜짐 · 규칙 0 · anon/authenticated 권한 없음 · 0줄), 함수 4개(SECURITY DEFINER · search_path=public · anon 실행 불가 · authenticated 실행 가능). 되돌리기 sql/1268-fam-join-link-rollback.sql.
 - ledger/parts/01-load.js `FAMLINK_ON = true` — 가족을 만든 사람의 「가족 수정」 창에 「구성원 초대하기」. qa-crud famlink 10 · flow_home 9 통과.

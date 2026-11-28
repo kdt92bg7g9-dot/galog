@@ -1,3 +1,7 @@
+## v3.54.47 — One story per family · pick single records (2026-11-29)
+
+- The family story screen no longer shows chips for other families' stories. You see only the story of the family chosen at the top, titled "… family story".
+- In "My records" you can now attach any single past record — pet, pregnancy and infant, or household ledger — not just summaries. Only the type, date and numbers are attached; notes, visit details and medicine names are not.
 ## v3.54.46 — Invite members (2026-11-29)
 
 - "Edit family" now has "Invite members". Send the invite link, and anyone who signs up or logs in through it can join as a family member.
