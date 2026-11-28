@@ -170,6 +170,74 @@ body>.card{max-width:720px!important;width:100%;border-radius:22px!important;box
 <link rel="stylesheet" href="/galog-screen-skin.css?v=90f246ba5d">
 <link rel="stylesheet" href="/galog-redesign.css?v=52f75f83ba">
 <script src="/datasmith-invite.js?v=87bba72e52" defer></script>
+<style id="shx-css">
+/* 2026-11-28 대표 「함께 쓰기 더 이쁘게」 — 시안(AccountShare) 그대로. 토큰만 · 서비스 색은 galog-shell COL 과 같음 */
+#share.shx{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;display:flex;flex-direction:column;gap:14px}
+#share.shx>*{margin:0}
+#share .shc{background:var(--u-surf);border-radius:22px;padding:16px;box-shadow:0 1px 2px rgba(31,27,22,.06);display:flex;flex-direction:column;gap:12px;color:var(--u-ink)}
+#share .shx-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#share .shx-h h2{font-size:17px;margin:0;display:flex;align-items:center;gap:6px}
+#share .shx-h>span{font-size:12.5px;color:var(--u-mid);white-space:nowrap}
+#share .shx-sum{display:flex;align-items:center;gap:12px}
+#share .shx-av{display:flex}
+#share .shx-av>*{width:44px;height:44px;border-radius:50%;color:var(--u-on);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;border:3px solid var(--u-surf);margin-left:-12px;flex:none}
+#share .shx-av>*:first-child{margin-left:0}
+#share .shx-av .add{background:var(--u-surf)!important;border:2px dashed var(--u-hair2)!important;color:var(--u-mid)!important;font-size:20px;font-weight:400;padding:0!important;min-height:0!important;cursor:pointer}
+#share .shx-n b{font-size:28px;letter-spacing:-.03em;line-height:1}#share .shx-n b small{font-size:14px;font-weight:500}
+#share .shx-n div{font-size:12.5px;color:var(--u-mid);margin-top:2px}
+#share .shx-cta{width:100%;min-height:54px!important;border-radius:16px!important;border:0!important;background:var(--u-acc)!important;color:var(--u-on)!important;font-size:16px!important;font-weight:800!important;letter-spacing:0!important}
+#share .shx-hint{font-size:12.5px;color:var(--u-mid);text-align:center;margin:-4px 0 0;word-break:keep-all}
+#share .shx-rows{padding:4px 16px;gap:0}
+#share .ti{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none;background:var(--u-bg);color:var(--u-mid)}
+#share .sh-me{display:flex;align-items:center;gap:12px;border:0!important;padding:12px 0!important;margin:0!important}
+#share .sh-me .tx{flex:1;min-width:0}#share .sh-me small{display:block;font-size:12.5px;color:var(--u-mid);margin:0}#share .sh-me b{font-size:16px;letter-spacing:.06em}
+#share .pill{flex:none;min-height:36px!important;padding:0 14px!important;border-radius:999px!important;border:1px solid var(--u-hair2)!important;background:transparent!important;color:var(--u-ink)!important;font-size:13px!important;letter-spacing:0!important;font-weight:500!important}
+#share .shx-req{border-top:1px solid var(--u-hair)}
+#share .shx-req>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 0;cursor:pointer}
+#share .shx-req>summary::-webkit-details-marker{display:none}
+#share .shx-req .tx{flex:1;min-width:0}#share .shx-req .tx b{display:block;font-size:14.5px}#share .shx-req .tx small{font-size:12.5px;color:var(--u-mid)}
+#share .shx-req .chev{color:var(--u-mid);font-size:20px;transition:transform .18s}#share .shx-req[open] .chev{transform:rotate(90deg)}
+#share .shx-req label{margin:0 0 6px}#share .shx-req .row{margin:10px 0 14px}#share .shx-req .row button{width:100%}
+#share .shx-lb{font-size:15px;font-weight:700;padding:2px 4px 0;display:flex;align-items:center;gap:6px;color:var(--u-ink)}
+#share .shx-p{width:40px;height:40px;border-radius:50%;color:var(--u-on);display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+#share .shx-p.lg{width:44px;height:44px}
+#share .shx-who{display:flex;align-items:center;gap:12px}
+#share .shx-who .tx{flex:1;min-width:0}#share .shx-who .tx b{display:block;font-size:15px;word-break:break-all}#share .shx-who .tx small{font-size:12.5px;color:var(--u-mid)}
+#share .shx-who button{flex:none;min-height:38px!important;padding:0 12px!important;border-radius:12px!important;font-size:13px!important;letter-spacing:0!important}
+#share .shx-who button.primary{background:var(--u-ink)!important;border-color:var(--u-ink)!important;color:var(--u-on)!important;font-weight:700!important}
+#share .shx-who button:not(.primary){background:transparent!important;border:1px solid var(--u-hair2)!important;color:var(--u-ink)!important}
+#share .shx-who .t{font-size:12px;color:var(--u-mid);display:block;margin-top:2px}
+#share .shx-pc{gap:2px}
+#share .shx-pc>.shx-who{padding-bottom:10px;border-bottom:1px solid var(--u-hair)}
+#share .shx-pc .end{border-radius:999px!important;font-size:12.5px!important;color:var(--u-mid)!important;min-height:34px!important}
+#share .sh-s{display:flex;align-items:center;gap:12px;padding:12px 0;margin:0!important;border-top:1px solid var(--u-hair);min-height:0;font-size:14.5px}
+#share .shx-pc>.shx-who+.sh-s{border-top:0}
+#share .sh-s .tx{flex:1;min-width:0}#share .sh-s .tx>b{font-size:14.5px}
+#share .sh-s .t{font-size:12px;color:var(--u-mid);margin-top:2px;display:block}#share .sh-s .t.on{color:var(--u-ok);font-weight:700}
+#share .sh-s .ti{color:var(--u-on)}
+#share .sh-s button[data-rq]{margin-top:8px;min-height:32px;padding:0 12px!important;border-radius:999px!important;font-size:12px!important;letter-spacing:0!important;background:transparent!important;border:1px solid var(--u-hair2)!important;color:var(--u-ink)!important}
+#share .sh-sw{background:var(--u-hair)!important;border:0!important}
+#share .sh-sw[aria-checked=true]{background:var(--u-ink)!important}
+#share .sh-sw::after,#share .sh-sw[aria-checked=true]::after{background:var(--u-on)!important;box-shadow:0 1px 2px rgba(31,27,22,.25)!important}
+#share .sh-sw[disabled]{opacity:.55;cursor:default}
+#share .shx-sub{padding:0 0 12px 50px;display:flex;flex-direction:column;gap:10px}
+#share .shx-perm{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--u-mid)}
+#share .shx-sg{display:flex;padding:3px;border-radius:11px;background:var(--u-bg)}
+#share .shx-sg button{border:0!important;border-radius:8px!important;min-height:32px!important;padding:0 10px!important;font-size:12.5px!important;letter-spacing:0!important;background:transparent!important;color:var(--u-mid)!important;font-weight:500!important}
+#share .shx-sg button.on{background:var(--u-ink)!important;color:var(--u-on)!important;font-weight:700!important}
+#share .shx-sub .sh-s{border-top:0;padding:4px 0;font-size:13.5px}
+#share .sh-pm{border:0!important;padding:0!important;margin:0!important}
+#share .sh-pm .ck{margin:6px 0 2px}#share .sh-pm label{min-height:38px;padding:0 12px 0 9px;border-color:var(--u-hair2);font-size:13px;color:var(--u-ink)}
+#share .sh-pm .g{font-size:12px}
+#share .sh-p{border:1px solid var(--u-hair);border-radius:14px}
+#share .shx-note{display:flex;gap:10px;align-items:flex-start;padding:4px 6px;font-size:12.5px;color:var(--u-mid);line-height:1.55}
+#share .shx-note svg{flex:none;margin-top:2px}
+#share .shx-empty{font-size:13px;color:var(--u-mid);text-align:center;padding:6px 0}
+#share .msg{margin:0}
+#share #sh-in,#share #sh-list{display:flex;flex-direction:column;gap:14px}
+#share #sh-in:empty,#share #sh-list:empty{display:none}
+#share .shx-out>.t{display:block;font-size:12px;color:var(--u-mid);line-height:1.5;margin:-4px 0 0 52px}
+</style>
 </head>
 <body>
 <a class="brand rise" href="/" aria-label="가록 홈"><span class="ds-logo lg-dk k-mark" style="--h:20px"><img src="/brand/mark.svg?v=fef4b978f6" alt="가록"></span><span class="ds-logo lg-lt k-mark" style="--h:20px"><img src="/brand/mark.svg?v=fef4b978f6" alt="가록"></span></a>
@@ -252,20 +320,27 @@ body>.card{max-width:720px!important;width:100%;border-radius:22px!important;box
   </div>
 </div>
 
-<div class="card rise d2" id="share">
-  <h2>함께 쓰기 (통합 관리)</h2>
-  <p class="sub">다른 가록 계정과 연결하고, 서비스별로 내 기록을 함께 쓸지 정합니다. 함께 쓰기 설정은 여기서만 할 수 있습니다. 상대가 수락해야 연결되고, 내가 켠 서비스의 기록만 공유됩니다.</p>
-  <div id="sh-me" class="sh-me"></div>
-  <button class="primary" id="sh-fam" type="button" data-ds-new="2026-11-27" style="width:100%;margin:6px 0 4px">가족 초대하기</button>
-  <p class="sub" style="margin:0 0 10px">링크를 문자 · 메신저로 보내면, 받은 분이 가입과 동시에 연결됩니다.</p>
-  <label for="sh-t">연결 요청 보내기 (상대의 가입 이메일 또는 고유 ID)</label>
-  <input id="sh-t" type="text" autocomplete="off" placeholder="me@example.com 또는 DS-XXXX-XXXX" maxlength="120">
-  <div class="row"><button class="primary" id="sh-send" type="button">요청 보내기</button></div>
+<div class="card rise d2 shx" id="share">
+  <section class="shc">
+    <div class="shx-h"><h2>함께 쓰기 <details class="dsq"><summary aria-label="설명 보기">?</summary><div>다른 가록 계정과 연결하고, 서비스마다 내 기록을 함께 쓸지 정합니다. 함께 쓰기 설정은 여기서만 할 수 있습니다. 상대가 수락해야 연결되고, 내가 켠 서비스의 기록만 공유됩니다.</div></details></h2><span>상대가 수락해야 연결</span></div>
+    <div id="sh-sum" class="shx-sum"></div>
+    <button class="primary shx-cta" id="sh-fam" type="button">가족 초대하기</button>
+    <p class="shx-hint">링크를 보내면 받은 분이 가입과 동시에 연결됩니다</p>
+    <div id="sh-inv" hidden></div>
+  </section>
+  <section class="shc shx-rows">
+    <div id="sh-me" class="sh-me"></div>
+    <details class="shx-req" id="sh-reqbox">
+      <summary><span class="ti"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h12M12 6l6 6-6 6"/></svg></span><span class="tx"><b>이메일 · ID로 요청 보내기</b><small>가입한 분께만 보낼 수 있습니다</small></span><span class="chev" aria-hidden="true">›</span></summary>
+      <label for="sh-t">상대의 가입 이메일 또는 고유 ID</label>
+      <input id="sh-t" type="text" autocomplete="off" placeholder="me@example.com 또는 DS-XXXX-XXXX" maxlength="120">
+      <div class="row"><button class="primary" id="sh-send" type="button">요청 보내기</button></div>
+    </details>
+  </section>
   <div class="msg" id="sh-msg" role="status"></div>
-  <div id="sh-inv" hidden data-ds-new="2026-11-20"></div>
   <div id="sh-in"></div>
   <div id="sh-list"></div>
-  <p class="warn">상대가 수락하기 전에는 아무것도 공유되지 않습니다. 서비스를 끄거나 연결을 끊으면 상대는 바로 내 기록을 볼 수 없게 되고, 각자의 기록은 지워지지 않습니다. 가족·지인처럼 믿을 수 있는 사람과만 연결하시길 바랍니다. 서비스별 공유 범위는 아래에서 살림 · 돌봄마다 정할 수 있습니다. 권한을 줄여도 상대의 기기에 이미 받아 둔 기록은 지워지지 않습니다.</p>
+  <div class="shx-note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4v5c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V7z"/></svg><span>끄거나 연결을 끊으면 상대는 바로 볼 수 없고, 각자의 기록은 지워지지 않습니다. <details class="dsq"><summary aria-label="설명 보기">?</summary><div>상대가 수락하기 전에는 아무것도 공유되지 않습니다. 가족 · 지인처럼 믿을 수 있는 사람과만 연결하시길 바랍니다. 권한을 줄여도 상대의 기기에 이미 받아 둔 기록은 지워지지 않습니다.</div></details></span></div>
 </div>
 
 <div class="card rise d2" id="mkt-card">
@@ -837,7 +912,7 @@ $('btn-del').onclick=async function(){
 <script>
 (function(){
   var sbx=window.__dsSb||sb;
-  var SV=[['asset', '살림',1],['pet', '돌봄 · 반려동물',1]];
+  var SV=[['asset', '살림',1],['pet', '반려동물',1]];
   var ASTIP=' <button type="button" class="dsi" aria-label="살림 함께 쓰기 두 가지의 차이 설명 보기" aria-expanded="false" data-tip="<b>공간 초대 · 살림의 가족 · 모임 · 사업 공간</b><br>「우리 가족」 같은 공간 하나에 사람을 초대해 그 공간 살림만 함께 기록합니다. 내 「나」 살림은 「내 살림에서 공유」로 고른 기록만 올라갑니다.<br><br><b>계정 연결의 살림 스위치 · 내 계정 › 함께 쓰기</b><br>예전 방식입니다. 켜면 내 살림 전체를 그 사람에게 보여 주고(보기 전용), 공간과는 상관이 없습니다. 돌봄 함께 쓰기 · 주고받은 돈 공유는 이 연결을 씁니다.">i</button>';   /* 2026-11-20 대표 「이 설명을 i 버튼으로」 — 살림의 famMemCard ⓘ 와 같은 글 */   /* 2026-11-19 대표 지시(화면 캡처에 표시) — 함께 쓰기는 가계부 · 펫케어 · 스포츠만(매출·손익 · 홈 캘린더 줄은 뺌, 켜 둔 공유는 그대로) */
   var EWSV=['everwalk','무지개 산책 (Everwalk)',1],ewOk=false;
   var CALSV=['calendar','홈 캘린더 (내가 넣은 일정)',1],calOk=false,CAL_HIDE=true;   /* 캘린더 공유(SQL 1123): 서버가 준비된 경우에만 스위치를 보입니다 */   /* 항목 이름은 한글 먼저(영어를 몰라도 알 수 있게), 순서는 A·P·W·B */
@@ -850,9 +925,9 @@ $('btn-del').onclick=async function(){
   /* 사람마다(sql/1234, 2026-11-20 대표 지적 「특정한 사람은 켜고 다른 사람은 끄고 싶은데 같이 꺼지고 켜져」): 이 줄의 스위치는 이 사람에게만 적용.
      따로 정한 적 없는 사람은 계정 설정을 따릅니다. 서버가 아직 1234 전이면(AU.people 없음) 예전처럼 계정 하나로 동작하고 문구도 그렇게 보입니다 */
   function autoOnFor(k,m){var p=AU&&AU.people&&AU.people[m];return p&&typeof p[k]==='boolean'?p[k]:!!(AU&&AU[k])}
-  function autoRow(k,label,desc,m){if(!AU)return '';var per=!!AU.people&&!!m,on=per?autoOnFor(k,m):!!AU[k];return '<div class="sh-s" data-ds-new="2026-11-20" style="padding-left:12px;border-left:3px solid var(--hair)"><div>'+label+'<span class="t'+(on?' on':'')+'">'+(per?desc[1]:desc[0])+'</span></div><button type="button" class="sh-sw" role="switch" aria-checked="'+on+'" aria-label="'+label+'" data-auto="'+k+'"'+(per?' data-am="'+esc(m)+'"':'')+'></button></div>'}
+  function autoRow(k,label,desc,m){if(!AU)return '';var per=!!AU.people&&!!m,on=per?autoOnFor(k,m):!!AU[k];return '<div class="sh-s"><div class="tx">'+label+' <details class="dsq"><summary aria-label="설명 보기">?</summary><div>'+(per?desc[1]:desc[0])+'</div></details><span class="t">'+(on?'켜짐':'꺼짐')+'</span></div><button type="button" class="sh-sw" role="switch" aria-checked="'+on+'" aria-label="'+label+'" data-auto="'+k+'"'+(per?' data-am="'+esc(m)+'"':'')+'></button></div>'}
   function babyPanel(x){var on=!!(x.my||{}).baby,m=((x.my_scope||{}).baby||{}).mode||'view';
-    var h=on?'<div class="sh-s" style="padding-left:12px;border-left:3px solid var(--hair)"><div>이분이 내 육아 기록으로 할 수 있는 일<span class="t">「보기만」은 볼 수만 있고, 「함께 기록」은 더하고 고치고 지울 수 있습니다</span></div><span style="display:flex;gap:6px">'+[['view','보기만'],['edit','함께 기록']].map(function(o){return '<button type="button" data-bm="'+o[0]+'" data-bl="'+x.id+'" style="padding:7px 12px;border-radius:999px;border:1px solid var(--hair);background:'+(m===o[0]?'var(--white);color:var(--bg)':'transparent;color:var(--white)')+';font:inherit;font-size:12.5px;cursor:pointer">'+o[1]+'</button>'}).join('')+'</span></div>':'';
+    var h=on?'<div class="shx-perm"><span>상대 권한 <details class="dsq"><summary aria-label="설명 보기">?</summary><div>「보기만」은 볼 수만 있고, 「함께 기록」은 더하고 고치고 지울 수 있습니다.</div></details></span><div class="shx-sg">'+[['view','보기만'],['edit','함께 기록']].map(function(o){return '<button type="button" data-bm="'+o[0]+'" data-bl="'+x.id+'"'+(m===o[0]?' class="on" aria-pressed="true"':' aria-pressed="false"')+'>'+o[1]+'</button>'}).join('')+'</div></div>':'';
     return h+(AU&&AU.baby_ready?autoRow('baby_photo','육아 사진 자동으로 함께 보기',['켜 두면 육아 기록장의 사진(만삭 · 태아 · 일기 · 아기 사진)이 지금까지 것과 앞으로 것 모두, 내 육아 기록을 함께 보는 분께 보입니다. 끄면 계정에 올린 사진을 지웁니다(이 기기의 사진은 그대로). 모든 분께 같이 적용됩니다.','켜 두면 육아 기록장의 사진(만삭 · 태아 · 일기 · 아기 사진)이 지금까지 것과 앞으로 것 모두 이분께 보입니다. 끄면 이분께만 보이지 않습니다. 다른 분의 설정은 바뀌지 않습니다.'],x.other_id):(AU?'<p class="sub" style="margin:6px 0 0 12px">육아 화면에서 「육아 기록 저장 · 함께 쓰기」를 먼저 켜면 육아 기록과 사진을 함께 쓸 수 있습니다. <a href="/baby/" style="color:inherit;text-decoration:underline">육아로 가기</a></p>':''))}
   var PP={},PK=[['view','보기'],['add','추가'],['edit','수정'],['del','삭제']];
   function petPerm(x){var P=PP[x.other_id];if(!P)return '';var g=P.grant||{},t=P.got||{};
@@ -866,7 +941,7 @@ $('btn-del').onclick=async function(){
   /* 연결 요청 메일(sql/1235 · Edge Function link-mail): 가입한 회원에게만, 처음 한 번 + 재전송할 때마다 한 번. 실패해도 알림 센터에는 갑니다 */
   function linkMail(id){try{sbx.functions.invoke('link-mail',{body:{link_id:id}}).catch(function(){})}catch(e){}}
   /* 가입하지 않은 분: 초대 링크를 만들어 이용자가 직접 보냅니다(가록이 가입하지 않은 분께 메일을 보내지 않음). 그 링크로 가입 · 로그인하면 바로 연결 */
-  async function invBox(){var bx=$s('sh-inv');bx.hidden=false;bx.innerHTML='<div class="sh-u"><div class="h"><b>초대 링크로 연결하기</b></div><p class="sub" style="margin-top:6px">링크를 문자 · 메신저로 보내 주시길 바랍니다. 받은 분이 이 링크로 가입하거나 로그인하면 바로 연결됩니다. 연결해도 서로 고른 서비스만 함께 쓰며, 링크는 한 사람만 30일 동안 쓸 수 있습니다.</p><div class="row"><button class="primary" type="button" id="sh-invmk">초대 링크 만들기</button></div><div id="sh-invout"></div></div>';
+  async function invBox(){var bx=$s('sh-inv');bx.hidden=false;bx.innerHTML='<div class="sh-u" style="border:1px solid var(--u-hair);border-radius:16px;padding:12px"><div class="h"><b>초대 링크로 연결하기</b></div><p class="sub" style="margin-top:6px">링크를 문자 · 메신저로 보내 주시길 바랍니다. 받은 분이 이 링크로 가입하거나 로그인하면 바로 연결됩니다. 연결해도 서로 고른 서비스만 함께 쓰며, 링크는 한 사람만 30일 동안 쓸 수 있습니다.</p><div class="row"><button class="primary" type="button" id="sh-invmk">초대 링크 만들기</button></div><div id="sh-invout"></div></div>';
     $s('sh-invmk').onclick=async function(){var b=this;b.disabled=true;var r=await sbx.rpc('ds_link_invite_create');if(r.error){b.disabled=false;say(err(r.error),false);return}
       var url='https://galog.kr/login.html?mode=up&link='+encodeURIComponent(r.data);b.remove();
       $s('sh-invout').innerHTML='<p class="sub" style="margin-top:8px;overflow-wrap:anywhere">'+esc(url)+'</p><div class="row"><button class="primary" type="button" id="sh-invcp">링크 복사</button>'+(navigator.share?'<button type="button" id="sh-invsh">보내기</button>':'')+'</div>';
@@ -885,26 +960,46 @@ $('btn-del').onclick=async function(){
     try{await invAccept()}catch(eIa){}
     var c=await sbx.rpc('ds_my_code');
     if(c.error){$s('sh-me').innerHTML='';$s('sh-list').innerHTML='<p class="sub" style="margin-top:12px">'+esc(err(c.error))+'</p>';return}
-    $s('sh-me').innerHTML='<div><small>내 고유 ID</small><b>'+esc(c.data)+'</b></div><button type="button" id="sh-copy">복사</button>';
+    $s('sh-me').innerHTML='<span class="ti"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 10h6M7 14h4"/></svg></span><span class="tx"><small>내 고유 ID</small><b>'+esc(c.data)+'</b></span><button type="button" class="pill" id="sh-copy">복사</button>';
     $s('sh-copy').onclick=function(){try{navigator.clipboard.writeText(c.data).then(function(){say('고유 ID를 복사했습니다.',true)},function(){say(c.data,true)})}catch(e){say(c.data,true)}};
     if(!calOk&&!CAL_HIDE){try{var td=new Date().toISOString().slice(0,10),cq=await sbx.rpc('ds_calendar_shared',{p_from:td,p_to:td});if(!cq.error){calOk=true;SV.push(CALSV)}}catch(eC){}}
     /* Everwalk 공동 보호자(SQL 1145): 서버가 준비된 경우에만 Pet 바로 아래에 스위치를 보입니다 */
     if(0&&!ewOk){/* Everwalk 는 everwalk.app 으로 옮겨(2026-11-16) 함께 쓰기의 「무지개 산책」 항목을 보이지 않게 함. 저장된 설정은 그대로 둠 */try{var eq=await sbx.rpc('everwalk_coguard_pets');if(!eq.error){ewOk=true;SV.splice(2,0,EWSV)}}catch(eE){}}
     var r=await sbx.rpc('ds_link_list');if(r.error){$s('sh-list').innerHTML='<p class="sub">'+esc(err(r.error))+'</p>';return}
     AU=null;try{var aq=await sbx.rpc('ds_share_auto_get');if(!aq.error&&aq.data)AU=aq.data}catch(eAu){}
-    if(AU&&AU.baby_open&&!SV.some(function(v){return v[0]==='baby'}))SV.splice(2,0,['baby','돌봄 · 육아',1]);
+    if(AU&&AU.baby_open&&!SV.some(function(v){return v[0]==='baby'}))SV.splice(2,0,['baby','육아',1]);
     PP={};try{var pq=await sbx.rpc('ds_share_people',{p_svc:'pet'});if(!pq.error)(pq.data||[]).forEach(function(p){if(p&&p.id)PP[p.id]=p})}catch(ePp){}
     /* 공유 요청(상대에게 「공유해 주세요」를 보내고, 상대가 수락하면 상대의 공유가 켜짐). 서버 준비 전(SQL 1133)에는 단추를 보이지 않습니다 */
     var RQ=null;try{var rq=await sbx.rpc('ds_share_requests_list');if(!rq.error)RQ=rq.data||{incoming:[],outgoing:[]}}catch(eRq){}
     var SVL={};SV.forEach(function(v){SVL[v[0]]=v[1]});
-    function reqBtn(x,v,th){if(!RQ||th||v[0]==='baby')return '';var pend=(RQ.outgoing||[]).some(function(q){return q.link_id===x.id&&q.service_key===v[0]});return pend?'<span class="t" style="margin-top:6px">공유를 요청했습니다 · 상대의 수락을 기다리는 중</span>':'<button type="button" data-rq="'+x.id+'" data-rqs="'+v[0]+'" data-ds-new="2026-11-13" style="margin-top:8px;padding:7px 12px;font-size:11.5px;border-radius:999px">상대에게 공유 요청하기</button>'}
+    function reqBtn(x,v,th){if(!RQ||th||v[0]==='baby')return '';var pend=(RQ.outgoing||[]).some(function(q){return q.link_id===x.id&&q.service_key===v[0]});return pend?'<span class="t">공유를 요청했습니다 · 수락 대기</span>':'<button type="button" data-rq="'+x.id+'" data-rqs="'+v[0]+'">상대에게 공유 요청하기</button>'}
     var L=r.data||[],inc=L.filter(function(x){return x.status==='pending'&&!x.mine}),out=L.filter(function(x){return x.status==='pending'&&x.mine}),ok=L.filter(function(x){return x.status==='accepted'});
-    $s('sh-in').innerHTML=(inc.length?'<p class="sh-lb">받은 요청</p>'+inc.map(function(x){return '<div class="sh-u"><div class="h"><b>'+esc(x.name)+'</b></div><div class="row"><button class="primary" data-ac="'+x.id+'" type="button">수락</button><button data-rj="'+x.id+'" type="button">거절</button></div></div>'}).join(''):'')
-      +((RQ&&(RQ.incoming||[]).length)?'<p class="sh-lb">받은 공유 요청</p>'+RQ.incoming.map(function(q){var nm=SVL[q.service_key]||q.service_key;return '<div class="sh-u"><div class="h"><b>'+esc(q.name)+' 님이 '+esc(nm)+' 공유를 요청했습니다</b></div><p class="sub" style="margin-top:6px">수락하면 내 '+esc(nm)+' 기록이 이분에게 공유됩니다. 나중에 아래 스위치로 언제든 끌 수 있습니다.</p><div class="row"><button class="primary" data-qa="'+q.id+'" type="button">수락</button><button data-qr="'+q.id+'" type="button">거절</button></div></div>'}).join(''):'');
+    var PC=['#3C5A73','#8C4A5E','#5E7A4C','#A8432F'],SC={asset:'#A8432F',pet:'#3C5A73',baby:'#8C4A5E',parent:'#5E7A4C'};
+    var SI={asset:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/>',pet:'<circle cx="7" cy="9" r="1.8"/><circle cx="12" cy="6.5" r="1.8"/><circle cx="17" cy="9" r="1.8"/><path d="M8 17c0-2.5 1.8-5 4-5s4 2.5 4 5c0 1.5-1.2 2-2.2 2-.8 0-1.2-.5-1.8-.5s-1 .5-1.8.5C9.2 19 8 18.5 8 17z"/>',baby:'<circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/>',parent:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>'};
+    function ini(n){n=String(n||'').replace(/^\s*\([^)]*\)\s*/,'');var m=n.match(/[A-Za-z0-9가-힣]/);return esc(m?m[0].toUpperCase():'·')}
+    function pcol(k){var t=0;String(k||'').split('').forEach(function(ch){t=(t*31+ch.charCodeAt(0))>>>0});return PC[t%PC.length]}
+    function tile(k){return '<span class="ti" style="background:'+(SC[k]||'var(--u-mid)')+'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(SI[k]||'')+'</svg></span>'}
+    function who(x,sub,btns,lg){return '<div class="shx-who"><span class="shx-p'+(lg?' lg':'')+'" style="background:'+pcol(x.other_id||x.id||x.name)+'" aria-hidden="true">'+ini(x.name)+'</span><span class="tx"><b>'+esc(x.name)+'</b><small>'+sub+'</small></span>'+btns+'</div>'}
+    var rqn=inc.length+((RQ&&RQ.incoming)||[]).length;
+    $s('sh-sum').innerHTML='<div class="shx-av">'+ok.slice(0,3).map(function(x){return '<span style="background:'+pcol(x.other_id||x.id||x.name)+'" aria-hidden="true">'+ini(x.name)+'</span>'}).join('')+'<button type="button" class="add" aria-label="가족 초대하기" data-shadd="1">+</button></div><div class="shx-n"><b>'+ok.length+'<small> 명</small></b><div>'+(ok.length?'연결된 가족':'아직 연결된 가족이 없습니다')+(rqn?' · 요청 '+rqn+'건 대기':'')+'</div></div>';
+    var ad=$s('sh-sum').querySelector('[data-shadd]');if(ad)ad.onclick=function(){var f=$s('sh-fam');if(f)f.click()};
+    $s('sh-in').innerHTML=(rqn?'<b class="shx-lb">받은 요청</b>':'')
+      +inc.map(function(x){return '<section class="shc">'+who(x,'연결을 요청했습니다','<button data-rj="'+x.id+'" type="button">거절</button><button class="primary" data-ac="'+x.id+'" type="button">수락</button>')+'</section>'}).join('')
+      +((RQ&&(RQ.incoming||[]).length)?RQ.incoming.map(function(q){var nm=SVL[q.service_key]||q.service_key;return '<section class="shc">'+who(q,esc(nm)+' 공유를 요청했습니다 <details class="dsq"><summary aria-label="설명 보기">?</summary><div>수락하면 내 '+esc(nm)+' 기록이 이분에게 공유됩니다. 나중에 스위치로 언제든 끌 수 있습니다.</div></details>','<button data-qr="'+q.id+'" type="button">거절</button><button class="primary" data-qa="'+q.id+'" type="button">수락</button>')+'</section>'}).join(''):'');
     var h='';
-    if(out.length)h+='<p class="sh-lb">보낸 요청 (상대 수락 대기)</p>'+out.map(function(x){var can=typeof x.resend_n==='number'&&x.next_at&&Date.parse(x.next_at)<=Date.now();return '<div class="sh-u"><div class="h"><b>'+esc(x.name)+'</b><span style="display:flex;gap:6px">'+(typeof x.resend_n==='number'&&x.next_at?'<button data-rs="'+x.id+'" type="button"'+(can?'':' disabled')+' data-ds-new="2026-11-20">재전송</button>':'')+'<button data-rm="'+x.id+'" type="button">요청 취소</button></span></div>'+resendCell(x)+'</div>'}).join('');
-    h+='<p class="sh-lb">함께 쓰는 사용자 · '+ok.length+'명</p>';
-    h+=ok.length?ok.map(function(x){return '<div class="sh-u"><div class="h"><b>'+esc(x.name)+'</b><button data-rm="'+x.id+'" data-end="1" type="button">연결 끊기</button></div>'+SV.map(function(v){var on=!!(x.my||{})[v[0]],th=!!(x.their||{})[v[0]];if(!v[2])return '<div class="sh-s"><div>'+v[1]+'<span class="t">다음 업데이트에서 연결됩니다 (지금은 서비스 안 설정 그대로입니다)</span></div></div>';if(v[0]==='asset'&&!on&&!th&&!(RQ&&(RQ.outgoing||[]).some(function(q){return q.link_id===x.id&&q.service_key==='asset'})))return '<div class="sh-s" data-ds-new="2026-11-20"><div>'+v[1]+ASTIP+'<span class="t">살림은 가족 · 사업 공간마다 따로 초대해 함께 씁니다. <a href="/ledger/" style="color:inherit;text-decoration:underline">살림</a>의 그 공간 「설정」에서 초대하시길 바랍니다.</span></div></div>';var mu=v[0]==='pet'||v[0]==='workout'||v[0]==='everwalk';var tt=mu?(on&&th?'서로 켜져 있어 함께 하는 중':on?'내가 켬 · 상대도 켜야 함께 보입니다':th?'상대는 켬 · 내가 켜야 함께 보입니다':'둘 다 꺼져 있음'):(th?'상대가 나에게 공유 중':'상대는 공유하지 않음');return '<div class="sh-s"'+(v[0]==='everwalk'?' data-ds-new="2026-11-14"':'')+'><div>'+v[1]+(v[0]==='asset'?ASTIP:'')+'<span class="t'+((mu?(on&&th):th)?' on':'')+'">'+tt+'</span>'+reqBtn(x,v,th)+'</div><button type="button" class="sh-sw" role="switch" aria-checked="'+on+'" aria-label="'+v[1]+' 내 기록 공유" data-sw="'+x.id+'" data-sv="'+v[0]+'"></button></div>'+(v[0]==='business'&&on?bizPanel(x):'')+(v[0]==='pet'?petPerm(x)+(PP[x.other_id]?autoRow('pet_route','산책 코스 그림 자동으로 함께 보기',['켜 두면 내 산책 코스 그림이 지금까지 것과 앞으로 것 모두, 이 아이를 함께 돌보는 보호자에게 보입니다. 끄면 모두 나만 봅니다. 모든 공동 보호자에게 같이 적용됩니다.','켜 두면 내 산책 코스 그림이 지금까지 것과 앞으로 것 모두 이분께 보입니다. 끄면 이분께는 보이지 않습니다. 다른 보호자의 설정은 바뀌지 않습니다.'],x.other_id):''):'')+(v[0]==='baby'?babyPanel(x):'')}).join('')+'<p class="sub" style="margin-top:6px">스위치를 켜면 「내 기록을 이 사용자에게 공유」합니다. 돌봄은 두 사람이 모두 켜야 함께 쓰고, 함께 돌보는 사람마다 보기 · 추가 · 수정 · 삭제를 따로 정할 수 있습니다(끄면 그 사람이 한 일이 내 기록에 반영되지 않습니다). 살림 스위치는 예전 방식(내 살림 전체 보여 주기)으로, 이미 켜 둔 분만 보이며 끌 수 있습니다. 새로 함께 쓰려면 살림의 가족 · 사업 공간에서 초대합니다.'+(ewOk?' 무지개 산책(Everwalk)은 두 사람이 모두 켜면 서로의 아이들을 각자의 들판에서 함께 걷게 할 수 있습니다(아이 정보는 각자만 고칠 수 있습니다).':'')+(calOk?' 홈 캘린더는 내가 직접 넣은 일정만 상대가 볼 수 있고(보기 전용), 메모와 각 서비스의 내역은 보이지 않습니다.':'')+' 함께 보는 반려동물 가운데 일부만 보고 싶으면, 반려동물 화면의 「프로필 선택」에서 프로필마다 켜고 끌 수 있습니다.</p></div>'}).join(''):'<p class="sub" style="margin-top:8px">아직 연결된 사용자가 없습니다. 위에서 이메일이나 고유 ID로 요청을 보내 보시길 바랍니다.</p>';
+    if(out.length)h+='<b class="shx-lb">보낸 요청</b>'+out.map(function(x){var can=typeof x.resend_n==='number'&&x.next_at&&Date.parse(x.next_at)<=Date.now();return '<section class="shc shx-out">'+who(x,'상대의 수락을 기다리는 중',(typeof x.resend_n==='number'&&x.next_at?'<button data-rs="'+x.id+'" type="button"'+(can?'':' disabled')+'>재전송</button>':'')+'<button data-rm="'+x.id+'" type="button">취소</button>')+resendCell(x)+'</section>'}).join('');
+    var NOTE='스위치를 켜면 내 기록을 이 사용자에게 공유합니다. 돌봄은 두 사람이 모두 켜야 함께 쓰고, 함께 돌보는 사람마다 보기 · 추가 · 수정 · 삭제를 따로 정할 수 있습니다(끄면 그 사람이 한 일이 내 기록에 반영되지 않습니다). 살림 스위치는 예전 방식(내 살림 전체 보여 주기)으로, 이미 켜 둔 분만 보이며 끌 수 있습니다. 새로 함께 쓰려면 살림의 가족 공간에서 초대합니다.'+(calOk?' 홈 캘린더는 내가 직접 넣은 일정만 상대가 볼 수 있고(보기 전용), 메모와 각 서비스의 내역은 보이지 않습니다.':'')+' 함께 보는 반려동물 가운데 일부만 보고 싶으면, 반려동물 화면의 「프로필 선택」에서 프로필마다 켜고 끌 수 있습니다. 어르신 함께 쓰기는 어르신 화면에서 정합니다.';
+    var PFROM=Date.parse('2026-12-28T00:00:00+09:00');
+    function parentRow(x){var on=!!(x.my||{}).parent;if(Date.now()<PFROM)return '<div class="sh-s">'+tile('parent')+'<div class="tx"><b>어르신</b><span class="t">12월 28일부터 켤 수 있음</span></div><button type="button" class="sh-sw" role="switch" aria-checked="false" aria-label="어르신 함께 쓰기" disabled></button></div>';
+      return '<a class="sh-s" href="/senior/" style="color:inherit;text-decoration:none">'+tile('parent')+'<div class="tx"><b>어르신</b><span class="t'+(on?' on':'')+'">'+(on?'내가 공유 중 · 어르신 화면에서 정합니다':'어르신 화면에서 정합니다')+'</span></div><span aria-hidden="true" style="color:var(--u-mid);font-size:20px">›</span></a>'}
+    h+='<b class="shx-lb">연결된 가족 <details class="dsq"><summary aria-label="설명 보기">?</summary><div>'+NOTE+'</div></details></b>';
+    h+=ok.length?ok.map(function(x){var sw=SV.filter(function(v){return v[2]}),nOn=sw.filter(function(v){return !!(x.my||{})[v[0]]}).length;
+      return '<section class="shc shx-pc">'+who(x,'서비스 '+sw.length+'개 중 '+nOn+'개 함께 쓰는 중','<button class="end" data-rm="'+x.id+'" data-end="1" type="button">연결 끊기</button>',1)+SV.map(function(v){var on=!!(x.my||{})[v[0]],th=!!(x.their||{})[v[0]];
+        if(!v[2])return '<div class="sh-s">'+tile(v[0])+'<div class="tx"><b>'+v[1]+'</b><span class="t">다음 업데이트에서 연결됩니다</span></div></div>';
+        if(v[0]==='asset'&&!on&&!th&&!(RQ&&(RQ.outgoing||[]).some(function(q){return q.link_id===x.id&&q.service_key==='asset'})))return '<div class="sh-s">'+tile('asset')+'<div class="tx"><b>'+v[1]+'</b>'+ASTIP+'<span class="t">살림은 공간마다 따로 초대합니다 · <a href="/ledger/" style="color:inherit;text-decoration:underline">살림 설정</a></span></div></div>';
+        var mu=v[0]==='pet'||v[0]==='workout'||v[0]==='everwalk';var tt=mu?(on&&th?'서로 함께 쓰는 중':on?'내가 켬 · 상대도 켜야 함께 봅니다':th?'상대가 켬 · 내가 켜야 함께 봅니다':'꺼짐'):(on&&th?'서로 공유 중':th?'상대도 공유 중':on?'내가 공유 중':'꺼짐');
+        var sub=(v[0]==='business'&&on?bizPanel(x):'')+(v[0]==='pet'?petPerm(x)+(PP[x.other_id]?autoRow('pet_route','산책 코스 자동으로 함께 보기',['켜 두면 내 산책 코스 그림이 지금까지 것과 앞으로 것 모두, 이 아이를 함께 돌보는 보호자에게 보입니다. 끄면 모두 나만 봅니다. 모든 공동 보호자에게 같이 적용됩니다.','켜 두면 내 산책 코스 그림이 지금까지 것과 앞으로 것 모두 이분께 보입니다. 끄면 이분께는 보이지 않습니다. 다른 보호자의 설정은 바뀌지 않습니다.'],x.other_id):''):'')+(v[0]==='baby'?babyPanel(x):'');
+        return '<div class="sh-s">'+tile(v[0])+'<div class="tx"><b>'+v[1]+'</b>'+(v[0]==='asset'?ASTIP:'')+'<span class="t'+((mu?(on&&th):th)?' on':'')+'">'+tt+'</span>'+reqBtn(x,v,th)+'</div><button type="button" class="sh-sw" role="switch" aria-checked="'+on+'" aria-label="'+v[1]+' 함께 쓰기" data-sw="'+x.id+'" data-sv="'+v[0]+'"></button></div>'+(sub?'<div class="shx-sub">'+sub+'</div>':'')}).join('')+parentRow(x)+'</section>'}).join(''):'<section class="shc"><p class="shx-empty">아직 연결된 가족이 없습니다. 위의 「가족 초대하기」로 시작해 보시길 바랍니다.</p></section>';
     $s('sh-list').innerHTML=h;
     document.querySelectorAll('[data-ac],[data-rj]').forEach(function(b){b.onclick=async function(){var a=b.hasAttribute('data-ac');b.disabled=true;var q=await sbx.rpc('ds_link_respond',{p_link:b.getAttribute(a?'data-ac':'data-rj'),p_accept:a});if(q.error)say(err(q.error),false);else say(a?'연결됐습니다. 함께 쓸 서비스를 켜 보시길 바랍니다.':'요청을 거절했습니다.',true);load()}});
     document.querySelectorAll('[data-rm]').forEach(function(b){b.onclick=async function(){if(b.hasAttribute('data-end')&&!confirm('연결을 끊으시겠습니까?\n서로의 공유 설정이 사라지고, 각자의 기록은 지워지지 않습니다.'))return;b.disabled=true;var q=await sbx.rpc('ds_link_remove',{p_link:b.getAttribute('data-rm')});if(q.error)say(err(q.error),false);else say('처리했습니다.',true);load()}});

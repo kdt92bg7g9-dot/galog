@@ -1,3 +1,7 @@
+## v3.54.7 — A fresh look for Sharing (2026-11-28)
+
+- Sharing in My account has a new look. See how many family members are connected, incoming requests, and each service's sharing status at a glance.
+
 ## v3.54.6 — Special care · shared medical costs · new welcome page (2026-11-28)
 
 - In senior and baby record books, turn on "Has a disability or needs special care" to pick record buttons such as behavior · seizures, shift handovers, and rehab · therapy. You can add your own too.
