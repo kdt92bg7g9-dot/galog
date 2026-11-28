@@ -2257,7 +2257,9 @@
   /* 다른 기기에서도 보기(선택, 2026-11-22 대표 지시 「다른 기기에도 — 사용자 편의 극대화」): 처리방침 12월 16일판 3-3 시행일(PSYNC_FROM)부터,
      이용자가 동의 창에서 「동의하고 켜기」를 누른 경우에만 결제 수단 · 카드 혜택 · 총급여 · 자녀 수를 내 계정(prefs/ledger-private, 본인만)에 저장. 끄면 계정 사본을 지우고 이 기기 것은 둠 */
   var PSYNC_FROM = '2026-12-23';
-  function psyncOpen() { return TODAY >= PSYNC_FROM || !!(window.DS_EARLY && DS_EARLY.on()); }   /* 시험 계정은 날짜 전에도(2026-11-24, datasmith-early.js) */
+  /* 닫음(2026-11-29 대표 「결제 수단 닫았으니까 필요 없는 건 지워 줘」): 결제 수단 화면이 닫혀 이 설정을 켤 자리가 없음 — 계정에 저장한 사람 0명 확인. 다시 열려면 PSYNC_OFF = false + 처리방침부터 */
+  var PSYNC_OFF = true;
+  function psyncOpen() { return !PSYNC_OFF && (TODAY >= PSYNC_FROM || !!(window.DS_EARLY && DS_EARLY.on())); }   /* 시험 계정은 날짜 전에도(2026-11-24, datasmith-early.js) */
   function psyncOn() { try { return psyncOpen() && localStorage.getItem('semteo.psync') === '1'; } catch (e) { return false; } }
   function privAdopt(v) {
     if (!psyncOpen()) return;
@@ -2276,6 +2278,7 @@
   }
   function privWhere() { return psyncOn() ? '이 기기와 내 계정에 저장합니다(본인만 봄).' : '이 기기에만 저장합니다.'; }
   function psyncRow() {
+    if (PSYNC_OFF) return '';
     if (!psyncOpen()) return '<div class="row" style="border-top:1px solid var(--u-hair);padding-top:10px"><span class="sub">2026년 12월 23일부터는 동의하시면 이 정보를 계정에도 저장해 다른 기기에서도 볼 수 있습니다(개인정보 처리방침 개정). 지금은 이 기기에만 저장합니다.</span></div>';   /* 날짜 전 안내(2026-11-26 대표 「개편 전에 받는 분도 알 수 있게」) */
     return '<div class="row" style="border-top:1px solid var(--u-hair);padding-top:10px"><span style="display:flex;flex-direction:column"><b style="font-size:14.5px">다른 기기에서도 보기</b><span class="sub">' + (psyncOn() ? '켜짐 · 내 계정에 저장 중' : '꺼짐 · 이 기기에만 저장') + '</span></span><button type="button" class="pill" data-psync="' + (psyncOn() ? 'off' : 'on') + '">' + (psyncOn() ? '끄기' : '켜기') + '</button></div>';
   }

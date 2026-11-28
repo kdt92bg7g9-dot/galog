@@ -1,3 +1,7 @@
+## v3.54.34 — Tidying up an unused planned feature (2026-11-29)
+
+- Viewing Ledger settings on other devices (planned for December 23) will not be offered, so it was removed from the upcoming Privacy Policy and in-app notes. That information stays on your device only, as before.
+
 ## v3.54.33 — Faster and steadier (2026-11-29)
 
 - Family story photos load faster. “+ → Type it” is now a single search box.

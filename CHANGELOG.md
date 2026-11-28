@@ -1,3 +1,9 @@
+## v3.54.34 (2026-11-29, 대표 「결제 수단 닫았으니까 필요없는 건 지워주고 헛도는 작업도 지워줘」)
+- ledger/parts/05-split.js: PSYNC_OFF = true — 「다른 기기에서도 보기」(결제 수단 · 카드 혜택 · 총급여 · 자녀 수 → prefs/ledger-private) 닫음. 결제 수단 카드가 닫혀(OFF.pay) 켤 자리가 없었고 계정에 저장한 사람 0명(운영 확인). 코드 · 기기 값은 그대로. 「12월 23일부터」 안내 줄도 뺌.
+- 처리방침 12/16판: 3-3 → (삭제) + 수집하지 않는다는 한 줄, 요약 · 이력 고침. datasmith-consent.js CHANGES_1216 에서 해당 줄 뺌. help/ledger.js 「다른 기기에서 안 보입니다」 답 고침.
+- sql/1266(운영 실행): cron ds-pool-due(함께 모으기 납입 알림) · ds-parent-med-due(어르신 복약 알림, 5분마다) 등록 해제, 공지 c8fd0e27(다른 기기 보기 예고) 내림. 함수 · 표 · 이용자 기록은 그대로. 되돌리기 파일 있음.
+- 남긴 cron: ds-notify-run · ds-pet-med-due · ds-pet-groom-due · ds-postit-due · ds-note-remind · ds-fax-tick · 보관 기간 3개.
+
 ## (판 올림 없음) 2026-11-29 예약 작업 · 날짜 대조
 - 이력서 공유 보기 닫는 날을 2027-01-19 → 2026-12-19 로 바로잡음(2026-11-24 대표 결정 · 예약 작업 「[12/19] CV & Workout 종료」와 같게 — 약관 12/16판 제9조 · cv/index.html). 다시 동의 창 CHANGES_1216 의 「육아」 「베타 기간」을 「태아 · 영유아」 「무료 제공 기간」으로.
 - 확인만: 백업 사본 30일 삭제(cron ds-backup-schema-purge), 탈퇴 이메일 7일(ds-withdrawal-purge), 연결 기록 1년(ds-link-log-trim), 체류 180일 · 방문 400일 · 오류 30일 · 백업 메일 90일은 기록 함수 안에서 정리 — 모두 있음.
