@@ -123,7 +123,7 @@ public class GalogWidgetPlugin: CAPPlugin, CAPBridgedPlugin {
     public let pluginMethods: [CAPPluginMethod] = [CAPPluginMethod(name: "save", returnType: CAPPluginReturnPromise)]
 
     @objc func save(_ call: CAPPluginCall) {
-        guard let svc = call.getString("svc"), ["ledger", "pet", "baby", "senior", "care"].contains(svc),
+        guard let svc = call.getString("svc"), ["ledger", "pet", "baby", "senior", "care", "todo"].contains(svc),
               let json = call.getString("json"), json.count < 20000 else { call.reject("bad"); return }
         guard let ud = UserDefaults(suiteName: "group.kr.galog.app") else { call.reject("no group"); return }
         ud.set(json, forKey: "snap." + svc)

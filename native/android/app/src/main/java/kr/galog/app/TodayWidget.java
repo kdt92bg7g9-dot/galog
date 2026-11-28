@@ -20,6 +20,9 @@ public class TodayWidget extends AppWidgetProvider {
         WidgetData.head(v, svc, WidgetData.INK);
         v.setOnClickPendingIntent(R.id.w_root, WidgetData.open(c, WidgetData.home(svc), id * 10));
         v.setViewVisibility(R.id.d_pet, View.GONE);
+        v.setViewVisibility(R.id.d_diary, View.GONE);
+        v.setViewVisibility(R.id.d_cells, View.GONE);
+        v.setViewVisibility(R.id.w_head, View.VISIBLE);
         v.setViewVisibility(R.id.d_tag, View.GONE);
         v.setTextColor(R.id.d_num, WidgetData.INK);
         JSONObject s = WidgetData.snap(c, svc);
@@ -33,14 +36,7 @@ public class TodayWidget extends AppWidgetProvider {
             v.setTextViewText(R.id.d_num, "");
             v.setTextViewText(R.id.d_sub, "가록 앱을 한 번 열면 여기에 숫자가 보입니다.");
         } else if ("pet".equals(svc)) {
-            String nm = s.optString("name", "");
-            v.setTextViewText(R.id.d_label, (nm.isEmpty() ? "" : nm + " · ") + "오늘 ›");
-            v.setTextViewText(R.id.d_num, "");
-            v.setTextViewText(R.id.d_sub, "");
-            v.setViewVisibility(R.id.d_pet, View.VISIBLE);
-            v.setTextViewText(R.id.p1n, String.valueOf(s.optInt("meal")));
-            v.setTextViewText(R.id.p2n, String.valueOf(s.optInt("walk")));
-            v.setTextViewText(R.id.p3n, String.valueOf(s.optInt("poop")));
+            diary(v, s.optString("name", ""), "반려동물 · 오늘", false, "산책", s.optInt("walkMin") + "분", "기록", s.optInt("n") + "건");
         } else if ("senior".equals(svc)) {
             if (s.optInt("none") > 0) {
                 v.setTextViewText(R.id.d_label, "");
@@ -59,13 +55,10 @@ public class TodayWidget extends AppWidgetProvider {
             if (s.optInt("mom") > 0 || s.optInt("none") > 0) {
                 v.setTextViewText(R.id.d_label, "");
                 v.setTextViewText(R.id.d_num, "");
-                v.setTextViewText(R.id.d_sub, "아기 기록장을 고르면 수유 · 기저귀가 보입니다.");
+                v.setTextViewText(R.id.d_sub, "영유아 기록장을 고르면 수유 · 잠이 보입니다.");
             } else {
-                long lf = s.optLong("lastFeed");
-                v.setTextViewText(R.id.d_label, "마지막 수유 ›");
-                v.setTextViewText(R.id.d_num, lf > 0 ? ago(lf) : "기록 없음");
-                v.setTextViewText(R.id.d_sub, s.optString("feedTxt", ""));
-                tag(v, "오늘 기저귀 " + s.optInt("diaper") + "회", WidgetData.BABY);
+                double sh = s.optDouble("sleepH", 0);
+                diary(v, s.optString("name", ""), "영유아 · 오늘", true, "수유", s.optInt("feeds") + "회", "잠", (sh == Math.rint(sh) ? String.valueOf((long) sh) : String.format(java.util.Locale.KOREA, "%.1f", sh)) + "시간");
             }
         } else {
             double sp = s.optDouble("spend", 0), pv = s.optDouble("prev", 0);
@@ -80,6 +73,25 @@ public class TodayWidget extends AppWidgetProvider {
             }
         }
         m.updateAppWidget(id, v);
+    }
+
+    /** 다이어리 칸(2026-11-29 새 위젯 — 아이폰 DiaryBody 와 같은 모양) */
+    static void diary(RemoteViews v, String name, String kind, boolean baby, String al, String a, String bl, String b) {
+        int col = baby ? WidgetData.BABY : WidgetData.PET;
+        v.setViewVisibility(R.id.w_head, View.GONE);
+        v.setViewVisibility(R.id.d_diary, View.VISIBLE);
+        v.setViewVisibility(R.id.d_cells, View.VISIBLE);
+        String n0 = name.replace("(예시) ", "");
+        v.setTextViewText(R.id.dv_av, n0.isEmpty() ? "·" : n0.substring(0, 1));
+        v.setInt(R.id.dv_av, "setBackgroundResource", baby ? R.drawable.w_av_baby : R.drawable.w_av_pet);
+        v.setTextColor(R.id.dv_av, col);
+        v.setTextViewText(R.id.dv_nm, name.isEmpty() ? "다이어리" : name);
+        v.setTextViewText(R.id.dv_kd, kind);
+        v.setTextViewText(R.id.dv_a, a); v.setTextViewText(R.id.dv_al, al); v.setTextColor(R.id.dv_a, col);
+        v.setTextViewText(R.id.dv_b, b); v.setTextViewText(R.id.dv_bl, bl); v.setTextColor(R.id.dv_b, col);
+        int bg = baby ? R.drawable.w_soft_baby : R.drawable.w_soft_pet;
+        v.setInt(R.id.dv_ca, "setBackgroundResource", bg); v.setInt(R.id.dv_cb, "setBackgroundResource", bg);
+        v.setTextViewText(R.id.d_label, ""); v.setTextViewText(R.id.d_num, ""); v.setTextViewText(R.id.d_sub, "");
     }
 
     static void tag(RemoteViews v, String t, int col) {

@@ -112,7 +112,9 @@
       if (en >= TODAY) up.push({ dd: DS_WIDGET.dday(st), end: en, t: '영유아 검진 ' + c[0], go: 'baby' }); });
     evs('vax').forEach(function (e) { if (e.next && e.next >= TODAY) up.push({ dd: DS_WIDGET.dday(e.next), t: (e.nextName || '다음 접종') + ' 예정', go: 'baby' }); });
     up.sort(function (a, b) { return a.dd - b.dd; });
-    DS_WIDGET.put('baby', { name: k.name || '', lastFeed: fd ? fd.t : 0, feedTxt: fd ? feedText(fd) : '', diaper: dp, up: up.slice(0, 2) });
+    var td0 = D.ev.filter(function (e) { return e.kid === k.id && e.t >= t0.getTime(); });
+    var feeds = td0.filter(function (e) { return /^(breast|bottle|solid)$/.test(e.type) && !e.run; }).length, slH = Math.round(td0.filter(function (e) { return e.type === 'sleep' && !e.run; }).reduce(function (a, e) { return a + ((e.end || e.t) - e.t); }, 0) / 36e5 * 10) / 10;
+    DS_WIDGET.put('baby', { name: k.name || '', id: k.id || '', lastFeed: fd ? fd.t : 0, feedTxt: fd ? feedText(fd) : '', diaper: dp, feeds: feeds, sleepH: slH, up: up.slice(0, 2) });   /* 위젯 「다이어리」에 오늘 수유 · 잠(2026-11-29) */
   }
   /* 새 틀(galog-shell.js) — 「오늘」 대상 칸 · 기록 탭이 읽는 이 기기 안 요약. 종류 · 시각 · 숫자만(메모 · 약 이름 · 일기 글 · 증상 넣지 않음) */
   function gsText(e) {
@@ -1564,8 +1566,9 @@
   /* 홈 화면 위젯 · 바로가기(2026-11-25): ?add=feed · diaper · sleep → 그 기록 창만 엶(잠 타이머를 저절로 켜지 않음, 저장은 이용자) */
   function widgetAdd() {
     var a = ADD0; try { a = new URLSearchParams(location.search).get('add') || ADD0; } catch (e) {}
-    if (!/^(feed|diaper|sleep|clinic)$/.test(a)) return;
+    if (!/^(feed|diaper|sleep|clinic|newkid)$/.test(a)) return;
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    if (a === 'newkid') return setTimeout(function () { var nb = document.createElement('button'); nb.type = 'button'; nb.hidden = true; nb.setAttribute('data-newkid', kid() ? '1' : 'baby'); document.body.appendChild(nb); if (!kid()) { nb.remove(); return; } nb.click(); setTimeout(function () { nb.remove(); }, 0); }, 400);   /* 「누구를 돌보시나요? › 아이」 = 새 기록장 고르기(2026-11-29 — 기록장이 없으면 첫 화면이 바로 고르기) */
     if (!kid()) return;
     if (roKid()) return toast('보기 전용 기록장입니다. 기록은 이 기록장을 만든 분이 남길 수 있습니다');
     setTimeout(function () { if (a === 'feed') quick('feed'); else if (a === 'clinic') form(kid().kind === 'preg' || kid().kind === 'pregdad' ? 'visit' : 'clinic'); else form(a); }, 300);   /* clinic: 「오늘」 가족 건강 수첩 「+ 일정 추가」(2026-11-28) */

@@ -17,7 +17,11 @@ public class QuickWidget extends AppWidgetProvider {
         Object[][] a = WidgetData.acts(svc);
         int minW = m.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250);
         RemoteViews v;
-        if (minW < 200) {
+        if (minW < 200 && "all".equals(svc)) {
+            v = new RemoteViews(c.getPackageName(), R.layout.widget_quick_two);
+            v.setOnClickPendingIntent(R.id.b_plus, WidgetData.open(c, "plus", id * 10));
+            v.setOnClickPendingIntent(R.id.b_voice, WidgetData.open(c, "voice", id * 10 + 1));
+        } else if (minW < 200) {
             Object[] f = "all".equals(svc) ? new Object[]{"oneline", "한 줄 기록", R.drawable.w_ic_pen, WidgetData.SEAL} : a[0];
             v = new RemoteViews(c.getPackageName(), R.layout.widget_quick_small);
             v.setInt(R.id.w_root, "setBackgroundResource", WidgetData.fillRes((int) f[3]));

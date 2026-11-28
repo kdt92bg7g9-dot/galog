@@ -38,8 +38,8 @@
   function whoChoose() {
     var u = ui(); if (!u) return;
     u.sheet('누구를 돌보시나요?', '<div class="pr-who">'
-      + '<button type="button" data-href="/pet/" style="--c:#3C5A73"><span class="ic">' + icon('paw', 22) + '</span><b>반려동물</b><small>밥 · 산책 · 건강</small></button>'
-      + '<button type="button" data-href="/baby/" style="--c:#8C4A5E"><span class="ic">' + icon('baby', 22) + '</span><b>아이</b><small>임신 · 영유아 기록</small></button>'
+      + '<button type="button" data-href="/pet/?add=pet" style="--c:#3C5A73"><span class="ic">' + icon('paw', 22) + '</span><b>반려동물</b><small>밥 · 산책 · 건강</small></button>'
+      + '<button type="button" data-href="/baby/?add=newkid" style="--c:#8C4A5E"><span class="ic">' + icon('baby', 22) + '</span><b>아이</b><small>임신 · 영유아 기록</small></button>'
       + (window.DS_SENIOR_OFF !== false ? '' : '<button type="button" data-href="/senior/" style="--c:' + COL + '"><span class="ic">' + icon('heart', 22) + '</span><b>어르신</b><small>복약 · 혈압 · 방문</small></button>') + '</div>');
   }
   document.addEventListener('click', function (e) {

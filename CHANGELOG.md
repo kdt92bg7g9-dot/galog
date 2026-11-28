@@ -1,3 +1,11 @@
+## v3.54.26 (2026-11-29, 대표 「+ 버튼이 어플에서 안 눌려」 · 「반려동물 · 아이 추가 프로필 생성이 불가」 · 「메신저 잘린다」 · 「자산으로 등록 버튼이 아직도」 · 「위젯 이걸로」)
+- + 단추(galog-redesign.js): touchend 에서 바로 열고 뒤따르는 click 은 거름, 안쪽 그림은 pointer-events none · touch-action manipulation(앱 웹뷰에서 튀어나온 둥근 단추가 눌리지 않던 것 — 실기기 확인 필요).
+- 「누구를 돌보시나요?」(datasmith-parent.js): /pet/?add=pet → petAddForm, /baby/?add=newkid → 기록장 고르기. 전에는 화면만 열려 새 프로필을 만들 수 없었음.
+- 문의 창(datasmith-chat.js): 높이에서 하단바 올림값(--ds-chat-lift) · 위 안전 영역을 뺌 — 위가 잘리던 것.
+- 가족 「최근 기록」의 「자산으로 등록」: 내 자산 걷어냄(OFF.asset)에 맞춰 감춤.
+- 새 위젯(대표 시안 W1 · W2): 아이폰 GalogWidget.swift — 오늘 할 일(GalogTodo) · 바로 기록 두 갈래(직접 · 말로) · 이번 달 지출(GalogSpend, 나 · 가족) · 다이어리(GalogToday 새 모양) · 다가오는 일(이번 주 줄). 안드로이드 TodoWidget · SpendWidget · widget_quick_two · 다이어리 칸 · 이번 주 줄. 색은 앱과 같게. 화면이 넘기는 요약: todo(n · t · sub) · ledger.sp/wk/ev · pet.walkMin/n · baby.feeds/sleepH. 열쇠 plus(/ledger/?add=plus → sheetAdd). 처리방침 12월 16일판 위젯 항목 고침. **네이티브 코드는 여기서 컴파일해 보지 못함 — Codemagic 빌드로 확인.**
+- 스크린샷 도구(scripts/qa-crud/store.py): 1.2 기준 9장 + 위젯 1장.
+
 ## v3.54.25 (2026-11-29, 대표 「알러지가 왜 저장이 안 되지」 · 「지출 카드를 나 기준으로 가족도 같은 레이아웃 순서로」)
 - 반려동물 저장(pet/js/cloud.js push · app.js Cloud.premerge): 같은 계정 두 기기 — 늦게 올린 기기가 통째로 덮어써 다른 기기에서 고친 것(리즈 알러지 되돌림)이 사라지던 문제. 올리기 전 서버 시각(stamp)이 내가 마지막으로 본 판(seen)보다 새로우면 받아서 hhMerge(..., self=true — 같은 번호 아이로 합침, 기록마다 _u 큰 쪽)로 합친 뒤 올림. 지우는 것 없음.
 - 가족 지출 카드 famHero: 대시보드 맨 위(「나」 meHero 자리)로, 제목 「11월 지출」, 아래 설명 줄 뺌. vFam 본문에서는 뺌.

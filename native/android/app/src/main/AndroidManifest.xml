@@ -51,6 +51,14 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_care_info" />
         </receiver> -->
+        <receiver android:name=".TodoWidget" android:exported="true" android:label="@string/w_todo_name">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_todo_info"/>
+        </receiver>
+        <receiver android:name=".SpendWidget" android:exported="true" android:label="@string/w_spend_name">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_spend_info"/>
+        </receiver>
         <receiver android:name=".QuickWidget" android:exported="true" android:label="@string/w_quick_name">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_quick_info" />

@@ -234,7 +234,17 @@
         var t = new Date(TODAY + 'T12:00:00'), y = t.getFullYear(), m = t.getMonth() + (t.getDate() > p.day ? 1 : 0), due = new Date(y, m, Math.min(p.day, new Date(y, m + 1, 0).getDate()), 12);
         up.push({ dd: Math.round((due - t) / 864e5), t: '「' + p.name + '」 모으는 날', amt: +p.per || 0, go: 'ledger' }); }); });
       up = up.filter(function (u) { return u.dd >= -7 && u.dd <= 60; }).sort(function (a, b) { return a.dd - b.dd; }).slice(0, 3);
-      DS_WIDGET.put('ledger', { month: +cym.slice(5), spend: mySpend(cym), prev: mySpend(pym), days: days, up: up });
+      /* 새 위젯(2026-11-29 대표 「위젯 이걸로」): 이번 달 지출 카드(나 · 가족 — 가족은 그 가족 화면을 열었을 때 남긴 숫자) · 이번 주 · 다가오는 일정 */
+      var WC = ['#A8592F', '#8E97CF', '#3F4F86', '#8C4A5E', '#6B6358'], byc = {}; X.book.forEach(function (r) { if (r.kind === 'expense' && !NOSPEND[r.category] && inYM(r.date, cym)) byc[r.category] = (byc[r.category] || 0) + (+r.amount || 0); });
+      var fxs = fixedLines(cym).reduce(function (t, l) { return t + l.amount; }, 0); if (fxs) byc.fixed = fxs;
+      var mparts = Object.keys(byc).sort(function (a, b) { return byc[b] - byc[a]; }).slice(0, 4).map(function (k, i) { return [CATN[k] || k, byc[k], WC[i]]; });
+      var tdm = X.book.reduce(function (t, r) { return t + (r.kind === 'expense' && !NOSPEND[r.category] && r.date === TODAY ? +r.amount || 0 : 0); }, 0);
+      var spl = [{ id: 'me', name: '나', total: mySpend(cym), prev: mySpend(pym), parts: mparts, today: tdm, inc: myIncome(cym) }];
+      try { var FC = JSON.parse(localStorage.getItem('ds.w.fam') || '{}') || {}; spaces().forEach(function (x) { var f = FC[x.id]; if (x.kind === 'fam' && f && f.ym === cym) spl.push({ id: x.id, name: x.name || '가족', total: f.total, prev: f.prev, parts: f.parts, today: f.today, inc: f.inc }); }); } catch (eF) {}
+      var w0 = new Date(TODAY + 'T12:00:00'); w0.setDate(w0.getDate() - w0.getDay()); var EV = events(), wk = [];
+      for (var wi = 0; wi < 7; wi++) { var wd = new Date(w0); wd.setDate(w0.getDate() + wi); var wkd = wd.getFullYear() + '-' + String(wd.getMonth() + 1).padStart(2, '0') + '-' + String(wd.getDate()).padStart(2, '0'); wk.push({ d: wd.getDate(), on: wkd === TODAY ? 1 : 0, has: EV.some(function (e) { return e.d === wkd; }) ? 1 : 0 }); }
+      var ev = EV.filter(function (e) { return e.d >= TODAY && DS_WIDGET.dday(e.d) <= 14; }).sort(function (a, b) { return a.d < b.d ? -1 : 1; }).slice(0, 3).map(function (e) { return { dd: DS_WIDGET.dday(e.d), t: String(e.t || '').slice(0, 40) }; });
+      DS_WIDGET.put('ledger', { month: +cym.slice(5), spend: mySpend(cym), prev: mySpend(pym), days: days, up: up, sp: spl, wk: wk, ev: ev });
     } catch (e) {}
   }
   function render() {

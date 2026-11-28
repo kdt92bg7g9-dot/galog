@@ -13,9 +13,11 @@ private let ink = Color(red: 0.122, green: 0.106, blue: 0.086)
 private let mid = Color(red: 0.42, green: 0.42, blue: 0.43)
 private let paper = Color(red: 0.976, green: 0.965, blue: 0.945)
 private let seal = Color(red: 0.659, green: 0.263, blue: 0.184)
-private let cLedger = Color(red: 0.431, green: 0.345, blue: 0.722)
-private let cPet = Color(red: 0.122, green: 0.478, blue: 0.392)
-private let cBaby = Color(red: 0.580, green: 0.314, blue: 0.416)
+private let cLedger = Color(red: 0.659, green: 0.263, blue: 0.184)   // 가계부(2026-11-29 새 위젯 — 앱과 같은 색)
+private let cPet = Color(red: 0.235, green: 0.353, blue: 0.451)
+private let cBaby = Color(red: 0.549, green: 0.290, blue: 0.369)
+private let cCal = Color(red: 0.247, green: 0.310, blue: 0.525)
+private let sand = Color(red: 0.953, green: 0.933, blue: 0.890)
 private let cSenior = Color(red: 0.369, green: 0.478, blue: 0.298)
 
 // MARK: - 서비스 고르기
@@ -83,8 +85,8 @@ private func link(_ key: String) -> URL { URL(string: "galog://go/" + key)! }
 struct Act { let key: String; let label: String; let icon: String }
 private func acts(_ s: GalogSvc) -> [(Act, Color)] {
     switch s {
-    case .all: return [(Act(key: "expense", label: "지출 기록", icon: "wonsign.circle"), cLedger), (Act(key: "walk", label: "산책 기록", icon: "pawprint"), cPet), (Act(key: "feed", label: "수유 기록", icon: "waterbottle"), cBaby)]
-    case .ledger: return [(Act(key: "oneline", label: "한 줄 기록", icon: "pencil.line"), seal), (Act(key: "expense", label: "지출 기록", icon: "wonsign.circle"), cLedger), (Act(key: "income", label: "수입 기록", icon: "arrow.down.to.line"), cLedger)]
+    case .all: return [(Act(key: "plus", label: "직접 기록", icon: "square.and.pencil"), seal), (Act(key: "voice", label: "말로 기록", icon: "mic.fill"), seal), (Act(key: "walk", label: "산책 기록", icon: "pawprint"), cPet)]
+    case .ledger: return [(Act(key: "plus", label: "직접 기록", icon: "square.and.pencil"), seal), (Act(key: "expense", label: "지출 기록", icon: "wonsign.circle"), cLedger), (Act(key: "income", label: "수입 기록", icon: "arrow.down.to.line"), cLedger)]
     case .pet: return [(Act(key: "walk", label: "산책 기록", icon: "pawprint"), cPet), (Act(key: "food", label: "밥 기록", icon: "fork.knife"), cPet), (Act(key: "poop", label: "대변 기록", icon: "circle.dotted"), cPet)]
     case .baby: return [(Act(key: "feed", label: "수유 기록", icon: "waterbottle"), cBaby), (Act(key: "diaper", label: "기저귀", icon: "drop"), cBaby), (Act(key: "sleep", label: "수면 기록", icon: "moon.zzz"), cBaby)]
     }
@@ -162,8 +164,27 @@ struct QuickView: View {
     var body: some View {
         if family == .systemSmall { small } else { medium }
     }
-    var small: some View {
-        let a: (Act, Color) = e.svc == .all ? (Act(key: "oneline", label: "한 줄 기록", icon: "pencil.line"), seal) : acts(e.svc)[0]
+    @ViewBuilder var small: some View {
+        if e.svc == .all { twoWay } else { one }
+    }
+    /// 「직접 기록 · 말로 기록」 두 갈래(2026-11-29 — 앱 아래 메뉴 ＋ 와 같은 두 갈래)
+    var twoWay: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 5) { Text("家").font(.system(size: 13, weight: .semibold, design: .serif)).foregroundColor(.white).frame(width: 18, height: 18).background(RoundedRectangle(cornerRadius: 5).fill(seal)); Text("바로 기록").font(.system(size: 11, weight: .heavy)).foregroundColor(mid) }
+            Link(destination: link("plus")) {
+                HStack(spacing: 5) { Image(systemName: "square.and.pencil").font(.system(size: 13, weight: .bold)); Text("직접 기록").font(.system(size: 14, weight: .heavy)) }
+                    .foregroundColor(.white).frame(maxWidth: .infinity, maxHeight: .infinity).background(RoundedRectangle(cornerRadius: 14).fill(seal))
+            }
+            Link(destination: link("voice")) {
+                HStack(spacing: 5) { Image(systemName: "mic.fill").font(.system(size: 13, weight: .bold)); Text("말로 기록").font(.system(size: 14, weight: .heavy)) }
+                    .foregroundColor(ink).frame(maxWidth: .infinity, maxHeight: .infinity).background(RoundedRectangle(cornerRadius: 14).fill(sand))
+            }
+        }
+        .padding(12)
+        .containerBackground(for: .widget) { paper }
+    }
+    var one: some View {
+        let a: (Act, Color) = acts(e.svc)[0]
         return VStack(alignment: .leading, spacing: 0) {
             Head(svc: e.svc == .all ? .all : e.svc, onColor: true)
             Spacer(minLength: 0)
@@ -232,8 +253,7 @@ struct TodayView: View {
     let e: GEntry
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Head(svc: e.svc)
-            Spacer(minLength: 0)
+            if e.svc == .ledger || !e.show || e.snap == nil { Head(svc: e.svc); Spacer(minLength: 0) }
             if !e.show { Hidden() }
             else if let s = e.snap { content(s) }
             else { Empty(text: "가록 앱을 한 번 열면 여기에 숫자가 보입니다.") }
@@ -244,24 +264,13 @@ struct TodayView: View {
     @ViewBuilder func content(_ s: Snap) -> some View {
         switch e.svc {
         case .pet:
-            VStack(alignment: .leading, spacing: 8) {
-                Text((s.str("name").isEmpty ? "" : s.str("name") + " · ") + "오늘 ›").font(.system(size: 11, weight: .bold)).foregroundColor(mid).lineLimit(1)
-                HStack(spacing: 0) {
-                    ring(s.num("meal"), "밥"); Spacer(minLength: 0); ring(s.num("walk"), "산책"); Spacer(minLength: 0); ring(s.num("poop"), "대변")
-                }
-            }
+            /* 다이어리 칸(2026-11-29 새 위젯): 이름 동그라미 · 오늘 산책 분 · 오늘 기록 건 */
+            DiaryBody(name: s.str("name"), kind: "반려동물 · 오늘", col: cPet, a: ("산책", "\(Int(s.num("walkMin")))분"), b: ("기록", "\(Int(s.num("n")))건"))
         case .baby:
             if s.num("mom") > 0 || s.num("none") > 0 {
-                Empty(text: "아기 기록장을 고르면 수유 · 기저귀가 보입니다.")
+                Empty(text: "영유아 기록장을 고르면 수유 · 잠이 보입니다.")
             } else {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("마지막 수유 ›").font(.system(size: 11, weight: .bold)).foregroundColor(mid)
-                    if s.num("lastFeed") > 0 {
-                        Text(Date(timeIntervalSince1970: s.num("lastFeed") / 1000), style: .relative).font(.system(size: 22, weight: .black)).foregroundColor(ink).lineLimit(1).minimumScaleFactor(0.6)
-                        Text(s.str("feedTxt")).font(.system(size: 10)).foregroundColor(mid).lineLimit(1)
-                    } else { Text("기록 없음").font(.system(size: 20, weight: .black)).foregroundColor(ink) }
-                    tag("오늘 기저귀 \(Int(s.num("diaper")))회")
-                }
+                DiaryBody(name: s.str("name"), kind: "영유아 · 오늘", col: cBaby, a: ("수유", "\(Int(s.num("feeds")))회"), b: ("잠", (s.num("sleepH") == s.num("sleepH").rounded() ? "\(Int(s.num("sleepH")))" : String(format: "%.1f", s.num("sleepH"))) + "시간"))
             }
         default:
             let sp = s.num("spend"), pv = s.num("prev")
@@ -309,37 +318,216 @@ struct TodayView: View {
 
 struct UpView: View {
     let e: GEntry
+    /// 다가오는 일(2026-11-29 새 위젯): 이번 주 달력 줄 + 앞으로의 일정 · 접종 · 검진 · 갚을 날 두 줄(가계부 · 반려동물 · 육아를 날짜순으로 합침)
+    var items: [(Int, String, Color)] {
+        var L: [(Int, String, Color)] = []
+        if let s = Snap.load("ledger") {
+            for o in (s.d["ev"] as? [[String: Any]] ?? []) { L.append(((o["dd"] as? NSNumber)?.intValue ?? 0, o["t"] as? String ?? "", cCal)) }
+            for o in s.up { L.append(((o["dd"] as? NSNumber)?.intValue ?? 0, o["t"] as? String ?? "", cLedger)) }
+        }
+        if let s = Snap.load("pet") { for o in s.up { L.append(((o["dd"] as? NSNumber)?.intValue ?? 0, o["t"] as? String ?? "", cPet)) } }
+        if let s = Snap.load("baby") { for o in s.up { L.append(((o["dd"] as? NSNumber)?.intValue ?? 0, o["t"] as? String ?? "", cBaby)) } }
+        return L.filter { $0.0 >= 0 && !$0.1.isEmpty }.sorted { $0.0 < $1.0 }
+    }
     var body: some View {
+        let wk = (Snap.load("ledger")?.d["wk"] as? [[String: Any]]) ?? []
+        let L = items
         VStack(alignment: .leading, spacing: 7) {
-            Head(svc: e.svc, right: "다가오는 일 ›")
-            if !e.show { Spacer(minLength: 0); Hidden(); Spacer(minLength: 0) }
-            else if let s = e.snap, !s.up.isEmpty {
-                ForEach(Array(s.up.prefix(2).enumerated()), id: \.offset) { i, u in
-                    let dd = (u["dd"] as? NSNumber)?.intValue ?? 0, amt = (u["amt"] as? NSNumber)?.doubleValue ?? 0
-                    Link(destination: link(u["go"] as? String ?? e.svc.home)) {
-                        HStack(spacing: 8) {
-                            Text(u["end"] != nil && dd <= 0 ? "기간" : dd == 0 ? "오늘" : dd < 0 ? "지남" : "D-\(dd)")
-                                .font(.system(size: 11, weight: .black)).foregroundColor(i == 0 ? .white : e.svc.color)
-                                .frame(minWidth: 40).padding(.vertical, 4)
-                                .background(RoundedRectangle(cornerRadius: 8).fill(i == 0 ? e.svc.color : Color.white))
-                                .overlay(RoundedRectangle(cornerRadius: 8).stroke(e.svc.color, lineWidth: 1.2))
-                            Text(u["t"] as? String ?? "").font(.system(size: 12, weight: .bold)).foregroundColor(ink).lineLimit(1)
-                            Spacer(minLength: 0)
-                            if amt > 0 { Text(won(amt)).font(.system(size: 11, weight: .heavy)).foregroundColor(mid) }
+            HStack(spacing: 5) {
+                Text("家").font(.system(size: 13, weight: .semibold, design: .serif)).foregroundColor(.white).frame(width: 18, height: 18).background(RoundedRectangle(cornerRadius: 5).fill(cCal))
+                Text("다가오는 일 · 이번 주").font(.system(size: 11, weight: .heavy)).foregroundColor(mid)
+                Spacer(minLength: 0)
+                if e.show && !L.isEmpty { Text("\(L.count)건").font(.system(size: 11, weight: .bold)).foregroundColor(mid) }
+            }
+            if !wk.isEmpty {
+                let W = ["일", "월", "화", "수", "목", "금", "토"]
+                HStack(spacing: 2) {
+                    ForEach(Array(wk.prefix(7).enumerated()), id: \.offset) { i, o in
+                        let on = ((o["on"] as? NSNumber)?.intValue ?? 0) == 1, has = ((o["has"] as? NSNumber)?.intValue ?? 0) == 1
+                        VStack(spacing: 1) {
+                            Text(W[i]).font(.system(size: 9, weight: .semibold)).opacity(0.7)
+                            Text("\((o["d"] as? NSNumber)?.intValue ?? 0)").font(.system(size: 12, weight: .heavy))
+                            Circle().fill(has ? (on ? Color.white : cCal) : Color.clear).frame(width: 4, height: 4)
                         }
-                        .padding(.horizontal, 9).padding(.vertical, 7)
-                        .background(RoundedRectangle(cornerRadius: 13).fill(Color.white))
+                        .foregroundColor(on ? .white : ink)
+                        .frame(maxWidth: .infinity).padding(.vertical, 4)
+                        .background(RoundedRectangle(cornerRadius: 9).fill(on ? cCal : Color.clear))
                     }
                 }
-                Spacer(minLength: 0)
-            } else {
-                Spacer(minLength: 0)
-                Empty(text: e.snap == nil ? "가록 앱을 한 번 열면 여기에 다가오는 일이 보입니다." : "앞으로 60일 안에 다가오는 일이 없습니다.")
-                Spacer(minLength: 0)
+            }
+            if !e.show { Text("일정 숨김 · 위젯 편집에서 「숫자 보이기」").font(.system(size: 10.5, weight: .semibold)).foregroundColor(mid) }
+            else if L.isEmpty { Empty(text: Snap.load("ledger") == nil ? "가록 앱을 한 번 열면 여기에 다가오는 일이 보입니다." : "앞으로 다가오는 일이 없습니다.") }
+            else {
+                ForEach(Array(L.prefix(2).enumerated()), id: \.offset) { _, x in
+                    HStack(spacing: 6) {
+                        Circle().fill(x.2).frame(width: 6, height: 6)
+                        Text(x.0 == 0 ? "오늘" : x.0 == 1 ? "내일" : "D-\(x.0)").font(.system(size: 11.5, weight: .heavy)).foregroundColor(ink)
+                        Text(x.1).font(.system(size: 11.5, weight: .medium)).foregroundColor(ink).lineLimit(1)
+                        Spacer(minLength: 0)
+                    }
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(12)
+        .containerBackground(for: .widget) { paper }
+        .widgetURL(link("ledger"))
+    }
+}
+
+// MARK: - 다이어리 칸 · 오늘 할 일 · 이번 달 지출(2026-11-29 대표 「위젯 이걸로」 — 앱 「오늘」과 같은 모양)
+
+struct DiaryBody: View {
+    let name: String; let kind: String; let col: Color; let a: (String, String); let b: (String, String)
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 8) {
+                Text(String(name.replacingOccurrences(of: "(예시) ", with: "").prefix(1))).font(.system(size: 15, weight: .heavy)).foregroundColor(col)
+                    .frame(width: 36, height: 36).background(Circle().fill(col.opacity(0.13)))
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(name.isEmpty ? "다이어리" : name).font(.system(size: 14, weight: .heavy)).foregroundColor(ink).lineLimit(1)
+                    Text(kind).font(.system(size: 10)).foregroundColor(mid).lineLimit(1)
+                }
+            }
+            Spacer(minLength: 0)
+            HStack(spacing: 6) { cell(a); cell(b) }
+        }
+    }
+    func cell(_ x: (String, String)) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(x.1).font(.system(size: 16, weight: .black)).foregroundColor(col).lineLimit(1).minimumScaleFactor(0.6)
+            Text(x.0).font(.system(size: 10)).foregroundColor(mid)
+        }
+        .padding(.horizontal, 8).padding(.vertical, 6)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 11).fill(col.opacity(0.12)))
+    }
+}
+
+struct ShowIntent: WidgetConfigurationIntent {
+    static var title: LocalizedStringResource = "오늘 할 일"
+    static var description = IntentDescription("「오늘」에서 가장 먼저 챙길 일을 봅니다. 처음에는 가려져 있습니다.")
+    @Parameter(title: "내용 보이기", default: false) var show: Bool
+}
+
+struct SpendIntent: WidgetConfigurationIntent {
+    static var title: LocalizedStringResource = "이번 달 지출"
+    static var description = IntentDescription("나 또는 가족 가계부의 이번 달 지출을 봅니다. 숫자는 처음에 가려져 있습니다.")
+    @Parameter(title: "몇 번째 가계부(1 = 나)", default: 1, inclusiveRange: (1, 6)) var index: Int
+    @Parameter(title: "숫자 보이기", default: false) var show: Bool
+}
+
+struct ShowEntry: TimelineEntry { let date: Date; let show: Bool; let index: Int }
+
+struct TodoProvider: AppIntentTimelineProvider {
+    func placeholder(in context: Context) -> ShowEntry { ShowEntry(date: Date(), show: false, index: 1) }
+    func snapshot(for c: ShowIntent, in context: Context) async -> ShowEntry { ShowEntry(date: Date(), show: context.isPreview ? true : c.show, index: 1) }
+    func timeline(for c: ShowIntent, in context: Context) async -> Timeline<ShowEntry> {
+        Timeline(entries: [ShowEntry(date: Date(), show: c.show, index: 1)], policy: .after(Date().addingTimeInterval(1800)))
+    }
+}
+
+struct SpendProvider: AppIntentTimelineProvider {
+    func placeholder(in context: Context) -> ShowEntry { ShowEntry(date: Date(), show: false, index: 1) }
+    func snapshot(for c: SpendIntent, in context: Context) async -> ShowEntry { ShowEntry(date: Date(), show: context.isPreview ? true : c.show, index: c.index) }
+    func timeline(for c: SpendIntent, in context: Context) async -> Timeline<ShowEntry> {
+        Timeline(entries: [ShowEntry(date: Date(), show: c.show, index: c.index)], policy: .after(Date().addingTimeInterval(1800)))
+    }
+}
+
+struct TodoView: View {
+    let e: ShowEntry
+    var body: some View {
+        let s = Snap.load("todo"), n = Int(s?.num("n") ?? 0)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 5) {
+                Text("家").font(.system(size: 13, weight: .semibold, design: .serif)).frame(width: 18, height: 18).background(RoundedRectangle(cornerRadius: 5).fill(Color.white.opacity(0.25)))
+                Text(n > 0 ? "해야 할 일 \(n)건" : "해야 할 일").font(.system(size: 11, weight: .heavy)).padding(.horizontal, 8).padding(.vertical, 3).background(Capsule().fill(Color.white.opacity(0.22)))
+            }
+            Spacer(minLength: 0)
+            if s == nil { Text("가록 앱의 「오늘」을 한 번 열면 여기에 보입니다.").font(.system(size: 11, weight: .semibold)).opacity(0.9) }
+            else if !e.show { Text("••••").font(.system(size: 20, weight: .black)).opacity(0.6); Text("위젯 편집에서 「내용 보이기」").font(.system(size: 10)).opacity(0.85).padding(.top, 2) }
+            else if n == 0 { Text("오늘 · 내일 챙길 일이 없습니다").font(.system(size: 15, weight: .heavy)).lineLimit(3) }
+            else {
+                Text(s?.str("t") ?? "").font(.system(size: 16, weight: .heavy)).lineLimit(3).minimumScaleFactor(0.8)
+                if let sub = s?.str("sub"), !sub.isEmpty { Text(sub).font(.system(size: 10.5)).opacity(0.85).lineLimit(1).padding(.top, 4) }
             }
         }
+        .foregroundColor(.white)
+        .padding(14)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .containerBackground(for: .widget) { seal }
+        .widgetURL(link("ledger"))
+    }
+}
+
+struct SpendView: View {
+    let e: ShowEntry
+    var body: some View {
+        let L = (Snap.load("ledger")?.d["sp"] as? [[String: Any]]) ?? []
+        let o: [String: Any]? = L.isEmpty ? nil : L[max(0, min(e.index - 1, L.count - 1))]
+        let num = { (k: String) -> Double in (o?[k] as? NSNumber)?.doubleValue ?? 0 }
+        let total = num("total"), prev = num("prev"), inc = num("inc"), td = num("today")
+        let parts = (o?["parts"] as? [[Any]]) ?? []
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 5) {
+                Text("家").font(.system(size: 13, weight: .semibold, design: .serif)).foregroundColor(.white).frame(width: 18, height: 18).background(RoundedRectangle(cornerRadius: 5).fill(seal))
+                Text("이번 달 지출 · " + (o?["name"] as? String ?? "나")).font(.system(size: 11, weight: .heavy)).foregroundColor(mid).lineLimit(1)
+                Spacer(minLength: 0)
+                if e.show && prev > 0 && total > 0 {
+                    let df = total - prev
+                    Text((df >= 0 ? "↑ " : "↓ ") + "전월 대비 ₩" + won(abs(df))).font(.system(size: 10, weight: .heavy)).foregroundColor(df >= 0 ? Color(red: 0.70, green: 0.15, blue: 0.12) : Color(red: 0.18, green: 0.42, blue: 0.27))
+                        .padding(.horizontal, 7).padding(.vertical, 3).background(Capsule().fill((df >= 0 ? Color(red: 0.70, green: 0.15, blue: 0.12) : Color(red: 0.18, green: 0.42, blue: 0.27)).opacity(0.12))).lineLimit(1).minimumScaleFactor(0.7)
+                }
+            }
+            if o == nil { Spacer(minLength: 0); Empty(text: "가록 앱의 가계부를 한 번 열면 여기에 숫자가 보입니다."); Spacer(minLength: 0) }
+            else if !e.show { Spacer(minLength: 0); Hidden(); Spacer(minLength: 0) }
+            else {
+                Text("₩" + won(total)).font(.system(size: 24, weight: .black)).foregroundColor(ink).lineLimit(1).minimumScaleFactor(0.6)
+                GeometryReader { g in
+                    HStack(spacing: 2) {
+                        ForEach(Array(parts.prefix(4).enumerated()), id: \.offset) { _, p in
+                            let v = (p.count > 1 ? (p[1] as? NSNumber)?.doubleValue : 0) ?? 0
+                            RoundedRectangle(cornerRadius: 3).fill(hexColor(p.count > 2 ? (p[2] as? String ?? "") : "")).frame(width: max(4, total > 0 ? g.size.width * CGFloat(v / total) - 2 : 0))
+                        }
+                        Spacer(minLength: 0)
+                    }
+                }.frame(height: 7).background(RoundedRectangle(cornerRadius: 4).fill(sand))
+                HStack(spacing: 5) { cell("오늘", "₩" + won(td), ink); cell("수입", "₩" + won(inc), Color(red: 0.18, green: 0.42, blue: 0.27)); cell("남은 돈", (inc - total < 0 ? "-₩" : "₩") + won(abs(inc - total)), ink) }
+            }
+        }
+        .padding(12)
         .containerBackground(for: .widget) { paper }
-        .widgetURL(link(e.svc.home))
+        .widgetURL(link("ledger"))
+    }
+    func cell(_ k: String, _ v: String, _ c: Color) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(k).font(.system(size: 9.5)).foregroundColor(mid)
+            Text(v).font(.system(size: 12, weight: .heavy)).foregroundColor(c).lineLimit(1).minimumScaleFactor(0.6)
+        }
+        .padding(.horizontal, 7).padding(.vertical, 5)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 10).fill(sand))
+    }
+}
+
+struct GalogTodoWidget: Widget {
+    var body: some WidgetConfiguration {
+        AppIntentConfiguration(kind: "GalogTodo", intent: ShowIntent.self, provider: TodoProvider()) { TodoView(e: $0) }
+            .configurationDisplayName("오늘 할 일")
+            .description("「오늘」에서 가장 먼저 챙길 일과 남은 할 일 수를 봅니다. 처음에는 가려져 있습니다.")
+            .supportedFamilies([.systemSmall])
+            .contentMarginsDisabled()
+    }
+}
+
+struct GalogSpendWidget: Widget {
+    var body: some WidgetConfiguration {
+        AppIntentConfiguration(kind: "GalogSpend", intent: SpendIntent.self, provider: SpendProvider()) { SpendView(e: $0) }
+            .configurationDisplayName("이번 달 지출")
+            .description("나 또는 가족 가계부의 이번 달 지출 · 오늘 · 수입 · 남은 돈을 봅니다. 숫자는 처음에 가려져 있습니다.")
+            .supportedFamilies([.systemMedium])
+            .contentMarginsDisabled()
     }
 }
 
@@ -561,8 +749,8 @@ struct GalogLockWidget: Widget {
 struct GalogTodayWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: "GalogToday", intent: DataIntent.self, provider: DataProvider()) { TodayView(e: $0) }
-            .configurationDisplayName("오늘 한눈에")
-            .description("이번 달 지출, 오늘 돌봄 기록을 숫자로 봅니다. 숫자는 처음에 가려져 있습니다.")
+            .configurationDisplayName("다이어리")
+            .description("반려동물 · 영유아의 오늘 기록(또는 가계부 이번 달 지출)을 봅니다. 숫자는 처음에 가려져 있습니다.")
             .supportedFamilies([.systemSmall])
     }
 }
@@ -571,8 +759,9 @@ struct GalogUpWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: "GalogUp", intent: DataIntent.self, provider: DataProvider()) { UpView(e: $0) }
             .configurationDisplayName("다가오는 일")
-            .description("갚을 날 · 접종 · 검진 · 병원 일정처럼 다가오는 날을 봅니다. 처음에 가려져 있습니다.")
+            .description("이번 주 달력과 다가오는 일정 · 접종 · 검진 · 갚을 날을 봅니다. 처음에 가려져 있습니다.")
             .supportedFamilies([.systemMedium])
+            .contentMarginsDisabled()
     }
 }
 
@@ -589,9 +778,11 @@ struct GalogVoiceWidget: Widget {
 @main
 struct GalogWidgets: WidgetBundle {
     var body: some Widget {
+        GalogTodoWidget()
         GalogQuickWidget()
-        GalogLockWidget()
+        GalogSpendWidget()
         GalogTodayWidget()
+        GalogLockWidget()
         GalogUpWidget()
         GalogVoiceWidget()
     }

@@ -2873,5 +2873,6 @@
  "함께 쓰는 사람 ": "Shared with ",
  "명 · 이 공간에 기록한 것만": " · only records in this space",
  " 기록 보기": " records",
- " · 캘린더": " · Calendar"
+ " · 캘린더": " · Calendar",
+ "<div class=\"card\" style=\"gap:4px\"><div class=\"row\"><b style=\"font-size:15px\">최근 기록</b><span style=\"display:flex;gap:12px\">": "<div class=\"card\" style=\"gap:4px\"><div class=\"row\"><b style=\"font-size:15px\">Recent records</b><span style=\"display:flex;gap:12px\">"
 }

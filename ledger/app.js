@@ -1082,7 +1082,9 @@
     var ks = Object.keys(by).sort(function (x, y) { return by[y] - by[x]; }), parts = ks.slice(0, 4).map(function (k, i) { return [k, by[k], CATC[i]]; }), rest = ks.slice(4).reduce(function (t, k) { return t + by[k]; }, 0); if (rest) parts.push(['기타', rest, CATC[4]]);
     var pdF = new Date(YM + '-15T12:00:00'); pdF.setMonth(pdF.getMonth() - 1); var pymF = pdF.getFullYear() + '-' + String(pdF.getMonth() + 1).padStart(2, '0');
     var prevF = X.biz.reduce(function (t, e) { var c = cats[e.category_id]; return t + (c && c.kind !== 'revenue' && inYM(e.entry_date, pymF) ? +e.amount || 0 : 0); }, 0) + fixedSum(pymF, sp.id);
+    var WCF = ['#A8592F', '#8E97CF', '#3F4F86', '#8C4A5E', '#6B6358'];
     var tdF = X.biz.reduce(function (t, e) { var c = cats[e.category_id]; return t + (c && c.kind !== 'revenue' && e.entry_date === TODAY ? +e.amount || 0 : 0); }, 0), leftF = inn - out;
+    try { var FC = JSON.parse(localStorage.getItem('ds.w.fam') || '{}') || {}; FC[sp.id] = { ym: YM, total: out, prev: prevF, parts: parts.slice(0, 4).map(function (p, i) { return [p[0], p[1], WCF[i]]; }), today: tdF, inc: inn }; localStorage.setItem('ds.w.fam', JSON.stringify(FC)); } catch (eW) {}   /* 위젯 「이번 달 지출 · 가족」(이 기기에만, 2026-11-29) */
         return heroCard({ label: mLabel(YM) + ' 지출', total: out, prev: prevF, parts: parts, open: ' data-fgo="1"', aria: (sp.name || '가족') + ' 기록 보기',
         cells: [[YM === TODAY.slice(0, 7) ? '오늘' : '기록', YM === TODAY.slice(0, 7) ? W(tdF) : mon.length + '줄', ' data-fgo="1"'], ['수입', W(inn), ' data-fgo="1"', 'pos'], ['남은 돈', W(leftF), ' data-fgo="1"', leftF < 0 ? 'neg' : '']] });
   }
@@ -1099,10 +1101,10 @@
     var ks = Object.keys(by).sort(function (x, y) { return by[y] - by[x]; }), parts = ks.slice(0, 4).map(function (k, i) { return [k, by[k], CATC[i]]; }), rest = ks.slice(4).reduce(function (t, k) { return t + by[k]; }, 0); if (rest) parts.push(['기타', rest, CATC[4]]);
     var mem = [{ uid: prof.user_id, n: prof.user_id === UID ? (ME.name || '나') : '만든 분' }].concat((X.bizMem || []).filter(function (m) { return m.user_id && m.user_id !== prof.user_id; }).map(function (m) { return { uid: m.user_id, n: m.display_name || '구성원' }; }));
     var who = function (uid) { if (uid === UID) return '나'; var m = mem.filter(function (x) { return x.uid === uid; })[0]; return m ? m.n : '구성원'; };
-    var selOn = !!S.fselOn, recent = selOn ? recentSort(X.biz.filter(function (e) { var c = cats[e.category_id] || {}; return c.kind !== 'revenue'; }), 'entry_date', 40) : recentSort(X.biz, 'entry_date', 8);
+    var selOn = !!S.fselOn && !OFF.asset, recent = selOn ? recentSort(X.biz.filter(function (e) { var c = cats[e.category_id] || {}; return c.kind !== 'revenue'; }), 'entry_date', 40) : recentSort(X.biz, 'entry_date', 8);
     return '<div class="grid2"><button type="button" class="btn ghost" data-famshare="1" data-ds-new="2026-11-20">내 가계부에서 공유</button><button type="button" class="btn" data-famrec="expense" style="background:var(--s-fam);color:var(--u-on)">+ 이 공간 지출</button></div>'
       + poolCard(sp) + moveAllCard() + dupCard()
-      + '<div class="card" style="gap:4px"><div class="row"><b style="font-size:15px">최근 기록</b><span style="display:flex;gap:12px"><button type="button" class="lnk" data-fsel="toggle" data-ds-new="2026-11-22">' + (selOn ? '선택 완료' : '자산으로 등록') + '</button>' + (selOn ? '' : '<button type="button" class="lnk" data-famrec="revenue">+ 수입</button>') + '</span></div>' + (selOn ? '<span class="sub">' + esc(sp.name) + '의 물건으로 넘길 지출을 여러 개 고를 수 있습니다. 기록은 그대로 두고 물건만 새로 남깁니다.</span>' : recentChips())
+      + '<div class="card" style="gap:4px"><div class="row"><b style="font-size:15px">최근 기록</b><span style="display:flex;gap:12px">' + (OFF.asset ? '' : '<button type="button" class="lnk" data-fsel="toggle" data-ds-new="2026-11-22">' + (selOn ? '선택 완료' : '자산으로 등록') + '</button>') + (selOn ? '' : '<button type="button" class="lnk" data-famrec="revenue">+ 수입</button>') + '</span></div>' + (selOn ? '<span class="sub">' + esc(sp.name) + '의 물건으로 넘길 지출을 여러 개 고를 수 있습니다. 기록은 그대로 두고 물건만 새로 남깁니다.</span>' : recentChips())
       + (recent.length ? recent.map(function (e) { var c = cats[e.category_id] || {}, inc = c.kind === 'revenue', sh = e.source_ref ? (e.created_by === UID ? '내 가계부에서 공유' : who(e.created_by) + ' 님 가계부에서 공유') : who(e.created_by) + ' 기록';
           if (selOn) { var dn = famThingDone(e), on0 = !!(S.fsel || {})[e.id];
             return '<button type="button" class="li" data-fsel="' + esc(e.id) + '" aria-pressed="' + on0 + '"' + (dn ? ' disabled' : '') + ' style="border:0;background:none;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit;display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--u-hair)' + (dn ? ';opacity:.5' : '') + '"><span aria-hidden="true" style="flex:none;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;' + (on0 ? 'background:var(--u-ink);color:var(--u-on)' : 'border:2px solid var(--u-hair2)') + '">' + (on0 ? '✓' : '') + '</span><span style="flex:1;min-width:0;display:flex;flex-direction:column"><b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(e.memo || c.name || '기록') + '</b><span class="sub">' + dLabel(e.entry_date) + ' · ' + esc(c.name || '') + (dn ? ' · 이미 물건으로 넘김' : '') + '</span></span><b style="flex:none">' + W(e.amount) + '</b></button>'; }
@@ -1812,6 +1814,7 @@
     } catch (e) {}
     try { if (window.DS_SIGNALS && DS_SIGNALS.inbox) DS_SIGNALS.inbox().filter(function (n) { return !n.read_at; }).slice(0, 3).forEach(function (n) { todo.push({ svc: n.svc, i: n.svc === 'pet' ? 'paw' : n.svc === 'baby' ? 'baby' : 'spark', c: n.svc === 'pet' ? '#3C5A73' : n.svc === 'baby' ? '#8C4A5E' : '#A8432F', t: n.title, sub: '살펴볼 내용', attrs: 'data-href="' + esc(n.href || '') + '"' }); }); } catch (e) {}
     if (FWL) todo = todo.filter(function (o) { if (o.who) return FWL.indexOf(o.who) >= 0; if (o.svc === 'pet' || o.svc === 'baby') return FWL.some(function (w) { return w.indexOf(o.svc + ':') === 0; }); return true; });
+    try { if (window.DS_WIDGET && DS_WIDGET.on() && !GSP) { var tw = todo[0]; DS_WIDGET.put('todo', { n: todo.length, t: tw ? String(tw.t || '').slice(0, 40) : '', sub: tw ? String(tw.sub || '').slice(0, 30) : '' }); } } catch (eT) {}   /* 위젯 「오늘 할 일」(2026-11-29) — 제목 · 짧은 설명 · 건수만 */
     /* 「오늘」 맨 위에서 고른 가족의 것만(2026-11-28 대표 「프로필별 정보를 줘야지」): 그 아이 · 반려동물 · 어르신의 할 일 · 그 서비스 안내 · 이름이 들어간 일정 */
     var FW = null; try { FW = window.DS_FAMILY && DS_FAMILY.who ? DS_FAMILY.who() : null; } catch (eF) { FW = null; }
     if (FW) todo = todo.filter(function (o) { return o.who === FW.key || (o.svc && o.svc === FW.svc && !o.who) || (FW.name && String(o.t || '').indexOf(FW.name) >= 0); });
@@ -3110,7 +3113,17 @@
         var t = new Date(TODAY + 'T12:00:00'), y = t.getFullYear(), m = t.getMonth() + (t.getDate() > p.day ? 1 : 0), due = new Date(y, m, Math.min(p.day, new Date(y, m + 1, 0).getDate()), 12);
         up.push({ dd: Math.round((due - t) / 864e5), t: '「' + p.name + '」 모으는 날', amt: +p.per || 0, go: 'ledger' }); }); });
       up = up.filter(function (u) { return u.dd >= -7 && u.dd <= 60; }).sort(function (a, b) { return a.dd - b.dd; }).slice(0, 3);
-      DS_WIDGET.put('ledger', { month: +cym.slice(5), spend: mySpend(cym), prev: mySpend(pym), days: days, up: up });
+      /* 새 위젯(2026-11-29 대표 「위젯 이걸로」): 이번 달 지출 카드(나 · 가족 — 가족은 그 가족 화면을 열었을 때 남긴 숫자) · 이번 주 · 다가오는 일정 */
+      var WC = ['#A8592F', '#8E97CF', '#3F4F86', '#8C4A5E', '#6B6358'], byc = {}; X.book.forEach(function (r) { if (r.kind === 'expense' && !NOSPEND[r.category] && inYM(r.date, cym)) byc[r.category] = (byc[r.category] || 0) + (+r.amount || 0); });
+      var fxs = fixedLines(cym).reduce(function (t, l) { return t + l.amount; }, 0); if (fxs) byc.fixed = fxs;
+      var mparts = Object.keys(byc).sort(function (a, b) { return byc[b] - byc[a]; }).slice(0, 4).map(function (k, i) { return [CATN[k] || k, byc[k], WC[i]]; });
+      var tdm = X.book.reduce(function (t, r) { return t + (r.kind === 'expense' && !NOSPEND[r.category] && r.date === TODAY ? +r.amount || 0 : 0); }, 0);
+      var spl = [{ id: 'me', name: '나', total: mySpend(cym), prev: mySpend(pym), parts: mparts, today: tdm, inc: myIncome(cym) }];
+      try { var FC = JSON.parse(localStorage.getItem('ds.w.fam') || '{}') || {}; spaces().forEach(function (x) { var f = FC[x.id]; if (x.kind === 'fam' && f && f.ym === cym) spl.push({ id: x.id, name: x.name || '가족', total: f.total, prev: f.prev, parts: f.parts, today: f.today, inc: f.inc }); }); } catch (eF) {}
+      var w0 = new Date(TODAY + 'T12:00:00'); w0.setDate(w0.getDate() - w0.getDay()); var EV = events(), wk = [];
+      for (var wi = 0; wi < 7; wi++) { var wd = new Date(w0); wd.setDate(w0.getDate() + wi); var wkd = wd.getFullYear() + '-' + String(wd.getMonth() + 1).padStart(2, '0') + '-' + String(wd.getDate()).padStart(2, '0'); wk.push({ d: wd.getDate(), on: wkd === TODAY ? 1 : 0, has: EV.some(function (e) { return e.d === wkd; }) ? 1 : 0 }); }
+      var ev = EV.filter(function (e) { return e.d >= TODAY && DS_WIDGET.dday(e.d) <= 14; }).sort(function (a, b) { return a.d < b.d ? -1 : 1; }).slice(0, 3).map(function (e) { return { dd: DS_WIDGET.dday(e.d), t: String(e.t || '').slice(0, 40) }; });
+      DS_WIDGET.put('ledger', { month: +cym.slice(5), spend: mySpend(cym), prev: mySpend(pym), days: days, up: up, sp: spl, wk: wk, ev: ev });
     } catch (e) {}
   }
   function render() {
@@ -5424,8 +5437,9 @@
       if (wadd) { formBook('expense'); return setTimeout(function () { try { DS_WHO.pickSet(wk, true); } catch (e) {} }, 30); }
       return setTimeout(function () { whoSheet(wk); }, 60); }
     if (q && q.get('go') === 'give') { try { history.replaceState(null, '', location.pathname); } catch (e) {} if (S.sp !== 'me') setSpace('me'); S.giveType = '전체'; return go('give'); }
-    if (q && (q.get('add') === 'expense' || q.get('add') === 'income' || q.get('add') === 'oneline' || q.get('add') === 'voice')) { var ak = q.get('add'); try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    if (q && (q.get('add') === 'expense' || q.get('add') === 'income' || q.get('add') === 'oneline' || q.get('add') === 'voice' || q.get('add') === 'plus')) { var ak = q.get('add'); try { history.replaceState(null, '', location.pathname); } catch (e) {}
       if (ak === 'expense' || ak === 'income') return formBook(ak);
+      if (ak === 'plus' || ak === 'oneline') return setTimeout(function () { try { sheetAdd(); } catch (e) {} }, 500);   /* 위젯 「직접 기록」 = 아래 메뉴 ＋ 와 같은 창(2026-11-29 — 한 줄 기록 칸은 감춰 둠) */
       /* 「말로 기록」 위젯 · Siri(2026-11-27 대표 「위젯에 한 줄 기록을 음성 인식으로 바로」): 누르면 바로 듣기 시작 — 들은 말은 한 줄 기록으로 읽고, 저장 전 「다음과 같이 읽었습니다」 확인(datasmith-voice.js). 음성 인식이 없는 판이면 한 줄 기록 칸에 커서 */
       if (ak === 'voice') { var vn = 0; return (function vgo() { if (window.DS_VOICE && DS_VOICE.can && DS_VOICE.can()) { try { DS_VOICE.start(); return; } catch (e) {} } if (++vn < 20) return setTimeout(vgo, 200); var i = document.getElementById('ds-qa-in'); if (i) { try { i.scrollIntoView({ block: 'center' }); } catch (e) {} i.focus(); } })(); }
       return setTimeout(function () { var i = document.getElementById('ds-qa-in'); if (i) { try { i.scrollIntoView({ block: 'center' }); } catch (e) {} i.focus(); } }, 600); }

@@ -223,6 +223,7 @@
     } catch (e) {}
     try { if (window.DS_SIGNALS && DS_SIGNALS.inbox) DS_SIGNALS.inbox().filter(function (n) { return !n.read_at; }).slice(0, 3).forEach(function (n) { todo.push({ svc: n.svc, i: n.svc === 'pet' ? 'paw' : n.svc === 'baby' ? 'baby' : 'spark', c: n.svc === 'pet' ? '#3C5A73' : n.svc === 'baby' ? '#8C4A5E' : '#A8432F', t: n.title, sub: '살펴볼 내용', attrs: 'data-href="' + esc(n.href || '') + '"' }); }); } catch (e) {}
     if (FWL) todo = todo.filter(function (o) { if (o.who) return FWL.indexOf(o.who) >= 0; if (o.svc === 'pet' || o.svc === 'baby') return FWL.some(function (w) { return w.indexOf(o.svc + ':') === 0; }); return true; });
+    try { if (window.DS_WIDGET && DS_WIDGET.on() && !GSP) { var tw = todo[0]; DS_WIDGET.put('todo', { n: todo.length, t: tw ? String(tw.t || '').slice(0, 40) : '', sub: tw ? String(tw.sub || '').slice(0, 30) : '' }); } } catch (eT) {}   /* 위젯 「오늘 할 일」(2026-11-29) — 제목 · 짧은 설명 · 건수만 */
     /* 「오늘」 맨 위에서 고른 가족의 것만(2026-11-28 대표 「프로필별 정보를 줘야지」): 그 아이 · 반려동물 · 어르신의 할 일 · 그 서비스 안내 · 이름이 들어간 일정 */
     var FW = null; try { FW = window.DS_FAMILY && DS_FAMILY.who ? DS_FAMILY.who() : null; } catch (eF) { FW = null; }
     if (FW) todo = todo.filter(function (o) { return o.who === FW.key || (o.svc && o.svc === FW.svc && !o.who) || (FW.name && String(o.t || '').indexOf(FW.name) >= 0); });

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 가록 위젯 ① 바로 기록(작은, 모두) — 「직접 기록 · 말로 기록」 두 갈래(2026-11-29, 앱 아래 메뉴 ＋ 와 같음) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="12dp" android:background="@drawable/w_bg_paper">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:layout_width="18dp" android:layout_height="18dp" android:gravity="center" android:text="家" android:textSize="11sp" android:textStyle="bold" android:fontFamily="serif" android:textColor="#FFFFFFFF" android:background="@drawable/w_fill_seal"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="5dp" android:text="바로 기록" android:textSize="11sp" android:textStyle="bold" android:textColor="#FF6B6358"/>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/b_plus" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="8dp" android:orientation="horizontal" android:gravity="center" android:background="@drawable/w_fill_seal">
+        <ImageView android:layout_width="16dp" android:layout_height="16dp" android:src="@drawable/w_ic_pen"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="5dp" android:text="직접 기록" android:textSize="14sp" android:textStyle="bold" android:textColor="#FFFFFFFF"/>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/b_voice" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="8dp" android:orientation="horizontal" android:gravity="center" android:background="@drawable/w_sand">
+        <ImageView android:layout_width="16dp" android:layout_height="16dp" android:src="@drawable/w_ic_mic" android:tint="#FF1F1B16"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="5dp" android:text="말로 기록" android:textSize="14sp" android:textStyle="bold" android:textColor="#FF1F1B16"/>
+    </LinearLayout>
+</LinearLayout>

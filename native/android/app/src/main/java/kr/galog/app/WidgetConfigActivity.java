@@ -30,8 +30,8 @@ public class WidgetConfigActivity extends Activity {
         AppWidgetManager m = AppWidgetManager.getInstance(this);
         AppWidgetProviderInfo info = m.getAppWidgetInfo(id);
         final String kind = info == null ? "" : info.provider.getShortClassName();
-        final boolean quick = kind.endsWith("QuickWidget"), care = kind.endsWith("CareWidget");
-        pick = WidgetData.svc(this, id, quick ? "all" : care ? "1" : "ledger");
+        final boolean quick = kind.endsWith("QuickWidget"), care = kind.endsWith("CareWidget"), todo = kind.endsWith("TodoWidget"), spend = kind.endsWith("SpendWidget");
+        pick = WidgetData.svc(this, id, quick ? "all" : (care || spend) ? "1" : todo ? "todo" : "ledger");
 
         float dp = getResources().getDisplayMetrics().density;
         LinearLayout root = new LinearLayout(this);
@@ -39,18 +39,19 @@ public class WidgetConfigActivity extends Activity {
         root.setPadding((int) (22 * dp), (int) (28 * dp), (int) (22 * dp), (int) (22 * dp));
         root.setBackgroundColor(WidgetData.PAPER);
         TextView t = new TextView(this);
-        t.setText(quick ? "어느 기록을 바로 열까요?" : care ? "어느 돌봄 대상을 볼까요?" : "어느 서비스를 볼까요?");
+        t.setText(quick ? "어느 기록을 바로 열까요?" : care ? "어느 돌봄 대상을 볼까요?" : todo ? "오늘 할 일" : spend ? "어느 가계부를 볼까요?" : "어느 서비스를 볼까요?");
         t.setTextSize(19); t.setTypeface(Typeface.DEFAULT_BOLD); t.setTextColor(WidgetData.INK);
         root.addView(t);
 
         final org.json.JSONArray careL = care ? CareWidget.list(this) : null;
-        final String[] keys = care ? careKeys(careL) : quick ? new String[]{"all", "ledger", "pet", "baby"} : new String[]{"ledger", "pet", "baby"};
+        final org.json.JSONArray spL = spend ? SpendWidget.list(this) : null;
+        final String[] keys = todo ? new String[0] : spend ? careKeys(spL) : care ? careKeys(careL) : quick ? new String[]{"all", "ledger", "pet", "baby"} : new String[]{"ledger", "pet", "baby"};
         final Button[] bs = new Button[keys.length];
         for (int i = 0; i < keys.length; i++) {
             final String k = keys[i];
             Button btn = new Button(this);
             btn.setAllCaps(false);
-            btn.setText(care ? careLabel(careL, k) : "all".equals(k) ? "모두 (지출 · 산책 · 수유)" : WidgetData.name(k));
+            btn.setText(spend ? spLabel(spL, k) : care ? careLabel(careL, k) : "all".equals(k) ? "모두 (지출 · 산책 · 수유)" : WidgetData.name(k));
             btn.setTextSize(16);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (int) (52 * dp));
             lp.topMargin = (int) (10 * dp);
@@ -63,7 +64,7 @@ public class WidgetConfigActivity extends Activity {
 
         final CheckBox show = new CheckBox(this);
         if (!quick) {
-            show.setText("숫자 보이기 (홈 화면에서 다른 사람이 볼 수 있습니다)");
+            show.setText(todo ? "내용 보이기 (홈 화면에서 다른 사람이 볼 수 있습니다)" : "숫자 보이기 (홈 화면에서 다른 사람이 볼 수 있습니다)");
             show.setTextColor(WidgetData.INK);
             show.setChecked(WidgetData.show(this, id));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -83,6 +84,8 @@ public class WidgetConfigActivity extends Activity {
         done.setOnClickListener(x -> {
             WidgetData.setConf(this, id, pick, !quick && show.isChecked());
             if (care) CareWidget.draw(this, m, id);
+            else if (todo) TodoWidget.draw(this, m, id);
+            else if (spend) SpendWidget.draw(this, m, id);
             else if (quick) QuickWidget.draw(this, m, id);
             else if (kind.endsWith("TodayWidget")) TodayWidget.draw(this, m, id);
             else UpWidget.draw(this, m, id);
@@ -104,6 +107,11 @@ public class WidgetConfigActivity extends Activity {
     private static String careLabel(org.json.JSONArray L, String k) {
         org.json.JSONObject t = L == null ? null : L.optJSONObject(Integer.parseInt(k) - 1);
         return t == null ? "가록 앱의 「오늘」을 먼저 열어 주시길 바랍니다" : t.optString("name") + " · " + t.optString("kind");
+    }
+
+    private static String spLabel(org.json.JSONArray L, String k) {
+        org.json.JSONObject t = L == null ? null : L.optJSONObject(Integer.parseInt(k) - 1);
+        return t == null ? "가록 앱의 가계부를 먼저 열어 주시길 바랍니다" : t.optString("name", "나");
     }
 
     private void paint(Button[] bs, String[] keys, float dp) {

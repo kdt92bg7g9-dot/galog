@@ -120,7 +120,7 @@
     o.innerHTML = '<div class="gr-pk" role="menu" aria-label="기록하기" style="bottom:' + Math.round(innerHeight - r.top + 10) + 'px">'
       + '<button type="button" role="menuitem" data-k="type">' + PEN + '<span>직접 기록</span></button>'
       + '<button type="button" role="menuitem" data-k="voice">' + MIC + '<span>말로 기록</span></button></div>';
-    o.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-k]'); shut(); if (!b) return; if (b.getAttribute('data-k') === 'voice') { try { V.start(); } catch (x) {} } else plus(); });
+    o.style.cursor = 'pointer'; o.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-k]'); shut(); if (!b) return; if (b.getAttribute('data-k') === 'voice') { try { V.start(); } catch (x) {} } else plus(); });
     D.body.appendChild(o);
   }
   D.addEventListener('keydown', function (e) { if (e.key === 'Escape') shut(); });
@@ -131,7 +131,10 @@
     if (have) { if (have.nextElementSibling !== mid) bar.insertBefore(have, mid); return; }   /* 탭 단추가 늦게 붙는 화면(반려동물)에서도 늘 가운데(2026-11-29 대표 「왜 어디는 + 가 저렇게」) */
     var p = D.createElement('button'); p.type = 'button'; p.className = 'gr-plus'; p.setAttribute('aria-label', '기록하기'); p.setAttribute('data-no-report', '1');
     p.innerHTML = '<span aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>';
-    p.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); pick(p); });
+    /* 앱(휴대폰 화면)에서 + 가 눌리지 않던 것(2026-11-29 대표): 고정된 아래 메뉴 위로 튀어나온 둥근 단추는 손가락을 뗄 때(touchend) 바로 열고, 뒤따르는 click 은 한 번 걸러 냄 */
+    var tAt = 0;
+    p.addEventListener('touchend', function (e) { if (e.cancelable) e.preventDefault(); e.stopPropagation(); tAt = Date.now(); pick(p); }, { passive: false });
+    p.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); if (Date.now() - tAt < 700) return; pick(p); });
     bar.insertBefore(p, mid);
   }
   new MutationObserver(put).observe(D.documentElement, { childList: true, subtree: true });

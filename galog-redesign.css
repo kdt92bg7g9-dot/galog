@@ -465,3 +465,4 @@ html:not([data-qa-show]) #ds-qa-slot,html:not([data-qa-show]) form#ds-qa,html:no
 .gr-rank .t span b{flex:none}
 .gr-rank .t span>:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gr-rank .t i{margin-top:7px}
+.gr-plus{touch-action:manipulation;-webkit-tap-highlight-color:transparent;position:relative;z-index:3}.gr-plus *{pointer-events:none}

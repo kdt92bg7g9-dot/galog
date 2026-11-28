@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 가록 위젯 「이번 달 지출」(중간, 2026-11-29) — 앱 「나」 · 가족 지출 카드와 같은 모양. 처음에는 가림 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="12dp" android:background="@drawable/w_bg_paper">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:layout_width="18dp" android:layout_height="18dp" android:gravity="center" android:text="家" android:textSize="11sp" android:textStyle="bold" android:fontFamily="serif" android:textColor="#FFFFFFFF" android:background="@drawable/w_fill_seal"/>
+        <TextView android:id="@+id/s_name" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="5dp" android:textSize="11sp" android:textStyle="bold" android:maxLines="1" android:textColor="#FF6B6358"/>
+        <TextView android:id="@+id/s_cmp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="2dp" android:paddingBottom="2dp" android:background="@drawable/w_soft" android:textSize="10sp" android:textStyle="bold" android:maxLines="1" android:textColor="#FFB3261E"/>
+    </LinearLayout>
+    <TextView android:id="@+id/s_total" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textSize="22sp" android:textStyle="bold" android:maxLines="1" android:textColor="#FF1F1B16"/>
+    <LinearLayout android:id="@+id/s_bar" android:layout_width="match_parent" android:layout_height="7dp" android:layout_marginTop="5dp" android:orientation="horizontal" android:background="@drawable/w_sand"><ImageView android:id="@+id/s_b0" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:visibility="gone"/><ImageView android:id="@+id/s_b1" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="2dp" android:visibility="gone"/><ImageView android:id="@+id/s_b2" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="2dp" android:visibility="gone"/><ImageView android:id="@+id/s_b3" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="2dp" android:visibility="gone"/></LinearLayout>
+    <TextView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
+    <LinearLayout android:id="@+id/s_cells" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:padding="7dp" android:background="@drawable/w_sand">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="오늘" android:textSize="9.5sp" android:textColor="#FF6B6358"/>
+            <TextView android:id="@+id/s_c0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:textStyle="bold" android:maxLines="1" android:textColor="#FF1F1B16"/>
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="5dp" android:orientation="vertical" android:padding="7dp" android:background="@drawable/w_sand">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="수입" android:textSize="9.5sp" android:textColor="#FF6B6358"/>
+            <TextView android:id="@+id/s_c1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:textStyle="bold" android:maxLines="1" android:textColor="#FF1F1B16"/>
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="5dp" android:orientation="vertical" android:padding="7dp" android:background="@drawable/w_sand">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="남은 돈" android:textSize="9.5sp" android:textColor="#FF6B6358"/>
+            <TextView android:id="@+id/s_c2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:textStyle="bold" android:maxLines="1" android:textColor="#FF1F1B16"/>
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

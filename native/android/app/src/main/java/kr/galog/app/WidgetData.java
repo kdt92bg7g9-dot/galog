@@ -25,7 +25,7 @@ public final class WidgetData {
     private WidgetData() {}
 
     static final int INK = 0xFF1F1B16, MID = 0xFF6B6B6E, PAPER = 0xFFF9F6F1, SEAL = 0xFFA8432F;
-    static final int LEDGER = 0xFF6E58B8, PET = 0xFF1F7A64, BABY = 0xFF94506A, SENIOR = 0xFF5E7A4C;
+    static final int LEDGER = 0xFFA8432F, PET = 0xFF3C5A73, BABY = 0xFF8C4A5E, SENIOR = 0xFF5E7A4C, CAL = 0xFF3F4F86;   // 2026-11-29 새 위젯 — 앱과 같은 색
 
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences("galog_widget", Context.MODE_PRIVATE); }
 
@@ -52,6 +52,7 @@ public final class WidgetData {
         if (color == PET) return R.drawable.w_fill_pet;
         if (color == BABY) return R.drawable.w_fill_baby;
         if (color == SENIOR) return R.drawable.w_fill_senior;
+        if (color == CAL) return R.drawable.w_fill_cal;
         return R.drawable.w_fill_seal;
     }
     static String home(String svc) { return "pet".equals(svc) ? "pet" : "baby".equals(svc) ? "baby" : "senior".equals(svc) ? "senior" : "ledger"; }
@@ -59,11 +60,11 @@ public final class WidgetData {
     /** 기록 단추 3개: {열쇠, 이름, 그림, 색} */
     static Object[][] acts(String svc) {
         switch (svc) {
-            case "ledger": return new Object[][]{{"oneline", "한 줄 기록", R.drawable.w_ic_pen, SEAL}, {"expense", "지출 기록", R.drawable.w_ic_won, LEDGER}, {"income", "수입 기록", R.drawable.w_ic_in, LEDGER}};
+            case "ledger": return new Object[][]{{"plus", "직접 기록", R.drawable.w_ic_pen, SEAL}, {"expense", "지출 기록", R.drawable.w_ic_won, LEDGER}, {"income", "수입 기록", R.drawable.w_ic_in, LEDGER}};
             case "pet": return new Object[][]{{"walk", "산책 기록", R.drawable.w_ic_paw, PET}, {"food", "밥 기록", R.drawable.w_ic_bowl, PET}, {"poop", "대변 기록", R.drawable.w_ic_dot, PET}};
             case "baby": return new Object[][]{{"feed", "수유 기록", R.drawable.w_ic_bottle, BABY}, {"diaper", "기저귀", R.drawable.w_ic_drop, BABY}, {"sleep", "수면 기록", R.drawable.w_ic_moon, BABY}};
             case "senior": return new Object[][]{{"med", "복약 체크", R.drawable.w_ic_pill, SENIOR}, {"bp", "혈압 기록", R.drawable.w_ic_heart, SENIOR}, {"clinic", "병원 일정", R.drawable.w_ic_cal, SENIOR}};
-            default: return new Object[][]{{"expense", "지출 기록", R.drawable.w_ic_won, LEDGER}, {"walk", "산책 기록", R.drawable.w_ic_paw, PET}, {"feed", "수유 기록", R.drawable.w_ic_bottle, BABY}};
+            default: return new Object[][]{{"plus", "직접 기록", R.drawable.w_ic_pen, SEAL}, {"voice", "말로 기록", R.drawable.w_ic_mic, SEAL}, {"walk", "산책 기록", R.drawable.w_ic_paw, PET}};
         }
     }
 
@@ -74,6 +75,7 @@ public final class WidgetData {
         switch (key) {
             case "expense": return b + "/ledger/?add=expense";
             case "oneline": return b + "/ledger/?add=oneline";
+            case "plus": return b + "/ledger/?add=plus";   // 위젯 「직접 기록」(2026-11-29) — 앱 아래 메뉴 ＋ 와 같은 창
             case "voice": return b + "/ledger/?add=voice";
             case "income": return b + "/ledger/?add=income";
             case "give": return b + "/ledger/?go=give";
@@ -114,7 +116,7 @@ public final class WidgetData {
     /** 앱이 요약을 새로 남기면 모든 위젯을 다시 그림 */
     static void refreshAll(Context c) {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
-        for (Class<?> k : new Class<?>[]{CareWidget.class, QuickWidget.class, TodayWidget.class, UpWidget.class}) {
+        for (Class<?> k : new Class<?>[]{CareWidget.class, QuickWidget.class, TodayWidget.class, UpWidget.class, TodoWidget.class, SpendWidget.class}) {
             int[] ids = m.getAppWidgetIds(new ComponentName(c, k));
             if (ids == null || ids.length == 0) continue;
             Intent i = new Intent(AppWidgetManager.ACTION_APPWIDGET_UPDATE, null, c, k);

@@ -1,3 +1,9 @@
+## v3.54.26 — Fixes for the + button, adding profiles and the help window (2026-11-29)
+
+- Fixed the + button in the bottom menu not responding in the phone app.
+- Choosing a pet or child under "Who do you care for?" now opens the new profile window right away.
+- Fixed the help window being cut off at the top. Removed the "Register as asset" button from family budgets.
+
 ## v3.54.25 — Steadier saving across devices, family spending card position (2026-11-29)
 
 - With the same account open on several devices, pet record changes made on one are no longer overwritten by older content from another.

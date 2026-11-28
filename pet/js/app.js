@@ -563,7 +563,9 @@ function petWidgetSnap() {
   const up = [];
   (S.vax || []).forEach(v => { try { const st = vaxStatus(v); if (st.days <= 60) up.push({ dd: st.days, t: (S.pet.name ? S.pet.name + ' ' : '') + v.name + ' 접종', go: 'pet' }); } catch (e) {} });
   up.sort((a, b) => a.dd - b.dd);
-  DS_WIDGET.put('pet', { name: S.pet.name || '', meal, walk, poop, up: up.slice(0, 3) });
+  const walkMin = Math.round((S.walks || []).filter(w => today(w.start || w.ts)).reduce((t, w) => t + (+w.durationMin || 0), 0));
+  const n = ['logs', 'walks', 'poops', 'pees', 'waters', 'weights', 'grooms', 'medLogs'].reduce((t, k) => t + (S[k] || []).filter(x => today(x.ts || x.start || x.date)).length, 0);
+  DS_WIDGET.put('pet', { name: S.pet.name || '', id: S.activePetId || '', meal, walk, poop, walkMin, n, up: up.slice(0, 3) });
 }
 function render() {
   try { ensurePets(); } catch (e) {}
@@ -3743,6 +3745,7 @@ function startSession(acc) {
   const qEnd = q.get('walk') === 'end' ? 'walk-stop' : q.get('act') === 'end' ? 'act-stop' : '';
   if (qEnd) { try { history.replaceState(null, '', location.pathname); } catch (e) {} if ((qEnd === 'walk-stop' && S.walkActive) || (qEnd === 'act-stop' && S.actActive)) { actTab = qEnd === 'walk-stop' ? 'walk' : 'out'; S.route = 'activity'; setTimeout(() => { render(); setTimeout(() => { const b = document.querySelector('[data-act="' + qEnd + '"]'); if (b) b.click(); }, 200); }, 300); } }
   const qAdd = q.get('add');
+  if (qAdd === 'pet') { try { history.replaceState(null, '', location.pathname); } catch (e) {} setTimeout(() => { try { petAddForm(); } catch (e) {} }, 400); }   /* 「누구를 돌보시나요? › 반려동물」 = 새 프로필 만들기(2026-11-29 대표 「프로필 생성이 불가」 — 화면만 열리던 것) */
   if ((qAdd === 'food' || qAdd === 'poop' || qAdd === 'visit') && hasPet) {   /* visit: 「오늘」 가족 건강 수첩 「+ 일정 추가」에서 고른 아이의 병원 기록 창(2026-11-28) */
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
     setTimeout(() => { if (qAdd === 'food') logSheet(); else if (qAdd === 'visit') visitModal(); else { const b = document.createElement('button'); b.setAttribute('data-act', 'h-poop-add'); b.hidden = true; document.body.appendChild(b); b.click(); b.remove(); } }, 400);
