@@ -1603,5 +1603,6 @@
  "반려동물 · 태아 · 영유아 화면을 이 기기에서 한 번 열면 목록에 나타납니다.": "Open the Pets or Baby screen on this device once and they appear in the list.",
  "한 해 동안 남긴 가계부 · 반려동물 · 태아 · 영유아 · 계획 기록을 한 장으로 모아 보고, 금액 · 이름 없이 횟수만 담은 그림으로 남깁니다.": "Gather a year of ledger, pet, baby and plan records on one page, and keep it as an image with counts only — no amounts or names.",
  "그림은 이 기기에서 만들고 서버로 보내지 않습니다. 육아 숫자는 이 기기에 있는 태아 · 영유아 기록으로 셉니다.": "The image is made on this device and not sent to the server. Baby numbers come from the baby records on this device.",
- "이 정보는 이 기기에만 저장하며 계정에는 저장하지 않습니다.": "This information is stored on this device only and is not saved to your account."
+ "이 정보는 이 기기에만 저장하며 계정에는 저장하지 않습니다.": "This information is stored on this device only and is not saved to your account.",
+ "확인 항목을 체크하고 「올리기」를 누릅니다. 글이나 「말풍선」에서 @를 치거나 「가족 부르기」를 눌러 가족을 고르면 그 가족에게 알림이 갑니다. 「말풍선」으로 이야기를 나누고, 나(또는 내 가족)가 나온 글은 「가리기」로 가립니다.": "Check the confirmation items and tap “Post”. Type @ in a post or comment, or tap “Mention family”, to pick a family member—they get a notification. Use “Comments” to talk, and “Hide” any post that shows you (or your family)."
 }

@@ -1,3 +1,7 @@
+## v3.54.39 — Mention family in Family stories (2026-11-29)
+
+- In a Family story post or comment, type @ or tap “Mention family” to pick someone in the story. They get a notification.
+
 ## v3.54.38 — Family story photos not showing (2026-11-29)
 
 - Fixed photos in family stories appearing as blank tiles. Your photos were stored safely; the screen was failing to load them.

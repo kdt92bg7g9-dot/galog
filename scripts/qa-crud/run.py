@@ -1935,7 +1935,50 @@ def freeze(pg):
     p3.close()
 
 
-RUN = {'lost': lost, 'freeze': freeze, 'tour1': tour1, 'gs_main': gs_main, 'gs_first': gs_first, 'notes': notes, 'who': who, 'qacard': qacard, 'lastval': lastval, 'voice': voice, 'shots': shots, 'conds': conds, 'famhall': famhall, 'stores': stores, 'langfl': langfl, 'homeprof': homeprof, 'pickbar': pickbar, 'ledger': ledger, 'senior': senior, 'senior_sc': senior_sc, 'baby_sc': baby_sc, 'senior_split': senior_split, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'ledger_thing': ledger_thing, 'ledger_recall': ledger_recall, 'care_next': care_next, 'baby_last': baby_last, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'pet_gpsask': pet_gpsask, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget, 'devcal': devcal, 'family': family, 'baby_std': baby_std, 'care_first': care_first, 'care_pick': care_pick, 'parent': parent, 'parent_sync': parent_sync, 'care_center': care_center, 'livebar': livebar}
+def fam_at(pg):
+    # 가족 이야기 @부르기(2026-11-29 대표 「@ 이렇게 멘션 · 상대방한테 알림」): @ → 들어온 가족 목록 → 고르면 「@이름 」 → 올리면 부른 사람만 서버로(알림은 sql/1267) · 말풍선도 · 새 함수가 없는 서버면 예전 함수로
+    S = 'fam_at'
+    def setup(nofn):
+        pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(800)
+        pg.evaluate("(n) => { localStorage.setItem('qa.fam', '1'); if (n) localStorage.setItem('qa.fam.nofn', '1'); else localStorage.removeItem('qa.fam.nofn'); }", nofn)
+        pg.goto('https://galog.kr/ledger/?go=glance', wait_until='commit'); pg.wait_for_timeout(5500); clean(pg)
+        glw(pg, 'fam')
+        pg.evaluate("() => document.querySelector('#fam-hall [data-fh-new]').click()"); pg.wait_for_timeout(300)
+        pg.fill('#fhNew', '(예시) 우리 집'); pg.evaluate("() => { document.querySelectorAll('[data-fh-c]').forEach(x => x.checked = true); document.querySelector('[data-fh-ok]').click(); }"); pg.wait_for_timeout(1200)
+        pg.evaluate("() => document.querySelector('[data-fh-invite]').click()"); pg.wait_for_timeout(800)
+        pg.evaluate("() => { var m = window.__FAM.FR[0].mem[1]; m.status = 'active'; m.name = '(예시) 엄마'; m.id = 'u-mom'; }")
+        pg.evaluate("() => document.querySelector('[data-fh-back]').click()"); pg.wait_for_timeout(300)
+        pg.evaluate("() => { var b = document.createElement('button'); b.setAttribute('data-fh-open', '1'); document.body.appendChild(b); b.click(); b.remove(); }"); pg.wait_for_timeout(1500)
+        pg.evaluate("() => document.querySelector('#fh .fh-sbox').click()"); pg.wait_for_timeout(400)
+    setup(False)
+    ok(S, '글쓰기에 「@ 가족 부르기」 단추', pg.evaluate("() => !!document.querySelector('#fh [data-fh-at]')"))
+    pg.fill('#fhBody', '(예시) 오늘 산책 다녀왔습니다 '); pg.evaluate("() => document.querySelector('#fh [data-fh-at]').click()"); pg.wait_for_timeout(300)
+    ok(S, '@ → 들어온 가족 목록(나는 빠짐)', pg.evaluate("() => { var b = document.querySelectorAll('#fh-atp [data-fh-atp]'); return b.length === 1 && /엄마/.test(b[0].textContent); }"))
+    pg.screenshot(path='/tmp/fam_at.png')
+    pg.dispatch_event('#fh-atp [data-fh-atp]', 'pointerdown'); pg.wait_for_timeout(300)
+    ok(S, '고르면 「@이름 」이 들어가고 목록 닫힘', pg.evaluate("() => /@\\(예시\\) 엄마 $/.test(document.getElementById('fhBody').value) && !document.getElementById('fh-atp')"))
+    pg.type('#fhBody', '같이 가요'); pg.wait_for_timeout(200)
+    pg.evaluate("() => document.querySelector('#fh .fh-foot [data-fh-post]').click()"); pg.wait_for_timeout(1500)
+    ok(S, '올리면 부른 사람만 서버로', pg.evaluate("() => JSON.stringify(window.__MEN || []) === JSON.stringify([['post', ['u-mom']]])"), pg.evaluate("() => JSON.stringify(window.__MEN || null)"))
+    ok(S, '글 속 @이름 강조', pg.evaluate("() => { var b = document.querySelector('.fh-txt .fh-at'); return !!b && /엄마/.test(b.textContent); }"))
+    pg.evaluate("() => document.querySelector('[data-fh-cm]').click()"); pg.wait_for_timeout(600)
+    ok(S, '말풍선 칸 안내 「@로 가족 부르기」', pg.evaluate("() => /@로 가족 부르기/.test(document.querySelector('[data-fh-cform] input').placeholder)"))
+    pg.type('[data-fh-cform] input', '@'); pg.wait_for_timeout(300)
+    ok(S, '말풍선에서도 @ → 목록', pg.evaluate("() => document.querySelectorAll('#fh-atp [data-fh-atp]').length === 1"))
+    pg.dispatch_event('#fh-atp [data-fh-atp]', 'pointerdown'); pg.wait_for_timeout(200)
+    pg.type('[data-fh-cform] input', '확인 부탁드립니다'); pg.press('[data-fh-cform] input', 'Enter'); pg.wait_for_timeout(1500)
+    ok(S, '말풍선 부르기도 서버로 · 강조', pg.evaluate("() => (window.__MEN || []).some(function (x) { return x[0] === 'cmt' && x[1][0] === 'u-mom'; }) && !!document.querySelector('.fh-bub .fh-at')"), pg.evaluate("() => JSON.stringify(window.__MEN || null)"))
+    pg.evaluate("() => { document.querySelector('#fh .fh-sbox') && document.querySelector('#fh .fh-sbox').click(); }"); pg.wait_for_timeout(300)
+    pg.fill('#fhBody', '@없는사람 안녕하세요'); pg.wait_for_timeout(300)
+    ok(S, '없는 이름엔 목록 안 뜸', pg.evaluate("() => !document.getElementById('fh-atp')"))
+    # 새 함수가 아직 없는 서버(운영 SQL 실행 전) → 예전 함수로 그대로 올라감
+    setup(True)
+    pg.fill('#fhBody', '@(예시) 엄마 예전 서버에서도 올라갑니다'); pg.wait_for_timeout(200)
+    pg.evaluate("() => document.querySelector('#fh .fh-foot [data-fh-post]').click()"); pg.wait_for_timeout(1500)
+    ok(S, '새 함수 없으면 예전 함수로 올림(오류 없음)', pg.evaluate("() => window.__FAM.FP().length === 1 && !(window.__MEN || []).length"))
+    pg.evaluate("() => localStorage.removeItem('qa.fam.nofn')")
+
+RUN = {'fam_at': fam_at, 'lost': lost, 'freeze': freeze, 'tour1': tour1, 'gs_main': gs_main, 'gs_first': gs_first, 'notes': notes, 'who': who, 'qacard': qacard, 'lastval': lastval, 'voice': voice, 'shots': shots, 'conds': conds, 'famhall': famhall, 'stores': stores, 'langfl': langfl, 'homeprof': homeprof, 'pickbar': pickbar, 'ledger': ledger, 'senior': senior, 'senior_sc': senior_sc, 'baby_sc': baby_sc, 'senior_split': senior_split, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'ledger_thing': ledger_thing, 'ledger_recall': ledger_recall, 'care_next': care_next, 'baby_last': baby_last, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'pet_gpsask': pet_gpsask, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget, 'devcal': devcal, 'family': family, 'baby_std': baby_std, 'care_first': care_first, 'care_pick': care_pick, 'parent': parent, 'parent_sync': parent_sync, 'care_center': care_center, 'livebar': livebar}
 
 GS_OFF = "\ntry { localStorage.setItem('ds.gs.off', '1'); } catch (e) {}"   # 예전 단계는 새 틀(galog-shell.js)을 끄고 기능 · 저장만 봄 — 새 틀은 gs_* 단계가 봄
 FX_INIT = "\ntry { localStorage.setItem('ds.fx.v1', JSON.stringify({ cur: 'CHF', skip: 1 })); localStorage.setItem('ds.fx.rates.v1', JSON.stringify({ krw: { CHF: 1600 }, date: '2026-11-24', at: Date.now() })); } catch (e) {}"

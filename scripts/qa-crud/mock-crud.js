@@ -76,6 +76,10 @@ ds_link_invite_create:'tok-demo',ds_proj_members_list:{me:'owner',owner:'(예시
     RPC.ds_fam_post_del = function (a) { var p = FP.filter(function (x) { return x.id === a.p_post; })[0]; FP = FP.filter(function (x) { return x.id !== a.p_post; }); return p ? p.photos : []; };
     RPC.ds_fam_comments = function (a) { return FC.filter(function (c) { return c.post === a.p_post; }); };
     RPC.ds_fam_comment_add = function (a) { FC.push({ id: fid('c'), post: a.p_post, body: a.p_body, at: new Date().toISOString(), author: '(예시) 나', mine: true, can_del: true }); return 'c'; };
+    /* @부르기(sql/1267): 부른 사람을 __MEN 에 남김 · qa.fam.nofn 이면 새 함수가 아직 없는 서버처럼 */
+    var NOFN = localStorage.getItem('qa.fam.nofn') === '1', men = function (k, a) { (window.__MEN = window.__MEN || []).push([k, (a.p_mentions || []).slice()]); };
+    RPC.ds_fam_post_add3 = function (a) { if (NOFN) throw Error('PGRST202 Could not find the function'); men('post', a); return RPC.ds_fam_post_add2(a); };
+    RPC.ds_fam_comment_add2 = function (a) { if (NOFN) throw Error('PGRST202 Could not find the function'); men('cmt', a); return RPC.ds_fam_comment_add(a); };
     RPC.ds_fam_comment_del = function (a) { FC = FC.filter(function (c) { return c.id !== a.p_comment; }); return null; };
     RPC.ds_fam_room_photos = function () { return []; }; RPC.ds_fam_room_delete = function (a) { FR = FR.filter(function (x) { return x.id !== a.p_room; }); return []; };
     window.__FAM = { FR: FR, FP: function () { return FP; }, add: function (p) { FP.push(p); }, sens: function () { return SENS; } }; } } catch (e) {}

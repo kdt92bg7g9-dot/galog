@@ -18,6 +18,16 @@
   function err(e) { var m = String((e && (e.message || e)) || ''); var k = Object.keys(ERR).filter(function (x) { return m.indexOf(x) >= 0; })[0]; return k ? ERR[k] : '잠시 뒤 다시 해 주시길 바랍니다.'; }
   function ini(n) { var m = /[가-힣A-Za-z0-9]/.exec(String(n || '').replace(/^\(예시\)\s*/, '')); return m ? m[0] : '가'; }
   function room() { return (FH.rooms || []).filter(function (r) { return r.id === FH.cur; })[0] || null; }
+  /* @부르기(2026-11-29 대표 「가족 이야기에 @ 이렇게 멘션할 수 있게 · 상대방한테 알림 가게」) — 같은 가족 이야기에 들어온 가족만 부르고, 알림은 서버(sql/1267)가 보냄 */
+  function mates() { var R = room(); return ((R && R.members) || []).filter(function (m) { return m.status === 'active' && !m.me && m.name; }); }
+  function mentionIds(t) { t = String(t || ''); return mates().filter(function (m) { return t.indexOf('@' + m.name) >= 0; }).map(function (m) { return m.id; }).slice(0, 10); }
+  function atx(s) {   /* 글 · 말풍선 속 「@이름」을 강조(들어온 가족 이름만) */
+    var h = esc(s), R = room(), keep = [];
+    ((R && R.members) || []).filter(function (m) { return m.name; }).map(function (m) { return m.name; }).sort(function (a, b) { return b.length - a.length; }).forEach(function (n) {
+      var k = '@' + esc(n); if (h.indexOf(k) < 0) return; h = h.split(k).join('\u0001' + keep.length + '\u0002'); keep.push('<b class="fh-at">' + k + '</b>'); });
+    return h.replace(/\u0001(\d+)\u0002/g, function (_, i) { return keep[+i]; });
+  }
+  function noFn(e) { return /PGRST202|42883|Could not find the function|does not exist/i.test(((e && e.code) || '') + ' ' + ((e && e.message) || '')); }
   /* 가족마다 가족 이야기 하나(2026-11-29 대표 「가족당 별도로 · 속해 있는 가족 것으로」): 가계부 가족 공간 번호 → 가족 이야기 번호를 이 기기에 기억.
      처음에는 이름이 같은 가족 이야기를 찾아 잇고, 없으면 그 가족 이름을 미리 채운 「시작하기」 한 번(동의가 필요해 저절로 만들지는 않음) */
   function spMap(v) { try { if (v) localStorage.setItem('ds.fh.sp', JSON.stringify(v)); return JSON.parse(localStorage.getItem('ds.fh.sp') || '{}') || {}; } catch (e) { return {}; } }
@@ -227,7 +237,7 @@
     var top = topBar('새 글', '<button type="button" class="fh-x" data-fh-back="1" aria-label="뒤로">‹</button>', '');
     var att = (D.card ? '<div class="fh-att">' + rcard(D.card, false) + '<button type="button" class="fh-attx" data-fh-uncard="1" aria-label="기록 빼기">✕</button></div>' : '')
       + '<div class="fh-thumbs">' + D.files.map(function (f, i) { return '<span><img src="' + esc(f.url) + '" alt=""><button type="button" data-fh-unpick="' + i + '" aria-label="사진 빼기">✕</button></span>'; }).join('') + '</div>';
-    var tools = '<div class="fh-tools"><label>' + ic('camera', 20) + '<span>사진 ' + D.files.length + '/6</span><input type="file" id="fhFile" accept="image/*" multiple hidden></label><button type="button" data-fh-pick="1">' + ic('note', 20) + '<span>' + (D.card ? '기록 바꾸기' : '기록 불러오기') + '</span></button></div>';
+    var tools = '<div class="fh-tools"><label>' + ic('camera', 20) + '<span>사진 ' + D.files.length + '/6</span><input type="file" id="fhFile" accept="image/*" multiple hidden></label><button type="button" data-fh-pick="1">' + ic('note', 20) + '<span>' + (D.card ? '기록 바꾸기' : '기록 불러오기') + '</span></button>' + (mates().length ? '<button type="button" data-fh-at="1"><b class="fh-atb" aria-hidden="true">@</b><span>가족 부르기</span></button>' : '') + '</div>';
     var chips = '<div class="fh-lab">분류</div><div class="fh-chips">' + Object.keys(SVC).map(function (k) { return '<button type="button" data-fh-svc="' + k + '" style="--c:' + SVC[k][1] + '"' + (D.svc === k ? ' class="on"' : '') + '>' + SVC[k][0] + '</button>'; }).join('') + '</div>';
     var ck = '';
     if (N.photo) ck += '<label class="fh-ck"><input type="checkbox" data-fh-k="photo"' + (C.photo ? ' checked' : '') + '> 사진에 다른 분이 나오면 그분(만 14세 미만 아동은 보호자)의 동의를 받았습니다.</label>';
@@ -265,13 +275,13 @@
     var cm = '';
     if (open) {
       var L = open.list || [];
-      cm = '<div class="fh-cm">' + (open.loading ? '<span class="sub">불러오는 중입니다</span>' : L.map(function (c) { return '<div class="fh-bub' + (c.mine ? ' me' : '') + '"><small>' + esc(c.author) + ' · ' + ago(c.at) + '</small><p>' + esc(c.body) + '</p>' + (c.can_del ? '<button type="button" data-fh-cdel="' + esc(c.id) + '" data-fh-cp="' + esc(p.id) + '">지우기</button>' : '') + '</div>'; }).join('') || '<span class="sub">첫 말풍선을 남겨 보시길 바랍니다.</span>')
-        + '<form class="fh-cin" data-fh-cform="' + esc(p.id) + '"><input maxlength="500" placeholder="말풍선 남기기" aria-label="말풍선 남기기"><button type="submit">남기기</button></form></div>';
+      cm = '<div class="fh-cm">' + (open.loading ? '<span class="sub">불러오는 중입니다</span>' : L.map(function (c) { return '<div class="fh-bub' + (c.mine ? ' me' : '') + '"><small>' + esc(c.author) + ' · ' + ago(c.at) + '</small><p>' + atx(c.body) + '</p>' + (c.can_del ? '<button type="button" data-fh-cdel="' + esc(c.id) + '" data-fh-cp="' + esc(p.id) + '">지우기</button>' : '') + '</div>'; }).join('') || '<span class="sub">첫 말풍선을 남겨 보시길 바랍니다.</span>')
+        + '<form class="fh-cin" data-fh-cform="' + esc(p.id) + '"><input maxlength="500" placeholder="' + (mates().length ? '말풍선 남기기 · @로 가족 부르기' : '말풍선 남기기') + '" aria-label="말풍선 남기기"><button type="submit">남기기</button></form></div>';
     }
     var hid = p.hidden ? '<div class="fh-hid"><b>가려진 글입니다</b><span>' + esc(p.hidden_by || '가족') + '님이 「' + esc(HR[p.hide_reason] || HR.etc) + '」 이유로 가렸습니다. 지금은 쓴 분 · 만든 분 · 가린 분에게만 보입니다.</span>' + (p.can_unhide ? '<button type="button" data-fh-unhide="' + esc(p.id) + '">다시 보이기</button>' : '') + '</div>' : '';
     var menu = FH.hm === p.id ? '<div class="fh-hm"><b>이 글을 가리는 이유</b>' + Object.keys(HR).map(function (k) { return '<button type="button" data-fh-hide="' + esc(p.id) + '" data-r="' + k + '">' + HR[k] + '</button>'; }).join('') + '<span class="fh-note">가리면 쓴 분 · 만든 분에게 알림이 가고, 다른 가족에게는 바로 보이지 않습니다.</span></div>' : '';
     return '<article class="card fh-post' + (p.hidden ? ' is-hid' : '') + '" data-pid="' + esc(p.id) + '"><div class="fh-ph-h"><i class="fh-av" style="--c:' + SVC[p.svc][1] + '">' + esc(ini(p.author)) + '</i><span><b>' + esc(p.author || '가족') + '</b><small>' + ago(p.at) + (p.edited ? ' · 수정됨' : '') + '</small></span>' + (p.svc !== 'all' ? '<em style="--c:' + SVC[p.svc][1] + '">' + SVC[p.svc][0] + '</em>' : '') + '</div>'
-      + hid + (p.body ? '<p class="fh-txt">' + esc(p.body) + '</p>' : '') + rcard(p.card, p.mine) + grid
+      + hid + (p.body ? '<p class="fh-txt">' + atx(p.body) + '</p>' : '') + rcard(p.card, p.mine) + grid
       + '<div class="fh-acts"><button type="button" data-fh-cm="' + esc(p.id) + '"' + (open ? ' class="on"' : '') + '>' + ic('chat', 16) + '말풍선 ' + (p.comments || 0) + '</button>' + (p.mine ? '<button type="button" data-fh-edit="' + esc(p.id) + '">수정</button>' : '') + (p.can_del ? '<button type="button" data-fh-pdel="' + esc(p.id) + '">지우기</button>' : '') + (!p.mine && !p.hidden ? '<button type="button" data-fh-hmenu="' + esc(p.id) + '">가리기</button>' : '') + '</div>' + menu + cm + '</article>';
   }
   async function paintSet(w, top) {
@@ -316,6 +326,32 @@
   function uid() { try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^sb-.*-auth-token$/.test(k)) { var v = JSON.parse(localStorage.getItem(k) || 'null'), u = v && (v.user || (v.currentSession && v.currentSession.user)); if (u && u.id) return u.id; } } } catch (e) {} return ''; }
   async function loadMe() { var c = sb(); if (!c || !FH.cur) return; try { var r = await c.rpc('ds_fam_me', { p_room: FH.cur }); if (!r.error) FH.sens = !!(r.data && r.data.sens); } catch (e) {} }
   function keep() { var ta = document.getElementById('fhBody'); if (ta) FH.draft.body = ta.value; }
+
+  /* @ 고르기 창 — 입력 칸에서 「@」를 치면 들어온 가족 목록, 누르면 「@이름 」을 넣음(누르기 전까지 아무것도 보내지 않음) */
+  function atField(el) { return el && el.closest && el.closest('#fh, #fh-line') && (el.id === 'fhBody' || (el.closest('.fh-cin') && /^(INPUT|TEXTAREA)$/.test(el.tagName))); }
+  function atClose() { var x = document.getElementById('fh-atp'); if (x) x.remove(); }
+  function atPop(el) {
+    var v = el.value, pos = el.selectionStart == null ? v.length : el.selectionStart, m = /(^|\s)@([^\s@]{0,20})$/.exec(v.slice(0, pos));
+    var L = m ? mates().filter(function (p) { return !m[2] || p.name.toLowerCase().indexOf(m[2].toLowerCase()) >= 0; }).slice(0, 6) : [];
+    if (!L.length) return atClose();
+    var x = document.getElementById('fh-atp'); if (!x) { x = document.createElement('div'); x.id = 'fh-atp'; x.setAttribute('role', 'listbox'); x.setAttribute('aria-label', '부를 가족 고르기'); document.body.appendChild(x); }
+    x._el = el; x._q = m[2].length;
+    x.innerHTML = '<small>부를 가족</small>' + L.map(function (p) { return '<button type="button" role="option" data-fh-atp="' + esc(p.id) + '"><i>' + esc(ini(p.name)) + '</i><b>' + esc(p.name) + '</b></button>'; }).join('');
+    var r = el.getBoundingClientRect(), w = Math.min(Math.max(r.width, 200), 320), h = x.offsetHeight, vh = window.innerHeight;
+    x.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + 'px'; x.style.width = w + 'px';
+    x.style.top = (r.top - h - 6 > 8 ? r.top - h - 6 : Math.min(r.bottom + 6, vh - h - 8)) + 'px';
+  }
+  document.addEventListener('input', function (e) { if (atField(e.target)) atPop(e.target); }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.getElementById('fh-atp')) { e.stopPropagation(); atClose(); } }, true);
+  document.addEventListener('focusout', function (e) { if (atField(e.target)) setTimeout(function () { var x = document.getElementById('fh-atp'); if (x && !x.contains(document.activeElement) && document.activeElement !== x._el) atClose(); }, 150); }, true);
+  window.addEventListener('scroll', function () { var x = document.getElementById('fh-atp'); if (x && x._el) atPop(x._el); }, true);
+  document.addEventListener('pointerdown', function (e) {
+    var b = e.target.closest && e.target.closest('[data-fh-atp]'); if (!b) return; e.preventDefault();
+    var x = document.getElementById('fh-atp'), el = x && x._el, p = mates().filter(function (q) { return q.id === b.getAttribute('data-fh-atp'); })[0]; if (!el || !p) return atClose();
+    var v = el.value, pos = el.selectionStart == null ? v.length : el.selectionStart, st = pos - x._q - 1, ins = '@' + p.name + ' ';
+    el.value = v.slice(0, st) + ins + v.slice(pos); var np = st + ins.length; el.focus(); try { el.setSelectionRange(np, np); } catch (e1) {}
+    if (el.id === 'fhBody') keep(); atClose();
+  }, true);
   async function doPost(btn) {
     keep(); var c = sb(), D = FH.draft, N = needs(), C = FH.ck || {};
     if (!D.body.trim() && !D.files.length && !D.card) return toast('글 · 사진 · 기록 가운데 하나를 넣어 주시길 바랍니다.');
@@ -337,9 +373,12 @@
       for (var i = 0; i < D.files.length; i += 3) { var got = await Promise.all(D.files.slice(i, i + 3).map(one)); order = order.concat(got); }
       paths = order.concat(paths.filter(function (x) { return order.indexOf(x) < 0; }));
       var card = D.card ? { svc: D.card.svc, k: D.card.k, name: String(D.card.name || '').slice(0, 30), title: D.card.title, d: D.card.d, nums: D.card.nums, lines: D.card.lines, href: D.card.href, health: !!D.card.health } : null;
-      var r = await c.rpc('ds_fam_post_add2', { p_room: FH.cur, p_svc: D.svc, p_body: D.body, p_photos: order, p_card: card, p_flags: flags }); if (r.error) throw r.error;
+      var at = mentionIds(D.body), a2 = { p_room: FH.cur, p_svc: D.svc, p_body: D.body, p_photos: order, p_card: card, p_flags: flags }, r = null;
+      if (at.length) r = await c.rpc('ds_fam_post_add3', Object.assign({ p_mentions: at }, a2));
+      if (!r || (r.error && noFn(r.error))) { if (r) at = []; r = await c.rpc('ds_fam_post_add2', a2); }
+      if (r.error) throw r.error;
       D.files.forEach(function (f) { try { URL.revokeObjectURL(f.url); } catch (e) {} }); FH.draft = { body: '', svc: 'all', files: [], card: null }; FH.ck = {};
-      FH.view = 'feed'; await loadPosts(); paint(); paintCard(); toast('올렸습니다. 가족에게 알림이 갑니다');
+      FH.view = 'feed'; await loadPosts(); paint(); paintCard(); toast(at.length ? '올렸습니다. 부른 가족에게 알림이 갑니다' : '올렸습니다. 가족에게 알림이 갑니다');
     } catch (e) {
       if (paths.length) try { await c.storage.from('fam-board').remove(withT(paths)); } catch (e2) {}
       btn.disabled = false; btn.innerHTML = '<span>올리기</span>'; toast(err(e));
@@ -357,11 +396,12 @@
     else { D.card = it.card; if (D.svc === 'all') D.svc = it.card.svc; }
     FH.view = 'write'; paint();
   }
-  async function act(fn, args, done) { var c = sb(); try { var r = await c.rpc(fn, args); if (r.error) throw r.error; if (done) await done(r.data); } catch (e) { toast(err(e)); } }
+  async function act(fn, args, done, fb) { var c = sb(); try { var r = await c.rpc(fn, args); if (r.error && fb && noFn(r.error)) r = await c.rpc(fb[0], fb[1]); if (r.error) throw r.error; if (done) await done(r.data); } catch (e) { toast(err(e)); } }
 
   document.addEventListener('click', function (e) {
-    var t = e.target.closest && e.target.closest('[data-fh-link],[data-fh-open],[data-fh-write],[data-fh-new],[data-fh-join],[data-fh-close],[data-fh-set],[data-fh-back],[data-fh-room],[data-fh-svc],[data-fh-f],[data-fh-post],[data-fh-unpick],[data-fh-cm],[data-fh-pdel],[data-fh-cdel],[data-fh-edit],[data-fh-zoom],[data-fh-ok],[data-fh-invite],[data-fh-kick],[data-fh-rename],[data-fh-leave],[data-fh-rdel],[data-fh-back2],[data-fh-pick],[data-fh-take],[data-fh-sug],[data-fh-uncard],[data-fh-sensgo],[data-fh-sensok],[data-fh-sensoff],[data-fh-hmenu],[data-fh-hide],[data-fh-unhide]');
+    var t = e.target.closest && e.target.closest('[data-fh-at],[data-fh-link],[data-fh-open],[data-fh-write],[data-fh-new],[data-fh-join],[data-fh-close],[data-fh-set],[data-fh-back],[data-fh-room],[data-fh-svc],[data-fh-f],[data-fh-post],[data-fh-unpick],[data-fh-cm],[data-fh-pdel],[data-fh-cdel],[data-fh-edit],[data-fh-zoom],[data-fh-ok],[data-fh-invite],[data-fh-kick],[data-fh-rename],[data-fh-leave],[data-fh-rdel],[data-fh-back2],[data-fh-pick],[data-fh-take],[data-fh-sug],[data-fh-uncard],[data-fh-sensgo],[data-fh-sensok],[data-fh-sensoff],[data-fh-hmenu],[data-fh-hide],[data-fh-unhide]');
     if (!t) return; var g = function (a) { return t.getAttribute(a); };
+    if (t.hasAttribute('data-fh-at')) { var ab = document.getElementById('fhBody'); if (!ab) return; var ps = ab.selectionStart == null ? ab.value.length : ab.selectionStart, pre = ab.value.slice(0, ps); ab.value = pre + (pre && !/\s$/.test(pre) ? ' @' : '@') + ab.value.slice(ps); var np = ab.value.length - (ab.value.length - ps) + (pre && !/\s$/.test(pre) ? 2 : 1); ab.focus(); try { ab.setSelectionRange(np, np); } catch (e1) {} keep(); atPop(ab); return; }
     if (t.hasAttribute('data-fh-link')) { if (FH.sp) { var ML = spMap(); ML[FH.sp.id] = g('data-fh-link'); spMap(ML); pickSp(); paintLine(); } return; }
     if (t.hasAttribute('data-fh-open')) { e.preventDefault(); FH.view = 'feed'; paint(); load(true); return; }
     if (t.hasAttribute('data-fh-write')) { e.preventDefault(); var wm = g('data-fh-write'); if (!document.getElementById('fh') || !room()) { FH.view = 'feed'; paint(); load(true); if (!room()) return; } startWrite(wm === '1' ? 'text' : wm); return; }
@@ -415,7 +455,8 @@
     var f = e.target; if (!f || !f.closest || !f.closest('#fh')) return; e.preventDefault();
     var pid = f.getAttribute('data-fh-cform'), ep = f.getAttribute('data-fh-eform');
     if (pid) { var inp = f.querySelector('input'), v = (inp.value || '').trim(); if (!v) return; inp.disabled = true;
-      act('ds_fam_comment_add', { p_post: pid, p_body: v }, function () { return act('ds_fam_comments', { p_post: pid }, async function (d) { FH.cm[pid] = { list: d || [] }; await loadPosts(); paint(); }); }).then(function () { inp.disabled = false; }); }
+      var at = mentionIds(v), a1 = { p_post: pid, p_body: v };
+      act(at.length ? 'ds_fam_comment_add2' : 'ds_fam_comment_add', at.length ? { p_post: pid, p_body: v, p_mentions: at } : a1, function () { return act('ds_fam_comments', { p_post: pid }, async function (d) { FH.cm[pid] = { list: d || [] }; await loadPosts(); paint(); }); }, at.length ? ['ds_fam_comment_add', a1] : null).then(function () { inp.disabled = false; }); }
     if (ep) { var ta = f.querySelector('textarea'); act('ds_fam_post_edit', { p_post: ep, p_body: ta.value }, async function () { await loadPosts(); paint(); toast('수정했습니다'); }); }
   });
   document.addEventListener('change', function (e) {
@@ -452,6 +493,10 @@
     '#fh .fh-grid{display:grid;gap:4px;border-radius:14px;overflow:hidden}#fh .fh-grid.n1{grid-template-columns:1fr}#fh .fh-grid.n2,#fh .fh-grid.n4{grid-template-columns:1fr 1fr}#fh .fh-grid.n3{grid-template-columns:1fr 1fr 1fr}#fh .fh-grid button{all:unset;position:relative;cursor:zoom-in;aspect-ratio:1}#fh .fh-grid.n1 button{aspect-ratio:4/3}#fh .fh-grid img{width:100%;height:100%;object-fit:cover;display:block}#fh .fh-grid em{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.45);color:#fff;font-style:normal;font-weight:800;font-size:20px}',
     '#fh .fh-acts{display:flex;gap:6px;border-top:1px solid var(--u-hair);padding-top:8px}#fh .fh-acts button{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 10px;border-radius:10px;border:0;background:transparent;font:inherit;font-size:13px;font-weight:700;color:var(--u-ink2);cursor:pointer}#fh .fh-acts button.on{background:var(--u-soft,#F0E2DB);color:var(--u-acc)}#fh .fh-acts button:first-child{margin-right:auto}',
     '#fh .fh-cm{display:flex;flex-direction:column;gap:8px}#fh .fh-bub{max-width:82%;align-self:flex-start;display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:4px 16px 16px 16px;background:var(--u-bg,#F3EEE3)}#fh .fh-bub.me{align-self:flex-end;border-radius:16px 4px 16px 16px;background:var(--u-soft,#F0E2DB)}#fh .fh-bub small{font-size:11.5px;color:var(--u-mid)}#fh .fh-bub p{margin:0;font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}#fh .fh-bub button{align-self:flex-end;border:0;background:transparent;font-size:11.5px;color:var(--u-mid);cursor:pointer;padding:0}',
+    '.fh-at{color:var(--u-acc,#A8432F);font-weight:800}#fh .fh-atb{font-size:18px;line-height:1;color:var(--u-acc,#A8432F)}',
+    '#fh-atp{position:fixed;z-index:2147483100;box-sizing:border-box;display:flex;flex-direction:column;gap:2px;padding:6px;max-height:248px;overflow:auto;border-radius:16px;background:var(--u-surf,#FBF8F2);border:1px solid var(--u-hair2,rgba(0,0,0,.14));box-shadow:0 12px 30px rgba(0,0,0,.18)}',
+    '#fh-atp small{padding:4px 8px 2px;font-size:11.5px;font-weight:700;color:var(--u-mid,#7A7266)}#fh-atp button{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 8px;border:0;border-radius:12px;background:transparent;color:var(--u-ink,#1F1B16);font:inherit;font-size:15px;text-align:left;cursor:pointer}#fh-atp button:hover,#fh-atp button:focus-visible{background:var(--u-soft,#F0E2DB)}',
+    '#fh-atp i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:800;background:var(--u-soft,#F0E2DB);color:var(--u-acc,#A8432F)}#fh-atp b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
     '#fh .fh-cin{display:flex;gap:6px}#fh .fh-cin button{flex:none;min-height:42px;padding:0 14px;border-radius:12px;border:0;background:var(--u-ink);color:var(--u-surf);font:inherit;font-weight:800;cursor:pointer}',
     '#fh .fh-rooms{display:flex;gap:6px;overflow-x:auto}#fh .fh-rooms button{flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--u-hair2);background:var(--u-surf);font:inherit;font-weight:700;cursor:pointer}#fh .fh-rooms button.on{background:var(--u-ink);color:var(--u-surf)}',
     '#fh .fh-empty{align-items:center;text-align:center;padding:28px 14px}#fh .fh-empty svg{stroke:var(--u-acc)}',

@@ -1,3 +1,8 @@
+## v3.54.39 (2026-11-29, 대표 「가족 이야기에 @ 이렇게 멘션할 수 있게 · 상대방한테 알림 가게」)
+- sql/1267-fam-mention(+ 되돌리기 — 운영 실행은 대표 「실행해」 뒤): _ds_fam_mention_ok(같은 가족 이야기의 active 가족만 · 나 빼고 · 10명) · ds_fam_post_add3(post_add2 를 부른 뒤 부른 사람의 「새 글」 알림을 「○○님이 회원님을 불렀습니다」로 바꿈, 없으면 새로) · ds_fam_comment_add2(comment_add 뒤 글쓴이면 「댓글」 알림을 바꾸고 그 밖은 새 알림). 표는 그대로.
+- datasmith-famhall.js: 글쓰기 「@ 가족 부르기」 단추, 입력 칸(글 · 말풍선)에서 @ → 들어온 가족 목록(#fh-atp, 누르면 「@이름 」), 올릴 때 본문의 「@이름」으로 부른 사람을 골라 새 함수로 — 새 함수가 없으면(PGRST202) 예전 함수로 그대로(부르기 알림만 빠짐). 글 · 말풍선 속 「@이름」 강조(.fh-at).
+- 처리방침 12월 16일판 3-5 「글 · 말풍선」 줄과 11월 29일 보완 줄에 @부르기 알림 한 줄(새로 모으는 정보 없음) · policy-map · help/ledger famHall · qa-crud fam_at(11) · mock.
+
 ## v3.54.38 (2026-11-29, 대표 「3시간 전에 올렸는데 아직도 사진이 안 떠」 — 급함)
 - 원인: ledger/index.html 의 화면 보안 규칙(CSP) img-src 가 'self' data: blob: 뿐이라, 가족 이야기 사진의 서명 주소(https://<프로젝트>.supabase.co/storage/…)를 브라우저가 막음(시험 화면에서 securitypolicyviolation img-src 확인). 운영 storage 에는 사진 6장이 정상 크기로 있음(03:04, 38만~63만 바이트) — 이용자 사진은 손상 없음.
 - 고침: img-src 에 https://*.supabase.co 추가(connect-src 와 같은 범위). qa-crud famhall 단계에 이 규칙을 지키는 확인 한 줄(시험은 가짜 서버라 실제 주소를 못 불러 그동안 못 잡음).
