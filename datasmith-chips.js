@@ -13,7 +13,7 @@
     + '.dsx-seg button:focus-visible{outline:2px solid currentColor;outline-offset:2px}'
     + 'select.dsx-hid{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;margin:-1px!important;border:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;opacity:0!important;pointer-events:none!important}'
     + '.dsx-row{display:flex!important;flex-wrap:wrap!important;align-items:center;gap:8px;height:auto!important;min-height:0}.dsx-row>.dsx-seg{flex:1 1 100%;order:0}.dsx-row>:is(input,textarea,select:not(.dsx-hid)){flex:1 1 160px;min-width:0}'
-    + '.dsx-seg[data-n="1"]{display:none}';
+    + '.dsx-seg[data-n="1"]{display:none}.dsx-wide{grid-column:1/-1!important}';
   try { var st = document.createElement('style'); st.id = 'dsx-seg-css'; st.textContent = css; document.head.appendChild(st); } catch (e) {}
   function ok(s) {
     if (s.multiple || s.disabled || s.hasAttribute('data-nochips') || s.closest('[data-nochips],#ds-cbar,.ds-fold-dock')) return false;
@@ -27,6 +27,9 @@
     requestAnimationFrame(function () {
       try {
         var p = seg.parentNode; if (!p || p.classList.contains('dsx-row')) return;
+        /* 두 칸 격자 안의 칸인데 단추가 많으면 그 칸이 한 줄을 통째로 씀(2026-11-29 대표 「정돈되고 이쁘게」 — 반쪽 칸에서 여러 줄로 쌓이던 것) */
+        var gp = p.parentNode, gcs = gp && getComputedStyle(gp);
+        if (gcs && gcs.display.indexOf('grid') >= 0 && String(gcs.gridTemplateColumns).split(' ').length >= 2 && (seg.children.length >= 5 || seg.offsetHeight > 60)) { p.classList.add('dsx-wide'); return; }
         var cs = getComputedStyle(p), grid = cs.display.indexOf('grid') >= 0, row = cs.display.indexOf('flex') >= 0 && cs.flexDirection.indexOf('row') === 0 && cs.flexWrap === 'nowrap';
         if (!(grid || row)) return;
         var n = seg.children.length, narrow = seg.clientWidth < Math.min(240, p.clientWidth * 0.6);

@@ -109,14 +109,30 @@
     if (SVC === 'baby') { var t = D.querySelector('#ds-tabs [data-t="dash"]'); if (t && t.getAttribute('aria-selected') !== 'true') t.click();
       setTimeout(function () { var q = D.querySelector('.bb-quick, [data-q="feed"], [data-q="body"]'); if (q) q.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 250); }
   }
+  /* ＋ 를 누르면 「직접 기록 · 말로 기록」 둘 중 고르기(2026-11-29 대표 「마이크 단추를 + 안에」) — 말로 기록을 쓸 수 없는 곳이면 바로 직접 기록 */
+  var PEN = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
+  var MIC = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>';
+  function shut() { var o = D.getElementById('gr-pick'); if (o) o.parentNode.removeChild(o); }
+  function pick(btn) {
+    if (D.getElementById('gr-pick')) return shut();
+    var V = window.DS_VOICE; if (!V || !V.can || !V.can() || !(D.getElementById('ds-qa') || window.DS_LOCAL_CMD)) return plus();
+    var r = btn.getBoundingClientRect(), o = D.createElement('div'); o.id = 'gr-pick';
+    o.innerHTML = '<div class="gr-pk" role="menu" aria-label="기록하기" style="bottom:' + Math.round(innerHeight - r.top + 10) + 'px">'
+      + '<button type="button" role="menuitem" data-k="type">' + PEN + '<span>직접 기록</span></button>'
+      + '<button type="button" role="menuitem" data-k="voice">' + MIC + '<span>말로 기록</span></button></div>';
+    o.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-k]'); shut(); if (!b) return; if (b.getAttribute('data-k') === 'voice') { try { V.start(); } catch (x) {} } else plus(); });
+    D.body.appendChild(o);
+  }
+  D.addEventListener('keydown', function (e) { if (e.key === 'Escape') shut(); });
   function put() {
     var bar = D.querySelector('nav#tabs.tabs:not([hidden]), #ds-tabs.ds-tabs:not([hidden])'); if (!bar) return;
-    if (bar.querySelector('.gr-plus')) return;
-    var btns = bar.querySelectorAll(':scope > button:not(.gr-plus)'); if (btns.length < 2) return;
+    var btns = [].filter.call(bar.querySelectorAll(':scope > button:not(.gr-plus)'), function (b) { return b.getClientRects().length; }); if (btns.length < 2) return;   /* 감춘 단추(반려동물 「입력」)는 세지 않음 */
+    var have = bar.querySelector(':scope > .gr-plus'), mid = btns[Math.floor(btns.length / 2)];
+    if (have) { if (have.nextElementSibling !== mid) bar.insertBefore(have, mid); return; }   /* 탭 단추가 늦게 붙는 화면(반려동물)에서도 늘 가운데(2026-11-29 대표 「왜 어디는 + 가 저렇게」) */
     var p = D.createElement('button'); p.type = 'button'; p.className = 'gr-plus'; p.setAttribute('aria-label', '기록하기'); p.setAttribute('data-no-report', '1');
     p.innerHTML = '<span aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>';
-    p.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); plus(); });
-    bar.insertBefore(p, btns[Math.floor(btns.length / 2)]);
+    p.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); pick(p); });
+    bar.insertBefore(p, mid);
   }
   new MutationObserver(put).observe(D.documentElement, { childList: true, subtree: true });
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', put); else put();

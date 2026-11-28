@@ -110,8 +110,8 @@
   // 아래쪽에 고정된 띠(무료 체험 안내 등)가 있으면 그 위로 올림
   function lift() {
     var h = 0; var bn = document.getElementById('ds-freebn');
-    if (bn && bn.offsetParent !== null) { var r = bn.getBoundingClientRect(); if (r.bottom >= window.innerHeight - 2) h = Math.ceil(r.height); }
-    var tb = document.querySelector('nav#tabs.tabs:not([hidden]), #ds-tabs.ds-tabs:not([hidden]), #gs-bar'); if (tb && tb.offsetParent !== null) { var r2 = tb.getBoundingClientRect(); if (r2.bottom >= window.innerHeight - 2) h = Math.max(h, Math.ceil(r2.height) + 8); }   /* 하단바 위로(2026-11-29 대표 「메신저 단추 안 겹치게」) */
+    if (bn && bn.getClientRects().length) { var r = bn.getBoundingClientRect(); if (r.bottom >= window.innerHeight - 2) h = Math.ceil(r.height); }
+    var tb = document.querySelector('nav#tabs.tabs:not([hidden]), #ds-tabs.ds-tabs:not([hidden]), #gs-bar'); if (tb && tb.getClientRects().length && getComputedStyle(tb).display !== 'none') { var r2 = tb.getBoundingClientRect(); if (r2.bottom >= window.innerHeight - 2) h = Math.max(h, Math.ceil(r2.height) + 8); }   /* 하단바 위로(2026-11-29 대표 「메신저 단추 안 겹치게」) */
     document.documentElement.style.setProperty('--ds-chat-lift', h + 'px');
   }
   function badge(n) { var d = document.querySelector('#ds-chat-btn .dot'); if (!d) return; d.textContent = n > 9 ? '9+' : String(n); d.style.display = n > 0 ? 'block' : 'none';

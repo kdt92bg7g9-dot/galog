@@ -413,3 +413,4 @@ html[data-ds-service="pet"] .tag.g{background:var(--u-acc,#A8432F);color:var(--u
 .wk-media .wk-ph img{width:100%;height:100%;object-fit:cover;display:block}
 .wk-media .wk-add{width:96px;height:96px;border-radius:10px;border:1.5px dashed var(--u-hair2,rgba(31,27,22,.28));background:var(--u-surf,#FBF8F2);color:var(--u-mid,#6B6B6E);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:700;cursor:pointer;flex:none}
 .wk-media .wk-add b{font-size:22px;line-height:1;color:var(--u-acc,#A8432F)}
+.field[hidden]{display:none!important}

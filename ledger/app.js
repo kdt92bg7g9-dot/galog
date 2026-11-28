@@ -3191,8 +3191,9 @@
   function fxAsk() {
     try {
       if (!window.DS_FX || !DS_FX.needAsk() || !UID) return;
-      if (!$('sheetWrap').hidden || document.querySelector('.ds-help-intro,#ds-help-intro,.dsq[open]')) return setTimeout(fxAsk, 4000);
-      DS_FX.skip();   /* 이 기기에서는 한 번만 묻기(닫아도 다시 묻지 않음) */
+      if (!$('sheetWrap').hidden || document.querySelector('.ds-help-intro,#ds-help-intro,.dsq[open],#fam-sh,#ds-load,#gr-pick,.dsv-ov,#ds-acsh')) return setTimeout(fxAsk, 3000);
+      /* 이 기기에서는 한 번만 묻기 — 이용자가 이 창을 닫거나 저장한 뒤에만 「물었음」으로 둠(2026-11-29 대표 「예전처럼 최초 1회」: 다른 안내 창에 덮여 못 보고 지나가던 것) */
+      try { var w0 = $('sheetWrap'), mo = new MutationObserver(function () { if (w0.hidden || !$('fxFirst')) { mo.disconnect(); DS_FX.skip(); } }); mo.observe(w0, { attributes: true, attributeFilter: ['hidden'], childList: true, subtree: true }); } catch (e) { DS_FX.skip(); }
       var opts = DS_FX.list.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === 'KRW' ? ' selected' : '') + '>' + esc(x[1]) + ' (' + x[0] + ')</option>'; }).join('');
       openSheet('<span class="grip"></span><div class="sh-h"><b>기본 통화 고르기</b>' + XB + '</div>'
         + '<span class="sub">가계부의 금액을 이 통화로 보여 드립니다. 원화가 아니면 원화 환산 금액도 함께 보입니다.</span>'

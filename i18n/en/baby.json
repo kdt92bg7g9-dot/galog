@@ -973,5 +973,10 @@
  "복약 · 혈압 · 방문 기록": "",
  "다이어리 · 반려동물": "Diary · Pets",
  "ㄷㅇㅇㄹ": "Diary",
- "다이어리 · 육아": "Diary · Baby"
+ "다이어리 · 육아": "Diary · Baby",
+ "<div class=\"card\" style=\"gap:12px\"><b style=\"font-size:20px\">누구의 기록을 시작하시겠습니까?</b><span class=\"sub\">엄마 · 아빠 누구나 시작할 수 있습니다. 기록은 이 기기에만 저장됩니다.</span>": "<div class=\"card\" style=\"gap:12px\"><b style=\"font-size:20px\">Whose journal would you like to start?</b><span class=\"sub\">Either parent can start one. Records are saved only on this device.</span>",
+ "<button type=\"button\" class=\"opt\" data-newkid=\"preg\"><i class=\"dot\" style=\"background:var(--u-acc)\"></i><span style=\"flex:1;display:flex;flex-direction:column\"><b style=\"font-size:16.5px\">태아</b><span class=\"sub\">임신 주차 · 몸 상태 · 진료 · 출산 준비 계획</span></span></button>": "<button type=\"button\" class=\"opt\" data-newkid=\"preg\"><i class=\"dot\" style=\"background:var(--u-acc)\"></i><span style=\"flex:1;display:flex;flex-direction:column\"><b style=\"font-size:16.5px\">Pregnancy</b><span class=\"sub\">Pregnancy week · How you feel · Checkups · Birth prep plan</span></span></button>",
+ "<button type=\"button\" class=\"opt\" data-newkid=\"baby\"><i class=\"dot\" style=\"background:var(--sp)\"></i><span style=\"flex:1;display:flex;flex-direction:column\"><b style=\"font-size:16.5px\">영유아</b><span class=\"sub\">수유 · 기저귀 · 수면 · 체온 · 성장 · 일기</span></span></button></div>": "<button type=\"button\" class=\"opt\" data-newkid=\"baby\"><i class=\"dot\" style=\"background:var(--sp)\"></i><span style=\"flex:1;display:flex;flex-direction:column\"><b style=\"font-size:16.5px\">Baby & toddler</b><span class=\"sub\">Feeding · Diapers · Sleep · Temperature · Growth · Journal</span></span></button></div>",
+ "다른 태아 · 영유아 기록장": "Another pregnancy or baby journal",
+ "영유아": "Baby & toddler"
 }

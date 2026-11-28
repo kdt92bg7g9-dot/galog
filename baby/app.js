@@ -182,9 +182,10 @@
   /* 엄마 · 아빠 누구나 시작(2026-11-25 대표 「예비 아빠 · 아빠도 — 아빠가 시작할 수도 있다」): 기록장마다 「나는 엄마 · 아빠」(who)를 둡니다. 예비 기록장은 예비 엄마 · 예비 아빠로 부릅니다 */
   function kLabel(k) { return k && k.kind === 'preg' ? (k.who === 'dad' ? '예비 아빠' : '예비 엄마') : '아기'; }
   function vStart() {
-    return '<div class="card" style="gap:12px"><b style="font-size:20px">누구의 기록을 시작하시겠습니까?</b><span class="sub">엄마 · 아빠 누구나 시작할 수 있습니다. 아기의 하루와 예비 엄마의 몸 변화를 기록합니다. 기록은 이 기기에만 저장됩니다.</span>'
-      + '<button type="button" class="opt" data-newkid="baby"><i class="dot" style="background:var(--sp)"></i><span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16.5px">아기</b><span class="sub">수유 · 기저귀 · 수면 · 체온 · 성장 · 일기</span></span></button>'
-      + '<button type="button" class="opt" data-newkid="preg"><i class="dot" style="background:var(--u-acc)"></i><span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16.5px">예비 엄마</b><span class="sub">임신 주차 · 몸 상태 · 몸무게 · 진료 · 출산 준비 계획</span></span></button><button type="button" class="opt" data-newkid="pregdad"><i class="dot" style="background:var(--s-store,#8C6A2E)"></i><span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16.5px">예비 아빠</b><span class="sub">임신 주차 · 진료 일정 · 출산 준비 계획을 함께 챙기기</span></span></button></div>';
+    /* 2026-11-29 대표 「태아 · 영유아로 남기자」: 고르기는 둘만 — 엄마 · 아빠 구분은 다음 창의 「나는」 칸에서 고름 */
+    return '<div class="card" style="gap:12px"><b style="font-size:20px">누구의 기록을 시작하시겠습니까?</b><span class="sub">엄마 · 아빠 누구나 시작할 수 있습니다. 기록은 이 기기에만 저장됩니다.</span>'
+      + '<button type="button" class="opt" data-newkid="preg"><i class="dot" style="background:var(--u-acc)"></i><span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16.5px">태아</b><span class="sub">임신 주차 · 몸 상태 · 진료 · 출산 준비 계획</span></span></button>'
+      + '<button type="button" class="opt" data-newkid="baby"><i class="dot" style="background:var(--sp)"></i><span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16.5px">영유아</b><span class="sub">수유 · 기저귀 · 수면 · 체온 · 성장 · 일기</span></span></button></div>';
   }
   function hero(k) {
     if (window.DS_PICKBAR && DS_PICKBAR.card) return k.kind === 'preg' ? '<div class="card"><button type="button" class="btn sp" data-born="1" data-ds-new="2026-11-20">출산 · 육아로 전환하기</button></div>' : '';   /* 2026-11-25 리디자인: 이름 · 나이 · 수정은 맨 위 프로필 카드로 옮김 */
@@ -649,7 +650,7 @@
     var LR = function (attr, ic, t, sub) { return '<button type="button" class="bs-row" ' + attr + '><span class="bs-ic">' + IC(ic) + '</span><span class="bs-tx"><b>' + t + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span><span class="bs-go" aria-hidden="true">›</span></button>'; };
     var h = grSet(k) + '<div class="card bs-card"><b class="bs-h">기록장</b>'
       + (own ? LR('data-editkid="1"', '<path d="M4 20h4L19 9l-4-4L4 16z"/>', '이름 · 날짜 · 사진 수정', esc(k.name) + ' · ' + kLabel(k)) : '<span class="sub">함께 쓰는 분의 기록장이라 이 기기에서 고칠 수 없습니다.</span>')
-      + LR('data-newkid="1"', '<path d="M12 5v14M5 12h14"/>', '기록장 더하기', '다른 아기 · 예비 엄마 · 예비 아빠 기록장')
+      + LR('data-newkid="1"', '<path d="M12 5v14M5 12h14"/>', '기록장 더하기', '다른 태아 · 영유아 기록장')
       + LR('data-bulk="1" data-ds-new="2026-11-28"', '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>', 'AI로 한 번에 입력', '엑셀 · 메모에 남긴 기록 옮기기') + '</div>'
       + '<div class="card bs-card"><b class="bs-h">기록 보관</b><span class="sub">' + (D.sync && D.sync.on ? '육아 기록은 이 기기와 계정에 저장됩니다(사진은 함께 보기를 켠 것만). 파일로도 정기적으로 백업하시길 바랍니다.' : '육아 기록은 이 기기에만 저장됩니다. 기기를 바꾸거나 브라우저 기록을 삭제하면 복구할 수 없으므로, 정기적으로 파일로 내려받아 백업하시길 바랍니다.') + '</span>'
       + '<div class="bs-two"><button type="button" class="bs-tile on" data-export="1">' + IC('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>') + '<b>파일로 내려받기</b><small>지금 기록을 파일 하나로</small></button>'
@@ -928,7 +929,7 @@
   function kidForm(kind, k, who) {
     S.edit = { kid: k ? k.id : null, kind: k ? k.kind : kind };
     kind = S.edit.kind; who = k ? (k.who || 'mom') : (who || 'mom');
-    openSheet(k ? '정보 수정' : (kind === 'preg' ? (who === 'dad' ? '예비 아빠' : '예비 엄마') : '아기'), '<div class="fld"><span style="font-size:14.5px;font-weight:700">나는</span>' + seg('who', [['mom', kind === 'preg' ? '예비 엄마' : '엄마'], ['dad', kind === 'preg' ? '예비 아빠' : '아빠']], who) + '</div>' + F('fName', kind === 'preg' ? '부를 이름 (태명 등)' : '이름 (별명도 됩니다)', '<input id="fName" type="text" maxlength="20" value="' + esc(k ? k.name : '') + '">')
+    openSheet(k ? '정보 수정' : (kind === 'preg' ? '태아' : '영유아'), '<div class="fld"><span style="font-size:14.5px;font-weight:700">나는</span>' + seg('who', [['mom', kind === 'preg' ? '예비 엄마' : '엄마'], ['dad', kind === 'preg' ? '예비 아빠' : '아빠']], who) + '</div>' + F('fName', kind === 'preg' ? '부를 이름 (태명 등)' : '이름 (별명도 됩니다)', '<input id="fName" type="text" maxlength="20" value="' + esc(k ? k.name : '') + '">')
       + (kind === 'preg' ? '<div class="fld"><span style="font-size:14.5px;font-weight:700">임신 주차 계산 기준</span>' + seg('base', [['due', '출산 예정일'], ['lmp', '마지막 생리 시작일']], k && k.lmp && !k.dueSet ? 'lmp' : 'due') + '</div>'
           + F('fDue', '날짜', '<input id="fDue" type="date" value="' + esc(k ? (k.lmp && !k.dueSet ? k.lmp : k.due) || '' : '') + '">')
           + '<span class="bb-note">임신 주차는 보통 마지막 생리 시작일로 세고, 병원에서 알려 준 출산 예정일이 있으면 그 날짜로 셉니다. 임신 확인한 날로는 주차를 정확히 셀 수 없습니다.</span>'
@@ -1304,7 +1305,7 @@
     if (b.hasAttribute('data-tab')) { S.tab = b.getAttribute('data-tab'); window.scrollTo(0, 0); return render(); }
     if (b.hasAttribute('data-sub')) { S.tab = 'manage'; S.sub = b.getAttribute('data-sub'); if (S.sub === 'album') S.af = S.af || 'all'; return render(); }
     if (b.hasAttribute('data-kid')) { D.cur = b.getAttribute('data-kid'); save(); S.tab = 'dash'; S.sub = ''; return render(); }
-    if (b.hasAttribute('data-newkid')) { var nk = b.getAttribute('data-newkid'); if (nk === '1') return openSheet('누구의 기록장을 추가하시겠습니까?', '<button type="button" class="opt" data-newkid="baby"><i class="dot" style="background:var(--sp)"></i><b style="font-size:16px;flex:1">아기</b></button><button type="button" class="opt" data-newkid="preg"><i class="dot" style="background:var(--u-acc)"></i><b style="font-size:16px;flex:1">예비 엄마</b></button><button type="button" class="opt" data-newkid="pregdad"><i class="dot" style="background:var(--s-store,#8C6A2E)"></i><b style="font-size:16px;flex:1">예비 아빠</b></button>'); return nk === 'pregdad' ? kidForm('preg', null, 'dad') : kidForm(nk); }
+    if (b.hasAttribute('data-newkid')) { var nk = b.getAttribute('data-newkid'); if (nk === '1') return openSheet('누구의 기록장을 추가하시겠습니까?', '<button type="button" class="opt" data-newkid="preg"><i class="dot" style="background:var(--u-acc)"></i><b style="font-size:16px;flex:1">태아</b></button><button type="button" class="opt" data-newkid="baby"><i class="dot" style="background:var(--sp)"></i><b style="font-size:16px;flex:1">영유아</b></button>'); return nk === 'pregdad' ? kidForm('preg', null, 'dad') : kidForm(nk); }
     if (b.hasAttribute('data-editkid')) return kidForm(null, kid());
     if (b.hasAttribute('data-kcond')) { if (window.DS_COND) DS_COND.picker('child', S.condTmp || [], function (L) { S.condTmp = L; var c = $('kConds'); if (c) c.innerHTML = kcondChips(L); }); return; }
     if (b.hasAttribute('data-savekid')) return saveKid();

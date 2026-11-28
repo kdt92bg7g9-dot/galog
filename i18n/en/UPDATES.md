@@ -1,3 +1,8 @@
+## v3.54.19 — Say it with the + button, tidier screens (2026-11-29)
+
+- Tapping + now lets you choose to type it in or say it. The floating mic button moved into the + button.
+- Fixed Settings in the bottom menu being covered by the help button, and centered the + button on the pet screen.
+- Baby journals now start from Pregnancy or Baby & toddler. The vaccine form saves the vaccine you picked and is laid out more neatly.
 ## v3.54.18 — Intro wording (2026-11-29)
 
 - Updated a section name on the intro page.

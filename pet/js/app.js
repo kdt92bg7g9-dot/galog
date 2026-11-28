@@ -4673,7 +4673,7 @@ function vaxModal(preset) {
         </div>
         <div class="field"><label>차수</label><input class="input" id="vaxDose" type="number" min="1" max="12" value="${p.dose || (def.series || 1)}" style="font-family:var(--mono)"></div>
       </div>
-      <div class="field" style="margin-top:10px"><label>백신 이름 (직접 입력)</label>
+      <div class="field" id="vaxNameF" style="margin-top:10px"${key === 'custom' ? '' : ' hidden'}><label>백신 이름 (직접 입력)</label>
         <input class="input" id="vaxName" value="${esc(p.name || (key === 'custom' ? '' : def.name))}" placeholder="예: 광견병">
       </div>
       <div id="vaxPrev" class="vax-prev" hidden data-ds-new="2026-11-26"></div>
@@ -5392,6 +5392,16 @@ document.addEventListener('input', (e) => {
   if (e.target.id === 'vaxMonths') { vaxMT = true; vaxPrevPaint(false); }
 });
 document.addEventListener('change', (e) => { if (e.target.id === 'vaxMonths') { vaxMT = true; vaxPrevPaint(false); } });
+/* 백신을 바꾸면 이름 · 권장 주기도 그 백신으로(2026-11-29 — 고른 백신과 저장되는 이름이 달라지던 것), 이름 칸은 「직접 입력」일 때만 보임(대표 「더 정돈되게」) */
+document.addEventListener('change', (e) => {
+  if (e.target.id !== 'vaxKey') return;
+  const k = e.target.value, d = (VAX_DB[S.pet.species] || []).find(x => x.key === k), nm = $('#vaxName'), f = $('#vaxNameF'), m = $('#vaxMonths');
+  if (f) f.hidden = k !== 'custom';
+  if (nm) nm.value = d ? d.name : '';
+  if (d && m && !vaxMT && d.months) { m.value = String(d.months); m.dispatchEvent(new Event('change')); vaxMT = false; }
+  syncVaxNext(); vaxPrevPaint(true);
+  if (k === 'custom' && nm) setTimeout(() => nm.focus(), 50);
+});
 
 function syncVaxNext() {
   const d = $('#vaxDate'), m = $('#vaxMonths'), n = $('#vaxNext');
