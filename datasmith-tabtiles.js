@@ -12,7 +12,7 @@
   var SVC = /^\/(?:care\/)?pet\//.test(P) ? 'pet' : /^\/(?:care\/)?baby\//.test(P) ? 'baby' : /^\/(?:care\/)?senior\//.test(P) ? 'senior' : /^\/ledger\//.test(P) ? 'ledger' : '';
   if (!SVC) return;
   var COL = { ledger: '#A8432F', pet: '#3C5A73', baby: '#8C4A5E', senior: '#5E7A4C' };
-  var TABS = { ledger: ['report', 'settings'], pet: ['rep', 'set'], baby: ['report', 'set'], senior: ['report', 'set'] };
+  var TABS = { ledger: ['dash', 'report', 'settings'], pet: ['rep', 'set'], baby: ['report', 'set'], senior: ['report', 'set'] };
   var ALL = false, busy = false, tmr = 0;
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function txt(e) { return String((e && (e.innerText || e.textContent)) || '').replace(/\s+/g, ' ').trim(); }
@@ -46,8 +46,9 @@
     document.head.appendChild(s);
   }
   var HEAD = '.sec-head,.gr-h,h2.sec,h3.sec';
+  var KEEP = '.hero,.gr-hero,.all-total,.gl-wg,.fam-prof,.qhead,.quick,.gq-all,.gq-hide,.gde-intro,.dsdf-bar,#ds-qa-slot,[data-ds-qa],.ds-qa,.spbar,:empty';
   function isHead(e) { if (e.matches(HEAD)) return true; if (e.classList.contains('card') || e.querySelector('.card')) return false; return /^(DIV|B|H2|H3)$/.test(e.tagName) && e.getBoundingClientRect().height < 56 && !!txt(e) && txt(e).length < 40; }
-  function skip(e) { return e.hasAttribute('data-no-fold') || e.hasAttribute('data-no-tile') || e.classList.contains('ds-wg') || e.classList.contains('ds-tt') || e.classList.contains('gr-edit-wrap') || e.getAttribute('role') === 'alert' || e.tagName === 'P' || e.tagName === 'SCRIPT' || e.tagName === 'STYLE' || e.getBoundingClientRect().height < 2; }
+  function skip(e) { return (e.hasAttribute('data-no-fold') && tab() !== 'dash') || e.hasAttribute('data-no-tile') || e.classList.contains('ds-wg') || e.classList.contains('ds-tt') || e.classList.contains('gr-edit-wrap') || e.getAttribute('role') === 'alert' || e.tagName === 'P' || e.tagName === 'SCRIPT' || e.tagName === 'STYLE' || e.getBoundingClientRect().height < 2; }
   var NUM = /^[−\-▲▼+]?\s?[₩$]?\s?\d[\d,.]*(?:\s?(?:kg|g|ml|%|분|건|개|회|명|일|시간|원|가지|곳|번|세|cm|℃))?(?:\s\d+\s?분)?$|^\d+\s?\/\s?\d+$|^\d+시간(?:\s\d+분)?$/;
   function title(e) {
     var t = e.getAttribute('data-fold-label') || ''; if (t) return t;
@@ -55,24 +56,33 @@
     for (var i = 0; i < H.length; i++) { if (H[i] !== e && H[i].children.length > 1) continue; t = txt(H[i]).replace(/\s*[?？＋+›].*$/, '').replace(/\s[—·]\s.*$/, '').trim(); if (t && t.length >= 2 && !NUM.test(t) && !/^[\d—·(]/.test(t)) break; t = ''; }
     return t.length > 16 ? t.slice(0, 15) + '…' : t;
   }
+  function rows(els) { for (var k = 0; k < els.length; k++) { var L = [].filter.call(els[k].querySelectorAll('.list > *, li, button.row, a.row, .item, .rw, .dc-it, .ck-it, .sg-it'), function (x) { return x.getBoundingClientRect().height > 20 && txt(x); }); if (L.length) return L; } return []; }
   function value(els, t) {
     var best = '', fs = 15.5;   /* 그 카드에서 가장 크게 쓴 숫자(날짜 · 작은 글씨는 뺌) */
     var top0 = els.length ? els[0].getBoundingClientRect().top : 0;   /* 카드 위쪽(120px 안)의 숫자만 — 아래쪽 다른 묶음 숫자를 대표로 쓰지 않게 */
     els.forEach(function (e) { [].forEach.call(e.querySelectorAll('b,strong,.v,.n,.num,.big,span,em,div'), function (x) { if (x.children.length > 1 || x.getBoundingClientRect().top - top0 > 120) return; var s = txt(x); if (!s || s.length > 14 || !NUM.test(s) || /^\d{1,2}[./]\d{1,2}$/.test(s)) return; var f = parseFloat(getComputedStyle(x).fontSize) || 0; if (f > fs) { fs = f; best = s; } }); });
     if (best) return best;
-    for (var k = 0; k < els.length; k++) { var n = els[k].querySelectorAll('li,.item,.rw,.dc-it,.ck-it,.sg-it').length; if (n > 1) return n + '개'; }
+    var R = rows(els); if (R.length > 1) return R.length + '건';
     return '';
   }
   function subline(els, t, v) {
+    var R = rows(els); if (R.length > 1) { var f = txt(R[0]).replace(/[›⌃]/g, '').trim(); if (f) return f.length > 26 ? f.slice(0, 25) + '…' : f; }
     for (var i = 0; i < els.length; i++) { var L = els[i].querySelectorAll('.sub,small,.note,.tiny,p,span'); for (var j = 0; j < L.length; j++) { if (L[j].children.length > 2) continue; var s = txt(L[j]); if (!s || s.length < 3 || s === v || s.indexOf(t) === 0 || /^[?？＋+›]$/.test(s) || NUM.test(s)) continue; return s.length > 26 ? s.slice(0, 25) + '…' : s; } }
     return '자세히 보기';
   }
-  function build() {
+  function build() { try { build0(); } catch (e) { busy = false; try { console.warn('[tabtiles]', e); } catch (x) {} } }
+  function build0() {
     var R = root(), t = tab(); if (!R || !t || busy) return;
-    if (R.querySelector(':scope > .ds-tt')) return;
+    var G0 = R.querySelector(':scope > .ds-tt');
+    if (G0) {   /* 칸을 만든 뒤에 늦게 그려진 카드가 있으면 펼쳐 놓았던 카드를 제자리로 돌려 다시 묶음 */
+      var late = false, n = G0.nextElementSibling; while (n) { if (!skip(n)) { late = true; break; } n = n.nextElementSibling; }
+      if (!late) return;
+      busy = true; [].forEach.call(G0.querySelectorAll(':scope > .ds-w'), function (b) { var w = G0.querySelector(':scope > .ds-tgo[data-tt-for="' + (window.CSS && CSS.escape ? CSS.escape(b.getAttribute('data-tt')) : b.getAttribute('data-tt')) + '"]'); if (w) while (w.firstChild) R.insertBefore(w.firstChild, G0); }); G0.remove(); busy = false;
+    }
     var C = [].slice.call(R.children).filter(function (e) { return !skip(e); }); if (C.length < 3) return;
     var G = [], g = null;   /* 맨 위 큰 그림 하나는 그대로(제목 줄이면 그 아래 칸 묶음까지, 원형 요약 줄도) */
-    var first = C.shift(); if (isHead(first) && C.length) C.shift();   /* 제목 줄 + 그 묶음 */
+    if (t === 'dash') { while (C.length && C[0].matches(KEEP)) C.shift(); if (C.length < 2) return; }   /* 대시보드: 큰 그림 · 한 줄 기록 · 자주 찾는은 그대로 */
+    else { var first = C.shift(); if (isHead(first) && C.length) C.shift(); }   /* 제목 줄 + 그 묶음 */
     while (C.length && C[0].matches('.gr-rings,.gr-kpi,.rings,.gr-tiles')) C.shift();
     var at = C[0]; if (!at) return; var atP = at.parentNode, atN = at.previousSibling;
     C.forEach(function (e) {

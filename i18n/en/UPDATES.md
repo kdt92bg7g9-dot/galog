@@ -1,3 +1,9 @@
+## v3.53.569 — Photo adjust · Household tiles (2026-11-28)
+
+- When adding a profile photo, drag to position it and use the slider to resize it.
+- The family picker at the top looks the same on every screen and no longer gets cut off.
+- Household dashboard cards are grouped into tiles; tap one for details.
+
 ## v3.53.568 — Household cleanup · Tiles (2026-11-28)
 
 - Stats and Settings are grouped into tiles you can see on one screen; tap a tile for details.
