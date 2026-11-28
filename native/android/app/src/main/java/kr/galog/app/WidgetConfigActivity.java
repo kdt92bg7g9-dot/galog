@@ -44,7 +44,7 @@ public class WidgetConfigActivity extends Activity {
         root.addView(t);
 
         final org.json.JSONArray careL = care ? CareWidget.list(this) : null;
-        final String[] keys = care ? careKeys(careL) : quick ? new String[]{"all", "ledger", "pet", "baby", "senior"} : new String[]{"ledger", "pet", "baby", "senior"};
+        final String[] keys = care ? careKeys(careL) : quick ? new String[]{"all", "ledger", "pet", "baby"} : new String[]{"ledger", "pet", "baby"};
         final Button[] bs = new Button[keys.length];
         for (int i = 0; i < keys.length; i++) {
             final String k = keys[i];

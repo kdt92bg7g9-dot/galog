@@ -15,7 +15,7 @@
     <string name="w_care_name">돌봄 대상</string>
     <string name="w_care_desc">「오늘」의 돌봄 대상 카드(고른 칸 4개 · 다가오는 일)를 봅니다. 숫자는 처음에 가려져 있습니다.</string>
     <string name="w_today_name">오늘 한눈에</string>
-    <string name="w_today_desc">이번 달 지출, 오늘 돌봄 · 복약 기록을 숫자로 봅니다. 숫자는 처음에 가려져 있습니다.</string>
+    <string name="w_today_desc">이번 달 지출, 오늘 돌봄 기록을 숫자로 봅니다. 숫자는 처음에 가려져 있습니다.</string>
     <string name="w_up_name">다가오는 일</string>
     <string name="w_up_desc">갚을 날 · 접종 · 검진 · 병원 일정처럼 다가오는 날을 봅니다. 처음에 가려져 있습니다.</string>
     <string name="admob_app_id" translatable="false">ca-app-pub-5981177792420710~8741319893</string>

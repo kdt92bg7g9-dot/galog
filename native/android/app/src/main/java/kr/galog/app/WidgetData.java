@@ -42,7 +42,7 @@ public final class WidgetData {
     }
 
     static String name(String svc) {
-        switch (svc) { case "ledger": return "살림"; case "pet": return "반려동물"; case "baby": return "육아"; case "senior": return "부모님"; default: return "바로 기록"; }
+        switch (svc) { case "ledger": return "장부"; case "pet": return "반려동물"; case "baby": return "육아"; case "senior": return "부모님"; default: return "바로 기록"; }
     }
     static int color(String svc) {
         switch (svc) { case "ledger": return LEDGER; case "pet": return PET; case "baby": return BABY; case "senior": return SENIOR; default: return SEAL; }
