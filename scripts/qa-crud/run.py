@@ -2092,7 +2092,11 @@ def me_share(pg):
     import base64
     png = base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==')
     pg.set_input_files('[data-fam-mein]', files=[{'name': 'a.png', 'mimeType': 'image/png', 'buffer': png}]); pg.wait_for_timeout(700)
-    ok(S, '사진을 고르면 창에 미리 보기 · 사진 지우기 단추', pg.evaluate("() => !!document.querySelector('#fam-me-av img') && !!document.querySelector('[data-fam-mephdel]')"))
+    ok(S, '사진을 고르면 「내 사진 맞추기」 — 둥근 칸 · 크기 막대 · 다시 고르기 · 이대로 저장', pg.evaluate("() => { var c = document.querySelector('#fam-sh .fam-crop.fam-crop-rd'); return !!c && getComputedStyle(c).borderRadius.indexOf('50%') === 0 && !!document.querySelector('#fam-sh [data-fam-cz]') && !!document.querySelector('#fam-sh [data-fam-mein]') && !!document.querySelector('#fam-sh [data-fam-crsave]') && document.querySelector('#fam-sh').innerText.indexOf('내 사진 맞추기') >= 0; }"))
+    pg.evaluate("() => { var r = document.querySelector('[data-fam-cz]'); r.value = 2; r.dispatchEvent(new Event('input', { bubbles: true })); }"); pg.wait_for_timeout(150)
+    ok(S, '막대를 올리면 사진이 커짐', pg.evaluate("() => { var c = document.getElementById('fam-crop'), i = c.querySelector('img'); return i.getBoundingClientRect().width > c.getBoundingClientRect().width * 1.8; }"))
+    pg.click('[data-fam-crsave]'); pg.wait_for_timeout(400)
+    ok(S, '「이대로 저장」 뒤 내 프로필 창에 미리 보기 · 사진 지우기 단추', pg.evaluate("() => !!document.querySelector('#fam-me-av img') && !!document.querySelector('[data-fam-mephdel]')"))
     pg.fill('#fam-me-nm', '(예시) 엄마'); pg.click('[data-fam-mesave]'); pg.wait_for_timeout(1500)
     ok(S, '켜지 않고 저장 → 계정에는 올라가지 않음(기기에만)', pg.evaluate("() => Object.keys(window.__MAV || {}).length === 0 && !!document.querySelector('.h4-me i img')"))
     pg.click('[data-fam-me]'); pg.wait_for_timeout(400); pg.check('#fam-me-sh'); pg.click('[data-fam-mesave]'); pg.wait_for_timeout(1500)

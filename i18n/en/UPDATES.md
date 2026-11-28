@@ -1,3 +1,6 @@
+## v3.54.49 — Adjust your profile photo (2026-11-29)
+
+- After choosing your profile photo, you can set its position and size before using it. Drag the photo to position it and use the slider to resize.
 ## v3.54.48 — Change a photo from "Edit" (2026-11-29)
 
 - Tapping "Edit" on the family row now lets you choose "Change photo" or "Edit name & details".

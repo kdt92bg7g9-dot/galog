@@ -337,12 +337,9 @@
     ME.busy = true;
     c.auth.updateUser({ data: { display_name: nm } }).then(function (r) { if (ME) ME.busy = false; if (r && r.error) return toast('이름을 저장하지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다'); MENM = { id: I.id, nm: nm }; done(); }, function () { if (ME) ME.busy = false; toast('이름을 저장하지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다'); });
   }
-  function mePick(f) {
+  function mePick(f) {   /* 고른 사진은 바로 넣지 않고 「사진 맞추기」(위치 · 크기)를 거칩니다 — 2026-11-29 대표 「프사는 규격 · 크기 맞출 수 있게」 */
     var r = new FileReader(); r.onerror = function () { toast('사진을 읽지 못했습니다'); };
-    r.onload = function () { var im = new Image(); im.onerror = function () { toast('사진을 읽지 못했습니다'); };
-      im.onload = function () { try { var n = Math.min(im.naturalWidth, im.naturalHeight), cv = document.createElement('canvas'); cv.width = cv.height = 320; cv.getContext('2d').drawImage(im, (im.naturalWidth - n) / 2, (im.naturalHeight - n) / 2, n, n, 0, 0, 320, 320);
-        var nmEl = document.getElementById('fam-me-nm'); if (ME) { if (nmEl) ME.name = nmEl.value; ME.ph = cv.toDataURL('image/jpeg', 0.85); meSheet(); } } catch (e) { toast('사진을 읽지 못했습니다'); } };
-      im.src = r.result; };
+    r.onload = function () { if (!ME) return; var nmEl = document.getElementById('fam-me-nm'), shEl = document.getElementById('fam-me-sh'); if (nmEl) ME.name = nmEl.value; if (shEl) ME.share = shEl.checked; crop('@me', r.result); };
     r.readAsDataURL(f);
   }
   function sheet(title, body) {
@@ -482,17 +479,18 @@
   var CR = null;
   function crop(k, src) {
     var im = new Image(); im.onload = function () {
-      var M = members().filter(function (x) { return x.key === k; })[0] || { name: '' };
+      var me = k === '@me', M = me ? { name: '내' } : (members().filter(function (x) { return x.key === k; })[0] || { name: '' });
       CR = { k: k, im: im, z: 1, x: 0, y: 0 };
-      sheet((M.name ? M.name + ' ' : '') + '사진 맞추기', '<div class="fam-crop" id="fam-crop" aria-label="끌어서 위치를 맞춥니다"><img src="' + esc(src) + '" alt="" draggable="false"></div>'
+      sheet((M.name ? M.name + ' ' : '') + '사진 맞추기', '<div class="fam-crop' + (me ? ' fam-crop-rd' : '') + '" id="fam-crop" aria-label="끌어서 위치를 맞춥니다"><img src="' + esc(src) + '" alt="" draggable="false"></div>'
         + '<label class="fam-cz"><span>크기</span><input type="range" min="1" max="4" step="0.01" value="1" data-fam-cz="1" aria-label="사진 크기"></label>'
         + '<p class="note" style="text-align:center">사진을 끌어서 위치를, 막대로 크기를 맞춥니다.</p>'
-        + '<div class="two"><button type="button" class="btn ghost" data-fam-photo="' + esc(k) + '">다시 고르기</button><button type="button" class="btn pri" data-fam-crsave="1" style="background:var(--u-ink,#1F1B16);color:var(--u-surf,#FBF8F2);border-color:transparent">이대로 저장</button></div>');
+        + '<div class="two">' + (me ? '<label class="btn ghost" style="display:grid;place-items:center;cursor:pointer">다시 고르기<input type="file" accept="image/*" data-fam-mein="1" hidden></label>' : '<button type="button" class="btn ghost" data-fam-photo="' + esc(k) + '">다시 고르기</button>') + '<button type="button" class="btn pri" data-fam-crsave="1" style="background:var(--u-ink,#1F1B16);color:var(--u-surf,#FBF8F2);border-color:transparent">이대로 저장</button></div>');
       cropCss(); cropDraw(); cropDrag();
     }; im.onerror = function () { toast('사진을 읽지 못했습니다'); }; im.src = src;
   }
   function cropCss() { if (document.getElementById('fam-crop-css')) return; var s = document.createElement('style'); s.id = 'fam-crop-css';
     s.textContent = '.fam-crop{position:relative;width:min(280px,72vw);aspect-ratio:1;margin:4px auto 0;border-radius:24px;overflow:hidden;background:var(--u-bg,#F3EFE7);touch-action:none;cursor:grab;box-shadow:inset 0 0 0 1.5px var(--u-hair,rgba(31,27,22,.12))}'
+      + '.fam-crop.fam-crop-rd{border-radius:50%}'
       + '.fam-crop img{position:absolute;left:50%;top:50%;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}'
       + '.fam-cz{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:700;color:var(--u-ink2,#3D362E)}.fam-cz input{flex:1;accent-color:var(--u-acc,#A8432F);min-height:36px}';
     document.head.appendChild(s); }
@@ -506,11 +504,12 @@
     b.addEventListener('pointermove', function (e) { if (!st) return; CR.x = st.x + e.clientX - st.px; CR.y = st.y + e.clientY - st.py; cropDraw(); });
     ['pointerup', 'pointercancel'].forEach(function (ev) { b.addEventListener(ev, function () { st = null; }); });
     b.addEventListener('wheel', function (e) { e.preventDefault(); CR.z = Math.max(1, Math.min(4, CR.z * (e.deltaY < 0 ? 1.06 : 0.94))); var r = document.querySelector('[data-fam-cz]'); if (r) r.value = CR.z; cropDraw(); }, { passive: false }); }
-  function cropOut() { var g = cropFix(), O = 620, k = O / g.W, cv = document.createElement('canvas'); cv.width = O; cv.height = O; var c = cv.getContext('2d');
+  function cropOut(o) { var g = cropFix(), O = o || 620, k = O / g.W, cv = document.createElement('canvas'); cv.width = O; cv.height = O; var c = cv.getContext('2d');
     c.fillStyle = '#fff'; c.fillRect(0, 0, O, O); c.drawImage(CR.im, (g.W / 2 + CR.x - g.w / 2) * k, (g.W / 2 + CR.y - g.h / 2) * k, g.w * k, g.h * k); return cv.toDataURL('image/jpeg', 0.8); }
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-fam-recrop]'); if (!b || !PHK) return; e.stopPropagation(); var k = PHK, H = (DS_FAMILY.photo || {})[k.split(':')[0]], src = ''; try { src = H && H.pic ? H.pic(k) : ''; } catch (x) {} if (src) crop(k, src); }, true);
   document.addEventListener('input', function (e) { var t = e.target; if (t && t.hasAttribute && t.hasAttribute('data-fam-cz') && CR) { CR.z = +t.value || 1; cropDraw(); } });
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-fam-crsave]'); if (!b || !CR) return; e.stopPropagation();
+    if (CR.k === '@me') { var dm = ''; try { dm = cropOut(320); } catch (x) { return toast('사진을 저장하지 못했습니다'); } CR = null; if (!ME) return close(); ME.ph = dm; return meSheet(); }   /* 내 프로필: 창으로 돌아가 「저장」을 눌러야 저장 */
     var k = CR.k, H = (DS_FAMILY.photo || {})[k.split(':')[0]], d = ''; try { d = cropOut(); } catch (x) { return toast('사진을 저장하지 못했습니다'); } CR = null; close();
     try { if (H) H.set(k, d); toast('사진을 바꿨습니다'); } catch (x) { toast('사진을 저장하지 못했습니다'); } }, true);
   window.DS_FAMILY = { _ui: { sheet: sheet, close: close, toast: toast }, sb: null, careStrip: careStrip, easy: easy, setEasy: setEasy, healthCard: healthCard, healthSum: healthSum, who: who, topCard: topCard, members: members, photo: {}, newsCard: newsCard, items: items, adults: adults, openAll: all, openAdd: function () { form(''); }, calHook: null, onChange: null };
