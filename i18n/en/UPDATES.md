@@ -1,3 +1,7 @@
+## v3.53.570 — Cleaner picker (2026-11-28)
+
+- The family picker at the top now shows names only.
+
 ## v3.53.569 — Photo adjust · Household tiles (2026-11-28)
 
 - When adding a profile photo, drag to position it and use the slider to resize it.

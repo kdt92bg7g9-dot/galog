@@ -132,7 +132,7 @@
     if (!M.length || !window.DS_PICKBAR || !DS_PICKBAR.card) return '';
     var cur = M.filter(function (m) { return m.key === o.cur; })[0] || M[0], c = C[cur.svc] || C.pet;
     var bar = '<div class="spmode" role="group" aria-label="가족 고르기">' + DS_PICKBAR.html({ items: M.map(function (m) { var sa = o.same ? o.same(m) : null;
-        var lb = m.svc === cur.svc ? '' : m.svc === 'parent' ? '부모님' : m.svc === 'ledger' ? '살림' : m.svc === 'pet' && m.kind !== '반려동물' ? m.kind : '';   /* 종류 이름 — 모르면 비움(2026-11-27 대표) */
+        var lb = '';   /* 종류 딱지(부모님 · 살림 · 강아지)는 빼고 이름만(2026-11-28 대표 지적) */   /* 종류 이름 — 모르면 비움(2026-11-27 대표) */
         return { label: m.name, on: m.key === cur.key, color: (C[m.svc] || C.pet)[0], attrs: sa || (m.key === cur.key ? 'data-fam-noop="1"' : 'data-fam-nav="' + esc(m.href) + '"'), extra: lb ? '<small class="gpb-lab">' + esc(lb) + '</small>' : '' }; }),
       add: { attrs: window.DS_PARENT ? 'data-fam-who="1"' : 'data-fam-nav="/care/"', aria: '돌볼 가족 추가' } }) + '</div>';
     return '<div class="fam-prof" data-no-fold="1">' + DS_PICKBAR.card({ avBtn: { attrs: 'data-fam-photo="' + esc(cur.key) + '"', aria: cur.name + ' 사진 보기 · 바꾸기' }, color: c[0], av: o.av || (cur.pic ? '<img src="' + esc(cur.pic) + '" alt="">' : icon(c[1], 28)), name: cur.name, sub: o.sub || (cur.kind + (cur.line ? ' · ' + cur.line : '')),

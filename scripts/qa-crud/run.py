@@ -1410,7 +1410,7 @@ def pickbar(pg):
     pg.screenshot(path='/tmp/pickbar.png')
     ov = pg.evaluate("""() => { var b = [].slice.call(document.querySelectorAll('.gpc-bar button')); if (b.length < 4) return 'few ' + b.length; for (var i = 1; i < b.length; i++) { var a = b[i - 1].getBoundingClientRect(), c = b[i].getBoundingClientRect(); if (a.right > c.left + 1 && a.top === c.top) return 'overlap ' + i; var sm = b[i - 1].querySelector('small'); if (sm && sm.getBoundingClientRect().right > a.right + 1) return 'label out ' + i; } return ''; }""")
     ok(S, '이름 · 종류가 겹치지 않음', not ov, ov)
-    ok(S, '종류 이름(강아지 · 고양이) · 모르면 비움', pg.evaluate("() => /강아지/.test(document.querySelector('.gpc-bar').textContent) && !/반려동물/.test(document.querySelector('.gpc-bar').textContent)"))
+    ok(S, '고르기 줄은 이름만 — 종류 딱지 없음(2026-11-28 대표)', pg.evaluate("() => /리즈/.test(document.querySelector('.gpc-bar').textContent) && !document.querySelector('.gpc-bar .gpb-lab')"))
 
 def homeprof(pg):
     # 우리 가족 구성 → 「오늘」 구성(2026-11-27 대표 「처음 1회 물어 홈 구성 다르게 · 강강약약 · 나중에 변경 · 홈도 직접 편집」)
