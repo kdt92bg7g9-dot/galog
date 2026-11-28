@@ -1,3 +1,10 @@
+## v3.54.8 — Accurate, faster, your way (2026-11-28)
+
+- Fixed another pet's info showing when you opened a pet; each pet now shows its own records. Today loads the latest records even when you switch between PC and phone.
+- Screens open faster, and buttons at the very top of the app are no longer hidden under the phone's status bar.
+- Choose the tiles on Today and the 4 main buttons on each profile yourself. Profile filters show photos, and you can delete a profile right from Manage care profiles.
+- Expense records ask who the expense is for at the top; calendar space chips and the "Our home" choice are hidden.
+
 ## v3.54.7 — A fresh look for Sharing (2026-11-28)
 
 - Sharing in My account has a new look. See how many family members are connected, incoming requests, and each service's sharing status at a glance.

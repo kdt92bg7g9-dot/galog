@@ -217,5 +217,6 @@
     return four(o.st, R.list(), G, R.keyOf, R.D4).map(function (f) { return { key: f.key, color: f.color, label: labelOf(R, f.x), attrs: attrsOf(R, f.x) }; }); }
   function attrsFor(store, key) { var o = regOf(store); if (!o) return ''; var x = itemOf(o.R, key); return x ? attrsOf(o.R, x) : ''; }
   function count(store) { var o = regOf(store); return o && o.R.list ? (o.R.list() || []).length : 0; }
-  window.DS_QUICK = { list4: list4, attrsFor: attrsFor, count: count, now: now, nextFor: nextFor, bucket: bucket, moreBtn: moreBtn, hidden: hidden, all: all, four: four, FOUR: FOUR, order: order, bump: bump, bind: bind, head: head, head2: head2, get: get, groups: groups, picked: picked, reg: reg, gh: gh, editor: editor, MAX: MAX };
+  function items(store) { var o = regOf(store); if (!o || !o.R.list) return []; var R = o.R, keyOf = R.keyOf || function (x) { return x[0]; }; return (R.list() || []).map(function (x) { return { key: keyOf(x), label: labelOf(R, x) }; }).filter(function (x) { return x.key && x.label; }); }
+  window.DS_QUICK = { items: items, list4: list4, attrsFor: attrsFor, count: count, now: now, nextFor: nextFor, bucket: bucket, moreBtn: moreBtn, hidden: hidden, all: all, four: four, FOUR: FOUR, order: order, bump: bump, bind: bind, head: head, head2: head2, get: get, groups: groups, picked: picked, reg: reg, gh: gh, editor: editor, MAX: MAX };
 })();

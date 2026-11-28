@@ -53,9 +53,25 @@
     chev: '<path d="M9 6l6 6-6 6"/>', back: '<path d="M15 6l-6 6 6 6"/>', down: '<path d="M6 9l6 6 6-6"/>',
     paw: '<circle cx="7" cy="9" r="2"/><circle cx="17" cy="9" r="2"/><circle cx="10" cy="5" r="1.7"/><circle cx="14" cy="5" r="1.7"/><path d="M8 16c0-2.5 1.8-4 4-4s4 1.5 4 4-1.8 3-4 3-4-.5-4-3z"/>',
     baby: '<circle cx="12" cy="13" r="7"/><path d="M12 6c0-2 1.5-3 3-3"/><circle cx="9.5" cy="12.5" r=".6"/><circle cx="14.5" cy="12.5" r=".6"/><path d="M10 16c1.2 1 2.8 1 4 0"/>',
-    elder: '<circle cx="12" cy="4.5" r="2"/><path d="M12 7v6M8 10h8M12 13l-3 7M12 13l3 7M17 10v10"/>', bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>'
+    elder: '<circle cx="12" cy="4.5" r="2"/><path d="M12 7v6M8 10h8M12 13l-3 7M12 13l3 7M17 10v10"/>', bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+    pill: '<path d="M10.5 20.5 3.5 13.5a5 5 0 0 1 7-7l7 7a5 5 0 0 1-7 7z"/><path d="m8.5 8.5 7 7"/>', moon: '<path d="M20 13.5A8 8 0 1 1 10.5 4a6.5 6.5 0 0 0 9.5 9.5z"/>',
+    bottle: '<path d="M9.5 2.5h5M10.5 2.5v3L8.5 8.5v11a2 2 0 0 0 2 2h3a2 2 0 0 0 2-2v-11l-2-3v-3"/><path d="M8.5 12.5h7"/>', diaper: '<path d="M3 7h18v3a9 9 0 0 1-18 0z"/><path d="M7.5 7v3.5M16.5 7v3.5"/>',
+    thermo: '<path d="M14 14.8V4.5a2 2 0 0 0-4 0v10.3a4 4 0 1 0 4 0z"/><path d="M12 11v6"/>', cross: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>',
+    heart: '<path d="M20.5 5.2a5.2 5.2 0 0 0-7.4 0L12 6.3l-1.1-1.1a5.2 5.2 0 0 0-7.4 7.4l8.5 8.5 8.5-8.5a5.2 5.2 0 0 0 0-7.4z"/>', pulse: '<path d="M3 12h4l2.5-5.5 4 11 2.5-5.5H21"/>',
+    scale: '<rect x="3.5" y="4" width="17" height="16" rx="4"/><path d="M8.5 10.5a4.5 4.5 0 0 1 7 0"/><path d="m12 10.5 1.6-2"/>', drop: '<path d="M12 3.5s6 6.3 6 10.5a6 6 0 0 1-12 0c0-4.2 6-10.5 6-10.5z"/>',
+    book: '<path d="M5 19.5V5.5a2 2 0 0 1 2-2h12v15H7a2 2 0 0 0-2 2z"/><path d="M19 18.5v2.5H7"/>', bowl: '<path d="M3.5 11.5h17a8.5 8.5 0 0 1-17 0z"/><path d="M9 8c0-1.5 1.5-2 1.5-3.5M14 8c0-1.5 1.5-2 1.5-3.5"/>',
+    cam: '<path d="M4 8h3.2l1.8-2.8h6l1.8 2.8H20v11H4z"/><circle cx="12" cy="13.5" r="3.3"/>', ruler: '<path d="M4 17 17 4l3 3L7 20z"/><path d="m8.5 12.5 2 2M11.5 9.5l2 2M14.5 6.5l2 2"/>',
   };
   function ic(k, s) { return '<svg width="' + (s || 22) + '" height="' + (s || 22) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[k] || '') + '</svg>'; }
+  /* 큰 단추 그림(2026-11-28 대표 「그림이 빠졌다」): 단추 이름 · 기록 종류로 고름 */
+  function qic(q, l) {
+    var a = String(l || ''), b = String(q || ''), R = [[/방문|visit"?$/, 'home'], [/수유|분유|모유|유축|feed|pump/, 'bottle'], [/이유식|식사|밥|간식|meal|food|quick-add|solid/, 'bowl'], [/기저귀|diaper/, 'diaper'], [/잠|수면|sleep/, 'moon'], [/체온|temp/, 'thermo'],
+      [/약|투약|복약|med/, 'pill'], [/병원|진료|접종|검진|clinic|vax|checkup|health|visits/, 'cross'], [/혈압|bp/, 'pulse'], [/몸 상태|건강|body/, 'heart'], [/몸무게|체중|weight/, 'scale'],
+      [/혈당|소변|sugar|pee/, 'drop'], [/일기|메모|일지|diary|note/, 'book'], [/사진|앨범|초음파|만삭|scan|bump|album/, 'cam'], [/성장|grow/, 'ruler'], [/산책|walk|대변|poop/, 'paw']];
+    for (var i = 0; i < R.length; i++) if (R[i][0].test(a)) return R[i][1];
+    for (i = 0; i < R.length; i++) if (R[i][0].test(b)) return R[i][1];
+    return 'list';
+  }
   function tic(svc, kind) { return ic(svc === 'pet' ? 'paw' : svc === 'senior' ? 'elder' : 'baby', 20); }
   function W(n) { return '₩' + Math.round(+n || 0).toLocaleString('ko-KR'); }
   function toast(m) { var t = D.getElementById('gs-toast'); if (!t) { t = D.createElement('div'); t.id = 'gs-toast'; t.setAttribute('role', 'status'); D.body.appendChild(t); } t.textContent = m; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(function () { t.classList.remove('on'); }, 2600); }
@@ -72,7 +88,7 @@
       var feed = (rec.feed || pv.feed || []).filter(function (x) { return x && x.t >= cut && x.t <= Date.now() + 400 * DAY; }).sort(function (a, b) { return b.t - a.t; }).slice(0, 160)
         .map(function (x) { return { t: +x.t, l: String(x.l || '').slice(0, 24), v: String(x.v || '').slice(0, 40), g: x.g || '', a: String(x.a || '').slice(0, 200) }; });
       o.t[svc][id] = { name: String(rec.name || pv.name || '').slice(0, 30), sub: String(rec.sub == null ? (pv.sub || '') : rec.sub).slice(0, 60), kind: rec.kind || pv.kind || '', pic: rec.pic || pv.pic || '',
-        tiles: (rec.tiles || pv.tiles || []).slice(0, 4), chk: (rec.chk || pv.chk || []).slice(0, 3), next: rec.next !== undefined ? rec.next : (pv.next || null), feed: feed, groups: rec.groups || pv.groups || null,
+        tiles: (rec.tiles || pv.tiles || []).slice(0, 12), qk: (function () { var st = svc === 'pet' ? 'care.quick.use' : svc === 'senior' ? 'senior.quick.use' : 'baby.quick.use' + (/^preg/.test(rec.kind || pv.kind || '') ? '.preg' : ''), L = []; try { L = window.DS_QUICK && DS_QUICK.items ? DS_QUICK.items(st) : []; } catch (e) {} return (L.length ? L.slice(0, 40).map(function (x) { return [String(x.key).slice(0, 120), String(x.label).slice(0, 24)]; }) : (rec.qk || pv.qk || [])); })(), chk: (rec.chk || pv.chk || []).slice(0, 3), next: rec.next !== undefined ? rec.next : (pv.next || null), feed: feed, groups: rec.groups || pv.groups || null,
         alert: rec.alert !== undefined ? rec.alert : (pv.alert || null), ro: rec.ro ? 1 : 0, at: Date.now() };
       if (rec.cur) o.cur[svc] = id;
       if (rec.gone) delete o.t[svc][id];
@@ -80,7 +96,7 @@
     } catch (e) {}
   }
   /* 지워진 대상(서비스에서 삭제)은 그 서비스가 남긴 목록(ids)에 없으면 뺌 */
-  function keep(svc, ids) { try { var o = store(), m = o.t[svc] || {}; Object.keys(m).forEach(function (id) { if (ids.indexOf(id) < 0) delete m[id]; }); jset(KEY, o); } catch (e) {} }
+  function keep(svc, ids) { try { var o = store(), m = o.t[svc] || {}; Object.keys(m).forEach(function (id) { if (ids.indexOf(id) < 0) delete m[id]; }); o.full = o.full || {}; o.full[svc] = 1; jset(KEY, o); } catch (e) {} }   /* full: 그 서비스가 대상 전체를 남겼다는 표시 — 예전 요약으로 빈자리를 채우지 않음 */
   function arch() { return jget('ds.gs.arch.' + uid(), {}) || {}; }
   function setArch(k, on) { var a = arch(); if (on) a[k] = Date.now(); else delete a[k]; jset('ds.gs.arch.' + uid(), a); }
   /* 대상 목록: 서비스가 남긴 요약 + 예전 요약(DS_CROSS · 어르신 요약)으로 빈자리 채움 */
@@ -88,14 +104,14 @@
     var o = store(), L = [], seen = {}, A = arch();
     var cx = {}; try { cx = JSON.parse(localStorage.getItem('ds.cross.v1') || '{}') || {}; } catch (e) {}
     ['pet', 'baby', 'senior'].forEach(function (svc) { var m = o.t[svc] || {}; Object.keys(m).forEach(function (id) { var r = m[id]; if (!r || !r.name) return; seen[svc + ':' + id] = 1; var t = Object.assign({ svc: svc, id: id, k: svc + ':' + id }, r), c = (cx[svc] || {})[id];
-      if (c) { if (!t.pic && c.pic) t.pic = c.pic; if (!t.next && c.hb && c.hb.length) { var h0 = c.hb.filter(function (x) { return (x.e || x.d) >= dk(Date.now()); })[0]; if (h0) t.next = { d: h0.d < dk(Date.now()) ? dk(Date.now()) : h0.d, t: h0.t || '건강 일정' }; } }
+      if (c) { if (c.name && /^(반려동물|아기|태아|어르신|우리 아이)$/.test(t.name)) t.name = c.name; if (!t.pic && c.pic) t.pic = c.pic; if (!t.next && c.hb && c.hb.length) { var h0 = c.hb.filter(function (x) { return (x.e || x.d) >= dk(Date.now()); })[0]; if (h0) t.next = { d: h0.d < dk(Date.now()) ? dk(Date.now()) : h0.d, t: h0.t || '건강 일정' }; } }
       L.push(t); }); });
     try { var c = JSON.parse(localStorage.getItem('ds.cross.v1') || '{}') || {};
-      ['pet', 'baby'].forEach(function (svc) { var m = c[svc] || {}; Object.keys(m).forEach(function (id) { var r = m[id]; if (!r || !r.name || seen[svc + ':' + id] || !r.at || Date.now() - r.at > 120 * DAY) return; seen[svc + ':' + id] = 1;
+      ['pet', 'baby'].forEach(function (svc) { var m = c[svc] || {}; Object.keys(m).forEach(function (id) { var r = m[id]; if (!r || !r.name || seen[svc + ':' + id] || !r.at || Date.now() - r.at > 120 * DAY) return; if (o.full && o.full[svc]) return;   /* 2026-11-28 「같은 아이가 두 번 · 비키처럼 다르게」: 그 서비스가 이 기기에 목록을 남겼으면 예전 요약은 쓰지 않음(지운 대상이 되살아나지 않게) */ seen[svc + ':' + id] = 1;
         var d = (r.days || {})[dk(Date.now())] || {};
         L.push({ svc: svc, id: id, k: svc + ':' + id, name: r.name, kind: r.kind || '', pic: r.pic || '', sub: '', tiles: svc === 'pet' ? [{ l: '산책', v: (d.w || 0) + '분', s: (d.wn || 0) + '회' }, { l: '오늘 기록', v: (d.n || 0) + '건' }] : r.kind === 'preg' ? [{ l: '오늘 기록', v: (d.n || 0) + '건' }] : [{ l: '수유', v: (d.f || 0) + '회' }, { l: '잠', v: (d.sl || 0) + '시간' }], chk: [], feed: [], at: r.at }); }); });
     } catch (e) {}
-    try { var s = jget('ds.senior.sum.' + uid(), {}) || {}; (s.ppl || []).forEach(function (p) { if (!p || !p.id || seen['senior:' + p.id]) return; seen['senior:' + p.id] = 1;
+    try { var s = jget('ds.senior.sum.' + uid(), {}) || {}; (o.full && o.full.senior ? [] : (s.ppl || [])).forEach(function (p) { if (!p || !p.id || seen['senior:' + p.id]) return; seen['senior:' + p.id] = 1;
       L.push({ svc: 'senior', id: p.id, k: 'senior:' + p.id, name: p.name || '어르신', sub: '', tiles: [{ l: '혈압', v: p.bp || '—' }, { l: '이번 주 기록', v: (p.wk || 0) + '건' }], next: p.next && p.next[0] ? { d: p.next[0].d, t: '병원 일정' } : null, chk: [], feed: [], at: s.at || 0 }); }); } catch (e) {}
     var ord = jget('ds.gs.ord.' + uid(), []) || [], rank = function (t) { var i = ord.indexOf(t.k); return i < 0 ? 999 : i; }, so = { pet: 0, baby: 1, senior: 2 };
     L.sort(function (a, b) { return rank(a) - rank(b) || so[a.svc] - so[b.svc] || String(a.name).localeCompare(String(b.name), 'ko'); });
@@ -123,6 +139,13 @@
     var st = D.createElement('style'); st.id = 'gs-css';
     st.textContent = [
       'html.gs-on{--gs-bar:calc(66px + env(safe-area-inset-bottom,0px))}',
+      '.gs-allrow{display:flex;justify-content:center;flex-wrap:wrap;gap:2px 14px}.gs-allrow>.gs-all{width:auto}',
+      /* 기록 · 통계의 대상 고르기: 프로필 사진 + 이름, 모두 보이게 줄 바꿈(2026-11-28 대표 「기준이 뭐여 · 프로필 어디 갔고」) */
+      '.gs-chips:has(.gs-pchip){flex-wrap:wrap;overflow:visible}.gs-pchip{display:inline-flex;align-items:center;gap:7px;padding-left:5px!important}.gs-pchip .pa{width:26px;height:26px;border-radius:50%;overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center;background:var(--c);color:#fff}.gs-pchip .pa img{width:100%;height:100%;object-fit:cover}.gs-pchip .pa svg{width:15px;height:15px}',
+      /* 실시간 문의 단추는 하단바 위로(2026-11-28 대표 「메신저 마크가 가림」) · 창이 열리면 숨김 */
+      'html.gs-on #ds-chat-btn{bottom:calc(var(--gs-bar) + 12px + var(--ds-chat-lift,0px))!important}html.gs-on #ds-chat{bottom:calc(var(--gs-bar) + 64px + var(--ds-chat-lift,0px))!important;max-height:calc(100dvh - var(--gs-bar) - 90px)}html.gs-over #ds-chat-btn{display:none!important}',
+      /* 앱에서 내려 볼 때 글자가 상태 표시줄(시계 · 배터리) 밑으로 겹치지 않게 그 자리를 바탕색으로 덮음 */
+      'html.gs-on body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:var(--u-bg,#F3EEE3);z-index:2147482500;pointer-events:none}',
       /* 예전 탭 · 떠 있는 기록 단추 · 서비스 바꾸기 줄 숨김(기능은 그대로) */
       'html.gs-on #ds-vfab,html.gs-on nav#tabs.tabs,html.gs-on #ds-tabs,html.gs-on #mobileNav,html.gs-on .mobile-bar,html.gs-on #fab,html.gs-on .fab{display:none!important}',
       'html.gs-on body{padding-bottom:calc(var(--gs-bar) + 16px)!important}',
@@ -158,7 +181,7 @@
       '.gs-chip.on{background:var(--c,var(--u-ink));border-color:var(--c,var(--u-ink));color:#fff}.gs-chip i{width:8px;height:8px;border-radius:50%;background:var(--c)}.gs-chip.on i{background:#fff}',
       '.gs-four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}',
       '.gs-four>button{all:unset;box-sizing:border-box;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px 4px;min-height:84px;border-radius:18px;background:var(--u-surf);border:1px solid var(--u-hair);cursor:pointer;font-size:13.5px;font-weight:700;text-align:center;word-break:keep-all}',
-      '.gs-four>button>i{width:38px;height:38px;border-radius:12px;background:var(--c)}.gs-four>button:active{transform:scale(.97)}',
+      '.gs-four>button>i{width:38px;height:38px;border-radius:12px;background:var(--c);color:#fff;display:flex;align-items:center;justify-content:center}.gs-four>button:active{transform:scale(.97)}',
       '.gs-all{all:unset;display:block;text-align:center;font-size:13.5px;font-weight:700;color:var(--u-mid);padding:10px;cursor:pointer;margin:2px auto}',
       '.gs-ql{display:flex;align-items:center;gap:8px;height:56px;border-radius:28px;border:2px solid var(--u-acc);background:var(--u-surf);padding:0 6px 0 18px}',
       '.gs-ql input{all:unset;flex:1;min-width:0;font-size:16px}.gs-ql button{all:unset;flex:none;width:44px;height:44px;border-radius:50%;background:var(--u-acc);color:#FBF8F2;display:flex;align-items:center;justify-content:center;cursor:pointer}',
@@ -214,7 +237,7 @@
       'html.gs-t #ds-cbar,html.gs-t #ds-cbar-sp,html.gs-t #sf-petbar,html.gs-t header.top,html.gs-t #kidbar,html.gs-t #spbar,html.gs-t .topbar,html.gs-t .rail{display:none!important}',
       'html.gs-t .main{margin-left:0!important}',
       '#gs-list{width:100%;max-width:568px;margin:0 auto;padding:0;box-sizing:border-box;align-self:center}',
-      'html.gs-ledger:not(.gs-today) header.top,html.gs-ledger #spbar{display:none!important}',
+      'html.gs-ledger:not(.gs-today) body{padding-top:env(safe-area-inset-top,0px)!important}html.gs-ledger:not(.gs-today) header.top,html.gs-ledger #spbar{display:none!important}',
       'html.gs-ledger header.top .gl-bar,html.gs-ledger header.top .gl-dot{display:none!important}',
       '#gs-toast{position:fixed;left:50%;bottom:calc(var(--gs-bar) + 18px);transform:translateX(-50%) translateY(20px);opacity:0;z-index:2147483001;background:var(--u-ink);color:#FBF8F2;padding:12px 18px;border-radius:14px;font-size:14px;transition:.2s;pointer-events:none;max-width:86vw}#gs-toast.on{opacity:1;transform:translateX(-50%)}'
     ].join('\n');
@@ -229,8 +252,8 @@
   }
   if (D.body) skel(); else D.addEventListener('DOMContentLoaded', skel);
   var readyT0 = Date.now();
-  function done() { H.classList.remove('gs-wait'); }
-  setTimeout(done, 9000);   /* 어떤 경우에도 9초 뒤에는 화면을 보임 */
+  function done() { H.classList.remove('gs-wait'); if (SVC === 'ledger') { try { if (window.DS_LOADER) DS_LOADER.hide(); } catch (e) {} } }
+  setTimeout(done, 6000);   /* 어떤 경우에도 6초 뒤에는 화면을 보임 */
 
   /* ---------- 하단바 ---------- */
   var VIEW = 'today';
@@ -277,7 +300,7 @@
     var L = targets(), now = nowList();
     var s = sheet('무엇을 기록할까요?', '<div id="gs-qa-at"></div>'
       + (now.length ? '<div class="gs-lbl">지금 자주</div>' + now.map(function (x) { return '<button type="button" class="gs-row" data-gs-go="' + esc(x.href) + '"><span class="av" style="background:' + x.c + '">' + tic(x.svc) + '</span><span class="tx"><b>' + esc(x.t) + '</b>' + (x.s ? '<small>' + esc(x.s) + '</small>' : '') + '</span>' + ic('chev', 18) + '</button>'; }).join('') : '')
-      + (SVC === 'ledger' && L.length ? '<div class="gs-lbl">또는 대상 고르기</div><div class="gs-chips">' + L.map(function (x, i) { return '<button type="button" class="gs-chip" style="--c:' + colOf(x) + '" data-gs-tgt="' + esc(x.k) + '"><i></i>' + esc(x.name) + '</button>'; }).join('') + '<button type="button" class="gs-chip" data-gs-money="1"><i style="--c:var(--u-acc)"></i>우리 집 돈</button></div><div id="gs-tfour"></div>' : ''));
+      + (SVC === 'ledger' && L.length ? '<div class="gs-lbl">또는 대상 고르기</div><div class="gs-chips">' + L.map(function (x, i) { return '<button type="button" class="gs-chip gs-pchip" style="--c:' + colOf(x) + '" data-gs-tgt="' + esc(x.k) + '">' + '<span class="pa">' + (x.pic ? '<img src="' + esc(x.pic) + '" alt="">' : tic(x.svc)) + '</span>' + esc(x.name) + '</button>'; }).join('') + '<button type="button" class="gs-chip" data-gs-money="1"><i style="--c:var(--u-acc)"></i>우리 집 돈</button></div><div id="gs-tfour"></div>' : ''));
     var slot = D.getElementById('ds-qa-slot'), at = D.getElementById('gs-qa-at');
     if (slot && at) { QA_HOME = { parent: slot.parentNode, next: slot.nextSibling }; at.appendChild(slot); var i = D.getElementById('ds-qa-in'); if (i) setTimeout(function () { try { i.focus(); } catch (e) {} }, 60); }
     else if (at) at.innerHTML = '<div class="gs-hint">한 줄 기록은 이 화면을 다 불러온 뒤에 쓸 수 있습니다.</div>';
@@ -305,7 +328,7 @@
     var t = targets().filter(function (x) { return x.k === k; })[0], box = D.getElementById('gs-tfour'); if (!t || !box) return;
     [].forEach.call(D.querySelectorAll('[data-gs-tgt]'), function (b) { b.classList.toggle('on', b.getAttribute('data-gs-tgt') === k); });
     var T = (t.tiles || []).filter(function (x) { return x.q; });
-    box.innerHTML = '<div class="gs-lbl">' + esc(t.name) + '</div><div class="gs-four" style="--c:' + colOf(t) + '">' + (T.length ? T : [{ l: '기록 화면 열기' }]).map(function (x) { return '<button type="button" data-gs-go="' + esc(hrefOf(t, x.q ? 'gq=' + encodeURIComponent(x.q) + '&from=today' : '')) + '"><i style="background:' + colOf(t) + '"></i>' + esc(x.l) + '</button>'; }).join('') + '</div>'
+    box.innerHTML = '<div class="gs-lbl">' + esc(t.name) + '</div><div class="gs-four" style="--c:' + colOf(t) + '">' + (T.length ? T : [{ l: '기록 화면 열기' }]).map(function (x) { return '<button type="button" data-gs-go="' + esc(hrefOf(t, x.q ? 'gq=' + encodeURIComponent(x.q) + '&from=today' : '')) + '"><i style="background:' + colOf(t) + '">' + ic(qic(x.q, x.l), 22) + '</i>' + esc(x.l) + '</button>'; }).join('') + '</div>'
       + '<button type="button" class="gs-all" data-gs-go="' + esc(hrefOf(t, 'gall=1')) + '">' + esc(t.name) + ' 기록 종류 모두 보기 ›</button>';
   }
 
@@ -325,8 +348,36 @@
     var ro = t.ro || !x.q;
     return '<' + (ro ? 'a' : 'button type="button"') + ' class="gs-tile" ' + (ro ? 'href="' + esc(hrefOf(t)) + '"' : 'data-gs-go="' + esc(hrefOf(t, 'gq=' + encodeURIComponent(x.q) + '&from=today')) + '" aria-label="' + esc(x.l + ' 기록하기 · 오늘 ' + x.v) + '"') + '><span class="tl"><span>' + esc(x.l) + '</span>' + (ro ? '' : '<em aria-hidden="true">+</em>') + '</span><b>' + esc(x.v) + '</b>' + (x.s ? '<small>' + esc(x.s) + '</small>' : '') + '</' + (ro ? 'a' : 'button') + '>';
   }
+  /* 「오늘」 칸 고르기(2026-11-28 대표 「이 구성도 직접 편집 · 숨겨진 기능이 많다」): 서비스가 남긴 칸 + 그 서비스의 모든 기록 종류(qk)가 후보, 고른 4개를 이 기기에 */
+  function tnorm(x) { return String(x || '').replace(/\s*(기록|시작|하기|추가|등록)$/, '').replace(/\s+/g, ''); }
+  function tCands(t) {
+    var T = (t.tiles || []).slice(), have = {}; T.forEach(function (x) { have[tnorm(x.l)] = 1; });
+    var T0 = new Date(new Date().toDateString()).getTime();
+    (t.qk || []).forEach(function (q) { var n = tnorm(q[1]); if (!n || have[n] || /목록|보고서|점검|분석|칼로리|결과|모두 보기/.test(q[1])) return; have[n] = 1;
+      var F = (t.feed || []).filter(function (f) { var fl = tnorm(f.l); return fl && (fl === n || n.indexOf(fl) >= 0 || fl.indexOf(n) >= 0); }), td = F.filter(function (f) { return f.t >= T0 && f.t <= Date.now(); });
+      T.push({ l: q[1].replace(/\s*기록$/, ''), v: td.length + '회', s: F[0] ? (function () { var n = Math.round((T0 - new Date(dk(F[0].t) + 'T00:00:00').getTime()) / 864e5); return n <= 0 ? '오늘' : n === 1 ? '어제' : n + '일 전'; })() : '', q: q[0] }); });
+    return T;
+  }
+  function tPick() { return jget('ds.gs.tl.' + uid(), {}) || {}; }
+  function tilesOf(t) {
+    var C = tCands(t), P = tPick()[t.k];
+    if (!P || !P.length) return (t.tiles || []).slice(0, 4);
+    var by = {}; C.forEach(function (x) { by[x.l] = x; });
+    var R = P.map(function (l) { return by[l]; }).filter(Boolean);
+    return R.length ? R.slice(0, 4) : (t.tiles || []).slice(0, 4);
+  }
+  function tileEdit(k) {
+    var t = targets(true).filter(function (x) { return x.k === k; })[0]; if (!t) return;
+    var C = tCands(t), cur = tilesOf(t).map(function (x) { return x.l; });
+    var draw = function () {
+      sheet(t.name + ' · 칸 고르기', '<p style="font-size:14px;color:var(--u-mid);margin:0 0 12px">「오늘」에 보일 칸을 4개까지 고릅니다. 고른 차례대로 보이며, 이 기기에만 저장합니다.</p><div class="gs-chips" style="flex-wrap:wrap;overflow:visible">'
+        + C.map(function (x) { var i = cur.indexOf(x.l); return '<button type="button" class="gs-chip' + (i >= 0 ? ' on' : '') + '" style="--c:' + colOf(t) + '" data-gs-tpk="' + esc(x.l) + '" aria-pressed="' + (i >= 0) + '">' + (i >= 0 ? '<b style="margin-right:4px">' + (i + 1) + '</b>' : '') + esc(x.l) + '</button>'; }).join('')
+        + '</div><p style="font-size:13px;color:var(--u-mid);margin:10px 0 0">' + cur.length + ' / 4</p><button type="button" class="gs-add" data-gs-tok="' + esc(k) + '" style="margin-top:12px;background:var(--u-ink);color:#FBF8F2;border:0">저장</button><button type="button" class="gs-more" data-gs-treset="' + esc(k) + '">처음대로</button>');
+    };
+    tileEdit.cur = cur; tileEdit.draw = draw; tileEdit.k = k; draw();
+  }
   function block(t, open) {
-    var c = colOf(t), T = t.tiles || [], h = '<section class="gs-blk" style="--c:' + c + '" data-gs-blk="' + esc(t.k) + '">' + head(t);
+    var c = colOf(t), T = tilesOf(t), h = '<section class="gs-blk" style="--c:' + c + '" data-gs-blk="' + esc(t.k) + '">' + head(t);
     if (!open) {
       var line = T.map(function (x) { return x.l + ' ' + x.v; }).join(' · ') + (t.next && t.next.d ? ' · ' + t.next.t + ' ' + dd(t.next.d) : '');
       return h + '<div class="gs-sum"><span>' + esc(line || '오늘 기록이 아직 없습니다') + '</span>' + (t.alert && t.alert.t ? '<span class="gs-badge" style="flex:none">! ' + (t.alert.n || 1) + '</span>' : '') + '<button type="button" data-gs-open="' + esc(t.k) + '" aria-expanded="false">펼치기 ' + ic('down', 16) + '</button></div></section>';
@@ -336,15 +387,16 @@
     if (!T.length) h += '<div class="gs-hint" style="--c:' + c + '">오늘 기록이 아직 없습니다<button type="button" data-gs-go="' + esc(hrefOf(t, 'gall=1')) + '">+ 첫 기록 남기기</button></div>';
     else h += '<div class="gs-tiles">' + T.map(function (x) { return tileHtml(t, x); }).join('') + '</div>';
     (t.chk || []).forEach(function (x) { h += '<button type="button" class="gs-ck' + (x.done ? ' on' : '') + '" data-gs-go="' + esc(hrefOf(t, 'ga=' + encodeURIComponent(x.a || '') + '&from=today')) + '"' + (x.done ? ' aria-pressed="true"' : '') + '><i aria-hidden="true"></i><span class="tx"><b>' + esc(x.l) + '</b><small>' + esc(x.s || (x.done ? '체크했습니다' : '누르면 체크')) + '</small></span></button>'; });
-    if (t.next && t.next.d) h += '<div class="gs-nx"><b>' + esc(dd(t.next.d)) + '</b><span>' + esc(t.next.t || '일정') + '</span></div>';
+    if (t.next && t.next.d) { var na = t.next.a || (t.svc === 'pet' ? 'data-act="route" data-v="health"' : '');   /* 2026-11-28 대표 「누르면 바로 이동」 */
+      h += '<div class="gs-nx" role="button" tabindex="0" data-gs-go="' + esc(hrefOf(t, na ? 'ga=' + encodeURIComponent(na) : '')) + '" style="cursor:pointer"><b>' + esc(dd(t.next.d)) + '</b><span style="flex:1;min-width:0">' + esc(t.next.t || '일정') + '</span>' + ic('chev', 16) + '</div>'; }
     var mo = moneyOf(t);
     /* 「누구를 위한 지출」(datasmith-who.js)이 열린 뒤에만 — 그 전에는 대상별 합계가 없어 0 으로 잘못 보이지 않게 줄을 감춤 */
     if (mo && window.DS_WHO && DS_WHO.open && DS_WHO.open()) h += '<div class="gs-mn"><span>이번 달 쓴 돈</span><a class="v" href="/ledger/?go=who&t=' + encodeURIComponent(mo.k) + '">' + W(mo.a) + '</a><a class="p" href="/ledger/?go=who&t=' + encodeURIComponent(mo.k) + '&add=1">+ 지출</a></div>';
     if (empty && T.length) { /* 숫자 0 은 크게 강조하지 않음 — 칸은 그대로(누르면 바로 기록) */ }
-    return h + '<button type="button" class="gs-more" data-gs-open="' + esc(t.k) + '" aria-expanded="true" style="padding:2px">접기</button></section>';
+    return h + '<div style="display:flex;justify-content:center;gap:18px">' + (tCands(t).length > 4 ? '<button type="button" class="gs-more" data-gs-ted="' + esc(t.k) + '" style="padding:2px">칸 고르기</button>' : '') + '<button type="button" class="gs-more" data-gs-open="' + esc(t.k) + '" aria-expanded="true" style="padding:2px">접기</button></div></section>';
   }
   function card(t) {
-    var T = t.tiles || [], a = T[0], b = T.slice(1, 3).map(function (x) { return x.l + ' ' + x.v; }).join(' · ');
+    var T = tilesOf(t), a = T[0], b = T.slice(1, 3).map(function (x) { return x.l + ' ' + x.v; }).join(' · ');
     return '<a class="gs-card" href="' + esc(hrefOf(t)) + '" style="--c:' + colOf(t) + '"><span class="tp"><span class="gs-av">' + (t.pic ? '<img src="' + esc(t.pic) + '" alt="">' : tic(t.svc)) + '</span><span><b>' + esc(t.name) + '</b><small>' + esc(nameOf(t)) + '</small></span>' + (t.alert && t.alert.t ? '<span class="gs-badge" style="margin-left:auto">!</span>' : '') + '</span>'
       + '<b>' + esc(a ? a.l + ' ' + a.v : '기록 없음') + '</b><small>' + esc(b || (t.next && t.next.d ? t.next.t + ' ' + dd(t.next.d) : ' ')) + '</small></a>';
   }
@@ -368,7 +420,7 @@
     var L = targets();
     var h = '<h1 style="font-size:24px;margin:10px 2px 12px">기록</h1><div class="gs-seg w" role="tablist">' + [['list', '기록 목록'], ['stat', '통계'], ['money', '돈']].map(function (x) { return '<button type="button" role="tab" data-gs-rseg="' + x[0] + '" class="' + (REC.seg === x[0] ? 'on' : '') + '" aria-selected="' + (REC.seg === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>';
     if (REC.seg === 'stat') return h + statHtml(L);
-    h += '<div class="gs-chips" style="margin:12px 0 4px">' + (REC.seg === 'list' ? '<button type="button" class="gs-chip' + (!REC.f ? ' on' : '') + '" data-gs-rf="">전체</button>' : '') + L.map(function (t) { return '<button type="button" class="gs-chip' + (REC.f === t.k ? ' on' : '') + '" style="--c:' + colOf(t) + '" data-gs-rf="' + esc(t.k) + '"><i></i>' + esc(t.name) + '</button>'; }).join('') + '</div>';
+    h += '<div class="gs-chips" style="margin:12px 0 4px">' + (REC.seg === 'list' ? '<button type="button" class="gs-chip' + (!REC.f ? ' on' : '') + '" data-gs-rf="">전체</button>' : '') + L.map(function (t) { return '<button type="button" class="gs-chip gs-pchip' + (REC.f === t.k ? ' on' : '') + '" style="--c:' + colOf(t) + '" data-gs-rf="' + esc(t.k) + '"><span class="pa">' + (t.pic ? '<img src="' + esc(t.pic) + '" alt="">' : tic(t.svc)) + '</span>' + esc(t.name) + '</button>'; }).join('') + '</div>';
     return h + feedHtml(L.filter(function (t) { return !REC.f || t.k === REC.f; }), REC.n, true);
   }
   function feedHtml(L, n, withAv) {
@@ -388,7 +440,7 @@
   function statHtml(L) {
     if (!L.length) return '<div class="gs-hint" style="margin-top:14px">돌봄 대상을 추가하면 통계가 보입니다</div>';
     var t = L.filter(function (x) { return x.k === REC.f; })[0] || L[0]; REC.f = t.k;
-    var h = '<div class="gs-chips" style="margin:12px 0">' + L.map(function (x) { return '<button type="button" class="gs-chip' + (x.k === t.k ? ' on' : '') + '" style="--c:' + colOf(x) + '" data-gs-rf="' + esc(x.k) + '"><i></i>' + esc(x.name) + '</button>'; }).join('') + '</div>';
+    var h = '<div class="gs-chips" style="margin:12px 0">' + L.map(function (x) { return '<button type="button" class="gs-chip gs-pchip' + (x.k === t.k ? ' on' : '') + '" style="--c:' + colOf(x) + '" data-gs-rf="' + esc(x.k) + '">' + '<span class="pa">' + (x.pic ? '<img src="' + esc(x.pic) + '" alt="">' : tic(x.svc)) + '</span>' + esc(x.name) + '</button>'; }).join('') + '</div>';
     /* 최근 7일 — 대상 기록 목록에서 날마다 건수 · 기록한 날 */
     var days = [], c = colOf(t), F = t.feed || [];
     for (var i = 6; i >= 0; i--) { var d = dk(Date.now() - i * DAY); days.push({ d: d, n: F.filter(function (f) { return dk(f.t) === d; }).length }); }
@@ -427,7 +479,7 @@
     var t = targets(true).filter(function (x) { return x.k === k; })[0]; if (!t) return;
     sheet(t.name + ' 보관하기', '<b style="font-size:16px;display:block;margin-bottom:6px">「오늘」에서만 보이지 않습니다</b><p style="font-size:14px;color:var(--u-mid);line-height:1.6;margin:0 0 14px">사진 · 기록 · 통계는 모두 그대로 간직합니다. 언제든 보관함에서 다시 꺼낼 수 있습니다.</p>'
       + '<button type="button" class="gs-add" data-gs-archok="' + esc(k) + '" style="background:var(--u-ink);color:#FBF8F2;border:0">보관하기</button><button type="button" class="gs-more" data-gs-close="1">취소</button>'
-      + '<a class="gs-all" href="' + esc(hrefOf(t, 'gtab=set')) + '" style="border-top:1px solid var(--u-hair);margin-top:6px;padding-top:12px">기록까지 지우기 › <small style="display:block;font-weight:500;margin-top:4px">' + esc(t.name) + ' 설정에서 지웁니다(두 번 확인)</small></a>');
+      + '<div style="border-top:1px solid var(--u-hair);margin-top:6px;padding-top:12px;display:flex;flex-direction:column;align-items:center;gap:4px"><button type="button" class="gs-more" data-gs-del="' + esc(k) + '" style="color:var(--u-err,#B3261E);font-weight:700">삭제하기</button><small style="font-size:12.5px;color:var(--u-mid);text-align:center">' + esc(t.name) + '의 프로필과 모든 기록을 지웁니다 · 되돌릴 수 없습니다</small></div>');
   }
 
   /* ---------- 살림 화면(/ledger/)의 보기 바꾸기 ---------- */
@@ -475,10 +527,18 @@
   /* ---------- 대상 화면(반려동물 · 육아 · 어르신) ---------- */
   var Q = (function () { try { return new URLSearchParams(location.search); } catch (e) { return { get: function () { return null; } }; } })();
   var FROM = Q.get('from') || '';
-  var INIT = { gnew: Q.get('new'), gq: Q.get('gq'), ga: Q.get('ga'), gall: Q.get('gall'), gtab: Q.get('gtab'), gsig: Q.get('gsig') };
+  var INIT = { gdel: Q.get('gdel'), gnew: Q.get('new'), gq: Q.get('gq'), ga: Q.get('ga'), gall: Q.get('gall'), gtab: Q.get('gtab'), gsig: Q.get('gsig') };
   function curT() { var o = store(), id = o.cur[SVC]; var L = targets(true).filter(function (t) { return t.svc === SVC; }); return L.filter(function (t) { return t.id === id; })[0] || L[0] || null; }
   function svcTab() { var b = D.querySelector('nav#tabs .on,nav#tabs [aria-selected="true"],#ds-tabs [aria-selected="true"],#ds-tabs .on'); return b ? (b.getAttribute('data-tab') || b.getAttribute('data-t') || '') : ''; }
   function clickTab(t) { var map = { report: ['report', 'rep'], set: ['set', 'settings'], manage: ['manage'], dash: ['dash'] }[t] || [t]; for (var i = 0; i < map.length; i++) { var b = D.querySelector('nav#tabs [data-tab="' + map[i] + '"],#ds-tabs [data-t="' + map[i] + '"]'); if (b) { b.click(); return true; } } if (SVC === 'pet') { var r = { report: 'report', set: 'settings', manage: 'records', dash: 'today' }[t]; var a = D.createElement('button'); a.hidden = true; a.setAttribute('data-act', 'route'); a.setAttribute('data-v', r || 'today'); D.body.appendChild(a); a.click(); a.remove(); return true; } return false; }
+  /* 「돌봄 대상 관리」에서 두 번 확인한 삭제를 그 서비스의 삭제 단추로 실행(서비스가 지움 — 이 파일은 누르기만) */
+  function delNow(t) {
+    var back = function () { setTimeout(function () { var still = targets(true).some(function (x) { return x.k === t.k; }); if (!still) location.href = U('/ledger/#manage-targets'); }, 700); };
+    var twice = function (sel) { var b = D.querySelector(sel); if (!b) return toast('삭제하지 못했습니다'); b.click(); setTimeout(function () { var b2 = D.querySelector(sel); if (b2) b2.click(); back(); }, 120); };
+    if (SVC === 'pet') { var oc = window.confirm; window.confirm = function () { return true; }; try { clickAttrs('data-act="pet-del"'); } finally { setTimeout(function () { window.confirm = oc; }, 80); } return back(); }
+    if (SVC === 'baby') { clickAttrs('data-editkid="1"'); return setTimeout(function () { twice('[data-delkid]'); }, 250); }
+    if (SVC === 'senior') { clickAttrs('data-editp="1"'); return setTimeout(function () { twice('[data-pdel]'); }, 250); }
+  }
   function clickAttrs(attrs) {
     if (!attrs) return false;
     var w = D.createElement('div'); w.hidden = true; w.innerHTML = '<button type="button" ' + attrs.replace(/[<>]/g, '') + '></button>'; var b = w.firstChild; D.body.appendChild(w);
@@ -495,8 +555,8 @@
     var st = qs(), L = window.DS_QUICK && DS_QUICK.list4 ? DS_QUICK.list4(st) : [];
     if (!L.length) return '';
     var n = DS_QUICK.count ? DS_QUICK.count(st) : 0;
-    return '<div class="gs-four">' + L.map(function (x) { return '<button type="button" ' + x.attrs + ' data-gs-four="1"><i style="background:' + esc(x.color) + '"></i>' + esc(x.label) + '</button>'; }).join('') + '</div>'
-      + '<button type="button" class="gs-all" data-qall="' + esc(st) + '">기록 종류 모두 보기' + (n ? ' (' + n + '가지)' : '') + ' ›</button>';
+    return '<div class="gs-four">' + L.map(function (x) { return '<button type="button" ' + x.attrs + ' data-gs-four="1"><i style="background:' + esc(x.color) + '">' + ic(qic(x.key || x.attrs, x.label), 22) + '</i>' + esc(x.label) + '</button>'; }).join('') + '</div>'
+      + '<div class="gs-allrow"><button type="button" class="gs-all" data-qall="' + esc(st) + '">기록 종류 모두 보기' + (n ? ' (' + n + '가지)' : '') + ' ›</button>' + (DS_QUICK.editor ? '<button type="button" class="gs-all" data-gs-qed="' + esc(st) + '">대표 4개 고르기</button>' : '') + '</div>';   /* 2026-11-28 대표 「사용자가 직접 대표 4가지 지정」 — 반려동물 · 육아 · 어르신 모두 */
   }
   function qs() { var t = curT(); return SVC === 'baby' && t && (t.kind === 'preg' || t.kind === 'pregdad') ? 'baby.quick.use.preg' : QS[SVC]; }
   var TF = { g: '' };
@@ -511,7 +571,8 @@
   }
   function paintTarget() {
     if (SVC === 'ledger') return;
-    var t = curT(), home = isHome() && !!t;   /* 아직 등록한 대상이 없으면 서비스의 「처음 시작(등록)」 화면을 그대로 보임(2026-11-28 대표 「어르신 · 육아 등록이 안 돼」) */
+    var t = curT(), home = isHome() && !!t;
+    try { if (t && window.DS_QUICK && DS_QUICK.items) { var QI = DS_QUICK.items(qs()).slice(0, 40).map(function (x) { return [String(x.key).slice(0, 120), String(x.label).slice(0, 24)]; }); if (QI.length && JSON.stringify(QI) !== JSON.stringify(t.qk || [])) { var so = store(); if (so.t[SVC] && so.t[SVC][t.id]) { so.t[SVC][t.id].qk = QI; jset(KEY, so); } } } } catch (eQ) {}   /* 「오늘」 칸 고르기 후보(그 서비스의 모든 기록 종류) */   /* 아직 등록한 대상이 없으면 서비스의 「처음 시작(등록)」 화면을 그대로 보임(2026-11-28 대표 「어르신 · 육아 등록이 안 돼」) */
     H.classList.add('gs-t'); H.classList.toggle('gs-home', home);
     var view = D.getElementById('view'); if (!view) return;
     var top = D.getElementById('gs-top'); if (!top) { top = D.createElement('div'); top.id = 'gs-top'; }
@@ -531,17 +592,18 @@
   /* 위젯 · 「오늘」 · 기록 탭에서 넘어온 주문(?gq= 기록 종류 · ?ga= 그 기록 · ?gall= 기록 종류 모두 · ?gtab= 탭) */
   function runInit() {
     if (SVC === 'ledger') return;
-    var any = INIT.gnew || INIT.gq || INIT.ga || INIT.gall === '1' || INIT.gtab || INIT.gsig;
+    var any = INIT.gdel || INIT.gnew || INIT.gq || INIT.ga || INIT.gall === '1' || INIT.gtab || INIT.gsig;
     if (!any) return;
-    try { var u = new URL(location.href); ['new', 'gq', 'ga', 'gall', 'gtab', 'gsig', 'from'].forEach(function (k) { u.searchParams.delete(k); }); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) {}
+    try { var u = new URL(location.href); ['gdel', 'new', 'gq', 'ga', 'gall', 'gtab', 'gsig', 'from'].forEach(function (k) { u.searchParams.delete(k); }); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) {}
     var tries = 0;
     (function go() {
       tries++;
+      if (INIT.gdel) { var ct = curT(); if (ct && ct.id === Q.get(IDQ[SVC])) { INIT.gdel = null; return delNow(ct); } if (tries < 40) return setTimeout(go, 150); INIT.gdel = null; return toast('삭제할 대상을 찾지 못했습니다'); }
       if (INIT.gnew) { var nw = INIT.gnew; INIT.gnew = null; var onb = D.getElementById('onb'); if (SVC === 'pet' && onb && /\bon\b|show|open/.test(onb.className)) return; return clickAttrs(SVC === 'pet' ? 'data-act="pet-add"' : SVC === 'baby' ? 'data-newkid="' + (nw === 'preg' ? 'preg' : 'baby') + '"' : 'data-newp="1"'); }
       if (INIT.gtab) { clickTab(INIT.gtab); INIT.gtab = null; return repaint(); }
       if (INIT.gsig) { INIT.gsig = null; return sigOpen(); }
       if (INIT.gall === '1') { if (window.DS_QUICK && DS_QUICK.count && DS_QUICK.count(qs())) { INIT.gall = null; return DS_QUICK.all(qs()); } }
-      else if (INIT.gq) { var a = window.DS_QUICK && DS_QUICK.attrsFor ? DS_QUICK.attrsFor(qs(), INIT.gq) : ''; if (a) { INIT.gq = null; clickAttrs(a); return watchBack(); } }
+      else if (INIT.gq) { var a = window.DS_QUICK && DS_QUICK.attrsFor ? DS_QUICK.attrsFor(qs(), INIT.gq) : ''; if (!a && tries >= 8 && /^data-[a-z-]+="[^"]*"( data-[a-z-]+="[^"]*")*$/.test(INIT.gq)) a = INIT.gq;   /* 「자주 찾는」 목록에 없는 기록 창(예: 물 기록 창)은 그대로 엶 */ if (a) { INIT.gq = null; clickAttrs(a); return watchBack(); } }
       else if (INIT.ga) { var x = INIT.ga; INIT.ga = null; clickAttrs(x); return watchBack(); }
       if (tries < 40) setTimeout(go, 150);
     })();
@@ -567,10 +629,15 @@
   D.addEventListener('click', function (e) {
     var an = e.target && e.target.closest ? e.target.closest('#gs-bar a[href],#gs-view a[href],#gs-top a[href],#gs-list a[href],#gs-sh a[href],#gs-up a[href]') : null;
     if (an && LANG) { var hh = an.getAttribute('href'), nu = U(hh); if (nu !== hh) an.setAttribute('href', nu); }
-    var el = e.target && e.target.closest ? e.target.closest('[data-gs-plus],[data-gs-close],[data-gs-pick],[data-gs-one],[data-gs-tgt],[data-gs-go],[data-gs-money],[data-gs-mode],[data-gs-open],[data-gs-first],[data-gs-rseg],[data-gs-rf],[data-gs-rmore],[data-gs-tab],[data-gs-lv],[data-gs-ttab],[data-gs-thome],[data-gs-tg],[data-gs-sig],[data-gs-arch],[data-gs-archok],[data-gs-unarch],[data-gs-up],[data-gs-view],[data-gs-four],[data-gs-fsel],[data-gs-fgo],[data-gs-onbnext],[data-gs-onbend],[data-gs-wg],[data-gs-dash]') : null;
+    var el = e.target && e.target.closest ? e.target.closest('[data-gs-plus],[data-gs-close],[data-gs-pick],[data-gs-one],[data-gs-tgt],[data-gs-go],[data-gs-money],[data-gs-mode],[data-gs-open],[data-gs-first],[data-gs-rseg],[data-gs-rf],[data-gs-rmore],[data-gs-tab],[data-gs-lv],[data-gs-ttab],[data-gs-thome],[data-gs-tg],[data-gs-sig],[data-gs-arch],[data-gs-del],[data-gs-archok],[data-gs-unarch],[data-gs-up],[data-gs-view],[data-gs-four],[data-gs-qed],[data-gs-ted],[data-gs-tpk],[data-gs-tok],[data-gs-treset],[data-gs-fsel],[data-gs-fgo],[data-gs-onbnext],[data-gs-onbend],[data-gs-wg],[data-gs-dash]') : null;
     if (!el) return;
     var A = function (k) { return el.getAttribute(k); };
-    if (el.hasAttribute('data-gs-four')) { closeAll(); return; }   /* 서비스 단추 그대로 — 서비스가 창을 엶 */
+    if (el.hasAttribute('data-gs-four')) { closeAll(); return; }
+    if (el.hasAttribute('data-gs-ted')) { e.preventDefault(); return tileEdit(A('data-gs-ted')); }
+    if (el.hasAttribute('data-gs-tpk')) { e.preventDefault(); var lb = A('data-gs-tpk'), cu = tileEdit.cur || [], ix = cu.indexOf(lb); if (ix >= 0) cu.splice(ix, 1); else if (cu.length < 4) cu.push(lb); else toast('4개까지 고를 수 있습니다'); return tileEdit.draw(); }
+    if (el.hasAttribute('data-gs-tok')) { e.preventDefault(); if (!(tileEdit.cur || []).length) return toast('칸을 하나 이상 고르시길 바랍니다'); var pk = tPick(); pk[A('data-gs-tok')] = tileEdit.cur.slice(0, 4); jset('ds.gs.tl.' + uid(), pk); closeAll(); toast('저장했습니다'); return repaint(); }
+    if (el.hasAttribute('data-gs-treset')) { e.preventDefault(); var pr = tPick(); delete pr[A('data-gs-treset')]; jset('ds.gs.tl.' + uid(), pr); closeAll(); return repaint(); }
+    if (el.hasAttribute('data-gs-qed')) { e.preventDefault(); try { DS_QUICK.editor(A('data-gs-qed')); } catch (eQ) {} return; }   /* 서비스 단추 그대로 — 서비스가 창을 엶 */
     e.preventDefault();
     if (el.hasAttribute('data-gs-plus')) return plus();
     if (el.hasAttribute('data-gs-close')) return closeAll();
@@ -585,6 +652,11 @@
     if (el.hasAttribute('data-gs-rseg')) { REC.seg = A('data-gs-rseg'); REC.n = 60; if (REC.seg !== 'stat' && REC.seg !== 'list') REC.f = ''; return setView('rec'); }
     if (el.hasAttribute('data-gs-rf')) { REC.f = A('data-gs-rf'); REC.n = 60; return setView('rec', true); }
     if (el.hasAttribute('data-gs-rmore')) { REC.n += 60; return setView('rec', true); }
+    if (el.hasAttribute('data-gs-del')) {   /* 2026-11-28 대표 「여기서 바로 삭제」: 두 번 누르면 그 서비스 화면에서 지우고 이 목록으로 돌아옴 */
+      if (el.getAttribute('data-armed') !== '1') { el.setAttribute('data-armed', '1'); el.textContent = '한 번 더 누르면 삭제합니다'; return; }
+      var td = targets(true).filter(function (x) { return x.k === A('data-gs-del'); })[0]; if (!td) return closeAll();
+      location.href = U(hrefOf(td, 'gdel=1')); return;
+    }
     if (el.hasAttribute('data-gs-tab')) { var tb = A('data-gs-tab'); if (SVC !== 'ledger') { location.href = U(el.getAttribute('href')); return; } if (tb === 'rec' && REC.seg === 'money') REC.seg = 'list'; return setView(tb); }
     if (el.hasAttribute('data-gs-lv')) { if (window.DS_LEDGER && DS_LEDGER.show) DS_LEDGER.show(A('data-gs-lv')); return moneyTop(); }
     if (el.hasAttribute('data-gs-ttab')) { clickTab(A('data-gs-ttab')); return repaint(); }
@@ -626,10 +698,29 @@
     b.innerHTML = '<i style="flex:none;width:10px;height:10px;border-radius:50%;background:#B5652E"></i><span style="flex:1"><b>인터넷 연결이 없습니다</b><br><span style="color:var(--u-mid)">' + (SVC === 'ledger' ? '살림 기록은 연결된 뒤에 저장할 수 있습니다' : '돌봄 기록은 이 기기에 먼저 저장합니다') + '</span></span>';
   }
   window.addEventListener('online', net); window.addEventListener('offline', net);
+  /* PC · 휴대폰을 오가도 「오늘」 숫자가 맞게(2026-11-28 대표 「왔다 갔다 해도 실시간으로」): 살림 화면에서 반려동물 · 육아 · 어르신 화면을
+     보이지 않는 틀로 차례로 열어, 각 서비스가 서버(계정 저장을 켠 경우)에서 받은 최신 기록으로 요약을 다시 남기게 함 — 3분에 한 번까지, 기록은 바꾸지 않음 */
+  function bgSync(force) {
+    try { if (SVC !== 'ledger' || window.top !== window.self || navigator.onLine === false) return; } catch (e) { return; }
+    var last = 0; try { last = +sessionStorage.getItem('ds.gs.bg') || 0; } catch (e) {}
+    if (!force && Date.now() - last < 180000) return;
+    try { sessionStorage.setItem('ds.gs.bg', String(Date.now())); } catch (e) {}
+    var o = store(), cx = {}; try { cx = JSON.parse(localStorage.getItem('ds.cross.v1') || '{}') || {}; } catch (e) {}
+    var S2 = ['pet', 'baby', 'senior'].filter(function (v) { return (o.t[v] && Object.keys(o.t[v]).length) || (cx[v] && Object.keys(cx[v]).length); });
+    (function next() {
+      var v = S2.shift(); if (!v) return;
+      var f = D.createElement('iframe'); f.src = U(HREF[v] + '?gsbg=1'); f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1; f.title = '';
+      f.style.cssText = 'position:fixed;left:-9999px;top:0;width:390px;height:700px;border:0;visibility:hidden;pointer-events:none';
+      var gone = false, end = function () { if (gone) return; gone = true; try { f.remove(); } catch (e) {} setTimeout(next, 300); };
+      f.onload = function () { setTimeout(end, 7000); }; setTimeout(end, 20000);
+      D.body.appendChild(f);
+    })();
+  }
+  D.addEventListener('visibilitychange', function () { if (D.visibilityState === 'visible') bgSync(); });
   /* ---------- 시작 ---------- */
   function hashView() { var h = (location.hash || '').slice(1); if (h === 'money') { REC.seg = 'money'; return 'rec'; } if (h === 'manage-targets') return 'manage'; return ['rec', 'cal', 'fam'].indexOf(h) >= 0 ? h : 'today'; }
   function ready() {
-    if (SVC === 'ledger') return !!(window.DS_LEDGER && DS_LEDGER.ready && DS_LEDGER.ready());
+    if (SVC === 'ledger') { var ap = D.getElementById('app'); return !!(window.DS_LEDGER && ap && !ap.hidden); }   /* 2026-11-28 대표 「로딩이 길다」: 「오늘」 · 기록 목록은 이 기기의 요약만 읽으므로 서버 기록을 다 받기 전에 바로 보임(받으면 다시 그림) */
     var v = D.getElementById('view'); return !!(v && v.children.length && !v.querySelector('.ds-loader,.skel,[aria-busy="true"]'));
   }
   function boot() {
@@ -637,18 +728,18 @@
     var n = 0;
     (function wait() {
       n++;
-      if (!ready() && n < 60) return setTimeout(wait, 120);
+      if (!ready() && n < 120) return setTimeout(wait, 40);
       if (SVC === 'ledger') {
         try { var nm = D.querySelector('header.top .gl-nm'); if (nm) nm.textContent = '가록'; var sv = D.getElementById('svBtn'); if (sv) { sv.setAttribute('aria-label', '가록 — 오늘'); sv.removeAttribute('aria-haspopup'); sv.addEventListener('click', function (e) { e.preventDefault(); e.stopImmediatePropagation(); setView('today'); }, true); } } catch (eL) {}
         /* 살림 화면이 예전 첫 화면(한눈에 · 대시보드)으로 가면 「오늘」로 */
         var lv = D.getElementById('view'); if (lv && window.MutationObserver) new MutationObserver(function () { var d = lv.getAttribute('data-ldv'); if ((d === 'glance' || d === 'dash' && (!window.DS_LEDGER || DS_LEDGER.sp() !== 'me' || VIEW !== 'rec')) && !H.classList.contains('gs-v')) setView('today'); }).observe(lv, { attributes: true, attributeFilter: ['data-ldv'] });
         setView(hashView(), false); window.addEventListener('hashchange', function () { var v = hashView(); if (v !== VIEW || v === 'rec') setView(v, true); }); }
-      else { paintTarget(); runInit(); }
+      else { try { var wid = Q.get(IDQ[SVC]); if (wid) { var so = store(); if (so.t[SVC] && so.t[SVC][wid]) { so.cur[SVC] = wid; jset(KEY, so); } } } catch (eW) {} paintTarget(); runInit(); }   /* 「오늘」에서 누른 대상을 바로 머리줄에(서비스가 그 대상으로 바꾸기 전에 다른 대상이 보이지 않게) */
       /* 서비스 화면이 다시 그려지면 머리 · 목록도 다시 */
       var mv = D.getElementById('view');
       if (mv && window.MutationObserver) new MutationObserver(function (m) { if (m.some(function (r) { return !(r.target && r.target.closest && r.target.closest('#gs-list,#gs-view,#gs-top')); })) repaint(); }).observe(mv, { childList: true });
       window.addEventListener('storage', function (e) { if (e.key === KEY) repaint(); });
-      setTimeout(done, 80); net(); setTimeout(firstDone, 1200);
+      done(); net(); setTimeout(bgSync, 1500); setTimeout(firstDone, 1200);
     })();
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); else boot();

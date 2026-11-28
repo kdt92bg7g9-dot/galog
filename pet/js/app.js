@@ -3700,6 +3700,7 @@ function startSession(acc) {
   hhResetSig();
   const q = new URLSearchParams(location.search);
   if (q.get('route')) S.route = q.get('route');
+  try { window.__petWant = q.get('pet') || ''; } catch (eW) {}
   try { const qp = q.get('pet'); if (qp && Array.isArray(S.pets) && S.pets.some(x => x && x.id === qp) && qp !== S.activePetId) { switchPet(qp); history.replaceState(null, '', location.pathname + location.hash); } } catch (e) {}   /* ?pet= : 「오늘」 · 육아 고르기 줄에서 이 아이로 바로(2026-11-27) */
   const hasPet = !!(S.pet && String(S.pet.name || '').trim()) || (Array.isArray(S.pets) && S.pets.some(x => x && String(x.name || '').trim()));
   const hasData = hasPet || (S.logs || []).length > 0 || (S.walks || []).length > 0;
@@ -3748,8 +3749,18 @@ function startSession(acc) {
       next.lastSavedAt = ts || Date.now();
       next.dirty = false;
       next.onboarded = true;
+      const want = window.__petWant || ''; window.__petWant = '';
+      const keepId = (want && Array.isArray(next.pets) && next.pets.some(pp => pp && pp.id === want)) ? want : S.activePetId;   /* 2026-11-28 대표 「탄 · 비키를 눌러 들어가도 리즈 정보가 뜸」: 서버 기록을 받아도 지금 보고 있는 아이는 그대로 */
       S = next;
       ensureState();
+      try {
+        if (keepId && keepId !== S.activePetId && Array.isArray(S.pets) && S.pets.some(pp => pp && pp.id === keepId)) {
+          capturePet();   /* 받은 기록의 펼친 칸은 서버가 고른 아이 것 → 그 아이 칸에 넣고 */
+          S.activePetId = keepId; S.pet = S.pets.find(pp => pp.id === keepId);
+          const kb = S.store[keepId] || {};
+          PET_KEYS.forEach(k => { S[k] = kb[k] !== undefined ? kb[k] : (k === 'care' ? {} : []); });
+        }
+      } catch (eK) {}
       hhResetSig();
       const ob = $('#onb'); if (ob) { ob.className = 'onb'; }
       render(); paintScan();

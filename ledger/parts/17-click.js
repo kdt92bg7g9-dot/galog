@@ -411,12 +411,14 @@
       /* 2단계 인증을 켠 계정인데 이번 로그인이 코드 입력 전이면, 서버가 기록을 내주지 않아 빈 화면처럼 보입니다(2026-11-20 대표 「2단계 인증 창부터 띄워야지」).
          그래서 기록을 읽기 전에 코드 입력 창부터 띄우고, 맞으면 새로 엽니다 */
       if (await mfaNeed()) return mfaAsk();
-      var a = await sb.rpc('my_service_access');
+      var pAcc = sb.rpc('my_service_access');   /* 2026-11-28 대표 「로딩 시간이 길다」: 이용 권한 확인을 기다리지 않고 화면 · 기록 불러오기와 함께 */
+      var accOk = function (a) {
       if (a && !a.error && Array.isArray(a.data)) {
         var m = {}; a.data.forEach(function (r) { if (r && r.service_key) m[r.service_key] = r.allowed === true; });
         ACC = { asset: m.asset === true, business: m.business === true, envelope: m.envelope === true, project: m.project === undefined ? (m.asset === true) : m.project === true };
-        if (!ACC.asset) return deny();
+        if (!ACC.asset) { deny(); return false; }
       }
+      return true; };
       var u = s.data.session.user || {}, md = u.user_metadata || {};
       UID = u.id; ME.email = u.email || ''; ME.name = String(md.display_name || md.full_name || md.name || ME.email.split('@')[0] || '');
       $('acBtn').textContent = initial();
@@ -428,7 +430,10 @@
       S.mym = YM; $('gate').hidden = true; $('app').hidden = false; setSpace('all');
       window.DS_HOME = Object.assign(window.DS_HOME || {}, { sb: sb, uid: UID, access: ACC });
       window.__dsA2hsUid = UID; try { if (window.__dsA2hs) window.__dsA2hs(UID); } catch (e3) {}   /* 홈 화면 추가 · 즐겨찾기 안내(install-prompt.js)는 로그인한 뒤에만 */   /* 한 줄 기록(datasmith-qa.js)이 일정 · 메모를 바로 남기고 내 기록 이름을 읽게 */
-      await load(); render(); qaHandoff(); tplOpen(); addOpen(); inviteOpen();
+      var pLoad = load();
+      if (!accOk(await pAcc)) return;
+      window.DS_HOME.access = ACC;
+      await pLoad; render(); qaHandoff(); tplOpen(); addOpen(); inviteOpen();
       noteCounts(true).then(function () { if (NOTE.on) render();
         var nq = null; try { nq = new URLSearchParams(location.search).get('note'); } catch (e) {}
         var pq2 = null; try { pq2 = new URLSearchParams(location.search).get('plan'); } catch (e) {}

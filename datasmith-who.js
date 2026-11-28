@@ -71,20 +71,22 @@
     if (t.pic) return '<img src="' + esc(t.pic) + '" alt="" width="' + s + '" height="' + s + '" style="width:' + s + 'px;height:' + s + 'px;border-radius:50%;object-fit:cover">';
     return '<i aria-hidden="true" style="width:10px;height:10px;border-radius:50%;background:' + COL[t.svc] + ';flex:none"></i>';
   }
-  function chips(sel, edit) {
+  function chips(sel, edit, need) {
     if (!open()) return '';
     css();
-    var T = targets();
-    return '<div class="fld dsw-pick" id="fWhoBox" data-ds-new="2026-11-28"' + (edit ? ' data-edit="1"' : '') + '><span class="dsw-l">누구를 위한 지출입니까? <small>(선택)</small></span>'
+    var T = targets().filter(function (t) { return t.svc !== 'home'; });   /* 2026-11-28 대표: 「우리 집」은 고르기에서 뺌(예전에 고른 기록은 그대로) */
+    if (!T.length) return '';
+    return '<div class="fld dsw-pick" id="fWhoBox" data-ds-new="2026-11-28"' + (edit ? ' data-edit="1"' : '') + (need ? ' data-need="1"' : '') + '><span class="dsw-l">누구를 위한 지출입니까?' + (need ? '' : ' <small>(선택)</small>') + '</span>'
       + '<div class="dsw-chips" role="group" aria-label="누구를 위한 지출">' + T.map(function (t) {
         var on = t.k === sel;
         return '<button type="button" class="dsw-c' + (on ? ' on' : '') + '" data-whopk="' + esc(t.k) + '" aria-pressed="' + on + '" style="--c:' + COL[t.svc] + '">' + av(t, 20) + '<span>' + esc(t.name) + '</span></button>';
-      }).join('') + '</div><input type="hidden" id="fWho" value="' + esc(sel || '') + '"><small class="dsw-h">이 기기에만 저장합니다 · 돌봄 화면에 대상별 비용으로 모입니다</small></div>';
+      }).join('') + '</div><input type="hidden" id="fWho" value="' + esc(sel && sel !== 'home' ? sel : '') + '"></div>';
   }
   function pickSet(k, touched) {
     var box = document.getElementById('fWhoBox'), inp = document.getElementById('fWho'); if (!box || !inp) return;
     inp.value = k || '';
     if (touched) box.setAttribute('data-touched', '1');
+    if (k) box.classList.remove('dsw-miss');
     Array.prototype.forEach.call(box.querySelectorAll('[data-whopk]'), function (b) { var on = b.getAttribute('data-whopk') === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
   }
   /* 메모 · 분류가 바뀌면 짐작을 다시(이용자가 직접 고른 뒤에는 건드리지 않음) */
@@ -153,6 +155,7 @@
     if (document.getElementById('dsw-css')) return;
     var st = document.createElement('style'); st.id = 'dsw-css';
     st.textContent = '.dsw-pick{display:flex;flex-direction:column;gap:8px}.dsw-l{font-size:14.5px;font-weight:700}.dsw-l small{font-weight:500;color:var(--u-mid,#685F56)}'
+      + '.dsw-miss .dsw-l{color:var(--u-err,#B3261E)}.dsw-miss .dsw-c{border-color:var(--u-err,#B3261E)}'
       + '.dsw-chips{display:flex;flex-wrap:wrap;gap:8px}.dsw-c{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 14px 0 10px;border-radius:999px;border:1.5px solid var(--u-hair2,rgba(31,27,22,.18));background:var(--u-surf,#FBF8F2);color:var(--u-ink,#1F1B16);font:inherit;font-size:14.5px;font-weight:700;cursor:pointer}'
       + '.dsw-c.on{border-color:var(--c);color:var(--c);background:var(--u-soft,#F3E6E1)}@supports (background:color-mix(in srgb,red 10%,white)){.dsw-c.on{background:color-mix(in srgb,var(--c) 14%,var(--u-surf,#FBF8F2))}}.dsw-h{font-size:12.5px;color:var(--u-mid,#685F56)}'
       + '.dsw-bars{display:flex;flex-direction:column;gap:10px}.dsw-br{display:flex;flex-direction:column;gap:6px;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}'

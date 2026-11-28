@@ -418,7 +418,7 @@
     return c.toDataURL('image/png');
   }
   function vCal() {
-    var first = new Date(C.y, C.m, 1), days = new Date(C.y, C.m + 1, 0).getDate(), pd = first.getDay(), ev = events().filter(function (e) { return C.on[e.sp]; });
+    var first = new Date(C.y, C.m, 1), days = new Date(C.y, C.m + 1, 0).getDate(), pd = first.getDay(), ev = events().filter(function (e) { return e.sp !== 'store' || C.on[e.sp]; });   /* 2026-11-28 대표 「나 · 우리 가족 칩은 이제 쓸모없음」: 칩을 감추고 모든 일정을 보임 */
     var key = function (d) { return C.y + '-' + pad(C.m + 1) + '-' + pad(d); }, cells = '';
     for (var i = 0; i < pd; i++) cells += '<span></span>';
     for (var d = 1; d <= days; d++) {
@@ -431,13 +431,12 @@
     }).join('');
     var sd = new Date(C.sel + 'T12:00:00'), list = ev.filter(function (e) { return e.d === C.sel; }), mo = key(1).slice(0, 7), cnt = ev.filter(function (e) { return e.d.slice(0, 7) === mo; }).length;
     return head('캘린더', '<button type="button" class="x" data-mon="-1" aria-label="지난달" style="font-size:22px">‹</button><b style="font-size:16px;min-width:96px;text-align:center">' + C.y + '년 ' + (C.m + 1) + '월</b><button type="button" class="x" data-mon="1" aria-label="다음 달" style="font-size:22px">›</button>')
-      + '<div class="cchips">' + chips + '</div>'
-      + '<div class="card" style="padding:12px 10px 8px;gap:6px"><div class="cw"><span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span></div><div class="cg">' + cells + '</div><span class="sub" style="text-align:center">이번 달 선택한 일정 ' + cnt + '건</span></div>'
+      + '<div class="card" style="padding:12px 10px 8px;gap:6px"><div class="cw"><span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span></div><div class="cg">' + cells + '</div><span class="sub" style="text-align:center">이번 달 일정 ' + cnt + '건</span></div>'
       + '<div class="card"><div class="row"><b style="font-size:16px">' + (sd.getMonth() + 1) + '월 ' + sd.getDate() + '일 ' + '일월화수목금토'.charAt(sd.getDay()) + '요일</b><span class="sub">' + list.length + '건</span></div>'
       + (list.length ? list.map(function (e) { var c = SP[e.sp];
         return '<div class="row" style="border-top:1px solid var(--u-hair);padding-top:10px;gap:12px"><span style="width:4px;align-self:stretch;border-radius:4px;background:' + c.c + '"></span><' + (e.cal ? 'button type="button" data-vcal="' + esc(e.cal) + '" aria-label="' + esc(e.t) + ' 자세히 · 공간 옮기기" style="border:0;background:none;padding:0;text-align:left;cursor:pointer;color:inherit;font:inherit;' : 'span style="') + 'flex:1;display:flex;flex-direction:column;gap:2px;min-width:0"><b style="font-size:15px">' + esc(e.t) + '</b><span class="sub">' + esc(e.when) + ' · <b style="color:' + c.c + '">' + esc((e.spid && spById(e.spid) && spById(e.spid).name !== c.name ? spById(e.spid).name : c.name) + ' · ' + e.k) + '</b>' + (e.cal ? ' · 옮기기 ›' : '') + '</span></' + (e.cal ? 'button' : 'span') + '>'
           + (e.cal ? '<button type="button" class="tag" data-delcal="' + e.cal + '" style="border:0;cursor:pointer;min-height:36px;padding:0 12px;color:var(--u-err);background:var(--u-soft)">삭제</button>' : e.plan ? '<button type="button" class="tag" data-plan="' + e.plan + '" style="border:0;cursor:pointer;min-height:36px;padding:0 12px;color:' + c.c + ';background:' + c.s + '">열기</button>' : e.give ? '<button type="button" class="tag" data-give="1" style="border:0;cursor:pointer;min-height:36px;padding:0 12px;color:' + c.c + ';background:' + c.s + '">열기</button>' : '') + '</div>'; }).join('')
-        : '<span class="sub">선택한 공간에는 이날 일정이 없습니다.</span>') + '</div>'
+        : '<span class="sub">이날 일정이 없습니다.</span>') + '</div>'
       + '<button type="button" class="btn" data-newcal="1">+ 일정 추가</button>' + (SLIM ? '' : '<button type="button" class="btn ghost" data-lockcal="1" data-ds-new="2026-11-27">잠금 화면 달력 만들기</button>') + '<div class="note"><span>일정 · 주고받은 돈 · 계획 · 고정비 결제일을 모아 보여 줍니다.</span></div>' + errNote(['cal', 'env', 'proj']);
   }
   /* 잠금 화면 달력(2026-11-27 대표 「아이폰 · 갤럭시 잠금 화면에 이런 달력」 → 같은 날 「너무 따라 한 것 같다」로 가록 모양으로 새로): 이번 주 띠 · 다가오는 일정 타임라인(D-day) · 이번 달 · 올해 원형 진행 · 家 도장을 한 장의 그림으로 이 기기에서 그립니다.

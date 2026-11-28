@@ -91,10 +91,16 @@
     o.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-v]'); if (!b) return; if (b.getAttribute('data-v') === 'yes') { ls('ds.voice.ok', '1'); go(); } else close(); });
   }
 
+  /* 예시(2026-11-28 대표 「예시도 지금에 맞게」): 돌봄 먼저 — 이 기기에 있는 내 반려동물 · 아이 이름을 앞에 붙임(없으면 이름 없이) */
+  function exText() {
+    var pet = '', kid = ''; try { (window.GS && GS.targets ? GS.targets() : []).forEach(function (t) { if (t.svc === 'pet' && !pet) pet = t.name; if (t.svc === 'baby' && !kid && !/^preg/.test(t.kind || '')) kid = t.name; }); } catch (e) {}
+    var esc2 = function (x) { return String(x || '').replace(/[&<>"']/g, ''); };
+    return '예: ' + (pet ? esc2(pet) + ' ' : '') + '산책 30분 · ' + (kid ? esc2(kid) + ' ' : '') + '분유 120 · 병원비 30,000원';
+  }
   function start() {
     if (!hasQa()) return;
     consent(function () {
-      var o = show('<h3>듣고 있습니다</h3><div class="dsv-dot">' + MIC + '</div><div class="dsv-heard" id="dsvHeard" aria-live="polite"><span class="sub">예: 리즈 산책 30분 · 점심 9,000원 카드 · 어제 커피 지워 줘</span></div><span class="dsv-hint">말을 마치면 잠시 뒤 저절로 읽습니다</span><div class="dsv-bt" style="grid-template-columns:1fr"><button type="button" class="no" data-v="stop">그만 듣기</button></div>');
+      var o = show('<h3>듣고 있습니다</h3><div class="dsv-dot">' + MIC + '</div><div class="dsv-heard" id="dsvHeard" aria-live="polite"><span class="sub">' + exText() + '</span></div><span class="dsv-hint">말을 마치면 잠시 뒤 저절로 읽습니다</span><div class="dsv-bt" style="grid-template-columns:1fr"><button type="button" class="no" data-v="stop">그만 듣기</button></div>');
       o.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-v="stop"]'); if (b) close(); });
       listen(function (t) { var h = document.getElementById('dsvHeard'); if (h) h.textContent = t; }, function (t, err) {
         if (!ov) return;

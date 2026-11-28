@@ -9,6 +9,7 @@
    · 최고관리자는 ADMIN CONSOLE ▸ 「트래픽 분석」「성장 분석」에서 확인합니다. */
 (function () {
   'use strict';
+  try { if (window.top !== window.self) return; } catch (eT) { return; }   /* 「오늘」이 뒤에서 여는 보이지 않는 틀(galog-shell bgSync)은 세지 않음 */
   if (window.DS_TRAFFIC) return; window.DS_TRAFFIC = 1;
   try {
     var h = location.hostname;

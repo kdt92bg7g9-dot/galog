@@ -84,6 +84,7 @@
         var bkMv = bookToMode() === 'move';
         var wantThing = btn.getAttribute('data-kind') === 'expense' && $('fThing') && $('fThing').checked && !btn.getAttribute('data-from-asset'), thingBiz = null;   /* 산 물건으로도 남기기(2026-11-27) */
         if (bkMv && !bkTo.length) throw new Error('기록할 살림을 하나 이상 선택해 주시길 바랍니다');
+        if (btn.getAttribute('data-kind') === 'expense' && $('fWhoBox') && $('fWhoBox').getAttribute('data-need') && !val('fWho')) { S.busy = false; btn.disabled = false; btn.textContent = '저장'; try { $('fWhoBox').scrollIntoView({ block: 'center', behavior: 'smooth' }); $('fWhoBox').classList.add('dsw-miss'); } catch (eN) {} return toast('누구를 위한 지출인지 선택해 주시길 바랍니다'); }   /* 2026-11-28 대표 「필수여야」 */
         if (document.querySelector('[data-bkto]')) { try { localStorage.setItem('semteo.bkto.last', JSON.stringify(bkTo)); localStorage.setItem('semteo.bkto.mode', bkMv ? 'move' : 'copy'); } catch (e) {} }
         if (btn.getAttribute('data-kind') === 'expense' && btn.getAttribute('data-benok') !== '1') { var bq = benNeedAsk(Object.assign({ category: val('fCat'), memo: val('fMemo') }, $('fPay') ? payOf() : {})); if (bq) { S.benQ = bq; S.benBtn = btn; var ob = $('benAsk'); if (ob) ob.remove(); (btn.closest('.sh-f') || btn).insertAdjacentHTML('beforebegin', benAskBox(bq)); S.busy = false; btn.disabled = false; btn.setAttribute('data-benok', '1'); btn.textContent = '이대로 저장'; try { $('benAsk').scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} return; } }
         /* 모아 둔 현금에서 뺄지(2026-11-24 대표 지시 — 할부는 빼지 않음) */

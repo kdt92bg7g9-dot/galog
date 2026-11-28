@@ -132,13 +132,13 @@
   function formBook(kind) {
     var cats = kind === 'income' ? INC : EXP.filter(function (c) { return c[0] !== 'bizexp'; });
     openSheet('<span class="grip"></span><div class="sh-h"><b>' + (kind === 'income' ? '수입' : '지출') + ' 기록</b>' + XB + '</div>'
-      + bookToRow() + recallRow(kind)
+      + recallRow(kind) + (kind === 'income' ? '' : (window.DS_WHO ? DS_WHO.chips('', false, true) : ''))   /* 2026-11-28 대표 「누구를 위한 지출이 저기 가고 필수」: 「기록할 살림」 줄 자리에 — 기록할 살림 고르기(bookToRow)는 화면에서만 뺌, 내 살림에 기록 */
       + F('fAmt', '금액', amountIn()) + '<div class="grid2">' + F('fDate', '날짜', dateIn()) + F('fCat', '분류', '<select id="fCat" class="sel">' + cats.map(function (c) { return '<option value="' + c[0] + '">' + c[1] + '</option>'; }).join('') + '</select>') + '</div>'
       + F('fMemo', '메모 (선택)', '<input id="fMemo" type="text" maxlength="80" autocomplete="off" list="memoList" placeholder="' + (kind === 'income' ? '예: 이번 달 월급' : '예: 동네 마트 장보기') + '">' + memoList(kind))
-      + (kind === 'income' ? supNote('bk', cats[0][0]) : (window.DS_WHO ? DS_WHO.chips('') : ''))   /* 누구를 위한 지출(2026-11-28 — /datasmith-who.js, 이 기기에만) */
+      + (kind === 'income' ? supNote('bk', cats[0][0]) : '')
       + payFields(kind) + (kind === 'income' ? '' : ipFields())
       + (kind === 'income' || OFF.asset ? '' : '<label class="ck" data-ds-new="2026-11-27" style="align-self:flex-start"><input type="checkbox" id="fThing"> 산 물건으로도 남기기</label>')   /* 2026-11-27 대표 「물건으로 전환 같은 걸 한 번에 기록」 */
-      + '<button type="button" class="btn" data-save="book" data-kind="' + kind + '">저장</button><span class="sub" style="text-align:center">내 살림에 저장됩니다.</span>');
+      + '<button type="button" class="btn" data-save="book" data-kind="' + kind + '">저장</button>');
     if (kind !== 'income') ipPreview();
     if (kind !== 'income' && window.DS_WHO) setTimeout(function () { try { DS_WHO.refill(); } catch (e) {} }, 0);   /* 한 줄 기록 · 지난 기록으로 메모가 채워진 뒤 짐작 */
   }

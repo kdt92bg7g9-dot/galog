@@ -1077,7 +1077,7 @@
     if (!syncOpen()) return '';
     if (!(D.sync && D.sync.on)) return '<button type="button" class="btn ghost" data-syncon="1" data-ds-new="' + SYNC_FROM + '">육아 기록 저장 · 함께 쓰기 켜기</button>';
     var scBox = window.DS_SC && DS_SC.open() && !D.sync.sc && D.kids.some(function (k) { return DS_SC.on(k.sc); }) ? DS_SC.cardHTML('data-scsync="1"') : '';
-    return scBox + '<div class="card" style="gap:8px"><b style="font-size:15px">계정 저장 켜짐</b><span class="sub">' + (SY.err ? esc(SY.err) : '이 기기와 계정에 함께 저장됩니다(사진은 함께 보기를 켠 것만).') + '</span><div id="bbShare"><span class="sub">함께 쓰는 사람을 불러오는 중입니다</span></div><button type="button" class="bb-del" data-syncoff="1" style="color:var(--u-ink2)">계정 저장 끄기 (계정의 육아 기록을 지웁니다 · 이 기기의 기록은 그대로)</button></div>';
+    return scBox + '<div class="card" style="gap:8px"><b style="font-size:15px">계정 저장 켜짐</b><span class="sub">' + (SY.err ? esc(SY.err) : '이 기기와 계정에 함께 저장됩니다(사진은 함께 보기를 켠 것만).') + '</span><div id="bbShare"><span class="sub">함께 쓰는 사람을 불러오는 중입니다</span></div><button type="button" class="bb-del" data-syncoff="1" style="color:var(--u-mid);font-weight:600;font-size:13.5px;align-self:center">계정 저장 끄기</button><span class="bb-note" style="text-align:center;margin-top:-6px">끄면 계정의 육아 기록을 지우며, 이 기기의 기록은 그대로입니다.</span></div>';
   }
   async function shareLoad() {
     var box = $('bbShare'), c = sb(); if (!box || !c) return;
@@ -1086,7 +1086,7 @@
       var L = (Array.isArray(r.data) ? r.data : []).filter(function (l) { return l && l.status === 'accepted'; });
       if (!L.length) { box.innerHTML = '<span class="sub">함께 쓸 사람을 먼저 연결해 주시길 바랍니다. <a class="lnk" href="/account.html#share">내 계정 → 함께 쓰기</a></span>'; return; }
       box.innerHTML = '<b style="font-size:14px">함께 쓰기</b>' + L.map(function (l) { var on = l.my && l.my.baby, mode = on ? ((l.my_scope && l.my_scope.baby && l.my_scope.baby.mode) || 'view') : 'off';
-        return '<div class="fld" style="gap:6px"><span style="font-size:14.5px;font-weight:700">' + esc(l.name || '연결한 사람') + '</span><div class="seg" data-seg="bbs-' + esc(l.id) + '">' + [['off', '끔'], ['view', '보기만'], ['edit', '함께 기록']].map(function (o) { return '<button type="button" data-shmode="' + o[0] + '" data-link="' + esc(l.id) + '"' + (mode === o[0] ? ' class="on"' : '') + '>' + o[1] + '</button>'; }).join('') + '</div></div>'; }).join('')
+        return '<div class="fld" style="gap:6px"><span style="font-size:14.5px;font-weight:700">' + esc(l.name || '연결한 사람') + '</span><div class="bb-seg" data-seg="bbs-' + esc(l.id) + '">' + [['off', '끔'], ['view', '보기만'], ['edit', '함께 기록']].map(function (o) { return '<button type="button" data-shmode="' + o[0] + '" data-link="' + esc(l.id) + '"' + (mode === o[0] ? ' class="on"' : '') + '>' + o[1] + '</button>'; }).join('') + '</div></div>'; }).join('')
         + '<span class="bb-note">「보기만」은 내 기록장을 볼 수만 있고, 「함께 기록」은 기록을 더하고 고치고 지울 수 있습니다. 끄면 그 사람에게 더 보이지 않으며, 그 사람 기기에 이미 있는 사본은 지워지지 않습니다.</span>';
     } catch (e) { box.innerHTML = '<span class="sub">' + esc(ERRMSG(e, '함께 쓰는 사람을 불러오지 못했습니다')) + '</span>'; }
   }

@@ -77,7 +77,7 @@
         GS.pub('senior', p.id, { cur: p.id === (who() || {}).id, name: p.name || '어르신', sub: [p.rel || '어르신', p.note || ''].filter(Boolean).join(' · '), ro: p.own && p.own !== UID && p.mode !== 'edit' ? 1 : 0,
           tiles: [{ l: '복약', v: L.length ? L.filter(function (x) { return x.ev; }).length + '/' + L.length : '—', s: L.length ? '오늘' : '약 등록 전', q: 'med' }, { l: '혈압', v: bp ? bp.sys + '/' + bp.dia : '—', s: bp ? ago(bp.t) : '', q: 'bp' }, { l: '식사', v: ml.length + '회', s: ml[0] ? [ml[0].when, ml[0].amt].filter(Boolean).join(' · ') : '', q: 'meal' }, { l: '방문', v: vs ? ago(vs.t) : '—', s: vs && vs.mins ? vs.mins + '분' : '', q: 'visit' }],
           chk: L.filter(function (x) { return !x.ev; }).slice(0, 2).map(function (x) { return { l: (x.slot || '시각 없음') + ' 복약', s: '누르면 드심으로 체크', a: 'data-mck="' + esc(x.m.id) + '|' + esc(x.slot) + '"' }; }),
-          next: nx ? { d: dk(new Date(nx.t)), t: nx.dept || '병원 일정' } : null,
+          next: nx ? { d: dk(new Date(nx.t)), t: nx.dept || '병원 일정', a: nx.id ? 'data-ev="' + esc(nx.id) + '"' : '' } : null,
           groups: [['h', '복약 · 건강 수치'], ['l', '생활'], ['c', '병원 · 방문']].concat(window.DS_SC && DS_SC.on(p.sc) ? [['s', '특별한 돌봄']] : []),
           feed: E.filter(function (e) { return e.t >= Date.now() - 31 * 864e5 && e.t <= T0 + 864e5 && TYPES[e.type]; }).slice(0, 160).map(function (e) { return { t: e.t, l: e.type === 'sc' ? scName(e) : TYPES[e.type][0].replace(' · 돌봄 일지', ''), v: gsText(e), g: GR0[e.type] || '', a: 'data-ev="' + esc(e.id) + '"' }; }) });
       });

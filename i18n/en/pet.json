@@ -7703,5 +7703,19 @@
  " 이 화면을 켜 두시길 바랍니다.": " keep this screen on.",
  "화면을 꺼도 코스는 이어서 기록됩니다.": "The route keeps recording even with the screen off.",
  "다른 앱으로 옮기면 그동안의 코스는 빠집니다.": "If you switch apps, the route during that time is not recorded.",
- "<div class=\"wm-live\"><span class=\"wm-lh\">함께 걷는 아이</span><div class=\"wm-checks\">": "<div class=\"wm-live\"><span class=\"wm-lh\">Walking together</span><div class=\"wm-checks\">"
+ "<div class=\"wm-live\"><span class=\"wm-lh\">함께 걷는 아이</span><div class=\"wm-checks\">": "<div class=\"wm-live\"><span class=\"wm-lh\">Walking together</span><div class=\"wm-checks\">",
+ "완료": "",
+ "오늘 기록": "",
+ "보기": "",
+ "설명 보기": "",
+ "자세히": "",
+ "몸 · 건강": "",
+ "먹고 마시기": "",
+ "생활": "",
+ " 간격": "",
+ " 병원": "",
+ "체온": "",
+ "번.": "",
+ "엑셀 · 메모 · 사진": "",
+ "일월화수목금토": ""
 }
