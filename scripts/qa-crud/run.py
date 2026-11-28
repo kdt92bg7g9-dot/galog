@@ -1506,6 +1506,8 @@ def stores(pg):
 def famhall(pg):
     # 가족관(2026-11-27 대표): 만들기(동의) → 초대 → 글 · 사진 · 분류 → 말풍선 → 수정 → 지우기 두 번
     S = 'famhall'
+    csp = open(str(ROOT / 'ledger' / 'index.html'), encoding='utf-8').read()
+    ok(S, '가계부 화면이 서버에 올린 사진 주소(supabase.co)를 막지 않음(img-src)', bool(re.search(r"img-src[^;]*https://\*\.supabase\.co", csp)))
     pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(800)
     pg.evaluate("""() => { localStorage.setItem('qa.fam', '1'); localStorage.setItem('ds.home.prof', JSON.stringify({ roles: ['couple', 'kid', 'pet', 'parent'], at: 1 }));
       var d = new Date(), k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), o = {};

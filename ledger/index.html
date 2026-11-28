@@ -6,7 +6,7 @@
 <script src="/galog-fx.js?v=ecf844da06"></script>
 <script src="/galog-shell.js?v=bf024c2ca0"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co">
 <meta name="robots" content="noindex,nofollow">
 <title>가계부 | 가록</title>
 <script>(function(){try{var h=location.hash,m=/[#&]ds-move=([^&]*)/.exec(h);if(!m)return;var rest=h.replace(/[#&]ds-move=[^&]*/,'').replace(/^&/,'#');try{history.replaceState(null,'',location.pathname+location.search+(rest.length>1?rest:''))}catch(e1){}var b=decodeURIComponent(m[1]).replace(/-/g,'+').replace(/_/g,'/');var bin=atob(b),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);var d=JSON.parse(new TextDecoder().decode(u)),n=0;for(var k in d){if(Object.prototype.hasOwnProperty.call(d,k)&&localStorage.getItem(k)===null&&typeof d[k]==='string'){localStorage.setItem(k,d[k]);n++}}if(n)location.reload()}catch(e){}})();</script>
@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="/galog-redesign.css?v=94853b261a">
 <script src="/datasmith-lang.js?v=d591bea6e5" defer></script>
 <script src="/datasmith-freeze.js?v=39214ea429" defer></script>
-<script src="/datasmith-lost.js" defer></script>
+<script src="/datasmith-lost.js?v=fcea547e4f" defer></script>
 </head>
 <body>
 <script src="/datasmith-loader.js?v=9be9b9128c"></script><script>try{DS_LOADER.show({wait:true});setTimeout(function(){DS_LOADER.hide()},12000)}catch(e){}</script>
@@ -49,8 +49,8 @@
 <script src="/install-prompt.js?v=967df514f6" defer></script>
 <script src="/datasmith-chat.js?v=226ec4b5c4" id="ds-chat-js" defer></script>
 <script src="/datasmith-copyright.js?v=1e67047517" id="ds-copy-js" defer></script>
-<script src="/datasmith-paste.js?v=f786e577f0" defer></script><script src="/datasmith-qa.js?v=6e1ee48ac5" id="ds-qa-js" defer></script>
-<script src="/datasmith-ending.js?v=b3665cdfa8"></script><script src="/datasmith-dashedit.js?v=ac21d9b9e2" defer></script><script src="/datasmith-homeprof.js?v=d6d77193c6" defer></script><script src="/datasmith-famhall.js?v=094c1c448d" defer></script><script src="/datasmith-wg.js?v=4be09b029e"></script><script src="/galog-redesign.js?v=240ec60355"></script><script src="/datasmith-people.js?v=1168666832"></script><script src="/datasmith-pickbar.js?v=9a2ebc2ed1"></script><script src="/datasmith-tabtiles.js?v=b89637eb29" defer></script><script src="/datasmith-quick.js?v=620188d2de"></script><script src="/datasmith-dashfold.js?v=32474b8eb4" defer></script><script src="/datasmith-early.js?v=44bb70cc25"></script><script src="/datasmith-who.js?v=efbcda1681"></script><script src="/datasmith-fx.js?v=4c8f59c180"></script><script src="/datasmith-chain.js?v=31fc03380a" defer></script><script src="/datasmith-parent.js?v=4ce00c88ce" defer></script><script src="/datasmith-family.js?v=947c9d316b" defer></script><script src="/ledger/app.js?v=e132cbe937" defer></script><script src="/datasmith-insight.js?v=026092c31e" defer></script><script src="/datasmith-signals.js?v=54d45473e3" defer></script><script src="/datasmith-cross.js?v=d21673fc11" defer></script><script src="/ledger/signals.js?v=3fb77285c5" defer></script>
+<script src="/datasmith-paste.js?v=f786e577f0" defer></script><script src="/datasmith-qa.js?v=fa5c0446cf" id="ds-qa-js" defer></script>
+<script src="/datasmith-ending.js?v=b3665cdfa8"></script><script src="/datasmith-dashedit.js?v=ac21d9b9e2" defer></script><script src="/datasmith-homeprof.js?v=d6d77193c6" defer></script><script src="/datasmith-famhall.js?v=094c1c448d" defer></script><script src="/datasmith-wg.js?v=4be09b029e"></script><script src="/galog-redesign.js?v=9a5fb5bb93"></script><script src="/datasmith-people.js?v=1168666832"></script><script src="/datasmith-pickbar.js?v=9a2ebc2ed1"></script><script src="/datasmith-tabtiles.js?v=b89637eb29" defer></script><script src="/datasmith-quick.js?v=620188d2de"></script><script src="/datasmith-dashfold.js?v=32474b8eb4" defer></script><script src="/datasmith-early.js?v=44bb70cc25"></script><script src="/datasmith-who.js?v=efbcda1681"></script><script src="/datasmith-fx.js?v=4c8f59c180"></script><script src="/datasmith-chain.js?v=31fc03380a" defer></script><script src="/datasmith-parent.js?v=4ce00c88ce" defer></script><script src="/datasmith-family.js?v=947c9d316b" defer></script><script src="/ledger/app.js?v=e132cbe937" defer></script><script src="/datasmith-insight.js?v=026092c31e" defer></script><script src="/datasmith-signals.js?v=54d45473e3" defer></script><script src="/datasmith-cross.js?v=d21673fc11" defer></script><script src="/ledger/signals.js?v=3fb77285c5" defer></script>
 <script src="/datasmith-care-pick.js?v=c95d1a3781" defer></script>
 <!-- BETA-REMOVABLE: 베타 표시(정식 오픈 때 이 줄 삭제 — docs/BETA-REMOVAL.md) --><script id="ds-beta-js" src="/datasmith-beta.js?v=4cbdc22ca4" defer></script>
 <script src="/datasmith-svcblock.js?v=68f9e8c6cf" data-service="asset" defer></script>

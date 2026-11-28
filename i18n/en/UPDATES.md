@@ -1,3 +1,7 @@
+## v3.54.38 — Family story photos not showing (2026-11-29)
+
+- Fixed photos in family stories appearing as blank tiles. Your photos were stored safely; the screen was failing to load them.
+
 ## v3.54.37 — Help finding features (2026-11-29)
 
 - If you move between menus without recording anything, a “Looking for something?” search box appears. Tap a result to see how to use it and jump there.
