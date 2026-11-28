@@ -158,6 +158,7 @@ function allergyHistModal() {
         ${line('새로 생김', df.add, esc)}${line('없어짐', df.gone, esc)}
         ${line('높아짐', df.up, x => esc(x[0]) + ' ' + x[1] + '→' + x[2] + '%')}${line('낮아짐', df.down, x => esc(x[0]) + ' ' + x[1] + '→' + x[2] + '%')}
         ${!df.add.length && !df.gone.length && !df.up.length && !df.down.length ? '<div class="tiny" style="margin-top:4px">크게 달라진 항목이 없습니다(10%p 이상 차이 기준).</div>' : ''}</div>` : ''}
+      ${i > 0 ? `<button class="btn btn-line btn-sm" style="margin-top:10px" data-act="allergy-usever" data-i="${i - 1}">이 결과를 지금 기준으로</button>` : ''}
     </div>`;
   };
   openModal(`
@@ -3339,6 +3340,13 @@ document.addEventListener('click', (e) => {
     case 'allergy-newver-mode': document.querySelectorAll('[data-act="allergy-newver-mode"]').forEach(x => { const on = x === el; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); break;
     case 'allergy-newver-save': allergyNewVerSave(v); break;
     case 'allergy-hist': allergyHistModal(); break;
+    case 'allergy-usever': {   /* 지난 결과를 다시 지금 기준으로(2026-11-29 대표 「알러지 검사 내역이 날아갔어」 — 「새 검사 결과 등록」으로 비워진 판을 이용자가 되돌림). 지금 판이 있으면 지난 결과로 보관 */
+      if (!el._sure) { el._sure = 1; el.textContent = '한 번 더 누르면 바꿉니다'; break; }
+      const hi = Number(el.getAttribute('data-i')), hs = (S.pet.allergyHist || []).slice(), v = hs[hi]; if (!v) break;
+      hs.splice(hi, 1); if (petAllergens().length) hs.unshift(allergySnap());
+      S.pet.allergies = (v.allergies || []).slice(); S.pet.custom = (v.custom || []).slice(); S.pet.allergyPct = Object.assign({}, v.pct || {}); S.pet.allergyAt = v.at || ''; S.pet.allergyHist = hs.slice(0, 30);
+      closeModal(); save(); render(); toast(allergyDayLabel(v.at) + ' 결과를 지금 기준으로 바꿨습니다'); break;
+    }
     case 'allergy-bulk-apply': applyAllergyBulk(); break;
     case 'copy-ai-prompt': {
       const txt = $('#aiPrompt') ? $('#aiPrompt').value : '';

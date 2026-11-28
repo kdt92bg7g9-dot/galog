@@ -7823,5 +7823,13 @@
  "예산 사용": "Budget used",
  "알림 · 이어지는 기록": "Reminders & connected records",
  "<span class=\"chip\" style=\"background:#F0E4EC;color:#7E4C6C\">영유아 · 병원 예약</span><span style=\"color:#8A8175\">→</span><span class=\"chip\" style=\"background:#F0E2DB;color:#A8432F\">캘린더 · 다가오는 일</span>": "<span class=\"chip\" style=\"background:#F0E4EC;color:#7E4C6C\">Infant · Clinic visit</span><span style=\"color:#8A8175\">→</span><span class=\"chip\" style=\"background:#F0E2DB;color:#A8432F\">Calendar · Upcoming</span>",
- "영유아 기록은 따로 동의하신 뒤에만 계정에 저장합니다.": "Infant records are saved to your account only after separate consent."
+ "영유아 기록은 따로 동의하신 뒤에만 계정에 저장합니다.": "Infant records are saved to your account only after separate consent.",
+ " 가족 이야기</b></div>": " Family Story</b></div>",
+ "<span class=\"sub\">이 가족의 글 · 사진 · 기록을 한곳에 나눕니다.</span><button type=\"button\" class=\"btn\" data-fh-new=\"1\" style=\"background:var(--u-acc,#A8432F);color:var(--u-on,#fff);border-color:transparent\">시작하기</button></div>": "<span class=\"sub\">Share this family's posts, photos and records in one place.</span><button type=\"button\" class=\"btn\" data-fh-new=\"1\" style=\"background:var(--u-acc,#A8432F);color:var(--u-on,#fff);border-color:transparent\">Start</button></div>",
+ "<div class=\"fh-line\" id=\"fh-line\" data-fold-label=\"가족 이야기\">": "<div class=\"fh-line\" id=\"fh-line\" data-fold-label=\"Family Story\">",
+ "</i><span>가족에게 오늘 소식 남기기</span></button>": "</i><span>Share today's news with your family</span></button>",
+ "<b>아직 글이 없습니다</b><span class=\"sub\">오늘 기록을 불러오거나 사진 한 장으로 시작하시길 바랍니다. 글을 남기면 가족에게 알림이 갑니다.</span></div>": "<b>No posts yet</b><span class=\"sub\">Start by bringing in today's records or a single photo. Your family is notified when you post.</span></div>",
+ "<label class=\"fh-lbl\">가족 이야기 이름<input id=\"fhNew\" maxlength=\"30\" placeholder=\"(예시) 우리 집\" value=\"": "<label class=\"fh-lbl\">Family Story name<input id=\"fhNew\" maxlength=\"30\" placeholder=\"(Example) Our home\" value=\"",
+ "가족 가계부 추가": "Add a family budget",
+ "이 가족의 프로필 고르기": "Choose this family's profiles"
 }

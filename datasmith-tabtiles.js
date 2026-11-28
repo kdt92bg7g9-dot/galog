@@ -109,7 +109,10 @@
     busy = false;
   }
   function apply(grid, k) {
-    var B = [].slice.call(grid.querySelectorAll(':scope > .ds-w')), W = [].slice.call(grid.querySelectorAll(':scope > .ds-tgo'));
+    /* 칸마다 제 상세를 이름(data-tt-for)으로 짝지음(2026-11-29 대표 「펼칠 때마다 다른 정보가」 — 한 번 펼친 상세가 자리를 옮기면 순서로 짝짓던 것이 어긋남) */
+    var B = [].slice.call(grid.querySelectorAll(':scope > .ds-w')), all = [].slice.call(grid.querySelectorAll(':scope > .ds-tgo'));
+    var W = B.map(function (b) { var k0 = b.getAttribute('data-tt'); return all.filter(function (w) { return w.getAttribute('data-tt-for') === k0; })[0]; });
+    if (W.some(function (w) { return !w; })) return;
     W.forEach(function (w) { w.hidden = true; grid.appendChild(w); });
     B.forEach(function (b) { b.classList.remove('on'); b.setAttribute('aria-expanded', 'false'); b.querySelector('.go').textContent = '›'; });
     if (k === '*') { B.forEach(function (b, i) { var w = W[i]; w.hidden = false; b.parentNode.insertBefore(w, b.nextSibling); b.classList.add('on'); b.setAttribute('aria-expanded', 'true'); }); return; }

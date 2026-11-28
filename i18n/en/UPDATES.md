@@ -1,3 +1,10 @@
+## v3.54.23 — Per-family view and a unified monthly spending card (2026-11-29)
+
+- On Today, picking Me or a family shows only that family's schedule and tasks. You can choose which pets and children belong to each family.
+- Picking a family shows its Family Story right away. Use the + at the end of the budget row to add a family budget.
+- The family and total monthly spending cards now match the Me card. Fixed pet stats tiles opening the wrong details.
+- In past allergy results, you can now make an earlier result the current one again.
+
 ## v3.54.22 — A refreshed welcome page (2026-11-29)
 
 - The top of the welcome page now shows three phone screens and puts to-dos, insights, stats and reminders first.

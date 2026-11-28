@@ -456,3 +456,12 @@ html:not([data-qa-show]) #ds-qa-slot,html:not([data-qa-show]) form#ds-qa,html:no
 #gr-pick .gr-pk button:active{transform:scale(.97)}
 @keyframes grPk{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
 @media (prefers-reduced-motion:reduce){#gr-pick .gr-pk{animation:none}}
+/* 순위 카드(자주 먹은 것 등) 안쪽 여백 · 줄 맞춤(2026-11-29 대표 「상하좌우 조정」) — 어느 화면의 카드 규칙에도 여백이 같게 */
+.card.gr-card{padding:18px!important;display:flex!important;flex-direction:column;gap:14px;border-radius:20px}
+.gr-rank{gap:14px}
+.gr-rank button{align-items:center;gap:12px}
+.gr-rank .n{flex:none;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:color-mix(in srgb,var(--u-ink) 6%,transparent);font-size:12px;line-height:1}
+.gr-rank .t span{align-items:baseline;line-height:1.35}
+.gr-rank .t span b{flex:none}
+.gr-rank .t span>:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gr-rank .t i{margin-top:7px}

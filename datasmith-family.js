@@ -130,7 +130,12 @@
     var lead = function (m) { return m.pic ? '<img src="' + esc(m.pic) + '" alt="">' : esc(String(m.name || '').replace(/^\([^)]*\)\s*/, '').slice(0, 1)); };
     var D = M.filter(function (m) { return m.svc !== 'ledger'; }), L = M.filter(function (m) { return m.svc === 'ledger'; });
     var g = function (t, list, ad) { if (!list.length && !ad) return ''; return '<div class="gpb-g"><div class="gpb-t">' + t + '</div><div class="spmode gpb2" role="group" aria-label="' + t + ' 고르기">' + DS_PICKBAR.html({ items: list.map(function (m) { var it = itemOf(m); it.lead = lead(m); return it; }), add: ad }) + '</div></div>'; };
-    return g('다이어리', D, Object.assign({ cls: 'gpb-add' }, add)) + g('가계부', L, null);
+    /* 가족을 고르면 그 가족에 넣어 둔 프로필만(2026-11-29 대표 「프로필은 속해 있는 가족 것으로」 — 아직 고른 적 없는 가족은 모두 보임). 가계부 줄 끝에 「가족 ＋」 */
+    var fw = null, isFam = false; try { if (cur && cur.svc === 'ledger') { var SS = JSON.parse(localStorage.getItem('ds.salim.sp') || 'null'); (SS && SS.list || []).forEach(function (x) { if ('ledger:' + x.id === cur.key && x.kind === 'fam') { isFam = true; if (Array.isArray(x.who)) fw = x.who; } }); } } catch (eW) { fw = null; }
+    if (fw) D = D.filter(function (m) { return fw.indexOf(m.key) >= 0; });
+    var famAdd = { cls: 'gpb-add', attrs: (typeof window.DS_LEDGER_SPNEW === 'function' ? 'data-spnew="fam"' : 'data-fam-nav="/ledger/?spnew=fam"'), aria: '가족 가계부 추가' };
+    var dAdd = isFam && typeof window.DS_LEDGER_SPNEW === 'function' ? { cls: 'gpb-add', attrs: 'data-famwho="' + esc(cur.key.slice(7)) + '"', aria: '이 가족의 프로필 고르기' } : Object.assign({ cls: 'gpb-add' }, add);
+    return g('다이어리', D, dAdd) + g('가계부', L, famAdd);
   }
   function topCard(o) {
     css(); o = o || {};

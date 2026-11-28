@@ -13,7 +13,7 @@
     var r = await AS().from('account_sync_state').select('entries').eq('user_id', UID).maybeSingle();
     if (r.error) throw r.error;
     var e = (r.data && r.data.entries) || {}, out = [], as = [], mk = [], dsp = [], txs = []; X.bud = {};
-    Object.keys(e).forEach(function (k) { var v = e[k]; if (v && v.revision) X.rev[k] = v.revision; if (k.indexOf('workspace/') === 0 && v && v.value && v.value.id) X.wsId = v.value.id; if (!v || v.deleted || !v.value) return; if (k === 'prefs/ledger-badges' && v.value.map && typeof v.value.map === 'object') CLOOK = v.value.map; else if (k === 'prefs/ledger-loanplan' && v.value.map && typeof v.value.map === 'object') X.lplan = v.value.map; else if (k === 'prefs/ledger-calspace' && v.value.map && typeof v.value.map === 'object') X.calsp = v.value.map; else if (k === 'prefs/ledger-instplan' && v.value.map && typeof v.value.map === 'object') X.iplan = v.value.map; else if (k === 'prefs/ledger-looks' && v.value.map && typeof v.value.map === 'object') X.looksSrv = v.value.map; else if (k === 'prefs/ledger-goals' && v.value.map && typeof v.value.map === 'object') X.goals = v.value.map; else if (k === 'prefs/ledger-surplus' && v.value.done && typeof v.value.done === 'object') X.sur = v.value; else if (k === 'prefs/ledger-fixinc' && Array.isArray(v.value.list)) X.fixinc = v.value.list.filter(function (f) { return f && f.id && +f.amount > 0; }).slice(0, 20); else if (k === 'prefs/ledger-private' && v.value.consentAt) privAdopt(v.value); else if (k === 'prefs/ledger-spaces' && Array.isArray(v.value.list)) X.spaces = v.value.list.filter(spOk).slice(0, SPMAX); else if (k.indexOf('book/') === 0 && v.value.type === 'entry') out.push(v.value); else if (k.indexOf('book/spbudget:') === 0 && v.value.type === 'spacebudget' && typeof v.value.space === 'string' && v.value.space.length < 40 && +v.value.amount > 0) X.bud[v.value.space] = Math.round(+v.value.amount); else if (k.indexOf('assets/') === 0 && v.value.id) as.push(v.value); else if (k.indexOf('market/') === 0) mk.push(v.value); else if (k.indexOf('disposals/') === 0) dsp.push(v.value); else if (k.indexOf('tx/') === 0) txs.push(v.value); });
+    Object.keys(e).forEach(function (k) { var v = e[k]; if (v && v.revision) X.rev[k] = v.revision; if (k.indexOf('workspace/') === 0 && v && v.value && v.value.id) X.wsId = v.value.id; if (!v || v.deleted || !v.value) return; if (k === 'prefs/ledger-badges' && v.value.map && typeof v.value.map === 'object') CLOOK = v.value.map; else if (k === 'prefs/ledger-famwho' && v.value.map && typeof v.value.map === 'object') X.famwho = v.value.map; else if (k === 'prefs/ledger-loanplan' && v.value.map && typeof v.value.map === 'object') X.lplan = v.value.map; else if (k === 'prefs/ledger-calspace' && v.value.map && typeof v.value.map === 'object') X.calsp = v.value.map; else if (k === 'prefs/ledger-instplan' && v.value.map && typeof v.value.map === 'object') X.iplan = v.value.map; else if (k === 'prefs/ledger-looks' && v.value.map && typeof v.value.map === 'object') X.looksSrv = v.value.map; else if (k === 'prefs/ledger-goals' && v.value.map && typeof v.value.map === 'object') X.goals = v.value.map; else if (k === 'prefs/ledger-surplus' && v.value.done && typeof v.value.done === 'object') X.sur = v.value; else if (k === 'prefs/ledger-fixinc' && Array.isArray(v.value.list)) X.fixinc = v.value.list.filter(function (f) { return f && f.id && +f.amount > 0; }).slice(0, 20); else if (k === 'prefs/ledger-private' && v.value.consentAt) privAdopt(v.value); else if (k === 'prefs/ledger-spaces' && Array.isArray(v.value.list)) X.spaces = v.value.list.filter(spOk).slice(0, SPMAX); else if (k.indexOf('book/') === 0 && v.value.type === 'entry') out.push(v.value); else if (k.indexOf('book/spbudget:') === 0 && v.value.type === 'spacebudget' && typeof v.value.space === 'string' && v.value.space.length < 40 && +v.value.amount > 0) X.bud[v.value.space] = Math.round(+v.value.amount); else if (k.indexOf('assets/') === 0 && v.value.id) as.push(v.value); else if (k.indexOf('market/') === 0) mk.push(v.value); else if (k.indexOf('disposals/') === 0) dsp.push(v.value); else if (k.indexOf('tx/') === 0) txs.push(v.value); });
     X.book = out; X.assets = as; X.market = mk; X.disp = dsp; X.tx = txs; if (!X.spacesLoaded) X.spacesLoaded = true;
   }
   async function loadShared() {
@@ -135,6 +135,27 @@
     var lp = ledOf(sp);
     if (!lp && sp.kind === 'store') { var mp = X.profiles.filter(function (p) { return !isFamP(p); })[0]; lp = mp && mp.id; }
     if (lp && lp !== X.pid && X.profiles.some(function (p) { return p.id === lp; })) { lsSet('semteo.pid', lp); await load(['biz']); }
+  }
+  /* 가족마다 프로필(2026-11-29 대표 「가족 아래에 프로필 — 해당 가족에 속한 프로필에 엮인 것만」): 가족 공간 번호 → 그 가족에 넣은 다이어리 프로필 키(pet:번호 · baby:번호) 목록.
+     내 계정 설정 한 줄(prefs/ledger-famwho)에 저장 — 나만 보는 정리 방법이며, 기록 자체는 옮기거나 바꾸지 않음. 고른 적 없는 가족은 모든 프로필이 보임 */
+  window.DS_LEDGER_SPNEW = function () { return true; };
+  function famWho(id) { var m = X.famwho || {}; return Array.isArray(m[id]) ? m[id] : null; }
+  function sheetFamWho(id) {
+    var sp = spaces().filter(function (x) { return x.id === id; })[0]; if (!sp) return;
+    var M = []; try { M = (window.DS_FAMILY && DS_FAMILY.members ? DS_FAMILY.members() : []).filter(function (m) { return m.svc === 'pet' || m.svc === 'baby'; }); } catch (e) { M = []; }
+    var cur = famWho(id); S.fwho = { id: id, on: {} }; M.forEach(function (m) { if (!cur || cur.indexOf(m.key) >= 0) S.fwho.on[m.key] = 1; });
+    openSheet('<span class="grip"></span><div class="sh-h"><b>' + esc(sp.name || '가족') + ' · 프로필</b>' + XB + '</div>'
+      + '<span class="sub">이 가족에서 함께 볼 반려동물 · 아이를 고르시길 바랍니다. 「오늘」의 할 일 · 일정이 고른 프로필 기준으로 보입니다.</span>'
+      + (M.length ? M.map(function (m) { var on = !!S.fwho.on[m.key]; return '<button type="button" class="opt' + (on ? ' on' : '') + '" data-fwhok="' + esc(m.key) + '" aria-pressed="' + on + '"><i class="dot" style="background:' + (m.svc === 'pet' ? '#3C5A73' : '#8C4A5E') + '"></i><b style="flex:1">' + esc(m.name) + '</b><span class="sub">' + (m.svc === 'pet' ? '반려동물' : '육아') + '</span></button>'; }).join('')
+        : '<span class="sub">아직 프로필이 없습니다.</span>')
+      + '<button type="button" class="btn ghost" data-fam-who="1">새 프로필 만들기</button>'
+      + '<button type="button" class="btn" data-fwhosave="1">저장</button>');
+  }
+  async function famWhoSave(btn) {
+    var F = S.fwho; if (!F || S.busy) return; S.busy = true; btn.disabled = true;
+    var m = Object.assign({}, X.famwho || {}); m[F.id] = Object.keys(F.on).filter(function (k) { return F.on[k]; });
+    try { await syncOp('prefs', 'ledger-famwho', { map: m, updatedAt: new Date().toISOString() }); X.famwho = m; S.busy = false; closeSheet(); render(); toast('저장했습니다'); }
+    catch (e) { S.busy = false; btn.disabled = false; toast('저장하지 못했습니다'); }
   }
   async function saveSpaces(list, msg) {
     if (SLIM) (X.spaces || []).forEach(function (x) { if (x && x.kind === 'store' && !list.some(function (y) { return y.id === x.id; })) list = list.concat([x]); });

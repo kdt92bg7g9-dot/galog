@@ -68,6 +68,9 @@
     if (b.hasAttribute('data-poolsave')) return poolSave(b);
     if (b.hasAttribute('data-pooldel')) return poolDelete(b);
     if (b.hasAttribute('data-poolended')) { S.poolEnded = !S.poolEnded; return render(); }
+    if (b.hasAttribute('data-famwho')) return sheetFamWho(b.getAttribute('data-famwho'));
+    if (b.hasAttribute('data-fwhok')) { var fk = b.getAttribute('data-fwhok'); if (S.fwho) { S.fwho.on[fk] = !S.fwho.on[fk]; b.classList.toggle('on', !!S.fwho.on[fk]); b.setAttribute('aria-pressed', String(!!S.fwho.on[fk])); } return; }
+    if (b.hasAttribute('data-fwhosave')) return famWhoSave(b);
     if (b.hasAttribute('data-spnew')) return sheetSpaceEdit(null, b.getAttribute('data-spnew'), b.getAttribute('data-sub'));
     if (b.hasAttribute('data-spsub')) { if (S.spEdit) S.spEdit.sub = b.getAttribute('data-spsub'); b.parentNode.querySelectorAll('[data-spsub]').forEach(function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); }); var fn = $('fName'); if (fn) fn.placeholder = S.spEdit && S.spEdit.sub === 'club' ? '예: 독서 모임 · 동창 모임' : '예: 우리 가족 · 본가'; return; }
     if (b.hasAttribute('data-spsave')) return spaceSave(b);
@@ -114,6 +117,7 @@
     if (b.hasAttribute('data-upd-days')) { try { localStorage.setItem('ds.sem.updays', b.getAttribute('data-upd-days')); } catch (e2) {} return render(); }
     if (b.hasAttribute('data-mtab')) { S.mtab = b.getAttribute('data-mtab'); return render(); }
     if (b.hasAttribute('data-mym')) { var dm = new Date(+S.mym.slice(0, 4), +S.mym.slice(5, 7) - 1 + +b.getAttribute('data-mym'), 1); S.mym = dk(dm).slice(0, 7); return render(); }
+    if (b.hasAttribute('data-fgo')) { closeSheet(); tabOn('manage'); return go('manage'); }   /* 가족 이번 달 카드 → 그 가족의 기록(공간을 바꾸지 않음) */
     if (b.hasAttribute('data-mgo')) { var mg = b.getAttribute('data-mgo'), spx = { book: 'me', fixed: 'me', asset: 'me', people: 'fam', give: 'fam', biz: 'store', cats: 'store', staff: 'store' }[mg]; closeSheet(); if (S.sp !== spx) setSpace(spx); if (setGo(mg)) return; S.mtab = mg; tabOn('manage'); return go('manage'); }
     if (b.hasAttribute('data-ebook')) return editBook(b.getAttribute('data-ebook'));
     if (b.hasAttribute('data-whosh')) return whoSheet(b.getAttribute('data-whosh'));

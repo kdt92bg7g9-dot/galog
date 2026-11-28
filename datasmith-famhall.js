@@ -18,6 +18,17 @@
   function err(e) { var m = String((e && (e.message || e)) || ''); var k = Object.keys(ERR).filter(function (x) { return m.indexOf(x) >= 0; })[0]; return k ? ERR[k] : '잠시 뒤 다시 해 주시길 바랍니다.'; }
   function ini(n) { var m = /[가-힣A-Za-z0-9]/.exec(String(n || '').replace(/^\(예시\)\s*/, '')); return m ? m[0] : '가'; }
   function room() { return (FH.rooms || []).filter(function (r) { return r.id === FH.cur; })[0] || null; }
+  /* 가족마다 가족 이야기 하나(2026-11-29 대표 「가족당 별도로 · 속해 있는 가족 것으로」): 가계부 가족 공간 번호 → 가족 이야기 번호를 이 기기에 기억.
+     처음에는 이름이 같은 가족 이야기를 찾아 잇고, 없으면 그 가족 이름을 미리 채운 「시작하기」 한 번(동의가 필요해 저절로 만들지는 않음) */
+  function spMap(v) { try { if (v) localStorage.setItem('ds.fh.sp', JSON.stringify(v)); return JSON.parse(localStorage.getItem('ds.fh.sp') || '{}') || {}; } catch (e) { return {}; } }
+  function pickSp() {
+    if (!FH.sp || !FH.rooms) return;
+    var act = FH.rooms.filter(function (r) { return r.status === 'active'; }), M = spMap(), id = M[FH.sp.id];
+    var r = act.filter(function (x) { return x.id === id; })[0] || act.filter(function (x) { return String(x.name || '').trim() === String(FH.sp.name || '').trim(); })[0] || null;
+    if (r && M[FH.sp.id] !== r.id) { M[FH.sp.id] = r.id; spMap(M); }
+    var nid = r ? r.id : '';
+    if (nid !== FH.cur) { FH.cur = nid; FH.posts = []; FH.cm = {}; if (nid) loadPosts().then(paintLine, paintLine); }
+  }
 
   /* ---------- 불러오기 ---------- */
   async function load(force) {
@@ -28,6 +39,7 @@
       FH.open = !!(r.data && r.data.open); FH.rooms = (r.data && r.data.rooms) || []; FH.at = Date.now();
       var act = FH.rooms.filter(function (x) { return x.status === 'active'; });
       if (!room() || room().status !== 'active') FH.cur = act[0] ? act[0].id : '';
+      if (FH.sp) pickSp();
       if (FH.cur) { await loadPosts(); await loadMe(); }
     } catch (e) { if (FH.rooms == null) { FH.rooms = []; FH.open = false; } }
     FH.busy = false; paintCard(); if (document.getElementById('fh')) paint();
@@ -59,7 +71,7 @@
       + '<div class="fam-act"><button type="button" class="btn" data-fh-write="text" style="background:var(--u-acc,#A8432F);color:var(--u-on,#fff);border-color:transparent">' + ic('chat', 16) + ' 글 쓰기</button><button type="button" class="btn ghost" data-fh-write="pick">' + ic('note', 16) + ' 기록 나누기</button></div>';
   }
   function card() { return '<div class="card fam-card fh-card" id="fam-hall" data-fold-label="가족 이야기" data-ds-new="2026-11-27">' + cardInner() + '</div>'; }
-  function paintCard() { var el = document.getElementById('fam-hall'); if (el) el.innerHTML = cardInner(); }
+  function paintCard() { var el = document.getElementById('fam-hall'); if (el) el.innerHTML = cardInner(); paintLine(); }
 
   /* ---------- 서비스 기록 불러오기(2026-11-27 대표 「등록한 정보를 불러올 수 있게 · 서비스 연계 편의 기능」) ----------
      각 화면이 이 기기에 남긴 요약(DS_CROSS ds.cross.v1 · 어르신 ds.senior.sum.<계정>)만 읽어 카드로 만듭니다. 이름 · 숫자 · 날짜만 — 진료 내용 · 증상 · 약 이름은 넣지 않습니다.
@@ -134,24 +146,40 @@
   }
   function close() { var w = document.getElementById('fh'); if (w) w.remove(); document.documentElement.classList.remove('fh-on'); if (location.hash === '#famhall') try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} paintCard(); }
   function topBar(title, left, right) { return '<div class="fh-top">' + (left || '<button type="button" class="fh-x" data-fh-close="1" aria-label="닫기">✕</button>') + '<b>' + esc(title) + '</b>' + (right || '<span></span>') + '</div>'; }
-  function paint() {
-    var w = shell(), R = room(); FH.view = FH.view || 'feed';
+  /* 가족 대시보드에 바로 보이는 가족 이야기(2026-11-29 대표 「우리 가족 · 가족 이야기 카드는 숨기고 이 화면을 바로 보이게」) —
+     글 쓰기 · 기록 고르기 · 설정은 지금처럼 전체 화면 창에서, 목록 · 말풍선 · 거르기는 이 자리에서 */
+  function lineInner() {
+    var R = FH.rooms == null ? null : room();
+    if (sb() && FH.rooms != null && FH.open && FH.sp && !R) {
+      var inv = FH.rooms.filter(function (r) { return r.status === 'invited'; }).map(function (r) { return '<button type="button" class="fh-inv" data-fh-join="' + esc(r.id) + '"><b>' + esc(r.invited_by || '가족') + '님이 「' + esc(r.name) + '」에 초대했습니다</b><span>들어가기 ›</span></button>'; }).join('');
+      return '<div class="card fam-card fh-card"><div class="row"><b style="font-size:15px">' + esc(FH.sp.name) + ' 가족 이야기</b></div>' + inv + '<span class="sub">이 가족의 글 · 사진 · 기록을 한곳에 나눕니다.</span><button type="button" class="btn" data-fh-new="1" style="background:var(--u-acc,#A8432F);color:var(--u-on,#fff);border-color:transparent">시작하기</button></div>';
+    }
+    if (!sb() || FH.rooms == null || !FH.open || !R) return '<div class="card fam-card fh-card">' + cardInner() + '</div>';
+    return paint(true);
+  }
+  function line(sp) { FH.sp = sp && sp.id ? { id: sp.id, name: sp.name || '' } : null; if (FH.sp) pickSp(); return '<div class="fh-line" id="fh-line" data-fold-label="가족 이야기">' + lineInner() + '</div>'; }
+  function paintLine() { var el = document.getElementById('fh-line'); if (el) el.innerHTML = lineInner(); }
+  function paint(inl) {
+    if (!inl && !document.getElementById('fh') && (FH.view || 'feed') === 'feed' && document.getElementById('fh-line')) { FH.view = 'feed'; return paintLine(); }
+    var w = inl ? null : shell(), R = room(); FH.view = FH.view || 'feed';
     var rooms = (FH.rooms || []).filter(function (r) { return r.status === 'active'; });
     var top = topBar(R ? R.name : '가족 이야기', '', R ? '<button type="button" class="fh-x" data-fh-set="1" aria-label="가족 이야기 설정">' + ic('gear', 18) + '</button>' : '');
-    if (!R) { w.innerHTML = '<div class="fh-in">' + top + '<div class="fh-body"><div class="card">' + cardInner() + '</div></div></div>'; return; }
+    if (!R) { if (inl) return '<div class="card">' + cardInner() + '</div>'; w.innerHTML = '<div class="fh-in">' + top + '<div class="fh-body"><div class="card">' + cardInner() + '</div></div></div>'; return; }
+    if (inl && FH.view !== 'feed') FH.view = 'feed';
     if (FH.view === 'set') return paintSet(w, top);
     if (FH.view === 'write') return paintWrite(w);
     if (FH.view === 'pick') return paintPick(w);
     if (FH.view === 'sens') return paintSens(w);
-    var sw = rooms.length > 1 ? '<div class="fh-rooms">' + rooms.map(function (r) { return '<button type="button" data-fh-room="' + esc(r.id) + '"' + (r.id === FH.cur ? ' class="on"' : '') + '>' + esc(r.name) + '</button>'; }).join('') + '</div>' : '';
+    var sw = rooms.length > 1 && !(inl && FH.sp) ? '<div class="fh-rooms">' + rooms.map(function (r) { return '<button type="button" data-fh-room="' + esc(r.id) + '"' + (r.id === FH.cur ? ' class="on"' : '') + '>' + esc(r.name) + '</button>'; }).join('') + '</div>' : '';
     var me = ((R.members || []).filter(function (m) { return m.me; })[0] || {}).name || '나';
     /* 글쓰기 입구: 눈에 잘 띄는 큰 상자 + 바로 쓰는 세 단추(사진 · 기록 불러오기 · 글) — 오른쪽 위 작은 단추 대신(2026-11-27 대표 「사람들 잘 못 찾을 것 같아」) */
-    var start = '<div class="card fh-start"><button type="button" class="fh-sbox" data-fh-write="text"><i class="fh-av" style="--c:var(--u-acc,#A8432F)">' + esc(ini(me)) + '</i><span>가족에게 오늘 소식을 남겨 보세요</span></button>'
+    var start = '<div class="card fh-start"><button type="button" class="fh-sbox" data-fh-write="text"><i class="fh-av" style="--c:var(--u-acc,#A8432F)">' + esc(ini(me)) + '</i><span>가족에게 오늘 소식 남기기</span></button>'
       + '<div class="fh-sact"><button type="button" data-fh-write="photo">' + ic('camera', 18) + '사진</button><button type="button" data-fh-write="pick">' + ic('note', 18) + '내 기록</button><button type="button" data-fh-write="text">' + ic('chat', 18) + '글</button></div></div>';
     var S = suggest();
     var sug = S.length ? '<div class="fh-sug"><b>바로 나누기</b><div>' + S.map(function (x) { return '<button type="button" data-fh-sug="' + esc(x.key) + '" style="--c:' + SVC[x.g.svc][1] + '"><i>' + ic(SVI[x.g.svc], 15) + '</i><span><b>' + esc(x.g.name) + ' · ' + esc(x.it.label) + '</b><small>' + esc(x.it.sub) + '</small></span></button>'; }).join('') + '</div></div>' : '';
-    var flt = '<div class="fh-chips fh-flt">' + Object.keys(SVC).map(function (k) { return '<button type="button" data-fh-f="' + k + '" style="--c:' + SVC[k][1] + '"' + (FH.f === k ? ' class="on"' : '') + '>' + SVC[k][0] + '</button>'; }).join('') + '</div>';
-    var feed = FH.posts.length ? FH.posts.map(post).join('') : '<div class="card fh-empty">' + ic('note', 28) + '<b>아직 글이 없습니다</b><span class="sub">오늘 기록을 불러오거나 사진 한 장으로 시작해 보세요. 글을 남기면 가족에게 알림이 갑니다.</span></div>';
+    var flt = '<div class="fh-chips fh-flt">' + Object.keys(SVC).filter(function (k) { return k !== 'senior' || window.DS_SENIOR_OFF === false; }).map(function (k) { return '<button type="button" data-fh-f="' + k + '" style="--c:' + SVC[k][1] + '"' + (FH.f === k ? ' class="on"' : '') + '>' + SVC[k][0] + '</button>'; }).join('') + '</div>';
+    var feed = FH.posts.length ? FH.posts.map(post).join('') : '<div class="card fh-empty">' + ic('note', 28) + '<b>아직 글이 없습니다</b><span class="sub">오늘 기록을 불러오거나 사진 한 장으로 시작하시길 바랍니다. 글을 남기면 가족에게 알림이 갑니다.</span></div>';
+    if (inl) return sw + start + sug + flt + feed;
     var sy = w.querySelector('.fh-body') ? w.querySelector('.fh-body').scrollTop : 0;
     w.innerHTML = '<div class="fh-in">' + top + '<div class="fh-body">' + sw + start + sug + flt + feed + '</div>'
       + '<div class="fh-foot"><button type="button" class="fh-fab" data-fh-write="text">' + ic('chat', 18) + '<span>글 쓰기</span></button></div></div>';
@@ -240,7 +268,7 @@
   function consent(kind, rid) {
     var w = shell();
     w.innerHTML = '<div class="fh-in">' + topBar(kind === 'new' ? '가족 이야기 만들기' : '가족 이야기 들어가기') + '<div class="fh-body"><div class="card">'
-      + (kind === 'new' ? '<label class="fh-lbl">가족 이야기 이름<input id="fhNew" maxlength="30" placeholder="(예시) 우리 집"></label>' : '')
+      + (kind === 'new' ? '<label class="fh-lbl">가족 이야기 이름<input id="fhNew" maxlength="30" placeholder="(예시) 우리 집" value="' + esc(FH.sp ? FH.sp.name : '') + '"></label>' : '')
       + '<b style="font-size:15px">확인해 주시길 바랍니다</b>'
       + '<label class="fh-ck"><input type="checkbox" data-fh-c="1"> (필수) 가족 이야기에 남기는 글 · 말풍선 · 사진 · 불러온 기록은 가록 서버에 저장되며, 이 가족 이야기에 들어온 가족에게만 보입니다. 글을 지우거나 가족 이야기가 지워지거나 탈퇴할 때까지 보관합니다.</label>'
       + '<label class="fh-ck"><input type="checkbox" data-fh-c="1"> (필수) 다른 분이 나온 사진 · 정보는 그분(만 14세 미만 아동은 보호자)의 동의를 받은 경우에만 올리겠습니다. 내가 나온 글은 「가리기」로 가릴 수 있다는 것을 확인했습니다.</label>'
@@ -328,8 +356,8 @@
       if (!art.querySelector('.fh-ed')) { (tx || art.querySelector('.fh-acts')).insertAdjacentHTML(tx ? 'afterend' : 'beforebegin', '<form class="fh-cin fh-ed" data-fh-eform="' + esc(pe) + '"><textarea maxlength="2000" rows="3">' + esc(P ? P.body : '') + '</textarea><button type="submit">저장</button></form>'); if (tx) tx.hidden = true; } return; }
     if (g('data-fh-zoom')) { var u = FH.urls[g('data-fh-zoom')]; if (!u) return; var z = document.createElement('div'); z.className = 'fh-zoom'; z.innerHTML = '<img src="' + esc(u) + '" alt=""><button type="button" aria-label="닫기">✕</button>'; z.onclick = function () { z.remove(); }; document.body.appendChild(z); return; }
     if (g('data-fh-ok')) { var all = [].every.call(document.querySelectorAll('#fh [data-fh-c]'), function (x) { return x.checked; }); if (!all) return toast('필수 항목에 모두 동의해 주시길 바랍니다.');
-      if (g('data-fh-ok') === 'new') { var nm = ((document.getElementById('fhNew') || {}).value || '').trim(); if (!nm) return toast('가족 이야기 이름을 넣어 주시길 바랍니다.'); var s1 = (document.getElementById('fhSens1') || {}).checked; act('ds_fam_room_create', { p_name: nm, p_consent: CV }, async function (id) { FH.cur = id; if (s1) await act('ds_fam_sens_set', { p_room: id, p_on: true, p_version: 'sens-' + CV }); FH.view = 'set'; await load(true); paint(); toast('가족 이야기를 만들었습니다. 가족을 초대해 보시길 바랍니다'); }); }
-      else { var rid = g('data-fh-rid'); var s2 = (document.getElementById('fhSens1') || {}).checked; act('ds_fam_join', { p_room: rid, p_consent: CV }, async function () { FH.cur = rid; if (s2) await act('ds_fam_sens_set', { p_room: rid, p_on: true, p_version: 'sens-' + CV }); FH.view = 'feed'; await load(true); paint(); toast('가족 이야기에 들어왔습니다'); }); }
+      if (g('data-fh-ok') === 'new') { var nm = ((document.getElementById('fhNew') || {}).value || '').trim(); if (!nm) return toast('가족 이야기 이름을 넣어 주시길 바랍니다.'); var s1 = (document.getElementById('fhSens1') || {}).checked; act('ds_fam_room_create', { p_name: nm, p_consent: CV }, async function (id) { FH.cur = id; if (FH.sp) { var M0 = spMap(); M0[FH.sp.id] = id; spMap(M0); } if (s1) await act('ds_fam_sens_set', { p_room: id, p_on: true, p_version: 'sens-' + CV }); FH.view = 'set'; await load(true); paint(); toast('가족 이야기를 만들었습니다. 가족을 초대해 보시길 바랍니다'); }); }
+      else { var rid = g('data-fh-rid'); var s2 = (document.getElementById('fhSens1') || {}).checked; act('ds_fam_join', { p_room: rid, p_consent: CV }, async function () { FH.cur = rid; if (FH.sp && !spMap()[FH.sp.id]) { var M1 = spMap(); M1[FH.sp.id] = rid; spMap(M1); } if (s2) await act('ds_fam_sens_set', { p_room: rid, p_on: true, p_version: 'sens-' + CV }); FH.view = 'feed'; await load(true); paint(); toast('가족 이야기에 들어왔습니다'); }); }
       return; }
     if (g('data-fh-invite')) { t.disabled = true; act('ds_fam_invite', { p_room: FH.cur, p_user: g('data-fh-invite') }, async function () { await load(true); paint(); toast('초대했습니다. 그분이 동의하면 함께 보입니다'); }); return; }
     if (g('data-fh-kick')) { if (!t._sure) { t._sure = 1; t.textContent = '한 번 더'; return; } act('ds_fam_leave', { p_room: FH.cur, p_user: g('data-fh-kick') }, async function () { await load(true); paint(); }); return; }
@@ -409,6 +437,7 @@
     '#fh .fh-tb{border-collapse:collapse;font-size:13px;line-height:1.5}#fh .fh-tb th{text-align:left;white-space:nowrap;padding:6px 10px 6px 0;color:var(--u-mid);vertical-align:top}#fh .fh-tb td{padding:6px 0}',
     '.fh-zoom{position:fixed;inset:0;z-index:2147482500;background:rgba(0,0,0,.88);display:grid;place-items:center}.fh-zoom img{max-width:100%;max-height:100%}.fh-zoom button{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:16px}'
   ].join('');
+  st.textContent = st.textContent.replace(/#fh (?=[.a-z])/g, ':is(#fh,.fh-line) ') + '.fh-line{display:flex;flex-direction:column;gap:12px;color:var(--u-ink)}.fh-line .card{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:18px;background:var(--u-surf);border:1px solid var(--u-hair)}';
   (document.head || document.documentElement).appendChild(st);
-  window.DS_FAMHALL = { card: card, load: load, open: function () { FH.view = 'feed'; paint(); load(true); } };
+  window.DS_FAMHALL = { card: card, line: line, sp: function (x) { FH.sp = x && x.id ? { id: x.id, name: x.name || '' } : null; if (FH.sp) pickSp(); }, load: load, open: function () { FH.view = 'feed'; paint(); load(true); } };
 })();

@@ -7714,5 +7714,8 @@
  "이 산책은 다른 기기에서 위치를 기록하고 있습니다.\\n여기서 끝내면 그 기기의 코스와 거리가 저장되지 않고, 시간으로 짐작한 거리만 남습니다.\\n\\n산책을 시작한 기기에서 끝내시길 바랍니다. 그래도 이 기기에서 끝내시겠습니까?": "This walk is being tracked on another device.\\nIf you end it here, that device’s route and distance won’t be saved — only a distance estimated from the time.\\n\\nPlease end it on the device that started it. End it on this device anyway?",
  "다이어리 | 가록": "Diary | Galog",
  "다이어리 | 가록 — 반려동물 기록": "Diary | Galog — pet records",
- "건강 · 다이어리": "Health & care"
+ "건강 · 다이어리": "Health & care",
+ "<button class=\"btn btn-line btn-sm\" style=\"margin-top:10px\" data-act=\"allergy-usever\" data-i=\"${i - 1}\">이 결과를 지금 기준으로</button>": "<button class=\"btn btn-line btn-sm\" style=\"margin-top:10px\" data-act=\"allergy-usever\" data-i=\"${i - 1}\">Use this result as current</button>",
+ "한 번 더 누르면 바꿉니다": "Tap again to switch",
+ " 결과를 지금 기준으로 바꿨습니다": " result is now the current one"
 }

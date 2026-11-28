@@ -14,12 +14,12 @@
     var mx = Math.max.apply(null, rows.map(function (r) { return r[1]; }).concat([1]));
     /* 2026-11-25 대표 「파이 그래프를 누르면 상세가 뜨게 — 겹치는 내용」: 공간별 예산 카드는 그래프를 누르면 창으로(대시보드에서는 뺌) */
     window.__allbHtml = function () { return allbHtml(rows, mx); };
-    return '<div class="card all-total" data-no-fold><div style="display:flex;align-items:center;gap:16px"><button type="button" data-allbud="1" aria-label="공간별 이번 달 · 예산 보기" style="all:unset;cursor:pointer;flex:none;position:relative;border-radius:50%">' + donut([['나', me, 'var(--s-me)'], [famGroupName() === '가족' ? '우리 가족' : famGroupName(), fo, 'var(--s-fam)']].concat(SLIM ? [] : [['내 사업', st, 'var(--s-store)']])) + '<span class="allb-tap" aria-hidden="true">예산</span></button>'
-      + '<div style="display:flex;flex-direction:column;gap:4px;min-width:0;flex:1"><span class="k">' + mLabel(YM) + ' 전체 지출</span><b class="big" style="font-size:clamp(21px,6.4vw,27px);white-space:nowrap">' + W(tot) + '</b><span class="sub">나 · ' + famGroupName() + (SLIM ? '' : ' · 사업') + ' 합계 (중복 제외)</span></div></div>'
-      /* 2026-11-22 대표 지시 「눌러서 들어가면 세 개가 보이게」: 나 · 가족 · 사업 몫을 한 줄씩 — 누르면 그 공간으로 */
-      + '<div data-ds-new="2026-11-22" style="margin-top:6px;display:flex;flex-direction:column">' + [['me', '나', me, 'var(--s-me)'], ['fam', famGroupName(), fo, 'var(--s-fam)'], ['store', '사업', st, 'var(--s-store)']].filter(function (x) { return x[0] === 'me' || ((!SLIM || x[0] !== 'store') && spaces().some(function (y) { return y.kind === x[0]; })); }).map(function (x, xi) {
-          return '<button type="button" data-sp="' + x[0] + '" style="border:0;' + (xi ? 'border-top:1px solid var(--u-hair);' : '') + 'background:none;width:100%;display:flex;align-items:center;gap:10px;padding:11px 0;cursor:pointer;color:inherit;font:inherit;text-align:left"><i class="dot" style="background:' + x[3] + ';width:10px;height:10px;border-radius:50%;flex:none"></i><b style="flex:1">' + x[1] + '</b><span class="sub">' + PCT(x[2], tot || 1) + '%</span><b>' + W(x[2]) + '</b><span class="sub" aria-hidden="true">›</span></button>'; }).join('') + '</div>'
-      + (fo || st ? '' : '<span class="sub">가족 · 모임' + (SLIM ? '' : ' · 사업') + ' 공간에 「내 가계부에서 공유」한 기록은 「나」에 들어 있어 두 번 세지 않습니다.</span>') + '</div>'
+    /* 2026-11-29 대표 「이 디자인도 저 디자인이랑 통일」: 「나」의 이번 달 지출 카드와 같은 모양 — 큰 숫자 · 나눔 막대 · 아래 칸(나 · 가족 · 예산) */
+    var fgN = famGroupName() === '가족' ? '가족' : famGroupName();
+    var aParts = [['나', me, 'var(--s-me)'], [fgN, fo, 'var(--s-fam)']].concat(SLIM ? [] : [['사업', st, 'var(--s-store)']]).filter(function (x) { return x[1] > 0; });
+    var aCells = [['나', W(me), ' data-sp="me"']].concat(spaces().some(function (y) { return y.kind === 'fam'; }) ? [[fgN, W(fo), ' data-sp="fam"']] : []).concat([['예산', '보기 ›', ' data-allbud="1"']]);
+    return heroCard({ label: mLabel(YM) + ' 전체 지출', total: tot, sub: '나 · ' + famGroupName() + (SLIM ? '' : ' · 사업') + ' 합계 (중복 제외)', parts: aParts, cells: aCells, open: ' data-allbud="1"', aria: '공간별 이번 달 · 예산 보기' })
+      + (fo || st ? '' : '<span class="sub">가족 · 모임' + (SLIM ? '' : ' · 사업') + ' 공간에 「내 가계부에서 공유」한 기록은 「나」에 들어 있어 두 번 세지 않습니다.</span>')
       + upcoming() + errNote(['book', 'shared', 'biz', 'env', 'proj', 'cal']);
   }
   function allbHtml(rows, mx) {
@@ -48,6 +48,17 @@
   }
   /* 대시보드 맨 위 「이번 달 쓴 돈」(2026-11-23 대표 「UI 개선안 ㄱㄱ」 — 공통 법칙 1: 핵심 숫자를 맨 위에, 설명 대신 막대 · 숫자)
      큰 숫자 + 지난달과 견줌 + 분류 막대 + 오늘 · 들어온 돈 · 남은 돈. 누르면 「내 지출 자세히」. 접지 않음(data-no-fold) */
+  /* 이번 달 지출 카드 한 가지 모양(2026-11-29 대표 「통일」): 나 · 가족 · 전체가 같은 카드 — o.label · total · prev(지난달) · sub · parts([이름, 금액, 색]) · cells([이름, 값, 속성, 글자 class]) · open(카드 누름 속성) */
+  function heroCard(o) {
+    var df = (o.total || 0) - (o.prev || 0);
+    var cmp = o.prev && o.total ? '<span class="hero-cmp ' + (df > 0 ? 'up' : 'dn') + '" aria-label="전월 대비 ' + W(Math.abs(df)) + (df > 0 ? ' 많이' : ' 적게') + ' 지출했습니다">'
+      + '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="' + (df > 0 ? 'M12 19V5M6 11l6-6 6 6' : 'M12 5v14M6 13l6 6 6-6') + '"/></svg>전월 대비 ' + W(Math.abs(df)) + '</span>' : '';
+    var cell = function (c) { var cls = ((c[3] || '') + (String(c[1]).length > 9 ? ' long' : '')).trim(); return '<button type="button" class="hero-c"' + (c[2] || '') + '><span>' + c[0] + '</span><b' + (cls ? ' class="' + cls + '"' : '') + ' title="' + c[1] + '">' + c[1] + '</b></button>'; };
+    return '<div class="card hero" data-no-fold data-no-report data-fold-label="이번 달 지출"><button type="button" class="sdopen"' + (o.open || '') + ' aria-label="' + esc(o.aria || o.label) + '">'
+      + '<div class="row"><span class="k">' + esc(o.label) + '</span>' + cmp + '</div><b class="big">' + W(o.total || 0) + '</b>' + (o.sub ? '<span class="sub">' + esc(o.sub) + '</span>' : '')
+      + (o.total ? stack(o.parts, o.total) + legend(o.parts.slice(0, 3)) : '<span class="sub">이번 달 지출 기록이 없습니다.</span>') + '</button>'
+      + '<div class="hero-cs">' + o.cells.map(cell).join('') + '</div></div>';
+  }
   function meHero() {
     var sp = mySpend(), inc = myIncome(), by = {};
     X.book.forEach(function (r) { if (r.kind === 'expense' && !NOSPEND[r.category] && inYM(r.date)) by[r.category] = (by[r.category] || 0) + +r.amount; });
@@ -142,9 +153,12 @@
     var mem = [{ uid: prof.user_id, n: prof.user_id === UID ? (ME.name || '나') : '만든 분' }].concat((X.bizMem || []).filter(function (m) { return m.user_id && m.user_id !== prof.user_id; }).map(function (m) { return { uid: m.user_id, n: m.display_name || '구성원' }; }));
     var who = function (uid) { if (uid === UID) return '나'; var m = mem.filter(function (x) { return x.uid === uid; })[0]; return m ? m.n : '구성원'; };
     var selOn = !!S.fselOn, recent = selOn ? recentSort(X.biz.filter(function (e) { var c = cats[e.category_id] || {}; return c.kind !== 'revenue'; }), 'entry_date', 40) : recentSort(X.biz, 'entry_date', 8);
-    return '<div class="card"><div class="row"><span class="k">' + mLabel(YM) + ' ' + esc(sp.name) + ' 지출</span><span class="sub">함께 쓰는 사람 ' + mem.length + '명</span></div><b class="big">' + W(out) + '</b>'
-      + (out ? stack(parts, out) + legend(parts) : '<span class="sub">이 달에 이 공간에 기록한 지출이 없습니다.</span>')
-      + '<div class="row" style="font-size:14px"><span>수입 <b class="pos">' + W(inn) + '</b></span><span class="sub">이 공간에 기록한 것만 셉니다</span></div></div>'
+    /* 가족도 「나」와 같은 이번 달 지출 카드(2026-11-29 대표 「나 말고도 가족에 보여 줄 수 있게」) */
+    var pdF = new Date(YM + '-15T12:00:00'); pdF.setMonth(pdF.getMonth() - 1); var pymF = pdF.getFullYear() + '-' + String(pdF.getMonth() + 1).padStart(2, '0');
+    var prevF = X.biz.reduce(function (t, e) { var c = cats[e.category_id]; return t + (c && c.kind !== 'revenue' && inYM(e.entry_date, pymF) ? +e.amount || 0 : 0); }, 0) + fixedSum(pymF, sp.id);
+    var tdF = X.biz.reduce(function (t, e) { var c = cats[e.category_id]; return t + (c && c.kind !== 'revenue' && e.entry_date === TODAY ? +e.amount || 0 : 0); }, 0), leftF = inn - out;
+    return heroCard({ label: mLabel(YM) + ' ' + (sp.name || '가족') + ' 지출', total: out, prev: prevF, sub: '함께 쓰는 사람 ' + mem.length + '명 · 이 공간에 기록한 것만', parts: parts, open: ' data-fgo="1"', aria: (sp.name || '가족') + ' 기록 보기',
+        cells: [[YM === TODAY.slice(0, 7) ? '오늘' : '기록', YM === TODAY.slice(0, 7) ? W(tdF) : mon.length + '줄', ' data-fgo="1"'], ['수입', W(inn), ' data-fgo="1"', 'pos'], ['남은 돈', W(leftF), ' data-fgo="1"', leftF < 0 ? 'neg' : '']] })
       + '<div class="grid2"><button type="button" class="btn ghost" data-famshare="1" data-ds-new="2026-11-20">내 가계부에서 공유</button><button type="button" class="btn" data-famrec="expense" style="background:var(--s-fam);color:var(--u-on)">+ 이 공간 지출</button></div>'
       + poolCard(sp) + moveAllCard() + dupCard()
       + '<div class="card" style="gap:4px"><div class="row"><b style="font-size:15px">최근 기록</b><span style="display:flex;gap:12px"><button type="button" class="lnk" data-fsel="toggle" data-ds-new="2026-11-22">' + (selOn ? '선택 완료' : '자산으로 등록') + '</button>' + (selOn ? '' : '<button type="button" class="lnk" data-famrec="revenue">+ 수입</button>') + '</span></div>' + (selOn ? '<span class="sub">' + esc(sp.name) + '의 물건으로 넘길 지출을 여러 개 고를 수 있습니다. 기록은 그대로 두고 물건만 새로 남깁니다.</span>' : recentChips())

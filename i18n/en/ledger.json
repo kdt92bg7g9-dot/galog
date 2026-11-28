@@ -2856,5 +2856,22 @@
  "</b><small>달력에서 날짜를 눌러 일정을 더할 수 있습니다</small></div>": "</b><small>Tap a date on the calendar to add a plan</small></div>",
  " 일정 있음": ", has plans",
  "</span><b>우리 가족 ": "</span><b>Our family ",
- "캘린더 · 가족": "Calendar · Family"
+ "캘린더 · 가족": "Calendar · Family",
+ " 가족 이야기": " Family Story",
+ "글 · 사진 · 기록": "Posts · Photos · Records",
+ " · 프로필</b>": " · Profiles</b>",
+ "<span class=\"sub\">이 가족에서 함께 볼 반려동물 · 아이를 고르시길 바랍니다. 「오늘」의 할 일 · 일정이 고른 프로필 기준으로 보입니다.</span>": "<span class=\"sub\">Choose the pets and children to view together in this family. Today's tasks and schedule follow the profiles you choose.</span>",
+ "<span class=\"sub\">아직 프로필이 없습니다.</span>": "<span class=\"sub\">No profiles yet.</span>",
+ "<button type=\"button\" class=\"btn ghost\" data-fam-who=\"1\">새 프로필 만들기</button>": "<button type=\"button\" class=\"btn ghost\" data-fam-who=\"1\">Create a new profile</button>",
+ "<button type=\"button\" class=\"btn\" data-fwhosave=\"1\">저장</button>": "<button type=\"button\" class=\"btn\" data-fwhosave=\"1\">Save</button>",
+ "보기 ›": "View ›",
+ " 전체 지출": " total spending",
+ "나 · ": "Me · ",
+ " 합계 (중복 제외)": " total (no duplicates)",
+ "공간별 이번 달 · 예산 보기": "This month and budget by space",
+ "<div class=\"card hero\" data-no-fold data-no-report data-fold-label=\"이번 달 지출\"><button type=\"button\" class=\"sdopen\"": "<div class=\"card hero\" data-no-fold data-no-report data-fold-label=\"This month's spending\"><button type=\"button\" class=\"sdopen\"",
+ "함께 쓰는 사람 ": "Shared with ",
+ "명 · 이 공간에 기록한 것만": " · only records in this space",
+ " 기록 보기": " records",
+ " · 캘린더": " · Calendar"
 }

@@ -1444,7 +1444,7 @@ def homeprof(pg):
     ok(S, '신혼부부 + 반려동물 → 서비스 네 칸은 그대로', pg.evaluate("() => !document.querySelector('.gl-svc') && !document.querySelector('.gl-svc-lo')"))
     # 대시보드 편집 걷어냄(2026-11-28 대표 「우리 가족 구성, 대시보드 편집은 지워 놔」): 단추 · 안내 없음, 숨겼던 카드도 다시 보임
     ok(S, '맨 아래 「우리 가족 구성」 · 「홈 편집」 없음 · 안내 없음', pg.evaluate("() => !document.getElementById('gde-foot') && !document.getElementById('gde-intro') && !document.querySelector('[data-hp-open],[data-gde-open]')"))
-    ok(S, '숨김 없이 모든 칸이 보임', pg.evaluate("() => !document.querySelector('[data-gde-hidden]') && !!document.querySelector('[data-fold-label=\"건강 수첩\"]') && !!document.querySelector('[data-fold-label=\"우리 가족\"]')"))
+    ok(S, '숨김 없이 모든 칸이 보임', pg.evaluate("() => !document.querySelector('[data-gde-hidden]') && !!document.querySelector('[data-fold-label=\"건강 수첩\"]') && (!!document.querySelector('[data-fold-label=\"우리 가족\"]') || !!document.querySelector('.gl-frow, #fh-line'))"))
     ok(S, '「오늘」에 올해 결산 입구 없음(2026-11-28 대표)', pg.evaluate("() => !document.querySelector('[data-goyear]')"))
     pg.screenshot(path='/tmp/hp_parent.png', full_page=True)
 
