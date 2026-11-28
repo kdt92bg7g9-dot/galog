@@ -7832,12 +7832,9 @@
  "<label class=\"fh-lbl\">가족 이야기 이름<input id=\"fhNew\" maxlength=\"30\" placeholder=\"(예시) 우리 집\" value=\"": "<label class=\"fh-lbl\">Family Story name<input id=\"fhNew\" maxlength=\"30\" placeholder=\"(Example) Our home\" value=\"",
  "가족 가계부 추가": "Add a family budget",
  "이 가족의 프로필 고르기": "Choose this family's profiles",
-<<<<<<< Updated upstream
  "<span class=\"sub\">이미 만든 가족 이야기를 이 가족에 이을 수 있습니다.</span><div class=\"fh-chips\">": "<span class=\"sub\">You can link a Family Story you already made to this family.</span><div class=\"fh-chips\">",
- "」 잇기</button>": "」 Link</button>"
-=======
+ "」 잇기</button>": "」 Link</button>",
  "누군가를 돌보는 일은 기억할 것도, 챙길 것도, 나눌 것도 많습니다. <br>밥은 잘 먹었는지, 지난번 병원에서 무슨 말을 들었는지, <br>다음 접종은 언제인지 묻고 답하는 사이에 하루가 지나갑니다.": "Caring for someone means so much to remember, to keep track of and to share. <br>Did they eat? What did the doctor say last time? <br>When is the next vaccination? The day slips by in all the asking and answering.",
  "가록은 그 수고를 조금이라도 덜어 드리고 싶어 만들었습니다. <br>아이와 반려동물의 하루, 살림의 흐름은 가록이 기억하고, <br>가족은 서로를 돌보는 일에 마음을 쓰실 수 있도록.": "We built Galog to take a little of that weight off you. <br>Let Galog remember the days of your children and pets and the flow of your household, <br>so your family can put its heart into caring for one another.",
  "아직 부족한 점이 많습니다. 쓰시면서 느낀 점을 hello@galog.kr 로 들려주시면 하나하나 읽고 다음 업데이트에 성실히 반영하겠습니다.": "There is still a lot we need to improve. Tell us what you think at hello@galog.kr, and we will read every message and work it into our next update."
->>>>>>> Stashed changes
 }
