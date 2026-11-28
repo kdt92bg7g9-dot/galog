@@ -3688,6 +3688,21 @@ function startPreview() {
   }
 }
 
+/* 이 기기 표식(2026-11-28 대표 「휴대폰에서 위치 기록 중인 산책을 컴퓨터에서 끝냄」): 산책을 시작한 기기를 알아, 다른 기기에서 끝내기 전에 한 번 묻습니다. 이 기기에만 저장 · 서버에는 산책 기록 속 표식으로만 */
+function petDev() { try { let d = localStorage.getItem('pet.dev'); if (!d) { d = 'd' + Math.random().toString(36).slice(2, 10); localStorage.setItem('pet.dev', d); } return d; } catch (e) { return ''; } }
+function walkElsewhere() { const w = S.walkActive; return !!(w && w.gps && w.dev && w.dev !== petDev()); }
+/* 산책 줄의 「+ 사진」(2026-11-28 대표 「지도 옆에 강아지 인증샷」): 이용자가 고른 사진만 줄여서(WalkMulti.shrink — 수정 창의 사진과 같음) 그 산책 기록에 붙임, 최대 2장 */
+document.addEventListener('change', (e) => {
+  const f = e.target && e.target.closest && e.target.closest('[data-wkphoto]'); if (!f) return;
+  const id = f.getAttribute('data-wkphoto'), file = f.files && f.files[0]; f.value = '';
+  if (!file || !window.WalkMulti || !WalkMulti.shrink) return;
+  const w = (S.walks || []).find(x => x.id === id); if (!w) { toast('산책 기록을 찾지 못했습니다'); return; }
+  if ((w.photos || []).length >= 2) { toast('사진은 최대 2장까지 붙일 수 있습니다'); return; }
+  WalkMulti.shrink(file).then(d => {
+    if (!d) { toast('사진을 줄이지 못했습니다'); return; }
+    w.photos = (w.photos || []).concat([d]).slice(0, 2); save(); render(); toast('산책 사진을 붙였습니다');
+  });
+});
 function startSession(acc) {
   S = loadState(acc.id || acc.email || 'guest');
   S.accountId = acc.id;
@@ -4289,7 +4304,7 @@ function viewActivity() {
       </div>
       <div class="walk-ctl ${active ? 'run' : ''}">
         ${active
-          ? `<button class="btn btn-sig walk-main" data-act="walk-stop">■ 산책 종료하고 기록하기</button>
+          ? `${walkElsewhere() ? '<div class="tiny" style="margin:0 0 8px;padding:8px 10px;border-radius:10px;background:var(--u-soft,#F3E6E1);color:var(--u-ink,#1F1B16);font-weight:600" data-ds-new="2026-11-28">다른 기기에서 위치를 기록 중인 산책입니다 · 그 기기에서 끝내시길 바랍니다</div>' : ''}<button class="btn btn-sig walk-main" data-act="walk-stop">■ 산책 종료하고 기록하기</button>
              <button class="walk-cancel" data-act="walk-cancel">산책 취소 (기록하지 않음)</button>`
           : `<button class="btn btn-primary walk-main" data-act="walk-start">▶ 산책 시작</button>
              <button class="btn btn-line" data-act="add-walk">지난 산책 직접 입력</button>${window.WalkGps && window.WalkGps.getPref() ? `<button class="walk-cancel" id="wgResetBtn" data-wg="reset" title="저장해 둔 위치 허용·거부 선택을 지우고 다음 산책부터 다시 물어봅니다">위치 허용 설정 해제</button>` : ''}`}
@@ -4313,8 +4328,7 @@ function viewActivity() {
           <div style="flex:1;min-width:0">
             <div style="font-size:13.5px;font-weight:600;letter-spacing:-.02em">${esc(w.place || '산책')} ${w.met ? `<span class="tag n" style="margin-left:4px">${esc(w.met)}</span>` : ''}${window.WalkFriends ? window.WalkFriends.tags(w) : ''}${window.PetWalkSigns ? window.PetWalkSigns.tags(w.id) : ''} ${w.distanceKm >= 2.5 ? '<span class="tag g" style="margin-left:4px">장거리</span>' : ''}</div>
             <div class="tiny" style="color:var(--ink-3);margin-top:2px">${fmtDate(d)} ${DOW[d.getDay()]} · ${hhmm(d)} · ${esc(w.by || '나')}${w.note ? ' · ' + esc(w.note) : ''}</div>
-            ${w.photos && w.photos.length && window.WalkMulti ? `<div style="margin-top:6px">${window.WalkMulti.thumbs(w)}</div>` : ''}
-            ${window.WalkGps && window.WalkGps.thumb ? window.WalkGps.thumb(w.id) : ''}
+            <div class="wk-media">${window.WalkGps && window.WalkGps.thumb ? window.WalkGps.thumb(w.id) : ''}${(w.photos || []).map((d, i) => `<button type="button" class="wk-ph" data-wm="view" data-src="${d}" aria-label="산책 사진 크게 보기"><img src="${d}" alt="산책 사진 ${i + 1}"></button>`).join('')}${(w.photos || []).length < 2 ? `<label class="wk-add" data-ds-new="2026-11-28"><b>+</b>사진<input type="file" accept="image/*" data-wkphoto="${w.id}" hidden></label>` : ''}</div>
           </div>
           <div style="text-align:right">
             <div class="mono" style="font-size:13px;font-weight:600">${w.distanceKm || 0}km</div>
@@ -5223,7 +5237,7 @@ document.addEventListener('click', (e) => {
     }
     case 'walk-start': {
       const go = (useGps) => {
-        S.walkActive = { id: uid(), start: new Date().toISOString(), gps: !!(useGps && window.WalkGps) };   /* id: 산책 중에 적는 대변·소변 기록을 이 산책에 묶습니다 */
+        S.walkActive = { id: uid(), start: new Date().toISOString(), gps: !!(useGps && window.WalkGps), dev: petDev() };   /* id: 산책 중에 적는 대변·소변 기록을 이 산책에 묶습니다 */
         try { if (window.DS_WAKE) DS_WAKE.keep(function () { return !!S.walkActive; }); } catch (e) {}
         /* 여러 마리 집: 지난번에 함께 산책한 아이들을 자동으로 고릅니다(이 기기에 기억, 진행 중에 바꿀 수 있음) */
         try { if (window.WalkMulti && WalkMulti.defaults && Array.isArray(S.pets) && S.pets.length >= 2) S.walkActive.petIds = WalkMulti.defaults(); } catch (e) {}
@@ -5246,6 +5260,7 @@ document.addEventListener('click', (e) => {
     }
     case 'walk-stop': {
       if (!S.walkActive) break;
+      if (walkElsewhere() && !window.confirm('이 산책은 다른 기기에서 위치를 기록하고 있습니다.\n여기서 끝내면 그 기기의 코스와 거리가 저장되지 않고, 시간으로 짐작한 거리만 남습니다.\n\n산책을 시작한 기기에서 끝내시길 바랍니다. 그래도 이 기기에서 끝내시겠습니까?')) break;
       const min = Math.max(1, Math.round((Date.now() - new Date(S.walkActive.start).getTime()) / 60000));
       let km = walkEstKm(min);
       const wantGps = !!S.walkActive.gps;

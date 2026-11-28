@@ -1,3 +1,9 @@
+## v3.54.11 — Walk photos and a lighter app (2026-11-28)
+
+- Add photos right next to the walk route image (up to 2). Walk rows no longer squeeze on PC.
+- Ending a walk that another device is tracking now asks once more.
+- Records from other devices are downloaded only when something changed, so screens feel lighter.
+
 ## v3.54.10 — Pet list fix (2026-11-28)
 
 - Fixed some pets not appearing on Today.

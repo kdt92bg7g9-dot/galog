@@ -24,6 +24,17 @@
       return await Auth.rest(path);
     },
 
+    /* 바뀐 시각만(2026-11-28 대표 「서버가 왜 이렇게 불안정해」: 12초마다 기록 묶음(수백 KB)을 통째로 받던 것 — 시각이 바뀌었을 때만 묶음을 받음) */
+    async stamp() {
+      if (!this.enabled) return 0;
+      try {
+        const rows = this.mode === 'pet' && this.petId
+          ? await this._get('/rest/v1/pet_state?pet_id=eq.' + this.petId + '&select=updated_at')
+          : await this._get('/rest/v1/user_state?user_id=eq.' + this.userId + '&select=updated_at');
+        return rows && rows[0] && rows[0].updated_at ? Date.parse(rows[0].updated_at) : 0;
+      } catch (e) { return -1; }
+    },
+
     async pull() {
       if (!this.enabled) return null;
       try {
@@ -101,6 +112,8 @@
         if (st.dirty) { let ok = false; try { ok = await this.push(st); } catch (e) {} if (ok) { st.dirty = false; this.lastSync = Date.now(); } try { window.dispatchEvent(new CustomEvent('datasmith:pet-sync', { detail: { ok: ok, error: this.lastError || '' } })); } catch (e) {} return; }
         this.busy = true;
         try {
+          const t0 = await this.stamp();
+          if (t0 > 0 && t0 <= (st.lastSavedAt || 0) + 800) return;   /* 바뀐 것 없음 — 묶음을 받지 않음 */
           const row = await this.pull();
           const ts = row && row.updated_at ? Date.parse(row.updated_at) : 0;
           if (ts && row.payload && row.payload._w && row.payload._w === this.lastW) { st.lastSavedAt = Math.max(st.lastSavedAt || 0, ts); return; }   /* 내가 올린 판 */

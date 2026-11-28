@@ -513,7 +513,7 @@
   }
   document.addEventListener('click', function (e) {
     var row = e.target.closest && e.target.closest('[data-wrow]'); if (!row) return;
-    if (e.target.closest('button,a,input,select,textarea,[data-act],[data-wg]')) return;
+    if (e.target.closest('button,a,input,select,textarea,label,[data-act],[data-wg],[data-wm]')) return;
     courseSheet(row.getAttribute('data-wrow'));
   });
 

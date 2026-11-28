@@ -7717,5 +7717,13 @@
  "체온": "",
  "번.": "",
  "엑셀 · 메모 · 사진": "",
- "일월화수목금토": ""
+ "일월화수목금토": "",
+ "산책 기록을 찾지 못했습니다": "Could not find the walk record",
+ "산책 사진을 붙였습니다": "Walk photo added",
+ "<div class=\"tiny\" style=\"margin:0 0 8px;padding:8px 10px;border-radius:10px;background:var(--u-soft,#F3E6E1);color:var(--u-ink,#1F1B16);font-weight:600\" data-ds-new=\"2026-11-28\">다른 기기에서 위치를 기록 중인 산책입니다 · 그 기기에서 끝내시길 바랍니다</div>": "<div class=\"tiny\" style=\"margin:0 0 8px;padding:8px 10px;border-radius:10px;background:var(--u-soft,#F3E6E1);color:var(--u-ink,#1F1B16);font-weight:600\" data-ds-new=\"2026-11-28\">This walk is being tracked on another device · Please end it there</div>",
+ "■ 산책 종료하고 기록하기": "■ End walk and save",
+ "산책 취소 (기록하지 않음)": "Cancel walk (don’t save)",
+ "<button type=\"button\" class=\"wk-ph\" data-wm=\"view\" data-src=\"${d}\" aria-label=\"산책 사진 크게 보기\"><img src=\"${d}\" alt=\"산책 사진 ${i + 1}\"></button>": "<button type=\"button\" class=\"wk-ph\" data-wm=\"view\" data-src=\"${d}\" aria-label=\"View walk photo\"><img src=\"${d}\" alt=\"Walk photo ${i + 1}\"></button>",
+ "<label class=\"wk-add\" data-ds-new=\"2026-11-28\"><b>+</b>사진<input type=\"file\" accept=\"image/*\" data-wkphoto=\"${w.id}\" hidden></label>": "<label class=\"wk-add\" data-ds-new=\"2026-11-28\"><b>+</b>Photo<input type=\"file\" accept=\"image/*\" data-wkphoto=\"${w.id}\" hidden></label>",
+ "이 산책은 다른 기기에서 위치를 기록하고 있습니다.\\n여기서 끝내면 그 기기의 코스와 거리가 저장되지 않고, 시간으로 짐작한 거리만 남습니다.\\n\\n산책을 시작한 기기에서 끝내시길 바랍니다. 그래도 이 기기에서 끝내시겠습니까?": "This walk is being tracked on another device.\\nIf you end it here, that device’s route and distance won’t be saved — only a distance estimated from the time.\\n\\nPlease end it on the device that started it. End it on this device anyway?"
 }
