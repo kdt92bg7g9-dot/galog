@@ -1,3 +1,8 @@
+## v3.54.43 — "Me" at the front of the family row (2026-11-29)
+
+- Your own slot now appears first in the family profile row. Tap it to set your name and profile photo.
+- Your name is visible to family you share with; the photo stays on this device only.
+
 ## v3.54.42 — Compared with published references (2026-11-29)
 
 - “Trends from your records” now also compares your pet’s water and walks, and your baby’s sleep and formula, with typical ranges from veterinary and pediatric references. “See evidence” shows the sources and when they were checked; they’re re-checked monthly.

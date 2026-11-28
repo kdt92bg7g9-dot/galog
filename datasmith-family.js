@@ -199,6 +199,7 @@
     /* 가족 공간의 구성원(사람)도 프로필과 함께(2026-11-29 대표 「왜 구성원이 안 보여」): 이름 첫 글자 동그라미 · 「구성원」, 누르면 그 공간의 구성원 관리 */
     var PP = fam && SS[sel.key] && Array.isArray(SS[sel.key].ppl) ? SS[sel.key].ppl : [], sid = sel ? String(sel.key).slice(7) : '';
     var hbtn = function (n) { return '<button type="button" class="h4-p h4-hu" ' + (typeof window.DS_LEDGER_SPNEW === 'function' ? 'data-famwho="' + esc(sid) + '"' : 'data-fam-nav="/ledger/?sp=' + encodeURIComponent(sid) + '"') + ' aria-label="' + esc(n) + ' · 구성원" style="--c:var(--u-acc,#A8432F)"><i aria-hidden="true">' + esc(String(n).replace(/^\([^)]*\)\s*/, '').slice(0, 1)) + '</i><b>' + esc(n) + '</b><small>구성원</small></button>'; };
+    var MI = meInfo(), mbtn = MI.id ? '<button type="button" class="h4-p h4-hu h4-me" data-fam-me="1" aria-label="' + esc(MI.name) + ' · 내 프로필 수정" style="--c:var(--u-acc,#A8432F)"><i aria-hidden="true">' + meFace(MI) + '</i><b>' + esc(MI.name) + '</b><small>나</small></button>' : '';   /* 맨 앞에 나(2026-11-29) */
     var addAt = canPick ? 'data-famwho="' + esc(sel.key.slice(7)) + '"' : ((add && add.attrs) || '');
     var famAdd = typeof window.DS_LEDGER_SPNEW === 'function' ? 'data-spnew="fam"' : 'data-fam-nav="/ledger/?spnew=fam"';
     return '<div class="h4">'
@@ -208,7 +209,7 @@
         + (canPick ? '<button type="button" class="h4-lnk" data-famwho="' + esc(sid) + '" aria-label="' + esc(sel.name) + ' 프로필 · 구성원 넣고 빼기">수정</button>'
           : (edit && edit.attrs ? '<button type="button" class="h4-lnk" ' + edit.attrs + ' aria-label="' + esc(edit.aria || '수정') + '">' + esc(edit.label || '수정') + '</button>' : ''))
         + '<button type="button" class="h4-lnk" ' + ((add && add.attrs) || addAt) + ' aria-label="새 프로필 추가">＋ 추가</button></span></div>'
-        + (P.length || PP.length ? '<div class="h4-ps" role="group" aria-label="프로필 고르기">' + P.map(pbtn).join('') + PP.map(hbtn).join('') + '</div>' : '<span class="h4-em">아직 프로필이 없습니다. 「수정」에서 고르거나 「＋ 추가」로 새로 만드시길 바랍니다.</span>') + '</div>'
+        + (P.length || PP.length || mbtn ? '<div class="h4-ps" role="group" aria-label="프로필 고르기">' + mbtn + P.map(pbtn).join('') + PP.map(hbtn).join('') + '</div>' : '<span class="h4-em">아직 프로필이 없습니다. 「수정」에서 고르거나 「＋ 추가」로 새로 만드시길 바랍니다.</span>') + '</div>'
       + '<div class="h4-rest">' + rest.map(function (f) { var it = itemOf(f), Q = profs(f), bg = big(f);
           return '<button type="button" class="h4-r" ' + (it.attrs || '') + '><i aria-hidden="true">' + ini(f) + '</i><b>' + esc(f.name) + '</b><span class="h4-st" aria-hidden="true">' + Q.slice(0, 3).map(function (m) { return '<i style="--c:' + col(m) + '">' + face(m) + '</i>'; }).join('') + '</span><small>' + (bg ? bg + ' ' : '') + '›</small></button>'; }).join('')
         + (cards.length < 2 ? '' : '<button type="button" class="h4-r h4-add" ' + famAdd + ' aria-label="가족 가계부 추가"><b>＋ 가족 추가</b></button>') + '</div></div>';
@@ -265,6 +266,46 @@
   /* ---------- 창 ---------- */
   var ED = null;
   function close() { var w = document.getElementById('fam-sh'); if (w) w.remove(); ED = null; }
+  /* 나(계정 주인)의 이름 · 사진(2026-11-29 대표 「맨 앞에 나도 표시 · 나도 프로필 사진이나 이름 설정」): 이름은 계정의 표시 이름(함께 쓰는 가족에게 보이는 그 이름),
+     사진은 이 기기에만(ds.me.ph.<계정> — 서버로 보내지 않음). 저장은 이용자가 「저장」을 누를 때만 */
+  var MENM = null;
+  function meUser() { try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^sb-.*-auth-token$/.test(k)) { var v = JSON.parse(localStorage.getItem(k) || 'null'), u = v && (v.user || (v.currentSession && v.currentSession.user)); if (u && u.id) return u; } } } catch (e) {} return null; }
+  function meInfo() {
+    var u = meUser(), m = (u && u.user_metadata) || {}, nm = String(m.display_name || m.name || m.full_name || '').trim(), ph = '';
+    if (MENM && u && MENM.id === u.id) nm = MENM.nm;   /* 방금 저장한 이름(로그인 정보가 새로 고쳐지기 전까지) */
+    if (!nm && u && u.email) nm = String(u.email).split('@')[0].slice(0, 12);
+    try { ph = u ? (localStorage.getItem('ds.me.ph.' + u.id) || '') : ''; } catch (e) {}
+    return { id: u ? u.id : '', name: nm || '나', ph: /^data:image\//.test(ph) ? ph : '' };
+  }
+  var MECL = null, ME = null;
+  function meClient() { var c = window.DS_FAMILY && DS_FAMILY.sb; if (c && c.auth) return c; if (MECL) return MECL; try { if (window.supabase && window.supabase.createClient) MECL = window.supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co', 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-'); } catch (e) {} return MECL; }
+  function meFace(I, big) { return I.ph ? '<img src="' + esc(I.ph) + '" alt="" style="width:100%;height:100%;object-fit:cover;display:block">' : esc(String(I.name).replace(/^\([^)]*\)\s*/, '').slice(0, 1)); }
+  function meSheet() {
+    var I = meInfo(); if (!I.id) return toast('로그인 정보를 확인하지 못했습니다');
+    if (!ME) ME = { ph: I.ph, name: I.name === '나' ? '' : I.name, busy: false };
+    sheet('내 프로필', '<div style="display:flex;flex-direction:column;align-items:center;gap:10px"><span id="fam-me-av" style="width:96px;height:96px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:color-mix(in srgb,var(--u-acc,#A8432F) 14%,#fff);color:var(--u-acc,#A8432F);font-size:34px;font-weight:800">' + meFace({ ph: ME.ph, name: ME.name || I.name }) + '</span>'
+      + '<div class="two" style="width:100%"><label class="btn" style="flex:1;display:grid;place-items:center;cursor:pointer">사진 고르기<input type="file" accept="image/*" data-fam-mein="1" hidden></label>' + (ME.ph ? '<button type="button" class="btn del" data-fam-mephdel="1">사진 지우기</button>' : '') + '</div></div>'
+      + '<label class="fld"><span>이름</span><input type="text" id="fam-me-nm" maxlength="20" autocomplete="off" placeholder="예: (예시) 엄마" value="' + esc(ME.name) + '"></label>'
+      + '<p class="note">이름은 함께 쓰는 가족에게 보입니다. 사진은 이 기기에만 저장하며 다른 사람에게는 보이지 않습니다.</p>'
+      + '<button type="button" class="btn pri" data-fam-mesave="1">저장</button>');
+  }
+  function meSave() {
+    if (!ME || ME.busy) return; var I = meInfo(), el = document.getElementById('fam-me-nm'), nm = String(el ? el.value : ME.name).replace(/\s+/g, ' ').trim().slice(0, 20);
+    if (!nm) { toast('이름을 입력해 주시길 바랍니다'); if (el) el.focus(); return; }
+    function done() { try { if (ME.ph) localStorage.setItem('ds.me.ph.' + I.id, ME.ph); else localStorage.removeItem('ds.me.ph.' + I.id); } catch (e) { toast('사진이 커서 저장하지 못했습니다. 이름만 저장했습니다'); } ME = null; close(); toast('저장했습니다'); redraw(); try { var N = meInfo(); [].forEach.call(document.querySelectorAll('.h4-me'), function (b) { b.innerHTML = '<i aria-hidden="true">' + meFace(N) + '</i><b>' + esc(N.name) + '</b><small>나</small>'; b.setAttribute('aria-label', N.name + ' · 내 프로필 수정'); }); } catch (e3) {} try { window.dispatchEvent(new Event('ds:me')); } catch (e2) {} }
+    if (nm === I.name) return done();
+    var c = meClient(); if (!c) return toast('지금은 이름을 바꿀 수 없습니다. 잠시 뒤 다시 해 주시길 바랍니다');
+    ME.busy = true;
+    c.auth.updateUser({ data: { display_name: nm } }).then(function (r) { if (ME) ME.busy = false; if (r && r.error) return toast('이름을 저장하지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다'); MENM = { id: I.id, nm: nm }; done(); }, function () { if (ME) ME.busy = false; toast('이름을 저장하지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다'); });
+  }
+  function mePick(f) {
+    var r = new FileReader(); r.onerror = function () { toast('사진을 읽지 못했습니다'); };
+    r.onload = function () { var im = new Image(); im.onerror = function () { toast('사진을 읽지 못했습니다'); };
+      im.onload = function () { try { var n = Math.min(im.naturalWidth, im.naturalHeight), cv = document.createElement('canvas'); cv.width = cv.height = 320; cv.getContext('2d').drawImage(im, (im.naturalWidth - n) / 2, (im.naturalHeight - n) / 2, n, n, 0, 0, 320, 320);
+        var nmEl = document.getElementById('fam-me-nm'); if (ME) { if (nmEl) ME.name = nmEl.value; ME.ph = cv.toDataURL('image/jpeg', 0.85); meSheet(); } } catch (e) { toast('사진을 읽지 못했습니다'); } };
+      im.src = r.result; };
+    r.readAsDataURL(f);
+  }
   function sheet(title, body) {
     var o0 = document.getElementById('fam-sh'); if (o0) o0.remove(); css();
     var w = document.createElement('div'); w.id = 'fam-sh'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', title);
@@ -323,6 +364,8 @@
   function redraw() { try { if (typeof DS_FAMILY.onChange === 'function') DS_FAMILY.onChange(); } catch (e) {} }
 
   document.addEventListener('click', function (e) {
+    var mt = e.target.closest && e.target.closest('[data-fam-me],[data-fam-mesave],[data-fam-mephdel]');
+    if (mt) { e.preventDefault(); e.stopPropagation(); if (mt.hasAttribute('data-fam-me')) { ME = null; return meSheet(); } if (mt.hasAttribute('data-fam-mesave')) return meSave(); if (ME) { var ne = document.getElementById('fam-me-nm'); if (ne) ME.name = ne.value; ME.ph = ''; return meSheet(); } return; }
     var ph = e.target.closest && e.target.closest('[data-fam-photo]'); if (ph) { e.preventDefault(); e.stopPropagation(); return photoSheet(ph.getAttribute('data-fam-photo')); }
     var pd = e.target.closest && e.target.closest('[data-fam-phdel]'); if (pd && PHK) { e.stopPropagation(); if (!PHDEL) { PHDEL = 1; pd.textContent = '한 번 더 누르면 삭제'; return; } var Hd = (DS_FAMILY.photo || {})[PHK.split(':')[0]]; close(); try { if (Hd) Hd.del(PHK); toast('사진을 삭제했습니다'); } catch (x) { toast('사진을 삭제하지 못했습니다'); } return; }
     var hm = e.target.closest && e.target.closest('[data-fam-home]'); if (hm) { e.preventDefault(); e.stopPropagation(); return goHome(hm.getAttribute('data-fam-home')); }
@@ -391,6 +434,7 @@
     document.head.appendChild(st);
   }
 
+  document.addEventListener('change', function (e) { var t = e.target; if (t && t.hasAttribute && t.hasAttribute('data-fam-mein')) { var f0 = t.files && t.files[0]; if (f0) mePick(f0); } });
   document.addEventListener('change', function (e) { var t = e.target; if (!t || !t.hasAttribute || !t.hasAttribute('data-fam-phin') || !PHK) return; var f = t.files && t.files[0]; if (!f) return; var k = PHK, Hs = (DS_FAMILY.photo || {})[k.split(':')[0]];
     var r = new FileReader(); r.onload = function () { crop(k, r.result); }; r.onerror = function () { toast('사진을 읽지 못했습니다'); }; r.readAsDataURL(f); });
   /* 사진 비율 맞추기(2026-11-28 대표 「프로필 사진 그리드 비율 설정할 수 있게」): 고른 사진을 정사각 칸에 넣고 끌어서 위치 · 막대로 크기를 맞춘 뒤 저장.

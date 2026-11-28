@@ -8107,5 +8107,19 @@
  "몸무게 1kg당 하루 약 ": "Calculated as about ",
  "ml, 하루 ": " ml per kg a day, and no more than ",
  "ml를 넘기지 않는다는 안내로 셈했습니다.": " ml a day.",
- "분유 기록이 있는 날 ": "Days with formula records: "
+ "분유 기록이 있는 날 ": "Days with formula records: ",
+ " · 내 프로필 수정\" style=\"--c:var(--u-acc,#A8432F)\"><i aria-hidden=\"true\">": " · Edit my profile\" style=\"--c:var(--u-acc,#A8432F)\"><i aria-hidden=\"true\">",
+ "</b><small>나</small></button>": "</b><small>Me</small></button>",
+ "내 프로필": "My profile",
+ "<div class=\"two\" style=\"width:100%\"><label class=\"btn\" style=\"flex:1;display:grid;place-items:center;cursor:pointer\">사진 고르기<input type=\"file\" accept=\"image/*\" data-fam-mein=\"1\" hidden></label>": "<div class=\"two\" style=\"width:100%\"><label class=\"btn\" style=\"flex:1;display:grid;place-items:center;cursor:pointer\">Choose photo<input type=\"file\" accept=\"image/*\" data-fam-mein=\"1\" hidden></label>",
+ "<button type=\"button\" class=\"btn del\" data-fam-mephdel=\"1\">사진 지우기</button>": "<button type=\"button\" class=\"btn del\" data-fam-mephdel=\"1\">Remove photo</button>",
+ "<label class=\"fld\"><span>이름</span><input type=\"text\" id=\"fam-me-nm\" maxlength=\"20\" autocomplete=\"off\" placeholder=\"예: (예시) 엄마\" value=\"": "<label class=\"fld\"><span>Name</span><input type=\"text\" id=\"fam-me-nm\" maxlength=\"20\" autocomplete=\"off\" placeholder=\"e.g. Alex\" value=\"",
+ "<p class=\"note\">이름은 함께 쓰는 가족에게 보입니다. 사진은 이 기기에만 저장하며 다른 사람에게는 보이지 않습니다.</p>": "<p class=\"note\">Your name is visible to family members you share with. Your photo is stored on this device only and is not shown to anyone else.</p>",
+ "<button type=\"button\" class=\"btn pri\" data-fam-mesave=\"1\">저장</button>": "<button type=\"button\" class=\"btn pri\" data-fam-mesave=\"1\">Save</button>",
+ "이름을 입력해 주시길 바랍니다": "Please enter a name",
+ "사진이 커서 저장하지 못했습니다. 이름만 저장했습니다": "The photo was too large to save. Only the name was saved",
+ "</b><small>나</small>": "</b><small>Me</small>",
+ " · 내 프로필 수정": " · Edit my profile",
+ "지금은 이름을 바꿀 수 없습니다. 잠시 뒤 다시 해 주시길 바랍니다": "The name cannot be changed right now. Please try again shortly",
+ "이름을 저장하지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다": "The name could not be saved. Please try again shortly"
 }
