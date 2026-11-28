@@ -26,8 +26,17 @@ public class MainActivity extends BridgeActivity {
         if (intent == null) return;
         Uri u = intent.getData();
         if (u == null || !"galog".equals(u.getScheme()) || !"go".equals(u.getHost())) return;
-        final String url = WidgetData.webUrl(u.getLastPathSegment());
+        final String url = "t".equals(u.getLastPathSegment()) ? targetUrl(u) : WidgetData.webUrl(u.getLastPathSegment());
         if (url == null || getBridge() == null || getBridge().getWebView() == null) return;
         getBridge().getWebView().post(() -> getBridge().getWebView().loadUrl(url));
+    }
+
+    /** 「돌봄 대상」 위젯(2026-11-28): galog://go/t?s=pet&i=<번호> → 그 대상 화면(아이폰 GalogLink.target 과 같음) */
+    private static String targetUrl(Uri u) {
+        String s = u.getQueryParameter("s"), i = u.getQueryParameter("i"), b = "https://galog.kr/kr";
+        String path = "pet".equals(s) ? "pet" : "baby".equals(s) ? "baby" : "senior".equals(s) ? "senior" : null;
+        if (path == null) return b + "/home/";
+        String q = "pet".equals(s) ? "pet" : "baby".equals(s) ? "kid" : "p";
+        return b + "/care/" + path + "/" + (i == null || i.isEmpty() ? "" : "?" + q + "=" + Uri.encode(i));
     }
 }

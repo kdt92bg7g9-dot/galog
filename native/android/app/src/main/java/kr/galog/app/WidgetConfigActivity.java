@@ -30,8 +30,8 @@ public class WidgetConfigActivity extends Activity {
         AppWidgetManager m = AppWidgetManager.getInstance(this);
         AppWidgetProviderInfo info = m.getAppWidgetInfo(id);
         final String kind = info == null ? "" : info.provider.getShortClassName();
-        final boolean quick = kind.endsWith("QuickWidget");
-        pick = WidgetData.svc(this, id, quick ? "all" : "ledger");
+        final boolean quick = kind.endsWith("QuickWidget"), care = kind.endsWith("CareWidget");
+        pick = WidgetData.svc(this, id, quick ? "all" : care ? "1" : "ledger");
 
         float dp = getResources().getDisplayMetrics().density;
         LinearLayout root = new LinearLayout(this);
@@ -39,17 +39,18 @@ public class WidgetConfigActivity extends Activity {
         root.setPadding((int) (22 * dp), (int) (28 * dp), (int) (22 * dp), (int) (22 * dp));
         root.setBackgroundColor(WidgetData.PAPER);
         TextView t = new TextView(this);
-        t.setText(quick ? "어느 기록을 바로 열까요?" : "어느 서비스를 볼까요?");
+        t.setText(quick ? "어느 기록을 바로 열까요?" : care ? "어느 돌봄 대상을 볼까요?" : "어느 서비스를 볼까요?");
         t.setTextSize(19); t.setTypeface(Typeface.DEFAULT_BOLD); t.setTextColor(WidgetData.INK);
         root.addView(t);
 
-        final String[] keys = quick ? new String[]{"all", "ledger", "pet", "baby", "senior"} : new String[]{"ledger", "pet", "baby", "senior"};
+        final org.json.JSONArray careL = care ? CareWidget.list(this) : null;
+        final String[] keys = care ? careKeys(careL) : quick ? new String[]{"all", "ledger", "pet", "baby", "senior"} : new String[]{"ledger", "pet", "baby", "senior"};
         final Button[] bs = new Button[keys.length];
         for (int i = 0; i < keys.length; i++) {
             final String k = keys[i];
             Button btn = new Button(this);
             btn.setAllCaps(false);
-            btn.setText("all".equals(k) ? "모두 (지출 · 산책 · 수유)" : WidgetData.name(k));
+            btn.setText(care ? careLabel(careL, k) : "all".equals(k) ? "모두 (지출 · 산책 · 수유)" : WidgetData.name(k));
             btn.setTextSize(16);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (int) (52 * dp));
             lp.topMargin = (int) (10 * dp);
@@ -81,7 +82,8 @@ public class WidgetConfigActivity extends Activity {
         done.setLayoutParams(lp);
         done.setOnClickListener(x -> {
             WidgetData.setConf(this, id, pick, !quick && show.isChecked());
-            if (quick) QuickWidget.draw(this, m, id);
+            if (care) CareWidget.draw(this, m, id);
+            else if (quick) QuickWidget.draw(this, m, id);
             else if (kind.endsWith("TodayWidget")) TodayWidget.draw(this, m, id);
             else UpWidget.draw(this, m, id);
             setResult(RESULT_OK, new Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id));
@@ -92,6 +94,16 @@ public class WidgetConfigActivity extends Activity {
         ScrollView sv = new ScrollView(this);
         sv.addView(root);
         setContentView(sv);
+    }
+
+    /** 「돌봄 대상」 위젯: 앱이 남긴 대상 순서대로 1 ~ 6 */
+    private static String[] careKeys(org.json.JSONArray L) {
+        int n = L == null ? 1 : Math.max(1, Math.min(6, L.length()));
+        String[] k = new String[n]; for (int i = 0; i < n; i++) k[i] = String.valueOf(i + 1); return k;
+    }
+    private static String careLabel(org.json.JSONArray L, String k) {
+        org.json.JSONObject t = L == null ? null : L.optJSONObject(Integer.parseInt(k) - 1);
+        return t == null ? "가록 앱의 「오늘」을 먼저 열어 주시길 바랍니다" : t.optString("name") + " · " + t.optString("kind");
     }
 
     private void paint(Button[] bs, String[] keys, float dp) {

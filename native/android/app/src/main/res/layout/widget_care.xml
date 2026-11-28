@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 가록 위젯 ⑥ 돌봄 대상(2026-11-28 — 앱 「오늘」 카드와 같은 모양: 이름 · 고른 칸 4개 · 다가오는 일). 숫자는 처음에 가림 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="12dp" android:background="@drawable/w_bg_paper">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:id="@+id/c_av" android:layout_width="24dp" android:layout_height="24dp" android:gravity="center" android:background="@drawable/w_fill_pet" android:textSize="12sp" android:textStyle="bold" android:textColor="#FFFFFFFF"/>
+        <TextView android:id="@+id/c_name" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="7dp" android:textSize="14sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:textColor="#FF1F1B16"/>
+        <TextView android:id="@+id/c_kind" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="2dp" android:paddingBottom="2dp" android:background="@drawable/w_fill_pet" android:textSize="10sp" android:textStyle="bold" android:textColor="#FFFFFFFF"/>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/c_row" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="8dp" android:orientation="horizontal">
+        <LinearLayout android:id="@+id/c_t1" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="0dp" android:orientation="vertical" android:padding="7dp" android:background="@drawable/w_white">
+            <TextView android:id="@+id/c_l1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="10sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:textColor="#FF6B6B6E"/>
+            <TextView android:id="@+id/c_v1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:textSize="16sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:textColor="#FF1F1B16"/>
+            <TextView android:id="@+id/c_s1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="9sp" android:maxLines="1" android:ellipsize="end" android:textColor="#FF6B6B6E"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/c_t2" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="5dp" android:orientation="vertical" android:padding="7dp" android:background="@drawable/w_white">
+            <TextView android:id="@+id/c_l2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="10sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:textColor="#FF6B6B6E"/>
+            <TextView android:id="@+id/c_v2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:textSize="16sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:textColor="#FF1F1B16"/>
+            <TextView android:id="@+id/c_s2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="9sp" android:maxLines="1" android:ellipsize="end" android:textColor="#FF6B6B6E"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/c_t3" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="5dp" android:orientation="vertical" android:padding="7dp" android:background="@drawable/w_white">
+            <TextView android:id="@+id/c_l3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="10sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:textColor="#FF6B6B6E"/>
+            <TextView android:id="@+id/c_v3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:textSize="16sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:textColor="#FF1F1B16"/>
+            <TextView android:id="@+id/c_s3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="9sp" android:maxLines="1" android:ellipsize="end" android:textColor="#FF6B6B6E"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/c_t4" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="5dp" android:orientation="vertical" android:padding="7dp" android:background="@drawable/w_white">
+            <TextView android:id="@+id/c_l4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="10sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:textColor="#FF6B6B6E"/>
+            <TextView android:id="@+id/c_v4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:textSize="16sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:textColor="#FF1F1B16"/>
+            <TextView android:id="@+id/c_s4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="9sp" android:maxLines="1" android:ellipsize="end" android:textColor="#FF6B6B6E"/>
+        </LinearLayout>
+    </LinearLayout>
+    <TextView android:id="@+id/c_next" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:textSize="11sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:textColor="#FF1F1B16" android:visibility="gone"/>
+    <TextView android:id="@+id/c_empty" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="11sp" android:textColor="#FF6B6B6E" android:visibility="gone"/>
+</LinearLayout>

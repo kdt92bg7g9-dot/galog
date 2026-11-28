@@ -114,7 +114,7 @@ public final class WidgetData {
     /** 앱이 요약을 새로 남기면 모든 위젯을 다시 그림 */
     static void refreshAll(Context c) {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
-        for (Class<?> k : new Class<?>[]{QuickWidget.class, TodayWidget.class, UpWidget.class}) {
+        for (Class<?> k : new Class<?>[]{CareWidget.class, QuickWidget.class, TodayWidget.class, UpWidget.class}) {
             int[] ids = m.getAppWidgetIds(new ComponentName(c, k));
             if (ids == null || ids.length == 0) continue;
             Intent i = new Intent(AppWidgetManager.ACTION_APPWIDGET_UPDATE, null, c, k);
