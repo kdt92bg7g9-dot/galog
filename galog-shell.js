@@ -14,6 +14,19 @@
   try { if (localStorage.getItem('ds.gs.off') === '1') { window.GS = { on: false, pub: function () {} }; return; } } catch (e) {}
   var P = location.pathname;
   var SVC = /\/ledger\//.test(P) ? 'ledger' : /\/pet\//.test(P) ? 'pet' : /\/baby\//.test(P) ? 'baby' : /\/senior\//.test(P) ? 'senior' : '';
+  /* 내 계정 화면(2026-11-28 대표 「계정 설정도 하단바 있어야」): 같은 하단바만 — 「+」는 오늘 화면에서 기록 창을 엶 */
+  if (!SVC && /\/account(\.html)?$/.test(P)) { window.GS = { on: false, pub: function () {} }; (function acct() {
+    var st = D.createElement('style'); st.id = 'gs-acct-css';
+    st.textContent = 'body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}#gs-bar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:stretch;background:var(--u-surf,#FBF8F2);border-top:1px solid var(--u-hair,rgba(31,27,22,.12));padding:0 max(8px,env(safe-area-inset-left,0px)) env(safe-area-inset-bottom,0px);height:calc(66px + env(safe-area-inset-bottom,0px));box-sizing:border-box}'
+      + '#gs-bar>a{all:unset;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--u-mid,#685F56);font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}#gs-bar>a:focus-visible{outline:2px solid var(--u-ink);outline-offset:-4px;border-radius:12px}'
+      + '#gs-bar>.gs-plus{flex:0 0 76px;position:relative;overflow:visible}#gs-bar>.gs-plus>span{position:absolute;left:50%;top:-22px;transform:translateX(-50%);width:60px;height:60px;border-radius:50%;background:var(--u-acc,#A8432F);color:#FBF8F2;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px -8px rgba(31,27,22,.45)}';
+    var ic2 = function (p) { return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; };
+    var go = function () { if (!D.body) return D.addEventListener('DOMContentLoaded', go); D.head.appendChild(st); var b = D.createElement('nav'); b.id = 'gs-bar'; b.setAttribute('aria-label', '가록 메뉴');
+      b.innerHTML = '<a href="/ledger/">' + ic2('<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>') + '<small>오늘</small></a><a href="/ledger/#rec">' + ic2('<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>') + '<small>기록</small></a>'
+        + '<a class="gs-plus" href="/ledger/?gsplus=1" aria-label="기록하기"><span>' + ic2('<path d="M12 5v14M5 12h14"/>').replace('width="22" height="22"', 'width="28" height="28"') + '</span></a>'
+        + '<a href="/ledger/#cal">' + ic2('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>') + '<small>일정</small></a><a href="/ledger/#fam">' + ic2('<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20a6 6 0 0 1 12 0M14 20a4 4 0 0 1 7 0"/>') + '<small>가족</small></a>';
+      D.body.appendChild(b); };
+    go(); })(); return; }
   if (!SVC) { window.GS = { on: false, pub: function () {} }; return; }
   H.classList.add('gs-on', 'gs-' + SVC, 'gs-wait');
   var COL = { pet: '#3C5A73', baby: '#8C4A5E', preg: '#8C4A5E', senior: '#5E7A4C', ledger: '#A8432F' };
@@ -640,5 +653,7 @@
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); else boot();
 
+  /* 내 계정 하단바의 「+」(?gsplus=1): 오늘 화면이 준비되면 기록 창을 엶 */
+  try { if (SVC === 'ledger' && /[?&]gsplus=1/.test(location.search)) { history.replaceState(null, '', location.pathname + location.hash); var gpT = 0, gpI = setInterval(function () { if (++gpT > 40 || !H.classList.contains('gs-wait')) { clearInterval(gpI); try { plus(); } catch (e) {} } }, 150); } } catch (eGp) {}
   window.GS = { on: true, svc: SVC, pub: pub, keep: keep, targets: targets, repaint: repaint, view: function () { return VIEW; }, setView: setView, oneLine: oneLine, closeAll: closeAll, done: done };
 })();

@@ -59,5 +59,6 @@
  "<b style=\"font-size:17px\">부모님</b><span class=\"sub\">안부 · 병원 · 혈압 기록</span>": "<b style=\"font-size:17px\">Parents</b><span class=\"sub\">Check-ins · doctor visits · blood pressure</span>",
  "<b style=\"font-size:16px\">케어센터 전용관</b><span class=\"sub\">준비 중 · 전문 케어센터 등록은 팀에 문의</span>": "<b style=\"font-size:16px\">Care Center Hub</b><span class=\"sub\">Coming soon · contact the team to register a care center</span>",
  "<b style=\"font-size:17px\">부모님</b><span class=\"sub\">복약 · 혈압 · 혈당 · 방문 기록</span>": "<b style=\"font-size:17px\">Parents</b><span class=\"sub\">Medication · BP · blood sugar · visits</span>",
- "<section class=\"cc-hero\"><span class=\"cc-badge\">준비 중</span><h1>케어센터 전용관</h1><p>아이 · 반려동물 · 어르신을 돌보는 전문 케어센터가 보호자와 기록을 나누는 공간입니다.</p></section>": "<section class=\"cc-hero\"><span class=\"cc-badge\">Coming soon</span><h1>Care Center Hub</h1><p>A space where professional care centers for children, pets, and seniors share records with families.</p></section>"
+ "<section class=\"cc-hero\"><span class=\"cc-badge\">준비 중</span><h1>케어센터 전용관</h1><p>아이 · 반려동물 · 어르신을 돌보는 전문 케어센터가 보호자와 기록을 나누는 공간입니다.</p></section>": "<section class=\"cc-hero\"><span class=\"cc-badge\">Coming soon</span><h1>Care Center Hub</h1><p>A space where professional care centers for children, pets, and seniors share records with families.</p></section>",
+ "<b style=\"font-size:17px\">어르신</b><span class=\"sub\">복약 · 혈압 · 혈당 · 방문 기록</span>": "<b style=\"font-size:17px\">Seniors</b><span class=\"sub\">Medication · blood pressure · blood sugar · visit logs</span>"
 }

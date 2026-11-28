@@ -38,8 +38,11 @@
   function mine(p) { return p && (!p.own || p.own === UID() || p.mode === 'edit'); }
   function payload() {
     var d = meta();
-    return { v: 1, ps: d.ppl.filter(mine).map(function (p) { var c = Object.assign({}, p); delete c.mode; delete c.ownName; return c; }),
-      ev: d.ev.filter(function (e) { return mine(pBy(e.p)); }), del: d.del, delp: d.delp };
+    var ps = d.ppl.filter(mine).map(function (p) { var c = Object.assign({}, p); delete c.mode; delete c.ownName; return c; }), ev = d.ev.filter(function (e) { return mine(pBy(e.p)); });
+    /* 특별한 돌봄(2026-11-28)은 시행일(DS_SC.FROM) 뒤 · 따로 동의한 분만 계정에 — 그 전에는 칸 · 기록을 빼고 보냄 */
+    var scOk = !!(d.sync && d.sync.sc), st = window.DS_SC ? DS_SC.strip(ps, ev, scOk) : { ppl: ps.map(function (p) { var q = Object.assign({}, p); delete q.sc; return q; }), ev: ev.filter(function (e) { return e.type !== 'sc'; }) };
+    if (window.DS_SPLIT) st.ev = DS_SPLIT.strip(st.ev, !!(window.DS_SC && DS_SC.open()));   /* 진료비 나누기(나눈 사람 호칭 · 몫)는 처리방침 예고 30일 뒤(DS_SC.FROM)부터 계정에 */
+    var out = { v: 1, ps: st.ppl, ev: st.ev, del: d.del, delp: d.delp }; if (scOk && window.DS_SC && DS_SC.open()) out.scc = d.sync.sc; return out;
   }
   function mergeIn(pl, who, may, mt) {
     if (!pl || typeof pl !== 'object') return 0;
@@ -101,7 +104,8 @@
     if (!open()) return '<span class="bb-note" style="padding:0 4px" data-ds-new="2026-11-27">어르신 기록은 이 기기에만 저장되며 서버로 보내지 않습니다. 2026년 12월 28일부터는 따로 동의하시면 계정에 저장해 가족과 함께 보실 수 있습니다.</span>';
     if (!on()) return '<div class="card" style="gap:8px" data-ds-new="' + SYNC_FROM + '"><b style="font-size:15px">계정 저장 · 가족과 함께 쓰기 (선택)</b><span class="sub">켜면 다른 기기에서도 보고, 연결한 가족과 함께 기록할 수 있습니다. 켜지 않아도 지금처럼 이 기기에서 쓰실 수 있습니다.</span><button type="button" class="btn sp" data-snsync="on">자세히 보고 켜기</button></div>';
     setTimeout(shareLoad, 0);
-    return '<div class="card" style="gap:8px"><b style="font-size:15px">계정 저장 켜짐</b><span class="sub">' + esc(SY.err || '이 기기와 계정에 함께 저장됩니다.') + '</span><div id="snShare"><span class="sub">함께 쓰는 사람을 불러오는 중입니다</span></div><button type="button" class="btn ghost" data-snsync="off" style="color:var(--u-err,#B5473A)">계정 저장 끄기 (계정의 어르신 기록을 지웁니다 · 이 기기의 기록은 그대로)</button></div>';
+    var scBox = window.DS_SC && DS_SC.open() && !(meta().sync && meta().sync.sc) && (meta().ppl || []).some(function (p) { return DS_SC.on(p.sc); }) ? '<div class="card" style="gap:8px" data-ds-new="2026-12-29"><b style="font-size:15px">특별한 돌봄 기록도 함께 저장 (선택)</b><span class="sub">행동 · 발작 · 교대 인계 같은 특별한 돌봄 기록은 따로 동의하신 뒤에만 계정에 저장하고 가족과 함께 봅니다.</span><button type="button" class="btn sp" data-snsync="sc">자세히 보고 켜기</button></div>' : '';
+    return scBox + '<div class="card" style="gap:8px"><b style="font-size:15px">계정 저장 켜짐</b><span class="sub">' + esc(SY.err || '이 기기와 계정에 함께 저장됩니다.') + '</span><div id="snShare"><span class="sub">함께 쓰는 사람을 불러오는 중입니다</span></div><button type="button" class="btn ghost" data-snsync="off" style="color:var(--u-err,#B5473A)">계정 저장 끄기 (계정의 어르신 기록을 지웁니다 · 이 기기의 기록은 그대로)</button></div>';
   }
   function consent() {
     var ck = function (id, title, body) { return '<label class="ck" style="align-items:flex-start;gap:10px"><input type="checkbox" id="' + id + '" style="margin-top:4px"><span style="display:flex;flex-direction:column;gap:4px"><b style="font-size:14.5px">' + title + '</b><span class="sub" style="font-size:13px;line-height:1.6">' + body + '</span></span></label>'; };
@@ -110,6 +114,19 @@
       + ck('snC2', '[필수] 건강에 관한 정보(민감정보) 처리 동의', '저장하는 정보: 복약 기록, 병원 일정(병원 · 진료과 · 진료비), 혈압 · 맥박 · 혈당 · 체중. 목적과 보유 기간은 위와 같으며, 광고 · 분석 · AI 학습에 쓰지 않고 운영자도 관리 화면에서 열어 볼 수 없습니다. 동의를 거부할 수 있습니다.')
       + ck('snC3', '[필수] 어르신께 알림', '어르신께 기록을 계정에 저장하고 가족과 함께 본다는 것을 알려 드렸고, 어르신이 동의하셨습니다.')
       + '<button type="button" class="btn sp" data-snsync="go">동의하고 켜기</button>');
+  }
+  /* 특별한 돌봄 기록 저장 동의(2026-11-28 · 시행 DS_SC.FROM) — 처리방침 「3-4」 특별한 돌봄 줄 */
+  function scConsent() {
+    H().sheet('특별한 돌봄 기록 저장', '<span class="sub">특별한 돌봄 기록은 건강 · 장애에 관한 정보일 수 있어 따로 동의를 받습니다. 동의하지 않아도 이 기기에서 지금처럼 쓰실 수 있고, 다른 어르신 기록의 계정 저장도 그대로입니다. 자세한 내용은 <a class="lnk" href="/policies/privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a> 「3-4」에 있습니다.</span>'
+      + '<label class="ck" style="align-items:flex-start;gap:10px"><input type="checkbox" id="scC1" style="margin-top:4px"><span style="display:flex;flex-direction:column;gap:4px"><b style="font-size:14.5px">[선택] 특별한 돌봄 기록(민감정보) 저장 · 함께 쓰기 동의</b><span class="sub" style="font-size:13px;line-height:1.6">저장하는 정보: 특별한 돌봄을 켰는지, 고른 살필 것과 직접 추가한 이름, 행동 · 발작 · 교대 인계 · 재활 · 치료 · 보조기기 · 의사소통 · 식사 도움 · 직접 추가한 기록. 목적: 계정에 저장해 여러 기기와 함께 쓰는 가족이 보기. 보유 기간: 이 동의를 끄거나 계정 저장을 끄거나 회원 탈퇴할 때까지. 광고 · 분석 · AI 학습에 쓰지 않습니다. 동의를 거부할 수 있습니다.</span></span></label>'
+      + '<label class="ck" style="align-items:flex-start;gap:10px"><input type="checkbox" id="scC2" style="margin-top:4px"><span style="display:flex;flex-direction:column;gap:4px"><b style="font-size:14.5px">[선택] 당사자께 알림</b><span class="sub" style="font-size:13px;line-height:1.6">기록하는 분(당사자)께 특별한 돌봄 기록을 계정에 저장하고 함께 본다는 것을 알려 드렸습니다.</span></span></label>'
+      + '<button type="button" class="btn sp" data-snsync="scgo">동의하고 켜기</button>');
+  }
+  function scEnable() {
+    var a = document.getElementById('scC1'), b = document.getElementById('scC2');
+    if (!(a && a.checked && b && b.checked)) return toast('두 가지 모두 동의해 주셔야 켤 수 있습니다');
+    if (!(window.DS_SC && DS_SC.open())) return toast('아직 켤 수 없습니다');
+    meta().sync.sc = { at: new Date().toISOString(), v: 'sc-2026-12-29' }; H().close(); H().commit(); toast('켰습니다. 특별한 돌봄 기록도 계정에 저장됩니다');
   }
   async function enable(btn) {
     var g = function (id) { var el = document.getElementById(id); return el && el.checked; };
@@ -154,6 +171,8 @@
     if (b.hasAttribute('data-snshm')) return shareSet(b);
     var v = b.getAttribute('data-snsync');
     if (v === 'on') return consent();
+    if (v === 'sc') return scConsent();
+    if (v === 'scgo') return scEnable();
     if (v === 'go') return enable(b);
     if (v === 'off') { if (b.getAttribute('data-arm') !== '1') { b.setAttribute('data-arm', '1'); b.textContent = '한 번 더 누르면 끕니다'; return; } return disable(); }
   }, true);

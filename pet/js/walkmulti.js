@@ -112,9 +112,10 @@
   function liveHtml() {
     var ps = pets(); if (ps.length < 2 || !S.walkActive) return '';
     var on = S.walkActive.petIds && S.walkActive.petIds.length ? S.walkActive.petIds : defaults();
-    return '<div class="wm-checks" style="margin-top:8px">' + ps.map(function (p) {
+    /* 산책 중 카드에서는 「함께 걷는 아이」 제목 + 고르기만(2026-11-28 대표 「이게 머여?」 — 긴 안내는 산책 시작 창에만) */
+    return '<div class="wm-live"><span class="wm-lh">함께 걷는 아이</span><div class="wm-checks">' + ps.map(function (p) {
       return '<label class="wm-chk"><input type="checkbox" data-wmlive value="' + esc2(p.id) + '"' + (on.indexOf(p.id) >= 0 ? ' checked' : '') + '><span>' + esc2(p.name || '이름 없음') + '</span></label>';
-    }).join('') + '</div>' + hint();
+    }).join('') + '</div></div>';
   }
   document.addEventListener('change', function (e) {
     if (!(e.target && e.target.hasAttribute && e.target.hasAttribute('data-wmlive')) || !S.walkActive) return;

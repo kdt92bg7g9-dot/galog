@@ -960,5 +960,12 @@
  "먹고 자기": "Feeding · Sleep",
  "성장 · 추억": "Growth · Memories",
  "돌봄 · 어르신": "Care · Senior",
- "어르신": "Senior"
+ "어르신": "Senior",
+ "특": "S",
+ "잠시 뒤 다시 시도해 주시길 바랍니다": "Please try again in a moment",
+ "특별한 돌봄 기록 저장": "Save special care records",
+ "두 가지 모두 동의해 주셔야 켤 수 있습니다": "Please agree to both to turn this on",
+ "아직 켤 수 없습니다": "This cannot be turned on yet",
+ "켰습니다. 특별한 돌봄 기록도 계정에 저장됩니다": "Turned on. Special care records are now saved to your account too",
+ "-:특별한 돌봄 — 판단 · 신호 없이 기록 · 목록만": "-:special care — records and lists only, no judgments or signals"
 }

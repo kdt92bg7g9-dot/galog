@@ -6,7 +6,7 @@
 (function () {
   if (!window.DS_SIGNALS) return;
   /* COVER: 육아 기록 종류(baby/app.js TYPES)를 어디에 쓰는지 — 새 종류를 더하면 여기에도 넣어야 scripts/check-signals.js 를 통과합니다(대표 지시 「기능이 추가돼도 분석에 자동으로」). '-:이유' 는 지금 쓰지 않는 까닭 */
-  var COVER = { breast: '수유 흐름(횟수)', bottle: '분유 양 흐름', pump: '-:엄마 유축 양 — 아기 흐름에 섞지 않음', solid: '수유 흐름(횟수)', diaper: '기저귀 흐름', sleep: '잠 흐름', temp: '열 기록', med: '-:약의 양 · 간격은 말하지 않음', clinic: '병원 기록 단추(이어 하기)',
+  var COVER = { sc: '-:특별한 돌봄 — 판단 · 신호 없이 기록 · 목록만', breast: '수유 흐름(횟수)', bottle: '분유 양 흐름', pump: '-:엄마 유축 양 — 아기 흐름에 섞지 않음', solid: '수유 흐름(횟수)', diaper: '기저귀 흐름', sleep: '잠 흐름', temp: '열 기록', med: '-:약의 양 · 간격은 말하지 않음', clinic: '병원 기록 단추(이어 하기)',
     vax: '-:접종 일정은 계산하지 않음(예방접종도우미 안내)', grow: '-:성장은 영유아 건강검진에서', diary: '-:일기 글은 읽지 않음', body: '엄마 몸 상태 · 증상', kick: '-:태동 세기는 대표 지시로 뺌', visit: '다음 진료일',
     bump: '-:사진', scan: '-:사진', contr: '-:진통 재기는 대표 지시로 뺌', mom: '엄마 몸 상태 · 증상 · 우울함' };
   window.DS_BABY_COVER = COVER;

@@ -7698,5 +7698,10 @@
  " 투약": " medication",
  "누르면 투약 완료로 체크": "Tap to mark as given",
  "무른 변 있음": "Loose stool recorded",
- " · 소변 ": " · Urine "
+ " · 소변 ": " · Urine ",
+ " 아이에게 집중하시길 바랍니다.": " focus on your pet.",
+ " 이 화면을 켜 두시길 바랍니다.": " keep this screen on.",
+ "화면을 꺼도 코스는 이어서 기록됩니다.": "The route keeps recording even with the screen off.",
+ "다른 앱으로 옮기면 그동안의 코스는 빠집니다.": "If you switch apps, the route during that time is not recorded.",
+ "<div class=\"wm-live\"><span class=\"wm-lh\">함께 걷는 아이</span><div class=\"wm-checks\">": "<div class=\"wm-live\"><span class=\"wm-lh\">Walking together</span><div class=\"wm-checks\">"
 }

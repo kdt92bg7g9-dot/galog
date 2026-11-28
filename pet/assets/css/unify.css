@@ -273,3 +273,12 @@ html .mi-bowl .bw{fill:color-mix(in srgb,var(--u-acc,#A8432F) 55%,transparent)}
 /* 상세 화면의 한 줄 수치(오늘 마신 합계 등): 숫자를 또렷하게 */
 .statline .v{font-size:15px;font-weight:800;color:var(--u-ink,#1A1A1D)}.statline .k{color:var(--u-mid,#6B6B6E)}
 .vz-care .tag.a{background:color-mix(in srgb,var(--u-warn,#8A5F10) 18%,var(--u-surf,#fff));color:var(--u-ink,#1A1A1D);border-color:color-mix(in srgb,var(--u-warn,#8A5F10) 50%,transparent)}
+
+/* 산책 중 카드(2026-11-28 대표 「이게 머여?」): 위에서 아래로 한 줄씩 — 시계 · 거리 · 안내 · 바로 기록 · 함께 걷는 아이 · 종료(꽉 채운 서비스 색) · 취소 */
+.walk-timer.run{flex-direction:column;align-items:stretch;gap:14px}
+.walk-timer.run>div:first-child{width:100%;min-width:0}
+.walk-timer.run .walk-ctl{margin-left:0;width:100%;min-width:0;gap:4px}
+.walk-timer.run .walk-main{width:100%;min-height:56px;border-radius:16px;border:0;background:var(--u-acc,#A8432F);color:var(--u-on,#FFFDF8);font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px}
+.walk-timer.run .walk-cancel{align-self:center;font-size:13px;color:var(--u-mid,#685F56)}
+.wm-live{margin-top:14px;display:flex;flex-direction:column;gap:8px}.wm-lh{font-size:13px;font-weight:700;color:var(--u-mid,#685F56)}
+.wm-live .wm-checks{display:flex;flex-wrap:wrap;gap:8px;margin:0}

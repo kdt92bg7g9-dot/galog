@@ -1458,14 +1458,13 @@ def langfl(pg):
     c2.close()
 
 def stores(pg):
-    # 앱 장터 단추(2026-11-27 대표 「주소 나오면 바로 적용 · 지금은 출시 예정」): galog-stores.js 비었으면 출시 예정, 넣으면 링크
+    # 앱 장터 단추(2026-11-27 출시 · 2026-11-28 새 소개 화면): App Store 단추 두 곳(첫 화면 · 맨 아래) — Google Play 는 공개 글에 쓰지 않음
     S = 'stores'
     pg.goto('https://galog.kr/welcome.html', wait_until='commit'); pg.wait_for_timeout(2500)
-    ok(S, '두 단추 · App Store 는 실제 주소(2026-11-27 출시) · Google Play 는 출시 예정', pg.evaluate("() => { var a = document.querySelectorAll('[data-store]'), i = document.querySelector('[data-store=ios]'), g = document.querySelector('[data-store=android]'); return a.length === 2 && /^https:\\/\\/apps\\.apple\\.com\\/kr\\/app\\/.*id6838152404$/.test(i.getAttribute('href') || '') && i.querySelector('.st-soon').hidden && !g.getAttribute('href') && !g.querySelector('.st-soon').hidden; }"))
+    ok(S, 'App Store 단추 두 곳 · 실제 주소 · Google Play 없음', pg.evaluate("() => { var a = [...document.querySelectorAll('[data-store]')]; return a.length === 2 && a.every(x => x.getAttribute('data-store') === 'ios' && /^https:\\/\\/apps\\.apple\\.com\\//.test(x.getAttribute('href'))) && !/Google Play/.test(document.body.textContent); }"))
     pg.evaluate("() => { GALOG_STORE.ios = 'https://apps.apple.com/kr/app/id000'; GALOG_STORE_PAINT(); }")
-    pg.wait_for_timeout(600)
-    pg.locator('.stores').scroll_into_view_if_needed(); pg.wait_for_timeout(1500); pg.evaluate("() => document.querySelectorAll('.rv').forEach(e => e.classList.add('on-v'))"); pg.wait_for_timeout(900); pg.screenshot(path='/tmp/stores.png')
-    ok(S, '주소를 넣으면 링크 · 출시 예정 사라짐', pg.evaluate("() => { var a = document.querySelector('[data-store=ios]'); return a.getAttribute('href') === 'https://apps.apple.com/kr/app/id000' && a.querySelector('.st-soon').hidden; }"))
+    pg.wait_for_timeout(300)
+    ok(S, '주소를 바꾸면 두 단추 모두 바뀜', pg.evaluate("() => [...document.querySelectorAll('[data-store=ios]')].every(a => a.getAttribute('href') === 'https://apps.apple.com/kr/app/id000')"))
 
 def famhall(pg):
     # 가족관(2026-11-27 대표): 만들기(동의) → 초대 → 글 · 사진 · 분류 → 말풍선 → 수정 → 지우기 두 번
@@ -1834,7 +1833,107 @@ def gs_first(pg):
     pg.evaluate("() => document.querySelector('[data-gs-fgo]').click()"); pg.wait_for_timeout(4000)
     ok(S, '다음 → 첫 대상 등록 화면', pg.evaluate("() => /\\/senior\\//.test(location.pathname)"))
 
-RUN = {'gs_main': gs_main, 'gs_first': gs_first, 'notes': notes, 'who': who, 'qacard': qacard, 'lastval': lastval, 'voice': voice, 'shots': shots, 'conds': conds, 'famhall': famhall, 'stores': stores, 'langfl': langfl, 'homeprof': homeprof, 'pickbar': pickbar, 'ledger': ledger, 'senior': senior, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'ledger_thing': ledger_thing, 'ledger_recall': ledger_recall, 'care_next': care_next, 'baby_last': baby_last, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'pet_gpsask': pet_gpsask, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget, 'devcal': devcal, 'family': family, 'baby_std': baby_std, 'care_first': care_first, 'care_pick': care_pick, 'parent': parent, 'parent_sync': parent_sync, 'care_center': care_center, 'livebar': livebar}
+def senior_sc(pg):
+    """특별한 돌봄(2026-11-28): 프로필에서 켜기 · 살필 것 · 직접 추가 → 기록 단추 → 저장 · 수정 · 삭제 두 번 → 한 줄 기록 → 서버로 보낼 사본에서 빠짐"""
+    S = 'senior_sc'
+    pg.goto('https://galog.kr/senior/', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
+    q = lambda js: pg.evaluate(js)
+    if q("!!document.querySelector('#view [data-newp]')"):
+        pg.click('#view [data-newp]'); pg.wait_for_timeout(300); pg.fill('#pName', '(예시) 어머니'); pg.click('[data-psave]'); pg.wait_for_timeout(800)
+    q("() => { var b = document.querySelector('[data-editp]'); if (b) b.click(); }"); pg.wait_for_timeout(400)
+    ok(S, '프로필 창에 특별한 돌봄 칸', q("() => !!document.getElementById('scOn') && document.getElementById('scMore').hidden"))
+    q("() => { var c = document.getElementById('scOn'); c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); }"); pg.wait_for_timeout(200)
+    ok(S, '켜면 살필 것이 보임', q("() => !document.getElementById('scMore').hidden && document.querySelectorAll('#scChips .on').length === 3"))
+    pg.fill('#scNew', '피부 살피기'); q("() => document.querySelector('[data-sc-add]').click()"); pg.wait_for_timeout(200)
+    ok(S, '직접 추가 → 고른 칩으로', q("() => [...document.querySelectorAll('#scChips .on')].some(b => /피부 살피기/.test(b.textContent))"))
+    q("() => document.querySelector('[data-psave]').click()"); pg.wait_for_timeout(700)
+    ok(S, '저장 뒤 프로필에 남음', q("() => { var d = DS_SENIOR_HOOK.D(), p = d.ppl.find(x => x.id === d.cur) || d.ppl[0]; return p.sc && p.sc.on && p.sc.items.length === 4 && p.sc.custom.length === 1; }"))
+    q("() => document.querySelector('#tabs [data-tab=\"dash\"]').click()"); pg.wait_for_timeout(400)
+    ok(S, '기록 단추 생김(행동 · 발작 · 직접 추가)', q("() => !!document.querySelector('[data-q=\"sc:act\"]') && [...document.querySelectorAll('[data-q^=\"sc:x:\"]')].length >= 1"))
+    rows = lambda: q("() => DS_SENIOR_HOOK.D().ev.filter(e => e.type === 'sc').length")
+    r0 = rows()
+    q("() => document.querySelector('[data-q=\"sc:act\"]').click()"); pg.wait_for_timeout(400)
+    ok(S, '기록 창 제목 · 칸', q("() => /행동 · 발작 기록/.test(document.querySelector('#sheet').textContent) && !!document.getElementById('scMin')"))
+    q("() => document.querySelector('[data-sc-plus=\"5\"]').click()"); q("() => document.querySelector('[data-seg=\"scSub\"] [data-v=\"발작\"]').click()")
+    ok(S, '+5분 단추', q("() => document.getElementById('scMin').value === '5'"))
+    q("() => document.querySelector('#sheet [data-save]').click()"); pg.wait_for_timeout(600)
+    ok(S, '저장 → 1건 늘어남', rows() == r0 + 1, '%s→%s' % (r0, rows()))
+    q("() => document.querySelector('#tabs [data-tab=\"manage\"]').click()"); pg.wait_for_timeout(400)
+    ok(S, '기록 목록에 「행동 · 발작」 줄', q("() => [...document.querySelectorAll('#view [data-ev]')].some(b => /행동 · 발작/.test(b.textContent) && /발작 · 5분/.test(b.textContent))"))
+    q("() => [...document.querySelectorAll('#view [data-ev]')].find(b => /행동 · 발작/.test(b.textContent)).click()"); pg.wait_for_timeout(400)
+    pg.fill('#scMin', '7'); q("() => document.querySelector('#sheet [data-save]').click()"); pg.wait_for_timeout(500)
+    ok(S, '수정 뒤 값 바뀜 · 수 그대로', rows() == r0 + 1 and q("() => DS_SENIOR_HOOK.D().ev.some(e => e.type === 'sc' && e.mins === 7)"))
+    q("() => [...document.querySelectorAll('#view [data-ev]')].find(b => /행동 · 발작/.test(b.textContent)).click()"); pg.wait_for_timeout(400)
+    q("() => document.querySelector('#sheet [data-del]').click()"); pg.wait_for_timeout(300)
+    ok(S, '삭제는 한 번 눌러서는 안 지움', rows() == r0 + 1)
+    q("() => document.querySelector('#sheet [data-del]').click()"); pg.wait_for_timeout(600)
+    ok(S, '두 번 누르면 삭제', rows() == r0)
+    q("() => document.querySelector('#tabs [data-tab=\"dash\"]').click()"); pg.wait_for_timeout(400)
+    pg.fill('#ds-qa-in', '오후 발작 3분'); q("() => document.getElementById('ds-qa').dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }))"); pg.wait_for_timeout(500)
+    ok(S, '한 줄 기록 → 칸 채운 창(저장은 이용자)', q("() => /행동 · 발작 기록/.test(document.querySelector('#sheet').textContent) && document.getElementById('scMin').value === '3' && !!document.querySelector('[data-seg=\"scSub\"] [data-v=\"발작\"].on')") and rows() == r0)
+    q("() => document.querySelector('#sheet [data-close]').click()")
+    ok(S, '서버로 보낼 사본에서 빠짐(시행일 전 · 동의 전)', q("() => { var d = DS_SENIOR_HOOK.D(), st = DS_SC.strip(d.ppl, d.ev.concat([{ type: 'sc', k: 'act' }]), false); return !st.ppl.some(p => p.sc) && !st.ev.some(e => e.type === 'sc'); }"))
+
+def baby_sc(pg):
+    """특별한 돌봄 · 육아(2026-11-28): 기록장 정보에서 켜기 → 기록 단추 → 저장 · 수정 · 삭제 → 서버로 보낼 사본에서 빠짐"""
+    S = 'baby_sc'
+    pg.goto('https://galog.kr/baby/', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
+    q = lambda js: pg.evaluate(js)
+    if q("!!document.querySelector('[data-newkid=baby]')"):
+        pg.click('[data-newkid=baby]'); pg.wait_for_timeout(300); pg.fill('#fName', '(예시) 콩이'); pg.fill('#fBirth', '2026-08-01'); pg.click('[data-savekid]'); pg.wait_for_timeout(900)
+    q("() => { var b = document.querySelector('[data-editkid]'); if (b) b.click(); }"); pg.wait_for_timeout(500)
+    ok(S, '기록장 정보 창에 특별한 돌봄 칸', q("() => !!document.getElementById('scOn')"))
+    q("() => { var c = document.getElementById('scOn'); c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); }"); pg.wait_for_timeout(200)
+    pg.fill('#scNew', '감각 살피기'); q("() => document.querySelector('[data-sc-add]').click()"); pg.wait_for_timeout(200)
+    q("() => document.querySelector('[data-savekid]').click()"); pg.wait_for_timeout(900)
+    ok(S, '저장 뒤 기록장에 남음', q("() => { var s = DS_BABY.sc(); return !!(s && s.on && s.items.length === 4 && s.custom.length === 1); }"))
+    r0 = q("() => DS_BABY.scEv()")
+    q("() => { var b = document.querySelector('[data-q=\"sc:hand\"]'); if (b) b.click(); }"); pg.wait_for_timeout(500)
+    ok(S, '교대 인계 기록 창', q("() => /교대 인계 기록/.test(document.querySelector('#sheet').textContent) && !!document.getElementById('scText')"))
+    pg.fill('#scText', '낮잠 1시간 잤고 점심은 절반 먹었습니다.'); q("() => document.querySelector('#sheet [data-save]').click()"); pg.wait_for_timeout(800)
+    ok(S, '저장 → 1건', q("() => DS_BABY.scEv()") == r0 + 1)
+    q("() => { var t = document.querySelector('#tabs [data-tab=\"manage\"]'); t && t.click(); }"); pg.wait_for_timeout(700)
+    ok(S, '목록에 「교대 인계」 줄', q("() => [...document.querySelectorAll('[data-ev]')].some(b => /교대 인계/.test(b.textContent))"), q("() => [...document.querySelectorAll('[data-ev]')].map(b => b.textContent.slice(0,30)).join('|')"))
+    q("() => [...document.querySelectorAll('[data-ev]')].find(b => /교대 인계/.test(b.textContent)).click()"); pg.wait_for_timeout(500)
+    pg.fill('#scText', '낮잠 2시간'); q("() => document.querySelector('#sheet [data-save]').click()"); pg.wait_for_timeout(700)
+    ok(S, '수정 뒤 수 그대로', q("() => DS_BABY.scEv()") == r0 + 1 and q("() => [...document.querySelectorAll('[data-ev]')].some(b => /낮잠 2시간/.test(b.textContent))"))
+    q("() => [...document.querySelectorAll('[data-ev]')].find(b => /교대 인계/.test(b.textContent)).click()"); pg.wait_for_timeout(500)
+    q("() => document.querySelector('#sheet [data-del]').click()"); pg.wait_for_timeout(300); q("() => { var d = document.querySelector('#sheet [data-del]'); d && d.click(); }"); pg.wait_for_timeout(700)
+    ok(S, '삭제', q("() => DS_BABY.scEv()") == r0)
+    ok(S, '서버로 보낼 사본에서 빠짐(시행일 전)', q("() => { var p = DS_BABY.payload(); return !p.kids.some(k => k.sc) && !p.ev.some(e => e.type === 'sc'); }"))
+
+def senior_split(pg):
+    """진료비 함께 나누기(2026-11-28): 병원 일정 진료비 → 가족과 나누기(똑같이 · 낸 몫) → 목록 · 통계 카드 → 합계 다르면 막음 → 서버 사본에서 빠짐"""
+    S = 'senior_split'
+    pg.goto('https://galog.kr/senior/', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
+    q = lambda js: pg.evaluate(js)
+    if q("!!document.querySelector('#view [data-newp]')"):
+        pg.click('#view [data-newp]'); pg.wait_for_timeout(300); pg.fill('#pName', '(예시) 어머니'); pg.click('[data-psave]'); pg.wait_for_timeout(800)
+    q("() => { var b = document.querySelector('[data-q=\"clinic\"]'); b && b.click(); }"); pg.wait_for_timeout(400)
+    ok(S, '병원 일정 창에 「가족과 나누기」', q("() => !!document.getElementById('spOn') && document.getElementById('spMore').hidden"))
+    pg.fill('#fPlace', '(예시) 동네 내과'); pg.fill('#fCost', '420000')
+    q("() => { var c = document.getElementById('spOn'); c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); }"); pg.wait_for_timeout(200)
+    q("() => document.querySelector('[data-sp-add]').click()"); pg.wait_for_timeout(100)
+    q("() => { var n = document.querySelectorAll('#spRows .ds-sp-n'); n[1].value = '(예시) 동생'; n[2].value = '(예시) 언니'; }")
+    q("() => document.querySelector('[data-sp-even]').click()"); pg.wait_for_timeout(100)
+    ok(S, '똑같이 나누기 → 140,000 × 3', q("() => [...document.querySelectorAll('#spRows .ds-sp-a')].map(i => i.value).join('|') === '140,000|140,000|140,000'"))
+    q("() => { var a = document.querySelectorAll('#spRows .ds-sp-a'); a[2].value = '100,000'; }")
+    q("() => document.querySelector('#sheet [data-save]').click()"); pg.wait_for_timeout(400)
+    ok(S, '합계가 진료비와 다르면 저장 안 함', q("() => !!document.getElementById('spOn')"))
+    q("() => document.querySelector('[data-sp-even]').click()"); q("() => { var c = document.querySelectorAll('#spRows .ds-sp-p input'); c[1].checked = true; }")
+    q("() => document.querySelector('#sheet [data-save]').click()"); pg.wait_for_timeout(700)
+    ok(S, '저장 → 나눈 몫 남음', q("() => DS_SENIOR_HOOK.D().ev.some(e => e.type === 'clinic' && e.split && e.split.ppl.length === 3 && e.split.ppl.filter(p => p.paid).length === 2)"))
+    q("() => document.querySelector('#tabs [data-tab=\"report\"]').click()"); pg.wait_for_timeout(600)
+    ok(S, '통계 「진료비 · 3명이 나눔」 카드', q("() => { var c = document.querySelector('.ds-spc'); return !!c && /₩420,000/.test(c.textContent) && /남은 몫 ₩140,000/.test(c.textContent) && /최근 3개월/.test(c.textContent); }"))
+    q("() => document.querySelector('#tabs [data-tab=\"manage\"]').click()"); pg.wait_for_timeout(400)
+    ok(S, '목록 줄에 「3명이 나눔」', q("() => [...document.querySelectorAll('#view [data-ev]')].some(b => /3명이 나눔/.test(b.textContent))"))
+    q("() => [...document.querySelectorAll('#view [data-ev]')].find(b => /3명이 나눔/.test(b.textContent)).click()"); pg.wait_for_timeout(400)
+    ok(S, '다시 열면 몫 그대로', q("() => document.getElementById('spOn').checked && document.querySelectorAll('#spRows .ds-sp-r').length === 3"))
+    q("() => { var c = document.querySelectorAll('#spRows .ds-sp-p input'); c[2].checked = true; }"); q("() => document.querySelector('#sheet [data-save]').click()"); pg.wait_for_timeout(600)
+    ok(S, '모두 냄으로 수정', q("() => DS_SENIOR_HOOK.D().ev.some(e => e.split && e.split.ppl.every(p => p.paid))"))
+    ok(S, '서버 사본에서 빠짐(시행일 전)', q("() => !DS_SPLIT.strip(DS_SENIOR_HOOK.D().ev, false).some(e => e.split)"))
+
+RUN = {'gs_main': gs_main, 'gs_first': gs_first, 'notes': notes, 'who': who, 'qacard': qacard, 'lastval': lastval, 'voice': voice, 'shots': shots, 'conds': conds, 'famhall': famhall, 'stores': stores, 'langfl': langfl, 'homeprof': homeprof, 'pickbar': pickbar, 'ledger': ledger, 'senior': senior, 'senior_sc': senior_sc, 'baby_sc': baby_sc, 'senior_split': senior_split, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'ledger_thing': ledger_thing, 'ledger_recall': ledger_recall, 'care_next': care_next, 'baby_last': baby_last, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'pet_gpsask': pet_gpsask, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget, 'devcal': devcal, 'family': family, 'baby_std': baby_std, 'care_first': care_first, 'care_pick': care_pick, 'parent': parent, 'parent_sync': parent_sync, 'care_center': care_center, 'livebar': livebar}
 
 GS_OFF = "\ntry { localStorage.setItem('ds.gs.off', '1'); } catch (e) {}"   # 예전 단계는 새 틀(galog-shell.js)을 끄고 기능 · 저장만 봄 — 새 틀은 gs_* 단계가 봄
 FX_INIT = "\ntry { localStorage.setItem('ds.fx.v1', JSON.stringify({ cur: 'CHF', skip: 1 })); localStorage.setItem('ds.fx.rates.v1', JSON.stringify({ krw: { CHF: 1600 }, date: '2026-11-24', at: Date.now() })); } catch (e) {}"

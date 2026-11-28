@@ -59,13 +59,14 @@
       case 'meal': return [e.when, e.amt].filter(Boolean).join(' · ');
       case 'sleep': return e.h ? e.h + '시간' : '';
       case 'visit': return [e.mins ? e.mins + '분' : '', (e.acts || []).join(', ')].filter(Boolean).join(' · ');
+      case 'sc': return window.DS_SC ? DS_SC.short(e) : '';
     }
     return '';
   }
   function gsPub() {
     try {
       if (!window.GS || !GS.pub) return;
-      var T0 = new Date(TODAY + 'T00:00:00').getTime(), GR0 = { med: 'h', bp: 'h', sugar: 'h', weight: 'h', meal: 'l', sleep: 'l', note: 'l', clinic: 'c', visit: 'c' };
+      var T0 = new Date(TODAY + 'T00:00:00').getTime(), GR0 = { med: 'h', bp: 'h', sugar: 'h', weight: 'h', meal: 'l', sleep: 'l', note: 'l', clinic: 'c', visit: 'c', sc: 's' };
       GS.keep('senior', D.ppl.map(function (p) { return p.id; }));
       D.ppl.forEach(function (p) {
         var E = D.ev.filter(function (e) { return e.p === p.id; }).sort(function (a, b) { return b.t - a.t; }), td = E.filter(function (e) { return e.t >= T0 && e.t < T0 + 864e5; });
@@ -77,8 +78,8 @@
           tiles: [{ l: '복약', v: L.length ? L.filter(function (x) { return x.ev; }).length + '/' + L.length : '—', s: L.length ? '오늘' : '약 등록 전', q: 'med' }, { l: '혈압', v: bp ? bp.sys + '/' + bp.dia : '—', s: bp ? ago(bp.t) : '', q: 'bp' }, { l: '식사', v: ml.length + '회', s: ml[0] ? [ml[0].when, ml[0].amt].filter(Boolean).join(' · ') : '', q: 'meal' }, { l: '방문', v: vs ? ago(vs.t) : '—', s: vs && vs.mins ? vs.mins + '분' : '', q: 'visit' }],
           chk: L.filter(function (x) { return !x.ev; }).slice(0, 2).map(function (x) { return { l: (x.slot || '시각 없음') + ' 복약', s: '누르면 드심으로 체크', a: 'data-mck="' + esc(x.m.id) + '|' + esc(x.slot) + '"' }; }),
           next: nx ? { d: dk(new Date(nx.t)), t: nx.dept || '병원 일정' } : null,
-          groups: [['h', '복약 · 건강 수치'], ['l', '생활'], ['c', '병원 · 방문']],
-          feed: E.filter(function (e) { return e.t >= Date.now() - 31 * 864e5 && e.t <= T0 + 864e5 && TYPES[e.type]; }).slice(0, 160).map(function (e) { return { t: e.t, l: TYPES[e.type][0].replace(' · 돌봄 일지', ''), v: gsText(e), g: GR0[e.type] || '', a: 'data-ev="' + esc(e.id) + '"' }; }) });
+          groups: [['h', '복약 · 건강 수치'], ['l', '생활'], ['c', '병원 · 방문']].concat(window.DS_SC && DS_SC.on(p.sc) ? [['s', '특별한 돌봄']] : []),
+          feed: E.filter(function (e) { return e.t >= Date.now() - 31 * 864e5 && e.t <= T0 + 864e5 && TYPES[e.type]; }).slice(0, 160).map(function (e) { return { t: e.t, l: e.type === 'sc' ? scName(e) : TYPES[e.type][0].replace(' · 돌봄 일지', ''), v: gsText(e), g: GR0[e.type] || '', a: 'data-ev="' + esc(e.id) + '"' }; }) });
       });
     } catch (e) {}
   }
@@ -90,7 +91,7 @@
       var L = D.ppl.map(function (p) {
         var E = D.ev.filter(function (e) { return e.p === p.id; }).sort(function (a, b) { return b.t - a.t; });
         var v = E.filter(function (e) { return e.type === 'visit' && e.t < T0 + 864e5; })[0], bp = E.filter(function (e) { return e.type === 'bp' && e.sys && e.t < T0 + 864e5; })[0];
-        var nx = E.filter(function (e) { return e.type === 'clinic' && !e.done && e.t >= T0; }).map(function (e) { return { id: e.id, d: dk(new Date(e.t)), t: [e.place, e.dept].filter(Boolean).join(' · ') }; }).sort(function (a, b) { return a.d < b.d ? -1 : 1; }).slice(0, 5);
+        var nx = E.filter(function (e) { return e.type === 'clinic' && !e.done && e.t >= T0; }).map(function (e) { return { id: e.id, d: dk(new Date(e.t)), t: [e.place, e.dept].filter(Boolean).join(' · ') }; }).concat(window.DS_SC ? DS_SC.upcoming(E).filter(function (e) { return e.next >= TODAY; }).map(function (e) { return { id: e.id, d: e.next, t: '보조기기 점검 · 교체' }; }) : []).sort(function (a, b) { return a.d < b.d ? -1 : 1; }).slice(0, 5);
         return { id: p.id, name: p.name || '어르신', visit: v ? dk(new Date(v.t)) : '', bp: bp ? bp.sys + '/' + bp.dia : '', wk: E.filter(function (e) { return e.t >= w0 && e.t < T0 + 864e5; }).length, next: nx, own: p.own && p.own !== UID ? 1 : 0 };
       });
       localStorage.setItem('ds.senior.sum.' + UID, JSON.stringify({ at: Date.now(), ppl: L }));
@@ -111,17 +112,19 @@
   function dayEv(d) { return evs().filter(function (e) { return dk(new Date(e.t)) === d; }); }
 
   /* ---------- 기록 종류 ---------- */
-  var C = { med: 'var(--u-acc,#A8432F)', clinic: 'var(--q-plum,#8C4A5E)', bp: 'var(--q-blue,#3F4F86)', sugar: 'var(--q-gold,#8A6416)', weight: 'var(--s-fam,#3C5A73)', meal: 'var(--sp,#5E7A4C)', sleep: 'var(--q-blue,#3F4F86)', note: 'var(--u-mid,#6F6A60)', visit: 'var(--sp,#5E7A4C)' };
-  var TYPES = { med: ['복약', 'pill'], clinic: ['병원 일정', 'hosp'], bp: ['혈압', 'heart'], sugar: ['혈당', 'drop'], weight: ['체중', 'ruler'], meal: ['식사', 'bowl'], sleep: ['수면', 'moon'], note: ['하루 메모', 'note'], visit: ['방문 · 돌봄 일지', 'home'] };
+  var C = { med: 'var(--u-acc,#A8432F)', clinic: 'var(--q-plum,#8C4A5E)', bp: 'var(--q-blue,#3F4F86)', sugar: 'var(--q-gold,#8A6416)', weight: 'var(--s-fam,#3C5A73)', meal: 'var(--sp,#5E7A4C)', sleep: 'var(--q-blue,#3F4F86)', note: 'var(--u-mid,#6F6A60)', visit: 'var(--sp,#5E7A4C)', sc: 'var(--sp,#5E7A4C)' };
+  var TYPES = { med: ['복약', 'pill'], clinic: ['병원 일정', 'hosp'], bp: ['혈압', 'heart'], sugar: ['혈당', 'drop'], weight: ['체중', 'ruler'], meal: ['식사', 'bowl'], sleep: ['수면', 'moon'], note: ['하루 메모', 'note'], visit: ['방문 · 돌봄 일지', 'home'], sc: ['특별한 돌봄', 'spark'] };
   var ORDER = ['med', 'bp', 'sugar', 'weight', 'meal', 'sleep', 'clinic', 'visit', 'note'];
-  var GROUP = { all: ['전체', null], med: ['복약', ['med']], num: ['건강 수치', ['bp', 'sugar', 'weight']], clinic: ['병원', ['clinic']], life: ['생활', ['meal', 'sleep', 'note']], visit: ['방문', ['visit']] };
+  var GROUP = { all: ['전체', null], med: ['복약', ['med']], num: ['건강 수치', ['bp', 'sugar', 'weight']], clinic: ['병원', ['clinic']], life: ['생활', ['meal', 'sleep', 'note']], visit: ['방문', ['visit']], sc: ['특별한 돌봄', ['sc']] };
   var MEALW = ['아침', '점심', '저녁', '간식'], MEALA = ['다 드심', '절반', '조금', '안 드심'], SUGW = ['공복', '식전', '식후', '자기 전'], SLQ = ['잘 주무심', '뒤척임', '자주 깸'];
   var VACT = ['식사 도움', '목욕 · 위생', '청소 · 정리', '말벗', '병원 동행', '외출 · 산책', '복약 확인'];
+  function pOf(e) { return D.ppl.filter(function (x) { return x.id === (e && e.p); })[0] || who() || {}; }
+  function scName(e) { return window.DS_SC ? DS_SC.name(e, pOf(e).sc) : '특별한 돌봄'; }
   function ic(t, s) { return window.GR ? GR.icon((TYPES[t] || [0, 'note'])[1], s || 20) : ''; }
   function evText(e) {
     switch (e.type) {
       case 'med': return (e.name || '약') + (e.slot ? ' · ' + e.slot + ' 분' : '');
-      case 'clinic': return [e.place, e.dept].filter(Boolean).join(' · ') + (e.cost ? ' · ₩' + won(e.cost) : '') || '병원 일정';
+      case 'clinic': return ([e.place, e.dept].filter(Boolean).join(' · ') + (e.cost ? ' · ₩' + won(e.cost) : '') || '병원 일정') + (window.DS_SPLIT && e.split ? ' · ' + DS_SPLIT.line(e) : '');
       case 'bp': return e.sys + '/' + e.dia + ' mmHg' + (e.pulse ? ' · 맥박 ' + e.pulse : '');
       case 'sugar': return e.mg + ' mg/dL' + (e.when ? ' · ' + e.when : '');
       case 'weight': return e.kg + ' kg';
@@ -129,6 +132,7 @@
       case 'sleep': return (e.h ? e.h + '시간' : '') + (e.q ? (e.h ? ' · ' : '') + e.q : '') || '수면';
       case 'note': return e.text || '';
       case 'visit': return [e.who, e.mins ? e.mins + '분' : '', (e.acts || []).join(', ')].filter(Boolean).join(' · ');
+      case 'sc': return window.DS_SC ? DS_SC.text(e) : '';
     }
     return '';
   }
@@ -192,11 +196,12 @@
       + '<span class="bb-note">' + (Date.now() >= Date.parse('2026-12-28T00:00:00+09:00') ? '기록은 기본으로 이 기기에 저장됩니다. 따로 동의하시면 계정에도 저장할 수 있습니다.' : '기록은 이 기기에만 저장되며 서버로 보내지 않습니다.') + ' 건강 상태에 대한 판단은 하지 않습니다.</span></div>';   /* 2026-12-28 계정 저장 시작일에 문장이 저절로 바뀜(2026-11-27) */
   }
   function quickBtns() {
-    var one = function (t, col) { return '<button type="button" data-q="' + t + '" style="--qc:' + (col || C[t]) + '"><span class="qi">' + ic(t, 22) + '</span><b>' + TYPES[t][0].replace(' · 돌봄 일지', '') + '</b></button>'; };
+    var one = function (t, col) { if (String(t).indexOf('sc:') === 0) { var it = window.DS_SC ? DS_SC.item((who() || {}).sc, t.slice(3)) : { n: '특별한 돌봄', i: 'spark' }; return '<button type="button" data-q="' + esc(t) + '" style="--qc:' + C.sc + '"><span class="qi">' + (window.GR ? GR.icon(it.i, 22) : '') + '</span><b>' + esc(it.n) + '</b></button>'; } return '<button type="button" data-q="' + t + '" style="--qc:' + (col || C[t]) + '"><span class="qi">' + ic(t, 22) + '</span><b>' + TYPES[t][0].replace(' · 돌봄 일지', '') + '</b></button>'; };
     /* 2026-11-28 대표 「반려동물 · 육아와 평준화 · 큼직한 버튼」: 「자주 찾는」 대표 4개 + 「전체 기능 보기」(datasmith-quick.js — 반려동물 · 육아와 같은 모양, 「편집」으로 고름) */
-    if (!(window.DS_QUICK && DS_QUICK.four && DS_QUICK.reg)) return '<div class="sn-quick" role="group" aria-label="기록 단추">' + ORDER.map(function (t) { return one(t); }).join('') + '</div>';
-    var ST = 'senior.quick.use', list = ORDER.map(function (t) { return [t, t, TYPES[t][0].replace(' · 돌봄 일지', '')]; });
-    var G = [['복약 · 건강 수치', C.med, ['med', 'bp', 'sugar'], ['weight']], ['생활', C.meal, ['meal', 'sleep', 'note'], []], ['병원 · 방문', C.clinic, ['clinic', 'visit'], []]];
+    if (!(window.DS_QUICK && DS_QUICK.four && DS_QUICK.reg)) return '<div class="sn-quick" role="group" aria-label="기록 단추">' + ORDER.map(function (t) { return one(t); }).join('') + (window.DS_SC ? DS_SC.active((who() || {}).sc).map(function (o) { return '<button type="button" data-q="sc:' + esc(o.k) + '" style="--qc:' + C.sc + '"><span class="qi">' + (window.GR ? GR.icon(o.i, 22) : '') + '</span><b>' + esc(o.n) + '</b></button>'; }).join('') : '') + '</div>';
+    var SCL = window.DS_SC ? DS_SC.active((who() || {}).sc) : [];
+    var ST = 'senior.quick.use', list = ORDER.map(function (t) { return [t, t, TYPES[t][0].replace(' · 돌봄 일지', '')]; }).concat(SCL.map(function (o) { return ['sc:' + o.k, 'sc', o.n]; }));
+    var G = [['복약 · 건강 수치', C.med, ['med', 'bp', 'sugar'], ['weight']], ['생활', C.meal, ['meal', 'sleep', 'note'], []], ['병원 · 방문', C.clinic, ['clinic', 'visit'], []]].concat(SCL.length ? [['특별한 돌봄', C.sc, SCL.map(function (o) { return 'sc:' + o.k; }), []]] : []);
     var D4 = ['med', 'bp', 'meal', 'visit'];
     DS_QUICK.reg(ST, { G: function () { return G; }, list: function () { return list; }, four: true, D4: D4, redraw: function () { render(); } });
     var F4 = DS_QUICK.four(ST, list, G, null, D4);
@@ -263,13 +268,13 @@
       { k: 'week', t: '최근 7일', i: 'chart', c: C.sugar, v: recD + '/7', s: '기록한 날', html: window.GR ? GR.hero({ k: '최근 7일 기록', v: days.reduce(function (a, d) { return a + dayEv(d).length; }, 0) + '건', chip: '기록한 날 ' + recD + ' / 7', chipC: C.med, chart: GR.area(days.map(function (d) { return dayEv(d).length; }), C.med, days.map(function (d) { return W7[new Date(d + 'T12:00:00').getDay()]; })), attrs: 'data-f="all"' }) : '' }]);
     return qlCard() + quickBtns() + wg + backupCard();
   }
-  function row(e) { return '<button type="button" class="bb-row sn-row" data-ev="' + esc(e.id) + '"><span class="ic" aria-hidden="true" style="color:' + C[e.type] + '">' + ic(e.type, 18) + '</span><span class="t"><b>' + TYPES[e.type][0] + '</b><span>' + esc(evText(e)) + '</span></span><span class="tm">' + tm(e.t) + '</span></button>'; }
+  function row(e) { return '<button type="button" class="bb-row sn-row" data-ev="' + esc(e.id) + '"><span class="ic" aria-hidden="true" style="color:' + C[e.type] + '">' + ic(e.type, 18) + '</span><span class="t"><b>' + (e.type === 'sc' ? esc(scName(e)) : TYPES[e.type][0]) + '</b><span>' + esc(evText(e)) + '</span></span><span class="tm">' + tm(e.t) + '</span></button>'; }
   function vManage() {
     var g = GROUP[S.f] || GROUP.all, L = evs().filter(function (e) { return !g[1] || g[1].indexOf(e.type) >= 0; });
     /* 2026-11-28 대표 「반려동물처럼 맞춰 줘 — 카테고리 디자인」: 묶음 머리 + 색 동그라미 그림 알약(datasmith-fit.css .ds-ip, 반려동물 · 육아와 같은 모양) */
-    var GI = { all: ['#6E655B', 'note', '전체 기록'], med: ['#A8432F', 'pill'], num: ['#3F4F86', 'heart'], clinic: ['#8C4A5E', 'hosp'], life: ['#5E7A4C', 'bowl'], visit: ['#3C5A73', 'home'] };
+    var GI = { all: ['#6E655B', 'note', '전체 기록'], med: ['#A8432F', 'pill'], num: ['#3F4F86', 'heart'], clinic: ['#8C4A5E', 'hosp'], life: ['#5E7A4C', 'bowl'], visit: ['#3C5A73', 'home'], sc: ['#5E7A4C', 'spark'] };
     var pill = function (k) { var gi = GI[k]; return '<button type="button" class="ds-ip' + (S.f === k ? ' on' : '') + '" data-f="' + k + '" aria-pressed="' + (S.f === k) + '"><span class="ds-ipi" style="background:' + gi[0] + ';color:#fff">' + (window.GR ? GR.icon(gi[1], 16) : '') + '</span>' + (gi[2] || GROUP[k][0]) + '</button>'; };
-    var chips = '<div class="ds-ipm sn-sub">' + [['몸 · 건강', ['all', 'med', 'num', 'clinic']], ['생활', ['life', 'visit']]].map(function (g) { return '<div class="ds-ipg"><div class="ds-ipg-h"><span>' + g[0] + '</span></div><div class="ds-ipr" role="group" aria-label="' + g[0] + '">' + g[1].map(pill).join('') + '</div></div>'; }).join('') + '</div>';
+    var chips = '<div class="ds-ipm sn-sub">' + [['몸 · 건강', ['all', 'med', 'num', 'clinic']], ['생활', ['life', 'visit']]].concat((window.DS_SC && DS_SC.on((who() || {}).sc)) || evs('sc').length ? [['특별한 돌봄', ['sc']]] : []).map(function (g) { return '<div class="ds-ipg"><div class="ds-ipg-h"><span>' + g[0] + '</span></div><div class="ds-ipr" role="group" aria-label="' + g[0] + '">' + g[1].map(pill).join('') + '</div></div>'; }).join('') + '</div>';
     var by = {}, days = []; L.forEach(function (e) { var d = dk(new Date(e.t)); if (!by[d]) { by[d] = []; days.push(d); } by[d].push(e); });
     var body = days.length ? days.slice(0, 60).map(function (d) { return '<div class="dayh">' + esc(dl(d)) + (d === TODAY ? ' · 오늘' : '') + '<span>' + by[d].length + '건</span></div>' + by[d].map(row).join(''); }).join('') : '<span class="sub" style="padding:8px 2px">이 묶음에 기록이 없습니다.</span>';
     return chips + '<div class="card" style="gap:2px">' + body + '</div>';
@@ -291,7 +296,8 @@
     var sg = sgL.length > 1 ? GR.card('혈당 기록 추이', '최근 ' + sgL.length + '회 · mg/dL', GR.area(sgL.map(function (e) { return +e.mg; }), C.sugar, sgL.map(function (e) { return (new Date(e.t).getMonth() + 1) + '/' + new Date(e.t).getDate(); }))) : '';
     var mc = {}; evs('meal').forEach(function (e) { if (dk(new Date(e.t)) >= days[0] && e.amt) mc[e.amt] = (mc[e.amt] || 0) + 1; });
     var rk = Object.keys(mc).length ? GR.rank('식사량', '최근 7일', MEALA.filter(function (a) { return mc[a]; }).map(function (a, i) { return { n: a, v: mc[a], t: mc[a] + '회', c: [C.meal, C.sugar, C.med, C.note][i], attrs: 'data-f="life"' }; })) : '';
-    return '<div style="display:flex;flex-direction:column;gap:12px">' + h + rg + sg + rk
+    var spc = window.DS_SPLIT ? DS_SPLIT.card(evs('clinic').filter(function (e) { return e.cost; }), p && p.name) : '';   /* 진료비 함께 나누기(2026-11-28) */
+    return '<div style="display:flex;flex-direction:column;gap:12px">' + spc + h + rg + sg + rk
       + GR.heat(GR.mon(ym.slice(5, 7)) + ' 기록 달력', ym, function (d) { return cnt[d] || 0; }, C.med, function () { return 'data-f="all"'; })
       + (function () { var r = condRes(p); return r ? DS_COND.cardHtml(r, 'human') : '<button type="button" class="card dc-empty" data-editp="1" style="text-align:left"><b style="font-size:15px">지병을 등록하면 관련 기록을 함께 살펴봅니다</b><span class="sub">프로필 수정에서 지병을 고르시길 바랍니다 ›</span></button>'; })()
       + (window.DS_SIGNALS ? DS_SIGNALS.cardHtml('senior') : '')
@@ -327,8 +333,8 @@
   function multiv(name) { return [].map.call(document.querySelectorAll('[data-multi="' + name + '"] .on'), function (b) { return b.getAttribute('data-v'); }); }
   var inp = function (id, v, ph, mode) { return '<input id="' + id + '" value="' + esc(v == null ? '' : v) + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + (mode ? ' inputmode="' + mode + '"' : '') + '>'; };
   var SAVE = function (e) { return '<button type="button" class="btn sp" data-save="1">' + (e ? '수정 저장' : '저장') + '</button>' + (e ? '<button type="button" class="bb-del" data-del="1">이 기록 삭제</button>' : '') + (e && window.DS_CARENOTE && UID ? DS_CARENOTE.btn('parent', UID, e.id, (TYPES[e.type] || ['기록'])[0] + ' 기록', 'btn ghost') : ''); };   /* 말풍선(2026-11-28 — 서버가 허락한 날부터 보임) */
-  function form(type, e) {
-    S.edit = { type: type, id: e ? e.id : null };
+  function form(type, e, k) {
+    S.edit = { type: type, id: e ? e.id : null, k: type === 'sc' ? (e ? e.k : k) : '' };
     var p = who(), x = e || {}, b = '';
     if (type === 'med') {
       var M = p.meds || [];
@@ -338,7 +344,7 @@
         + '<span class="bb-note">처방대로 드신 것을 체크하는 기록입니다. 약의 양 · 시각을 권하지 않습니다.</span>';
     } else if (type === 'clinic') {
       b = nowIn(x.t || (Date.now() + 864e5)) + F('fPlace', '병원 이름', inp('fPlace', x.place, '(예시) 동네 내과'))
-        + F('fDept', '진료과 · 목적', inp('fDept', x.dept, '(예시) 정기 진료')) + F('fCost', '진료비 (선택)', inp('fCost', x.cost ? won(x.cost) : '', '0', 'numeric'))
+        + F('fDept', '진료과 · 목적', inp('fDept', x.dept, '(예시) 정기 진료')) + F('fCost', '진료비 (선택)', inp('fCost', x.cost ? won(x.cost) : '', '0', 'numeric')) + (window.DS_SPLIT ? (DS_SPLIT.read.prev = x.split && x.split.ppl, DS_SPLIT.formHTML(x.split)) : '')
         + F('fMemo', '메모', '<textarea id="fMemo" rows="2" placeholder="준비물 · 동행하실 분 등">' + esc(x.memo || '') + '</textarea>')
         + '<label class="ck"><input type="checkbox" id="fDone"' + (x.done ? ' checked' : '') + '> 진료를 마쳤습니다</label>';
     } else if (type === 'bp') {
@@ -359,14 +365,16 @@
       b = F('fWho', '다녀가신 분', inp('fWho', x.who, '(예시) 큰딸 · 요양보호사')) + F('fMins', '머문 시간 (분)', inp('fMins', x.mins, '', 'numeric'))
         + '<div class="fld"><span class="lbl">한 일</span>' + multi('acts', VACT, x.acts) + '</div>' + F('fMemo', '메모 (선택)', '<textarea id="fMemo" rows="2">' + esc(x.memo || '') + '</textarea>') + nowIn(x.t);
     }
-    openSheet((e ? '' : '') + TYPES[type][0] + (e ? ' 수정' : ' 기록'), '<div class="fm">' + b + SAVE(e) + '</div>');
-    if ($('fCost')) $('fCost').addEventListener('input', function () { var c = this.value.replace(/[^0-9]/g, ''); this.value = c ? won(+c) : ''; });
+    else if (type === 'sc') { b = (window.DS_SC ? DS_SC.formHTML(S.edit.k, e, p.sc) : '') + nowIn(x.t); }
+    openSheet((type === 'sc' ? esc(scName({ k: S.edit.k, p: p.id })) : TYPES[type][0]) + (e ? ' 수정' : ' 기록'), '<div class="fm">' + b + SAVE(e) + '</div>');
+    if ($('fCost')) $('fCost').addEventListener('input', function () { var c = this.value.replace(/[^0-9]/g, ''); this.value = c ? won(+c) : ''; if (window.DS_SPLIT) DS_SPLIT.input(this); });
+    if ($('spRows')) $('spRows').addEventListener('input', function (ev) { if (window.DS_SPLIT) DS_SPLIT.input(ev.target); });
   }
   function readForm() {
     var t = S.edit.type, o = { type: t, t: whenOf() }, p = who();
     var need = function (v, m) { if (v == null || v === '') { toast(m); throw 0; } return v; };
     if (t === 'med') { var mid = $('fMed') ? $('fMed').value : '', mm = (p.meds || []).filter(function (m) { return m.id === mid; })[0]; o.medId = mm ? mm.id : ''; o.name = mm ? mm.name : need(($('fName').value || '').trim(), '약 이름을 넣어 주시길 바랍니다.'); o.slot = $('fSlot').value || ''; }
-    else if (t === 'clinic') { o.place = $('fPlace').value.trim(); o.dept = $('fDept').value.trim(); o.cost = num($('fCost').value) || 0; o.memo = $('fMemo').value.trim(); o.done = $('fDone').checked; if (!o.place && !o.dept) { toast('병원 이름이나 진료과를 넣어 주시길 바랍니다.'); throw 0; } }
+    else if (t === 'clinic') { o.place = $('fPlace').value.trim(); o.dept = $('fDept').value.trim(); o.cost = num($('fCost').value) || 0; o.memo = $('fMemo').value.trim(); o.done = $('fDone').checked; if (!o.place && !o.dept) { toast('병원 이름이나 진료과를 넣어 주시길 바랍니다.'); throw 0; } if (window.DS_SPLIT) { var sp = DS_SPLIT.read(o.cost); if (sp && sp.err) { toast(sp.err); throw 0; } if (sp && !o.cost) { toast('나누려면 진료비를 넣어 주시길 바랍니다.'); throw 0; } o.split = sp; } }
     else if (t === 'bp') { o.sys = need(num($('fSys').value), '수축기 값을 넣어 주시길 바랍니다.'); o.dia = need(num($('fDia').value), '이완기 값을 넣어 주시길 바랍니다.'); o.pulse = num($('fPulse').value); }
     else if (t === 'sugar') { o.mg = need(num($('fMg').value), '혈당 값을 넣어 주시길 바랍니다.'); o.when = segv('when'); }
     else if (t === 'weight') { o.kg = need(num($('fKg').value), '체중을 넣어 주시길 바랍니다.'); }
@@ -374,6 +382,7 @@
     else if (t === 'sleep') { o.h = num($('fH').value); o.q = segv('q'); o.memo = $('fMemo').value.trim(); }
     else if (t === 'note') { o.text = need(($('fText').value || '').trim(), '메모를 넣어 주시길 바랍니다.'); }
     else if (t === 'visit') { o.who = $('fWho').value.trim(); o.mins = num($('fMins').value); o.acts = multiv('acts'); o.memo = $('fMemo').value.trim(); if (!o.who && !o.acts.length) { toast('다녀가신 분이나 한 일을 넣어 주시길 바랍니다.'); throw 0; } }
+    else if (t === 'sc') { var r = window.DS_SC ? DS_SC.read(S.edit.k) : { err: '잠시 뒤 다시 시도해 주시길 바랍니다.' }; if (r.err) { toast(r.err); throw 0; } Object.keys(r).forEach(function (kk) { o[kk] = r[kk]; }); }
     return o;
   }
   function doSave() {
@@ -404,12 +413,14 @@
     openSheet(p.id ? '프로필 수정' : '모실 분 등록', '<div class="fm">' + F('pName', '이름 · 호칭', inp('pName', p.name, '(예시) 어머니')) + F('pRel', '관계 (선택)', inp('pRel', p.rel, '(예시) 어머니 · 아버지 · 할머니'))
       + F('pBirth', '태어난 해 (선택)', '<input id="pBirth" inputmode="numeric" maxlength="4" value="' + esc(p.birth ? p.birth.slice(0, 4) : '') + '" placeholder="(예시) 1950">') + F('pNote', '한 줄 메모 (선택)', inp('pNote', p.note, '(예시) 화요일 정기 진료'))
       + '<div class="fld"><span class="lbl">지병 (선택)</span><div class="dc-chips" id="pConds">' + condChips(S.condTmp = (p.conds || []).slice()) + '</div><button type="button" class="btn ghost" data-pcond="1">지병 고르기</button><span class="bb-note">고른 지병과 관련된 기록의 흐름을 통계에서 참고로 보여 드립니다. 진단하지 않습니다.</span></div>'
+      + (window.DS_SC ? DS_SC.profHTML(p.sc) : '')
       + '<button type="button" class="btn sp" data-psave="1">' + (p.id ? '수정 저장' : '등록') + '</button>' + (p.id ? '<button type="button" class="bb-del" data-pdel="1">이 분의 기록장 삭제</button>' : '') + '</div>');
   }
   function condChips(L) { return (L || []).length ? L.map(function (n) { return '<span>' + esc(n) + '</span>'; }).join('') : '<span style="background:transparent;color:var(--u-mid);font-weight:500;padding:0">고른 지병이 없습니다</span>'; }
   function personSave() {
     var nm = ($('pName').value || '').trim(); if (!nm) return toast('이름이나 호칭을 넣어 주시길 바랍니다.');
     var y = ($('pBirth').value || '').replace(/[^0-9]/g, ''), o = { name: nm, rel: $('pRel').value.trim(), birth: y.length === 4 ? y + '-01-01' : '', note: $('pNote').value.trim(), conds: (S.condTmp || []).slice(0, 30) };
+    var p0 = S.edit.id ? D.ppl.filter(function (x) { return x.id === S.edit.id; })[0] : null, sc = window.DS_SC ? DS_SC.profRead(p0 && p0.sc) : (p0 && p0.sc); if (sc) o.sc = sc;
     var id = S.edit.id, p = id ? D.ppl.filter(function (x) { return x.id === id; })[0] : null;
     if (p) Object.keys(o).forEach(function (k) { p[k] = o[k]; }); else { o.id = uid0(); o.meds = []; D.ppl.push(o); D.cur = o.id; }
     save(); closeSheet(); S.tab = 'dash'; render(); toast(p ? '수정했습니다' : '등록했습니다');
@@ -482,7 +493,7 @@
       + '<div class="bb-qex">' + QEX.map(function (x) { return '<button type="button" data-qex="' + esc(x[0]) + '"><b>' + esc(x[0]) + '</b><small>' + esc(x[1]) + '</small></button>'; }).join('') + '</div>'
       + '<div class="card" style="gap:6px"><b style="font-size:15px">쓰던 기록이 많으면</b><span class="sub">엑셀 · 수첩 · 메모에 남겨 둔 기록은 「AI로 한 번에 입력」으로 한 번에 옮길 수 있습니다.</span><button type="button" class="btn ghost" data-bulk="1">AI로 한 번에 입력</button></div>');
   }
-  function qlName(o) { return o.type ? TYPES[o.type][0] : ''; }
+  function qlName(o) { return o.type === 'sc' ? scName({ k: o.k, p: (o.pp || who() || {}).id }) : o.type ? TYPES[o.type][0] : ''; }
   function qlPreview(v) { var m = $('ds-qa-msg'); if (!m) return; var o = v && v.trim() ? qlParse(v) : null; m.innerHTML = !v || !v.trim() ? '<button type="button" class="ds-qa-how" data-qhow="1">사용법 보기</button>' : o ? '<span class="fx">→ ' + esc((o.pp ? o.pp.name + ' · ' : '') + qlName(o)) + '</span> 창을 엽니다. 확인하고 저장하시면 됩니다.' : '무엇을 기록할지 아직 알아보지 못했습니다. 예: 혈압 130/85'; }
   /* 때 읽기: 어제 · 그제 · 내일 · 모레 · N일 전/후 · 오전/오후 N시(반 · N분) · N분/시간 전 */
   function qlTime(t) {
@@ -513,6 +524,8 @@
     r = r.replace(/\s+/g, ' ').trim();
     var o = { fill: {}, seg: {}, multi: {}, at: w ? w.at : null, pp: wp ? wp.p : null }, n = function (re) { var m = re.exec(r); return m ? m[1] : ''; };
     var money = (function () { var m = /(\d[\d,]*)\s*(만\s*원|만|천\s*원|원)/.exec(r); if (!m) return 0; var v = +m[1].replace(/,/g, ''); return /만/.test(m[2]) ? v * 10000 : /천/.test(m[2]) ? v * 1000 : v; })();
+    var scP = wp ? wp.p : who(), scK = window.DS_SC ? DS_SC.guess(r, scP && scP.sc) : null;   /* 특별한 돌봄(켠 분 · 고른 항목만) */
+    if (scK) { var sf = DS_SC.fill(scK, r); o.type = 'sc'; o.k = scK; o.fill = sf.fill; o.seg = sf.seg; o.multi = sf.multi; return o; }
     var bp = /(\d{2,3})\s*\/\s*(\d{2,3})/.exec(r);
     if (/혈압/.test(r) || (bp && !/혈당/.test(r))) { o.type = 'bp'; if (bp) { o.fill.fSys = bp[1]; o.fill.fDia = bp[2]; } var pl = n(/(?:맥박|심박)\s*(\d{2,3})/); if (pl) o.fill.fPulse = pl; return o; }
     if (/혈당|당\s*수치/.test(r)) { o.type = 'sugar'; var mg = n(/(\d{2,3})/); if (mg) o.fill.fMg = mg; var sw = /공복/.test(r) ? '공복' : /식전/.test(r) ? '식전' : /식후|밥\s*먹고/.test(r) ? '식후' : /자기\s*전|취침/.test(r) ? '자기 전' : ''; if (sw) o.seg.when = sw; return o; }
@@ -545,7 +558,7 @@
     var o = qlParse(v); if (!o) return toast('먼저 「모실 분 등록하기」로 기록장을 만드시길 바랍니다');
     inp.value = ''; qlRecentPut(v); qlPreview('');
     if (o.pp && o.pp.id !== D.cur) { D.cur = o.pp.id; save(); render(); }
-    form(o.type, null);
+    form(o.type, null, o.k);
     Object.keys(o.fill).forEach(function (id) { var el = $(id); if (el && o.fill[id] != null) el.value = o.fill[id]; });
     Object.keys(o.seg).forEach(function (nm) { var b = document.querySelector('[data-seg="' + nm + '"] [data-v="' + o.seg[nm] + '"]'); if (b) [].forEach.call(b.parentNode.children, function (x) { x.classList.toggle('on', x === b); }); });
     Object.keys(o.multi).forEach(function (nm) { o.multi[nm].forEach(function (v2) { var b = document.querySelector('[data-multi="' + nm + '"] [data-v="' + v2 + '"]'); if (b) b.classList.add('on'); }); });
@@ -688,6 +701,9 @@
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('button, a'); if (!b) return;
     var g = function (a) { return b.getAttribute(a); };
+    if (window.DS_SC && (DS_SC.click(b) || DS_SC.formClick(b))) return;
+    if (window.DS_SPLIT && DS_SPLIT.click(b)) return;
+    if (g('data-sp-share') && window.DS_SPLIT) { var pp = who(); return DS_SPLIT.share(evs('clinic').filter(function (e) { return e.split; }).slice(0, 12), pp && pp.name, toast); }
     if (b.id === 'svBtn') return sheetSvc();
     if (b.id === 'acBtn') { if (window.DS_ACCOUNT_SHEET) DS_ACCOUNT_SHEET(); else location.href = '/account.html'; return; }
     if (g('data-tl') && $('toast')._act) { var f = $('toast')._act; $('toast')._act = null; $('toast').classList.remove('on'); return f(); }
@@ -713,6 +729,7 @@
     if (g('data-bulkcopy')) return copyText(bulkPrompt());
     if (g('data-bulkcheck')) return bulkCheck();
     if (g('data-bulkput')) return bulkPut();
+    if (g('data-q') && String(g('data-q')).indexOf('sc:') === 0) return form('sc', null, g('data-q').slice(3));
     if (g('data-q') && TYPES[g('data-q')]) return form(g('data-q'), null);
     if (g('data-ev')) { var e = D.ev.filter(function (x) { return x.id === g('data-ev'); })[0]; if (e) form(e.type, e); return; }
     if (g('data-f') && !b.closest('#sheet')) { S.f = GROUP[g('data-f')] ? g('data-f') : 'all'; S.tab = 'manage'; render(); scrollTo(0, 0); return; }
@@ -723,7 +740,7 @@
     var sg = b.closest('[data-seg]'); if (sg && b.parentNode === sg) { [].forEach.call(sg.children, function (x) { x.classList.toggle('on', x === b); }); return; }
     var mu = b.closest('[data-multi]'); if (mu && b.parentNode === mu) { b.classList.toggle('on'); return; }
   });
-  document.addEventListener('change', function (e) { if (e.target && e.target.id === 'impFile' && e.target.files[0]) { doImport(e.target.files[0]); e.target.value = ''; } });
+  document.addEventListener('change', function (e) { if (window.DS_SC && DS_SC.change(e.target)) return; if (window.DS_SPLIT && DS_SPLIT.change(e.target)) return; if (e.target && e.target.id === 'impFile' && e.target.files[0]) { doImport(e.target.files[0]); e.target.value = ''; } });
   $('sheetWrap').addEventListener('click', function (e) { if (e.target === this) closeSheet(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('sheetWrap').hidden) closeSheet(); });
 

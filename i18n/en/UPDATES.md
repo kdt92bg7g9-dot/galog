@@ -1,3 +1,8 @@
+## v3.54.6 — Special care · shared medical costs · new welcome page (2026-11-28)
+
+- In senior and baby record books, turn on "Has a disability or needs special care" to pick record buttons such as behavior · seizures, shift handovers, and rehab · therapy. You can add your own too.
+- Split senior clinic costs with family and see paid and remaining shares in Stats. The welcome page has a new look, and the walk-in-progress screen and record type buttons are cleaner.
+
 ## v3.54.5 — Tidier sheets and notifications (2026-11-28)
 
 - Category choices now line up in equal cells, and income categories and fixed-cost buttons are simpler.

@@ -1609,5 +1609,16 @@
  "휴대폰이 캘린더 권한을 물으면 허용합니다.": "Allow calendar access when your phone asks.",
  "가록 앱에서만 보입니다. 끌 때 「가록」 캘린더를 지울지 고를 수 있습니다.": "Shown only in the Galog app. When turning it off, you can choose whether to remove the “Galog” calendar.",
  "휴대폰 요금 · 월세처럼 매달 나가는 돈을 등록하면, 결제 예정일과 이번 달 고정 지출을 계산합니다.": "Register money that goes out every month, like a phone bill or rent, to see upcoming payment dates and this month's fixed spending.",
- "「+ 고정비」를 누릅니다.": "Tap 「+ Fixed cost」."
+ "「+ 고정비」를 누릅니다.": "Tap 「+ Fixed cost」.",
+ "어르신 · 조부모님 휴대폰에서 아이 · 반려동물 소식을 크게 보시게 할 때 씁니다.": "Use it on a senior's or grandparent's phone so they can see kid and pet news in large type.",
+ "장애나 특별한 돌봄이 필요한 아이면 기록장 정보에서 켜고, 행동 · 발작 · 교대 인계 · 재활 · 치료처럼 필요한 기록 단추만 골라 씁니다. 직접 추가도 됩니다.": "If your child has a disability or needs special care, turn it on in the record book info and use only the record buttons you need, such as behavior · seizures · shift handovers · rehab · therapy. You can add your own too.",
+ "「장애 · 특별한 돌봄이 필요함」을 켭니다.": "Turn on \"Has a disability or needs special care\".",
+ "「살필 것」을 고르거나, 목록에 없으면 적고 「추가」를 누릅니다.": "Choose \"What to watch\", or type one that isn't listed and tap \"Add\".",
+ "「저장」을 누르면 고른 기록 단추가 생깁니다.": "Tap \"Save\" and the record buttons you chose appear.",
+ "켜면 기록 단추가 더 보입니다.": "Turn on to show more record buttons.",
+ "살필 것을 고릅니다.": "Choose what to watch.",
+ "목록에 없으면 적고 「추가」를 누릅니다.": "If it isn't listed, type it and tap \"Add\".",
+ "아기 기록장에만 있습니다(예비 엄마 기록장 제외). 장애 유형이나 등급은 묻지 않고, 기록만 남기며 판단하거나 진단하지 않습니다. ": "Only in baby record books (not expectant mother record books). We never ask about disability type or grade; we only keep records and never judge or diagnose. ",
+ "특별한 돌봄 기록은 따로 동의하신 뒤에만 계정에 저장됩니다.": "Special care records are saved to your account only after separate consent.",
+ "특별한 돌봄 기록은 이 기기에만 저장됩니다. 2026년 12월 29일부터 따로 동의하시면 계정에 저장해 가족과 함께 보실 수 있습니다.": "Special care records are stored only on this device. From December 29, 2026, you can save them to your account and share them with family after separate consent."
 }
