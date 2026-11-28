@@ -11,7 +11,7 @@ enum GalogLink {
         case "oneline": return URL(string: base + "/ledger/?add=oneline")
         case "voice": return URL(string: base + "/ledger/?add=voice")   // 「말로 기록」 위젯 · Siri(2026-11-27) — 열면 바로 듣기
         case "walk": return URL(string: base + "/care/pet/?route=activity")
-        /* 홈 화면 위젯(2026-11-25 — 장부 · 반려동물 · 육아 고르게) */
+        /* 홈 화면 위젯(2026-11-25 — 가계부 · 반려동물 · 육아 고르게) */
         case "income": return URL(string: base + "/ledger/?add=income")
         case "give": return URL(string: base + "/ledger/?go=give")
         case "ledger": return URL(string: base + "/ledger/")

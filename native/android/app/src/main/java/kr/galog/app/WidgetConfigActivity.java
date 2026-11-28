@@ -15,7 +15,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
-/** 위젯을 놓을 때 · 길게 눌러 다시 고를 때 여는 창: 장부 · 반려동물 · 육아 고르기 + (숫자 위젯) 숫자 보이기 */
+/** 위젯을 놓을 때 · 길게 눌러 다시 고를 때 여는 창: 가계부 · 반려동물 · 육아 고르기 + (숫자 위젯) 숫자 보이기 */
 public class WidgetConfigActivity extends Activity {
     private int id = AppWidgetManager.INVALID_APPWIDGET_ID;
     private String pick;

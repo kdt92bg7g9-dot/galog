@@ -18,7 +18,7 @@ import java.util.Locale;
 /**
  * 가록 홈 화면 위젯 공통(2026-11-25 대표 확정 디자인 — 프로젝트 문서 widget-plan, 아이폰 GalogWidget.swift 와 같은 내용).
  * · 위젯 3가지: ① 바로 기록 ③ 오늘 한눈에 ④ 다가오는 일 (안드로이드 휴대폰에는 잠금 화면 위젯이 없음)
- * · 위젯마다 장부 · 반려동물 · 육아를 고름(놓을 때 고르는 창, 길게 눌러 다시 고르기).
+ * · 위젯마다 가계부 · 반려동물 · 육아를 고름(놓을 때 고르는 창, 길게 눌러 다시 고르기).
  * · 숫자는 앱이 화면을 그릴 때 이 앱 전용 저장 공간에 남긴 요약만 읽음 — 서버로 보내지 않음. 처음에는 숨김.
  */
 public final class WidgetData {
@@ -42,7 +42,7 @@ public final class WidgetData {
     }
 
     static String name(String svc) {
-        switch (svc) { case "ledger": return "장부"; case "pet": return "반려동물"; case "baby": return "육아"; case "senior": return "부모님"; default: return "바로 기록"; }
+        switch (svc) { case "ledger": return "가계부"; case "pet": return "반려동물"; case "baby": return "육아"; case "senior": return "부모님"; default: return "바로 기록"; }
     }
     static int color(String svc) {
         switch (svc) { case "ledger": return LEDGER; case "pet": return PET; case "baby": return BABY; case "senior": return SENIOR; default: return SEAL; }

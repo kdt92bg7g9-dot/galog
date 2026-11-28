@@ -3,7 +3,7 @@ import SwiftUI
 import AppIntents
 
 /// 가록 홈 화면 · 잠금 화면 위젯(2026-11-25 대표 확정 디자인 — 프로젝트 문서 widget-plan)
-/// · 위젯: ⑥ 돌봄 대상(새 모양, 2026-11-28 — 맨 앞) · ① 바로 기록 ② 잠금 화면 ③ 오늘 한눈에 ④ 다가오는 일 ⑤ 말로 기록 — 「위젯 편집」에서 장부 · 반려동물 · 육아 · 부모님을 고름(iOS 17+, 부모님은 2026-11-27).
+/// · 위젯: ⑥ 돌봄 대상(새 모양, 2026-11-28 — 맨 앞) · ① 바로 기록 ② 잠금 화면 ③ 오늘 한눈에 ④ 다가오는 일 ⑤ 말로 기록 — 「위젯 편집」에서 가계부 · 반려동물 · 육아 · 부모님을 고름(iOS 17+, 부모님은 2026-11-27).
 /// · 누르면 galog://go/… 로 앱을 열고, 앱(SceneDelegate · GalogLink)이 그 기록 창을 엶 — 저장은 늘 이용자가 화면에서.
 /// · 숫자는 앱이 화면을 그릴 때 이 휴대폰 안 공간(App Group group.kr.galog.app)에 남긴 요약(datasmith-widget.js)만 읽음 — 서버로 보내지 않음.
 /// · ③ · ④ 숫자는 처음에 숨김(「숫자 보이기」를 켜야 보임) — 잠금 화면 · 홈 화면에서 남에게 보일 수 있어서.
@@ -24,9 +24,9 @@ enum GalogSvc: String, AppEnum {
     case all, ledger, pet, baby
     static var typeDisplayRepresentation: TypeDisplayRepresentation = "서비스"
     static var caseDisplayRepresentations: [GalogSvc: DisplayRepresentation] = [
-        .all: "모두(처음 모양)", .ledger: "장부", .pet: "반려동물", .baby: "육아"
+        .all: "모두(처음 모양)", .ledger: "가계부", .pet: "반려동물", .baby: "육아"
     ]
-    var name: String { switch self { case .all: return "바로 기록"; case .ledger: return "장부"; case .pet: return "반려동물"; case .baby: return "육아" } }
+    var name: String { switch self { case .all: return "바로 기록"; case .ledger: return "가계부"; case .pet: return "반려동물"; case .baby: return "육아" } }
     var color: Color { switch self { case .all: return seal; case .ledger: return cLedger; case .pet: return cPet; case .baby: return cBaby } }
     var home: String { switch self { case .all, .ledger: return "ledger"; case .pet: return "pet"; case .baby: return "baby" } }
 }
@@ -34,7 +34,7 @@ enum GalogSvc: String, AppEnum {
 enum GalogDataSvc: String, AppEnum {
     case ledger, pet, baby
     static var typeDisplayRepresentation: TypeDisplayRepresentation = "서비스"
-    static var caseDisplayRepresentations: [GalogDataSvc: DisplayRepresentation] = [.ledger: "장부", .pet: "반려동물", .baby: "육아"]
+    static var caseDisplayRepresentations: [GalogDataSvc: DisplayRepresentation] = [.ledger: "가계부", .pet: "반려동물", .baby: "육아"]
     var svc: GalogSvc { switch self { case .ledger: return .ledger; case .pet: return .pet; case .baby: return .baby } }
 }
 
@@ -169,7 +169,7 @@ struct QuickView: View {
             Spacer(minLength: 0)
             Image(systemName: a.0.icon).font(.system(size: 24, weight: .semibold))
             Text(a.0.label).font(.system(size: 16, weight: .heavy)).padding(.top, 6)
-            Text(e.svc == .all ? "장부 · 반려동물 · 육아" : "누르면 바로 열립니다").font(.system(size: 10)).opacity(0.8).lineLimit(1).minimumScaleFactor(0.7).padding(.top, 2)
+            Text(e.svc == .all ? "가계부 · 반려동물 · 육아" : "누르면 바로 열립니다").font(.system(size: 10)).opacity(0.8).lineLimit(1).minimumScaleFactor(0.7).padding(.top, 2)
         }
         .foregroundColor(.white)
         .padding(16)
