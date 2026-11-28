@@ -6,7 +6,7 @@
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function css() {
     if (document.getElementById('dsp-css')) return; var s = document.createElement('style'); s.id = 'dsp-css';
-    s.textContent = '.dsp-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--u-hair,var(--line,rgba(0,0,0,.08)))}'
+    s.textContent = '.dsp-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--u-hair,var(--line,rgba(0,0,0,.08)))}.dsp-row:first-child,:not(.dsp-row)+.dsp-row{border-top:0}'
       + '.dsp-av{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--sp-soft,var(--u-soft,var(--soft,#eee)));color:var(--sp,var(--u-acc,var(--acc,#333)))}'
       + '.dsp-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.dsp-t b{font-size:15px;font-weight:700;overflow-wrap:anywhere}.dsp-t small{font-size:13px;color:var(--u-mid,var(--ink-3,#777));overflow-wrap:anywhere}'
       + '.dsp-tag{flex:none;font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;background:var(--u-hair,rgba(0,0,0,.06));color:var(--u-ink2,var(--ink-2,#444))}'

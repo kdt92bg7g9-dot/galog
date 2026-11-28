@@ -1,3 +1,7 @@
+## v3.54.2 — Cleaner people list (2026-11-28)
+
+- Removed the thin line at the top of the shared people list.
+
 ## v3.54.1 — Instant screen changes (2026-11-28)
 
 - Removed the transition animations when moving between screens so pages open right away.
