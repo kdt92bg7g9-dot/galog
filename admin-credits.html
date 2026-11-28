@@ -83,7 +83,7 @@ code.cd{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malg
 <div class="wrap">
   <p class="tag">가록 관리자</p>
   <h1>Credit 관리</h1>
-  <p class="sub">최고관리자 전용 — 크레딧 발행·수정·회수, 보상 조건 설정, 이용자별 내역을 관리합니다. 장부는 지우지 않고 한 줄씩 쌓여서(회수는 −로 추가) 기록이 남습니다. 크레딧은 현금이 아니고 지금은 쓸 곳이 없어요(추후 유료 전환 때 사용).</p>
+  <p class="sub">최고관리자 전용 — 크레딧 발행·수정·회수, 보상 조건 설정, 이용자별 내역을 관리합니다. 가계부는 지우지 않고 한 줄씩 쌓여서(회수는 −로 추가) 기록이 남습니다. 크레딧은 현금이 아니고 지금은 쓸 곳이 없어요(추후 유료 전환 때 사용).</p>
   <div class="row" style="margin-top:6px"><a href="/admin-members.html"><button type="button">권한 관리</button></a><a href="/admin-codes.html"><button type="button">Redeem Code 관리</button></a><button type="button" class="primary" disabled>Credit 관리</button></div>
 
   <div id="blocked" class="card">
@@ -137,7 +137,7 @@ code.cd{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malg
         <div><label>작업</label><select id="a-act"><option value="grant">발행 — 크레딧을 더합니다</option><option value="revoke">회수 — 잔액에서 빼요(잔액까지만)</option><option value="set">수정 — 잔액을 이 숫자로 맞춥니다</option></select></div>
         <div><label id="a-amt-l">크레딧</label><input type="number" id="a-amt" min="0" max="10000000" step="100" placeholder="예: 5000"></div>
         <div><label>유효기간(일) — 발행·수정(증가)에만, 비우면 위 설정값</label><input type="number" id="a-exp" min="1" max="3650" placeholder="설정값 따름"></div>
-        <div style="grid-column:1/-1"><label>사유(필수 · 장부에 남습니다)</label><input type="text" id="a-note" maxlength="200" placeholder="예: 오픈 이벤트 / 오발행 회수"></div>
+        <div style="grid-column:1/-1"><label>사유(필수 · 가계부에 남습니다)</label><input type="text" id="a-note" maxlength="200" placeholder="예: 오픈 이벤트 / 오발행 회수"></div>
       </div>
       <div class="row"><button class="primary" id="a-go">실행</button></div>
       <p class="msg" id="a-msg" role="status"></p>

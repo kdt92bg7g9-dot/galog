@@ -74,7 +74,7 @@ var sb=supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publ
 var $=function(i){return document.getElementById(i)};
 if(location.hash==='#embed')document.body.classList.add('embed');
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-var NAME={home:'홈',asset:'장부',pet:'돌봄',cv:'이력서',workout:'스포츠',envelope:'Envelope',business:'Business',project:'Project',community:'커뮤니티',platform:'로그인·계정 등'};
+var NAME={home:'홈',asset:'가계부',pet:'돌봄',cv:'이력서',workout:'스포츠',envelope:'Envelope',business:'Business',project:'Project',community:'커뮤니티',platform:'로그인·계정 등'};
 var COL={home:'#1F1B16',asset:'#3C5A73',pet:'#2E7D6B',cv:'#6F7F1F',workout:'#B5562F',envelope:'#A8432F',business:'#6B55B5',project:'#3F4F86',community:'#A8457A',platform:'#685F56'};
 var ORDER=['home','asset','pet','cv','workout','envelope','business','project','community','platform'];
 var DOW=['일','월','화','수','목','금','토'];

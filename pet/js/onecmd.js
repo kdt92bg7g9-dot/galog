@@ -21,7 +21,7 @@
   window.DS_LOCAL_CMD = function (raw, peek) {
     var s0 = st(); if (!s0 || !s0.pet || !s0.onboarded) return false;
     var t = String(raw || '').trim(); if (!t || t.length > 60) return false;
-    if (/\d\s*(?:원|만\s*원|천\s*원)/.test(t)) return false;   /* 돈 이야기는 장부로(기존 읽기 규칙이 처리) */
+    if (/\d\s*(?:원|만\s*원|천\s*원)/.test(t)) return false;   /* 돈 이야기는 가계부로(기존 읽기 규칙이 처리) */
     function ok(label, fn) { if (peek) return label; try { fn(); } catch (e) { return false; } return label; }
     /* 다른 아이 이름이 들어 있으면 그 아이로 */
     var other = (s0.pets || []).filter(function (p) { return p && p.name && p.id !== s0.activePetId && t.indexOf(p.name) >= 0; })[0];
@@ -75,7 +75,7 @@
     /* 7) 열기 */
     if (!n && (vOpen || body.replace(/\s+/g, '').length <= 9)) {
       var core = body.replace(/(?:을|를|으로|로|에|좀|화면|창)?\s*(?:열기|열어\s*줘?|보기|보여\s*줘?|가기|가\s*줘|이동|확인|목록|내역)\s*$/, '').trim() || body;
-      if (/^(?:장부|가계부)$/.test(core)) return ok('장부로 가기', function () { location.href = '/ledger/'; });
+      if (/^(?:가계부|가계부)$/.test(core)) return ok('가계부로 가기', function () { location.href = '/ledger/'; });
       for (var k = 0; k < NAV.length; k++) if (NAV[k][0].test(core)) { var nv = NAV[k]; return ok(who + nv[1] + ' 열기', function () { sw(); later(function () { route(nv[2]); }); }); }
     }
     return false;

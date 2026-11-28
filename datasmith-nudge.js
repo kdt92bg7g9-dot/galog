@@ -10,7 +10,7 @@
   if (window.__dsNudge) return; window.__dsNudge = 1;
   try { if (window.top !== window.self) return; } catch (e) { return; }
   var P = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '');
-  var NAME = { asset: '장부', pet: '돌봄', cv: '이력서', workout: '스포츠', envelope: '경조사', business: '매출·손익' };
+  var NAME = { asset: '가계부', pet: '돌봄', cv: '이력서', workout: '스포츠', envelope: '경조사', business: '매출·손익' };
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function css(t) { var s = document.createElement('style'); s.textContent = t; document.head.appendChild(s); }
@@ -70,7 +70,7 @@
       var amt = money(t);
       if (!svc && amt) {
         var t2 = t.replace(/부모\s*급여|육아\s*휴직\s*급여|육휴\s*급여|휴가\s*급여/g, ' '), inc = INC.filter(function (x) { return x[1].test(x[0] === 'support' ? t : t2); })[0], cat = inc ? inc[0] : ((CAT.filter(function (x) { return x[1].test(t); })[0] || ['etc'])[0]);
-        ls('ds.qa', JSON.stringify({ svc: 'asset', act: inc ? 'income' : 'expense', amt: amt, cat: cat, t: t, memo: strip(t).slice(0, 60), at: Date.now(), v: 2 })); location.href = '/ledger/'; return;   /* 옛 가계부 화면을 닫음(2026-11-20) — 장부가 받아 입력 창을 엶 */
+        ls('ds.qa', JSON.stringify({ svc: 'asset', act: inc ? 'income' : 'expense', amt: amt, cat: cat, t: t, memo: strip(t).slice(0, 60), at: Date.now(), v: 2 })); location.href = '/ledger/'; return;   /* 옛 가계부 화면을 닫음(2026-11-20) — 가계부가 받아 입력 창을 엶 */
       }
       if (svc) { try { navigator.clipboard.writeText(t); } catch (e) {} ls('ds.qa', JSON.stringify({ svc: svc, t: t, amt: amt, memo: strip(t).slice(0, 200), at: Date.now() })); location.href = (H.urls && H.urls[svc]) || ('/' + svc + '/'); return; }
       if (!H.sb || !H.uid) { location.href = '/?cal=1'; return; }

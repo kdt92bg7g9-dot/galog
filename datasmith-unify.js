@@ -4,8 +4,8 @@
    · 삭제하려면 각 서비스 페이지의 이 스크립트 연결만 빼면 원래대로 돌아갑니다. */
 (function () {
   'use strict';
-  /* 옛 가계부 첫 화면(/asset/ · /asset/book/)을 홈 화면 앱 · 즐겨찾기로 열면 장부로 보냅니다(2026-11-20 QA — 운영 오류 기록에 옛 화면 접속이 남아 있었음).
-     물음표 뒤 값이 있는 세부 주소(가족 초대 수락 · 물건 상세 등)는 아직 장부가 이어 쓰므로 그대로 둡니다. */
+  /* 옛 가계부 첫 화면(/asset/ · /asset/book/)을 홈 화면 앱 · 즐겨찾기로 열면 가계부로 보냅니다(2026-11-20 QA — 운영 오류 기록에 옛 화면 접속이 남아 있었음).
+     물음표 뒤 값이 있는 세부 주소(가족 초대 수락 · 물건 상세 등)는 아직 가계부가 이어 쓰므로 그대로 둡니다. */
   try { var old = /^(\/(?:kr|en))?\/asset\/(?:book\/)?(?:index\.html)?$/.exec(location.pathname); if (old && !location.search && !location.hash) { location.replace((old[1] || '') + '/ledger/'); return; } } catch (e) {}
   var p = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''), SVC = p.indexOf('/pet') === 0 ? 'pet' : p.indexOf('/cv') === 0 ? 'cv' : p.indexOf('/asset') === 0 ? 'asset' : '';
   if (!SVC) return;
@@ -34,7 +34,7 @@
     }
   }[SVC];
   if (window.EW_CARE && REG && REG.manage) REG.manage = REG.manage.filter(function (m) { return ['share', 'community', 'party'].indexOf(m[0]) < 0; });   /* everwalk.app/care: 커뮤니티·산책 파티·함께 관리 없음 */
-  var LABEL = { pet: '돌봄', cv: '이력서', asset: '장부' }[SVC];
+  var LABEL = { pet: '돌봄', cv: '이력서', asset: '가계부' }[SVC];
 
   function el(h) { var d = document.createElement('div'); d.innerHTML = h; return d.firstChild; }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -92,7 +92,7 @@
     [].forEach.call(bar.querySelectorAll('[data-t]'), function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-t') === tab)); });
     var cr = document.getElementById('ds-crumb');
     if (cr) cr.remove();
-    /* 돌봄(2026-11-19 대표 지시 「장부처럼 보기 좋게」): 관리 · 입력은 카드 목록 대신 위쪽 알약 줄 + 바로 첫 화면(장부의 「가계부 기록 · 고정비 · 자산」과 같은 모양) */
+    /* 돌봄(2026-11-19 대표 지시 「가계부처럼 보기 좋게」): 관리 · 입력은 카드 목록 대신 위쪽 알약 줄 + 바로 첫 화면(가계부의 「가계부 기록 · 고정비 · 자산」과 같은 모양) */
     if (SVC === 'pet' && sub && !hub && (tab === 'input' || tab === 'manage' || ((tab === 'rep' || tab === 'set') && REG.repL))) {
       /* 2026-11-26 대표 메뉴 시안 「B」: 색 동그라미 아이콘 알약, 기록 탭은 몸 · 건강 / 먹고 마시기 / 생활 묶음 + 일괄 관리는 오른쪽 위 작은 단추(datasmith-fit.css .ds-ip*) */
       var pill = function (it) { var ic = PICO[it[0]] || ['#6E655B', 'M5 12h14']; return '<button type="button" role="tab" data-chip="' + esc(it[0]) + '" class="ds-ip' + (it[1] === sub ? ' on' : '') + '" aria-selected="' + (it[1] === sub) + '"><span class="ds-ipi" style="background:' + ic[0] + '"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + ic[1] + '"/></svg></span>' + esc(it[1]) + '</button>'; };

@@ -55,7 +55,7 @@
       + '<button type="button" class="dsc-all" data-dsc-all="1">' + (all ? '모두 해제' : '모두 선택') + '</button></div>'
       + R.map(function (r) { return rowHtml(flow, r); }).join('')
       + '<div class="dsc-foot"><button type="button" class="dsc-keep" data-dsc-keep="1" aria-pressed="' + keep + '"><span class="dsc-ck sm" aria-hidden="true"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>다음에도 이대로 고르기</button>'
-      + '<small>장부 · 캘린더에는 금액 · 날짜 · 「병원 예약」 같은 이름만 넘어갑니다</small></div>';
+      + '<small>가계부 · 캘린더에는 금액 · 날짜 · 「병원 예약」 같은 이름만 넘어갑니다</small></div>';
   }
   /* 창 안에 넣을 자리. 값이 바뀌면 refresh(flow) 로 다시 그립니다 */
   function block(flow) { css(); return '<div class="dsc" data-dsc-flow="' + esc(flow) + '" data-ds-new="2026-11-26">' + (cur[flow] ? inner(flow) : '') + '</div>'; }
@@ -140,7 +140,7 @@
 
   /* ---------- 남기는 곳 ---------- */
   async function uidOf(c) { try { var r = await c.auth.getSession(); return r && r.data && r.data.session && r.data.session.user ? r.data.session.user.id : null; } catch (e) { return null; } }
-  /* 장부 「나」에 지출 한 줄(가계부 화면과 같은 저장 방식) */
+  /* 가계부 「나」에 지출 한 줄(가계부 화면과 같은 저장 방식) */
   async function ledger(o) {
     var c = getSb(); if (!c) throw new Error('로그인 정보를 확인하지 못했습니다');
     var amt = Math.round(+o.amount || 0); if (!(amt > 0) || amt > 100000000000) throw new Error('금액을 확인해 주시길 바랍니다');
@@ -152,10 +152,10 @@
     var AS = c.schema('datasmith_asset');
     var r = await AS.rpc('sync_account_changes', { ops: [{ collection: 'book', id: id, value: row, deleted: false, base: 0, change_id: uuid() }] });
     if (r.error) throw r.error;
-    if (r.data && r.data.conflicts && r.data.conflicts.length) throw new Error('장부에 같은 기록이 있어 남기지 않았습니다');
+    if (r.data && r.data.conflicts && r.data.conflicts.length) throw new Error('가계부에 같은 기록이 있어 남기지 않았습니다');
     var rev = 0; try { rev = r.data.entries['book/' + id].revision || 0; } catch (e) {}
     try { if (o.who && window.DS_WHO) DS_WHO.set(id, o.who); } catch (e) {}   /* 누구를 위한 지출(2026-11-28 — 이 기기에만) */
-    return { href: '/ledger/', undo: async function () { var u = await AS.rpc('sync_account_changes', { ops: [{ collection: 'book', id: id, value: null, deleted: true, base: rev, change_id: uuid() }] }); if (u.error) throw u.error; if (u.data && u.data.conflicts && u.data.conflicts.length) throw new Error('장부에서 이미 바뀌어 되돌리지 못했습니다. 장부에서 직접 삭제해 주시길 바랍니다'); } };
+    return { href: '/ledger/', undo: async function () { var u = await AS.rpc('sync_account_changes', { ops: [{ collection: 'book', id: id, value: null, deleted: true, base: rev, change_id: uuid() }] }); if (u.error) throw u.error; if (u.data && u.data.conflicts && u.data.conflicts.length) throw new Error('가계부에서 이미 바뀌어 되돌리지 못했습니다. 가계부에서 직접 삭제해 주시길 바랍니다'); } };
   }
   /* 캘린더 일정 하나 */
   async function calendar(o) {
@@ -167,7 +167,7 @@
     var id = r.data && r.data.id;
     return { href: '/ledger/?go=cal&day=' + o.day, undo: async function () { if (!id) return; var d = await c.from('ds_calendar_items').delete().eq('id', id); if (d.error) throw d.error; } };
   }
-  /* 장부 「계획」 할 일 하나 — 같은 이름의 계획이 있으면 거기에 잇습니다 */
+  /* 가계부 「계획」 할 일 하나 — 같은 이름의 계획이 있으면 거기에 잇습니다 */
   async function plan(o) {
     var c = getSb(); if (!c) throw new Error('로그인 정보를 확인하지 못했습니다');
     var title = String(o.plan || '계획').slice(0, 60), made = false, pid = null;
@@ -185,7 +185,7 @@
   /* ---------- 저장 뒤: 차례로 남기고 결과 카드 ---------- */
   /* tasks: [{ k, label, go: async () => ({ undo, href }) }] — 원래 기록을 저장한 다음에 부릅니다 */
   async function run(tasks, opts) {
-    tasks = (tasks || []).filter(Boolean).filter(function (t) { return !(window.DS_MONEY_OFF && t.k === 'ledger'); });   /* 지출 잠시 감춤(2026-11-28) — 장부 지출로 넘기기 빼기 */ if (!tasks.length) return [];
+    tasks = (tasks || []).filter(Boolean).filter(function (t) { return !(window.DS_MONEY_OFF && t.k === 'ledger'); });   /* 지출 잠시 감춤(2026-11-28) — 가계부 지출로 넘기기 빼기 */ if (!tasks.length) return [];
     var res = [];
     for (var i = 0; i < tasks.length; i++) {
       var t = tasks[i], r = { t: t, ok: false };

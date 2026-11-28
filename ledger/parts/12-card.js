@@ -1,5 +1,5 @@
   /* ---------- 카드 할부(2026-11-20 대표 지시 「내 지출도 할부는 회차로 보여 주고 · 할부 이자 자동 계산 · 유이자 / 무이자 선택」) ----------
-     · 지출 기록 창에서 「할부로 결제」를 켜면 달마다 나갈 금액을 회차마다 장부에 한 줄씩 남깁니다(메모 끝 「(할부 k/n)」 — 물건으로 넘길 때 묶음으로 읽는 표시와 같음, 줄의 inst 에 묶음 정보).
+     · 지출 기록 창에서 「할부로 결제」를 켜면 달마다 나갈 금액을 회차마다 가계부에 한 줄씩 남깁니다(메모 끝 「(할부 k/n)」 — 물건으로 넘길 때 묶음으로 읽는 표시와 같음, 줄의 inst 에 묶음 정보).
      · 원금은 개월 수로 나누고 나머지는 첫 회차에. 유이자는 회차마다 「남은 원금 × 연 수수료율 ÷ 12」를 더합니다(카드사 할부 수수료 계산 방식의 참고용 근사치 — 실제 청구액과 다를 수 있음).
      · 결제일이 지난 회차는 결제한 것으로, 남은 회차는 예정으로 봅니다(카드는 자동으로 빠져나가므로 따로 체크하지 않음). */
   function ipSched(P, n, rate, first, day) {
@@ -50,7 +50,7 @@
   function ipRow(g, P, x) {
     return { id: ipId(g, x.k), type: 'entry', kind: 'expense', date: x.d, amount: x.amt, category: P.cat || 'etc', memo: P.name + ' (할부 ' + x.k + '/' + P.n + ')', pay: P.pay || 'card', payFrom: P.payFrom || undefined, fromAsset: P.fromAsset || undefined, inst: { g: g, k: x.k, n: P.n, p: P.p || null, r: P.r == null ? null : P.r, buy: P.buy || null, prin: x.prin || null, int: x.int || 0 }, createdAt: new Date().toISOString() };
   }
-  /* 결제일이 된 회차를 장부에 기록 — 장부를 열 때 한 번. 같은 회차는 정해진 번호(ipId)로 저장해 두 기기에서 열어도 두 번 기록되지 않음 */
+  /* 결제일이 된 회차를 가계부에 기록 — 가계부를 열 때 한 번. 같은 회차는 정해진 번호(ipId)로 저장해 두 기기에서 열어도 두 번 기록되지 않음 */
   async function ipDue() {
     var M = X.iplan || {}, add = [], keep = {}, changed = false;
     Object.keys(M).forEach(function (g) { var P = M[g]; if (!P || !Array.isArray(P.rows)) { changed = true; return; }
@@ -85,7 +85,7 @@
       var ids = fut.map(function (r) { return r.id; });
       await syncOps(ids.map(function (id) { return ['book', id, null, true]; })); X.book = X.book.filter(function (r) { return ids.indexOf(r.id) < 0; });
       for (var i = 0; i < ids.length; i++) await shareFollow(ids[i], null, true);
-      S.busy = false; render(); toast('앞으로의 ' + ids.length + '회차는 결제일에 장부에 기록합니다');
+      S.busy = false; render(); toast('앞으로의 ' + ids.length + '회차는 결제일에 가계부에 기록합니다');
     } catch (er) { S.busy = false; btn.disabled = false; toast((er && er.message) || '바꾸지 못했습니다'); }
   }
   /* 할부 묶음 — inst 정보가 있는 줄(새 방식)과 메모 끝 「(할부 k/n)」만 있는 예전 줄을 함께 묶습니다 */
@@ -102,7 +102,7 @@
       .filter(function (o) { return o.left.length; }).sort(function (a, b) { return a.left[0].date < b.left[0].date ? -1 : 1; });
   }
   /* 할부 「결제 예정」 줄(2026-11-20 대표 「물건 → 지출로 만들었는데 할부 내역만 뜨고 지출에는 안 떠」): 결제일이 오지 않은 회차 · 할부로 산 날을
-     지출 목록에 흐리게 보여 주기만 합니다. 장부에 저장하지 않고 합계에도 넣지 않으며, 결제일이 되면 ipDue 가 진짜 기록으로 남깁니다. */
+     지출 목록에 흐리게 보여 주기만 합니다. 가계부에 저장하지 않고 합계에도 넣지 않으며, 결제일이 되면 ipDue 가 진짜 기록으로 남깁니다. */
   function ipPend(ym, q) {
     var out = [], md = function (d) { var x = new Date(d + 'T12:00:00'); return (x.getMonth() + 1) + '월 ' + x.getDate() + '일'; };
     Object.keys(X.iplan || {}).forEach(function (g) { var P = X.iplan[g]; if (!P || !Array.isArray(P.rows) || !P.rows.length) return;
@@ -117,7 +117,7 @@
     var L = ipPend(ym, q); if (!L.length) return '';
     return '<div class="dayh" data-ds-new="2026-11-20"><b>결제 예정 <span>' + L.length + '건</span></b><span class="sub">합계에 넣지 않음</span></div><div class="list" style="opacity:.6">'
       + L.map(function (o) { return '<button type="button" class="li" data-ipopen="' + esc(o.g) + '" data-ipg="' + esc(o.g) + '" aria-label="' + esc(o.name) + ' 할부 보기 · 삭제" style="border:0;background:none;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit">' + badge(CATN[o.cat] || '할부', o.cat || 'etc') + '<span class="t"><b style="font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(o.name) + '</b><span class="sub">' + esc(o.sub) + '</span></span><b style="flex:none">' + W(o.amt) + '</b><span aria-hidden="true" style="flex:none;color:var(--u-mid)">›</span></button>'; }).join('')
-      + '</div><span class="sub" style="font-size:13px">결제일이 되면 장부에 지출로 기록됩니다.</span>';
+      + '</div><span class="sub" style="font-size:13px">결제일이 되면 가계부에 지출로 기록됩니다.</span>';
   }
   /* 결제 예정 줄을 누르면(2026-11-23 대표 「이거 삭제도 안 되고」): 그 할부의 회차 · 남은 금액과 「모두 삭제」(두 번 눌러야, 지난 회차는 휴지통) */
   function sheetIp(g) {
@@ -125,7 +125,7 @@
     var P = (X.iplan || {})[g] || {}, to = (P.to || []).map(function (pid) { var x = spaces().filter(function (y) { return ledOf(y) === pid; })[0]; return x ? x.name : ''; }).filter(Boolean);
     openSheet('<span class="grip"></span><div class="sh-h"><b>' + esc(o.name) + '</b>' + XB + '</div>'
       + '<div class="card" style="gap:4px"><span class="sub">' + (o.buy ? dLabel(o.buy) + ' 구매 · ' : '') + o.n + '개월 할부' + (o.rate ? ' · 연 ' + o.rate + '%' : o.rate === 0 ? ' · 무이자' : '') + '</span><b class="big">' + W(o.total) + '</b><span class="sub">남은 ' + W(o.leftAmt) + ' · ' + o.left.length + '회차 남음' + (to.length ? ' · 결제일마다 ' + esc(to.join(' · ')) + '에도 기록' : '') + (P.payFrom ? ' · ' + esc(P.payFrom) : '') + '</span></div>'
-      + '<div class="list">' + o.rows.map(function (r) { var k = r.inst ? r.inst.k : 0; return '<div class="li"><span class="t"><b style="font-size:14.5px">' + k + '회차</b><span class="sub">' + dLabel(r.date) + (r._plan ? ' · 결제일에 기록' : ' · 장부에 기록됨') + '</span></span><b style="flex:none">' + W(+r.amount || 0) + '</b></div>'; }).join('') + '</div>'
+      + '<div class="list">' + o.rows.map(function (r) { var k = r.inst ? r.inst.k : 0; return '<div class="li"><span class="t"><b style="font-size:14.5px">' + k + '회차</b><span class="sub">' + dLabel(r.date) + (r._plan ? ' · 결제일에 기록' : ' · 가계부에 기록됨') + '</span></span><b style="flex:none">' + W(+r.amount || 0) + '</b></div>'; }).join('') + '</div>'
       + '<span class="sub">금액 · 개월을 고치려면 이 할부를 삭제한 뒤 다시 기록하시길 바랍니다.</span>'
       + '<button type="button" class="lnk" data-ipdel="' + esc(g) + '" style="align-self:center;color:var(--u-err);min-height:44px">이 할부 ' + o.rows.length + '회차 모두 삭제</button>');
   }
@@ -144,19 +144,19 @@
           + (function () { var fut = o.rows.filter(function (r) { return r.id && r.date > TODAY; }).length; return fut ? '<button type="button" class="lnk" data-iplater="' + esc(o.g) + '" style="display:flex;width:fit-content;margin-top:8px;min-height:40px">앞으로의 ' + fut + '회차는 결제일에 기록하기</button>' : ''; })()
           + '<button type="button" class="lnk" data-ipdel="' + esc(o.g) + '" data-ds-new="2026-11-20" style="display:flex;width:fit-content;margin-top:8px;color:var(--u-err);min-height:40px">이 할부 ' + o.rows.length + '회차 모두 삭제</button></details></div>'; }).join('') + '</div>';
   }
-  /* 계획에 내 지출 불러오기(2026-11-20 대표 지시 「내 지출에서 불러올 수 있게 해서 이 내역과 연동」): 이미 장부에 있는 지출을 골라 그 계획의 지출로 잇습니다.
-     장부에 한 번 더 기록하지 않으므로 이중으로 세지 않습니다. 계획 지출 줄의 note 에 'book:번호'(어느 장부 줄인지), link_svc 'asset' */
+  /* 계획에 내 지출 불러오기(2026-11-20 대표 지시 「내 지출에서 불러올 수 있게 해서 이 내역과 연동」): 이미 가계부에 있는 지출을 골라 그 계획의 지출로 잇습니다.
+     가계부에 한 번 더 기록하지 않으므로 이중으로 세지 않습니다. 계획 지출 줄의 note 에 'book:번호'(어느 가계부 줄인지), link_svc 'asset' */
   function planImp(pid) {
     var have = {}, haveG = {}; planItems(pid).forEach(function (i) { var m = /^book:(.+)$/.exec(i.note || ''); if (m) have[m[1]] = 1; var mg = /^inst:(.+)$/.exec(i.note || ''); if (mg) haveG[mg[1]] = 1; });
-    /* 할부 구매는 한 줄로(2026-11-20 대표 「넘겼는데 지출 불러오기에 내역이 안 떠」): 결제일이 오지 않은 회차는 아직 장부에 없으므로, 할부 묶음을 총액 · 산 날로 불러옵니다(note 'inst:묶음') */
+    /* 할부 구매는 한 줄로(2026-11-20 대표 「넘겼는데 지출 불러오기에 내역이 안 떠」): 결제일이 오지 않은 회차는 아직 가계부에 없으므로, 할부 묶음을 총액 · 산 날로 불러옵니다(note 'inst:묶음') */
     var IG = ipGroups(), gHtml = IG.map(function (o) { var on = haveG[o.g] || o.rows.some(function (r) { return r.id && have[r.id]; }), d0 = o.buy || (o.rows[0] && o.rows[0].date) || TODAY;
         return '<button type="button" class="li" data-pipick="g:' + esc(o.g) + '" data-q="' + esc((o.name + ' 할부').toLowerCase()) + '" aria-pressed="false"' + (on ? ' disabled' : '') + ' style="border:0;background:none;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit' + (on ? ';opacity:.55' : '') + '"><span class="bdg shck" aria-hidden="true" style="background:none;border:2px solid var(--u-hair2)"></span><span class="t"><b style="font-size:15px">' + esc(o.name) + '</b><span class="sub">' + esc(String(d0).replace(/-/g, '.')) + ' · ' + o.n + '개월 할부 · 총액' + (o.rows.some(function (r) { return r.id; }) ? '' : ' · 결제일 전') + (on ? ' · 이미 불러옴' : '') + '</span></span><b style="flex:none">' + W(o.total) + '</b></button>'; }).join('');
     var from = monthStart(YM, 5), rows = X.book.filter(function (r) { return r.kind === 'expense' && (r.date >= from || r.fromAsset) && r.date <= addDays(TODAY, 400); }).sort(function (a, b) { return a.date < b.date ? 1 : -1; });
     S.pimp = { pid: pid, sel: {} };
     openSheet('<span class="grip"></span><div class="sh-h"><b>내 지출에서 불러오기</b>' + XB + '</div>'
-      + '<span class="sub">이미 장부에 기록한 지출을 골라 이 계획의 지출로 잇습니다. 장부에 다시 기록하지 않으므로 두 번 세지 않습니다.</span>'
+      + '<span class="sub">이미 가계부에 기록한 지출을 골라 이 계획의 지출로 잇습니다. 가계부에 다시 기록하지 않으므로 두 번 세지 않습니다.</span>'
       + '<input id="piQ" type="search" placeholder="검색 — 메모 · 분류" aria-label="불러올 지출 검색" style="width:100%;min-height:46px;border-radius:14px;border:1px solid var(--u-hair2);padding:0 14px;background:var(--u-surf);color:var(--u-ink);font:inherit;font-size:16px">'
-      + (gHtml ? '<div class="dayh"><b>할부로 산 것 <span>' + IG.length + '건</span></b><span class="sub">총액 한 줄로 불러옴</span></div><div class="list">' + gHtml + '</div><div class="dayh"><b>장부의 지출</b></div>' : '')
+      + (gHtml ? '<div class="dayh"><b>할부로 산 것 <span>' + IG.length + '건</span></b><span class="sub">총액 한 줄로 불러옴</span></div><div class="list">' + gHtml + '</div><div class="dayh"><b>가계부의 지출</b></div>' : '')
       + '<div class="list">' + (rows.length ? rows.map(function (r) { var m0 = INST_TAG.exec(r.memo || ''), g0 = r.inst && r.inst.g ? r.inst.g : m0 ? 'm:' + (r.memo || '').replace(INST_TAG, '') + '|' + m0[2] + '|' + r.category : ''; var on = have[r.id] || (g0 && haveG[g0]);
           return '<button type="button" class="li" data-pipick="' + esc(r.id) + '" data-q="' + esc(((r.memo || '') + ' ' + (CATN[r.category] || '')).toLowerCase()) + '" aria-pressed="false"' + (on ? ' disabled' : '') + ' style="border:0;background:none;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit' + (on ? ';opacity:.55' : '') + '"><span class="bdg shck" aria-hidden="true" style="background:none;border:2px solid var(--u-hair2)"></span><span class="t"><b style="font-size:15px">' + esc(r.memo || CATN[r.category] || '지출') + '</b><span class="sub">' + r.date.replace(/-/g, '.') + ' · ' + esc(CATN[r.category] || '') + (on ? ' · 이미 불러옴' : '') + '</span></span><b style="flex:none">' + W(r.amount) + '</b></button>'; }).join('') : '<span class="sub">최근 6개월 지출 기록이 없습니다.</span>') + '</div>'
       + '<button type="button" class="btn" data-pigo="1" disabled>선택한 지출 불러오기</button>', true);

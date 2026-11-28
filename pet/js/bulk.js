@@ -734,7 +734,7 @@ window.DS_PET_BULK = (function () {
   function ensureCss() {
     if (window.__dsPetBulkCss) return; window.__dsPetBulkCss = 1;
     const st = document.createElement('style');
-    /* 일괄 관리(2026-11-19 대표 지시 「시각화 이쁘게 · 버튼 가운데」): 장부와 같은 카드 — 안쪽 여백 · 흰 카드 · 단계 제목에 색 점 · 버튼은 글자 가운데 */
+    /* 일괄 관리(2026-11-19 대표 지시 「시각화 이쁘게 · 버튼 가운데」): 가계부와 같은 카드 — 안쪽 여백 · 흰 카드 · 단계 제목에 색 점 · 버튼은 글자 가운데 */
     st.textContent = [
       '.bp-card{background:var(--u-surf)!important;border:1px solid var(--u-hair)!important;border-radius:18px!important;box-shadow:none!important;padding:18px 20px!important;overflow:visible!important}',
       '.bp-card.bp-lead{background:var(--u-soft)!important;border-color:transparent!important;padding:16px 20px!important}',

@@ -200,7 +200,7 @@ var RV={tab:'p',rows:[],pending:0};
 var RVWHY={tier:'달인 이상 요청',repeat:'같은 이메일 재요청',no_record:'체험 중 기록 없음'};
 var RVST={pending:'대기',approved:'승인',rejected:'철회',revoked:'승인 취소'};
 var RVTIER={plus:'견습',premium:'숙련',elite:'달인',master:'명장'};
-var RVSVC={workout:'스포츠',cv:'이력서',pet:'돌봄',asset:'장부',envelope:'Envelope',business:'Business'};
+var RVSVC={workout:'스포츠',cv:'이력서',pet:'돌봄',asset:'가계부',envelope:'Envelope',business:'Business'};
 function rvEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function rvDt(x){if(!x)return '—';var d=new Date(x);return d.toLocaleDateString('ko-KR')+' '+d.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}
 function rvUse(a){var r=(a||[]).filter(function(u){return RVSVC[u.service]}).map(function(u){return RVSVC[u.service]+' '+u.days+'일·'+u.min+'분'});return r.length?rvEsc(r.join(' · ')):'기록 없음'}

@@ -157,7 +157,7 @@ th{background:#FBF8F2;font-size:11px;letter-spacing:.06em;color:var(--mid);font-
       </div>
       <label>허용할 서비스 — 등급과 별개로 직접 선택할 수 있습니다</label>
       <div class="svc">
-        <label class="cb"><input type="checkbox" value="asset" class="ed-svc"> 장부</label>
+        <label class="cb"><input type="checkbox" value="asset" class="ed-svc"> 가계부</label>
         <label class="cb"><input type="checkbox" value="pet" class="ed-svc"> 돌봄</label>
         <label class="cb"><input type="checkbox" value="cv" class="ed-svc"> 이력서</label>
         <label class="cb"><input type="checkbox" value="workout" class="ed-svc"> 스포츠</label>
@@ -200,7 +200,7 @@ var myRole='user', ROLES={}, ROLE_KO={user:'일반 사용자',admin:'관리자',
 var sb = supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-');
 var $ = function(id){return document.getElementById(id)};
 var TIER = { free:'입문', plus:'견습', premium:'숙련', elite:'달인', master:'명장', business:'Business', super:'장인' };
-var SVC  = { asset:'장부', pet:'돌봄', cv:'이력서', workout:'스포츠', envelope:'Envelope', business:'Business', project:'Project' };   /* Project 는 모든 회원(권한 체크 없음) — 표시용 */
+var SVC  = { asset:'가계부', pet:'돌봄', cv:'이력서', workout:'스포츠', envelope:'Envelope', business:'Business', project:'Project' };   /* Project 는 모든 회원(권한 체크 없음) — 표시용 */
 var SRC  = { admin_grant:'관리자 직접', membership:'Redeem Code', free7:'무료 체험', grandfathered:'그랜드파더', redeem_code:'Redeem Code' };
 var ACT  = { grant:'부여', change:'변경', extend:'연장', revoke:'회수' };
 var ST   = { active:'Active', grandfathered:'그랜드파더', revoked:'회수됨', canceled:'Canceled', past_due:'Past Due' };
@@ -307,7 +307,7 @@ async function open(u, scroll){
   var d = r.data || {};
   var m = d.membership || {};
   var active = (d.services||[]).filter(isActive);
-  $('ed-cur').textContent = '로그인한 회원은 장부 · 돌봄을 모두 이용합니다. 플랜 · 서비스별 권한은 2026년 11월 19일에 끝났습니다.';
+  $('ed-cur').textContent = '로그인한 회원은 가계부 · 돌봄을 모두 이용합니다. 플랜 · 서비스별 권한은 2026년 11월 19일에 끝났습니다.';
   $('ed-tier').value = m.tier || 'free';
   var boxes = document.querySelectorAll('.ed-svc');
   boxes.forEach(function(c){

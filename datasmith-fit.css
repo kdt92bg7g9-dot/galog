@@ -1,4 +1,4 @@
-/* 기기마다 보기 좋게 화면 맞추기 — 장부 · 반려동물 · 육아 · 돌봄 고르기 · 내 계정이 함께 받는다(2026-11-23 대표 지시
+/* 기기마다 보기 좋게 화면 맞추기 — 가계부 · 반려동물 · 육아 · 돌봄 고르기 · 내 계정이 함께 받는다(2026-11-23 대표 지시
    「아이폰 앱에서 너무 꽉 차 보인다 — PC · 모바일 웹 · 애플 · 안드로이드 앱 모두 그 기기에 맞게 저절로」).
    ① 창(시트)은 휴대폰 위쪽 상태 표시줄(시계 · 배터리) · 노치 아래에서 멈춘다 — 제목이 시계와 겹치지 않게
    ② 아래쪽 홈 막대 · 가로 화면의 양옆 노치만큼 여백
@@ -33,7 +33,7 @@ summary:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none;
 /* 2026-11-23 화면 점검: 반 칸에 놓인 날짜 · 시간 칸이 좁은 화면에서 「오후 6」처럼 잘림 → 좁은 화면에서는 한 줄을 다 씀 */
 @media (max-width:480px){.grid2>.field:has(input[type=datetime-local]),.grid2>label:has(input[type=datetime-local]),.grid2>div:has(>input[type=datetime-local]){grid-column:1/-1}}
 /* 긴 설명은 ? 안으로(2026-11-23 대표 「긴 설명을 ? 안으로」 · 공통 법칙 1): <details class="dsq"><summary aria-label="설명 보기">?</summary><div>설명</div></details>
-   제목 줄 옆에 두면 ? 동그라미만 보이고, 누르면 아래에 설명이 펼쳐집니다. 장부 · 돌봄 · 육아 공통 */
+   제목 줄 옆에 두면 ? 동그라미만 보이고, 누르면 아래에 설명이 펼쳐집니다. 가계부 · 돌봄 · 육아 공통 */
 details.dsq{display:inline-block;vertical-align:middle}
 details.dsq>summary{list-style:none;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.3px solid var(--u-hair2,rgba(31,27,22,.3));color:var(--u-mid,#6B6359);background:var(--u-surf,#FBF8F2);font:800 12px/1 inherit;cursor:pointer;position:relative;vertical-align:middle}
 details.dsq>summary::-webkit-details-marker{display:none}
@@ -47,10 +47,10 @@ details.dsq>div{position:absolute;left:12px;right:12px;z-index:6;margin-top:8px;
 .ds-chi,details.dsq>summary{font-size:0!important;line-height:0!important;padding:0!important}
 .ds-chi::before,details.dsq>summary::before{content:"";display:block;width:11px;height:11px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.2 8.6a3.9 3.9 0 0 1 7.6 1.2c0 2.6-3.8 3.2-3.8 5.6' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='20.4' r='2' fill='black'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.2 8.6a3.9 3.9 0 0 1 7.6 1.2c0 2.6-3.8 3.2-3.8 5.6' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='20.4' r='2' fill='black'/%3E%3C/svg%3E") center/contain no-repeat}
 details.dsq>summary::before{width:12px;height:12px}
-/* 자주 찾는 단추 묶음 머리글(2026-11-23 — 장부 · 반려동물 · 육아 공통, DS_QUICK.gh) */
+/* 자주 찾는 단추 묶음 머리글(2026-11-23 — 가계부 · 반려동물 · 육아 공통, DS_QUICK.gh) */
 .qgh{display:flex;align-items:center;gap:6px;margin:10px 2px 4px;font-size:13px;font-weight:700;color:var(--u-ink2,#4A443D);grid-column:1/-1}
 .qgh i{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
-/* 자주 찾는 단추 고르기(2026-11-23 — 장부 · 반려동물 · 육아 공통, DS_QUICK.editor) */
+/* 자주 찾는 단추 고르기(2026-11-23 — 가계부 · 반려동물 · 육아 공통, DS_QUICK.editor) */
 .qhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .qedit{min-height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--u-hair2,rgba(31,27,22,.18));background:var(--u-surf,#FBF8F2);color:var(--u-ink2,#4A443D);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 #dsq-ed{position:fixed;inset:0;z-index:9000;display:flex;align-items:flex-end;justify-content:center}
@@ -74,7 +74,7 @@ details.dsq>summary::before{width:12px;height:12px}
 .dsq-f{display:flex;gap:8px;margin-top:18px}
 .dsq-r{flex:1;min-height:50px;border-radius:14px;border:1px solid var(--u-hair2,rgba(31,27,22,.18));background:var(--u-surf,#FBF8F2);color:var(--u-ink,#1F1B16);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 .dsq-ok{flex:2;min-height:50px;border-radius:14px;border:0;background:var(--u-acc,#A8432F);color:var(--u-on,#fff);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
-/* 그림 알약 메뉴(2026-11-26 대표 메뉴 시안 「B」 — 장부 · 반려동물 · 육아 공통): 색 동그라미 아이콘 + 이름, 고른 것은 먹색으로 꽉 채움, 묶음 이름은 작은 회색 글씨 */
+/* 그림 알약 메뉴(2026-11-26 대표 메뉴 시안 「B」 — 가계부 · 반려동물 · 육아 공통): 색 동그라미 아이콘 + 이름, 고른 것은 먹색으로 꽉 채움, 묶음 이름은 작은 회색 글씨 */
 .ds-ipm{display:flex;flex-direction:column;gap:10px;margin:14px 0 6px}
 .ds-ipg{display:flex;flex-direction:column;gap:6px}
 .ds-ipg-h{display:flex;align-items:center;justify-content:space-between;min-height:28px;font-size:12.5px;font-weight:800;color:var(--u-mid,#6E655B)}
@@ -90,6 +90,6 @@ details.dsq>summary::before{width:12px;height:12px}
 .ds-chiprow.ds-ipm button.ds-ip{min-height:44px;padding:0 14px 0 6px;border-radius:999px;border:1.5px solid var(--u-hair2,rgba(127,127,127,.3));background:var(--u-surf,#fff);color:var(--u-ink,#2B2622);font-size:14px;font-weight:700;justify-content:flex-start}
 .ds-chiprow.ds-ipm button.ds-ip.on{background:var(--u-ink,#2B2622);border-color:var(--u-ink,#2B2622);color:var(--u-surf,#fff);font-weight:800}
 .ds-chiprow.ds-ipm .ds-ipg-h button{min-height:36px;padding:0 2px;border:0;border-radius:0;background:none;color:var(--u-acc,#A8432F);font-size:12.5px;font-weight:800}
-/* 기록 종류 알약은 글자만(2026-11-28 대표 「어디는 아이콘이 있고 어디는 없으니까 — 아이콘 다 없애줘」): 반려동물 · 육아 · 어르신 · 장부 모두 같은 모양 */
+/* 기록 종류 알약은 글자만(2026-11-28 대표 「어디는 아이콘이 있고 어디는 없으니까 — 아이콘 다 없애줘」): 반려동물 · 육아 · 어르신 · 가계부 모두 같은 모양 */
 .ds-ip .ds-ipi{display:none}
 .ds-ip,.ds-chiprow.ds-ipm button.ds-ip{padding:0 16px;justify-content:center}

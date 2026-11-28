@@ -7,11 +7,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="google-adsense-account" content="ca-pub-5981177792420710">
 <title>가록</title>
-<meta name="description" content="가계부 · 자산 · 주고받은 돈을 담은 장부와 반려동물 기록을 담은 돌봄을 계정 하나로 씁니다.">
+<meta name="description" content="가계부 · 자산 · 주고받은 돈을 담은 가계부와 반려동물 기록을 담은 돌봄을 계정 하나로 씁니다.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="가록">
 <meta property="og:title" content="가록 — 흩어진 기록을 한곳에, 함께 관리하는 공간">
-<meta property="og:description" content="가계부 · 자산 · 주고받은 돈을 담은 장부와 반려동물 기록을 담은 돌봄을 계정 하나로 씁니다.">
+<meta property="og:description" content="가계부 · 자산 · 주고받은 돈을 담은 가계부와 반려동물 기록을 담은 돌봄을 계정 하나로 씁니다.">
 <meta property="og:image" content="https://galog.kr/brand/og.png?v=20261119">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -213,7 +213,7 @@ try{localStorage.removeItem('ds.early.v1')}catch(e){}/* 로그인 화면에 오�
       <h2 class="bs-h rise d1">흩어진 기록을 한곳에,<br>함께 관리하는 공간.</h2>
       <p class="bs-sub rise d2">기록하면 계산과 보고서는 알아서 정리됩니다. <br><b>설치 없이, 브라우저에서 바로 씁니다.</b></p>
       <ul class="bs-list rise d3" aria-label="가록 서비스">
-        <li style="--c:var(--u-acc,#A8432F)"><span class="n">01</span><b>장부</b><span class="d">가계부 · 자산 · 주고받은 돈 · 가게 · 계획</span></li>
+        <li style="--c:var(--u-acc,#A8432F)"><span class="n">01</span><b>가계부</b><span class="d">가계부 · 자산 · 주고받은 돈 · 가게 · 계획</span></li>
         <li style="--c:var(--u-ink2,#4A443C)"><span class="n">02</span><b>돌봄</b><span class="d">반려동물 · 육아 기록</span></li>
       </ul>
     </div>
@@ -671,7 +671,7 @@ buildSso();
     var fem=(q.get('email')||'').trim();
     if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fem)){$('in-email').value=fem;$('up-email').value=fem}
     window.__upPlan='family';
-    $('su-summary').innerHTML='<b>사업장 초대</b><br>초대받은 메일 주소로 가입하면 장부에서 그 사업장을 함께 쓸 수 있습니다.';
+    $('su-summary').innerHTML='<b>사업장 초대</b><br>초대받은 메일 주소로 가입하면 가계부에서 그 사업장을 함께 쓸 수 있습니다.';
     suShow(3);$('su-steps').textContent='초대받은 메일 주소로 가입';
     var fn=document.createElement('p');fn.className='note';fn.style.cssText='margin:0 0 12px;font-size:13px;color:var(--white)';
     fn.textContent='사업장 초대를 받았습니다. 초대받은 메일 주소로 로그인하거나, 처음이면 「회원가입」을 눌러 주시길 바랍니다.';

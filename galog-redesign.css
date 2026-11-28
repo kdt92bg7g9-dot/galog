@@ -1,8 +1,8 @@
-/* 가록 리디자인(2026-11-25 — 대표가 고른 시안 「가록 리디자인 시안」 모양으로 장부 · 반려동물 · 육아를 맞춤).
+/* 가록 리디자인(2026-11-25 — 대표가 고른 시안 「가록 리디자인 시안」 모양으로 가계부 · 반려동물 · 육아를 맞춤).
    기준: 프로젝트 문서 galog-visual-style.md. 모양만 바꾸고 기록 · 저장 흐름은 건드리지 않는다. 색은 공통 토큰만.
    순서: 1 머리줄 로고  2 한 줄 기록  3 자주 찾는  4 카드  5 목록  6 탭  7 창(시트)  8 그림 카드 공통 부품 */
 
-/* 1. 머리줄 로고 「家 | 장부.」 — 점은 서비스 색 */
+/* 1. 머리줄 로고 「家 | 가계부.」 — 점은 서비스 색 */
 .glogo{display:inline-flex;align-items:baseline;gap:0;white-space:nowrap;font-family:"Cormorant Garamond",Georgia,"Times New Roman",serif;font-size:24px;font-weight:500;letter-spacing:.02em;color:var(--u-ink);line-height:1.2}
 .glogo .gl-bar{color:var(--u-mid);font-weight:400;margin:0 .32em 0 .28em}
 .glogo .gl-nm{font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo",system-ui,sans-serif;font-size:23px;font-weight:800;letter-spacing:-.04em}
@@ -129,7 +129,7 @@ span.glogo.gl-s::before{width:24px;height:24px;border-radius:6px}span.glogo.gl-s
 .gr-tile .k{font-size:13px;color:var(--u-mid)}.gr-tile b{font-size:18px;letter-spacing:-.02em;margin-top:-4px;overflow-wrap:anywhere}.gr-tile small{font-size:12px;color:var(--u-mid)}
 .gr-h{display:block;font-size:15px;padding:4px 4px 0}
 
-/* 9. 프로필 카드(DS_PICKBAR.card) — 장부 · 반려동물 · 육아 네 탭 같은 자리 */
+/* 9. 프로필 카드(DS_PICKBAR.card) — 가계부 · 반려동물 · 육아 네 탭 같은 자리 */
 .gpc{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:24px;background:var(--u-surf);box-shadow:0 1px 2px color-mix(in srgb,var(--u-ink) 6%,transparent),0 10px 24px -20px color-mix(in srgb,var(--u-ink) 30%,transparent)}
 .gpc-top{display:flex;align-items:center;gap:14px}
 .gpc-av{width:56px;height:56px;flex:none;border-radius:18px;display:grid;place-items:center;overflow:hidden;background:color-mix(in srgb,var(--gpc,var(--u-acc)) 16%,var(--u-surf));color:var(--gpc,var(--u-acc));font-weight:800;font-size:20px}
@@ -254,7 +254,7 @@ html[data-ds-service="pet"] .row.wrap{padding-left:0!important;padding-right:0!i
 #ds-qa-slot #ds-qa-head .ex .gq-paste,#ds-qa-slot .gq-paste{background:var(--u-surf,#FBF8F2)!important;color:var(--gq-c,var(--u-acc))!important;border:0!important;font-weight:800!important;box-shadow:0 2px 8px -4px rgba(0,0,0,.35)}
 #ds-qa-slot .gq-paste svg{stroke:currentColor}
 #ds-qa-slot .ds-qa-how{background:transparent!important;border:0!important;padding:0 2px!important;min-height:32px;text-decoration:underline;text-underline-offset:3px;font-weight:700}
-/* 장부 전체: 도넛 그래프를 누르면 공간별 예산 창(2026-11-25) — 가운데 작은 「예산 ›」 표시 */
+/* 가계부 전체: 도넛 그래프를 누르면 공간별 예산 창(2026-11-25) — 가운데 작은 「예산 ›」 표시 */
 .allb-tap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:12px;font-weight:800;color:var(--u-ink2);padding:4px 9px;border-radius:999px;background:var(--u-bg);white-space:nowrap}
 .allb-tap::after{content:" ›"}
 [data-allbud]:focus-visible{outline:2px solid var(--u-acc);outline-offset:3px}
@@ -349,7 +349,7 @@ html[lang=en] .spmode,html[lang=en] .sf-petbar{overflow-x:auto;scrollbar-width:n
 html[lang=en] .spmode::-webkit-scrollbar,html[lang=en] .sf-petbar::-webkit-scrollbar{display:none}
 html[lang=en] .spmode button,html[lang=en] .sf-petbar button{flex:1 0 auto;padding:0 10px;font-size:14.5px}
 
-/* 오늘 맨 위 서비스 칸 4개(반려동물 · 육아 · 부모님 · 장부, 2026-11-27) */
+/* 오늘 맨 위 서비스 칸 4개(반려동물 · 육아 · 부모님 · 가계부, 2026-11-27) */
 .gl-svc:has(> button:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}.gl-svc:has(> button:nth-child(4)) button{padding:12px 10px;min-height:88px;gap:12px}.gl-svc:has(> button:nth-child(4)) b{font-size:14.5px;white-space:nowrap}
 
 /* 우리 가족 구성 · 강강약약(2026-11-27, datasmith-homeprof.js) */
@@ -400,7 +400,7 @@ html[lang=en] .spmode button,html[lang=en] .sf-petbar button{flex:1 0 auto;paddi
 #ds-qa-slot #ds-qa-msg .ds-qa-how{color:var(--u-mid)!important}
 #ds-qa-slot [data-ds-new-on="1"]::before{display:none!important}
 
-/* 큼직한 메뉴 단추(2026-11-28 대표 「대시보드 · 기록 · 통계 · 설정도 위젯화 — 단순한 큼직한 버튼 위주」): 장부 · 반려동물 · 육아 · 부모님 같은 모양.
+/* 큼직한 메뉴 단추(2026-11-28 대표 「대시보드 · 기록 · 통계 · 설정도 위젯화 — 단순한 큼직한 버튼 위주」): 가계부 · 반려동물 · 육아 · 부모님 같은 모양.
    그림 + 이름의 네 칸, 고른 칸은 서비스 색으로 채움. 코드 속 값(data-tab · data-t)과 누르는 동작은 그대로 */
 #tabs.tabs,#ds-tabs.ds-tabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-flow:row!important;gap:8px!important;padding:4px 16px 8px!important;margin:8px 0 6px!important;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important}
 #ds-tabs.ds-tabs{width:auto!important;max-width:848px!important;margin-left:auto!important;margin-right:auto!important}

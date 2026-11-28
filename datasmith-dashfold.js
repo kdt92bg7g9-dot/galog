@@ -1,5 +1,5 @@
 /* 대시보드 접기(2026-11-23 대표 「대시보드가 너무 길어서 뭐가 뭔지 모르겠어 — 메뉴별로 펼치고 숨기기(기본값 숨기기), 한 줄 기록 · 자주 찾는을 중심으로」)
-   장부 · 돌봄(반려동물 · 육아) 공통. 대시보드 탭에서만, 카드마다 첫 줄(제목)만 보이고 누르면 펼칩니다.
+   가계부 · 돌봄(반려동물 · 육아) 공통. 대시보드 탭에서만, 카드마다 첫 줄(제목)만 보이고 누르면 펼칩니다.
    · 접지 않는 카드: 한 줄 기록 · 자주 찾는 · 확인을 기다리는 알림(role=alert · data-no-fold).
    · 펼친 카드는 이 기기에 기억합니다(서비스 · 카드 제목 기준). 기록 · 서버는 건드리지 않습니다.
    · 맨 위 「모두 펼치기 · 모두 접기」. */
@@ -9,7 +9,7 @@
   var P = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '');
   var SVC = /^\/(?:care\/)?pet\//.test(P) ? 'pet' : /^\/(?:care\/)?baby\//.test(P) ? 'baby' : /^\/ledger\//.test(P) ? 'ledger' : '';
   if (!SVC) return;
-  if (SVC === 'ledger' && window.DS_TABTILES !== null) return;   /* 장부 대시보드는 위젯 칸(datasmith-tabtiles.js, 2026-11-28 대표 「왜 위젯화 안 했어」) — 접기 대신 칸 */
+  if (SVC === 'ledger' && window.DS_TABTILES !== null) return;   /* 가계부 대시보드는 위젯 칸(datasmith-tabtiles.js, 2026-11-28 대표 「왜 위젯화 안 했어」) — 접기 대신 칸 */
   var KEY = 'ds.dashfold.v1';
   function st() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
   function put(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }

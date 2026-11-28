@@ -123,7 +123,7 @@
         : '<span class="sub">앞으로 ' + nd + '일 안에 등록한 일정이 없습니다.</span>') + '</div>';
   }
 
-  /* 날마다 쓴 돈 막대(2026-11-23 대표 「UI 개선안 — 다 해줘」): 기록 탭 달 요약 아래. 장부에 적은 지출만(고정비 · 저축 제외), 가장 많이 쓴 3일은 진하게. 막대를 누르면 그날 줄로 */
+  /* 날마다 쓴 돈 막대(2026-11-23 대표 「UI 개선안 — 다 해줘」): 기록 탭 달 요약 아래. 가계부에 적은 지출만(고정비 · 저축 제외), 가장 많이 쓴 3일은 진하게. 막대를 누르면 그날 줄로 */
   function dayBars(ym) {
     var y = +ym.slice(0, 4), m = +ym.slice(5, 7), n = new Date(y, m, 0).getDate(), v = [];
     for (var d = 1; d <= n; d++) v.push(0);
@@ -146,7 +146,7 @@
     var lk = CLOOK[k] || {}, c = /^#[0-9a-f]{6}$/i.test(lk.c || '') ? lk.c : SWATCH[n % SWATCH.length], tx = lk.t ? Array.from(lk.t).slice(0, 2).join('') : Array.from(t.replace(/^\s*\(예시\)\s*/, '').replace(/^[^0-9A-Za-z가-힣]+/, '') || t)[0];   /* 2026-11-25: 「(예시) 동생」 「(주)○○」처럼 괄호로 시작하면 동그라미에 「(」만 보이던 것 */
     return '<span class="bdg" aria-hidden="true" style="color:' + c + ';background:color-mix(in srgb,' + c + ' 14%,transparent)' + (lk.t && Array.from(lk.t).length > 1 ? ';font-size:13px' : '') + '">' + esc(tx) + '</span>';
   }
-  /* 날짜 묶음: 같은 날의 줄을 모으고 그날 합계를 머리에 — 장부 · 주고받은 돈 · 사업 목록이 같은 모양(2026-11-19 대표 지시 「같은 모양으로」) */
+  /* 날짜 묶음: 같은 날의 줄을 모으고 그날 합계를 머리에 — 가계부 · 주고받은 돈 · 사업 목록이 같은 모양(2026-11-19 대표 지시 「같은 모양으로」) */
   function dayGroups(rows, key, rowFn, sumFn) {
     var days = [], by = {}; rows.forEach(function (r) { var d = r[key] || ''; if (!by[d]) { by[d] = []; days.push(d); } by[d].push(r); });
     return days.map(function (d) {
@@ -175,7 +175,7 @@
     return nb ? '<div class="nrow">' + row + nb + '</div>' : row;
   }
   /* ---------- 기록 말풍선(2026-11-19 대표 지시 「가족 · 사업은 항목마다 말풍선으로 @태그 → 알림 → 답변 → 해결」, sql/1215) ----------
-     · 가족: 장부 한 줄(기록 주인 + 주인이 장부를 보여 준 사람만), 사업: 매출 · 비용 한 줄(사업장 주인 + 구성원만).
+     · 가족: 가계부 한 줄(기록 주인 + 주인이 가계부를 보여 준 사람만), 사업: 매출 · 비용 한 줄(사업장 주인 + 구성원만).
      · 줄에 마우스를 올리면 말풍선 단추가 보이고(휴대폰은 늘 흐리게 보임), 글이 있으면 개수가 늘 보입니다.
      · 서버 준비 전(함수가 없을 때)에는 말풍선을 보이지 않습니다. */
   var NOTE = { on: null, cnt: {}, at: 0 };
@@ -184,13 +184,13 @@
     if (NOTE.on !== true) return false;
     if (scope === 'proj') return NOTE.proj === true;   /* 계획 할 일 · 지출 말풍선(sql/1219) — 서버가 준비됐을 때만 */
     if (scope === 'biz') return !!X.pid;
-    if (owner && owner !== UID) return true;                  /* 가족이 보여 준 장부 */
-    return true;                                              /* 내 장부: 혼자 쓸 때도 「왜 샀는지」 같은 메모를 남김(2026-11-19 대표 「코멘트 기능 어디 갔어」 — 예전에는 보여 주는 사람이 있을 때만) */
+    if (owner && owner !== UID) return true;                  /* 가족이 보여 준 가계부 */
+    return true;                                              /* 내 가계부: 혼자 쓸 때도 「왜 샀는지」 같은 메모를 남김(2026-11-19 대표 「코멘트 기능 어디 갔어」 — 예전에는 보여 주는 사람이 있을 때만) */
   }
   function noteBtn(scope, owner, profile, rec, label) {
     if (!rec || !noteVisible(scope, owner)) return '';
     var nk0 = nKey(scope, owner, profile);
-    /* 2026-11-22 대표 「1이 안 뜸」: 처음 열 때 본 공간의 개수만 불러와, 다른 공간으로 옮기면 그 공간 장부의 말풍선 개수가 비어 있었음 — 처음 보는 장부면 한 번 더 불러옴 */
+    /* 2026-11-22 대표 「1이 안 뜸」: 처음 열 때 본 공간의 개수만 불러와, 다른 공간으로 옮기면 그 공간 가계부의 말풍선 개수가 비어 있었음 — 처음 보는 가계부면 한 번 더 불러옴 */
     if (NOTE.on !== false && !NOTE.cnt[nk0]) { NOTE.tried = NOTE.tried || {}; if (!NOTE.tried[nk0]) { NOTE.tried[nk0] = 1; setTimeout(function () { noteCounts(true).then(function () { if (NOTE.cnt[nk0]) render(); }); }, 30); } }
     var c = ((NOTE.cnt[nk0] || {})[rec]) || null, op = c ? +c.open || 0 : 0, al = c ? +c.all || 0 : 0;
     return '<button type="button" class="nbub' + (al ? ' has' : '') + (op ? ' open' : '') + '" data-note="' + esc([scope, owner || '', profile || '', rec].join('|')) + '" data-nlabel="' + esc(String(label || '기록').slice(0, 40)) + '" aria-label="' + esc(String(label || '기록')) + ' 댓글' + (al ? ' ' + al + '개' + (op ? ', 해결 전 ' + op + '건' : '') : ' 남기기') + '">'
@@ -274,7 +274,7 @@
     var box = old || document.createElement('div'); box.id = 'nSug'; box.setAttribute('role', 'listbox'); box.setAttribute('aria-label', '알릴 사람');
     box.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-radius:14px;border:1px solid var(--u-hair2);background:var(--u-bg)';
     box.innerHTML = hit.length ? hit.map(function (p) { return '<button type="button" class="pill" role="option" data-nsug="' + esc(p.label) + '">@' + esc(p.label) + '</button>'; }).join('')
-      : '<span class="sub" style="margin:0">' + (ppl.length ? '「' + esc(m[2]) + '」에 맞는 사람이 없습니다.' : (S.note.t.scope === 'proj' ? '이 계획을 함께 쓰는 사람이 없어 알릴 사람이 없습니다. 계획에 사람을 초대하면 @로 알릴 수 있습니다.' : '이 장부를 함께 보는 사람이 없어 알릴 사람이 없습니다. 가족 · 모임 공간에 사람을 초대하면 @로 알릴 수 있습니다.')) + '</span>';
+      : '<span class="sub" style="margin:0">' + (ppl.length ? '「' + esc(m[2]) + '」에 맞는 사람이 없습니다.' : (S.note.t.scope === 'proj' ? '이 계획을 함께 쓰는 사람이 없어 알릴 사람이 없습니다. 계획에 사람을 초대하면 @로 알릴 수 있습니다.' : '이 가계부를 함께 보는 사람이 없어 알릴 사람이 없습니다. 가족 · 모임 공간에 사람을 초대하면 @로 알릴 수 있습니다.')) + '</span>';
     box._inp = inp; if (!old) { var nb0 = inp.closest && inp.closest('.nbar'); if (nb0) nb0.insertAdjacentElement('beforebegin', box); else inp.insertAdjacentElement('afterend', box); }
   }
   /* 메신저 입력 줄: 글이 길어지면 칸이 늘고(4줄까지), 엔터는 보내기 · 쉬프트+엔터는 줄 바꿈 */
@@ -330,7 +330,7 @@
     return '<div class="card hl" style="gap:10px" data-ds-new="2026-11-20"><b style="font-size:15px">' + (L.every(function (x) { return x.kind === 'store'; }) ? '사업 공간 초대' : L.some(function (x) { return x.kind === 'store'; }) ? '공간 초대' : '공간 초대') + '</b>' + L.map(function (x) {
       return '<div style="display:flex;flex-direction:column;gap:6px"><span><b>' + esc(x.name || (x.kind === 'store' ? '사업 공간' : '함께 쓰는 공간')) + '</b>' + (x.kind === 'store' ? ' <span class="chip" style="background:var(--s-store-soft);color:var(--s-store)">사업</span>' : '') + '</span><span class="sub">' + esc(x.from || '구성원') + ' 님이 초대했습니다' + (x.at ? ' · ' + esc(String(x.at).slice(0, 10).replace(/-/g, '.')) : '') + '</span>'
         + '<div class="grid2"><button type="button" class="btn ghost" data-finv="' + esc(x.id) + '" data-ok="0">거절</button><button type="button" class="btn" style="background:var(--s-fam);color:var(--u-on)" data-finv="' + esc(x.id) + '" data-ok="1">수락</button></div></div>';
-    }).join('') + '<span class="sub">수락하면 그 공간의 장부를 함께 씁니다. 내 장부는 「내 장부에서 공유」로 고른 건만 올라갑니다.</span></div>';
+    }).join('') + '<span class="sub">수락하면 그 공간의 가계부를 함께 씁니다. 내 가계부는 「내 가계부에서 공유」로 고른 건만 올라갑니다.</span></div>';
   }
   async function finvAnswer(id, ok) {
     if (S.busy) return; S.busy = true;

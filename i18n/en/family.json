@@ -50,7 +50,7 @@
   "<div class=\"yr-empty\" style=\"margin-top:12px;text-align:left;line-height:1.7\">아직 함께 쓰는 사람이 없습니다. 가족이나 믿을 수 있는 사람의 가록 계정과 연결하면, 서로 켠 서비스의 기록과 공유한 일정을 여기에서 함께 볼 수 있습니다. 상대가 수락하기 전에는 아무것도 공유되지 않습니다.</div>": "<div class=\"yr-empty\" style=\"margin-top:12px;text-align:left;line-height:1.7\">No one shares with you yet. Link with the Galog account of family or someone you trust, and you can see records from services you both turn on and shared events here. Nothing is shared until they accept.</div>"
  },
  "@cmp": {},
- "장부": "Ledger",
+ "가계부": "Ledger",
  "돌봄": "Care",
  "<div class=\"yr-empty\" style=\"margin-top:12px;text-align:left;line-height:1.7\">아직 함께 쓰는 사람이 없습니다. 가족이나 믿을 수 있는 사람의 가록 계정과 연결하면, 서로 켠 서비스의 기록과 공유한 일정을 여기에서 함께 볼 수 있습니다. 상대가 수락하기 전에는 아무것도 공유되지 않습니다.</div>": "",
  "가록 가족 공간": "Galog Family Space",

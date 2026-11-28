@@ -101,7 +101,7 @@ window.PetSoft = (function () {
         <div class="sf-alw">${alLv.slice(0, 12).map(alChip).join('')}</div>
         ${alLv.length > 12 ? `<details class="sf-alx"><summary>나머지 ${alLv.length - 12}개 보기</summary><div class="sf-alw">${alLv.slice(12).map(alChip).join('')}</div></details>` : ''}
         <p class="sf-aln">이름을 누르면 그 성분이 든 급여 기록을 찾아 줍니다. 숫자는 설정에 등록한 민감도입니다.</p></div></details>`;
-      /* 2026-11-19 대표 지시 「돌봄도 장부처럼 — 보기가 더 쉽다」: 장부 첫 화면과 같은 차례로 —
+      /* 2026-11-19 대표 지시 「돌봄도 가계부처럼 — 보기가 더 쉽다」: 가계부 첫 화면과 같은 차례로 —
          ① 아이 칩(누르면 그 아이로) ② 기록 단추 한 줄 ③ 오늘 기록을 한 장에(도넛 + 큰 숫자 + 한 줄 상태) ④ 항목마다 한 줄 카드(값 + 막대 + 한 줄 설명).
          새 데이터는 만들지 않고 이미 있는 기록만 다시 놓았습니다. */
       const waters = S.waters || [];
@@ -257,7 +257,7 @@ window.PetSoft = (function () {
       const a = AUTO[c.k], auto = a && a[0] > 0, done = !!st[c.k] || auto;
       R.push([done, c.label, auto ? '오늘 ' + a[1] + ' 기록이 있습니다' : (c.hint || (c.custom || /^c/.test(c.k) ? '직접 추가한 항목' : '')), auto ? '' : `data-act="toggle-care" data-k="${esc(c.k)}"`, 'shield']);
     });
-    /* 장부 홈 「해야 할 일」에 남은 것을 종류별 개수로만 알림(이 기기에만 · 약 이름 없음, 2026-11-26 대표 지시) */
+    /* 가계부 홈 「해야 할 일」에 남은 것을 종류별 개수로만 알림(이 기기에만 · 약 이름 없음, 2026-11-26 대표 지시) */
     safe(() => { if (window.DS_CROSS && DS_CROSS.todo) { const left = {}; R.forEach(r => { if (!r[0]) left[r[4]] = (left[r[4]] || 0) + 1; }); DS_CROSS.todo('pet', S.activePetId || (S.pet && S.pet.id) || 'p', { d: k, left: left, name: S.pet.name || '' }); } }, 0);
     if (!R.length) return '';
     const done = R.filter(r => r[0]).length, pct = Math.round(done / R.length * 100);
@@ -278,7 +278,7 @@ window.PetSoft = (function () {
         rs = `<button class="sf-big sf-resume" ${r.a}><span class="sf-ico">${ic(r.i || 'paw')}</span><span class="sf-bt"><b>${esc(/ (?:적기|기록)$/.test(r.l) ? r.l.replace(/ (?:적기|기록)$/, ' 이어서 기록') : r.l + ' 이어서 하기')}</b><small>${when} 마지막으로 쓰셨습니다</small></span></button>`;
       }
     } catch (e) {}
-    /* 자주 찾는 순서(2026-11-20 대표 「자주 찾는 넣어 주라 · 돌봄이랑 장부랑 공통인 건 동시에」): 장부와 같게, 이 기기에서 많이 누른 단추가 앞으로(같으면 원래 차례) */
+    /* 자주 찾는 순서(2026-11-20 대표 「자주 찾는 넣어 주라 · 돌봄이랑 가계부랑 공통인 건 동시에」): 가계부와 같게, 이 기기에서 많이 누른 단추가 앞으로(같으면 원래 차례) */
     const L = [
       ['data-act="walk-start"', 'walk', '산책 시작', '누르면 시간과 거리를 잽니다', true],
       [S.actActive ? 'data-act="act-open"' : 'data-act="act-pick" data-ds-new="2026-11-22"', 'hosp', '외부 활동 시작', S.actActive ? esc(S.actActive.type) + ' 중' : '병원 · 미용 · 놀이터'],
@@ -308,10 +308,10 @@ window.PetSoft = (function () {
       ['data-act="log-advice"', 'eye', '내 기록 점검', '조언 받기'],
       ['data-act="route" data-v="train"', 'list', '훈련 기록 목록', '훈련별 결과']
     ];
-    const sorted = window.DS_QUICK ? DS_QUICK.order('care.quick.use', L) : L;   /* 장부 · 돌봄 공통(datasmith-quick.js) */
+    const sorted = window.DS_QUICK ? DS_QUICK.order('care.quick.use', L) : L;   /* 가계부 · 돌봄 공통(datasmith-quick.js) */
     const one = (x) => x[4] ? `<button class="sf-big sf-big-main" data-qu="${esc(x[0])}" ${x[0]} data-rsic="${x[1]}"><span class="sf-ico">${ic(x[1])}</span><span class="sf-bt"><b>${x[2]}</b><small>${x[3]}</small></span></button>` : B(`data-qu="${esc(x[0])}" ` + x[0], x[1], x[2], x[3]);
     return `${window.DS_QUICK ? (DS_QUICK.head2 ? DS_QUICK.head2('care.quick.use', 'sf-qh') : DS_QUICK.head('sf-qh')) : ''}<div class="sf-do" data-ds-new="2026-11-13">${rs}<h3 class="sf-do-t">무엇을 기록하시겠습니까?</h3>
-      ${(() => {   /* 2026-11-23 대표 「카테고리별로 정리」 · 「기본값 + 묶음마다 고르기 · 한 줄당 3개 · 묶음마다 색」(장부와 같이): 묶음 차례 · 자리 고정, 묶음 안에서만 자주 누른 순 */
+      ${(() => {   /* 2026-11-23 대표 「카테고리별로 정리」 · 「기본값 + 묶음마다 고르기 · 한 줄당 3개 · 묶음마다 색」(가계부와 같이): 묶음 차례 · 자리 고정, 묶음 안에서만 자주 누른 순 */
         const k = (a) => a.replace(/ data-ds-new="[^"]*"/, '').replace('data-act="act-open"', 'data-act="act-pick"');
         const G = [['하루 기록', 'var(--sf-c1,#8A6416)', ['data-act="quick-add"', 'data-act="h-poop-add"', 'data-act="h-pee-add"'], ['data-iact="w-quick"', 'data-act="route" data-v="food"', 'data-act="route" data-v="scan"', 'data-act="route" data-v="excreta"']],
           ['산책 · 외출', 'var(--sf-c3,#A8432F)', ['data-act="walk-start"', 'data-act="act-pick"', 'data-act="add-walk"'], ['data-ws="open"', 'data-act="route" data-v="activity"']],
@@ -445,7 +445,7 @@ window.PetSoft = (function () {
   setTimeout(again, 1500);
 })();
 
-/* 아이 프로필 줄은 맨 위(머리줄 아래 · 탭 줄 위)에 — 2026-11-20 대표 「프로필이 가장 위, 그다음 대시보드 — 그래야 안 헷갈림」 · 「돌봄이 장부처럼」(장부 공간 고르기 .spmode 와 같은 모양).
+/* 아이 프로필 줄은 맨 위(머리줄 아래 · 탭 줄 위)에 — 2026-11-20 대표 「프로필이 가장 위, 그다음 대시보드 — 그래야 안 헷갈림」 · 「돌봄이 가계부처럼」(가계부 공간 고르기 .spmode 와 같은 모양).
    어느 탭에서든 같은 자리에 보입니다. 누르면 지금처럼 그 아이로 바꿉니다(data-act="pet-switch"). */
 (function () {
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
@@ -453,7 +453,7 @@ window.PetSoft = (function () {
     try {
       if (typeof S === 'undefined' || !S.pets || !S.pets.length) return '';
       const pets = (typeof visPets === 'function' ? visPets() : S.pets) || [];
-      /* 고르기 줄 단추 모양은 장부 · 돌봄 공통(datasmith-pickbar.js) */
+      /* 고르기 줄 단추 모양은 가계부 · 돌봄 공통(datasmith-pickbar.js) */
       const bar = window.DS_PICKBAR.html({ itemCls: 'sf-pc', wrap: true, items: pets.map((p) => ({ label: p.name || '', on: p.id === S.activePetId, attrs: `data-act="pet-switch" data-v="${esc(p.id)}"` })).concat(window.DS_PICKBAR.others ? window.DS_PICKBAR.others('pet') : []), add: { cls: 'sf-pc sf-pc-m', attrs: 'data-act="pet-picker"', aria: '프로필 추가 · 관리' } });
       if (!window.DS_PICKBAR.card) return bar;
       /* 모든 화면 같은 프로필 모듈(2026-11-28 대표 「이거 하나만 쓸 거야」) — datasmith-family.js topCard. 다른 반려동물은 이 화면 안에서, 다른 가족은 그 화면으로 */

@@ -1,6 +1,6 @@
 /* 휴대폰 캘린더에 넣기(2026-11-28 대표 「어플 기준 시스템 캘린더 — 1번만」: 가록 일정 → 휴대폰 캘린더, 한쪽 방향)
    · 가록 앱(아이폰 · 안드로이드) 안에서만 돈다 — 앱의 캘린더 기능(CapacitorCalendar)이 없으면(웹 브라우저) 아무것도 보이지 않는다.
-   · 이용자가 설정에서 켤 때만: 휴대폰이 캘린더 권한을 묻고, 허락하면 휴대폰 캘린더에 「가록」 캘린더를 하나 만들어 장부 캘린더의 일정을 넣고 계속 맞춘다.
+   · 이용자가 설정에서 켤 때만: 휴대폰이 캘린더 권한을 묻고, 허락하면 휴대폰 캘린더에 「가록」 캘린더를 하나 만들어 가계부 캘린더의 일정을 넣고 계속 맞춘다.
      가록이 만든 「가록」 캘린더 밖의 일정은 읽거나 고치지 않는다. 가록 서버로 보내는 것은 없다(넣는 일은 휴대폰 안에서).
    · 넣는 내용: 제목 · 날짜 · 시각만(메모 · 금액 · 장소 · 설명은 넣지 않음).
    · 끄면 휴대폰에서 「가록」 캘린더를 지울지 묻는다(지우지 않으면 그대로 남음). 가록 안의 기록은 그대로.
@@ -51,7 +51,7 @@
     var r = null; try { r = await P.requestFullCalendarAccess(); } catch (e) { r = null; }
     if (!r || r.result !== 'granted') { toast('휴대폰 설정에서 가록의 캘린더 권한을 허용하시길 바랍니다'); return; }
     var s = st(); s.on = true; s.err = ''; put(s); last = [];
-    try { if (window.DS_LEDGER_RERENDER) window.DS_LEDGER_RERENDER(); } catch (e) {}   /* 장부가 앞으로의 일정을 다시 넘기게 */
+    try { if (window.DS_LEDGER_RERENDER) window.DS_LEDGER_RERENDER(); } catch (e) {}   /* 가계부가 앞으로의 일정을 다시 넘기게 */
     await new Promise(function (r) { setTimeout(r, 1800); }); await run();
     for (var i = 0; i < 80 && busy; i++) await new Promise(function (r) { setTimeout(r, 250); });
     toast(st().err ? '휴대폰 캘린더에 넣지 못했습니다' : '휴대폰 캘린더에 넣었습니다'); refresh();
@@ -65,7 +65,7 @@
   function card() {
     if (!plug()) return '';
     var s = st(), on = !!s.on, at = s.at ? new Date(s.at) : null;
-    var line = on ? (s.err ? '넣지 못했습니다 · 다시 시도합니다' : at ? '마지막으로 맞춘 때 ' + (at.getMonth() + 1) + '.' + at.getDate() + ' ' + String(at.getHours()).padStart(2, '0') + ':' + String(at.getMinutes()).padStart(2, '0') : '맞추는 중입니다') : '장부 캘린더 일정을 휴대폰 캘린더에';
+    var line = on ? (s.err ? '넣지 못했습니다 · 다시 시도합니다' : at ? '마지막으로 맞춘 때 ' + (at.getMonth() + 1) + '.' + at.getDate() + ' ' + String(at.getHours()).padStart(2, '0') + ':' + String(at.getMinutes()).padStart(2, '0') : '맞추는 중입니다') : '가계부 캘린더 일정을 휴대폰 캘린더에';
     return '<div class="card" id="ds-devcal" data-fold-label="휴대폰 캘린더" data-ds-new="2026-11-28" style="gap:10px">'
       + '<div class="row" style="align-items:center;gap:10px"><div style="flex:1;min-width:0"><b style="font-size:15.5px">휴대폰 캘린더에 넣기</b><div class="note" style="margin-top:2px">' + esc(line) + '</div></div>'
       + '<button type="button" class="btn' + (on ? ' ghost' : '') + '" data-devcal="' + (on ? 'off' : 'on') + '" style="flex:none;min-height:40px;padding:0 16px">' + (on ? '끄기' : '켜기') + '</button></div>'
@@ -85,7 +85,7 @@
     on: function () { return !!plug(); },
     enabled: function () { return !!(plug() && st().on); },
     card: card,
-    /* 장부가 넘기는 앞으로의 일정: [{ uid, t, d: 'YYYY-MM-DD', time: 'HH:MM' | '' }] — 같은 목록이면 다시 쓰지 않음 */
+    /* 가계부가 넘기는 앞으로의 일정: [{ uid, t, d: 'YYYY-MM-DD', time: 'HH:MM' | '' }] — 같은 목록이면 다시 쓰지 않음 */
     sync: function (list) {
       if (!plug() || !st().on || !Array.isArray(list)) return;
       var L = list.filter(function (e) { return e && e.uid && e.t && /^\d{4}-\d{2}-\d{2}$/.test(e.d); }).slice(0, 500), sig = JSON.stringify(L);

@@ -1,4 +1,4 @@
-/* 가족 이야기 — 가족 게시판 · 말풍선(댓글) · 사진(2026-11-27 대표 「홈에 가족 이야기 · 장부 · 육아 · 어르신 · 반려동물 모두 · 말풍선 · 게시판 · 사진 첨부」)
+/* 가족 이야기 — 가족 게시판 · 말풍선(댓글) · 사진(2026-11-27 대표 「홈에 가족 이야기 · 가계부 · 육아 · 어르신 · 반려동물 모두 · 말풍선 · 게시판 · 사진 첨부」)
    · 서버: sql/1259(ds_fam_* 함수만 — 표를 직접 읽지 않음), 사진은 비공개 저장소 fam-board(방 번호/올린 분/파일).
    · 2026-12-28 부터(처리방침 12월 16일판 제2조 3-5 · 30일 전 공지). 그 전에는 시험 계정만 — 서버가 날짜로 막고, 화면은 열리는 날을 안내합니다.
    · 가족방에는 이미 연결한 가족(내 계정 「함께 쓰기」)만 초대할 수 있고, 초대받은 분이 동의하고 들어와야 글이 보입니다.
@@ -7,7 +7,7 @@
 (function () {
   if (window.DS_FAMHALL) return;
   var CV = 'fam-2026-12-28b';
-  var SVC = { all: ['전체', '#6B6359'], ledger: ['장부', '#A8432F'], baby: ['육아', '#8C4A5E'], senior: ['어르신', '#5E7A4C'], pet: ['반려동물', '#3C5A73'] };
+  var SVC = { all: ['전체', '#6B6359'], ledger: ['가계부', '#A8432F'], baby: ['육아', '#8C4A5E'], senior: ['어르신', '#5E7A4C'], pet: ['반려동물', '#3C5A73'] };
   var FH = { open: null, rooms: null, cur: '', posts: [], f: 'all', at: 0, busy: false, urls: {}, cm: {}, draft: { body: '', svc: 'all', files: [], card: null }, ck: {}, sens: false };
   function sb() { var c = window.DS_FAMILY && DS_FAMILY.sb; return c && c.rpc ? c : null; }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -104,18 +104,18 @@
     });
     var L = ((o.ledger || {}).me || {}).days || {}, M0 = T.slice(0, 8) + '01', S = { s: 0, p: 0, b: 0, h: 0 };
     Object.keys(L).forEach(function (d) { if (d >= M0 && d <= T) { var x = L[d] || {}; S.s += x.s || 0; S.p += x.p || 0; S.b += x.b || 0; S.h += x.h || 0; } });
-    /* 2026-11-27 대표 「바로 나누기에 왜 장부는 없어?」: 돌봄 비용이 없는 달에도 이번 달 지출이 있으면 장부 카드를 만든다(돌봄 비용은 있으면 함께) */
+    /* 2026-11-27 대표 「바로 나누기에 왜 가계부는 없어?」: 돌봄 비용이 없는 달에도 이번 달 지출이 있으면 가계부 카드를 만든다(돌봄 비용은 있으면 함께) */
     if (S.s || S.p || S.b || S.h) {
       var cn = []; if (S.p) cn.push(['반려동물', won(S.p)]); if (S.b) cn.push(['육아', won(S.b)]); if (S.h) cn.push(['의료 · 건강', won(S.h)]);
       var care = cn.length, mo = (+T.slice(5, 7)) + '월';
       if (!care || cn.length < 3) cn.unshift(['이번 달 지출', won(S.s)]);
-      out.push({ svc: 'ledger', id: 'me', name: '장부', items: [{ k: 'cost', label: care ? '이번 달 지출' : '이번 달 장부', sub: cn.map(function (q) { return q[0] + ' ' + q[1]; }).join(' · '), card: { svc: 'ledger', k: 'cost', name: '장부', title: care ? mo + ' 돌봄 비용' : mo + ' 장부', d: T, nums: cn.slice(0, 3), href: '/ledger/?go=report', health: !!S.h } }] });
+      out.push({ svc: 'ledger', id: 'me', name: '가계부', items: [{ k: 'cost', label: care ? '이번 달 지출' : '이번 달 가계부', sub: cn.map(function (q) { return q[0] + ' ' + q[1]; }).join(' · '), card: { svc: 'ledger', k: 'cost', name: '가계부', title: care ? mo + ' 돌봄 비용' : mo + ' 가계부', d: T, nums: cn.slice(0, 3), href: '/ledger/?go=report', health: !!S.h } }] });
     }
     return out;
   }
   function suggest() {   /* 피드 위 「바로 나누기」 — 오늘 기록이 있는 대상부터 3개 */
     var L = [], Lg = []; sources().forEach(function (G) { G.items.forEach(function (it, i) { if (it.card && (it.k === 'today' || it.k === 'cost')) (G.svc === 'ledger' ? Lg : L).push({ g: G, it: it, key: G.svc + ':' + G.id + ':' + i }); }); });
-    return L.slice(0, Lg.length ? 3 : 4).concat(Lg.slice(0, 1));   /* 장부는 돌봄 대상이 많아도 한 자리를 늘 둠(2026-11-27) */
+    return L.slice(0, Lg.length ? 3 : 4).concat(Lg.slice(0, 1));   /* 가계부는 돌봄 대상이 많아도 한 자리를 늘 둠(2026-11-27) */
   }
   function rcard(c, mine) {   /* 글 속 기록 카드 */
     if (!c || !c.svc || !SVC[c.svc]) return '';

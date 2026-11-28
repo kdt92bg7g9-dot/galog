@@ -1,5 +1,5 @@
 /* 대시보드 편집(2026-11-25 리디자인 — 대표 「한 줄 기록을 뺀 나머지 아래 위젯들을 직접 편집 · 추가 · 삭제 · 순서 · 사용자마다 보고 싶은 정보가 다르니 선택권」,
-   「업데이트 뒤 처음 들어온 사람들한테는 위젯 편집 안내」). 장부 · 반려동물 · 육아 공통.
+   「업데이트 뒤 처음 들어온 사람들한테는 위젯 편집 안내」). 가계부 · 반려동물 · 육아 공통.
    · 한 줄 기록 · 자주 찾는 · 프로필 카드는 늘 맨 위에 고정, 그 아래 카드만 보이기/숨기기 · 순서 바꾸기 · 처음 구성으로 되돌리기.
    · 카드를 숨겨도 기록은 그대로입니다(화면에서만 감춤). 고른 구성은 이 기기에 저장합니다(ds.dashedit.<서비스>).
    · 서비스 화면은 그대로 그리고, 이 파일이 그린 뒤에 순서 · 숨김만 적용합니다(그리는 코드를 바꾸지 않음). */
@@ -8,7 +8,7 @@
   var P = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '');
   var SVC = /^\/(ledger|semteo)(\/|$)/.test(P) ? 'ledger' : /^\/(pet|care\/pet)(\/|$)/.test(P) ? 'pet' : /^\/(baby|care\/baby)(\/|$)/.test(P) ? 'baby' : '';
   if (!SVC) return;
-  /* 「오늘」(장부 화면의 홈)도 같은 편집(2026-11-27 대표 「홈 화면도 다른 서비스 대시보드 편집처럼」) — 저장 칸은 ds.dashedit.home */
+  /* 「오늘」(가계부 화면의 홈)도 같은 편집(2026-11-27 대표 「홈 화면도 다른 서비스 대시보드 편집처럼」) — 저장 칸은 ds.dashedit.home */
   function home() { var v = document.getElementById('view'); return SVC === 'ledger' && !!v && v.getAttribute('data-ldv') === 'glance'; }
   function K() { return 'ds.dashedit.' + (home() ? 'home' : SVC); }
   var KEY = '', INTRO = '';

@@ -1,7 +1,7 @@
 /* 새 기록 창을 최근에 입력한 값으로 채우기(2026-11-27 대표 「새롭게 기록하려고 하면 다 다시 입력해야 한다 — 최근에 입력한 값으로 다 설정되게」)
-   · 장부 · 반려동물 · 육아 · 부모님의 「새 기록」 창이 열리면, 같은 창에서 마지막으로 저장한 값을 빈 칸에 넣어 둡니다.
+   · 가계부 · 반려동물 · 육아 · 부모님의 「새 기록」 창이 열리면, 같은 창에서 마지막으로 저장한 값을 빈 칸에 넣어 둡니다.
      넣는 것: 이름(사료 · 약 · 끼니 등) · 양 · 시간(분) · 분류 · 고르는 칸(select) · 고르는 단추(한 묶음에서 하나 고르는 것).
-     넣지 않는 것: 날짜 · 시각(늘 지금), 메모 · 일기 같은 긴 글, 장부 금액(매번 다름).
+     넣지 않는 것: 날짜 · 시각(늘 지금), 메모 · 일기 같은 긴 글, 가계부 금액(매번 다름).
      건강 수치(혈압 · 혈당 · 체온 · 체중 · 맥박)는 값을 넣지 않고 칸 안에 흐리게 「최근 128/82」처럼만 보여 줍니다(그대로 저장되는 실수를 막음).
    · 고치기 창(이미 있는 기록)과, 한 줄 기록 · 말로 기록이 칸을 채운 창은 건드리지 않습니다(이용자가 말한 값이 먼저).
    · 채운 칸은 색 테두리로 표시하고, 창 맨 위 한 줄 「최근에 입력한 값으로 채웠습니다 · 비우기」로 한 번에 되돌릴 수 있습니다. 저장은 지금처럼 이용자가 누릅니다.
@@ -19,7 +19,7 @@
   document.addEventListener('submit', function (e) { if (e.target && e.target.id === 'ds-qa') qaAt = Date.now(); }, true);
   /* 다른 화면에서 넘어온 한 줄(ds.qa · ds.qa.cmd)이 있으면 화면이 느리게 떠도 20초 동안은 채우지 않음 */
   try { if (localStorage.getItem('ds.qa') || localStorage.getItem('ds.qa.cmd')) qaAt = Date.now() + 14000; } catch (e) {}
-  /* 한 줄 읽기가 창을 채우는 길(넘겨받기 · 장부 한 줄 · 화면 안 명령)이 불릴 때도 표시 — 시각이 아니라 실제로 불렸는지로 막음 */
+  /* 한 줄 읽기가 창을 채우는 길(넘겨받기 · 가계부 한 줄 · 화면 안 명령)이 불릴 때도 표시 — 시각이 아니라 실제로 불렸는지로 막음 */
   function wrap(n) { var f = window[n]; if (typeof f !== 'function' || f.__dsLv) return; var g = function () { window.__dsQaAt = Date.now(); return f.apply(this, arguments); }; g.__dsLv = 1; try { window[n] = g; } catch (e) {} }
   function wrapAll() { ['DS_FAB_HANDOFF', 'DS_LEDGER_QA', 'DS_LOCAL_CMD'].forEach(wrap); }
 
@@ -47,7 +47,7 @@
     if (!el.id || el.type === 'hidden' || el.type === 'file' || el.type === 'checkbox' || el.type === 'radio' || el.type === 'date' || el.type === 'time' || el.type === 'datetime-local') return '';
     if (el.tagName === 'TEXTAREA' || SKIP_ID.test(el.id)) return '';
     var lb = ''; try { var l = box.querySelector('label[for="' + el.id + '"]'); lb = (l ? l.textContent : '') || el.getAttribute('aria-label') || el.getAttribute('placeholder') || ''; var f = el.closest('.fld, .fm, .field'); if (f) { var x = f.querySelector('.lbl, label'); if (x) lb += ' ' + x.textContent; } } catch (e) {}
-    if (/메모|일기|내용|제목|설명|계획|공간|장부에|어디에|함께|연결/.test(lb)) return '';
+    if (/메모|일기|내용|제목|설명|계획|공간|가계부에|어디에|함께|연결/.test(lb)) return '';
     if (/Plan|proj|Sp$|space|link|share|^fTo|bkto|Pay$|pm/i.test(el.id)) return '';   /* 어디에 잇는지 고르는 칸(계획 · 공간 · 결제 수단)은 그 화면이 따로 기억하거나 매번 고름 */
     if (HEALTH.test(el.id) || HEALTH.test(lb)) return 'hint';
     if (SVC === 'ledger' && (/^fAmt$|Amt|amount|price|won/i.test(el.id) || /금액|원$/.test(lb))) return '';
@@ -58,7 +58,7 @@
     [].forEach.call(box.querySelectorAll('.seg, [role=radiogroup], .chips, .quick-chips, .sf-seg, .bb-seg, .segs, #ql-seg'), function (g, gi) {
       var fl = g.closest('.fld, .field, .fm'); if (fl && fl.querySelector('select')) return;   /* 고르는 칸(select)을 그림 단추로 보여 주는 묶음은 select 로만 다룸 */
       var bs = [].filter.call(g.querySelectorAll('button'), vis); if (bs.length < 2 || bs.length > 12) return;
-      if (bs.some(function (b) { return b.hasAttribute('data-bkto') || b.hasAttribute('data-pay') || b.hasAttribute('data-pmpick') || b.hasAttribute('data-ckind') || b.hasAttribute('data-sp') || b.hasAttribute('data-space'); })) return;   /* 공간 · 결제 수단은 장부가 따로 기억 */
+      if (bs.some(function (b) { return b.hasAttribute('data-bkto') || b.hasAttribute('data-pay') || b.hasAttribute('data-pmpick') || b.hasAttribute('data-ckind') || b.hasAttribute('data-sp') || b.hasAttribute('data-space'); })) return;   /* 공간 · 결제 수단은 가계부가 따로 기억 */
       var on = bs.filter(function (b) { return b.classList.contains('on') || b.getAttribute('aria-pressed') === 'true' || b.getAttribute('aria-checked') === 'true'; });
       if (on.length !== 1) return;
       out.push({ g: g, gi: gi, bs: bs, on: on[0] });
@@ -98,7 +98,7 @@
       var el = box.querySelector('#' + CSS.escape(id)); if (!el || (!vis(el) && el.tagName !== 'SELECT') || kind(el, box) !== 'val') return;
       if (el.tagName === 'SELECT') { if (![].some.call(el.options, function (o) { return o.value === rec.v[id]; })) return; if (el.value === rec.v[id]) return;
         var d0 = [].filter.call(el.options, function (o) { return o.defaultSelected; })[0] || el.options[0]; if (d0 && el.value !== d0.value) return;   /* 창을 연 쪽이 미리 골라 둔 값(계획에서 연 창의 종류 등)은 그대로 */
-        var sx = el.nextElementSibling && el.nextElementSibling.classList.contains('segx') ? el.nextElementSibling.querySelector('[data-v="' + String(rec.v[id]).replace(/"/g, '') + '"]') : null;   /* 장부의 그림 단추(segx)는 단추를 눌러 함께 맞춤 */
+        var sx = el.nextElementSibling && el.nextElementSibling.classList.contains('segx') ? el.nextElementSibling.querySelector('[data-v="' + String(rec.v[id]).replace(/"/g, '') + '"]') : null;   /* 가계부의 그림 단추(segx)는 단추를 눌러 함께 맞춤 */
         if (sx) sx.click(); else setV(el, rec.v[id]); }
       else { if (String(el.value || '').trim()) return; setV(el, rec.v[id]); }
       el.classList.add('ds-lastv'); filled.push(el); n++;

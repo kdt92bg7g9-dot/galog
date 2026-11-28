@@ -1,4 +1,4 @@
-/* 가록 서비스 평가 카드 (v2.82.0 · 2026-11-20 장부 · 돌봄만, 희망 금액 질문은 플랜 종료로 뺌)
+/* 가록 서비스 평가 카드 (v2.82.0 · 2026-11-20 가계부 · 돌봄만, 희망 금액 질문은 플랜 종료로 뺌)
    · 서비스를 몇 분 이용했고 몇 번 방문한 이용자에게, 불쾌하지 않은 간격으로 별점·한 줄 의견을 묻습니다.
    · 표시 여부·간격·단계(초창기=여러 번 / 유료화 후=1번)는 서버(SQL 1037, ds_feedback_my_state)가 정합니다. SQL 이 없으면 아무것도 표시하지 않습니다.
    · 입력 중이거나 창이 열려 있으면 띄우지 않고, "나중에"·"다시 보지 않기"를 언제든 고를 수 있습니다. 외부 호출 없음(자사 Supabase 만).
@@ -6,10 +6,10 @@
 (function () {
   'use strict';
   if (window.__DS_FB__) return; window.__DS_FB__ = true;
-  /* 2026-11-20 대표 지시: 장부 · 돌봄에만(이력서 · 스포츠는 종료 예정, Envelope · Business · Project 는 장부로 묶음) */
+  /* 2026-11-20 대표 지시: 가계부 · 돌봄에만(이력서 · 스포츠는 종료 예정, Envelope · Business · Project 는 가계부로 묶음) */
   var m = /^\/(semteo|ledger|asset|pet|baby)(\/|$)/.exec(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')); if (!m) return;
   var SVC = m[1] === 'semteo' || m[1] === 'ledger' || m[1] === 'asset' ? 'asset' : 'pet';
-  var NAME = SVC === 'asset' ? '장부' : '돌봄';
+  var NAME = SVC === 'asset' ? '가계부' : '돌봄';
   var VKEY = 'ds.fb.v.' + SVC, TKEY = 'ds.fb.t.' + SVC, SKEY = 'ds.fb.s.' + SVC;
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
   function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) {} return null; }

@@ -72,22 +72,22 @@
   }
   /* ---------- 공간 여러 개(2026-11-19 대표 지시 「가족 공간을 따로 — 우리 가족 · 본가처럼, 최대 5개, 형태는 나 · 가족 · 사업, 구성원 · 이름은 공간마다」) ----------
      · 공간 목록은 내 계정의 설정 한 줄(prefs/ledger-spaces)에 둡니다 — 나만 보는 정리 방법이며, 가족에게 보이지 않습니다.
-     · 「나」는 늘 하나. 가족 공간은 연결된 가족 가운데 고른 사람의 장부만 모아 보고, 사람마다 이 공간에서 부를 이름을 정할 수 있습니다.
+     · 「나」는 늘 하나. 가족 공간은 연결된 가족 가운데 고른 사람의 가계부만 모아 보고, 사람마다 이 공간에서 부를 이름을 정할 수 있습니다.
      · 사업 공간은 사업장 하나와 이어집니다.
      · 목록을 한 번도 저장하지 않은 회원은 지금 쓰는 모습 그대로(나 + 가족이 있으면 가족 + 사업장이 있으면 사업)를 보여 줄 뿐 저장하지 않습니다. 새 회원은 「나」만. */
   var SPMAX = 5, SPKIND = { me: '나', fam: '가족', store: '사업' };
   /* 공간 동그라미에 넣는 짧은 글자 — 영어판은 Business 가 넘쳐 「usines」로 잘렸음(2026-11-25) */
   function spAbbr(k, club) { return window.DS_LANG === 'en' ? (club ? 'Club' : { me: 'Me', fam: 'Fam', store: 'Biz' }[k] || '') : (club ? '모임' : SPKIND[k]); }
   function spOk(x) { return x && typeof x.id === 'string' && x.id.length < 40 && SPKIND[x.kind] && typeof x.name === 'string'; }
-  /* ---------- 공간마다 따로 쓰는 장부(2026-11-20 대표 지시 「각 공간은 완전히 새로운 가계부 · 초대해서 수락하면 공동으로 · 내 장부에서 고른 건만 공유」) ----------
-     · 가족 공간도 사업 공간과 같은 서버 장부(biz_profiles · template_key 'family')를 씁니다. 공간 목록의 led 가 그 장부 번호.
+  /* ---------- 공간마다 따로 쓰는 가계부(2026-11-20 대표 지시 「각 공간은 완전히 새로운 가계부 · 초대해서 수락하면 공동으로 · 내 가계부에서 고른 건만 공유」) ----------
+     · 가족 공간도 사업 공간과 같은 서버 가계부(biz_profiles · template_key 'family')를 씁니다. 공간 목록의 led 가 그 가계부 번호.
      · 그 공간에서 기록한 건은 그 공간에만 남고, 초대받아 참여한 구성원과 함께 씁니다(권한은 사업 공간과 같은 biz_can).
-     · 내 장부 기록은 「공유」로 고른 건만 복사해 올리고(source_ref 'book:번호'), 내가 내 장부에서 수정 · 삭제하면 올린 것도 따라갑니다.
-     · 예전 「내 장부 보여 주기」(장부 전체 보이기)는 가족 공간 화면에서 쓰지 않습니다 — 켜 둔 설정은 지우지 않고 둡니다.
-     · 초대받아 참여한 장부가 내 공간 목록에 없으면, 목록을 바꾸지 않고 화면에서만 공간으로 보여 줍니다. */
+     · 내 가계부 기록은 「공유」로 고른 건만 복사해 올리고(source_ref 'book:번호'), 내가 내 가계부에서 수정 · 삭제하면 올린 것도 따라갑니다.
+     · 예전 「내 가계부 보여 주기」(가계부 전체 보이기)는 가족 공간 화면에서 쓰지 않습니다 — 켜 둔 설정은 지우지 않고 둡니다.
+     · 초대받아 참여한 가계부가 내 공간 목록에 없으면, 목록을 바꾸지 않고 화면에서만 공간으로 보여 줍니다. */
   function bizProfs() { return X.profiles.filter(function (p) { return !isFamP(p); }); }
   function isFamP(p) { return !!p && p.template_key === 'family'; }
-  /* 모임 공간(2026-11-23 대표 「가족은 그대로 두고 모임을 더하기」): 가족 공간과 같은 장부 틀을 쓰고, 모임인지는 서버 장부의 link_settings.club(만든 사람이 정함) — 초대받은 사람에게도 모임으로 보입니다. 장부를 만들기 전에는 공간 목록의 sub 'club' */
+  /* 모임 공간(2026-11-23 대표 「가족은 그대로 두고 모임을 더하기」): 가족 공간과 같은 가계부 틀을 쓰고, 모임인지는 서버 가계부의 link_settings.club(만든 사람이 정함) — 초대받은 사람에게도 모임으로 보입니다. 가계부를 만들기 전에는 공간 목록의 sub 'club' */
   function isClubP(p) { return isFamP(p) && !!(p.link_settings && p.link_settings.club === true); }
   function spClub(sp) { if (!sp || sp.kind !== 'fam') return false; var p = sp.led && X.profiles.filter(function (x) { return x.id === sp.led; })[0]; return p ? isClubP(p) : sp.sub === 'club'; }
   function spKindName(sp) { return sp ? (spClub(sp) ? '모임' : SPKIND[sp.kind]) : ''; }
@@ -120,7 +120,7 @@
   function spSpend(sp) {
     if (sp.kind === 'me') return mySpend();
     if (sp.kind === 'fam') return (sp.led ? (sp.led === X.pid ? bizSum(YM, ['expense']) : (X.bizCostBy[sp.led] || 0)) : 0) + fixedSum(YM, sp.id);
-    if (sp.kind === 'store') {   /* 2026-11-22 대표 「이거 이상해」: 가족 공간을 보고 있을 때 사업 예산 알림이 가족 지출(1,777,900)로 셈 — 사업 장부 번호가 없거나 지금 장부가 가족이면 bizCost() 를 쓰지 않음 */
+    if (sp.kind === 'store') {   /* 2026-11-22 대표 「이거 이상해」: 가족 공간을 보고 있을 때 사업 예산 알림이 가족 지출(1,777,900)로 셈 — 사업 가계부 번호가 없거나 지금 가계부가 가족이면 bizCost() 를 쓰지 않음 */
       var bid = sp.biz || (X.profiles.filter(function (p) { return !isFamP(p) && p.user_id === UID; })[0] || {}).id;
       if (!bid) return 0;
       var cur = X.profiles.filter(function (p) { return p.id === X.pid; })[0];
@@ -142,12 +142,12 @@
     await syncOp('prefs', 'ledger-spaces', v); X.spaces = v.list; if (msg) toast(msg);
   }
   /* 「+ 사업」은 모두에게 뺌(2026-11-27 대표 「사업 이제 없애기로 한 거 아녀?」) — 있던 사업 공간 · 기록은 그대로. 사업 공간은 새 회원에게 숨김(2026-11-27 대표 결정 「돌봄 위주 서비스」): 이미 사업 공간 · 사업장 · 사업 기록이 있는 회원에게만 「+ 사업」과 사업 줄을 보입니다. 기록 · 기능은 그대로 */
-  /* 장부 정리(2026-11-28 대표 「외화는 두고 나머지 걷어내」 — 돌봄 위주 서비스에 맞지 않는 기능): 중고 시세 · 투자 · 예금 자산 · 현재 가치(감가) · 처분 · 남은 돈 정리 · 연말정산 · 카드 혜택 · 카드 종류 · 사업 공간을 화면에서 뺌.
+  /* 가계부 정리(2026-11-28 대표 「외화는 두고 나머지 걷어내」 — 돌봄 위주 서비스에 맞지 않는 기능): 중고 시세 · 투자 · 예금 자산 · 현재 가치(감가) · 처분 · 남은 돈 정리 · 연말정산 · 카드 혜택 · 카드 종류 · 사업 공간을 화면에서 뺌.
      저장된 기록은 바꾸거나 지우지 않음(서버 · 백업에 그대로 — 처분 기록 · 「현금 · 예금 · 투자」 물건처럼 이미 있는 것은 보기만 남김). 다시 열려면 SLIM = false */
   var SLIM = true;
   /* 걷어낸 기능(2026-11-28 대표 「내 자산 · 할부 · 함께 모으기 · 목표 걷어내」): 화면 입구만 닫음 — 저장된 물건 · 할부 · 모으기 · 목표 기록과 서버 표는 그대로(OPERATING_RULES 18).
      이미 있는 할부의 회차 기록은 결제일에 지금처럼 남습니다(돈이 실제로 나가는 기록이라). OFFK 의 단추는 어느 목록에서도 그리지 않습니다. */
-  var OFF = { asset: true, inst: true, pool: true, goal: true, year: true, pay: true, lp: true, plan: true, club: true };   /* year: 우리 가족 올해 결산(2026-11-28 대표 「굳이 필요할까」) · pay · lp · plan · club: 같은 날 대표 「결제 수단 · 나눠 갚기 걷어내 · 새 계획 · 모임 장부 감추기」 — 입구만 닫음, 저장된 값(pay · payFrom · 나눠 갚기 계획 · 계획 · 모임 공간)은 그대로 */
+  var OFF = { asset: true, inst: true, pool: true, goal: true, year: true, pay: true, lp: true, plan: true, club: true };   /* year: 우리 가족 올해 결산(2026-11-28 대표 「굳이 필요할까」) · pay · lp · plan · club: 같은 날 대표 「결제 수단 · 나눠 갚기 걷어내 · 새 계획 · 모임 가계부 감추기」 — 입구만 닫음, 저장된 값(pay · payFrom · 나눠 갚기 계획 · 계획 · 모임 공간)은 그대로 */
   var OFFK = ['data-newasset="1"', 'data-mgo="asset"', 'data-goalnew="1"', 'data-poolnew="1"', 'data-form="biz"', 'data-pmed=""', 'data-newplan="1"', 'data-form="plancost"'];
   function bizOn() { if (SLIM) return false; try { return spaces().some(function (x) { return x.kind === 'store'; }) || !!X.pid || (X.biz || []).length > 0; } catch (e) { return true; } }
   function sheetSpaceList() {
@@ -155,7 +155,7 @@
     openSheet('<span class="grip"></span><div class="sh-h"><b>공간 관리</b>' + XB + '</div>'
       + '<span class="sub">공간은 ' + SPMAX + '개까지 만들 수 있습니다. 「나」는 하나이고, 가족 · 모임 공간은 여러 개 둘 수 있습니다(예: 본가 · 독서 모임).' + (bizOn() ? ' 새 사업 공간은 더 만들 수 없으며, 지금 있는 사업 공간과 기록은 그대로 쓰실 수 있습니다.' : '') + '</span>'
       + '<div class="list" data-sporder="1">' + L.map(function (x, i) { var mv = function (d, lab, path) { var off = (d < 0 && i === 0) || (d > 0 && i === L.length - 1); return '<button type="button" class="spmv" data-spmv="' + esc(x.id) + '" data-d="' + d + '" aria-label="' + esc(x.name) + ' ' + lab + '"' + (off ? ' disabled' : '') + '><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + path + '"/></svg></button>'; };
-        return '<div class="sprow" data-spid="' + esc(x.id) + '"' + (SLIM && x.kind === 'store' ? ' hidden' : '') + ' style="display:flex;align-items:center;gap:4px">' + (L.length > 1 ? '<span class="spgrip" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span><span class="spmvs">' + mv(-1, '위로', 'M6 15l6-6 6 6') + mv(1, '아래로', 'M6 9l6 6 6-6') + '</span>' : '') + '<button type="button" class="li" data-spedit="' + esc(x.id) + '" style="border:0;background:none;flex:1;min-width:0;text-align:left;cursor:pointer;color:inherit;font:inherit"><span class="bdg" aria-hidden="true" style="background:' + SP[x.kind].s + ';color:' + SP[x.kind].c + ';font-size:13px">' + spKindName(x) + '</span><span class="t"><b style="font-size:15px">' + esc(x.name) + '</b><span class="sub">' + (x.kind === 'fam' ? (x.all ? '연결된 가족 모두' : (x.members || []).length + '명') : x.kind === 'store' ? esc(((X.profiles.filter(function (p) { return p.id === x.biz; })[0]) || {}).name || '사업장 선택 전') : '내 장부') + '</span></span><span aria-hidden="true" style="color:var(--u-mid)">›</span></button></div>'; }).join('') + '</div>' + (L.length > 1 ? '<span class="sub">꾹 누른 채 위아래로 옮기면 순서가 바뀝니다.</span>' : '')
+        return '<div class="sprow" data-spid="' + esc(x.id) + '"' + (SLIM && x.kind === 'store' ? ' hidden' : '') + ' style="display:flex;align-items:center;gap:4px">' + (L.length > 1 ? '<span class="spgrip" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span><span class="spmvs">' + mv(-1, '위로', 'M6 15l6-6 6 6') + mv(1, '아래로', 'M6 9l6 6 6-6') + '</span>' : '') + '<button type="button" class="li" data-spedit="' + esc(x.id) + '" style="border:0;background:none;flex:1;min-width:0;text-align:left;cursor:pointer;color:inherit;font:inherit"><span class="bdg" aria-hidden="true" style="background:' + SP[x.kind].s + ';color:' + SP[x.kind].c + ';font-size:13px">' + spKindName(x) + '</span><span class="t"><b style="font-size:15px">' + esc(x.name) + '</b><span class="sub">' + (x.kind === 'fam' ? (x.all ? '연결된 가족 모두' : (x.members || []).length + '명') : x.kind === 'store' ? esc(((X.profiles.filter(function (p) { return p.id === x.biz; })[0]) || {}).name || '사업장 선택 전') : '내 가계부') + '</span></span><span aria-hidden="true" style="color:var(--u-mid)">›</span></button></div>'; }).join('') + '</div>' + (L.length > 1 ? '<span class="sub">꾹 누른 채 위아래로 옮기면 순서가 바뀝니다.</span>' : '')
       + (L.length < SPMAX ? (OFF.club ? '<button type="button" class="btn" data-spnew="fam" style="background:var(--s-fam);color:var(--u-on)">+ 가족</button>' : '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px"><button type="button" class="btn" data-spnew="fam" style="background:var(--s-fam);color:var(--u-on)">+ 가족</button><button type="button" class="btn" data-spnew="fam" data-sub="club" data-ds-new="2026-11-23" style="background:var(--s-fam);color:var(--u-on)">+ 모임</button></div>') : '<span class="sub" style="text-align:center">공간을 ' + SPMAX + '개까지 만들었습니다.</span>'), true);
   }
   function sheetSpaceEdit(id, kind, sub) {
@@ -170,7 +170,7 @@
       body += '<b style="font-size:15px">이 공간의 구성원</b>'
         + (ids.length ? ids.map(function (u) { var on = sp.all || !!mem[u], nm = (mem[u] && mem[u].name) || ''; return '<div class="row" style="gap:10px;border-top:1px solid var(--u-hair);padding-top:10px"><label style="display:flex;align-items:center;gap:10px;flex:none;min-height:44px;cursor:pointer"><input type="checkbox" data-spm="' + esc(u) + '"' + (on ? ' checked' : '') + ' style="width:22px;height:22px;accent-color:var(--s-fam)"><span class="sub" style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(nameOfEmail(ppl[u] || '')) + '</span></label><input type="text" data-spn="' + esc(u) + '" maxlength="12" value="' + esc(nm) + '" placeholder="부를 이름 예: 엄마" aria-label="이 공간에서 부를 이름" style="flex:1;min-width:0;min-height:44px;border-radius:12px;border:1px solid var(--u-hair2);padding:0 12px;background:var(--u-surf);color:var(--u-ink);font:inherit;font-size:15px"></div>'; }).join('')
           : '<span class="sub">아직 연결된 ' + famWho(sp) + '이 없습니다. 공간을 만든 뒤 「함께 쓰는 사람」의 「+ 추가하기」로 사람을 더하시길 바랍니다.</span>')
-        + '<span class="sub">고른 사람이 「내 장부 보여 주기」를 켠 장부만 이 공간에 모입니다. 내 장부는 「나」에 그대로 있습니다.</span>';
+        + '<span class="sub">고른 사람이 「내 가계부 보여 주기」를 켠 가계부만 이 공간에 모입니다. 내 가계부는 「나」에 그대로 있습니다.</span>';
     } else if (sp.kind === 'store') {
       body += bizProfs().length ? F('fBizP', '연결할 사업장', '<select id="fBizP" class="sel">' + bizProfs().map(function (p) { return '<option value="' + esc(p.id) + '"' + (p.id === sp.biz ? ' selected' : '') + '>' + esc(p.name || '사업장') + '</option>'; }).join('') + '</select>') : '<span class="sub">아직 사업장이 없습니다. 공간을 만든 뒤 사업장을 만들 수 있습니다.</span>';
     }
@@ -192,7 +192,7 @@
     if (e.kind === 'store') { var bp = $('fBizP'); sp.biz = bp ? bp.value : (sp.biz || null); }
     S.busy = true; btn.disabled = true;
     try {
-      if (subProf && isClubP(subProf) !== (e.sub === 'club')) {   /* 장부가 있는 공간은 서버 장부에도 모임 여부를 남겨, 함께 쓰는 사람에게도 같게 보입니다 */
+      if (subProf && isClubP(subProf) !== (e.sub === 'club')) {   /* 가계부가 있는 공간은 서버 가계부에도 모임 여부를 남겨, 함께 쓰는 사람에게도 같게 보입니다 */
         var ls = Object.assign({}, subProf.link_settings || {}); if (e.sub === 'club') ls.club = true; else delete ls.club;
         var ru = await sb.from('biz_profiles').update({ link_settings: ls }).eq('id', subProf.id); if (ru.error) throw ru.error; subProf.link_settings = ls;
       }
@@ -218,6 +218,6 @@
     setTimeout(function () { try { if (window.DS_LOADER) DS_LOADER.hide(); } catch (e) {} }, 60);
     if (names.indexOf('book') >= 0 && !X.err.book) { obMerge(); setTimeout(obFlush, 1500); }
     if (names.indexOf('book') >= 0 && !X.err.book && !X.lookPulled) { X.lookPulled = true; lookPull(); }
-    if (names.indexOf('book') >= 0 && !X.err.book && !X.ipDueRan) { X.ipDueRan = true; ipDue().then(function (n) { if (n) { render(); toast('결제일이 된 할부 ' + n + '회차를 장부에 기록했습니다'); } }, function () { X.ipDueRan = false; }); }
+    if (names.indexOf('book') >= 0 && !X.err.book && !X.ipDueRan) { X.ipDueRan = true; ipDue().then(function (n) { if (n) { render(); toast('결제일이 된 할부 ' + n + '회차를 가계부에 기록했습니다'); } }, function () { X.ipDueRan = false; }); }
   }
 

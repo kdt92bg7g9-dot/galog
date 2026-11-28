@@ -1,7 +1,7 @@
 /* 「오늘」의 어르신 칸 · 우리 가족 카드(2026-11-27 대표 지시 「홈 기준으로 가족 공간 — 반려동물 · 아이 · 어르신 모두 함께」)
    - 어르신 기록은 돌봄 「어르신」 화면(/senior/ — 저장소 senior/)에서 합니다(같은 날 대표 결정 「시니어 화면 하나로 · 이름은 어르신」).
      이 파일은 그 화면이 이 기기에 남긴 작은 요약(localStorage ds.senior.sum.<계정> — 이름 · 숫자만)을 읽어 「오늘」 돌봄 줄 · 가족 건강 수첩에 보여 줄 뿐, 기록을 저장하지 않습니다.
-   - 우리 가족 카드: 연결한 사람(ds_link_list)과 서로 함께 쓰는 것(반려동물 · 아이 · 어르신 · 장부), 초대 링크(ds_link_invite_create).
+   - 우리 가족 카드: 연결한 사람(ds_link_list)과 서로 함께 쓰는 것(반려동물 · 아이 · 어르신 · 가계부), 초대 링크(ds_link_invite_create).
    - 사용자가 쓴 글자는 esc() 로 거릅니다. */
 (function () {
   if (window.DS_PARENT) return;
@@ -51,7 +51,7 @@
 
   /* ---------- 우리 가족(연결한 사람 · 함께 쓰는 것) ---------- */
   var FAM = { L: null, at: 0, busy: false };
-  var SVN = [['pet', '반려동물', '#3C5A73'], ['baby', '아이', '#8C4A5E'], ['parent', '어르신', COL], ['asset', '장부', '#A8432F']].filter(function (x) { return !(x[0] === 'parent' && window.DS_SENIOR_OFF !== false) && !(x[0] === 'asset' && window.DS_MONEY_OFF); });
+  var SVN = [['pet', '반려동물', '#3C5A73'], ['baby', '아이', '#8C4A5E'], ['parent', '어르신', COL], ['asset', '가계부', '#A8432F']].filter(function (x) { return !(x[0] === 'parent' && window.DS_SENIOR_OFF !== false) && !(x[0] === 'asset' && window.DS_MONEY_OFF); });
   function familyCard() {
     var L = FAM.L, ok = L ? L.filter(function (x) { return x.status === 'accepted'; }) : [], wait = L ? L.filter(function (x) { return x.status === 'pending' && !x.mine; }).length : 0;
     if (!L || Date.now() - FAM.at > 60000) setTimeout(famLoad, 0);

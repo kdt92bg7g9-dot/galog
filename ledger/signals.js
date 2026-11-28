@@ -1,8 +1,8 @@
-/* 장부 · 기록 신호(2026-11-21 대표 지시) — 공통 틀 /datasmith-signals.js
-   - 지금 보고 있는 공간과 상관없이 「나」의 장부 기록(account_sync_state 의 book/ 줄)과 고정비를 읽기만 합니다. 이 기기 안에서 계산합니다.
+/* 가계부 · 기록 신호(2026-11-21 대표 지시) — 공통 틀 /datasmith-signals.js
+   - 지금 보고 있는 공간과 상관없이 「나」의 가계부 기록(account_sync_state 의 book/ 줄)과 고정비를 읽기만 합니다. 이 기기 안에서 계산합니다.
    - 흐름(분류별로 이번 달이 지난 석 달 같은 날짜까지보다 많음) · 결제 예정 · 할부가 겹치는 달 · 월급 뒤 지출 · 함께 나타난 조합(요일 · 월급 뒤 · 메모 낱말 ↔ 평소보다 많이 쓴 날).
-   - 한 달 예산 알림은 장부에 이미 있어(50 · 80 · 100%) 여기서는 다시 알리지 않습니다.
-   - FIELDS: 장부 기록 줄의 칸을 어디에 쓰는지 적은 목록입니다. 장부 기록에 새 칸을 더하면 여기에도 넣어야 scripts/check-signals.js 를 통과합니다(대표 지시 「기능이 추가돼도 분석에 자동으로」).
+   - 한 달 예산 알림은 가계부에 이미 있어(50 · 80 · 100%) 여기서는 다시 알리지 않습니다.
+   - FIELDS: 가계부 기록 줄의 칸을 어디에 쓰는지 적은 목록입니다. 가계부 기록에 새 칸을 더하면 여기에도 넣어야 scripts/check-signals.js 를 통과합니다(대표 지시 「기능이 추가돼도 분석에 자동으로」).
      분류 · 결제 수단은 목록이 아니라 기록에 있는 값을 그대로 돌기 때문에, 새 분류가 생겨도 저절로 분석에 들어갑니다. */
 (function () {
   if (!window.DS_SIGNALS) return;
@@ -23,9 +23,9 @@
     var L0 = L(); if (!L0 || !L0.sig) return [];
     var D = L0.sig(), book = (D.book || []).filter(function (r) { return r && r.date && +r.amount > 0 && r.category !== 'bizexp' && r.category !== 'saving'; });
     var out = [], now = new Date(), today = now.getDate(), ym = ymOf(now);
-    function add(o) { o.svc = 'asset'; o.who = '장부'; o.key = 'ledger:' + o.key; o.href = location.pathname; out.push(o); }
+    function add(o) { o.svc = 'asset'; o.who = '가계부'; o.key = 'ledger:' + o.key; o.href = location.pathname; out.push(o); }
     var exp = book.filter(function (r) { return r.kind === 'expense'; });
-    if (window.DS_CROSS) { var cd = {}; exp.forEach(function (r) { var d = r.date.slice(0, 10), x = cd[d] = cd[d] || { s: 0 }, a = +r.amount; x.s += a; if (r.category === 'pet') x.p = (x.p || 0) + a; if (r.category === 'health') x.h = (x.h || 0) + a; if (r.category === 'baby') x.b = (x.b || 0) + a; }); window.DS_CROSS.put('ledger', 'me', { name: '장부', days: cd }); }   /* 서비스 넘나들기 · 주간 요약용 하루 합계(이 기기에만) */
+    if (window.DS_CROSS) { var cd = {}; exp.forEach(function (r) { var d = r.date.slice(0, 10), x = cd[d] = cd[d] || { s: 0 }, a = +r.amount; x.s += a; if (r.category === 'pet') x.p = (x.p || 0) + a; if (r.category === 'health') x.h = (x.h || 0) + a; if (r.category === 'baby') x.b = (x.b || 0) + a; }); window.DS_CROSS.put('ledger', 'me', { name: '가계부', days: cd }); }   /* 서비스 넘나들기 · 주간 요약용 하루 합계(이 기기에만) */
 
     /* 1) 결제 예정 — 고정비 결제일이 오늘 · 내일 · 모레 */
     (D.fixed || []).forEach(function (f) {
@@ -55,7 +55,7 @@
       if (!c.next || c.next - c.cur <= 0 || c.next - c.cur > c.next * 0.3) return;
       add({ key: 'cardtier:' + c.name + ':' + ym + ':' + c.next, type: 'ledger.cardtier', kind: 'trend', level: 'n', notify: true,
         title: '「' + c.name + '」 이번 달 실적이 ' + W(c.cur) + '입니다. 다음 구간(' + W(c.next) + ')까지 ' + W(c.next - c.cur) + ' 남았습니다.',
-        body: '장부에 이 카드로 기록한 결제로 셈한 참고입니다. 카드사가 실적에서 빼는 결제가 있을 수 있어, 정확한 실적은 카드사에서 확인하시길 바랍니다.', act: [REPORT] });
+        body: '가계부에 이 카드로 기록한 결제로 셈한 참고입니다. 카드사가 실적에서 빼는 결제가 있을 수 있어, 정확한 실적은 카드사에서 확인하시길 바랍니다.', act: [REPORT] });
     });
 
     /* 2) 분류별 흐름 — 이번 달 오늘까지가 지난 석 달의 같은 날짜까지 평균의 1.5배 넘고, 5만 원 넘게 많을 때 */
@@ -64,7 +64,7 @@
     var by = {}; exp.forEach(function (r) { var m = r.date.slice(0, 7), c = r.category || 'etc'; if (m === ym && r.date.slice(0, 10) <= ym + '-' + pad(today)) (by[c] = by[c] || { cur: 0, p: {} }).cur += +r.amount; prev.forEach(function (p) { if (m === p && r.date.slice(0, 10) <= cut(p)) { by[c] = by[c] || { cur: 0, p: {} }; by[c].p[p] = (by[c].p[p] || 0) + +r.amount; } }); });
     Object.keys(by).forEach(function (c) {
       var x = by[c], ps = prev.filter(function (p) { return x.p[p] > 0; }); if (ps.length < 2 || today < 7) return;
-      var avg = ps.reduce(function (s, p) { return s + x.p[p]; }, 0) / ps.length;   /* 기록이 있는 달만 나눔 — 장부를 쓰기 전 달을 0원으로 셈해 평균이 낮아지지 않게(2026-11-21 점검) */
+      var avg = ps.reduce(function (s, p) { return s + x.p[p]; }, 0) / ps.length;   /* 기록이 있는 달만 나눔 — 가계부를 쓰기 전 달을 0원으로 셈해 평균이 낮아지지 않게(2026-11-21 점검) */
       if (avg > 0 && x.cur >= avg * 1.5 && x.cur - avg >= 50000) add({ key: 'cat:' + c + ':' + ym, type: 'ledger.cat', kind: 'trend', level: 'n', notify: true,
         title: '이번 달 「' + catName(c) + '」 지출이 ' + today + '일까지 ' + W(x.cur) + '으로, 지난 ' + (ps.length === 3 ? '석' : '두') + ' 달 같은 날짜까지 평균(' + W(avg) + ')보다 많습니다.', body: '큰 지출이 한 번 있었는지, 조금씩 늘었는지 기록을 살펴보시길 권합니다.',
         ev: exp.filter(function (r) { return r.category === c && r.date.slice(0, 7) === ym; }).sort(function (a, b) { return b.amount - a.amount; }).slice(0, 5).map(function (r) { return r.date.slice(5, 10).replace('-', '.') + ' ' + (r.memo || catName(c)) + ' ' + W(r.amount); }), act: [REPORT] });

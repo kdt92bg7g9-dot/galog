@@ -48,7 +48,7 @@
   function busy(allow) {
     var a = document.activeElement;
     if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && !(allow && allow.contains(a))) return true;
-    var ds = document.querySelectorAll('[role=dialog],dialog[open],.sheet.on,.modal.on,.overlay.on,#ds-help-tour');   /* 장부 · 육아 #sheetWrap(hidden 이면 안 보임) · 반려동물 .sheet.on/.modal.on */
+    var ds = document.querySelectorAll('[role=dialog],dialog[open],.sheet.on,.modal.on,.overlay.on,#ds-help-tour');   /* 가계부 · 육아 #sheetWrap(hidden 이면 안 보임) · 반려동물 .sheet.on/.modal.on */
     for (var i = 0; i < ds.length; i++) { if (allow && (ds[i] === allow || ds[i].contains(allow))) continue; if (vis(ds[i])) return true; }
     return false;
   }

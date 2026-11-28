@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """저장 · 수정 · 삭제 자동 시험 (2026-11-23 대표 「기능마다 저장 · 수정 · 삭제까지 자동으로 눌러 보는 시험」)
 실제 서버 · 이용자 기록은 쓰지 않는다 — 꾸민 예시 기록이 든 시험 화면(이 폴더의 mock-crud.js: 쓴 내용을 기억하는 가짜 서버).
-  python3 scripts/qa-crud/run.py            장부 · 반려동물 · 육아 모두
+  python3 scripts/qa-crud/run.py            가계부 · 반려동물 · 육아 모두
   python3 scripts/qa-crud/run.py ledger     하나만
 결과: 단계마다 통과/실패, 화면 스크립트 오류. 실패가 있으면 종료 코드 1.
 필요한 것: playwright(파이썬) · 크롬. 화면 흐름이 바뀌면 이 파일의 단계도 같은 판에서 고친다."""
@@ -91,7 +91,7 @@ def ledger(pg):
     ok(S, '고정 수입 · 지원금은 이름 없이 저장 안 됨', pg.evaluate("() => (function(){ var e = window.__ENT['prefs/ledger-fixinc']; return (e && e.value && e.value.list) || []; })().length") == fi0)
     pg.fill('#fiName', '(시험) 아동수당'); pg.click('[data-fisave]'); pg.wait_for_timeout(1200)
     ok(S, '고정 수입 · 이름을 넣으면 저장', pg.evaluate("() => (function(){ var e = window.__ENT['prefs/ledger-fixinc']; return (e && e.value && e.value.list) || []; })().some(function (f) { return f.name === '(시험) 아동수당' && f.cat === 'support'; })"))
-    # 5. 기록할 장부: 아무것도 안 고르면 막힘 · 공간만 고르면 그 공간에만
+    # 5. 기록할 가계부: 아무것도 안 고르면 막힘 · 공간만 고르면 그 공간에만
     form('expense')
     has = pg.evaluate("() => !!document.querySelector('[data-bkto=\"me\"]')")
     ok(S, '사업 공간만 있으면 「기록할 살림」 줄이 보이지 않음(사업 정리 2026-11-28)', not has)
@@ -99,10 +99,10 @@ def ledger(pg):
         if pg.evaluate("() => document.querySelector('[data-bkto=\"me\"]').getAttribute('aria-pressed') === 'true'"): pg.click('[data-bkto="me"]')
         pg.evaluate("() => [].forEach.call(document.querySelectorAll('[data-bkto][aria-pressed=\"true\"]'), function (b) { b.click(); })")
         pg.fill('#fAmt', '777'); pg.fill('#fMemo', '(시험) 막힘'); pg.click('[data-save="book"]'); pg.wait_for_timeout(900)
-        ok(S, '기록할 장부를 안 고르면 저장 안 됨', not pg.evaluate("() => Object.keys(window.__ENT).some(function(k){ var v = window.__ENT[k].value; return v && v.memo === '(시험) 막힘'; })"))
+        ok(S, '기록할 가계부를 안 고르면 저장 안 됨', not pg.evaluate("() => Object.keys(window.__ENT).some(function(k){ var v = window.__ENT[k].value; return v && v.memo === '(시험) 막힘'; })"))
         pg.click('[data-bkto="me"]'); pg.wait_for_timeout(200)
         pg.click('[data-save="book"]'); pg.wait_for_timeout(1300)
-        ok(S, '내 장부를 고르면 저장됨', pg.evaluate("() => Object.keys(window.__ENT).some(function(k){ var v = window.__ENT[k].value; return v && v.memo === '(시험) 막힘' && !window.__ENT[k].deleted; })"))
+        ok(S, '내 가계부를 고르면 저장됨', pg.evaluate("() => Object.keys(window.__ENT).some(function(k){ var v = window.__ENT[k].value; return v && v.memo === '(시험) 막힘' && !window.__ENT[k].deleted; })"))
 
 def pet(pg):
     S = 'pet'
@@ -340,7 +340,7 @@ def pet_live(pg):
     ok(S, '주기 화면: 횟수 · 간격 · 요약 단추', pg.evaluate("() => { var t = document.body.innerText; return /경련·쓰러짐 주기/.test(t) && /최근 30일/.test(t) && /평균 간격/.test(t) && /1~3분/.test(t) && !!document.querySelector('[data-bh=\"cyclecopy\"]'); }"))
     pg.evaluate("() => { try { closeModal(); } catch (e) {} }")
     pg.evaluate("() => { S.behaviors = (S.behaviors || []).filter(function (b) { return b.kind !== '경련·쓰러짐'; }); try { save(); } catch (e) {} }")
-    # 반려동물 오늘 할 일 → 장부 홈 「해야 할 일」에 종류별 개수로(2026-11-26)
+    # 반려동물 오늘 할 일 → 가계부 홈 「해야 할 일」에 종류별 개수로(2026-11-26)
     ok(S, '오늘 할 일 남은 개수를 이 기기 요약에 남김(약 이름 없이)', pg.evaluate("() => { var o = JSON.parse(localStorage.getItem('ds.cross.v1') || '{}').pet || {}; return Object.keys(o).some(function (k) { var t = o[k].todo; return t && t.left && Object.keys(t.left).every(function (x) { return /^[a-z]+$/.test(x) && typeof t.left[x] === 'number'; }); }); }"))
     # 앱(네이티브) 산책 시작 한 번에 「산책 중」으로 — 콜백 방식 함수가 번호를 바로 돌려줘도 멈추지 않게(2026-11-25)
     pg.evaluate("""() => { window.__bgw = 0; window.Capacitor = { isNativePlatform: () => true, Plugins: { BackgroundGeolocation: { addWatcher: (o, cb) => { window.__bgw++; return 'cb-1'; }, removeWatcher: () => Promise.resolve() } } };
@@ -372,7 +372,7 @@ def pet_live(pg):
 
 
 def ledger_more(pg):
-    """장부 고정비 · 자산 · 주고받은 돈 · 계획(+계획 지출): 저장 → 수정 → 삭제를 가짜 서버(__ENT · __T)에서 확인"""
+    """가계부 고정비 · 자산 · 주고받은 돈 · 계획(+계획 지출): 저장 → 수정 → 삭제를 가짜 서버(__ENT · __T)에서 확인"""
     S = 'ledger-2'
     pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
     pg.evaluate("(function(){var b=document.querySelector('.spmode [data-sp=\"me\"]');b&&b.click();return 1})()"); pg.wait_for_timeout(700)
@@ -595,7 +595,7 @@ def ledger_fxask(pg):
     ok(S, '다시 열어도 또 묻지 않음', pg.evaluate("() => !document.getElementById('fxFirst')"))
 
 def links(pg):
-    # 첫 화면은 한눈에 보기(2026-11-25): 이번 창에서 처음 연 장부 → 한눈에 보기, 그 뒤로는 대시보드
+    # 첫 화면은 한눈에 보기(2026-11-25): 이번 창에서 처음 연 가계부 → 한눈에 보기, 그 뒤로는 대시보드
     S0 = 'first'
     pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(1500)
     pg.evaluate("() => { sessionStorage.setItem('ds.glance.keep', '1'); sessionStorage.removeItem('ds.glance.s'); }")
@@ -605,16 +605,16 @@ def links(pg):
     glw(pg, 'todo')
     ok(S0, '홈 해야 할 일에 반려동물 투약 · 할 일 개수', pg.evaluate("() => { var t = (document.querySelector('.gl-todo') || {}).innerText || ''; return /보리 오늘 할 일 3개/.test(t) && /투약 2/.test(t); }"), pg.evaluate("() => ((document.querySelector('.gl-todo') || {}).innerText || '').slice(0, 200)"))
     pg.evaluate("() => { var o = JSON.parse(localStorage.getItem('ds.cross.v1') || '{}'); if (o.pet) delete o.pet.qa; localStorage.setItem('ds.cross.v1', JSON.stringify(o)); }")
-    ok(S0, '처음 연 장부는 홈(한눈에 보기)', pg.evaluate("() => document.getElementById('view').getAttribute('data-ldv') === 'glance' && !document.querySelector('.gl-svc')"))
+    ok(S0, '처음 연 가계부는 홈(한눈에 보기)', pg.evaluate("() => document.getElementById('view').getAttribute('data-ldv') === 'glance' && !document.querySelector('.gl-svc')"))
     pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(4200)
     ok(S0, '같은 창에서 다시 열면 대시보드', pg.evaluate("() => document.getElementById('view').getAttribute('data-ldv') !== 'glance'"))
     pg.evaluate("() => { sessionStorage.removeItem('ds.glance.keep'); sessionStorage.setItem('ds.glance.s', '1'); }")
     """홈 화면 위젯 · 바로가기가 여는 주소(2026-11-25): 창만 열리고 저절로 저장되지 않는지"""
     S = 'links'
     pg.goto('https://galog.kr/ledger/?add=income', wait_until='commit'); pg.wait_for_timeout(4200)
-    ok(S, '장부 ?add=income → 수입 기록 창', pg.evaluate("() => !!document.querySelector('[data-save=\"book\"][data-kind=\"income\"]')"))
+    ok(S, '가계부 ?add=income → 수입 기록 창', pg.evaluate("() => !!document.querySelector('[data-save=\"book\"][data-kind=\"income\"]')"))
     pg.goto('https://galog.kr/ledger/?go=give', wait_until='commit'); pg.wait_for_timeout(4200)
-    ok(S, '장부 ?go=give → 주고받은 돈', pg.evaluate("() => /주고받은 돈/.test((document.getElementById('view') || document.body).innerText.slice(0, 600))"))
+    ok(S, '가계부 ?go=give → 주고받은 돈', pg.evaluate("() => /주고받은 돈/.test((document.getElementById('view') || document.body).innerText.slice(0, 600))"))
     for a, chk in (('food', "() => /급여 기록/.test((document.querySelector('.sheet.on') || {}).innerText || '')"), ('poop', "() => !!document.getElementById('hpTs')")):
         pg.goto('https://galog.kr/pet/?add=' + a, wait_until='commit'); pg.wait_for_timeout(3500)
         n0 = pg.evaluate("() => { startSession({ id: 'u-demo', email: 'demo@example.com' }); return (S.logs || []).length + (S.poops || []).length; }"); pg.wait_for_timeout(1200)
@@ -667,12 +667,12 @@ def devcal(pg):
 
 
 def widget(pg):
-    """홈 화면 위젯 요약(2026-11-25): 앱 안에서 장부 · 반려동물 · 육아가 숫자 · 날짜만 넘기는지(가짜 앱 기능으로)"""
+    """홈 화면 위젯 요약(2026-11-25): 앱 안에서 가계부 · 반려동물 · 육아가 숫자 · 날짜만 넘기는지(가짜 앱 기능으로)"""
     S = 'widget'
     got = lambda svc: pg.evaluate("s => { var a = (window.__w || []).filter(function (o) { return o.svc === s; }); return a.length ? JSON.parse(a[a.length - 1].json) : null; }", svc)
     pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(5200)
     L = got('ledger')
-    ok(S, '장부 → 이번 달 지출 · 전월 · 7일 막대', bool(L) and isinstance(L.get('spend'), (int, float)) and len(L.get('days') or []) == 7 and 'up' in L)
+    ok(S, '가계부 → 이번 달 지출 · 전월 · 7일 막대', bool(L) and isinstance(L.get('spend'), (int, float)) and len(L.get('days') or []) == 7 and 'up' in L)
     pg.goto('https://galog.kr/pet/', wait_until='commit'); pg.wait_for_timeout(3500)
     pg.evaluate("() => { startSession({ id: 'u-demo', email: 'demo@example.com' }); }"); pg.wait_for_timeout(2600)
     P = got('pet')
@@ -690,7 +690,7 @@ def widget(pg):
       var r = indexedDB.open('galog-senior', 1); r.onupgradeneeded = function () { r.result.createObjectStore('kv'); }; r.onsuccess = function () { var tx = r.result.transaction('kv', 'readwrite'); tx.objectStore('kv').put(st, 'state:u-demo'); tx.oncomplete = function () { ok(); }; }; })""")
     pg.goto('https://galog.kr/senior/?add=bp', wait_until='commit'); pg.wait_for_timeout(5000)
     N = got('senior')
-    ok(S, '어르신 화면은 닫힘(2026-11-28 종료 → 장부로)', '/senior/' not in pg.url, pg.url)
+    ok(S, '어르신 화면은 닫힘(2026-11-28 종료 → 가계부로)', '/senior/' not in pg.url, pg.url)
     ok(S, '보내는 내용에 메모 · 증상 · 약 이름 칸 없음', not any(k in (L or {}) or k in (P or {}) or k in (B or {}) or k in (N or {}) for k in ('memo', 'note', 'symptom', 'med', 'drug')))
 
 
@@ -715,16 +715,16 @@ def ledger_ppl(pg):
     pg.evaluate("() => { var t = document.querySelector('[data-paddask]'); t && t.click(); }"); pg.wait_for_timeout(300)
     ok(S, '「+ 추가」 → 보기만 · 함께 수정 고르기', pg.evaluate("() => document.querySelectorAll('.ppl-add [data-padd]').length === 2"))
     pg.screenshot(path='/tmp/ppl.png')
-    # 홈(한눈에 보기)에는 탭 줄이 없음, 장부로 가면 다시 보임(2026-11-26)
+    # 홈(한눈에 보기)에는 탭 줄이 없음, 가계부로 가면 다시 보임(2026-11-26)
     pg.goto('https://galog.kr/ledger/?go=glance', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
     ok(S, '홈에는 탭 줄 없음', pg.evaluate("() => document.getElementById('tabs').hidden === true && document.getElementById('view').getAttribute('data-ldv') === 'glance'"))
     ok(S, '홈 로고는 「家 | LOG」 글씨', pg.evaluate("() => { var g = document.querySelector('#svBtn .glogo'); return !!g && getComputedStyle(g).display !== 'none' && g.querySelector('.gl-nm').textContent === 'LOG'; }"))
     pg.screenshot(path='/tmp/homelogo.png', clip={'x': 0, 'y': 0, 'width': 390, 'height': 90})
     pg.evaluate(fire, ['data-sp', 'me']); pg.wait_for_timeout(800)
-    ok(S, '장부로 가면 탭 줄 보임', pg.evaluate("() => document.getElementById('tabs').hidden === false"))
+    ok(S, '가계부로 가면 탭 줄 보임', pg.evaluate("() => document.getElementById('tabs').hidden === false"))
 
 def pet_chain(pg):
-    # 한 번에 등록(2026-11-26): 진료 기록 창의 「함께 처리하기」 → 장부 · 캘린더 · 투약 · 몸무게 · 계획에 함께, 되돌리기, 기억, 미용 · 육아
+    # 한 번에 등록(2026-11-26): 진료 기록 창의 「함께 처리하기」 → 가계부 · 캘린더 · 투약 · 몸무게 · 계획에 함께, 되돌리기, 기억, 미용 · 육아
     S = 'pet-한번에'
     pg.goto('https://galog.kr/pet/', wait_until='commit'); pg.wait_for_timeout(3500)
     pg.evaluate("() => { localStorage.removeItem('ds.chain.v1'); startSession({ id: 'u-demo', email: 'demo@example.com' }); render(); }"); pg.wait_for_timeout(1200); clean(pg)
@@ -732,11 +732,11 @@ def pet_chain(pg):
     pg.on('dialog', lambda d: d.accept())
     act('add-visit'); pg.wait_for_timeout(500)
     ok(S, '새 진료 창에 함께 처리하기', pg.evaluate("() => !!document.querySelector('.dsc[data-dsc-flow=\"pet.visit\"]')"))
-    ok(S, '진료비가 없으면 장부 줄 안 보임', pg.evaluate("() => !document.querySelector('[data-dsc-row=ledger]')"))
+    ok(S, '진료비가 없으면 가계부 줄 안 보임', pg.evaluate("() => !document.querySelector('[data-dsc-row=ledger]')"))
     import datetime as _dt
     _d0 = _dt.date.today() - _dt.timedelta(days=6); D0 = _d0.isoformat(); D1 = (_d0 + _dt.timedelta(days=7)).isoformat(); DP = (_d0 + _dt.timedelta(days=6)).isoformat()
     pg.fill('#viDate', D0); pg.fill('#viReason', '(시험) 피부 진료'); pg.fill('#viHospital', '○○동물병원'); pg.fill('#viCost', '85000'); pg.wait_for_timeout(400)
-    ok(S, '진료비를 적으면 장부 줄이 켜진 채로', pg.evaluate("() => { var r = document.querySelector('[data-dsc-row=ledger]'); return !!r && r.classList.contains('on') && /85,000원/.test(r.textContent); }"))
+    ok(S, '진료비를 적으면 가계부 줄이 켜진 채로', pg.evaluate("() => { var r = document.querySelector('[data-dsc-row=ledger]'); return !!r && r.classList.contains('on') && /85,000원/.test(r.textContent); }"))
     for k in ['cal', 'med', 'kg', 'plan']:
         pg.evaluate("k => document.querySelector('[data-dsc=' + k + ']').click()", k); pg.wait_for_timeout(150)
     ok(S, '고른 줄이 펼쳐짐', pg.evaluate("() => !!document.querySelector('[data-dsc-row=med] [data-dsc-v=name]') && !!document.querySelector('[data-dsc-row=kg] [data-dsc-v=kg]')"))
@@ -748,7 +748,7 @@ def pet_chain(pg):
     act('save-visit'); pg.wait_for_timeout(1800)
     ok(S, '진료 기록 저장', pg.evaluate("() => (S.visits || []).some(function (v) { return v.reason === '(시험) 피부 진료'; })"))
     bk = pg.evaluate("() => (window.__OPS || []).filter(function (o) { return o.collection === 'book' && o.value && o.value.amount === 85000; }).map(function (o) { return o.value; })")
-    ok(S, '장부에 지출 85,000원 · 반려동물 · 진료 내용 없음', len(bk) == 1 and bk[0]['category'] == 'pet' and bk[0]['date'] == D0 and '피부' not in bk[0].get('memo', ''), str(bk))
+    ok(S, '가계부에 지출 85,000원 · 반려동물 · 진료 내용 없음', len(bk) == 1 and bk[0]['category'] == 'pet' and bk[0]['date'] == D0 and '피부' not in bk[0].get('memo', ''), str(bk))
     cal = pg.evaluate("() => ((window.__T || {}).ds_calendar_items || []).filter(function (c) { return /병원 예약/.test(c.title); })")
     ok(S, '캘린더 1주 뒤 「병원 예약」', len(cal) == 1 and cal[0]['day'] == D1, str(cal))
     ok(S, '투약 알림 하루 2번', pg.evaluate("() => (S.meds || []).some(function (m) { return m.name === '(시험) 연고' && m.times.length === 2; })"))
@@ -757,7 +757,7 @@ def pet_chain(pg):
     ok(S, '결과 카드 5곳', pg.evaluate("() => { var r = document.getElementById('dsc-res'); return !!r && r.querySelectorAll('.dsc-rr').length === 5 && /5곳/.test(r.textContent); }"))
     pg.screenshot(path='/tmp/chain_res.png')
     pg.evaluate("() => { var b = document.querySelector('#dsc-res [data-r=undo][data-i=\"0\"]'); b && b.click(); }"); pg.wait_for_timeout(600)
-    ok(S, '장부 되돌리기 → 삭제 요청', pg.evaluate("() => (window.__OPS || []).some(function (o) { return o.collection === 'book' && o.deleted; })"))
+    ok(S, '가계부 되돌리기 → 삭제 요청', pg.evaluate("() => (window.__OPS || []).some(function (o) { return o.collection === 'book' && o.deleted; })"))
     pg.evaluate("() => { var b = document.querySelector('#dsc-res [data-r=undo][data-i=\"2\"]'); b && b.click(); }"); pg.wait_for_timeout(500)
     ok(S, '투약 되돌리기 → 약 빠짐', pg.evaluate("() => !(S.meds || []).some(function (m) { return m.name === '(시험) 연고'; })"))
     pg.evaluate("() => { var b = document.querySelector('#dsc-res [data-r=close]'); b && b.click(); }")
@@ -772,7 +772,7 @@ def pet_chain(pg):
     act('edit-visit', v=vid); pg.wait_for_timeout(400)
     ok(S, '수정 창에는 함께 처리하기 없음', pg.evaluate("() => !document.querySelector('.dsc')"))
     pg.evaluate("() => { try { closeModal(); } catch (e) {} }")
-    # 검토(2026-11-26): 지난 날짜로 캘린더에 넣으려 하면 막음 · 같은 기록 덮어쓰기면 장부에 두 번 남지 않음
+    # 검토(2026-11-26): 지난 날짜로 캘린더에 넣으려 하면 막음 · 같은 기록 덮어쓰기면 가계부에 두 번 남지 않음
     _old = (_dt.date.today() - _dt.timedelta(days=60)).isoformat()
     act('add-visit'); pg.wait_for_timeout(500)
     pg.fill('#viDate', _old); pg.fill('#viReason', '(시험) 지난 진료'); pg.wait_for_timeout(300)
@@ -786,11 +786,11 @@ def pet_chain(pg):
     pg.fill('#viDate', D0); pg.fill('#viReason', '(시험) 피부 진료'); pg.fill('#viHospital', '○○동물병원'); pg.fill('#viCost', '85000'); pg.wait_for_timeout(400)
     pg.evaluate("() => { ['cal', 'med', 'kg', 'plan'].forEach(function (k) { var r = document.querySelector('[data-dsc-row=' + k + ']'); if (r && r.classList.contains('on')) document.querySelector('[data-dsc=' + k + ']').click(); }); var l = document.querySelector('[data-dsc-row=ledger]'); if (l && !l.classList.contains('on')) document.querySelector('[data-dsc=ledger]').click(); }"); pg.wait_for_timeout(200)
     act('save-visit'); pg.wait_for_timeout(1200)
-    ok(S, '같은 기록 덮어쓰기 → 장부에 다시 남기지 않음', pg.evaluate("n => (window.__OPS || []).filter(function (o) { return o.collection === 'book' && o.value && o.value.amount === 85000; }).length === n", n85) and pg.evaluate("() => (S.visits || []).filter(function (v) { return v.reason === '(시험) 피부 진료'; }).length === 1"))
+    ok(S, '같은 기록 덮어쓰기 → 가계부에 다시 남기지 않음', pg.evaluate("n => (window.__OPS || []).filter(function (o) { return o.collection === 'book' && o.value && o.value.amount === 85000; }).length === n", n85) and pg.evaluate("() => (S.visits || []).filter(function (v) { return v.reason === '(시험) 피부 진료'; }).length === 1"))
     pg.evaluate("() => { try { closeModal(); } catch (e) {} var r = document.getElementById('dsc-res'); r && r.remove(); }")
     # 못 남긴 곳이 있으면 결과 카드가 저절로 닫히지 않음
     ok(S, '못 남긴 곳이 있으면 결과 카드 유지(다시 남기기)', pg.evaluate("async () => { await DS_CHAIN.run([{ label: '시험', go: function () { return Promise.reject(new Error('시험 실패')); } }], {}); var r = document.getElementById('dsc-res'); var ok = !!r && !!r.querySelector('[data-r=retry]'); r && r.remove(); return ok; }"))
-    # 사료 등록 → 장부 구입비 · 다시 살 날
+    # 사료 등록 → 가계부 구입비 · 다시 살 날
     pg.evaluate("() => { var b = document.createElement('button'); b.setAttribute('data-iact', 'f-add'); document.body.appendChild(b); b.click(); b.remove(); }"); pg.wait_for_timeout(500)
     ok(S, '사료 등록 창에 함께 처리하기', pg.evaluate("() => !!document.querySelector('.dsc[data-dsc-flow=\"pet.food\"]')"))
     pg.fill('#if-name', '(시험) 사료'); pg.fill('#if-g', '2000'); pg.fill('#if-k', '7000')
@@ -798,13 +798,13 @@ def pet_chain(pg):
     pg.evaluate("() => { document.querySelector('[data-dsc=cal]').click(); }"); pg.wait_for_timeout(150)
     pg.fill('[data-dsc-row=ledger] [data-dsc-v=amt]', '32000')
     pg.evaluate("() => { var b = document.querySelector('[data-iact=f-save]'); b && b.click(); }"); pg.wait_for_timeout(1300)
-    ok(S, '사료 저장 + 장부 구입비 32,000원', pg.evaluate("() => (S.foods || []).some(function (f) { return f.name === '(시험) 사료'; }) && (window.__OPS || []).some(function (o) { return o.collection === 'book' && o.value && o.value.amount === 32000 && /사료 구입/.test(o.value.memo); })"))
+    ok(S, '사료 저장 + 가계부 구입비 32,000원', pg.evaluate("() => (S.foods || []).some(function (f) { return f.name === '(시험) 사료'; }) && (window.__OPS || []).some(function (o) { return o.collection === 'book' && o.value && o.value.amount === 32000 && /사료 구입/.test(o.value.memo); })"))
     ok(S, '캘린더 「사료 구매」', pg.evaluate("() => ((window.__T || {}).ds_calendar_items || []).some(function (c) { return /사료 구매/.test(c.title); })"))
     pg.evaluate("() => { var r = document.getElementById('dsc-res'); r && r.remove(); }")
-    # 장부에서 넘어온 진료비면 장부 줄 감춤
+    # 가계부에서 넘어온 진료비면 가계부 줄 감춤
     pg.evaluate("() => localStorage.setItem('ds.chain.skip', JSON.stringify({ k: 'ledger', amt: 6080, at: Date.now() }))")
     act('add-visit'); pg.wait_for_timeout(500); pg.fill('#viCost', '6080'); pg.wait_for_timeout(400)
-    ok(S, '장부에서 넘어온 진료비 → 장부 줄 감춤', pg.evaluate("() => !!document.querySelector('.dsc') && !document.querySelector('[data-dsc-row=ledger]')"))
+    ok(S, '가계부에서 넘어온 진료비 → 가계부 줄 감춤', pg.evaluate("() => !!document.querySelector('.dsc') && !document.querySelector('[data-dsc-row=ledger]')"))
     pg.evaluate("() => { try { closeModal(); } catch (e) {} localStorage.removeItem('ds.chain.skip'); }")
     # 설정: 처음 고를 때
     pg.evaluate("() => { var b = document.createElement('div'); b.innerHTML = DS_CHAIN.settingsHtml(); document.body.appendChild(b); b.querySelector('[data-dsc-mode=none]').click(); }"); pg.wait_for_timeout(200)
@@ -814,9 +814,9 @@ def pet_chain(pg):
     # 미용
     pg.evaluate("() => DS_PET_GROOM.open('cut')"); pg.wait_for_timeout(500)
     pg.fill('#gr-cost', '30000'); pg.wait_for_timeout(400)
-    ok(S, '미용비 → 장부 줄', pg.evaluate("() => { var r = document.querySelector('[data-dsc-row=ledger]'); return !!r && /30,000원/.test(r.textContent); }"))
+    ok(S, '미용비 → 가계부 줄', pg.evaluate("() => { var r = document.querySelector('[data-dsc-row=ledger]'); return !!r && /30,000원/.test(r.textContent); }"))
     pg.evaluate("() => { var b = document.querySelector('[data-gact=save]'); b && b.click(); }"); pg.wait_for_timeout(1200)
-    ok(S, '미용비 장부에', pg.evaluate("() => (window.__OPS || []).some(function (o) { return o.collection === 'book' && o.value && o.value.amount === 30000 && o.value.category === 'pet'; })"))
+    ok(S, '미용비 가계부에', pg.evaluate("() => (window.__OPS || []).some(function (o) { return o.collection === 'book' && o.value && o.value.amount === 30000 && o.value.category === 'pet'; })"))
     # 접종
     act('add-vax'); pg.wait_for_timeout(500)
     pg.fill('#vaxName', '(시험) 종합백신'); pg.wait_for_timeout(200)
@@ -839,7 +839,7 @@ def baby_chain(pg):
     pg.fill('[data-dsc-row=ledger] [data-dsc-v=amt]', '15000'); pg.fill('#fMemo', '(시험) 감기')
     pg.click('[data-save="1"]'); pg.wait_for_timeout(1500)
     bk = pg.evaluate("() => (window.__OPS || []).filter(function (o) { return o.collection === 'book' && o.value && o.value.amount === 15000; }).map(function (o) { return o.value; })")
-    ok(S, '장부 의료·건강 15,000원 · 진료 내용 없음', len(bk) == 1 and bk[0]['category'] == 'health' and '감기' not in bk[0].get('memo', ''), str(bk))
+    ok(S, '가계부 의료·건강 15,000원 · 진료 내용 없음', len(bk) == 1 and bk[0]['category'] == 'health' and '감기' not in bk[0].get('memo', ''), str(bk))
     ok(S, '캘린더 「아기 병원 일정」', pg.evaluate("() => ((window.__T || {}).ds_calendar_items || []).some(function (c) { return c.title === '아기 병원 일정'; })"))
     pg.evaluate("() => { var r = document.getElementById('dsc-res'); r && r.remove(); var b = document.createElement('button'); b.setAttribute('data-q', 'vax'); document.getElementById('view').appendChild(b); b.click(); b.remove(); }"); pg.wait_for_timeout(700)
     ok(S, '접종: 다음 날짜가 없으면 캘린더 줄 숨김 · 옛 체크칸 없음', pg.evaluate("() => !document.querySelector('[data-dsc-row=cal]') && !document.getElementById('fCal')"))
@@ -888,7 +888,7 @@ def pet_allergy(pg):
     ok(S, '설정: 알러지 추가 · 수정 단추 · 전체 목록은 접힘', pg.evaluate("() => !!document.querySelector('#view [data-ae=open]') && !!document.querySelector('details.allerg-all:not([open])')"))
 
 def home_ql(pg):
-    # 홈 한 줄 기록(2026-11-26): 장부 「홈」의 입력 칸 → 장부는 그 자리 · 육아는 육아 화면의 칸 채운 창(저장은 이용자)
+    # 홈 한 줄 기록(2026-11-26): 가계부 「홈」의 입력 칸 → 가계부는 그 자리 · 육아는 육아 화면의 칸 채운 창(저장은 이용자)
     S = 'home-한줄'
     pg.goto('https://galog.kr/baby/', wait_until='commit'); pg.wait_for_timeout(3500); clean(pg)
     if pg.evaluate("!!document.querySelector('[data-newkid=baby]')"):
@@ -898,7 +898,7 @@ def home_ql(pg):
     r = pg.evaluate("() => { var r = DS_QA.classify('분유 120'); return r.top.svc + '/' + r.ambiguous; }")
     ok(S, '「분유 120」 → 육아', r == 'baby/false', r)
     r = pg.evaluate("() => { var r = DS_QA.classify('분유 25,000원'); return r.top.svc + '/' + r.top.amt; }")
-    ok(S, '「분유 25,000원」 → 장부 지출', r == 'asset/25000', r)
+    ok(S, '「분유 25,000원」 → 가계부 지출', r == 'asset/25000', r)
     n0 = pg.evaluate("() => (window.__OPS || []).length")
     pg.fill('#ds-qa-in', '분유 120'); pg.press('#ds-qa-in', 'Enter')
     pg.wait_for_url('**/baby/**', timeout=8000); pg.wait_for_timeout(3500)
@@ -1060,7 +1060,7 @@ def pet_trash(pg):
 
 def ledger_lock(pg):
     # 잠금 화면 달력 · 「오늘」 결산 카드는 2026-11-28 대표 「지우자」로 화면에서 뺌(SLIM — 코드 · 이 기기 설정은 그대로)
-    S = '장부-잠금화면'
+    S = '가계부-잠금화면'
     pg.goto('https://galog.kr/ledger/?go=cal', wait_until='commit'); pg.wait_for_timeout(5000); clean(pg)
     ok(S, '캘린더에 「잠금 화면 달력 만들기」 없음 · 「+ 일정 추가」는 그대로', pg.evaluate("() => !document.querySelector('[data-lockcal]') && !!document.querySelector('[data-newcal]')"))
     pg.goto('https://galog.kr/ledger/?go=glance', wait_until='commit'); pg.wait_for_timeout(4500); clean(pg)
@@ -1094,7 +1094,7 @@ def pet_gpsask(pg):
 
 def ledger_recall(pg):
     # 지난 기록 떠올리기(2026-11-27 대표 「AI 없이 편의를 촘촘하게」): 같은 메모 2번 → 「자주 쓰는 기록」 칩 · 메모만 써도 금액 · 분류 채움 · 한 줄 기록도 내 분류 · 지난 두 달 같은 돈이면 고정비 권함(창만 엶)
-    S = '장부-지난기록'
+    S = '가계부-지난기록'
     pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
     pg.evaluate("(function(){var b=document.querySelector('.spmode [data-sp=\"me\"]');b&&b.click();return 1})()"); pg.wait_for_timeout(700)
     def ym(n):
@@ -1167,7 +1167,7 @@ def baby_last(pg):
 
 def ledger_thing(pg):
     # 산 물건으로도 남기기 — 내 자산을 걷어내며 함께 닫음(2026-11-28 대표): 지출 창에 체크 칸 · 할부 칸이 없음
-    S = '장부-물건으로도'
+    S = '가계부-물건으로도'
     pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
     pg.evaluate("() => { var b = document.createElement('button'); b.setAttribute('data-form', 'book:expense'); document.body.appendChild(b); b.click(); b.remove(); }"); pg.wait_for_timeout(700)
     ok(S, '지출 창에 「산 물건으로도 남기기」 · 할부 없음', pg.evaluate("() => !!document.querySelector('[data-save=\"book\"]') && !document.querySelector('#fThing') && !document.querySelector('#ipBox')"))
@@ -1385,7 +1385,7 @@ def care_pick(pg):
     ok(S, '?kid=k2 → 그 아이 기록장', pg.evaluate("() => /여름이/.test((document.querySelector('#kidbar .gpc-tx b') || {}).textContent || '') && !/kid=/.test(location.search)"), pg.evaluate("() => location.search + ' / ' + ((document.getElementById('kidbar') || {}).innerHTML || 'none').slice(0, 600)"))
     ok(S, '육아 고르기 줄에 반려동물도', pg.evaluate("() => !!document.querySelector('#kidbar [data-care-go=\"/pet/?pet=p9\"], #kidbar [data-fam-nav=\"/pet/?pet=p9\"]')"))
     pg.evaluate("() => { var b = document.createElement('button'); b.setAttribute('data-q', 'med'); b.hidden = true; document.body.appendChild(b); b.click(); }"); pg.wait_for_timeout(600)
-    ok(S, '투약 기록 창에 「장부 · 지출」 함께 처리', pg.evaluate("() => /장부 · 지출/.test((document.querySelector('.sheet.on, #sheet') || document.body).innerText)"))
+    ok(S, '투약 기록 창에 「가계부 · 지출」 함께 처리', pg.evaluate("() => /가계부 · 지출/.test((document.querySelector('.sheet.on, #sheet') || document.body).innerText)"))
 
 def care_first(pg):
     # 돌봄 위주 「오늘」 · 살림 이름 · 서로 보이는 고르기 줄 · 사업 공간 숨김(2026-11-27 대표 결정)
@@ -1400,7 +1400,7 @@ def care_first(pg):
     ok(S, '홈에 서비스 네 칸 없음(2026-11-28 대표 「저 메뉴 지우자」)', pg.evaluate("() => !document.querySelector('.gl-svc')"))
     glw(pg, 'cost')
     ok(S, '살림 · 이번 달 지출 카드', pg.evaluate("() => /이번 달 지출/.test((document.querySelector('.gl-cost') || {}).textContent || '')"))
-    ok(S, '화면 글에 「살림」 서비스 이름 없음(2026-11-28 다시 「장부」)', pg.evaluate("() => !/살림(?!살이)/.test(document.getElementById('view').innerText)"))
+    ok(S, '화면 글에 「살림」 서비스 이름 없음(2026-11-28 다시 「가계부」)', pg.evaluate("() => !/살림(?!살이)/.test(document.getElementById('view').innerText)"))
     pg.evaluate("() => { var b = document.getElementById('svBtn') || document.querySelector('.logo'); b && b.click(); }"); pg.wait_for_timeout(500)
     ok(S, '서비스 바꾸기 창 「오늘」', pg.evaluate("() => /오늘/.test((document.querySelector('#sheet .gsw-glance') || {}).textContent || '')"))
     pg.evaluate("() => { try { closeSheet(); } catch (e) {} }")
@@ -1513,7 +1513,7 @@ def famhall(pg):
     ok(S, '두 번 → 글 지움 · 사진 저장소에서도 지움', pg.evaluate("() => window.__FAM.FP().length === 0 && (window.__RM || []).length === 1"))
     # 기록 불러오기: 반려동물 오늘 기록 → 카드
     pg.evaluate("() => document.querySelector('[data-fh-write=pick]').click()"); pg.wait_for_timeout(300)
-    ok(S, '기록 불러오기 · 반려동물 · 아이 · 장부(어르신 없음 — 2026-11-28 종료)', pg.evaluate("() => { var t = document.getElementById('fh').textContent; return /\\(예시\\) 콩이/.test(t) && /\\(예시\\) 하늘/.test(t) && !/\\(예시\\) 어머니/.test(t) && /지출/.test(t); }"), pg.evaluate("() => document.getElementById('fh').textContent.slice(0, 300)"))
+    ok(S, '기록 불러오기 · 반려동물 · 아이 · 가계부(어르신 없음 — 2026-11-28 종료)', pg.evaluate("() => { var t = document.getElementById('fh').textContent; return /\\(예시\\) 콩이/.test(t) && /\\(예시\\) 하늘/.test(t) && !/\\(예시\\) 어머니/.test(t) && /지출/.test(t); }"), pg.evaluate("() => document.getElementById('fh').textContent.slice(0, 300)"))
     pg.screenshot(path='/tmp/famhall_pick.png')
     pg.evaluate("() => document.querySelector('[data-fh-take=\"0:0\"]').click()"); pg.wait_for_timeout(300)
     ok(S, '고른 기록이 글쓰기에 카드로 · 분류 자동', pg.evaluate("() => !!document.querySelector('#fh .fh-att .fh-rc') && document.querySelector('[data-fh-svc=pet]').classList.contains('on')"))
@@ -1698,7 +1698,7 @@ def who(pg):
     pg.evaluate("() => { DS_CROSS.put('pet', 'qp1', { name: '(시험)콩이', days: {} }); localStorage.setItem('ds.senior.sum.u-demo', JSON.stringify({ at: Date.now(), ppl: [{ id: 'sp1', name: '(시험)어머니' }] })); }")
     pg.evaluate("(function(){var b=document.querySelector('.spmode [data-sp=\"me\"]');b&&b.click();return 1})()"); pg.wait_for_timeout(700)
     pg.evaluate("() => { var b = document.createElement('button'); b.setAttribute('data-form', 'book:expense'); document.body.appendChild(b); b.click(); b.remove(); }"); pg.wait_for_timeout(700)
-    ok(S, '지출 창 맨 위에 대상 고르기(반려동물만 · 어르신 없음(2026-11-28 종료), 「우리 집」 없음 · 「기록할 장부」 없음)', pg.evaluate("() => { var b = document.getElementById('fWhoBox'); return !!b && b.getAttribute('data-need') === '1' && !!b.querySelector('[data-whopk=\"pet:qp1\"]') && !b.querySelector('[data-whopk=\"parent:sp1\"]') && !b.querySelector('[data-whopk=\"home\"]') && !document.querySelector('[data-bkto]'); }"))
+    ok(S, '지출 창 맨 위에 대상 고르기(반려동물만 · 어르신 없음(2026-11-28 종료), 「우리 집」 없음 · 「기록할 가계부」 없음)', pg.evaluate("() => { var b = document.getElementById('fWhoBox'); return !!b && b.getAttribute('data-need') === '1' && !!b.querySelector('[data-whopk=\"pet:qp1\"]') && !b.querySelector('[data-whopk=\"parent:sp1\"]') && !b.querySelector('[data-whopk=\"home\"]') && !document.querySelector('[data-bkto]'); }"))
     pg.fill('#fAmt', '1000'); pg.click('[data-save="book"]'); pg.wait_for_timeout(500)
     ok(S, '대상을 고르지 않으면 저장하지 않고 알림(필수)', pg.evaluate("() => !document.getElementById('sheetWrap').hidden && document.getElementById('fWhoBox').classList.contains('dsw-miss')"))
     pg.fill('#fAmt', '30000'); pg.fill('#fMemo', '(시험)콩이 사료'); pg.wait_for_timeout(200)

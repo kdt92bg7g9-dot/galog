@@ -68,7 +68,7 @@ window.DS_SERVICES = [
     purpose: '매일의 돌봄 기록을 쌓아 일정과 변화를 놓치지 않게 돕습니다. 진단이 아닌 참고 정보입니다. 건강 문제는 수의사와 상담해 주시길 바랍니다.',
     features: ['반려동물 등록, 예방접종·체중·건강 기록, 투약 기록과 시각 알림', '그루밍 기록(목욕·양치·빗질·발톱 정리)', '산책(거리·경로)·배변·음수량 등 활동 기록', '급여 성분 알러지 의심도 분석, 사료 칼로리 기록', '함께 쓰기(공동 보호자), 산책 파티와 사진 게시판', '통계·보고서', '빠른 등록(밥·물·배변·산책)과 물 자동 추정, 알러지 민감도 비중 그래프', '산책 공간 Everwalk(먼저 떠난 아이를 그려 무지개 다리 너머 들판에서 다시 걷기)'],
     access: ['입문 · 7일 체험', '견습', '숙련', '달인', '명장'], accessNote: '입문은 7일 무료 체험(Business 를 뺀 모든 서비스·계정당 1회), 견습 · 숙련 · 달인은 등급에 따라 정해진 개수만큼 서비스를 고르고, 명장은 플랜 대상 서비스를 모두 쓸 수 있습니다.' },
-  { key: 'asset', svc: 'asset', cat: 'wealth', logo: 'asset', name: '장부', desc: '함께 사용하는 가계부', url: '/ledger/',    prefix: '/asset', light: '#A8432F', dark: '#D2694F',
+  { key: 'asset', svc: 'asset', cat: 'wealth', logo: 'asset', name: '가계부', desc: '함께 사용하는 가계부', url: '/ledger/',    prefix: '/asset', light: '#A8432F', dark: '#D2694F',
     overview: '날마다 쓰는 수입·지출과 보유 물건·고정비를 한곳에 적고, 가족과 함께 보는 가계부 서비스입니다.',
     purpose: '이번 달에 얼마가 들어오고 나갔는지, 보유 물건이 지금 얼마의 가치인지 근거와 함께 보여 줍니다.',
     features: ['수입·지출 기록(품목 이름으로 분류 짐작 · 무이자 할부 나눠 기록), 한 달 요약과 분류별 예산(고정비 함께 계산)', '가계부 함께 보기(내가 켠 사람만, 보기 전용)', '자산 등록·수정, 사진·영수증 첨부(글자 읽기 보조)', '감가상각·일일 사용 비용·처분 손익 자동 계산', '중고 시세 참고 링크, 구독·고정비 금액 변경 이력', '한꺼번에 등록·수정, 데이터 내보내기·복원', '가족·워크스페이스 함께 관리, 자산 공유, 토론장', '홈 위쪽 한 줄 요약, 카테고리 비중 그래프(올리면 수치·누르면 목록)'],
@@ -84,9 +84,9 @@ window.DS_SERVICES = [
     features: ['운동별 ▶ 버튼으로 YouTube 동작 영상 찾아보기', '세트마다 큰 「완료」 버튼만 누르면 기록(횟수 세기 없음, 휴식 알려 줌)', '몸 그림으로 부위 선택, 종목 목록·직접 추가', '요일별 분할 루틴, 내 기록으로 목표 횟수·쉬는 시간 추천과 부위별 회복률(참고용)', '종목 직접 추가와 종목별 기록 방식 만들기·미리보기(예: 골프 18홀 홀별 타수·시간·거리) — 헬스가 기본 예시, 튜토리얼 제공', '월별 보고서와 내가 정하는 보고서 항목(평균·최소·최대·합계·수식)', '예상 소모 칼로리와 체성분 기록 쌓기·참고용 분석(선택, 별도 동의)', '백업 내보내기·복원', '대시보드 위쪽 한 줄 요약, 최근 8주·부위 비중 그래프'],
     access: ['입문 · 7일 체험', '견습', '숙련', '달인', '명장'], accessNote: '플랜 등급에 따라 쓸 서비스를 고릅니다. 명장은 모든 서비스를 쓸 수 있습니다.' },
   { key: 'envelope', svc: 'envelope', cat: 'social', logo: 'envelope', name: '주고받은 돈', desc: '경조사 장부 · 주고받은 경조사비', url: '/ledger/', prefix: '/envelope', light: '#94506A', dark: '#D79AAE',
-    overview: '결혼·장례·돌 등 경조사에서 내가 보낸 경조사비와 받은 경조사비를 한 장부에 기록하고, 사람별로 주고받은 내역을 보고, 다음 경조사비도 내 기록을 보고 참고할 수 있는 경조사 장부 서비스입니다.',
+    overview: '결혼·장례·돌 등 경조사에서 내가 보낸 경조사비와 받은 경조사비를 한 가계부에 기록하고, 사람별로 주고받은 내역을 보고, 다음 경조사비도 내 기록을 보고 참고할 수 있는 경조사 장부 서비스입니다.',
     purpose: '수기 장부·엑셀에 흩어진 경조사 기록을 한곳에 모아, 누구와 언제 어떤 마음을 주고받았는지 잊지 않고 다음 경조사를 부담 없이 준비하도록 돕습니다. 일반 범위는 많이 쓰이는 관행을 정리한 참고값이며 공식 기준이 아닙니다. 경조사에 필요한 지인의 연락처·계좌번호는 원하면 주소록에 보관할 수 있고, 내 계정에만 저장됩니다.',
-    features: ['주소록: 연락처·계좌번호 보관, 휴대폰 연락처(.vcf)·CSV 일괄 추가·수정, 체크박스 일괄 삭제', '목록·양면 두 가지 장부 보기(월별 총 인원·참석·불참 요약)와 받은 경조사비에 바로 답하는 「답례」 버튼', '주고받은 경조사비를 「가계부에도 남기기」로 가계부 지출·수입 칸에 채우기', '경조사(결혼·장례·돌·생신·집들이 등) 기록: 날짜·이름·관계·금액·형태·참석 여부·메모', '사람별 주고받음 요약과 이름 합치기, 분석 탭(월별·종류별·관계별 그래프, 참석률, 아직 돌려드리지 못한 경조사비)', '경조사비 참고: 내 기록·받은 경조사비·일반적으로 많이 쓰는 범위를 함께 보여 줍니다', '엑셀 복사·붙여넣기, CSV 파일, AI 변환(직접 붙여넣는 방식)으로 한 번에 불러오기', '한꺼번에 수정·삭제(삭제 직후 되돌리기, 삭제 전 CSV 백업)', '엑셀용 CSV 내려받기, JSON 백업·복원', '분석 위쪽 한 줄 요약, 아직 돌려드리지 못한 경조사비 안내'],
+    features: ['주소록: 연락처·계좌번호 보관, 휴대폰 연락처(.vcf)·CSV 일괄 추가·수정, 체크박스 일괄 삭제', '목록·양면 두 가지 가계부 보기(월별 총 인원·참석·불참 요약)와 받은 경조사비에 바로 답하는 「답례」 버튼', '주고받은 경조사비를 「가계부에도 남기기」로 가계부 지출·수입 칸에 채우기', '경조사(결혼·장례·돌·생신·집들이 등) 기록: 날짜·이름·관계·금액·형태·참석 여부·메모', '사람별 주고받음 요약과 이름 합치기, 분석 탭(월별·종류별·관계별 그래프, 참석률, 아직 돌려드리지 못한 경조사비)', '경조사비 참고: 내 기록·받은 경조사비·일반적으로 많이 쓰는 범위를 함께 보여 줍니다', '엑셀 복사·붙여넣기, CSV 파일, AI 변환(직접 붙여넣는 방식)으로 한 번에 불러오기', '한꺼번에 수정·삭제(삭제 직후 되돌리기, 삭제 전 CSV 백업)', '엑셀용 CSV 내려받기, JSON 백업·복원', '분석 위쪽 한 줄 요약, 아직 돌려드리지 못한 경조사비 안내'],
     access: ['입문 · 7일 체험', '견습', '숙련', '달인', '명장'], accessNote: '플랜 등급에 따라 쓸 서비스를 고릅니다. 명장은 모든 서비스를 쓸 수 있습니다.' },
   { key: 'business', svc: 'business', cat: 'wealth', logo: 'business', name: '내 사업', desc: '매출 · 손익 · 업종별 관리', url: '/ledger/', prefix: '/business', light: '#8A5F10', dark: '#E8B04B', tierOnly: 'business',
     overview: '매출과 비용을 기록하면 원가와 손익을 자동으로 계산해 대시보드로 보여 주는 사업자용 관리 서비스입니다. 업종별 템플릿에 항목을 직접 추가·수정할 수 있습니다.',
@@ -173,7 +173,7 @@ window.DS_LOGO = (function () {
       .replace(/가록\s+가록/g, '가록')
       /* 2026-11-19 대표 지적(알림 「Asset 공유 요청을 수락했습니다」): 옛 영어 서비스 이름을 지금 이름으로 — 한국어 화면에서만 */
       .replace(/\[(?:Asset|Pet|CV|Workout|Business|Envelope)\]\s*/g, function (m) { return /^en/i.test(document.documentElement.lang || '') ? m : ''; })
-      .replace(/Pet\s+Everwalk|(?<!\()\b(Asset|Pet|CV|Workout|Business|Envelope)\b/g, function (m, k) { if (/^en/i.test(document.documentElement.lang || '')) return m; return k ? ({ Asset: '장부', Pet: '돌봄', CV: '이력서', Workout: '스포츠', Business: '사업', Envelope: '주고받은 돈' })[k] : 'Everwalk'; });
+      .replace(/Pet\s+Everwalk|(?<!\()\b(Asset|Pet|CV|Workout|Business|Envelope)\b/g, function (m, k) { if (/^en/i.test(document.documentElement.lang || '')) return m; return k ? ({ Asset: '가계부', Pet: '돌봄', CV: '이력서', Workout: '스포츠', Business: '사업', Envelope: '주고받은 돈' })[k] : 'Everwalk'; });
   };
 })();
 (function () { try { if (!sessionStorage.getItem('ds.sv')) { sessionStorage.setItem('ds.sv', '1'); var l = localStorage.getItem('ds.last'); if (l) localStorage.setItem('ds.prev', l); localStorage.setItem('ds.last', String(Date.now())); } } catch (e) {} })();
@@ -557,7 +557,7 @@ function __dsMountSvc() {
   /* ===== 로그인 직후 플랜 상태 알림 (실제 DB 기준 · 5초 후 자동 소멸) ===== */
   var TIER_KO = { free:'입문', plus:'견습', premium:'숙련', elite:'달인', master:'명장', business:'Business', super:'장인' };
   var TIER_COL = { super:'#F2D98A', master:'#F2D98A', elite:'#E3C98F', premium:'#C9B8E8', plus:'#8FBFE3', free:'#8E8D8A', business:'#E8B04B' };
-  var SVC_KO = { asset:'장부', pet:'돌봄', cv:'이력서', workout:'스포츠', business:'매출·손익 (Business)', envelope:'경조사 (Envelope)' };
+  var SVC_KO = { asset:'가계부', pet:'돌봄', cv:'이력서', workout:'스포츠', business:'매출·손익 (Business)', envelope:'경조사 (Envelope)' };
   function showToast(html, ms) {
     try {
       var prev = document.getElementById('ds-navtoast');
@@ -879,7 +879,7 @@ function __dsMountCbar() {
      · 항목 클릭 → 읽음 처리 후 해당 서비스 화면(href)으로 이동. 「모두 읽음」 지원.
      · 벨은 원래 <a href="/?panel=notif"> (JS 미동작 시 폴백 링크로 남깁니다). */
   var pop = null, popOpen = false, popItems = null, popLoaded = false;
-  function popSvc(s) { return ({ asset: '장부', pet: '돌봄', cv: '이력서', workout: '스포츠', business: '매출·손익 (Business)', envelope: '경조사 (Envelope)', os: '가록' })[s] || '가록'; }
+  function popSvc(s) { return ({ asset: '가계부', pet: '돌봄', cv: '이력서', workout: '스포츠', business: '매출·손익 (Business)', envelope: '경조사 (Envelope)', os: '가록' })[s] || '가록'; }
   function popEsc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -899,12 +899,12 @@ function __dsMountCbar() {
   function closePop() { popOpen = false; if (pop && pop.parentNode) pop.parentNode.removeChild(pop); var b = bar.querySelector('#cb-bell'); if (b) b.setAttribute('aria-expanded', 'false'); }
   /* 서비스 화면의 알림창 = 홈 「알림 센터」와 같은 모양(2026-11-12 대표 지시): 서비스 마크로 고르기 · 첫 문장 + 더 보기 · 마크+한글 이름 · 지우기 */
   var popFilter = 'all', popOpenBody = {};
-  /* 알림 묶음은 새 틀에 맞춰 「살펴볼 것 · 다가오는 일 · 가족 · 가록 소식」(2026-11-28 대표 「알림센터 이 명칭이 맞나」 — 예전 공통 · 장부 · 돌봄). 저장된 알림은 그대로, 묶음만 글로 가름 */
+  /* 알림 묶음은 새 틀에 맞춰 「살펴볼 것 · 다가오는 일 · 가족 · 가록 소식」(2026-11-28 대표 「알림센터 이 명칭이 맞나」 — 예전 공통 · 가계부 · 돌봄). 저장된 알림은 그대로, 묶음만 글로 가름 */
   var POP_KO = { watch: '살펴볼 것', up: '다가오는 일', fam: '가족', os: '가록 소식' };
   var POP_C = { watch: '#B5652E', up: '#3C5A73', fam: '#5E7A4C', os: '#1F1B16' };
   /* 2026-11-19 대표 지적(알림 센터가 다른 화면과 다름): 밝은 바탕 · 서비스는 「이름 + 색 점」으로 고르기. 주고받은 돈 · 매출 · 계획 알림은 가계부로 묶어 보여 줍니다(저장된 알림은 그대로) */
   var POP_OLD = /칭호|크레딧|공방|챌린지|이용 권한이 추가됐습니다|무료 체험|체험이 (시작|끝)|DATASMITH에 오신 것을 환영|플랜/;   /* datasmith-os.js N_OLD 와 같게 */
-  var POP_IN = { envelope: 'asset', business: 'asset', project: 'asset', ledger: 'asset', baby: 'pet' };   /* 2026-11-25: 기기 안 신호(장부 · 육아)가 「공통」으로 묶이던 것 바로잡음 */
+  var POP_IN = { envelope: 'asset', business: 'asset', project: 'asset', ledger: 'asset', baby: 'pet' };   /* 2026-11-25: 기기 안 신호(가계부 · 육아)가 「공통」으로 묶이던 것 바로잡음 */
   function popKey(n) { var t = String(n.title || '') + ' ' + String(n.body || '');
     if (/가족|함께 쓰기|함께 기록|초대|연결|보호자|말풍선|댓글|답글/.test(t)) return 'fam';
     if (/일정|D-\d|D-DAY|예정|접종|검진|진료|복약|투약|결제일|상환일|마감/.test(t)) return 'up';
@@ -1165,11 +1165,11 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
   try {
     var P = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''), m = /^\/(pet|cv|workout|asset)(\/|$)/.exec(P) || (/^\/account\.html$/.test(P) ? [0, 'account'] : null); if (!m || window.__dsSkin) return; window.__dsSkin = 1;
     var KEY = m[1], root = document.documentElement;
-    var SV = [['pet', '돌봄 · 반려동물', '건강 · 산책 · 투약 기록', '/pet/'], ['baby', '돌봄 · 육아', '아기 · 예비 엄마 기록', '/baby/'], ['asset', '장부', '돌봄 비용 · 수입 · 지출 · 일정', '/ledger/'], ['cv', '이력서', '경력 · 포트폴리오 기록', '/cv/#/admin'], ['workout', '스포츠', '운동 · 식사 · 몸 상태 기록', '/workout/']];
+    var SV = [['pet', '돌봄 · 반려동물', '건강 · 산책 · 투약 기록', '/pet/'], ['baby', '돌봄 · 육아', '아기 · 예비 엄마 기록', '/baby/'], ['asset', '가계부', '돌봄 비용 · 수입 · 지출 · 일정', '/ledger/'], ['cv', '이력서', '경력 · 포트폴리오 기록', '/cv/#/admin'], ['workout', '스포츠', '운동 · 식사 · 몸 상태 기록', '/workout/']];
     var ME = SV.filter(function (x) { return x[0] === KEY; })[0] || ['account', '내 계정', '', '/account.html'];
     var JMT = { pet: '반려동물', baby: '육아', senior: '어르신' };   /* 2026-11-20 대표 지시: 돌봄 둘은 같은 「ㄷㅂ.」 + 작은 표시로 구분 */
     function jmTag(k) { return JMT[k] ? '<small class="lgt" style="display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;background:var(--u-soft,rgba(168,67,47,.1));color:var(--u-acc,#A8432F);font-size:11px;font-weight:800;letter-spacing:0;line-height:1.5;vertical-align:middle">' + JMT[k] + '</small>' : ''; }
-    var JM = { asset: 'ㅈㅂ', pet: 'ㄷㅂ', baby: 'ㄷㅂ', senior: 'ㄷㅂ', cv: 'ㅇㄹㅅ', workout: 'ㅅㅍㅊ', account: 'ㄴ ㄱㅈ' };   /* 2026-11-19 대표 지시: 서비스 로고는 첫소리 글자 + 색 점 */
+    var JM = { asset: 'ㄱㄱㅂ', pet: 'ㄷㅂ', baby: 'ㄷㅂ', senior: 'ㄷㅂ', cv: 'ㅇㄹㅅ', workout: 'ㅅㅍㅊ', account: 'ㄴ ㄱㅈ' };   /* 2026-11-19 대표 지시: 서비스 로고는 첫소리 글자 + 색 점 */
     function col(k) { var s = (window.DS_SERVICES || []).filter(function (x) { return x.key === k; })[0] || {}; return (root.getAttribute('data-ds-theme') === 'light' ? s.light : s.dark) || (root.getAttribute('data-ds-theme') === 'light' ? '#A8432F' : '#D2694F'); }
     var st = document.createElement('style'); st.id = 'ds-skin-css';
     st.textContent = [
@@ -1177,7 +1177,7 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
       'html[data-ds-skin][data-ds-theme="light"]{--sk-bg:var(--u-bg,#F4F3EF);--sk-ink:var(--u-ink,#1A1A1D);--sk-surf:var(--u-surf,#FFFFFF);--sk-hair:var(--u-hair,rgba(10,10,11,.12));--sk-mid:var(--u-mid,#6B6B6E)}',
       'html[data-ds-skin]{--ds-cbar-h:58px!important}',
       /* 2026-11-19 대표 지시(본문도 가계부 모양으로): 서비스마다 다르던 바탕 물감을 걷고 가계부와 같은 바탕 하나로 */
-      /* 2026-11-20 대표 「돌봄 반려동물은 왜 배경색이 달라」: 옛 고정값(#F4F3EF) 대신 장부 · 육아와 같은 가록 바탕(--u-bg, garok-colors.css) */
+      /* 2026-11-20 대표 「돌봄 반려동물은 왜 배경색이 달라」: 옛 고정값(#F4F3EF) 대신 가계부 · 육아와 같은 가록 바탕(--u-bg, garok-colors.css) */
       'html[data-ds-skin][data-ds-theme="light"]{--sk-bg:var(--u-bg,#F3EEE3)}html[data-ds-skin][data-ds-theme="light"] body{background:var(--u-bg,#F3EEE3)!important;background-image:none!important}',
       /* 2026-11-19 대표 지시(본문도 가계부 모양으로): 단추 · 입력칸 · 카드 · 아래쪽 떠 있는 단추를 가계부와 같은 모양으로 — 둥근 모서리 12 · 그림자 없음 · 가는 테두리 */
       'html[data-ds-skin] :is(#app,#view,main,.main,.app) :is(.btn,.btn-primary,.btn-line,.btn-ghost){border-radius:12px!important;box-shadow:none!important;background-image:none!important;letter-spacing:-.01em!important;text-transform:none!important}',
@@ -1229,7 +1229,7 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
       if (document.getElementById('ds-skin-sh')) return;
       var w = document.createElement('div'); w.id = 'ds-skin-sh'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', '서비스 바꾸기');
       w.innerHTML = '<div class="sh"><div class="hd"><b>어디로 가시겠습니까?</b><button type="button" class="x" data-x="1" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
-        + (window.GR && GR.svc ? '<a class="opt gsw-glance" href="/ledger/?go=glance">' + GR.svc('glance', '오늘', '돌봄 소식 · 할 일 · 건강 수첩', false) + '</a>' : '') + SV.filter(function (x) { if (x[0] === 'asset' && x[0] !== KEY && window.DS_WHO && DS_WHO.salimHidden()) return false; return !((x[0] === 'cv' || x[0] === 'workout') && ((Date.now() >= Date.parse('2026-12-19T00:00:00+09:00')) || !(window.DS_ENDING && window.DS_ENDING.ok(x[0])))); }).map(function (x) { var lab = x[0] === 'cv' ? '<p class="endl">종료 예정 서비스 · 2026년 12월 19일</p>' : ''; var inner = window.GR && GR.svc ? GR.svc(x[0], { pet: '반려동물', baby: '육아', senior: '어르신' }[x[0]] || x[1], x[2], x[0] === KEY) : '<span><b>' + x[1] + '</b><small>' + (x[0] === KEY ? '지금 보고 있는 화면' : x[2]) + '</small></span>' + ({ asset: 1, pet: 1, baby: 1 }[x[0]] ? '<span class="glogo gl-s" aria-hidden="true" style="--gl-c:' + ({ pet: '#3C5A73', baby: '#8C4A5E' }[x[0]] || col(x[0])) + '">家<span class="gl-bar">|</span><span class="gl-nm">' + { asset: '장부', pet: '반려동물', baby: '육아' }[x[0]] + '</span><span class="gl-dot">.</span></span>' : '<em class="lg" aria-hidden="true" style="--c:' + col(x[0]) + '">' + JM[x[0]] + '<i></i>' + jmTag(x[0]) + '</em>');   /* 2026-11-25 대표: 서비스 바꾸기 창도 「家 | 이름.」 로고 */
+        + (window.GR && GR.svc ? '<a class="opt gsw-glance" href="/ledger/?go=glance">' + GR.svc('glance', '오늘', '돌봄 소식 · 할 일 · 건강 수첩', false) + '</a>' : '') + SV.filter(function (x) { if (x[0] === 'asset' && x[0] !== KEY && window.DS_WHO && DS_WHO.salimHidden()) return false; return !((x[0] === 'cv' || x[0] === 'workout') && ((Date.now() >= Date.parse('2026-12-19T00:00:00+09:00')) || !(window.DS_ENDING && window.DS_ENDING.ok(x[0])))); }).map(function (x) { var lab = x[0] === 'cv' ? '<p class="endl">종료 예정 서비스 · 2026년 12월 19일</p>' : ''; var inner = window.GR && GR.svc ? GR.svc(x[0], { pet: '반려동물', baby: '육아', senior: '어르신' }[x[0]] || x[1], x[2], x[0] === KEY) : '<span><b>' + x[1] + '</b><small>' + (x[0] === KEY ? '지금 보고 있는 화면' : x[2]) + '</small></span>' + ({ asset: 1, pet: 1, baby: 1 }[x[0]] ? '<span class="glogo gl-s" aria-hidden="true" style="--gl-c:' + ({ pet: '#3C5A73', baby: '#8C4A5E' }[x[0]] || col(x[0])) + '">家<span class="gl-bar">|</span><span class="gl-nm">' + { asset: '가계부', pet: '반려동물', baby: '육아' }[x[0]] + '</span><span class="gl-dot">.</span></span>' : '<em class="lg" aria-hidden="true" style="--c:' + col(x[0]) + '">' + JM[x[0]] + '<i></i>' + jmTag(x[0]) + '</em>');   /* 2026-11-25 대표: 서비스 바꾸기 창도 「家 | 이름.」 로고 */
           return lab + (x[0] === KEY ? '<button type="button" class="opt" data-x="1" aria-current="page">' + inner + '</button>' : '<a class="opt" data-care-direct="1" href="' + x[3] + '">' + inner + '</a>'); }).join('') + '</div>';
       w.addEventListener('click', function (e) { if (e.target === w || (e.target.closest && e.target.closest('[data-x]'))) w.remove(); });
       document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { w.remove(); document.removeEventListener('keydown', esc); } });
@@ -1242,8 +1242,8 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
       if (!bar) { if (++n < 120) setTimeout(mount, 100); return; }
       if (bar.querySelector('.cb-logo')) return;
       var b = document.createElement('button'); b.type = 'button'; b.className = 'cb-logo'; b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-label', ME[1] + ' — 다른 서비스로 바꾸기');
-      b.style.setProperty('--sk-c', col(KEY)); var GLN = { asset: '장부', pet: '반려동물', baby: '육아', senior: '어르신', account: '내 계정' }[KEY];
-      /* 2026-11-25 리디자인: 장부 · 돌봄 머리줄 로고는 「家 | 이름.」(점은 서비스 색) — 이력서 · 스포츠는 예전 그대로 */
+      b.style.setProperty('--sk-c', col(KEY)); var GLN = { asset: '가계부', pet: '반려동물', baby: '육아', senior: '어르신', account: '내 계정' }[KEY];
+      /* 2026-11-25 리디자인: 가계부 · 돌봄 머리줄 로고는 「家 | 이름.」(점은 서비스 색) — 이력서 · 스포츠는 예전 그대로 */
       if (GLN) { b.classList.add('has-glogo'); b.innerHTML = '<span class="glogo" aria-hidden="true" style="--gl-c:' + col(KEY) + '">家<span class="gl-bar">|</span><span class="gl-nm">' + GLN + '</span><span class="gl-dot">.</span></span>'; } else b.innerHTML = '<span aria-hidden="true">' + (JM[KEY] || ME[1]) + '</span><i aria-hidden="true"></i>' + jmTag(KEY);   /* 2026-11-19 대표 지시: 머리줄 로고만 첫소리 글자로(ㄱㄱㅂ. ㅇㄹㅅ.) — 읽어 주는 이름(aria-label)과 다른 곳의 서비스 이름은 그대로 */
       /* 계정 화면(2026-11-28 대표 「이거 우리 없앴잖아」): 옛 서비스 바꾸기 창 대신 로고를 누르면 「오늘」로 — 이동은 하단바가 맡음 */
       b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); if (KEY === 'account') { location.href = '/ledger/'; return; } sheet(); });
@@ -1310,7 +1310,7 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
       + row('/account.html', 'gear', '계정 설정', '이메일 · 글자 크기')
       + row('/account.html#share', 'share', '함께 쓰기', '연결한 가족 · 초대')
       + row('/account.html#backup-card', 'down', '통합 백업', '전체 기록 내려받기')
-      + (window.DS_WHO && DS_WHO.salimHidden() ? row('/ledger/?go=salim', 'card', '장부 전체 보기', '수입 · 지출 · 고정비 · 자산') : '')   /* 장부를 서비스 바꾸기 창에서 뺀 회원(2026-11-28 — /datasmith-who.js) */
+      + (window.DS_WHO && DS_WHO.salimHidden() ? row('/ledger/?go=salim', 'card', '가계부 전체 보기', '수입 · 지출 · 고정비 · 자산') : '')   /* 가계부를 서비스 바꾸기 창에서 뺀 회원(2026-11-28 — /datasmith-who.js) */
       + (false && window.DS_HOMEPROF ? '<a class="row" href="#" data-hp-open="1">' + ic('user') + '<span class="t"><b>우리 가족 구성</b><small>「오늘」에 크게 보일 서비스 고르기</small></span><span aria-hidden="true">›</span></a>' : '')
       + '<a class="row" href="#" data-rp-open="1" data-ds-new="2026-11-28">' + ic('help') + '<span class="t"><b>의견 · 오류 보내기</b><small>지금 보던 화면을 함께 보냄</small></span><span aria-hidden="true">›</span></a>'
       + (window.DS_GUIDE ? row('#ds-guide', 'help', '사용법', '처음 쓰는 법부터 단계별 안내') : '')
@@ -1354,7 +1354,7 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
   }, true);
 })();
 
-/* 내 계정 동그라미에 이름 첫 글자(2026-11-20 — 장부 · 육아와 같게). 이 기기의 로그인 정보에서 이름만 읽고, 못 읽으면 지금 그림 그대로 */
+/* 내 계정 동그라미에 이름 첫 글자(2026-11-20 — 가계부 · 육아와 같게). 이 기기의 로그인 정보에서 이름만 읽고, 못 읽으면 지금 그림 그대로 */
 (function () {
   function ini() {
     try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (!/^sb-.*-auth-token$/.test(k)) continue; var v = JSON.parse(localStorage.getItem(k) || 'null'), u = v && (v.user || (v.currentSession && v.currentSession.user)); if (!u) continue; var md = u.user_metadata || {}, n = String(md.display_name || md.full_name || md.name || (u.email || '').split('@')[0] || '').trim(); if (n) return n.charAt(0).toUpperCase(); } } catch (e) {}

@@ -1,9 +1,9 @@
 /* 서비스 넘나들기 · 주간 요약(2026-11-21 대표 지시 「5, 6 다 해 줘」) — 공통 틀 /datasmith-signals.js 위에서 돕니다.
-   - 장부 · 반려동물 · 육아 화면이 열릴 때마다 각자 「하루 요약」(숫자 몇 개)을 이 기기에만 남깁니다(localStorage ds.cross.v1, 최근 130일).
+   - 가계부 · 반려동물 · 육아 화면이 열릴 때마다 각자 「하루 요약」(숫자 몇 개)을 이 기기에만 남깁니다(localStorage ds.cross.v1, 최근 130일).
      서버로 보내지 않고, 원래 기록은 읽기만 합니다. 진료 내용 · 증상 이름 · 메모 같은 글은 남기지 않고 횟수 · 금액 · 있었다/없었다만 남깁니다.
    - 이 파일은 그 요약을 한 사람의 하루로 묶어 봅니다:
-     ① 반려동물 병원 기록(비용 있음)이 있는데 그 무렵 장부에 반려동물 · 의료 지출이 없으면 장부에도 남기기를 권함
-     ② 함께 나타난 조합 — 반려동물 · 육아의 하루 특징 ↔ 장부 「평소보다 많이 쓴 날」(DSInsight 「비교적 뚜렷」만)
+     ① 반려동물 병원 기록(비용 있음)이 있는데 그 무렵 가계부에 반려동물 · 의료 지출이 없으면 가계부에도 남기기를 권함
+     ② 함께 나타난 조합 — 반려동물 · 육아의 하루 특징 ↔ 가계부 「평소보다 많이 쓴 날」(DSInsight 「비교적 뚜렷」만)
      ③ 주간 요약 — 새 주에 처음 열 때 지난주(월~일) 기록을 모아 한 번(기기 안 알림 + 다음 접속 창 + 보고서 카드)
    - 각 서비스 화면의 신호 카드 · 창에 함께 섞여 나옵니다(DS_SIGNALS.collect). 말투는 기록된 사실 + 「함께 나타났습니다」만.
    - 새 서비스가 하루 요약을 남기려면 DS_CROSS.put(서비스, 아이디, {name, days:{'YYYY-MM-DD':{…}}}) 를 부르고 아래 KEYS 에 칸 뜻을 적습니다. */
@@ -29,7 +29,7 @@
       localStorage.setItem(KEY, JSON.stringify(o));
     } catch (e) {}
   }
-  /* 오늘 남은 할 일(2026-11-26 대표 「왜 투약 같은 건 홈 해야 할 일에 없어」): 종류별 남은 개수만(약 이름 · 글 없음). 장부 홈 「해야 할 일」이 읽습니다. */
+  /* 오늘 남은 할 일(2026-11-26 대표 「왜 투약 같은 건 홈 해야 할 일에 없어」): 종류별 남은 개수만(약 이름 · 글 없음). 가계부 홈 「해야 할 일」이 읽습니다. */
   function todo(svc, id, t) { try { var o = load(); o[svc] = o[svc] || {}; var r = o[svc][id || 'me'] = o[svc][id || 'me'] || { name: '', days: {} }; if (t && t.name) r.name = t.name; r.todo = { d: t.d, left: t.left || {}, at: Date.now() }; if (!r.at) r.at = Date.now(); localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
   /* 건강 일정 · 사진(2026-11-27 대표 지시 「가족 건강 · 예방접종 수첩」 「조부모 보기 모드」) — 이 기기에만, 홈의 가족 건강 수첩 · 가족 소식(/datasmith-family.js)이 읽습니다.
      hb: 다가오는 건강 일정 [{ d:'YYYY-MM-DD'(또는 기간 끝 e), k:'vax'|'check'|'visit'|'med', t:'접종 이름 · 「영유아 건강검진 3차」처럼 짧은 이름' }] — 진료 내용 · 증상 · 약 이름은 넣지 않습니다.
@@ -66,19 +66,19 @@
     function ledSum(d0, d1, k) { if (!led) return 0; var s = 0; Object.keys(led.days).forEach(function (d) { if (d >= d0 && d <= d1) s += +(led.days[d][k] || 0); }); return s; }
     function shift(d, n) { return dk(new Date(d + 'T12:00:00').getTime() + n * DAY); }
 
-    /* ① 반려동물 병원비 → 장부(최근 10일, 장부 요약이 그날 뒤에 만들어졌을 때만) */
+    /* ① 반려동물 병원비 → 가계부(최근 10일, 가계부 요약이 그날 뒤에 만들어졌을 때만) */
     if (led) pets.forEach(function (p) {
       Object.keys(p.days).filter(function (d) { return d >= dk(now - 10 * DAY) && +p.days[d].vc > 0; }).forEach(function (d) {
-        var end2 = new Date(shift(d, 2) + 'T23:59:59').getTime(); if (now < end2 || led.at < end2) return;   /* 병원 간 날부터 이틀은 기다림 — 장부에 늦게 넣을 수 있음(2026-11-21 점검) */
+        var end2 = new Date(shift(d, 2) + 'T23:59:59').getTime(); if (now < end2 || led.at < end2) return;   /* 병원 간 날부터 이틀은 기다림 — 가계부에 늦게 넣을 수 있음(2026-11-21 점검) */
         if (ledSum(shift(d, -2), shift(d, 2), 'p') + ledSum(shift(d, -2), shift(d, 2), 'h') > 0) return;
         add({ key: 'vetcost:' + p.id + ':' + d, type: 'cross.vetcost', kind: 'watch', level: 'n', notify: true, who: p.name || '반려동물',
-          title: md(d) + ' 병원 기록에 비용 ' + W(p.days[d].vc) + '이 있는데, 그 무렵 장부에는 반려동물 · 의료 지출 기록이 없습니다.',
-          body: '장부에도 남겨 두시면 한 달 반려동물 비용을 함께 볼 수 있습니다. 이미 다른 분류나 가족 · 사업 공간에 기록하셨다면 지나치셔도 됩니다.',
-          act: [{ label: '장부 열기', href: HREF.ledger }] });
+          title: md(d) + ' 병원 기록에 비용 ' + W(p.days[d].vc) + '이 있는데, 그 무렵 가계부에는 반려동물 · 의료 지출 기록이 없습니다.',
+          body: '가계부에도 남겨 두시면 한 달 반려동물 비용을 함께 볼 수 있습니다. 이미 다른 분류나 가족 · 사업 공간에 기록하셨다면 지나치셔도 됩니다.',
+          act: [{ label: '가계부 열기', href: HREF.ledger }] });
       });
     });
 
-    /* ② 함께 나타난 조합 — 반려동물 · 육아 하루 특징 ↔ 장부 「평소보다 많이 쓴 날」(최근 120일, 지출 있는 날 30일 이상) */
+    /* ② 함께 나타난 조합 — 반려동물 · 육아 하루 특징 ↔ 가계부 「평소보다 많이 쓴 날」(최근 120일, 지출 있는 날 30일 이상) */
     var I = window.DSInsight;
     if (I && led && (pets.length || kids.length)) {
       var from = dk(now - 120 * DAY), sums = [];
@@ -101,12 +101,12 @@
           if (led.days[d] && led.days[d].s >= hi) days[d].o.big = true;
         }
         try {
-          var R = I.analyze(days, meta, { outcomes: { big: { label: '장부에 평소보다 많이 쓴 날', lag: 0 } } });
+          var R = I.analyze(days, meta, { outcomes: { big: { label: '가계부에 평소보다 많이 쓴 날', lag: 0 } } });
           (R.rows || []).filter(function (r) { return r.level === 2; }).slice(0, 1).forEach(function (r) {
             add({ key: 'combo:' + r.labels.join('+'), type: 'cross.combo', kind: 'combo', level: 'n', notify: true, who: '서비스 넘나들기',
-              title: '「' + r.labels.join(' + ') + '」에는 장부에 평소보다 많이 쓴 날이 ' + Math.round(r.ra * 100) + '% 함께 나타났습니다(그렇지 않은 날은 ' + Math.round(r.rb * 100) + '%).',
-              body: '돌봄과 장부 기록을 함께 본 것입니다. 함께 나타난 것일 뿐 원인으로 볼 수는 없습니다. 「평소보다 많이 쓴 날」은 최근 120일 하루 지출 가운데 위쪽 25%(' + W(hi) + ' 이상)입니다.',
-              ev: [I.sentence(r)], act: [{ label: '장부 보기', href: HREF.ledger }],
+              title: '「' + r.labels.join(' + ') + '」에는 가계부에 평소보다 많이 쓴 날이 ' + Math.round(r.ra * 100) + '% 함께 나타났습니다(그렇지 않은 날은 ' + Math.round(r.rb * 100) + '%).',
+              body: '돌봄과 가계부 기록을 함께 본 것입니다. 함께 나타난 것일 뿐 원인으로 볼 수는 없습니다. 「평소보다 많이 쓴 날」은 최근 120일 하루 지출 가운데 위쪽 25%(' + W(hi) + ' 이상)입니다.',
+              ev: [I.sentence(r)], act: [{ label: '가계부 보기', href: HREF.ledger }],
               stat: { a: r.ra, b: r.rb, la: '「' + r.labels.join(' + ') + '」인 날', lb: '그렇지 않은 날' } });
           });
         } catch (e) {}
@@ -119,7 +119,7 @@
     function inW(rdays, fn) { var n = 0, s = 0, on = 0; Object.keys(rdays).forEach(function (d) { if (d >= w0 && d <= w1) { var x = rdays[d]; if (+x.n > 0) on++; var v = fn(x); n += v[0] || 0; s += v[1] || 0; } }); return { n: n, s: s, on: on }; }
     if (led && led.at >= new Date(w1 + 'T23:59:59').getTime()) {
       var a = ledSum(w0, w1, 's'), b = ledSum(p0, p1, 's');
-      if (a > 0 || b > 0) lines.push('장부: 지출 기록 합계 ' + W(a) + (b > 0 ? '(그 전 주 ' + W(b) + ')' : ''));
+      if (a > 0 || b > 0) lines.push('가계부: 지출 기록 합계 ' + W(a) + (b > 0 ? '(그 전 주 ' + W(b) + ')' : ''));
     }
     pets.forEach(function (p) {
       var r = inW(p.days, function (x) { return [+x.wn || 0, +x.w || 0]; }), v = inW(p.days, function (x) { return [+x.v || 0, 0]; });

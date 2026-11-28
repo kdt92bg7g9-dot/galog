@@ -1,5 +1,5 @@
-/* 가록 색 — 서비스 전체를 한지 · 먹 · 인주 빨강 한 벌로(2026-11-19 대표 지시 「장부 · 돌봄도 이 색깔로 다 통일」)
-   global-nav.js 가 모든 화면 맨 끝에 붙이고, 장부(/ledger/)는 index.html 에서 직접 붙입니다. 되돌리기: 이 파일 연결만 빼면 됩니다. */
+/* 가록 색 — 서비스 전체를 한지 · 먹 · 인주 빨강 한 벌로(2026-11-19 대표 지시 「가계부 · 돌봄도 이 색깔로 다 통일」)
+   global-nav.js 가 모든 화면 맨 끝에 붙이고, 가계부(/ledger/)는 index.html 에서 직접 붙입니다. 되돌리기: 이 파일 연결만 빼면 됩니다. */
 html:root,html:root[data-ds-service],html:root[data-ds-brand],html:root[data-semteo]{
   --u-bg:#F3EEE3 !important; --u-surf:#FBF8F2 !important; --u-ink:#1F1B16 !important; --u-ink2:#3A332B !important;
   --u-mid:#685F56 !important; --u-mid2:#6F665C !important;

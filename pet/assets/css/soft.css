@@ -258,7 +258,7 @@ details[open]>summary .ar-i{opacity:1;color:var(--u-acc,#A8432F)}
 .sf-do .sf-bt b,.sf-do .sf-big-main .sf-bt b{display:block;font-size:13px;font-weight:700;letter-spacing:-.02em;line-height:1.3;word-break:keep-all}
 .sf-do .sf-bt small{display:none}
 
-/* 장부와 같은 첫 화면(2026-11-19): 아이 칩 · 오늘 한 장(도넛) · 항목마다 한 줄 카드 */
+/* 가계부와 같은 첫 화면(2026-11-19): 아이 칩 · 오늘 한 장(도넛) · 항목마다 한 줄 카드 */
 :root{--sf-c1:#8A6416;--sf-c2:#3C5A73;--sf-c3:var(--u-acc,#A8432F);--sf-c4:#8C4A5E}
 .sf-pets{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 12px;padding:2px 16px;scroll-padding:0 16px}
 .sf-pets::-webkit-scrollbar{display:none}
@@ -307,7 +307,7 @@ details[open]>summary .ar-i{opacity:1;color:var(--u-acc,#A8432F)}
 .hh-perm p:last-child{margin:0}
 .hh-perm .s{font-size:12.5px;color:var(--u-mid)}
 
-/* 아이 프로필 줄 — 탭 줄 위, 장부 공간 고르기(.spmode)와 같은 모양(2026-11-20) */
+/* 아이 프로필 줄 — 탭 줄 위, 가계부 공간 고르기(.spmode)와 같은 모양(2026-11-20) */
 .sf-petbar{display:flex;gap:4px;padding:4px;margin:4px max(16px,calc((100% - 848px) / 2)) 10px;border-radius:16px;background:var(--u-soft,rgba(127,127,127,.1));border:1px solid var(--u-hair,rgba(127,127,127,.25));overflow-x:auto;scrollbar-width:none}
 .sf-petbar::-webkit-scrollbar{display:none}.sf-petbar[hidden]{display:none}
 .sf-petbar .sf-pc{flex:1 0 auto;min-width:72px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 12px;border:0;border-radius:12px;background:none;box-shadow:none;color:var(--u-ink2,inherit);font-size:15px;font-weight:700;cursor:pointer;transition:transform .12s}
@@ -318,7 +318,7 @@ details[open]>summary .ar-i{opacity:1;color:var(--u-acc,#A8432F)}
 .sf-petbar .sf-pc-m{flex:none;min-width:44px;width:44px;padding:0;font-size:20px;color:var(--u-ink,inherit)}
 @media (prefers-reduced-motion:reduce){.sf-petbar .sf-pc{transition:none}}
 
-/* 자주 찾는 머리줄 — 장부와 같은 모양(2026-11-20) */
+/* 자주 찾는 머리줄 — 가계부와 같은 모양(2026-11-20) */
 .sf-qh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:12px 2px -2px}.sf-qh b{font-size:14px;font-weight:800}.sf-qh span{font-size:12.5px;color:var(--u-mid,inherit)}
 
 /* 2026-11-20 대표 지적(프로필 화면이 PC에서 깨짐): 돌봄은 PC에서도 가운데 좁은 폭으로 보이는데, 두 칸 나누기(.dash-grid · .hero)는 창 너비(1080px)만 보고 나눠서
@@ -377,7 +377,7 @@ details[open]>summary .ar-i{opacity:1;color:var(--u-acc,#A8432F)}
 .sf-do .sf-big .sf-ico{width:46px;height:46px}
 .sf-do .sf-bt b,.sf-do .sf-big-main .sf-bt b{font-size:12.5px;text-align:center}
 @media (max-width:340px){.sf-do{grid-template-columns:repeat(3,minmax(0,1fr))}}
-/* 2026-11-23 대표 「나머지도 컬러풀한 게 좋다」: 자주 찾는 단추 그림을 장부처럼 단추마다 다른 색으로(장부 공간 색과 같은 줄기) */
+/* 2026-11-23 대표 「나머지도 컬러풀한 게 좋다」: 자주 찾는 단추 그림을 가계부처럼 단추마다 다른 색으로(가계부 공간 색과 같은 줄기) */
 :root{--q-gold:#8A6416;--q-blue:#3C5A73;--q-plum:#8C4A5E;--q-ochre:#8A5F10;--q-violet:#6E58B8;--q-rose:#94506A;--q-indigo:#3B4699;--q-navy:#2B4C7E;--q-teal:#3F7A6A;--q-red:var(--u-acc,#A8432F)}
 .sf-do .sf-big .sf-ico{color:var(--qc,var(--u-acc));background:color-mix(in srgb,var(--qc,var(--u-acc)) 12%,transparent)}
 .sf-do .sf-big[data-rsic=bowl]{--qc:var(--q-gold)}.sf-do .sf-big[data-rsic=drop]{--qc:var(--q-blue)}.sf-do .sf-big[data-rsic=leaf]{--qc:var(--q-plum)}

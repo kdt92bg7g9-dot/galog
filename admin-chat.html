@@ -91,7 +91,7 @@ select option{background:var(--coal)}input{font-weight:400;cursor:text}
 var sb=supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-');
 var $=function(i){return document.getElementById(i)};
 var TOPIC={howto:'이용 방법',bug:'오류 신고',billing:'결제',account:'계정',idea:'제안',etc:'기타'};
-var SVC={asset:'장부',pet:'돌봄',cv:'이력서',workout:'스포츠',business:'Business',envelope:'Envelope',home:'홈·기타'};
+var SVC={asset:'가계부',pet:'돌봄',cv:'이력서',workout:'스포츠',business:'Business',envelope:'Envelope',home:'홈·기타'};
 var ST={open:'답변 대기',answered:'답변 완료',closed:'종료'};
 var LIST=[],CUR=null,MSGS=[],chan=null,sending=false;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}

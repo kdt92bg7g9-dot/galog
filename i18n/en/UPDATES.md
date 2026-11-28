@@ -1,3 +1,8 @@
+## v3.54.14 — Now called Household Budget (2026-11-28)
+
+- Ledger is now called Household Budget. Screens, features and records stay the same.
+- The welcome page now introduces Household Budget and Care (pets and babies).
+
 ## v3.54.13 — Ledger and Care (2026-11-28)
 
 - Galog is now organized into Ledger (spending and household budget) and Care (pets and babies).

@@ -38,7 +38,7 @@
       ]
     },
     {
-      "name": "장부",
+      "name": "가계부",
       "url": "/ledger/",
       "icons": [
         {
@@ -60,7 +60,7 @@
       ]
     }
   ],
-  "description": "아이 · 반려동물을 돌보는 기록과 우리 집 장부를 한곳에 남깁니다.",
+  "description": "아이 · 반려동물을 돌보는 기록과 우리 집 가계부를 한곳에 남깁니다.",
   "lang": "ko",
   "categories": [
     "finance",

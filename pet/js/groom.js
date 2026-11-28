@@ -32,7 +32,7 @@ window.DS_PET_GROOM = (function () {
   var PAD = ['이상 없음', '건조·갈라짐', '붉음', '상처'];
   var TOES = ['이상 없음', '붉음', '자주 핥음', '냄새가 남'];
   var NAIL_TOOL = ['발톱깎이', '발톱 갈이(그라인더)', '줄'];
-  /* 미용(2026-11-20 대표 지시 「여기에 미용도」): 어디서 · 가게 · 비용 · 한 것 · 피부 상태. 비용을 적으면 장부에도 남길지 묻습니다 */
+  /* 미용(2026-11-20 대표 지시 「여기에 미용도」): 어디서 · 가게 · 비용 · 한 것 · 피부 상태. 비용을 적으면 가계부에도 남길지 묻습니다 */
   var CUT_WHERE = ['미용실 방문', '방문 미용', '보호자가 직접'];
   var CUT_DID = ['전체 미용', '부분 미용', '위생 미용', '얼굴 정리', '발 정리', '목욕', '발톱 깎기', '귀 청소', '항문낭'];
   var KINDS = ['bath', 'cut', 'teeth', 'brush', 'nail'];
@@ -81,7 +81,7 @@ window.DS_PET_GROOM = (function () {
       h += fld('피부 상태', chips('skin', SKIN, f.skin, true), true);
     } else if (f.kind === 'cut') {
       h += fld('어디서 했습니까', chips('how', CUT_WHERE, f.howPick));
-      if (f.howPick !== '보호자가 직접') h += fld('미용실', '<input class="input" id="gr-shop" maxlength="40" placeholder="가게 이름" value="' + esc(f.shop) + '"><input class="input" id="gr-cost" inputmode="numeric" maxlength="11" data-comma placeholder="비용(원) 예: 50,000" style="margin-top:8px" value="' + (f.cost ? Number(f.cost).toLocaleString('ko-KR') : '') + '"><div class="tiny muted" style="margin-top:6px">비용을 적으면 저장한 뒤 장부에도 지출로 남길지 여쭙니다.</div>', true);
+      if (f.howPick !== '보호자가 직접') h += fld('미용실', '<input class="input" id="gr-shop" maxlength="40" placeholder="가게 이름" value="' + esc(f.shop) + '"><input class="input" id="gr-cost" inputmode="numeric" maxlength="11" data-comma placeholder="비용(원) 예: 50,000" style="margin-top:8px" value="' + (f.cost ? Number(f.cost).toLocaleString('ko-KR') : '') + '"><div class="tiny muted" style="margin-top:6px">비용을 적으면 저장한 뒤 가계부에도 지출로 남길지 여쭙니다.</div>', true);
       h += fld('한 것', chips('withs', CUT_DID, f.withs, true), true);
       h += fld('피부 상태', chips('skin', SKIN, f.skin, true), true);
     } else if (f.kind === 'brush') {
@@ -156,7 +156,7 @@ window.DS_PET_GROOM = (function () {
     if (chG && chG.err) { toast(chG.err); return; }
     var arr = list(), i = arr.findIndex(function (x) { return x.id === rec.id; }), oldCost = i >= 0 ? (+arr[i].cost || 0) : 0;
     if (i >= 0) arr[i] = rec; else arr.push(rec);
-    /* 비용이 새로 생기면 장부에도 지출로 남길지 묻기(저장은 장부에서 이용자가 누름 — crossrec.js) */
+    /* 비용이 새로 생기면 가계부에도 지출로 남길지 묻기(저장은 가계부에서 이용자가 누름 — crossrec.js) */
     if (chG) { try { PetChain.go('pet.groom', chG.picks, { date: String(f.ts || '').slice(0, 10), amount: rec.cost, calTitle: '미용실 예약', memo: ((rec.shop ? rec.shop + ' ' : '') + label(rec.kind) + (S.pet && S.pet.name ? ' · ' + S.pet.name : '')).slice(0, 60), src: label(rec.kind) + ' 기록' }); } catch (e) {} }
     else try { if (rec.cost > 0 && !oldCost && window.PetCross && window.PetCross.offerCost) window.PetCross.offerCost({ key: 'groom', amt: rec.cost, memo: ((rec.shop ? rec.shop + ' ' : '') + label(rec.kind) + (S.pet && S.pet.name ? ' · ' + S.pet.name : '')).slice(0, 60), date: dayKey(rec.ts), what: label(rec.kind) + ' 비용' }); } catch (e) {}
     F = null; closeModal(); save(); render(); toast(label(rec.kind) + ' 기록을 ' + (f.id ? '수정했습니다' : '저장했습니다'));

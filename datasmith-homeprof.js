@@ -6,7 +6,7 @@
   if (window.DS_HOMEPROF) return;
   var PK = 'ds.home.prof', EK = 'ds.dashedit.home';
   var ROLES = [
-    ['couple', '장부를 함께 꾸리는 부부', '부부 · 가계 · 일정', '#A8432F', 'card'],
+    ['couple', '가계부를 함께 꾸리는 부부', '부부 · 가계 · 일정', '#A8432F', 'card'],
     ['kid', '아이를 키우는 엄마 · 아빠', '예비 부모 포함 · 수유 · 성장', '#8C4A5E', 'baby'],
     ['pet', '반려동물 보호자', '강아지 · 고양이 · 건강 · 산책', '#3C5A73', 'paw'],
     ['parent', '부모님을 돌보는 자녀', '복약 · 혈압 · 병원 일정', '#5E7A4C', 'heart'],

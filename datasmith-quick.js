@@ -1,4 +1,4 @@
-/* 「자주 찾는」 단추 줄 — 장부 · 돌봄(반려동물 · 육아) 공통(2026-11-23 대표 「장부 · 돌봄 공통 기능 묶기」).
+/* 「자주 찾는」 단추 줄 — 가계부 · 돌봄(반려동물 · 육아) 공통(2026-11-23 대표 「가계부 · 돌봄 공통 기능 묶기」).
    이 기기에서 많이 누른 단추가 앞으로(같으면 원래 차례). 누른 횟수는 이 기기에만(서비스마다 저장 칸은 예전 그대로 — 바꾸면 쌓인 순서가 사라짐).
    쓰는 법: DS_QUICK.order('semteo.quick.use', list, function (x) { return x[0]; })  · 단추에 data-qu(또는 지정한 속성) 를 달고 DS_QUICK.bind(저장 칸, 속성, 안쪽 선택자) */
 (function () {
@@ -56,7 +56,7 @@
     document.body.appendChild(w);
     clearTimeout(showNext._t); showNext._t = setTimeout(function () { var n = document.getElementById('gq-next'); if (n) n.remove(); }, 15000);
   }
-  /* 저장 알림(#toast)을 보고 「방금 저장함」을 알아챔 — 서비스 코드를 고치지 않고 장부 · 반려동물 · 육아 모두 */
+  /* 저장 알림(#toast)을 보고 「방금 저장함」을 알아챔 — 서비스 코드를 고치지 않고 가계부 · 반려동물 · 육아 모두 */
   var SAVE_RX = /(기록|저장|등록|추가)했습니다/, NOT_RX = /못했|삭제|해제|취소|복사/;
   function onToast(txt) {
     if (!SAVE_RX.test(txt) || NOT_RX.test(txt)) return;
@@ -98,7 +98,7 @@
   }
   /* 머리글 한 줄(같은 말 — 모양은 서비스마다 class 로) */
   function head(cls) { return cls ? '<div class="' + cls + '"><b>자주 찾는</b></div>' : '<div class="row" style="margin:2px 2px -2px"><b style="font-size:14px">자주 찾는</b></div>'; }
-  /* 묶음(2026-11-23 대표 「카테고리별로 정리」 — 장부 · 반려동물 · 육아 같이): G = [[묶음 이름, 색, [키, …]], …].
+  /* 묶음(2026-11-23 대표 「카테고리별로 정리」 — 가계부 · 반려동물 · 육아 같이): G = [[묶음 이름, 색, [키, …]], …].
      묶음 차례와 묶음 안 단추는 고정 자리, 묶음 안에서만 자주 누른 순(list 는 order 를 거친 차례). 어느 묶음에도 없는 단추는 마지막 묶음에 붙임. 빈 묶음은 건너뜀. */
   function groups(list, G, keyOf) {
     keyOf = keyOf || function (x) { return x[0]; };

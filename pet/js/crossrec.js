@@ -92,23 +92,23 @@
     access().then(function (a) {
       if (a.asset !== true) return;
       var amt = Math.round(+rec.cost), memo = ((rec.hospital || '동물병원') + ' 진료비' + (rec.reason ? ' · ' + rec.reason : '')).slice(0, 60);
-      card('장부에도 지출로 남기시겠습니까?', '진료비 ' + amt.toLocaleString('ko-KR') + '원을 장부 「반려동물」 지출 칸에 채워 드립니다. 저장은 장부 화면에서 확인한 뒤 누르시면 됩니다.', '장부에 채우기',
+      card('가계부에도 지출로 남기시겠습니까?', '진료비 ' + amt.toLocaleString('ko-KR') + '원을 가계부 「반려동물」 지출 칸에 채워 드립니다. 저장은 가계부 화면에서 확인한 뒤 누르시면 됩니다.', '가계부에 채우기',
         function () {
           yes('vet'); close();
           var d = /^\d{4}-\d{2}-\d{2}$/.test(rec.date || '') ? rec.date : '';
-          /* 장부(묶은 화면)로 — 한 줄 기록과 같은 넘기기(ds.qa, 2분). 장부가 칸을 채운 지출 창을 열고, 저장은 이용자가 누릅니다 */
+          /* 가계부(묶은 화면)로 — 한 줄 기록과 같은 넘기기(ds.qa, 2분). 가계부가 칸을 채운 지출 창을 열고, 저장은 이용자가 누릅니다 */
           try { localStorage.setItem('ds.qa', JSON.stringify({ svc: 'asset', act: 'expense', amt: amt, memo: memo, cat: 'pet', date: d, day: d, t: memo, at: Date.now(), v: 2 })); } catch (e) {}
           location.href = '/ledger/';
         }, function () { no('vet'); });
     });
   }
-  /* 7) 그 밖의 반려동물 비용(미용 · 미용실 목욕 등) → 장부 — 진료비와 같은 방식(2026-11-20 대표 지시 「비용 적는 기능은 다 가계부에」) */
+  /* 7) 그 밖의 반려동물 비용(미용 · 미용실 목욕 등) → 가계부 — 진료비와 같은 방식(2026-11-20 대표 지시 「비용 적는 기능은 다 가계부에」) */
   function offerCost(o) {
     if (!o || !(+o.amt > 0) || muted(o.key || 'cost')) return;
     access().then(function (a) {
       if (a.asset !== true) return;
       var amt = Math.round(+o.amt), memo = String(o.memo || '반려동물').slice(0, 60);
-      card('장부에도 지출로 남기시겠습니까?', (o.what || '비용') + ' ' + amt.toLocaleString('ko-KR') + '원을 장부 「반려동물」 지출 칸에 채워 드립니다. 저장은 장부 화면에서 확인한 뒤 누르시면 됩니다.', '장부에 채우기',
+      card('가계부에도 지출로 남기시겠습니까?', (o.what || '비용') + ' ' + amt.toLocaleString('ko-KR') + '원을 가계부 「반려동물」 지출 칸에 채워 드립니다. 저장은 가계부 화면에서 확인한 뒤 누르시면 됩니다.', '가계부에 채우기',
         function () {
           yes(o.key || 'cost'); close();
           var d = /^\d{4}-\d{2}-\d{2}$/.test(o.date || '') ? o.date : '';

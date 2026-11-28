@@ -2215,7 +2215,7 @@ function mergeShared(mine, owner) {
 const HH_LISTS = ['logs', 'walks', 'acts', 'poops', 'pees', 'utests', 'vax', 'weights', 'posts', 'scans', 'visits', 'waters', 'behaviors', 'meds', 'medLogs', 'grooms', 'signs', 'checkups', 'trains'];
 const HH_OBJS = ['care', 'checks'];
 let HH_SIG = null, HH_OBJ = {}, HH_PID = {};
-/* 휴지통(2026-11-26 대표 「지운 내역 30일 뒤 삭제」 — 장부와 같게): 지울 때 기록 자체를 기억해 두었다가 pet/js/trash.js 에 넘깁니다 */
+/* 휴지통(2026-11-26 대표 「지운 내역 30일 뒤 삭제」 — 가계부와 같게): 지울 때 기록 자체를 기억해 두었다가 pet/js/trash.js 에 넘깁니다 */
 function hhObjMap() {
   HH_OBJ = {}; HH_PID = {};
   (S.pets || []).forEach(p => { if (!p || !p.id) return; const b = (S.store && S.store[p.id]) || {}; HH_LISTS.forEach(k => (b[k] || []).forEach(x => { if (x && x.id) { HH_OBJ[k + ':' + x.id] = x; HH_PID[k + ':' + x.id] = p.id; } })); });
@@ -4427,7 +4427,7 @@ function hhLinksHtml() {
   if (!d) return '<div class="tiny" style="color:var(--ink-3);padding:10px 0">연결 정보를 불러오고 있습니다…</div>';
   const inc = d.incoming || [];
   const out = d.outgoing || [];
-  /* 사람 줄 모양은 장부 · 돌봄 공통(datasmith-people.js) */
+  /* 사람 줄 모양은 가계부 · 돌봄 공통(datasmith-people.js) */
   const row = (x, tagCls, tag, note) => window.DS_PEOPLE ? DS_PEOPLE.row({ name: x.name || '공동 보호자', tag: tag, tone: tagCls === 'g' ? 'ok' : 'mid', sub: (x.pets || []).join(', ') + (x.joined_at ? ' · ' + hhDate(x.joined_at) + ' 연결' : '') + note })
     : '<div class="member-row"><div class="mavatar b">' + esc(String(x.name || '?').slice(0, 1)) + '</div><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600">' + esc(x.name || '공동 보호자') + ' <span class="tag ' + tagCls + '" style="margin-left:4px;font-size:9px">' + tag + '</span></div><div class="tiny" style="color:var(--ink-3)">' + esc((x.pets || []).join(', ')) + (x.joined_at ? ' · ' + hhDate(x.joined_at) + ' 연결' : '') + note + '</div></div></div>';
   let h = '';
@@ -5027,14 +5027,14 @@ document.addEventListener('click', (e) => {
         if (same) {
           if (!window.confirm('같은 날짜·병원·이유의 기록이 이미 있습니다.\n새 내용으로 덮어쓰시겠습니까?')) { closeModal(); break; }
           S.visits = S.visits.filter(x => x.id !== same.id);
-          if (chV) { chV.over = true; }   /* 덮어쓰기면 장부 · 캘린더에 두 번 남지 않게 함께 처리하기를 건너뜀(2026-11-26 검토) */
+          if (chV) { chV.over = true; }   /* 덮어쓰기면 가계부 · 캘린더에 두 번 남지 않게 함께 처리하기를 건너뜀(2026-11-26 검토) */
         }
         S.visits.push(rec);
       }
       closeModal(); save(); render(); toast('내원 기록을 저장했습니다');
-      if (chV && chV.over) toast('같은 기록을 고쳐 쓴 것이라 장부 · 캘린더에는 다시 남기지 않았습니다');
+      if (chV && chV.over) toast('같은 기록을 고쳐 쓴 것이라 가계부 · 캘린더에는 다시 남기지 않았습니다');
       else if (chV) { try { PetChain.go('pet.visit', chV.picks, { date: rec.date, amount: rec.cost, memo: ((rec.hospital || '동물병원') + ' 진료비 · ' + ((S.pet && S.pet.name) || '')).slice(0, 60), src: '내원 기록', kgMemo: '진료 때 잰 몸무게' }); } catch (e) {} }
-      else { try { if (!id && window.PetCross) window.PetCross.offerVet(rec); } catch (e) {} }   /* 함께 처리하기가 없을 때만 예전처럼 장부에 남길지 묻기 */
+      else { try { if (!id && window.PetCross) window.PetCross.offerVet(rec); } catch (e) {} }   /* 함께 처리하기가 없을 때만 예전처럼 가계부에 남길지 묻기 */
       break;
     }
     case 'visit-del': {

@@ -1,6 +1,6 @@
   /* ---------- 관리 (2026-11-19 대표 지시: 다른 화면으로 보내지 않고 셈터 안에서) ---------- */
   /* 「기록」 탭(2026-11-23 대표 「관리 > 기록(기록 내역에 관한 모든 것)」): 기록 목록만. 함께 쓰는 사람 · 분류는 「설정」으로 옮김(mBody 를 vSet 이 함께 씀) */
-  var MT = { me: [['book', '장부 기록'], ['fixed', '고정비']].concat(OFF.asset ? [] : [['asset', '자산']]), fam: [['biz', '장부 기록'], ['give', '주고받은 돈']], store: [['biz', '매출 · 비용'], ['give', '주고받은 돈']] };
+  var MT = { me: [['book', '가계부 기록'], ['fixed', '고정비']].concat(OFF.asset ? [] : [['asset', '자산']]), fam: [['biz', '가계부 기록'], ['give', '주고받은 돈']], store: [['biz', '매출 · 비용'], ['give', '주고받은 돈']] };
   var ASSET_CATS = [['electronics', '전자기기'], ['fashion', '패션잡화'], ['appliance', '가전제품'], ['furniture', '가구'], ['cash', '현금·예금'], ['investment', '투자자산'], ['stationery', '문구류'], ['other', '기타']];
   var STATUS = [['in_use', '사용 중'], ['stored', '보관 중'], ['repairing', '수리 중'], ['lent', '대여 중'], ['selling', '판매 준비'], ['sold', '판매 완료'], ['gifted', '증여'], ['disposed', '폐기']];
   var CYCLES = [['monthly', '매월'], ['quarterly', '분기'], ['yearly', '매년'], ['weekly', '매주']];
@@ -18,7 +18,7 @@
      · 읽기만 합니다. 내 기록 줄을 누르면 그 기록 창(수정 · 삭제)이 열립니다. 가족 기록은 보기만. */
   function sdLines() {
     var D = S.sd, ym = D.ym, out = [];
-    if (D.scope === 'sp') {   /* 공간 장부(2026-11-23 대표 「보고서 달을 누르면 상세 필터링」): 그 공간 장부의 지출 · 비용 + 그 공간으로 옮긴 고정비. 줄을 누르면 그 기록 창 */
+    if (D.scope === 'sp') {   /* 공간 가계부(2026-11-23 대표 「보고서 달을 누르면 상세 필터링」): 그 공간 가계부의 지출 · 비용 + 그 공간으로 옮긴 고정비. 줄을 누르면 그 기록 창 */
       var cs = {}; X.cats.forEach(function (c) { cs[c.id] = c; });
       (sdOld(ym) ? (sdOldC[X.pid + ym] || []) : X.biz).forEach(function (e) { var c = cs[e.category_id]; if (!c || c.kind === 'revenue' || !inYM(e.entry_date, ym)) return; out.push({ who: e.created_by || 'x', wn: e.created_by === UID ? '나' : memName(e.created_by), cat: c.id, cn: c.name || '기타', amt: +e.amount || 0, date: String(e.entry_date).slice(0, 10), memo: e.memo || '', biz: e.id, pay: '' }); });
       if (S.spid) fixedLines(ym, S.spid).forEach(function (l) { out.push({ who: UID, wn: '나', cat: 'fixed', cn: l.loan ? '대출 상환' : '고정비', amt: l.amount, date: '', memo: l.name, fx: l.a.id, pay: '' }); });
@@ -29,7 +29,7 @@
     if (D.scope === 'fam') X.shared.forEach(function (o) { var wn = pName(o.id, o.email); o.rows.forEach(function (r) { if (r.kind === 'expense' && !NOSPEND[r.category] && inYM(r.date, ym)) out.push({ who: o.id, wn: wn, cat: r.category, cn: CATN[r.category] || r.category || '기타', amt: +r.amount || 0, date: r.date, memo: r.memo || '', pay: r.pay || '' }); }); });
     return out;
   }
-  /* 6개월보다 앞선 달(2026-11-23 대표 「최근 6개월만 볼 수 있다」): 공간 장부는 처음에 6개월만 불러오므로, 그 앞 달을 고르면 그 달 기록만 서버에서 읽어 이 창에서만 씀(저장 · 변경 없음) */
+  /* 6개월보다 앞선 달(2026-11-23 대표 「최근 6개월만 볼 수 있다」): 공간 가계부는 처음에 6개월만 불러오므로, 그 앞 달을 고르면 그 달 기록만 서버에서 읽어 이 창에서만 씀(저장 · 변경 없음) */
   var sdOldC = {};
   function sdOld(ym) { return S.sd && S.sd.scope === 'sp' && ym < monthStart(YM, 5).slice(0, 7); }
   function sdPaint() {
@@ -87,7 +87,7 @@
   function sdWord() { var sp = curSpace(); return sp && sp.kind === 'store' ? ' 비용' : ' 지출'; }
   function sheetSpend(scope, ym) {
     if (scope !== 'me') scope = 'sp';
-    if (scope === 'sp' && (!curSpace() || ledOf(curSpace()) !== X.pid)) return toast(curSpace() && ledOf(curSpace()) ? '이 공간 장부를 불러오는 중입니다. 잠시 뒤 다시 눌러 주시길 바랍니다' : '아직 이 공간 장부가 없습니다');
+    if (scope === 'sp' && (!curSpace() || ledOf(curSpace()) !== X.pid)) return toast(curSpace() && ledOf(curSpace()) ? '이 공간 가계부를 불러오는 중입니다. 잠시 뒤 다시 눌러 주시길 바랍니다' : '아직 이 공간 가계부가 없습니다');
     S.sd = { scope: scope, ym: (ym && /^\d{4}-\d{2}$/.test(ym)) ? ym : (S.mym || YM), who: 'all', cat: '', pay: '', q: '', sort: 'date', fixed: true };
     openSheet('<span class="grip"></span><div class="sh-h"><b>' + (scope === 'sp' ? sdName() + sdWord() + ' 자세히' : '내 지출 자세히') + '</b>' + XB + '</div>'
       + '<input id="sdQ" type="search" maxlength="40" autocomplete="off" placeholder="검색 — 메모 · 분류' + (scope === 'sp' ? ' · 이름' : '') + '" aria-label="지출 검색" style="width:100%;min-height:46px;border-radius:14px;border:1px solid var(--u-hair2);padding:0 14px;background:var(--u-surf);color:var(--u-ink);font:inherit;font-size:16px">'
@@ -202,13 +202,13 @@
       var mine = X.house.members, joined = X.house.joined, on = {}; (X.shares || []).forEach(function (id) { on[id] = 1; });
       body = '<div class="card" style="gap:0"><div class="row" style="padding-bottom:8px"><b style="font-size:16px">연결한 사람 · 예전 방식</b></div><span class="sub" style="padding-bottom:8px">공간이 생기기 전에 연결한 사람입니다. 새로 함께 쓰려면 가족 · 모임 공간에서 초대하시길 바랍니다.</span>'
         + '<div class="row" style="border-top:1px solid var(--u-hair);padding:10px 0;gap:12px">' + memAv(initial()) + '<span style="flex:1;display:flex;flex-direction:column;min-width:0"><b>' + esc(ME.name || '나') + '</b><span class="sub" style="overflow-wrap:anywhere">' + esc(ME.email) + '</span></span></div>'
-        + mine.map(function (p) { return '<div class="row" style="border-top:1px solid var(--u-hair);padding:10px 0;gap:12px">' + memAv(nameOfEmail(p.email).charAt(0).toUpperCase()) + '<span style="flex:1;display:flex;flex-direction:column;min-width:0"><b>' + esc(nameOfEmail(p.email)) + '</b><span class="sub" style="overflow-wrap:anywhere">' + esc(p.email) + ' · 내가 초대함</span><label class="ck" style="font-size:14px;min-height:40px"><input type="checkbox" data-share="' + esc(p.member_id) + '"' + (on[p.member_id] ? ' checked' : '') + '> 내 장부 보여 주기</label></span></div>'; }).join('')
-        + joined.map(function (p) { var sh = X.shared.some(function (o) { return o.id === p.owner_id; }); return '<div class="row" style="border-top:1px solid var(--u-hair);padding:10px 0;gap:12px">' + memAv(nameOfEmail(p.email).charAt(0).toUpperCase()) + '<span style="flex:1;display:flex;flex-direction:column;min-width:0"><b>' + esc(nameOfEmail(p.email)) + '</b><span class="sub" style="overflow-wrap:anywhere">' + esc(p.email) + ' · 나를 초대함</span></span><span class="chip" style="background:var(--u-hair);color:var(--u-ink2)">' + (sh ? '장부를 보여 줌' : '장부 안 보여 줌') + '</span></div>'; }).join('')
+        + mine.map(function (p) { return '<div class="row" style="border-top:1px solid var(--u-hair);padding:10px 0;gap:12px">' + memAv(nameOfEmail(p.email).charAt(0).toUpperCase()) + '<span style="flex:1;display:flex;flex-direction:column;min-width:0"><b>' + esc(nameOfEmail(p.email)) + '</b><span class="sub" style="overflow-wrap:anywhere">' + esc(p.email) + ' · 내가 초대함</span><label class="ck" style="font-size:14px;min-height:40px"><input type="checkbox" data-share="' + esc(p.member_id) + '"' + (on[p.member_id] ? ' checked' : '') + '> 내 가계부 보여 주기</label></span></div>'; }).join('')
+        + joined.map(function (p) { var sh = X.shared.some(function (o) { return o.id === p.owner_id; }); return '<div class="row" style="border-top:1px solid var(--u-hair);padding:10px 0;gap:12px">' + memAv(nameOfEmail(p.email).charAt(0).toUpperCase()) + '<span style="flex:1;display:flex;flex-direction:column;min-width:0"><b>' + esc(nameOfEmail(p.email)) + '</b><span class="sub" style="overflow-wrap:anywhere">' + esc(p.email) + ' · 나를 초대함</span></span><span class="chip" style="background:var(--u-hair);color:var(--u-ink2)">' + (sh ? '가계부를 보여 줌' : '가계부 안 보여 줌') + '</span></div>'; }).join('')
         + (mine.length + joined.length ? '' : '<span class="sub" style="padding:8px 0">아직 함께 쓰는 사람이 없습니다.</span>') + '</div>'
-        + '<div class="note"><span>장부는 각자 「내 장부 보여 주기」를 켠 사람의 것만 보이고, 남의 장부는 보기만 합니다. 언제든 끌 수 있습니다.</span></div>';
+        + '<div class="note"><span>가계부는 각자 「내 가계부 보여 주기」를 켠 사람의 것만 보이고, 남의 가계부는 보기만 합니다. 언제든 끌 수 있습니다.</span></div>';
     } else if (tab === 'give') {
       var gs = X.env.filter(function (r) { return inYM(r.event_date, S.mym); });
-      /* 2026-11-22 대표 지적 「가족 공간 B 것인데 왜 가족 공간 A에도 보여?」: 주고받은 돈은 내 개인 기록이라, 가족 · 사업 공간에서는 이 공간에 공유한 것(「[종류] 이름」 줄이 이 공간 장부에 있는 것)만 보입니다 */
+      /* 2026-11-22 대표 지적 「가족 공간 B 것인데 왜 가족 공간 A에도 보여?」: 주고받은 돈은 내 개인 기록이라, 가족 · 사업 공간에서는 이 공간에 공유한 것(「[종류] 이름」 줄이 이 공간 가계부에 있는 것)만 보입니다 */
       var spOnly = S.sp === 'fam' || S.sp === 'store';
       if (spOnly) gs = gs.filter(function (r) { var g = gType(r), tag = '[' + (g === '경조사' ? eKindName(r) : g) + '] ' + String(r.person || '').trim();
         return (X.biz || []).some(function (e) { return e.created_by === UID && String(e.memo || '').trim() === tag && e.entry_date === r.event_date; }); });

@@ -1,7 +1,7 @@
 /* 가록 새 틀(2026-11-28 대표 「이제 최종 반영 — 시안 그대로」 · 캔버스 「가록 현재 화면 · 연계 기능 트리」)
-   · 하단바 하나: 오늘 · 기록 · (가운데 +) · 일정 · 가족 — 장부 · 반려동물 · 육아 · 어르신 화면 모두 같은 자리 · 같은 모양.
+   · 하단바 하나: 오늘 · 기록 · (가운데 +) · 일정 · 가족 — 가계부 · 반려동물 · 육아 · 어르신 화면 모두 같은 자리 · 같은 모양.
      예전 서비스별 4칸 탭(대시보드 · 기록 · 통계 · 설정)은 숨기기만 합니다(코드 · 기능은 그대로 — 대상 화면의 「수정」 · 「통계」 · 「전체 기록」으로 엶).
-   · 「오늘」(장부 화면 /ledger/ 의 첫 화면)은 돌봄 대상 칸만 — 펼침 · 격자는 이용자가 고름(이 기기에 기억).
+   · 「오늘」(가계부 화면 /ledger/ 의 첫 화면)은 돌봄 대상 칸만 — 펼침 · 격자는 이용자가 고름(이 기기에 기억).
    · 대상 화면(반려동물 · 육아 · 어르신)은 머리줄 · 살펴볼 것 · 큰 단추 4 · 기록 목록.
    · 숫자는 각 서비스 화면이 이 기기에 남긴 작은 요약(GS.pub → localStorage ds.gs.v1.<계정>)만 읽습니다. 서버로 보내지 않습니다.
      요약에는 기록 종류 · 시각 · 숫자 · 고른 항목만 담고, 메모 · 진료 내용 · 증상 글 · 약 이름은 담지 않습니다.
@@ -13,7 +13,7 @@
   window.DS_MONEY_OFF = false;   /* 2026-11-28 밤 대표 「지출 가계부 + 돌봄(반려동물 · 육아)으로 돌아가자」 — 다시 켬 */
   window.DS_SENIOR_OFF = true;   /* 어르신 돌봄 걷어냄(2026-11-28 대표 「시니어 내용은 완전히 제거」) — 화면 입구만 닫음, 이 기기에 남은 기록은 지우지 않음 */   /* 지출 · 돈 화면 잠시 감춤(2026-11-28 대표 「지출 관련 내용 잠깐 걷어내자」) — 다시 켤 때 이 줄만 false. 기록 · 기능 · 저장은 그대로 */
   var D = document, H = D.documentElement, DAY = 864e5;
-  window.DS_GS_OFF = true;   /* 「오늘」 새 틀 끔(2026-11-28 밤 대표 「장부 · 돌봄 때로 돌아가자」) — 다시 켤 때 이 줄만 false. 요약 · 기록은 그대로 */
+  window.DS_GS_OFF = true;   /* 「오늘」 새 틀 끔(2026-11-28 밤 대표 「가계부 · 돌봄 때로 돌아가자」) — 다시 켤 때 이 줄만 false. 요약 · 기록은 그대로 */
   try { if (window.DS_GS_OFF || localStorage.getItem('ds.gs.off') === '1') { window.GS = { on: false, pub: null, keep: function () {}, targets: function () { return []; } }; return; } } catch (e) {}   /* pub 이 없으면 서비스 화면의 요약 만들기(gsPub)가 처음부터 건너뜀 */
   var P = location.pathname;
   var SVC = /\/ledger\//.test(P) ? 'ledger' : /\/pet\//.test(P) ? 'pet' : /\/baby\//.test(P) ? 'baby' : /\/senior\//.test(P) ? 'senior' : '';
@@ -536,7 +536,7 @@
       + '<div style="border-top:1px solid var(--u-hair);margin-top:6px;padding-top:12px;display:flex;flex-direction:column;align-items:center;gap:4px"><button type="button" class="gs-more" data-gs-del="' + esc(k) + '" style="color:var(--u-err,#B3261E);font-weight:700">삭제하기</button><small style="font-size:12.5px;color:var(--u-mid);text-align:center">' + esc(t.name) + '의 프로필과 모든 기록을 지웁니다 · 되돌릴 수 없습니다</small></div>');
   }
 
-  /* ---------- 장부 화면(/ledger/)의 보기 바꾸기 ---------- */
+  /* ---------- 가계부 화면(/ledger/)의 보기 바꾸기 ---------- */
   function setView(v, keepHash) {
     var same = VIEW === v, y0 = window.scrollY || 0;   /* 2026-11-28 대표 「스크롤하면 새로고침돼서 불편」: 같은 화면을 다시 그릴 때(새 기록 · 다른 기기 기록 도착)는 보던 자리 그대로 */
     VIEW = v; var host = D.getElementById('gs-view');
@@ -554,16 +554,16 @@
     if (!keepHash) { try { history.replaceState(null, '', location.pathname + (v === 'today' ? '' : '#' + (v === 'manage' ? 'manage-targets' : v === 'rec' && REC.seg === 'money' ? 'money' : v))); } catch (e) {} }
     bar(); try { window.scrollTo(0, same ? y0 : 0); } catch (e) {}
   }
-  /* 「돈」 보기: 장부 기록 화면 위에 기록 탭 머리(기록 목록 · 통계 · 돈) */
+  /* 「돈」 보기: 가계부 기록 화면 위에 기록 탭 머리(기록 목록 · 통계 · 돈) */
   function moneyTop() {
     var view = D.getElementById('view'); if (!view) return;
     var mt = D.getElementById('gs-mtop'); if (!mt) { mt = D.createElement('div'); mt.id = 'gs-mtop'; mt.style.cssText = 'max-width:600px;margin:0 auto;padding:6px 16px 0;box-sizing:border-box'; }
     if (mt.nextSibling !== view) view.parentNode.insertBefore(mt, view);
     mt.innerHTML = '<h1 style="font-size:24px;margin:10px 2px 12px">기록</h1><div class="gs-seg w" role="tablist">' + [['list', '기록 목록'], ['stat', '통계']].concat(MONEY_OFF ? [] : [['money', '돈']]).map(function (x) { return '<button type="button" role="tab" data-gs-rseg="' + x[0] + '" class="' + (x[0] === 'money' ? 'on' : '') + '" aria-selected="' + (x[0] === 'money') + '">' + x[1] + '</button>'; }).join('') + '</div>'
-      + '<div class="gs-chips" style="margin:10px 0 2px">' + [['manage', '지출 · 고정비'], ['give', '주고받은 돈'], ['report', '돈 통계'], ['settings', '장부 설정']].map(function (x) { var on = window.DS_LEDGER && DS_LEDGER.view && DS_LEDGER.view() === x[0]; return '<button type="button" class="gs-chip' + (on ? ' on' : '') + '" data-gs-lv="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
+      + '<div class="gs-chips" style="margin:10px 0 2px">' + [['manage', '지출 · 고정비'], ['give', '주고받은 돈'], ['report', '돈 통계'], ['settings', '가계부 설정']].map(function (x) { var on = window.DS_LEDGER && DS_LEDGER.view && DS_LEDGER.view() === x[0]; return '<button type="button" class="gs-chip' + (on ? ' on' : '') + '" data-gs-lv="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
   }
 
-  /* 「일정」: 장부 캘린더 아래 「다가오는 일」 — 모든 대상의 다음 일정(각 화면이 남긴 날짜 · 짧은 이름만) */
+  /* 「일정」: 가계부 캘린더 아래 「다가오는 일」 — 모든 대상의 다음 일정(각 화면이 남긴 날짜 · 짧은 이름만) */
   function upcomingHtml() {
     var T = dk(Date.now()), L = [];
     targets().forEach(function (t) { if (t.next && t.next.d >= T) L.push({ d: t.next.d, t: t.next.t, who: t.name, c: colOf(t), href: hrefOf(t) }); });
@@ -746,15 +746,15 @@
     sheet('첫 기록을 남겼습니다', (nat ? '<button type="button" class="gs-row" data-gs-wg="1"><span class="tx"><b>홈 화면에 위젯 놓기</b><small>앱을 열지 않고 오늘 숫자 보기</small></span>' + ic('chev', 18) + '</button>' : '')
       + '<a class="gs-row" href="/account.html#share"><span class="tx"><b>가족과 함께 쓰기</b><small>초대 링크 보내기</small></span>' + ic('chev', 18) + '</a><button type="button" class="gs-more" data-gs-close="1">나중에</button>');
   }
-  /* 인터넷이 끊겼을 때(시안 「저장 실패 ①」) — 돌봄 기록은 이 기기에 먼저 저장, 장부는 연결된 뒤에 저장 */
+  /* 인터넷이 끊겼을 때(시안 「저장 실패 ①」) — 돌봄 기록은 이 기기에 먼저 저장, 가계부는 연결된 뒤에 저장 */
   function net() {
     var b = D.getElementById('gs-off'), off = navigator.onLine === false;
     if (!off) { if (b) b.remove(); return; }
     if (!b) { b = D.createElement('div'); b.id = 'gs-off'; b.setAttribute('role', 'status'); b.style.cssText = 'position:fixed;left:12px;right:12px;top:max(10px,env(safe-area-inset-top));z-index:2147482000;max-width:576px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#FFF6EC;border:1px solid #E7C9A6;font-size:13.5px;box-shadow:0 6px 18px -10px rgba(31,27,22,.4)'; D.body.appendChild(b); }
-    b.innerHTML = '<i style="flex:none;width:10px;height:10px;border-radius:50%;background:#B5652E"></i><span style="flex:1"><b>인터넷 연결이 없습니다</b><br><span style="color:var(--u-mid)">' + (SVC === 'ledger' ? '장부 기록은 연결된 뒤에 저장할 수 있습니다' : '돌봄 기록은 이 기기에 먼저 저장합니다') + '</span></span>';
+    b.innerHTML = '<i style="flex:none;width:10px;height:10px;border-radius:50%;background:#B5652E"></i><span style="flex:1"><b>인터넷 연결이 없습니다</b><br><span style="color:var(--u-mid)">' + (SVC === 'ledger' ? '가계부 기록은 연결된 뒤에 저장할 수 있습니다' : '돌봄 기록은 이 기기에 먼저 저장합니다') + '</span></span>';
   }
   window.addEventListener('online', net); window.addEventListener('offline', net);
-  /* PC · 휴대폰을 오가도 「오늘」 숫자가 맞게(2026-11-28 대표 「왔다 갔다 해도 실시간으로」): 장부 화면에서 반려동물 · 육아 · 어르신 화면을
+  /* PC · 휴대폰을 오가도 「오늘」 숫자가 맞게(2026-11-28 대표 「왔다 갔다 해도 실시간으로」): 가계부 화면에서 반려동물 · 육아 · 어르신 화면을
      보이지 않는 틀로 차례로 열어, 각 서비스가 서버(계정 저장을 켠 경우)에서 받은 최신 기록으로 요약을 다시 남기게 함 — 3분에 한 번까지, 기록은 바꾸지 않음 */
   function bgSync(force) {
     try { if (SVC !== 'ledger' || window.top !== window.self || navigator.onLine === false) return; } catch (e) { return; }
@@ -787,7 +787,7 @@
       if (!ready() && n < 120) return setTimeout(wait, 40);
       if (SVC === 'ledger') {
         try { var nm = D.querySelector('header.top .gl-nm'); if (nm) nm.textContent = '가록'; var sv = D.getElementById('svBtn'); if (sv) { sv.setAttribute('aria-label', '가록 — 오늘'); sv.removeAttribute('aria-haspopup'); sv.addEventListener('click', function (e) { e.preventDefault(); e.stopImmediatePropagation(); setView('today'); }, true); } } catch (eL) {}
-        /* 장부 화면이 예전 첫 화면(한눈에 · 대시보드)으로 가면 「오늘」로 */
+        /* 가계부 화면이 예전 첫 화면(한눈에 · 대시보드)으로 가면 「오늘」로 */
         var lv = D.getElementById('view'); if (lv && window.MutationObserver) new MutationObserver(function () { var d = lv.getAttribute('data-ldv'); if ((d === 'glance' || d === 'dash' && (!window.DS_LEDGER || DS_LEDGER.sp() !== 'me' || VIEW !== 'rec')) && !H.classList.contains('gs-v')) setView('today'); }).observe(lv, { attributes: true, attributeFilter: ['data-ldv'] });
         setView(hashView(), false); window.addEventListener('hashchange', function () { var v = hashView(); if (v !== VIEW || v === 'rec') setView(v, true); }); }
       else { try { var wid = Q.get(IDQ[SVC]); if (wid) { var so = store(); if (so.t[SVC] && so.t[SVC][wid]) { so.cur[SVC] = wid; jset(KEY, so); } } } catch (eW) {} paintTarget(); runInit(); }   /* 「오늘」에서 누른 대상을 바로 머리줄에(서비스가 그 대상으로 바꾸기 전에 다른 대상이 보이지 않게) */

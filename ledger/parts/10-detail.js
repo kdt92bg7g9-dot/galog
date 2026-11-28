@@ -26,7 +26,7 @@
       + '<div class="card" style="gap:4px"><span class="sub">' + esc(nameIn(ASSET_CATS, a.category === 'clothing' ? 'fashion' : a.category)) + ' · ' + esc(nameIn(STATUS, a.status) || a.status) + (a.purchaseDate ? ' · ' + esc(a.purchaseDate) : '') + '</span>'
       + '<div class="row"><span>구매 가격' + (Math.max(1, +a.quantity || 1) > 1 ? ' (' + a.quantity + '개)' : '') + '</span><b>' + (a.purchasePrice ? W(a.purchasePrice) : '-') + '</b></div>' + (a.brand || a.model ? '<span class="sub">' + esc([a.brand, a.model].filter(Boolean).join(' · ')) + '</span>' : '') + '</div>'
       + repHist(a) + assetSpendCard(a, money);
-    if (!money && !SLIM) {   /* 현재 가치 · 감가는 장부 정리로 뺌(SLIM) */
+    if (!money && !SLIM) {   /* 현재 가치 · 감가는 가계부 정리로 뺌(SLIM) */
       if (dp.ok) {
         var proj = [[182, '6개월 후'], [365, '1년 후'], [730, '2년 후']].map(function (p) { var d2 = depOf(a, addDays(TODAY, p[0])); return [p[1], d2.ok ? d2.value : 0]; });
         out += '<div class="card" style="gap:8px"><span class="sub">' + (dp.m === 'manual' ? '직접 입력한 시세' : dp.m === 'rate' ? '현재 가치 (정률법)' : '현재 가치 (정액법)') + '</span><b class="big">' + W(dp.value) + '</b>'
@@ -68,7 +68,7 @@
     openSheet('<span class="grip"></span><div class="sh-h"><b>' + esc(a.name) + ' 처분</b>' + XB + '</div>'
       + F('dMethod', '어떤 방법입니까?', '<select id="dMethod" class="sel">' + DMETH.map(function (m) { return '<option value="' + m[0] + '"' + (m[0] === method ? ' selected' : '') + '>' + m[1] + '</option>'; }).join('') + '</select>')
       + f + '<div class="grid2">' + F('dWho', '상대 (선택)', '<input id="dWho" type="text" maxlength="40">') + F('dDate', '날짜', '<input id="dDate" type="date" value="' + TODAY + '">') + '</div>'
-      + (kind === 'paid' ? '<label class="ck"><input type="checkbox" id="dBook" checked> 받은 돈을 내 장부 수입으로도 남기기</label>' : '')
+      + (kind === 'paid' ? '<label class="ck"><input type="checkbox" id="dBook" checked> 받은 돈을 내 가계부 수입으로도 남기기</label>' : '')
       + '<span class="sub">완료하면 상태가 「' + esc(nameIn(STATUS, mt[2]) || mt[2]) + '」로 바뀌고 보유 중 집계에서 빠집니다. 기록은 남습니다.</span>'
       + '<button type="button" class="btn" data-dodispose="1">처분 완료</button>');
   }
@@ -152,7 +152,7 @@
       await syncOps([['disposals', id, rec], ['tx', tx.id, tx], ['assets', a.id, na]]);
       X.disp.push(rec); X.tx.push(tx); Object.keys(a).forEach(function (k) { delete a[k]; }); Object.assign(a, na);
       var note = '처분을 완료했습니다';
-      if ($('dBook') && $('dBook').checked && I - Cc > 0) { try { await addBook('income', d, I - Cc, 'side', ('[처분] ' + a.name).slice(0, 80)); } catch (e2) { note = '처분은 저장했지만 장부에는 남기지 못했습니다'; } }
+      if ($('dBook') && $('dBook').checked && I - Cc > 0) { try { await addBook('income', d, I - Cc, 'side', ('[처분] ' + a.name).slice(0, 80)); } catch (e2) { note = '처분은 저장했지만 가계부에는 남기지 못했습니다'; } }
       S.busy = false; closeSheet(); render(); toast(note);
     } catch (er) { S.busy = false; btn.disabled = false; btn.textContent = '처분 완료'; toast(er.message && /[가-힣]/.test(er.message) ? er.message : '저장하지 못했습니다'); }
   }
@@ -175,8 +175,8 @@
     return { name: (base || CATN[r.category] || '물건').slice(0, 60), price: set.reduce(function (a, x) { return a + (+x.amount || 0); }, 0), date: set.reduce(function (a, x) { return x.date < a ? x.date : a; }, set[0].date), n: n, got: set.length };
   }
   /* 물건 → 지출로 남기기(2026-11-20 대표 「이 물건을 지출로 남기기도 만들어 주라」): 구매 가격 · 구매일 · 이름을 채운 「지출 기록」 창을 열고,
-     이용자가 분류 · 결제 수단(할부 포함)을 확인해 저장할 때만 장부에 남깁니다. 남긴 줄에는 fromAsset 을 달아 두 번 남기지 않게 합니다.
-     지출에서 넘어온 물건(asset.srcBook)은 이미 장부에 있으므로 단추 대신 안내만 */
+     이용자가 분류 · 결제 수단(할부 포함)을 확인해 저장할 때만 가계부에 남깁니다. 남긴 줄에는 fromAsset 을 달아 두 번 남기지 않게 합니다.
+     지출에서 넘어온 물건(asset.srcBook)은 이미 가계부에 있으므로 단추 대신 안내만 */
   var ACAT2EXP = { electronics: 'living', appliance: 'living', furniture: 'living', stationery: 'living', fashion: 'beauty', clothing: 'beauty', other: 'etc' };
   function assetBooked(a) {
     if (a.srcBook || X.book.some(function (r) { return r.fromAsset === a.id; }) || assetPlan(a)) return true;
@@ -184,7 +184,7 @@
     var nm = String(a.name || '').trim(); if (!nm || !a.purchaseDate) return false;
     return X.book.some(function (r) { if (r.kind !== 'expense' || String(r.memo || CATN[r.category] || '').replace(INST_TAG, '').trim().slice(0, 60) !== nm) return false; var src = assetSrc(r); return src.date === a.purchaseDate && Math.round(src.price) === Math.round(+a.purchasePrice || 0); });
   }
-  /* 물건 → 지출을 할부로 남겼는데 첫 결제일이 아직이면 장부에는 줄이 없고 할부 계획(X.iplan)에만 있습니다(2026-11-20 대표 「전환해 놓은 물건이 지출 불러오기에 안 떠」).
+  /* 물건 → 지출을 할부로 남겼는데 첫 결제일이 아직이면 가계부에는 줄이 없고 할부 계획(X.iplan)에만 있습니다(2026-11-20 대표 「전환해 놓은 물건이 지출 불러오기에 안 떠」).
      예전에 표시 없이 남긴 할부는 이름 · 산 날 · 총액이 같으면 같은 것으로 봅니다 */
   function assetPlan(a) {
     var M = X.iplan || {}, nm = String(a.name || '').trim(), pr = Math.round(+a.purchasePrice || 0);
@@ -195,13 +195,13 @@
     if (money || !(+a.purchasePrice > 0)) return '';
     var ap = assetPlan(a);
     if (ap && !X.book.some(function (r) { return r.fromAsset === a.id || (r.inst && r.inst.g === ap.g); })) { var nx = (ap.P.rows || []).filter(function (x) { return x.d > TODAY; })[0];
-      return '<div class="card" style="gap:6px"><b style="font-size:15px">지출 기록</b><span class="sub">이 물건은 ' + (ap.P.n || '') + '개월 할부 지출로 남겼습니다(총 ' + W(ap.P.p || 0) + ').' + (nx ? ' 첫 결제일 ' + esc(dLabel(nx.d)) + '부터 결제일마다 장부에 기록됩니다.' : '') + ' 계획에는 「내 지출에서 불러오기 ▸ 할부로 산 것」에서 불러올 수 있습니다.</span></div>'; }
-    if (assetBooked(a)) { var r0 = X.book.filter(function (r) { return r.fromAsset === a.id; })[0]; return '<div class="card" style="gap:6px"><b style="font-size:15px">지출 기록</b><span class="sub">이 물건은 장부에 지출로 남아 있습니다' + (r0 ? ' (' + esc(dLabel(r0.date)) + ' · ' + W(r0.amount) + ')' : '') + '.</span>' + (r0 ? '<button type="button" class="lnk" data-ebook="' + esc(r0.id) + '" style="align-self:flex-start">그 지출 열기 ›</button>' : '') + '</div>'; }
-    return '<div class="card" style="gap:8px" data-ds-new="2026-11-20"><b style="font-size:15px">지출로 남기기</b><span class="sub">장부에 아직 이 물건을 산 지출이 없다면, 구매 가격 · 구매일로 지출 기록 창을 채워 드립니다. 분류 · 결제 수단(카드 할부 포함)을 확인한 뒤 저장하시길 바랍니다.</span><button type="button" class="btn ghost" data-a2b="' + esc(a.id) + '">지출로 남기기</button></div>';
+      return '<div class="card" style="gap:6px"><b style="font-size:15px">지출 기록</b><span class="sub">이 물건은 ' + (ap.P.n || '') + '개월 할부 지출로 남겼습니다(총 ' + W(ap.P.p || 0) + ').' + (nx ? ' 첫 결제일 ' + esc(dLabel(nx.d)) + '부터 결제일마다 가계부에 기록됩니다.' : '') + ' 계획에는 「내 지출에서 불러오기 ▸ 할부로 산 것」에서 불러올 수 있습니다.</span></div>'; }
+    if (assetBooked(a)) { var r0 = X.book.filter(function (r) { return r.fromAsset === a.id; })[0]; return '<div class="card" style="gap:6px"><b style="font-size:15px">지출 기록</b><span class="sub">이 물건은 가계부에 지출로 남아 있습니다' + (r0 ? ' (' + esc(dLabel(r0.date)) + ' · ' + W(r0.amount) + ')' : '') + '.</span>' + (r0 ? '<button type="button" class="lnk" data-ebook="' + esc(r0.id) + '" style="align-self:flex-start">그 지출 열기 ›</button>' : '') + '</div>'; }
+    return '<div class="card" style="gap:8px" data-ds-new="2026-11-20"><b style="font-size:15px">지출로 남기기</b><span class="sub">가계부에 아직 이 물건을 산 지출이 없다면, 구매 가격 · 구매일로 지출 기록 창을 채워 드립니다. 분류 · 결제 수단(카드 할부 포함)을 확인한 뒤 저장하시길 바랍니다.</span><button type="button" class="btn ghost" data-a2b="' + esc(a.id) + '">지출로 남기기</button></div>';
   }
   function assetToBook(id) {
     var a = X.assets.filter(function (x) { return x.id === id; })[0]; if (!a) return;
-    if (assetBooked(a)) return toast('이미 장부에 지출로 남아 있습니다');
+    if (assetBooked(a)) return toast('이미 가계부에 지출로 남아 있습니다');
     formBook('expense');
     qaFill({ amt: +a.purchasePrice || 0, date: okDate(a.purchaseDate) ? a.purchaseDate : TODAY, memo: a.name });
     setSel('fCat', ACAT2EXP[a.category] || 'etc');

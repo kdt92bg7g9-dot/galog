@@ -1,4 +1,4 @@
-/* 가록 서비스 워커 — 웹푸시 수신 + 판 번호(?v=)가 붙은 화면 코드 · 모양 파일을 기기에 담아 두기(2026-11-23 「장부 화면 빨리 뜨게」) */
+/* 가록 서비스 워커 — 웹푸시 수신 + 판 번호(?v=)가 붙은 화면 코드 · 모양 파일을 기기에 담아 두기(2026-11-23 「가계부 화면 빨리 뜨게」) */
 self.addEventListener('install', function (e) { self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
 self.addEventListener('push', function (e) {

@@ -371,7 +371,7 @@ html[data-ds-service="cv"][data-ds-theme="dark"] .pv-bar__b{background:var(--u-s
 html[data-ds-service="cv"][data-ds-theme="dark"] .itemrow:active{background:var(--u-bg)}
 /* <<< GENERATED */
 
-/* 돌봄 관리 · 입력: 장부처럼 위쪽 알약 줄(2026-11-19) */
+/* 돌봄 관리 · 입력: 가계부처럼 위쪽 알약 줄(2026-11-19) */
 .ds-chiprow{display:flex;flex-wrap:wrap;gap:8px;overflow-x:visible;padding:14px 2px 6px;margin:0 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .ds-chiprow::-webkit-scrollbar{display:none}
 /* 알약 줄은 탭 줄과 같은 너비 안에서 가운데(2026-11-19 대표 지시 「버튼 중간 정렬」) — 넘치면 왼쪽부터 밀어 보기 */
@@ -382,7 +382,7 @@ html[data-ds-service="cv"][data-ds-theme="dark"] .itemrow:active{background:var(
 .ds-chiprow button:focus-visible{outline:2px solid var(--u-acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.ds-chiprow button{transition:none}}
 
-/* 돌봄을 장부와 같은 규격으로(2026-11-19 대표 지시 「글씨 크기 · 규격 모두 동일하게」) — 장부(ledger/app.css) 값: 글자 15 · 탭 15 · 카드 둥글기 18 · 선 1px · 그림자 없음 · 작은 글 13 */
+/* 돌봄을 가계부와 같은 규격으로(2026-11-19 대표 지시 「글씨 크기 · 규격 모두 동일하게」) — 가계부(ledger/app.css) 값: 글자 15 · 탭 15 · 카드 둥글기 18 · 선 1px · 그림자 없음 · 작은 글 13 */
 html[data-ds-service="pet"] body{font-size:15px;line-height:1.55}
 html[data-ds-service="pet"] .ds-tabs button{font-size:15px;min-height:44px}
 html[data-ds-service="pet"] .card,html[data-ds-service="pet"] .ds-hubc,html[data-ds-service="pet"] .h-card,html[data-ds-service="pet"] .panel{background:var(--u-surf)!important;border:1px solid var(--u-hair)!important;border-radius:18px!important;box-shadow:none!important}
@@ -410,10 +410,10 @@ html[data-ds-service="pet"] .h-ins .alert.g .ai{border-color:var(--u-ok,#3F7A5A)
 html[data-ds-service="pet"] .h-ins>.tiny{margin-top:10px!important;font-size:12.5px;line-height:1.6}
 @media (max-width:380px){html[data-ds-service="pet"] .h-list .act-row{flex-wrap:wrap}html[data-ds-service="pet"] .h-list .h-acts{margin-left:auto}}
 html[data-ds-service="pet"] .sec-head h2{font-size:15px!important;font-weight:800!important}
-/* 누른 뒤 남는 굵은 테두리는 키보드로 움직일 때만(장부 · 돌봄 공통) */
+/* 누른 뒤 남는 굵은 테두리는 키보드로 움직일 때만(가계부 · 돌봄 공통) */
 html .ds-tabs button:focus:not(:focus-visible),html .tabs button:focus:not(:focus-visible),html .ds-chiprow button:focus:not(:focus-visible){outline:none}
 
-/* 돌봄 · 반려동물 폭을 장부 · 육아와 같게(2026-11-20 대표 지시 「아이랑, 장부처럼 화면 길이 동일하게」): 본문 480px 가운데, 위쪽 띠의 로고 · 단추도 같은 줄 안으로 */
+/* 돌봄 · 반려동물 폭을 가계부 · 육아와 같게(2026-11-20 대표 지시 「아이랑, 가계부처럼 화면 길이 동일하게」): 본문 480px 가운데, 위쪽 띠의 로고 · 단추도 같은 줄 안으로 */
 html[data-ds-service="pet"] .wrap,html[data-ds-service="pet"] .topbar-in{max-width:480px!important}
 html[data-ds-service="pet"] body #ds-cbar{padding-left:max(16px,calc((100vw - 480px) / 2 + 10px))!important;padding-right:max(16px,calc((100vw - 480px) / 2 + 10px))!important}
 @media (min-width:481px){html[data-ds-service="pet"] .sf-petbar,html[data-ds-service="pet"] .ds-tabs,html[data-ds-service="pet"] .ds-crumb,html[data-ds-service="pet"] .ds-chiprow,html[data-ds-service="pet"] .ds-hub{max-width:448px!important;margin-left:auto!important;margin-right:auto!important}}

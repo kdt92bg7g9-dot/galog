@@ -1,5 +1,5 @@
 /* Envelope — 경조사 장부 전용 스타일 (공통 틀은 Business app.css, 포인트 색은 datasmith-brand.css 의 envelope 로즈)
-   독창 요소: 가운데 "/" 기둥을 중심으로 보낸 마음(왼쪽)과 받은 마음(오른쪽)이 시간순으로 놓이는 양면 장부 */
+   독창 요소: 가운데 "/" 기둥을 중심으로 보낸 마음(왼쪽)과 받은 마음(오른쪽)이 시간순으로 놓이는 양면 가계부 */
 .head{align-items:flex-start}
 .tabs{overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
 .seg2{display:inline-grid;grid-auto-flow:column;gap:4px;padding:3px;background:var(--bg);border:1px solid var(--hair2);border-radius:10px}
@@ -19,7 +19,7 @@ textarea.in{padding:10px 14px;height:auto;line-height:1.6;resize:vertical}
 .filebtn{display:inline-flex;align-items:center;cursor:pointer}
 .pill{white-space:nowrap}
 
-/* ── 양면 장부 ── */
+/* ── 양면 가계부 ── */
 .spine{position:relative;margin-top:4px}
 .sp-h{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);align-items:center;text-align:center;font-size:12px;color:var(--mid);letter-spacing:.06em;padding:6px 0 10px;position:sticky;top:0;z-index:2;background:linear-gradient(var(--bg) 78%,transparent)}
 .sp-h i{font-style:normal;font-weight:800;font-size:22px;color:var(--gold);line-height:1}

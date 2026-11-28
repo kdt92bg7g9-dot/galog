@@ -47,7 +47,7 @@
       + '#ds-pick .pk-end p{margin:0 4px 12px;font-size:13.5px;line-height:1.65;color:var(--u-mid,var(--mid,#6B6B6E));word-break:keep-all}#ds-pick .pk-end button.pk{margin-bottom:12px;min-height:64px;padding:12px 16px}#ds-pick .pk-end button.pk b{font-size:18px}'
       + '#ds-pick .rp{align-self:center;margin-top:6px;min-height:44px;padding:0 14px;border:0;background:none;color:var(--u-mid,var(--mid,#8E8D8A));font:inherit;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer}'
       + '@media (prefers-reduced-motion:reduce){#ds-pick button.pk{transition:none}}'
-      /* 2026-11-25 리디자인(시안 「홈」): 서비스 색으로 꽉 채운 큰 칸 — 장부는 넓게, 반려동물 · 육아는 반반 */
+      /* 2026-11-25 리디자인(시안 「홈」): 서비스 색으로 꽉 채운 큰 칸 — 가계부는 넓게, 반려동물 · 육아는 반반 */
       + 'html[data-ds-hfold="1"] #ds-pick{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}html[data-ds-hfold="1"] #ds-pick>.hd,#ds-pick>.pk-end,#ds-pick>.pk-endp,#ds-pick>.rp{grid-column:1/-1}'
       + 'html[data-ds-hfold="1"] #ds-pick>button.pk{flex-direction:column;align-items:flex-start;justify-content:space-between;min-height:200px;padding:20px;border:0!important;background:var(--c)!important;color:var(--u-surf,#FBF8F2)!important;box-shadow:0 12px 26px -16px var(--c)!important;position:relative;overflow:hidden}'
       + 'html[data-ds-hfold="1"] #ds-pick>button.pk[data-pick="asset"]{grid-column:1/-1;min-height:170px}html[data-ds-hfold="1"] #ds-pick h1{font-size:20px;word-break:keep-all}html[data-ds-hfold="1"] #ds-pick>button.pk b{font-size:24px}'
@@ -107,7 +107,7 @@
   document.addEventListener('click', function (e) { if (menu && !menu.hidden && !menu.contains(e.target) && e.target !== name) close(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && menu && !menu.hidden) { close(); if (name) name.focus(); } });
   window.addEventListener('resize', function () { if (menu && !menu.hidden) open(); });
-  var PICK = [['asset', '장부', '수입 · 지출 · 일정 기록'], ['pet', '반려동물', '건강 · 산책 · 투약 기록'], ['baby', '육아', '수유 · 수면 · 성장 기록'], ['cv', '이력서', '경력 · 포트폴리오 기록'], ['workout', '스포츠', '운동 · 식사 · 몸 상태 기록']];   /* 서비스 이름(2026-11-19 대표 지시): 가계부 · 펫케어 · 이력서 · 스포츠 — 굵은 이름 + 서비스 색 점 */
+  var PICK = [['asset', '가계부', '수입 · 지출 · 일정 기록'], ['pet', '반려동물', '건강 · 산책 · 투약 기록'], ['baby', '육아', '수유 · 수면 · 성장 기록'], ['cv', '이력서', '경력 · 포트폴리오 기록'], ['workout', '스포츠', '운동 · 식사 · 몸 상태 기록']];   /* 서비스 이름(2026-11-19 대표 지시): 가계부 · 펫케어 · 이력서 · 스포츠 — 굵은 이름 + 서비스 색 점 */
   var PIC = {"asset": "<path d=\"M4 7h16v12H4z\"/><path d=\"M4 11h16\"/><path d=\"M15 15h2\"/>", "pet": "<circle cx=\"7\" cy=\"9\" r=\"1.8\"/><circle cx=\"12\" cy=\"6.5\" r=\"1.8\"/><circle cx=\"17\" cy=\"9\" r=\"1.8\"/><path d=\"M12 12c-3 0-5 2.400-5 4.600 0 1.500 1.200 2.400 2.600 2.400.900 0 1.600-.500 2.400-.500s1.500.500 2.400.500c1.400 0 2.600-.900 2.600-2.400 0-2.200-2-4.600-5-4.600Z\"/>", "cv": "<path d=\"M7 3h7l4 4v14H7z\"/><path d=\"M14 3v4h4\"/><path d=\"M10 12h5M10 16h5\"/>", "baby": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M5 21a7 7 0 0 1 14 0\"/>", "workout": "<path d=\"M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10\"/>"};
   function calOnly() { if (/[?&]cal=1/.test(location.search)) root.setAttribute('data-ds-calonly', '1'); else root.removeAttribute('data-ds-calonly'); }
   calOnly(); window.addEventListener('popstate', calOnly);
@@ -121,7 +121,7 @@
       var sv = SV.filter(function (v) { return v.key === x[0]; })[0] || {};
       return '<button type="button" class="pk" data-pick="' + x[0] + '" style="--c:' + (({ pet: '#3C5A73', baby: '#8C4A5E' })[x[0]] || (lt ? sv.light : sv.dark) || '#C3B4F2') + '"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + PIC[x[0]] + '</svg></span><span class="tx"><b>' + x[1] + '<i aria-hidden="true"></i></b><small>' + x[2] + '</small></span><svg class="ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>';
     };
-    /* 2026-11-19 대표 결정: 장부 · 돌봄만 남기고 이력서 · 스포츠는 30일 뒤(12월 19일) 종료 — 홈에는 둘만 놓고, 종료 예정 서비스는 아래에 접어 둠 */
+    /* 2026-11-19 대표 결정: 가계부 · 돌봄만 남기고 이력서 · 스포츠는 30일 뒤(12월 19일) 종료 — 홈에는 둘만 놓고, 종료 예정 서비스는 아래에 접어 둠 */
     var END = { cv: 1, workout: 1 };
     box.innerHTML = head + PICK.filter(function (x) { return !END[x[0]]; }).map(card).join('')
       + ((Date.now() >= Date.parse('2026-12-19T00:00:00+09:00')) ? '<p class="pk-endp" hidden style="margin:14px 2px 0;font-size:13.5px;line-height:1.6;color:var(--u-mid,#685F56)">이력서와 스포츠는 2026년 12월 19일에 종료했습니다. 기록은 2027년 1월 18일까지 <a href="/account.html#backup-card" style="color:inherit;font-weight:700">내 계정의 통합 백업</a>으로 내려받을 수 있습니다.</p>' : '<details class="pk-end" hidden><summary>종료 예정 서비스</summary><p>이력서와 스포츠는 2026년 12월 19일에 종료합니다. 그때까지 지금처럼 쓸 수 있고, 내 계정의 통합 백업으로 기록을 내려받을 수 있습니다.</p>' + PICK.filter(function (x) { return END[x[0]]; }).map(card).join('') + '</details>');

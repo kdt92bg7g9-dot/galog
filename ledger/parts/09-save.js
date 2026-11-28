@@ -77,7 +77,7 @@
         var it = X.items.filter(function (x) { return x.id === S.edit; })[0], t1 = val('fTitle'), du = val('fDue');
         if (!t1) throw new Error('이름을 입력해 주시길 바랍니다'); if (du && !okDate(du)) throw new Error('날짜를 다시 선택해 주시길 바랍니다');
         var ch1 = { title: t1.slice(0, 120), amount: numv('fAmt') != null ? Math.round(numv('fAmt')) : null, due_on: du || null };
-        if (/^(book|biz|inst):/.test(it.note || '')) { delete ch1.amount; delete ch1.due_on; delete ch1.paid; }   /* 장부와 이어진 항목은 금액 · 날짜를 장부 쪽에서만 고침(두 곳이 어긋나지 않게) */
+        if (/^(book|biz|inst):/.test(it.note || '')) { delete ch1.amount; delete ch1.due_on; delete ch1.paid; }   /* 가계부와 이어진 항목은 금액 · 날짜를 가계부 쪽에서만 고침(두 곳이 어긋나지 않게) */
         if ($('fPaid')) ch1.paid = $('fPaid').checked; if ($('fDone') && $('fDone').checked !== !!it.done) { ch1.done = $('fDone').checked; ch1.done_at = ch1.done ? now : null; }
         var ri = await sb.from('ds_proj_items').update(ch1).eq('id', it.id).select().single(); if (ri.error) throw ri.error; Object.assign(it, ri.data);
       } else if (kind === 'task') {
@@ -116,7 +116,7 @@
       } else if (kind === 'draw') {
         var a5 = amt(), d5 = val('fDate'); if (!a5) throw new Error('금액을 숫자로 입력해 주시길 바랍니다'); if (!okDate(d5)) throw new Error('날짜를 선택해 주시길 바랍니다');
         var sh5 = document.getElementById('fDrawSh'), shOn = sh5 ? sh5.checked : null;
-        var link5 = 'biz:' + X.pid + ':' + d5.slice(0, 7) + ':draw';   /* 인출한 달 기준 · 같은 표식으로 한 줄씩 쌓임(기록 번호로 구분 — 장부 앱의 표식 형식 그대로) */
+        var link5 = 'biz:' + X.pid + ':' + d5.slice(0, 7) + ':draw';   /* 인출한 달 기준 · 같은 표식으로 한 줄씩 쌓임(기록 번호로 구분 — 가계부 앱의 표식 형식 그대로) */
         if (S.edit) { var ex = X.book.filter(function (x) { return x.id === S.edit; })[0], nv5 = Object.assign({}, ex, { amount: a5, date: d5, updatedAt: now }); if (!ex.link || ex.link.indexOf('biz:' + X.pid + ':' + d5.slice(0, 7) + ':draw') !== 0) nv5.link = link5;   /* 날짜를 다른 달로 옮기면 그 달 인출로 */ await syncOp('book', ex.id, nv5); Object.assign(ex, nv5); }
         else {
           var id5 = 'bk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8), row5 = { id: id5, type: 'entry', kind: 'income', date: d5, amount: a5, category: 'biz', memo: '[내 사업] 생활비로 가져감', link: /^biz:[0-9a-f-]{36}:\d{4}-\d{2}:draw$/.test(link5) ? link5 : undefined, createdAt: now };
@@ -143,7 +143,7 @@
   function trashList() { var L = []; try { L = JSON.parse(localStorage.getItem(trashKey()) || '[]') || []; } catch (e) {} var lim = Date.now() - TRASH_DAYS * 864e5, K = L.filter(function (x) { return x && x.at > lim && x.v; }); if (K.length !== L.length) trashSave(K); return K; }   /* 30일 지난 사본은 이 기기에서 바로 지움(2026-11-26) */
   function trashSave(L) { try { localStorage.setItem(trashKey(), JSON.stringify(L.slice(0, TRASH_MAX))); } catch (e) { try { localStorage.setItem(trashKey(), JSON.stringify(L.slice(0, 40))); } catch (e2) {} } }
   function trashPut(k, rows, ctx, pid) { rows = (rows || []).filter(Boolean); if (!rows.length) return; var at = Date.now(), L = trashList(); rows.forEach(function (v) { L.unshift({ k: k, v: JSON.parse(JSON.stringify(v)), at: at, ctx: ctx || '', pid: pid || null }); }); trashSave(L); }
-  var TRASH_KN = { book: '내 장부', asset: '자산 · 고정비', give: '주고받은 돈', biz: '공간 장부', cal: '캘린더' };
+  var TRASH_KN = { book: '내 가계부', asset: '자산 · 고정비', give: '주고받은 돈', biz: '공간 가계부', cal: '캘린더' };
   function trashLabel(x) { var v = x.v || {}; return esc(v.memo || v.name || v.title || v.note || v.person || CATN[v.category] || '기록'); }
   function trashAmt(x) { var v = x.v || {}; var a = +(v.amount != null ? v.amount : v.purchasePrice) || 0; return a ? W(a) : ''; }
   function trashCard() {
@@ -164,7 +164,7 @@
     var i = +btn.getAttribute('data-untrash'), L = trashList(), x = L[i]; if (!x || S.busy) return; var v = x.v;
     S.busy = true; btn.disabled = true;
     try {
-      if (x.k === 'book') { if (X.book.some(function (r) { return r.id === v.id; })) throw new Error('이미 장부에 있습니다'); await syncOp('book', v.id, v); X.book.push(v); }
+      if (x.k === 'book') { if (X.book.some(function (r) { return r.id === v.id; })) throw new Error('이미 가계부에 있습니다'); await syncOp('book', v.id, v); X.book.push(v); }
       else if (x.k === 'asset') { if (X.assets.some(function (r) { return r.id === v.id; })) throw new Error('이미 있습니다'); await syncOp('assets', v.id, v); X.assets.push(v); }
       else { var T = { give: 'envelope_entries', biz: 'biz_entries', cal: 'ds_calendar_items' }[x.k]; if (!T) throw new Error('복원할 수 없는 기록입니다');
         var ins = v; if (x.k === 'biz') { if (!x.pid) throw new Error('복원할 수 없는 기록입니다'); var pf = X.profiles.filter(function (p) { return p.id === x.pid; })[0]; ins = { user_id: pf ? pf.user_id : UID, profile_id: x.pid, category_id: v.category_id, entry_date: v.entry_date, amount: v.amount, memo: v.memo || null }; }
@@ -192,16 +192,16 @@
             if (nt.indexOf('book:') === 0) { var bk0 = X.book.filter(function (x) { return x.id === rid; }); if (!bk0.length) continue; await syncOp('book', rid, null, true); trashPut('book', bk0, '계획과 함께 삭제'); X.book = X.book.filter(function (x) { return x.id !== rid; }); await shareFollow(rid, null, true); ledN++; }
             else { var bz0 = await sb.from('biz_entries').delete().eq('id', rid).select('id,profile_id,category_id,entry_date,amount,memo,created_by,source_ref'); if (bz0.error) throw bz0.error; if (bz0.data && bz0.data.length) { trashPut('biz', bz0.data, '계획과 함께 삭제', bz0.data[0].profile_id); X.biz = X.biz.filter(function (x) { return x.id !== rid; }); ledN++; } }
           } catch (eL) {} }
-        S.busy = false; closeSheet(); tabOn('dash'); go('dash'); toast(withLed ? (ledN === LR.length ? '계획과 이어진 장부 기록 ' + ledN + '건을 삭제했습니다' : '계획은 삭제했지만 장부 기록 ' + (LR.length - ledN) + '건은 남았습니다. 장부에서 확인해 주시길 바랍니다') : '계획을 삭제했습니다'); return; }
+        S.busy = false; closeSheet(); tabOn('dash'); go('dash'); toast(withLed ? (ledN === LR.length ? '계획과 이어진 가계부 기록 ' + ledN + '건을 삭제했습니다' : '계획은 삭제했지만 가계부 기록 ' + (LR.length - ledN) + '건은 남았습니다. 가계부에서 확인해 주시길 바랍니다') : '계획을 삭제했습니다'); return; }
       else if (kind === 'cal') { var tc0 = X.cal.filter(function (x) { return x.id === S.edit; }); var r4 = await sb.from('ds_calendar_items').delete().eq('id', S.edit).select('id'); if (r4.error) throw r4.error; if (r4.data && r4.data.length) trashPut('cal', tc0); await spShare('event', S.edit, null, null); X.cal = X.cal.filter(function (x) { return x.id !== S.edit; }); }
       S.busy = false; closeSheet(); render(); toast('삭제했습니다' + (S.cashBack ? ' · 모아 둔 현금에 ' + S.cashBack + '을 되돌렸습니다' : '')); S.cashBack = '';
     } catch (er) { S.busy = false; btn.disabled = false; toast((er && er.message && /[가-힣]/.test(er.message)) ? er.message : '삭제하지 못했습니다'); }
   }
-  /* 고른 자산 · 고정비를 한꺼번에 다른 공간으로(2026-11-22): 공간을 고르면 ledgerSpace 를 바꿈(「나」를 고르면 비움). 물건은 장부를 만든 공간이면 함께 쓰는 사람에게도 보이게(spShare) */
+  /* 고른 자산 · 고정비를 한꺼번에 다른 공간으로(2026-11-22): 공간을 고르면 ledgerSpace 를 바꿈(「나」를 고르면 비움). 물건은 가계부를 만든 공간이면 함께 쓰는 사람에게도 보이게(spShare) */
   function moveSheet(kind) {
     var ids = Object.keys((kind === 'fixed' ? S.fxsel : S.asel) || {}); if (!ids.length) return;
     S.mvk = kind;
-    openSheet('<span class="grip"></span><div class="sh-h"><b>' + ids.length + '개를 어느 공간으로 옮깁니까?</b>' + XB + '</div><span class="sub">' + (kind === 'fixed' ? '옮긴 고정비는 그 공간의 지출로 셉니다(「나」 지출에서는 빠짐).' : '옮긴 자산은 그 공간의 물건으로 보입니다. 장부를 만든 공간이면 함께 쓰는 사람에게도 보입니다.') + '</span>'
+    openSheet('<span class="grip"></span><div class="sh-h"><b>' + ids.length + '개를 어느 공간으로 옮깁니까?</b>' + XB + '</div><span class="sub">' + (kind === 'fixed' ? '옮긴 고정비는 그 공간의 지출로 셉니다(「나」 지출에서는 빠짐).' : '옮긴 자산은 그 공간의 물건으로 보입니다. 가계부를 만든 공간이면 함께 쓰는 사람에게도 보입니다.') + '</span>'
       + spaces().filter(function (x) { return !x.all; }).map(function (x) { return '<button type="button" class="opt" data-mvto="' + esc(x.id) + '">' + avatar(x.kind, 36, x.id) + '<b style="flex:1">' + esc(x.name) + '</b><span aria-hidden="true">›</span></button>'; }).join(''));
   }
   async function moveTo(sid, btn) {
@@ -285,7 +285,7 @@
     var ids = [].map.call(document.querySelectorAll('input[data-share]'), function (x) { return x.checked ? x.getAttribute('data-share') : null; }).filter(Boolean);
     var r = await AS().rpc('book_share_set', { p_members: ids });
     if (r.error) { input.checked = !input.checked; return toast('바꾸지 못했습니다'); }
-    X.shares = Array.isArray(r.data) ? r.data : ids; toast(input.checked ? '내 장부를 보여 줍니다' : '내 장부를 보여 주지 않습니다');
+    X.shares = Array.isArray(r.data) ? r.data : ids; toast(input.checked ? '내 가계부를 보여 줍니다' : '내 가계부를 보여 주지 않습니다');
   }
   async function planStatus(st) {
     var p = X.proj.filter(function (x) { return x.id === S.edit; })[0]; if (!p) return;

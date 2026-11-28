@@ -163,7 +163,7 @@
   function spPick(attr, cur) { return '<div class="chips" role="group" aria-label="공간" style="flex-wrap:wrap;overflow:visible">' + spaces().map(function (x) { var on = x.id === cur; return '<button type="button" ' + attr + '="' + esc(x.id) + '"' + (on ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + esc((SP[x.kind] && SP[x.kind].name !== x.name ? SP[x.kind].name + ' · ' : '') + x.name) + '</button>'; }).join('') + '</div>'; }
   async function calMove(id, sid) { var m = Object.assign({}, X.calsp || {}); if (sid === (firstSp('me') || {}).id) delete m[id]; else m[id] = sid; await syncOp('prefs', 'ledger-calspace', { map: m }); X.calsp = m;
     var c = X.cal.filter(function (x) { return x.id === id; })[0]; await spShare('event', id, sid, c ? { t: c.title || '', d: c.day, at: c.at_time || null } : null); }
-  /* 공간 사람과 함께 보기(sql/1222 ds_space_share, 2026-11-20 대표 「ㅇㅋㅇㅋ」): 장부가 있는 공간으로 옮기면 사본 한 줄, 다른 곳으로 옮기면 지움. 표가 없으면 조용히 넘어감 */
+  /* 공간 사람과 함께 보기(sql/1222 ds_space_share, 2026-11-20 대표 「ㅇㅋㅇㅋ」): 가계부가 있는 공간으로 옮기면 사본 한 줄, 다른 곳으로 옮기면 지움. 표가 없으면 조용히 넘어감 */
   async function spShare(kind, ref, sid, data) {
     if (!X.spshOk) return;
     var sp = sid ? spById(sid) : null, pid = sp ? ledOf(sp) : null;
@@ -178,7 +178,7 @@
       }
     } catch (e) { toast('이 공간 사람에게 보이게 하지 못했습니다. 잠시 뒤 다시 옮겨 주시길 바랍니다'); }
   }
-  /* 생활비 인출 함께 보기(sql/1251, 2026-11-25 대표 「진행해」): 이용자가 인출 창에서 「함께 보기」를 고른 인출만 그 사업 공간 사람에게 날짜 · 금액 사본을 올림. 원본은 내 장부 그대로 */
+  /* 생활비 인출 함께 보기(sql/1251, 2026-11-25 대표 「진행해」): 이용자가 인출 창에서 「함께 보기」를 고른 인출만 그 사업 공간 사람에게 날짜 · 금액 사본을 올림. 원본은 내 가계부 그대로 */
   function drawShared(id) { return (X.spsh || []).some(function (r) { return r.owner_id === UID && r.kind === 'draw' && r.ref_id === String(id); }); }
   function drawOthers(ym) { return (X.spsh || []).filter(function (r) { return r.kind === 'draw' && r.profile_id === X.pid && r.owner_id !== UID && r.data && String(r.data.d || '').slice(0, 7) === (ym || YM); }).sort(function (a, b) { return a.data.d < b.data.d ? 1 : -1; }); }
   function drawMates() { return (X.bizMem || []).some(function (m) { return m.user_id && m.user_id !== UID; }) || ((X.profiles.filter(function (p) { return p.id === X.pid; })[0] || {}).user_id || UID) !== UID; }
@@ -196,7 +196,7 @@
   function planSpace(p) { var sp = spById(planSpaceId(p)); return sp ? sp.kind : 'me'; }
   function spName(id, k) { var sp = id ? spById(id) : null; return sp ? sp.name : SP[k] ? SP[k].name : ''; }
   function planItems(id) { return X.items.filter(function (i) { return i.proj_id === id; }); }
-  function planSpent(id) { return planItems(id).reduce(function (s, i) { return s + ((i.type === 'cost' && i.paid) || (i.type === 'task' && /^(book|biz):/.test(i.note || '')) ? +i.amount || 0 : 0); }, 0); }   /* 할 일도 「내 지출에도 기록하기」로 장부에 남긴 것은 지출로 셉니다(2026-11-20) */
+  function planSpent(id) { return planItems(id).reduce(function (s, i) { return s + ((i.type === 'cost' && i.paid) || (i.type === 'task' && /^(book|biz):/.test(i.note || '')) ? +i.amount || 0 : 0); }, 0); }   /* 할 일도 「내 지출에도 기록하기」로 가계부에 남긴 것은 지출로 셉니다(2026-11-20) */
   function plansOf(sp) { return X.proj.filter(function (p) { return p.status === 'on' && (sp === 'all' || (sp === S.sp && S.spid ? planSpaceId(p) === S.spid : planSpace(p) === sp)); }); }
   function envSpace() { return hasFam() ? 'fam' : 'me'; }
 

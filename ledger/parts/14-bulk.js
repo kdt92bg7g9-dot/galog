@@ -21,7 +21,7 @@
     L.push('- income(수입) category: ' + incPick().map(function (c) { return c[1]; }).join(' / ') + ' 중 하나');
     L.push('- give(주고받은 돈) type: ' + GTYPES.join(' / ') + ' 중 하나. event(경조사일 때만): ' + EKIND.map(function (k) { return k[1]; }).join(' / ') + '. direction: 내가 낸 돈이면 "보냄", 내가 받은 돈이면 "받음". person: 상대 이름 또는 모임 이름');
     L.push('- asset(보유 물건 · 자산) category: ' + ASSET_CATS.map(function (c) { return c[1]; }).join(' / ') + ' 중 하나. date: 구매일, price: 구매 가격');
-    if (!SLIM) L.push('- store(사업 장부) kind: 매출 / 원가 / 비용 중 하나. category: 그 안의 분류 이름(예: 카드 매출 · 재료비 · 임대료)');
+    if (!SLIM) L.push('- store(사업 가계부) kind: 매출 / 원가 / 비용 중 하나. category: 그 안의 분류 이름(예: 카드 매출 · 재료비 · 임대료)');
     L.push('');
     L.push('[규칙]');
     L.push('1. 자료에 실제로 있는 기록만 옮깁니다. 없는 값을 짐작해서 채우지 않습니다.');
@@ -75,7 +75,7 @@
       o.date = bkDate(r.date || r['날짜']); o.amount = bkNum(r.amount != null ? r.amount : r['금액']); o.memo = String(r.memo || r['메모'] || '').slice(0, 200);
       var kv = String(r.kind || r['구분'] || '').trim(); o.kind = /매출|revenue/.test(kv) ? 'revenue' : /원가|재료|cogs/.test(kv) ? 'cogs' : 'expense';
       o.catName = String(r.category || r['분류'] || '').trim().slice(0, 40) || ({ revenue: '매출', cogs: '재료비', expense: '운영비' })[o.kind];
-      if (!ACC.business) o.err = '사업 장부를 쓸 수 없는 계정'; else if (!X.pid) o.err = '사업장이 없음(먼저 사업장을 만드시길 바랍니다)'; else if (!o.date) o.err = '날짜'; else if (!o.amount || o.amount >= 1000000000000) o.err = '금액';
+      if (!ACC.business) o.err = '사업 가계부를 쓸 수 없는 계정'; else if (!X.pid) o.err = '사업장이 없음(먼저 사업장을 만드시길 바랍니다)'; else if (!o.date) o.err = '날짜'; else if (!o.amount || o.amount >= 1000000000000) o.err = '금액';
       if (!o.err) { var cat = X.cats.filter(function (c) { return !c.archived && c.kind === o.kind && c.name === o.catName; })[0]; o.dup = !!cat && X.biz.some(function (x) { return x.category_id === cat.id && x.entry_date === o.date && +x.amount === o.amount && (x.memo || '') === (o.memo || ''); }); }
       o.label = o.catName + (o.memo ? ' · ' + o.memo : '');
     }
@@ -96,7 +96,7 @@
   function bulkCheck() {
     var p = bulkParse(val('bkText')), out = $('bkOut'); if (!out) return;
     if (!p) { out.innerHTML = '<div class="note"><span>AI의 답에서 JSON을 찾지 못했습니다. 답 전체를 복사해 붙여 넣어 주시길 바랍니다.</span></div>'; return; }
-    if (SLIM && p.G) p.G.store = [];   /* 사업 매출 · 비용은 넣지 않음(장부 정리) */
+    if (SLIM && p.G) p.G.store = [];   /* 사업 매출 · 비용은 넣지 않음(가계부 정리) */
     BK.groups = p.G; var total = 0;
     var html = BKIND.filter(function (k) { return !SLIM || k[0] !== 'store'; }).map(function (k) {
       var rows = p.G[k[0]]; if (!rows.length) return '';

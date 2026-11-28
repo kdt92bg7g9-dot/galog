@@ -28,7 +28,7 @@
       var p = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '') || '/', S = window.DS_SERVICES || [];
       if (p === '/' || p === '/index.html') return 'home';
       if (p.indexOf('/community') === 0) return 'community';
-      if (p.indexOf('/ledger') === 0) return 'asset';                       /* 장부 화면(공통 머리줄 없이 열림) */
+      if (p.indexOf('/ledger') === 0) return 'asset';                       /* 가계부 화면(공통 머리줄 없이 열림) */
       if (p.indexOf('/baby') === 0 || p.indexOf('/care') === 0) return 'pet';   /* 돌봄 · 육아 · 고르기 화면 */
       for (var i = 0; i < S.length; i++) if (S[i].key !== 'home' && S[i].prefix && p.indexOf(S[i].prefix) === 0) return S[i].key;
       return 'platform';

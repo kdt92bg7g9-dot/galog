@@ -480,7 +480,7 @@ window.DS_PET_INTAKE = (function () {
       '<div class="field" style="margin-top:10px" data-ds-new="2026-11-26"><label>원재료 · 성분 <span style="font-weight:400;color:var(--ink-3);font-size:11px">— 이 사료로 남긴 모든 급여 기록의 알러지 분석 기준</span></label><textarea class="textarea" id="if-ing" rows="3" maxlength="3000" placeholder="성분표의 원재료를 쉼표로 붙여넣으시길 바랍니다" style="font-size:12.5px;line-height:1.6">' + esc((e && e.ingredients) || (pre && pre.ingredients) || '') + '</textarea><div class="tiny" id="if-ing-hit" style="margin-top:6px"></div></div>' +
       '<div class="field" style="margin-top:10px"><label>메모</label><input class="input" id="if-memo" value="' + (e ? esc(e.memo || '') : '') + '"></div>' +
       (nSame ? '<label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13px;cursor:pointer"><input type="checkbox" id="if-link" checked style="width:18px;height:18px;accent-color:var(--ink)">같은 이름의 급여 기록 ' + nSame + '개도 이 사료로 칼로리 계산</label>' : '') +
-      (!editId && window.PetChain ? PetChain.block('pet.food') : '') +   /* 2026-11-26 한 번에 등록: 사료 구입비 → 장부 · 다시 살 날 → 캘린더 */
+      (!editId && window.PetChain ? PetChain.block('pet.food') : '') +   /* 2026-11-26 한 번에 등록: 사료 구입비 → 가계부 · 다시 살 날 → 캘린더 */
       '<div class="tiny" style="margin-top:8px;color:var(--ink-3)">급여 기록의 이름을 사료명과 똑같이 쓰면 급여량(g)에 맞춰 칼로리를 자동으로 계산합니다. 사료 정보를 수정해도 지난 기록의 계산값은 그대로입니다.</div>' +
       '<div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn btn-line btn-sm" data-iact="close">취소</button><button class="btn btn-primary btn-sm" data-iact="f-save" data-v="' + (editId && e ? e.id : '') + '">저장</button></div>');
     setTimeout(ingHit, 30);
