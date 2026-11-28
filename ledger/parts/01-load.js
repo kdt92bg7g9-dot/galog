@@ -147,7 +147,7 @@
   var SLIM = true;
   /* 걷어낸 기능(2026-11-28 대표 「내 자산 · 할부 · 함께 모으기 · 목표 걷어내」): 화면 입구만 닫음 — 저장된 물건 · 할부 · 모으기 · 목표 기록과 서버 표는 그대로(OPERATING_RULES 18).
      이미 있는 할부의 회차 기록은 결제일에 지금처럼 남습니다(돈이 실제로 나가는 기록이라). OFFK 의 단추는 어느 목록에서도 그리지 않습니다. */
-  var OFF = { asset: true, inst: true, pool: true, goal: true };
+  var OFF = { asset: true, inst: true, pool: true, goal: true, year: true };   /* year: 우리 가족 올해 결산(2026-11-28 대표 「굳이 필요할까」) */
   var OFFK = ['data-newasset="1"', 'data-mgo="asset"', 'data-goalnew="1"', 'data-poolnew="1"', 'data-form="biz"'];
   function bizOn() { if (SLIM) return false; try { return spaces().some(function (x) { return x.kind === 'store'; }) || !!X.pid || (X.biz || []).length > 0; } catch (e) { return true; } }
   function sheetSpaceList() {

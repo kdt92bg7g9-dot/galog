@@ -1040,7 +1040,7 @@
         var cnt = {}; X.book.forEach(function (r) { if (r.kind === 'expense' && inYM(r.date)) cnt[r.date] = (cnt[r.date] || 0) + 1; });
         return CHART + GR.rank(mLabel(YM) + ' 분류별 지출', W(tot), ks.map(function (k, i) { return { n: CATN[k] || k, v: by[k], t: W(by[k]), c: CATC[i] || CATC[4], attrs: sdA }; }))
           + GR.heat(mLabel(YM) + ' 지출 기록 달력', YM, function (d) { return cnt[d] || 0; }, 'var(--sp)', function () { return sdA; })
-          + (window.GR ? GR.ins([{ i: 'spark', c: 'var(--s-me)', t: (+TODAY.slice(5, 7) <= 1 ? +TODAY.slice(0, 4) - 1 : +TODAY.slice(0, 4)) + ' 우리 가족 결산 — 한 해 기록을 한 장으로', attrs: 'data-goyear="' + (+TODAY.slice(5, 7) <= 1 ? +TODAY.slice(0, 4) - 1 : +TODAY.slice(0, 4)) + '" data-ds-new="2026-11-27"' }]) : '')
+          + (window.GR && !OFF.year ? GR.ins([{ i: 'spark', c: 'var(--s-me)', t: (+TODAY.slice(5, 7) <= 1 ? +TODAY.slice(0, 4) - 1 : +TODAY.slice(0, 4)) + ' 우리 가족 결산 — 한 해 기록을 한 장으로', attrs: 'data-goyear="' + (+TODAY.slice(5, 7) <= 1 ? +TODAY.slice(0, 4) - 1 : +TODAY.slice(0, 4)) + '" data-ds-new="2026-11-27"' }]) : '')
           + flowCard() + taxCard() + benefitCard()
           + '<div class="list rpl">' + ms.slice().reverse().map(function (m, i, arr) {
           var v1 = val1(m), v2 = l2 ? val2(m) : 0, pm = arr[i + 1], pv = pm ? val1(pm) : 0, df = pm && pv ? Math.round((v1 - pv) / pv * 100) : null;

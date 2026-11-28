@@ -1,3 +1,7 @@
+## v3.53.572 — Tidier screens (2026-11-28)
+
+- Removed the dashboard edit button and the yearly summary to keep screens simpler.
+
 ## v3.53.571 — Today, grouped (2026-11-28)
 
 - Today now shows the selected person’s to-dos, health notes and spending separately from shared plans, calendar and family.

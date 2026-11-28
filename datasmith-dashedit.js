@@ -42,7 +42,10 @@
   }
   function box() { return document.getElementById('view'); }
   var busy = false;
+  /* 대시보드 편집 걷어냄(2026-11-28 대표 「우리 가족 구성, 대시보드 편집은 지워 놔」): 단추 · 안내를 그리지 않고, 예전에 숨긴 카드도 다시 보이게(숨긴 채 되돌릴 길이 없지 않게). 저장값은 지우지 않음 */
+  var OFF = true;
   function apply() {
+    if (OFF) { ['gde-foot', 'gde-intro'].forEach(function (id) { var e = document.getElementById(id); if (e) e.remove(); }); [].forEach.call(document.querySelectorAll('[data-gde-hidden]'), function (e) { e.removeAttribute('data-gde-hidden'); e.style.display = ''; }); return; }
     if (busy) return; var b = box(); if (!b || !isDash()) { var w0 = document.getElementById('gde-foot'); if (w0) w0.remove(); return; }
     busy = true;
     try {
@@ -74,6 +77,7 @@
     } finally { busy = false; }
   }
   function intro(b) {
+    if (OFF) return;
     keys(); if (home()) return;   /* 홈은 처음 「누구를 돌보시나요?」(datasmith-homeprof.js)가 안내를 대신함 */
     if (ls(INTRO) || document.getElementById('gde-intro') || document.querySelector('.sheet-wrap:not([hidden]),#dsq-ed,#gde-ed')) return;
     var slot = b.querySelector('#ds-qa-slot'); if (!slot) return;

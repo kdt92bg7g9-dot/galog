@@ -6666,7 +6666,6 @@
  "홈 편집": "Edit home",
  "</b><button type=\"button\" class=\"gde-x\" data-gde-x=\"1\" aria-label=\"닫기\">✕</button></div>": "</b><button type=\"button\" class=\"gde-x\" data-gde-x=\"1\" aria-label=\"Close\">✕</button></div>",
  "살림을 함께 꾸리는 부부": "Couple running a household",
- "신혼부부 · 가계 · 일정": "Newlyweds · budget · schedule",
  "아이를 키우는 엄마 · 아빠": "Mom or dad raising a child",
  "예비 부모 포함 · 수유 · 성장": "Including parents-to-be · feeding · growth",
  "반려동물 보호자": "Pet guardian",
@@ -7375,5 +7374,6 @@
  "<div class=\"fam-crop\" id=\"fam-crop\" aria-label=\"끌어서 위치를 맞춥니다\"><img src=\"": "<div class=\"fam-crop\" id=\"fam-crop\" aria-label=\"Drag to adjust the position\"><img src=\"",
  "<label class=\"fam-cz\"><span>크기</span><input type=\"range\" min=\"1\" max=\"4\" step=\"0.01\" value=\"1\" data-fam-cz=\"1\" aria-label=\"사진 크기\"></label>": "<label class=\"fam-cz\"><span>Size</span><input type=\"range\" min=\"1\" max=\"4\" step=\"0.01\" value=\"1\" data-fam-cz=\"1\" aria-label=\"Photo size\"></label>",
  "<p class=\"note\" style=\"text-align:center\">사진을 끌어서 위치를, 막대로 크기를 맞춥니다.</p>": "<p class=\"note\" style=\"text-align:center\">Drag the photo to position it and use the slider to resize it.</p>",
- "\">다시 고르기</button><button type=\"button\" class=\"btn pri\" data-fam-crsave=\"1\" style=\"background:var(--u-ink,#1F1B16);color:var(--u-surf,#FBF8F2);border-color:transparent\">이대로 저장</button></div>": "\">Choose again</button><button type=\"button\" class=\"btn pri\" data-fam-crsave=\"1\" style=\"background:var(--u-ink,#1F1B16);color:var(--u-surf,#FBF8F2);border-color:transparent\">Save</button></div>"
+ "\">다시 고르기</button><button type=\"button\" class=\"btn pri\" data-fam-crsave=\"1\" style=\"background:var(--u-ink,#1F1B16);color:var(--u-surf,#FBF8F2);border-color:transparent\">이대로 저장</button></div>": "\">Choose again</button><button type=\"button\" class=\"btn pri\" data-fam-crsave=\"1\" style=\"background:var(--u-ink,#1F1B16);color:var(--u-surf,#FBF8F2);border-color:transparent\">Save</button></div>",
+ "부부 · 가계 · 일정": "Couple · budget · schedule"
 }
