@@ -1783,7 +1783,10 @@
      반려동물 · 육아 숫자는 그 화면이 이 기기에 남긴 하루 요약(DS_CROSS — 숫자만)에서 읽습니다. 저장하는 것은 없습니다. */
   function vGlance() {
     /* 고른 공간 기준(2026-11-29 대표 「나 · 리즈네 · 탄비네가 왜 다 같지 — 해당 가족에 속한 프로필에 엮인 것을」): 나 → 「나」로 넣은 일정 · 계획, 가족 → 그 가족 공간으로 넣은 것 + 그 가족에 넣은 프로필의 할 일. 전체 → 모두 */
-    var GSP = S.sp === 'me' ? { k: 'me', name: '나' } : (S.sp === 'fam' && curSpace() && !curSpace().all) ? { k: 'fam', id: curSpace().id, name: curSpace().name || '가족' } : null;
+    /* 2026-11-29 대표 「나 · 리즈네를 골라도 아래가 다 탄비네 — 나는 해당 없고 가족별로 따로」: 아래 묶음은 맨 위 가족 카드(ds.today.who · ds.h4.fam)에서 고른 가족을 따름 */
+    var HSP = (function () { try { var t = localStorage.getItem('ds.today.who') || '', k = /^ledger:/.test(t) ? t : (localStorage.getItem('ds.h4.fam') || ''); if (!/^ledger:/.test(k)) return null; var id = k.slice(7), L = spaces(); return L.filter(function (x) { return String(x.id) === id; })[0] || (id === 'me' ? L.filter(function (x) { return x.kind === 'me'; })[0] : null) || null; } catch (eH) { return null; } })();
+    var GSP = HSP ? (HSP.kind === 'me' ? { k: 'me', name: '나' } : { k: 'fam', id: HSP.id, name: HSP.name || '가족' }) : S.sp === 'me' ? { k: 'me', name: '나' } : (S.sp === 'fam' && curSpace() && !curSpace().all) ? { k: 'fam', id: curSpace().id, name: curSpace().name || '가족' } : null;
+    var MEO = !!(HSP && HSP.kind === 'me' && spaces().some(function (x) { return x.kind === 'fam' && !x.all; }));   /* 「나」를 골랐고 가족 공간이 있으면 가족 줄 · 이야기는 그 가족 칸 아래로(없으면 만들기 입구로 둠) */
     var FWL = GSP && GSP.k === 'fam' ? famWho(GSP.id) : null;
     var EVG = function () { var L = events(); return !GSP ? L : L.filter(function (e) { return GSP.k === 'me' ? (!e.sp || e.sp === 'me') : e.spid === GSP.id; }); };
     var cr = {}; try { cr = JSON.parse(localStorage.getItem('ds.cross.v1') || '{}') || {}; } catch (e) {}
@@ -1886,12 +1889,12 @@
     var famRow = '<button type="button" class="gl-frow" data-glw="fam" aria-expanded="' + (S.glOpen === 'fam') + '" style="--c:' + fw[3] + '"><span class="ic">' + (window.GR ? GR.icon('heart', 16) : '') + '</span><b>우리 가족 ' + esc(fw[4]) + '</b><small>' + esc(fw[5]) + '</small><span class="go" aria-hidden="true">' + (S.glOpen === 'fam' ? '⌃' : '›') + '</span></button>';
     var sec = function (t, sub) { return '<div class="gl-sec" data-no-fold="1"><b>' + esc(t) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div>'; };
     /* 가족을 고르면 「우리 가족」 줄 대신 그 가족의 가족 이야기를 바로(2026-11-29 대표 「가족 대시보드에서 우리 가족 · 가족 이야기 카드는 숨기고 이 화면을 바로」 — 「나」에서는 보이지 않음) */
-    var fsp = S.sp === 'fam' ? curSpace() : null, fhl = '';
+    var fsp = GSP && GSP.k === 'fam' ? (HSP && HSP.id === GSP.id ? HSP : spaces().filter(function (x) { return x.id === GSP.id; })[0] || null) : null, fhl = '';
     try { if (window.DS_FAMHALL && DS_FAMHALL.line) { if (fsp && !spClub(fsp)) fhl = DS_FAMHALL.line({ id: fsp.id, name: fsp.name || '우리 가족' }); else DS_FAMHALL.sp(null); } } catch (eL) { fhl = ''; }
     if (fhl && S.glOpen === 'fam') S.glOpen = '';
     var wg = sec(FW ? FW.name : GSP ? GSP.name : '전체', '오늘') + hero + stats
       + (fhl ? sec(GSP ? GSP.name + ' · 캘린더' : '캘린더', '') + calCard + panelOf(['cal']) + sec((fsp.name || '우리 가족') + ' 가족 이야기', '글 · 사진 · 기록') + fhl
-        : sec(GSP ? GSP.name + ' · 캘린더' : '우리 집 공통', GSP ? '' : '캘린더 · 가족') + calCard + famRow + panelOf(['cal', 'fam']));
+        : sec(GSP ? GSP.name + ' · 캘린더' : '우리 집 공통', GSP ? '' : '캘린더 · 가족') + calCard + (MEO ? '' : famRow) + panelOf(MEO ? ['cal'] : ['cal', 'fam']));   /* 「나」에는 가족 줄 · 가족 이야기 없음 */
     return head + LB(strip, '돌봄 대상') + ql + (FM && FM.easy() ? LB(FM.newsCard(), '가족 소식') : '') + wg   /* 프로필 칸이 맨 위 — 반려동물 · 육아 · 어르신 화면과 같은 순서(2026-11-28) */ + LB(yc, '한 해 돌아보기');
   }
   /* 이번 달 지출(2026-11-27): 「나」 가계부의 반려동물 · 육아 · 의료·건강 지출 합계와 이번 달 지출 전체. 누르면 가계부 대시보드 */
@@ -3736,6 +3739,12 @@
       + (it.type === 'cost' ? '<label class="ck"><input type="checkbox" id="fPaid"' + (it.paid ? ' checked' : '') + (/^(book|biz|inst):/.test(it.note || '') ? ' disabled' : '') + '> 결제 완료 (지출에 반영)</label>' : '<label class="ck"><input type="checkbox" id="fDone"' + (it.done ? ' checked' : '') + '> 완료</label>')
       /* 반대로 잇기(2026-11-20 대표 「내 지출에도 기록하기를 넣어줬음」): 계획의 할 일 · 지출을 내 가계부 지출로 한 번 남기고 서로 이어 둡니다 */
       + (/^(book|inst|biz):/.test(it.note || '') ? '<span class="sub">' + (/^biz:/.test(it.note || '') ? '공간 가계부의 지출과 이어진 항목입니다. 그 공간 가계부에서 고치거나 지울 수 있습니다.' : '내 지출과 이어진 항목입니다. 가계부의 그 지출을 고치거나 지우면 가계부에서 바뀝니다.') + '</span>'
+        /* 2026-11-29 대표 「수정 가능한 페이지 링크를 버튼으로」: 이어진 가계부 기록의 수정 창을 바로 엶(찾을 수 있을 때만) */
+        + (function () { var nt = String(it.note || ''), id = nt.slice(nt.indexOf(':') + 1);
+            if (/^book:/.test(nt) && X.book.some(function (r) { return r.id === id; })) return '<button type="button" class="btn ghost" data-ebook="' + esc(id) + '" style="width:100%">가계부에서 이 지출 수정 ›</button>';
+            if (/^inst:/.test(nt) && id) return '<button type="button" class="btn ghost" data-ipopen="' + esc(id) + '" style="width:100%">할부 기록 보기 · 수정 ›</button>';
+            if (/^biz:/.test(nt) && (X.biz || []).some(function (r) { return r.id === id; })) return '<button type="button" class="btn ghost" data-ebiz="' + esc(id) + '" style="width:100%">공간 가계부에서 이 지출 수정 ›</button>';
+            return ''; })()
         : +it.amount > 0 ? (function () {
             /* 2026-11-22 대표 「내 지출에도 말고 지출에도 기록하기 — 나 · 가족 · 사업 중에 고르게」: 처음 고른 곳은 이 계획의 공간 */
             var P0 = X.proj.filter(function (x) { return x.id === it.proj_id; })[0], dsp = P0 ? planSpaceId(P0) : '', L0 = spaces().filter(function (x) { return !x.all && !(SLIM && x.kind === 'store') && (x.kind === 'me' || ledOf(x)); });

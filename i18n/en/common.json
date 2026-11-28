@@ -7900,5 +7900,20 @@
  "태아 · 영유아 기록은 지금 이 기기에만 저장합니다.": "Pregnancy and baby records are currently saved only on this device.",
  "가록은 그 수고를 조금이라도 덜어 드리고 싶어 만들었습니다. <br>아이와 반려동물의 하루, 가계부의 흐름은 가록이 기억하고, <br>가족은 서로를 돌보는 일에 마음을 쓰실 수 있도록.": "Galog was made to lighten that load, even a little. <br>Galog remembers your child's and pet's days and the flow of your ledger, <br>so your family can put their hearts into caring for one another.",
  "임신 주차 · 수유 · 성장 기록": "Pregnancy week · feeding · growth records",
- " · 구성원\" style=\"--c:var(--u-acc,#A8432F)\"><i aria-hidden=\"true\">": " · Member\" style=\"--c:var(--u-acc,#A8432F)\"><i aria-hidden=\"true\">"
+ " · 구성원\" style=\"--c:var(--u-acc,#A8432F)\"><i aria-hidden=\"true\">": " · Member\" style=\"--c:var(--u-acc,#A8432F)\"><i aria-hidden=\"true\">",
+ "\" alt=\"\" decoding=\"async\"><button type=\"button\" aria-label=\"닫기\">✕</button>": "\" alt=\"\" decoding=\"async\"><button type=\"button\" aria-label=\"Close\">✕</button>",
+ "<div><b>정기 점검 안내</b><p>더 나은 서비스 제공을 위한 정기 점검 중입니다.<br>점검 중에는 이용 도중 화면이 느려질 수 있습니다.<br>양해해 주시길 바랍니다.</p><button type=\"button\">확인</button></div>": "<div><b>Scheduled maintenance</b><p>We are running scheduled maintenance to improve the service.<br>Screens may be slower than usual during this time.<br>Thank you for your patience.</p><button type=\"button\">OK</button></div>",
+ "[화면 멈춤] ": "[screen freeze] ",
+ "<span>화면이 잠시 멈춘 것 같습니다. 기록은 그대로 있습니다.</span><button type=\"button\" class=\"go\">다시 불러오기</button><button type=\"button\" class=\"x\" aria-label=\"닫기\">닫기</button>": "<span>The screen seems to have stopped responding. Your records are safe.</span><button type=\"button\" class=\"go\">Reload</button><button type=\"button\" class=\"x\" aria-label=\"Close\">Close</button>",
+ "그리기 되풀이": "redraw loop",
+ "오래 굳음": "long stall",
+ "눌러도 반응 없음": "no response to taps",
+ "오류 몰림": "error burst",
+ "[tabtiles] 되풀이 멈춤": "[tabtiles] loop stopped",
+ "<span>말로 기록</span></button>": "<span>Record by voice</span></button>",
+ "예: 산책 30분 · 사료 40g": "e.g. Walk 30 min · Food 40g",
+ "예: 분유 120ml · 기저귀 소변": "e.g. Formula 120ml · Diaper wet",
+ "예: 점심 12,000 · 산책 30분": "e.g. Lunch 12.00 · Walk 30 min",
+ "\" aria-label=\"한 줄로 기록\"><button type=\"submit\" class=\"gt-go\">기록</button></div>": "\" aria-label=\"Record in one line\"><button type=\"submit\" class=\"gt-go\">Record</button></div>",
+ "<button type=\"button\" class=\"gt-more\" data-gt=\"more\">종류 골라서 기록 ›</button></form>": "<button type=\"button\" class=\"gt-more\" data-gt=\"more\">Choose a type to record ›</button></form>"
 }

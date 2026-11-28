@@ -48,7 +48,7 @@
   var HEAD = '.sec-head,.gr-h,h2.sec,h3.sec';
   var KEEP = '.hero,.gr-hero,.all-total,.gl-wg,.fam-prof,.qhead,.quick,.gq-all,.gq-hide,.gde-intro,.dsdf-bar,#ds-qa-slot,[data-ds-qa],.ds-qa,.spbar,:empty';
   function isHead(e) { if (e.matches(HEAD)) return true; if (e.classList.contains('card') || e.querySelector('.card')) return false; return /^(DIV|B|H2|H3)$/.test(e.tagName) && e.getBoundingClientRect().height < 56 && !!txt(e) && txt(e).length < 40; }
-  function skip(e) { return (e.hasAttribute('data-no-fold') && tab() !== 'dash') || e.hasAttribute('data-no-tile') || e.classList.contains('ds-wg') || e.classList.contains('ds-tt') || e.classList.contains('gr-edit-wrap') || e.getAttribute('role') === 'alert' || e.tagName === 'P' || e.tagName === 'SCRIPT' || e.tagName === 'STYLE' || e.getBoundingClientRect().height < 2; }
+  function skip(e) { return (e.hasAttribute('data-no-fold') && tab() !== 'dash') || e.hasAttribute('data-no-tile') || e.hasAttribute('data-tt-left') || e.classList.contains('ds-wg') || e.classList.contains('ds-tt') || e.classList.contains('gr-edit-wrap') || e.getAttribute('role') === 'alert' || e.tagName === 'P' || e.tagName === 'SCRIPT' || e.tagName === 'STYLE' || e.getBoundingClientRect().height < 2; }
   var NUM = /^[−\-▲▼+]?\s?[₩$]?\s?\d[\d,.]*(?:\s?(?:kg|g|ml|%|분|건|개|회|명|일|시간|원|가지|곳|번|세|cm|℃))?(?:\s\d+\s?분)?$|^\d+\s?\/\s?\d+$|^\d+시간(?:\s\d+분)?$/;
   function title(e) {
     var t = e.getAttribute('data-fold-label') || ''; if (t) return t;
@@ -70,7 +70,15 @@
     for (var i = 0; i < els.length; i++) { var L = els[i].querySelectorAll('.sub,small,.note,.tiny,p,span'); for (var j = 0; j < L.length; j++) { if (L[j].children.length > 2) continue; var s = txt(L[j]); if (!s || s.length < 3 || s === v || s.indexOf(t) === 0 || /^[?？＋+›]$/.test(s) || NUM.test(s)) continue; return s.length > 26 ? s.slice(0, 25) + '…' : s; } }
     return '자세히 보기';
   }
-  function build() { try { build0(); } catch (e) { busy = false; try { console.warn('[tabtiles]', e); } catch (x) {} } }
+  /* 2026-11-29 대표 「먹통이야」: 칸으로 묶지 못한 카드(제목 없음)가 칸 아래에 남으면 「늦게 그려진 카드」로 보고 다시 묶기를 끝없이 되풀이해(0.04초마다)
+     통계 화면이 비고 단추가 먹지 않던 문제 — ① 묶고 남은 카드는 표시(data-tt-left)해 다음에 늦은 카드로 보지 않음 ② 2초 안에 6번 넘게 다시 묶으면 이 화면에서는 멈추고 카드를 모두 그대로 보임 ③ 어떤 길로 끝나도 busy 를 풂 */
+  var hist = [], stop = false;
+  function build() {
+    if (stop) return;
+    var now = Date.now(); hist = hist.filter(function (t) { return now - t < 2000; }); hist.push(now);
+    if (hist.length > 6) { stop = true; try { var R0 = root(), g0 = R0 && R0.querySelector(':scope > .ds-tt'); if (g0) { busy = true; apply(g0, '*'); busy = false; } console.warn('[tabtiles] 되풀이 멈춤'); } catch (x) {} return; }
+    try { build0(); } catch (e) { try { console.warn('[tabtiles]', e); } catch (x) {} } finally { busy = false; }
+  }
   function build0() {
     var R = root(), t = tab(); if (!R || !t || busy) return;
     var G0 = R.querySelector(':scope > .ds-tt');
@@ -105,6 +113,7 @@
     });
     G.forEach(function (x) { grid.appendChild(x.w); });
     atP.insertBefore(grid, atN ? atN.nextSibling : atP.firstChild);
+    [].forEach.call(R.children, function (e) { if (e !== grid && !skip(e)) e.setAttribute('data-tt-left', '1'); });   /* 묶지 않고 남은 카드 표시 — 늦은 카드로 다시 보지 않게 */
     apply(grid, ALL ? '*' : o);
     busy = false;
   }

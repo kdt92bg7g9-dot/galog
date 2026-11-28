@@ -179,6 +179,12 @@
       + (it.type === 'cost' ? '<label class="ck"><input type="checkbox" id="fPaid"' + (it.paid ? ' checked' : '') + (/^(book|biz|inst):/.test(it.note || '') ? ' disabled' : '') + '> 결제 완료 (지출에 반영)</label>' : '<label class="ck"><input type="checkbox" id="fDone"' + (it.done ? ' checked' : '') + '> 완료</label>')
       /* 반대로 잇기(2026-11-20 대표 「내 지출에도 기록하기를 넣어줬음」): 계획의 할 일 · 지출을 내 가계부 지출로 한 번 남기고 서로 이어 둡니다 */
       + (/^(book|inst|biz):/.test(it.note || '') ? '<span class="sub">' + (/^biz:/.test(it.note || '') ? '공간 가계부의 지출과 이어진 항목입니다. 그 공간 가계부에서 고치거나 지울 수 있습니다.' : '내 지출과 이어진 항목입니다. 가계부의 그 지출을 고치거나 지우면 가계부에서 바뀝니다.') + '</span>'
+        /* 2026-11-29 대표 「수정 가능한 페이지 링크를 버튼으로」: 이어진 가계부 기록의 수정 창을 바로 엶(찾을 수 있을 때만) */
+        + (function () { var nt = String(it.note || ''), id = nt.slice(nt.indexOf(':') + 1);
+            if (/^book:/.test(nt) && X.book.some(function (r) { return r.id === id; })) return '<button type="button" class="btn ghost" data-ebook="' + esc(id) + '" style="width:100%">가계부에서 이 지출 수정 ›</button>';
+            if (/^inst:/.test(nt) && id) return '<button type="button" class="btn ghost" data-ipopen="' + esc(id) + '" style="width:100%">할부 기록 보기 · 수정 ›</button>';
+            if (/^biz:/.test(nt) && (X.biz || []).some(function (r) { return r.id === id; })) return '<button type="button" class="btn ghost" data-ebiz="' + esc(id) + '" style="width:100%">공간 가계부에서 이 지출 수정 ›</button>';
+            return ''; })()
         : +it.amount > 0 ? (function () {
             /* 2026-11-22 대표 「내 지출에도 말고 지출에도 기록하기 — 나 · 가족 · 사업 중에 고르게」: 처음 고른 곳은 이 계획의 공간 */
             var P0 = X.proj.filter(function (x) { return x.id === it.proj_id; })[0], dsp = P0 ? planSpaceId(P0) : '', L0 = spaces().filter(function (x) { return !x.all && !(SLIM && x.kind === 'store') && (x.kind === 'me' || ledOf(x)); });

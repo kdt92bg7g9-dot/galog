@@ -115,15 +115,50 @@
   function shut() { var o = D.getElementById('gr-pick'); if (o) o.parentNode.removeChild(o); }
   function pick(btn) {
     if (D.getElementById('gr-pick')) return shut();
-    var V = window.DS_VOICE; if (!V || !V.can || !V.can() || !(D.getElementById('ds-qa') || window.DS_LOCAL_CMD)) return plus();
+    var V = window.DS_VOICE; if (!(D.getElementById('ds-qa') || window.DS_LOCAL_CMD)) return plus();
+    var canV = !!(V && V.can && V.can());
     var r = btn.getBoundingClientRect(), o = D.createElement('div'); o.id = 'gr-pick';
     o.innerHTML = '<div class="gr-pk" role="menu" aria-label="기록하기" style="bottom:' + Math.round(innerHeight - r.top + 10) + 'px">'
       + '<button type="button" role="menuitem" data-k="type">' + PEN + '<span>직접 기록</span></button>'
-      + '<button type="button" role="menuitem" data-k="voice">' + MIC + '<span>말로 기록</span></button></div>';
-    o.style.cursor = 'pointer'; o.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-k]'); shut(); if (!b) return; if (b.getAttribute('data-k') === 'voice') { try { V.start(); } catch (x) {} } else plus(); });
+      + (canV ? '<button type="button" role="menuitem" data-k="voice">' + MIC + '<span>말로 기록</span></button>' : '') + '</div>';
+    o.style.cursor = 'pointer'; o.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-k]'); shut(); if (!b) return; if (b.getAttribute('data-k') === 'voice') { try { V.start(); } catch (x) {} } else typeBox(); });
     D.body.appendChild(o);
   }
-  D.addEventListener('keydown', function (e) { if (e.key === 'Escape') shut(); });
+  /* 「직접 기록」 = 검색창 하나(2026-11-29 대표 「말로 기록은 단순한데 이건 왜 복잡 — 검색창으로 대체」): 적은 한 줄을 말로 기록과 같은 길로 읽고
+     「다음과 같이 읽었습니다 → 등록」으로 확인(저장은 이용자). 예전 고르기 목록(지출 · 수입 · 주고받은 돈 · AI · 계획)은 아래 작은 줄 「종류 골라서 기록」으로 그대로 */
+  function typeRun(t) {
+    if (window.DS_VOICE && DS_VOICE.run) return DS_VOICE.run(t);
+    var inp = D.getElementById('ds-qa-in'), form = D.getElementById('ds-qa');
+    if (inp && form) { inp.value = t; try { inp.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {} try { if (form.requestSubmit) form.requestSubmit(); else form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true })); } catch (e) {} return; }
+    if (window.DS_LOCAL_CMD) { try { if (window.DS_LOCAL_CMD(t, false)) return; } catch (e) {} }
+    plus();
+  }
+  function typeShut() { var o = D.getElementById('gr-type'); if (o) o.parentNode.removeChild(o); }
+  function typeBox() {
+    typeShut(); typeCss();
+    var EX = SVC === 'pet' ? '예: 산책 30분 · 사료 40g' : SVC === 'baby' ? '예: 분유 120ml · 기저귀 소변' : '예: 점심 12,000 · 산책 30분';
+    var o = D.createElement('div'); o.id = 'gr-type'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', '직접 기록');
+    o.innerHTML = '<form class="gt-sh" autocomplete="off"><div class="gt-row"><span class="gt-ic" aria-hidden="true">' + PEN + '</span><input id="gr-type-in" type="text" enterkeyhint="done" maxlength="200" placeholder="' + EX + '" aria-label="한 줄로 기록"><button type="submit" class="gt-go">기록</button></div>'
+      + '<button type="button" class="gt-more" data-gt="more">종류 골라서 기록 ›</button></form>';
+    o.addEventListener('click', function (e) { if (e.target === o) return typeShut(); var m = e.target.closest && e.target.closest('[data-gt=more]'); if (m) { typeShut(); plus(); } });
+    o.querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); var v = String(D.getElementById('gr-type-in').value || '').trim(); if (!v) { D.getElementById('gr-type-in').focus(); return; } typeShut(); typeRun(v); });
+    D.body.appendChild(o);
+    try { D.getElementById('gr-type-in').focus(); } catch (e) {}
+  }
+  function typeCss() {
+    if (D.getElementById('gr-type-css')) return;
+    var st = D.createElement('style'); st.id = 'gr-type-css';
+    st.textContent = '#gr-type{position:fixed;inset:0;z-index:9990;background:rgba(31,27,22,.32);display:flex;align-items:flex-end;justify-content:center}'
+      + '#gr-type .gt-sh{width:100%;max-width:560px;box-sizing:border-box;background:var(--u-surf,#FBF8F2);border-radius:24px 24px 0 0;padding:18px 16px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;animation:grTypeUp .22s cubic-bezier(.2,.7,.2,1)}'
+      + '#gr-type .gt-row{display:flex;align-items:center;gap:8px;min-height:56px;padding:0 6px 0 14px;border-radius:999px;background:var(--u-bg,#F3EEE3);border:1.5px solid var(--u-hair2,rgba(31,27,22,.16))}'
+      + '#gr-type .gt-row:focus-within{border-color:var(--u-acc,#A8432F)}#gr-type .gt-ic{color:var(--u-mid,#6B6359);display:flex;flex:none}'
+      + '#gr-type input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:16.5px;color:var(--u-ink,#1F1B16);outline:none;padding:0}'
+      + '#gr-type .gt-go{flex:none;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--u-acc,#A8432F);color:var(--u-on,#fff);font:inherit;font-size:15px;font-weight:800;cursor:pointer}'
+      + '#gr-type .gt-more{align-self:center;border:0;background:transparent;font:inherit;font-size:13.5px;color:var(--u-mid,#6B6359);min-height:40px;padding:0 12px;cursor:pointer}'
+      + '@keyframes grTypeUp{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}@media (prefers-reduced-motion:reduce){#gr-type .gt-sh{animation:none}}';
+    D.head.appendChild(st);
+  }
+  D.addEventListener('keydown', function (e) { if (e.key === 'Escape') { shut(); typeShut(); } });
   function put() {
     var bar = D.querySelector('nav#tabs.tabs:not([hidden]), #ds-tabs.ds-tabs:not([hidden])'); if (!bar) return;
     var btns = [].filter.call(bar.querySelectorAll(':scope > button:not(.gr-plus)'), function (b) { return b.getClientRects().length; }); if (btns.length < 2) return;   /* 감춘 단추(반려동물 「입력」)는 세지 않음 */

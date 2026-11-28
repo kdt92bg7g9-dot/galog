@@ -1,3 +1,10 @@
+## v3.54.33 — Faster and steadier (2026-11-29)
+
+- Family story photos load faster. “+ → Type it” is now a single search box.
+- Picking “Me” no longer shows family stories; each family's story sits under its own card.
+- Fixed the Stats tab freezing. If a screen seems stuck, a “Reload” notice appears.
+- Scheduled maintenance runs early every other morning, with a short notice during that time.
+
 ## v3.54.32 — Old Everwalk information deleted (2026-11-29)
 
 - Information stored in Everwalk, which is no longer offered, has been deleted and its line removed from the Privacy Policy.

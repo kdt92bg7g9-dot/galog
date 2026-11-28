@@ -1513,7 +1513,7 @@ def famhall(pg):
     pg.evaluate("() => document.querySelector('[data-fh-pdel]').click()"); pg.wait_for_timeout(300)
     ok(S, '한 번 눌러서는 안 지움', pg.evaluate("() => window.__FAM.FP().length === 1"))
     pg.evaluate("() => document.querySelector('[data-fh-pdel]').click()"); pg.wait_for_timeout(900)
-    ok(S, '두 번 → 글 지움 · 사진 저장소에서도 지움', pg.evaluate("() => window.__FAM.FP().length === 0 && (window.__RM || []).length === 1"))
+    ok(S, '두 번 → 글 지움 · 사진 저장소에서도 지움', pg.evaluate("() => window.__FAM.FP().length === 0 && (function (R) { var f = R.filter(function (x) { return !/\\.t\\.jpg$/.test(x); }); return f.length === 1 && R.length <= 2 && R.every(function (x) { return x === f[0] || x === f[0].replace(/\\.jpg$/, '.t.jpg'); }); })(window.__RM || [])"))   # 사진 + 작은 사진(2026-11-29 속도)
     # 기록 불러오기: 반려동물 오늘 기록 → 카드
     pg.evaluate("() => document.querySelector('[data-fh-write=pick]').click()"); pg.wait_for_timeout(300)
     ok(S, '기록 불러오기 · 반려동물 · 아이 · 가계부(어르신 없음 — 2026-11-28 종료)', pg.evaluate("() => { var t = document.getElementById('fh').textContent; return /\\(예시\\) 콩이/.test(t) && /\\(예시\\) 하늘/.test(t) && !/\\(예시\\) 어머니/.test(t) && /지출/.test(t); }"), pg.evaluate("() => document.getElementById('fh').textContent.slice(0, 300)"))

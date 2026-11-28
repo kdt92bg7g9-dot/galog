@@ -2897,5 +2897,11 @@
  "임신 주차 · 수유 · 성장 기록": "Pregnancy week · feeding · growth records",
  "<b class=\"fw-t\">프로필</b><span class=\"sub fw-s\">이 가족에 보일 프로필을 누르면 들어가고, 다시 누르면 빠집니다. 기록은 바뀌지 않습니다.</span>": "<b class=\"fw-t\">Profiles</b><span class=\"sub fw-s\">Tap a profile to add it to this family; tap again to remove it. Records are not changed.</span>",
  "<span class=\"sub fw-s\">구성원을 누르면 권한(함께 기록 · 보기 전용)을 바꿀 수 있습니다.</span>": "<span class=\"sub fw-s\">Tap a member to change their permission (record together · view only).</span>",
- "<span class=\"sub fw-s\">아직 함께 쓰는 구성원이 없습니다.</span>": "<span class=\"sub fw-s\">No shared members yet.</span>"
+ "<span class=\"sub fw-s\">아직 함께 쓰는 구성원이 없습니다.</span>": "<span class=\"sub fw-s\">No shared members yet.</span>",
+ "\" style=\"width:100%\">가계부에서 이 지출 고치기 ›</button>": "\" style=\"width:100%\">Edit this expense in the budget ›</button>",
+ "\" style=\"width:100%\">할부 기록 보기 · 고치기 ›</button>": "\" style=\"width:100%\">View or edit the installment ›</button>",
+ "\" style=\"width:100%\">공간 가계부에서 이 지출 고치기 ›</button>": "\" style=\"width:100%\">Edit this expense in the shared budget ›</button>",
+ "\" style=\"width:100%\">가계부에서 이 지출 수정 ›</button>": "\" style=\"width:100%\">Edit this expense in the budget ›</button>",
+ "\" style=\"width:100%\">할부 기록 보기 · 수정 ›</button>": "\" style=\"width:100%\">View or edit the installment ›</button>",
+ "\" style=\"width:100%\">공간 가계부에서 이 지출 수정 ›</button>": "\" style=\"width:100%\">Edit this expense in the shared budget ›</button>"
 }
