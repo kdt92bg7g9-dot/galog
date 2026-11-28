@@ -1400,7 +1400,7 @@ def care_first(pg):
     ok(S, '홈에 서비스 네 칸 없음(2026-11-28 대표 「저 메뉴 지우자」)', pg.evaluate("() => !document.querySelector('.gl-svc')"))
     glw(pg, 'cost')
     ok(S, '살림 · 이번 달 지출 카드', pg.evaluate("() => /이번 달 지출/.test((document.querySelector('.gl-cost') || {}).textContent || '')"))
-    ok(S, '화면 글에 「장부」 서비스 이름 없음', pg.evaluate("() => !/(^|[^업임조기])장부/.test(document.getElementById('view').innerText.replace(/사업 장부|모임 장부|경조사 장부|수기 장부/g, ''))"))
+    ok(S, '화면 글에 「살림」 서비스 이름 없음(2026-11-28 다시 「장부」)', pg.evaluate("() => !/살림(?!살이)/.test(document.getElementById('view').innerText)"))
     pg.evaluate("() => { var b = document.getElementById('svBtn') || document.querySelector('.logo'); b && b.click(); }"); pg.wait_for_timeout(500)
     ok(S, '서비스 바꾸기 창 「오늘」', pg.evaluate("() => /오늘/.test((document.querySelector('#sheet .gsw-glance') || {}).textContent || '')"))
     pg.evaluate("() => { try { closeSheet(); } catch (e) {} }")
@@ -1435,7 +1435,7 @@ def homeprof(pg):
     pg.goto('https://galog.kr/ledger/?go=glance', wait_until='commit'); pg.wait_for_timeout(5500); clean(pg)
     ok(S, '처음 「오늘」에 가족 구성 질문이 저절로 뜨지 않음(2026-11-28 대표)', pg.evaluate("() => !document.querySelector('#gde-ed.hp-ed')"))
     pg.evaluate("() => DS_HOMEPROF.ask(false)"); pg.wait_for_timeout(500)
-    ok(S, '내 계정에서 열면 누구를 돌보시나요?', pg.evaluate("() => !!document.querySelector('#gde-ed.hp-ed') && document.querySelectorAll('.hp-op').length === 5"))
+    ok(S, '내 계정에서 열면 누구를 돌보시나요?', pg.evaluate("() => !!document.querySelector('#gde-ed.hp-ed') && document.querySelectorAll('.hp-op').length === 4"))
     pg.evaluate("() => { document.querySelector('[data-hp-r=couple]').click(); document.querySelector('[data-hp-r=pet]').click(); }"); pg.wait_for_timeout(200)
     pg.evaluate("() => document.querySelector('[data-hp-save]').click()"); pg.wait_for_timeout(1500)
     ok(S, '신혼부부 + 반려동물 → 서비스 네 칸은 그대로', pg.evaluate("() => !document.querySelector('.gl-svc') && !document.querySelector('.gl-svc-lo')"))
@@ -1545,29 +1545,7 @@ def famhall(pg):
 def conds(pg):
     # 지병과 기록(2026-11-27 대표 「부모님 지병 · 반려동물 · 육아도 같은 로직」)
     S = 'conds'
-    pg.goto('https://galog.kr/senior/', wait_until='commit'); pg.wait_for_timeout(1000)
-    pg.evaluate("""() => new Promise(function (ok) { var D = 864e5, n = Date.now(), ev = [];
-      for (var i = 10; i < 34; i += 2) ev.push({ id: 'b' + i, p: 'p1', type: 'bp', t: n - i * D, sys: 124, dia: 80 });
-      for (var j = 1; j < 6; j++) ev.push({ id: 'r' + j, p: 'p1', type: 'bp', t: n - j * D + 3600e3, sys: 142, dia: 88 });
-      var st = { ppl: [{ id: 'p1', name: '(예시) 어머니', meds: [], conds: [] }], cur: 'p1', ev: ev };
-      var r = indexedDB.open('galog-senior', 1); r.onupgradeneeded = function () { r.result.createObjectStore('kv'); }; r.onsuccess = function () { var tx = r.result.transaction('kv', 'readwrite'); tx.objectStore('kv').put(st, 'state:u-demo'); tx.oncomplete = function () { ok(); }; }; })""")
-    pg.goto('https://galog.kr/senior/', wait_until='commit'); pg.wait_for_timeout(4000); clean(pg)
-    pg.evaluate("() => document.querySelector('#tabs [data-tab=\"report\"]').click()"); pg.wait_for_timeout(400)
-    ok(S, '부모님 · 지병 없으면 등록 권함', pg.evaluate("() => !!document.querySelector('.dc-empty')"))
-    pg.evaluate("() => document.querySelector('.dc-empty').click()"); pg.wait_for_timeout(300)
-    pg.evaluate("() => document.querySelector('[data-pcond]').click()"); pg.wait_for_timeout(300)
-    ok(S, '지병 고르기 창 · 묶음 여러 개', pg.evaluate("() => document.querySelectorAll('#dc-pick .dc-g').length >= 10 && document.querySelectorAll('#dc-pick [data-dc]').length >= 100"))
-    pg.fill('#dcQ', '고혈'); pg.wait_for_timeout(200)
-    ok(S, '찾기', pg.evaluate("() => [].map.call(document.querySelectorAll('#dc-pick [data-dc]'), b => b.textContent).indexOf('고혈압') >= 0 && document.querySelectorAll('#dc-pick [data-dc]').length <= 3"))
-    pg.evaluate("() => document.querySelector('#dc-pick [data-dc=\"고혈압\"]').click()")
-    pg.fill('#dcQ', '(예시) 손목 통증'); pg.evaluate("() => document.querySelector('[data-dc-add]').click()"); pg.wait_for_timeout(200)
-    pg.evaluate("() => document.querySelector('[data-dc-save]').click()"); pg.wait_for_timeout(300)
-    ok(S, '프로필에 지병 두 개', pg.evaluate("() => document.querySelectorAll('#pConds span').length === 2"))
-    pg.evaluate("() => document.querySelector('[data-psave]').click()"); pg.wait_for_timeout(600)
-    pg.evaluate("() => document.querySelector('#tabs [data-tab=\"report\"]').click()"); pg.wait_for_timeout(500)
-    ok(S, '통계 · 지병과 기록 · 혈압 흐름 참고', pg.evaluate("() => { var c = document.querySelector('.dc-rep'); return !!c && /고혈압/.test(c.textContent) && /수축기 혈압 평균이 평소/.test(c.textContent) && /손목 통증/.test(c.textContent); }"), pg.evaluate("() => (document.querySelector('.dc-rep') || {}).textContent || 'none'"))
-    pg.screenshot(path='/tmp/conds_senior.png', full_page=True)
-    ok(S, '지병 분석 신호(기기 안 알림)', pg.evaluate("() => DS_SIGNALS.collect('senior').some(x => /수축기/.test(x.title))"))
+    # 어르신(부모님) 부분은 2026-11-28 종료로 뺌
     # 반려동물
     pg.goto('https://galog.kr/pet/', wait_until='commit'); pg.wait_for_timeout(4500); clean(pg)
     r = pg.evaluate("""() => { try { var D = 864e5, n = Date.now(); S.pet.conditions = ['만성 신장병']; S.waters = []; for (var i = 8; i < 37; i++) S.waters.push({ id: 'w' + i, ts: new Date(n - i * D).toISOString(), ml: 200 }); for (var j = 0; j < 7; j++) S.waters.push({ id: 'x' + j, ts: new Date(n - j * D - 3600e3).toISOString(), ml: 320 });
@@ -1655,7 +1633,7 @@ def voice(pg):
     pg.goto('https://galog.kr/baby/', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
     if pg.evaluate("!!document.querySelector('[data-newkid=baby]')"):
         pg.click('[data-newkid=baby]'); pg.wait_for_timeout(300); pg.fill('#fName', '(예시) 콩이'); pg.fill('#fBirth', '2026-08-01'); pg.click('[data-savekid]'); pg.wait_for_timeout(900)
-    for url, t in [('https://galog.kr/baby/', '분유 120 먹였어'), ('https://galog.kr/baby/', '기저귀 대변'), ('https://galog.kr/senior/', '혈압 130/85'), ('https://galog.kr/senior/', '아침 약 드셨어')]:
+    for url, t in [('https://galog.kr/baby/', '분유 120 먹였어'), ('https://galog.kr/baby/', '기저귀 대변')]:
         pg.goto(url, wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
         pg.evaluate("t => DS_VOICE.run(t)", t); pg.wait_for_timeout(5000)
         r = pg.evaluate("() => { var o = document.querySelector('.dsv-ov'); var r = o ? o.textContent.replace(/\\s+/g, ' ').slice(0, 200) : ('창 없음 · ' + ((document.getElementById('ds-qa-msg') || {}).textContent || '')); return r; }")
@@ -1684,15 +1662,7 @@ def lastval(pg):
     r = pg.evaluate("() => ({ cat: document.getElementById('fCat').value, amt: document.getElementById('fAmt').value, memo: document.getElementById('fMemo').value })")
     ok(S, '살림 지출 창: 분류 그림 단추도 같은 것으로', pg.evaluate("c => { var s = document.getElementById('fCat'); var t = s.options[s.selectedIndex].textContent.trim(); var on = [...document.querySelectorAll('#sheet .on, #sheet [aria-pressed=true]')].map(x => x.textContent.trim()); return on.some(x => x.indexOf(t) >= 0) || !document.querySelector('#sheet .fld select + *'); }", cat0))
     ok(S, '살림 지출 창: 분류는 최근 값 · 금액 · 메모는 비움', r['cat'] == cat0 and not r['amt'] and not r['memo'], str(r) + ' / ' + str(cat0))
-    pg.goto('https://galog.kr/senior/', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
-    if pg.evaluate("!!document.querySelector('#view [data-newp]')"):
-        pg.click('#view [data-newp]'); pg.wait_for_timeout(300); pg.fill('#pName', '(예시) 어머니'); pg.click('[data-psave]'); pg.wait_for_timeout(800)
-    op = "() => { var b = document.querySelector('[data-q=bp]'); if (!b) { b = document.createElement('button'); b.setAttribute('data-q', 'bp'); document.body.appendChild(b); } b.click(); }"
-    pg.evaluate(op); pg.wait_for_timeout(800)
-    pg.fill('#fSys', '131'); pg.fill('#fDia', '86'); pg.evaluate("() => { var b = [...document.querySelectorAll('#sheet button')].filter(x => /^저장$/.test(x.textContent.trim()))[0]; b.click(); }"); pg.wait_for_timeout(900)
-    pg.evaluate(op); pg.wait_for_timeout(1300)
-    r = pg.evaluate("() => ({ v: document.getElementById('fSys').value, ph: document.getElementById('fSys').placeholder })")
-    ok(S, '부모님 혈압: 값은 비우고 흐린 「최근 131」', not r['v'] and '최근 131' in r['ph'], str(r))
+    # 어르신(부모님) 혈압 부분은 2026-11-28 종료로 뺌
 
 def qacard(pg):
     # 한 줄 기록 카드 안에 엉뚱한 단추가 없는지(2026-11-27 대표 지적 — 입력 칸 옆 빈 「?」 단추)
