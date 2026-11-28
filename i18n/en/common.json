@@ -7915,5 +7915,8 @@
  "예: 분유 120ml · 기저귀 소변": "e.g. Formula 120ml · Diaper wet",
  "예: 점심 12,000 · 산책 30분": "e.g. Lunch 12.00 · Walk 30 min",
  "\" aria-label=\"한 줄로 기록\"><button type=\"submit\" class=\"gt-go\">기록</button></div>": "\" aria-label=\"Record in one line\"><button type=\"submit\" class=\"gt-go\">Record</button></div>",
- "<button type=\"button\" class=\"gt-more\" data-gt=\"more\">종류 골라서 기록 ›</button></form>": "<button type=\"button\" class=\"gt-more\" data-gt=\"more\">Choose a type to record ›</button></form>"
+ "<button type=\"button\" class=\"gt-more\" data-gt=\"more\">종류 골라서 기록 ›</button></form>": "<button type=\"button\" class=\"gt-more\" data-gt=\"more\">Choose a type to record ›</button></form>",
+ "다이어리 「태아 · 영유아」 기록(예전 이름 육아 기록)을 원하는 분만 따로 동의하고 계정에 저장해 여러 기기 · 가족과 함께 쓸 수 있습니다(2026년 12월 20일부터, 선택). 동의하지 않으면 지금처럼 이 기기에만 저장됩니다": "Pregnancy and baby records in the Diary (formerly childcare records) can be saved to your account with separate consent so several devices and family can use them together (from December 20, 2026, optional). Without consent they stay on this device only, as now",
+ "서비스 이름은 가계부 · 다이어리(반려동물 · 태아 · 영유아)입니다. 가계부의 내 자산 · 할부 새로 만들기 · 결제 수단 · 나눠 갚기 · 목표 · 함께 모으기 · 모임 · 사업 공간은 2026년 11월 28일부터 새로 제공하지 않으며, 이미 적어 둔 기록은 지우지 않고 보관합니다": "The services are the Ledger and the Diary (pets · pregnancy and infants). From November 28, 2026 the Ledger no longer offers My assets, new installment plans, payment methods, split repayment, goals, group saving, club spaces or business spaces. Records already entered are kept, not deleted",
+ "무료 제공 기간에는 기능을 추가 · 변경 · 종료할 수 있고 화면이나 알림으로 안내합니다. 요금과 개인정보에 관한 변경은 30일 전에 알리고 다시 동의를 받습니다": "During the free period, features may be added, changed or ended, and we tell you on screen or by notification. Changes to fees and personal information are announced 30 days ahead and need your consent again"
 }
