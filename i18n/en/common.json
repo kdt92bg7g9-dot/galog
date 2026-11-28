@@ -8161,5 +8161,6 @@
  "\" id=\"fam-crop\" aria-label=\"끌어서 위치를 맞춥니다\"><img src=\"": "\" id=\"fam-crop\" aria-label=\"Drag to set the position\"><img src=\"",
  "<label class=\"btn ghost\" style=\"display:grid;place-items:center;cursor:pointer\">다시 고르기<input type=\"file\" accept=\"image/*\" data-fam-mein=\"1\" hidden></label>": "<label class=\"btn ghost\" style=\"display:grid;place-items:center;cursor:pointer\">Choose again<input type=\"file\" accept=\"image/*\" data-fam-mein=\"1\" hidden></label>",
  "\">다시 고르기</button>": "\">Choose again</button>",
- "<button type=\"button\" class=\"btn pri\" data-fam-crsave=\"1\" style=\"background:var(--u-ink,#1F1B16);color:var(--u-surf,#FBF8F2);border-color:transparent\">이대로 저장</button></div>": "<button type=\"button\" class=\"btn pri\" data-fam-crsave=\"1\" style=\"background:var(--u-ink,#1F1B16);color:var(--u-surf,#FBF8F2);border-color:transparent\">Save as shown</button></div>"
+ "<button type=\"button\" class=\"btn pri\" data-fam-crsave=\"1\" style=\"background:var(--u-ink,#1F1B16);color:var(--u-surf,#FBF8F2);border-color:transparent\">이대로 저장</button></div>": "<button type=\"button\" class=\"btn pri\" data-fam-crsave=\"1\" style=\"background:var(--u-ink,#1F1B16);color:var(--u-surf,#FBF8F2);border-color:transparent\">Save as shown</button></div>",
+ "이 가족 이야기에서는 그 권한이 꺼져 있습니다. 만든 분께 문의하시길 바랍니다.": "That permission is turned off for you in this Family Story. Please ask the person who created it."
 }

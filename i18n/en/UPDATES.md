@@ -1,3 +1,7 @@
+## v3.54.50 — New member permissions sheet (2026-11-29)
+
+- The member permissions sheet now shows View · Add · Edit · Delete. Switching each one separately opens once setup is finished.
+
 ## v3.54.49 — Adjust your profile photo (2026-11-29)
 
 - After choosing your profile photo, you can set its position and size before using it. Drag the photo to position it and use the slider to resize.

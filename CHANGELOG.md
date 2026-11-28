@@ -1,3 +1,9 @@
+## v3.54.50 (2026-11-29, 대표 「구성원은 권한 세분화 — 기록 입력 · 수정 · 삭제 · 보기, 가족 이야기 보기 · 작성 · 수정 · 삭제」)
+- sql/1270-member-perms(+rollback, **운영 실행 전 — 대표 「실행해」 뒤**): biz_clean_perms(entry_add/edit/del 'no') · biz_can(새 mode update, 세부 막기) · biz_entries_upd 정책(수정 = update 권한) · ds_fam_members.perms · _ds_fam_perm · _ds_fam_active(보기 꺼진 구성원 제외) · 작성 막는 trigger · post_edit/post_del/comment_del 권한 확인 · ds_fam_perms · ds_fam_perm_set.
+- ledger/parts/04-view.js: 권한 창을 칸(보기 · 입력 · 수정 · 삭제 + 가족 이야기 보기 · 작성 · 수정 · 삭제)으로. `PERM4 = false` 인 동안은 입력 · 수정 · 삭제가 함께 켜지고 꺼짐(예전 두 단계와 같은 저장) — SQL 실행 뒤 true 로. 01-load: 가계부 구성원이 아닌 가족 구성원도 권한 창(PERM4 뒤). famhall: NO_PERM 안내.
+- 처리방침 12/16판 이력 한 줄 · policy-map.
+- 남은 것: PERM4 켜기, 구성원 쪽 화면에서 꺼진 권한의 단추 감추기(지금은 서버가 막고 안내만), qa-crud 단계.
+
 ## v3.54.49 (2026-11-29, 대표 「프사는 사진 규격이랑 크기 맞출 수 있게」)
 - datasmith-family.js: 내 프로필 「사진 고르기」가 가운데를 저절로 자르던 것을 「내 사진 맞추기」(가족 프로필 사진과 같은 창 — 끌어서 위치 · 막대로 크기, 둥근 칸)로 바꿈. 「이대로 저장」 → 내 프로필 창으로 돌아가고, 실제 저장은 예전처럼 「저장」을 누를 때. 저장 크기 320×320 그대로(서버로 보내는 것 · 저장 위치 변화 없음). qa-crud me_share 에 3단계 더함.
 ## v3.54.48 (2026-11-29, 대표 「프사 바꾸고 싶은데 얘네들은 수정 버튼이 안 눌려」 · 「실행해」)

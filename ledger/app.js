@@ -285,10 +285,11 @@
       /* 사람마다 권한(함께 기록 · 보기 전용 — 04-view famLv · sheetFamPerm): 이 가족 가계부를 만든 사람이 지금 그 공간을 보고 있을 때는 구성원을 누르면 권한 창이 열림 */
       + (function () { var prof = X.profiles.filter(function (q) { return q.id === X.pid; })[0] || {}, mine = sp.led && sp.led === X.pid, own = mine && prof.user_id === UID;
           var BM = mine ? (X.bizMem || []).filter(function (m) { return m.user_id && m.user_id !== prof.user_id; }) : [];
-          if (BM.length) return '<div class="fw-g" aria-label="이 가족의 구성원">' + BM.map(function (m) { var n = m.display_name || '구성원', lv = FAMLV[famLv(m)] || '구성원';
+          if (BM.length) return '<div class="fw-g" aria-label="이 가족의 구성원">' + BM.map(function (m) { var n = m.display_name || '구성원', lv = famLvText(m);
             return own ? '<button type="button" class="fw-p on" data-famperm="' + esc(m.id) + '" aria-label="' + esc(n) + ' 권한 바꾸기 · 지금 ' + lv + '"><i class="fw-av" style="--c:var(--u-acc)" aria-hidden="true">' + ini(n) + '</i><b>' + esc(n) + '</b><small>' + lv + '</small></button>'
-              : '<span class="fw-p on hu"><i class="fw-av" style="--c:var(--u-acc)" aria-hidden="true">' + ini(n) + '</i><b>' + esc(n) + '</b><small>' + lv + '</small></span>'; }).join('') + '</div>' + (own ? '<span class="sub fw-s">구성원을 누르면 권한(함께 기록 · 보기 전용)을 바꿀 수 있습니다.</span>' : '');
-          return ppl.length ? '<div class="fw-g" aria-label="이 가족의 구성원">' + ppl.map(function (n) { return '<span class="fw-p on hu"><i class="fw-av" style="--c:var(--u-acc)" aria-hidden="true">' + ini(n) + '</i><b>' + esc(n) + '</b><small>구성원</small></span>'; }).join('') + '</div>' : '<span class="sub fw-s">아직 함께 쓰는 구성원이 없습니다.</span>'; })()
+              : '<span class="fw-p on hu"><i class="fw-av" style="--c:var(--u-acc)" aria-hidden="true">' + ini(n) + '</i><b>' + esc(n) + '</b><small>' + lv + '</small></span>'; }).join('') + '</div>' + (own ? '<span class="sub fw-s">구성원을 누르면 권한(기록 입력 · 수정 · 삭제, 가족 이야기)을 바꿀 수 있습니다.</span>' : '');
+          var pids = []; try { pids = spPplIds(sp); } catch (eI) { pids = []; }
+          return ppl.length ? '<div class="fw-g" aria-label="이 가족의 구성원">' + ppl.map(function (n, i) { return pids[i] && PERM4 ? '<button type="button" class="fw-p on" data-memperm="' + esc(pids[i]) + '" data-nm="' + esc(n) + '" aria-label="' + esc(n) + ' 권한 보기 · 바꾸기"><i class="fw-av" style="--c:var(--u-acc)" aria-hidden="true">' + ini(n) + '</i><b>' + esc(n) + '</b><small>구성원</small></button>' : '<span class="fw-p on hu"><i class="fw-av" style="--c:var(--u-acc)" aria-hidden="true">' + ini(n) + '</i><b>' + esc(n) + '</b><small>구성원</small></span>'; }).join('') + '</div>' + (PERM4 ? '<span class="sub fw-s">구성원을 누르면 권한을 보고 바꿀 수 있습니다.</span>' : '') : '<span class="sub fw-s">아직 함께 쓰는 구성원이 없습니다.</span>'; })()
       + (FAMLINK_ON && sp.kind === 'fam' && !sp.all && famOwn(sp) ? '<button type="button" class="btn ghost" data-faminvite="' + esc(id) + '" data-ds-new="2026-11-29">구성원 초대하기</button><span class="sub fw-s">초대 링크를 보내면, 그 링크로 가입 · 로그인한 분이 이 가족의 구성원으로 참여합니다.</span>' : '')
       + '<button type="button" class="btn ghost" data-spedit="' + esc(id) + '">구성원 넣고 빼기 · 가족 이름</button>'
       + '<button type="button" class="btn" data-fwhosave="1">저장</button>');
@@ -1213,21 +1214,60 @@
   /* 가족 공간 사람마다 권한(2026-11-23 대표 「개선 다」 — 돌봄처럼 가계부 공간도): 서버에 이미 있는 구성원 권한(biz_members.perms · biz_can · biz_member_set_perms)을 씀 — 새 SQL 없음.
      「함께 기록」(가계부 보기 · 추가 · 수정 · 삭제) 또는 「보기 전용」. 만든 사람만 바꾸고, 창에서 고른 뒤 「저장」을 눌러야 바뀝니다 */
   var FAMLV = { edit: '함께 기록', view: '보기 전용', none: '권한 없음' };
+  function famLvText(m) { var p = (m && m.perms) || {}, lv = famLv(m); if (lv !== 'edit') return FAMLV[lv] || '구성원'; var off = [['entry_add', '입력'], ['entry_edit', '수정'], ['entry_del', '삭제']].filter(function (x) { return p[x[0]] === 'no'; }); return off.length ? '보기 · ' + [['entry_add', '입력'], ['entry_edit', '수정'], ['entry_del', '삭제']].filter(function (x) { return p[x[0]] !== 'no'; }).map(function (x) { return x[1]; }).join(' · ') : FAMLV.edit; }
   function famLv(m) { var p = (m && m.perms) || {}; return p.entry === 'edit' ? 'edit' : (p.entry === 'view' || p.report === 'view' || p.report === 'edit') ? 'view' : 'none'; }
-  function sheetFamPerm(mid) {
-    var m = (X.bizMem || []).filter(function (x) { return x.id === mid; })[0]; if (!m) return; S.fperm = { id: mid, lv: famLv(m) === 'edit' ? 'edit' : 'view' };
-    var opt = function (v, t, d) { return '<button type="button" class="opt' + (S.fperm.lv === v ? ' on' : '') + '" data-fpermv="' + v + '" aria-pressed="' + (S.fperm.lv === v) + '" style="flex-direction:column;align-items:flex-start;gap:2px"><b>' + t + '</b><span class="sub">' + d + '</span></button>'; };
-    openSheet('<span class="grip"></span><div class="sh-h"><b>' + esc(m.display_name || '구성원') + ' · 권한</b>' + XB + '</div>'
-      + opt('edit', '함께 기록', '이 공간 가계부를 보고, 기록을 추가 · 수정 · 삭제합니다.') + opt('view', '보기 전용', '이 공간 가계부와 통계를 보기만 합니다. 기록은 바꾸지 못합니다.')
+  /* 구성원 권한 세분화(2026-11-29 대표 「기록 입력 · 수정 · 삭제 · 보기 + 가족 이야기 보기 · 작성 · 수정 · 삭제」 — sql/1270):
+     가계부 기록 = 이 가족 가계부(biz_members.perms: entry + entry_add · entry_edit · entry_del 'no'), 가족 이야기 = 이 가족에 이은 가족 이야기(ds_fam_members.perms).
+     바꾸는 것은 만든 사람만, 저장은 「저장」을 누를 때만. 권한을 줄여도 이미 남긴 기록은 지우지 않음. mid = 가계부 구성원 번호, uid = 계정 번호(가계부 구성원이 아니어도 가족 이야기 권한은 줄 수 있음) */
+  var PERM4 = false;   /* sql/1270 을 운영에 실행한 뒤 true — 그 전에는 예전처럼 「함께 기록 / 보기 전용」 두 단계로만 저장됨(서버가 세부 값을 받지 않음) */
+  function fpRoom() { try { var sp = curSpace(), M = JSON.parse(localStorage.getItem('ds.fh.sp') || '{}') || {}; return sp && !sp.all && M[sp.id] ? String(M[sp.id]) : ''; } catch (e) { return ''; } }
+  function sheetFamPerm(mid, uid, nm) {
+    var m = mid ? (X.bizMem || []).filter(function (x) { return x.id === mid; })[0] : null; if (mid && !m) return;
+    var p = (m && m.perms) || {}, ed = p.entry === 'edit';
+    S.fperm = { id: mid || '', uid: (m && m.user_id) || uid || '', name: (m && m.display_name) || nm || '구성원', room: fpRoom(),
+      led: m ? { add: ed && p.entry_add !== 'no', edit: ed && p.entry_edit !== 'no', del: ed && p.entry_del !== 'no' } : null, fam: null, famState: 'load' };
+    fpPaint();
+    var F = S.fperm; if (!PERM4) { F.famState = 'off'; return fpPaint(); } if (!F.room || !F.uid) { F.famState = 'none'; return fpPaint(); }
+    sb.rpc('ds_fam_perms', { p_room: F.room }).then(function (r) {
+      if (S.fperm !== F) return; var d = r && !r.error && r.data, row = d && d.owner ? (d.list || []).filter(function (x) { return x.id === F.uid; })[0] : null;
+      F.famState = !d ? 'none' : !d.owner ? 'notowner' : !row ? 'notin' : 'ok'; if (row) F.fam = { view: !!row.view, write: !!row.write, edit: !!row.edit, del: !!row.del };
+      if (document.querySelector('[data-fpermsave]')) fpPaint();
+    }, function () { if (S.fperm === F) { F.famState = 'none'; if (document.querySelector('[data-fpermsave]')) fpPaint(); } });
+  }
+  function fpPaint() {
+    var F = S.fperm; if (!F) return;
+    var ck = function (g, k, t, on, fix) { return '<button type="button" class="opt' + (on ? ' on' : '') + '" data-fpk="' + g + ':' + k + '" role="switch" aria-checked="' + !!on + '"' + (fix ? ' disabled' : '') + ' style="flex:1 1 calc(50% - 4px);min-width:0;justify-content:space-between"><b>' + t + '</b><span class="sub">' + (fix ? '늘 켜짐' : on ? '켜짐' : '꺼짐') + '</span></button>'; };
+    var led = F.led ? '<b style="font-size:15px">가계부 기록</b><div style="display:flex;flex-wrap:wrap;gap:8px">' + ck('led', 'view', '보기', true, true) + ck('led', 'add', '입력', F.led.add) + ck('led', 'edit', '수정', F.led.edit) + ck('led', 'del', '삭제', F.led.del) + '</div>'
+      : '<b style="font-size:15px">가계부 기록</b><span class="sub">이 가족은 각자 자기 가계부를 보여 주는 공간이라, 다른 사람의 기록을 입력 · 수정 · 삭제하는 권한이 따로 없습니다.</span>';
+    var fam = F.famState === 'off' ? '<span class="sub">입력 · 수정 · 삭제는 지금은 함께 켜지고 꺼집니다.</span>' : '<b style="font-size:15px;margin-top:6px">가족 이야기</b>' + (F.famState === 'load' ? '<span class="sub">불러오는 중입니다</span>'
+      : F.famState === 'ok' ? '<div style="display:flex;flex-wrap:wrap;gap:8px">' + ck('fam', 'view', '보기', F.fam.view) + ck('fam', 'write', '작성', F.fam.write) + ck('fam', 'edit', '수정', F.fam.edit) + ck('fam', 'del', '삭제', F.fam.del) + '</div><span class="sub">수정 · 삭제는 그분이 쓴 글과 댓글에 해당합니다. 보기를 끄면 작성도 함께 꺼집니다.</span>'
+      : F.famState === 'notowner' ? '<span class="sub">가족 이야기를 만든 사람만 바꿀 수 있습니다.</span>'
+      : F.famState === 'notin' ? '<span class="sub">이분은 아직 이 가족 이야기에 들어오지 않았습니다. 들어온 뒤에 정할 수 있습니다.</span>'
+      : '<span class="sub">이 가족에 이은 가족 이야기가 없습니다. 가족 이야기를 시작한 뒤에 정할 수 있습니다.</span>');
+    openSheet('<span class="grip"></span><div class="sh-h"><b>' + esc(F.name) + ' · 권한</b>' + XB + '</div>' + led + fam
       + '<span class="sub">권한을 줄여도 그 사람이 이미 남긴 기록은 지우지 않습니다.</span>'
-      + '<button type="button" class="btn" data-fpermsave="1">저장</button>');
+      + (F.led || F.famState === 'ok' ? '<button type="button" class="btn" data-fpermsave="1">저장</button>' : ''));
+  }
+  function fpToggle(b) {
+    var F = S.fperm; if (!F) return; var a = String(b.getAttribute('data-fpk')).split(':'), g = a[0] === 'led' ? F.led : F.fam; if (!g || (a[0] === 'led' && a[1] === 'view')) return;
+    g[a[1]] = !g[a[1]];
+    if (!PERM4 && a[0] === 'led') { g.add = g.edit = g.del = g[a[1]]; }
+    if (a[0] === 'fam') { if (a[1] === 'view' && !g.view) g.write = false; if (a[1] === 'write' && g.write) g.view = true; }
+    fpPaint();
   }
   async function famPermSave(btn) {
-    var F = S.fperm; if (!F || S.busy) return; var m = (X.bizMem || []).filter(function (x) { return x.id === F.id; })[0]; if (!m) return;
-    var p = Object.assign({}, m.perms || {}); if (F.lv === 'edit') { p.entry = 'edit'; p.report = 'view'; } else { p.entry = 'view'; p.report = 'view'; }
-    S.busy = true; btn.disabled = true;
-    try { var r = await sb.rpc('biz_member_set_perms', { p_member: F.id, p_perms: p, p_name: null }); if (r.error) throw r.error; m.perms = p; S.busy = false; closeSheet(); render(); toast((m.display_name || '구성원') + '님 권한을 「' + FAMLV[F.lv] + '」으로 바꿨습니다'); }
-    catch (er) { S.busy = false; btn.disabled = false; toast(/NOT_MASTER/.test((er && er.message) || '') ? '공간을 만든 사람만 바꿀 수 있습니다' : '바꾸지 못했습니다'); }
+    var F = S.fperm; if (!F || S.busy) return; S.busy = true; btn.disabled = true;
+    try {
+      if (F.led && F.id) {
+        var m = (X.bizMem || []).filter(function (x) { return x.id === F.id; })[0], p = Object.assign({}, (m && m.perms) || {}), any = F.led.add || F.led.edit || F.led.del;
+        delete p.entry_add; delete p.entry_edit; delete p.entry_del;
+        p.entry = any ? 'edit' : 'view'; if (!p.report) p.report = 'view';
+        if (any) { if (!F.led.add) p.entry_add = 'no'; if (!F.led.edit) p.entry_edit = 'no'; if (!F.led.del) p.entry_del = 'no'; }
+        var r = await sb.rpc('biz_member_set_perms', { p_member: F.id, p_perms: p, p_name: null }); if (r.error) throw r.error; if (m) m.perms = p;
+      }
+      if (F.famState === 'ok' && F.fam) { var r2 = await sb.rpc('ds_fam_perm_set', { p_room: F.room, p_user: F.uid, p_view: F.fam.view, p_write: F.fam.write, p_edit: F.fam.edit, p_del: F.fam.del }); if (r2.error) throw r2.error; }
+      S.busy = false; closeSheet(); render(); toast(F.name + '님 권한을 저장했습니다');
+    } catch (er) { S.busy = false; btn.disabled = false; toast(/NOT_MASTER|NOT_ALLOWED/.test((er && er.message) || '') ? '만든 사람만 바꿀 수 있습니다' : '바꾸지 못했습니다'); }
   }
   function famMemCard(sp) {
     if (!sp || sp.kind !== 'fam') return '';
@@ -6081,6 +6121,8 @@
     if (b.hasAttribute('data-goaldel')) return goalDel(b);
     if (b.hasAttribute('data-trash')) return sheetTrash();
     if (b.hasAttribute('data-famperm')) return sheetFamPerm(b.getAttribute('data-famperm'));
+    if (b.hasAttribute('data-memperm')) return sheetFamPerm('', b.getAttribute('data-memperm'), b.getAttribute('data-nm') || '');
+    if (b.hasAttribute('data-fpk')) return fpToggle(b);
     if (b.hasAttribute('data-fpermv')) { S.fperm.lv = b.getAttribute('data-fpermv'); [].forEach.call(b.parentNode.querySelectorAll('[data-fpermv]'), function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); }); return; }
     if (b.hasAttribute('data-fpermsave')) return famPermSave(b);
     if (b.hasAttribute('data-benpick')) return benPick(b);

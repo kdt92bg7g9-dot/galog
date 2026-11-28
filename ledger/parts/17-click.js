@@ -271,6 +271,8 @@
     if (b.hasAttribute('data-goaldel')) return goalDel(b);
     if (b.hasAttribute('data-trash')) return sheetTrash();
     if (b.hasAttribute('data-famperm')) return sheetFamPerm(b.getAttribute('data-famperm'));
+    if (b.hasAttribute('data-memperm')) return sheetFamPerm('', b.getAttribute('data-memperm'), b.getAttribute('data-nm') || '');
+    if (b.hasAttribute('data-fpk')) return fpToggle(b);
     if (b.hasAttribute('data-fpermv')) { S.fperm.lv = b.getAttribute('data-fpermv'); [].forEach.call(b.parentNode.querySelectorAll('[data-fpermv]'), function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); }); return; }
     if (b.hasAttribute('data-fpermsave')) return famPermSave(b);
     if (b.hasAttribute('data-benpick')) return benPick(b);
