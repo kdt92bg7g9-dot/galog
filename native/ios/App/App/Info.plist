@@ -86,17 +86,17 @@
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>산책을 시작한 동안에만 다른 앱으로 옮겨도 걸은 길을 이어서 기록하려고 씁니다. 산책을 마치면 위치를 읽지 않으며, 위치는 서버로 보내지 않습니다.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>한 줄 기록을 말로 입력하려고 마이크를 씁니다.</string>
+	<string>기록을 말로 입력하려고 마이크를 씁니다.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>말로 한 한 줄 기록을 글자로 바꾸려고 음성 인식을 씁니다.</string>
+	<string>말로 입력한 기록을 글자로 바꾸려고 음성 인식을 씁니다.</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>
 	<string>설정에서 「휴대폰 캘린더에 넣기」를 켰을 때, 휴대폰 캘린더에 「가록」 캘린더를 만들고 가록 일정(제목 · 날짜 · 시각)을 넣고 맞추려고 씁니다. 다른 캘린더의 일정은 읽거나 고치지 않습니다.</string>
 	<key>NSCalendarsUsageDescription</key>
 	<string>설정에서 「휴대폰 캘린더에 넣기」를 켰을 때, 휴대폰 캘린더에 「가록」 캘린더를 만들고 가록 일정(제목 · 날짜 · 시각)을 넣고 맞추려고 씁니다. 다른 캘린더의 일정은 읽거나 고치지 않습니다.</string>
 	<key>NSRemindersFullAccessUsageDescription</key>
-	<string>가록은 지금 미리 알림을 읽거나 쓰지 않습니다.</string>
+	<string>휴대폰 캘린더에 넣기 기능의 구성 요소가 요구하는 항목입니다. 가록은 미리 알림을 읽거나 고치지 않습니다.</string>
 	<key>NSRemindersUsageDescription</key>
-	<string>가록은 지금 미리 알림을 읽거나 쓰지 않습니다.</string>
+	<string>휴대폰 캘린더에 넣기 기능의 구성 요소가 요구하는 항목입니다. 가록은 미리 알림을 읽거나 고치지 않습니다.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>가록을 열 때 Face ID로 잠금을 풀려고 씁니다. 얼굴 정보는 기기 밖으로 나가지 않습니다.</string>
 	<key>UIBackgroundModes</key>
