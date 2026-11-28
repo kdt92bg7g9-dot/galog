@@ -44,7 +44,9 @@
       if (/끝|종료|마침|마쳤|그만|완료/.test(body)) return ok('산책 종료', function () { hand({ act: 'walk-stop' }, t); });
       if (/시작|출발|나감|나가/.test(body) && !n) return ok(who + '산책 시작', function () { sw(); later(function () { fire('data-act', 'walk-start'); }); });
       if (n && /분|시간/.test(u)) { var mins = /시간/.test(u) ? Math.round(+n * 60) : Math.round(+n); return ok(who + '산책 ' + mins + '분 — 지난 산책 입력 창 열기', function () { sw(); later(function () { hand({ act: 'walk', mins: mins }, t); }); }); }
-      if (vNew) return ok(who + '지난 산책 입력 창 열기', function () { sw(); later(function () { hand({ act: 'walk', mins: 0 }, t); }); });
+      if (vNew || /산책\s*기록$/.test(body)) return ok(who + '지난 산책 입력 창 열기', function () { sw(); later(function () { hand({ act: 'walk', mins: 0 }, t); }); });
+      /* 「산책」 · 「리즈 산책」처럼 낱말만 적으면 산책 시작(2026-11-29 대표 「리즈 산책 → 산책 시작으로」) — 목록은 「산책 내역 · 목록 · 보기」 */
+      if (!n && !vOpen && /^산책(?:\s*(?:하기|해|가자|갈래|가기|간다|고고))?$/.test(body)) return ok(who + '산책 시작', function () { sw(); later(function () { fire('data-act', 'walk-start'); }); });
     }
     /* 3) 물 */
     if (/(^|\s)물(\s|$|\d|을|만|좀|마심|마셨|줌|줬|먹)|음수/.test(body) && !/목록|내역|기록$/.test(body)) {

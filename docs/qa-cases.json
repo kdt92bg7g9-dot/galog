@@ -1035,6 +1035,90 @@
     "svc": "asset",
     "amt": 30000
    }
+  },
+  {
+   "t": "산책",
+   "e": {
+    "svc": "pet",
+    "act": "walk-start",
+    "amb": false
+   }
+  },
+  {
+   "t": "사료 40g",
+   "e": {
+    "svc": "pet",
+    "act": "food",
+    "amb": false
+   }
+  },
+  {
+   "t": "간식",
+   "e": {
+    "svc": "pet",
+    "act": "food",
+    "amb": false
+   }
+  },
+  {
+   "t": "대변",
+   "e": {
+    "svc": "pet",
+    "act": "poop",
+    "amb": false
+   }
+  },
+  {
+   "t": "양치",
+   "e": {
+    "svc": "pet",
+    "act": "groom",
+    "amb": false
+   }
+  },
+  {
+   "t": "접종",
+   "e": {
+    "svc": "pet",
+    "act": "vax",
+    "amb": false
+   }
+  },
+  {
+   "t": "훈련",
+   "e": {
+    "svc": "pet",
+    "act": "train",
+    "amb": false
+   }
+  },
+  {
+   "t": "지출",
+   "e": {
+    "svc": "nav",
+    "amb": false
+   }
+  },
+  {
+   "t": "수입",
+   "e": {
+    "svc": "nav",
+    "amb": false
+   }
+  },
+  {
+   "t": "예산",
+   "e": {
+    "svc": "nav",
+    "amb": false
+   }
+  },
+  {
+   "t": "간식 3,000원",
+   "e": {
+    "svc": "asset",
+    "act": "expense"
+   }
   }
  ],
  "held": [

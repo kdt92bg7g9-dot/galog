@@ -1,3 +1,7 @@
+## v3.54.41 — One-line entry: a single word goes straight to the feature (2026-11-29)
+
+- Typing just "walk" or a pet's name with "walk" now starts a walk right away. Food, treats, stool, brushing, vaccines and training also open without a name.
+- In the Ledger, typing only "expense", "income" or "budget" opens that form, and from other screens it takes you to the Ledger and opens it.
 ## v3.54.40 — Where you are, and the way back (2026-11-29)
 
 - A line under the family cards now shows where you are. On other screens, tap the back pill to return to the family home. It stays visible as you scroll.

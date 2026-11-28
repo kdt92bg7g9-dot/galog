@@ -507,6 +507,8 @@
   var KINDS = [['경련·쓰러짐', /경련|발작|쓰러졌|쓰러짐|쓰러지|기절|실신|정신을?\s*잃/], ['눈 비비기', /눈\s*(?:을\s*)?(?:비비|비빔|비벼)/], ['귀 털기', /귀\s*(?:를\s*)?털|귀털/], ['긁기', /긁/], ['핥기', /핥/], ['깨물기', /깨물|깨묾|물어\s*뜯/], ['문지르기', /문지르|문지름|문질|문대|비비(?!큐|빔\s*(?:면|밥|국수|냉면|쫄면|만두))|비빔(?!\s*(?:면|밥|국수|냉면|쫄면|만두|소스))|비벼|비볐/], ['구토', /구토|토했|토함|토를|게웠|게워/], ['재채기·기침', /재채기|기침|켁켁/]];
   var PARTS = [['얼굴·눈', /얼굴|눈가|눈(?!\s*(?:을\s*)?비)|코|볼/], ['귀', /귀(?!\s*(?:를\s*)?털|털)/], ['입·턱', /입|턱|주둥이/], ['목', /목(?!욕)/], ['가슴·배', /가슴|배(?!변|뇨|달|송|급)/], ['옆구리', /옆구리/], ['등', /등(?!산|록)/], ['앞발', /앞발|앞다리/], ['뒷발', /뒷발|뒷다리/], ['겨드랑이', /겨드랑/], ['사타구니', /사타구니/], ['생식기', /생식기/], ['엉덩이', /엉덩이|똥꼬|항문/], ['꼬리 뿌리', /꼬리/]];
   var PET_STRONG = /강아지|고양이|반려|멍멍|댕댕|냥이|산책|사료|간식|츄르|동물병원|접종|백신|예방주사|대변|소변|배변|오줌|응가|쉬야|그루밍|빗질|발톱|구충|사상충|애견|펫/;
+  var KW_PET = /산책|사료|간식|츄르|개껌|대변|소변|배변|오줌|응가|쉬야|접종|백신|예방\s*주사|심장사상충|구충|양치|빗질|발톱|목욕|미용|그루밍|훈련|동물\s*병원|강아지|고양이|반려/;
+  var KW_LEDGER = /^(지출|수입|예산|고정비|가계부|주고\s*받은\s*돈|경조사|가족\s*이야기|건강\s*수첩)(?:\s*(?:기록|입력|내역|목록|열기|보기))?$/;
   var PET_ACTS = [
     ['allergy', /알레르기|알러지/, '알레르기 등록'],
     ['walk-stop', /산책.{0,6}(?:끝|종료|마침|마쳤|다녀왔|들어왔|그만|멈춰|멈춤)/, '산책 종료'],
@@ -909,6 +911,19 @@
     var pinP = out.filter(function (o) { return o.svc === 'project' && o.pin; })[0];
     if (pinP && !amt) { out.splice(out.indexOf(pinP), 1); out.unshift(pinP); out.forEach(function (o) { if (o !== pinP && o.svc !== 'memo') o.conf = 1; }); }
     if (out.some(function (o) { return o.bizOpt; })) out.forEach(function (o) { if (o.svc === 'asset' && o.act === 'expense') o.conf = 2; });   /* 가게 비용 낱말: 매출·손익과 가계부 가운데 고르게 */
+    /* 뚜렷한 낱말은 묻지 않고 바로(2026-11-29 대표 「특정 키워드는 무조건 바로 그 기능을 쓸 수 있는 페이지로」): 금액 · 다른 확신 후보가 없고
+       반려동물 낱말(산책 · 사료 · 간식 · 대변 · 소변 · 접종 · 양치 · 목욕 · 미용 · 훈련 …)이 있으면 이름을 적지 않아도 다이어리로 — 아이는 지금 고른 아이.
+       가계부 화면 이름만 적은 한 줄(지출 · 수입 · 예산 · 고정비 …)은 가계부가 그 창을 엶 */
+    var kwAsk = false;
+    if (!amt && !out.some(function (o) { return o.conf === 2 && o.svc !== 'memo'; })) {
+      var kwP = KW_PET.test(t) ? out.filter(function (o) { return o.svc === 'pet' && o.conf === 1 && o.act !== 'menu'; })[0] : null;
+      var kwL = KW_LEDGER.exec(String(t).trim());
+      if (kwP) {   /* 아이가 둘 이상이고 이름이 없으면 어느 아이인지만 묻고(메모 후보는 뒤로), 하나면 바로 */
+        var kwS = out.filter(function (o) { return o.svc === 'pet' && o.act === kwP.act && o.conf === 1; });
+        kwS.forEach(function (o) { o.conf = 2; }); out = kwS.concat(out.filter(function (o) { return kwS.indexOf(o) < 0; })); kwAsk = kwS.length > 1;
+      }
+      else if (kwL) out.unshift({ svc: 'nav', href: '/asset/', conf: 2, t: t, fixed: f.notes, label: '가계부 · ' + kwL[1] + ' 열기' });
+    }
     var sure = out.filter(function (o) { return o.conf === 2; }), svcs = {};
     sure.forEach(function (o) { svcs[o.svc] = 1; });
     var top = sure[0] || out[0];
@@ -916,6 +931,7 @@
     if (sure.length && sure[0].svc === 'memo' && sure[0].act === 'remind' && Object.keys(svcs).length > 1) ambiguous = true;
     if (top.svc === 'pet' && top.act === 'behavior' && top.conf === 2 && !out.some(function (o) { return o.conf === 2 && o.svc !== 'pet'; })) ambiguous = false;
     if (top.svc === 'diary') ambiguous = false;
+    if (kwAsk) ambiguous = true;
     if (out.some(function (o) { return o.svc === 'cal' && o.conf === 2; })) ambiguous = true;
     if (R && out.filter(function (o) { return o.conf === 2; }).length === 1) ambiguous = false;   /* 캘린더 일정인지 알림 메모지인지는 늘 물어봅니다 */   /* 「일기」「기분」을 적었으면 다른 낱말(산책 등)이 있어도 다이어리 */
     return { top: top, list: out, ambiguous: ambiguous, fixed: f.notes };

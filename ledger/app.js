@@ -3154,6 +3154,7 @@
     var v;
     if (SLIM && S.sp === 'store') { S.sp = 'me'; S.spid = 'me'; }   /* 사업 공간은 화면에서 뺌(가계부 정리) — 저장된 곳이 사업이면 「나」로 */
     budCheck();
+    try { document.body.setAttribute('data-lview', S.view || ''); } catch (eV) {}   /* 지금 화면 이름 — 자동 시험(qa-oneline)이 읽음 */
     if (!X.loaded) v = '<div class="card" style="padding:20px">' + (window.DS_LOADER ? DS_LOADER.lines(3) : '<span class="sub">불러오는 중입니다</span>') + '</div><div class="card" style="padding:20px">' + (window.DS_LOADER ? DS_LOADER.lines(3) : '<span class="sub">불러오는 중입니다</span>') + '</div>';
     else if (S.view === 'give') v = vGive();
     else if (S.view === 'plan') v = vPlan();
@@ -5272,8 +5273,13 @@
      · peek 가 true 면 무엇을 할지 글로만 돌려줍니다(미리 보기). */
   var LC_NAV = [
     /* 기록 창 · 설정 바로 가기(2026-11-24 대표 「지출만 입력해도 갈 수 있는 곳을 추천」 — 자동 완성과 짝) */
-    [/^지출\s*(?:기록|입력|적기|쓰기)$/, '지출 기록 창', function () { formBook('expense'); }],
-    [/^수입\s*(?:기록|입력|적기)$/, '수입 기록 창', function () { formBook('income'); }],
+    [/^지출(?:\s*(?:기록|입력|적기|쓰기))?$/, '지출 기록 창', function () { formBook('expense'); }],   /* 낱말만 적어도 그 창으로(2026-11-29 대표 「특정 키워드는 바로 그 기능 페이지로」) */
+    [/^수입(?:\s*(?:기록|입력|적기))?$/, '수입 기록 창', function () { formBook('income'); }],
+    [/^예산(?:\s*(?:정하기|설정|수정|입력|기록))?$/, '예산 정하기 창', function () { var sp0 = curSpace() && !curSpace().all ? curSpace() : spaces().filter(function (x) { return x.kind === 'me'; })[0]; if (!sp0) return; var bb = document.createElement('button'); bb.type = 'button'; bb.hidden = true; bb.setAttribute('data-spbud', sp0.id); document.body.appendChild(bb); bb.click(); bb.remove(); }],
+    [/^(?:홈|오늘|첫\s*화면)$/, '홈', function () { C.sel = TODAY; C.on = { me: true, fam: true, store: true }; go('glance'); }],
+    [/^(?:기록|내역)$/, '가계부 기록', function () { lcManage('book'); }],
+    [/^건강\s*수첩$/, '건강 수첩', function () { C.sel = TODAY; C.on = { me: true, fam: true, store: true }; S.glOpen = 'health'; go('glance'); }],
+    [/^가족\s*이야기$/, '가족 이야기', function () { if (window.DS_FAMHALL && DS_FAMHALL.open) DS_FAMHALL.open(); else go('glance'); }],
     [/결제\s*수단\s*(?:추가|등록|만들)|카드\s*(?:추가|등록)/, '결제 수단 추가 창', function () { pmSheet(''); }],
     [/결제\s*수단|카드\s*혜택|내\s*카드/, '내 결제 수단(설정)', function () { if (S.sp !== 'me') setSpace('me'); tabOn('settings'); go('settings'); }],
     [/남은\s*돈/, '남은 돈 정리 창', function () { if (SLIM) return toast('남은 돈 정리는 더 제공하지 않습니다'); if (S.sp !== 'me') setSpace('me'); sheetSurplus(); }],
@@ -5290,7 +5296,7 @@
     [OFF.asset ? /(?!)/ : /자산|물건|내\s*물건|가진\s*것/, '자산 · 물건 목록', function () { lcManage('asset'); }],
     [/함께\s*쓰는\s*사람|가족\s*(?:목록|구성원|관리)|구성원/, '함께 쓰는 사람', function () { lcManage('people'); }],
     [/직원|동료|가게\s*사람/, '사업을 함께 쓰는 사람', function () { lcManage('staff'); }],
-    [/분류|카테고리|항목\s*관리/, '사업 분류', function () { lcManage('cats'); }],
+    [/분류|카테고리|항목\s*관리/, '분류', function () { lcManage('cats'); }],
     [/매출|손익|가게\s*(?:기록|가계부|비용)|영업이익/, '매출 · 비용', function () { if (SLIM) return toast('사업 매출 · 비용 기록은 더 제공하지 않습니다'); lcManage('biz'); }],
     [/빌린\s*돈/, '주고받은 돈 · 빌린 돈', function () { S.giveType = '빌린 돈'; go('give'); }],
     [/빌려\s*준\s*돈/, '주고받은 돈 · 빌려준 돈', function () { S.giveType = '빌려준 돈'; go('give'); }],

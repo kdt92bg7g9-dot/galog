@@ -2904,5 +2904,6 @@
  "\" style=\"width:100%\">가계부에서 이 지출 수정 ›</button>": "\" style=\"width:100%\">Edit this expense in the budget ›</button>",
  "\" style=\"width:100%\">할부 기록 보기 · 수정 ›</button>": "\" style=\"width:100%\">View or edit the installment ›</button>",
  "\" style=\"width:100%\">공간 가계부에서 이 지출 수정 ›</button>": "\" style=\"width:100%\">Edit this expense in the shared budget ›</button>",
- "<button type=\"button\" class=\"btn sp\" data-godash=\"1\" style=\"width:100%;margin-top:10px\">가계부 열기</button>": "<button type=\"button\" class=\"btn sp\" data-godash=\"1\" style=\"width:100%;margin-top:10px\">Open budget</button>"
+ "<button type=\"button\" class=\"btn sp\" data-godash=\"1\" style=\"width:100%;margin-top:10px\">가계부 열기</button>": "<button type=\"button\" class=\"btn sp\" data-godash=\"1\" style=\"width:100%;margin-top:10px\">Open budget</button>",
+ "예산 정하기 창": "Set budget form"
 }

@@ -169,7 +169,8 @@
       try { if (form.requestSubmit) form.requestSubmit(); else form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true })); } catch (e) {}
     } else if (window.DS_LOCAL_CMD) {   /* 한 줄 기록 칸이 없는 가계부 화면: 가계부가 바로 알아듣는 명령으로 */
       var lc = false; try { lc = window.DS_LOCAL_CMD(text, false); } catch (e) { lc = false; }
-      if (!lc) { try { localStorage.setItem('ds.qa.cmd', JSON.stringify({ t: text, at: Date.now() })); } catch (e) {} location.href = '/ledger/?go=glance'; return; }
+      if (!lc && window.DS_QA && DS_QA.go) { try { DS_QA.go(text); } catch (e) {} }   /* 가계부가 모르는 말(반려동물 · 태아 · 영유아 · 일정)은 한 줄 기록 읽기로 — 그 화면으로 넘어감(2026-11-29, 예전에는 홈으로만 갔음) */
+      else if (!lc) { try { localStorage.setItem('ds.qa.cmd', JSON.stringify({ t: text, at: Date.now() })); } catch (e) {} location.href = '/ledger/?go=glance'; return; }
     } else return;
     var wantDel = /지워|지우|삭제|없애/.test(text), t0 = Date.now(), tok = ++runTok;
     (function wait() {
