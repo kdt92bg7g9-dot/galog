@@ -1,3 +1,8 @@
+## v3.54.24 — Welcome page motion and message (2026-11-29)
+
+- On the welcome page, text and phone screens now appear in sequence, and cards and bars fill in smoothly as you scroll. If your device has Reduce Motion turned on, nothing moves.
+- We updated the "What Galog hopes to do" message to fit the service today.
+
 ## v3.54.23 — Per-family view and a unified monthly spending card (2026-11-29)
 
 - On Today, picking Me or a family shows only that family's schedule and tasks. You can choose which pets and children belong to each family.
