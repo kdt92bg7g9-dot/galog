@@ -14,7 +14,7 @@
   window.DS_SENIOR_OFF = true;   /* 어르신 돌봄 걷어냄(2026-11-28 대표 「시니어 내용은 완전히 제거」) — 화면 입구만 닫음, 이 기기에 남은 기록은 지우지 않음 */   /* 지출 · 돈 화면 잠시 감춤(2026-11-28 대표 「지출 관련 내용 잠깐 걷어내자」) — 다시 켤 때 이 줄만 false. 기록 · 기능 · 저장은 그대로 */
   var D = document, H = D.documentElement, DAY = 864e5;
   window.DS_GS_OFF = true;   /* 「오늘」 새 틀 끔(2026-11-28 밤 대표 「장부 · 돌봄 때로 돌아가자」) — 다시 켤 때 이 줄만 false. 요약 · 기록은 그대로 */
-  try { if (window.DS_GS_OFF || localStorage.getItem('ds.gs.off') === '1') { window.GS = { on: false, pub: function () {} }; return; } } catch (e) {}
+  try { if (window.DS_GS_OFF || localStorage.getItem('ds.gs.off') === '1') { window.GS = { on: false, pub: null, keep: function () {}, targets: function () { return []; } }; return; } } catch (e) {}   /* pub 이 없으면 서비스 화면의 요약 만들기(gsPub)가 처음부터 건너뜀 */
   var P = location.pathname;
   var SVC = /\/ledger\//.test(P) ? 'ledger' : /\/pet\//.test(P) ? 'pet' : /\/baby\//.test(P) ? 'baby' : /\/senior\//.test(P) ? 'senior' : '';
   /* 내 계정 화면(2026-11-28 대표 「계정 설정도 하단바 있어야」): 같은 하단바만 — 「+」는 오늘 화면에서 기록 창을 엶 */

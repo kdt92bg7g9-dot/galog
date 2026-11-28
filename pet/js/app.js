@@ -303,9 +303,14 @@ function petAddForm() {
 }
 
 /* ---------------- ui helpers ---------------- */
+function toastBox() {   /* 알림 칸이 다른 스크립트로 비워졌을 때도 오류 없이(2026-11-28 운영 오류 기록) */
+  let t = $('#toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; t.id = 'toast'; document.body.appendChild(t); }
+  let x = $('#toastTx'); if (!x) { t.innerHTML = '<span class="dot"></span><span id="toastTx"></span>'; x = $('#toastTx'); }
+  return [t, x];
+}
 function toast(msg, type = '') {
-  const t = $('#toast');
-  $('#toastTx').textContent = msg;
+  const [t, x] = toastBox();
+  x.textContent = msg;
   t.className = 'toast on ' + type;
   clearTimeout(t._tm);
   t._tm = setTimeout(() => t.className = 'toast ' + type, 2600);
@@ -1216,8 +1221,8 @@ function saveLogFromSheet() {
 }
 
 function toastUndo(msg, risky) {
-  const t = $('#toast');
-  $('#toastTx').innerHTML = `${esc(msg)} ${lastSavedId ? '<button data-act="undo-log" style="margin-left:8px;font-size:11px;color:var(--highlight);border-bottom:1px solid rgba(233,248,122,.5)">되돌리기</button>' : ''}`;
+  const [t, x] = toastBox();
+  x.innerHTML = `${esc(msg)} ${lastSavedId ? '<button data-act="undo-log" style="margin-left:8px;font-size:11px;color:var(--highlight);border-bottom:1px solid rgba(233,248,122,.5)">되돌리기</button>' : ''}`;
   t.className = 'toast on' + (risky ? ' sig' : '');
   clearTimeout(t._tm);
   t._tm = setTimeout(() => t.className = 'toast' + (risky ? ' sig' : ''), 3200);

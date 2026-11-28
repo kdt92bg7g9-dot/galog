@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>부모님 돌봄 기록 내려받기 | 가록</title>
+<script src="/datasmith-authgate.js"></script>
+<style>
+body{margin:0;background:var(--u-bg,#F3EEE3);color:var(--u-ink,#1F1B16);font-family:'Pretendard Variable',Pretendard,system-ui,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
+.card{background:var(--u-surf,#FBF8F2);border:1px solid var(--u-hair,#E4DCCD);border-radius:22px;padding:26px;max-width:420px;width:100%;display:flex;flex-direction:column;gap:14px}
+h1{font-size:19px;margin:0}
+p{font-size:14.5px;line-height:1.6;color:var(--u-mid,#6B6358);margin:0}
+button,a.b{all:unset;box-sizing:border-box;text-align:center;padding:14px;border-radius:14px;font-weight:700;font-size:15px;cursor:pointer;background:var(--u-ink,#1F1B16);color:var(--u-surf,#FBF8F2)}
+a.b.ghost{background:transparent;color:var(--u-ink,#1F1B16);border:1px solid var(--u-hair2,#D8CFBF)}
+#msg{font-size:14px;color:var(--u-ink,#1F1B16);min-height:20px}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>부모님 돌봄 기록 내려받기</h1>
+<p>부모님 돌봄 기능은 2026년 11월 28일에 종료했습니다. 이 휴대폰에 남아 있는 기록을 파일로 내려받을 수 있습니다. 파일은 이 기기에만 저장되며 서버로 보내지 않습니다.</p>
+<button type="button" id="go">파일로 내려받기</button>
+<div id="msg" role="status"></div>
+<a class="b ghost" href="/ledger/">가록으로 돌아가기</a>
+</div>
+<script>
+(function () {
+  var msg = document.getElementById('msg');
+  document.getElementById('go').onclick = function () {
+    msg.textContent = '기록을 찾는 중입니다';
+    var r; try { r = indexedDB.open('galog-senior', 1); } catch (e) { msg.textContent = '이 기기에서 기록을 읽을 수 없습니다.'; return; }
+    r.onupgradeneeded = function () { r.result.createObjectStore('kv'); };
+    r.onerror = function () { msg.textContent = '이 기기에서 기록을 읽을 수 없습니다.'; };
+    r.onsuccess = function () {
+      var db = r.result, out = {};
+      try {
+        var st = db.transaction('kv').objectStore('kv'), c = st.openCursor();
+        c.onsuccess = function () {
+          var cur = c.result;
+          if (cur) { if (/^state:/.test(String(cur.key))) out[String(cur.key)] = cur.value; cur.continue(); return; }
+          var keys = Object.keys(out);
+          if (!keys.length) { msg.textContent = '이 기기에는 남아 있는 부모님 돌봄 기록이 없습니다.'; return; }
+          var body = keys.length === 1 ? { app: 'galog-senior', v: 1, at: new Date().toISOString(), data: out[keys[0]] } : { app: 'galog-senior', v: 1, at: new Date().toISOString(), all: out };
+          var blob = new Blob([JSON.stringify(body, null, 1)], { type: 'application/json' }), a = document.createElement('a');
+          a.href = URL.createObjectURL(blob); a.download = 'galog-senior-' + new Date().toISOString().slice(0, 10) + '.json';
+          document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+          msg.textContent = '파일로 내려받았습니다.';
+        };
+        c.onerror = function () { msg.textContent = '이 기기에서 기록을 읽을 수 없습니다.'; };
+      } catch (e) { msg.textContent = '이 기기에는 남아 있는 부모님 돌봄 기록이 없습니다.'; }
+    };
+  };
+})();
+</script>
+</body>
+</html>
