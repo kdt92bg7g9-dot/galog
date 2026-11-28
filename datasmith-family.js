@@ -160,6 +160,9 @@
     var stat = function (m) { return esc(String(m.line || '').replace(/^오늘\s*/, '').split(' · ')[0] || ''); };
     var pbtn = function (m) { var it = itemOf(m), on = !!it.on, at = on && /data-fam-noop/.test(it.attrs || '') ? 'data-fam-photo="' + esc(m.key) + '"' : (it.attrs || '');
       return '<button type="button" class="h4-p' + (on ? ' on' : '') + '" aria-pressed="' + on + '" ' + at + ' style="--c:' + col(m) + '"><i aria-hidden="true">' + face(m) + '</i><b>' + esc(m.name) + '</b><small>' + stat(m) + '</small></button>'; };
+    /* 가족 공간의 구성원(사람)도 프로필과 함께(2026-11-29 대표 「왜 구성원이 안 보여」): 이름 첫 글자 동그라미 · 「구성원」, 누르면 그 공간의 구성원 관리 */
+    var PP = fam && SS[sel.key] && Array.isArray(SS[sel.key].ppl) ? SS[sel.key].ppl : [], sid = sel ? String(sel.key).slice(7) : '';
+    var hbtn = function (n) { return '<button type="button" class="h4-p h4-hu" ' + (typeof window.DS_LEDGER_SPNEW === 'function' ? 'data-spedit="' + esc(sid) + '"' : 'data-fam-nav="/ledger/?sp=' + encodeURIComponent(sid) + '"') + ' aria-label="' + esc(n) + ' · 구성원" style="--c:var(--s-fam,#A04A38)"><i aria-hidden="true">' + esc(String(n).slice(0, 1)) + '</i><b>' + esc(n) + '</b><small>구성원</small></button>'; };
     var addAt = canPick ? 'data-famwho="' + esc(sel.key.slice(7)) + '"' : ((add && add.attrs) || '');
     var famAdd = typeof window.DS_LEDGER_SPNEW === 'function' ? 'data-spnew="fam"' : 'data-fam-nav="/ledger/?spnew=fam"';
     return '<div class="h4">'
@@ -167,7 +170,7 @@
       + '<div class="h4-pan" data-at="' + (cards.indexOf(sel) > 0 ? 'r' : 'l') + '"><div class="h4-ph"><b>' + esc(sel ? sel.name : '') + ' 프로필</b><span>'
         + (edit && edit.attrs ? '<button type="button" class="h4-lnk" ' + edit.attrs + ' aria-label="' + esc(edit.aria || '수정') + '">' + esc(edit.label || '수정') + '</button>' : '')
         + '<button type="button" class="h4-lnk" ' + addAt + ' aria-label="' + (canPick ? '이 가족의 프로필 고르기' : '돌볼 가족 추가') + '">＋ 추가</button></span></div>'
-        + (P.length ? '<div class="h4-ps" role="group" aria-label="프로필 고르기">' + P.map(pbtn).join('') + '</div>' : '<span class="h4-em">아직 프로필이 없습니다. 「＋ 추가」로 반려동물 · 아이를 더해 보시길 바랍니다.</span>') + '</div>'
+        + (P.length || PP.length ? '<div class="h4-ps" role="group" aria-label="프로필 고르기">' + P.map(pbtn).join('') + PP.map(hbtn).join('') + '</div>' : '<span class="h4-em">아직 프로필이 없습니다. 「＋ 추가」로 반려동물 · 아이를 더해 보시길 바랍니다.</span>') + '</div>'
       + '<div class="h4-rest">' + rest.map(function (f) { var it = itemOf(f), Q = profs(f), bg = big(f);
           return '<button type="button" class="h4-r" ' + (it.attrs || '') + '><i aria-hidden="true">' + ini(f) + '</i><b>' + esc(f.name) + '</b><span class="h4-st" aria-hidden="true">' + Q.slice(0, 3).map(function (m) { return '<i style="--c:' + col(m) + '">' + face(m) + '</i>'; }).join('') + '</span><small>' + (bg ? bg + ' ' : '') + '›</small></button>'; }).join('')
         + (cards.length < 2 ? '' : '<button type="button" class="h4-r h4-add" ' + famAdd + ' aria-label="가족 가계부 추가"><b>＋ 가족 추가</b></button>') + '</div></div>';

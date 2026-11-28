@@ -7851,5 +7851,7 @@
  "\">＋ 추가</button></span></div>": "\">＋ Add</button></span></div>",
  "<div class=\"h4-ps\" role=\"group\" aria-label=\"프로필 고르기\">": "<div class=\"h4-ps\" role=\"group\" aria-label=\"Choose a profile\">",
  "<span class=\"h4-em\">아직 프로필이 없습니다. 「＋ 추가」로 반려동물 · 아이를 더해 보시길 바랍니다.</span>": "<span class=\"h4-em\">No profiles yet. Use “＋ Add” to add a pet or child.</span>",
- " aria-label=\"가족 가계부 추가\"><b>＋ 가족 추가</b></button>": " aria-label=\"Add a family budget\"><b>＋ Add a family</b></button>"
+ " aria-label=\"가족 가계부 추가\"><b>＋ 가족 추가</b></button>": " aria-label=\"Add a family budget\"><b>＋ Add a family</b></button>",
+ " · 구성원\" style=\"--c:var(--s-fam,#A04A38)\"><i aria-hidden=\"true\">": " · Member\" style=\"--c:var(--s-fam,#A04A38)\"><i aria-hidden=\"true\">",
+ "</b><small>구성원</small></button>": "</b><small>Member</small></button>"
 }

@@ -1,3 +1,7 @@
+## v3.54.29 — Members on the family card (2026-11-29)
+
+- When you pick a family, its ledger members now appear next to the profiles. Tap one to manage members.
+
 ## v3.54.28 — Family cards and large profile photos (2026-11-29)
 
 - The picker at the top has a new look: families appear as large cards (profile photos and this month's spending), and the chosen family's profiles show large photos with today's numbers.

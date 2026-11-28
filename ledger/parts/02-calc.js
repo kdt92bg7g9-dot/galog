@@ -146,6 +146,10 @@
   function hasFam() { return X.house.members.length + X.house.joined.length > 0 || X.shared.length > 0; }
   function famPeople() { var m = {}; X.house.members.forEach(function (p) { m[p.member_id] = p.email; }); X.house.joined.forEach(function (p) { m[p.owner_id] = p.email; }); return Object.keys(m).map(function (k) { return { id: k, email: m[k] || '' }; }); }
   var nameOfEmail = function (e) { return (e || '').split('@')[0] || '가족'; };
+  /* 가족 공간의 구성원 이름(2026-11-29 대표 「리즈네에서 왜 구성원이 안 보여」): 프로필 모듈이 사람도 함께 보이게 — 이 공간에서 부르는 이름, 없으면 이메일 앞부분. 이 기기에만 남김 */
+  function spPplNames(sp) { var em = {}; famPeople().forEach(function (p) { em[p.id] = p.email; }); X.sharedAll.forEach(function (o) { if (!(o.id in em)) em[o.id] = o.email; });
+    var L = sp.all ? Object.keys(em).map(function (u) { return { id: u, name: '' }; }) : (sp.members || []);
+    return L.map(function (m) { return String(m.name || nameOfEmail(em[m.id] || '')).slice(0, 20); }).slice(0, 12); }
   function catKind(id) { for (var i = 0; i < X.cats.length; i++) if (X.cats[i].id === id) return X.cats[i].kind; return null; }
   function bizSum(ym, kinds) { return X.biz.reduce(function (s, e) { return s + (inYM(e.entry_date, ym) && kinds.indexOf(catKind(e.category_id)) >= 0 ? +e.amount : 0); }, 0); }
   function bizRev(ym) { return bizSum(ym, ['revenue']); }
