@@ -9,7 +9,7 @@
     var tab = o.role === 'tab';
     return (o.items || []).map(function (it) {
       var cls = [o.itemCls || '', it.on ? 'on' : ''].filter(Boolean).join(' ');
-      return '<button type="button"' + (tab ? ' role="tab" aria-selected="' + !!it.on + '"' : ' aria-pressed="' + !!it.on + '"') + ' ' + (it.attrs || '') + (cls ? ' class="' + cls + '"' : '') + (it.color ? ' style="--sp:' + it.color + '"' : '') + '><i aria-hidden="true"></i>' + (o.wrap ? '<span>' + esc(it.label) + '</span>' : esc(it.label)) + (it.extra || '') + '</button>';
+      return '<button type="button"' + (tab ? ' role="tab" aria-selected="' + !!it.on + '"' : ' aria-pressed="' + !!it.on + '"') + ' ' + (it.attrs || '') + (cls ? ' class="' + cls + '"' : '') + (it.color ? ' style="--sp:' + it.color + '"' : '') + '><i aria-hidden="true">' + (it.lead || '') + '</i>' + (o.wrap ? '<span>' + esc(it.label) + '</span>' : esc(it.label)) + (it.extra || '') + '</button>';
     }).join('') + (o.add ? '<button type="button"' + (o.add.cls ? ' class="' + esc(o.add.cls) + '"' : '') + ' ' + (o.add.attrs || '') + ' aria-label="' + esc(o.add.aria || '추가') + '"' + (o.add.style ? ' style="' + esc(o.add.style) + '"' : '') + '>＋</button>' : '');
   }
   /* 프로필 카드(2026-11-25 리디자인 — 시안 「프로필 카드」, 대표 「네 탭 모두 같은 자리 · 2개 이상이면 전환 · 수정 · 추가 · 삭제」):

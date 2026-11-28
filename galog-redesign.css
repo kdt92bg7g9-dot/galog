@@ -426,3 +426,15 @@ body:has(nav#tabs.tabs:not([hidden])),body:has(#ds-tabs.ds-tabs:not([hidden])){p
 .gpc-av.gpc-avb{border:0;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}.gpc-av.gpc-avb:active{transform:scale(.95)}.gpc-av.gpc-avb:focus-visible{outline:2px solid var(--u-ink);outline-offset:2px}
 /* 「오늘」 위젯 두 묶음 머리(2026-11-28 — 고른 가족 · 우리 집 공통) */
 .gl-sec{display:flex;align-items:baseline;gap:8px;padding:14px 4px 0;min-width:0}.gl-sec b{font-size:16px;font-weight:800;color:var(--u-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gl-sec small{font-size:12.5px;color:var(--u-mid);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 프로필 칸 고르기 줄 — 시안 B 「다이어리 / 가계부 두 줄」(2026-11-28 대표 「이걸로 하자」) */
+.gpc-bar>div.gpb-g{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;gap:8px!important;overflow:visible!important}
+.gpc-bar>div.gpb-g+div.gpb-g{margin-top:12px;padding-top:12px;border-top:1px solid var(--u-hair)}
+.gpc-bar .gpb-t{font-size:11.5px;font-weight:700;letter-spacing:.04em;color:var(--u-mid)}
+.gpc-bar .gpb-g>.gpb2{display:flex!important;flex-wrap:wrap!important;gap:8px!important;overflow:visible!important;margin:0!important}
+.gpc-bar .gpb2>button{display:inline-flex!important;align-items:center!important;gap:8px!important;height:40px!important;min-height:40px!important;padding:0 14px 0 6px!important;border:1px solid var(--u-hair)!important;background:var(--u-surf)!important;color:var(--u-ink)!important;font-size:14.5px!important;font-weight:600!important;line-height:1!important;box-shadow:none!important}
+.gpc-bar .gpb2>button>i{width:28px!important;height:28px!important;border-radius:50%!important;flex:none!important;display:flex!important;align-items:center;justify-content:center;overflow:hidden;font-style:normal;font-size:12px;font-weight:800;background:color-mix(in srgb,var(--sp,#3C5A73) 14%,var(--u-surf))!important;color:var(--sp,#3C5A73)!important;margin:0!important;border:0!important}
+.gpc-bar .gpb2>button>i img{width:100%;height:100%;object-fit:cover;display:block}
+.gpc-bar .gpb2>button.on{background:var(--sp,#3C5A73)!important;border-color:var(--sp,#3C5A73)!important;color:#FBF8F2!important;font-weight:700!important}
+.gpc-bar .gpb2>button.on>i{background:rgba(251,248,242,.22)!important;color:#FBF8F2!important}
+.gpc-bar .gpb2>button.gpb-add{width:40px!important;height:40px!important;padding:0!important;justify-content:center!important;border-radius:50%!important;border:1.5px dashed var(--u-hair2)!important;background:transparent!important;color:var(--u-mid)!important;font-size:18px!important}
