@@ -10,16 +10,16 @@ from playwright.sync_api import sync_playwright
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 OUT = pathlib.Path(sys.argv[sys.argv.index('--out') + 1] if '--out' in sys.argv else '/tmp/store'); OUT.mkdir(parents=True, exist_ok=True)
 VW, VH, DPR = 402, 874, 3
-SHOTS = [  # (파일, 서비스, 탭, 제목, 작은 글) — 2026-11-29 1.2 기준(가계부 · 다이어리) · 탭: glance · dash · L:<아래 메뉴 글자> · S:<누를 단추>
-    ('01', 'ledger', 'glance', '오늘 할 일을 한눈에', '해야 할 일 · 건강 수첩 · 지출 · 다가오는 일'),
-    ('02', 'pet', 'dash', '반려동물 하루를 단추 하나로', '밥 · 산책 · 배변 · 접종을 한곳에'),
-    ('03', 'pet', 'L:통계', '기록이 쌓이면 흐름이 보입니다', '산책 · 급여 · 건강 기록을 칸별로 정리'),
-    ('04', 'baby', 'dash', '수유 · 기저귀 · 수면을 한곳에', '태아 · 영유아 기록장을 이어 씁니다'),
-    ('05', 'baby', 'L:통계', '하루 · 일주일 기록을 그래프로', '수유 · 수면 · 기저귀 흐름을 봅니다'),
-    ('06', 'ledger', 'P:나|L:대시보드', '이번 달 지출을 한눈에', '분류 막대 · 오늘 · 수입 · 남은 돈'),
-    ('07', 'ledger', 'P:나|L:통계', '어디에 썼는지 한눈에', '달마다 흐름과 쓴 곳을 그래프로 봅니다'),
-    ('08', 'ledger', 'P:나|L:기록', '기록은 날짜별로 정리됩니다', '누르면 바로 고칠 수 있습니다'),
-    ('09', 'ledger', 'L:대시보드|S:[data-cal="1"]', '일정과 기록을 캘린더에', '접종 · 검진 · 납부일을 한곳에'),
+SHOTS = [  # (파일, 서비스, 단계, 제목, 작은 글) — 2026-11-29 1.2 기준, 화면마다 다른 곳을 보이게(대표 「다 비슷해 보여」)
+    ('01', 'ledger', 'G', '가족과 프로필을 한눈에', '가족 카드 · 프로필 사진 · 오늘 숫자'),
+    ('02', 'ledger', 'G|Y:.gl-sec', '오늘 할 일부터 보여 드립니다', '해야 할 일 · 건강 수첩 · 지출 · 이번 주 일정'),
+    ('03', 'ledger', 'P:나|L:대시보드|S:.gr-plus', '+ 단추로 바로 기록', '직접 기록 또는 말로 기록'),
+    ('04', 'ledger', 'P:나|L:대시보드|S:[data-form="book:expense"]', '지출은 몇 번만 누르면 끝', '금액 · 분류 · 날짜만 고르면 됩니다'),
+    ('05', 'ledger', 'P:나|L:통계|Y:.gr-hero, .hero, #view .card', '어디에 썼는지 한눈에', '달마다 흐름과 쓴 곳을 그래프로 봅니다'),
+    ('06', 'ledger', 'L:대시보드|S:[data-cal="1"]', '일정과 기록을 캘린더에', '접종 · 검진 · 납부일을 한곳에'),
+    ('07', 'pet', 'L:대시보드|Y:.qhead, .quick', '반려동물 하루를 단추 하나로', '밥 · 산책 · 배변 · 접종을 한곳에'),
+    ('08', 'pet', 'L:통계|Y:#view .card', '기록이 쌓이면 흐름이 보입니다', '산책 · 급여 · 건강 기록을 정리해 드립니다'),
+    ('09', 'baby', 'L:대시보드|Y:.qhead, .quick, .bb-quick', '수유 · 기저귀 · 수면을 한곳에', '태아 · 영유아 기록장을 이어 씁니다'),
 ]
 URL = {'ledger': 'https://galog.kr/ledger/', 'pet': 'https://galog.kr/pet/?preview=1', 'baby': 'https://galog.kr/baby/'}
 HIDE = ['누구를 돌보시나요', '돌볼 가족을 추가해', '즐겨찾기를 새로 추가', '대시보드를 원하는 대로 구성', '홈 화면에 추가', '처음이시면']
@@ -72,17 +72,21 @@ with sync_playwright() as p:
             pg.click('[data-newkid=baby]'); pg.wait_for_timeout(300); pg.fill('#fName', '(예시) 봄이'); pg.fill('#fBirth', '2026-08-01'); pg.click('[data-savekid]'); pg.wait_for_timeout(900)
         for f, s2, t, *_ in SHOTS:
             if s2 != svc: continue
-            while '|' in t:
-                st0, t = t.split('|', 1)
-                if st0.startswith('L:'): pg.evaluate("l => { var b = [].slice.call(document.querySelectorAll('#tabs > button, #ds-tabs > button')).filter(function (x) { return (x.textContent || '').trim() === l; })[0]; b && b.click(); }", st0[2:]); pg.wait_for_timeout(1200); continue
-                nm = st0[2:]
-                pg.evaluate("n => { var b = [].slice.call(document.querySelectorAll('.h4-f, .h4-r')).filter(function (x) { var t = x.querySelector('b'); return t && t.textContent.trim() === n; })[0]; b && b.click(); }", nm); pg.wait_for_timeout(1500)
-            if t.startswith('L:'): pg.evaluate("l => { var b = [].slice.call(document.querySelectorAll('#tabs > button, #ds-tabs > button')).filter(function (x) { return (x.textContent || '').trim() === l; })[0]; b && b.click(); }", t[2:])
-            elif t.startswith('S:'): pg.evaluate("q => { var b = document.querySelector(q); b && b.click(); }", t[2:])
-            elif svc == 'ledger' and t == 'glance': pg.evaluate("() => { var b = document.getElementById('svBtn'); b && b.click(); }")
-            elif svc == 'ledger': pg.evaluate("t => { var b = document.querySelector('#tabs [data-tab=\"' + t + '\"]'); b && b.click(); }", t)
-            elif svc == 'pet' and t == 'dash': pg.evaluate("() => { var b = document.querySelector('#ds-tabs [data-t=\"dash\"]'); b && b.click(); }")
-            pg.wait_for_timeout(1200); tidy(pg); pg.wait_for_timeout(3200)
+            # 단계: G(「오늘」) · L:<아래 메뉴 글자> · P:<가족 카드 이름> · S:<누를 단추> · Y:<그 자리로 내리기> · J:<실행> — 「|」로 이음
+            pg.evaluate("() => { try { closeSheet(); } catch (e) {} try { closeModal(); } catch (e) {} var o = document.getElementById('gr-pick'); if (o) o.remove(); window.scrollTo(0, 0); }")
+            ys = []
+            for st0 in t.split('|'):
+                k, v = (st0[:1], st0[2:]) if st0[1:2] == ':' else (st0, '')
+                if k == 'G': pg.evaluate("() => { var b = document.getElementById('svBtn'); b && b.click(); }")
+                elif k == 'L': pg.evaluate("l => { var b = [].slice.call(document.querySelectorAll('#tabs > button, #ds-tabs > button')).filter(function (x) { return (x.textContent || '').trim() === l; })[0]; b && b.click(); }", v)
+                elif k == 'P': pg.evaluate("n => { var b = [].slice.call(document.querySelectorAll('.h4-f, .h4-r')).filter(function (x) { var t = x.querySelector('b'); return t && t.textContent.trim() === n; })[0]; b && b.click(); }", v)
+                elif k == 'S': pg.evaluate("q => { var b = document.querySelector(q); b && b.click(); }", v)
+                elif k == 'J': pg.evaluate(v)
+                elif k == 'Y': ys.append(v); continue
+                pg.wait_for_timeout(1300)
+            tidy(pg); pg.wait_for_timeout(2600)
+            for y in ys: pg.evaluate("q => { var e = document.querySelector(q); if (e) window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 86); }", y)
+            pg.wait_for_timeout(900)
             pth = OUT / ('raw-%s.png' % f); pg.screenshot(path=str(pth)); raw[f] = pth
         c.close()
     b.close()
