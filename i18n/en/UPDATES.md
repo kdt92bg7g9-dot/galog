@@ -1,3 +1,7 @@
+## v3.54.20 — Operators can no longer see your records (2026-11-29)
+
+- Operators can no longer see the records you enter (pet profiles, résumés and more) on admin screens. We only read what you send us through 1:1 inquiries, to answer you. The Terms and Privacy Policy now say the same.
+
 ## v3.54.19 — Say it with the + button, tidier screens (2026-11-29)
 
 - Tapping + now lets you choose to type it in or say it. The floating mic button moved into the + button.
