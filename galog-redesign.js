@@ -95,3 +95,29 @@
     return '<span class="gsw" style="--c:' + c[0] + '"><span class="gsw-ic" aria-hidden="true">' + icon(c[1], 22) + '</span><span class="gsw-tx"><b>' + esc(title) + '</b><small>' + esc(sub) + '</small></span>' + (cur ? '<em class="gsw-now">지금 화면</em>' : '<span class="gsw-go" aria-hidden="true">' + icon('chev', 16) + '</span>') + '</span>'; }
   window.GR = { tiles: tiles, head: head, esc: esc, icon: icon, area: area, ring: ring, hero: hero, rings: rings, rank: rank, heat: heat, ins: ins, sum4: sum4, tl: tl, card: card, svc: svc, mon: mon };
 })();
+/* 하단바 가운데 「+ 기록」 · 한 줄 기록 칸 감춤(2026-11-29 대표 「하단 메뉴는 되돌리기 전처럼 중간에 + (등록) 버튼 · 한 줄 기록은 빼 줘」)
+   + 를 누르면 그 화면의 「무엇을 기록하시겠습니까?」: 가계부 = 지출 · 수입 고르기 창, 반려동물 = 기록 유형 창, 육아 = 대시보드의 기록 단추 줄 */
+(function () {
+  var D = document, P = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '').replace(/^\/care\//, '/').replace(/^\/home\//, '/ledger/');
+  var SVC = /^\/ledger\//.test(P) ? 'ledger' : /^\/pet\//.test(P) ? 'pet' : /^\/baby\//.test(P) ? 'baby' : '';
+  try { if (localStorage.getItem('ds.qa.show') === '1') D.documentElement.setAttribute('data-qa-show', '1'); } catch (e) {}
+  if (!SVC || window.top !== window) return;
+  function fire(attr, val, id) { var b = D.createElement('button'); b.type = 'button'; if (attr) b.setAttribute(attr, val); if (id) b.id = id; b.hidden = true; (D.getElementById('app') || D.body).appendChild(b); b.click(); b.remove(); }
+  function plus() {
+    if (SVC === 'ledger') { if (!D.getElementById('fab')) fire(null, null, 'fab'); else D.getElementById('fab').click(); return; }
+    if (SVC === 'pet') { if (typeof window.quickMenu === 'function') { try { window.quickMenu(); return; } catch (e) {} } return; }
+    if (SVC === 'baby') { var t = D.querySelector('#ds-tabs [data-t="dash"]'); if (t && t.getAttribute('aria-selected') !== 'true') t.click();
+      setTimeout(function () { var q = D.querySelector('.bb-quick, [data-q="feed"], [data-q="body"]'); if (q) q.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 250); }
+  }
+  function put() {
+    var bar = D.querySelector('nav#tabs.tabs:not([hidden]), #ds-tabs.ds-tabs:not([hidden])'); if (!bar) return;
+    if (bar.querySelector('.gr-plus')) return;
+    var btns = bar.querySelectorAll(':scope > button:not(.gr-plus)'); if (btns.length < 2) return;
+    var p = D.createElement('button'); p.type = 'button'; p.className = 'gr-plus'; p.setAttribute('aria-label', '기록하기'); p.setAttribute('data-no-report', '1');
+    p.innerHTML = '<span aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>';
+    p.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); plus(); });
+    bar.insertBefore(p, btns[Math.floor(btns.length / 2)]);
+  }
+  new MutationObserver(put).observe(D.documentElement, { childList: true, subtree: true });
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', put); else put();
+})();

@@ -24,7 +24,7 @@
     if (b.hasAttribute('data-dbar')) { var dh = document.querySelector('[data-dayh="' + b.getAttribute('data-dbar') + '"]'); if (dh) { dh.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; } return toast('이날은 기록이 없습니다'); }
     if (b.id === 'spBtn') return sheetSpaces();
     if (b.id === 'acBtn') return window.DS_ACCOUNT_SHEET ? DS_ACCOUNT_SHEET() : sheetAccount();   /* 2026-11-27 시안 「내 계정 창」 — 공통 창(datasmith-acsheet.js) */
-    if (b.id === 'svBtn') return sheetSvc();
+    if (b.id === 'svBtn') { closeSheet(true); C.sel = TODAY; C.on = { me: true, fam: true, store: true }; return go('glance'); }   /* 2026-11-29 대표 「서비스 바꾸기 창은 없애고 로고 누르면 홈으로」 */
     if (b.id === 'fab') return sheetAdd();
     if (b.id === 'logoutBtn') { b.disabled = true; b.textContent = '로그아웃하는 중입니다'; var out = function () { location.replace('/login.html'); };   /* 닫음(2026-11-19): 다시 열 때 /welcome.html */ try { sb.auth.signOut().then(out, out); } catch (x) { out(); } return; }
     if (b.hasAttribute('data-theme')) { if (window.DS_THEME) DS_THEME.set(b.getAttribute('data-theme')); [].forEach.call(b.parentNode.children, function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); return; }

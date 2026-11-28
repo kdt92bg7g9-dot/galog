@@ -1,3 +1,11 @@
+## v3.54.16 (2026-11-29, 대표 시안 B · F 「이걸로 하자」 · 「하단바 전체 메뉴에 · 메신저 안 겹치게 · 서비스 바꾸기 창 없애기 · 로고 → 홈 · 하단 가운데 + · 한 줄 기록 빼기 · 「가계부 전체」 칩 없애기」)
+- 프로필 고르기 줄(datasmith-family.js groupBar · DS_PICKBAR.html lead): 다이어리 / 가계부 두 줄, 사진 · 첫 글자 동그라미, 고른 칩만 서비스 색. 「가계부 전체」 fallback 칩 뺌(05-split).
+- 「오늘」 위젯(05-split vGlance): 시안 F — gl-hero(첫 할 일 + 바로 하기 · 모두 보기) · gl-stats(건강 수첩 · 지출 · 다가오는 일) · gl-calc(이번 주) · gl-frow(우리 가족), 펼침은 기존 S.glOpen. CSS ledger/app.css.
+- 하단바: 「오늘」에서도 보임(06-goal), 가운데 +(galog-redesign.js — 가계부 sheetAdd · 반려동물 quickMenu · 육아 대시보드 기록 단추). 메신저 단추는 하단바 위로(datasmith-chat.js lift).
+- 서비스 바꾸기 창 대신 로고 → 「오늘」(ledger 17-click · baby · global-nav).
+- 한 줄 기록 칸 감춤(galog-redesign.css — html[data-qa-show] 일 때만, localStorage ds.qa.show=1 · qa-crud INIT 에서 켬). 코드 · 기능은 그대로.
+- qa: 176 + 26 + 11 통과.
+
 ## v3.54.15 (2026-11-28, 대표 「수정해줘야지」 — 앱스토어 1.2 글의 「다이어리」에 앱 안 이름 맞춤)
 - 서비스 이름으로 쓰인 「돌봄」만 「다이어리」로(서비스 이름표 · 「돌봄 · 반려동물/육아」 · 머리줄 · title · manifest · 가계부 · 돌봄 짝 · 「돌봄」 · 돌봄 화면 · 돌봄 함께 쓰기). 돌봄 기록 · 돌봄 대상 · 돌봄 비용 · 특별한 돌봄 같은 보통 낱말은 그대로. 조사 맞춤(다이어리로 · 를 · 는 · 와 · 가). 로고 ㄷㅂ → ㄷㅇㅇㄹ.
 - 한 줄 기록: 「다이어리」도 반려동물 화면으로(NAV · NAME1). 옛 메모지(diary) 이름표는 그대로(닫힌 화면).

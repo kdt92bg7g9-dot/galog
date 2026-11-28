@@ -1297,7 +1297,7 @@
     var b = ev.target.closest('button,a'); if (!b) { if (ev.target.id === 'sheetWrap') closeSheet(); return; }
     if (window.DS_SC && (DS_SC.click(b) || DS_SC.formClick(b))) return;
     if (b.hasAttribute('data-close')) return closeSheet();
-    if (b.id === 'svBtn') return sheetSvc();
+    if (b.id === 'svBtn') { location.href = '/ledger/?go=glance'; return; }   /* 2026-11-29 대표 「로고 누르면 홈으로」 */
     if (b.id === 'acBtn') { if (window.DS_ACCOUNT_SHEET) DS_ACCOUNT_SHEET(); else location.href = '/account.html'; return; }
     if (b.hasAttribute('data-settings')) { closeSheet(); S.tab = 'set'; window.scrollTo(0, 0); return render(); }
     if (b.hasAttribute('data-export')) return doExport();

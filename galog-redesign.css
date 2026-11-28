@@ -438,3 +438,11 @@ body:has(nav#tabs.tabs:not([hidden])),body:has(#ds-tabs.ds-tabs:not([hidden])){p
 .gpc-bar .gpb2>button.on{background:var(--sp,#3C5A73)!important;border-color:var(--sp,#3C5A73)!important;color:#FBF8F2!important;font-weight:700!important}
 .gpc-bar .gpb2>button.on>i{background:rgba(251,248,242,.22)!important;color:#FBF8F2!important}
 .gpc-bar .gpb2>button.gpb-add{width:40px!important;height:40px!important;padding:0!important;justify-content:center!important;border-radius:50%!important;border:1.5px dashed var(--u-hair2)!important;background:transparent!important;color:var(--u-mid)!important;font-size:18px!important}
+/* 하단바 가운데 + (2026-11-29) · 메신저 단추는 하단바 위로 · 한 줄 기록 칸 감춤 */
+nav#tabs.tabs>button.gr-plus,#ds-tabs.ds-tabs>button.gr-plus{flex:0 0 72px!important;position:relative!important;overflow:visible!important;min-height:56px!important;background:transparent!important;color:#FBF8F2!important}
+nav#tabs.tabs>button.gr-plus::before,#ds-tabs.ds-tabs>button.gr-plus::before{display:none!important;content:none!important}
+nav#tabs.tabs>button.gr-plus>span,#ds-tabs.ds-tabs>button.gr-plus>span{position:absolute;left:50%;top:-18px;transform:translateX(-50%);width:58px;height:58px;border-radius:50%;background:var(--sp,var(--u-acc,#A8432F));display:flex;align-items:center;justify-content:center;box-shadow:0 8px 18px -8px rgba(31,27,22,.55),0 0 0 5px var(--u-surf)}
+nav#tabs.tabs>button.gr-plus:active>span,#ds-tabs.ds-tabs>button.gr-plus:active>span{transform:translateX(-50%) scale(.94)}
+nav#tabs.tabs>button.gr-plus:focus-visible>span,#ds-tabs.ds-tabs>button.gr-plus:focus-visible>span{outline:2px solid var(--u-ink);outline-offset:3px}
+
+html:not([data-qa-show]) #ds-qa-slot,html:not([data-qa-show]) form#ds-qa,html:not([data-qa-show]) #ds-qa-msg,html:not([data-qa-show]) #ds-qa-demo{display:none!important}

@@ -257,7 +257,7 @@
     var sb0 = $('spbar'), showBar = X.loaded && ['dash', 'manage', 'report', 'settings'].indexOf(S.view) >= 0;
     if (sb0) { sb0.innerHTML = showBar ? TOPBAR : ''; sb0.hidden = !showBar; }
     /* 홈(한눈에 보기)에는 가계부의 탭 줄(대시보드 · 기록 · 통계 · 설정)을 두지 않음 — 홈은 가계부 화면이 아니라서, 「통계」가 켜진 채 보이던 것(2026-11-26 대표 「홈 화면에 이게 필요할까?」) */
-    try { $('tabs').hidden = S.view === 'glance' || S.view === 'year'; if (S.view !== 'glance' && S.view !== 'year') tabOn(S.view); } catch (e) {}
+    try { $('tabs').hidden = S.view === 'year'; if (S.view !== 'year') tabOn(S.view); } catch (e) {}   /* 2026-11-29 대표 「하단바 전체 메뉴에」 — 「오늘」에서도 보임(고른 칸 없음) */
     $('view').innerHTML = v;
     try { $('view').setAttribute('data-ldv', X.loaded ? S.view : ''); window.DS_LEDGER_RERENDER = render; } catch (eV) {}   /* 홈 편집(datasmith-dashedit.js)이 「오늘」인지 알고 다시 그리게(2026-11-27) */
     $('fab').hidden = S.view !== 'dash';

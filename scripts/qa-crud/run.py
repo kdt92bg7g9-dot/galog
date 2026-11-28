@@ -26,7 +26,8 @@ def handler(route):
         return route.fulfill(status=404, body='')
     return route.abort()
 
-INIT = """try { if (!sessionStorage.getItem('ds.glance.keep')) sessionStorage.setItem('ds.glance.s', '1'); } catch (e) {}
+INIT = """try { localStorage.setItem('ds.qa.show', '1'); } catch (e) {}
+try { if (!sessionStorage.getItem('ds.glance.keep')) sessionStorage.setItem('ds.glance.s', '1'); } catch (e) {}
 try { (function () { var d = new Date(); localStorage.setItem('ds.baby.bknote', d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')); })(); if (!localStorage.getItem('ds.fx.v1')) localStorage.setItem('ds.fx.v1', JSON.stringify({ skip: 1 })); localStorage.setItem('ds.help.intro','1'); localStorage.setItem('ds-lang-pick','kr'); localStorage.setItem('ds.qa.first','done'); ['asset','semteo','pet','ledger','care'].forEach(function(k){localStorage.setItem('ds-a2hs2:'+k,JSON.stringify({never:1,n:9,t:Date.now()}))}); localStorage.setItem('ds-a2hs','never'); localStorage.setItem('sb-rnyfvhttbqkuaixotloc-auth-token', JSON.stringify({user:{id:'u-demo'}})); } catch(e){}
 document.addEventListener('DOMContentLoaded',function(){var s=document.createElement('style');s.textContent='#ds-chat-btn,#ds-chat,#ds-cs,#previewBar,#ds-beta-pill,#ds-beta-bub,.ds-beta-note,#ds-ia,[id^=ds-a2hs],.ds-a2hs,#ds-sigw,#ds-hi,#ds-help-intro{display:none!important}';document.head.appendChild(s);});"""
 
@@ -603,7 +604,7 @@ def links(pg):
       o.pet = o.pet || {}; o.pet.qa = { name: '보리', at: Date.now(), days: {}, todo: { d: k, left: { pill: 2, drop: 1 }, at: Date.now() } }; localStorage.setItem('ds.cross.v1', JSON.stringify(o)); }""")
     pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(4200)
     glw(pg, 'todo')
-    ok(S0, '홈 해야 할 일에 반려동물 투약 · 할 일 개수', pg.evaluate("() => { var t = (document.querySelector('.gl-todo') || {}).innerText || ''; return /보리 오늘 할 일 3개/.test(t) && /투약 2/.test(t); }"), pg.evaluate("() => ((document.querySelector('.gl-todo') || {}).innerText || '').slice(0, 200)"))
+    ok(S0, '홈 해야 할 일에 반려동물 투약 · 할 일 개수', pg.evaluate("() => { var t = (document.querySelector('.gl-hero') || document.querySelector('.gl-todo') || {}).innerText || ''; return /보리 오늘 할 일 3개/.test(t) && /투약 2/.test(t); }"), pg.evaluate("() => ((document.querySelector('.gl-hero') || document.querySelector('.gl-todo') || {}).innerText || '').slice(0, 200)"))
     pg.evaluate("() => { var o = JSON.parse(localStorage.getItem('ds.cross.v1') || '{}'); if (o.pet) delete o.pet.qa; localStorage.setItem('ds.cross.v1', JSON.stringify(o)); }")
     ok(S0, '처음 연 가계부는 홈(한눈에 보기)', pg.evaluate("() => document.getElementById('view').getAttribute('data-ldv') === 'glance' && !document.querySelector('.gl-svc')"))
     pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(4200)
@@ -1292,7 +1293,7 @@ def family(pg):
     ok(S, '조부모 보기 → 가족 소식 먼저 · 나머지 접힘', pg.evaluate("() => !!document.querySelector('.fam-news') && !!document.querySelector('[data-easyall]') && !document.querySelector('.gl-todo')"))
     pg.evaluate("() => document.querySelector('[data-easyall]').click()"); pg.wait_for_timeout(500)
     glw(pg, 'todo')
-    ok(S, '「전체 홈 보기」 → 나머지 펼침', pg.evaluate("() => !!document.querySelector('.gl-todo')"))
+    ok(S, '「전체 홈 보기」 → 나머지 펼침', pg.evaluate("() => !!document.querySelector('.gl-hero, .gl-todo')"))
     pg.evaluate("() => localStorage.removeItem('ds.easy')")
     pg.goto('https://galog.kr/ledger/?go=year', wait_until='commit'); pg.wait_for_timeout(4500); clean(pg)
     ok(S, '?go=year → 올해 결산 걷어냄(2026-11-28 대표) — 결산 화면으로 가지 않음', pg.evaluate("() => !document.querySelector('.yr-hero')"))
@@ -1402,7 +1403,9 @@ def care_first(pg):
     ok(S, '살림 · 이번 달 지출 카드', pg.evaluate("() => /이번 달 지출/.test((document.querySelector('.gl-cost') || {}).textContent || '')"))
     ok(S, '화면 글에 「살림」 서비스 이름 없음(2026-11-28 다시 「가계부」)', pg.evaluate("() => !/살림(?!살이)/.test(document.getElementById('view').innerText)"))
     pg.evaluate("() => { var b = document.getElementById('svBtn') || document.querySelector('.logo'); b && b.click(); }"); pg.wait_for_timeout(500)
-    ok(S, '서비스 바꾸기 창 「오늘」', pg.evaluate("() => /오늘/.test((document.querySelector('#sheet .gsw-glance') || {}).textContent || '')"))
+    pg.wait_for_timeout(2500)
+    ok(S, '로고를 누르면 「오늘」로(서비스 바꾸기 창 없음 — 2026-11-29)', pg.evaluate("() => (typeof S === 'undefined' || S.view === 'glance') && /\\/ledger\\//.test(location.pathname) && !document.querySelector('#sheet .gsw-glance')"))
+    pg.goto('https://galog.kr/ledger/?go=glance', wait_until='commit'); pg.wait_for_timeout(4500); clean(pg)
     pg.evaluate("() => { try { closeSheet(); } catch (e) {} }")
     pg.evaluate("() => localStorage.setItem('qa.nobiz', '1')")
     pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)

@@ -1246,7 +1246,7 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
       /* 2026-11-25 리디자인: 가계부 · 다이어리 머리줄 로고는 「家 | 이름.」(점은 서비스 색) — 이력서 · 스포츠는 예전 그대로 */
       if (GLN) { b.classList.add('has-glogo'); b.innerHTML = '<span class="glogo" aria-hidden="true" style="--gl-c:' + col(KEY) + '">家<span class="gl-bar">|</span><span class="gl-nm">' + GLN + '</span><span class="gl-dot">.</span></span>'; } else b.innerHTML = '<span aria-hidden="true">' + (JM[KEY] || ME[1]) + '</span><i aria-hidden="true"></i>' + jmTag(KEY);   /* 2026-11-19 대표 지시: 머리줄 로고만 첫소리 글자로(ㄱㄱㅂ. ㅇㄹㅅ.) — 읽어 주는 이름(aria-label)과 다른 곳의 서비스 이름은 그대로 */
       /* 계정 화면(2026-11-28 대표 「이거 우리 없앴잖아」): 옛 서비스 바꾸기 창 대신 로고를 누르면 「오늘」로 — 이동은 하단바가 맡음 */
-      b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); if (KEY === 'account') { location.href = '/ledger/'; return; } sheet(); });
+      b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); location.href = '/ledger/?go=glance'; });   /* 2026-11-29 대표 「서비스 바꾸기 창은 없애고 로고 누르면 홈(오늘)으로」 */
       if (KEY === 'account') b.setAttribute('aria-label', '가록 — 오늘로 가기'), b.removeAttribute('aria-haspopup');
       bar.insertBefore(b, bar.firstChild);
       try { new MutationObserver(function () { b.style.setProperty('--sk-c', col(KEY)); }).observe(root, { attributes: true, attributeFilter: ['data-ds-theme'] }); } catch (e) {}

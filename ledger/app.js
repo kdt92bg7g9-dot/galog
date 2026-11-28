@@ -1800,15 +1800,26 @@
     if (!WG.some(function (w) { return w[0] === S.glOpen; })) S.glOpen = '';
     /* 두 묶음(2026-11-28 대표 「다가오는 일 · 캘린더 · 우리 가족은 공통, 해야 할 일 · 건강 수첩 · 지출은 별개 — 카테고리를 나눠 줘」):
        고른 사람 묶음(위 프로필 칸에서 고른 사람 기준) · 우리 집 공통 묶음. 펼친 카드는 그 묶음 안, 그 칸 줄 바로 아래 */
-    var grid = function (keys) {
-      var L = WG.filter(function (w) { return keys.indexOf(w[0]) >= 0; }), open = L.filter(function (w) { return w[0] === S.glOpen; })[0], oi = open ? L.indexOf(open) : -1, rowEnd = oi < 0 ? -1 : Math.min(L.length - 1, oi - oi % 2 + 1);
-      var panel = open ? '<div class="gl-wopen" data-for="' + open[0] + '">' + open[6] + '</div>' : '';
-      return '<div class="gl-wg" data-no-fold="1" data-ds-new="2026-11-28">' + L.map(function (w, i) { var on = S.glOpen === w[0];
-        return '<button type="button" class="gl-w' + (on ? ' on' : '') + (i === L.length - 1 && L.length % 2 ? ' wide' : '') + '" data-glw="' + w[0] + '" data-fold-label="' + w[7] + '" aria-expanded="' + on + '" style="--c:' + w[3] + '"><span class="h"><span class="ic">' + (window.GR ? GR.icon(w[2], 16) : '') + '</span><b>' + w[1] + '</b><span class="go" aria-hidden="true">' + (on ? '⌃' : '›') + '</span></span><span class="v">' + esc(w[4]) + '</span><small>' + esc(w[5]) + '</small></button>' + (i === rowEnd ? panel : ''); }).join('') + '</div>';
-    };
+    /* 시안 F 「지금 할 일 강조형」(2026-11-29 대표 「이걸로 하자」): 가장 먼저 할 일 하나를 큰 색 카드로, 나머지 숫자는 한 줄 세 칸, 캘린더는 이번 주 줄, 가족은 한 줄.
+       칸을 누르면 원래 카드가 그 묶음 바로 아래에 펼쳐짐(한 번에 하나 — 예전 위젯과 같은 S.glOpen) */
+    var byK = {}; WG.forEach(function (w) { byK[w[0]] = w; });
+    var panelOf = function (keys) { return keys.indexOf(S.glOpen) >= 0 && byK[S.glOpen] ? '<div class="gl-wopen" data-for="' + S.glOpen + '">' + byK[S.glOpen][6] + '</div>' : ''; };
+    var t0 = todo[0], hero = t0
+      ? '<div class="gl-hero" data-no-fold="1" style="--c:' + t0.c + '"><span class="k">해야 할 일 ' + todo.length + '건</span><b class="t">' + esc(t0.t) + '</b>' + (t0.sub ? '<small>' + esc(t0.sub) + '</small>' : '')
+        + '<span class="acts"><button type="button" class="pri" ' + t0.attrs + '>바로 하기</button>' + (todo.length > 1 ? '<button type="button" class="sec" data-glw="todo" aria-expanded="' + (S.glOpen === 'todo') + '">' + (S.glOpen === 'todo' ? '접기' : '모두 보기 ' + todo.length) + '</button>' : '') + '</span></div>'
+      : '<div class="gl-hero calm" data-no-fold="1"><span class="k">해야 할 일</span><b class="t">' + esc(FW ? FW.name + ' · 오늘 챙길 일이 없습니다' : '오늘 · 내일 챙길 일이 없습니다') + '</b><small>달력에서 날짜를 눌러 일정을 더할 수 있습니다</small></div>';
+    var stat = function (k) { var w = byK[k], on = S.glOpen === k; return '<button type="button" class="gl-st' + (on ? ' on' : '') + '" data-glw="' + k + '" data-fold-label="' + w[7] + '" aria-expanded="' + on + '" style="--c:' + w[3] + '"><span class="v">' + esc(w[4]) + '</span><b>' + w[1] + '</b><small>' + esc(w[5]) + '</small></button>'; };
+    var stats = '<div class="gl-stats" data-no-fold="1">' + stat('health') + stat('cost') + stat('up') + '</div>' + panelOf(['todo', 'health', 'cost', 'up']);
+    var wk0 = new Date(TODAY + 'T00:00:00'); wk0.setDate(wk0.getDate() - wk0.getDay());
+    var evs = events(), days = []; for (var di = 0; di < 7; di++) { var dd = new Date(wk0); dd.setDate(wk0.getDate() + di); days.push(dk(dd)); }
+    var WD = ['일', '월', '화', '수', '목', '금', '토'];
+    var week = '<div class="gl-week">' + days.map(function (d, i) { var has = evs.some(function (e) { return e.d === d; }); return '<button type="button" class="' + (d === TODAY ? 'on' : '') + '" data-calday="' + d + '" aria-label="' + (+d.slice(5, 7)) + '월 ' + (+d.slice(8, 10)) + '일' + (has ? ' 일정 있음' : '') + '"><small>' + WD[i] + '</small><b>' + (+d.slice(8, 10)) + '</b><i' + (has ? '' : ' class="no"') + '></i></button>'; }).join('') + '</div>';
+    var cw = byK.cal, fw = byK.fam;
+    var calCard = '<div class="gl-calc" data-no-fold="1" style="--c:' + cw[3] + '"><button type="button" class="hd" data-glw="cal" aria-expanded="' + (S.glOpen === 'cal') + '"><span class="ic">' + (window.GR ? GR.icon('cal', 16) : '') + '</span><b>' + esc(cw[4]) + ' · ' + esc(cw[5]) + '</b><span class="go" aria-hidden="true">' + (S.glOpen === 'cal' ? '⌃' : '›') + '</span></button>' + week + '</div>';
+    var famRow = '<button type="button" class="gl-frow" data-glw="fam" aria-expanded="' + (S.glOpen === 'fam') + '" style="--c:' + fw[3] + '"><span class="ic">' + (window.GR ? GR.icon('heart', 16) : '') + '</span><b>우리 가족 ' + esc(fw[4]) + '</b><small>' + esc(fw[5]) + '</small><span class="go" aria-hidden="true">' + (S.glOpen === 'fam' ? '⌃' : '›') + '</span></button>';
     var sec = function (t, sub) { return '<div class="gl-sec" data-no-fold="1"><b>' + esc(t) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div>'; };
-    var wg = sec(FW ? FW.name : '우리 가족 전체', FW ? '고른 가족의 할 일 · 건강 · 지출' : '할 일 · 건강 · 지출') + grid(['todo', 'health', 'cost'])
-      + sec('우리 집 공통', '일정 · 캘린더 · 가족') + grid(['up', 'cal', 'fam']);
+    var wg = sec(FW ? FW.name : '우리 가족 전체', '오늘') + hero + stats
+      + sec('우리 집 공통', '캘린더 · 가족') + calCard + famRow + panelOf(['cal', 'fam']);
     return head + LB(strip, '돌봄 대상') + ql + (FM && FM.easy() ? LB(FM.newsCard(), '가족 소식') : '') + wg   /* 프로필 칸이 맨 위 — 반려동물 · 육아 · 어르신 화면과 같은 순서(2026-11-28) */ + LB(yc, '한 해 돌아보기');
   }
   /* 이번 달 지출(2026-11-27): 「나」 가계부의 반려동물 · 육아 · 의료·건강 지출 합계와 이번 달 지출 전체. 누르면 가계부 대시보드 */
@@ -2714,7 +2725,7 @@
       try { if (window.DS_FAMILY && DS_FAMILY.photo) DS_FAMILY.photo.ledger = { can: function () { return false; } }; } catch (eH) {}
       try { if (window.DS_FAMILY && DS_FAMILY.topCard) UNI = DS_FAMILY.topCard({ cur: S.sp === 'all' ? 'ledger:all' : 'ledger:' + (csp ? csp.id : S.sp), edit: { attrs: 'data-spmanage="1"', aria: '공간 수정 · 추가 · 삭제', label: '수정' },
         same: function (m) { if (m.svc !== 'ledger') return null; var x = SPL.filter(function (y) { return 'ledger:' + y.id === m.key; })[0]; return x ? 'data-sp="' + x.kind + '" data-spid="' + esc(x.id) + '"' : null; },
-        fallback: S.sp === 'all' ? { key: 'ledger:all', svc: 'ledger', name: '가계부 전체', pic: '', kind: subP, line: '', href: '/ledger/' } : null }); } catch (eU) { UNI = ''; }
+        fallback: null }); } catch (eU) { UNI = ''; }   /* 「가계부 전체」 칩은 뺌(2026-11-29 대표 「어쩔 때 뜨고 어쩔 때 안 떠 — 없애 줘」) */
       if (UNI) TOPBAR = UNI; else TOPBAR = DS_PICKBAR.card({ av: S.sp === 'all' ? '<b style="font-size:20px">' + SPL.length + '</b>' : avatar(S.sp, 56), color: S.sp === 'all' ? 'var(--u-ink)' : SP[S.sp].c, name: nmP, sub: subP, tags: tgP, edit: { attrs: 'data-spmanage="1"', aria: '공간 수정 · 추가 · 삭제' }, bar: TOPBAR });
     }
     QUICKINPUT = '<div id="ds-qa-slot" data-ds-new="2026-11-19"></div>'
@@ -3069,7 +3080,7 @@
     var sb0 = $('spbar'), showBar = X.loaded && ['dash', 'manage', 'report', 'settings'].indexOf(S.view) >= 0;
     if (sb0) { sb0.innerHTML = showBar ? TOPBAR : ''; sb0.hidden = !showBar; }
     /* 홈(한눈에 보기)에는 가계부의 탭 줄(대시보드 · 기록 · 통계 · 설정)을 두지 않음 — 홈은 가계부 화면이 아니라서, 「통계」가 켜진 채 보이던 것(2026-11-26 대표 「홈 화면에 이게 필요할까?」) */
-    try { $('tabs').hidden = S.view === 'glance' || S.view === 'year'; if (S.view !== 'glance' && S.view !== 'year') tabOn(S.view); } catch (e) {}
+    try { $('tabs').hidden = S.view === 'year'; if (S.view !== 'year') tabOn(S.view); } catch (e) {}   /* 2026-11-29 대표 「하단바 전체 메뉴에」 — 「오늘」에서도 보임(고른 칸 없음) */
     $('view').innerHTML = v;
     try { $('view').setAttribute('data-ldv', X.loaded ? S.view : ''); window.DS_LEDGER_RERENDER = render; } catch (eV) {}   /* 홈 편집(datasmith-dashedit.js)이 「오늘」인지 알고 다시 그리게(2026-11-27) */
     $('fab').hidden = S.view !== 'dash';
@@ -5642,7 +5653,7 @@
     if (b.hasAttribute('data-dbar')) { var dh = document.querySelector('[data-dayh="' + b.getAttribute('data-dbar') + '"]'); if (dh) { dh.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; } return toast('이날은 기록이 없습니다'); }
     if (b.id === 'spBtn') return sheetSpaces();
     if (b.id === 'acBtn') return window.DS_ACCOUNT_SHEET ? DS_ACCOUNT_SHEET() : sheetAccount();   /* 2026-11-27 시안 「내 계정 창」 — 공통 창(datasmith-acsheet.js) */
-    if (b.id === 'svBtn') return sheetSvc();
+    if (b.id === 'svBtn') { closeSheet(true); C.sel = TODAY; C.on = { me: true, fam: true, store: true }; return go('glance'); }   /* 2026-11-29 대표 「서비스 바꾸기 창은 없애고 로고 누르면 홈으로」 */
     if (b.id === 'fab') return sheetAdd();
     if (b.id === 'logoutBtn') { b.disabled = true; b.textContent = '로그아웃하는 중입니다'; var out = function () { location.replace('/login.html'); };   /* 닫음(2026-11-19): 다시 열 때 /welcome.html */ try { sb.auth.signOut().then(out, out); } catch (x) { out(); } return; }
     if (b.hasAttribute('data-theme')) { if (window.DS_THEME) DS_THEME.set(b.getAttribute('data-theme')); [].forEach.call(b.parentNode.children, function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); return; }

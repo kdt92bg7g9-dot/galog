@@ -1,3 +1,9 @@
+## v3.54.16 — A + button in the bottom bar and a new Today (2026-11-29)
+
+- The bottom menu now has a + button in the middle to log right away, and it shows on Today too.
+- Today highlights the one thing to do now, with health, spending and upcoming items in one row and this week's calendar.
+- Tapping the Galog logo takes you to Today. The profile picker is now split into Diary and Household Budget.
+
 ## v3.54.15 — Diary (2026-11-28)
 
 - Care for pets and babies is now called Diary. Screens, features and records stay the same.

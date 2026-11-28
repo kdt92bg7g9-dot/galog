@@ -2845,5 +2845,16 @@
  "<b>공간 초대 · 가계부의 가족 · 모임 · 사업 공간</b><br>「우리 가족」 · 「독서 모임」 같은 공간 하나에 사람을 초대해 그 공간 가계부만 함께 기록합니다. 내 「나」 가계부는 「내 가계부에서 공유」로 고른 기록만 올라갑니다.<br><br><b>계정 연결의 가계부 스위치 · 내 계정 › 함께 쓰기</b><br>예전 방식입니다. 켜면 내 가계부 전체를 그 사람에게 보여 주고(보기 전용), 공간과는 상관이 없습니다. 다이어리 함께 쓰기 · 주고받은 돈 공유는 이 연결을 씁니다.": "<b>Space invitations · family, group, and business spaces in the ledger</b><br>Invite people to one space, like “Our family” or “Book club,” to keep only that space’s ledger together. From your “Me” ledger, only records you pick with “Share from my ledger” are added.<br><br><b>Ledger switch in account connections · Account › Sharing</b><br>The older method. Turning it on shows your whole ledger to that person (view only) and isn’t tied to spaces. Diary sharing and money given and received sharing use this connection.",
  "다이어리 · 반려동물": "Diary · Pets",
  "ㄷㅇㅇㄹ": "Diary",
- "다이어리 · 육아": "Diary · Baby"
+ "다이어리 · 육아": "Diary · Baby",
+ "\"><span class=\"k\">해야 할 일 ": "\"><span class=\"k\">To-dos ",
+ "건</span><b class=\"t\">": "</span><b class=\"t\">",
+ ">바로 하기</button>": ">Do it now</button>",
+ "모두 보기 ": "See all ",
+ "<div class=\"gl-hero calm\" data-no-fold=\"1\"><span class=\"k\">해야 할 일</span><b class=\"t\">": "<div class=\"gl-hero calm\" data-no-fold=\"1\"><span class=\"k\">To-dos</span><b class=\"t\">",
+ " · 오늘 챙길 일이 없습니다": " · Nothing to do today",
+ "오늘 · 내일 챙길 일이 없습니다": "Nothing to do today or tomorrow",
+ "</b><small>달력에서 날짜를 눌러 일정을 더할 수 있습니다</small></div>": "</b><small>Tap a date on the calendar to add a plan</small></div>",
+ " 일정 있음": ", has plans",
+ "</span><b>우리 가족 ": "</span><b>Our family ",
+ "캘린더 · 가족": "Calendar · Family"
 }
