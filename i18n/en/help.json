@@ -1583,5 +1583,10 @@
  "다이어리 · 반려동물": "Diary · Pets",
  "다이어리 · 육아": "Diary · Baby",
  "가계부 지출에 반려동물 · 아이 가운데 대상을 고르면 대상별 이번 달 지출로 모이고, 각 다이어리 화면에 「이번 달 ○○에게 쓴 돈」이 보입니다. 고른 대상은 이 기기에만 저장합니다.": "Pick a pet or child for a Ledger expense and it is totaled by person for this month, and each care screen shows Spent on ○○ this month. Your choice is saved on this device only.",
- "반려동물 · 아이는 각 다이어리 화면에 등록한 이름으로 보입니다. 이 기기에만 저장하며 서버 · 함께 쓰는 사람에게는 보내지 않습니다.": "Pets and children appear by the names registered on each care screen. Saved on this device only and never sent to the server or people you share with."
+ "반려동물 · 아이는 각 다이어리 화면에 등록한 이름으로 보입니다. 이 기기에만 저장하며 서버 · 함께 쓰는 사람에게는 보내지 않습니다.": "Pets and children appear by the names registered on each care screen. Saved on this device only and never sent to the server or people you share with.",
+ "자주 찾는 기능 4개가 한 줄에 보입니다.": "Four shortcuts appear in one row.",
+ "기록 단추를 한 줄에 모았습니다. 「편집」에서 자주 찾는 기능 4개를 직접 선택합니다.": "Record buttons in one row. Choose four shortcuts in \"Edit\".",
+ "가계부의 기록 · 화면을 여는 단추를 한 줄에 모았습니다. 「편집」에서 자주 찾는 기능 4개를 직접 선택합니다.": "Buttons that open budget records and screens, in one row. Choose four shortcuts in \"Edit\".",
+ "자주 찾는 기능 4개가 한 줄에 보입니다. 필요한 단추를 찾습니다.": "Four shortcuts appear in one row. Find the button you need.",
+ "돌봄의 기록 단추를 한 줄에 모았습니다. 「편집」에서 자주 찾는 기능 4개를 직접 선택합니다. 「물 기록」처럼 누르면 바로 저장되는 단추도 있습니다.": "Care record buttons, in one row. Choose four shortcuts in \"Edit\". Some buttons, like \"Water\", save right away."
 }

@@ -278,7 +278,7 @@
             var D4 = preg ? ['body', 'weight', 'visit', 'diary'] : ['feed', 'diaper', 'sleep', 'temp'];
             DS_QUICK.reg(ST, { G: function () { return G; }, list: function () { return list; }, four: true, D4: D4, redraw: function () { render(); } });
             var F4 = DS_QUICK.four(ST, list, G, null, D4);
-            return '<div class="quick bb-quick gq4" role="group" aria-label="자주 찾는 대표 기능">' + F4.map(function (o) { return one(o.x).replace(/^<button /, '<button style="--qc:' + o.color + '" '); }).join('') + '</div>'
+            return '<div class="quick bb-quick gq4" role="group" aria-label="자주 찾는 기능">' + F4.map(function (o) { return one(o.x).replace(/^<button /, '<button style="--qc:' + o.color + '" '); }).join('') + '</div>'
               + (DS_QUICK.moreBtn ? DS_QUICK.moreBtn(ST) + DS_QUICK.hidden(ST, F4.map(function (o) { return o.key; })).replace('class="gq-hide"', 'class="gq-hide bb-quick"') : '') + (DS_QUICK.now ? DS_QUICK.now(ST, F4.map(function (o) { return o.key; })) : '');
           }
           return (DS_QUICK.picked ? DS_QUICK.picked(ST, list, G) : DS_QUICK.groups(list, G)).map(function (g) { return DS_QUICK.gh(g.name, g.color) + '<div class="quick bb-quick bb-qg" role="group" aria-label="' + g.name + '" style="--qc:' + g.color + '">' + g.items.map(one).join('') + '</div>'; }).join('');

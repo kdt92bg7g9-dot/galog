@@ -979,5 +979,6 @@
  "<button type=\"button\" class=\"opt\" data-newkid=\"baby\"><i class=\"dot\" style=\"background:var(--sp)\"></i><span style=\"flex:1;display:flex;flex-direction:column\"><b style=\"font-size:16.5px\">영유아</b><span class=\"sub\">수유 · 기저귀 · 수면 · 체온 · 성장 · 일기</span></span></button></div>": "<button type=\"button\" class=\"opt\" data-newkid=\"baby\"><i class=\"dot\" style=\"background:var(--sp)\"></i><span style=\"flex:1;display:flex;flex-direction:column\"><b style=\"font-size:16.5px\">Baby & toddler</b><span class=\"sub\">Feeding · Diapers · Sleep · Temperature · Growth · Journal</span></span></button></div>",
  "다른 태아 · 영유아 기록장": "Another pregnancy or baby journal",
  "영유아": "Baby & toddler",
- "-:특별한 돌봄 — 2026-11-29 꺼짐, 남은 기록은 목록만": "-:Special care — turned off 2026-11-29, existing records list only"
+ "-:특별한 돌봄 — 2026-11-29 꺼짐, 남은 기록은 목록만": "-:Special care — turned off 2026-11-29, existing records list only",
+ "<div class=\"quick bb-quick gq4\" role=\"group\" aria-label=\"자주 찾는 기능\">": "<div class=\"quick bb-quick gq4\" role=\"group\" aria-label=\"Frequent shortcuts\">"
 }

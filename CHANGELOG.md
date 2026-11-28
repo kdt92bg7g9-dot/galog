@@ -1,3 +1,6 @@
+## v3.54.27 (2026-11-29, 대표 「지금 같이 빼줘」 — 서비스 바꾸기 창 걷어낸 뒤 남은 길)
+- ledger/parts/15-oneline.js: 한 줄 기록 명령 「서비스 바꾸기 · 돌봄 · 다른 서비스」 → sheetSvc() 줄 뺌(로고 · 하단바가 이동을 맡음, v3.54.16). sheetSvc 함수는 부르는 곳 없이 남김(지우지 않음).
+- 대표 「대표 기능 > 자주 찾는 기능 편집」: datasmith-quick.js(편집 단추 · 창 제목 · 안내 · aria) · baby · ledger · senior 줄 aria · help/baby · pet · ledger 설명의 「대표 기능」 → 「자주 찾는 기능」. 영어 11줄.
 ## v3.54.26 (2026-11-29, 대표 「+ 버튼이 어플에서 안 눌려」 · 「반려동물 · 아이 추가 프로필 생성이 불가」 · 「메신저 잘린다」 · 「자산으로 등록 버튼이 아직도」 · 「위젯 이걸로」)
 - + 단추(galog-redesign.js): touchend 에서 바로 열고 뒤따르는 click 은 거름, 안쪽 그림은 pointer-events none · touch-action manipulation(앱 웹뷰에서 튀어나온 둥근 단추가 눌리지 않던 것 — 실기기 확인 필요).
 - 「누구를 돌보시나요?」(datasmith-parent.js): /pet/?add=pet → petAddForm, /baby/?add=newkid → 기록장 고르기. 전에는 화면만 열려 새 프로필을 만들 수 없었음.

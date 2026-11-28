@@ -1,3 +1,7 @@
+## v3.54.27 — Service switcher cleanup (2026-11-29)
+
+- Removed the unused "switch service" one-line command. Use the bottom menu to move between screens.
+- Renamed "Edit key features" to "Edit shortcuts".
 ## v3.54.26 — Fixes for the + button, adding profiles and the help window (2026-11-29)
 
 - Fixed the + button in the bottom menu not responding in the phone app.

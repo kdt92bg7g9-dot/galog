@@ -153,13 +153,13 @@
     w.innerHTML = '<div class="dsq-bg" data-qx="1"></div><div class="dsq-card"><div class="dsq-h"><b>전체 기능</b><button type="button" class="dsq-x" data-qx="1" aria-label="닫기">✕</button></div>'
       + G.map(function (g) { var ks = g[2].concat(g[3] || []).filter(function (k) { return byKey[k]; }); if (!ks.length) return '';
         return '<div class="dsq-g"><div class="dsq-gh"><i style="background:' + g[1] + '"></i>' + esc(g[0]) + '</div><div class="dsq-c">' + ks.map(function (k) { return '<button type="button" class="dsq-o" data-qgo="1" ' + attrsOf(R, byKey[k]) + '>' + esc(byKey[k][2]) + '</button>'; }).join('') + '</div></div>'; }).join('')
-      + '<div class="dsq-f"><button type="button" class="dsq-r" data-qedit="' + esc(store) + '" data-qx="1">대표 기능 편집</button><button type="button" class="dsq-ok" data-qx="1">닫기</button></div></div>';
+      + '<div class="dsq-f"><button type="button" class="dsq-r" data-qedit="' + esc(store) + '" data-qx="1">자주 찾는 기능 편집</button><button type="button" class="dsq-ok" data-qx="1">닫기</button></div></div>';
     w.addEventListener('click', function (e) { var t = e.target.closest ? e.target.closest('button,[data-qx]') : null; if (!t) return; if (t.hasAttribute('data-qgo') || t.hasAttribute('data-qx')) setTimeout(function () { w.remove(); }, 0); });
     document.body.appendChild(w);
   }
   document.addEventListener('click', function (e) { var b = e.target && e.target.closest && e.target.closest('[data-qall]'); if (!b) return; e.preventDefault(); all(b.getAttribute('data-qall')); }, true);
   function head2(store, cls) {
-    var b = '<button type="button" class="qedit" data-qedit="' + store + '" aria-label="자주 찾는 대표 기능 선택">편집</button>';
+    var b = '<button type="button" class="qedit" data-qedit="' + store + '" aria-label="자주 찾는 기능 선택">편집</button>';
     return cls ? '<div class="' + cls + ' qhead"><b>자주 찾는</b>' + b + '</div>' : '<div class="row qhead" style="margin:2px 2px -2px"><b style="font-size:14px">자주 찾는</b>' + b + '</div>';
   }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -172,8 +172,8 @@
     var old = document.getElementById('dsq-ed'); if (old) old.remove();
     var w = document.createElement('div'); w.id = 'dsq-ed'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', '자주 찾는 단추 고르기');
     function draw() {
-      w.innerHTML = '<div class="dsq-bg" data-qx="1"></div><div class="dsq-card"><div class="dsq-h"><b>' + (F4 ? '대표 기능 선택' : '자주 찾는 단추 고르기') + '</b><button type="button" class="dsq-x" data-qx="1" aria-label="닫기">✕</button></div>'
-        + (F4 ? '<p class="dsq-s">대표 기능을 ' + FOUR + '개까지 선택합니다(' + P4.length + ' / ' + FOUR + '). 선택한 차례대로 보이며, 이 기기에만 저장됩니다.</p>'
+      w.innerHTML = '<div class="dsq-bg" data-qx="1"></div><div class="dsq-card"><div class="dsq-h"><b>' + (F4 ? '자주 찾는 기능 선택' : '자주 찾는 단추 고르기') + '</b><button type="button" class="dsq-x" data-qx="1" aria-label="닫기">✕</button></div>'
+        + (F4 ? '<p class="dsq-s">자주 찾는 기능을 ' + FOUR + '개까지 선택합니다(' + P4.length + ' / ' + FOUR + '). 선택한 차례대로 보이며, 이 기기에만 저장됩니다.</p>'
           + G.map(function (g) {
             var all = g[2].concat(g[3] || []).filter(function (k) { return byKey[k]; });
             if (!all.length) return '';

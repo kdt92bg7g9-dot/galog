@@ -211,7 +211,7 @@
     var D4 = ['med', 'bp', 'meal', 'visit'];
     DS_QUICK.reg(ST, { G: function () { return G; }, list: function () { return list; }, four: true, D4: D4, redraw: function () { render(); } });
     var F4 = DS_QUICK.four(ST, list, G, null, D4);
-    return (DS_QUICK.head2 ? DS_QUICK.head2(ST) : '') + '<div class="quick sn-quick gq4" role="group" aria-label="자주 찾는 대표 기능">' + F4.map(function (o) { return one(o.key, o.color); }).join('') + '</div>'
+    return (DS_QUICK.head2 ? DS_QUICK.head2(ST) : '') + '<div class="quick sn-quick gq4" role="group" aria-label="자주 찾는 기능">' + F4.map(function (o) { return one(o.key, o.color); }).join('') + '</div>'
       + (DS_QUICK.moreBtn ? DS_QUICK.moreBtn(ST) + DS_QUICK.hidden(ST, F4.map(function (o) { return o.key; })) : '');
   }
   /* 오늘 복약 체크(이용자가 「설정 › 복용 약」에 적은 약 · 시각만) */
