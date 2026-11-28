@@ -59,6 +59,7 @@ begin
 end $f$;
 
 revoke all on function public._ds_fam_mention_ok(uuid, uuid[]), public.ds_fam_post_add3(uuid, text, text, text[], jsonb, text[], uuid[]), public.ds_fam_comment_add2(uuid, text, uuid[]) from public, anon;
+revoke all on function public._ds_fam_mention_ok(uuid, uuid[]) from authenticated;   -- 남의 방 구성원 여부를 직접 묻지 못하게(함수 안에서만 씀)
 grant execute on function public.ds_fam_post_add3(uuid, text, text, text[], jsonb, text[], uuid[]), public.ds_fam_comment_add2(uuid, text, uuid[]) to authenticated;
 
 commit;
