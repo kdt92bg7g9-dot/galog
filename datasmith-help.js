@@ -50,6 +50,7 @@
     + '@keyframes dsiIn{from{opacity:0;transform:translateY(4px) scale(.96)}to{opacity:1;transform:none}}'
     + '.dsh-chips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}'
     + '.dsh-chips span{display:inline-flex;align-items:center;min-height:26px;padding:0 10px;border-radius:999px;background:color-mix(in srgb,var(--u-acc,var(--gold,#C3B4F2)) 14%,transparent);color:var(--u-ink,var(--ink,inherit));font-size:12.5px;font-weight:600;white-space:nowrap}'
+    + '.dsi{position:relative!important}.dsi::after{content:"";position:absolute;inset:-12px}.dsh-btn{position:relative}.dsh-btn::after{content:"";position:absolute;left:-6px;right:-6px;top:-10px;bottom:-10px}'   /* 2026-11-29 검수: 16px 동그라미 · 「자세히」의 누르는 영역을 넓힘(모양 그대로) */
     + '@media (prefers-reduced-motion:reduce){#dsi-pop{animation:none}.dsi{transition:none}}';
   css += '.dsx-del{display:inline-flex!important;align-items:center;justify-content:center;flex:none!important;width:38px!important;min-width:38px!important;height:38px!important;min-height:38px!important;padding:0!important;border-radius:50%!important;border:0!important;background:rgba(229,115,115,.12)!important;color:#E57373!important;cursor:pointer;transition:background-color .15s,transform .15s}'
     + '.dsx-del:hover{background:rgba(229,115,115,.22)!important}.dsx-del:active{transform:scale(.92)}.dsx-del svg{display:block}'

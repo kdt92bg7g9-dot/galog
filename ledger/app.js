@@ -201,11 +201,23 @@
     var sp = spaces().filter(function (x) { return x.id === id; })[0]; if (!sp) return;
     var M = []; try { M = (window.DS_FAMILY && DS_FAMILY.members ? DS_FAMILY.members() : []).filter(function (m) { return m.svc === 'pet' || m.svc === 'baby'; }); } catch (e) { M = []; }
     var cur = famWho(id); S.fwho = { id: id, on: {} }; M.forEach(function (m) { if (!cur || cur.indexOf(m.key) >= 0) S.fwho.on[m.key] = 1; });
-    openSheet('<span class="grip"></span><div class="sh-h"><b>' + esc(sp.name || '가족') + ' · 프로필</b>' + XB + '</div>'
-      + '<span class="sub">이 가족에서 함께 볼 반려동물 · 아이를 고르시길 바랍니다. 「오늘」의 할 일 · 일정이 고른 프로필 기준으로 보입니다.</span>'
-      + (M.length ? M.map(function (m) { var on = !!S.fwho.on[m.key]; return '<button type="button" class="opt' + (on ? ' on' : '') + '" data-fwhok="' + esc(m.key) + '" aria-pressed="' + on + '"><i class="dot" style="background:' + (m.svc === 'pet' ? '#3C5A73' : '#8C4A5E') + '"></i><b style="flex:1">' + esc(m.name) + '</b><span class="sub">' + (m.svc === 'pet' ? '반려동물' : '육아') + '</span></button>'; }).join('')
+    var ppl = []; try { ppl = spPplNames(sp); } catch (eP) { ppl = []; }
+    var col = function (m) { return m.svc === 'pet' ? '#3C5A73' : '#8C4A5E'; }, ini = function (n) { return esc(String(n || '').replace(/^\([^)]*\)\s*/, '').slice(0, 1)); };
+    var av = function (m) { return '<i class="fw-av" style="--c:' + col(m) + '" aria-hidden="true">' + (m.pic ? '<img src="' + esc(m.pic) + '" alt="">' : ini(m.name)) + '</i>'; };
+    openSheet('<span class="grip"></span><div class="sh-h"><b>' + esc(sp.name || '가족') + ' 수정</b>' + XB + '</div>'
+      + '<b class="fw-t">프로필</b><span class="sub fw-s">이 가족에 보일 프로필을 누르면 들어가고, 다시 누르면 빠집니다. 기록은 바뀌지 않습니다.</span>'
+      + (M.length ? '<div class="fw-g" role="group" aria-label="이 가족의 프로필">' + M.map(function (m) { var on = !!S.fwho.on[m.key]; return '<button type="button" class="fw-p' + (on ? ' on' : '') + '" data-fwhok="' + esc(m.key) + '" aria-pressed="' + on + '">' + av(m) + '<b>' + esc(m.name) + '</b><small>' + (m.svc === 'pet' ? '반려동물' : (m.kind === '태아' ? '태아' : '영유아')) + '</small><span class="fw-ck" aria-hidden="true">✓</span></button>'; }).join('') + '</div>'
         : '<span class="sub">아직 프로필이 없습니다.</span>')
-      + '<button type="button" class="btn ghost" data-fam-who="1">새 프로필 만들기</button>'
+      + '<button type="button" class="btn ghost" data-fam-who="1">＋ 새 프로필 만들기</button>'
+      + '<b class="fw-t">구성원</b>'
+      /* 사람마다 권한(함께 기록 · 보기 전용 — 04-view famLv · sheetFamPerm): 이 가족 가계부를 만든 사람이 지금 그 공간을 보고 있을 때는 구성원을 누르면 권한 창이 열림 */
+      + (function () { var prof = X.profiles.filter(function (q) { return q.id === X.pid; })[0] || {}, mine = sp.led && sp.led === X.pid, own = mine && prof.user_id === UID;
+          var BM = mine ? (X.bizMem || []).filter(function (m) { return m.user_id && m.user_id !== prof.user_id; }) : [];
+          if (BM.length) return '<div class="fw-g" aria-label="이 가족의 구성원">' + BM.map(function (m) { var n = m.display_name || '구성원', lv = FAMLV[famLv(m)] || '구성원';
+            return own ? '<button type="button" class="fw-p on" data-famperm="' + esc(m.id) + '" aria-label="' + esc(n) + ' 권한 바꾸기 · 지금 ' + lv + '"><i class="fw-av" style="--c:var(--u-acc)" aria-hidden="true">' + ini(n) + '</i><b>' + esc(n) + '</b><small>' + lv + '</small></button>'
+              : '<span class="fw-p on hu"><i class="fw-av" style="--c:var(--u-acc)" aria-hidden="true">' + ini(n) + '</i><b>' + esc(n) + '</b><small>' + lv + '</small></span>'; }).join('') + '</div>' + (own ? '<span class="sub fw-s">구성원을 누르면 권한(함께 기록 · 보기 전용)을 바꿀 수 있습니다.</span>' : '');
+          return ppl.length ? '<div class="fw-g" aria-label="이 가족의 구성원">' + ppl.map(function (n) { return '<span class="fw-p on hu"><i class="fw-av" style="--c:var(--u-acc)" aria-hidden="true">' + ini(n) + '</i><b>' + esc(n) + '</b><small>구성원</small></span>'; }).join('') + '</div>' : '<span class="sub fw-s">아직 함께 쓰는 구성원이 없습니다.</span>'; })()
+      + '<button type="button" class="btn ghost" data-spedit="' + esc(id) + '">구성원 넣고 빼기 · 가족 이름</button>'
       + '<button type="button" class="btn" data-fwhosave="1">저장</button>');
   }
   async function famWhoSave(btn) {
@@ -977,11 +989,11 @@
     return '<div class="card all-recent" data-no-fold><div class="row"><b style="font-size:16px">최근 기록</b><button type="button" class="lnk" data-mgo="book">더 보기 ›</button></div>'
       + recent.map(function (r) { return entryRow(r); }).join('') + '</div>';
   }
-  /* 이번 달 육아비(2026-11-20 대표 지시 「가계부 · 캘린더 · 계획이 서로 이어져야」): 분류 「육아」 지출이 있는 달에만 보입니다. 누르면 육아 화면으로 */
+  /* 이번 달 육아비(2026-11-20 대표 지시 「가계부 · 캘린더 · 계획이 서로 이어져야」): 분류 「육아」 지출이 있는 달에만 보입니다. 누르면 태아 · 영유아 화면으로 */
   function babyCard(v) {
     if (!v) return '';
     var pm = (function () { var d = new Date(YM + '-15T12:00:00'); d.setMonth(d.getMonth() - 1); var k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); return X.book.reduce(function (s, r) { return s + (r.kind === 'expense' && r.category === 'baby' && String(r.date || '').slice(0, 7) === k ? +r.amount || 0 : 0); }, 0); })();
-    return '<a class="card link" href="/baby/" data-care-direct="1" data-ds-new="2026-11-20" style="text-decoration:none;color:inherit;flex-direction:row;align-items:center;gap:12px"><i class="dot" style="background:var(--u-acc)"></i><span style="flex:1;display:flex;flex-direction:column"><span class="k">' + mLabel(YM) + ' 육아비</span><b style="font-size:20px">' + W(v) + '</b><span class="sub">' + (pm ? '지난달 ' + W(pm) : '분류 「육아」 지출의 합계입니다') + ' · 육아 기록 열기</span></span><span aria-hidden="true" style="color:var(--u-mid)">›</span></a>';
+    return '<a class="card link" href="/baby/" data-care-direct="1" data-ds-new="2026-11-20" style="text-decoration:none;color:inherit;flex-direction:row;align-items:center;gap:12px"><i class="dot" style="background:var(--u-acc)"></i><span style="flex:1;display:flex;flex-direction:column"><span class="k">' + mLabel(YM) + ' 육아비</span><b style="font-size:20px">' + W(v) + '</b><span class="sub">' + (pm ? '지난달 ' + W(pm) : '분류 「육아」 지출의 합계입니다') + ' · 태아 · 영유아 기록 열기</span></span><span aria-hidden="true" style="color:var(--u-mid)">›</span></a>';
   }
   /* 대시보드 맨 위 「이번 달 쓴 돈」(2026-11-23 대표 「UI 개선안 ㄱㄱ」 — 공통 법칙 1: 핵심 숫자를 맨 위에, 설명 대신 막대 · 숫자)
      큰 숫자 + 지난달과 견줌 + 분류 막대 + 오늘 · 들어온 돈 · 남은 돈. 누르면 「내 지출 자세히」. 접지 않음(data-no-fold) */
@@ -1767,7 +1779,7 @@
       + (viewOnly ? '' : '<div class="row" style="justify-content:center;gap:16px"><button type="button" class="lnk" data-newtask="' + p.id + '">+ 할 일</button>' + (p.user_id === UID ? '<button type="button" class="lnk" data-eplan="' + p.id + '">계획 수정</button>' : '') + (p.user_id === UID ? '<button type="button" class="lnk" data-delplan="' + p.id + '" data-ds-new="2026-11-20" style="color:var(--u-err)">계획 삭제</button>' : '') + '</div>')
       + (p.user_id === UID ? '' : '<span class="sub" style="text-align:center">함께 쓰는 계획입니다. 계획 이름 · 목표일 · 예산은 만든 사람만 고칠 수 있습니다.</span>');
   }
-  /* 한눈에 보기(2026-11-25 대표 「맨 위에 한눈에 보기 — 캘린더랑 중요한 내용을 한 화면에」): 오늘 네 칸(가계부 · 반려동물 · 육아 · 일정) + 다가오는 일 + 달력.
+  /* 한눈에 보기(2026-11-25 대표 「맨 위에 한눈에 보기 — 캘린더랑 중요한 내용을 한 화면에」): 오늘 네 칸(가계부 · 반려동물 · 태아 · 영유아 · 일정) + 다가오는 일 + 달력.
      반려동물 · 육아 숫자는 그 화면이 이 기기에 남긴 하루 요약(DS_CROSS — 숫자만)에서 읽습니다. 저장하는 것은 없습니다. */
   function vGlance() {
     /* 고른 공간 기준(2026-11-29 대표 「나 · 리즈네 · 탄비네가 왜 다 같지 — 해당 가족에 속한 프로필에 엮인 것을」): 나 → 「나」로 넣은 일정 · 계획, 가족 → 그 가족 공간으로 넣은 것 + 그 가족에 넣은 프로필의 할 일. 전체 → 모두 */
@@ -1782,11 +1794,11 @@
     var tiles = [
       { n: '오늘 지출', v: W(spent), i: 'card', c: '#A8432F', attrs: 'data-sp="me"' },
       { n: '반려동물', v: pw != null ? pw + '분 산책' : pn != null ? pn + '건' : '—', i: 'paw', c: '#3C5A73', attrs: 'data-href="/pet/"' },
-      { n: '육아', v: bf != null ? bf + '회 수유' : bn != null ? bn + '건' : '—', i: 'baby', c: '#8C4A5E', attrs: 'data-href="/baby/"' },
+      { n: '태아 · 영유아', v: bf != null ? bf + '회 수유' : bn != null ? bn + '건' : '—', i: 'baby', c: '#8C4A5E', attrs: 'data-href="/baby/"' },
       { n: '오늘 일정', v: todayEv + '건', i: 'cal', c: '#5F6E1E', attrs: 'data-calday="' + TODAY + '"' }];
     /* 2026-11-25 대표 「한눈에 보기 = 홈」: 이름을 「홈」으로, 맨 위에 서비스 세 칸(홈 화면과 같은 서비스 색) */
     /* 서비스 네 칸 — 차례는 늘 반려동물 → 육아 → 어르신 → 가계부(우리 가족 구성은 카드 순서만 바꿈) */
-    var SV4 = [['pet', '반려동물', '#3C5A73', 'paw', 'data-href="/pet/"'], ['baby', '육아', '#8C4A5E', 'baby', 'data-href="/baby/"'], ['ledger', '가계부', '#A8432F', 'card', 'data-sp="me"']];
+    var SV4 = [['pet', '반려동물', '#3C5A73', 'paw', 'data-href="/pet/"'], ['baby', '태아 · 영유아', '#8C4A5E', 'baby', 'data-href="/baby/"'], ['ledger', '가계부', '#A8432F', 'card', 'data-sp="me"']];
     var FOC = null; try { FOC = window.DS_HOMEPROF ? DS_HOMEPROF.focus() : null; } catch (eF) { FOC = null; }
     var svBtn = function (x) { return '<button type="button" ' + x[4] + ' style="--c:' + x[2] + '"><span class="ic">' + (window.GR ? GR.icon(x[3], 20) : '') + '</span><b>' + x[1] + '</b></button>'; };
     /* 2026-11-27 대표 「이 메뉴는 살려 줬으면」: 서비스 네 칸은 가족 구성과 상관없이 늘 같은 크기로 모두 — 가족 구성은 아래 카드 순서 · 보이기만 정함 */
@@ -1813,7 +1825,7 @@
     try { var hr = new Date().getHours(), cr2 = cr || {};
       var fresh = function (svc) { var m = cr2[svc] || {}; return Object.keys(m).some(function (id) { return m[id] && m[id].at && Date.now() - m[id].at < 14 * 864e5; }); };
       if (hr >= 12 && fresh('pet') && !petTodo && !(pn > 0) && !(pw > 0)) todo.push({ svc: 'pet', i: 'paw', c: '#3C5A73', t: '반려동물 오늘 기록이 아직 없습니다', sub: '밥 · 산책 · 배변을 남겨 두시길 바랍니다', attrs: 'data-href="/pet/"' });
-      if (hr >= 12 && fresh('baby') && !(bn > 0) && !(bf > 0)) todo.push({ svc: 'baby', i: 'baby', c: '#8C4A5E', t: '육아 오늘 기록이 아직 없습니다', sub: '수유 · 기저귀 · 수면을 남겨 두시길 바랍니다', attrs: 'data-href="/baby/"' });
+      if (hr >= 12 && fresh('baby') && !(bn > 0) && !(bf > 0)) todo.push({ svc: 'baby', i: 'baby', c: '#8C4A5E', t: '태아 · 영유아 오늘 기록이 아직 없습니다', sub: '수유 · 기저귀 · 수면을 남겨 두시길 바랍니다', attrs: 'data-href="/baby/"' });
       if (hr >= 18 && !X.book.some(function (r) { return r.date === TODAY; })) todo.push({ i: 'card', c: '#A8432F', t: '오늘 가계부 기록이 아직 없습니다', sub: '지출이 있으면 한 줄로 남기시길 바랍니다', attrs: 'data-form="book:expense"' });
     } catch (e) {}
     try { if (window.DS_SIGNALS && DS_SIGNALS.inbox) DS_SIGNALS.inbox().filter(function (n) { return !n.read_at; }).slice(0, 3).forEach(function (n) { todo.push({ svc: n.svc, i: n.svc === 'pet' ? 'paw' : n.svc === 'baby' ? 'baby' : 'spark', c: n.svc === 'pet' ? '#3C5A73' : n.svc === 'baby' ? '#8C4A5E' : '#A8432F', t: n.title, sub: '살펴볼 내용', attrs: 'data-href="' + esc(n.href || '') + '"' }); }); } catch (e) {}
@@ -1826,7 +1838,7 @@
     var todoCard = '<div class="card gl-todo"><div class="row"><b style="font-size:15px">해야 할 일</b><span class="sub">' + (todo.length ? todo.length + '건' : '') + '</span></div>'
       + (todo.length ? todo.map(function (o) { return '<button type="button" class="gl-tr" ' + o.attrs + ' style="--c:' + o.c + '"><span class="ic">' + (window.GR ? GR.icon(o.i, 16) : '') + '</span><span class="tx"><b>' + esc(o.t) + '</b><small>' + esc(o.sub) + '</small></span><span class="go" aria-hidden="true">›</span></button>'; }).join('')
         : '<span class="sub">오늘 · 내일 챙길 일이 없습니다. 달력에서 날짜를 눌러 일정을 더할 수 있습니다.</span>') + '</div>';
-    /* 한 줄 기록(2026-11-26 대표 「여기도 한 줄 기록 — 가계부 · 반려동물 · 육아 모두」): 같은 입력 칸(datasmith-qa.js)이 이 자리로 옮겨 옵니다. 가계부는 이 화면에서, 반려동물 · 육아는 그 화면의 입력 창으로 */
+    /* 한 줄 기록(2026-11-26 대표 「여기도 한 줄 기록 — 가계부 · 반려동물 · 태아 · 영유아 모두」): 같은 입력 칸(datasmith-qa.js)이 이 자리로 옮겨 옵니다. 가계부는 이 화면에서, 반려동물 · 육아는 그 화면의 입력 창으로 */
     var ql = '<div id="ds-qa-slot" data-ex="mix" data-ds-new="2026-11-26"></div>';
     /* 건강 수첩 · 조부모 보기(2026-11-27 대표 지시, /datasmith-family.js): 수첩은 해야 할 일 아래에. 조부모 보기 모드면 가족 소식 · 수첩만 먼저 보이고 나머지는 「전체 홈 보기」로 펼침 */
     var FM = window.DS_FAMILY, hc = '', yc = SLIM ? '' : yearEntry();   /* 2026-11-28 대표 「지우자」: 결산은 「통계」에서만 */
@@ -1884,7 +1896,7 @@
   }
   /* 이번 달 지출(2026-11-27): 「나」 가계부의 반려동물 · 육아 · 의료·건강 지출 합계와 이번 달 지출 전체. 누르면 가계부 대시보드 */
   function careSum() {
-    var ym = TODAY.slice(0, 7), K = [['pet', '반려동물', '#3C5A73'], ['baby', '육아', '#8C4A5E'], ['health', '병원 · 건강', '#A8432F']], by = {}, all = 0;
+    var ym = TODAY.slice(0, 7), K = [['pet', '반려동물', '#3C5A73'], ['baby', '태아 · 영유아', '#8C4A5E'], ['health', '병원 · 건강', '#A8432F']], by = {}, all = 0;
     X.book.forEach(function (r) { if (!r.date || r.date.slice(0, 7) !== ym || r.kind === 'income' || NOSPEND[r.category]) return; var a = +r.amount || 0; all += a; if (K.some(function (k) { return k[0] === r.category; })) by[r.category] = (by[r.category] || 0) + a; });
     return { K: K, by: by, all: all, care: K.reduce(function (t, k) { return t + (by[k[0]] || 0); }, 0) };
   }
@@ -1898,7 +1910,7 @@
     return '<button type="button" class="card gl-cost" data-sp="me" data-ds-new="2026-11-27"><span class="row"><b style="font-size:15px">가계부 · 이번 달 지출</b><span class="go" aria-hidden="true">›</span></span>'
       + '<span class="gl-cv"><b>' + W(care) + '</b><small>이번 달 지출 ' + W(all) + '</small></span>'
       + (care ? '<span class="gl-cbar" aria-hidden="true">' + K.filter(function (k) { return by[k[0]]; }).map(function (k) { return '<i style="flex:' + by[k[0]] + ';background:' + k[2] + '"></i>'; }).join('') + '</span><span class="gl-clg">' + K.filter(function (k) { return by[k[0]]; }).map(function (k) { return '<span><i style="background:' + k[2] + '"></i>' + k[1] + ' ' + W(by[k[0]]) + '</span>'; }).join('') + '</span>'
-        : '<span class="sub" style="margin:0">반려동물 · 육아 · 병원 지출이 생기면 여기에 모입니다.</span>') + '</button>';
+        : '<span class="sub" style="margin:0">반려동물 · 태아 · 영유아 · 병원 지출이 생기면 여기에 모입니다.</span>') + '</button>';
   }
   /* 건강 수첩 「캘린더에도 넣기」: 뭉뚱그린 이름(건강검진 · 병원 진료 · 예방접종) · 날짜만 내 캘린더에. 이용자가 고를 때만 */
   async function famCal(d, title) {
@@ -1907,9 +1919,9 @@
     catch (e) { toast('캘린더에 넣지 못했습니다. 잠시 후 캘린더에서 직접 더해 주시길 바랍니다'); }
   }
   /* ---------- 우리 가족 올해 결산(2026-11-27 대표 지시) ----------
-     예전 「올해의 기록」(/year/, 옛 서비스 기준)을 가계부 · 반려동물 · 육아 기준으로 새로 만들어 이 화면(S.view 'year')으로 옮겼습니다. /year/ 는 여기로 보냅니다.
+     예전 「올해의 기록」(/year/, 옛 서비스 기준)을 가계부 · 반려동물 · 태아 · 영유아 기준으로 새로 만들어 이 화면(S.view 'year')으로 옮겼습니다. /year/ 는 여기로 보냅니다.
      · 가계부 · 주고받은 돈 · 계획: 이 화면이 불러온 기록으로 셈. 반려동물 · 기록한 날: 서버 ds_year_wrap(sql/1172 — 읽기만, 본인 것만).
-     · 육아: 이 기기의 육아 기록(IndexedDB galog-baby)을 읽기만 합니다(서버로 보내지 않음, 없으면 만들지 않음). 내가 만든 기록장만 셉니다.
+     · 육아: 이 기기의 태아 · 영유아 기록(IndexedDB galog-baby)을 읽기만 합니다(서버로 보내지 않음, 없으면 만들지 않음). 내가 만든 기록장만 셉니다.
      · 공유 그림은 이 기기에서 만들고 서버로 보내지 않습니다. 금액 · 이름은 넣지 않고 횟수 · 날 수만 넣습니다. */
   var YR = { y: +TODAY.slice(0, 4), W: null, wy: 0, kb: null, kby: 0, img: '', from: 'glance' };
   function yearEntry() {
@@ -1923,7 +1935,7 @@
     if (YR.wy !== y) { YR.wy = y; YR.W = null; Promise.resolve(sb.rpc('ds_year_wrap', { p_year: y })).then(function (r) { YR.W = (r && !r.error && r.data) || { ok: false }; if (S.view === 'year') render(); }, function () { YR.W = { ok: false }; if (S.view === 'year') render(); }); }
     if (YR.kby !== y) { YR.kby = y; YR.kb = null; babyYear(y).then(function (o) { YR.kb = o; if (S.view === 'year') render(); }, function () { YR.kb = { none: 1 }; if (S.view === 'year') render(); }); }
   }
-  /* 육아 기록 읽기(읽기 전용 · 이 기기만) */
+  /* 태아 · 영유아 기록 읽기(읽기 전용 · 이 기기만) */
   function babyYear(y) {
     return new Promise(function (ok) {
       try {
@@ -1993,12 +2005,12 @@
       if (+P.walk_n) T.push({ i: 'walk', c: '#3C5A73', t: '반려동물 산책', v: (+P.walk_n).toLocaleString('ko-KR') + '번', sub: (+P.walk_km ? (Math.round(+P.walk_km * 10) / 10) + 'km · ' : '') + (+P.walk_min ? Math.round(+P.walk_min / 60) + '시간' : ''), attrs: 'data-href="/pet/"' });
       if (+P.feed_n) T.push({ i: 'bowl', c: '#3C5A73', t: '반려동물 급여', v: (+P.feed_n).toLocaleString('ko-KR') + '번', sub: '기록한 밥 · 간식', attrs: 'data-href="/pet/"' });
       K.forEach(function (k) {
-        if (k.kind === 'preg') return T.push({ i: 'heart', c: '#8C4A5E', t: '예비 엄마 기록', v: k.n + '건', sub: k.days + '일 기록 · 사진 ' + k.photo, attrs: 'data-href="/baby/"' });
+        if (k.kind === 'preg') return T.push({ i: 'heart', c: '#8C4A5E', t: '태아 기록', v: k.n + '건', sub: k.days + '일 기록 · 사진 ' + k.photo, attrs: 'data-href="/baby/"' });
         T.push({ i: 'baby', c: '#8C4A5E', t: k.born ? '올해 태어난 아기' : '아기 기록', v: k.n.toLocaleString('ko-KR') + '건', sub: '수유 ' + k.feed + ' · 일기 ' + k.diary + (k.cm ? ' · 키 +' + k.cm + 'cm' : ''), attrs: 'data-href="/baby/"' });
       });
       if (T.length) parts.push(GR.head('한 해 돌아보기') + GR.tiles(T));
     }
-    if (!parts.length) parts.push('<div class="card"><span class="sub">' + YR.y + '년 기록이 아직 많지 않습니다. 가계부 · 반려동물 · 육아에 기록이 쌓이면 여기 한 장으로 모아 드립니다.</span></div>');
+    if (!parts.length) parts.push('<div class="card"><span class="sub">' + YR.y + '년 기록이 아직 많지 않습니다. 가계부 · 반려동물 · 태아 · 영유아에 기록이 쌓이면 여기 한 장으로 모아 드립니다.</span></div>');
     var share = '<div class="card yr-share"><div class="row"><b style="font-size:15px">한 장으로 남기기</b><details class="dsq"><summary aria-label="설명 보기">?</summary><div>이 기기에서 그림을 만들고 서버로 보내지 않습니다. 금액과 이름은 넣지 않고 횟수 · 날 수만 넣습니다.</div></details></div>'
       + (YR.img ? '<img src="' + YR.img + '" alt="' + YR.y + ' 우리 가족 결산 그림" class="yr-img"><div class="grid2"><a class="btn ghost" href="' + YR.img + '" download="galog-' + YR.y + '.png">그림 저장</a><button type="button" class="btn" data-yshare="1">공유하기</button></div>'
         : '<span class="sub">금액 · 이름 없이 횟수만 담은 그림을 만듭니다.</span><button type="button" class="btn" data-ymake="1">결산 그림 만들기</button>') + '</div>';
@@ -4548,7 +4560,7 @@
   }
   /* 서비스 바꾸기(2026-11-19 대표 지시: 위쪽 「가계부 by 가록」을 누르면 다른 서비스로) */
   function sheetSvc() {
-    var o = [['/pet/', '다이어리 · 반려동물', '건강 · 산책 · 투약 기록', 'var(--u-acc)', 'ㄷㅇㅇㄹ', '반려동물'], ['/baby/', '다이어리 · 육아', '아기 · 예비 엄마 기록', 'var(--u-acc)', 'ㄷㅇㅇㄹ', '육아'], ['', '가계부', '지금 보고 있는 화면 · 돌봄 비용 · 가계', 'var(--s-me)', 'ㄱㄱㅂ'], ['/cv/#/admin', '이력서', '경력 · 포트폴리오 기록', '#5F6E1E', 'ㅇㄹㅅ'], ['/workout/', '스포츠', '운동 · 식사 · 몸 상태 기록', '#9A3D2B', 'ㅅㅍㅊ']];
+    var o = [['/pet/', '다이어리 · 반려동물', '건강 · 산책 · 투약 기록', 'var(--u-acc)', 'ㄷㅇㅇㄹ', '반려동물'], ['/baby/', '다이어리 · 태아 · 영유아', '임신 주차 · 수유 · 성장 기록', 'var(--u-acc)', 'ㄷㅇㅇㄹ', '태아 · 영유아'], ['', '가계부', '지금 보고 있는 화면 · 돌봄 비용 · 가계', 'var(--s-me)', 'ㄱㄱㅂ'], ['/cv/#/admin', '이력서', '경력 · 포트폴리오 기록', '#5F6E1E', 'ㅇㄹㅅ'], ['/workout/', '스포츠', '운동 · 식사 · 몸 상태 기록', '#9A3D2B', 'ㅅㅍㅊ']];
     openSheet('<span class="grip"></span><div class="sh-h"><b>어디로 가시겠습니까?</b>' + XB + '</div>' + (window.GR && GR.svc ? '<button type="button" class="opt gsw-glance" data-glance="1">' + GR.svc('glance', '오늘', '돌봄 소식 · 할 일 · 건강 수첩', false) + '</button>' : '') + o.filter(function (x) { if (x[0] === '' && S.view === 'glance' && window.DS_WHO && DS_WHO.salimHidden()) return false; var em = /^\/(cv|workout)\//.exec(x[0]); return !(em && ((Date.now() >= Date.parse('2026-12-19T00:00:00+09:00')) || !(window.DS_ENDING && window.DS_ENDING.ok(em[1])))); }).map(function (x) {
       var gk = x[0] === '' ? 'asset' : /pet/.test(x[0]) ? 'pet' : /baby/.test(x[0]) ? 'baby' : /senior/.test(x[0]) ? 'senior' : /cv/.test(x[0]) ? 'cv' : 'workout';   /* 2026-11-25 대표 「여기 디자인도 이쁘게」 */
       var inner = window.GR && GR.svc ? GR.svc(gk, x[5] || x[1], x[0] || S.view !== 'glance' ? x[2] : '돌봄 비용 · 가계 · 기록', !x[0] && S.view !== 'glance') : '<span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16.5px">' + x[1] + '</b><span class="sub">' + x[2] + '</span></span>';
@@ -5416,7 +5428,7 @@
     }
     return false;
   };
-  /* 육아 화면 계획 할 일의 「지출」(2026-11-20): /ledger/?add=plancost&pid=계획&title=할 일 — 계획 지출 창을 그 계획 · 이름으로 채워 엽니다. 저장은 이용자가 누를 때만 */
+  /* 태아 · 영유아 화면 계획 할 일의 「지출」(2026-11-20): /ledger/?add=plancost&pid=계획&title=할 일 — 계획 지출 창을 그 계획 · 이름으로 채워 엽니다. 저장은 이용자가 누를 때만 */
   function addOpen() {
     var q = null; try { q = new URLSearchParams(location.search); } catch (e) { return; }
     /* 첫 화면은 한눈에 보기(2026-11-25 대표 「어플 · 웹을 켜면 한눈에 보기가 첫 페이지」): 앱을 켜거나 주소 · 즐겨찾기로 처음 들어온 때(이번 창에서 처음, 다른 가록 화면에서 넘어온 것이 아닐 때)만 */
@@ -5428,7 +5440,7 @@
     if (q && q.get('go') === 'health') { try { history.replaceState(null, '', location.pathname); } catch (e) {} C.sel = TODAY; C.on = { me: true, fam: true, store: true }; S.glOpen = 'health'; go('glance'); return setTimeout(function () { var h = document.getElementById('fam-health'); if (h) try { h.scrollIntoView({ block: 'start' }); window.scrollBy(0, -80); } catch (e) {} }, 400); }   /* 가족 건강 수첩(2026-11-27) */
     if (q && q.get('go') === 'parent') { try { history.replaceState(null, '', location.pathname); } catch (e) {} C.sel = TODAY; C.on = { me: true, fam: true, store: true }; if (window.DS_SENIOR_OFF === false) return location.replace('/senior/'); }   /* 어르신 돌봄은 /senior/ 로 합침(2026-11-27) · 2026-11-28 걷어냄 — 「오늘」에 머묾 */
     if (q && q.get('go') === 'glance') { var wantN = q.get('panel') === 'notif'; try { history.replaceState(null, '', location.pathname); } catch (e) {} C.sel = TODAY; C.on = { me: true, fam: true, store: true }; go('glance'); if (wantN) setTimeout(function () { try { if (window.DS_NOTIF && window.DS_NOTIF.open) window.DS_NOTIF.open(); } catch (e) {} }, 700); return; }   /* 한눈에 보기(2026-11-25) */
-    if (q && q.get('go') === 'cal') { var cd = q.get('day') || ''; try { history.replaceState(null, '', location.pathname); } catch (e) {} if (okDate(cd)) { C.sel = cd; C.y = +cd.slice(0, 4); C.m = +cd.slice(5, 7) - 1; } C.on = { me: true, fam: true, store: true }; return go('cal'); }   /* 육아 화면의 「캘린더에서 보기」(2026-11-20) */
+    if (q && q.get('go') === 'cal') { var cd = q.get('day') || ''; try { history.replaceState(null, '', location.pathname); } catch (e) {} if (okDate(cd)) { C.sel = cd; C.y = +cd.slice(0, 4); C.m = +cd.slice(5, 7) - 1; } C.on = { me: true, fam: true, store: true }; return go('cal'); }   /* 태아 · 영유아 화면의 「캘린더에서 보기」(2026-11-20) */
     /* 앱 아이콘 바로가기 · Siri 단축어(2026-11-23 앱 심사 대비): ?add=expense → 지출 기록 창, ?add=oneline → 한 줄 기록 칸에 커서 */
     /* 함께 모으기 알림(sql/1243): /ledger/?go=pool&p=가계부 번호 — 그 공간으로 옮겨 모으기 창을 엽니다 */
     if (q && q.get('go') === 'pool' && !OFF.pool) { var pp = q.get('p') || ''; try { history.replaceState(null, '', location.pathname); } catch (e) {} var psp = spaces().filter(function (x) { return x.kind === 'fam' && x.led === pp; })[0]; if (psp) { S.poolOpen = true; setSpace('fam', psp.id); } return; }
@@ -5452,7 +5464,7 @@
     if (!ACC.project) return;
     formPlanCost(X.proj.some(function (x) { return x.id === pid; }) ? pid : null); var ti = $('fTitle'); if (ti && t) ti.value = t.replace(/\s*\(.*\)\s*$/, '');
   }
-  /* 출산 준비 계획(2026-11-20 대표 「육아에 예비 엄마도 · 우리 계획 기능도 활용」): 육아 화면의 단추가 /ledger/?tpl=birth&due=예정일 로 보냅니다.
+  /* 출산 준비 계획(2026-11-20 대표 「육아에 예비 엄마도 · 우리 계획 기능도 활용」): 태아 · 영유아 화면의 단추가 /ledger/?tpl=birth&due=예정일 로 보냅니다.
      「새 계획」 창을 채워 열고, 이용자가 「계획 만들기」를 누를 때만 계획과 기본 할 일을 만듭니다(할 일은 계획 안에서 고치고 지울 수 있음). */
   var TPL_BIRTH = [['임신 · 출산 진료비 지원 알아보기', -200], ['산후조리 장소 정하기', -150], ['출산휴가 · 육아휴직 일정 상의하기', -90], ['아기 옷 · 기저귀 · 젖병 준비', -42], ['아기 잠자리 준비', -42], ['카시트 준비', -28], ['출산 가방 싸기', -28], ['출생신고 (태어난 날부터 한 달 안)', 30]];
   function tplOpen() {

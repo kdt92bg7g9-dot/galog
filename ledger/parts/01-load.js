@@ -144,11 +144,23 @@
     var sp = spaces().filter(function (x) { return x.id === id; })[0]; if (!sp) return;
     var M = []; try { M = (window.DS_FAMILY && DS_FAMILY.members ? DS_FAMILY.members() : []).filter(function (m) { return m.svc === 'pet' || m.svc === 'baby'; }); } catch (e) { M = []; }
     var cur = famWho(id); S.fwho = { id: id, on: {} }; M.forEach(function (m) { if (!cur || cur.indexOf(m.key) >= 0) S.fwho.on[m.key] = 1; });
-    openSheet('<span class="grip"></span><div class="sh-h"><b>' + esc(sp.name || '가족') + ' · 프로필</b>' + XB + '</div>'
-      + '<span class="sub">이 가족에서 함께 볼 반려동물 · 아이를 고르시길 바랍니다. 「오늘」의 할 일 · 일정이 고른 프로필 기준으로 보입니다.</span>'
-      + (M.length ? M.map(function (m) { var on = !!S.fwho.on[m.key]; return '<button type="button" class="opt' + (on ? ' on' : '') + '" data-fwhok="' + esc(m.key) + '" aria-pressed="' + on + '"><i class="dot" style="background:' + (m.svc === 'pet' ? '#3C5A73' : '#8C4A5E') + '"></i><b style="flex:1">' + esc(m.name) + '</b><span class="sub">' + (m.svc === 'pet' ? '반려동물' : '육아') + '</span></button>'; }).join('')
+    var ppl = []; try { ppl = spPplNames(sp); } catch (eP) { ppl = []; }
+    var col = function (m) { return m.svc === 'pet' ? '#3C5A73' : '#8C4A5E'; }, ini = function (n) { return esc(String(n || '').replace(/^\([^)]*\)\s*/, '').slice(0, 1)); };
+    var av = function (m) { return '<i class="fw-av" style="--c:' + col(m) + '" aria-hidden="true">' + (m.pic ? '<img src="' + esc(m.pic) + '" alt="">' : ini(m.name)) + '</i>'; };
+    openSheet('<span class="grip"></span><div class="sh-h"><b>' + esc(sp.name || '가족') + ' 수정</b>' + XB + '</div>'
+      + '<b class="fw-t">프로필</b><span class="sub fw-s">이 가족에 보일 프로필을 누르면 들어가고, 다시 누르면 빠집니다. 기록은 바뀌지 않습니다.</span>'
+      + (M.length ? '<div class="fw-g" role="group" aria-label="이 가족의 프로필">' + M.map(function (m) { var on = !!S.fwho.on[m.key]; return '<button type="button" class="fw-p' + (on ? ' on' : '') + '" data-fwhok="' + esc(m.key) + '" aria-pressed="' + on + '">' + av(m) + '<b>' + esc(m.name) + '</b><small>' + (m.svc === 'pet' ? '반려동물' : (m.kind === '태아' ? '태아' : '영유아')) + '</small><span class="fw-ck" aria-hidden="true">✓</span></button>'; }).join('') + '</div>'
         : '<span class="sub">아직 프로필이 없습니다.</span>')
-      + '<button type="button" class="btn ghost" data-fam-who="1">새 프로필 만들기</button>'
+      + '<button type="button" class="btn ghost" data-fam-who="1">＋ 새 프로필 만들기</button>'
+      + '<b class="fw-t">구성원</b>'
+      /* 사람마다 권한(함께 기록 · 보기 전용 — 04-view famLv · sheetFamPerm): 이 가족 가계부를 만든 사람이 지금 그 공간을 보고 있을 때는 구성원을 누르면 권한 창이 열림 */
+      + (function () { var prof = X.profiles.filter(function (q) { return q.id === X.pid; })[0] || {}, mine = sp.led && sp.led === X.pid, own = mine && prof.user_id === UID;
+          var BM = mine ? (X.bizMem || []).filter(function (m) { return m.user_id && m.user_id !== prof.user_id; }) : [];
+          if (BM.length) return '<div class="fw-g" aria-label="이 가족의 구성원">' + BM.map(function (m) { var n = m.display_name || '구성원', lv = FAMLV[famLv(m)] || '구성원';
+            return own ? '<button type="button" class="fw-p on" data-famperm="' + esc(m.id) + '" aria-label="' + esc(n) + ' 권한 바꾸기 · 지금 ' + lv + '"><i class="fw-av" style="--c:var(--u-acc)" aria-hidden="true">' + ini(n) + '</i><b>' + esc(n) + '</b><small>' + lv + '</small></button>'
+              : '<span class="fw-p on hu"><i class="fw-av" style="--c:var(--u-acc)" aria-hidden="true">' + ini(n) + '</i><b>' + esc(n) + '</b><small>' + lv + '</small></span>'; }).join('') + '</div>' + (own ? '<span class="sub fw-s">구성원을 누르면 권한(함께 기록 · 보기 전용)을 바꿀 수 있습니다.</span>' : '');
+          return ppl.length ? '<div class="fw-g" aria-label="이 가족의 구성원">' + ppl.map(function (n) { return '<span class="fw-p on hu"><i class="fw-av" style="--c:var(--u-acc)" aria-hidden="true">' + ini(n) + '</i><b>' + esc(n) + '</b><small>구성원</small></span>'; }).join('') + '</div>' : '<span class="sub fw-s">아직 함께 쓰는 구성원이 없습니다.</span>'; })()
+      + '<button type="button" class="btn ghost" data-spedit="' + esc(id) + '">구성원 넣고 빼기 · 가족 이름</button>'
       + '<button type="button" class="btn" data-fwhosave="1">저장</button>');
   }
   async function famWhoSave(btn) {

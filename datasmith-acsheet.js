@@ -52,7 +52,7 @@
       + '<a class="who" href="/account.html" style="text-decoration:none;color:inherit"><span class="av" aria-hidden="true">' + esc(ini) + '</span><span class="nm"><b>' + esc(u.name || '이름 없음') + '</b><span>' + esc(u.email) + '</span>' + (isSuper() ? '<span class="tag">최고관리자</span>' : '') + '</span></a>'
       + row('/account.html', 'gear', '계정 설정', '이메일 · 글자 크기')
       + row('/account.html#share', 'share', '함께 쓰기', '연결한 가족 · 초대')
-      + row('/ledger/#manage-targets', 'user', '돌봄 대상 관리', '순서 · 보관함')
+      + (window.GS && GS.on ? row('/ledger/#manage-targets', 'user', '프로필 관리', '순서 · 보관함') : '')   /* 2026-11-29 검수: 「오늘」 새 틀이 꺼져 있으면 열리는 화면이 없어 줄을 감춤(죽은 링크) */
       + row('/account.html#backup-card', 'down', '통합 백업', '전체 기록 내려받기')
       + (window.DS_WHO && DS_WHO.salimHidden() ? row('/ledger/?go=salim', 'card', '가계부 전체 보기', '수입 · 지출 · 고정비 · 자산') : '')   /* 가계부를 서비스 바꾸기 창에서 뺀 회원(2026-11-28 — /datasmith-who.js) */
       + (false && window.DS_HOMEPROF ? '<a class="row" href="#" data-hp-open="1">' + ic('user') + '<span class="t"><b>우리 가족 구성</b><small>「오늘」에 크게 보일 서비스 고르기</small></span><span aria-hidden="true">›</span></a>' : '')

@@ -280,7 +280,7 @@
     }
     return false;
   };
-  /* 육아 화면 계획 할 일의 「지출」(2026-11-20): /ledger/?add=plancost&pid=계획&title=할 일 — 계획 지출 창을 그 계획 · 이름으로 채워 엽니다. 저장은 이용자가 누를 때만 */
+  /* 태아 · 영유아 화면 계획 할 일의 「지출」(2026-11-20): /ledger/?add=plancost&pid=계획&title=할 일 — 계획 지출 창을 그 계획 · 이름으로 채워 엽니다. 저장은 이용자가 누를 때만 */
   function addOpen() {
     var q = null; try { q = new URLSearchParams(location.search); } catch (e) { return; }
     /* 첫 화면은 한눈에 보기(2026-11-25 대표 「어플 · 웹을 켜면 한눈에 보기가 첫 페이지」): 앱을 켜거나 주소 · 즐겨찾기로 처음 들어온 때(이번 창에서 처음, 다른 가록 화면에서 넘어온 것이 아닐 때)만 */
@@ -292,7 +292,7 @@
     if (q && q.get('go') === 'health') { try { history.replaceState(null, '', location.pathname); } catch (e) {} C.sel = TODAY; C.on = { me: true, fam: true, store: true }; S.glOpen = 'health'; go('glance'); return setTimeout(function () { var h = document.getElementById('fam-health'); if (h) try { h.scrollIntoView({ block: 'start' }); window.scrollBy(0, -80); } catch (e) {} }, 400); }   /* 가족 건강 수첩(2026-11-27) */
     if (q && q.get('go') === 'parent') { try { history.replaceState(null, '', location.pathname); } catch (e) {} C.sel = TODAY; C.on = { me: true, fam: true, store: true }; if (window.DS_SENIOR_OFF === false) return location.replace('/senior/'); }   /* 어르신 돌봄은 /senior/ 로 합침(2026-11-27) · 2026-11-28 걷어냄 — 「오늘」에 머묾 */
     if (q && q.get('go') === 'glance') { var wantN = q.get('panel') === 'notif'; try { history.replaceState(null, '', location.pathname); } catch (e) {} C.sel = TODAY; C.on = { me: true, fam: true, store: true }; go('glance'); if (wantN) setTimeout(function () { try { if (window.DS_NOTIF && window.DS_NOTIF.open) window.DS_NOTIF.open(); } catch (e) {} }, 700); return; }   /* 한눈에 보기(2026-11-25) */
-    if (q && q.get('go') === 'cal') { var cd = q.get('day') || ''; try { history.replaceState(null, '', location.pathname); } catch (e) {} if (okDate(cd)) { C.sel = cd; C.y = +cd.slice(0, 4); C.m = +cd.slice(5, 7) - 1; } C.on = { me: true, fam: true, store: true }; return go('cal'); }   /* 육아 화면의 「캘린더에서 보기」(2026-11-20) */
+    if (q && q.get('go') === 'cal') { var cd = q.get('day') || ''; try { history.replaceState(null, '', location.pathname); } catch (e) {} if (okDate(cd)) { C.sel = cd; C.y = +cd.slice(0, 4); C.m = +cd.slice(5, 7) - 1; } C.on = { me: true, fam: true, store: true }; return go('cal'); }   /* 태아 · 영유아 화면의 「캘린더에서 보기」(2026-11-20) */
     /* 앱 아이콘 바로가기 · Siri 단축어(2026-11-23 앱 심사 대비): ?add=expense → 지출 기록 창, ?add=oneline → 한 줄 기록 칸에 커서 */
     /* 함께 모으기 알림(sql/1243): /ledger/?go=pool&p=가계부 번호 — 그 공간으로 옮겨 모으기 창을 엽니다 */
     if (q && q.get('go') === 'pool' && !OFF.pool) { var pp = q.get('p') || ''; try { history.replaceState(null, '', location.pathname); } catch (e) {} var psp = spaces().filter(function (x) { return x.kind === 'fam' && x.led === pp; })[0]; if (psp) { S.poolOpen = true; setSpace('fam', psp.id); } return; }
@@ -316,7 +316,7 @@
     if (!ACC.project) return;
     formPlanCost(X.proj.some(function (x) { return x.id === pid; }) ? pid : null); var ti = $('fTitle'); if (ti && t) ti.value = t.replace(/\s*\(.*\)\s*$/, '');
   }
-  /* 출산 준비 계획(2026-11-20 대표 「육아에 예비 엄마도 · 우리 계획 기능도 활용」): 육아 화면의 단추가 /ledger/?tpl=birth&due=예정일 로 보냅니다.
+  /* 출산 준비 계획(2026-11-20 대표 「육아에 예비 엄마도 · 우리 계획 기능도 활용」): 태아 · 영유아 화면의 단추가 /ledger/?tpl=birth&due=예정일 로 보냅니다.
      「새 계획」 창을 채워 열고, 이용자가 「계획 만들기」를 누를 때만 계획과 기본 할 일을 만듭니다(할 일은 계획 안에서 고치고 지울 수 있음). */
   var TPL_BIRTH = [['임신 · 출산 진료비 지원 알아보기', -200], ['산후조리 장소 정하기', -150], ['출산휴가 · 육아휴직 일정 상의하기', -90], ['아기 옷 · 기저귀 · 젖병 준비', -42], ['아기 잠자리 준비', -42], ['카시트 준비', -28], ['출산 가방 싸기', -28], ['출생신고 (태어난 날부터 한 달 안)', 30]];
   function tplOpen() {

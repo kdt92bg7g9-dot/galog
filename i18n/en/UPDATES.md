@@ -1,3 +1,10 @@
+## v3.54.31 — Edit a family · unified names · full screen review (2026-11-29)
+
+- “Edit” on a family card lets you add or remove the profiles shown for that family. The family ledger's creator can also tap a member to change their permission.
+- The childcare journal in the Diary is now called “Pregnancy · Baby”. Your records are unchanged.
+- We reviewed every screen at several widths and fixed cells that overflowed on narrow screens, small buttons that were hard to tap, and a card that should have been hidden.
+- Wording in the Terms and Privacy Policy (December 16 edition) now matches how things work, with remedy contacts added.
+
 ## v3.54.30 — New logo when the app opens (2026-11-29)
 
 - The new logo now stamps in when you open the app, once per launch.

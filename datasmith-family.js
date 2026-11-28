@@ -111,7 +111,7 @@
     var o = cross(), T = today(), L = [];
     ['baby', 'pet'].forEach(function (svc) { var m = o[svc] || {}; Object.keys(m).forEach(function (id) { var r = m[id]; if (!r || !r.at || Date.now() - r.at > 30 * DAY) return;
       var d = (r.days || {})[T] || {}, nm = r.name || (svc === 'pet' ? '반려동물' : '아기');
-      L.push({ key: svc + ':' + id, svc: svc, name: nm, pic: r.pic || '', kind: svc === 'baby' ? (r.kind === 'preg' ? '예비 엄마 · 아빠' : '아이') : (r.lab || '반려동물'),
+      L.push({ key: svc + ':' + id, svc: svc, name: nm, pic: r.pic || '', kind: svc === 'baby' ? (r.kind === 'preg' ? '태아' : '영유아') : (r.lab || '반려동물'),
         line: svc === 'baby' ? (r.kind === 'preg' ? '오늘 기록 ' + (d.n || 0) + '건' : '오늘 수유 ' + (d.f || 0) + '회 · 잠 ' + (d.sl || 0) + '시간') : '오늘 산책 ' + (d.w || 0) + '분 · 기록 ' + (d.n || 0) + '건',
         href: svc === 'baby' ? '/baby/?kid=' + encodeURIComponent(id) : '/pet/?pet=' + encodeURIComponent(id) }); }); });
     try { if (window.DS_PARENT) DS_PARENT.list().forEach(function (p) { L.push({ key: 'parent:' + p.id, svc: 'parent', name: p.name || '어르신', pic: '', kind: '어르신',
@@ -162,15 +162,17 @@
       return '<button type="button" class="h4-p' + (on ? ' on' : '') + '" aria-pressed="' + on + '" ' + at + ' style="--c:' + col(m) + '"><i aria-hidden="true">' + face(m) + '</i><b>' + esc(m.name) + '</b><small>' + stat(m) + '</small></button>'; };
     /* 가족 공간의 구성원(사람)도 프로필과 함께(2026-11-29 대표 「왜 구성원이 안 보여」): 이름 첫 글자 동그라미 · 「구성원」, 누르면 그 공간의 구성원 관리 */
     var PP = fam && SS[sel.key] && Array.isArray(SS[sel.key].ppl) ? SS[sel.key].ppl : [], sid = sel ? String(sel.key).slice(7) : '';
-    var hbtn = function (n) { return '<button type="button" class="h4-p h4-hu" ' + (typeof window.DS_LEDGER_SPNEW === 'function' ? 'data-spedit="' + esc(sid) + '"' : 'data-fam-nav="/ledger/?sp=' + encodeURIComponent(sid) + '"') + ' aria-label="' + esc(n) + ' · 구성원" style="--c:var(--s-fam,#A04A38)"><i aria-hidden="true">' + esc(String(n).slice(0, 1)) + '</i><b>' + esc(n) + '</b><small>구성원</small></button>'; };
+    var hbtn = function (n) { return '<button type="button" class="h4-p h4-hu" ' + (typeof window.DS_LEDGER_SPNEW === 'function' ? 'data-famwho="' + esc(sid) + '"' : 'data-fam-nav="/ledger/?sp=' + encodeURIComponent(sid) + '"') + ' aria-label="' + esc(n) + ' · 구성원" style="--c:var(--u-acc,#A8432F)"><i aria-hidden="true">' + esc(String(n).replace(/^\([^)]*\)\s*/, '').slice(0, 1)) + '</i><b>' + esc(n) + '</b><small>구성원</small></button>'; };
     var addAt = canPick ? 'data-famwho="' + esc(sel.key.slice(7)) + '"' : ((add && add.attrs) || '');
     var famAdd = typeof window.DS_LEDGER_SPNEW === 'function' ? 'data-spnew="fam"' : 'data-fam-nav="/ledger/?spnew=fam"';
     return '<div class="h4">'
       + '<div class="h4-fams" role="group" aria-label="가족 고르기">' + cards.map(fcard).join('') + (cards.length < 2 ? '<button type="button" class="h4-f h4-fadd" ' + famAdd + ' aria-label="가족 가계부 추가"><span class="h4-plus" aria-hidden="true">＋</span><b>가족 추가</b><small>가족 가계부 · 프로필을 함께</small></button>' : '') + '</div>'
       + '<div class="h4-pan" data-at="' + (cards.indexOf(sel) > 0 ? 'r' : 'l') + '"><div class="h4-ph"><b>' + esc(sel ? sel.name : '') + ' 프로필</b><span>'
-        + (edit && edit.attrs ? '<button type="button" class="h4-lnk" ' + edit.attrs + ' aria-label="' + esc(edit.aria || '수정') + '">' + esc(edit.label || '수정') + '</button>' : '')
-        + '<button type="button" class="h4-lnk" ' + addAt + ' aria-label="' + (canPick ? '이 가족의 프로필 고르기' : '돌볼 가족 추가') + '">＋ 추가</button></span></div>'
-        + (P.length || PP.length ? '<div class="h4-ps" role="group" aria-label="프로필 고르기">' + P.map(pbtn).join('') + PP.map(hbtn).join('') + '</div>' : '<span class="h4-em">아직 프로필이 없습니다. 「＋ 추가」로 반려동물 · 아이를 더해 보시길 바랍니다.</span>') + '</div>'
+        /* 가계부 화면에서 가족을 골랐을 때(2026-11-29 대표 「수정에서 넣고 싶은 프로필 넣고 빼고 싶은 애들 빼게」): 「수정」 = 이 가족에 보일 프로필 · 구성원 넣고 빼기, 「＋ 추가」 = 새 프로필 만들기 */
+        + (canPick ? '<button type="button" class="h4-lnk" data-famwho="' + esc(sid) + '" aria-label="' + esc(sel.name) + ' 프로필 · 구성원 넣고 빼기">수정</button>'
+          : (edit && edit.attrs ? '<button type="button" class="h4-lnk" ' + edit.attrs + ' aria-label="' + esc(edit.aria || '수정') + '">' + esc(edit.label || '수정') + '</button>' : ''))
+        + '<button type="button" class="h4-lnk" ' + ((add && add.attrs) || addAt) + ' aria-label="새 프로필 추가">＋ 추가</button></span></div>'
+        + (P.length || PP.length ? '<div class="h4-ps" role="group" aria-label="프로필 고르기">' + P.map(pbtn).join('') + PP.map(hbtn).join('') + '</div>' : '<span class="h4-em">아직 프로필이 없습니다. 「수정」에서 고르거나 「＋ 추가」로 새로 만드시길 바랍니다.</span>') + '</div>'
       + '<div class="h4-rest">' + rest.map(function (f) { var it = itemOf(f), Q = profs(f), bg = big(f);
           return '<button type="button" class="h4-r" ' + (it.attrs || '') + '><i aria-hidden="true">' + ini(f) + '</i><b>' + esc(f.name) + '</b><span class="h4-st" aria-hidden="true">' + Q.slice(0, 3).map(function (m) { return '<i style="--c:' + col(m) + '">' + face(m) + '</i>'; }).join('') + '</span><small>' + (bg ? bg + ' ' : '') + '›</small></button>'; }).join('')
         + (cards.length < 2 ? '' : '<button type="button" class="h4-r h4-add" ' + famAdd + ' aria-label="가족 가계부 추가"><b>＋ 가족 추가</b></button>') + '</div></div>';

@@ -40,11 +40,11 @@
     return '<div class="card all-recent" data-no-fold><div class="row"><b style="font-size:16px">최근 기록</b><button type="button" class="lnk" data-mgo="book">더 보기 ›</button></div>'
       + recent.map(function (r) { return entryRow(r); }).join('') + '</div>';
   }
-  /* 이번 달 육아비(2026-11-20 대표 지시 「가계부 · 캘린더 · 계획이 서로 이어져야」): 분류 「육아」 지출이 있는 달에만 보입니다. 누르면 육아 화면으로 */
+  /* 이번 달 육아비(2026-11-20 대표 지시 「가계부 · 캘린더 · 계획이 서로 이어져야」): 분류 「육아」 지출이 있는 달에만 보입니다. 누르면 태아 · 영유아 화면으로 */
   function babyCard(v) {
     if (!v) return '';
     var pm = (function () { var d = new Date(YM + '-15T12:00:00'); d.setMonth(d.getMonth() - 1); var k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); return X.book.reduce(function (s, r) { return s + (r.kind === 'expense' && r.category === 'baby' && String(r.date || '').slice(0, 7) === k ? +r.amount || 0 : 0); }, 0); })();
-    return '<a class="card link" href="/baby/" data-care-direct="1" data-ds-new="2026-11-20" style="text-decoration:none;color:inherit;flex-direction:row;align-items:center;gap:12px"><i class="dot" style="background:var(--u-acc)"></i><span style="flex:1;display:flex;flex-direction:column"><span class="k">' + mLabel(YM) + ' 육아비</span><b style="font-size:20px">' + W(v) + '</b><span class="sub">' + (pm ? '지난달 ' + W(pm) : '분류 「육아」 지출의 합계입니다') + ' · 육아 기록 열기</span></span><span aria-hidden="true" style="color:var(--u-mid)">›</span></a>';
+    return '<a class="card link" href="/baby/" data-care-direct="1" data-ds-new="2026-11-20" style="text-decoration:none;color:inherit;flex-direction:row;align-items:center;gap:12px"><i class="dot" style="background:var(--u-acc)"></i><span style="flex:1;display:flex;flex-direction:column"><span class="k">' + mLabel(YM) + ' 육아비</span><b style="font-size:20px">' + W(v) + '</b><span class="sub">' + (pm ? '지난달 ' + W(pm) : '분류 「육아」 지출의 합계입니다') + ' · 태아 · 영유아 기록 열기</span></span><span aria-hidden="true" style="color:var(--u-mid)">›</span></a>';
   }
   /* 대시보드 맨 위 「이번 달 쓴 돈」(2026-11-23 대표 「UI 개선안 ㄱㄱ」 — 공통 법칙 1: 핵심 숫자를 맨 위에, 설명 대신 막대 · 숫자)
      큰 숫자 + 지난달과 견줌 + 분류 막대 + 오늘 · 들어온 돈 · 남은 돈. 누르면 「내 지출 자세히」. 접지 않음(data-no-fold) */

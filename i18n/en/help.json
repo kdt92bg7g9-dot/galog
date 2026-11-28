@@ -1588,5 +1588,19 @@
  "기록 단추를 한 줄에 모았습니다. 「편집」에서 자주 찾는 기능 4개를 직접 선택합니다.": "Record buttons in one row. Choose four shortcuts in \"Edit\".",
  "가계부의 기록 · 화면을 여는 단추를 한 줄에 모았습니다. 「편집」에서 자주 찾는 기능 4개를 직접 선택합니다.": "Buttons that open budget records and screens, in one row. Choose four shortcuts in \"Edit\".",
  "자주 찾는 기능 4개가 한 줄에 보입니다. 필요한 단추를 찾습니다.": "Four shortcuts appear in one row. Find the button you need.",
- "돌봄의 기록 단추를 한 줄에 모았습니다. 「편집」에서 자주 찾는 기능 4개를 직접 선택합니다. 「물 기록」처럼 누르면 바로 저장되는 단추도 있습니다.": "Care record buttons, in one row. Choose four shortcuts in \"Edit\". Some buttons, like \"Water\", save right away."
+ "돌봄의 기록 단추를 한 줄에 모았습니다. 「편집」에서 자주 찾는 기능 4개를 직접 선택합니다. 「물 기록」처럼 누르면 바로 저장되는 단추도 있습니다.": "Care record buttons, in one row. Choose four shortcuts in \"Edit\". Some buttons, like \"Water\", save right away.",
+ "태아 기록장에서 쓰는 기능입니다. 맨 위에서 태아 기록장을 고르시길 바랍니다.": "This feature is for expectant mom journals. Choose an expectant mom journal at the top.",
+ "2026년 12월 20일부터 쓸 수 있습니다. 그전까지 태아 · 영유아 기록은 이 기기에만 저장됩니다.": "Available from December 20, 2026. Until then, baby records are saved only on this device.",
+ "영유아 또는 태아 기록장을 만듭니다. 기록장마다 기록이 따로 쌓이고, 맨 위 이름표로 바꿉니다.": "Create a baby or pregnancy journal. Each journal keeps its own records, and you switch with the name tag at the top.",
+ "다른 서비스(가계부 · 반려동물 · 태아 · 영유아)의 기록과 함께 본 내용과, 새 주에 한 번 「지난주 기록 요약」도 여기에 함께 나옵니다. 모두 이 기기 안에서만 계산합니다.": "Insights combined with records from other services (ledger · pets · baby) and, once each new week, a “Last week’s summary” also appear here. All are calculated only on this device.",
+ "계획과 캘린더 일정은 가계부 「나」 공간(계정)에 저장됩니다. 태아 · 영유아 기록 자체는 서버로 보내지 않습니다.": "Plans and calendar events are saved in the ledger’s “Me” space (your account). Baby records themselves aren’t sent to the server.",
+ "태아 대시보드": "Expectant mom dashboard",
+ "출산 · 영유아로 전환": "Switch to birth · baby",
+ "아이를 만나면 태아 기록장을 영유아 기록장으로 바꿉니다. 몸 상태 · 진료 · 일기와 출산 준비 계획은 그대로 이어집니다.": "When your baby arrives, switch the pregnancy journal to a baby journal. Condition, check-ups, diary and the birth plan carry over.",
+ "「출산 · 영유아로 전환하기」를 누릅니다.": "Tap “Switch to birth · baby.”",
+ "출산 · 영유아로 전환하기": "Switch to birth · baby",
+ "연결한 가족과 태아 · 영유아 · 반려동물 이야기를 글 · 사진 · 말풍선으로 나눕니다. 2026년 12월 28일부터 열립니다.": "Share baby and pet stories with connected family through posts, photos and comments. Opens December 28, 2026.",
+ "반려동물 · 태아 · 영유아 화면을 이 기기에서 한 번 열면 목록에 나타납니다.": "Open the Pets or Baby screen on this device once and they appear in the list.",
+ "한 해 동안 남긴 가계부 · 반려동물 · 태아 · 영유아 · 계획 기록을 한 장으로 모아 보고, 금액 · 이름 없이 횟수만 담은 그림으로 남깁니다.": "Gather a year of ledger, pet, baby and plan records on one page, and keep it as an image with counts only — no amounts or names.",
+ "그림은 이 기기에서 만들고 서버로 보내지 않습니다. 육아 숫자는 이 기기에 있는 태아 · 영유아 기록으로 셉니다.": "The image is made on this device and not sent to the server. Baby numbers come from the baby records on this device."
 }

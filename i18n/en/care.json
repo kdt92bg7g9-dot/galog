@@ -76,5 +76,7 @@
  "삭제했습니다": "",
  "다이어리로": "Back to Diary",
  "다이어리 | 가록": "Diary | Galog",
- "家<span class=\"gl-bar\">|</span><span class=\"gl-nm\">다이어리</span><span class=\"gl-dot\">.</span>": "家<span class=\"gl-bar\">|</span><span class=\"gl-nm\">Diary</span><span class=\"gl-dot\">.</span>"
+ "家<span class=\"gl-bar\">|</span><span class=\"gl-nm\">다이어리</span><span class=\"gl-dot\">.</span>": "家<span class=\"gl-bar\">|</span><span class=\"gl-nm\">Diary</span><span class=\"gl-dot\">.</span>",
+ "<b style=\"font-size:17px\">태아 · 영유아</b><span class=\"sub\">태아 · 영유아 기록</span>": "<b style=\"font-size:17px\">Baby</b><span class=\"sub\">Baby · expecting mom</span>",
+ "<b style=\"font-size:17px\">태아 · 영유아</b><span class=\"sub\">임신 주차 · 수유 · 성장 기록</span>": "<b style=\"font-size:17px\">Pregnancy · Baby</b><span class=\"sub\">Pregnancy week · feeding · growth records</span>"
 }

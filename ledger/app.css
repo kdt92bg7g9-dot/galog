@@ -538,3 +538,18 @@ html[data-semteo][data-ds-theme="dark"] .fab{color:#141019}
 /* 「해야 할 일 N건」 글씨가 색 바탕에 묻히던 것(2026-11-29 대표) — 흰 글씨 + 옅은 흰 알약 */
 .gl-hero .k{align-self:flex-start;opacity:1!important;color:#fff!important;font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.22);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
 .gl-hero.calm .k{color:var(--u-ink)!important;background:var(--u-soft,var(--u-bg));box-shadow:none}
+/* 가족 수정 창(2026-11-29 대표 「수정에서 프로필 넣고 빼게」): 사진 동그라미 격자 — 들어간 프로필은 테두리 + 체크 */
+.sheet .fw-t{font-size:15px;font-weight:800;color:var(--u-ink);margin-top:4px}
+.sheet .fw-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.sheet .fw-p{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;min-width:0;min-height:112px;padding:12px 4px;border:1.5px solid var(--u-hair2);border-radius:18px;background:var(--u-surf);color:var(--u-ink);font:inherit;text-align:center;cursor:pointer;opacity:.55;transition:opacity .15s,border-color .15s,transform .12s}
+.sheet .fw-p.on{opacity:1;border-color:var(--u-acc);background:var(--u-soft)}
+.sheet .fw-p.hu{cursor:default}
+.sheet button.fw-p:active{transform:scale(.97)}
+.sheet .fw-av{width:52px;height:52px;border-radius:50%;overflow:hidden;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--c) 14%,var(--u-surf));color:var(--c);font-style:normal;font-weight:800;font-size:19px}
+.sheet .fw-av img{width:100%;height:100%;object-fit:cover;display:block}
+.sheet .fw-p b{font-size:13.5px;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sheet .fw-p small{font-size:11.5px;font-weight:700;color:var(--u-mid)}
+.sheet .fw-ck{position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;display:none;place-items:center;background:var(--u-acc);color:var(--u-on,#fff);font-size:12px;font-weight:800;line-height:1}
+.sheet .fw-p.on .fw-ck{display:grid}
+.sheet .fw-p.hu .fw-ck{display:none}
+.sheet .fw-s{text-align:left;align-self:stretch}

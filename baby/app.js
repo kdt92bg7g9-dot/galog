@@ -65,7 +65,7 @@
     var b = $('kidbar');
     b.hidden = !D.kids.length; /* 기록장이 없을 때는 아래 「누구의 기록을 시작하시겠습니까?」가 같은 일을 함 — 빈 줄에 ＋ 만 보이던 것(2026-11-21 점검) */
     /* 고르기 줄 단추 모양은 가계부 · 다이어리 공통(datasmith-pickbar.js) */
-    var bar0 = '<div class="spmode" role="group" aria-label="누구의 기록인지">' + DS_PICKBAR.html({ items: D.kids.map(function (x) { return { label: x.name, on: !!(kid() && x.id === kid().id), attrs: 'data-kid="' + esc(x.id) + '"', extra: x.own && x.own !== UID ? '<small style="font-size:11px;opacity:.7;margin-left:4px">함께</small>' : '' }; }).concat(DS_PICKBAR.others ? DS_PICKBAR.others('baby') : []), add: { attrs: 'data-newkid="1"', aria: '아기 · 예비 엄마 더하기', style: 'flex:0 0 52px' } }) + '</div>';
+    var bar0 = '<div class="spmode" role="group" aria-label="누구의 기록인지">' + DS_PICKBAR.html({ items: D.kids.map(function (x) { return { label: x.name, on: !!(kid() && x.id === kid().id), attrs: 'data-kid="' + esc(x.id) + '"', extra: x.own && x.own !== UID ? '<small style="font-size:11px;opacity:.7;margin-left:4px">함께</small>' : '' }; }).concat(DS_PICKBAR.others ? DS_PICKBAR.others('baby') : []), add: { attrs: 'data-newkid="1"', aria: '태아 · 영유아 더하기', style: 'flex:0 0 52px' } }) + '</div>';
     var k = kid();   /* 2026-11-25 리디자인: 프로필 카드(그림 · 이름 · 소개 · 수정 + 아래 고르기 줄) — 네 탭 같은 자리 */
     if (!k || !DS_PICKBAR.card) { b.innerHTML = bar0; return; }
     var own = !(roKid(k) || (k.own && k.own !== UID)), g = evs('grow').filter(function (e) { return e.kg || e.cm; })[0];
@@ -82,7 +82,7 @@
     var tg = []; if (k.kind !== 'preg' && k.birth) tg.push('태어난 지 ' + (dayDiff(k.birth, TODAY) + 1).toLocaleString('ko-KR') + '일'); if (g) tg.push([g.cm ? g.cm + 'cm' : '', g.kg ? g.kg + 'kg' : ''].filter(Boolean).join(' · '));
     b.innerHTML = DS_PICKBAR.card({ av: k.photo ? '<img src="' + esc(k.photo) + '" alt="">' : (window.GR ? GR.icon(k.kind === 'preg' ? 'heart' : 'baby', 28) : ''), name: k.name, sub: kLabel(k) + ' · ' + ageText(k), tags: tg, edit: own ? { attrs: 'data-editkid="1"', aria: k.name + ' 정보 수정 · 삭제' } : null, bar: bar0 });
   }
-  function localNote() { var n = $('bbLocal'); if (!n) return; if (Date.now() >= Date.parse('2026-12-20T00:00:00+09:00') && !n.getAttribute('data-d')) { n.setAttribute('data-d', '1'); n.textContent = '육아 기록은 지금 이 기기에만 저장되어 있습니다. 설정에서 따로 동의하시면 계정에도 저장해 여러 기기와 초대한 가족이 함께 보실 수 있습니다. 그 전까지는 「파일로 내려받기」로 정기적으로 백업하시길 바랍니다.'; } n.hidden = !!(D.sync && D.sync.on); }   /* 계정에 저장하는 분께는 「이 기기에만」 안내를 보이지 않음(2026-11-27 대표) */
+  function localNote() { var n = $('bbLocal'); if (!n) return; if (Date.now() >= Date.parse('2026-12-20T00:00:00+09:00') && !n.getAttribute('data-d')) { n.setAttribute('data-d', '1'); n.textContent = '태아 · 영유아 기록은 지금 이 기기에만 저장되어 있습니다. 설정에서 따로 동의하시면 계정에도 저장해 여러 기기와 초대한 가족이 함께 보실 수 있습니다. 그 전까지는 「파일로 내려받기」로 정기적으로 백업하시길 바랍니다.'; } n.hidden = !!(D.sync && D.sync.on); }   /* 계정에 저장하는 분께는 「이 기기에만」 안내를 보이지 않음(2026-11-27 대표) */
   /* 가족 건강 수첩 · 가족 소식(2026-11-27 대표 지시): 지금 고른 기록장의 다가오는 검진 기간 · 접종 · 진료 예정과 사진 작은 그림을 이 기기 안 요약(DS_CROSS)에 남깁니다.
      홈(/datasmith-family.js)이 읽습니다. 서버로 보내지 않습니다. 접종 · 검진 이름만 — 진료 내용 · 증상 · 약 이름은 넣지 않습니다(진료는 「병원 진료」로만). */
   function babyFamSnap() {
@@ -98,7 +98,7 @@
     DS_CROSS.pics('baby', k.id, { pic: k.photo || '', lp: dp ? dp.photo : '', lpd: dp ? dk(new Date(dp.t)) : '' });
   }
   /* 홈 화면 위젯 요약(2026-11-25, datasmith-widget.js — 앱 안에서만): 지금 고른 기록장의 마지막 수유 시각 · 종류 · 오늘 기저귀 횟수 · 다가오는 검진 기간 · 접종 예정일.
-     이 휴대폰 안(앱 · 위젯)에만 둠 — 서버로 보내지 않음(육아 기록은 기기 안 원칙 그대로). 증상 · 약 이름은 넣지 않음 */
+     이 휴대폰 안(앱 · 위젯)에만 둠 — 서버로 보내지 않음(태아 · 영유아 기록은 기기 안 원칙 그대로). 증상 · 약 이름은 넣지 않음 */
   function babyWidgetSnap() {
     if (!window.DS_WIDGET) { if (!babyWidgetSnap.w) { babyWidgetSnap.w = 1; setTimeout(babyWidgetSnap, 2000); } return; }
     if (!DS_WIDGET.on()) return;
@@ -182,7 +182,7 @@
     [].forEach.call(document.querySelectorAll('[data-next]'), function (el) { var t = +el.getAttribute('data-next'), r = t - Date.now(); el.textContent = r <= 0 ? '정한 간격이 지났습니다' : '정한 간격까지 ' + dur(r); });
   }
   /* 엄마 · 아빠 누구나 시작(2026-11-25 대표 「예비 아빠 · 아빠도 — 아빠가 시작할 수도 있다」): 기록장마다 「나는 엄마 · 아빠」(who)를 둡니다. 예비 기록장은 예비 엄마 · 예비 아빠로 부릅니다 */
-  function kLabel(k) { return k && k.kind === 'preg' ? (k.who === 'dad' ? '예비 아빠' : '예비 엄마') : '아기'; }
+  function kLabel(k) { return k && k.kind === 'preg' ? '태아' : '영유아'; }   /* 2026-11-29 대표 「태아 · 영유아로 일관화」 */
   function vStart() {
     /* 2026-11-29 대표 「태아 · 영유아로 남기자」: 고르기는 둘만 — 엄마 · 아빠 구분은 다음 창의 「나는」 칸에서 고름 */
     return '<div class="card" style="gap:12px"><b style="font-size:20px">누구의 기록을 시작하시겠습니까?</b><span class="sub">엄마 · 아빠 누구나 시작할 수 있습니다. 기록은 이 기기에만 저장됩니다.</span>'
@@ -190,9 +190,9 @@
       + '<button type="button" class="opt" data-newkid="baby"><i class="dot" style="background:var(--sp)"></i><span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16.5px">영유아</b><span class="sub">수유 · 기저귀 · 수면 · 체온 · 성장 · 일기</span></span></button></div>';
   }
   function hero(k) {
-    if (window.DS_PICKBAR && DS_PICKBAR.card) return k.kind === 'preg' ? '<div class="card"><button type="button" class="btn sp" data-born="1" data-ds-new="2026-11-20">출산 · 육아로 전환하기</button></div>' : '';   /* 2026-11-25 리디자인: 이름 · 나이 · 수정은 맨 위 프로필 카드로 옮김 */
+    if (window.DS_PICKBAR && DS_PICKBAR.card) return k.kind === 'preg' ? '<div class="card"><button type="button" class="btn sp" data-born="1" data-ds-new="2026-11-20">출산 · 영유아로 전환하기</button></div>' : '';   /* 2026-11-25 리디자인: 이름 · 나이 · 수정은 맨 위 프로필 카드로 옮김 */
     var f = k.photo ? '<img src="' + esc(k.photo) + '" alt="">' : esc(((k.name || '').replace(/\(예시\)\s*/g, '').replace(/[^0-9A-Za-z가-힣]/g, '') || '?').slice(0, 1));
-    return '<div class="card"><div class="bb-hero"><span class="bb-face">' + f + '</span><span style="flex:1;min-width:0;display:flex;flex-direction:column"><b style="font-size:19px">' + esc(k.name) + '</b><span class="bb-age">' + esc(ageText(k)) + '</span>' + (k.own && k.own !== UID ? '<span class="sub" style="font-size:12.5px">' + esc(k.ownName || '함께 쓰는 분') + '님의 기록장 · ' + (k.mode === 'edit' ? '함께 기록' : k.mode === 'off' ? '공유가 끝나 이 기기의 사본만 보입니다' : '보기만') + '</span>' : '') + '</span>' + (roKid(k) || (k.own && k.own !== UID) ? '' : '<button type="button" class="lnk" data-editkid="1">수정</button>') + '</div>' + (k.kind === 'preg' ? '<button type="button" class="btn sp" data-born="1" data-ds-new="2026-11-20">출산 · 육아로 전환하기</button>' : '') + '</div>';
+    return '<div class="card"><div class="bb-hero"><span class="bb-face">' + f + '</span><span style="flex:1;min-width:0;display:flex;flex-direction:column"><b style="font-size:19px">' + esc(k.name) + '</b><span class="bb-age">' + esc(ageText(k)) + '</span>' + (k.own && k.own !== UID ? '<span class="sub" style="font-size:12.5px">' + esc(k.ownName || '함께 쓰는 분') + '님의 기록장 · ' + (k.mode === 'edit' ? '함께 기록' : k.mode === 'off' ? '공유가 끝나 이 기기의 사본만 보입니다' : '보기만') + '</span>' : '') + '</span>' + (roKid(k) || (k.own && k.own !== UID) ? '' : '<button type="button" class="lnk" data-editkid="1">수정</button>') + '</div>' + (k.kind === 'preg' ? '<button type="button" class="btn sp" data-born="1" data-ds-new="2026-11-20">출산 · 영유아로 전환하기</button>' : '') + '</div>';
   }
   var ICON = {
     check: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9 14l2 2 4-4"/></svg>',
@@ -222,7 +222,7 @@
   function backupCard() {
     if (D.sync && D.sync.on) return '';   /* 계정 저장을 켠 분께는 「이 기기에만 저장」 백업 권유를 띄우지 않습니다(2026-11-25 대표 지적) */
     var last = +D.lastExport || 0; if (Date.now() - last < 7 * 864e5) return '';
-    return '<div class="card bb-backup" style="gap:8px"><b style="font-size:15px">백업해 두시길 권합니다</b><span class="sub">육아 기록은 지금 이 기기에만 저장되어, 휴대폰을 바꾸거나 브라우저 기록을 지우면 사라질 수 있습니다. 파일로 내려받아 두시고, 다른 기기에서는 「파일에서 불러오기」로 옮기시길 바랍니다(지금 있는 기록과 합쳐지며 지워지지 않습니다). 2026년 12월 20일부터는 따로 동의하시면 계정에도 저장되어, 여러 기기와 초대한 가족이 함께 보실 수 있습니다.' + (last ? ' 마지막 백업: ' + esc(dl(dk(new Date(last)))) : '') + '</span><div class="grid2"><label class="btn ghost bb-up" data-ds-new="2026-11-20"><input id="fImport" type="file" accept="application/json,.json">파일에서 불러오기</label><button type="button" class="btn sp" data-export="1">파일로 내려받기</button></div></div>';
+    return '<div class="card bb-backup" style="gap:8px"><b style="font-size:15px">백업해 두시길 권합니다</b><span class="sub">태아 · 영유아 기록은 지금 이 기기에만 저장되어, 휴대폰을 바꾸거나 브라우저 기록을 지우면 사라질 수 있습니다. 파일로 내려받아 두시고, 다른 기기에서는 「파일에서 불러오기」로 옮기시길 바랍니다(지금 있는 기록과 합쳐지며 지워지지 않습니다). 2026년 12월 20일부터는 따로 동의하시면 계정에도 저장되어, 여러 기기와 초대한 가족이 함께 보실 수 있습니다.' + (last ? ' 마지막 백업: ' + esc(dl(dk(new Date(last)))) : '') + '</span><div class="grid2"><label class="btn ghost bb-up" data-ds-new="2026-11-20"><input id="fImport" type="file" accept="application/json,.json">파일에서 불러오기</label><button type="button" class="btn sp" data-export="1">파일로 내려받기</button></div></div>';
   }
   function running(type) { return evs(type).filter(function (e) { return e.run; })[0] || null; }
   function vToday() {
@@ -290,7 +290,7 @@
     var lastBody = evs('body')[0];
     return bornAsk(k) + qlCard() + quickRow([
         ['body', 'body', '몸 상태'], ['weight', 'grow', '몸무게'], ['visit', 'visit', '진료'], ['bump', 'camera', '만삭 사진'], ['scan', 'scan', '태아 사진'], ['diary', 'diary', '일기'],
-        ['plan', 'plan', '출산 준비'], ['album', 'book', '타임라인 · 수첩'], ['born', 'baby', '출산 · 육아 전환', '', false, 'conv']])
+        ['plan', 'plan', '출산 준비'], ['album', 'book', '타임라인 · 수첩'], ['born', 'baby', '출산 · 영유아 전환', '', false, 'conv']])
       + hero(k) + pregBar(k)
       + (function () {
         var cc = window.DS_WHO && k && k.id ? DS_WHO.costCard('baby:' + k.id) : '', bodyC = lastBody ? '<div class="card"><div class="row"><b style="font-size:15px">최근 몸 상태</b><span class="sub">' + esc(dl(dk(new Date(lastBody.t)))) + '</span></div><span class="sub">' + esc(bodyText(lastBody)) + '</span></div>' : '', pc = planCard(k, 'birth');
@@ -309,7 +309,7 @@
       })();
   }
   /* 출산 준비 계획(2026-11-20 대표 「가계부 > 계획 갈 필요 없이 여기서」): 가계부의 계획(ds_proj · ds_proj_items)을 이 화면에서 만들고 할 일을 체크합니다.
-     계획은 가계부 기능이라 계정에 저장됩니다(육아 기록과 달리). 이용자가 「새 계획 만들기」를 누를 때만 만듭니다. */
+     계획은 가계부 기능이라 계정에 저장됩니다(태아 · 영유아 기록과 달리). 이용자가 「새 계획 만들기」를 누를 때만 만듭니다. */
   var TPL_BIRTH = [['임신 · 출산 진료비 지원 알아보기', -200], ['산후조리 장소 정하기', -150], ['출산휴가 · 육아휴직 일정 상의하기', -90], ['아기 옷 · 기저귀 · 젖병 준비', -42], ['아기 잠자리 준비', -42], ['카시트 준비', -28], ['출산 가방 싸기', -28], ['출생신고 (태어난 날부터 한 달 안)', 30]];
   /* 출생 뒤 할 일(2026-11-20 대표 지시 「1차 · 2차 한 번에」): 태어난 날에 맞춰 날짜를 넣습니다. 지원금 금액은 해마다 바뀌어 적지 않고 「알아보기」로만 둡니다 */
   var TPL_AFTER = [['출생신고 (태어난 날부터 한 달 안)', 7], ['예방접종 일정 확인 (예방접종도우미)', 7], ['첫만남이용권 · 부모급여 · 아동수당 신청 알아보기', 14], ['아기 건강보험 등록 확인', 14], ['영유아 건강검진 1차 기간 확인', 14], ['산후 진료 일정 확인', 28], ['육아휴직 · 복직 일정 정리', 60]];
@@ -343,7 +343,7 @@
     var base = slot === 'birth' ? (k.due || '') : (k.birth || '');
     openSheet('새 계획 만들기', F('fPTitle', '계획 이름', '<input id="fPTitle" type="text" maxlength="60" value="' + esc(P.name) + '">') + F('fPDue', P.baseLabel, '<input id="fPDue" type="date" value="' + esc(base) + '">')
       + '<label class="ck"><input type="checkbox" id="fPCal"> ' + (slot === 'birth' ? '출산 예정일을 가계부 캘린더에도 넣기' : '할 일 날짜를 가계부 캘린더에도 넣기') + '</label>'
-      + '<span class="bb-note">할 일 ' + P.tpl.length + '개를 ' + P.baseLabel + '에 맞춰 넣습니다. 계획과 캘린더 일정은 가계부 「나」 공간(계정)에 저장되며, 가계부에서 고치거나 지울 수 있습니다. 육아 기록 자체는 서버로 보내지 않습니다.</span><button type="button" class="btn sp" data-saveplan="' + slot + '">계획 만들기</button>');
+      + '<span class="bb-note">할 일 ' + P.tpl.length + '개를 ' + P.baseLabel + '에 맞춰 넣습니다. 계획과 캘린더 일정은 가계부 「나」 공간(계정)에 저장되며, 가계부에서 고치거나 지울 수 있습니다. 태아 · 영유아 기록 자체는 서버로 보내지 않습니다.</span><button type="button" class="btn sp" data-saveplan="' + slot + '">계획 만들기</button>');
   }
   /* 기존 계획 불러오기(2026-11-20 대표 지시 「이미 존재하는 계획이 있을 수 있으니」): 가계부에서 볼 수 있는 계획(보관한 것 제외) 가운데 하나를 이 기록장에 잇습니다. 계획 자체는 바꾸지 않습니다 */
   async function pickPlan(slot) {
@@ -654,7 +654,7 @@
       + (own ? LR('data-editkid="1"', '<path d="M4 20h4L19 9l-4-4L4 16z"/>', '이름 · 날짜 · 사진 수정', esc(k.name) + ' · ' + kLabel(k)) : '<span class="sub">함께 쓰는 분의 기록장이라 이 기기에서 고칠 수 없습니다.</span>')
       + LR('data-newkid="1"', '<path d="M12 5v14M5 12h14"/>', '기록장 더하기', '다른 태아 · 영유아 기록장')
       + LR('data-bulk="1" data-ds-new="2026-11-28"', '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>', 'AI로 한 번에 입력', '엑셀 · 메모에 남긴 기록 옮기기') + '</div>'
-      + '<div class="card bs-card"><b class="bs-h">기록 보관</b><span class="sub">' + (D.sync && D.sync.on ? '육아 기록은 이 기기와 계정에 저장됩니다(사진은 함께 보기를 켠 것만). 파일로도 정기적으로 백업하시길 바랍니다.' : '육아 기록은 이 기기에만 저장됩니다. 기기를 바꾸거나 브라우저 기록을 삭제하면 복구할 수 없으므로, 정기적으로 파일로 내려받아 백업하시길 바랍니다.') + '</span>'
+      + '<div class="card bs-card"><b class="bs-h">기록 보관</b><span class="sub">' + (D.sync && D.sync.on ? '태아 · 영유아 기록은 이 기기와 계정에 저장됩니다(사진은 함께 보기를 켠 것만). 파일로도 정기적으로 백업하시길 바랍니다.' : '태아 · 영유아 기록은 이 기기에만 저장됩니다. 기기를 바꾸거나 브라우저 기록을 삭제하면 복구할 수 없으므로, 정기적으로 파일로 내려받아 백업하시길 바랍니다.') + '</span>'
       + '<div class="bs-two"><button type="button" class="bs-tile on" data-export="1">' + IC('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>') + '<b>파일로 내려받기</b><small>지금 기록을 파일 하나로</small></button>'
       + '<label class="bs-tile"><input id="fImport" type="file" accept="application/json,.json" hidden>' + IC('<path d="M12 20V9M7 14l5-5 5 5M5 4h14"/>') + '<b>파일 불러오기</b><small>지금 기록은 지워지지 않음</small></label></div></div>'
       + syncSettings() + trashCard() + (window.DS_CHAIN && own ? DS_CHAIN.settingsHtml() : '');
@@ -706,7 +706,7 @@
   }
 
   /* ---------- 사진 · 일기 타임라인과 수첩(PDF) (2026-11-20 대표 지시 「만삭 · 태아 사진 · 육아 일기를 그 시점 타임라인으로 쭉 · 프린트해서 바로 수첩이 되게 이쁘게」) ----------
-     만삭 사진(bump) · 태아 사진(scan) · 일기(diary)와 알게 된 날 · 태어난 날을 날짜순으로 잇습니다. 출산 · 육아로 전환해도 같은 기록장이라 그대로 이어집니다.
+     만삭 사진(bump) · 태아 사진(scan) · 일기(diary)와 알게 된 날 · 태어난 날을 날짜순으로 잇습니다. 출산 · 영유아로 전환해도 같은 기록장이라 그대로 이어집니다.
      수첩은 이 기기에서 인쇄 화면으로 만듭니다(「PDF로 저장」). 사진 · 글은 서버로 보내지 않습니다. */
   function albumItems(k, f) {
     var it = D.ev.filter(function (e) { return e.kid === k.id && (/^(bump|scan)$/.test(e.type) || (e.type === 'diary' && (e.photo || e.memo || e.title))); }).map(function (e) { return { t: e.t, day: dk(new Date(e.t)), e: e }; });
@@ -755,7 +755,7 @@
     closeSheet();
     var cover = k.photo || ((it.filter(function (x) { return x.e && x.e.photo; }).slice(-1)[0] || {}).e || {}).photo || '';
     var first = it[0].day, last = it[it.length - 1].day;
-    var html = '<section class="bk-pg bk-cover"><div class="bk-ct"><span class="bk-kick">' + (range === 'preg' ? '기다림의 기록' : range === 'born' ? '자람의 기록' : '기다림과 자람의 기록') + '</span><h1>' + esc(title) + '</h1>' + (cover ? '<img class="bk-cimg" src="' + esc(cover) + '" alt="">' : '<div class="bk-cnone"></div>') + '<span class="bk-range">' + first.slice(0, 4) + '년 ' + esc(dl(first)) + ' — ' + (last.slice(0, 4) !== first.slice(0, 4) ? last.slice(0, 4) + '년 ' : '') + esc(dl(last)) + '</span></div><span class="bk-foot">가록 · 육아 기록</span></section>';
+    var html = '<section class="bk-pg bk-cover"><div class="bk-ct"><span class="bk-kick">' + (range === 'preg' ? '기다림의 기록' : range === 'born' ? '자람의 기록' : '기다림과 자람의 기록') + '</span><h1>' + esc(title) + '</h1>' + (cover ? '<img class="bk-cimg" src="' + esc(cover) + '" alt="">' : '<div class="bk-cnone"></div>') + '<span class="bk-range">' + first.slice(0, 4) + '년 ' + esc(dl(first)) + ' — ' + (last.slice(0, 4) !== first.slice(0, 4) ? last.slice(0, 4) + '년 ' : '') + esc(dl(last)) + '</span></div><span class="bk-foot">가록 · 태아 · 영유아 기록</span></section>';
     var part = '', pn = 0;
     it.forEach(function (x) {
       var born = k.birth && x.day >= k.birth, np = born ? 'born' : 'preg';
@@ -804,7 +804,7 @@
   /* 다음 일정을 가계부 캘린더에도(2026-11-20, 고를 때만): 일정 이름은 뭉뚱그린 말만 보냅니다 — 진료 내용 · 접종 이름은 서버로 보내지 않습니다 */
   var CALCK = function (nm) { return '<label class="ck" data-ds-new="2026-11-20"><input type="checkbox" id="fCal"> 다음 날짜를 가계부 캘린더에도 넣기 (일정 이름: 「' + nm + '」)</label>'; };
   /* 한 번에 등록(2026-11-26 대표 지시 · /datasmith-chain.js): 새 병원 · 접종 · 예비 엄마 진료 기록에서 가계부 지출 · 캘린더 일정을 함께 남깁니다.
-     가계부 · 캘린더로는 금액 · 날짜 · 뭉뚱그린 이름만(진료 내용 · 접종 이름은 넘기지 않음), 육아 기록 자체는 지금처럼 이 기기에만 */
+     가계부 · 캘린더로는 금액 · 날짜 · 뭉뚱그린 이름만(진료 내용 · 접종 이름은 넘기지 않음), 태아 · 영유아 기록 자체는 지금처럼 이 기기에만 */
   var CHN = { clinic: { cal: '아기 병원 일정', memo: '아기 병원비', next: true }, vax: { cal: '아기 병원 일정', memo: '아기 예방접종' }, visit: { cal: '병원 예약', memo: '병원비' }, med: { cal: '아기 병원 일정', memo: '아기 약값' } };   /* med: 약값도 가계부로(2026-11-27 「돌봄 위주 · 비용 붙이기」 — 약 이름은 보내지 않음) */
   function chainRows(type) {
     var D = window.DS_CHAIN, c = CHN[type], payN = function (k) { var p = D.PAYS.filter(function (x) { return x[0] === k; })[0]; return p ? p[1] : '결제 수단 고르기'; };
@@ -902,7 +902,7 @@
       var DC = DS_CHAIN, c0 = CHN[type], day0 = dk(new Date(e.t || Date.now())), T = [];
       if (chP.ledger) { var am = DC.num(chP.ledger.amt), pay = chP.ledger.pay; T.push({ ic: '장', color: '#A8432F', label: '가계부 지출 ' + DC.won(am), go: function () { return DC.ledger({ date: day0, amount: am, cat: 'health', memo: c0.memo, pay: pay, who: e.kid ? 'baby:' + e.kid : '' }); } }); }
       if (chP.cal && chP.cal._day) { var cd = chP.cal._day; T.push({ ic: '캘', color: '#6B7A3A', label: '캘린더 ' + DC.mdLabel(cd), go: function () { return DC.calendar({ day: cd, title: c0.cal }); } }); }
-      DC.run(T, { src: '육아 기록' }); S.chain = null;
+      DC.run(T, { src: '태아 · 영유아 기록' }); S.chain = null;
     }
     if (calOn) calAdd(e.next, calNm).then(function (ok) { if (ok) toastLink('캘린더에도 넣었습니다', '캘린더에서 보기', CALGO(e.next)); else toast('캘린더에는 넣지 못했습니다. 가계부를 한 번 연 뒤 다시 해 주시길 바랍니다'); });
     closeSheet(); render(); toast(isNew ? (type === 'breast' && e.run ? '수유 타이머를 시작했습니다. 끝나면 「수유」를 다시 누르시길 바랍니다' : '기록했습니다') : '수정했습니다');
@@ -955,7 +955,7 @@
   }
   function bornForm() {
     S.edit = { born: kid().id };
-    openSheet('출산 · 육아로 전환하기', '<span class="sub">축하합니다. 이 기록장을 아기 기록장으로 바꿉니다. 지금까지의 몸 상태 · 진료 · 일기 기록과 출산 준비 계획은 그대로 가져가, 「기록 › 성장」의 「임신 기간 기록」에서 볼 수 있습니다.</span>' + F('fName', '아기 이름', '<input id="fName" type="text" maxlength="20" value="' + esc(kid().name) + '">') + F('fBirth', '태어난 날', '<input id="fBirth" type="date" value="' + TODAY + '">') + '<button type="button" class="btn sp" data-saveborn="1">아기 기록 시작</button>');
+    openSheet('출산 · 영유아로 전환하기', '<span class="sub">축하합니다. 이 기록장을 아기 기록장으로 바꿉니다. 지금까지의 몸 상태 · 진료 · 일기 기록과 출산 준비 계획은 그대로 가져가, 「기록 › 성장」의 「임신 기간 기록」에서 볼 수 있습니다.</span>' + F('fName', '아기 이름', '<input id="fName" type="text" maxlength="20" value="' + esc(kid().name) + '">') + F('fBirth', '태어난 날', '<input id="fBirth" type="date" value="' + TODAY + '">') + '<button type="button" class="btn sp" data-saveborn="1">아기 기록 시작</button>');
   }
 
   /* ---------- 계정 저장 · 함께 쓰기(2026-12-20부터 · 선택) ----------
@@ -963,7 +963,7 @@
      · 12월 20일 전에는 아무것도 보이지 않고 서버로 아무것도 보내지 않습니다(날짜는 서버도 한 번 더 막음 — sql/1224 · 1225).
      · 켜려면 일반 · 건강 정보(민감정보) · 보호자 확인 세 가지에 따로 동의해야 합니다. 사진은 올리지 않고 이 기기에만 둡니다.
      · 각자 자기 줄에만 쓰고, 받는 쪽이 합칩니다. 내 기록장에 대한 상대의 수정은 내가 「함께 기록」을 준 사람 것만 받습니다.
-     · 끄면 계정에 저장된 내 육아 기록을 지우고(처리방침대로), 이 기기의 기록은 그대로 둡니다. */
+     · 끄면 계정에 저장된 내 태아 · 영유아 기록을 지우고(처리방침대로), 이 기기의 기록은 그대로 둡니다. */
   var SYNC_FROM = '2026-12-20', CONSENT_V = 'baby-2026-12-16';
   /* 시험 계정은 날짜 전에도(2026-11-24 대표 — datasmith-early.js · sql/1247, 서버도 같은 기준으로 막음) */
   function syncOpen() { return TODAY >= SYNC_FROM || !!(window.DS_EARLY && DS_EARLY.on()); }
@@ -1052,13 +1052,13 @@
   }
   function syncCard() {
     if (!syncOpen() || (D.sync && D.sync.on) || (D.sync && D.sync.hideUntil > Date.now())) return '';
-    return '<div class="card" style="gap:8px" data-ds-new="' + SYNC_FROM + '"><b style="font-size:15px">육아 기록 저장 · 함께 쓰기 (선택)</b><span class="sub">원하시면 육아 기록을 계정에도 저장해 다른 기기에서 보고, 「내 계정 → 함께 쓰기」로 연결한 가족과 함께 쓸 수 있습니다. 켜지 않아도 지금처럼 이 기기에서 쓰실 수 있습니다.</span><div class="grid2"><button type="button" class="btn ghost" data-synclater="1">나중에</button><button type="button" class="btn sp" data-syncon="1">자세히 보고 켜기</button></div></div>';
+    return '<div class="card" style="gap:8px" data-ds-new="' + SYNC_FROM + '"><b style="font-size:15px">태아 · 영유아 기록 저장 · 함께 쓰기 (선택)</b><span class="sub">원하시면 태아 · 영유아 기록을 계정에도 저장해 다른 기기에서 보고, 「내 계정 → 함께 쓰기」로 연결한 가족과 함께 쓸 수 있습니다. 켜지 않아도 지금처럼 이 기기에서 쓰실 수 있습니다.</span><div class="grid2"><button type="button" class="btn ghost" data-synclater="1">나중에</button><button type="button" class="btn sp" data-syncon="1">자세히 보고 켜기</button></div></div>';
   }
   function consentForm() {
     S.edit = { consent: 1 };
     var ck = function (id, title, body) { return '<label class="ck" style="align-items:flex-start;gap:10px"><input type="checkbox" id="' + id + '" style="margin-top:4px"><span style="display:flex;flex-direction:column;gap:4px"><b style="font-size:14.5px">' + title + '</b><span class="sub" style="font-size:13px;line-height:1.6">' + body + '</span></span></label>'; };
-    openSheet('육아 기록 저장 · 함께 쓰기', '<span class="sub">아래 세 가지에 모두 동의하시면 육아 기록을 계정에도 저장합니다. 동의하지 않아도 이 기기에 저장해 지금처럼 쓰실 수 있습니다. 자세한 내용은 <a class="lnk" href="/policies/privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a> 「3-2. 육아 기록 저장」에 있습니다.</span>'
-      + ck('fC1', '[필수] 육아 기록 저장을 위한 개인정보 수집 · 이용 동의', '저장하는 정보: 아기 · 예비 엄마 · 예비 아빠 기록장의 이름(별명) · 쓰는 사람 구분(엄마 · 아빠) · 태어난 날 · 출산 예정일, 수유 · 기저귀 · 수면 기록, 일기 글, 출산 준비 계획 연결. 목적: 계정에 저장해 여러 기기에서 보고 함께 쓰기. 보유 기간: 저장을 끄거나 회원 탈퇴할 때까지. 저장 위치: 아일랜드에 있는 서버(개인정보 처리방침 제10조). 동의를 거부할 수 있으며, 거부해도 이 기기 저장으로 계속 쓰실 수 있습니다.')
+    openSheet('태아 · 영유아 기록 저장 · 함께 쓰기', '<span class="sub">아래 세 가지에 모두 동의하시면 태아 · 영유아 기록을 계정에도 저장합니다. 동의하지 않아도 이 기기에 저장해 지금처럼 쓰실 수 있습니다. 자세한 내용은 <a class="lnk" href="/policies/privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a> 「3-2. 태아 · 영유아 기록 저장」에 있습니다.</span>'
+      + ck('fC1', '[필수] 태아 · 영유아 기록 저장을 위한 개인정보 수집 · 이용 동의', '저장하는 정보: 아기 · 예비 엄마 · 예비 아빠 기록장의 이름(별명) · 쓰는 사람 구분(엄마 · 아빠) · 태어난 날 · 출산 예정일, 수유 · 기저귀 · 수면 기록, 일기 글, 출산 준비 계획 연결. 목적: 계정에 저장해 여러 기기에서 보고 함께 쓰기. 보유 기간: 저장을 끄거나 회원 탈퇴할 때까지. 저장 위치: 아일랜드에 있는 서버(개인정보 처리방침 제10조). 동의를 거부할 수 있으며, 거부해도 이 기기 저장으로 계속 쓰실 수 있습니다.')
       + ck('fC2', '[필수] 건강에 관한 정보(민감정보) 처리 동의', '저장하는 정보: 아기의 체온 · 투약(약 이름 · 먹인 양 · 직접 적은 간격) · 병원 · 예방접종 · 키 · 몸무게 · 머리둘레, 예비 엄마의 몸 상태 · 몸무게 · 진료 기록, 출산 뒤 엄마 기록. 목적과 보유 기간은 위와 같으며, 광고 · 분석 · AI 학습에 쓰지 않고 운영자도 관리 화면에서 열어 볼 수 없습니다. 동의를 거부할 수 있습니다.')
       + ck('fC3', '[필수] 보호자 확인', '아기의 정보는 법정대리인인 제가 직접 입력하며, 이에 동의합니다.')
       + '<span class="bb-note">사진은 이 기기에만 둡니다. 사진마다 「이 사진 함께 보기」를 켜거나 내 계정 「함께 쓰기」에서 자동으로 켠 사진만, 따로 동의를 받아 올립니다. 함께 쓰기는 켠 뒤 설정에서 사람마다 「보기만」 · 「함께 기록」으로 고를 수 있습니다.</span>'
@@ -1082,14 +1082,14 @@
       try { await c.rpc('ds_share_auto_set', { p_key: 'baby_photo', p_on: false }); await c.from('ds_baby_photos').delete().eq('owner_id', UID); } catch (eP) {}
       D.kids.concat(D.ev).forEach(function (o) { if (o.pby === UID) { delete o.psh; delete o.pby; } });
       var r = await c.from('ds_baby_state').delete().eq('user_id', UID); if (r.error) throw r.error;
-      D.sync = { on: false, hideUntil: Date.now() + 30 * 864e5 }; iput(D); closeSheet(); render(); toast('껐습니다. 계정에 저장된 육아 기록을 지웠고, 이 기기의 기록은 그대로 있습니다');
+      D.sync = { on: false, hideUntil: Date.now() + 30 * 864e5 }; iput(D); closeSheet(); render(); toast('껐습니다. 계정에 저장된 태아 · 영유아 기록을 지웠고, 이 기기의 기록은 그대로 있습니다');
     } catch (e) { toast(ERRMSG(e, '끄지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다')); }
   }
   function syncSettings() {
     if (!syncOpen()) return '';
-    if (!(D.sync && D.sync.on)) return '<button type="button" class="btn ghost" data-syncon="1" data-ds-new="' + SYNC_FROM + '">육아 기록 저장 · 함께 쓰기 켜기</button>';
+    if (!(D.sync && D.sync.on)) return '<button type="button" class="btn ghost" data-syncon="1" data-ds-new="' + SYNC_FROM + '">태아 · 영유아 기록 저장 · 함께 쓰기 켜기</button>';
     var scBox = window.DS_SC && DS_SC.open() && !D.sync.sc && D.kids.some(function (k) { return DS_SC.on(k.sc); }) ? DS_SC.cardHTML('data-scsync="1"') : '';
-    return scBox + '<div class="card" style="gap:8px"><b style="font-size:15px">계정 저장 켜짐</b><span class="sub">' + (SY.err ? esc(SY.err) : '이 기기와 계정에 함께 저장됩니다(사진은 함께 보기를 켠 것만).') + '</span><div id="bbShare"><span class="sub">함께 쓰는 사람을 불러오는 중입니다</span></div><button type="button" class="bb-del" data-syncoff="1" style="color:var(--u-mid);font-weight:600;font-size:13.5px;align-self:center">계정 저장 끄기</button><span class="bb-note" style="text-align:center;margin-top:-6px">끄면 계정의 육아 기록을 지우며, 이 기기의 기록은 그대로입니다.</span></div>';
+    return scBox + '<div class="card" style="gap:8px"><b style="font-size:15px">계정 저장 켜짐</b><span class="sub">' + (SY.err ? esc(SY.err) : '이 기기와 계정에 함께 저장됩니다(사진은 함께 보기를 켠 것만).') + '</span><div id="bbShare"><span class="sub">함께 쓰는 사람을 불러오는 중입니다</span></div><button type="button" class="bb-del" data-syncoff="1" style="color:var(--u-mid);font-weight:600;font-size:13.5px;align-self:center">계정 저장 끄기</button><span class="bb-note" style="text-align:center;margin-top:-6px">끄면 계정의 태아 · 영유아 기록을 지우며, 이 기기의 기록은 그대로입니다.</span></div>';
   }
   async function shareLoad() {
     var box = $('bbShare'), c = sb(); if (!box || !c) return;
@@ -1110,7 +1110,7 @@
   }
 
   /* ---------- 사진 함께 보기(sql/1226, 2026-11-20 대표 지시 「산책 코스 함께 보기처럼」) ----------
-     · 사진마다 「이 사진 함께 보기」로 켜거나, 내 계정 「함께 쓰기」의 「육아 사진 자동으로 함께 보기」로 모두 켭니다(자동일 때 끄기는 그곳에서만).
+     · 사진마다 「이 사진 함께 보기」로 켜거나, 내 계정 「함께 쓰기」의 「태아 · 영유아 사진 자동으로 함께 보기」로 모두 켭니다(자동일 때 끄기는 그곳에서만).
      · 올린 사진(psh = 사진 표식)만 계정에 두고, 받는 쪽은 사진을 이 기기에 저장하지 않습니다(PH.tmp — 상대가 끄면 다시 안 보이게). */
   var PH = { auto: false, tmp: {}, busy: false };
   function noTmp(v) {
@@ -1162,13 +1162,13 @@
     if (!syncOpen() || !(D.sync && D.sync.on) || !o || !o.photo) return '';
     if (PH.tmp[id]) return '<span class="bb-note">함께 쓰는 분이 함께 보기로 올린 사진입니다. 이 기기에는 저장되지 않습니다.</span>';
     if (PH.auto) return '<div class="fld"><button type="button" class="btn ghost" data-phgo="1">자동으로 함께 보는 중 · 끄기는 함께 쓰기에서</button></div>';
-    return '<div class="fld"><button type="button" class="btn ' + (o.psh ? 'sp' : 'ghost') + '" data-phsh="' + esc(id) + '" data-ds-new="' + SYNC_FROM + '">' + (o.psh ? '함께 보는 중 · 끄기' : '이 사진 함께 보기 켜기') + '</button><span class="bb-note">' + (o.psh ? '내 육아 기록을 함께 보는 분도 이 사진을 봅니다. 끄면 계정에서 지우고 나만 봅니다.' : '켜면 내 육아 기록을 함께 보는 분도 이 사진을 볼 수 있습니다. 모두 한 번에 켜려면 내 계정 「함께 쓰기」의 「육아 사진 자동으로 함께 보기」를 쓰시길 바랍니다.') + '</span></div>';
+    return '<div class="fld"><button type="button" class="btn ' + (o.psh ? 'sp' : 'ghost') + '" data-phsh="' + esc(id) + '" data-ds-new="' + SYNC_FROM + '">' + (o.psh ? '함께 보는 중 · 끄기' : '이 사진 함께 보기 켜기') + '</button><span class="bb-note">' + (o.psh ? '내 태아 · 영유아 기록을 함께 보는 분도 이 사진을 봅니다. 끄면 계정에서 지우고 나만 봅니다.' : '켜면 내 태아 · 영유아 기록을 함께 보는 분도 이 사진을 볼 수 있습니다. 모두 한 번에 켜려면 내 계정 「함께 쓰기」의 「태아 · 영유아 사진 자동으로 함께 보기」를 쓰시길 바랍니다.') + '</span></div>';
   }
   async function phToggle(btn) {
     var id = btn.getAttribute('data-phsh'), o = phFind(id), c = sb(); if (!o || !c) return;
     if (!o.psh) {
       if (!D.sync.phOk) {
-        if (!confirm('[선택] 육아 사진 저장 동의\n\n저장하는 정보: 함께 보기를 켠 육아 기록장 사진(초음파 사진처럼 건강에 관한 정보가 담길 수 있습니다)\n목적: 내 육아 기록을 함께 보는 분께 보여 주기\n보유 기간: 함께 보기를 끄거나 회원 탈퇴할 때까지(끄면 바로 지움)\n저장 위치: 아일랜드에 있는 서버\n\n동의하지 않아도 이 기기에서는 지금처럼 쓰실 수 있습니다. 동의하고 켜시겠습니까?')) return;
+        if (!confirm('[선택] 태아 · 영유아 사진 저장 동의\n\n저장하는 정보: 함께 보기를 켠 태아 · 영유아 기록장 사진(초음파 사진처럼 건강에 관한 정보가 담길 수 있습니다)\n목적: 내 태아 · 영유아 기록을 함께 보는 분께 보여 주기\n보유 기간: 함께 보기를 끄거나 회원 탈퇴할 때까지(끄면 바로 지움)\n저장 위치: 아일랜드에 있는 서버\n\n동의하지 않아도 이 기기에서는 지금처럼 쓰실 수 있습니다. 동의하고 켜시겠습니까?')) return;
         var cr = await c.from('ds_baby_state').update({ consent_photo_at: new Date().toISOString() }).eq('user_id', UID).select('user_id');
         if (cr.error || !cr.data || !cr.data.length) return toast(ERRMSG(cr.error, '지금은 켤 수 없습니다. 잠시 뒤 다시 해 주시길 바랍니다'));
         D.sync.phOk = Date.now();
@@ -1259,7 +1259,7 @@
     if (!$('sheetWrap').hidden) return;
     var k = kid(), other = k && k.who === 'dad' ? '엄마' : '아빠';
     openSheet('공동 보호자와 함께 쓰시겠습니까?', '<div class="card bb-bknote" style="gap:10px"><span style="font-size:15px;line-height:1.6">' + other + ' 등 함께 돌보는 분과 연결하면 같은 기록장을 함께 보고 기록할 수 있습니다.</span>'
-      + '<span class="sub">' + (on ? '계정 저장은 켜져 있습니다. 내 계정 「함께 쓰기」에서 연결할 분께 초대를 보내시길 바랍니다.' : '먼저 육아 기록 계정 저장(동의 3가지)을 켜고, 연결할 분께 초대를 보냅니다.') + '</span></div>'
+      + '<span class="sub">' + (on ? '계정 저장은 켜져 있습니다. 내 계정 「함께 쓰기」에서 연결할 분께 초대를 보내시길 바랍니다.' : '먼저 태아 · 영유아 기록 계정 저장(동의 3가지)을 켜고, 연결할 분께 초대를 보냅니다.') + '</span></div>'
       + '<div class="grid2"><button type="button" class="btn ghost" data-conote="1">나중에</button>' + (on ? '<a class="btn sp" data-conote="1" href="/account.html#share" style="text-decoration:none;display:grid;place-items:center">함께 쓰기 연결</a>' : '<button type="button" class="btn sp" data-conote="1" data-syncon="1">계정 저장 켜기</button>') + '</div>');
   }
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-conote]'); if (!b) return; try { localStorage.setItem('ds.baby.conote', TODAY); } catch (x) {} if (!b.hasAttribute('data-syncon') && b.tagName !== 'A') closeSheet(); }, true);
@@ -1267,7 +1267,7 @@
     if (TODAY >= SYNC_FROM || (window.DS_EARLY && DS_EARLY.on())) return coNotice();
     if (!$('sheetWrap') || !$('sheetWrap').hidden) return;
     try { if (localStorage.getItem('ds.baby.bknote') === TODAY) return; } catch (e) {}
-    openSheet('기록을 꼭 백업해 두시길 바랍니다', '<div class="card bb-bknote" style="gap:10px"><span style="font-size:15px;line-height:1.6">육아 기록은 <b>2026년 12월 19일까지 이 기기에만</b> 저장됩니다. 기기나 브라우저가 바뀌면 기록이 보이지 않고 처음 시작 화면으로 이동할 수 있습니다.</span>'
+    openSheet('기록을 꼭 백업해 두시길 바랍니다', '<div class="card bb-bknote" style="gap:10px"><span style="font-size:15px;line-height:1.6">태아 · 영유아 기록은 <b>2026년 12월 19일까지 이 기기에만</b> 저장됩니다. 기기나 브라우저가 바뀌면 기록이 보이지 않고 처음 시작 화면으로 이동할 수 있습니다.</span>'
       + '<span class="sub">12월 20일부터는 동의하시면 계정에도 저장되어 다른 기기에서도 이어서 쓰실 수 있습니다.</span></div>'
       + '<div class="grid2"><button type="button" class="btn ghost" data-bknote="1">확인</button><button type="button" class="btn sp" data-export="1" data-bknote="1">파일로 내려받기</button></div>');
   }
@@ -1282,17 +1282,17 @@
         var ids = {}; D.kids.forEach(function (k) { ids[k.id] = 1; }); d.kids.forEach(function (k) { if (k && k.id && !ids[k.id]) D.kids.push(k); });
         var eids = {}; D.ev.forEach(function (e) { eids[e.id] = 1; }); var n = 0; d.ev.forEach(function (e) { if (e && e.id && !eids[e.id] && TYPES[e.type]) { D.ev.push(e); n++; } });
         if (!D.cur && D.kids[0]) D.cur = D.kids[0].id; save(); closeSheet(); render(); toast(n + '건을 불러왔습니다');
-      } catch (e) { toast('가록 육아 기록 파일이 아닙니다'); } };
+      } catch (e) { toast('가록 태아 · 영유아 기록 파일이 아닙니다'); } };
     r.readAsText(file);
   }
 
   /* ---------- 서비스 바꾸기 ---------- */
   function sheetSvc() {
-    openSheet('어디로 가시겠습니까?', (window.GR && GR.svc ? '<a class="opt gsw-glance" href="/ledger/?go=glance" style="text-decoration:none;color:inherit">' + GR.svc('glance', '오늘', '돌봄 소식 · 할 일 · 건강 수첩', false) + '</a>' : '') + [['/pet/', '다이어리 · 반려동물', '건강 · 산책 · 투약 기록', 'ㄷㅇㅇㄹ', '반려동물'], ['', '다이어리 · 육아', '지금 보고 있는 화면', 'ㄷㅇㅇㄹ', '육아'], ['/ledger/', '가계부', '돌봄 비용 · 수입 · 지출 · 일정', 'ㄱㄱㅂ']].filter(function (x) { return !(x[0] === '/ledger/' && window.DS_WHO && DS_WHO.salimHidden()); }).map(function (x) {
+    openSheet('어디로 가시겠습니까?', (window.GR && GR.svc ? '<a class="opt gsw-glance" href="/ledger/?go=glance" style="text-decoration:none;color:inherit">' + GR.svc('glance', '오늘', '돌봄 소식 · 할 일 · 건강 수첩', false) + '</a>' : '') + [['/pet/', '다이어리 · 반려동물', '건강 · 산책 · 투약 기록', 'ㄷㅇㅇㄹ', '반려동물'], ['', '다이어리 · 태아 · 영유아', '지금 보고 있는 화면', 'ㄷㅇㅇㄹ', '태아 · 영유아'], ['/ledger/', '가계부', '돌봄 비용 · 수입 · 지출 · 일정', 'ㄱㄱㅂ']].filter(function (x) { return !(x[0] === '/ledger/' && window.DS_WHO && DS_WHO.salimHidden()); }).map(function (x) {
       var gk = /ledger/.test(x[0]) ? 'asset' : /pet/.test(x[0]) ? 'pet' : /senior/.test(x[0]) ? 'senior' : 'baby';   /* 2026-11-25 대표 「여기 디자인도 이쁘게」 */
       var inner = window.GR && GR.svc ? GR.svc(gk, x[4] || x[1], x[2], !x[0]) : '<span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16.5px">' + x[1] + '</b><span class="sub">' + x[2] + '</span></span>';
       return x[0] ? '<a class="opt" href="' + x[0] + '" style="text-decoration:none;color:inherit">' + inner + '</a>' : '<div class="opt on">' + inner + '</div>'; }).join('')
-      + '<button type="button" class="btn ghost" data-settings="1">육아 설정 · 내려받기</button>');
+      + '<button type="button" class="btn ghost" data-settings="1">태아 · 영유아 설정 · 내려받기</button>');
   }
 
   /* ---------- 누르기 ---------- */
@@ -1327,7 +1327,7 @@
     if (b.hasAttribute('data-scsyncgo') && window.DS_SC) { if (!DS_SC.consentOk()) return toast('두 가지 모두 동의해 주셔야 켤 수 있습니다'); if (!DS_SC.open()) return toast('아직 켤 수 없습니다'); D.sync.sc = { at: new Date().toISOString(), v: DS_SC.V }; save(); closeSheet(); render(); return toast('켰습니다. 특별한 돌봄 기록도 계정에 저장됩니다'); }
     if (b.hasAttribute('data-syncgo')) return syncEnable(b);
     if (b.hasAttribute('data-synclater')) { D.sync = D.sync || {}; D.sync.hideUntil = Date.now() + 14 * 864e5; iput(D); return render(); }
-    if (b.hasAttribute('data-syncoff')) { if (b.getAttribute('data-armed') !== '1') { b.setAttribute('data-armed', '1'); b.textContent = '한 번 더 누르면 계정의 육아 기록을 지우고 함께 쓰기도 끕니다'; return; } return syncDisable(); }
+    if (b.hasAttribute('data-syncoff')) { if (b.getAttribute('data-armed') !== '1') { b.setAttribute('data-armed', '1'); b.textContent = '한 번 더 누르면 계정의 태아 · 영유아 기록을 지우고 함께 쓰기도 끕니다'; return; } return syncDisable(); }
     if (b.hasAttribute('data-shmode')) return shareSet(b);
     if (b.hasAttribute('data-phsh')) return phToggle(b);
     if (b.hasAttribute('data-phgo')) { toast('자동으로 함께 보는 중입니다. 끄기는 내 계정 「함께 쓰기」에서 합니다'); return setTimeout(function () { location.href = '/account.html#share'; }, 900); }
@@ -1473,7 +1473,7 @@
     preg: [['몸 상태 기록', '날짜(필수) · 몸무게kg(숫자) · 혈압(예: 115/75) · 메모'], ['진료 기록', '날짜(필수) · 내용(필수) · 다음 진료일(YYYY-MM-DD)'], ['일기', '날짜(필수) · 제목 · 내용 (하나 이상)']] };
   function bulkPrompt() {
     var pg = kid().kind === 'preg', L = [];
-    L.push('함께 올린 자료(엑셀 · CSV · 사진 · 메모 · 문서)에서 ' + (pg ? '임신 중 기록' : '아기 육아 기록') + '을 찾아, 아래 형식의 JSON 하나로만 답해 주시길 바랍니다. 설명 없이 JSON만, 코드 블록 하나로 답합니다.');
+    L.push('함께 올린 자료(엑셀 · CSV · 사진 · 메모 · 문서)에서 ' + (pg ? '임신 중 기록' : '아기 태아 · 영유아 기록') + '을 찾아, 아래 형식의 JSON 하나로만 답해 주시길 바랍니다. 설명 없이 JSON만, 코드 블록 하나로 답합니다.');
     L.push(''); L.push('[형식] 기록 종류 이름을 키로, 그 종류의 기록 배열을 값으로 둡니다. 자료에 없는 종류는 빼도 됩니다.');
     L.push(pg ? '{ "몸 상태 기록": [ { "날짜": "2026-11-01", "몸무게kg": 58.4 } ] }' : '{ "수유 기록": [ { "시각": "2026-11-01 03:20", "종류": "분유", "양": 120 } ], "기저귀 기록": [ { "시각": "2026-11-01 04:00", "종류": "소변" } ] }');
     L.push(''); L.push('[기록 종류와 칸] 칸 이름은 아래 그대로 씁니다. 「필수」 칸이 없는 기록은 넣지 않습니다.');
@@ -1551,7 +1551,7 @@
   iget().then(function (v) { if (v && Array.isArray(v.kids)) { D = v; D.cur = v.cur || ''; D.ev = Array.isArray(v.ev) ? v.ev : []; D.lastExport = v.lastExport || 0; } }, function () {})
     .then(function () { try { var qk = new URLSearchParams(location.search).get('kid'); if (qk && D.kids.some(function (x) { return x.id === qk; })) { D.cur = qk; history.replaceState(null, '', location.pathname + location.hash); } } catch (e) {}   /* ?kid= : 「오늘」 · 반려동물 고르기 줄에서 이 아이로 바로(2026-11-27) */
       if (D.kids.length && !kid()) D.cur = D.kids[0].id; rebase(); $('gate').hidden = true; $('app').hidden = false; render(); syncBoot(); widgetAdd(); homeQl(); setTimeout(syncNotice, 600); });
-  /* 홈(가계부 「홈」) 한 줄 기록에서 넘어온 글(2026-11-26 대표 「홈 한 줄 — 가계부 · 반려동물 · 육아 모두」): 2분 안의 글만, 한 번만 읽고 지웁니다.
+  /* 홈(가계부 「홈」) 한 줄 기록에서 넘어온 글(2026-11-26 대표 「홈 한 줄 — 가계부 · 반려동물 · 태아 · 영유아 모두」): 2분 안의 글만, 한 번만 읽고 지웁니다.
      칸을 채운 창만 열고 저장은 이용자가 누릅니다. 잠 시작처럼 누르면 바로 기록되는 것은 입력 칸에만 채워 둡니다. */
   function homeQl() {
     var v = null; try { v = JSON.parse(localStorage.getItem('ds.baby.ql') || 'null'); localStorage.removeItem('ds.baby.ql'); } catch (e) {}

@@ -217,3 +217,6 @@ html[data-semteo]{--q-gold:#8A6416;--q-blue:#3C5A73;--q-plum:#8C4A5E;--q-ochre:#
 .bb-stdlg .bd{width:16px;height:10px;border-radius:3px;background:currentColor;opacity:.18}
 .bb-stdlg .md{width:16px;height:0;border-top:1.5px dashed currentColor;opacity:.6}
 .bb-stdlg .pt{width:9px;height:9px;border-radius:50%;background:currentColor}
+
+/* 2026-11-29 검수: 폭 320 에서 「최근 7일 요약」 줄이 칸 밖으로 나가던 것 — 좁은 화면에서는 칸을 줄임 */
+@media (max-width:360px){.bb-week .r{grid-template-columns:54px 28px 46px 36px minmax(0,1fr) 42px;gap:4px;font-size:12px}.bb-week .r.h{font-size:10.5px}}

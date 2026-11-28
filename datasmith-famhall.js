@@ -7,7 +7,7 @@
 (function () {
   if (window.DS_FAMHALL) return;
   var CV = 'fam-2026-12-28b';
-  var SVC = { all: ['전체', '#6B6359'], ledger: ['가계부', '#A8432F'], baby: ['육아', '#8C4A5E'], senior: ['어르신', '#5E7A4C'], pet: ['반려동물', '#3C5A73'] };
+  var SVC = { all: ['전체', '#6B6359'], ledger: ['가계부', '#A8432F'], baby: ['태아 · 영유아', '#8C4A5E'], senior: ['어르신', '#5E7A4C'], pet: ['반려동물', '#3C5A73'] };
   var FH = { open: null, rooms: null, cur: '', posts: [], f: 'all', at: 0, busy: false, urls: {}, cm: {}, draft: { body: '', svc: 'all', files: [], card: null }, ck: {}, sens: false };
   function sb() { var c = window.DS_FAMILY && DS_FAMILY.sb; return c && c.rpc ? c : null; }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -58,7 +58,7 @@
     if (FH.rooms == null) { setTimeout(function () { load(); }, 0); return '<div class="row"><b style="font-size:15px">가족 이야기</b></div><span class="sub">불러오는 중입니다</span>'; }
     var head = '<div class="row"><b style="font-size:15px">가족 이야기</b><span class="sub">글 · 사진 · 말풍선</span></div>';
     var art = '<div class="fh-art" aria-hidden="true">' + ['ledger', 'baby', 'pet'].map(function (k) { return '<i style="--c:' + SVC[k][1] + '">' + ic({ ledger: 'card', baby: 'baby', senior: 'heart', pet: 'paw' }[k], 16) + '</i>'; }).join('') + '<span>' + ic('note', 16) + '</span></div>';
-    if (!FH.open) return head + art + '<span class="sub">2026년 12월 28일부터 연결한 가족과 육아 · 반려동물 이야기를 글과 사진으로 나눌 수 있습니다.</span>';
+    if (!FH.open) return head + art + '<span class="sub">2026년 12월 28일부터 연결한 가족과 태아 · 영유아 · 반려동물 이야기를 글과 사진으로 나눌 수 있습니다.</span>';
     var inv = FH.rooms.filter(function (r) { return r.status === 'invited'; });
     var invH = inv.map(function (r) { return '<button type="button" class="fh-inv" data-fh-join="' + esc(r.id) + '"><b>' + esc(r.invited_by || '가족') + '님이 「' + esc(r.name) + '」에 초대했습니다</b><span>들어가기 ›</span></button>'; }).join('');
     var R = room();
@@ -118,7 +118,7 @@
     Object.keys(L).forEach(function (d) { if (d >= M0 && d <= T) { var x = L[d] || {}; S.s += x.s || 0; S.p += x.p || 0; S.b += x.b || 0; S.h += x.h || 0; } });
     /* 2026-11-27 대표 「바로 나누기에 왜 가계부는 없어?」: 돌봄 비용이 없는 달에도 이번 달 지출이 있으면 가계부 카드를 만든다(돌봄 비용은 있으면 함께) */
     if (S.s || S.p || S.b || S.h) {
-      var cn = []; if (S.p) cn.push(['반려동물', won(S.p)]); if (S.b) cn.push(['육아', won(S.b)]); if (S.h) cn.push(['의료 · 건강', won(S.h)]);
+      var cn = []; if (S.p) cn.push(['반려동물', won(S.p)]); if (S.b) cn.push(['태아 · 영유아', won(S.b)]); if (S.h) cn.push(['의료 · 건강', won(S.h)]);
       var care = cn.length, mo = (+T.slice(5, 7)) + '월';
       if (!care || cn.length < 3) cn.unshift(['이번 달 지출', won(S.s)]);
       out.push({ svc: 'ledger', id: 'me', name: '가계부', items: [{ k: 'cost', label: care ? '이번 달 지출' : '이번 달 가계부', sub: cn.map(function (q) { return q[0] + ' ' + q[1]; }).join(' · '), card: { svc: 'ledger', k: 'cost', name: '가계부', title: care ? mo + ' 돌봄 비용' : mo + ' 가계부', d: T, nums: cn.slice(0, 3), href: '/ledger/?go=report', health: !!S.h } }] });
@@ -220,7 +220,7 @@
     var body = G.length ? G.map(function (g, gi) {
       return '<div class="card fh-pk" style="--c:' + SVC[g.svc][1] + '"><span class="fh-rh"><i>' + (g.pic ? '<img src="' + esc(g.pic) + '" alt="">' : ic(SVI[g.svc], 16)) + '</i><b>' + esc(g.name) + '</b><small>' + SVC[g.svc][0] + '</small></span>'
         + g.items.map(function (it, ii) { return '<button type="button" class="fh-pi" data-fh-take="' + gi + ':' + ii + '">' + (it.photo ? '<img src="' + esc(it.photo) + '" alt="">' : '') + '<span><b>' + esc(it.label) + '</b><small>' + esc(it.sub) + '</small></span><em>' + (it.photo ? '사진 넣기' : '넣기') + '</em></button>'; }).join('') + '</div>';
-    }).join('') : '<div class="card fh-empty">' + ic('note', 28) + '<b>불러올 기록이 아직 없습니다</b><span class="sub">반려동물 · 육아 화면에서 기록하면 이 기기에 요약이 남아 여기서 고를 수 있습니다.</span></div>';
+    }).join('') : '<div class="card fh-empty">' + ic('note', 28) + '<b>불러올 기록이 아직 없습니다</b><span class="sub">반려동물 · 태아 · 영유아 화면에서 기록하면 이 기기에 요약이 남아 여기서 고를 수 있습니다.</span></div>';
     w.innerHTML = '<div class="fh-in">' + top + '<div class="fh-body"><p class="fh-note">이 기기에 있는 내 기록의 이름 · 숫자 · 날짜만 글에 붙습니다. 진료 내용 · 증상 · 약 이름은 붙지 않으며, 원래 기록은 바뀌지 않습니다.</p>' + body + '</div></div>';
     FH._src = G;
   }

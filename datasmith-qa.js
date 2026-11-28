@@ -557,7 +557,7 @@
     ['housing', /한국\s*전력|한전|도시\s*가스|skt|에스케이\s*텔레콤|(^|[^a-z])kt([^a-z]|$)|케이티|lg\s*u|유플러스|알뜰\s*폰/i]
   ];
   function catHit(s) { s = String(s || '').replace(/스마트/g, '스맛'); return CAT.filter(function (x) { return x[1].test(s); })[0] || SHOP.filter(function (x) { return x[1].test(s); })[0]; }   /* 「스마트폰」의 「마트」를 식비로 읽지 않게 */
-  var SVC_KO = { undo: '방금 기록', cal: '캘린더', diary: '다이어리', nav: '화면', asset: '가계부', pet: '다이어리', cv: '이력서', workout: '스포츠', envelope: '경조사', business: '매출·손익', memo: '캘린더 메모', project: '계획서', baby: '육아', senior: '어르신' };
+  var SVC_KO = { undo: '방금 기록', cal: '캘린더', diary: '다이어리', nav: '화면', asset: '가계부', pet: '다이어리', cv: '이력서', workout: '스포츠', envelope: '경조사', business: '매출·손익', memo: '캘린더 메모', project: '계획서', baby: '태아 · 영유아', senior: '어르신' };
 
   function hhmm(d) { return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
   function calCand(W, title, raw, notes, conf) {
@@ -627,8 +627,8 @@
     if (n && r && r.list) r.list.forEach(function (x) { if (x) x.t = raw; });
     return seniorPost(babyPost(instPost(r, n), raw), raw);
   }
-  /* 육아 한 줄(2026-11-26 대표 「홈 한 줄 기록 — 가계부 · 반려동물 · 육아 모두」): 수유 · 기저귀 · 수면 · 체온 같은 말은 육아 화면으로 넘깁니다.
-     육아 기록은 이 기기에만 있으므로 여기서는 종류만 짐작하고, 칸 채우기는 육아 화면의 한 줄 읽기가 합니다. 저장은 이용자가 그 창에서 누릅니다. */
+  /* 육아 한 줄(2026-11-26 대표 「홈 한 줄 기록 — 가계부 · 반려동물 · 태아 · 영유아 모두」): 수유 · 기저귀 · 수면 · 체온 같은 말은 태아 · 영유아 화면으로 넘깁니다.
+     태아 · 영유아 기록은 이 기기에만 있으므로 여기서는 종류만 짐작하고, 칸 채우기는 태아 · 영유아 화면의 한 줄 읽기가 합니다. 저장은 이용자가 그 창에서 누릅니다. */
   var BABY_STRONG = /수유|분유|모유|직수|유축|이유식|기저귀|젖병|신생아|(?:아기|애기)(?!\s*(?:고양이|강아지|냥|댕|새))|입덧|초음파|만삭|산부인과|태아/;
   var BABY_WEAK = /체온|미열|(?<!해)열(?!심)|낮잠|수면|잠들|재웠|소변|대변|응가|쉬\s|해열제|시럽|예방\s*접종|접종|소아과|머리\s*둘레|키\s*\d/;
   var BABY_KIND = [[/수유|분유|모유|직수|유축|이유식|젖병/, '수유'], [/기저귀|소변|대변|응가|쉬\s/, '기저귀'], [/잠|수면|낮잠|재웠/, '수면'], [/체온|열/, '체온'], [/약|시럽|해열제/, '투약'],
@@ -643,7 +643,7 @@
       var names = petNames(), petIn = names.some(function (n) { return n && t.indexOf(n) >= 0; });
       if (weak && (!babyKnown() || petIn || money)) return r;
       var k = BABY_KIND.filter(function (x) { return x[0].test(t); })[0];
-      var bo = { svc: 'baby', act: 'ql', conf: 2, t: raw, fixed: r.fixed || [], label: '육아 · ' + (k ? k[1] : '기록') + ' 창 열기 — 저장은 육아 화면에서' };
+      var bo = { svc: 'baby', act: 'ql', conf: 2, t: raw, fixed: r.fixed || [], label: '태아 · 영유아 · ' + (k ? k[1] : '기록') + ' 창 열기 — 저장은 태아 · 영유아 화면에서' };
       var list = (r.list || []).filter(function (o) { return o && o.svc !== 'baby'; });
       if (money || petIn) { bo.conf = 1; list.push(bo); return Object.assign({}, r, { list: list, ambiguous: petIn ? true : r.ambiguous }); }
       if (weak && names.length) { list.forEach(function (o) { if (o.svc === 'memo') o.conf = 0; }); list.unshift(bo); return Object.assign({}, r, { top: bo, list: list, ambiguous: list.some(function (o) { return o !== bo && o.conf === 2; }) }); }
@@ -1080,7 +1080,7 @@
       var si = document.getElementById('ds-qa-in'); if (si) si.value = '';
       setTimeout(function () { location.href = '/senior/'; }, 60); return;
     }
-    if (o.svc === 'baby') {   /* 육아 화면이 한 줄을 읽어 칸을 채운 창을 엽니다(2분 안에만) */
+    if (o.svc === 'baby') {   /* 태아 · 영유아 화면이 한 줄을 읽어 칸을 채운 창을 엽니다(2분 안에만) */
       setBusy(true); if (o.act !== 'open') ls('ds.baby.ql', JSON.stringify({ t: String(o.t || '').slice(0, 80), at: Date.now() }));
       var bi = document.getElementById('ds-qa-in'); if (bi) bi.value = '';
       setTimeout(function () { location.href = '/baby/'; }, 60); return;
@@ -1505,7 +1505,7 @@
   window.addEventListener('ds:write', function () { setTimeout(todayMap, 1200); });
 
   var MNT = null;
-  /* 예시 칩: 홈(가계부 「홈」 — data-ex="mix")은 가계부 · 반려동물 · 육아를 섞어서 */
+  /* 예시 칩: 홈(가계부 「홈」 — data-ex="mix")은 가계부 · 반려동물 · 태아 · 영유아를 섞어서 */
   function exList(sl, onCare) { return (sl && sl.getAttribute('data-ex') === 'mix') ? ['점심 9,000', '밥 40g', '분유 120'] : onCare ? ['밥 40g', '물 200ml', '대변'] : ['점심 9,000', '밥 40g', '분유 120']; }
   function exSync(sl) {
     try { var ex = MNT && MNT[0] && MNT[0].querySelector('.ex'); if (!ex) return; var want = exList(sl, false).join('|'), now = [].map.call(ex.querySelectorAll('[data-qa-ex]'), function (b) { return b.getAttribute('data-qa-ex'); }).join('|');

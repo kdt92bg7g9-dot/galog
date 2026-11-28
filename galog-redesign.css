@@ -122,7 +122,7 @@ span.glogo.gl-s::before{width:24px;height:24px;border-radius:6px}span.glogo.gl-s
 .sf-do .sf-big .sf-ico{color:var(--qc,var(--u-acc))!important}
 .gq4>.sf-big-main{color:var(--u-ink)!important;margin:0!important}
 .gq4>.sf-big-main .sf-bt b{font-size:12.5px!important;color:var(--u-ink)!important}
-.gr-sum4 b{font-size:clamp(12px,3.6vw,16px)!important}
+.gr-sum4 b{font-size:clamp(10.5px,3.3vw,16px)!important;letter-spacing:-.3px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .gr-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .gr-tile{display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:18px;border:0;background:var(--u-surf);font:inherit;color:var(--u-ink);text-align:left;cursor:pointer;min-width:0;box-shadow:0 1px 2px color-mix(in srgb,var(--u-ink) 6%,transparent)}
 .gr-tile .ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--c);color:var(--u-surf)}
@@ -287,9 +287,9 @@ html[data-ds-service="pet"] .row.wrap{padding-left:0!important;padding-right:0!i
 .bs-ic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--sp,var(--u-acc)) 13%,transparent);color:var(--sp,var(--u-acc))}
 .bs-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.bs-tx b{font-size:15px;font-weight:700}.bs-tx small{font-size:12.5px;color:var(--u-mid)}
 .bs-go{flex:none;font-size:20px;color:var(--u-mid)}
-.bs-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.bs-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
 .bs-tile{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px;border-radius:16px;border:1px solid var(--u-hair2);background:var(--u-surf);color:var(--u-ink)}
-.bs-tile b{font-size:14.5px;font-weight:800}.bs-tile small{font-size:12px;color:var(--u-mid);line-height:1.4}
+.bs-tile{min-width:0}.bs-tile b,.bs-tile small{max-width:100%;overflow-wrap:anywhere;word-break:keep-all}.bs-tile b{font-size:14.5px;font-weight:800}.bs-tile small{font-size:12px;color:var(--u-mid);line-height:1.4}
 .bs-tile.on{background:var(--sp,var(--u-acc));border-color:transparent;color:var(--u-on,#fff)}.bs-tile.on small{color:color-mix(in srgb,#fff 82%,transparent)}
 .bs-tile:focus-within,.bs-tile:focus-visible{outline:2px solid var(--u-ink);outline-offset:2px}
 .card.bs-cta{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;padding:15px 16px;border-radius:22px;background:var(--u-surf);border:1px solid var(--u-hair);box-shadow:0 1px 2px rgba(31,27,22,.05)}
@@ -521,3 +521,7 @@ html:not([data-qa-show]) #ds-qa-slot,html:not([data-qa-show]) form#ds-qa,html:no
 .fam-h4 .h4-plus{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1.5px dashed var(--u-hair2,#CFC6B8);font-size:20px}
 .fam-h4 .h4-fadd b{font-size:14.5px;font-weight:800;color:var(--u-ink,#1F1B16)}.fam-h4 .h4-fadd small{margin-top:0}
 .fam-h4 .h4-rest:empty{display:none}
+
+/* 2026-11-29 전체 검수(폭 320 · 402 · 1280): 누르는 칸이 작던 달력 칸 · 글 단추에 보이지 않는 누름 영역을 더함(모양은 그대로) */
+#view .gr-heatw .gr-heat button{position:relative}
+#view .gr-heatw .gr-heat button::after{content:"";position:absolute;inset:-3px}

@@ -31,6 +31,9 @@ html .cp-wrap { justify-content: flex-start !important; min-height: 0 !important
 .cp-wrap a.cpk > span { flex: 0 0 auto !important; align-items: flex-start; position: relative; z-index: 1; }
 .cp-wrap a.cpk i { position: relative; z-index: 1; }
 .cp-wrap a.cpk b { font-size: 24px !important; }
+
+/* 2026-11-29 검수: hidden 을 붙인 칸(어르신 — 제공 일시 중단)이 .opt 의 display 때문에 그대로 보이던 것 */
+[hidden],.cp-wrap a.cpk[hidden],.cp-wrap a.opt[hidden]{display:none!important}
 </style>
 <script src="/datasmith-authgate.js?v=762412c8b1"></script>
 <link rel="stylesheet" href="/datasmith-fit.css?v=21dcb76434">
@@ -44,15 +47,16 @@ html .cp-wrap { justify-content: flex-start !important; min-height: 0 !important
   <h1>누구를 돌보시나요?</h1>
   <div class="cpg">
   <a class="opt cpk" href="/pet/" style="--c:#3C5A73"><i><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="10" r="2"/><circle cx="9" cy="5" r="2"/><circle cx="15" cy="5" r="2"/><circle cx="19" cy="10" r="2"/><path d="M12 12c-3 0-5 3-5 5.5S9 21 12 19c3 2 5 0 5-1.5S15 12 12 12z"/></svg></i><span style="flex:1;display:flex;flex-direction:column"><b style="font-size:17px">반려동물</b><span class="sub">건강 · 산책 · 투약 기록</span></span></a>
-  <a class="opt cpk" href="/baby/" style="--c:#8C4A5E"><i><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M10 9h.01M14 9h.01M10.5 11.5c.9.7 2.1.7 3 0M6 21c1-3.5 3.3-5 6-5s5 1.5 6 5"/></svg></i><span style="flex:1;display:flex;flex-direction:column"><b style="font-size:17px">육아</b><span class="sub">아기 · 예비 엄마 기록</span></span></a>
+  <a class="opt cpk" href="/baby/" style="--c:#8C4A5E"><i><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M10 9h.01M14 9h.01M10.5 11.5c.9.7 2.1.7 3 0M6 21c1-3.5 3.3-5 6-5s5 1.5 6 5"/></svg></i><span style="flex:1;display:flex;flex-direction:column"><b style="font-size:17px">태아 · 영유아</b><span class="sub">임신 주차 · 수유 · 성장 기록</span></span></a>
   <a hidden class="opt cpk" href="/senior/" style="--c:#5E7A4C" data-ds-new="2026-11-27"><i><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 19s-6.5-3.9-6.5-8.4A3.5 3.5 0 0 1 12 8.9a3.5 3.5 0 0 1 6.5 1.7C18.5 15.1 12 19 12 19z"/><path d="M3.5 17c1.6 2.4 4.4 4 8.5 4s6.9-1.6 8.5-4"/></svg></i><span style="flex:1;display:flex;flex-direction:column"><b style="font-size:17px">어르신</b><span class="sub">복약 · 혈압 · 혈당 · 방문 기록</span></span></a>
   </div>
-  <a class="opt" href="/care/center/" data-ds-new="2026-11-27" style="display:flex;align-items:center;gap:14px;border-radius:20px;border:1px dashed var(--u-hair2)"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg></i><span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16px">케어센터 전용관</b><span class="sub">준비 중 · 전문 케어센터 등록은 팀에 문의</span></span><span aria-hidden="true" style="color:var(--u-mid);font-size:20px">›</span></a>
+  <a class="opt" id="cp-center" href="/care/center/" data-ds-new="2026-11-27" style="display:flex;align-items:center;gap:14px;border-radius:20px;border:1px dashed var(--u-hair2)"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg></i><span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16px">케어센터 전용관</b><span class="sub">준비 중 · 전문 케어센터 등록은 팀에 문의</span></span><span aria-hidden="true" style="color:var(--u-mid);font-size:20px">›</span></a>
 </main>
 <!-- BETA-REMOVABLE: 베타 표시(정식 오픈 때 이 줄 삭제 — docs/BETA-REMOVAL.md) --><script id="ds-beta-js" src="/datasmith-beta.js?v=4cbdc22ca4" defer></script>
 <script src="/ds-traffic.js?v=e0b3857677" defer></script>
 <script src="/datasmith-report.js?v=328183ad83" defer></script><script src="/datasmith-live.js?v=81332bc502" defer></script>
 <script src="/vendor/supabase-js-2.119.0.js?v=4bc1644cb4" defer></script>
 <script src="/datasmith-adminlink.js?v=f2dcf22fd0" defer></script>
+<script>/* 2026-11-29 검수: 앱 안에서는 「준비 중」인 케어센터 전용관 칸을 보이지 않음(앱 장터 기준 — 아직 없는 기능을 앱에 보이지 않기). 웹에서는 그대로 */try{if(/GalogApp\//.test(navigator.userAgent||"")){var c=document.getElementById("cp-center");if(c)c.hidden=true}}catch(e){}</script>
 </body>
 </html>

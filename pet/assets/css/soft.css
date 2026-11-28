@@ -414,3 +414,12 @@ html[data-ds-service="pet"] .tag.g{background:var(--u-acc,#A8432F);color:var(--u
 .wk-media .wk-add{width:96px;height:96px;border-radius:10px;border:1.5px dashed var(--u-hair2,rgba(31,27,22,.28));background:var(--u-surf,#FBF8F2);color:var(--u-mid,#6B6B6E);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:700;cursor:pointer;flex:none}
 .wk-media .wk-add b{font-size:22px;line-height:1;color:var(--u-acc,#A8432F)}
 .field[hidden]{display:none!important}
+
+/* 2026-11-29 전체 검수: 작은 글 단추(성분 딱지 · 순위 이름 · 되돌리기)의 누르는 영역을 넓힘 — 모양 · 줄 간격은 그대로 */
+.tag-btn,.imp-btn,.ing.tap,#wnHint>button,.linkbtn{position:relative}
+.tag-btn::after,.imp-btn::after,.ing.tap::after,#wnHint>button::after,.linkbtn::after{content:"";position:absolute;left:-4px;right:-4px;top:-9px;bottom:-9px}
+/* 폭 320: 창 아래 단추 글이 단추 밖으로 나가던 것(「검사지 붙여넣기」) — 줄을 바꾸고 좌우 여백을 줄임 */
+@media (max-width:360px){#modalIn>.m-foot{flex-wrap:wrap;gap:8px}#modalIn>.m-foot .btn{white-space:normal;padding-left:10px;padding-right:10px;min-width:0;flex:1 1 auto}}
+/* 2026-11-29 전체 검수: 알림의 「되돌리기」가 글자 크기(38×20)뿐이라 누르기 어렵던 것 — 알약 단추로, 누르는 영역은 위아래로 더 넓게 */
+#toastTx>button{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:4px 12px;margin:-5px 0 -5px 8px;border-radius:999px;border:1px solid currentColor;background:none;color:inherit;font:inherit;font-weight:700;line-height:1;cursor:pointer;vertical-align:middle}
+#toastTx>button::after{content:"";position:absolute;left:-6px;right:-6px;top:-9px;bottom:-9px}
