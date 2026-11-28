@@ -1,7 +1,7 @@
 /* 누구를 위한 지출(2026-11-28 대표 결정 「살림을 돌봄에 자연스럽게 녹이기」)
-   · 살림 지출에 돌봄 대상(반려동물 · 아이 · 부모님 · 우리 집)을 하나 고르게 합니다. 고른 값은 이 기기에만 저장합니다
-     (localStorage ds.who.<계정> — 기록 번호 → 대상). 서버 · 함께 쓰기로 보내지 않습니다. 대상 이름 · 사진은 각 화면이 이 기기에 남긴 요약(DS_CROSS · 부모님 요약)만 읽습니다.
-   · 살림이 이번 달 대상별 합계를 이 기기에 남기면(ds.who.sum.<계정>), 반려동물 · 육아 · 부모님 화면이 「이번 달 ○○에게 쓴 돈」 카드로 보입니다.
+   · 살림 지출에 돌봄 대상(반려동물 · 아이 · 어르신 · 우리 집)을 하나 고르게 합니다. 고른 값은 이 기기에만 저장합니다
+     (localStorage ds.who.<계정> — 기록 번호 → 대상). 서버 · 함께 쓰기로 보내지 않습니다. 대상 이름 · 사진은 각 화면이 이 기기에 남긴 요약(DS_CROSS · 어르신 요약)만 읽습니다.
+   · 살림이 이번 달 대상별 합계를 이 기기에 남기면(ds.who.sum.<계정>), 반려동물 · 육아 · 어르신 화면이 「이번 달 ○○에게 쓴 돈」 카드로 보입니다.
    · 짐작(메모에 대상 이름이 있으면 그 대상, 분류가 반려동물 · 육아이고 대상이 하나면 그 대상)은 칸을 채우기까지만 하고, 저장은 이용자가 「저장」을 누를 때만.
    · 2026-12-16(개정 처리방침 시행일)부터 모두에게, 그 전에는 시험 계정(DS_EARLY)에만 보입니다.
    · 메뉴 정리: 살림을 많이 쓰지 않는 회원에게는 서비스 바꾸기 창에서 살림 줄을 빼고, 「오늘」 카드 · 각 돌봄 화면 카드 · 내 계정 「살림 전체 보기」로 들어가게 합니다(salimHidden).
@@ -35,7 +35,7 @@
     });
     var ppl = [];
     try { ppl = window.DS_PARENT ? DS_PARENT.list() : ((jget('ds.senior.sum.' + (uid() || 'guest'), {}) || {}).ppl || []); } catch (e) { ppl = []; }
-    (Array.isArray(ppl) ? ppl : []).forEach(function (p) { if (p && p.id) L.push({ k: 'parent:' + p.id, svc: 'parent', id: p.id, name: String(p.name || '부모님').slice(0, 20), pic: '' }); });
+    (Array.isArray(ppl) ? ppl : []).forEach(function (p) { if (p && p.id) L.push({ k: 'parent:' + p.id, svc: 'parent', id: p.id, name: String(p.name || '어르신').slice(0, 20), pic: '' }); });
     L.push({ k: 'home', svc: 'home', id: '', name: '우리 집', pic: '' });
     return L;
   }
@@ -59,7 +59,7 @@
     var T = targets().filter(function (t) { return t.svc !== 'home'; }), s = String(memo || '');
     var hit = T.filter(function (t) { return t.name && t.name.length >= 1 && s.indexOf(t.name) >= 0; }).sort(function (a, b) { return b.name.length - a.name.length; })[0];
     if (hit) return hit.k;
-    if (/어머니|아버지|엄마|아빠|부모님|할머니|할아버지/.test(s)) { var pa = T.filter(function (t) { return t.svc === 'parent'; }); if (pa.length === 1) return pa[0].k; }
+    if (/어머니|아버지|엄마|아빠|부모님|어르신|할머니|할아버지/.test(s)) { var pa = T.filter(function (t) { return t.svc === 'parent'; }); if (pa.length === 1) return pa[0].k; }
     var want = cat === 'pet' ? 'pet' : cat === 'baby' ? 'baby' : '';
     if (want) { var one = T.filter(function (t) { return t.svc === want; }); if (one.length === 1) return one[0].k; }
     return '';

@@ -990,7 +990,7 @@
     var tot = Object.keys(s.by).reduce(function (t, k) { return t + s.by[k]; }, 0) + s.un;
     return '<div class="card" data-ds-new="2026-11-28" data-fold-label="지출" data-no-fold style="gap:10px"><div class="row"><b style="font-size:15px">' + mLabel(YM) + ' 지출</b><span class="sub">대상별</span></div>'
       + (tot ? '<b style="font-size:24px;letter-spacing:-.02em">' + W(tot) + '</b>' + DS_WHO.bars(s)
-        : '<span class="sub">지출을 기록할 때 「누구를 위한 지출」을 고르면 반려동물 · 아이 · 부모님별로 모입니다.</span><button type="button" class="pill" data-form="book:expense" style="align-self:flex-start">＋ 지출 기록</button>') + '</div>';
+        : '<span class="sub">지출을 기록할 때 「누구를 위한 지출」을 고르면 반려동물 · 아이 · 어르신별로 모입니다.</span><button type="button" class="pill" data-form="book:expense" style="align-self:flex-start">＋ 지출 기록</button>') + '</div>';
   }
   /* 대상의 이번 달 지출 목록(줄을 누르면 수정 창 — 대상도 그 창에서 바꿈) */
   function whoSheet(k) {
@@ -1610,7 +1610,40 @@
     var list = Object.keys(per).map(function (k) { var x = per[k]; x.left = x.g === '빌린 돈' ? x.inn - x.out : x.out - x.inn; if (x.left > 0) { if (x.g === '빌린 돈') owe += x.left; else get += x.left; } return x; });
     return { list: list, owe: owe, get: get };
   }
+  /* 주고받은 돈 — 종류 · 행사로 묶어 보기(2026-11-28 대표 「돌잔치 · 결혼 · 장례 · 생일 등 상위 카테고리로 — 결혼 내역만 해도 너무 많아서」): 기록은 그대로, 보이는 묶음만 */
+  function giveKinds(rows) {
+    var by = {}, ord = [];
+    rows.forEach(function (r) { var g = gType(r), k = g === '경조사' ? 'k:' + (r.kind || 'etc') + (r.kind === 'etc' && r.kind_label ? ':' + r.kind_label : '') : 'g:' + g, nm = g === '경조사' ? eKindName(r) : g;
+      if (!by[k]) { by[k] = { k: k, nm: nm, n: 0, i: 0, o: 0, ni: 0, no: 0, last: '' }; ord.push(k); }
+      var x = by[k]; x.n++; if (r.direction === 'in') { x.i += +r.amount || 0; x.ni++; } else { x.o += +r.amount || 0; x.no++; } if ((r.event_date || '') > x.last) x.last = r.event_date || ''; });
+    return ord.map(function (k) { return by[k]; }).sort(function (a, b) { return b.n - a.n || (a.last < b.last ? 1 : -1); });
+  }
+  function giveKindCards(rows) {
+    var K = giveKinds(rows); if (!K.length) return '';
+    var KC = { '결혼': 'var(--u-acc)', '장례': 'var(--u-ink)', '돌잔치·출산': 'var(--s-give)', '생신·환갑': 'var(--s-store)', '빌린 돈': 'var(--s-fam)', '빌려준 돈': 'var(--s-fam)' };
+    return '<div class="row" style="margin:6px 2px -2px"><b style="font-size:15px">종류별</b><span class="sub">' + K.length + '가지</span></div><div class="grid2 gv-kinds">' + K.map(function (x) {
+      return '<button type="button" class="card" data-gkind="' + esc(x.k) + '" style="gap:3px;text-align:left;cursor:pointer;border-top:4px solid ' + (KC[x.nm] || 'var(--s-give)') + ';font:inherit;color:inherit">'
+        + '<span class="row" style="gap:6px"><b style="font-size:15.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(x.nm) + '</b><span class="sub" style="margin:0;flex:none">' + x.n + '건 ›</span></span>'
+        + '<b style="font-size:17px">' + W(x.o + x.i) + '</b><span class="sub" style="margin:0">' + [x.no ? '보냄 ' + x.no : '', x.ni ? '받음 ' + x.ni : ''].filter(Boolean).join(' · ') + '</span></button>';
+    }).join('') + '</div>';
+  }
+  function vGiveKind() {
+    var all = X.env.filter(function (r) { var g = gType(r), k = g === '경조사' ? 'k:' + (r.kind || 'etc') + (r.kind === 'etc' && r.kind_label ? ':' + r.kind_label : '') : 'g:' + g; return k === S.gKind; });
+    var nm = all[0] ? (gType(all[0]) === '경조사' ? eKindName(all[0]) : gType(all[0])) : '주고받은 돈', q = String(S.gQ || '').trim();
+    var rows = all.filter(function (r) { return !q || String(r.person || '').indexOf(q) >= 0 || String(r.memo || '').indexOf(q) >= 0; }).sort(function (x, y) { return x.event_date < y.event_date ? 1 : x.event_date > y.event_date ? -1 : 0; });
+    var o = 0, i = 0; all.forEach(function (r) { if (r.direction === 'in') i += +r.amount || 0; else o += +r.amount || 0; });
+    var yrs = [], byY = {}; rows.forEach(function (r) { var y = String(r.event_date || '').slice(0, 4) || '날짜 없음'; if (!byY[y]) { byY[y] = []; yrs.push(y); } byY[y].push(r); });
+    return '<div class="row" style="margin:4px 0 2px"><button type="button" class="btn ghost" data-gkback="1" style="width:auto;padding:0 14px;min-height:36px">‹ 주고받은 돈</button><button type="button" class="lnk" data-addgive="1">+ 기록</button></div>'
+      + '<div class="row" style="align-items:flex-end"><b style="font-size:22px">' + esc(nm) + '</b><span class="sub" style="margin:0">' + inOut(o, i) + '</span></div>'
+      + '<input id="fGq" type="search" value="' + esc(S.gQ || '') + '" placeholder="이름으로 찾기 · 예: 친구" aria-label="이름으로 찾기" style="width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:12px 14px;border-radius:14px;border:1px solid var(--u-hair2);background:var(--u-surf)">'
+      + (rows.length ? yrs.map(function (y, yi) { var rs = byY[y], so = 0, si = 0; rs.forEach(function (r) { if (r.direction === 'in') si += +r.amount || 0; else so += +r.amount || 0; });
+          var open = yi === 0 || q || S.gYear === y;
+          return '<div class="dayh"><b>' + (y === '날짜 없음' ? esc(y) + '</b>' : esc(y) + '년</b>') + '<span class="sub">' + rs.length + '건 · ' + inOut(so, si) + '</span></div>' + (open ? '<div class="list">' + rs.map(function (r) { return giveRowBtn(r); }).join('') + '</div>' : '<button type="button" class="card" data-gyear="' + esc(y) + '" style="font:inherit;color:inherit;cursor:pointer;flex-direction:row;justify-content:space-between"><span class="sub" style="margin:0">' + rs.length + '건</span><b style="font-size:13.5px">펼치기 ⌄</b></button>'); }).join('')
+        + '<span class="sub">줄을 누르면 수정 · 삭제할 수 있습니다.</span>'
+        : empty(q ? '찾는 이름이 없습니다' : '기록이 없습니다', ''));
+  }
   function vGive() {
+    if (S.gKind) return vGiveKind();
     var types = ['전체'].concat(GTYPES), b = giveBalance();
     var rows = X.env.filter(function (r) { return S.giveType === '전체' || gType(r) === S.giveType; }).slice(0, 60);
     var loans = b.list.filter(function (x) { return x.left > 0 && (S.giveType === '전체' || S.giveType === x.g); });
@@ -1624,7 +1657,8 @@
           + '<div class="row" style="font-size:14px"><span>' + (x.g === '빌린 돈' ? '빌린 돈' : '준 돈') + ' <b>' + W(whole) + '</b></span><span>' + (x.g === '빌린 돈' ? '상환액' : '돌려받은 돈') + ' <b>' + W(done) + '</b></span></div>'
           + '<div class="bar" style="height:12px" role="img" aria-label="' + p + '퍼센트 정리됨"><i style="width:' + p + '%;background:var(--u-ink)"></i></div>'
           + lpCard(x) + '<div class="row" style="font-size:13.5px"><span>잔액 <b class="' + (x.g === '빌린 돈' ? 'neg' : 'pos') + '">' + W(x.left) + '</b></span><button type="button" class="lnk" data-addgive="' + esc(x.g) + '" data-person="' + esc(x.p) + '" data-setdir="' + (x.g === '빌린 돈' ? 'out' : 'in') + '"' + (function () { var P = lpPerson(x.g, x.p); return P && P.next ? ' data-amt="' + Math.min(P.next.amt, x.left) + '"' : ''; })() + '>' + (x.g === '빌린 돈' ? '상환 기록' : '받은 돈 기록') + '</button></div></div>'; }).join('')
-      + (rows.length ? giveSplit(rows) + dayGroups(rows.slice().sort(function (x, y) { return x.event_date < y.event_date ? 1 : x.event_date > y.event_date ? -1 : 0; }), 'event_date', giveRowBtn, giveSum) + '<span class="sub">줄을 누르면 수정 · 삭제할 수 있습니다.</span>'
+      + (rows.length && (S.giveType === '전체' || S.giveType === '경조사') ? giveSplit(rows) + giveKindCards(X.env.filter(function (r) { return S.giveType === '전체' || gType(r) === S.giveType; })) + '<div class="row" style="margin:10px 2px -2px"><b style="font-size:15px">최근 기록</b></div>' + dayGroups(rows.slice().sort(function (x, y) { return x.event_date < y.event_date ? 1 : x.event_date > y.event_date ? -1 : 0; }).slice(0, 8), 'event_date', giveRowBtn, giveSum)
+        : rows.length ? giveSplit(rows) + dayGroups(rows.slice().sort(function (x, y) { return x.event_date < y.event_date ? 1 : x.event_date > y.event_date ? -1 : 0; }), 'event_date', giveRowBtn, giveSum) + '<span class="sub">줄을 누르면 수정 · 삭제할 수 있습니다.</span>'
         : empty('이 종류의 기록이 없습니다', '오른쪽 위 「+ 기록」으로 남길 수 있습니다.'))
       + '<div class="note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>빌린 돈 기록은 참고용이며 법적 증빙이 아닙니다.</span></div>'
       + errNote(['env']);
@@ -1696,8 +1730,8 @@
       { n: '육아', v: bf != null ? bf + '회 수유' : bn != null ? bn + '건' : '—', i: 'baby', c: '#8C4A5E', attrs: 'data-href="/baby/"' },
       { n: '오늘 일정', v: todayEv + '건', i: 'cal', c: '#5F6E1E', attrs: 'data-calday="' + TODAY + '"' }];
     /* 2026-11-25 대표 「한눈에 보기 = 홈」: 이름을 「홈」으로, 맨 위에 서비스 세 칸(홈 화면과 같은 서비스 색) */
-    /* 서비스 네 칸 — 차례는 늘 반려동물 → 육아 → 부모님 → 살림(우리 가족 구성은 카드 순서만 바꿈) */
-    var SV4 = [['pet', '반려동물', '#3C5A73', 'paw', 'data-href="/pet/"'], ['baby', '육아', '#8C4A5E', 'baby', 'data-href="/baby/"'], ['senior', '부모님', '#5E7A4C', 'heart', 'data-href="/senior/" data-ds-new="2026-11-27"'], ['ledger', '살림', '#A8432F', 'card', 'data-sp="me"']];
+    /* 서비스 네 칸 — 차례는 늘 반려동물 → 육아 → 어르신 → 살림(우리 가족 구성은 카드 순서만 바꿈) */
+    var SV4 = [['pet', '반려동물', '#3C5A73', 'paw', 'data-href="/pet/"'], ['baby', '육아', '#8C4A5E', 'baby', 'data-href="/baby/"'], ['senior', '어르신', '#5E7A4C', 'heart', 'data-href="/senior/" data-ds-new="2026-11-27"'], ['ledger', '살림', '#A8432F', 'card', 'data-sp="me"']];
     var FOC = null; try { FOC = window.DS_HOMEPROF ? DS_HOMEPROF.focus() : null; } catch (eF) { FOC = null; }
     var svBtn = function (x) { return '<button type="button" ' + x[4] + ' style="--c:' + x[2] + '"><span class="ic">' + (window.GR ? GR.icon(x[3], 20) : '') + '</span><b>' + x[1] + '</b></button>'; };
     /* 2026-11-27 대표 「이 메뉴는 살려 줬으면」: 서비스 네 칸은 가족 구성과 상관없이 늘 같은 크기로 모두 — 가족 구성은 아래 카드 순서 · 보이기만 정함 */
@@ -1728,7 +1762,7 @@
       if (hr >= 18 && !X.book.some(function (r) { return r.date === TODAY; })) todo.push({ i: 'card', c: '#A8432F', t: '오늘 살림 기록이 아직 없습니다', sub: '지출이 있으면 한 줄로 남기시길 바랍니다', attrs: 'data-form="book:expense"' });
     } catch (e) {}
     try { if (window.DS_SIGNALS && DS_SIGNALS.inbox) DS_SIGNALS.inbox().filter(function (n) { return !n.read_at; }).slice(0, 3).forEach(function (n) { todo.push({ svc: n.svc, i: n.svc === 'pet' ? 'paw' : n.svc === 'baby' ? 'baby' : 'spark', c: n.svc === 'pet' ? '#3C5A73' : n.svc === 'baby' ? '#8C4A5E' : '#A8432F', t: n.title, sub: '살펴볼 내용', attrs: 'data-href="' + esc(n.href || '') + '"' }); }); } catch (e) {}
-    /* 「오늘」 맨 위에서 고른 가족의 것만(2026-11-28 대표 「프로필별 정보를 줘야지」): 그 아이 · 반려동물 · 부모님의 할 일 · 그 서비스 안내 · 이름이 들어간 일정 */
+    /* 「오늘」 맨 위에서 고른 가족의 것만(2026-11-28 대표 「프로필별 정보를 줘야지」): 그 아이 · 반려동물 · 어르신의 할 일 · 그 서비스 안내 · 이름이 들어간 일정 */
     var FW = null; try { FW = window.DS_FAMILY && DS_FAMILY.who ? DS_FAMILY.who() : null; } catch (eF) { FW = null; }
     if (FW) todo = todo.filter(function (o) { return o.who === FW.key || (o.svc && o.svc === FW.svc && !o.who) || (FW.name && String(o.t || '').indexOf(FW.name) >= 0); });
     todo = todo.slice(0, 10);
@@ -1743,7 +1777,7 @@
     if (FM && FM.easy() && !S.easyAll) return head + FM.newsCard() + hc + '<button type="button" class="btn ghost" data-easyall="1" style="width:100%">「오늘」 전체 보기</button>';
     /* 「오늘」(2026-11-27 대표 결정 「돌봄 위주 서비스 · 가계부는 부가」): 맨 위는 돌봄 대상 줄, 살림은 아래 카드 하나(이번 달 지출) — 살림 화면 전체는 카드를 누르면 그대로 */
     var strip = ''; try { strip = FM && FM.careStrip ? FM.careStrip() : (window.GR ? GR.sum4(tiles) : ''); } catch (e) { strip = window.GR ? GR.sum4(tiles) : ''; }
-    /* 우리 가족(2026-11-27 대표 「홈 기준으로 가족 공간 — 반려동물 · 아이 · 부모님 모두 함께」): 연결한 가족과 함께 쓰는 것 · 초대 — /datasmith-parent.js */
+    /* 우리 가족(2026-11-27 대표 「홈 기준으로 가족 공간 — 반려동물 · 아이 · 어르신 모두 함께」): 연결한 가족과 함께 쓰는 것 · 초대 — /datasmith-parent.js */
     var fc = ''; try { fc = window.DS_PARENT ? DS_PARENT.familyCard() : ''; } catch (e) { fc = ''; }
     /* 홈 편집(datasmith-dashedit.js — ds.dashedit.home)이 카드를 이름으로 찾도록 맨 앞 태그에 이름표를 붙임 */
     var LB = function (h, n) { return h ? String(h).replace(/^(\s*<[a-zA-Z0-9]+)/, '$1 data-fold-label="' + n + '"') : ''; };
@@ -1773,7 +1807,7 @@
     var sec = function (t, sub) { return '<div class="gl-sec" data-no-fold="1"><b>' + esc(t) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div>'; };
     var wg = sec(FW ? FW.name : '우리 가족 전체', FW ? '고른 가족의 할 일 · 건강 · 지출' : '할 일 · 건강 · 지출') + grid(['todo', 'health', 'cost'])
       + sec('우리 집 공통', '일정 · 캘린더 · 가족') + grid(['up', 'cal', 'fam']);
-    return head + LB(strip, '돌봄 대상') + ql + (FM && FM.easy() ? LB(FM.newsCard(), '가족 소식') : '') + wg   /* 프로필 칸이 맨 위 — 반려동물 · 육아 · 부모님 화면과 같은 순서(2026-11-28) */ + LB(yc, '한 해 돌아보기');
+    return head + LB(strip, '돌봄 대상') + ql + (FM && FM.easy() ? LB(FM.newsCard(), '가족 소식') : '') + wg   /* 프로필 칸이 맨 위 — 반려동물 · 육아 · 어르신 화면과 같은 순서(2026-11-28) */ + LB(yc, '한 해 돌아보기');
   }
   /* 이번 달 지출(2026-11-27): 「나」 살림의 반려동물 · 육아 · 의료·건강 지출 합계와 이번 달 지출 전체. 누르면 살림 대시보드 */
   function careSum() {
@@ -4416,7 +4450,7 @@
   }
   /* 서비스 바꾸기(2026-11-19 대표 지시: 위쪽 「가계부 by 가록」을 누르면 다른 서비스로) */
   function sheetSvc() {
-    var o = [['/pet/', '돌봄 · 반려동물', '건강 · 산책 · 투약 기록', 'var(--u-acc)', 'ㄷㅂ', '반려동물'], ['/baby/', '돌봄 · 육아', '아기 · 예비 엄마 기록', 'var(--u-acc)', 'ㄷㅂ', '육아'], ['/senior/', '돌봄 · 부모님', '복약 · 혈압 · 방문 기록', 'var(--u-acc)', 'ㄷㅂ', '부모님'], ['', '살림', '지금 보고 있는 화면 · 돌봄 비용 · 가계', 'var(--s-me)', 'ㅅㄹ'], ['/cv/#/admin', '이력서', '경력 · 포트폴리오 기록', '#5F6E1E', 'ㅇㄹㅅ'], ['/workout/', '스포츠', '운동 · 식사 · 몸 상태 기록', '#9A3D2B', 'ㅅㅍㅊ']];
+    var o = [['/pet/', '돌봄 · 반려동물', '건강 · 산책 · 투약 기록', 'var(--u-acc)', 'ㄷㅂ', '반려동물'], ['/baby/', '돌봄 · 육아', '아기 · 예비 엄마 기록', 'var(--u-acc)', 'ㄷㅂ', '육아'], ['/senior/', '돌봄 · 어르신', '복약 · 혈압 · 방문 기록', 'var(--u-acc)', 'ㄷㅂ', '어르신'], ['', '살림', '지금 보고 있는 화면 · 돌봄 비용 · 가계', 'var(--s-me)', 'ㅅㄹ'], ['/cv/#/admin', '이력서', '경력 · 포트폴리오 기록', '#5F6E1E', 'ㅇㄹㅅ'], ['/workout/', '스포츠', '운동 · 식사 · 몸 상태 기록', '#9A3D2B', 'ㅅㅍㅊ']];
     openSheet('<span class="grip"></span><div class="sh-h"><b>어디로 가시겠습니까?</b>' + XB + '</div>' + (window.GR && GR.svc ? '<button type="button" class="opt gsw-glance" data-glance="1">' + GR.svc('glance', '오늘', '돌봄 소식 · 할 일 · 건강 수첩', false) + '</button>' : '') + o.filter(function (x) { if (x[0] === '' && S.view === 'glance' && window.DS_WHO && DS_WHO.salimHidden()) return false; var em = /^\/(cv|workout)\//.exec(x[0]); return !(em && ((Date.now() >= Date.parse('2026-12-19T00:00:00+09:00')) || !(window.DS_ENDING && window.DS_ENDING.ok(em[1])))); }).map(function (x) {
       var gk = x[0] === '' ? 'asset' : /pet/.test(x[0]) ? 'pet' : /baby/.test(x[0]) ? 'baby' : /senior/.test(x[0]) ? 'senior' : /cv/.test(x[0]) ? 'cv' : 'workout';   /* 2026-11-25 대표 「여기 디자인도 이쁘게」 */
       var inner = window.GR && GR.svc ? GR.svc(gk, x[5] || x[1], x[0] || S.view !== 'glance' ? x[2] : '돌봄 비용 · 가계 · 기록', !x[0] && S.view !== 'glance') : '<span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16.5px">' + x[1] + '</b><span class="sub">' + x[2] + '</span></span>';
@@ -5294,7 +5328,7 @@
     if (q && q.get('sp')) { var spq = q.get('sp'), spx = spaces().filter(function (x) { return x.id === spq; })[0] || (spq === 'me' ? spaces().filter(function (x) { return x.kind === 'me'; })[0] : null); try { history.replaceState(null, '', location.pathname); } catch (e) {} if (spx) return setSpace(spx.kind, spx.id); }   /* 프로필 모듈에서 살림의 나 · 가족을 고르면(2026-11-28) */
     if (q && q.get('go') === 'year' && !OFF.year) { try { history.replaceState(null, '', location.pathname); } catch (e) {} YR.from = 'glance'; return go('year'); }   /* 우리 가족 올해 결산(2026-11-27) — 옛 /year/ 도 여기로 */
     if (q && q.get('go') === 'health') { try { history.replaceState(null, '', location.pathname); } catch (e) {} C.sel = TODAY; C.on = { me: true, fam: true, store: true }; S.glOpen = 'health'; go('glance'); return setTimeout(function () { var h = document.getElementById('fam-health'); if (h) try { h.scrollIntoView({ block: 'start' }); window.scrollBy(0, -80); } catch (e) {} }, 400); }   /* 가족 건강 수첩(2026-11-27) */
-    if (q && q.get('go') === 'parent') { try { history.replaceState(null, '', location.pathname); } catch (e) {} C.sel = TODAY; C.on = { me: true, fam: true, store: true }; return location.replace('/senior/'); }   /* 부모님 돌봄은 /senior/ 로 합침(2026-11-27) */
+    if (q && q.get('go') === 'parent') { try { history.replaceState(null, '', location.pathname); } catch (e) {} C.sel = TODAY; C.on = { me: true, fam: true, store: true }; return location.replace('/senior/'); }   /* 어르신 돌봄은 /senior/ 로 합침(2026-11-27) */
     if (q && q.get('go') === 'glance') { var wantN = q.get('panel') === 'notif'; try { history.replaceState(null, '', location.pathname); } catch (e) {} C.sel = TODAY; C.on = { me: true, fam: true, store: true }; go('glance'); if (wantN) setTimeout(function () { try { if (window.DS_NOTIF && window.DS_NOTIF.open) window.DS_NOTIF.open(); } catch (e) {} }, 700); return; }   /* 한눈에 보기(2026-11-25) */
     if (q && q.get('go') === 'cal') { var cd = q.get('day') || ''; try { history.replaceState(null, '', location.pathname); } catch (e) {} if (okDate(cd)) { C.sel = cd; C.y = +cd.slice(0, 4); C.m = +cd.slice(5, 7) - 1; } C.on = { me: true, fam: true, store: true }; return go('cal'); }   /* 육아 화면의 「캘린더에서 보기」(2026-11-20) */
     /* 앱 아이콘 바로가기 · Siri 단축어(2026-11-23 앱 심사 대비): ?add=expense → 지출 기록 창, ?add=oneline → 한 줄 기록 칸에 커서 */
@@ -5360,7 +5394,7 @@
   function qaHandoff() {
     /* 다른 화면의 한 줄 기록이 「장부에서 할 일」을 글로 넘긴 경우(ds.qa.cmd, 2분) — 장부가 그 글을 알아듣고 화면 · 창을 엽니다 */
     var cm = null; try { cm = JSON.parse(localStorage.getItem('ds.qa.cmd') || 'null'); localStorage.removeItem('ds.qa.cmd'); } catch (e) {}
-    if (cm && cm.t && Date.now() - (+cm.at || 0) < 120000 && window.DS_LOCAL_CMD) { setTimeout(function () { try { window.DS_LOCAL_CMD(String(cm.t), false); } catch (e) {} if (cm.who && window.DS_WHO) setTimeout(function () { try { DS_WHO.pickSet(String(cm.who), true); } catch (e2) {} }, 120); }, 80); return; }   /* cm.who: 부모님 화면 진료비 → 그 부모님(2026-11-28) */
+    if (cm && cm.t && Date.now() - (+cm.at || 0) < 120000 && window.DS_LOCAL_CMD) { setTimeout(function () { try { window.DS_LOCAL_CMD(String(cm.t), false); } catch (e) {} if (cm.who && window.DS_WHO) setTimeout(function () { try { DS_WHO.pickSet(String(cm.who), true); } catch (e2) {} }, 120); }, 80); return; }   /* cm.who: 어르신 화면 진료비 → 그 어르신(2026-11-28) */
     var q = null; try { q = JSON.parse(localStorage.getItem('ds.qa') || 'null'); } catch (e) {}
     if (!q || Date.now() - (+q.at || 0) > 120000 || ['asset', 'envelope', 'business', 'project', 'memo', 'cal'].indexOf(q.svc) < 0) return;
     try { localStorage.removeItem('ds.qa'); } catch (e) {}
@@ -5642,8 +5676,11 @@
     if (b.hasAttribute('data-go')) return setSpace(b.getAttribute('data-go'));
     if (b.hasAttribute('data-tab')) { tabOn(b.getAttribute('data-tab')); return go(b.getAttribute('data-tab')); }
     if (b.hasAttribute('data-back')) { if (S.view === 'asset') { S.mtab = 'asset'; tabOn('manage'); return go('manage'); } tabOn('dash'); return go('dash'); }
-    if (b.hasAttribute('data-give')) { S.giveType = '전체'; return go('give'); }
+    if (b.hasAttribute('data-give')) { S.giveType = '전체'; S.gKind = ''; return go('give'); }
     if (b.hasAttribute('data-gt')) { S.giveType = b.getAttribute('data-gt'); return render(); }
+    if (b.hasAttribute('data-gkind')) { S.gKind = b.getAttribute('data-gkind'); S.gQ = ''; S.gYear = ''; window.scrollTo(0, 0); return render(); }
+    if (b.hasAttribute('data-gkback')) { S.gKind = ''; S.gQ = ''; return render(); }
+    if (b.hasAttribute('data-gyear')) { S.gYear = b.getAttribute('data-gyear'); return render(); }
     if (b.hasAttribute('data-plan')) { S.plan = b.getAttribute('data-plan'); return go('plan'); }
     if (b.hasAttribute('data-finv')) return finvAnswer(b.getAttribute('data-finv'), b.getAttribute('data-ok') === '1');
     if (b.hasAttribute('data-pinv')) return pinvAnswer(b.getAttribute('data-pinv'), b.getAttribute('data-ok') === '1');
@@ -5931,7 +5968,10 @@
     sig: function () { var y = NOW.getFullYear(), m = NOW.getMonth() + 1; return { book: X.book, fixed: (function () { try { return fixedLines().map(function (l) { var cyc = l.a.billingCycle || 'monthly'; return { name: l.name, amount: l.loan ? 0 : fixedMonth(l.a, y, m), day: +l.a.billingDay || 0, yearly: cyc === 'yearly' || l.a.amountVariability === 'yearly' }; }); } catch (e) { return []; } })(),
       /* 나눠 갚기 · 나눠 받기의 다음 회차(2026-11-23 대표 「빌린 돈 상환 알림」) — 사람마다 아직 끝나지 않은 가장 이른 회차 하나 */
       loans: (function () { try { if (OFF.lp) return []; var seen = {}, out = []; X.env.forEach(function (r) { var g = gType(r); if (r._sh || !(X.lplan || {})[r.id] || LOANG.indexOf(g) < 0) return; var key = g + '|' + r.person; if (seen[key]) return; seen[key] = 1; var P = lpPerson(g, r.person); if (!P || !P.next) return; out.push({ g: g, p: r.person, k: P.next.k, n: P.next.n, d: P.next.d, amt: +P.next.amt || 0, late: P.next.d < TODAY }); }); return out; } catch (e) { return []; } })() }; },
-    goGive: function () { S.giveType = '전체'; go('give'); },
+    goGive: function () { S.giveType = '전체'; S.gKind = ''; go('give'); },
+    /* 새 틀(galog-shell.js): 하단바 「일정」 · 기록 탭 「돈」이 살림 화면을 엶 */
+    show: function (v) { if (!X.loaded) return; if (v === 'cal') { C.sel = TODAY; C.on = C.on || { me: true, fam: true, store: true }; return go('cal'); } if (v === 'give') { S.giveType = '전체'; S.gKind = ''; return go('give'); }
+      if (v === 'money') v = 'manage'; if (['manage', 'report', 'settings'].indexOf(v) >= 0) { if (S.sp !== 'me') setSpace('me'); tabOn(v); go(v); } },
     catName: function (k) { return nameIn(EXP.concat(INC), k) || k; } };
   function deny() { location.replace('/account.html'); }
   async function mfaNeed() {
@@ -6037,4 +6077,6 @@
     document.addEventListener('contextmenu', function (e) { if (e.target.closest && e.target.closest('[data-sporder] > .sprow')) e.preventDefault(); });
     document.addEventListener('click', function (e) { if (eat) { eat = false; if (e.target.closest && e.target.closest('[data-sporder]')) { e.preventDefault(); e.stopPropagation(); } } }, true);
   })();
+  /* 주고받은 돈 · 종류 화면의 이름 찾기(2026-11-28) — 적는 대로 걸러 보이고 칸은 그대로 */
+  document.addEventListener('input', function (e) { var t = e.target; if (!t || t.id !== 'fGq') return; S.gQ = t.value; var pos = t.selectionStart; render(); var n = document.getElementById('fGq'); if (n) { try { n.focus(); n.setSelectionRange(pos, pos); } catch (x) {} } });
 })();

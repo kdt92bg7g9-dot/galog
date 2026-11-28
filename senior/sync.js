@@ -1,9 +1,9 @@
-/* 부모님 돌봄 — 계정 저장 · 가족과 함께 쓰기(선택 · 2026-12-28부터, 시험 계정 먼저)
-   2026-11-27 대표 지시 「우선 기기 저장으로 하다가 서버 저장되게」 · 「시니어 화면 하나로 · 이름은 부모님」.
+/* 어르신 돌봄 — 계정 저장 · 가족과 함께 쓰기(선택 · 2026-12-28부터, 시험 계정 먼저)
+   2026-11-27 대표 지시 「우선 기기 저장으로 하다가 서버 저장되게」 · 「시니어 화면 하나로 · 이름은 어르신」.
    · 그 전에는 아무것도 서버로 보내지 않습니다(서버도 날짜로 막음 — sql/1256).
-   · 켜려면 일반 · 건강 정보(민감정보) · 부모님께 알림 세 가지에 따로 동의해야 합니다(처리방침 12월 16일판 제2조 3-4).
+   · 켜려면 일반 · 건강 정보(민감정보) · 어르신께 알림 세 가지에 따로 동의해야 합니다(처리방침 12월 16일판 제2조 3-4).
    · 각자 자기 줄(ds_parent_state)에만 쓰고, 받는 쪽이 합칩니다(육아와 같은 규칙):
-     내 부모님 정보는 남이 고치지 못하고, 제3자의 기록은 받지 않고, 공유가 끝나도 이 기기의 사본은 지우지 않습니다(보기만으로 바뀜).
+     내 어르신 정보는 남이 고치지 못하고, 제3자의 기록은 받지 않고, 공유가 끝나도 이 기기의 사본은 지우지 않습니다(보기만으로 바뀜).
    · 끄면 계정에 저장된 사본만 지우고 이 기기의 기록은 그대로 둡니다.
    · 연결 고리는 senior/app.js 의 window.DS_SENIOR_HOOK. */
 (function () {
@@ -45,7 +45,7 @@
     if (!pl || typeof pl !== 'object') return 0;
     var d = meta(), me = UID(), n = 0, byP = {}; d.ppl.forEach(function (p) { byP[p.id] = p; });
     (Array.isArray(pl.ps) ? pl.ps : []).forEach(function (tp) {
-      if (!tp || !tp.id) return; var owner = tp.own || who; if (owner === me && who !== me) return;   /* 내 부모님 정보는 내가 정합니다 */
+      if (!tp || !tp.id) return; var owner = tp.own || who; if (owner === me && who !== me) return;   /* 내 어르신 정보는 내가 정합니다 */
       if (owner !== who && who !== me) return;   /* 제3자의 기록은 받지 않습니다 */
       var lp = byP[tp.id];
       if (!lp) { lp = Object.assign({ meds: [] }, tp); if (owner !== me) { lp.own = owner; lp.ownName = mt && mt.name || ''; lp.mode = mt && mt.mode || 'view'; } d.ppl.push(lp); byP[tp.id] = lp; n++; }
@@ -98,17 +98,17 @@
 
   /* ---------- 설정 탭 카드 ---------- */
   function box() {
-    if (!open()) return '<span class="bb-note" style="padding:0 4px" data-ds-new="2026-11-27">부모님 기록은 이 기기에만 저장되며 서버로 보내지 않습니다. 2026년 12월 28일부터는 따로 동의하시면 계정에 저장해 가족과 함께 보실 수 있습니다.</span>';
+    if (!open()) return '<span class="bb-note" style="padding:0 4px" data-ds-new="2026-11-27">어르신 기록은 이 기기에만 저장되며 서버로 보내지 않습니다. 2026년 12월 28일부터는 따로 동의하시면 계정에 저장해 가족과 함께 보실 수 있습니다.</span>';
     if (!on()) return '<div class="card" style="gap:8px" data-ds-new="' + SYNC_FROM + '"><b style="font-size:15px">계정 저장 · 가족과 함께 쓰기 (선택)</b><span class="sub">켜면 다른 기기에서도 보고, 연결한 가족과 함께 기록할 수 있습니다. 켜지 않아도 지금처럼 이 기기에서 쓰실 수 있습니다.</span><button type="button" class="btn sp" data-snsync="on">자세히 보고 켜기</button></div>';
     setTimeout(shareLoad, 0);
-    return '<div class="card" style="gap:8px"><b style="font-size:15px">계정 저장 켜짐</b><span class="sub">' + esc(SY.err || '이 기기와 계정에 함께 저장됩니다.') + '</span><div id="snShare"><span class="sub">함께 쓰는 사람을 불러오는 중입니다</span></div><button type="button" class="btn ghost" data-snsync="off" style="color:var(--u-err,#B5473A)">계정 저장 끄기 (계정의 부모님 기록을 지웁니다 · 이 기기의 기록은 그대로)</button></div>';
+    return '<div class="card" style="gap:8px"><b style="font-size:15px">계정 저장 켜짐</b><span class="sub">' + esc(SY.err || '이 기기와 계정에 함께 저장됩니다.') + '</span><div id="snShare"><span class="sub">함께 쓰는 사람을 불러오는 중입니다</span></div><button type="button" class="btn ghost" data-snsync="off" style="color:var(--u-err,#B5473A)">계정 저장 끄기 (계정의 어르신 기록을 지웁니다 · 이 기기의 기록은 그대로)</button></div>';
   }
   function consent() {
     var ck = function (id, title, body) { return '<label class="ck" style="align-items:flex-start;gap:10px"><input type="checkbox" id="' + id + '" style="margin-top:4px"><span style="display:flex;flex-direction:column;gap:4px"><b style="font-size:14.5px">' + title + '</b><span class="sub" style="font-size:13px;line-height:1.6">' + body + '</span></span></label>'; };
-    H().sheet('부모님 기록 저장 · 함께 쓰기', '<span class="sub">세 가지에 모두 동의하시면 부모님 기록을 계정에도 저장합니다. 동의하지 않아도 이 기기에서 지금처럼 쓰실 수 있습니다. 자세한 내용은 <a class="lnk" href="/policies/privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a> 「3-4. 부모님 돌봄 기록 저장」에 있습니다.</span>'
-      + ck('snC1', '[필수] 부모님 기록 저장을 위한 개인정보 수집 · 이용 동의', '저장하는 정보: 부모님 이름(호칭) · 관계 · 태어난 해 · 메모, 복용 약 이름과 시각, 식사 · 수면 · 하루 메모 · 방문 · 돌봄 일지. 목적: 계정에 저장해 여러 기기에서 보고 함께 쓰기. 보유 기간: 저장을 끄거나 회원 탈퇴할 때까지. 동의를 거부할 수 있으며, 거부해도 이 기기 저장으로 계속 쓰실 수 있습니다.')
+    H().sheet('어르신 기록 저장 · 함께 쓰기', '<span class="sub">세 가지에 모두 동의하시면 어르신 기록을 계정에도 저장합니다. 동의하지 않아도 이 기기에서 지금처럼 쓰실 수 있습니다. 자세한 내용은 <a class="lnk" href="/policies/privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a> 「3-4. 어르신 돌봄 기록 저장」에 있습니다.</span>'
+      + ck('snC1', '[필수] 어르신 기록 저장을 위한 개인정보 수집 · 이용 동의', '저장하는 정보: 어르신 이름(호칭) · 관계 · 태어난 해 · 메모, 복용 약 이름과 시각, 식사 · 수면 · 하루 메모 · 방문 · 돌봄 일지. 목적: 계정에 저장해 여러 기기에서 보고 함께 쓰기. 보유 기간: 저장을 끄거나 회원 탈퇴할 때까지. 동의를 거부할 수 있으며, 거부해도 이 기기 저장으로 계속 쓰실 수 있습니다.')
       + ck('snC2', '[필수] 건강에 관한 정보(민감정보) 처리 동의', '저장하는 정보: 복약 기록, 병원 일정(병원 · 진료과 · 진료비), 혈압 · 맥박 · 혈당 · 체중. 목적과 보유 기간은 위와 같으며, 광고 · 분석 · AI 학습에 쓰지 않고 운영자도 관리 화면에서 열어 볼 수 없습니다. 동의를 거부할 수 있습니다.')
-      + ck('snC3', '[필수] 부모님께 알림', '부모님께 기록을 계정에 저장하고 가족과 함께 본다는 것을 알려 드렸고, 부모님이 동의하셨습니다.')
+      + ck('snC3', '[필수] 어르신께 알림', '어르신께 기록을 계정에 저장하고 가족과 함께 본다는 것을 알려 드렸고, 어르신이 동의하셨습니다.')
       + '<button type="button" class="btn sp" data-snsync="go">동의하고 켜기</button>');
   }
   async function enable(btn) {
@@ -128,7 +128,7 @@
     try {
       var L = await c.rpc('ds_link_list'); (Array.isArray(L.data) ? L.data : []).forEach(function (l) { if (l && l.my && l.my.parent) c.rpc('ds_link_set_share', { p_link: l.id, p_service: 'parent', p_enabled: false, p_scope: null }); });
       var r = await c.from('ds_parent_state').delete().eq('user_id', UID()); if (r.error) throw r.error;
-      meta().sync = { on: false }; H().quiet(); H().render(); toast('껐습니다. 계정에 저장된 부모님 기록을 지웠고, 이 기기의 기록은 그대로 있습니다');
+      meta().sync = { on: false }; H().quiet(); H().render(); toast('껐습니다. 계정에 저장된 어르신 기록을 지웠고, 이 기기의 기록은 그대로 있습니다');
     } catch (e) { toast('끄지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다'); }
   }
   async function shareLoad() {

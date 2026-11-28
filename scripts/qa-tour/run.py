@@ -52,7 +52,7 @@ def main():
         for w in want:
             svc, one = (w.split(':') + [None])[:2]
             c = b.new_context(viewport={'width': 390, 'height': 844}, locale='ko-KR'); c.route('**/*', handler); c.add_init_script(INIT)
-            c.add_init_script("try{localStorage.setItem('ds.help.intro','1');localStorage.setItem('ds-lang-pick','kr')}catch(e){}")
+            c.add_init_script("try{localStorage.setItem('ds.help.intro','1');localStorage.setItem('ds-lang-pick','kr');if(sessionStorage.getItem('qt.gs'))localStorage.removeItem('ds.gs.off');else localStorage.setItem('ds.gs.off','1')}catch(e){}")   # ? 안내는 서비스 화면 그대로(새 틀은 qa-crud gs_* 가 봄)
             c.add_init_script(SEED)
             pg = c.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:160]))
             pg.goto(URL[svc], wait_until='commit'); pg.wait_for_timeout(4500)
@@ -61,7 +61,10 @@ def main():
                 try: pg.fill('#ds-qa-in', '분유 120'); pg.keyboard.press('Enter'); pg.wait_for_timeout(900); pg.click('[data-save="1"]'); pg.wait_for_timeout(900)
                 except Exception: pass
             ids = [one] if one else pg.evaluate("(s) => Object.keys((window.DS_HELP_DATA[s]||{}).nodes||{})", svc)
+            GS_ON = ('glance',)   # 새 틀(galog-shell.js) 위의 안내는 새 틀을 켜고 봄
             for nid in ids:
+                try: pg.evaluate("(on) => { if (on) sessionStorage.setItem('qt.gs', '1'); else sessionStorage.removeItem('qt.gs'); }", nid in GS_ON)
+                except Exception: pass
                 for _t in range(3):   # 앞 항목이 화면을 옮기던 중이면 잠깐 기다렸다 다시 엶
                     try: pg.goto(URL[svc], wait_until='commit'); break
                     except Exception: pg.wait_for_timeout(1500)

@@ -1,3 +1,8 @@
+## v3.54.0 — New layout: Today · Records · Calendar · Family (2026-11-28)
+
+- The bottom menu is now Today · Records · Calendar · Family with one 「+」 in the middle. Today shows each person or pet you care for, and tapping a number opens that record right away.
+- Gifts and loans are grouped by type, such as weddings and funerals. Your existing records stay as they are.
+
 ## v3.53.573 — Fewer buttons (2026-11-28)
 
 - Tidied payment methods, split repayments and new plans out of Household, and moved feedback into the account sheet. Your existing records stay as they are.

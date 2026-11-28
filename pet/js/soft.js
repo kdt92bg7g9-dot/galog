@@ -118,6 +118,7 @@ window.PetSoft = (function () {
       if (total > 0) parts.forEach(q => { const len = CC * q[1] / total; if (len > 0) segs += `<circle cx="60" cy="60" r="48" fill="none" stroke="${q[2]}" stroke-width="16" stroke-dasharray="${len.toFixed(1)} ${CC.toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}"/>`; off += len; });
       const donut = `<svg class="sf-donut" width="112" height="112" viewBox="0 0 120 120" role="img" aria-label="${esc(parts.map(q => q[0] + ' ' + q[1] + '건').join(', '))}"><g transform="rotate(-90 60 60)"><circle cx="60" cy="60" r="48" fill="none" stroke="var(--u-hair,rgba(127,127,127,.2))" stroke-width="16"/>${segs}</g></svg>`;
       const row = (attr, icon, c, name, val, unit, p, subTxt) => `<button type="button" class="sf-row sf-tile" ${attr} style="--c:var(--sf-${c})" aria-label="${esc(name + ' ' + val + unit + ' · ' + String(subTxt).replace(/<[^>]*>/g, ''))}"><span class="sf-rh"><span class="sf-ico">${ic(icon)}</span><b>${name}</b><span class="sf-rv">${val}<small>${unit}</small></span></span><span class="sf-bar" aria-hidden="true"><i style="width:${p}%"></i></span><span class="sf-rs">${subTxt}</span></button>`;
+      try { gsPub(); } catch (eG) {}
       const rest = `${recent()}${safe(() => (window.DS_PET_GROOM && window.DS_PET_GROOM.heroHtml) ? window.DS_PET_GROOM.heroHtml() : '', '')}${al ? `<div class="sf-chips">${al}</div>` : ''}`;
       void chips; void vax;   /* 접종 지남 칩은 아래 알림 카드와 겹쳐 뺌(2026-11-23 UX 점검 — 같은 경고는 한 곳에만) */
        /* 아이 칩은 탭 줄 위 #sf-petbar 로 옮김(2026-11-20) */
@@ -161,6 +162,36 @@ window.PetSoft = (function () {
   /* 최근 기록 한눈에(2026-11-16 대표 지적 「Pet 내역 보는 게 너무 복잡하다, 등록·관리·수정이 쉬워야」):
      밥·물·산책·대변·소변·행동 기록을 지난 3일치 시간순으로 한 목록에 모으고, 줄마다 「수정」「삭제」를 바로 붙입니다.
      수정·삭제는 각 기록 화면에 이미 있는 동작을 그대로 부릅니다(새 저장 방식 없음 — 삭제도 그 화면과 똑같이 두 번 묻고 지움). */
+  /* 새 틀(galog-shell.js) — 「오늘」 대상 칸 · 기록 탭이 읽는 이 기기 안 요약. 종류 · 시각 · 숫자만(메모 · 약 이름 · 병원 이름 넣지 않음) */
+  function gsPub() {
+    try {
+      if (!window.GS || !GS.pub || !S.pet || !S.activePetId) return;
+      const tm = (x) => new Date(x).getTime(), T0 = new Date(new Date().toDateString()).getTime(), cut = Date.now() - 31 * 864e5, F = [];
+      const add = (t, l, v, g, a) => { if (isFinite(t) && t >= cut) F.push({ t, l, v, g, a }); };
+      (S.logs || []).forEach(l => add(tm(l.ts), '밥·간식', [l.name, l.grams ? l.grams + 'g' : l.amount ? l.amount + (l.unit || '') : ''].filter(Boolean).join(' · '), 'e', `data-act="edit-log" data-id="${esc(l.id)}"`));
+      (S.waters || []).forEach(w => add(tm(w.ts), '물', (Number(w.ml) || 0) + 'ml', 'e', `data-iact="w-edit" data-v="${esc(w.id)}"`));
+      (S.walks || []).forEach(w => add(tm(w.start || w.end), '산책', [w.durationMin ? Math.round(w.durationMin) + '분' : '', w.distanceKm ? Number(w.distanceKm).toFixed(1) + 'km' : ''].filter(Boolean).join(' · '), 'w', `data-act="walk-note" data-v="${esc(w.id)}"`));
+      (S.poops || []).forEach(x => add(tm(x.ts), '대변', [x.color, x.diarrhea || Number(x.shape) >= 6 ? '무름' : ''].filter(Boolean).join(' · '), 'h', `data-act="h-poop-edit" data-v="${esc(x.id)}"`));
+      (S.pees || []).forEach(x => add(tm(x.ts), '소변', x.color || '', 'h', `data-act="h-pee-edit" data-v="${esc(x.id)}"`));
+      (S.medLogs || []).forEach(x => { if (x.st === 'given') add(tm(x.ts), '투약', '', 'h', 'data-act="route" data-v="meds"'); });
+      (S.visits || []).forEach(x => add(tm(x.date), '병원', '', 'h', 'data-act="route" data-v="visits"'));
+      (S.weights || []).forEach(x => add(tm(x.ts || x.date), '몸무게', x.kg ? x.kg + 'kg' : '', 'h', 'data-act="route" data-v="health"'));
+      (S.behaviors || []).forEach(x => add(tm(x.ts), '행동', x.kind || '', 'c', 'data-bh="history"'));
+      (S.grooms || []).forEach(x => add(tm(x.ts || x.date), '그루밍', x.kind || '', 'c', 'data-act="route" data-v="groom"'));
+      const td = (a, f) => (a || []).filter(x => tm(f(x)) >= T0);
+      const wk = td(S.walks, w => w.start || w.end), lg = td(S.logs, l => l.ts), wa = td(S.waters, w => w.ts), po = td(S.poops, x => x.ts), pe = td(S.pees, x => x.ts);
+      const gr = lg.reduce((a, l) => a + (Number(l.grams) || 0), 0), ml = wa.reduce((a, w) => a + (Number(w.ml) || 0), 0);
+      const age = (() => { const b = S.pet.birth ? new Date(S.pet.birth) : null; if (!b || !isFinite(b)) return ''; const m = (new Date().getFullYear() - b.getFullYear()) * 12 + new Date().getMonth() - b.getMonth(); return m >= 24 ? Math.floor(m / 12) + '살' : Math.max(0, m) + '개월'; })();
+      const wt = S.pet.weight ? S.pet.weight + 'kg' : '';
+      let chk = []; try { chk = (window.DS_PET_MEDS && DS_PET_MEDS.today ? DS_PET_MEDS.today() : []).filter(x => !x.done).slice(0, 2).map(x => ({ l: (x.tl || x.t) + ' 투약', s: '누르면 투약 완료로 체크', a: `data-act="med-give" data-v="${esc(x.id)}" data-t="${esc(x.t)}"` })); } catch (e) { chk = []; }
+      let lab = ''; try { lab = (SPECIES[S.pet.species] || {}).label || ''; } catch (e) {}
+      GS.pub('pet', S.activePetId, { cur: true, name: S.pet.name || '반려동물', sub: [lab, age, wt].filter(Boolean).join(' · '), ro: !!(S.pet.own && S.pet.mode === 'view'),
+        tiles: [{ l: '산책', v: Math.round(wk.reduce((a, w) => a + (Number(w.durationMin) || 0), 0)) + '분', s: wk.length + '회', q: 'data-act="walk-start"' }, { l: '밥·간식', v: lg.length + '회', s: gr ? gr + 'g' : '', q: 'data-act="quick-add"' },
+          { l: '물', v: wa.length + '회', s: ml ? ml + 'ml' : '', q: 'data-iact="w-quick"' }, { l: '배변', v: (po.length + pe.length) + '회', s: po.some(x => x.diarrhea || Number(x.shape) >= 6) ? '무른 변 있음' : '대변 ' + po.length + ' · 소변 ' + pe.length, q: 'data-act="h-poop-add"' }],
+        chk, groups: [['e', '먹고 마시기'], ['w', '산책 · 활동'], ['h', '건강'], ['c', '돌봄 · 행동']], feed: F });
+      try { if (Array.isArray(S.pets) && S.pets.length) GS.keep('pet', S.pets.filter(p => !(window.PetVis && !window.PetVis.on(p))).map(p => p.id)); } catch (e) {}
+    } catch (e) {}
+  }
   function recent() {
     try {
       const from = Date.now() - 3 * 864e5, R = [], tm = (x) => new Date(x).getTime();

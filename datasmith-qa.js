@@ -557,7 +557,7 @@
     ['housing', /한국\s*전력|한전|도시\s*가스|skt|에스케이\s*텔레콤|(^|[^a-z])kt([^a-z]|$)|케이티|lg\s*u|유플러스|알뜰\s*폰/i]
   ];
   function catHit(s) { s = String(s || '').replace(/스마트/g, '스맛'); return CAT.filter(function (x) { return x[1].test(s); })[0] || SHOP.filter(function (x) { return x[1].test(s); })[0]; }   /* 「스마트폰」의 「마트」를 식비로 읽지 않게 */
-  var SVC_KO = { undo: '방금 기록', cal: '캘린더', diary: '다이어리', nav: '화면', asset: '살림', pet: '돌봄', cv: '이력서', workout: '스포츠', envelope: '경조사', business: '매출·손익', memo: '캘린더 메모', project: '계획서', baby: '육아', senior: '부모님' };
+  var SVC_KO = { undo: '방금 기록', cal: '캘린더', diary: '다이어리', nav: '화면', asset: '살림', pet: '돌봄', cv: '이력서', workout: '스포츠', envelope: '경조사', business: '매출·손익', memo: '캘린더 메모', project: '계획서', baby: '육아', senior: '어르신' };
 
   function hhmm(d) { return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
   function calCand(W, title, raw, notes, conf) {
@@ -651,9 +651,9 @@
       list.unshift(bo); return Object.assign({}, r, { top: bo, list: list, ambiguous: false });
     } catch (e) { return r; }
   }
-  /* 부모님 한 줄(2026-11-27 대표 「부모님에도 한 줄 기록 · 연계될 수 있는 모든 기능」): 혈압 · 혈당 · 복약 · 방문 같은 말은 부모님 화면으로 넘깁니다.
-     이 기기에 부모님 기록장이 있을 때만(ds.senior.sum.<계정>). 종류만 짐작하고 칸 채우기는 부모님 화면의 한 줄 읽기가 합니다. 저장은 이용자가 그 창에서 누릅니다. */
-  var SN_STRONG = /혈압|혈당|복약|요양\s*보호사|간병|드셨|드심|주무셨|주무심|어머니|아버지|할머니|할아버지|부모님|시어머니|시아버지|장모|장인어른/;
+  /* 어르신 한 줄(2026-11-27 대표 「어르신에도 한 줄 기록 · 연계될 수 있는 모든 기능」): 혈압 · 혈당 · 복약 · 방문 같은 말은 어르신 화면으로 넘깁니다.
+     이 기기에 어르신 기록장이 있을 때만(ds.senior.sum.<계정>). 종류만 짐작하고 칸 채우기는 어르신 화면의 한 줄 읽기가 합니다. 저장은 이용자가 그 창에서 누릅니다. */
+  var SN_STRONG = /혈압|혈당|복약|요양\s*보호사|간병|드셨|드심|주무셨|주무심|어머니|아버지|할머니|할아버지|부모님|어르신|시어머니|시아버지|장모|장인어른/;
   var SN_KIND = [[/혈압/, '혈압'], [/혈당/, '혈당'], [/약|복약/, '복약'], [/병원|진료|내과|의원|검진/, '병원 일정'], [/방문|요양\s*보호사|다녀/, '방문'], [/식사|드셨|드심|아침|점심|저녁/, '식사'], [/주무|잠|수면/, '수면'], [/체중|몸무게/, '체중']];
   function seniorKnown() { try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^ds\.senior\.sum\./.test(k)) { var o = JSON.parse(localStorage.getItem(k) || 'null'); if (o && o.ppl && o.ppl.length) return o.ppl.map(function (p) { return p.name || ''; }); } } } catch (e) {} return null; }
   function seniorPost(r, raw) {
@@ -666,7 +666,7 @@
       var money = /\d\s*(?:원|만\s*원?|천\s*원?)/.test(t), petIn = petNames().some(function (n) { return n && t.indexOf(n) >= 0; });
       if (petIn) return r;
       var k = SN_KIND.filter(function (x) { return x[0].test(t); })[0];
-      var so = { svc: 'senior', act: 'ql', conf: 2, t: raw, fixed: r.fixed || [], label: '부모님 · ' + k[1] + ' 창 열기 — 저장은 부모님 화면에서' };
+      var so = { svc: 'senior', act: 'ql', conf: 2, t: raw, fixed: r.fixed || [], label: '어르신 · ' + k[1] + ' 창 열기 — 저장은 어르신 화면에서' };
       var list = (r.list || []).filter(function (o) { return o && o.svc !== 'senior'; });
       if (money && !/병원|진료|내과|의원|검진/.test(t)) { so.conf = 1; list.push(so); return Object.assign({}, r, { list: list }); }
       list.forEach(function (o) { if (o.svc !== 'memo') o.conf = Math.min(o.conf || 0, 1); });
@@ -1074,7 +1074,7 @@
     if (o.svc === 'fold') { try { if (window.DS_HFOLD && DS_HFOLD.show) { DS_HFOLD.show(o.v); var fe = document.getElementById(o.v); if (fe) fe.scrollIntoView({ block: 'start', behavior: 'smooth' }); say(esc(o.label || '')); return; } } catch (e) {} location.href = '/'; return; }
     if (o.svc === 'help') { helpSheet(HINP || document.querySelector('#ds-qa input')); return; }
     if (o.svc === 'undo') return undoLast(o);
-    if (o.svc === 'senior') {   /* 부모님 화면이 한 줄을 읽어 칸을 채운 창을 엽니다(2분 안에만) */
+    if (o.svc === 'senior') {   /* 어르신 화면이 한 줄을 읽어 칸을 채운 창을 엽니다(2분 안에만) */
       setBusy(true); ls('ds.senior.ql', JSON.stringify({ t: String(o.t || '').slice(0, 80), at: Date.now() }));
       var si = document.getElementById('ds-qa-in'); if (si) si.value = '';
       setTimeout(function () { location.href = '/senior/'; }, 60); return;

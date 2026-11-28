@@ -75,8 +75,11 @@
     if (b.hasAttribute('data-go')) return setSpace(b.getAttribute('data-go'));
     if (b.hasAttribute('data-tab')) { tabOn(b.getAttribute('data-tab')); return go(b.getAttribute('data-tab')); }
     if (b.hasAttribute('data-back')) { if (S.view === 'asset') { S.mtab = 'asset'; tabOn('manage'); return go('manage'); } tabOn('dash'); return go('dash'); }
-    if (b.hasAttribute('data-give')) { S.giveType = '전체'; return go('give'); }
+    if (b.hasAttribute('data-give')) { S.giveType = '전체'; S.gKind = ''; return go('give'); }
     if (b.hasAttribute('data-gt')) { S.giveType = b.getAttribute('data-gt'); return render(); }
+    if (b.hasAttribute('data-gkind')) { S.gKind = b.getAttribute('data-gkind'); S.gQ = ''; S.gYear = ''; window.scrollTo(0, 0); return render(); }
+    if (b.hasAttribute('data-gkback')) { S.gKind = ''; S.gQ = ''; return render(); }
+    if (b.hasAttribute('data-gyear')) { S.gYear = b.getAttribute('data-gyear'); return render(); }
     if (b.hasAttribute('data-plan')) { S.plan = b.getAttribute('data-plan'); return go('plan'); }
     if (b.hasAttribute('data-finv')) return finvAnswer(b.getAttribute('data-finv'), b.getAttribute('data-ok') === '1');
     if (b.hasAttribute('data-pinv')) return pinvAnswer(b.getAttribute('data-pinv'), b.getAttribute('data-ok') === '1');
@@ -364,7 +367,10 @@
     sig: function () { var y = NOW.getFullYear(), m = NOW.getMonth() + 1; return { book: X.book, fixed: (function () { try { return fixedLines().map(function (l) { var cyc = l.a.billingCycle || 'monthly'; return { name: l.name, amount: l.loan ? 0 : fixedMonth(l.a, y, m), day: +l.a.billingDay || 0, yearly: cyc === 'yearly' || l.a.amountVariability === 'yearly' }; }); } catch (e) { return []; } })(),
       /* 나눠 갚기 · 나눠 받기의 다음 회차(2026-11-23 대표 「빌린 돈 상환 알림」) — 사람마다 아직 끝나지 않은 가장 이른 회차 하나 */
       loans: (function () { try { if (OFF.lp) return []; var seen = {}, out = []; X.env.forEach(function (r) { var g = gType(r); if (r._sh || !(X.lplan || {})[r.id] || LOANG.indexOf(g) < 0) return; var key = g + '|' + r.person; if (seen[key]) return; seen[key] = 1; var P = lpPerson(g, r.person); if (!P || !P.next) return; out.push({ g: g, p: r.person, k: P.next.k, n: P.next.n, d: P.next.d, amt: +P.next.amt || 0, late: P.next.d < TODAY }); }); return out; } catch (e) { return []; } })() }; },
-    goGive: function () { S.giveType = '전체'; go('give'); },
+    goGive: function () { S.giveType = '전체'; S.gKind = ''; go('give'); },
+    /* 새 틀(galog-shell.js): 하단바 「일정」 · 기록 탭 「돈」이 살림 화면을 엶 */
+    show: function (v) { if (!X.loaded) return; if (v === 'cal') { C.sel = TODAY; C.on = C.on || { me: true, fam: true, store: true }; return go('cal'); } if (v === 'give') { S.giveType = '전체'; S.gKind = ''; return go('give'); }
+      if (v === 'money') v = 'manage'; if (['manage', 'report', 'settings'].indexOf(v) >= 0) { if (S.sp !== 'me') setSpace('me'); tabOn(v); go(v); } },
     catName: function (k) { return nameIn(EXP.concat(INC), k) || k; } };
   function deny() { location.replace('/account.html'); }
   async function mfaNeed() {
@@ -470,4 +476,6 @@
     document.addEventListener('contextmenu', function (e) { if (e.target.closest && e.target.closest('[data-sporder] > .sprow')) e.preventDefault(); });
     document.addEventListener('click', function (e) { if (eat) { eat = false; if (e.target.closest && e.target.closest('[data-sporder]')) { e.preventDefault(); e.stopPropagation(); } } }, true);
   })();
+  /* 주고받은 돈 · 종류 화면의 이름 찾기(2026-11-28) — 적는 대로 걸러 보이고 칸은 그대로 */
+  document.addEventListener('input', function (e) { var t = e.target; if (!t || t.id !== 'fGq') return; S.gQ = t.value; var pos = t.selectionStart; render(); var n = document.getElementById('fGq'); if (n) { try { n.focus(); n.setSelectionRange(pos, pos); } catch (x) {} } });
 })();

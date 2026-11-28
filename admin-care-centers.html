@@ -57,10 +57,10 @@ input{font:inherit;font-size:12px;background:transparent;color:var(--white);bord
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
 <script>
 "use strict";
-/* 케어센터 권한(2026-11-27 대표 지시 「슈퍼어드민 권한 설정에 케어센터 권한 — 아이 · 반려동물 · 부모님 중 전문 케어센터 · 수정 등록 보기 권한」). 서버: sql/1257 */
+/* 케어센터 권한(2026-11-27 대표 지시 「슈퍼어드민 권한 설정에 케어센터 권한 — 아이 · 반려동물 · 어르신 중 전문 케어센터 · 수정 등록 보기 권한」). 서버: sql/1257 */
 var sb=supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-');
 var $=function(i){return document.getElementById(i)};
-var KN={pet:'반려동물',baby:'아이',parent:'부모님'},KO=['pet','baby','parent'],ROWS=[];
+var KN={pet:'반려동물',baby:'아이',parent:'어르신'},KO=['pet','baby','parent'],ROWS=[];
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function msg(t,bad){var m=$('msg');m.textContent=t||'';m.className='msg '+(bad?'bad':'ok')}
 function nice(e){var m=String(e&&e.message||e||'');return /does not exist|Could not find/.test(m)?'SQL 1257 을 먼저 실행해야 합니다.':/NO_USER/.test(m)?'그 이메일로 가입한 회원이 없습니다.':/HAS_DATA/.test(m)?'기록이 있는 센터는 지울 수 없습니다.':/INVALID_KIND/.test(m)?'이 센터가 돌보지 않는 종류입니다.':/INVALID_KINDS/.test(m)?'돌봄 종류를 하나 이상 골라 주시길 바랍니다.':m}

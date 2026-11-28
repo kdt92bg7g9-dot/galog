@@ -2440,7 +2440,7 @@
  "적정": "",
  "촉촉하고 형태가 잘 유지됨": "Moist and holds its shape well",
  "형태는 있으나 쉽게 변형됨": "Has shape but deforms easily",
- "무름": "",
+ "무름": "loose",
  "형태가 거의 없는 무른 변": "Soft with almost no shape",
  "형태 없이 액체에 가까움": "No shape, nearly liquid",
  "건강 분석은 기록한 내용을 바탕으로 한 참고용입니다. 진단을 대신하지 않습니다.": "Health analysis is reference information based on your records. It doesn't replace a diagnosis.",
@@ -7694,5 +7694,9 @@
  "이 사료": "This food",
  "에는 원재료가 저장돼 있지 않습니다. 봉투의 원재료를 붙여 넣고 분석하시길 바랍니다": " has no saved ingredients. Paste the ingredients from the bag to check it",
  "AI로 한 번에 입력": "Add many with AI",
- "옮기기": "Move in"
+ "옮기기": "Move in",
+ " 투약": " medication",
+ "누르면 투약 완료로 체크": "Tap to mark as given",
+ "무른 변 있음": "Loose stool recorded",
+ " · 소변 ": " · Urine "
 }

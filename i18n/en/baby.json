@@ -951,5 +951,14 @@
  "<button type=\"button\" class=\"btn ghost\" data-q=\"visit\" style=\"margin-top:8px\">+ 진료 기록</button></div>": "<button type=\"button\" class=\"btn ghost\" data-q=\"visit\" style=\"margin-top:8px\">+ Visit</button></div>",
  "출산 준비 · 진료비": "Birth prep · medical costs",
  "할 일 체크": "To-do checklist",
- "엑셀 · 메모에 남긴 기록 옮기기": "Move records kept in a spreadsheet or notes"
+ "엑셀 · 메모에 남긴 기록 옮기기": "Move records kept in a spreadsheet or notes",
+ "다음 진료": "Next visit",
+ "편": " entries",
+ "오늘 ": "Today ",
+ "시간 ": "h ",
+ "태아": "Pregnancy",
+ "먹고 자기": "Feeding · Sleep",
+ "성장 · 추억": "Growth · Memories",
+ "돌봄 · 어르신": "Care · Senior",
+ "어르신": "Senior"
 }

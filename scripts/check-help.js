@@ -9,9 +9,9 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.join(__dirname, '..');
 const rd = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const SRC = {
-  ledger: ['ledger/app.js', 'ledger/index.html', 'datasmith-qa.js', 'account.html', 'datasmith-family.js', 'datasmith-parent.js', 'datasmith-who.js'],
+  ledger: ['ledger/app.js', 'ledger/index.html', 'datasmith-qa.js', 'account.html', 'datasmith-family.js', 'datasmith-parent.js', 'datasmith-who.js', 'galog-shell.js'],
   pet: ['pet/index.html', 'datasmith-unify.js', 'datasmith-qa.js', 'account.html', 'datasmith-insight.js'].concat(fs.readdirSync(path.join(ROOT, 'pet/js')).filter((f) => /\.js$/.test(f)).map((f) => 'pet/js/' + f)),
-  baby: ['baby/app.js', 'baby/index.html', 'datasmith-qa.js', 'account.html']
+  baby: ['baby/app.js', 'baby/index.html', 'datasmith-qa.js', 'account.html', 'galog-shell.js']
 };
 const code = {}; for (const s in SRC) code[s] = SRC[s].filter((f) => fs.existsSync(path.join(ROOT, f))).map(rd).join('\n');
 /* 누르면 바로 저장 · 삭제 · 내려받기 · 형제 단추를 함께 바꾸는 값 — 바로가기 b 로 누르지 않음 */

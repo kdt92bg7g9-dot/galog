@@ -114,7 +114,46 @@
     up.sort(function (a, b) { return a.dd - b.dd; });
     DS_WIDGET.put('baby', { name: k.name || '', lastFeed: fd ? fd.t : 0, feedTxt: fd ? feedText(fd) : '', diaper: dp, up: up.slice(0, 2) });
   }
-  function render() { try { localNote(); } catch (e) {} try { babyWidgetSnap(); } catch (e) {} try { babyFamSnap(); } catch (e) {}
+  /* 새 틀(galog-shell.js) — 「오늘」 대상 칸 · 기록 탭이 읽는 이 기기 안 요약. 종류 · 시각 · 숫자만(메모 · 약 이름 · 일기 글 · 증상 넣지 않음) */
+  function gsText(e) {
+    switch (e.type) {
+      case 'breast': case 'bottle': case 'pump': case 'solid': return feedText(e).replace(/^(모유|분유|유축|이유식)\s*/, '');
+      case 'diaper': return diaperText(e);
+      case 'sleep': return e.run ? '자는 중' : dur((e.end || e.t) - e.t);
+      case 'temp': return e.c ? e.c + '℃' : '';
+      case 'grow': return [e.cm ? e.cm + 'cm' : '', e.kg ? e.kg + 'kg' : ''].filter(Boolean).join(' · ');
+      case 'kick': return e.run ? '세는 중' : (e.n || 0) + '번';
+      case 'contr': return e.run ? '진통 중' : '';
+    }
+    return '';
+  }
+  function gsAgo(t) { var m = Math.max(0, Math.round((Date.now() - t) / 6e4)); return m < 1 ? '방금' : m < 60 ? m + '분 전' : m < 1440 ? Math.floor(m / 60) + '시간 전' : Math.floor(m / 1440) + '일 전'; }
+  function gsPub() {
+    try {
+      if (!window.GS || !GS.pub) return;
+      GS.keep('baby', D.kids.map(function (k) { return k.id; }));
+      var T0 = new Date(TODAY + 'T00:00:00').getTime(), cur = kid();
+      var GRP = { breast: 'f', bottle: 'f', pump: 'f', solid: 'f', sleep: 'f', diaper: 'f', temp: 'h', med: 'h', clinic: 'h', vax: 'h', mom: 'h', body: 'h', kick: 'h', visit: 'h', contr: 'h', grow: 'g', diary: 'g', bump: 'g', scan: 'g' };
+      D.kids.forEach(function (k) {
+        var E = D.ev.filter(function (e) { return e.kid === k.id && TYPES[e.type]; }).sort(function (a, b) { return b.t - a.t; }), td = E.filter(function (e) { return e.t >= T0; });
+        var preg = k.kind === 'preg' || k.kind === 'pregdad', tiles;
+        if (preg) {
+          var w = E.filter(function (e) { return e.type === 'body' && e.kg; })[0] || E.filter(function (e) { return e.kg; })[0], vi = E.filter(function (e) { return e.type === 'visit' && e.next; })[0];
+          tiles = [{ l: '몸 상태', v: td.filter(function (e) { return e.type === 'body'; }).length + '회', s: '오늘', q: 'body' }, { l: '몸무게', v: w ? w.kg + 'kg' : '—', s: w ? gsAgo(w.t) : '', q: 'weight' }, { l: '진료', v: vi && vi.next >= TODAY ? (function () { var n = dayDiff(TODAY, vi.next); return n ? 'D-' + n : '오늘'; })() : '—', s: vi ? '다음 진료' : '', q: 'visit' }, { l: '일기', v: E.filter(function (e) { return e.type === 'diary'; }).length + '편', s: '', q: 'diary' }];
+        } else {
+          var fd = E.filter(function (e) { return /^(breast|bottle|pump|solid)$/.test(e.type); }), dp = E.filter(function (e) { return e.type === 'diaper'; }), sl = E.filter(function (e) { return e.type === 'sleep'; }), tp = E.filter(function (e) { return e.type === 'temp'; })[0];
+          var slMin = sl.filter(function (e) { return (e.end || Date.now()) >= T0; }).reduce(function (a, e) { return a + Math.max(0, ((e.run ? Date.now() : e.end || e.t) - Math.max(e.t, T0)) / 6e4); }, 0);
+          tiles = [{ l: '수유', v: fd[0] ? gsAgo(fd[0].t) : '—', s: '오늘 ' + fd.filter(function (e) { return e.t >= T0; }).length + '회', q: 'feed' }, { l: '기저귀', v: dp[0] ? gsAgo(dp[0].t) : '—', s: '오늘 ' + dp.filter(function (e) { return e.t >= T0; }).length + '회', q: 'diaper' },
+            { l: '잠', v: sl[0] && sl[0].run ? '자는 중' : Math.floor(slMin / 60) + '시간 ' + Math.round(slMin % 60) + '분', s: '오늘', q: 'sleep' }, { l: '체온', v: tp ? tp.c + '℃' : '—', s: tp ? gsAgo(tp.t) : '', q: 'temp' }];
+        }
+        var nx = (function () { var vx = E.filter(function (e) { return (e.type === 'vax' || e.type === 'visit') && e.next && e.next >= TODAY; }).sort(function (a, b) { return a.next < b.next ? -1 : 1; })[0]; return vx ? { d: vx.next, t: vx.type === 'vax' ? '다음 예방접종' : '다음 진료' } : null; })();
+        GS.pub('baby', k.id, { cur: cur && k.id === cur.id, name: k.name || (preg ? '태아' : '아기'), kind: k.kind || 'baby', sub: ageText(k), ro: roKid(k) ? 1 : 0, tiles: tiles, next: nx,
+          groups: preg ? [['h', '몸 · 진료'], ['g', '사진 · 일기']] : [['f', '먹고 자기'], ['h', '건강'], ['g', '성장 · 추억']],
+          feed: E.filter(function (e) { return e.t >= Date.now() - 31 * 864e5; }).slice(0, 160).map(function (e) { return { t: e.t, l: TYPES[e.type][0], v: gsText(e), g: GRP[e.type] || '', a: 'data-ev="' + esc(e.id) + '"' }; }) });
+      });
+    } catch (e) {}
+  }
+  function render() { try { localNote(); } catch (e) {} try { babyWidgetSnap(); } catch (e) {} try { babyFamSnap(); } catch (e) {} try { gsPub(); } catch (e) {}
     clearInterval(S.tick); S.tick = null;
     kidbar();
     var k = kid(), v = $('view');
@@ -193,7 +232,7 @@
       + (function () {
         var todayC = '<div class="card"><b style="font-size:15px">오늘</b><div class="bb-tot"><div><b>' + feeds + '</b><span>수유</span></div><div><b>' + ml + '</b><span>분유 · 유축 ml</span></div><div><b>' + dpc + '</b><span>기저귀</span></div><div><b>' + (slm ? dur(slm) : '0') + '</b><span>잠</span></div></div></div>';
         if (!window.DS_WG) return todayC + medCard(k) + planCard(k, 'after') + syncCard() + backupCard() + timeline(td, '오늘 기록');
-        /* 대시보드 위젯 칸(2026-11-28 대표 「반려동물 · 육아 · 부모님 평준화 · 대시보드 구성 다 위젯화」): 칸을 누르면 그 줄 아래에 자세히 */
+        /* 대시보드 위젯 칸(2026-11-28 대표 「반려동물 · 육아 · 어르신 평준화 · 대시보드 구성 다 위젯화」): 칸을 누르면 그 줄 아래에 자세히 */
         if (!vToday.on) { vToday.on = 1; DS_WG.on('baby', function () { if (S.tab === 'dash') render(); }); }
         var g0 = evs('grow')[0], wk = 0; for (var i = 0; i < 7; i++) { var d0 = addDays(TODAY, -i); if (D.ev.some(function (e) { return e.kid === k.id && dk(new Date(e.t)) === d0; })) wk++; }
         var mc = medCard(k), pc = planCard(k, 'after'), cc = window.DS_WHO && k && k.id ? DS_WHO.costCard('baby:' + k.id) : '';
@@ -243,7 +282,7 @@
         var cc = window.DS_WHO && k && k.id ? DS_WHO.costCard('baby:' + k.id) : '', bodyC = lastBody ? '<div class="card"><div class="row"><b style="font-size:15px">최근 몸 상태</b><span class="sub">' + esc(dl(dk(new Date(lastBody.t)))) + '</span></div><span class="sub">' + esc(bodyText(lastBody)) + '</span></div>' : '', pc = planCard(k, 'birth');
         var note = '<div class="card"><span class="bb-note">임신 주차는 출산 예정일(또는 마지막 생리 시작일)로 계산한 참고 값입니다. 평소와 다른 증상이 있으면 다니는 병원에 바로 문의하시길 바랍니다.</span></div>';
         if (!window.DS_WG) return cc + bodyC + pc + syncCard() + backupCard() + note + timeline(td, '오늘 기록');
-        /* 대시보드 위젯 칸(2026-11-28 — 반려동물 · 아기 · 부모님과 같은 모양) */
+        /* 대시보드 위젯 칸(2026-11-28 — 반려동물 · 아기 · 어르신과 같은 모양) */
         if (!vPregToday.on) { vPregToday.on = 1; DS_WG.on('baby', function () { if (S.tab === 'dash') render(); }); }
         var vs = evs('visit').filter(function (e) { return e.t >= Date.now() - 864e5; }).sort(function (a, b) { return a.t - b.t; })[0];
         return DS_WG.grid('baby', [
@@ -1225,7 +1264,7 @@
 
   /* ---------- 서비스 바꾸기 ---------- */
   function sheetSvc() {
-    openSheet('어디로 가시겠습니까?', (window.GR && GR.svc ? '<a class="opt gsw-glance" href="/ledger/?go=glance" style="text-decoration:none;color:inherit">' + GR.svc('glance', '오늘', '돌봄 소식 · 할 일 · 건강 수첩', false) + '</a>' : '') + [['/pet/', '돌봄 · 반려동물', '건강 · 산책 · 투약 기록', 'ㄷㅂ', '반려동물'], ['', '돌봄 · 육아', '지금 보고 있는 화면', 'ㄷㅂ', '육아'], ['/senior/', '돌봄 · 부모님', '복약 · 혈압 · 방문 기록', 'ㄷㅂ', '부모님'], ['/ledger/', '살림', '돌봄 비용 · 수입 · 지출 · 일정', 'ㅅㄹ']].filter(function (x) { return !(x[0] === '/ledger/' && window.DS_WHO && DS_WHO.salimHidden()); }).map(function (x) {
+    openSheet('어디로 가시겠습니까?', (window.GR && GR.svc ? '<a class="opt gsw-glance" href="/ledger/?go=glance" style="text-decoration:none;color:inherit">' + GR.svc('glance', '오늘', '돌봄 소식 · 할 일 · 건강 수첩', false) + '</a>' : '') + [['/pet/', '돌봄 · 반려동물', '건강 · 산책 · 투약 기록', 'ㄷㅂ', '반려동물'], ['', '돌봄 · 육아', '지금 보고 있는 화면', 'ㄷㅂ', '육아'], ['/senior/', '돌봄 · 어르신', '복약 · 혈압 · 방문 기록', 'ㄷㅂ', '어르신'], ['/ledger/', '살림', '돌봄 비용 · 수입 · 지출 · 일정', 'ㅅㄹ']].filter(function (x) { return !(x[0] === '/ledger/' && window.DS_WHO && DS_WHO.salimHidden()); }).map(function (x) {
       var gk = /ledger/.test(x[0]) ? 'asset' : /pet/.test(x[0]) ? 'pet' : /senior/.test(x[0]) ? 'senior' : 'baby';   /* 2026-11-25 대표 「여기 디자인도 이쁘게」 */
       var inner = window.GR && GR.svc ? GR.svc(gk, x[4] || x[1], x[2], !x[0]) : '<span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16.5px">' + x[1] + '</b><span class="sub">' + x[2] + '</span></span>';
       return x[0] ? '<a class="opt" href="' + x[0] + '" style="text-decoration:none;color:inherit">' + inner + '</a>' : '<div class="opt on">' + inner + '</div>'; }).join('')

@@ -32,8 +32,8 @@
   var D = { ppl: [], cur: '', ev: [] };   /* ppl: {id,name,rel,birth,note,meds:[{id,name,times:['08:00']}]}  ev: {id,p,t,type,...} */
   var saveT = null;
   function save() { sumPut(); try { if (window.DS_SENIOR_SYNC) DS_SENIOR_SYNC.changed(); } catch (eS) {} clearTimeout(saveT); saveT = setTimeout(function () { iput(JSON.parse(JSON.stringify(D))).catch(function () { toast('이 기기에 저장하지 못했습니다. 저장 공간을 확인하시길 바랍니다.'); }); }, 120); }
-  /* 「오늘」(살림 첫 화면) 돌봄 줄 · 가족 건강 수첩이 읽는 작은 요약(2026-11-27 — 부모님 돌봄 하나로 합침). 이름 · 숫자만, 이 기기에만(localStorage ds.senior.sum.<계정>) */
-  /* 홈 화면 위젯 요약(2026-11-27 대표 「부모님 위젯」 · datasmith-widget.js): 이 휴대폰 안(앱 · 위젯 공간)에만 — 서버로 보내지 않음.
+  /* 「오늘」(살림 첫 화면) 돌봄 줄 · 가족 건강 수첩이 읽는 작은 요약(2026-11-27 — 어르신 돌봄 하나로 합침). 이름 · 숫자만, 이 기기에만(localStorage ds.senior.sum.<계정>) */
+  /* 홈 화면 위젯 요약(2026-11-27 대표 「어르신 위젯」 · datasmith-widget.js): 이 휴대폰 안(앱 · 위젯 공간)에만 — 서버로 보내지 않음.
      오늘 복약 체크 수 · 최근 혈압 숫자 · 다가오는 병원 일정 날짜만(병원 이름 · 약 이름은 넣지 않음). 위젯은 숫자를 처음에 가림. */
   function widgetSnap() {
     try {
@@ -44,11 +44,46 @@
       var bp = E.filter(function (e) { return e.type === 'bp' && e.sys; })[0];
       var T0 = new Date(TODAY + 'T00:00:00').getTime();
       var up = E.filter(function (e) { return e.type === 'clinic' && !e.done && e.t >= T0 && e.t < T0 + 60 * 864e5; }).sort(function (a, b) { return a.t - b.t; }).slice(0, 2)
-        .map(function (e) { return { dd: DS_WIDGET.dday(dk(new Date(e.t))), t: (p.name || '부모님') + ' 병원 일정', go: 'senior' }; });
-      DS_WIDGET.put('senior', { name: p.name || '부모님', medDone: done, medTotal: L.length, bp: bp ? bp.sys + '/' + bp.dia : '', bpAt: bp ? bp.t : 0, up: up });
+        .map(function (e) { return { dd: DS_WIDGET.dday(dk(new Date(e.t))), t: (p.name || '어르신') + ' 병원 일정', go: 'senior' }; });
+      DS_WIDGET.put('senior', { name: p.name || '어르신', medDone: done, medTotal: L.length, bp: bp ? bp.sys + '/' + bp.dia : '', bpAt: bp ? bp.t : 0, up: up });
+    } catch (e) {}
+  }
+  /* 새 틀(galog-shell.js) — 「오늘」 대상 칸 · 기록 탭이 읽는 이 기기 안 요약. 종류 · 시각 · 숫자만(메모 · 약 이름 · 병원 이름 넣지 않음) */
+  function gsText(e) {
+    switch (e.type) {
+      case 'med': return e.slot ? e.slot + ' 분' : '';
+      case 'clinic': return e.dept || '';
+      case 'bp': return e.sys + ' / ' + e.dia;
+      case 'sugar': return e.mg + ' mg/dL' + (e.when ? ' · ' + e.when : '');
+      case 'weight': return e.kg + ' kg';
+      case 'meal': return [e.when, e.amt].filter(Boolean).join(' · ');
+      case 'sleep': return e.h ? e.h + '시간' : '';
+      case 'visit': return [e.mins ? e.mins + '분' : '', (e.acts || []).join(', ')].filter(Boolean).join(' · ');
+    }
+    return '';
+  }
+  function gsPub() {
+    try {
+      if (!window.GS || !GS.pub) return;
+      var T0 = new Date(TODAY + 'T00:00:00').getTime(), GR0 = { med: 'h', bp: 'h', sugar: 'h', weight: 'h', meal: 'l', sleep: 'l', note: 'l', clinic: 'c', visit: 'c' };
+      GS.keep('senior', D.ppl.map(function (p) { return p.id; }));
+      D.ppl.forEach(function (p) {
+        var E = D.ev.filter(function (e) { return e.p === p.id; }).sort(function (a, b) { return b.t - a.t; }), td = E.filter(function (e) { return e.t >= T0 && e.t < T0 + 864e5; });
+        var L = (p.meds || []).length ? (function () { var out = [], tk = td.filter(function (e) { return e.type === 'med'; }); (p.meds || []).forEach(function (m) { (m.times && m.times.length ? m.times : ['']).forEach(function (s) { out.push({ m: m, slot: s, ev: tk.filter(function (e) { return e.medId === m.id && (e.slot || '') === s; })[0] }); }); }); return out.sort(function (a, b) { return (a.slot || '99').localeCompare(b.slot || '99'); }); })() : [];
+        var bp = E.filter(function (e) { return e.type === 'bp' && e.sys && e.t < T0 + 864e5; })[0], ml = td.filter(function (e) { return e.type === 'meal'; }), vs = E.filter(function (e) { return e.type === 'visit' && e.t < T0 + 864e5; })[0];
+        var nx = E.filter(function (e) { return e.type === 'clinic' && !e.done && e.t >= T0; }).sort(function (a, b) { return a.t - b.t; })[0];
+        var ago = function (t) { var n = Math.round((T0 - new Date(dk(new Date(t)) + 'T00:00:00').getTime()) / 864e5); return n <= 0 ? '오늘' : n === 1 ? '어제' : n + '일 전'; };
+        GS.pub('senior', p.id, { cur: p.id === (who() || {}).id, name: p.name || '어르신', sub: [p.rel || '어르신', p.note || ''].filter(Boolean).join(' · '), ro: p.own && p.own !== UID && p.mode !== 'edit' ? 1 : 0,
+          tiles: [{ l: '복약', v: L.length ? L.filter(function (x) { return x.ev; }).length + '/' + L.length : '—', s: L.length ? '오늘' : '약 등록 전', q: 'med' }, { l: '혈압', v: bp ? bp.sys + '/' + bp.dia : '—', s: bp ? ago(bp.t) : '', q: 'bp' }, { l: '식사', v: ml.length + '회', s: ml[0] ? [ml[0].when, ml[0].amt].filter(Boolean).join(' · ') : '', q: 'meal' }, { l: '방문', v: vs ? ago(vs.t) : '—', s: vs && vs.mins ? vs.mins + '분' : '', q: 'visit' }],
+          chk: L.filter(function (x) { return !x.ev; }).slice(0, 2).map(function (x) { return { l: (x.slot || '시각 없음') + ' 복약', s: '누르면 드심으로 체크', a: 'data-mck="' + esc(x.m.id) + '|' + esc(x.slot) + '"' }; }),
+          next: nx ? { d: dk(new Date(nx.t)), t: nx.dept || '병원 일정' } : null,
+          groups: [['h', '복약 · 건강 수치'], ['l', '생활'], ['c', '병원 · 방문']],
+          feed: E.filter(function (e) { return e.t >= Date.now() - 31 * 864e5 && e.t <= T0 + 864e5 && TYPES[e.type]; }).slice(0, 160).map(function (e) { return { t: e.t, l: TYPES[e.type][0].replace(' · 돌봄 일지', ''), v: gsText(e), g: GR0[e.type] || '', a: 'data-ev="' + esc(e.id) + '"' }; }) });
+      });
     } catch (e) {}
   }
   function sumPut() {
+    gsPub();
     widgetSnap();
     try {
       var T0 = new Date(TODAY + 'T00:00:00').getTime(), w0 = T0 - 6 * 864e5;
@@ -56,14 +91,14 @@
         var E = D.ev.filter(function (e) { return e.p === p.id; }).sort(function (a, b) { return b.t - a.t; });
         var v = E.filter(function (e) { return e.type === 'visit' && e.t < T0 + 864e5; })[0], bp = E.filter(function (e) { return e.type === 'bp' && e.sys && e.t < T0 + 864e5; })[0];
         var nx = E.filter(function (e) { return e.type === 'clinic' && !e.done && e.t >= T0; }).map(function (e) { return { id: e.id, d: dk(new Date(e.t)), t: [e.place, e.dept].filter(Boolean).join(' · ') }; }).sort(function (a, b) { return a.d < b.d ? -1 : 1; }).slice(0, 5);
-        return { id: p.id, name: p.name || '부모님', visit: v ? dk(new Date(v.t)) : '', bp: bp ? bp.sys + '/' + bp.dia : '', wk: E.filter(function (e) { return e.t >= w0 && e.t < T0 + 864e5; }).length, next: nx, own: p.own && p.own !== UID ? 1 : 0 };
+        return { id: p.id, name: p.name || '어르신', visit: v ? dk(new Date(v.t)) : '', bp: bp ? bp.sys + '/' + bp.dia : '', wk: E.filter(function (e) { return e.t >= w0 && e.t < T0 + 864e5; }).length, next: nx, own: p.own && p.own !== UID ? 1 : 0 };
       });
       localStorage.setItem('ds.senior.sum.' + UID, JSON.stringify({ at: Date.now(), ppl: L }));
       /* 휴대폰 알림용 작은 목록(이 기기에만 — 앱이 휴대폰 안에서 복약 시각 · 병원 일정 알림을 예약할 때 읽음, datasmith-native.js). 내가 모시는 분만 */
       var R = { at: Date.now(), meds: [], clinic: [] };
       D.ppl.filter(function (p) { return !p.own || p.own === UID; }).forEach(function (p) {
-        (p.meds || []).forEach(function (m) { (m.times || []).forEach(function (t) { if (/^\d\d:\d\d$/.test(t)) R.meds.push({ p: p.id, who: p.name || '부모님', name: m.name || '약', t: t }); }); });
-        D.ev.forEach(function (e) { if (e.p === p.id && e.type === 'clinic' && !e.done && e.t > Date.now() && e.t < Date.now() + 60 * 864e5) R.clinic.push({ p: p.id, id: e.id, who: p.name || '부모님', at: e.t, t: [e.place, e.dept].filter(Boolean).join(' · ') || '병원 일정' }); });
+        (p.meds || []).forEach(function (m) { (m.times || []).forEach(function (t) { if (/^\d\d:\d\d$/.test(t)) R.meds.push({ p: p.id, who: p.name || '어르신', name: m.name || '약', t: t }); }); });
+        D.ev.forEach(function (e) { if (e.p === p.id && e.type === 'clinic' && !e.done && e.t > Date.now() && e.t < Date.now() + 60 * 864e5) R.clinic.push({ p: p.id, id: e.id, who: p.name || '어르신', at: e.t, t: [e.place, e.dept].filter(Boolean).join(' · ') || '병원 일정' }); });
       });
       R.clinic.sort(function (a, b) { return a.at - b.at; }); R.clinic = R.clinic.slice(0, 20); R.meds = R.meds.slice(0, 40);
       var prev = localStorage.getItem('ds.senior.remind.' + UID), nxt = JSON.stringify({ meds: R.meds, clinic: R.clinic });
@@ -132,15 +167,15 @@
     if (window.DS_FAMILY && DS_FAMILY.topCard) {   /* 모든 화면 같은 프로필 모듈(2026-11-28 대표 「이거 하나만 쓸 거야」) */
       var u = DS_FAMILY.topCard({ cur: 'parent:' + p.id, edit: { attrs: 'data-editp="1"', aria: '프로필 수정', label: '수정' },
         same: function (m) { return m.svc === 'parent' && D.ppl.some(function (x) { return 'parent:' + x.id === m.key; }) ? 'data-pp="' + esc(m.key.slice(7)) + '"' : null; },
-        fallback: { key: 'parent:' + p.id, svc: 'parent', name: p.name, pic: '', kind: p.rel || '부모님', line: '', href: '/senior/?p=' + encodeURIComponent(p.id) } });
+        fallback: { key: 'parent:' + p.id, svc: 'parent', name: p.name, pic: '', kind: p.rel || '어르신', line: '', href: '/senior/?p=' + encodeURIComponent(p.id) } });
       if (u) { b.innerHTML = u; return; }
     }
     var age = p.birth ? (new Date().getFullYear() - +p.birth.slice(0, 4)) : 0, m = (p.meds || []).length, w = evs('weight')[0];
     var tg = []; if (age > 0) tg.push(age + '세'); if (m) tg.push('복용 약 ' + m + '가지'); if (w) tg.push(w.kg + 'kg'); if ((p.conds || []).length) tg.push('지병 ' + p.conds.length + '가지');
     var bar = D.ppl.length > 1 || true ? DS_PICKBAR.html({ items: D.ppl.map(function (x) { return { label: x.name, on: x.id === p.id, attrs: 'data-pp="' + esc(x.id) + '"' }; }), add: { attrs: 'data-newp="1"', aria: '모실 분 추가' } }) : '';
-    b.innerHTML = DS_PICKBAR.card ? DS_PICKBAR.card({ av: window.GR ? GR.icon('heart', 28) : '', name: p.name, sub: (p.rel || '부모님') + (p.note ? ' · ' + p.note : ''), tags: tg, edit: { attrs: 'data-editp="1"', aria: '프로필 수정' }, bar: '<div class="spmode" role="group" aria-label="누구의 기록인지">' + bar + '</div>' }) : bar;
+    b.innerHTML = DS_PICKBAR.card ? DS_PICKBAR.card({ av: window.GR ? GR.icon('heart', 28) : '', name: p.name, sub: (p.rel || '어르신') + (p.note ? ' · ' + p.note : ''), tags: tg, edit: { attrs: 'data-editp="1"', aria: '프로필 수정' }, bar: '<div class="spmode" role="group" aria-label="누구의 기록인지">' + bar + '</div>' }) : bar;
   }
-  function localNote() { var n = $('bbLocal'); if (n && Date.now() >= Date.parse('2026-12-28T00:00:00+09:00') && !n.getAttribute('data-d')) { n.setAttribute('data-d', '1'); n.textContent = '부모님 기록은 지금 이 기기에만 저장되어 있습니다. 설정에서 따로 동의하시면 계정에도 저장해 여러 기기와 초대한 가족이 함께 보실 수 있습니다. 그 전까지는 「파일로 내려받기」로 정기적으로 백업하시길 바랍니다.'; } if (n) n.hidden = !!(window.DS_SENIOR_SYNC && DS_SENIOR_SYNC.on && DS_SENIOR_SYNC.on()); }   /* 계정에 저장하는 분께는 「이 기기에만」 안내를 보이지 않음(2026-11-27 대표) */
+  function localNote() { var n = $('bbLocal'); if (n && Date.now() >= Date.parse('2026-12-28T00:00:00+09:00') && !n.getAttribute('data-d')) { n.setAttribute('data-d', '1'); n.textContent = '어르신 기록은 지금 이 기기에만 저장되어 있습니다. 설정에서 따로 동의하시면 계정에도 저장해 여러 기기와 초대한 가족이 함께 보실 수 있습니다. 그 전까지는 「파일로 내려받기」로 정기적으로 백업하시길 바랍니다.'; } if (n) n.hidden = !!(window.DS_SENIOR_SYNC && DS_SENIOR_SYNC.on && DS_SENIOR_SYNC.on()); }   /* 계정에 저장하는 분께는 「이 기기에만」 안내를 보이지 않음(2026-11-27 대표) */
   function render() { try { localNote(); } catch (eL) {}
     pbar();
     var p = who(), v = $('view');
@@ -149,6 +184,7 @@
     if (!/^(dash|manage|report|set)$/.test(S.tab)) S.tab = 'dash';
     [].forEach.call(document.querySelectorAll('#tabs button'), function (b) { var on = b.getAttribute('data-tab') === S.tab; b.classList.toggle('on', on); b.setAttribute('aria-current', on ? 'page' : 'false'); });
     v.innerHTML = S.tab === 'manage' ? vManage() : S.tab === 'report' ? vReport() : S.tab === 'set' ? vSet() : vDash();
+    gsPub();
   }
   function vStart() {
     return '<div class="card" style="gap:12px"><b style="font-size:20px">어느 분의 기록을 시작하시겠습니까?</b><span class="sub">복약 · 병원 일정 · 혈압 · 혈당 · 식사 · 수면 · 방문 기록을 한곳에서 관리합니다.</span>'
@@ -196,7 +232,7 @@
   function backupCard() {
     if (!D.ev.length) return ''; try { if (window.DS_SENIOR_SYNC && DS_SENIOR_SYNC.on && DS_SENIOR_SYNC.on()) return ''; } catch (e) {}
     var last = +D.lastExport || 0; if (Date.now() - last < 7 * 864e5) return '';
-    return '<div class="card bb-backup" style="gap:8px" data-no-fold="1"><b style="font-size:15px">기록 백업을 권합니다</b><span class="sub">부모님 기록은 이 기기에만 저장됩니다(2026년 12월 28일부터 동의 후 계정 저장 · 가족과 함께 쓰기 가능). 기기 변경에 대비하여 정기적으로 백업하시길 바랍니다.' + (last ? ' 마지막 백업: ' + esc(dl(dk(new Date(last)))) : ' 아직 백업한 기록이 없습니다.') + '</span><div class="grid2"><button type="button" class="btn sp" data-export="1">파일로 내려받기</button><button type="button" class="btn ghost" data-import="1">파일 불러오기</button></div><input type="file" id="impFile" accept="application/json,.json" hidden></div>';
+    return '<div class="card bb-backup" style="gap:8px" data-no-fold="1"><b style="font-size:15px">기록 백업을 권합니다</b><span class="sub">어르신 기록은 이 기기에만 저장됩니다(2026년 12월 28일부터 동의 후 계정 저장 · 가족과 함께 쓰기 가능). 기기 변경에 대비하여 정기적으로 백업하시길 바랍니다.' + (last ? ' 마지막 백업: ' + esc(dl(dk(new Date(last)))) : ' 아직 백업한 기록이 없습니다.') + '</span><div class="grid2"><button type="button" class="btn sp" data-export="1">파일로 내려받기</button><button type="button" class="btn ghost" data-import="1">파일 불러오기</button></div><input type="file" id="impFile" accept="application/json,.json" hidden></div>';
   }
   function vDash() {
     var p = who(), td = dayEv(TODAY), L = medSlots(p), bp = last('bp'), sg = last('sugar');
@@ -208,7 +244,7 @@
     var tl = window.GR ? GR.tl(td.slice().sort(function (a, b) { return b.t - a.t; }).slice(0, 12).map(function (e) { return { t: tm(e.t), ms: e.t, i: TYPES[e.type][1], c: C[e.type], title: TYPES[e.type][0] + ' · ' + evText(e), sub: '', dur: 0, attrs: 'data-ev="' + esc(e.id) + '"' }; })) : '';
     var todayCard = window.GR ? GR.card('오늘 · ' + dl(TODAY), '기록 ' + td.length + '건', sm + (td.length ? tl : '<span class="sub" style="padding:4px 2px">아직 오늘 기록이 없습니다. 위 단추로 기록하시길 바랍니다.</span>')) : '';
     if (!window.DS_WG) return qlCard() + quickBtns() + backupCard() + clinicCard() + medCard(p) + todayCard;
-    /* 대시보드 위젯 칸(2026-11-28 대표 「반려동물 · 육아 · 부모님 정보의 질을 평준화 — 부모님은 너무 뭐가 없어」 · 「대시보드 구성 다 위젯화」): 칸을 누르면 그 줄 아래에 자세히 */
+    /* 대시보드 위젯 칸(2026-11-28 대표 「반려동물 · 육아 · 어르신 정보의 질을 평준화 — 어르신은 너무 뭐가 없어」 · 「대시보드 구성 다 위젯화」): 칸을 누르면 그 줄 아래에 자세히 */
     if (!vDash.on) { vDash.on = 1; DS_WG.on('senior', function () { if (S.tab === 'dash') render(); }); }
     var nx = evs('clinic').filter(function (e) { return !e.done && e.t >= new Date(TODAY + 'T00:00:00').getTime(); }).sort(function (a, b) { return a.t - b.t; })[0];
     var ndd = nx ? dayDiff(TODAY, dk(new Date(nx.t))) : null, done = L.filter(function (x) { return x.ev; }).length;
@@ -273,8 +309,8 @@
       + tile('hosp', C.clinic, '지병', (p.conds || []).length + '가지', esc((p.conds || []).slice(0, 2).join(' · ') || '고르면 통계에서 참고'), 'data-editp="1" data-ds-new="2026-11-27"')
       + '</div>'
       + remCard()
-      + '<div class="card" style="gap:8px"><b style="font-size:15px">모실 분 추가</b><span class="sub">부모님 두 분처럼 여러 분을 따로 기록할 수 있습니다.</span><button type="button" class="btn ghost" data-newp="1">모실 분 추가</button></div>'
-      + (window.DS_SENIOR_SYNC ? DS_SENIOR_SYNC.box() : '<span class="bb-note" style="padding:0 4px">부모님 기록은 이 기기에만 저장되며 서버로 보내지 않습니다.</span>')
+      + '<div class="card" style="gap:8px"><b style="font-size:15px">모실 분 추가</b><span class="sub">어르신 두 분처럼 여러 분을 따로 기록할 수 있습니다.</span><button type="button" class="btn ghost" data-newp="1">모실 분 추가</button></div>'
+      + (window.DS_SENIOR_SYNC ? DS_SENIOR_SYNC.box() : '<span class="bb-note" style="padding:0 4px">어르신 기록은 이 기기에만 저장되며 서버로 보내지 않습니다.</span>')
       + '<input type="file" id="impFile" accept="application/json,.json" hidden>';
   }
 
@@ -412,18 +448,18 @@
         var have = {}; D.ppl.forEach(function (p) { have[p.id] = 1; }); var hev = {}; D.ev.forEach(function (e) { hev[e.id] = 1; });
         var np = 0, ne = 0; j.data.ppl.forEach(function (p) { if (!have[p.id]) { D.ppl.push(p); np++; } }); (j.data.ev || []).forEach(function (e) { if (!hev[e.id]) { D.ev.push(e); ne++; } });
         if (!D.cur && D.ppl[0]) D.cur = D.ppl[0].id; save(); render(); toast('불러왔습니다 · 모실 분 ' + np + ' · 기록 ' + ne + '건 추가');
-      } catch (e) { toast('가록 부모님 돌봄에서 내려받은 파일이 아닙니다.'); } };
+      } catch (e) { toast('가록 어르신 돌봄에서 내려받은 파일이 아닙니다.'); } };
     r.readAsText(file);
   }
   function sheetSvc() {   /* 2026-11-27 대표 「메뉴 디자인 통일」: 살림 · 육아 · 반려동물 화면과 같은 차례 · 같은 모양 */
-    var L = [['/pet/', '반려동물', '건강 · 산책 · 투약 기록', 'pet'], ['/baby/', '육아', '아기 · 예비 엄마 기록', 'baby'], ['', '부모님', '지금 보고 있는 화면', 'senior'], ['/ledger/', '살림', '돌봄 비용 · 수입 · 지출 · 일정', 'asset']];
+    var L = [['/pet/', '반려동물', '건강 · 산책 · 투약 기록', 'pet'], ['/baby/', '육아', '아기 · 예비 엄마 기록', 'baby'], ['', '어르신', '지금 보고 있는 화면', 'senior'], ['/ledger/', '살림', '돌봄 비용 · 수입 · 지출 · 일정', 'asset']];
     openSheet('어디로 가시겠습니까?', (window.GR && GR.svc ? '<a class="opt gsw-glance" href="/ledger/?go=glance" style="text-decoration:none;color:inherit">' + GR.svc('glance', '오늘', '돌봄 소식 · 할 일 · 건강 수첩', false) + '</a>' : '') + L.filter(function (x) { return !(x[3] === 'asset' && window.DS_WHO && DS_WHO.salimHidden()); }).map(function (x) {
       var inner = window.GR && GR.svc ? GR.svc(x[3], x[1], x[2], !x[0]) : '<span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16.5px">' + x[1] + '</b><span class="sub">' + x[2] + '</span></span>';
       return x[0] ? '<a class="opt" href="' + x[0] + '" style="text-decoration:none;color:inherit">' + inner + '</a>' : '<div class="opt on">' + inner + '</div>';
     }).join(''));
   }
 
-  /* ---------- 한 줄 기록 · AI로 한 번에 입력(2026-11-27 대표 「부모님에도 한 줄 기록 · 한 번에 등록 · 연계될 수 있는 모든 기능」) ----------
+  /* ---------- 한 줄 기록 · AI로 한 번에 입력(2026-11-27 대표 「어르신에도 한 줄 기록 · 한 번에 등록 · 연계될 수 있는 모든 기능」) ----------
      한 줄: 「혈압 130/85」 「어머니 아침 약 드심」 「내일 오후 2시 내과 진료」처럼 쓰면 칸을 채운 창을 엽니다. 저장은 이용자가 누릅니다(바로 저장하지 않음).
      이름 · 호칭(등록한 분)이 앞에 있으면 그 분의 기록장으로 바꿉니다. 진료비가 있으면 저장 뒤 「살림에 진료비 기록」으로 이어집니다.
      한 번에: AI가 돌려준 결과를 붙여 넣으면 종류마다 세어 보여 주고, 「넣기」를 눌러야 이 기기에 저장합니다. 있던 기록은 바꾸지 않고 같은 기록은 뺍니다.
@@ -531,7 +567,7 @@
     ['하루 메모', '날짜(필수) · 내용(필수)']];
   function bulkPrompt() {
     var L = [];
-    L.push('함께 올린 자료(엑셀 · CSV · 사진 · 수첩 · 메모 · 문서)에서 부모님 돌봄 기록을 찾아, 아래 형식의 JSON 하나로만 답해 주시길 바랍니다. 설명 없이 JSON만, 코드 블록 하나로 답합니다.');
+    L.push('함께 올린 자료(엑셀 · CSV · 사진 · 수첩 · 메모 · 문서)에서 어르신 돌봄 기록을 찾아, 아래 형식의 JSON 하나로만 답해 주시길 바랍니다. 설명 없이 JSON만, 코드 블록 하나로 답합니다.');
     L.push(''); L.push('[형식] 기록 종류 이름을 키로, 그 종류의 기록 배열을 값으로 둡니다. 자료에 없는 종류는 빼도 됩니다.');
     L.push('{ "혈압 기록": [ { "시각": "2026-11-01 08:10", "수축기": 132, "이완기": 84, "맥박": 70 } ], "복약 기록": [ { "시각": "2026-11-01 08:00", "약 이름": "아침 약" } ] }');
     L.push(''); L.push('[기록 종류와 칸] 칸 이름은 아래 그대로 씁니다. 「필수」 칸이 없는 기록은 넣지 않습니다.');
@@ -605,7 +641,7 @@
   document.addEventListener('submit', function (ev) { if (ev.target && ev.target.id === 'ds-qa') { ev.preventDefault(); qlGo(); } });
   document.addEventListener('input', function (ev) { if (ev.target && ev.target.id === 'ds-qa-in') { clearTimeout(S.qpt); var v = ev.target.value; S.qpt = setTimeout(function () { qlPreview(v); }, 180); } });
 
-  /* ---------- 복약 시각 알림(2026-11-27 대표 「부모님 투약 시간 알림 잘 가게」) ----------
+  /* ---------- 복약 시각 알림(2026-11-27 대표 「어르신 투약 시간 알림 잘 가게」) ----------
      ① 화면 안: 이 화면이 열려 있으면 1분마다 보고, 등록한 시각이 지나고 아직 체크 전이면 한 번 알려 드립니다(「드심 체크」는 이용자가 누름).
      ② 앱: 휴대폰 안에서 매일 그 시각에 알림(datasmith-native.js — 내 계정 「휴대폰 알림」, 이 설정 카드에서 바로 켤 수 있음).
      ③ 계정 저장(2026-12-28 부터 · 동의 뒤): 서버가 5분마다 보고 알림 센터 · 휴대폰으로(sql/1258). 약의 양 · 시각을 권하지 않습니다. */
@@ -620,7 +656,7 @@
           var mins = (+now.slice(0, 2) * 60 + +now.slice(3)) - (+t.slice(0, 2) * 60 + +t.slice(3)); if (mins > 60) { seen[key] = 1; return; }
           if (taken.some(function (e) { return e.medId === m.id && (e.slot || '') === t; })) { seen[key] = 1; return; }
           seen[key] = 1; shown = 1;
-          toastLink(t + ' 복약 시각입니다 · ' + (p.name || '부모님') + ' · ' + m.name, '드심 체크', function () { if (D.cur !== p.id) { D.cur = p.id; } medCheck(m.id + '|' + t); });
+          toastLink(t + ' 복약 시각입니다 · ' + (p.name || '어르신') + ' · ' + m.name, '드심 체크', function () { if (D.cur !== p.id) { D.cur = p.id; } medCheck(m.id + '|' + t); });
           if (S.tab === 'dash' && $('sheetWrap').hidden) render();
         }); });
       });

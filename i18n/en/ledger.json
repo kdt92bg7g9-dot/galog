@@ -3030,5 +3030,20 @@
  "<div class=\"plansb\" data-fold-label=\"계획\" style=\"display:flex;flex-direction:column;gap:10px\"><div class=\"row\" style=\"margin-top:2px\"><b style=\"font-size:15px\">계획</b><span style=\"display:flex;gap:4px\"><button type=\"button\" class=\"lnk\" data-newplan=\"shop\" data-ds-new=\"2026-11-27\">장보기 · 할 일</button>": "<div class=\"plansb\" data-fold-label=\"Plans\" style=\"display:flex;flex-direction:column;gap:10px\"><div class=\"row\" style=\"margin-top:2px\"><b style=\"font-size:15px\">Plans</b><span style=\"display:flex;gap:4px\"><button type=\"button\" class=\"lnk\" data-newplan=\"shop\" data-ds-new=\"2026-11-27\">Shopping · to-dos</button>",
  "<button type=\"button\" class=\"lnk\" data-newplan=\"1\">새 계획</button>": "<button type=\"button\" class=\"lnk\" data-newplan=\"1\">New plan</button>",
  "<span class=\"sub\">이 공간의 계획이 없습니다.": "<span class=\"sub\">This space has no plans.",
- " 「새 계획」으로 만들 수 있습니다.": " You can create one with “New plan”."
+ " 「새 계획」으로 만들 수 있습니다.": " You can create one with “New plan”.",
+ "<span class=\"sub\">지출을 기록할 때 「누구를 위한 지출」을 고르면 반려동물 · 아이 · 어르신별로 모입니다.</span><button type=\"button\" class=\"pill\" data-form=\"book:expense\" style=\"align-self:flex-start\">＋ 지출 기록</button>": "<span class=\"sub\">Choose 「Who is this for」 when recording an expense, and it adds up by pet, child and senior.</span><button type=\"button\" class=\"pill\" data-form=\"book:expense\" style=\"align-self:flex-start\">＋ Record expense</button>",
+ "<div class=\"row\" style=\"margin:6px 2px -2px\"><b style=\"font-size:15px\">종류별</b><span class=\"sub\">": "<div class=\"row\" style=\"margin:6px 2px -2px\"><b style=\"font-size:15px\">By type</b><span class=\"sub\">",
+ "가지</span></div><div class=\"grid2 gv-kinds\">": " types</span></div><div class=\"grid2 gv-kinds\">",
+ "건 ›</span></span>": " ›</span></span>",
+ "보냄 ": "Sent ",
+ "<div class=\"row\" style=\"margin:4px 0 2px\"><button type=\"button\" class=\"btn ghost\" data-gkback=\"1\" style=\"width:auto;padding:0 14px;min-height:36px\">‹ 주고받은 돈</button><button type=\"button\" class=\"lnk\" data-addgive=\"1\">+ 기록</button></div>": "<div class=\"row\" style=\"margin:4px 0 2px\"><button type=\"button\" class=\"btn ghost\" data-gkback=\"1\" style=\"width:auto;padding:0 14px;min-height:36px\">‹ Gifts &amp; loans</button><button type=\"button\" class=\"lnk\" data-addgive=\"1\">+ Record</button></div>",
+ "\" placeholder=\"이름으로 찾기 · 예: 친구\" aria-label=\"이름으로 찾기\" style=\"width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:12px 14px;border-radius:14px;border:1px solid var(--u-hair2);background:var(--u-surf)\">": "\" placeholder=\"Search by name · e.g. friend\" aria-label=\"Search by name\" style=\"width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:12px 14px;border-radius:14px;border:1px solid var(--u-hair2);background:var(--u-surf)\">",
+ "건</span><b style=\"font-size:13.5px\">펼치기 ⌄</b></button>": "</span><b style=\"font-size:13.5px\">Expand ⌄</b></button>",
+ "<span class=\"sub\">받은 적 있는 분은 이름 옆에 「받음」이 함께 보입니다. 줄을 누르면 수정 · 삭제할 수 있습니다.</span>": "<span class=\"sub\">Tap a row to edit or delete it.</span>",
+ "찾는 이름이 없습니다": "No matching names",
+ "기록이 없습니다": "No records",
+ "<div class=\"row\" style=\"margin:10px 2px -2px\"><b style=\"font-size:15px\">최근 기록</b></div>": "<div class=\"row\" style=\"margin:10px 2px -2px\"><b style=\"font-size:15px\">Recent records</b></div>",
+ "어르신": "Senior",
+ "돌봄 · 어르신": "Care · Senior",
+ "년</b>": "</b>"
 }

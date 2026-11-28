@@ -212,5 +212,10 @@
     draw(); document.body.appendChild(w);
   }
   document.addEventListener('click', function (e) { var b = e.target && e.target.closest && e.target.closest('[data-qedit]'); if (!b) return; e.preventDefault(); e.stopPropagation(); editor(b.getAttribute('data-qedit')); }, true);
-  window.DS_QUICK = { now: now, nextFor: nextFor, bucket: bucket, moreBtn: moreBtn, hidden: hidden, all: all, four: four, FOUR: FOUR, order: order, bump: bump, bind: bind, head: head, head2: head2, get: get, groups: groups, picked: picked, reg: reg, gh: gh, editor: editor, MAX: MAX };
+  /* 새 틀(galog-shell.js, 2026-11-28 최종 반영): 대상 화면 큰 단추 4 · 가운데 + 창 · 「오늘」 숫자 칸이 서비스 단추를 그대로 쓰게 — 읽기만 */
+  function list4(store) { var o = regOf(store); if (!o || !o.R.list) return []; var R = o.R, G = R.G ? R.G() : [];
+    return four(o.st, R.list(), G, R.keyOf, R.D4).map(function (f) { return { key: f.key, color: f.color, label: labelOf(R, f.x), attrs: attrsOf(R, f.x) }; }); }
+  function attrsFor(store, key) { var o = regOf(store); if (!o) return ''; var x = itemOf(o.R, key); return x ? attrsOf(o.R, x) : ''; }
+  function count(store) { var o = regOf(store); return o && o.R.list ? (o.R.list() || []).length : 0; }
+  window.DS_QUICK = { list4: list4, attrsFor: attrsFor, count: count, now: now, nextFor: nextFor, bucket: bucket, moreBtn: moreBtn, hidden: hidden, all: all, four: four, FOUR: FOUR, order: order, bump: bump, bind: bind, head: head, head2: head2, get: get, groups: groups, picked: picked, reg: reg, gh: gh, editor: editor, MAX: MAX };
 })();

@@ -1,4 +1,4 @@
-/* 가족 이야기 — 가족 게시판 · 말풍선(댓글) · 사진(2026-11-27 대표 「홈에 가족 이야기 · 살림 · 육아 · 부모님 · 반려동물 모두 · 말풍선 · 게시판 · 사진 첨부」)
+/* 가족 이야기 — 가족 게시판 · 말풍선(댓글) · 사진(2026-11-27 대표 「홈에 가족 이야기 · 살림 · 육아 · 어르신 · 반려동물 모두 · 말풍선 · 게시판 · 사진 첨부」)
    · 서버: sql/1259(ds_fam_* 함수만 — 표를 직접 읽지 않음), 사진은 비공개 저장소 fam-board(방 번호/올린 분/파일).
    · 2026-12-28 부터(처리방침 12월 16일판 제2조 3-5 · 30일 전 공지). 그 전에는 시험 계정만 — 서버가 날짜로 막고, 화면은 열리는 날을 안내합니다.
    · 가족방에는 이미 연결한 가족(내 계정 「함께 쓰기」)만 초대할 수 있고, 초대받은 분이 동의하고 들어와야 글이 보입니다.
@@ -7,7 +7,7 @@
 (function () {
   if (window.DS_FAMHALL) return;
   var CV = 'fam-2026-12-28b';
-  var SVC = { all: ['전체', '#6B6359'], ledger: ['살림', '#A8432F'], baby: ['육아', '#8C4A5E'], senior: ['부모님', '#5E7A4C'], pet: ['반려동물', '#3C5A73'] };
+  var SVC = { all: ['전체', '#6B6359'], ledger: ['살림', '#A8432F'], baby: ['육아', '#8C4A5E'], senior: ['어르신', '#5E7A4C'], pet: ['반려동물', '#3C5A73'] };
   var FH = { open: null, rooms: null, cur: '', posts: [], f: 'all', at: 0, busy: false, urls: {}, cm: {}, draft: { body: '', svc: 'all', files: [], card: null }, ck: {}, sens: false };
   function sb() { var c = window.DS_FAMILY && DS_FAMILY.sb; return c && c.rpc ? c : null; }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -46,7 +46,7 @@
     if (FH.rooms == null) { setTimeout(function () { load(); }, 0); return '<div class="row"><b style="font-size:15px">가족 이야기</b></div><span class="sub">불러오는 중입니다</span>'; }
     var head = '<div class="row"><b style="font-size:15px">가족 이야기</b><span class="sub">글 · 사진 · 말풍선</span></div>';
     var art = '<div class="fh-art" aria-hidden="true">' + ['ledger', 'baby', 'senior', 'pet'].map(function (k) { return '<i style="--c:' + SVC[k][1] + '">' + ic({ ledger: 'card', baby: 'baby', senior: 'heart', pet: 'paw' }[k], 16) + '</i>'; }).join('') + '<span>' + ic('note', 16) + '</span></div>';
-    if (!FH.open) return head + art + '<span class="sub">2026년 12월 28일부터 연결한 가족과 살림 · 육아 · 부모님 · 반려동물 이야기를 글과 사진으로 나눌 수 있습니다.</span>';
+    if (!FH.open) return head + art + '<span class="sub">2026년 12월 28일부터 연결한 가족과 살림 · 육아 · 어르신 · 반려동물 이야기를 글과 사진으로 나눌 수 있습니다.</span>';
     var inv = FH.rooms.filter(function (r) { return r.status === 'invited'; });
     var invH = inv.map(function (r) { return '<button type="button" class="fh-inv" data-fh-join="' + esc(r.id) + '"><b>' + esc(r.invited_by || '가족') + '님이 「' + esc(r.name) + '」에 초대했습니다</b><span>들어가기 ›</span></button>'; }).join('');
     var R = room();
@@ -62,8 +62,8 @@
   function paintCard() { var el = document.getElementById('fam-hall'); if (el) el.innerHTML = cardInner(); }
 
   /* ---------- 서비스 기록 불러오기(2026-11-27 대표 「등록한 정보를 불러올 수 있게 · 서비스 연계 편의 기능」) ----------
-     각 화면이 이 기기에 남긴 요약(DS_CROSS ds.cross.v1 · 부모님 ds.senior.sum.<계정>)만 읽어 카드로 만듭니다. 이름 · 숫자 · 날짜만 — 진료 내용 · 증상 · 약 이름은 넣지 않습니다.
-     아이 · 부모님 기록과 의료비는 건강 정보라 민감정보 별도 동의(그 가족 이야기) + 올리는 분 확인(보호자 · 부모님께 알림)이 있어야 올라갑니다(서버 sql/1260 도 같은 규칙으로 막음). */
+     각 화면이 이 기기에 남긴 요약(DS_CROSS ds.cross.v1 · 어르신 ds.senior.sum.<계정>)만 읽어 카드로 만듭니다. 이름 · 숫자 · 날짜만 — 진료 내용 · 증상 · 약 이름은 넣지 않습니다.
+     아이 · 어르신 기록과 의료비는 건강 정보라 민감정보 별도 동의(그 가족 이야기) + 올리는 분 확인(보호자 · 어르신께 알림)이 있어야 올라갑니다(서버 sql/1260 도 같은 규칙으로 막음). */
   var SVI = { ledger: 'card', baby: 'baby', senior: 'heart', pet: 'paw', all: 'note' };
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function dk(t) { var d = new Date(t); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
@@ -94,7 +94,7 @@
       });
     });
     seniorList().forEach(function (p) {
-      var href = '/senior/?p=' + encodeURIComponent(p.id), G = { svc: 'senior', id: p.id, name: p.name || '부모님', items: [] };
+      var href = '/senior/?p=' + encodeURIComponent(p.id), G = { svc: 'senior', id: p.id, name: p.name || '어르신', items: [] };
       var nums = [['최근 방문', p.visit ? md(p.visit) : '기록 없음']]; if (p.bp) nums.push(['최근 혈압', p.bp]); nums.push(['이번 주 기록', (p.wk || 0) + '건']);
       G.items.push({ k: 'today', label: '요즘 소식', sub: nums.map(function (q) { return q[0] + ' ' + q[1]; }).join(' · '), card: { svc: 'senior', k: 'today', name: G.name, title: '요즘 소식', d: T, nums: nums, href: href, health: true } });
       var nx = (p.next || []).slice(0, 4);
@@ -177,7 +177,7 @@
     var ck = '';
     if (N.photo) ck += '<label class="fh-ck"><input type="checkbox" data-fh-k="photo"' + (C.photo ? ' checked' : '') + '> 사진에 다른 분이 나오면 그분(만 14세 미만 아동은 보호자)의 동의를 받았습니다.</label>';
     if (N.child) ck += '<label class="fh-ck"><input type="checkbox" data-fh-k="child"' + (C.child ? ' checked' : '') + '> 이 아이의 보호자이거나, 보호자의 동의를 받았습니다.</label>';
-    if (N.parent) ck += '<label class="fh-ck"><input type="checkbox" data-fh-k="parent"' + (C.parent ? ' checked' : '') + '> 부모님께 이 기록을 가족 이야기에 나눈다는 것을 알리고 동의를 받았습니다.</label>';
+    if (N.parent) ck += '<label class="fh-ck"><input type="checkbox" data-fh-k="parent"' + (C.parent ? ' checked' : '') + '> 어르신께 이 기록을 가족 이야기에 나눈다는 것을 알리고 동의를 받았습니다.</label>';
     var sens = N.sens && !FH.sens ? '<div class="fh-warn"><b>건강 정보가 담겨 있습니다</b><span>건강 정보는 민감정보라 따로 동의하신 뒤에만 올릴 수 있습니다.</span><button type="button" class="btn ghost" data-fh-sensgo="1">건강 정보 나누기 동의</button></div>' : '';
     w.innerHTML = '<div class="fh-in">' + top + '<div class="fh-body"><div class="card fh-wr"><textarea id="fhBody" rows="5" maxlength="2000" placeholder="가족에게 남길 이야기를 적어 보세요">' + esc(D.body) + '</textarea>' + att + tools + chips + '</div>'
       + (ck || sens ? '<div class="card fh-cks"><b style="font-size:14px">올리기 전에 확인해 주시길 바랍니다</b>' + ck + sens + '</div>' : '')
@@ -190,14 +190,14 @@
     var body = G.length ? G.map(function (g, gi) {
       return '<div class="card fh-pk" style="--c:' + SVC[g.svc][1] + '"><span class="fh-rh"><i>' + (g.pic ? '<img src="' + esc(g.pic) + '" alt="">' : ic(SVI[g.svc], 16)) + '</i><b>' + esc(g.name) + '</b><small>' + SVC[g.svc][0] + '</small></span>'
         + g.items.map(function (it, ii) { return '<button type="button" class="fh-pi" data-fh-take="' + gi + ':' + ii + '">' + (it.photo ? '<img src="' + esc(it.photo) + '" alt="">' : '') + '<span><b>' + esc(it.label) + '</b><small>' + esc(it.sub) + '</small></span><em>' + (it.photo ? '사진 넣기' : '넣기') + '</em></button>'; }).join('') + '</div>';
-    }).join('') : '<div class="card fh-empty">' + ic('note', 28) + '<b>불러올 기록이 아직 없습니다</b><span class="sub">반려동물 · 육아 · 부모님 화면에서 기록하면 이 기기에 요약이 남아 여기서 고를 수 있습니다.</span></div>';
+    }).join('') : '<div class="card fh-empty">' + ic('note', 28) + '<b>불러올 기록이 아직 없습니다</b><span class="sub">반려동물 · 육아 · 어르신 화면에서 기록하면 이 기기에 요약이 남아 여기서 고를 수 있습니다.</span></div>';
     w.innerHTML = '<div class="fh-in">' + top + '<div class="fh-body"><p class="fh-note">이 기기에 있는 내 기록의 이름 · 숫자 · 날짜만 글에 붙습니다. 진료 내용 · 증상 · 약 이름은 붙지 않으며, 원래 기록은 바뀌지 않습니다.</p>' + body + '</div></div>';
     FH._src = G;
   }
   function paintSens(w) {
     var top = topBar('건강 정보 나누기', '<button type="button" class="fh-x" data-fh-back2="1" aria-label="뒤로">‹</button>', '');
     w.innerHTML = '<div class="fh-in">' + top + '<div class="fh-body"><div class="card"><b style="font-size:15px">민감정보 처리 별도 동의(선택)</b>'
-      + '<table class="fh-tb"><tr><th>항목</th><td>가족 이야기에 올리는 아이 · 부모님의 건강 관련 기록(수유 · 잠 · 체온 · 혈압 · 병원 일정 등 숫자와 날짜), 의료비, 글 속 건강 이야기</td></tr>'
+      + '<table class="fh-tb"><tr><th>항목</th><td>가족 이야기에 올리는 아이 · 어르신의 건강 관련 기록(수유 · 잠 · 체온 · 혈압 · 병원 일정 등 숫자와 날짜), 의료비, 글 속 건강 이야기</td></tr>'
       + '<tr><th>목적</th><td>이 가족 이야기에 들어온 가족에게 보여 주기</td></tr><tr><th>보유 기간</th><td>글을 지우거나 가족 이야기가 지워지거나 탈퇴할 때까지</td></tr></table>'
       + '<span class="fh-note">동의하지 않아도 가족 이야기와 가록의 다른 기능은 그대로 쓰실 수 있으며, 건강 정보가 담긴 글만 올릴 수 없습니다. 「가족 이야기 설정」에서 언제든 철회할 수 있습니다.</span>'
       + '<label class="fh-ck"><input type="checkbox" id="fhSensCk"> 위 민감정보 처리에 동의합니다.</label>'
@@ -228,7 +228,7 @@
         + (L.length ? L.map(function (x) { return '<div class="fh-mem"><i>' + esc(ini(x.name)) + '</i><span><b>' + esc(x.name || '연결한 가족') + '</b></span><button type="button" class="on" data-fh-invite="' + esc(x.other_id) + '">초대</button></div>'; }).join('') : '<span class="sub">초대할 수 있는 연결된 가족이 없습니다.</span>')
         + '<button type="button" class="btn ghost" data-fam-inv="1">새 가족 연결하기(초대 링크)</button></div>'
         + '<div class="card"><b style="font-size:15px">가족 이야기 이름</b><div class="fh-crow"><input id="fhName" maxlength="30" value="' + esc(R.name) + '"><button type="button" class="btn ghost" data-fh-rename="1">바꾸기</button></div></div>' : '')
-      + '<div class="card"><b style="font-size:15px">건강 정보 나누기</b><span class="sub">' + (FH.sens ? '동의함 — 아이 · 부모님 기록과 건강 이야기를 올릴 수 있습니다.' : '동의하지 않음 — 건강 정보가 담긴 글은 올릴 수 없습니다.') + '</span>'
+      + '<div class="card"><b style="font-size:15px">건강 정보 나누기</b><span class="sub">' + (FH.sens ? '동의함 — 아이 · 어르신 기록과 건강 이야기를 올릴 수 있습니다.' : '동의하지 않음 — 건강 정보가 담긴 글은 올릴 수 없습니다.') + '</span>'
         + (FH.sens ? '<button type="button" class="btn ghost" data-fh-sensoff="1">동의 철회</button>' : '<button type="button" class="btn ghost" data-fh-sensgo="1">동의하기</button>') + '</div>'
       + '<div class="card"><b style="font-size:15px">' + (R.owner ? '가족 이야기 지우기' : '가족 이야기 나가기') + '</b><span class="sub">' + (R.owner ? '글 · 말풍선 · 사진이 모두 지워지며 되돌릴 수 없습니다.' : '나가면 이 가족 이야기의 글이 보이지 않습니다.') + '</span>'
         + (R.owner ? '' : '<label class="fh-ck"><input type="checkbox" id="fhPurge" checked> 내가 쓴 글 · 말풍선 · 사진도 함께 지우기</label>')
@@ -243,7 +243,7 @@
       + '<b style="font-size:15px">확인해 주시길 바랍니다</b>'
       + '<label class="fh-ck"><input type="checkbox" data-fh-c="1"> (필수) 가족 이야기에 남기는 글 · 말풍선 · 사진 · 불러온 기록은 가록 서버에 저장되며, 이 가족 이야기에 들어온 가족에게만 보입니다. 글을 지우거나 가족 이야기가 지워지거나 탈퇴할 때까지 보관합니다.</label>'
       + '<label class="fh-ck"><input type="checkbox" data-fh-c="1"> (필수) 다른 분이 나온 사진 · 정보는 그분(만 14세 미만 아동은 보호자)의 동의를 받은 경우에만 올리겠습니다. 내가 나온 글은 「가리기」로 가릴 수 있다는 것을 확인했습니다.</label>'
-      + '<label class="fh-ck"><input type="checkbox" id="fhSens1"> (선택) 민감정보 처리 별도 동의 — 아이 · 부모님의 건강 관련 기록과 건강 이야기를 이 가족 이야기 가족에게 보여 주기 위해 처리합니다. 동의하지 않아도 가족 이야기를 쓸 수 있으며, 건강 정보가 담긴 글만 올릴 수 없습니다.</label>'
+      + '<label class="fh-ck"><input type="checkbox" id="fhSens1"> (선택) 민감정보 처리 별도 동의 — 아이 · 어르신의 건강 관련 기록과 건강 이야기를 이 가족 이야기 가족에게 보여 주기 위해 처리합니다. 동의하지 않아도 가족 이야기를 쓸 수 있으며, 건강 정보가 담긴 글만 올릴 수 없습니다.</label>'
       + '<span class="fh-note">자세한 내용은 <a href="' + (Date.now() >= Date.parse('2026-12-16T00:00:00+09:00') ? '/policies/privacy.html#s3-5' : '/policies/upcoming/privacy-2026-12-16.html#s3-5') + '">개인정보 처리방침 3-5</a>에 있습니다. 동의하지 않아도 가록의 다른 기능은 그대로 쓰실 수 있습니다.</span>'
       + '<button type="button" class="btn" data-fh-ok="' + kind + '" data-fh-rid="' + esc(rid || '') + '" style="background:var(--u-acc,#A8432F);color:var(--u-on,#fff);border-color:transparent">' + (kind === 'new' ? '동의하고 만들기' : '동의하고 들어가기') + '</button></div></div></div>';
   }

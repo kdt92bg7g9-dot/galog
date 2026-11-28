@@ -1,6 +1,6 @@
 /* 케어센터 전용관(준비 중 · 2026-11-27 대표 지시)
    「기능은 만들어 두되 이용자에게는 접근 권한이 없다고 · 케어센터 등록은 팀에 메신저로 문의 · 최고관리자가 권한 설정」
-   - 케어센터는 아이 · 반려동물 · 부모님 가운데 하나 이상을 돌보는 전문 기관. 사람마다 · 종류마다 보기 · 등록 · 수정 권한(admin-care-centers.html).
+   - 케어센터는 아이 · 반려동물 · 어르신 가운데 하나 이상을 돌보는 전문 기관. 사람마다 · 종류마다 보기 · 등록 · 수정 권한(admin-care-centers.html).
    - 문지기: 서버 ds_care_me() — 권한이 없거나(대부분의 이용자) 아직 열지 않은 센터면 「준비 중 · 접근 권한 없음」과 문의 단추만 보입니다.
      준비 중인 동안 실제로 쓸 수 있는 사람은 권한을 받은 시험 계정뿐입니다(서버가 막음 — sql/1257).
    - 권한이 있으면: 돌봄 대상 목록 · 날짜별 기록(식사 · 활동 · 투약 · 건강 · 특이사항). 단추는 권한대로만 보입니다(서버도 다시 확인).
@@ -8,7 +8,7 @@
 (function () {
   'use strict';
   var KAKAO = 'https://open.kakao.com/o/gDLMkVXi', KAKAO_PW = '1118';
-  var KIND = { baby: ['아이', '#8C4A5E', 'baby'], pet: ['반려동물', '#3C5A73', 'paw'], parent: ['부모님', '#5E7A4C', 'heart'] };
+  var KIND = { baby: ['아이', '#8C4A5E', 'baby'], pet: ['반려동물', '#3C5A73', 'paw'], parent: ['어르신', '#5E7A4C', 'heart'] };
   var ORDER = ['pet', 'baby', 'parent'];
   var LOGK = { meal: ['식사', 'bowl'], play: ['활동', 'walk'], med: ['투약', 'pill'], health: ['건강', 'temp'], note: ['특이사항', 'note'] };
   var S = { sb: null, me: null, c: null, k: '', day: '', people: [], logs: [], ed: null };
@@ -23,7 +23,7 @@
 
   /* ---------- 준비 중 · 접근 권한 없음 ---------- */
   function gate() {
-    $('cc').innerHTML = '<section class="cc-hero"><span class="cc-badge">준비 중</span><h1>케어센터 전용관</h1><p>아이 · 반려동물 · 부모님을 돌보는 전문 케어센터가 보호자와 기록을 나누는 공간입니다.</p></section>'
+    $('cc').innerHTML = '<section class="cc-hero"><span class="cc-badge">준비 중</span><h1>케어센터 전용관</h1><p>아이 · 반려동물 · 어르신을 돌보는 전문 케어센터가 보호자와 기록을 나누는 공간입니다.</p></section>'
       + '<div class="cc-kinds">' + ORDER.map(function (k) { return '<span style="--c:' + KIND[k][1] + '"><i>' + icon(KIND[k][2], 22) + '</i><b>' + KIND[k][0] + '</b><small>전문 케어센터</small></span>'; }).join('') + '</div>'
       + '<div class="card cc-lock"><b>지금은 접근 권한이 없습니다</b><span class="sub">케어센터 등록은 가록 팀에 문의해 주시길 바랍니다. 확인 뒤 권한을 열어 드립니다.</span>'
       + '<div class="cc-two"><a class="btn cc-kakao" href="' + KAKAO + '" target="_blank" rel="noopener">카카오톡으로 문의</a><button type="button" class="btn ghost" data-cc-chat="1">가록 1:1 문의</button></div>'

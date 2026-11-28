@@ -1,7 +1,7 @@
-/* 「오늘」의 부모님 칸 · 우리 가족 카드(2026-11-27 대표 지시 「홈 기준으로 가족 공간 — 반려동물 · 아이 · 부모님 모두 함께」)
-   - 부모님 기록은 돌봄 「부모님」 화면(/senior/ — 저장소 senior/)에서 합니다(같은 날 대표 결정 「시니어 화면 하나로 · 이름은 부모님」).
+/* 「오늘」의 어르신 칸 · 우리 가족 카드(2026-11-27 대표 지시 「홈 기준으로 가족 공간 — 반려동물 · 아이 · 어르신 모두 함께」)
+   - 어르신 기록은 돌봄 「어르신」 화면(/senior/ — 저장소 senior/)에서 합니다(같은 날 대표 결정 「시니어 화면 하나로 · 이름은 어르신」).
      이 파일은 그 화면이 이 기기에 남긴 작은 요약(localStorage ds.senior.sum.<계정> — 이름 · 숫자만)을 읽어 「오늘」 돌봄 줄 · 가족 건강 수첩에 보여 줄 뿐, 기록을 저장하지 않습니다.
-   - 우리 가족 카드: 연결한 사람(ds_link_list)과 서로 함께 쓰는 것(반려동물 · 아이 · 부모님 · 살림), 초대 링크(ds_link_invite_create).
+   - 우리 가족 카드: 연결한 사람(ds_link_list)과 서로 함께 쓰는 것(반려동물 · 아이 · 어르신 · 살림), 초대 링크(ds_link_invite_create).
    - 사용자가 쓴 글자는 esc() 로 거릅니다. */
 (function () {
   if (window.DS_PARENT) return;
@@ -21,25 +21,25 @@
   function sb() { return (window.DS_FAMILY && DS_FAMILY.sb) || null; }
   function changed() { try { if (window.DS_FAMILY && typeof DS_FAMILY.onChange === 'function') DS_FAMILY.onChange(); } catch (e) {} }
 
-  /* ---------- 부모님 화면이 남긴 요약 읽기 ---------- */
+  /* ---------- 어르신 화면이 남긴 요약 읽기 ---------- */
   function list() { try { var o = JSON.parse(localStorage.getItem('ds.senior.sum.' + (uid() || 'guest')) || 'null'); return o && Array.isArray(o.ppl) ? o.ppl.filter(function (p) { return p && p.id; }) : []; } catch (e) { return []; } }
   function upcoming() {
     var T = today(), out = [];
-    list().forEach(function (p) { (p.next || []).forEach(function (n) { if (n && n.d >= T) out.push({ src: 'parent', id: n.id || n.d, pid: p.id, who: p.name || '부모님', k: 'visit', t: n.t || '병원 일정', d: n.d, e: '' }); }); });
+    list().forEach(function (p) { (p.next || []).forEach(function (n) { if (n && n.d >= T) out.push({ src: 'parent', id: n.id || n.d, pid: p.id, who: p.name || '어르신', k: 'visit', t: n.t || '병원 일정', d: n.d, e: '' }); }); });
     return out;
   }
   function tilesForStrip() {
     var T = today();
     return list().map(function (p) { var v = p.visit ? diff(p.visit, T) : null, line = (v == null ? '방문 기록 없음' : v === 0 ? '오늘 방문' : '방문 ' + v + '일 전') + (p.bp ? ' · 혈압 ' + p.bp : '');
-      return '<button type="button" class="fam-sc" data-href="/senior/?p=' + encodeURIComponent(p.id) + '" style="--c:' + COL + '"><span class="av">' + icon('heart', 20) + '</span><span class="tx"><b>' + esc(p.name || '부모님') + '</b><small>' + esc(line) + '</small></span></button>'; }).join('');
+      return '<button type="button" class="fam-sc" data-href="/senior/?p=' + encodeURIComponent(p.id) + '" style="--c:' + COL + '"><span class="av">' + icon('heart', 20) + '</span><span class="tx"><b>' + esc(p.name || '어르신') + '</b><small>' + esc(line) + '</small></span></button>'; }).join('');
   }
-  /* 돌볼 가족 추가: 반려동물 · 아이 · 부모님 고르기 */
+  /* 돌볼 가족 추가: 반려동물 · 아이 · 어르신 고르기 */
   function whoChoose() {
     var u = ui(); if (!u) return;
     u.sheet('누구를 돌보시나요?', '<div class="pr-who">'
       + '<button type="button" data-href="/pet/" style="--c:#3C5A73"><span class="ic">' + icon('paw', 22) + '</span><b>반려동물</b><small>밥 · 산책 · 건강</small></button>'
       + '<button type="button" data-href="/baby/" style="--c:#8C4A5E"><span class="ic">' + icon('baby', 22) + '</span><b>아이</b><small>임신 · 영유아 기록</small></button>'
-      + '<button type="button" data-href="/senior/" style="--c:' + COL + '"><span class="ic">' + icon('heart', 22) + '</span><b>부모님</b><small>복약 · 혈압 · 방문</small></button></div>');
+      + '<button type="button" data-href="/senior/" style="--c:' + COL + '"><span class="ic">' + icon('heart', 22) + '</span><b>어르신</b><small>복약 · 혈압 · 방문</small></button></div>');
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-fam-inv],[data-fam-who]'); if (!b) return;
@@ -50,13 +50,13 @@
 
   /* ---------- 우리 가족(연결한 사람 · 함께 쓰는 것) ---------- */
   var FAM = { L: null, at: 0, busy: false };
-  var SVN = [['pet', '반려동물', '#3C5A73'], ['baby', '아이', '#8C4A5E'], ['parent', '부모님', COL], ['asset', '살림', '#A8432F']];
+  var SVN = [['pet', '반려동물', '#3C5A73'], ['baby', '아이', '#8C4A5E'], ['parent', '어르신', COL], ['asset', '살림', '#A8432F']];
   function familyCard() {
     var L = FAM.L, ok = L ? L.filter(function (x) { return x.status === 'accepted'; }) : [], wait = L ? L.filter(function (x) { return x.status === 'pending' && !x.mine; }).length : 0;
     if (!L || Date.now() - FAM.at > 60000) setTimeout(famLoad, 0);
     var body;
     if (!L) body = '<span class="sub">불러오는 중입니다</span>';
-    else if (!ok.length) body = '<span class="sub">가족을 초대하면 반려동물 · 아이 · 부모님 기록을 함께 볼 수 있습니다.</span>';
+    else if (!ok.length) body = '<span class="sub">가족을 초대하면 반려동물 · 아이 · 어르신 기록을 함께 볼 수 있습니다.</span>';
     else body = '<div class="fam-ppl">' + ok.slice(0, 8).map(function (x) {
       var on = SVN.filter(function (v) { return (x.my || {})[v[0]] || (x.their || {})[v[0]]; });
       return '<a class="fam-pp" href="/account.html#share"><span class="av">' + esc(((/[가-힣A-Za-z0-9]/.exec(String(x.name || '').replace(/^\(예시\)\s*/, '')) || ['가'])[0])) + '</span><span class="tx"><b>' + esc(x.name || '연결한 사람') + '</b><span class="ch">' + (on.length ? on.map(function (v) { return '<i style="--c:' + v[2] + '">' + v[1] + '</i>'; }).join('') : '<small>함께 쓰는 기록 없음</small>') + '</span></span><span class="go" aria-hidden="true">›</span></a>'; }).join('') + '</div>';

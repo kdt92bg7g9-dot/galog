@@ -9,6 +9,7 @@ import sys, re, json, pathlib, os
 from playwright.sync_api import sync_playwright
 HERE = pathlib.Path(__file__).resolve().parent; ROOT = HERE.parents[1]
 MOCK = (HERE / 'mock-crud.js').read_text()
+SRC = pathlib.Path(__file__).read_text()
 CHROME = os.environ.get('CHROME', '/usr/bin/google-chrome')
 CT = {'.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.webmanifest': 'application/json', '.woff2': 'font/woff2'}
 IGN = ('ResizeObserver', 'Failed to fetch', 'NetworkError', 'Load failed', 'net::', 'favicon')
@@ -1290,7 +1291,7 @@ def parent(pg):
     glw(pg, 'health')
     ok(S, '건강 수첩에 부모님 병원 일정', pg.evaluate("() => /예시. 어머니 · .예시. 동네 내과/.test((document.getElementById('fam-health') || {}).innerText || '')"))
     pg.evaluate("() => document.querySelector('.fam-prof [data-fam-who]').click()"); pg.wait_for_timeout(300)
-    ok(S, '「추가」 → 반려동물 · 아이 · 부모님 고르기', pg.evaluate("() => [].map.call(document.querySelectorAll('#fam-sh .pr-who b'), function (b) { return b.textContent; }).join(',') === '반려동물,아이,부모님'"))
+    ok(S, '「추가」 → 반려동물 · 아이 · 어르신 고르기', pg.evaluate("() => [].map.call(document.querySelectorAll('#fam-sh .pr-who b'), function (b) { return b.textContent; }).join(',') === '반려동물,아이,어르신'"))
     pg.goto('https://galog.kr/ledger/?go=parent', wait_until='commit'); pg.wait_for_timeout(3000)
     ok(S, '?go=parent → 부모님 화면', '/senior/' in pg.url, pg.url)
 
@@ -1713,7 +1714,93 @@ def who(pg):
     pg.evaluate("() => { localStorage.removeItem('ds.early.v1'); window.DS_EARLY = { on: () => false, check: () => Promise.resolve(false) }; var b = document.createElement('button'); b.setAttribute('data-form', 'book:expense'); document.body.appendChild(b); b.click(); b.remove(); }"); pg.wait_for_timeout(600)
     ok(S, '12월 16일 전 일반 회원에게는 안 보임', pg.evaluate("() => { var past = Date.now() >= Date.parse('2026-12-16T00:00:00+09:00'); var has = !!document.getElementById('fWhoBox'); return past ? has : !has && DS_WHO.costCard('home') === '' && DS_WHO.salimHidden() === false; }"))
 
-RUN = {'notes': notes, 'who': who, 'qacard': qacard, 'lastval': lastval, 'voice': voice, 'shots': shots, 'conds': conds, 'famhall': famhall, 'stores': stores, 'langfl': langfl, 'homeprof': homeprof, 'pickbar': pickbar, 'ledger': ledger, 'senior': senior, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'ledger_thing': ledger_thing, 'ledger_recall': ledger_recall, 'care_next': care_next, 'baby_last': baby_last, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'pet_gpsask': pet_gpsask, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget, 'family': family, 'baby_std': baby_std, 'care_first': care_first, 'care_pick': care_pick, 'parent': parent, 'parent_sync': parent_sync, 'care_center': care_center, 'livebar': livebar}
+# ---------- 새 틀(galog-shell.js, 2026-11-28 최종 반영): 하단바 · 「오늘」 대상 칸 · 가운데 + · 기록 · 일정 · 가족 · 대상 화면 ----------
+GS_SEED_BS = None
+def gs_seed(pg):
+    global GS_SEED_BS
+    if GS_SEED_BS is None:
+        i = SRC.index('def shots(pg):'); j = SRC.index('def voice(pg):'); evs = re.findall(r'pg\.evaluate\("""(.*?)"""\)', SRC[i:j], re.S)
+        GS_SEED_BS = 'async () => { await (' + evs[0].strip() + ')(); await (' + evs[1].strip() + ')(); }'
+    pg.goto('https://galog.kr/baby/', wait_until='commit'); pg.wait_for_timeout(800); pg.evaluate(GS_SEED_BS)
+    for u, w in (('/pet/?preview=1', 5000), ('/baby/', 3500), ('/senior/', 3500)):
+        pg.goto('https://galog.kr' + u, wait_until='commit'); pg.wait_for_timeout(w)
+def gs_main(pg):  # noqa
+    S = 'gs'
+    gs_seed(pg)
+    ok(S, '대상 화면 머리줄(‹ 오늘 · 이름 · 수정)', pg.evaluate("() => !!document.querySelector('#gs-top .gs-back') && !!document.querySelector('#gs-top [data-gs-ttab=set]')"))
+    ok(S, '대상 화면 큰 단추 4', pg.evaluate("() => document.querySelectorAll('#gs-list .gs-four > button').length === 4"))
+    ok(S, '대상 화면 기록 목록', pg.evaluate("() => document.querySelectorAll('#gs-list .gs-li').length > 0"))
+    ok(S, '하단바 다섯 칸', pg.evaluate("() => document.querySelectorAll('#gs-bar > a, #gs-bar > button').length === 5"))
+    ok(S, '예전 탭 줄 숨김', pg.evaluate("() => { var t = document.querySelector('nav#tabs'); return !t || getComputedStyle(t).display === 'none'; }"))
+    pg.evaluate("() => document.querySelector('[data-gs-ttab=report]').click()"); pg.wait_for_timeout(900)
+    ok(S, '통계로 가면 머리줄은 ‹ 이름', pg.evaluate("() => !!document.querySelector('#gs-top [data-gs-thome]') && !document.getElementById('gs-list')"))
+    pg.evaluate("() => document.querySelector('[data-gs-thome]').click()"); pg.wait_for_timeout(900)
+    ok(S, '‹ 누르면 대상 첫 화면', pg.evaluate("() => !!document.getElementById('gs-list')"))
+    pg.evaluate("() => document.querySelector('[data-gs-plus]').click()"); pg.wait_for_timeout(500)
+    ok(S, '대상 화면 + → 한 줄 기록 창 바로', pg.evaluate("() => document.getElementById('gs-sh').classList.contains('on') && !!document.querySelector('#gs-sh #ds-qa-in')"))
+    pg.evaluate("() => document.querySelector('#gs-sh [data-gs-close]').click()"); pg.wait_for_timeout(400)
+    ok(S, '창 닫으면 한 줄 기록 칸 제자리', pg.evaluate("() => !document.querySelector('#gs-sh #ds-qa-in') && !!document.getElementById('ds-qa-in')"))
+    # 오늘
+    pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(5000); clean(pg)
+    ok(S, '「오늘」 대상 칸 3', pg.evaluate("() => document.querySelectorAll('.gs-blk').length === 3"))
+    ok(S, '로딩 스켈레톤 걷힘', pg.evaluate("() => !document.documentElement.classList.contains('gs-wait')"))
+    pg.evaluate("() => document.querySelector('[data-gs-mode=grid]').click()"); pg.wait_for_timeout(400)
+    ok(S, '격자로 바꾸기', pg.evaluate("() => document.querySelectorAll('.gs-card').length === 3"))
+    pg.evaluate("() => document.querySelector('[data-gs-mode=open]').click()"); pg.wait_for_timeout(400)
+    ok(S, '펼침으로 돌아오기', pg.evaluate("() => document.querySelectorAll('.gs-blk').length === 3 && localStorage.getItem('ds.gs.mode') === 'open'"))
+    pg.evaluate("() => document.querySelector('[data-gs-open]:not([aria-expanded=true])').click()"); pg.wait_for_timeout(400)
+    ok(S, '접힌 칸 펼치기', pg.evaluate("() => document.querySelectorAll('.gs-blk .gs-tiles').length >= 2"))
+    pg.evaluate("() => document.querySelector('[data-gs-plus]').click()"); pg.wait_for_timeout(400)
+    ok(S, '「오늘」 + → 두 갈래', pg.evaluate("() => document.getElementById('gs-two').classList.contains('on')"))
+    pg.evaluate("() => document.querySelector('[data-gs-pick]').click()"); pg.wait_for_timeout(400)
+    ok(S, '골라서 기록 → 대상 목록', pg.evaluate("() => document.querySelectorAll('#gs-sh [data-gs-tgt]').length === 3"))
+    pg.evaluate("() => document.querySelector('#gs-sh [data-gs-tgt]').click()"); pg.wait_for_timeout(300)
+    ok(S, '대상 고르면 종류 단추', pg.evaluate("() => document.querySelectorAll('#gs-tfour .gs-four > button').length >= 1"))
+    pg.evaluate("() => document.querySelector('[data-gs-close]').click()"); pg.wait_for_timeout(300)
+    # 숫자 칸 → 그 기록 창(어르신 혈압)
+    for _ in range(3):
+        pg.evaluate("() => { var o = document.querySelector('[data-gs-open][aria-expanded=false]'); if (o) o.click(); }"); pg.wait_for_timeout(300)
+    ok(S, '어르신 칸 혈압 숫자 칸', pg.evaluate("() => [].some.call(document.querySelectorAll('.gs-tile'), function (x) { return /혈압/.test(x.textContent) && x.hasAttribute('data-gs-go'); })"))
+    pg.evaluate("() => { var b = [].filter.call(document.querySelectorAll('.gs-tile'), function (x) { return /혈압/.test(x.textContent) && x.hasAttribute('data-gs-go'); })[0]; if (b) b.click(); }"); pg.wait_for_timeout(4500)
+    ok(S, '숫자 칸 → 대상 화면에서 그 기록 창', pg.evaluate("() => /\\/senior\\//.test(location.pathname) && !!document.querySelector('#sheetWrap:not([hidden])')"))
+    pg.evaluate("() => { var x = document.querySelector('#sheetWrap [data-close], #sheetWrap .x, #sheet [data-close]'); if (x) x.click(); }"); pg.wait_for_timeout(2500)
+    ok(S, '창 닫으면 「오늘」로', pg.evaluate("() => /\\/ledger\\//.test(location.pathname)"))
+    # 기록 탭
+    pg.goto('https://galog.kr/ledger/#rec', wait_until='commit'); pg.wait_for_timeout(5000); clean(pg)
+    ok(S, '기록 탭 목록', pg.evaluate("() => document.querySelectorAll('#gs-view .gs-li').length > 0"))
+    pg.evaluate("() => document.querySelector('[data-gs-rseg=stat]').click()"); pg.wait_for_timeout(400)
+    ok(S, '기록 탭 통계', pg.evaluate("() => /최근 7일/.test(document.getElementById('gs-view').textContent)"))
+    pg.evaluate("() => document.querySelector('[data-gs-rseg=money]').click()"); pg.wait_for_timeout(1500)
+    ok(S, '기록 탭 돈 = 살림 기록', pg.evaluate("() => !!document.getElementById('gs-mtop') && getComputedStyle(document.getElementById('view')).display !== 'none'"))
+    pg.evaluate("() => document.querySelector('[data-gs-lv=give]').click()"); pg.wait_for_timeout(1200)
+    ok(S, '주고받은 돈 화면', pg.evaluate("() => /주고받은 돈/.test(document.getElementById('view').textContent)"))
+    # 일정 · 가족 · 대상 관리
+    pg.evaluate("() => { location.hash = '#cal'; }"); pg.wait_for_timeout(1500)
+    ok(S, '일정 = 캘린더 + 다가오는 일', pg.evaluate("() => DS_LEDGER.view() === 'cal' && !!document.getElementById('gs-up')"))
+    pg.evaluate("() => { location.hash = '#fam'; }"); pg.wait_for_timeout(900)
+    ok(S, '가족 탭', pg.evaluate("() => /함께 쓰기/.test(document.getElementById('gs-view').textContent)"))
+    pg.evaluate("() => { location.hash = '#manage-targets'; }"); pg.wait_for_timeout(900)
+    pg.evaluate("() => document.querySelector('[data-gs-arch]').click()"); pg.wait_for_timeout(400)
+    pg.evaluate("() => document.querySelector('[data-gs-archok]').click()"); pg.wait_for_timeout(600)
+    ok(S, '보관 → 보관함에', pg.evaluate("() => !!document.querySelector('[data-gs-unarch]')"))
+    pg.evaluate("() => { location.hash = ''; }"); pg.wait_for_timeout(900)
+    ok(S, '보관한 대상은 「오늘」에서 빠짐', pg.evaluate("() => document.querySelectorAll('.gs-blk').length === 2"))
+    pg.evaluate("() => { location.hash = '#manage-targets'; }"); pg.wait_for_timeout(900)
+    pg.evaluate("() => document.querySelector('[data-gs-unarch]').click()"); pg.wait_for_timeout(600)
+    ok(S, '다시 꺼내기', pg.evaluate("() => !document.querySelector('[data-gs-unarch]')"))
+def gs_first(pg):
+    S = 'gs_first'
+    pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(5000); clean(pg)
+    ok(S, '대상 0명 → 누구를 돌보시나요?', pg.evaluate("() => document.querySelectorAll('[data-gs-fsel]').length === 4"))
+    pg.evaluate("() => { document.querySelector('[data-gs-fsel=senior]').click(); }"); pg.wait_for_timeout(300)
+    pg.evaluate("() => { document.querySelector('[data-gs-fsel=pet]').click(); }"); pg.wait_for_timeout(300)
+    ok(S, '여러 명 고르기', pg.evaluate("() => (JSON.parse(localStorage.getItem('ds.gs.onbsel')) || []).length === 2"))
+    pg.evaluate("() => document.querySelector('[data-gs-fgo]').click()"); pg.wait_for_timeout(4000)
+    ok(S, '다음 → 첫 대상 등록 화면', pg.evaluate("() => /\\/senior\\//.test(location.pathname)"))
+
+RUN = {'gs_main': gs_main, 'gs_first': gs_first, 'notes': notes, 'who': who, 'qacard': qacard, 'lastval': lastval, 'voice': voice, 'shots': shots, 'conds': conds, 'famhall': famhall, 'stores': stores, 'langfl': langfl, 'homeprof': homeprof, 'pickbar': pickbar, 'ledger': ledger, 'senior': senior, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'ledger_thing': ledger_thing, 'ledger_recall': ledger_recall, 'care_next': care_next, 'baby_last': baby_last, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'pet_gpsask': pet_gpsask, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget, 'family': family, 'baby_std': baby_std, 'care_first': care_first, 'care_pick': care_pick, 'parent': parent, 'parent_sync': parent_sync, 'care_center': care_center, 'livebar': livebar}
+
+GS_OFF = "\ntry { localStorage.setItem('ds.gs.off', '1'); } catch (e) {}"   # 예전 단계는 새 틀(galog-shell.js)을 끄고 기능 · 저장만 봄 — 새 틀은 gs_* 단계가 봄
 FX_INIT = "\ntry { localStorage.setItem('ds.fx.v1', JSON.stringify({ cur: 'CHF', skip: 1 })); localStorage.setItem('ds.fx.rates.v1', JSON.stringify({ krw: { CHF: 1600 }, date: '2026-11-24', at: Date.now() })); } catch (e) {}"
 if __name__ == '__main__':
     which = sys.argv[1:] or list(RUN)
@@ -1722,7 +1809,7 @@ if __name__ == '__main__':
         b = p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
         for svc in which:
             print(svc, flush=True)
-            c = b.new_context(viewport={'width': 390, 'height': 844}, locale='ko-KR', service_workers='block'); c.add_init_script(("try { if (!localStorage.getItem('ds.fx.v1')) localStorage.setItem('ds.fx.v1', JSON.stringify({ chosen: 0 })); } catch (e) {}\n" if svc == 'ledger_fxask' else '') + INIT + (FX_INIT if svc == 'ledger_fx' else '') + ('\ntry { localStorage.setItem("pet.v1.u-demo", ' + json.dumps(json.dumps(PET_SEED, ensure_ascii=False)) + '); } catch (e) {}' if svc in ('pet_live', 'links', 'widget', 'pet_checkup', 'pet_medx', 'pet_train', 'pet_trash', 'pet_vaxlist', 'pet_gpsask', 'care_next') else '') + (WIDGET_INIT if svc == 'widget' else '')); c.route('**/*', handler)
+            c = b.new_context(viewport={'width': 390, 'height': 844}, locale='ko-KR', service_workers='block'); c.add_init_script(("try { if (!localStorage.getItem('ds.fx.v1')) localStorage.setItem('ds.fx.v1', JSON.stringify({ chosen: 0 })); } catch (e) {}\n" if svc == 'ledger_fxask' else '') + INIT + ('' if svc.startswith('gs') else GS_OFF) + (FX_INIT if svc == 'ledger_fx' else '') + ('\ntry { localStorage.setItem("pet.v1.u-demo", ' + json.dumps(json.dumps(PET_SEED, ensure_ascii=False)) + '); } catch (e) {}' if svc in ('pet_live', 'links', 'widget', 'pet_checkup', 'pet_medx', 'pet_train', 'pet_trash', 'pet_vaxlist', 'pet_gpsask', 'care_next') else '') + (WIDGET_INIT if svc == 'widget' else '')); c.route('**/*', handler)
             pg = c.new_page(); errs = []
             pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
             try: RUN[svc](pg)
