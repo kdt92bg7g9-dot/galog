@@ -20,7 +20,7 @@
     return '';
   }
   function icon(k, s) { return window.GR ? GR.icon(k, s || 18) : ''; }
-  var C = { baby: ['#8C4A5E', 'baby'], pet: ['#3C5A73', 'paw'], parent: ['#5E7A4C', 'heart'], adult: ['#A8432F', 'heart'] };
+  var C = { baby: ['#8C4A5E', 'baby'], pet: ['#3C5A73', 'paw'], parent: ['#5E7A4C', 'heart'], adult: ['#A8432F', 'heart'], ledger: ['#A8432F', 'card'] };
   var KIND = { check: '건강검진', vax: '예방접종', visit: '병원 진료', etc: '건강 일정' };
 
   /* ---------- 조부모 보기 모드 ---------- */
@@ -69,11 +69,14 @@
       + '<span class="dd' + (hot ? ' hot' : '') + '">' + esc(dd) + '</span></button>';
   }
   /* 「오늘」 위젯 칸(2026-11-28): 건수 · 가장 가까운 일정 하나 */
-  function healthSum() { var L = items(false); return { n: L.length, first: L[0] ? { t: L[0].who + ' · ' + L[0].t, dd: ddText(L[0]) } : null }; }
+  /* 「오늘」에서 고른 가족(2026-11-28 대표 「프로필별 정보를 줘야지」): 위젯이 그 가족의 것만 보이도록 지금 고른 사람을 알려 줌 */
+  function who() { try { var M = members(); if (!M.length) return null; var k0 = localStorage.getItem('ds.today.who') || ''; var m = M.filter(function (x) { return x.key === k0; })[0] || M[0]; if (m.svc === 'ledger') return null; var i = m.key.indexOf(':'); return { key: m.key, svc: m.svc, id: m.key.slice(i + 1), name: m.name }; } catch (e) { return null; } }
+  function mine(x, w) { if (!w || x.src === 'adult') return true; return w.svc === 'parent' ? (x.src === 'parent' && String(x.pid) === String(w.id)) : (x.src === w.svc && String(x.id) === String(w.id)); }
+  function healthSum(w) { var L = items(false).filter(function (x) { return mine(x, w); }); return { n: L.length, first: L[0] ? { t: L[0].who + ' · ' + L[0].t, dd: ddText(L[0]) } : null }; }
   /* 홈의 「가족 건강 수첩」 카드 */
-  function healthCard() {
+  function healthCard(w) {
     css();
-    var L = items(false), show = L.slice(0, 5), n = { baby: 0, pet: 0, parent: 0, adult: 0 };
+    var L = items(false).filter(function (x) { return mine(x, w); }), show = L.slice(0, 5), n = { baby: 0, pet: 0, parent: 0, adult: 0 };
     L.forEach(function (x) { n[x.src]++; });
     var who = [['baby', '아이'], ['parent', '부모님'], ['pet', '반려동물'], ['adult', '어른']].filter(function (w) { return (w[0] !== 'parent' && w[0] !== 'adult') || n[w[0]]; }).map(function (w) { return '<span style="--c:' + C[w[0]][0] + '"><i></i>' + w[1] + ' ' + n[w[0]] + '</span>'; }).join('');
     return '<div class="card fam-card" id="fam-health" data-ds-new="2026-11-27"><div class="row"><b style="font-size:15px">가족 건강 수첩</b></div>'
@@ -113,19 +116,52 @@
         href: svc === 'baby' ? '/baby/?kid=' + encodeURIComponent(id) : '/pet/?pet=' + encodeURIComponent(id) }); }); });
     try { if (window.DS_PARENT) DS_PARENT.list().forEach(function (p) { L.push({ key: 'parent:' + p.id, svc: 'parent', name: p.name || '부모님', pic: '', kind: '부모님',
       line: p.bp ? '최근 혈압 ' + p.bp : p.wk ? '최근 7일 기록 ' + p.wk + '건' : '복약 · 병원 일정 · 건강 수치', href: '/senior/?p=' + encodeURIComponent(p.id) }); }); } catch (e) {}
+    /* 살림의 나 · 가족(2026-11-28 대표 「동그라미 친 모듈에 살림의 가족과 나를 넣어 줘」): 살림 화면이 이 기기에 남긴 공간 목록(ds.salim.sp — 이름 · 이번 달 지출만)을 읽음 */
+    try { var SS = JSON.parse(localStorage.getItem('ds.salim.sp') || 'null'); if (SS && Array.isArray(SS.list)) SS.list.forEach(function (x) { if (!x || !x.id || (x.kind !== 'me' && x.kind !== 'fam')) return;
+      L.push({ key: 'ledger:' + x.id, svc: 'ledger', name: x.name || (x.kind === 'me' ? '나' : '가족'), pic: '', kind: x.kind === 'me' ? '살림 · 나' : (x.club ? '살림 · 모임' : '살림 · 가족'),
+        line: x.line || '', href: '/ledger/?sp=' + encodeURIComponent(x.id) }); }); } catch (eS) {}
     return L;
+  }
+  /* 모든 화면 맨 위의 프로필 모듈 하나(2026-11-28 대표 「동그라미 친 모듈 하나만 쓸 거야」): 「오늘」 · 반려동물 · 육아 · 부모님 · 살림이 같은 칸 · 같은 고르기 줄을 씀.
+     o.cur 지금 사람 키, o.edit 오른쪽 단추, o.same(m) → 같은 화면 안에서 바꿀 때의 단추 속성(없으면 그 사람 화면으로 이동), o.fallback 목록에 없을 때 보일 사람 */
+  function topCard(o) {
+    css(); o = o || {};
+    var M = members(); (o.local || []).forEach(function (f) { if (!f || !f.key) return; var i = -1; M.forEach(function (m, j) { if (m.key === f.key) i = j; }); if (i < 0) M.push(f); else M[i] = Object.assign({}, M[i], f, { pic: f.pic || M[i].pic, line: M[i].line || f.line }); });
+    if (o.fallback && !M.some(function (m) { return m.key === o.fallback.key; })) M.push(o.fallback);   /* o.local: 그 화면이 아는 같은 서비스 대상(요약이 아직 없어도 보이게) */
+    if (!M.length || !window.DS_PICKBAR || !DS_PICKBAR.card) return '';
+    var cur = M.filter(function (m) { return m.key === o.cur; })[0] || M[0], c = C[cur.svc] || C.pet;
+    var bar = '<div class="spmode" role="group" aria-label="가족 고르기">' + DS_PICKBAR.html({ items: M.map(function (m) { var sa = o.same ? o.same(m) : null;
+        var lb = m.svc === 'parent' ? '부모님' : m.svc === 'ledger' ? '살림' : m.svc === 'pet' && m.kind !== '반려동물' ? m.kind : '';   /* 종류 이름 — 모르면 비움(2026-11-27 대표) */
+        return { label: m.name, on: m.key === cur.key, color: (C[m.svc] || C.pet)[0], attrs: sa || (m.key === cur.key ? 'data-fam-noop="1"' : 'data-fam-nav="' + esc(m.href) + '"'), extra: lb ? '<small class="gpb-lab">' + esc(lb) + '</small>' : '' }; }),
+      add: { attrs: window.DS_PARENT ? 'data-fam-who="1"' : 'data-fam-nav="/care/"', aria: '돌볼 가족 추가' } }) + '</div>';
+    return '<div class="fam-prof" data-no-fold="1">' + DS_PICKBAR.card({ avBtn: { attrs: 'data-fam-photo="' + esc(cur.key) + '"', aria: cur.name + ' 사진 보기 · 바꾸기' }, color: c[0], av: o.av || (cur.pic ? '<img src="' + esc(cur.pic) + '" alt="">' : icon(c[1], 28)), name: cur.name, sub: o.sub || (cur.kind + (cur.line ? ' · ' + cur.line : '')),
+      edit: o.edit || { attrs: 'data-fam-nav="' + esc(cur.href) + '"', aria: cur.name + ' 화면 열기', label: '열기' }, bar: bar }) + '</div>';
+  }
+  /* 프로필 사진(2026-11-28 대표 「사진 누르면 사진 보기 · 사진 편집 · 사진 삭제」): 그림을 누르면 창. 바꾸기 · 지우기는 그 사람의 화면이 맡김(DS_FAMILY.photo[서비스]) — 다른 화면에서는 그 화면으로 보냄.
+     사진은 기기에서 줄여(긴 변 620) 각 화면이 원래 저장하던 곳에 그대로 저장합니다(반려동물: 계정 기록, 육아: 이 기기). */
+  var PHK = null, PHDEL = 0;
+  function shrink(file, cb) { var r = new FileReader(); r.onload = function () { var im = new Image(); im.onload = function () { var mx = 620, sc = Math.min(1, mx / Math.max(im.width, im.height)), cv = document.createElement('canvas'); cv.width = Math.round(im.width * sc); cv.height = Math.round(im.height * sc); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); cb(cv.toDataURL('image/jpeg', 0.72)); }; im.onerror = function () { toast('사진을 읽지 못했습니다'); }; im.src = r.result; }; r.readAsDataURL(file); }
+  function photoSheet(key) {
+    var M = members(), m = M.filter(function (x) { return x.key === key; })[0]; if (!m) return;
+    var H = (DS_FAMILY.photo || {})[m.svc], own = H && H.can && H.can(key);
+    if (H && H.pic) { try { m = Object.assign({}, m, { pic: H.pic(key) || '' }); } catch (eP) {} }
+    PHK = key; PHDEL = 0;
+    sheet(m.name + ' 사진', (m.pic ? '<img src="' + esc(m.pic) + '" alt="' + esc(m.name) + ' 사진" style="display:block;width:100%;max-height:52vh;object-fit:contain;border-radius:18px;background:var(--u-bg)">' : '<p class="note" style="text-align:center;padding:18px 0">아직 사진이 없습니다.</p>')
+      + (own ? '<div class="two"><label class="btn ghost" style="display:flex;align-items:center;justify-content:center;cursor:pointer">' + (m.pic ? '사진 바꾸기' : '사진 추가') + '<input type="file" accept="image/*" data-fam-phin="1" hidden></label>'
+        + (m.pic ? '<button type="button" class="btn ghost del" data-fam-phdel="1">사진 삭제</button>' : '<button type="button" class="btn ghost" data-fam-x="1">닫기</button>') + '</div><p class="note">' + (m.svc === 'baby' ? '사진은 이 기기에만 저장됩니다.' : '사진은 기기에서 줄여 프로필에 저장됩니다.') + '</p>'
+        : (H === undefined && m.href ? '<button type="button" class="btn ghost" data-fam-go="' + esc(m.href) + '">' + esc(m.name) + ' 화면에서 바꾸기</button>' : '')));
   }
   function profileCard(M) {
     var k0 = ''; try { k0 = localStorage.getItem('ds.today.who') || ''; } catch (e) {}
     var cur = M.filter(function (m) { return m.key === k0; })[0] || M[0], c = C[cur.svc] || C.pet;
     var bar = '<div class="spmode" role="group" aria-label="돌볼 가족 고르기">' + DS_PICKBAR.html({ items: M.map(function (m) { return { label: m.name, on: m.key === cur.key, color: (C[m.svc] || C.pet)[0], attrs: 'data-fam-pick="' + esc(m.key) + '"' }; }),
       add: { attrs: window.DS_PARENT ? 'data-fam-who="1"' : 'data-href="/care/"', aria: '돌볼 가족 추가' } }) + '</div>';
-    return '<div class="fam-prof" data-no-fold="1">' + DS_PICKBAR.card({ color: c[0], av: cur.pic ? '<img src="' + esc(cur.pic) + '" alt="">' : icon(c[1], 28), name: cur.name, sub: cur.kind + ' · ' + cur.line,
+    return '<div class="fam-prof" data-no-fold="1">' + DS_PICKBAR.card({ avBtn: { attrs: 'data-fam-photo="' + esc(cur.key) + '"', aria: cur.name + ' 사진 보기 · 바꾸기' }, color: c[0], av: cur.pic ? '<img src="' + esc(cur.pic) + '" alt="">' : icon(c[1], 28), name: cur.name, sub: cur.kind + ' · ' + cur.line,
       edit: { attrs: 'data-href="' + esc(cur.href) + '"', aria: cur.name + ' 화면 열기', label: '열기' }, bar: bar }) + '</div>';
   }
   function careStrip() {
     css();
-    try { if (window.DS_PICKBAR && DS_PICKBAR.card) { var M0 = members(); if (M0.length) return profileCard(M0); } } catch (eP) {}
+    try { if (window.DS_PICKBAR && DS_PICKBAR.card) { var M0 = members(); if (M0.some(function (m) { return m.svc !== 'ledger'; })) return profileCard(M0); } } catch (eP) {}   /* 살림만 있으면 돌볼 가족 추가 안내 */
     var o = cross(), T = today(), L = [];
     ['baby', 'pet'].forEach(function (svc) { var m = o[svc] || {}; Object.keys(m).forEach(function (id) { var r = m[id]; if (!r || !r.at || Date.now() - r.at > 30 * DAY) return; L.push({ svc: svc, id: id, r: r }); }); });
     var PT = ''; try { PT = window.DS_PARENT ? DS_PARENT.stripTiles() : ''; } catch (e) { PT = ''; }
@@ -199,6 +235,9 @@
   function redraw() { try { if (typeof DS_FAMILY.onChange === 'function') DS_FAMILY.onChange(); } catch (e) {} }
 
   document.addEventListener('click', function (e) {
+    var ph = e.target.closest && e.target.closest('[data-fam-photo]'); if (ph) { e.preventDefault(); e.stopPropagation(); return photoSheet(ph.getAttribute('data-fam-photo')); }
+    var pd = e.target.closest && e.target.closest('[data-fam-phdel]'); if (pd && PHK) { e.stopPropagation(); if (!PHDEL) { PHDEL = 1; pd.textContent = '한 번 더 누르면 삭제'; return; } var Hd = (DS_FAMILY.photo || {})[PHK.split(':')[0]]; close(); try { if (Hd) Hd.del(PHK); toast('사진을 삭제했습니다'); } catch (x) { toast('사진을 삭제하지 못했습니다'); } return; }
+    var nv = e.target.closest && e.target.closest('[data-fam-nav],[data-fam-noop]'); if (nv) { e.preventDefault(); e.stopPropagation(); var to2 = nv.getAttribute('data-fam-nav'); if (to2) location.href = to2; return; }
     var b = e.target.closest && e.target.closest('[data-fam-pick],[data-fam-go],[data-fam-add],[data-fam-all],[data-fam-ed],[data-fam-x],[data-fam-save],[data-fam-done],[data-fam-del],[data-fam-seg] button,#fam-sh');
     if (!b) return;
     if (b.id === 'fam-sh') { if (e.target === b) close(); return; }
@@ -263,5 +302,7 @@
     document.head.appendChild(st);
   }
 
-  window.DS_FAMILY = { _ui: { sheet: sheet, close: close, toast: toast }, sb: null, careStrip: careStrip, easy: easy, setEasy: setEasy, healthCard: healthCard, healthSum: healthSum, newsCard: newsCard, items: items, adults: adults, openAll: all, openAdd: function () { form(''); }, calHook: null, onChange: null };
+  document.addEventListener('change', function (e) { var t = e.target; if (!t || !t.hasAttribute || !t.hasAttribute('data-fam-phin') || !PHK) return; var f = t.files && t.files[0]; if (!f) return; var k = PHK, Hs = (DS_FAMILY.photo || {})[k.split(':')[0]];
+    shrink(f, function (d) { close(); try { if (Hs) Hs.set(k, d); toast('사진을 바꿨습니다'); } catch (x) { toast('사진을 저장하지 못했습니다'); } }); });
+  window.DS_FAMILY = { _ui: { sheet: sheet, close: close, toast: toast }, sb: null, careStrip: careStrip, easy: easy, setEasy: setEasy, healthCard: healthCard, healthSum: healthSum, who: who, topCard: topCard, members: members, photo: {}, newsCard: newsCard, items: items, adults: adults, openAll: all, openAdd: function () { form(''); }, calHook: null, onChange: null };
 })();

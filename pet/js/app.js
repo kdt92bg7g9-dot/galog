@@ -1268,7 +1268,15 @@ const SAMPLE = '옥수수전분,가수분해닭고기(닭간),가수분해닭고
 let scanState = null;
 let scanText = SAMPLE;
 let scanFoodId = null;   /* 저장한 사료를 눌러 분석한 경우 그 사료(2026-11-26 대표 「어떤 사료 기준인지 안 보인다 · 저장한 사료를 눌러 분석」) */
-function scanFoods() { return (S.foods || []).filter(f => f && String(f.name || '').trim()); }
+/* 2026-11-28 대표 「사료뿐 아니라 간식 등 먹일 것은 다 볼 수 있게」: 등록한 사료 + 급여 기록에 남은 간식 · 습식 · 수제 · 영양제 · 약(이름별 하나, 최근 원재료 우선). 기록은 바꾸지 않음 */
+function scanFoods() {
+  const L = (S.foods || []).filter(f => f && String(f.name || '').trim()), seen = {};
+  L.forEach(f => { seen[String(f.name).trim()] = 1; });
+  const logs = (S.logs || []).filter(l => l && l.name && l.type && l.type !== '물').slice().sort((a, b) => (String(b.ts) > String(a.ts) ? 1 : -1));
+  logs.forEach(l => { const nm = String(l.name).trim(); if (!nm || seen[nm]) { const ex = L.find(x => x._log && x.name === nm); if (ex && !ex.ingredients && l.ingredients) ex.ingredients = l.ingredients; return; } seen[nm] = 1;
+    L.push({ id: 'log:' + nm, name: nm, type: l.type, ingredients: l.ingredients || '', _log: 1 }); });
+  return L;
+}
 function scanSrcLabel() {
   const t0 = String(scanText || '').trim();
   const f = (scanFoodId && scanFoods().find(x => x.id === scanFoodId && String(x.ingredients || '').trim() === t0)) || (t0 && scanFoods().find(x => String(x.ingredients || '').trim() === t0));
@@ -1281,11 +1289,11 @@ function scanFoodsHTML() {
   /* 2026-11-26 대표 「%를 미리 볼 수 있게 시각화」: 사료마다 위험도를 미리 계산해 막대 + 숫자로(누르면 자세히) — 높은 순 */
   const rows = fs.map(f => { const ing = String(f.ingredients || '').trim(); let r = null; if (ing) { try { r = analyzeIngredients(ing); } catch (e) {} } return { f, r }; })
     .sort((a, b) => (b.r ? b.r.pct : -1) - (a.r ? a.r.pct : -1));
-  return `<div class="scan-foods"><div class="scf-h"><b>내 사료로 분석</b><span>${esc(S.pet.name)}의 알러지 기준 위험도 · 누르면 자세히</span></div><div class="scf-l">`
+  return `<div class="scan-foods"><div class="scf-h"><b>먹인 것으로 분석</b><span>사료 · 간식 · 영양제 · ${esc(S.pet.name)}의 알러지 기준 · 누르면 자세히</span></div><div class="scf-l">`
     + rows.map(({ f, r }) => {
       const on = cur && cur.id === f.id, pct = r ? r.pct : 0, col = r ? r.lv.color : 'var(--line-2,var(--line))';
       return '<button type="button" class="scf-c' + (on ? ' on' : '') + (r ? '' : ' no') + '" data-act="scan-food" data-v="' + esc(f.id) + '" style="--c:' + col + '">'
-        + '<span class="scf-n">' + esc(f.name) + '</span>'
+        + '<span class="scf-n">' + (f._log || f.type ? '<small style="font-size:11px;font-weight:700;opacity:.7;margin-right:6px">' + esc(f._log ? f.type : ({ 건식: '사료', 습식: '습식', 간식: '간식', 기타: '기타' }[f.type] || '사료')) + '</small>' : '') + esc(f.name) + '</span>'
         + (r ? '<span class="scf-p"><b>' + pct + '</b>%</span><span class="scf-bar" aria-hidden="true"><i style="width:' + Math.max(pct, 2) + '%"></i></span><small class="scf-lv">' + esc(r.lv.label) + (r.hits.length ? ' · 겹치는 성분 ' + r.hits.length + '개' : '') + '</small>'
           : '<small class="scf-lv">원재료 없음 · 누르면 붙여 넣기</small>') + '</button>';
     }).join('')
@@ -3146,7 +3154,7 @@ document.addEventListener('click', (e) => {
     case 'scan-food': {
       const f = scanFoods().find(x => x.id === v); if (!f) break;
       const ing = String(f.ingredients || '').trim();
-      if (!ing) { toast('이 사료에는 원재료가 저장돼 있지 않습니다. 봉투의 원재료를 붙여 넣고 분석하시길 바랍니다'); const t = $('#ingText'); if (t) { t.value = ''; scanText = ''; t.focus(); } scanFoodId = null; break; }
+      if (!ing) { toast((f._log ? '이 기록' : '이 사료') + '에는 원재료가 저장돼 있지 않습니다. 봉투의 원재료를 붙여 넣고 분석하시길 바랍니다'); const t = $('#ingText'); if (t) { t.value = ''; scanText = ''; t.focus(); } scanFoodId = null; break; }
       scanFoodId = f.id; scanText = ing; const t = $('#ingText'); if (t) { t.value = ing; t.dispatchEvent(new Event('input', { bubbles: true })); } scanState = null;
       document.querySelectorAll('.scf-c').forEach(b => b.classList.toggle('on', b.getAttribute('data-v') === f.id));
       runScan(ing); const rb = $('#scanResult'); if (rb) rb.scrollIntoView({ behavior: 'smooth', block: 'start' });

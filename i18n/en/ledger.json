@@ -3009,5 +3009,11 @@
  "나 · 모임": "Me · group",
  "나 · 가족": "Me · family",
  "나 · 가족 · 모임": "Me · family · group",
- " 합계": " total"
+ " 합계": " total",
+ " · 오늘 챙길 일 없음": " · nothing due today",
+ " · 예정 없음": " · nothing scheduled",
+ " · 이번 달": " · this month",
+ "구성원 ": "Members: ",
+ "함께 쓰는 살림": "Shared household",
+ "살림 전체": "Whole household"
 }

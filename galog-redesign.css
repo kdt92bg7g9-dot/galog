@@ -423,3 +423,4 @@ nav#tabs.tabs>button::before,#ds-tabs.ds-tabs>button::before{width:23px!importan
 nav#tabs.tabs>button.on,#ds-tabs.ds-tabs>button[aria-selected="true"]{background:transparent!important;border:0!important;color:var(--sp,var(--u-acc))!important;font-weight:800!important}
 nav#tabs.tabs>button:active,#ds-tabs.ds-tabs>button:active{transform:scale(.94)}
 body:has(nav#tabs.tabs:not([hidden])),body:has(#ds-tabs.ds-tabs:not([hidden])){padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))!important}
+.gpc-av.gpc-avb{border:0;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}.gpc-av.gpc-avb:active{transform:scale(.95)}.gpc-av.gpc-avb:focus-visible{outline:2px solid var(--u-ink);outline-offset:2px}

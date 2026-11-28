@@ -1567,5 +1567,7 @@
  "칸을 누르면 바로 아래에 자세히 보입니다.": "Tap a tile to see details right below it.",
  "대시보드의 「오늘 할 일」 칸을 누릅니다.": "Tap the “Today's to-dos” tile on the dashboard.",
  "대시보드의 「최근 기록」 칸을 누릅니다.": "Tap the “Recent entries” tile on the dashboard.",
- "「설정 › 반려동물」 화면입니다.": "This is the “Settings › Pet” screen."
+ "「설정 › 반려동물」 화면입니다.": "This is the “Settings › Pet” screen.",
+ "사료 · 간식을 저장했거나 급여 기록이 있으면 「먹인 것으로 분석」에서 이름을 누릅니다. 결과 위에 어느 사료 기준인지 보입니다.": "If you saved food or treats, or have feeding records, tap a name under “Check what you fed”. The result shows which food it is based on.",
+ "새로 붙여 넣은 성분표는 결과 아래 「사료로 등록하기」로 저장하면 「먹인 것으로 분석」에 늘 보입니다.": "Save a newly pasted ingredient list with “Register as food” below the result, and it will always appear under “Check what you fed”."
 }

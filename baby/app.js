@@ -69,6 +69,16 @@
     var k = kid();   /* 2026-11-25 리디자인: 프로필 카드(그림 · 이름 · 소개 · 수정 + 아래 고르기 줄) — 네 탭 같은 자리 */
     if (!k || !DS_PICKBAR.card) { b.innerHTML = bar0; return; }
     var own = !(roKid(k) || (k.own && k.own !== UID)), g = evs('grow').filter(function (e) { return e.kg || e.cm; })[0];
+    if (window.DS_FAMILY && DS_FAMILY.photo) DS_FAMILY.photo.baby = { pic: function (key) { return (D.kids.filter(function (y) { return 'baby:' + y.id === key; })[0] || {}).photo || ''; }, can: function (key) { return D.kids.some(function (x) { return 'baby:' + x.id === key && !roKid(x) && !(x.own && x.own !== UID); }); },
+      set: function (key, d) { var x = D.kids.filter(function (y) { return 'baby:' + y.id === key; })[0]; if (!x) return; x.photo = d; x.u = Date.now(); save(); render(); },
+      del: function (key) { var x = D.kids.filter(function (y) { return 'baby:' + y.id === key; })[0]; if (!x) return; x.photo = ''; x.u = Date.now(); save(); render(); } };
+    if (window.DS_FAMILY && DS_FAMILY.topCard) {   /* 모든 화면 같은 프로필 모듈(2026-11-28 대표 「이거 하나만 쓸 거야」) */
+      var u = DS_FAMILY.topCard({ cur: 'baby:' + k.id, av: k.photo ? '<img src="' + esc(k.photo) + '" alt="">' : '', edit: own ? { attrs: 'data-editkid="1"', aria: k.name + ' 정보 수정 · 삭제', label: '수정' } : { attrs: 'data-fam-noop="1"', aria: k.name, label: '함께' },
+        same: function (m) { return m.svc === 'baby' && D.kids.some(function (x) { return 'baby:' + x.id === m.key; }) ? 'data-kid="' + esc(m.key.slice(5)) + '"' : null; },
+        local: D.kids.filter(function (x) { return x && x.id; }).map(function (x) { return { key: 'baby:' + x.id, svc: 'baby', name: x.name || '아기', pic: x.photo || '', kind: kLabel(x), line: ageText(x), href: '/baby/?kid=' + encodeURIComponent(x.id) }; }),
+        fallback: { key: 'baby:' + k.id, svc: 'baby', name: k.name, pic: k.photo || '', kind: kLabel(k), line: ageText(k), href: '/baby/?kid=' + encodeURIComponent(k.id) } });
+      if (u) { b.innerHTML = u; return; }
+    }
     var tg = []; if (k.kind !== 'preg' && k.birth) tg.push('태어난 지 ' + (dayDiff(k.birth, TODAY) + 1).toLocaleString('ko-KR') + '일'); if (g) tg.push([g.cm ? g.cm + 'cm' : '', g.kg ? g.kg + 'kg' : ''].filter(Boolean).join(' · '));
     b.innerHTML = DS_PICKBAR.card({ av: k.photo ? '<img src="' + esc(k.photo) + '" alt="">' : (window.GR ? GR.icon(k.kind === 'preg' ? 'heart' : 'baby', 28) : ''), name: k.name, sub: kLabel(k) + ' · ' + ageText(k), tags: tg, edit: own ? { attrs: 'data-editkid="1"', aria: k.name + ' 정보 수정 · 삭제' } : null, bar: bar0 });
   }

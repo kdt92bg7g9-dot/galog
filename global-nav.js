@@ -1303,7 +1303,7 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
       + row('/account.html#share', 'share', '함께 쓰기', '연결한 가족 · 초대')
       + row('/account.html#backup-card', 'down', '통합 백업', '전체 기록 내려받기')
       + (window.DS_WHO && DS_WHO.salimHidden() ? row('/ledger/?go=salim', 'card', '살림 전체 보기', '수입 · 지출 · 고정비 · 자산') : '')   /* 살림을 서비스 바꾸기 창에서 뺀 회원(2026-11-28 — /datasmith-who.js) */
-      + (window.DS_HOMEPROF ? '<a class="row" href="#" data-hp-open="1">' + ic('user') + '<span class="t"><b>우리 가족 구성</b><small>「오늘」에 크게 보일 서비스 고르기</small></span><span aria-hidden="true">›</span></a>' : '')
+      + (false && window.DS_HOMEPROF ? '<a class="row" href="#" data-hp-open="1">' + ic('user') + '<span class="t"><b>우리 가족 구성</b><small>「오늘」에 크게 보일 서비스 고르기</small></span><span aria-hidden="true">›</span></a>' : '')
       + (window.DS_GUIDE ? row('#ds-guide', 'help', '사용법', '처음 쓰는 법부터 단계별 안내') : '')
       /* Android 비공개 테스트 줄은 2026-11-23 대표 「이거 이제 없애야겠다」로 뺌 — 신청 화면(/closed-test/)과 받은 신청은 그대로 둠 */
       + row('/account.html#pw-card', 'user', '비밀번호 변경', '가록 로그인 비밀번호')

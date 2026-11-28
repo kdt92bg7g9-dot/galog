@@ -7688,5 +7688,9 @@
  "분석 · 체중 · 접종": "Analysis · weight · vaccines",
  "7일 흐름 · 케어 · 투약": "7-day trend · care · meds",
  "이번 달 비용": "This month's costs",
- "이 아이를 위한 지출": "Spending for this pet"
+ "이 아이를 위한 지출": "Spending for this pet",
+ "<div class=\"scan-foods\"><div class=\"scf-h\"><b>먹인 것으로 분석</b><span>사료 · 간식 · 영양제 · ${esc(S.pet.name)}의 알러지 기준 · 누르면 자세히</span></div><div class=\"scf-l\">": "<div class=\"scan-foods\"><div class=\"scf-h\"><b>Check what you fed</b><span>Food · treats · supplements · against ${esc(S.pet.name)}’s allergies · tap for details</span></div><div class=\"scf-l\">",
+ "이 기록": "This record",
+ "이 사료": "This food",
+ "에는 원재료가 저장돼 있지 않습니다. 봉투의 원재료를 붙여 넣고 분석하시길 바랍니다": " has no saved ingredients. Paste the ingredients from the bag to check it"
 }

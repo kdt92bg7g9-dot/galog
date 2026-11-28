@@ -16,7 +16,7 @@
      위에 그림 · 이름 · 한 줄 소개 · 「수정」, 그 아래 딱지, 맨 아래 고르기 줄(html 과 같은 단추 · 같은 속성 — 누르는 동작은 서비스 것 그대로).
      DS_PICKBAR.card({ av, avColor, name, sub, tags: [], edit: { attrs, aria }, bar: html({...}) 결과 }) */
   function card(o) {
-    return '<div class="gpc"' + (o.color ? ' style="--gpc:' + o.color + '"' : '') + '><div class="gpc-top"><span class="gpc-av" aria-hidden="true">' + (o.av || '') + '</span><span class="gpc-tx"><b>' + esc(o.name || '') + '</b>' + (o.sub ? '<small>' + esc(o.sub) + '</small>' : '') + '</span>'
+    return '<div class="gpc"' + (o.color ? ' style="--gpc:' + o.color + '"' : '') + '><div class="gpc-top">' + (o.avBtn ? '<button type="button" class="gpc-av gpc-avb" ' + (o.avBtn.attrs || '') + ' aria-label="' + esc(o.avBtn.aria || '사진') + '">' + (o.av || '') + '</button>' : '<span class="gpc-av" aria-hidden="true">' + (o.av || '') + '</span>') + '<span class="gpc-tx"><b>' + esc(o.name || '') + '</b>' + (o.sub ? '<small>' + esc(o.sub) + '</small>' : '') + '</span>'
       + (o.edit ? '<button type="button" class="gpc-ed" ' + (o.edit.attrs || '') + ' aria-label="' + esc(o.edit.aria || '수정') + '" data-gpc-edit="1">' + esc(o.edit.label || '수정') + '</button>' : '') + '</div>'
       + (o.tags && o.tags.length ? '<div class="gpc-tags">' + o.tags.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>' : '')
       + (o.bar ? '<div class="gpc-bar">' + o.bar + '</div>' : '') + '</div>';

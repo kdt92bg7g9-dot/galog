@@ -128,6 +128,13 @@
     var b = $('kidbar'), p = who();
     b.hidden = !D.ppl.length;
     if (!p || !window.DS_PICKBAR) { b.innerHTML = ''; return; }
+    if (window.DS_FAMILY && DS_FAMILY.photo) DS_FAMILY.photo.parent = { can: function () { return false; } };
+    if (window.DS_FAMILY && DS_FAMILY.topCard) {   /* 모든 화면 같은 프로필 모듈(2026-11-28 대표 「이거 하나만 쓸 거야」) */
+      var u = DS_FAMILY.topCard({ cur: 'parent:' + p.id, edit: { attrs: 'data-editp="1"', aria: '프로필 수정', label: '수정' },
+        same: function (m) { return m.svc === 'parent' && D.ppl.some(function (x) { return 'parent:' + x.id === m.key; }) ? 'data-pp="' + esc(m.key.slice(7)) + '"' : null; },
+        fallback: { key: 'parent:' + p.id, svc: 'parent', name: p.name, pic: '', kind: p.rel || '부모님', line: '', href: '/senior/?p=' + encodeURIComponent(p.id) } });
+      if (u) { b.innerHTML = u; return; }
+    }
     var age = p.birth ? (new Date().getFullYear() - +p.birth.slice(0, 4)) : 0, m = (p.meds || []).length, w = evs('weight')[0];
     var tg = []; if (age > 0) tg.push(age + '세'); if (m) tg.push('복용 약 ' + m + '가지'); if (w) tg.push(w.kg + 'kg'); if ((p.conds || []).length) tg.push('지병 ' + p.conds.length + '가지');
     var bar = D.ppl.length > 1 || true ? DS_PICKBAR.html({ items: D.ppl.map(function (x) { return { label: x.name, on: x.id === p.id, attrs: 'data-pp="' + esc(x.id) + '"' }; }), add: { attrs: 'data-newp="1"', aria: '모실 분 추가' } }) : '';

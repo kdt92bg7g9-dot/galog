@@ -60,7 +60,8 @@
         if (!same) { var frag = document.createDocumentFragment(); sorted.forEach(function (o) { frag.appendChild(o.el); }); if (anchorPrev && anchorPrev.parentNode === b) b.insertBefore(frag, anchorPrev.nextSibling); else b.insertBefore(frag, b.firstChild); }
       }
       var f0 = document.getElementById('gde-foot'); if (f0 && f0.getAttribute('data-home') !== String(home())) { f0.remove(); }
-      if (!document.getElementById('gde-foot')) {
+      if (home()) { var fh0 = document.getElementById('gde-foot'); if (fh0) fh0.remove(); }   /* 2026-11-28 대표 「없애 줘」: 「오늘」 맨 아래 「우리 가족 구성」 · 「홈 편집」 단추를 뺌(저장해 둔 카드 순서 · 숨김은 그대로 씀) */
+      else if (!document.getElementById('gde-foot')) {
         var f = document.createElement('div'); f.id = 'gde-foot'; f.className = 'gr-edit-wrap'; f.setAttribute('data-home', String(home())); f.setAttribute('data-no-report', '');
         f.innerHTML = (home() ? '<button type="button" class="gr-edit" data-hp-open="1" data-ds-new="2026-11-27"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 19c.8-3 3.2-5 6-5s5.2 2 6 5M14.5 14.5c2.3-.3 4.6 1.2 5.5 4"/></svg>우리 가족 구성</button>' : '') + '<button type="button" class="gr-edit" data-gde-open="1" data-ds-new="2026-11-25"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>' + (home() ? '홈 편집' : '대시보드 편집') + (hid.length ? ' · 숨긴 카드 ' + hid.length + '개' : '') + '</button>';
         b.appendChild(f);

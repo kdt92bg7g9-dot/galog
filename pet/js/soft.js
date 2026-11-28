@@ -410,6 +410,15 @@ window.PetSoft = (function () {
       /* 고르기 줄 단추 모양은 장부 · 돌봄 공통(datasmith-pickbar.js) */
       const bar = window.DS_PICKBAR.html({ itemCls: 'sf-pc', wrap: true, items: pets.map((p) => ({ label: p.name || '', on: p.id === S.activePetId, attrs: `data-act="pet-switch" data-v="${esc(p.id)}"` })).concat(window.DS_PICKBAR.others ? window.DS_PICKBAR.others('pet') : []), add: { cls: 'sf-pc sf-pc-m', attrs: 'data-act="pet-picker"', aria: '프로필 추가 · 관리' } });
       if (!window.DS_PICKBAR.card) return bar;
+      /* 모든 화면 같은 프로필 모듈(2026-11-28 대표 「이거 하나만 쓸 거야」) — datasmith-family.js topCard. 다른 반려동물은 이 화면 안에서, 다른 가족은 그 화면으로 */
+      if (window.DS_FAMILY && DS_FAMILY.photo) DS_FAMILY.photo.pet = { can: (k) => (S.pets || []).some((x) => 'pet:' + x.id === k), pic: (k) => ((S.pets || []).find((x) => 'pet:' + x.id === k) || {}).photo || '',
+        set: (k, d) => { const x = (S.pets || []).find((y) => 'pet:' + y.id === k); if (!x) return; x.photo = d; if (S.pet && S.pet.id === x.id) S.pet.photo = d; if (typeof window.save === 'function') window.save(); if (typeof window.render === 'function') window.render(); },
+        del: (k) => { const x = (S.pets || []).find((y) => 'pet:' + y.id === k); if (!x) return; x.photo = ''; if (S.pet && S.pet.id === x.id) S.pet.photo = ''; if (typeof window.save === 'function') window.save(); if (typeof window.render === 'function') window.render(); } };
+      if (window.DS_FAMILY && DS_FAMILY.topCard) { const pp = S.pet || {}; const u = DS_FAMILY.topCard({ cur: 'pet:' + S.activePetId, av: pp.photo ? `<img src="${esc(pp.photo)}" alt="">` : '', edit: { attrs: 'data-act="route" data-v="profile"', aria: (pp.name || '') + ' 프로필 수정 · 삭제', label: '수정' },
+        same: (m) => (m.svc === 'pet' && pets.some((x) => 'pet:' + x.id === m.key) ? `data-act="pet-switch" data-v="${esc(m.key.slice(4))}"` : null),
+        local: pets.filter((x) => x && x.id).map((x) => ({ key: 'pet:' + x.id, svc: 'pet', name: x.name || '반려동물', pic: x.photo || '', kind: ({ dog: '강아지', cat: '고양이' }[x.species] || '반려동물'), line: '', href: '/pet/?pet=' + encodeURIComponent(x.id) })),
+        fallback: { key: 'pet:' + S.activePetId, svc: 'pet', name: pp.name || '', pic: pp.photo || '', kind: ({ dog: '강아지', cat: '고양이' }[pp.species] || '반려동물'), line: '', href: '/pet/?pet=' + encodeURIComponent(S.activePetId || '') } });
+        if (u) return u; }
       /* 2026-11-25 리디자인: 프로필 카드(그림 · 이름 · 소개 · 수정 + 아래 고르기 줄) — 네 탭 같은 자리 */
       const p = S.pet || {}, b = p.birth ? new Date(p.birth) : null, now = new Date();
       let age = ''; if (b && !isNaN(b)) { const m = (now.getFullYear() - b.getFullYear()) * 12 + now.getMonth() - b.getMonth(); age = m >= 24 ? Math.floor(m / 12) + '살' : Math.max(0, m) + '개월'; }

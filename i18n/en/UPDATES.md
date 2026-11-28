@@ -1,3 +1,9 @@
+## v3.53.567 — One profile card · Photos · Check what you fed (2026-11-28)
+
+- Choose a child, pet, parent or your household (Me · Family) from one profile card at the top; Today switches to that person’s information.
+- Tap a profile photo to view it larger, change it or delete it.
+- Pet ingredient checks now cover everything you fed, including treats and supplements, not just food.
+
 ## v3.53.566 — Bottom menu · Loading screens · Household records (2026-11-28)
 
 - While a screen loads, a soft outline of the screen appears first.
