@@ -1808,73 +1808,24 @@ def gs_first(pg):
     ok(S, '다음 → 첫 대상 등록 화면', pg.evaluate("() => /\\/senior\\//.test(location.pathname)"))
 
 def senior_sc(pg):
-    """특별한 돌봄(2026-11-28): 프로필에서 켜기 · 살필 것 · 직접 추가 → 기록 단추 → 저장 · 수정 · 삭제 두 번 → 한 줄 기록 → 서버로 보낼 사본에서 빠짐"""
+    """특별한 돌봄 · 어르신 — 2026-11-29 꺼짐(어르신 화면도 제공 일시 중단): 부품이 꺼져 있는지만"""
     S = 'senior_sc'
-    pg.goto('https://galog.kr/senior/', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
-    q = lambda js: pg.evaluate(js)
-    if q("!!document.querySelector('#view [data-newp]')"):
-        pg.click('#view [data-newp]'); pg.wait_for_timeout(300); pg.fill('#pName', '(예시) 어머니'); pg.click('[data-psave]'); pg.wait_for_timeout(800)
-    q("() => { var b = document.querySelector('[data-editp]'); if (b) b.click(); }"); pg.wait_for_timeout(400)
-    ok(S, '프로필 창에 특별한 돌봄 칸', q("() => !!document.getElementById('scOn') && document.getElementById('scMore').hidden"))
-    q("() => { var c = document.getElementById('scOn'); c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); }"); pg.wait_for_timeout(200)
-    ok(S, '켜면 살필 것이 보임', q("() => !document.getElementById('scMore').hidden && document.querySelectorAll('#scChips .on').length === 3"))
-    pg.fill('#scNew', '피부 살피기'); q("() => document.querySelector('[data-sc-add]').click()"); pg.wait_for_timeout(200)
-    ok(S, '직접 추가 → 고른 칩으로', q("() => [...document.querySelectorAll('#scChips .on')].some(b => /피부 살피기/.test(b.textContent))"))
-    q("() => document.querySelector('[data-psave]').click()"); pg.wait_for_timeout(700)
-    ok(S, '저장 뒤 프로필에 남음', q("() => { var d = DS_SENIOR_HOOK.D(), p = d.ppl.find(x => x.id === d.cur) || d.ppl[0]; return p.sc && p.sc.on && p.sc.items.length === 4 && p.sc.custom.length === 1; }"))
-    q("() => document.querySelector('#tabs [data-tab=\"dash\"]').click()"); pg.wait_for_timeout(400)
-    ok(S, '기록 단추 생김(행동 · 발작 · 직접 추가)', q("() => !!document.querySelector('[data-q=\"sc:act\"]') && [...document.querySelectorAll('[data-q^=\"sc:x:\"]')].length >= 1"))
-    rows = lambda: q("() => DS_SENIOR_HOOK.D().ev.filter(e => e.type === 'sc').length")
-    r0 = rows()
-    q("() => document.querySelector('[data-q=\"sc:act\"]').click()"); pg.wait_for_timeout(400)
-    ok(S, '기록 창 제목 · 칸', q("() => /행동 · 발작 기록/.test(document.querySelector('#sheet').textContent) && !!document.getElementById('scMin')"))
-    q("() => document.querySelector('[data-sc-plus=\"5\"]').click()"); q("() => document.querySelector('[data-seg=\"scSub\"] [data-v=\"발작\"]').click()")
-    ok(S, '+5분 단추', q("() => document.getElementById('scMin').value === '5'"))
-    q("() => document.querySelector('#sheet [data-save]').click()"); pg.wait_for_timeout(600)
-    ok(S, '저장 → 1건 늘어남', rows() == r0 + 1, '%s→%s' % (r0, rows()))
-    q("() => document.querySelector('#tabs [data-tab=\"manage\"]').click()"); pg.wait_for_timeout(400)
-    ok(S, '기록 목록에 「행동 · 발작」 줄', q("() => [...document.querySelectorAll('#view [data-ev]')].some(b => /행동 · 발작/.test(b.textContent) && /발작 · 5분/.test(b.textContent))"))
-    q("() => [...document.querySelectorAll('#view [data-ev]')].find(b => /행동 · 발작/.test(b.textContent)).click()"); pg.wait_for_timeout(400)
-    pg.fill('#scMin', '7'); q("() => document.querySelector('#sheet [data-save]').click()"); pg.wait_for_timeout(500)
-    ok(S, '수정 뒤 값 바뀜 · 수 그대로', rows() == r0 + 1 and q("() => DS_SENIOR_HOOK.D().ev.some(e => e.type === 'sc' && e.mins === 7)"))
-    q("() => [...document.querySelectorAll('#view [data-ev]')].find(b => /행동 · 발작/.test(b.textContent)).click()"); pg.wait_for_timeout(400)
-    q("() => document.querySelector('#sheet [data-del]').click()"); pg.wait_for_timeout(300)
-    ok(S, '삭제는 한 번 눌러서는 안 지움', rows() == r0 + 1)
-    q("() => document.querySelector('#sheet [data-del]').click()"); pg.wait_for_timeout(600)
-    ok(S, '두 번 누르면 삭제', rows() == r0)
-    q("() => document.querySelector('#tabs [data-tab=\"dash\"]').click()"); pg.wait_for_timeout(400)
-    pg.fill('#ds-qa-in', '오후 발작 3분'); q("() => document.getElementById('ds-qa').dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }))"); pg.wait_for_timeout(500)
-    ok(S, '한 줄 기록 → 칸 채운 창(저장은 이용자)', q("() => /행동 · 발작 기록/.test(document.querySelector('#sheet').textContent) && document.getElementById('scMin').value === '3' && !!document.querySelector('[data-seg=\"scSub\"] [data-v=\"발작\"].on')") and rows() == r0)
-    q("() => document.querySelector('#sheet [data-close]').click()")
-    ok(S, '서버로 보낼 사본에서 빠짐(시행일 전 · 동의 전)', q("() => { var d = DS_SENIOR_HOOK.D(), st = DS_SC.strip(d.ppl, d.ev.concat([{ type: 'sc', k: 'act' }]), false); return !st.ppl.some(p => p.sc) && !st.ev.some(e => e.type === 'sc'); }"))
+    pg.goto('https://galog.kr/baby/', wait_until='commit'); pg.wait_for_timeout(3000)
+    ok(S, '특별한 돌봄 부품 꺼짐', pg.evaluate("() => !!(window.DS_SC && DS_SC.OFF && !DS_SC.on({on:true}) && DS_SC.profHTML({on:true}) === '' && !DS_SC.open())"))
 
 def baby_sc(pg):
-    """특별한 돌봄 · 육아(2026-11-28): 기록장 정보에서 켜기 → 기록 단추 → 저장 · 수정 · 삭제 → 서버로 보낼 사본에서 빠짐"""
+    """특별한 돌봄 · 육아 — 2026-11-29 대표 「특별한 돌봄 빼줘」: 입구가 닫혔는지(칸 · 단추 · 계정 사본)"""
     S = 'baby_sc'
     pg.goto('https://galog.kr/baby/', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
     q = lambda js: pg.evaluate(js)
+    ok(S, '꺼짐 표시', q("() => !!(window.DS_SC && DS_SC.OFF)"))
     if q("!!document.querySelector('[data-newkid=baby]')"):
         pg.click('[data-newkid=baby]'); pg.wait_for_timeout(300); pg.fill('#fName', '(예시) 콩이'); pg.fill('#fBirth', '2026-08-01'); pg.click('[data-savekid]'); pg.wait_for_timeout(900)
     q("() => { var b = document.querySelector('[data-editkid]'); if (b) b.click(); }"); pg.wait_for_timeout(500)
-    ok(S, '기록장 정보 창에 특별한 돌봄 칸', q("() => !!document.getElementById('scOn')"))
-    q("() => { var c = document.getElementById('scOn'); c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); }"); pg.wait_for_timeout(200)
-    pg.fill('#scNew', '감각 살피기'); q("() => document.querySelector('[data-sc-add]').click()"); pg.wait_for_timeout(200)
-    q("() => document.querySelector('[data-savekid]').click()"); pg.wait_for_timeout(900)
-    ok(S, '저장 뒤 기록장에 남음', q("() => { var s = DS_BABY.sc(); return !!(s && s.on && s.items.length === 4 && s.custom.length === 1); }"))
-    r0 = q("() => DS_BABY.scEv()")
-    q("() => { var b = document.querySelector('[data-q=\"sc:hand\"]'); if (b) b.click(); }"); pg.wait_for_timeout(500)
-    ok(S, '교대 인계 기록 창', q("() => /교대 인계 기록/.test(document.querySelector('#sheet').textContent) && !!document.getElementById('scText')"))
-    pg.fill('#scText', '낮잠 1시간 잤고 점심은 절반 먹었습니다.'); q("() => document.querySelector('#sheet [data-save]').click()"); pg.wait_for_timeout(800)
-    ok(S, '저장 → 1건', q("() => DS_BABY.scEv()") == r0 + 1)
-    q("() => { var t = document.querySelector('#tabs [data-tab=\"manage\"]'); t && t.click(); }"); pg.wait_for_timeout(700)
-    ok(S, '목록에 「교대 인계」 줄', q("() => [...document.querySelectorAll('[data-ev]')].some(b => /교대 인계/.test(b.textContent))"), q("() => [...document.querySelectorAll('[data-ev]')].map(b => b.textContent.slice(0,30)).join('|')"))
-    q("() => [...document.querySelectorAll('[data-ev]')].find(b => /교대 인계/.test(b.textContent)).click()"); pg.wait_for_timeout(500)
-    pg.fill('#scText', '낮잠 2시간'); q("() => document.querySelector('#sheet [data-save]').click()"); pg.wait_for_timeout(700)
-    ok(S, '수정 뒤 수 그대로', q("() => DS_BABY.scEv()") == r0 + 1 and q("() => [...document.querySelectorAll('[data-ev]')].some(b => /낮잠 2시간/.test(b.textContent))"))
-    q("() => [...document.querySelectorAll('[data-ev]')].find(b => /교대 인계/.test(b.textContent)).click()"); pg.wait_for_timeout(500)
-    q("() => document.querySelector('#sheet [data-del]').click()"); pg.wait_for_timeout(300); q("() => { var d = document.querySelector('#sheet [data-del]'); d && d.click(); }"); pg.wait_for_timeout(700)
-    ok(S, '삭제', q("() => DS_BABY.scEv()") == r0)
-    ok(S, '서버로 보낼 사본에서 빠짐(시행일 전)', q("() => { var p = DS_BABY.payload(); return !p.kids.some(k => k.sc) && !p.ev.some(e => e.type === 'sc'); }"))
+    ok(S, '기록장 정보 창에 특별한 돌봄 칸 없음', q("() => !document.getElementById('scOn')"))
+    q("() => { var c = document.querySelector('#sheet [data-close], #sheet .icon-btn'); c && c.click(); }"); pg.wait_for_timeout(300)
+    ok(S, '기록 단추에 특별한 돌봄 없음', q("() => !document.querySelector('[data-q^=\"sc:\"]')"))
+    ok(S, '서버로 보낼 사본에서 빠짐', q("() => { var p = DS_BABY.payload(); return !p.kids.some(k => k.sc) && !p.ev.some(e => e.type === 'sc') && !p.scc; }"))
 
 def senior_split(pg):
     """진료비 함께 나누기(2026-11-28): 병원 일정 진료비 → 가족과 나누기(똑같이 · 낸 몫) → 목록 · 통계 카드 → 합계 다르면 막음 → 서버 사본에서 빠짐"""

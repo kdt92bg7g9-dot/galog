@@ -194,5 +194,10 @@
     }
   } catch (e) {}
 
-  window.DS_SC = { FROM: FROM, ITEMS: ITEMS, on: on, active: active, item: item, name: name, profHTML: profHTML, profRead: profRead, click: click, change: change, formHTML: formHTML, formClick: formClick, read: read, text: text, short: short, upcoming: upcoming, guess: guess, fill: fill, open: open, strip: strip, consentHTML: consentHTML, consentOk: consentOk, cardHTML: cardHTML, V: 'sc-2026-12-29' };
+  /* 2026-11-29 대표 「특별한 돌봄 빼줘」 — 입구만 닫음(OFF). 프로필 칸 · 기록 단추 · 한 줄 기록 짐작 · 계정 저장 동의 카드가 보이지 않고,
+     계정으로 보내지 않습니다(open() 거짓 → strip 이 뺌). 이미 남긴 특별한 돌봄 기록은 이 기기에 그대로 두고 목록에서 읽기 · 고치기 · 지우기만 됩니다.
+     다시 켤 때는 OFF 를 false 로 + 처리방침(12월 16일판) 특별한 돌봄 줄을 되살린 뒤 30일 안내. */
+  var OFF = true;
+  if (OFF) { on = function () { return false; }; active = function () { return []; }; profHTML = function () { return ''; }; guess = function () { return null; }; open = function () { return false; }; cardHTML = function () { return ''; }; }
+  window.DS_SC = { OFF: OFF, FROM: FROM, ITEMS: ITEMS, on: on, active: active, item: item, name: name, profHTML: profHTML, profRead: profRead, click: click, change: change, formHTML: formHTML, formClick: formClick, read: read, text: text, short: short, upcoming: upcoming, guess: guess, fill: fill, open: open, strip: strip, consentHTML: consentHTML, consentOk: consentOk, cardHTML: cardHTML, V: 'sc-2026-12-29' };
 })();

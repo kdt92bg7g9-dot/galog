@@ -1,3 +1,7 @@
+## v3.54.21 — Special care is no longer offered (2026-11-29)
+
+- The "Special care" setting and record buttons in baby record books are closed. Records you already made stay on this device, and you can still view and edit them in the list.
+
 ## v3.54.20 — Operators can no longer see your records (2026-11-29)
 
 - Operators can no longer see the records you enter (pet profiles, résumés and more) on admin screens. We only read what you send us through 1:1 inquiries, to answer you. The Terms and Privacy Policy now say the same.

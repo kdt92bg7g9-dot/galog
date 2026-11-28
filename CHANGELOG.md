@@ -1,3 +1,9 @@
+## v3.54.21 (2026-11-29, 대표 「우리 특별한 돌봄 빼줘」)
+- datasmith-specialcare.js `OFF = true`: on · active · profHTML · guess · open · cardHTML 을 끔 → 육아 기록장 정보의 특별한 돌봄 칸 · 기록 단추 · 한 줄 기록 짐작 · 계정 저장 동의 카드가 사라지고, 계정 사본에서 sc 칸 · 기록을 뺌. 이미 남긴 sc 기록은 기기에 그대로 · 목록에서 읽기 · 고치기 · 지우기(text · name · formHTML 은 그대로). 어르신 화면은 이미 제공 일시 중단.
+- 도움말 baby special · senior special 항목 뺌, welcome.html 「특별한 돌봄이 필요한 가족도…」 줄 뺌, baby/signals.js COVER 이유 고침.
+- 처리방침: 12월 16일판 맨 위 요약 · 3-2 의 특별한 돌봄 계정 저장 줄 · 법적 근거 표의 별도 동의 줄 뺌, 기기 저장 표 줄에 「11월 29일부터 제공하지 않음 · 서버로 보내지 않음」(지금 판 · 12월 16일판), 보완 한 줄. CHANGES_1216 특별한 돌봄 줄 뺌. policy-map 줄 고침. 영어 번역.
+- qa-crud baby_sc · senior_sc 단계를 「닫혔는지」 시험으로 바꿈(통과 44 · 실패 0, baby · baby_last 포함). qa-tour baby:kidEdit 4/4.
+
 ## v3.54.20 (2026-11-29, 대표 「실행해」 — 11월 20일에 준비했던 「개인정보 SQL(1223-admin-no-user-content)」은 저장소에 올라오지 않아 운영 서버 상태를 다시 보고 sql/1264 로 새로 만들어 실행)
 - sql/1264 운영 실행 · 확인: 이력서 표 5개(access_codes · access_logs · items · profile · sections) 읽기 규칙에서 관리자 예외 뺌 → 본인만, 전문가 인증 사진(wk-proofs) 보기 · 지우기에서 최고관리자 예외 뺌, 관리용 함수 8개(admin_pet_list · admin_pet_copies · admin_profile_list · community_admin_list · community_admin_audit · community_hub_admin_reports · wk_admin_expert_list · wk_admin_reports) 화면에서 부를 수 없게(service_role 만). 이용자 기록은 바꾸지 않음. 되돌리기 sql/1264-…-rollback.sql(원래 권한 그대로). 1:1 문의(ds_chat_*) · 공지 · 권한 표는 그대로.
 - 관리자 「프로필 관리」(admin-pets.html) 닫음 + 관리자 메뉴에서 뺌.
