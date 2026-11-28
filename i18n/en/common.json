@@ -7518,5 +7518,7 @@
  "끄기": "Turn off",
  "켜기": "Turn on",
  "<p class=\"note\" style=\"margin:0\">휴대폰 캘린더의 「가록」 캘린더에 제목 · 날짜 · 시각만 넣습니다.</p>": "<p class=\"note\" style=\"margin:0\">Only the title, date and time go into the “Galog” calendar on your phone.</p>",
- "<div class=\"two\" style=\"display:grid;grid-template-columns:1fr 1fr;gap:8px\"><button type=\"button\" class=\"btn ghost\" data-devcal=\"keep\">일정은 남기고 끄기</button><button type=\"button\" class=\"btn ghost del\" data-devcal=\"rm\">「가록」 캘린더 지우고 끄기</button></div>": "<div class=\"two\" style=\"display:grid;grid-template-columns:1fr 1fr;gap:8px\"><button type=\"button\" class=\"btn ghost\" data-devcal=\"keep\">Turn off, keep events</button><button type=\"button\" class=\"btn ghost del\" data-devcal=\"rm\">Turn off, remove “Galog” calendar</button></div>"
+ "<div class=\"two\" style=\"display:grid;grid-template-columns:1fr 1fr;gap:8px\"><button type=\"button\" class=\"btn ghost\" data-devcal=\"keep\">일정은 남기고 끄기</button><button type=\"button\" class=\"btn ghost del\" data-devcal=\"rm\">「가록」 캘린더 지우고 끄기</button></div>": "<div class=\"two\" style=\"display:grid;grid-template-columns:1fr 1fr;gap:8px\"><button type=\"button\" class=\"btn ghost\" data-devcal=\"keep\">Turn off, keep events</button><button type=\"button\" class=\"btn ghost del\" data-devcal=\"rm\">Turn off, remove “Galog” calendar</button></div>",
+ "살펴볼 것": "To check",
+ "가록 소식": "Galog news"
 }

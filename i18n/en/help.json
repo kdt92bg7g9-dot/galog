@@ -1607,5 +1607,7 @@
  "살림 「설정」을 엽니다.": "Open Household “Settings”.",
  "「휴대폰 캘린더에 넣기」의 「켜기」를 누릅니다.": "Tap “Turn on” under “Add to phone calendar”.",
  "휴대폰이 캘린더 권한을 물으면 허용합니다.": "Allow calendar access when your phone asks.",
- "가록 앱에서만 보입니다. 끌 때 「가록」 캘린더를 지울지 고를 수 있습니다.": "Shown only in the Galog app. When turning it off, you can choose whether to remove the “Galog” calendar."
+ "가록 앱에서만 보입니다. 끌 때 「가록」 캘린더를 지울지 고를 수 있습니다.": "Shown only in the Galog app. When turning it off, you can choose whether to remove the “Galog” calendar.",
+ "휴대폰 요금 · 월세처럼 매달 나가는 돈을 등록하면, 결제 예정일과 이번 달 고정 지출을 계산합니다.": "Register money that goes out every month, like a phone bill or rent, to see upcoming payment dates and this month's fixed spending.",
+ "「+ 고정비」를 누릅니다.": "Tap 「+ Fixed cost」."
 }

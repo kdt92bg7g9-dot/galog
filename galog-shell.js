@@ -95,7 +95,7 @@
   function U(h) {
     if (!LANG || typeof h !== 'string' || h.charAt(0) !== '/' || h.charAt(1) === '/') return h;
     if (!/^\/(kr|en)\//.test(h)) h = '/' + LANG + h;
-    return h.replace(/^\/(kr|en)\/(pet|baby|senior)(?=[\/?#]|$)/, '/$1/care/$2');
+    return h.replace(/^\/(kr|en)\/(pet|baby|senior)(?=[\/?#]|$)/, '/$1/care/$2').replace(/^\/(kr|en)\/ledger(?=[\/?#]|$)/, '/$1/home');
   }
   function hrefOf(t, extra) { return HREF[t.svc] + '?' + IDQ[t.svc] + '=' + encodeURIComponent(t.id) + (extra ? '&' + extra : ''); }
   function moneyOf(t) {
@@ -122,6 +122,7 @@
       '#gs-bar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:stretch;background:var(--u-surf,#FBF8F2);border-top:1px solid var(--u-hair,rgba(31,27,22,.12));padding:0 max(6px,calc((100vw - 560px) / 2)) env(safe-area-inset-bottom,0px);height:var(--gs-bar);box-sizing:border-box;box-shadow:0 -8px 20px -16px rgba(31,27,22,.4)}',
       '#gs-bar>a,#gs-bar>button{all:unset;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--u-mid,#685F56);font-size:12.5px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
       '#gs-bar>a.on{color:var(--u-acc,#A8432F);font-weight:800}',
+      'html.gs-over #gs-bar,html.gs-over #gs-two,html.gs-over #gs-dim{display:none!important}html.gs-over body{padding-bottom:0!important}',
       '#gs-bar>a:focus-visible,#gs-bar>button:focus-visible{outline:2px solid var(--u-ink);outline-offset:-4px;border-radius:12px}',
       '#gs-bar>.gs-plus{flex:0 0 76px;position:relative;overflow:visible}',
       '#gs-bar>.gs-plus>span{position:absolute;left:50%;top:-22px;transform:translateX(-50%);width:60px;height:60px;border-radius:50%;background:var(--u-acc,#A8432F);color:#FBF8F2;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 18px -6px rgba(168,67,47,.55),0 0 0 4px var(--u-surf,#FBF8F2);transition:transform .15s}',
@@ -198,7 +199,7 @@
       'html.gs-t.gs-home:not(.gs-dash) #view>*:not(#gs-list),html.gs-t.gs-home:not(.gs-dash) .wrap#view>*:not(#gs-list){display:none!important}',
       'html.gs-t #ds-cbar,html.gs-t #ds-cbar-sp,html.gs-t #sf-petbar,html.gs-t header.top,html.gs-t #kidbar,html.gs-t #spbar,html.gs-t .topbar,html.gs-t .rail{display:none!important}',
       'html.gs-t .main{margin-left:0!important}',
-      '#gs-list{max-width:600px;margin:0 auto;padding:0 16px;box-sizing:border-box}',
+      '#gs-list{width:100%;max-width:568px;margin:0 auto;padding:0;box-sizing:border-box;align-self:center}',
       'html.gs-ledger:not(.gs-today) header.top,html.gs-ledger #spbar{display:none!important}',
       'html.gs-ledger header.top .gl-bar,html.gs-ledger header.top .gl-dot{display:none!important}',
       '#gs-toast{position:fixed;left:50%;bottom:calc(var(--gs-bar) + 18px);transform:translateX(-50%) translateY(20px);opacity:0;z-index:2147483001;background:var(--u-ink);color:#FBF8F2;padding:12px 18px;border-radius:14px;font-size:14px;transition:.2s;pointer-events:none;max-width:86vw}#gs-toast.on{opacity:1;transform:translateX(-50%)}'
@@ -318,7 +319,7 @@
     }
     h += alertHtml(t);
     var empty = !T.length || T.every(function (x) { return /^0|^—$/.test(String(x.v)); }) && !(t.feed || []).some(function (f) { return dk(f.t) === dk(Date.now()); });
-    if (!T.length) h += '<div class="gs-hint" style="--c:' + c + '">오늘 기록이 아직 없습니다<button type="button" data-gs-go="' + esc(hrefOf(t)) + '">+ 첫 기록 남기기</button></div>';
+    if (!T.length) h += '<div class="gs-hint" style="--c:' + c + '">오늘 기록이 아직 없습니다<button type="button" data-gs-go="' + esc(hrefOf(t, 'gall=1')) + '">+ 첫 기록 남기기</button></div>';
     else h += '<div class="gs-tiles">' + T.map(function (x) { return tileHtml(t, x); }).join('') + '</div>';
     (t.chk || []).forEach(function (x) { h += '<button type="button" class="gs-ck' + (x.done ? ' on' : '') + '" data-gs-go="' + esc(hrefOf(t, 'ga=' + encodeURIComponent(x.a || '') + '&from=today')) + '"' + (x.done ? ' aria-pressed="true"' : '') + '><i aria-hidden="true"></i><span class="tx"><b>' + esc(x.l) + '</b><small>' + esc(x.s || (x.done ? '체크했습니다' : '누르면 체크')) + '</small></span></button>'; });
     if (t.next && t.next.d) h += '<div class="gs-nx"><b>' + esc(dd(t.next.d)) + '</b><span>' + esc(t.next.t || '일정') + '</span></div>';
@@ -359,7 +360,7 @@
   function feedHtml(L, n, withAv) {
     var all = []; L.forEach(function (t) { (t.feed || []).forEach(function (f) { if (f.t <= Date.now() + 60e3) all.push({ f: f, t: t }); }); });
     all.sort(function (a, b) { return b.f.t - a.f.t; });
-    if (!all.length) return '<div class="gs-hint" style="margin-top:14px">' + (L.length ? '기록이 쌓이면 날짜별로 여기 모입니다' : '돌봄 대상을 추가하면 기록이 여기 모입니다') + (L.length === 1 ? '<button type="button" data-gs-go="' + esc(hrefOf(L[0])) + '" style="--c:' + colOf(L[0]) + '">첫 기록 남기기</button>' : '') + '</div>';
+    if (!all.length) return '<div class="gs-hint" style="margin-top:14px">' + (L.length ? '기록이 쌓이면 날짜별로 여기 모입니다' : '돌봄 대상을 추가하면 기록이 여기 모입니다') + (L.length === 1 ? (SVC !== 'ledger' ? '<button type="button" data-qall="' + esc(qs()) + '" style="--c:' + colOf(L[0]) + '">첫 기록 남기기</button>' : '<button type="button" data-gs-go="' + esc(hrefOf(L[0], 'gall=1')) + '" style="--c:' + colOf(L[0]) + '">첫 기록 남기기</button>') : '') + '</div>';
     var h = '', lastD = '', cnt = {}; all.forEach(function (x) { var d = dk(x.f.t); cnt[d] = (cnt[d] || 0) + 1; });
     all.slice(0, n).forEach(function (x) {
       var d = dk(x.f.t); if (d !== lastD) { lastD = d; h += '<div class="gs-dh"><b>' + esc(dayName(d)) + '</b><span>' + cnt[d] + '건</span></div>'; }
@@ -533,6 +534,10 @@
   }
   /* 「오늘」에서 연 기록 창을 닫으면(저장 · 취소) 「오늘」로 돌아감 */
   function sheetOpen() { return !!D.querySelector('#sheetWrap:not([hidden]),#modal.on,#sheet.on,#dsq-all,.walk-live.on,#ds-vc'); }
+  /* 서비스의 기록 창 · 창(시트)이 열려 있으면 하단바를 감춤 — 창 아래쪽 저장 단추가 하단바에 가리지 않게(2026-11-28 대표 「버튼이 없어」) */
+  var OVER = '#sheetWrap:not([hidden]),#modal.on,#sheet.on,.overlay.on,#dsq-all,#dsq-ed,#ds-acsh,#fam-sh,#ds-vc,#onb.on,.onb.on,[role="dialog"][aria-modal="true"]:not(#gs-sh)';
+  function overOpen() { try { var L = D.querySelectorAll(OVER); for (var i = 0; i < L.length; i++) { var r = L[i].getBoundingClientRect(); if (r.width && r.height && getComputedStyle(L[i]).visibility !== 'hidden') return true; } } catch (e) {} return false; }
+  setInterval(function () { var o = overOpen(); if (o !== H.classList.contains('gs-over')) H.classList.toggle('gs-over', o); }, 200);
   function watchBack() {
     if (FROM !== 'today') return;
     var seen = false, n = 0;

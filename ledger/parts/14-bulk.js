@@ -18,7 +18,7 @@
     L.push('');
     L.push('[칸 설명]');
     L.push('- expense(지출) category: ' + EXP.filter(function (c) { return c[0] !== 'bizexp'; }).map(function (c) { return c[1]; }).join(' / ') + ' 중 하나');
-    L.push('- income(수입) category: ' + INC.map(function (c) { return c[1]; }).join(' / ') + ' 중 하나');
+    L.push('- income(수입) category: ' + incPick().map(function (c) { return c[1]; }).join(' / ') + ' 중 하나');
     L.push('- give(주고받은 돈) type: ' + GTYPES.join(' / ') + ' 중 하나. event(경조사일 때만): ' + EKIND.map(function (k) { return k[1]; }).join(' / ') + '. direction: 내가 낸 돈이면 "보냄", 내가 받은 돈이면 "받음". person: 상대 이름 또는 모임 이름');
     L.push('- asset(보유 물건 · 자산) category: ' + ASSET_CATS.map(function (c) { return c[1]; }).join(' / ') + ' 중 하나. date: 구매일, price: 구매 가격');
     if (!SLIM) L.push('- store(사업 장부) kind: 매출 / 원가 / 비용 중 하나. category: 그 안의 분류 이름(예: 카드 매출 · 재료비 · 임대료)');

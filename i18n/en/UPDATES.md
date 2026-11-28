@@ -1,3 +1,10 @@
+## v3.54.5 — Tidier sheets and notifications (2026-11-28)
+
+- Category choices now line up in equal cells, and income categories and fixed-cost buttons are simpler.
+- Notifications are grouped into To check, Coming up, Family and Galog news.
+- The main address is now galog.kr/kr/home. Old addresses still open the same screen.
+- The bottom menu hides while a record sheet is open, so the save button is never covered.
+
 ## v3.54.4 — Layout polish (2026-11-28)
 
 - Fixed the middle 「+」 button being cut off, and tidied the upcoming list in Calendar to fit the screen. Monthly repeats now show only the next one.

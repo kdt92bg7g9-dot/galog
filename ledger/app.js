@@ -37,6 +37,8 @@
   /* 가계부 분류(가계부 앱 lib/book.ts 와 같은 값 — 저장 값이라 바꾸지 않음) */
   var EXP = [['food', '식비'], ['cafe', '카페·간식'], ['transport', '교통'], ['housing', '주거·관리'], ['living', '생활용품'], ['health', '의료·건강'], ['education', '교육'], ['leisure', '문화·여가'], ['beauty', '의류·미용'], ['event', '경조사'], ['baby', '육아'], ['pet', '반려동물'], ['saving', '저축'], ['bizexp', '사업 경비'], ['etc', '기타']];
   var INC = [['salary', '급여'], ['side', '부수입'], ['biz', '사업소득'], ['allowance', '용돈'], ['finance', '이자·배당'], ['support', '지원금·수당'], ['etc_in', '기타 수입']];
+  /* 고르는 칸에서는 사업소득 · 이자·배당을 뺌(2026-11-28 대표 「사업소득 · 이자 배당 없애도 돼」) — 이미 그 분류로 적은 기록은 이름 그대로 보이고, 고칠 때는 그 분류도 남음 */
+  function incPick(cur) { return INC.filter(function (c) { return (c[0] !== 'biz' && c[0] !== 'finance') || c[0] === cur; }); }
   /* 지원금 · 수당(2026-11-23 대표 지시): 부모급여 · 아동수당처럼 통장으로 들어오는 돈. 「○○로 샀음」(이용권 · 지원금으로 쓴 지출)은 수입으로 읽지 않습니다.
      한 줄 기록(datasmith-qa.js INC) · 가계부 앱(datasmith-asset-src/lib/bookBulk.ts GUESS)과 같은 낱말 — 한쪽을 고치면 다른 쪽도. 제도 이름은 docs/POLICY-WATCH.md 에서 지켜봅니다. */
   var SUP_RE = /(?:부모\s*급여|아동\s*(?:기본\s*)?수당|(?:가정\s*)?양육\s*수당|육아\s*휴직\s*급여|육휴\s*급여|출산\s*(?:전후\s*)?휴가\s*급여|출산\s*(?:축하|장려|지원)\s*금|아이\s*맞이\s*지원금|첫\s*만남\s*(?:이용권|바우처)|장려금|보조금|지원금)(?!\s*(?:으로|로)(?:\s|$|[^가-힣]))/;
@@ -391,7 +393,7 @@
     var f = (X.fixinc || []).filter(function (x) { return x.id === id; })[0] || null, cat = f ? f.cat : 'salary';
     S.fi = { id: f ? f.id : null, cat: cat };
     openSheet('<span class="grip"></span><div class="sh-h"><b>' + (f ? '고정 수입 수정' : '고정 수입 등록') + '</b>' + XB + '</div>'
-      + '<div class="fld"><span style="font-size:14.5px;font-weight:700">분류</span><div class="chips" role="group" aria-label="수입 분류" style="flex-wrap:wrap;overflow:visible">' + INC.map(function (c) { return '<button type="button" data-fik="' + c[0] + '"' + (c[0] === cat ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + c[1] + '</button>'; }).join('') + '</div></div>'
+      + '<div class="fld"><span style="font-size:14.5px;font-weight:700">분류</span><div class="chips" role="group" aria-label="수입 분류" style="flex-wrap:wrap;overflow:visible">' + incPick(cat).map(function (c) { return '<button type="button" data-fik="' + c[0] + '"' + (c[0] === cat ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + c[1] + '</button>'; }).join('') + '</div></div>'
       + F('fiName', '이름', '<input id="fiName" type="text" maxlength="30" autocomplete="off" placeholder="' + (cat === 'support' ? '예: 부모급여' : '예: 월급') + '" value="' + esc(f && f.name || '') + '">')
       + supNote('fi', cat)
       + F('fiAmt', '매달 받는 금액', numIn('fiAmt', f ? f.amount : '', '예: 2,500,000'))
@@ -3349,7 +3351,7 @@
       var fon = !!S.fxsel, fn0 = fon ? Object.keys(S.fxsel).length : 0;
       body = '<div class="row"><b style="font-size:15px">' + (fon ? fn0 + '개 선택' : '고정 지출 ' + fx.length + '건') + '</b><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">'
         + (fon ? '<button type="button" class="pill" data-fxselx="1">취소</button><button type="button" class="pill" data-mvopen="fixed"' + (fn0 ? '' : ' disabled style="opacity:.45"') + '>공간으로 이전</button><button type="button" class="pill" data-fxseldel="1"' + (fn0 ? '' : ' disabled') + ' style="color:var(--u-err);border-color:var(--u-err)' + (fn0 ? '' : ';opacity:.45') + '">삭제' + (fn0 ? ' ' + fn0 + '개' : '') + '</button>'
-          : (fx.length ? '<button type="button" class="pill" data-fxselon="1" data-ds-new="2026-11-22">선택</button>' : '') + '<button type="button" class="pill" data-newfixed="fixedcost">+ 고정비</button><button type="button" class="pill" data-newfixed="loan">+ 대출</button>') + '</span></div>'
+          : (fx.length ? '<button type="button" class="pill" data-fxselon="1" data-ds-new="2026-11-22">선택</button>' : '') + '<button type="button" class="pill" data-newfixed="fixedcost">+ 고정비</button>') + '</span></div>'
         + (fon ? '<span class="sub">줄을 골라 「공간으로 이전」(가족 · 모임 · 사업 지출로) 또는 「삭제」를 누릅니다. 끝난 고정비는 삭제보다 줄을 열어 「종료」하면 기록이 남습니다.</span>' : (S.sp === 'me' ? fxHintCard() : ''))
         + (fx.length ? fixedBoard(fx, y, m) : empty('등록한 고정비가 없습니다', '통신비 · 관리비 · 구독 · 보험료 · 대출처럼 매달 나가는 금액을 등록하면 이번 달 지출에 함께 들어갑니다.'))
         + '<span class="sub">종료된 고정비는 수정에서 「종료」를 선택하면 합계에서 제외되고 기록은 남습니다.</span>';
@@ -3451,7 +3453,7 @@
   var numIn = function (id, v, ph) { var cm = !NOCM[id], n = (v != null && v !== '') ? Math.round(v) : ''; return '<input id="' + id + '" type="text" inputmode="numeric" autocomplete="off"' + (cm ? ' data-cm="1"' : '') + ' placeholder="' + (ph || '') + '" value="' + (cm && n !== '' ? commaStr(n) : n) + '">'; };
   function editBook(id) {
     var r = X.book.filter(function (x) { return x.id === id; })[0]; if (!r) return;
-    var cats = r.kind === 'income' ? INC : EXP; S.edit = id; S.editRow = r;
+    var cats = r.kind === 'income' ? incPick(r.category) : EXP; S.edit = id; S.editRow = r;
     openSheet('<span class="grip"></span><div class="sh-h"><b>' + (r.kind === 'income' ? '수입' : '지출') + ' 수정</b>' + XB + '</div>'
       + F('fAmt', '금액', numIn('fAmt', r.amount)) + '<div class="grid2">' + F('fDate', '날짜', '<input id="fDate" type="date" value="' + esc(r.date) + '">') + F('fCat', '분류', sel('fCat', cats, r.category)) + '</div>'
       + F('fMemo', '메모', '<input id="fMemo" type="text" maxlength="80" autocomplete="off" value="' + esc(r.memo || '') + '">')
@@ -4915,7 +4917,7 @@
     L.push('');
     L.push('[칸 설명]');
     L.push('- expense(지출) category: ' + EXP.filter(function (c) { return c[0] !== 'bizexp'; }).map(function (c) { return c[1]; }).join(' / ') + ' 중 하나');
-    L.push('- income(수입) category: ' + INC.map(function (c) { return c[1]; }).join(' / ') + ' 중 하나');
+    L.push('- income(수입) category: ' + incPick().map(function (c) { return c[1]; }).join(' / ') + ' 중 하나');
     L.push('- give(주고받은 돈) type: ' + GTYPES.join(' / ') + ' 중 하나. event(경조사일 때만): ' + EKIND.map(function (k) { return k[1]; }).join(' / ') + '. direction: 내가 낸 돈이면 "보냄", 내가 받은 돈이면 "받음". person: 상대 이름 또는 모임 이름');
     L.push('- asset(보유 물건 · 자산) category: ' + ASSET_CATS.map(function (c) { return c[1]; }).join(' / ') + ' 중 하나. date: 구매일, price: 구매 가격');
     if (!SLIM) L.push('- store(사업 장부) kind: 매출 / 원가 / 비용 중 하나. category: 그 안의 분류 이름(예: 카드 매출 · 재료비 · 임대료)');

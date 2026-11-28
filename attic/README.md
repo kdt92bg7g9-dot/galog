@@ -67,3 +67,4 @@
 다시 꺼내는 법: 세 파일을 제자리로 되돌리고, ledger/index.html · pet/index.html 에 `<script src="/datasmith-guide.js" defer></script>` 를 다시 넣고, help/ctx.js 의 `setTimeout(intro, 1500)` 한 줄을 지움.
 
 | attic/help-clips | 기능 가이드 녹화 도구(record.py · mock.js · rest.py) | 2026-11-23 대표 「홈 화면 추가 애니메이션처럼」으로 녹화 그림(help/clips 131개)을 내리고 how 로 그리는 그림으로 바꿈. 시험 화면(mock · rest)은 화면 점검에 다시 쓸 수 있음 |
+| home-redirect/index.html | 2026-11-28 | 예전 /kr/home/ → 「오늘」 보내기 한 장. 살림(오늘) 화면 주소를 /kr/home/ 으로 바꾸면서(rename-services MAP ledger → home) 내림 |

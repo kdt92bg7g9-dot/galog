@@ -113,7 +113,7 @@
     var f = (X.fixinc || []).filter(function (x) { return x.id === id; })[0] || null, cat = f ? f.cat : 'salary';
     S.fi = { id: f ? f.id : null, cat: cat };
     openSheet('<span class="grip"></span><div class="sh-h"><b>' + (f ? '고정 수입 수정' : '고정 수입 등록') + '</b>' + XB + '</div>'
-      + '<div class="fld"><span style="font-size:14.5px;font-weight:700">분류</span><div class="chips" role="group" aria-label="수입 분류" style="flex-wrap:wrap;overflow:visible">' + INC.map(function (c) { return '<button type="button" data-fik="' + c[0] + '"' + (c[0] === cat ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + c[1] + '</button>'; }).join('') + '</div></div>'
+      + '<div class="fld"><span style="font-size:14.5px;font-weight:700">분류</span><div class="chips" role="group" aria-label="수입 분류" style="flex-wrap:wrap;overflow:visible">' + incPick(cat).map(function (c) { return '<button type="button" data-fik="' + c[0] + '"' + (c[0] === cat ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + c[1] + '</button>'; }).join('') + '</div></div>'
       + F('fiName', '이름', '<input id="fiName" type="text" maxlength="30" autocomplete="off" placeholder="' + (cat === 'support' ? '예: 부모급여' : '예: 월급') + '" value="' + esc(f && f.name || '') + '">')
       + supNote('fi', cat)
       + F('fiAmt', '매달 받는 금액', numIn('fiAmt', f ? f.amount : '', '예: 2,500,000'))

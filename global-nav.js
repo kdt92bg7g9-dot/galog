@@ -899,12 +899,18 @@ function __dsMountCbar() {
   function closePop() { popOpen = false; if (pop && pop.parentNode) pop.parentNode.removeChild(pop); var b = bar.querySelector('#cb-bell'); if (b) b.setAttribute('aria-expanded', 'false'); }
   /* 서비스 화면의 알림창 = 홈 「알림 센터」와 같은 모양(2026-11-12 대표 지시): 서비스 마크로 고르기 · 첫 문장 + 더 보기 · 마크+한글 이름 · 지우기 */
   var popFilter = 'all', popOpenBody = {};
-  var POP_KO = { os: '공통', asset: '살림', pet: '돌봄', cv: '이력서', workout: '스포츠' };
+  /* 알림 묶음은 새 틀에 맞춰 「살펴볼 것 · 다가오는 일 · 가족 · 가록 소식」(2026-11-28 대표 「알림센터 이 명칭이 맞나」 — 예전 공통 · 살림 · 돌봄). 저장된 알림은 그대로, 묶음만 글로 가름 */
+  var POP_KO = { watch: '살펴볼 것', up: '다가오는 일', fam: '가족', os: '가록 소식' };
+  var POP_C = { watch: '#B5652E', up: '#3C5A73', fam: '#5E7A4C', os: '#1F1B16' };
   /* 2026-11-19 대표 지적(알림 센터가 다른 화면과 다름): 밝은 바탕 · 서비스는 「이름 + 색 점」으로 고르기. 주고받은 돈 · 매출 · 계획 알림은 가계부로 묶어 보여 줍니다(저장된 알림은 그대로) */
   var POP_OLD = /칭호|크레딧|공방|챌린지|이용 권한이 추가됐습니다|무료 체험|체험이 (시작|끝)|DATASMITH에 오신 것을 환영|플랜/;   /* datasmith-os.js N_OLD 와 같게 */
   var POP_IN = { envelope: 'asset', business: 'asset', project: 'asset', ledger: 'asset', baby: 'pet' };   /* 2026-11-25: 기기 안 신호(장부 · 육아)가 「공통」으로 묶이던 것 바로잡음 */
-  function popKey(n) { var k = POP_IN[n.svc] || n.svc; return POP_KO[k] && k !== 'os' ? k : 'os'; }
-  function popCol(k) { var x = (window.DS_SERVICES || []).filter(function (v) { return v.key === k; })[0]; return (x && x.light) || '#1A1A1D'; }
+  function popKey(n) { var t = String(n.title || '') + ' ' + String(n.body || '');
+    if (/가족|함께 쓰기|함께 기록|초대|연결|보호자|말풍선|댓글|답글/.test(t)) return 'fam';
+    if (/일정|D-\d|D-DAY|예정|접종|검진|진료|복약|투약|결제일|상환일|마감/.test(t)) return 'up';
+    if (n.local) return 'watch';
+    return 'os'; }
+  function popCol(k) { return POP_C[k] || '#1F1B16'; }
   var POP_TRASH = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
   function popMark(k) { return '<span class="cnp-dot" style="background:' + popCol(k) + '" aria-hidden="true"></span>'; }
   function popFirst(t) { t = String(t || '').replace(/\s+/g, ' ').trim(); var m = /^.{6,}?(?:[.!?。](?=\s|$))/.exec(t); var o = m ? m[0] : t; return o.length > 70 ? o.slice(0, 68).trim() + '…' : o; }
@@ -913,7 +919,7 @@ function __dsMountCbar() {
   function renderPop() {
     if (!pop) return;
     var box = pop.querySelector('.cnp-box'), fl = pop.querySelector('.cnp-filter'); if (!box) return;
-    if (fl) fl.innerHTML = (popItems && popItems.length) ? ['all', 'os', 'asset', 'pet', 'cv', 'workout'].filter(function (k) { return k === 'all' || k === 'asset' || k === 'pet' || popItems.some(function (n) { return popMatch(n, k); }); }).map(function (k) {
+    if (fl) fl.innerHTML = (popItems && popItems.length) ? ['all', 'watch', 'up', 'fam', 'os'].filter(function (k) { return k === 'all' || popItems.some(function (n) { return popMatch(n, k); }); }).map(function (k) {
       var cnt = popItems.filter(function (n) { return !n.read_at && popMatch(n, k); }).length;
       return '<button type="button" class="cnp-f' + (popFilter === k ? ' on' : '') + '" data-pf="' + k + '"' + '>' + (k === 'all' ? '전체' : popMark(k) + POP_KO[k]) + (cnt > 0 ? '<i>' + cnt + '</i>' : '') + '</button>';
     }).join('') : '';

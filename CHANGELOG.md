@@ -1,3 +1,10 @@
+## v3.54.5 (2026-11-28, 대표 「대출이 안 맞지 않아?」 · 「사업소득 · 이자 배당 없애도 돼」 · 「이런 것들 이쁘게」 · 「알림센터 이 명칭이 맞나」 · 「여기 화면은 왜 그런 거야」)
+- 고정비 「+ 대출」 단추 뺌(이미 있는 대출 기록 · 수정은 그대로, 도움말 fixed 고침). 수입 분류에서 사업소득 · 이자·배당 숨김(incPick · #sheet .segx 의 data-v=biz/finance, 이미 그 분류인 기록 · 한 줄 기록 짐작은 그대로 보임).
+- 기록 창 분류 칸: 같은 크기 격자 · 가운데 정렬 · 펼친 분류도 같은 칸 · 「접기」는 둥근 알약(ledger/app.css).
+- 알림 센터 묶음: 공통 · 살림 · 돌봄 → 살펴볼 것 · 다가오는 일 · 가족 · 가록 소식(datasmith-notif.js · global-nav.js popKey — 글 내용으로 가름).
+- 대상 화면 기록 목록 폭을 머리줄과 맞춤(#gs-list). 「여기 화면」은 v3.54.5 에서 고친 「첫 기록 남기기」 되풀이 중의 모습.
+- galog-shell.js: 서비스 창 · 시트가 열리면 하단바 감춤(html.gs-over — 저장 단추 가림 막음). 「첫 기록 남기기」가 같은 화면을 다시 열던 것 → 대상 화면에서는 「기록 종류 모두 보기」(data-qall), 「오늘」 · 기록 탭에서는 ?gall=1.
+- 주소 /kr/ledger/ → /kr/home/: scripts/rename-services.js MAP ledger: home(저장소 폴더 · 코드 속 '/ledger/' 그대로, 옛 주소는 보내는 한 장), root-404 REN ledger · semteo → home, closedTo → /home/, galog-shell U(), native/capacitor.config.json server.url(앱 새 판부터). 예전 /home/ 보내기 한 장은 다락 attic/home-redirect.
 ## v3.54.4 (2026-11-28, 대표 「불안정한 디자인들이 좀 많다」 — 화면 두 장)
 - galog-shell.js: 가운데 + 윗부분이 잘려 보이던 것 — 하단바 단추 공통 overflow:hidden 이 튀어나온 동그라미를 자름 → .gs-plus 만 overflow:visible. 홈 화면 추가 카드(.lvi-wrap) · 알림 등 아래에 뜨는 것은 하단바와 + 위로(bottom: --gs-bar + 34px).
 - 「일정」의 다가오는 일(#gs-up): 좁게 가운데 몰리던 것(flex 안 margin auto) → 화면 폭 그대로, 왼쪽 굵은 띠 대신 D-day 둥근 칩 + ›, 같은 대상의 같은 일(매달 예방약)은 가장 가까운 한 번만, 최대 8줄.

@@ -3045,5 +3045,6 @@
  "<div class=\"row\" style=\"margin:10px 2px -2px\"><b style=\"font-size:15px\">최근 기록</b></div>": "<div class=\"row\" style=\"margin:10px 2px -2px\"><b style=\"font-size:15px\">Recent records</b></div>",
  "어르신": "Senior",
  "돌봄 · 어르신": "Care · Senior",
- "년</b>": "</b>"
+ "년</b>": "</b>",
+ "<button type=\"button\" class=\"pill\" data-newfixed=\"fixedcost\">+ 고정비</button>": "<button type=\"button\" class=\"pill\" data-newfixed=\"fixedcost\">+ Fixed cost</button>"
 }

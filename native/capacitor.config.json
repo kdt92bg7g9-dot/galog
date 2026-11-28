@@ -3,7 +3,7 @@
   "appName": "가록",
   "webDir": "www",
   "server": {
-    "url": "https://galog.kr/kr/ledger/",
+    "url": "https://galog.kr/kr/home/",
     "allowNavigation": [
       "galog.kr",
       "*.galog.kr",
