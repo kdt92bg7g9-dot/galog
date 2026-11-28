@@ -1,3 +1,6 @@
+## v3.54.3 — Add to phone calendar (2026-11-28)
+
+- From the next Galog app update, turn it on in Household “Settings” to keep your Household calendar events in your phone calendar. Only the title, date and time are added.
 ## v3.54.2 — Cleaner people list (2026-11-28)
 
 - Removed the thin line at the top of the shared people list.

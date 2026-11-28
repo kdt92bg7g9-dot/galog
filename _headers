@@ -160,6 +160,9 @@
 /datasmith-dashfold.js
   Cache-Control: public, max-age=31536000, immutable
 
+/datasmith-devcal.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /datasmith-drag.js
   Cache-Control: public, max-age=31536000, immutable
 
@@ -350,6 +353,9 @@
   Cache-Control: public, max-age=31536000, immutable
 
 /galog-screen-skin.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/galog-shell.js
   Cache-Control: public, max-age=31536000, immutable
 
 /galog-stores.js

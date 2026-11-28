@@ -549,6 +549,20 @@
     L.push({ i: 'paw', c: 'var(--s-store)', t: '공간', v: spaces().filter(function (x) { return !(SLIM && x.kind === 'store'); }).length + '개', sub: '만들기 · 이름 · 순서', attrs: 'data-spmanage="1"', viz: dots(spaces().slice(0, 6).map(function (x) { return SPC[x.kind] || 'var(--s-fam)'; })) });
     return GR.head('살림 구성') + GR.tiles(L);
   }
+  /* 휴대폰 캘린더에 넣기(2026-11-28 대표 「앱 기준 시스템 캘린더 — 1번만」): 이번 달을 보고 있을 때 살림 캘린더의 오늘부터 앞으로의 일정을 넘김.
+     제목 · 날짜 · 시각만(금액 · 메모는 넣지 않음 — 제목 속 금액도 뺌). 넣고 맞추는 일은 datasmith-devcal.js 가 휴대폰 안에서 */
+  function devcalSync() {
+    try {
+      if (!window.DS_DEVCAL || !DS_DEVCAL.enabled() || YM !== TODAY.slice(0, 7)) return;
+      var seen = {}, L = events().filter(function (e) { return e.d >= TODAY; }).map(function (e) {
+        var t = String(e.t || '').replace(/\s*[·-]?\s*[₩$]\s?[\d,]+원?/g, '').replace(/\s*[\d,]{4,}원/g, '').trim() || '일정';
+        var tm = /^\d{1,2}:\d{2}/.test(e.when || '') ? String(e.when).slice(0, 5) : '';
+        var uid = (e.k || '') + '|' + e.d + '|' + t + '|' + tm; if (seen[uid]) return null; seen[uid] = 1;
+        return { uid: uid, t: t, d: e.d, time: tm };
+      }).filter(Boolean);
+      DS_DEVCAL.sync(L);
+    } catch (e) {}
+  }
   function vSet() {
     var k = S.sp, c = SP[k], L = curLook();
     var icons = Object.keys(ICONS).map(function (n) { return '<button type="button" class="ib' + (!L.photo && L.icon === n ? ' on' : '') + '" data-icon="' + n + '" aria-label="그림 ' + ICON_NAME[n] + '"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + ICONS[n] + '"/></svg></button>'; }).join('')
@@ -566,7 +580,8 @@
     } else {
       mem = X.pid ? '<div id="set-staff" style="display:flex;flex-direction:column;gap:12px">' + mBody('staff') + '</div><div id="set-cats" style="display:flex;flex-direction:column;gap:12px">' + mBody('cats') + '</div>' : '';
     }
-    return setTiles(k) + '<div class="card" style="gap:12px"><div class="row" style="justify-content:flex-start;gap:14px">' + avatar(k, 72)
+    return setTiles(k) + (window.DS_DEVCAL && DS_DEVCAL.on() ? DS_DEVCAL.card() : '')   /* 휴대폰 캘린더에 넣기 — 가록 앱에서만(datasmith-devcal.js) */
+      + '<div class="card" style="gap:12px"><div class="row" style="justify-content:flex-start;gap:14px">' + avatar(k, 72)
       + '<span style="display:flex;flex-direction:column;gap:8px"><span class="dsq-row"><b style="font-size:16px">' + c.name + ' 공간 그림</b>' + '<details class="dsq"><summary aria-label="설명 보기">?</summary><div>공간 그림과 색은 내 계정에 저장되어 휴대폰 · 컴퓨터에서 같게 보입니다. 함께 쓰는 사람에게는 보이지 않습니다.</div></details>' + '</span><span style="display:flex;gap:6px;flex-wrap:wrap"><label class="pill">사진 선택<input type="file" id="photoIn" accept="image/*" hidden></label>' + (L.photo ? '<button type="button" class="pill" data-nophoto="1">사진 빼기</button>' : '') + '</span></span></div>'
       + '<div style="display:flex;gap:8px;flex-wrap:wrap">' + icons + '</div></div>'
       + '<div class="card" style="gap:12px"><div class="row"><b style="font-size:16px">공간 색</b><span class="sub">막대 · 단추 · 캘린더 점</span></div><div style="display:flex;flex-wrap:wrap;gap:10px">' + sw + '</div>'

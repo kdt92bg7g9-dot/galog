@@ -7503,5 +7503,20 @@
  "<span>반려동물</span><span>아이</span><span>어르신</span><span>살림</span>": "<span>Pets</span><span>Kids</span><span>Seniors</span><span>Home</span>",
  "아이 · 반려동물 · 어르신을 돌보는 전문 케어센터를 위한 전용관을 준비하고 있습니다. 케어센터 등록은 가록 팀에 문의해 주시길 바랍니다.": "We're preparing a hub for professional care centers that look after children, pets, and seniors. To register a care center, please contact the Galog team.",
  "<small>어르신</small><b>병원 일정</b><span>진료비</span>": "<small>Seniors</small><b>Doctor appointment</b><span>Medical cost</span>",
- "<div class=\"gs-mn\"><span>이번 달 쓴 돈</span><a class=\"v\" href=\"/ledger/?go=who&t=": "<div class=\"gs-mn\"><span>Spent this month</span><a class=\"v\" href=\"/ledger/?go=who&t="
+ "<div class=\"gs-mn\"><span>이번 달 쓴 돈</span><a class=\"v\" href=\"/ledger/?go=who&t=": "<div class=\"gs-mn\"><span>Spent this month</span><a class=\"v\" href=\"/ledger/?go=who&t=",
+ "휴대폰 설정에서 가록의 캘린더 권한을 허용하시길 바랍니다": "Please allow calendar access for Galog in your phone settings",
+ "휴대폰 캘린더에 넣지 못했습니다": "Could not add to your phone calendar",
+ "휴대폰 캘린더에 넣었습니다": "Added to your phone calendar",
+ "휴대폰 캘린더에서 「가록」 캘린더를 지웠습니다": "Removed the “Galog” calendar from your phone",
+ "휴대폰 캘린더에 넣기를 껐습니다": "Phone calendar sync is off",
+ "넣지 못했습니다 · 다시 시도합니다": "Couldn’t add · will try again",
+ "마지막으로 맞춘 때 ": "Last synced ",
+ "맞추는 중입니다": "Syncing",
+ "살림 캘린더 일정을 휴대폰 캘린더에": "Household calendar events to your phone calendar",
+ "<div class=\"card\" id=\"ds-devcal\" data-fold-label=\"휴대폰 캘린더\" data-ds-new=\"2026-11-28\" style=\"gap:10px\">": "<div class=\"card\" id=\"ds-devcal\" data-fold-label=\"Phone calendar\" data-ds-new=\"2026-11-28\" style=\"gap:10px\">",
+ "<div class=\"row\" style=\"align-items:center;gap:10px\"><div style=\"flex:1;min-width:0\"><b style=\"font-size:15.5px\">휴대폰 캘린더에 넣기</b><div class=\"note\" style=\"margin-top:2px\">": "<div class=\"row\" style=\"align-items:center;gap:10px\"><div style=\"flex:1;min-width:0\"><b style=\"font-size:15.5px\">Add to phone calendar</b><div class=\"note\" style=\"margin-top:2px\">",
+ "끄기": "Turn off",
+ "켜기": "Turn on",
+ "<p class=\"note\" style=\"margin:0\">휴대폰 캘린더의 「가록」 캘린더에 제목 · 날짜 · 시각만 넣습니다.</p>": "<p class=\"note\" style=\"margin:0\">Only the title, date and time go into the “Galog” calendar on your phone.</p>",
+ "<div class=\"two\" style=\"display:grid;grid-template-columns:1fr 1fr;gap:8px\"><button type=\"button\" class=\"btn ghost\" data-devcal=\"keep\">일정은 남기고 끄기</button><button type=\"button\" class=\"btn ghost del\" data-devcal=\"rm\">「가록」 캘린더 지우고 끄기</button></div>": "<div class=\"two\" style=\"display:grid;grid-template-columns:1fr 1fr;gap:8px\"><button type=\"button\" class=\"btn ghost\" data-devcal=\"keep\">Turn off, keep events</button><button type=\"button\" class=\"btn ghost del\" data-devcal=\"rm\">Turn off, remove “Galog” calendar</button></div>"
 }

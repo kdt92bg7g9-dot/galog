@@ -630,6 +630,42 @@ def links(pg):
 WIDGET_INIT = "\nwindow.Capacitor = { isNativePlatform: function () { return true; }, getPlatform: function () { return 'ios'; }, Plugins: { GalogWidget: { save: function (o) { (window.__w = window.__w || []).push(o); return Promise.resolve(); } } } };"
 
 
+DEVCAL_INIT = """
+(function () { var L = window.__cal = { cals: [], ev: {}, n: 0, calls: [] };
+  window.Capacitor = { isNativePlatform: function () { return true; }, getPlatform: function () { return 'ios'; }, Plugins: { CapacitorCalendar: {
+    requestFullCalendarAccess: function () { L.calls.push('perm'); return Promise.resolve({ result: 'granted' }); },
+    listCalendars: function () { return Promise.resolve({ result: L.cals.slice() }); },
+    createCalendar: function (o) { var id = 'c' + (++L.n); L.cals.push({ id: id, title: o.title }); L.calls.push('cal'); return Promise.resolve({ id: id }); },
+    deleteCalendar: function (o) { L.cals = L.cals.filter(function (c) { return c.id !== o.id; }); L.ev = {}; L.calls.push('delcal'); return Promise.resolve(); },
+    createEvent: function (o) { var id = 'e' + (++L.n); L.ev[id] = o; return Promise.resolve({ id: id, ics: null }); },
+    modifyEvent: function (o) { if (!L.ev[o.id]) return Promise.reject(new Error('gone')); L.ev[o.id] = Object.assign(L.ev[o.id], o); return Promise.resolve(); },
+    deleteEvent: function (o) { delete L.ev[o.id]; return Promise.resolve(); }
+  } } };
+})();"""
+
+
+def devcal(pg):
+    """휴대폰 캘린더에 넣기(2026-11-28): 앱(가짜 캘린더 기능)에서 설정 카드 → 켜기 → 「가록」 캘린더 · 앞으로의 일정만 · 금액 없이, 끄기 → 지우기"""
+    S = 'devcal'
+    pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(4500); clean(pg)
+    pg.evaluate("() => { var b = document.querySelector('[data-sp=me]'); b && b.click(); }"); pg.wait_for_timeout(600)
+    pg.evaluate("() => { var b = document.querySelector('#tabs [data-tab=settings]'); b && b.click(); }"); pg.wait_for_timeout(900)
+    pg.evaluate("() => { var w = document.querySelector('#ds-devcal'); var g = w && w.closest('.ds-tgo[hidden]'); if (g && window.DS_TABTILES) DS_TABTILES.reveal(w); }"); pg.wait_for_timeout(300)
+    ok(S, '앱에서는 설정에 「휴대폰 캘린더에 넣기」 카드', pg.evaluate("() => !!document.querySelector('#ds-devcal [data-devcal=on]')"))
+    pg.evaluate("() => document.querySelector('#ds-devcal [data-devcal=on]').click()"); pg.wait_for_timeout(5500)
+    r = pg.evaluate("() => { var L = window.__cal, E = Object.keys(L.ev).map(function (k) { return L.ev[k]; }), t = new Date(); t.setHours(0, 0, 0, 0); return { perm: L.calls.indexOf('perm') >= 0, cals: L.cals.map(function (c) { return c.title; }), n: E.length, past: E.filter(function (e) { return e.startDate < t.getTime(); }).length, won: E.filter(function (e) { return /₩|[0-9],[0-9]{3}원/.test(e.title); }).length, extra: E.filter(function (e) { return e.description || e.location; }).length }; }")
+    ok(S, '권한을 묻고 「가록」 캘린더 하나', r['perm'] and r['cals'] == ['가록'], str(r))
+    ok(S, '오늘 이후 일정만 · 제목에 금액 없음 · 메모/장소 없음', r['n'] >= 1 and r['past'] == 0 and r['won'] == 0 and r['extra'] == 0, str(r))
+    n0 = r['n']
+    pg.evaluate("() => { var b = document.querySelector('#tabs [data-tab=dash]'); b && b.click(); }"); pg.wait_for_timeout(2500)
+    ok(S, '다시 그려도 같은 일정을 또 넣지 않음', pg.evaluate("() => Object.keys(window.__cal.ev).length") == n0)
+    pg.evaluate("() => { var b = document.querySelector('#tabs [data-tab=settings]'); b && b.click(); }"); pg.wait_for_timeout(900)
+    pg.evaluate("() => { var w = document.querySelector('#ds-devcal'); if (w && window.DS_TABTILES) DS_TABTILES.reveal(w); }"); pg.wait_for_timeout(300)
+    pg.evaluate("() => document.querySelector('#ds-devcal [data-devcal=off]').click()"); pg.wait_for_timeout(300)
+    pg.evaluate("() => document.querySelector('#ds-devcal [data-devcal=rm]').click()"); pg.wait_for_timeout(900)
+    ok(S, '끄면서 「가록」 캘린더 지우기 · 다시 켜기 단추', pg.evaluate("() => window.__cal.cals.length === 0 && !!document.querySelector('#ds-devcal [data-devcal=on]')"))
+
+
 def widget(pg):
     """홈 화면 위젯 요약(2026-11-25): 앱 안에서 장부 · 반려동물 · 육아가 숫자 · 날짜만 넘기는지(가짜 앱 기능으로)"""
     S = 'widget'
@@ -1798,7 +1834,7 @@ def gs_first(pg):
     pg.evaluate("() => document.querySelector('[data-gs-fgo]').click()"); pg.wait_for_timeout(4000)
     ok(S, '다음 → 첫 대상 등록 화면', pg.evaluate("() => /\\/senior\\//.test(location.pathname)"))
 
-RUN = {'gs_main': gs_main, 'gs_first': gs_first, 'notes': notes, 'who': who, 'qacard': qacard, 'lastval': lastval, 'voice': voice, 'shots': shots, 'conds': conds, 'famhall': famhall, 'stores': stores, 'langfl': langfl, 'homeprof': homeprof, 'pickbar': pickbar, 'ledger': ledger, 'senior': senior, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'ledger_thing': ledger_thing, 'ledger_recall': ledger_recall, 'care_next': care_next, 'baby_last': baby_last, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'pet_gpsask': pet_gpsask, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget, 'family': family, 'baby_std': baby_std, 'care_first': care_first, 'care_pick': care_pick, 'parent': parent, 'parent_sync': parent_sync, 'care_center': care_center, 'livebar': livebar}
+RUN = {'gs_main': gs_main, 'gs_first': gs_first, 'notes': notes, 'who': who, 'qacard': qacard, 'lastval': lastval, 'voice': voice, 'shots': shots, 'conds': conds, 'famhall': famhall, 'stores': stores, 'langfl': langfl, 'homeprof': homeprof, 'pickbar': pickbar, 'ledger': ledger, 'senior': senior, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'ledger_thing': ledger_thing, 'ledger_recall': ledger_recall, 'care_next': care_next, 'baby_last': baby_last, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'pet_gpsask': pet_gpsask, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget, 'devcal': devcal, 'family': family, 'baby_std': baby_std, 'care_first': care_first, 'care_pick': care_pick, 'parent': parent, 'parent_sync': parent_sync, 'care_center': care_center, 'livebar': livebar}
 
 GS_OFF = "\ntry { localStorage.setItem('ds.gs.off', '1'); } catch (e) {}"   # 예전 단계는 새 틀(galog-shell.js)을 끄고 기능 · 저장만 봄 — 새 틀은 gs_* 단계가 봄
 FX_INIT = "\ntry { localStorage.setItem('ds.fx.v1', JSON.stringify({ cur: 'CHF', skip: 1 })); localStorage.setItem('ds.fx.rates.v1', JSON.stringify({ krw: { CHF: 1600 }, date: '2026-11-24', at: Date.now() })); } catch (e) {}"
@@ -1809,7 +1845,7 @@ if __name__ == '__main__':
         b = p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
         for svc in which:
             print(svc, flush=True)
-            c = b.new_context(viewport={'width': 390, 'height': 844}, locale='ko-KR', service_workers='block'); c.add_init_script(("try { if (!localStorage.getItem('ds.fx.v1')) localStorage.setItem('ds.fx.v1', JSON.stringify({ chosen: 0 })); } catch (e) {}\n" if svc == 'ledger_fxask' else '') + INIT + ('' if svc.startswith('gs') else GS_OFF) + (FX_INIT if svc == 'ledger_fx' else '') + ('\ntry { localStorage.setItem("pet.v1.u-demo", ' + json.dumps(json.dumps(PET_SEED, ensure_ascii=False)) + '); } catch (e) {}' if svc in ('pet_live', 'links', 'widget', 'pet_checkup', 'pet_medx', 'pet_train', 'pet_trash', 'pet_vaxlist', 'pet_gpsask', 'care_next') else '') + (WIDGET_INIT if svc == 'widget' else '')); c.route('**/*', handler)
+            c = b.new_context(viewport={'width': 390, 'height': 844}, locale='ko-KR', service_workers='block'); c.add_init_script(("try { if (!localStorage.getItem('ds.fx.v1')) localStorage.setItem('ds.fx.v1', JSON.stringify({ chosen: 0 })); } catch (e) {}\n" if svc == 'ledger_fxask' else '') + INIT + ('' if svc.startswith('gs') else GS_OFF) + (FX_INIT if svc == 'ledger_fx' else '') + ('\ntry { localStorage.setItem("pet.v1.u-demo", ' + json.dumps(json.dumps(PET_SEED, ensure_ascii=False)) + '); } catch (e) {}' if svc in ('pet_live', 'links', 'widget', 'pet_checkup', 'pet_medx', 'pet_train', 'pet_trash', 'pet_vaxlist', 'pet_gpsask', 'care_next') else '') + (WIDGET_INIT if svc == 'widget' else '') + (DEVCAL_INIT if svc == 'devcal' else '')); c.route('**/*', handler)
             pg = c.new_page(); errs = []
             pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
             try: RUN[svc](pg)

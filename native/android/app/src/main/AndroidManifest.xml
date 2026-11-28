@@ -87,6 +87,9 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- 알림(기록 알림 · 투약 시각, 산책 중 표시) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- 설정에서 「휴대폰 캘린더에 넣기」를 켰을 때만: 「가록」 캘린더를 만들고 가록 일정을 넣고 맞춤(2026-11-28) -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <uses-permission android:name="android.permission.WRITE_CALENDAR" />
     <!-- 산책 위치(이용자가 「허용하고 시작」을 누른 산책 중에만, 경로는 이 기기에만 — 처리방침 Pet 산책 위치 기록). 「항상 허용」(ACCESS_BACKGROUND_LOCATION)은 받지 않음 -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />

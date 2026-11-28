@@ -1600,5 +1600,12 @@
  "가운데 「+」를 누르면 「골라서 기록」 · 「한 줄로 기록」 가운데 고를 수 있습니다.": "Tap the 「+」 in the middle to choose 「Choose and record」 or 「Record in one line」.",
  "숫자는 각 대상 화면이 이 기기에 남긴 요약을 읽습니다. 다른 기기에서 남긴 기록은 그 대상 화면을 한 번 열면 함께 보입니다.": "Numbers come from the summary each profile screen keeps on this device. Records added on another device appear after you open that profile once.",
  "숫자 칸을 누르면 그 기록 창이 바로 열립니다.": "Tap a number to open that record right away.",
- "골라서 기록 · 한 줄로 기록": "Choose and record · Record in one line"
+ "골라서 기록 · 한 줄로 기록": "Choose and record · Record in one line",
+ "가록 앱(아이폰 · 안드로이드)에서만 쓸 수 있습니다.": "Available only in the Galog app (iPhone · Android).",
+ "휴대폰 캘린더에 넣기": "Add to phone calendar",
+ "가록 앱에서 켜면 휴대폰 캘린더에 「가록」 캘린더를 만들고, 살림 캘린더의 오늘 이후 일정을 제목 · 날짜 · 시각만 넣어 계속 맞춥니다. 금액 · 메모는 넣지 않으며 가록 서버로 보내는 것은 없습니다.": "Turn it on in the Galog app to create a “Galog” calendar on your phone and keep upcoming Household calendar events in it — title, date and time only. Amounts and notes are not added, and nothing is sent to Galog servers.",
+ "살림 「설정」을 엽니다.": "Open Household “Settings”.",
+ "「휴대폰 캘린더에 넣기」의 「켜기」를 누릅니다.": "Tap “Turn on” under “Add to phone calendar”.",
+ "휴대폰이 캘린더 권한을 물으면 허용합니다.": "Allow calendar access when your phone asks.",
+ "가록 앱에서만 보입니다. 끌 때 「가록」 캘린더를 지울지 고를 수 있습니다.": "Shown only in the Galog app. When turning it off, you can choose whether to remove the “Galog” calendar."
 }
