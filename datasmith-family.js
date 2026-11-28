@@ -163,6 +163,16 @@
     } catch (e) {}
   }
   if (window.top === window) { addEventListener('scroll', whereSync, { passive: true }); addEventListener('resize', whereSync); setInterval(whereSync, 700); }
+  var EDITS = {};
+  function editSheet(k) {
+    var m = members().filter(function (x) { return x.key === k; })[0]; if (!m) return;
+    sheet(m.name + ' 수정', '<button type="button" class="btn" data-fam-photo="' + esc(k) + '">사진 바꾸기</button><button type="button" class="btn" data-fam-editgo="' + esc(k) + '">이름 · 정보 수정</button>');
+  }
+  function editGo(k) {   /* 그 화면이 원래 하던 「수정」(프로필 화면 열기 등)을 그대로 누르고, 이미 그 화면이면 입력 칸으로 내려감 */
+    var at = EDITS[k]; close(); if (!at) return;
+    var h = document.createElement('div'); h.hidden = true; h.innerHTML = '<button type="button" ' + at + '></button>'; document.body.appendChild(h); try { h.firstChild.click(); } catch (e) {} h.remove();
+    [450, 1100].forEach(function (ms) { setTimeout(function () { try { var f = document.getElementById('pName') || document.querySelector('#view form input, main form input'); if (f && !f.closest('#fam-sh') && f.getClientRects().length) { var r = f.getBoundingClientRect(); if (r.top > innerHeight * 0.7 || r.top < 60) window.scrollTo({ top: Math.max(0, window.scrollY + r.top - innerHeight * 0.35), behavior: 'smooth' }); } } catch (e) {} }, ms); });
+  }
   function groupBar(M, cur, itemOf, add, edit) {
     var D = M.filter(function (m) { return m.svc !== 'ledger'; }), L = M.filter(function (m) { return m.svc === 'ledger' && m.key !== 'ledger:all'; });
     var SS = {}, FC = {}; try { ((JSON.parse(localStorage.getItem('ds.salim.sp') || 'null') || {}).list || []).forEach(function (x) { SS['ledger:' + x.id] = x; }); } catch (e) {}
@@ -209,7 +219,9 @@
       + '<div class="h4-pan" data-at="' + (cards.indexOf(sel) > 0 ? 'r' : 'l') + '"><div class="h4-ph"><b>' + esc(sel ? sel.name : '') + ' 프로필</b><span>'
         /* 가계부 화면에서 가족을 골랐을 때(2026-11-29 대표 「수정에서 넣고 싶은 프로필 넣고 빼고 싶은 애들 빼게」): 「수정」 = 이 가족에 보일 프로필 · 구성원 넣고 빼기, 「＋ 추가」 = 새 프로필 만들기 */
         + (canPick ? '<button type="button" class="h4-lnk" data-famwho="' + esc(sid) + '" aria-label="' + esc(sel.name) + ' 프로필 · 구성원 넣고 빼기">수정</button>'
-          : (edit && edit.attrs ? '<button type="button" class="h4-lnk" ' + edit.attrs + ' aria-label="' + esc(edit.aria || '수정') + '">' + esc(edit.label || '수정') + '</button>' : ''))
+          : (edit && edit.attrs ? (cur && cur.svc !== 'ledger' && (edit.label || '수정') === '수정'
+              ? (function () { EDITS[cur.key] = edit.attrs; return '<button type="button" class="h4-lnk" data-fam-edit="' + esc(cur.key) + '" aria-label="' + esc(cur.name) + ' 사진 · 정보 수정">수정</button>'; })()   /* 「수정」 = 사진 바꾸기 · 정보 수정 고르기(2026-11-29 대표 「프사 바꾸고 싶은데 수정이 안 눌려」 — 이미 그 화면이면 아무 일도 없던 것) */
+              : '<button type="button" class="h4-lnk" ' + edit.attrs + ' aria-label="' + esc(edit.aria || '수정') + '">' + esc(edit.label || '수정') + '</button>') : ''))
         + '<button type="button" class="h4-lnk" ' + ((add && add.attrs) || addAt) + ' aria-label="새 프로필 추가">＋ 추가</button></span></div>'
         + (P.length || PP.length || mbtn ? '<div class="h4-ps" role="group" aria-label="프로필 고르기">' + mbtn + P.map(pbtn).join('') + PP.map(hbtn).join('') + '</div>' : '<span class="h4-em">아직 프로필이 없습니다. 「수정」에서 고르거나 「＋ 추가」로 새로 만드시길 바랍니다.</span>') + '</div>'
       + '<div class="h4-rest">' + rest.map(function (f) { var it = itemOf(f), Q = profs(f), bg = big(f);
@@ -391,6 +403,7 @@
   function redraw() { try { if (typeof DS_FAMILY.onChange === 'function') DS_FAMILY.onChange(); } catch (e) {} }
 
   document.addEventListener('click', function (e) {
+    var ed = e.target.closest && e.target.closest('[data-fam-edit],[data-fam-editgo]'); if (ed) { e.preventDefault(); e.stopPropagation(); return ed.hasAttribute('data-fam-edit') ? editSheet(ed.getAttribute('data-fam-edit')) : editGo(ed.getAttribute('data-fam-editgo')); }
     var mt = e.target.closest && e.target.closest('[data-fam-me],[data-fam-mesave],[data-fam-mephdel]');
     if (mt) { e.preventDefault(); e.stopPropagation(); if (mt.hasAttribute('data-fam-me')) { ME = null; return meSheet(); } if (mt.hasAttribute('data-fam-mesave')) return meSave(); if (ME) { var ne = document.getElementById('fam-me-nm'); if (ne) ME.name = ne.value; ME.ph = ''; return meSheet(); } return; }
     var ph = e.target.closest && e.target.closest('[data-fam-photo]'); if (ph) { e.preventDefault(); e.stopPropagation(); return photoSheet(ph.getAttribute('data-fam-photo')); }

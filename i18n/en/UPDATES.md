@@ -1,3 +1,7 @@
+## v3.54.48 — Change a photo from "Edit" (2026-11-29)
+
+- Tapping "Edit" on the family row now lets you choose "Change photo" or "Edit name & details".
+
 ## v3.54.47 — One story per family · pick single records (2026-11-29)
 
 - The family story screen no longer shows chips for other families' stories. You see only the story of the family chosen at the top, titled "… family story".

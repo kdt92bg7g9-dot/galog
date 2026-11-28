@@ -8153,5 +8153,8 @@
  " 화면에서 기록하면 여기서 하나씩 고를 수 있습니다.</span></div>": " — record on that screen and you can pick them one by one here.</span></div>",
  " 가족 이야기": " family story",
  "\"><span><b>기록 하나씩 고르기</b><small>": "\"><span><b>Pick a single record</b><small>",
- "의 모든 기록에서 고릅니다</small></span><em>›</em></button></div>": " · choose from all records</small></span><em>›</em></button></div>"
+ "의 모든 기록에서 고릅니다</small></span><em>›</em></button></div>": " · choose from all records</small></span><em>›</em></button></div>",
+ "\">사진 바꾸기</button><button type=\"button\" class=\"btn\" data-fam-editgo=\"": "\">Change photo</button><button type=\"button\" class=\"btn\" data-fam-editgo=\"",
+ "\">이름 · 정보 수정</button>": "\">Edit name & details</button>",
+ " 사진 · 정보 수정\">수정</button>": " — edit photo & details\">Edit</button>"
 }
