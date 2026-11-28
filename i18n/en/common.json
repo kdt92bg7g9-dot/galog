@@ -7831,5 +7831,7 @@
  "<b>아직 글이 없습니다</b><span class=\"sub\">오늘 기록을 불러오거나 사진 한 장으로 시작하시길 바랍니다. 글을 남기면 가족에게 알림이 갑니다.</span></div>": "<b>No posts yet</b><span class=\"sub\">Start by bringing in today's records or a single photo. Your family is notified when you post.</span></div>",
  "<label class=\"fh-lbl\">가족 이야기 이름<input id=\"fhNew\" maxlength=\"30\" placeholder=\"(예시) 우리 집\" value=\"": "<label class=\"fh-lbl\">Family Story name<input id=\"fhNew\" maxlength=\"30\" placeholder=\"(Example) Our home\" value=\"",
  "가족 가계부 추가": "Add a family budget",
- "이 가족의 프로필 고르기": "Choose this family's profiles"
+ "이 가족의 프로필 고르기": "Choose this family's profiles",
+ "<span class=\"sub\">이미 만든 가족 이야기를 이 가족에 이을 수 있습니다.</span><div class=\"fh-chips\">": "<span class=\"sub\">You can link a Family Story you already made to this family.</span><div class=\"fh-chips\">",
+ "」 잇기</button>": "」 Link</button>"
 }

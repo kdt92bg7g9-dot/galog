@@ -152,7 +152,8 @@
     var R = FH.rooms == null ? null : room();
     if (sb() && FH.rooms != null && FH.open && FH.sp && !R) {
       var inv = FH.rooms.filter(function (r) { return r.status === 'invited'; }).map(function (r) { return '<button type="button" class="fh-inv" data-fh-join="' + esc(r.id) + '"><b>' + esc(r.invited_by || '가족') + '님이 「' + esc(r.name) + '」에 초대했습니다</b><span>들어가기 ›</span></button>'; }).join('');
-      return '<div class="card fam-card fh-card"><div class="row"><b style="font-size:15px">' + esc(FH.sp.name) + ' 가족 이야기</b></div>' + inv + '<span class="sub">이 가족의 글 · 사진 · 기록을 한곳에 나눕니다.</span><button type="button" class="btn" data-fh-new="1" style="background:var(--u-acc,#A8432F);color:var(--u-on,#fff);border-color:transparent">시작하기</button></div>';
+      return '<div class="card fam-card fh-card"><div class="row"><b style="font-size:15px">' + esc(FH.sp.name) + ' 가족 이야기</b></div>' + inv + (function () { var M = spMap(), used = {}; Object.keys(M).forEach(function (k) { if (k !== FH.sp.id) used[M[k]] = 1; }); var L = FH.rooms.filter(function (r) { return r.status === 'active' && !used[r.id]; }); return L.length ? '<span class="sub">이미 만든 가족 이야기를 이 가족에 이을 수 있습니다.</span><div class="fh-chips">' + L.map(function (r) { return '<button type="button" data-fh-link="' + esc(r.id) + '">「' + esc(r.name) + '」 잇기</button>'; }).join('') + '</div>' : ''; })()
+        + '<span class="sub">이 가족의 글 · 사진 · 기록을 한곳에 나눕니다.</span><button type="button" class="btn" data-fh-new="1" style="background:var(--u-acc,#A8432F);color:var(--u-on,#fff);border-color:transparent">시작하기</button></div>';
     }
     if (!sb() || FH.rooms == null || !FH.open || !R) return '<div class="card fam-card fh-card">' + cardInner() + '</div>';
     return paint(true);
@@ -324,8 +325,9 @@
   async function act(fn, args, done) { var c = sb(); try { var r = await c.rpc(fn, args); if (r.error) throw r.error; if (done) await done(r.data); } catch (e) { toast(err(e)); } }
 
   document.addEventListener('click', function (e) {
-    var t = e.target.closest && e.target.closest('[data-fh-open],[data-fh-write],[data-fh-new],[data-fh-join],[data-fh-close],[data-fh-set],[data-fh-back],[data-fh-room],[data-fh-svc],[data-fh-f],[data-fh-post],[data-fh-unpick],[data-fh-cm],[data-fh-pdel],[data-fh-cdel],[data-fh-edit],[data-fh-zoom],[data-fh-ok],[data-fh-invite],[data-fh-kick],[data-fh-rename],[data-fh-leave],[data-fh-rdel],[data-fh-back2],[data-fh-pick],[data-fh-take],[data-fh-sug],[data-fh-uncard],[data-fh-sensgo],[data-fh-sensok],[data-fh-sensoff],[data-fh-hmenu],[data-fh-hide],[data-fh-unhide]');
+    var t = e.target.closest && e.target.closest('[data-fh-link],[data-fh-open],[data-fh-write],[data-fh-new],[data-fh-join],[data-fh-close],[data-fh-set],[data-fh-back],[data-fh-room],[data-fh-svc],[data-fh-f],[data-fh-post],[data-fh-unpick],[data-fh-cm],[data-fh-pdel],[data-fh-cdel],[data-fh-edit],[data-fh-zoom],[data-fh-ok],[data-fh-invite],[data-fh-kick],[data-fh-rename],[data-fh-leave],[data-fh-rdel],[data-fh-back2],[data-fh-pick],[data-fh-take],[data-fh-sug],[data-fh-uncard],[data-fh-sensgo],[data-fh-sensok],[data-fh-sensoff],[data-fh-hmenu],[data-fh-hide],[data-fh-unhide]');
     if (!t) return; var g = function (a) { return t.getAttribute(a); };
+    if (t.hasAttribute('data-fh-link')) { if (FH.sp) { var ML = spMap(); ML[FH.sp.id] = g('data-fh-link'); spMap(ML); pickSp(); paintLine(); } return; }
     if (t.hasAttribute('data-fh-open')) { e.preventDefault(); FH.view = 'feed'; paint(); load(true); return; }
     if (t.hasAttribute('data-fh-write')) { e.preventDefault(); var wm = g('data-fh-write'); if (!document.getElementById('fh') || !room()) { FH.view = 'feed'; paint(); load(true); if (!room()) return; } startWrite(wm === '1' ? 'text' : wm); return; }
     if (t.hasAttribute('data-fh-back2')) { FH.view = FH.back || 'feed'; return paint(); }
