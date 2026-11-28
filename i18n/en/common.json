@@ -8048,5 +8048,10 @@
  "\" aria-label=\"말풍선 남기기\"><button type=\"submit\">남기기</button></form></div>": "\" aria-label=\"Leave a comment\"><button type=\"submit\">Post</button></form></div>",
  "부를 가족 고르기": "Choose family to mention",
  "<small>부를 가족</small>": "<small>Mention</small>",
- "올렸습니다. 부른 가족에게 알림이 갑니다": "Posted. The family members you mentioned will be notified"
+ "올렸습니다. 부른 가족에게 알림이 갑니다": "Posted. The family members you mentioned will be notified",
+ " 홈": " home",
+ " 화면 열기\">": " — open\">",
+ " 화면 ›</button>": " ›</button>",
+ "으로 돌아가기\"><i aria-hidden=\"true\">‹</i>": " — go back\"><i aria-hidden=\"true\">‹</i>",
+ " 홈</b></div>": " home</b></div>"
 }

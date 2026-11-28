@@ -76,6 +76,8 @@
     if (b.hasAttribute('data-spsave')) return spaceSave(b);
     if (b.hasAttribute('data-spdel')) return spaceDel(b);
     if (b.hasAttribute('data-go')) return setSpace(b.getAttribute('data-go'));
+    if (b.hasAttribute('data-godash')) { closeSheet(true); tabOn('dash'); go('dash'); try { window.scrollTo(0, 0); } catch (eS) {} return; }   /* 가족 홈 「지출」 칸의 「가계부 열기」 */
+    if (b.getAttribute('data-tab') === 'dash') { if (S.view === 'glance') { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (eT) { window.scrollTo(0, 0); } return; } return window.DS_LEDGER_HOME(); }   /* 「대시보드」 = 가족 홈(2026-11-29) — 가계부 대시보드는 홈 「지출」 칸에서 */
     if (b.hasAttribute('data-tab')) { tabOn(b.getAttribute('data-tab')); return go(b.getAttribute('data-tab')); }
     if (b.hasAttribute('data-back')) { if (S.view === 'asset') { S.mtab = 'asset'; tabOn('manage'); return go('manage'); } tabOn('dash'); return go('dash'); }
     if (b.hasAttribute('data-give')) { S.giveType = '전체'; S.gKind = ''; return go('give'); }

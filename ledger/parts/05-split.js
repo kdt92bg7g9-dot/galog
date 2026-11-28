@@ -266,7 +266,7 @@
     /* 시안 F 「지금 할 일 강조형」(2026-11-29 대표 「이걸로 하자」): 가장 먼저 할 일 하나를 큰 색 카드로, 나머지 숫자는 한 줄 세 칸, 캘린더는 이번 주 줄, 가족은 한 줄.
        칸을 누르면 원래 카드가 그 묶음 바로 아래에 펼쳐짐(한 번에 하나 — 예전 위젯과 같은 S.glOpen) */
     var byK = {}; WG.forEach(function (w) { byK[w[0]] = w; });
-    var panelOf = function (keys) { return keys.indexOf(S.glOpen) >= 0 && byK[S.glOpen] ? '<div class="gl-wopen" data-for="' + S.glOpen + '">' + byK[S.glOpen][6] + '</div>' : ''; };
+    var panelOf = function (keys) { return keys.indexOf(S.glOpen) >= 0 && byK[S.glOpen] ? '<div class="gl-wopen" data-for="' + S.glOpen + '">' + byK[S.glOpen][6] + (S.glOpen === 'cost' ? '<button type="button" class="btn sp" data-godash="1" style="width:100%;margin-top:10px">가계부 열기</button>' : '') + '</div>' : ''; };
     var t0 = todo[0], hero = t0
       ? '<div class="gl-hero" data-no-fold="1" style="--c:' + t0.c + '"><span class="k">해야 할 일 ' + todo.length + '건</span><b class="t">' + esc(t0.t) + '</b>' + (t0.sub ? '<small>' + esc(t0.sub) + '</small>' : '')
         + '<span class="acts"><button type="button" class="pri" ' + t0.attrs + '>바로 하기</button>' + (todo.length > 1 ? '<button type="button" class="sec" data-glw="todo" aria-expanded="' + (S.glOpen === 'todo') + '">' + (S.glOpen === 'todo' ? '접기' : '모두 보기 ' + todo.length) + '</button>' : '') + '</span></div>'
@@ -1194,7 +1194,7 @@
       try { localStorage.setItem('ds.salim.sp', JSON.stringify({ at: Date.now(), list: SPL.filter(function (x) { return !x.all && (x.kind === 'me' || x.kind === 'fam'); }).map(function (x) { return { id: x.id, kind: x.kind, name: x.name || (x.kind === 'me' ? '나' : '가족'), club: x.kind === 'fam' && spClub(x) ? 1 : 0, who: x.kind === 'fam' && X.famwho && Array.isArray(X.famwho[x.id]) ? X.famwho[x.id] : undefined, ppl: x.kind === 'fam' ? spPplNames(x) : undefined, line: x.kind === 'me' ? mLabel(YM) + ' 지출 ' + W(mySpend(YM)) : (x.members ? '구성원 ' + x.members.length + '명' : '함께 쓰는 가계부') }; }) })); } catch (eSS) {}
       var UNI = '';   /* 모든 화면 같은 프로필 모듈(2026-11-28 대표 「동그라미 친 모듈 하나만 · 가계부의 나 · 가족도 넣어 줘」) */
       try { if (window.DS_FAMILY && DS_FAMILY.photo) DS_FAMILY.photo.ledger = { can: function () { return false; } }; } catch (eH) {}
-      try { if (window.DS_FAMILY && DS_FAMILY.topCard) UNI = DS_FAMILY.topCard({ cur: S.sp === 'all' ? 'ledger:all' : 'ledger:' + (csp ? csp.id : S.sp), edit: { attrs: 'data-spmanage="1"', aria: '공간 수정 · 추가 · 삭제', label: '수정' },
+      try { if (window.DS_FAMILY && DS_FAMILY.topCard) UNI = DS_FAMILY.topCard({ cur: S.sp === 'all' ? 'ledger:all' : 'ledger:' + (csp ? csp.id : S.sp), view: S.view, edit: { attrs: 'data-spmanage="1"', aria: '공간 수정 · 추가 · 삭제', label: '수정' },
         same: function (m) { if (m.svc !== 'ledger') return null; var x = SPL.filter(function (y) { return 'ledger:' + y.id === m.key; })[0]; return x ? 'data-sp="' + x.kind + '" data-spid="' + esc(x.id) + '"' : null; },
         fallback: null }); } catch (eU) { UNI = ''; }   /* 「가계부 전체」 칩은 뺌(2026-11-29 대표 「어쩔 때 뜨고 어쩔 때 안 떠 — 없애 줘」) */
       if (UNI) TOPBAR = UNI; else TOPBAR = DS_PICKBAR.card({ av: S.sp === 'all' ? '<b style="font-size:20px">' + SPL.length + '</b>' : avatar(S.sp, 56), color: S.sp === 'all' ? 'var(--u-ink)' : SP[S.sp].c, name: nmP, sub: subP, tags: tgP, edit: { attrs: 'data-spmanage="1"', aria: '공간 수정 · 추가 · 삭제' }, bar: TOPBAR });

@@ -681,6 +681,30 @@ def tour1(pg):
     ok(S, 'Esc 로 닫힘', pg.evaluate("() => !document.getElementById('ds-t1')"))
 
 
+def flow_home(pg):
+    """지금 위치 한 줄 · 「대시보드」 = 가족 홈(2026-11-29 대표 「어떻게 하면 이 화면이고 저 화면인지 · 어떻게 돌아가는지」)"""
+    S = 'flow_home'
+    pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(4500); clean(pg)
+    q = "() => ({ w: [].map.call(document.querySelectorAll('.fam-where'), function (x) { return (x.id ? 'fx' : 'flow') + (x.hidden ? '-' : '+') + ':' + x.textContent; }).join('|'), tab: (document.querySelector('#tabs button.on') || {}).getAttribute ? document.querySelector('#tabs button.on').getAttribute('data-tab') : '', back: !!document.querySelector('.fam-where [data-fam-home]') })"
+    r = pg.evaluate(q)
+    ok(S, '가계부 대시보드: 「‹ ○○ 홈 · 가계부」 + 돌아가기 단추', r['back'] and '홈' in r['w'] and '가계부' in r['w'], str(r))
+    pg.evaluate("() => document.querySelector('#tabs [data-tab=manage]').click()"); pg.wait_for_timeout(700)
+    r = pg.evaluate(q); ok(S, '기록 탭: 「‹ ○○ 홈 · 기록」', r['back'] and '기록' in r['w'] and r['tab'] == 'manage', str(r))
+    pg.evaluate("() => document.querySelector('.fam-where [data-fam-home]').click()"); pg.wait_for_timeout(900)
+    r = pg.evaluate(q); ok(S, '‹ 를 누르면 가족 홈 · 「대시보드」 켜짐 · 돌아가기 단추 없음', not r['back'] and '홈' in r['w'] and r['tab'] == 'dash' and pg.evaluate("() => document.getElementById('view').getAttribute('data-ldv') === 'glance'"), str(r))
+    pg.evaluate("() => window.scrollTo(0, 900)"); pg.wait_for_timeout(1100)
+    r = pg.evaluate("() => { var f = document.getElementById('fam-where-fx'), h = document.querySelector('header.top'); if (!f || f.hidden) return { ok: document.documentElement.scrollHeight - innerHeight < 300 }; var a = f.getBoundingClientRect(), b = h.getBoundingClientRect(); return { ok: Math.abs(a.top - b.bottom) < 3 && a.right <= innerWidth + 1 && /홈/.test(f.textContent) }; }")
+    ok(S, '아래로 내리면 머리줄 바로 아래에 같은 한 줄이 남음', r['ok'], str(r))
+    pg.evaluate("() => document.querySelector('#tabs [data-tab=dash]').click()"); pg.wait_for_timeout(900)
+    ok(S, '가족 홈에서 「대시보드」 → 맨 위로(다른 화면으로 가지 않음)', pg.evaluate("() => document.getElementById('view').getAttribute('data-ldv') === 'glance' && window.scrollY < 40"))
+    pg.evaluate("() => { var b = document.querySelector('[data-glw=cost]'); b && b.click(); }"); pg.wait_for_timeout(600)
+    pg.evaluate("() => { var b = document.querySelector('[data-godash]'); b && b.click(); }"); pg.wait_for_timeout(800)
+    r = pg.evaluate(q); ok(S, '「지출」 칸 → 「가계부 열기」 → 가계부 대시보드(돌아가기 단추 있음)', r['back'] and '가계부' in r['w'] and pg.evaluate("() => document.getElementById('view').getAttribute('data-ldv') !== 'glance'"), str(r))
+    pg.evaluate("() => document.querySelector('#tabs [data-tab=dash]').click()"); pg.wait_for_timeout(800)
+    ok(S, '가계부 대시보드에서 「대시보드」 → 가족 홈', pg.evaluate("() => document.getElementById('view').getAttribute('data-ldv') === 'glance'"))
+    ok(S, '가로 넘침 없음', pg.evaluate("() => document.documentElement.scrollWidth <= innerWidth"))
+
+
 def devcal(pg):
     """휴대폰 캘린더에 넣기(2026-11-28): 앱(가짜 캘린더 기능)에서 설정 카드 → 켜기 → 「가록」 캘린더 · 앞으로의 일정만 · 금액 없이, 끄기 → 지우기"""
     S = 'devcal'
@@ -1978,7 +2002,7 @@ def fam_at(pg):
     ok(S, '새 함수 없으면 예전 함수로 올림(오류 없음)', pg.evaluate("() => window.__FAM.FP().length === 1 && !(window.__MEN || []).length"))
     pg.evaluate("() => localStorage.removeItem('qa.fam.nofn')")
 
-RUN = {'fam_at': fam_at, 'lost': lost, 'freeze': freeze, 'tour1': tour1, 'gs_main': gs_main, 'gs_first': gs_first, 'notes': notes, 'who': who, 'qacard': qacard, 'lastval': lastval, 'voice': voice, 'shots': shots, 'conds': conds, 'famhall': famhall, 'stores': stores, 'langfl': langfl, 'homeprof': homeprof, 'pickbar': pickbar, 'ledger': ledger, 'senior': senior, 'senior_sc': senior_sc, 'baby_sc': baby_sc, 'senior_split': senior_split, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'ledger_thing': ledger_thing, 'ledger_recall': ledger_recall, 'care_next': care_next, 'baby_last': baby_last, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'pet_gpsask': pet_gpsask, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget, 'devcal': devcal, 'family': family, 'baby_std': baby_std, 'care_first': care_first, 'care_pick': care_pick, 'parent': parent, 'parent_sync': parent_sync, 'care_center': care_center, 'livebar': livebar}
+RUN = {'flow_home': flow_home, 'fam_at': fam_at, 'lost': lost, 'freeze': freeze, 'tour1': tour1, 'gs_main': gs_main, 'gs_first': gs_first, 'notes': notes, 'who': who, 'qacard': qacard, 'lastval': lastval, 'voice': voice, 'shots': shots, 'conds': conds, 'famhall': famhall, 'stores': stores, 'langfl': langfl, 'homeprof': homeprof, 'pickbar': pickbar, 'ledger': ledger, 'senior': senior, 'senior_sc': senior_sc, 'baby_sc': baby_sc, 'senior_split': senior_split, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'ledger_thing': ledger_thing, 'ledger_recall': ledger_recall, 'care_next': care_next, 'baby_last': baby_last, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'pet_gpsask': pet_gpsask, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget, 'devcal': devcal, 'family': family, 'baby_std': baby_std, 'care_first': care_first, 'care_pick': care_pick, 'parent': parent, 'parent_sync': parent_sync, 'care_center': care_center, 'livebar': livebar}
 
 GS_OFF = "\ntry { localStorage.setItem('ds.gs.off', '1'); } catch (e) {}"   # 예전 단계는 새 틀(galog-shell.js)을 끄고 기능 · 저장만 봄 — 새 틀은 gs_* 단계가 봄
 FX_INIT = "\ntry { localStorage.setItem('ds.fx.v1', JSON.stringify({ cur: 'CHF', skip: 1 })); localStorage.setItem('ds.fx.rates.v1', JSON.stringify({ krw: { CHF: 1600 }, date: '2026-11-24', at: Date.now() })); } catch (e) {}"

@@ -196,6 +196,8 @@
   /* 가족마다 프로필(2026-11-29 대표 「가족 아래에 프로필 — 해당 가족에 속한 프로필에 엮인 것만」): 가족 공간 번호 → 그 가족에 넣은 다이어리 프로필 키(pet:번호 · baby:번호) 목록.
      내 계정 설정 한 줄(prefs/ledger-famwho)에 저장 — 나만 보는 정리 방법이며, 기록 자체는 옮기거나 바꾸지 않음. 고른 적 없는 가족은 모든 프로필이 보임 */
   window.DS_LEDGER_SPNEW = function () { return true; };
+  /* 가족 홈으로(2026-11-29 「‹ ○○ 홈」 · 다른 화면의 가족 카드): 맨 위 가족 선택은 datasmith-family 가 이 기기에 적어 둠 */
+  window.DS_LEDGER_HOME = function () { try { closeSheet(true); } catch (e) {} C.sel = TODAY; C.on = { me: true, fam: true, store: true }; go('glance'); try { window.scrollTo(0, 0); } catch (e2) {} };
   function famWho(id) { var m = X.famwho || {}; return Array.isArray(m[id]) ? m[id] : null; }
   function sheetFamWho(id) {
     var sp = spaces().filter(function (x) { return x.id === id; })[0]; if (!sp) return;
@@ -1873,7 +1875,7 @@
     /* 시안 F 「지금 할 일 강조형」(2026-11-29 대표 「이걸로 하자」): 가장 먼저 할 일 하나를 큰 색 카드로, 나머지 숫자는 한 줄 세 칸, 캘린더는 이번 주 줄, 가족은 한 줄.
        칸을 누르면 원래 카드가 그 묶음 바로 아래에 펼쳐짐(한 번에 하나 — 예전 위젯과 같은 S.glOpen) */
     var byK = {}; WG.forEach(function (w) { byK[w[0]] = w; });
-    var panelOf = function (keys) { return keys.indexOf(S.glOpen) >= 0 && byK[S.glOpen] ? '<div class="gl-wopen" data-for="' + S.glOpen + '">' + byK[S.glOpen][6] + '</div>' : ''; };
+    var panelOf = function (keys) { return keys.indexOf(S.glOpen) >= 0 && byK[S.glOpen] ? '<div class="gl-wopen" data-for="' + S.glOpen + '">' + byK[S.glOpen][6] + (S.glOpen === 'cost' ? '<button type="button" class="btn sp" data-godash="1" style="width:100%;margin-top:10px">가계부 열기</button>' : '') + '</div>' : ''; };
     var t0 = todo[0], hero = t0
       ? '<div class="gl-hero" data-no-fold="1" style="--c:' + t0.c + '"><span class="k">해야 할 일 ' + todo.length + '건</span><b class="t">' + esc(t0.t) + '</b>' + (t0.sub ? '<small>' + esc(t0.sub) + '</small>' : '')
         + '<span class="acts"><button type="button" class="pri" ' + t0.attrs + '>바로 하기</button>' + (todo.length > 1 ? '<button type="button" class="sec" data-glw="todo" aria-expanded="' + (S.glOpen === 'todo') + '">' + (S.glOpen === 'todo' ? '접기' : '모두 보기 ' + todo.length) + '</button>' : '') + '</span></div>'
@@ -2801,7 +2803,7 @@
       try { localStorage.setItem('ds.salim.sp', JSON.stringify({ at: Date.now(), list: SPL.filter(function (x) { return !x.all && (x.kind === 'me' || x.kind === 'fam'); }).map(function (x) { return { id: x.id, kind: x.kind, name: x.name || (x.kind === 'me' ? '나' : '가족'), club: x.kind === 'fam' && spClub(x) ? 1 : 0, who: x.kind === 'fam' && X.famwho && Array.isArray(X.famwho[x.id]) ? X.famwho[x.id] : undefined, ppl: x.kind === 'fam' ? spPplNames(x) : undefined, line: x.kind === 'me' ? mLabel(YM) + ' 지출 ' + W(mySpend(YM)) : (x.members ? '구성원 ' + x.members.length + '명' : '함께 쓰는 가계부') }; }) })); } catch (eSS) {}
       var UNI = '';   /* 모든 화면 같은 프로필 모듈(2026-11-28 대표 「동그라미 친 모듈 하나만 · 가계부의 나 · 가족도 넣어 줘」) */
       try { if (window.DS_FAMILY && DS_FAMILY.photo) DS_FAMILY.photo.ledger = { can: function () { return false; } }; } catch (eH) {}
-      try { if (window.DS_FAMILY && DS_FAMILY.topCard) UNI = DS_FAMILY.topCard({ cur: S.sp === 'all' ? 'ledger:all' : 'ledger:' + (csp ? csp.id : S.sp), edit: { attrs: 'data-spmanage="1"', aria: '공간 수정 · 추가 · 삭제', label: '수정' },
+      try { if (window.DS_FAMILY && DS_FAMILY.topCard) UNI = DS_FAMILY.topCard({ cur: S.sp === 'all' ? 'ledger:all' : 'ledger:' + (csp ? csp.id : S.sp), view: S.view, edit: { attrs: 'data-spmanage="1"', aria: '공간 수정 · 추가 · 삭제', label: '수정' },
         same: function (m) { if (m.svc !== 'ledger') return null; var x = SPL.filter(function (y) { return 'ledger:' + y.id === m.key; })[0]; return x ? 'data-sp="' + x.kind + '" data-spid="' + esc(x.id) + '"' : null; },
         fallback: null }); } catch (eU) { UNI = ''; }   /* 「가계부 전체」 칩은 뺌(2026-11-29 대표 「어쩔 때 뜨고 어쩔 때 안 떠 — 없애 줘」) */
       if (UNI) TOPBAR = UNI; else TOPBAR = DS_PICKBAR.card({ av: S.sp === 'all' ? '<b style="font-size:20px">' + SPL.length + '</b>' : avatar(S.sp, 56), color: S.sp === 'all' ? 'var(--u-ink)' : SP[S.sp].c, name: nmP, sub: subP, tags: tgP, edit: { attrs: 'data-spmanage="1"', aria: '공간 수정 · 추가 · 삭제' }, bar: TOPBAR });
@@ -3168,7 +3170,7 @@
     var sb0 = $('spbar'), showBar = X.loaded && ['dash', 'manage', 'report', 'settings'].indexOf(S.view) >= 0;
     if (sb0) { sb0.innerHTML = showBar ? TOPBAR : ''; sb0.hidden = !showBar; }
     /* 홈(한눈에 보기)에는 가계부의 탭 줄(대시보드 · 기록 · 통계 · 설정)을 두지 않음 — 홈은 가계부 화면이 아니라서, 「통계」가 켜진 채 보이던 것(2026-11-26 대표 「홈 화면에 이게 필요할까?」) */
-    try { $('tabs').hidden = S.view === 'year'; if (S.view !== 'year') tabOn(S.view); } catch (e) {}   /* 2026-11-29 대표 「하단바 전체 메뉴에」 — 「오늘」에서도 보임(고른 칸 없음) */
+    try { $('tabs').hidden = S.view === 'year'; if (S.view !== 'year') tabOn(S.view === 'glance' ? 'dash' : S.view); } catch (e) {}   /* 2026-11-29 대표 「그대로 진행해」 — 「대시보드」 = 지금 고른 곳의 첫 화면(가족 홈에서도 켜짐) */   /* 2026-11-29 대표 「하단바 전체 메뉴에」 — 「오늘」에서도 보임(고른 칸 없음) */
     $('view').innerHTML = v;
     try { $('view').setAttribute('data-ldv', X.loaded ? S.view : ''); window.DS_LEDGER_RERENDER = render; } catch (eV) {}   /* 홈 편집(datasmith-dashedit.js)이 「오늘」인지 알고 다시 그리게(2026-11-27) */
     $('fab').hidden = S.view !== 'dash';
@@ -5801,6 +5803,8 @@
     if (b.hasAttribute('data-spsave')) return spaceSave(b);
     if (b.hasAttribute('data-spdel')) return spaceDel(b);
     if (b.hasAttribute('data-go')) return setSpace(b.getAttribute('data-go'));
+    if (b.hasAttribute('data-godash')) { closeSheet(true); tabOn('dash'); go('dash'); try { window.scrollTo(0, 0); } catch (eS) {} return; }   /* 가족 홈 「지출」 칸의 「가계부 열기」 */
+    if (b.getAttribute('data-tab') === 'dash') { if (S.view === 'glance') { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (eT) { window.scrollTo(0, 0); } return; } return window.DS_LEDGER_HOME(); }   /* 「대시보드」 = 가족 홈(2026-11-29) — 가계부 대시보드는 홈 「지출」 칸에서 */
     if (b.hasAttribute('data-tab')) { tabOn(b.getAttribute('data-tab')); return go(b.getAttribute('data-tab')); }
     if (b.hasAttribute('data-back')) { if (S.view === 'asset') { S.mtab = 'asset'; tabOn('manage'); return go('manage'); } tabOn('dash'); return go('dash'); }
     if (b.hasAttribute('data-give')) { S.giveType = '전체'; S.gKind = ''; return go('give'); }

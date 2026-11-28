@@ -128,6 +128,41 @@
   /* 고르기 줄을 「다이어리 · 가계부」 두 줄로(2026-11-28 대표 시안 B 「이걸로 하자」): 동그라미 안에 사진 또는 첫 글자, 고른 칸만 서비스 색으로 채움 */
   /* 가족 카드 + 큰 사진(2026-11-29 대표 시안 H4 「저걸로 하자」): 위에 가족(나 · 고른 가족) 큰 카드 — 프로필 사진 겹침 · 이번 달 지출,
      그 아래 고른 가족의 프로필을 큰 사진 동그라미 + 오늘 숫자로. 다른 가족은 아래 한 줄. 누르는 동작(itemOf 의 attrs)은 예전 고르기 줄과 같음 */
+  /* 지금 위치 한 줄(2026-11-29 대표 「어떻게 하면 이 화면이고 저 화면인지 · 어떻게 돌아가는지」): 가족 칸 바로 아래 + 내려도 머리줄 아래에 남음.
+     가족 홈: 「○○ 홈」(프로필을 골랐으면 · 이름 + 그 화면 열기) / 그 밖: 「‹ ○○ 홈 · 지금 화면」 — ‹ 는 가족 홈으로 */
+  var LASTW = null, WTAB = { dash: '가계부', manage: '기록', report: '통계', settings: '설정' };
+  function whereLine(ctx, view) {
+    var w = LASTW; if (!w || !w.sel || !w.cur) return '';
+    var home = esc(w.sel.name) + ' 홈', c = w.cur;
+    if (ctx === 'glance') return '<div class="fam-where" data-fam-where="1"><b>' + home + '</b>' + (c.svc === 'ledger' ? '' : '<span>· ' + esc(c.name) + '</span><button type="button" class="fam-wgo" data-fam-nav="' + esc(c.href) + '" aria-label="' + esc(c.name) + ' 화면 열기">' + esc(c.name) + ' 화면 ›</button>') + '</div>';
+    var lab = ctx === 'ledger' ? (WTAB[view] || '') : c.name;
+    return '<div class="fam-where" data-fam-where="1"><button type="button" class="fam-wb" data-fam-home="' + esc(w.sel.key) + '" aria-label="' + home + '으로 돌아가기"><i aria-hidden="true">‹</i>' + home + '</button>' + (lab ? '<span>· ' + esc(lab) + '</span>' : '') + '</div>';
+  }
+  function whereBare() {   /* 프로필이 아직 없어 가족 칸이 없는 가족 홈에도 같은 한 줄 */
+    var nm = '나'; try { var t = localStorage.getItem('ds.today.who') || '', k = /^ledger:/.test(t) ? t : (localStorage.getItem('ds.h4.fam') || '');
+      ((JSON.parse(localStorage.getItem('ds.salim.sp') || 'null') || {}).list || []).forEach(function (x) { if ('ledger:' + x.id === k && x.name) nm = x.name; }); } catch (e) {}
+    return '<div class="fam-where" data-fam-where="1"><b>' + esc(nm) + ' 홈</b></div>';
+  }
+  function goHome(key) {
+    try { localStorage.setItem('ds.today.who', key); localStorage.setItem('ds.h4.fam', key); } catch (e) {}
+    if (typeof window.DS_LEDGER_HOME === 'function') return window.DS_LEDGER_HOME(key);
+    location.href = '/ledger/?go=glance';
+  }
+  /* 가족 칸이 화면 밖으로 올라가면 같은 한 줄을 머리줄 아래에 붙여 둠 */
+  function whereSync() {
+    try {
+      var src = document.querySelector('.fam-where[data-fam-where]'), fx = document.getElementById('fam-where-fx');
+      var hd = document.querySelector('header.top') || document.querySelector('.topbar') || document.querySelector('header'), top = 0;
+      if (hd) { var hr = hd.getBoundingClientRect(), ps = getComputedStyle(hd).position; if ((ps === 'sticky' || ps === 'fixed') && hr.bottom > 0) top = Math.round(hr.bottom); }
+      var busy = document.querySelector('#sheetWrap:not([hidden]), .sheet-wrap.on, .sheet.on, .modal.on, #ds-t1, #fam-sh, #ds-acsh');
+      var show = !!src && src.offsetParent !== null && src.getBoundingClientRect().bottom < top + 2 && !busy;
+      if (!show) { if (fx) fx.hidden = true; return; }
+      if (!fx) { fx = document.createElement('div'); fx.id = 'fam-where-fx'; fx.className = 'fam-where'; document.body.appendChild(fx); }
+      if (fx._h !== src.innerHTML) { fx.innerHTML = src.innerHTML; fx._h = src.innerHTML; }
+      fx.style.top = top + 'px'; fx.hidden = false;
+    } catch (e) {}
+  }
+  if (window.top === window) { addEventListener('scroll', whereSync, { passive: true }); addEventListener('resize', whereSync); setInterval(whereSync, 700); }
   function groupBar(M, cur, itemOf, add, edit) {
     var D = M.filter(function (m) { return m.svc !== 'ledger'; }), L = M.filter(function (m) { return m.svc === 'ledger' && m.key !== 'ledger:all'; });
     var SS = {}, FC = {}; try { ((JSON.parse(localStorage.getItem('ds.salim.sp') || 'null') || {}).list || []).forEach(function (x) { SS['ledger:' + x.id] = x; }); } catch (e) {}
@@ -143,6 +178,7 @@
       var st = L.filter(function (f) { return f.key === k0; })[0];
       sel = has(st) ? st : (L.filter(function (f) { return !isMe(f) && SS[f.key] && Array.isArray(SS[f.key].who) && has(f); })[0] || (has(me) ? me : L.filter(has)[0]) || me); }
     if (!sel) sel = me;
+    LASTW = { sel: sel, cur: cur };
     try { if (sel && cur && cur.svc === 'ledger') localStorage.setItem('ds.h4.fam', sel.key); } catch (e) {}
     var ini = function (m) { return esc(String(m.name || '').replace(/^\([^)]*\)\s*/, '').slice(0, 1)); };
     var face = function (m) { return m.pic ? '<img src="' + esc(m.pic) + '" alt="">' : ini(m); };
@@ -184,10 +220,10 @@
     if (!M.length || !window.DS_PICKBAR || !DS_PICKBAR.card) return '';
     var cur = M.filter(function (m) { return m.key === o.cur; })[0] || M[0], c = C[cur.svc] || C.pet;
     var bar = groupBar(M, cur, function (m) { var sa = o.same ? o.same(m) : null;
-        return { label: m.name, on: m.key === cur.key, color: (C[m.svc] || C.pet)[0], attrs: sa || (m.key === cur.key ? 'data-fam-noop="1"' : 'data-fam-nav="' + esc(m.href) + '"') }; },
+        return { label: m.name, on: m.key === cur.key, color: (C[m.svc] || C.pet)[0], attrs: sa || (m.key === cur.key ? 'data-fam-noop="1"' : m.svc === 'ledger' ? 'data-fam-home="' + esc(m.key) + '"' : 'data-fam-nav="' + esc(m.href) + '"') }; },
       { attrs: window.DS_PARENT ? 'data-fam-who="1"' : 'data-fam-nav="/care/"', aria: '돌볼 가족 추가' }, o.edit || { attrs: 'data-fam-nav="' + esc(cur.href) + '"', aria: cur.name + ' 화면 열기', label: '열기' });
     return '<div class="fam-prof fam-h4" data-no-fold="1">' + DS_PICKBAR.card({ avBtn: { attrs: 'data-fam-photo="' + esc(cur.key) + '"', aria: cur.name + ' 사진 보기 · 바꾸기' }, color: c[0], av: o.av || (cur.pic ? '<img src="' + esc(cur.pic) + '" alt="">' : icon(c[1], 28)), name: cur.name, sub: o.sub || (cur.kind + (cur.line ? ' · ' + cur.line : '')),
-      edit: o.edit || { attrs: 'data-fam-nav="' + esc(cur.href) + '"', aria: cur.name + ' 화면 열기', label: '열기' }, bar: bar }) + '</div>';
+      edit: o.edit || { attrs: 'data-fam-nav="' + esc(cur.href) + '"', aria: cur.name + ' 화면 열기', label: '열기' }, bar: bar }) + whereLine(o.view || cur.svc === 'ledger' ? 'ledger' : 'prof', o.view) + '</div>';
   }
   /* 프로필 사진(2026-11-28 대표 「사진 누르면 사진 보기 · 사진 편집 · 사진 삭제」): 그림을 누르면 창. 바꾸기 · 지우기는 그 사람의 화면이 맡김(DS_FAMILY.photo[서비스]) — 다른 화면에서는 그 화면으로 보냄.
      사진은 기기에서 줄여(긴 변 620) 각 화면이 원래 저장하던 곳에 그대로 저장합니다(반려동물: 계정 기록, 육아: 이 기기). */
@@ -209,7 +245,7 @@
     var bar = groupBar(M, cur, function (m) { return { label: m.name, on: m.key === cur.key, color: (C[m.svc] || C.pet)[0], attrs: 'data-fam-pick="' + esc(m.key) + '"' }; },
       { attrs: window.DS_PARENT ? 'data-fam-who="1"' : 'data-href="/care/"', aria: '돌볼 가족 추가' }, { attrs: 'data-href="' + esc(cur.href) + '"', aria: cur.name + ' 화면 열기', label: '열기' });
     return '<div class="fam-prof fam-h4" data-no-fold="1">' + DS_PICKBAR.card({ avBtn: { attrs: 'data-fam-photo="' + esc(cur.key) + '"', aria: cur.name + ' 사진 보기 · 바꾸기' }, color: c[0], av: cur.pic ? '<img src="' + esc(cur.pic) + '" alt="">' : icon(c[1], 28), name: cur.name, sub: cur.kind + ' · ' + cur.line,
-      edit: { attrs: 'data-href="' + esc(cur.href) + '"', aria: cur.name + ' 화면 열기', label: '열기' }, bar: bar }) + '</div>';
+      edit: { attrs: 'data-href="' + esc(cur.href) + '"', aria: cur.name + ' 화면 열기', label: '열기' }, bar: bar }) + whereLine('glance') + '</div>';
   }
   function careStrip() {
     css();
@@ -218,13 +254,13 @@
     ['baby', 'pet'].forEach(function (svc) { var m = o[svc] || {}; Object.keys(m).forEach(function (id) { var r = m[id]; if (!r || !r.at || Date.now() - r.at > 30 * DAY) return; L.push({ svc: svc, id: id, r: r }); }); });
     var PT = ''; try { PT = window.DS_PARENT ? DS_PARENT.stripTiles() : ''; } catch (e) { PT = ''; }
     if (!L.length && !PT) return '<div class="card fam-card fam-empty" data-ds-new="2026-11-27"><b style="font-size:16px">돌볼 가족을 추가해 보세요</b><span class="sub">반려동물 · 아이를 추가하면 오늘 소식이 여기에 모입니다.</span>'
-      + '<div class="fam-act"><button type="button" class="btn ghost" data-href="/pet/" style="--c:' + C.pet[0] + '">' + icon('paw', 16) + ' 반려동물</button><button type="button" class="btn ghost" data-href="/baby/" style="--c:' + C.baby[0] + '">' + icon('baby', 16) + ' 아이</button>' + '</div></div>';
+      + '<div class="fam-act"><button type="button" class="btn ghost" data-href="/pet/" style="--c:' + C.pet[0] + '">' + icon('paw', 16) + ' 반려동물</button><button type="button" class="btn ghost" data-href="/baby/" style="--c:' + C.baby[0] + '">' + icon('baby', 16) + ' 아이</button>' + '</div></div>' + whereBare();
     return '<div class="fam-strip" data-ds-new="2026-11-27">' + L.map(function (x) {
       var r = x.r, d = (r.days || {})[T] || {}, c = C[x.svc], nm = r.name || (x.svc === 'pet' ? '반려동물' : '아기');
       var line = x.svc === 'baby' ? (r.kind === 'preg' ? '오늘 기록 ' + (d.n || 0) : '수유 ' + (d.f || 0) + ' · 잠 ' + (d.sl || 0) + '시간') : '산책 ' + (d.w || 0) + '분 · 기록 ' + (d.n || 0);
       var href = x.svc === 'baby' ? '/baby/?kid=' + encodeURIComponent(x.id) : '/pet/?pet=' + encodeURIComponent(x.id);
       return '<button type="button" class="fam-sc" data-href="' + esc(href) + '" style="--c:' + c[0] + '"><span class="av">' + (r.pic ? '<img src="' + esc(r.pic) + '" alt="">' : icon(c[1], 20)) + '</span><span class="tx"><b>' + esc(nm) + '</b><small>' + esc(line) + '</small></span></button>';
-    }).join('') + PT + '<button type="button" class="fam-sc add" ' + (window.DS_PARENT ? 'data-fam-who="1"' : 'data-href="/care/"') + ' aria-label="돌볼 가족 추가"><span class="av"><b style="font-size:22px;line-height:1" aria-hidden="true">+</b></span><span class="tx"><b>추가</b><small>아이 · 어르신 · 반려동물</small></span></button></div>';
+    }).join('') + PT + '<button type="button" class="fam-sc add" ' + (window.DS_PARENT ? 'data-fam-who="1"' : 'data-href="/care/"') + ' aria-label="돌볼 가족 추가"><span class="av"><b style="font-size:22px;line-height:1" aria-hidden="true">+</b></span><span class="tx"><b>추가</b><small>아이 · 어르신 · 반려동물</small></span></button></div>' + whereBare();
   }
   /* ---------- 창 ---------- */
   var ED = null;
@@ -289,6 +325,7 @@
   document.addEventListener('click', function (e) {
     var ph = e.target.closest && e.target.closest('[data-fam-photo]'); if (ph) { e.preventDefault(); e.stopPropagation(); return photoSheet(ph.getAttribute('data-fam-photo')); }
     var pd = e.target.closest && e.target.closest('[data-fam-phdel]'); if (pd && PHK) { e.stopPropagation(); if (!PHDEL) { PHDEL = 1; pd.textContent = '한 번 더 누르면 삭제'; return; } var Hd = (DS_FAMILY.photo || {})[PHK.split(':')[0]]; close(); try { if (Hd) Hd.del(PHK); toast('사진을 삭제했습니다'); } catch (x) { toast('사진을 삭제하지 못했습니다'); } return; }
+    var hm = e.target.closest && e.target.closest('[data-fam-home]'); if (hm) { e.preventDefault(); e.stopPropagation(); return goHome(hm.getAttribute('data-fam-home')); }
     var nv = e.target.closest && e.target.closest('[data-fam-nav],[data-fam-noop]'); if (nv) { e.preventDefault(); e.stopPropagation(); var to2 = nv.getAttribute('data-fam-nav'); if (to2) location.href = to2; return; }
     var b = e.target.closest && e.target.closest('[data-fam-pick],[data-fam-go],[data-fam-add],[data-fam-all],[data-fam-ed],[data-fam-x],[data-fam-save],[data-fam-done],[data-fam-del],[data-fam-seg] button,#fam-sh');
     if (!b) return;
@@ -330,7 +367,7 @@
   function css() {
     if (CSSOK || document.getElementById('fam-css')) return; CSSOK = true;
     var st = document.createElement('style'); st.id = 'fam-css';
-    st.textContent = '.fam-prof .gpc-bar>div{display:flex!important;flex-wrap:wrap!important;gap:6px!important;overflow:visible!important}.fam-prof .gpc-bar button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex!important;align-items:center;gap:6px;min-height:38px;padding:0 12px!important;border-radius:999px!important;background:transparent;color:var(--u-ink2,#3D362E);font-size:15px;font-weight:700;white-space:nowrap;-webkit-tap-highlight-color:transparent}.fam-prof .gpc-bar button i{display:block;flex:none;width:8px;height:8px;border-radius:50%;background:var(--sp,var(--u-acc))}.fam-prof .gpc-bar button.on,.fam-prof .gpc-bar button[aria-pressed=true]{background:var(--u-surf,#FBF8F2);color:var(--u-ink,#1F1B16);box-shadow:inset 0 0 0 1.5px var(--sp,var(--u-acc))}.fam-prof .gpc-bar button:focus-visible{outline:2px solid var(--u-ink,#1F1B16);outline-offset:2px}.fam-prof .gpc-bar .gpb-lab{font-size:11.5px;font-weight:600;color:var(--u-mid,#6B6359);margin-left:0}.fam-prof .gpc-bar button:not([aria-pressed]){font-size:20px;font-weight:600;padding:0 10px!important;color:var(--u-mid,#6B6359)}.fam-card{gap:10px}.fam-who{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12.5px;color:var(--u-mid)}.fam-who span{display:inline-flex;align-items:center;gap:5px}.fam-who i{width:8px;height:8px;border-radius:50%;background:var(--c)}'
+    st.textContent = '.fam-where{display:flex;align-items:center;gap:8px;min-height:44px;margin:8px 4px 0;font-size:14.5px;color:var(--u-ink,#1F1B16);min-width:0}.fam-where b{font-weight:800;white-space:nowrap}.fam-where span{color:var(--u-mid,#6B6358);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.fam-where button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:800;white-space:nowrap;-webkit-tap-highlight-color:transparent}.fam-where .fam-wb{background:var(--u-surf,#FBF8F2);border:1px solid var(--u-hair,rgba(31,27,22,.12));color:var(--u-ink,#1F1B16)}.fam-where .fam-wb i{font-style:normal;font-size:18px;line-height:1;margin-top:-2px}.fam-where .fam-wgo{margin-left:auto;color:var(--u-acc,#A8432F);padding:0 6px}.fam-where button:focus-visible{outline:2px solid var(--u-acc,#A8432F);outline-offset:2px}#fam-where-fx{position:fixed;left:0;right:0;z-index:30;margin:0;padding:4px max(16px,calc((100vw - 720px)/2));background:var(--u-bg,#F3EEE3);border-bottom:1px solid var(--u-hair,rgba(31,27,22,.10));box-shadow:0 6px 14px rgba(31,27,22,.05)}#fam-where-fx[hidden]{display:none}@media print{#fam-where-fx{display:none}}.fam-prof .gpc-bar>div{display:flex!important;flex-wrap:wrap!important;gap:6px!important;overflow:visible!important}.fam-prof .gpc-bar button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex!important;align-items:center;gap:6px;min-height:38px;padding:0 12px!important;border-radius:999px!important;background:transparent;color:var(--u-ink2,#3D362E);font-size:15px;font-weight:700;white-space:nowrap;-webkit-tap-highlight-color:transparent}.fam-prof .gpc-bar button i{display:block;flex:none;width:8px;height:8px;border-radius:50%;background:var(--sp,var(--u-acc))}.fam-prof .gpc-bar button.on,.fam-prof .gpc-bar button[aria-pressed=true]{background:var(--u-surf,#FBF8F2);color:var(--u-ink,#1F1B16);box-shadow:inset 0 0 0 1.5px var(--sp,var(--u-acc))}.fam-prof .gpc-bar button:focus-visible{outline:2px solid var(--u-ink,#1F1B16);outline-offset:2px}.fam-prof .gpc-bar .gpb-lab{font-size:11.5px;font-weight:600;color:var(--u-mid,#6B6359);margin-left:0}.fam-prof .gpc-bar button:not([aria-pressed]){font-size:20px;font-weight:600;padding:0 10px!important;color:var(--u-mid,#6B6359)}.fam-card{gap:10px}.fam-who{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12.5px;color:var(--u-mid)}.fam-who span{display:inline-flex;align-items:center;gap:5px}.fam-who i{width:8px;height:8px;border-radius:50%;background:var(--c)}'
       + '.fam-list{display:flex;flex-direction:column;gap:6px}.fam-r{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:9px 12px;border-radius:14px;border:1px solid var(--u-hair);background:var(--u-surf);color:var(--u-ink);font:inherit;text-align:left;cursor:pointer}'
       + '.fam-r .ic{flex:none;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--c);color:#fff}.fam-r .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.fam-r .tx b{font-size:15px;font-weight:700;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:keep-all}.fam-r .tx small{font-size:12.5px;color:var(--u-mid)}'
       + '.fam-r .dd{flex:none;font-size:13px;font-weight:800;color:var(--u-ink2);padding:4px 9px;border-radius:999px;background:var(--u-hair)}.fam-r .dd.hot{color:#fff;background:var(--c)}.fam-r.done{opacity:.55}.fam-r.done .tx b{text-decoration:line-through}'

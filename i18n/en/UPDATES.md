@@ -1,3 +1,8 @@
+## v3.54.40 — Where you are, and the way back (2026-11-29)
+
+- A line under the family cards now shows where you are. On other screens, tap the back pill to return to the family home. It stays visible as you scroll.
+- "Dashboard" in the bottom menu now opens the home of the family you picked. Open the budget dashboard from the Spending tile on the home.
+
 ## v3.54.39 — Mention family in Family stories (2026-11-29)
 
 - In a Family story post or comment, type @ or tap “Mention family” to pick someone in the story. They get a notification.
