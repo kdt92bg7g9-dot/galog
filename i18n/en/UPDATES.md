@@ -1,3 +1,7 @@
+## v3.54.32 — Old Everwalk information deleted (2026-11-29)
+
+- Information stored in Everwalk, which is no longer offered, has been deleted and its line removed from the Privacy Policy.
+
 ## v3.54.31 — Edit a family · unified names · full screen review (2026-11-29)
 
 - “Edit” on a family card lets you add or remove the profiles shown for that family. The family ledger's creator can also tap a member to change their permission.
