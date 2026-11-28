@@ -1,3 +1,9 @@
+## v3.53.568 — Household cleanup · Tiles (2026-11-28)
+
+- Stats and Settings are grouped into tiles you can see on one screen; tap a tile for details.
+- Household no longer offers My assets, Installments, Saving together, Goals or Business spaces. Records you already made are kept.
+- On Today, “Family health notes” is now “Health notes” and “Care costs” is now “Spending”.
+
 ## v3.53.567 — One profile card · Photos · Check what you fed (2026-11-28)
 
 - Choose a child, pet, parent or your household (Me · Family) from one profile card at the top; Today switches to that person’s information.

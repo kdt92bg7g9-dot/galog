@@ -24,12 +24,12 @@
     var care = R.kid || R.pet || R.parent || R.grand, health = R.kid || R.parent || R.grand, money = R.couple;
     var hi = [], lo = [], hide = [];
     var put = function (k, show, strong) { (!show ? hide : strong ? hi : lo).push(k); };
-    if (R.grand) { put('우리 가족', 1, 1); put('가족 건강 수첩', 1, 1); }
+    if (R.grand) { put('우리 가족', 1, 1); put('건강 수첩', 1, 1); }
     put('돌봄 대상', care, 1);
     put('해야 할 일', 1, 1);
     put('가족 이야기', 1, R.grand || R.kid || R.parent || roles.length > 1);
-    if (!R.grand) put('가족 건강 수첩', health, 1);
-    put('이번 달 돌봄 비용', money || care, money);
+    if (!R.grand) put('건강 수첩', health, 1);
+    put('이번 달 지출', money || care, money);
     put('다가오는 일', 1, money || R.parent);
     if (!R.grand) put('우리 가족', 1, R.parent || R.kid);
     put('달력', !R.grand || money, money);

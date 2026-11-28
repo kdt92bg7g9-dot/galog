@@ -74,11 +74,11 @@
       if (n >= 10 || (X.assets || []).length > 0 || bizOn()) { DS_WHO.salimUsed(true); return true; } } catch (e) {}
     return false;
   }
-  /* 「이번 달 돌봄 비용 · 대상별」 카드(2026-11-28): 대상마다 막대 · 금액, 누르면 그 대상의 이번 달 지출 목록 */
+  /* 「이번 달 지출 · 대상별」 카드(2026-11-28): 대상마다 막대 · 금액, 누르면 그 대상의 이번 달 지출 목록 */
   function whoCard() {
     var s; try { s = DS_WHO.publish(X.book); } catch (e) { return ''; }
     var tot = Object.keys(s.by).reduce(function (t, k) { return t + s.by[k]; }, 0) + s.un;
-    return '<div class="card" data-ds-new="2026-11-28" data-fold-label="돌봄 비용" data-no-fold style="gap:10px"><div class="row"><b style="font-size:15px">' + mLabel(YM) + ' 돌봄 비용</b><span class="sub">대상별</span></div>'
+    return '<div class="card" data-ds-new="2026-11-28" data-fold-label="지출" data-no-fold style="gap:10px"><div class="row"><b style="font-size:15px">' + mLabel(YM) + ' 지출</b><span class="sub">대상별</span></div>'
       + (tot ? '<b style="font-size:24px;letter-spacing:-.02em">' + W(tot) + '</b>' + DS_WHO.bars(s)
         : '<span class="sub">지출을 기록할 때 「누구를 위한 지출」을 고르면 반려동물 · 아이 · 부모님별로 모입니다.</span><button type="button" class="pill" data-form="book:expense" style="align-self:flex-start">＋ 지출 기록</button>') + '</div>';
   }
@@ -100,7 +100,7 @@
     var rest = ks.slice(4).reduce(function (s, k) { return s + by[k]; }, 0); if (rest) parts.push(['기타', rest, CATC[4]]);
     var recent = recentSort(X.book, 'date', 5);
     /* 「이번 달 쓴 돈」은 대시보드 맨 위 큰 숫자 카드(meHero, 2026-11-23)로 옮겼습니다 */
-    /* 돌봄 중심 살림(2026-11-28 대표 결정 — /datasmith-who.js): 대상별 돌봄 비용을 맨 위에. 살림을 아직 많이 쓰지 않는 회원은 고정비 · 최근 기록 · 계획(장보기)을 먼저,
+    /* 돌봄 중심 살림(2026-11-28 대표 결정 — /datasmith-who.js): 대상별 지출을 맨 위에. 살림을 아직 많이 쓰지 않는 회원은 고정비 · 최근 기록 · 계획(장보기)을 먼저,
        할부 · 자산은 아래로(기능은 그대로 — 보이는 순서만). 12월 16일부터 모두, 그 전에는 시험 계정만 */
     var WO = !!(window.DS_WHO && DS_WHO.open());
     if (WO && !salimMark()) return whoCard() + upcoming('me') + fixedCard(fx, fxs)
@@ -119,6 +119,7 @@
       + '<div class="row"><span class="sub">위 지출 합계에 들어 있습니다</span><button type="button" class="lnk" data-mgo="fixed">고정비 관리 ›</button></div></div>';
   }
   function assetCard() {
+    if (OFF.asset) return '';
     var h = holdings(), rows = [['현금 · 예금', h.cash, 'var(--u-ok)'], ['투자', h.invest, 'var(--s-plan)'], ['물건 ' + h.things + '개 · 구매 가격', h.thingsCost, 'var(--s-me)']].filter(function (r) { return r[1] > 0; });
     if (!X.assets.length) return '<div class="card"><div class="row"><b style="font-size:15px">' + (SLIM ? '내 물건' : '내 자산') + '</b><button type="button" class="lnk" data-newasset="1">+ ' + (SLIM ? '물건' : '자산') + '</button></div><span class="sub">' + (SLIM ? '오래 쓰는 물건(유모차 · 가전 등)을 등록하면 여기에 모입니다.' : '통장 · 투자 · 보유 물건을 등록하면 여기에 모입니다.') + '</span></div>';
     var tot = rows.reduce(function (s, r) { return s + r[1]; }, 0);
@@ -229,6 +230,7 @@
   function poolSum(id) { return poolPaid(id).reduce(function (t, x) { return t + (+x.amt || 0); }, 0); }
   function poolMem() { var d = (X.pool || {})[X.pid] || {}; return (d.members || []).slice().sort(function (a, b) { return (b.owner ? 1 : 0) - (a.owner ? 1 : 0); }); }
   function poolCard(sp) {
+    if (OFF.pool) return '';
     if (!sp || sp.kind !== 'fam' || !sp.led || sp.led !== X.pid) return '';
     var d = (X.pool || {})[X.pid]; if (!d) { poolLoad(X.pid); return ''; } if (d.off || d.loading) return '';
     var act = (d.pools || []).filter(function (p) { return !p.ended; }), ended = (d.pools || []).filter(function (p) { return p.ended; }), mem = poolMem(), n = mem.length || 1;

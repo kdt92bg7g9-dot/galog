@@ -1,4 +1,4 @@
-/* 가족 건강 수첩 · 가족 소식 · 조부모 보기 모드(2026-11-27 대표 지시 「가족 건강 · 예방접종 수첩(아이 · 반려동물 · 어른을 한곳에)」 「조부모 보기 모드」)
+/* 건강 수첩 · 가족 소식 · 조부모 보기 모드(2026-11-27 대표 지시 「가족 건강 · 예방접종 수첩(아이 · 반려동물 · 어른을 한곳에)」 「조부모 보기 모드」)
    - 홈(장부 「홈」 화면 vGlance)이 부릅니다. 그리기 · 어른 일정 저장만 이 파일이 하고, 아이 · 반려동물 숫자는 각 화면이 이 기기에 남긴 요약(DS_CROSS)을 읽기만 합니다.
    - 아이(육아) · 반려동물: 각 화면이 남긴 다가오는 접종 · 검진 · 진료 예정(DS_CROSS hb). 접종 일정을 여기서 새로 계산하지 않습니다(기록한 예정일만).
    - 어른: 건강검진 · 예방접종 · 병원 진료 일정. 건강에 관한 정보라 이 기기에만 저장합니다(localStorage ds.hb.adult.<계정> — 서버 · 함께 쓰기로 보내지 않음).
@@ -73,13 +73,13 @@
   function who() { try { var M = members(); if (!M.length) return null; var k0 = localStorage.getItem('ds.today.who') || ''; var m = M.filter(function (x) { return x.key === k0; })[0] || M[0]; if (m.svc === 'ledger') return null; var i = m.key.indexOf(':'); return { key: m.key, svc: m.svc, id: m.key.slice(i + 1), name: m.name }; } catch (e) { return null; } }
   function mine(x, w) { if (!w || x.src === 'adult') return true; return w.svc === 'parent' ? (x.src === 'parent' && String(x.pid) === String(w.id)) : (x.src === w.svc && String(x.id) === String(w.id)); }
   function healthSum(w) { var L = items(false).filter(function (x) { return mine(x, w); }); return { n: L.length, first: L[0] ? { t: L[0].who + ' · ' + L[0].t, dd: ddText(L[0]) } : null }; }
-  /* 홈의 「가족 건강 수첩」 카드 */
+  /* 홈의 「건강 수첩」 카드 */
   function healthCard(w) {
     css();
     var L = items(false).filter(function (x) { return mine(x, w); }), show = L.slice(0, 5), n = { baby: 0, pet: 0, parent: 0, adult: 0 };
     L.forEach(function (x) { n[x.src]++; });
     var who = [['baby', '아이'], ['parent', '부모님'], ['pet', '반려동물'], ['adult', '어른']].filter(function (w) { return (w[0] !== 'parent' && w[0] !== 'adult') || n[w[0]]; }).map(function (w) { return '<span style="--c:' + C[w[0]][0] + '"><i></i>' + w[1] + ' ' + n[w[0]] + '</span>'; }).join('');
-    return '<div class="card fam-card" id="fam-health" data-ds-new="2026-11-27"><div class="row"><b style="font-size:15px">가족 건강 수첩</b></div>'
+    return '<div class="card fam-card" id="fam-health" data-ds-new="2026-11-27"><div class="row"><b style="font-size:15px">건강 수첩</b></div>'
       + (L.length ? '<div class="fam-who" aria-hidden="true">' + who + '</div><div class="fam-list">' + show.map(row).join('') + '</div>'
         : '<span class="sub">아이 · 부모님 · 반려동물의 접종 · 검진 · 병원 예정일이 여기에 모입니다.</span>')
       + '<div class="fam-act"><button type="button" class="btn ghost" data-fam-add="1">+ 일정 추가</button>' + (L.length > 5 || adults().some(function (a) { return a.done; }) ? '<button type="button" class="btn ghost" data-fam-all="1">모두 보기 ' + L.length + '</button>' : '') + '</div></div>';
@@ -131,7 +131,7 @@
     if (!M.length || !window.DS_PICKBAR || !DS_PICKBAR.card) return '';
     var cur = M.filter(function (m) { return m.key === o.cur; })[0] || M[0], c = C[cur.svc] || C.pet;
     var bar = '<div class="spmode" role="group" aria-label="가족 고르기">' + DS_PICKBAR.html({ items: M.map(function (m) { var sa = o.same ? o.same(m) : null;
-        var lb = m.svc === 'parent' ? '부모님' : m.svc === 'ledger' ? '살림' : m.svc === 'pet' && m.kind !== '반려동물' ? m.kind : '';   /* 종류 이름 — 모르면 비움(2026-11-27 대표) */
+        var lb = m.svc === cur.svc ? '' : m.svc === 'parent' ? '부모님' : m.svc === 'ledger' ? '살림' : m.svc === 'pet' && m.kind !== '반려동물' ? m.kind : '';   /* 종류 이름 — 모르면 비움(2026-11-27 대표) */
         return { label: m.name, on: m.key === cur.key, color: (C[m.svc] || C.pet)[0], attrs: sa || (m.key === cur.key ? 'data-fam-noop="1"' : 'data-fam-nav="' + esc(m.href) + '"'), extra: lb ? '<small class="gpb-lab">' + esc(lb) + '</small>' : '' }; }),
       add: { attrs: window.DS_PARENT ? 'data-fam-who="1"' : 'data-fam-nav="/care/"', aria: '돌볼 가족 추가' } }) + '</div>';
     return '<div class="fam-prof" data-no-fold="1">' + DS_PICKBAR.card({ avBtn: { attrs: 'data-fam-photo="' + esc(cur.key) + '"', aria: cur.name + ' 사진 보기 · 바꾸기' }, color: c[0], av: o.av || (cur.pic ? '<img src="' + esc(cur.pic) + '" alt="">' : icon(c[1], 28)), name: cur.name, sub: o.sub || (cur.kind + (cur.line ? ' · ' + cur.line : '')),
@@ -215,7 +215,7 @@
   }
   function all() {
     var L = items(true);
-    sheet('가족 건강 수첩', (L.length ? '<div class="fam-list">' + L.map(row).join('') + '</div>' : '<p class="note">아직 모인 일정이 없습니다.</p>')
+    sheet('건강 수첩', (L.length ? '<div class="fam-list">' + L.map(row).join('') + '</div>' : '<p class="note">아직 모인 일정이 없습니다.</p>')
       + '<button type="button" class="btn ghost" data-fam-add="1">+ 일정 추가</button><p class="note">일정은 등록한 프로필 화면에서 기록 · 고칩니다. 줄을 누르면 그 화면으로 갑니다.</p>');
   }
   function save() {

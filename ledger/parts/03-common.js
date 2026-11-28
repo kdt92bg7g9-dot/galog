@@ -72,15 +72,16 @@
   function toast(m) { var t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(function () { t.classList.remove('on'); }, 2600); }
   function tabOn(t) { [].forEach.call($('tabs').querySelectorAll('button'), function (x) { x.classList.toggle('on', x.getAttribute('data-tab') === t); }); }
   function setSpace(k, id) {
+    if (SLIM && k === 'store') { k = 'me'; id = null; }
     if (k !== 'all') { var L0 = spaces(), inst = id ? L0.filter(function (x) { return x.id === id; })[0] : null;
       if (!inst) inst = (S.spid && L0.filter(function (x) { return x.id === S.spid && x.kind === k; })[0]) || L0.filter(function (x) { return x.kind === k; })[0];
       if (inst) { S.spid = inst.id; var pend = applySpace(inst); if (pend && pend.then) pend.then(function () { if (S.spid === inst.id) render(); }); } }
     else { S.spid = null; X.shared = X.sharedAll.slice(); }
-    S.sp = k; S.view = k !== 'all' && ['manage', 'report', 'settings'].indexOf(S.view) >= 0 ? S.view : 'dash';
+    S.sp = k; S.view = ['manage', 'report', 'settings'].indexOf(S.view) >= 0 ? S.view : 'dash';
     $('spName').textContent = SP[k].name; applyColors(); topMark();
     document.documentElement.style.setProperty('--sp', k === 'all' ? 'var(--u-acc)' : SP[k].c);
     document.documentElement.style.setProperty('--sp-soft', k === 'all' ? 'var(--u-soft)' : SP[k].s);
-    $('tabs').hidden = k === 'all'; tabOn(S.view);
+    $('tabs').hidden = false; tabOn(S.view);   /* 전체도 하단바(2026-11-28 대표 「모든 화면 하단바」) */
     render(); window.scrollTo(0, 0);
   }
   function stack(parts, total) {

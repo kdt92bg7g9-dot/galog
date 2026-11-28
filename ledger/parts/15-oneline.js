@@ -125,7 +125,7 @@
     [/설정|환경\s*설정/, '설정', function () { if (S.sp === 'all') setSpace('me'); tabOn('settings'); go('settings'); }],
     [/가계부\s*(?:기록|내역|목록)?|지출\s*(?:내역|목록|기록)|수입\s*(?:내역|목록|기록)|쓴\s*돈\s*(?:내역|목록)/, '살림 기록', function () { lcManage('book'); }],
     [/고정비|구독|정기\s*결제|매달\s*나가는\s*돈|대출/, '고정비', function () { lcManage('fixed'); }],
-    [/자산|물건|내\s*물건|가진\s*것/, '자산 · 물건 목록', function () { lcManage('asset'); }],
+    [OFF.asset ? /(?!)/ : /자산|물건|내\s*물건|가진\s*것/, '자산 · 물건 목록', function () { lcManage('asset'); }],
     [/함께\s*쓰는\s*사람|가족\s*(?:목록|구성원|관리)|구성원/, '함께 쓰는 사람', function () { lcManage('people'); }],
     [/직원|동료|가게\s*사람/, '사업을 함께 쓰는 사람', function () { lcManage('staff'); }],
     [/분류|카테고리|항목\s*관리/, '사업 분류', function () { lcManage('cats'); }],
@@ -152,7 +152,7 @@
   function lcFind(t) {
     var n = lcNorm(t), best = null;
     function tryOne(kind, id, name, label) { var k = lcNorm(name); if (k.length < 2 || n.indexOf(k) < 0) return; if (!best || k.length > best.len) best = { kind: kind, id: id, name: String(name), label: label, len: k.length }; }
-    X.assets.forEach(function (a) { tryOne(isFixed(a) ? 'fixed' : 'asset', a.id, a.name, isFixed(a) ? '고정비' : '물건'); });
+    X.assets.forEach(function (a) { if (OFF.asset && !isFixed(a)) return; tryOne(isFixed(a) ? 'fixed' : 'asset', a.id, a.name, isFixed(a) ? '고정비' : '물건'); });
     X.proj.forEach(function (p) { tryOne('plan', p.id, p.title, '계획'); });
     X.items.forEach(function (i) { tryOne('item', i.id, i.title, i.type === 'cost' ? '계획 지출' : '할 일'); });
     X.cal.forEach(function (c) { tryOne('cal', c.id, c.title, '일정'); });
@@ -178,7 +178,7 @@
   /* 한 줄 기록 자동 완성(datasmith-qa.js 가 부름, 2026-11-24): 이 화면에서 바로 갈 수 있는 말 · 내 기록 이름 + 할 수 있는 일 */
   window.DS_QA_SUG = function () {
     var base = ['지출 기록', '지출 내역', '지출 수정', '지출 삭제', '수입 기록', '수입 내역', '고정비 추가', '고정비 목록', '구독 해지', '물건 등록', '자산 목록', '물건 처분', '예산 정하기', '캘린더', '일정 추가', '계획 만들기', '계획 열기', '주고받은 돈', '빌린 돈', '빌려준 돈', '경조사', '통계', '설정', '결제 수단 추가', '내 결제 수단', '카드 혜택', '남은 돈 정리', 'AI로 한꺼번에', '내 계정', '매출 내역', '함께 쓰는 사람', '대시보드'];
-    if (SLIM) base = base.filter(function (x) { return ['물건 처분', '카드 혜택', '남은 돈 정리', '매출 내역'].indexOf(x) < 0; });   /* 살림 정리로 뺀 기능 */
+    if (SLIM) base = base.filter(function (x) { return ['물건 처분', '카드 혜택', '남은 돈 정리', '매출 내역', '물건 등록', '자산 목록'].indexOf(x) < 0; });   /* 살림 정리로 뺀 기능 */
     var names = [], seen = {};
     function nm(n, verbs) { n = String(n || '').trim().split(/[\s(]+/)[0]; if (n.length < 2 || /^\d/.test(n) || seen[n]) return; seen[n] = 1; names.push([n, verbs]); }
     if (X.loaded) {
@@ -214,7 +214,7 @@
     }
     /* 1-1) 다시 산 물건: 「지갑 재구매」「건전지 또 샀음 5천원」 → 이름이 가장 비슷한 내 물건의 반복 구매 칸(2026-11-20 대표 지시) */
     var RB = /(?:재\s*구매|재\s*구입|또\s*(?:샀|구매|구입)|다시\s*(?:샀|구매|구입)|새로\s*(?:샀|바꿨|교체)|교체|리필)(?:함|했음|했다|했어|했습니다|음|다|어|요)?/;
-    if (RB.test(t) || (/구매|구입|샀|장만/.test(t) && f && f.kind === 'asset')) {
+    if (!OFF.asset && (RB.test(t) || (/구매|구입|샀|장만/.test(t) && f && f.kind === 'asset'))) {
       var q1 = t.replace(/(\d[\d,]*(?:\.\d+)?)\s*(억|천만|백만|만|천)?\s*원?/, ' ').replace(RB, ' ').replace(/구매(?:함|했음|했다|했어)?|구입(?:함|했음|했다)?|샀음|샀다|샀어|샀|장만(?:함|했음)?|(?:을|를)(?=\s|$)|새로|오늘|어제/g, ' ').replace(/\s+/g, ' ').trim();
       var ra = (f && f.kind === 'asset') ? X.assets.filter(function (a) { return a.id === f.id; })[0] : lcLike(q1);
       if (ra) { var ramt = lcAmt(t); return ok('「' + ra.name + '」 아래에 새 구매 쌓기' + (ramt ? ' · ' + ramt.toLocaleString('ko-KR') + '원' : ''), function () { lcRepeatOpen(ra, ramt, t); }); }
@@ -228,7 +228,7 @@
     /* 1-2) 물건을 샀을 때: 「노트북 구매」「이어폰 15만원 샀음」 → 물건 등록 창(이름 · 산 값 채움) */
     /* 2026-11-27 대표 「쿠팡에서 화장실 용품 30,000원 샀어」가 물건 등록으로 감: 쓰고 없어지는 것(용품 · 휴지 · 세제 · 식비 등)은 지출로, 오래 쓰는 물건이거나 10만 원 이상일 때만 물건 등록 */
     var LC_USE = /용품|휴지|물티슈|세제|샴푸|린스|치약|칫솔|기저귀|분유|사료|간식|식재료|장보기|장\s*봤|마트|반찬|과일|채소|고기|우유|커피|음료|점심|저녁|아침|배달|약국|약값|화장품|소모품|생필품|건전지|쓰레기|봉투/, LC_DUR = /노트북|컴퓨터|이어폰|헤드폰|휴대폰|핸드폰|스마트폰|태블릿|모니터|카메라|TV|텔레비전|시계|스피커|키보드|마우스|가구|소파|침대|책상|의자|냉장고|세탁기|건조기|청소기|에어컨|공기청정기|자전거|유모차|카시트|자동차|오토바이/i;
-    if (/구매|구입|샀|장만/.test(t) && !(LC_USE.test(t) && !LC_DUR.test(t)) && (LC_DUR.test(t) || lcAmt(t) >= 100000 || !hasAmt)) {
+    if (!OFF.asset && /구매|구입|샀|장만/.test(t) && !(LC_USE.test(t) && !LC_DUR.test(t)) && (LC_DUR.test(t) || lcAmt(t) >= 100000 || !hasAmt)) {
       var nm0 = t.replace(/(\d[\d,]*(?:\.\d+)?)\s*(억|천만|백만|만|천)?\s*원?/, ' ').replace(/구매(?:함|했음|했다|했어)?|구입(?:함|했음|했다)?|샀음|샀다|샀어|샀|장만(?:함|했음)?|(?:을|를)(?=\s|$)|새로/g, ' ').replace(/\s+/g, ' ').trim();
       return ok((nm0 ? '「' + nm0 + '」 ' : '') + '물건 등록 창 열기', function () { editAsset(null); if (nm0) fillV('fName', nm0.slice(0, 60)); var a2 = lcAmt(t); if (a2) fillV('fAmt', String(a2)); fillV('fCatA', /노트북|컴퓨터|이어폰|헤드폰|휴대폰|핸드폰|폰|태블릿|모니터|카메라|TV|텔레비전|시계|스피커|키보드|마우스/i.test(t) ? 'electronics' : /소파|책상|의자|침대|식탁|옷장|서랍|가구/.test(t) ? 'furniture' : /냉장고|세탁기|건조기|청소기|에어컨|전자레인지|밥솥/.test(t) ? 'appliance' : 'other'); });
     }
@@ -243,6 +243,7 @@
     if ((vDel || vEdit) && !hasAmt) {
       var L = [[/물건|자산/, 'asset', '자산 목록'], [/고정비|구독|대출/, 'fixed', '고정비 목록'], [/매출|비용|가게/, 'biz', '매출 · 비용 목록'], [/분류/, 'cats', '분류 목록'], [/지출|수입|가계부|기록/, 'book', '살림 기록']];
       if (SLIM) L = L.filter(function (x) { return x[1] !== 'biz'; });   /* 살림 정리 */
+      if (OFF.asset) L = L.filter(function (x) { return x[1] !== 'asset'; });
       for (var i = 0; i < L.length; i++) if (L[i][0].test(t)) { var li = L[i]; return ok(li[2] + ' 열기 — ' + (vDel ? '지울' : '고칠') + ' 줄을 누르시길 바랍니다', function () { lcManage(li[1]); toast((vDel ? '지울' : '고칠') + ' 줄을 누르시길 바랍니다'); }); }
       if (/일정|캘린더/.test(t)) return ok('캘린더 열기 — 날짜를 눌러 일정을 선택하시길 바랍니다', function () { C.on = { me: true, fam: true, store: true }; go('cal'); });
       if (/계획|할\s*일/.test(t)) return ok('계획 열기', function () { LC_NAV.filter(function (n) { return n[1] === '계획'; })[0][2](); });
@@ -255,7 +256,7 @@
     if (vNew && !am) {
       if (/고정비|구독|정기\s*결제|통신비|관리비|월세|보험/.test(t)) return ok('고정비 추가 창 열기', function () { lcManage('fixed'); editFixed(null, 'fixedcost'); });
       if (/대출|할부|이자/.test(t)) return ok('대출 추가 창 열기', function () { lcManage('fixed'); editFixed(null, 'loan'); });
-      if (/물건|자산/.test(t)) return ok('물건 · 자산 등록 창 열기', function () { editAsset(null); });
+      if (!OFF.asset && /물건|자산/.test(t)) return ok('물건 · 자산 등록 창 열기', function () { editAsset(null); });
       if (/할\s*일/.test(t)) { var pl = (f && f.kind === 'plan') ? f : (plansOf('all').length === 1 ? { id: plansOf('all')[0].id } : null); if (pl) return ok('할 일 추가 창 열기', function () { S.plan = pl.id; go('plan'); newTask(pl.id); }); return ok('계획 열기 — 계획을 선택한 뒤 할 일을 추가하시길 바랍니다', function () { LC_NAV.filter(function (n) { return n[1] === '계획'; })[0][2](); }); }
       if (/계획에\s*쓴|계획\s*(?:비용|지출)/.test(t)) return ok('계획 지출 기록 창 열기', function () { formPlanCost(f && f.kind === 'plan' ? f.id : null); });
       if (/계획|프로젝트/.test(t)) return ok('새 계획 만들기 창 열기', function () { sheetNewPlan(S.sp === 'all' ? 'me' : S.sp); });
@@ -294,7 +295,7 @@
     if (q && q.get('go') === 'cal') { var cd = q.get('day') || ''; try { history.replaceState(null, '', location.pathname); } catch (e) {} if (okDate(cd)) { C.sel = cd; C.y = +cd.slice(0, 4); C.m = +cd.slice(5, 7) - 1; } C.on = { me: true, fam: true, store: true }; return go('cal'); }   /* 육아 화면의 「캘린더에서 보기」(2026-11-20) */
     /* 앱 아이콘 바로가기 · Siri 단축어(2026-11-23 앱 심사 대비): ?add=expense → 지출 기록 창, ?add=oneline → 한 줄 기록 칸에 커서 */
     /* 함께 모으기 알림(sql/1243): /ledger/?go=pool&p=장부 번호 — 그 공간으로 옮겨 모으기 창을 엽니다 */
-    if (q && q.get('go') === 'pool') { var pp = q.get('p') || ''; try { history.replaceState(null, '', location.pathname); } catch (e) {} var psp = spaces().filter(function (x) { return x.kind === 'fam' && x.led === pp; })[0]; if (psp) { S.poolOpen = true; setSpace('fam', psp.id); } return; }
+    if (q && q.get('go') === 'pool' && !OFF.pool) { var pp = q.get('p') || ''; try { history.replaceState(null, '', location.pathname); } catch (e) {} var psp = spaces().filter(function (x) { return x.kind === 'fam' && x.led === pp; })[0]; if (psp) { S.poolOpen = true; setSpace('fam', psp.id); } return; }
     /* 홈 화면 위젯(2026-11-25): ?add=income → 수입 기록 창, ?go=give → 주고받은 돈 */
     /* 살림 전체 보기 · 대상별 돌봄 비용(2026-11-28 — /datasmith-who.js): ?go=salim → 살림 대시보드, ?go=who&t=대상[&add=1] → 그 대상의 이번 달 지출 목록(또는 지출 기록 창에 대상을 골라 둠) */
     if (q && q.get('go') === 'salim') { try { history.replaceState(null, '', location.pathname); } catch (e) {} if (S.sp !== 'me') setSpace('me'); tabOn('dash'); return go('dash'); }

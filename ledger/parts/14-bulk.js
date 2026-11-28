@@ -2,7 +2,7 @@
      가진 파일 + 복사한 명령어를 AI에 올리고, AI가 돌려준 JSON 하나를 붙여 넣으면 종류마다 나눠 보여 주고 「넣기」 한 번으로 모두 새 기록으로 더합니다.
      있던 기록은 고치거나 지우지 않습니다. 같은 날짜 · 금액 · 내용의 기록이 이미 있으면 빼고 넣습니다. */
   var BK = { groups: null, flags: {} };
-  var BKIND = [['expense', '지출'], ['income', '수입'], ['give', '주고받은 돈'], ['asset', '물건'], ['store', '사업 매출 · 비용']];
+  var BKIND = [['expense', '지출'], ['income', '수입'], ['give', '주고받은 돈'], ['asset', '물건'], ['store', '사업 매출 · 비용']].filter(function (x) { return !(OFF.asset && x[0] === 'asset') && !(SLIM && x[0] === 'store'); });
   function bulkPrompt() {
     var L = [];
     L.push('함께 올린 자료(엑셀 · CSV · 통장 · 카드 내역 · 사진 · 메모)에서 돈 기록을 찾아, 아래 형식의 JSON 하나로만 답해 주시길 바랍니다. 설명 없이 JSON만, 코드 블록 하나로 답합니다.');

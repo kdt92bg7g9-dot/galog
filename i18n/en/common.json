@@ -7365,5 +7365,9 @@
  "사진을 삭제하지 못했습니다": "Could not delete the photo",
  "사진을 바꿨습니다": "Photo changed",
  "사진을 저장하지 못했습니다": "Could not save the photo",
- "사진": "Photo"
+ "사진": "Photo",
+ "<div class=\"card fam-card\" id=\"fam-health\" data-ds-new=\"2026-11-27\"><div class=\"row\"><b style=\"font-size:15px\">건강 수첩</b></div>": "<div class=\"card fam-card\" id=\"fam-health\" data-ds-new=\"2026-11-27\"><div class=\"row\"><b style=\"font-size:15px\">Health notes</b></div>",
+ "건강 수첩": "Health notes",
+ "자세히 보기": "See details",
+ "<div class=\"dsw-card\" data-ds-new=\"2026-11-28\" data-fold-label=\"지출\" style=\"--c:": "<div class=\"dsw-card\" data-ds-new=\"2026-11-28\" data-fold-label=\"Spending\" style=\"--c:"
 }

@@ -431,8 +431,9 @@
       '@media (prefers-reduced-motion:reduce){#ds-tr .rg{animation:none;transition:none}}';
     document.head.appendChild(s);
   }
-  function tourEnd() { if (!TR) return; clearInterval(TR.iv); document.removeEventListener('click', TR.onClk, true); document.removeEventListener('keydown', TR.onKey, true); window.removeEventListener('resize', TR.draw); window.removeEventListener('scroll', TR.draw, true); var w = $('#ds-tr'); if (w) w.remove(); TR = null; }
+  function tourEnd() { if (!TR) return; try { if (window.DS_TABTILES) DS_TABTILES.all(false); } catch (eT) {} clearInterval(TR.iv); document.removeEventListener('click', TR.onClk, true); document.removeEventListener('keydown', TR.onKey, true); window.removeEventListener('resize', TR.draw); window.removeEventListener('scroll', TR.draw, true); var w = $('#ds-tr'); if (w) w.remove(); TR = null; }
   function tour(id) {
+    try { if (window.DS_TABTILES) DS_TABTILES.all(true); } catch (eT) {}   /* 통계 · 설정 위젯 칸은 안내 동안 모두 펼침 */
     tcss(); tourEnd();
     var fid = full(id), n = node(fid); if (!n) return;
     var H = (n.how || []).filter(Boolean); if (!H.length) return open(id);

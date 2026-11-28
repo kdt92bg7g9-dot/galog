@@ -98,7 +98,9 @@
     var used = {}; L.forEach(function (x) { var l = ledOf(x); if (l) used[l] = 1; });
     return L.concat(X.profiles.filter(function (p) { return !used[p.id] && (isFamP(p) || p.user_id !== UID); }).map(function (p) { return { id: 'p:' + p.id.slice(0, 30), kind: isFamP(p) ? 'fam' : 'store', name: p.name, led: isFamP(p) ? p.id : undefined, sub: isClubP(p) ? 'club' : undefined, biz: isFamP(p) ? undefined : p.id, virt: true }; }));
   }
-  function spaces() {
+  /* 사업 공간은 화면에서 뺌(2026-11-28 대표 「내 사업이 아직 남아 있어 — 말끔히 없애」) — 저장된 공간 목록 · 기록은 그대로(saveSpaces 가 다시 붙임) */
+  function spaces() { var L = spacesAll(); return SLIM ? L.filter(function (x) { return x.kind !== 'store'; }) : L; }
+  function spacesAll() {
     if (X.spaces && X.spaces.length) return withJoined(X.spaces);
     var L = [{ id: 'me', kind: 'me', name: '나' }];
     if (hasFamAll()) L.push({ id: 'fam', kind: 'fam', name: '우리 가족', all: true });
@@ -135,13 +137,18 @@
     if (lp && lp !== X.pid && X.profiles.some(function (p) { return p.id === lp; })) { lsSet('semteo.pid', lp); await load(['biz']); }
   }
   async function saveSpaces(list, msg) {
-    var v = { list: list.slice(0, SPMAX), updatedAt: new Date().toISOString() };
+    if (SLIM) (X.spaces || []).forEach(function (x) { if (x && x.kind === 'store' && !list.some(function (y) { return y.id === x.id; })) list = list.concat([x]); });
+    var v = { list: list.slice(0, SPMAX + (SLIM ? 1 : 0)), updatedAt: new Date().toISOString() };
     await syncOp('prefs', 'ledger-spaces', v); X.spaces = v.list; if (msg) toast(msg);
   }
   /* 「+ 사업」은 모두에게 뺌(2026-11-27 대표 「사업 이제 없애기로 한 거 아녀?」) — 있던 사업 공간 · 기록은 그대로. 사업 공간은 새 회원에게 숨김(2026-11-27 대표 결정 「돌봄 위주 서비스」): 이미 사업 공간 · 사업장 · 사업 기록이 있는 회원에게만 「+ 사업」과 사업 줄을 보입니다. 기록 · 기능은 그대로 */
   /* 살림 정리(2026-11-28 대표 「외화는 두고 나머지 걷어내」 — 돌봄 위주 서비스에 맞지 않는 기능): 중고 시세 · 투자 · 예금 자산 · 현재 가치(감가) · 처분 · 남은 돈 정리 · 연말정산 · 카드 혜택 · 카드 종류 · 사업 공간을 화면에서 뺌.
      저장된 기록은 바꾸거나 지우지 않음(서버 · 백업에 그대로 — 처분 기록 · 「현금 · 예금 · 투자」 물건처럼 이미 있는 것은 보기만 남김). 다시 열려면 SLIM = false */
   var SLIM = true;
+  /* 걷어낸 기능(2026-11-28 대표 「내 자산 · 할부 · 함께 모으기 · 목표 걷어내」): 화면 입구만 닫음 — 저장된 물건 · 할부 · 모으기 · 목표 기록과 서버 표는 그대로(OPERATING_RULES 18).
+     이미 있는 할부의 회차 기록은 결제일에 지금처럼 남습니다(돈이 실제로 나가는 기록이라). OFFK 의 단추는 어느 목록에서도 그리지 않습니다. */
+  var OFF = { asset: true, inst: true, pool: true, goal: true };
+  var OFFK = ['data-newasset="1"', 'data-mgo="asset"', 'data-goalnew="1"', 'data-poolnew="1"', 'data-form="biz"'];
   function bizOn() { if (SLIM) return false; try { return spaces().some(function (x) { return x.kind === 'store'; }) || !!X.pid || (X.biz || []).length > 0; } catch (e) { return true; } }
   function sheetSpaceList() {
     var L = spaces();

@@ -144,6 +144,7 @@
   }
   function goalName(sp, g) { var L = sp.kind === 'store' ? GOALS_B : GOALS_P, k = L.filter(function (x) { return x[0] === g.kind; })[0]; return g.kind === 'custom' ? (g.name || '나의 목표') : (k ? k[1] : '목표'); }
   function goalCard() {
+    if (OFF.goal) return '';
     if (S.sp === 'all' || !S.spid) return ''; var sp = spById(S.spid); if (!sp) return '';
     var L = goalsOf(sp.id), biz = sp.kind === 'store';
     if (!L.length) return '<div class="card" style="gap:10px" data-ds-new="2026-11-20"><div class="row"><b style="font-size:15px">' + (biz ? '사업 목표' : '모으고 싶은 목표') + '</b></div><span class="sub">' + (biz ? '이익 키우기 · 지점 늘리기처럼 목표를 정하면, 매출과 비용을 보고 달마다 할 일과 줄이면 좋을 비용을 계산해 드립니다.' : '내 집 마련 · 여행처럼 목표 금액과 기간을 정하면, 수입과 지출을 보고 달마다 모을 돈과 줄이면 좋을 지출을 계산해 드립니다.') + '</span><button type="button" class="btn ghost" data-goalnew="1">+ 목표 정하기</button></div>';
@@ -243,7 +244,7 @@
     if (!X.loaded) v = '<div class="card" style="padding:20px">' + (window.DS_LOADER ? DS_LOADER.lines(3) : '<span class="sub">불러오는 중입니다</span>') + '</div><div class="card" style="padding:20px">' + (window.DS_LOADER ? DS_LOADER.lines(3) : '<span class="sub">불러오는 중입니다</span>') + '</div>';
     else if (S.view === 'give') v = vGive();
     else if (S.view === 'plan') v = vPlan();
-    else if (S.view === 'asset') v = vAsset();
+    else if (S.view === 'asset' && !OFF.asset) v = vAsset();
     else if (S.view === 'cal') v = vCal();
     else if (S.view === 'glance') v = vGlance();
     else if (S.view === 'year') v = vYear();
@@ -256,7 +257,7 @@
     var sb0 = $('spbar'), showBar = X.loaded && ['dash', 'manage', 'report', 'settings'].indexOf(S.view) >= 0;
     if (sb0) { sb0.innerHTML = showBar ? TOPBAR : ''; sb0.hidden = !showBar; }
     /* 홈(한눈에 보기)에는 장부의 탭 줄(대시보드 · 기록 · 통계 · 설정)을 두지 않음 — 홈은 장부 화면이 아니라서, 「통계」가 켜진 채 보이던 것(2026-11-26 대표 「홈 화면에 이게 필요할까?」) */
-    try { $('tabs').hidden = S.sp === 'all' || S.view === 'glance' || S.view === 'year'; if (S.view !== 'glance' && S.view !== 'year') tabOn(S.view); } catch (e) {}
+    try { $('tabs').hidden = S.view === 'glance' || S.view === 'year'; if (S.view !== 'glance' && S.view !== 'year') tabOn(S.view); } catch (e) {}
     $('view').innerHTML = v;
     try { $('view').setAttribute('data-ldv', X.loaded ? S.view : ''); window.DS_LEDGER_RERENDER = render; } catch (eV) {}   /* 홈 편집(datasmith-dashedit.js)이 「오늘」인지 알고 다시 그리게(2026-11-27) */
     $('fab').hidden = S.view !== 'dash';
@@ -329,7 +330,7 @@
     } catch (e) { S.busy = false; btn.disabled = false; toast((e && e.message) || '저장하지 못했습니다'); }
   }
   /* 지출을 기록할 때: 모아 둔 현금에서 뺄지(설정 'ask'면 묻고, 'always'면 빼고, 'never'면 안 뺌) */
-  function cashNeed() { var c = surCash(); if (!c || !(+c.purchasePrice > 0)) return null; var m = surP().deduct; return m === 'never' ? null : { a: c, m: m }; }
+  function cashNeed() { if (OFF.asset) return null; var c = surCash(); if (!c || !(+c.purchasePrice > 0)) return null; var m = surP().deduct; return m === 'never' ? null : { a: c, m: m }; }
   function cashAskBox(c) {
     return '<div id="cashAsk" class="note" style="flex-direction:column;align-items:stretch;gap:8px" data-ds-new="2026-11-24"><b style="font-size:14.5px">「' + esc(c.name) + '」에서 이 지출을 뺄까요?</b>'
       + '<span class="sub">지금 ' + W(+c.purchasePrice || 0) + ' 남아 있습니다.</span>'

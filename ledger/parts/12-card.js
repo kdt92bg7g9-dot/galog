@@ -10,6 +10,7 @@
   }
   function ipFields() {
     var nm = new Date(NOW.getFullYear(), NOW.getMonth() + 1, 1);
+    if (OFF.inst) return '';
     return '<div id="ipBox" class="card" style="gap:10px" data-ds-new="2026-11-20"><label class="ck"><input type="checkbox" id="ipOn"> 할부로 결제</label>'
       + '<div id="ipF" style="display:flex;flex-direction:column;gap:10px" hidden><div class="grid2">'
       + F('ipN', '몇 개월', '<input id="ipN" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 3">')
@@ -129,6 +130,7 @@
       + '<button type="button" class="lnk" data-ipdel="' + esc(g) + '" style="align-self:center;color:var(--u-err);min-height:44px">이 할부 ' + o.rows.length + '회차 모두 삭제</button>');
   }
   function ipCard() {
+    if (OFF.inst) return '';
     var L = ipGroups(); if (!L.length) return '';
     var left = L.reduce(function (t, o) { return t + o.leftAmt; }, 0);
     return '<div class="card" style="gap:10px" data-ds-new="2026-11-20"><div class="row"><b style="font-size:15px">할부 결제</b><span class="sub">남은 금액 <b style="color:var(--u-ink)">' + W(left) + '</b></span></div>'

@@ -1569,5 +1569,10 @@
  "대시보드의 「최근 기록」 칸을 누릅니다.": "Tap the “Recent entries” tile on the dashboard.",
  "「설정 › 반려동물」 화면입니다.": "This is the “Settings › Pet” screen.",
  "사료 · 간식을 저장했거나 급여 기록이 있으면 「먹인 것으로 분석」에서 이름을 누릅니다. 결과 위에 어느 사료 기준인지 보입니다.": "If you saved food or treats, or have feeding records, tap a name under “Check what you fed”. The result shows which food it is based on.",
- "새로 붙여 넣은 성분표는 결과 아래 「사료로 등록하기」로 저장하면 「먹인 것으로 분석」에 늘 보입니다.": "Save a newly pasted ingredient list with “Register as food” below the result, and it will always appear under “Check what you fed”."
+ "새로 붙여 넣은 성분표는 결과 아래 「사료로 등록하기」로 저장하면 「먹인 것으로 분석」에 늘 보입니다.": "Save a newly pasted ingredient list with “Register as food” below the result, and it will always appear under “Check what you fed”.",
+ "살림 지출에 반려동물 · 아이 · 부모님 · 우리 집 가운데 대상을 고르면 대상별 이번 달 지출로 모이고, 각 돌봄 화면에 「이번 달 ○○에게 쓴 돈」이 보입니다. 고른 대상은 이 기기에만 저장합니다.": "Choose who a household expense is for — a pet, a child, a parent or the home — and it is totalled by person for this month; each care screen shows “Spent on ○○ this month”. Your choice is saved on this device only.",
+ "아이 · 반려동물의 오늘 소식, 해야 할 일, 건강 수첩, 이번 달 지출을 한 화면에 모아 봅니다. 한 줄 기록으로 살림 · 반려동물 · 육아를 한곳에서 기록합니다.": "See today’s news for your children and pets, to-dos, health notes and this month’s spending on one screen. Record household, pet and baby entries in one place with a one-line entry.",
+ "맨 위 아이 · 반려동물 칸을 누르면 그 아이 화면으로, 「살림 · 이번 달 지출」을 누르면 살림으로 갑니다.": "Tap a child or pet at the top to open their screen, or tap “Household · Spending this month” to open Household.",
+ "건강 수첩": "Health notes",
+ "「오늘」에서 「건강 수첩」 칸을 누릅니다.": "On Today, tap the “Health notes” tile."
 }

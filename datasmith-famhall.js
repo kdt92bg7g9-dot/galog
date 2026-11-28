@@ -108,7 +108,7 @@
       var cn = []; if (S.p) cn.push(['반려동물', won(S.p)]); if (S.b) cn.push(['육아', won(S.b)]); if (S.h) cn.push(['의료 · 건강', won(S.h)]);
       var care = cn.length, mo = (+T.slice(5, 7)) + '월';
       if (!care || cn.length < 3) cn.unshift(['이번 달 지출', won(S.s)]);
-      out.push({ svc: 'ledger', id: 'me', name: '살림', items: [{ k: 'cost', label: care ? '이번 달 돌봄 비용' : '이번 달 살림', sub: cn.map(function (q) { return q[0] + ' ' + q[1]; }).join(' · '), card: { svc: 'ledger', k: 'cost', name: '살림', title: care ? mo + ' 돌봄 비용' : mo + ' 살림', d: T, nums: cn.slice(0, 3), href: '/ledger/?go=report', health: !!S.h } }] });
+      out.push({ svc: 'ledger', id: 'me', name: '살림', items: [{ k: 'cost', label: care ? '이번 달 지출' : '이번 달 살림', sub: cn.map(function (q) { return q[0] + ' ' + q[1]; }).join(' · '), card: { svc: 'ledger', k: 'cost', name: '살림', title: care ? mo + ' 돌봄 비용' : mo + ' 살림', d: T, nums: cn.slice(0, 3), href: '/ledger/?go=report', health: !!S.h } }] });
     }
     return out;
   }

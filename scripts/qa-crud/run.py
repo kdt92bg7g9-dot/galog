@@ -396,17 +396,10 @@ def ledger_more(pg):
         if has('[data-del="fixed"]'): del2('fixed'); ok(S, '고정비 삭제(두 번)', pg.evaluate("id => !!(window.__ENT['assets/' + id] && window.__ENT['assets/' + id].deleted)", e['id']))
         else: ok(S, '고정비 창에 「종료」 또는 삭제가 있음', has('[data-endfixed]') or has('[data-del]'))
         pg.evaluate("() => { var w = document.getElementById('sheetWrap'); if (w) w.hidden = true; }")
-    # 자산
-    tap('data-newasset'); pg.wait_for_timeout(600)
-    ok(S, '자산 창 열기', has('[data-upd="asset"]'))
-    pg.fill('#fName', '(시험) 의자'); pg.fill('#fAmt', '50000'); pg.click('[data-upd="asset"]'); pg.wait_for_timeout(1300)
-    e = ent('assets', '(시험) 의자'); ok(S, '자산 등록', e and not e['del'], str(e)[:100])
-    if e:
-        tap('data-easset', e['id']); pg.wait_for_timeout(600); pg.fill('#fAmt', '60000'); pg.click('[data-upd="asset"]'); pg.wait_for_timeout(1200)
-        ok(S, '자산 수정', (ent('assets', '(시험) 의자') or {}).get('v', {}).get('purchasePrice') == 60000)
-        tap('data-easset', e['id']); pg.wait_for_timeout(600); del2('asset')
-        ok(S, '자산 삭제(두 번)', pg.evaluate("id => !!(window.__ENT['assets/' + id] && window.__ENT['assets/' + id].deleted)", e['id']))
-        pg.evaluate("() => { var w = document.getElementById('sheetWrap'); if (w) w.hidden = true; }")
+    # 자산 — 걷어냄(2026-11-28 대표 「내 자산 · 할부 · 함께 모으기 · 목표 걷어내」): 입구가 없고 눌러도 창이 열리지 않음
+    tap('data-newasset'); pg.wait_for_timeout(500)
+    ok(S, '자산 등록 입구 닫힘', not has('[data-upd="asset"]') and not pg.evaluate("() => !!document.querySelector('#view [data-newasset], #view [data-mgo=\"asset\"], #view [data-goalnew], #view [data-poolnew], #ipBox')"))
+    pg.evaluate("() => { var w = document.getElementById('sheetWrap'); if (w) w.hidden = true; }")
     # 주고받은 돈
     tap('data-form', 'give'); pg.wait_for_timeout(700)
     ok(S, '주고받은 돈 창 열기', has('[data-save="give"]'))
@@ -1156,19 +1149,11 @@ def baby_last(pg):
     ok(S, '직접 고친 양은 종류를 바꿔도 그대로', pg.evaluate("() => document.querySelector('#fMl').value === '90'"))
 
 def ledger_thing(pg):
-    # 산 물건으로도 남기기(2026-11-27): 지출 창 체크 → 지출 1건 + 같은 이름 · 금액 · 날짜의 물건 1개(지출과 이어짐) · 체크 안 하면 물건 안 생김
+    # 산 물건으로도 남기기 — 내 자산을 걷어내며 함께 닫음(2026-11-28 대표): 지출 창에 체크 칸 · 할부 칸이 없음
     S = '장부-물건으로도'
     pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
-    pg.evaluate("(function(){var b=document.querySelector('.spmode [data-sp=\"me\"]');b&&b.click();return 1})()"); pg.wait_for_timeout(700)
-    things = lambda: pg.evaluate("() => Object.keys(window.__ENT).filter(function(k){ var e = window.__ENT[k]; return k.indexOf('assets/')===0 && !e.deleted && e.value && e.value.name === '(시험) 이어폰'; }).map(function(k){ return window.__ENT[k].value; })")
-    ok(S, '지출 창에 「산 물건으로도 남기기」', click_text(pg, 'button', '지출 기록') and pg.wait_for_timeout(700) is None and pg.evaluate("() => !!document.querySelector('#fThing') && !document.querySelector('#fThing').checked"))
-    pg.fill('#fAmt', '89000'); pg.fill('#fMemo', '(시험) 이어폰'); pg.evaluate("() => document.querySelector('#fThing').click()")
-    pg.click('[data-save="book"]'); pg.wait_for_timeout(1800)
-    bid = pg.evaluate("() => { var k = Object.keys(window.__ENT).filter(function(k){ var e = window.__ENT[k]; return k.indexOf('book/')===0 && e.value && e.value.memo === '(시험) 이어폰'; })[0]; return k ? k.split('/')[1] : ''; }")
-    t = things()
-    ok(S, '지출 1건 + 물건 1개(89,000 · 오늘 · 지출과 이어짐)', bool(bid) and len(t) == 1 and t[0].get('purchasePrice') == 89000 and t[0].get('srcBook') == bid, str(t)[:200])
-    pg.evaluate("() => { var b = document.createElement('button'); b.setAttribute('data-form', 'book:income'); document.body.appendChild(b); b.click(); b.remove(); }"); pg.wait_for_timeout(700)
-    ok(S, '수입 창에는 없음', pg.evaluate("() => /수입 기록/.test(document.querySelector('#sheet').textContent) && !document.querySelector('#fThing')"))
+    pg.evaluate("() => { var b = document.createElement('button'); b.setAttribute('data-form', 'book:expense'); document.body.appendChild(b); b.click(); b.remove(); }"); pg.wait_for_timeout(700)
+    ok(S, '지출 창에 「산 물건으로도 남기기」 · 할부 없음', pg.evaluate("() => !!document.querySelector('[data-save=\"book\"]') && !document.querySelector('#fThing') && !document.querySelector('#ipBox')"))
 
 def senior(pg):
     """시니어(2026-11-27): 모실 분 등록 → 복용 약 → 복약 체크 → 혈압 저장 · 수정 · 삭제 두 번 → 새로 열어도 남음"""
@@ -1266,13 +1251,13 @@ def notes(pg):
     ok(S, '두 번째 글도 같은 대화', pg.evaluate("() => document.querySelectorAll('.nbub.me').length === 2"))
 
 def family(pg):
-    # 가족 건강 수첩 · 조부모 보기 · 올해 결산 · 장보기 목록 · 또래 기준(2026-11-27 대표 지시)
+    # 건강 수첩 · 조부모 보기 · 올해 결산 · 장보기 목록 · 또래 기준(2026-11-27 대표 지시)
     S = 'family'
     pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(1200)
     pg.evaluate("""() => { var d = new Date(Date.now() + 3 * 864e5), k = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
       localStorage.setItem('ds.cross.v1', JSON.stringify({ baby: { k1: { name: '(예시) 봄이', kind: 'baby', at: Date.now(), days: {}, hb: [{ d: k, k: 'vax', t: '(예시) 접종' }] } } })); localStorage.removeItem('ds.hb.adult.u-demo'); localStorage.removeItem('ds.easy'); }""")
     pg.goto('https://galog.kr/ledger/?go=health', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
-    ok(S, '홈에 가족 건강 수첩 · 육아 예정 접종', pg.evaluate("() => /예시. 접종/.test((document.getElementById('fam-health') || {}).innerText || '')"))
+    ok(S, '홈에 건강 수첩 · 육아 예정 접종', pg.evaluate("() => /예시. 접종/.test((document.getElementById('fam-health') || {}).innerText || '')"))
     pg.evaluate("() => document.querySelector('#fam-health [data-fam-add]').click()"); pg.wait_for_timeout(400)
     ok(S, '「+ 일정 추가」 → 등록한 프로필만(이름을 새로 적는 칸 없음)', pg.evaluate("() => { var g = [].map.call(document.querySelectorAll('#fam-sh [data-fam-go]'), function (x) { return x.getAttribute('data-fam-go'); }); return g.length === 1 && /^\\/baby\\/\\?kid=k1&add=clinic$/.test(g[0]) && !document.getElementById('famWho'); }"))
     pg.evaluate("() => document.querySelector('#fam-sh [data-fam-x]').click()")
@@ -1399,7 +1384,7 @@ def care_first(pg):
     ok(S, '다른 가족을 고르면 그 가족으로 · 열기 주소도 바뀜', pg.evaluate("() => !!document.querySelector('.fam-prof [data-href=\"/pet/?pet=p9\"]') && /콩이/.test(document.querySelector('.fam-prof .gpc-tx b').textContent)"))
     ok(S, '홈에 서비스 네 칸 없음(2026-11-28 대표 「저 메뉴 지우자」)', pg.evaluate("() => !document.querySelector('.gl-svc')"))
     glw(pg, 'cost')
-    ok(S, '살림 · 이번 달 돌봄 비용 카드', pg.evaluate("() => /이번 달 돌봄 비용/.test((document.querySelector('.gl-cost') || {}).textContent || '')"))
+    ok(S, '살림 · 이번 달 지출 카드', pg.evaluate("() => /이번 달 지출/.test((document.querySelector('.gl-cost') || {}).textContent || '')"))
     ok(S, '화면 글에 「장부」 서비스 이름 없음', pg.evaluate("() => !/(^|[^업임조기])장부/.test(document.getElementById('view').innerText.replace(/사업 장부|모임 장부|경조사 장부|수기 장부/g, ''))"))
     pg.evaluate("() => { var b = document.getElementById('svBtn') || document.querySelector('.logo'); b && b.click(); }"); pg.wait_for_timeout(500)
     ok(S, '서비스 바꾸기 창 「오늘」', pg.evaluate("() => /오늘/.test((document.querySelector('#sheet .gsw-glance') || {}).textContent || '')"))
@@ -1439,7 +1424,7 @@ def homeprof(pg):
     pg.evaluate("() => { document.querySelector('[data-hp-r=couple]').click(); document.querySelector('[data-hp-r=pet]').click(); }"); pg.wait_for_timeout(200)
     pg.evaluate("() => document.querySelector('[data-hp-save]').click()"); pg.wait_for_timeout(1500)
     ok(S, '신혼부부 + 반려동물 → 서비스 네 칸은 그대로', pg.evaluate("() => !document.querySelector('.gl-svc') && !document.querySelector('.gl-svc-lo')"))
-    ok(S, '건강 수첩 숨김 · 돌봄 비용 보임', pg.evaluate("() => { var h = document.querySelector('[data-fold-label=\"가족 건강 수첩\"]'), c = document.querySelector('[data-fold-label=\"이번 달 돌봄 비용\"]'); return (!h || h.style.display === 'none') && !!c && c.style.display !== 'none'; }"))
+    ok(S, '건강 수첩 숨김 · 지출 보임', pg.evaluate("() => { var h = document.querySelector('[data-fold-label=\"건강 수첩\"]'), c = document.querySelector('[data-fold-label=\"이번 달 지출\"]'); return (!h || h.style.display === 'none') && !!c && c.style.display !== 'none'; }"))
     pg.screenshot(path='/tmp/hp_couple_pet.png', full_page=True)
     ok(S, '맨 아래 「우리 가족 구성」 · 「홈 편집」 없음(2026-11-28 대표 「없애줘」)', pg.evaluate("() => !document.getElementById('gde-foot') && !document.querySelector('[data-hp-open]')"))
     pg.evaluate("() => DS_DASHEDIT.editor()"); pg.wait_for_timeout(400)
@@ -1451,7 +1436,7 @@ def homeprof(pg):
     ok(S, '바꿔도 다시 묻지 않음', pg.evaluate("() => !document.querySelector('#gde-ed.hp-ed')"))
     pg.evaluate("() => DS_HOMEPROF.ask(false)"); pg.wait_for_timeout(400)
     pg.evaluate("() => { ['kid','pet','parent','couple'].forEach(r => document.querySelector('[data-hp-r=' + r + ']').click()); document.querySelector('[data-hp-r=parent]').click(); document.querySelector('[data-hp-save]').click(); }"); pg.wait_for_timeout(1500)
-    ok(S, '부모님만 → 네 칸 그대로 · 건강 수첩 위쪽', pg.evaluate("() => !document.querySelector('.gl-svc') && (() => { var L = [].map.call(document.querySelectorAll('#view [data-fold-label]'), e => e.style.display === 'none' ? '' : e.getAttribute('data-fold-label')).filter(Boolean); return L.indexOf('가족 건강 수첩') >= 0 && L.indexOf('가족 건강 수첩') < L.indexOf('이번 달 돌봄 비용'); })()"))
+    ok(S, '부모님만 → 네 칸 그대로 · 건강 수첩 위쪽', pg.evaluate("() => !document.querySelector('.gl-svc') && (() => { var L = [].map.call(document.querySelectorAll('#view [data-fold-label]'), e => e.style.display === 'none' ? '' : e.getAttribute('data-fold-label')).filter(Boolean); return L.indexOf('건강 수첩') >= 0 && L.indexOf('건강 수첩') < L.indexOf('이번 달 지출'); })()"))
     pg.screenshot(path='/tmp/hp_parent.png', full_page=True)
 
 def langfl(pg):
@@ -1523,7 +1508,7 @@ def famhall(pg):
     ok(S, '두 번 → 글 지움 · 사진 저장소에서도 지움', pg.evaluate("() => window.__FAM.FP().length === 0 && (window.__RM || []).length === 1"))
     # 기록 불러오기: 반려동물 오늘 기록 → 카드
     pg.evaluate("() => document.querySelector('[data-fh-write=pick]').click()"); pg.wait_for_timeout(300)
-    ok(S, '기록 불러오기 · 반려동물 · 아이 · 부모님 · 살림', pg.evaluate("() => { var t = document.getElementById('fh').textContent; return /\\(예시\\) 콩이/.test(t) && /\\(예시\\) 하늘/.test(t) && /\\(예시\\) 어머니/.test(t) && /돌봄 비용/.test(t); }"), pg.evaluate("() => document.getElementById('fh').textContent.slice(0, 300)"))
+    ok(S, '기록 불러오기 · 반려동물 · 아이 · 부모님 · 살림', pg.evaluate("() => { var t = document.getElementById('fh').textContent; return /\\(예시\\) 콩이/.test(t) && /\\(예시\\) 하늘/.test(t) && /\\(예시\\) 어머니/.test(t) && /지출/.test(t); }"), pg.evaluate("() => document.getElementById('fh').textContent.slice(0, 300)"))
     pg.screenshot(path='/tmp/famhall_pick.png')
     pg.evaluate("() => document.querySelector('[data-fh-take=\"0:0\"]').click()"); pg.wait_for_timeout(300)
     ok(S, '고른 기록이 글쓰기에 카드로 · 분류 자동', pg.evaluate("() => !!document.querySelector('#fh .fh-att .fh-rc') && document.querySelector('[data-fh-svc=pet]').classList.contains('on')"))
@@ -1745,7 +1730,7 @@ def who(pg):
     bid = pg.evaluate("() => { var k = Object.keys(window.__ENT).filter(function(k){ var e = window.__ENT[k]; return k.indexOf('book/')===0 && e.value && e.value.memo === '(시험)콩이 사료'; })[0]; return k ? k.split('/')[1] : ''; }")
     ok(S, '저장하면 이 기기에만 대상 표시(서버 기록에는 없음)', bool(bid) and pg.evaluate("(id) => { var m = (JSON.parse(localStorage.getItem('ds.who.u-demo') || '{}').m || {}); var v = window.__ENT['book/' + id].value; return m[id] === 'pet:qp1' && !('who' in v); }", bid))
     pg.evaluate("() => { var b = document.querySelector('#tabs [data-tab=\"dash\"]'); b && b.click(); }"); pg.wait_for_timeout(600)
-    ok(S, '대시보드 「돌봄 비용 · 대상별」에 콩이 30,000', pg.evaluate("() => { var b = document.querySelector('[data-whosh=\"pet:qp1\"]'); return !!b && /30,000/.test(b.textContent); }"))
+    ok(S, '대시보드 「지출 · 대상별」에 콩이 30,000', pg.evaluate("() => { var b = document.querySelector('[data-whosh=\"pet:qp1\"]'); return !!b && /30,000/.test(b.textContent); }"))
     ok(S, '대상별 합계를 이 기기에(돌봄 화면 카드용)', pg.evaluate("() => { var o = JSON.parse(localStorage.getItem('ds.who.sum.u-demo') || '{}'); return o.by && o.by['pet:qp1'] === 30000 && /30,000/.test(DS_WHO.costCard('pet:qp1')); }"))
     pg.evaluate("() => document.querySelector('[data-whosh=\"pet:qp1\"]').click()"); pg.wait_for_timeout(600)
     ok(S, '누르면 그 대상의 이번 달 목록', pg.evaluate("(id) => /콩이/.test(document.querySelector('#sheet').textContent) && !!document.querySelector('#sheet [data-ebook=\"' + id + '\"]')", bid))

@@ -246,7 +246,7 @@
     if (b.hasAttribute('data-a2b')) return assetToBook(b.getAttribute('data-a2b'));
     if (b.hasAttribute('data-shtip')) return shTip();
     if (b.hasAttribute('data-goalfirst')) { var gs = spById(b.getAttribute('data-goalfirst')); if (gs) { closeSheet(); setSpace(gs.kind, gs.id); setTimeout(function () { sheetGoal(null); }, 60); } return; }
-    if (b.hasAttribute('data-goalnew')) return sheetGoal(null);
+    if (b.hasAttribute('data-goalnew')) return OFF.goal ? null : sheetGoal(null);
     if (b.hasAttribute('data-goaled')) return sheetGoal(b.getAttribute('data-goaled'));
     if (b.hasAttribute('data-goaldep')) { S.gdep = null; return sheetGoalDep(b.getAttribute('data-goaldep')); }
     if (b.hasAttribute('data-gdepm')) { S.gdep.ym = b.getAttribute('data-gdepm'); return sheetGoalDep(S.gdep.id); }
@@ -276,7 +276,7 @@
     if (b.hasAttribute('data-fik') || b.hasAttribute('data-fisave') || b.hasAttribute('data-fiend') || b.hasAttribute('data-fidel')) return fixIncAct(b);
     if (b.hasAttribute('data-goalbud')) return goalBudget(b);
     if (b.hasAttribute('data-goalk')) { S.goal.kind = b.getAttribute('data-goalk'); [].forEach.call(b.parentNode.children, function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); var bz = spById(S.goal.sid).kind === 'store'; $('goalNameW').hidden = S.goal.kind !== 'custom'; $('gAmtL').textContent = goalAmtLabel(bz, S.goal.kind); $('goalSavedW').hidden = bz && /profit|sales|cost/.test(S.goal.kind); return; }
-    if (b.hasAttribute('data-newasset')) return editAsset(null);
+    if (b.hasAttribute('data-newasset')) return OFF.asset ? null : editAsset(null);
     if (b.hasAttribute('data-egive')) return editGive(b.getAttribute('data-egive'));
     if (b.hasAttribute('data-ebiz')) return editBiz(b.getAttribute('data-ebiz'));
     if (b.hasAttribute('data-eitem')) return editItem(b.getAttribute('data-eitem'));

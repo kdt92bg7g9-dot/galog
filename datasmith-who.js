@@ -142,9 +142,9 @@
     var s = jget(skey(), {}) || {}, cur = s.ym === ym(), a = cur && s.by ? +s.by[k] || 0 : 0;
     var t = byKey(k) || { svc: k.split(':')[0], name: (s.nm && s.nm[k]) || '' }, nm = t.name || '';
     var go = '/ledger/?go=who&t=' + encodeURIComponent(k);
-    return '<div class="dsw-card" data-ds-new="2026-11-28" data-fold-label="돌봄 비용" style="--c:' + (COL[t.svc] || COL.home) + '">'
+    return '<div class="dsw-card" data-ds-new="2026-11-28" data-fold-label="지출" style="--c:' + (COL[t.svc] || COL.home) + '">'
       + '<a class="dsw-cm" href="' + esc(go) + '"><span class="dsw-ic" aria-hidden="true">' + (window.GR && GR.icon ? GR.icon('card', 20) : '₩') + '</span>'
-      + '<span class="dsw-tx"><small>' + (nm ? '이번 달 ' + esc(nm) + '에게 쓴 돈' : '이번 달 돌봄 비용') + '</small><b>' + W(a) + '</b></span><span class="dsw-go" aria-hidden="true">›</span></a>'
+      + '<span class="dsw-tx"><small>' + (nm ? '이번 달 ' + esc(nm) + '에게 쓴 돈' : '이번 달 지출') + '</small><b>' + W(a) + '</b></span><span class="dsw-go" aria-hidden="true">›</span></a>'
       + (a ? '' : '<span class="dsw-e">살림에 지출을 기록할 때 「' + esc(nm || '대상') + '」을 고르면 여기에 모입니다.</span>')
       + '<a class="dsw-add" href="' + esc(go + '&add=1') + '">＋ 지출 기록</a></div>';
   }
