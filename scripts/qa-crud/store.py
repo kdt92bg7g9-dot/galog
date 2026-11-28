@@ -16,8 +16,8 @@ SHOTS = [  # (파일, 서비스, 탭, 제목, 작은 글) — 2026-11-29 1.2 기
     ('03', 'pet', 'L:통계', '기록이 쌓이면 흐름이 보입니다', '산책 · 급여 · 건강 기록을 칸별로 정리'),
     ('04', 'baby', 'dash', '수유 · 기저귀 · 수면을 한곳에', '태아 · 영유아 기록장을 이어 씁니다'),
     ('05', 'baby', 'L:통계', '하루 · 일주일 기록을 그래프로', '수유 · 수면 · 기저귀 흐름을 봅니다'),
-    ('06', 'ledger', 'dash', '이번 달 지출을 한눈에', '분류 막대 · 오늘 · 수입 · 남은 돈'),
-    ('07', 'ledger', 'L:통계', '어디에 썼는지 한눈에', '달마다 흐름과 쓴 곳을 그래프로 봅니다'),
+    ('06', 'ledger', 'P:나|L:대시보드', '이번 달 지출을 한눈에', '분류 막대 · 오늘 · 수입 · 남은 돈'),
+    ('07', 'ledger', 'P:나|L:통계', '어디에 썼는지 한눈에', '달마다 흐름과 쓴 곳을 그래프로 봅니다'),
     ('08', 'ledger', 'P:나|L:기록', '기록은 날짜별로 정리됩니다', '누르면 바로 고칠 수 있습니다'),
     ('09', 'ledger', 'L:대시보드|S:[data-cal="1"]', '일정과 기록을 캘린더에', '접종 · 검진 · 납부일을 한곳에'),
 ]
@@ -76,7 +76,7 @@ with sync_playwright() as p:
                 st0, t = t.split('|', 1)
                 if st0.startswith('L:'): pg.evaluate("l => { var b = [].slice.call(document.querySelectorAll('#tabs > button, #ds-tabs > button')).filter(function (x) { return (x.textContent || '').trim() === l; })[0]; b && b.click(); }", st0[2:]); pg.wait_for_timeout(1200); continue
                 nm = st0[2:]
-                pg.evaluate("n => { var b = [].slice.call(document.querySelectorAll('.gpc-bar button, .spmode button')).filter(function (x) { return (x.textContent || '').replace(/\\s/g, '').slice(-n.length) === n && (x.textContent || '').replace(/\\s/g, '').length <= n.length * 2; })[0]; b && b.click(); }", nm); pg.wait_for_timeout(1500)
+                pg.evaluate("n => { var b = [].slice.call(document.querySelectorAll('.h4-f, .h4-r')).filter(function (x) { var t = x.querySelector('b'); return t && t.textContent.trim() === n; })[0]; b && b.click(); }", nm); pg.wait_for_timeout(1500)
             if t.startswith('L:'): pg.evaluate("l => { var b = [].slice.call(document.querySelectorAll('#tabs > button, #ds-tabs > button')).filter(function (x) { return (x.textContent || '').trim() === l; })[0]; b && b.click(); }", t[2:])
             elif t.startswith('S:'): pg.evaluate("q => { var b = document.querySelector(q); b && b.click(); }", t[2:])
             elif svc == 'ledger' and t == 'glance': pg.evaluate("() => { var b = document.getElementById('svBtn'); b && b.click(); }")
