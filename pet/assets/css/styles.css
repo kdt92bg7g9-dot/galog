@@ -745,7 +745,7 @@ button,input,select,textarea{-webkit-tap-highlight-color:transparent}
   .label-sheet{padding:14px 15px}
   .label-sheet .items{font-size:11px;line-height:2}
   .score-big{font-size:44px}
-  .gauge-scale{font-size:8px;letter-spacing:0}
+  .gauge-scale{font-size:11px;letter-spacing:-.02em;font-family:inherit}
   .act-row{padding:11px 14px}
   .card-head{padding:13px 14px}
   .card-pad{padding:16px}

@@ -1079,7 +1079,7 @@
       + '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="' + (df > 0 ? 'M12 19V5M6 11l6-6 6 6' : 'M12 5v14M6 13l6 6 6-6') + '"/></svg>전월 대비 ' + W(Math.abs(df)) + '</span>' : '';
     var cell = function (c) { var cls = ((c[3] || '') + (String(c[1]).length > 9 ? ' long' : '')).trim(); return '<button type="button" class="hero-c"' + (c[2] || '') + '><span>' + c[0] + '</span><b' + (cls ? ' class="' + cls + '"' : '') + ' title="' + c[1] + '">' + c[1] + '</b></button>'; };
     return '<div class="card hero" data-no-fold data-no-report data-fold-label="이번 달 지출"><button type="button" class="sdopen"' + (o.open || '') + ' aria-label="' + esc(o.aria || o.label) + '">'
-      + '<div class="row"><span class="k">' + esc(o.label) + '</span>' + cmp + '</div><b class="big">' + W(o.total || 0) + '</b>' + (o.sub ? '<span class="sub">' + esc(o.sub) + '</span>' : '')
+      + '<div class="row"><span class="k">' + esc(o.label) + '</span>' + cmp + '</div><b class="big">' + W(o.total || 0) + '</b>' + WK(o.total || 0) + (o.sub ? '<span class="sub">' + esc(o.sub) + '</span>' : '')
       + (o.total ? stack(o.parts, o.total) + legend(o.parts.slice(0, 3)) : '<span class="sub">이번 달 지출 기록이 없습니다.</span>') + '</button>'
       + '<div class="hero-cs">' + o.cells.map(cell).join('') + '</div></div>';
   }

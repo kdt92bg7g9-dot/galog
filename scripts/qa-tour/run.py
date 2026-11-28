@@ -69,6 +69,11 @@ def main():
                     try: pg.goto(URL[svc], wait_until='commit'); break
                     except Exception: pg.wait_for_timeout(1500)
                 pg.wait_for_timeout(3000)
+                for _t in range(4):   # 앞 항목이 다른 화면으로 옮겨 가던 중이면 도움말 엔진이 아직 없을 수 있음 — 다시 엶
+                    if pg.evaluate("() => !!window.DS_HELP_CTX"): break
+                    try: pg.goto(URL[svc], wait_until='commit')
+                    except Exception: pass
+                    pg.wait_for_timeout(3000)
                 pg.evaluate("(function(){['ds-hi','ds-sigw','ds-gd','ds-help-intro'].forEach(function(i){var x=document.getElementById(i);x&&x.remove()})})()")
                 fid = svc + ':' + nid
                 info = pg.evaluate("(id) => { const n = window.DS_HELP_CTX.node(id); if (!n) return null; return {how: (n.how||[]).filter(Boolean), need: [].concat(n.need||[])}; }", fid)

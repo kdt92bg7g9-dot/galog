@@ -692,7 +692,9 @@ def flow_home(pg):
     r = pg.evaluate(q); ok(S, '기록 탭: 「‹ ○○ 홈 · 기록」', r['back'] and '기록' in r['w'] and r['tab'] == 'manage', str(r))
     pg.evaluate("() => document.querySelector('.fam-where [data-fam-home]').click()"); pg.wait_for_timeout(900)
     r = pg.evaluate(q); ok(S, '‹ 를 누르면 가족 홈 · 「대시보드」 켜짐 · 돌아가기 단추 없음', not r['back'] and '홈' in r['w'] and r['tab'] == 'dash' and pg.evaluate("() => document.getElementById('view').getAttribute('data-ldv') === 'glance'"), str(r))
+    pg.evaluate("() => { var w = document.getElementById('fam-sh'); if (w) w.remove(); }")   # 돌볼 가족이 없으면 저절로 뜨는 추가 창 — 창이 열린 동안에는 한 줄을 숨기는 것이 맞음
     pg.evaluate("() => window.scrollTo(0, 900)"); pg.wait_for_timeout(1100)
+    pg.evaluate("() => { var w = document.getElementById('fam-sh'); if (w) w.remove(); window.scrollBy(0, 1); }"); pg.wait_for_timeout(900)   # 기기가 바쁠 때 늦게 뜬 추가 창도 닫음
     r = pg.evaluate("() => { var f = document.getElementById('fam-where-fx'), h = document.querySelector('header.top'); if (!f || f.hidden) return { ok: document.documentElement.scrollHeight - innerHeight < 300 }; var a = f.getBoundingClientRect(), b = h.getBoundingClientRect(); return { ok: Math.abs(a.top - b.bottom) < 3 && a.right <= innerWidth + 1 && /홈/.test(f.textContent) }; }")
     ok(S, '아래로 내리면 머리줄 바로 아래에 같은 한 줄이 남음', r['ok'], str(r))
     pg.evaluate("() => document.querySelector('#tabs [data-tab=dash]').click()"); pg.wait_for_timeout(900)
@@ -811,7 +813,7 @@ def ledger_ppl(pg):
     pg.screenshot(path='/tmp/ppl.png')
     # 홈(한눈에 보기)에는 탭 줄이 없음, 가계부로 가면 다시 보임(2026-11-26)
     pg.goto('https://galog.kr/ledger/?go=glance', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
-    ok(S, '홈에는 탭 줄 없음', pg.evaluate("() => document.getElementById('tabs').hidden === true && document.getElementById('view').getAttribute('data-ldv') === 'glance'"))
+    ok(S, '홈에도 하단바 「대시보드 · 기록 · 통계 · 설정」(2026-11-28 대표 — 모든 화면 같은 자리)', pg.evaluate("() => { var t = document.getElementById('tabs'); return !t.hidden && /대시보드/.test(t.innerText) && /설정/.test(t.innerText) && document.getElementById('view').getAttribute('data-ldv') === 'glance'; }"))
     ok(S, '홈 로고는 「家 | LOG」 글씨', pg.evaluate("() => { var g = document.querySelector('#svBtn .glogo'); return !!g && getComputedStyle(g).display !== 'none' && g.querySelector('.gl-nm').textContent === 'LOG'; }"))
     pg.screenshot(path='/tmp/homelogo.png', clip={'x': 0, 'y': 0, 'width': 390, 'height': 90})
     pg.evaluate(fire, ['data-sp', 'me']); pg.wait_for_timeout(800)
@@ -1804,7 +1806,7 @@ def who(pg):
     pg.click('[data-save="book"]'); pg.wait_for_timeout(1800)
     bid = pg.evaluate("() => { var k = Object.keys(window.__ENT).filter(function(k){ var e = window.__ENT[k]; return k.indexOf('book/')===0 && e.value && e.value.memo === '(시험)콩이 사료'; })[0]; return k ? k.split('/')[1] : ''; }")
     ok(S, '저장하면 이 기기에만 대상 표시(서버 기록에는 없음)', bool(bid) and pg.evaluate("(id) => { var m = (JSON.parse(localStorage.getItem('ds.who.u-demo') || '{}').m || {}); var v = window.__ENT['book/' + id].value; return m[id] === 'pet:qp1' && !('who' in v); }", bid))
-    pg.evaluate("() => { var b = document.querySelector('#tabs [data-tab=\"dash\"]'); b && b.click(); }"); pg.wait_for_timeout(600)
+    pg.evaluate("() => { var b = document.createElement('button'); b.setAttribute('data-godash', '1'); document.body.appendChild(b); b.click(); b.remove(); }"); pg.wait_for_timeout(600)   # 가계부 대시보드는 홈 「지출」 칸의 「가계부 열기」(v3.54.40)
     ok(S, '대시보드 「지출 · 대상별」에 콩이 30,000', pg.evaluate("() => { var b = document.querySelector('[data-whosh=\"pet:qp1\"]'); return !!b && /30,000/.test(b.textContent); }"))
     ok(S, '대상별 합계를 이 기기에(돌봄 화면 카드용)', pg.evaluate("() => { var o = JSON.parse(localStorage.getItem('ds.who.sum.u-demo') || '{}'); return o.by && o.by['pet:qp1'] === 30000 && (window.DS_MONEY_OFF ? DS_WHO.costCard('pet:qp1') === '' : /30,000/.test(DS_WHO.costCard('pet:qp1'))); }"))
     pg.evaluate("() => document.querySelector('[data-whosh=\"pet:qp1\"]').click()"); pg.wait_for_timeout(600)
@@ -2112,6 +2114,11 @@ GS_OFF = "\ntry { localStorage.setItem('ds.gs.off', '1'); } catch (e) {}"   # �
 FX_INIT = "\ntry { localStorage.setItem('ds.fx.v1', JSON.stringify({ cur: 'CHF', skip: 1 })); localStorage.setItem('ds.fx.rates.v1', JSON.stringify({ krw: { CHF: 1600 }, date: '2026-11-24', at: Date.now() })); } catch (e) {}"
 if __name__ == '__main__':
     which = sys.argv[1:] or list(RUN)
+    if not sys.argv[1:] and 'window.DS_GS_OFF = true' in (ROOT / 'galog-shell.js').read_text():
+        which = [k for k in which if not k.startswith('gs')]
+    if not sys.argv[1:]:
+        which = [k for k in which if k not in ('senior', 'senior_split', 'parent', 'parent_sync')]   # 어르신(부모님) 돌봄은 2026-11-28 종료(DS_SENIOR_OFF) — 닫힌 화면 시험은 이름을 적을 때만   # 「오늘」 새 틀이 꺼져 있으면(2026-11-28 밤 대표) gs_* 는 기본 실행에서 뺌 — 이름을 적으면 그대로 돎
+        print('(새 틀 꺼짐 — gs_main · gs_first 건너뜀)', flush=True)
     errs_all = []
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])

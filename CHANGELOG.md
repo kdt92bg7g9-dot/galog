@@ -1,3 +1,12 @@
+## v3.54.51 (2026-11-29, 예약 작업 「[2일마다] 가록 A-Z 점검 · 개선」 새벽 정기 점검)
+- 버그 · 가족 홈: v3.54.40 부터 가족 홈(glance)에서도 하단 「대시보드」가 켜지자 datasmith-tabtiles.js 가 가계부 대시보드로 착각해 가족 홈 카드(한 줄 기록 칸 · 마이크 포함)를 위젯 칸 안에 접어 숨김 → tab() 이 가계부 data-ldv=glance 이면 '' (접지 않음). qa voice 로 찾음.
+- 버그 · 외화: v3.54.23 「이번 달 지출 카드 통일」(heroCard)에서 큰 숫자 아래 원화 환산(WK, .fxk)이 빠짐 → 되살림(ledger/parts/04-view.js). qa ledger_fx 로 찾음.
+- 디자인: pet styles.css 좁은 화면 .gauge-scale 8px → 11px(UI-STANDARDS 11px 미만 금지) · 320 · 360 · 390 폭에서 한 줄 · 넘침 0 확인.
+- 속도: global-nav.js(ds-errlog · ds-traffic) · datasmith-back.js(datasmith-report) · datasmith-freeze.js(ds-errlog) 의 뒤늦게 불러오기가 화면에 이미 실린 같은 파일(다른 ?v=)을 알아보지 못해 한 번 더 받던 것 — 이미 있으면 건너뜀. 반려동물 화면 요청 145 → 143개(중복 3 → 0), 내 계정 87 → 85개. 실행은 원래도 한 번(파일마다 가드).
+- 시험 정리: qa-crud 기본 실행에서 꺼 둔 「오늘」 새 틀(gs_main · gs_first, DS_GS_OFF) · 종료한 어르신(senior · senior_split · parent · parent_sync)은 뺌(이름을 적으면 돎). ledger 「홈에는 탭 줄 없음」 → 「홈에도 하단바」(2026-11-28 결정), who 는 「가계부 열기」(data-godash) 길로, flow_home 은 저절로 뜨는 가족 추가 창을 닫고 봄. qa-tour 는 앞 항목이 화면을 옮기던 중 도움말 엔진이 없으면 다시 엶. qa-audit 결과 폴더가 없으면 만듦.
+- 운영 오류 기록(지난 2일, 읽기만): 2건 — 반려동물 #toastTx(v3.54.13 안정화에서 이미 고침) · 「Transition was skipped」(화면 전환 취소, 무해). 「[화면 멈춤]」 0건.
+- 그대로 둔 것(제안): datasmith-tour1.js 의 직접 적은 색 46곳(예시 화면 고정 색) · ? 안내 동그라미가 320 폭에서 2px 바깥(장식, 눌림 없음).
+
 ## v3.54.50 (2026-11-29, 대표 「구성원은 권한 세분화 — 기록 입력 · 수정 · 삭제 · 보기, 가족 이야기 보기 · 작성 · 수정 · 삭제」)
 - sql/1270-member-perms(+rollback, **운영 실행 전 — 대표 「실행해」 뒤**): biz_clean_perms(entry_add/edit/del 'no') · biz_can(새 mode update, 세부 막기) · biz_entries_upd 정책(수정 = update 권한) · ds_fam_members.perms · _ds_fam_perm · _ds_fam_active(보기 꺼진 구성원 제외) · 작성 막는 trigger · post_edit/post_del/comment_del 권한 확인 · ds_fam_perms · ds_fam_perm_set.
 - ledger/parts/04-view.js: 권한 창을 칸(보기 · 입력 · 수정 · 삭제 + 가족 이야기 보기 · 작성 · 수정 · 삭제)으로. `PERM4 = false` 인 동안은 입력 · 수정 · 삭제가 함께 켜지고 꺼짐(예전 두 단계와 같은 저장) — SQL 실행 뒤 true 로. 01-load: 가계부 구성원이 아닌 가족 구성원도 권한 창(PERM4 뒤). famhall: NO_PERM 안내.

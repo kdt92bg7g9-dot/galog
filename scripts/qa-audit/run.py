@@ -93,5 +93,6 @@ with sync_playwright() as p:
         c.close()
     b.close()
 out = [{'svc': k[0], 'type': k[1], 'where': k[2], 'info': v['info'], 'n': len(v['states']), 'states': sorted(v['states'])[:4]} for k, v in F.items()]
+pathlib.Path('/tmp/audit').mkdir(exist_ok=True)
 json.dump(out, open('/tmp/audit/r-%d-%s.json' % (W, '_'.join(SV)), 'w'), ensure_ascii=False, indent=0)
 print(W, SV, len(out))

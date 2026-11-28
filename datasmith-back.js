@@ -147,6 +147,6 @@
     /* 화면이 다시 그려져 사라져도 복구(Asset 같은 앱이 body 를 바꾸는 경우) */
     setInterval(put, 2000);
     /* DS-REPORT: 실패 문구 옆 「가록팀에 보고하기」 (끄려면 이 줄과 datasmith-report.js 삭제) */
-    if (!/^\/admin-/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-report-js')) { var rp = document.createElement('script'); rp.id = 'ds-report-js'; rp.src = '/datasmith-report.js?v=1'; rp.defer = true; document.head.appendChild(rp); }
+    if (!/^\/admin-/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-report-js') && !document.querySelector('script[src^="/datasmith-report.js"]')) { var rp = document.createElement('script'); rp.id = 'ds-report-js'; rp.src = '/datasmith-report.js?v=1'; rp.defer = true; document.head.appendChild(rp); }
   } catch (e) {}
 })();

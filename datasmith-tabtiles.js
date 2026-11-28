@@ -20,6 +20,7 @@
     var b = SVC === 'pet' ? document.querySelector('#ds-tabs [data-t][aria-selected="true"]') : document.querySelector('#tabs [data-tab].on');
     var t = b ? (b.getAttribute('data-t') || b.getAttribute('data-tab')) : '';
     var nav = document.querySelector(SVC === 'pet' ? '#ds-tabs' : '#tabs'); if (nav && nav.hidden) return '';
+    if (SVC === 'ledger') { var V = root(); if (V && V.getAttribute('data-ldv') === 'glance') return ''; }   /* 가족 홈(「오늘」)에서도 「대시보드」 칸이 켜지게 됐지만(v3.54.40) 가족 홈은 접지 않음 — 한 줄 기록 칸 · 위젯이 숨던 문제(2026-11-29 정기 점검) */
     return TABS[SVC].indexOf(t) >= 0 ? t : '';
   }
   function root() { return document.getElementById('view'); }

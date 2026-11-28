@@ -35,7 +35,7 @@
   try { if (localStorage.getItem('ds.freeze.off') === '1') return; } catch (e) {}
   var D = document, muts = 0, lastMut = Date.now(), shown = false, sent = {};
   /* 오류 자동 기록이 없는 화면이면 함께 실음 */
-  if (!window.DS_ERRLOG) { var s0 = D.createElement('script'); s0.src = '/ds-errlog.js'; s0.defer = true; (D.head || D.documentElement).appendChild(s0); }
+  if (!window.DS_ERRLOG && !D.querySelector('script[src^="/ds-errlog.js"]')) { var s0 = D.createElement('script'); s0.src = '/ds-errlog.js'; s0.defer = true; (D.head || D.documentElement).appendChild(s0); }
   function report(kind, detail) {
     if (sent[kind]) return; sent[kind] = 1;
     try {

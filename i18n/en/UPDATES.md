@@ -1,3 +1,9 @@
+## v3.54.51 — Routine check (2026-11-29)
+
+- Fixed the family home folding away the quick entry box and its cards.
+- If you chose a foreign default currency, the monthly spending card shows the won conversion again.
+- The pet ingredient comparison scale is easier to read on phones, and screens no longer download the same file twice.
+
 ## v3.54.50 — New member permissions sheet (2026-11-29)
 
 - The member permissions sheet now shows View · Add · Edit · Delete. Switching each one separately opens once setup is finished.
