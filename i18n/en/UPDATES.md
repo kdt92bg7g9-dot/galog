@@ -1,3 +1,7 @@
+## v3.54.10 — Pet list fix (2026-11-28)
+
+- Fixed some pets not appearing on Today.
+
 ## v3.54.9 — Keep your place (2026-11-28)
 
 - When new records arrive from you or another device, the screen keeps your scroll position instead of jumping to the top.

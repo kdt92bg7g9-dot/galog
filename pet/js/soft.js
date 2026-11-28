@@ -173,7 +173,7 @@ window.PetSoft = (function () {
   }
   function gsOne(PET) {
     {
-      const cur = PET.id === S.activePetId || PET === S.pet, D = cur ? S : ((S.store || {})[PET.id] || null); if (!D) return;
+      const cur = PET.id === S.activePetId || PET === S.pet, D = cur ? S : ((S.store || {})[PET.id] || {});   /* 기록 칸이 아직 없는 아이도 0 으로 남김(빠지지 않게) */
       if (window.PetVis && !window.PetVis.on(PET)) return;
       const tm = (x) => new Date(x).getTime(), T0 = new Date(new Date().toDateString()).getTime(), cut = Date.now() - 31 * 864e5, F = [];
       const add = (t, l, v, g, a) => { if (isFinite(t) && t >= cut) F.push({ t, l, v, g, a }); };

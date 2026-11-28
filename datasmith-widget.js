@@ -10,7 +10,7 @@
   window.DS_WIDGET = {
     on: function () { return !!plug(); },
     put: function (svc, data) {
-      if (!plug() || !/^(ledger|pet|baby|senior)$/.test(svc)) return;
+      if (!plug() || !/^(ledger|pet|baby|senior|care)$/.test(svc)) return;
       clearTimeout(tm[svc]);
       tm[svc] = setTimeout(function () {
         var body; try { body = JSON.stringify(data || {}); } catch (e) { return; }

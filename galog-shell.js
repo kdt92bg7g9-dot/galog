@@ -80,6 +80,19 @@
   var KEY = 'ds.gs.v1.' + uid();
   function store() { var o = jget(KEY, {}); o.t = o.t || {}; o.cur = o.cur || {}; return o; }
   /* GS.pub(서비스, 대상 번호, { name, sub, kind, pic, tiles:[{l,v,s,q}], chk:[{l,s,a,done}], next:{d,t}, feed:[{t,l,v,g,a}] , cur }) */
+  /* 앱 홈 화면 위젯 「돌봄 대상」(2026-11-28 대표 「위젯 새 모양」): 「오늘」 카드와 같은 내용(이름 · 고른 칸 4개 · 다가오는 일)을 앱 안 공간에만 넘김.
+     이름 · 기록 종류 · 숫자 · 날짜만 — 메모 · 약 이름은 넣지 않음. 웹 브라우저에서는 DS_WIDGET 이 아무것도 하지 않음 */
+  function widgetPut() {
+    try {
+      if (!(window.DS_WIDGET && DS_WIDGET.on && DS_WIDGET.on())) return;
+      var L = targets().slice(0, 6).map(function (t) {
+        return { svc: t.svc, id: String(t.id).slice(0, 80), name: String(t.name || '').slice(0, 20), kind: nameOf(t), col: colOf(t),
+          tiles: tilesOf(t).slice(0, 4).map(function (x) { return { l: String(x.l || '').slice(0, 12), v: String(x.v || '').slice(0, 14), s: String(x.s || '').slice(0, 16) }; }),
+          next: t.next && t.next.d ? { d: t.next.d, t: String(t.next.t || '').slice(0, 20) } : null };
+      });
+      DS_WIDGET.put('care', { t: L });
+    } catch (e) {}
+  }
   function pub(svc, id, rec) {
     if (!svc || !id || !rec) return;
     try {
@@ -92,11 +105,11 @@
         alert: rec.alert !== undefined ? rec.alert : (pv.alert || null), ro: rec.ro ? 1 : 0, at: Date.now() };
       if (rec.cur) o.cur[svc] = id;
       if (rec.gone) delete o.t[svc][id];
-      jset(KEY, o);
+      jset(KEY, o); setTimeout(widgetPut, 0);
     } catch (e) {}
   }
   /* 지워진 대상(서비스에서 삭제)은 그 서비스가 남긴 목록(ids)에 없으면 뺌 */
-  function keep(svc, ids) { try { var o = store(), m = o.t[svc] || {}; Object.keys(m).forEach(function (id) { if (ids.indexOf(id) < 0) delete m[id]; }); o.full = o.full || {}; o.full[svc] = 1; jset(KEY, o); } catch (e) {} }   /* full: 그 서비스가 대상 전체를 남겼다는 표시 — 예전 요약으로 빈자리를 채우지 않음 */
+  function keep(svc, ids) { try { var o = store(), m = o.t[svc] || {}; Object.keys(m).forEach(function (id) { if (ids.indexOf(id) < 0) delete m[id]; }); o.full = o.full || {}; o.full[svc] = 1; o.ids = o.ids || {}; o.ids[svc] = ids.map(String).slice(0, 60); jset(KEY, o); setTimeout(widgetPut, 0); } catch (e) {} }   /* full: 그 서비스가 대상 전체를 남겼다는 표시 — 예전 요약으로 빈자리를 채우지 않음 */
   function arch() { return jget('ds.gs.arch.' + uid(), {}) || {}; }
   function setArch(k, on) { var a = arch(); if (on) a[k] = Date.now(); else delete a[k]; jset('ds.gs.arch.' + uid(), a); }
   /* 대상 목록: 서비스가 남긴 요약 + 예전 요약(DS_CROSS · 어르신 요약)으로 빈자리 채움 */
@@ -107,11 +120,11 @@
       if (c) { if (c.name && /^(반려동물|아기|태아|어르신|우리 아이)$/.test(t.name)) t.name = c.name; if (!t.pic && c.pic) t.pic = c.pic; if (!t.next && c.hb && c.hb.length) { var h0 = c.hb.filter(function (x) { return (x.e || x.d) >= dk(Date.now()); })[0]; if (h0) t.next = { d: h0.d < dk(Date.now()) ? dk(Date.now()) : h0.d, t: h0.t || '건강 일정' }; } }
       L.push(t); }); });
     try { var c = JSON.parse(localStorage.getItem('ds.cross.v1') || '{}') || {};
-      ['pet', 'baby'].forEach(function (svc) { var m = c[svc] || {}; Object.keys(m).forEach(function (id) { var r = m[id]; if (!r || !r.name || seen[svc + ':' + id] || !r.at || Date.now() - r.at > 120 * DAY) return; if (o.full && o.full[svc]) return;   /* 2026-11-28 「같은 아이가 두 번 · 비키처럼 다르게」: 그 서비스가 이 기기에 목록을 남겼으면 예전 요약은 쓰지 않음(지운 대상이 되살아나지 않게) */ seen[svc + ':' + id] = 1;
+      ['pet', 'baby'].forEach(function (svc) { var m = c[svc] || {}; Object.keys(m).forEach(function (id) { var r = m[id]; if (!r || !r.name || seen[svc + ':' + id] || !r.at || Date.now() - r.at > 120 * DAY) return; if (o.full && o.full[svc] && o.ids && o.ids[svc] && o.ids[svc].indexOf(String(id)) < 0) return;   /* 2026-11-28 「탄 · 비키 어디 갔어」: 서비스가 남긴 전체 목록에 있는 대상은 숫자를 아직 못 남겼어도 보임 — 목록에 없는(지운) 대상만 뺌 */   /* 2026-11-28 「같은 아이가 두 번 · 비키처럼 다르게」: 그 서비스가 이 기기에 목록을 남겼으면 예전 요약은 쓰지 않음(지운 대상이 되살아나지 않게) */ seen[svc + ':' + id] = 1;
         var d = (r.days || {})[dk(Date.now())] || {};
         L.push({ svc: svc, id: id, k: svc + ':' + id, name: r.name, kind: r.kind || '', pic: r.pic || '', sub: '', tiles: svc === 'pet' ? [{ l: '산책', v: (d.w || 0) + '분', s: (d.wn || 0) + '회' }, { l: '오늘 기록', v: (d.n || 0) + '건' }] : r.kind === 'preg' ? [{ l: '오늘 기록', v: (d.n || 0) + '건' }] : [{ l: '수유', v: (d.f || 0) + '회' }, { l: '잠', v: (d.sl || 0) + '시간' }], chk: [], feed: [], at: r.at }); }); });
     } catch (e) {}
-    try { var s = jget('ds.senior.sum.' + uid(), {}) || {}; (o.full && o.full.senior ? [] : (s.ppl || [])).forEach(function (p) { if (!p || !p.id || seen['senior:' + p.id]) return; seen['senior:' + p.id] = 1;
+    try { var s = jget('ds.senior.sum.' + uid(), {}) || {}; (s.ppl || []).filter(function (p) { return !(o.full && o.full.senior && o.ids && o.ids.senior && p && o.ids.senior.indexOf(String(p.id)) < 0); }).forEach(function (p) { if (!p || !p.id || seen['senior:' + p.id]) return; seen['senior:' + p.id] = 1;
       L.push({ svc: 'senior', id: p.id, k: 'senior:' + p.id, name: p.name || '어르신', sub: '', tiles: [{ l: '혈압', v: p.bp || '—' }, { l: '이번 주 기록', v: (p.wk || 0) + '건' }], next: p.next && p.next[0] ? { d: p.next[0].d, t: '병원 일정' } : null, chk: [], feed: [], at: s.at || 0 }); }); } catch (e) {}
     var ord = jget('ds.gs.ord.' + uid(), []) || [], rank = function (t) { var i = ord.indexOf(t.k); return i < 0 ? 999 : i; }, so = { pet: 0, baby: 1, senior: 2 };
     L.sort(function (a, b) { return rank(a) - rank(b) || so[a.svc] - so[b.svc] || String(a.name).localeCompare(String(b.name), 'ko'); });
@@ -589,7 +602,7 @@
     } else if (li) li.remove();
   }
   var paintT = null;
-  function repaint() { clearTimeout(paintT); paintT = setTimeout(function () { if (SVC === 'ledger') { if (H.classList.contains('gs-v')) setView(VIEW, true); else if (VIEW === 'cal') calExtra(); else if (VIEW === 'rec') moneyTop(); } else paintTarget(); }, 60); }
+  function repaint() { setTimeout(widgetPut, 0); clearTimeout(paintT); paintT = setTimeout(function () { if (SVC === 'ledger') { if (H.classList.contains('gs-v')) setView(VIEW, true); else if (VIEW === 'cal') calExtra(); else if (VIEW === 'rec') moneyTop(); } else paintTarget(); }, 60); }
 
   /* 위젯 · 「오늘」 · 기록 탭에서 넘어온 주문(?gq= 기록 종류 · ?ga= 그 기록 · ?gall= 기록 종류 모두 · ?gtab= 탭) */
   function runInit() {
@@ -637,7 +650,7 @@
     if (el.hasAttribute('data-gs-four')) { closeAll(); return; }
     if (el.hasAttribute('data-gs-ted')) { e.preventDefault(); return tileEdit(A('data-gs-ted')); }
     if (el.hasAttribute('data-gs-tpk')) { e.preventDefault(); var lb = A('data-gs-tpk'), cu = tileEdit.cur || [], ix = cu.indexOf(lb); if (ix >= 0) cu.splice(ix, 1); else if (cu.length < 4) cu.push(lb); else toast('4개까지 고를 수 있습니다'); return tileEdit.draw(); }
-    if (el.hasAttribute('data-gs-tok')) { e.preventDefault(); if (!(tileEdit.cur || []).length) return toast('칸을 하나 이상 고르시길 바랍니다'); var pk = tPick(); pk[A('data-gs-tok')] = tileEdit.cur.slice(0, 4); jset('ds.gs.tl.' + uid(), pk); closeAll(); toast('저장했습니다'); return repaint(); }
+    if (el.hasAttribute('data-gs-tok')) { e.preventDefault(); if (!(tileEdit.cur || []).length) return toast('칸을 하나 이상 고르시길 바랍니다'); var pk = tPick(); pk[A('data-gs-tok')] = tileEdit.cur.slice(0, 4); jset('ds.gs.tl.' + uid(), pk); closeAll(); toast('저장했습니다'); widgetPut(); return repaint(); }
     if (el.hasAttribute('data-gs-treset')) { e.preventDefault(); var pr = tPick(); delete pr[A('data-gs-treset')]; jset('ds.gs.tl.' + uid(), pr); closeAll(); return repaint(); }
     if (el.hasAttribute('data-gs-qed')) { e.preventDefault(); try { DS_QUICK.editor(A('data-gs-qed')); } catch (eQ) {} return; }   /* 서비스 단추 그대로 — 서비스가 창을 엶 */
     e.preventDefault();

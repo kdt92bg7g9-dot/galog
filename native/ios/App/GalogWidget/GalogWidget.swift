@@ -3,7 +3,7 @@ import SwiftUI
 import AppIntents
 
 /// 가록 홈 화면 · 잠금 화면 위젯(2026-11-25 대표 확정 디자인 — 프로젝트 문서 widget-plan)
-/// · 위젯 4가지: ① 바로 기록 ② 잠금 화면 ③ 오늘 한눈에 ④ 다가오는 일 — 「위젯 편집」에서 살림 · 반려동물 · 육아 · 부모님을 고름(iOS 17+, 부모님은 2026-11-27).
+/// · 위젯: ⑥ 돌봄 대상(새 모양, 2026-11-28 — 맨 앞) · ① 바로 기록 ② 잠금 화면 ③ 오늘 한눈에 ④ 다가오는 일 ⑤ 말로 기록 — 「위젯 편집」에서 살림 · 반려동물 · 육아 · 부모님을 고름(iOS 17+, 부모님은 2026-11-27).
 /// · 누르면 galog://go/… 로 앱을 열고, 앱(SceneDelegate · GalogLink)이 그 기록 창을 엶 — 저장은 늘 이용자가 화면에서.
 /// · 숫자는 앱이 화면을 그릴 때 이 휴대폰 안 공간(App Group group.kr.galog.app)에 남긴 요약(datasmith-widget.js)만 읽음 — 서버로 보내지 않음.
 /// · ③ · ④ 숫자는 처음에 숨김(「숫자 보이기」를 켜야 보임) — 잠금 화면 · 홈 화면에서 남에게 보일 수 있어서.
@@ -401,6 +401,158 @@ struct VoiceView: View {
     }
 }
 
+
+// MARK: - ⑥ 돌봄 대상(2026-11-28 대표 「위젯 새 모양」 — 앱 「오늘」 카드와 같은 모양)
+// 앱이 남긴 snap.care: { t: [{ svc, id, name, kind, col, tiles: [{l, v, s}], next: {d, t} }] } — 이용자가 「칸 고르기」로 고른 4칸 그대로.
+
+struct CareIntent: WidgetConfigurationIntent {
+    static var title: LocalizedStringResource = "돌봄 대상"
+    static var description = IntentDescription("「오늘」의 돌봄 대상 카드를 그대로 봅니다. 숫자는 처음에 가려져 있습니다.")
+    @Parameter(title: "몇 번째 대상", default: 1, inclusiveRange: (1, 6)) var index: Int
+    @Parameter(title: "숫자 보이기", default: false) var show: Bool
+}
+
+struct CareT {
+    let svc: String, id: String, name: String, kind: String, col: Color
+    let tiles: [(String, String, String)]
+    let nextD: String, nextT: String
+    var url: URL {
+        var c = URLComponents(string: "galog://go/t")!
+        c.queryItems = [URLQueryItem(name: "s", value: svc), URLQueryItem(name: "i", value: id)]
+        return c.url!
+    }
+}
+
+private func hexColor(_ h: String) -> Color {
+    var v: UInt64 = 0
+    let t = h.replacingOccurrences(of: "#", with: "")
+    guard t.count == 6, Scanner(string: t).scanHexInt64(&v) else { return seal }
+    return Color(red: Double((v >> 16) & 0xFF) / 255, green: Double((v >> 8) & 0xFF) / 255, blue: Double(v & 0xFF) / 255)
+}
+
+private func careList() -> [CareT] {
+    guard let s = Snap.load("care"), let arr = s.d["t"] as? [[String: Any]] else { return [] }
+    return arr.map { o in
+        let tl = (o["tiles"] as? [[String: Any]] ?? []).map { ($0["l"] as? String ?? "", $0["v"] as? String ?? "", $0["s"] as? String ?? "") }
+        let nx = o["next"] as? [String: Any]
+        return CareT(svc: o["svc"] as? String ?? "", id: o["id"] as? String ?? "", name: o["name"] as? String ?? "", kind: o["kind"] as? String ?? "",
+                     col: hexColor(o["col"] as? String ?? ""), tiles: Array(tl.prefix(4)), nextD: nx?["d"] as? String ?? "", nextT: nx?["t"] as? String ?? "")
+    }
+}
+
+private func dday(_ ymd: String) -> String {
+    let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"; f.timeZone = TimeZone.current
+    guard let d = f.date(from: String(ymd.prefix(10))) else { return "" }
+    let n = Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: Date()), to: Calendar.current.startOfDay(for: d)).day ?? 0
+    return n == 0 ? "오늘" : n > 0 ? "D-\(n)" : "지남"
+}
+
+struct CareEntry: TimelineEntry { let date: Date; let list: [CareT]; let index: Int; let show: Bool }
+
+struct CareProvider: AppIntentTimelineProvider {
+    func placeholder(in context: Context) -> CareEntry { CareEntry(date: Date(), list: [], index: 1, show: false) }
+    func snapshot(for c: CareIntent, in context: Context) async -> CareEntry { CareEntry(date: Date(), list: careList(), index: c.index, show: context.isPreview ? true : c.show) }
+    func timeline(for c: CareIntent, in context: Context) async -> Timeline<CareEntry> {
+        let next = Calendar.current.date(byAdding: .minute, value: 30, to: Date()) ?? Date().addingTimeInterval(1800)
+        return Timeline(entries: [CareEntry(date: Date(), list: careList(), index: c.index, show: c.show)], policy: .after(next))
+    }
+}
+
+struct CareHead: View {
+    let t: CareT
+    var body: some View {
+        HStack(spacing: 7) {
+            ZStack { Circle().fill(t.col); Text(String(t.name.prefix(1))).font(.system(size: 12, weight: .heavy)).foregroundColor(.white) }.frame(width: 24, height: 24)
+            Text(t.name).font(.system(size: 14, weight: .heavy)).foregroundColor(ink).lineLimit(1)
+            Spacer(minLength: 0)
+            Text(t.kind).font(.system(size: 10, weight: .heavy)).foregroundColor(.white)
+                .padding(.horizontal, 7).padding(.vertical, 3).background(Capsule().fill(t.col))
+        }
+    }
+}
+
+struct CareTile: View {
+    let tile: (String, String, String); let col: Color; let show: Bool
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(tile.0).font(.system(size: 10, weight: .bold)).foregroundColor(mid).lineLimit(1)
+            Text(show ? tile.1 : "••").font(.system(size: 17, weight: .black)).foregroundColor(show ? col : ink.opacity(0.3)).lineLimit(1).minimumScaleFactor(0.6)
+            if show && !tile.2.isEmpty { Text(tile.2).font(.system(size: 9)).foregroundColor(mid).lineLimit(1) }
+        }
+        .padding(.horizontal, 8).padding(.vertical, 7)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(RoundedRectangle(cornerRadius: 12).fill(Color.white))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(ink.opacity(0.08), lineWidth: 1))
+    }
+}
+
+struct CareBlock: View {
+    let t: CareT; let show: Bool; var cols = 4
+    var body: some View {
+        VStack(alignment: .leading, spacing: 7) {
+            CareHead(t: t)
+            if t.tiles.isEmpty {
+                Empty(text: "오늘 기록이 아직 없습니다")
+            } else {
+                HStack(spacing: 6) { ForEach(Array(t.tiles.prefix(cols).enumerated()), id: \.offset) { _, x in CareTile(tile: x, col: t.col, show: show) } }
+            }
+            if !t.nextD.isEmpty && show {
+                HStack(spacing: 6) {
+                    Text(dday(t.nextD)).font(.system(size: 11, weight: .black)).foregroundColor(t.col)
+                    Text(t.nextT).font(.system(size: 11, weight: .semibold)).foregroundColor(ink).lineLimit(1)
+                    Spacer(minLength: 0)
+                }
+            }
+        }
+    }
+}
+
+struct CareView: View {
+    @Environment(\.widgetFamily) var family
+    let e: CareEntry
+    var body: some View {
+        let L = e.list, i = max(0, min(e.index - 1, max(L.count - 1, 0)))
+        Group {
+            if L.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 4) { Text("家").font(.system(size: 15, weight: .semibold, design: .serif)); Text("돌봄 대상").font(.system(size: 12, weight: .heavy)) }.foregroundColor(ink)
+                    Spacer(minLength: 0)
+                    Empty(text: "가록 앱의 「오늘」을 한 번 열면 여기에 돌봄 대상이 보입니다.")
+                    Spacer(minLength: 0)
+                }.widgetURL(URL(string: "galog://go/ledger")!)
+            } else if family == .systemSmall {
+                let t = L[i]
+                VStack(alignment: .leading, spacing: 6) {
+                    CareHead(t: t)
+                    VStack(spacing: 6) { ForEach(Array(t.tiles.prefix(2).enumerated()), id: \.offset) { _, x in CareTile(tile: x, col: t.col, show: e.show) } }
+                }.widgetURL(t.url)
+            } else if family == .systemLarge {
+                VStack(alignment: .leading, spacing: 10) {
+                    ForEach(Array(L.dropFirst(i).prefix(3).enumerated()), id: \.offset) { _, t in
+                        Link(destination: t.url) { CareBlock(t: t, show: e.show) }
+                    }
+                    Spacer(minLength: 0)
+                }
+            } else {
+                let t = L[i]
+                CareBlock(t: t, show: e.show).widgetURL(t.url)
+            }
+        }
+        .padding(12)
+        .containerBackground(for: .widget) { paper }
+    }
+}
+
+struct GalogCareWidget: Widget {
+    var body: some WidgetConfiguration {
+        AppIntentConfiguration(kind: "GalogCare", intent: CareIntent.self, provider: CareProvider()) { CareView(e: $0) }
+            .configurationDisplayName("돌봄 대상")
+            .description("「오늘」의 돌봄 대상 카드(고른 칸 4개 · 다가오는 일)를 봅니다. 누르면 그 대상 화면이 열립니다.")
+            .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+            .contentMarginsDisabled()
+    }
+}
+
 // MARK: - 위젯 묶음
 
 struct GalogQuickWidget: Widget {
@@ -453,6 +605,7 @@ struct GalogVoiceWidget: Widget {
 @main
 struct GalogWidgets: WidgetBundle {
     var body: some Widget {
+        GalogCareWidget()
         GalogQuickWidget()
         GalogLockWidget()
         GalogTodayWidget()

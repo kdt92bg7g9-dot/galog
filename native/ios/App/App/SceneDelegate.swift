@@ -32,7 +32,18 @@ enum GalogLink {
     /// 홈 화면 위젯이 여는 주소: galog://go/expense · galog://go/oneline · galog://go/walk
     static func url(fromWidget u: URL) -> URL? {
         guard u.scheme == "galog", u.host == "go" else { return nil }
+        if u.lastPathComponent == "t" { return target(u) }
         return url(for: u.lastPathComponent)
+    }
+    /// 「돌봄 대상」 위젯(2026-11-28): galog://go/t?s=pet&i=<번호> → 그 대상 화면(?pet= · ?kid= · ?p=)
+    static func target(_ u: URL) -> URL? {
+        let q = URLComponents(url: u, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        let s = q.first(where: { $0.name == "s" })?.value ?? "", i = q.first(where: { $0.name == "i" })?.value ?? ""
+        let key: [String: (String, String)] = ["pet": ("pet", "pet"), "baby": ("baby", "kid"), "senior": ("senior", "p")]
+        guard let k = key[s] else { return URL(string: base + "/home/") }
+        var c = URLComponents(string: base + "/care/" + k.0 + "/")
+        if !i.isEmpty { c?.queryItems = [URLQueryItem(name: k.1, value: i)] }
+        return c?.url
     }
     /// Siri 단축어처럼 앱 밖에서 부를 때: 열 주소를 맡겨 두고 화면에 알림
     static func request(_ key: String) {
