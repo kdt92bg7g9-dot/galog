@@ -1,3 +1,7 @@
+## v3.54.70 — Member management in one place (2026-11-29)
+
+- Removed the "People you share with" card from the ledger screen. Members, permissions and invites are now handled in one place: the "Edit" window in the family area.
+
 ## v3.54.69 — Every member now shows in the family area (2026-11-29)
 
 - Members who joined through an invite link now appear in the family area. People who joined also see the family's creator and the other members.

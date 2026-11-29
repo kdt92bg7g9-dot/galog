@@ -178,7 +178,6 @@
           return noteWrap(noteBtn('biz', null, X.pid, e.id, e.memo || c.name), editBtn('data-efam', e.id, esc(e.memo || c.name || '기록'), dLabel(e.entry_date) + ' · ' + esc(c.name || '분류 없음') + ' · ' + esc(sh), '<b class="' + (inc ? 'pos' : '') + '" style="flex:none">' + (inc ? '+' : '') + W(e.amount) + '</b>', badge(c.name || '기타', e.category_id))); }).join('')
         : '<span class="sub">아직 기록이 없습니다. 「+ 이 공간 지출」로 기록하거나, 「내 가계부에서 공유」로 내 기록을 골라 올릴 수 있습니다.</span>')
       + (selOn ? (function () { var n = Object.keys(S.fsel || {}).length; return '<button type="button" class="btn" data-fselgo="1"' + (n ? '' : ' disabled') + ' style="margin-top:10px">' + (n ? '고른 ' + n + '개를 ' + esc(sp.name) + '의 물건으로' : '넘길 지출을 고르시길 바랍니다') + '</button>'; })() : '') + '</div>'
-      + famMemCard(sp)
       + plansBlock('fam') + upcoming('fam') + errNote(['biz', 'proj']);
   }
   /* 공간마다 「함께 쓰는 사람」(2026-11-20 대표 「가족 공간 B 대상자는 누구고 가족 공간 A 대상자는 누구인지 모르겠어」):
@@ -273,17 +272,13 @@
       S.busy = false; closeSheet(); render(); toast(F.name + '님 권한을 저장했습니다');
     } catch (er) { S.busy = false; btn.disabled = false; toast(/NOT_MASTER|NOT_ALLOWED/.test((er && er.message) || '') ? '만든 사람만 바꿀 수 있습니다' : '바꾸지 못했습니다'); }
   }
+  /* 「함께 쓰는 사람」 카드는 뺌(2026-11-29 대표 「기능이 파편화 — 이건 없애고 가족 프로필에서 모두 제어」): 구성원 · 권한 · 초대 · 넣고 빼기는 가족 칸의 「수정」 창(sheetFamWho) 한 곳.
+     설정 탭 · 한 줄 기록(「구성원」)이 오던 자리에는 그 창을 여는 단추 한 줄만 남김 */
   function famMemCard(sp) {
     if (!sp || sp.kind !== 'fam') return '';
-    if (!sp.led) return '<div class="card" style="gap:6px"><b style="font-size:16px">' + esc(sp.name) + ' · 함께 쓰는 사람</b><span class="sub">이 공간의 가계부를 먼저 만들면 사람을 초대할 수 있습니다. 대시보드에서 「가계부 만들기」를 누르시길 바랍니다.</span></div>';
-    if (sp.led !== X.pid) return '<div class="card" style="padding:20px">' + (window.DS_LOADER ? DS_LOADER.lines(3) : '<span class="sub">불러오는 중입니다</span>') + '</div>';
-    var prof = X.profiles.filter(function (p) { return p.id === X.pid; })[0] || {}, owner = prof.user_id === UID;
-    var mem = [{ uid: prof.user_id, n: prof.user_id === UID ? (ME.name || '나') : '만든 분' }].concat((X.bizMem || []).filter(function (m) { return m.user_id && m.user_id !== prof.user_id; }).map(function (m) { return { uid: m.user_id, n: m.display_name || '구성원', mid: m.id, lv: famLv(m) }; }));
-    return '<div class="card" style="gap:0"><div class="row" style="padding-bottom:8px"><b style="font-size:15px;display:inline-flex;align-items:center;gap:6px">' + esc(sp.name) + ' · 함께 쓰는 사람 ' + mem.length + '명' + SHTIP_BTN + '</b>' + (owner ? '<button type="button" class="pill" data-addmem="fam" data-ds-new="2026-11-20">+ 추가하기</button>' : '') + '</div>'
-      + mem.map(function (m) { return DS_PEOPLE.row({ name: m.n, me: m.uid === UID && m.n !== '나', tag: m.uid === prof.user_id ? '만든 사람' : (m.mid ? FAMLV[m.lv] : ''), tone: m.uid === prof.user_id ? 'acc' : (m.lv === 'edit' ? 'ok' : 'mid'), right: owner && m.mid ? '<button type="button" class="pill" data-famperm="' + esc(m.mid) + '" data-ds-new="2026-11-23">권한</button>' : '' }); }).join('')   /* 사람 줄 모양은 가계부 · 다이어리 공통(datasmith-people.js) */
-      + (owner ? pendRows() : '')
-      + (mem.length < 2 && !(owner && pendList().length) ? '<span class="sub" style="padding:8px 0;border-top:1px solid var(--u-hair)">아직 나만 쓰는 개인 공간입니다.</span>' : '')
-      + '<span class="sub" style="padding-top:8px;border-top:1px solid var(--u-hair)">여기 있는 사람만 「' + esc(sp.name) + '」 가계부를 함께 봅니다. 다른 공간과 사람이 섞이지 않습니다. 가계부 함께 쓰기를 켜 둔 연결된 사람은 바로 추가되고, 그 외의 분은 가계부에서 「수락」을 누르면 참여합니다.</span></div>';
+    var n = 0; try { n = spPpl(sp).length + 1; } catch (e) { n = 0; }
+    return '<div class="card" style="gap:10px"><div class="row"><b style="font-size:15px">' + esc(sp.name) + ' · 구성원' + (n > 1 ? ' ' + n + '명' : '') + '</b></div>'
+      + '<button type="button" class="btn ghost" data-famwho="' + esc(sp.id) + '">구성원 · 권한 · 초대</button></div>';
   }
   function famStartCard(sp) {
     var nm = sp ? sp.name : (spClub(sp) ? '우리 모임' : '우리 가족');

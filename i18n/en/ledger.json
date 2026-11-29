@@ -3048,5 +3048,7 @@
  "한 곳은 골라 두어야 합니다": "Keep at least one space selected",
  " 공간에도 보입니다": " now shows it too",
  " 공간에서 뺐습니다": ": removed from this space",
- "바꾸지 못했습니다. 잠시 뒤 다시 시도해 주시길 바랍니다": "Couldn't change it. Please try again in a moment"
+ "바꾸지 못했습니다. 잠시 뒤 다시 시도해 주시길 바랍니다": "Couldn't change it. Please try again in a moment",
+ " · 구성원": " · Members",
+ "\">구성원 · 권한 · 초대</button></div>": "\">Members · Permissions · Invite</button></div>"
 }
