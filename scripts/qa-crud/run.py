@@ -1425,7 +1425,7 @@ def devcal(pg):
     ok(S, '끄면서 「가록」 캘린더 지우기 · 다시 켜기 단추', pg.evaluate("() => window.__cal.cals.length === 0 && !!document.querySelector('#ds-devcal [data-devcal=on]')"))
     # 전용 캘린더 생성 실패 시 기본 캘린더를 쓰고, 가록이 만든 일정만 지우는지 확인
     pg.evaluate("() => { var P = Capacitor.Plugins.CapacitorCalendar, L = window.__cal; P.__cc = P.createCalendar; P.createCalendar = function () { return Promise.reject(new Error('calendar create failed')); }; L.cals = [{ id: 'd1', title: '개인' }]; L.defaultCal = { id: 'd1', title: '개인' }; L.ev = { user1: { id: 'user1', title: '내 기존 일정', calendarId: 'd1' } }; document.querySelector('#ds-devcal [data-devcal=on]').click(); }"); pg.wait_for_timeout(5200)
-    r = pg.evaluate("() => ({ s: JSON.parse(localStorage.getItem('ds.devcal.v1') || '{}'), line: (document.querySelector('#ds-devcal [data-dc-line]') || {}).textContent, note: document.querySelector('#ds-devcal .note') && document.querySelector('#ds-devcal .note').textContent, n: Object.keys(window.__cal.ev).length })")
+    r = pg.evaluate("() => ({ s: JSON.parse(localStorage.getItem('ds.devcal.v1') || '{}'), line: (document.querySelector('#ds-devcal [data-dc-line]') || {}).textContent, note: document.querySelector('#ds-devcal p.note') && document.querySelector('#ds-devcal p.note').textContent, n: Object.keys(window.__cal.ev).length })")
     ok(S, '전용 캘린더 실패 → 기본 캘린더 자동 사용', r['s'].get('fallback') and r['s'].get('owned') is False and '기본 캘린더 사용 중' in (r['line'] or '') and r['n'] >= 2, str(r))
     ok(S, '기존 일정은 건드리지 않는다고 안내', '기존 일정' in (r['note'] or ''))
     pg.evaluate("() => { document.querySelector('#ds-devcal [data-devcal=off]').click(); document.querySelector('#ds-devcal [data-devcal=rm]').click(); }"); pg.wait_for_timeout(900)
