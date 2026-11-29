@@ -1,3 +1,8 @@
+## v3.54.53 — Member permissions, one by one (2026-11-29)
+
+- For each family member you can now switch add · edit · delete for ledger entries and view · post · edit · delete for Family Story separately.
+- Reducing a permission does not delete entries that member already made.
+
 ## v3.54.52 — Join right away from an invite link (2026-11-29)
 
 - Open a family invite link, then sign up or log in, and you join that family right away. This also applies if you already have an account.

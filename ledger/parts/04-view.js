@@ -195,7 +195,7 @@
   /* 구성원 권한 세분화(2026-11-29 대표 「기록 입력 · 수정 · 삭제 · 보기 + 가족 이야기 보기 · 작성 · 수정 · 삭제」 — sql/1270):
      가계부 기록 = 이 가족 가계부(biz_members.perms: entry + entry_add · entry_edit · entry_del 'no'), 가족 이야기 = 이 가족에 이은 가족 이야기(ds_fam_members.perms).
      바꾸는 것은 만든 사람만, 저장은 「저장」을 누를 때만. 권한을 줄여도 이미 남긴 기록은 지우지 않음. mid = 가계부 구성원 번호, uid = 계정 번호(가계부 구성원이 아니어도 가족 이야기 권한은 줄 수 있음) */
-  var PERM4 = false;   /* sql/1270 을 운영에 실행한 뒤 true — 그 전에는 예전처럼 「함께 기록 / 보기 전용」 두 단계로만 저장됨(서버가 세부 값을 받지 않음) */
+  var PERM4 = true;   /* sql/1270 운영 실행함(2026-11-29) — 입력 · 수정 · 삭제 · 가족 이야기 권한을 칸마다 따로 */
   function fpRoom() { try { var sp = curSpace(), M = JSON.parse(localStorage.getItem('ds.fh.sp') || '{}') || {}; return sp && !sp.all && M[sp.id] ? String(M[sp.id]) : ''; } catch (e) { return ''; } }
   function sheetFamPerm(mid, uid, nm) {
     var m = mid ? (X.bizMem || []).filter(function (x) { return x.id === mid; })[0] : null; if (mid && !m) return;
