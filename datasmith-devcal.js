@@ -39,9 +39,9 @@
       s.cal = r.id; s.owned = true; s.fallback = false; put(s); return s.cal;
     }
 
-    /* iOS의 기본 캘린더를 우선 사용. useFallbackCalendar는 시스템 기본값이 없을 때 첫 사용 가능 캘린더를 반환한다. */
+    /* 시스템 기본 캘린더만 대체 대상으로 쓴다. 기본값이 없으면 임의의 첫 캘린더를 고르지 않는다. */
     var d = null;
-    try { d = P.getDefaultCalendar ? ((await P.getDefaultCalendar({ useFallbackCalendar: true })) || {}).result : null; } catch (e) { d = null; }
+    try { d = P.getDefaultCalendar ? ((await P.getDefaultCalendar()) || {}).result : null; } catch (e) { d = null; }
     if (d && d.id) {
       if (s.cal && s.cal !== d.id) s.map = {};
       s.cal = d.id; s.owned = false; s.fallback = true; put(s); return s.cal;
