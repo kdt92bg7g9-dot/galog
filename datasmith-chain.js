@@ -51,9 +51,7 @@
     var R = vis(flow), n = R.filter(function (r) { return cur[flow][r.k].on; }).length, all = R.length && n === R.length;
     if (!R.length) return '';
     var keep = mem().keep !== false;
-    var head = flow === 'pet.visit' ? '병원 기록 저장 후 이어서 남기기' : '함께 처리하기';
-    var desc = flow === 'pet.visit' ? '저장하면 선택한 가계부 · 캘린더 · 몸무게 입력 창을 차례로 엽니다. 각 화면에서 직접 저장합니다.' : '저장할 때 체크한 곳에도 함께 남깁니다';
-    return '<div class="dsc-head"><div><b>' + head + ' <span>' + n + '곳</span></b><small>' + desc + '</small></div>'
+    return '<div class="dsc-head"><div><b>함께 처리하기 <span>' + n + '곳</span></b><small>저장할 때 체크한 곳에도 함께 남깁니다</small></div>'
       + '<button type="button" class="dsc-all" data-dsc-all="1">' + (all ? '모두 해제' : '모두 선택') + '</button></div>'
       + R.map(function (r) { return rowHtml(flow, r); }).join('')
       + '<div class="dsc-foot"><button type="button" class="dsc-keep" data-dsc-keep="1" aria-pressed="' + keep + '"><span class="dsc-ck sm" aria-hidden="true"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>다음에도 이대로 고르기</button>'
