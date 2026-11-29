@@ -602,10 +602,12 @@ function appNative(){try{return /GalogApp\//.test(navigator.userAgent||'')&&!!(w
 /* 앱으로 돌아온 로그인 결과 받기(galog://auth#access_token=…) — 받은 표로 이 화면의 로그인을 마치고 원래 가려던 곳으로 */
 (function appNativeAuth(){
   if(!appNative())return;
-  try{window.Capacitor.Plugins.App.addListener('appUrlOpen',async function(ev){
-    var u=(ev&&ev.url)||'';
+  var took='';
+  async function take(u){
+    u=u||'';if(u===took)return;
     /* 안드로이드: galog.kr 주소는 앱이 직접 받아 열기 때문에(앱 링크), 로그인 결과가 galog://auth 가 아니라 https://galog.kr/…/app-auth.html#… 로 돌아올 수 있음 — 둘 다 받음(2026-11-29) */
     if(u.indexOf('galog://auth')!==0&&!/^https:\/\/galog\.kr\/(?:kr\/)?app-auth\.html/.test(u))return;
+    took=u;
     try{await window.Capacitor.Plugins.Browser.close()}catch(e){}
     var frag=u.indexOf('#')>=0?u.slice(u.indexOf('#')+1):(u.indexOf('?')>=0?u.slice(u.indexOf('?')+1):'');
     var q=new URLSearchParams(frag.replace(/^\?/,'')),at=q.get('access_token'),rt=q.get('refresh_token');
@@ -614,7 +616,10 @@ function appNative(){try{return /GalogApp\//.test(navigator.userAgent||'')&&!!(w
     if(rs&&rs.error){say('로그인을 마치지 못했습니다 — '+(rs.error.message||''),false);return}
     var nx='';try{nx=sessionStorage.getItem('ds.app.next')||''}catch(e){}
     location.replace(nx&&nx.indexOf(location.origin)===0?nx:'/');
-  })}catch(e){}
+  }
+  try{window.Capacitor.Plugins.App.addListener('appUrlOpen',function(ev){take((ev&&ev.url)||'')})}catch(e){}
+  /* 로그인하는 사이 휴대폰이 앱을 닫았다가 다시 연 경우: 앱을 연 주소에 로그인 결과가 실려 있으면 그것으로 마침(안드로이드, 2026-11-29) */
+  try{var gl=window.Capacitor.Plugins.App.getLaunchUrl&&window.Capacitor.Plugins.App.getLaunchUrl();if(gl&&gl.then)gl.then(function(r){var u=(r&&r.url)||'';var mk=u.slice(-24);try{if(localStorage.getItem('ds.app.lu')===mk)return;localStorage.setItem('ds.app.lu',mk)}catch(e){return}if(/access_token=/.test(u))take(u)},function(){})}catch(e){}
 })();
 buildSso();
 (async function boot(){

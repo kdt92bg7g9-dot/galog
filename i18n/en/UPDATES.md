@@ -1,3 +1,7 @@
+## v3.54.79 — Asking whether the walk is finished (2026-11-29)
+
+- On walks with location allowed, staying in one spot for about a minute brings up "Have you finished the walk?". Tap "Keep going" to continue; the walk never ends by itself.
+
 ## v3.54.78 — Android app Google sign-in fix (2026-11-29)
 
 - Fixed an issue in the Android app where Google sign-in stayed on "Connecting" and did not finish.

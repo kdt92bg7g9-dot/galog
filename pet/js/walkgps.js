@@ -49,6 +49,7 @@
     var c = p.coords, acc = c.accuracy || 999, pt = [c.latitude, c.longitude, p.timestamp || Date.now()];
     T.last = { acc: acc, at: Date.now() };
     if (acc > 60) { live(); return; }
+    stillMark(pt);
     adopt();                      // 부정확한 위치는 버림(40→60m: 건물 사이·흐린 날 신호에서도 코스가 남도록)
     var prev = T.pts[T.pts.length - 1];
     if (!prev) { T.skip = 0; T.pts.push(pt); persist(); live(); return; }
@@ -59,6 +60,43 @@
     if (dt > 90) T.gap += dt;                              // 다른 앱을 쓰는 등으로 위치가 끊겼던 시간(초) — 그 구간은 직선으로 이어 계산
     T.km += d / 1000; T.pts.push(pt); persist(); live();
   }
+  /* 한자리에 머문 지 1분쯤이면 「산책을 마치셨습니까?」를 물음(2026-11-29 대표 「종료 또는 계속하기 유도」) — 묻기만 하고 저절로 끝내지 않음.
+     · 기준 자리(anchor)에서 20m 넘게 벗어나면 다시 셈. 위치를 받고 있을 때(최근 30초 안)만 물음 — 신호가 끊긴 것을 머문 것으로 보지 않음.
+     · 「계속하기」를 누르면 다시 움직였다가 멈출 때까지 묻지 않음(같은 자리에 계속 있으면 10분 뒤 한 번 더). 외부 활동에는 묻지 않음 */
+  var STILL_MS = 60000, STILL_AGAIN = 600000, STILL_M = 20;
+  function stillMark(pt) {
+    var n = Date.now();
+    if (!T.anc || hav(T.anc.pt, pt) > STILL_M) { T.anc = { pt: pt, at: n }; T.stillOff = 0; stillHide(); }
+  }
+  function stillCheck() {
+    try {
+      if (!T.on || typeof S === 'undefined' || !S.walkActive || window.top !== window) return stillHide();
+      var n = Date.now();
+      if (!T.anc || !T.last || n - T.last.at > 30000 || T.last.acc > 60) return;
+      if (n - T.anc.at < STILL_MS) return;
+      if (T.stillOff && n - T.stillOff < STILL_AGAIN) return;
+      stillShow();
+    } catch (e) {}
+  }
+  function stillHide() { var el = document.getElementById('walkStill'); if (el) el.remove(); }
+  function stillShow() {
+    if (document.getElementById('walkStill')) return;
+    var d = document.createElement('div'); d.id = 'walkStill'; d.setAttribute('role', 'alertdialog'); d.setAttribute('aria-label', '산책을 마치셨습니까?');
+    d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);z-index:9000;max-width:480px;margin:0 auto;padding:16px;border-radius:20px;background:var(--u-surf,#FBF8F2);color:var(--u-ink,#1F1B16);border:1.5px solid var(--u-acc,#A8432F);box-shadow:0 12px 32px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:12px;box-sizing:border-box';
+    d.innerHTML = '<div style="display:flex;flex-direction:column;gap:4px"><b style="font-size:17px">산책을 마치셨습니까?</b><span style="font-size:14px;color:var(--u-ink2,#3B3B3F)">1분쯤 같은 자리에 머물러 계십니다.</span></div>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button type="button" data-wstill="go" style="min-height:48px;border-radius:14px;border:1.5px solid var(--u-hair2,#D8D0C0);background:transparent;color:var(--u-ink,#1F1B16);font-size:16px;font-weight:700">계속하기</button>'
+      + '<button type="button" data-wstill="end" style="min-height:48px;border-radius:14px;border:0;background:var(--u-acc,#A8432F);color:var(--u-on,#fff);font-size:16px;font-weight:700">산책 종료</button></div>';
+    document.body.appendChild(d);
+    try { if (navigator.vibrate) navigator.vibrate(120); } catch (e) {}
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-wstill]'); if (!b) return;
+    var a = b.getAttribute('data-wstill'); stillHide(); T.stillOff = Date.now();
+    if (a !== 'end') return;
+    var btn = document.querySelector('[data-act="walk-stop"]');
+    if (btn) btn.click(); else location.href = location.pathname + '?walk=end';   /* 산책 화면이 아니면 그 화면을 열어 종료(아래 띠 「산책 종료」와 같은 길) */
+  });
+  setInterval(stillCheck, 5000);
   function onErr(e) { T.err = e && e.code; if (e && e.code === 1) { stopWatch(); toast('위치를 허용하지 않아 시간 기준으로 기록합니다. 위치는 기기 설정에서 켤 수 있습니다'); } live(); }
   /* 앱(아이폰 · 안드로이드)에서는 산책 중 다른 앱으로 옮겨도 위치를 받는다(2026-11-25 대표 지시 — 앱 1.1 부터, 부품 BackgroundGeolocation).
      산책 중에만 켜고 끝내면 바로 끈다. 위치 · 경로는 지금처럼 이 기기에만. 안드로이드는 알림줄에 「산책 기록 중」이 보인다. 웹은 예전 그대로 */
@@ -154,7 +192,7 @@
     else if (a === 'reset') { lsDel(PREF); toast('위치 허용 설정을 해제했습니다. 다음 산책부터 다시 물어보겠습니다'); var b2 = document.getElementById('wgResetBtn'); if (b2) b2.remove(); }
   });
 
-  function start() { T.pts = []; T.km = 0; T.gap = 0; T.last = null; T.err = null; persist(); watch(); }
+  function start() { T.pts = []; T.km = 0; T.gap = 0; T.last = null; T.err = null; T.anc = null; T.stillOff = 0; stillHide(); persist(); watch(); }
   /* 앱을 다시 열었을 때 진행 중 산책이면 이어서 */
   function tick() {
     var A0 = (typeof S !== 'undefined') && (S.walkActive || (S.actActive && S.actActive.gps ? S.actActive : null));   /* 외부 활동도 위치로 시작했으면 이어서(2026-11-23) */
@@ -171,7 +209,7 @@
     out.push(pts[pts.length - 1]); return out;
   }
   function finish(wantStored) {
-    var was = T.on; stopWatch();
+    var was = T.on; stopWatch(); T.anc = null; T.stillOff = 0; stillHide();
     if (!was && wantStored && !T.pts.length) {   // 앱이 중간에 닫혔다 다시 열려 추적이 멈춰 있어도, 저장해 둔 경로가 있으면 그걸로 마무리
       var cur = null; try { cur = JSON.parse(lsGet(ROUTE) || 'null'); } catch (e) {}
       if (cur && Array.isArray(cur.pts) && cur.pts.length >= 2) { T.pts = cur.pts; T.km = cur.km || 0; T.gap = cur.gap || 0; was = true; }
@@ -517,5 +555,5 @@
     courseSheet(row.getAttribute('data-wrow'));
   });
 
-  window.WalkGps = { rowShare: rowShare, shareSync: shareSync, ask: ask, start: start, finish: finish, saveRoute: saveRoute, hasRoute: hasRoute, dropRoute: dropRoute, makeImage: makeImage, pull: pull, thumb: thumb, courseHtml: courseHtml, exportImages: exportImages, importImages: importImages, getPref: getPref, setPref: setPref, exportRoutes: exportRoutes, importRoutes: importRoutes, tick: tick, liveHtml: liveHtml, supported: supported, pref: pref };
+  window.WalkGps = { _still: function (ms) { if (T.anc) T.anc.at -= ms; stillCheck(); }, rowShare: rowShare, shareSync: shareSync, ask: ask, start: start, finish: finish, saveRoute: saveRoute, hasRoute: hasRoute, dropRoute: dropRoute, makeImage: makeImage, pull: pull, thumb: thumb, courseHtml: courseHtml, exportImages: exportImages, importImages: importImages, getPref: getPref, setPref: setPref, exportRoutes: exportRoutes, importRoutes: importRoutes, tick: tick, liveHtml: liveHtml, supported: supported, pref: pref };
 })();

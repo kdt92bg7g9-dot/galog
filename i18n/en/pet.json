@@ -7745,5 +7745,9 @@
  "사료명과 1kg당 칼로리를 확인해 주시길 바랍니다": "Please check the food name and calories per kg",
  "1kg당 칼로리가 ": "Calories per kg is set to ",
  "kcal 로 적혀 있습니다. 보통 건식은 3,000~4,500, 습식은 700~1,300 안팎입니다. 이대로 저장하시겠습니까?": " kcal. Dry food is usually around 3,000–4,500 and wet food around 700–1,300. Save it as is?",
- "1kg당 칼로리": "Calories per kg"
+ "1kg당 칼로리": "Calories per kg",
+ "산책을 마치셨습니까?": "Have you finished the walk?",
+ "<div style=\"display:flex;flex-direction:column;gap:4px\"><b style=\"font-size:17px\">산책을 마치셨습니까?</b><span style=\"font-size:14px;color:var(--u-ink2,#3B3B3F)\">1분쯤 같은 자리에 머물러 계십니다.</span></div>": "<div style=\"display:flex;flex-direction:column;gap:4px\"><b style=\"font-size:17px\">Have you finished the walk?</b><span style=\"font-size:14px;color:var(--u-ink2,#3B3B3F)\">You have stayed in one spot for about a minute.</span></div>",
+ "<div style=\"display:grid;grid-template-columns:1fr 1fr;gap:8px\"><button type=\"button\" data-wstill=\"go\" style=\"min-height:48px;border-radius:14px;border:1.5px solid var(--u-hair2,#D8D0C0);background:transparent;color:var(--u-ink,#1F1B16);font-size:16px;font-weight:700\">계속하기</button>": "<div style=\"display:grid;grid-template-columns:1fr 1fr;gap:8px\"><button type=\"button\" data-wstill=\"go\" style=\"min-height:48px;border-radius:14px;border:1.5px solid var(--u-hair2,#D8D0C0);background:transparent;color:var(--u-ink,#1F1B16);font-size:16px;font-weight:700\">Keep going</button>",
+ "<button type=\"button\" data-wstill=\"end\" style=\"min-height:48px;border-radius:14px;border:0;background:var(--u-acc,#A8432F);color:var(--u-on,#fff);font-size:16px;font-weight:700\">산책 종료</button></div>": "<button type=\"button\" data-wstill=\"end\" style=\"min-height:48px;border-radius:14px;border:0;background:var(--u-acc,#A8432F);color:var(--u-on,#fff);font-size:16px;font-weight:700\">End walk</button></div>"
 }
