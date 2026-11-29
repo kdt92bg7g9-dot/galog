@@ -8162,5 +8162,10 @@
  "<label class=\"btn ghost\" style=\"display:grid;place-items:center;cursor:pointer\">다시 고르기<input type=\"file\" accept=\"image/*\" data-fam-mein=\"1\" hidden></label>": "<label class=\"btn ghost\" style=\"display:grid;place-items:center;cursor:pointer\">Choose again<input type=\"file\" accept=\"image/*\" data-fam-mein=\"1\" hidden></label>",
  "\">다시 고르기</button>": "\">Choose again</button>",
  "<button type=\"button\" class=\"btn pri\" data-fam-crsave=\"1\" style=\"background:var(--u-ink,#1F1B16);color:var(--u-surf,#FBF8F2);border-color:transparent\">이대로 저장</button></div>": "<button type=\"button\" class=\"btn pri\" data-fam-crsave=\"1\" style=\"background:var(--u-ink,#1F1B16);color:var(--u-surf,#FBF8F2);border-color:transparent\">Save as shown</button></div>",
- "이 가족 이야기에서는 그 권한이 꺼져 있습니다. 만든 분께 문의하시길 바랍니다.": "That permission is turned off for you in this Family Story. Please ask the person who created it."
+ "이 가족 이야기에서는 그 권한이 꺼져 있습니다. 만든 분께 문의하시길 바랍니다.": "That permission is turned off for you in this Family Story. Please ask the person who created it.",
+ "넣지 못했습니다": "Couldn't add",
+ "가계부 일정을 휴대폰 캘린더에서도 봅니다": "See ledger events in your phone calendar too",
+ "<div class=\"card\" id=\"ds-devcal\" data-fold-label=\"휴대폰 캘린더\" data-ds-new=\"2026-11-28\" style=\"gap:12px\">": "<div class=\"card\" id=\"ds-devcal\" data-fold-label=\"Phone calendar\" data-ds-new=\"2026-11-28\" style=\"gap:12px\">",
+ "<div style=\"flex:1;min-width:0\"><b style=\"display:block;font-size:15.5px;line-height:1.3\">휴대폰 캘린더에 넣기</b><div class=\"note\" data-dc-line style=\"margin-top:2px": "<div style=\"flex:1;min-width:0\"><b style=\"display:block;font-size:15.5px;line-height:1.3\">Add to phone calendar</b><div class=\"note\" data-dc-line style=\"margin-top:2px",
+ "<button type=\"button\" class=\"btn\" data-devcal=\"retry\" style=\"min-height:44px;font-size:15px\">다시 시도</button><p class=\"note\" style=\"margin:0\">계속 넣지 못하면 휴대폰 설정에서 가록의 캘린더 권한이 「전체 접근」인지 확인하시길 바랍니다.</p>": "<button type=\"button\" class=\"btn\" data-devcal=\"retry\" style=\"min-height:44px;font-size:15px\">Try again</button><p class=\"note\" style=\"margin:0\">If it keeps failing, check in your phone settings that Galog has “Full Access” to Calendars.</p>"
 }

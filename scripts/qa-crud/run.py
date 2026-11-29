@@ -636,7 +636,7 @@ DEVCAL_INIT = """
   window.Capacitor = { isNativePlatform: function () { return true; }, getPlatform: function () { return 'ios'; }, Plugins: { CapacitorCalendar: {
     requestFullCalendarAccess: function () { L.calls.push('perm'); return Promise.resolve({ result: 'granted' }); },
     listCalendars: function () { return Promise.resolve({ result: L.cals.slice() }); },
-    createCalendar: function (o) { var id = 'c' + (++L.n); L.cals.push({ id: id, title: o.title }); L.calls.push('cal'); return Promise.resolve({ id: id }); },
+    createCalendar: function (o) { if (!o.accountName || !o.ownerAccount) return Promise.reject(new Error('Account name missing')); var id = 'c' + (++L.n); L.cals.push({ id: id, title: o.title }); L.calls.push('cal'); return Promise.resolve({ id: id }); },
     deleteCalendar: function (o) { L.cals = L.cals.filter(function (c) { return c.id !== o.id; }); L.ev = {}; L.calls.push('delcal'); return Promise.resolve(); },
     createEvent: function (o) { var id = 'e' + (++L.n); L.ev[id] = o; return Promise.resolve({ id: id, ics: null }); },
     modifyEvent: function (o) { if (!L.ev[o.id]) return Promise.reject(new Error('gone')); L.ev[o.id] = Object.assign(L.ev[o.id], o); return Promise.resolve(); },

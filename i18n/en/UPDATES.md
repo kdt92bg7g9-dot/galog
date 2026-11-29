@@ -1,3 +1,8 @@
+## v3.54.54 — Add to phone calendar fixed (2026-11-29)
+
+- Fixed “Add to phone calendar” failing in the app and tidied the card. If it fails, a “Try again” button appears.
+- The “Still having trouble?” prompt now closes as soon as you dismiss it.
+
 ## v3.54.53 — Member permissions, one by one (2026-11-29)
 
 - For each family member you can now switch add · edit · delete for ledger entries and view · post · edit · delete for Family Story separately.

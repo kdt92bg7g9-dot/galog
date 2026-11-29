@@ -24,8 +24,16 @@
   async function ensureCal(P, s) {
     var L = []; try { L = ((await P.listCalendars()) || {}).result || []; } catch (e) { L = []; }
     if (s.cal && L.some(function (c) { return c.id === s.cal; })) return s.cal;
-    var r = await P.createCalendar({ title: '가록', color: '#A8432F' });
-    s.cal = r && r.id; s.map = {}; put(s); return s.cal;
+    /* 안드로이드는 계정 이름 · 소유 계정이 있어야 만들어지고, 아이폰은 iCloud 캘린더를 꺼 둔 기기에서 기본 자리에 못 만들 수 있어 다른 자리를 차례로 시도(2026-11-29 대표 「오류 발생」) */
+    var base = { title: '가록', color: '#A8432F', accountName: '가록', ownerAccount: '가록' }, r = null, er = null;
+    try { r = await P.createCalendar(base); } catch (e) { er = e; r = null; }
+    if (!(r && r.id) && P.fetchAllCalendarSources) {
+      var SR = []; try { SR = ((await P.fetchAllCalendarSources()) || {}).result || []; } catch (e) { SR = []; }
+      SR.sort(function (x, y) { return (x.type === 0 ? 0 : 1) - (y.type === 0 ? 0 : 1); });   /* 이 휴대폰 안 자리 먼저 */
+      for (var i = 0; i < SR.length && !(r && r.id); i++) { if (SR[i].type > 2) continue; try { r = await P.createCalendar(Object.assign({ sourceId: SR[i].id }, base)); } catch (e) { er = e; r = null; } }
+    }
+    if (!(r && r.id)) throw (er || new Error('no calendar'));
+    s.cal = r.id; s.map = {}; put(s); return s.cal;
   }
   async function run() {
     var P = plug(), s = st(); if (!P || !s.on) return;
@@ -56,6 +64,13 @@
     for (var i = 0; i < 80 && busy; i++) await new Promise(function (r) { setTimeout(r, 250); });
     toast(st().err ? '휴대폰 캘린더에 넣지 못했습니다' : '휴대폰 캘린더에 넣었습니다'); refresh();
   }
+  async function retry() {
+    var s = st(); if (!s.on) return; var c = document.getElementById('ds-devcal'), n = c && c.querySelector('[data-dc-line]'); if (n) n.textContent = '맞추는 중입니다';
+    try { if (window.DS_LEDGER_RERENDER) window.DS_LEDGER_RERENDER(); } catch (e) {}
+    await new Promise(function (r) { setTimeout(r, 600); }); await run();
+    for (var i = 0; i < 80 && busy; i++) await new Promise(function (r) { setTimeout(r, 250); });
+    toast(st().err ? '휴대폰 캘린더에 넣지 못했습니다' : '휴대폰 캘린더에 넣었습니다'); refresh();
+  }
   async function turnOff(rm) {
     var P = plug(), s = st(); s.on = false;
     if (rm && P && s.cal) { try { await P.deleteCalendar({ id: s.cal }); } catch (e) {} s.cal = ''; s.map = {}; }
@@ -65,17 +80,22 @@
   function card() {
     if (!plug()) return '';
     var s = st(), on = !!s.on, at = s.at ? new Date(s.at) : null;
-    var line = on ? (s.err ? '넣지 못했습니다 · 다시 시도합니다' : at ? '마지막으로 맞춘 때 ' + (at.getMonth() + 1) + '.' + at.getDate() + ' ' + String(at.getHours()).padStart(2, '0') + ':' + String(at.getMinutes()).padStart(2, '0') : '맞추는 중입니다') : '가계부 캘린더 일정을 휴대폰 캘린더에';
-    return '<div class="card" id="ds-devcal" data-fold-label="휴대폰 캘린더" data-ds-new="2026-11-28" style="gap:10px">'
-      + '<div class="row" style="align-items:center;gap:10px"><div style="flex:1;min-width:0"><b style="font-size:15.5px">휴대폰 캘린더에 넣기</b><div class="note" style="margin-top:2px">' + esc(line) + '</div></div>'
-      + '<button type="button" class="btn' + (on ? ' ghost' : '') + '" data-devcal="' + (on ? 'off' : 'on') + '" style="flex:none;min-height:40px;padding:0 16px">' + (on ? '끄기' : '켜기') + '</button></div>'
-      + (on ? '<p class="note" style="margin:0">휴대폰 캘린더의 「가록」 캘린더에 제목 · 날짜 · 시각만 넣습니다.</p>' : '')
+    var bad = on && !!s.err;
+    var line = on ? (bad ? '넣지 못했습니다' : at ? '마지막으로 맞춘 때 ' + (at.getMonth() + 1) + '.' + at.getDate() + ' ' + String(at.getHours()).padStart(2, '0') + ':' + String(at.getMinutes()).padStart(2, '0') : '맞추는 중입니다') : '가계부 일정을 휴대폰 캘린더에서도 봅니다';
+    var ic = '<span aria-hidden="true" style="flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--u-soft);color:var(--u-acc)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg></span>';
+    var B = 'flex:none;width:auto;min-height:40px;padding:0 16px;font-size:14.5px;white-space:nowrap';
+    return '<div class="card" id="ds-devcal" data-fold-label="휴대폰 캘린더" data-ds-new="2026-11-28" style="gap:12px">'
+      + '<div style="display:flex;align-items:center;gap:12px">' + ic + '<div style="flex:1;min-width:0"><b style="display:block;font-size:15.5px;line-height:1.3">휴대폰 캘린더에 넣기</b><div class="note" data-dc-line style="margin-top:2px' + (bad ? ';color:var(--u-err)' : '') + '">' + esc(line) + '</div></div>'
+      + '<button type="button" class="btn' + (on ? ' ghost' : '') + '" data-devcal="' + (on ? 'off' : 'on') + '" style="' + B + '">' + (on ? '끄기' : '켜기') + '</button></div>'
+      + (bad ? '<button type="button" class="btn" data-devcal="retry" style="min-height:44px;font-size:15px">다시 시도</button><p class="note" style="margin:0">계속 넣지 못하면 휴대폰 설정에서 가록의 캘린더 권한이 「전체 접근」인지 확인하시길 바랍니다.</p>'
+        : on ? '<p class="note" style="margin:0">휴대폰 캘린더의 「가록」 캘린더에 제목 · 날짜 · 시각만 넣습니다.</p>' : '')
       + '</div>';
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-devcal]'); if (!b) return; e.preventDefault();
     var a = b.getAttribute('data-devcal');
     if (a === 'on') return turnOn();
+    if (a === 'retry') return retry();
     if (a === 'off') { var c = document.getElementById('ds-devcal'); if (c && !c.querySelector('[data-devcal="rm"]')) { c.insertAdjacentHTML('beforeend', '<div class="two" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button type="button" class="btn ghost" data-devcal="keep">일정은 남기고 끄기</button><button type="button" class="btn ghost del" data-devcal="rm">「가록」 캘린더 지우고 끄기</button></div>'); } return; }
     if (a === 'keep') return turnOff(false);
     if (a === 'rm') return turnOff(true);

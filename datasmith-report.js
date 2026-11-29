@@ -105,8 +105,8 @@
     s.textContent =
       '.ds-rp-btn{display:inline-block;margin:6px 0 0;padding:6px 11px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;font:600 12px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;opacity:.95}' +
       '.ds-rp-btn:hover{opacity:1;background:rgba(127,127,127,.16)}.ds-rp-btn:focus-visible{outline:2px solid currentColor;outline-offset:2px}' +
-      '#ds-rp-chip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(70px + env(safe-area-inset-bottom));z-index:2147483200;background:#1F1B16;color:#FBF8F2;border:1px solid rgba(244,243,239,.3);border-radius:999px;padding:6px 8px 6px 14px;display:flex;gap:8px;align-items:center;box-shadow:0 4px 18px rgba(0,0,0,.35);font:500 12px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif}' +
-      '#ds-rp-chip button{font:600 12px/1.2 system-ui,sans-serif;border-radius:999px;border:1px solid #E8B7A9;background:transparent;color:#E8B7A9;padding:7px 12px;cursor:pointer}#ds-rp-chip .x{border:0;color:#FBF8F2;opacity:.7;padding:6px 8px;font-size:15px}' +
+      '#ds-rp-chip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(108px + env(safe-area-inset-bottom));max-width:calc(100vw - 24px);white-space:nowrap;z-index:2147483200;background:#1F1B16;color:#FBF8F2;border:1px solid rgba(244,243,239,.3);border-radius:999px;padding:6px 8px 6px 14px;display:flex;gap:8px;align-items:center;box-shadow:0 4px 18px rgba(0,0,0,.35);font:500 12px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif}' +
+      '#ds-rp-chip button{font:600 12px/1.2 system-ui,sans-serif;border-radius:999px;border:1px solid #E8B7A9;background:transparent;color:#E8B7A9;padding:7px 12px;cursor:pointer}#ds-rp-chip .x{border:0;color:#FBF8F2;opacity:.8;min-width:36px;min-height:36px;padding:6px 10px;font-size:17px}' +
       '#ds-rp-ov{position:fixed;inset:0;z-index:2147483600;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}' +
       '#ds-rp-ov .bx{width:100%;max-width:480px;max-height:90vh;overflow:auto;box-sizing:border-box;background:var(--u-surf,#FBF8F2);color:var(--u-ink,#1F1B16);border-radius:18px;padding:20px;font:400 14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}' +
       'html[data-ds-theme=dark] #ds-rp-ov .bx{background:#1F1B16;color:#FBF8F2}' +
@@ -214,12 +214,18 @@
   function isMine(n) { return n.closest && n.closest('#ds-rp-ov,#ds-rp-chip,.ds-rp-btn'); }
   function failText(n) { var t = (n.textContent || '').replace(/\s+/g, ' ').trim(); return (t && t.length <= 240 && FAIL.test(t)) ? t : ''; }
   function transient(n) { try { return /toast/i.test(n.className + ' ' + n.id) || /^(fixed|sticky)$/.test(getComputedStyle(n).position); } catch (e) { return false; } }
+  /* 닫은 안내는 다시 띄우지 않음(2026-11-29 대표 「X를 계속 눌러도 안 없어져」): 닫을 때 화면이 바뀐 것으로 읽혀, 숨어 있는 지난 알림 글을 다시 읽고 또 띄우던 문제.
+     ① 지금 눈에 보이는 알림 글에만 붙임 ② 같은 알림 글에는 한 번만 ③ 닫은 글은 10분 동안 다시 묻지 않음 */
+  var DISM = {}, SHOWN = typeof WeakMap === 'function' ? new WeakMap() : null;
+  function vis(n) { try { if (!document.body.contains(n) || n.hidden || !n.getClientRects().length) return false; var cs = getComputedStyle(n); if (cs.display === 'none' || cs.visibility === 'hidden') return false; return parseFloat(cs.opacity) > 0.05 || n.classList.contains('on'); } catch (e) { return false; } }   /* 떠 있는 알림은 offsetParent 가 늘 비어 있어 그것으로 보지 않음 */
   function chip(msg) {
+    if (DISM[msg] && Date.now() - DISM[msg] < 600000) return;
     css(); var old = document.getElementById('ds-rp-chip'); if (old) old.remove();
     var c = document.createElement('div'); c.id = 'ds-rp-chip';
     c.innerHTML = '<span>문제가 계속됩니까?</span><button type="button" class="go">가록팀에 보고하기</button><button type="button" class="x" aria-label="닫기">×</button>';
-    c.querySelector('.go').onclick = function () { c.remove(); open(msg); };
-    c.querySelector('.x').onclick = function () { c.remove(); };
+    var shut = function (e) { if (e) { e.preventDefault(); e.stopPropagation(); } DISM[msg] = Date.now(); if (c.parentNode) c.remove(); };
+    c.querySelector('.go').onclick = function (e) { shut(e); open(msg); };
+    c.querySelector('.x').onclick = shut;
     document.body.appendChild(c); setTimeout(function () { if (c.parentNode) c.remove(); }, 15000);
   }
   function attach(n) {
@@ -227,7 +233,11 @@
     var t = failText(n);
     var nx = n.nextElementSibling, has = nx && nx.hasAttribute && nx.hasAttribute(MARK);
     if (!t) { if (has) nx.remove(); return; }
-    if (transient(n)) { var w0 = Date.now(), wt = function () { if ((document.body.contains(n) && n.offsetParent !== null && getComputedStyle(n).opacity !== '0') && Date.now() - w0 < 9000) return setTimeout(wt, 350); chip(t); }; wt(); return; }   /* 알림 글이 사라진 뒤에 띄움 — 겹쳐서 글을 가리지 않게(2026-11-23 대표 「이거 왜 그러는겨?」) */
+    if (transient(n)) {
+      if (!vis(n) || n._rpWait || (SHOWN && SHOWN.get(n) === t)) return;   /* 숨어 있는 지난 알림 글 · 이미 물은 글은 건너뜀 */
+      n._rpWait = 1; if (SHOWN) SHOWN.set(n, t);
+      var w0 = Date.now(), wt = function () { if (vis(n) && Date.now() - w0 < 9000) return setTimeout(wt, 350); n._rpWait = 0; if (SHOWN) SHOWN.delete(n); if (!vis(n)) chip(t); }; wt(); return;   /* 알림 글이 사라진 뒤에 띄움 — 겹쳐서 글을 가리지 않게(2026-11-23 대표 「이거 왜 그러는겨?」) */
+    }
     css();
     if (has) { nx.onclick = function () { open(t); }; return; }
     var b = document.createElement('button'); b.type = 'button'; b.className = 'ds-rp-btn'; b.setAttribute(MARK, '1'); b.textContent = '가록팀에 보고하기';
