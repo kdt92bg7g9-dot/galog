@@ -418,7 +418,7 @@
   function extMissing(e) { return /end_time|place|url/i.test(String((e && (e.message || '')) || '')) && /column|schema cache|PGRST204|42703/i.test(String((e && ((e.message || '') + ' ' + (e.code || ''))) || '')); }
   /* 이전 SQL 버전과의 호환: 선택 칸이 서버에 아직 없으면 해당 칸만 빼고 한 번 더 저장합니다.
      기본 일정·메모 저장은 선택 기능의 스키마 적용 여부 때문에 실패하지 않게 합니다. */
-  function insertCalendarRows(rows) {
+  function insertCalendarRows(rows, single) {
     var payload = rows.map(function (r) { var x = {}; Object.keys(r).forEach(function (k) { x[k] = r[k]; }); return x; });
     var droppedShare = false, droppedDetails = false;
     function attempt() {
@@ -433,7 +433,7 @@
           payload.forEach(function (x) { delete x.end_time; delete x.place; delete x.url; });
           return attempt();
         }
-        if (r) r._dsCalendarFallback = { share: droppedShare, details: droppedDetails };
+        if (r) { r._dsCalendarFallback = { share: droppedShare, details: droppedDetails }; if (single && !r.error) r.data = (r.data || [])[0] || null; }
         return r;
       });
     }
@@ -768,7 +768,7 @@
         return;
       }
       busy = true; render();
-      insertCalendarRows([row]).then(function (x) {
+      insertCalendarRows([row], true).then(function (x) {
         busy = false;
         if (x && x.error) { render(); toast(errText(x.error)); var i2 = document.getElementById('ds-cal-in'); if (i2) i2.value = v; return; }
         mine[x.data.id] = x.data; root.dataset.more = ''; render(); savedToast(x, mode === 'memo' ? '메모를 저장했습니다.' : '일정을 저장했습니다.');
