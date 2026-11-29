@@ -1,3 +1,8 @@
+## v3.54.83 — See your plans on Today (2026-11-29)
+
+- A new Plans row sits under the calendar on Today, showing progress and the next task at a glance.
+- Tap it to see finished and upcoming tasks for each plan, or start one with New plan.
+
 ## v3.54.82 — Save failures are now noticed right away (2026-11-29)
 
 - When a failure notice such as "Couldn't save" appears, its type is now recorded anonymously so we can find and fix it sooner. What you entered is never recorded.

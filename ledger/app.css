@@ -556,3 +556,21 @@ html[data-semteo][data-ds-theme="dark"] .fab{color:#141019}
 
 /* 가계부 보기가 꺼진 구성원(2026-11-29): 「기록」 · 「통계」 탭을 그리지 않음 */
 body[data-lnov="1"] #tabs [data-tab="manage"],body[data-lnov="1"] #tabs [data-tab="report"]{display:none!important}
+
+/* 「오늘」 계획 칸(2026-11-29) */
+.gl-prow svg{flex:none}
+.gl-plan{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:8px;width:100%;padding:14px;border-radius:20px;background:var(--u-surf);border:1px solid var(--u-hair)}
+.gl-plan:focus-visible,.gl-pnew:focus-visible{outline:2px solid var(--u-ink);outline-offset:2px}
+.gl-plan .h{display:flex;align-items:center;gap:8px}
+.gl-plan .h b{flex:1;min-width:0;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gl-plan .dd{flex:none;font-size:12px;font-weight:700;color:var(--s-plan);background:var(--s-plan-soft);border-radius:999px;padding:3px 10px}
+.gl-plan .steps{display:flex;flex-direction:column;gap:8px;margin-top:2px}
+.gl-plan .st{display:flex;align-items:center;gap:10px;min-width:0}
+.gl-plan .st .d{width:18px;height:18px;box-sizing:border-box;border-radius:50%;border:2px solid var(--s-plan);flex:none;display:flex;align-items:center;justify-content:center}
+.gl-plan .st .d.on{background:var(--s-plan);color:var(--u-surf)}
+.gl-plan .st .tx{flex:1;min-width:0;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gl-plan .st.done .tx{color:var(--u-mid)}
+.gl-plan .st small{flex:none;font-size:12px;color:var(--u-mid)}
+.gl-plan .more{font-size:12.5px;font-weight:600;color:var(--u-mid);text-align:center}
+.gl-pnew{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:20px;border:1.5px dashed var(--u-hair2);font-size:14.5px;font-weight:700;color:var(--u-ink)}
+.gl-pnew i{width:24px;height:24px;border-radius:50%;border:1.5px solid currentColor;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:16px;line-height:1}

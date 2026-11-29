@@ -260,7 +260,7 @@
       ['health', '건강 수첩', 'hosp', '#3C5A73', hs ? hs.n + '건' : '—', hs && hs.first ? hs.first.dd + ' ' + hs.first.t : (FW ? FW.name + ' · 예정 없음' : '예정된 접종 · 진료 없음'), LB(hc, '건강 수첩'), '건강 수첩'],
       ['cost', '지출', 'card', '#8C4A5E', (function () { try { if (window.DS_WHO && DS_WHO.open()) { var ws = DS_WHO.publish(X.book); if (FW) return W(ws.by[FW.key] || 0); if (Object.keys(ws.by).length) return W(Object.keys(ws.by).reduce(function (t, k) { return t + ws.by[k]; }, 0) + ws.un); } } catch (eW) {} return W(cs.care); })(), (FW && window.DS_WHO && DS_WHO.open() ? FW.name + ' · 이번 달' : '이번 달 · 지출 ' + W(cs.all)), LB(careCost(), '이번 달 지출'), '이번 달 지출'],
       ['fam', '우리 가족', 'heart', '#5E7A4C', fn == null ? '—' : fn + '명', fn ? '함께 쓰기 · 가족 이야기' : '가족을 초대해 함께 기록', LB(fc, '우리 가족') + fh, '우리 가족']];
-    if (!WG.some(function (w) { return w[0] === S.glOpen; })) S.glOpen = '';
+    if (S.glOpen !== 'plan' && !WG.some(function (w) { return w[0] === S.glOpen; })) S.glOpen = '';
     /* 두 묶음(2026-11-28 대표 「다가오는 일 · 캘린더 · 우리 가족은 공통, 해야 할 일 · 건강 수첩 · 지출은 별개 — 카테고리를 나눠 줘」):
        고른 사람 묶음(위 프로필 칸에서 고른 사람 기준) · 우리 집 공통 묶음. 펼친 카드는 그 묶음 안, 그 칸 줄 바로 아래 */
     /* 시안 F 「지금 할 일 강조형」(2026-11-29 대표 「이걸로 하자」): 가장 먼저 할 일 하나를 큰 색 카드로, 나머지 숫자는 한 줄 세 칸, 캘린더는 이번 주 줄, 가족은 한 줄.
@@ -282,14 +282,37 @@
     var cw = byK.cal, fw = byK.fam;
     var calCard = '<div class="gl-calc" data-no-fold="1" style="--c:' + cw[3] + '"><button type="button" class="hd" data-glw="cal" aria-expanded="' + (S.glOpen === 'cal') + '"><span class="ic">' + (window.GR ? GR.icon('cal', 16) : '') + '</span><b>' + esc(cw[4]) + ' · ' + esc(cw[5]) + '</b><span class="go" aria-hidden="true">' + (S.glOpen === 'cal' ? '⌃' : '›') + '</span></button>' + week + '</div>';
     var famRow = '<button type="button" class="gl-frow" data-glw="fam" aria-expanded="' + (S.glOpen === 'fam') + '" style="--c:' + fw[3] + '"><span class="ic">' + (window.GR ? GR.icon('heart', 16) : '') + '</span><b>우리 가족 ' + esc(fw[4]) + '</b><small>' + esc(fw[5]) + '</small><span class="go" aria-hidden="true">' + (S.glOpen === 'fam' ? '⌃' : '›') + '</span></button>';
+    /* 계획 칸(2026-11-29 대표 「대시보드에 계획도 · 2안 · 저렇게 진행」): 고른 공간의 진행 중인 계획 — 줄 하나(원형 진행 + 완료 수 + 다음 할 일), 누르면 계획마다 단계(마친 일 · 다음 할 일)와 「새 계획」.
+       가계부 「보기」가 꺼진 구성원에게는 그리지 않음(예산 · 금액이 보이므로). 장보기 · 할 일 목록은 여기 세지 않음 */
+    var PLs = [], planRow = '', planPanel = '';
+    (function () {
+      try { if (ledNoView()) return; } catch (eNv) {}
+      PLs = X.proj.filter(function (p) { if (p.status !== 'on' || listKind(p.id)) return false; if (!GSP) return true; return GSP.k === 'me' ? planSpace(p) === 'me' : planSpaceId(p) === GSP.id; });
+      var tk = function (p) { return planItems(p.id).filter(function (i) { return i.type === 'task'; }); };
+      var all = 0, dn = 0, nx = null; PLs.forEach(function (p) { tk(p).forEach(function (i) { all++; if (i.done) dn++; else if (!nx) nx = i; }); });
+      var on = S.glOpen === 'plan', pc = PCT(dn, all);
+      planRow = '<button type="button" class="gl-frow gl-prow" data-glw="plan" data-fold-label="계획" data-ds-new="2026-11-29" aria-expanded="' + on + '" style="--c:var(--s-plan)">' + ring(pc, 36, 'var(--s-plan)', '계획 할 일 ' + pc + '퍼센트')
+        + '<b>계획' + (PLs.length ? ' ' + (all ? dn + '/' + all : PLs.length + '개') : '') + '</b><small>' + esc(PLs.length ? (nx ? '다음 · ' + (nx.title || '할 일') : all ? '할 일을 모두 마쳤습니다' : '할 일을 더해 보시길 바랍니다') : '여행 · 이사 같은 큰일을 정리') + '</small><span class="go" aria-hidden="true">' + (on ? '⌃' : '›') + '</span></button>';
+      if (!on) return;
+      var dot = function (d) { return d ? '<i class="d on" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>' : '<i class="d" aria-hidden="true"></i>'; };
+      planPanel = '<div class="gl-wopen" data-for="plan">' + (PLs.length ? PLs.slice(0, 6).map(function (p) {
+        var its = tk(p), d = its.filter(function (i) { return i.done; }), u = its.filter(function (i) { return !i.done; }), dd = p.due_on ? dayDiff(p.due_on) : null;
+        var show = d.slice(-1).concat(u.slice(0, 2));
+        return '<button type="button" class="gl-plan" data-plan="' + esc(p.id) + '"><span class="h"><b>' + esc(p.title) + '</b>' + (dd != null ? '<span class="dd">' + (dd >= 0 ? 'D-' + dd : '경과') + '</span>' : '') + '</span>'
+          + '<span class="sub">' + (its.length ? '할 일 ' + d.length + '/' + its.length + ' 완료' : '할 일 없음') + (p.budget ? ' · 예산 ' + PCT(planSpent(p.id), +p.budget) + '%' : '') + '</span>'
+          + (show.length ? '<span class="steps">' + show.map(function (i) { return '<span class="st' + (i.done ? ' done' : '') + '">' + dot(i.done) + '<span class="tx">' + esc(i.title || '할 일') + '</span><small>' + (i.done ? '완료' : i.due_on ? (+String(i.due_on).slice(5, 7)) + '/' + (+String(i.due_on).slice(8, 10)) + '까지' : '') + '</small></span>'; }).join('') + '</span>' : '')
+          + (its.length > show.length ? '<span class="more">할 일 ' + its.length + '개 모두 보기 ›</span>' : '') + '</button>'; }).join('')
+        : '<span class="sub" style="text-align:center">아직 계획이 없습니다. 준비할 일이 많은 큰일을 할 일 · 목표일 · 예산으로 정리합니다.</span>')
+        + '<button type="button" class="gl-pnew" data-newplan="1"><i aria-hidden="true">+</i>새 계획</button></div>';
+    })();
     var sec = function (t, sub) { return '<div class="gl-sec" data-no-fold="1"><b>' + esc(t) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div>'; };
     /* 가족을 고르면 「우리 가족」 줄 대신 그 가족의 가족 이야기를 바로(2026-11-29 대표 「가족 대시보드에서 우리 가족 · 가족 이야기 카드는 숨기고 이 화면을 바로」 — 「나」에서는 보이지 않음) */
     var fsp = GSP && GSP.k === 'fam' ? (HSP && HSP.id === GSP.id ? HSP : spaces().filter(function (x) { return x.id === GSP.id; })[0] || null) : null, fhl = '';
     try { if (window.DS_FAMHALL && DS_FAMHALL.line) { if (fsp && !spClub(fsp)) fhl = DS_FAMHALL.line({ id: fsp.id, name: fsp.name || '우리 가족' }); else DS_FAMHALL.sp(null); } } catch (eL) { fhl = ''; }
     if (fhl && S.glOpen === 'fam') S.glOpen = '';
     var wg = sec(FW ? FW.name : GSP ? GSP.name : '전체', '오늘') + hero + stats
-      + (fhl ? sec(GSP ? GSP.name + ' · 캘린더' : '캘린더', '') + calCard + panelOf(['cal']) + sec((fsp.name || '우리 가족') + ' 가족 이야기', '글 · 사진 · 기록') + fhl
-        : sec(GSP ? GSP.name + ' · 캘린더' : '우리 집 공통', GSP ? '' : '캘린더 · 가족') + calCard + (MEO ? '' : famRow) + panelOf(MEO ? ['cal'] : ['cal', 'fam']));   /* 「나」에는 가족 줄 · 가족 이야기 없음 */
+      + (fhl ? sec(GSP ? GSP.name + ' · 캘린더' : '캘린더', '') + calCard + panelOf(['cal']) + planRow + planPanel + sec((fsp.name || '우리 가족') + ' 가족 이야기', '글 · 사진 · 기록') + fhl
+        : sec(GSP ? GSP.name + ' · 캘린더' : '우리 집 공통', GSP ? '' : '캘린더 · 가족') + calCard + panelOf(['cal']) + planRow + planPanel + (MEO ? '' : famRow) + panelOf(MEO ? [] : ['fam']));   /* 「나」에는 가족 줄 · 가족 이야기 없음 */
     return head + LB(strip, '돌봄 대상') + ql + (FM && FM.easy() ? LB(FM.newsCard(), '가족 소식') : '') + wg   /* 프로필 칸이 맨 위 — 반려동물 · 육아 · 어르신 화면과 같은 순서(2026-11-28) */ + LB(yc, '한 해 돌아보기');
   }
   /* 이번 달 지출(2026-11-27): 「나」 가계부의 반려동물 · 육아 · 의료·건강 지출 합계와 이번 달 지출 전체. 누르면 가계부 대시보드 */

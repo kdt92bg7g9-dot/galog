@@ -3060,5 +3060,19 @@
  "건강 수첩 기록": "Health notebook records",
  "</div><span class=\"sub\">「건강 수첩 기록」은 병원 · 접종 · 약을 한 번에 켜고 끕니다. 끈 종류는 이분께 보내지 않아 그분의 건강 수첩에도 나오지 않습니다. 이미 받은 기록은 그분 기기에 남습니다.</span>": "</div><span class=\"sub\">\"Health notebook records\" turns clinic, vaccination and medication on or off together. Types you switch off are not sent to this person, so they don't appear in their health notebook either. Records already received stay on their device.</span>",
  "<b style=\"font-size:15px;margin-top:6px\" data-ds-new=\"2026-11-29\">반려동물마다 · 보기</b><div style=\"display:flex;flex-wrap:wrap;gap:8px\">": "<b style=\"font-size:15px;margin-top:6px\" data-ds-new=\"2026-11-29\">Per pet · View</b><div style=\"display:flex;flex-wrap:wrap;gap:8px\">",
- "</div><span class=\"sub\">끈 아이는 프로필과 기록을 이분께 보내지 않습니다.</span>": "</div><span class=\"sub\">A pet you switch off: its profile and records are not sent to this person.</span>"
+ "</div><span class=\"sub\">끈 아이는 프로필과 기록을 이분께 보내지 않습니다.</span>": "</div><span class=\"sub\">A pet you switch off: its profile and records are not sent to this person.</span>",
+ "계획 할 일 ": "Plan tasks ",
+ "<b>계획": "<b>Plans",
+ "다음 · ": "Next · ",
+ "할 일을 모두 마쳤습니다": "All tasks are done",
+ "할 일을 더해 보시길 바랍니다": "Add a task to get started",
+ "여행 · 이사 같은 큰일을 정리": "Organize big events like a trip or a move",
+ "할 일 없음": "No tasks",
+ " · 예산 ": " · Budget ",
+ "<span class=\"more\">할 일 ": "<span class=\"more\">All ",
+ "개 모두 보기 ›</span>": " tasks ›</span>",
+ "<span class=\"sub\" style=\"text-align:center\">아직 계획이 없습니다. 준비할 일이 많은 큰일을 할 일 · 목표일 · 예산으로 정리합니다.</span>": "<span class=\"sub\" style=\"text-align:center\">No plans yet. Organize a big event with tasks, a target date, and a budget.</span>",
+ "<button type=\"button\" class=\"gl-pnew\" data-newplan=\"1\"><i aria-hidden=\"true\">+</i>새 계획</button></div>": "<button type=\"button\" class=\"gl-pnew\" data-newplan=\"1\"><i aria-hidden=\"true\">+</i>New plan</button></div>",
+ "<button type=\"button\" class=\"gl-frow gl-prow\" data-glw=\"plan\" data-fold-label=\"계획\" data-ds-new=\"2026-11-29\" aria-expanded=\"": "<button type=\"button\" class=\"gl-frow gl-prow\" data-glw=\"plan\" data-fold-label=\"Plans\" data-ds-new=\"2026-11-29\" aria-expanded=\"",
+ "까지": " due"
 }
