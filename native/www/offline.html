@@ -1,6 +1,14 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>가록</title>
 <style>html,body{margin:0;height:100%;background:#F3EEE3;color:#1A1A1D;font-family:-apple-system,"Apple SD Gothic Neo",sans-serif}
-main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;box-sizing:border-box;text-align:center}
+main[hidden]{display:none}main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;box-sizing:border-box;text-align:center}
 b{font-size:20px}p{margin:0;font-size:15px;line-height:1.6;color:#3B3B3F}button{margin-top:8px;min-height:48px;padding:0 28px;border-radius:999px;border:0;background:#1A1A1D;color:#F3EEE3;font-size:16px;font-weight:700}</style></head>
-<body><main><b>인터넷에 연결되어 있지 않습니다</b><p>연결되면 바로 이어서 쓸 수 있습니다.<br>와이파이나 모바일 데이터를 확인하시길 바랍니다.</p><button type="button" onclick="location.replace('https://galog.kr/kr/ledger/')">다시 시도</button></main>
-<script>addEventListener('online',function(){location.replace('https://galog.kr/kr/ledger/')})</script></body></html>
+<body><main id="m" hidden><b>인터넷에 연결되어 있지 않습니다</b><p>연결되면 바로 이어서 쓸 수 있습니다.<br>와이파이나 모바일 데이터를 확인하시길 바랍니다.</p><button type="button" onclick="go()">다시 시도</button></main>
+<script>
+/* 연결이 살아 있는데 이 화면으로 온 경우(주소가 잠깐 안 열림 · 없는 주소)에는 안내를 띄우지 않고 가록 첫 화면을 다시 엽니다 — 1분에 두 번까지만(되풀이 방지) */
+var HOME='https://galog.kr/kr/home/';
+function go(){location.replace(HOME)}
+(function(){var n=0,t=0;try{var o=JSON.parse(sessionStorage.getItem('off.retry')||'{}');if(Date.now()-(o.t||0)<60000){n=o.n||0;t=o.t}else t=Date.now()}catch(e){t=Date.now()}
+  if(navigator.onLine!==false&&n<2){try{sessionStorage.setItem('off.retry',JSON.stringify({n:n+1,t:t}))}catch(e){}return setTimeout(go,n?1500:300)}
+  document.getElementById('m').hidden=false})();
+addEventListener('online',go);
+</script></body></html>

@@ -1,3 +1,9 @@
+## v3.54.76 (2026-11-29, 대표 「aos 문제가 많아 — 인터넷 연결 안 된다는 메시지 자주 · 로그인도 안 돼」)
+- 원인: 화면 코드가 '/login.html?next=' · '/ledger/' · '/account.html' 처럼 /kr 없는 주소로 옮기는 곳이 많고(배포본에서 90여 곳), 그 주소는 서버의 404 화면이 받아 /kr/… 로 보내 왔음. 안드로이드 앱(Capacitor BridgeWebViewClient.onReceivedHttpError)은 첫 화면 주소가 404 면 errorPath(offline.html 「인터넷에 연결되어 있지 않습니다」)로 바꿔 버림 — 아이폰 · 웹은 그대로 넘어가서 안드로이드에서만 생김. 로그인 화면으로 가는 길('/login.html?next=')이 바로 이 경우.
+- 고침(서버 쪽 — 앱을 다시 만들지 않아도 적용): scripts/rename-services.js ⑤ — /kr 아래 모든 화면과 옛 주소(ledger · pet · baby · senior · semteo · asset · business · envelope · project)에 같은 길잡이 화면을 실제 파일로 둠(69장, 200 응답). 모의 실행으로 69장 모두 실제 화면에 닿는 것 확인. root-404: /care/center/ 가 /care/pet/center/ 로 잘못 가던 것 고침.
+- 다음 앱 빌드용: native/www/offline.html — 연결이 살아 있으면 안내 대신 첫 화면을 다시 엶(1분에 두 번까지), 「다시 시도」 주소 /kr/ledger/ → /kr/home/.
+- 말로 기록(안드로이드): 코드(GalogSpeechPlugin · RECORD_AUDIO · MainActivity 등록)는 2026-11-27 부터 들어 있음 — 기기에 깔린 빌드가 그 전 것인지는 확인 못 함.
+
 ## v3.54.75 (2026-11-29, 대표 화면 지적 「돌아가기 누르면 산책으로 안 돌아가고 저기 뜨는데 반려동물이 가려져」)
 - 원인: 띠의 「돌아가기」 주소가 /pet/ 이라 다이어리 고르기(datasmith-care-pick.js)가 가로채 「누구를 돌보시나요?」 창을 띄웠고, 띠가 그 창보다 위에 떠 「반려동물」 칸을 가림.
 - 고침: 「돌아가기」 = /pet/?walk=go(외부 활동은 ?act=go) + data-care-direct — pet/js/app.js 가 진행 중인 산책 · 외부 활동 화면을 바로 엶(종료는 누르지 않음, 주소 표시는 지움). 고르기 창(#ds-cp)이 떠 있는 동안 띠는 숨김.

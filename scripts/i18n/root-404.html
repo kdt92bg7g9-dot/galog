@@ -14,7 +14,7 @@
   /* 서비스 주소 이름 바꿈(2026-11-19): /pet → /care/pet , /semteo → /ledger(2026-11-20 저장소 폴더도 ledger) — 옛 주소로 오면 새 주소로 보냅니다(scripts/rename-services.js 와 짝) */
   var REN = { pet: 'care/pet', semteo: 'home', ledger: 'home', baby: 'care/baby', senior: 'care/senior' };   /* 2026-11-28: 살림(오늘) 주소 /ledger → /home */   /* 2026-11-20: 돌봄 아래 반려동물 · 육아 */
   NAMES = NAMES.concat(['care', 'ledger', 'home']);
-  function ren(x) { return x.replace(/^\/(pet|semteo|ledger|baby|senior)(?=\/|$)/, function (m0, n) { return '/' + REN[n]; }).replace(/^\/care\/(?!pet(\/|$)|baby(\/|$)|senior(\/|$)|index\.html$|$)/, '/care/pet/'); }
+  function ren(x) { return x.replace(/^\/(pet|semteo|ledger|baby|senior)(?=\/|$)/, function (m0, n) { return '/' + REN[n]; }).replace(/^\/care\/(?!pet(\/|$)|baby(\/|$)|senior(\/|$)|center(\/|$)|index\.html$|$)/, '/care/pet/'); }
   var p = location.pathname, q = location.search || '', h = location.hash || '', m;
   function go(u) { location.replace(u + q + h); }
   /* 닫은 옛 화면(2026-11-20 대표 지시): 옛 가계부 · 계획서 · 매출·손익 · 경조사(/asset · /project · /business · /envelope) → 장부.

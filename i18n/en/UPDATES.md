@@ -1,3 +1,7 @@
+## v3.54.76 — Android app connection notice fix (2026-11-29)
+
+- Fixed an issue in the Android app where a connection notice appeared while online, or the login screen did not open.
+
 ## v3.54.75 — "Back" now goes straight to the walk (2026-11-29)
 
 - Tapping "Back" on the "Walk in progress" bar now opens the walk in progress directly, without the chooser window.

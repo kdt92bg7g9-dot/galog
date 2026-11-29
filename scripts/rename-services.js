@@ -75,4 +75,13 @@ const r404 = fs.readFileSync(path.join(SITE, '404.html'), 'utf8');
 const ok404 = Object.keys(MAP).every(k => r404.indexOf(k + ": '" + MAP[k] + "'") >= 0 || r404.indexOf(k + ':"' + MAP[k] + '"') >= 0);
 console.log('[rename] 링크 · 파일 주소 ' + links + '곳 · 주소 읽는 코드 ' + reads + '곳 · 머리 코드 ' + shims + '장(머리 없는 화면 ' + noHead.length + '장) · 옛 주소에서 보내는 화면 ' + stubs.length + '장 · 옛 주소 남은 파일 ' + left + '개 · 맨 위 404 ' + (ok404 ? '준비됨' : '준비 안 됨'));
 if (noHead.length) console.log('  머리 없는 화면: ' + noHead.slice(0, 12).join(', '));
+/* ⑤ 없는 주소로 떨어지지 않게(2026-11-29 — 안드로이드 앱): 화면 코드는 '/login.html' · '/ledger/' · '/account.html' 처럼 /kr 없는 주소로도 옮기는데,
+   지금까지는 서버의 「없는 주소(404)」 화면이 받아 /kr/… 로 보냈습니다. 안드로이드 앱(Capacitor)은 첫 화면 주소가 404 로 오면 그 화면을 보여 주지 않고
+   「인터넷에 연결되어 있지 않습니다」 화면으로 바꿔 버립니다(아이폰 · 웹은 그대로 넘어감). 그래서 그 주소들에 같은 길잡이 화면을 실제 파일로 둡니다(정상 응답). */
+let guides = 0;
+const putGuide = rel => { const f = path.join(SITE, rel); if (fs.existsSync(f)) return; fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, r404); guides++; };
+for (const f of walk(path.join(SITE, 'kr'))) { if (!/\.html?$/i.test(f)) continue; const rel = path.relative(path.join(SITE, 'kr'), f).split(path.sep).join('/'); if (rel === '404.html') continue; putGuide(rel); }
+for (const n of Object.keys(MAP).concat(['semteo', 'asset', 'business', 'envelope', 'project'])) { putGuide(n + '/index.html'); putGuide('kr/' + n + '/index.html'); }
+console.log('[rename] /kr 없는 주소 길잡이 ' + guides + '장');
+if (!guides) process.exit(1);
 if (left || !ok404) process.exit(1);

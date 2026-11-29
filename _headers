@@ -292,6 +292,9 @@
 /datasmith-theme.js
   Cache-Control: public, max-age=31536000, immutable
 
+/datasmith-toastmark.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /datasmith-tokens.css
   Cache-Control: public, max-age=31536000, immutable
 
@@ -521,6 +524,9 @@
   Cache-Control: public, max-age=31536000, immutable
 
 /pet/js/crossrec.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/pet/js/dups.js
   Cache-Control: public, max-age=31536000, immutable
 
 /pet/js/groom.js
