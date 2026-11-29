@@ -74,7 +74,7 @@
   function failTx(l) {
     var s = st();
     if (/denied|not authori|permission/i.test(s.err || '')) return l ? '캘린더 권한이 없어 넣지 못했습니다' : '캘린더 권한이 없어 휴대폰 캘린더에 넣지 못했습니다';
-    if (s.stg === 'cal') return l ? '「가록」 캘린더를 만들지 못했습니다' : '휴대폰에 「가록」 캘린더를 만들지 못했습니다';
+    if (s.stg === 'cal') return l ? '사용할 캘린더를 찾지 못했습니다' : '휴대폰에서 사용할 캘린더를 찾지 못했습니다';
     if (s.stg === 'ev') return l ? '일정을 넣지 못했습니다' : '휴대폰 캘린더에 일정을 넣지 못했습니다';
     return l ? '넣지 못했습니다' : '휴대폰 캘린더에 넣지 못했습니다';
   }
