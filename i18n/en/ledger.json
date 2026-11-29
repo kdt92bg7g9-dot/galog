@@ -2981,5 +2981,18 @@
  "명에게 가림": " hidden",
  "<div class=\"card\"><span class=\"sub\">이 가족 공간에 올라온 일정 · 계획이 아직 없습니다.</span></div>": "<div class=\"card\"><span class=\"sub\">No events or plans in this family space yet.</span></div>",
  "</div><span class=\"sub\">이 가족 공간에 올린 일정입니다. 끄면 이분 화면에는 다른 사람이 올린 일정이 나오지 않습니다.</span>": "</div><span class=\"sub\">Events shared to this family space. With this off, this person won't see events that others shared.</span>",
- "<span class=\"grip\"></span><div class=\"sh-h\"><b>가계부 만들기</b>": "<span class=\"grip\"></span><div class=\"sh-h\"><b>Create ledger</b>"
+ "<span class=\"grip\"></span><div class=\"sh-h\"><b>가계부 만들기</b>": "<span class=\"grip\"></span><div class=\"sh-h\"><b>Create ledger</b>",
+ " · 모두": " · Everyone",
+ "고른 사람만 보기": "Only selected people can see",
+ "꺼짐 · 모두 보임": "Off · Visible to everyone",
+ "<b style=\"font-size:15px;margin-top:6px\">볼 수 있는 사람</b><div style=\"display:flex;flex-direction:column;gap:8px\">": "<b style=\"font-size:15px;margin-top:6px\">Who can see it</b><div style=\"display:flex;flex-direction:column;gap:8px\">",
+ "안 보임": "Hidden",
+ "<span class=\"sub\">아직 다른 구성원이 없습니다. 지금 켜 두면 나중에 들어오는 분에게도 보이지 않습니다.</span>": "<span class=\"sub\">There are no other members yet. If you turn this on now, people who join later won't see it either.</span>",
+ "<span class=\"sub\">나중에 초대받아 들어오는 분에게는 보이지 않습니다. 보여 드리려면 여기서 켜 주시길 바랍니다.</span>": "<span class=\"sub\">People who are invited later won't see this. Turn them on here to show it to them.</span>",
+ "<span class=\"sub\">안 보이는 분의 화면에는 이 기록과 댓글이 나오지 않고, 합계에도 들어가지 않습니다. 기록을 남긴 사람과 가계부를 만든 사람에게는 늘 보입니다.</span>": "<span class=\"sub\">People who can't see it won't get this entry or its comments, and it won't count in their totals. The person who added it and the ledger's creator always see it.</span>",
+ "명에게만 보이게 했습니다": " selected member(s) can see this now",
+ "나와 가계부를 만든 사람에게만 보이게 했습니다": "Now visible only to you and the ledger's creator",
+ "<button type=\"button\" class=\"gl-st\" data-godash=\"1\" data-fold-label=\"가계부\" aria-label=\"가계부 열기\" style=\"--c:": "<button type=\"button\" class=\"gl-st\" data-godash=\"1\" data-fold-label=\"Ledger\" aria-label=\"Open ledger\" style=\"--c:",
+ "</span><b>가계부 <span aria-hidden=\"true\">›</span></b><small>이번 달 지출 · 열기</small></button>": "</span><b>Ledger <span aria-hidden=\"true\">›</span></b><small>This month's spending · Open</small></button>",
+ " · 고른 사람만": " · Selected only"
 }

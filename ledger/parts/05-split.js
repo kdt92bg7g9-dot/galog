@@ -272,7 +272,9 @@
         + '<span class="acts"><button type="button" class="pri" ' + t0.attrs + '>바로 하기</button>' + (todo.length > 1 ? '<button type="button" class="sec" data-glw="todo" aria-expanded="' + (S.glOpen === 'todo') + '">' + (S.glOpen === 'todo' ? '접기' : '모두 보기 ' + todo.length) + '</button>' : '') + '</span></div>'
       : '<div class="gl-hero calm" data-no-fold="1"><span class="k">해야 할 일</span><b class="t">' + esc(FW ? FW.name + ' · 오늘 챙길 일이 없습니다' : '오늘 · 내일 챙길 일이 없습니다') + '</b><small>달력에서 날짜를 눌러 일정을 더할 수 있습니다</small></div>';
     var stat = function (k) { var w = byK[k], on = S.glOpen === k; return '<button type="button" class="gl-st' + (on ? ' on' : '') + '" data-glw="' + k + '" data-fold-label="' + w[7] + '" aria-expanded="' + on + '" style="--c:' + w[3] + '"><span class="v">' + esc(w[4]) + '</span><b>' + w[1] + '</b><small>' + esc(w[5]) + '</small></button>'; };
-    var stats = '<div class="gl-stats" data-no-fold="1">' + stat('health') + stat('cost') + stat('up') + '</div>' + panelOf(['todo', 'health', 'cost', 'up']);
+    /* 가계부로 한 번에(2026-11-29 대표 「어르신들이 한 번 더 누르고 들어가는 걸 못 찾으심 — 직관적으로」): 가운데 칸 이름을 「가계부」로, 누르면 펼치지 않고 바로 가계부를 엶(예전: 「지출」 칸 → 펼침 → 「가계부 열기」) */
+    var ledStat = function () { var w = byK.cost; return '<button type="button" class="gl-st" data-godash="1" data-fold-label="가계부" aria-label="가계부 열기" style="--c:' + w[3] + '"><span class="v">' + esc(w[4]) + '</span><b>가계부 <span aria-hidden="true">›</span></b><small>이번 달 지출 · 열기</small></button>'; };
+    var stats = '<div class="gl-stats" data-no-fold="1">' + stat('health') + ledStat() + stat('up') + '</div>' + panelOf(['todo', 'health', 'cost', 'up']);
     var wk0 = new Date(TODAY + 'T00:00:00'); wk0.setDate(wk0.getDate() - wk0.getDay());
     var evs = EVG(), days = []; for (var di = 0; di < 7; di++) { var dd = new Date(wk0); dd.setDate(wk0.getDate() + di); days.push(dk(dd)); }
     var WD = ['일', '월', '화', '수', '목', '금', '토'];

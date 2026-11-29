@@ -29,24 +29,38 @@ drop policy if exists ds_space_share_sel on public.ds_space_share;
 create policy ds_space_share_sel on public.ds_space_share for select to authenticated
   using (owner_id = auth.uid() or (public.biz_can(profile_id, '*', 'view') and not (kind = 'event' and public._biz_cal_off(profile_id))));
 
--- ---------- 기록 하나하나 (2026-11-29 대표 「특정 내역들 안에도 권한 설정」) ----------
--- 가족 가계부 기록마다 「이 사람에게는 보이지 않게」. 기록 표(biz_entries)는 바꾸지 않고 옆 표에 (기록, 사람) 줄만 둠.
--- 정하는 사람: 그 기록을 남긴 사람 · 가계부를 만든 사람. 두 사람에게는 늘 보임. 가린 사람에게는 서버가 그 기록을 내주지 않음(보기 · 수정 · 삭제 모두).
-create table if not exists public.biz_entry_hide (
-  entry_id uuid not null references public.biz_entries(id) on delete cascade,
-  user_id  uuid not null references auth.users(id) on delete cascade,
-  set_by   uuid,
-  created_at timestamptz not null default now(),
-  primary key (entry_id, user_id)
+-- ---------- 기록 하나하나 (2026-11-29 대표 「특정 내역들 안에도 권한 설정」 · 「아버지를 초대할 건데 이 내역은 아버지께는 안 보이고 어머니만」) ----------
+-- 가족 가계부 기록마다 「고른 사람만 보기」. 기록 표(biz_entries)는 바꾸지 않고 옆 표에 (기록 → 볼 수 있는 사람들) 한 줄만 둠.
+-- 줄이 있으면 그 기록은 고른 사람 + 기록을 남긴 사람 + 가계부를 만든 사람에게만 보임 → 나중에 초대받아 들어오는 사람에게도 보이지 않음.
+-- 정하는 사람: 그 기록을 남긴 사람 · 가계부를 만든 사람. 가려진 사람에게는 서버가 그 기록(보기 · 수정 · 삭제)과 그 기록의 댓글을 내주지 않음.
+create table if not exists public.biz_entry_vis (
+  entry_id uuid primary key references public.biz_entries(id) on delete cascade,
+  users    uuid[] not null default '{}',
+  created_by uuid,
+  updated_at timestamptz not null default now()
 );
-create index if not exists biz_entry_hide_user_idx on public.biz_entry_hide(user_id);
-alter table public.biz_entry_hide enable row level security;   -- 정책 없음: 직접 읽고 쓰지 못함(아래 함수로만)
-revoke all on public.biz_entry_hide from public, anon, authenticated;
+alter table public.biz_entry_vis enable row level security;   -- 정책 없음: 직접 읽고 쓰지 못함(아래 함수로만)
+revoke all on public.biz_entry_vis from public, anon, authenticated;
 
+create or replace function public._biz_entry_hidden_u(p_entry uuid, p_user uuid) returns boolean
+language sql stable security definer set search_path to 'public' as $function$
+  select exists (select 1 from public.biz_entry_vis v join public.biz_entries e on e.id = v.entry_id
+                  where v.entry_id = p_entry and not (p_user = any(v.users))
+                    and p_user is distinct from e.created_by and p_user is distinct from public.biz_owner_of(e.profile_id))
+$function$;
 create or replace function public._biz_entry_hidden(p_entry uuid) returns boolean
 language sql stable security definer set search_path to 'public' as $function$
-  select exists (select 1 from public.biz_entry_hide h where h.entry_id = p_entry and h.user_id = auth.uid())
+  select public._biz_entry_hidden_u(p_entry, auth.uid())
 $function$;
+-- 댓글(ds_rec_notes scope 'biz')은 기록 번호를 글자로 들고 있음
+create or replace function public._biz_rec_hidden(p_record text, p_user uuid) returns boolean
+language sql stable security definer set search_path to 'public' as $function$
+  select exists (select 1 from public.biz_entry_vis v join public.biz_entries e on e.id = v.entry_id
+                  where v.entry_id::text = p_record and not (p_user = any(v.users))
+                    and p_user is distinct from e.created_by and p_user is distinct from public.biz_owner_of(e.profile_id))
+$function$;
+revoke all on function public._biz_entry_hidden_u(uuid, uuid) from public, anon, authenticated;
+revoke all on function public._biz_rec_hidden(text, uuid) from public, anon, authenticated;
 revoke all on function public._biz_entry_hidden(uuid) from public, anon;
 grant execute on function public._biz_entry_hidden(uuid) to authenticated;
 
@@ -62,23 +76,24 @@ drop policy if exists biz_entries_del on public.biz_entries;
 create policy biz_entries_del on public.biz_entries for delete to authenticated
   using (public.biz_can(profile_id, 'entry', 'delete') and not public._biz_entry_hidden(id));
 
--- 이 기록을 가린 사람 목록 + 고를 수 있는 구성원(남긴 사람 · 만든 사람만 부름)
-create or replace function public.biz_entry_hide_get(p_entry uuid) returns jsonb
+-- 이 기록의 지금 설정 + 고를 수 있는 구성원(남긴 사람 · 만든 사람만 부름)
+create or replace function public.biz_entry_vis_get(p_entry uuid) returns jsonb
 language plpgsql stable security definer set search_path to 'public' as $function$
-declare me uuid := auth.uid(); e record; own uuid;
+declare me uuid := auth.uid(); e record; own uuid; us uuid[]; has boolean;
 begin
   if me is null then raise exception 'not_authenticated'; end if;
   select id, profile_id, created_by into e from public.biz_entries where id = p_entry;
   if e.id is null then raise exception 'NOT_FOUND'; end if;
   own := public.biz_owner_of(e.profile_id);
   if me <> own and me is distinct from e.created_by then raise exception 'NOT_ALLOWED'; end if;
-  return jsonb_build_object(
-    'hidden', coalesce((select jsonb_agg(h.user_id) from public.biz_entry_hide h where h.entry_id = p_entry), '[]'::jsonb),
+  select users into us from public.biz_entry_vis where entry_id = p_entry; has := found;
+  return jsonb_build_object('on', has, 'users', coalesce(to_jsonb(us), '[]'::jsonb),
     'people', coalesce((select jsonb_agg(jsonb_build_object('id', m.user_id, 'name', coalesce(nullif(m.display_name, ''), '구성원')) order by m.created_at)
-      from public.biz_members m where m.profile_id = e.profile_id and m.user_id is not null and m.user_id <> own and m.user_id is distinct from e.created_by and m.user_id <> me), '[]'::jsonb));
+      from public.biz_members m where m.profile_id = e.profile_id and m.user_id <> own and m.user_id is distinct from e.created_by and m.user_id <> me), '[]'::jsonb));
 end $function$;
 
-create or replace function public.biz_entry_hide_set(p_entry uuid, p_users uuid[]) returns jsonb
+-- p_on = false 면 설정 줄을 지움(모두에게 보임). true 면 고른 사람만(빈 목록이면 남긴 사람 · 만든 사람만)
+create or replace function public.biz_entry_vis_set(p_entry uuid, p_on boolean, p_users uuid[]) returns jsonb
 language plpgsql security definer set search_path to 'public' as $function$
 declare me uuid := auth.uid(); e record; own uuid; ok uuid[];
 begin
@@ -88,27 +103,55 @@ begin
   own := public.biz_owner_of(e.profile_id);
   if me <> own and me is distinct from e.created_by then raise exception 'NOT_ALLOWED'; end if;
   if me <> own and not public.biz_can(e.profile_id, 'entry', 'view') then raise exception 'NOT_ALLOWED'; end if;
+  if not coalesce(p_on, false) then delete from public.biz_entry_vis where entry_id = p_entry; return jsonb_build_object('on', false, 'users', '[]'::jsonb); end if;
   select coalesce(array_agg(distinct m.user_id), '{}') into ok from public.biz_members m
-   where m.profile_id = e.profile_id and m.user_id = any(coalesce(p_users, '{}')) and m.user_id <> own and m.user_id is distinct from e.created_by and m.user_id <> me;
-  delete from public.biz_entry_hide where entry_id = p_entry and not (user_id = any(ok));
-  insert into public.biz_entry_hide (entry_id, user_id, set_by) select p_entry, u, me from unnest(ok) u on conflict do nothing;
-  return to_jsonb(ok);
+   where m.profile_id = e.profile_id and m.user_id = any(coalesce(p_users, '{}'));
+  insert into public.biz_entry_vis (entry_id, users, created_by, updated_at) values (p_entry, ok, me, now())
+  on conflict (entry_id) do update set users = excluded.users, created_by = excluded.created_by, updated_at = now();
+  return jsonb_build_object('on', true, 'users', to_jsonb(ok));
 end $function$;
 
--- 내가 가려 둔 기록 번호(목록에 자물쇠 표시용) — 내가 남겼거나 내가 만든 가계부의 것만
-create or replace function public.biz_entry_hide_mine(p_profile uuid) returns jsonb
+-- 「고른 사람만 보기」가 켜진 기록 번호(목록 표시용) — 내가 남겼거나 내가 만든 가계부의 것만
+create or replace function public.biz_entry_vis_mine(p_profile uuid) returns jsonb
 language sql stable security definer set search_path to 'public' as $function$
-  select coalesce(jsonb_object_agg(x.entry_id::text, x.n), '{}'::jsonb) from (
-    select h.entry_id, count(*) n from public.biz_entry_hide h join public.biz_entries e on e.id = h.entry_id
-     where e.profile_id = p_profile and (e.created_by = auth.uid() or public.biz_owner_of(e.profile_id) = auth.uid()) group by h.entry_id) x
+  select coalesce(jsonb_object_agg(v.entry_id::text, cardinality(v.users)), '{}'::jsonb)
+    from public.biz_entry_vis v join public.biz_entries e on e.id = v.entry_id
+   where e.profile_id = p_profile and (e.created_by = auth.uid() or public.biz_owner_of(e.profile_id) = auth.uid())
 $function$;
 
-revoke all on function public.biz_entry_hide_get(uuid) from public, anon;
-revoke all on function public.biz_entry_hide_set(uuid, uuid[]) from public, anon;
-revoke all on function public.biz_entry_hide_mine(uuid) from public, anon;
-grant execute on function public.biz_entry_hide_get(uuid) to authenticated;
-grant execute on function public.biz_entry_hide_set(uuid, uuid[]) to authenticated;
-grant execute on function public.biz_entry_hide_mine(uuid) to authenticated;
+revoke all on function public.biz_entry_vis_get(uuid) from public, anon;
+revoke all on function public.biz_entry_vis_set(uuid, boolean, uuid[]) from public, anon;
+revoke all on function public.biz_entry_vis_mine(uuid) from public, anon;
+grant execute on function public.biz_entry_vis_get(uuid) to authenticated;
+grant execute on function public.biz_entry_vis_set(uuid, boolean, uuid[]) to authenticated;
+grant execute on function public.biz_entry_vis_mine(uuid) to authenticated;
+
+-- 가려진 기록의 댓글도 내주지 않음: 댓글 함수 세 개(보기 · 건수 · 쓰기)에 조건 한 줄씩 더함.
+-- 지금 서버에 있는 함수 글을 그대로 읽어 그 자리만 바꿈(자리를 못 찾으면 멈추고 전체가 되돌아감).
+do $do$
+declare d text; n text;
+begin
+  select pg_get_functiondef(p.oid) into d from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'ds_note_list';
+  if position('_biz_rec_hidden' in d) = 0 then
+    n := replace(d, $a$where n.scope = p_scope and n.record_id = p_record$a$, $b$where n.scope = p_scope and n.record_id = p_record and not (p_scope = 'biz' and public._biz_rec_hidden(n.record_id, auth.uid()))$b$);
+    if n = d then raise exception '1271: ds_note_list 에서 바꿀 자리를 찾지 못했습니다'; end if; execute n;
+  end if;
+  select pg_get_functiondef(p.oid) into d from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'ds_note_counts';
+  if position('_biz_rec_hidden' in d) = 0 then
+    n := replace(d, $a$where n.scope = p_scope and n.owner_id is not distinct from p_owner$a$, $b$where n.scope = p_scope and not (p_scope = 'biz' and public._biz_rec_hidden(n.record_id, auth.uid())) and n.owner_id is not distinct from p_owner$b$);
+    if n = d then raise exception '1271: ds_note_counts 에서 바꿀 자리를 찾지 못했습니다'; end if; execute n;
+  end if;
+  -- 쓰기: 가려진 사람은 쓰지 못하고, 가려진 사람을 부르거나 그 사람에게 알림을 보내지 않음
+  select pg_get_functiondef(p.oid) into d from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'ds_note_add';
+  if position('_biz_rec_hidden' in d) = 0 then
+    n := replace(d, $a$if txt = '' or length(txt) > 500 then$a$, $b$if p_scope = 'biz' and public._biz_rec_hidden(p_record, me) then raise exception 'not_allowed'; end if; if txt = '' or length(txt) > 500 then$b$);
+    if n = d then raise exception '1271: ds_note_add(1) 에서 바꿀 자리를 찾지 못했습니다'; end if; d := n;
+    n := replace(d, $a$x where x.uid = m);$a$, $b$x where x.uid = m) and not (p_scope = 'biz' and public._biz_rec_hidden(p_record, m));$b$);
+    if n = d then raise exception '1271: ds_note_add(2) 에서 바꿀 자리를 찾지 못했습니다'; end if; d := n;
+    n := replace(d, $a$) z where u is not null and u <> me loop$a$, $b$) z where u is not null and u <> me and not (p_scope = 'biz' and public._biz_rec_hidden(p_record, u)) loop$b$);
+    if n = d then raise exception '1271: ds_note_add(3) 에서 바꿀 자리를 찾지 못했습니다'; end if; execute n;
+  end if;
+end $do$;
 
 commit;
 notify pgrst, 'reload schema';

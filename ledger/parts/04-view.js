@@ -433,34 +433,39 @@
       S.busy = false; S.fsel = {}; S.fselOn = false; render(); toast(made.length + '개를 물건으로 남겼습니다. 아래 「이 공간의 물건」에서 분류 · 내용연수를 수정할 수 있습니다');
     } catch (er) { S.busy = false; btn.disabled = false; toast('저장하지 못했습니다'); }
   }
-  /* 기록 하나하나 보는 사람(2026-11-29 대표 「특정 내역들 안에도 권한 설정」 — sql/1271 biz_entry_hide): 그 기록을 남긴 사람 · 가계부를 만든 사람이 정함.
-     가린 사람에게는 서버가 그 기록을 내주지 않음(합계에서도 빠져 보임). 남긴 사람 · 만든 사람에게는 늘 보임. 저장은 「저장」을 누를 때만 */
+  /* 기록 하나하나 보는 사람(2026-11-29 대표 「특정 내역들 안에도 권한 설정」 — sql/1271 biz_entry_vis): 그 기록을 남긴 사람 · 가계부를 만든 사람이 정함.
+     「고른 사람만 보기」를 켜면 고른 사람 + 남긴 사람 + 만든 사람에게만 서버가 내줌(나중에 들어오는 사람에게도 안 보임 — 2026-11-29 대표 「아버지를 초대할 건데 이 내역은 어머니만」). 저장은 「저장」을 누를 때만 */
   var ENTHIDE = false;   /* sql/1271 운영 실행 뒤 true */
+  try { if (localStorage.getItem('qa.enthide') === '1') ENTHIDE = true; } catch (eQ) {}   /* 자동 시험(가짜 서버)에서만 미리 켬 */
   function ehCan(e) { var prof = X.profiles.filter(function (q) { return q.id === X.pid; })[0] || {}; return S.sp === 'fam' && (prof.user_id === UID || e.created_by === UID); }
-  function ehLoad() { if (!ENTHIDE || !X.pid) return; sb.rpc('biz_entry_hide_mine', { p_profile: X.pid }).then(function (r) { X.ehide = (r && !r.error && r.data) || {}; }, function () { X.ehide = {}; }); }
+  function ehBtn(e) { return ENTHIDE && e && ehCan(e) ? '<button type="button" class="btn ghost" data-ehide="' + esc(e.id) + '" data-ds-new="2026-11-29">이 기록을 볼 수 있는 사람' + ((X.ehide || {})[e.id] != null ? ' · 고른 사람만' : ' · 모두') + '</button>' : ''; }
+  function ehLoad() { if (!ENTHIDE || !X.pid) return; sb.rpc('biz_entry_vis_mine', { p_profile: X.pid }).then(function (r) { X.ehide = (r && !r.error && r.data) || {}; }, function () { X.ehide = {}; }); }
   function sheetEntHide(id) {
     var e = X.biz.filter(function (x) { return x.id === id; })[0]; if (!e) return;
-    S.eh = { id: id, st: 'load', ppl: [], off: {} }; ehPaint();
-    var H = S.eh; sb.rpc('biz_entry_hide_get', { p_entry: id }).then(function (r) {
+    S.eh = { id: id, st: 'load', ppl: [], on: false, ok: {} }; ehPaint();
+    var H = S.eh; sb.rpc('biz_entry_vis_get', { p_entry: id }).then(function (r) {
       if (S.eh !== H) return; var d = r && !r.error && r.data; if (!d) { H.st = 'err'; return ehPaint(); }
-      H.ppl = d.people || []; (d.hidden || []).forEach(function (u) { H.off[u] = 1; }); H.st = 'ok'; ehPaint();
+      H.ppl = d.people || []; H.on = !!d.on; (d.users || []).forEach(function (u) { H.ok[u] = 1; }); H.st = 'ok'; ehPaint();
     }, function () { if (S.eh === H) { H.st = 'err'; ehPaint(); } });
   }
   function ehPaint() {
     var H = S.eh; if (!H) return; var e = X.biz.filter(function (x) { return x.id === H.id; })[0] || {};
+    var sw = function (k, t, sub, on) { return '<button type="button" class="opt' + (on ? ' on' : '') + '" data-ehk="' + esc(k) + '" role="switch" aria-checked="' + !!on + '" style="justify-content:space-between"><b>' + esc(t) + '</b><span class="sub">' + sub + '</span></button>'; };
     var body = H.st === 'load' ? '<span class="sub">불러오는 중입니다</span>' : H.st === 'err' ? '<span class="sub">불러오지 못했습니다. 잠시 뒤 다시 열어 주시길 바랍니다.</span>'
-      : !H.ppl.length ? '<span class="sub">가릴 수 있는 다른 구성원이 없습니다.</span>'
-      : '<div style="display:flex;flex-direction:column;gap:8px">' + H.ppl.map(function (m) { var on = !H.off[m.id]; return '<button type="button" class="opt' + (on ? ' on' : '') + '" data-ehk="' + esc(m.id) + '" role="switch" aria-checked="' + on + '" style="justify-content:space-between"><b>' + esc(m.name) + '</b><span class="sub">' + (on ? '보임' : '가림') + '</span></button>'; }).join('') + '</div>';
+      : sw('*', '고른 사람만 보기', H.on ? '켜짐' : '꺼짐 · 모두 보임', H.on)
+        + (H.on ? (H.ppl.length ? '<b style="font-size:15px;margin-top:6px">볼 수 있는 사람</b><div style="display:flex;flex-direction:column;gap:8px">' + H.ppl.map(function (m) { var on = !!H.ok[m.id]; return sw(m.id, m.name, on ? '보임' : '안 보임', on); }).join('') + '</div>' : '<span class="sub">아직 다른 구성원이 없습니다. 지금 켜 두면 나중에 들어오는 분에게도 보이지 않습니다.</span>')
+          + '<span class="sub">나중에 초대받아 들어오는 분에게는 보이지 않습니다. 보여 드리려면 여기서 켜 주시길 바랍니다.</span>' : '');
     openSheet('<span class="grip"></span><div class="sh-h"><b>이 기록을 볼 수 있는 사람</b>' + XB + '</div>'
       + '<span class="sub">' + esc((e.memo || '기록') + ' · ' + W(e.amount || 0)) + '</span>' + body
-      + '<span class="sub">가린 분의 화면에는 이 기록이 나오지 않고, 합계에도 들어가지 않습니다. 기록을 남긴 사람과 가계부를 만든 사람에게는 늘 보입니다.</span>'
-      + (H.st === 'ok' && H.ppl.length ? '<button type="button" class="btn" data-ehsave="1">저장</button>' : ''));
+      + '<span class="sub">안 보이는 분의 화면에는 이 기록과 댓글이 나오지 않고, 합계에도 들어가지 않습니다. 기록을 남긴 사람과 가계부를 만든 사람에게는 늘 보입니다.</span>'
+      + (H.st === 'ok' ? '<button type="button" class="btn" data-ehsave="1">저장</button>' : ''));
   }
+  function ehToggle(k) { var H = S.eh; if (!H || H.st !== 'ok') return; if (k === '*') H.on = !H.on; else H.ok[k] = H.ok[k] ? 0 : 1; ehPaint(); }
   async function ehSave(btn) {
     var H = S.eh; if (!H || S.busy) return; S.busy = true; btn.disabled = true;
-    try { var u = Object.keys(H.off).filter(function (k) { return H.off[k]; }); var r = await sb.rpc('biz_entry_hide_set', { p_entry: H.id, p_users: u }); if (r.error) throw r.error;
-      X.ehide = X.ehide || {}; if (u.length) X.ehide[H.id] = u.length; else delete X.ehide[H.id];
-      S.busy = false; closeSheet(); toast(u.length ? u.length + '명에게 보이지 않게 했습니다' : '모두에게 보이게 했습니다');
+    try { var u = H.ppl.map(function (m) { return m.id; }).filter(function (k) { return H.ok[k]; }); var r = await sb.rpc('biz_entry_vis_set', { p_entry: H.id, p_on: H.on, p_users: u }); if (r.error) throw r.error;
+      X.ehide = X.ehide || {}; if (H.on) X.ehide[H.id] = u.length; else delete X.ehide[H.id];
+      S.busy = false; closeSheet(); toast(H.on ? (u.length ? '고른 ' + u.length + '명에게만 보이게 했습니다' : '나와 가계부를 만든 사람에게만 보이게 했습니다') : '모두에게 보이게 했습니다');
     } catch (er) { S.busy = false; btn.disabled = false; toast(/NOT_ALLOWED/.test((er && er.message) || '') ? '기록을 남긴 사람과 가계부를 만든 사람만 정할 수 있습니다' : '저장하지 못했습니다'); }
   }
   function famForm(kind, e) {
@@ -474,7 +479,7 @@
       + (e && e.source_ref ? '<span class="sub">' + (e.created_by === UID ? '내 가계부에서 공유한 기록입니다. 내 가계부에서 수정하면 여기도 함께 바뀝니다.' : '다른 분의 가계부에서 공유된 기록입니다.') + '</span>' : '')
       + (e && e.source_ref && e.created_by === UID && /^book:/.test(e.source_ref) ? '<button type="button" class="btn ghost" data-moveone="' + esc(e.source_ref.slice(5)) + '" data-ds-new="2026-11-22">내 가계부에서 빼고 이 공간으로 이전</button>' : '')
       + famLoanBtn(e)
-      + (ENTHIDE && e && ehCan(e) ? '<button type="button" class="btn ghost" data-ehide="' + esc(e.id) + '" data-ds-new="2026-11-29">이 기록을 볼 수 있는 사람' + ((X.ehide || {})[e.id] ? ' · ' + X.ehide[e.id] + '명에게 가림' : '') + '</button>' : '')
+      + ehBtn(e)
       + '<button type="button" class="btn" data-famsave="' + kind + '">저장</button>'
       + (e && !e.source_ref ? mvBtn('biz:' + e.id) : '')
       + (e ? '<div class="shrow"><button type="button" class="shact del" data-famdel="1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg><span>' + (e.source_ref && e.created_by === UID ? '이 공간에서 공유 취소' : '삭제') + '</span></button></div>' : '')

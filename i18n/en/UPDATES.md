@@ -1,3 +1,7 @@
+## v3.54.57 — One tap from Home to the ledger (2026-11-29)
+
+- Tap the “Ledger” tile in the middle of the family Home to open the ledger right away — no second tap needed.
+
 ## v3.54.56 — Create a family ledger from Stats (2026-11-29)
 
 - If a family doesn't have a ledger yet, you can now create one right from its Stats screen.

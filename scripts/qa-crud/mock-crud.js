@@ -93,6 +93,9 @@ ds_link_invite_create:'tok-demo',ds_proj_members_list:{me:'owner',owner:'(예시
   Q.prototype.single=function(){this.one=true;return this};Q.prototype.maybeSingle=Q.prototype.single;
   Q.prototype.then=function(res,rej){var d,q=this;
     if(this.rpc&&this.n==='sync_account_changes'){var out={};(this.args&&this.args.ops||[]).forEach(function(o){var k=o.collection+'/'+o.id,old=entries[k];entries[k]={revision:(old?old.revision:0)+1,value:o.deleted?null:o.value,deleted:!!o.deleted};out[k]=entries[k];window.__OPS.push(o)});d={entries:out,conflicts:[]}}
+    else if(this.rpc&&this.n==='biz_entry_vis_get'){d={on:!!(window.__VIS||{})[this.args.p_entry],users:((window.__VIS||{})[this.args.p_entry]||[]),people:[{id:'u-mom',name:'(예시) 어머니'},{id:'u-dad',name:'(예시) 아버지'}]}}
+    else if(this.rpc&&this.n==='biz_entry_vis_set'){window.__VIS=window.__VIS||{};if(this.args.p_on)window.__VIS[this.args.p_entry]=this.args.p_users;else delete window.__VIS[this.args.p_entry];(window.__VISCALL=window.__VISCALL||[]).push(this.args);d={on:!!this.args.p_on,users:this.args.p_users}}
+    else if(this.rpc&&this.n==='biz_entry_vis_mine'){d={}}
     else if(this.rpc&&this.n==='biz_member_set_perms'){(window.__PERMS=window.__PERMS||[]).push(this.args);d=null}
     else if(this.rpc){d=RPC[this.n];if(typeof d==='function'){try{d=d(this.args||{})}catch(x){return Promise.resolve({data:null,error:{message:String(x&&x.message||x)}}).then(res,rej)}}if(d===undefined)d=null}
     else if(this.del){var keep=[],gone=[];(T[this.t]||[]).forEach(function(r){(hit(q,r)?gone:keep).push(r)});T[this.t]=keep;d=gone;window.__OPS.push({t:this.t,del:gone.length})}
