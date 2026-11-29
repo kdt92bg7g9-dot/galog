@@ -248,7 +248,7 @@
     openSheet('<span class="grip"></span><div class="sh-h"><b>일정</b>' + XB + '</div>'
       + '<div class="card" style="gap:6px"><b style="font-size:17px;overflow-wrap:anywhere">' + esc(c.title || '(제목 없음)') + '</b><span class="sub">' + esc(c.day || '') + (wd ? ' ' + wd : '') + ' · ' + esc(c.at_time || '종일') + '</span>'
       + more.map(function (x) { return '<span style="font-size:14.5px;line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap">' + esc(String(x)) + '</span>'; }).join('') + '</div>'
-      + '<div class="fld"><span style="font-size:14.5px;font-weight:700">어느 공간의 일정입니까?</span>' + spPick('data-calsp', calSpaceId(c)) + '<span class="sub">누르면 바로 그 공간으로 옮깁니다. 가계부를 만든 가족 · 모임 · 사업 공간이면 함께 쓰는 사람에게도 보입니다.</span></div>'
+      + '<div class="fld"><span style="font-size:14.5px;font-weight:700">어느 공간의 일정입니까?</span>' + spPick('data-calsp', calSpaces(c)) + '<span class="sub">여러 곳을 고를 수 있습니다. 누르면 바로 바뀌고, 가계부를 만든 가족 공간이면 함께 쓰는 사람에게도 보입니다.</span></div>'
       + '<button type="button" class="btn" data-calday="' + esc(c.day || '') + '">캘린더에서 이 날 보기</button>' + DEL('cal'));
   }
   /* 공간별 한 달 예산 — 내 계정의 가계부 저장소에 한 줄(book/spbudget:공간)로 둡니다. 나만 보는 값이며 가족 · 사업 구성원에게 공유되지 않습니다 */
@@ -274,7 +274,7 @@
     openSheet('<span class="grip"></span><div class="sh-h"><b>일정 추가</b>' + XB + '</div>'
       + F('fTitle', '무슨 일정입니까?', '<input id="fTitle" type="text" maxlength="80" autocomplete="off" placeholder="예: 치과 예약">')
       + '<div class="grid2">' + F('fDate', '날짜', '<input id="fDate" type="date" value="' + esc(C.sel) + '">') + F('fTime', '시각 (선택)', '<input id="fTime" type="time">') + '</div>'
-      + '<div class="fld"><span style="font-size:14.5px;font-weight:700">어느 공간의 일정입니까?</span>' + spPick('data-newcalsp', S.sp !== 'all' && S.spid ? S.spid : (firstSp('me') || {}).id) + '</div><input type="hidden" id="fCalSp" value="' + esc(S.sp !== 'all' && S.spid ? S.spid : (firstSp('me') || {}).id || '') + '">'
+      + '<div class="fld"><span style="font-size:14.5px;font-weight:700">어느 공간의 일정입니까?</span>' + spPick('data-newcalsp', S.sp !== 'all' && S.spid ? S.spid : (firstSp('me') || {}).id) + (spaces().length > 2 ? '<span class="sub">여러 곳을 고르면 고른 공간 모두에 보입니다.</span>' : '') + '</div><input type="hidden" id="fCalSp" value="' + esc(S.sp !== 'all' && S.spid ? S.spid : (firstSp('me') || {}).id || '') + '">'
       + '<button type="button" class="btn" data-upd="cal">추가</button>');
   }
   /* ---------- 공간에 사람 「추가하기」(2026-11-20 대표 지시, sql/1235) ----------

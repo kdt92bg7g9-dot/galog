@@ -315,8 +315,11 @@
     if (b.hasAttribute('data-lkos')) return lkOs(b.getAttribute('data-lkos'));
     if (b.hasAttribute('data-lkset')) { var lv = b.getAttribute('data-v'); return lockSet(b.getAttribute('data-lkset'), /^\d+$/.test(lv) ? +lv : lv); }
     if (b.hasAttribute('data-vcal')) return viewCal(b.getAttribute('data-vcal'));
-    if (b.hasAttribute('data-calsp')) { var cid = S.edit, sid = b.getAttribute('data-calsp'); b.disabled = true; calMove(cid, sid).then(function () { var cc = X.cal.filter(function (x) { return x.id === cid; })[0]; if (cc && C.on) C.on[calSpace(cc)] = true; closeSheet(); toast(spName(sid) + ' 공간의 일정으로 옮겼습니다'); render(); }).catch(function () { b.disabled = false; toast('옮기지 못했습니다. 잠시 뒤 다시 시도해 주시길 바랍니다'); }); return; }
-    if (b.hasAttribute('data-newcalsp')) { $('fCalSp').value = b.getAttribute('data-newcalsp'); [].forEach.call(b.parentNode.children, function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); return; }
+    if (b.hasAttribute('data-calsp')) {   /* 누를 때마다 그 공간을 넣고 뺌(하나는 남김) — 창은 닫지 않음 */
+      var cid = S.edit, sid = b.getAttribute('data-calsp'), cc0 = X.cal.filter(function (x) { return x.id === cid; })[0]; if (!cc0) return;
+      var cur = calSpaces(cc0).slice(), ix = cur.indexOf(sid), add = ix < 0; if (add) cur.push(sid); else { if (cur.length < 2) return toast('한 곳은 골라 두어야 합니다'); cur.splice(ix, 1); }
+      b.disabled = true; calSet(cid, cur).then(function () { if (C.on) C.on[calSpace(cc0)] = true; render(); if (S.edit === cid && !$('sheetWrap').hidden) viewCal(cid); toast(add ? spName(sid) + ' 공간에도 보입니다' : spName(sid) + ' 공간에서 뺐습니다'); }).catch(function () { b.disabled = false; toast('바꾸지 못했습니다. 잠시 뒤 다시 시도해 주시길 바랍니다'); }); return; }
+    if (b.hasAttribute('data-newcalsp')) { var f0 = $('fCalSp'), L0 = String(f0.value || '').split(',').filter(Boolean), s0 = b.getAttribute('data-newcalsp'), i0 = L0.indexOf(s0); if (i0 < 0) L0.push(s0); else { if (L0.length < 2) return toast('한 곳은 골라 두어야 합니다'); L0.splice(i0, 1); } f0.value = L0.join(','); [].forEach.call(b.parentNode.children, function (x) { var on = L0.indexOf(x.getAttribute('data-newcalsp')) >= 0; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); return; }
     if (b.hasAttribute('data-spbud-save')) return saveSpBudget(b.getAttribute('data-spbud-save'), b);
     if (b.hasAttribute('data-spbud')) return sheetSpBudget(b.getAttribute('data-spbud'));
     if (b.hasAttribute('data-calday')) { var cd = b.getAttribute('data-calday'); closeSheet(); if (okDate(cd)) { C.sel = cd; C.y = +cd.slice(0, 4); C.m = +cd.slice(5, 7) - 1; } C.on = { me: true, fam: true, store: true }; return go('cal'); }

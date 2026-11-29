@@ -1,3 +1,8 @@
+## v3.54.66 — One event in several family spaces (2026-11-29)
+
+- When adding an event you can now pick more than one space. The same event appears in every space you pick.
+- For an existing event, tap spaces in the event window to add or remove them.
+
 ## v3.54.65 — Hiding or deleting a pet profile is easier to find (2026-11-29)
 
 - Pick a pet in the family area on Home and tap "Edit" to see "Hide from my screen" and "Delete profile" right away.

@@ -165,9 +165,37 @@
   /* 일정의 공간(2026-11-20 대표 「이런 일정도 옮길 수 있게 — 가족 · 나」): 내 계정 동기화 칸 prefs/ledger-calspace 에 {일정 번호: 공간 번호}. 없으면 「나」. 서버 표 · SQL 바꿈 없음 */
   function calSpaceId(c) { var sp = spById((X.calsp || {})[c.id]); if (sp) return sp.id; var f = firstSp('me'); return f ? f.id : 'me'; }
   function calSpace(c) { var sp = spById(calSpaceId(c)); return sp ? sp.kind : 'me'; }
-  function spPick(attr, cur) { return '<div class="chips" role="group" aria-label="공간" style="flex-wrap:wrap;overflow:visible">' + spaces().map(function (x) { var on = x.id === cur; return '<button type="button" ' + attr + '="' + esc(x.id) + '"' + (on ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + esc((SP[x.kind] && SP[x.kind].name !== x.name ? SP[x.kind].name + ' · ' : '') + x.name) + '</button>'; }).join('') + '</div>'; }
-  async function calMove(id, sid) { var m = Object.assign({}, X.calsp || {}); if (sid === (firstSp('me') || {}).id) delete m[id]; else m[id] = sid; await syncOp('prefs', 'ledger-calspace', { map: m }); X.calsp = m;
-    var c = X.cal.filter(function (x) { return x.id === id; })[0]; await spShare('event', id, sid, c ? { t: c.title || '', d: c.day, at: c.at_time || null } : null); }
+  function spPick(attr, cur) { return '<div class="chips" role="group" aria-label="공간" style="flex-wrap:wrap;overflow:visible">' + spaces().map(function (x) { var on = Array.isArray(cur) ? cur.indexOf(x.id) >= 0 : x.id === cur; return '<button type="button" ' + attr + '="' + esc(x.id) + '"' + (on ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + esc((SP[x.kind] && SP[x.kind].name !== x.name ? SP[x.kind].name + ' · ' : '') + x.name) + '</button>'; }).join('') + '</div>'; }
+  /* 일정 하나를 여러 공간에(2026-11-29 대표 「하나 입력했는데 여러 군데 다 보여지게」): prefs/ledger-calspace 에 more {일정 번호: [공간 번호…]}(두 곳 이상일 때만).
+     map 은 예전 그대로 「나」가 아닌 첫 공간 하나(예전 화면 · 다른 기기와 맞음). 가계부가 있는 공간마다 사본 한 줄(ds_space_share)을 올려 그 공간 사람에게 보임 */
+  function calSpaces(c) { var L = ((X.calmore || {})[c.id] || []).filter(function (id) { return !!spById(id); }); return L.length > 1 ? L : [calSpaceId(c)]; }
+  function evInSp(e, kind, id) {   /* 그 일정이 이 공간(형태 kind · 번호 id) 것인지 — 여러 공간에 올린 일정은 어느 하나라도 맞으면 */
+    var L = e.spids || [e.spid || (firstSp(e.sp || 'me') || {}).id];
+    return L.some(function (sid) { var sp = spById(sid); return id ? sid === id : (sp ? sp.kind === kind : (e.sp || 'me') === kind); });
+  }
+  async function calSet(id, sids) {
+    var meId = (firstSp('me') || {}).id; sids = (sids || []).filter(function (x, i, a) { return !!spById(x) && a.indexOf(x) === i; }); if (!sids.length) sids = [meId];
+    var m = Object.assign({}, X.calsp || {}), mo = Object.assign({}, X.calmore || {}), prim = sids.filter(function (x) { return x !== meId; })[0];
+    if (prim) m[id] = prim; else delete m[id];
+    if (sids.length > 1) mo[id] = sids; else delete mo[id];
+    await syncOp('prefs', 'ledger-calspace', { map: m, more: mo }); X.calsp = m; X.calmore = mo;
+    var c = X.cal.filter(function (x) { return x.id === id; })[0]; await spShareMany('event', id, sids, c ? { t: c.title || '', d: c.day, at: c.at_time || null } : null);
+  }
+  async function calMove(id, sid) { return calSet(id, [sid]); }
+  async function spShareMany(kind, ref, sids, data) {
+    if (!X.spshOk) return;
+    var pids = []; (sids || []).forEach(function (sid) { var p = ledOf(spById(sid)); if (p && pids.indexOf(p) < 0) pids.push(p); });
+    try {
+      var q = sb.from('ds_space_share').delete().eq('owner_id', UID).eq('kind', kind).eq('ref_id', String(ref));
+      if (pids.length) q = q.not('profile_id', 'in', '(' + pids.join(',') + ')');
+      await q;
+      X.spsh = X.spsh.filter(function (r) { return !(r.owner_id === UID && r.kind === kind && r.ref_id === String(ref) && pids.indexOf(r.profile_id) < 0); });
+      for (var i = 0; data && i < pids.length; i++) {
+        var r = await sb.from('ds_space_share').upsert({ profile_id: pids[i], owner_id: UID, kind: kind, ref_id: String(ref), data: data, updated_at: new Date().toISOString() }, { onConflict: 'profile_id,owner_id,kind,ref_id' }).select().single();
+        if (r.error) throw r.error; X.spsh = X.spsh.filter(function (x) { return x.id !== r.data.id; }); X.spsh.push(r.data);
+      }
+    } catch (e) { toast('이 공간 사람에게 보이게 하지 못했습니다. 잠시 뒤 다시 골라 주시길 바랍니다'); }
+  }
   /* 공간 사람과 함께 보기(sql/1222 ds_space_share, 2026-11-20 대표 「ㅇㅋㅇㅋ」): 가계부가 있는 공간으로 옮기면 사본 한 줄, 다른 곳으로 옮기면 지움. 표가 없으면 조용히 넘어감 */
   async function spShare(kind, ref, sid, data) {
     if (!X.spshOk) return;
@@ -210,7 +238,7 @@
     var ev = [];
     var ym0 = monthStart(YM, 1); for (var mi = 0; mi < 14; mi++) { var dd0 = new Date(+ym0.slice(0, 4), +ym0.slice(5, 7) - 1 + mi, 1), last = new Date(dd0.getFullYear(), dd0.getMonth() + 1, 0).getDate(), ymx = dk(dd0).slice(0, 7);
       X.assets.forEach(function (a) { var bd = Math.round(+a.billingDay || 0); if (!isFixed(a) || !held(a) || bd < 1 || bd > 31) return; if (typeof a.purchaseDate === 'string' && a.purchaseDate.slice(0, 7) > ymx) return; var amt1 = fixedMonth(a, dd0.getFullYear(), dd0.getMonth() + 1); ev.push({ d: ymx + '-' + pad(Math.min(bd, last)), sp: 'me', t: (a.name || '고정비') + ' 결제', when: amt1 ? W(amt1) : '금액 미입력', k: a.category === 'loan' ? '대출' : '고정비', fx: a.id }); }); }
-    X.cal.forEach(function (c) { if (c.kind === 'event' || c.kind === 'memo') ev.push({ d: c.day, sp: calSpace(c), spid: calSpaceId(c), t: c.title || '(제목 없음)', when: c.at_time || '종일', k: '일정', cal: c.id }); });
+    X.cal.forEach(function (c) { if (c.kind === 'event' || c.kind === 'memo') ev.push({ d: c.day, sp: calSpace(c), spid: calSpaceId(c), spids: calSpaces(c), t: c.title || '(제목 없음)', when: c.at_time || '종일', k: '일정', cal: c.id }); });
     X.env.forEach(function (r) { if (!r.event_date || r.event_date < monthStart(YM, 2)) return; var g = gType(r); ev.push({ d: r.event_date, sp: 'me', t: r.person + ' · ' + eKindName(r), when: (DIRN[g] || DIRN['경조사'])[r.direction === 'in' ? 0 : 1] + ' ' + W(r.amount), k: '주고받은 돈', give: 1, gid: r.id }); });
     (function () { var seen = {}; X.env.forEach(function (r) { var g = gType(r); if (r._sh || !(X.lplan || {})[r.id] || LOANG.indexOf(g) < 0) return; var key = g + '|' + r.person; if (seen[key]) return; seen[key] = 1; var P = lpPerson(g, r.person); if (!P) return;
       P.inst.forEach(function (i) { if (i.st === 'done') return; ev.push({ d: i.d < TODAY ? TODAY : i.d, sp: 'me', t: r.person + ' · ' + (g === '빌린 돈' ? '갚을 날' : '받을 날') + ' ' + i.k + '/' + i.n + '회' + (i.d < TODAY ? ' (지남)' : ''), when: W(i.amt), k: '주고받은 돈', give: 1, gid: i.rid }); }); }); })();

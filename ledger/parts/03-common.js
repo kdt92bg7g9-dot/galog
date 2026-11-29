@@ -112,7 +112,7 @@
   var UPD = [30, 60, 90, 180, 365];
   function upDays() { var n = 30; try { n = +localStorage.getItem('ds.sem.updays') || 30; } catch (e) {} return UPD.indexOf(n) >= 0 ? n : 30; }
   function upcoming(filter) {
-    var nd = upDays(), fid = filter && filter === S.sp && S.spid ? S.spid : null, f0 = filter ? firstSp(filter) : null, all = events().filter(function (e) { return e.d >= TODAY && dayDiff(e.d) <= nd && (!filter || (e.sp === filter && (!fid || (e.spid || (f0 && f0.id)) === fid))); }).sort(function (a, b) { return a.d < b.d ? -1 : 1; }), xs = all.slice(0, nd > 30 ? 10 : 6);
+    var nd = upDays(), fid = filter && filter === S.sp && S.spid ? S.spid : null, f0 = filter ? firstSp(filter) : null, all = events().filter(function (e) { return e.d >= TODAY && dayDiff(e.d) <= nd && (!filter || (e.spids ? evInSp(e, filter, fid) : (e.sp === filter && (!fid || (e.spid || (f0 && f0.id)) === fid)))); }).sort(function (a, b) { return a.d < b.d ? -1 : 1; }), xs = all.slice(0, nd > 30 ? 10 : 6);
     return '<div class="card"><div class="row"><b class="mid" style="font-size:15px">다가오는 일</b>' + calHead() + '</div>'
       + '<div class="chips upd" role="group" aria-label="볼 기간">' + UPD.map(function (n) { return '<button type="button" data-upd-days="' + n + '"' + (n === nd ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + n + '일</button>'; }).join('') + '</div>'
       + (xs.length ? xs.map(function (u) { var dd = dayDiff(u.d), tag = dd === 0 ? '오늘' : 'D-' + dd;

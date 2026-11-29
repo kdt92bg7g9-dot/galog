@@ -181,7 +181,7 @@
     var GSP = HSP ? (HSP.kind === 'me' ? { k: 'me', name: '나' } : { k: 'fam', id: HSP.id, name: HSP.name || '가족' }) : S.sp === 'me' ? { k: 'me', name: '나' } : (S.sp === 'fam' && curSpace() && !curSpace().all) ? { k: 'fam', id: curSpace().id, name: curSpace().name || '가족' } : null;
     var MEO = !!(HSP && HSP.kind === 'me' && spaces().some(function (x) { return x.kind === 'fam' && !x.all; }));   /* 「나」를 골랐고 가족 공간이 있으면 가족 줄 · 이야기는 그 가족 칸 아래로(없으면 만들기 입구로 둠) */
     var FWL = GSP && GSP.k === 'fam' ? famWho(GSP.id) : null;
-    var EVG = function () { var L = events(); return !GSP ? L : L.filter(function (e) { return GSP.k === 'me' ? (!e.sp || e.sp === 'me') : e.spid === GSP.id; }); };
+    var EVG = function () { var L = events(); return !GSP ? L : L.filter(function (e) { return e.spids ? evInSp(e, GSP.k, GSP.k === 'me' ? null : GSP.id) : GSP.k === 'me' ? (!e.sp || e.sp === 'me') : e.spid === GSP.id; }); };
     var cr = {}; try { cr = JSON.parse(localStorage.getItem('ds.cross.v1') || '{}') || {}; } catch (e) {}
     var sum = function (svc, k) { var m = cr[svc] || {}, t = 0, any = false; Object.keys(m).forEach(function (id) { var d = ((m[id] || {}).days || {})[TODAY]; if (d && d[k] != null) { t += +d[k] || 0; any = true; } }); return any ? t : null; };
     var spent = X.book.filter(function (r) { return r.date === TODAY && r.kind !== 'income'; }).reduce(function (a, r) { return a + (+r.amount || 0); }, 0);

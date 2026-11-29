@@ -3041,5 +3041,12 @@
  "종류 접기": "Hide types",
  "종류마다 고르기 ›": "Choose by type ›",
  "<span class=\"sub\">참여한 뒤에도 가족 수정의 「권한」에서 바꿀 수 있습니다.</span>": "<span class=\"sub\">You can change this later under \"Permissions\" in Edit family.</span>",
- "」의 가계부만 함께 씁니다. 내 개인 가계부(「나」)는 초대받은 분께 보이지 않습니다.</span>": "\" only shares this family's ledger. Your personal ledger (\"Me\") is not visible to the people you invite.</span>"
+ "」의 가계부만 함께 씁니다. 내 개인 가계부(「나」)는 초대받은 분께 보이지 않습니다.</span>": "\" only shares this family's ledger. Your personal ledger (\"Me\") is not visible to the people you invite.</span>",
+ "이 공간 사람에게 보이게 하지 못했습니다. 잠시 뒤 다시 골라 주시길 바랍니다": "Couldn't make this visible to the people in that space. Please pick it again in a moment",
+ "<span class=\"sub\">여러 곳을 고를 수 있습니다. 누르면 바로 바뀌고, 가계부를 만든 가족 공간이면 함께 쓰는 사람에게도 보입니다.</span></div>": "<span class=\"sub\">You can pick more than one. Changes apply as you tap, and in a family space with a ledger the people you share with can see it too.</span></div>",
+ "<span class=\"sub\">여러 곳을 고르면 고른 공간 모두에 보입니다.</span>": "<span class=\"sub\">Pick several to show it in every space you choose.</span>",
+ "한 곳은 골라 두어야 합니다": "Keep at least one space selected",
+ " 공간에도 보입니다": " now shows it too",
+ " 공간에서 뺐습니다": ": removed from this space",
+ "바꾸지 못했습니다. 잠시 뒤 다시 시도해 주시길 바랍니다": "Couldn't change it. Please try again in a moment"
 }
