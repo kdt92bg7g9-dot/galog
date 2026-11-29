@@ -52,15 +52,19 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
   if (window.__DS_FAB__) return; window.__DS_FAB__ = true;
   function installBarPlus(onClick) {
     var nav = document.querySelector('#ds-tabs, nav#tabs, #mobileNav, #app .tabs, .tabs');
-    if (!nav || nav.querySelector('[data-ds-global-plus]')) return;
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'ds-global-plus';
-    b.setAttribute('data-ds-global-plus', '1'); b.setAttribute('aria-label', '기록하기'); b.title = '기록하기';
-    b.innerHTML = '<span aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>';
-    b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); onClick(); });
+    if (!nav) return;
+    var b = nav.querySelector('[data-ds-global-plus]');
+    if (!b) {
+      b = document.createElement('button'); b.type = 'button'; b.className = 'ds-global-plus';
+      b.setAttribute('data-ds-global-plus', '1'); b.setAttribute('aria-label', '기록하기'); b.title = '기록하기';
+      b.innerHTML = '<span aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>';
+      b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); onClick(); });
+    }
     var tabs = [].slice.call(nav.querySelectorAll('button,a'));
-    var rec = tabs.filter(function (x) { return x.getAttribute('data-tab') === 'manage' || /^(기록|records)$/i.test((x.textContent || '').trim()); })[0];
-    if (!rec) rec = tabs.filter(function (x) { return /^(입력|input)$/i.test((x.textContent || '').trim()); })[0];
-    if (rec && rec.parentNode === nav) nav.insertBefore(b, rec.nextSibling); else nav.appendChild(b);
+    var rec = tabs.filter(function (x) { return x !== b && (x.getAttribute('data-tab') === 'manage' || /^(기록|records)$/i.test((x.textContent || '').trim())); })[0];
+    if (!rec) rec = tabs.filter(function (x) { return x !== b && /^(입력|input)$/i.test((x.textContent || '').trim()); })[0];
+    if (rec && rec.parentNode === nav && rec.nextSibling !== b) nav.insertBefore(b, rec.nextSibling);
+    else if (!b.parentNode) nav.appendChild(b);
     if (!document.getElementById('ds-global-plus-css')) {
       var st = document.createElement('style'); st.id = 'ds-global-plus-css';
       st.textContent = 'nav#tabs .ds-global-plus,#mobileNav .ds-global-plus,#ds-tabs .ds-global-plus,.tabs .ds-global-plus{all:unset;box-sizing:border-box;flex:0 0 58px;min-width:58px;min-height:48px;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}'
