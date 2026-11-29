@@ -251,6 +251,7 @@
     var v;
     if (SLIM && S.sp === 'store') { S.sp = 'me'; S.spid = 'me'; }   /* 사업 공간은 화면에서 뺌(가계부 정리) — 저장된 곳이 사업이면 「나」로 */
     budCheck();
+    if (X.loaded && (S.view === 'dash' || S.view === 'glance' || !S.view)) { clearTimeout(S.dupT); S.dupT = setTimeout(dupAsk, 2600); }   /* 중복으로 보이는 기록 묻기(하루 한 번) */
     var NOV = X.loaded && ledNoView(); if (NOV && (S.view === 'manage' || S.view === 'report')) S.view = 'dash';
     try { document.body.setAttribute('data-lview', S.view || ''); document.body.setAttribute('data-lnov', NOV ? '1' : ''); } catch (eV) {}   /* 지금 화면 이름 — 자동 시험(qa-oneline)이 읽음 */
     if (!X.loaded) v = '<div class="card" style="padding:20px">' + (window.DS_LOADER ? DS_LOADER.lines(3) : '<span class="sub">불러오는 중입니다</span>') + '</div><div class="card" style="padding:20px">' + (window.DS_LOADER ? DS_LOADER.lines(3) : '<span class="sub">불러오는 중입니다</span>') + '</div>';

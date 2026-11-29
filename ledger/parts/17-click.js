@@ -291,6 +291,8 @@
     if (b.hasAttribute('data-fxhgo')) return fxHintGo(b.getAttribute('data-fxhgo'));
     if (b.hasAttribute('data-fxhno')) { var fi0 = {}; try { fi0 = JSON.parse(localStorage.getItem(fxHintIgnKey()) || '{}') || {}; } catch (e) {} fi0[b.getAttribute('data-fxhno')] = 1; try { localStorage.setItem(fxHintIgnKey(), JSON.stringify(fi0)); } catch (e) {} render(); return toast('다시 묻지 않습니다'); }
     if (b.hasAttribute('data-dupdel')) return dupDel(b);
+    if (b.hasAttribute('data-dupsone')) return dupOne(b);
+    if (b.hasAttribute('data-dupskeep')) return dupKeep(b.getAttribute('data-dupskeep'));
     if (b.hasAttribute('data-dupign')) { var ig = dupIgn(); ig[b.getAttribute('data-dupign')] = 1; try { localStorage.setItem(dupIgnKey(), JSON.stringify(ig)); } catch (e) {} render(); return toast('다시 묻지 않습니다'); }
     if (b.hasAttribute('data-untrash')) return untrash(b);
     if (b.hasAttribute('data-trashclr')) { if (b.getAttribute('data-armed') !== '1') { b.setAttribute('data-armed', '1'); b.textContent = '한 번 더 누르면 비웁니다 · 되살릴 수 없습니다'; return; } trashSave([]); closeSheet(); render(); return toast('휴지통을 비웠습니다'); }

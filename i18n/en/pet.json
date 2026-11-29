@@ -7717,5 +7717,17 @@
  "건강 · 다이어리": "Health & care",
  "<button class=\"btn btn-line btn-sm\" style=\"margin-top:10px\" data-act=\"allergy-usever\" data-i=\"${i - 1}\">이 결과를 지금 기준으로</button>": "<button class=\"btn btn-line btn-sm\" style=\"margin-top:10px\" data-act=\"allergy-usever\" data-i=\"${i - 1}\">Use this result as current</button>",
  "한 번 더 누르면 바꿉니다": "Tap again to switch",
- " 결과를 지금 기준으로 바꿨습니다": " result is now the current one"
+ " 결과를 지금 기준으로 바꿨습니다": " result is now the current one",
+ "다른 보호자 기록": "Another caregiver's record",
+ "<div class=\"m-head\"><div><h3>중복으로 보이는 기록 ": "<div class=\"m-head\"><div><h3>Possible duplicates: ",
+ "건</h3><div class=\"s\">": "</h3><div class=\"s\">",
+ "</div></div><button class=\"icon-btn x\" data-act=\"close-modal\" aria-label=\"닫기\">✕</button></div><div class=\"m-body\" id=\"pduBox\">": "</div></div><button class=\"icon-btn x\" data-act=\"close-modal\" aria-label=\"Close\">✕</button></div><div class=\"m-body\" id=\"pduBox\">",
+ "<p class=\"tiny muted\" style=\"margin:0 0 10px\">같은 기록이 두 번 남은 것으로 보입니다. 하나만 남길지, 그대로 둘지 골라 주시길 바랍니다. 뺀 기록은 휴지통에서 30일 동안 복원할 수 있습니다.</p>": "<p class=\"tiny muted\" style=\"margin:0 0 10px\">This looks like the same record saved twice. Choose whether to keep only one or leave both. A removed record can be restored from the trash for 30 days.</p>",
+ "남김": "Keep",
+ "뺄 기록": "Remove",
+ "\">그대로 두기</button><button type=\"button\" class=\"btn btn-line btn-sm\" data-pdu=\"one\" data-k=\"": "\">Leave as is</button><button type=\"button\" class=\"btn btn-line btn-sm\" data-pdu=\"one\" data-k=\"",
+ "\">하나만 남기기</button></div></div>": "\">Keep only one</button></div></div>",
+ "그대로 두었습니다. 다시 묻지 않습니다": "Left as is. We won't ask again",
+ "한 번 더 누르면 하나만 남깁니다": "Tap again to keep only one",
+ "하나만 남겼습니다. 휴지통에서 되살릴 수 있습니다": "Kept only one. You can restore the other from the trash"
 }

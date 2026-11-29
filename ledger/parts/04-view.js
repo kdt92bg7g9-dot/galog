@@ -114,10 +114,10 @@
     /* 돌봄 중심 가계부(2026-11-28 대표 결정 — /datasmith-who.js): 대상별 지출을 맨 위에. 가계부를 아직 많이 쓰지 않는 회원은 고정비 · 최근 기록 · 계획(장보기)을 먼저,
        할부 · 자산은 아래로(기능은 그대로 — 보이는 순서만). 12월 16일부터 모두, 그 전에는 시험 계정만 */
     var WO = !!(window.DS_WHO && DS_WHO.open());
-    if (WO && !salimMark()) return whoCard() + upcoming('me') + fixedCard(fx, fxs)
+    if (WO && !salimMark()) return whoCard() + dupSameCard() + upcoming('me') + fixedCard(fx, fxs)
       + (recent.length ? '<div class="card" style="gap:4px"><b style="font-size:15px">최근 기록</b>' + recentChips() + recent.map(function (r) { return entryRow(r); }).join('') + '</div>' : '')
       + plansBlock('me') + '<div class="grid2">' + giveTile() + '</div>' + ipCard() + assetCard() + errNote(['book', 'proj']);
-    return (WO ? whoCard() : '') + upcoming('me')   /* 「곧 나갈 돈」(다가오는 일 — 고정비 D-day)을 위로 */
+    return (WO ? whoCard() : '') + dupSameCard() + upcoming('me')   /* 「곧 나갈 돈」(다가오는 일 — 고정비 D-day)을 위로 */
       + fixedCard(fx, fxs) + (WO ? '' : babyCard(by.baby || 0)) + ipCard() + assetCard()
       + (recent.length ? '<div class="card" style="gap:4px"><b style="font-size:15px">최근 기록</b>' + recentChips() + recent.map(function (r) { return entryRow(r); }).join('') + '</div>' : '')
       + plansBlock('me') + '<div class="grid2">' + giveTile() + '</div>' + errNote(['book', 'proj']);
@@ -170,7 +170,7 @@
     var who = function (uid) { if (uid === UID) return '나'; var m = mem.filter(function (x) { return x.uid === uid; })[0]; return m ? m.n : '구성원'; };
     var selOn = !!S.fselOn && !OFF.asset, recent = selOn ? recentSort(X.biz.filter(function (e) { var c = cats[e.category_id] || {}; return c.kind !== 'revenue'; }), 'entry_date', 40) : recentSort(X.biz, 'entry_date', 8);
     return '<div class="grid2"><button type="button" class="btn ghost" data-famshare="1" data-ds-new="2026-11-20">내 가계부에서 공유</button><button type="button" class="btn" data-famrec="expense" style="background:var(--s-fam);color:var(--u-on)">+ 이 공간 지출</button></div>'
-      + poolCard(sp) + moveAllCard() + dupCard()
+      + poolCard(sp) + moveAllCard() + dupCard() + dupSameCard()
       + '<div class="card" style="gap:4px"><div class="row"><b style="font-size:15px">최근 기록</b><span style="display:flex;gap:12px">' + (OFF.asset ? '' : '<button type="button" class="lnk" data-fsel="toggle" data-ds-new="2026-11-22">' + (selOn ? '선택 완료' : '자산으로 등록') + '</button>') + (selOn ? '' : '<button type="button" class="lnk" data-famrec="revenue">+ 수입</button>') + '</span></div>' + (selOn ? '<span class="sub">' + esc(sp.name) + '의 물건으로 넘길 지출을 여러 개 고를 수 있습니다. 기록은 그대로 두고 물건만 새로 남깁니다.</span>' : recentChips())
       + (recent.length ? recent.map(function (e) { var c = cats[e.category_id] || {}, inc = c.kind === 'revenue', sh = e.source_ref ? (e.created_by === UID ? '내 가계부에서 공유' : who(e.created_by) + ' 님 가계부에서 공유') : who(e.created_by) + ' 기록';
           if (selOn) { var dn = famThingDone(e), on0 = !!(S.fsel || {})[e.id];
@@ -668,6 +668,69 @@
     S.busy = true; btn.disabled = true;
     try { await syncOp('book', id, null, true); trashPut('book', r0, '중복 기록'); X.book = X.book.filter(function (r) { return r.id !== id; }); await shareFollow(id, null, true); S.busy = false; render(); toast('내 가계부에서 뺐습니다. 휴지통에서 되살릴 수 있습니다'); }
     catch (er) { S.busy = false; btn.disabled = false; toast((er && er.message && /[가-힣]/.test(er.message)) ? er.message : '제외하지 못했습니다'); }
+  }
+  /* 같은 가계부 안의 중복(2026-11-29 대표 「중복된 기록이 생기면 메시지를 띄워 하나만 남길지 · 그대로 둘지 선택」):
+     같은 날 · 같은 금액 · 같은 분류인 두 줄 — 적은 사람이 다르면 그것만으로, 같은 사람이면 메모까지 같을 때만 묻습니다(할부 · 공유해 올린 줄은 빼고).
+     창(sheetDup)은 하루에 한 번, 고르지 않고 닫으면 대시보드의 「중복으로 보이는 기록」 칸에 남습니다. 저절로 지우지 않고, 「하나만 남기기」는 두 번 눌러야 · 휴지통 30일 */
+  function dupSame() {
+    var ign = dupIgn(), from = monthStart(YM, 2), out = [], seen = {}, nm = function (v) { return String(v || '').replace(/\s+/g, '').toLowerCase(); };
+    var push = function (k, a, b) { var key = k + ':' + [a.id, b.id].sort().join('|'); if (ign[key] || seen[a.id] || seen[b.id]) return; seen[a.id] = seen[b.id] = 1; out.push({ k: k, key: key, a: a, b: b }); };
+    if (S.sp !== 'me' && X.pid) {
+      var L = X.biz.filter(function (e) { return e.entry_date && String(e.entry_date) >= from && +e.amount > 0 && !e.source_ref && !/\(할부/.test(e.memo || ''); }), g = {};
+      L.forEach(function (e) { var k = String(e.entry_date).slice(0, 10) + '|' + (+e.amount) + '|' + e.category_id; (g[k] = g[k] || []).push(e); });
+      Object.keys(g).forEach(function (k) { var a = g[k]; for (var i = 0; i < a.length; i++) for (var j = i + 1; j < a.length; j++) { if (a[i].created_by !== a[j].created_by || nm(a[i].memo) === nm(a[j].memo)) { var mineI = a[i].created_by === UID && a[j].created_by !== UID; push('biz', mineI ? a[j] : a[i], mineI ? a[i] : a[j]); } }   /* a = 남는 줄, b = 빼는 줄 — 한쪽만 내 기록이면 내 기록을 뺌(남의 기록은 삭제 권한이 있을 때만 서버가 허락) */ });
+    } else if (S.sp === 'me') {
+      var B = X.book.filter(function (r) { return r.date && r.date >= from && +r.amount > 0 && (r.kind === 'expense' || r.kind === 'income') && !/\(할부/.test(r.memo || ''); }), h = {};
+      B.forEach(function (r) { var k = r.date + '|' + (+r.amount) + '|' + r.kind + '|' + (r.category || ''); (h[k] = h[k] || []).push(r); });
+      Object.keys(h).forEach(function (k) { var a = h[k]; for (var i = 0; i < a.length; i++) for (var j = i + 1; j < a.length; j++) { if (nm(a[i].memo) === nm(a[j].memo)) push('book', a[i], a[j]); } });
+    }
+    return out;
+  }
+  function dupWho(uid) { if (!uid || uid === UID) return '내 기록'; var m = (X.bizMem || []).filter(function (x) { return x.user_id === uid; })[0]; return (m && m.display_name ? m.display_name : '구성원') + ' 님 기록'; }
+  function dupRowTx(p, r) {
+    if (p.k === 'biz') return '<span class="t"><b style="font-size:14.5px">' + esc(r.memo || (X.cats.filter(function (c) { return c.id === r.category_id; })[0] || {}).name || '기록') + ' · ' + W(+r.amount) + '</b><span class="sub">' + dLabel(String(r.entry_date).slice(0, 10)) + ' · ' + esc(dupWho(r.created_by)) + '</span></span>';
+    return '<span class="t"><b style="font-size:14.5px">' + esc(r.memo || CATN[r.category] || (r.kind === 'income' ? '수입' : '지출')) + ' · ' + W(+r.amount) + '</b><span class="sub">' + dLabel(r.date) + ' · ' + esc(CATN[r.category] || '') + '</span></span>';
+  }
+  function dupSameList(L) {
+    return L.slice(0, 6).map(function (p) {
+      return '<div class="li" style="gap:8px;flex-wrap:wrap;align-items:flex-start" data-dupsrow="' + esc(p.key) + '"><span style="flex:1 1 100%;display:flex;flex-direction:column;gap:6px"><span style="display:flex;gap:8px;align-items:center"><span class="tag" style="flex:none;background:var(--u-soft);color:var(--u-acc)">남김</span>' + dupRowTx(p, p.a) + '</span><span style="display:flex;gap:8px;align-items:center;opacity:.72"><span class="tag" style="flex:none;background:var(--u-bg);color:var(--u-mid)">뺄 기록</span>' + dupRowTx(p, p.b) + '</span></span>'
+        + '<span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;width:100%"><button type="button" class="pill" data-dupskeep="' + esc(p.key) + '">그대로 두기</button><button type="button" class="pill" data-dupsone="' + esc(p.key) + '">하나만 남기기</button></span></div>'; }).join('');
+  }
+  function dupSameCard() {
+    var L = dupSame(); if (!L.length) return '';
+    return '<div class="card" style="gap:8px" data-ds-new="2026-11-29" data-no-fold="1"><b style="font-size:15px">중복으로 보이는 기록 ' + L.length + '건</b><span class="sub">같은 날 · 같은 금액 · 같은 분류로 두 번 남은 기록입니다.</span><div class="list">' + dupSameList(L) + '</div></div>';
+  }
+  function dupAskKey() { return 'semteo.dupask.' + (UID || 'x'); }
+  function dupAsk() {
+    try {
+      if (!X.loaded || !UID || window.top !== window || ledNoView()) return;
+      var L = dupSame(); if (!L.length) return;
+      var sig = TODAY + '|' + (S.spid || S.sp); if (localStorage.getItem(dupAskKey()) === sig) return;
+      if (!$('sheetWrap').hidden || document.querySelector('.ds-help-intro,#ds-help-intro,.dsq[open],#fam-sh,#ds-load,#gr-pick,.dsv-ov,#ds-acsh,#t1-ov,.t1-ov')) return;
+      localStorage.setItem(dupAskKey(), sig); sheetDup();
+    } catch (e) {}
+  }
+  function sheetDup() {
+    var L = dupSame(); if (!L.length) { if ($('dupSheet')) closeSheet(); return; }
+    openSheet('<span class="grip"></span><div class="sh-h"><b>중복으로 보이는 기록 ' + L.length + '건</b>' + XB + '</div><span class="sub" id="dupSheet">같은 기록이 두 번 남은 것으로 보입니다. 하나만 남길지, 그대로 둘지 골라 주시길 바랍니다. 뺀 기록은 휴지통에서 30일 동안 복원할 수 있습니다.</span><div class="list">' + dupSameList(L) + '</div><button type="button" class="btn ghost" data-close="1">나중에 고르기</button>');
+  }
+  function dupAfter() { render(); if ($('dupSheet')) sheetDup(); }
+  function dupKeep(key) { var ig = dupIgn(); ig[key] = 1; try { localStorage.setItem(dupIgnKey(), JSON.stringify(ig)); } catch (e) {} dupAfter(); toast('그대로 두었습니다. 다시 묻지 않습니다'); }
+  async function dupOne(btn) {
+    var key = btn.getAttribute('data-dupsone'), p = dupSame().filter(function (x) { return x.key === key; })[0]; if (!p || S.busy) return;
+    if (btn.getAttribute('data-armed') !== '1') { btn.setAttribute('data-armed', '1'); btn.textContent = '한 번 더 누르면 하나만 남깁니다'; return; }
+    S.busy = true; btn.disabled = true;
+    try {
+      if (p.k === 'biz') {
+        var gone = p.b;
+        var r = await sb.from('biz_entries').delete().eq('id', gone.id).select('id'); if (r.error) throw r.error;
+        if (!r.data || !r.data.length) throw new Error('이 기록을 삭제할 권한이 없습니다. 기록한 분께 부탁하시길 바랍니다');
+        trashPut('biz', [gone], curSpace() ? curSpace().name : '', X.pid); X.biz = X.biz.filter(function (x) { return x.id !== gone.id; });
+      } else {
+        await syncOp('book', p.b.id, null, true); trashPut('book', [p.b], '중복 기록'); X.book = X.book.filter(function (x) { return x.id !== p.b.id; }); await shareFollow(p.b.id, null, true);
+      }
+      S.busy = false; dupAfter(); toast('하나만 남겼습니다. 휴지통에서 되살릴 수 있습니다');
+    } catch (er) { S.busy = false; btn.disabled = false; btn.removeAttribute('data-armed'); btn.textContent = '하나만 남기기'; toast((er && er.message && /[가-힣]/.test(er.message)) ? er.message : '빼지 못했습니다'); }
   }
   function moveAllCard() {
     var L = myShared(X.pid); if (!L.length || !X.pid) return '';

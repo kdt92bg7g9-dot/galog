@@ -3009,5 +3009,22 @@
  "가계부를": "ledger",
  "」 · 반려동물 기록도 함께 씁니다": "」 · Pet records are shared too",
  " · 반려동물 기록도 함께 씁니다": " · Pet records are shared too",
- " 함께 쓰려고 초대합니다. 아래 링크를 누르고 가입하거나 로그인하시면 바로 참여됩니다.": " together. Tap the link below and sign up or log in to join right away."
+ " 함께 쓰려고 초대합니다. 아래 링크를 누르고 가입하거나 로그인하시면 바로 참여됩니다.": " together. Tap the link below and sign up or log in to join right away.",
+ "내 기록": "My record",
+ " 님 기록": "'s record",
+ "\"><span style=\"flex:1 1 100%;display:flex;flex-direction:column;gap:6px\"><span style=\"display:flex;gap:8px;align-items:center\"><span class=\"tag\" style=\"flex:none;background:var(--u-soft);color:var(--u-acc)\">남김</span>": "\"><span style=\"flex:1 1 100%;display:flex;flex-direction:column;gap:6px\"><span style=\"display:flex;gap:8px;align-items:center\"><span class=\"tag\" style=\"flex:none;background:var(--u-soft);color:var(--u-acc)\">Keep</span>",
+ "</span><span style=\"display:flex;gap:8px;align-items:center;opacity:.72\"><span class=\"tag\" style=\"flex:none;background:var(--u-bg);color:var(--u-mid)\">뺄 기록</span>": "</span><span style=\"display:flex;gap:8px;align-items:center;opacity:.72\"><span class=\"tag\" style=\"flex:none;background:var(--u-bg);color:var(--u-mid)\">Remove</span>",
+ "\">그대로 두기</button><button type=\"button\" class=\"pill\" data-dupsone=\"": "\">Leave as is</button><button type=\"button\" class=\"pill\" data-dupsone=\"",
+ "\">하나만 남기기</button></span></div>": "\">Keep only one</button></span></div>",
+ "<div class=\"card\" style=\"gap:8px\" data-ds-new=\"2026-11-29\" data-no-fold=\"1\"><b style=\"font-size:15px\">중복으로 보이는 기록 ": "<div class=\"card\" style=\"gap:8px\" data-ds-new=\"2026-11-29\" data-no-fold=\"1\"><b style=\"font-size:15px\">Possible duplicates: ",
+ "건</b><span class=\"sub\">같은 날 · 같은 금액 · 같은 분류로 두 번 남은 기록입니다.</span><div class=\"list\">": "</b><span class=\"sub\">These were recorded twice with the same date, amount and category.</span><div class=\"list\">",
+ "<span class=\"grip\"></span><div class=\"sh-h\"><b>중복으로 보이는 기록 ": "<span class=\"grip\"></span><div class=\"sh-h\"><b>Possible duplicates: ",
+ "</div><span class=\"sub\" id=\"dupSheet\">같은 기록이 두 번 남은 것으로 보입니다. 하나만 남길지, 그대로 둘지 골라 주시길 바랍니다. 뺀 기록은 휴지통에서 30일 동안 복원할 수 있습니다.</span><div class=\"list\">": "</div><span class=\"sub\" id=\"dupSheet\">This looks like the same record saved twice. Choose whether to keep only one or leave both. A removed record can be restored from the trash for 30 days.</span><div class=\"list\">",
+ "</div><button type=\"button\" class=\"btn ghost\" data-close=\"1\">나중에 고르기</button>": "</div><button type=\"button\" class=\"btn ghost\" data-close=\"1\">Decide later</button>",
+ "그대로 두었습니다. 다시 묻지 않습니다": "Left as is. We won't ask again",
+ "한 번 더 누르면 하나만 남깁니다": "Tap again to keep only one",
+ "이 기록을 삭제할 권한이 없습니다. 기록한 분께 부탁하시길 바랍니다": "You don't have permission to delete this record. Please ask the person who recorded it",
+ "하나만 남겼습니다. 휴지통에서 되살릴 수 있습니다": "Kept only one. You can restore the other from the trash",
+ "하나만 남기기": "Keep only one",
+ "빼지 못했습니다": "Couldn't remove it"
 }

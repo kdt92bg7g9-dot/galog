@@ -1,3 +1,8 @@
+## v3.54.63 — We now ask about records that look duplicated (2026-11-29)
+
+- If the same record appears to be saved twice in the ledger or pet records, a window lets you know. You can choose "Keep only one" or "Leave as is".
+- Nothing is removed automatically, and a removed record can be restored from the trash for 30 days.
+
 ## v3.54.62 — Choose what to share when you invite (2026-11-29)
 
 - When you invite family members you can now choose to share pet records along with the ledger. If you do, they appear as soon as the person joins.

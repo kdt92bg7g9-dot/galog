@@ -711,6 +711,57 @@ def flow_home(pg):
     ok(S, '가로 넘침 없음', pg.evaluate("() => document.documentElement.scrollWidth <= innerWidth"))
 
 
+def pet_dups(pg):
+    """돌봄 · 중복으로 보이는 기록(2026-11-29): 다른 보호자가 10분 안에 남긴 같은 종류 기록 → 창 → 하나만 남기기(두 번 · 내 기록부터 · 휴지통) / 시각이 먼 기록은 묻지 않음"""
+    S = 'pet-중복'
+    pg.goto('https://galog.kr/pet/', wait_until='commit'); pg.wait_for_timeout(3500)
+    pg.evaluate("() => { startSession({ id: 'u-demo', email: 'demo@example.com' }); Object.keys(localStorage).filter(function (k) { return /^pet\\.dup/.test(k); }).forEach(function (k) { localStorage.removeItem(k); }); var n = Date.now(), iso = function (m) { return new Date(n - m * 60000).toISOString(); }; S.poops = [{ id: 'pp1', ts: iso(60) }, { id: 'pp2', ts: iso(56), _by: 'u-other' }, { id: 'pp3', ts: iso(300), _by: 'u-other' }]; S.route = 'home'; render(); }"); pg.wait_for_timeout(600)
+    r = pg.evaluate("() => PetDups.pairs().map(function (p) { return p.key + '>' + p.b.id; }).join(',')")
+    ok(S, '10분 안의 두 줄만 짝 · 빼는 쪽은 내 기록', r == 'poops:pp1|pp2>pp1', r)
+    pg.wait_for_timeout(3600)
+    r = pg.evaluate("() => ({ on: !!document.getElementById('pduBox') && document.getElementById('modal').classList.contains('on'), rows: document.querySelectorAll('[data-pdurow]').length, tx: (document.getElementById('pduBox') || {}).textContent || '' })")
+    ok(S, '창이 저절로 한 번 뜸: 내 기록 · 다른 보호자 기록', r['on'] and r['rows'] == 1 and '내 기록' in r['tx'] and '다른 보호자 기록' in r['tx'], str(r)[:260])
+    pg.screenshot(path='/tmp/petdups-1.png')
+    ok(S, '가로 넘침 없음', pg.evaluate("() => document.documentElement.scrollWidth <= innerWidth"))
+    pg.evaluate("() => document.querySelector('[data-pdu=one]').click()"); pg.wait_for_timeout(250)
+    ok(S, '한 번 누르면 아직 그대로', pg.evaluate("() => S.poops.length === 3"))
+    pg.evaluate("() => document.querySelector('[data-pdu=one]').click()"); pg.wait_for_timeout(900)
+    ok(S, '두 번 누르면 하나만 남음 · 휴지통 1건 · 창 닫힘', pg.evaluate("() => S.poops.length === 2 && !S.poops.some(function (x) { return x.id === 'pp1'; }) && PetTrash.count() >= 1 && !document.getElementById('modal').classList.contains('on')"))
+    pg.evaluate("() => { var n = Date.now(); S.poops.push({ id: 'pp4', ts: new Date(n - 57 * 60000).toISOString(), _by: 'u-third' }); render(); PetDups.open(); }"); pg.wait_for_timeout(500)
+    pg.evaluate("() => document.querySelector('[data-pdu=keep]').click()"); pg.wait_for_timeout(500)
+    ok(S, '그대로 두기: 기록은 그대로 · 다시 짝으로 잡지 않음', pg.evaluate("() => S.poops.length === 3 && PetDups.pairs().length === 0"))
+
+
+def dups(pg):
+    """중복으로 보이는 기록(2026-11-29): 가족 가계부에 같은 날 · 같은 금액 · 같은 분류가 두 번 → 창이 한 번 뜸 → 그대로 두기(다시 안 물음) / 하나만 남기기(두 번 눌러야 · 내 기록부터 뺌)"""
+    S = 'dups'
+    pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(1500)
+    pg.evaluate("() => { localStorage.setItem('qa.famled', 'own'); localStorage.setItem('qa.dup', '1'); }")
+    pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(4500); clean(pg)
+    pg.evaluate("() => { var b = document.querySelector('[data-sp=fam]'); b && b.click(); }"); pg.wait_for_timeout(1800)
+    pg.evaluate("() => { var b = document.querySelector('[data-godash]'); b && b.click(); }"); pg.wait_for_timeout(4200)
+    r = pg.evaluate("() => ({ sheet: !!document.getElementById('dupSheet') && !document.getElementById('sheetWrap').hidden, rows: document.querySelectorAll('#sheet [data-dupsrow]').length, tx: (document.getElementById('sheet') || {}).textContent || '' })")
+    ok(S, '창이 뜸: 중복으로 보이는 기록 1건 · 누구 기록인지', r['sheet'] and r['rows'] == 1 and '내 기록' in r['tx'] and '님 기록' in r['tx'], str(r)[:300])
+    pg.screenshot(path='/tmp/dups-1.png')
+    ok(S, '가로 넘침 없음', pg.evaluate("() => document.documentElement.scrollWidth <= innerWidth"))
+    pg.evaluate("() => document.querySelector('#sheet [data-dupsone]').click()"); pg.wait_for_timeout(300)
+    ok(S, '한 번 누르면 아직 빼지 않음', pg.evaluate("() => /한 번 더/.test(document.querySelector('#sheet [data-dupsone]').textContent)"))
+    pg.evaluate("() => document.querySelector('#sheet [data-dupsone]').click()"); pg.wait_for_timeout(1600)
+    r = pg.evaluate("() => ({ open: !document.getElementById('sheetWrap').hidden && !!document.getElementById('dupSheet'), keys: [].map.call(document.querySelectorAll('[data-dupsrow]'), function (x) { return x.getAttribute('data-dupsrow'); }).join(','), card: [].filter.call(document.querySelectorAll('[data-dupsrow]'), function (x) { return !x.closest('#sheet'); }).length, trash: localStorage.getItem('semteo.trash.u-demo') || Object.keys(localStorage).filter(function (k) { return /trash/.test(k); }).map(function (k) { return localStorage.getItem(k); }).join('') })")
+    ok(S, '두 번 누르면 하나만 남음: 창 닫힘 · 내 기록(dp1)이 휴지통으로', (not r['open']) and r['card'] == 0 and 'dp1' in r['trash'] and '"dp2"' not in r['trash'], str(r)[:300])
+    pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(4500); clean(pg)
+    pg.evaluate("() => { localStorage.removeItem(Object.keys(localStorage).filter(function (k) { return /dupask/.test(k); })[0]); }")
+    pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(4500); clean(pg)
+    pg.evaluate("() => { var b = document.querySelector('[data-sp=fam]'); b && b.click(); }"); pg.wait_for_timeout(1800)
+    pg.evaluate("() => { var b = document.querySelector('[data-godash]'); b && b.click(); }"); pg.wait_for_timeout(4200)
+    if pg.evaluate("() => !!document.querySelector('#sheet [data-dupskeep]')"):
+        pg.evaluate("() => document.querySelector('#sheet [data-dupskeep]').click()"); pg.wait_for_timeout(900)
+        ok(S, '그대로 두기: 창 · 칸에서 사라지고 다시 묻지 않음', pg.evaluate("() => [].filter.call(document.querySelectorAll('[data-dupsrow]'), function (x) { return !x.closest('#sheet'); }).length === 0 && /dp1\\|dp2|dp2\\|dp1|dp1.dp2/.test(Object.keys(localStorage).filter(function (k) { return /dupign/.test(k); }).map(function (k) { return localStorage.getItem(k); }).join(''))"))
+    else:
+        ok(S, '다시 열면(가짜 서버는 처음 값으로) 창이 다시 뜸', False, '창 없음')
+    pg.evaluate("() => { localStorage.removeItem('qa.famled'); localStorage.removeItem('qa.dup'); }")
+
+
 def famalso(pg):
     """초대할 때 함께 쓰는 것 고르기(2026-11-29, sql/1272): 구성원 초대하기 → 가계부(늘) · 반려동물 기록(고름) → 초대 링크 만들기 → 링크 창에 「함께 쓰는 것」 · 바꾸기"""
     S = 'famalso'
@@ -2157,7 +2208,7 @@ def me_share(pg):
     pg.uncheck('#fam-me-sh'); pg.click('[data-fam-mesave]'); pg.wait_for_timeout(1500)
     ok(S, '끄고 저장 → 계정 사본 삭제 · 기기 사진은 그대로', pg.evaluate("() => Object.keys(window.__MAV || {}).length === 0 && !!document.querySelector('.h4-me i img')"))
 
-RUN = {'famalso': famalso, 'fam_scope': fam_scope, 'me_share': me_share, 'famlink': famlink, 'me_prof': me_prof, 'flow_home': flow_home, 'fam_at': fam_at, 'fam_one': fam_one, 'lost': lost, 'freeze': freeze, 'tour1': tour1, 'gs_main': gs_main, 'gs_first': gs_first, 'notes': notes, 'who': who, 'qacard': qacard, 'lastval': lastval, 'voice': voice, 'shots': shots, 'conds': conds, 'famhall': famhall, 'stores': stores, 'langfl': langfl, 'homeprof': homeprof, 'pickbar': pickbar, 'ledger': ledger, 'senior': senior, 'senior_sc': senior_sc, 'baby_sc': baby_sc, 'senior_split': senior_split, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'ledger_thing': ledger_thing, 'ledger_recall': ledger_recall, 'care_next': care_next, 'baby_last': baby_last, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'pet_gpsask': pet_gpsask, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget, 'devcal': devcal, 'family': family, 'baby_std': baby_std, 'care_first': care_first, 'care_pick': care_pick, 'parent': parent, 'parent_sync': parent_sync, 'care_center': care_center, 'livebar': livebar}
+RUN = {'pet_dups': pet_dups, 'dups': dups, 'famalso': famalso, 'fam_scope': fam_scope, 'me_share': me_share, 'famlink': famlink, 'me_prof': me_prof, 'flow_home': flow_home, 'fam_at': fam_at, 'fam_one': fam_one, 'lost': lost, 'freeze': freeze, 'tour1': tour1, 'gs_main': gs_main, 'gs_first': gs_first, 'notes': notes, 'who': who, 'qacard': qacard, 'lastval': lastval, 'voice': voice, 'shots': shots, 'conds': conds, 'famhall': famhall, 'stores': stores, 'langfl': langfl, 'homeprof': homeprof, 'pickbar': pickbar, 'ledger': ledger, 'senior': senior, 'senior_sc': senior_sc, 'baby_sc': baby_sc, 'senior_split': senior_split, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'ledger_thing': ledger_thing, 'ledger_recall': ledger_recall, 'care_next': care_next, 'baby_last': baby_last, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'pet_gpsask': pet_gpsask, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget, 'devcal': devcal, 'family': family, 'baby_std': baby_std, 'care_first': care_first, 'care_pick': care_pick, 'parent': parent, 'parent_sync': parent_sync, 'care_center': care_center, 'livebar': livebar}
 
 GS_OFF = "\ntry { localStorage.setItem('ds.gs.off', '1'); } catch (e) {}"   # 예전 단계는 새 틀(galog-shell.js)을 끄고 기능 · 저장만 봄 — 새 틀은 gs_* 단계가 봄
 FX_INIT = "\ntry { localStorage.setItem('ds.fx.v1', JSON.stringify({ cur: 'CHF', skip: 1 })); localStorage.setItem('ds.fx.rates.v1', JSON.stringify({ krw: { CHF: 1600 }, date: '2026-11-24', at: Date.now() })); } catch (e) {}"
@@ -2173,7 +2224,7 @@ if __name__ == '__main__':
         b = p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
         for svc in which:
             print(svc, flush=True)
-            c = b.new_context(viewport={'width': 390, 'height': 844}, locale='ko-KR', service_workers='block'); c.add_init_script(("try { if (!localStorage.getItem('ds.fx.v1')) localStorage.setItem('ds.fx.v1', JSON.stringify({ chosen: 0 })); } catch (e) {}\n" if svc == 'ledger_fxask' else '') + INIT + ('' if svc.startswith('gs') else GS_OFF) + (FX_INIT if svc == 'ledger_fx' else '') + ('\ntry { localStorage.setItem("pet.v1.u-demo", ' + json.dumps(json.dumps(PET_SEED, ensure_ascii=False)) + '); } catch (e) {}' if svc in ('pet_live', 'links', 'widget', 'pet_checkup', 'pet_medx', 'pet_train', 'pet_trash', 'pet_vaxlist', 'pet_gpsask', 'care_next') else '') + (WIDGET_INIT if svc == 'widget' else '') + (DEVCAL_INIT if svc == 'devcal' else '')); c.route('**/*', handler)
+            c = b.new_context(viewport={'width': 390, 'height': 844}, locale='ko-KR', service_workers='block'); c.add_init_script(("try { if (!localStorage.getItem('ds.fx.v1')) localStorage.setItem('ds.fx.v1', JSON.stringify({ chosen: 0 })); } catch (e) {}\n" if svc == 'ledger_fxask' else '') + INIT + ('' if svc.startswith('gs') else GS_OFF) + (FX_INIT if svc == 'ledger_fx' else '') + ('\ntry { localStorage.setItem("pet.v1.u-demo", ' + json.dumps(json.dumps(PET_SEED, ensure_ascii=False)) + '); } catch (e) {}' if svc in ('pet_dups', 'pet_live', 'links', 'widget', 'pet_checkup', 'pet_medx', 'pet_train', 'pet_trash', 'pet_vaxlist', 'pet_gpsask', 'care_next') else '') + (WIDGET_INIT if svc == 'widget' else '') + (DEVCAL_INIT if svc == 'devcal' else '')); c.route('**/*', handler)
             pg = c.new_page(); errs = []
             pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
             try: RUN[svc](pg)

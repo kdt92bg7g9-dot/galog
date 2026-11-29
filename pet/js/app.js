@@ -568,6 +568,7 @@ function petWidgetSnap() {
   DS_WIDGET.put('pet', { name: S.pet.name || '', id: S.activePetId || '', meal, walk, poop, walkMin, n, up: up.slice(0, 3) });
 }
 function render() {
+  try { if (window.PetDups) PetDups.later(); } catch (e) {}   /* 중복으로 보이는 기록 묻기(하루 한 번 · js/dups.js) */
   try { ensurePets(); } catch (e) {}
   const keepY = window.scrollY || 0, sameRoute = lastRenderRoute === S.route; lastRenderRoute = S.route;   // 저장·불러오기 뒤 다시 그려도 보던 자리를 지켜요(화면을 옮길 때만 맨 위로)
   try {
