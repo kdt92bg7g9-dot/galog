@@ -101,7 +101,11 @@ ds_link_invite_create:'tok-demo',ds_proj_members_list:{me:'owner',owner:'(예시
     else if(this.rpc&&this.n==='biz_entry_vis_set'){window.__VIS=window.__VIS||{};if(this.args.p_on)window.__VIS[this.args.p_entry]=this.args.p_users;else delete window.__VIS[this.args.p_entry];(window.__VISCALL=window.__VISCALL||[]).push(this.args);d={on:!!this.args.p_on,users:this.args.p_users}}
     else if(this.rpc&&this.n==='biz_entry_vis_mine'){d={}}
     else if(this.rpc&&this.n==='biz_entry_add_vis'){(window.__NV=window.__NV||[]).push(this.args);d={id:'nv'+(window.__NV.length),category_id:this.args.p_category,entry_date:this.args.p_date,amount:this.args.p_amount,memo:this.args.p_memo||null,created_by:UID,source_ref:null}}
-    else if(this.rpc&&this.n==='ds_share_kinds_get'){d={partner:true,view:true,hide:(window.__PK||[])}}
+    else if(this.rpc&&this.n==='ds_early_tester'&&localStorage.getItem('qa.bbscope')==='1'){d=true}
+    else if(this.rpc&&this.n==='ds_link_list'&&localStorage.getItem('qa.bbscope')==='1'){window.__BBSC=window.__BBSC||{mode:'view'};d=[{id:'lk1',status:'accepted',other_id:'u-fam',name:'(예시) 가족',my:{baby:true},my_scope:{baby:window.__BBSC}}]}
+    else if(this.rpc&&this.n==='ds_link_set_share'&&localStorage.getItem('qa.bbscope')==='1'){window.__BBSC=this.args.p_scope||window.__BBSC;(window.__BBCALL=window.__BBCALL||[]).push(this.args);d=null}
+    else if(this.rpc&&this.n==='ds_share_kinds_get'){d={partner:true,view:true,hide:(window.__PK||[]),hide_pets:(window.__PP||[])}}
+    else if(this.rpc&&this.n==='ds_share_pets_set'){window.__PP=this.args.p_pets;(window.__PPCALL=window.__PPCALL||[]).push(this.args);d={hide_pets:this.args.p_pets}}
     else if(this.rpc&&this.n==='ds_share_kinds_set'){window.__PK=this.args.p_hide;(window.__PKCALL=window.__PKCALL||[]).push(this.args);d={hide:this.args.p_hide}}
     else if(this.rpc&&this.n==='biz_member_set_perms'){(window.__PERMS=window.__PERMS||[]).push(this.args);d=null}
     else if(this.rpc){d=RPC[this.n];if(typeof d==='function'){try{d=d(this.args||{})}catch(x){return Promise.resolve({data:null,error:{message:String(x&&x.message||x)}}).then(res,rej)}}if(d===undefined)d=null}

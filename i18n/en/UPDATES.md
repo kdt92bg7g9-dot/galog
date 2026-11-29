@@ -1,3 +1,7 @@
+## v3.54.72 — Hide health records in one tap (2026-11-29)
+
+- The member permissions window now has a "Health notebook records" switch that turns clinic, vaccination and medication records on or off together.
+
 ## v3.54.71 — Choose who can see a record before saving (2026-11-29)
 
 - When you add a new record to a family ledger, you can choose who can see it first. Members you leave out get neither the record nor a notification.

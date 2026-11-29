@@ -1091,6 +1091,31 @@
     var scBox = window.DS_SC && DS_SC.open() && !D.sync.sc && D.kids.some(function (k) { return DS_SC.on(k.sc); }) ? DS_SC.cardHTML('data-scsync="1"') : '';
     return scBox + '<div class="card" style="gap:8px"><b style="font-size:15px">계정 저장 켜짐</b><span class="sub">' + (SY.err ? esc(SY.err) : '이 기기와 계정에 함께 저장됩니다(사진은 함께 보기를 켠 것만).') + '</span><div id="bbShare"><span class="sub">함께 쓰는 사람을 불러오는 중입니다</span></div><button type="button" class="bb-del" data-syncoff="1" style="color:var(--u-mid);font-weight:600;font-size:13.5px;align-self:center">계정 저장 끄기</button><span class="bb-note" style="text-align:center;margin-top:-6px">끄면 계정의 태아 · 영유아 기록을 지우며, 이 기기의 기록은 그대로입니다.</span></div>';
   }
+  /* 보여 줄 기록 고르기(sql/1279, 2026-11-29 대표 「다 마무리해놔」 — 가계부 · 반려동물의 구성원별 보는 범위와 같은 규칙): 함께 쓰는 사람마다 가릴 기록 종류(scope.hide) · 기록장(scope.hk).
+     서버(ds_baby_partner_states · ds_baby_shared_photos)가 가린 것을 빼고 내려 줌 — 화면에서만 숨기지 않음. 이미 그분 기기에 받은 사본은 지우지 않음 */
+  var BBSCOPE = false; try { if (localStorage.getItem('qa.bbscope') === '1') BBSCOPE = true; } catch (eBS) {}
+  var BBG = [['feed', '수유 · 이유식', ['breast', 'bottle', 'pump', 'solid']], ['diaper', '기저귀', ['diaper']], ['sleep', '수면', ['sleep']], ['temp', '체온', ['temp']], ['med', '투약', ['med']],
+    ['clinic', '병원 · 진료', ['clinic', 'visit']], ['vax', '예방접종', ['vax']], ['grow', '성장', ['grow']], ['diary', '일기', ['diary']], ['body', '몸 상태', ['body', 'kick', 'contr', 'mom']], ['photo', '만삭 · 태아 사진', ['bump', 'scan']], ['sc', '특별한 돌봄', ['sc']]];
+  var BBS = { open: '', sc: {} };
+  function bbScopeOf(l) { var sc = (l.my_scope && l.my_scope.baby) || {}; return { mode: sc.mode || 'view', hide: Array.isArray(sc.hide) ? sc.hide.slice() : [], hk: Array.isArray(sc.hk) ? sc.hk.slice() : [] }; }
+  function bbScopeBox(l) {
+    var sc = BBS.sc[l.id] = bbScopeOf(l), n = BBG.filter(function (g) { return g[2].some(function (t) { return sc.hide.indexOf(t) >= 0; }); }).length + sc.hk.length;
+    var mine = D.kids.filter(function (k) { return !k.own || k.own === UID; });
+    var chip = function (kind, key, label, on) { return '<button type="button" data-bbsc="' + kind + '" data-link="' + esc(l.id) + '" data-key="' + esc(key) + '" role="switch" aria-checked="' + !!on + '"' + (on ? ' class="on"' : '') + '>' + esc(label) + '</button>'; };
+    return '<button type="button" class="btn ghost" data-bbscopen="' + esc(l.id) + '" aria-expanded="' + (BBS.open === l.id) + '" style="min-height:44px">보여 줄 기록 고르기' + (n ? ' · ' + n + '개 가림' : '') + ' ›</button>'
+      + (BBS.open === l.id ? '<div class="bb-seg" data-multi="1">' + BBG.map(function (g) { return chip('t', g[0], g[1], !g[2].some(function (t) { return sc.hide.indexOf(t) >= 0; })); }).join('') + '</div>'
+        + (mine.length > 1 ? '<span class="sub" style="font-weight:700">기록장</span><div class="bb-seg" data-multi="1">' + mine.map(function (k) { return chip('k', k.id, k.name || '기록장', sc.hk.indexOf(k.id) < 0); }).join('') + '</div>' : '')
+        + '<span class="bb-note">끈 것은 이분께 보내지 않습니다. 이미 받은 사본은 그분 기기에 남습니다.</span>' : '');
+  }
+  async function bbScopeTap(b) {
+    var c = sb(), link = b.getAttribute('data-link'), sc = BBS.sc[link], kind = b.getAttribute('data-bbsc'), key = b.getAttribute('data-key'); if (!c || !sc) return;
+    if (kind === 't') { var g = BBG.filter(function (x) { return x[0] === key; })[0]; if (!g) return; var off = g[2].some(function (t) { return sc.hide.indexOf(t) >= 0; });
+      sc.hide = sc.hide.filter(function (t) { return g[2].indexOf(t) < 0; }); if (!off) sc.hide = sc.hide.concat(g[2]); }
+    else { var i = sc.hk.indexOf(key); if (i >= 0) sc.hk.splice(i, 1); else sc.hk.push(key); }
+    try { var r = await c.rpc('ds_link_set_share', { p_link: link, p_service: 'baby', p_enabled: true, p_scope: { mode: sc.mode, hide: sc.hide, hk: sc.hk } }); if (r.error) throw r.error; toast('저장했습니다'); }
+    catch (e) { toast(ERRMSG(e, '바꾸지 못했습니다')); }
+    shareLoad();
+  }
   async function shareLoad() {
     var box = $('bbShare'), c = sb(); if (!box || !c) return;
     try {
@@ -1098,13 +1123,13 @@
       var L = (Array.isArray(r.data) ? r.data : []).filter(function (l) { return l && l.status === 'accepted'; });
       if (!L.length) { box.innerHTML = '<span class="sub">함께 쓸 사람을 먼저 연결해 주시길 바랍니다. <a class="lnk" href="/account.html#share">내 계정 → 함께 쓰기</a></span>'; return; }
       box.innerHTML = '<b style="font-size:14px">함께 쓰기</b>' + L.map(function (l) { var on = l.my && l.my.baby, mode = on ? ((l.my_scope && l.my_scope.baby && l.my_scope.baby.mode) || 'view') : 'off';
-        return '<div class="fld" style="gap:6px"><span style="font-size:14.5px;font-weight:700">' + esc(l.name || '연결한 사람') + '</span><div class="bb-seg" data-seg="bbs-' + esc(l.id) + '">' + [['off', '끔'], ['view', '보기만'], ['edit', '함께 기록']].map(function (o) { return '<button type="button" data-shmode="' + o[0] + '" data-link="' + esc(l.id) + '"' + (mode === o[0] ? ' class="on"' : '') + '>' + o[1] + '</button>'; }).join('') + '</div></div>'; }).join('')
+        return '<div class="fld" style="gap:6px"><span style="font-size:14.5px;font-weight:700">' + esc(l.name || '연결한 사람') + '</span><div class="bb-seg" data-seg="bbs-' + esc(l.id) + '">' + [['off', '끔'], ['view', '보기만'], ['edit', '함께 기록']].map(function (o) { return '<button type="button" data-shmode="' + o[0] + '" data-link="' + esc(l.id) + '"' + (mode === o[0] ? ' class="on"' : '') + '>' + o[1] + '</button>'; }).join('') + '</div>' + (BBSCOPE && mode !== 'off' ? bbScopeBox(l) : '') + '</div>'; }).join('')
         + '<span class="bb-note">「보기만」은 내 기록장을 볼 수만 있고, 「함께 기록」은 기록을 더하고 고치고 지울 수 있습니다. 끄면 그 사람에게 더 보이지 않으며, 그 사람 기기에 이미 있는 사본은 지워지지 않습니다.</span>';
     } catch (e) { box.innerHTML = '<span class="sub">' + esc(ERRMSG(e, '함께 쓰는 사람을 불러오지 못했습니다')) + '</span>'; }
   }
   async function shareSet(btn) {
     var c = sb(), link = btn.getAttribute('data-link'), m = btn.getAttribute('data-shmode'); if (!c) return;
-    try { var r = await c.rpc('ds_link_set_share', { p_link: link, p_service: 'baby', p_enabled: m !== 'off', p_scope: m === 'off' ? null : { mode: m } }); if (r.error) throw r.error; toast(m === 'off' ? '함께 쓰기를 껐습니다' : m === 'edit' ? '함께 기록하도록 켰습니다' : '보기 전용으로 설정했습니다'); }
+    try { var r = await c.rpc('ds_link_set_share', { p_link: link, p_service: 'baby', p_enabled: m !== 'off', p_scope: m === 'off' ? null : Object.assign({}, BBSCOPE && BBS.sc[link] ? { hide: BBS.sc[link].hide, hk: BBS.sc[link].hk } : {}, { mode: m }) }); if (r.error) throw r.error; toast(m === 'off' ? '함께 쓰기를 껐습니다' : m === 'edit' ? '함께 기록하도록 켰습니다' : '보기 전용으로 설정했습니다'); }
     catch (e) { toast(/NOT_YET/.test((e && e.message) || '') ? '2026년 12월 20일부터 켤 수 있습니다' : ERRMSG(e, '바꾸지 못했습니다')); }
     shareLoad();
   }
@@ -1329,6 +1354,8 @@
     if (b.hasAttribute('data-synclater')) { D.sync = D.sync || {}; D.sync.hideUntil = Date.now() + 14 * 864e5; iput(D); return render(); }
     if (b.hasAttribute('data-syncoff')) { if (b.getAttribute('data-armed') !== '1') { b.setAttribute('data-armed', '1'); b.textContent = '한 번 더 누르면 계정의 태아 · 영유아 기록을 지우고 함께 쓰기도 끕니다'; return; } return syncDisable(); }
     if (b.hasAttribute('data-shmode')) return shareSet(b);
+    if (b.hasAttribute('data-bbscopen')) { var bl = b.getAttribute('data-bbscopen'); BBS.open = BBS.open === bl ? '' : bl; return shareLoad(); }
+    if (b.hasAttribute('data-bbsc')) return bbScopeTap(b);
     if (b.hasAttribute('data-phsh')) return phToggle(b);
     if (b.hasAttribute('data-phgo')) { toast('자동으로 함께 보는 중입니다. 끄기는 내 계정 「함께 쓰기」에서 합니다'); return setTimeout(function () { location.href = '/account.html#share'; }, 900); }
     if (b.hasAttribute('data-pickplan')) return pickPlan(b.getAttribute('data-pickplan') === 'after' ? 'after' : 'birth');

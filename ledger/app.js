@@ -1370,12 +1370,17 @@
   var PETKINDS = true; try { if (localStorage.getItem('qa.petkinds') === '1') PETKINDS = true; } catch (ePK) {}
   var PKG = [['walks', '산책', ['walks', 'signs']], ['logs', '급여', ['logs']], ['waters', '물', ['waters']], ['poops', '대변', ['poops']], ['pees', '소변', ['pees', 'utests']], ['weights', '몸무게', ['weights']],
     ['visits', '병원', ['visits', 'checkups']], ['vax', '접종', ['vax']], ['meds', '약', ['meds', 'medLogs']], ['grooms', '그루밍', ['grooms']], ['trains', '훈련', ['trains']], ['behaviors', '행동', ['behaviors']], ['acts', '외부 활동', ['acts']], ['scans', '성분 분석', ['scans']]];
+  /* 아이마다 가리기(sql/1278, 2026-11-29 대표 「다 마무리해놔」): 내 기록 속 반려동물 가운데 이분에게 내주지 않을 아이. 서버가 그 아이의 프로필 · 기록 묶음을 빼고 내려 줌 */
+  var PETPETS = false; try { if (localStorage.getItem('qa.petpets') === '1') PETPETS = true; } catch (ePP) {}
+  var PKHEALTH = ['visits', 'vax', 'meds'];   /* 건강 수첩에 나오는 기록 묶음 — 한 번에 켜고 끔 */
+  function fpPetList() { var M = window.DS_FAMILY && DS_FAMILY.members ? DS_FAMILY.members() : []; return M.filter(function (m) { return m.svc === 'pet'; }).map(function (m) { return { id: String(m.key).slice(4), name: m.name }; }); }
   function fpPetLoad(F) {
     if (!PETKINDS || !F.uid || F.uid === UID) { F.petState = 'off'; return; }
     F.petState = 'load';
     sb.rpc('ds_share_kinds_get', { p_member: F.uid }).then(function (r) {
       if (S.fperm !== F) return; var d = r && !r.error && r.data;
-      if (!d || !d.partner) F.petState = 'none'; else { var h = {}; (d.hide || []).forEach(function (k) { h[k] = 1; }); F.pet = {}; PKG.forEach(function (g) { F.pet[g[0]] = !g[2].some(function (k) { return h[k]; }); }); F.petState = 'ok'; F.pet0 = JSON.stringify(F.pet); }
+      if (!d || !d.partner) F.petState = 'none'; else { var h = {}; (d.hide || []).forEach(function (k) { h[k] = 1; }); F.pet = {}; PKG.forEach(function (g) { F.pet[g[0]] = !g[2].some(function (k) { return h[k]; }); }); F.petState = 'ok'; F.pet0 = JSON.stringify(F.pet);
+        if (PETPETS && Array.isArray(d.hide_pets)) { F.ppL = fpPetList(); F.ppKeep = d.hide_pets.filter(function (x) { return !F.ppL.some(function (q) { return q.id === x; }); }); F.pp = {}; F.ppL.forEach(function (q) { F.pp[q.id] = d.hide_pets.indexOf(q.id) < 0; }); F.pp0 = JSON.stringify(F.pp); } }
       if (document.querySelector('[data-fpermsave]') || $('fpHead')) fpPaint();
     }, function () { if (S.fperm === F) { F.petState = 'none'; fpPaint(); } });
   }
@@ -1403,7 +1408,8 @@
       : F.famState === 'notowner' ? '<span class="sub">가족 이야기를 만든 사람만 바꿀 수 있습니다.</span>'
       : F.famState === 'notin' ? '<span class="sub">이분은 아직 이 가족 이야기에 들어오지 않았습니다. 들어온 뒤에 정할 수 있습니다.</span>'
       : '<span class="sub">이 가족에 이은 가족 이야기가 없습니다. 가족 이야기를 시작한 뒤에 정할 수 있습니다.</span>');
-    var pet = F.petState === 'ok' ? '<b style="font-size:15px;margin-top:6px" data-ds-new="2026-11-29">반려동물 기록 · 보기</b><div style="display:flex;flex-wrap:wrap;gap:8px">' + PKG.map(function (g) { return ck('pet', g[0], g[1], F.pet[g[0]]); }).join('') + '</div><span class="sub">끈 종류는 내 반려동물 기록에서 이분께 보내지 않습니다. 이미 받은 기록은 그분 기기에 남습니다.</span>'
+    var pet = F.petState === 'ok' ? '<b style="font-size:15px;margin-top:6px" data-ds-new="2026-11-29">반려동물 기록 · 보기</b><div style="display:flex;flex-wrap:wrap;gap:8px">' + ck('petg', 'health', '건강 수첩 기록', PKHEALTH.every(function (k) { return F.pet[k]; })).replace('flex:1 1 calc(50% - 4px)', 'flex:1 1 100%') + PKG.map(function (g) { return ck('pet', g[0], g[1], F.pet[g[0]]); }).join('') + '</div><span class="sub">「건강 수첩 기록」은 병원 · 접종 · 약을 한 번에 켜고 끕니다. 끈 종류는 이분께 보내지 않아 그분의 건강 수첩에도 나오지 않습니다. 이미 받은 기록은 그분 기기에 남습니다.</span>'
+        + (F.pp && F.ppL && F.ppL.length ? '<b style="font-size:15px;margin-top:6px" data-ds-new="2026-11-29">반려동물마다 · 보기</b><div style="display:flex;flex-wrap:wrap;gap:8px">' + F.ppL.map(function (q) { return ck('pp', q.id, esc(q.name), F.pp[q.id]); }).join('') + '</div><span class="sub">끈 아이는 프로필과 기록을 이분께 보내지 않습니다.</span>' : '')
       : F.petState === 'load' ? '<b style="font-size:15px;margin-top:6px">반려동물 기록 · 보기</b><span class="sub">불러오는 중입니다</span>'
       : F.petState === 'none' ? '<b style="font-size:15px;margin-top:6px">반려동물 기록 · 보기</b><span class="sub">이분과 반려동물 기록을 함께 쓰고 있지 않습니다.</span>' : '';
     openSheet('<span class="grip"></span><div class="sh-h" id="fpHead"><b>' + esc(F.name) + ' · 권한</b>' + XB + '</div>' + led + pet + fam
@@ -1411,7 +1417,9 @@
       + (F.led || F.famState === 'ok' || F.petState === 'ok' ? '<button type="button" class="btn" data-fpermsave="1">저장</button>' : ''));
   }
   function fpToggle(b) {
-    var F = S.fperm; if (!F) return; var a = String(b.getAttribute('data-fpk')).split(':'), g = a[0] === 'led' ? F.led : a[0] === 'pet' ? F.pet : F.fam; if (!g) return;
+    var F = S.fperm; if (!F) return; var a = String(b.getAttribute('data-fpk')).split(':'); if (a.length > 2) a = [a[0], a.slice(1).join(':')];
+    if (a[0] === 'petg') { if (!F.pet) return; var hv = !PKHEALTH.every(function (k) { return F.pet[k]; }); PKHEALTH.forEach(function (k) { F.pet[k] = hv; }); return fpPaint(); }
+    var g = a[0] === 'led' ? F.led : a[0] === 'pet' ? F.pet : a[0] === 'pp' ? F.pp : F.fam; if (!g) return;
     g[a[1]] = !g[a[1]];
     if (a[0] === 'led') { if (a[1] === 'view' && !g.view) g.add = g.edit = g.del = false; if (/^(add|edit|del)$/.test(a[1]) && g[a[1]]) g.view = true; }
     if (!PERM4 && a[0] === 'led') { g.add = g.edit = g.del = g[a[1]]; }
@@ -1432,6 +1440,7 @@
       }
       if (F.famState === 'ok' && F.fam) { var r2 = await sb.rpc('ds_fam_perm_set', { p_room: F.room, p_user: F.uid, p_view: F.fam.view, p_write: F.fam.write, p_edit: F.fam.edit, p_del: F.fam.del }); if (r2.error) throw r2.error; }
       if (F.petState === 'ok' && F.pet && JSON.stringify(F.pet) !== F.pet0) { var hk = []; PKG.forEach(function (g) { if (!F.pet[g[0]]) hk = hk.concat(g[2]); }); var r3 = await sb.rpc('ds_share_kinds_set', { p_member: F.uid, p_hide: hk }); if (r3.error) throw r3.error; }
+      if (F.petState === 'ok' && F.pp && JSON.stringify(F.pp) !== F.pp0) { var hp = (F.ppKeep || []).slice(); Object.keys(F.pp).forEach(function (k) { if (!F.pp[k]) hp.push(k); }); var r4 = await sb.rpc('ds_share_pets_set', { p_member: F.uid, p_pets: hp }); if (r4.error) throw r4.error; }
       S.busy = false; closeSheet(); render(); toast(F.name + '님 권한을 저장했습니다');
     } catch (er) { S.busy = false; btn.disabled = false; toast(/NOT_MASTER|NOT_ALLOWED/.test((er && er.message) || '') ? '만든 사람만 바꿀 수 있습니다' : '바꾸지 못했습니다'); }
   }

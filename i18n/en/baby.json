@@ -1013,5 +1013,11 @@
  "<button type=\"button\" class=\"btn ghost\" data-settings=\"1\">태아 · 영유아 설정 · 내려받기</button>": "<button type=\"button\" class=\"btn ghost\" data-settings=\"1\">Baby settings · download</button>",
  "한 번 더 누르면 계정의 태아 · 영유아 기록을 지우고 함께 쓰기도 끕니다": "Press again to delete baby records in your account and turn off sharing",
  "아기 태아 · 영유아 기록": "baby care records",
- "태아 · 영유아 기록은 이 기기에만 저장됩니다. 2026년 12월 20일부터는 별도 동의 후 계정에도 저장하여 여러 기기와 초대한 가족이 함께 보실 수 있습니다. 그 전까지는 기기를 바꾸거나 브라우저 기록을 삭제하면 복구할 수 없으므로, 「파일로 내려받기」로 정기적으로 백업하시길 바랍니다.": "Baby records are saved only on this device. From December 20, 2026, with separate consent, they can also be saved to your account so several devices and invited family can view them. Until then, records can't be recovered if you change devices or clear browser data, so please back up regularly with Download as a file."
+ "태아 · 영유아 기록은 이 기기에만 저장됩니다. 2026년 12월 20일부터는 별도 동의 후 계정에도 저장하여 여러 기기와 초대한 가족이 함께 보실 수 있습니다. 그 전까지는 기기를 바꾸거나 브라우저 기록을 삭제하면 복구할 수 없으므로, 「파일로 내려받기」로 정기적으로 백업하시길 바랍니다.": "Baby records are saved only on this device. From December 20, 2026, with separate consent, they can also be saved to your account so several devices and invited family can view them. Until then, records can't be recovered if you change devices or clear browser data, so please back up regularly with Download as a file.",
+ "병원 · 진료": "Clinic · Checkups",
+ "\" style=\"min-height:44px\">보여 줄 기록 고르기": "\" style=\"min-height:44px\">Choose records to show",
+ "개 가림": " hidden",
+ "<span class=\"sub\" style=\"font-weight:700\">기록장</span><div class=\"bb-seg\" data-multi=\"1\">": "<span class=\"sub\" style=\"font-weight:700\">Journals</span><div class=\"bb-seg\" data-multi=\"1\">",
+ "기록장": "Journal",
+ "<span class=\"bb-note\">끈 것은 이분께 보내지 않습니다. 이미 받은 사본은 그분 기기에 남습니다.</span>": "<span class=\"bb-note\">Anything switched off is not sent to this person. Copies already received stay on their device.</span>"
 }

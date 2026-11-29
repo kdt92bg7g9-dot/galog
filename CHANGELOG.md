@@ -1,3 +1,9 @@
+## v3.54.72 (2026-11-29, 대표 「ㅇㅋㅇㅋ 다 마무리해놔」 — 건강 수첩 가리기 · 반려동물마다 가리기 · 영유아 범위 설정)
+- 켜짐: 권한 창 「건강 수첩 기록」(병원 · 검진 · 접종 · 약을 한 번에 — 건강 수첩은 받은 기록으로 기기에서 만들므로 종류를 가리면 수첩에도 안 나옴. 서버 변경 없음).
+- 준비만(꺼 둠 — sql/1278 · 1279 운영 미실행): ① `PETPETS` 권한 창 「반려동물마다 · 보기」 → ds_share_pets_set, household_partner_states 가 가린 아이의 프로필 · 기록 묶음(지금 보는 아이면 맨 위 기록도)을 빼고 내려 줌, pet_activity_notify 도 건너뜀. ② `BBSCOPE` 태아 · 영유아 설정 「보여 줄 기록 고르기」(종류 12묶음 · 기록장) → ds_link_shares.scope.hide · hk, ds_baby_partner_states · ds_baby_shared_photos 가 걸러 줌(내 기록장을 상대가 고친 줄은 그대로).
+- 운영 묶음 시험(되돌리는 묶음)은 승인 창 응답이 없어 아직 못 돌림 — 실행 전에 먼저 돌린다.
+- 처리방침 12월 16일판 이력 한 줄 · policy-map 1줄. 시험 qa-crud petpets(6) · bbscope(6).
+
 ## v3.54.71 (2026-11-29, 대표 「실행」)
 - sql/1277 운영 실행(ds_space_share kind 'who' · biz_entry_add_vis · _ds_biz_entry_notify 고른 사람에게만). 확인: check 에 'who', 함수 1, 알림 함수에 ds.entry_vis.
 - `NEWVIS = true` · `FAMWHOSH = true` 로 켬.
