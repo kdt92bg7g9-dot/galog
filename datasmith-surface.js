@@ -214,8 +214,9 @@
     var tb = bs.filter(function (b) { var v = [b.getAttribute('data-tab'), b.getAttribute('data-v'), b.getAttribute('data-t'), b.getAttribute('aria-label'), b.textContent].join(' '); return /통계|보고서|stats|report/i.test(v); })[0];
     var change = !!(tb && tab() !== 'stat'); if (change) tb.click();
     setTimeout(function () {
-      var all = [].slice.call(document.querySelectorAll('.sg-card [data-sgk]'));
+      var all = [].slice.call(document.querySelectorAll('.sg-card[data-sgk]'));
       var item = all.filter(function (x) { return g && g.key && x.getAttribute('data-sgk') === g.key; })[0];
+      if (!item && g && g.t) item = all.filter(function (x) { return (x.textContent || '').indexOf(g.t) >= 0; })[0];
       if (item) {
         var details = item.querySelector('details'); if (details) details.open = true;
         try { item.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { item.scrollIntoView(); }
