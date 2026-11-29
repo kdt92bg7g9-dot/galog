@@ -837,7 +837,7 @@
   }
   function homePlusMenu() {
     var old = document.getElementById('ds-home-plus-menu'); if (old) { old.remove(); return; }
-    var list = APPS.filter(function (a) { return !MERGED[a.key]; }).map(function (a) { return { key: a.key, name: a.name, desc: a.desc, url: a.url }; });
+    var list = APPS.filter(function (a) { return !MERGED[a.key]; }).map(function (a) { return { key: a.key, name: a.key === 'pet' ? '반려동물' : a.name, desc: a.desc, url: a.url }; });
     list.splice(2, 0, { key: 'baby', name: '육아', desc: '아이의 하루와 건강 기록', url: '/baby/' });
     var w = document.createElement('div'); w.id = 'ds-home-plus-menu'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', '기록할 서비스 고르기');
     w.innerHTML = '<div class="hd">어디에 기록할까요?</div>' + list.map(function (a) {
