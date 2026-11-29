@@ -119,7 +119,11 @@
 
 ### 검증 및 제한
 
-- JavaScript 파서 구문 검사: 11개 파일 통과(하단 ＋, 후속 저장 창, 도움말 포함).
+- PR: [#18 — v3.54.95 공통 하단 ＋와 미뤄 둔 기록 흐름 마무리](https://github.com/kdt92bg7g9-dot/galog/pull/18), 검토 중 · main 미병합.
+- Cloudflare Pages PR 미리보기 빌드: 성공. 미리보기 주소: https://codex-finish-backlog-final-2.datasmith-staging.pages.dev
+- Supabase Preview: 저장소 통합 설정에서 새 미리보기 브랜치 생성이 꺼져 있어 건너뜀.
+- Cloudflare Workers 별도 미리보기: 인증 오류로 실패. Pages 미리보기 성공과는 별도 체크.
+- JavaScript 파서 구문 검사: 12개 파일 통과(하단 ＋, 후속 저장 창, 도움말, 도움말 검사기 포함).
 - 코드 수준 확인: 병원 저장 후 PetChain.go 연결, 가계부 #fab 입력 진입, 펫케어 quick-menu, 영유아 data-q=more 진입을 확인.
 - 실제 iPhone Safari/앱에서 하단 ＋ 표시·탭 동작, 댓글 권한별 노출, 분석 카드 이동, 병원 저장 후 세 입력 창 순차 실행은 아직 직접 검증하지 않음.
 - GitHub Pages 배포 워크플로는 main push 때만 실행되므로, 이 검토 브랜치에서는 운영 배포가 발생하지 않음.
@@ -128,8 +132,8 @@
 
 ### 다음 실행 순서
 
-1. 검토 브랜치에서 PR 생성 후 코드 차이와 정적 점검 확인.
-2. 실제 iPhone에서 홈·계정·가계부·펫케어·육아·이력서·스포츠 페이지를 열어 ＋ 위치와 기록 진입을 확인.
+1. PR #18의 코드 차이와 정적 점검 결과 확인(생성 완료).
+2. 실제 iPhone에서 홈·계정·가계부·펫케어·육아·이력서·스포츠 페이지를 열어 ＋ 위치와 기록 진입을 확인(미실행).
 3. 기록/통계 신호가 있는 테스트 데이터로 관련 기록 창과 분석 카드 펼침을 확인.
 4. 병원 기록을 저장하고 가계부·캘린더·몸무게 입력 창이 선택 순서대로 열리는지 확인.
 5. node scripts/check-version.js, node scripts/check-updates.js, node scripts/check-help.js, node scripts/check-surface.js, node scripts/check-vocab.js, node scripts/check-ledger.js, node scripts/build-ledger.js --check 및 관련 QA를 실행.
