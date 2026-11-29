@@ -14,7 +14,7 @@
     var hd = sh.querySelector('.sh-h');
     if (hd && !hd.querySelector('.now') && sh.querySelector('.fld')) { var nw = new Date(); var nowEl = document.createElement('span'); nowEl.className = 'now'; nowEl.textContent = (nw.getMonth() + 1) + '.' + nw.getDate() + ' ' + '일월화수목금토'.charAt(nw.getDay()); var xb = hd.querySelector('.x'); hd.insertBefore(nowEl, xb || null); }
     sh.querySelectorAll('select.sel').forEach(function (se) {
-      if (se.multiple || se.options.length < 2 || se.options.length > 16 || se.nextElementSibling && se.nextElementSibling.classList.contains('segx')) return;
+      if (se.multiple || se.options.length < 1 || se.options.length > 16 || se.nextElementSibling && se.nextElementSibling.classList.contains('segx')) return;
       var g = document.createElement('div'); g.className = 'segx'; g.setAttribute('role', 'radiogroup'); if (se.id) g.setAttribute('aria-labelledby', se.id);
       Array.prototype.forEach.call(se.options, function (o) { var b = document.createElement('button'); b.type = 'button'; b.textContent = o.textContent; b.setAttribute('role', 'radio'); b.dataset.v = o.value; if (o.value === se.value) { b.className = 'on'; b.setAttribute('aria-checked', 'true'); } else b.setAttribute('aria-checked', 'false');
         b.addEventListener('click', function (ev) { ev.stopPropagation(); se.value = o.value; g.querySelectorAll('button').forEach(function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', on ? 'true' : 'false'); }); se.dispatchEvent(new Event('change', { bubbles: true })); se.dispatchEvent(new Event('input', { bubbles: true })); }); g.appendChild(b); });
@@ -51,7 +51,7 @@
       inp.parentNode.insertBefore(q, inp.nextSibling);
     });
     Array.prototype.forEach.call(sh.querySelectorAll('.fld'), function (fl) { var row = fl.parentNode; if (row && row !== sh && getComputedStyle(row).display === 'grid') row.style.gridTemplateColumns = '1fr'; });
-    var pbs = Array.prototype.filter.call(sh.querySelectorAll('.btn[data-upd],.btn[data-save]'), function (b) { return b.parentNode === sh && !b.classList.contains('ghost'); }), pb = pbs[pbs.length - 1];
+    var pbs = Array.prototype.filter.call(sh.querySelectorAll('.btn[data-upd],.btn[data-save],.btn[data-famsave]'), function (b) { return b.parentNode === sh && !b.classList.contains('ghost'); }), pb = pbs[pbs.length - 1];
     if (pb && !pb.closest('.sh-f')) {
       var f = document.createElement('div'); f.className = 'sh-f'; sh.insertBefore(f, pb);
       f.insertAdjacentHTML('afterbegin', '<button type="button" class="btn ghost" data-close="1">취소</button>'); f.appendChild(pb);

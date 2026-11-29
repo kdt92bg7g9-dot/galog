@@ -473,9 +473,11 @@
     if (!cats.length) return toast('이 공간에 분류가 없습니다');
     S.edit = e ? e.id : null;
     openSheet('<span class="grip"></span><div class="sh-h"><b>' + esc(curSpace() ? curSpace().name : '') + ' · ' + (kind === 'revenue' ? '수입' : '지출') + (e ? ' 수정' : ' 기록') + '</b>' + XB + '</div>'
-      + F('fCat', '분류', '<select id="fCat" class="sel">' + cats.map(function (c) { return '<option value="' + c.id + '"' + (e && c.id === e.category_id ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('') + '</select>')
-      + '<div class="grid2">' + F('fAmt', '금액', e ? numIn('fAmt', e.amount) : amountIn()) + F('fDate', '날짜', e ? '<input id="fDate" type="date" value="' + esc(e.entry_date) + '">' : dateIn()) + '</div>'
-      + F('fMemo', '메모 (선택)', '<input id="fMemo" type="text" maxlength="200" autocomplete="off" value="' + esc(e && e.memo || '') + '">')
+      /* 「나」 기록 창과 같은 차례 · 모양(2026-11-29 대표 「가족이랑 나의 지출 수입 모듈이 달라」): 금액 → 날짜 → 분류(알약) → 메모, 아래 「취소 · 저장」 */
+      + F('fAmt', '금액', e ? numIn('fAmt', e.amount) : amountIn())
+      + '<div class="grid2">' + F('fDate', '날짜', e ? '<input id="fDate" type="date" value="' + esc(e.entry_date) + '">' : dateIn())
+      + F('fCat', '분류', '<select id="fCat" class="sel">' + cats.map(function (c) { return '<option value="' + c.id + '"' + (e && c.id === e.category_id ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('') + '</select>') + '</div>'
+      + F('fMemo', '메모 (선택)', '<input id="fMemo" type="text" maxlength="200" autocomplete="off" placeholder="' + (kind === 'revenue' ? '예: 이번 달 월급' : '예: 동네 마트 장보기') + '" value="' + esc(e && e.memo || '') + '">')
       + (e && e.source_ref ? '<span class="sub">' + (e.created_by === UID ? '내 가계부에서 공유한 기록입니다. 내 가계부에서 수정하면 여기도 함께 바뀝니다.' : '다른 분의 가계부에서 공유된 기록입니다.') + '</span>' : '')
       + (e && e.source_ref && e.created_by === UID && /^book:/.test(e.source_ref) ? '<button type="button" class="btn ghost" data-moveone="' + esc(e.source_ref.slice(5)) + '" data-ds-new="2026-11-22">내 가계부에서 빼고 이 공간으로 이전</button>' : '')
       + famLoanBtn(e)

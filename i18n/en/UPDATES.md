@@ -1,3 +1,7 @@
+## v3.54.58 — Family entry form now matches yours (2026-11-29)
+
+- The spending and income form in a family ledger now has the same order and look as the one in your own ledger.
+
 ## v3.54.57 — One tap from Home to the ledger (2026-11-29)
 
 - Tap the “Ledger” tile in the middle of the family Home to open the ledger right away — no second tap needed.
