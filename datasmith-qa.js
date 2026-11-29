@@ -765,7 +765,7 @@
     /* 사업 */
     /* 매출·손익을 쓰는 회원(Business 플랜·초대받은 멤버, 2026-11-16 대표 지적 「광고비 50000원 집행」이 가계부로만 감):
        가게에서 주로 쓰는 비용 낱말이면 매출·손익 비용도 함께 보여 고르게 합니다(가계부 지출과 같이 확신이면 고르는 창이 뜸) */
-    var bizOn = false; try { var HH = window.DS_HOME || {}; bizOn = !!(HH.access && HH.access.business === true); } catch (e) {}
+    var bizOn = false;   /* 사업 공간을 걷어냄(2026-11-28) — 「사업 비용」을 함께 고르게 하던 길을 닫음(2026-11-29 대표: 「리즈 급여」에 「매출·손익에 기록하기」가 뜸). 다시 열 때: bizOn = !!(DS_HOME.access.business === true) */
     /* 매출·손익 회원: 사업에서도 쓰는 낱말(운영비·관리비·월세·공과금 등)이나 내 사업장의 항목·고정비 이름이 있으면 가계부와 함께 매출·손익도 고르게(2026-11-17 대표 지적 「가계부만 될 게 아니라」) */
     var bizWord = /광고|마케팅|홍보비|임대료|인건비|알바비|수수료|포장재|소모품|비품|세금계산서|부가세|외주|납품|발주|배달\s*대행|가게|매장|운영비|관리비|사무실|월세|공과금|전기\s*(?:세|요금)|수도\s*(?:세|요금)|가스\s*(?:비|요금)|통신비|인터넷\s*요금|보험료|직원|급여|회식|접대|출장|택배비|운송비|배송비|유지비|수리비|세무|회계|법무|도메인|서버|호스팅|장비|사업자|법인/.test(t);
     if (bizOn && !bizWord && amt) { try { bizWord = recItems().some(function (x) { return x.s === 'business' && (x.t === 'cat' || x.t === 'fixed') && String(x.n).length >= 2 && t.indexOf(x.n) >= 0; }); } catch (e) {} }
@@ -1137,7 +1137,7 @@
     var lkTag = function (o) { return locked(o) ? ' <span class="lk">지금 플랜에 없음</span>' : ''; };
     if (top.conf) h += '<button type="button" class="pri" data-i="-1"><b>' + esc(bt(top)) + lkTag(top) + '</b><small>' + esc(top.label) + '</small></button>';
     others.forEach(function (o, i) { h += '<button type="button" data-i="' + i + '"' + (!top.conf && o.svc === 'memo' ? ' class="pri"' : '') + '><b>' + esc(bt(o)) + lkTag(o) + '</b><small>' + esc(o.label) + '</small></button>'; });
-    h += '</div><details class="more"><summary>다른 서비스에서 직접 기록</summary><div class="g">' + ['asset', 'pet', 'baby', 'envelope', 'business'].concat(['project']).map(function (s) { return '<button type="button" data-s="' + s + '">' + SVC_KO[s] + '</button>'; }).join('') + '</div></details>'
+    h += '</div><details class="more"><summary>다른 서비스에서 직접 기록</summary><div class="g">' + ['asset', 'pet', 'baby', 'envelope'].map(function (s) { return '<button type="button" data-s="' + s + '">' + SVC_KO[s] + '</button>'; }).join('') + '</div></details>'
       /* 서비스 제안하기(v3.48.4, 대표 지시): 「이런 것도 기록하고 싶다」를 바로 보냅니다 — 상담 창(ds_chat_start, 주제 「제안」)으로 접수, 답변은 오른쪽 아래 상담 창에서 */
       + '<div class="sg" data-ds-new="2026-11-16"><button type="button" class="sgb" data-sg="1" aria-expanded="false"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/></svg>서비스 제안하기</button>'
       + '<form class="sgf" hidden><label for="ds-qa-sg">어떤 기록이나 기능이 있으면 좋겠습니까?</label><textarea id="ds-qa-sg" maxlength="1000" rows="3">' + esc(top.t) + '</textarea><div class="sgr"><span class="sgm" role="status"></span><button type="submit">보내기</button></div></form></div></div>';

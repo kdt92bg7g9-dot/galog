@@ -1,3 +1,7 @@
+## v3.54.67 — Removed the business option from quick entry (2026-11-29)
+
+- Quick entry no longer offers a business-record option for words such as "feeding". Typed with a pet's name, it leads to that pet's feeding record.
+
 ## v3.54.66 — One event in several family spaces (2026-11-29)
 
 - When adding an event you can now pick more than one space. The same event appears in every space you pick.
