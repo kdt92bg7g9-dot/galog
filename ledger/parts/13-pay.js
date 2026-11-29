@@ -192,9 +192,9 @@
   }
   function formBiz() {
     if (!X.pid) return sheetNewBiz();
-    var cats = X.cats.filter(function (c) { return !c.archived; }), KN = { revenue: '매출', cogs: '원가', expense: '비용' };
+    var cats = X.cats.filter(function (c) { return !c.archived; }), KN = { revenue: '수입', cogs: '기타 지출', expense: '지출' };
     if (!cats.length) { S.catBack = true; return sheetNewCat(); }
-    openSheet('<span class="grip"></span><div class="sh-h"><b>사업 매출 · 비용</b>' + XB + '</div>'
+    openSheet('<span class="grip"></span><div class="sh-h"><b>' + (S.sp === 'store' ? '사업 매출 · 비용' : '가계부 기록') + '</b>' + XB + '</div>'
       + F('fCat', '분류', '<select id="fCat" class="sel">' + ['revenue', 'cogs', 'expense'].map(function (k) { var cs = cats.filter(function (c) { return c.kind === k; }); return cs.length ? '<optgroup label="' + KN[k] + '">' + cs.map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; }).join('') + '</optgroup>' : ''; }).join('') + '</select>')
       + '<button type="button" class="pill" data-newcat="back" data-ds-new="2026-11-19" style="align-self:flex-start;margin-top:-4px">+ 분류 추가</button>'
       + '<div class="grid2">' + F('fAmt', '금액', amountIn()) + F('fDate', '날짜', dateIn()) + '</div>'

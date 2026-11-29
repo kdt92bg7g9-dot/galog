@@ -221,21 +221,21 @@
       if (FM && fsp && fsp.led !== X.pid) return '<div class="card" style="padding:20px">' + (window.DS_LOADER ? DS_LOADER.lines(3) : '<span class="sub">불러오는 중입니다</span>') + '</div>';
       if (!X.pid) return noBiz();
       var es = X.biz.filter(function (e) { return inYM(e.entry_date, S.mym); }).sort(function (a, b) { return a.entry_date < b.entry_date ? 1 : -1; });
-      var L1 = FM ? '수입' : '매출', L2 = FM ? '지출' : '비용', c2 = FM ? 'var(--s-fam)' : 'var(--s-store)';
+      var L1 = '수입', L2 = '지출', c2 = FM ? 'var(--s-fam)' : 'var(--s-store)';
       body = monthNav() + '<div class="grid2"><div class="card" style="gap:2px"><span class="sub">' + L1 + '</span><b class="mid">' + W(bizRev(S.mym)) + '</b></div><div class="card" style="gap:2px"><span class="sub">' + L2 + '</span><b class="mid">' + W(bizCost(S.mym)) + '</b></div></div>'
         + splitBar(bizRev(S.mym), bizCost(S.mym), L1, L2, 'var(--u-ok)', c2)
         + '<div class="row"><b style="font-size:15px">' + es.length + '건</b>' + (FM ? '<span style="display:flex;gap:6px"><button type="button" class="pill" data-famrec="expense">+ 지출</button><button type="button" class="pill" data-famrec="revenue">+ 수입</button></span>' : '<button type="button" class="pill" data-form="biz">+ 기록</button>') + '</div>'
         + (es.length ? (function () {
-            var catOf = function (e) { return X.cats.filter(function (x) { return x.id === e.category_id; })[0] || {}; }, KN = FM ? { revenue: '수입', cogs: '지출', expense: '지출' } : { revenue: '매출', cogs: '원가', expense: '비용' };
+            var catOf = function (e) { return X.cats.filter(function (x) { return x.id === e.category_id; })[0] || {}; }, KN = { revenue: '수입', cogs: '지출', expense: '지출' };
             return dayGroups(es, 'entry_date', function (e) { var c = catOf(e), rv = c.kind === 'revenue';
               return noteWrap(noteBtn('biz', null, X.pid, e.id, e.memo || c.name), editBtn('data-ebiz', e.id, esc(e.memo || c.name || '분류 없음'), (e.memo ? esc(c.name || '분류 없음') + (KN[c.kind] ? ' · ' : '') : '') + (KN[c.kind] || (e.memo ? '' : '분류 없음')), '<b class="' + (rv ? 'pos' : '') + '" style="flex:none">' + (rv ? '+' : '') + W(e.amount) + '</b>', badge(c.name || '분류', c.id || 'x')));
             }, function (rs) { var o = 0, i = 0; rs.forEach(function (e) { if (catOf(e).kind === 'revenue') i += +e.amount || 0; else o += +e.amount || 0; }); return inOut(o, i); });
           })() : empty('이 달의 기록이 없습니다', '')) + (S.mym < monthStart(YM, 5).slice(0, 7) ? '<span class="sub">최근 6개월 기록만 불러옵니다.</span>' : '');
     } else if (tab === 'cats') {
       if (!X.pid) return noBiz();
-      var KN = S.sp === 'fam' ? { revenue: '수입', cogs: '기타 지출', expense: '지출' } : { revenue: '매출', cogs: '원가', expense: '비용' };
+      var KN = { revenue: '수입', cogs: '기타 지출', expense: '지출' };   /* 사업 공간을 걷어내 매출 · 원가라는 말을 쓰지 않음(2026-11-29 대표) — 「기타 지출」 묶음은 분류가 있을 때만 */
       body = '<div class="row"><b style="font-size:15px">분류 ' + X.cats.filter(function (c) { return !c.archived; }).length + '개</b><button type="button" class="pill" data-newcat="1">+ 분류</button></div>'
-        + ['revenue', 'cogs', 'expense'].map(function (k) { var cs = X.cats.filter(function (c) { return c.kind === k && !c.archived; }); return '<div class="card" style="gap:6px"><b style="font-size:15px">' + KN[k] + '</b>' + (cs.length ? cs.map(function (c) { return '<span style="font-size:14.5px;border-top:1px solid var(--u-hair);padding-top:6px">' + esc(c.name) + '</span>'; }).join('') : '<span class="sub">없음</span>') + '</div>'; }).join('');
+        + ['revenue', 'cogs', 'expense'].map(function (k) { var cs = X.cats.filter(function (c) { return c.kind === k && !c.archived; }); if (k === 'cogs' && !cs.length) return ''; return '<div class="card" style="gap:6px"><b style="font-size:15px">' + KN[k] + '</b>' + (cs.length ? cs.map(function (c) { return '<span style="font-size:14.5px;border-top:1px solid var(--u-hair);padding-top:6px">' + esc(c.name) + '</span>'; }).join('') : '<span class="sub">없음</span>') + '</div>'; }).join('');
     } else if (tab === 'staff') {
       if (!X.pid) return noBiz();
       body = (bizProfs().length > 1 ? '<div class="fld"><label for="pidSel">사업장</label><select id="pidSel" class="sel">' + bizProfs().map(function (p) { return '<option value="' + p.id + '"' + (p.id === X.pid ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') + '</select></div>' : '')

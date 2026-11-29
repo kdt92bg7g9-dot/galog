@@ -708,7 +708,7 @@ def flow_home(pg):
 
 
 def famlink(pg):
-    """가족 초대 링크(2026-11-29, sql/1268): 가족 수정 → 구성원 초대하기 → 링크(여러 사람 · 7일) → 복사 · 끄기 / 받은 사람: 로그인 화면이 남긴 표 → 「참여하기」를 누를 때만 참여"""
+    """가족 초대 링크(2026-11-29, sql/1268): 가족 수정 → 구성원 초대하기 → 링크(여러 사람 · 7일) → 복사 · 끄기 / 받은 사람: 로그인 화면이 남긴 표 → 가계부에 들어오면 바로 참여 — 예전 설명: 누를 때만 참여"""
     S = 'famlink'
     pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(4500); clean(pg)
     pg.evaluate("() => { var b = document.querySelector('[data-spnew=fam]'); b && b.click(); }"); pg.wait_for_timeout(700)
@@ -729,12 +729,8 @@ def famlink(pg):
     pg.evaluate("() => document.querySelector('[data-famrevoke]').click()"); pg.wait_for_timeout(600)
     ok(S, '두 번 누르면 모두 끄고 창 닫힘', pg.evaluate("() => window.__fjr === 1 && document.getElementById('sheetWrap').hidden"))
     # 받은 사람
-    pg.goto('https://galog.kr/login.html?fam=qa0123456789abcdef0123456789abcdef', wait_until='commit'); pg.wait_for_timeout(1200)
-    ok(S, '로그인 화면이 초대 표를 기기에 남김', pg.evaluate("() => localStorage.getItem('ds.faminv') === 'qa0123456789abcdef0123456789abcdef'"))
-    pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(5000); clean(pg)
-    ok(S, '가계부에서 「…에 참여하시겠습니까?」 · 저절로 참여하지 않음', pg.evaluate("() => /참여하시겠습니까/.test((document.getElementById('sheet') || {}).textContent || '') && !window.__fja && !!document.querySelector('[data-famjoin=\"1\"]') && !!document.querySelector('[data-famjoin=\"0\"]')"))
-    pg.evaluate("() => document.querySelector('[data-famjoin=\"1\"]').click()"); pg.wait_for_timeout(1800)
-    ok(S, '「참여하기」를 누르면 참여 · 표 지움', pg.evaluate("() => window.__fja === 1 && !localStorage.getItem('ds.faminv')"))
+    pg.goto('https://galog.kr/login.html?fam=qa0123456789abcdef0123456789abcdef', wait_until='commit'); pg.wait_for_timeout(8000)
+    ok(S, '이미 로그인한 사람: 링크 → 가계부로 넘어가 묻지 않고 바로 참여 · 표 지움', pg.evaluate("() => /\\/ledger\\//.test(location.pathname) && window.__fja === 1 && !localStorage.getItem('ds.faminv') && !document.querySelector('[data-famjoin]')"), pg.evaluate("() => location.pathname + ' fja=' + window.__fja + ' tok=' + localStorage.getItem('ds.faminv')"))
     pg.evaluate("() => localStorage.setItem('ds.faminv', 'zz0123456789abcdef0123456789abcdef')")
     pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(5000)
     ok(S, '틀린 링크는 안내만 하고 표 지움', pg.evaluate("() => !localStorage.getItem('ds.faminv') && !/참여하시겠습니까/.test((document.getElementById('sheet') || {}).textContent || '')"))

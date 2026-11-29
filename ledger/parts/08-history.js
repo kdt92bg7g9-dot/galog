@@ -163,8 +163,8 @@
         + '<div class="note"><span>' + esc(e.created_by === UID ? '나' : memName(e.created_by)) + '의 가계부에서 공유한 기록입니다. 그 가계부에서 고치거나 지우면 이 공간에도 함께 바뀝니다.</span></div>');
     }
     S.edit = id; S.editRow = e;   /* 창을 연 동안 목록을 새로 불러와도 고치던 줄을 잃지 않게(2026-11-27 「매출 · 비용 수정」 저장 오류) */
-    var KN = { revenue: '매출', cogs: '원가', expense: '비용' }, cats = X.cats.filter(function (c) { return !c.archived || c.id === e.category_id; });
-    openSheet('<span class="grip"></span><div class="sh-h"><b>매출 · 비용 수정</b>' + XB + '</div>'
+    var KN = { revenue: '수입', cogs: '기타 지출', expense: '지출' }, cats = X.cats.filter(function (c) { return !c.archived || c.id === e.category_id; });
+    openSheet('<span class="grip"></span><div class="sh-h"><b>기록 수정</b>' + XB + '</div>'
       + F('fCat', '분류', '<select id="fCat" class="sel">' + cats.map(function (c) { return '<option value="' + c.id + '"' + (c.id === e.category_id ? ' selected' : '') + '>' + KN[c.kind] + ' · ' + esc(c.name) + '</option>'; }).join('') + '</select>')
       + '<div class="grid2">' + F('fAmt', '금액', numIn('fAmt', e.amount)) + F('fDate', '날짜', '<input id="fDate" type="date" value="' + esc(e.entry_date) + '">') + '</div>'
       + F('fMemo', '메모', '<input id="fMemo" type="text" maxlength="200" value="' + esc(e.memo || '') + '">')
@@ -364,7 +364,7 @@
   }
   function sheetNewCat() {
     openSheet('<span class="grip"></span><div class="sh-h"><b>분류 추가</b>' + XB + '</div>'
-      + F('fKindC', '종류', sel('fKindC', [['revenue', '매출'], ['cogs', '원가'], ['expense', '비용']], 'expense'))
+      + F('fKindC', '종류', sel('fKindC', [['expense', '지출'], ['revenue', '수입']], 'expense'))
       + F('fName', '이름', '<input id="fName" type="text" maxlength="40" autocomplete="off" placeholder="예: 배달 수수료">')
       + '<button type="button" class="btn" data-upd="newcat">추가</button>');
   }

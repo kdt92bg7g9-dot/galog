@@ -1,3 +1,8 @@
+## v3.54.52 — Join right away from an invite link (2026-11-29)
+
+- Open a family invite link, then sign up or log in, and you join that family right away. This also applies if you already have an account.
+- Categories in Settings are now grouped as "Income" and "Spending".
+
 ## v3.54.51 — Routine check (2026-11-29)
 
 - Fixed the family home folding away the quick entry box and its cards.

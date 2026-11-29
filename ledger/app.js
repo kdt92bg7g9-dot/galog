@@ -200,7 +200,7 @@
   window.DS_LEDGER_HOME = function () { try { closeSheet(true); } catch (e) {} C.sel = TODAY; C.on = { me: true, fam: true, store: true }; go('glance'); try { window.scrollTo(0, 0); } catch (e2) {} };
   function famWho(id) { var m = X.famwho || {}; return Array.isArray(m[id]) ? m[id] : null; }
   /* 가족 초대 링크(2026-11-29 대표 「구성원 초대하기 → 가입 링크 공유 → 그 링크로 가입하면 해당 가족 구성원으로 바로 참여 · 같은 링크로 여러 명」, sql/1268):
-     가계부를 만든 사람만 링크를 만듦(7일 · 여러 사람). 받은 사람은 가입 · 로그인 뒤 「참여하기」를 눌러야 구성원이 됨. 가록이 메일을 보내지 않고 이용자가 직접 링크를 보냄 */
+     가계부를 만든 사람만 링크를 만듦(7일 · 여러 사람). 받은 사람은 링크를 누르고 가입 · 로그인하면 바로 구성원이 됨(이미 가입한 사람도 같음). 가록이 메일을 보내지 않고 이용자가 직접 링크를 보냄 */
   var FAMLINK_ON = true;   /* sql/1268 운영 실행함(2026-11-29) */
   var FAMINV_KEY = 'ds.faminv', FAML = null;
   function famOwn(sp) { if (!sp || sp.virt) return false; if (!sp.led) return true; var p = X.profiles.filter(function (q) { return q.id === sp.led; })[0]; return !!p && p.user_id === UID; }
@@ -219,7 +219,7 @@
   function sheetFamInvite() {
     var F = FAML; if (!F) return;
     openSheet('<span class="grip"></span><div class="sh-h"><b>구성원 초대하기</b>' + XB + '</div>'
-      + '<span class="sub">이 링크로 가입하거나 로그인한 분이 「참여하기」를 누르면 「' + esc(F.name) + '」의 구성원이 됩니다.</span>'
+      + '<span class="sub">이 링크를 누르고 가입하거나 로그인한 분은 바로 「' + esc(F.name) + '」의 구성원이 됩니다.</span>'
       + '<div id="famLinkBox" role="textbox" aria-readonly="true" aria-label="가족 초대 링크" style="padding:12px 14px;border-radius:14px;border:1px solid var(--u-hair2);background:var(--u-bg);font-size:13px;line-height:1.5;word-break:break-all;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all;text-align:left">' + esc(F.url) + '</div>'
       + '<button type="button" class="btn" data-famshare="1">초대 링크 보내기</button>'
       + '<button type="button" class="btn ghost" data-famcopy="1">링크 복사</button>'
@@ -231,14 +231,14 @@
     try { if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(F.url).then(done, sel); } catch (e) {}
     sel(); function sel() { var i = $('famLinkBox'); if (!i) return; try { var rg = document.createRange(); rg.selectNodeContents(i); var sl = getSelection(); sl.removeAllRanges(); sl.addRange(rg); } catch (e0) {} try { if (document.execCommand('copy')) done(); else toast('링크를 길게 눌러 복사해 주시길 바랍니다'); } catch (e2) { toast('링크를 길게 눌러 복사해 주시길 바랍니다'); } } }
   function famShare() { var F = FAML; if (!F) return;
-    if (navigator.share) { try { navigator.share({ title: '가록 가족 초대', text: '가록에서 「' + F.name + '」 가계부를 함께 쓰려고 초대합니다. 아래 링크로 가입하거나 로그인한 뒤 「참여하기」를 눌러 주시길 바랍니다.', url: F.url }).catch(function () {}); return; } catch (e) {} }
+    if (navigator.share) { try { navigator.share({ title: '가록 가족 초대', text: '가록에서 「' + F.name + '」 가계부를 함께 쓰려고 초대합니다. 아래 링크를 누르고 가입하거나 로그인하시면 바로 참여됩니다.', url: F.url }).catch(function () {}); return; } catch (e) {} }
     famCopy(); }
   async function famRevoke(btn) { var F = FAML; if (!F || S.busy) return;
     if (!btn._sure) { btn._sure = 1; btn.textContent = '한 번 더 누르면 지금까지 만든 초대 링크가 모두 꺼집니다'; return; }
     S.busy = true; var r = await sb.rpc('biz_join_link_revoke', { p_profile: F.led }); S.busy = false;
     if (r.error) return toast('끄지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다');
     FAML = null; closeSheet(); toast('초대 링크를 모두 껐습니다. 이미 참여한 구성원은 그대로입니다'); }
-  /* 초대 링크로 들어온 분: 로그인 화면이 기기에 남긴 표(ds.faminv)로 어느 가족인지 보여 주고, 「참여하기」를 누를 때만 참여 */
+  /* 초대 링크로 들어온 분: 로그인 화면이 기기에 남긴 표(ds.faminv)로 그 가족의 구성원으로 바로 참여 */
   var FAMJ = null;
   function famJoinTok() { var t = ''; try { t = localStorage.getItem(FAMINV_KEY) || ''; } catch (e) {} return /^[A-Za-z0-9]{32,64}$/.test(t) ? t : ''; }
   function famJoinDrop() { try { localStorage.removeItem(FAMINV_KEY); } catch (e) {} FAMJ = null; }
@@ -252,11 +252,7 @@
       if (d.why === 'SELF') return;
       return toast(d.why === 'EXPIRED' ? '초대 링크의 기간(7일)이 지났습니다. 새 링크를 받아 주시길 바랍니다' : d.why === 'REVOKED' ? '초대한 분이 이 링크를 껐습니다. 새 링크를 받아 주시길 바랍니다' : d.why === 'TOO_MANY' ? '잠시 뒤 다시 해 주시길 바랍니다' : '초대 링크를 찾을 수 없습니다. 받은 링크를 다시 확인해 주시길 바랍니다'); }
     FAMJ = { t: t, name: d.name || '가족', by: d.by || '', edit: !!d.edit };
-    openSheet('<span class="grip"></span><div class="sh-h"><b>「' + esc(FAMJ.name) + '」에 참여하시겠습니까?</b>' + XB + '</div>'
-      + '<span class="sub">' + (FAMJ.by ? esc(FAMJ.by) + ' 님이 초대했습니다. ' : '') + '참여하면 이 가족의 가계부를 함께 ' + (FAMJ.edit ? '기록합니다' : '봅니다') + '.</span>'
-      + '<span class="sub">내 가계부의 기록은 「내 가계부에서 공유」로 고른 건만 이 가족에 올라갑니다. 권한은 초대한 분이 정합니다.</span>'
-      + '<button type="button" class="btn" data-famjoin="1">참여하기</button>'
-      + '<button type="button" class="btn ghost" data-famjoin="0">참여하지 않기</button>');
+    return famJoinDo(true);   /* 링크를 누른 것이 참여 의사 — 묻지 않고 바로 구성원으로(2026-11-29 대표 「링크 누르면 바로 등록」). 참여한 가족 화면으로 옮기고 알림 한 줄 */
   }
   async function famJoinDo(yes, btn) {
     var J = FAMJ; if (!J || S.busy) return;
@@ -3639,21 +3635,21 @@
       if (FM && fsp && fsp.led !== X.pid) return '<div class="card" style="padding:20px">' + (window.DS_LOADER ? DS_LOADER.lines(3) : '<span class="sub">불러오는 중입니다</span>') + '</div>';
       if (!X.pid) return noBiz();
       var es = X.biz.filter(function (e) { return inYM(e.entry_date, S.mym); }).sort(function (a, b) { return a.entry_date < b.entry_date ? 1 : -1; });
-      var L1 = FM ? '수입' : '매출', L2 = FM ? '지출' : '비용', c2 = FM ? 'var(--s-fam)' : 'var(--s-store)';
+      var L1 = '수입', L2 = '지출', c2 = FM ? 'var(--s-fam)' : 'var(--s-store)';
       body = monthNav() + '<div class="grid2"><div class="card" style="gap:2px"><span class="sub">' + L1 + '</span><b class="mid">' + W(bizRev(S.mym)) + '</b></div><div class="card" style="gap:2px"><span class="sub">' + L2 + '</span><b class="mid">' + W(bizCost(S.mym)) + '</b></div></div>'
         + splitBar(bizRev(S.mym), bizCost(S.mym), L1, L2, 'var(--u-ok)', c2)
         + '<div class="row"><b style="font-size:15px">' + es.length + '건</b>' + (FM ? '<span style="display:flex;gap:6px"><button type="button" class="pill" data-famrec="expense">+ 지출</button><button type="button" class="pill" data-famrec="revenue">+ 수입</button></span>' : '<button type="button" class="pill" data-form="biz">+ 기록</button>') + '</div>'
         + (es.length ? (function () {
-            var catOf = function (e) { return X.cats.filter(function (x) { return x.id === e.category_id; })[0] || {}; }, KN = FM ? { revenue: '수입', cogs: '지출', expense: '지출' } : { revenue: '매출', cogs: '원가', expense: '비용' };
+            var catOf = function (e) { return X.cats.filter(function (x) { return x.id === e.category_id; })[0] || {}; }, KN = { revenue: '수입', cogs: '지출', expense: '지출' };
             return dayGroups(es, 'entry_date', function (e) { var c = catOf(e), rv = c.kind === 'revenue';
               return noteWrap(noteBtn('biz', null, X.pid, e.id, e.memo || c.name), editBtn('data-ebiz', e.id, esc(e.memo || c.name || '분류 없음'), (e.memo ? esc(c.name || '분류 없음') + (KN[c.kind] ? ' · ' : '') : '') + (KN[c.kind] || (e.memo ? '' : '분류 없음')), '<b class="' + (rv ? 'pos' : '') + '" style="flex:none">' + (rv ? '+' : '') + W(e.amount) + '</b>', badge(c.name || '분류', c.id || 'x')));
             }, function (rs) { var o = 0, i = 0; rs.forEach(function (e) { if (catOf(e).kind === 'revenue') i += +e.amount || 0; else o += +e.amount || 0; }); return inOut(o, i); });
           })() : empty('이 달의 기록이 없습니다', '')) + (S.mym < monthStart(YM, 5).slice(0, 7) ? '<span class="sub">최근 6개월 기록만 불러옵니다.</span>' : '');
     } else if (tab === 'cats') {
       if (!X.pid) return noBiz();
-      var KN = S.sp === 'fam' ? { revenue: '수입', cogs: '기타 지출', expense: '지출' } : { revenue: '매출', cogs: '원가', expense: '비용' };
+      var KN = { revenue: '수입', cogs: '기타 지출', expense: '지출' };   /* 사업 공간을 걷어내 매출 · 원가라는 말을 쓰지 않음(2026-11-29 대표) — 「기타 지출」 묶음은 분류가 있을 때만 */
       body = '<div class="row"><b style="font-size:15px">분류 ' + X.cats.filter(function (c) { return !c.archived; }).length + '개</b><button type="button" class="pill" data-newcat="1">+ 분류</button></div>'
-        + ['revenue', 'cogs', 'expense'].map(function (k) { var cs = X.cats.filter(function (c) { return c.kind === k && !c.archived; }); return '<div class="card" style="gap:6px"><b style="font-size:15px">' + KN[k] + '</b>' + (cs.length ? cs.map(function (c) { return '<span style="font-size:14.5px;border-top:1px solid var(--u-hair);padding-top:6px">' + esc(c.name) + '</span>'; }).join('') : '<span class="sub">없음</span>') + '</div>'; }).join('');
+        + ['revenue', 'cogs', 'expense'].map(function (k) { var cs = X.cats.filter(function (c) { return c.kind === k && !c.archived; }); if (k === 'cogs' && !cs.length) return ''; return '<div class="card" style="gap:6px"><b style="font-size:15px">' + KN[k] + '</b>' + (cs.length ? cs.map(function (c) { return '<span style="font-size:14.5px;border-top:1px solid var(--u-hair);padding-top:6px">' + esc(c.name) + '</span>'; }).join('') : '<span class="sub">없음</span>') + '</div>'; }).join('');
     } else if (tab === 'staff') {
       if (!X.pid) return noBiz();
       body = (bizProfs().length > 1 ? '<div class="fld"><label for="pidSel">사업장</label><select id="pidSel" class="sel">' + bizProfs().map(function (p) { return '<option value="' + p.id + '"' + (p.id === X.pid ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') + '</select></div>' : '')
@@ -3846,8 +3842,8 @@
         + '<div class="note"><span>' + esc(e.created_by === UID ? '나' : memName(e.created_by)) + '의 가계부에서 공유한 기록입니다. 그 가계부에서 고치거나 지우면 이 공간에도 함께 바뀝니다.</span></div>');
     }
     S.edit = id; S.editRow = e;   /* 창을 연 동안 목록을 새로 불러와도 고치던 줄을 잃지 않게(2026-11-27 「매출 · 비용 수정」 저장 오류) */
-    var KN = { revenue: '매출', cogs: '원가', expense: '비용' }, cats = X.cats.filter(function (c) { return !c.archived || c.id === e.category_id; });
-    openSheet('<span class="grip"></span><div class="sh-h"><b>매출 · 비용 수정</b>' + XB + '</div>'
+    var KN = { revenue: '수입', cogs: '기타 지출', expense: '지출' }, cats = X.cats.filter(function (c) { return !c.archived || c.id === e.category_id; });
+    openSheet('<span class="grip"></span><div class="sh-h"><b>기록 수정</b>' + XB + '</div>'
       + F('fCat', '분류', '<select id="fCat" class="sel">' + cats.map(function (c) { return '<option value="' + c.id + '"' + (c.id === e.category_id ? ' selected' : '') + '>' + KN[c.kind] + ' · ' + esc(c.name) + '</option>'; }).join('') + '</select>')
       + '<div class="grid2">' + F('fAmt', '금액', numIn('fAmt', e.amount)) + F('fDate', '날짜', '<input id="fDate" type="date" value="' + esc(e.entry_date) + '">') + '</div>'
       + F('fMemo', '메모', '<input id="fMemo" type="text" maxlength="200" value="' + esc(e.memo || '') + '">')
@@ -4047,7 +4043,7 @@
   }
   function sheetNewCat() {
     openSheet('<span class="grip"></span><div class="sh-h"><b>분류 추가</b>' + XB + '</div>'
-      + F('fKindC', '종류', sel('fKindC', [['revenue', '매출'], ['cogs', '원가'], ['expense', '비용']], 'expense'))
+      + F('fKindC', '종류', sel('fKindC', [['expense', '지출'], ['revenue', '수입']], 'expense'))
       + F('fName', '이름', '<input id="fName" type="text" maxlength="40" autocomplete="off" placeholder="예: 배달 수수료">')
       + '<button type="button" class="btn" data-upd="newcat">추가</button>');
   }
@@ -5097,9 +5093,9 @@
   }
   function formBiz() {
     if (!X.pid) return sheetNewBiz();
-    var cats = X.cats.filter(function (c) { return !c.archived; }), KN = { revenue: '매출', cogs: '원가', expense: '비용' };
+    var cats = X.cats.filter(function (c) { return !c.archived; }), KN = { revenue: '수입', cogs: '기타 지출', expense: '지출' };
     if (!cats.length) { S.catBack = true; return sheetNewCat(); }
-    openSheet('<span class="grip"></span><div class="sh-h"><b>사업 매출 · 비용</b>' + XB + '</div>'
+    openSheet('<span class="grip"></span><div class="sh-h"><b>' + (S.sp === 'store' ? '사업 매출 · 비용' : '가계부 기록') + '</b>' + XB + '</div>'
       + F('fCat', '분류', '<select id="fCat" class="sel">' + ['revenue', 'cogs', 'expense'].map(function (k) { var cs = cats.filter(function (c) { return c.kind === k; }); return cs.length ? '<optgroup label="' + KN[k] + '">' + cs.map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; }).join('') + '</optgroup>' : ''; }).join('') + '</select>')
       + '<button type="button" class="pill" data-newcat="back" data-ds-new="2026-11-19" style="align-self:flex-start;margin-top:-4px">+ 분류 추가</button>'
       + '<div class="grid2">' + F('fAmt', '금액', amountIn()) + F('fDate', '날짜', dateIn()) + '</div>'
