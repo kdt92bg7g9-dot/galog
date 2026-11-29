@@ -258,9 +258,9 @@
     if (PERMCAL && !L.cal) pm.cal = 'no';
     return pm;
   }
-  /* 보낸 초대 링크(2026-11-29 대표 「내가 보낸 초대 링크 내역은 어디서」 — sql/1281 biz_join_links_mine · biz_join_link_revoke_one, 운영 실행 뒤 LINKLIST = true):
+  /* 보낸 초대 링크(2026-11-29 대표 「내가 보낸 초대 링크 내역은 어디서」 — sql/1281 biz_join_links_mine · biz_join_link_revoke_one, 2026-11-29 운영 실행함):
      가족 수정 창 「보낸 초대 링크」 → 만든 날 · 남은 기간 · 쓴 횟수 · 권한 · 「끊기」(두 번). 링크 주소는 서버에 암호처럼 바꿔 두어 다시 보여 줄 수 없음 */
-  var LINKLIST = false; try { if (localStorage.getItem('qa.linklist') === '1') LINKLIST = true; } catch (eLL) {}
+  var LINKLIST = true;   /* sql/1281 운영 실행함(2026-11-29) */
   function famLinkPermTx(pm, also) {
     pm = pm || {}; var led = !pm.entry ? '가계부 보지 않음' : pm.entry === 'view' ? '가계부 보기만' : (pm.entry_add === 'no' || pm.entry_edit === 'no' || pm.entry_del === 'no') ? '가계부 일부 허용' : '가계부 모두 허용';
     var pet = also && also.pet ? ' · 반려동물 기록' + ((also.pet_hide || []).length ? '(일부 가림)' : '') : '';

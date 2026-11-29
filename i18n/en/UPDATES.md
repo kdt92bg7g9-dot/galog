@@ -1,3 +1,7 @@
+## v3.54.88 — View and revoke sent invite links (2026-11-29)
+
+- In the family settings sheet, View sent invite links shows when each link was created, how long it stays open and how many joined, and lets you revoke links one by one.
+
 ## v3.54.87 — Tour on the real screen · pull to refresh (2026-11-29)
 
 - The 1-minute tour now walks through key features on your actual screen instead of a sample screen.
