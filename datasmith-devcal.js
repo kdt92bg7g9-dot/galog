@@ -38,8 +38,10 @@
   async function run() {
     var P = plug(), s = st(); if (!P || !s.on) return;
     if (busy) { again = true; return; } busy = true;
+    var stg = 'cal';   /* 어느 단계에서 막혔는지(cal = 「가록」 캘린더 만들기 · ev = 일정 넣기) — 실패 글을 단계마다 다르게 보여 줌(2026-11-29 같은 아이폰에서 다시 실패) */
     try {
       var cal = await ensureCal(P, s); if (!cal) throw new Error('no calendar');
+      stg = 'ev';
       var map = s.map || {}, want = {};
       last.forEach(function (e) { want[e.uid] = e; });
       for (var uid in want) {
@@ -50,9 +52,17 @@
       }
       var today = new Date(); today.setHours(0, 0, 0, 0); var T = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
       for (var k in map) { if (want[k] || map[k].d < T) continue; try { await P.deleteEvent({ id: map[k].id }); } catch (x) {} delete map[k]; }   /* 가록에서 지우거나 바꾼 앞으로의 일정만 정리 */
-      s.map = map; s.at = Date.now(); s.err = ''; put(s);
-    } catch (e) { s.err = String(e && e.message || e).slice(0, 80); put(s); }
+      s.map = map; s.at = Date.now(); s.err = ''; s.stg = ''; put(s);
+    } catch (e) { s.err = String(e && e.message || e).slice(0, 80); s.stg = stg; put(s); }
     busy = false; if (again) { again = false; run(); }
+  }
+  /* 실패 글: 권한 · 캘린더 만들기 · 일정 넣기를 나눠 말함(l = 카드 한 줄용 짧은 글) */
+  function failTx(l) {
+    var s = st();
+    if (/denied|not authori|permission/i.test(s.err || '')) return l ? '캘린더 권한이 없어 넣지 못했습니다' : '캘린더 권한이 없어 휴대폰 캘린더에 넣지 못했습니다';
+    if (s.stg === 'cal') return l ? '「가록」 캘린더를 만들지 못했습니다' : '휴대폰에 「가록」 캘린더를 만들지 못했습니다';
+    if (s.stg === 'ev') return l ? '일정을 넣지 못했습니다' : '휴대폰 캘린더에 일정을 넣지 못했습니다';
+    return l ? '넣지 못했습니다' : '휴대폰 캘린더에 넣지 못했습니다';
   }
   async function turnOn() {
     var P = plug(); if (!P) return;
@@ -62,14 +72,14 @@
     try { if (window.DS_LEDGER_RERENDER) window.DS_LEDGER_RERENDER(); } catch (e) {}   /* 가계부가 앞으로의 일정을 다시 넘기게 */
     await new Promise(function (r) { setTimeout(r, 1800); }); await run();
     for (var i = 0; i < 80 && busy; i++) await new Promise(function (r) { setTimeout(r, 250); });
-    toast(st().err ? '휴대폰 캘린더에 넣지 못했습니다' : '휴대폰 캘린더에 넣었습니다'); refresh();
+    toast(st().err ? failTx() : '휴대폰 캘린더에 넣었습니다'); refresh();
   }
   async function retry() {
     var s = st(); if (!s.on) return; var c = document.getElementById('ds-devcal'), n = c && c.querySelector('[data-dc-line]'); if (n) n.textContent = '맞추는 중입니다';
     try { if (window.DS_LEDGER_RERENDER) window.DS_LEDGER_RERENDER(); } catch (e) {}
     await new Promise(function (r) { setTimeout(r, 600); }); await run();
     for (var i = 0; i < 80 && busy; i++) await new Promise(function (r) { setTimeout(r, 250); });
-    toast(st().err ? '휴대폰 캘린더에 넣지 못했습니다' : '휴대폰 캘린더에 넣었습니다'); refresh();
+    toast(st().err ? failTx() : '휴대폰 캘린더에 넣었습니다'); refresh();
   }
   async function turnOff(rm) {
     var P = plug(), s = st(); s.on = false;
@@ -81,7 +91,7 @@
     if (!plug()) return '';
     var s = st(), on = !!s.on, at = s.at ? new Date(s.at) : null;
     var bad = on && !!s.err;
-    var line = on ? (bad ? '넣지 못했습니다' : at ? '마지막으로 맞춘 때 ' + (at.getMonth() + 1) + '.' + at.getDate() + ' ' + String(at.getHours()).padStart(2, '0') + ':' + String(at.getMinutes()).padStart(2, '0') : '맞추는 중입니다') : '가계부 일정을 휴대폰 캘린더에서도 봅니다';
+    var line = on ? (bad ? failTx(1) : at ? '마지막으로 맞춘 때 ' + (at.getMonth() + 1) + '.' + at.getDate() + ' ' + String(at.getHours()).padStart(2, '0') + ':' + String(at.getMinutes()).padStart(2, '0') : '맞추는 중입니다') : '가계부 일정을 휴대폰 캘린더에서도 봅니다';
     var ic = '<span aria-hidden="true" style="flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--u-soft);color:var(--u-acc)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg></span>';
     var B = 'flex:none;width:auto;min-height:40px;padding:0 16px;font-size:14.5px;white-space:nowrap';
     return '<div class="card" id="ds-devcal" data-fold-label="휴대폰 캘린더" data-ds-new="2026-11-28" style="gap:12px">'

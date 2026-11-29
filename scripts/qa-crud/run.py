@@ -1326,6 +1326,16 @@ def devcal(pg):
     pg.evaluate("() => document.querySelector('#ds-devcal [data-devcal=off]').click()"); pg.wait_for_timeout(300)
     pg.evaluate("() => document.querySelector('#ds-devcal [data-devcal=rm]').click()"); pg.wait_for_timeout(900)
     ok(S, '끄면서 「가록」 캘린더 지우기 · 다시 켜기 단추', pg.evaluate("() => window.__cal.cals.length === 0 && !!document.querySelector('#ds-devcal [data-devcal=on]')"))
+    # 실패 글을 단계마다 다르게(2026-11-29 — 같은 아이폰에서 다시 실패, 어느 단계인지 기록에 남게): 캘린더 만들기 실패 → 일정 넣기 실패 → 다시 시도로 성공
+    pg.evaluate("() => { var P = Capacitor.Plugins.CapacitorCalendar; P.__cc = P.createCalendar; P.createCalendar = function () { return Promise.reject(new Error('An I/O error occurred while accessing the calendar.')); }; document.querySelector('#ds-devcal [data-devcal=on]').click(); }"); pg.wait_for_timeout(5200)
+    r = pg.evaluate("() => ({ line: (document.querySelector('#ds-devcal [data-dc-line]') || {}).textContent, retry: !!document.querySelector('#ds-devcal [data-devcal=retry]'), stg: JSON.parse(localStorage.getItem('ds.devcal.v1') || '{}').stg })")
+    ok(S, '캘린더 만들기 실패: 「가록」 캘린더를 만들지 못했습니다 · 다시 시도', r['stg'] == 'cal' and '캘린더를 만들지 못했습니다' in (r['line'] or '') and r['retry'], str(r))
+    pg.evaluate("() => { var P = Capacitor.Plugins.CapacitorCalendar; P.createCalendar = P.__cc; P.__ce = P.createEvent; P.createEvent = function () { return Promise.reject(new Error('save failed')); }; document.querySelector('#ds-devcal [data-devcal=retry]').click(); }"); pg.wait_for_timeout(3600)
+    r = pg.evaluate("() => ({ line: (document.querySelector('#ds-devcal [data-dc-line]') || {}).textContent, stg: JSON.parse(localStorage.getItem('ds.devcal.v1') || '{}').stg, w: document.documentElement.scrollWidth <= innerWidth + 1 })")
+    ok(S, '일정 넣기 실패: 일정을 넣지 못했습니다 · 넘침 없음', r['stg'] == 'ev' and '일정을 넣지 못했습니다' in (r['line'] or '') and r['w'], str(r))
+    pg.evaluate("() => { var P = Capacitor.Plugins.CapacitorCalendar; P.createEvent = P.__ce; document.querySelector('#ds-devcal [data-devcal=retry]').click(); }"); pg.wait_for_timeout(3600)
+    r = pg.evaluate("() => ({ s: JSON.parse(localStorage.getItem('ds.devcal.v1') || '{}'), n: Object.keys(window.__cal.ev).length, retry: !!document.querySelector('#ds-devcal [data-devcal=retry]') })")
+    ok(S, '다시 시도로 성공: 실패 표시 사라짐 · 일정 들어감', not r['s'].get('err') and not r['s'].get('stg') and r['n'] >= 1 and not r['retry'], str(r)[:200])
 
 
 def widget(pg):

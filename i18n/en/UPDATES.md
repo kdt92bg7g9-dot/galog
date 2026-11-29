@@ -1,3 +1,6 @@
+## v3.54.90 — Clearer message when adding to your phone calendar fails (2026-11-29)
+
+- When Add to phone calendar does not work, the message now tells you whether it stopped at calendar access, creating the calendar or adding the events.
 ## v3.54.89 — Restored pet profiles show in their family again (2026-11-29)
 
 - A pet profile restored after deletion appears again in the family it belonged to, and an old deletion mark left on a device no longer removes it.
