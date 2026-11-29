@@ -747,7 +747,7 @@ def fam_scope(pg):
     pg.evaluate("() => { var b = document.querySelector('[data-famperm],[data-memperm]'); if (b) { if (window.DS_TABTILES) DS_TABTILES.reveal(b); b.click(); } }"); pg.wait_for_timeout(900)
     ok(S, '권한 창: 가계부 「보기」를 끌 수 있음', pg.evaluate("() => { var b = document.querySelector('[data-fpk=\"led:view\"]'); return !!b && !b.disabled && b.getAttribute('aria-checked') === 'true'; }"))
     pg.evaluate("() => document.querySelector('[data-fpk=\"led:view\"]').click()"); pg.wait_for_timeout(300)
-    ok(S, '보기를 끄면 입력 · 수정 · 삭제도 꺼짐', pg.evaluate("() => [].every.call(document.querySelectorAll('[data-fpk^=\"led:\"]'), function (b) { return b.getAttribute('aria-checked') === 'false'; })"))
+    ok(S, '보기를 끄면 입력 · 수정 · 삭제도 꺼짐', pg.evaluate("() => ['add', 'edit', 'del'].every(function (k) { return document.querySelector('[data-fpk=\"led:' + k + '\"]').getAttribute('aria-checked') === 'false'; }) && !!document.querySelector('[data-fpk=\"led:cal\"]')"))
     pg.evaluate("() => document.querySelector('[data-fpermsave]').click()"); pg.wait_for_timeout(1200)
     ok(S, '저장: entry · report 없이 보냄', pg.evaluate("() => { var a = (window.__PERMS || []).slice(-1)[0]; return !!a && a.p_member === 'm2' && !a.p_perms.entry && !a.p_perms.report; }"))
     pg.evaluate("() => localStorage.setItem('qa.famled', 'nov')")

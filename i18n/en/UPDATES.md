@@ -1,3 +1,8 @@
+## v3.54.59 — Choose who can see each entry (2026-11-29)
+
+- In a family ledger you can now set “Who can see this entry.” With “Only selected people can see” on, people who join later won't see it either.
+- A ledger's creator can also choose, member by member, who can see events shared to the family space.
+
 ## v3.54.58 — Family entry form now matches yours (2026-11-29)
 
 - The spending and income form in a family ledger now has the same order and look as the one in your own ledger.

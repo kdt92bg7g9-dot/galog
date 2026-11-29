@@ -190,7 +190,7 @@
   /* 가족 공간 사람마다 권한(2026-11-23 대표 「개선 다」 — 돌봄처럼 가계부 공간도): 서버에 이미 있는 구성원 권한(biz_members.perms · biz_can · biz_member_set_perms)을 씀 — 새 SQL 없음.
      「함께 기록」(가계부 보기 · 추가 · 수정 · 삭제) 또는 「보기 전용」. 만든 사람만 바꾸고, 창에서 고른 뒤 「저장」을 눌러야 바뀝니다 */
   var FAMLV = { edit: '함께 기록', view: '보기 전용', none: '가계부 안 보임' };
-  var PERMCAL = false;   /* 일정 보기 범위 — sql/1271 운영 실행 뒤 true */
+  var PERMCAL = true;   /* 일정 보기 범위 — sql/1271 운영 실행함(2026-11-29) */
   /* 보는 범위(2026-11-29 대표 「구성원별로 가족 안에서 조회할 수 있는 정보의 범위를 제어」 · 「아예 안 보이게」): 만든 사람이 이 구성원의 가계부 보기를 끄면
      서버가 금액 · 내역을 내주지 않고(biz_can view), 이 화면도 가계부 칸 · 「기록」 · 「통계」 탭을 아예 그리지 않음 */
   function ledNoView() { try { var sp = curSpace(); if (S.sp !== 'fam' || !sp || !sp.led || sp.led !== X.pid) return false; var prof = X.profiles.filter(function (q) { return q.id === X.pid; })[0]; if (!prof || prof.user_id === UID) return false;
@@ -435,7 +435,7 @@
   }
   /* 기록 하나하나 보는 사람(2026-11-29 대표 「특정 내역들 안에도 권한 설정」 — sql/1271 biz_entry_vis): 그 기록을 남긴 사람 · 가계부를 만든 사람이 정함.
      「고른 사람만 보기」를 켜면 고른 사람 + 남긴 사람 + 만든 사람에게만 서버가 내줌(나중에 들어오는 사람에게도 안 보임 — 2026-11-29 대표 「아버지를 초대할 건데 이 내역은 어머니만」). 저장은 「저장」을 누를 때만 */
-  var ENTHIDE = false;   /* sql/1271 운영 실행 뒤 true */
+  var ENTHIDE = true;   /* sql/1271 운영 실행함(2026-11-29) */
   try { if (localStorage.getItem('qa.enthide') === '1') ENTHIDE = true; } catch (eQ) {}   /* 자동 시험(가짜 서버)에서만 미리 켬 */
   function ehCan(e) { var prof = X.profiles.filter(function (q) { return q.id === X.pid; })[0] || {}; return S.sp === 'fam' && (prof.user_id === UID || e.created_by === UID); }
   function ehBtn(e) { return ENTHIDE && e && ehCan(e) ? '<button type="button" class="btn ghost" data-ehide="' + esc(e.id) + '" data-ds-new="2026-11-29">이 기록을 볼 수 있는 사람' + ((X.ehide || {})[e.id] != null ? ' · 고른 사람만' : ' · 모두') + '</button>' : ''; }
