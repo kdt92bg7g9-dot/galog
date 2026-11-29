@@ -53,6 +53,7 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
   function installBarPlus(onClick) {
     var nav = document.querySelector('#ds-tabs, nav#tabs, #mobileNav, #app .tabs, .tabs');
     if (!nav) return;
+    [].forEach.call(document.querySelectorAll('[data-ds-global-plus]'), function (old) { if (old.parentNode !== nav) old.remove(); });
     var b = nav.querySelector('[data-ds-global-plus]');
     if (!b) {
       b = document.createElement('button'); b.type = 'button'; b.className = 'ds-global-plus';
