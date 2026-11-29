@@ -148,7 +148,35 @@
   window.DS_LEDGER_SPNEW = function () { return true; };
   /* 가족 홈으로(2026-11-29 「‹ ○○ 홈」 · 다른 화면의 가족 카드): 맨 위 가족 선택은 datasmith-family 가 이 기기에 적어 둠 */
   window.DS_LEDGER_HOME = function () { try { closeSheet(true); } catch (e) {} C.sel = TODAY; C.on = { me: true, fam: true, store: true }; go('glance'); try { window.scrollTo(0, 0); } catch (e2) {} };
-  function famWho(id) { var m = X.famwho || {}; return Array.isArray(m[id]) ? m[id] : null; }
+  /* 가족에 넣어 둔 프로필을 구성원에게도(2026-11-29 대표 「참여한 분 화면에 그 가족의 프로필이 따라 보이게」, sql/1277 — ds_space_share kind 'who'):
+     가족 가계부를 만든 사람이 고른 반려동물 프로필의 번호 · 이름 목록 한 줄을 그 가계부 구성원이 읽음. 내가 직접 고른 적이 있으면 내 고르기가 먼저.
+     받는 쪽은 같은 번호(없으면 같은 이름)의 내 기기 프로필과 맞춤 — 함께 쓰지 않는 프로필은 그대로 안 보임. 태아 · 영유아는 올리지 않음(기기에만 있는 기록) */
+  var FAMWHOSH = false; try { if (localStorage.getItem('qa.famwhosh') === '1') FAMWHOSH = true; } catch (eFW) {}
+  function famWhoShared(id) {
+    if (!FAMWHOSH) return null; var sp = spById(id), pid = sp ? ledOf(sp) : null, prof = pid ? X.profiles.filter(function (p) { return p.id === pid; })[0] : null;
+    if (!prof || prof.user_id === UID) return null;
+    var row = (X.spsh || []).filter(function (r) { return r.kind === 'who' && r.profile_id === pid && r.owner_id === prof.user_id; })[0];
+    var L = row && row.data && Array.isArray(row.data.list) ? row.data.list : null; if (!L) return null;
+    var M = []; try { M = window.DS_FAMILY && DS_FAMILY.members ? DS_FAMILY.members().filter(function (m) { return m.svc === 'pet'; }) : []; } catch (e) { M = []; }
+    var out = []; L.forEach(function (x) { if (!x || !x.k) return; var hit = M.filter(function (m) { return m.key === x.k; })[0] || M.filter(function (m) { return x.n && String(m.name).trim() === String(x.n).trim(); })[0]; if (hit && out.indexOf(hit.key) < 0) out.push(hit.key); });
+    return out;
+  }
+  function famWho(id) { var m = X.famwho || {}; return Array.isArray(m[id]) ? m[id] : famWhoShared(id); }
+  /* 만든 사람 쪽: 고르기를 저장했거나, 예전에 고른 것이 아직 안 올라가 있으면 한 줄 올림(이름 · 번호만) */
+  async function famWhoPush(id) {
+    try {
+      if (!FAMWHOSH || !X.spshOk) return; var sp = spById(id), pid = sp ? ledOf(sp) : null, prof = pid ? X.profiles.filter(function (p) { return p.id === pid; })[0] : null;
+      if (!prof || prof.user_id !== UID || sp.kind !== 'fam') return; var keys = (X.famwho || {})[id]; if (!Array.isArray(keys)) return;
+      var M = window.DS_FAMILY && DS_FAMILY.members ? DS_FAMILY.members() : [], list = [];
+      keys.forEach(function (k) { if (!/^pet:/.test(k)) return; var m = M.filter(function (x) { return x.key === k; })[0]; list.push({ k: k, n: m ? String(m.name || '').slice(0, 30) : '' }); });
+      list = list.slice(0, 20);
+      var cur = (X.spsh || []).filter(function (r) { return r.kind === 'who' && r.profile_id === pid && r.owner_id === UID; })[0];
+      if (cur && JSON.stringify((cur.data || {}).list || []) === JSON.stringify(list)) return;
+      var r = await sb.from('ds_space_share').upsert({ profile_id: pid, owner_id: UID, kind: 'who', ref_id: 'famwho', data: { list: list }, updated_at: new Date().toISOString() }, { onConflict: 'profile_id,owner_id,kind,ref_id' }).select().single();
+      if (!r.error && r.data) { X.spsh = (X.spsh || []).filter(function (x) { return x.id !== r.data.id; }); X.spsh.push(r.data); }
+    } catch (e) {}
+  }
+
   /* 가족 초대 링크(2026-11-29 대표 「구성원 초대하기 → 가입 링크 공유 → 그 링크로 가입하면 해당 가족 구성원으로 바로 참여 · 같은 링크로 여러 명」, sql/1268):
      가계부를 만든 사람만 링크를 만듦(7일 · 여러 사람). 받은 사람은 링크를 누르고 가입 · 로그인하면 바로 구성원이 됨(이미 가입한 사람도 같음). 가록이 메일을 보내지 않고 이용자가 직접 링크를 보냄 */
   var FAMLINK_ON = true;   /* sql/1268 운영 실행함(2026-11-29) */
@@ -299,7 +327,7 @@
   async function famWhoSave(btn) {
     var F = S.fwho; if (!F || S.busy) return; S.busy = true; btn.disabled = true;
     var m = Object.assign({}, X.famwho || {}); m[F.id] = Object.keys(F.on).filter(function (k) { return F.on[k]; });
-    try { await syncOp('prefs', 'ledger-famwho', { map: m, updatedAt: new Date().toISOString() }); X.famwho = m; S.busy = false; closeSheet(); render(); toast('저장했습니다'); }
+    try { await syncOp('prefs', 'ledger-famwho', { map: m, updatedAt: new Date().toISOString() }); X.famwho = m; famWhoPush(F.id); S.busy = false; closeSheet(); render(); toast('저장했습니다'); }
     catch (e) { S.busy = false; btn.disabled = false; toast('저장하지 못했습니다'); }
   }
   async function saveSpaces(list, msg) {
@@ -392,6 +420,7 @@
     await Promise.all(names.map(function (n) { return LOADERS[n]().then(function () { delete X.err[n]; }, function (e) { X.err[n] = (e && e.message) || '불러오지 못했습니다'; }); }));
     X.loaded = true;
     famNameSync();
+    try { if (FAMWHOSH) setTimeout(function () { Object.keys(X.famwho || {}).forEach(function (id) { famWhoPush(id); }); }, 2500); } catch (eWP) {}
     /* 앱을 처음 열 때 머리줄 대신 스켈레톤 화면(datasmith-loader.js — 2026-11-28 로고 그림에서 바꿈)을 보이다가, 기록을 다 불러오면 걷음(2026-11-27 대표) */
     setTimeout(function () { try { if (window.DS_LOADER) DS_LOADER.hide(); } catch (e) {} }, 60);
     if (names.indexOf('book') >= 0 && !X.err.book) { obMerge(); setTimeout(obFlush, 1500); }

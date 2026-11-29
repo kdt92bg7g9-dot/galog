@@ -711,6 +711,45 @@ def flow_home(pg):
     ok(S, '가로 넘침 없음', pg.evaluate("() => document.documentElement.scrollWidth <= innerWidth"))
 
 
+def newvis(pg):
+    """새 기록을 저장하기 전에 볼 사람 고르기(2026-11-29, sql/1277): 가족 기록 창에 「이 기록을 볼 수 있는 사람」 → 켜고 한 명 고름 → 저장이 한 번에(biz_entry_add_vis) / 끄면 예전처럼"""
+    S = 'newvis'
+    pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(1500)
+    pg.evaluate("() => { localStorage.setItem('qa.famled', 'own'); localStorage.setItem('qa.newvis', '1'); }")
+    pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(4500); clean(pg)
+    pg.evaluate("() => { var b = document.querySelector('[data-sp=fam]'); b && b.click(); }"); pg.wait_for_timeout(1800)
+    pg.evaluate("() => { var b = document.querySelector('[data-godash]'); b && b.click(); }"); pg.wait_for_timeout(1500)
+    pg.evaluate("() => { var b = document.querySelector('[data-famrec=expense]'); b && b.click(); }"); pg.wait_for_timeout(800)
+    ok(S, '기록 창에 「고른 사람만 보기」(처음엔 꺼짐 · 사람 줄 없음)', pg.evaluate("() => { var b = document.querySelector('#nvBox [data-nvk=\"*\"]'); return !!b && b.getAttribute('aria-checked') === 'false' && document.querySelectorAll('#nvBox [data-nvk]').length === 1; }"))
+    pg.evaluate("() => { var i = document.getElementById('fAmt'); i.value = '12,000'; i.dispatchEvent(new Event('input', { bubbles: true })); }")
+    pg.evaluate("() => document.querySelector('#nvBox [data-nvk=\"*\"]').click()"); pg.wait_for_timeout(250)
+    r = pg.evaluate("() => ({ n: document.querySelectorAll('#nvBox [data-nvk]').length, amt: document.getElementById('fAmt').value, tx: document.getElementById('nvBox').textContent })")
+    ok(S, '켜면 구성원 줄이 펼쳐지고 적던 금액은 그대로', r['n'] == 2 and r['amt'].replace(',', '') == '12000' and '동생' in r['tx'], str(r)[:260])
+    pg.evaluate("() => document.querySelector('#nvBox [data-nvk=u-fam]').click()"); pg.wait_for_timeout(250)
+    pg.screenshot(path='/tmp/newvis-1.png')
+    ok(S, '가로 넘침 없음', pg.evaluate("() => document.documentElement.scrollWidth <= innerWidth"))
+    pg.evaluate("() => document.querySelector('#sheet [data-famsave]').click()"); pg.wait_for_timeout(1500)
+    r = pg.evaluate("() => ({ nv: (window.__NV || [])[0] || null, open: !document.getElementById('sheetWrap').hidden })")
+    ok(S, '저장: 넣기와 볼 사람이 한 번에(고른 1명) · 창 닫힘', bool(r['nv']) and r['nv'].get('p_users') == ['u-fam'] and r['nv'].get('p_amount') == 12000 and not r['open'], str(r)[:300])
+    pg.evaluate("() => { var b = document.querySelector('[data-famrec=expense]'); b && b.click(); }"); pg.wait_for_timeout(800)
+    pg.evaluate("() => { var i = document.getElementById('fAmt'); i.value = '3,000'; i.dispatchEvent(new Event('input', { bubbles: true })); }")
+    pg.evaluate("() => document.querySelector('#sheet [data-famsave]').click()"); pg.wait_for_timeout(1500)
+    ok(S, '켜지 않으면 예전처럼 저장(새 함수 안 부름)', pg.evaluate("() => (window.__NV || []).length === 1"))
+    pg.evaluate("() => { localStorage.removeItem('qa.famled'); localStorage.removeItem('qa.newvis'); }")
+
+
+def famwhosh(pg):
+    """가족 프로필 목록을 구성원에게도(2026-11-29, sql/1277): 만든 사람이 올린 목록 → 참여한 쪽에서 같은 이름의 내 기기 프로필만 그 가족에 보임(없는 아이는 안 보임)"""
+    S = 'famwhosh'
+    pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(1500)
+    pg.evaluate("() => { localStorage.setItem('qa.famled', 'nov'); localStorage.setItem('qa.famwhosh', '1'); localStorage.setItem('ds.cross.v1', JSON.stringify({ pet: { p1: { name: '(예시) 콩이', at: Date.now(), days: {} }, p2: { name: '(예시) 보리', at: Date.now(), days: {} } } })); }")
+    pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(5000); clean(pg)
+    pg.evaluate("() => { var b = document.querySelector('[data-sp=fam]'); b && b.click(); }"); pg.wait_for_timeout(2200)
+    r = pg.evaluate("() => { var L = ((JSON.parse(localStorage.getItem('ds.salim.sp') || 'null') || {}).list || []).filter(function (x) { return x.kind === 'fam'; }); var M = window.DS_FAMILY && DS_FAMILY.members ? DS_FAMILY.members().filter(function (m) { return m.svc === 'pet'; }).map(function (m) { return m.key + '=' + m.name; }) : []; return { who: L.map(function (x) { return x.who || null; }), pets: M } }")
+    ok(S, '참여한 쪽: 만든 사람이 고른 목록에서 내 기기에 있는 아이만(이름으로 맞춤)', len(r['who']) >= 1 and isinstance(r['who'][0], list) and len(r['who'][0]) == 1 and any(p.startswith(r['who'][0][0] + '=') and '콩이' in p for p in r['pets']), str(r)[:300])
+    pg.evaluate("() => { localStorage.removeItem('qa.famled'); localStorage.removeItem('qa.famwhosh'); }")
+
+
 def toastui(pg):
     """알림 글 다듬기(2026-11-29): 성공 글 앞 초록 체크 · 「되돌리기」는 오른쪽 한 줄 · 하단바 위 / 저장 실패 안내는 한 번 끊긴 것으로는 안 뜨고 두 번 이어질 때만 · 영어 원문 없음"""
     S = '알림 글'
@@ -2318,7 +2357,7 @@ def me_share(pg):
     pg.uncheck('#fam-me-sh'); pg.click('[data-fam-mesave]'); pg.wait_for_timeout(1500)
     ok(S, '끄고 저장 → 계정 사본 삭제 · 기기 사진은 그대로', pg.evaluate("() => Object.keys(window.__MAV || {}).length === 0 && !!document.querySelector('.h4-me i img')"))
 
-RUN = {'toastui': toastui, 'calmulti': calmulti, 'pet_pdo': pet_pdo, 'petkinds': petkinds, 'pet_dups': pet_dups, 'dups': dups, 'famalso': famalso, 'fam_scope': fam_scope, 'me_share': me_share, 'famlink': famlink, 'me_prof': me_prof, 'flow_home': flow_home, 'fam_at': fam_at, 'fam_one': fam_one, 'lost': lost, 'freeze': freeze, 'tour1': tour1, 'gs_main': gs_main, 'gs_first': gs_first, 'notes': notes, 'who': who, 'qacard': qacard, 'lastval': lastval, 'voice': voice, 'shots': shots, 'conds': conds, 'famhall': famhall, 'stores': stores, 'langfl': langfl, 'homeprof': homeprof, 'pickbar': pickbar, 'ledger': ledger, 'senior': senior, 'senior_sc': senior_sc, 'baby_sc': baby_sc, 'senior_split': senior_split, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'ledger_thing': ledger_thing, 'ledger_recall': ledger_recall, 'care_next': care_next, 'baby_last': baby_last, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'pet_gpsask': pet_gpsask, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget, 'devcal': devcal, 'family': family, 'baby_std': baby_std, 'care_first': care_first, 'care_pick': care_pick, 'parent': parent, 'parent_sync': parent_sync, 'care_center': care_center, 'livebar': livebar}
+RUN = {'newvis': newvis, 'famwhosh': famwhosh, 'toastui': toastui, 'calmulti': calmulti, 'pet_pdo': pet_pdo, 'petkinds': petkinds, 'pet_dups': pet_dups, 'dups': dups, 'famalso': famalso, 'fam_scope': fam_scope, 'me_share': me_share, 'famlink': famlink, 'me_prof': me_prof, 'flow_home': flow_home, 'fam_at': fam_at, 'fam_one': fam_one, 'lost': lost, 'freeze': freeze, 'tour1': tour1, 'gs_main': gs_main, 'gs_first': gs_first, 'notes': notes, 'who': who, 'qacard': qacard, 'lastval': lastval, 'voice': voice, 'shots': shots, 'conds': conds, 'famhall': famhall, 'stores': stores, 'langfl': langfl, 'homeprof': homeprof, 'pickbar': pickbar, 'ledger': ledger, 'senior': senior, 'senior_sc': senior_sc, 'baby_sc': baby_sc, 'senior_split': senior_split, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'ledger_thing': ledger_thing, 'ledger_recall': ledger_recall, 'care_next': care_next, 'baby_last': baby_last, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'pet_gpsask': pet_gpsask, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget, 'devcal': devcal, 'family': family, 'baby_std': baby_std, 'care_first': care_first, 'care_pick': care_pick, 'parent': parent, 'parent_sync': parent_sync, 'care_center': care_center, 'livebar': livebar}
 
 GS_OFF = "\ntry { localStorage.setItem('ds.gs.off', '1'); } catch (e) {}"   # 예전 단계는 새 틀(galog-shell.js)을 끄고 기능 · 저장만 봄 — 새 틀은 gs_* 단계가 봄
 FX_INIT = "\ntry { localStorage.setItem('ds.fx.v1', JSON.stringify({ cur: 'CHF', skip: 1 })); localStorage.setItem('ds.fx.rates.v1', JSON.stringify({ krw: { CHF: 1600 }, date: '2026-11-24', at: Date.now() })); } catch (e) {}"

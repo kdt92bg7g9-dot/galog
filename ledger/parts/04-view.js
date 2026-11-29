@@ -483,6 +483,18 @@
       S.busy = false; closeSheet(); toast(H.on ? (u.length ? '고른 ' + u.length + '명에게만 보이게 했습니다' : '나와 가계부를 만든 사람에게만 보이게 했습니다') : '모두에게 보이게 했습니다');
     } catch (er) { S.busy = false; btn.disabled = false; toast(/NOT_ALLOWED/.test((er && er.message) || '') ? '기록을 남긴 사람과 가계부를 만든 사람만 정할 수 있습니다' : '저장하지 못했습니다'); }
   }
+  /* 새 기록을 저장하기 전에 볼 사람 고르기(2026-11-29 대표 「기록 저장 전에 볼 사람 고르기 — ㄱㄱ」, sql/1277 biz_entry_add_vis):
+     저장하는 순간부터 고른 사람에게만 보이고, 알림도 고른 사람에게만 감(예전: 저장한 뒤에 정해서 올리는 순간의 알림은 이미 갔음) */
+  var NEWVIS = false; try { if (localStorage.getItem('qa.newvis') === '1') NEWVIS = true; } catch (eNV) {}
+  function nvPeople() { var prof = X.profiles.filter(function (p) { return p.id === X.pid; })[0] || {}; return (X.bizMem || []).filter(function (m) { return m.user_id && m.user_id !== UID && m.user_id !== prof.user_id; }).map(function (m) { return { id: m.user_id, name: m.display_name || '구성원' }; }); }
+  function nvBox() {
+    var N = S.nv || (S.nv = { on: false, ok: {} }), P = nvPeople(), prof = X.profiles.filter(function (p) { return p.id === X.pid; })[0] || {};
+    var sw = function (k, t, sub, on) { return '<button type="button" class="opt' + (on ? ' on' : '') + '" data-nvk="' + esc(k) + '" role="switch" aria-checked="' + !!on + '" style="justify-content:space-between"><b>' + esc(t) + '</b><span class="sub">' + sub + '</span></button>'; };
+    return sw('*', '고른 사람만 보기', N.on ? '켜짐' : '꺼짐 · 모두 보임', N.on)
+      + (N.on ? (P.length ? '<div style="display:flex;flex-direction:column;gap:8px">' + P.map(function (m) { var on = !!N.ok[m.id]; return sw(m.id, m.name, on ? '보임' : '안 보임', on); }).join('') + '</div>' : '')
+        + '<span class="sub">' + (prof.user_id === UID ? '고르지 않은 분께는 이 기록과 알림이 가지 않습니다.' : '고르지 않은 분께는 이 기록과 알림이 가지 않습니다. 가계부를 만든 분께는 늘 보입니다.') + '</span>' : '');
+  }
+  function nvToggle(k) { var N = S.nv || (S.nv = { on: false, ok: {} }); if (k === '*') N.on = !N.on; else N.ok[k] = N.ok[k] ? 0 : 1; var b = $('nvBox'); if (b) b.innerHTML = nvBox(); }
   function famForm(kind, e) {
     var cats = X.cats.filter(function (c) { return (kind === 'revenue' ? c.kind === 'revenue' : c.kind !== 'revenue') && (!c.archived || (e && c.id === e.category_id)); });
     if (!cats.length) return toast('이 공간에 분류가 없습니다');
@@ -497,6 +509,7 @@
       + (e && e.source_ref && e.created_by === UID && /^book:/.test(e.source_ref) ? '<button type="button" class="btn ghost" data-moveone="' + esc(e.source_ref.slice(5)) + '" data-ds-new="2026-11-22">내 가계부에서 빼고 이 공간으로 이전</button>' : '')
       + famLoanBtn(e)
       + ehBtn(e)
+      + (!e && NEWVIS && ENTHIDE && X.loaded ? (function () { S.nv = { on: false, ok: {} }; return '<div class="fld" data-ds-new="2026-11-29"><span style="font-size:14.5px;font-weight:700">이 기록을 볼 수 있는 사람</span><div id="nvBox" style="display:flex;flex-direction:column;gap:8px">' + nvBox() + '</div></div>'; })() : '')
       + '<button type="button" class="btn" data-famsave="' + kind + '">저장</button>'
       + (e && !e.source_ref ? mvBtn('biz:' + e.id) : '')
       + (e ? '<div class="shrow"><button type="button" class="shact del" data-famdel="1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg><span>' + (e.source_ref && e.created_by === UID ? '이 공간에서 공유 취소' : '삭제') + '</span></button></div>' : '')
@@ -510,6 +523,11 @@
       var prof = X.profiles.filter(function (x) { return x.id === X.pid; })[0], ch = { category_id: val('fCat'), entry_date: d, amount: a, memo: val('fMemo') || null };
       var cols = 'id,category_id,entry_date,amount,memo,created_by' + (X.srcOk ? ',source_ref' : '');
       if (S.edit) { var e = X.biz.filter(function (x) { return x.id === S.edit; })[0]; var ru = await sb.from('biz_entries').update(ch).eq('id', S.edit).select(cols).single(); if (ru.error) throw ru.error; Object.assign(e, ru.data); }
+      else if (NEWVIS && S.nv && S.nv.on && $('nvBox')) {   /* 고른 사람만: 넣기와 볼 사람 정하기를 서버에서 한 번에 */
+        var nu = nvPeople().map(function (m) { return m.id; }).filter(function (k) { return S.nv.ok[k]; });
+        var rv = await sb.rpc('biz_entry_add_vis', { p_profile: X.pid, p_category: ch.category_id, p_date: ch.entry_date, p_amount: ch.amount, p_memo: ch.memo || '', p_users: nu }); if (rv.error) throw rv.error;
+        X.biz.push(rv.data); X.ehide = X.ehide || {}; X.ehide[rv.data.id] = nu.length; S.busy = false; closeSheet(); render(); return toast(nu.length ? '저장했습니다. 고른 ' + nu.length + '명에게만 보입니다' : '저장했습니다. 나와 가계부를 만든 사람에게만 보입니다');
+      }
       else { var ri = await sb.from('biz_entries').insert(Object.assign({ user_id: prof ? prof.user_id : UID, profile_id: X.pid, created_by: UID }, ch)).select(cols).single(); if (ri.error) throw ri.error; X.biz.push(ri.data); }
       S.busy = false; closeSheet(); render(); toast('저장했습니다');
     } catch (er) { S.busy = false; btn.disabled = false; toast(/row-level|permission|42501/.test((er && er.message) || '') ? '이 공간에 기록할 권한이 없습니다' : '저장하지 못했습니다'); }

@@ -73,6 +73,7 @@
     if (b.hasAttribute('data-fwhosave')) return famWhoSave(b);
     if (b.hasAttribute('data-faminvite')) return famInvite(b.getAttribute('data-faminvite'), b);
     if (b.hasAttribute('data-fampx') || b.hasAttribute('data-fampd')) return famPickTap(b);
+    if (b.hasAttribute('data-nvk')) return nvToggle(b.getAttribute('data-nvk'));
     if (b.hasAttribute('data-fampk')) { if (FAMPICK) { FAMPICK.pet = !FAMPICK.pet; famInvitePick(FAMPICK.id); } return; }
     if (b.hasAttribute('data-fammk')) return famInvite(b.getAttribute('data-fammk'), b, true);
     if (b.hasAttribute('data-fampkback')) return famInvitePick(b.getAttribute('data-fampkback'));

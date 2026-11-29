@@ -205,7 +205,35 @@
   window.DS_LEDGER_SPNEW = function () { return true; };
   /* 가족 홈으로(2026-11-29 「‹ ○○ 홈」 · 다른 화면의 가족 카드): 맨 위 가족 선택은 datasmith-family 가 이 기기에 적어 둠 */
   window.DS_LEDGER_HOME = function () { try { closeSheet(true); } catch (e) {} C.sel = TODAY; C.on = { me: true, fam: true, store: true }; go('glance'); try { window.scrollTo(0, 0); } catch (e2) {} };
-  function famWho(id) { var m = X.famwho || {}; return Array.isArray(m[id]) ? m[id] : null; }
+  /* 가족에 넣어 둔 프로필을 구성원에게도(2026-11-29 대표 「참여한 분 화면에 그 가족의 프로필이 따라 보이게」, sql/1277 — ds_space_share kind 'who'):
+     가족 가계부를 만든 사람이 고른 반려동물 프로필의 번호 · 이름 목록 한 줄을 그 가계부 구성원이 읽음. 내가 직접 고른 적이 있으면 내 고르기가 먼저.
+     받는 쪽은 같은 번호(없으면 같은 이름)의 내 기기 프로필과 맞춤 — 함께 쓰지 않는 프로필은 그대로 안 보임. 태아 · 영유아는 올리지 않음(기기에만 있는 기록) */
+  var FAMWHOSH = false; try { if (localStorage.getItem('qa.famwhosh') === '1') FAMWHOSH = true; } catch (eFW) {}
+  function famWhoShared(id) {
+    if (!FAMWHOSH) return null; var sp = spById(id), pid = sp ? ledOf(sp) : null, prof = pid ? X.profiles.filter(function (p) { return p.id === pid; })[0] : null;
+    if (!prof || prof.user_id === UID) return null;
+    var row = (X.spsh || []).filter(function (r) { return r.kind === 'who' && r.profile_id === pid && r.owner_id === prof.user_id; })[0];
+    var L = row && row.data && Array.isArray(row.data.list) ? row.data.list : null; if (!L) return null;
+    var M = []; try { M = window.DS_FAMILY && DS_FAMILY.members ? DS_FAMILY.members().filter(function (m) { return m.svc === 'pet'; }) : []; } catch (e) { M = []; }
+    var out = []; L.forEach(function (x) { if (!x || !x.k) return; var hit = M.filter(function (m) { return m.key === x.k; })[0] || M.filter(function (m) { return x.n && String(m.name).trim() === String(x.n).trim(); })[0]; if (hit && out.indexOf(hit.key) < 0) out.push(hit.key); });
+    return out;
+  }
+  function famWho(id) { var m = X.famwho || {}; return Array.isArray(m[id]) ? m[id] : famWhoShared(id); }
+  /* 만든 사람 쪽: 고르기를 저장했거나, 예전에 고른 것이 아직 안 올라가 있으면 한 줄 올림(이름 · 번호만) */
+  async function famWhoPush(id) {
+    try {
+      if (!FAMWHOSH || !X.spshOk) return; var sp = spById(id), pid = sp ? ledOf(sp) : null, prof = pid ? X.profiles.filter(function (p) { return p.id === pid; })[0] : null;
+      if (!prof || prof.user_id !== UID || sp.kind !== 'fam') return; var keys = (X.famwho || {})[id]; if (!Array.isArray(keys)) return;
+      var M = window.DS_FAMILY && DS_FAMILY.members ? DS_FAMILY.members() : [], list = [];
+      keys.forEach(function (k) { if (!/^pet:/.test(k)) return; var m = M.filter(function (x) { return x.key === k; })[0]; list.push({ k: k, n: m ? String(m.name || '').slice(0, 30) : '' }); });
+      list = list.slice(0, 20);
+      var cur = (X.spsh || []).filter(function (r) { return r.kind === 'who' && r.profile_id === pid && r.owner_id === UID; })[0];
+      if (cur && JSON.stringify((cur.data || {}).list || []) === JSON.stringify(list)) return;
+      var r = await sb.from('ds_space_share').upsert({ profile_id: pid, owner_id: UID, kind: 'who', ref_id: 'famwho', data: { list: list }, updated_at: new Date().toISOString() }, { onConflict: 'profile_id,owner_id,kind,ref_id' }).select().single();
+      if (!r.error && r.data) { X.spsh = (X.spsh || []).filter(function (x) { return x.id !== r.data.id; }); X.spsh.push(r.data); }
+    } catch (e) {}
+  }
+
   /* 가족 초대 링크(2026-11-29 대표 「구성원 초대하기 → 가입 링크 공유 → 그 링크로 가입하면 해당 가족 구성원으로 바로 참여 · 같은 링크로 여러 명」, sql/1268):
      가계부를 만든 사람만 링크를 만듦(7일 · 여러 사람). 받은 사람은 링크를 누르고 가입 · 로그인하면 바로 구성원이 됨(이미 가입한 사람도 같음). 가록이 메일을 보내지 않고 이용자가 직접 링크를 보냄 */
   var FAMLINK_ON = true;   /* sql/1268 운영 실행함(2026-11-29) */
@@ -356,7 +384,7 @@
   async function famWhoSave(btn) {
     var F = S.fwho; if (!F || S.busy) return; S.busy = true; btn.disabled = true;
     var m = Object.assign({}, X.famwho || {}); m[F.id] = Object.keys(F.on).filter(function (k) { return F.on[k]; });
-    try { await syncOp('prefs', 'ledger-famwho', { map: m, updatedAt: new Date().toISOString() }); X.famwho = m; S.busy = false; closeSheet(); render(); toast('저장했습니다'); }
+    try { await syncOp('prefs', 'ledger-famwho', { map: m, updatedAt: new Date().toISOString() }); X.famwho = m; famWhoPush(F.id); S.busy = false; closeSheet(); render(); toast('저장했습니다'); }
     catch (e) { S.busy = false; btn.disabled = false; toast('저장하지 못했습니다'); }
   }
   async function saveSpaces(list, msg) {
@@ -449,6 +477,7 @@
     await Promise.all(names.map(function (n) { return LOADERS[n]().then(function () { delete X.err[n]; }, function (e) { X.err[n] = (e && e.message) || '불러오지 못했습니다'; }); }));
     X.loaded = true;
     famNameSync();
+    try { if (FAMWHOSH) setTimeout(function () { Object.keys(X.famwho || {}).forEach(function (id) { famWhoPush(id); }); }, 2500); } catch (eWP) {}
     /* 앱을 처음 열 때 머리줄 대신 스켈레톤 화면(datasmith-loader.js — 2026-11-28 로고 그림에서 바꿈)을 보이다가, 기록을 다 불러오면 걷음(2026-11-27 대표) */
     setTimeout(function () { try { if (window.DS_LOADER) DS_LOADER.hide(); } catch (e) {} }, 60);
     if (names.indexOf('book') >= 0 && !X.err.book) { obMerge(); setTimeout(obFlush, 1500); }
@@ -1617,6 +1646,18 @@
       S.busy = false; closeSheet(); toast(H.on ? (u.length ? '고른 ' + u.length + '명에게만 보이게 했습니다' : '나와 가계부를 만든 사람에게만 보이게 했습니다') : '모두에게 보이게 했습니다');
     } catch (er) { S.busy = false; btn.disabled = false; toast(/NOT_ALLOWED/.test((er && er.message) || '') ? '기록을 남긴 사람과 가계부를 만든 사람만 정할 수 있습니다' : '저장하지 못했습니다'); }
   }
+  /* 새 기록을 저장하기 전에 볼 사람 고르기(2026-11-29 대표 「기록 저장 전에 볼 사람 고르기 — ㄱㄱ」, sql/1277 biz_entry_add_vis):
+     저장하는 순간부터 고른 사람에게만 보이고, 알림도 고른 사람에게만 감(예전: 저장한 뒤에 정해서 올리는 순간의 알림은 이미 갔음) */
+  var NEWVIS = false; try { if (localStorage.getItem('qa.newvis') === '1') NEWVIS = true; } catch (eNV) {}
+  function nvPeople() { var prof = X.profiles.filter(function (p) { return p.id === X.pid; })[0] || {}; return (X.bizMem || []).filter(function (m) { return m.user_id && m.user_id !== UID && m.user_id !== prof.user_id; }).map(function (m) { return { id: m.user_id, name: m.display_name || '구성원' }; }); }
+  function nvBox() {
+    var N = S.nv || (S.nv = { on: false, ok: {} }), P = nvPeople(), prof = X.profiles.filter(function (p) { return p.id === X.pid; })[0] || {};
+    var sw = function (k, t, sub, on) { return '<button type="button" class="opt' + (on ? ' on' : '') + '" data-nvk="' + esc(k) + '" role="switch" aria-checked="' + !!on + '" style="justify-content:space-between"><b>' + esc(t) + '</b><span class="sub">' + sub + '</span></button>'; };
+    return sw('*', '고른 사람만 보기', N.on ? '켜짐' : '꺼짐 · 모두 보임', N.on)
+      + (N.on ? (P.length ? '<div style="display:flex;flex-direction:column;gap:8px">' + P.map(function (m) { var on = !!N.ok[m.id]; return sw(m.id, m.name, on ? '보임' : '안 보임', on); }).join('') + '</div>' : '')
+        + '<span class="sub">' + (prof.user_id === UID ? '고르지 않은 분께는 이 기록과 알림이 가지 않습니다.' : '고르지 않은 분께는 이 기록과 알림이 가지 않습니다. 가계부를 만든 분께는 늘 보입니다.') + '</span>' : '');
+  }
+  function nvToggle(k) { var N = S.nv || (S.nv = { on: false, ok: {} }); if (k === '*') N.on = !N.on; else N.ok[k] = N.ok[k] ? 0 : 1; var b = $('nvBox'); if (b) b.innerHTML = nvBox(); }
   function famForm(kind, e) {
     var cats = X.cats.filter(function (c) { return (kind === 'revenue' ? c.kind === 'revenue' : c.kind !== 'revenue') && (!c.archived || (e && c.id === e.category_id)); });
     if (!cats.length) return toast('이 공간에 분류가 없습니다');
@@ -1631,6 +1672,7 @@
       + (e && e.source_ref && e.created_by === UID && /^book:/.test(e.source_ref) ? '<button type="button" class="btn ghost" data-moveone="' + esc(e.source_ref.slice(5)) + '" data-ds-new="2026-11-22">내 가계부에서 빼고 이 공간으로 이전</button>' : '')
       + famLoanBtn(e)
       + ehBtn(e)
+      + (!e && NEWVIS && ENTHIDE && X.loaded ? (function () { S.nv = { on: false, ok: {} }; return '<div class="fld" data-ds-new="2026-11-29"><span style="font-size:14.5px;font-weight:700">이 기록을 볼 수 있는 사람</span><div id="nvBox" style="display:flex;flex-direction:column;gap:8px">' + nvBox() + '</div></div>'; })() : '')
       + '<button type="button" class="btn" data-famsave="' + kind + '">저장</button>'
       + (e && !e.source_ref ? mvBtn('biz:' + e.id) : '')
       + (e ? '<div class="shrow"><button type="button" class="shact del" data-famdel="1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg><span>' + (e.source_ref && e.created_by === UID ? '이 공간에서 공유 취소' : '삭제') + '</span></button></div>' : '')
@@ -1644,6 +1686,11 @@
       var prof = X.profiles.filter(function (x) { return x.id === X.pid; })[0], ch = { category_id: val('fCat'), entry_date: d, amount: a, memo: val('fMemo') || null };
       var cols = 'id,category_id,entry_date,amount,memo,created_by' + (X.srcOk ? ',source_ref' : '');
       if (S.edit) { var e = X.biz.filter(function (x) { return x.id === S.edit; })[0]; var ru = await sb.from('biz_entries').update(ch).eq('id', S.edit).select(cols).single(); if (ru.error) throw ru.error; Object.assign(e, ru.data); }
+      else if (NEWVIS && S.nv && S.nv.on && $('nvBox')) {   /* 고른 사람만: 넣기와 볼 사람 정하기를 서버에서 한 번에 */
+        var nu = nvPeople().map(function (m) { return m.id; }).filter(function (k) { return S.nv.ok[k]; });
+        var rv = await sb.rpc('biz_entry_add_vis', { p_profile: X.pid, p_category: ch.category_id, p_date: ch.entry_date, p_amount: ch.amount, p_memo: ch.memo || '', p_users: nu }); if (rv.error) throw rv.error;
+        X.biz.push(rv.data); X.ehide = X.ehide || {}; X.ehide[rv.data.id] = nu.length; S.busy = false; closeSheet(); render(); return toast(nu.length ? '저장했습니다. 고른 ' + nu.length + '명에게만 보입니다' : '저장했습니다. 나와 가계부를 만든 사람에게만 보입니다');
+      }
       else { var ri = await sb.from('biz_entries').insert(Object.assign({ user_id: prof ? prof.user_id : UID, profile_id: X.pid, created_by: UID }, ch)).select(cols).single(); if (ri.error) throw ri.error; X.biz.push(ri.data); }
       S.busy = false; closeSheet(); render(); toast('저장했습니다');
     } catch (er) { S.busy = false; btn.disabled = false; toast(/row-level|permission|42501/.test((er && er.message) || '') ? '이 공간에 기록할 권한이 없습니다' : '저장하지 못했습니다'); }
@@ -3153,7 +3200,7 @@
       var fgP = famGroupName(), subP = S.sp === 'all' ? (fgP === '모임' ? '나 · 모임' : fgP === '가족' ? '나 · 가족' : '나 · 가족 · 모임') + (SLIM ? '' : ' · 사업') + ' 합계' : S.sp === 'me' ? '개인 가계부' : S.sp === 'fam' ? (spClub(csp) ? '모임 가계부' : '가족 가계부') + (csp && csp.members ? ' · 구성원 ' + csp.members.length + '명' : '') : '사업 가계부';
       var tgP = []; if (S.sp === 'me') tgP.push(mLabel(YM) + ' 지출 ' + W(mySpend(YM))); tgP.push(window.DS_LANG === 'en' ? SPL.length + (SPL.length === 1 ? ' space' : ' spaces') : '공간 ' + SPL.length + '개');   /* 영어판 「Space 3」→「3 spaces」 */
       /* 가계부의 나 · 가족을 다른 화면의 프로필 모듈에도 보이게 이 기기에 남김(이름 · 이번 달 지출 · 구성원 수만, 2026-11-28) */
-      try { localStorage.setItem('ds.salim.sp', JSON.stringify({ at: Date.now(), list: SPL.filter(function (x) { return !x.all && (x.kind === 'me' || x.kind === 'fam'); }).map(function (x) { return { id: x.id, kind: x.kind, name: x.name || (x.kind === 'me' ? '나' : '가족'), club: x.kind === 'fam' && spClub(x) ? 1 : 0, who: x.kind === 'fam' && X.famwho && Array.isArray(X.famwho[x.id]) ? X.famwho[x.id] : undefined, ppl: x.kind === 'fam' ? spPplNames(x) : undefined, pid: x.kind === 'fam' ? spPplIds(x) : undefined, line: x.kind === 'me' ? mLabel(YM) + ' 지출 ' + W(mySpend(YM)) : (x.members ? '구성원 ' + x.members.length + '명' : '함께 쓰는 가계부') }; }) })); } catch (eSS) {}
+      try { localStorage.setItem('ds.salim.sp', JSON.stringify({ at: Date.now(), list: SPL.filter(function (x) { return !x.all && (x.kind === 'me' || x.kind === 'fam'); }).map(function (x) { return { id: x.id, kind: x.kind, name: x.name || (x.kind === 'me' ? '나' : '가족'), club: x.kind === 'fam' && spClub(x) ? 1 : 0, who: x.kind === 'fam' ? (famWho(x.id) || undefined) : undefined, ppl: x.kind === 'fam' ? spPplNames(x) : undefined, pid: x.kind === 'fam' ? spPplIds(x) : undefined, line: x.kind === 'me' ? mLabel(YM) + ' 지출 ' + W(mySpend(YM)) : (x.members ? '구성원 ' + x.members.length + '명' : '함께 쓰는 가계부') }; }) })); } catch (eSS) {}
       var UNI = '';   /* 모든 화면 같은 프로필 모듈(2026-11-28 대표 「동그라미 친 모듈 하나만 · 가계부의 나 · 가족도 넣어 줘」) */
       try { if (window.DS_FAMILY && DS_FAMILY.photo) DS_FAMILY.photo.ledger = { can: function () { return false; } }; } catch (eH) {}
       try { if (window.DS_FAMILY && DS_FAMILY.topCard) UNI = DS_FAMILY.topCard({ cur: S.sp === 'all' ? 'ledger:all' : 'ledger:' + (csp ? csp.id : S.sp), view: S.view, edit: { attrs: 'data-spmanage="1"', aria: '공간 수정 · 추가 · 삭제', label: '수정' },
@@ -6165,6 +6212,7 @@
     if (b.hasAttribute('data-fwhosave')) return famWhoSave(b);
     if (b.hasAttribute('data-faminvite')) return famInvite(b.getAttribute('data-faminvite'), b);
     if (b.hasAttribute('data-fampx') || b.hasAttribute('data-fampd')) return famPickTap(b);
+    if (b.hasAttribute('data-nvk')) return nvToggle(b.getAttribute('data-nvk'));
     if (b.hasAttribute('data-fampk')) { if (FAMPICK) { FAMPICK.pet = !FAMPICK.pet; famInvitePick(FAMPICK.id); } return; }
     if (b.hasAttribute('data-fammk')) return famInvite(b.getAttribute('data-fammk'), b, true);
     if (b.hasAttribute('data-fampkback')) return famInvitePick(b.getAttribute('data-fampkback'));

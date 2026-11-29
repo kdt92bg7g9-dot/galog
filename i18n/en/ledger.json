@@ -3050,5 +3050,11 @@
  " 공간에서 뺐습니다": ": removed from this space",
  "바꾸지 못했습니다. 잠시 뒤 다시 시도해 주시길 바랍니다": "Couldn't change it. Please try again in a moment",
  " · 구성원": " · Members",
- "\">구성원 · 권한 · 초대</button></div>": "\">Members · Permissions · Invite</button></div>"
+ "\">구성원 · 권한 · 초대</button></div>": "\">Members · Permissions · Invite</button></div>",
+ "고르지 않은 분께는 이 기록과 알림이 가지 않습니다.": "People you don't choose won't get this record or its notification.",
+ "고르지 않은 분께는 이 기록과 알림이 가지 않습니다. 가계부를 만든 분께는 늘 보입니다.": "People you don't choose won't get this record or its notification. The ledger's creator can always see it.",
+ "<div class=\"fld\" data-ds-new=\"2026-11-29\"><span style=\"font-size:14.5px;font-weight:700\">이 기록을 볼 수 있는 사람</span><div id=\"nvBox\" style=\"display:flex;flex-direction:column;gap:8px\">": "<div class=\"fld\" data-ds-new=\"2026-11-29\"><span style=\"font-size:14.5px;font-weight:700\">Who can see this record</span><div id=\"nvBox\" style=\"display:flex;flex-direction:column;gap:8px\">",
+ "저장했습니다. 고른 ": "Saved. Visible only to the ",
+ "명에게만 보입니다": " people you chose",
+ "저장했습니다. 나와 가계부를 만든 사람에게만 보입니다": "Saved. Visible only to you and the ledger's creator"
 }

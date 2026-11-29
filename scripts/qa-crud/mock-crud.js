@@ -34,6 +34,8 @@
   try { var FL = localStorage.getItem('qa.famled'); if (FL) { T.biz_profiles = [{ id: 'p1', name: '(예시) 우리 집', user_id: FL === 'own' ? UID : 'u-own', template_key: 'family' }];
     T.biz_members = FL === 'own' ? [{ id: 'm2', profile_id: 'p1', user_id: 'u-fam', display_name: '(예시) 동생', perms: { entry: 'edit', report: 'view' } }] : [{ id: 'm1', user_id: UID, display_name: '나', perms: {} }];
     if (FL === 'nov') T.biz_entries = []; } } catch (e) {}
+  /* 가족 프로필 목록을 구성원에게도(2026-11-29): qa.famwhosh=1 — 만든 사람(u-own)이 올린 목록 한 줄 */
+  try { if (localStorage.getItem('qa.famwhosh') === '1') T.ds_space_share.push({ id: 'ssw', profile_id: 'p1', owner_id: 'u-own', kind: 'who', ref_id: 'famwho', data: { list: [{ k: 'pet:zz-other-id', n: '(예시) 콩이' }, { k: 'pet:none', n: '(예시) 없는 아이' }] }, updated_at: '2026-01-01T00:00:00Z' }); } catch (e) {}
   /* 중복으로 보이는 기록 흉내(2026-11-29): qa.dup=1 — 같은 날 · 같은 금액 · 같은 분류를 두 사람이 한 번씩 */
   try { if (localStorage.getItem('qa.dup') === '1') { T.biz_entries.push({ id: 'dp1', category_id: 'c1', entry_date: day(2), amount: 38500, memo: '(예시) 장보기', created_by: UID }, { id: 'dp2', category_id: 'c1', entry_date: day(2), amount: 38500, memo: '(예시) 마트', created_by: 'u-fam' }); } } catch (e) {}
   /* 사업 공간이 없는 새 회원 흉내(2026-11-27 — 「사업 공간 새 회원에게 숨김」 시험): localStorage qa.nobiz=1 */
@@ -98,6 +100,7 @@ ds_link_invite_create:'tok-demo',ds_proj_members_list:{me:'owner',owner:'(예시
     else if(this.rpc&&this.n==='biz_entry_vis_get'){d={on:!!(window.__VIS||{})[this.args.p_entry],users:((window.__VIS||{})[this.args.p_entry]||[]),people:[{id:'u-mom',name:'(예시) 어머니'},{id:'u-dad',name:'(예시) 아버지'}]}}
     else if(this.rpc&&this.n==='biz_entry_vis_set'){window.__VIS=window.__VIS||{};if(this.args.p_on)window.__VIS[this.args.p_entry]=this.args.p_users;else delete window.__VIS[this.args.p_entry];(window.__VISCALL=window.__VISCALL||[]).push(this.args);d={on:!!this.args.p_on,users:this.args.p_users}}
     else if(this.rpc&&this.n==='biz_entry_vis_mine'){d={}}
+    else if(this.rpc&&this.n==='biz_entry_add_vis'){(window.__NV=window.__NV||[]).push(this.args);d={id:'nv'+(window.__NV.length),category_id:this.args.p_category,entry_date:this.args.p_date,amount:this.args.p_amount,memo:this.args.p_memo||null,created_by:UID,source_ref:null}}
     else if(this.rpc&&this.n==='ds_share_kinds_get'){d={partner:true,view:true,hide:(window.__PK||[])}}
     else if(this.rpc&&this.n==='ds_share_kinds_set'){window.__PK=this.args.p_hide;(window.__PKCALL=window.__PKCALL||[]).push(this.args);d={hide:this.args.p_hide}}
     else if(this.rpc&&this.n==='biz_member_set_perms'){(window.__PERMS=window.__PERMS||[]).push(this.args);d=null}
