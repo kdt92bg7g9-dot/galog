@@ -201,7 +201,7 @@
           var action = r.status === 'pending' ? '<button type="button" data-pend="save" data-i="' + i + '">저장하기</button>'
             : r.status === 'failed' ? '<button type="button" data-pend="save" data-i="' + i + '">다시 시도</button>'
             : r.status === 'saving' || r.status === 'undoing' ? '<button type="button" disabled>처리 중…</button>'
-            : r.status === 'saved' ? (r.undo ? '<button type="button" data-pend="undo" data-i="' + i + '">되돌리기</button>' : '<span class="dsc-pending-done">저장 완료</span>') + (r.href ? '<a href="' + esc(r.href) + '">보기 ›</a>' : '')
+            : r.status === 'saved' ? (r.undo ? '<button type="button" data-pend="undo" data-i="' + i + '">되돌리기</button>' : '<span class="dsc-pending-done">저장됨</span>') + (r.href ? '<a href="' + esc(r.href) + '">보기 ›</a>' : '')
             : '<span class="dsc-pending-done">건너뜀</span>';
           return '<div class="dsc-pending-row"><span class="dsc-ic sm" style="background:' + esc(r.t.color || 'var(--u-acc)') + '" aria-hidden="true">' + esc(r.t.ic || '') + '</span><span class="dsc-tx"><b>' + esc(r.t.label) + '</b><small>' + esc(state) + '</small></span><span class="dsc-pending-actions">' + action + '</span></div>';
         }).join('') + '</div><div class="dsc-pending-foot"><small>건너뛴 항목은 저장되지 않습니다. 병원 기록은 그대로 남아 있습니다.</small><button type="button" class="dsc-pending-close" data-pend="close">' + (allDone ? '닫기' : saved ? '여기까지 마치기' : '나중에') + '</button></div></div>';
