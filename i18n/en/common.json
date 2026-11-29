@@ -8182,5 +8182,8 @@
  "&pdo=off\">내 화면에서 숨기기</button><button type=\"button\" class=\"btn\" data-fam-go=\"/pet/?pet=": "&pdo=off\">Hide from my screen</button><button type=\"button\" class=\"btn\" data-fam-go=\"/pet/?pet=",
  "&pdo=del\" style=\"color:#B5473A\">프로필 삭제</button><span style=\"font-size:12.5px;color:var(--u-mid,#77706a);text-align:center;line-height:1.5\">숨기기는 기록을 그대로 두고 내 화면에서만 뺍니다. 함께 쓰는 분의 반려동물도 내 화면에서만 빠집니다.</span>": "&pdo=del\" style=\"color:#B5473A\">Delete profile</button><span style=\"font-size:12.5px;color:var(--u-mid,#77706a);text-align:center;line-height:1.5\">Hiding keeps the records and only removes the profile from your screen. A pet shared by someone else is also removed only from your screen.</span>",
  " 펼치기\"><i></i><span>": " — expand\"><i></i><span>",
- "\" aria-expanded=\"true\">접기</button></div>": "\" aria-expanded=\"true\">Hide</button></div>"
+ "\" aria-expanded=\"true\">접기</button></div>": "\" aria-expanded=\"true\">Hide</button></div>",
+ "보내기": "Share",
+ "앱에서는 파일로 내려받기를 아직 지원하지 않습니다. 브라우저에서 galog.kr 을 열어 내려받으시길 바랍니다.": "The app does not support saving files yet. Open galog.kr in a browser to download.",
+ "앱에서는 인쇄 · PDF 저장을 아직 지원하지 않습니다. 브라우저에서 galog.kr 을 열어 이용하시길 바랍니다.": "The app does not support printing or saving as PDF yet. Open galog.kr in a browser to use it."
 }

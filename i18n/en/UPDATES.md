@@ -1,3 +1,8 @@
+## v3.54.81 — Android app polish (2026-11-29)
+
+- In the Android app, "Share" now opens the phone's share sheet.
+- File downloads and printing, which the app does not support yet, now show how to use them when tapped.
+
 ## v3.54.80 — The same family screen for members (2026-11-29)
 
 - Members of a family now see the same pet profiles and people as the person who created it. On a newly signed-in device, shared pet records are fetched and shown.
