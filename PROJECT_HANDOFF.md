@@ -3,7 +3,7 @@
 작성일: 2026-11-30
 기준 브랜치: `codex/finish-backlog-final-2026-11-30` (검토용, main 미병합)
 기준 버전: `3.54.95` (검토 브랜치)
-기준 커밋: `3ccb175f2be387beeba823f9b54f5ce59fa8dc35`
+작업 기준 커밋(핸드오프 갱신 직전): `f023da7286a2d2d6527707d6ae001244ef3828a8`
 
 ## 1. 프로젝트 개요
 
@@ -69,7 +69,7 @@
 - 트리의 파일 수: 2,240개.
 - `README.md`, `CLAUDE.md`, `OPERATING_RULES.md`, `VERSION`, `DESIGN-SYSTEM-v3.md`, `docs/UX-PRINCIPLES.md`, `docs/DESIGN-RULES.md`, `docs/ROLE-CTO-CPO.md`, `docs/VOICE-GUIDE.md`, `docs/ERROR-RESPONSE-LOG.md`, `help/ledger.js`, `scripts/qa-crud/run.py`를 읽어 확인함.
 - 기존 핸드오프 내용을 유지하면서 2026-11-30 작업 상태를 아래 8절에 추가함.
-- 이번 세션에서는 수정 대상 JavaScript 7개 파일의 파서 구문 검사를 실행해 통과함. 실제 iPhone 브라우저/Playwright, 전체 QA, Supabase 운영 환경 테스트는 실행하지 않았음. 위 테스트 명령은 후속 실행 목록이며 통과 결과로 간주하지 않음.
+- 이번 세션에서는 수정 대상 JavaScript 11개 파일의 파서 구문 검사를 실행해 통과함. 실제 iPhone 브라우저/Playwright, 전체 QA, Supabase 운영 환경 테스트는 실행하지 않았음. 위 테스트 명령은 후속 실행 목록이며 통과 결과로 간주하지 않음.
 
 ## 6. 다음 작업 순서
 
@@ -84,7 +84,7 @@
 다음 작업자는 먼저 이 문서와 `CLAUDE.md`, `OPERATING_RULES.md`를 읽고, 기준 브랜치가 여전히 최신인지 확인한다. 현재 문서의 버전·커밋보다 저장소가 앞서 있으면 이 문서를 사실로 간주하지 말고 최신 상태를 다시 조사한다.
 
 
-## 8. 2026-11-30 미뤄 둔 항목 — 검토 브랜치 v3.54.94
+## 8. 2026-11-30 미뤄 둔 항목 — 검토 브랜치 v3.54.95
 
 검토 브랜치: codex/finish-backlog-final-2026-11-30
 
