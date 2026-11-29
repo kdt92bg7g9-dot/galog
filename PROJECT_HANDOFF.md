@@ -148,7 +148,7 @@
 - 기본 캘린더 사용 상태를 카드에 표시하고, 대체 모드에서 「가록이 추가한 일정 지우고 끄기」는 저장한 이벤트 ID만 삭제.
 - 기존 앱 저장값에는 `owned` 값이 없으므로, 기존 버전에서 만든 전용 캘린더는 계속 소유 캘린더로 처리.
 - iOS 권한 문구·Android manifest 설명·도움말 영어 번역·정책 대응 문서 갱신.
-- qa-crud devcal 시험에 전용 캘린더 생성 실패 → 기본 캘린더 대체, 기존 이벤트 보존, 가록 추가 이벤트만 삭제, 대체 캘린더도 없을 때 실패 안내 시나리오를 추가했으나 실행은 아직 미실행.
+- qa-crud devcal 시험에 전용 캘린더 생성 실패 → 기본 캘린더 대체, 기존 이벤트 보존, 가록 추가 이벤트만 삭제, 대체 캘린더도 없을 때 실패 안내 시나리오를 추가. PR CI에서 `python -m py_compile scripts/qa-crud/run.py` 통과 및 `python scripts/qa-crud/run.py devcal` 실행 결과 12개 통과 · 0개 실패(커밋 f3e2ac4).
 - Cloudflare Pages 미리보기: 최신 커밋 d39da14 배포 성공 — https://b3efc077.datasmith-staging.pages.dev (브랜치 주소 https://codex-finish-backlog-final-2.datasmith-staging.pages.dev).
 - Workers 별도 미리보기는 Cloudflare 인증 오류로 실패, Supabase Preview는 GitHub 브랜치가 Supabase Branch에 연결되지 않아 건너뜀.
 - iOS 네이티브 새 빌드와 실제 iPhone 테스트는 아직 미실행. Supabase 운영 SQL·스키마·RLS·RPC 변경 없음.
