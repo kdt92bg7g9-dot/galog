@@ -1,3 +1,9 @@
+## v3.54.64 — Choose who sees each type of pet record (2026-11-29)
+
+- In a family member's permissions you can now turn pet records on or off by type, such as walks, feeding or vet visits. Types you turn off are not sent to that person, and no notifications go out for them.
+- When inviting a member, tap the ledger row to set view, add, edit and delete permissions in advance.
+- Members who cannot view the ledger no longer receive new-record notifications.
+
 ## v3.54.63 — We now ask about records that look duplicated (2026-11-29)
 
 - If the same record appears to be saved twice in the ledger or pet records, a window lets you know. You can choose "Keep only one" or "Leave as is".

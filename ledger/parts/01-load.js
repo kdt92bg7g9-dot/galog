@@ -152,27 +152,60 @@
   var FAMALSO = true;   /* sql/1272 운영 실행함(2026-11-29) */
   try { if (localStorage.getItem('qa.famalso') === '1') FAMALSO = true; } catch (eQ2) {}   /* 자동 시험(가짜 서버)에서만 미리 켬 */
   var FAMPICK = null;
+  /* 초대할 때 세부 권한도 함께 고름(2026-11-29 대표 「여기도 누르면 세분화된 권한 설정」): 줄을 누르면 그 아래로 펼침.
+     가계부 = 보기 · 입력 · 수정 · 삭제 · 일정 보기(biz_join_links.perms — 권한 창과 같은 값), 반려동물 기록 = 종류마다(also.pet_hide — sql/1276 뒤 FAMPKH) */
+  var FAMPKH = false; try { if (localStorage.getItem('qa.fampkh') === '1') FAMPKH = true; } catch (ePH) {}
+  function famPickLedTx(L) { return !L.view ? '보지 않음' : (L.add && L.edit && L.del && L.cal) ? '모두 허용' : (!L.add && !L.edit && !L.del) ? '보기만' : '일부 허용'; }
   function famInvitePick(id) {
     var sp = spaces().filter(function (x) { return x.id === id; })[0]; if (!sp || !famOwn(sp)) return;
-    if (!FAMPICK || FAMPICK.id !== id) FAMPICK = { id: id, pet: true };
-    var row = function (on, t, sub, at) { return '<button type="button" class="opt' + (on ? ' on' : '') + '"' + (at ? ' ' + at + ' role="switch" aria-checked="' + !!on + '"' : ' disabled aria-disabled="true"') + ' style="justify-content:space-between;opacity:1' + (on ? ';border-color:var(--u-acc);background:var(--u-soft)' : '') + '"><b>' + t + '</b><span class="sub" style="margin:0' + (on ? ';color:var(--u-acc);font-weight:700' : '') + '">' + sub + '</span></button>'; };
+    if (!FAMPICK || FAMPICK.id !== id) FAMPICK = { id: id, pet: true, led: { view: true, add: true, edit: true, del: true, cal: true }, kinds: {}, open: '' };
+    var P = FAMPICK, hidN = PKG.filter(function (g) { return P.kinds[g[0]] === false; }).length;
+    var head = function (on, t, sub, at, open) { return '<button type="button" class="opt' + (on ? ' on' : '') + '" ' + at + ' style="justify-content:space-between;opacity:1' + (on ? ';border-color:var(--u-acc);background:var(--u-soft)' : '') + '"><b>' + t + '</b><span class="sub" style="margin:0;display:inline-flex;align-items:center;gap:6px' + (on ? ';color:var(--u-acc);font-weight:700' : '') + '">' + sub + (open === null ? '' : '<span aria-hidden="true" style="display:inline-block;transform:rotate(' + (open ? '90' : '0') + 'deg)">›</span>') + '</span></button>'; };
+    var ck = function (k, t, on) { return '<button type="button" class="opt' + (on ? ' on' : '') + '" data-fampd="' + k + '" role="switch" aria-checked="' + !!on + '" style="flex:1 1 calc(50% - 4px);min-width:0;justify-content:space-between"><b>' + t + '</b><span class="sub">' + (on ? '켜짐' : '꺼짐') + '</span></button>'; };
+    var box = function (h) { return '<div style="display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 6px">' + h + '</div>'; };
+    var L = P.led;
     openSheet('<span class="grip"></span><div class="sh-h"><b>구성원 초대하기</b>' + XB + '</div>'
-      + '<span class="sub">「' + esc(sp.name || '가족') + '」에 초대하면서 함께 쓸 것을 고르시길 바랍니다.</span>'
-      + '<div style="display:flex;flex-direction:column;gap:8px">' + row(true, '가계부', '늘 함께') + row(FAMPICK.pet, '반려동물 기록', FAMPICK.pet ? '함께 씀' : '함께 쓰지 않음', 'data-fampk="pet"') + '</div>'
-      + '<span class="sub">반려동물 기록은 서로의 반려동물을 함께 보고 기록합니다. 참여한 뒤 내 계정 「함께 쓰기」에서 끌 수 있습니다.</span>'
+      + '<span class="sub">「' + esc(sp.name || '가족') + '」에 초대하면서 함께 쓸 것을 고르시길 바랍니다. 줄을 누르면 세부 권한을 정할 수 있습니다.</span>'
+      + '<div style="display:flex;flex-direction:column;gap:8px">'
+      + head(true, '가계부', famPickLedTx(L), 'data-fampx="led" aria-expanded="' + (P.open === 'led') + '"', P.open === 'led')
+      + (P.open === 'led' ? box(ck('led:view', '보기', L.view) + ck('led:add', '입력', L.add) + ck('led:edit', '수정', L.edit) + ck('led:del', '삭제', L.del) + (PERMCAL ? ck('led:cal', '일정 보기', L.cal) : '')) : '')
+      + head(P.pet, '반려동물 기록', P.pet ? (hidN ? '함께 씀 · ' + hidN + '종류 가림' : '함께 씀') : '함께 쓰지 않음', 'data-fampk="pet" role="switch" aria-checked="' + !!P.pet + '"', null)
+      + (P.pet && FAMPKH ? '<button type="button" class="lnk" data-fampx="pet" aria-expanded="' + (P.open === 'pet') + '" style="align-self:flex-end;min-height:44px;padding:0 4px">' + (P.open === 'pet' ? '종류 접기' : '종류마다 고르기 ›') + '</button>' : '')
+      + (P.pet && FAMPKH && P.open === 'pet' ? box(PKG.map(function (g) { return ck('pet:' + g[0], g[1], P.kinds[g[0]] !== false); }).join('')) : '')
+      + '</div>'
+      + '<span class="sub">참여한 뒤에도 가족 수정의 「권한」에서 바꿀 수 있습니다.</span>'
       + '<button type="button" class="btn" data-fammk="' + esc(id) + '">초대 링크 만들기</button>');
+  }
+  function famPickTap(b) {
+    var P = FAMPICK; if (!P) return;
+    if (b.hasAttribute('data-fampx')) { var o = b.getAttribute('data-fampx'); P.open = P.open === o ? '' : o; return famInvitePick(P.id); }
+    var a = String(b.getAttribute('data-fampd')).split(':');
+    if (a[0] === 'led') { var L = P.led; L[a[1]] = !L[a[1]]; if (a[1] === 'view' && !L.view) L.add = L.edit = L.del = false; if (/^(add|edit|del)$/.test(a[1]) && L[a[1]]) L.view = true; }
+    else P.kinds[a[1]] = P.kinds[a[1]] === false;
+    famInvitePick(P.id);
+  }
+  /* 고른 값을 서버 권한 모양으로(권한 창 famPermSave 와 같은 규칙) */
+  function famPickPerms() {
+    var pm = {}; ['report', 'entry', 'inv', 'fix', 'asset', 'tax', 'ar', 'goal', 'cats'].forEach(function (k) { pm[k] = 'edit'; });
+    var L = FAMPICK && FAMPICK.led; if (!FAMALSO || !L) return pm;
+    var any = L.add || L.edit || L.del;
+    if (!L.view) { delete pm.entry; delete pm.report; }
+    else { pm.entry = any ? 'edit' : 'view'; if (!any) pm.report = 'view'; if (any) { if (!L.add) pm.entry_add = 'no'; if (!L.edit) pm.entry_edit = 'no'; if (!L.del) pm.entry_del = 'no'; } }
+    if (PERMCAL && !L.cal) pm.cal = 'no';
+    return pm;
   }
   function famOwn(sp) { if (!sp || sp.virt) return false; if (!sp.led) return true; var p = X.profiles.filter(function (q) { return q.id === sp.led; })[0]; return !!p && p.user_id === UID; }
   async function famInvite(id, btn, picked) {
     var sp = spaces().filter(function (x) { return x.id === id; })[0]; if (!sp || S.busy || !famOwn(sp)) return;
     if (FAMALSO && !picked) return famInvitePick(id);
     var also = FAMALSO && FAMPICK && FAMPICK.id === id && FAMPICK.pet ? { pet: true } : {};
+    if (also.pet && FAMPKH) { var hk = []; PKG.forEach(function (g) { if (FAMPICK.kinds[g[0]] === false) hk = hk.concat(g[2]); }); if (hk.length) also.pet_hide = hk; }
     S.busy = true; if (btn) btn.disabled = true;
     try {
       var led = sp.led; if (!led) { var mk = await famLedMake(sp); led = mk.id; X.profiles.push(mk); }
       var pf0 = X.profiles.filter(function (q) { return q.id === led; })[0], nm0 = String(sp.name || '').trim().slice(0, 60);   /* 초대받는 분에게 보일 이름을 지금 가족 이름으로 */
       if (pf0 && nm0 && pf0.name !== nm0) { var ru0 = await sb.from('biz_profiles').update({ name: nm0 }).eq('id', led); if (!ru0.error) pf0.name = nm0; }
-      var pm = {}; ['report', 'entry', 'inv', 'fix', 'asset', 'tax', 'ar', 'goal', 'cats'].forEach(function (k) { pm[k] = 'edit'; });
+      var pm = famPickPerms();
       var r = FAMALSO ? await sb.rpc('biz_join_link_make', { p_profile: led, p_perms: pm, p_also: also }) : await sb.rpc('biz_join_link_create', { p_profile: led, p_perms: pm }); if (r.error) throw r.error;
       S.busy = false; FAML = { id: id, led: led, name: sp.name || '가족', pet: !!also.pet, url: location.origin + '/login.html?fam=' + encodeURIComponent(r.data) };
       sheetFamInvite();

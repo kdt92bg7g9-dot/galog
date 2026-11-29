@@ -205,7 +205,7 @@
   /* 반려동물 기록을 종류마다 가리기(2026-11-29 대표 「진짜 하나하나 다 · 산책 기록 같은 것도 못 보게」, sql/1274 — ds_share_perms.hide_kinds).
      내 반려동물 기록 가운데 이분에게 내주지 않을 종류를 고름. 서버(household_partner_states)가 그 종류를 빼고 내려 줌 — 화면에서만 숨기지 않음.
      이미 그분 기기에 받아 둔 기록은 지우지 않음. 묶음 하나 = 서버 종류 이름 하나 이상(pet/js/app.js HH_LISTS) */
-  var PETKINDS = false; try { if (localStorage.getItem('qa.petkinds') === '1') PETKINDS = true; } catch (ePK) {}
+  var PETKINDS = true; try { if (localStorage.getItem('qa.petkinds') === '1') PETKINDS = true; } catch (ePK) {}
   var PKG = [['walks', '산책', ['walks', 'signs']], ['logs', '급여', ['logs']], ['waters', '물', ['waters']], ['poops', '대변', ['poops']], ['pees', '소변', ['pees', 'utests']], ['weights', '몸무게', ['weights']],
     ['visits', '병원', ['visits', 'checkups']], ['vax', '접종', ['vax']], ['meds', '약', ['meds', 'medLogs']], ['grooms', '그루밍', ['grooms']], ['trains', '훈련', ['trains']], ['behaviors', '행동', ['behaviors']], ['acts', '외부 활동', ['acts']], ['scans', '성분 분석', ['scans']]];
   function fpPetLoad(F) {

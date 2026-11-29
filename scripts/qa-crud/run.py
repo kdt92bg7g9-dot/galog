@@ -792,7 +792,7 @@ def famalso(pg):
     """초대할 때 함께 쓰는 것 고르기(2026-11-29, sql/1272): 구성원 초대하기 → 가계부(늘) · 반려동물 기록(고름) → 초대 링크 만들기 → 링크 창에 「함께 쓰는 것」 · 바꾸기"""
     S = 'famalso'
     pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(1500)
-    pg.evaluate("() => localStorage.setItem('qa.famalso', '1')")
+    pg.evaluate("() => { localStorage.setItem('qa.famalso', '1'); localStorage.setItem('qa.fampkh', '1'); }")
     pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(4500); clean(pg)
     pg.evaluate("() => { var b = document.querySelector('[data-spnew=fam]'); b && b.click(); }"); pg.wait_for_timeout(700)
     pg.evaluate("() => { var i = document.querySelector('#sheet input[type=text], #sheet input:not([type])'); if (i) { i.value = '(예시) 리즈네'; i.dispatchEvent(new Event('input', { bubbles: true })); } }")
@@ -804,13 +804,23 @@ def famalso(pg):
     pg.evaluate("() => document.querySelector('[data-fampk=pet]').click()"); pg.wait_for_timeout(250)
     ok(S, '누르면 꺼짐', pg.evaluate("() => document.querySelector('[data-fampk=pet]').getAttribute('aria-checked') === 'false'"))
     pg.evaluate("() => document.querySelector('[data-fampk=pet]').click()"); pg.wait_for_timeout(250)
+    pg.evaluate("() => document.querySelector('[data-fampx=led]').click()"); pg.wait_for_timeout(250)
+    ok(S, '가계부 줄을 누르면 세부 권한이 펼쳐짐(보기 · 입력 · 수정 · 삭제 · 일정)', pg.evaluate("() => document.querySelectorAll('[data-fampd^=\"led:\"]').length === 5"))
+    pg.evaluate("() => document.querySelector('[data-fampd=\"led:del\"]').click()"); pg.wait_for_timeout(250)
+    ok(S, '삭제를 끄면 줄에 「일부 허용」', pg.evaluate("() => /일부 허용/.test(document.querySelector('[data-fampx=led]').textContent)"))
+    pg.evaluate("() => document.querySelector('[data-fampx=pet]').click()"); pg.wait_for_timeout(250)
+    pg.evaluate("() => document.querySelector('[data-fampd=\"pet:walks\"]').click()"); pg.wait_for_timeout(250)
+    ok(S, '반려동물 종류 14칸 · 산책을 끄면 「1종류 가림」', pg.evaluate("() => document.querySelectorAll('[data-fampd^=\"pet:\"]').length === 14 && /1종류 가림/.test(document.querySelector('[data-fampk=pet]').textContent)"))
     pg.screenshot(path='/tmp/famalso-1.png')
+    ok(S, '펼친 창 가로 넘침 없음', pg.evaluate("() => document.documentElement.scrollWidth <= innerWidth"))
     pg.evaluate("() => document.querySelector('[data-fammk]').click()"); pg.wait_for_timeout(1800)
+    r = pg.evaluate("() => (window.__fjl || [])[0] || {}")
+    ok(S, '링크에 세부 권한이 담김: 삭제 막음 · 산책 가림', (r.get('p_perms') or {}).get('entry_del') == 'no' and (r.get('p_perms') or {}).get('entry') == 'edit' and sorted((r.get('p_also') or {}).get('pet_hide') or []) == ['signs', 'walks'], str(r)[:300])
     r = pg.evaluate("() => { var a = (window.__fjl || [])[0] || {}; return { also: a.p_also, url: (document.getElementById('famLinkBox') || {}).textContent || '', tags: [].map.call(document.querySelectorAll('#sheet .tag'), function (x) { return x.textContent; }).join(','), back: !!document.querySelector('[data-fampkback]') }; }")
     ok(S, '링크 만듦: 반려동물 기록 함께(p_also.pet) · 링크 창에 「함께 쓰는 것」 · 바꾸기', bool(r['also']) and r['also'].get('pet') is True and '/login.html?fam=qa' in r['url'] and '가계부' in r['tags'] and '반려동물 기록' in r['tags'] and r['back'], str(r))
     pg.screenshot(path='/tmp/famalso-2.png')
     ok(S, '가로 넘침 없음', pg.evaluate("() => document.documentElement.scrollWidth <= innerWidth"))
-    pg.evaluate("() => localStorage.removeItem('qa.famalso')")
+    pg.evaluate("() => { localStorage.removeItem('qa.famalso'); localStorage.removeItem('qa.fampkh'); }")
 
 
 def famlink(pg):

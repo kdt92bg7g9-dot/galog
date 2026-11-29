@@ -1,4 +1,5 @@
 -- 1274 되돌리기 · household_partner_states 를 1214 그대로, 새 함수 4개 삭제. hide_kinds 칸은 값이 남아 있어도 쓰이지 않으므로 마지막에 지움(가린 설정만 사라짐 — 이용자 기록은 그대로)
+-- (1274 를 되돌리려면 먼저 1275-rollback · 1276-rollback 을 실행 — 두 파일이 hide_kinds 칸을 씀)
 begin;
 create or replace function datasmith_pet.household_partner_states(_seen jsonb default '{}'::jsonb)
  returns jsonb language plpgsql stable security definer set search_path to 'datasmith_pet' as $function$
