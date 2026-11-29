@@ -1,7 +1,7 @@
 /* =============================================================
    Pet · 음수량 관리 + 급여 칼로리 자동 계산 + 통합 건강 분석 (v2.0.0)
    · 물 섭취는 기록한 만큼만 계산합니다 — 기록 없는 날을 0ml로 확정하지 않습니다.
-   · 사료 카탈로그(S.foods, 사용자 공유) — 총중량·총칼로리로 1g당 칼로리 자동 계산.
+   · 사료 카탈로그(S.foods, 사용자 공유) — 1kg당 칼로리(kcal/kg)로 1g당 칼로리 자동 계산(÷1000), 총중량이 있으면 봉투 전체 칼로리도.
    · 급여 기록(S.logs)에 사료가 연결되면 급여량(g) × 1g당 칼로리로 섭취 칼로리를 자동 계산하고,
      기록에 당시 계산 스냅샷(perG·kcal)을 저장해 사료 정보가 바뀌어도 과거값은 보존됩니다.
    · 모든 수치는 기록에 기반한 참고치이며 진단·처방이 아닙니다.
@@ -18,6 +18,7 @@ window.DS_PET_INTAKE = (function () {
     const ws = (weights || []).filter((w) => w && w.kg > 0).slice().sort((a, b) => new Date(b.date) - new Date(a.date));
     return ws.length ? { kg: ws[0].kg, date: ws[0].date } : null;
   }
+  function perKgToG(kcalKg) { return kcalKg > 0 ? Math.round(kcalKg / 1000 * 100) / 100 : null; }
   function perGram(totalG, totalKcal) {
     if (!(totalG > 0) || totalKcal == null || !(totalKcal >= 0)) return null;
     return Math.round((totalKcal / totalG) * 100) / 100;
@@ -473,8 +474,11 @@ window.DS_PET_INTAKE = (function () {
       '<div class="field"><label>제조사 (선택)</label><input class="input" id="if-maker" value="' + (e ? esc(e.maker || '') : '') + '"></div></div>' +
       '<div class="field" style="margin-top:10px"><label>사료 종류</label><div class="seg" id="if-type">' + FOOD_TYPES.map((x) => '<button class="' + ((e ? e.type : '건식') === x ? 'on' : '') + '" data-iact="f-type" data-v="' + x + '">' + x + '</button>').join('') + '</div></div>' +
       '<div class="grid2" style="margin-top:10px"><div class="field"><label>총중량 (g)</label><input class="input" id="if-g" type="text" maxlength="9" data-comma inputmode="numeric" value="' + (e && e.totalG ? Number(e.totalG).toLocaleString('ko-KR') : '') + '" placeholder="예: 2,000"></div>' +
-      '<div class="field"><label>총칼로리 (kcal)</label><input class="input" id="if-k" type="text" maxlength="9" data-comma inputmode="numeric" value="' + (e && e.totalKcal ? Number(e.totalKcal).toLocaleString('ko-KR') : '') + '" placeholder="예: 7,600"></div></div>' +
+      /* 칼로리는 봉투에 적힌 대로 1kg당(kcal/kg)으로 받음(2026-11-29 대표 「보통 키로당 기준 — 그렇게 적게 하고 알아서 계산」): 1g당 = ÷1000, 봉투 전체 = × 총중량 */
+      '<div class="field"><label>1kg당 칼로리 (kcal/kg)</label><input class="input" id="if-k" type="text" maxlength="9" data-comma inputmode="numeric" value="' + (e && Number(e.perG) > 0 ? Math.round(Number(e.perG) * 1000).toLocaleString('ko-KR') : '') + '" placeholder="예: 3,800"></div></div>' +
       '<div class="statline"><span class="k">1g당 칼로리</span><span class="v" id="if-perg">' + (editId && e ? e.perG + '<small>kcal</small>' : '—') + '</span></div>' +
+      '<div class="statline" style="margin-top:0"><span class="k">봉투 전체 칼로리</span><span class="v" id="if-tot">' + (editId && e && e.totalKcal ? Number(e.totalKcal).toLocaleString('ko-KR') + '<small>kcal</small>' : '—') + '</span></div>' +
+      '<div class="tiny" style="color:var(--ink-3);margin-top:4px">봉투의 「대사 에너지 ○○ kcal/kg」 숫자를 그대로 넣으시길 바랍니다. 총중량은 몰라도 저장할 수 있습니다.</div>' +
       '<div class="field" style="margin-top:10px"><label>수분 함량 % (선택 — 아는 경우만)</label><input class="input" id="if-mo" type="number" min="0" max="100" inputmode="numeric" value="' + (e && e.moisture != null ? e.moisture : '') + '" placeholder="예: 10 (건식) / 80 (습식)"></div>' +
       /* 2026-11-26 대표 「여기 입력한 성분이 모든 기록의 성분 기준 — 성분 입력란이 없어」: 원재료를 여기서 넣고 고치면, 이 사료로 남긴 모든 급여 기록의 알러지 분석이 이 성분을 따릅니다 */
       '<div class="field" style="margin-top:10px" data-ds-new="2026-11-26"><label>원재료 · 성분 <span style="font-weight:400;color:var(--ink-3);font-size:11px">— 이 사료로 남긴 모든 급여 기록의 알러지 분석 기준</span></label><textarea class="textarea" id="if-ing" rows="3" maxlength="3000" placeholder="성분표의 원재료를 쉼표로 붙여넣으시길 바랍니다" style="font-size:12.5px;line-height:1.6">' + esc((e && e.ingredients) || (pre && pre.ingredients) || '') + '</textarea><div class="tiny" id="if-ing-hit" style="margin-top:6px"></div></div>' +
@@ -509,8 +513,9 @@ window.DS_PET_INTAKE = (function () {
     const el = document.getElementById('if-perg');
     const g = Number(String((document.getElementById('if-g') || {}).value || '').replace(/,/g, ''));
     const k = Number(String((document.getElementById('if-k') || {}).value || '').replace(/,/g, ''));
-    const pg = perGram(g, k);
+    const pg = perKgToG(k), tot = document.getElementById('if-tot');
     if (el) el.innerHTML = pg ? pg + '<small>kcal</small>' : '—';
+    if (tot) tot.innerHTML = pg && g > 0 ? Math.round(g * k / 1000).toLocaleString('ko-KR') + '<small>kcal</small>' : '—';
   }
 
   /* ---------- 저장 액션 ---------- */
@@ -529,12 +534,13 @@ window.DS_PET_INTAKE = (function () {
     const name = ((document.getElementById('if-name') || {}).value || '').trim();
     const g = Number(String((document.getElementById('if-g') || {}).value || '').replace(/,/g, ''));
     const k = Number(String((document.getElementById('if-k') || {}).value || '').replace(/,/g, ''));
-    const pg = perGram(g, k);
-    if (!name || !pg) { toast('사료명·총중량·총칼로리를 확인해 주시길 바랍니다'); return; }
+    const pg = perKgToG(k);
+    if (!name || !pg) { toast('사료명과 1kg당 칼로리를 확인해 주시길 바랍니다'); return; }
+    if (k > 9000 || k < 100) { if (!window.confirm('1kg당 칼로리가 ' + k.toLocaleString('ko-KR') + 'kcal 로 적혀 있습니다. 보통 건식은 3,000~4,500, 습식은 700~1,300 안팎입니다. 이대로 저장하시겠습니까?')) return; }
     const typeBtn = document.querySelector('#if-type .on');
     const vals = {
       name, maker: ((document.getElementById('if-maker') || {}).value || '').trim(), type: typeBtn ? typeBtn.dataset.v : '건식',
-      totalG: g, totalKcal: k, perG: pg,
+      totalG: g > 0 ? g : 0, totalKcal: g > 0 ? Math.round(g * k / 1000) : 0, perG: pg,
       moisture: (document.getElementById('if-mo') || {}).value === '' ? null : Number(document.getElementById('if-mo').value),
       memo: ((document.getElementById('if-memo') || {}).value || '').trim(),
       ingredients: String((document.getElementById('if-ing') || {}).value || '').trim().slice(0, 3000)
@@ -590,7 +596,7 @@ window.DS_PET_INTAKE = (function () {
         b.disabled = false;
         const f = window.DS_OCR.petFood(t), got = [];
         const set = (id, val, lab) => { const el = document.getElementById(id); if (el && val != null && val !== '' && !el.value) { el.value = val; el.dispatchEvent(new Event('input', { bubbles: true })); got.push(lab); } };
-        set('if-name', f.name, '사료명'); set('if-g', f.totalG, '총중량'); set('if-k', f.totalKcal, '총칼로리'); set('if-mo', f.moisture, '수분');
+        set('if-name', f.name, '사료명'); set('if-g', f.totalG, '총중량'); set('if-k', f.kcalKg || (f.totalKcal && f.totalG ? Math.round(f.totalKcal / f.totalG * 1000) : null), '1kg당 칼로리'); set('if-mo', f.moisture, '수분');
         if (st) st.textContent = got.length ? got.join(' · ') + ' 칸을 채웠습니다. 봉투와 같은지 확인하고 저장을 눌러 주시길 바랍니다.' : '봉투에서 무게나 칼로리를 찾지 못했습니다. 성분 표시가 잘 보이게 다시 찍어 주시길 바랍니다.';
       }, (state, p) => {
         if (!st) return;

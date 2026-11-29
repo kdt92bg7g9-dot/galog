@@ -166,7 +166,7 @@ def pet(pg):
     fl = pg.evaluate("() => { var l = S.logs.filter(function (x) { return x.name === '(시험) 봉투 사료 1.3kg'; })[0]; return l ? l.id : ''; }")
     pg.evaluate("id => { var b = document.createElement('button'); b.setAttribute('data-iact','f-fromlog'); b.setAttribute('data-v', id); document.body.appendChild(b); b.click(); b.remove(); }", fl); pg.wait_for_timeout(700)
     ok(S, '「사료로 등록」 창 · 이름 · 총중량 채움', pg.evaluate("() => { var n = document.getElementById('if-name'), g = document.getElementById('if-g'); return !!n && n.value === '(시험) 봉투 사료 1.3kg' && String(g.value).replace(/,/g, '') === '1300' && !!document.getElementById('if-link'); }"))
-    pg.evaluate("() => { var k = document.getElementById('if-k'); k.value = '4,680'; k.dispatchEvent(new Event('input', { bubbles: true })); }")
+    pg.evaluate("() => { var k = document.getElementById('if-k'); k.value = '3,600'; k.dispatchEvent(new Event('input', { bubbles: true })); }")
     pg.evaluate("() => { var b = document.querySelector('[data-iact=\"f-save\"]'); b && b.click(); }"); pg.wait_for_timeout(900)
     ok(S, '「사료로 등록」 저장 · 같은 이름 기록 칼로리 계산', pg.evaluate("() => { var f = (S.foods || []).filter(function (x) { return x.name === '(시험) 봉투 사료 1.3kg'; })[0]; var l = S.logs.filter(function (x) { return x.name === '(시험) 봉투 사료 1.3kg'; })[0]; return !!f && f.totalG === 1300 && f.perG === 3.6 && l && l.foodId === f.id && Math.round(l.kcal) === 108; }"))
 
@@ -709,6 +709,33 @@ def flow_home(pg):
     pg.evaluate("() => document.querySelector('#tabs [data-tab=dash]').click()"); pg.wait_for_timeout(800)
     ok(S, '가계부 대시보드에서 「대시보드」 → 가족 홈', pg.evaluate("() => document.getElementById('view').getAttribute('data-ldv') === 'glance'"))
     ok(S, '가로 넘침 없음', pg.evaluate("() => document.documentElement.scrollWidth <= innerWidth"))
+
+
+def toastui(pg):
+    """알림 글 다듬기(2026-11-29): 성공 글 앞 초록 체크 · 「되돌리기」는 오른쪽 한 줄 · 하단바 위 / 저장 실패 안내는 한 번 끊긴 것으로는 안 뜨고 두 번 이어질 때만 · 영어 원문 없음"""
+    S = '알림 글'
+    pg.goto('https://galog.kr/pet/', wait_until='commit'); pg.wait_for_timeout(3500)
+    pg.evaluate("() => { startSession({ id: 'u-demo', email: 'demo@example.com' }); S.route = 'today'; render(); lastSavedId = 'x1'; toastUndo('기록했습니다 · (예시) 모노프로틴 올브리드 토끼 사료 20g'); }"); pg.wait_for_timeout(700)
+    r = pg.evaluate("() => { var t = document.getElementById('toast'), b = t.querySelector('.tu'), m = t.querySelector('.tm'), tr = t.getBoundingClientRect(), br = b.getBoundingClientRect(), mr = m.getBoundingClientRect(), nav = document.querySelector('.mobile-bar, #ds-tabs, nav.tabbar'); var nr = nav ? nav.getBoundingClientRect() : { top: innerHeight }; return { tk: t.getAttribute('data-ds-tk'), side: br.left >= mr.right - 1 && Math.abs((br.top + br.bottom) / 2 - (tr.top + tr.bottom) / 2) < 6, inside: tr.left >= 0 && tr.right <= innerWidth, above: tr.bottom <= nr.top + 2, h: Math.round(tr.height), before: getComputedStyle(t, '::before').width } }")
+    ok(S, '성공 글: 체크 표시 · 되돌리기는 글 오른쪽 가운데 · 화면 안', r['tk'] == 'ok' and r['side'] and r['inside'] and r['before'] == '18px', str(r))
+    pg.screenshot(path='/tmp/toastui-1.png')
+    pg.evaluate("() => { toast('저장하지 못했습니다'); }"); pg.wait_for_timeout(500)
+    ok(S, '실패 글: 느낌표 표시', pg.evaluate("() => document.getElementById('toast').getAttribute('data-ds-tk') === 'bad'"))
+    pg.evaluate("() => { syncFailBanner('Load failed'); }"); pg.wait_for_timeout(300)
+    ok(S, '한 번 끊긴 것으로는 저장 실패 안내가 뜨지 않음', pg.evaluate("() => !document.querySelector('#syncFail.on')"))
+    pg.evaluate("() => { _syncFailAt = Date.now() - 9000; syncFailBanner('Load failed'); }"); pg.wait_for_timeout(500)
+    r = pg.evaluate("() => { var e = document.querySelector('#syncFail.on'); if (!e) return {}; var r = e.getBoundingClientRect(), bs = [].map.call(e.querySelectorAll('.sf-btn'), function (b) { var q = b.getBoundingClientRect(); return [Math.round(q.top), Math.round(q.width)]; }); return { tx: e.textContent, inside: r.left >= 0 && r.right <= innerWidth, mid: Math.abs((r.left + r.right) / 2 - innerWidth / 2) < 2, bs: bs } }")
+    ok(S, '두 번 이어지면 안내: 가운데 · 화면 안 · 단추 두 개 나란히 같은 폭 · 영어 원문 없음', bool(r) and r['inside'] and r['mid'] and len(r['bs']) == 2 and r['bs'][0] == r['bs'][1] and 'Load failed' not in r['tx'], str(r)[:300])
+    pg.screenshot(path='/tmp/toastui-2.png')
+    pg.evaluate("() => document.querySelector('[data-act=sync-fail-x]').click()"); pg.wait_for_timeout(300)
+    ok(S, '닫기 한 번에 사라짐', pg.evaluate("() => !document.querySelector('#syncFail.on')"))
+    pg.set_viewport_size({'width': 320, 'height': 640}); pg.evaluate("() => { lastSavedId = 'x1'; toastUndo('기록했습니다 · (예시) 모노프로틴 올브리드 토끼 사료 20g'); _syncFailN = 5; syncFailBanner('x'); }"); pg.wait_for_timeout(500)
+    ok(S, '폭 320: 넘침 없음', pg.evaluate("() => document.documentElement.scrollWidth <= innerWidth && [].every.call(document.querySelectorAll('#toast, #syncFail'), function (e) { var r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; })"))
+    pg.screenshot(path='/tmp/toastui-3.png'); pg.set_viewport_size({'width': 390, 'height': 844})
+    pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(4500); clean(pg)
+    pg.evaluate("() => { var t = document.getElementById('toast'); t.textContent = '저장했습니다'; t.classList.add('on'); }"); pg.wait_for_timeout(600)
+    ok(S, '가계부 알림 글에도 체크 표시', pg.evaluate("() => document.getElementById('toast').getAttribute('data-ds-tk') === 'ok' && getComputedStyle(document.getElementById('toast'), '::before').width === '18px'"))
+    pg.screenshot(path='/tmp/toastui-4.png')
 
 
 def calmulti(pg):
@@ -2290,7 +2317,7 @@ def me_share(pg):
     pg.uncheck('#fam-me-sh'); pg.click('[data-fam-mesave]'); pg.wait_for_timeout(1500)
     ok(S, '끄고 저장 → 계정 사본 삭제 · 기기 사진은 그대로', pg.evaluate("() => Object.keys(window.__MAV || {}).length === 0 && !!document.querySelector('.h4-me i img')"))
 
-RUN = {'calmulti': calmulti, 'pet_pdo': pet_pdo, 'petkinds': petkinds, 'pet_dups': pet_dups, 'dups': dups, 'famalso': famalso, 'fam_scope': fam_scope, 'me_share': me_share, 'famlink': famlink, 'me_prof': me_prof, 'flow_home': flow_home, 'fam_at': fam_at, 'fam_one': fam_one, 'lost': lost, 'freeze': freeze, 'tour1': tour1, 'gs_main': gs_main, 'gs_first': gs_first, 'notes': notes, 'who': who, 'qacard': qacard, 'lastval': lastval, 'voice': voice, 'shots': shots, 'conds': conds, 'famhall': famhall, 'stores': stores, 'langfl': langfl, 'homeprof': homeprof, 'pickbar': pickbar, 'ledger': ledger, 'senior': senior, 'senior_sc': senior_sc, 'baby_sc': baby_sc, 'senior_split': senior_split, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'ledger_thing': ledger_thing, 'ledger_recall': ledger_recall, 'care_next': care_next, 'baby_last': baby_last, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'pet_gpsask': pet_gpsask, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget, 'devcal': devcal, 'family': family, 'baby_std': baby_std, 'care_first': care_first, 'care_pick': care_pick, 'parent': parent, 'parent_sync': parent_sync, 'care_center': care_center, 'livebar': livebar}
+RUN = {'toastui': toastui, 'calmulti': calmulti, 'pet_pdo': pet_pdo, 'petkinds': petkinds, 'pet_dups': pet_dups, 'dups': dups, 'famalso': famalso, 'fam_scope': fam_scope, 'me_share': me_share, 'famlink': famlink, 'me_prof': me_prof, 'flow_home': flow_home, 'fam_at': fam_at, 'fam_one': fam_one, 'lost': lost, 'freeze': freeze, 'tour1': tour1, 'gs_main': gs_main, 'gs_first': gs_first, 'notes': notes, 'who': who, 'qacard': qacard, 'lastval': lastval, 'voice': voice, 'shots': shots, 'conds': conds, 'famhall': famhall, 'stores': stores, 'langfl': langfl, 'homeprof': homeprof, 'pickbar': pickbar, 'ledger': ledger, 'senior': senior, 'senior_sc': senior_sc, 'baby_sc': baby_sc, 'senior_split': senior_split, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'ledger_thing': ledger_thing, 'ledger_recall': ledger_recall, 'care_next': care_next, 'baby_last': baby_last, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'pet_gpsask': pet_gpsask, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget, 'devcal': devcal, 'family': family, 'baby_std': baby_std, 'care_first': care_first, 'care_pick': care_pick, 'parent': parent, 'parent_sync': parent_sync, 'care_center': care_center, 'livebar': livebar}
 
 GS_OFF = "\ntry { localStorage.setItem('ds.gs.off', '1'); } catch (e) {}"   # 예전 단계는 새 틀(galog-shell.js)을 끄고 기능 · 저장만 봄 — 새 틀은 gs_* 단계가 봄
 FX_INIT = "\ntry { localStorage.setItem('ds.fx.v1', JSON.stringify({ cur: 'CHF', skip: 1 })); localStorage.setItem('ds.fx.rates.v1', JSON.stringify({ krw: { CHF: 1600 }, date: '2026-11-24', at: Date.now() })); } catch (e) {}"
@@ -2306,7 +2333,7 @@ if __name__ == '__main__':
         b = p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
         for svc in which:
             print(svc, flush=True)
-            c = b.new_context(viewport={'width': 390, 'height': 844}, locale='ko-KR', service_workers='block'); c.add_init_script(("try { if (!localStorage.getItem('ds.fx.v1')) localStorage.setItem('ds.fx.v1', JSON.stringify({ chosen: 0 })); } catch (e) {}\n" if svc == 'ledger_fxask' else '') + INIT + ('' if svc.startswith('gs') else GS_OFF) + (FX_INIT if svc == 'ledger_fx' else '') + ('\ntry { localStorage.setItem("pet.v1.u-demo", ' + json.dumps(json.dumps(PET_SEED, ensure_ascii=False)) + '); } catch (e) {}' if svc in ('pet_pdo', 'pet_dups', 'pet_live', 'links', 'widget', 'pet_checkup', 'pet_medx', 'pet_train', 'pet_trash', 'pet_vaxlist', 'pet_gpsask', 'care_next') else '') + (WIDGET_INIT if svc == 'widget' else '') + (DEVCAL_INIT if svc == 'devcal' else '')); c.route('**/*', handler)
+            c = b.new_context(viewport={'width': 390, 'height': 844}, locale='ko-KR', service_workers='block'); c.add_init_script(("try { if (!localStorage.getItem('ds.fx.v1')) localStorage.setItem('ds.fx.v1', JSON.stringify({ chosen: 0 })); } catch (e) {}\n" if svc == 'ledger_fxask' else '') + INIT + ('' if svc.startswith('gs') else GS_OFF) + (FX_INIT if svc == 'ledger_fx' else '') + ('\ntry { localStorage.setItem("pet.v1.u-demo", ' + json.dumps(json.dumps(PET_SEED, ensure_ascii=False)) + '); } catch (e) {}' if svc in ('toastui', 'pet_pdo', 'pet_dups', 'pet_live', 'links', 'widget', 'pet_checkup', 'pet_medx', 'pet_train', 'pet_trash', 'pet_vaxlist', 'pet_gpsask', 'care_next') else '') + (WIDGET_INIT if svc == 'widget' else '') + (DEVCAL_INIT if svc == 'devcal' else '')); c.route('**/*', handler)
             pg = c.new_page(); errs = []
             pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
             try: RUN[svc](pg)

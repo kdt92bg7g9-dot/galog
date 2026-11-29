@@ -154,7 +154,7 @@
   var FAMPICK = null;
   /* 초대할 때 세부 권한도 함께 고름(2026-11-29 대표 「여기도 누르면 세분화된 권한 설정」): 줄을 누르면 그 아래로 펼침.
      가계부 = 보기 · 입력 · 수정 · 삭제 · 일정 보기(biz_join_links.perms — 권한 창과 같은 값), 반려동물 기록 = 종류마다(also.pet_hide — sql/1276 뒤 FAMPKH) */
-  var FAMPKH = false; try { if (localStorage.getItem('qa.fampkh') === '1') FAMPKH = true; } catch (ePH) {}
+  var FAMPKH = true; try { if (localStorage.getItem('qa.fampkh') === '1') FAMPKH = true; } catch (ePH) {}
   function famPickLedTx(L) { return !L.view ? '보지 않음' : (L.add && L.edit && L.del && L.cal) ? '모두 허용' : (!L.add && !L.edit && !L.del) ? '보기만' : '일부 허용'; }
   function famInvitePick(id) {
     var sp = spaces().filter(function (x) { return x.id === id; })[0]; if (!sp || !famOwn(sp)) return;

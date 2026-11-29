@@ -1,3 +1,10 @@
+## v3.54.68 — Tidier notices (2026-11-29)
+
+- A green check now appears before a notice when a save or record succeeds, and the "Undo" notice on the pet screen no longer covers the bottom menu.
+- A brief connection drop no longer shows the save-failure notice. It appears as a small card at the bottom only when saving keeps failing.
+- When registering pet food, enter calories per kilogram (kcal/kg) as printed on the bag and the per-gram and whole-bag calories are calculated for you.
+- When inviting a member you can choose in advance which types of pet records to share.
+
 ## v3.54.67 — Removed the business option from quick entry (2026-11-29)
 
 - Quick entry no longer offers a business-record option for words such as "feeding". Typed with a pet's name, it leads to that pet's feeding record.

@@ -67,8 +67,8 @@
     var s = String(t || '').replace(/,/g, ''), out = {}, m, kg = null;
     var ws = []; s.replace(/(\d+(?:\.\d+)?)\s*(kg|㎏|g|그램)\b/gi, function (_, n, u) { var g = /k|㎏/i.test(u) ? +n * 1000 : +n; if (g >= 100 && g <= 50000) ws.push(g); return _; });
     if (ws.length) { out.totalG = Math.max.apply(null, ws); kg = out.totalG / 1000; }
-    if ((m = s.match(/(\d{3,5}(?:\.\d+)?)\s*kcal\s*\/\s*(kg|㎏)/i)) && kg) out.totalKcal = Math.round(+m[1] * kg);
-    else if ((m = s.match(/(\d{2,4}(?:\.\d+)?)\s*kcal\s*\/\s*100\s*g/i)) && out.totalG) out.totalKcal = Math.round(+m[1] * out.totalG / 100);
+    if ((m = s.match(/(\d{3,5}(?:\.\d+)?)\s*kcal\s*\/\s*(kg|㎏)/i))) { out.kcalKg = Math.round(+m[1]); if (kg) out.totalKcal = Math.round(+m[1] * kg); }
+    else if ((m = s.match(/(\d{2,4}(?:\.\d+)?)\s*kcal\s*\/\s*100\s*g/i))) { out.kcalKg = Math.round(+m[1] * 10); if (out.totalG) out.totalKcal = Math.round(+m[1] * out.totalG / 100); }
     if ((m = s.match(/수\s*분\s*[:：]?\s*(\d{1,2}(?:\.\d+)?)\s*%/))) out.moisture = +m[1];
     var L = lines(t);
     for (var i = 0; i < Math.min(L.length, 8); i++) { var l = L[i]; if (l.length >= 2 && l.length <= 30 && /[가-힣A-Za-z]{2,}/.test(l) && !/(kcal|kg|원재료|성분|등록|제조|수입|급여|보관|유통|%)/i.test(l)) { out.name = l.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ''); break; } }

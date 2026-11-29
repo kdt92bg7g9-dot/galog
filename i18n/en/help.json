@@ -1610,5 +1610,6 @@
  "아래 「글 쓰기」나 「내 기록」을 누릅니다. 「기록 불러오기」에서 반려동물 · 아이 · 가계부 기록을 골라 「넣기」를 누르면 글에 카드로 붙습니다. 지난 기록 하나를 붙이려면 「기록 하나씩 고르기」를 누릅니다.": "Tap “Write” or “My records” below. In “Add a record”, pick a pet, child or household ledger record and tap “Add” to attach it to your post as a card. To attach one past record, tap “Pick a single record”.",
  "가족마다 가족 이야기는 하나이며, 위에서 고른 가족의 이야기가 보입니다. 이미 연결한 가족만 초대할 수 있고, 초대받은 분이 동의하고 들어와야 글이 보입니다. 사진은 올리기 전에 위치 등 사진 속 정보를 지웁니다. 아이의 건강 관련 기록은 「건강 정보 나누기」에 따로 동의한 뒤 올릴 수 있습니다.": "Each family has one family story, and you see the story of the family chosen at the top. You can invite only family you have already linked, and posts are visible only after the invited person agrees and joins. Location and other photo details are removed before upload. A child’s health records can be posted only after you separately agree in “Share health information”.",
  "「내 기록 점검」은 최근 7일 기록을 규칙으로 점검한 요약입니다.": "\"Record check\" is a rule-based summary of the last 7 days of records.",
- "「내 기록 점검」을 누릅니다.": "Tap \"Record check\"."
+ "「내 기록 점검」을 누릅니다.": "Tap \"Record check\".",
+ "「＋ 사료 등록」에서 사료 이름 · 총중량 · 1kg당 칼로리 · 원재료를 넣습니다. 원재료는 이 사료로 남긴 모든 급여 기록의 알러지 분석 기준이 됩니다. 새로 산 사료면 「함께 처리하기」로 구입비(가계부)와 다시 살 날(캘린더)도 함께 남깁니다.": "In \"+ Register food\", enter the food name, total weight, calories per kg and ingredients. The ingredients become the basis for allergy analysis of every feeding record made with this food. For newly bought food, use \"Handle together\" to also record the purchase cost (ledger) and the next purchase date (calendar)."
 }

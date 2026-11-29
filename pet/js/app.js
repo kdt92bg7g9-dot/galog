@@ -329,24 +329,34 @@ function syncOkToast() {
   _syncToastAt = Date.now();
   /* v2.53: 저장 성공 안내는 띄우지 않습니다 — 실패했을 때만 안내(datasmith-saveguard.js) */
 }
+/* 저장 실패 안내(2026-11-29 대표 화면 지적 「실시간 저장에 실패했습니다 · Load failed」가 입력 중 화면 가운데를 가림):
+   · 한 번 끊긴 것(다른 앱에 다녀오면 보내던 요청이 끊겨 「Load failed」)은 알리지 않고 다음 저장을 기다림 — 기록은 이 기기에 남아 있음.
+   · 8초 넘게 사이를 두고 두 번 이어서 실패했을 때만 아래쪽에 한 줄 카드로. 통신 오류의 영어 원문은 보여 주지 않음 */
+let _syncFailN = 0, _syncFailAt = 0;
 function syncFailBanner(msg) {
+  const now = Date.now(), net = /load failed|failed to fetch|networkerror|network request|aborted|timeout|offline/i.test(String(msg || ''));
+  if (!_syncFailN || now - _syncFailAt > 8000) { _syncFailN++; _syncFailAt = now; }
+  if (_syncFailN < 2) return;
   let el = $('#syncFail');
   if (!el) {
     el = document.createElement('div');
     el.id = 'syncFail';
     el.className = 'sync-fail';
+    el.setAttribute('role', 'status');
     document.body.appendChild(el);
   }
-  el.innerHTML = '<div class="sf-txt"><b>실시간 저장에 실패했습니다</b>' +
-    '<span>지금까지 입력한 내용을 파일로 내려받아 두시길 바랍니다. 연결이 다시 되면 자동으로 저장됩니다.</span>' +
-    (msg ? '<i>' + esc(String(msg)) + '</i>' : '') + '</div>' +
-    '<button class="btn btn-sm sf-btn" data-act="sync-download">백업 파일 내려받기</button>' +
-        '<button class="btn btn-sm sf-btn" data-act="sync-upload" style="margin-left:8px">백업 파일 불러오기</button>';
+  el.innerHTML = '<div class="sf-txt"><b>아직 서버에 저장하지 못했습니다</b>' +
+    '<span>기록은 이 기기에 남아 있습니다. 연결되면 자동으로 저장합니다.</span>' +
+    (msg && !net ? '<i>' + esc(String(msg)).slice(0, 120) + '</i>' : '') + '</div>' +
+    '<div class="sf-btns"><button class="btn btn-sm sf-btn" data-act="sync-download">백업 파일 내려받기</button>' +
+    '<button class="btn btn-sm sf-btn sf-ghost" data-act="sync-upload">백업 파일 불러오기</button></div>' +
+    '<button type="button" class="sf-x" data-act="sync-fail-x" aria-label="닫기">✕</button>';
   el.classList.add('on');
   clearTimeout(el._t);
   el._t = setTimeout(() => el.classList.remove('on'), 15000);
 }
 function syncFailHide() {
+  _syncFailN = 0;
   const el = $('#syncFail');
   if (el) el.classList.remove('on');
 }
@@ -1141,7 +1151,7 @@ function feedAiRead() {
     if (!name || seen[name]) return null; seen[name] = 1;
     let type = pick(o, ['종류', 'type']); if (['건식', '습식', '간식', '기타'].indexOf(type) < 0) type = FEED_TYPES.indexOf(type) >= 0 ? feedToFood(type) : feedToFood(sheetType);
     const tg = num(pick(o, ['총중량', 'totalG', '중량'])), kk = num(pick(o, ['칼로리', 'kcal', 'kcal/kg'])), mo = pick(o, ['수분', 'moisture']).replace(/[^\d.]/g, '');
-    const pg = tg && kk ? Math.round(kk / 1000 * 100) / 100 : 0;
+    const pg = kk ? Math.round(kk / 1000 * 100) / 100 : 0;   /* 칼로리는 1kg당 — 총중량이 비어 있어도 1g당 칼로리는 셈(2026-11-29) */
     return { name, maker: pick(o, ['제조사', '브랜드', 'brand', 'maker']), type, ingredients: pick(o, ['원재료', '원재료명', '성분', 'ingredients']), totalG: tg, totalKcal: tg && kk ? Math.round(tg * kk / 1000) : 0, perG: pg, moisture: mo !== '' && Number(mo) <= 100 ? Number(mo) : null,
       _have: (S.foods || []).some(f => String(f.name || '').trim() === name) };
   }).filter(Boolean);
@@ -1150,7 +1160,7 @@ function feedAiRead() {
   const n = feedAiRows.filter(r => r.perG && !r._have).length;
   box.innerHTML = '<div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px">'
     + feedAiRows.map((r, i) => `<label style="display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:13px;line-height:1.5"><input type="checkbox" data-fa="${i}" ${r.perG && !r._have ? 'checked' : 'disabled'} style="margin-top:3px;accent-color:var(--ink)"><span><b>${esc(r.name)}</b> · ${esc(r.type)}${r.maker ? ' · ' + esc(r.maker) : ''}`
-      + `<br><span style="font-size:12px;color:var(--ink-3)">${r._have ? '이미 등록한 사료입니다' : r.perG ? '1g당 ' + r.perG + 'kcal' + (r.totalG ? ' · 총 ' + Number(r.totalG).toLocaleString('ko-KR') + 'g' : '') : '총중량 · 칼로리가 없어 등록하지 않습니다'}</span>`
+      + `<br><span style="font-size:12px;color:var(--ink-3)">${r._have ? '이미 등록한 사료입니다' : r.perG ? '1g당 ' + r.perG + 'kcal' + (r.totalG ? ' · 총 ' + Number(r.totalG).toLocaleString('ko-KR') + 'g' : '') : '칼로리가 없어 등록하지 않습니다'}</span>`
       + (r.ingredients ? feedAiHits(r.ingredients) : '') + '</span></label>').join('')
     + `<button class="btn btn-primary" style="width:100%;margin-top:10px" data-act="feed-ai-save">${n ? '등록하고 이 창에 채우기 (' + n + '개)' : '이 창에 채우기'}</button></div>`;
 }
@@ -1226,7 +1236,7 @@ function saveLogFromSheet() {
 
 function toastUndo(msg, risky) {
   const [t, x] = toastBox();
-  x.innerHTML = `${esc(msg)} ${lastSavedId ? '<button data-act="undo-log" style="margin-left:8px;font-size:11px;color:var(--highlight);border-bottom:1px solid rgba(233,248,122,.5)">되돌리기</button>' : ''}`;
+  x.innerHTML = `<span class="tm">${esc(msg)}</span>${lastSavedId ? '<button type="button" class="tu" data-act="undo-log">되돌리기</button>' : ''}`;
   t.className = 'toast on' + (risky ? ' sig' : '');
   clearTimeout(t._tm);
   t._tm = setTimeout(() => t.className = 'toast' + (risky ? ' sig' : ''), 3200);
@@ -3140,6 +3150,7 @@ document.addEventListener('click', (e) => {
       S.dirty = true; save(); render(); break;
     }
     case 'log-advice': openAdviceReport(); break;
+    case 'sync-fail-x': { const sf = $('#syncFail'); if (sf) sf.classList.remove('on'); break; }
 
     case 'analyze': runScan(); break;
     case 'sample': {

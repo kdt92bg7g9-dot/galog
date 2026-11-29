@@ -7730,5 +7730,20 @@
  "그대로 두었습니다. 다시 묻지 않습니다": "Left as is. We won't ask again",
  "한 번 더 누르면 하나만 남깁니다": "Tap again to keep only one",
  "하나만 남겼습니다. 휴지통에서 되살릴 수 있습니다": "Kept only one. You can restore the other from the trash",
- "최근 7일 요약": "Last 7 days"
+ "최근 7일 요약": "Last 7 days",
+ "<div class=\"sf-txt\"><b>아직 서버에 저장하지 못했습니다</b>": "<div class=\"sf-txt\"><b>Not saved to the server yet</b>",
+ "<span>기록은 이 기기에 남아 있습니다. 연결되면 자동으로 저장합니다.</span>": "<span>Your records are still on this device. They will be saved automatically once you are connected.</span>",
+ "<div class=\"sf-btns\"><button class=\"btn btn-sm sf-btn\" data-act=\"sync-download\">백업 파일 내려받기</button>": "<div class=\"sf-btns\"><button class=\"btn btn-sm sf-btn\" data-act=\"sync-download\">Download backup file</button>",
+ "<button class=\"btn btn-sm sf-btn sf-ghost\" data-act=\"sync-upload\">백업 파일 불러오기</button></div>": "<button class=\"btn btn-sm sf-btn sf-ghost\" data-act=\"sync-upload\">Load backup file</button></div>",
+ "<button type=\"button\" class=\"sf-x\" data-act=\"sync-fail-x\" aria-label=\"닫기\">✕</button>": "<button type=\"button\" class=\"sf-x\" data-act=\"sync-fail-x\" aria-label=\"Close\">✕</button>",
+ "<button type=\"button\" class=\"tu\" data-act=\"undo-log\">되돌리기</button>": "<button type=\"button\" class=\"tu\" data-act=\"undo-log\">Undo</button>",
+ "칼로리가 없어 등록하지 않습니다": "Not registered because calories are missing",
+ "<div class=\"field\"><label>1kg당 칼로리 (kcal/kg)</label><input class=\"input\" id=\"if-k\" type=\"text\" maxlength=\"9\" data-comma inputmode=\"numeric\" value=\"": "<div class=\"field\"><label>Calories per kg (kcal/kg)</label><input class=\"input\" id=\"if-k\" type=\"text\" maxlength=\"9\" data-comma inputmode=\"numeric\" value=\"",
+ "\" placeholder=\"예: 3,800\"></div></div>": "\" placeholder=\"e.g. 3,800\"></div></div>",
+ "<div class=\"statline\" style=\"margin-top:0\"><span class=\"k\">봉투 전체 칼로리</span><span class=\"v\" id=\"if-tot\">": "<div class=\"statline\" style=\"margin-top:0\"><span class=\"k\">Whole-bag calories</span><span class=\"v\" id=\"if-tot\">",
+ "<div class=\"tiny\" style=\"color:var(--ink-3);margin-top:4px\">봉투의 「대사 에너지 ○○ kcal/kg」 숫자를 그대로 넣으시길 바랍니다. 총중량은 몰라도 저장할 수 있습니다.</div>": "<div class=\"tiny\" style=\"color:var(--ink-3);margin-top:4px\">Enter the \"metabolizable energy ○○ kcal/kg\" figure from the bag as printed. You can save without the total weight.</div>",
+ "사료명과 1kg당 칼로리를 확인해 주시길 바랍니다": "Please check the food name and calories per kg",
+ "1kg당 칼로리가 ": "Calories per kg is set to ",
+ "kcal 로 적혀 있습니다. 보통 건식은 3,000~4,500, 습식은 700~1,300 안팎입니다. 이대로 저장하시겠습니까?": " kcal. Dry food is usually around 3,000–4,500 and wet food around 700–1,300. Save it as is?",
+ "1kg당 칼로리": "Calories per kg"
 }
