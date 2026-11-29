@@ -1,3 +1,8 @@
+## v3.54.71 — Choose who can see a record before saving (2026-11-29)
+
+- When you add a new record to a family ledger, you can choose who can see it first. Members you leave out get neither the record nor a notification.
+- Pet profiles the family's creator added to that family now also appear on members' screens.
+
 ## v3.54.70 — Member management in one place (2026-11-29)
 
 - Removed the "People you share with" card from the ledger screen. Members, permissions and invites are now handled in one place: the "Edit" window in the family area.

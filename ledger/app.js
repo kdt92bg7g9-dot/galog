@@ -208,7 +208,7 @@
   /* 가족에 넣어 둔 프로필을 구성원에게도(2026-11-29 대표 「참여한 분 화면에 그 가족의 프로필이 따라 보이게」, sql/1277 — ds_space_share kind 'who'):
      가족 가계부를 만든 사람이 고른 반려동물 프로필의 번호 · 이름 목록 한 줄을 그 가계부 구성원이 읽음. 내가 직접 고른 적이 있으면 내 고르기가 먼저.
      받는 쪽은 같은 번호(없으면 같은 이름)의 내 기기 프로필과 맞춤 — 함께 쓰지 않는 프로필은 그대로 안 보임. 태아 · 영유아는 올리지 않음(기기에만 있는 기록) */
-  var FAMWHOSH = false; try { if (localStorage.getItem('qa.famwhosh') === '1') FAMWHOSH = true; } catch (eFW) {}
+  var FAMWHOSH = true; try { if (localStorage.getItem('qa.famwhosh') === '1') FAMWHOSH = true; } catch (eFW) {}
   function famWhoShared(id) {
     if (!FAMWHOSH) return null; var sp = spById(id), pid = sp ? ledOf(sp) : null, prof = pid ? X.profiles.filter(function (p) { return p.id === pid; })[0] : null;
     if (!prof || prof.user_id === UID) return null;
@@ -1648,7 +1648,7 @@
   }
   /* 새 기록을 저장하기 전에 볼 사람 고르기(2026-11-29 대표 「기록 저장 전에 볼 사람 고르기 — ㄱㄱ」, sql/1277 biz_entry_add_vis):
      저장하는 순간부터 고른 사람에게만 보이고, 알림도 고른 사람에게만 감(예전: 저장한 뒤에 정해서 올리는 순간의 알림은 이미 갔음) */
-  var NEWVIS = false; try { if (localStorage.getItem('qa.newvis') === '1') NEWVIS = true; } catch (eNV) {}
+  var NEWVIS = true; try { if (localStorage.getItem('qa.newvis') === '1') NEWVIS = true; } catch (eNV) {}
   function nvPeople() { var prof = X.profiles.filter(function (p) { return p.id === X.pid; })[0] || {}; return (X.bizMem || []).filter(function (m) { return m.user_id && m.user_id !== UID && m.user_id !== prof.user_id; }).map(function (m) { return { id: m.user_id, name: m.display_name || '구성원' }; }); }
   function nvBox() {
     var N = S.nv || (S.nv = { on: false, ok: {} }), P = nvPeople(), prof = X.profiles.filter(function (p) { return p.id === X.pid; })[0] || {};
