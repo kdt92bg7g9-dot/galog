@@ -416,6 +416,38 @@
   function SEL() { return 'id,day,at_time,kind,title,body,done' + (extCols ? ',end_time,place,url' : '') + (shareCol ? ',share' : ''); }
   function shareMissing(e) { var m = String((e && ((e.message || '') + ' ' + (e.code || ''))) || ''); return /share/i.test(m) && /column|schema cache|PGRST204|42703/i.test(m); }
   function extMissing(e) { return /end_time|place|url/i.test(String((e && (e.message || '')) || '')) && /column|schema cache|PGRST204|42703/i.test(String((e && ((e.message || '') + ' ' + (e.code || ''))) || '')); }
+  /* 이전 SQL 버전과의 호환: 선택 칸이 서버에 아직 없으면 해당 칸만 빼고 한 번 더 저장합니다.
+     기본 일정·메모 저장은 선택 기능의 스키마 적용 여부 때문에 실패하지 않게 합니다. */
+  function insertCalendarRows(rows, single) {
+    var payload = rows.map(function (r) { var x = {}; Object.keys(r).forEach(function (k) { x[k] = r[k]; }); return x; });
+    var droppedShare = false, droppedDetails = false;
+    function attempt() {
+      return H.sb.from('ds_calendar_items').insert(payload).select(SEL()).then(function (r) {
+        if (r && r.error && shareCol && shareMissing(r.error)) {
+          shareCol = false; droppedShare = true;
+          payload.forEach(function (x) { delete x.share; });
+          return attempt();
+        }
+        if (r && r.error && extCols && extMissing(r.error)) {
+          extCols = false; droppedDetails = true;
+          payload.forEach(function (x) { delete x.end_time; delete x.place; delete x.url; });
+          return attempt();
+        }
+        if (r) { r._dsCalendarFallback = { share: droppedShare, details: droppedDetails }; if (single && !r.error) r.data = (r.data || [])[0] || null; }
+        return r;
+      });
+    }
+    return attempt();
+  }
+  function savedToast(r, normal) {
+    var f = r && r._dsCalendarFallback;
+    if (f && (f.share || f.details)) {
+      var lost = [];
+      if (f.details) lost.push('장소·종료 시각·링크');
+      if (f.share) lost.push('공유 설정');
+      toast(normal + ' 다만 서버에 아직 적용되지 않은 ' + lost.join('·') + '은 저장하지 못했습니다.');
+    } else toast(normal);
+  }
   function shareNotify(id) {   /* 공동 일정: 캘린더를 함께 쓰는 분께 알림(SQL 1149). 같은 일정·같은 분께는 한 번만 */
     H.sb.rpc('ds_calendar_share_notify', { p_item: id }).then(function (m) {
       if (!m || m.error) return;
@@ -591,12 +623,12 @@
         icsAll().then(function (cur) {
           var curEv = cur.filter(function (r) { return r.kind === 'event'; }), curMemo = cur.length - curEv.length;
           function ins(rows, msg) {   /* 100개씩 나눠 넣습니다 */
-            var done = 0;
+            var done = 0, warnedFallback = false;
             (function next() {
               var part = rows.splice(0, 100); if (!part.length) { toast(msg.replace('#', done)); render(); return; }
-              H.sb.from('ds_calendar_items').insert(part).select(SEL()).then(function (r) {
+              insertCalendarRows(part).then(function (r) {
                 if (r.error) { toast((done ? done + '개까지 불러온 뒤 멈췄습니다. ' : '') + errText(r.error)); render(); return; }
-                (r.data || []).forEach(function (x) { mine[x.id] = x; }); done += (r.data || []).length; next();
+                (r.data || []).forEach(function (x) { mine[x.id] = x; }); done += (r.data || []).length; if (!warnedFallback && r._dsCalendarFallback && (r._dsCalendarFallback.share || r._dsCalendarFallback.details)) { savedToast(r, '일정을 불러오고 있습니다.'); warnedFallback = true; } next();
               }).catch(function (e) { toast(errText(e)); render(); });
             })();
           }
@@ -728,18 +760,18 @@
           var cp = {}; Object.keys(row).forEach(function (k) { cp[k] = row[k]; }); cp.day = ymd(dd); many.push(cp);
         }
         busy = true; render();
-        H.sb.from('ds_calendar_items').insert(many).select(SEL()).then(function (x) {
+        insertCalendarRows(many).then(function (x) {
           busy = false;
           if (x && x.error) { render(); toast(errText(x.error)); var i4 = document.getElementById('ds-cal-in'); if (i4) i4.value = v; return; }
-          (x.data || []).forEach(function (r0) { mine[r0.id] = r0; }); root.dataset.more = ''; render(); toast('반복 일정 ' + (x.data || []).length + '건을 저장했습니다.'); if (x.data && x.data[0] && x.data[0].share === 'shared') shareNotify(x.data[0].id);
+          (x.data || []).forEach(function (r0) { mine[r0.id] = r0; }); root.dataset.more = ''; render(); savedToast(x, '반복 일정 ' + (x.data || []).length + '건을 저장했습니다.'); if (x.data && x.data[0] && x.data[0].share === 'shared') shareNotify(x.data[0].id);
         }).catch(function (er3) { busy = false; render(); toast(errText(er3)); });
         return;
       }
       busy = true; render();
-      H.sb.from('ds_calendar_items').insert(row).select(SEL()).single().then(function (x) {
+      insertCalendarRows([row], true).then(function (x) {
         busy = false;
         if (x && x.error) { render(); toast(errText(x.error)); var i2 = document.getElementById('ds-cal-in'); if (i2) i2.value = v; return; }
-        mine[x.data.id] = x.data; root.dataset.more = ''; render(); toast(mode === 'memo' ? '메모를 저장했습니다.' : '일정을 저장했습니다.');
+        mine[x.data.id] = x.data; root.dataset.more = ''; render(); savedToast(x, mode === 'memo' ? '메모를 저장했습니다.' : '일정을 저장했습니다.');
         if (x.data.share === 'shared') shareNotify(x.data.id);
         /* 「@이름」: 내가 캘린더 공유를 켠 연결 계정을 부르면 그 계정에 알림(서버가 이름을 확인) */
         if (x.data.kind === 'event' && mentionNames.length && String(x.data.title || '').indexOf('@') >= 0) {

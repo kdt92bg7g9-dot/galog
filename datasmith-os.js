@@ -814,6 +814,46 @@
     closePanels(); location.href = href;
   }
 
+  /* 로그인 홈에서도 모든 서비스로 이어지는 고정 ＋ */
+  function installHomePlus() {
+    if (!document.body || document.getElementById('ds-global-actions')) return;
+    var nav = document.createElement('nav'); nav.id = 'ds-global-actions'; nav.setAttribute('aria-label', '기록');
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'ds-global-plus'; b.setAttribute('aria-label', '기록할 서비스 고르기');
+    b.innerHTML = '<span aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>';
+    b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); homePlusMenu(); });
+    nav.appendChild(b); document.body.appendChild(nav);
+    if (!document.getElementById('ds-global-plus-css')) {
+      var st = document.createElement('style'); st.id = 'ds-global-plus-css';
+      st.textContent = '#ds-global-actions{position:fixed;left:0;right:0;bottom:0;z-index:80;height:calc(66px + env(safe-area-inset-bottom,0px));padding:0 max(8px,env(safe-area-inset-left,0px)) env(safe-area-inset-bottom,0px);box-sizing:border-box;display:flex;align-items:stretch;justify-content:center;background:var(--u-surf,#FBF8F2);border-top:1px solid var(--u-hair,rgba(31,27,22,.12))}'
+        + '#ds-global-actions .ds-global-plus{all:unset;box-sizing:border-box;position:relative;flex:0 0 76px;min-width:76px;cursor:pointer}'
+        + '#ds-global-actions .ds-global-plus>span{position:absolute;left:50%;top:-22px;transform:translateX(-50%);width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--u-acc,#A8432F);color:#FBF8F2;box-shadow:0 8px 20px -8px rgba(31,27,22,.45)}'
+        + '#ds-global-actions .ds-global-plus:focus-visible{outline:2px solid var(--u-ink);outline-offset:-4px;border-radius:50%}'
+        + '#ds-home-plus-menu{position:fixed;left:50%;bottom:calc(82px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147482900;width:min(360px,calc(100vw - 28px));max-height:min(70vh,560px);overflow:auto;padding:14px;border:1px solid var(--u-hair,rgba(31,27,22,.16));border-radius:22px;background:var(--u-surf,#fff);color:var(--u-ink,#1A1A1D);box-shadow:0 12px 36px rgba(0,0,0,.24)}'
+        + '#ds-home-plus-menu .hd{font-size:16px;font-weight:800;margin:2px 4px 10px}'
+        + '#ds-home-plus-menu button{width:100%;display:flex;align-items:center;gap:10px;min-height:54px;padding:8px 12px;border:0;border-radius:13px;background:var(--u-bg,#F3EEE3);color:inherit;text-align:left;font:inherit;cursor:pointer;margin-top:6px}'
+        + '#ds-home-plus-menu button b{flex:1;font-size:14px}#ds-home-plus-menu button small{display:block;font-size:11px;color:var(--u-mid,#685F56)}';
+      document.head.appendChild(st);
+    }
+  }
+  function homePlusMenu() {
+    var old = document.getElementById('ds-home-plus-menu'); if (old) { old.remove(); return; }
+    var list = APPS.filter(function (a) { return !MERGED[a.key]; }).map(function (a) { return { key: a.key, name: a.key === 'pet' ? '반려동물' : a.name, desc: a.desc, url: a.url }; });
+    list.splice(2, 0, { key: 'baby', name: '육아', desc: '아이의 하루와 건강 기록', url: '/baby/' });
+    var w = document.createElement('div'); w.id = 'ds-home-plus-menu'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', '기록할 서비스 고르기');
+    w.innerHTML = '<div class="hd">어디에 기록할까요?</div>' + list.map(function (a) {
+      var u = String(a.url || '/'), hash = '', ix = u.indexOf('#'); if (ix >= 0) { hash = u.slice(ix); u = u.slice(0, ix); }
+      u += (u.indexOf('?') >= 0 ? '&' : '?') + 'gsplus=1' + hash;
+      return '<button type="button" data-home-plus-url="' + esc(u) + '"><b>' + esc(a.name) + '<small>' + esc(a.desc || '') + '</small></b><span aria-hidden="true">›</span></button>';
+    }).join('');
+    document.body.appendChild(w);
+    w.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-home-plus-url]'); if (b) location.href = b.getAttribute('data-home-plus-url'); });
+    w.addEventListener('keydown', function (e) { if (e.key === 'Escape') w.remove(); });
+    setTimeout(function () {
+      function out(e) { var t = e.target; if (!w.contains(t) && !(t.closest && t.closest('#ds-global-actions'))) { w.remove(); document.removeEventListener('pointerdown', out, true); } }
+      document.addEventListener('pointerdown', out, true);
+    }, 0);
+  }
+
   /* ---------- 시작 ---------- */
   function init(session) {
     if (booted) return;                   // 초기화 중복 실행 방지
@@ -840,6 +880,7 @@
       try { if (window.DS_ME) window.DS_ME.fromUser(session.user); } catch (e) {}
     })();
     bind();
+    installHomePlus();
     try { if (window.DS_RATELIMIT && window.DS_RATELIMIT.checkRole) window.DS_RATELIMIT.checkRole(sb); } catch (e) {}
     askPush();
     watchLive();

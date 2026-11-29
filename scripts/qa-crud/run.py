@@ -633,9 +633,11 @@ WIDGET_INIT = "\nwindow.Capacitor = { isNativePlatform: function () { return tru
 
 DEVCAL_INIT = """
 (function () { var L = window.__cal = { cals: [], ev: {}, n: 0, calls: [] };
+  L.defaultCal = null;
   window.Capacitor = { isNativePlatform: function () { return true; }, getPlatform: function () { return 'ios'; }, Plugins: { CapacitorCalendar: {
     requestFullCalendarAccess: function () { L.calls.push('perm'); return Promise.resolve({ result: 'granted' }); },
     listCalendars: function () { return Promise.resolve({ result: L.cals.slice() }); },
+    getDefaultCalendar: function () { L.calls.push('default'); return Promise.resolve({ result: L.defaultCal }); },
     createCalendar: function (o) { if (!o.accountName || !o.ownerAccount) return Promise.reject(new Error('Account name missing')); var id = 'c' + (++L.n); L.cals.push({ id: id, title: o.title }); L.calls.push('cal'); return Promise.resolve({ id: id }); },
     deleteCalendar: function (o) { L.cals = L.cals.filter(function (c) { return c.id !== o.id; }); L.ev = {}; L.calls.push('delcal'); return Promise.resolve(); },
     createEvent: function (o) { var id = 'e' + (++L.n); L.ev[id] = o; return Promise.resolve({ id: id, ics: null }); },
@@ -1421,15 +1423,24 @@ def devcal(pg):
     pg.evaluate("() => document.querySelector('#ds-devcal [data-devcal=off]').click()"); pg.wait_for_timeout(300)
     pg.evaluate("() => document.querySelector('#ds-devcal [data-devcal=rm]').click()"); pg.wait_for_timeout(900)
     ok(S, '끄면서 「가록」 캘린더 지우기 · 다시 켜기 단추', pg.evaluate("() => window.__cal.cals.length === 0 && !!document.querySelector('#ds-devcal [data-devcal=on]')"))
-    # 실패 글을 단계마다 다르게(2026-11-29 — 같은 아이폰에서 다시 실패, 어느 단계인지 기록에 남게): 캘린더 만들기 실패 → 일정 넣기 실패 → 다시 시도로 성공
-    pg.evaluate("() => { var P = Capacitor.Plugins.CapacitorCalendar; P.__cc = P.createCalendar; P.createCalendar = function () { return Promise.reject(new Error('An I/O error occurred while accessing the calendar.')); }; document.querySelector('#ds-devcal [data-devcal=on]').click(); }"); pg.wait_for_timeout(5200)
+    # 전용 캘린더 생성 실패 시 기본 캘린더를 쓰고, 가록이 만든 일정만 지우는지 확인
+    pg.evaluate("() => { var P = Capacitor.Plugins.CapacitorCalendar, L = window.__cal; P.__cc = P.createCalendar; P.createCalendar = function () { return Promise.reject(new Error('calendar create failed')); }; L.cals = [{ id: 'd1', title: '개인' }]; L.defaultCal = { id: 'd1', title: '개인' }; L.ev = { user1: { id: 'user1', title: '내 기존 일정', calendarId: 'd1' } }; document.querySelector('#ds-devcal [data-devcal=on]').click(); }"); pg.wait_for_timeout(5200)
+    r = pg.evaluate("() => ({ s: JSON.parse(localStorage.getItem('ds.devcal.v1') || '{}'), line: (document.querySelector('#ds-devcal [data-dc-line]') || {}).textContent, note: document.querySelector('#ds-devcal p.note') && document.querySelector('#ds-devcal p.note').textContent, n: Object.keys(window.__cal.ev).length })")
+    ok(S, '전용 캘린더 실패 → 기본 캘린더 자동 사용', r['s'].get('fallback') and r['s'].get('owned') is False and '기본 캘린더 사용 중' in (r['line'] or '') and r['n'] >= 2, str(r))
+    ok(S, '기존 일정은 건드리지 않는다고 안내', '기존 일정' in (r['note'] or ''))
+    pg.evaluate("() => { document.querySelector('#ds-devcal [data-devcal=off]').click(); document.querySelector('#ds-devcal [data-devcal=rm]').click(); }"); pg.wait_for_timeout(900)
+    r = pg.evaluate("() => ({ cals: window.__cal.cals.map(function (x) { return x.id; }), user: !!window.__cal.ev.user1, app: Object.keys(window.__cal.ev).filter(function (k) { return k !== 'user1'; }).length, on: JSON.parse(localStorage.getItem('ds.devcal.v1') || '{}').on })")
+    ok(S, '기본 캘린더 지우기 선택은 가록 일정만 삭제', 'd1' in r['cals'] and r['user'] and r['app'] == 0 and r['on'] is False, str(r))
+    # 기본 캘린더도 없을 때만 사용 가능한 캘린더 없음 오류 표시
+    pg.evaluate("() => { var P = Capacitor.Plugins.CapacitorCalendar, L = window.__cal; L.defaultCal = null; document.querySelector('#ds-devcal [data-devcal=on]').click(); }"); pg.wait_for_timeout(5200)
     r = pg.evaluate("() => ({ line: (document.querySelector('#ds-devcal [data-dc-line]') || {}).textContent, retry: !!document.querySelector('#ds-devcal [data-devcal=retry]'), stg: JSON.parse(localStorage.getItem('ds.devcal.v1') || '{}').stg })")
-    ok(S, '캘린더 만들기 실패: 「가록」 캘린더를 만들지 못했습니다 · 다시 시도', r['stg'] == 'cal' and '캘린더를 만들지 못했습니다' in (r['line'] or '') and r['retry'], str(r))
+    ok(S, '대체 캘린더도 없으면 다시 시도 안내', r['stg'] == 'cal' and '사용할 캘린더를 찾지 못했습니다' in (r['line'] or '') and r['retry'], str(r))
+    # 일정 넣기 실패 → 다시 시도로 성공
     pg.evaluate("() => { var P = Capacitor.Plugins.CapacitorCalendar; P.createCalendar = P.__cc; P.__ce = P.createEvent; P.createEvent = function () { return Promise.reject(new Error('save failed')); }; document.querySelector('#ds-devcal [data-devcal=retry]').click(); }"); pg.wait_for_timeout(3600)
     r = pg.evaluate("() => ({ line: (document.querySelector('#ds-devcal [data-dc-line]') || {}).textContent, stg: JSON.parse(localStorage.getItem('ds.devcal.v1') || '{}').stg, w: document.documentElement.scrollWidth <= innerWidth + 1 })")
     ok(S, '일정 넣기 실패: 일정을 넣지 못했습니다 · 넘침 없음', r['stg'] == 'ev' and '일정을 넣지 못했습니다' in (r['line'] or '') and r['w'], str(r))
     pg.evaluate("() => { var P = Capacitor.Plugins.CapacitorCalendar; P.createEvent = P.__ce; document.querySelector('#ds-devcal [data-devcal=retry]').click(); }"); pg.wait_for_timeout(3600)
-    r = pg.evaluate("() => ({ s: JSON.parse(localStorage.getItem('ds.devcal.v1') || '{}'), n: Object.keys(window.__cal.ev).length, retry: !!document.querySelector('#ds-devcal [data-devcal=retry]') })")
+    r = pg.evaluate("() => ({ s: JSON.parse(localStorage.getItem('ds.devcal.v1') || '{}'), n: Object.keys(window.__cal.ev).filter(function (k) { return k !== 'user1'; }).length, retry: !!document.querySelector('#ds-devcal [data-devcal=retry]') })")
     ok(S, '다시 시도로 성공: 실패 표시 사라짐 · 일정 들어감', not r['s'].get('err') and not r['s'].get('stg') and r['n'] >= 1 and not r['retry'], str(r)[:200])
 
 

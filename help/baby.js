@@ -99,11 +99,11 @@
         next: ['log'], go: [T('set'), { b: { 'data-bulk': '1' } }], at: [{ s: '#view [data-bulk]', m: 'c' }, SH('AI로 한 번에 입력')] },
       log: { how: ['「기록」을 누릅니다.', '「전체 기록」을 누릅니다.', '줄을 누르면 고치거나 지울 수 있습니다.'], t: '전체 기록', d: '날짜별로 모든 기록을 보고, 줄을 눌러 고치거나 지웁니다(최근 30일).', need: 'kid',
         next: ['bulk', 'reportBaby'], go: [T('manage'), SUB('log')], at: [{ s: H, eq: '오늘 기록' }] },
-      flow: { t: '기록으로 본 흐름', d: '아기와 엄마의 기록을 살펴, 이어진 변화(열 · 엄마 몸 상태 · 잠 · 기저귀 등)를 모아 보여 드립니다. 나이별 권장 수면 시간 · 몸무게로 셈한 분유 안내량과도 견줘 드리고(「근거 보기」에 출처), 이 기기 안에서만 계산하며, 참고용이고 진단이 아닙니다.', need: 'kid',
-        when: '요즘 기록에서 이어지고 있는 것을 한눈에 보고 싶을 때 봅니다.',
-        how: ['「통계」를 엽니다.', '맨 위 「기록으로 본 흐름」에서 줄마다 「근거 보기」로 어떤 날의 기록인지 확인합니다.', '「병원 기록 남기기」 · 「캘린더에서 일정 잡기」로 바로 이어 갑니다.', '살펴볼 내용이 새로 생기면 이 기기의 알림 센터와 다음 접속 때 창으로도 한 번 알려 드립니다.', '다른 서비스(가계부 · 반려동물 · 태아 · 영유아)의 기록과 함께 본 내용과, 새 주에 한 번 「지난주 기록 요약」도 여기에 함께 나옵니다. 모두 이 기기 안에서만 계산합니다.'],
-        trouble: [['같은 안내가 계속 옵니다', '같은 내용은 7일 동안 다시 알리지 않습니다. 줄 아래 「이런 안내 그만 받기」를 누르면 그 종류는 보내지 않습니다.'], ['결과가 실제와 다른 것 같습니다', '기록이 늦거나 빠지면 결과가 달라질 수 있습니다. 아기 상태가 걱정되면 기록과 상관없이 병원에 문의하시길 바랍니다.']],
-        next: ['week'], go: [T('report')], at: { s: '#bbFlow', mode: 'in' } },
+      flow: { t: '기록으로 본 흐름', d: '아기와 엄마의 기록을 살펴 이어진 변화를 모아 보여 드립니다. 기록 탭 맨 위 「관련 기록 보기」를 누르면 해당 분석의 근거 기록만 모아 볼 수 있고, 통계 탭의 「분석 펼쳐 보기」를 누르면 같은 분석 카드가 열립니다. 이 기기 안에서 계산하며 참고용이고 진단이 아닙니다.', need: 'kid',
+         when: '요즘 기록에서 이어지고 있는 것을 한눈에 보고 싶을 때 봅니다.',
+         how: ['「기록」 탭 맨 위의 「관련 기록 보기」를 누릅니다.', '해당 분석에 연결된 기록만 모아 확인합니다.', '「통계」 탭 맨 위의 「분석 펼쳐 보기」를 누르면 같은 분석 카드가 펼쳐집니다.', '살펴볼 내용이 새로 생기면 이 기기의 알림 센터와 다음 접속 때 창으로도 한 번 알려 드립니다.', '아기 상태가 걱정되면 기록 분석과 상관없이 병원에 문의하시길 바랍니다.'],
+         trouble: [['같은 안내가 계속 옵니다', '같은 내용은 7일 동안 다시 알리지 않습니다. 줄 아래 「이런 안내 그만 받기」를 누르면 그 종류는 보내지 않습니다.'], ['결과가 실제와 다른 것 같습니다', '기록이 늦거나 빠지면 결과가 달라질 수 있습니다. 아기 상태가 걱정되면 병원에 문의하시길 바랍니다.']],
+         next: ['week'], go: [T('report')], at: { s: '#bbFlow', mode: 'in' } },
       week: { how: ['「통계」를 누릅니다.', '「최근 7일 요약」 표를 봅니다.'], t: '최근 7일 요약', d: '날마다 수유 횟수 · 분유와 유축 양 · 기저귀 횟수 · 잔 시간을 표로 봅니다. 기록한 것만 셉니다.', need: 'baby',
         next: ['reportBaby'], go: [T('report')], at: { s: H, eq: '최근 7일' } },
       reportBaby: { how: ['「통계」를 누릅니다.', '몸무게 · 키 · 체온 그래프를 봅니다.'], t: '보고서(성장 · 체온)', d: '최근 7일 요약과 몸무게 · 키 · 머리둘레 · 체온 그래프를 봅니다.', need: 'kid',
@@ -138,6 +138,9 @@
         next: ['dash', 'planAfter', 'growList'], go: [T('dash'), Q('born')], at: [{ s: '.bb-quick [data-q="born"]', m: 'c' }, SH('출산 · 영유아로 전환하기')] },
       export: { how: ['「설정」을 누릅니다.', '「파일로 내려받기」를 누릅니다.', '다른 기기에서는 「파일 불러오기」를 눌러 내려받은 파일을 고릅니다.'], t: '파일로 내려받기 · 불러오기', d: '기록은 이 기기에만 저장되므로, 정기적으로 파일로 내려받아 두고 다른 기기에서는 「파일 고르기」로 불러옵니다.', need: 'kid',
         next: ['kidAdd'], go: [T('set'), { f: '#view [data-export]' }], at: [{ s: '.bb-quick [data-q="export"]', m: 'c' }, { s: H, eq: '기록 보관' }] },
+      pinNote: { t: '화면에 댓글 남기기', d: '하단의 ＋에서 「화면에 댓글 남기기」를 고른 뒤 테두리가 표시된 칸을 누르면 그 칸에 댓글을 남길 수 있습니다. 계정의 공유 권한과 화면 지원 여부에 따라 사용할 수 있는 칸이 달라집니다.',
+        how: ['하단 고정 ＋를 누릅니다.', '「화면에 댓글 남기기」를 고릅니다.', '테두리가 표시된 칸을 누릅니다.', '댓글을 적고 저장합니다. 해당 칸에 댓글 표시가 붙습니다.'],
+        next: ['share', 'flow'], go: [T('dash'), { f: '#ds-global-actions [data-ds-global-plus]', opt: 1 }], at: { s: '#ds-global-actions [data-ds-global-plus]' } },
       share: { how: ['「대시보드」의 함께 쓰기 카드를 봅니다.', '「자세히 보고 켜기」를 누르고 동의 3가지를 확인합니다.', '사람마다 끔 · 보기만 · 함께 기록을 고릅니다.'], t: '함께 쓰기(가족과 보기)', d: '원하는 분만 동의한 뒤 계정에 저장해 여러 기기와 초대한 가족이 함께 봅니다. 사람마다 끔 · 보기만 · 함께 기록을 정합니다.', need: ['kid', 'sync'],
         cond: '동의하지 않으셔도 지금처럼 이 기기에 저장해 쓰실 수 있습니다. 사진은 따로 켠 것만 올라갑니다.',
         next: ['export'], go: [T('dash'), { f: '#view [data-syncon]', opt: 1 }] }
@@ -156,6 +159,7 @@
     bulk: { 2: { none: 1 } },
     log: { 2: { s: '[data-ev]' } },
     flow: { 2: { none: 1 }, 4: { none: 1 } },
+    pinNote: { 0: { s: '#ds-global-actions [data-ds-global-plus]', nt: 1 }, 1: { none: 1 }, 2: { none: 1 }, 3: { none: 1 } },
     week: { 1: { s: '.card, table, section', x: '7일' } },
     planAfter: { 1: { none: 1 } },
     export: { 1: { s: '#view [data-export]', nt: 1 }, 2: { s: 'label:has(#fImport)', nt: 1 } }
@@ -164,5 +168,5 @@
   /* 기능마다 「어느 길로 드러나는가」(datasmith-surface.js · scripts/check-surface.js — 2026-11-29 대표 「단 하나라도 놀게 하면 안 돼」): 묶음|길.
      길: always 늘 보임 · due 때가 되면 위로 · sig 흐름이 달라지면 위로 · after 다른 기록을 저장한 뒤 이어서 · stale:<일> 그만큼 안 열면 권함 · find 전체 기능 보기 · 한동안 안 열면 권함 · closed 닫은 기능.
      새 기능을 만들면 여기에 한 줄을 더한다(없으면 배포가 멈춤) */
-  D.way = {"kidAdd":"set|after", "conds":"health|find", "kidEdit":"set|after", "dash":"daily|always", "qa":"daily|always", "qhow":"set|always", "quick":"set|always", "feed":"daily|always", "diaper":"daily|always", "sleep":"daily|always", "day24":"stat|after", "temp":"health|always", "med":"health|due", "clinic":"health|due", "vax":"health|due", "health":"health|after", "checkup":"health|due", "grow":"health|stale:30", "growStd":"stat|after", "growList":"health|after", "diary":"manage|stale:14", "mom":"health|after", "album":"manage|stale:14", "book":"manage|stale:14", "photoBulk":"manage|after", "bulk":"manage|after", "log":"manage|always", "flow":"stat|sig", "week":"stat|sig", "reportBaby":"stat|stale:30", "planAfter":"plan|after", "pregDash":"daily|always", "body":"health|always", "pweight":"health|stale:30", "bodyList":"health|after", "visit":"health|due", "visitList":"health|after", "bump":"manage|stale:14", "scanPhoto":"manage|stale:14", "planBirth":"plan|after", "reportPreg":"stat|stale:30", "born":"set|after", "export":"set|stale:30", "share":"share|find"};
+  D.way = {"kidAdd":"set|after", "conds":"health|find", "kidEdit":"set|after", "dash":"daily|always", "qa":"daily|always", "qhow":"set|always", "quick":"set|always", "feed":"daily|always", "diaper":"daily|always", "sleep":"daily|always", "day24":"stat|after", "temp":"health|always", "med":"health|due", "clinic":"health|due", "vax":"health|due", "health":"health|after", "checkup":"health|due", "grow":"health|stale:30", "growStd":"stat|after", "growList":"health|after", "diary":"manage|stale:14", "mom":"health|after", "album":"manage|stale:14", "book":"manage|stale:14", "photoBulk":"manage|after", "bulk":"manage|after", "log":"manage|always", "flow":"stat|sig", "week":"stat|sig", "reportBaby":"stat|stale:30", "planAfter":"plan|after", "pregDash":"daily|always", "body":"health|always", "pweight":"health|stale:30", "bodyList":"health|after", "visit":"health|due", "visitList":"health|after", "bump":"manage|stale:14", "scanPhoto":"manage|stale:14", "planBirth":"plan|after", "reportPreg":"stat|stale:30", "born":"set|after", "export":"set|stale:30", "pinNote":"manage|find", "share":"share|find"};
 })();

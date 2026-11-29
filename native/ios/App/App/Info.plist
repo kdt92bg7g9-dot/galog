@@ -90,7 +90,7 @@
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>말로 입력한 기록을 글자로 바꾸려고 음성 인식을 씁니다.</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>설정에서 「휴대폰 캘린더에 넣기」를 켰을 때, 휴대폰 캘린더에 「가록」 캘린더를 만들고 가록 일정(제목 · 날짜 · 시각)을 넣고 맞추려고 씁니다. 다른 캘린더의 일정은 읽거나 고치지 않습니다.</string>
+	<string>설정에서 「휴대폰 캘린더에 넣기」를 켰을 때, 휴대폰에 「가록」 캘린더를 만들거나 만들 수 없으면 기본 캘린더에 가록 일정(제목 · 날짜 · 시각)을 넣고 맞추려고 씁니다. 기본 캘린더에서는 가록이 추가한 일정만 관리하며 기존 일정은 읽거나 고치지 않습니다.</string>
 	<key>NSCalendarsUsageDescription</key>
 	<string>설정에서 「휴대폰 캘린더에 넣기」를 켰을 때, 휴대폰 캘린더에 「가록」 캘린더를 만들고 가록 일정(제목 · 날짜 · 시각)을 넣고 맞추려고 씁니다. 다른 캘린더의 일정은 읽거나 고치지 않습니다.</string>
 	<key>NSRemindersFullAccessUsageDescription</key>

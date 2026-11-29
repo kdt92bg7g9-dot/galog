@@ -10,7 +10,7 @@ const ROOT = path.join(__dirname, '..');
 const rd = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const SRC = {
   ledger: ['ledger/app.js', 'ledger/index.html', 'datasmith-qa.js', 'account.html', 'datasmith-family.js', 'datasmith-parent.js', 'datasmith-who.js', 'galog-shell.js'],
-  pet: ['pet/index.html', 'datasmith-unify.js', 'datasmith-qa.js', 'account.html', 'datasmith-insight.js'].concat(fs.readdirSync(path.join(ROOT, 'pet/js')).filter((f) => /\.js$/.test(f)).map((f) => 'pet/js/' + f)),
+  pet: ['pet/index.html', 'datasmith-unify.js', 'datasmith-qa.js', 'account.html', 'datasmith-insight.js', 'galog-shell.js'].concat(fs.readdirSync(path.join(ROOT, 'pet/js')).filter((f) => /\.js$/.test(f)).map((f) => 'pet/js/' + f)),
   baby: ['baby/app.js', 'baby/index.html', 'datasmith-qa.js', 'account.html', 'galog-shell.js']
 };
 const code = {}; for (const s in SRC) code[s] = SRC[s].filter((f) => fs.existsSync(path.join(ROOT, f))).map(rd).join('\n');
