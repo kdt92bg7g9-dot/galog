@@ -207,12 +207,6 @@
     pinStop(); S.pin = true; document.body.setAttribute('data-pinmode', '1');
     document.body.insertAdjacentHTML('beforeend', '<div id="pinBar" role="status"><b>댓글을 남길 칸을 누르시길 바랍니다</b><button type="button" data-pinx="1">취소</button></div>');
   }
-  /* 공통 하단 ＋에서 같은 기능을 호출합니다. 서버 권한과 표시 가능한 칸이 있을 때만 메뉴에 노출합니다. */
-  window.DS_LEDGER_PIN = {
-    can: function () { return !!(X.loaded && NOTE.on === true && document.querySelector('#view [data-fold-label]')); },
-    start: pinStart
-  };
-  document.addEventListener('ds:pin-start', pinStart);
   function pinPaint() {
     try { var vw = $('view'), old = document.getElementById('pinLay'); if (old) old.remove(); if (!vw || !X.loaded || NOTE.on !== true) return;
       var t = pinTarget(), m = NOTE.cnt[nKey(t.scope, t.owner, t.profile)] || {}, pre = 'pin:' + (S.view || '') + ':', h = '', vr = vw.getBoundingClientRect();
