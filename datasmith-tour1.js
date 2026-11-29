@@ -224,7 +224,84 @@
       return open();
     } catch (e) { return false; }
   }
-  window.DS_TOUR1 = { open: open, auto: auto, close: function () { close(false); }, seen: seen };
+  /* 실제 화면 둘러보기(2026-11-29 대표 「예시 화면이 지금 서비스와 하나도 안 맞아 — 실제 화면 레이아웃 토대로 · 기능이 바뀔 때마다 저절로」):
+     지금 화면에 달려 있는 기능 도움말 자리(help/ctx.js 가 붙인 data-chi-done = help/<서비스>.js 의 항목)를 탭마다 차례로 밝게 띄우고 이름 + 한 줄을 보여 줍니다.
+     내용은 기능 도움말에서 그대로 읽으므로, 기능을 더하거나 바꿀 때 help 항목(at · t · d — check-help 가 빠진 것을 막음)만 고치면 둘러보기도 함께 바뀝니다.
+     보기만 합니다: 탭을 옮겨 보여 줄 뿐 기록 · 저장 단추는 누르지 않습니다. 도움말 자리가 하나도 없는 화면에서는 예전 예시 화면으로 */
+  var RT = null;
+  function rtTabs() { var L = [].slice.call(document.querySelectorAll('#tabs [data-tab], #ds-tabs [role=tab], #ds-tabs [data-tab]')).filter(function (b) { return b.offsetParent !== null && !b.disabled; }); return L.length > 1 && L.length <= 5 ? L : []; }
+  function rtNodes() { try { var C = window.DS_HELP_CTX, D = window.DS_HELP_DATA; return (C && D && D[C.svc] && D[C.svc].nodes) || null; } catch (e) { return null; } }
+  function rtCollect(done) {
+    var N = rtNodes() || {}, C = window.DS_HELP_CTX, out = [], used = [];
+    var vis = function (el) { if (!el || el.offsetParent === null) return false; if (el.closest('#sheetWrap, #ds-acsh, .sheet, .modal, [hidden], #ds-rt, header, #tabs, #ds-tabs, .gr-bar, nav')) return false; var r = el.getBoundingClientRect(); return r.width >= 24 && r.height >= 16; };
+    Object.keys(N).forEach(function (k) {
+      var n = N[k]; if (!n || !n.t || !n.d || done[k]) return;
+      var el = null;
+      [].concat(n.at || []).some(function (a) { if (typeof a === 'string') a = { s: a }; if (!a || !a.s) return false; try { el = [].filter.call(document.querySelectorAll(a.s), function (e) { return vis(e) && (!a.txt || (e.textContent || '').indexOf(a.txt) >= 0) && (!a.eq || (e.textContent || '').replace(/\s+/g, ' ').trim() === a.eq); })[0] || null; } catch (e1) { el = null; } return !!el; });
+      if (!el) { try { var t0 = C && C.stepTarget ? C.stepTarget(n, 0, true) : null; if (vis(t0)) el = t0; } catch (e2) {} }
+      if (!el) return;
+      var box = el.closest('.card, [data-fold-label], .gl-hero, .gl-stats, .sf-card, section') || el, r = box.getBoundingClientRect();
+      if (r.height > innerHeight * 0.7 || r.width < 40) box = el;
+      if (used.indexOf(box) >= 0) return; used.push(box);
+      done[k] = 1; out.push({ k: k, el: box, t: n.t, d: String(n.d || '').split(/(?<=[.다])\s/)[0].slice(0, 90) });
+    });
+    out.sort(function (a, b) { return a.el.getBoundingClientRect().top - b.el.getBoundingClientRect().top; });
+    return out;
+  }
+  function rtCss() {
+    if (document.getElementById('ds-rt-css')) return; var st = document.createElement('style'); st.id = 'ds-rt-css';
+    st.textContent = '#ds-rt{position:fixed;inset:0;z-index:2147483100;font-family:inherit;word-break:keep-all}#ds-rt *{box-sizing:border-box}'
+      + '#ds-rt .rt-h{position:fixed;border-radius:18px;box-shadow:0 0 0 9999px rgba(20,16,12,.55);outline:3px solid var(--u-acc,#A8432F);outline-offset:2px;pointer-events:none;transition:all .22s ease}'
+      + '#ds-rt .rt-b{position:fixed;left:12px;right:12px;max-width:420px;margin:0 auto;background:var(--u-surf,#FBF8F2);color:var(--u-ink,#1F1B16);border-radius:20px;padding:14px 14px 12px;box-shadow:0 18px 40px -18px rgba(20,16,12,.7);display:flex;flex-direction:column;gap:6px}'
+      + '#ds-rt .rt-b small{font-size:12px;font-weight:700;color:var(--u-acc,#A8432F)}#ds-rt .rt-b b{font-size:16px;line-height:1.3}#ds-rt .rt-b p{margin:0;font-size:13.5px;line-height:1.5;color:var(--u-mid,#685F56)}'
+      + '#ds-rt .rt-a{display:flex;align-items:center;gap:8px;margin-top:6px}#ds-rt .rt-a button{font:inherit;cursor:pointer;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--u-hair,rgba(31,27,22,.16));background:none;color:inherit;font-size:13.5px;font-weight:700}'
+      + '#ds-rt .rt-a .rt-n{margin-left:auto;background:var(--u-acc,#A8432F);border-color:transparent;color:var(--u-on,#fff);padding:0 20px}#ds-rt .rt-a .rt-x{border:0;color:var(--u-mid,#685F56);padding:0 8px}#ds-rt .rt-a button:focus-visible{outline:2px solid var(--u-ink,#1F1B16);outline-offset:2px}'
+      + '@media (prefers-reduced-motion:reduce){#ds-rt .rt-h{transition:none}}';
+    document.head.appendChild(st);
+  }
+  function rtEnd(markIt) { if (!RT) return; var TL0 = rtTabs(), tb = (TL0.length ? TL0 : RT.tabs)[RT.t0]; try { removeEventListener('resize', rtPlace); removeEventListener('scroll', rtPlace, true); if (RT.w) RT.w.remove(); } catch (e) {} var home = RT.ti > 0 && tb; RT = null; if (markIt) mark(); if (home) try { tb.click(); } catch (e2) {} }
+  function rtPlace() {
+    if (!RT || !RT.cur) return; var h = RT.w.querySelector('.rt-h'), b = RT.w.querySelector('.rt-b'), r = RT.cur.el.getBoundingClientRect(), pad = 6;
+    var top = Math.max(4, r.top - pad), bot = Math.min(innerHeight - 4, r.bottom + pad);
+    h.style.left = Math.max(4, r.left - pad) + 'px'; h.style.top = top + 'px'; h.style.width = Math.min(innerWidth - 8, r.width + pad * 2) + 'px'; h.style.height = Math.max(24, bot - top) + 'px';
+    var bh = b.offsetHeight || 150, below = innerHeight - bot, above = top;
+    b.style.top = (below >= bh + 20 ? bot + 12 : above >= bh + 20 ? top - bh - 12 : Math.max(8, innerHeight - bh - 12)) + 'px';
+  }
+  function rtShow() {
+    if (!RT) return; var it = RT.list[RT.i]; RT.cur = it; if (!it) return;
+    if (!document.body.contains(it.el)) { RT.list.splice(RT.i, 1); return rtStep(0); }
+    try { it.el.scrollIntoView({ block: 'center', behavior: 'auto' }); } catch (e) {}
+    var b = RT.w.querySelector('.rt-b'), tb1 = RT.tabs[(RT.t0 + RT.ti) % (RT.tabs.length || 1)], tn = tb1 ? (tb1.textContent || '').trim() : '';
+    b.innerHTML = '<small>둘러보기' + (tn ? ' · ' + esc(tn) : '') + ' · ' + (RT.n + 1) + '번째</small><b>' + esc(it.t) + '</b><p>' + esc(it.d) + '</p><div class="rt-a"><button type="button" class="rt-x" data-rt="x">그만 보기</button>' + (RT.n > 0 ? '<button type="button" data-rt="p">이전</button>' : '') + '<button type="button" class="rt-n" data-rt="n">다음</button></div>';
+    setTimeout(rtPlace, 30); setTimeout(rtPlace, 260); try { b.querySelector('.rt-n').focus({ preventScroll: true }); } catch (e2) {}
+  }
+  function rtFinish() {
+    var w = RT.w, n = RT.n + 1; RT.cur = null; w.querySelector('.rt-h').style.cssText = 'left:50%;top:40%;width:0;height:0';
+    var b = w.querySelector('.rt-b'); b.style.top = Math.max(8, innerHeight / 2 - 90) + 'px';
+    b.innerHTML = '<small>둘러보기 끝</small><b>주요 기능 ' + n + '가지를 둘러보았습니다</b><p>기능 이름 옆의 ? 를 누르면 그 기능의 사용 순서를 화면에서 바로 짚어 드립니다.</p><div class="rt-a"><button type="button" class="rt-n" data-rt="x">시작하기</button></div>';
+  }
+  function rtStep(d) {
+    if (!RT || RT.busy) return; RT.i += d; RT.n = Math.max(0, RT.n + d);
+    if (RT.i < 0) { RT.i = 0; return rtShow(); }
+    if (RT.i < RT.list.length) return rtShow();
+    /* 이 탭을 다 봤으면 다음 탭으로(화면만 옮김) — 최대 14가지 */
+    if (RT.n >= 14 || RT.ti >= RT.tabs.length - 1) return rtFinish();
+    RT.ti++; try { var TL = rtTabs(); if (TL.length) RT.tabs = TL; RT.tabs[(RT.t0 + RT.ti) % RT.tabs.length].click(); } catch (e) {}
+    RT.busy = true; RT.cur = null; setTimeout(function () { if (!RT) return; RT.busy = false; RT.list = rtCollect(RT.done).slice(0, 5); RT.i = 0; if (!RT.list.length) { RT.n = Math.max(0, RT.n - 1); RT.i = -1; return rtStep(1); } rtShow(); }, 900);
+  }
+  function real() {
+    if (RT || root || window.top !== window) return false;
+    var done = {}, first = rtCollect(done); if (!first.length) return false;
+    rtCss(); var w = document.createElement('div'); w.id = 'ds-rt'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', '둘러보기');
+    w.innerHTML = '<div class="rt-h"></div><div class="rt-b" aria-live="polite"></div>'; document.body.appendChild(w);
+    var tabs = rtTabs(), t0 = 0; tabs.forEach(function (t, i) { if (t.classList.contains('on') || t.getAttribute('aria-current') || t.getAttribute('aria-selected') === 'true') t0 = i; });
+    RT = { w: w, list: first.slice(0, 6), i: 0, n: 0, done: done, tabs: tabs, t0: t0, ti: 0 };
+    w.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-rt]'); if (!t) return; var k = t.getAttribute('data-rt'); if (k === 'x') return rtEnd(true); if (k === 'p') { if (RT.i > 0) rtStep(-1); return; } rtStep(1); });
+    w.addEventListener('keydown', function (e) { if (e.key === 'Escape') rtEnd(true); });
+    addEventListener('resize', rtPlace); addEventListener('scroll', rtPlace, true); rtShow(); return true;
+  }
+  var open0 = open; open = function (kind) { if (!kind) { try { if (real()) return true; } catch (eR) { RT = null; } } return open0(kind); };
+  window.DS_TOUR1 = { open: open, auto: auto, close: function () { close(false); }, seen: seen, real: real, sample: function () { return open0(); }, realState: function () { return RT ? { n: RT.n, tab: RT.ti, tabs: RT.tabs.length, busy: !!RT.busy, k: RT.cur && RT.cur.k, t: RT.cur && RT.cur.t } : null; } };
   if (document.documentElement.hasAttribute('data-ds-tour1-auto')) {
     var tries = 0; (function tick() { if (seen() || root) return; if (!auto() && ++tries < 6) setTimeout(tick, 1500); })();
   }

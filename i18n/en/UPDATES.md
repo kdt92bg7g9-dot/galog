@@ -1,3 +1,8 @@
+## v3.54.87 — Tour on the real screen · pull to refresh (2026-11-29)
+
+- The 1-minute tour now walks through key features on your actual screen instead of a sample screen.
+- Pull down from the top of any screen and release to refresh.
+
 ## v3.54.86 — Post to several families at once · safer profile deletion (2026-11-29)
 
 - When writing a family story post, pick more families under Post to and it goes to all of them.

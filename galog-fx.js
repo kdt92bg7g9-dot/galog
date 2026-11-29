@@ -113,3 +113,45 @@
     setTimeout(function () { var v = document.getElementById('view'); if (!v) return; v.classList.remove('gfx-stage'); void v.offsetWidth; v.classList.add('gfx-stage'); setTimeout(function () { v.classList.remove('gfx-stage'); }, 700); }, 30);
   }, true);
 })();
+
+/* 맨 위에서 당겨 새로 고침(2026-11-29 대표 「스크롤 맨 위로 하면 모든 페이지에 최신으로 새로고침」): 화면 맨 위에서 손가락으로 아래로 당겼다 놓으면 최신 화면으로 다시 불러옵니다.
+   창(시트) · 입력 중 · 안쪽에서 스크롤 중 · 지도 위 · 둘러보기 중에는 동작하지 않습니다. 돌아가는 그림 없이 알약 글자만(「당겨서 새로 고침」 → 「놓으면 새로 고칩니다」). 저장은 건드리지 않습니다 */
+(function () {
+  if (window.DS_PULL || window.top !== window || !('ontouchstart' in window)) { if (!window.DS_PULL) window.DS_PULL = { on: false }; if (!('ontouchstart' in window) || window.top !== window) return; }
+  var y0 = null, x0 = 0, d = 0, el = null, NEED = 96;
+  function busy(t) {
+    try {
+      if (window.scrollY > 0 || (document.scrollingElement && document.scrollingElement.scrollTop > 0)) return true;
+      var a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true; if (a && a.isContentEditable) return true;
+      if (document.querySelector('#sheetWrap:not([hidden]), .sheet-wrap.on, .modal.on, .sheet.on, #modal.on, #ds-acsh, #ds-rt, #ds-t1, #ds-tr, #fh, #fam-sh, #ds-cp, #ds-lock, #pinBar, [data-pull-off]')) return true;
+      for (var n = t; n && n !== document.body && n.nodeType === 1; n = n.parentNode) {
+        if (n.scrollTop > 0) return true;
+        if (/^(CANVAS|INPUT|TEXTAREA|SELECT)$/.test(n.tagName) || (n.classList && (n.classList.contains('leaflet-container') || n.classList.contains('map'))) || n.hasAttribute('data-map')) return true;
+        var ox = getComputedStyle(n).overflowX; if ((ox === 'auto' || ox === 'scroll') && n.scrollWidth > n.clientWidth + 4) return true;   /* 옆으로 미는 줄 위에서는 끔 */
+      }
+    } catch (e) { return true; }
+    return false;
+  }
+  function pill() {
+    if (el) return el; el = document.createElement('div'); el.id = 'ds-pull'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
+    el.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translate(-50%,-80px);z-index:2147483000;padding:10px 16px;border-radius:999px;background:var(--u-ink,#1F1B16);color:var(--u-surf,#FBF8F2);font:700 13px/1.2 inherit;white-space:nowrap;pointer-events:none;opacity:0;box-shadow:0 10px 24px -12px rgba(20,16,12,.7)';
+    document.body.appendChild(el); return el;
+  }
+  function hide() { if (el) { el.style.transition = 'transform .18s ease, opacity .18s ease'; el.style.transform = 'translate(-50%,-80px)'; el.style.opacity = '0'; } y0 = null; d = 0; }
+  document.addEventListener('touchstart', function (e) { y0 = null; if (e.touches.length !== 1 || busy(e.target)) return; y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; d = 0; }, { passive: true });
+  document.addEventListener('touchmove', function (e) {
+    if (y0 == null) return; var t = e.touches[0]; d = t.clientY - y0;
+    if (d < 0 || Math.abs(t.clientX - x0) > Math.max(30, d) || window.scrollY > 0) return hide();
+    if (d < 24) return; var p = pill(), k = Math.min(1, d / NEED);
+    p.style.transition = 'none'; p.style.opacity = String(Math.min(1, k * 1.4)); p.style.transform = 'translate(-50%,' + Math.round(-80 + 80 * k) + 'px)';
+    p.textContent = d >= NEED ? '놓으면 새로 고칩니다' : '당겨서 새로 고침';
+  }, { passive: true });
+  document.addEventListener('touchend', function () {
+    if (y0 == null) return; var go = d >= NEED && !busy(document.body); 
+    if (!go) return hide();
+    pill().textContent = '새로 고치는 중입니다'; y0 = null;
+    setTimeout(function () { try { location.reload(); } catch (e) { hide(); } }, 120);
+  }, { passive: true });
+  document.addEventListener('touchcancel', hide, { passive: true });
+  window.DS_PULL = { on: true, need: NEED };
+})();

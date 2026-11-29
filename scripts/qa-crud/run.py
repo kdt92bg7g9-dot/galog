@@ -652,7 +652,7 @@ def tour1(pg):
     ok(S, '가입한 지 오래된 계정에는 저절로 뜨지 않음', pg.evaluate("() => !document.getElementById('ds-t1')"))
     snap = "() => { var o = {}; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k.indexOf('ds.tour1.') !== 0 && !/^ds\\.(err|perf|traffic|rpt)/.test(k)) o[k] = (localStorage.getItem(k) || '').length; } return JSON.stringify(o); }"
     before = pg.evaluate(snap)
-    ok(S, '새 계정처럼 열면 고르기 화면', pg.evaluate("() => { DS_TOUR1.auto(true); var r = document.getElementById('ds-t1'); return !!r && r.querySelectorAll('[data-t1=pick]').length === 4 && !!r.querySelector('[data-t1=skip]'); }"))
+    ok(S, '새 계정처럼 열면 고르기 화면', pg.evaluate("() => { DS_TOUR1.sample(); var r = document.getElementById('ds-t1'); return !!r && r.querySelectorAll('[data-t1=pick]').length === 4 && !!r.querySelector('[data-t1=skip]'); }"))
     for kind in ['pet', 'baby', 'preg', 'ledger']:
         pg.evaluate("(k) => document.querySelector('#ds-t1 [data-k=' + k + ']').click()", kind); pg.wait_for_timeout(150)
         pg.evaluate("() => document.querySelector('#ds-t1 [data-t1=start]').click()"); pg.wait_for_timeout(250)
@@ -681,9 +681,9 @@ def tour1(pg):
     ok(S, '기기에 있던 저장 칸은 그대로(예시는 저장하지 않음)', pg.evaluate(snap) == before)
     pg.evaluate("() => window.DS_ACCOUNT_SHEET && DS_ACCOUNT_SHEET()"); pg.wait_for_timeout(500)
     pg.evaluate("() => { var a = document.querySelector('#ds-acsh [data-t1-open]'); a && a.click(); }"); pg.wait_for_timeout(300)
-    ok(S, '내 계정 창 「1분 둘러보기」로 다시 열림', pg.evaluate("() => !!document.getElementById('ds-t1') && !document.getElementById('ds-acsh')"))
-    pg.evaluate("() => { var e = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }); document.getElementById('ds-t1').dispatchEvent(e); }"); pg.wait_for_timeout(150)
-    ok(S, 'Esc 로 닫힘', pg.evaluate("() => !document.getElementById('ds-t1')"))
+    ok(S, '내 계정 창 「1분 둘러보기」는 실제 화면 둘러보기로 열림', pg.evaluate("() => !!document.getElementById('ds-rt') && !document.getElementById('ds-t1') && !document.getElementById('ds-acsh')"))
+    pg.evaluate("() => { document.querySelector('#ds-rt [data-rt=x]').click(); }"); pg.wait_for_timeout(300)
+    ok(S, '「그만 보기」로 닫힘', pg.evaluate("() => !document.getElementById('ds-rt')"))
 
 
 def glplan(pg):
@@ -774,6 +774,61 @@ def famx(pg):
     pg.evaluate("() => document.querySelector('[data-fh-post]').click()"); pg.wait_for_timeout(1600)
     r = pg.evaluate("() => { var P = window.__FAM.FP().filter(function (p) { return /주말/.test(p.body); }); return { n: P.length, rooms: P.map(function (p) { return p.room; }).sort().join(',') }; }")
     ok(S, '한 번 올리면 두 가족에 각각 새 글', r['n'] == 2 and r['rooms'] == 'rA,rB', str(r))
+
+
+def tour_real(pg):
+    """실제 화면 둘러보기(2026-11-29 대표 「예시 화면이 서비스와 안 맞아 — 실제 화면 토대로 · 저절로 갱신」): 도움말 자리를 탭마다 차례로, 기록은 건드리지 않음"""
+    S = 'tour_real'
+    for url in ('https://galog.kr/ledger/', 'https://galog.kr/pet/', 'https://galog.kr/baby/'):
+        nm = url.split('/')[-2]
+        pg.goto(url, wait_until='commit'); pg.wait_for_timeout(4500); clean(pg)
+        if nm == 'baby' and pg.evaluate("!!document.querySelector('[data-newkid=baby]')"):
+            pg.click('[data-newkid=baby]'); pg.wait_for_timeout(300); pg.fill('#fName', '(예시) 콩이'); pg.fill('#fBirth', '2026-08-01'); pg.click('[data-savekid]'); pg.wait_for_timeout(1200)
+        if nm == 'pet': pg.evaluate("() => { try { startSession({ id: 'u-demo', email: 'demo@example.com' }); } catch (e) {} }"); pg.wait_for_timeout(2500)
+        pg.evaluate("() => { var w = document.getElementById('fam-sh'); if (w) w.remove(); document.querySelectorAll('#ds-cp').forEach(function (x) { x.remove(); }); }"); pg.wait_for_timeout(1200)
+        snap = "() => { var o = {}; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k.indexOf('ds.tour1.') !== 0 && k.indexOf('ds.salim.used') !== 0 && k.indexOf('pet.v1') !== 0 && !/^ds.(err|perf|traffic|rpt|cross|gs|dash)/.test(k) && !/quick|tab|view|route/.test(k)) o[k] = (localStorage.getItem(k) || '').length; } return JSON.stringify(o); }"
+        cnt = "() => { try { return JSON.stringify([(S.logs || []).length, (S.walks || []).length, (S.pets || []).length]); } catch (e) { return ''; } }"
+        before = pg.evaluate(snap); c0 = pg.evaluate(cnt)
+        ok(S, nm + ' · 실제 화면 위에서 열림(예시 화면 아님)', pg.evaluate("() => DS_TOUR1.open() === true && !!document.getElementById('ds-rt') && !document.getElementById('ds-t1')"))
+        seen = []; tabs = set(); bad = ''
+        if os.environ.get('QA_SHOT') and nm == 'ledger': pg.wait_for_timeout(500); pg.screenshot(path=os.environ['QA_SHOT'])
+        for i in range(16):
+            pg.wait_for_timeout(450)
+            st = pg.evaluate("() => { var s = DS_TOUR1.realState(); if (!s) return null; var h = document.querySelector('#ds-rt .rt-h').getBoundingClientRect(), b = document.querySelector('#ds-rt .rt-b').getBoundingClientRect(); return { k: s.k, t: s.t, tab: s.tab, in: b.left >= 0 && b.right <= innerWidth + 1 && b.top >= 0 && b.bottom <= innerHeight + 1, hv: h.width > 20 && h.bottom > 0 && h.top < innerHeight, txt: document.querySelector('#ds-rt .rt-b b').textContent, end: /둘러보기 끝/.test(document.querySelector('#ds-rt .rt-b').textContent), ov: document.documentElement.scrollWidth <= innerWidth + 1 }; }")
+            if not st or st['end']: break
+            if st['k']:
+                seen.append(st['k']); tabs.add(st['tab'])
+                if not (st['in'] and st['hv'] and st['ov'] and st['txt']): bad = bad or str(st)
+            pg.evaluate("() => { var n = document.querySelector('#ds-rt [data-rt=n]'); if (n) n.click(); }")
+            if st['k'] is None: pg.wait_for_timeout(900)
+        pg.wait_for_timeout(1100)
+        ok(S, nm + ' · 기능 4가지 이상 · 탭 2곳 이상 · 겹치지 않음', len(seen) >= 4 and len(set(seen)) == len(seen) and len(tabs) >= 2, str(seen) + ' ' + str(sorted(tabs)))
+        ok(S, nm + ' · 말풍선 · 밝게 띄운 자리가 늘 화면 안', not bad, bad)
+        pg.evaluate("() => { var x = document.querySelector('#ds-rt [data-rt=x]'); if (x) x.click(); }"); pg.wait_for_timeout(900)
+        after = pg.evaluate(snap); df = [k for k in set(list(json.loads(before).keys()) + list(json.loads(after).keys())) if json.loads(before).get(k) != json.loads(after).get(k)]
+        ok(S, nm + ' · 끝내면 닫히고 기록 · 설정은 그대로', pg.evaluate("() => !document.getElementById('ds-rt')") and not df and pg.evaluate(cnt) == c0, str(df)[:300])
+
+
+def pullref(pg):
+    """맨 위에서 당겨 새로 고침(2026-11-29 대표): 맨 위에서 당겼다 놓으면 다시 불러옴 · 조금만 당기면 아님 · 창이 떠 있으면 아님"""
+    S = 'pullref'
+    pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(4500); clean(pg)
+    pg.evaluate("() => { var w = document.getElementById('fam-sh'); if (w) w.remove(); document.querySelectorAll('#ds-cp').forEach(function (x) { x.remove(); }); window.__mark = 1; }")
+    drag = """(dy) => { var t = document.querySelector('#view') || document.body, mk = function (y) { return new Touch({ identifier: 1, target: t, clientX: 200, clientY: y }); }, ev = function (n, y, end) { t.dispatchEvent(new TouchEvent(n, { bubbles: true, cancelable: true, touches: end ? [] : [mk(y)], changedTouches: [mk(y)] })); };
+      window.scrollTo(0, 0); ev('touchstart', 120); for (var y = 130; y <= 120 + dy; y += 10) ev('touchmove', y); var txt = (document.getElementById('ds-pull') || {}).textContent || ''; ev('touchend', 120 + dy, true); return txt; }"""
+    if not pg.evaluate("() => !!(window.DS_PULL && DS_PULL.on)"):
+        ok(S, '터치 기기에서 켜짐', False, '시험 브라우저가 터치로 열리지 않음'); return
+    t = pg.evaluate(drag, 50); pg.wait_for_timeout(700)
+    ok(S, '조금만 당기면 새로 고치지 않음', pg.evaluate("() => window.__mark === 1") and '놓으면' not in t, t)
+    pg.evaluate("() => document.getElementById('fab').click()"); pg.wait_for_timeout(400)
+    pg.evaluate(drag, 160); pg.wait_for_timeout(900)
+    ok(S, '창이 떠 있으면 새로 고치지 않음', pg.evaluate("() => window.__mark === 1"))
+    pg.evaluate("() => { var x = document.querySelector('#sheet [data-close]'); if (x) x.click(); }"); pg.wait_for_timeout(500)
+    pg.evaluate("() => window.scrollTo(0, 300)"); pg.wait_for_timeout(200)
+    r = pg.evaluate("""() => { var t = document.querySelector('#view'), mk = function (y) { return new Touch({ identifier: 1, target: t, clientX: 200, clientY: y }); }; t.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [mk(120)], changedTouches: [mk(120)] })); for (var y = 130; y < 300; y += 10) t.dispatchEvent(new TouchEvent('touchmove', { bubbles: true, touches: [mk(y)], changedTouches: [mk(y)] })); t.dispatchEvent(new TouchEvent('touchend', { bubbles: true, touches: [], changedTouches: [mk(300)] })); return window.scrollY; }"""); pg.wait_for_timeout(800)
+    ok(S, '화면을 내려 둔 상태에서는 새로 고치지 않음', pg.evaluate("() => window.__mark === 1"), str(r))
+    t = pg.evaluate(drag, 160); pg.wait_for_timeout(2500)
+    ok(S, '맨 위에서 충분히 당겼다 놓으면 「놓으면 새로 고칩니다」 → 다시 불러옴', '놓으면' in t and pg.evaluate("() => window.__mark !== 1"), t)
 
 
 def flow_home(pg):
@@ -2605,7 +2660,7 @@ def me_share(pg):
     pg.uncheck('#fam-me-sh'); pg.click('[data-fam-mesave]'); pg.wait_for_timeout(1500)
     ok(S, '끄고 저장 → 계정 사본 삭제 · 기기 사진은 그대로', pg.evaluate("() => Object.keys(window.__MAV || {}).length === 0 && !!document.querySelector('.h4-me i img')"))
 
-RUN = {'famx': famx, 'pinnote': pinnote, 'glplan': glplan, 'walk_go': walk_go, 'app_and': app_and, 'appfix': appfix, 'walk_still': walk_still, 'bbscope': bbscope, 'petpets': petpets, 'newvis': newvis, 'famwhosh': famwhosh, 'toastui': toastui, 'calmulti': calmulti, 'pet_pdo': pet_pdo, 'petkinds': petkinds, 'pet_dups': pet_dups, 'dups': dups, 'famalso': famalso, 'fam_scope': fam_scope, 'me_share': me_share, 'famlink': famlink, 'me_prof': me_prof, 'flow_home': flow_home, 'fam_at': fam_at, 'fam_one': fam_one, 'lost': lost, 'freeze': freeze, 'tour1': tour1, 'gs_main': gs_main, 'gs_first': gs_first, 'notes': notes, 'who': who, 'qacard': qacard, 'lastval': lastval, 'voice': voice, 'shots': shots, 'conds': conds, 'famhall': famhall, 'stores': stores, 'langfl': langfl, 'homeprof': homeprof, 'pickbar': pickbar, 'ledger': ledger, 'senior': senior, 'senior_sc': senior_sc, 'baby_sc': baby_sc, 'senior_split': senior_split, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'ledger_thing': ledger_thing, 'ledger_recall': ledger_recall, 'care_next': care_next, 'baby_last': baby_last, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'pet_gpsask': pet_gpsask, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget, 'devcal': devcal, 'family': family, 'baby_std': baby_std, 'care_first': care_first, 'care_pick': care_pick, 'parent': parent, 'parent_sync': parent_sync, 'care_center': care_center, 'livebar': livebar}
+RUN = {'pullref': pullref, 'tour_real': tour_real, 'famx': famx, 'pinnote': pinnote, 'glplan': glplan, 'walk_go': walk_go, 'app_and': app_and, 'appfix': appfix, 'walk_still': walk_still, 'bbscope': bbscope, 'petpets': petpets, 'newvis': newvis, 'famwhosh': famwhosh, 'toastui': toastui, 'calmulti': calmulti, 'pet_pdo': pet_pdo, 'petkinds': petkinds, 'pet_dups': pet_dups, 'dups': dups, 'famalso': famalso, 'fam_scope': fam_scope, 'me_share': me_share, 'famlink': famlink, 'me_prof': me_prof, 'flow_home': flow_home, 'fam_at': fam_at, 'fam_one': fam_one, 'lost': lost, 'freeze': freeze, 'tour1': tour1, 'gs_main': gs_main, 'gs_first': gs_first, 'notes': notes, 'who': who, 'qacard': qacard, 'lastval': lastval, 'voice': voice, 'shots': shots, 'conds': conds, 'famhall': famhall, 'stores': stores, 'langfl': langfl, 'homeprof': homeprof, 'pickbar': pickbar, 'ledger': ledger, 'senior': senior, 'senior_sc': senior_sc, 'baby_sc': baby_sc, 'senior_split': senior_split, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'ledger_thing': ledger_thing, 'ledger_recall': ledger_recall, 'care_next': care_next, 'baby_last': baby_last, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'pet_gpsask': pet_gpsask, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget, 'devcal': devcal, 'family': family, 'baby_std': baby_std, 'care_first': care_first, 'care_pick': care_pick, 'parent': parent, 'parent_sync': parent_sync, 'care_center': care_center, 'livebar': livebar}
 
 GS_OFF = "\ntry { localStorage.setItem('ds.gs.off', '1'); } catch (e) {}"   # 예전 단계는 새 틀(galog-shell.js)을 끄고 기능 · 저장만 봄 — 새 틀은 gs_* 단계가 봄
 FX_INIT = "\ntry { localStorage.setItem('ds.fx.v1', JSON.stringify({ cur: 'CHF', skip: 1 })); localStorage.setItem('ds.fx.rates.v1', JSON.stringify({ krw: { CHF: 1600 }, date: '2026-11-24', at: Date.now() })); } catch (e) {}"
@@ -2621,7 +2676,7 @@ if __name__ == '__main__':
         b = p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
         for svc in which:
             print(svc, flush=True)
-            c = b.new_context(viewport={'width': 390, 'height': 844}, locale='ko-KR', service_workers='block'); c.add_init_script(("try { if (!localStorage.getItem('ds.fx.v1')) localStorage.setItem('ds.fx.v1', JSON.stringify({ chosen: 0 })); } catch (e) {}\n" if svc == 'ledger_fxask' else '') + INIT + ('' if svc.startswith('gs') else GS_OFF) + (FX_INIT if svc == 'ledger_fx' else '') + ('\ntry { localStorage.setItem("pet.v1.u-demo", ' + json.dumps(json.dumps(PET_SEED, ensure_ascii=False)) + '); } catch (e) {}' if svc in ('toastui', 'pet_pdo', 'pet_dups', 'pet_live', 'links', 'widget', 'pet_checkup', 'pet_medx', 'pet_train', 'pet_trash', 'pet_vaxlist', 'pet_gpsask', 'care_next') else '') + (WIDGET_INIT if svc == 'widget' else '') + (DEVCAL_INIT if svc == 'devcal' else '')); c.route('**/*', handler)
+            c = b.new_context(viewport={'width': 390, 'height': 844}, locale='ko-KR', service_workers='block', has_touch=(svc == 'pullref')); c.add_init_script(("try { if (!localStorage.getItem('ds.fx.v1')) localStorage.setItem('ds.fx.v1', JSON.stringify({ chosen: 0 })); } catch (e) {}\n" if svc == 'ledger_fxask' else '') + INIT + ('' if svc.startswith('gs') else GS_OFF) + (FX_INIT if svc == 'ledger_fx' else '') + ('\ntry { localStorage.setItem("pet.v1.u-demo", ' + json.dumps(json.dumps(PET_SEED, ensure_ascii=False)) + '); } catch (e) {}' if svc in ('toastui', 'pet_pdo', 'pet_dups', 'pet_live', 'links', 'widget', 'pet_checkup', 'pet_medx', 'pet_train', 'pet_trash', 'pet_vaxlist', 'pet_gpsask', 'care_next') else '') + (WIDGET_INIT if svc == 'widget' else '') + (DEVCAL_INIT if svc == 'devcal' else '')); c.route('**/*', handler)
             pg = c.new_page(); errs = []
             pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
             try: RUN[svc](pg)
