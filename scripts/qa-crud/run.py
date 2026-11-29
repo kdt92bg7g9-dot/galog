@@ -218,7 +218,7 @@ def baby(pg):
     S = 'baby'
     pg.goto('https://galog.kr/baby/', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
     if pg.evaluate("!!document.querySelector('[data-newkid=baby]')"):
-        pg.click('[data-newkid=baby]'); pg.wait_for_timeout(300); pg.fill('#fName', '(예시) 콩이'); pg.fill('#fBirth', '2026-08-01'); pg.click('[data-savekid]'); pg.wait_for_timeout(900)
+        pg.click('[data-newkid=baby]'); pg.wait_for_timeout(300); pg.fill('#fName', '(예시) 콩이'); pg.fill('#fBirth', '2026-08-01'); pg.evaluate("() => { var b = document.querySelector('[data-savekid]'); if (b) { b.scrollIntoView({block:'center'}); b.click(); } }"); pg.wait_for_timeout(900)
     ok(S, '기록장 만들기', pg.evaluate("() => DS_BABY.has()"))
     rows = lambda: pg.evaluate("() => document.querySelectorAll('[data-ev]').length")
     # 체온 기록(창 → 저장)
@@ -622,7 +622,7 @@ def links(pg):
         ok(S, '반려동물 ?add=' + a + ' → 기록 창 · 저절로 저장 안 함', pg.evaluate(chk) and pg.evaluate("() => (S.logs || []).length + (S.poops || []).length") == n0)
     pg.goto('https://galog.kr/baby/', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
     if pg.evaluate("!!document.querySelector('[data-newkid=baby]')"):
-        pg.click('[data-newkid=baby]'); pg.wait_for_timeout(300); pg.fill('#fName', '(예시) 콩이'); pg.fill('#fBirth', '2026-08-01'); pg.click('[data-savekid]'); pg.wait_for_timeout(900)
+        pg.click('[data-newkid=baby]'); pg.wait_for_timeout(300); pg.fill('#fName', '(예시) 콩이'); pg.fill('#fBirth', '2026-08-01'); pg.evaluate("() => { var b = document.querySelector('[data-savekid]'); if (b) { b.scrollIntoView({block:'center'}); b.click(); } }"); pg.wait_for_timeout(900)
     for a, t in (('feed', '수유'), ('diaper', '기저귀'), ('sleep', '수면')):
         pg.goto('https://galog.kr/baby/?add=' + a, wait_until='commit'); pg.wait_for_timeout(4200)
         ok(S, '육아 ?add=' + a + ' → ' + t + ' 창 · 잠 타이머 안 켬', pg.evaluate("t => { var w = document.getElementById('sheetWrap'); return !!(w && !w.hidden && document.getElementById('sheet').innerText.indexOf(t) >= 0); }", t) and pg.evaluate("() => !/잠 종료/.test(document.body.innerText)"))
@@ -785,7 +785,7 @@ def tour_real(pg):
         nm = url.split('/')[-2]
         pg.goto(url, wait_until='commit'); pg.wait_for_timeout(4500); clean(pg)
         if nm == 'baby' and pg.evaluate("!!document.querySelector('[data-newkid=baby]')"):
-            pg.click('[data-newkid=baby]'); pg.wait_for_timeout(300); pg.fill('#fName', '(예시) 콩이'); pg.fill('#fBirth', '2026-08-01'); pg.click('[data-savekid]'); pg.wait_for_timeout(1200)
+            pg.click('[data-newkid=baby]'); pg.wait_for_timeout(300); pg.fill('#fName', '(예시) 콩이'); pg.fill('#fBirth', '2026-08-01'); pg.evaluate("() => { var b = document.querySelector('[data-savekid]'); if (b) { b.scrollIntoView({block:'center'}); b.click(); } }"); pg.wait_for_timeout(1200)
         if nm == 'pet': pg.evaluate("() => { try { startSession({ id: 'u-demo', email: 'demo@example.com' }); } catch (e) {} }"); pg.wait_for_timeout(2500)
         pg.evaluate("() => { var w = document.getElementById('fam-sh'); if (w) w.remove(); document.querySelectorAll('#ds-cp').forEach(function (x) { x.remove(); }); }"); pg.wait_for_timeout(1200)
         snap = "() => { var o = {}; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k.indexOf('ds.tour1.') !== 0 && k.indexOf('ds.surface') !== 0 && k.indexOf('ds.fam.firstask') !== 0 && k.indexOf('ds.salim.used') !== 0 && k.indexOf('pet.v1') !== 0 && !/^ds.(err|perf|traffic|rpt|cross|gs|dash)/.test(k) && !/quick|tab|view|route/.test(k)) o[k] = (localStorage.getItem(k) || '').length; } return JSON.stringify(o); }"
@@ -840,7 +840,9 @@ def surface(pg):
         nm = url.split('/')[-2]
         pg.goto(url, wait_until='commit'); pg.wait_for_timeout(4500); clean(pg)
         if nm == 'baby' and pg.evaluate("!!document.querySelector('[data-newkid=baby]')"):
-            pg.click('[data-newkid=baby]'); pg.wait_for_timeout(300); pg.fill('#fName', '(예시) 콩이'); pg.fill('#fBirth', '2026-08-01'); pg.click('[data-savekid]'); pg.wait_for_timeout(1200)
+            pg.click('[data-newkid=baby]'); pg.wait_for_timeout(300); pg.fill('#fName', '(예시) 콩이'); pg.fill('#fBirth', '2026-08-01')
+            # 시작하기는 아래 고정 단추가 가릴 수 있어 직접 누름(표면 시험 baby)
+            pg.evaluate("() => { var b = document.querySelector('[data-savekid]'); if (b) { b.scrollIntoView({block:'center'}); b.click(); } }"); pg.wait_for_timeout(1200)
         if nm == 'pet': pg.evaluate("() => { try { startSession({ id: 'u-demo', email: 'demo@example.com' }); } catch (e) {} }"); pg.wait_for_timeout(2500)
         pg.evaluate("() => { var w = document.getElementById('fam-sh'); if (w) w.remove(); document.querySelectorAll('#ds-cp').forEach(function (x) { x.remove(); }); localStorage.removeItem('ds.surface.v1'); DS_SIGNALS.inbox = function () { return window.__sg || []; }; DS_SIGNALS.read = function (id) { (window.__sg || []).forEach(function (n) { if (n.id === id) n.read_at = 'x'; }); }; DS_SURFACE.paint(); }"); pg.wait_for_timeout(500)
         ok(S, nm + ' · 대시보드 아래 「전체 기능 보기」 · 처음 하루는 권함 없음', pg.evaluate("() => !!document.querySelector('#ds-sf-bot .ds-sf-more') && !document.querySelector('#ds-sf-bot .hint')"), pg.evaluate("() => (document.getElementById('ds-sf-bot') || {}).outerHTML || 'none'")[:200])
@@ -866,7 +868,7 @@ def surface(pg):
         pg.evaluate("() => { var b = document.querySelector('#ds-sf-top [data-sf=sigok]'); if (b) b.click(); }"); pg.wait_for_timeout(400)
         ok(S, nm + ' · 「확인했습니다」 → 그 카드 내려감', pg.evaluate("() => !document.querySelector('#ds-sf-top .sig')"))
         # 안 열어 본 기능 권함(하루 뒤부터) · 나중에
-        pg.evaluate("() => { var o = JSON.parse(localStorage.getItem('ds.surface.v1') || '{}'); o.t0 = Date.now() - 3 * 864e5; o.day = {}; localStorage.setItem('ds.surface.v1', JSON.stringify(o)); DS_SURFACE.paint(); }"); pg.wait_for_timeout(400)
+        pg.evaluate("() => { var o = JSON.parse(localStorage.getItem('ds.surface.v1') || '{}'); o.t0 = Date.now() - 3 * 864e5; o.started = o.t0; o.day = {}; localStorage.setItem('ds.surface.v1', JSON.stringify(o)); DS_SURFACE.paint(); }"); pg.wait_for_timeout(400)
         r = pg.evaluate("() => { var c = document.querySelector('#ds-sf-bot .hint'); if (!c) return null; var w = DS_SURFACE.wayOf(c.getAttribute('data-id')); return { id: c.getAttribute('data-id'), w: w && w.w, t: c.querySelector('.t').textContent, why: c.querySelector('.why').textContent, ov: document.documentElement.scrollWidth <= innerWidth + 1 }; }")
         if False: print('DBG', pg.evaluate("() => JSON.stringify({ h: DS_SURFACE.hint(), st: DS_SURFACE.state(), n: DS_SURFACE.ids().length, busy: [].map.call(document.querySelectorAll('#sheetWrap:not([hidden]), .sheet-wrap.on, .modal.on, .sheet.on, #modal.on, #ds-rt, #ds-t1, #ds-tr, #pinBar, #ds-sf-all'), function (e) { return e.id || e.className; }) })")[:600])
         ok(S, nm + ' · 한동안 안 연 기능을 하나 권함(늘 보이는 기능 · 닫은 기능은 권하지 않음)', bool(r) and r['w'] in ('after', 'stale', 'find') and r['t'] and '열어 보지 않은' in r['why'] and r['ov'], str(r))
@@ -1196,7 +1198,7 @@ def bbscope(pg):
     pg.evaluate("() => { localStorage.setItem('qa.bbscope', '1'); localStorage.setItem('ds.early.v1', '1'); }")
     pg.goto('https://galog.kr/baby/', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
     if pg.evaluate("!!document.querySelector('[data-newkid=baby]')"):
-        pg.click('[data-newkid=baby]'); pg.wait_for_timeout(300); pg.fill('#fName', '(예시) 콩이'); pg.fill('#fBirth', '2026-08-01'); pg.click('[data-savekid]'); pg.wait_for_timeout(900)
+        pg.click('[data-newkid=baby]'); pg.wait_for_timeout(300); pg.fill('#fName', '(예시) 콩이'); pg.fill('#fBirth', '2026-08-01'); pg.evaluate("() => { var b = document.querySelector('[data-savekid]'); if (b) { b.scrollIntoView({block:'center'}); b.click(); } }"); pg.wait_for_timeout(900)
     pg.evaluate("() => { var t = document.querySelector('#tabs [data-tab=\"set\"]'); t && t.click(); }"); pg.wait_for_timeout(900)
     pg.evaluate("() => { window.__T.ds_baby_state = [{ payload: { v: 1, kids: [], ev: [] } }]; }")
     pg.evaluate("() => { var b = document.querySelector('[data-syncon]'); if (b) { if (window.DS_TABTILES) DS_TABTILES.reveal(b); b.click(); } }"); pg.wait_for_timeout(700)
@@ -1457,7 +1459,7 @@ def widget(pg):
     ok(S, '반려동물 → 오늘 밥 · 산책 · 대변 횟수', bool(P) and all(k in P for k in ('meal', 'walk', 'poop', 'up')))
     pg.goto('https://galog.kr/baby/', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
     if pg.evaluate("!!document.querySelector('[data-newkid=baby]')"):
-        pg.click('[data-newkid=baby]'); pg.wait_for_timeout(300); pg.fill('#fName', '(예시) 콩이'); pg.fill('#fBirth', '2026-08-01'); pg.click('[data-savekid]'); pg.wait_for_timeout(2600)
+        pg.click('[data-newkid=baby]'); pg.wait_for_timeout(300); pg.fill('#fName', '(예시) 콩이'); pg.fill('#fBirth', '2026-08-01'); pg.evaluate("() => { var b = document.querySelector('[data-savekid]'); if (b) { b.scrollIntoView({block:'center'}); b.click(); } }"); pg.wait_for_timeout(2600)
     B = got('baby')
     ok(S, '육아 → 마지막 수유 · 기저귀 · 검진 기간', bool(B) and 'diaper' in B and 'lastFeed' in B and any('검진' in (u.get('t') or '') for u in (B.get('up') or [])))
     # 부모님(2026-11-27 대표 「부모님 위젯」): 오늘 복약 체크 수 · 최근 혈압 · 병원 일정 날짜만(병원 · 약 이름 없음)
@@ -1608,7 +1610,7 @@ def baby_chain(pg):
     pg.goto('https://galog.kr/baby/', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
     pg.evaluate("() => localStorage.removeItem('ds.chain.v1')")
     if pg.evaluate("!!document.querySelector('[data-newkid=baby]')"):
-        pg.click('[data-newkid=baby]'); pg.wait_for_timeout(300); pg.fill('#fName', '(예시) 콩이'); pg.fill('#fBirth', '2026-08-01'); pg.click('[data-savekid]'); pg.wait_for_timeout(900)
+        pg.click('[data-newkid=baby]'); pg.wait_for_timeout(300); pg.fill('#fName', '(예시) 콩이'); pg.fill('#fBirth', '2026-08-01'); pg.evaluate("() => { var b = document.querySelector('[data-savekid]'); if (b) { b.scrollIntoView({block:'center'}); b.click(); } }"); pg.wait_for_timeout(900)
     ok(S, '병원 창 열기', pg.evaluate("() => { var b = document.querySelector('[data-q=clinic]'); if (!b) { b = document.createElement('button'); b.setAttribute('data-q', 'clinic'); document.getElementById('view').appendChild(b); } b.click(); return true; }")); pg.wait_for_timeout(700)
     ok(S, '함께 처리하기 보임', pg.evaluate("() => !!document.querySelector('.dsc[data-dsc-flow=\"baby.clinic\"]')"))
     pg.evaluate("() => { document.querySelector('[data-dsc=ledger]').click(); }"); pg.wait_for_timeout(100); pg.evaluate("() => { document.querySelector('[data-dsc=cal]').click(); }"); pg.wait_for_timeout(200)
@@ -1670,7 +1672,7 @@ def home_ql(pg):
     S = 'home-한줄'
     pg.goto('https://galog.kr/baby/', wait_until='commit'); pg.wait_for_timeout(3500); clean(pg)
     if pg.evaluate("!!document.querySelector('[data-newkid=baby]')"):
-        pg.click('[data-newkid=baby]'); pg.wait_for_timeout(300); pg.fill('#fName', '(예시) 콩이'); pg.fill('#fBirth', '2026-08-01'); pg.click('[data-savekid]'); pg.wait_for_timeout(900)
+        pg.click('[data-newkid=baby]'); pg.wait_for_timeout(300); pg.fill('#fName', '(예시) 콩이'); pg.fill('#fBirth', '2026-08-01'); pg.evaluate("() => { var b = document.querySelector('[data-savekid]'); if (b) { b.scrollIntoView({block:'center'}); b.click(); } }"); pg.wait_for_timeout(900)
     pg.goto('https://galog.kr/ledger/?go=glance', wait_until='commit'); pg.wait_for_timeout(4500); clean(pg)
     ok(S, '홈에 한 줄 기록 칸 · 섞인 예시', pg.evaluate("() => { var s = document.querySelector('#ds-qa-slot[data-ex=mix]'); return !!s && !!s.querySelector('#ds-qa-in') && !!s.querySelector('[data-qa-ex=\"분유 120\"]'); }"))
     r = pg.evaluate("() => { var r = DS_QA.classify('분유 120'); return r.top.svc + '/' + r.ambiguous; }")
@@ -1930,7 +1932,7 @@ def baby_last(pg):
     S = '육아-지난양'
     pg.goto('https://galog.kr/baby/', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
     if pg.evaluate("!!document.querySelector('[data-newkid=baby]')"):
-        pg.click('[data-newkid=baby]'); pg.wait_for_timeout(300); pg.fill('#fName', '(예시) 콩이'); pg.fill('#fBirth', '2026-08-01'); pg.click('[data-savekid]'); pg.wait_for_timeout(900)
+        pg.click('[data-newkid=baby]'); pg.wait_for_timeout(300); pg.fill('#fName', '(예시) 콩이'); pg.fill('#fBirth', '2026-08-01'); pg.evaluate("() => { var b = document.querySelector('[data-savekid]'); if (b) { b.scrollIntoView({block:'center'}); b.click(); } }"); pg.wait_for_timeout(900)
     def feed():
         pg.evaluate("() => { var b = document.createElement('button'); b.setAttribute('data-q', 'feed'); document.body.appendChild(b); b.click(); b.remove(); }"); pg.wait_for_timeout(600)
     feed(); pg.evaluate("() => document.querySelector('[data-seg=fk] [data-v=bottle]').click()"); pg.wait_for_timeout(200)
@@ -2414,7 +2416,7 @@ def voice(pg):
         pg.click('#view [data-newp]'); pg.wait_for_timeout(300); pg.fill('#pName', '(예시) 어머니'); pg.click('[data-psave]'); pg.wait_for_timeout(800)
     pg.goto('https://galog.kr/baby/', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
     if pg.evaluate("!!document.querySelector('[data-newkid=baby]')"):
-        pg.click('[data-newkid=baby]'); pg.wait_for_timeout(300); pg.fill('#fName', '(예시) 콩이'); pg.fill('#fBirth', '2026-08-01'); pg.click('[data-savekid]'); pg.wait_for_timeout(900)
+        pg.click('[data-newkid=baby]'); pg.wait_for_timeout(300); pg.fill('#fName', '(예시) 콩이'); pg.fill('#fBirth', '2026-08-01'); pg.evaluate("() => { var b = document.querySelector('[data-savekid]'); if (b) { b.scrollIntoView({block:'center'}); b.click(); } }"); pg.wait_for_timeout(900)
     for url, t in [('https://galog.kr/baby/', '분유 120 먹였어'), ('https://galog.kr/baby/', '기저귀 대변')]:
         pg.goto(url, wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
         pg.evaluate("t => DS_VOICE.run(t)", t); pg.wait_for_timeout(5000)
@@ -2611,7 +2613,7 @@ def baby_sc(pg):
     q = lambda js: pg.evaluate(js)
     ok(S, '꺼짐 표시', q("() => !!(window.DS_SC && DS_SC.OFF)"))
     if q("!!document.querySelector('[data-newkid=baby]')"):
-        pg.click('[data-newkid=baby]'); pg.wait_for_timeout(300); pg.fill('#fName', '(예시) 콩이'); pg.fill('#fBirth', '2026-08-01'); pg.click('[data-savekid]'); pg.wait_for_timeout(900)
+        pg.click('[data-newkid=baby]'); pg.wait_for_timeout(300); pg.fill('#fName', '(예시) 콩이'); pg.fill('#fBirth', '2026-08-01'); pg.evaluate("() => { var b = document.querySelector('[data-savekid]'); if (b) { b.scrollIntoView({block:'center'}); b.click(); } }"); pg.wait_for_timeout(900)
     q("() => { var b = document.querySelector('[data-editkid]'); if (b) b.click(); }"); pg.wait_for_timeout(500)
     ok(S, '기록장 정보 창에 특별한 돌봄 칸 없음', q("() => !document.getElementById('scOn')"))
     q("() => { var c = document.querySelector('#sheet [data-close], #sheet .icon-btn'); c && c.click(); }"); pg.wait_for_timeout(300)

@@ -178,13 +178,16 @@ window.DS_PET_INTAKE = (function () {
       '.mi-bars .mb b{font-size:10px;color:var(--ink-2);font-weight:600}',
       '.mi-bars.mi-long .mb:last-child span{align-self:flex-end}.mi-bars.mi-long{gap:2px}.mi-bars.mi-long .mb span{overflow:visible;min-height:12px}.mi-bars.mi-long .mb i{border-radius:3px 3px 0 0}',
       '.mi-goal{border-top:1px dashed var(--line);position:relative}',
+      /* 오른쪽 단추 칸: 「사료/간식 등록 · 연결」 글자가 잘리지 않게 폭을 맞추고 세로로 같은 너비(2026-11-23 「버튼 정렬」 · 이후 이름 길어짐 반영) */
       '.mi-list .act-row{align-items:center;padding:11px 16px;gap:10px;border-bottom:1px solid var(--line,#DEE3DC)}',
       '.mi-list .act-row:last-child{border-bottom:0}',
       '.mi-list .act-row>div{min-width:0}',
       '.mi-list .act-row .tiny{margin-top:2px;line-height:1.55}',
       '.mi-list .linkbtn{padding:7px 8px;flex:none}',
-      '.mi-list .mi-acts{display:flex;flex-direction:column;gap:6px;flex:none;width:96px}',
-      '.mi-list .mi-acts .linkbtn{width:100%;display:inline-flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap}',
+      '.mi-list .mi-acts{display:flex;flex-direction:column;align-items:stretch;gap:6px;flex:0 0 auto;min-width:132px;width:max(132px,32%);max-width:46%;box-sizing:border-box}',
+      '.mi-list .mi-acts .linkbtn{position:relative;width:100%;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap;font-size:12px;letter-spacing:-.02em;line-height:1.25;padding:8px 8px;margin:0;border-radius:999px}',
+      '.mi-list .mi-acts .linkbtn::after{left:-2px;right:-2px;top:-4px;bottom:-4px}',
+      '@media(max-width:360px){.mi-list .mi-acts{min-width:120px;width:38%;max-width:48%}.mi-list .mi-acts .linkbtn{font-size:11.5px;padding:7px 6px}}',
       '.mi-list .act-ic{flex:none}',
       '.mi-bowl{display:flex;align-items:center;gap:14px;margin:4px 0 12px}',
       '.mi-bowl svg{flex:none;width:112px;height:auto}',
@@ -422,7 +425,7 @@ window.DS_PET_INTAKE = (function () {
           unlinked.map((x) => '<div class="act-row"><div class="act-ic">' + petIc('unknown') + '</div><div style="flex:1"><div style="font-size:13px;font-weight:600">' + esc(x.l.name) + '</div><div class="tiny" style="color:var(--ink-3)">' + (x.n > 1 ? '기록 ' + x.n + '번 · 최근 ' + esc(fmtLong(x.l.ts)) : esc(fmtLong(x.l.ts)) + ' · ' + x.l.amount + 'g') + '</div></div><span class="mi-acts"><button class="linkbtn" data-iact="f-fromlog" data-v="' + x.l.id + '">사료/간식 등록</button><button class="linkbtn" data-iact="l-attach" data-v="' + x.l.id + '">사료/간식 연결</button></span></div>').join('') + '</div>' : '') + '</div>' +
       '<div class="sec-head"><h2>사료 목록</h2><span class="rule"></span><span class="side"><button class="linkbtn" data-iact="f-add">＋ 추가</button></span></div>' +
       '<div class="card mi-list">' + (foods().length ? foods().map((f) =>
-        '<div class="act-row"><div class="act-ic">' + petIc('food') + '</div><div style="flex:1"><div style="font-size:13px;font-weight:600">' + esc(f.name) + (f.maker ? ' <span class="tiny" style="color:var(--ink-3)">· ' + esc(f.maker) + '</span>' : '') + '</div><div class="tiny" style="color:var(--ink-3)">' + [esc(f.type || ''), f.totalG && f.totalKcal ? '총 ' + f.totalG + 'g / ' + f.totalKcal + 'kcal' : '', f.perG ? '<b>1g당 ' + f.perG + 'kcal</b>' : '칼로리 미입력'].filter(Boolean).join(' · ') + (f.moisture != null && f.moisture !== '' ? ' · 수분 ' + f.moisture + '%' : '') + '</div>' + ingLine(f) + '</div><button class="linkbtn" data-iact="f-edit" data-v="' + f.id + '">수정</button><button class="linkbtn" data-iact="f-del" data-v="' + f.id + '">삭제</button></div>').join('')
+        '<div class="act-row"><div class="act-ic">' + petIc('food') + '</div><div style="flex:1"><div style="font-size:13px;font-weight:600">' + esc(f.name) + (f.maker ? ' <span class="tiny" style="color:var(--ink-3)">· ' + esc(f.maker) + '</span>' : '') + '</div><div class="tiny" style="color:var(--ink-3)">' + [esc(f.type || ''), f.totalG && f.totalKcal ? '총 ' + f.totalG + 'g / ' + f.totalKcal + 'kcal' : '', f.perG ? '<b>1g당 ' + f.perG + 'kcal</b>' : '칼로리 미입력'].filter(Boolean).join(' · ') + (f.moisture != null && f.moisture !== '' ? ' · 수분 ' + f.moisture + '%' : '') + '</div>' + ingLine(f) + '</div><span class="mi-acts"><button class="linkbtn" data-iact="f-edit" data-v="' + f.id + '">수정</button><button class="linkbtn" data-iact="f-del" data-v="' + f.id + '">삭제</button></span></div>').join('')
         : '<div class="empty" style="padding:22px"><p>등록한 사료가 없습니다.</p></div>') + '</div>';
   }
 

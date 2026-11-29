@@ -78,10 +78,12 @@
       return { id: n.id, key: key, t: n.title, sub: first(n.body), href: n.href || '', ev: full && full.ev ? full.ev.slice() : [], stat: full ? full.stat : null };
     } catch (e) { return null; }
   }
-  /* ② 작은 권함 — 한동안 열어 보지 않은 기능, 하루 한 번 */
+  /* ② 작은 권함 — 한동안 열어 보지 않은 기능, 하루 한 번(처음 하루는 권하지 않음 — 기능 찾는 데 방해되지 않게) */
   function hint() {
     var o = st(), s = svc(), T = today(); if (o.off || !s) return null;
     var u = o.used[s] || {}, z = o.snz[s] || {}, now = Date.now();
+    var birth = o.started || o.t0; if (!birth) { o.started = now; put(o); return null; }
+    if (now - birth < DAY) return null;
     if (o.day[s] && o.day[s].d === T) { var keep = o.day[s].id; return live(keep) && !(z[keep] > now) ? { id: keep, never: !u[keep], days: u[keep] ? Math.floor((now - u[keep]) / DAY) : 0 } : null; }
     var c0 = C(), okNeed = function (id) { try { return !(c0 && c0.need && c0.need(data().nodes[id], s)); } catch (e) { return true; } };   /* 지금 쓸 수 없는 기능(조건이 안 맞음)은 권하지 않음 */
     var cand = ids().filter(okNeed).map(function (id) { var w = wayOf(id); return { id: id, w: w, last: u[id] || 0 }; }).filter(function (x) { if (x.w.w === 'always' || x.w.w === 'due' || x.w.w === 'sig') return false; if (z[x.id] > now) return false; return !x.last || now - x.last > x.w.n * DAY; });
