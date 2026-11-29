@@ -10,96 +10,13 @@
 (function () {
   'use strict';
   if (window.GS) return;
-  var D = document, H = D.documentElement, DAY = 864e5, P = location.pathname;
-  var SVC = /\/(?:ledger|home)(?:\/|$)/.test(P) ? 'ledger' : /\/pet(?:\/|$)/.test(P) ? 'pet' : /\/baby(?:\/|$)/.test(P) ? 'baby' : /\/senior(?:\/|$)/.test(P) ? 'senior' : '';
   window.DS_MONEY_OFF = false;   /* 2026-11-28 밤 대표 「지출 가계부 + 다이어리(반려동물 · 육아)으로 돌아가자」 — 다시 켬 */
-  window.DS_SENIOR_OFF = true;   /* 어르신 화면 입구만 닫음 — 이 기기에 남은 기록은 지우지 않음 */
-  window.DS_GS_OFF = true;   /* 새 대시보드 틀은 계속 끔. 공통 하단 기록 단추만 별도로 씁니다. */
-
-  /* 기존 대시보드·기록·통계·설정 탭은 그대로 두고, 그 탭 줄 가운데 공통 ＋만 제공합니다. */
-  function plusToast(message) {
-    var t = D.getElementById('ds-global-plus-toast');
-    if (!t && D.body) { t = D.createElement('div'); t.id = 'ds-global-plus-toast'; t.setAttribute('role', 'status'); D.body.appendChild(t); }
-    if (t) { t.textContent = message; t.classList.add('on'); clearTimeout(t._timer); t._timer = setTimeout(function () { t.classList.remove('on'); }, 2400); }
-  }
-  function plusRecord() {
-    if (SVC === 'baby') {
-      var q = D.createElement('button'); q.type = 'button'; q.hidden = true; q.setAttribute('data-q', 'more');
-      D.body.appendChild(q); q.click(); q.remove(); return;
-    }
-    var b = D.getElementById('fab');
-    if (b) { b.click(); return; }
-    plusToast('기록 화면을 불러오는 중입니다. 잠시 뒤 다시 눌러 주시길 바랍니다.');
-  }
-  function plusCanPin() {
-    try {
-      if (SVC === 'ledger') return !!(window.DS_LEDGER_PIN && DS_LEDGER_PIN.can && DS_LEDGER_PIN.can());
-      return !!(window.DS_SURFACE && DS_SURFACE.pinCan && DS_SURFACE.pinCan());
-    } catch (e) { return false; }
-  }
-  function plusPin() {
-    try {
-      if (SVC === 'ledger') { D.dispatchEvent(new CustomEvent('ds:pin-start')); return; }
-      if (window.DS_SURFACE && DS_SURFACE.pinStart) { DS_SURFACE.pinStart(); return; }
-    } catch (e) {}
-    plusToast('이 화면에서는 댓글을 남길 수 없습니다.');
-  }
-  function plusClose() {
-    var m = D.getElementById('ds-global-plus-menu'); if (m) m.remove();
-    var b = D.querySelector('[data-ds-global-plus]'); if (b) b.setAttribute('aria-expanded', 'false');
-  }
-  function plusOpen(button) {
-    plusClose();
-    var m = D.createElement('div'); m.id = 'ds-global-plus-menu'; m.setAttribute('role', 'menu'); m.setAttribute('aria-label', '기록 메뉴');
-    m.innerHTML = '<button type="button" role="menuitem" data-gp-action="record">＋ 기록하기</button><button type="button" role="menuitem" data-gp-action="pin">화면에 댓글 남기기</button>';
-    D.body.appendChild(m); button.setAttribute('aria-expanded', 'true');
-    m.addEventListener('click', function (e) {
-      var a = e.target.closest('[data-gp-action]'); if (!a) return;
-      var k = a.getAttribute('data-gp-action'); plusClose();
-      if (k === 'pin') plusPin(); else plusRecord();
-    });
-    setTimeout(function () {
-      function outside(e) { if (!m.contains(e.target) && e.target !== button && !button.contains(e.target)) { plusClose(); D.removeEventListener('pointerdown', outside, true); } }
-      D.addEventListener('pointerdown', outside, true);
-    }, 0);
-  }
-  function installGlobalPlus() {
-    if (!SVC || SVC === 'senior' || !D.body) return;
-    var nav = D.getElementById('ds-global-actions');
-    if (!nav) { nav = D.createElement('nav'); nav.id = 'ds-global-actions'; nav.setAttribute('aria-label', '기록'); D.body.appendChild(nav); }
-    var b = nav.querySelector('[data-ds-global-plus]');
-    if (!b) {
-      b = D.createElement('button'); b.type = 'button'; b.className = 'ds-global-plus'; b.setAttribute('data-ds-global-plus', '1');
-      b.setAttribute('aria-label', '기록하기'); b.setAttribute('aria-expanded', 'false'); b.title = '기록하기';
-      b.innerHTML = '<span aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>';
-      b.addEventListener('click', function (e) {
-        e.preventDefault(); e.stopPropagation();
-        if (plusCanPin()) plusOpen(b); else plusRecord();
-      });
-      nav.appendChild(b);
-    }
-    if ((SVC === 'ledger' || SVC === 'baby') && !D.getElementById('ds-global-actions-spacer')) {
-      var sp = D.createElement('div'); sp.id = 'ds-global-actions-spacer'; sp.setAttribute('aria-hidden', 'true'); D.body.appendChild(sp);
-    }
-    if (!D.getElementById('ds-global-plus-css')) {
-      var st = D.createElement('style'); st.id = 'ds-global-plus-css';
-      st.textContent = '#ds-global-actions{position:fixed;left:0;right:0;bottom:0;z-index:80;height:calc(66px + env(safe-area-inset-bottom,0px));padding:0 max(8px,env(safe-area-inset-left,0px)) env(safe-area-inset-bottom,0px);box-sizing:border-box;display:flex;align-items:stretch;justify-content:center;background:var(--u-surf,#FBF8F2);border-top:1px solid var(--u-hair,rgba(31,27,22,.12))}'
-        + '#ds-global-actions .ds-global-plus{all:unset;box-sizing:border-box;position:relative;flex:0 0 76px;min-width:76px;cursor:pointer}'
-        + '#ds-global-actions .ds-global-plus>span{position:absolute;left:50%;top:-22px;transform:translateX(-50%);width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--u-acc,#A8432F);color:#FBF8F2;box-shadow:0 8px 20px -8px rgba(31,27,22,.45)}'
-        + '#ds-global-actions .ds-global-plus:focus-visible{outline:2px solid var(--u-ink);outline-offset:-4px;border-radius:50%}'
-        + '#ds-global-actions-spacer{display:block;flex:0 0 auto;width:100%;height:calc(76px + env(safe-area-inset-bottom,0px));pointer-events:none}'
-        + '#ds-global-plus-menu{position:fixed;left:50%;bottom:calc(82px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147482900;display:flex;flex-direction:column;gap:8px;width:min(300px,calc(100vw - 32px));padding:10px;border:1px solid var(--u-hair,rgba(31,27,22,.16));border-radius:18px;background:var(--u-surf,#fff);color:var(--u-ink,#1A1A1D);box-shadow:0 12px 36px rgba(0,0,0,.24)}'
-        + '#ds-global-plus-menu button{min-height:48px;padding:0 16px;border:0;border-radius:12px;background:var(--u-bg,#F3EEE3);color:inherit;font:inherit;font-weight:700;text-align:left;cursor:pointer}'
-        + '#ds-global-plus-toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147482990;padding:10px 16px;border-radius:12px;background:var(--u-ink,#1A1A1D);color:var(--u-surf,#fff);font-size:13px;opacity:0;pointer-events:none;transition:opacity .15s}'
-        + '#ds-global-plus-toast.on{opacity:1}#fab{display:none!important}';
-      D.head.appendChild(st);
-    }
-  }
-  if (SVC && SVC !== 'senior') {
-    if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', installGlobalPlus);
-    else installGlobalPlus();
-    try { new MutationObserver(installGlobalPlus).observe(D.documentElement, { childList: true, subtree: true }); } catch (e) {}
-  }
+  window.DS_SENIOR_OFF = true;   /* 어르신 돌봄 걷어냄(2026-11-28 대표 「시니어 내용은 완전히 제거」) — 화면 입구만 닫음, 이 기기에 남은 기록은 지우지 않음 */   /* 지출 · 돈 화면 잠시 감춤(2026-11-28 대표 「지출 관련 내용 잠깐 걷어내자」) — 다시 켤 때 이 줄만 false. 기록 · 기능 · 저장은 그대로 */
+  var D = document, H = D.documentElement, DAY = 864e5;
+  window.DS_GS_OFF = true;   /* 「오늘」 새 틀 끔(2026-11-28 밤 대표 「가계부 · 다이어리 때로 돌아가자」) — 다시 켤 때 이 줄만 false. 요약 · 기록은 그대로 */
+  try { if (window.DS_GS_OFF || localStorage.getItem('ds.gs.off') === '1') { window.GS = { on: false, pub: null, keep: function () {}, targets: function () { return []; } }; return; } } catch (e) {}   /* pub 이 없으면 서비스 화면의 요약 만들기(gsPub)가 처음부터 건너뜀 */
+  var P = location.pathname;
+  var SVC = /\/ledger\//.test(P) ? 'ledger' : /\/pet\//.test(P) ? 'pet' : /\/baby\//.test(P) ? 'baby' : /\/senior\//.test(P) ? 'senior' : '';
   /* 내 계정 화면(2026-11-28 대표 「계정 설정도 하단바 있어야」): 같은 하단바만 — 「+」는 오늘 화면에서 기록 창을 엶 */
   if (!SVC && /\/account(\.html)?$/.test(P)) { window.GS = { on: false, pub: function () {} }; (function acct() {
     var st = D.createElement('style'); st.id = 'gs-acct-css';
@@ -113,16 +30,6 @@
         + '<a href="/ledger/#cal">' + ic2('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>') + '<small>일정</small></a><a href="/ledger/#fam">' + ic2('<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20a6 6 0 0 1 12 0M14 20a4 4 0 0 1 7 0"/>') + '<small>가족</small></a>';
       D.body.appendChild(b); };
     go(); })(); return; }
-  if (SVC && SVC !== 'senior' && /(?:^|[?&])gsplus=1(?:&|$)/.test(location.search)) {
-    var gpTries = 0;
-    (function openRequestedPlus() {
-      var v = D.getElementById('view'), f = D.getElementById('fab');
-      var ready = SVC === 'baby' ? !!(v && v.children.length) : !!(f && v && v.children.length);
-      if (ready) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} plusRecord(); return; }
-      if (++gpTries < 100) setTimeout(openRequestedPlus, 150);
-    })();
-  }
-  try { if (window.DS_GS_OFF || localStorage.getItem('ds.gs.off') === '1') { window.GS = { on: false, pub: null, keep: function () {}, targets: function () { return []; } }; return; } } catch (e) {}   /* 새 틀만 끄고 공통 ＋는 유지 */
   if (!SVC) { window.GS = { on: false, pub: function () {} }; return; }
   H.classList.add('gs-on', 'gs-' + SVC, 'gs-wait');
   /* 지출 · 돈 화면 잠시 감춤(2026-11-28 대표 「홈페이지랑 서비스 내 지출 관련 내용 잠깐 걷어내자」) — 기록 · 기능 · 저장은 그대로, 다시 켤 때 false */
