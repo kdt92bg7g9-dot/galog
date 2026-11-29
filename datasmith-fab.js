@@ -145,7 +145,7 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
       var tabs = [].slice.call(document.querySelectorAll('#ds-tabs button, #tabs button, .tabs button, [role=tab]'));
       var input = tabs.filter(function (x) { var t = (x.getAttribute('data-tab') || x.getAttribute('data-v') || x.textContent || '').trim(); return /^(input|new|add|입력|새 기록|기록 추가)$/i.test(t); })[0];
       if (input) { input.click(); return; }
-      var add = [].slice.call(document.querySelectorAll('button,a')).filter(function (x) { var t = (x.textContent || '').replace(/\s+/g, ' ').trim(); return !x.closest('#ds-fab') && /기록 추가|새 기록|추가하기/.test(t) && !/전체 기능/.test(t); })[0];
+      var add = [].slice.call(document.querySelectorAll('button,a')).filter(function (x) { var t = (x.textContent || '').replace(/\s+/g, ' ').trim(); return !x.closest('#ds-fab') && /기록 추가|새 기록|추가하기|기록하기|일정 추가|새 일정|글쓰기|새 글|이야기 쓰기|작성하기/.test(t) && !/전체 기능|설정/.test(t); })[0];
       if (add) { add.click(); return; }
       var n = document.getElementById('ds-global-plus-toast');
       if (!n) { n = document.createElement('div'); n.id = 'ds-global-plus-toast'; n.setAttribute('role', 'status'); document.body.appendChild(n); }
