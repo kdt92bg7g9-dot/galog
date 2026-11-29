@@ -51,30 +51,32 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
   'use strict';
   if (window.__DS_FAB__) return; window.__DS_FAB__ = true;
   function installBarPlus(onClick) {
-    var nav = document.querySelector('#ds-tabs, nav#tabs, #mobileNav, #app .tabs, .tabs');
-    if (!nav) return;
-    [].forEach.call(document.querySelectorAll('[data-ds-global-plus]'), function (old) { if (old.parentNode !== nav) old.remove(); });
+    if (!document.body) return;
+    var nav = document.getElementById('ds-global-actions');
+    if (!nav) { nav = document.createElement('nav'); nav.id = 'ds-global-actions'; nav.setAttribute('aria-label', '기록'); document.body.appendChild(nav); }
     var b = nav.querySelector('[data-ds-global-plus]');
     if (!b) {
       b = document.createElement('button'); b.type = 'button'; b.className = 'ds-global-plus';
       b.setAttribute('data-ds-global-plus', '1'); b.setAttribute('aria-label', '기록하기'); b.title = '기록하기';
       b.innerHTML = '<span aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>';
       b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); onClick(); });
+      nav.appendChild(b);
     }
-    var tabs = [].slice.call(nav.querySelectorAll('button,a'));
-    var rec = tabs.filter(function (x) { return x !== b && (x.getAttribute('data-tab') === 'manage' || /^(기록|records)$/i.test((x.textContent || '').trim())); })[0];
-    if (!rec) rec = tabs.filter(function (x) { return x !== b && /^(입력|input)$/i.test((x.textContent || '').trim()); })[0];
-    if (rec && rec.parentNode === nav && rec.nextSibling !== b) nav.insertBefore(b, rec.nextSibling);
-    else if (!b.parentNode) nav.appendChild(b);
+    if (!document.getElementById('ds-global-actions-spacer')) {
+      var sp = document.createElement('div'); sp.id = 'ds-global-actions-spacer'; sp.setAttribute('aria-hidden', 'true'); document.body.appendChild(sp);
+    }
     if (!document.getElementById('ds-global-plus-css')) {
       var st = document.createElement('style'); st.id = 'ds-global-plus-css';
-      st.textContent = 'nav#tabs .ds-global-plus,#mobileNav .ds-global-plus,#ds-tabs .ds-global-plus,.tabs .ds-global-plus{all:unset;box-sizing:border-box;flex:0 0 58px;min-width:58px;min-height:48px;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}'
-        + 'nav#tabs .ds-global-plus>span,#mobileNav .ds-global-plus>span,#ds-tabs .ds-global-plus>span,.tabs .ds-global-plus>span{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--u-acc,var(--gold,#A8432F));color:var(--u-on,#fff);box-shadow:0 6px 18px -6px rgba(0,0,0,.3)}'
-        + 'nav#tabs .ds-global-plus:focus-visible,#mobileNav .ds-global-plus:focus-visible,#ds-tabs .ds-global-plus:focus-visible,.tabs .ds-global-plus:focus-visible{outline:2px solid var(--u-acc);outline-offset:2px;border-radius:50%}';
+      st.textContent = '#ds-global-actions{position:fixed;left:0;right:0;bottom:0;z-index:80;height:calc(66px + env(safe-area-inset-bottom,0px));padding:0 max(8px,env(safe-area-inset-left,0px)) env(safe-area-inset-bottom,0px);box-sizing:border-box;display:flex;align-items:stretch;justify-content:center;background:var(--u-surf,#FBF8F2);border-top:1px solid var(--u-hair,rgba(31,27,22,.12))}'
+        + '#ds-global-actions .ds-global-plus{all:unset;box-sizing:border-box;position:relative;flex:0 0 76px;min-width:76px;cursor:pointer}'
+        + '#ds-global-actions .ds-global-plus>span{position:absolute;left:50%;top:-22px;transform:translateX(-50%);width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--u-acc,#A8432F);color:#FBF8F2;box-shadow:0 8px 20px -8px rgba(31,27,22,.45)}'
+        + '#ds-global-actions .ds-global-plus:focus-visible{outline:2px solid var(--u-ink);outline-offset:-4px;border-radius:50%}'
+        + '#ds-global-actions-spacer{display:block;flex:0 0 auto;width:100%;height:calc(76px + env(safe-area-inset-bottom,0px));pointer-events:none}'
+        + '#ds-global-plus-toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147482990;padding:10px 16px;border-radius:12px;background:var(--u-ink,#1A1A1D);color:var(--u-surf,#fff);font-size:13px;opacity:0;pointer-events:none;transition:opacity .15s}'
+        + '#ds-global-plus-toast.on{opacity:1}';
       document.head.appendChild(st);
     }
   }
-
   /* v3.14.6: 「입력」 화면으로 들어가는 길은 ＋ 하나만. Asset 은 자체 ＋ 단추가 작은 메뉴(개별·일괄 등록)를 열었는데, 그 대신 「입력」 화면으로 바로 보냅니다. */
   if (/^\/asset(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''))) {
     document.addEventListener('click', function (e) {
