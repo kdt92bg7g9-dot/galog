@@ -111,9 +111,12 @@
         next: ['chain', 'visitsBulk', 'report', 'ledgerLink'], go: [R('visits'), A('add-visit')], at: [{ s: '#view .sf-big[data-act="route"][data-v="visits"]', m: 'c' }, MH('내원 기록')] },
       visitsBulk: { how: ['「기록 › 내원 기록」으로 갑니다.', '「검사지·기록 붙여넣기」를 누릅니다.', 'AI로 정리한 결과를 붙여 넣습니다.', '「인식해서 등록」을 누릅니다.'], t: '내원 기록 일괄 입력', d: '진료비 영수증 · 내역서 사진을 AI로 정리한 결과를 붙여 넣으면 한 번에 나눠 담습니다.', prev: 'visits',
         next: ['visits'], go: [R('visits'), A('visits-bulk')], at: MH('내원 기록 일괄 입력') },
-      chain: { how: ['「기록 › 내원 기록」에서 「＋ 내원 기록」을 누릅니다.', '진료비 등을 입력하고, 아래 「함께 처리하기」에서 함께 남길 곳을 체크합니다.', '「저장」을 누르면 체크한 곳에도 함께 남깁니다.', '아래에 뜨는 카드에서 곳마다 「되돌리기」 · 「보기」를 누를 수 있습니다.'], t: '한 번에 등록(함께 처리하기)', d: '진료 · 접종 · 미용을 기록할 때 가계부 지출 · 캘린더 다음 진료 · 투약 알림 · 몸무게 · 계획 할 일까지 고른 곳에 함께 남깁니다. 가계부 · 캘린더에는 금액 · 날짜 · 「병원 예약」 같은 이름만 넘어갑니다.',
+      chain: { how: ['「기록 › 내원 기록」에서 「＋ 내원 기록」을 누릅니다.', '진료비 · 다음 진료 날짜 · 몸무게 등 필요한 값을 확인하고, 아래 「함께 처리하기」에서 이어서 남길 곳을 고릅니다.', '먼저 병원 기록을 「저장」합니다.', '저장 뒤 열리는 창에서 가계부 · 캘린더 · 몸무게 등 각 항목의 「저장하기」를 눌러야 실제로 추가됩니다.', '원하지 않는 항목은 저장하지 않고 창을 닫을 수 있으며, 추가한 항목은 「되돌리기」를 누를 수 있습니다.'], t: '병원 기록 저장 후 이어서 남기기', d: '병원 기록을 먼저 저장한 다음, 선택한 가계부 지출 · 캘린더 일정 · 투약 알림 · 몸무게 · 계획을 확인하는 창이 열립니다. 각 항목은 이용자가 「저장하기」를 눌렀을 때만 추가됩니다. 가계부 · 캘린더에는 금액 · 날짜 · 「병원 예약」 같은 이름만 넘어갑니다.',
         fields: [['가계부 지출', '진료비 · 결제 수단'], ['캘린더', '1주 · 2주 · 한 달 뒤 · 직접'], ['투약 알림', '약 이름 · 하루 횟수 · 기간'], ['몸무게 · 계획', '']],
-        next: ['meds', 'weight', 'ledgerLink'], go: [R('visits'), A('add-visit')] },
+        next: ['meds', 'weight', 'ledgerLink'], go: [R('visits'), A('add-visit')], at: { s: '.dsc[data-dsc-flow="pet.visit"]' } },
+      pinNote: { t: '화면에 댓글 남기기', d: '하단의 ＋에서 「화면에 댓글 남기기」를 고른 뒤 테두리가 표시된 칸을 누르면 그 칸에 댓글을 남길 수 있습니다. 계정의 공유 권한과 화면 지원 여부에 따라 사용할 수 있는 칸이 달라집니다.',
+        how: ['하단 고정 ＋를 누릅니다.', '「화면에 댓글 남기기」를 고릅니다.', '테두리가 표시된 칸을 누릅니다.', '댓글을 적고 저장합니다. 해당 칸에 댓글 표시가 붙습니다.'],
+        next: ['share', 'report'], go: [R('today'), { f: '#ds-global-actions [data-ds-global-plus]', opt: 1 }], at: { s: '#ds-global-actions [data-ds-global-plus]' } },
       ledgerLink: { how: ['가계부에서 「지출 기록」을 누릅니다.', '진료비를 입력하고 분류 「반려동물」을 고릅니다.', '「저장」을 누릅니다.'], t: '병원비를 가계부로', d: '진료비 같은 돈은 가계부의 지출(분류 「반려동물」)로 남기면 가계 흐름에 함께 들어갑니다.',
         next: ['ledger:expense'], go: null, noGo: '가계부의 「지출 기록」에서 분류 「반려동물」을 고르시길 바랍니다. 아래 연결을 누르면 가계부로 갑니다.', links: [['ledger:expense', '가계부의 지출 기록 창을 엽니다.']] },
       water: { t: '음수량', d: '대시보드의 「물 기록」이나 음수량 화면의 「물 마셨습니다」를 누를 때마다(누르면 바로 저장) 하루 목표를 나눈 한 번 양을 더해, 오늘 마신 양을 추정합니다.',
@@ -126,9 +129,9 @@
         next: ['visits'], go: [R('behavior')] },
       report: { how: ['「통계 › 건강 보고서」로 갑니다.', '몸무게 · 활동량 · 대변 그래프를 봅니다.', '건강 인사이트를 확인합니다.'], t: '보고서(건강 흐름)', d: '몸무게 · 산책 활동량 · 대변 형태 · 소변 · pH 변화와 건강 인사이트를 그래프로 봅니다. 기록 목록은 「기록 › 배변 기록」에 있습니다.',
         next: ['insight', 'excreta', 'weight'], go: [R('report')], at: { s: '#view [data-act="route"][data-v="report"]', m: 'c' }, tour: [0, { s: ['#view .gk4', '#view .h-grid'] }, { s: '#view .h-ins' }] },
-      flow: { t: '기록으로 본 흐름', d: '아이의 모든 기록을 살펴, 이어진 변화(무른 변 · 구토 · 몸무게 등)와 함께 나타난 기록을 모아 보여 드립니다. 몸무게 1kg당 물 · 하루 산책 시간은 수의학 자료 · 연구의 일반 범위와도 견줘 드리고, 「근거 보기」에 출처와 확인한 날을 적습니다. 참고용이며 진단이 아닙니다.',
+      flow: { t: '기록으로 본 흐름', d: '아이의 모든 기록을 살펴, 이어진 변화와 함께 나타난 기록을 모아 보여 드립니다. 기록 탭 맨 위 「관련 기록 보기」를 누르면 해당 분석의 근거 기록만 모아 볼 수 있고, 통계 탭의 「분석 펼쳐 보기」를 누르면 같은 분석 카드가 열립니다. 참고용이며 진단이 아닙니다.',
         when: '기록이 쌓였을 때 무엇이 이어지고 있는지 한눈에 보고 싶을 때 봅니다.',
-        how: ['「통계」를 엽니다.', '「기록으로 본 흐름」에서 줄마다 「근거 보기」로 어떤 날의 기록인지 확인합니다.', '필요하면 「병원 기록 남기기」 · 「캘린더에서 일정 잡기」로 바로 이어 갑니다.', '살펴볼 내용이 새로 생기면 알림 센터와 다음 접속 때 창으로도 한 번 알려 드립니다.', '다른 서비스(가계부 · 반려동물 · 태아 · 영유아)의 기록과 함께 본 내용과, 새 주에 한 번 「지난주 기록 요약」도 여기에 함께 나옵니다. 모두 이 기기 안에서만 계산합니다.'],
+        how: ['「기록」 탭 맨 위의 「관련 기록 보기」를 누릅니다.', '해당 분석에 연결된 기록만 모아 확인합니다.', '「통계」 탭 맨 위의 「분석 펼쳐 보기」를 누르면 같은 분석 카드가 펼쳐집니다.', '살펴볼 내용이 새로 생기면 알림 센터와 다음 접속 때 창으로도 한 번 알려 드립니다.', '다른 서비스 기록과 함께 본 내용과 「지난주 기록 요약」도 여기에 함께 나옵니다. 참고용이며 진단이 아닙니다.'],
         trouble: [['같은 안내가 계속 옵니다', '같은 내용은 7일 동안 다시 알리지 않습니다. 줄 아래 「이런 안내 그만 받기」를 누르면 그 종류는 보내지 않습니다.'], ['결과가 실제와 다른 것 같습니다', '기록이 늦거나 빠지면 결과가 달라질 수 있습니다. 기록을 고치면 다음에 다시 계산합니다.']],
         next: ['report', 'visits', 'insight'], go: [R('report'), { f: '#h-flow', opt: 1 }], at: { s: '#view .sec-head h2', txt: '기록으로 본 흐름' } },
       insight: { t: '건강 인사이트', d: '통계의 「건강 인사이트」는 최근 산책 시간 · 몸무게 · 대변 · 소변 기록의 변화를 문장으로 정리해 보여 드립니다. 참고용이며 진단이 아닙니다.',
@@ -201,6 +204,7 @@
     visitsBulk: { 0: { s: ['[data-chip="visits"]', '[data-t="manage"]'] }, 1: { s: '#view [data-act="visits-bulk"]' }, 2: { s: '#visitBulk' }, 3: { s: '[data-act="visits-bulk-apply"]', nt: 1 } },
     ledgerLink: { 0: { none: 1 }, 2: { none: 1 } },
     chain: { 0: { s: ['#view [data-act="add-visit"]', '[data-chip="visits"]', '[data-t="manage"]'] }, 1: { s: '.dsc', nt: 1 }, 2: { s: '[data-act="save-visit"]', nt: 1 }, 3: { none: 1 } },
+    pinNote: { 0: { s: '#ds-global-actions [data-ds-global-plus]', nt: 1 }, 1: { none: 1 }, 2: { none: 1 }, 3: { none: 1 } },
     water: { 2: { s: '#view input:not([type=hidden]):not([type=checkbox])' } },
     behavior: { 2: { none: 1 } },
     seize: { 0: { s: '[data-bh="open"]' }, 1: { s: ['#bhNote', '[data-bh="dur"]', '[data-bh="kind"][data-k="경련·쓰러짐"]'] }, 2: { s: '[data-bh="cycle"]', nt: 1 }, 3: { none: 1 } },
@@ -219,5 +223,5 @@
   /* 기능마다 「어느 길로 드러나는가」(datasmith-surface.js · scripts/check-surface.js — 2026-11-29 대표 「단 하나라도 놀게 하면 안 돼」): 묶음|길.
      길: always 늘 보임 · due 때가 되면 위로 · sig 흐름이 달라지면 위로 · after 다른 기록을 저장한 뒤 이어서 · stale:<일> 그만큼 안 열면 권함 · find 전체 기능 보기 · 한동안 안 열면 권함 · closed 닫은 기능.
      새 기능을 만들면 여기에 한 줄을 더한다(없으면 배포가 멈춤) */
-  D.way = {"qa":"daily|always", "quick":"set|always", "today":"daily|always", "petSwitch":"set|always", "walk":"daily|always", "outing":"daily|find", "walkAdd":"daily|find", "walkSigns":"daily|sig", "food":"daily|always", "foodLog":"manage|after", "advice":"manage|sig", "export":"set|stale:30", "foodCal":"stat|stale:30", "poop":"daily|always", "pee":"daily|always", "utest":"health|stale:30", "excreta":"daily|always", "todo":"plan|due", "recent":"manage|after", "meds":"health|due", "groom":"health|stale:14", "train":"daily|stale:14", "health":"health|due", "vax":"health|due", "weight":"health|stale:30", "visits":"health|due", "visitsBulk":"health|after", "chain":"share|after", "ledgerLink":"health|due", "water":"daily|always", "behavior":"daily|find", "seize":"health|sig", "report":"stat|sig", "flow":"stat|sig", "insight":"stat|sig", "scan":"stat|sig", "allergy":"set|after", "checkup":"health|stale:365", "allergyver":"health|stale:365", "conds":"health|find", "profile":"set|after", "bulk":"manage|find", "share":"share|after", "shareSet":"share|after", "backup":"set|stale:30"};
+  D.way = {"qa":"daily|always", "quick":"set|always", "today":"daily|always", "petSwitch":"set|always", "walk":"daily|always", "outing":"daily|find", "walkAdd":"daily|find", "walkSigns":"daily|sig", "food":"daily|always", "foodLog":"manage|after", "advice":"manage|sig", "export":"set|stale:30", "foodCal":"stat|stale:30", "poop":"daily|always", "pee":"daily|always", "utest":"health|stale:30", "excreta":"daily|always", "todo":"plan|due", "recent":"manage|after", "meds":"health|due", "groom":"health|stale:14", "train":"daily|stale:14", "health":"health|due", "vax":"health|due", "weight":"health|stale:30", "visits":"health|due", "visitsBulk":"health|after", "chain":"share|after", "pinNote":"manage|find", "ledgerLink":"health|due", "water":"daily|always", "behavior":"daily|find", "seize":"health|sig", "report":"stat|sig", "flow":"stat|sig", "insight":"stat|sig", "scan":"stat|sig", "allergy":"set|after", "checkup":"health|stale:365", "allergyver":"health|stale:365", "conds":"health|find", "profile":"set|after", "bulk":"manage|find", "share":"share|after", "shareSet":"share|after", "backup":"set|stale:30"};
 })();
