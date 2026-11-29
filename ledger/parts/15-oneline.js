@@ -110,6 +110,7 @@
      · peek 가 true 면 무엇을 할지 글로만 돌려줍니다(미리 보기). */
   var LC_NAV = [
     /* 기록 창 · 설정 바로 가기(2026-11-24 대표 「지출만 입력해도 갈 수 있는 곳을 추천」 — 자동 완성과 짝) */
+    [/^(?:댓글|코멘트|말풍선)(?:\s*(?:남기기|달기|쓰기))?$/, '댓글 남길 칸 고르기', function () { pinStart(); }],   /* 화면에 댓글 남기기(2026-11-29) */
     [/^지출(?:\s*(?:기록|입력|적기|쓰기))?$/, '지출 기록 창', function () { formBook('expense'); }],   /* 낱말만 적어도 그 창으로(2026-11-29 대표 「특정 키워드는 바로 그 기능 페이지로」) */
     [/^수입(?:\s*(?:기록|입력|적기))?$/, '수입 기록 창', function () { formBook('income'); }],
     [/^예산(?:\s*(?:정하기|설정|수정|입력|기록))?$/, '예산 정하기 창', function () { var sp0 = curSpace() && !curSpace().all ? curSpace() : spaces().filter(function (x) { return x.kind === 'me'; })[0]; if (!sp0) return; var bb = document.createElement('button'); bb.type = 'button'; bb.hidden = true; bb.setAttribute('data-spbud', sp0.id); document.body.appendChild(bb); bb.click(); bb.remove(); }],

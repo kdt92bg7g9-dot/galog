@@ -3074,5 +3074,12 @@
  "<span class=\"sub\" style=\"text-align:center\">아직 계획이 없습니다. 준비할 일이 많은 큰일을 할 일 · 목표일 · 예산으로 정리합니다.</span>": "<span class=\"sub\" style=\"text-align:center\">No plans yet. Organize a big event with tasks, a target date, and a budget.</span>",
  "<button type=\"button\" class=\"gl-pnew\" data-newplan=\"1\"><i aria-hidden=\"true\">+</i>새 계획</button></div>": "<button type=\"button\" class=\"gl-pnew\" data-newplan=\"1\"><i aria-hidden=\"true\">+</i>New plan</button></div>",
  "<button type=\"button\" class=\"gl-frow gl-prow\" data-glw=\"plan\" data-fold-label=\"계획\" data-ds-new=\"2026-11-29\" aria-expanded=\"": "<button type=\"button\" class=\"gl-frow gl-prow\" data-glw=\"plan\" data-fold-label=\"Plans\" data-ds-new=\"2026-11-29\" aria-expanded=\"",
- "까지": " due"
+ "까지": " due",
+ "지금은 댓글을 남길 수 없습니다. 잠시 뒤 다시 해 주시길 바랍니다": "Comments are unavailable right now. Please try again shortly",
+ "이 화면에는 댓글을 남길 칸이 없습니다": "There is no card to comment on in this screen",
+ "<div id=\"pinBar\" role=\"status\"><b>댓글을 남길 칸을 누르시길 바랍니다</b><button type=\"button\" data-pinx=\"1\">취소</button></div>": "<div id=\"pinBar\" role=\"status\"><b>Tap the card to comment on</b><button type=\"button\" data-pinx=\"1\">Cancel</button></div>",
+ " 댓글 ": " comments ",
+ "테두리가 보이는 칸을 눌러 주시길 바랍니다": "Please tap one of the outlined cards",
+ "<button type=\"button\" class=\"opt\" data-pinnote=\"1\" data-ds-new=\"2026-11-29\"><i class=\"dot\" style=\"background:var(--s-plan)\"></i><span style=\"flex:1;display:flex;flex-direction:column\"><b style=\"font-size:16.5px\">댓글 남기기</b><span class=\"sub\">화면의 칸을 눌러 가족에게 말을 남깁니다</span></span></button>": "<button type=\"button\" class=\"opt\" data-pinnote=\"1\" data-ds-new=\"2026-11-29\"><i class=\"dot\" style=\"background:var(--s-plan)\"></i><span style=\"flex:1;display:flex;flex-direction:column\"><b style=\"font-size:16.5px\">Leave a comment</b><span class=\"sub\">Tap a card to leave a note for your family</span></span></button>",
+ "댓글 남길 칸 고르기": "Pick a card to comment on"
 }

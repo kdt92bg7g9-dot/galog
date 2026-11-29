@@ -196,6 +196,36 @@
     return '<button type="button" class="nbub' + (al ? ' has' : '') + (op ? ' open' : '') + '" data-note="' + esc([scope, owner || '', profile || '', rec].join('|')) + '" data-nlabel="' + esc(String(label || '기록').slice(0, 40)) + '" aria-label="' + esc(String(label || '기록')) + ' 댓글' + (al ? ' ' + al + '개' + (op ? ', 해결 전 ' + op + '건' : '') : ' 남기기') + '">'
       + '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>' + (al ? '<b>' + al + '</b>' : '') + '</button>';
   }
+  /* 화면에 댓글 남기기(2026-11-29 대표 「+ 단추에 · 어디든 눌러서 태그 · 멘션을 남길 수 있게」): 「댓글 남기기」 → 테두리가 보이는 칸을 누름 → 그 칸에 댓글(기록 말풍선과 같은 창 · 같은 서버 함수 ds_note_* — 새 표 · 새 함수 없음).
+     자리는 화면의 점이 아니라 「칸」(data-fold-label)에 붙임 — 기기마다 화면 크기가 달라도 같은 칸에 보이게. 기록 번호 자리에 'pin:<화면>:<칸 이름>' 을 씀.
+     함께 보는 사람: 가족 공간 가계부를 보고 있으면 그 공간 구성원, 아니면 내 가계부를 함께 보는 사람(없으면 나만) */
+  function pinTarget() { var sp = curSpace(); if (S.sp === 'fam' && X.pid && sp && sp.led === X.pid) return { scope: 'biz', owner: '', profile: X.pid }; return { scope: 'book', owner: UID, profile: '' }; }
+  function pinStop() { S.pin = false; try { document.body.removeAttribute('data-pinmode'); var b = document.getElementById('pinBar'); if (b) b.remove(); } catch (e) {} }
+  function pinStart() {
+    if (!X.loaded || NOTE.on === false) return toast('지금은 댓글을 남길 수 없습니다. 잠시 뒤 다시 해 주시길 바랍니다');
+    if (!document.querySelector('#view [data-fold-label]')) return toast('이 화면에는 댓글을 남길 칸이 없습니다');
+    pinStop(); S.pin = true; document.body.setAttribute('data-pinmode', '1');
+    document.body.insertAdjacentHTML('beforeend', '<div id="pinBar" role="status"><b>댓글을 남길 칸을 누르시길 바랍니다</b><button type="button" data-pinx="1">취소</button></div>');
+  }
+  function pinPaint() {
+    try { var vw = $('view'), old = document.getElementById('pinLay'); if (old) old.remove(); if (!vw || !X.loaded || NOTE.on !== true) return;
+      var t = pinTarget(), m = NOTE.cnt[nKey(t.scope, t.owner, t.profile)] || {}, pre = 'pin:' + (S.view || '') + ':', h = '', vr = vw.getBoundingClientRect();
+      Object.keys(m).forEach(function (rec) { var c = m[rec] || {}, n = +c.all || 0; if (rec.indexOf(pre) !== 0 || !n) return;
+        var lab = rec.slice(pre.length), el = null; [].some.call(vw.querySelectorAll('[data-fold-label]'), function (x) { if (x.getAttribute('data-fold-label') === lab && x.offsetParent) { el = x; return true; } return false; }); if (!el) return;
+        var r = el.getBoundingClientRect();
+        h += '<button type="button" class="pinb' + (+c.open ? ' open' : '') + '" data-note="' + esc([t.scope, t.owner, t.profile, rec].join('|')) + '" data-nlabel="' + esc(lab) + '" aria-label="' + esc(lab) + ' 댓글 ' + n + '개' + (+c.open ? ', 해결 전 ' + (+c.open) + '건' : '') + '" style="top:' + Math.round(r.top - vr.top - 10) + 'px;left:' + Math.max(0, Math.round(r.right - vr.left - 30)) + 'px">' + n + '</button>'; });
+      if (h) vw.insertAdjacentHTML('beforeend', '<div id="pinLay">' + h + '</div>'); } catch (e) {}
+  }
+  document.addEventListener('click', function (e) {
+    if (!S.pin) return; var tg = e.target && e.target.closest ? e.target : null; if (!tg) return;
+    e.preventDefault(); e.stopPropagation();
+    if (tg.closest('#pinBar')) { if (tg.closest('[data-pinx]')) pinStop(); return; }
+    var el = tg.closest('#view [data-fold-label]'); if (!el) return toast('테두리가 보이는 칸을 눌러 주시길 바랍니다');
+    var lab = el.getAttribute('data-fold-label'), t = pinTarget(), v = S.view || ''; pinStop();
+    sheetNote([t.scope, t.owner, t.profile, ('pin:' + v + ':' + lab).slice(0, 180)].join('|'), lab);
+  }, true);
+  document.addEventListener('keydown', function (e) { if (S.pin && e.key === 'Escape') pinStop(); });
+  window.addEventListener('resize', function () { clearTimeout(S.pinT); S.pinT = setTimeout(pinPaint, 200); });
   function noteWrap(nb, row) { return nb ? '<div class="nrow">' + row + nb + '</div>' : row; }
   async function noteCounts(force) {
     if (!sb || (!force && Date.now() - NOTE.at < 30000)) return; NOTE.at = Date.now();
@@ -240,7 +270,7 @@
     var L0 = q[0].data || [], blk = noteBlocked(), L = L0.filter(function (n) { return n.mine || blk.indexOf(String(n.author)) < 0; }), hidN = L0.length - L.length, ppl = (q[1].data || []).filter(function (p) { return !p.me; }); S.note.ppl = ppl;   /* 차단한 사람의 댓글은 이 기기에서 숨김(2026-11-23 앱 심사 1.2 — 신고 · 차단) */
     var roots = L.filter(function (n) { return !n.parent; }).sort(function (a, b) { return (a.resolved_at ? 1 : 0) - (b.resolved_at ? 1 : 0) || (a.created_at < b.created_at ? 1 : -1); });
     var when = function (d) { try { var x = new Date(d); return (x.getMonth() + 1) + '.' + x.getDate() + ' ' + pad(x.getHours()) + ':' + pad(x.getMinutes()); } catch (e) { return ''; } };
-    var body = function (n) { var tx = esc(n.body); (q[1].data || []).forEach(function (p) { tx = tx.split('@' + esc(p.label)).join('<b style="color:var(--sp)">@' + esc(p.label) + '</b>'); }); return tx; };
+    var body = function (n) { var tx = esc(n.body); (q[1].data || []).forEach(function (p) { tx = tx.split('@' + esc(p.label)).join('<b style="color:var(--sp)">@' + esc(p.label) + '</b>'); }); return tx.replace(/(^|\s)#([^\s#@<&]{1,20})/g, '$1<b class="ntag">#$2</b>'); };   /* #태그는 글 안의 낱말을 딱지로만 보여 줌(따로 저장하지 않음) */
     var msg = function (n) { return '<div class="nmsg' + (n.mine ? ' me' : '') + '"><span class="nh"><b>' + esc(n.author_label || '') + '</b><span class="sub">' + when(n.created_at) + '</span>' + (n.mine ? '<button type="button" class="lnk" data-ndel="' + n.id + '" style="min-height:32px;padding:0 4px;color:var(--u-mid);font-size:12.5px">삭제</button>' : '<button type="button" class="lnk" data-nrep="' + n.id + '" style="min-height:32px;padding:0 4px;color:var(--u-mid);font-size:12.5px">신고</button><button type="button" class="lnk" data-nblock="' + esc(String(n.author || '')) + '" data-nbname="' + esc(n.author_label || '') + '" style="min-height:32px;padding:0 4px;color:var(--u-mid);font-size:12.5px">차단</button>') + '</span><span class="nb">' + body(n) + '</span></div>'; };
     /* 메신저처럼(2026-11-28 대표 「말풍선을 메신저처럼 — 입력하러 가기가 불편 · 단순하게」): 이 기록의 글을 시간순 말풍선으로, 맨 아래 입력 줄 하나.
        새 글은 지금 열린 대화(해결 전인 첫 글)의 답글로 이어 붙고, 열린 대화가 없으면 새 대화가 됩니다. 해결 · 다시 열기 · 삭제 · 신고 · 차단은 그대로 */

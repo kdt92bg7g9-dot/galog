@@ -1616,5 +1616,11 @@
  "가족 칸의 「수정」을 누르고 「구성원 넣고 빼기 · 가족 이름」을 누릅니다.": "Tap \"Edit\" in the family area, then \"Add or remove members · Family name\".",
  "재전송은 하루에 한 번, 30일 안에 3번까지 할 수 있습니다. 공간을 만든 사람은 가족 칸 「수정」 창에서 구성원을 눌러 권한(보기 · 입력 · 수정 · 삭제)을 정합니다(창에서 고른 뒤 「저장」).": "You can resend once a day, up to 3 times within 30 days. The person who created the space sets each member's permissions (view, add, edit, delete) by tapping the member in the family area's \"Edit\" window (choose, then \"Save\").",
  "재전송은 하루에 한 번, 30일 안에 3번까지 할 수 있습니다. 공간을 만든 사람은 가족 칸 「수정」 창에서 구성원을 눌러 권한(보기 · 입력 · 수정 · 삭제)을 정합니다(창에서 고른 뒤 「저장」). 반려동물 기록을 함께 쓰는 분은 같은 창에서 기록 종류마다 보기를 끌 수 있고, 「건강 수첩 기록」으로 병원 · 접종 · 약을 한 번에 끌 수 있습니다.": "You can resend once a day, up to 3 times in 30 days. The person who created the space sets each member's permissions (view · add · edit · delete) by tapping the member in the \"Edit\" window of the family area (choose, then \"Save\"). For people you share pet records with, the same window lets you turn off viewing per record type, and \"Health notebook records\" turns clinic, vaccination and medication off together.",
- "위치를 허용한 산책에서 한자리에 1분쯤 머물면 마쳤는지 묻습니다. 「계속하기」를 누르면 이어집니다.": "On walks with location allowed, staying in one spot for about a minute asks whether you have finished. Tap \"Keep going\" to continue."
+ "위치를 허용한 산책에서 한자리에 1분쯤 머물면 마쳤는지 묻습니다. 「계속하기」를 누르면 이어집니다.": "On walks with location allowed, staying in one spot for about a minute asks whether you have finished. Tap \"Keep going\" to continue.",
+ "화면에 댓글 남기기": "Comment on the screen",
+ "화면의 칸(카드)을 골라 가족에게 말을 남깁니다. @이름으로 부르고, #낱말로 표시하고, 답글 · 해결을 답니다.": "Pick a card on the screen and leave a note for your family. Mention with @name, mark with #word, and reply or resolve.",
+ "가계부 대시보드의 + 단추에서 「댓글 남기기」를 누르거나 한 줄 기록에 「댓글」이라고 적습니다.": "On the ledger dashboard, tap + and choose \"Leave a comment\", or type \"comment\" in quick entry.",
+ "테두리가 보이는 칸 가운데 남길 곳을 누릅니다.": "Tap one of the outlined cards.",
+ "짧게 입력하고 보냅니다. 남긴 칸 모서리에 댓글 수가 보입니다.": "Type a short note and send. The card corner shows the comment count.",
+ "가족 공간 가계부에서는 그 공간 구성원이, 그 밖에는 내 가계부를 함께 보는 사람이 함께 봅니다.": "In a family ledger, members of that space see it; otherwise, people who share your ledger do."
 }

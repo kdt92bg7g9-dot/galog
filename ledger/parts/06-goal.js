@@ -277,6 +277,7 @@
     $('view').innerHTML = v;
     try { $('view').setAttribute('data-ldv', X.loaded ? S.view : ''); window.DS_LEDGER_RERENDER = render; } catch (eV) {}   /* 홈 편집(datasmith-dashedit.js)이 「오늘」인지 알고 다시 그리게(2026-11-27) */
     $('fab').hidden = S.view !== 'dash' || NOV;
+    setTimeout(pinPaint, 80); clearTimeout(S.pinT2); S.pinT2 = setTimeout(pinPaint, 900);   /* 칸에 남긴 댓글 딱지(늦게 그려지는 칸까지 한 번 더) */
     if (X.loaded) { widgetSnap(); devcalSync(); }
     /* 홈(한눈에 보기)에서는 가로형 로고 「家 | LOG」(2026-11-25 대표 — 「家 | 홈.」에서 바꿈) */
     try { var nm = document.querySelector('#svBtn .gl-nm'), gl = document.querySelector('#svBtn .glogo'), home = S.view === 'glance'; var wasHome = document.documentElement.getAttribute('data-gl-home') === '1'; if (nm && (home ? nm.textContent !== 'LOG' || !nm.querySelector('.gl-l') : nm.textContent !== '가계부')) nm.innerHTML = home ? '<span class="gl-l">L</span><span class="gl-l">O</span><span class="gl-l">G</span>' : '가계부'; if (home && !wasHome) logoPlay(); if (!document.querySelector('#svBtn .gl-full')) { var im = document.createElement('img'); im.className = 'gl-full'; im.src = '/brand/datasmith-on-light.svg'; im.alt = ''; im.setAttribute('aria-hidden', 'true'); $('svBtn').appendChild(im); } if (gl) gl.style.setProperty('--gl-c', home ? '#2B2622' : ''); document.documentElement.setAttribute('data-gl-home', home ? '1' : '0'); $('svBtn').setAttribute('aria-label', (home ? '가록' : '가계부') + ' — 다른 서비스로 바꾸기'); } catch (e) {}

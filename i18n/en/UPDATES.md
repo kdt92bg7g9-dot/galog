@@ -1,3 +1,8 @@
+## v3.54.84 — Leave comments on any card (2026-11-29)
+
+- On the ledger screen, tap + and choose Leave a comment, then pick a card to leave a note for your family.
+- Mention with @name to notify someone, and #words stand out. The card corner shows how many comments it has.
+
 ## v3.54.83 — See your plans on Today (2026-11-29)
 
 - A new Plans row sits under the calendar on Today, showing progress and the next task at a glance.

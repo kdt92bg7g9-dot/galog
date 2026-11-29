@@ -17,7 +17,7 @@ CASES = [
  ('pet', '미용', {'route': 'groom'}), ('pet', '양치', {'route': 'groom'}), ('pet', '훈련', {'dlg': '.'}), ('pet', '행동', {'route': 'behavior'}),
  ('pet', '통계', {'route': 'report'}), ('pet', '프로필', {'route': 'profile'}), ('pet', '대시보드', {'route': 'today'}), ('pet', '함께 관리', {'route': 'share'}),
  ('pet', '가계부', {'url': r'/ledger/'}), ('pet', '지출', {'url': r'/ledger/', 'dlg': '지출'}), ('pet', '수입', {'url': r'/ledger/', 'dlg': '수입'}), ('pet', '점심 9,000원', {'url': r'/ledger/', 'dlg': '.'}),
- ('ledger', '지출', {'dlg': '지출'}), ('ledger', '수입', {'dlg': '수입'}), ('ledger', '지출 기록', {'dlg': '지출'}), ('ledger', '점심 9,000원', {'dlg': '.'}),
+ ('ledger', '댓글', {'pin': True}), ('ledger', '지출', {'dlg': '지출'}), ('ledger', '수입', {'dlg': '수입'}), ('ledger', '지출 기록', {'dlg': '지출'}), ('ledger', '점심 9,000원', {'dlg': '.'}),
  ('ledger', '예산', {'dlg': '예산'}), ('ledger', '고정비', {'view': 'manage'}), ('ledger', '통계', {'view': 'report'}), ('ledger', '설정', {'view': 'settings'}),
  ('ledger', '캘린더', {'view': 'cal'}), ('ledger', '일정', {'view': 'cal'}), ('ledger', '주고받은 돈', {'view': 'give'}), ('ledger', '경조사', {'view': 'give'}),
  ('ledger', '대시보드', {'view': 'dash'}), ('ledger', '홈', {'view': 'glance'}), ('ledger', '기록', {'view': 'manage'}),
@@ -26,7 +26,7 @@ CASES = [
 STATE = r"""() => { var S0 = null; try { S0 = S; } catch (e) {}
   var d = [].filter.call(document.querySelectorAll('#sheetWrap:not([hidden]) .sheet, .modal-backdrop .modal, .sheet-backdrop .sheet, .modal, .sheet'), function (e) { var r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 200 && r.height > 120 && c.display !== 'none' && c.visibility !== 'hidden'; })[0];
   var live = document.querySelector('[data-act="walk-stop"], .walk-live, #walkLive') ? '산책 중 ' : '';
-  return { url: location.pathname, dlg: live + (d ? d.innerText.replace(/\s+/g, ' ').slice(0, 60) : ''), route: S0 && S0.route || '', view: document.body.getAttribute('data-lview') || '',
+  return { pin: !!document.getElementById('pinBar'),  url: location.pathname, dlg: live + (d ? d.innerText.replace(/\s+/g, ' ').slice(0, 60) : ''), route: S0 && S0.route || '', view: document.body.getAttribute('data-lview') || '',
     walk: !!(S0 && (S0.walk || S0.activeWalk || (S0.live && S0.live.walk))) || !!document.querySelector('.walk-live, #walkLive, .wl-bar, [data-act="walk-stop"]'),
     pick: !!document.getElementById('ds-qa-pick'), heard: (document.querySelector('.dsv-heard') || {}).innerText || '', msg: ((document.getElementById('ds-qa-msg') || {}).innerText || '').slice(0, 60) }; }"""
 only = sys.argv[1] if len(sys.argv) > 1 else ''

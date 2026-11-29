@@ -976,6 +976,36 @@
     return '<button type="button" class="nbub' + (al ? ' has' : '') + (op ? ' open' : '') + '" data-note="' + esc([scope, owner || '', profile || '', rec].join('|')) + '" data-nlabel="' + esc(String(label || '기록').slice(0, 40)) + '" aria-label="' + esc(String(label || '기록')) + ' 댓글' + (al ? ' ' + al + '개' + (op ? ', 해결 전 ' + op + '건' : '') : ' 남기기') + '">'
       + '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>' + (al ? '<b>' + al + '</b>' : '') + '</button>';
   }
+  /* 화면에 댓글 남기기(2026-11-29 대표 「+ 단추에 · 어디든 눌러서 태그 · 멘션을 남길 수 있게」): 「댓글 남기기」 → 테두리가 보이는 칸을 누름 → 그 칸에 댓글(기록 말풍선과 같은 창 · 같은 서버 함수 ds_note_* — 새 표 · 새 함수 없음).
+     자리는 화면의 점이 아니라 「칸」(data-fold-label)에 붙임 — 기기마다 화면 크기가 달라도 같은 칸에 보이게. 기록 번호 자리에 'pin:<화면>:<칸 이름>' 을 씀.
+     함께 보는 사람: 가족 공간 가계부를 보고 있으면 그 공간 구성원, 아니면 내 가계부를 함께 보는 사람(없으면 나만) */
+  function pinTarget() { var sp = curSpace(); if (S.sp === 'fam' && X.pid && sp && sp.led === X.pid) return { scope: 'biz', owner: '', profile: X.pid }; return { scope: 'book', owner: UID, profile: '' }; }
+  function pinStop() { S.pin = false; try { document.body.removeAttribute('data-pinmode'); var b = document.getElementById('pinBar'); if (b) b.remove(); } catch (e) {} }
+  function pinStart() {
+    if (!X.loaded || NOTE.on === false) return toast('지금은 댓글을 남길 수 없습니다. 잠시 뒤 다시 해 주시길 바랍니다');
+    if (!document.querySelector('#view [data-fold-label]')) return toast('이 화면에는 댓글을 남길 칸이 없습니다');
+    pinStop(); S.pin = true; document.body.setAttribute('data-pinmode', '1');
+    document.body.insertAdjacentHTML('beforeend', '<div id="pinBar" role="status"><b>댓글을 남길 칸을 누르시길 바랍니다</b><button type="button" data-pinx="1">취소</button></div>');
+  }
+  function pinPaint() {
+    try { var vw = $('view'), old = document.getElementById('pinLay'); if (old) old.remove(); if (!vw || !X.loaded || NOTE.on !== true) return;
+      var t = pinTarget(), m = NOTE.cnt[nKey(t.scope, t.owner, t.profile)] || {}, pre = 'pin:' + (S.view || '') + ':', h = '', vr = vw.getBoundingClientRect();
+      Object.keys(m).forEach(function (rec) { var c = m[rec] || {}, n = +c.all || 0; if (rec.indexOf(pre) !== 0 || !n) return;
+        var lab = rec.slice(pre.length), el = null; [].some.call(vw.querySelectorAll('[data-fold-label]'), function (x) { if (x.getAttribute('data-fold-label') === lab && x.offsetParent) { el = x; return true; } return false; }); if (!el) return;
+        var r = el.getBoundingClientRect();
+        h += '<button type="button" class="pinb' + (+c.open ? ' open' : '') + '" data-note="' + esc([t.scope, t.owner, t.profile, rec].join('|')) + '" data-nlabel="' + esc(lab) + '" aria-label="' + esc(lab) + ' 댓글 ' + n + '개' + (+c.open ? ', 해결 전 ' + (+c.open) + '건' : '') + '" style="top:' + Math.round(r.top - vr.top - 10) + 'px;left:' + Math.max(0, Math.round(r.right - vr.left - 30)) + 'px">' + n + '</button>'; });
+      if (h) vw.insertAdjacentHTML('beforeend', '<div id="pinLay">' + h + '</div>'); } catch (e) {}
+  }
+  document.addEventListener('click', function (e) {
+    if (!S.pin) return; var tg = e.target && e.target.closest ? e.target : null; if (!tg) return;
+    e.preventDefault(); e.stopPropagation();
+    if (tg.closest('#pinBar')) { if (tg.closest('[data-pinx]')) pinStop(); return; }
+    var el = tg.closest('#view [data-fold-label]'); if (!el) return toast('테두리가 보이는 칸을 눌러 주시길 바랍니다');
+    var lab = el.getAttribute('data-fold-label'), t = pinTarget(), v = S.view || ''; pinStop();
+    sheetNote([t.scope, t.owner, t.profile, ('pin:' + v + ':' + lab).slice(0, 180)].join('|'), lab);
+  }, true);
+  document.addEventListener('keydown', function (e) { if (S.pin && e.key === 'Escape') pinStop(); });
+  window.addEventListener('resize', function () { clearTimeout(S.pinT); S.pinT = setTimeout(pinPaint, 200); });
   function noteWrap(nb, row) { return nb ? '<div class="nrow">' + row + nb + '</div>' : row; }
   async function noteCounts(force) {
     if (!sb || (!force && Date.now() - NOTE.at < 30000)) return; NOTE.at = Date.now();
@@ -1020,7 +1050,7 @@
     var L0 = q[0].data || [], blk = noteBlocked(), L = L0.filter(function (n) { return n.mine || blk.indexOf(String(n.author)) < 0; }), hidN = L0.length - L.length, ppl = (q[1].data || []).filter(function (p) { return !p.me; }); S.note.ppl = ppl;   /* 차단한 사람의 댓글은 이 기기에서 숨김(2026-11-23 앱 심사 1.2 — 신고 · 차단) */
     var roots = L.filter(function (n) { return !n.parent; }).sort(function (a, b) { return (a.resolved_at ? 1 : 0) - (b.resolved_at ? 1 : 0) || (a.created_at < b.created_at ? 1 : -1); });
     var when = function (d) { try { var x = new Date(d); return (x.getMonth() + 1) + '.' + x.getDate() + ' ' + pad(x.getHours()) + ':' + pad(x.getMinutes()); } catch (e) { return ''; } };
-    var body = function (n) { var tx = esc(n.body); (q[1].data || []).forEach(function (p) { tx = tx.split('@' + esc(p.label)).join('<b style="color:var(--sp)">@' + esc(p.label) + '</b>'); }); return tx; };
+    var body = function (n) { var tx = esc(n.body); (q[1].data || []).forEach(function (p) { tx = tx.split('@' + esc(p.label)).join('<b style="color:var(--sp)">@' + esc(p.label) + '</b>'); }); return tx.replace(/(^|\s)#([^\s#@<&]{1,20})/g, '$1<b class="ntag">#$2</b>'); };   /* #태그는 글 안의 낱말을 딱지로만 보여 줌(따로 저장하지 않음) */
     var msg = function (n) { return '<div class="nmsg' + (n.mine ? ' me' : '') + '"><span class="nh"><b>' + esc(n.author_label || '') + '</b><span class="sub">' + when(n.created_at) + '</span>' + (n.mine ? '<button type="button" class="lnk" data-ndel="' + n.id + '" style="min-height:32px;padding:0 4px;color:var(--u-mid);font-size:12.5px">삭제</button>' : '<button type="button" class="lnk" data-nrep="' + n.id + '" style="min-height:32px;padding:0 4px;color:var(--u-mid);font-size:12.5px">신고</button><button type="button" class="lnk" data-nblock="' + esc(String(n.author || '')) + '" data-nbname="' + esc(n.author_label || '') + '" style="min-height:32px;padding:0 4px;color:var(--u-mid);font-size:12.5px">차단</button>') + '</span><span class="nb">' + body(n) + '</span></div>'; };
     /* 메신저처럼(2026-11-28 대표 「말풍선을 메신저처럼 — 입력하러 가기가 불편 · 단순하게」): 이 기록의 글을 시간순 말풍선으로, 맨 아래 입력 줄 하나.
        새 글은 지금 열린 대화(해결 전인 첫 글)의 답글로 이어 붙고, 열린 대화가 없으면 새 대화가 됩니다. 해결 · 다시 열기 · 삭제 · 신고 · 차단은 그대로 */
@@ -3643,6 +3673,7 @@
     $('view').innerHTML = v;
     try { $('view').setAttribute('data-ldv', X.loaded ? S.view : ''); window.DS_LEDGER_RERENDER = render; } catch (eV) {}   /* 홈 편집(datasmith-dashedit.js)이 「오늘」인지 알고 다시 그리게(2026-11-27) */
     $('fab').hidden = S.view !== 'dash' || NOV;
+    setTimeout(pinPaint, 80); clearTimeout(S.pinT2); S.pinT2 = setTimeout(pinPaint, 900);   /* 칸에 남긴 댓글 딱지(늦게 그려지는 칸까지 한 번 더) */
     if (X.loaded) { widgetSnap(); devcalSync(); }
     /* 홈(한눈에 보기)에서는 가로형 로고 「家 | LOG」(2026-11-25 대표 — 「家 | 홈.」에서 바꿈) */
     try { var nm = document.querySelector('#svBtn .gl-nm'), gl = document.querySelector('#svBtn .glogo'), home = S.view === 'glance'; var wasHome = document.documentElement.getAttribute('data-gl-home') === '1'; if (nm && (home ? nm.textContent !== 'LOG' || !nm.querySelector('.gl-l') : nm.textContent !== '가계부')) nm.innerHTML = home ? '<span class="gl-l">L</span><span class="gl-l">O</span><span class="gl-l">G</span>' : '가계부'; if (home && !wasHome) logoPlay(); if (!document.querySelector('#svBtn .gl-full')) { var im = document.createElement('img'); im.className = 'gl-full'; im.src = '/brand/datasmith-on-light.svg'; im.alt = ''; im.setAttribute('aria-hidden', 'true'); $('svBtn').appendChild(im); } if (gl) gl.style.setProperty('--gl-c', home ? '#2B2622' : ''); document.documentElement.setAttribute('data-gl-home', home ? '1' : '0'); $('svBtn').setAttribute('aria-label', (home ? '가록' : '가계부') + ' — 다른 서비스로 바꾸기'); } catch (e) {}
@@ -5054,7 +5085,8 @@
     var o = [['book:expense', '지출', '내 가계부에 남습니다', 'var(--s-me)'], ['book:income', '수입', '월급 · 용돈 · 환급', 'var(--u-ok)'], ['give', '주고받은 돈', '경조사 · 빌린 돈 · 대신 낸 돈 · 용돈 · 선물', 'var(--s-give)'], ['newasset', '물건 · 자산 등록', '보유 물건 · 통장 · 고정비', 'var(--s-me)'], ['plancost', '계획 지출', '선택한 계획의 지출로', 'var(--s-plan)'], ['biz', '사업 매출 · 비용', X.pid ? '사업 가계부에 남습니다' : '사업장이 있어야 합니다', 'var(--s-store)']].filter(function (x) { return x[0] === 'give' ? ACC.envelope : x[0] === 'plancost' ? ACC.project : x[0] === 'biz' ? ACC.business : true; });
     o = o.filter(function (x) { return !(OFF.asset && x[0] === 'newasset') && !(SLIM && x[0] === 'biz'); });
     openSheet('<span class="grip"></span><div class="sh-h"><b>무엇을 기록하시겠습니까?</b>' + XB + '</div><button type="button" class="opt" data-bulk="1"><i class="dot" style="background:var(--u-acc)"></i><span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16.5px">AI로 한 번에 입력</b><span class="sub">가진 파일과 명령어를 AI 도구에 첨부하고 결과를 붙여 넣기</span></span></button>' + o.map(function (x) {
-      return '<button type="button" class="opt" ' + (x[0] === 'newasset' ? 'data-newasset="1"' : 'data-form="' + x[0] + '"') + '><i class="dot" style="background:' + x[3] + '"></i><span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16.5px">' + x[1] + '</b><span class="sub">' + x[2] + '</span></span></button>'; }).join(''));
+      return '<button type="button" class="opt" ' + (x[0] === 'newasset' ? 'data-newasset="1"' : 'data-form="' + x[0] + '"') + '><i class="dot" style="background:' + x[3] + '"></i><span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16.5px">' + x[1] + '</b><span class="sub">' + x[2] + '</span></span></button>'; }).join('')
+      + '<button type="button" class="opt" data-pinnote="1" data-ds-new="2026-11-29"><i class="dot" style="background:var(--s-plan)"></i><span style="flex:1;display:flex;flex-direction:column"><b style="font-size:16.5px">댓글 남기기</b><span class="sub">화면의 칸을 눌러 가족에게 말을 남깁니다</span></span></button>');
   }
   var F = function (id, label, input) { return '<div class="fld"><label for="' + id + '">' + label + '</label>' + input + '</div>'; };
   var amountIn = function () { return '<input id="fAmt" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 30,000">'; };
@@ -5742,6 +5774,7 @@
      · peek 가 true 면 무엇을 할지 글로만 돌려줍니다(미리 보기). */
   var LC_NAV = [
     /* 기록 창 · 설정 바로 가기(2026-11-24 대표 「지출만 입력해도 갈 수 있는 곳을 추천」 — 자동 완성과 짝) */
+    [/^(?:댓글|코멘트|말풍선)(?:\s*(?:남기기|달기|쓰기))?$/, '댓글 남길 칸 고르기', function () { pinStart(); }],   /* 화면에 댓글 남기기(2026-11-29) */
     [/^지출(?:\s*(?:기록|입력|적기|쓰기))?$/, '지출 기록 창', function () { formBook('expense'); }],   /* 낱말만 적어도 그 창으로(2026-11-29 대표 「특정 키워드는 바로 그 기능 페이지로」) */
     [/^수입(?:\s*(?:기록|입력|적기))?$/, '수입 기록 창', function () { formBook('income'); }],
     [/^예산(?:\s*(?:정하기|설정|수정|입력|기록))?$/, '예산 정하기 창', function () { var sp0 = curSpace() && !curSpace().all ? curSpace() : spaces().filter(function (x) { return x.kind === 'me'; })[0]; if (!sp0) return; var bb = document.createElement('button'); bb.type = 'button'; bb.hidden = true; bb.setAttribute('data-spbud', sp0.id); document.body.appendChild(bb); bb.click(); bb.remove(); }],
@@ -6246,6 +6279,7 @@
     if (b.hasAttribute('data-glance')) { closeSheet(true); C.sel = TODAY; C.on = { me: true, fam: true, store: true }; return go('glance'); }
     if (b.hasAttribute('data-allbud') && window.__allbHtml) return openSheet('<span class="grip"></span><div class="sh-h"><b>공간별 이번 달 · 예산</b>' + XB + '</div>' + window.__allbHtml());
     if (b.hasAttribute('data-sp')) { closeSheet(); return setSpace(b.getAttribute('data-sp'), b.getAttribute('data-spid')); }
+    if (b.hasAttribute('data-pinnote')) { closeSheet(true); return pinStart(); }
     if (b.hasAttribute('data-note')) return sheetNote(b.getAttribute('data-note'), b.getAttribute('data-nlabel'));
     if (b.hasAttribute('data-nsend')) return noteSend(b);
     if (b.hasAttribute('data-nres')) return noteResolve(b);
