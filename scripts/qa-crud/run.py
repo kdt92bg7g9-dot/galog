@@ -2092,7 +2092,15 @@ def livebar(pg):
     ok(S, '살림 화면에 산책 띠', pg.evaluate("() => !!document.querySelector('#ds-live .lv')"))
     ok(S, '돌아가기 · 산책 종료 두 단추', pg.evaluate("() => { var a = document.querySelectorAll('#ds-live .bt a'); return a.length === 2 && /돌아가기/.test(a[0].textContent) && /\\/pet\\/$/.test(a[0].getAttribute('href')) && /산책 종료/.test(a[1].textContent) && /walk=end/.test(a[1].getAttribute('href')); }"))
     pg.evaluate("() => document.querySelectorAll('body *').forEach(d => { if (!d.closest('#ds-live') && getComputedStyle(d).zIndex === '2147483000') d.style.display = 'none'; })"); pg.wait_for_timeout(300); pg.locator('#ds-live').screenshot(path='/tmp/livebar.png')
-    pg.evaluate("() => localStorage.removeItem('ds-live-pet')")
+    pg.evaluate("() => document.querySelector('#ds-live [data-fold]').click()"); pg.wait_for_timeout(400)
+    ok(S, '「접기」를 누르면 작은 알약으로 줄어듦(단추 두 개는 숨김)', pg.evaluate("() => !!document.querySelector('#ds-live .pill') && !document.querySelector('#ds-live .bt') && /산책 진행 중/.test(document.querySelector('#ds-live .pill').textContent)"))
+    pg.locator('#ds-live').screenshot(path='/tmp/livebar-fold.png')
+    ok(S, '알약 높이 44 이상 · 화면 안', pg.evaluate("() => { var r = document.querySelector('#ds-live .pill').getBoundingClientRect(); return r.height >= 44 && r.right <= innerWidth && r.left >= 0; }"))
+    pg.reload(wait_until='commit'); pg.wait_for_timeout(3500)
+    ok(S, '새로 열어도 접힌 채', pg.evaluate("() => !!document.querySelector('#ds-live .pill')"))
+    pg.evaluate("() => document.querySelector('#ds-live .pill').click()"); pg.wait_for_timeout(400)
+    ok(S, '알약을 누르면 다시 펼쳐짐', pg.evaluate("() => document.querySelectorAll('#ds-live .bt a').length === 2"))
+    pg.evaluate("() => { localStorage.removeItem('ds-live-pet'); localStorage.removeItem('ds.live.fold'); }")
 
 def who(pg):
     # 누구를 위한 지출(2026-11-28 — /datasmith-who.js): 시험 계정만(12/16 전) · 메모 이름으로 짐작 · 저장 때만 이 기기에 · 대상별 합계 · 수정 · 돌봄 화면 카드 · 메뉴 정리

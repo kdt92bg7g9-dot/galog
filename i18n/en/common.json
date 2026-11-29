@@ -8180,5 +8180,7 @@
  "><b class=\"fh-atb\" aria-hidden=\"true\">@</b><span>가족 부르기</span></button>": "><b class=\"fh-atb\" aria-hidden=\"true\">@</b><span>Mention family</span></button>",
  "아직 이 가족 이야기에 들어온 가족이 없습니다. 초대를 수락한 가족부터 부를 수 있습니다.": "No family members have joined this family story yet. You can mention them once they accept the invite.",
  "&pdo=off\">내 화면에서 숨기기</button><button type=\"button\" class=\"btn\" data-fam-go=\"/pet/?pet=": "&pdo=off\">Hide from my screen</button><button type=\"button\" class=\"btn\" data-fam-go=\"/pet/?pet=",
- "&pdo=del\" style=\"color:#B5473A\">프로필 삭제</button><span style=\"font-size:12.5px;color:var(--u-mid,#77706a);text-align:center;line-height:1.5\">숨기기는 기록을 그대로 두고 내 화면에서만 뺍니다. 함께 쓰는 분의 반려동물도 내 화면에서만 빠집니다.</span>": "&pdo=del\" style=\"color:#B5473A\">Delete profile</button><span style=\"font-size:12.5px;color:var(--u-mid,#77706a);text-align:center;line-height:1.5\">Hiding keeps the records and only removes the profile from your screen. A pet shared by someone else is also removed only from your screen.</span>"
+ "&pdo=del\" style=\"color:#B5473A\">프로필 삭제</button><span style=\"font-size:12.5px;color:var(--u-mid,#77706a);text-align:center;line-height:1.5\">숨기기는 기록을 그대로 두고 내 화면에서만 뺍니다. 함께 쓰는 분의 반려동물도 내 화면에서만 빠집니다.</span>": "&pdo=del\" style=\"color:#B5473A\">Delete profile</button><span style=\"font-size:12.5px;color:var(--u-mid,#77706a);text-align:center;line-height:1.5\">Hiding keeps the records and only removes the profile from your screen. A pet shared by someone else is also removed only from your screen.</span>",
+ " 펼치기\"><i></i><span>": " — expand\"><i></i><span>",
+ "\" aria-expanded=\"true\">접기</button></div>": "\" aria-expanded=\"true\">Hide</button></div>"
 }

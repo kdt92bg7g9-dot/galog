@@ -39,27 +39,35 @@
       + '#ds-live small{font-size:12px;line-height:1.45;color:var(--u-mid,#685F56)}'
       + '#ds-live .bt{display:grid;grid-template-columns:1fr 1fr;gap:8px}#ds-live .bt a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;font-size:14.5px;font-weight:700;text-decoration:none}'
       + '#ds-live .bt .go{background:var(--u-bg,#F3EEE3);color:var(--u-ink,#1F1B16);border:1px solid var(--u-hair,rgba(31,27,22,.14))}#ds-live .bt .end{background:var(--u-acc,#A8432F);color:#fff}'
+      /* 2026-11-29 대표 「숨기기 할 수 있게」: 「접기」를 누르면 작은 알약(이름 + 시간)으로 줄고, 알약을 누르면 다시 펼침. 접은 상태는 그 진행 건에만 기억(이 기기) */
+      + '#ds-live .fold{margin:-8px -8px -8px 2px;min-width:44px;min-height:44px;border:0;background:none;color:var(--u-mid,#685F56);font:inherit;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:2px}'
+      + '#ds-live .pill{align-self:flex-end;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;background:var(--u-surf,#FBF8F2);color:var(--u-ink,#1F1B16);border:1.5px solid var(--lc);box-shadow:0 10px 24px -14px rgba(31,27,22,.45);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}#ds-live .pill b{font-variant-numeric:tabular-nums}'
       + '@keyframes dslv{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){#ds-live i{animation:none}}'
       + '@media (min-width:900px){#ds-live{bottom:24px}}';
     document.head.appendChild(s);
   }
-  var END = {};
+  var END = {}, FK = 'ds.live.fold';
+  function folded(x) { try { return (JSON.parse(localStorage.getItem(FK) || '{}') || {})[x.k] === x.since; } catch (e) { return false; } }
+  function setFold(k, since) { try { var o = JSON.parse(localStorage.getItem(FK) || '{}') || {}; if (since) o[k] = since; else delete o[k]; localStorage.setItem(FK, JSON.stringify(o)); } catch (e) {} }
   function paint() {
     var it = read();
     if (!it.length) { if (el) { el.remove(); el = null; } clearInterval(iv); iv = 0; return; }
     css();
     if (!el) { el = document.createElement('div'); el.id = 'ds-live'; el.setAttribute('role', 'status'); (document.body || document.documentElement).appendChild(el);
       el.addEventListener('click', function (e) {
+        var fb = e.target.closest('[data-fold],[data-unfold]');
+        if (fb) { e.preventDefault(); e.stopPropagation(); if (fb.hasAttribute('data-fold')) setFold(fb.getAttribute('data-fold'), +fb.getAttribute('data-since')); else setFold(fb.getAttribute('data-unfold'), 0); el.removeAttribute('data-sig'); return paint(); }
         var a = e.target.closest('a[data-go],a[data-endl]'); if (!a) return; e.preventDefault(); e.stopPropagation();
         var f = a.hasAttribute('data-endl') ? END[a.getAttribute('data-endl')] : GO[a.getAttribute('data-go')]; try { if (f) f(); } catch (er) {} setTimeout(paint, 60);
       }, true); }
-    var sig = it.map(function (x) { return x.k + ':' + x.since + ':' + (x.go ? 'l' : 'h') + ':' + (x.note || ''); }).join('|'); GO = {}; END = {}; it.forEach(function (x) { if (x.go) GO[x.k] = x.go; if (x.endFn) END[x.k] = x.endFn; });
+    var sig = it.map(function (x) { return x.k + ':' + x.since + ':' + (x.go ? 'l' : 'h') + ':' + (x.note || '') + ':' + (folded(x) ? 'f' : 'o'); }).join('|'); GO = {}; END = {}; it.forEach(function (x) { if (x.go) GO[x.k] = x.go; if (x.endFn) END[x.k] = x.endFn; });
     if (el.getAttribute('data-sig') === sig) return; el.setAttribute('data-sig', sig);
     el.innerHTML = it.map(function (x) {
       var nm = x.endLabel || (x.k === 'pet' ? '산책 종료' : x.k === 'workout' ? '운동 종료' : '종료하기');
       var go = '<a class="go" href="' + (x.href || '#') + '"' + (x.go ? ' data-go="' + x.k + '"' : '') + '>돌아가기</a>';
       var end = x.endFn ? '<a class="end" href="#" data-endl="' + x.k + '">' + nm + '</a>' : x.end ? '<a class="end" href="' + x.end + '">' + nm + '</a>' : '';
-      return '<div class="lv" style="--lc:' + x.color + '"><div class="hd"><i></i><span>' + x.label + '</span><b data-s="' + x.since + '">' + clock(Date.now() - x.since) + '</b></div>' + (x.note ? '<small>' + x.note + '</small>' : '') + '<div class="bt"' + (end ? '' : ' style="grid-template-columns:1fr"') + '>' + go + end + '</div></div>';
+      if (folded(x)) return '<button type="button" class="pill" style="--lc:' + x.color + '" data-unfold="' + x.k + '" aria-expanded="false" aria-label="' + x.label + ' 펼치기"><i></i><span>' + x.label + '</span><b data-s="' + x.since + '">' + clock(Date.now() - x.since) + '</b></button>';
+      return '<div class="lv" style="--lc:' + x.color + '"><div class="hd"><i></i><span>' + x.label + '</span><b data-s="' + x.since + '">' + clock(Date.now() - x.since) + '</b><button type="button" class="fold" data-fold="' + x.k + '" data-since="' + x.since + '" aria-expanded="true">접기</button></div>' + (x.note ? '<small>' + x.note + '</small>' : '') + '<div class="bt"' + (end ? '' : ' style="grid-template-columns:1fr"') + '>' + go + end + '</div></div>';
     }).join('');
     if (!iv) iv = setInterval(function () { if (!el) return; var bs = el.querySelectorAll('b[data-s]'); for (var i = 0; i < bs.length; i++) bs[i].textContent = clock(Date.now() - (+bs[i].getAttribute('data-s'))); }, 1000);
   }

@@ -1,3 +1,7 @@
+## v3.54.74 — The "Walk in progress" bar can be hidden (2026-11-29)
+
+- The "Walk in progress" bar at the bottom now has a "Hide" button. It shrinks to a small marker; tap it to expand again.
+
 ## v3.54.73 — Choose viewing per pet (2026-11-29)
 
 - In the member permissions window you can now turn viewing off per pet. A hidden pet's profile, records and notifications are not sent to that person.
