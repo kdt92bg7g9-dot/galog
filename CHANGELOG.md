@@ -1,3 +1,7 @@
+## v3.54.77 (2026-11-29, 대표 「없는 주소가 남아 있으면 안 되는 거 아니야 — 검수만 잘했어도」)
+- scripts/build-locales.js NAV_RE: 화면을 옮기는 문장(location.href = · location.replace( · location.assign( · window.open()의 주소에 /kr 을 붙여 실제 있는 주소로 바로 감(예전: 없는 주소 → 404 화면이 다시 보냄). location.origin + 주소(로그인 돌아오는 주소 — 서버 허용 목록과 같아야 함)는 그대로 두고 길잡이 화면이 받음.
+- scripts/rename-services.js ⑥ 검수: 배포 묶음에 적힌 「옮겨 갈 주소」(753곳)가 모두 실제 파일로 있는지 보고, 하나라도 없으면 배포를 멈춤. /en/ 길잡이 추가(70장). 결과: 없는 주소 0가지.
+
 ## v3.54.76 (2026-11-29, 대표 「aos 문제가 많아 — 인터넷 연결 안 된다는 메시지 자주 · 로그인도 안 돼」)
 - 원인: 화면 코드가 '/login.html?next=' · '/ledger/' · '/account.html' 처럼 /kr 없는 주소로 옮기는 곳이 많고(배포본에서 90여 곳), 그 주소는 서버의 404 화면이 받아 /kr/… 로 보내 왔음. 안드로이드 앱(Capacitor BridgeWebViewClient.onReceivedHttpError)은 첫 화면 주소가 404 면 errorPath(offline.html 「인터넷에 연결되어 있지 않습니다」)로 바꿔 버림 — 아이폰 · 웹은 그대로 넘어가서 안드로이드에서만 생김. 로그인 화면으로 가는 길('/login.html?next=')이 바로 이 경우.
 - 고침(서버 쪽 — 앱을 다시 만들지 않아도 적용): scripts/rename-services.js ⑤ — /kr 아래 모든 화면과 옛 주소(ledger · pet · baby · senior · semteo · asset · business · envelope · project)에 같은 길잡이 화면을 실제 파일로 둠(69장, 200 응답). 모의 실행으로 69장 모두 실제 화면에 닿는 것 확인. root-404: /care/center/ 가 /care/pet/center/ 로 잘못 가던 것 고침.

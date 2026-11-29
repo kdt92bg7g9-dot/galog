@@ -1,3 +1,7 @@
+## v3.54.77 — More reliable screen navigation (2026-11-29)
+
+- Removed an extra step when moving between screens, so pages open faster and more reliably.
+
 ## v3.54.76 — Android app connection notice fix (2026-11-29)
 
 - Fixed an issue in the Android app where a connection notice appeared while online, or the login screen did not open.

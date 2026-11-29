@@ -82,6 +82,20 @@ let guides = 0;
 const putGuide = rel => { const f = path.join(SITE, rel); if (fs.existsSync(f)) return; fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, r404); guides++; };
 for (const f of walk(path.join(SITE, 'kr'))) { if (!/\.html?$/i.test(f)) continue; const rel = path.relative(path.join(SITE, 'kr'), f).split(path.sep).join('/'); if (rel === '404.html') continue; putGuide(rel); }
 for (const n of Object.keys(MAP).concat(['semteo', 'asset', 'business', 'envelope', 'project'])) { putGuide(n + '/index.html'); putGuide('kr/' + n + '/index.html'); }
+putGuide('en/index.html');   /* 영어판은 닫혀 있음 — /en/ 으로 오면 같은 한국어 화면으로 */
 console.log('[rename] /kr 없는 주소 길잡이 ' + guides + '장');
 if (!guides) process.exit(1);
+/* ⑥ 검수(2026-11-29 대표 「없는 주소가 남아 있으면 안 된다」): 화면 · 코드에 적힌 「옮겨 갈 주소」가 모두 실제 파일로 있는지 봅니다. 하나라도 없으면 배포를 멈춥니다. */
+const GO_RE = /(?:\blocation\.href\s*=\s*|\blocation\s*=\s*|\blocation\.(?:replace|assign)\(\s*|\bwindow\.open\(\s*|\blocation\.origin\s*\+\s*|\s(?:href|action|formaction)=)(["'`])(\/[^"'`?#\s<>{}$\\]*)/g;
+const hasPage = u => { let f = path.join(SITE, decodeURIComponent(u)); try { if (fs.statSync(f).isDirectory()) f = path.join(f, 'index.html'); return fs.existsSync(f); } catch (e) { return false; } };
+const lost = {}; let goN = 0;
+for (const f of walk(path.join(SITE, 'kr'))) {
+  if (!/\.(html?|js|mjs)$/i.test(f) || /(^|[\\/])(vendor|tesseract)[\\/]|\.min\./.test(f)) continue;
+  const s = fs.readFileSync(f, 'utf8'); let m; GO_RE.lastIndex = 0;
+  while ((m = GO_RE.exec(s))) { const u = m[2]; if (u.startsWith('//')) continue; goN++; if (!hasPage(u)) (lost[u] = lost[u] || []).push(path.relative(SITE, f)); }
+}
+const lostKeys = Object.keys(lost);
+console.log('[rename] 옮겨 갈 주소 ' + goN + '곳 검수 · 없는 주소 ' + lostKeys.length + '가지');
+for (const u of lostKeys.slice(0, 30)) console.log('  없는 주소 ' + u + ' ← ' + lost[u].slice(0, 3).join(', '));
+if (lostKeys.length) process.exit(1);
 if (left || !ok404) process.exit(1);

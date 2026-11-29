@@ -89,6 +89,7 @@ const PATH_ALL = pathRe(NAMES);
 const PATH_ASSET = pathRe(NAMES.filter(n => !assetRoutes.includes(n)));
 const ATTR_RE = new RegExp('(\\s(?:href|src|action|poster|data-src|data-href|formaction)=(["\']))/((?:' + NAMES.map(esc).join('|') + ')(?=[/?#"\']))', 'g');
 
+const NAV_RE = new RegExp('(\\blocation\\.href\\s*=\\s*|\\blocation\\s*=\\s*|\\blocation\\.(?:replace|assign)\\(\\s*|\\bwindow\\.open\\(\\s*)(["\'`])/((?:' + NAMES.map(esc).join('|') + ')(?=[/?#"\'`]))', 'g');
 function rewritePaths(dir, lang, only) {
   let n = 0;
   for (const f of (only || walk(dir))) {
@@ -101,6 +102,9 @@ function rewritePaths(dir, lang, only) {
       s = s.replace(ATTR_RE, (m, a, q, p) => { n++; return a + '/' + lang + '/' + p; });
       s = s.replace(/(\s(?:href|action)=)(["'])\/\2/g, (m, a, q) => { n++; return a + q + '/' + lang + '/' + q; });
     }
+    /* 화면을 옮기는 문장(location.href = · location.replace( · location.assign( · window.open()의 주소는 /kr 을 붙여 실제 있는 주소로 바로 감
+       (2026-11-29 — 예전에는 없는 주소로 간 뒤 404 화면이 다시 보냈는데, 안드로이드 앱은 404 를 「인터넷 연결 안 됨」 화면으로 바꿔 버림). 주소를 견주는 문자열과 location.origin + 주소(로그인 돌아오는 주소 — 서버 허용 목록과 같아야 함)는 그대로 두고, 그 주소에는 rename-services ⑤ 의 길잡이 화면이 있음 */
+    if (!isAsset) s = s.replace(NAV_RE, (m, a, q, p) => { n++; return a + q + '/' + lang + '/' + p; });
     s = s.replace(isAsset ? PATH_ASSET : PATH_ALL, (m, pre, p) => {
       if (!isAsset && !FILE_EXT.test(p)) return m;
       n++; return pre + '/' + lang + '/' + p;
