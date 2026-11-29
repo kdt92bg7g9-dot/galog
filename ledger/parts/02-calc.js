@@ -155,8 +155,10 @@
     (sp.members || []).forEach(function (m) { add(m.id, m.name); });
     var pid = ledOf(sp), prof = pid ? X.profiles.filter(function (p) { return p.id === pid; })[0] : null;
     if (prof && sp.kind === 'fam') {
-      if (prof.user_id && prof.user_id !== UID) add(prof.user_id, em[prof.user_id] ? nameOfEmail(em[prof.user_id]) : '만든 분');
+      var WR = null; try { WR = famWhoRow(pid); } catch (eWR) {}   /* 만든 사람이 올려 둔 표시 이름 · 그 가족에 넣어 둔 사람 — 구성원 화면도 같은 사람들이 보이게(2026-11-29) */
+      if (prof.user_id && prof.user_id !== UID) add(prof.user_id, (WR && WR.me) || (em[prof.user_id] ? nameOfEmail(em[prof.user_id]) : '만든 분'));
       ((X.famppl || {})[pid] || []).forEach(function (m) { add(m.id, m.name || '구성원'); });
+      if (WR && Array.isArray(WR.ppl)) WR.ppl.forEach(function (m) { if (m && m.n) add(/^[0-9a-f-]{36}$/i.test(m.id || '') ? m.id : '', m.n); });
     }
     return out.slice(0, 12);
   }

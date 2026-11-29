@@ -120,6 +120,8 @@
     try { var SS = JSON.parse(localStorage.getItem('ds.salim.sp') || 'null'); if (SS && Array.isArray(SS.list)) SS.list.forEach(function (x) { if (!x || !x.id || (x.kind !== 'me' && x.kind !== 'fam')) return;
       L.push({ key: 'ledger:' + x.id, svc: 'ledger', name: x.name || (x.kind === 'me' ? '나' : '가족'), pic: '', kind: x.kind === 'me' ? '가계부 · 나' : (x.club ? '가계부 · 모임' : '가계부 · 가족'),
         line: x.line || '', href: '/ledger/?sp=' + encodeURIComponent(x.id) }); }); } catch (eS) {}
+    /* 가족을 만든 사람이 넣어 둔 반려동물 가운데 이 기기에 아직 기록이 없는 것: 이름 칸만(가계부 화면이 DS_FAM_GHOST 에 적음 — 누르면 반려동물 화면이 열려 함께 쓰는 기록을 받음) */
+    try { var GH = window.DS_FAM_GHOST || {}; Object.keys(GH).forEach(function (k) { if (L.some(function (m) { return m.key === k; })) return; L.push({ key: k, svc: 'pet', name: GH[k], pic: '', kind: '반려동물', line: '', href: '/pet/?pet=' + encodeURIComponent(k.slice(4)), ghost: true }); }); } catch (eG) {}
     if (!L.some(function (m) { return m.svc === 'ledger'; })) L.push({ key: 'ledger:me', svc: 'ledger', name: '나', pic: '', kind: '가계부 · 나', line: '', href: '/ledger/?sp=me' });   /* 이 기기에서 가계부를 아직 안 열었어도 「나」는 늘 */
     return L;
   }

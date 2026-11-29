@@ -215,10 +215,37 @@
     var row = (X.spsh || []).filter(function (r) { return r.kind === 'who' && r.profile_id === pid && r.owner_id === prof.user_id; })[0];
     var L = row && row.data && Array.isArray(row.data.list) ? row.data.list : null; if (!L) return null;
     var M = []; try { M = window.DS_FAMILY && DS_FAMILY.members ? DS_FAMILY.members().filter(function (m) { return m.svc === 'pet'; }) : []; } catch (e) { M = []; }
-    var out = []; L.forEach(function (x) { if (!x || !x.k) return; var hit = M.filter(function (m) { return m.key === x.k; })[0] || M.filter(function (m) { return x.n && String(m.name).trim() === String(x.n).trim(); })[0]; if (hit && out.indexOf(hit.key) < 0) out.push(hit.key); });
+    /* 이 기기에 아직 그 프로필의 기록이 없어도(새로 로그인한 기기 · 반려동물 화면을 안 연 기기) 이름 칸은 만든 사람 화면과 같게 보임(2026-11-29 대표 「화면 같아야 하는 거 아니야」):
+       이름만 있는 칸(DS_FAM_GHOST)으로 두고, 반려동물 화면을 보이지 않는 틀로 한 번 열어 함께 쓰는 기록을 받아 오면 사진 · 오늘 숫자가 채워짐(famPetPull) */
+    var out = [], G = window.DS_FAM_GHOST = window.DS_FAM_GHOST || {}, miss = 0;
+    L.forEach(function (x) { if (!x || !x.k) return; var hit = M.filter(function (m) { return m.key === x.k && !m.ghost; })[0] || M.filter(function (m) { return !m.ghost && x.n && String(m.name).trim() === String(x.n).trim(); })[0];
+      if (hit) { delete G[x.k]; if (out.indexOf(hit.key) < 0) out.push(hit.key); return; }
+      if (/^pet:[\w-]{1,40}$/.test(x.k)) miss++; });
+    /* 받아 오는 동안에만 「불러오는 중」 칸(이름은 적지 않음 — 만든 사람이 이 구성원에게 가려 둔 아이일 수 있음). 받아 온 뒤에도 없는 프로필은 칸을 두지 않음 */
+    if (miss) famPetPull();
+    Object.keys(G).forEach(function (k) { delete G[k]; });
+    if (miss && FPP === 1) L.forEach(function (x) { if (!x || !/^pet:[\w-]{1,40}$/.test(x.k || '') || out.indexOf(x.k) >= 0) return; if (M.some(function (m) { return !m.ghost && m.key === x.k; })) return; G[x.k] = '불러오는 중'; out.push(x.k); });
     return out;
   }
-  function famWho(id) { var m = X.famwho || {}; return Array.isArray(m[id]) ? m[id] : famWhoShared(id); }
+  /* 만든 사람이 함께 올려 둔 것: 만든 사람의 표시 이름 · 그 가족에 넣어 둔 사람 이름(구성원 화면도 같은 사람들이 보이게) */
+  function famWhoRow(pid) { var prof = pid ? X.profiles.filter(function (p) { return p.id === pid; })[0] : null; if (!FAMWHOSH || !prof || prof.user_id === UID) return null;
+    var row = (X.spsh || []).filter(function (r) { return r.kind === 'who' && r.profile_id === pid && r.owner_id === prof.user_id; })[0]; return row && row.data ? row.data : null; }
+  var FPP = 0;
+  function famPetPull() {
+    try {
+      if (FPP) return;
+      if (window.top !== window.self || navigator.onLine === false || (navigator.webdriver && !window.DS_FPP_TEST) || sessionStorage.getItem('ds.fpp') === '1') { FPP = 2; return; }
+      FPP = 1; sessionStorage.setItem('ds.fpp', '1');
+      var f = document.createElement('iframe'); f.src = '/pet/?gsbg=1'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1; f.title = '';
+      f.style.cssText = 'position:fixed;left:-9999px;top:0;width:390px;height:700px;border:0;visibility:hidden;pointer-events:none';
+      var gone = false, end = function () { if (gone) return; gone = true; FPP = 2; try { f.remove(); } catch (e) {} try { render(); } catch (e2) {} };
+      f.onload = function () { setTimeout(end, 9000); }; setTimeout(end, 25000);
+      setTimeout(function () { try { document.body.appendChild(f); } catch (e) {} }, 1500);
+    } catch (e) {}
+  }
+  window.addEventListener('storage', function (e) { try { if (e && e.key === 'ds.cross.v1' && window.DS_FAM_GHOST && Object.keys(window.DS_FAM_GHOST).length) { clearTimeout(famPetPull.t); famPetPull.t = setTimeout(function () { try { render(); } catch (x) {} }, 600); } } catch (x2) {} });
+  /* 내가 고른 적이 있어도 비어 있으면(초대받은 가족을 열어만 본 경우) 만든 사람이 넣어 둔 프로필을 따름 — 구성원 화면이 비어 보이지 않게(2026-11-29) */
+  function famWho(id) { var m = X.famwho || {}, own = Array.isArray(m[id]) ? m[id] : null; if (own && own.length) return own; var sh = famWhoShared(id); return sh && sh.length ? sh : (own || sh); }
   /* 만든 사람 쪽: 고르기를 저장했거나, 예전에 고른 것이 아직 안 올라가 있으면 한 줄 올림(이름 · 번호만) */
   async function famWhoPush(id) {
     try {
@@ -227,9 +254,11 @@
       var M = window.DS_FAMILY && DS_FAMILY.members ? DS_FAMILY.members() : [], list = [];
       keys.forEach(function (k) { if (!/^pet:/.test(k)) return; var m = M.filter(function (x) { return x.key === k; })[0]; list.push({ k: k, n: m ? String(m.name || '').slice(0, 30) : '' }); });
       list = list.slice(0, 20);
+      var ppl = (sp.members || []).filter(function (m) { return m && m.name; }).slice(0, 12).map(function (m) { return { id: String(m.id || ''), n: String(m.name).slice(0, 20) }; });
+      var data = { list: list, me: String((ME && ME.name) || '').slice(0, 20), ppl: ppl };
       var cur = (X.spsh || []).filter(function (r) { return r.kind === 'who' && r.profile_id === pid && r.owner_id === UID; })[0];
-      if (cur && JSON.stringify((cur.data || {}).list || []) === JSON.stringify(list)) return;
-      var r = await sb.from('ds_space_share').upsert({ profile_id: pid, owner_id: UID, kind: 'who', ref_id: 'famwho', data: { list: list }, updated_at: new Date().toISOString() }, { onConflict: 'profile_id,owner_id,kind,ref_id' }).select().single();
+      if (cur && JSON.stringify({ list: (cur.data || {}).list || [], me: (cur.data || {}).me || '', ppl: (cur.data || {}).ppl || [] }) === JSON.stringify(data)) return;
+      var r = await sb.from('ds_space_share').upsert({ profile_id: pid, owner_id: UID, kind: 'who', ref_id: 'famwho', data: data, updated_at: new Date().toISOString() }, { onConflict: 'profile_id,owner_id,kind,ref_id' }).select().single();
       if (!r.error && r.data) { X.spsh = (X.spsh || []).filter(function (x) { return x.id !== r.data.id; }); X.spsh.push(r.data); }
     } catch (e) {}
   }
@@ -642,8 +671,10 @@
     (sp.members || []).forEach(function (m) { add(m.id, m.name); });
     var pid = ledOf(sp), prof = pid ? X.profiles.filter(function (p) { return p.id === pid; })[0] : null;
     if (prof && sp.kind === 'fam') {
-      if (prof.user_id && prof.user_id !== UID) add(prof.user_id, em[prof.user_id] ? nameOfEmail(em[prof.user_id]) : '만든 분');
+      var WR = null; try { WR = famWhoRow(pid); } catch (eWR) {}   /* 만든 사람이 올려 둔 표시 이름 · 그 가족에 넣어 둔 사람 — 구성원 화면도 같은 사람들이 보이게(2026-11-29) */
+      if (prof.user_id && prof.user_id !== UID) add(prof.user_id, (WR && WR.me) || (em[prof.user_id] ? nameOfEmail(em[prof.user_id]) : '만든 분'));
       ((X.famppl || {})[pid] || []).forEach(function (m) { add(m.id, m.name || '구성원'); });
+      if (WR && Array.isArray(WR.ppl)) WR.ppl.forEach(function (m) { if (m && m.n) add(/^[0-9a-f-]{36}$/i.test(m.id || '') ? m.id : '', m.n); });
     }
     return out.slice(0, 12);
   }

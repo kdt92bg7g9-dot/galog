@@ -747,6 +747,9 @@ def famwhosh(pg):
     pg.evaluate("() => { var b = document.querySelector('[data-sp=fam]'); b && b.click(); }"); pg.wait_for_timeout(2200)
     r = pg.evaluate("() => { var L = ((JSON.parse(localStorage.getItem('ds.salim.sp') || 'null') || {}).list || []).filter(function (x) { return x.kind === 'fam'; }); var M = window.DS_FAMILY && DS_FAMILY.members ? DS_FAMILY.members().filter(function (m) { return m.svc === 'pet'; }).map(function (m) { return m.key + '=' + m.name; }) : []; return { who: L.map(function (x) { return x.who || null; }), pets: M } }")
     ok(S, '참여한 쪽: 만든 사람이 고른 목록에서 내 기기에 있는 아이만(이름으로 맞춤)', len(r['who']) >= 1 and isinstance(r['who'][0], list) and len(r['who'][0]) == 1 and any(p.startswith(r['who'][0][0] + '=') and '콩이' in p for p in r['pets']), str(r)[:300])
+    t = pg.evaluate("() => document.body.innerText")
+    ok(S, '참여한 쪽: 만든 사람의 표시 이름 · 그 가족에 넣어 둔 사람도 같은 칸에 보임', '(예시) 만든이' in t and '(예시) 할머니' in t, t[:200].replace('\n', ' '))
+    ok(S, '받아 오지 못한 아이는 이름을 보이지 않음', '없는 아이' not in t)
     pg.evaluate("() => { localStorage.removeItem('qa.famled'); localStorage.removeItem('qa.famwhosh'); }")
 
 

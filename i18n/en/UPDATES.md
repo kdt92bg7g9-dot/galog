@@ -1,3 +1,7 @@
+## v3.54.80 — The same family screen for members (2026-11-29)
+
+- Members of a family now see the same pet profiles and people as the person who created it. On a newly signed-in device, shared pet records are fetched and shown.
+
 ## v3.54.79 — Asking whether the walk is finished (2026-11-29)
 
 - On walks with location allowed, staying in one spot for about a minute brings up "Have you finished the walk?". Tap "Keep going" to continue; the walk never ends by itself.
