@@ -749,7 +749,8 @@ def famlink(pg):
         ok(S, '꺼 둔 동안(sql/1268 실행 전)에는 「구성원 초대하기」가 보이지 않음', pg.evaluate("() => !document.querySelector('[data-faminvite]')"))
         return
     ok(S, '가족 수정 창에 「구성원 초대하기」', has)
-    pg.evaluate("() => document.querySelector('#sheet [data-faminvite]').click()"); pg.wait_for_timeout(1800)
+    pg.evaluate("() => document.querySelector('#sheet [data-faminvite]').click()"); pg.wait_for_timeout(900)
+    pg.evaluate("() => { var b = document.querySelector('[data-fammk]'); b && b.click(); }"); pg.wait_for_timeout(1800)   # 2026-11-29: 먼저 함께 쓸 것을 고르는 창
     r = pg.evaluate("() => { var i = document.getElementById('famLinkBox'); return { url: i ? i.textContent : '', args: (window.__fjl || [])[0] || null, share: !!document.querySelector('[data-famshare]'), copy: !!document.querySelector('[data-famcopy]'), x: !!document.querySelector('#sheet [data-x], #sheet .x, #sheet [aria-label=\"닫기\"]') }; }")
     ok(S, '링크 창: /login.html?fam=… · 보내기 · 복사 · 닫기', '/login.html?fam=qa' in r['url'] and r['share'] and r['copy'] and r['x'], str(r))
     ok(S, '함께 기록 권한으로 만듦 · 이 가족 가계부 번호로', bool(r['args']) and r['args'].get('p_perms', {}).get('entry') == 'edit' and bool(r['args'].get('p_profile')), str(r['args']))

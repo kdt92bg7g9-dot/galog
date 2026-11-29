@@ -1,3 +1,8 @@
+## v3.54.62 — Choose what to share when you invite (2026-11-29)
+
+- When you invite family members you can now choose to share pet records along with the ledger. If you do, they appear as soon as the person joins.
+- People who already joined can tap a new invite link to connect pet records too.
+
 ## v3.54.61 — Renamed families now show the new name to members (2026-11-29)
 
 - When you rename a family, invited people and members now see the new name too.

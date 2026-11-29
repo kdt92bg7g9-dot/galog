@@ -149,7 +149,7 @@
   var FAMINV_KEY = 'ds.faminv', FAML = null;
   /* 초대할 때 함께 쓰는 것 고르기(2026-11-29 대표 「다 같이 연결과 동시에 켜지게 · 연결할 때 연결하고자 하는 걸 물어보던지」, sql/1272): 가계부는 늘, 반려동물 기록은 고를 때.
      링크로 참여하는 순간 두 사람의 반려동물 함께 쓰기가 양쪽 모두 켜짐(끄는 곳은 내 계정 「함께 쓰기」). 영유아 기록은 건강 정보라 넣지 않음 */
-  var FAMALSO = false;   /* sql/1272 운영 실행 뒤 true */
+  var FAMALSO = true;   /* sql/1272 운영 실행함(2026-11-29) */
   try { if (localStorage.getItem('qa.famalso') === '1') FAMALSO = true; } catch (eQ2) {}   /* 자동 시험(가짜 서버)에서만 미리 켬 */
   var FAMPICK = null;
   function famInvitePick(id) {
