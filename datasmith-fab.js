@@ -50,6 +50,30 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
 (function () {
   'use strict';
   if (window.__DS_FAB__) return; window.__DS_FAB__ = true;
+  function installBarPlus(onClick) {
+    if (!document.body) return;
+    var nav = document.getElementById('ds-global-actions');
+    if (!nav) { nav = document.createElement('nav'); nav.id = 'ds-global-actions'; nav.setAttribute('aria-label', '기록'); document.body.appendChild(nav); }
+    var b = nav.querySelector('[data-ds-global-plus]');
+    if (!b) {
+      b = document.createElement('button'); b.type = 'button'; b.className = 'ds-global-plus';
+      b.setAttribute('data-ds-global-plus', '1'); b.setAttribute('aria-label', '기록하기'); b.title = '기록하기';
+      b.innerHTML = '<span aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>';
+      b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); onClick(); });
+      nav.appendChild(b);
+    }
+    if (!document.getElementById('ds-global-plus-css')) {
+      var st = document.createElement('style'); st.id = 'ds-global-plus-css';
+      st.textContent = '#ds-global-actions{position:fixed;left:0;right:0;bottom:0;z-index:80;height:calc(66px + env(safe-area-inset-bottom,0px));padding:0 max(8px,env(safe-area-inset-left,0px)) env(safe-area-inset-bottom,0px);box-sizing:border-box;display:flex;align-items:stretch;justify-content:center;background:var(--u-surf,#FBF8F2);border-top:1px solid var(--u-hair,rgba(31,27,22,.12))}'
+        + '#ds-global-actions .ds-global-plus{all:unset;box-sizing:border-box;position:relative;flex:0 0 76px;min-width:76px;cursor:pointer}'
+        + '#ds-global-actions .ds-global-plus>span{position:absolute;left:50%;top:-22px;transform:translateX(-50%);width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--u-acc,#A8432F);color:#FBF8F2;box-shadow:0 8px 20px -8px rgba(31,27,22,.45)}'
+        + '#ds-global-actions .ds-global-plus:focus-visible{outline:2px solid var(--u-ink);outline-offset:-4px;border-radius:50%}'
+        + '#ds-global-plus-toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147482990;padding:10px 16px;border-radius:12px;background:var(--u-ink,#1A1A1D);color:var(--u-surf,#fff);font-size:13px;opacity:0;pointer-events:none;transition:opacity .15s}'
+        + '#ds-global-plus-toast.on{opacity:1}';
+      document.head.appendChild(st);
+    }
+  }
+
   /* v3.14.6: 「입력」 화면으로 들어가는 길은 ＋ 하나만. Asset 은 자체 ＋ 단추가 작은 메뉴(개별·일괄 등록)를 열었는데, 그 대신 「입력」 화면으로 바로 보냅니다. */
   if (/^\/asset(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''))) {
     document.addEventListener('click', function (e) {
@@ -64,6 +88,25 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
       function (v) { location.href = '/asset/' + v; },
       function () { return /^\/asset\/?(index\.html)?$/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')); },
       function () { return document.getElementById('ds-tabs'); });
+    var assetQueryDone = false;
+    function assetInput() {
+      var bs = document.querySelectorAll('#ds-tabs button'), tb = null;
+      for (var i = 0; i < bs.length; i++) { var lb = (bs[i].getAttribute('aria-label') || bs[i].title || bs[i].textContent || '').trim(); if (lb === '입력') { tb = bs[i]; break; } }
+      return tb;
+    }
+    function assetPlus() {
+      installBarPlus(function () {
+        var tb = assetInput();
+        if (tb) tb.click();
+        else { var n = document.getElementById('ds-global-plus-toast'); if (!n) { n = document.createElement('div'); n.id = 'ds-global-plus-toast'; n.setAttribute('role','status'); document.body.appendChild(n); } n.textContent = '입력 화면을 불러오는 중입니다. 잠시 뒤 다시 눌러 주시길 바랍니다.'; n.classList.add('on'); setTimeout(function(){n.classList.remove('on');},2400); }
+      });
+      if (!assetQueryDone && /(?:^|[?&])gsplus=1(?:&|$)/.test(location.search)) {
+        var tb = assetInput();
+        if (tb) { assetQueryDone = true; try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} tb.click(); }
+      }
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', assetPlus); else assetPlus();
+    try { new MutationObserver(assetPlus).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
     return;
   }
   var m = /^\/(pet|cv|workout|business|envelope|project)(\/|$)/.exec(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')); if (!m) return;
@@ -369,8 +412,31 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
     for (var i = 0; i < l.length; i++) { var r = l[i].getBoundingClientRect(), cs = getComputedStyle(l[i]); if (r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity !== 0) return true; }
     return false;
   }
-  function sync() { try { mount(); var ok = CFG.ready() && !blocking(); box.classList.toggle('on', !!ok); if (!ok) setOpen(false); } catch (e) {} }
+  function sync() {
+    try {
+      mount();
+      installBarPlus(function () {
+        if (!CFG.ready()) { var n = document.getElementById('ds-global-plus-toast'); if (!n) { n = document.createElement('div'); n.id = 'ds-global-plus-toast'; n.setAttribute('role','status'); document.body.appendChild(n); } n.textContent = '기록 화면을 불러오는 중입니다. 잠시 뒤 다시 눌러 주시길 바랍니다.'; n.classList.add('on'); setTimeout(function(){n.classList.remove('on');},2400); return; }
+        var fb = box.querySelector('.fb'); if (fb) fb.click();
+      });
+      var ok = CFG.ready() && !blocking(); box.classList.toggle('on', !!ok); if (!ok) setOpen(false);
+    } catch (e) {}
+  }
   var t = 0; function queue() { if (!t) t = setTimeout(function () { t = 0; sync(); }, 150); }
-  function start() { sync(); try { new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-selected', 'class', 'hidden'] }); } catch (e) {} setInterval(sync, 2000); }
+  function start() {
+    sync();
+    try { new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-selected', 'class', 'hidden'] }); } catch (e) {}
+    setInterval(sync, 2000);
+    if (SVC !== 'pet' && /(?:^|[?&])gsplus=1(?:&|$)/.test(location.search)) {
+      var qn = 0;
+      (function openRequestedPlus() {
+        if (CFG.ready() && !blocking()) {
+          try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+          var fb = box.querySelector('.fb'); if (fb) fb.click(); return;
+        }
+        if (++qn < 100) setTimeout(openRequestedPlus, 150);
+      })();
+    }
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
