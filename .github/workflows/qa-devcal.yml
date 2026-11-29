@@ -4,6 +4,9 @@ on:
     branches: [main]
     paths:
       - 'datasmith-devcal.js'
+      - 'datasmith-chain.js'
+      - 'scripts/check-vocab.js'
+      - 'docs/VOCABULARY.md'
       - 'ledger/index.html'
       - 'scripts/qa-crud/run.py'
       - '.github/workflows/qa-devcal.yml'
@@ -23,6 +26,8 @@ jobs:
         id: chrome
       - name: Install Playwright
         run: python -m pip install --disable-pip-version-check playwright
+      - name: Check UI vocabulary
+        run: node scripts/check-vocab.js
       - name: Check Python syntax
         run: python -m py_compile scripts/qa-crud/run.py
       - name: Run device calendar fallback QA
