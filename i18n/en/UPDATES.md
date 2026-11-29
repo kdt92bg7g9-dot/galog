@@ -1,3 +1,7 @@
+## v3.54.78 — Android app Google sign-in fix (2026-11-29)
+
+- Fixed an issue in the Android app where Google sign-in stayed on "Connecting" and did not finish.
+
 ## v3.54.77 — More reliable screen navigation (2026-11-29)
 
 - Removed an extra step when moving between screens, so pages open faster and more reliably.

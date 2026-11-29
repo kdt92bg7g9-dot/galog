@@ -1,3 +1,7 @@
+## v3.54.78 (2026-11-29, 대표 「구글로 연결하고 있습니다 뜨고 로그인이 안 됨」 — 안드로이드 앱)
+- 원인(코드로 본 추정 — 기기 확인 못 함): 안드로이드 앱은 https://galog.kr 주소를 앱이 직접 받게 되어 있어(AndroidManifest autoVerify), 구글 로그인 뒤 돌아오는 https://galog.kr/app-auth.html#… 이 브라우저 화면이 아니라 앱으로 바로 들어옴. login.html 은 galog://auth 로 온 결과만 받아서 로그인이 끝나지 않고 「연결하고 있습니다」에 머묾.
+- login.html appNativeAuth: galog://auth 와 https://galog.kr/(kr/)app-auth.html 둘 다 받고, 결과를 # 뒤 · ? 뒤 어디에 실어도 읽음. app-auth.html: 안드로이드에서는 앱을 지정해 여는 주소(intent://auth?…#Intent;scheme=galog;package=kr.galog.app;end)로 넘김(크롬이 저절로 가는 galog:// 이동을 막는 경우 대비). 앱을 다시 만들지 않아도 적용.
+
 ## v3.54.77 (2026-11-29, 대표 「없는 주소가 남아 있으면 안 되는 거 아니야 — 검수만 잘했어도」)
 - scripts/build-locales.js NAV_RE: 화면을 옮기는 문장(location.href = · location.replace( · location.assign( · window.open()의 주소에 /kr 을 붙여 실제 있는 주소로 바로 감(예전: 없는 주소 → 404 화면이 다시 보냄). location.origin + 주소(로그인 돌아오는 주소 — 서버 허용 목록과 같아야 함)는 그대로 두고 길잡이 화면이 받음.
 - scripts/rename-services.js ⑥ 검수: 배포 묶음에 적힌 「옮겨 갈 주소」(753곳)가 모두 실제 파일로 있는지 보고, 하나라도 없으면 배포를 멈춤. /en/ 길잡이 추가(70장). 결과: 없는 주소 0가지.

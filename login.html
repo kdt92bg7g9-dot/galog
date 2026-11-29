@@ -603,9 +603,12 @@ function appNative(){try{return /GalogApp\//.test(navigator.userAgent||'')&&!!(w
 (function appNativeAuth(){
   if(!appNative())return;
   try{window.Capacitor.Plugins.App.addListener('appUrlOpen',async function(ev){
-    var u=(ev&&ev.url)||'';if(u.indexOf('galog://auth')!==0)return;
+    var u=(ev&&ev.url)||'';
+    /* 안드로이드: galog.kr 주소는 앱이 직접 받아 열기 때문에(앱 링크), 로그인 결과가 galog://auth 가 아니라 https://galog.kr/…/app-auth.html#… 로 돌아올 수 있음 — 둘 다 받음(2026-11-29) */
+    if(u.indexOf('galog://auth')!==0&&!/^https:\/\/galog\.kr\/(?:kr\/)?app-auth\.html/.test(u))return;
     try{await window.Capacitor.Plugins.Browser.close()}catch(e){}
-    var q=new URLSearchParams((u.split('#')[1]||'').replace(/^\?/,'')),at=q.get('access_token'),rt=q.get('refresh_token');
+    var frag=u.indexOf('#')>=0?u.slice(u.indexOf('#')+1):(u.indexOf('?')>=0?u.slice(u.indexOf('?')+1):'');
+    var q=new URLSearchParams(frag.replace(/^\?/,'')),at=q.get('access_token'),rt=q.get('refresh_token');
     if(!at||!rt){say(q.get('error_description')||'로그인을 마치지 못했습니다. 다시 해 주시길 바랍니다.',false);return}
     var rs=await sb.auth.setSession({access_token:at,refresh_token:rt});
     if(rs&&rs.error){say('로그인을 마치지 못했습니다 — '+(rs.error.message||''),false);return}
