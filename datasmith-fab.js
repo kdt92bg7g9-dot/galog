@@ -109,7 +109,7 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
     try { new MutationObserver(assetPlus).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
     return;
   }
-  var m = /^\/(pet|cv|workout|business|envelope|project)(\/|$)/.exec(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')); if (!m) return;
+  var m = /^\/(pet|cv|workout|business|envelope|project|year|diary|family|workshop|community)(\/|$)/.exec(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')); if (!m) return;
   var SVC = m[1];
   function q(s) { return document.querySelector(s); }
   function tabBtn(label) { var bs = document.querySelectorAll('.tabs button'); for (var i = 0; i < bs.length; i++) if ((bs[i].textContent || '').trim() === label) return bs[i]; return null; }
@@ -135,6 +135,24 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
       items: [['보낸 경조사비 기록', 'recout', '내가 낸 축의·조의금'], ['받은 경조사비 기록', 'recin', '내가 받은 축의·조의금'], ['사람 기록', 'abadd', '주소록에 한 사람'], ['여러 건 한꺼번에', 'imp', '파일로 한 번에']],
       go: function (v) { if (v === 'imp') act('tab', { v: 'imp' }); else if (v === 'abadd') { act('tab', { v: 'ab' }); setTimeout(function () { act('abadd'); }, 200); } else act(v); } }
   }[SVC];
+  if (!CFG) CFG = {
+    label: '기록 추가',
+    ready: function () { return !!(document.body && (q('#app') || q('#view') || q('#root') || q('main')) && !document.body.classList.contains('locked')); },
+    go: function () {
+      var cand = [].slice.call(document.querySelectorAll('#fab, [data-act="quick-menu"], [data-q="more"], [data-action="quick-add"], [data-act="add"]'));
+      var b = cand.filter(function (x) { return !x.closest('#ds-fab') && !x.disabled; })[0];
+      if (b) { b.click(); return; }
+      var tabs = [].slice.call(document.querySelectorAll('#ds-tabs button, #tabs button, .tabs button, [role=tab]'));
+      var input = tabs.filter(function (x) { var t = (x.getAttribute('data-tab') || x.getAttribute('data-v') || x.textContent || '').trim(); return /^(input|new|add|입력|새 기록|기록 추가)$/i.test(t); })[0];
+      if (input) { input.click(); return; }
+      var add = [].slice.call(document.querySelectorAll('button,a')).filter(function (x) { var t = (x.textContent || '').replace(/\s+/g, ' ').trim(); return !x.closest('#ds-fab') && /기록 추가|새 기록|추가하기/.test(t) && !/전체 기능/.test(t); })[0];
+      if (add) { add.click(); return; }
+      var n = document.getElementById('ds-global-plus-toast');
+      if (!n) { n = document.createElement('div'); n.id = 'ds-global-plus-toast'; n.setAttribute('role', 'status'); document.body.appendChild(n); }
+      n.textContent = '이 화면에서 바로 열 수 있는 기록 입력 창을 찾지 못했습니다.';
+      n.classList.add('on'); setTimeout(function () { n.classList.remove('on'); }, 2600);
+    }
+  };
 
   /* 홈 「한 줄로 바로 적기」에서 넘어온 내용(2026-11-15 대표 지시): 이 기기에 2분 동안만 남긴 한 줄을 읽어
      그 서비스의 입력 화면을 열고, 칸을 알아볼 수 있는 서비스(경조사·매출)는 금액·메모를 미리 채웁니다. 저장은 이용자가 누릅니다. */
