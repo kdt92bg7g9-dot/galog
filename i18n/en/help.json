@@ -1622,5 +1622,19 @@
  "가계부 대시보드의 + 단추에서 「댓글 남기기」를 누르거나 한 줄 기록에 「댓글」이라고 적습니다.": "On the ledger dashboard, tap + and choose \"Leave a comment\", or type \"comment\" in quick entry.",
  "테두리가 보이는 칸 가운데 남길 곳을 누릅니다.": "Tap one of the outlined cards.",
  "짧게 입력하고 보냅니다. 남긴 칸 모서리에 댓글 수가 보입니다.": "Type a short note and send. The card corner shows the comment count.",
- "가족 공간 가계부에서는 그 공간 구성원이, 그 밖에는 내 가계부를 함께 보는 사람이 함께 봅니다.": "In a family ledger, members of that space see it; otherwise, people who share your ledger do."
+ "가족 공간 가계부에서는 그 공간 구성원이, 그 밖에는 내 가계부를 함께 보는 사람이 함께 봅니다.": "In a family ledger, members of that space see it; otherwise, people who share your ledger do.",
+ "「점심 9,000」처럼 한 줄만 입력하면 알맞은 곳(지출 · 수입 · 일정 등)의 기록 창을 채워 엽니다.": "Type one line like \"Lunch 9\" and the right entry form (expense, income, event) opens pre-filled.",
+ "돈을 쓴 내용을 금액 · 날짜 · 분류 · 메모 칸을 채워 남깁니다.": "Record what you spent with amount, date, category, and memo.",
+ "월급처럼 매달 들어오는 돈을 한 번만 등록하면, 받는 날이 지난 달마다 수입으로 셉니다. 예산 · 남은 돈 계산이 정확해집니다.": "Register recurring income such as salary once, and it counts as income each month after payday. Budget and remaining-money figures become accurate.",
+ "이 기기에서 삭제한 가계부 · 고정비 · 주고받은 돈 · 공간 가계부 · 캘린더 기록을 30일 동안 보관해, 실수로 지운 기록을 되살립니다.": "Ledger, fixed-cost, money given and received, shared-ledger, and calendar records deleted on this device are kept for 30 days so you can restore them.",
+ "가족 공간 가계부와 내 가계부(「나」)에 같은 날 · 같은 금액 지출이 따로 있으면 알려 드립니다. 같은 지출이 두 번 셈되지 않게 합니다.": "If the family ledger and your own ledger each hold an expense with the same date and amount, we let you know so it is not counted twice.",
+ "나 · 가족 공간 가운데 잘못 넣은 기록을 맞는 공간으로 옮깁니다. 원래 줄은 휴지통에 보관됩니다.": "Move a record entered in the wrong space (personal or family) to the right one. The original stays in the trash.",
+ "내 가계부의 지출 하나를 가족 공간에도 보이게 합니다. 내 가계부에서 고치면 그 공간에서도 함께 바뀝니다.": "Show one expense from your ledger in a family space too. Edits in your ledger carry over.",
+ "이번 달 지출을 분류 · 사람별로 걸러 보고, 메모 검색 · 금액 큰 순 정렬을 합니다.": "Filter this month's spending by category or person, search memos, and sort by amount.",
+ "내 가계부 기록을 살펴, 평소보다 많아진 분류 · 곧 나갈 고정비 · 함께 나타난 것(요일 · 월급 뒤 · 메모 낱말)을 모아 보여 드립니다. 참고용입니다.": "Reviews your ledger for categories above your usual level, fixed costs coming up, and things that appear together (weekday, after payday, memo words). For reference only.",
+ "최근 6개월의 지출 · 수입 흐름과 분류별 비중을 봅니다. 가족 공간은 그 공간 것만 봅니다.": "See six months of spending and income and the share by category. A family space shows only its own records.",
+ "누구와 얼마를 주고받았는지 남깁니다. 상대와 함께 보기도 됩니다.": "Record who you exchanged money with and how much. You can also share the view with the other person.",
+ "카드 내역 · 엑셀 · 사진을 AI로 정리해 지출 · 수입 · 주고받은 돈을 한 번에 넣습니다.": "Organize card statements, spreadsheets, or photos with an AI tool and add expenses, income, and money exchanged in one go.",
+ "나 · 가족 공간을 최대 5개까지 만들고 이름 · 순서를 정합니다. 공간마다 가계부가 따로 모입니다.": "Create up to five personal and family spaces and set their names and order. Each space keeps its own ledger.",
+ "맨 위 줄에서 전체 · 나 · 가족을 고르면 그 공간의 기록만 봅니다. 「전체」는 공간을 한눈에 모아 봅니다.": "Pick All, Me, or Family in the top row to see only that space. All shows every space together."
 }

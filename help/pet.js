@@ -216,4 +216,8 @@
     backup: { 0: { s: ACC }, 1: { none: 1 }, 2: { none: 1 } }
   };
   Object.keys(T).forEach(function (k) { var n = D.nodes[k]; if (!n) return; n.tour = n.tour || []; Object.keys(T[k]).forEach(function (i) { n.tour[+i] = T[k][i]; }); });
+  /* 기능마다 「어느 길로 드러나는가」(datasmith-surface.js · scripts/check-surface.js — 2026-11-29 대표 「단 하나라도 놀게 하면 안 돼」): 묶음|길.
+     길: always 늘 보임 · due 때가 되면 위로 · sig 흐름이 달라지면 위로 · after 다른 기록을 저장한 뒤 이어서 · stale:<일> 그만큼 안 열면 권함 · find 전체 기능 보기 · 한동안 안 열면 권함 · closed 닫은 기능.
+     새 기능을 만들면 여기에 한 줄을 더한다(없으면 배포가 멈춤) */
+  D.way = {"qa":"daily|always", "quick":"set|always", "today":"daily|always", "petSwitch":"set|always", "walk":"daily|always", "outing":"daily|find", "walkAdd":"daily|find", "walkSigns":"daily|sig", "food":"daily|always", "foodLog":"manage|after", "advice":"manage|sig", "export":"set|stale:30", "foodCal":"stat|stale:30", "poop":"daily|always", "pee":"daily|always", "utest":"health|stale:30", "excreta":"daily|always", "todo":"plan|due", "recent":"manage|after", "meds":"health|due", "groom":"health|stale:14", "train":"daily|stale:14", "health":"health|due", "vax":"health|due", "weight":"health|stale:30", "visits":"health|due", "visitsBulk":"health|after", "chain":"share|after", "ledgerLink":"health|due", "water":"daily|always", "behavior":"daily|find", "seize":"health|sig", "report":"stat|sig", "flow":"stat|sig", "insight":"stat|sig", "scan":"stat|sig", "allergy":"set|after", "checkup":"health|stale:365", "allergyver":"health|stale:365", "conds":"health|find", "profile":"set|after", "bulk":"manage|find", "share":"share|after", "shareSet":"share|after", "backup":"set|stale:30"};
 })();

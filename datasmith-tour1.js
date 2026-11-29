@@ -235,7 +235,8 @@
     var N = rtNodes() || {}, C = window.DS_HELP_CTX, out = [], used = [];
     var vis = function (el) { if (!el || el.offsetParent === null) return false; if (el.closest('#sheetWrap, #ds-acsh, .sheet, .modal, [hidden], #ds-rt, header, #tabs, #ds-tabs, .gr-bar, nav')) return false; var r = el.getBoundingClientRect(); return r.width >= 24 && r.height >= 16; };
     Object.keys(N).forEach(function (k) {
-      var n = N[k]; if (!n || !n.t || !n.d || done[k]) return;
+      var n = N[k]; if (!n || !n.t || !n.d || done[k]) return; if ([].concat(n.need || []).indexOf('slim') >= 0) return;   /* 닫은 기능은 짚지 않음 */
+      try { var wy = window.DS_SURFACE && DS_SURFACE.wayOf(k); if (wy && wy.w === 'closed') return; } catch (eW) {}
       var el = null;
       [].concat(n.at || []).some(function (a) { if (typeof a === 'string') a = { s: a }; if (!a || !a.s) return false; try { el = [].filter.call(document.querySelectorAll(a.s), function (e) { return vis(e) && (!a.txt || (e.textContent || '').indexOf(a.txt) >= 0) && (!a.eq || (e.textContent || '').replace(/\s+/g, ' ').trim() === a.eq); })[0] || null; } catch (e1) { el = null; } return !!el; });
       if (!el) { try { var t0 = C && C.stepTarget ? C.stepTarget(n, 0, true) : null; if (vis(t0)) el = t0; } catch (e2) {} }

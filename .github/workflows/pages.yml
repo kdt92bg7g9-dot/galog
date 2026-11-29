@@ -38,6 +38,8 @@ jobs:
         run: node scripts/check-qa.js
       - name: 기능 도움말 점검 (바로가기 · 연결 · 빠진 기능)
         run: node scripts/check-help.js
+      - name: 기능이 드러나는 길 점검(놀고 있는 기능 없음)
+        run: node scripts/check-surface.js
       - name: 기록 신호 말투 점검
         run: node scripts/check-signals.js
       - name: 약관 · 처리방침 함께 고치기 점검

@@ -161,4 +161,8 @@
     export: { 1: { s: '#view [data-export]', nt: 1 }, 2: { s: 'label:has(#fImport)', nt: 1 } }
   };
   Object.keys(T).forEach(function (k) { var n = D.nodes[k]; if (!n) return; n.tour = n.tour || []; Object.keys(T[k]).forEach(function (i) { n.tour[+i] = T[k][i]; }); });
+  /* 기능마다 「어느 길로 드러나는가」(datasmith-surface.js · scripts/check-surface.js — 2026-11-29 대표 「단 하나라도 놀게 하면 안 돼」): 묶음|길.
+     길: always 늘 보임 · due 때가 되면 위로 · sig 흐름이 달라지면 위로 · after 다른 기록을 저장한 뒤 이어서 · stale:<일> 그만큼 안 열면 권함 · find 전체 기능 보기 · 한동안 안 열면 권함 · closed 닫은 기능.
+     새 기능을 만들면 여기에 한 줄을 더한다(없으면 배포가 멈춤) */
+  D.way = {"kidAdd":"set|after", "conds":"health|find", "kidEdit":"set|after", "dash":"daily|always", "qa":"daily|always", "qhow":"set|always", "quick":"set|always", "feed":"daily|always", "diaper":"daily|always", "sleep":"daily|always", "day24":"stat|after", "temp":"health|always", "med":"health|due", "clinic":"health|due", "vax":"health|due", "health":"health|after", "checkup":"health|due", "grow":"health|stale:30", "growStd":"stat|after", "growList":"health|after", "diary":"manage|stale:14", "mom":"health|after", "album":"manage|stale:14", "book":"manage|stale:14", "photoBulk":"manage|after", "bulk":"manage|after", "log":"manage|always", "flow":"stat|sig", "week":"stat|sig", "reportBaby":"stat|stale:30", "planAfter":"plan|after", "pregDash":"daily|always", "body":"health|always", "pweight":"health|stale:30", "bodyList":"health|after", "visit":"health|due", "visitList":"health|after", "bump":"manage|stale:14", "scanPhoto":"manage|stale:14", "planBirth":"plan|after", "reportPreg":"stat|stale:30", "born":"set|after", "export":"set|stale:30", "share":"share|find"};
 })();

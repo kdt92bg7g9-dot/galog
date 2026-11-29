@@ -244,6 +244,8 @@
   function planItems(id) { return X.items.filter(function (i) { return i.proj_id === id; }); }
   function planSpent(id) { return planItems(id).reduce(function (s, i) { return s + ((i.type === 'cost' && i.paid) || (i.type === 'task' && /^(book|biz):/.test(i.note || '')) ? +i.amount || 0 : 0); }, 0); }   /* 할 일도 「내 지출에도 기록하기」로 가계부에 남긴 것은 지출로 셉니다(2026-11-20) */
   function plansOf(sp) { return X.proj.filter(function (p) { return p.status === 'on' && (sp === 'all' || (sp === S.sp && S.spid ? planSpaceId(p) === S.spid : planSpace(p) === sp)); }); }
+  /* 대시보드 맨 위 「오늘 챙길 일」 카드(datasmith-surface.js)가 읽음 — 오늘의 고정비 · 할 일 · 일정 제목만(금액 없음) */
+  window.DS_LEDGER_DUE = function () { try { return events().filter(function (e) { return e.d === TODAY && (e.k === '고정비' || e.k === '할 일' || e.k === '일정'); }).slice(0, 5).map(function (e) { return { t: e.t, sub: e.k + (e.when ? ' · ' + e.when : ''), attrs: 'data-calday="' + TODAY + '"' }; }); } catch (eD) { return []; } };
   function envSpace() { return hasFam() ? 'fam' : 'me'; }
 
   /* 캘린더 · 다가오는 일에 쓰는 일정(실제 기록에서 만듦) */

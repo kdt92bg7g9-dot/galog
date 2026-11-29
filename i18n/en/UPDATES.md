@@ -1,3 +1,9 @@
+## v3.54.91 — The features you need come to you (2026-11-29)
+
+- On the ledger, pet, and baby dashboards, a card appears on top when something is due today or there is something new to review.
+- Once a day, one feature you have not opened in a while is quietly suggested. Tap Later and it will not be suggested again for a while.
+- All features at the bottom of the dashboard lists every feature by group, with search by name, and opens it right away.
+
 ## v3.54.90 — Clearer message when adding to your phone calendar fails (2026-11-29)
 
 - When Add to phone calendar does not work, the message now tells you whether it stopped at calendar access, creating the calendar or adding the events.

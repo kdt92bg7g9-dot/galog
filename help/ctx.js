@@ -538,17 +538,17 @@
     });
     return p;
   }
-  function run(fid) {
+  function run(fid, plain) {   /* plain: 「전체 기능 보기」 · 권함에서 바로 열 때 — 「가이드로」 돌아가기 단추를 남기지 않음 */
     var n = node(fid); if (!n || !n.go) return;
     var sv = split(fid)[0], m = needMsg(n, sv); if (m) { toast(m); return; }
-    ss(RET, { stack: ST ? ST.stack.slice() : [fid], open: ST ? ST.open : {}, t: Date.now(), from: SVC });
+    if (!plain) ss(RET, { stack: ST ? ST.stack.slice() : [fid], open: ST ? ST.open : {}, t: Date.now(), from: SVC });
     close();
     if (sv !== SVC || n.url) {   /* 다른 화면의 기능: 그 화면을 연 뒤 이어서 실행 */
       ss(PEND, { id: fid, t: Date.now() });
       location.href = n.url || PAGE[sv];
       return;
     }
-    retChip();
+    if (!plain) retChip();
     untilReady(8000).then(function (ok) { if (!ok) { toast('화면을 불러오는 중입니다. 잠시 뒤 다시 눌러 주시길 바랍니다'); return; } return steps(n.go); });
   }
 
@@ -613,7 +613,7 @@
     retChip();
     if (!ss(RET)) setTimeout(intro, 1500);
   }
-  window.DS_HELP_CTX = { open: open, tour: tour, tourEnd: tourEnd, stepTarget: stepTarget, tourState: function () { return TR ? { k: TR.k, moving: !!TR.moving } : null; }, run: run, svc: SVC, node: node, full: full, steps: steps };
+  window.DS_HELP_CTX = { need: needMsg, open: open, tour: tour, tourEnd: tourEnd, stepTarget: stepTarget, tourState: function () { return TR ? { k: TR.k, moving: !!TR.moving } : null; }, run: run, svc: SVC, node: node, full: full, steps: steps };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
 /* 긴 설명 ?(details.dsq — datasmith-fit.css): 바깥을 누르면 닫음(2026-11-23) */
