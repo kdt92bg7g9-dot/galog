@@ -9,7 +9,7 @@
    · 로딩 중에는 늘 스켈레톤(회색 칸)만 보입니다(2026-11-28 대표 「로딩 중에 이상한 페이지 띄우지 말고 무조건 스켈레톤」). */
 (function () {
   'use strict';
-  if (window.GS) return;
+  if (window.__DS_GALOG_SHELL__) return; window.__DS_GALOG_SHELL__ = true;
   var D = document, H = D.documentElement, DAY = 864e5, P = location.pathname;
   var SVC = /\/(?:ledger|home)(?:\/|$)/.test(P) ? 'ledger' : /\/pet(?:\/|$)/.test(P) ? 'pet' : /\/baby(?:\/|$)/.test(P) ? 'baby' : /\/senior(?:\/|$)/.test(P) ? 'senior' : '';
   window.DS_MONEY_OFF = false;
