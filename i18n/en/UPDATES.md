@@ -1,3 +1,7 @@
+## v3.54.61 — Renamed families now show the new name to members (2026-11-29)
+
+- When you rename a family, invited people and members now see the new name too.
+
 ## v3.54.60 — The 1-minute tour now shows the ＋ button (2026-11-29)
 
 - The 1-minute tour now also shows how to record from the ＋ button in the middle, by typing one line or by voice.

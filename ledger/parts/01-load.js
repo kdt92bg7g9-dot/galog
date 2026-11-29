@@ -153,6 +153,8 @@
     S.busy = true; if (btn) btn.disabled = true;
     try {
       var led = sp.led; if (!led) { var mk = await famLedMake(sp); led = mk.id; X.profiles.push(mk); }
+      var pf0 = X.profiles.filter(function (q) { return q.id === led; })[0], nm0 = String(sp.name || '').trim().slice(0, 60);   /* 초대받는 분에게 보일 이름을 지금 가족 이름으로 */
+      if (pf0 && nm0 && pf0.name !== nm0) { var ru0 = await sb.from('biz_profiles').update({ name: nm0 }).eq('id', led); if (!ru0.error) pf0.name = nm0; }
       var pm = {}; ['report', 'entry', 'inv', 'fix', 'asset', 'tax', 'ar', 'goal', 'cats'].forEach(function (k) { pm[k] = 'edit'; });
       var r = await sb.rpc('biz_join_link_create', { p_profile: led, p_perms: pm }); if (r.error) throw r.error;
       S.busy = false; FAML = { id: id, led: led, name: sp.name || '가족', url: location.origin + '/login.html?fam=' + encodeURIComponent(r.data) };
@@ -244,6 +246,17 @@
     if (SLIM) (X.spaces || []).forEach(function (x) { if (x && x.kind === 'store' && !list.some(function (y) { return y.id === x.id; })) list = list.concat([x]); });
     var v = { list: list.slice(0, SPMAX + (SLIM ? 1 : 0)), updatedAt: new Date().toISOString() };
     await syncOp('prefs', 'ledger-spaces', v); X.spaces = v.list; if (msg) toast(msg);
+    famNameSync();
+  }
+  /* 가족 이름을 바꾸면 함께 쓰는 가계부 이름도 같이(2026-11-29 대표 「탄비네로 초대했는데 왜 탄이네로 가?」): 가족 이름은 내 설정(공간 목록)에, 구성원 · 초대받은 분에게 보이는 이름은
+     가계부(biz_profiles.name)에 따로 있어 이름을 바꾼 뒤에도 예전 이름이 보였음. 내가 만든 가족 가계부만, 이름이 다를 때만 맞춤(기록은 건드리지 않음) */
+  var FNS = {};
+  function famNameSync() {
+    try { (X.spaces || []).forEach(function (sp) {
+      if (!sp || sp.kind !== 'fam' || !sp.led || !sp.name) return; var nm = String(sp.name).trim().slice(0, 60); if (!nm) return;
+      var p = (X.profiles || []).filter(function (q) { return q.id === sp.led; })[0]; if (!p || p.user_id !== UID || p.name === nm || FNS[p.id] === nm) return;
+      FNS[p.id] = nm; sb.from('biz_profiles').update({ name: nm }).eq('id', p.id).then(function (r) { if (r && !r.error) p.name = nm; else delete FNS[p.id]; }, function () { delete FNS[p.id]; });
+    }); } catch (e) {}
   }
   /* 「+ 사업」은 모두에게 뺌(2026-11-27 대표 「사업 이제 없애기로 한 거 아녀?」) — 있던 사업 공간 · 기록은 그대로. 사업 공간은 새 회원에게 숨김(2026-11-27 대표 결정 「돌봄 위주 서비스」): 이미 사업 공간 · 사업장 · 사업 기록이 있는 회원에게만 「+ 사업」과 사업 줄을 보입니다. 기록 · 기능은 그대로 */
   /* 가계부 정리(2026-11-28 대표 「외화는 두고 나머지 걷어내」 — 돌봄 위주 서비스에 맞지 않는 기능): 중고 시세 · 투자 · 예금 자산 · 현재 가치(감가) · 처분 · 남은 돈 정리 · 연말정산 · 카드 혜택 · 카드 종류 · 사업 공간을 화면에서 뺌.
@@ -318,6 +331,7 @@
     names = names || Object.keys(LOADERS);
     await Promise.all(names.map(function (n) { return LOADERS[n]().then(function () { delete X.err[n]; }, function (e) { X.err[n] = (e && e.message) || '불러오지 못했습니다'; }); }));
     X.loaded = true;
+    famNameSync();
     /* 앱을 처음 열 때 머리줄 대신 스켈레톤 화면(datasmith-loader.js — 2026-11-28 로고 그림에서 바꿈)을 보이다가, 기록을 다 불러오면 걷음(2026-11-27 대표) */
     setTimeout(function () { try { if (window.DS_LOADER) DS_LOADER.hide(); } catch (e) {} }, 60);
     if (names.indexOf('book') >= 0 && !X.err.book) { obMerge(); setTimeout(obFlush, 1500); }
