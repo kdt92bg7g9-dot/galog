@@ -230,6 +230,7 @@
       + (P.pet && FAMPKH ? '<button type="button" class="lnk" data-fampx="pet" aria-expanded="' + (P.open === 'pet') + '" style="align-self:flex-end;min-height:44px;padding:0 4px">' + (P.open === 'pet' ? '종류 접기' : '종류마다 고르기 ›') + '</button>' : '')
       + (P.pet && FAMPKH && P.open === 'pet' ? box(PKG.map(function (g) { return ck('pet:' + g[0], g[1], P.kinds[g[0]] !== false); }).join('')) : '')
       + '</div>'
+      + '<span class="sub" id="famPickOnly">「' + esc(sp.name || '가족') + '」의 가계부만 함께 씁니다. 내 개인 가계부(「나」)는 초대받은 분께 보이지 않습니다.</span>'
       + '<span class="sub">참여한 뒤에도 가족 수정의 「권한」에서 바꿀 수 있습니다.</span>'
       + '<button type="button" class="btn" data-fammk="' + esc(id) + '">초대 링크 만들기</button>');
   }

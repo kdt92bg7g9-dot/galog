@@ -305,7 +305,7 @@ window.PetSoft = (function () {
       ['data-act="route" data-v="activity"', 'list', '산책 기록', '지난 산책 · 코스'],
       ['data-act="route" data-v="report"', 'chart', '건강 보고서', '흐름 그래프'],
       ['data-act="add-weight"', 'scale', '몸무게 기록', '체중'],
-      ['data-act="log-advice"', 'eye', '내 기록 점검', '조언 받기'],
+      ['data-act="log-advice"', 'eye', '내 기록 점검', '최근 7일 요약'],
       ['data-act="route" data-v="train"', 'list', '훈련 기록 목록', '훈련별 결과']
     ];
     const sorted = window.DS_QUICK ? DS_QUICK.order('care.quick.use', L) : L;   /* 가계부 · 다이어리 공통(datasmith-quick.js) */

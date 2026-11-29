@@ -1,3 +1,8 @@
+## v3.54.65 — Hiding or deleting a pet profile is easier to find (2026-11-29)
+
+- Pick a pet in the family area on Home and tap "Edit" to see "Hide from my screen" and "Delete profile" right away.
+- Removed the button in the pet feeding screen's record check that used to lead to the old community.
+
 ## v3.54.64 — Choose who sees each type of pet record (2026-11-29)
 
 - In a family member's permissions you can now turn pet records on or off by type, such as walks, feeding or vet visits. Types you turn off are not sent to that person, and no notifications go out for them.

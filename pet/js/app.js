@@ -989,7 +989,7 @@ function viewLog() {
   </div>
 
   <div style="margin-top:14px" class="row" style="gap:8px">
-    <button class="btn btn-line btn-sm" data-act="log-advice">내 기록으로 조언 받기</button>
+    <button class="btn btn-line btn-sm" data-act="log-advice">내 기록 점검</button>
     <button class="btn btn-line btn-sm" data-act="export">기록 내보내기</button>
   </div>`;
 }
@@ -2879,9 +2879,8 @@ function openAdviceReport() {
       <div class="alert a" style="margin-top:14px"><span class="ai">!</span><div>규칙으로 정리한 요약입니다. 진단은 수의사와 먼저 상담하시길 바랍니다.</div></div>
     </div>
     <div class="m-foot">
-      <button class="btn btn-line btn-sm" data-act="close-modal">닫기</button>
-      <button class="btn btn-primary btn-sm" style="flex:1" data-act="advice-to-community">이 내용으로 질문하기</button>
-    </div>`);
+      <button class="btn btn-primary btn-sm" style="flex:1" data-act="close-modal">확인</button>
+    </div>`);   /* 「이 내용으로 질문하기」(커뮤니티로 보내던 단추)는 뺌 — 커뮤니티를 닫았음(2026-11-29 대표 「연계 기능 없애야지」) */
 }
 
 function syncProfileForm() {
@@ -3175,7 +3174,7 @@ document.addEventListener('click', (e) => {
     }
 
     case 'ask-advice': askAdvice(); break;
-    case 'advice-to-community': closeModal(); S.route = 'community'; render(); askAdvice(); break;
+    case 'advice-to-community': closeModal(); break;   /* 커뮤니티 닫음 — 예전 단추가 남아 있어도 아무 데도 보내지 않음 */
     case 'publish-advice': {
       const t = $('#askTitle'), b = $('#askBody');
       const _g = guardText([t.value, b.value]); if (!_g.ok) break;
@@ -3733,6 +3732,11 @@ function startSession(acc) {
   if (q.get('route')) S.route = q.get('route');
   try { window.__petWant = q.get('pet') || ''; } catch (eW) {}
   try { const qp = q.get('pet'); if (qp && Array.isArray(S.pets) && S.pets.some(x => x && x.id === qp) && qp !== S.activePetId) { switchPet(qp); history.replaceState(null, '', location.pathname + location.hash); } } catch (e) {}   /* ?pet= : 「오늘」 · 육아 고르기 줄에서 이 아이로 바로(2026-11-27) */
+  try { const pdo = q.get('pdo'), pw = q.get('pet');   /* ?pet=번호&pdo=del|off — 홈 가족 칸 「수정」 창의 「내 화면에서 숨기기 · 프로필 삭제」(2026-11-29 대표 「삭제 버튼은 또 어딨어」). 삭제는 여기서도 두 번 확인 */
+    if ((pdo === 'del' || pdo === 'off') && pw && Array.isArray(S.pets) && S.pets.some(x => x && x.id === pw)) {
+      history.replaceState(null, '', location.pathname + location.hash);
+      setTimeout(() => { try { if (pdo === 'del' && S.activePetId !== pw) switchPet(pw); const h = document.createElement('div'); h.hidden = true; h.innerHTML = pdo === 'del' ? '<button data-act="pet-del"></button>' : '<button data-act="pet-vis" data-v="' + esc(pw) + '"></button>'; document.body.appendChild(h); h.firstChild.click(); h.remove(); } catch (eD) {} }, 1200);
+    } } catch (eP) {}
   const hasPet = !!(S.pet && String(S.pet.name || '').trim()) || (Array.isArray(S.pets) && S.pets.some(x => x && String(x.name || '').trim()));
   const hasData = hasPet || (S.logs || []).length > 0 || (S.walks || []).length > 0;
   const needOnboard = !hasPet;   /* 이름 있는 아이가 없으면 언제든 먼저 이름 · 종류를 받습니다(2026-11-20 대표 지적 — 「첫 등록 완료」 표시만 남고 빈 아이로 시작되던 것) */
