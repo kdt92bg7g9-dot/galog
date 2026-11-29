@@ -1,3 +1,7 @@
+## v3.54.75 — "Back" now goes straight to the walk (2026-11-29)
+
+- Tapping "Back" on the "Walk in progress" bar now opens the walk in progress directly, without the chooser window.
+
 ## v3.54.74 — The "Walk in progress" bar can be hidden (2026-11-29)
 
 - The "Walk in progress" bar at the bottom now has a "Hide" button. It shrinks to a small marker; tap it to expand again.

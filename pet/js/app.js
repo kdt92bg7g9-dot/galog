@@ -3760,6 +3760,9 @@ function startSession(acc) {
   /* 다른 화면 아래 띠의 「산책 종료」 · 「끝내기」(?walk=end · ?act=end, 2026-11-27): 산책 화면을 열고 종료 단추를 눌러 기록 */
   const qEnd = q.get('walk') === 'end' ? 'walk-stop' : q.get('act') === 'end' ? 'act-stop' : '';
   if (qEnd) { try { history.replaceState(null, '', location.pathname); } catch (e) {} if ((qEnd === 'walk-stop' && S.walkActive) || (qEnd === 'act-stop' && S.actActive)) { actTab = qEnd === 'walk-stop' ? 'walk' : 'out'; S.route = 'activity'; setTimeout(() => { render(); setTimeout(() => { const b = document.querySelector('[data-act="' + qEnd + '"]'); if (b) b.click(); }, 200); }, 300); } }
+  /* 띠의 「돌아가기」(?walk=go · ?act=go, 2026-11-29 대표 「돌아가기 누르면 산책으로 안 돌아가고」): 진행 중인 산책 · 외부 활동 화면을 바로 엶(종료는 누르지 않음) */
+  const qGo = q.get('walk') === 'go' ? 'walk' : q.get('act') === 'go' ? 'out' : '';
+  if (qGo) { try { history.replaceState(null, '', location.pathname); } catch (e) {} if ((qGo === 'walk' && S.walkActive) || (qGo === 'out' && S.actActive)) { actTab = qGo; S.route = 'activity'; setTimeout(() => { render(); try { window.scrollTo(0, 0); } catch (e) {} }, 300); } }
   const qAdd = q.get('add');
   if (qAdd === 'pet') { try { history.replaceState(null, '', location.pathname); } catch (e) {} setTimeout(() => { try { petAddForm(); } catch (e) {} }, 400); }   /* 「누구를 돌보시나요? › 반려동물」 = 새 프로필 만들기(2026-11-29 대표 「프로필 생성이 불가」 — 화면만 열리던 것) */
   if ((qAdd === 'food' || qAdd === 'poop' || qAdd === 'visit') && hasPet) {   /* visit: 「오늘」 가족 건강 수첩 「+ 일정 추가」에서 고른 아이의 병원 기록 창(2026-11-28) */
