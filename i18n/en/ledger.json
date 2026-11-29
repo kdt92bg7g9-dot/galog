@@ -2980,5 +2980,6 @@
  "\" data-ds-new=\"2026-11-29\">이 기록을 볼 수 있는 사람": "\" data-ds-new=\"2026-11-29\">Who can see this entry",
  "명에게 가림": " hidden",
  "<div class=\"card\"><span class=\"sub\">이 가족 공간에 올라온 일정 · 계획이 아직 없습니다.</span></div>": "<div class=\"card\"><span class=\"sub\">No events or plans in this family space yet.</span></div>",
- "</div><span class=\"sub\">이 가족 공간에 올린 일정입니다. 끄면 이분 화면에는 다른 사람이 올린 일정이 나오지 않습니다.</span>": "</div><span class=\"sub\">Events shared to this family space. With this off, this person won't see events that others shared.</span>"
+ "</div><span class=\"sub\">이 가족 공간에 올린 일정입니다. 끄면 이분 화면에는 다른 사람이 올린 일정이 나오지 않습니다.</span>": "</div><span class=\"sub\">Events shared to this family space. With this off, this person won't see events that others shared.</span>",
+ "<span class=\"grip\"></span><div class=\"sh-h\"><b>가계부 만들기</b>": "<span class=\"grip\"></span><div class=\"sh-h\"><b>Create ledger</b>"
 }

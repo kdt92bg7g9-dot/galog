@@ -3317,6 +3317,7 @@
     else if (S.view === 'glance') v = vGlance();
     else if (S.view === 'year') v = vYear();
     else if (S.view === 'settings') v = vSet();
+    else if (S.view === 'report' && S.sp === 'fam' && curSpace() && !curSpace().led) v = famStartCard(curSpace());   /* 가계부가 아직 없는 가족: 0원 그래프 · 빈 목록 대신 만들기 단추 */
     else if (S.view === 'manage') v = vManage();
     else if (S.view === 'report') v = vReport();
     else if (NOV) { try { var FC0 = JSON.parse(localStorage.getItem('ds.w.fam') || '{}') || {}, sid0 = (curSpace() || {}).id; if (sid0 && FC0[sid0]) { delete FC0[sid0]; localStorage.setItem('ds.w.fam', JSON.stringify(FC0)); } } catch (eN) {}   /* 이 기기에 남아 있던 이 가족 지출 합계(가족 카드 · 위젯용)도 지움 — 기록이 아니라 화면용 숫자 */
@@ -3544,7 +3545,7 @@
   function sdWord() { var sp = curSpace(); return sp && sp.kind === 'store' ? ' 비용' : ' 지출'; }
   function sheetSpend(scope, ym) {
     if (scope !== 'me') scope = 'sp';
-    if (scope === 'sp' && (!curSpace() || ledOf(curSpace()) !== X.pid)) return toast(curSpace() && ledOf(curSpace()) ? '이 공간 가계부를 불러오는 중입니다. 잠시 뒤 다시 눌러 주시길 바랍니다' : '아직 이 공간 가계부가 없습니다');
+    if (scope === 'sp' && (!curSpace() || ledOf(curSpace()) !== X.pid)) { if (curSpace() && ledOf(curSpace())) return toast('이 공간 가계부를 불러오는 중입니다. 잠시 뒤 다시 눌러 주시길 바랍니다'); if (S.sp === 'fam' && curSpace()) return openSheet('<span class="grip"></span><div class="sh-h"><b>가계부 만들기</b>' + XB + '</div>' + famStartCard(curSpace())); return toast('아직 이 공간 가계부가 없습니다'); }   /* 없으면 만들기 단추(2026-11-29 대표 「없으면 만들기 버튼 만들어 줘야지」) */
     S.sd = { scope: scope, ym: (ym && /^\d{4}-\d{2}$/.test(ym)) ? ym : (S.mym || YM), who: 'all', cat: '', pay: '', q: '', sort: 'date', fixed: true };
     openSheet('<span class="grip"></span><div class="sh-h"><b>' + (scope === 'sp' ? sdName() + sdWord() + ' 자세히' : '내 지출 자세히') + '</b>' + XB + '</div>'
       + '<input id="sdQ" type="search" maxlength="40" autocomplete="off" placeholder="검색 — 메모 · 분류' + (scope === 'sp' ? ' · 이름' : '') + '" aria-label="지출 검색" style="width:100%;min-height:46px;border-radius:14px;border:1px solid var(--u-hair2);padding:0 14px;background:var(--u-surf);color:var(--u-ink);font:inherit;font-size:16px">'

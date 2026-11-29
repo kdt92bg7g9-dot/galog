@@ -1,3 +1,7 @@
+## v3.54.56 — Create a family ledger from Stats (2026-11-29)
+
+- If a family doesn't have a ledger yet, you can now create one right from its Stats screen.
+
 ## v3.54.55 — Ledger visibility per member (2026-11-29)
 
 - The creator of a family ledger can now choose, member by member, who can see its amounts and entries. With View off, that member no longer sees this family's ledger.

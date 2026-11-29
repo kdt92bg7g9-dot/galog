@@ -261,6 +261,7 @@
     else if (S.view === 'glance') v = vGlance();
     else if (S.view === 'year') v = vYear();
     else if (S.view === 'settings') v = vSet();
+    else if (S.view === 'report' && S.sp === 'fam' && curSpace() && !curSpace().led) v = famStartCard(curSpace());   /* 가계부가 아직 없는 가족: 0원 그래프 · 빈 목록 대신 만들기 단추 */
     else if (S.view === 'manage') v = vManage();
     else if (S.view === 'report') v = vReport();
     else if (NOV) { try { var FC0 = JSON.parse(localStorage.getItem('ds.w.fam') || '{}') || {}, sid0 = (curSpace() || {}).id; if (sid0 && FC0[sid0]) { delete FC0[sid0]; localStorage.setItem('ds.w.fam', JSON.stringify(FC0)); } } catch (eN) {}   /* 이 기기에 남아 있던 이 가족 지출 합계(가족 카드 · 위젯용)도 지움 — 기록이 아니라 화면용 숫자 */
