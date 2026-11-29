@@ -113,12 +113,13 @@
         + '<a href="/ledger/#cal">' + ic2('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>') + '<small>일정</small></a><a href="/ledger/#fam">' + ic2('<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20a6 6 0 0 1 12 0M14 20a4 4 0 0 1 7 0"/>') + '<small>가족</small></a>';
       D.body.appendChild(b); };
     go(); })(); return; }
-  if (SVC === 'ledger' && /(?:^|[?&])gsplus=1(?:&|$)/.test(location.search)) {
+  if (SVC && SVC !== 'senior' && /(?:^|[?&])gsplus=1(?:&|$)/.test(location.search)) {
     var gpTries = 0;
-    (function openAccountPlus() {
+    (function openRequestedPlus() {
       var v = D.getElementById('view'), f = D.getElementById('fab');
-      if (f && v && v.children.length) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} f.click(); return; }
-      if (++gpTries < 100) setTimeout(openAccountPlus, 150);
+      var ready = SVC === 'baby' ? !!(v && v.children.length) : !!(f && v && v.children.length);
+      if (ready) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} plusRecord(); return; }
+      if (++gpTries < 100) setTimeout(openRequestedPlus, 150);
     })();
   }
   try { if (window.DS_GS_OFF || localStorage.getItem('ds.gs.off') === '1') { window.GS = { on: false, pub: null, keep: function () {}, targets: function () { return []; } }; return; } } catch (e) {}   /* 새 틀만 끄고 공통 ＋는 유지 */
