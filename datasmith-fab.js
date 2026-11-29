@@ -50,6 +50,26 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
 (function () {
   'use strict';
   if (window.__DS_FAB__) return; window.__DS_FAB__ = true;
+  function installBarPlus(onClick) {
+    var nav = document.querySelector('#ds-tabs, nav#tabs, #mobileNav, #app .tabs, .tabs');
+    if (!nav || nav.querySelector('[data-ds-global-plus]')) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'ds-global-plus';
+    b.setAttribute('data-ds-global-plus', '1'); b.setAttribute('aria-label', '기록하기'); b.title = '기록하기';
+    b.innerHTML = '<span aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>';
+    b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); onClick(); });
+    var tabs = [].slice.call(nav.querySelectorAll('button,a'));
+    var rec = tabs.filter(function (x) { return x.getAttribute('data-tab') === 'manage' || /^(기록|records)$/i.test((x.textContent || '').trim()); })[0];
+    if (!rec) rec = tabs.filter(function (x) { return /^(입력|input)$/i.test((x.textContent || '').trim()); })[0];
+    if (rec && rec.parentNode === nav) nav.insertBefore(b, rec.nextSibling); else nav.appendChild(b);
+    if (!document.getElementById('ds-global-plus-css')) {
+      var st = document.createElement('style'); st.id = 'ds-global-plus-css';
+      st.textContent = 'nav#tabs .ds-global-plus,#mobileNav .ds-global-plus,#ds-tabs .ds-global-plus,.tabs .ds-global-plus{all:unset;box-sizing:border-box;flex:0 0 58px;min-width:58px;min-height:48px;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}'
+        + 'nav#tabs .ds-global-plus>span,#mobileNav .ds-global-plus>span,#ds-tabs .ds-global-plus>span,.tabs .ds-global-plus>span{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--u-acc,var(--gold,#A8432F));color:var(--u-on,#fff);box-shadow:0 6px 18px -6px rgba(0,0,0,.3)}'
+        + 'nav#tabs .ds-global-plus:focus-visible,#mobileNav .ds-global-plus:focus-visible,#ds-tabs .ds-global-plus:focus-visible,.tabs .ds-global-plus:focus-visible{outline:2px solid var(--u-acc);outline-offset:2px;border-radius:50%}';
+      document.head.appendChild(st);
+    }
+  }
+
   /* v3.14.6: 「입력」 화면으로 들어가는 길은 ＋ 하나만. Asset 은 자체 ＋ 단추가 작은 메뉴(개별·일괄 등록)를 열었는데, 그 대신 「입력」 화면으로 바로 보냅니다. */
   if (/^\/asset(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''))) {
     document.addEventListener('click', function (e) {
@@ -64,6 +84,12 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
       function (v) { location.href = '/asset/' + v; },
       function () { return /^\/asset\/?(index\.html)?$/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')); },
       function () { return document.getElementById('ds-tabs'); });
+    installBarPlus(function () {
+      var bs = document.querySelectorAll('#ds-tabs button'), tb = null;
+      for (var i = 0; i < bs.length; i++) { var lb = (bs[i].getAttribute('aria-label') || bs[i].title || bs[i].textContent || '').trim(); if (lb === '입력') { tb = bs[i]; break; } }
+      if (tb) tb.click();
+      else { var n = document.getElementById('ds-global-plus-toast'); if (!n) { n = document.createElement('div'); n.id = 'ds-global-plus-toast'; n.setAttribute('role','status'); document.body.appendChild(n); } n.textContent = '입력 화면을 불러오는 중입니다. 잠시 뒤 다시 눌러 주시길 바랍니다.'; n.classList.add('on'); setTimeout(function(){n.classList.remove('on');},2400); }
+    });
     return;
   }
   var m = /^\/(pet|cv|workout|business|envelope|project)(\/|$)/.exec(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')); if (!m) return;
@@ -369,7 +395,7 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
     for (var i = 0; i < l.length; i++) { var r = l[i].getBoundingClientRect(), cs = getComputedStyle(l[i]); if (r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity !== 0) return true; }
     return false;
   }
-  function sync() { try { mount(); var ok = CFG.ready() && !blocking(); box.classList.toggle('on', !!ok); if (!ok) setOpen(false); } catch (e) {} }
+  function sync() { try { mount(); installBarPlus(function () { if (!CFG.ready()) { var n = document.getElementById('ds-global-plus-toast'); if (!n) { n = document.createElement('div'); n.id = 'ds-global-plus-toast'; n.setAttribute('role','status'); document.body.appendChild(n); } n.textContent = '기록 화면을 불러오는 중입니다. 잠시 뒤 다시 눌러 주시길 바랍니다.'; n.classList.add('on'); setTimeout(function(){n.classList.remove('on');},2400); return; } var fb = box.querySelector('.fb'); if (fb) fb.click(); }); var ok = CFG.ready() && !blocking(); box.classList.toggle('on', !!ok); if (!ok) setOpen(false); } catch (e) {} }
   var t = 0; function queue() { if (!t) t = setTimeout(function () { t = 0; sync(); }, 150); }
   function start() { sync(); try { new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-selected', 'class', 'hidden'] }); } catch (e) {} setInterval(sync, 2000); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
