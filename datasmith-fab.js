@@ -88,12 +88,16 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
       function (v) { location.href = '/asset/' + v; },
       function () { return /^\/asset\/?(index\.html)?$/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')); },
       function () { return document.getElementById('ds-tabs'); });
-    installBarPlus(function () {
-      var bs = document.querySelectorAll('#ds-tabs button'), tb = null;
-      for (var i = 0; i < bs.length; i++) { var lb = (bs[i].getAttribute('aria-label') || bs[i].title || bs[i].textContent || '').trim(); if (lb === '입력') { tb = bs[i]; break; } }
-      if (tb) tb.click();
-      else { var n = document.getElementById('ds-global-plus-toast'); if (!n) { n = document.createElement('div'); n.id = 'ds-global-plus-toast'; n.setAttribute('role','status'); document.body.appendChild(n); } n.textContent = '입력 화면을 불러오는 중입니다. 잠시 뒤 다시 눌러 주시길 바랍니다.'; n.classList.add('on'); setTimeout(function(){n.classList.remove('on');},2400); }
-    });
+    function assetPlus() {
+      installBarPlus(function () {
+        var bs = document.querySelectorAll('#ds-tabs button'), tb = null;
+        for (var i = 0; i < bs.length; i++) { var lb = (bs[i].getAttribute('aria-label') || bs[i].title || bs[i].textContent || '').trim(); if (lb === '입력') { tb = bs[i]; break; } }
+        if (tb) tb.click();
+        else { var n = document.getElementById('ds-global-plus-toast'); if (!n) { n = document.createElement('div'); n.id = 'ds-global-plus-toast'; n.setAttribute('role','status'); document.body.appendChild(n); } n.textContent = '입력 화면을 불러오는 중입니다. 잠시 뒤 다시 눌러 주시길 바랍니다.'; n.classList.add('on'); setTimeout(function(){n.classList.remove('on');},2400); }
+      });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', assetPlus); else assetPlus();
+    try { new MutationObserver(assetPlus).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
     return;
   }
   var m = /^\/(pet|cv|workout|business|envelope|project)(\/|$)/.exec(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')); if (!m) return;
