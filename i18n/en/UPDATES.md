@@ -1,3 +1,7 @@
+## v3.54.85 — Share a family story post with another family (2026-11-29)
+
+- Under your own post in a family story, tap Also post to and pick another family story you belong to.
+
 ## v3.54.84 — Leave comments on any card (2026-11-29)
 
 - On the ledger screen, tap + and choose Leave a comment, then pick a card to leave a note for your family.

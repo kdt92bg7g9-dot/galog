@@ -360,7 +360,7 @@
     var menu = FH.hm === p.id ? '<div class="fh-hm"><b>이 글을 가리는 이유</b>' + Object.keys(HR).map(function (k) { return '<button type="button" data-fh-hide="' + esc(p.id) + '" data-r="' + k + '">' + HR[k] + '</button>'; }).join('') + '<span class="fh-note">가리면 쓴 분 · 만든 분에게 알림이 가고, 다른 가족에게는 바로 보이지 않습니다.</span></div>' : '';
     return '<article class="card fh-post' + (p.hidden ? ' is-hid' : '') + '" data-pid="' + esc(p.id) + '"><div class="fh-ph-h"><i class="fh-av" style="--c:' + SVC[p.svc][1] + '">' + esc(ini(p.author)) + '</i><span><b>' + esc(p.author || '가족') + '</b><small>' + ago(p.at) + (p.edited ? ' · 수정됨' : '') + '</small></span>' + (p.svc !== 'all' ? '<em style="--c:' + SVC[p.svc][1] + '">' + SVC[p.svc][0] + '</em>' : '') + '</div>'
       + hid + (p.body ? '<p class="fh-txt">' + atx(p.body) + '</p>' : '') + rcard(p.card, p.mine) + grid
-      + '<div class="fh-acts"><button type="button" data-fh-cm="' + esc(p.id) + '"' + (open ? ' class="on"' : '') + '>' + ic('chat', 16) + '말풍선 ' + (p.comments || 0) + '</button>' + (p.mine ? '<button type="button" data-fh-edit="' + esc(p.id) + '">수정</button>' : '') + (p.can_del ? '<button type="button" data-fh-pdel="' + esc(p.id) + '">지우기</button>' : '') + (!p.mine && !p.hidden ? '<button type="button" data-fh-hmenu="' + esc(p.id) + '">가리기</button>' : '') + '</div>' + menu + cm + '</article>';
+      + '<div class="fh-acts"><button type="button" data-fh-cm="' + esc(p.id) + '"' + (open ? ' class="on"' : '') + '>' + ic('chat', 16) + '말풍선 ' + (p.comments || 0) + '</button>' + (p.mine ? '<button type="button" data-fh-edit="' + esc(p.id) + '">수정</button>' : '') + (p.can_del ? '<button type="button" data-fh-pdel="' + esc(p.id) + '">지우기</button>' : '') + (!p.mine && !p.hidden ? '<button type="button" data-fh-hmenu="' + esc(p.id) + '">가리기</button>' : '') + (p.mine && !p.hidden && others().length ? '<button type="button" data-fh-xmenu="' + esc(p.id) + '" aria-expanded="' + (FH.xm === p.id) + '">다른 가족에도</button>' : '') + '</div>' + menu + xmenu(p) + cm + '</article>';
   }
   async function paintSet(w, top) {
     var R = room(), M = R.members || [];
@@ -422,6 +422,38 @@
   document.addEventListener('input', function (e) { if (atField(e.target)) atPop(e.target); }, true);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.getElementById('fh-atp')) { e.stopPropagation(); atClose(); } }, true);
   document.addEventListener('focusout', function (e) { if (atField(e.target)) setTimeout(function () { var x = document.getElementById('fh-atp'); if (x && !x.contains(document.activeElement) && document.activeElement !== x._el) atClose(); }, 150); }, true);
+  /* 다른 가족에도 올리기(2026-11-29 대표 「다른 가족에도 올리기도 넣어주라」): 내가 쓴 글을 내가 들어 있는 다른 가족 이야기에 한 번 더 올림 — 글 · 기록 카드 · 사진을 그대로 새 글로(말풍선은 옮기지 않음).
+     서버는 지금 있는 올리기 함수 그대로(새 함수 없음) — 사진 · 아이 기록 확인, 건강 정보 동의는 받는 가족 기준으로 서버가 다시 봄 */
+  function others() { return (FH.rooms || []).filter(function (r) { return r.status === 'active' && r.id !== FH.cur; }); }
+  function xNeed(p) { var c = p.card; return ((p.photos || []).length ? 1 : 0) + (c && (c.svc === 'baby' || c.svc === 'senior') ? 1 : 0) > 0; }
+  function xmenu(p) {
+    if (FH.xm !== p.id) return ''; FH.xd = FH.xd || {};
+    return '<div class="fh-hm fh-xm"><b>어느 가족에도 올릴까요?</b>' + (xNeed(p) ? '<label class="fh-ck"><input type="checkbox" id="fhXok"> 그 가족에게 보여도 되는 사진 · 기록임을 확인했습니다</label>' : '')
+      + others().map(function (r) { var dn = FH.xd[p.id + '|' + r.id]; return '<button type="button" data-fh-xpost="' + esc(p.id) + '" data-r="' + esc(r.id) + '"' + (dn ? ' disabled' : '') + '>' + esc(r.name || '가족') + (dn ? ' · 올림' : '') + '</button>'; }).join('')
+      + '<span class="fh-note">같은 글이 그 가족 이야기에 새 글로 올라가고, 그 가족에게 알림이 갑니다. 말풍선은 옮기지 않습니다.</span></div>';
+  }
+  async function xPost(pid, rid, btn) {
+    var c = sb(), P = (FH.posts || []).filter(function (x) { return x.id === pid; })[0], R = others().filter(function (r) { return r.id === rid; })[0]; if (!c || !P || !R) return;
+    var ok = document.getElementById('fhXok'); if (xNeed(P) && !(ok && ok.checked)) return toast('확인 항목을 체크해 주시길 바랍니다.');
+    btn.disabled = true; var me = uid(), made = [], ph = P.photos || [], flags = [];
+    if (ph.length) flags.push('photo_ok'); if (P.card && P.card.svc === 'baby') flags.push('child_ok'); if (P.card && P.card.svc === 'senior') flags.push('parent_ok');
+    try {
+      var order = [];
+      for (var i = 0; i < ph.length; i++) {
+        var np = rid + '/' + me + '/' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7) + '.jpg';
+        var d = await c.storage.from('fam-board').download(ph[i]); if (d.error || !d.data) throw (d.error || new Error('PHOTO'));
+        var up = await c.storage.from('fam-board').upload(np, d.data, { contentType: 'image/jpeg', upsert: false, cacheControl: '31536000' }); if (up.error) throw up.error; made.push(np); order.push(np);
+        try { var dt = await c.storage.from('fam-board').download(tp(ph[i])); if (!dt.error && dt.data) { var ut = await c.storage.from('fam-board').upload(tp(np), dt.data, { contentType: 'image/jpeg', upsert: false, cacheControl: '31536000' }); if (!ut.error) made.push(tp(np)); } } catch (eT) {}
+      }
+      var r = await c.rpc('ds_fam_post_add2', { p_room: rid, p_svc: P.svc || 'all', p_body: P.body || '', p_photos: order, p_card: P.card || null, p_flags: flags });
+      if (r.error) throw r.error;
+      FH.xd = FH.xd || {}; FH.xd[pid + '|' + rid] = 1; FH.xm = ''; paint(); toast('「' + (R.name || '가족') + '」에도 올렸습니다');
+    } catch (e) {
+      if (made.length) try { await c.storage.from('fam-board').remove(made); } catch (e2) {}
+      btn.disabled = false; var m = String((e && (e.message || e)) || '');
+      toast(/NEED_SENS/.test(m) ? '그 가족 이야기에서 건강 정보 동의를 먼저 해 주시길 바랍니다' : /NO_PERM/.test(m) ? '그 가족 이야기에서는 글 올리기 권한이 꺼져 있습니다' : err(e));
+    }
+  }
   window.addEventListener('scroll', function () { var x = document.getElementById('fh-atp'); if (x && x._el) atPop(x._el); }, true);
   document.addEventListener('pointerdown', function (e) {
     var b = e.target.closest && e.target.closest('[data-fh-atp]'); if (!b) return; e.preventDefault();
@@ -477,7 +509,7 @@
   async function act(fn, args, done, fb) { var c = sb(); try { var r = await c.rpc(fn, args); if (r.error && fb && noFn(r.error)) r = await c.rpc(fb[0], fb[1]); if (r.error) throw r.error; if (done) await done(r.data); } catch (e) { toast(err(e)); } }
 
   document.addEventListener('click', function (e) {
-    var t = e.target.closest && e.target.closest('[data-fh-at],[data-fh-link],[data-fh-open],[data-fh-write],[data-fh-new],[data-fh-join],[data-fh-close],[data-fh-set],[data-fh-back],[data-fh-room],[data-fh-svc],[data-fh-f],[data-fh-post],[data-fh-unpick],[data-fh-cm],[data-fh-pdel],[data-fh-cdel],[data-fh-edit],[data-fh-zoom],[data-fh-ok],[data-fh-invite],[data-fh-kick],[data-fh-rename],[data-fh-leave],[data-fh-rdel],[data-fh-back2],[data-fh-pick],[data-fh-take],[data-fh-sug],[data-fh-uncard],[data-fh-sensgo],[data-fh-sensok],[data-fh-sensoff],[data-fh-hmenu],[data-fh-hide],[data-fh-unhide],[data-fh-onego],[data-fh-one],[data-fh-onef],[data-fh-onemore],[data-fh-oneback]');
+    var t = e.target.closest && e.target.closest('[data-fh-xmenu],[data-fh-xpost],[data-fh-at],[data-fh-link],[data-fh-open],[data-fh-write],[data-fh-new],[data-fh-join],[data-fh-close],[data-fh-set],[data-fh-back],[data-fh-room],[data-fh-svc],[data-fh-f],[data-fh-post],[data-fh-unpick],[data-fh-cm],[data-fh-pdel],[data-fh-cdel],[data-fh-edit],[data-fh-zoom],[data-fh-ok],[data-fh-invite],[data-fh-kick],[data-fh-rename],[data-fh-leave],[data-fh-rdel],[data-fh-back2],[data-fh-pick],[data-fh-take],[data-fh-sug],[data-fh-uncard],[data-fh-sensgo],[data-fh-sensok],[data-fh-sensoff],[data-fh-hmenu],[data-fh-hide],[data-fh-unhide],[data-fh-onego],[data-fh-one],[data-fh-onef],[data-fh-onemore],[data-fh-oneback]');
     if (!t) return; var g = function (a) { return t.getAttribute(a); };
     if (t.hasAttribute('data-fh-at')) { if (!mates().length) return toast('아직 이 가족 이야기에 들어온 가족이 없습니다. 초대를 수락한 가족부터 부를 수 있습니다.');   /* 단추를 숨기지 않고 까닭을 알림(2026-11-29 대표 「멘션이 안 되는데」) */
       var ab = document.getElementById('fhBody'); if (!ab) return; var ps = ab.selectionStart == null ? ab.value.length : ab.selectionStart, pre = ab.value.slice(0, ps); ab.value = pre + (pre && !/\s$/.test(pre) ? ' @' : '@') + ab.value.slice(ps); var np = ab.value.length - (ab.value.length - ps) + (pre && !/\s$/.test(pre) ? 2 : 1); ab.focus(); try { ab.setSelectionRange(np, np); } catch (e1) {} keep(); atPop(ab); return; }
@@ -497,6 +529,8 @@
     if (t.hasAttribute('data-fh-sensgo')) { keep(); FH.back = FH.view === 'set' ? 'set' : 'write'; FH.view = 'sens'; return paint(); }
     if (t.hasAttribute('data-fh-sensok')) { var sc = document.getElementById('fhSensCk'); if (!sc || !sc.checked) return toast('동의 항목을 체크해 주시길 바랍니다.'); act('ds_fam_sens_set', { p_room: FH.cur, p_on: true, p_version: 'sens-' + CV }, function () { FH.sens = true; FH.view = FH.back || 'write'; paint(); toast('동의했습니다'); }); return; }
     if (t.hasAttribute('data-fh-sensoff')) { if (!t._sure) { t._sure = 1; t.textContent = '한 번 더 누르면 철회합니다'; return; } act('ds_fam_sens_set', { p_room: FH.cur, p_on: false, p_version: null }, function () { FH.sens = false; paint(); toast('철회했습니다. 이미 올린 글은 글마다 지울 수 있습니다'); }); return; }
+    if (g('data-fh-xmenu')) { FH.xm = FH.xm === g('data-fh-xmenu') ? '' : g('data-fh-xmenu'); return paint(); }
+    if (g('data-fh-xpost')) return xPost(g('data-fh-xpost'), t.getAttribute('data-r'), t);
     if (g('data-fh-hmenu')) { FH.hm = FH.hm === g('data-fh-hmenu') ? '' : g('data-fh-hmenu'); return paint(); }
     if (g('data-fh-hide')) { var hp = g('data-fh-hide'); act('ds_fam_post_hide', { p_post: hp, p_reason: g('data-r') }, async function () { FH.hm = ''; await loadPosts(); paint(); toast('가렸습니다. 쓴 분 · 만든 분에게 알렸습니다'); }); return; }
     if (g('data-fh-unhide')) { act('ds_fam_post_unhide', { p_post: g('data-fh-unhide') }, async function () { await loadPosts(); paint(); toast('다시 보이게 했습니다'); }); return; }
