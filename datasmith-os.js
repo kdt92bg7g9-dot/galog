@@ -822,7 +822,6 @@
     b.innerHTML = '<span aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>';
     b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); homePlusMenu(); });
     nav.appendChild(b); document.body.appendChild(nav);
-    var sp = document.createElement('div'); sp.id = 'ds-global-actions-spacer'; sp.setAttribute('aria-hidden', 'true'); document.body.appendChild(sp);
     if (!document.getElementById('ds-global-plus-css')) {
       var st = document.createElement('style'); st.id = 'ds-global-plus-css';
       st.textContent = '#ds-global-actions{position:fixed;left:0;right:0;bottom:0;z-index:80;height:calc(66px + env(safe-area-inset-bottom,0px));padding:0 max(8px,env(safe-area-inset-left,0px)) env(safe-area-inset-bottom,0px);box-sizing:border-box;display:flex;align-items:stretch;justify-content:center;background:var(--u-surf,#FBF8F2);border-top:1px solid var(--u-hair,rgba(31,27,22,.12))}'
