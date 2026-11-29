@@ -108,5 +108,7 @@
   /* 알림에서 열기: ?note=scope|owner|rec */
   function fromUrl() { try { var v = new URLSearchParams(location.search).get('note'); if (v && /^(pet|baby|parent)\|/.test(v)) { history.replaceState(null, '', location.pathname); setTimeout(function () { open(v, '기록'); }, 900); } } catch (e) {} }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fromUrl); else fromUrl();
-  window.DS_CARENOTE = { btn: btn, open: open, can: can };
+  /* 화면의 칸에 남긴 댓글 수(datasmith-surface.js 「화면에 댓글 남기기」가 씀) — 같은 서버 함수, 기록 번호 자리에 'pin:<탭>:<칸 이름>' */
+  function counts(scope, owner) { var c = sb(); if (!c || !owner) return Promise.resolve({}); return c.rpc('ds_note_counts', { p_scope: scope, p_owner: owner, p_profile: null }).then(function (r) { return (!r.error && r.data) || {}; }, function () { return {}; }); }
+  window.DS_CARENOTE = { btn: btn, open: open, can: can, counts: counts };
 })();

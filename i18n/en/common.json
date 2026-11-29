@@ -8253,5 +8253,10 @@
  "<button type=\"button\" class=\"ds-sf-more\" data-sf=\"all\">전체 기능 보기 ›</button>": "<button type=\"button\" class=\"ds-sf-more\" data-sf=\"all\">All features ›</button>",
  "<div class=\"ds-sf slim\" data-kind=\"slim\"><b>살펴볼 내용 · ": "<div class=\"ds-sf slim\" data-kind=\"slim\"><b>To review · ",
  "\">보기</button></div>": "\">View</button></div>",
- "<div class=\"bx\"><div class=\"hd\"><b>전체 기능</b><button type=\"button\" class=\"x\" data-sf=\"x\" aria-label=\"닫기\">✕</button></div><input type=\"search\" id=\"dsSfQ\" placeholder=\"기능 이름으로 찾기\" aria-label=\"기능 이름으로 찾기\" autocomplete=\"off\">": "<div class=\"bx\"><div class=\"hd\"><b>All features</b><button type=\"button\" class=\"x\" data-sf=\"x\" aria-label=\"Close\">✕</button></div><input type=\"search\" id=\"dsSfQ\" placeholder=\"Search features by name\" aria-label=\"Search features by name\" autocomplete=\"off\">"
+ "<div class=\"bx\"><div class=\"hd\"><b>전체 기능</b><button type=\"button\" class=\"x\" data-sf=\"x\" aria-label=\"닫기\">✕</button></div><input type=\"search\" id=\"dsSfQ\" placeholder=\"기능 이름으로 찾기\" aria-label=\"기능 이름으로 찾기\" autocomplete=\"off\">": "<div class=\"bx\"><div class=\"hd\"><b>All features</b><button type=\"button\" class=\"x\" data-sf=\"x\" aria-label=\"Close\">✕</button></div><input type=\"search\" id=\"dsSfQ\" placeholder=\"Search features by name\" aria-label=\"Search features by name\" autocomplete=\"off\">",
+ "<div id=\"ds-pin\" role=\"status\"><b>댓글을 남길 칸을 누르시길 바랍니다</b><button type=\"button\" data-pinx=\"1\">취소</button></div>": "<div id=\"ds-pin\" role=\"status\"><b>Tap the card to comment on</b><button type=\"button\" data-pinx=\"1\">Cancel</button></div>",
+ "테두리가 보이는 칸을 눌러 주시길 바랍니다": "Please tap one of the outlined cards",
+ " 댓글 ": " comments ",
+ "개\" style=\"top:": "\" style=\"top:",
+ "<button type=\"button\" class=\"pinbtn\" data-sf=\"pin\" data-ds-new=\"2026-11-29\">화면에 댓글 남기기<small>칸을 눌러 함께 보는 사람에게 말을 남깁니다</small></button>": "<button type=\"button\" class=\"pinbtn\" data-sf=\"pin\" data-ds-new=\"2026-11-29\">Comment on the screen<small>Tap a card to leave a note for the people you share with</small></button>"
 }

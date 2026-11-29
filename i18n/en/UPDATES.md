@@ -1,3 +1,7 @@
+## v3.54.92 — Comments on pet and baby screens too (2026-11-29)
+
+- In All features, tap Comment on the screen and pick a card to leave a note there for the people you share with.
+
 ## v3.54.91 — The features you need come to you (2026-11-29)
 
 - On the ledger, pet, and baby dashboards, a card appears on top when something is due today or there is something new to review.

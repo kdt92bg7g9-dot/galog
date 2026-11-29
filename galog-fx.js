@@ -123,7 +123,7 @@
     try {
       if (window.scrollY > 0 || (document.scrollingElement && document.scrollingElement.scrollTop > 0)) return true;
       var a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true; if (a && a.isContentEditable) return true;
-      if (document.querySelector('#sheetWrap:not([hidden]), .sheet-wrap.on, .modal.on, .sheet.on, #modal.on, #ds-acsh, #ds-sf-all, #ds-rt, #ds-t1, #ds-tr, #fh, #fam-sh, #ds-cp, #ds-lock, #pinBar, [data-pull-off]')) return true;
+      if (document.querySelector('#sheetWrap:not([hidden]), .sheet-wrap.on, .modal.on, .sheet.on, #modal.on, #ds-acsh, #ds-sf-all, #ds-rt, #ds-t1, #ds-tr, #fh, #fam-sh, #ds-cp, #ds-lock, #pinBar, #ds-pin, #cn-sh, [data-pull-off]')) return true;
       for (var n = t; n && n !== document.body && n.nodeType === 1; n = n.parentNode) {
         if (n.scrollTop > 0) return true;
         if (/^(CANVAS|INPUT|TEXTAREA|SELECT)$/.test(n.tagName) || (n.classList && (n.classList.contains('leaflet-container') || n.classList.contains('map'))) || n.hasAttribute('data-map')) return true;

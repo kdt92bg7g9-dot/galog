@@ -29,7 +29,7 @@
       var t = b.getAttribute('data-tab') || b.getAttribute('data-t') || ''; return t === 'dash' || t === 'today' ? 'dash' : /^(manage|input|rec)$/.test(t) ? 'rec' : /^(report|rep|stat)$/.test(t) ? 'stat' : t;
     } catch (e) { return ''; }
   }
-  function busy() { return !!document.querySelector('#sheetWrap:not([hidden]), .sheet-wrap.on, .modal.on, .sheet.on, #modal.on, #ds-rt, #ds-t1, #ds-tr, #pinBar, #ds-sf-all'); }
+  function busy() { return !!document.querySelector('#sheetWrap:not([hidden]), .sheet-wrap.on, .modal.on, .sheet.on, #modal.on, #ds-rt, #ds-t1, #ds-tr, #pinBar, #ds-pin, #cn-sh, #ds-sf-all'); }
   /* 기능을 연 날 적기: 도움말 바로가기(go 의 b — 단추 속성)와 같은 단추를 누르면 그 기능을 「열어 봄」으로 */
   var MATCH = null;
   function matchers() {
@@ -91,6 +91,10 @@
       + '#ds-sf-all input{box-sizing:border-box;width:100%;min-height:46px;border-radius:999px;border:1px solid var(--u-hair,rgba(31,27,22,.16));background:var(--u-bg,#F3EEE3);color:inherit;font:inherit;font-size:15px;padding:0 16px}'
       + '#ds-sf-all .g{display:flex;flex-direction:column;gap:8px}#ds-sf-all .g > b{font-size:14px}#ds-sf-all .cs{display:flex;flex-wrap:wrap;gap:8px}'
       + '#ds-sf-all .cs button{all:unset;box-sizing:border-box;cursor:pointer;min-height:40px;padding:0 14px;border-radius:999px;background:var(--u-bg,#F3EEE3);font-size:13.5px;font-weight:600;display:flex;align-items:center}#ds-sf-all .cs button.new{box-shadow:inset 0 0 0 1.5px var(--u-acc,#A8432F)}'
+      + '#ds-sf-all .pinbtn{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:12px 16px;border-radius:18px;border:1.5px solid var(--u-acc,#A8432F);font-size:14.5px;font-weight:700}#ds-sf-all .pinbtn small{font-size:12.5px;font-weight:400;color:var(--u-mid,#685F56)}'
+      + '#ds-pin{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:2147482500;max-width:560px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:var(--u-acc,#A8432F);color:var(--u-on,#fff);box-shadow:0 12px 26px -14px rgba(20,16,12,.8);word-break:keep-all}#ds-pin b{flex:1;min-width:0;font-size:14px}#ds-pin button{all:unset;box-sizing:border-box;cursor:pointer;min-height:36px;padding:0 14px;border-radius:999px;border:1.5px solid currentColor;font-size:13px;font-weight:700;display:flex;align-items:center}'
+      + 'body[data-sfpin] #view [data-fold-label],body[data-sfpin] #view .card,body[data-sfpin] #view .sf-card{outline:2px dashed var(--u-acc,#A8432F);outline-offset:3px;cursor:pointer}'
+      + '#ds-pinlay{position:absolute;inset:0;pointer-events:none;z-index:3}.ds-pinb{all:unset;box-sizing:border-box;position:absolute;pointer-events:auto;cursor:pointer;min-width:30px;height:30px;padding:0 8px;border-radius:15px 15px 15px 4px;background:var(--u-mid,#685F56);color:var(--u-surf,#FBF8F2);font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px -8px rgba(20,16,12,.8)}.ds-pinb.open{background:var(--u-acc,#A8432F)}.ds-pinb::before{content:"";position:absolute;inset:-8px}'
       + '#ds-sf-all .nt{font-size:12.5px;color:var(--u-mid,#685F56)}#ds-sf-all .off{all:unset;cursor:pointer;font-size:12.5px;color:var(--u-mid,#685F56);text-decoration:underline;align-self:center;min-height:44px;display:flex;align-items:center}';
     document.head.appendChild(x);
   }
@@ -101,13 +105,46 @@
     ids().forEach(function (id) { var w = wayOf(id); (by[w.g] = by[w.g] || []).push(id); });
     var w = document.createElement('div'); w.id = 'ds-sf-all'; w.className = 'ds-sf-all'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', '전체 기능');
     w.innerHTML = '<div class="bx"><div class="hd"><b>전체 기능</b><button type="button" class="x" data-sf="x" aria-label="닫기">✕</button></div><input type="search" id="dsSfQ" placeholder="기능 이름으로 찾기" aria-label="기능 이름으로 찾기" autocomplete="off">'
+      + (pinCan() ? '<button type="button" class="pinbtn" data-sf="pin" data-ds-new="2026-11-29">화면에 댓글 남기기<small>칸을 눌러 함께 보는 사람에게 말을 남깁니다</small></button>' : '')
       + GO.concat(Object.keys(by).filter(function (g) { return GO.indexOf(g) < 0; })).filter(function (g) { return by[g]; }).map(function (g) { return '<div class="g" data-g="' + esc(g) + '"><b>' + esc(GR[g] || '그 밖의 기능') + '</b><div class="cs">' + by[g].map(function (id) { var n = live(id); return '<button type="button" data-sf-open="' + esc(id) + '" data-sfq="' + esc((n.t + ' ' + (n.d || '')).toLowerCase()) + '"' + (u[id] ? '' : ' class="new" aria-label="' + esc(n.t) + ' — 이 기기에서 아직 열어 보지 않음"') + '>' + esc(n.t) + '</button>'; }).join('') + '</div></div>'; }).join('')
       + '<span class="nt">테두리가 있는 기능은 이 기기에서 아직 열어 보지 않은 기능입니다. 누르면 그 기능이 열립니다.</span><button type="button" class="off" data-sf="off">' + (o.off ? '안 써 본 기능 권하기 다시 받기' : '안 써 본 기능 권하기 그만 받기') + '</button></div>';
     document.body.appendChild(w);
-    w.addEventListener('click', function (e) { var t = e.target; if (t === w || (t.closest && t.closest('[data-sf=x]'))) return closeAll(); var b = t.closest && t.closest('[data-sf-open]'); if (b) return open(b.getAttribute('data-sf-open')); if (t.closest && t.closest('[data-sf=off]')) { var s2 = st(); s2.off = !s2.off; put(s2); closeAll(); paint(); } });
+    w.addEventListener('click', function (e) { var t = e.target; if (t === w || (t.closest && t.closest('[data-sf=x]'))) return closeAll(); if (t.closest && t.closest('[data-sf=pin]')) return pinStart(); var b = t.closest && t.closest('[data-sf-open]'); if (b) return open(b.getAttribute('data-sf-open')); if (t.closest && t.closest('[data-sf=off]')) { var s2 = st(); s2.off = !s2.off; put(s2); closeAll(); paint(); } });
     w.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
     w.querySelector('#dsSfQ').addEventListener('input', function () { var q = this.value.trim().toLowerCase(); [].forEach.call(w.querySelectorAll('[data-sf-open]'), function (b) { b.hidden = !!q && b.getAttribute('data-sfq').indexOf(q) < 0; }); [].forEach.call(w.querySelectorAll('.g'), function (g) { g.hidden = ![].some.call(g.querySelectorAll('[data-sf-open]'), function (b) { return !b.hidden; }); }); });
   }
+  /* ⑤ 화면에 댓글 남기기 — 반려동물 · 영유아(2026-11-29 대표 「반려동물 · 영유아 화면까지 모두 달 수 있게」). 가계부는 자기 화면의 「댓글 남기기」(ledger pinStart)를 씀.
+     기록 말풍선과 같은 창 · 같은 서버 함수(DS_CARENOTE — 누가 볼 수 있는지 · 언제부터 쓸 수 있는지는 서버가 정함). 점이 아니라 「칸」에 붙임: 기록 번호 자리에 'pin:<탭>:<칸 이름>' */
+  var PIN = { on: false, cnt: null, at: 0, busy: false }, PSEL = '#view [data-fold-label], #view .card, #view .sf-card';
+  function uid() { try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^sb-.*-auth-token$/.test(k)) { var v = JSON.parse(localStorage.getItem(k) || 'null'), u = v && (v.user || (v.currentSession && v.currentSession.user)); if (u && u.id) return u.id; } } } catch (e) {} return ''; }
+  function pinOwner() { var s = svc(); if (s !== 'pet' && s !== 'baby') return ''; try { if (s === 'pet' && typeof S !== 'undefined' && S && S.accountId) return S.accountId; } catch (e) {} return uid(); }
+  function pinCan() { var o = pinOwner(); try { return !!o && !!window.DS_CARENOTE && DS_CARENOTE.can(svc(), o) === true; } catch (e) { return false; } }
+  function pinLabel(el) { var l = el.getAttribute('data-fold-label'); if (!l) { var h = el.querySelector('h2, h3, .row > b, b'); l = h ? (h.textContent || '') : ''; } return String(l).replace(/\s+/g, ' ').replace(/[?›]/g, '').trim().slice(0, 24); }
+  function pinStop() { PIN.on = false; try { document.body.removeAttribute('data-sfpin'); var b = document.getElementById('ds-pin'); if (b) b.remove(); } catch (e) {} }
+  function pinStart() {
+    if (!pinCan()) return; closeAll(); css(); pinStop(); PIN.on = true; document.body.setAttribute('data-sfpin', '1');
+    document.body.insertAdjacentHTML('beforeend', '<div id="ds-pin" role="status"><b>댓글을 남길 칸을 누르시길 바랍니다</b><button type="button" data-pinx="1">취소</button></div>');
+  }
+  document.addEventListener('click', function (e) {
+    if (!PIN.on) return; var t = e.target && e.target.closest ? e.target : null; if (!t) return;
+    e.preventDefault(); e.stopPropagation();
+    if (t.closest('#ds-pin')) { if (t.closest('[data-pinx]')) pinStop(); return; }
+    var el = t.closest(PSEL), lab = el ? pinLabel(el) : '', bar = document.querySelector('#ds-pin b');
+    if (!lab) { if (bar) bar.textContent = '테두리가 보이는 칸을 눌러 주시길 바랍니다'; return; }
+    var s = svc(), o = pinOwner(), tb = tab() || 'dash'; pinStop();
+    try { DS_CARENOTE.open(s + '|' + o + '|' + ('pin:' + tb + ':' + lab).slice(0, 180), lab); } catch (e2) {}
+  }, true);
+  document.addEventListener('keydown', function (e) { if (PIN.on && e.key === 'Escape') pinStop(); });
+  function pinPaint(v) {
+    var old = document.getElementById('ds-pinlay'); if (old) old.remove();
+    var s = svc(); if (s !== 'pet' && s !== 'baby') return; if (!pinCan()) return;
+    if (!PIN.busy && Date.now() - PIN.at > 60000) { PIN.busy = true; PIN.at = Date.now(); DS_CARENOTE.counts(s, pinOwner()).then(function (m) { PIN.busy = false; PIN.cnt = m || {}; paint(); }); }
+    var m = PIN.cnt || {}, pre = 'pin:' + (tab() || 'dash') + ':', h = '', vr = v.getBoundingClientRect(), o = pinOwner(), els = [].filter.call(document.querySelectorAll(PSEL), function (x) { return x.offsetParent !== null; });
+    Object.keys(m).forEach(function (rec) { var c = m[rec] || {}, n = +c.all || 0; if (rec.indexOf(pre) !== 0 || !n) return; var lab = rec.slice(pre.length), el = els.filter(function (x) { return pinLabel(x) === lab; })[0]; if (!el) return; var r = el.getBoundingClientRect();
+      h += '<button type="button" class="ds-pinb' + (+c.open ? ' open' : '') + '" data-cn="' + esc(s + '|' + o + '|' + rec) + '" data-cnl="' + esc(lab) + '" aria-label="' + esc(lab) + ' 댓글 ' + n + '개" style="top:' + Math.round(r.top - vr.top - 10) + 'px;left:' + Math.max(0, Math.round(r.right - vr.left - 30)) + 'px">' + n + '</button>'; });
+    if (h) { if (getComputedStyle(v).position === 'static') v.style.position = 'relative'; v.insertAdjacentHTML('beforeend', '<div id="ds-pinlay" data-no-fold="1" data-no-report="1" data-no-help="1">' + h + '</div>'); }
+  }
+  try { new MutationObserver(function (L) { L.forEach(function (x) { [].forEach.call(x.removedNodes || [], function (nd) { if (nd && nd.id === 'cn-sh') { PIN.at = 0; clearTimeout(tmr); tmr = setTimeout(paint, 200); } }); }); }).observe(document.body, { childList: true }); } catch (eO) {}
   var obs = null, tmr = 0;
   function paint() {
     var v = document.getElementById('view'); if (!v || !data()) return;
@@ -128,6 +165,7 @@
         if (top) v.insertAdjacentHTML('afterbegin', '<div id="ds-sf-top" data-no-fold="1" data-no-report="1" data-no-help="1">' + top + '</div>');
         if (bot) v.insertAdjacentHTML('beforeend', '<div id="ds-sf-bot" data-no-fold="1" data-no-report="1" data-no-help="1">' + bot + '</div>');
       }
+      if (loaded) pinPaint(v);
     } catch (e) {}
     if (obs) obs.observe(v, { childList: true });
   }
@@ -149,8 +187,8 @@
     obs = new MutationObserver(function () { clearTimeout(tmr); tmr = setTimeout(paint, 140); }); obs.observe(v, { childList: true });
     try { new MutationObserver(function () { clearTimeout(tmr); tmr = setTimeout(paint, 140); }).observe(document.body, { attributes: true, attributeFilter: ['data-lview'] }); } catch (e) {}
     document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#tabs button, #ds-tabs button')) { clearTimeout(tmr); tmr = setTimeout(paint, 320); } });
-    setTimeout(paint, 900); setTimeout(paint, 2600);
+    setTimeout(function () { pinCan(); paint(); }, 900); setTimeout(paint, 2600);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
-  window.DS_SURFACE = { paint: paint, sheet: sheet, open: open, hint: hint, due: due, ids: ids, wayOf: wayOf, state: st, mark: mark, GROUPS: GR };
+  window.DS_SURFACE = { pinStart: pinStart, pinCan: pinCan, paint: paint, sheet: sheet, open: open, hint: hint, due: due, ids: ids, wayOf: wayOf, state: st, mark: mark, GROUPS: GR };
 })();
