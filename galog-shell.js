@@ -78,7 +78,7 @@
       });
       nav.appendChild(b);
     }
-    if (!D.getElementById('ds-global-actions-spacer')) {
+    if ((SVC === 'ledger' || SVC === 'baby') && !D.getElementById('ds-global-actions-spacer')) {
       var sp = D.createElement('div'); sp.id = 'ds-global-actions-spacer'; sp.setAttribute('aria-hidden', 'true'); D.body.appendChild(sp);
     }
     if (!D.getElementById('ds-global-plus-css')) {
