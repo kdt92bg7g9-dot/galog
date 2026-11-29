@@ -147,10 +147,21 @@
   function famPeople() { var m = {}; X.house.members.forEach(function (p) { m[p.member_id] = p.email; }); X.house.joined.forEach(function (p) { m[p.owner_id] = p.email; }); return Object.keys(m).map(function (k) { return { id: k, email: m[k] || '' }; }); }
   var nameOfEmail = function (e) { return (e || '').split('@')[0] || '가족'; };
   /* 가족 공간의 구성원 이름(2026-11-29 대표 「리즈네에서 왜 구성원이 안 보여」): 프로필 모듈이 사람도 함께 보이게 — 이 공간에서 부르는 이름, 없으면 이메일 앞부분. 이 기기에만 남김 */
-  function spPplNames(sp) { var em = {}; famPeople().forEach(function (p) { em[p.id] = p.email; }); X.sharedAll.forEach(function (o) { if (!(o.id in em)) em[o.id] = o.email; });
-    var L = sp.all ? Object.keys(em).map(function (u) { return { id: u, name: '' }; }) : (sp.members || []);
-    return L.map(function (m) { return String(m.name || nameOfEmail(em[m.id] || '')).slice(0, 20); }).slice(0, 12); }
-  function spPplIds(sp) { try { return (sp.all ? [] : (sp.members || [])).map(function (m) { return String(m.id || ''); }).slice(0, 12); } catch (e) { return []; } }   /* 구성원 계정 번호 — 가족 카드가 그 사람의 프로필 사진을 찾는 데만 씀(이름과 같은 순서) */
+  /* 그 공간에서 보이는 사람들 = 공간에 고른 사람(sp.members) + 그 가족 가계부에 실제로 들어와 있는 사람(만든 사람 · 구성원 — X.famppl). 나는 빼고, 같은 사람은 한 번만 */
+  function spPpl(sp) {
+    var em = {}; famPeople().forEach(function (p) { em[p.id] = p.email; }); X.sharedAll.forEach(function (o) { if (!(o.id in em)) em[o.id] = o.email; });
+    if (sp.all) return Object.keys(em).map(function (u) { return { id: '', name: String(nameOfEmail(em[u] || '')).slice(0, 20) }; }).slice(0, 12);
+    var out = [], seen = {}, add = function (id, name) { id = String(id || ''); if ((id && (id === UID || seen[id])) ) return; if (id) seen[id] = 1; out.push({ id: id, name: String(name || nameOfEmail(em[id] || '')).slice(0, 20) }); };
+    (sp.members || []).forEach(function (m) { add(m.id, m.name); });
+    var pid = ledOf(sp), prof = pid ? X.profiles.filter(function (p) { return p.id === pid; })[0] : null;
+    if (prof && sp.kind === 'fam') {
+      if (prof.user_id && prof.user_id !== UID) add(prof.user_id, em[prof.user_id] ? nameOfEmail(em[prof.user_id]) : '만든 분');
+      ((X.famppl || {})[pid] || []).forEach(function (m) { add(m.id, m.name || '구성원'); });
+    }
+    return out.slice(0, 12);
+  }
+  function spPplNames(sp) { return spPpl(sp).map(function (m) { return m.name; }); }
+  function spPplIds(sp) { try { return spPpl(sp).map(function (m) { return m.id; }); } catch (e) { return []; } }   /* 구성원 계정 번호 — 가족 카드가 그 사람의 프로필 사진을 찾는 데만 씀(이름과 같은 순서) */
   function catKind(id) { for (var i = 0; i < X.cats.length; i++) if (X.cats[i].id === id) return X.cats[i].kind; return null; }
   function bizSum(ym, kinds) { return X.biz.reduce(function (s, e) { return s + (inYM(e.entry_date, ym) && kinds.indexOf(catKind(e.category_id)) >= 0 ? +e.amount : 0); }, 0); }
   function bizRev(ym) { return bizSum(ym, ['revenue']); }

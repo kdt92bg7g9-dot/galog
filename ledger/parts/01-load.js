@@ -50,6 +50,12 @@
     /* 가족 공간 초대 「수락 · 거절」(sql/1221): 가족 공간 초대는 저절로 참여하지 않고 여기서 묻습니다. 함수가 아직 없으면 조용히 넘어감 */
     sb.rpc('biz_family_invites_mine').then(function (q) { X.finv = (q && !q.error && Array.isArray(q.data)) ? q.data : []; if (X.finv.length) render(); }, function () { X.finv = []; });   /* 메일로 초대받은 공간에 참여(초대받은 이메일로 로그인한 사람만 — 서버 함수가 확인) */
     var r = await sb.from('biz_profiles').select('id,name,user_id,template_key,link_settings').order('created_at'); if (r.error) throw r.error; X.profiles = r.data || [];
+    /* 가족 가계부에 실제로 들어와 있는 사람(2026-11-29 대표 「왜 아무도 안 보여 · 가록이 떠야 하지 않아」): 초대 링크로 들어온 구성원은 공간에 따로 고른 사람 목록(sp.members)에 없어 가족 칸에 안 보였음.
+       가족 가계부들의 구성원(이름 · 계정 번호)을 한 번에 읽어 가족 칸이 함께 보이게 함 — 읽기만, 서버 규칙이 허락한 줄만 */
+    try { var fpIds = X.profiles.filter(isFamP).map(function (p) { return p.id; });
+      if (fpIds.length) sb.from('biz_members').select('profile_id,user_id,display_name').in('profile_id', fpIds).then(function (q) {
+        if (!q || q.error) return; var M = {}; (q.data || []).forEach(function (m) { if (m.user_id) (M[m.profile_id] = M[m.profile_id] || []).push({ id: m.user_id, name: m.display_name || '' }); });
+        var was = JSON.stringify(X.famppl || {}); X.famppl = M; if (JSON.stringify(M) !== was) render(); }, function () {}); } catch (eFP) {}
     var saved = lsGet('semteo.pid', null);
     X.pid = (X.profiles.filter(function (p) { return p.id === saved; })[0] || X.profiles.filter(function (p) { return !isFamP(p); })[0] || X.profiles[0] || {}).id || null;
     if (!X.pid) { X.cats = []; X.biz = []; X.bizMem = []; return; }
@@ -92,7 +98,7 @@
   function isClubP(p) { return isFamP(p) && !!(p.link_settings && p.link_settings.club === true); }
   function spClub(sp) { if (!sp || sp.kind !== 'fam') return false; var p = sp.led && X.profiles.filter(function (x) { return x.id === sp.led; })[0]; return p ? isClubP(p) : sp.sub === 'club'; }
   function spKindName(sp) { return sp ? (spClub(sp) ? '모임' : SPKIND[sp.kind]) : ''; }
-  function famWho(sp) { return spClub(sp) ? '구성원' : '가족'; }
+  function famWord(sp) { return spClub(sp) ? '구성원' : '가족'; }   /* 예전 이름 famWho — 아래 「가족마다 프로필」의 famWho(번호)와 이름이 겹쳐 「null과 함께 씁니다」로 나오던 것을 바로잡음(2026-11-29) */
   function famGroupName() { var F = spaces().filter(function (x) { return x.kind === 'fam'; }), c = F.filter(spClub).length; return !F.length || !c ? '가족' : c === F.length ? '모임' : '가족 · 모임'; }
   function ledOf(sp) { return !sp ? null : sp.kind === 'store' ? (sp.biz || null) : sp.kind === 'fam' ? (sp.led || null) : null; }
   function withJoined(L) {
@@ -339,7 +345,7 @@
       var ids = Object.keys(ppl), mem = {}; (sp.members || []).forEach(function (m) { mem[m.id] = m; });
       body += '<b style="font-size:15px">이 공간의 구성원</b>'
         + (ids.length ? ids.map(function (u) { var on = sp.all || !!mem[u], nm = (mem[u] && mem[u].name) || ''; return '<div class="row" style="gap:10px;border-top:1px solid var(--u-hair);padding-top:10px"><label style="display:flex;align-items:center;gap:10px;flex:none;min-height:44px;cursor:pointer"><input type="checkbox" data-spm="' + esc(u) + '"' + (on ? ' checked' : '') + ' style="width:22px;height:22px;accent-color:var(--s-fam)"><span class="sub" style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(nameOfEmail(ppl[u] || '')) + '</span></label><input type="text" data-spn="' + esc(u) + '" maxlength="12" value="' + esc(nm) + '" placeholder="부를 이름 예: 엄마" aria-label="이 공간에서 부를 이름" style="flex:1;min-width:0;min-height:44px;border-radius:12px;border:1px solid var(--u-hair2);padding:0 12px;background:var(--u-surf);color:var(--u-ink);font:inherit;font-size:15px"></div>'; }).join('')
-          : '<span class="sub">아직 연결된 ' + famWho(sp) + '이 없습니다. 공간을 만든 뒤 「함께 쓰는 사람」의 「+ 추가하기」로 사람을 더하시길 바랍니다.</span>')
+          : '<span class="sub">아직 연결된 ' + famWord(sp) + '이 없습니다. 공간을 만든 뒤 「함께 쓰는 사람」의 「+ 추가하기」로 사람을 더하시길 바랍니다.</span>')
         + '<span class="sub">고른 사람이 「내 가계부 보여 주기」를 켠 가계부만 이 공간에 모입니다. 내 가계부는 「나」에 그대로 있습니다.</span>';
     } else if (sp.kind === 'store') {
       body += bizProfs().length ? F('fBizP', '연결할 사업장', '<select id="fBizP" class="sel">' + bizProfs().map(function (p) { return '<option value="' + esc(p.id) + '"' + (p.id === sp.biz ? ' selected' : '') + '>' + esc(p.name || '사업장') + '</option>'; }).join('') + '</select>') : '<span class="sub">아직 사업장이 없습니다. 공간을 만든 뒤 사업장을 만들 수 있습니다.</span>';

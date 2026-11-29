@@ -32,7 +32,7 @@
   };
   /* 가족 가계부 흉내(2026-11-29 — 구성원별 보는 범위 시험): qa.famled=own(내가 만든 가족 · 구성원 1명) | nov(남이 만든 가족 · 내 가계부 보기 꺼짐) */
   try { var FL = localStorage.getItem('qa.famled'); if (FL) { T.biz_profiles = [{ id: 'p1', name: '(예시) 우리 집', user_id: FL === 'own' ? UID : 'u-own', template_key: 'family' }];
-    T.biz_members = FL === 'own' ? [{ id: 'm2', user_id: 'u-fam', display_name: '(예시) 동생', perms: { entry: 'edit', report: 'view' } }] : [{ id: 'm1', user_id: UID, display_name: '나', perms: {} }];
+    T.biz_members = FL === 'own' ? [{ id: 'm2', profile_id: 'p1', user_id: 'u-fam', display_name: '(예시) 동생', perms: { entry: 'edit', report: 'view' } }] : [{ id: 'm1', user_id: UID, display_name: '나', perms: {} }];
     if (FL === 'nov') T.biz_entries = []; } } catch (e) {}
   /* 중복으로 보이는 기록 흉내(2026-11-29): qa.dup=1 — 같은 날 · 같은 금액 · 같은 분류를 두 사람이 한 번씩 */
   try { if (localStorage.getItem('qa.dup') === '1') { T.biz_entries.push({ id: 'dp1', category_id: 'c1', entry_date: day(2), amount: 38500, memo: '(예시) 장보기', created_by: UID }, { id: 'dp2', category_id: 'c1', entry_date: day(2), amount: 38500, memo: '(예시) 마트', created_by: 'u-fam' }); } } catch (e) {}

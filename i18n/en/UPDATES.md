@@ -1,3 +1,7 @@
+## v3.54.69 — Every member now shows in the family area (2026-11-29)
+
+- Members who joined through an invite link now appear in the family area. People who joined also see the family's creator and the other members.
+
 ## v3.54.68 — Tidier notices (2026-11-29)
 
 - A green check now appears before a notice when a save or record succeeds, and the "Undo" notice on the pet screen no longer covers the bottom menu.

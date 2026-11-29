@@ -934,6 +934,7 @@ def fam_scope(pg):
     pg.evaluate("() => localStorage.setItem('qa.famled', 'own')")
     pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(4500); clean(pg)
     pg.evaluate("() => { var b = document.querySelector('[data-sp=fam]'); b && b.click(); }"); pg.wait_for_timeout(1800)
+    ok(S, '가족 칸에 가계부 구성원(초대 링크로 들어온 사람)도 보임', pg.evaluate("() => !!document.querySelector('.h4-hu[data-uid=\"u-fam\"]') && /동생/.test(document.querySelector('.h4-hu[data-uid=\"u-fam\"]').textContent)"), pg.evaluate("() => [].map.call(document.querySelectorAll('.h4-hu'), function (x) { return x.textContent; }).join('|')"))
     pg.evaluate("() => { var b = document.querySelector('#tabs [data-tab=settings]'); b && b.click(); }"); pg.wait_for_timeout(1200)
     pg.evaluate("() => { var b = document.querySelector('[data-famperm],[data-memperm]'); if (b) { if (window.DS_TABTILES) DS_TABTILES.reveal(b); b.click(); } }"); pg.wait_for_timeout(900)
     ok(S, '권한 창: 가계부 「보기」를 끌 수 있음', pg.evaluate("() => { var b = document.querySelector('[data-fpk=\"led:view\"]'); return !!b && !b.disabled && b.getAttribute('aria-checked') === 'true'; }"))

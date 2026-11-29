@@ -107,6 +107,12 @@
     /* 가족 공간 초대 「수락 · 거절」(sql/1221): 가족 공간 초대는 저절로 참여하지 않고 여기서 묻습니다. 함수가 아직 없으면 조용히 넘어감 */
     sb.rpc('biz_family_invites_mine').then(function (q) { X.finv = (q && !q.error && Array.isArray(q.data)) ? q.data : []; if (X.finv.length) render(); }, function () { X.finv = []; });   /* 메일로 초대받은 공간에 참여(초대받은 이메일로 로그인한 사람만 — 서버 함수가 확인) */
     var r = await sb.from('biz_profiles').select('id,name,user_id,template_key,link_settings').order('created_at'); if (r.error) throw r.error; X.profiles = r.data || [];
+    /* 가족 가계부에 실제로 들어와 있는 사람(2026-11-29 대표 「왜 아무도 안 보여 · 가록이 떠야 하지 않아」): 초대 링크로 들어온 구성원은 공간에 따로 고른 사람 목록(sp.members)에 없어 가족 칸에 안 보였음.
+       가족 가계부들의 구성원(이름 · 계정 번호)을 한 번에 읽어 가족 칸이 함께 보이게 함 — 읽기만, 서버 규칙이 허락한 줄만 */
+    try { var fpIds = X.profiles.filter(isFamP).map(function (p) { return p.id; });
+      if (fpIds.length) sb.from('biz_members').select('profile_id,user_id,display_name').in('profile_id', fpIds).then(function (q) {
+        if (!q || q.error) return; var M = {}; (q.data || []).forEach(function (m) { if (m.user_id) (M[m.profile_id] = M[m.profile_id] || []).push({ id: m.user_id, name: m.display_name || '' }); });
+        var was = JSON.stringify(X.famppl || {}); X.famppl = M; if (JSON.stringify(M) !== was) render(); }, function () {}); } catch (eFP) {}
     var saved = lsGet('semteo.pid', null);
     X.pid = (X.profiles.filter(function (p) { return p.id === saved; })[0] || X.profiles.filter(function (p) { return !isFamP(p); })[0] || X.profiles[0] || {}).id || null;
     if (!X.pid) { X.cats = []; X.biz = []; X.bizMem = []; return; }
@@ -149,7 +155,7 @@
   function isClubP(p) { return isFamP(p) && !!(p.link_settings && p.link_settings.club === true); }
   function spClub(sp) { if (!sp || sp.kind !== 'fam') return false; var p = sp.led && X.profiles.filter(function (x) { return x.id === sp.led; })[0]; return p ? isClubP(p) : sp.sub === 'club'; }
   function spKindName(sp) { return sp ? (spClub(sp) ? '모임' : SPKIND[sp.kind]) : ''; }
-  function famWho(sp) { return spClub(sp) ? '구성원' : '가족'; }
+  function famWord(sp) { return spClub(sp) ? '구성원' : '가족'; }   /* 예전 이름 famWho — 아래 「가족마다 프로필」의 famWho(번호)와 이름이 겹쳐 「null과 함께 씁니다」로 나오던 것을 바로잡음(2026-11-29) */
   function famGroupName() { var F = spaces().filter(function (x) { return x.kind === 'fam'; }), c = F.filter(spClub).length; return !F.length || !c ? '가족' : c === F.length ? '모임' : '가족 · 모임'; }
   function ledOf(sp) { return !sp ? null : sp.kind === 'store' ? (sp.biz || null) : sp.kind === 'fam' ? (sp.led || null) : null; }
   function withJoined(L) {
@@ -396,7 +402,7 @@
       var ids = Object.keys(ppl), mem = {}; (sp.members || []).forEach(function (m) { mem[m.id] = m; });
       body += '<b style="font-size:15px">이 공간의 구성원</b>'
         + (ids.length ? ids.map(function (u) { var on = sp.all || !!mem[u], nm = (mem[u] && mem[u].name) || ''; return '<div class="row" style="gap:10px;border-top:1px solid var(--u-hair);padding-top:10px"><label style="display:flex;align-items:center;gap:10px;flex:none;min-height:44px;cursor:pointer"><input type="checkbox" data-spm="' + esc(u) + '"' + (on ? ' checked' : '') + ' style="width:22px;height:22px;accent-color:var(--s-fam)"><span class="sub" style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(nameOfEmail(ppl[u] || '')) + '</span></label><input type="text" data-spn="' + esc(u) + '" maxlength="12" value="' + esc(nm) + '" placeholder="부를 이름 예: 엄마" aria-label="이 공간에서 부를 이름" style="flex:1;min-width:0;min-height:44px;border-radius:12px;border:1px solid var(--u-hair2);padding:0 12px;background:var(--u-surf);color:var(--u-ink);font:inherit;font-size:15px"></div>'; }).join('')
-          : '<span class="sub">아직 연결된 ' + famWho(sp) + '이 없습니다. 공간을 만든 뒤 「함께 쓰는 사람」의 「+ 추가하기」로 사람을 더하시길 바랍니다.</span>')
+          : '<span class="sub">아직 연결된 ' + famWord(sp) + '이 없습니다. 공간을 만든 뒤 「함께 쓰는 사람」의 「+ 추가하기」로 사람을 더하시길 바랍니다.</span>')
         + '<span class="sub">고른 사람이 「내 가계부 보여 주기」를 켠 가계부만 이 공간에 모입니다. 내 가계부는 「나」에 그대로 있습니다.</span>';
     } else if (sp.kind === 'store') {
       body += bizProfs().length ? F('fBizP', '연결할 사업장', '<select id="fBizP" class="sel">' + bizProfs().map(function (p) { return '<option value="' + esc(p.id) + '"' + (p.id === sp.biz ? ' selected' : '') + '>' + esc(p.name || '사업장') + '</option>'; }).join('') + '</select>') : '<span class="sub">아직 사업장이 없습니다. 공간을 만든 뒤 사업장을 만들 수 있습니다.</span>';
@@ -598,10 +604,21 @@
   function famPeople() { var m = {}; X.house.members.forEach(function (p) { m[p.member_id] = p.email; }); X.house.joined.forEach(function (p) { m[p.owner_id] = p.email; }); return Object.keys(m).map(function (k) { return { id: k, email: m[k] || '' }; }); }
   var nameOfEmail = function (e) { return (e || '').split('@')[0] || '가족'; };
   /* 가족 공간의 구성원 이름(2026-11-29 대표 「리즈네에서 왜 구성원이 안 보여」): 프로필 모듈이 사람도 함께 보이게 — 이 공간에서 부르는 이름, 없으면 이메일 앞부분. 이 기기에만 남김 */
-  function spPplNames(sp) { var em = {}; famPeople().forEach(function (p) { em[p.id] = p.email; }); X.sharedAll.forEach(function (o) { if (!(o.id in em)) em[o.id] = o.email; });
-    var L = sp.all ? Object.keys(em).map(function (u) { return { id: u, name: '' }; }) : (sp.members || []);
-    return L.map(function (m) { return String(m.name || nameOfEmail(em[m.id] || '')).slice(0, 20); }).slice(0, 12); }
-  function spPplIds(sp) { try { return (sp.all ? [] : (sp.members || [])).map(function (m) { return String(m.id || ''); }).slice(0, 12); } catch (e) { return []; } }   /* 구성원 계정 번호 — 가족 카드가 그 사람의 프로필 사진을 찾는 데만 씀(이름과 같은 순서) */
+  /* 그 공간에서 보이는 사람들 = 공간에 고른 사람(sp.members) + 그 가족 가계부에 실제로 들어와 있는 사람(만든 사람 · 구성원 — X.famppl). 나는 빼고, 같은 사람은 한 번만 */
+  function spPpl(sp) {
+    var em = {}; famPeople().forEach(function (p) { em[p.id] = p.email; }); X.sharedAll.forEach(function (o) { if (!(o.id in em)) em[o.id] = o.email; });
+    if (sp.all) return Object.keys(em).map(function (u) { return { id: '', name: String(nameOfEmail(em[u] || '')).slice(0, 20) }; }).slice(0, 12);
+    var out = [], seen = {}, add = function (id, name) { id = String(id || ''); if ((id && (id === UID || seen[id])) ) return; if (id) seen[id] = 1; out.push({ id: id, name: String(name || nameOfEmail(em[id] || '')).slice(0, 20) }); };
+    (sp.members || []).forEach(function (m) { add(m.id, m.name); });
+    var pid = ledOf(sp), prof = pid ? X.profiles.filter(function (p) { return p.id === pid; })[0] : null;
+    if (prof && sp.kind === 'fam') {
+      if (prof.user_id && prof.user_id !== UID) add(prof.user_id, em[prof.user_id] ? nameOfEmail(em[prof.user_id]) : '만든 분');
+      ((X.famppl || {})[pid] || []).forEach(function (m) { add(m.id, m.name || '구성원'); });
+    }
+    return out.slice(0, 12);
+  }
+  function spPplNames(sp) { return spPpl(sp).map(function (m) { return m.name; }); }
+  function spPplIds(sp) { try { return spPpl(sp).map(function (m) { return m.id; }); } catch (e) { return []; } }   /* 구성원 계정 번호 — 가족 카드가 그 사람의 프로필 사진을 찾는 데만 씀(이름과 같은 순서) */
   function catKind(id) { for (var i = 0; i < X.cats.length; i++) if (X.cats[i].id === id) return X.cats[i].kind; return null; }
   function bizSum(ym, kinds) { return X.biz.reduce(function (s, e) { return s + (inYM(e.entry_date, ym) && kinds.indexOf(catKind(e.category_id)) >= 0 ? +e.amount : 0); }, 0); }
   function bizRev(ym) { return bizSum(ym, ['revenue']); }
@@ -1404,7 +1421,7 @@
   function famStartCard(sp) {
     var nm = sp ? sp.name : (spClub(sp) ? '우리 모임' : '우리 가족');
     return '<div class="card hl" style="gap:10px" data-ds-new="2026-11-20"><b style="font-size:17px">「' + esc(nm) + '」 가계부 시작하기</b>'
-      + '<span class="sub">이 공간은 따로 쓰는 가계부입니다. 여기서 기록한 건은 이 공간에만 남고, 초대해서 참여한 ' + famWho(sp) + '과 함께 씁니다. 내 가계부의 기록은 「내 가계부에서 공유」로 고른 건만 올라옵니다.</span>'
+      + '<span class="sub">이 공간은 따로 쓰는 가계부입니다. 여기서 기록한 건은 이 공간에만 남고, 초대해서 참여한 ' + famWord(sp) + '과 함께 씁니다. 내 가계부의 기록은 「내 가계부에서 공유」로 고른 건만 올라옵니다.</span>'
       + '<button type="button" class="btn" data-famstart="1" style="background:var(--s-fam);color:var(--u-on)">이 공간 가계부 만들기</button></div>';
   }
   var FAMCATS = [['expense', '식비'], ['expense', '생활용품'], ['expense', '주거 · 관리비'], ['expense', '공과금'], ['expense', '교통'], ['expense', '의료'], ['expense', '교육 · 육아'], ['expense', '경조사'], ['expense', '여가'], ['expense', '기타'], ['revenue', '수입']];
@@ -1422,7 +1439,7 @@
     try {
       var rp = { data: await famLedMake(sp) };
       X.profiles.push(rp.data); lsSet('semteo.pid', rp.data.id); await load(['biz']);
-      S.busy = false; render(); toast('「' + sp.name + '」 가계부를 만들었습니다. 아래 「+ 추가하기」로 ' + famWho(sp) + '을 더할 수 있습니다');
+      S.busy = false; render(); toast('「' + sp.name + '」 가계부를 만들었습니다. 아래 「+ 추가하기」로 ' + famWord(sp) + '을 더할 수 있습니다');
     } catch (e) { S.busy = false; btn.disabled = false; toast((e && e.message && /[가-힣]/.test(e.message)) ? e.message : '가계부를 만들지 못했습니다'); }
   }
   /* ---------- 함께 모으기(2026-11-23 대표 「곗돈처럼 모임이나 가족이 돈 모을 때」, sql/1243) ----------
