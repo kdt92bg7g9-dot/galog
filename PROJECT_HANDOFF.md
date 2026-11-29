@@ -1,9 +1,9 @@
 # PROJECT_HANDOFF — DATASMITH / 가록
 
 작성일: 2026-11-30
-기준 브랜치: `main`
-기준 버전: `3.54.93`
-기준 커밋: `d10368b6369c857118ac0fd49dc784566e8005cf`
+기준 브랜치: `codex/finish-backlog-final-2026-11-30` (검토용, main 미병합)
+기준 버전: `3.54.94` (검토 브랜치)
+기준 커밋: `3ccb175f2be387beeba823f9b54f5ce59fa8dc35`
 
 ## 1. 프로젝트 개요
 
@@ -68,8 +68,8 @@
 - 연결 권한: `pull=true`, `push=true`, `admin=true`.
 - 트리의 파일 수: 2,240개.
 - `README.md`, `CLAUDE.md`, `OPERATING_RULES.md`, `VERSION`, `DESIGN-SYSTEM-v3.md`, `docs/UX-PRINCIPLES.md`, `docs/DESIGN-RULES.md`, `docs/ROLE-CTO-CPO.md`, `docs/VOICE-GUIDE.md`, `docs/ERROR-RESPONSE-LOG.md`, `help/ledger.js`, `scripts/qa-crud/run.py`를 읽어 확인함.
-- 기존 `PROJECT_HANDOFF.md`는 없었음.
-- 이 점검 세션에서는 실제 브라우저/Playwright 테스트와 Supabase 운영 환경 테스트를 실행하지 않았음. 위 테스트 명령은 후속 실행 목록이지, 이번 세션의 통과 결과가 아님.
+- 기존 핸드오프 내용을 유지하면서 2026-11-30 작업 상태를 아래 8절에 추가함.
+- 이번 세션에서는 수정 대상 JavaScript 7개 파일의 파서 구문 검사를 실행해 통과함. 실제 iPhone 브라우저/Playwright, 전체 QA, Supabase 운영 환경 테스트는 실행하지 않았음. 위 테스트 명령은 후속 실행 목록이며 통과 결과로 간주하지 않음.
 
 ## 6. 다음 작업 순서
 
@@ -82,3 +82,53 @@
 ## 7. 세션 재개 원칙
 
 다음 작업자는 먼저 이 문서와 `CLAUDE.md`, `OPERATING_RULES.md`를 읽고, 기준 브랜치가 여전히 최신인지 확인한다. 현재 문서의 버전·커밋보다 저장소가 앞서 있으면 이 문서를 사실로 간주하지 말고 최신 상태를 다시 조사한다.
+
+
+## 8. 2026-11-30 미뤄 둔 항목 — 검토 브랜치 v3.54.94
+
+검토 브랜치: codex/finish-backlog-final-2026-11-30
+
+### 반영한 코드 초안
+
+1. **공통 하단 ＋**
+   - 로그인 홈은 서비스 선택 메뉴, 계정 화면은 동일한 서비스 선택 메뉴를 열도록 준비.
+   - 가계부·펫케어·육아 화면은 기존 입력 동작을 재사용하고, 나머지 서비스 페이지는 공통 FAB 컨트롤러를 통해 입력 탭·빠른 입력 버튼을 찾도록 구성.
+   - 아이폰 safe-area, 고정 위치, 스크롤 하단 여백을 고려. 기존 대시보드와 탭 배열은 변경하지 않음.
+   - 가계부의 칸 댓글 모드는 공통 ＋ 메뉴에서 열도록 연결. 펫케어·육아는 기존 댓글 기능을 재사용.
+2. **기록·통계 탭**
+   - 관련 신호 한 줄에서 연결된 근거 기록만 보는 창을 열고, 통계 탭에서는 같은 신호의 분석 카드를 찾아 펼치도록 연결.
+3. **병원 기록 후 이어서 남기기**
+   - 기존 진료 저장 후 가계부·캘린더·몸무게 입력으로 이어지는 연결을 유지하고, 선택 항목의 목적과 저장 방식이 화면에 드러나도록 안내 문구를 보완.
+4. **오래 안 쓴 기능**
+   - 실제 기능을 연 날짜를 사용 추적 기준으로 사용. 기존 저장값은 새 추적 버전으로 분리해 오늘부터 계산하며, 첫 하루 동안 추천을 막던 대기 조건은 제거.
+5. **대시보드**
+   - 사용자가 요청한 대로 기존 모양을 유지. 큰 단추 네 개의 재배치나 전체 틀 교체는 하지 않음.
+
+### 변경 파일
+
+- galog-shell.js
+- datasmith-fab.js
+- datasmith-os.js
+- datasmith-surface.js
+- datasmith-chain.js
+- ledger/parts/03-common.js
+- VERSION, CHANGELOG.md, UPDATES.md
+- global-nav.js의 공통 컨트롤러 로더는 현재 main과 검토 브랜치가 동일한 상태임.
+
+### 검증 및 제한
+
+- JavaScript 파서 구문 검사: 7개 파일 통과.
+- 코드 수준 확인: 병원 저장 후 PetChain.go 연결, 가계부 #fab 입력 진입, 펫케어 quick-menu, 영유아 data-q=more 진입을 확인.
+- 실제 iPhone Safari/앱에서 하단 ＋ 표시·탭 동작, 댓글 권한별 노출, 분석 카드 이동, 병원 저장 후 세 입력 창 순차 실행은 아직 직접 검증하지 않음.
+- GitHub Pages 배포 워크플로는 main push 때만 실행되므로, 이 검토 브랜치에서는 운영 배포가 발생하지 않음.
+- Supabase SQL·RLS·RPC·운영 데이터 변경 없음.
+- 프로젝트 운영 규칙에 따라 대표가 「이제 최종 반영해줘」라고 명시하기 전에는 main 병합·운영 배포를 하지 않는다.
+
+### 다음 실행 순서
+
+1. 검토 브랜치에서 PR 생성 후 코드 차이와 정적 점검 확인.
+2. 실제 iPhone에서 홈·계정·가계부·펫케어·육아·이력서·스포츠 페이지를 열어 ＋ 위치와 기록 진입을 확인.
+3. 기록/통계 신호가 있는 테스트 데이터로 관련 기록 창과 분석 카드 펼침을 확인.
+4. 병원 기록을 저장하고 가계부·캘린더·몸무게 입력 창이 선택 순서대로 열리는지 확인.
+5. node scripts/check-version.js, node scripts/check-updates.js, node scripts/check-help.js, node scripts/check-surface.js, node scripts/check-vocab.js, node scripts/check-ledger.js, node scripts/build-ledger.js --check 및 관련 QA를 실행.
+6. 대표의 최종 반영 승인 후에만 main 병합·운영 배포.
