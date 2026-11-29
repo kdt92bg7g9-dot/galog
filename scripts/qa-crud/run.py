@@ -661,7 +661,12 @@ def tour1(pg):
         pg.evaluate("() => document.querySelector('#ds-t1 [data-t1=check]').click()"); pg.wait_for_timeout(950)
         ok(S, kind + ' · 체크하면 해야 할 일 2/3 · 2단계로', pg.evaluate("() => /^2/.test(document.querySelector('#ds-t1 .t1-td .t1-hd b').textContent) && !!document.querySelector('#ds-t1 [data-t1=rec]')"))
         pg.evaluate("() => document.querySelector('#ds-t1 [data-t1=rec]').click()"); pg.wait_for_timeout(250)
-        ok(S, kind + ' · 큰 단추를 누르면 오늘 기록에 한 줄 · 이어지는 기록 단추', pg.evaluate("() => !!document.querySelector('#ds-t1 .t1-lg.t1-nw') && !!document.querySelector('#ds-t1 [data-t1=link]')"))
+        ok(S, kind + ' · 큰 단추를 누르면 오늘 기록에 한 줄 · ＋ 를 눌러 보게 함', pg.evaluate("() => !!document.querySelector('#ds-t1 .t1-lg.t1-nw') && !!document.querySelector('#ds-t1 [data-t1=plus]')"))
+        pg.evaluate("() => document.querySelector('#ds-t1 [data-t1=plus]').click()"); pg.wait_for_timeout(250)
+        ok(S, kind + ' · ＋ → 직접 기록 · 말로 기록 두 단추 + 예시 한 줄(화면 안)', pg.evaluate("() => { var m = document.querySelector('#ds-t1 .t1-pm'), b = document.querySelectorAll('#ds-t1 [data-t1=pm]'); if (!m || b.length !== 2) return false; var r = m.getBoundingClientRect(); return /직접 기록/.test(m.innerText) && /말로 기록/.test(m.innerText) && /「.+」/.test(m.innerText) && r.left >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight; }"))
+        if kind == 'pet': pg.screenshot(path='/tmp/t1-plus.png')
+        pg.evaluate("() => document.querySelector('#ds-t1 [data-t1=pm]').click()"); pg.wait_for_timeout(250)
+        ok(S, kind + ' · 고르면 이어지는 기록 단계로', pg.evaluate("() => !!document.querySelector('#ds-t1 [data-t1=link]')"))
         pg.evaluate("() => document.querySelector('#ds-t1 [data-t1=link]').click()"); pg.wait_for_timeout(200)
         ok(S, kind + ' · 이어 기록 결과 줄', pg.evaluate("() => !!document.querySelector('#ds-t1 .t1-ok')"))
         for st in ['통계', '알림']:

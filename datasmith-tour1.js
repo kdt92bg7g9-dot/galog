@@ -24,7 +24,7 @@
       link: { t: '병원 기록 · (예시) 동네 동물병원', a: '진료비 ₩45,000', b: '가계부 지출', go: '지출에도 함께 기록', done: '가계부 지출에 ₩45,000 을 기록했습니다', c2: '진료비는 고르실 때만 가계부 지출로 이어집니다.' },
       stat: { t: '최근 7일 산책', v: '270', u: '분', bars: [30, 42, 25, 48, 40, 55, 30], tiles: [['약 체크', '6 / 7', '최근 7일'], ['이번 달 지출', '₩128,000', '진료 · 사료 · 간식']] },
       sig: [[PET, '최근 3일 무른 변 3회 기록', '이어진다면 동물병원에 문의해 보시길 권합니다.'], [ACC, '심장사상충 약 · D-3', '25일에 예정되어 있습니다.'], [BABY, '지난주 기록 요약', '산책 270분 · 약 6일 · 병원 1회']],
-      end: ['반려동물 등록하기', '/pet/'] },
+      say: '콩이 산책 30분', end: ['반려동물 등록하기', '/pet/'] },
     baby: { c: BABY, nm: '영유아', sub: '수유 · 기저귀 · 수면 · 성장', who: '(예시) 봄이', av: '봄', ws: '생후 128일',
       todo: [['봄이 목욕', '09:00', 1], ['기저귀 주문', '오늘', 0], ['영유아 검진 예약', '12일', 0]], ti: 1,
       btn: [['수유', BABY, 'bottle'], ['기저귀', BRN, 'drop'], ['수면', PET, 'moon'], ['체온', ACC, 'temp']], bi: 0, rec: ['분유', '160ml', BABY],
@@ -32,7 +32,7 @@
       link: { t: '병원 기록 · (예시) 동네 소아과', a: '진료비 ₩12,000', b: '가계부 지출', go: '지출에도 함께 기록', done: '가계부 지출에 ₩12,000 을 기록했습니다', c2: '금액 · 날짜만 넘기며, 진료 내용은 넘기지 않습니다.' },
       stat: { t: '최근 7일 수유', v: '43', u: '회', bars: [34, 40, 36, 44, 38, 46, 40], tiles: [['수면', '11.5', '하루 평균 시간'], ['기저귀', '6.2', '하루 평균 회']] },
       sig: [[BABY, '영유아 검진 기간입니다', '정확한 일정은 공식 안내에서 확인하시길 바랍니다.'], [ACC, '영유아 검진 예약 · D-3', '12일에 예정되어 있습니다.'], [PET, '지난주 기록 요약', '수유 43회 · 수면 하루 11.5시간']],
-      end: ['영유아 등록하기', '/baby/'] },
+      say: '봄이 분유 160', end: ['영유아 등록하기', '/baby/'] },
     preg: { c: PREG, nm: '태아', sub: '임신 주차 · 몸 상태 · 진료', who: '(예시) 봄이 · 태아', av: '봄', ws: '임신 24주차',
       todo: [['아침 산책', '08:00', 1], ['출산 준비물 확인', '오늘', 0], ['정기 진료', '14일', 0]], ti: 1,
       btn: [['몸 상태', PREG, 'heart'], ['몸무게', PET, 'scale'], ['진료', ACC, 'clinic'], ['일기', BRN, 'pen']], bi: 0, rec: ['몸 상태', '좋음', PREG],
@@ -40,7 +40,7 @@
       link: { t: '진료 일정 · (예시) 동네 산부인과', a: '정기 진료 · 14일', b: '캘린더 · 다가오는 일', go: '캘린더에도 함께 넣기', done: '캘린더에 「병원 예약」으로 넣었습니다', c2: '날짜와 「병원 예약」이라는 이름만 넘깁니다.' },
       stat: { t: '최근 7주 몸무게', v: '58.4', u: 'kg', bars: [40, 42, 43, 45, 46, 48, 50], tiles: [['몸 상태 기록', '6 / 7', '최근 7일'], ['다음 진료', 'D-5', '14일']] },
       sig: [[ACC, '정기 진료 · D-5', '14일에 예정되어 있습니다.'], [PREG, '임신 24주차가 되었습니다', '출산 예정일을 기준으로 계산한 주차입니다.'], [PET, '지난주 기록 요약', '몸 상태 6일 · 일기 2건']],
-      end: ['태아 기록 시작하기', '/baby/'] },
+      say: '몸무게 58.4', end: ['태아 기록 시작하기', '/baby/'] },
     ledger: { c: ACC, nm: '가계부', sub: '지출 · 수입 · 고정비', who: '(예시) 우리 집 가계부', av: '家', ws: '이번 달 지출 ₩1,240,000',
       todo: [['장보기', '오전', 1], ['관리비 납부', '25일', 0], ['카드 대금 확인', '27일', 0]], ti: 1,
       btn: [['지출', ACC, 'out'], ['수입', PET, 'inn'], ['고정비', BRN, 'fix'], ['캘린더', BABY, 'cal']], bi: 0, rec: ['점심', '₩9,000', ACC],
@@ -48,10 +48,10 @@
       link: { t: '매달 같은 지출 · 통신비', a: '통신비 ₩55,000', b: '고정비', go: '고정비로 등록', done: '고정비로 등록했습니다 · 다음 달부터 미리 채웁니다', c2: '반복되는 지출은 한 번만 등록하면 됩니다.' },
       stat: { t: '이번 달 분류별 지출', v: '124', u: '만 원', bars: [52, 30, 22, 18, 14, 10, 8], lab: ['식비', '주거', '교통', '생활', '의료', '여가', '기타'], tiles: [['예산 사용', '68%', '이번 달'], ['남은 예산', '₩580,000', '말일까지']] },
       sig: [[ACC, '식비가 예산의 80%를 넘었습니다', '이번 달 식비 기록을 살펴보시길 권합니다.'], [BRN, '관리비 납부 · D-3', '25일에 예정되어 있습니다.'], [PET, '지난주 기록 요약', '지출 12건 · 가장 많이 쓴 분류 식비']],
-      end: ['첫 지출 기록하기', '/ledger/'] }
+      say: '점심 9,000원', end: ['첫 지출 기록하기', '/ledger/'] }
   };
   var ORDER = ['pet', 'baby', 'preg', 'ledger'];
-  var S = { kind: 'pet', step: 0, done: 1, walked: false, linked: false }, root = null;
+  var S = { kind: 'pet', step: 0, done: 1, walked: false, linked: false, plus: 0 }, root = null;
 
   function ul(w) { var c = w.charCodeAt(w.length - 1); return (c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28) ? '을' : '를'; }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -94,7 +94,7 @@
       + '#ds-t1 .t1-rg{position:absolute;border-radius:18px;box-shadow:0 0 0 4px rgba(168,67,47,.55),0 0 0 9999px rgba(31,27,22,.38);z-index:4;pointer-events:none;transition:all .2s}'
       + '#ds-t1 .t1-co{position:absolute;left:16px;right:16px;background:#1F1B16;color:#fff;border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;box-shadow:0 12px 28px rgba(31,27,22,.28);z-index:5}#ds-t1 .t1-co:before{content:"";position:absolute;left:var(--ax,40px);width:14px;height:14px;background:#1F1B16;transform:rotate(45deg);top:-7px}#ds-t1 .t1-co.t1-up:before{top:auto;bottom:-7px}'
       + '#ds-t1 .t1-co b{font-size:15.5px;letter-spacing:-.02em}#ds-t1 .t1-co p{margin:0;font-size:13px;line-height:1.5;opacity:.82}#ds-t1 .t1-co .t1-nx{align-self:flex-end;min-height:40px;padding:0 16px;border-radius:999px;background:#fff;color:#1F1B16;font-size:13px;font-weight:800}#ds-t1 .t1-co .t1-nx.t1-gh{background:none;color:#fff;opacity:.8;text-decoration:underline}'
-      + '#ds-t1 .t1-hit{position:relative;z-index:5}'
+      + '#ds-t1 .t1-hit{position:relative;z-index:5}#ds-t1 .t1-plb{all:unset;cursor:pointer;display:flex;border-radius:50%;margin-top:-16px}#ds-t1 .t1-nb .t1-pl .t1-plb i{margin-top:0}#ds-t1 .t1-nb .t1-pl i{transition:transform .2s}.t1-pm{margin-top:auto;align-self:center;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 16px;border-radius:22px;background:#FBF8F2;border:1px solid rgba(31,27,22,.12);box-shadow:0 10px 28px rgba(31,27,22,.16)}.t1-say{font-size:14px;font-weight:700;color:#5E564C}.t1-pmr{display:flex;gap:10px}#ds-t1 .t1-pmr button{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;height:48px;padding:0 18px;border-radius:999px;background:#A8432F;color:#fff;font-size:15px;font-weight:700;box-sizing:border-box}'
       + '#ds-t1 .t1-pg{padding:calc(36px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));gap:12px}#ds-t1 h1{margin:6px 0 0;font-size:28px;line-height:1.3;letter-spacing:-.04em;font-weight:800}#ds-t1 .t1-ld{margin:0 0 6px;font-size:15px;line-height:1.6;color:#6B6358}'
       + '#ds-t1 .t1-mk{width:44px;height:44px;border-radius:13px;background:#A8432F;color:#F3EEE3;display:flex;align-items:center;justify-content:center;font-family:\'Cormorant Garamond\',Georgia,serif;font-weight:700;font-size:25px}'
       + '#ds-t1 .t1-pk{background:#FBF8F2;border-radius:22px;padding:16px;display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:2px solid transparent;min-height:84px}#ds-t1 .t1-pk[aria-checked=true]{border-color:var(--c)}#ds-t1 .t1-pk .t1-sw{width:48px;height:48px;border-radius:15px;background:var(--c);flex:none}#ds-t1 .t1-pk b{font-size:17px;display:block}'
@@ -110,9 +110,16 @@
     var d = ''; for (var i = 1; i <= 5; i++) d += '<i class="' + (i <= S.step ? 't1-on' : '') + (i === S.step ? ' t1-cur' : '') + '"></i>';
     return '<div class="t1-bd"><span class="t1-tg">예시 화면</span><span class="t1-dt" role="img" aria-label="5단계 가운데 ' + S.step + '단계">' + d + '</span><button type="button" class="t1-sk" data-t1="skip">건너뛰기</button></div>';
   }
-  function nav(on) {
-    function it(k, n) { return '<span class="' + (on === n ? 't1-on' : '') + '">' + svg(k, on === n ? ACC : '#9A9187', 22, 1.9) + n + '</span>'; }
-    return '<div class="t1-nb" aria-hidden="true">' + it('home', '대시보드') + it('list', '기록') + '<span class="t1-pl"><i>+</i></span>' + it('stat', '통계') + it('gear', '설정') + '</div>';
+  /* plus: 1 = 가운데 ＋ 를 눌러 보게(밝게 띄움) · 2 = 눌러서 「직접 기록 · 말로 기록」이 펼쳐진 모습(2026-11-29 대표 「튜토리얼에 말로 기록 · 직접 기록 프로세스도」) */
+  function nav(on, plus) {
+    function it(k, n) { return '<span class="' + (on === n ? 't1-on' : '') + '" aria-hidden="true">' + svg(k, on === n ? ACC : '#9A9187', 22, 1.9) + n + '</span>'; }
+    var pl = plus === 1 ? '<button type="button" class="t1-plb t1-hit" data-t1="plus" data-t1-at="1" aria-label="기록 더하기"><i>+</i></button>' : '<i' + (plus === 2 ? ' style="transform:rotate(45deg)"' : '') + ' aria-hidden="true">+</i>';
+    return '<div class="t1-nb">' + it('home', '대시보드') + it('list', '기록') + '<span class="t1-pl">' + pl + '</span>' + it('stat', '통계') + it('gear', '설정') + '</div>';
+  }
+  var PENP = 'M5 19l3-1 10-10-2-2L6 16zM14 6l2 2', MICP = 'M12 4a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V7a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v3';
+  function plusMenu(k) {
+    var ic = function (d) { return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; };
+    return '<div class="t1-pm" data-t1-at="1"><span class="t1-say">「' + esc(k.say) + '」</span><div class="t1-pmr"><button type="button" data-t1="pm">' + ic(PENP) + '<span>직접 기록</span></button><button type="button" data-t1="pm">' + ic(MICP) + '<span>말로 기록</span></button></div></div>';
   }
   function prof(k) { return '<div class="t1-cd t1-pf"><span class="t1-av" style="background:' + k.c + '">' + esc(k.av) + '</span><div style="flex:1;min-width:0"><b>' + esc(k.who) + '</b><span class="t1-mu">' + esc(k.ws) + '</span></div></div>'; }
   function todo(k, hit) {
@@ -141,6 +148,8 @@
     }
     var on = '대시보드', c = '';
     if (S.step === 1) { h = prof(k) + todo(k, true) + btns(k); c = coach('챙길 일을 먼저 보여 드립니다', '「' + k.todo[k.ti][0] + '」' + ul(k.todo[k.ti][0]) + ' 눌러 체크해 보시길 바랍니다.'); }
+    else if (S.step === 2 && S.plus === 1) { h = prof(k) + logs(k); c = coach('＋ 로도 기록합니다', '가운데 ＋ 를 눌러 보시길 바랍니다.'); }
+    else if (S.step === 2 && S.plus === 2) { h = prof(k) + logs(k) + plusMenu(k); c = coach('말하거나 한 줄로 적으면 됩니다', '알맞은 기록 창이 열리고, 저장은 직접 누르실 때만 됩니다.', 2); }
     else if (S.step === 2) { h = prof(k) + todo(k) + btns(k, true); c = coach('기록은 큰 단추 하나로', '「' + k.btn[k.bi][0] + '」' + ul(k.btn[k.bi][0]) + ' 누르면 오늘 기록에 바로 남습니다.'); }
     else if (S.step === 3) { on = '기록';
       h = prof(k) + logs(k) + '<div class="t1-cd" style="padding:16px;gap:12px"><b style="font-size:14px">' + esc(k.link.t) + '</b><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="t1-ch" style="background:#E3E7EE;color:' + PET + '">' + esc(k.link.a) + '</span><span class="t1-mu" aria-hidden="true">→</span><span class="t1-ch" style="background:#F0E2DB;color:' + ACC + '">' + esc(k.link.b) + '</span></div>'
@@ -153,7 +162,7 @@
       c = coach('쌓인 기록은 그래프로 정리합니다', '따로 계산하지 않으셔도 됩니다. 2주 치 예시 기록입니다.', 2); }
     else { h = prof(k) + '<b style="font-size:14px;padding:0 4px">알림</b>' + k.sig.map(function (s, i) { return '<div class="t1-sg"' + (i === 0 ? ' data-t1-at="1"' : '') + '><i style="background:' + s[0] + '"></i><div><b>' + esc(s[1]) + '</b><span>' + esc(s[2]) + '</span></div></div>'; }).join('');
       c = coach('살펴볼 기록과 일정을 알려 드립니다', '기록을 바탕으로 한 참고이며, 진단이나 판단은 하지 않습니다.', 2); }
-    return '<div class="t1-w">' + band() + '<div class="t1-sc">' + h + '</div>' + nav(on) + '<div class="t1-rg"></div>' + c + '</div>';
+    return '<div class="t1-w">' + band() + '<div class="t1-sc">' + h + '</div>' + nav(on, S.step === 2 ? S.plus : 0) + '<div class="t1-rg"></div>' + c + '</div>';
   }
 
   function place() {
@@ -183,12 +192,14 @@
     var a = b.getAttribute('data-t1'), k = K[S.kind];
     if (a === 'skip') return close(true);
     if (a === 'pick') { S.kind = b.getAttribute('data-k'); return draw(); }
-    if (a === 'start') { S.done = 1; S.linked = false; return go(1); }
+    if (a === 'start') { S.done = 1; S.linked = false; S.plus = 0; return go(1); }
     if (a === 'check') { S.done = 2; draw(); return setTimeout(function () { if (root && S.step === 1) go(2); }, 650); }
-    if (a === 'rec') return go(3);
+    if (a === 'rec') { S.plus = 1; return draw(); }
+    if (a === 'plus') { S.plus = 2; return draw(); }
+    if (a === 'pm') { S.plus = 0; return go(3); }
     if (a === 'link') { S.linked = true; return draw(); }
-    if (a === 'next') { if (S.step === 1) S.done = 2; if (S.step === 3) S.linked = true; return go(S.step + 1); }
-    if (a === 'again') { mark(); S.done = 1; S.linked = false; return go(0); }
+    if (a === 'next') { if (S.step === 1) S.done = 2; if (S.step === 3) S.linked = true; if (S.step === 2 && S.plus < 2) { S.plus++; return draw(); } S.plus = 0; return go(S.step + 1); }
+    if (a === 'again') { mark(); S.done = 1; S.linked = false; S.plus = 0; return go(0); }
     if (a === 'go') { var to = k.end[1], here = location.pathname.replace(/^\/(?:kr|en)(?=\/)/, ''); close(true);
       if (here.indexOf(to) !== 0 && !(to === '/ledger/' && /^\/home\//.test(here)) && !(/^\/care\//.test(here) && here.indexOf('/care' + to) === 0)) location.href = to; }
   }

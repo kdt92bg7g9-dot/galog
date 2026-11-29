@@ -1,3 +1,7 @@
+## v3.54.60 — The 1-minute tour now shows the ＋ button (2026-11-29)
+
+- The 1-minute tour now also shows how to record from the ＋ button in the middle, by typing one line or by voice.
+
 ## v3.54.59 — Choose who can see each entry (2026-11-29)
 
 - In a family ledger you can now set “Who can see this entry.” With “Only selected people can see” on, people who join later won't see it either.
