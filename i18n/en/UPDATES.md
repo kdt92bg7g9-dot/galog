@@ -1,3 +1,7 @@
+## v3.54.89 — Restored pet profiles show in their family again (2026-11-29)
+
+- A pet profile restored after deletion appears again in the family it belonged to, and an old deletion mark left on a device no longer removes it.
+
 ## v3.54.88 — View and revoke sent invite links (2026-11-29)
 
 - In the family settings sheet, View sent invite links shows when each link was created, how long it stays open and how many joined, and lets you revoke links one by one.

@@ -2311,7 +2311,9 @@ function hhMerge(theirs, grant, grants, self) {
     const pk = hhPetKey(tp);
     let lid = self && S.pets.some(p => p.id === tp.id) ? tp.id : keyToId[pk];   /* 내 다른 기기의 판: 같은 번호의 아이로 합침(이름을 바꿔도 둘로 갈라지지 않게) */
     if (!lid) {
-      if (mineTomb['pets:' + tp.id] || mineTomb['petk:' + pk]) return;   /* 내가 삭제한 프로필은 다시 들이지 않음 */
+      const dAt = Math.max(+mineTomb['pets:' + tp.id] || 0, +mineTomb['petk:' + pk] || 0);
+      if (dAt && !(self && (+tp._u || 0) > dAt)) return;   /* 내가 삭제한 프로필은 다시 들이지 않음 — 내 계정에서 그 뒤에 다시 만들거나 되살린 것은 들임(2026-11-29) */
+      if (dAt) { delete tomb['pets:' + tp.id]; delete tomb['petk:' + pk]; }
       if (gOf(tp).add === false) return;
       lid = S.pets.some(p => p.id === tp.id) ? 'p' + uid() : tp.id;
       const np = hhClone(tp); np.id = lid;
@@ -3786,7 +3788,10 @@ function startSession(acc) {
         const tb = S.tomb || {};
         next.tomb = Object.assign({}, next.tomb || {}, tb);
         if (Array.isArray(next.pets)) {
-          const keepPets = next.pets.filter(pp => pp && !tb['pets:' + pp.id] && !tb['petk:' + hhPetKey(pp)]);  /* 이 기기에서 삭제한 것만 반영 */
+          /* 삭제 표시보다 나중에 만들거나 되살린 프로필(_u 가 더 새것)은 지우지 않습니다(2026-11-29 리즈 — 되살린 아이가 기기에 남은 옛 삭제 표시에 다시 지워지지 않게) */
+          const deadAt = pp => Math.max(+tb['pets:' + pp.id] || 0, +tb['petk:' + hhPetKey(pp)] || 0);
+          const keepPets = next.pets.filter(pp => pp && !(deadAt(pp) && deadAt(pp) >= (+pp._u || 0)));  /* 이 기기에서 삭제한 것만 반영 */
+          keepPets.forEach(pp => { if (deadAt(pp)) { delete next.tomb['pets:' + pp.id]; delete next.tomb['petk:' + hhPetKey(pp)]; } });
           if (keepPets.length && keepPets.length !== next.pets.length) {
             next.pets.forEach(pp => { if (pp && keepPets.indexOf(pp) < 0 && next.store) delete next.store[pp.id]; });
             next.pets = keepPets;

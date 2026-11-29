@@ -188,7 +188,37 @@
   }
   window.addEventListener('storage', function (e) { try { if (e && e.key === 'ds.cross.v1' && window.DS_FAM_GHOST && Object.keys(window.DS_FAM_GHOST).length) { clearTimeout(famPetPull.t); famPetPull.t = setTimeout(function () { try { render(); } catch (x) {} }, 600); } } catch (x2) {} });
   /* 내가 고른 적이 있어도 비어 있으면(초대받은 가족을 열어만 본 경우) 만든 사람이 넣어 둔 프로필을 따름 — 구성원 화면이 비어 보이지 않게(2026-11-29) */
-  function famWho(id) { var m = X.famwho || {}, own = Array.isArray(m[id]) ? m[id] : null; if (own && own.length) return own; var sh = famWhoShared(id); return sh && sh.length ? sh : (own || sh); }
+  /* 지운 뒤 되살린 반려동물 프로필은 번호가 바뀜(2026-11-29 리즈 — 가족에 넣어 둔 번호 p1 은 없어지고 되살린 아이는 새 번호라 어느 가족에도 안 보였음):
+     넣어 둔 번호가 이 기기에서 삭제 표시가 난 번호이고, 그 뒤에 생긴 프로필 가운데 어느 가족에도 안 들어간 것이 딱 하나면 그 아이로 이어 줌(한 번 저장).
+     이 기기에 아직 그 아이가 없으면 반려동물 화면을 보이지 않는 틀로 한 번 열어 계정의 기록을 받아 옴 */
+  var FWH = { at: 0, map: {}, saved: 0 };
+  function famWhoHeal() {
+    try {
+      if (Date.now() - FWH.at < 4000) return FWH.map; FWH.at = Date.now(); FWH.map = {};
+      var m = X.famwho || {}, used = {}; Object.keys(m).forEach(function (id) { (Array.isArray(m[id]) ? m[id] : []).forEach(function (k) { used[k] = 1; }); });
+      var pk = Object.keys(used).filter(function (k) { return /^pet:/.test(k); }); if (!pk.length) return FWH.map;
+      var raw = localStorage.getItem('pet.v1.' + UID); if (!raw) { famPetPull(); return FWH.map; }
+      if (FWH.len === raw.length && !FWH.hit) return FWH.map; FWH.len = raw.length; FWH.hit = 0;   /* 기록이 그대로면 다시 풀지 않음(큰 기록) */
+      var st = JSON.parse(raw) || {}, P = Array.isArray(st.pets) ? st.pets.filter(function (p) { return p && p.id && String(p.name || '').trim(); }) : [], tb = st.tomb || {};
+      var miss = pk.filter(function (k) { return !P.some(function (p) { return p.id === k.slice(4); }) && tb['pets:' + k.slice(4)]; });
+      if (!miss.length) return FWH.map;
+      var free = P.filter(function (p) { return !used['pet:' + p.id]; });
+      if (miss.length === 1 && free.length === 1 && (+free[0]._u || 0) > (+tb['pets:' + miss[0].slice(4)] || 0)) { FWH.map[miss[0]] = 'pet:' + free[0].id; FWH.hit = 1; }
+      else if (!free.length) famPetPull();
+      if (FWH.map[miss[0]] && !FWH.saved) { FWH.saved = 1; setTimeout(famWhoHealSave, 1200); }
+    } catch (e) {}
+    return FWH.map;
+  }
+  async function famWhoHealSave() {
+    try {
+      var H = FWH.map, m = JSON.parse(JSON.stringify(X.famwho || {})), n = 0;
+      Object.keys(m).forEach(function (id) { if (!Array.isArray(m[id])) return; m[id] = m[id].map(function (k) { if (H[k]) { n++; return H[k]; } return k; }).filter(function (k, i, a) { return a.indexOf(k) === i; }); });
+      if (!n) return;
+      await syncOp('prefs', 'ledger-famwho', { map: m, updatedAt: new Date().toISOString() }); X.famwho = m; FWH.at = 0;
+      Object.keys(m).forEach(function (id) { try { famWhoPush(id); } catch (e) {} }); try { render(); } catch (e2) {}
+    } catch (e) { FWH.saved = 0; }
+  }
+  function famWho(id) { var m = X.famwho || {}, own = Array.isArray(m[id]) ? m[id] : null; if (own && own.length) { var H = famWhoHeal(); if (Object.keys(H).length) own = own.map(function (k) { return H[k] || k; }); return own; } var sh = famWhoShared(id); return sh && sh.length ? sh : (own || sh); }
   /* 만든 사람 쪽: 고르기를 저장했거나, 예전에 고른 것이 아직 안 올라가 있으면 한 줄 올림(이름 · 번호만) */
   async function famWhoPush(id) {
     try {
