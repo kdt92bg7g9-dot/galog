@@ -1438,7 +1438,7 @@ def devcal(pg):
     # 일정 넣기 실패 → 다시 시도로 성공
     pg.evaluate("() => { var P = Capacitor.Plugins.CapacitorCalendar; P.createCalendar = P.__cc; P.__ce = P.createEvent; P.createEvent = function () { return Promise.reject(new Error('save failed')); }; document.querySelector('#ds-devcal [data-devcal=retry]').click(); }"); pg.wait_for_timeout(3600)
     r = pg.evaluate("() => ({ line: (document.querySelector('#ds-devcal [data-dc-line]') || {}).textContent, stg: JSON.parse(localStorage.getItem('ds.devcal.v1') || '{}').stg, w: document.documentElement.scrollWidth <= innerWidth + 1 })")
-    ok(S, '일정 넣기 실패: 일정을 넣지 못했습니다 · 넘침 없음', r['stg'] == 'ev' and '일정을 넣지 못했습니다' in (r['line'] || '') and r['w'], str(r))
+    ok(S, '일정 넣기 실패: 일정을 넣지 못했습니다 · 넘침 없음', r['stg'] == 'ev' and '일정을 넣지 못했습니다' in (r['line'] or '') and r['w'], str(r))
     pg.evaluate("() => { var P = Capacitor.Plugins.CapacitorCalendar; P.createEvent = P.__ce; document.querySelector('#ds-devcal [data-devcal=retry]').click(); }"); pg.wait_for_timeout(3600)
     r = pg.evaluate("() => ({ s: JSON.parse(localStorage.getItem('ds.devcal.v1') || '{}'), n: Object.keys(window.__cal.ev).filter(function (k) { return k !== 'user1'; }).length, retry: !!document.querySelector('#ds-devcal [data-devcal=retry]') })")
     ok(S, '다시 시도로 성공: 실패 표시 사라짐 · 일정 들어감', not r['s'].get('err') and not r['s'].get('stg') and r['n'] >= 1 and not r['retry'], str(r)[:200])
