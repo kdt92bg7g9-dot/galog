@@ -762,7 +762,18 @@ def famx(pg):
     for w in (320, 1280):
         pg.set_viewport_size({'width': w, 'height': 800}); pg.wait_for_timeout(250)
         ok(S, '폭 %d: 넘침 없음' % w, pg.evaluate("() => { var a = document.querySelector('#fh .fh-acts'); var r = a.getBoundingClientRect(); return document.documentElement.scrollWidth <= innerWidth + 1 && r.right <= innerWidth + 1 && [].every.call(a.children, function (c) { var q = c.getBoundingClientRect(); return q.right <= r.right + 1 && q.left >= r.left - 1; }); }"))
-    if os.environ.get('QA_SHOT'): pg.set_viewport_size({'width': 402, 'height': 800}); pg.wait_for_timeout(200); pg.screenshot(path=os.environ['QA_SHOT'])
+    pg.set_viewport_size({'width': 402, 'height': 800}); pg.evaluate("() => document.querySelector('#fh [data-fh-xmenu]').click()"); pg.wait_for_timeout(200)
+    pg.evaluate("() => document.querySelector('#fh .fh-foot .fh-fab, #fh .fh-sbox').click()"); pg.wait_for_timeout(400)
+    ok(S, '글쓰기: 「올릴 가족」 — 지금 가족은 켜져 잠김 · 다른 가족은 고름', pg.evaluate("() => { var a = document.querySelector('#fh .fh-also'); return !!a && a.children.length === 2 && a.children[0].disabled && a.children[1].getAttribute('aria-pressed') === 'false'; }"))
+    pg.fill('#fhBody', '(예시) 주말에 모입니다'); pg.evaluate("() => document.querySelector('#fh [data-fh-also]').click()"); pg.wait_for_timeout(300)
+    ok(S, '고른 뒤에도 글 남음 · 켜짐', pg.evaluate("() => document.getElementById('fhBody').value.indexOf('주말') >= 0 && document.querySelector('#fh [data-fh-also]').classList.contains('on')"))
+    for w in (320, 402):
+        pg.set_viewport_size({'width': w, 'height': 800}); pg.wait_for_timeout(200)
+        ok(S, '글쓰기 폭 %d: 넘침 없음' % w, pg.evaluate("() => document.documentElement.scrollWidth <= innerWidth + 1 && document.querySelector('#fh .fh-also').getBoundingClientRect().right <= innerWidth + 1"))
+    if os.environ.get('QA_SHOT'): pg.screenshot(path=os.environ['QA_SHOT'])
+    pg.evaluate("() => document.querySelector('[data-fh-post]').click()"); pg.wait_for_timeout(1600)
+    r = pg.evaluate("() => { var P = window.__FAM.FP().filter(function (p) { return /주말/.test(p.body); }); return { n: P.length, rooms: P.map(function (p) { return p.room; }).sort().join(',') }; }")
+    ok(S, '한 번 올리면 두 가족에 각각 새 글', r['n'] == 2 and r['rooms'] == 'rA,rB', str(r))
 
 
 def flow_home(pg):
@@ -960,11 +971,21 @@ def pet_pdo(pg):
     ids = pg.evaluate("() => { startSession({ id: 'u-demo', email: 'demo@example.com' }); return (S.pets || []).map(function (p) { return p.id; }); }")
     if len(ids) < 2:
         ok(S, '시험용 반려동물 2마리', False, str(ids)); return
-    pg.goto('https://galog.kr/pet/?pet=' + ids[1] + '&pdo=off', wait_until='commit'); pg.wait_for_timeout(3500)
+    from urllib.parse import quote
+    PN = '&pn=' + quote('(예시) 보리')
+    pg.goto('https://galog.kr/pet/?pet=' + ids[1] + '&pn=' + quote('(예시) 다른 이름') + '&pdo=del', wait_until='commit'); pg.wait_for_timeout(3500)
+    pg.evaluate("() => { startSession({ id: 'u-demo', email: 'demo@example.com' }); }"); pg.wait_for_timeout(2600)
+    ok(S, '이름이 다르면 삭제하지 않음(번호만 같은 다른 프로필 보호)', pg.evaluate("(id) => S.pets.some(function (p) { return p.id === id; })", ids[1]))
+    pg.goto('https://galog.kr/pet/?pet=' + ids[1] + '&pdo=del', wait_until='commit'); pg.wait_for_timeout(3500)
+    pg.evaluate("() => { startSession({ id: 'u-demo', email: 'demo@example.com' }); }"); pg.wait_for_timeout(2600)
+    ok(S, '이름 없이 번호만 오면 삭제하지 않음', pg.evaluate("(id) => S.pets.some(function (p) { return p.id === id; })", ids[1]))
+    r = pg.evaluate("() => { var n = S.pets.length; S.tomb = {}; hhMerge({ pets: [], tomb: { 'pets:p1': Date.now(), 'petk:x|dog': Date.now(), 'logs:zz1': Date.now() } }, null, {}); return { n: S.pets.length === n, t: Object.keys(S.tomb).join(',') }; }")
+    ok(S, '다른 보호자의 프로필 삭제 표시는 받지 않음(기록 삭제 표시는 받음)', r['n'] and r['t'] == 'logs:zz1', str(r))
+    pg.goto('https://galog.kr/pet/?pet=' + ids[1] + PN + '&pdo=off', wait_until='commit'); pg.wait_for_timeout(3500)
     pg.evaluate("() => { startSession({ id: 'u-demo', email: 'demo@example.com' }); }"); pg.wait_for_timeout(2600)
     ok(S, 'pdo=off: 그 프로필만 꺼짐 · 기록은 그대로', pg.evaluate("(id) => !!(S.petOff && S.petOff[id]) && S.pets.some(function (p) { return p.id === id; })", ids[1]), str(pg.evaluate("() => JSON.stringify(S.petOff || {})")))
     pg.evaluate("(id) => { delete S.petOff[id]; save(); }", ids[1])
-    pg.goto('https://galog.kr/pet/?pet=' + ids[1] + '&pdo=del', wait_until='commit'); pg.wait_for_timeout(3500)
+    pg.goto('https://galog.kr/pet/?pet=' + ids[1] + PN + '&pdo=del', wait_until='commit'); pg.wait_for_timeout(3500)
     pg.evaluate("() => { startSession({ id: 'u-demo', email: 'demo@example.com' }); }"); pg.wait_for_timeout(2600)
     ok(S, 'pdo=del: 두 번 확인 뒤 그 프로필 삭제', pg.evaluate("(id) => !S.pets.some(function (p) { return p.id === id; }) && S.pets.length >= 1", ids[1]))
 
@@ -1108,7 +1129,7 @@ def famalso(pg):
     """초대할 때 함께 쓰는 것 고르기(2026-11-29, sql/1272): 구성원 초대하기 → 가계부(늘) · 반려동물 기록(고름) → 초대 링크 만들기 → 링크 창에 「함께 쓰는 것」 · 바꾸기"""
     S = 'famalso'
     pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(1500)
-    pg.evaluate("() => { localStorage.setItem('qa.famalso', '1'); localStorage.setItem('qa.fampkh', '1'); }")
+    pg.evaluate("() => { localStorage.setItem('qa.famalso', '1'); localStorage.setItem('qa.fampkh', '1'); localStorage.setItem('qa.linklist', '1'); }")
     pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(4500); clean(pg)
     pg.evaluate("() => { var b = document.querySelector('[data-spnew=fam]'); b && b.click(); }"); pg.wait_for_timeout(700)
     pg.evaluate("() => { var i = document.querySelector('#sheet input[type=text], #sheet input:not([type])'); if (i) { i.value = '(예시) 리즈네'; i.dispatchEvent(new Event('input', { bubbles: true })); } }")
@@ -1136,7 +1157,18 @@ def famalso(pg):
     ok(S, '링크 만듦: 반려동물 기록 함께(p_also.pet) · 링크 창에 「함께 쓰는 것」 · 바꾸기', bool(r['also']) and r['also'].get('pet') is True and '/login.html?fam=qa' in r['url'] and '가계부' in r['tags'] and '반려동물 기록' in r['tags'] and r['back'], str(r))
     pg.screenshot(path='/tmp/famalso-2.png')
     ok(S, '가로 넘침 없음', pg.evaluate("() => document.documentElement.scrollWidth <= innerWidth"))
-    pg.evaluate("() => { localStorage.removeItem('qa.famalso'); localStorage.removeItem('qa.fampkh'); }")
+    # 보낸 초대 링크(sql/1281): 가족 수정 창 → 목록 → 끊기(두 번)
+    pg.evaluate("() => { var x = document.querySelector('#sheet [data-close]'); if (x) x.click(); }"); pg.wait_for_timeout(400)
+    pg.evaluate("() => { var b = document.querySelector('.h4-lnk[data-famwho]'); b && b.click(); }"); pg.wait_for_timeout(700)
+    ok(S, '가족 수정 창에 「보낸 초대 링크 보기」', pg.evaluate("() => !!document.querySelector('#sheet [data-famlinks]')"))
+    pg.evaluate("() => document.querySelector('#sheet [data-famlinks]').click()"); pg.wait_for_timeout(900)
+    r = pg.evaluate("() => { var s = document.getElementById('sheet'); return { t: s.textContent, x: s.querySelectorAll('[data-famlinkx]').length, back: !!s.querySelector('.sh-h [data-famwho]'), w: document.documentElement.scrollWidth <= innerWidth + 1 }; }")
+    ok(S, '목록: 열려 있는 링크 · 참여 횟수 · 권한 · 돌아가기 · 넘침 없음', r['x'] == 1 and '1번 참여' in r['t'] and '가계부' in r['t'] and '끝난 링크' in r['t'] and r['back'] and r['w'], str(r)[:300])
+    pg.evaluate("() => document.querySelector('[data-famlinkx]').click()"); pg.wait_for_timeout(200)
+    ok(S, '끊기는 두 번 눌러야', pg.evaluate("() => !window.__fjx && /한 번 더/.test(document.querySelector('[data-famlinkx]').textContent)"))
+    pg.evaluate("() => document.querySelector('[data-famlinkx]').click()"); pg.wait_for_timeout(900)
+    ok(S, '끊은 뒤 목록에서 「끊음」', pg.evaluate("() => window.__fjx === 'L1' && !document.querySelector('[data-famlinkx]') && /끊음/.test(document.getElementById('sheet').textContent)"))
+    pg.evaluate("() => { localStorage.removeItem('qa.famalso'); localStorage.removeItem('qa.fampkh'); localStorage.removeItem('qa.linklist'); }")
 
 
 def famlink(pg):

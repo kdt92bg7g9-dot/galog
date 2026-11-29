@@ -44,6 +44,8 @@
     if (b.hasAttribute('data-glance')) { closeSheet(true); C.sel = TODAY; C.on = { me: true, fam: true, store: true }; return go('glance'); }
     if (b.hasAttribute('data-allbud') && window.__allbHtml) return openSheet('<span class="grip"></span><div class="sh-h"><b>공간별 이번 달 · 예산</b>' + XB + '</div>' + window.__allbHtml());
     if (b.hasAttribute('data-sp')) { closeSheet(); return setSpace(b.getAttribute('data-sp'), b.getAttribute('data-spid')); }
+    if (b.hasAttribute('data-famlinks')) return sheetFamLinks(b.getAttribute('data-famlinks'));
+    if (b.hasAttribute('data-famlinkx')) return famLinkX(b);
     if (b.hasAttribute('data-pinnote')) { closeSheet(true); return pinStart(); }
     if (b.hasAttribute('data-note')) return sheetNote(b.getAttribute('data-note'), b.getAttribute('data-nlabel'));
     if (b.hasAttribute('data-nsend')) return noteSend(b);

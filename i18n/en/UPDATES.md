@@ -1,3 +1,8 @@
+## v3.54.86 — Post to several families at once · safer profile deletion (2026-11-29)
+
+- When writing a family story post, pick more families under Post to and it goes to all of them.
+- Deleting a pet profile now checks the name as well, so a different profile cannot be removed by mistake.
+
 ## v3.54.85 — Share a family story post with another family (2026-11-29)
 
 - Under your own post in a family story, tap Also post to and pick another family story you belong to.

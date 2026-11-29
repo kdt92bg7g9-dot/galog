@@ -2302,7 +2302,8 @@ function hhMerge(theirs, grant, grants, self) {
   const mineTomb = Object.assign({}, S.tomb || {});
   const tomb = Object.assign({}, mineTomb);
   const tt = theirs.tomb || {};
-  if (g0.del !== false) Object.keys(tt).forEach(k => { if (!tomb[k] || tomb[k] < tt[k]) tomb[k] = tt[k]; });   /* 지우기를 막은 보호자의 삭제 표시는 받지 않습니다 */
+  /* 프로필 삭제 표시(pets: · petk:)는 다른 보호자 것을 받지 않습니다(2026-11-29 리즈 사고): 계정마다 첫 프로필 번호가 같아(p1) 남의 삭제가 내 다른 아이를 지웠음 — 프로필은 지운 사람 기기에서만 지워짐 */
+  if (g0.del !== false) Object.keys(tt).forEach(k => { if (!self && /^pet[sk]:/.test(k)) return; if (!tomb[k] || tomb[k] < tt[k]) tomb[k] = tt[k]; });   /* 지우기를 막은 보호자의 삭제 표시는 받지 않습니다 */
   const keyToId = {};
   S.pets.forEach(p => { if (p && String(p.name || '').trim()) keyToId[hhPetKey(p)] = p.id; });
   (theirs.pets || []).forEach(tp => {
@@ -3744,7 +3745,8 @@ function startSession(acc) {
   try { window.__petWant = q.get('pet') || ''; } catch (eW) {}
   try { const qp = q.get('pet'); if (qp && Array.isArray(S.pets) && S.pets.some(x => x && x.id === qp) && qp !== S.activePetId) { switchPet(qp); history.replaceState(null, '', location.pathname + location.hash); } } catch (e) {}   /* ?pet= : 「오늘」 · 육아 고르기 줄에서 이 아이로 바로(2026-11-27) */
   try { const pdo = q.get('pdo'), pw = q.get('pet');   /* ?pet=번호&pdo=del|off — 홈 가족 칸 「수정」 창의 「내 화면에서 숨기기 · 프로필 삭제」(2026-11-29 대표 「삭제 버튼은 또 어딨어」). 삭제는 여기서도 두 번 확인 */
-    if ((pdo === 'del' || pdo === 'off') && pw && Array.isArray(S.pets) && S.pets.some(x => x && x.id === pw)) {
+    const pn = q.get('pn');   /* 이름도 맞아야 함(2026-11-29 리즈 사고 — 번호만 보면 다른 계정의 같은 번호 프로필과 헷갈림). 이름이 없거나 다르면 아무것도 하지 않음 */
+    if ((pdo === 'del' || pdo === 'off') && pw && pn && Array.isArray(S.pets) && S.pets.some(x => x && x.id === pw && String(x.name || '') === pn)) {
       history.replaceState(null, '', location.pathname + location.hash);
       setTimeout(() => { try { if (pdo === 'del' && S.activePetId !== pw) switchPet(pw); const h = document.createElement('div'); h.hidden = true; h.innerHTML = pdo === 'del' ? '<button data-act="pet-del"></button>' : '<button data-act="pet-vis" data-v="' + esc(pw) + '"></button>'; document.body.appendChild(h); h.firstChild.click(); h.remove(); } catch (eD) {} }, 1200);
     } } catch (eP) {}

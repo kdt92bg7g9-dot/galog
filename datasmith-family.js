@@ -169,7 +169,7 @@
   function editSheet(k) {
     var m = members().filter(function (x) { return x.key === k; })[0]; if (!m) return;
     /* 반려동물은 여기서 바로 숨기기 · 삭제(2026-11-29 대표 「삭제 버튼은 또 어딨어 · 쉽게 찾을 수 있게」): 반려동물 화면이 받아 처리(?pdo=) — 숨기기는 기록 그대로, 삭제는 두 번 확인 */
-    var pid = m.svc === 'pet' ? k.slice(4) : '', more = pid ? '<button type="button" class="btn" data-fam-go="/pet/?pet=' + encodeURIComponent(pid) + '&pdo=off">내 화면에서 숨기기</button><button type="button" class="btn" data-fam-go="/pet/?pet=' + encodeURIComponent(pid) + '&pdo=del" style="color:#B5473A">프로필 삭제</button><span style="font-size:12.5px;color:var(--u-mid,#77706a);text-align:center;line-height:1.5">숨기기는 기록을 그대로 두고 내 화면에서만 뺍니다. 함께 쓰는 분의 반려동물도 내 화면에서만 빠집니다.</span>' : '';
+    var pid = m.svc === 'pet' ? k.slice(4) : '', more = pid ? '<button type="button" class="btn" data-fam-go="/pet/?pet=' + encodeURIComponent(pid) + '&pn=' + encodeURIComponent(m.name || '') + '&pdo=off">내 화면에서 숨기기</button><button type="button" class="btn" data-fam-go="/pet/?pet=' + encodeURIComponent(pid) + '&pn=' + encodeURIComponent(m.name || '') + '&pdo=del" style="color:#B5473A">프로필 삭제</button><span style="font-size:12.5px;color:var(--u-mid,#77706a);text-align:center;line-height:1.5">숨기기는 기록을 그대로 두고 내 화면에서만 뺍니다. 함께 쓰는 분의 반려동물도 내 화면에서만 빠집니다.</span>' : '';
     sheet(m.name + ' 수정', '<button type="button" class="btn" data-fam-photo="' + esc(k) + '">사진 바꾸기</button><button type="button" class="btn" data-fam-editgo="' + esc(k) + '">이름 · 정보 수정</button>' + more);
   }
   function editGo(k) {   /* 그 화면이 원래 하던 「수정」(프로필 화면 열기 등)을 그대로 누르고, 이미 그 화면이면 입력 칸으로 내려감 */
