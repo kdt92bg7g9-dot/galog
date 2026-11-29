@@ -2994,5 +2994,20 @@
  "나와 가계부를 만든 사람에게만 보이게 했습니다": "Now visible only to you and the ledger's creator",
  "<button type=\"button\" class=\"gl-st\" data-godash=\"1\" data-fold-label=\"가계부\" aria-label=\"가계부 열기\" style=\"--c:": "<button type=\"button\" class=\"gl-st\" data-godash=\"1\" data-fold-label=\"Ledger\" aria-label=\"Open ledger\" style=\"--c:",
  "</span><b>가계부 <span aria-hidden=\"true\">›</span></b><small>이번 달 지출 · 열기</small></button>": "</span><b>Ledger <span aria-hidden=\"true\">›</span></b><small>This month's spending · Open</small></button>",
- " · 고른 사람만": " · Selected only"
+ " · 고른 사람만": " · Selected only",
+ "」에 초대하면서 함께 쓸 것을 고르시길 바랍니다.</span>": "」: choose what to share with the people you invite.</span>",
+ "늘 함께": "Always shared",
+ "반려동물 기록": "Pet records",
+ "함께 씀": "Shared",
+ "함께 쓰지 않음": "Not shared",
+ "<span class=\"sub\">반려동물 기록은 서로의 반려동물을 함께 보고 기록합니다. 참여한 뒤 내 계정 「함께 쓰기」에서 끌 수 있습니다.</span>": "<span class=\"sub\">Pet records let you both see and record each other's pets. You can turn this off later under Sharing in My account.</span>",
+ "\">초대 링크 만들기</button>": "\">Create invite link</button>",
+ "<div style=\"display:flex;align-items:center;gap:8px;flex-wrap:wrap\"><span class=\"sub\" style=\"margin:0\">함께 쓰는 것</span><span class=\"tag\">가계부</span>": "<div style=\"display:flex;align-items:center;gap:8px;flex-wrap:wrap\"><span class=\"sub\" style=\"margin:0\">Shared</span><span class=\"tag\">Ledger</span>",
+ "<span class=\"tag\">반려동물 기록</span>": "<span class=\"tag\">Pet records</span>",
+ "\" style=\"min-height:44px;margin-left:auto\">바꾸기</button></div>": "\" style=\"min-height:44px;margin-left:auto\">Change</button></div>",
+ "가계부와 반려동물 기록을": "ledger and pet records",
+ "가계부를": "ledger",
+ "」 · 반려동물 기록도 함께 씁니다": "」 · Pet records are shared too",
+ " · 반려동물 기록도 함께 씁니다": " · Pet records are shared too",
+ " 함께 쓰려고 초대합니다. 아래 링크를 누르고 가입하거나 로그인하시면 바로 참여됩니다.": " together. Tap the link below and sign up or log in to join right away."
 }

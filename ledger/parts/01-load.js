@@ -147,17 +147,34 @@
      가계부를 만든 사람만 링크를 만듦(7일 · 여러 사람). 받은 사람은 링크를 누르고 가입 · 로그인하면 바로 구성원이 됨(이미 가입한 사람도 같음). 가록이 메일을 보내지 않고 이용자가 직접 링크를 보냄 */
   var FAMLINK_ON = true;   /* sql/1268 운영 실행함(2026-11-29) */
   var FAMINV_KEY = 'ds.faminv', FAML = null;
+  /* 초대할 때 함께 쓰는 것 고르기(2026-11-29 대표 「다 같이 연결과 동시에 켜지게 · 연결할 때 연결하고자 하는 걸 물어보던지」, sql/1272): 가계부는 늘, 반려동물 기록은 고를 때.
+     링크로 참여하는 순간 두 사람의 반려동물 함께 쓰기가 양쪽 모두 켜짐(끄는 곳은 내 계정 「함께 쓰기」). 영유아 기록은 건강 정보라 넣지 않음 */
+  var FAMALSO = false;   /* sql/1272 운영 실행 뒤 true */
+  try { if (localStorage.getItem('qa.famalso') === '1') FAMALSO = true; } catch (eQ2) {}   /* 자동 시험(가짜 서버)에서만 미리 켬 */
+  var FAMPICK = null;
+  function famInvitePick(id) {
+    var sp = spaces().filter(function (x) { return x.id === id; })[0]; if (!sp || !famOwn(sp)) return;
+    if (!FAMPICK || FAMPICK.id !== id) FAMPICK = { id: id, pet: true };
+    var row = function (on, t, sub, at) { return '<button type="button" class="opt' + (on ? ' on' : '') + '"' + (at ? ' ' + at + ' role="switch" aria-checked="' + !!on + '"' : ' disabled aria-disabled="true"') + ' style="justify-content:space-between;opacity:1' + (on ? ';border-color:var(--u-acc);background:var(--u-soft)' : '') + '"><b>' + t + '</b><span class="sub" style="margin:0' + (on ? ';color:var(--u-acc);font-weight:700' : '') + '">' + sub + '</span></button>'; };
+    openSheet('<span class="grip"></span><div class="sh-h"><b>구성원 초대하기</b>' + XB + '</div>'
+      + '<span class="sub">「' + esc(sp.name || '가족') + '」에 초대하면서 함께 쓸 것을 고르시길 바랍니다.</span>'
+      + '<div style="display:flex;flex-direction:column;gap:8px">' + row(true, '가계부', '늘 함께') + row(FAMPICK.pet, '반려동물 기록', FAMPICK.pet ? '함께 씀' : '함께 쓰지 않음', 'data-fampk="pet"') + '</div>'
+      + '<span class="sub">반려동물 기록은 서로의 반려동물을 함께 보고 기록합니다. 참여한 뒤 내 계정 「함께 쓰기」에서 끌 수 있습니다.</span>'
+      + '<button type="button" class="btn" data-fammk="' + esc(id) + '">초대 링크 만들기</button>');
+  }
   function famOwn(sp) { if (!sp || sp.virt) return false; if (!sp.led) return true; var p = X.profiles.filter(function (q) { return q.id === sp.led; })[0]; return !!p && p.user_id === UID; }
-  async function famInvite(id, btn) {
+  async function famInvite(id, btn, picked) {
     var sp = spaces().filter(function (x) { return x.id === id; })[0]; if (!sp || S.busy || !famOwn(sp)) return;
+    if (FAMALSO && !picked) return famInvitePick(id);
+    var also = FAMALSO && FAMPICK && FAMPICK.id === id && FAMPICK.pet ? { pet: true } : {};
     S.busy = true; if (btn) btn.disabled = true;
     try {
       var led = sp.led; if (!led) { var mk = await famLedMake(sp); led = mk.id; X.profiles.push(mk); }
       var pf0 = X.profiles.filter(function (q) { return q.id === led; })[0], nm0 = String(sp.name || '').trim().slice(0, 60);   /* 초대받는 분에게 보일 이름을 지금 가족 이름으로 */
       if (pf0 && nm0 && pf0.name !== nm0) { var ru0 = await sb.from('biz_profiles').update({ name: nm0 }).eq('id', led); if (!ru0.error) pf0.name = nm0; }
       var pm = {}; ['report', 'entry', 'inv', 'fix', 'asset', 'tax', 'ar', 'goal', 'cats'].forEach(function (k) { pm[k] = 'edit'; });
-      var r = await sb.rpc('biz_join_link_create', { p_profile: led, p_perms: pm }); if (r.error) throw r.error;
-      S.busy = false; FAML = { id: id, led: led, name: sp.name || '가족', url: location.origin + '/login.html?fam=' + encodeURIComponent(r.data) };
+      var r = FAMALSO ? await sb.rpc('biz_join_link_make', { p_profile: led, p_perms: pm, p_also: also }) : await sb.rpc('biz_join_link_create', { p_profile: led, p_perms: pm }); if (r.error) throw r.error;
+      S.busy = false; FAML = { id: id, led: led, name: sp.name || '가족', pet: !!also.pet, url: location.origin + '/login.html?fam=' + encodeURIComponent(r.data) };
       sheetFamInvite();
     } catch (e) { S.busy = false; if (btn) btn.disabled = false; var m = (e && e.message) || '';
       toast(/TOO_MANY_MEMBERS/.test(m) ? '구성원은 30명까지 함께할 수 있습니다' : /TOO_MANY_REQUESTS/.test(m) ? '오늘 만들 수 있는 초대 링크를 모두 만들었습니다. 내일 다시 해 주시길 바랍니다' : /NOT_MASTER/.test(m) ? '이 가족 가계부를 만든 분만 초대할 수 있습니다' : '초대 링크를 만들지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다'); }
@@ -166,6 +183,7 @@
     var F = FAML; if (!F) return;
     openSheet('<span class="grip"></span><div class="sh-h"><b>구성원 초대하기</b>' + XB + '</div>'
       + '<span class="sub">이 링크를 누르고 가입하거나 로그인한 분은 바로 「' + esc(F.name) + '」의 구성원이 됩니다.</span>'
+      + (FAMALSO ? '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="sub" style="margin:0">함께 쓰는 것</span><span class="tag">가계부</span>' + (F.pet ? '<span class="tag">반려동물 기록</span>' : '') + '<button type="button" class="lnk" data-fampkback="' + esc(F.id) + '" style="min-height:44px;margin-left:auto">바꾸기</button></div>' : '')
       + '<div id="famLinkBox" role="textbox" aria-readonly="true" aria-label="가족 초대 링크" style="padding:12px 14px;border-radius:14px;border:1px solid var(--u-hair2);background:var(--u-bg);font-size:13px;line-height:1.5;word-break:break-all;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all;text-align:left">' + esc(F.url) + '</div>'
       + '<button type="button" class="btn" data-famshare="1">초대 링크 보내기</button>'
       + '<button type="button" class="btn ghost" data-famcopy="1">링크 복사</button>'
@@ -177,7 +195,7 @@
     try { if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(F.url).then(done, sel); } catch (e) {}
     sel(); function sel() { var i = $('famLinkBox'); if (!i) return; try { var rg = document.createRange(); rg.selectNodeContents(i); var sl = getSelection(); sl.removeAllRanges(); sl.addRange(rg); } catch (e0) {} try { if (document.execCommand('copy')) done(); else toast('링크를 길게 눌러 복사해 주시길 바랍니다'); } catch (e2) { toast('링크를 길게 눌러 복사해 주시길 바랍니다'); } } }
   function famShare() { var F = FAML; if (!F) return;
-    if (navigator.share) { try { navigator.share({ title: '가록 가족 초대', text: '가록에서 「' + F.name + '」 가계부를 함께 쓰려고 초대합니다. 아래 링크를 누르고 가입하거나 로그인하시면 바로 참여됩니다.', url: F.url }).catch(function () {}); return; } catch (e) {} }
+    if (navigator.share) { try { navigator.share({ title: '가록 가족 초대', text: '가록에서 「' + F.name + '」 ' + (F.pet ? '가계부와 반려동물 기록을' : '가계부를') + ' 함께 쓰려고 초대합니다. 아래 링크를 누르고 가입하거나 로그인하시면 바로 참여됩니다.', url: F.url }).catch(function () {}); return; } catch (e) {} }
     famCopy(); }
   async function famRevoke(btn) { var F = FAML; if (!F || S.busy) return;
     if (!btn._sure) { btn._sure = 1; btn.textContent = '한 번 더 누르면 지금까지 만든 초대 링크가 모두 꺼집니다'; return; }
@@ -194,6 +212,7 @@
     if (!r || r.error || !r.data) return;   /* 연결이 안 됐을 때는 표를 남겨 두고 다음에 다시 */
     var d = r.data;
     if (!d.ok) { famJoinDrop();
+      if (d.why === 'MEMBER' && FAMALSO) { FAMJ = { t: t, name: d.name || '가족', by: '', edit: false }; return famJoinDo(true); }   /* 이미 구성원이어도 새 링크의 「함께 쓰는 것」은 이어 줌(서버가 가계부 권한은 그대로 둠) */
       if (d.why === 'MEMBER') return toast('이미 「' + (d.name || '가족') + '」의 구성원입니다');
       if (d.why === 'SELF') return;
       return toast(d.why === 'EXPIRED' ? '초대 링크의 기간(7일)이 지났습니다. 새 링크를 받아 주시길 바랍니다' : d.why === 'REVOKED' ? '초대한 분이 이 링크를 껐습니다. 새 링크를 받아 주시길 바랍니다' : d.why === 'TOO_MANY' ? '잠시 뒤 다시 해 주시길 바랍니다' : '초대 링크를 찾을 수 없습니다. 받은 링크를 다시 확인해 주시길 바랍니다'); }
@@ -209,7 +228,7 @@
     var d = r.data; famJoinDrop(); closeSheet();
     if (!d.ok) return toast(d.why === 'FULL' ? '이 가족은 구성원이 가득 찼습니다(30명)' : d.why === 'EXPIRED' ? '초대 링크의 기간(7일)이 지났습니다' : d.why === 'REVOKED' ? '초대한 분이 이 링크를 껐습니다' : '참여하지 못했습니다. 받은 링크를 다시 확인해 주시길 바랍니다');
     await load(['biz']); var sp = d.profile ? spaces().filter(function (x) { return ledOf(x) === d.profile; })[0] : null;
-    toast('「' + (d.name || J.name) + '」에 참여했습니다'); if (sp) { try { localStorage.setItem('ds.today.who', 'ledger:' + sp.id); localStorage.setItem('ds.h4.fam', 'ledger:' + sp.id); } catch (e) {} return setSpace(sp.kind, sp.id); } render();
+    toast(d.already ? (d.pet ? '「' + (d.name || J.name) + '」 · 반려동물 기록도 함께 씁니다' : '이미 「' + (d.name || J.name) + '」의 구성원입니다') : '「' + (d.name || J.name) + '」에 참여했습니다' + (d.pet ? ' · 반려동물 기록도 함께 씁니다' : '')); if (sp) { try { localStorage.setItem('ds.today.who', 'ledger:' + sp.id); localStorage.setItem('ds.h4.fam', 'ledger:' + sp.id); } catch (e) {} return setSpace(sp.kind, sp.id); } render();
   }
   function sheetFamWho(id) {
     var sp = spaces().filter(function (x) { return x.id === id; })[0]; if (!sp) return;
