@@ -1525,7 +1525,7 @@
  "골라서 기록 · 한 줄로 기록": "Choose and record · Record in one line",
  "가록 앱(아이폰 · 안드로이드)에서만 쓸 수 있습니다.": "Available only in the Galog app (iPhone · Android).",
  "휴대폰 캘린더에 넣기": "Add to phone calendar",
- "가록 앱에서 켜면 휴대폰 캘린더에 「가록」 캘린더를 만들고, 가계부 캘린더의 오늘 이후 일정을 제목 · 날짜 · 시각만 넣어 계속 맞춥니다. 금액 · 메모는 넣지 않으며 가록 서버로 보내는 것은 없습니다.": "Turn it on in the Galog app to create a “Galog” calendar on your phone and keep upcoming Household calendar events in it — title, date and time only. Amounts and notes are not added, and nothing is sent to Galog servers.",
+ "가록 앱에서 켜면 휴대폰에 「가록」 캘린더를 만들고, 만들 수 없으면 기본 캘린더에 가계부의 오늘 이후 일정(제목 · 날짜 · 시각만)을 넣어 맞춥니다. 기본 캘린더에서는 가록이 추가한 일정만 관리하며 기존 일정은 읽거나 수정·삭제하지 않습니다. 금액 · 메모는 넣지 않고 서버로 보내는 정보도 없습니다.": "Turn it on in the Galog app to create a “Galog” calendar, or use your device’s default calendar if creation fails. Only upcoming Household events (title, date and time) are added. In the default calendar, Galog manages only events it added; it does not read, change or delete your existing events. Amounts and notes are not added, and nothing is sent to Galog servers.",
  "가계부 「설정」을 엽니다.": "Open Household “Settings”.",
  "「휴대폰 캘린더에 넣기」의 「켜기」를 누릅니다.": "Tap “Turn on” under “Add to phone calendar”.",
  "휴대폰이 캘린더 권한을 물으면 허용합니다.": "Allow calendar access when your phone asks.",
