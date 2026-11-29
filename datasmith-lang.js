@@ -54,9 +54,12 @@
       var key = 'ds-lang-synced:' + s.user.id;
       try { if (localStorage.getItem(key) === cur) return; } catch (e) {}
       var meta = (s.user.user_metadata || {}).lang;
+      /* 서버에 저장 함수가 아직 없다는 답(PGRST202)을 받았으면 7일 동안 다시 부르지 않습니다 — 화면을 열 때마다 실패하는 요청이 되풀이되지 않게. */
+      var NF = 'ds-lang-nofn', skip = false; try { var nf = +localStorage.getItem(NF) || 0; skip = nf > 0 && Date.now() - nf < 7 * 864e5; } catch (e) {}
+      if (skip && meta === cur) return;
       var p1 = meta === cur ? Promise.resolve() : sb.auth.updateUser({ data: { lang: cur } });
-      Promise.resolve(p1).then(function () { return sb.rpc('ds_set_lang', { p_lang: cur }); })
-        .then(function (x) { if (x && !x.error) { try { localStorage.setItem(key, cur); } catch (e) {} } }, function () {});
+      Promise.resolve(p1).then(function () { return skip ? null : sb.rpc('ds_set_lang', { p_lang: cur }); })
+        .then(function (x) { if (x && !x.error) { try { localStorage.setItem(key, cur); localStorage.removeItem(NF); } catch (e) {} } else if (x && x.error && (x.error.code === 'PGRST202' || x.status === 404)) { try { localStorage.setItem(NF, String(Date.now())); } catch (e) {} } }, function () {});
     }, function () {});
   }
   syncLang(0);

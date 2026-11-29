@@ -884,6 +884,18 @@ def surface(pg):
         ok(S, nm + ' · 이름으로 찾기', r['n'] >= 1 and r['all'] and r['g'] >= 1, str(r))
         fid = pg.evaluate("() => { var b = [].filter.call(document.querySelectorAll('#ds-sf-all [data-sf-open]'), function (x) { return !x.hidden; })[0]; var id = b.getAttribute('data-sf-open'); b.click(); return id; }"); pg.wait_for_timeout(1500)
         ok(S, nm + ' · 누르면 창이 닫히고 그 기능을 엶 · 「열어 봄」으로 기억', pg.evaluate("(id) => !document.getElementById('ds-sf-all') && !!((DS_SURFACE.state().used || {})[DS_HELP_CTX.svc] || {})[id]", fid), str(fid))
+        if nm == 'ledger':   # 길 — 전체 기능 「오늘」: 가계부 대시보드에서 눌러도 가족 홈으로(꺼 둔 새 틀 단추를 찾다 「찾지 못했습니다」가 뜨던 것, v3.54.93)
+            pg.evaluate("() => { var x = document.querySelector('#sheet [data-close]'); if (x) x.click(); var b = document.querySelector('[data-godash]'); if (b) b.click(); }"); pg.wait_for_timeout(900)
+            pg.evaluate("() => { window.__tl = []; new MutationObserver(function (l) { l.forEach(function (m) { [].forEach.call(m.addedNodes || [], function (x) { if (x.nodeType === 1) window.__tl.push(x.textContent || ''); }); }); }).observe(document.body, { childList: true }); DS_SURFACE.sheet ? DS_SURFACE.sheet() : document.querySelector('#ds-sf-bot .ds-sf-more').click(); }"); pg.wait_for_timeout(400)
+            v0 = pg.evaluate("() => document.body.getAttribute('data-lview')")
+            pg.evaluate("() => document.querySelector('#ds-sf-all [data-sf-open=glance]').click()"); pg.wait_for_timeout(1500)
+            r = pg.evaluate("() => ({ v: document.body.getAttribute('data-lview'), miss: (window.__tl || []).some(function (t) { return t.indexOf('찾지 못했습니다') >= 0; }) })")
+            ok(S, 'ledger · 전체 기능 「오늘」 → 가계부 대시보드에서도 가족 홈으로(못 찾음 안내 없음)', v0 != 'glance' and r['v'] == 'glance' and not r['miss'], str(v0) + ' ' + str(r))
+            # 언어 저장 함수가 서버에 없으면(PGRST202) 화면을 열 때마다 다시 부르지 않음
+            n = pg.evaluate("""() => new Promise(function (res) { var n = 0, real = window.__dsGateSb; localStorage.removeItem('ds-lang-nofn'); Object.keys(localStorage).forEach(function (k) { if (k.indexOf('ds-lang-synced:') === 0) localStorage.removeItem(k); });
+              window.__dsGateSb = { auth: { getSession: function () { return Promise.resolve({ data: { session: { user: { id: 'u-lang', user_metadata: { lang: window.DS_LANG || 'kr' } } } } }); }, updateUser: function () { return Promise.resolve({}); } }, rpc: function (f) { if (f === 'ds_set_lang') n++; return Promise.resolve({ data: null, error: { code: 'PGRST202' }, status: 404 }); } };
+              var i = 0; (function again() { if (i++ >= 3) { window.__dsGateSb = real; return res(n); } window.DS_LANG_READY = 0; var s = document.createElement('script'); s.src = '/datasmith-lang.js?t=' + i; s.onload = function () { setTimeout(again, 350); }; s.onerror = function () { res(-1); }; document.head.appendChild(s); })(); })""")
+            ok(S, 'ledger · 언어 저장 함수가 서버에 없을 때 한 번만 부르고 다시 부르지 않음', n == 1, str(n))
         for w in (320, 1280):
             pg.set_viewport_size({'width': w, 'height': 800}); pg.wait_for_timeout(250)
             ok(S, nm + ' · 폭 %d 넘침 없음' % w, pg.evaluate("() => document.documentElement.scrollWidth <= innerWidth + 1"))

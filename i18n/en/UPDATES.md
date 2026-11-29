@@ -1,3 +1,8 @@
+## v3.54.93 — Today opens right away from All features (2026-11-29)
+
+- In the ledger, tapping Today under All features now opens the family home right away.
+- Removed an unnecessary request that was repeated each time a screen opened.
+
 ## v3.54.92 — Comments on pet and baby screens too (2026-11-29)
 
 - In All features, tap Comment on the screen and pick a card to leave a note there for the people you share with.
