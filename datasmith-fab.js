@@ -91,13 +91,22 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
       function (v) { location.href = '/asset/' + v; },
       function () { return /^\/asset\/?(index\.html)?$/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')); },
       function () { return document.getElementById('ds-tabs'); });
+    var assetQueryDone = false;
+    function assetInput() {
+      var bs = document.querySelectorAll('#ds-tabs button'), tb = null;
+      for (var i = 0; i < bs.length; i++) { var lb = (bs[i].getAttribute('aria-label') || bs[i].title || bs[i].textContent || '').trim(); if (lb === '입력') { tb = bs[i]; break; } }
+      return tb;
+    }
     function assetPlus() {
       installBarPlus(function () {
-        var bs = document.querySelectorAll('#ds-tabs button'), tb = null;
-        for (var i = 0; i < bs.length; i++) { var lb = (bs[i].getAttribute('aria-label') || bs[i].title || bs[i].textContent || '').trim(); if (lb === '입력') { tb = bs[i]; break; } }
+        var tb = assetInput();
         if (tb) tb.click();
         else { var n = document.getElementById('ds-global-plus-toast'); if (!n) { n = document.createElement('div'); n.id = 'ds-global-plus-toast'; n.setAttribute('role','status'); document.body.appendChild(n); } n.textContent = '입력 화면을 불러오는 중입니다. 잠시 뒤 다시 눌러 주시길 바랍니다.'; n.classList.add('on'); setTimeout(function(){n.classList.remove('on');},2400); }
       });
+      if (!assetQueryDone && /(?:^|[?&])gsplus=1(?:&|$)/.test(location.search)) {
+        var tb = assetInput();
+        if (tb) { assetQueryDone = true; try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} tb.click(); }
+      }
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', assetPlus); else assetPlus();
     try { new MutationObserver(assetPlus).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
@@ -408,6 +417,20 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
   }
   function sync() { try { mount(); installBarPlus(function () { if (!CFG.ready()) { var n = document.getElementById('ds-global-plus-toast'); if (!n) { n = document.createElement('div'); n.id = 'ds-global-plus-toast'; n.setAttribute('role','status'); document.body.appendChild(n); } n.textContent = '기록 화면을 불러오는 중입니다. 잠시 뒤 다시 눌러 주시길 바랍니다.'; n.classList.add('on'); setTimeout(function(){n.classList.remove('on');},2400); return; } var fb = box.querySelector('.fb'); if (fb) fb.click(); }); var ok = CFG.ready() && !blocking(); box.classList.toggle('on', !!ok); if (!ok) setOpen(false); } catch (e) {} }
   var t = 0; function queue() { if (!t) t = setTimeout(function () { t = 0; sync(); }, 150); }
-  function start() { sync(); try { new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-selected', 'class', 'hidden'] }); } catch (e) {} setInterval(sync, 2000); }
+  function start() {
+    sync();
+    try { new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-selected', 'class', 'hidden'] }); } catch (e) {}
+    setInterval(sync, 2000);
+    if (SVC !== 'pet' && /(?:^|[?&])gsplus=1(?:&|$)/.test(location.search)) {
+      var qn = 0;
+      (function openRequestedPlus() {
+        if (CFG.ready() && !blocking()) {
+          try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+          var fb = box.querySelector('.fb'); if (fb) fb.click(); return;
+        }
+        if (++qn < 100) setTimeout(openRequestedPlus, 150);
+      })();
+    }
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
