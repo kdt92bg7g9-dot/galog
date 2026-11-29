@@ -1,3 +1,7 @@
+## v3.54.55 — Ledger visibility per member (2026-11-29)
+
+- The creator of a family ledger can now choose, member by member, who can see its amounts and entries. With View off, that member no longer sees this family's ledger.
+
 ## v3.54.54 — Add to phone calendar fixed (2026-11-29)
 
 - Fixed “Add to phone calendar” failing in the app and tidied the card. If it fails, a “Try again” button appears.

@@ -2963,5 +2963,22 @@
  "</div><span class=\"sub\">수정 · 삭제는 그분이 쓴 글과 댓글에 해당합니다. 보기를 끄면 작성도 함께 꺼집니다.</span>": "</div><span class=\"sub\">Edit and delete apply to that person's own posts and comments. Turning off viewing also turns off posting.</span>",
  "<span class=\"sub\">이 링크를 누르고 가입하거나 로그인한 분은 바로 「": "<span class=\"sub\">Anyone who opens this link and signs up or logs in becomes a member of \"",
  "」 가계부를 함께 쓰려고 초대합니다. 아래 링크를 누르고 가입하거나 로그인하시면 바로 참여됩니다.": "\" budget on Galog. Open the link below and sign up or log in, and you will join right away.",
- "<span class=\"grip\"></span><div class=\"sh-h\"><b>기록 수정</b>": "<span class=\"grip\"></span><div class=\"sh-h\"><b>Edit record</b>"
+ "<span class=\"grip\"></span><div class=\"sh-h\"><b>기록 수정</b>": "<span class=\"grip\"></span><div class=\"sh-h\"><b>Edit record</b>",
+ "가계부 안 보임": "Ledger hidden",
+ "</div><span class=\"sub\">보기를 끄면 이분 화면에는 이 가족의 가계부 금액 · 내역이 나오지 않습니다.</span>": "</div><span class=\"sub\">With View off, this person won't see this family's ledger amounts or entries.</span>",
+ "<b style=\"font-size:15px;margin-top:6px\">일정</b><div style=\"display:flex;flex-wrap:wrap;gap:8px\">": "<b style=\"font-size:15px;margin-top:6px\">Events</b><div style=\"display:flex;flex-wrap:wrap;gap:8px\">",
+ "<span class=\"sub\">불러오지 못했습니다. 잠시 뒤 다시 열어 주시길 바랍니다.</span>": "<span class=\"sub\">Couldn't load. Please open this again in a moment.</span>",
+ "<span class=\"sub\">가릴 수 있는 다른 구성원이 없습니다.</span>": "<span class=\"sub\">There are no other members to hide this from.</span>",
+ "보임": "Visible",
+ "가림": "Hidden",
+ "<span class=\"grip\"></span><div class=\"sh-h\"><b>이 기록을 볼 수 있는 사람</b>": "<span class=\"grip\"></span><div class=\"sh-h\"><b>Who can see this entry</b>",
+ "<span class=\"sub\">가린 분의 화면에는 이 기록이 나오지 않고, 합계에도 들어가지 않습니다. 기록을 남긴 사람과 가계부를 만든 사람에게는 늘 보입니다.</span>": "<span class=\"sub\">Hidden members won't see this entry, and it won't count in their totals. The person who added it and the ledger's creator always see it.</span>",
+ "<button type=\"button\" class=\"btn\" data-ehsave=\"1\">저장</button>": "<button type=\"button\" class=\"btn\" data-ehsave=\"1\">Save</button>",
+ "명에게 보이지 않게 했습니다": " member(s) can no longer see this",
+ "모두에게 보이게 했습니다": "Now visible to everyone",
+ "기록을 남긴 사람과 가계부를 만든 사람만 정할 수 있습니다": "Only the person who added the entry and the ledger's creator can set this",
+ "\" data-ds-new=\"2026-11-29\">이 기록을 볼 수 있는 사람": "\" data-ds-new=\"2026-11-29\">Who can see this entry",
+ "명에게 가림": " hidden",
+ "<div class=\"card\"><span class=\"sub\">이 가족 공간에 올라온 일정 · 계획이 아직 없습니다.</span></div>": "<div class=\"card\"><span class=\"sub\">No events or plans in this family space yet.</span></div>",
+ "</div><span class=\"sub\">이 가족 공간에 올린 일정입니다. 끄면 이분 화면에는 다른 사람이 올린 일정이 나오지 않습니다.</span>": "</div><span class=\"sub\">Events shared to this family space. With this off, this person won't see events that others shared.</span>"
 }

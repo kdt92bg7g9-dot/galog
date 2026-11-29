@@ -30,6 +30,10 @@
     ds_proj_items:[{id:'it1',proj_id:'pj1',type:'cost',title:'숙소',amount:480000,paid:true,sort:1},{id:'it2',proj_id:'pj1',type:'task',title:'기차표 예매',done:true,sort:2},{id:'it3',proj_id:'pj1',type:'cost',title:'기차표',amount:236000,paid:true,sort:3},{id:'it4',proj_id:'pj1',type:'task',title:'렌터카 알아보기',done:false,sort:4},{id:'it5',proj_id:'pj1',type:'task',title:'여행자 보험',done:false,sort:5}],
     ds_calendar_items:[{id:'ci1',day:fwd(6),at_time:'19:00',title:'(예시) 가족 저녁',kind:'event',done:false},{id:'ci2',day:fwd(10),at_time:null,title:'관리비 내는 날',kind:'event',done:false}]
   };
+  /* 가족 가계부 흉내(2026-11-29 — 구성원별 보는 범위 시험): qa.famled=own(내가 만든 가족 · 구성원 1명) | nov(남이 만든 가족 · 내 가계부 보기 꺼짐) */
+  try { var FL = localStorage.getItem('qa.famled'); if (FL) { T.biz_profiles = [{ id: 'p1', name: '(예시) 우리 집', user_id: FL === 'own' ? UID : 'u-own', template_key: 'family' }];
+    T.biz_members = FL === 'own' ? [{ id: 'm2', user_id: 'u-fam', display_name: '(예시) 동생', perms: { entry: 'edit', report: 'view' } }] : [{ id: 'm1', user_id: UID, display_name: '나', perms: {} }];
+    if (FL === 'nov') T.biz_entries = []; } } catch (e) {}
   /* 사업 공간이 없는 새 회원 흉내(2026-11-27 — 「사업 공간 새 회원에게 숨김」 시험): localStorage qa.nobiz=1 */
   /* 시험 계정 흉내(2026-11-27 — 부모님 계정 저장 시험): localStorage qa.early=1 */
   try { if (localStorage.getItem('qa.nobiz') === '1') { T.biz_profiles = []; T.biz_entries = []; T.biz_members = []; T.ds_space_share = []; } } catch (e) {}
@@ -89,6 +93,7 @@ ds_link_invite_create:'tok-demo',ds_proj_members_list:{me:'owner',owner:'(예시
   Q.prototype.single=function(){this.one=true;return this};Q.prototype.maybeSingle=Q.prototype.single;
   Q.prototype.then=function(res,rej){var d,q=this;
     if(this.rpc&&this.n==='sync_account_changes'){var out={};(this.args&&this.args.ops||[]).forEach(function(o){var k=o.collection+'/'+o.id,old=entries[k];entries[k]={revision:(old?old.revision:0)+1,value:o.deleted?null:o.value,deleted:!!o.deleted};out[k]=entries[k];window.__OPS.push(o)});d={entries:out,conflicts:[]}}
+    else if(this.rpc&&this.n==='biz_member_set_perms'){(window.__PERMS=window.__PERMS||[]).push(this.args);d=null}
     else if(this.rpc){d=RPC[this.n];if(typeof d==='function'){try{d=d(this.args||{})}catch(x){return Promise.resolve({data:null,error:{message:String(x&&x.message||x)}}).then(res,rej)}}if(d===undefined)d=null}
     else if(this.del){var keep=[],gone=[];(T[this.t]||[]).forEach(function(r){(hit(q,r)?gone:keep).push(r)});T[this.t]=keep;d=gone;window.__OPS.push({t:this.t,del:gone.length})}
     else if(this.t==='account_sync_state'){var live={};Object.keys(entries).forEach(function(k){if(!entries[k].deleted)live[k]=entries[k]});d={entries:live}}

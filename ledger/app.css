@@ -553,3 +553,6 @@ html[data-semteo][data-ds-theme="dark"] .fab{color:#141019}
 .sheet .fw-p.on .fw-ck{display:grid}
 .sheet .fw-p.hu .fw-ck{display:none}
 .sheet .fw-s{text-align:left;align-self:stretch}
+
+/* 가계부 보기가 꺼진 구성원(2026-11-29): 「기록」 · 「통계」 탭을 그리지 않음 */
+body[data-lnov="1"] #tabs [data-tab="manage"],body[data-lnov="1"] #tabs [data-tab="report"]{display:none!important}

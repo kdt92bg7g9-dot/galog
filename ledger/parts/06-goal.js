@@ -251,7 +251,8 @@
     var v;
     if (SLIM && S.sp === 'store') { S.sp = 'me'; S.spid = 'me'; }   /* 사업 공간은 화면에서 뺌(가계부 정리) — 저장된 곳이 사업이면 「나」로 */
     budCheck();
-    try { document.body.setAttribute('data-lview', S.view || ''); } catch (eV) {}   /* 지금 화면 이름 — 자동 시험(qa-oneline)이 읽음 */
+    var NOV = X.loaded && ledNoView(); if (NOV && (S.view === 'manage' || S.view === 'report')) S.view = 'dash';
+    try { document.body.setAttribute('data-lview', S.view || ''); document.body.setAttribute('data-lnov', NOV ? '1' : ''); } catch (eV) {}   /* 지금 화면 이름 — 자동 시험(qa-oneline)이 읽음 */
     if (!X.loaded) v = '<div class="card" style="padding:20px">' + (window.DS_LOADER ? DS_LOADER.lines(3) : '<span class="sub">불러오는 중입니다</span>') + '</div><div class="card" style="padding:20px">' + (window.DS_LOADER ? DS_LOADER.lines(3) : '<span class="sub">불러오는 중입니다</span>') + '</div>';
     else if (S.view === 'give') v = vGive();
     else if (S.view === 'plan') v = vPlan();
@@ -262,6 +263,8 @@
     else if (S.view === 'settings') v = vSet();
     else if (S.view === 'manage') v = vManage();
     else if (S.view === 'report') v = vReport();
+    else if (NOV) { try { var FC0 = JSON.parse(localStorage.getItem('ds.w.fam') || '{}') || {}, sid0 = (curSpace() || {}).id; if (sid0 && FC0[sid0]) { delete FC0[sid0]; localStorage.setItem('ds.w.fam', JSON.stringify(FC0)); } } catch (eN) {}   /* 이 기기에 남아 있던 이 가족 지출 합계(가족 카드 · 위젯용)도 지움 — 기록이 아니라 화면용 숫자 */
+      topVisual(); v = plansBlock('fam') + upcoming('fam') + spThings(); if (!v) v = '<div class="card"><span class="sub">이 가족 공간에 올라온 일정 · 계획이 아직 없습니다.</span></div>'; }
     else if (S.sp === 'all') v = topVisual() + QUICKINPUT + QUICKMENU + vAll() + allRecentCard() + goalCard() + spThings();   /* 한 줄 기록 · 자주 찾는 단추는 예전처럼 맨 위(2026-11-24 대표 「예전처럼 맨 위로 · 다시 돌려놔」) */
     else v = topVisual() + QUICKINPUT + QUICKMENU + goalCard() + ({ me: vMe, fam: vFam, store: vStore })[S.sp]() + spThings();
     if (X.loaded && S.view === 'dash') { /* topVisual 이 TOPBAR 를 채움 */ } else if (X.loaded && ['manage', 'report', 'settings'].indexOf(S.view) >= 0) topVisual();
@@ -271,7 +274,7 @@
     try { $('tabs').hidden = S.view === 'year'; if (S.view !== 'year') tabOn(S.view === 'glance' ? 'dash' : S.view); } catch (e) {}   /* 2026-11-29 대표 「그대로 진행해」 — 「대시보드」 = 지금 고른 곳의 첫 화면(가족 홈에서도 켜짐) */   /* 2026-11-29 대표 「하단바 전체 메뉴에」 — 「오늘」에서도 보임(고른 칸 없음) */
     $('view').innerHTML = v;
     try { $('view').setAttribute('data-ldv', X.loaded ? S.view : ''); window.DS_LEDGER_RERENDER = render; } catch (eV) {}   /* 홈 편집(datasmith-dashedit.js)이 「오늘」인지 알고 다시 그리게(2026-11-27) */
-    $('fab').hidden = S.view !== 'dash';
+    $('fab').hidden = S.view !== 'dash' || NOV;
     if (X.loaded) { widgetSnap(); devcalSync(); }
     /* 홈(한눈에 보기)에서는 가로형 로고 「家 | LOG」(2026-11-25 대표 — 「家 | 홈.」에서 바꿈) */
     try { var nm = document.querySelector('#svBtn .gl-nm'), gl = document.querySelector('#svBtn .glogo'), home = S.view === 'glance'; var wasHome = document.documentElement.getAttribute('data-gl-home') === '1'; if (nm && (home ? nm.textContent !== 'LOG' || !nm.querySelector('.gl-l') : nm.textContent !== '가계부')) nm.innerHTML = home ? '<span class="gl-l">L</span><span class="gl-l">O</span><span class="gl-l">G</span>' : '가계부'; if (home && !wasHome) logoPlay(); if (!document.querySelector('#svBtn .gl-full')) { var im = document.createElement('img'); im.className = 'gl-full'; im.src = '/brand/datasmith-on-light.svg'; im.alt = ''; im.setAttribute('aria-hidden', 'true'); $('svBtn').appendChild(im); } if (gl) gl.style.setProperty('--gl-c', home ? '#2B2622' : ''); document.documentElement.setAttribute('data-gl-home', home ? '1' : '0'); $('svBtn').setAttribute('aria-label', (home ? '가록' : '가계부') + ' — 다른 서비스로 바꾸기'); } catch (e) {}

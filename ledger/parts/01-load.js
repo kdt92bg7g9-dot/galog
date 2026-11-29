@@ -61,6 +61,7 @@
     ]);
     if (res[0].error) throw res[0].error; if (res[1].error) throw res[1].error;
     X.cats = res[0].data || []; X.biz = res[1].data || []; X.bizMem = (res[2] && !res[2].error && res[2].data) || [];
+    try { ehLoad(); } catch (eH) {}   /* 내가 가려 둔 기록 표시(sql/1271 — 꺼져 있으면 아무것도 안 함) */
     /* 사업 공간이 여럿일 때 「전체」 화면에 공간마다 이번 달 비용을 보이려고, 다른 사업장의 이번 달 비용만 합계로 읽어 둡니다 */
     X.bizCostBy = {};
     var others = X.profiles.filter(function (p) { return p.id !== X.pid; }).map(function (p) { return p.id; });

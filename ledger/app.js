@@ -118,6 +118,7 @@
     ]);
     if (res[0].error) throw res[0].error; if (res[1].error) throw res[1].error;
     X.cats = res[0].data || []; X.biz = res[1].data || []; X.bizMem = (res[2] && !res[2].error && res[2].data) || [];
+    try { ehLoad(); } catch (eH) {}   /* 내가 가려 둔 기록 표시(sql/1271 — 꺼져 있으면 아무것도 안 함) */
     /* 사업 공간이 여럿일 때 「전체」 화면에 공간마다 이번 달 비용을 보이려고, 다른 사업장의 이번 달 비용만 합계로 읽어 둡니다 */
     X.bizCostBy = {};
     var others = X.profiles.filter(function (p) { return p.id !== X.pid; }).map(function (p) { return p.id; });
@@ -1171,7 +1172,7 @@
     var prevF = X.biz.reduce(function (t, e) { var c = cats[e.category_id]; return t + (c && c.kind !== 'revenue' && inYM(e.entry_date, pymF) ? +e.amount || 0 : 0); }, 0) + fixedSum(pymF, sp.id);
     var WCF = ['#A8592F', '#8E97CF', '#3F4F86', '#8C4A5E', '#6B6358'];
     var tdF = X.biz.reduce(function (t, e) { var c = cats[e.category_id]; return t + (c && c.kind !== 'revenue' && e.entry_date === TODAY ? +e.amount || 0 : 0); }, 0), leftF = inn - out;
-    try { var FC = JSON.parse(localStorage.getItem('ds.w.fam') || '{}') || {}; FC[sp.id] = { ym: YM, total: out, prev: prevF, parts: parts.slice(0, 4).map(function (p, i) { return [p[0], p[1], WCF[i]]; }), today: tdF, inc: inn }; localStorage.setItem('ds.w.fam', JSON.stringify(FC)); } catch (eW) {}   /* 위젯 「이번 달 지출 · 가족」(이 기기에만, 2026-11-29) */
+    if (!ledNoView()) try { var FC = JSON.parse(localStorage.getItem('ds.w.fam') || '{}') || {}; FC[sp.id] = { ym: YM, total: out, prev: prevF, parts: parts.slice(0, 4).map(function (p, i) { return [p[0], p[1], WCF[i]]; }), today: tdF, inc: inn }; localStorage.setItem('ds.w.fam', JSON.stringify(FC)); } catch (eW) {}   /* 위젯 「이번 달 지출 · 가족」(이 기기에만, 2026-11-29) */
         return heroCard({ label: mLabel(YM) + ' 지출', total: out, prev: prevF, parts: parts, open: ' data-fgo="1"', aria: (sp.name || '가족') + ' 기록 보기',
         cells: [[YM === TODAY.slice(0, 7) ? '오늘' : '기록', YM === TODAY.slice(0, 7) ? W(tdF) : mon.length + '줄', ' data-fgo="1"'], ['수입', W(inn), ' data-fgo="1"', 'pos'], ['남은 돈', W(leftF), ' data-fgo="1"', leftF < 0 ? 'neg' : '']] });
   }
@@ -1209,7 +1210,12 @@
   function shTip() { openSheet('<div class="sh-h"><b>함께 쓰는 방법 두 가지</b>' + XB + '</div><div class="card" style="gap:6px;font-size:14.5px;line-height:1.6">' + SHTIP + '</div><a class="btn ghost" href="/account.html#share" style="text-align:center">내 계정 › 함께 쓰기 열기</a>'); }
   /* 가족 공간 사람마다 권한(2026-11-23 대표 「개선 다」 — 돌봄처럼 가계부 공간도): 서버에 이미 있는 구성원 권한(biz_members.perms · biz_can · biz_member_set_perms)을 씀 — 새 SQL 없음.
      「함께 기록」(가계부 보기 · 추가 · 수정 · 삭제) 또는 「보기 전용」. 만든 사람만 바꾸고, 창에서 고른 뒤 「저장」을 눌러야 바뀝니다 */
-  var FAMLV = { edit: '함께 기록', view: '보기 전용', none: '권한 없음' };
+  var FAMLV = { edit: '함께 기록', view: '보기 전용', none: '가계부 안 보임' };
+  var PERMCAL = false;   /* 일정 보기 범위 — sql/1271 운영 실행 뒤 true */
+  /* 보는 범위(2026-11-29 대표 「구성원별로 가족 안에서 조회할 수 있는 정보의 범위를 제어」 · 「아예 안 보이게」): 만든 사람이 이 구성원의 가계부 보기를 끄면
+     서버가 금액 · 내역을 내주지 않고(biz_can view), 이 화면도 가계부 칸 · 「기록」 · 「통계」 탭을 아예 그리지 않음 */
+  function ledNoView() { try { var sp = curSpace(); if (S.sp !== 'fam' || !sp || !sp.led || sp.led !== X.pid) return false; var prof = X.profiles.filter(function (q) { return q.id === X.pid; })[0]; if (!prof || prof.user_id === UID) return false;
+    var me = (X.bizMem || []).filter(function (m) { return m.user_id === UID; })[0]; return !!me && famLv(me) === 'none'; } catch (e) { return false; } }
   function famLvText(m) { var p = (m && m.perms) || {}, lv = famLv(m); if (lv !== 'edit') return FAMLV[lv] || '구성원'; var off = [['entry_add', '입력'], ['entry_edit', '수정'], ['entry_del', '삭제']].filter(function (x) { return p[x[0]] === 'no'; }); return off.length ? '보기 · ' + [['entry_add', '입력'], ['entry_edit', '수정'], ['entry_del', '삭제']].filter(function (x) { return p[x[0]] !== 'no'; }).map(function (x) { return x[1]; }).join(' · ') : FAMLV.edit; }
   function famLv(m) { var p = (m && m.perms) || {}; return p.entry === 'edit' ? 'edit' : (p.entry === 'view' || p.report === 'view' || p.report === 'edit') ? 'view' : 'none'; }
   /* 구성원 권한 세분화(2026-11-29 대표 「기록 입력 · 수정 · 삭제 · 보기 + 가족 이야기 보기 · 작성 · 수정 · 삭제」 — sql/1270):
@@ -1221,7 +1227,7 @@
     var m = mid ? (X.bizMem || []).filter(function (x) { return x.id === mid; })[0] : null; if (mid && !m) return;
     var p = (m && m.perms) || {}, ed = p.entry === 'edit';
     S.fperm = { id: mid || '', uid: (m && m.user_id) || uid || '', name: (m && m.display_name) || nm || '구성원', room: fpRoom(),
-      led: m ? { add: ed && p.entry_add !== 'no', edit: ed && p.entry_edit !== 'no', del: ed && p.entry_del !== 'no' } : null, fam: null, famState: 'load' };
+      led: m ? { view: !!p.entry || !!p.report, cal: p.cal !== 'no', add: ed && p.entry_add !== 'no', edit: ed && p.entry_edit !== 'no', del: ed && p.entry_del !== 'no' } : null, fam: null, famState: 'load' };
     fpPaint();
     var F = S.fperm; if (!PERM4) { F.famState = 'off'; return fpPaint(); } if (!F.room || !F.uid) { F.famState = 'none'; return fpPaint(); }
     sb.rpc('ds_fam_perms', { p_room: F.room }).then(function (r) {
@@ -1233,7 +1239,7 @@
   function fpPaint() {
     var F = S.fperm; if (!F) return;
     var ck = function (g, k, t, on, fix) { return '<button type="button" class="opt' + (on ? ' on' : '') + '" data-fpk="' + g + ':' + k + '" role="switch" aria-checked="' + !!on + '"' + (fix ? ' disabled' : '') + ' style="flex:1 1 calc(50% - 4px);min-width:0;justify-content:space-between"><b>' + t + '</b><span class="sub">' + (fix ? '늘 켜짐' : on ? '켜짐' : '꺼짐') + '</span></button>'; };
-    var led = F.led ? '<b style="font-size:15px">가계부 기록</b><div style="display:flex;flex-wrap:wrap;gap:8px">' + ck('led', 'view', '보기', true, true) + ck('led', 'add', '입력', F.led.add) + ck('led', 'edit', '수정', F.led.edit) + ck('led', 'del', '삭제', F.led.del) + '</div>'
+    var led = F.led ? '<b style="font-size:15px">가계부 기록</b><div style="display:flex;flex-wrap:wrap;gap:8px">' + ck('led', 'view', '보기', F.led.view) + ck('led', 'add', '입력', F.led.add) + ck('led', 'edit', '수정', F.led.edit) + ck('led', 'del', '삭제', F.led.del) + '</div><span class="sub">보기를 끄면 이분 화면에는 이 가족의 가계부 금액 · 내역이 나오지 않습니다.</span>'+ (PERMCAL ? '<b style="font-size:15px;margin-top:6px">일정</b><div style="display:flex;flex-wrap:wrap;gap:8px">' + ck('led', 'cal', '보기', F.led.cal) + '</div><span class="sub">이 가족 공간에 올린 일정입니다. 끄면 이분 화면에는 다른 사람이 올린 일정이 나오지 않습니다.</span>' : '')
       : '<b style="font-size:15px">가계부 기록</b><span class="sub">이 가족은 각자 자기 가계부를 보여 주는 공간이라, 다른 사람의 기록을 입력 · 수정 · 삭제하는 권한이 따로 없습니다.</span>';
     var fam = F.famState === 'off' ? '<span class="sub">입력 · 수정 · 삭제는 지금은 함께 켜지고 꺼집니다.</span>' : '<b style="font-size:15px;margin-top:6px">가족 이야기</b>' + (F.famState === 'load' ? '<span class="sub">불러오는 중입니다</span>'
       : F.famState === 'ok' ? '<div style="display:flex;flex-wrap:wrap;gap:8px">' + ck('fam', 'view', '보기', F.fam.view) + ck('fam', 'write', '작성', F.fam.write) + ck('fam', 'edit', '수정', F.fam.edit) + ck('fam', 'del', '삭제', F.fam.del) + '</div><span class="sub">수정 · 삭제는 그분이 쓴 글과 댓글에 해당합니다. 보기를 끄면 작성도 함께 꺼집니다.</span>'
@@ -1245,8 +1251,9 @@
       + (F.led || F.famState === 'ok' ? '<button type="button" class="btn" data-fpermsave="1">저장</button>' : ''));
   }
   function fpToggle(b) {
-    var F = S.fperm; if (!F) return; var a = String(b.getAttribute('data-fpk')).split(':'), g = a[0] === 'led' ? F.led : F.fam; if (!g || (a[0] === 'led' && a[1] === 'view')) return;
+    var F = S.fperm; if (!F) return; var a = String(b.getAttribute('data-fpk')).split(':'), g = a[0] === 'led' ? F.led : F.fam; if (!g) return;
     g[a[1]] = !g[a[1]];
+    if (a[0] === 'led') { if (a[1] === 'view' && !g.view) g.add = g.edit = g.del = false; if (/^(add|edit|del)$/.test(a[1]) && g[a[1]]) g.view = true; }
     if (!PERM4 && a[0] === 'led') { g.add = g.edit = g.del = g[a[1]]; }
     if (a[0] === 'fam') { if (a[1] === 'view' && !g.view) g.write = false; if (a[1] === 'write' && g.write) g.view = true; }
     fpPaint();
@@ -1256,8 +1263,10 @@
     try {
       if (F.led && F.id) {
         var m = (X.bizMem || []).filter(function (x) { return x.id === F.id; })[0], p = Object.assign({}, (m && m.perms) || {}), any = F.led.add || F.led.edit || F.led.del;
-        delete p.entry_add; delete p.entry_edit; delete p.entry_del;
-        p.entry = any ? 'edit' : 'view'; if (!p.report) p.report = 'view';
+        delete p.entry_add; delete p.entry_edit; delete p.entry_del; delete p.cal;
+        if (!F.led.view) { delete p.entry; delete p.report; any = false; }   /* 보기 끔 — 금액 · 내역 · 통계를 서버가 내주지 않음(biz_can view) */
+        else { p.entry = any ? 'edit' : 'view'; if (!p.report) p.report = 'view'; }
+        if (PERMCAL && !F.led.cal) p.cal = 'no';
         if (any) { if (!F.led.add) p.entry_add = 'no'; if (!F.led.edit) p.entry_edit = 'no'; if (!F.led.del) p.entry_del = 'no'; }
         var r = await sb.rpc('biz_member_set_perms', { p_member: F.id, p_perms: p, p_name: null }); if (r.error) throw r.error; if (m) m.perms = p;
       }
@@ -1445,6 +1454,36 @@
       S.busy = false; S.fsel = {}; S.fselOn = false; render(); toast(made.length + '개를 물건으로 남겼습니다. 아래 「이 공간의 물건」에서 분류 · 내용연수를 수정할 수 있습니다');
     } catch (er) { S.busy = false; btn.disabled = false; toast('저장하지 못했습니다'); }
   }
+  /* 기록 하나하나 보는 사람(2026-11-29 대표 「특정 내역들 안에도 권한 설정」 — sql/1271 biz_entry_hide): 그 기록을 남긴 사람 · 가계부를 만든 사람이 정함.
+     가린 사람에게는 서버가 그 기록을 내주지 않음(합계에서도 빠져 보임). 남긴 사람 · 만든 사람에게는 늘 보임. 저장은 「저장」을 누를 때만 */
+  var ENTHIDE = false;   /* sql/1271 운영 실행 뒤 true */
+  function ehCan(e) { var prof = X.profiles.filter(function (q) { return q.id === X.pid; })[0] || {}; return S.sp === 'fam' && (prof.user_id === UID || e.created_by === UID); }
+  function ehLoad() { if (!ENTHIDE || !X.pid) return; sb.rpc('biz_entry_hide_mine', { p_profile: X.pid }).then(function (r) { X.ehide = (r && !r.error && r.data) || {}; }, function () { X.ehide = {}; }); }
+  function sheetEntHide(id) {
+    var e = X.biz.filter(function (x) { return x.id === id; })[0]; if (!e) return;
+    S.eh = { id: id, st: 'load', ppl: [], off: {} }; ehPaint();
+    var H = S.eh; sb.rpc('biz_entry_hide_get', { p_entry: id }).then(function (r) {
+      if (S.eh !== H) return; var d = r && !r.error && r.data; if (!d) { H.st = 'err'; return ehPaint(); }
+      H.ppl = d.people || []; (d.hidden || []).forEach(function (u) { H.off[u] = 1; }); H.st = 'ok'; ehPaint();
+    }, function () { if (S.eh === H) { H.st = 'err'; ehPaint(); } });
+  }
+  function ehPaint() {
+    var H = S.eh; if (!H) return; var e = X.biz.filter(function (x) { return x.id === H.id; })[0] || {};
+    var body = H.st === 'load' ? '<span class="sub">불러오는 중입니다</span>' : H.st === 'err' ? '<span class="sub">불러오지 못했습니다. 잠시 뒤 다시 열어 주시길 바랍니다.</span>'
+      : !H.ppl.length ? '<span class="sub">가릴 수 있는 다른 구성원이 없습니다.</span>'
+      : '<div style="display:flex;flex-direction:column;gap:8px">' + H.ppl.map(function (m) { var on = !H.off[m.id]; return '<button type="button" class="opt' + (on ? ' on' : '') + '" data-ehk="' + esc(m.id) + '" role="switch" aria-checked="' + on + '" style="justify-content:space-between"><b>' + esc(m.name) + '</b><span class="sub">' + (on ? '보임' : '가림') + '</span></button>'; }).join('') + '</div>';
+    openSheet('<span class="grip"></span><div class="sh-h"><b>이 기록을 볼 수 있는 사람</b>' + XB + '</div>'
+      + '<span class="sub">' + esc((e.memo || '기록') + ' · ' + W(e.amount || 0)) + '</span>' + body
+      + '<span class="sub">가린 분의 화면에는 이 기록이 나오지 않고, 합계에도 들어가지 않습니다. 기록을 남긴 사람과 가계부를 만든 사람에게는 늘 보입니다.</span>'
+      + (H.st === 'ok' && H.ppl.length ? '<button type="button" class="btn" data-ehsave="1">저장</button>' : ''));
+  }
+  async function ehSave(btn) {
+    var H = S.eh; if (!H || S.busy) return; S.busy = true; btn.disabled = true;
+    try { var u = Object.keys(H.off).filter(function (k) { return H.off[k]; }); var r = await sb.rpc('biz_entry_hide_set', { p_entry: H.id, p_users: u }); if (r.error) throw r.error;
+      X.ehide = X.ehide || {}; if (u.length) X.ehide[H.id] = u.length; else delete X.ehide[H.id];
+      S.busy = false; closeSheet(); toast(u.length ? u.length + '명에게 보이지 않게 했습니다' : '모두에게 보이게 했습니다');
+    } catch (er) { S.busy = false; btn.disabled = false; toast(/NOT_ALLOWED/.test((er && er.message) || '') ? '기록을 남긴 사람과 가계부를 만든 사람만 정할 수 있습니다' : '저장하지 못했습니다'); }
+  }
   function famForm(kind, e) {
     var cats = X.cats.filter(function (c) { return (kind === 'revenue' ? c.kind === 'revenue' : c.kind !== 'revenue') && (!c.archived || (e && c.id === e.category_id)); });
     if (!cats.length) return toast('이 공간에 분류가 없습니다');
@@ -1456,6 +1495,7 @@
       + (e && e.source_ref ? '<span class="sub">' + (e.created_by === UID ? '내 가계부에서 공유한 기록입니다. 내 가계부에서 수정하면 여기도 함께 바뀝니다.' : '다른 분의 가계부에서 공유된 기록입니다.') + '</span>' : '')
       + (e && e.source_ref && e.created_by === UID && /^book:/.test(e.source_ref) ? '<button type="button" class="btn ghost" data-moveone="' + esc(e.source_ref.slice(5)) + '" data-ds-new="2026-11-22">내 가계부에서 빼고 이 공간으로 이전</button>' : '')
       + famLoanBtn(e)
+      + (ENTHIDE && e && ehCan(e) ? '<button type="button" class="btn ghost" data-ehide="' + esc(e.id) + '" data-ds-new="2026-11-29">이 기록을 볼 수 있는 사람' + ((X.ehide || {})[e.id] ? ' · ' + X.ehide[e.id] + '명에게 가림' : '') + '</button>' : '')
       + '<button type="button" class="btn" data-famsave="' + kind + '">저장</button>'
       + (e && !e.source_ref ? mvBtn('biz:' + e.id) : '')
       + (e ? '<div class="shrow"><button type="button" class="shact del" data-famdel="1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg><span>' + (e.source_ref && e.created_by === UID ? '이 공간에서 공유 취소' : '삭제') + '</span></button></div>' : '')
@@ -3267,7 +3307,8 @@
     var v;
     if (SLIM && S.sp === 'store') { S.sp = 'me'; S.spid = 'me'; }   /* 사업 공간은 화면에서 뺌(가계부 정리) — 저장된 곳이 사업이면 「나」로 */
     budCheck();
-    try { document.body.setAttribute('data-lview', S.view || ''); } catch (eV) {}   /* 지금 화면 이름 — 자동 시험(qa-oneline)이 읽음 */
+    var NOV = X.loaded && ledNoView(); if (NOV && (S.view === 'manage' || S.view === 'report')) S.view = 'dash';
+    try { document.body.setAttribute('data-lview', S.view || ''); document.body.setAttribute('data-lnov', NOV ? '1' : ''); } catch (eV) {}   /* 지금 화면 이름 — 자동 시험(qa-oneline)이 읽음 */
     if (!X.loaded) v = '<div class="card" style="padding:20px">' + (window.DS_LOADER ? DS_LOADER.lines(3) : '<span class="sub">불러오는 중입니다</span>') + '</div><div class="card" style="padding:20px">' + (window.DS_LOADER ? DS_LOADER.lines(3) : '<span class="sub">불러오는 중입니다</span>') + '</div>';
     else if (S.view === 'give') v = vGive();
     else if (S.view === 'plan') v = vPlan();
@@ -3278,6 +3319,8 @@
     else if (S.view === 'settings') v = vSet();
     else if (S.view === 'manage') v = vManage();
     else if (S.view === 'report') v = vReport();
+    else if (NOV) { try { var FC0 = JSON.parse(localStorage.getItem('ds.w.fam') || '{}') || {}, sid0 = (curSpace() || {}).id; if (sid0 && FC0[sid0]) { delete FC0[sid0]; localStorage.setItem('ds.w.fam', JSON.stringify(FC0)); } } catch (eN) {}   /* 이 기기에 남아 있던 이 가족 지출 합계(가족 카드 · 위젯용)도 지움 — 기록이 아니라 화면용 숫자 */
+      topVisual(); v = plansBlock('fam') + upcoming('fam') + spThings(); if (!v) v = '<div class="card"><span class="sub">이 가족 공간에 올라온 일정 · 계획이 아직 없습니다.</span></div>'; }
     else if (S.sp === 'all') v = topVisual() + QUICKINPUT + QUICKMENU + vAll() + allRecentCard() + goalCard() + spThings();   /* 한 줄 기록 · 자주 찾는 단추는 예전처럼 맨 위(2026-11-24 대표 「예전처럼 맨 위로 · 다시 돌려놔」) */
     else v = topVisual() + QUICKINPUT + QUICKMENU + goalCard() + ({ me: vMe, fam: vFam, store: vStore })[S.sp]() + spThings();
     if (X.loaded && S.view === 'dash') { /* topVisual 이 TOPBAR 를 채움 */ } else if (X.loaded && ['manage', 'report', 'settings'].indexOf(S.view) >= 0) topVisual();
@@ -3287,7 +3330,7 @@
     try { $('tabs').hidden = S.view === 'year'; if (S.view !== 'year') tabOn(S.view === 'glance' ? 'dash' : S.view); } catch (e) {}   /* 2026-11-29 대표 「그대로 진행해」 — 「대시보드」 = 지금 고른 곳의 첫 화면(가족 홈에서도 켜짐) */   /* 2026-11-29 대표 「하단바 전체 메뉴에」 — 「오늘」에서도 보임(고른 칸 없음) */
     $('view').innerHTML = v;
     try { $('view').setAttribute('data-ldv', X.loaded ? S.view : ''); window.DS_LEDGER_RERENDER = render; } catch (eV) {}   /* 홈 편집(datasmith-dashedit.js)이 「오늘」인지 알고 다시 그리게(2026-11-27) */
-    $('fab').hidden = S.view !== 'dash';
+    $('fab').hidden = S.view !== 'dash' || NOV;
     if (X.loaded) { widgetSnap(); devcalSync(); }
     /* 홈(한눈에 보기)에서는 가로형 로고 「家 | LOG」(2026-11-25 대표 — 「家 | 홈.」에서 바꿈) */
     try { var nm = document.querySelector('#svBtn .gl-nm'), gl = document.querySelector('#svBtn .glogo'), home = S.view === 'glance'; var wasHome = document.documentElement.getAttribute('data-gl-home') === '1'; if (nm && (home ? nm.textContent !== 'LOG' || !nm.querySelector('.gl-l') : nm.textContent !== '가계부')) nm.innerHTML = home ? '<span class="gl-l">L</span><span class="gl-l">O</span><span class="gl-l">G</span>' : '가계부'; if (home && !wasHome) logoPlay(); if (!document.querySelector('#svBtn .gl-full')) { var im = document.createElement('img'); im.className = 'gl-full'; im.src = '/brand/datasmith-on-light.svg'; im.alt = ''; im.setAttribute('aria-hidden', 'true'); $('svBtn').appendChild(im); } if (gl) gl.style.setProperty('--gl-c', home ? '#2B2622' : ''); document.documentElement.setAttribute('data-gl-home', home ? '1' : '0'); $('svBtn').setAttribute('aria-label', (home ? '가록' : '가계부') + ' — 다른 서비스로 바꾸기'); } catch (e) {}
@@ -6119,6 +6162,9 @@
     if (b.hasAttribute('data-famperm')) return sheetFamPerm(b.getAttribute('data-famperm'));
     if (b.hasAttribute('data-memperm')) return sheetFamPerm('', b.getAttribute('data-memperm'), b.getAttribute('data-nm') || '');
     if (b.hasAttribute('data-fpk')) return fpToggle(b);
+    if (b.hasAttribute('data-ehide')) return sheetEntHide(b.getAttribute('data-ehide'));
+    if (b.hasAttribute('data-ehk')) { if (S.eh) { var ek = b.getAttribute('data-ehk'); S.eh.off[ek] = S.eh.off[ek] ? 0 : 1; ehPaint(); } return; }
+    if (b.hasAttribute('data-ehsave')) return ehSave(b);
     if (b.hasAttribute('data-fpermv')) { S.fperm.lv = b.getAttribute('data-fpermv'); [].forEach.call(b.parentNode.querySelectorAll('[data-fpermv]'), function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); }); return; }
     if (b.hasAttribute('data-fpermsave')) return famPermSave(b);
     if (b.hasAttribute('data-benpick')) return benPick(b);
