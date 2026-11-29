@@ -1,3 +1,6 @@
+## v3.54.82 — Save failures are now noticed right away (2026-11-29)
+
+- When a failure notice such as "Couldn't save" appears, its type is now recorded anonymously so we can find and fix it sooner. What you entered is never recorded.
 ## v3.54.81 — Android app polish (2026-11-29)
 
 - In the Android app, "Share" now opens the phone's share sheet.

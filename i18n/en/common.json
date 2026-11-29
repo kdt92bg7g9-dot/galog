@@ -8185,5 +8185,7 @@
  "\" aria-expanded=\"true\">접기</button></div>": "\" aria-expanded=\"true\">Hide</button></div>",
  "보내기": "Share",
  "앱에서는 파일로 내려받기를 아직 지원하지 않습니다. 브라우저에서 galog.kr 을 열어 내려받으시길 바랍니다.": "The app does not support saving files yet. Open galog.kr in a browser to download.",
- "앱에서는 인쇄 · PDF 저장을 아직 지원하지 않습니다. 브라우저에서 galog.kr 을 열어 이용하시길 바랍니다.": "The app does not support printing or saving as PDF yet. Open galog.kr in a browser to use it."
+ "앱에서는 인쇄 · PDF 저장을 아직 지원하지 않습니다. 브라우저에서 galog.kr 을 열어 이용하시길 바랍니다.": "The app does not support printing or saving as PDF yet. Open galog.kr in a browser to use it.",
+ "요청 실패": "request failed",
+ "실패 안내": "failure notice"
 }
