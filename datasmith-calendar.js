@@ -623,12 +623,12 @@
         icsAll().then(function (cur) {
           var curEv = cur.filter(function (r) { return r.kind === 'event'; }), curMemo = cur.length - curEv.length;
           function ins(rows, msg) {   /* 100개씩 나눠 넣습니다 */
-            var done = 0;
+            var done = 0, warnedFallback = false;
             (function next() {
               var part = rows.splice(0, 100); if (!part.length) { toast(msg.replace('#', done)); render(); return; }
               insertCalendarRows(part).then(function (r) {
                 if (r.error) { toast((done ? done + '개까지 불러온 뒤 멈췄습니다. ' : '') + errText(r.error)); render(); return; }
-                (r.data || []).forEach(function (x) { mine[x.id] = x; }); done += (r.data || []).length; if (r._dsCalendarFallback && (r._dsCalendarFallback.share || r._dsCalendarFallback.details)) { savedToast(r, '일정 ' + done + '개를 불러왔습니다.'); render(); return; } next();
+                (r.data || []).forEach(function (x) { mine[x.id] = x; }); done += (r.data || []).length; if (!warnedFallback && r._dsCalendarFallback && (r._dsCalendarFallback.share || r._dsCalendarFallback.details)) { savedToast(r, '일정을 불러오고 있습니다.'); warnedFallback = true; } next();
               }).catch(function (e) { toast(errText(e)); render(); });
             })();
           }
