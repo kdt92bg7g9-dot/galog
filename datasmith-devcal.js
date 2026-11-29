@@ -20,7 +20,7 @@
   }
   async function ensureCal(P, s) {
     var L = []; try { L = ((await P.listCalendars()) || {}).result || []; } catch (e) { L = []; }
-    if (s.cal && L.some(function (c) { return c.id === s.cal; })) return s.cal;
+    if (s.cal && L.some(function (c) { return c.id === s.cal; })) { if (typeof s.owned !== 'boolean') { s.owned = true; s.fallback = false; put(s); } return s.cal; }
 
     /* 전용 캘린더를 먼저 만든다. 생성 실패 시 기본 캘린더를 쓰되, 가록이 추가한 일정만 관리한다. */
     var base = { title: '가록', color: '#A8432F', accountName: '가록', ownerAccount: '가록' }, r = null, er = null;
