@@ -2,7 +2,7 @@
 
 작성일: 2026-11-30
 기준 브랜치: `codex/finish-backlog-final-2026-11-30` (검토용, main 미병합)
-기준 버전: `3.54.94` (검토 브랜치)
+기준 버전: `3.54.95` (검토 브랜치)
 기준 커밋: `3ccb175f2be387beeba823f9b54f5ce59fa8dc35`
 
 ## 1. 프로젝트 개요
@@ -111,13 +111,15 @@
 - datasmith-os.js
 - datasmith-surface.js
 - datasmith-chain.js
+- pet/js/chain.js
+- help/pet.js, help/baby.js, help/ledger.js
 - ledger/parts/03-common.js
 - VERSION, CHANGELOG.md, UPDATES.md
-- global-nav.js의 공통 컨트롤러 로더는 현재 main과 검토 브랜치가 동일한 상태임.
+- global-nav.js의 공통 FAB 컨트롤러 캐시 키를 갱신해 변경된 datasmith-fab.js가 로드되도록 함.
 
 ### 검증 및 제한
 
-- JavaScript 파서 구문 검사: 7개 파일 통과.
+- JavaScript 파서 구문 검사: 11개 파일 통과(하단 ＋, 후속 저장 창, 도움말 포함).
 - 코드 수준 확인: 병원 저장 후 PetChain.go 연결, 가계부 #fab 입력 진입, 펫케어 quick-menu, 영유아 data-q=more 진입을 확인.
 - 실제 iPhone Safari/앱에서 하단 ＋ 표시·탭 동작, 댓글 권한별 노출, 분석 카드 이동, 병원 저장 후 세 입력 창 순차 실행은 아직 직접 검증하지 않음.
 - GitHub Pages 배포 워크플로는 main push 때만 실행되므로, 이 검토 브랜치에서는 운영 배포가 발생하지 않음.
