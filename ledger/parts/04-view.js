@@ -208,7 +208,7 @@
   var PKG = [['walks', '산책', ['walks', 'signs']], ['logs', '급여', ['logs']], ['waters', '물', ['waters']], ['poops', '대변', ['poops']], ['pees', '소변', ['pees', 'utests']], ['weights', '몸무게', ['weights']],
     ['visits', '병원', ['visits', 'checkups']], ['vax', '접종', ['vax']], ['meds', '약', ['meds', 'medLogs']], ['grooms', '그루밍', ['grooms']], ['trains', '훈련', ['trains']], ['behaviors', '행동', ['behaviors']], ['acts', '외부 활동', ['acts']], ['scans', '성분 분석', ['scans']]];
   /* 아이마다 가리기(sql/1278, 2026-11-29 대표 「다 마무리해놔」): 내 기록 속 반려동물 가운데 이분에게 내주지 않을 아이. 서버가 그 아이의 프로필 · 기록 묶음을 빼고 내려 줌 */
-  var PETPETS = false; try { if (localStorage.getItem('qa.petpets') === '1') PETPETS = true; } catch (ePP) {}
+  var PETPETS = true; try { if (localStorage.getItem('qa.petpets') === '1') PETPETS = true; } catch (ePP) {}
   var PKHEALTH = ['visits', 'vax', 'meds'];   /* 건강 수첩에 나오는 기록 묶음 — 한 번에 켜고 끔 */
   function fpPetList() { var M = window.DS_FAMILY && DS_FAMILY.members ? DS_FAMILY.members() : []; return M.filter(function (m) { return m.svc === 'pet'; }).map(function (m) { return { id: String(m.key).slice(4), name: m.name }; }); }
   function fpPetLoad(F) {

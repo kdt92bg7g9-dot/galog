@@ -1,3 +1,8 @@
+## v3.54.73 — Choose viewing per pet (2026-11-29)
+
+- In the member permissions window you can now turn viewing off per pet. A hidden pet's profile, records and notifications are not sent to that person.
+- Shared pregnancy and baby records (from December 20) also let you choose, per person, which record types and journals to show.
+
 ## v3.54.72 — Hide health records in one tap (2026-11-29)
 
 - The member permissions window now has a "Health notebook records" switch that turns clinic, vaccination and medication records on or off together.

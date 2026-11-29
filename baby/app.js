@@ -1093,7 +1093,7 @@
   }
   /* 보여 줄 기록 고르기(sql/1279, 2026-11-29 대표 「다 마무리해놔」 — 가계부 · 반려동물의 구성원별 보는 범위와 같은 규칙): 함께 쓰는 사람마다 가릴 기록 종류(scope.hide) · 기록장(scope.hk).
      서버(ds_baby_partner_states · ds_baby_shared_photos)가 가린 것을 빼고 내려 줌 — 화면에서만 숨기지 않음. 이미 그분 기기에 받은 사본은 지우지 않음 */
-  var BBSCOPE = false; try { if (localStorage.getItem('qa.bbscope') === '1') BBSCOPE = true; } catch (eBS) {}
+  var BBSCOPE = true; try { if (localStorage.getItem('qa.bbscope') === '1') BBSCOPE = true; } catch (eBS) {}
   var BBG = [['feed', '수유 · 이유식', ['breast', 'bottle', 'pump', 'solid']], ['diaper', '기저귀', ['diaper']], ['sleep', '수면', ['sleep']], ['temp', '체온', ['temp']], ['med', '투약', ['med']],
     ['clinic', '병원 · 진료', ['clinic', 'visit']], ['vax', '예방접종', ['vax']], ['grow', '성장', ['grow']], ['diary', '일기', ['diary']], ['body', '몸 상태', ['body', 'kick', 'contr', 'mom']], ['photo', '만삭 · 태아 사진', ['bump', 'scan']], ['sc', '특별한 돌봄', ['sc']]];
   var BBS = { open: '', sc: {} };
