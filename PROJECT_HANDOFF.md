@@ -85,17 +85,7 @@
 다음 작업자는 먼저 이 문서와 `CLAUDE.md`, `OPERATING_RULES.md`를 읽고, 기준 브랜치가 여전히 최신인지 확인한다. 현재 문서의 버전·커밋보다 저장소가 앞서 있으면 이 문서를 사실로 간주하지 말고 최신 상태를 다시 조사한다.
 
 
-## 8. 2026-11-30 미뤄 둔 항목 — 검토 브랜치 v3.54.95 (이하 원문 유지)
-
-## 9. 2026-11-30 휴대폰 캘린더 대체 저장 경로 — v3.54.96
-
-- PR #18 브랜치에 `datasmith-devcal.js` 기본 캘린더 fallback 추가.
-- `ledger/index.html`의 캐시 키 갱신.
-- 기본 캘린더 사용 상태를 카드에 표시하고, 대체 모드에서 「가록이 추가한 일정 지우고 끄기」는 저장한 이벤트 ID만 삭제.
-- 기존 앱 저장값에는 `owned` 값이 없으므로, 기존 버전에서 만든 전용 캘린더는 계속 소유 캘린더로 처리.
-- iOS 권한 문구·Android manifest 설명·도움말 영어 번역·정책 대응 문서 갱신.
-- Supabase 운영 SQL·스키마·RLS·RPC 변경 없음. 실제 iPhone 테스트는 아직 미실행.
-- 현재/예정 개인정보 처리방침 초안은 대체 캘린더 동작을 설명하도록 수정했으며, 시행·배포 전 대표 검토 필요.
+## 8. 2026-11-30 미뤄 둔 항목 — 검토 브랜치 v3.54.95
 
 검토 브랜치: codex/finish-backlog-final-2026-11-30
 
@@ -149,3 +139,14 @@
 4. 병원 기록을 저장하고 가계부·캘린더·몸무게 입력 창이 선택 순서대로 열리는지 확인.
 5. node scripts/check-version.js, node scripts/check-updates.js, node scripts/check-help.js, node scripts/check-surface.js, node scripts/check-vocab.js, node scripts/check-ledger.js, node scripts/build-ledger.js --check 및 관련 QA를 실행.
 6. 대표의 최종 반영 승인 후에만 main 병합·운영 배포.
+
+
+## 9. 2026-11-30 휴대폰 캘린더 대체 저장 경로 — v3.54.96
+
+- PR #18 브랜치에 `datasmith-devcal.js` 기본 캘린더 fallback 추가.
+- `ledger/index.html`의 캐시 키 갱신.
+- 기본 캘린더 사용 상태를 카드에 표시하고, 대체 모드에서 「가록이 추가한 일정 지우고 끄기」는 저장한 이벤트 ID만 삭제.
+- 기존 앱 저장값에는 `owned` 값이 없으므로, 기존 버전에서 만든 전용 캘린더는 계속 소유 캘린더로 처리.
+- iOS 권한 문구·Android manifest 설명·도움말 영어 번역·정책 대응 문서 갱신.
+- Supabase 운영 SQL·스키마·RLS·RPC 변경 없음. 실제 iPhone 테스트는 아직 미실행.
+- 현재/예정 개인정보 처리방침 초안은 대체 캘린더 동작을 설명하도록 수정했으며, 시행·배포 전 대표 검토 필요.
