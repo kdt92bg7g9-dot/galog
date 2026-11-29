@@ -11,15 +11,7 @@
   if (window.DS_SURFACE || window.top !== window) return;
   var KEY = 'ds.surface.v1', DAY = 864e5, GR = { daily: '매일 기록', health: '건강', money: '돈 · 가계부', plan: '계획 · 일정', stat: '분석 · 통계', manage: '기록 관리', share: '함께 쓰기', set: '설정 · 백업' }, GO = ['daily', 'health', 'money', 'plan', 'stat', 'manage', 'share', 'set'];
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-  function st() {
-    try {
-      var o = JSON.parse(localStorage.getItem(KEY) || '{}') || {};
-      o.used = o.used || {}; o.snz = o.snz || {}; o.day = o.day || {};
-      /* v2: 오늘부터 기능을 실제로 연 시각만 새로 셉니다. 예전 이용자의 기록 날짜·옛 열람값은 섞지 않습니다. */
-      if (o.version !== 2) { o.used = {}; o.day = {}; o.started = Date.now(); o.version = 2; put(o); }
-      return o;
-    } catch (e) { return { used: {}, snz: {}, day: {}, version: 2, started: Date.now() }; }
-  }
+  function st() { try { var o = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; o.used = o.used || {}; o.snz = o.snz || {}; o.day = o.day || {}; return o; } catch (e) { return { used: {}, snz: {}, day: {} }; } }
   function put(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
   function C() { return window.DS_HELP_CTX || null; }
   function svc() { var c = C(); return c ? c.svc : ''; }
@@ -37,7 +29,7 @@
       var t = b.getAttribute('data-tab') || b.getAttribute('data-t') || ''; return t === 'dash' || t === 'today' ? 'dash' : /^(manage|input|rec)$/.test(t) ? 'rec' : /^(report|rep|stat)$/.test(t) ? 'stat' : t;
     } catch (e) { return ''; }
   }
-  function busy() { return !!document.querySelector('#sheetWrap:not([hidden]), .sheet-wrap.on, .modal.on, .sheet.on, #modal.on, #ds-rt, #ds-t1, #ds-tr, #pinBar, #ds-pin, #cn-sh, #ds-sf-all, #ds-sf-evidence'); }
+  function busy() { return !!document.querySelector('#sheetWrap:not([hidden]), .sheet-wrap.on, .modal.on, .sheet.on, #modal.on, #ds-rt, #ds-t1, #ds-tr, #pinBar, #ds-pin, #cn-sh, #ds-sf-all'); }
   /* 기능을 연 날 적기: 도움말 바로가기(go 의 b — 단추 속성)와 같은 단추를 누르면 그 기능을 「열어 봄」으로 */
   var MATCH = null;
   function matchers() {
@@ -67,22 +59,13 @@
     });
     return best;
   }
-  function sig() {
-    try {
-      var S = window.DS_SIGNALS; if (!S || !S.inbox) return null;
-      var s = svc(), n = S.inbox().filter(function (x) { return !x.read_at && (!x.svc || x.svc === s); })[0];
-      if (!n) return null;
-      var raw = String(n.id || ''), key = '', full = null;
-      if (raw.indexOf('local:') === 0) { raw = raw.slice(6); var cut = raw.lastIndexOf(':'); if (cut > 0) key = raw.slice(0, cut); }
-      if (key && S.collect) full = (S.collect(s) || []).filter(function (x) { return x && x.key === key; })[0] || null;
-      return { id: n.id, key: key, t: n.title, sub: first(n.body), href: n.href || '', ev: full && full.ev ? full.ev.slice() : [], stat: full ? full.stat : null };
-    } catch (e) { return null; }
-  }
+  function sig() { try { var S = window.DS_SIGNALS; if (!S || !S.inbox) return null; var s = svc(), n = S.inbox().filter(function (x) { return !x.read_at && (!x.svc || x.svc === s); })[0]; return n ? { id: n.id, t: n.title, sub: first(n.body), href: n.href || '' } : null; } catch (e) { return null; } }
   /* ② 작은 권함 — 한동안 열어 보지 않은 기능, 하루 한 번 */
   function hint() {
     var o = st(), s = svc(), T = today(); if (o.off || !s) return null;
-    var u = o.used[s] || {}, z = o.snz[s] || {}, now = Date.now();
+    var u = o.used[s] || {}, z = o.snz[s] || {}, now = Date.now(), first0 = o.t0 || (o.t0 = now, put(o), now);
     if (o.day[s] && o.day[s].d === T) { var keep = o.day[s].id; return live(keep) && !(z[keep] > now) ? { id: keep, never: !u[keep], days: u[keep] ? Math.floor((now - u[keep]) / DAY) : 0 } : null; }
+    if (now - first0 < DAY) return null;   /* 처음 하루는 권하지 않음 */
     var c0 = C(), okNeed = function (id) { try { return !(c0 && c0.need && c0.need(data().nodes[id], s)); } catch (e) { return true; } };   /* 지금 쓸 수 없는 기능(조건이 안 맞음)은 권하지 않음 */
     var cand = ids().filter(okNeed).map(function (id) { var w = wayOf(id); return { id: id, w: w, last: u[id] || 0 }; }).filter(function (x) { if (x.w.w === 'always' || x.w.w === 'due' || x.w.w === 'sig') return false; if (z[x.id] > now) return false; return !x.last || now - x.last > x.w.n * DAY; });
     if (!cand.length) return null;
@@ -112,12 +95,7 @@
       + '#ds-pin{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:2147482500;max-width:560px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:var(--u-acc,#A8432F);color:var(--u-on,#fff);box-shadow:0 12px 26px -14px rgba(20,16,12,.8);word-break:keep-all}#ds-pin b{flex:1;min-width:0;font-size:14px}#ds-pin button{all:unset;box-sizing:border-box;cursor:pointer;min-height:36px;padding:0 14px;border-radius:999px;border:1.5px solid currentColor;font-size:13px;font-weight:700;display:flex;align-items:center}'
       + 'body[data-sfpin] #view [data-fold-label],body[data-sfpin] #view .card,body[data-sfpin] #view .sf-card{outline:2px dashed var(--u-acc,#A8432F);outline-offset:3px;cursor:pointer}'
       + '#ds-pinlay{position:absolute;inset:0;pointer-events:none;z-index:3}.ds-pinb{all:unset;box-sizing:border-box;position:absolute;pointer-events:auto;cursor:pointer;min-width:30px;height:30px;padding:0 8px;border-radius:15px 15px 15px 4px;background:var(--u-mid,#685F56);color:var(--u-surf,#FBF8F2);font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px -8px rgba(20,16,12,.8)}.ds-pinb.open{background:var(--u-acc,#A8432F)}.ds-pinb::before{content:"";position:absolute;inset:-8px}'
-      + '#ds-sf-all .nt{font-size:12.5px;color:var(--u-mid,#685F56)}#ds-sf-all .off{all:unset;cursor:pointer;font-size:12.5px;color:var(--u-mid,#685F56);text-decoration:underline;align-self:center;min-height:44px;display:flex;align-items:center}'
-      + '#ds-sf-evidence{position:fixed;inset:0;z-index:2147482800;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.42);padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px))}'
-      + '#ds-sf-evidence .bx{width:min(560px,100%);max-height:82vh;overflow:auto;border-radius:22px;background:var(--u-surf,#FBF8F2);color:var(--u-ink,#1F1B16);padding:16px;box-shadow:0 18px 50px rgba(0,0,0,.28)}'
-      + '#ds-sf-evidence .hd{display:flex;align-items:center;gap:10px;margin-bottom:12px}#ds-sf-evidence .hd b{flex:1;font-size:17px}#ds-sf-evidence .x{border:0;background:transparent;color:inherit;font-size:20px;min-width:40px;min-height:40px}'
-      + '#ds-sf-evidence .ev-title{font-size:14px;font-weight:700;line-height:1.5;margin:0 0 10px}#ds-sf-evidence ul{margin:0;padding:0 0 0 20px;display:grid;gap:8px;font-size:13.5px;line-height:1.55}'
-      + '#ds-sf-evidence .acts{display:flex;gap:8px;margin-top:16px}#ds-sf-evidence .acts button{flex:1;min-height:46px;border-radius:999px;border:1.5px solid var(--u-acc,#A8432F);background:transparent;color:var(--u-acc,#A8432F);font:inherit;font-weight:700}#ds-sf-evidence .acts .pri{background:var(--u-acc,#A8432F);color:var(--u-on,#fff)}';
+      + '#ds-sf-all .nt{font-size:12.5px;color:var(--u-mid,#685F56)}#ds-sf-all .off{all:unset;cursor:pointer;font-size:12.5px;color:var(--u-mid,#685F56);text-decoration:underline;align-self:center;min-height:44px;display:flex;align-items:center}';
     document.head.appendChild(x);
   }
   function closeAll() { var a = document.getElementById('ds-sf-all'); if (a) a.remove(); }
@@ -183,10 +161,7 @@
           var h = busy() ? null : hint(), hn = h && live(h.id);
           if (hn) bot = '<div class="ds-sf hint" data-kind="hint" data-id="' + esc(h.id) + '"><span class="why">' + (h.never ? '이 기기에서 아직 열어 보지 않은 기능입니다' : '마지막으로 연 지 ' + h.days + '일이 지났습니다') + '</span><b class="t">' + esc(hn.t) + '</b><small>' + esc(first(hn.d)) + '</small><span class="acts"><button type="button" class="pri" data-sf="hopen" data-id="' + esc(h.id) + '">열어 보기</button><button type="button" class="sec" data-sf="hlater" data-id="' + esc(h.id) + '">나중에</button></span></div>';
           bot += '<button type="button" class="ds-sf-more" data-sf="all">전체 기능 보기 ›</button>';
-        } else if (g) {
-          var slimAction = tb === 'rec' ? 'sigrecords' : 'sigstats', slimLabel = tb === 'rec' ? '관련 기록 보기' : '분석 펼쳐 보기';
-          top = '<div class="ds-sf slim" data-kind="slim"><b>살펴볼 내용 · ' + esc(g.t) + '</b><button type="button" data-sf="' + slimAction + '" data-id="' + esc(g.id) + '" data-key="' + esc(g.key || '') + '">' + slimLabel + '</button></div>';
-        }
+        } else if (g) top = '<div class="ds-sf slim" data-kind="slim"><b>살펴볼 내용 · ' + esc(g.t) + '</b><button type="button" data-sf="sigv" data-id="' + esc(g.id) + '" data-sf-href="' + esc(g.href) + '">보기</button></div>';
         if (top) v.insertAdjacentHTML('afterbegin', '<div id="ds-sf-top" data-no-fold="1" data-no-report="1" data-no-help="1">' + top + '</div>');
         if (bot) v.insertAdjacentHTML('beforeend', '<div id="ds-sf-bot" data-no-fold="1" data-no-report="1" data-no-help="1">' + bot + '</div>');
       }
@@ -194,50 +169,12 @@
     } catch (e) {}
     if (obs) obs.observe(v, { childList: true });
   }
-  function evidenceSheet(g) {
-    css(); var old = document.getElementById('ds-sf-evidence'); if (old) old.remove();
-    var ev = (g && g.ev || []).filter(Boolean);
-    var w = document.createElement('div'); w.id = 'ds-sf-evidence'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', '관련 기록');
-    w.innerHTML = '<div class="bx"><div class="hd"><b>관련 기록만 보기</b><button type="button" class="x" data-sfe-close aria-label="닫기">×</button></div>'
-      + '<p class="ev-title">' + esc(g && g.t || '살펴볼 내용') + '</p>'
-      + (ev.length ? '<ul>' + ev.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<p style="font-size:13px;color:var(--u-mid)">이 분석에 연결된 근거 기록이 없습니다.</p>')
-      + '<div class="acts"><button type="button" data-sfe-close>닫기</button><button type="button" class="pri" data-sfe-stats>통계에서 분석 보기</button></div></div>';
-    document.body.appendChild(w);
-    w.addEventListener('click', function (e) {
-      if (e.target === w || e.target.closest('[data-sfe-close]')) { w.remove(); return; }
-      if (e.target.closest('[data-sfe-stats]')) { w.remove(); openSignalStats(g); }
-    });
-    w.addEventListener('keydown', function (e) { if (e.key === 'Escape') w.remove(); });
-  }
-  function openSignalStats(g) {
-    var selectors = '#tabs button, #ds-tabs button, #mobileNav button, .tabs button, [role=tab]';
-    var bs = [].slice.call(document.querySelectorAll(selectors));
-    var tb = bs.filter(function (b) { var v = [b.getAttribute('data-tab'), b.getAttribute('data-v'), b.getAttribute('data-t'), b.getAttribute('aria-label'), b.textContent].join(' '); return /통계|보고서|stats|report/i.test(v); })[0];
-    if (tb && tab() !== 'stat') tb.click();
-    setTimeout(function () {
-      var all = [].slice.call(document.querySelectorAll('.sg-card [data-sgk]'));
-      var item = all.filter(function (x) { return g && g.key && x.getAttribute('data-sgk') === g.key; })[0];
-      if (item) {
-        var details = item.querySelector('details'); if (details) details.open = true;
-        try { item.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { item.scrollIntoView(); }
-      } else {
-        var section = document.getElementById('h-flow') || document.querySelector('.sg-card');
-        if (section) try { section.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { section.scrollIntoView(); }
-      }
-    }, tb && tab() !== 'stat' ? 480 : 80);
-  }
   document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('[data-sf]'); if (!b || b.closest('#ds-sf-all, #ds-sf-evidence')) return; var k = b.getAttribute('data-sf'), id = b.getAttribute('data-id');
+    var b = e.target.closest && e.target.closest('[data-sf]'); if (!b || b.closest('#ds-sf-all')) return; var k = b.getAttribute('data-sf'), id = b.getAttribute('data-id');
     if (k === 'all') return sheet();
     if (k === 'hopen') return open(id);
     if (k === 'hlater') { var o = st(), s = svc(), w = wayOf(id) || { n: 30 }; (o.snz[s] = o.snz[s] || {})[id] = Date.now() + Math.max(7, w.n) * DAY; put(o); return paint(); }
     if (k === 'sigok') { try { window.DS_SIGNALS.read(id); } catch (e1) {} return paint(); }
-    if (k === 'sigrecords' || k === 'sigstats') {
-      var current = sig() || { id: id, key: b.getAttribute('data-key') || '', t: '', ev: [] };
-      if (k === 'sigrecords') { try { window.DS_SIGNALS.read(id); } catch (e2) {} return evidenceSheet(current); }
-      try { window.DS_SIGNALS.read(id); } catch (e3) {}
-      return openSignalStats(current);
-    }
     if (k === 'sigv' || k === 'due') {
       var sc = b.getAttribute('data-sf-scroll'), hf = b.getAttribute('data-sf-href');
       if (k === 'sigv') { try { window.DS_SIGNALS.read(id); } catch (e2) {} }
