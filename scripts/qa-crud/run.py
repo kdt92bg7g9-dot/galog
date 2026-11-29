@@ -1430,7 +1430,7 @@ def devcal(pg):
     ok(S, '기존 일정은 건드리지 않는다고 안내', '기존 일정' in (r['note'] or ''))
     pg.evaluate("() => { document.querySelector('#ds-devcal [data-devcal=off]').click(); document.querySelector('#ds-devcal [data-devcal=rm]').click(); }"); pg.wait_for_timeout(900)
     r = pg.evaluate("() => ({ cals: window.__cal.cals.map(function (x) { return x.id; }), user: !!window.__cal.ev.user1, app: Object.keys(window.__cal.ev).filter(function (k) { return k !== 'user1'; }).length, on: JSON.parse(localStorage.getItem('ds.devcal.v1') || '{}').on })")
-    ok(S, '기본 캘린더 지우기 선택은 가록 일정만 삭제', r['cals'].indexOf('d1') >= 0 and r['user'] and r['app'] === 0 and r['on'] === false, str(r))
+    ok(S, '기본 캘린더 지우기 선택은 가록 일정만 삭제', 'd1' in r['cals'] and r['user'] and r['app'] == 0 and r['on'] is False, str(r))
     # 기본 캘린더도 없을 때만 사용 가능한 캘린더 없음 오류 표시
     pg.evaluate("() => { var P = Capacitor.Plugins.CapacitorCalendar, L = window.__cal; L.defaultCal = null; document.querySelector('#ds-devcal [data-devcal=on]').click(); }"); pg.wait_for_timeout(5200)
     r = pg.evaluate("() => ({ line: (document.querySelector('#ds-devcal [data-dc-line]') || {}).textContent, retry: !!document.querySelector('#ds-devcal [data-devcal=retry]'), stg: JSON.parse(localStorage.getItem('ds.devcal.v1') || '{}').stg })")
