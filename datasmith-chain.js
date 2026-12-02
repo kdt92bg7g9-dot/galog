@@ -51,9 +51,7 @@
     var R = vis(flow), n = R.filter(function (r) { return cur[flow][r.k].on; }).length, all = R.length && n === R.length;
     if (!R.length) return '';
     var keep = mem().keep !== false;
-    var head = flow === 'pet.visit' ? '병원 기록 저장 후 이어서 남기기' : '함께 처리하기';
-    var desc = flow === 'pet.visit' ? '병원 기록을 저장한 뒤 이어서 남길 항목을 확인하는 창이 열립니다. 각 항목은 저장 단추를 눌러야 추가됩니다.' : '저장할 때 체크한 곳에도 함께 남깁니다';
-    return '<div class="dsc-head"><div><b>' + head + ' <span>' + n + '곳</span></b><small>' + desc + '</small></div>'
+    return '<div class="dsc-head"><div><b>함께 처리하기 <span>' + n + '곳</span></b><small>저장할 때 체크한 곳에도 함께 남깁니다</small></div>'
       + '<button type="button" class="dsc-all" data-dsc-all="1">' + (all ? '모두 해제' : '모두 선택') + '</button></div>'
       + R.map(function (r) { return rowHtml(flow, r); }).join('')
       + '<div class="dsc-foot"><button type="button" class="dsc-keep" data-dsc-keep="1" aria-pressed="' + keep + '"><span class="dsc-ck sm" aria-hidden="true"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>다음에도 이대로 고르기</button>'
@@ -186,54 +184,8 @@
 
   /* ---------- 저장 뒤: 차례로 남기고 결과 카드 ---------- */
   /* tasks: [{ k, label, go: async () => ({ undo, href }) }] — 원래 기록을 저장한 다음에 부릅니다 */
-  function showPending(tasks, opts) {
-    css();
-    var old = document.getElementById('dsc-res'); if (old) old.remove();
-    var res = tasks.map(function (t) { return { t: t, status: 'pending', ok: false }; });
-    var el = document.createElement('div'); el.id = 'dsc-res'; el.className = 'dsc-pending';
-    el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', '병원 기록 저장 후 이어서 남기기');
-    function draw() {
-      var saved = res.filter(function (r) { return r.status === 'saved'; }).length;
-      var allDone = res.every(function (r) { return r.status === 'saved' || r.status === 'undone'; });
-      el.innerHTML = '<div class="dsc-pending-box"><div class="dsc-rh"><div><b>' + (allDone ? '선택한 항목을 확인했습니다' : '병원 기록을 저장했습니다') + '</b><small class="dsc-pending-intro">이어 남길 기록을 하나씩 확인해 주세요. 각 저장 버튼을 누르기 전에는 추가되지 않습니다.</small></div><button type="button" class="dsc-x" data-pend="close" aria-label="닫기">✕</button></div>'
-        + '<div class="dsc-pending-list">' + res.map(function (r, i) {
-          var state = r.status === 'saved' ? (r.note || '저장했습니다') : r.status === 'undone' ? '되돌렸습니다' : r.status === 'saving' ? '저장하고 있습니다…' : r.status === 'undoing' ? '되돌리고 있습니다…' : r.status === 'failed' ? (r.err || '저장하지 못했습니다') : '아직 저장하지 않았습니다';
-          var action = r.status === 'pending' ? '<button type="button" data-pend="save" data-i="' + i + '">저장하기</button>'
-            : r.status === 'failed' ? '<button type="button" data-pend="save" data-i="' + i + '">다시 시도</button>'
-            : r.status === 'saving' || r.status === 'undoing' ? '<button type="button" disabled>처리 중…</button>'
-            : r.status === 'saved' ? (r.undo ? '<button type="button" data-pend="undo" data-i="' + i + '">되돌리기</button>' : '<span class="dsc-pending-done">저장됨</span>') + (r.href ? '<a href="' + esc(r.href) + '">보기 ›</a>' : '')
-            : '<span class="dsc-pending-done">건너뜀</span>';
-          return '<div class="dsc-pending-row"><span class="dsc-ic sm" style="background:' + esc(r.t.color || 'var(--u-acc)') + '" aria-hidden="true">' + esc(r.t.ic || '') + '</span><span class="dsc-tx"><b>' + esc(r.t.label) + '</b><small>' + esc(state) + '</small></span><span class="dsc-pending-actions">' + action + '</span></div>';
-        }).join('') + '</div><div class="dsc-pending-foot"><small>건너뛴 항목은 저장되지 않습니다. 병원 기록은 그대로 남아 있습니다.</small><button type="button" class="dsc-pending-close" data-pend="close">' + (allDone ? '닫기' : saved ? '여기까지 마치기' : '나중에') + '</button></div></div>';
-    }
-    draw(); document.body.appendChild(el);
-    el.addEventListener('click', async function (e) {
-      if (e.target === el) { el.remove(); return; }
-      var b = e.target.closest && e.target.closest('[data-pend]'); if (!b) return;
-      var act = b.getAttribute('data-pend'), i = +b.getAttribute('data-i'), r = res[i];
-      if (act === 'close') { el.remove(); return; }
-      if (!r || r.status === 'saving' || r.status === 'undoing') return;
-      if (act === 'save') {
-        r.status = 'saving'; draw();
-        try { var out = await r.t.go(); r.status = 'saved'; r.ok = true; r.undo = out && out.undo; r.href = out && out.href; r.note = out && out.note; r.err = ''; }
-        catch (er) { r.status = 'failed'; r.err = (er && er.message && /[가-힣]/.test(er.message)) ? er.message : '저장하지 못했습니다. 다시 시도해 주세요.'; }
-        draw(); return;
-      }
-      if (act === 'undo' && r.undo) {
-        r.status = 'undoing'; draw();
-        try { await r.undo(); r.status = 'undone'; r.ok = false; r.undo = null; }
-        catch (er2) { r.status = 'saved'; r.err = (er2 && er2.message && /[가-힣]/.test(er2.message)) ? er2.message : '되돌리지 못했습니다. 해당 서비스에서 직접 확인해 주세요.'; }
-        draw();
-      }
-    });
-    el.addEventListener('keydown', function (e) { if (e.key === 'Escape') el.remove(); });
-    var first = el.querySelector('[data-pend="save"]'); if (first) try { first.focus({ preventScroll: true }); } catch (e) {}
-    return res;
-  }
   async function run(tasks, opts) {
     tasks = (tasks || []).filter(Boolean).filter(function (t) { return !(window.DS_MONEY_OFF && t.k === 'ledger'); });   /* 지출 잠시 감춤(2026-11-28) — 가계부 지출로 넘기기 빼기 */ if (!tasks.length) return [];
-    opts = opts || {};
-    if (opts.flow === 'pet.visit') return showPending(tasks, opts);
     var res = [];
     for (var i = 0; i < tasks.length; i++) {
       var t = tasks[i], r = { t: t, ok: false };
@@ -241,7 +193,7 @@
       catch (e) { r.err = (e && e.message && /[가-힣]/.test(e.message)) ? e.message : '남기지 못했습니다'; }
       res.push(r);
     }
-    show(res, opts);
+    show(res, opts || {});
     return res;
   }
   function msg(t) { try { if (typeof window.toast === 'function') return window.toast(t); } catch (e) {} }
@@ -317,17 +269,6 @@
       + '.dsc-foot{border-top:1px solid var(--u-hair,rgba(127,127,127,.18));padding:10px 2px 4px;display:flex;flex-direction:column;gap:4px}.dsc-foot small{font-size:11.5px;color:var(--u-mid);line-height:1.5}'
       + '.dsc-keep{all:unset;display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer;min-height:32px}'
       + '#dsc-res{position:fixed;left:12px;right:12px;margin:0 auto;bottom:calc(84px + env(safe-area-inset-bottom));z-index:2147482001;max-width:440px;box-sizing:border-box;padding:12px 14px 10px;border-radius:20px;background:var(--u-surf,#FFFDF8);color:var(--u-ink,#2B2622);border:1px solid var(--u-hair,rgba(127,127,127,.2));box-shadow:0 12px 34px rgba(0,0,0,.18);animation:dscIn .22s ease-out}'
-      + '#dsc-res.dsc-pending{inset:0;left:0;right:0;bottom:0;max-width:none;margin:0;padding:12px 12px calc(12px + env(safe-area-inset-bottom));box-sizing:border-box;display:flex;align-items:flex-end;justify-content:center;border:0;border-radius:0;background:rgba(0,0,0,.42);box-shadow:none;animation:none}'
-      + '#dsc-res .dsc-pending-box{width:min(560px,100%);max-height:86vh;overflow:auto;box-sizing:border-box;padding:16px;border:1px solid var(--u-hair);border-radius:22px;background:var(--u-surf);color:var(--u-ink)}'
-      + '#dsc-res .dsc-pending-intro{display:block;font-size:12px;font-weight:400;color:var(--u-mid);margin-top:4px;line-height:1.5}'
-      + '#dsc-res .dsc-pending-list{display:grid;gap:0;margin-top:8px}'
-      + '#dsc-res .dsc-pending-row{display:flex;align-items:center;gap:9px;padding:12px 0;border-top:1px solid var(--u-hair)}'
-      + '#dsc-res .dsc-pending-actions{display:flex;align-items:center;gap:7px;flex:none}'
-      + '#dsc-res .dsc-pending-actions button,#dsc-res .dsc-pending-actions a{font:inherit;font-size:12px;font-weight:700;min-height:38px;padding:0 11px;border-radius:999px;border:1px solid var(--u-hair2);background:transparent;color:var(--u-ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center}'
-      + '#dsc-res .dsc-pending-done{font-size:12px;font-weight:700;color:var(--u-acc);white-space:nowrap}'
-      + '#dsc-res .dsc-pending-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--u-hair);padding-top:12px;margin-top:8px}'
-      + '#dsc-res .dsc-pending-foot small{font-size:11px;color:var(--u-mid);line-height:1.4}'
-      + '#dsc-res .dsc-pending-close{font:inherit;font-size:13px;font-weight:700;min-height:42px;padding:0 18px;border-radius:999px;border:0;background:var(--u-ink);color:var(--u-surf);white-space:nowrap}';
       + 'body:has(.modal.on) #dsc-res,body:has(#sheetWrap:not([hidden])) #dsc-res{top:calc(12px + env(safe-area-inset-top));bottom:auto}'   /* 이어서 다른 창이 열리면 그 창의 단추를 가리지 않게 위쪽으로 */
       + '@keyframes dscIn{from{opacity:0;transform:translateY(10px)}}@media (prefers-reduced-motion:reduce){#dsc-res{animation:none}}'
       + '.dsc-rh{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}.dsc-rh b{font-size:15px}.dsc-x{width:34px;height:34px;border-radius:50%;border:1px solid var(--u-hair2,rgba(127,127,127,.3));background:none;color:inherit;font-size:14px;cursor:pointer}'

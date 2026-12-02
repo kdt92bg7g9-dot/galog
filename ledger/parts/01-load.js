@@ -251,20 +251,26 @@
   function famPickLedTx(L) { return !L.view ? '보지 않음' : (L.add && L.edit && L.del && L.cal) ? '모두 허용' : (!L.add && !L.edit && !L.del) ? '보기만' : '일부 허용'; }
   function famInvitePick(id) {
     var sp = spaces().filter(function (x) { return x.id === id; })[0]; if (!sp || !famOwn(sp)) return;
-    if (!FAMPICK || FAMPICK.id !== id) FAMPICK = { id: id, pet: true, led: { view: true, add: true, edit: true, del: true, cal: true }, kinds: {}, open: '' };
+    /* 덜어내기(2026-12-02 대표 「이제 최종 반영」): 먼저 「보기만 · 함께 기록 · 모두」 셋 중 하나만 고르고, 세부 권한은 「자세히 정하기」 안에 그대로. 처음 값은 「보기만」 */
+    if (!FAMPICK || FAMPICK.id !== id) FAMPICK = { id: id, pet: true, led: { view: true, add: false, edit: false, del: false, cal: true }, kinds: {}, open: '', more: false };
     var P = FAMPICK, hidN = PKG.filter(function (g) { return P.kinds[g[0]] === false; }).length;
     var head = function (on, t, sub, at, open) { return '<button type="button" class="opt' + (on ? ' on' : '') + '" ' + at + ' style="justify-content:space-between;opacity:1' + (on ? ';border-color:var(--u-acc);background:var(--u-soft)' : '') + '"><b>' + t + '</b><span class="sub" style="margin:0;display:inline-flex;align-items:center;gap:6px' + (on ? ';color:var(--u-acc);font-weight:700' : '') + '">' + sub + (open === null ? '' : '<span aria-hidden="true" style="display:inline-block;transform:rotate(' + (open ? '90' : '0') + 'deg)">›</span>') + '</span></button>'; };
     var ck = function (k, t, on) { return '<button type="button" class="opt' + (on ? ' on' : '') + '" data-fampd="' + k + '" role="switch" aria-checked="' + !!on + '" style="flex:1 1 calc(50% - 4px);min-width:0;justify-content:space-between"><b>' + t + '</b><span class="sub">' + (on ? '켜짐' : '꺼짐') + '</span></button>'; };
     var box = function (h) { return '<div style="display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 6px">' + h + '</div>'; };
-    var L = P.led;
+    var L = P.led, now = !L.view ? '' : (L.add && L.edit && L.del) ? 'all' : (L.add && !L.edit && !L.del) ? 'write' : (!L.add && !L.edit && !L.del) ? 'view' : '';
+    var pre = function (k, t, d) { var on = now === k; return '<button type="button" class="opt' + (on ? ' on' : '') + '" data-fampre="' + k + '" role="radio" aria-checked="' + on + '" style="justify-content:space-between;opacity:1;min-height:60px' + (on ? ';border-color:var(--u-acc);background:var(--u-soft)' : '') + '"><span style="display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0"><b>' + t + '</b><span class="sub" style="margin:0">' + d + '</span></span><span aria-hidden="true" style="flex:none;width:22px;height:22px;border-radius:50%;box-sizing:border-box;border:' + (on ? '7px solid var(--u-acc)' : '2px solid var(--u-mid)') + '"></span></button>'; };
     openSheet('<span class="grip"></span><div class="sh-h"><b>구성원 초대하기</b>' + XB + '</div>'
-      + '<span class="sub">「' + esc(sp.name || '가족') + '」에 초대하면서 함께 쓸 것을 고르시길 바랍니다. 줄을 누르면 세부 권한을 정할 수 있습니다.</span>'
+      + '<span class="sub">「' + esc(sp.name || '가족') + '」 가계부를 어디까지 함께 하시겠습니까?</span>'
+      + '<div style="display:flex;flex-direction:column;gap:8px" role="radiogroup" aria-label="가계부 권한">'
+      + pre('view', '보기만', '기록을 볼 수 있습니다') + pre('write', '함께 기록', '보고, 새 기록을 남깁니다') + pre('all', '모두', '수정 · 삭제까지 함께 합니다')
+      + '</div>'
       + '<div style="display:flex;flex-direction:column;gap:8px">'
-      + head(true, '가계부', famPickLedTx(L), 'data-fampx="led" aria-expanded="' + (P.open === 'led') + '"', P.open === 'led')
-      + (P.open === 'led' ? box(ck('led:view', '보기', L.view) + ck('led:add', '입력', L.add) + ck('led:edit', '수정', L.edit) + ck('led:del', '삭제', L.del) + (PERMCAL ? ck('led:cal', '일정 보기', L.cal) : '')) : '')
       + head(P.pet, '반려동물 기록', P.pet ? (hidN ? '함께 씀 · ' + hidN + '종류 가림' : '함께 씀') : '함께 쓰지 않음', 'data-fampk="pet" role="switch" aria-checked="' + !!P.pet + '"', null)
-      + (P.pet && FAMPKH ? '<button type="button" class="lnk" data-fampx="pet" aria-expanded="' + (P.open === 'pet') + '" style="align-self:flex-end;min-height:44px;padding:0 4px">' + (P.open === 'pet' ? '종류 접기' : '종류마다 고르기 ›') + '</button>' : '')
-      + (P.pet && FAMPKH && P.open === 'pet' ? box(PKG.map(function (g) { return ck('pet:' + g[0], g[1], P.kinds[g[0]] !== false); }).join('')) : '')
+      + '<button type="button" class="lnk" data-fampmore="1" aria-expanded="' + !!P.more + '" style="align-self:flex-start;min-height:44px;padding:0 4px">' + (P.more ? '자세히 접기' : '자세히 정하기 ›') + '</button>'
+      + (P.more ? head(true, '가계부', famPickLedTx(L), 'data-fampx="led" aria-expanded="' + (P.open === 'led') + '"', P.open === 'led')
+        + (P.open === 'led' ? box(ck('led:view', '보기', L.view) + ck('led:add', '입력', L.add) + ck('led:edit', '수정', L.edit) + ck('led:del', '삭제', L.del) + (PERMCAL ? ck('led:cal', '일정 보기', L.cal) : '')) : '')
+        + (P.pet && FAMPKH ? '<button type="button" class="lnk" data-fampx="pet" aria-expanded="' + (P.open === 'pet') + '" style="align-self:flex-end;min-height:44px;padding:0 4px">' + (P.open === 'pet' ? '종류 접기' : '반려동물 기록 종류마다 고르기 ›') + '</button>' : '')
+        + (P.pet && FAMPKH && P.open === 'pet' ? box(PKG.map(function (g) { return ck('pet:' + g[0], g[1], P.kinds[g[0]] !== false); }).join('')) : '') : '')
       + '</div>'
       + '<span class="sub" id="famPickOnly">「' + esc(sp.name || '가족') + '」의 가계부만 함께 씁니다. 내 개인 가계부(「나」)는 초대받은 분께 보이지 않습니다.</span>'
       + '<span class="sub">참여한 뒤에도 가족 수정의 「권한」에서 바꿀 수 있습니다.</span>'
@@ -272,6 +278,8 @@
   }
   function famPickTap(b) {
     var P = FAMPICK; if (!P) return;
+    if (b.hasAttribute('data-fampmore')) { P.more = !P.more; if (!P.more) P.open = ''; return famInvitePick(P.id); }
+    if (b.hasAttribute('data-fampre')) { var k = b.getAttribute('data-fampre'), L0 = P.led; L0.view = true; L0.add = k !== 'view'; L0.edit = L0.del = k === 'all'; return famInvitePick(P.id); }
     if (b.hasAttribute('data-fampx')) { var o = b.getAttribute('data-fampx'); P.open = P.open === o ? '' : o; return famInvitePick(P.id); }
     var a = String(b.getAttribute('data-fampd')).split(':');
     if (a[0] === 'led') { var L = P.led; L[a[1]] = !L[a[1]]; if (a[1] === 'view' && !L.view) L.add = L.edit = L.del = false; if (/^(add|edit|del)$/.test(a[1]) && L[a[1]]) L.view = true; }
@@ -284,7 +292,7 @@
     var L = FAMPICK && FAMPICK.led; if (!FAMALSO || !L) return pm;
     var any = L.add || L.edit || L.del;
     if (!L.view) { delete pm.entry; delete pm.report; }
-    else { pm.entry = any ? 'edit' : 'view'; if (!any) pm.report = 'view'; if (any) { if (!L.add) pm.entry_add = 'no'; if (!L.edit) pm.entry_edit = 'no'; if (!L.del) pm.entry_del = 'no'; } }
+    else { pm.entry = any ? 'edit' : 'view'; if (!any) Object.keys(pm).forEach(function (k) { pm[k] = 'view'; });   /* 「보기만」은 고정비 · 분류 등 다른 칸도 보기만(2026-12-02) */ if (any) { if (!L.add) pm.entry_add = 'no'; if (!L.edit) pm.entry_edit = 'no'; if (!L.del) pm.entry_del = 'no'; } }
     if (PERMCAL && !L.cal) pm.cal = 'no';
     return pm;
   }

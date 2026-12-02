@@ -1,3 +1,4 @@
+window.DS_NUDGE = window.DS_NUDGE || (function () { var who = null; return { take: function (n) { if (!who) who = n; return who === n; }, who: function () { return who; } }; })();   /* 한 번 들어올 때 안내는 하나 — global-nav.js 와 같은 것(그 파일이 없는 화면용) */
 /* 가록 기록 신호(2026-11-21 대표 지시 「분석은 보수적으로 · 일회성으로 끝나지 않게 — 알림 센터 · 다음 접속 때 창」)
    - 서비스마다 「살펴볼 신호 · 흐름 · 함께 나타난 조합」을 만드는 함수를 register(svc, fn) 로 올립니다(반려동물: pet/js/signals.js).
    - 이 파일은 그 결과를 세 곳에 보여 줍니다: ① 다음 접속 때 창(많아야 3줄, 「나중에」면 그날은 다시 안 띄움)
@@ -124,6 +125,7 @@
   }
   function popup(svc, list, opts) {
     css();
+    if (window.DS_NUDGE && !window.DS_NUDGE.take('signals')) return;   /* 한 번 들어올 때 안내는 하나(2026-12-02 대표 「덜어내기」) — 다른 안내가 먼저 떴으면 다음 접속에 */
     var w = document.createElement('div'); w.id = 'ds-sigw'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', '기록으로 살펴본 내용');
     w.innerHTML = '<div class="sg-box"><div class="sg-hd"><small>지난번 접속 뒤 기록 · 참고용</small><button type="button" class="sg-x" aria-label="닫기">✕</button></div>'
       + '<h3>기록으로 살펴본 내용입니다</h3>' + list.map(function (s, i) { return itemHtml(s, i); }).join('')

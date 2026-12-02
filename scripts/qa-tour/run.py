@@ -54,6 +54,7 @@ def main():
             c = b.new_context(viewport={'width': 390, 'height': 844}, locale='ko-KR'); c.route('**/*', handler); c.add_init_script(INIT)
             c.add_init_script("try{localStorage.setItem('ds.help.intro','1');localStorage.setItem('ds-lang-pick','kr');if(sessionStorage.getItem('qt.gs'))localStorage.removeItem('ds.gs.off');else localStorage.setItem('ds.gs.off','1')}catch(e){}")   # ? 안내는 서비스 화면 그대로(새 틀은 qa-crud gs_* 가 봄)
             c.add_init_script(SEED)
+            c.add_init_script("try{document.documentElement.setAttribute('data-ds-tour','1')}catch(e){}")   # ? 안내가 도는 동안과 같은 화면(한 화면 대시보드 · 접힌 가족 칸은 안내 동안 예전 배치 — help/ctx.js tour)
             pg = c.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:160]))
             pg.goto(URL[svc], wait_until='commit'); pg.wait_for_timeout(4500)
             if svc == 'baby' and pg.evaluate("!!document.querySelector('[data-newkid=baby]')"):
@@ -86,6 +87,7 @@ def main():
                     pg.wait_for_timeout(300)
                 k0 = (st or {}).get('k', 0) or 0   # 화면을 옮기며 이미 마친 단계는 건너뜀(화면의 ? 안내와 같게)
                 pg.evaluate("() => window.DS_HELP_CTX.tourEnd()")
+                pg.evaluate("() => { document.documentElement.setAttribute('data-ds-tour', '1'); try { if (window.DS_ONE) DS_ONE.sync(); } catch (e) {} try { if (window.DS_TABTILES) DS_TABTILES.all(true); } catch (e) {} }"); pg.wait_for_timeout(150)   # 단계는 안내가 도는 동안의 화면(예전 배치)에서 찾음
                 for k, step in enumerate(info['how']):
                     total += 1
                     if k < k0: okc += 1; continue

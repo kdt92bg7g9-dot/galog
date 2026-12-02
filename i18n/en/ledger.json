@@ -3105,5 +3105,13 @@
  "\">새 초대 링크 만들기</button>": "\">Create a new invite link</button>",
  "끊지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다": "Could not revoke. Please try again shortly",
  "초대 링크를 끊었습니다": "Invite link revoked",
- "\" data-ds-new=\"2026-11-29\" style=\"align-self:center;min-height:44px\">보낸 초대 링크 보기 ›</button>": "\" data-ds-new=\"2026-11-29\" style=\"align-self:center;min-height:44px\">View sent invite links ›</button>"
+ "\" data-ds-new=\"2026-11-29\" style=\"align-self:center;min-height:44px\">보낸 초대 링크 보기 ›</button>": "\" data-ds-new=\"2026-11-29\" style=\"align-self:center;min-height:44px\">View sent invite links ›</button>",
+ "」 가계부를 어디까지 함께 하시겠습니까?</span>": "\" ledger — how much would you like to share?</span>",
+ "<div style=\"display:flex;flex-direction:column;gap:8px\" role=\"radiogroup\" aria-label=\"가계부 권한\">": "<div style=\"display:flex;flex-direction:column;gap:8px\" role=\"radiogroup\" aria-label=\"Ledger permissions\">",
+ "기록을 볼 수 있습니다": "Can view records",
+ "보고, 새 기록을 남깁니다": "Can view and add new records",
+ "수정 · 삭제까지 함께 합니다": "Can also edit and delete",
+ "자세히 접기": "Hide details",
+ "자세히 정하기 ›": "Set details ›",
+ "반려동물 기록 종류마다 고르기 ›": "Choose pet record types ›"
 }

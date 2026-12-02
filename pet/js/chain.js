@@ -104,7 +104,7 @@ window.PetChain = (function () {
       } });
     }
     if (picks.plan) { var due = calDay ? D.addDays(calDay, -1) : ''; T.push({ k: 'plan', ic: '계', color: '#5B5196', label: '계획 · 다음 진료 준비', go: function () { return D.plan({ plan: nm + ' 병원', task: '다음 진료 준비' + (calDay ? ' · ' + D.mdLabel(calDay) : ''), due: due }); } }); }
-    D.run(T, { src: ctx.src || '반려동물 기록', flow: flow });
+    D.run(T, { src: ctx.src || '반려동물 기록' });
   }
   return { block: block, start: start, html: html, check: check, go: go, end: function (f) { if (C()) C().end(f); } };
 })();

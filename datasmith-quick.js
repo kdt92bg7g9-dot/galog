@@ -140,7 +140,7 @@
   /* 전체 기능(2026-11-25 리디자인): 대표 4개 밖의 기능도 늘 찾을 수 있게 「전체 기능 ›」 → 묶음별 목록 창. 단추는 서비스 단추와 같은 속성이라 누르면 같은 동작.
      hidden(): 4개 밖 단추를 감춘 채로 함께 두어, 도움말(?)의 바로가기가 그 단추를 눌러 열 수 있게 함 */
   function attrsOf(R, x) { return R.attrs ? R.attrs(x) : (/=/.test(x[0]) ? x[0] : 'data-q="' + esc(x[0]) + '"'); }
-  function moreBtn(store) { return '<button type="button" class="gq-all" data-qall="' + esc(store) + '">전체 기능 보기 <span aria-hidden="true">›</span></button>'; }
+  function moreBtn(store) { return '<button type="button" class="gq-all" data-qall="' + esc(store) + '">기록 더 보기 <span aria-hidden="true">›</span></button>'; }
   function hidden(store, shownKeys) {
     var R = REG[store]; if (!R) return ''; var keyOf = R.keyOf || function (x) { return x[0]; };
     return '<div class="gq-hide" hidden aria-hidden="true">' + R.list().filter(function (x) { return shownKeys.indexOf(keyOf(x)) < 0; }).map(function (x) { return '<button type="button" tabindex="-1" ' + attrsOf(R, x) + '>' + esc(x[2]) + '</button>'; }).join('') + '</div>';
@@ -149,8 +149,8 @@
     var R = REG[store]; if (!R) return; var G = R.G(), list = R.list(), keyOf = R.keyOf || function (x) { return x[0]; }, byKey = {};
     list.forEach(function (x) { byKey[keyOf(x)] = x; });
     var old = document.getElementById('dsq-all'); if (old) old.remove();
-    var w = document.createElement('div'); w.id = 'dsq-all'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', '전체 기능');
-    w.innerHTML = '<div class="dsq-bg" data-qx="1"></div><div class="dsq-card"><div class="dsq-h"><b>전체 기능</b><button type="button" class="dsq-x" data-qx="1" aria-label="닫기">✕</button></div>'
+    var w = document.createElement('div'); w.id = 'dsq-all'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', '기록 더 보기');
+    w.innerHTML = '<div class="dsq-bg" data-qx="1"></div><div class="dsq-card"><div class="dsq-h"><b>기록 더 보기</b><button type="button" class="dsq-x" data-qx="1" aria-label="닫기">✕</button></div>'
       + G.map(function (g) { var ks = g[2].concat(g[3] || []).filter(function (k) { return byKey[k]; }); if (!ks.length) return '';
         return '<div class="dsq-g"><div class="dsq-gh"><i style="background:' + g[1] + '"></i>' + esc(g[0]) + '</div><div class="dsq-c">' + ks.map(function (k) { return '<button type="button" class="dsq-o" data-qgo="1" ' + attrsOf(R, byKey[k]) + '>' + esc(byKey[k][2]) + '</button>'; }).join('') + '</div></div>'; }).join('')
       + '<div class="dsq-f"><button type="button" class="dsq-r" data-qedit="' + esc(store) + '" data-qx="1">자주 찾는 기능 편집</button><button type="button" class="dsq-ok" data-qx="1">닫기</button></div></div>';

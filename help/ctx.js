@@ -1,3 +1,4 @@
+window.DS_NUDGE = window.DS_NUDGE || (function () { var who = null; return { take: function (n) { if (!who) who = n; return who === n; }, who: function () { return who; } }; })();   /* 한 번 들어올 때 안내는 하나 — global-nav.js 와 같은 것(그 파일이 없는 화면용) */
 /* 기능 도움말(2026-11-20 대표 지시 「컨텍스트 기반 기능 가이드」) — 기능 옆 작은 ⓘ를 누르면
    그 기능의 쓰는 법 · 이어지는 기능(연계 경로) · 바로가기를 한 창에서 보여 줍니다.
    · 내용은 help/ledger.js · help/pet.js · help/baby.js (기능 하나 = 항목 하나). 이 파일은 그리는 일만 합니다.
@@ -360,7 +361,7 @@
     var roots = scope && scope !== document ? [scope, document] : [document], best = null, bs = 0;
     for (var ri = 0; ri < roots.length && !best; ri++) {
       $$(CLICK, roots[ri]).forEach(function (e) {
-        if (!seen(e) || e.closest('#ds-tr,#ds-hp,#ds-hret,.ds-chi')) return;
+        if (!seen(e) || e.closest('#ds-tr,#ds-hp,#ds-hret,.ds-chi,.ds-tt>.ds-w')) return;
         var parts = textOf(e).split('\u0001'), a = nrm(parts[0]), t = nrm(parts[1]), sc = 0;
         if (t === w || a === w) sc = 3; else if (t.indexOf(w) === 0 || a.indexOf(w) === 0) sc = 2; else if (w.length >= 2 && (t.indexOf(w) >= 0 || a.indexOf(w) >= 0) && t.length < w.length + 14) sc = 1;
         if (!sc) return; var r = e.getBoundingClientRect(), area = r.width * r.height;
@@ -388,7 +389,7 @@
     [scope, document].forEach(function (root, ri) {
       if (best && ri) return; if (!root) return;
       $$(CLICK + ',' + HEADS, root).forEach(function (e) {
-        if (!seen(e) || e.closest('#ds-tr,#ds-hp,#ds-hret,.ds-chi,#tabs,#ds-tabs,.tabs')) return;
+        if (!seen(e) || e.closest('#ds-tr,#ds-hp,#ds-hret,.ds-chi,.ds-tt>.ds-w,#tabs,#ds-tabs,.tabs')) return;
         var t = (e.innerText || e.placeholder || e.getAttribute('aria-label') || '').split('\n')[0].trim(), tn = nrm(t);
         if (tn.length < 2 || tn.length > 18 || STOPW.test(t) || w.indexOf(tn) < 0) return;
         var sc = tn.length * 10 + (e.matches(CLICK) ? 5 : 0);
@@ -431,7 +432,7 @@
       '@media (prefers-reduced-motion:reduce){#ds-tr .rg{animation:none;transition:none}}';
     document.head.appendChild(s);
   }
-  function tourEnd() { if (!TR) return; try { if (window.DS_TABTILES) DS_TABTILES.all(false); } catch (eT) {} clearInterval(TR.iv); document.removeEventListener('click', TR.onClk, true); document.removeEventListener('keydown', TR.onKey, true); window.removeEventListener('resize', TR.draw); window.removeEventListener('scroll', TR.draw, true); var w = $('#ds-tr'); if (w) w.remove(); TR = null; }
+  function tourEnd() { if (!TR) return; document.documentElement.removeAttribute('data-ds-tour'); setTimeout(function () { try { if (window.DS_ONE && DS_ONE.sync) DS_ONE.sync(); } catch (eO) {} }, 0); try { if (window.DS_TABTILES) DS_TABTILES.all(false); } catch (eT) {} clearInterval(TR.iv); document.removeEventListener('click', TR.onClk, true); document.removeEventListener('keydown', TR.onKey, true); window.removeEventListener('resize', TR.draw); window.removeEventListener('scroll', TR.draw, true); var w = $('#ds-tr'); if (w) w.remove(); TR = null; }
   function tour(id) {
     try { if (window.DS_TABTILES) DS_TABTILES.all(true); } catch (eT) {}   /* 통계 · 설정 위젯 칸은 안내 동안 모두 펼침 */
     tcss(); tourEnd();
@@ -440,7 +441,9 @@
     var m0 = needMsg(n, split(fid)[0]);
     var w = document.createElement('div'); w.id = 'ds-tr'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', n.t + ' 안내');
     w.innerHTML = '<svg aria-hidden="true"><defs><mask id="ds-tr-m"><rect width="100%" height="100%" fill="#fff"/><circle cx="-99" cy="-99" r="0" fill="#000"/></mask></defs><rect class="dm" width="100%" height="100%" fill="rgba(20,16,12,.5)" mask="url(#ds-tr-m)"/></svg><div class="rg" hidden></div><div class="bb" aria-live="polite"></div>';
+    document.documentElement.setAttribute('data-ds-tour', '1');   /* 안내 동안: 한 화면 대시보드 · 접어 둔 가족 칸을 예전 배치로(칸 · 단추를 바로 찾게) */
     document.body.appendChild(w);
+    try { if (window.DS_ONE && DS_ONE.sync) DS_ONE.sync(); } catch (eO) {}   /* 한 화면 대시보드는 안내 동안 예전 배치로(칸 · 단추를 바로 찾게) */
     TR = { fid: fid, n: n, k: 0, el: null };
     function show() {
       if (!TR) return; var k = TR.k, N = H.length, last = k >= N - 1;
@@ -582,6 +585,7 @@
       var icons = $$('.ds-chi').filter(function (e) { if (!seen(e)) return false; var r = e.getBoundingClientRect(); return r.top > 60 && r.bottom < innerHeight - 160; });
       var busy = document.getElementById('ds-hp') || document.getElementById('ds-hret') || $$(OVER + ', #onb.on, .ds-tour, #ds-onb').some(seen) || window.__dsOnb === 'shown';
       if (!icons.length || busy) { if (++tries < 90) setTimeout(tick, 1000); return; }
+      if (window.DS_NUDGE && !window.DS_NUDGE.take('help-intro')) return;   /* 한 번 들어올 때 안내는 하나 — 다음 접속에 */
       show(icons);
     })();
     function show(icons) {

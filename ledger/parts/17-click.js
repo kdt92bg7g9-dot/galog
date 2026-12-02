@@ -75,7 +75,7 @@
     if (b.hasAttribute('data-fwhok')) { var fk = b.getAttribute('data-fwhok'); if (S.fwho) { S.fwho.on[fk] = !S.fwho.on[fk]; b.classList.toggle('on', !!S.fwho.on[fk]); b.setAttribute('aria-pressed', String(!!S.fwho.on[fk])); } return; }
     if (b.hasAttribute('data-fwhosave')) return famWhoSave(b);
     if (b.hasAttribute('data-faminvite')) return famInvite(b.getAttribute('data-faminvite'), b);
-    if (b.hasAttribute('data-fampx') || b.hasAttribute('data-fampd')) return famPickTap(b);
+    if (b.hasAttribute('data-fampx') || b.hasAttribute('data-fampd') || b.hasAttribute('data-fampre') || b.hasAttribute('data-fampmore')) return famPickTap(b);
     if (b.hasAttribute('data-nvk')) return nvToggle(b.getAttribute('data-nvk'));
     if (b.hasAttribute('data-fampk')) { if (FAMPICK) { FAMPICK.pet = !FAMPICK.pet; famInvitePick(FAMPICK.id); } return; }
     if (b.hasAttribute('data-fammk')) return famInvite(b.getAttribute('data-fammk'), b, true);

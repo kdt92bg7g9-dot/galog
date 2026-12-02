@@ -112,16 +112,21 @@
   /* ＋ 를 누르면 「직접 기록 · 말로 기록」 둘 중 고르기(2026-11-29 대표 「마이크 단추를 + 안에」) — 말로 기록을 쓸 수 없는 곳이면 바로 직접 기록 */
   var PEN = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
   var MIC = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>';
+  var CMT = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14v10H10l-5 4z"/></svg>';
+  /* 「댓글 남기기」(2026-12-02 대표 「+ 단추에서 왜 안 돼」): 가계부 = 칸 댓글(DS_LEDGER_PIN), 반려동물 · 영유아 = 공통(DS_SURFACE) — 쓸 수 있을 때만 보임 */
+  function pinCan() { try { if (SVC === 'ledger') return !!(window.DS_LEDGER_PIN && DS_LEDGER_PIN.can && DS_LEDGER_PIN.can()); return !!(window.DS_SURFACE && DS_SURFACE.pinCan && DS_SURFACE.pinCan()); } catch (e) { return false; } }
+  function pinGo() { try { if (SVC === 'ledger') return DS_LEDGER_PIN.start(); return DS_SURFACE.pinStart(); } catch (e) {} }
   function shut() { var o = D.getElementById('gr-pick'); if (o) o.parentNode.removeChild(o); }
   function pick(btn) {
     if (D.getElementById('gr-pick')) return shut();
-    var V = window.DS_VOICE; if (!(D.getElementById('ds-qa') || window.DS_LOCAL_CMD)) return plus();
-    var canV = !!(V && V.can && V.can());
+    var V = window.DS_VOICE, canPin = pinCan(), canQ = !!(D.getElementById('ds-qa') || window.DS_LOCAL_CMD); if (!canQ && !canPin) return plus();
+    var canV = !!(canQ && V && V.can && V.can());
     var r = btn.getBoundingClientRect(), o = D.createElement('div'); o.id = 'gr-pick';
     o.innerHTML = '<div class="gr-pk" role="menu" aria-label="기록하기" style="bottom:' + Math.round(innerHeight - r.top + 10) + 'px">'
       + '<button type="button" role="menuitem" data-k="type">' + PEN + '<span>직접 기록</span></button>'
-      + (canV ? '<button type="button" role="menuitem" data-k="voice">' + MIC + '<span>말로 기록</span></button>' : '') + '</div>';
-    o.style.cursor = 'pointer'; o.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-k]'); shut(); if (!b) return; if (b.getAttribute('data-k') === 'voice') { try { V.start(); } catch (x) {} } else typeBox(); });
+      + (canV ? '<button type="button" role="menuitem" data-k="voice">' + MIC + '<span>말로 기록</span></button>' : '')
+      + (canPin ? '<button type="button" role="menuitem" data-k="pin">' + CMT + '<span>댓글 남기기</span></button>' : '') + '</div>';
+    o.style.cursor = 'pointer'; o.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-k]'); shut(); if (!b) return; var k = b.getAttribute('data-k'); if (k === 'voice') { try { V.start(); } catch (x) {} } else if (k === 'pin') pinGo(); else if (canQ) typeBox(); else plus(); });
     D.body.appendChild(o);
   }
   /* 「직접 기록」 = 검색창 하나(2026-11-29 대표 「말로 기록은 단순한데 이건 왜 복잡 — 검색창으로 대체」): 적은 한 줄을 말로 기록과 같은 길로 읽고

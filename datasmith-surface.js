@@ -11,6 +11,16 @@
   if (window.DS_SURFACE || window.top !== window) return;
   var KEY = 'ds.surface.v1', DAY = 864e5, GR = { daily: '매일 기록', health: '건강', money: '돈 · 가계부', plan: '계획 · 일정', stat: '분석 · 통계', manage: '기록 관리', share: '함께 쓰기', set: '설정 · 백업' }, GO = ['daily', 'health', 'money', 'plan', 'stat', 'manage', 'share', 'set'];
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  var HINT_DASH = false;
+  var NEED = 7;
+  function recDays(s) {
+    try {
+      var o = (window.DS_CROSS && DS_CROSS.all) ? DS_CROSS.all() : null, m = o && o[s]; if (!m) return -1;
+      var r = null; Object.keys(m).forEach(function (k) { if (m[k] && m[k].at && (!r || m[k].at > r.at)) r = m[k]; }); if (!r) return -1;
+      var d0 = new Date(Date.now() - 30 * DAY), cut = d0.getFullYear() + '-' + ('0' + (d0.getMonth() + 1)).slice(-2) + '-' + ('0' + d0.getDate()).slice(-2);
+      return Object.keys(r.days || {}).filter(function (d) { return d >= cut; }).length;
+    } catch (e) { return -1; }
+  }
   function st() {
     try {
       var o = JSON.parse(localStorage.getItem(KEY) || '{}') || {};
@@ -113,6 +123,7 @@
       + 'body[data-sfpin] #view [data-fold-label],body[data-sfpin] #view .card,body[data-sfpin] #view .sf-card{outline:2px dashed var(--u-acc,#A8432F);outline-offset:3px;cursor:pointer}'
       + '#ds-pinlay{position:absolute;inset:0;pointer-events:none;z-index:3}.ds-pinb{all:unset;box-sizing:border-box;position:absolute;pointer-events:auto;cursor:pointer;min-width:30px;height:30px;padding:0 8px;border-radius:15px 15px 15px 4px;background:var(--u-mid,#685F56);color:var(--u-surf,#FBF8F2);font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px -8px rgba(20,16,12,.8)}.ds-pinb.open{background:var(--u-acc,#A8432F)}.ds-pinb::before{content:"";position:absolute;inset:-8px}'
       + '#ds-sf-all .nt{font-size:12.5px;color:var(--u-mid,#685F56)}#ds-sf-all .off{all:unset;cursor:pointer;font-size:12.5px;color:var(--u-mid,#685F56);text-decoration:underline;align-self:center;min-height:44px;display:flex;align-items:center}'
+      + '.ds-sf.few{display:flex;flex-direction:row;align-items:center;gap:14px;background:var(--u-surf,#FBF8F2);color:var(--u-ink,#1F1B16);border:1.5px solid var(--u-hair,rgba(31,27,22,.1));border-radius:22px;padding:14px;margin:0 0 12px}.ds-sf.few svg{flex:none}.ds-sf.few .tx{display:flex;flex-direction:column;gap:4px;min-width:0}.ds-sf.few .t{font-size:15.5px;font-weight:800;word-break:keep-all}.ds-sf.few small{font-size:12.5px;color:var(--u-mid,#685F56)}'
       + '#ds-sf-evidence{position:fixed;inset:0;z-index:2147482800;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.42);padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px))}'
       + '#ds-sf-evidence .bx{width:min(560px,100%);max-height:82vh;overflow:auto;border-radius:22px;background:var(--u-surf,#FBF8F2);color:var(--u-ink,#1F1B16);padding:16px;box-shadow:0 18px 50px rgba(0,0,0,.28)}'
       + '#ds-sf-evidence .hd{display:flex;align-items:center;gap:10px;margin-bottom:12px}#ds-sf-evidence .hd b{flex:1;font-size:17px}#ds-sf-evidence .x{border:0;background:transparent;color:inherit;font-size:20px;min-width:40px;min-height:40px}'
@@ -128,10 +139,11 @@
     var w = document.createElement('div'); w.id = 'ds-sf-all'; w.className = 'ds-sf-all'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', '전체 기능');
     w.innerHTML = '<div class="bx"><div class="hd"><b>전체 기능</b><button type="button" class="x" data-sf="x" aria-label="닫기">✕</button></div><input type="search" id="dsSfQ" placeholder="기능 이름으로 찾기" aria-label="기능 이름으로 찾기" autocomplete="off">'
       + (pinCan() ? '<button type="button" class="pinbtn" data-sf="pin" data-ds-new="2026-11-29">화면에 댓글 남기기<small>칸을 눌러 함께 보는 사람에게 말을 남깁니다</small></button>' : '')
+      + (function () { var h = hint(), n = h && live(h.id); return n ? '<button type="button" class="pinbtn rec" data-sf-rec="' + esc(h.id) + '">' + esc(n.t) + '<small>' + (h.never ? '아직 열어 보지 않은 기능입니다' : '마지막으로 연 지 ' + h.days + '일이 지났습니다') + '</small></button>' : ''; })()
       + GO.concat(Object.keys(by).filter(function (g) { return GO.indexOf(g) < 0; })).filter(function (g) { return by[g]; }).map(function (g) { return '<div class="g" data-g="' + esc(g) + '"><b>' + esc(GR[g] || '그 밖의 기능') + '</b><div class="cs">' + by[g].map(function (id) { var n = live(id); return '<button type="button" data-sf-open="' + esc(id) + '" data-sfq="' + esc((n.t + ' ' + (n.d || '')).toLowerCase()) + '"' + (u[id] ? '' : ' class="new" aria-label="' + esc(n.t) + ' — 이 기기에서 아직 열어 보지 않음"') + '>' + esc(n.t) + '</button>'; }).join('') + '</div></div>'; }).join('')
       + '<span class="nt">테두리가 있는 기능은 이 기기에서 아직 열어 보지 않은 기능입니다. 누르면 그 기능이 열립니다.</span><button type="button" class="off" data-sf="off">' + (o.off ? '안 써 본 기능 권하기 다시 받기' : '안 써 본 기능 권하기 그만 받기') + '</button></div>';
     document.body.appendChild(w);
-    w.addEventListener('click', function (e) { var t = e.target; if (t === w || (t.closest && t.closest('[data-sf=x]'))) return closeAll(); if (t.closest && t.closest('[data-sf=pin]')) return pinStart(); var b = t.closest && t.closest('[data-sf-open]'); if (b) return open(b.getAttribute('data-sf-open')); if (t.closest && t.closest('[data-sf=off]')) { var s2 = st(); s2.off = !s2.off; put(s2); closeAll(); paint(); } });
+    w.addEventListener('click', function (e) { var t = e.target; if (t === w || (t.closest && t.closest('[data-sf=x]'))) return closeAll(); if (t.closest && t.closest('[data-sf=pin]')) return pinStart(); var rc = t.closest && t.closest('[data-sf-rec]'); if (rc) return open(rc.getAttribute('data-sf-rec')); var b = t.closest && t.closest('[data-sf-open]'); if (b) return open(b.getAttribute('data-sf-open')); if (t.closest && t.closest('[data-sf=off]')) { var s2 = st(); s2.off = !s2.off; put(s2); closeAll(); paint(); } });
     w.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
     w.querySelector('#dsSfQ').addEventListener('input', function () { var q = this.value.trim().toLowerCase(); [].forEach.call(w.querySelectorAll('[data-sf-open]'), function (b) { b.hidden = !!q && b.getAttribute('data-sfq').indexOf(q) < 0; }); [].forEach.call(w.querySelectorAll('.g'), function (g) { g.hidden = ![].some.call(g.querySelectorAll('[data-sf-open]'), function (b) { return !b.hidden; }); }); });
   }
@@ -180,15 +192,19 @@
           if (tb === 'home') { /* 홈에는 큰 카드 없음 */ }
           else if (d) top = '<div class="ds-sf due" data-kind="due"><span class="why">' + esc(d.why) + '</span><b class="t">' + esc(d.t) + '</b>' + (d.sub ? '<small>' + esc(d.sub) + '</small>' : '') + '<span class="acts"><button type="button" class="pri" data-sf="due"' + (d.attrs ? ' ' + d.attrs : '') + (d.href ? ' data-sf-href="' + esc(d.href) + '"' : '') + (d.scroll ? ' data-sf-scroll="' + esc(d.scroll) + '"' : '') + '>' + esc(d.btn || '보기') + '</button></span></div>';
           else if (g) top = '<div class="ds-sf sig" data-kind="sig"><span class="why">새로 살펴볼 내용이 있어 위에 보입니다</span><b class="t">' + esc(g.t) + '</b>' + (g.sub ? '<small>' + esc(g.sub) + '</small>' : '') + '<small>기록으로 본 흐름이며 진단 · 판단이 아닙니다.</small><span class="acts"><button type="button" class="pri" data-sf="sigv" data-id="' + esc(g.id) + '" data-sf-href="' + esc(g.href) + '">자세히 보기</button><button type="button" class="sec" data-sf="sigok" data-id="' + esc(g.id) + '">확인했습니다</button></span></div>';
-          var h = busy() ? null : hint(), hn = h && live(h.id);
+          var h = HINT_DASH && !busy() ? hint() : null, hn = h && live(h.id);   /* 2026-12-02 대표 「덜어내기」: 안 열어 본 기능 권함 카드는 대시보드에서 내리고 「전체 기능 보기」 맨 위 한 줄로 */
           if (hn) bot = '<div class="ds-sf hint" data-kind="hint" data-id="' + esc(h.id) + '"><span class="why">' + (h.never ? '이 기기에서 아직 열어 보지 않은 기능입니다' : '마지막으로 연 지 ' + h.days + '일이 지났습니다') + '</span><b class="t">' + esc(hn.t) + '</b><small>' + esc(first(hn.d)) + '</small><span class="acts"><button type="button" class="pri" data-sf="hopen" data-id="' + esc(h.id) + '">열어 보기</button><button type="button" class="sec" data-sf="hlater" data-id="' + esc(h.id) + '">나중에</button></span></div>';
           bot += '<button type="button" class="ds-sf-more" data-sf="all">전체 기능 보기 ›</button>';
+        } else if (!g && tb === 'stat' && (s === 'pet' || s === 'baby')) {
+          /* 덜어내기(2026-12-02 대표): 기록이 적을 때 통계 탭 맨 위 — 빈 그래프 대신 「기록한 날 n/7」 한 장. 이 기기의 하루 요약(ds.cross.v1 — 날짜 · 횟수)만 읽음 */
+          var dn = recDays(s);
+          if (dn >= 0 && dn < NEED) top = '<div class="ds-sf few" data-kind="few"><svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="29" fill="none" stroke="var(--u-hair2,rgba(31,27,22,.14))" stroke-width="8"/><circle cx="36" cy="36" r="29" fill="none" stroke="var(--u-acc,#A8432F)" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + Math.round(182.2 * dn / NEED) + ' 182.2" transform="rotate(-90 36 36)"/><text x="36" y="42" text-anchor="middle" font-size="17" font-weight="800" fill="currentColor">' + dn + '/' + NEED + '</text></svg><span class="tx"><b class="t">' + (NEED - dn) + '일 더 기록하면 흐름이 더 잘 보입니다</b><small>최근 30일 가운데 기록한 날 ' + dn + '일</small></span></div>';
         } else if (g) {
           var slimAction = tb === 'rec' ? 'sigrecords' : 'sigstats', slimLabel = tb === 'rec' ? '관련 기록 보기' : '분석 펼쳐 보기';
           top = '<div class="ds-sf slim" data-kind="slim"><b>살펴볼 내용 · ' + esc(g.t) + '</b><button type="button" data-sf="' + slimAction + '" data-id="' + esc(g.id) + '" data-key="' + esc(g.key || '') + '">' + slimLabel + '</button></div>';
         }
-        if (top) v.insertAdjacentHTML('afterbegin', '<div id="ds-sf-top" data-no-fold="1" data-no-report="1" data-no-help="1">' + top + '</div>');
-        if (bot) v.insertAdjacentHTML('beforeend', '<div id="ds-sf-bot" data-no-fold="1" data-no-report="1" data-no-help="1">' + bot + '</div>');
+        if (top) v.insertAdjacentHTML('afterbegin', '<div id="ds-sf-top" data-no-tile="1" data-no-fold="1" data-no-report="1" data-no-help="1">' + top + '</div>');
+        if (bot) v.insertAdjacentHTML('beforeend', '<div id="ds-sf-bot" data-no-tile="1" data-no-fold="1" data-no-report="1" data-no-help="1">' + bot + '</div>');
       }
       if (loaded) pinPaint(v);
     } catch (e) {}

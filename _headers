@@ -286,6 +286,9 @@
 /datasmith-specialcare.js
   Cache-Control: public, max-age=31536000, immutable
 
+/datasmith-surface.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /datasmith-svcblock.js
   Cache-Control: public, max-age=31536000, immutable
 
@@ -365,6 +368,12 @@
   Cache-Control: public, max-age=2592000
 
 /galog-fx.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/galog-onescreen.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/galog-onescreen.js
   Cache-Control: public, max-age=31536000, immutable
 
 /galog-redesign.css

@@ -129,8 +129,10 @@
         /* 기록한 뒤 그 기록이 있는 목록으로(2026-11-23 대표 「기록하고 나서 내가 기록한 목록으로 — 어디 등록돼 있는지 한참 찾았네」): 내 가계부 「관리 › 가계부 기록」의 그 달, 그 줄을 잠깐 표시 */
         if (!(bkMv && bkTo.length) && (savedId ? X.book.some(function (r) { return r.id === savedId; }) : savedG)) {
           var pOff = btn.getAttribute('data-kind') === 'expense' && val('fCat') === 'pet' ? { memo: val('fMemo'), amt: a, date: d } : null;   /* 2026-11-26 한 번에 등록: 반려동물 병원비면 진료 기록으로도 이어 쓸지 묻기 */
-          S.busy = false; closeSheet(); if (S.sp !== 'me') setSpace('me'); S.mtab = 'book'; S.mym = d.slice(0, 7); tabOn('manage'); go('manage');
-          setTimeout(function () { try { var el = document.querySelector(savedId ? '[data-ebook="' + savedId + '"]' : '[data-ipg="' + savedG + '"]'); if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.add('ds-saved'); setTimeout(function () { el.classList.remove('ds-saved'); }, 2600); } } catch (e) {} }, 120);
+          /* 대시보드 · 가족 홈에서 기록했으면 그 화면에 그대로(2026-12-02 대표 「기록 완료 후에는 토스트로 알리고 같은 화면에 머물게」) — 기록 · 통계 탭 등에서는 지금처럼 그 줄로 */
+          var stay = S.view === 'dash' || S.view === 'glance';
+          S.busy = false; closeSheet(); if (stay) { S.mtab = 'book'; S.mym = d.slice(0, 7); render(); } else { if (S.sp !== 'me') setSpace('me'); S.mtab = 'book'; S.mym = d.slice(0, 7); tabOn('manage'); go('manage'); }
+          if (!stay) setTimeout(function () { try { var el = document.querySelector(savedId ? '[data-ebook="' + savedId + '"]' : '[data-ipg="' + savedG + '"]'); if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.add('ds-saved'); setTimeout(function () { el.classList.remove('ds-saved'); }, 2600); } } catch (e) {} }, 120);
           var fOff = !pOff && savedId && btn.getAttribute('data-kind') === 'expense' ? { memo: val('fMemo'), amt: a, date: d, cat: val('fCat') } : null;
           toast(note); if (pOff) petOffer(pOff); else if (fOff) fixOffer(fOff); return;
         }

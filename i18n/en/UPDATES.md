@@ -1,3 +1,15 @@
+## v3.54.97 — The dashboard now fits on one screen (2026-12-02)
+
+- The Ledger, Pet, and Baby dashboards and the family home are rearranged to fit on one screen without scrolling, with the record buttons you use most placed near the bottom.
+- Tapping a summary card opens a sheet from the bottom instead of moving to another screen, and you stay on the same screen after saving a record.
+- You can leave a comment straight from the + button, and inviting a member now takes a single choice: view only, record together, or everything.
+
+## v3.54.96 — Phone calendar sync keeps trying (2026-11-30)
+
+- If a dedicated Galog calendar cannot be created, events are added to your phone's default calendar instead.
+- In the default calendar, Galog manages only the events it added and never edits or deletes your existing events or the calendar itself.
+- The Records tab can gather the records behind an analysis, and the Stats tab can open that analysis directly.
+
 ## v3.54.93 — Today opens right away from All features (2026-11-29)
 
 - In the ledger, tapping Today under All features now opens the family home right away.

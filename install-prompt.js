@@ -1,3 +1,4 @@
+window.DS_NUDGE = window.DS_NUDGE || (function () { var who = null; return { take: function (n) { if (!who) who = n; return who === n; }, who: function () { return who; } }; })();   /* 한 번 들어올 때 안내는 하나 — global-nav.js 와 같은 것(그 파일이 없는 화면용) */
 /* 가록 — 설치 · 즐겨찾기 안내 배너 (v2.10.0)
    PC: 즐겨찾기 추가 안내(Ctrl+D / ⌘+D) · Android: 네이티브 「홈 화면에 추가」 · iPhone: 공유 안내
    숨기기 선택은 이 기기 브라우저 로컬 저장소에만 저장되며 서버로 전송되지 않습니다. */

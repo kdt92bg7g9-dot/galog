@@ -1,3 +1,4 @@
+window.DS_NUDGE = window.DS_NUDGE || (function () { var who = null; return { take: function (n) { if (!who) who = n; return who === n; }, who: function () { return who; } }; })();   /* 한 번 들어올 때 안내는 하나 — global-nav.js 와 같은 것(그 파일이 없는 화면용) */
 /* 가록 「1분 둘러보기」 — 처음 가입한 분이 예시 기록으로 해야 할 일 → 기록 → 이어지는 기록 → 통계 → 알림을 직접 눌러 보는 체험
  *  (2026-11-29 대표 「사용자가 선택해서 최대한 빠르게 익히게」 · 「1분 둘러보기는 그대로 진행해」 — 시안 「1분 둘러보기 시안」 7장)
  *  - 화면 위에 따로 그리는 예시 화면입니다. 계정 · 서버 · 기기의 실제 기록을 읽거나 바꾸지 않습니다(저장하는 것은 「봤음」 표시 하나 — 이 기기에만).
@@ -221,6 +222,7 @@
       if (!force && !(born && Date.now() - born < 3 * 864e5)) return false;
       var bz = document.querySelectorAll('#sheetWrap:not([hidden]), .sheet-wrap.on, .modal.on, .sheet.on, #modal.on, #bookWrap, #ds-chat.on, #ds-cs, #ds-acsh, #ds-lock, #ds-langask, #ds-sigw, #ds-hp, #ds-loader, .ds-skel');
       for (var i = 0; i < bz.length; i++) { if (bz[i].offsetParent !== null || getComputedStyle(bz[i]).position === 'fixed') return false; }
+      if (!force && window.DS_NUDGE && !window.DS_NUDGE.take('tour1')) return false;   /* 한 번 들어올 때 안내는 하나 */
       return open();
     } catch (e) { return false; }
   }
