@@ -86,7 +86,10 @@ body[data-one="home"] .gl-st small{display:none!important}
 body[data-one="home"] .gl-hero{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"k a" "t a";column-gap:10px;row-gap:2px;align-items:center;padding:10px 12px 10px 16px!important;border-radius:18px!important;min-height:58px;box-sizing:border-box}
 body[data-one="home"] .gl-hero .k{grid-area:k;justify-self:start;font-size:12px!important;background:transparent!important;border:0!important;padding:0!important;opacity:.9}
 body[data-one="home"] .gl-hero .t{grid-area:t;font-size:14.5px!important;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-body[data-one="home"] .gl-hero small{display:none!important}
+body[data-one="home"] .gl-hero{grid-template-areas:"k a" "t a" "s a"!important}
+body[data-one="home"] .gl-hero:has(.acts button+button){grid-template-areas:"k a" "t t" "s s"!important}
+body[data-one="home"] .gl-hero small{grid-area:s;font-size:12.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+body[data-one-fit][data-one="home"] .gl-hero small{display:none!important}
 body[data-one="home"] .gl-hero .acts{grid-area:a;margin:0!important;display:flex;gap:6px}
 body[data-one="home"] .gl-hero .acts button{min-height:40px!important;padding:0 14px!important;font-size:13px!important}
 /* 단추가 둘(바로 하기 · 모두 보기)이면 제목을 아랫줄 전체로 */
@@ -101,8 +104,8 @@ body[data-one="home"] #view>.gl-frow b{flex:1;white-space:nowrap;overflow:hidden
 body[data-one="home"] #ds-sf-bot{margin:0!important;justify-self:center}
 body[data-one="home"] #ds-sf-bot .ds-sf-more{margin:0!important;min-height:32px!important;padding:0 10px!important;font-size:12.5px!important}
 /* 지금 위치 한 줄 = 아래 묶음의 작은 제목 */
-body[data-one="home"] .fam-where{min-height:24px!important;margin:4px 6px 0!important;font-size:13px!important}
-body[data-one="home"] .fam-where b{font-size:13px;letter-spacing:.01em;color:var(--u-mid,#685F56)}
+body[data-one="home"] #view .fam-where{min-height:24px!important;margin:4px 6px 0!important;font-size:13px!important}
+body[data-one="home"] #view .fam-where b{font-size:13px;letter-spacing:.01em;color:var(--u-mid,#685F56)}
 body[data-one="home"] .gl-calc{border-radius:18px!important;background-image:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,0) 70%);box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 10px 22px -18px rgba(31,27,22,.45)}
 body[data-one="home"] .gl-calc .hd{min-height:52px!important}
 /* 가족 · 프로필 칸 낮게(가족 홈에서만 — 서비스 화면은 「바꾸기」로 접혀 있음) */
@@ -196,15 +199,13 @@ body.one-in[data-one="home"] #view>*:nth-child(2){animation-delay:.05s}body.one-
 body.one-in[data-one] #ds-sf-top .ds-sf.due::after,body.one-in[data-one] #ds-sf-top .ds-sf.sig::after,body.one-in[data-one="home"] .gl-hero::after{content:"";position:absolute;top:0;bottom:0;left:0;width:34%;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.26),rgba(255,255,255,0));animation:oneSheen .9s ease-out .35s both;pointer-events:none}
 @media (prefers-reduced-motion:reduce){body.one-in[data-one] *,body.one-in[data-one] *::after{animation:none!important}body[data-one] .gq4>button:active,body[data-one] .gq4>.sf-big:active{transform:none}}
 body[data-one] #ds-qa-slot{box-sizing:border-box!important;width:auto!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;min-width:0;align-self:stretch}
-body[data-one="home"][data-one-room] .gl-hero{grid-template-areas:"k a" "t a" "s a"}
-body[data-one="home"][data-one-room] .gl-hero:has(.acts button+button){grid-template-areas:"k a" "t t" "s s"}
-body[data-one="home"][data-one-room] .gl-hero small{display:block!important;grid-area:s;font-size:12.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 body[data-one="home"][data-one-room="2"] .gl-st{min-height:86px!important}body[data-one="home"][data-one-room="2"] .gl-st small{display:block!important}
 /* 가족 홈: 「전체 기능 보기」는 「○○ 홈」 줄의 오른쪽에 — 한 줄을 아낌. 그 줄에 있던 「○○ 화면 ›」은 바로 위 프로필 칸의 「열기」와 같은 길이라 가족 홈에서는 「열기」를 또렷하게 하고 감춤 */
 body[data-one="home"] #view>.fam-card.fam-empty{order:-4}
 body[data-one="home"] #view>.fam-prof{order:-3}
 body[data-one="home"] #view>.fam-where{order:-2}
 body[data-one="home"] #ds-sf-bot{order:-1;margin-top:-44px!important;justify-self:end;align-self:start;position:relative;z-index:1}
-body[data-one="home"] .fam-where{min-height:32px!important}
-body[data-one="home"] .fam-where .fam-wgo{display:none!important}
+body[data-one="home"] #view .fam-where{min-height:32px!important}
+body[data-one="home"] #view .fam-where .fam-wgo{display:none!important}
 body[data-one="home"] .fam-h4 .gpc-bar .h4 .h4-ph button.h4-lnk[data-href]{background:var(--u-soft,rgba(168,67,47,.1));padding:0 12px!important;border-radius:999px!important}
+body[data-one-fit="2"][data-one="home"] #view{gap:6px!important}body[data-one-fit="2"][data-one="home"] .fam-card.fam-empty{padding:10px 12px!important}body[data-one-fit="2"][data-one="home"] .fam-card.fam-empty .sub,body[data-one-fit="2"][data-one="home"] .fam-card.fam-empty>span{display:none!important}

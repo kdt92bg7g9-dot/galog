@@ -944,7 +944,7 @@ def flow_home(pg):
     pg.evaluate("() => { var w = document.getElementById('fam-sh'); if (w) w.remove(); }")   # 돌볼 가족이 없으면 저절로 뜨는 추가 창 — 창이 열린 동안에는 한 줄을 숨기는 것이 맞음
     pg.evaluate("() => window.scrollTo(0, 900)"); pg.wait_for_timeout(1100)
     pg.evaluate("() => { var w = document.getElementById('fam-sh'); if (w) w.remove(); window.scrollBy(0, 1); }"); pg.wait_for_timeout(900)   # 기기가 바쁠 때 늦게 뜬 추가 창도 닫음
-    r = pg.evaluate("() => { var f = document.getElementById('fam-where-fx'), h = document.querySelector('header.top'); if (!f || f.hidden) return { ok: document.documentElement.scrollHeight - innerHeight < 300 }; var a = f.getBoundingClientRect(), b = h.getBoundingClientRect(); return { ok: Math.abs(a.top - b.bottom) < 3 && a.right <= innerWidth + 1 && /홈/.test(f.textContent) }; }")
+    r = pg.evaluate("() => { var f = document.getElementById('fam-where-fx'), h = document.querySelector('header.top'); if (!f || f.hidden) { var src = document.querySelector('.fam-where[data-fam-where]'); return { ok: document.documentElement.scrollHeight - innerHeight < 300 || (!!src && src.getBoundingClientRect().bottom >= h.getBoundingClientRect().bottom), short: 1 }; }   /* 한 화면에 들어와 그 줄이 머리줄 아래로 넘어가지 않는 화면(2026-12-02 한 화면 대시보드)은 떠 있는 줄이 필요 없음 */ var a = f.getBoundingClientRect(), b = h.getBoundingClientRect(); return { ok: Math.abs(a.top - b.bottom) < 3 && a.right <= innerWidth + 1 && /홈/.test(f.textContent) }; }")
     ok(S, '아래로 내리면 머리줄 바로 아래에 같은 한 줄이 남음', r['ok'], str(r))
     pg.evaluate("() => document.querySelector('#tabs [data-tab=dash]').click()"); pg.wait_for_timeout(900)
     ok(S, '가족 홈에서 「대시보드」 → 맨 위로(다른 화면으로 가지 않음)', pg.evaluate("() => document.getElementById('view').getAttribute('data-ldv') === 'glance' && window.scrollY < 40"))
