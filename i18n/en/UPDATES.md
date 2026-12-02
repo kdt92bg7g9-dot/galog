@@ -1,3 +1,8 @@
+## v3.54.98 — The dashboard no longer scrolls further down (2026-12-03)
+
+- The empty space left below the dashboards and the family home is gone, so the screen no longer scrolls further down.
+- The notices that used to sit below are available as they were by tapping "Notices" on the dashboard.
+
 ## v3.54.97 — The dashboard now fits on one screen (2026-12-02)
 
 - The Ledger, Pet, and Baby dashboards and the family home are rearranged to fit on one screen without scrolling, with the record buttons you use most placed near the bottom.

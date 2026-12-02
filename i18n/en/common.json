@@ -8296,5 +8296,7 @@
  "휴대폰 캘린더의 「가록」 캘린더에 제목 · 날짜 · 시각만 넣습니다.": "Only the title, date, and time are added to the \"Galog\" calendar on your phone.",
  "<div class=\"two\" style=\"display:grid;grid-template-columns:1fr 1fr;gap:8px\"><button type=\"button\" class=\"btn ghost\" data-devcal=\"keep\">일정은 남기고 끄기</button><button type=\"button\" class=\"btn ghost del\" data-devcal=\"rm\">": "<div class=\"two\" style=\"display:grid;grid-template-columns:1fr 1fr;gap:8px\"><button type=\"button\" class=\"btn ghost\" data-devcal=\"keep\">Turn off, keep events</button><button type=\"button\" class=\"btn ghost del\" data-devcal=\"rm\">",
  "가록이 추가한 일정 지우고 끄기": "Turn off and remove events Galog added",
- "「가록」 캘린더 지우고 끄기": "Turn off and delete the \"Galog\" calendar"
+ "「가록」 캘린더 지우고 끄기": "Turn off and delete the \"Galog\" calendar",
+ "안내": "Notices",
+ "<div class=\"bx\"><div class=\"one-sh\"><b>안내</b><button type=\"button\" class=\"one-shx\" data-one-mx=\"1\" aria-label=\"닫기\">✕</button></div>": "<div class=\"bx\"><div class=\"one-sh\"><b>Notices</b><button type=\"button\" class=\"one-shx\" data-one-mx=\"1\" aria-label=\"Close\">✕</button></div>"
 }

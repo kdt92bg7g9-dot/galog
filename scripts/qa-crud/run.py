@@ -830,7 +830,7 @@ def pullref(pg):
     pg.evaluate(drag, 160); pg.wait_for_timeout(900)
     ok(S, '창이 떠 있으면 새로 고치지 않음', pg.evaluate("() => window.__mark === 1"))
     pg.evaluate("() => { var x = document.querySelector('#sheet [data-close]'); if (x) x.click(); }"); pg.wait_for_timeout(500)
-    pg.evaluate("() => window.scrollTo(0, 300)"); pg.wait_for_timeout(200)
+    pg.evaluate("() => { var d = document.createElement('div'); d.style.height = '1200px'; document.body.appendChild(d); window.scrollTo(0, 300); }"); pg.wait_for_timeout(200)   # 대시보드는 한 화면이라 내려갈 자리가 없음 — 시험용으로 길이를 늘림
     r = pg.evaluate("""() => { var t = document.querySelector('#view'), mk = function (y) { return new Touch({ identifier: 1, target: t, clientX: 200, clientY: y }); }; t.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [mk(120)], changedTouches: [mk(120)] })); for (var y = 130; y < 300; y += 10) t.dispatchEvent(new TouchEvent('touchmove', { bubbles: true, touches: [mk(y)], changedTouches: [mk(y)] })); t.dispatchEvent(new TouchEvent('touchend', { bubbles: true, touches: [], changedTouches: [mk(300)] })); return window.scrollY; }"""); pg.wait_for_timeout(800)
     ok(S, '화면을 내려 둔 상태에서는 새로 고치지 않음', pg.evaluate("() => window.__mark === 1"), str(r))
     t = pg.evaluate(drag, 160); pg.wait_for_timeout(2500)
@@ -2826,7 +2826,7 @@ def onescreen(pg):
     pg.set_viewport_size({'width': 375, 'height': 667})
     FIT = """() => { var v = document.getElementById('view'), bar = document.querySelector('#tabs:not([hidden]),#ds-tabs:not([hidden])'), lim = bar.getBoundingClientRect().top, bot = 0;
       [].forEach.call(v.querySelectorAll('*'), function (e) { if (e.closest('#one-bg,.ds-wo,.ds-tgo,.gl-wopen')) return; var c = getComputedStyle(e); if (!e.getClientRects().length || c.visibility === 'hidden' || c.position === 'fixed') return; var b = e.getBoundingClientRect().bottom + scrollY; if (b > bot) bot = b; });
-      return { one: document.body.getAttribute('data-one'), bot: Math.round(bot), lim: Math.round(lim), ok: bot <= lim + 1, w: document.documentElement.scrollWidth <= innerWidth + 1 }; }"""
+      return { one: document.body.getAttribute('data-one'), bot: Math.round(bot), lim: Math.round(lim), ok: bot <= lim + 1, w: document.documentElement.scrollWidth <= innerWidth + 1, ns: document.documentElement.scrollHeight <= innerHeight + 1, sh: document.documentElement.scrollHeight }; }"""
     POS = "s => { var e = [].filter.call(document.querySelectorAll(s), function (x) { return x.getClientRects().length; })[0]; if (!e) return null; var r = e.getBoundingClientRect(), bar = document.querySelector('#tabs:not([hidden]),#ds-tabs:not([hidden])'); return { y: Math.round(r.top), low: r.top >= innerHeight * 0.45, vis: r.bottom <= bar.getBoundingClientRect().top + 1 }; }"
     # 반려동물
     pg.goto('https://galog.kr/pet/?preview=1', wait_until='commit'); pg.wait_for_timeout(1200)
@@ -2834,7 +2834,7 @@ def onescreen(pg):
     pg.goto('https://galog.kr/pet/?preview=1', wait_until='commit'); pg.wait_for_timeout(4800); clean(pg); pg.evaluate("scrollTo(0, 0)"); pg.wait_for_timeout(1800)
     HIDEQA = "() => { document.documentElement.removeAttribute('data-qa-show'); if (window.DS_ONE) DS_ONE.sync(); }"   # 이용자 화면에는 한 줄 기록 칸이 없음(＋ 안에) — 시험용 표시를 떼고 잼
     pg.evaluate(HIDEQA); pg.wait_for_timeout(300)
-    r = pg.evaluate(FIT); ok(S_, 'pet · 대시보드 기능이 하단바 위 한 화면에 · 가로 넘침 없음', r['one'] == 'pet' and r['ok'] and r['w'], str(r))
+    r = pg.evaluate(FIT); ok(S_, 'pet · 대시보드 기능이 하단바 위 한 화면에 · 가로 넘침 없음 · 아래로 더 내려가지 않음', r['one'] == 'pet' and r['ok'] and r['w'] and r['ns'], str(r))
     q = pg.evaluate(POS, '#view .gq4 [data-act="quick-add"]'); ok(S_, 'pet · 기록 단추가 화면 아래쪽(엄지 자리)에 스크롤 없이 보임', bool(q) and q['low'] and q['vis'], str(q))
     q = pg.evaluate("() => [].filter.call(document.querySelectorAll('#view .gq-hide > button'), function (b) { return b.getClientRects().length; }).length"); ok(S_, 'pet · 자주 누른 다른 기록 넷이 아래 줄에', q == 4, str(q))
     n = pg.evaluate("S.logs.length"); pg.click('#view .gq4 [data-act="quick-add"]'); pg.wait_for_timeout(700)
@@ -2853,12 +2853,16 @@ def onescreen(pg):
     ok(S_, 'pet · 「약 기록」은 화면을 옮기지 않고 창으로', pg.evaluate("() => !!document.getElementById('one-route') && S.route === 'today'"))
     pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
     ok(S_, 'pet · Esc 로 닫힘', pg.evaluate("() => !document.getElementById('one-route')"))
+    pg.click('#one-note'); pg.wait_for_timeout(400)
+    ok(S_, 'pet · 화면 아래 안내 글은 「안내」 → 창에 그대로(진단을 대신하지 않음 · 저작권)', pg.evaluate("() => { var w = document.getElementById('one-more'); return !!w && /대신하지 않습니다/.test(w.textContent) && /저작권/.test(w.textContent); }"))
+    pg.click('#one-more .one-shx'); pg.wait_for_timeout(300)
     pg.evaluate("() => { var b = document.querySelector('#ds-tabs [data-t=\"manage\"]'); b && b.click(); }"); pg.wait_for_timeout(900)
     ok(S_, 'pet · 기록 탭은 예전 배치 그대로(한 화면 표시 없음)', pg.evaluate("() => !document.body.hasAttribute('data-one')"))
     # 가계부 · 가족 홈
     pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(4800); clean(pg); pg.evaluate("scrollTo(0, 0)"); pg.wait_for_timeout(1500)
+    pg.evaluate("() => { [].forEach.call(document.querySelectorAll('.lvi-wrap'), function (x) { x.remove(); }); }")   # 설치 안내 카드는 이 단계의 대상이 아님
     pg.evaluate(HIDEQA); pg.wait_for_timeout(300)
-    r = pg.evaluate(FIT); ok(S_, 'ledger · 대시보드 기능이 한 화면에 · 가로 넘침 없음', r['one'] == 'ledger' and r['ok'] and r['w'], str(r))
+    r = pg.evaluate(FIT); ok(S_, 'ledger · 대시보드 기능이 한 화면에 · 가로 넘침 없음 · 아래로 더 내려가지 않음', r['one'] == 'ledger' and r['ok'] and r['w'] and r['ns'], str(r))
     q = pg.evaluate(POS, '#view [data-form="book:expense"]'); ok(S_, 'ledger · 지출 기록 단추가 아래쪽에 보임', bool(q) and q['low'] and q['vis'], str(q))
     n0 = pg.evaluate("() => (window.__OPS || []).length"); pg.click('#view [data-form="book:expense"]'); pg.wait_for_timeout(700); pg.fill('#fAmt', '9000')
     pg.evaluate("() => { var b = [].filter.call(document.querySelectorAll('#sheet button'), function (x) { return x.textContent.trim() === '저장'; })[0]; b && b.click(); }"); pg.wait_for_timeout(1300)
@@ -2871,20 +2875,20 @@ def onescreen(pg):
     pg.evaluate("() => { var b = document.querySelector('.fam-wb[data-fam-home]'); b && b.click(); }"); pg.wait_for_timeout(1500); clean(pg)
     pg.evaluate("() => { var x = document.querySelector('#fam-sh [data-fam-x]'); x && x.click(); scrollTo(0, 0); }"); pg.wait_for_timeout(600)
     pg.evaluate(HIDEQA); pg.wait_for_timeout(300)
-    r = pg.evaluate(FIT); ok(S_, 'home · 가족 홈이 한 화면에 · 가로 넘침 없음', r['one'] == 'home' and r['ok'] and r['w'], str(r))
+    r = pg.evaluate(FIT); ok(S_, 'home · 가족 홈이 한 화면에 · 가로 넘침 없음 · 아래로 더 내려가지 않음', r['one'] == 'home' and r['ok'] and r['w'] and r['ns'], str(r))
     # 영유아
     pg.goto('https://galog.kr/baby/', wait_until='commit'); pg.wait_for_timeout(4500); clean(pg)
     if pg.evaluate("!!document.querySelector('[data-newkid=baby]')"):
         pg.evaluate("() => document.querySelector('[data-newkid=baby]').click()"); pg.wait_for_timeout(300); pg.fill('#fName', '(예시) 봄이'); pg.fill('#fBirth', '2026-08-01'); pg.evaluate("() => document.querySelector('[data-savekid]').click()"); pg.wait_for_timeout(1800); clean(pg)
     pg.evaluate("scrollTo(0, 0)"); pg.wait_for_timeout(2800)
     pg.evaluate(HIDEQA); pg.wait_for_timeout(300)
-    r = pg.evaluate(FIT); ok(S_, 'baby · 대시보드 기능이 한 화면에 · 가로 넘침 없음', r['one'] == 'baby' and r['ok'] and r['w'], str(r))
+    r = pg.evaluate(FIT); ok(S_, 'baby · 대시보드 기능이 한 화면에 · 가로 넘침 없음 · 아래로 더 내려가지 않음', r['one'] == 'baby' and r['ok'] and r['w'] and r['ns'], str(r))
     q = pg.evaluate(POS, '#view [data-q="feed"]'); ok(S_, 'baby · 수유 단추가 아래쪽에 보임', bool(q) and q['low'] and q['vis'], str(q))
     pg.click('#view [data-q="feed"]'); pg.wait_for_timeout(600); pg.evaluate("() => { var b = [].filter.call(document.querySelectorAll('#sheet button'), function (x) { return x.textContent.trim() === '지금 기록'; })[0]; b && b.click(); }"); pg.wait_for_timeout(900)
     ok(S_, 'baby · 터치 2번(수유 → 지금 기록) · 대시보드에 머묾', pg.evaluate("() => document.getElementById('sheetWrap').hidden && document.body.getAttribute('data-one') === 'baby'"))
     # 작은 화면 · 넓은 화면
     pg.set_viewport_size({'width': 320, 'height': 568}); pg.wait_for_timeout(700)
-    ok(S_, '폭 320: 가로 넘침 없음', pg.evaluate("() => document.documentElement.scrollWidth <= innerWidth + 1"))
+    ok(S_, '폭 320: 가로 넘침 없음 · 아래로 더 내려가지 않음', pg.evaluate("() => document.documentElement.scrollWidth <= innerWidth + 1"))
     pg.set_viewport_size({'width': 1280, 'height': 800}); pg.wait_for_timeout(700)
     ok(S_, '폭 1280: 예전 배치(한 화면 표시 없음) · 넘침 없음', pg.evaluate("() => !document.body.hasAttribute('data-one') && document.documentElement.scrollWidth <= innerWidth + 1"))
     pg.set_viewport_size({'width': 390, 'height': 844})

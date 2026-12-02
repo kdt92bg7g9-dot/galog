@@ -209,3 +209,12 @@ body[data-one="home"] #view .fam-where{min-height:32px!important}
 body[data-one="home"] #view .fam-where .fam-wgo{display:none!important}
 body[data-one="home"] .fam-h4 .gpc-bar .h4 .h4-ph button.h4-lnk[data-href]{background:var(--u-soft,rgba(168,67,47,.1));padding:0 12px!important;border-radius:999px!important}
 body[data-one-fit="2"][data-one="home"] #view{gap:6px!important}body[data-one-fit="2"][data-one="home"] .fam-card.fam-empty{padding:10px 12px!important}body[data-one-fit="2"][data-one="home"] .fam-card.fam-empty .sub,body[data-one-fit="2"][data-one="home"] .fam-card.fam-empty>span{display:none!important}
+
+/* 한 화면에서 끝나게(2026-12-03 대표 「여전히 스크롤 해야 하는디」): 대시보드 아래 남는 여백을 없애고, 화면 아래 안내 글은 「안내」 한 줄 → 창으로(글은 그대로 · 다른 탭에서는 예전 자리) */
+body[data-one] .one-anc{padding-bottom:0!important;margin-bottom:0!important;min-height:0!important}
+body[data-one] #ds-copy,body[data-one] #ds-svc-note,body[data-one] #bbLocal{display:none!important}
+#one-note{position:absolute;z-index:3;min-width:40px;padding:0 6px;border:0;background:none;font:inherit;font-size:12px;color:var(--u-mid,#685F56);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+body:not([data-one]) #one-note,body[data-one-open] #one-note{display:none}
+#one-more .one-nt{font-size:13px;line-height:1.6;color:var(--u-ink2,#3A332C);padding:10px 2px;border-top:1px solid var(--u-hair,rgba(31,27,22,.1));margin:0}
+#one-more .one-nt:first-of-type{border-top:0}
+body[data-one]::after{display:none!important}

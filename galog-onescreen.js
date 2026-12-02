@@ -34,7 +34,36 @@
     var top = v.getBoundingClientRect().top + (window.scrollY || 0);
     var h = Math.max(260, Math.round(innerHeight - top - bh - 8));
     v.style.setProperty('--one-h', h + 'px');
+    pad(v, bh);
+    for (var a = v.parentElement; a && a !== D.body; a = a.parentElement) if (!a.classList.contains('one-anc')) a.classList.add('one-anc');   /* 화면 아래 남는 여백을 없앰 — 대시보드가 한 화면에서 끝나게 */
   }
+  /* 화면 아래에 있던 안내 글(저작권 · 진단을 대신하지 않음 · 저장 위치)은 지우지 않고 「안내」 한 줄로 — 누르면 같은 글을 창으로 보여 줌. 기록 · 통계 · 설정 탭에서는 예전 자리 그대로 */
+  var NOTES = '#ds-svc-note, #bbLocal, #ds-copy';
+  function note(v) {
+    var has = D.body.getAttribute('data-one') !== 'home' && D.querySelector(NOTES) && v.querySelector('.gq-all'), b = D.getElementById('one-note');
+    if (!has) { if (b) b.remove(); return; }
+    function place() { var q = v.querySelector('.gq-all'); if (!q) return; var r = q.getBoundingClientRect(), l = Math.round(r.right + 2) + 'px', t = Math.round(r.top + (window.scrollY || 0)) + 'px', h = Math.round(r.height) + 'px';
+      if (b.style.left !== l) b.style.left = l; if (b.style.top !== t) b.style.top = t; if (b.style.height !== h) b.style.height = h; }
+    if (b) { place(); return; }
+    b = D.createElement('button'); b.type = 'button'; b.id = 'one-note'; b.setAttribute('data-one-note', '1'); b.setAttribute('data-no-help', '1'); b.setAttribute('aria-haspopup', 'dialog');
+    b.textContent = '안내'; D.body.appendChild(b); place();
+  }
+  function noteSheet() {
+    var old = D.getElementById('one-more'); if (old) old.remove();
+    var L = [].filter.call(D.querySelectorAll(NOTES), function (n) { return (n.textContent || '').trim(); }); if (!L.length) return;
+    var w = D.createElement('div'); w.id = 'one-more'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', '안내');
+    w.innerHTML = '<div class="bx"><div class="one-sh"><b>안내</b><button type="button" class="one-shx" data-one-mx="1" aria-label="닫기">✕</button></div>'
+      + L.map(function (n) { return '<div class="one-nt">' + n.innerHTML + '</div>'; }).join('') + '</div>';
+    w.addEventListener('click', function (e) { if (e.target === w || (e.target.closest && e.target.closest('[data-one-mx]'))) w.remove(); });
+    D.body.appendChild(w);
+  }
+  /* 본문 아래 여백: 대시보드 끝 + 하단바 = 화면 높이 가 되게(내용이 조금 넘치면 하단바 높이만 남김 — 가려지지 않게) */
+  function pad(v, bh) {
+    if (bh == null) { var bar = D.querySelector('#tabs:not([hidden]), #ds-tabs:not([hidden])'); bh = bar ? bar.getBoundingClientRect().height : 67; }
+    var bot = v.getBoundingClientRect().bottom + (window.scrollY || 0), pb = Math.max(Math.round(bh), Math.floor(innerHeight - bot)) + 'px';
+    if (D.body.style.getPropertyValue('padding-bottom') !== pb) D.body.style.setProperty('padding-bottom', pb, 'important');
+  }
+  function unframe() { D.body.style.removeProperty('padding-bottom'); [].forEach.call(D.querySelectorAll('.one-anc'), function (a) { a.classList.remove('one-anc'); }); var b = D.getElementById('one-note'); if (b) b.remove(); }
   /* 자주 누른 넷을 아래 줄로: 「기록 더 보기」에 숨겨 둔 단추(.gq-hide)는 원래 화면에 있던 진짜 단추 — 보이게만 함 */
   function chips(v) {
     var h = v.querySelector('.gq-hide'); if (!h) return;
@@ -148,9 +177,9 @@
         if (m) { D.body.setAttribute('data-one', m); D.body.classList.add('one-in'); clearTimeout(inT); inT = setTimeout(function () { D.body.classList.remove('one-in'); }, 1500); }   /* 들어올 때 한 번만 움직임(다시 그릴 때마다 되풀이하지 않게) */
         else { D.body.removeAttribute('data-one'); D.body.classList.remove('one-in'); }
       }
-      if (!m) { var bg = D.getElementById('one-bg'); if (bg) bg.remove(); D.body.removeAttribute('data-one-open'); D.body.removeAttribute('data-one-fit'); busy = false; return; }
-      frame(v); chips(v); tiles(v); sheet(v);
-      if (!D.body.hasAttribute('data-one-open')) fit(v);
+      if (!m) { unframe(); var bg = D.getElementById('one-bg'); if (bg) bg.remove(); D.body.removeAttribute('data-one-open'); D.body.removeAttribute('data-one-fit'); busy = false; return; }
+      frame(v); chips(v); tiles(v); sheet(v); note(v);
+      if (!D.body.hasAttribute('data-one-open')) fit(v); pad(v); note(v);
     } catch (e) {}
     busy = false;
   }
@@ -158,6 +187,7 @@
   D.addEventListener('click', function (e) {
     var t = e.target; if (!t.closest) return;
     if (t.closest('[data-one-x]')) { e.preventDefault(); e.stopImmediatePropagation(); close(); return; }
+    if (t.closest('[data-one-note]')) { e.preventDefault(); e.stopPropagation(); noteSheet(); return; }
     var mb = t.closest('[data-one-more]'); if (mb) { e.preventDefault(); e.stopPropagation(); moreSheet(mb.parentNode); return; }
     if (SVC === 'pet' && D.body.getAttribute('data-one') === 'pet') {
       var r = t.closest('#view [data-act="route"][data-v="meds"]');
