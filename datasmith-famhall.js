@@ -262,6 +262,10 @@
     var R = FH.rooms == null ? null : room();
     if (sb() && FH.rooms != null && FH.open && FH.sp && !R) {
       var inv = FH.rooms.filter(function (r) { return r.status === 'invited'; }).map(function (r) { return '<button type="button" class="fh-inv" data-fh-join="' + esc(r.id) + '"><b>' + esc(r.invited_by || '가족') + '님이 「' + esc(r.name) + '」에 초대했습니다</b><span>들어가기 ›</span></button>'; }).join('');
+      /* 「전체」(가족 기준)로 볼 때는 시작 권함 칸을 보이지 않음(2026-12-03 대표 「전체 필터 시, 저거 삭제」) — 받은 초대만 남김. 시작은 「우리 가족」 칸 · 전체 기능 보기에서 */
+      var whoK = ''; try { whoK = localStorage.getItem('ds.today.who') || ''; } catch (eW) {}
+      /* 대신 「소식 남기기」 상자 하나 — 누르면 지금처럼 시작(동의) 순서로 */
+      if (!whoK || /^ledger:/.test(whoK)) return (inv ? '<div class="card fam-card fh-card">' + inv + '</div>' : '') + '<div class="card fh-start"><button type="button" class="fh-sbox" data-fh-new="1"><i class="fh-av" style="--c:var(--u-acc,#A8432F)">' + ic('chat', 16) + '</i><span>가족에게 오늘 소식 남기기</span></button></div>';
       return '<div class="card fam-card fh-card"><div class="row"><b style="font-size:15px">' + esc(FH.sp.name) + ' 가족 이야기</b></div>' + inv + (function () { var M = spMap(), used = {}; Object.keys(M).forEach(function (k) { if (k !== FH.sp.id) used[M[k]] = 1; }); var L = FH.rooms.filter(function (r) { return r.status === 'active' && !used[r.id]; }); return L.length ? '<span class="sub">이미 만든 가족 이야기를 이 가족에 이을 수 있습니다.</span><div class="fh-chips">' + L.map(function (r) { return '<button type="button" data-fh-link="' + esc(r.id) + '">「' + esc(r.name) + '」 잇기</button>'; }).join('') + '</div>' : ''; })()
         + '<span class="sub">이 가족의 글 · 사진 · 기록을 한곳에 나눕니다.</span><button type="button" class="btn" data-fh-new="1" style="background:var(--u-acc,#A8432F);color:var(--u-on,#fff);border-color:transparent">시작하기</button></div>';
     }
@@ -278,6 +282,7 @@
     if (!R) { if (inl) return '<div class="card">' + cardInner() + '</div>'; w.innerHTML = '<div class="fh-in">' + top + '<div class="fh-body"><div class="card">' + cardInner() + '</div></div></div>'; return; }
     if (inl && FH.view !== 'feed') FH.view = 'feed';
     if (FH.view === 'set') return paintSet(w, top);
+    if (w) w.classList.toggle('fh-half', FH.view === 'write');   /* 글쓰기는 아래에서 절반쯤만 — 뒤 화면은 그대로 보임(2026-12-03 대표 「화면이 다 가려지니까 불안해」) */
     if (FH.view === 'write') return paintWrite(w);
     if (FH.view === 'pick') return paintPick(w);
     if (FH.view === 'one') return paintOne(w);
@@ -287,9 +292,10 @@
     /* 글쓰기 입구: 눈에 잘 띄는 큰 상자 + 바로 쓰는 세 단추(사진 · 기록 불러오기 · 글) — 오른쪽 위 작은 단추 대신(2026-11-27 대표 「사람들 잘 못 찾을 것 같아」) */
     var start = '<div class="card fh-start"><button type="button" class="fh-sbox" data-fh-write="text"><i class="fh-av" style="--c:var(--u-acc,#A8432F)">' + esc(ini(me)) + '</i><span>가족에게 오늘 소식 남기기</span></button>'
       + '<div class="fh-sact"><button type="button" data-fh-write="photo">' + ic('camera', 18) + '사진</button><button type="button" data-fh-write="pick">' + ic('note', 18) + '내 기록</button><button type="button" data-fh-write="text">' + ic('chat', 18) + '글</button></div></div>';
-    var S = suggest();
+    /* 「바로 나누기」 · 종류 칩은 뺌(2026-12-03 대표 「저거 삭제 · 프로필 기준으로」) — 기록 불러오기는 글쓰기의 「내 기록」에 그대로 */
+    var S = [];
     var sug = S.length ? '<div class="fh-sug"><b>바로 나누기</b><div>' + S.map(function (x) { return '<button type="button" data-fh-sug="' + esc(x.key) + '" style="--c:' + SVC[x.g.svc][1] + '"><i>' + ic(SVI[x.g.svc], 15) + '</i><span><b>' + esc(x.g.name) + ' · ' + esc(x.it.label) + '</b><small>' + esc(x.it.sub) + '</small></span></button>'; }).join('') + '</div></div>' : '';
-    var flt = '<div class="fh-chips fh-flt">' + Object.keys(SVC).filter(function (k) { return k !== 'senior' || window.DS_SENIOR_OFF === false; }).map(function (k) { return '<button type="button" data-fh-f="' + k + '" style="--c:' + SVC[k][1] + '"' + (FH.f === k ? ' class="on"' : '') + '>' + SVC[k][0] + '</button>'; }).join('') + '</div>';
+    var flt = true ? '' : '<div class="fh-chips fh-flt">' + Object.keys(SVC).filter(function (k) { return k !== 'senior' || window.DS_SENIOR_OFF === false; }).map(function (k) { return '<button type="button" data-fh-f="' + k + '" style="--c:' + SVC[k][1] + '"' + (FH.f === k ? ' class="on"' : '') + '>' + SVC[k][0] + '</button>'; }).join('') + '</div>';
     var feed = FH.posts.length ? FH.posts.map(post).join('') : '<div class="card fh-empty">' + ic('note', 28) + '<b>아직 글이 없습니다</b><span class="sub">오늘 기록을 불러오거나 사진 한 장으로 시작하시길 바랍니다. 글을 남기면 가족에게 알림이 갑니다.</span></div>';
     if (inl) return sw + start + sug + flt + feed;
     var sy = w.querySelector('.fh-body') ? w.querySelector('.fh-body').scrollTop : 0;
@@ -640,6 +646,7 @@
     '#fh .fh-mem{display:flex;align-items:center;gap:10px;padding:6px 0}#fh .fh-mem i{margin:0}#fh .fh-mem span{flex:1;display:flex;flex-direction:column}#fh .fh-mem small{font-size:12px;color:var(--u-mid)}#fh .fh-mem button{min-height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--u-hair2);background:transparent;font:inherit;font-size:13px;font-weight:700;cursor:pointer;color:var(--u-ink)}#fh .fh-mem button.on{background:var(--u-acc);color:var(--u-on,#fff);border-color:transparent}',
     '#fh .fh-ck{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.55}#fh .fh-ck input{flex:none;width:20px;height:20px;margin-top:2px;accent-color:var(--u-acc)}#fh .fh-lbl{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:700}#fh .fh-danger{width:100%}',
     '#fh .fh-in{position:relative}#fh .fh-body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}',
+    '#fh.fh-half{top:auto;left:0;right:0;bottom:0;height:min(66vh,600px);max-width:640px;margin:0 auto;border-radius:22px 22px 0 0;border:1px solid var(--u-hair2,rgba(31,27,22,.2));border-bottom:0;box-shadow:0 -14px 40px -18px rgba(20,16,12,.55);overflow:hidden}#fh.fh-half .fh-top{padding-top:10px}',
     '#fh .fh-foot{position:absolute;left:0;right:0;bottom:0;padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--u-bg,#F3EEE3) 70%,transparent)}#fh .fh-fab{width:100%;min-height:54px;border:0;border-radius:16px;background:var(--u-acc,#A8432F);color:var(--u-on,#fff);font:inherit;font-size:16.5px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;box-shadow:0 8px 20px rgba(60,20,10,.18)}#fh .fh-fab svg{stroke:currentColor}#fh .fh-fab:disabled{opacity:.6}',
     '#fh .fh-start{gap:12px}#fh .fh-sbox{all:unset;box-sizing:border-box;cursor:text;display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 14px 6px 6px;border-radius:999px;background:var(--u-bg,#F3EEE3);border:1.5px solid var(--u-hair2)}#fh .fh-sbox span{font-size:15px;color:var(--u-mid)}',
     '#fh .fh-sact{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#fh .fh-sact button{white-space:nowrap;min-height:46px;border-radius:12px;border:1px solid var(--u-hair);background:var(--u-surf);font:inherit;font-size:14px;font-weight:700;color:var(--u-ink);display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}#fh .fh-sact svg{stroke:var(--u-acc,#A8432F)}',
@@ -660,5 +667,5 @@
   ].join('');
   st.textContent = st.textContent.replace(/#fh (?=[.a-z])/g, ':is(#fh,.fh-line) ') + '.fh-line{display:flex;flex-direction:column;gap:12px;color:var(--u-ink)}.fh-line .card{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:18px;background:var(--u-surf);border:1px solid var(--u-hair)}';
   (document.head || document.documentElement).appendChild(st);
-  window.DS_FAMHALL = { card: card, line: line, sp: function (x) { FH.sp = x && x.id ? { id: x.id, name: x.name || '' } : null; if (FH.sp) pickSp(); }, load: load, open: function () { FH.view = 'feed'; paint(); load(true); } };
+  window.DS_FAMHALL = { card: card, line: line, sp: function (x) { FH.sp = x && x.id ? { id: x.id, name: x.name || '' } : null; if (FH.sp) pickSp(); }, load: load, reload: function () { return loadPosts().then(paint, paint); }, open: function () { FH.view = 'feed'; paint(); load(true); } };
 })();

@@ -3117,5 +3117,14 @@
  "가족 이름을 입력하시길 바랍니다": "Enter a family name",
  "내 기록 · 모임": "My records · Group",
  "내 기록 · 가족": "My records · Family",
- "내 기록 · 가족 · 모임": "My records · Family · Group"
+ "내 기록 · 가족 · 모임": "My records · Family · Group",
+ "<div class=\"gl-planbox\" data-for=\"plan\" data-fold-label=\"계획\"><div class=\"row\"><b style=\"font-size:15px\">계획</b><span class=\"sub\">": "<div class=\"gl-planbox\" data-for=\"plan\" data-fold-label=\"Plans\"><div class=\"row\"><b style=\"font-size:15px\">Plans</b><span class=\"sub\">",
+ "<div class=\"gl-tdx\"><button type=\"button\" class=\"btn ghost\" data-todo-off=\"1\">오늘은 그만 보기</button><button type=\"button\" class=\"btn sp\" data-glw=\"todo\">닫기</button></div>": "<div class=\"gl-tdx\"><button type=\"button\" class=\"btn ghost\" data-todo-off=\"1\">Not again today</button><button type=\"button\" class=\"btn sp\" data-glw=\"todo\">Close</button></div>",
+ "<button type=\"button\" class=\"btn sp\" data-glw=\"cal\" style=\"width:100%;margin-top:10px\">캘린더 열기</button>": "<button type=\"button\" class=\"btn sp\" data-glw=\"cal\" style=\"width:100%;margin-top:10px\">Open calendar</button>",
+ "계획 보기": "View plans",
+ "</b><small>달력에서 날짜를 눌러 일정을 더할 수 있습니다</small>": "</b><small>Tap a date on the calendar to add an event</small>",
+ "\">해야 할 일": "\">To do",
+ "<button type=\"button\" data-godash=\"1\">가계부</button>": "<button type=\"button\" data-godash=\"1\">Ledger</button>",
+ "<button type=\"button\" data-glw=\"cal\">캘린더</button><span class=\"sp\" aria-hidden=\"true\"></span><button type=\"button\" data-gl-all=\"1\">전체 기능 보기 ›</button></div>": "<button type=\"button\" data-glw=\"cal\">Calendar</button><span class=\"sp\" aria-hidden=\"true\"></span><button type=\"button\" data-gl-all=\"1\">All features ›</button></div>",
+ "오늘은 다시 띄우지 않습니다. 맨 아래 「해야 할 일」에서 언제든 볼 수 있습니다": "This won’t pop up again today. You can open “To do” at the bottom any time."
 }

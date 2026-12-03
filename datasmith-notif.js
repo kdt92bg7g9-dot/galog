@@ -65,6 +65,7 @@
   function popMark(k) { return '<span class="cnp-dot" style="background:' + popCol(k) + '" aria-hidden="true"></span>'; }
   function popFirst(t) { t = String(t || '').replace(/\s+/g, ' ').trim(); var m = /^.{6,}?(?:[.!?。](?=\s|$))/.exec(t); var o = m ? m[0] : t; return o.length > 70 ? o.slice(0, 68).trim() + '…' : o; }
   function popWhen(iso) { try { var d = new Date(iso), z = function (n) { return (n < 10 ? '0' : '') + n; }; return (d.getMonth() + 1) + '.' + d.getDate() + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()); } catch (e) { return ''; } }
+  function popShort(t) { return String(t || '').replace(/^(가계부|장부|살림|다이어리|돌봄|반려동물|펫케어|태아 · 영유아|육아)\s*·\s*/, '').replace(/\s*이 나갈 예정입니다\.?$/, ' 나갈 예정').replace(/\s*가 나갈 예정입니다\.?$/, ' 나갈 예정'); }
   function popMatch(n, k) { return k === 'all' || popKey(n) === k; }
   function renderPop() {
     if (!pop) return;
@@ -87,9 +88,9 @@
         var unread = !n.read_at, k = popKey(n), full = String(FIX(n.body || '')), one = popFirst(full), more = one.length < full.trim().length, op = !!popOpenBody[n.id];
         var g = popGrp(n.created_at), gh = g !== gLast ? '<li class="cnp-gh">' + g + '</li>' : ''; gLast = g;
         return gh + '<li class="cnp-li' + (unread ? ' un' : '') + '" style="--c:' + popCol(k) + '">' + popIco(n, k) + '<button type="button" class="cnp-item" data-nid="' + popEsc(n.id) + '" data-href="' + popEsc(n.href || '/') + '">'
-          + '<span class="cnp-title' + (unread ? ' unread' : '') + '">' + popEsc(FIX(n.title)) + '</span>'
-          + (full ? '<span class="cnp-body">' + popEsc(op || !more ? full : one) + (more ? ' <span class="cnp-more" data-more="' + popEsc(n.id) + '">' + (op ? '접기' : '더 보기') + '</span>' : '') + '</span>' : '')
-          + '<span class="cnp-meta">' + popMark(k) + POP_KO[k] + '<span class="cnp-time">' + popWhen(n.created_at) + ' · ' + popAgo(n.created_at) + '</span></span></button>'
+          /* 간소화(2026-12-03 대표 「알림 간소화 — 읽기 어려움」): 제목 한 줄(서비스 이름 머리말 뺌) + 지난 시간, 본문은 한 줄(누르면 펼침). 묶음 이름 · 날짜 시각은 줄마다 되풀이하지 않음(위 거르기 칩 · 「오늘 · 어제」 묶음에 이미 있음) */
+          + '<span class="cnp-row"><span class="cnp-title' + (unread ? ' unread' : '') + (op ? ' op' : '') + '">' + popEsc(popShort(FIX(n.title))) + '</span><span class="cnp-time" title="' + popEsc(popWhen(n.created_at)) + '">' + popAgo(n.created_at) + '</span></span>'
+          + (full ? '<span class="cnp-body' + (op ? ' op' : '') + '"' + (more || full.length > 24 ? ' data-more="' + popEsc(n.id) + '"' : '') + '>' + popEsc(op ? full : one) + '</span>' : '') + '</button>'
           + '<button type="button" class="cnp-del" data-ndel="' + popEsc(n.id) + '" aria-label="이 알림 삭제" title="삭제">' + POP_TRASH + '</button></li>';
       }).join('') + '</ul>';
     }
@@ -203,6 +204,11 @@
     '#ds-cnpop .cnp-del{flex:0 0 auto;display:grid;place-items:center;width:36px;height:36px;margin-top:9px;border-radius:50%;border:0;background:rgba(127,127,127,.12);color:var(--u-mid,#6B6B6E);cursor:pointer}',
     '#ds-cnpop .cnp-del:hover{background:rgba(200,68,43,.14);color:#C8442B}',
     '#ds-cnpop .cnp-gh{font-size:12px;font-weight:700;color:var(--u-mid,#6B6B6E);padding:12px 2px 2px;border:0}',
+    '#ds-cnpop .cnp-row{display:flex;align-items:baseline;gap:8px;min-width:0}#ds-cnpop .cnp-row .cnp-title{flex:1;min-width:0;font-size:14px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ds-cnpop .cnp-row .cnp-title.op{white-space:normal}#ds-cnpop .cnp-row .cnp-title.unread{font-weight:700}',
+    '#ds-cnpop .cnp-row .cnp-time{flex:none;margin:0;font-size:12px;color:var(--u-mid,#6B6B6E)}',
+    '#ds-cnpop .cnp-body{margin-top:1px;font-size:12.5px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ds-cnpop .cnp-body.op{white-space:normal}',
+    '#ds-cnpop .cnp-item{min-width:0;flex:1}#ds-cnpop .cnp-ic{transform:scale(.86);transform-origin:top left;margin-right:-4px}',
+    '#ds-cnpop .cnp-del{width:32px;height:32px;margin-top:6px;background:transparent;opacity:.55}#ds-cnpop .cnp-del:hover,#ds-cnpop .cnp-del:focus-visible{opacity:1}',
     '#ds-cnpop .cnp-li{position:relative;gap:12px}#ds-cnpop .cnp-li.un::before{content:"";position:absolute;left:-16px;top:10px;bottom:10px;width:3px;border-radius:2px;background:var(--c)}',
     '#ds-cnpop .cnp-ic{flex:0 0 auto;width:38px;height:38px;margin-top:12px;border-radius:12px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 12%,var(--u-surf,#fff))}',
     '#ds-cnpop .cnp-foot{flex:0 0 auto;display:flex;align-items:center;justify-content:center;min-height:46px;border-top:1px solid var(--u-hair,rgba(10,10,11,.12));color:var(--u-ink,#1A1A1D);font-size:13px;font-weight:700;text-decoration:none}',

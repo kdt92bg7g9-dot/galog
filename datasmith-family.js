@@ -139,7 +139,7 @@
   function whereLine(ctx, view) {
     var w = LASTW; if (!w || !w.sel || !w.cur) return '';
     var home = (/^ledger:me$/.test(w.sel.key) || w.sel.name === '나' ? '' : esc(w.sel.name) + ' ') + '홈', c = w.cur;
-    if (ctx === 'glance') return '<div class="fam-where" data-fam-where="1"><b>' + home + '</b>' + (c.svc === 'ledger' ? '' : '<span>· ' + esc(c.name) + '</span><button type="button" class="fam-wgo" data-fam-nav="' + esc(c.href) + '" aria-label="' + esc(c.name) + ' 화면 열기">' + esc(c.name) + ' 화면 ›</button>') + '</div>';
+    if (ctx === 'glance') return '<div class="fam-where" data-fam-where="1"><b class="fam-wh-sr">' + home + '</b>' + (c.svc === 'ledger' ? '' : '<span class="fam-wh-sr">· ' + esc(c.name) + '</span><button type="button" class="fam-wgo" data-fam-nav="' + esc(c.href) + '" aria-label="' + esc(c.name) + ' 화면 열기">' + esc(c.name) + ' 화면 ›</button>') + '</div>';
     var lab = ctx === 'ledger' ? (WTAB[view] || '') : c.name;
     return '<div class="fam-where" data-fam-where="1"><button type="button" class="fam-wb" data-fam-home="' + esc(w.sel.key) + '" aria-label="' + home + '으로 돌아가기"><i aria-hidden="true">‹</i>' + home + '</button>' + (lab ? '<span>· ' + esc(lab) + '</span>' : '') + '<button type="button" class="fam-wsw" data-fam-sw="1" aria-expanded="' + FOPEN + '" aria-label="가족 · 프로필 바꾸기">바꾸기<i aria-hidden="true">' + (FOPEN ? '⌃' : '⌄') + '</i></button></div>';
   }
@@ -147,7 +147,7 @@
     var nm = '', f1 = ''; try { var t = localStorage.getItem('ds.today.who') || '', k = /^ledger:/.test(t) ? t : (localStorage.getItem('ds.h4.fam') || '');
       ((JSON.parse(localStorage.getItem('ds.salim.sp') || 'null') || {}).list || []).forEach(function (x) { if (x.kind !== 'fam') return; if (!f1) f1 = x.name || ''; if ('ledger:' + x.id === k && x.name) nm = x.name; }); } catch (e) {}
     nm = nm || f1;
-    return '<div class="fam-where" data-fam-where="1"><b>' + (nm ? esc(nm) + ' ' : '') + '홈</b></div>';
+    return '<div class="fam-where" data-fam-where="1"><b class="fam-wh-sr">' + (nm ? esc(nm) + ' ' : '') + '홈</b></div>';
   }
   function goHome(key) {
     try { localStorage.setItem('ds.today.who', key); localStorage.setItem('ds.h4.fam', key); } catch (e) {}
@@ -218,7 +218,8 @@
     var PP = fam && SS[sel.key] && Array.isArray(SS[sel.key].ppl) ? SS[sel.key].ppl : [], sid = sel ? String(sel.key).slice(7) : '';
     var PID = fam && SS[sel.key] && Array.isArray(SS[sel.key].pid) ? SS[sel.key].pid : [];
     var hbtn = function (n, i) { var hu = String(PID[i] || ''), him = hu && AV.map[hu]; return '<button type="button" class="h4-p h4-hu" ' + (hu ? 'data-uid="' + esc(hu) + '" ' : '') + (typeof window.DS_LEDGER_SPNEW === 'function' ? 'data-famwho="' + esc(sid) + '"' : 'data-fam-nav="/ledger/?sp=' + encodeURIComponent(sid) + '"') + ' aria-label="' + esc(n) + ' · 구성원" style="--c:var(--u-acc,#A8432F)"><i aria-hidden="true">' + (him ? '<img src="' + esc(him) + '" alt="" style="width:100%;height:100%;object-fit:cover;display:block">' : esc(String(n).replace(/^\([^)]*\)\s*/, '').slice(0, 1))) + '</i><b>' + esc(n) + '</b></button>'; };
-    var MI = meInfo(), RL = myRole(sel && sel.key), mbtn = MI.id ? '<button type="button" class="h4-p h4-hu h4-me" data-fam-me="1" aria-label="' + esc(MI.name) + ' · 내 프로필 수정" style="--c:var(--u-ink,#1F1B16)"><i aria-hidden="true">' + meFace(MI) + '</i><b>' + esc(RL ? '나 · ' + RL : MI.name) + '</b></button>' : '';
+    /* 내 칸은 프로필 줄에서 뺌 — 내 프로필은 머리줄 오른쪽 내 계정 동그라미(2026-12-03 대표 「나는 상단 오른쪽 프로필로 · 저기서는 없애줘」) */
+    var MI = meInfo(), RL = myRole(sel && sel.key), mbtn = false && MI.id ? '<button type="button" class="h4-p h4-hu h4-me" data-fam-me="1" aria-label="' + esc(MI.name) + ' · 내 프로필 수정" style="--c:var(--u-ink,#1F1B16)"><i aria-hidden="true">' + meFace(MI) + '</i><b>' + esc(RL ? '나 · ' + RL : MI.name) + '</b></button>' : '';
     try { setTimeout(avLoad, 0); } catch (eL) {}
     var addAt = canPick ? 'data-famwho="' + esc(sid) + '"' : ((add && add.attrs) || '');
     var famAdd = typeof window.DS_LEDGER_SPNEW === 'function' ? 'data-spnew="fam"' : 'data-fam-nav="/ledger/?spnew=fam"';
@@ -240,7 +241,9 @@
       : (edit && edit.attrs && cur && cur.svc !== 'ledger' && (edit.label || '수정') === '수정' ? (function () { EDITS[cur.key] = edit.attrs; return '<button type="button" class="h4-lnk h5-edit" data-fam-edit="' + esc(cur.key) + '" aria-label="' + esc(cur.name) + ' 사진 · 정보 수정">편집</button>'; })() : '');
     setTimeout(slideFix, 0);
     return '<div class="h4 h5">'
-      + '<div class="h4-fams h5-sl" role="group" aria-label="가족 고르기 · 옆으로 밀어 바꾸기">' + Lf.map(fslide).join('') + addSlide + '</div>' + dots
+      + '<div class="h5-sw"><button type="button" class="h5-nav pv" data-h5-nav="-1" aria-label="이전 가족">‹</button>'
+      + '<div class="h4-fams h5-sl" role="group" aria-label="가족 고르기 · 옆으로 밀어 바꾸기">' + Lf.map(fslide).join('') + addSlide + '</div>'
+      + '<button type="button" class="h5-nav nx" data-h5-nav="1" aria-label="다음 가족">›</button></div>' + dots
       + '<div class="h4-pan h5-pan"><div class="h4-ps h5-ps" role="group" aria-label="프로필 고르기">' + allBtn + mbtn + P.map(pbtn).join('') + PP.map(hbtn).join('') + addBtn + '</div>' + editBtn + '</div></div>';
   }
   /* 이 가족에서 쓰는 내 호칭(가족 만들기의 「나는 누구」 — 이 기기에만 둠, 서버로 보내지 않음) */
@@ -248,12 +251,23 @@
   /* 밀어서 멈춘 가족을 고름 · 다시 그린 뒤에는 고른 가족 자리로(움직임 없이) */
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-fam-onb]'); if (!b) return; e.preventDefault(); if (window.DS_ONB && DS_ONB.open) DS_ONB.open(true); else location.href = '/ledger/?onb=1'; });
   var SLT = 0, SLQ = 0;
-  function slideFix() { try { [].forEach.call(document.querySelectorAll('.h5-sl'), function (el) { var on = el.querySelector('.h5-f.on'); if (!on) return; var x = on.offsetLeft - el.offsetLeft; if (Math.abs(el.scrollLeft - x) > 2) { SLQ = Date.now() + 350; el.scrollLeft = x; } }); } catch (e) {} }
+  function slideFix() { try { [].forEach.call(document.querySelectorAll('.h5-sl'), function (el) { var on = el.querySelector('.h5-f.on'); if (on) { var x = on.offsetLeft - el.offsetLeft; if (Math.abs(el.scrollLeft - x) > 2) { SLQ = Date.now() + 350; el.scrollLeft = x; } } navFix(el); }); } catch (e) {} }
+  /* PC(마우스)에서는 양옆 화살표를 눌러 넘김(2026-12-03 대표) — 화살표는 마우스 기기에서만 보임(css) */
+  function slideAt(el) { var K = el.querySelectorAll('.h5-f'), bi = 0, bd = 1e9; [].forEach.call(K, function (k, i) { var d = Math.abs((k.offsetLeft - el.offsetLeft) - el.scrollLeft); if (d < bd) { bd = d; bi = i; } }); return { K: K, i: bi }; }
+  function navFix(el, at) { try { var w = el.parentNode; if (!w || !w.classList.contains('h5-sw')) return; var c = slideAt(el), i = at == null ? c.i : at, pv = w.querySelector('.h5-nav.pv'), nx = w.querySelector('.h5-nav.nx'); if (pv) pv.disabled = i <= 0; if (nx) nx.disabled = i >= c.K.length - 1; } catch (e) {} }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-h5-nav]'); if (!b) return; e.preventDefault(); e.stopPropagation();
+    var el = b.parentNode.querySelector('.h5-sl'); if (!el) return;
+    var c = slideAt(el), to = Math.max(0, Math.min(c.K.length - 1, c.i + (+b.getAttribute('data-h5-nav')))), k = c.K[to]; if (!k || to === c.i) return;
+    var x = k.offsetLeft - el.offsetLeft, calm = false; try { calm = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (x2) {}
+    navFix(el, to);
+    try { el.scrollTo({ left: x, behavior: calm ? 'auto' : 'smooth' }); } catch (x3) { el.scrollLeft = x; }
+  }, true);
   document.addEventListener('scroll', function (e) {
     var el = e.target; if (!el || !el.classList || !el.classList.contains('h5-sl') || Date.now() < SLQ) return;
     clearTimeout(SLT); SLT = setTimeout(function () { try {
       var K = el.querySelectorAll('.h5-f'), best = null, bd = 1e9; [].forEach.call(K, function (k) { var d = Math.abs((k.offsetLeft - el.offsetLeft) - el.scrollLeft); if (d < bd) { bd = d; best = k; } });
-      var D2 = el.parentNode.querySelectorAll('.h5-dots i'); [].forEach.call(D2, function (d, i) { d.classList.toggle('on', K[i] === best); });
+      var D2 = (el.closest('.h5') || el.parentNode).querySelectorAll('.h5-dots i'); navFix(el); [].forEach.call(D2, function (d, i) { d.classList.toggle('on', K[i] === best); });
       if (best && !best.classList.contains('on') && !best.classList.contains('h5-new')) { SLQ = Date.now() + 500; best.click(); }
     } catch (x) {} }, 160);
   }, true);
@@ -328,8 +342,17 @@
   try { var av0 = JSON.parse(sessionStorage.getItem('ds.me.av') || 'null'); if (av0 && av0.map) { AV.map = av0.map; AV.open = !!av0.open; } } catch (eA) {}
   function avPaint() {
     try { [].forEach.call(document.querySelectorAll('.h4-hu[data-uid]'), function (b) { var im = AV.map[b.getAttribute('data-uid')], i = b.querySelector('i'); if (im && i && !i.querySelector('img')) i.innerHTML = '<img src="' + esc(im) + '" alt="" style="width:100%;height:100%;object-fit:cover;display:block">'; });
-      var N = meInfo(); [].forEach.call(document.querySelectorAll('.h4-me > i'), function (i) { if (N.ph && !i.querySelector('img')) i.innerHTML = meFace(N); }); } catch (e) {}
+      accPaint(); var N = meInfo(); [].forEach.call(document.querySelectorAll('.h4-me > i'), function (i) { if (N.ph && !i.querySelector('img')) i.innerHTML = meFace(N); }); } catch (e) {}
   }
+  /* 머리줄 오른쪽 내 계정 동그라미 = 내 프로필(사진이 있으면 사진, 없으면 이름 첫 글자는 원래대로) */
+  function accPaint() { try { var N = meInfo(); [].forEach.call(document.querySelectorAll('#acBtn, #cb-acc'), function (b) {
+      var im = b.querySelector('img.me-ph');
+      if (!N.ph) { if (im) { im.remove(); b.removeAttribute('data-ini'); if (b.id === 'acBtn') b.textContent = String(N.name).replace(/^\([^)]*\)\s*/, '').slice(0, 1).toUpperCase(); } return; }
+      if (im) { if (im.getAttribute('src') !== N.ph) im.setAttribute('src', N.ph); return; }
+      b.style.overflow = 'hidden'; b.style.padding = '0';
+      b.innerHTML = '<img class="me-ph" src="' + esc(N.ph) + '" alt="" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:50%">';
+    }); } catch (e) {} }
+  (function () { var n = 0, t = setInterval(function () { accPaint(); if (++n > 16) clearInterval(t); }, 700); })();
   function avLoad(force) {
     if (AV.busy || (!force && AV.at && Date.now() - AV.at < 300000)) return; var c = meClient(); if (!c || !c.rpc || !meUser()) return;
     AV.busy = true;
@@ -360,7 +383,7 @@
       if (wantShare) c2.rpc('ds_me_avatar_set', { p_img: phNow }).then(function (r) { if (r && r.error) return toast('가족에게 보이게 하지 못했습니다. 이 기기에는 저장했습니다'); avLoad(true); }, function () { toast('가족에게 보이게 하지 못했습니다. 이 기기에는 저장했습니다'); });
       else if (had) c2.rpc('ds_me_avatar_del').then(function () { avLoad(true); }, function () {});
     }
-    function done() { try { if (ME.ph) localStorage.setItem('ds.me.ph.' + I.id, ME.ph); else localStorage.removeItem('ds.me.ph.' + I.id); } catch (e) { toast('사진이 커서 저장하지 못했습니다. 이름만 저장했습니다'); } shareSync(); ME = null; close(); toast('저장했습니다'); redraw(); try { var N = meInfo(); [].forEach.call(document.querySelectorAll('.h4-me'), function (b) { var rl0 = myRole(LASTW && LASTW.sel && LASTW.sel.key); b.innerHTML = '<i aria-hidden="true">' + meFace(N) + '</i><b>' + esc(rl0 ? '나 · ' + rl0 : N.name) + '</b>'; b.setAttribute('aria-label', N.name + ' · 내 프로필 수정'); }); } catch (e3) {} try { window.dispatchEvent(new Event('ds:me')); } catch (e2) {} }
+    function done() { try { if (ME.ph) localStorage.setItem('ds.me.ph.' + I.id, ME.ph); else localStorage.removeItem('ds.me.ph.' + I.id); } catch (e) { toast('사진이 커서 저장하지 못했습니다. 이름만 저장했습니다'); } shareSync(); ME = null; close(); setTimeout(accPaint, 0); setTimeout(accPaint, 900); toast('저장했습니다'); redraw(); try { var N = meInfo(); [].forEach.call(document.querySelectorAll('.h4-me'), function (b) { var rl0 = myRole(LASTW && LASTW.sel && LASTW.sel.key); b.innerHTML = '<i aria-hidden="true">' + meFace(N) + '</i><b>' + esc(rl0 ? '나 · ' + rl0 : N.name) + '</b>'; b.setAttribute('aria-label', N.name + ' · 내 프로필 수정'); }); } catch (e3) {} try { window.dispatchEvent(new Event('ds:me')); } catch (e2) {} }
     if (nm === I.name) return done();
     var c = meClient(); if (!c) return toast('지금은 이름을 바꿀 수 없습니다. 잠시 뒤 다시 해 주시길 바랍니다');
     ME.busy = true;
@@ -545,5 +568,5 @@
     if (CR.k === '@me') { var dm = ''; try { dm = cropOut(320); } catch (x) { return toast('사진을 저장하지 못했습니다'); } CR = null; if (!ME) return close(); ME.ph = dm; return meSheet(); }   /* 내 프로필: 창으로 돌아가 「저장」을 눌러야 저장 */
     var k = CR.k, H = (DS_FAMILY.photo || {})[k.split(':')[0]], d = ''; try { d = cropOut(); } catch (x) { return toast('사진을 저장하지 못했습니다'); } CR = null; close();
     try { if (H) H.set(k, d); toast('사진을 바꿨습니다'); } catch (x) { toast('사진을 저장하지 못했습니다'); } }, true);
-  window.DS_FAMILY = { _ui: { sheet: sheet, close: close, toast: toast }, sb: null, careStrip: careStrip, easy: easy, setEasy: setEasy, healthCard: healthCard, healthSum: healthSum, who: who, topCard: topCard, members: members, photo: {}, newsCard: newsCard, items: items, adults: adults, openAll: all, openAdd: function () { form(''); }, calHook: null, onChange: null };
+  window.DS_FAMILY = { _ui: { sheet: sheet, close: close, toast: toast }, sb: null, careStrip: careStrip, easy: easy, setEasy: setEasy, healthCard: healthCard, healthSum: healthSum, who: who, topCard: topCard, members: members, photo: {}, newsCard: newsCard, items: items, adults: adults, openAll: all, openAdd: function () { form(''); }, calHook: null, onChange: null, meSheet: function () { ME = null; return meSheet(); }, meInfo: meInfo, meRole: function () { try { return myRole(LASTW && LASTW.sel && LASTW.sel.key) || ''; } catch (e) { return ''; } } };
 })();

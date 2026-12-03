@@ -18,7 +18,7 @@
   function view() { return D.getElementById('view'); }
   function mode() {
     try {
-      if (innerWidth > 760) return '';
+      /* 2026-12-03 대표 「PC랑 패드 버전도 모바일이랑 레이아웃은 동일하게 · PC는 스크롤을 엄청 해야 함」: 폭 제한(760)을 없앰 — 넓은 화면에서도 같은 한 화면 배치(가운데 한 줄 폭) */
       if (D.documentElement.hasAttribute('data-ds-tour') || D.getElementById('ds-tr')) return '';   /* ? 안내가 화면의 칸 · 단추를 짚는 동안은 예전 배치(모든 칸이 펼쳐진 채로 찾을 수 있게) — 끝나면 다시 한 화면 */   /* 넓은 화면(태블릿 가로 · PC)은 예전 배치 그대로 */
       if (SVC === 'ledger') { var lv = D.body.getAttribute('data-lview') || ''; return lv === 'dash' ? 'ledger' : lv === 'glance' ? 'home' : ''; }
       var b = D.querySelector('#tabs [data-tab].on, #ds-tabs [role=tab][aria-selected=true], #ds-tabs .on'); if (!b) return '';
@@ -95,6 +95,7 @@
     else if (o.classList.contains('ds-tgo')) b = [].filter.call(g.querySelectorAll('.ds-w[data-tt]'), function (x) { return x.getAttribute('data-tt') === k; })[0];
     else b = D.querySelector('#view [data-glw="' + k.replace(/"/g, '') + '"]');
     var t = b ? (b.getAttribute('data-fold-label') || (b.querySelector('.h b, b') || {}).textContent || '') : '';
+    if (!t) t = { todo: '해야 할 일', cal: '캘린더', up: '다가오는 일', health: '건강 수첩', fam: '우리 가족' }[k] || '';
     return { btn: b, t: String(t || k).replace(/\s*[›⌃]\s*$/, '').trim() };
   }
   function sheet(v) {
@@ -174,10 +175,12 @@
     var el = v.querySelector(':scope > #fh-line'); if (!el) return;
     if (D.body.getAttribute('data-one') !== 'home') { if (el.style.maxHeight) { el.style.maxHeight = ''; el.classList.remove('one-hall'); } return; }
     var bar = D.querySelector('#tabs:not([hidden])'), limit = bar ? bar.getBoundingClientRect().top : innerHeight - 67;
+    var ft = v.querySelector(':scope > .gl-foot'); if (ft && ft.getClientRects().length) limit -= ft.offsetHeight + 8;   /* 맨 아래 한 줄(해야 할 일 · 가계부 · 캘린더 · 전체 기능) 자리 */
     var h = Math.max(96, Math.floor(limit - 8 - (el.getBoundingClientRect().top + (window.scrollY || 0)))) + 'px';
+    var mh = ft && ft.getClientRects().length ? h : ''; if (el.style.minHeight !== mh) el.style.minHeight = mh;   /* 맨 아래 한 줄이 늘 하단바 바로 위에 오게 */
     if (el.style.maxHeight !== h) el.style.maxHeight = h; if (!el.classList.contains('one-hall')) el.classList.add('one-hall');
   }
-  function lastFirstScreen(v) { if (D.body.getAttribute('data-one') === 'home') { var L0 = v.querySelectorAll(':scope > .gl-frow, :scope > .gl-calc, :scope > .gl-stats, :scope > .gl-hero'); return L0.length ? L0[L0.length - 1] : null; } var L = v.querySelectorAll('#ds-sf-bot, .gq-all, .sf-do'); return L.length ? L[L.length - 1] : null; }
+  function lastFirstScreen(v) { if (D.body.getAttribute('data-one') === 'home') { var L0 = v.querySelectorAll(':scope > .gl-frow, :scope > .gl-calc, :scope > .gl-stats, :scope > .gl-hero, :scope > .gl-foot'); return L0.length ? L0[L0.length - 1] : null; } var L = v.querySelectorAll('#ds-sf-bot, .gq-all, .sf-do'); return L.length ? L[L.length - 1] : null; }
   function sync() {
     if (busy) return; busy = true;
     try {

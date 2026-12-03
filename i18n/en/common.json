@@ -8341,5 +8341,11 @@
  "가족을 만들지 못했습니다. 잠시 뒤 다시 시도하시길 바랍니다.": "We couldn't create the family. Please try again shortly.",
  "가족 이름을 입력하시길 바랍니다": "Enter a family name",
  "」에서 시작합니다": "\" is ready",
- "구성원 ": "Members "
+ "구성원 ": "Members ",
+ "<span class=\"t\"><b>내 프로필</b><small>이름 · 사진</small></span><span aria-hidden=\"true\">›</span></a>": "<span class=\"t\"><b>My profile</b><small>Name · Photo</small></span><span aria-hidden=\"true\">›</span></a>",
+ "</i><span>가족에게 오늘 소식 남기기</span></button></div>": "</i><span>Share today’s news with your family</span></button></div>",
+ "<div class=\"h5-sw\"><button type=\"button\" class=\"h5-nav pv\" data-h5-nav=\"-1\" aria-label=\"이전 가족\">‹</button>": "<div class=\"h5-sw\"><button type=\"button\" class=\"h5-nav pv\" data-h5-nav=\"-1\" aria-label=\"Previous family\">‹</button>",
+ "<button type=\"button\" class=\"h5-nav nx\" data-h5-nav=\"1\" aria-label=\"다음 가족\">›</button></div>": "<button type=\"button\" class=\"h5-nav nx\" data-h5-nav=\"1\" aria-label=\"Next family\">›</button></div>",
+ " 나갈 예정": " due",
+ "에서<br>나는 누구인가요?</h1><span>내 계정의 내 이름 옆에 보입니다. 고르지 않아도 됩니다.</span></div>": ":<br>who are you in this family?</h1><span>Shown next to your name in My account. You can skip this.</span></div>"
 }

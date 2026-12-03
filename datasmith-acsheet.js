@@ -45,11 +45,13 @@
   function open() {
     if (document.getElementById('ds-acsh')) return;
     css();
-    var u = me(), ini = (u.name || u.email || '나').trim().charAt(0).toUpperCase();
+    var u = me(), ini = (u.name || u.email || '나').trim().charAt(0).toUpperCase(), mph = '';
+    try { var mi = window.DS_FAMILY && DS_FAMILY.meInfo && DS_FAMILY.meInfo(); if (mi) { mph = mi.ph || ''; if (mi.name && mi.name !== '나') u.name = mi.name; var rl = DS_FAMILY.meRole && DS_FAMILY.meRole(); if (rl) u.name = (u.name || '나') + ' · ' + rl; } } catch (eI) {}
     var w = document.createElement('div'); w.id = 'ds-acsh'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', '내 계정');
     w.innerHTML = '<div class="sh"><span class="grab" aria-hidden="true"></span><div class="hd"><b>내 계정</b>'
       + '<button type="button" class="x" data-x="1" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
-      + '<a class="who" href="/account.html" style="text-decoration:none;color:inherit"><span class="av" aria-hidden="true">' + esc(ini) + '</span><span class="nm"><b>' + esc(u.name || '이름 없음') + '</b><span>' + esc(u.email) + '</span>' + (isSuper() ? '<span class="tag">최고관리자</span>' : '') + '</span></a>'
+      + '<a class="who" href="/account.html" style="text-decoration:none;color:inherit"><span class="av" aria-hidden="true"' + (mph ? ' style="overflow:hidden;padding:0"' : '') + '>' + (mph ? '<img src="' + esc(mph) + '" alt="" style="width:100%;height:100%;object-fit:cover;display:block">' : esc(ini)) + '</span><span class="nm"><b>' + esc(u.name || '이름 없음') + '</b><span>' + esc(u.email) + '</span>' + (isSuper() ? '<span class="tag">최고관리자</span>' : '') + '</span></a>'
+      + (window.DS_FAMILY && DS_FAMILY.meSheet ? '<a class="row" href="#" data-me-open="1" data-ds-new="2026-12-03">' + ic('user') + '<span class="t"><b>내 프로필</b><small>이름 · 사진</small></span><span aria-hidden="true">›</span></a>' : '')
       + row('/account.html', 'gear', '계정 설정', '이메일 · 글자 크기')
       + row('/account.html#share', 'share', '함께 쓰기', '연결한 가족 · 초대')
       + (window.GS && GS.on ? row('/ledger/#manage-targets', 'user', '프로필 관리', '순서 · 보관함') : '')   /* 2026-11-29 검수: 「오늘」 새 틀이 꺼져 있으면 열리는 화면이 없어 줄을 감춤(죽은 링크) */
@@ -74,6 +76,7 @@
       var t = e.target;
       if (t === w || (t.closest && t.closest('[data-x]'))) return close();
       if (t.closest && t.closest('[data-hp-open]')) { e.preventDefault(); close(); return; }
+      if (t.closest && t.closest('[data-me-open]')) { e.preventDefault(); close(); try { window.DS_FAMILY.meSheet(); } catch (eM) {} return; }
       if (t.closest && t.closest('[data-t1-open]')) { e.preventDefault(); close(); try { window.DS_TOUR1.open(); } catch (eT) {} return; }
       if (t.closest && t.closest('[data-rp-open]')) { e.preventDefault(); close(); var go = function () { try { window.DS_REPORT.open(''); } catch (eR) {} }; if (window.DS_REPORT) go(); else { var sc = document.createElement('script'); sc.src = '/datasmith-report.js'; sc.onload = go; document.head.appendChild(sc); } return; }
       var a = t.closest && t.closest('a.row');

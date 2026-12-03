@@ -1,3 +1,9 @@
+## v3.54.101 — The family home now centers on family news (2026-12-03)
+
+- The family home shows only the news box and your family's posts. To do, Ledger, Calendar and All features sit in one row at the bottom, and plans are now part of To do.
+- When something needs attention, a sheet slides up from the bottom. The compose sheet also covers only the lower half of the screen.
+- My profile moved to My account at the top right, and the notification center is now one short line per item. PC and tablet use the same one-screen layout as the phone.
+
 ## v3.54.100 — Summary numbers on the family home are no longer cut off (2026-12-03)
 
 - Fixed the summary tiles on the family home, where the bottom of the numbers was clipped.

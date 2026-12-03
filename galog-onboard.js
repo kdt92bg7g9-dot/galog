@@ -48,7 +48,7 @@
       + '<div class="dots" aria-label="' + s + ' / 4">' + [1, 2, 3, 4].map(function (i) { return '<i' + (i <= s ? ' class="on"' : '') + '></i>'; }).join('') + '</div></div>';
     if (s === 1) h = '<div class="hd"><em>가입을 환영합니다</em><h1>가족 이름을<br>정해 주시길 바랍니다</h1><span>처음에는 하나만 만들고, 나중에 더 만들 수 있습니다.</span></div>'
       + '<div class="bx"><span class="hi">' + svg('home', 32, 1.8) + '</span><input id="onbName" maxlength="20" aria-label="가족 이름" value="' + nm + '"><div class="chips">' + names().map(function (n) { return '<button type="button" class="chip' + (n === ST.name ? ' on' : '') + '" data-onb-name="' + esc(n) + '">' + esc(n) + '</button>'; }).join('') + '</div></div>';
-    if (s === 2) h = '<div class="hd"><h1>' + nm + '에서<br>나는 누구인가요?</h1><span>가족 칸의 내 이름에 함께 보입니다. 고르지 않아도 됩니다.</span></div>'
+    if (s === 2) h = '<div class="hd"><h1>' + nm + '에서<br>나는 누구인가요?</h1><span>내 계정의 내 이름 옆에 보입니다. 고르지 않아도 됩니다.</span></div>'
       + '<div class="g3">' + ROLES.map(function (r, i) { return '<button type="button" class="rl' + (ST.ri === i ? ' on' : '') + '" aria-pressed="' + (ST.ri === i) + '" data-onb-role="' + i + '">' + r + '</button>'; }).join('') + '</div>'
       + (ST.ri === 5 ? '<input id="onbRole" maxlength="8" aria-label="내 호칭" placeholder="예: 이모" value="' + esc(ST.rt || '') + '">' : '');
     if (s === 3) h = '<div class="hd"><h1>함께 기록할 프로필을<br>만드시겠습니까?</h1><span>고르지 않아도 됩니다. 나중에 가족 칸의 「추가」로 만들 수 있습니다.</span></div>'

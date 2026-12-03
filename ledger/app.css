@@ -587,3 +587,20 @@ body[data-lnov="1"] #tabs [data-tab="manage"],body[data-lnov="1"] #tabs [data-ta
 #pinBar button{all:unset;box-sizing:border-box;cursor:pointer;min-height:36px;padding:0 14px;border-radius:999px;border:1.5px solid currentColor;font-size:13px;font-weight:700;display:flex;align-items:center}
 body[data-pinmode] #view [data-fold-label]{outline:2px dashed var(--s-plan);outline-offset:3px;cursor:pointer}
 .ntag{color:var(--s-plan);background:var(--s-plan-soft);border-radius:999px;padding:1px 8px;font-size:.92em}
+/* 「해야 할 일」 창 아래 계획 묶음(2026-12-03 — 계획 줄을 해야 할 일에 합침) */
+.gl-planbox{display:flex;flex-direction:column;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--u-hair)}
+.gl-planbox>.row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+/* 가족 홈 「전체」 = 소식 남기기 + 글만(2026-12-03 대표) — 요약 칸 · 줄은 감추기만(코드 · 기록 그대로), 들어가는 길은 맨 아래 한 줄 */
+html:not([data-ds-tour]) #view:has(#gl-feedonly)>.gl-hero,html:not([data-ds-tour]) #view:has(#gl-feedonly)>.gl-stats,html:not([data-ds-tour]) #view:has(#gl-feedonly)>.gl-frow,html:not([data-ds-tour]) #view:has(#gl-feedonly)>.gl-sec,html:not([data-ds-tour]) #view:has(#gl-feedonly)>.gl-calc,html:not([data-ds-tour]) #view:has(#gl-feedonly)>.fam-where{display:none!important}   /* ? 안내가 칸을 짚는 동안에는 예전처럼 보임 */
+body:has(#gl-feedonly) #ds-sf-bot{display:none!important}
+.gl-foot{display:flex;align-items:center;gap:6px;min-height:40px;min-width:0}
+.gl-foot button{all:unset;box-sizing:border-box;cursor:pointer;min-height:36px;padding:0 11px;border-radius:999px;border:1px solid var(--u-hair);background:var(--u-surf);font-size:12.5px;font-weight:700;color:var(--u-ink2);display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex:none}
+.gl-foot button:focus-visible{outline:2px solid var(--u-ink);outline-offset:2px}
+.gl-foot button i{font-style:normal;box-sizing:border-box;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--u-acc);color:var(--u-on);font-size:11px;font-weight:800;display:inline-grid;place-items:center}
+.gl-foot .sp{flex:1;min-width:0}
+.gl-foot [data-gl-all]{border:0;background:none;padding:0 2px;color:var(--u-mid)}
+.gl-tdx{display:flex;gap:8px;margin-top:14px}.gl-tdx .btn{flex:1}
+@media (min-width:761px){
+#view:has(#gl-feedonly)>.gl-wopen{position:fixed;left:0;right:0;bottom:0;z-index:40;box-sizing:border-box;max-width:560px;margin:0 auto;max-height:78vh;overflow:auto;background:var(--u-bg);border:1px solid var(--u-hair2);border-bottom:0;border-radius:22px 22px 0 0;padding:18px 16px 20px;box-shadow:0 -14px 40px -18px rgba(20,16,12,.55)}
+}
+@media (max-width:350px){.gl-foot{gap:4px}.gl-foot button{padding:0 8px;font-size:12px}.gl-foot button i{min-width:16px;height:16px;padding:0 4px}}

@@ -227,6 +227,30 @@
       if (hr >= 18 && !X.book.some(function (r) { return r.date === TODAY; })) todo.push({ i: 'card', c: '#A8432F', t: '오늘 가계부 기록이 아직 없습니다', sub: '지출이 있으면 한 줄로 남기시길 바랍니다', attrs: 'data-form="book:expense"' });
     } catch (e) {}
     try { if (window.DS_SIGNALS && DS_SIGNALS.inbox) DS_SIGNALS.inbox().filter(function (n) { return !n.read_at; }).slice(0, 3).forEach(function (n) { todo.push({ svc: n.svc, i: n.svc === 'pet' ? 'paw' : n.svc === 'baby' ? 'baby' : 'spark', c: n.svc === 'pet' ? '#3C5A73' : n.svc === 'baby' ? '#8C4A5E' : '#A8432F', t: n.title, sub: '살펴볼 내용', attrs: 'data-href="' + esc(n.href || '') + '"' }); }); } catch (e) {}
+    /* 계획 칸(2026-11-29 대표 「대시보드에 계획도 · 2안 · 저렇게 진행」): 고른 공간의 진행 중인 계획 — 줄 하나(원형 진행 + 완료 수 + 다음 할 일), 누르면 계획마다 단계(마친 일 · 다음 할 일)와 「새 계획」.
+       가계부 「보기」가 꺼진 구성원에게는 그리지 않음(예산 · 금액이 보이므로). 장보기 · 할 일 목록은 여기 세지 않음 */
+    var PLs = [], planRow = '', planPanel = '', planTodoN = 0, planOk = false;
+    (function () {
+      try { if (ledNoView()) return; } catch (eNv) {}
+      PLs = X.proj.filter(function (p) { if (p.status !== 'on' || listKind(p.id)) return false; if (!GSP) return true; return GSP.k === 'me' ? planSpace(p) === 'me' : (planSpaceId(p) === GSP.id || (GSP.me && planSpace(p) === 'me')); });
+      var tk = function (p) { return planItems(p.id).filter(function (i) { return i.type === 'task'; }); };
+      var all = 0, dn = 0, nx = null; PLs.forEach(function (p) { tk(p).forEach(function (i) { all++; if (i.done) dn++; else if (!nx) nx = i; }); });
+      var on = S.glOpen === 'plan', pc = PCT(dn, all);
+      /* 2026-12-03 대표 「계획을 오늘 해야 할 일이랑 합치자」: 계획 줄을 따로 두지 않음 — 계획마다 다음 할 일 하나가 「해야 할 일」에 들어가고(3개까지), 계획 카드 · 「새 계획」은 「해야 할 일」 창 아래쪽에 */
+      PLs.forEach(function (p) { var n1 = tk(p).filter(function (i) { return !i.done; })[0]; if (!n1 || planTodoN >= 3) return; planTodoN++;
+        todo.push({ plan: 1, i: 'note', c: 'var(--s-plan)', t: n1.title || '할 일', sub: '계획 · ' + (p.title || '') + (n1.due_on ? ' · ' + (+String(n1.due_on).slice(5, 7)) + '/' + (+String(n1.due_on).slice(8, 10)) + '까지' : ''), attrs: 'data-plan="' + esc(p.id) + '"' }); });
+      planOk = true;
+      var dot = function (d) { return d ? '<i class="d on" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>' : '<i class="d" aria-hidden="true"></i>'; };
+      planPanel = '<div class="gl-planbox" data-for="plan" data-fold-label="계획"><div class="row"><b style="font-size:15px">계획</b><span class="sub">' + (all ? dn + '/' + all : '') + '</span></div>' + (PLs.length ? PLs.slice(0, 6).map(function (p) {
+        var its = tk(p), d = its.filter(function (i) { return i.done; }), u = its.filter(function (i) { return !i.done; }), dd = p.due_on ? dayDiff(p.due_on) : null;
+        var show = d.slice(-1).concat(u.slice(0, 2));
+        return '<button type="button" class="gl-plan" data-plan="' + esc(p.id) + '"><span class="h"><b>' + esc(p.title) + '</b>' + (dd != null ? '<span class="dd">' + (dd >= 0 ? 'D-' + dd : '경과') + '</span>' : '') + '</span>'
+          + '<span class="sub">' + (its.length ? '할 일 ' + d.length + '/' + its.length + ' 완료' : '할 일 없음') + (p.budget ? ' · 예산 ' + PCT(planSpent(p.id), +p.budget) + '%' : '') + '</span>'
+          + (show.length ? '<span class="steps">' + show.map(function (i) { return '<span class="st' + (i.done ? ' done' : '') + '">' + dot(i.done) + '<span class="tx">' + esc(i.title || '할 일') + '</span><small>' + (i.done ? '완료' : i.due_on ? (+String(i.due_on).slice(5, 7)) + '/' + (+String(i.due_on).slice(8, 10)) + '까지' : '') + '</small></span>'; }).join('') + '</span>' : '')
+          + (its.length > show.length ? '<span class="more">할 일 ' + its.length + '개 모두 보기 ›</span>' : '') + '</button>'; }).join('')
+        : '<span class="sub" style="text-align:center">아직 계획이 없습니다. 준비할 일이 많은 큰일을 할 일 · 목표일 · 예산으로 정리합니다.</span>')
+        + '<button type="button" class="gl-pnew" data-newplan="1"><i aria-hidden="true">+</i>새 계획</button></div>';
+    })();
     if (FWL) todo = todo.filter(function (o) { if (o.who) return FWL.indexOf(o.who) >= 0; if (o.svc === 'pet' || o.svc === 'baby') return FWL.some(function (w) { return w.indexOf(o.svc + ':') === 0; }); return true; });
     try { if (window.DS_WIDGET && DS_WIDGET.on() && !GSP) { var tw = todo[0]; DS_WIDGET.put('todo', { n: todo.length, t: tw ? String(tw.t || '').slice(0, 40) : '', sub: tw ? String(tw.sub || '').slice(0, 30) : '' }); } } catch (eT) {}   /* 위젯 「오늘 할 일」(2026-11-29) — 제목 · 짧은 설명 · 건수만 */
     /* 「오늘」 맨 위에서 고른 가족의 것만(2026-11-28 대표 「프로필별 정보를 줘야지」): 그 아이 · 반려동물 · 어르신의 할 일 · 그 서비스 안내 · 이름이 들어간 일정 */
@@ -268,11 +292,11 @@
     /* 시안 F 「지금 할 일 강조형」(2026-11-29 대표 「이걸로 하자」): 가장 먼저 할 일 하나를 큰 색 카드로, 나머지 숫자는 한 줄 세 칸, 캘린더는 이번 주 줄, 가족은 한 줄.
        칸을 누르면 원래 카드가 그 묶음 바로 아래에 펼쳐짐(한 번에 하나 — 예전 위젯과 같은 S.glOpen) */
     var byK = {}; WG.forEach(function (w) { byK[w[0]] = w; });
-    var panelOf = function (keys) { return keys.indexOf(S.glOpen) >= 0 && byK[S.glOpen] ? '<div class="gl-wopen" data-for="' + S.glOpen + '">' + byK[S.glOpen][6] + (S.glOpen === 'cost' ? '<button type="button" class="btn sp" data-godash="1" style="width:100%;margin-top:10px">가계부 열기</button>' : '') + '</div>' : ''; };
+    var panelOf = function (keys) { return keys.indexOf(S.glOpen) >= 0 && byK[S.glOpen] ? '<div class="gl-wopen" data-for="' + S.glOpen + '">' + byK[S.glOpen][6] + (S.glOpen === 'todo' ? planPanel + '<div class="gl-tdx"><button type="button" class="btn ghost" data-todo-off="1">오늘은 그만 보기</button><button type="button" class="btn sp" data-glw="todo">닫기</button></div>' : '') + (S.glOpen === 'cost' ? '<button type="button" class="btn sp" data-godash="1" style="width:100%;margin-top:10px">가계부 열기</button>' : '') + (S.glOpen === 'up' ? '<button type="button" class="btn sp" data-glw="cal" style="width:100%;margin-top:10px">캘린더 열기</button>' : '') + '</div>' : ''; };
     var t0 = todo[0], hero = t0
       ? '<div class="gl-hero" data-no-fold="1" style="--c:' + t0.c + '"><span class="k">해야 할 일 ' + todo.length + '건</span><b class="t">' + esc(t0.t) + '</b>' + (t0.sub ? '<small>' + esc(t0.sub) + '</small>' : '')
-        + '<span class="acts"><button type="button" class="pri" ' + t0.attrs + '>바로 하기</button>' + (todo.length > 1 ? '<button type="button" class="sec" data-glw="todo" aria-expanded="' + (S.glOpen === 'todo') + '">' + (S.glOpen === 'todo' ? '접기' : '모두 보기 ' + todo.length) + '</button>' : '') + '</span></div>'
-      : '<div class="gl-hero calm" data-no-fold="1"><span class="k">해야 할 일</span><b class="t">' + esc(FW ? FW.name + ' · 오늘 챙길 일이 없습니다' : '오늘 · 내일 챙길 일이 없습니다') + '</b><small>달력에서 날짜를 눌러 일정을 더할 수 있습니다</small></div>';
+        + '<span class="acts"><button type="button" class="pri" ' + t0.attrs + '>바로 하기</button>' + (todo.length > 1 || planOk ? '<button type="button" class="sec" data-glw="todo" aria-expanded="' + (S.glOpen === 'todo') + '">' + (S.glOpen === 'todo' ? '접기' : todo.length > 1 ? '모두 보기 ' + todo.length : '계획 보기') + '</button>' : '') + '</span></div>'
+      : '<div class="gl-hero calm" data-no-fold="1"><span class="k">해야 할 일</span><b class="t">' + esc(FW ? FW.name + ' · 오늘 챙길 일이 없습니다' : '오늘 · 내일 챙길 일이 없습니다') + '</b><small>달력에서 날짜를 눌러 일정을 더할 수 있습니다</small>' + (planOk ? '<span class="acts"><button type="button" class="sec" data-glw="todo" aria-expanded="' + (S.glOpen === 'todo') + '">' + (S.glOpen === 'todo' ? '접기' : '계획 보기') + '</button></span>' : '') + '</div>';
     var stat = function (k) { var w = byK[k], on = S.glOpen === k; return '<button type="button" class="gl-st' + (on ? ' on' : '') + '" data-glw="' + k + '" data-fold-label="' + w[7] + '" aria-expanded="' + on + '" style="--c:' + w[3] + '"><span class="v">' + esc(w[4]) + '</span><b>' + w[1] + '</b><small>' + esc(w[5]) + '</small></button>'; };
     /* 가계부로 한 번에(2026-11-29 대표 「어르신들이 한 번 더 누르고 들어가는 걸 못 찾으심 — 직관적으로」): 가운데 칸 이름을 「가계부」로, 누르면 펼치지 않고 바로 가계부를 엶(예전: 「지출」 칸 → 펼침 → 「가계부 열기」) */
     var ledStat = function () { var w = byK.cost; return '<button type="button" class="gl-st" data-godash="1" data-fold-label="가계부" aria-label="가계부 열기" style="--c:' + w[3] + '"><span class="v">' + esc(w[4]) + '</span><b>가계부 <span aria-hidden="true">›</span></b><small>이번 달 지출 · 열기</small></button>'; };
@@ -284,37 +308,18 @@
     var cw = byK.cal, fw = byK.fam;
     var calCard = '<div class="gl-calc" data-no-fold="1" style="--c:' + cw[3] + '"><button type="button" class="hd" data-glw="cal" aria-expanded="' + (S.glOpen === 'cal') + '"><span class="ic">' + (window.GR ? GR.icon('cal', 16) : '') + '</span><b>' + esc(cw[4]) + ' · ' + esc(cw[5]) + '</b><span class="go" aria-hidden="true">' + (S.glOpen === 'cal' ? '⌃' : '›') + '</span></button>' + week + '</div>';
     var famRow = '<button type="button" class="gl-frow" data-glw="fam" aria-expanded="' + (S.glOpen === 'fam') + '" style="--c:' + fw[3] + '"><span class="ic">' + (window.GR ? GR.icon('heart', 16) : '') + '</span><b>우리 가족 ' + esc(fw[4]) + '</b><small>' + esc(fw[5]) + '</small><span class="go" aria-hidden="true">' + (S.glOpen === 'fam' ? '⌃' : '›') + '</span></button>';
-    /* 계획 칸(2026-11-29 대표 「대시보드에 계획도 · 2안 · 저렇게 진행」): 고른 공간의 진행 중인 계획 — 줄 하나(원형 진행 + 완료 수 + 다음 할 일), 누르면 계획마다 단계(마친 일 · 다음 할 일)와 「새 계획」.
-       가계부 「보기」가 꺼진 구성원에게는 그리지 않음(예산 · 금액이 보이므로). 장보기 · 할 일 목록은 여기 세지 않음 */
-    var PLs = [], planRow = '', planPanel = '';
-    (function () {
-      try { if (ledNoView()) return; } catch (eNv) {}
-      PLs = X.proj.filter(function (p) { if (p.status !== 'on' || listKind(p.id)) return false; if (!GSP) return true; return GSP.k === 'me' ? planSpace(p) === 'me' : (planSpaceId(p) === GSP.id || (GSP.me && planSpace(p) === 'me')); });
-      var tk = function (p) { return planItems(p.id).filter(function (i) { return i.type === 'task'; }); };
-      var all = 0, dn = 0, nx = null; PLs.forEach(function (p) { tk(p).forEach(function (i) { all++; if (i.done) dn++; else if (!nx) nx = i; }); });
-      var on = S.glOpen === 'plan', pc = PCT(dn, all);
-      planRow = '<button type="button" class="gl-frow gl-prow" data-glw="plan" data-fold-label="계획" data-ds-new="2026-11-29" aria-expanded="' + on + '" style="--c:var(--s-plan)">' + ring(pc, 36, 'var(--s-plan)', '계획 할 일 ' + pc + '퍼센트')
-        + '<b>계획' + (PLs.length ? ' ' + (all ? dn + '/' + all : PLs.length + '개') : '') + '</b><small>' + esc(PLs.length ? (nx ? '다음 · ' + (nx.title || '할 일') : all ? '할 일을 모두 마쳤습니다' : '할 일을 더해 보시길 바랍니다') : '여행 · 이사 같은 큰일을 정리') + '</small><span class="go" aria-hidden="true">' + (on ? '⌃' : '›') + '</span></button>';
-      if (!on) return;
-      var dot = function (d) { return d ? '<i class="d on" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>' : '<i class="d" aria-hidden="true"></i>'; };
-      planPanel = '<div class="gl-wopen" data-for="plan">' + (PLs.length ? PLs.slice(0, 6).map(function (p) {
-        var its = tk(p), d = its.filter(function (i) { return i.done; }), u = its.filter(function (i) { return !i.done; }), dd = p.due_on ? dayDiff(p.due_on) : null;
-        var show = d.slice(-1).concat(u.slice(0, 2));
-        return '<button type="button" class="gl-plan" data-plan="' + esc(p.id) + '"><span class="h"><b>' + esc(p.title) + '</b>' + (dd != null ? '<span class="dd">' + (dd >= 0 ? 'D-' + dd : '경과') + '</span>' : '') + '</span>'
-          + '<span class="sub">' + (its.length ? '할 일 ' + d.length + '/' + its.length + ' 완료' : '할 일 없음') + (p.budget ? ' · 예산 ' + PCT(planSpent(p.id), +p.budget) + '%' : '') + '</span>'
-          + (show.length ? '<span class="steps">' + show.map(function (i) { return '<span class="st' + (i.done ? ' done' : '') + '">' + dot(i.done) + '<span class="tx">' + esc(i.title || '할 일') + '</span><small>' + (i.done ? '완료' : i.due_on ? (+String(i.due_on).slice(5, 7)) + '/' + (+String(i.due_on).slice(8, 10)) + '까지' : '') + '</small></span>'; }).join('') + '</span>' : '')
-          + (its.length > show.length ? '<span class="more">할 일 ' + its.length + '개 모두 보기 ›</span>' : '') + '</button>'; }).join('')
-        : '<span class="sub" style="text-align:center">아직 계획이 없습니다. 준비할 일이 많은 큰일을 할 일 · 목표일 · 예산으로 정리합니다.</span>')
-        + '<button type="button" class="gl-pnew" data-newplan="1"><i aria-hidden="true">+</i>새 계획</button></div>';
-    })();
     var sec = function (t, sub) { return '<div class="gl-sec" data-no-fold="1"><b>' + esc(t) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div>'; };
     /* 가족을 고르면 「우리 가족」 줄 대신 그 가족의 가족 이야기를 바로(2026-11-29 대표 「가족 대시보드에서 우리 가족 · 가족 이야기 카드는 숨기고 이 화면을 바로」 — 「나」에서는 보이지 않음) */
     var fsp = GSP && GSP.k === 'fam' ? (HSP && HSP.id === GSP.id ? HSP : spaces().filter(function (x) { return x.id === GSP.id; })[0] || null) : null, fhl = '';
     try { if (window.DS_FAMHALL && DS_FAMHALL.line) { if (fsp && !spClub(fsp)) fhl = DS_FAMHALL.line({ id: fsp.id, name: fsp.name || '우리 가족' }); else DS_FAMHALL.sp(null); } } catch (eL) { fhl = ''; }
     if (fhl && S.glOpen === 'fam') S.glOpen = '';
+    /* 가족 홈 「전체」는 소식 남기기 + 쌓인 글만(2026-12-03 대표 「빨간선 아래에 소식 남기기랑 누적된 글만」 · 「해야 할 일은 팝업으로」 · 「전체 기능 보기를 안정적인 위치에」):
+       요약 칸 · 줄은 지우지 않고 감춤(#gl-feedonly — css), 들어가는 길은 맨 아래 한 줄(.gl-foot: 해야 할 일 · 가계부 · 캘린더 · 전체 기능 보기). 프로필을 고르면 예전처럼 그 프로필의 할 일 · 요약 */
+    var feedOnly = !!fhl && !FW; S.glTodoN = feedOnly ? todo.length : 0;
+    var foot = feedOnly ? '<i id="gl-feedonly" hidden></i><div class="gl-foot" data-no-fold="1"><button type="button" data-glw="todo" aria-expanded="' + (S.glOpen === 'todo') + '">해야 할 일' + (todo.length ? '<i>' + todo.length + '</i>' : '') + '</button>' + (ledNoView() ? '' : '<button type="button" data-godash="1">가계부</button>') + '<button type="button" data-glw="cal">캘린더</button><span class="sp" aria-hidden="true"></span><button type="button" data-gl-all="1">전체 기능 보기 ›</button></div>' : '';
     var wg = sec(FW ? FW.name : GSP ? GSP.name : '전체', '오늘') + hero + stats
-      + (fhl ? sec(GSP ? GSP.name + ' · 캘린더' : '캘린더', '') + calCard + panelOf(['cal']) + planRow + planPanel + sec((fsp.name || '우리 가족') + ' 가족 이야기', '글 · 사진 · 기록') + fhl
-        : sec(GSP ? GSP.name + ' · 캘린더' : '우리 집 공통', GSP ? '' : '캘린더 · 가족') + calCard + panelOf(['cal']) + planRow + planPanel + (MEO ? '' : famRow) + panelOf(MEO ? [] : ['fam']));   /* 「나」에는 가족 줄 · 가족 이야기 없음 */
+      + (fhl ? sec(GSP ? GSP.name + ' · 캘린더' : '캘린더', '') + calCard + panelOf(['cal']) + sec((fsp.name || '우리 가족') + ' 가족 이야기', '글 · 사진 · 기록') + fhl + foot
+        : sec(GSP ? GSP.name + ' · 캘린더' : '우리 집 공통', GSP ? '' : '캘린더 · 가족') + calCard + panelOf(['cal']) + (MEO ? '' : famRow) + panelOf(MEO ? [] : ['fam']));   /* 「나」에는 가족 줄 · 가족 이야기 없음 */
     return head + LB(strip, '돌봄 대상') + ql + (FM && FM.easy() ? LB(FM.newsCard(), '가족 소식') : '') + wg   /* 프로필 칸이 맨 위 — 반려동물 · 육아 · 어르신 화면과 같은 순서(2026-11-28) */ + LB(yc, '한 해 돌아보기');
   }
   /* 이번 달 지출(2026-11-27): 「나」 가계부의 반려동물 · 육아 · 의료·건강 지출 합계와 이번 달 지출 전체. 누르면 가계부 대시보드 */
@@ -597,8 +602,9 @@
     var L = [{ i: 'tag', c: 'var(--s-me)', t: '분류 동그라미', v: (EXP.length + INC.length) + '개', sub: '지출 ' + EXP.length + ' · 수입 ' + INC.length, attrs: 'data-bdgset="1"', viz: dots(CATC.slice(0, 5)) },
       { i: 'card', c: 'var(--s-fam)', t: '결제 수단', v: pms.length + '개', sub: '카드 · 계좌 · 혜택', attrs: 'data-pmed=""', viz: pmViz }].filter(function (x) { return !(OFF.pay && x.i === 'card'); });
     if (k === 'me') L.push({ i: 'cal', c: 'var(--s-plan)', t: '고정비', v: W(fixedSum()), sub: '매달 나가는 돈', attrs: 'data-mgo="fixed"', viz: fxM.some(function (v) { return v > 0; }) ? '<span class="gr-viz bars" aria-hidden="true">' + fxM.map(function (v) { return '<i style="--c:var(--s-plan);--h:' + Math.max(12, Math.round(v / fxMx * 100)) + '%"></i>'; }).join('') + '</span>' : '' });
-    L.push({ i: 'paw', c: 'var(--s-store)', t: '공간', v: spaces().filter(function (x) { return !(SLIM && x.kind === 'store'); }).length + '개', sub: '만들기 · 이름 · 순서', attrs: 'data-spmanage="1"', viz: dots(spaces().slice(0, 6).map(function (x) { return SPC[x.kind] || 'var(--s-fam)'; })) });
-    return GR.head('가계부 구성') + GR.tiles(L);
+    /* 「공간」 칸은 화면에서 뺌(2026-12-03 대표 「이건 없애도 될 듯」) — 가족 만들기 · 이름 · 구성원은 맨 위 가족 칸(밀기 · 「편집」 · 「가족 추가」)에서. 공간 관리 창(순서 · 삭제)은 그대로 두고 도움말 · 전체 기능 보기에서 열림(아래 보이지 않는 단추) */
+    if (false) L.push({ i: 'paw', c: 'var(--s-store)', t: '공간', v: spaces().filter(function (x) { return !(SLIM && x.kind === 'store'); }).length + '개', sub: '만들기 · 이름 · 순서', attrs: 'data-spmanage="1"', viz: dots(spaces().slice(0, 6).map(function (x) { return SPC[x.kind] || 'var(--s-fam)'; })) });
+    return GR.head('가계부 구성') + GR.tiles(L) + '<button type="button" hidden data-spmanage="1" aria-hidden="true" tabindex="-1"></button>';
   }
   /* 휴대폰 캘린더에 넣기(2026-11-28 대표 「앱 기준 시스템 캘린더 — 1번만」): 이번 달을 보고 있을 때 가계부 캘린더의 오늘부터 앞으로의 일정을 넘김.
      제목 · 날짜 · 시각만(금액 · 메모는 넣지 않음 — 제목 속 금액도 뺌). 넣고 맞추는 일은 datasmith-devcal.js 가 휴대폰 안에서 */

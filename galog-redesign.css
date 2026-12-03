@@ -562,3 +562,20 @@ html:not([data-qa-show]) #ds-qa-slot,html:not([data-qa-show]) form#ds-qa,html:no
 .h4.h5 .h5-edit{flex:none;align-self:flex-start;min-height:40px;margin-top:3px;padding:0 4px 0 8px;border:0;background:none;font:inherit;font-size:12.5px!important;font-weight:700!important;color:var(--u-mid,#6B625A)!important;cursor:pointer;width:auto!important;text-decoration:none!important}
 .h4.h5 .h5-tx b{color:var(--u-ink,#1F1B16)!important}
 .fam-h4 .gpc-bar>div.h4.h5{gap:8px!important}
+
+/* PC(마우스): 가족 칸 양옆 화살표로 넘김(2026-12-03 대표) — 손가락 기기에서는 보이지 않음 */
+.h4.h5 .h5-sw{position:relative;min-width:0}
+.h4.h5 .h5-sw>.h5-sl{min-width:0}
+.h4.h5 .h5-sw>button.h5-nav{display:none!important}
+@media (hover:hover) and (pointer:fine){
+.h4.h5 .h5-sw:has(.h5-f+.h5-f){display:grid;grid-template-columns:32px minmax(0,1fr) 32px;gap:6px;align-items:center}
+.h4.h5 .h5-sw:has(.h5-f+.h5-f)>button.h5-nav{all:unset;box-sizing:border-box;display:flex!important;align-items:center;justify-content:center;width:32px!important;height:32px!important;min-height:32px!important;padding:0 0 2px!important;border-radius:50%;border:1px solid var(--u-hair,rgba(31,27,22,.14));background:var(--u-surf,#FBF8F2);color:var(--u-ink,#1F1B16);font-size:20px;line-height:1;cursor:pointer}
+.h4.h5 .h5-sw>button.h5-nav:hover{border-color:var(--u-acc,#A8432F);color:var(--u-acc,#A8432F)}
+.h4.h5 .h5-sw>button.h5-nav:focus-visible{outline:2px solid var(--u-acc,#A8432F);outline-offset:2px}
+.h4.h5 .h5-sw>button.h5-nav:disabled{opacity:.3;cursor:default;border-color:var(--u-hair,rgba(31,27,22,.14));color:var(--u-ink,#1F1B16)}
+}
+
+/* 가족 홈의 「○○ 홈」 글은 화면에서 뺌(2026-12-03 대표 「{값명} 홈 문구 삭제」) — 위 가족 카드가 이미 말해 줌. 화면 읽어 주기에는 남김 */
+.fam-where .fam-wh-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+/* 홈의 「○월 ○일 · 이번 달 일정」 줄은 닫혀 있을 때 보이지 않음(2026-12-03 대표 「저거 삭제」) — 캘린더는 「다가오는 일」 창의 「캘린더 열기」 · 전체 기능 보기로 */
+#view>.gl-calc:has(>.hd[aria-expanded="false"]){display:none!important}

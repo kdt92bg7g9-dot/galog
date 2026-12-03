@@ -18,6 +18,24 @@
   /* ---------- 누르기 ---------- */
   function go(view) { S.view = view; render(); window.scrollTo(0, 0); }
   if (window.DS_QUICK) DS_QUICK.bind('semteo.quick.use', 'data-qu');
+  /* 해야 할 일 팝업(2026-12-03 대표 「해야 할 일은 팝업으로 대신 띄우고, 닫더라도 한 번씩 보여줘 · 시간은 추천 · 지정해도 됨」):
+     가족 홈 「전체」에서 챙길 일이 있으면 아래에서 올라오는 창으로. 닫으면 30분 뒤에 다시(5분은 글 쓰는 중에 자주 끼어들어 30분으로 정함) · 「오늘은 그만 보기」면 그날은 안 띄움.
+     다른 창이 떠 있거나 글을 쓰는 중이면 건너뜀. 창을 열 뿐 기록을 바꾸지 않음 */
+  var TODO_GAP = 30 * 60000;
+  function todoPop(now) { try {
+    if (S.view !== 'glance' || !S.glTodoN || S.glOpen || document.hidden || window.top !== window) return;
+    if (!document.getElementById('gl-feedonly') || localStorage.getItem('ds.todo.pop.skip') === '1' || localStorage.getItem('ds.todo.pop.off') === TODAY) return;
+    var sw = $('sheetWrap'); if ((sw && !sw.hidden) || document.querySelector('#ds-onb, #fh, #fam-sh, #ds-acsh, #ds-cnpop, #one-more, #ds-load, [data-ds-tour-on]')) return;
+    var ae = document.activeElement; if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return;
+    if (Date.now() - (+localStorage.getItem('ds.todo.pop.at') || 0) < TODO_GAP) return;
+    if (now !== true && window.DS_NUDGE && DS_NUDGE.who && DS_NUDGE.who() && DS_NUDGE.who() !== 'todo' && performance.now() < 60000) return;   /* 들어오자마자 다른 안내가 차례를 잡았으면 한 차례 쉼 */
+    if (window.DS_NUDGE) DS_NUDGE.take('todo');
+    localStorage.setItem('ds.todo.pop.at', String(Date.now())); S.glOpen = 'todo'; render();
+  } catch (eTp) {} }
+  setTimeout(todoPop, 2600); setInterval(todoPop, 60000); window.DS_LEDGER_TODOPOP = todoPop;
+  /* 넓은 화면: 가족 홈 「전체」의 창은 바깥을 누르거나 Esc 로 닫음(좁은 화면은 galog-onescreen 이 함) */
+  document.addEventListener('click', function (e) { try { if (innerWidth <= 760 || !S.glOpen || !document.getElementById('gl-feedonly')) return; var t = e.target; if (t.closest && (t.closest('.gl-wopen') || t.closest('[data-glw]') || t.closest('#sheetWrap') || t.closest('.gl-foot'))) return; S.glOpen = ''; render(); } catch (eC) {} });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && innerWidth > 760 && S.glOpen && document.getElementById('gl-feedonly')) { S.glOpen = ''; render(); } });
   document.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) { if (e.target === $('sheetWrap')) closeSheet(); return; }
     if (b.disabled) return;
@@ -39,6 +57,8 @@
     if (b.hasAttribute('data-ymake')) { try { YR.img = yearImg(); } catch (e) { return toast('그림을 만들지 못했습니다'); } return render(); }
     if (b.hasAttribute('data-yshare')) { (async function () { try { var bl = await (await fetch(YR.img)).blob(), fl = new File([bl], 'galog-' + YR.y + '.png', { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [fl] })) await navigator.share({ files: [fl], title: YR.y + ' 우리 가족 결산' }); else toast('이 기기에서는 바로 공유할 수 없습니다. 「그림 저장」 뒤 보내 주시길 바랍니다'); } catch (e) {} })(); return; }
     if (b.hasAttribute('data-goyearto')) { if (S.sp !== 'me') setSpace('me'); S.giveType = '전체'; return go('give'); }
+    if (b.hasAttribute('data-gl-all')) { var am = document.querySelector('#ds-sf-bot .ds-sf-more'); if (am) am.click(); return; }
+    if (b.hasAttribute('data-todo-off')) { try { localStorage.setItem('ds.todo.pop.off', TODAY); } catch (eO) {} S.glOpen = ''; render(); return toast('오늘은 다시 띄우지 않습니다. 맨 아래 「해야 할 일」에서 언제든 볼 수 있습니다'); }
     if (b.hasAttribute('data-glw')) { var gw = b.getAttribute('data-glw'); S.glOpen = S.glOpen === gw ? '' : gw; render(); if (S.glOpen) setTimeout(function () { var o = document.querySelector('.gl-wopen'); if (o && o.getBoundingClientRect().top > innerHeight - 120) try { o.scrollIntoView({ block: 'start', behavior: 'smooth' }); scrollBy(0, -90); } catch (e) {} }, 60); return; }   /* 「오늘」 위젯 펼치기(2026-11-28) */
     if (b.hasAttribute('data-easyall')) { S.easyAll = true; return render(); }   /* 조부모 보기: 나머지 홈 펼치기(2026-11-27) */
     if (b.hasAttribute('data-glance')) { closeSheet(true); C.sel = TODAY; C.on = { me: true, fam: true, store: true }; return go('glance'); }

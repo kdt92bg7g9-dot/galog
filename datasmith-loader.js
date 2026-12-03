@@ -17,6 +17,10 @@
     + '#ds-load .sk-tile{background:var(--u-surf,#FBF8F2);border-radius:16px;height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}'
     + '#ds-load .sk-bar{position:absolute;left:0;right:0;bottom:0;height:calc(64px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:var(--u-surf,#FBF8F2);border-top:1px solid var(--u-hair,rgba(31,27,22,.08));display:flex;align-items:center;justify-content:space-around}'
     + '#ds-load .sk-ti{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1}#ds-load .sk-plus{flex:1;display:flex;justify-content:center;transform:translateY(-18px)}'
+    + '#ds-load .sk-in{gap:8px}#ds-load .sk-line{display:flex;align-items:center;gap:10px;padding:0 14px;border-radius:14px;background:var(--u-surf,#FBF8F2);border:1px solid var(--u-hair,rgba(31,27,22,.14));box-sizing:border-box}'
+    + '#ds-load .sk-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#ds-load .sk-st{height:54px;border-radius:14px;background:var(--u-surf,#FBF8F2);border:1px solid var(--u-hair,rgba(31,27,22,.14));box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px}'
+    + '#ds-load .sk-dots{display:flex;justify-content:center;gap:5px;height:6px}#ds-load .sk-ps{gap:14px;padding:0 4px}#ds-load .sk-p{display:flex;flex-direction:column;align-items:center;gap:6px}'
+    + '#ds-load .sk-tile.s{height:44px}#ds-load .sk-card{border-radius:14px;border:1px solid var(--u-hair,rgba(31,27,22,.14));box-sizing:border-box}#ds-load .sk-tile{border-radius:14px;height:76px}'
     + '.ds-sk{position:relative;overflow:hidden;display:block;background:rgba(31,27,22,.07);border-radius:14px}'
     + '.ds-sk::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 0,rgba(255,255,255,.6) 50%,transparent 100%);transform:translateX(-100%);animation:dsSk 1.3s ease-in-out infinite}'
     + '.ds-sk.c{border-radius:50%}.ds-sk.p{border-radius:999px}'
@@ -25,21 +29,32 @@
     + '@media (prefers-reduced-motion:reduce){.ds-sk::after{animation:none!important;display:none}}';
   function css() { if (document.getElementById('ds-load-css')) return; var st = document.createElement('style'); st.id = 'ds-load-css'; st.textContent = CSS; (document.head || document.documentElement).appendChild(st); }
   function b(w, h, k) { return '<i class="ds-sk' + (k ? ' ' + k : '') + '" style="width:' + w + ';height:' + h + 'px"></i>'; }
-  /* 2026-11-29 대표 「스켈레톤이 지금 레이아웃이랑 안 맞아」: 지금 화면 차례 그대로 — 머리줄(로고 · 동그라미 셋) → 고르기 카드(제목 줄 · 다이어리 · 가계부 줄) → 「자주 찾는」 네 칸 → 두 칸 카드 → 아래 하단바(가운데 ＋) */
+  /* 2026-12-03 대표 「스켈레톤 로딩 모양 현재 기준에서 맞춰주고 · 레이아웃 변경될 때마다 맞춰줘」: 지금 화면 차례 그대로.
+     가족 홈(/ledger · /home): 머리줄 → 가족 카드 한 장 · 점 → 동그라미 프로필 줄 · 편집 → 챙길 일 한 줄 → 요약 세 칸 → 줄 하나 → 가족 이야기 → 하단바(가운데 ＋)
+     서비스 대시보드(반려동물 · 태아 · 영유아): 머리줄 → 지금 위치 한 줄 → 챙길 일 한 줄 → 요약 세 칸 두 줄 → 큰 기록 단추 넷 → 작은 단추 넷 → 하단바
+     화면 차례 · 칸 수를 바꾸면 이 그림도 같은 판에서 맞춘다(CLAUDE.md) */
   function screen() {
-    var t = '', i;
-    for (i = 0; i < 4; i++) t += '<div class="sk-tile">' + b('36px', 36) + b('60%', 12, 'p') + '</div>';
-    var bar = '';
+    var i, bar = '', home = /\/(ledger|home)(\/|$)/.test(location.pathname);
     for (i = 0; i < 5; i++) bar += i === 2 ? '<span class="sk-plus">' + b('56px', 56, 'c') + '</span>' : '<span class="sk-ti">' + b('22px', 22) + b('34px', 10, 'p') + '</span>';
-    return '<div class="sk-in">'
-      + '<div class="sk-row">' + b('34px', 34) + b('44px', 20, 'p') + '<span class="sk-sp"></span>' + b('40px', 40, 'c') + b('40px', 40, 'c') + b('40px', 40, 'c') + '</div>'
-      + '<div class="sk-card"><div class="sk-row">' + b('56px', 56) + '<div class="sk-col">' + b('40%', 18, 'p') + b('62%', 12, 'p') + '</div>' + b('56px', 34, 'p') + '</div>'
-      + '<i class="sk-hr"></i>' + b('48px', 11, 'p') + b('38px', 38, 'c') + b('40px', 11, 'p')
-      + '<div class="sk-row">' + b('70px', 38, 'p') + b('92px', 38, 'p') + b('92px', 38, 'p') + '</div></div>'
-      + '<div class="sk-row">' + b('72px', 16, 'p') + '<span class="sk-sp"></span>' + b('52px', 34, 'p') + '</div>'
-      + '<div class="sk-g4">' + t + '</div>'
-      + '<div class="sk-g2">' + ('<div class="sk-card">' + b('70%', 13, 'p') + b('82%', 24, 'p') + b('50%', 11, 'p') + '</div>').repeat(2) + '</div></div>'
-      + '<div class="sk-bar">' + bar + '</div>';
+    var head = '<div class="sk-row">' + b('34px', 34) + b('44px', 20, 'p') + '<span class="sk-sp"></span>' + b('40px', 40, 'c') + b('40px', 40, 'c') + b('40px', 40, 'c') + '</div>';
+    var line = function (h) { return '<div class="sk-line" style="height:' + h + 'px">' + b('46%', 13, 'p') + '<span class="sk-sp"></span>' + b('64px', 30, 'p') + '</div>'; };
+    var st3 = '<div class="sk-g3">' + ('<div class="sk-st">' + b('42%', 18, 'p') + b('58%', 10, 'p') + '</div>').repeat(3) + '</div>';
+    var body;
+    if (home) {
+      var ps = ''; for (i = 0; i < 4; i++) ps += '<span class="sk-p">' + b('40px', 40, 'c') + b('30px', 9, 'p') + '</span>';
+      body = '<div class="sk-line" style="height:56px">' + b('36px', 36) + '<div class="sk-col">' + b('34%', 13, 'p') + b('52%', 10, 'p') + '</div>' + b('22px', 22, 'c') + '</div>'
+        + '<div class="sk-dots">' + b('14px', 5, 'p') + b('5px', 5, 'c') + '</div>'
+        + '<div class="sk-row sk-ps">' + ps + '<span class="sk-sp"></span>' + b('30px', 12, 'p') + '</div>'
+        + line(52) + st3 + line(46)
+        + '<div class="sk-card">' + b('38%', 14, 'p') + '<div class="sk-row">' + b('32px', 32, 'c') + b('70%', 34, 'p') + '</div>' + b('86%', 12, 'p') + b('60%', 12, 'p') + '</div>';
+    } else {
+      var big = '', sm = '';
+      for (i = 0; i < 4; i++) { big += '<div class="sk-tile">' + b('32px', 32) + b('60%', 11, 'p') + '</div>'; sm += '<div class="sk-tile s">' + b('60%', 11, 'p') + '</div>'; }
+      body = '<div class="sk-row">' + b('38%', 14, 'p') + '<span class="sk-sp"></span>' + b('56px', 28, 'p') + '</div>'
+        + line(56) + st3 + st3
+        + '<div class="sk-g4">' + big + '</div><div class="sk-g4">' + sm + '</div>';
+    }
+    return '<div class="sk-in">' + head + body + '</div><div class="sk-bar">' + bar + '</div>';
   }
   function el() {
     var d = document.getElementById('ds-load'); if (d) return d;
