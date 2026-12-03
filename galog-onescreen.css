@@ -229,3 +229,5 @@ body[data-one="home"] .gl-hero .k{font-size:11.5px!important;line-height:1.3}bod
 body[data-one="home"] .gl-hero small{display:block!important;font-size:11.5px!important;line-height:1.3;color:var(--u-mid,#6B625A)!important}
 body[data-one="home"] #view>.gl-stats .gl-st{min-height:50px!important;height:50px!important}
 body[data-one="home"] .gl-calc .hd{min-height:44px!important}
+body[data-one="home"] #view>.gl-stats .gl-st .v{flex:none!important;font-size:19px!important;line-height:1.2!important}
+body[data-one="home"] #view>.gl-stats .gl-st b{flex:none!important;line-height:1.25!important}

@@ -1,3 +1,7 @@
+## v3.54.100 — Summary numbers on the family home are no longer cut off (2026-12-03)
+
+- Fixed the summary tiles on the family home, where the bottom of the numbers was clipped.
+
 ## v3.54.99 — Your family is now the starting point (2026-12-03)
 
 - The "Me" card is gone from the family row, and the first family you created opens by default. Records you kept under "Me" are unchanged and appear in the ledger as "My records".
