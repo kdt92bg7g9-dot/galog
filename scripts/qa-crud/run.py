@@ -26,7 +26,7 @@ def handler(route):
         return route.fulfill(status=404, body='')
     return route.abort()
 
-INIT = """try { localStorage.setItem('ds.qa.show', '1'); } catch (e) {}
+INIT = """try { localStorage.setItem('ds.qa.show', '1'); if (!sessionStorage.getItem('qa.onb')) localStorage.setItem('ds.onb.skip', '1'); } catch (e) {}
 try { if (!sessionStorage.getItem('ds.glance.keep')) sessionStorage.setItem('ds.glance.s', '1'); } catch (e) {}
 try { (function () { var d = new Date(); localStorage.setItem('ds.baby.bknote', d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')); })(); if (!localStorage.getItem('ds.fx.v1')) localStorage.setItem('ds.fx.v1', JSON.stringify({ skip: 1 })); localStorage.setItem('ds.help.intro','1'); localStorage.setItem('ds-lang-pick','kr'); localStorage.setItem('ds.qa.first','done'); ['asset','semteo','pet','ledger','care'].forEach(function(k){localStorage.setItem('ds-a2hs2:'+k,JSON.stringify({never:1,n:9,t:Date.now()}))}); localStorage.setItem('ds-a2hs','never'); localStorage.setItem('sb-rnyfvhttbqkuaixotloc-auth-token', JSON.stringify({user:{id:'u-demo'}})); } catch(e){}
 document.addEventListener('DOMContentLoaded',function(){var s=document.createElement('style');s.textContent='#ds-chat-btn,#ds-chat,#ds-cs,#previewBar,#ds-beta-pill,#ds-beta-bub,.ds-beta-note,#ds-ia,[id^=ds-a2hs],.ds-a2hs,#ds-sigw,#ds-hi,#ds-help-intro{display:none!important}';document.head.appendChild(s);});"""
@@ -1312,10 +1312,8 @@ def famalso(pg):
     pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(1500)
     pg.evaluate("() => { localStorage.setItem('qa.famalso', '1'); localStorage.setItem('qa.fampkh', '1'); localStorage.setItem('qa.linklist', '1'); }")
     pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(4500); clean(pg)
-    pg.evaluate("() => { var b = document.querySelector('[data-spnew=fam]'); b && b.click(); }"); pg.wait_for_timeout(700)
-    pg.evaluate("() => { var i = document.querySelector('#sheet input[type=text], #sheet input:not([type])'); if (i) { i.value = '(예시) 리즈네'; i.dispatchEvent(new Event('input', { bubbles: true })); } }")
-    pg.evaluate("() => { var b = [].filter.call(document.querySelectorAll('#sheet button'), function (x) { return /저장|만들기|추가/.test(x.textContent) && !/취소/.test(x.textContent); }).pop(); b && b.click(); }"); pg.wait_for_timeout(1500)
-    pg.evaluate("() => { var b = document.querySelector('.h4-lnk[data-famwho]'); b && b.click(); }"); pg.wait_for_timeout(700)
+    pg.evaluate("async () => { await window.DS_LEDGER_FAMNEW('(예시) 리즈네'); }"); pg.wait_for_timeout(1500)   # 가족이 없을 때는 「가족 만들기」(2026-12-03) — 여기서는 만드는 함수로 바로
+    pg.evaluate("() => { var b = document.querySelector('.h5-edit[data-famwho], .h4-lnk[data-famwho]'); b && b.click(); }"); pg.wait_for_timeout(700)
     pg.evaluate("() => document.querySelector('#sheet [data-faminvite]').click()"); pg.wait_for_timeout(900)
     r = pg.evaluate("() => ({ pet: (document.querySelector('[data-fampk=pet]') || { getAttribute: function () {} }).getAttribute('aria-checked'), mk: !!document.querySelector('[data-fammk]'), link: !!document.getElementById('famLinkBox'), made: (window.__fjl || []).length })")
     ok(S, '먼저 고르는 창: 반려동물 기록 켜짐 · 아직 링크를 만들지 않음', r['pet'] == 'true' and r['mk'] and not r['link'] and r['made'] == 0, str(r))
@@ -2183,7 +2181,9 @@ def care_first(pg):
     pg.evaluate("""() => { localStorage.setItem('ds.cross.v1', JSON.stringify({ baby: { k1: { name: '(예시) 봄이', kind: 'baby', at: Date.now(), days: {} } }, pet: { p9: { name: '(예시) 콩이', at: Date.now(), days: {} } } })); localStorage.removeItem('qa.nobiz'); }""")
     pg.goto('https://galog.kr/ledger/?go=glance', wait_until='commit'); pg.wait_for_timeout(4200); clean(pg)
     ok(S, '「오늘」 맨 위는 다른 화면과 같은 프로필 칸 · 고르기 줄 두 명 + 더하기', pg.evaluate("() => !!document.querySelector('.fam-prof .gpc') && document.querySelectorAll('.fam-prof [data-fam-pick^=\"baby:\"], .fam-prof [data-fam-pick^=\"pet:\"]').length === 2 && !!document.querySelector('.fam-prof [data-fam-who]')"))
-    ok(S, '처음엔 첫 사람 · 「열기」 → 그 아이 주소', pg.evaluate("() => !!document.querySelector('.fam-prof [data-href=\"/baby/?kid=k1\"]')"))
+    ok(S, '처음엔 「전체」(가족 기준 — 2026-12-03 「나」 없이 가족이 기본)', pg.evaluate("() => !!document.querySelector('.fam-prof .h5-all.on') || !document.querySelector('.fam-prof .h4-p.on:not(.h5-all)')"))
+    pg.evaluate("() => document.querySelector('.fam-prof [data-fam-pick=\"baby:k1\"]').click()"); pg.wait_for_timeout(600)
+    ok(S, '프로필을 고르면 「○○ 화면 ›」 → 그 아이 주소', pg.evaluate("() => !!document.querySelector('.fam-prof [data-href=\"/baby/?kid=k1\"]') && !!document.querySelector('.fam-where .fam-wgo') && document.querySelector('.fam-where .fam-wgo').getClientRects().length > 0"))
     pg.evaluate("() => document.querySelector('.fam-prof [data-fam-pick=\"pet:p9\"]').click()"); pg.wait_for_timeout(600)
     ok(S, '다른 가족을 고르면 그 가족으로 · 열기 주소도 바뀜', pg.evaluate("() => !!document.querySelector('.fam-prof [data-href=\"/pet/?pet=p9\"]') && /콩이/.test(document.querySelector('.fam-prof .gpc-tx b').textContent)"))
     ok(S, '홈에 서비스 네 칸 없음(2026-11-28 대표 「저 메뉴 지우자」)', pg.evaluate("() => !document.querySelector('.gl-svc')"))
@@ -2819,6 +2819,37 @@ def me_share(pg):
     pg.uncheck('#fam-me-sh'); pg.click('[data-fam-mesave]'); pg.wait_for_timeout(1500)
     ok(S, '끄고 저장 → 계정 사본 삭제 · 기기 사진은 그대로', pg.evaluate("() => Object.keys(window.__MAV || {}).length === 0 && !!document.querySelector('.h4-me i img')"))
 
+def onboard(pg):
+    # 가족 만들기(2026-12-03): 가족 공간이 없는 계정 → 4단계 → 첫 가족이 기본 · 「나」 칸 없음 · 가족은 한 장씩
+    S_ = 'onboard'
+    pg.set_viewport_size({'width': 375, 'height': 667})
+    pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(1500)
+    pg.evaluate("() => { sessionStorage.setItem('qa.onb', '1'); localStorage.removeItem('ds.onb.skip'); localStorage.removeItem('ds.onb.st'); }")
+    pg.goto('https://galog.kr/ledger/', wait_until='commit'); pg.wait_for_timeout(6500)
+    ok(S_, '가족이 없으면 가족 만들기가 열림(1/4 · 이름 · 추천)', pg.evaluate("() => { var o = document.getElementById('ds-onb'); return !!o && !!o.querySelector('#onbName') && o.querySelectorAll('.chip').length >= 2 && o.querySelectorAll('.dots i.on').length === 1; }"))
+    ok(S_, '강조 단추는 하나', pg.evaluate("() => document.querySelectorAll('#ds-onb .go').length === 1"))
+    pg.fill('#onbName', '(예시) 우리 집'); pg.click('#ds-onb .go'); pg.wait_for_timeout(300)
+    ok(S_, '2/4 나는 누구 · 6칸', pg.evaluate("() => document.querySelectorAll('#ds-onb .rl').length === 6 && /나는 누구/.test(document.querySelector('#ds-onb h1').textContent)"))
+    pg.click('#ds-onb .rl >> nth=0'); pg.click('#ds-onb .go'); pg.wait_for_timeout(300)
+    ok(S_, '3/4 프로필 고르기 · 건너뛰기 · 어르신 없음', pg.evaluate("() => document.querySelectorAll('#ds-onb .cr').length === 2 && !!document.querySelector('#ds-onb [data-onb=\"skip\"]') && !/부모님|어르신|시니어/.test(document.getElementById('ds-onb').textContent)"))
+    pg.click('#ds-onb [data-onb-care="pet"]'); pg.wait_for_timeout(150)
+    pg.evaluate("() => { var b = document.querySelector('#ds-onb [data-onb=\"back\"]'); b.click(); }"); pg.wait_for_timeout(250)
+    ok(S_, '이전으로 가도 고른 것이 남음', pg.evaluate("() => document.querySelector('#ds-onb .rl.on') && document.querySelector('#ds-onb .rl.on').textContent === '엄마'"))
+    pg.click('#ds-onb .go'); pg.wait_for_timeout(250); pg.click('#ds-onb .go'); pg.wait_for_timeout(1800)
+    ok(S_, '4/4 완료 · 초대 링크 · 고른 프로필 만들기', pg.evaluate("() => { var o = document.getElementById('ds-onb'); return !!o && /만들었습니다/.test(o.textContent) && !!o.querySelector('[data-onb=\"invite\"]') && !!o.querySelector('[data-onb-go=\"/pet/\"]') && !o.querySelector('[data-onb-go=\"/baby/\"]'); }"), pg.evaluate("() => (document.getElementById('ds-onb') || {}).textContent"))
+    pg.click('#ds-onb .go'); pg.wait_for_timeout(900)
+    r = pg.evaluate("""() => { var f = document.querySelector('.h5-sl .h5-f.on'), w = document.querySelector('#view .fam-where, .fam-where');
+      return { gone: !document.getElementById('ds-onb'), fam: f ? f.textContent : '', n: document.querySelectorAll('.h5-sl .h5-f').length, where: w ? w.textContent : '', me: (document.querySelector('.h4-me') || {}).textContent || '', na: [].some.call(document.querySelectorAll('.h5-sl .h5-f b'), function (b) { return b.textContent.trim() === '나'; }), who: localStorage.getItem('ds.today.who') }; }""")
+    ok(S_, '닫히고 · 새 가족이 고른 가족 · 지금 위치 「○○ 홈」', r['gone'] and '(예시) 우리 집' in r['fam'] and '(예시) 우리 집 홈' in r['where'], str(r))
+    ok(S_, '「나」 카드 없음 · 가족 + 가족 추가 두 장', (not r['na']) and r['n'] == 2, str(r))
+    ok(S_, '내 칸에 고른 호칭', '엄마' in r['me'], str(r))
+    pg.evaluate("() => { localStorage.setItem('ds.today.who', 'ledger:me'); localStorage.setItem('ds.h4.fam', 'ledger:me'); window.DS_LEDGER_HOME(); }"); pg.wait_for_timeout(900)
+    r = pg.evaluate("""() => { var f = document.querySelector('.h5-sl .h5-f.on'), w = document.querySelector('.fam-where'); return { onb: !!document.getElementById('ds-onb'), fam: f ? f.textContent : '', where: w ? w.textContent : '', lv: document.body.getAttribute('data-lview') }; }""")
+    ok(S_, '예전에 「나」를 골라 둔 기기도 첫 가족 홈으로', (not r['onb']) and '(예시) 우리 집' in r['fam'] and '(예시) 우리 집 홈' in r['where'] and r['lv'] == 'glance', str(r))
+    r = pg.evaluate("""() => { var el = document.querySelector('.h5-sl'); return { sw: el.scrollWidth, cw: el.clientWidth, one: Math.abs(el.querySelector('.h5-f').getBoundingClientRect().width - el.clientWidth) < 2, ns: document.documentElement.scrollHeight <= innerHeight + 1, w: document.documentElement.scrollWidth <= innerWidth + 1 }; }""")
+    ok(S_, '가족은 한 장만 보이고 옆으로 밀 수 있음 · 화면이 넘치지 않음', r['one'] and r['sw'] > r['cw'] + 50 and r['w'], str(r))
+    pg.evaluate("() => { sessionStorage.removeItem('qa.onb'); localStorage.setItem('ds.onb.skip', '1'); }")
+
 def onescreen(pg):
     """한 화면 대시보드(2026-12-02 대표 「스크롤 없이 한 화면 · 자주 쓰는 기능은 아래쪽 · 터치 3번 안에 기록」): 375×667 에서
     가계부 · 반려동물 · 영유아 대시보드와 가족 홈의 기능이 하단바 위에 모두 들어오는지, 기록 단추가 아래쪽에 보이는지, 칸 → 창 → 닫기, 기록 뒤 그 화면에 머무는지"""
@@ -2894,7 +2925,7 @@ def onescreen(pg):
     pg.set_viewport_size({'width': 390, 'height': 844})
 
 
-RUN = {'onescreen': onescreen, 'pinpet': pinpet, 'surface': surface, 'pet_back': pet_back, 'pullref': pullref, 'tour_real': tour_real, 'famx': famx, 'pinnote': pinnote, 'glplan': glplan, 'walk_go': walk_go, 'app_and': app_and, 'appfix': appfix, 'walk_still': walk_still, 'bbscope': bbscope, 'petpets': petpets, 'newvis': newvis, 'famwhosh': famwhosh, 'toastui': toastui, 'calmulti': calmulti, 'pet_pdo': pet_pdo, 'petkinds': petkinds, 'pet_dups': pet_dups, 'dups': dups, 'famalso': famalso, 'fam_scope': fam_scope, 'me_share': me_share, 'famlink': famlink, 'me_prof': me_prof, 'flow_home': flow_home, 'fam_at': fam_at, 'fam_one': fam_one, 'lost': lost, 'freeze': freeze, 'tour1': tour1, 'gs_main': gs_main, 'gs_first': gs_first, 'notes': notes, 'who': who, 'qacard': qacard, 'lastval': lastval, 'voice': voice, 'shots': shots, 'conds': conds, 'famhall': famhall, 'stores': stores, 'langfl': langfl, 'homeprof': homeprof, 'pickbar': pickbar, 'ledger': ledger, 'senior': senior, 'senior_sc': senior_sc, 'baby_sc': baby_sc, 'senior_split': senior_split, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'ledger_thing': ledger_thing, 'ledger_recall': ledger_recall, 'care_next': care_next, 'baby_last': baby_last, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'pet_gpsask': pet_gpsask, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget, 'devcal': devcal, 'family': family, 'baby_std': baby_std, 'care_first': care_first, 'care_pick': care_pick, 'parent': parent, 'parent_sync': parent_sync, 'care_center': care_center, 'livebar': livebar}
+RUN = {'onboard': onboard, 'onescreen': onescreen, 'pinpet': pinpet, 'surface': surface, 'pet_back': pet_back, 'pullref': pullref, 'tour_real': tour_real, 'famx': famx, 'pinnote': pinnote, 'glplan': glplan, 'walk_go': walk_go, 'app_and': app_and, 'appfix': appfix, 'walk_still': walk_still, 'bbscope': bbscope, 'petpets': petpets, 'newvis': newvis, 'famwhosh': famwhosh, 'toastui': toastui, 'calmulti': calmulti, 'pet_pdo': pet_pdo, 'petkinds': petkinds, 'pet_dups': pet_dups, 'dups': dups, 'famalso': famalso, 'fam_scope': fam_scope, 'me_share': me_share, 'famlink': famlink, 'me_prof': me_prof, 'flow_home': flow_home, 'fam_at': fam_at, 'fam_one': fam_one, 'lost': lost, 'freeze': freeze, 'tour1': tour1, 'gs_main': gs_main, 'gs_first': gs_first, 'notes': notes, 'who': who, 'qacard': qacard, 'lastval': lastval, 'voice': voice, 'shots': shots, 'conds': conds, 'famhall': famhall, 'stores': stores, 'langfl': langfl, 'homeprof': homeprof, 'pickbar': pickbar, 'ledger': ledger, 'senior': senior, 'senior_sc': senior_sc, 'baby_sc': baby_sc, 'senior_split': senior_split, 'ledger_more': ledger_more, 'ledger_draw': ledger_draw, 'ledger_pm': ledger_pm, 'ledger_ppl': ledger_ppl, 'ledger_cmd': ledger_cmd, 'ledger_fx': ledger_fx, 'ledger_fxask': ledger_fxask, 'ledger_lock': ledger_lock, 'ledger_thing': ledger_thing, 'ledger_recall': ledger_recall, 'care_next': care_next, 'baby_last': baby_last, 'pet': pet, 'pet_live': pet_live, 'pet_chain': pet_chain, 'pet_allergy': pet_allergy, 'pet_checkup': pet_checkup, 'pet_medx': pet_medx, 'pet_vaxprev': pet_vaxprev, 'pet_quickmenu': pet_quickmenu, 'pet_train': pet_train, 'pet_trash': pet_trash, 'pet_vaxlist': pet_vaxlist, 'pet_gpsask': pet_gpsask, 'baby_chain': baby_chain, 'home_ql': home_ql, 'baby': baby, 'links': links, 'widget': widget, 'devcal': devcal, 'family': family, 'baby_std': baby_std, 'care_first': care_first, 'care_pick': care_pick, 'parent': parent, 'parent_sync': parent_sync, 'care_center': care_center, 'livebar': livebar}
 
 GS_OFF = "\ntry { localStorage.setItem('ds.gs.off', '1'); } catch (e) {}"   # 예전 단계는 새 틀(galog-shell.js)을 끄고 기능 · 저장만 봄 — 새 틀은 gs_* 단계가 봄
 FX_INIT = "\ntry { localStorage.setItem('ds.fx.v1', JSON.stringify({ cur: 'CHF', skip: 1 })); localStorage.setItem('ds.fx.rates.v1', JSON.stringify({ krw: { CHF: 1600 }, date: '2026-11-24', at: Date.now() })); } catch (e) {}"

@@ -109,19 +109,6 @@ body[data-one="home"] #view .fam-where b{font-size:13px;letter-spacing:.01em;col
 body[data-one="home"] .gl-calc{border-radius:18px!important;background-image:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,0) 70%);box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 10px 22px -18px rgba(31,27,22,.45)}
 body[data-one="home"] .gl-calc .hd{min-height:52px!important}
 /* 가족 · 프로필 칸 낮게(가족 홈에서만 — 서비스 화면은 「바꾸기」로 접혀 있음) */
-body[data-one="home"] .fam-h4 .gpc-bar>div.h4{gap:10px!important}
-body[data-one="home"] .fam-h4 .gpc-bar .h4 button.h4-f{display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"h n" "h s";align-items:center;column-gap:10px;row-gap:0;padding:10px 12px!important;border-radius:18px!important;min-height:60px}
-body[data-one="home"] .fam-h4 .h4-f .h4-fh{grid-area:h}
-body[data-one="home"] .fam-h4 .h4-f .h4-fh b{display:none}
-body[data-one="home"] .fam-h4 .h4-f .h4-st{display:none!important}
-body[data-one="home"] .fam-h4 .h4-f .h4-n{grid-area:n;font-size:16.5px!important;align-self:end}
-body[data-one="home"] .fam-h4 .h4-f small{grid-area:s;margin:0!important;align-self:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body[data-one="home"] .fam-h4 .gpc-bar .h4 button.h4-fadd{display:flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:8px;min-height:60px;padding:10px 12px!important}
-body[data-one="home"] .fam-h4 .h4-fadd small{display:none!important}
-body[data-one="home"] .fam-h4 .h4-pan{padding:8px 8px 8px!important;gap:2px!important;border-radius:18px!important}
-body[data-one="home"] .fam-h4 .h4-ps{gap:2px!important}
-body[data-one="home"] .fam-h4 .gpc-bar .h4 .h4-p>i{width:48px!important;height:48px!important;font-size:17px!important}
-body[data-one="home"] .fam-h4 .gpc-bar .h4 button.h4-p{padding:6px 4px!important;gap:3px!important}
 body[data-one="home"] .fam-card.fam-empty{padding:12px 14px!important}
 
 /* ── 칸 내용 = 아래에서 올라오는 창 ── */
@@ -161,8 +148,6 @@ body[data-one="home"][data-one-room] .gl-calc{padding-bottom:8px!important}
 body[data-one-fit="2"] #ds-sf-top .ds-sf.due,body[data-one-fit="2"] #ds-sf-top .ds-sf.sig{min-height:50px;padding-top:7px!important;padding-bottom:7px!important}
 body[data-one-fit="2"]:not([data-one="home"]) .gq-all,body[data-one-fit="2"]:not([data-one="home"]) #ds-sf-bot,body[data-one-fit="2"]:not([data-one="home"]) #ds-sf-bot .ds-sf-more{min-height:36px!important}
 body[data-one-fit="2"]:not([data-one="home"]) #ds-sf-bot{margin-top:-44px!important}
-body[data-one-fit][data-one="home"] .fam-h4 .h4-p small{display:none!important}
-body[data-one-fit="2"][data-one="home"] .fam-h4 .gpc-bar .h4 .h4-p>i{width:42px!important;height:42px!important}
 body[data-one-fit="2"][data-one="home"] .gl-calc .hd,body[data-one-fit="2"][data-one="home"] #view>.gl-frow{min-height:46px!important}body[data-one-fit="2"][data-one="home"] .gl-st{min-height:56px!important}body[data-one-fit="2"][data-one="home"] .gl-hero{min-height:50px!important}
 
 /* ── 깊이 · 빛(2026-12-02 대표 「이쁘고 고급스럽게 · 그라데이션 · 애니메이션」) — 색은 원래 색 위에 흰 빛만 얹음(토큰 그대로) ── */
@@ -174,7 +159,6 @@ body[data-one="ledger"] #view>.card.hero{background-image:radial-gradient(120% 9
 body[data-one="ledger"] #view>.card.hero .stack{overflow:hidden;border-radius:999px}
 body[data-one="ledger"] #view>.card.hero .stack i{background-image:linear-gradient(90deg,rgba(255,255,255,.28),rgba(255,255,255,0))}
 body[data-one] .gq-hide>button.one-chip{background-image:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0))}
-body[data-one="home"] .fam-h4 .gpc-bar .h4 button.h4-f.on{background-image:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,0) 50%,rgba(0,0,0,.1))}
 body[data-one] .gr-plus>span{background-image:linear-gradient(150deg,rgba(255,255,255,.28),rgba(255,255,255,0) 60%)}
 
 /* 누를 때 */
@@ -206,8 +190,7 @@ body[data-one="home"] #view>.fam-prof{order:-3}
 body[data-one="home"] #view>.fam-where{order:-2}
 body[data-one="home"] #ds-sf-bot{order:-1;margin-top:-44px!important;justify-self:end;align-self:start;position:relative;z-index:1}
 body[data-one="home"] #view .fam-where{min-height:32px!important}
-body[data-one="home"] #view .fam-where .fam-wgo{display:none!important}
-body[data-one="home"] .fam-h4 .gpc-bar .h4 .h4-ph button.h4-lnk[data-href]{background:var(--u-soft,rgba(168,67,47,.1));padding:0 12px!important;border-radius:999px!important}
+body[data-one="home"] #view .fam-where .fam-wgo{min-height:28px!important;padding:0 10px!important;font-size:12px!important;margin-left:6px}
 body[data-one-fit="2"][data-one="home"] #view{gap:6px!important}body[data-one-fit="2"][data-one="home"] .fam-card.fam-empty{padding:10px 12px!important}body[data-one-fit="2"][data-one="home"] .fam-card.fam-empty .sub,body[data-one-fit="2"][data-one="home"] .fam-card.fam-empty>span{display:none!important}
 
 /* 한 화면에서 끝나게(2026-12-03 대표 「여전히 스크롤 해야 하는디」): 대시보드 아래 남는 여백을 없애고, 화면 아래 안내 글은 「안내」 한 줄 → 창으로(글은 그대로 · 다른 탭에서는 예전 자리) */
@@ -218,3 +201,31 @@ body:not([data-one]) #one-note,body[data-one-open] #one-note{display:none}
 #one-more .one-nt{font-size:13px;line-height:1.6;color:var(--u-ink2,#3A332C);padding:10px 2px;border-top:1px solid var(--u-hair,rgba(31,27,22,.1));margin:0}
 #one-more .one-nt:first-of-type{border-top:0}
 body[data-one]::after{display:none!important}
+
+/* 가족 홈 톤(2026-12-03 대표 「해야 할 일이 더 눈에 띄어서…」 · 따뜻하고 정돈되게): 챙길 일은 밝은 칸 + 붉은 점, 강조는 하단 ＋ 하나. 그라데이션 · 그림자 없음 */
+body[data-one="home"] .gl-hero{background:var(--u-surf,#FBF8F2)!important;background-image:none!important;border:1px solid var(--u-hair,rgba(31,27,22,.14))!important;box-shadow:none!important;color:var(--u-ink,#1F1B16)!important;border-radius:14px!important}
+body[data-one="home"] .gl-hero::after{display:none!important}
+body[data-one="home"] .gl-hero .k{color:var(--u-mid,#6B625A)!important;opacity:1!important}
+body[data-one="home"] .gl-hero .k::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--u-acc,#A8432F);margin-right:6px;vertical-align:1px}
+body[data-one="home"] .gl-hero .t,body[data-one="home"] .gl-hero small{color:var(--u-ink,#1F1B16)!important}
+body[data-one="home"] .gl-hero small{color:var(--u-mid,#6B625A)!important}
+body[data-one="home"] .gl-hero .acts button{background:transparent!important;color:var(--u-ink,#1F1B16)!important;border:1px solid var(--u-hair,rgba(31,27,22,.14))!important;box-shadow:none!important}
+body[data-one="home"] .gl-st,body[data-one="home"] #view>.gl-frow,body[data-one="home"] .gl-calc{background-image:none!important;box-shadow:none!important;border-radius:14px!important;border:1px solid var(--u-hair,rgba(31,27,22,.14))!important;background:var(--u-surf,#FBF8F2)!important}
+body[data-one="home"] .gl-st .v{color:var(--c)!important}
+body[data-one="home"] #fh-line.one-hall{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border-radius:14px;scrollbar-width:none}
+body[data-one="home"] #fh-line.one-hall::-webkit-scrollbar{display:none}
+body[data-one="home"] .fam-h4 .gpc-bar .h4.h5 button.h5-f{min-height:56px!important;height:56px;padding:8px 14px!important}
+body[data-one="home"] .fam-h4 .h4.h5 .h5-pan{max-height:66px;overflow:hidden}
+body[data-one="home"] .fam-h4 .gpc-bar .h4.h5 .h5-ps button.h4-p{padding:0!important;gap:4px!important}
+body[data-one="home"] .gl-hero,body[data-one="home"] .gl-hero:has(.acts button+button){grid-template-areas:"k a" "t a"!important;row-gap:1px!important;padding:8px 10px 8px 14px!important;min-height:52px!important}
+body[data-one="home"] .gl-hero .acts button,body[data-one="home"] .gl-hero:has(.acts button+button) .acts button{min-height:34px!important;padding:0 10px!important;font-size:12.5px!important}
+body[data-one="home"] .gl-st{min-height:54px!important}
+body[data-one="home"] .gl-calc .hd,body[data-one="home"] #view>.gl-frow{min-height:46px!important}
+body[data-one="home"] #view>.fam-prof{margin-bottom:-8px!important}
+body[data-one="home"] #view>.gl-stats .gl-st{min-height:54px!important;height:54px!important;padding:6px!important;box-sizing:border-box}
+body[data-one="home"] #view>button.gl-frow,body[data-one="home"] #view>.gl-prow{min-height:46px!important;height:46px!important;padding:6px 12px!important;box-sizing:border-box}
+body[data-one="home"] .gl-hero,body[data-one="home"] .gl-hero:has(.acts button+button){grid-template-areas:"k a" "t a" "s a"!important;row-gap:0!important;padding:7px 10px 7px 14px!important;min-height:58px!important}
+body[data-one="home"] .gl-hero .k{font-size:11.5px!important;line-height:1.3}body[data-one="home"] .gl-hero .t{font-size:14px!important;line-height:1.3}
+body[data-one="home"] .gl-hero small{display:block!important;font-size:11.5px!important;line-height:1.3;color:var(--u-mid,#6B625A)!important}
+body[data-one="home"] #view>.gl-stats .gl-st{min-height:50px!important;height:50px!important}
+body[data-one="home"] .gl-calc .hd{min-height:44px!important}

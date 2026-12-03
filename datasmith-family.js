@@ -138,15 +138,16 @@
   var FOPEN = false;
   function whereLine(ctx, view) {
     var w = LASTW; if (!w || !w.sel || !w.cur) return '';
-    var home = esc(w.sel.name) + ' 홈', c = w.cur;
+    var home = (/^ledger:me$/.test(w.sel.key) || w.sel.name === '나' ? '' : esc(w.sel.name) + ' ') + '홈', c = w.cur;
     if (ctx === 'glance') return '<div class="fam-where" data-fam-where="1"><b>' + home + '</b>' + (c.svc === 'ledger' ? '' : '<span>· ' + esc(c.name) + '</span><button type="button" class="fam-wgo" data-fam-nav="' + esc(c.href) + '" aria-label="' + esc(c.name) + ' 화면 열기">' + esc(c.name) + ' 화면 ›</button>') + '</div>';
     var lab = ctx === 'ledger' ? (WTAB[view] || '') : c.name;
     return '<div class="fam-where" data-fam-where="1"><button type="button" class="fam-wb" data-fam-home="' + esc(w.sel.key) + '" aria-label="' + home + '으로 돌아가기"><i aria-hidden="true">‹</i>' + home + '</button>' + (lab ? '<span>· ' + esc(lab) + '</span>' : '') + '<button type="button" class="fam-wsw" data-fam-sw="1" aria-expanded="' + FOPEN + '" aria-label="가족 · 프로필 바꾸기">바꾸기<i aria-hidden="true">' + (FOPEN ? '⌃' : '⌄') + '</i></button></div>';
   }
   function whereBare() {   /* 프로필이 아직 없어 가족 칸이 없는 가족 홈에도 같은 한 줄 */
-    var nm = '나'; try { var t = localStorage.getItem('ds.today.who') || '', k = /^ledger:/.test(t) ? t : (localStorage.getItem('ds.h4.fam') || '');
-      ((JSON.parse(localStorage.getItem('ds.salim.sp') || 'null') || {}).list || []).forEach(function (x) { if ('ledger:' + x.id === k && x.name) nm = x.name; }); } catch (e) {}
-    return '<div class="fam-where" data-fam-where="1"><b>' + esc(nm) + ' 홈</b></div>';
+    var nm = '', f1 = ''; try { var t = localStorage.getItem('ds.today.who') || '', k = /^ledger:/.test(t) ? t : (localStorage.getItem('ds.h4.fam') || '');
+      ((JSON.parse(localStorage.getItem('ds.salim.sp') || 'null') || {}).list || []).forEach(function (x) { if (x.kind !== 'fam') return; if (!f1) f1 = x.name || ''; if ('ledger:' + x.id === k && x.name) nm = x.name; }); } catch (e) {}
+    nm = nm || f1;
+    return '<div class="fam-where" data-fam-where="1"><b>' + (nm ? esc(nm) + ' ' : '') + '홈</b></div>';
   }
   function goHome(key) {
     try { localStorage.setItem('ds.today.who', key); localStorage.setItem('ds.h4.fam', key); } catch (e) {}
@@ -189,11 +190,14 @@
     var profs = function (f) { var x = SS[f.key];
       if (isMe(f)) return !anyWho ? D : D.filter(function (m) { return !L.some(function (g) { var y = SS[g.key]; return y && Array.isArray(y.who) && y.who.indexOf(m.key) >= 0; }); });
       return x && Array.isArray(x.who) ? D.filter(function (m) { return x.who.indexOf(m.key) >= 0; }) : D; };
-    var me = L.filter(isMe)[0] || L[0], sel = null, k0 = ''; try { k0 = localStorage.getItem('ds.h4.fam') || ''; } catch (e) {}
-    if (cur && cur.svc === 'ledger') sel = L.filter(function (f) { return f.key === cur.key; })[0] || me;
+    /* 「나」 칸 없음(2026-12-03 대표): 가장 먼저 만든 가족이 기본. 「나」에 있던 프로필(어느 가족에도 넣지 않은 것)은 첫 가족에 함께 보임 */
+    var Lf = L.filter(function (f) { return !isMe(f); }), meE = L.filter(isMe)[0] || null, first = Lf[0] || null, noFam = !first;
+    var profs0 = profs; profs = function (f) { if (!f) return D; if (f !== first) return profs0(f); var x = SS[f.key]; if (!x || !Array.isArray(x.who)) return D; var a = profs0(f), u = meE ? profs0(meE) : []; return a.concat(u.filter(function (m) { return a.indexOf(m) < 0; })); };
+    var me = first || meE || L[0], sel = null, k0 = ''; try { k0 = localStorage.getItem('ds.h4.fam') || ''; } catch (e) {}
+    if (cur && cur.svc === 'ledger') sel = Lf.filter(function (f) { return f.key === cur.key; })[0] || me;
     else if (cur) { var has = function (f) { return f && profs(f).some(function (m) { return m.key === cur.key; }); };
-      var st = L.filter(function (f) { return f.key === k0; })[0];
-      sel = has(st) ? st : (L.filter(function (f) { return !isMe(f) && SS[f.key] && Array.isArray(SS[f.key].who) && has(f); })[0] || (has(me) ? me : L.filter(has)[0]) || me); }
+      var st = Lf.filter(function (f) { return f.key === k0; })[0];
+      sel = has(st) ? st : (Lf.filter(function (f) { return SS[f.key] && Array.isArray(SS[f.key].who) && has(f); })[0] || (has(me) ? me : Lf.filter(has)[0]) || me); }
     if (!sel) sel = me;
     LASTW = { sel: sel, cur: cur };
     try { if (sel && cur && cur.svc === 'ledger') localStorage.setItem('ds.h4.fam', sel.key); } catch (e) {}
@@ -207,34 +211,52 @@
       return '<button type="button" class="h4-f' + (on ? ' on' : '') + '" aria-pressed="' + on + '" ' + (it.attrs || '') + '><span class="h4-fh"><i aria-hidden="true">' + ini(f) + '</i><b>' + esc(f.name) + '</b></span>'
         + '<span class="h4-st" aria-hidden="true">' + (P.length ? P.slice(0, 4).map(function (m) { return '<i style="--c:' + col(m) + '">' + face(m) + '</i>'; }).join('') : '<i class="no"></i>') + '</span>'
         + '<span class="h4-n">' + (bg || '프로필 ' + P.length) + '</span><small>' + (bg ? '이번 달 · 프로필 ' + P.length : (isMe(f) ? '내 가계부' : '가족 가계부')) + '</small></button>'; };
-    var cards = [me]; if (sel && sel !== me) cards.push(sel); else { var nx = L.filter(function (f) { return f !== me; })[0]; if (nx) cards.push(nx); }
-    var rest = L.filter(function (f) { return cards.indexOf(f) < 0; });
-    var P = sel ? profs(sel) : D, fam = sel && !isMe(sel), canPick = fam && typeof window.DS_LEDGER_SPNEW === 'function';
+    var P = sel && !noFam ? profs(sel) : D, fam = !!sel && !noFam, canPick = fam && typeof window.DS_LEDGER_SPNEW === 'function';
     var stat = function (m) { return esc(String(m.line || '').replace(/^오늘\s*/, '').split(' · ')[0] || ''); };
     var pbtn = function (m) { var it = itemOf(m), on = !!it.on, at = on && /data-fam-noop/.test(it.attrs || '') ? 'data-fam-photo="' + esc(m.key) + '"' : (it.attrs || '');
-      return '<button type="button" class="h4-p' + (on ? ' on' : '') + '" aria-pressed="' + on + '" ' + at + ' style="--c:' + col(m) + '"><i aria-hidden="true">' + face(m) + '</i><b>' + esc(m.name) + '</b><small>' + stat(m) + '</small></button>'; };
-    /* 가족 공간의 구성원(사람)도 프로필과 함께(2026-11-29 대표 「왜 구성원이 안 보여」): 이름 첫 글자 동그라미 · 「구성원」, 누르면 그 공간의 구성원 관리 */
+      return '<button type="button" class="h4-p' + (on ? ' on' : '') + '" aria-pressed="' + on + '" ' + at + ' style="--c:' + col(m) + '"><i aria-hidden="true">' + face(m) + '</i><b>' + esc(m.name) + '</b></button>'; };
     var PP = fam && SS[sel.key] && Array.isArray(SS[sel.key].ppl) ? SS[sel.key].ppl : [], sid = sel ? String(sel.key).slice(7) : '';
     var PID = fam && SS[sel.key] && Array.isArray(SS[sel.key].pid) ? SS[sel.key].pid : [];
-    var hbtn = function (n, i) { var hu = String(PID[i] || ''), him = hu && AV.map[hu]; return '<button type="button" class="h4-p h4-hu" ' + (hu ? 'data-uid="' + esc(hu) + '" ' : '') + (typeof window.DS_LEDGER_SPNEW === 'function' ? 'data-famwho="' + esc(sid) + '"' : 'data-fam-nav="/ledger/?sp=' + encodeURIComponent(sid) + '"') + ' aria-label="' + esc(n) + ' · 구성원" style="--c:var(--u-acc,#A8432F)"><i aria-hidden="true">' + (him ? '<img src="' + esc(him) + '" alt="" style="width:100%;height:100%;object-fit:cover;display:block">' : esc(String(n).replace(/^\([^)]*\)\s*/, '').slice(0, 1))) + '</i><b>' + esc(n) + '</b><small>구성원</small></button>'; };
-    var MI = meInfo(), mbtn = MI.id ? '<button type="button" class="h4-p h4-hu h4-me" data-fam-me="1" aria-label="' + esc(MI.name) + ' · 내 프로필 수정" style="--c:var(--u-acc,#A8432F)"><i aria-hidden="true">' + meFace(MI) + '</i><b>' + esc(MI.name) + '</b><small>나</small></button>' : '';   /* 맨 앞에 나(2026-11-29) */
+    var hbtn = function (n, i) { var hu = String(PID[i] || ''), him = hu && AV.map[hu]; return '<button type="button" class="h4-p h4-hu" ' + (hu ? 'data-uid="' + esc(hu) + '" ' : '') + (typeof window.DS_LEDGER_SPNEW === 'function' ? 'data-famwho="' + esc(sid) + '"' : 'data-fam-nav="/ledger/?sp=' + encodeURIComponent(sid) + '"') + ' aria-label="' + esc(n) + ' · 구성원" style="--c:var(--u-acc,#A8432F)"><i aria-hidden="true">' + (him ? '<img src="' + esc(him) + '" alt="" style="width:100%;height:100%;object-fit:cover;display:block">' : esc(String(n).replace(/^\([^)]*\)\s*/, '').slice(0, 1))) + '</i><b>' + esc(n) + '</b></button>'; };
+    var MI = meInfo(), RL = myRole(sel && sel.key), mbtn = MI.id ? '<button type="button" class="h4-p h4-hu h4-me" data-fam-me="1" aria-label="' + esc(MI.name) + ' · 내 프로필 수정" style="--c:var(--u-ink,#1F1B16)"><i aria-hidden="true">' + meFace(MI) + '</i><b>' + esc(RL ? '나 · ' + RL : MI.name) + '</b></button>' : '';
     try { setTimeout(avLoad, 0); } catch (eL) {}
-    var addAt = canPick ? 'data-famwho="' + esc(sel.key.slice(7)) + '"' : ((add && add.attrs) || '');
+    var addAt = canPick ? 'data-famwho="' + esc(sid) + '"' : ((add && add.attrs) || '');
     var famAdd = typeof window.DS_LEDGER_SPNEW === 'function' ? 'data-spnew="fam"' : 'data-fam-nav="/ledger/?spnew=fam"';
-    return '<div class="h4">'
-      + '<div class="h4-fams" role="group" aria-label="가족 고르기">' + cards.map(fcard).join('') + (cards.length < 2 ? '<button type="button" class="h4-f h4-fadd" ' + famAdd + ' aria-label="가족 가계부 추가"><span class="h4-plus" aria-hidden="true">＋</span><b>가족 추가</b><small>가족 가계부 · 프로필을 함께</small></button>' : '') + '</div>'
-      + '<div class="h4-pan" data-at="' + (cards.indexOf(sel) > 0 ? 'r' : 'l') + '"><div class="h4-ph"><b>' + esc(sel ? sel.name : '') + ' 프로필</b><span>'
-        /* 가계부 화면에서 가족을 골랐을 때(2026-11-29 대표 「수정에서 넣고 싶은 프로필 넣고 빼고 싶은 애들 빼게」): 「수정」 = 이 가족에 보일 프로필 · 구성원 넣고 빼기, 「＋ 추가」 = 새 프로필 만들기 */
-        + (canPick ? '<button type="button" class="h4-lnk" data-famwho="' + esc(sid) + '" aria-label="' + esc(sel.name) + ' 프로필 · 구성원 넣고 빼기">수정</button>'
-          : (edit && edit.attrs ? (cur && cur.svc !== 'ledger' && (edit.label || '수정') === '수정'
-              ? (function () { EDITS[cur.key] = edit.attrs; return '<button type="button" class="h4-lnk" data-fam-edit="' + esc(cur.key) + '" aria-label="' + esc(cur.name) + ' 사진 · 정보 수정">수정</button>'; })()   /* 「수정」 = 사진 바꾸기 · 정보 수정 고르기(2026-11-29 대표 「프사 바꾸고 싶은데 수정이 안 눌려」 — 이미 그 화면이면 아무 일도 없던 것) */
-              : '<button type="button" class="h4-lnk" ' + edit.attrs + ' aria-label="' + esc(edit.aria || '수정') + '">' + esc(edit.label || '수정') + '</button>') : ''))
-        + '<button type="button" class="h4-lnk" ' + ((add && add.attrs) || addAt) + ' aria-label="새 프로필 추가">＋ 추가</button></span></div>'
-        + (P.length || PP.length || mbtn ? '<div class="h4-ps" role="group" aria-label="프로필 고르기">' + mbtn + P.map(pbtn).join('') + PP.map(hbtn).join('') + '</div>' : '<span class="h4-em">아직 프로필이 없습니다. 「수정」에서 고르거나 「＋ 추가」로 새로 만드시길 바랍니다.</span>') + '</div>'
-      + '<div class="h4-rest">' + rest.map(function (f) { var it = itemOf(f), Q = profs(f), bg = big(f);
-          return '<button type="button" class="h4-r" ' + (it.attrs || '') + '><i aria-hidden="true">' + ini(f) + '</i><b>' + esc(f.name) + '</b><span class="h4-st" aria-hidden="true">' + Q.slice(0, 3).map(function (m) { return '<i style="--c:' + col(m) + '">' + face(m) + '</i>'; }).join('') + '</span><small>' + (bg ? bg + ' ' : '') + '›</small></button>'; }).join('')
-        + (cards.length < 2 ? '' : '<button type="button" class="h4-r h4-add" ' + famAdd + ' aria-label="가족 가계부 추가"><b>＋ 가족 추가</b></button>') + '</div></div>';
+    var HOME = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>';
+    var PLUS = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+    /* 가족은 한 번에 하나만 보이고 옆으로 밀어 바꿈(같은 날 대표 「슬라이딩해서 변경 · 보이는 건 하나만」) — 밀어서 멈춘 가족이 고른 가족이 됨(slideSync) */
+    var fslide = function (f) { var it = itemOf(f), on = f === sel, Q = profs(f), x = SS[f.key] || {}, bg = big(f), np = Array.isArray(x.ppl) ? x.ppl.length + 1 : 1;
+      return '<button type="button" class="h4-f h5-f' + (on ? ' on' : '') + '" aria-pressed="' + on + '" ' + (it.attrs || '') + '><span class="h5-ic" aria-hidden="true">' + HOME + '</span><span class="h5-tx"><b>' + esc(f.name) + '</b><small>' + (window.DS_LANG === 'en' ? np + (np === 1 ? ' member' : ' members') + ' · ' + Q.length + (Q.length === 1 ? ' profile' : ' profiles') : '구성원 ' + np + '명 · 프로필 ' + Q.length) + '</small></span>'
+        + '<span class="h4-st" aria-hidden="true">' + Q.slice(0, 3).map(function (m) { return '<i style="--c:' + col(m) + '">' + face(m) + '</i>'; }).join('') + '</span>' + (bg ? '<span class="h4-n">' + bg + '</span>' : '') + '</button>'; };
+    var addSlide = noFam
+      ? '<button type="button" class="h4-f h5-f h5-new" data-fam-onb="1" aria-label="가족 만들기"><span class="h5-ic" aria-hidden="true">' + PLUS + '</span><span class="h5-tx"><b>가족 만들기</b><small>가족 이름을 정하고 시작합니다</small></span></button>'
+      : '<button type="button" class="h4-f h4-fadd h5-f h5-new" ' + famAdd + ' aria-label="가족 추가"><span class="h5-ic" aria-hidden="true">' + PLUS + '</span><span class="h5-tx"><b>가족 추가</b><small>새 가족 만들기</small></span></button>';
+    var nS = Lf.length + 1, si = Math.max(0, Lf.indexOf(sel));
+    var dots = nS > 1 ? '<div class="h5-dots" aria-hidden="true">' + Lf.map(function (f, i) { return '<i' + (i === si ? ' class="on"' : '') + '></i>'; }).join('') + '<i></i></div>' : '';
+    var allOn = !cur || cur.svc === 'ledger', allAt = fam ? (allOn && /data-fam-noop/.test(itemOf(sel).attrs || '') ? 'data-fam-noop="1"' : (itemOf(sel).attrs || '')) : '';
+    var allBtn = fam ? '<button type="button" class="h4-p h5-all' + (allOn ? ' on' : '') + '" aria-pressed="' + allOn + '" ' + allAt + ' aria-label="' + esc(sel.name) + ' 전체 보기" style="--c:var(--u-acc,#A8432F)"><i aria-hidden="true">' + HOME + '</i><b>전체</b></button>' : '';
+    var addBtn = '<button type="button" class="h4-p h5-add h4-lnk" ' + ((add && add.attrs) || addAt) + ' aria-label="새 프로필 추가"><i aria-hidden="true">' + PLUS + '</i><b>추가</b></button>';
+    var editBtn = canPick ? '<button type="button" class="h4-lnk h5-edit" data-famwho="' + esc(sid) + '" aria-label="' + esc(sel.name) + ' 프로필 · 구성원 넣고 빼기">편집</button>'
+      : (edit && edit.attrs && cur && cur.svc !== 'ledger' && (edit.label || '수정') === '수정' ? (function () { EDITS[cur.key] = edit.attrs; return '<button type="button" class="h4-lnk h5-edit" data-fam-edit="' + esc(cur.key) + '" aria-label="' + esc(cur.name) + ' 사진 · 정보 수정">편집</button>'; })() : '');
+    setTimeout(slideFix, 0);
+    return '<div class="h4 h5">'
+      + '<div class="h4-fams h5-sl" role="group" aria-label="가족 고르기 · 옆으로 밀어 바꾸기">' + Lf.map(fslide).join('') + addSlide + '</div>' + dots
+      + '<div class="h4-pan h5-pan"><div class="h4-ps h5-ps" role="group" aria-label="프로필 고르기">' + allBtn + mbtn + P.map(pbtn).join('') + PP.map(hbtn).join('') + addBtn + '</div>' + editBtn + '</div></div>';
   }
+  /* 이 가족에서 쓰는 내 호칭(가족 만들기의 「나는 누구」 — 이 기기에만 둠, 서버로 보내지 않음) */
+  function myRole(key) { try { var u = meUser(), M = JSON.parse(localStorage.getItem('ds.fam.role') || '{}') || {}, id = (u && u.id) || ''; if (!key) return ''; if (id && M[id + '|' + key]) return M[id + '|' + key]; var hit = ''; Object.keys(M).forEach(function (k) { if (!id && k.slice(k.indexOf('|') + 1) === key) hit = M[k]; }); return hit; } catch (e) { return ''; } }
+  /* 밀어서 멈춘 가족을 고름 · 다시 그린 뒤에는 고른 가족 자리로(움직임 없이) */
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-fam-onb]'); if (!b) return; e.preventDefault(); if (window.DS_ONB && DS_ONB.open) DS_ONB.open(true); else location.href = '/ledger/?onb=1'; });
+  var SLT = 0, SLQ = 0;
+  function slideFix() { try { [].forEach.call(document.querySelectorAll('.h5-sl'), function (el) { var on = el.querySelector('.h5-f.on'); if (!on) return; var x = on.offsetLeft - el.offsetLeft; if (Math.abs(el.scrollLeft - x) > 2) { SLQ = Date.now() + 350; el.scrollLeft = x; } }); } catch (e) {} }
+  document.addEventListener('scroll', function (e) {
+    var el = e.target; if (!el || !el.classList || !el.classList.contains('h5-sl') || Date.now() < SLQ) return;
+    clearTimeout(SLT); SLT = setTimeout(function () { try {
+      var K = el.querySelectorAll('.h5-f'), best = null, bd = 1e9; [].forEach.call(K, function (k) { var d = Math.abs((k.offsetLeft - el.offsetLeft) - el.scrollLeft); if (d < bd) { bd = d; best = k; } });
+      var D2 = el.parentNode.querySelectorAll('.h5-dots i'); [].forEach.call(D2, function (d, i) { d.classList.toggle('on', K[i] === best); });
+      if (best && !best.classList.contains('on') && !best.classList.contains('h5-new')) { SLQ = Date.now() + 500; best.click(); }
+    } catch (x) {} }, 160);
+  }, true);
   function topCard(o) {
     css(); o = o || {};
     var M = members(); (o.local || []).forEach(function (f) { if (!f || !f.key) return; var i = -1; M.forEach(function (m, j) { if (m.key === f.key) i = j; }); if (i < 0) M.push(f); else M[i] = Object.assign({}, M[i], f, { pic: f.pic || M[i].pic, line: M[i].line || f.line }); });
@@ -263,7 +285,7 @@
   }
   function profileCard(M) {
     var k0 = ''; try { k0 = localStorage.getItem('ds.today.who') || ''; } catch (e) {}
-    var cur = M.filter(function (m) { return m.key === k0; })[0] || M[0], c = C[cur.svc] || C.pet;
+    var cur = M.filter(function (m) { return m.key === k0; })[0] || M.filter(function (m) { return m.svc === 'ledger' && m.key !== 'ledger:me' && m.key !== 'ledger:all'; })[0] || M.filter(function (m) { return m.svc === 'ledger'; })[0] || M[0], c = C[cur.svc] || C.pet;
     var bar = groupBar(M, cur, function (m) { return { label: m.name, on: m.key === cur.key, color: (C[m.svc] || C.pet)[0], attrs: 'data-fam-pick="' + esc(m.key) + '"' }; },
       { attrs: window.DS_PARENT ? 'data-fam-who="1"' : 'data-href="/care/"', aria: '돌볼 가족 추가' }, { attrs: 'data-href="' + esc(cur.href) + '"', aria: cur.name + ' 화면 열기', label: '열기' });
     return '<div class="fam-prof fam-h4" data-no-fold="1">' + DS_PICKBAR.card({ avBtn: { attrs: 'data-fam-photo="' + esc(cur.key) + '"', aria: cur.name + ' 사진 보기 · 바꾸기' }, color: c[0], av: cur.pic ? '<img src="' + esc(cur.pic) + '" alt="">' : icon(c[1], 28), name: cur.name, sub: cur.kind + ' · ' + cur.line,
@@ -271,7 +293,7 @@
   }
   function careStrip() {
     css();
-    try { if (window.DS_PICKBAR && DS_PICKBAR.card) { var M0 = members(); if (M0.some(function (m) { return m.svc !== 'ledger'; })) return profileCard(M0); } } catch (eP) {}   /* 가계부만 있으면 돌볼 가족 추가 안내 */
+    try { if (window.DS_PICKBAR && DS_PICKBAR.card) { var M0 = members(); if (M0.some(function (m) { return m.svc !== 'ledger'; }) || M0.some(function (m) { return m.svc === 'ledger' && m.key !== 'ledger:me' && m.key !== 'ledger:all'; }) || typeof window.DS_LEDGER_FAMNEW === 'function') return profileCard(M0); } } catch (eP) {}   /* 가족 칸은 프로필이 없어도 늘(2026-12-03 — 가족이 기본) */   /* 가계부만 있으면 돌볼 가족 추가 안내 */
     var o = cross(), T = today(), L = [];
     ['baby', 'pet'].forEach(function (svc) { var m = o[svc] || {}; Object.keys(m).forEach(function (id) { var r = m[id]; if (!r || !r.at || Date.now() - r.at > 30 * DAY) return; L.push({ svc: svc, id: id, r: r }); }); });
     var PT = ''; try { PT = window.DS_PARENT ? DS_PARENT.stripTiles() : ''; } catch (e) { PT = ''; }
@@ -338,7 +360,7 @@
       if (wantShare) c2.rpc('ds_me_avatar_set', { p_img: phNow }).then(function (r) { if (r && r.error) return toast('가족에게 보이게 하지 못했습니다. 이 기기에는 저장했습니다'); avLoad(true); }, function () { toast('가족에게 보이게 하지 못했습니다. 이 기기에는 저장했습니다'); });
       else if (had) c2.rpc('ds_me_avatar_del').then(function () { avLoad(true); }, function () {});
     }
-    function done() { try { if (ME.ph) localStorage.setItem('ds.me.ph.' + I.id, ME.ph); else localStorage.removeItem('ds.me.ph.' + I.id); } catch (e) { toast('사진이 커서 저장하지 못했습니다. 이름만 저장했습니다'); } shareSync(); ME = null; close(); toast('저장했습니다'); redraw(); try { var N = meInfo(); [].forEach.call(document.querySelectorAll('.h4-me'), function (b) { b.innerHTML = '<i aria-hidden="true">' + meFace(N) + '</i><b>' + esc(N.name) + '</b><small>나</small>'; b.setAttribute('aria-label', N.name + ' · 내 프로필 수정'); }); } catch (e3) {} try { window.dispatchEvent(new Event('ds:me')); } catch (e2) {} }
+    function done() { try { if (ME.ph) localStorage.setItem('ds.me.ph.' + I.id, ME.ph); else localStorage.removeItem('ds.me.ph.' + I.id); } catch (e) { toast('사진이 커서 저장하지 못했습니다. 이름만 저장했습니다'); } shareSync(); ME = null; close(); toast('저장했습니다'); redraw(); try { var N = meInfo(); [].forEach.call(document.querySelectorAll('.h4-me'), function (b) { var rl0 = myRole(LASTW && LASTW.sel && LASTW.sel.key); b.innerHTML = '<i aria-hidden="true">' + meFace(N) + '</i><b>' + esc(rl0 ? '나 · ' + rl0 : N.name) + '</b>'; b.setAttribute('aria-label', N.name + ' · 내 프로필 수정'); }); } catch (e3) {} try { window.dispatchEvent(new Event('ds:me')); } catch (e2) {} }
     if (nm === I.name) return done();
     var c = meClient(); if (!c) return toast('지금은 이름을 바꿀 수 없습니다. 잠시 뒤 다시 해 주시길 바랍니다');
     ME.busy = true;

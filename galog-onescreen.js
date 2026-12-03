@@ -152,8 +152,9 @@
   function fit(v) {
     D.body.removeAttribute('data-one-fit'); D.body.removeAttribute('data-one-room');
     if (D.body.getAttribute('data-one') === 'home') {   /* 가족 홈: 남는 자리가 넉넉하면 주간 달력 · 요약 칸을 다시 보임 */
-      var hbar = D.querySelector('#tabs:not([hidden])'), hbot = 0; [].forEach.call(v.children, function (c) { if (c.id === 'one-bg' || c.classList.contains('gl-wopen') || !c.getClientRects().length) return; var b = c.getBoundingClientRect().bottom; if (b > hbot) hbot = b; });
+      var hbar = D.querySelector('#tabs:not([hidden])'), hbot = 0; [].forEach.call(v.children, function (c) { if (c.id === 'one-bg' || c.id === 'fh-line' || c.classList.contains('gl-wopen') || !c.getClientRects().length) return; var b = c.getBoundingClientRect().bottom; if (b > hbot) hbot = b; });
       var free = hbar && hbot ? hbar.getBoundingClientRect().top - hbot : 0;
+      if (v.querySelector(':scope > #fh-line')) free = 0;   /* 가족 이야기가 아래를 채우는 가족 홈에서는 넓히지 않음 */
       if (free > 110) { D.body.setAttribute('data-one-room', '1'); if (free > 230) D.body.setAttribute('data-one-room', '2'); }
     } else {   /* 길쭉한 화면: 요약 칸과 기록 단추 사이가 많이 비면 한 줄 설명을 다시 보임 */
       var g = v.querySelector(':scope > .ds-wg, :scope > .ds-tt'), q = v.querySelector(':scope > .sf-do, :scope > .quick.gq4');
@@ -168,6 +169,14 @@
       if (bottom <= limit + 1) return;
     }
   }
+  /* 가족 홈의 가족 이야기(소식 남기기 · 기록 피드): 남은 높이만큼만 차지하고 그 안에서 넘겨 봄 — 화면 전체는 내려가지 않음 */
+  function hall(v) {
+    var el = v.querySelector(':scope > #fh-line'); if (!el) return;
+    if (D.body.getAttribute('data-one') !== 'home') { if (el.style.maxHeight) { el.style.maxHeight = ''; el.classList.remove('one-hall'); } return; }
+    var bar = D.querySelector('#tabs:not([hidden])'), limit = bar ? bar.getBoundingClientRect().top : innerHeight - 67;
+    var h = Math.max(96, Math.floor(limit - 8 - (el.getBoundingClientRect().top + (window.scrollY || 0)))) + 'px';
+    if (el.style.maxHeight !== h) el.style.maxHeight = h; if (!el.classList.contains('one-hall')) el.classList.add('one-hall');
+  }
   function lastFirstScreen(v) { if (D.body.getAttribute('data-one') === 'home') { var L0 = v.querySelectorAll(':scope > .gl-frow, :scope > .gl-calc, :scope > .gl-stats, :scope > .gl-hero'); return L0.length ? L0[L0.length - 1] : null; } var L = v.querySelectorAll('#ds-sf-bot, .gq-all, .sf-do'); return L.length ? L[L.length - 1] : null; }
   function sync() {
     if (busy) return; busy = true;
@@ -179,7 +188,7 @@
       }
       if (!m) { unframe(); var bg = D.getElementById('one-bg'); if (bg) bg.remove(); D.body.removeAttribute('data-one-open'); D.body.removeAttribute('data-one-fit'); busy = false; return; }
       frame(v); chips(v); tiles(v); sheet(v); note(v);
-      if (!D.body.hasAttribute('data-one-open')) fit(v); pad(v); note(v);
+      if (!D.body.hasAttribute('data-one-open')) fit(v); hall(v); pad(v); note(v);
     } catch (e) {}
     busy = false;
   }

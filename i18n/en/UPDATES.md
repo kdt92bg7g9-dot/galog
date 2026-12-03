@@ -1,3 +1,9 @@
+## v3.54.99 — Your family is now the starting point (2026-12-03)
+
+- The "Me" card is gone from the family row, and the first family you created opens by default. Records you kept under "Me" are unchanged and appear in the ledger as "My records".
+- One family shows at a time; swipe sideways to switch. Profiles are now a compact row of circles.
+- If you don't have a family yet, you can name and create one when you first open the app.
+
 ## v3.54.98 — The dashboard no longer scrolls further down (2026-12-03)
 
 - The empty space left below the dashboards and the family home is gone, so the screen no longer scrolls further down.

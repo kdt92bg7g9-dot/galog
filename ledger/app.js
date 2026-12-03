@@ -163,7 +163,8 @@
     return L.concat(X.profiles.filter(function (p) { return !used[p.id] && (isFamP(p) || p.user_id !== UID); }).map(function (p) { return { id: 'p:' + p.id.slice(0, 30), kind: isFamP(p) ? 'fam' : 'store', name: p.name, led: isFamP(p) ? p.id : undefined, sub: isClubP(p) ? 'club' : undefined, biz: isFamP(p) ? undefined : p.id, virt: true }; }));
   }
   /* 사업 공간은 화면에서 뺌(2026-11-28 대표 「내 사업이 아직 남아 있어 — 말끔히 없애」) — 저장된 공간 목록 · 기록은 그대로(saveSpaces 가 다시 붙임) */
-  function spaces() { var L = spacesAll(); return SLIM ? L.filter(function (x) { return x.kind !== 'store'; }) : L; }
+  /* 「나」 공간은 화면에서 「내 기록」으로 부름(2026-12-03 — 「나」 칸을 없애고 첫 가족 안에서 보임. 저장된 이름 · 기록은 그대로) */
+  function spaces() { var L = spacesAll().map(function (x) { return x.kind === 'me' && (!x.name || x.name === '나') ? Object.assign({}, x, { name: '내 기록' }) : x; }); return SLIM ? L.filter(function (x) { return x.kind !== 'store'; }) : L; }
   function spacesAll() {
     if (X.spaces && X.spaces.length) return withJoined(X.spaces);
     var L = [{ id: 'me', kind: 'me', name: '나' }];
@@ -203,6 +204,25 @@
   /* 가족마다 프로필(2026-11-29 대표 「가족 아래에 프로필 — 해당 가족에 속한 프로필에 엮인 것만」): 가족 공간 번호 → 그 가족에 넣은 다이어리 프로필 키(pet:번호 · baby:번호) 목록.
      내 계정 설정 한 줄(prefs/ledger-famwho)에 저장 — 나만 보는 정리 방법이며, 기록 자체는 옮기거나 바꾸지 않음. 고른 적 없는 가족은 모든 프로필이 보임 */
   window.DS_LEDGER_SPNEW = function () { return true; };
+  /* 「나」 칸을 없애고 가장 먼저 만든 가족이 기본(2026-12-03 대표 「나 코너는 없애고 가장 처음에 만든 가족을 디폴트로 · 최초 가입자는 가족 생성」): 「나」 공간과 그 기록은 그대로 두고(지우지 않음),
+     화면에서는 첫 가족 안의 「내 기록」으로 보임. 가족이 하나도 없으면 가족 만들기(galog-onboard.js)가 이 함수를 불러 가족 공간 하나를 만듦 — 저장은 지금까지의 공간 목록(prefs/ledger-spaces) 그대로 */
+  function famFirst() { return spaces().filter(function (x) { return x.kind === 'fam' && !x.all; })[0] || null; }
+  window.DS_LEDGER_FAMFIRST = function () { var f = famFirst(); return f ? { id: f.id, name: f.name || '가족' } : null; };
+  window.DS_LEDGER_READY = function () { return !!X.loaded; };
+  window.DS_LEDGER_FAMNEW = async function (nm, role) {
+    nm = String(nm || '').trim().slice(0, 20); if (!nm) throw new Error('가족 이름을 입력하시길 바랍니다');
+    var L = spaces().map(function (x) { return JSON.parse(JSON.stringify(x)); });
+    if (L.length >= SPMAX) throw new Error('공간은 ' + SPMAX + '개까지 만들 수 있습니다');
+    var sp = { id: 's' + Date.now().toString(36), kind: 'fam', name: nm, members: [] }; L.push(sp);
+    await saveSpaces(L, '');
+    try { localStorage.setItem('ds.today.who', 'ledger:' + sp.id); localStorage.setItem('ds.h4.fam', 'ledger:' + sp.id);
+      role = String(role || '').trim().slice(0, 8); if (role && UID) { var M = JSON.parse(localStorage.getItem('ds.fam.role') || '{}') || {}; M[UID + '|ledger:' + sp.id] = role; localStorage.setItem('ds.fam.role', JSON.stringify(M)); }   /* 내 호칭은 이 기기에만 */
+    } catch (e) {}
+    try { topVisual(); } catch (e2) {}
+    try { render(); } catch (e3) {}
+    return sp.id;
+  };
+  window.DS_LEDGER_FAMINVITE = function (id) { try { return famInvitePick(id); } catch (e) {} };
   /* 가족 홈으로(2026-11-29 「‹ ○○ 홈」 · 다른 화면의 가족 카드): 맨 위 가족 선택은 datasmith-family 가 이 기기에 적어 둠 */
   window.DS_LEDGER_HOME = function () { try { closeSheet(true); } catch (e) {} C.sel = TODAY; C.on = { me: true, fam: true, store: true }; go('glance'); try { window.scrollTo(0, 0); } catch (e2) {} };
   /* 가족에 넣어 둔 프로필을 구성원에게도(2026-11-29 대표 「참여한 분 화면에 그 가족의 프로필이 따라 보이게」, sql/1277 — ds_space_share kind 'who'):
@@ -2333,10 +2353,12 @@
     /* 고른 공간 기준(2026-11-29 대표 「나 · 리즈네 · 탄비네가 왜 다 같지 — 해당 가족에 속한 프로필에 엮인 것을」): 나 → 「나」로 넣은 일정 · 계획, 가족 → 그 가족 공간으로 넣은 것 + 그 가족에 넣은 프로필의 할 일. 전체 → 모두 */
     /* 2026-11-29 대표 「나 · 리즈네를 골라도 아래가 다 탄비네 — 나는 해당 없고 가족별로 따로」: 아래 묶음은 맨 위 가족 카드(ds.today.who · ds.h4.fam)에서 고른 가족을 따름 */
     var HSP = (function () { try { var t = localStorage.getItem('ds.today.who') || '', k = /^ledger:/.test(t) ? t : (localStorage.getItem('ds.h4.fam') || ''); if (!/^ledger:/.test(k)) return null; var id = k.slice(7), L = spaces(); return L.filter(function (x) { return String(x.id) === id; })[0] || (id === 'me' ? L.filter(function (x) { return x.kind === 'me'; })[0] : null) || null; } catch (eH) { return null; } })();
-    var GSP = HSP ? (HSP.kind === 'me' ? { k: 'me', name: '나' } : { k: 'fam', id: HSP.id, name: HSP.name || '가족' }) : S.sp === 'me' ? { k: 'me', name: '나' } : (S.sp === 'fam' && curSpace() && !curSpace().all) ? { k: 'fam', id: curSpace().id, name: curSpace().name || '가족' } : null;
+    var FF0 = famFirst(); if (FF0 && (!HSP || HSP.kind === 'me')) HSP = FF0;   /* 「나」는 고르는 칸이 아님 — 가장 먼저 만든 가족이 기본 */
+    var GSP = HSP ? (HSP.kind === 'me' ? { k: 'me', name: '홈' } : { k: 'fam', id: HSP.id, name: HSP.name || '가족', me: !!(FF0 && FF0.id === HSP.id) }) : S.sp === 'me' ? { k: 'me', name: '나' } : (S.sp === 'fam' && curSpace() && !curSpace().all) ? { k: 'fam', id: curSpace().id, name: curSpace().name || '가족' } : null;
     var MEO = !!(HSP && HSP.kind === 'me' && spaces().some(function (x) { return x.kind === 'fam' && !x.all; }));   /* 「나」를 골랐고 가족 공간이 있으면 가족 줄 · 이야기는 그 가족 칸 아래로(없으면 만들기 입구로 둠) */
     var FWL = GSP && GSP.k === 'fam' ? famWho(GSP.id) : null;
-    var EVG = function () { var L = events(); return !GSP ? L : L.filter(function (e) { return e.spids ? evInSp(e, GSP.k, GSP.k === 'me' ? null : GSP.id) : GSP.k === 'me' ? (!e.sp || e.sp === 'me') : e.spid === GSP.id; }); };
+    var EVG = function () { var L = events(); return !GSP ? L : L.filter(function (e) { var mine = e.spids ? evInSp(e, 'me', null) : (!e.sp || e.sp === 'me'); if (GSP.me && mine) return true;   /* 첫 가족에는 「내 기록」(예전 「나」)의 일정도 함께 */
+      return e.spids ? evInSp(e, GSP.k, GSP.k === 'me' ? null : GSP.id) : GSP.k === 'me' ? mine : e.spid === GSP.id; }); };
     var cr = {}; try { cr = JSON.parse(localStorage.getItem('ds.cross.v1') || '{}') || {}; } catch (e) {}
     var sum = function (svc, k) { var m = cr[svc] || {}, t = 0, any = false; Object.keys(m).forEach(function (id) { var d = ((m[id] || {}).days || {})[TODAY]; if (d && d[k] != null) { t += +d[k] || 0; any = true; } }); return any ? t : null; };
     var spent = X.book.filter(function (r) { return r.date === TODAY && r.kind !== 'income'; }).reduce(function (a, r) { return a + (+r.amount || 0); }, 0);
@@ -2442,7 +2464,7 @@
     var PLs = [], planRow = '', planPanel = '';
     (function () {
       try { if (ledNoView()) return; } catch (eNv) {}
-      PLs = X.proj.filter(function (p) { if (p.status !== 'on' || listKind(p.id)) return false; if (!GSP) return true; return GSP.k === 'me' ? planSpace(p) === 'me' : planSpaceId(p) === GSP.id; });
+      PLs = X.proj.filter(function (p) { if (p.status !== 'on' || listKind(p.id)) return false; if (!GSP) return true; return GSP.k === 'me' ? planSpace(p) === 'me' : (planSpaceId(p) === GSP.id || (GSP.me && planSpace(p) === 'me')); });
       var tk = function (p) { return planItems(p.id).filter(function (i) { return i.type === 'task'; }); };
       var all = 0, dn = 0, nx = null; PLs.forEach(function (p) { tk(p).forEach(function (i) { all++; if (i.done) dn++; else if (!nx) nx = i; }); });
       var on = S.glOpen === 'plan', pc = PCT(dn, all);
@@ -3343,7 +3365,7 @@
   function topVisual() {
     /* 어느 공간인지 헷갈리지 않게(2026-11-20 대표 「지금 어느 모드인지 헷갈려 — 모드별로 선택 후 해당 페이지」): 첫 줄은 형태(전체 · 나 · 가족 · 사업) 고르기,
        둘째 줄은 고른 형태의 공간들(하나여도 이름이 보이게). 공간 그림은 공간마다 따로 */
-    var SPL = spaces().filter(function (x) { return !(SLIM && x.kind === 'store'); }), MODES = [['all', '전체'], ['me', '나'], ['fam', '가족'], ['store', '사업']].filter(function (m) { return m[0] === 'all' || ((!SLIM || m[0] !== 'store') && SPL.some(function (x) { return x.kind === m[0]; })); });
+    var SPL = spaces().filter(function (x) { return !(SLIM && x.kind === 'store'); }), MODES = [['all', '전체'], ['me', '내 기록'], ['fam', '가족'], ['store', '사업']].filter(function (m) { return m[0] === 'all' || ((!SLIM || m[0] !== 'store') && SPL.some(function (x) { return x.kind === m[0]; })); });
     /* 고르기 줄 단추 모양은 가계부 · 다이어리 공통(datasmith-pickbar.js) */
     var mode = '<div class="spmode" role="tablist" aria-label="공간 형태">' + DS_PICKBAR.html({ role: 'tab', items: MODES.map(function (m) { return { label: m[1], on: S.sp === m[0], attrs: 'data-sp="' + m[0] + '"', color: SP[m[0]].c }; }), add: { cls: 'spadd', attrs: 'data-spmanage="1"', aria: '공간 관리 — 만들기 · 이름 · 순서 · 구성원' } }) + '</div>';
     var mine = S.sp === 'all' || S.sp === 'me' ? [] : SPL.filter(function (x) { return x.kind === S.sp; });
@@ -3368,7 +3390,7 @@
     /* 2026-11-25 리디자인: 프로필 카드(그림 · 이름 · 소개 · 수정 + 아래 고르기 줄) — 네 탭 같은 자리. 「수정」은 공간 관리(만들기 · 이름 · 순서 · 구성원 · 삭제) */
     if (window.DS_PICKBAR && DS_PICKBAR.card) {
       var csp = S.sp === 'all' ? null : curSpace(), nmP = S.sp === 'all' ? '전체' : (csp ? csp.name : SP[S.sp].name);
-      var fgP = famGroupName(), subP = S.sp === 'all' ? (fgP === '모임' ? '나 · 모임' : fgP === '가족' ? '나 · 가족' : '나 · 가족 · 모임') + (SLIM ? '' : ' · 사업') + ' 합계' : S.sp === 'me' ? '개인 가계부' : S.sp === 'fam' ? (spClub(csp) ? '모임 가계부' : '가족 가계부') + (csp && csp.members ? ' · 구성원 ' + csp.members.length + '명' : '') : '사업 가계부';
+      var fgP = famGroupName(), subP = S.sp === 'all' ? (fgP === '모임' ? '내 기록 · 모임' : fgP === '가족' ? '내 기록 · 가족' : '내 기록 · 가족 · 모임') + (SLIM ? '' : ' · 사업') + ' 합계' : S.sp === 'me' ? '개인 가계부' : S.sp === 'fam' ? (spClub(csp) ? '모임 가계부' : '가족 가계부') + (csp && csp.members ? ' · 구성원 ' + csp.members.length + '명' : '') : '사업 가계부';
       var tgP = []; if (S.sp === 'me') tgP.push(mLabel(YM) + ' 지출 ' + W(mySpend(YM))); tgP.push(window.DS_LANG === 'en' ? SPL.length + (SPL.length === 1 ? ' space' : ' spaces') : '공간 ' + SPL.length + '개');   /* 영어판 「Space 3」→「3 spaces」 */
       /* 가계부의 나 · 가족을 다른 화면의 프로필 모듈에도 보이게 이 기기에 남김(이름 · 이번 달 지출 · 구성원 수만, 2026-11-28) */
       try { localStorage.setItem('ds.salim.sp', JSON.stringify({ at: Date.now(), list: SPL.filter(function (x) { return !x.all && (x.kind === 'me' || x.kind === 'fam'); }).map(function (x) { return { id: x.id, kind: x.kind, name: x.name || (x.kind === 'me' ? '나' : '가족'), club: x.kind === 'fam' && spClub(x) ? 1 : 0, who: x.kind === 'fam' ? (famWho(x.id) || undefined) : undefined, ppl: x.kind === 'fam' ? spPplNames(x) : undefined, pid: x.kind === 'fam' ? spPplIds(x) : undefined, line: x.kind === 'me' ? mLabel(YM) + ' 지출 ' + W(mySpend(YM)) : (x.members ? '구성원 ' + x.members.length + '명' : '함께 쓰는 가계부') }; }) })); } catch (eSS) {}

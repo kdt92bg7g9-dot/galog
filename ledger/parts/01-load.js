@@ -106,7 +106,8 @@
     return L.concat(X.profiles.filter(function (p) { return !used[p.id] && (isFamP(p) || p.user_id !== UID); }).map(function (p) { return { id: 'p:' + p.id.slice(0, 30), kind: isFamP(p) ? 'fam' : 'store', name: p.name, led: isFamP(p) ? p.id : undefined, sub: isClubP(p) ? 'club' : undefined, biz: isFamP(p) ? undefined : p.id, virt: true }; }));
   }
   /* 사업 공간은 화면에서 뺌(2026-11-28 대표 「내 사업이 아직 남아 있어 — 말끔히 없애」) — 저장된 공간 목록 · 기록은 그대로(saveSpaces 가 다시 붙임) */
-  function spaces() { var L = spacesAll(); return SLIM ? L.filter(function (x) { return x.kind !== 'store'; }) : L; }
+  /* 「나」 공간은 화면에서 「내 기록」으로 부름(2026-12-03 — 「나」 칸을 없애고 첫 가족 안에서 보임. 저장된 이름 · 기록은 그대로) */
+  function spaces() { var L = spacesAll().map(function (x) { return x.kind === 'me' && (!x.name || x.name === '나') ? Object.assign({}, x, { name: '내 기록' }) : x; }); return SLIM ? L.filter(function (x) { return x.kind !== 'store'; }) : L; }
   function spacesAll() {
     if (X.spaces && X.spaces.length) return withJoined(X.spaces);
     var L = [{ id: 'me', kind: 'me', name: '나' }];
@@ -146,6 +147,25 @@
   /* 가족마다 프로필(2026-11-29 대표 「가족 아래에 프로필 — 해당 가족에 속한 프로필에 엮인 것만」): 가족 공간 번호 → 그 가족에 넣은 다이어리 프로필 키(pet:번호 · baby:번호) 목록.
      내 계정 설정 한 줄(prefs/ledger-famwho)에 저장 — 나만 보는 정리 방법이며, 기록 자체는 옮기거나 바꾸지 않음. 고른 적 없는 가족은 모든 프로필이 보임 */
   window.DS_LEDGER_SPNEW = function () { return true; };
+  /* 「나」 칸을 없애고 가장 먼저 만든 가족이 기본(2026-12-03 대표 「나 코너는 없애고 가장 처음에 만든 가족을 디폴트로 · 최초 가입자는 가족 생성」): 「나」 공간과 그 기록은 그대로 두고(지우지 않음),
+     화면에서는 첫 가족 안의 「내 기록」으로 보임. 가족이 하나도 없으면 가족 만들기(galog-onboard.js)가 이 함수를 불러 가족 공간 하나를 만듦 — 저장은 지금까지의 공간 목록(prefs/ledger-spaces) 그대로 */
+  function famFirst() { return spaces().filter(function (x) { return x.kind === 'fam' && !x.all; })[0] || null; }
+  window.DS_LEDGER_FAMFIRST = function () { var f = famFirst(); return f ? { id: f.id, name: f.name || '가족' } : null; };
+  window.DS_LEDGER_READY = function () { return !!X.loaded; };
+  window.DS_LEDGER_FAMNEW = async function (nm, role) {
+    nm = String(nm || '').trim().slice(0, 20); if (!nm) throw new Error('가족 이름을 입력하시길 바랍니다');
+    var L = spaces().map(function (x) { return JSON.parse(JSON.stringify(x)); });
+    if (L.length >= SPMAX) throw new Error('공간은 ' + SPMAX + '개까지 만들 수 있습니다');
+    var sp = { id: 's' + Date.now().toString(36), kind: 'fam', name: nm, members: [] }; L.push(sp);
+    await saveSpaces(L, '');
+    try { localStorage.setItem('ds.today.who', 'ledger:' + sp.id); localStorage.setItem('ds.h4.fam', 'ledger:' + sp.id);
+      role = String(role || '').trim().slice(0, 8); if (role && UID) { var M = JSON.parse(localStorage.getItem('ds.fam.role') || '{}') || {}; M[UID + '|ledger:' + sp.id] = role; localStorage.setItem('ds.fam.role', JSON.stringify(M)); }   /* 내 호칭은 이 기기에만 */
+    } catch (e) {}
+    try { topVisual(); } catch (e2) {}
+    try { render(); } catch (e3) {}
+    return sp.id;
+  };
+  window.DS_LEDGER_FAMINVITE = function (id) { try { return famInvitePick(id); } catch (e) {} };
   /* 가족 홈으로(2026-11-29 「‹ ○○ 홈」 · 다른 화면의 가족 카드): 맨 위 가족 선택은 datasmith-family 가 이 기기에 적어 둠 */
   window.DS_LEDGER_HOME = function () { try { closeSheet(true); } catch (e) {} C.sel = TODAY; C.on = { me: true, fam: true, store: true }; go('glance'); try { window.scrollTo(0, 0); } catch (e2) {} };
   /* 가족에 넣어 둔 프로필을 구성원에게도(2026-11-29 대표 「참여한 분 화면에 그 가족의 프로필이 따라 보이게」, sql/1277 — ds_space_share kind 'who'):
