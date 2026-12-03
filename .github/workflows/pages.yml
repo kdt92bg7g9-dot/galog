@@ -96,11 +96,11 @@ jobs:
           path: _site
       # GitHub 쪽이 잠깐 불안정하면 배포가 실패할 수 있어(2026-11-13 v3.15.6), 한 번 실패하면 30초 뒤 한 번만 다시 시도합니다.
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
         continue-on-error: true
       - name: 배포 다시 시도 (첫 시도가 실패했을 때만)
         if: steps.deployment.outcome == 'failure'
         run: sleep 30
       - id: deployment2
         if: steps.deployment.outcome == 'failure'
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
