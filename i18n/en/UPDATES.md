@@ -1,3 +1,7 @@
+## v3.54.102 — The shortcut row at the bottom of the family home is easier to see (2026-12-08)
+
+- The “To do · Ledger · Calendar · All features” row is now a clear band. When something needs attention, “To do” is highlighted.
+
 ## v3.54.101 — The family home now centers on family news (2026-12-03)
 
 - The family home shows only the news box and your family's posts. To do, Ledger, Calendar and All features sit in one row at the bottom, and plans are now part of To do.

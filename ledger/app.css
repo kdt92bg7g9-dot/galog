@@ -604,3 +604,12 @@ body:has(#gl-feedonly) #ds-sf-bot{display:none!important}
 #view:has(#gl-feedonly)>.gl-wopen{position:fixed;left:0;right:0;bottom:0;z-index:40;box-sizing:border-box;max-width:560px;margin:0 auto;max-height:78vh;overflow:auto;background:var(--u-bg);border:1px solid var(--u-hair2);border-bottom:0;border-radius:22px 22px 0 0;padding:18px 16px 20px;box-shadow:0 -14px 40px -18px rgba(20,16,12,.55)}
 }
 @media (max-width:350px){.gl-foot{gap:4px}.gl-foot button{padding:0 8px;font-size:12px}.gl-foot button i{min-width:16px;height:16px;padding:0 4px}}
+/* 맨 아래 한 줄을 또렷한 띠로(2026-12-08 대표 「이 띠를 좀 눈에 띄게」): 띠 바탕 · 테두리, 「해야 할 일」은 챙길 일이 있을 때 강조색으로 채움(강조는 하나) */
+.gl-foot{min-height:52px;padding:6px;gap:6px;box-sizing:border-box;border-radius:18px;background:var(--u-surf);border:1px solid var(--u-hair2)}
+.gl-foot button{min-height:40px;padding:0 13px;font-size:13.5px;font-weight:800;color:var(--u-ink);background:var(--u-bg);border-color:var(--u-hair2)}
+.gl-foot button[data-glw="todo"]:has(i){background:var(--u-acc);border-color:var(--u-acc);color:var(--u-on)}
+.gl-foot button[data-glw="todo"]:has(i) i{background:var(--u-on);color:var(--u-acc)}
+.gl-foot [data-gl-all]{border:0;background:none;padding:0 8px 0 4px;color:var(--u-ink);font-weight:800}
+.gl-foot button:hover{border-color:var(--u-acc)}
+@media (max-width:350px){.gl-foot{padding:5px;gap:4px}.gl-foot button{padding:0 8px;font-size:12px;min-height:38px}.gl-foot [data-gl-all]{padding:0 4px 0 2px}}
+body[data-one] #view>.gl-foot.gl-foot{margin-bottom:12px!important}   /* 하단바 가운데 ＋ 단추가 띠를 덮지 않게 */

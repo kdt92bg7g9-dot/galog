@@ -175,7 +175,7 @@
     var el = v.querySelector(':scope > #fh-line'); if (!el) return;
     if (D.body.getAttribute('data-one') !== 'home') { if (el.style.maxHeight) { el.style.maxHeight = ''; el.classList.remove('one-hall'); } return; }
     var bar = D.querySelector('#tabs:not([hidden])'), limit = bar ? bar.getBoundingClientRect().top : innerHeight - 67;
-    var ft = v.querySelector(':scope > .gl-foot'); if (ft && ft.getClientRects().length) limit -= ft.offsetHeight + 8;   /* 맨 아래 한 줄(해야 할 일 · 가계부 · 캘린더 · 전체 기능) 자리 */
+    var ft = v.querySelector(':scope > .gl-foot'); if (ft && ft.getClientRects().length) limit -= ft.offsetHeight + 8 + (parseFloat(getComputedStyle(ft).marginBottom) || 0);   /* 맨 아래 한 줄(해야 할 일 · 가계부 · 캘린더 · 전체 기능) 자리 */
     var h = Math.max(96, Math.floor(limit - 8 - (el.getBoundingClientRect().top + (window.scrollY || 0)))) + 'px';
     var mh = ft && ft.getClientRects().length ? h : ''; if (el.style.minHeight !== mh) el.style.minHeight = mh;   /* 맨 아래 한 줄이 늘 하단바 바로 위에 오게 */
     if (el.style.maxHeight !== h) el.style.maxHeight = h; if (!el.classList.contains('one-hall')) el.classList.add('one-hall');
